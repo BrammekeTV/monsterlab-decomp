@@ -68,6 +68,16 @@ char* fn_80338BC0(char* s, const char* sub) {
     return strstr(s, sub);
 }
 
+// MSL fprintf. The game writes only warnings with it (a missing animation, a container that cannot grow), all
+// to its stderr: they go to the port's. The game goes on after a warning, as on the console.
+s32 fn_80336BF8(u8* file, const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    s32 n = vfprintf(stderr, fmt, args);
+    va_end(args);
+    return n;
+}
+
 // MSL sscanf.
 s32 fn_8033861C(const char* s, const char* fmt, ...) {
     va_list args;

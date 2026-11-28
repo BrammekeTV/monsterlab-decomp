@@ -168,8 +168,11 @@ static void ApplyDef(PartInstance* p, const PartDef& d) {
 
 extern "C" {
 
+extern "C" s32 PortModTestEquip(s32 def);   // port_modpatch.cpp
+
 // 0x8021D43C
 void PartSetDef(PartInstance* p, s32 defIndex) {
+    defIndex = PortModTestEquip(defIndex);        // PC port: PORT_MODPART_EQUIP=1 (tests)
     PartClear(p);
     if (defIndex == -1) return;
     PartDef d;

@@ -420,16 +420,18 @@ Each entry of `attacks` replaces one of the part's two attacks with a new row of
 
 ```json
 "attacks": [
-  {"slot": 1, "copy": 63, "name": "Singularity Beam", "set": {"@0x0E": 168, "@0x10": 17}},
-  {"slot": 2, "copy": 47, "name": "Gravity Pull"}
+  {"slot": 1, "copy": 24, "name": "Singularity Beam", "set": {"@0x0E": 122, "@0x10": 20}},
+  {"slot": 2, "copy": 46, "name": "Gravity Pull"}
 ]
 ```
 
 `slot` is 1 or 2, `copy` an action of the game (its row, 0-371): the new attack hits the same limbs and plays
 the same animations and effects. In `set`, `@0x0E` is the damage, `@0x0C` the defence, `@0x10` the energy cost.
 With a `name` the attack also gets its own row of the action type table (table 0) so it can be called that; the
-port makes it animate as the copied type. Animations belong to the part's animation set, so copy attacks from a
-part of the same kind (every plain head shares one).
+port makes it animate as the copied type. A part only has the animation clips of the attacks its model was made
+with: copy an attack the model can play (for the black hole, the template head's: Sea Splatter, Chomp, Gnaw,
+spit). An attack without a clip still does its damage, with a warning in the log and no movement.
+`PORT_MODPART_EQUIP=1` (tests) gives every fighter built in a battle the first mod part of the matching slot.
 
 The columns of a part that matter most (`set` of the part): `@0x44`, `@0x42`, `@0x40`, `@0x48` are the strength
 of tiers 1 to 4 in percent, which also decides the rank each tier asks for (rank 0 allows 15), `@0x46` the health,
