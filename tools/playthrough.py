@@ -345,7 +345,19 @@ STAGES = [
     Stage("scrapiron", "Electro-Trace's Success screen, back on the village map", 97300,
           [call("DeinitChallenge", 96600), state("back on the projector's node", r"map node 858983087 ", 96600)],
           press=("A@96800",), pointer=("1320,855@96700",)),
-    # Later stages go here (a deadline after 97300, frames counted from the run's start).
+    # Back to Leo (DOWN, RIGHT, UP, RIGHT, each held as the walk reaches the junction: standing at one lets a
+    # patrol catch up). His talk ends his sub-quest (EndQuest).
+    Stage("leo2", "the walk back to Leo: his talk, his sub-quest ends", 98100,
+          [state("on Leo's node", r"map node 230183137 ", 97300), call("StartConversationID", 97450),
+           call("EndQuest", 97900)],
+          press=("DOWN@96950-97000", "RIGHT@97000-97080", "UP@97090-97160", "RIGHT@97200-97260", "A@97500-98000/150")),
+    # A talks to him again: the node's conversation (his idle line). character_conversation_entry passes the node's
+    # conversation id to StartConversationID; with a constant 1 the game waited forever after his sub-quest.
+    Stage("leo3", "Leo's idle line from the map node, back to exploring", 98600,
+          [call("character_conversation_entry", 98100), call("SetNpcLineID", 98100), call("StopConversation", 98200),
+           call("character_conversation_exit", 98200)],
+          press=("A@98100", "A@98250")),
+    # Later stages go here (a deadline after 98600, frames counted from the run's start).
 ]
 
 

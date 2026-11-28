@@ -196,11 +196,12 @@ void character_challenge_update(ScriptCtx* ctx) {
 void character_conversation_entry(ScriptCtx* ctx) {
     Character* c = ctx->chr;
     if (c == NULL) return;
-    if (!PathIsInConversation(c->path)) {
+    s32 conversation = (s32)PathIsInConversation(c->path);   // the node's conversation id, 0 for none
+    if (conversation == 0) {
         EventSend(gEventMgr, c, c, 0x6877205Cu, 0, 0, 0, 0);
         return;
     }
-    StartConversationID(1);  // r3 still holds the (non-zero) PathIsInConversation result
+    StartConversationID((u32)conversation);
     PauseOtherCharacters();
 }
 
