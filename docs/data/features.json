@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-28",
+   "time": "16:11",
+   "text": "The launcher is complete: a Settings page with the same options as the F1 menu (graphics, lighting and shadows, resolution, frame cap, controls, audio), and a Tools page that opens the mod tool, the mods and texture-dump folders and the log. The game now also writes its log to a file."
+  },
+  {
+   "date": "2026-11-28",
    "time": "15:11",
    "text": "Launcher, Mods page: turn mods on and off, change their order, filter them by category or search, see each mod's description, category icon and tags, and get a warning when two mods replace the same file. Mods can now declare a category and tags in mod.ini."
   },
