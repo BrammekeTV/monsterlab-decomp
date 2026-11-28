@@ -13,6 +13,7 @@ icons and the backdrop are drawn in code: no game art is in the repository or in
 | Page | What |
 |---|---|
 | **Play** | the game disc (disc image or extracted folder, checked like the first-run screen does), when you last saved, starting from one of your savestate slots (with its picture), and "Skip this launcher next time" |
+| **Mods** | every mod with its category icon, tags and description; switch on or off, drag to reorder, search and filter by category; conflict warnings (same file or texture, the 254-part limit); open the mods folder, a mod's folder, or a mod in the mod tool. See [modding.md](modding.md#the-launchers-mods-page) |
 
 **Play** in the side bar is always there; it is greyed out until a usable disc is chosen. With a savestate
 slot picked it reads "Play from state" and the game starts right where that slot was saved (like F8 in the

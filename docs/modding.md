@@ -42,6 +42,8 @@ name = Sharper castle
 description = New stone textures for the castle rooms.
 author = Your name
 version = 1.2
+category = Textures/Visual
+tags = castle, HD, stone
 priority = 10
 enabled = 1
 ```
@@ -50,12 +52,30 @@ enabled = 1
 |---|---|
 | `name` | shown on the Mods page instead of the folder's name |
 | `description`, `author`, `version` | shown with it |
+| `category` | one of the categories below: the launcher shows its icon and can list one category only. Default `Other` |
+| `tags` | words separated by commas, shown as labels and found by the launcher's search |
 | `priority` | where the mod goes in the load order when it is **new**: a higher number is later in the list, and wins. Default 0 |
 | `enabled` | `0`: a new mod starts switched off. Default 1 |
 
 `priority` and `enabled` only count the first time the game sees the folder. After that the player's own list
 (below) decides, so an update of a mod never switches it back on or moves it. The folder's name is what
 identifies a mod: renaming the folder makes it a new mod.
+
+`category` is one of a fixed list (case does not matter; either half of a two-word name, such as `Textures` or
+`Visual`, works too; anything else counts as `Other`):
+
+| Category | For |
+|---|---|
+| `Parts` | new or changed monster parts |
+| `Textures/Visual` | texture packs, colours, models of the world |
+| `Levels` | changed or new rooms and maps |
+| `Gameplay/Balance` | stats, battles, prices, difficulty |
+| `Audio` | music, sound effects, voices |
+| `UI` | menus, the HUD, fonts |
+| `Text/Translation` | the game's text, translations |
+| `Fixes` | bug fixes |
+| `Tools` | helpers for modders |
+| `Other` | anything else |
 
 ## Replacing a game file
 
@@ -268,7 +288,22 @@ OldMod = 0
 - A mod in the list whose folder is gone is skipped.
 - Textures follow the same order: when two mods replace the same texture, the later one wins.
 
-## The Mods page
+## The launcher's Mods page
+
+The launcher (the window before the game, [launcher.md](launcher.md)) lists every mod with its name, version,
+author, category icon, tags and description, and what it holds (files, textures, new parts, part models,
+data patches, text). There you can:
+
+- switch a mod on or off, and **drag** a mod up or down to change the load order (lower in the list wins);
+- search by name, description, author or tag, and show one category only;
+- see **conflicts**: two mods that are on and replace the same disc file or the same texture (the warning
+  names both and which one wins), more new parts than a save has room for (rows 186-254: the 254-part
+  limit, counting the parts `save.modparts` has given out already), and more than 8 part models at once;
+- open the mods folder or a mod's own folder, and open a mod in the mod tool (its part model, if it has one).
+
+The list is saved to `monsterlab.ini` when you press Play or close the launcher.
+
+## The Mods page in the game
 
 The settings screen (F1 or Esc in the game's window) has a **Mods** page: a tick box switches a mod on or
 off and the arrows move it up or down in the load order. A change is written to `monsterlab.ini` at once

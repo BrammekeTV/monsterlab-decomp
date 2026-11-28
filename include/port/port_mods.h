@@ -25,7 +25,15 @@ typedef struct PortMod {
     char author[48];
     char version[24];
     int  priority;            // where a mod new to monsterlab.ini goes in the list: a higher number later (wins)
+    int  category;            // category =   PORT_MODCAT_* (the launcher's icon and filter); PORT_MODCAT_OTHER when missing or unknown
+    char tags[96];            // tags =       comma-separated words for the launcher's search
 } PortMod;
+
+// mod.ini "category": one of these names (case does not matter; the part before or after '/' alone works too).
+enum { PORT_MODCAT_PARTS, PORT_MODCAT_TEXTURES, PORT_MODCAT_LEVELS, PORT_MODCAT_GAMEPLAY, PORT_MODCAT_AUDIO, PORT_MODCAT_UI,
+       PORT_MODCAT_TEXT, PORT_MODCAT_FIXES, PORT_MODCAT_TOOLS, PORT_MODCAT_OTHER, PORT_MODCAT_COUNT };
+extern const char* const kPortModCategoryNames[PORT_MODCAT_COUNT];
+int PortModCategory(const char* name);         // PORT_MODCAT_*, PORT_MODCAT_OTHER for an unknown name
 
 extern PortMod gPortMods[PORT_MAX_MODS];   // in load order
 extern int     gPortModCount;
