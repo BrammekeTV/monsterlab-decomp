@@ -60,10 +60,11 @@ def state(what, pattern, after=0):
 
 
 class Stage:
-    def __init__(self, key, what, deadline, markers, press=(), pointer=(), path=None):
+    def __init__(self, key, what, deadline, markers, press=(), pointer=(), path=None, accel=()):
         self.key, self.what, self.deadline = key, what, deadline
         self.markers = markers                  # all must be seen (in any order; one log line counts once)
         self.press, self.pointer = press, pointer
+        self.accel = accel                      # --accel strokes of the remote or Nunchuk (docs/port_runtime.md)
         self.path = path                        # a file in tools/ for --pointer-path: a pointer that moves ("FRAME X Y" lines)
 
 
@@ -274,7 +275,56 @@ STAGES = [
            call("QuestLog_HasQuest", 69600), call("CloseBooks", 71500)],
           press=("LEFT@66650-66750", "UP@67050-67150", "RIGHT@67450-67550", "UP@67850-67950", "LEFT@68250-68350",
                  "UP@68700-68800", "A@69200-71100/150", "MINUS@71600-71606")),
-    # Later stages go here (a deadline after 71800, frames counted from the run's start).
+    # Monsters patrol Cobbleshire's paths; one walking into the player starts a battle. RIGHT from the town gate meets one.
+    Stage("patrol", "walk right into a patrolling monster: arena and battle round 1", 74000,
+          [state("on the node above the town gate", r"map node 1129971232 ", 72450), level("village_arena", 72450),
+           state("battle round 1", r"battle phase \d+ round 1 ", 72800)],
+          press=("RIGHT@72450-72550",)),
+    # Won in round 12 (78500); as in won2, A presses with the pointer off the Victory screen's arrow do nothing.
+    Stage("won3", "the patrol battle won, Victory screen", 80900,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 74000), call("SetUpCombatResultsScreen", 74000)],
+          press=("A@73650-80800/150", "STICK_UP@73700-74600", "STICK_UP@74900-75800", "STICK_UP@76100-77000",
+                 "STICK_UP@77300-78200", "STICK_UP@78500-79400", "STICK_UP@79700-80600"),
+          pointer=("1380,720@73500",)),
+    Stage("awards3", "results, Combat Awards, back on the village map", 81700,
+          [call("SetUpCombatRewardsScreen", 80900), level("village_level", 81300), call("ExplorationInit", 81300)],
+          press=("A@81000", "A@81350"),
+          pointer=("1430,940@80900", "1350,855@81250")),
+    # New patrols spawn after the battle; walking at once runs into one. Waiting until 82850 and not stopping on the
+    # way (UP, then RIGHT as soon as the walk reaches the junction) gets to Leo the inventor without a battle.
+    # His talk starts the sub-quest of his challenges.
+    Stage("leo", "the walk to Leo: his talk, his sub-quest starts", 84700,
+          [state("on Leo's node", r"map node 230183137 ", 83000), call("StartConversationID", 83300),
+           call("StartSubQuest", 84000), call("AddJournalEntry", 84000)],
+          press=("UP@82850-82950", "RIGHT@83050-83150", "A@83400", "A@83600-84300/150")),
+    # Leo's first challenge, Buried Treasure, is the projector east of the junction below him. A patrol passes the
+    # junction next to Leo until about 86000: waiting at Leo until 88000 lets it go. The projector's talk, then the
+    # instructions' right arrow and the start button.
+    Stage("treasure", "the walk to the Buried Treasure projector: its talk, the instructions, the digging starts", 91700,
+          [state("on the projector's node", r"map node 878628534 .*challenge A41D84B9", 89500),
+           call("StartChallenge", 90000), call("SetInstructionsHeaderString", 90000),
+           call("minigame_gameflow_control_gameplay_entry", 91000), call("DiggingRockPresent", 91000)],
+          press=("LEFT@88050-88150", "RIGHT@88450-88550", "DOWN@88850-88950", "RIGHT@89250-89350", "RIGHT@89650-89750",
+                 "A@90000", "A@90200-90600/200", "A@90900", "A@91200"),
+          pointer=("1395,786@90800", "1389,936@91100")),
+    # Digging, four layers in 30 s. A sideways stroke of the remote (2.5 g for a quarter second each way) is a scoop;
+    # after 5 to 12 scoops a skull blocks the shovel, and six thrusts of the Nunchuk (a quarter second at 3.5 g up
+    # past gravity, then down: its down-axis recognizer wants more than 40) crush it. A stroke keeps the shovel
+    # animating, which shuts out the thrusts, so the input alternates 200 frames of each.
+    Stage("dig", "Buried Treasure: scoops, the skulls crushed, the treasure found", 93000,
+          [call("ShovelDirection", 91600), call("DiggingDecrementScoop", 91600), call("DiggingDecrementRock", 91600),
+           call("minigame_gameflow_control_success_outro_entry", 91600)],
+          accel=tuple(a for t in range(91600, 93200, 400) for a in (
+              f"R:-2.5,-1@{t}-{t + 199}/30x15", f"R:2.5,-1@{t + 15}-{t + 199}/30x15",
+              f"N:0,-3.5@{t + 200}-{t + 399}/30x15", f"N:0,2.5@{t + 215}-{t + 399}/30x15"))),
+    # The Success screen (a Floodlight found, 3000 points): its arrow ends the challenge (DeinitChallenge deletes its
+    # arrays with the runtime's __destroy_new_array) and the map comes back, on the projector's node; the quest log
+    # ticks a step of Leo's quest.
+    Stage("floodlight", "Buried Treasure's Success screen, back on the village map", 93600,
+          [call("SetFinalChallengeScore", 92400), call("DeinitChallenge", 93000),
+           state("back on the projector's node", r"map node 878628534 ", 93050), call("CompleteJournalEntryStep", 93050)],
+          press=("A@93100",), pointer=("1320,855@93000",)),
+    # Later stages go here (a deadline after 93600, frames counted from the run's start).
 ]
 
 
@@ -304,7 +354,7 @@ class Judge:
         if "crash: exception" in s:
             self.failed = f"crash at frame {self.frame}"
             return
-        if s.startswith(("[port] --press ", "[port] --pointer ")):   # an input the exe refused (or had no room for)
+        if s.startswith(("[port] --press ", "[port] --pointer ", "[port] --accel ", "[port] --save-state ")):   # an input or state the exe refused (or had no room for)
             self.failed = f"input refused: {s.strip()[:200]}"
             return
         if s.startswith("[port] STOP:") and "frame limit reached" not in s:
@@ -451,6 +501,8 @@ def run(stages, iso, seconds, gpu=False, start=None):
     for st in stages:
         for p in st.press:
             cmd += ["--press", p]
+        for p in st.accel:
+            cmd += ["--accel", p]
         for p in st.pointer:
             xy, at = p.split("@")
             x, y = (int(v) for v in xy.split(","))
@@ -516,7 +568,7 @@ def main():
     ap.add_argument("--iso", help="disc image or extracted disc (default: orig/RM7P4F or MONSTERLAB_DATA)")
     ap.add_argument("--no-build", action="store_true", help="use the exe in build/pc as it is")
     ap.add_argument("--stop-after", metavar="STAGE", help="end the test after this stage")
-    ap.add_argument("--seconds", type=int, default=1500, help="wall-clock limit of the game run (default 1500)")
+    ap.add_argument("--seconds", type=int, default=4000, help="wall-clock limit of the game run (default 4000; a full run takes about 45 minutes in software)")
     ap.add_argument("--retries", type=int, default=0, help="runs to repeat after a stall (default 0; crashes are never retried)")
     ap.add_argument("--gpu", action="store_true", help="draw on the graphics card; only for problems that need it (parallel runs can crash the driver)")
     ap.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage from a savestate of the last full run (build/pc/states)")

@@ -120,6 +120,8 @@ static inline s32 GlobalSetting(u32 off) { return *(s32*)(GetGlobalSettings() + 
 
 extern "C" {
 
+void PortEventLog(const void* sender, u32 id, s32 a, s32 b);   // port_runtime.cpp: PORT_EVENT_LOG
+
 // 0x801BA190
 // Pushes an event (sender, id, two args) on the queue in q, unless dedupe is set and the
 // duplicate check finds it. Then offers it to the filter callback at +0xC28 and, when accepted,
@@ -130,6 +132,7 @@ void EventSend(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5, s32 dedu
     s32 dup = 0;
     if (dedupe != 0) dup = fn_801B9F14(sender, id);
     if (dup != 0) return;
+    PortEventLog(sender, id, a4, a5);       // PORT_EVENT_LOG (port_runtime.cpp)
     u8* e = RingPush(q, 0x8, 0x4, 0x10);
     if (e != NULL) {
         *(u8**)(e + 0x0) = sender;

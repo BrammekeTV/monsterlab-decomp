@@ -52,7 +52,8 @@ build\pc\monsterlab.exe                        # runs main() with your own disc 
 | `--stretch-ui` | 16:9: stretch the 2D layer over the whole width, as the console does |
 | `--peek ADDR[:WORDS]` | print four words (or WORDS, up to 1024) of memory at a hex address when the run stops or crashes: Wii memory, or a game thread's stack (the crash report gives `esp`). Up to 16 |
 | `--watch ADDR` | report every write of the game's threads to four bytes of Wii memory (hex address): writer, new value, stack |
-| `--press BUTTON@FRAME[-FRAME]` | hold a Wii Remote button (a name from the binding table: `A`, `B`, `PLUS`, `STICK_UP`, `SWING`...) during those frames; a press without an end lasts 6 frames; `A@FROM-TO/N` is a 6-frame press every N frames in that range. For headless tests; can be given up to 128 times |
+| `--press BUTTON@FRAME[-FRAME]` | hold a Wii Remote button (a name from the binding table: `A`, `B`, `PLUS`, `STICK_UP`, `SWING`...) during those frames; a press without an end lasts 6 frames; `A@FROM-TO/N` is a 6-frame press every N frames in that range. For headless tests; can be given up to 512 times |
+| `--accel R\|N:X,Y@FROM[-TO][/PERIOD[xLEN]]` | the remote's (`R`) or the Nunchuk's (`N`) accelerometer reads X,Y g during those frames (at rest it reads gravity, 0,-1); with `/PERIOD` only the first LEN frames (default 6) of every PERIOD; a later entry wins. Strokes for the motion challenges' recognizers in headless tests; up to 128 (`port_input.cpp`) |
 | `--pointer-path FILE` | a pointer that moves: each line of the file is `FRAME X Y` (pixels of a 1920x1080 picture, `#` lines skipped); between two lines the pointer goes in a straight line, and from the file's first frame to its last it replaces `--pointer`. Repeatable (`port_input.cpp`) |
 | `--save-state FILE@FRAME`, `--load-state FILE` | savestates (`docs/savestates.md`): write the whole running game at the end of that frame (repeatable); start from a state instead of booting. A state loads only into the exe that wrote it |
 | `--show-texture N` | development aid: when the boot stops, draw texture N of `global_binary.sir` through the engine's draw path instead of ending (see "GX: the renderer") |
@@ -303,8 +304,9 @@ Default bindings (`gPortBindings` in `port_input.cpp`; the game sees a Wii Remot
 | Nunchuk stick | W A S D | left stick |
 | pointer | the mouse inside the window | right stick moves it |
 | swing the remote in circles (`SWING`) | R (held) | right stick click (held) |
+| shake the Nunchuk up and down (`NSWING`) | F (held) | left stick click (held) |
 
-`SWING` is the first motion input: while it is held the accelerometer sample goes round in the remote's x-y plane (2 g around gravity, three turns a second), which is what the Field Repair wheel follows (`fn_801FA304`). Other gestures (shake, thrust) have no binding yet.
+`SWING` is the first motion input: while it is held the accelerometer sample goes round in the remote's x-y plane (2 g around gravity, three turns a second), which is what the Field Repair wheel follows (`fn_801FA304`). `NSWING` shakes the Nunchuk: its accelerometer jumps between 2.5 g below and above gravity every quarter second. The motion challenges' spike recognizers (`AxialDirectionSpikeRecognizer`, update `fn_801F8A00`) add up, sample by sample, how far the accelerometer goes past 0.2 g along an axis and want more than a set amount in one stroke (30 for Buried Treasure's shovel, which reads the Nunchuk), so short or gentle motions do not count. The game keeps every KPAD record in a history ring (`fn_801479D0`); the port gives one record a frame where a real remote gives about three, so strokes must be about three times as long. `--accel` scripts any other stroke.
 
 The game turns the remote's buttons into its own input registers through a static list of
 register pairs (`lbl_80348268`, walked by `fn_801472A8`); that list is u16 data

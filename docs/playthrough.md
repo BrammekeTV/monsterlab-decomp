@@ -94,6 +94,13 @@ load messages, never from pictures.
 | scope | the left monitor (the Trouble-Scope): `trouble_scope_map`, Cobbleshire picked (`SetNextRegion`), the monster to send (`Troublescope_Init`) |
 | cobbleshire | the launch button: `Troublescope_SetCurrentMonster`, `village_level`, `ExplorationInit` |
 | mayor2 | Cobbleshire again: the D-pad walks node to node (a key held 100 frames) to the town gate (`map node 954463866`): the Mayor's talk, I.G.O.R.'s quest log (`QuestLog_HasQuest`), MINUS closes it (`CloseBooks`) |
+| patrol | RIGHT from the town gate walks into a patrolling monster: `village_arena`, battle round 1 |
+| won3 | the patrol battle won (round 12), the Victory screen |
+| awards3 | results, Combat Awards, `ExplorationInit` back in `village_level` |
+| leo | after a wait (new patrols spawn after a battle), UP and RIGHT without stopping to Leo (`map node 230183137`): his talk, `StartSubQuest` |
+| treasure | waiting at Leo until a patrol has passed, the walk to the Buried Treasure projector (`map node 878628534`, challenge A41D84B9): its talk, `StartChallenge`, the instructions, the digging (`DiggingRockPresent`) |
+| dig | Buried Treasure won: 200-frame blocks of sideways remote strokes (`--accel R:`, scoops: `DiggingDecrementScoop`) and Nunchuk thrusts (`--accel N:`, the skulls: `DiggingDecrementRock`), `minigame_gameflow_control_success_outro_entry` |
+| floodlight | the Success screen's arrow (a Floodlight found): `DeinitChallenge`, back on the projector's node, `CompleteJournalEntryStep` |
 
 `python tools/playthrough.py --list` prints the markers and deadlines.
 
