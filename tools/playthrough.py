@@ -324,7 +324,28 @@ STAGES = [
           [call("SetFinalChallengeScore", 92400), call("DeinitChallenge", 93000),
            state("back on the projector's node", r"map node 878628534 ", 93050), call("CompleteJournalEntryStep", 93050)],
           press=("A@93100",), pointer=("1320,855@93000",)),
-    # Later stages go here (a deadline after 93600, frames counted from the run's start).
+    # Leo's next challenge, Electro-Trace, is the projector north of the junction west of the Buried Treasure path:
+    # LEFT, UP, LEFT and UP the moment the walk reaches that junction (stopping there lets a patrol catch up). Its
+    # talk, the instructions' right arrow and the start button.
+    Stage("electro", "the walk to the Electro-Trace projector: its talk, the instructions, the tracing starts", 95700,
+          [state("on the projector's node", r"map node 858983087 .*challenge 5D664B82", 94200),
+           call("StartChallenge", 94400), call("SetInstructionsHeaderString", 94400),
+           call("minigame_gameflow_control_gameplay_entry", 95500)],
+          press=("LEFT@93250-93350", "UP@93650-93750", "LEFT@94050-94110", "UP@94125-94250",
+                 "A@94450", "A@94900", "A@95200"),
+          pointer=("1395,786@94800", "1389,936@95100")),
+    # Electro-Trace: hold A and follow the green spiral with the pointer (tools/playthrough_electrotrace_path.txt,
+    # 12 s from end to end). It is won when 95% of the line's pixels are covered; more than 0.4 s off the line
+    # fails a try. The win cannot come before the tracing is done (it came at the first touch while the tuning
+    # floats were left big-endian).
+    Stage("trace", "Electro-Trace: the spiral traced, the challenge won", 96600,
+          [call("minigame_gameflow_control_success_outro_entry", 96200), call("SetFinalChallengeScore", 96200)],
+          press=("A@95640-96410",), path="playthrough_electrotrace_path.txt"),
+    # The Success screen (Scrap Iron found): its arrow ends the challenge and the map comes back on the projector.
+    Stage("scrapiron", "Electro-Trace's Success screen, back on the village map", 97300,
+          [call("DeinitChallenge", 96600), state("back on the projector's node", r"map node 858983087 ", 96600)],
+          press=("A@96800",), pointer=("1320,855@96700",)),
+    # Later stages go here (a deadline after 97300, frames counted from the run's start).
 ]
 
 
