@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-28",
+   "time": "20:22",
+   "text": "Electro-Trace works properly: it was being won at the first touch, because its settings were read as text and a texture's pixels in the wrong byte order (playthrough 50 stages). The black hole head mod now shows its name in the Monster Constructor, starts at an early-game rank, and has two attacks of its own, Singularity Beam and Gravity Pull. The mod tool can edit a mod part's names, strength, health, discipline and attacks."
+  },
+  {
+   "date": "2026-11-28",
    "time": "18:09",
    "text": "Cobbleshire goes on: the battle against a patrolling monster, Leo's sub-quest, and the Buried Treasure challenge can be won (a crash when digging is fixed, and some input fixes). The playthrough test now covers 47 stages."
   },
