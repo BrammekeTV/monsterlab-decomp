@@ -7,7 +7,12 @@
 // --launcher-shot FILE [--launcher-tab game|mods|settings|tools|all] draws it headless into a PNG.
 #ifdef _WIN32
 #include <windows.h>
+#include <shellapi.h>
 #include <d3d11.h>
+#include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -15,6 +20,8 @@
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "port/port.h"
+#include "port/port_modpatch.h"
+#include "port/port_mods.h"
 #include "port/port_stateslots.h"
 
 const char* PortNandRoot(BOOL* isTestFolder);   // port_nand.cpp: the save folder
@@ -482,10 +489,490 @@ static void TabGame(Launcher* L) {
     EndCard();
 }
 
+// ------------------------------------------------------------------ Mods tab
+// What the launcher knows of each mod folder beyond mod.ini: the files and textures it replaces (for the
+// conflict warnings) and the parts it adds. Read once per scan, by folder name.
+struct ModLook {
+    std::vector<std::string> files;      // disc paths under files\, lower case, '/'
+    std::vector<std::string> textures;   // file names under textures\, lower case, without the extension
+    std::vector<std::string> partKeys;   // "<mod>:<id>" of the parts its patches add
+    int  partFiles;                      // parts\*.part
+    int  patchFiles;                     // patches\*.json
+    BOOL strings;                        // data\strings.json
+    char firstPart[MAX_PATH];            // one of them, for the mod tool
+};
+// The launcher runs while the C++ statics of the program are still being made (PortBoot): objects with
+// constructors are made at first use.
+static std::map<std::string, ModLook>& Looks(void) { static std::map<std::string, ModLook>* m = new std::map<std::string, ModLook>; return *m; }
+
+struct Conflict { int loser, winner; int count; std::string example; BOOL texture; };
+struct ModsView {
+    char search[96];
+    int  category;                       // -1: all
+    std::vector<Conflict> conflicts;
+    std::vector<int> conflictCount;      // per mod index: how many of its files another mod also has
+    int  partRows;                       // rows save.modparts holds plus the new parts the enabled mods add
+    int  partFiles;                      // .part files of the enabled mods
+    int  enabled;
+    BOOL dirty;                          // recount
+    BOOL changed;                        // the list was changed: saved with the rest
+};
+static ModsView& Mods(void) { static ModsView* v = new ModsView(); return *v; }
+
+static void Lower(std::string* s) { for (char& c : *s) c = c == '\\' ? '/' : (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c; }
+
+static void Walk(const char* dir, const char* rel, std::vector<std::string>* out, BOOL stripExt, int depth) {
+    char pattern[MAX_PATH + 8];
+    if (depth > 12 || (u32)snprintf(pattern, sizeof(pattern), "%s\\*", dir) >= sizeof(pattern)) return;
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pattern, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, "..")) continue;
+        char sub[MAX_PATH], subRel[MAX_PATH];
+        if ((u32)snprintf(sub, sizeof(sub), "%s\\%s", dir, fd.cFileName) >= sizeof(sub)) continue;
+        snprintf(subRel, sizeof(subRel), "%s%s%s", rel, rel[0] ? "/" : "", fd.cFileName);
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { Walk(sub, stripExt ? "" : subRel, out, stripExt, depth + 1); continue; }
+        std::string name = stripExt ? fd.cFileName : subRel;
+        if (stripExt) {
+            size_t dot = name.rfind('.');
+            if (dot == std::string::npos) continue;
+            std::string ext = name.substr(dot);
+            Lower(&ext);
+            if (ext != ".png" && ext != ".dds") continue;
+            name.resize(dot);
+        }
+        Lower(&name);
+        out->push_back(name);
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+}
+
+// The ids in the "parts" arrays of a patch file (enough of JSON for that: strings and brackets).
+static void PartIds(const std::string& text, const char* mod, std::vector<std::string>* out) {
+    size_t at = text.find("\"parts\"");
+    if (at == std::string::npos) return;
+    at = text.find('[', at);
+    if (at == std::string::npos) return;
+    int depth = 0;
+    BOOL wantId = FALSE;
+    for (size_t i = at; i < text.size(); i++) {
+        char c = text[i];
+        if (c == '"') {
+            size_t end = i + 1;
+            while (end < text.size() && text[end] != '"') end += text[end] == '\\' ? 2 : 1;
+            std::string s = text.substr(i + 1, end - i - 1);
+            i = end;
+            if (wantId) { out->push_back(std::string(mod) + ":" + s); wantId = FALSE; }
+            else if (depth == 2 && s == "id") {
+                size_t colon = text.find_first_not_of(" \t\r\n", i + 1);
+                wantId = colon != std::string::npos && text[colon] == ':';
+            }
+            continue;
+        }
+        if (c == '[' || c == '{') depth++;
+        else if (c == ']' || c == '}') { if (--depth == 0) break; }
+    }
+}
+
+static const ModLook& LookAt(const PortMod* m) {
+    auto it = Looks().find(m->name);
+    if (it != Looks().end()) return it->second;
+    ModLook& l = Looks()[m->name];
+    l.partFiles = l.patchFiles = 0;
+    l.firstPart[0] = 0;
+    char probe[MAX_PATH + 32];
+    snprintf(probe, sizeof(probe), "%s\\%s\\data\\strings.json", PortModsDir(), m->name);
+    l.strings = GetFileAttributesA(probe) != INVALID_FILE_ATTRIBUTES;
+    char dir[MAX_PATH];
+    if ((u32)snprintf(dir, sizeof(dir), "%s\\%s\\files", PortModsDir(), m->name) < sizeof(dir)) Walk(dir, "", &l.files, FALSE, 0);
+    if ((u32)snprintf(dir, sizeof(dir), "%s\\%s\\textures", PortModsDir(), m->name) < sizeof(dir)) Walk(dir, "", &l.textures, TRUE, 0);
+    char pattern[MAX_PATH + 16];
+    WIN32_FIND_DATAA fd;
+    snprintf(pattern, sizeof(pattern), "%s\\%s\\parts\\*.part", PortModsDir(), m->name);
+    HANDLE h = FindFirstFileA(pattern, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (!l.partFiles) snprintf(l.firstPart, sizeof(l.firstPart), "%s\\%s\\parts\\%s", PortModsDir(), m->name, fd.cFileName);
+            l.partFiles++;
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    snprintf(pattern, sizeof(pattern), "%s\\%s\\patches\\*.json", PortModsDir(), m->name);
+    h = FindFirstFileA(pattern, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            char path[MAX_PATH + 16];
+            snprintf(path, sizeof(path), "%s\\%s\\patches\\%s", PortModsDir(), m->name, fd.cFileName);
+            FILE* f = fopen(path, "rb");
+            if (!f) continue;
+            std::string text;
+            char buf[4096];
+            size_t n;
+            while ((n = fread(buf, 1, sizeof(buf), f)) > 0 && text.size() < (4u << 20)) text.append(buf, n);
+            fclose(f);
+            PartIds(text, m->name, &l.partKeys);
+            l.patchFiles++;
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    return l;
+}
+
+// Which enabled mods replace the same file or texture (the later one in the list wins), and how many part
+// rows the saves would need.
+static void Recount(void) {
+    ModsView& v = Mods();
+    v.dirty = FALSE;
+    v.conflicts.clear();
+    v.conflictCount.assign(gPortModCount, 0);
+    v.enabled = v.partFiles = 0;
+    std::map<std::string, int> fileOwner, texOwner;   // the winner so far
+    std::map<std::pair<int, int>, size_t> pairAt;
+    auto note = [&](std::map<std::string, int>& owner, const std::string& key, int i, BOOL texture) {
+        auto it = owner.find(key);
+        if (it == owner.end()) { owner[key] = i; return; }
+        int loser = it->second;
+        it->second = i;
+        v.conflictCount[loser]++;
+        v.conflictCount[i]++;
+        auto pa = pairAt.find(std::make_pair(loser, i));
+        if (pa == pairAt.end()) {
+            pairAt[std::make_pair(loser, i)] = v.conflicts.size();
+            v.conflicts.push_back(Conflict{loser, i, 1, key, texture});
+        } else v.conflicts[pa->second].count++;
+    };
+    std::vector<std::string> keys;
+    for (int i = 0; i < gPortModCount; i++) {
+        const PortMod* m = &gPortMods[i];
+        if (!m->present) continue;
+        const ModLook& l = LookAt(m);
+        if (!m->enabled) continue;
+        v.enabled++;
+        v.partFiles += l.partFiles;
+        for (const std::string& f : l.files) note(fileOwner, f, i, FALSE);
+        for (const std::string& t : l.textures) note(texOwner, t, i, TRUE);
+        for (const std::string& k : l.partKeys) keys.push_back(k);
+    }
+    // save.modparts: rows given out for good; a part it does not name yet takes a new one.
+    std::vector<std::string> taken;
+    char path[MAX_PATH + 32];
+    snprintf(path, sizeof(path), "%s\\save.modparts", PortSaveDir());
+    if (FILE* f = fopen(path, "r")) {
+        char line[512];
+        while (fgets(line, sizeof(line), f)) {
+            int row, copy, n = 0;
+            if (sscanf(line, "%d|%d|%n", &row, &copy, &n) < 2 || !n) continue;
+            std::string k = line + n;
+            while (!k.empty() && (u8)k.back() <= ' ') k.pop_back();
+            taken.push_back(k);
+        }
+        fclose(f);
+    }
+    v.partRows = (int)taken.size();
+    for (const std::string& k : keys)
+        if (std::find(taken.begin(), taken.end(), k) == taken.end()) v.partRows++;
+}
+
+static const char* ModTitle(const PortMod* m) { return m->title[0] ? m->title : m->name; }
+
+// Explorer on a folder (made first when it is not there).
+static void OpenFolder(const char* path) {
+    CreateDirectoryA(path, NULL);
+    ShellExecuteA(NULL, "open", path, NULL, NULL, SW_SHOWNORMAL);
+}
+
+// The mod tool (ml_modtool.exe next to the game; else this exe with --modtool), on the chosen disc, optionally
+// opening one file. A process of its own: the launcher stays.
+static BOOL StartModTool(const Launcher* L, const char* open) {
+    char exe[MAX_PATH], tool[MAX_PATH + 32];
+    DWORD n = GetModuleFileNameA(NULL, exe, MAX_PATH);
+    if (!n || n >= MAX_PATH) return FALSE;
+    char* slash = strrchr(exe, '\\');
+    snprintf(tool, sizeof(tool), "%.*s\\ml_modtool.exe", slash ? (int)(slash - exe) : 0, exe);
+    BOOL own = GetFileAttributesA(tool) == INVALID_FILE_ATTRIBUTES;
+    std::string line = "\"";
+    line += own ? exe : tool;
+    line += "\"";
+    if (own) line += " --modtool";
+    if (L->verdict == PORT_DISC_OK) { line += " --iso \""; line += L->path; line += "\""; }
+    if (open && open[0]) { line += " --modtool-open \""; line += open; line += "\""; }
+    STARTUPINFOA si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessA(own ? exe : tool, &line[0], NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) return FALSE;
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return TRUE;
+}
+
+// An on/off switch: a pill with a knob, green when on.
+static BOOL Toggle(const char* id, BOOL* on) {
+    ImVec2 p = ImGui::GetCursorScreenPos();
+    const f32 w = 40, h = 22;
+    BOOL clicked = ImGui::InvisibleButton(id, ImVec2(w, h));
+    if (clicked) *on = !*on;
+    BOOL hov = ImGui::IsItemHovered();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), Col(*on ? (hov ? kGreen : kGreenD) : (hov ? LCOL(70, 84, 92, 1) : LCOL(52, 64, 72, 1))), h * 0.5f);
+    dl->AddCircleFilled(ImVec2(*on ? p.x + w - h * 0.5f : p.x + h * 0.5f, p.y + h * 0.5f), h * 0.5f - 3, Col(*on ? kBg : kText));
+    return clicked;
+}
+
+static ImVec4 CategoryColour(int c) {
+    static const ImVec4 k[PORT_MODCAT_COUNT] = {
+        LCOL(142, 224, 74, 1), LCOL(240, 120, 170, 1), LCOL(110, 190, 120, 1), LCOL(224, 160, 69, 1), LCOL(110, 170, 250, 1),
+        LCOL(160, 140, 255, 1), LCOL(240, 210, 100, 1), LCOL(232, 96, 74, 1), LCOL(150, 170, 180, 1), LCOL(138, 154, 147, 1)};
+    return k[c >= 0 && c < PORT_MODCAT_COUNT ? c : PORT_MODCAT_OTHER];
+}
+static const int kCategoryIcons[PORT_MODCAT_COUNT] = {ICON_PARTS, ICON_TEXTURES, ICON_LEVELS, ICON_GAMEPLAY, ICON_AUDIO, ICON_UI, ICON_TEXT, ICON_FIXES, ICON_TOOL, ICON_OTHER};
+
+static void CategoryBadge(ImDrawList* dl, ImVec2 p, f32 size, int cat) {
+    ImVec4 c = CategoryColour(cat);
+    dl->AddRectFilled(p, ImVec2(p.x + size, p.y + size), Col(c, 0.16f), 8);
+    dl->AddRect(p, ImVec2(p.x + size, p.y + size), Col(c, 0.45f), 8);
+    DrawIcon(dl, kCategoryIcons[cat >= 0 && cat < PORT_MODCAT_COUNT ? cat : PORT_MODCAT_OTHER], ImVec2(p.x + size * 0.5f, p.y + size * 0.5f), size * 0.5f, Col(c));
+}
+
+// Small rounded labels in a row; returns the width used.
+static f32 Pill(ImDrawList* dl, ImVec2 p, const char* text, const ImVec4& c) {
+    ImVec2 sz = ImGui::CalcTextSize(text);
+    f32 fs = ImGui::GetFontSize() * 0.82f;
+    sz.x *= 0.82f;
+    dl->AddRectFilled(p, ImVec2(p.x + sz.x + 14, p.y + fs + 6), Col(c, 0.14f), (fs + 6) * 0.5f);
+    dl->AddText(sRegular, fs, ImVec2(p.x + 7, p.y + 3), Col(c), text);
+    return sz.x + 14;
+}
+
+static BOOL Matches(const PortMod* m, const char* search) {
+    if (!search[0]) return TRUE;
+    std::string hay = std::string(m->name) + " " + m->title + " " + m->about + " " + m->author + " " + m->tags + " " + kPortModCategoryNames[m->category];
+    std::string needle = search;
+    Lower(&hay);
+    Lower(&needle);
+    return hay.find(needle) != std::string::npos;
+}
+
+static void MoveMod(int from, int to) {
+    while (from < to && PortModsMove(from, 1)) from++;
+    while (from > to && PortModsMove(from, -1)) from--;
+    Mods().dirty = Mods().changed = TRUE;
+}
+
+static void TabMods(Launcher* L) {
+    ModsView& v = Mods();
+    if (v.dirty) Recount();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    // ---- tool bar
+    ImGui::SetNextItemWidth(260);
+    ImGui::InputTextWithHint("##search", "Search mods, tags, authors", v.search, sizeof(v.search));
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(210);
+    if (ImGui::BeginCombo("##cat", v.category < 0 ? "All categories" : kPortModCategoryNames[v.category])) {
+        if (ImGui::Selectable("All categories", v.category < 0)) v.category = -1;
+        for (int c = 0; c < PORT_MODCAT_COUNT; c++) {
+            ImGui::PushID(c);
+            ImVec2 p = ImGui::GetCursorScreenPos();
+            if (ImGui::Selectable("##c", v.category == c, 0, ImVec2(0, 22))) v.category = c;
+            DrawIcon(ImGui::GetWindowDrawList(), kCategoryIcons[c], ImVec2(p.x + 10, p.y + 11), 15, Col(CategoryColour(c)));
+            ImGui::GetWindowDrawList()->AddText(ImVec2(p.x + 26, p.y + 1), Col(kText), kPortModCategoryNames[c]);
+            ImGui::PopID();
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Open mods folder")) OpenFolder(PortModsDir());
+    ImGui::SameLine();
+    if (ImGui::Button("Look again")) { Looks().clear(); PortModsScan(); v.dirty = TRUE; }
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextDisabled("%d mod%s, %d on. Drag a mod to change the load order: a mod lower in the list wins where two change the same thing. Folder: %s",
+                        gPortModCount, gPortModCount == 1 ? "" : "s", v.enabled, PortModsDir());
+    ImGui::PopTextWrapPos();
+    ImGui::Spacing();
+
+    // ---- warnings
+    const int room = PORT_MAX_PART_ROWS - PORT_VANILLA_PARTS;
+    BOOL warnParts = v.partRows > room, warnFiles = v.partFiles > 8;
+    if (!v.conflicts.empty() || warnParts || warnFiles) {
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, LCOL(40, 32, 20, 1));
+        ImGui::PushStyleColor(ImGuiCol_Border, LCOL(110, 80, 36, 1));
+        if (BeginCard("warn", "Check these", ICON_WARN, Col(kCopper))) {
+            int shown = 0;
+            for (const Conflict& c : v.conflicts) {
+                if (shown++ == 6) { ImGui::TextDisabled("... and %d more pairs.", (int)v.conflicts.size() - 6); break; }
+                char line[512];
+                snprintf(line, sizeof(line), "%s and %s both replace %s%s%s (%s wins: it is lower in the list).",
+                         ModTitle(&gPortMods[c.loser]), ModTitle(&gPortMods[c.winner]), c.count > 1 ? "" : (c.texture ? "the texture " : ""),
+                         c.count > 1 ? "" : c.example.c_str(), c.count > 1 ? (c.texture ? "the same textures" : "the same files") : "",
+                         ModTitle(&gPortMods[c.winner]));
+                if (c.count > 1) {
+                    char more[96];
+                    snprintf(more, sizeof(more), " %d of them, e.g. %s", c.count, c.example.c_str());
+                    std::string s = line;
+                    size_t at = s.find(" (");
+                    s.insert(at, more);
+                    snprintf(line, sizeof(line), "%s", s.c_str());
+                }
+                Wrapped(kText, line);
+            }
+            if (warnParts) {
+                char line[256];
+                snprintf(line, sizeof(line), "The mods on add parts that need %d part numbers, but a save has room for %d (rows %d-%d, the 254-part limit). "
+                         "Parts past the limit are not added. Switch off a part mod you do not use.", v.partRows, room, PORT_VANILLA_PARTS, PORT_MAX_PART_ROWS - 1);
+                Wrapped(kText, line);
+            }
+            if (warnFiles) {
+                char line[200];
+                snprintf(line, sizeof(line), "The mods on have %d part models (.part files); only the first 8 in load order are used.", v.partFiles);
+                Wrapped(kText, line);
+            }
+        }
+        EndCard();
+        ImGui::PopStyleColor(2);
+    }
+
+    if (gPortOptions.noMods) Wrapped(kCopper, "Started with --no-mods: the list is kept, but no mod is used in this run.");
+    if (!gPortModCount) {
+        if (BeginCard("nomods", NULL, 0, 0)) {
+            ImVec2 p = ImGui::GetCursorScreenPos();
+            f32 w = ImGui::GetContentRegionAvail().x;
+            DrawIcon(ImGui::GetWindowDrawList(), ICON_MODS, ImVec2(p.x + w * 0.5f, p.y + 34), 48, Col(kGreen, 0.8f));
+            ImGui::Dummy(ImVec2(w, 72));
+            const char* a = "No mods yet";
+            ImGui::SetCursorPosX((w - sBold->CalcTextSizeA(20, FLT_MAX, 0, a).x) * 0.5f + ImGui::GetStyle().WindowPadding.x);
+            ImGui::PushFont(sBold, 20); ImGui::TextUnformatted(a); ImGui::PopFont();
+            Wrapped(kDim, "Put a mod's folder into the mods folder and press Look again. docs/modding.md says how mods are made; "
+                          "the mod tool (Tools) helps you make one.");
+        }
+        EndCard();
+        return;
+    }
+
+    // ---- the list
+    int dragFrom = -1, dropAt = -1;
+    for (int i = 0; i < gPortModCount; i++) {
+        PortMod* m = &gPortMods[i];
+        if (v.category >= 0 && m->category != v.category) continue;
+        if (!Matches(m, v.search)) continue;
+        const ModLook& l = LookAt(m);
+        ImGui::PushID(i);
+        f32 w = ImGui::GetContentRegionAvail().x;
+        ImVec2 p = ImGui::GetCursorScreenPos();
+        // the row's height: title line, the description wrapped beside the buttons, the counts line
+        f32 textW = w - 16 - 22 - 52 - 56 - 190;
+        f32 descH = m->about[0] ? ImGui::CalcTextSize(m->about, NULL, false, textW).y : 0;
+        f32 rowH = 100 + (descH ? descH + 6 : 0);
+        // background: the drag handle and the drop target
+        ImGui::SetNextItemAllowOverlap();
+        ImGui::InvisibleButton("row", ImVec2(w, rowH));
+        BOOL hov = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenOverlappedByItem);
+        if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceNoPreviewTooltip)) {
+            ImGui::SetDragDropPayload("ML_MOD", &i, sizeof(int));
+            ImGui::EndDragDropSource();
+        }
+        BOOL dragging = ImGui::GetDragDropPayload() && ImGui::GetDragDropPayload()->IsDataType("ML_MOD");
+        BOOL beingDragged = dragging && *(const int*)ImGui::GetDragDropPayload()->Data == i;
+        if (ImGui::BeginDragDropTarget()) {
+            BOOL below = ImGui::GetIO().MousePos.y > p.y + rowH * 0.5f;
+            if (const ImGuiPayload* pl = ImGui::AcceptDragDropPayload("ML_MOD", ImGuiDragDropFlags_AcceptBeforeDelivery | ImGuiDragDropFlags_AcceptNoDrawDefaultRect)) {
+                f32 ly = below ? p.y + rowH + 5 : p.y - 5;
+                dl->AddLine(ImVec2(p.x + 6, ly), ImVec2(p.x + w - 6, ly), Col(kGreen), 3);
+                dl->AddCircleFilled(ImVec2(p.x + 6, ly), 5, Col(kGreen));
+                if (pl->IsDelivery()) { dragFrom = *(const int*)pl->Data; dropAt = below ? i + 1 : i; }
+            }
+            ImGui::EndDragDropTarget();
+        }
+        BOOL on = m->enabled && m->present;
+        dl->AddRectFilled(p, ImVec2(p.x + w, p.y + rowH), Col(beingDragged ? LCOL(30, 42, 34, 1) : hov ? kPanel2 : kPanel), 8);
+        dl->AddRect(p, ImVec2(p.x + w, p.y + rowH), Col(beingDragged ? kGreen : kBorder), 8);
+        if (on) dl->AddRectFilled(ImVec2(p.x, p.y + 10), ImVec2(p.x + 3, p.y + rowH - 10), Col(kGreen), 2);
+        // load order number and the grip
+        char num[8];
+        snprintf(num, sizeof(num), "%d", i + 1);
+        dl->AddText(sBold, 13, ImVec2(p.x + 14, p.y + 12), Col(kDim), num);
+        DrawIcon(dl, ICON_GRIP, ImVec2(p.x + 20, p.y + rowH * 0.5f + 6), 16, Col(hov ? kText : kDim, 0.8f));
+        if (hov && !dragging) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        // the switch
+        ImGui::SetCursorScreenPos(ImVec2(p.x + 38, p.y + 16));
+        BOOL en = m->enabled;
+        ImGui::BeginDisabled(!m->present);
+        if (Toggle("on", &en)) { m->enabled = en; v.dirty = v.changed = TRUE; }
+        ImGui::EndDisabled();
+        // category
+        CategoryBadge(dl, ImVec2(p.x + 92, p.y + 14), 40, m->category);
+        // title, version, author, tags
+        f32 tx = p.x + 148, ty = p.y + 14;
+        dl->AddText(sBold, 18, ImVec2(tx, ty), Col(on ? kText : kDim), ModTitle(m));
+        f32 x = tx + sBold->CalcTextSizeA(18, FLT_MAX, 0, ModTitle(m)).x + 10;
+        char by[96] = "";
+        if (m->version[0] || m->author[0]) snprintf(by, sizeof(by), "%s%s%s%s", m->version[0] ? "v" : "", m->version, m->version[0] && m->author[0] ? "  " : "", m->author[0] ? "by " : "");
+        if (m->author[0]) strncat(by, m->author, sizeof(by) - strlen(by) - 1);
+        if (by[0]) { dl->AddText(ImVec2(x, ty + 2), Col(kDim), by); x += ImGui::CalcTextSize(by).x + 12; }
+        x = tx;
+        f32 py = ty + 26;
+        x += Pill(dl, ImVec2(x, py), kPortModCategoryNames[m->category], CategoryColour(m->category)) + 6;
+        if (m->tags[0]) {
+            char tags[sizeof(m->tags)];
+            snprintf(tags, sizeof(tags), "%s", m->tags);
+            for (char* t = strtok(tags, ","); t; t = strtok(NULL, ",")) {
+                while (*t == ' ') t++;
+                char* e = t + strlen(t);
+                while (e > t && e[-1] == ' ') *--e = 0;
+                if (*t && x < tx + textW - 60) x += Pill(dl, ImVec2(x, py), t, kDim) + 6;
+            }
+        }
+        if (!m->present) x += Pill(dl, ImVec2(x, py), "folder not found", kRed) + 6;
+        if (v.conflictCount.size() > (size_t)i && v.conflictCount[i] && on) x += Pill(dl, ImVec2(x, py), "conflict", kCopper) + 6;
+        f32 cy = py + 26;
+        if (m->about[0]) {
+            ImGui::SetCursorScreenPos(ImVec2(tx, cy));
+            ImGui::PushTextWrapPos(tx - ImGui::GetWindowPos().x + textW);
+            ImGui::PushStyleColor(ImGuiCol_Text, on ? LCOL(200, 210, 204, 1) : kDim);
+            ImGui::TextUnformatted(m->about);
+            ImGui::PopStyleColor();
+            ImGui::PopTextWrapPos();
+            cy += descH + 6;
+        }
+        char counts[160];
+        int n = 0;
+        counts[0] = 0;
+        auto add = [&](u32 c, const char* one, const char* many) {
+            if (!c) return;
+            n += snprintf(counts + n, sizeof(counts) - n, "%s%u %s", n ? "  \xC2\xB7  " : "", c, c == 1 ? one : many);
+        };
+        add((u32)l.files.size(), "file", "files");
+        add((u32)l.textures.size(), "texture", "textures");
+        add((u32)l.partKeys.size(), "new part", "new parts");
+        add((u32)l.partFiles, "part model", "part models");
+        add((u32)l.patchFiles, "data patch", "data patches");
+        if (l.strings) n += snprintf(counts + n, sizeof(counts) - n, "%stext changes", n ? "  \xC2\xB7  " : "");
+        if (!n) snprintf(counts, sizeof(counts), "%s", m->present ? "Nothing in it the game uses yet" : "-");
+        dl->AddText(sRegular, 14, ImVec2(tx, cy), Col(kDim), counts);
+        // buttons on the right
+        ImGui::SetCursorScreenPos(ImVec2(p.x + w - 180, p.y + 16));
+        ImGui::BeginDisabled(!m->present);
+        if (ImGui::Button("Mod tool", ImVec2(82, 0))) StartModTool(L, l.firstPart);
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+            ImGui::SetTooltip(l.firstPart[0] ? "Open its part model in the mod tool" : "Open the mod tool on your disc");
+        ImGui::SameLine(0, 6);
+        if (ImGui::Button("Folder", ImVec2(76, 0))) {
+            char dir[MAX_PATH + 72];
+            snprintf(dir, sizeof(dir), "%s\\%s", PortModsDir(), m->name);
+            OpenFolder(dir);
+        }
+        ImGui::EndDisabled();
+        ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + rowH + 8));
+        ImGui::Dummy(ImVec2(w, 0));
+        ImGui::PopID();
+    }
+    if (dragFrom >= 0 && dropAt >= 0) MoveMod(dragFrom, dropAt > dragFrom ? dropAt - 1 : dropAt);
+}
+
 // ------------------------------------------------------------------ the frame
 static void TabBody(Launcher* L, int tab) {
     switch (tab) {
     case TAB_GAME: TabGame(L); break;
+    case TAB_MODS: TabMods(L); break;
     default: break;
     }
 }
@@ -621,6 +1108,10 @@ BOOL PortLauncherRun(PortLaunch* out, const char* shot, const char* tab) {
     else if (gPortSettings.gamePath[0]) snprintf(L.path, sizeof(L.path), "%s", gPortSettings.gamePath);
     CheckDisc(&L);
     ReadSave(&L);
+    Mods() = ModsView();
+    Mods().category = -1;
+    Mods().dirty = TRUE;
+    Looks().clear();
     if (shot) {                              // headless pictures for the tests and the docs
         L.headless = TRUE;
         BOOL all = tab && !_stricmp(tab, "all");
@@ -638,7 +1129,12 @@ BOOL PortLauncherRun(PortLaunch* out, const char* shot, const char* tab) {
         }
         return FALSE;
     }
-    if (!RunOnce(&L, NULL) || !L.play || L.verdict != PORT_DISC_OK) return FALSE;
+    BOOL ran = RunOnce(&L, NULL);
+    if (Mods().changed) PortModsRefreshTextures();          // the game uses the list as it is now
+    if (!ran || !L.play || L.verdict != PORT_DISC_OK) {
+        if (Mods().changed && !PortSettingsSave(PortSettingsPath(), &gPortSettings)) fprintf(stderr, "[port] cannot write %s\n", PortSettingsPath());
+        return FALSE;
+    }
     snprintf(gPortSettings.gamePath, sizeof(gPortSettings.gamePath), "%s", L.path);
     if (!PortSettingsSave(PortSettingsPath(), &gPortSettings)) fprintf(stderr, "[port] cannot write %s\n", PortSettingsPath());
     if (out) {

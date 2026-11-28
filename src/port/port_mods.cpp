@@ -55,6 +55,7 @@ PortMod* PortModsAdd(const char* name, BOOL enabled) {
     PortMod* m = &gPortMods[gPortModCount++];
     memset(m, 0, sizeof(*m));
     strcpy(m->name, name);
+    m->category = PORT_MODCAT_OTHER;
     m->enabled = enabled;
     return m;
 }
@@ -62,10 +63,31 @@ PortMod* PortModsAdd(const char* name, BOOL enabled) {
 static u32 WalkTree(const PortMod* m, const char* dir, const char* rel);
 void PortModsRefreshTextures(void);
 
+const char* const kPortModCategoryNames[PORT_MODCAT_COUNT] = {"Parts", "Textures/Visual", "Levels", "Gameplay/Balance", "Audio", "UI",
+                                                             "Text/Translation", "Fixes", "Tools", "Other"};
+
+// A category name of mod.ini: the whole name, or one of its halves ("Textures", "Visual"), or the singular.
+int PortModCategory(const char* name) {
+    while (*name == ' ') name++;
+    static const struct { const char* word; int cat; } kMore[] = {{"Part", PORT_MODCAT_PARTS}, {"Level", PORT_MODCAT_LEVELS},
+        {"Fix", PORT_MODCAT_FIXES}, {"Tool", PORT_MODCAT_TOOLS}, {"Texture", PORT_MODCAT_TEXTURES}, {"Sound", PORT_MODCAT_AUDIO}};
+    for (int c = 0; c < PORT_MODCAT_COUNT; c++) {
+        const char* full = kPortModCategoryNames[c];
+        if (!_stricmp(name, full)) return c;
+        const char* slash = strchr(full, '/');
+        if (!slash) continue;
+        size_t first = (size_t)(slash - full);
+        if ((strlen(name) == first && !_strnicmp(name, full, first)) || !_stricmp(name, slash + 1)) return c;
+    }
+    for (const auto& m : kMore) if (!_stricmp(name, m.word)) return m.cat;
+    return PORT_MODCAT_OTHER;
+}
+
 // mod.ini: "key = value" lines, with or without a [mod] header; ';' and '#' start a comment line.
 static void ReadModIni(PortMod* m, BOOL* enabled) {
-    m->title[0] = m->about[0] = m->author[0] = m->version[0] = 0;
+    m->title[0] = m->about[0] = m->author[0] = m->version[0] = m->tags[0] = 0;
     m->priority = 0;
+    m->category = PORT_MODCAT_OTHER;
     *enabled = TRUE;
     char path[MAX_PATH];
     if ((u32)snprintf(path, sizeof(path), "%s\\%s\\mod.ini", PortModsDir(), m->name) >= sizeof(path)) return;
@@ -93,6 +115,8 @@ static void ReadModIni(PortMod* m, BOOL* enabled) {
         else if (!_stricmp(p, "author")) snprintf(m->author, sizeof(m->author), "%s", v);
         else if (!_stricmp(p, "version")) snprintf(m->version, sizeof(m->version), "%s", v);
         else if (!_stricmp(p, "priority")) m->priority = atoi(v);
+        else if (!_stricmp(p, "category")) m->category = PortModCategory(v);
+        else if (!_stricmp(p, "tags")) snprintf(m->tags, sizeof(m->tags), "%s", v);
         else if (!_stricmp(p, "enabled")) *enabled = atoi(v) != 0;
     }
     fclose(f);
@@ -111,8 +135,9 @@ void PortModsScan(void) {
         PortMod* m = &gPortMods[i];
         m->present = FALSE;
         m->fileCount = 0;
-        m->title[0] = m->about[0] = m->author[0] = m->version[0] = 0;
+        m->title[0] = m->about[0] = m->author[0] = m->version[0] = m->tags[0] = 0;
         m->priority = 0;
+        m->category = PORT_MODCAT_OTHER;
     }
     char pattern[MAX_PATH + 8];
     snprintf(pattern, sizeof(pattern), "%s\\*", PortModsDir());
@@ -773,14 +798,15 @@ int PortSelfTestMods(void) {
             FILE* fp = fopen(path, "wb");
             if (fp) { fputs(text, fp); fclose(fp); } else fails++;
         };
-        put("first\\mod.ini", "\xEF\xBB\xBF[mod]\r\nname = The First \r\n; priority = 9\r\ndescription=a = b\r\nauthor = me\r\nversion = 1.2\r\npriority = 5\r\nenabled = 0\r\n");
+        put("first\\mod.ini", "\xEF\xBB\xBF[mod]\r\nname = The First \r\n; priority = 9\r\ndescription=a = b\r\nauthor = me\r\nversion = 1.2\r\npriority = 5\r\nenabled = 0\r\ncategory = textures\r\ntags = red, sky\r\n");
         put("second\\mod.ini", "priority = -1\n");
         gPortModCount = 0;
         PortModsScan();
         MOD_CHECK(gPortModCount == 2 && !strcmp(gPortMods[0].name, "second") && gPortMods[0].enabled && !strcmp(gPortMods[1].name, "first") &&
                   !gPortMods[1].enabled, "priority and enabled of mod.ini were not used for new mods");
         MOD_CHECK(!strcmp(gPortMods[1].title, "The First") && !strcmp(gPortMods[1].about, "a = b") && !strcmp(gPortMods[1].author, "me") &&
-                  !strcmp(gPortMods[1].version, "1.2") && gPortMods[1].priority == 5, "mod.ini was not read ('%s', '%s')", gPortMods[1].title, gPortMods[1].about);
+                  !strcmp(gPortMods[1].version, "1.2") && gPortMods[1].priority == 5 && gPortMods[1].category == PORT_MODCAT_TEXTURES &&
+                  !strcmp(gPortMods[1].tags, "red, sky") && gPortMods[0].category == PORT_MODCAT_OTHER, "mod.ini was not read ('%s', '%s')", gPortMods[1].title, gPortMods[1].about);
         gPortModCount = 0;
         PortModsAdd("first", TRUE);                  // the player's list wins over mod.ini
         PortModsScan();
@@ -965,6 +991,12 @@ int PortSelfTestMods(void) {
     strcpy(sDir, keepDir);
     gPortOptions.noMods = keepOff;
     PortModsRefreshTextures();
+    if (!(PortModCategory("Gameplay/Balance") == PORT_MODCAT_GAMEPLAY && PortModCategory("balance") == PORT_MODCAT_GAMEPLAY &&
+          PortModCategory("Translation") == PORT_MODCAT_TEXT && PortModCategory("UI") == PORT_MODCAT_UI && PortModCategory("Part") == PORT_MODCAT_PARTS &&
+          PortModCategory("Visual") == PORT_MODCAT_TEXTURES && PortModCategory("Weird") == PORT_MODCAT_OTHER)) {
+        PortLog("selftest mods: mod.ini categories are not recognised");
+        fails++;
+    }
     if (!fails) PortLog("selftest mods: ok (file lookup, order, moving, switched off, mod.ini, override log, PNG and DDS textures, Dolphin names, dumping, text table)");
     return fails;
 }
