@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-28",
+   "time": "15:11",
+   "text": "Launcher, Mods page: turn mods on and off, change their order, filter them by category or search, see each mod's description, category icon and tags, and get a warning when two mods replace the same file. Mods can now declare a category and tags in mod.ini."
+  },
+  {
+   "date": "2026-11-28",
    "time": "14:41",
    "text": "Opening I.G.O.R. no longer crashes after a mod gives you a new part: a part without its own picture now shows the game's placeholder instead of a missing file. And the game has a launcher: starting monsterlab.exe opens a window first, where you pick your game disc, see when you last saved, start from a savestate slot, and press Play. It can be skipped with a setting."
   },
