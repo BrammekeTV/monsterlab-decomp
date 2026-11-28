@@ -378,8 +378,12 @@ static void PageAudio(void) {
 
 static void PageControls(void) {
     ImGui::TextDisabled(sCapture >= 0 ? (sCaptureSlot == 2 ? "Press a gamepad button (Esc cancels)..." : "Press a key (Esc cancels)...") : "Click a key or gamepad button to change it. Right-click clears it.");
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextDisabled("The mouse is the pointer. Hold the middle button (or the Mouse motion key) and move it to move the remote: sideways, up and down or in circles; also hold Shift for the Nunchuk. Orange keys are bound twice.");
+    ImGui::PopTextWrapPos();
+    if (ImGui::Button("Reset to defaults") && sCapture < 0) PortInputResetBindings();
     if (!ImGui::BeginTable("bindings", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_ScrollY)) return;
-    ImGui::TableSetupColumn("Wii Remote / Nunchuk");
+    ImGui::TableSetupColumn("Action", ImGuiTableColumnFlags_WidthStretch, 2.0f);
     ImGui::TableSetupColumn("Key 1");
     ImGui::TableSetupColumn("Key 2");
     ImGui::TableSetupColumn("Mouse");
@@ -392,14 +396,21 @@ static void PageControls(void) {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
         ImGui::AlignTextToFramePadding();
-        ImGui::TextUnformatted(bind->name);
+        ImGui::TextUnformatted(bind->label);
         for (int slot = 0; slot < 2; slot++) {
             ImGui::TableNextColumn();
             ImGui::PushID(slot);
             char name[64], label[80];
             BOOL waiting = sCapture == i && sCaptureSlot == slot;
             snprintf(label, sizeof(label), "%s###key", waiting ? "press a key" : KeyName(bind->key[slot], name, sizeof(name)));
-            if (ImGui::Button(label, ImVec2(-FLT_MIN, 0)) && sCapture < 0) {
+            BOOL twice = FALSE;                        // Shift as the mouse's Nunchuk modifier is meant to be shared
+            for (int j = 0; j < gPortBindingCount && bind->key[slot] && bind->action != PORT_IN_MOUSE_NUNCHUK; j++)
+                if (j != i && gPortBindings[j].action != PORT_IN_MOUSE_NUNCHUK &&
+                    (gPortBindings[j].key[0] == bind->key[slot] || gPortBindings[j].key[1] == bind->key[slot])) twice = TRUE;
+            if (twice) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.7f, 0.3f, 1.0f));
+            BOOL clicked = ImGui::Button(label, ImVec2(-FLT_MIN, 0));
+            if (twice) ImGui::PopStyleColor();
+            if (clicked && sCapture < 0) {
                 sCapture = i; sCaptureSlot = slot;
                 for (int vk = 0; vk < 256; vk++) sCaptureHeld[vk] = Down(vk);
             }

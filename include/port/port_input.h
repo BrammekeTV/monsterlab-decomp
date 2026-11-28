@@ -17,6 +17,9 @@ enum PortInputAction {
     PORT_IN_RSTROKE,        // strokes the Wii Remote left and right (Buried Treasure's scoop)
     PORT_IN_NTHRUST,        // thrusts the Nunchuk (Buried Treasure's skulls and rocks)
     PORT_IN_RSHAKE,         // shakes the Wii Remote up and down
+    // Mouse-driven motion: held, the mouse's movement is read as motion instead of moving the pointer.
+    PORT_IN_MOUSE_MOTION,   // sideways: RSTROKE, up and down: RSHAKE, circles: SWING
+    PORT_IN_MOUSE_NUNCHUK,  // held as well: any movement thrusts the Nunchuk
 };
 
 typedef struct PortBinding {
@@ -26,10 +29,15 @@ typedef struct PortBinding {
     int  key[2];            // Windows virtual-key codes, 0 = none
     int  mouse;             // 1 = left button, 2 = right button, 3 = middle, 0 = none
     u32  pad;               // XINPUT_GAMEPAD_* bits, plus 0x10000 left / 0x20000 right trigger
+    const char* label;      // what the settings screen calls it
 } PortBinding;
 
 extern PortBinding gPortBindings[];
 extern const int   gPortBindingCount;
+
+void PortInputResetBindings(void);              // the built-in defaults again
+// A saved binding that is an earlier build's default, so that the new default should stand.
+BOOL PortInputIsOldDefault(const char* name, int key0, int key1, int mouse, u32 pad);
 
 // --press BUTTON@FRAME[-FRAME]: hold a binding's input during those frames (tests, headless runs).
 u32  PortInputPadBits(void);                    // gamepad buttons held now (PortBinding.pad bits; 0 without a pad)
