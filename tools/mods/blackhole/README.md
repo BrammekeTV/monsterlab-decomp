@@ -33,7 +33,7 @@ The port's side is `src/port/port_mod_parts.cpp` (see also `docs/modding.md`, "A
 - **Definition.** `patches/head.json` (written by `build_mod.py`) adds the part `BlackHoleHead:head` with a
   table patch (docs/modding.md): a copy of the row of a plain head of the player's disc, the "template"
   `p_hd_sha002` (row 73), with model number 77 and the four names, an early head's strength and health (tier 1 is open from rank 0; `STATS` in `build_mod.py`) and two
-  attacks of its own, "Singularity Beam" (an optical beam) and "Gravity Pull" (a roar that hits every limb).
+  attacks of its own, "Singularity Beam" (a Sea Splatter) and "Gravity Pull" (a Chomp): attacks the template head has animations for.
   The mod tool's part editor changes these in the patch; `build_mod.py` then keeps the edited file
   (`--reset-patch` writes it again). Its row (186 or later) is kept per save
   folder in `save.modparts`.

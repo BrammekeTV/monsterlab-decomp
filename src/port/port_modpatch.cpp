@@ -62,6 +62,8 @@ struct Reg { s32 row, copy; std::string key; };
 
 }  // namespace
 
+extern "C" const char* ReactionName(s32 id);                      // 0x8020E310 (reaction_names.cpp)
+extern "C" s32 fn_80336BF8(u8* file, const char* fmt, ...);        // MSL fprintf (port_msl.cpp)
 struct StringTable;
 extern StringTable* gStringTable;                // the game's text table in use
 
@@ -614,6 +616,21 @@ extern "C" s32 PortModTextId(u32 hash) {
     return sTextId[slot] ? sTextId[slot] : -1;
 }
 
+// PORT_MODPART_EQUIP=1 (tests): every monster built from a spec (the battles' fighters) gets the first mod
+// part in place of its part of the same slot, so a fight uses the mod's row, attacks and model.
+extern "C" s32 PortModTestEquip(s32 def) {
+    static int on = -1;
+    if (on < 0) on = getenv("PORT_MODPART_EQUIP") != NULL;
+    if (!on || !PortModPartCount() || def < 0 || def >= PORT_VANILLA_PARTS) return def;
+    PartDef was, mine;
+    const s32 row = PortModPartAt(0)->defIndex;
+    PartDbGetDef(&was, gGameDb, def);
+    PartDbGetDef(&mine, gGameDb, row);
+    if (was.slot != mine.slot) return def;
+    PortLog("mods: test: a monster gets part row %d in place of %d", row, def);
+    return row;
+}
+
 extern "C" s32 PortModActionTypeBase(s32 type) {
     s32 i = type - sFirstType;
     return sFirstType > 0 && i >= 0 && i < sTypeCount ? sTypeBase[i] : type;
@@ -670,7 +687,7 @@ int PortSelfTestModPatch(void) {
         for (int k = 0; k < 2; k++) {                       // actions (key, type, -, damage) and action types
             GameDbTable* t = Table(db, k ? TYPE_TABLE : ACTION_TABLE);
             memset(t, 0, GAMEDB_DESC_SIZE);
-            t->count = t->count2 = 3;
+            t->count = t->count2 = k ? 146 : 3;
             t->rowSize = k ? 0x24 : 0x14;
             t->fieldCount = t->rowSize / 4;
             for (u32 i = 0; i < t->fieldCount; i++) { t->fieldType[i] = GAMEDB_T_INT; t->fieldSize[i] = 4; }
@@ -762,6 +779,8 @@ int PortSelfTestModPatch(void) {
         PCHECK(Table(db, PART_TABLE)->count == 192 && row(191)[0] == 191 && row(186)[5] == 100, "an unknown row of a save was not added");
         gGameDb = keepDb;
     }
+    // An animation the head lacks is only a warning (MSL fprintf): the battle goes on.
+    PCHECK(fn_80336BF8(NULL, "selftest: %s\n", "a warning of the game") > 0, "the game's warnings cannot be printed");
     put("C\\patches\\parts.json", "{\"parts\": [{\"id\": \"head\", \"copy\": 12, \"names\": [\"Head C\"], "
                                   "\"attacks\": [{\"slot\": 2, \"copy\": 1, \"name\": \"Pull\", \"set\": {\"#3\": 77}}]}]}");
     DeleteFileA(sidecar.c_str());
@@ -772,11 +791,17 @@ int PortSelfTestModPatch(void) {
         const s32 action = *(const s32*)(part + 0x2C);
         GameDbTable* acts = Table(db, ACTION_TABLE);
         const s32* a = action == 3 && acts->count == 4 ? (const s32*)(acts->rows + 3 * 0x14) : NULL;
-        PCHECK(a && a[0] == 3 && a[1] == 3 && a[3] == 77 && Table(db, TYPE_TABLE)->count == 4, "an attack was not added");
+        const u32 added = 146;
+        PCHECK(a && a[0] == 3 && a[3] == 77 && a[1] == (s32)added && Table(db, TYPE_TABLE)->count == added + 1, "an attack was not added");
         if (a) {
-            const s32 id = PortModTextId(*(const u32*)(Table(db, TYPE_TABLE)->rows + 3 * 0x24 + 0x10));
-            PCHECK(id > 0 && !strcmp(strings.strings[id], "Pull") && PortModActionTypeBase(3) == 1 && PortModActionTypeBase(2) == 2,
+            const s32 id = PortModTextId(*(const u32*)(Table(db, TYPE_TABLE)->rows + added * 0x24 + 0x10));
+            PCHECK(id > 0 && !strcmp(strings.strings[id], "Pull") && PortModActionTypeBase(added) == 1 && PortModActionTypeBase(2) == 2,
                    "a named attack is wrong");
+            // As a battle reads it: the choice carries the action's key, which indexes the action table, and the
+            // animation's name comes from the action's type (reaction_names.cpp).
+            const PartAction* rows = (const PartAction*)acts->rows;
+            PCHECK(rows[a[0]].key == (u32)action && rows[a[0]].type == (s32)added && !strcmp(ReactionName(rows[a[0]].type), ReactionName(1)),
+                   "a battle would not find the attack or its animation (%s)", ReactionName(rows[a[0]].type));
         }
     }
 #undef PCHECK

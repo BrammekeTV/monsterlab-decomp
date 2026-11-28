@@ -383,6 +383,7 @@ bool PartForm(const MtGameDb& g, Json& part) {
             changed = true;
         }
     }
+    ImGui::TextDisabled("A part only has the animations of its own kind of attack: another attack works but does not move.");
     long first = S32(r, 0x14), second = S32(r, 0x2C);
     if (first < 0) first = second;
     if (second < 0) second = first;

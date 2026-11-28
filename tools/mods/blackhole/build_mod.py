@@ -76,10 +76,11 @@ def to_bone(v):
 # these are those of an early head.
 STATS = {"@0x44": 14, "@0x42": 35, "@0x40": 62, "@0x48": 86,     # strength of tiers 1 to 4, percent
          "@0x46": 210}                                           # health
-# Two attacks of the game's heads under the mod's own names (every plain head shares the head animations). Copied by
-# row of the action table; @0x0E damage, @0x10 energy cost.
-ATTACKS = ({"slot": 1, "copy": 63, "name": "Singularity Beam", "set": {"@0x0E": 168, "@0x10": 17}},   # an Optical Beam
-           {"slot": 2, "copy": 47, "name": "Gravity Pull", "set": {"@0x0E": 80, "@0x10": 13}})        # a Roar: every limb
+# Two attacks under the mod's own names. A head only has the animations of the clips in its own data, and the model is
+# drawn over the template's: so both are attacks the template can play (Sea Splatter's spray and a Chomp's lunge; it has
+# none for an optical beam or a roar). Copied by row of the action table; @0x0E damage, @0x10 energy cost.
+ATTACKS = ({"slot": 1, "copy": 24, "name": "Singularity Beam", "set": {"@0x0E": 122, "@0x10": 20}},   # Sea Splatter
+           {"slot": 2, "copy": 46, "name": "Gravity Pull", "set": {"@0x0E": 168, "@0x10": 20}})       # Chomp
 DESCRIPTION = "A black hole where a head should be."
 
 
