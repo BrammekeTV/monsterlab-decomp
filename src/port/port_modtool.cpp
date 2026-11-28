@@ -635,6 +635,7 @@ struct Tool {
     std::string openPath;
     u64 openTime = 0;                 // a file from outside the disc: its time, to reload it when it changes
     int reloads = 0;
+    BOOL partEditor = FALSE;          // the mod part editor instead of the file views
 };
 
 ID3D11ShaderResourceView* MakeSrv(ID3D11Device* dev, const TexRef& r) {
@@ -1198,7 +1199,16 @@ void Build(Tool* t, f32 w, f32 h) {
         ImGui::TextDisabled("   %s  from %s, %u bytes", t->doc->path.c_str(), t->doc->from.c_str(), (u32)t->doc->raw.size());
     }
     if (!t->status.empty()) ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.4f, 1.0f), "%s", t->status.c_str());
+    if (ImGui::Button(t->partEditor ? "Back to the files" : "Edit mod parts")) {
+        t->partEditor = !t->partEditor;
+        if (t->partEditor) MtPartEditorReset();             // read the patch files as they are now
+    }
     ImGui::Separator();
+    if (t->partEditor) {
+        MtPartEditorDraw();
+        ImGui::End();
+        return;
+    }
     f32 avail = ImGui::GetContentRegionAvail().y;
 
     ImGui::BeginChild("files", ImVec2(250, avail), ImGuiChildFlags_Borders);
@@ -1315,7 +1325,8 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
     DefaultExportDir(&t);
     DictScanDol();
     ListFiles(&t);
-    if (open) OpenDoc(&t, open);
+    if (open && !strcmp(open, "parts")) t.partEditor = TRUE;       // --modtool-open parts: the part editor
+    else if (open) OpenDoc(&t, open);
     Select(&t, select);
     t.row = row;
     if (!shot) {
@@ -1565,6 +1576,22 @@ int PortModToolTest(const char* part) {
     return fails ? 1 : 0;
 }
 
+// For the part editor: global_binary.sir converted once and kept.
+bool MtGameData(MtGameDb* out) {
+    static Doc* doc;
+    static BOOL tried;
+    if (!tried) {
+        tried = TRUE;
+        std::vector<u8> bytes;
+        std::string from;
+        if (ReadDiscFile("streams/global_binary.sir", &bytes, &from)) doc = BuildDoc("streams/global_binary.sir", from, std::move(bytes));
+    }
+    if (!doc || !doc->db) return false;
+    out->db = doc->db;
+    out->strings = doc->strings;
+    return true;
+}
+
 // No game data (--selftest): a small container made here, through the same document code.
 int PortSelfTestModTool(void) {
     int fails = 0;
@@ -1586,6 +1613,7 @@ int PortSelfTestModTool(void) {
     if (d->error.empty()) { PortLog("selftest modtool: a file without PNP0 was taken for a container"); fails++; }
     delete d;
     if (!fails) PortLog("selftest modtool: ok (container tree, names of hashes)");
+    fails += PortSelfTestModToolParts();
     return fails;
 }
 #endif

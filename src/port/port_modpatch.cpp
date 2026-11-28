@@ -2,7 +2,11 @@
 // mods/<name>/patches/*.json:
 //   {"tables": [{"table": 5, "row": 3, "set": {"#2": 10}},                change a row
 //               {"table": 5, "append": true, "copy": 3, "set": {...}}],   add a row (a copy of row "copy")
-//    "parts":  [{"id": "head", "copy": 73, "set": {...}, "names": ["A", ...], "data": {"k": "v"}}]}
+//    "parts":  [{"id": "head", "copy": 73, "set": {...}, "names": ["A", ...], "data": {"k": "v"},
+//                "attacks": [{"slot": 1, "copy": 63, "name": "B", "set": {...}}]}]}
+// An attack appends a row to the action table (a copy of row "copy") and, when it has a name of its own, a row
+// to the action type table (a copy of that attack's type). The new type plays the animations of the copied one
+// (PortModActionTypeBase, used by reaction_names.cpp).
 // A column is "#<number>", "@<byte offset in the row>" or the column's name (the table stores name hashes).
 // Mods apply in load order, "tables" before "parts" so a part copies the patched row. What the tables then
 // point at lies in PortHostAlloc memory, which savestates hold.
@@ -21,14 +25,21 @@
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 
-#define PART_TABLE 22
+#define PART_TABLE   22
+#define ACTION_TABLE 1
+#define TYPE_TABLE   0
+#define ATTACK_MAX   128                     // named attacks of all mods together
 #define TEXT_KEY   0x4D4F4400u      // name hashes of mod parts: TEXT_KEY | (row - 186) << 2 | tier
 #define NAME_SLOTS ((PORT_MAX_PART_ROWS - PORT_VANILLA_PARTS) * 4)
+#define TEXT_SLOTS (NAME_SLOTS + ATTACK_MAX)         // part names, then attack names
 
 // What a savestate must hold: the game's tables point at memory these describe.
 PORT_SAVED_BEGIN
 static BOOL sApplied;                    // the patches are in the tables
-static s32  sTextId[NAME_SLOTS];         // text id of a mod part's tier name, 0 = none
+static s32  sTextId[TEXT_SLOTS];         // text id of a mod part's tier name or attack name, 0 = none
+static s32  sFirstType;                  // rows the action type table had before the attacks
+static s32  sTypeCount;                  // named attacks added
+static s32  sTypeBase[ATTACK_MAX];       // the type each of them was copied from
 PORT_SAVED_END
 
 namespace {
@@ -36,7 +47,9 @@ namespace {
 typedef std::vector<std::pair<std::string, std::string>> Fields;   // column or data name -> value as written
 
 struct TablePatch { int table, row, copy; BOOL append; Fields set; };
+struct AttackPatch { int slot, copy; std::string name; Fields set; };
 struct PartPatch {
+    std::vector<AttackPatch> attacks;
     std::string key, modDir;
     int copy;
     Fields set, data;
@@ -147,6 +160,19 @@ BOOL ParseFile(const std::string& text, const char* mod, const std::string& modD
                     if (k == "copy") return ReadInt(r, &part.copy);
                     if (k == "set") return Pairs(r, &part.set);
                     if (k == "data") return Pairs(r, &part.data);
+                    if (k == "attacks") return Array(r, [&]() {
+                        AttackPatch a = {0, -1, "", Fields()};
+                        if (!Object(r, [&](const std::string& f) {
+                                if (f == "slot") return ReadInt(r, &a.slot);
+                                if (f == "copy") return ReadInt(r, &a.copy);
+                                if (f == "name") return (BOOL)r.Str(&a.name);
+                                if (f == "set") return Pairs(r, &a.set);
+                                return Unknown(r);
+                            })) return FALSE;
+                        if (a.slot < 1 || a.slot > 2 || a.copy < 0) { r.Fail("an attack needs \"slot\" (1 or 2) and \"copy\" (an action's row)"); return FALSE; }
+                        part.attacks.push_back(a);
+                        return TRUE;
+                    });
                     if (k == "names") return Array(r, [&]() { std::string n; if (!r.Str(&n)) return FALSE; part.names.push_back(n); return TRUE; });
                     return Unknown(r);
                 })) return FALSE;
@@ -337,6 +363,59 @@ void CopyPart(GameDbTable* t, u32 row, u32 from) {
     memcpy(d, &index, 4);                        // column 0: PartDef::index, which becomes the part's defIndex
 }
 
+// One row more at the end of a table; its number, or -1.
+s32 AppendRow(GameDbTable* t, const std::vector<u8>& row) {
+    u32 at = t->count;
+    if (!Grow(t, at + 1)) return -1;
+    memcpy(t->rows + at * t->rowSize, row.data(), t->rowSize);
+    return (s32)at;
+}
+
+char* HostText(const std::string& s) {
+    char* text = (char*)PortHostAlloc((u32)s.size() + 1);
+    if (text) memcpy(text, s.c_str(), s.size() + 1);
+    return text;
+}
+
+// The part's own attacks: a new action row for each, and for a named one a new action type row. `vanilla` is
+// the number of actions the game has (attacks copy those, never another mod's).
+void ApplyAttacks(u8* db, u8* part, const PartPatch& p, u32 vanilla, const char** table, u32* id) {
+    GameDbTable* acts = Table(db, ACTION_TABLE);
+    GameDbTable* types = Table(db, TYPE_TABLE);
+    for (const AttackPatch& a : p.attacks) {
+        std::string why;
+        std::vector<u8> row;
+        if (!acts->rows || !types->rows || acts->rowSize < 0x14 || types->rowSize < 0x20) why = "the attack tables are not as expected";
+        else if ((u32)a.copy >= vanilla) why = "there is no action to copy";
+        else {
+            row.assign(acts->rows + a.copy * acts->rowSize, acts->rows + (a.copy + 1) * acts->rowSize);
+            SetFields(acts, row.data(), a.set, &why);
+        }
+        if (why.empty()) {
+            s32 at = (s32)acts->count;
+            memcpy(&row[0], &at, 4);             // column 0: the action's key is its row (battle code indexes with it)
+            s32 type = 0;
+            memcpy(&type, &row[4], 4);
+            if (!a.name.empty() && table && sTypeCount < ATTACK_MAX && type >= 0 && type < sFirstType) {
+                std::vector<u8> named(types->rows + type * types->rowSize, types->rows + (type + 1) * types->rowSize);
+                u32 slot = NAME_SLOTS + (u32)sTypeCount, hash = TEXT_KEY | slot;
+                for (int k = 0; k < 4; k++) memcpy(&named[0x10 + k * 4], &hash, 4);     // the name, per tier
+                char* text = HostText(a.name);
+                s32 added = text ? AppendRow(types, named) : -1;
+                if (added == sFirstType + sTypeCount) {
+                    table[*id] = text;
+                    sTextId[slot] = (s32)(*id)++;
+                    sTypeBase[sTypeCount++] = type;
+                    memcpy(&row[4], &added, 4);
+                }
+            }
+            if (AppendRow(acts, row) != at) why = "out of memory";
+            else memcpy(part + (a.slot == 1 ? 0x14 : 0x2C), &at, 4);             // PartDef::action1 / action2
+        }
+        if (!why.empty()) PortLog("mods: %s: attack %d: %s; it is ignored", p.key.c_str(), a.slot, why.c_str());
+    }
+}
+
 void ApplyParts(u8* db, SirStringTable* strings, const char* sidecar, const std::vector<ModPatches>& mods) {
     GameDbTable* t = Table(db, PART_TABLE);
     std::vector<Reg> reg = ReadSidecar(sidecar);
@@ -370,15 +449,34 @@ void ApplyParts(u8* db, SirStringTable* strings, const char* sidecar, const std:
         CopyPart(t, (u32)row, (u32)from);
     }
     u32 nameCount = 0;
-    for (const PartPatch* p : want) nameCount += (u32)p->names.size();
+    for (const PartPatch* p : want) {
+        nameCount += (u32)p->names.size();
+        for (const AttackPatch& a : p->attacks) nameCount += !a.name.empty();
+    }
     const char** table = NULL;
     u32 id = 0;
-    if (nameCount && strings && strings->strings && (table = (const char**)PortHostAlloc((strings->count + nameCount) * sizeof(char*))) != NULL) {
-        memcpy(table, strings->strings, strings->count * sizeof(char*));
-        id = strings->count;
-        strings->strings = table;
-        strings->count += nameCount;
+    if (nameCount && strings && strings->strings) {
+        // One empty entry first: the game's count, 0x10B2, is also its "no text" mark (small_8007b.cpp).
+        // The array at +4 has a word per string too (UIText_SetString_TextID: where the typing-out starts). A new
+        // string without one read past it, and the text element then never showed the name.
+        u32 had = strings->count, total = had + 1 + nameCount;
+        table = (const char**)PortHostAlloc(total * sizeof(char*));
+        u32* words = (u32*)PortHostAlloc(total * sizeof(u32));
+        char* none = HostText("");
+        if (table && words && none) {
+            memcpy(table, strings->strings, had * sizeof(char*));
+            for (u32 i = had; i < total; i++) table[i] = none;
+            memset(words, 0, total * sizeof(u32));
+            if (strings->unk04) memcpy(words, strings->unk04, had * sizeof(u32));
+            id = had + 1;
+            strings->strings = table;
+            strings->unk04 = (u8*)words;
+            strings->count = total;
+        } else table = NULL;
     }
+    const u32 vanillaActions = Table(db, ACTION_TABLE)->count;
+    sFirstType = (s32)Table(db, TYPE_TABLE)->count;   // lint:ok a count
+    sTypeCount = 0;
     for (const PartPatch* p : want) {
         s32 row = -1;
         for (const Reg& g : reg) if (g.key == p->key) row = g.row;
@@ -400,6 +498,7 @@ void ApplyParts(u8* db, SirStringTable* strings, const char* sidecar, const std:
             memcpy(t->rows + row * t->rowSize + 4 + tier * 4, &hash, 4);   // PartDef::tierName
         }
         S().parts.push_back(*p);
+        ApplyAttacks(db, t->rows + row * t->rowSize, *p, vanillaActions, table, &id);
         PortLog("mods: part %s is row %d of the part table", p->key.c_str(), row);
     }
     for (const Reg& g : reg) {
@@ -439,6 +538,7 @@ void PortModPatchRun(u8* db, SirStringTable* strings, const char* sidecar) {
     std::vector<ModPatches> mods = ReadMods();
     S().parts.clear();
     memset(sTextId, 0, sizeof(sTextId));
+    sFirstType = sTypeCount = 0;
     for (const ModPatches& m : mods)
         for (const TablePatch& p : m.tables) ApplyTable(db, m.mod.c_str(), p);
     ApplyParts(db, strings, sidecar, mods);
@@ -507,7 +607,12 @@ const char* PortModPartData(int i, const char* name) {
 extern "C" s32 PortModTextId(u32 hash) {
     if ((hash & 0xFFFFFC00u) != TEXT_KEY) return -1;
     u32 slot = hash & 0x3FF;
-    return slot < NAME_SLOTS && sTextId[slot] ? sTextId[slot] : -1;
+    return slot < TEXT_SLOTS && sTextId[slot] ? sTextId[slot] : -1;
+}
+
+extern "C" s32 PortModActionTypeBase(s32 type) {
+    s32 i = type - sFirstType;
+    return sFirstType > 0 && i >= 0 && i < sTypeCount ? sTypeBase[i] : type;
 }
 
 // A save names a part row that the table does not have (save.modparts was lost): add copies of vanilla part 0
@@ -558,6 +663,17 @@ int PortSelfTestModPatch(void) {
     static const char* parts[PORT_VANILLA_PARTS];
     SirStringTable strings = {};
     auto fresh = [&]() {
+        for (int k = 0; k < 2; k++) {                       // actions (key, type, -, damage) and action types
+            GameDbTable* t = Table(db, k ? TYPE_TABLE : ACTION_TABLE);
+            memset(t, 0, GAMEDB_DESC_SIZE);
+            t->count = t->count2 = 3;
+            t->rowSize = k ? 0x24 : 0x14;
+            t->fieldCount = t->rowSize / 4;
+            for (u32 i = 0; i < t->fieldCount; i++) { t->fieldType[i] = GAMEDB_T_INT; t->fieldSize[i] = 4; }
+            t->rows = (u8*)PortHostAlloc(t->count * t->rowSize);
+            memset(t->rows, 0, t->count * t->rowSize);
+            for (u32 i = 0; i < t->count; i++) { s32* r = (s32*)(t->rows + i * t->rowSize); r[0] = (s32)i; if (!k) { r[1] = (s32)i; r[3] = 50; } }
+        }
         for (int k = 0; k < 2; k++) {
             GameDbTable* t = Table(db, k ? 5 : PART_TABLE);
             memset(t, 0, GAMEDB_DESC_SIZE);
@@ -571,6 +687,7 @@ int PortSelfTestModPatch(void) {
         }
         strings.strings = parts;
         strings.count = PORT_VANILLA_PARTS;
+        strings.unk04 = NULL;
         gPortModCount = 0;
         PortModsScan();
     };
@@ -593,6 +710,7 @@ int PortSelfTestModPatch(void) {
     s32 text = PortModTextId((u32)row(186)[1]);
     PCHECK(text >= PORT_VANILLA_PARTS && (u32)text < strings.count && !strcmp(strings.strings[text], "Head A") && row(186)[2] == 0,
            "a part's names are wrong");
+    PCHECK(text > PORT_VANILLA_PARTS && strings.unk04 && !((const u32*)strings.unk04)[text], "a new string has no zero word of its own");
     PCHECK(PortModPartData(0, "model") && !strcmp(PortModPartData(0, "model"), "m.bin") && !PortModPartData(0, "none"), "\"data\" is not passed on");
     {
         GameDbTable* t = Table(db, 5);
@@ -629,6 +747,23 @@ int PortSelfTestModPatch(void) {
         PCHECK(Table(db, PART_TABLE)->count == 192 && row(191)[0] == 191 && row(186)[5] == 100, "an unknown row of a save was not added");
         gGameDb = keepDb;
     }
+    put("C\\patches\\parts.json", "{\"parts\": [{\"id\": \"head\", \"copy\": 12, \"names\": [\"Head C\"], "
+                                  "\"attacks\": [{\"slot\": 2, \"copy\": 1, \"name\": \"Pull\", \"set\": {\"#3\": 77}}]}]}");
+    DeleteFileA(sidecar.c_str());
+    fresh();
+    use("C");
+    {
+        const u8* part = Table(db, PART_TABLE)->rows + 186 * 0x50;
+        const s32 action = *(const s32*)(part + 0x2C);
+        GameDbTable* acts = Table(db, ACTION_TABLE);
+        const s32* a = action == 3 && acts->count == 4 ? (const s32*)(acts->rows + 3 * 0x14) : NULL;
+        PCHECK(a && a[0] == 3 && a[1] == 3 && a[3] == 77 && Table(db, TYPE_TABLE)->count == 4, "an attack was not added");
+        if (a) {
+            const s32 id = PortModTextId(*(const u32*)(Table(db, TYPE_TABLE)->rows + 3 * 0x24 + 0x10));
+            PCHECK(id > 0 && !strcmp(strings.strings[id], "Pull") && PortModActionTypeBase(3) == 1 && PortModActionTypeBase(2) == 2,
+                   "a named attack is wrong");
+        }
+    }
 #undef PCHECK
     DeleteFileA(sidecar.c_str());
     for (const char* n : names) {
@@ -641,6 +776,7 @@ int PortSelfTestModPatch(void) {
     S().parts.clear();
     S().list.clear();
     memset(sTextId, 0, sizeof(sTextId));
+    sFirstType = sTypeCount = 0;
     sApplied = FALSE;
     memcpy(gPortMods, keep, sizeof(keep));
     gPortModCount = keepCount;
