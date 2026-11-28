@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-28",
+   "time": "21:59",
+   "text": "PC-friendly controls: E/Space to confirm, Q to go back, Tab and M for the menus, and the Wii's motions on keys and the mouse. Hold the middle mouse button (or C) and move the mouse to stroke, shake or swing the remote; add Shift for the Nunchuk. Held keys too: G strokes the remote sideways, V thrusts the Nunchuk, T shakes the remote. Buried Treasure can now be won with mouse or keys. Every binding can be changed in the settings or the launcher."
+  },
+  {
+   "date": "2026-11-28",
    "time": "21:41",
    "text": "Talking to someone on the map after their quest no longer freezes the game: going back to Leo after Electro-Trace ends his sub-quest, and his next line plays and closes normally. The playthrough test covers 52 stages."
   },
