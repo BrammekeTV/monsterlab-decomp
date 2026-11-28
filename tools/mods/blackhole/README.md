@@ -8,8 +8,7 @@ beam up to the hole. No bolts, no lab parts on the hole itself. Disc, arcs, ring
 to the picture, not lit) and the gas turns.
 
 ```
-python tools/mods/blackhole/make_assets.py     # pictures and model   -> build/mods/BlackHoleHead
-python tools/mods/blackhole/build_mod.py       # the mod folder       -> build/pc/mods/BlackHoleHead
+python tools/mods/blackhole/build_mod.py       # the whole mod        -> build/pc/mods/BlackHoleHead
 ```
 
 Needs `numpy` and `Pillow`. Nothing of the game is read and nothing of the game is in the mod: pictures,
@@ -19,8 +18,9 @@ four tiers), but **nobody is given one yet**: see "Owning it".
 
 | File | What |
 |---|---|
-| `make_assets.py` | draws everything from code: the 256x256 colour and gloss sheets, the 64x64 and 256x256 part icons, the model (523 vertices, 704 triangles: core, projector, disc, beam, halo) as `.obj` and `.json` |
-| `build_mod.py` | packs model and sheets into `parts/p_hd_sha077.part` (the format is in its header) |
+| `icon.png` | the part's own icon (512x512, transparent); the build scales it to 64 and 256. Without it one is drawn |
+| `make_assets.py` | run by `build_mod.py`; draws from code: the 256x256 colour and gloss sheets, the 64x64 and 256x256 part icons, the model (core, projector, disc, halo) as `.obj` and `.json` |
+| `build_mod.py` | the one command: runs `make_assets.py` into a temporary folder and writes `parts/p_hd_sha077.part` (the format is in its header), `icons/` and `patches/head.json` |
 | `sirlib.py` | small reader for the game's `.sir` containers, for looking at a template |
 
 The model is placed and sized for the template's skeleton in `build_mod.py` (`SCALE`, `OFFSET`, `to_bone`: the

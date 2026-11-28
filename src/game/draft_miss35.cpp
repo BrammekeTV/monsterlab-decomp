@@ -9,6 +9,8 @@
 
 extern "C" {
 #include "game/script_callbacks.h"
+
+extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_modpatch.cpp)
 }
 
 extern "C++" void UpdateAllZoneEntities(void);  // 0x80010228 (C++ linkage, defined in game_flow.cpp)
@@ -96,7 +98,7 @@ static ScriptValue PartActionCost(s32 a0, s32 second) {
     u8 tier;
     s32 cost;
 
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDbGetDef(&def, gGameDb, a0);
         CopyPartDef(&copy, &def);
         actionId = second ? copy.action2 : copy.action1;
@@ -129,7 +131,7 @@ static ScriptValue PartActionValue(s32 a0, s32 second) {
     u8 tier;
     s32 v;
 
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDbGetDef(&def, gGameDb, a0);
         CopyPartDef(&copy, &def);
         actionId = second ? copy.action2 : copy.action1;
@@ -169,7 +171,7 @@ static s32 PartActionIsTarget(s32 a0, s32 a1, s32 second) {
     u32 mask;
     s32 i;
 
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDbGetDef(&def, gGameDb, a0);
         CopyPartDef(&copy, &def);
         act = ((PartAction*)*(u8**)(gGameDb->data + 0x430))[second ? copy.action2 : copy.action1];

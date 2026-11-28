@@ -25,6 +25,8 @@ extern u8          lbl_80388D28[];            // 0x80388D28 (part slot names)
 
 extern "C" {
 #include "game/script_callbacks.h"
+
+extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_modpatch.cpp)
 }
 
 // C++ linkage: defined in small_8013.cpp outside extern "C".
@@ -153,7 +155,7 @@ s32 fn_801C71EC(u8* arg0) {
 // previous texture (refcount at +0x24) when it drops to zero.
 void PartSetPartUIImage(u32 a0, s32 a1) {
     u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), a0);
-    if (a1 >= 0 && a1 < 0xBA) {
+    if (a1 >= 0 && a1 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a1);
         PartDef copy = def;

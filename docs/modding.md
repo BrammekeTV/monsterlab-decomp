@@ -263,10 +263,20 @@ template's. The mod's patch must add that part with the id `head`. Nobody is giv
 A `.part` file can also mark some of its draws as light (glow, beams): the port draws those itself, added to the
 picture, unlit, after the solid things of the scene, with a scrolling picture, and turned to the camera if asked.
 
-`tools/mods/blackhole` is the worked example (a black hole head): `make_assets.py` draws the pictures and
-the model, `build_mod.py` writes the `.part` file (its header describes the format) and the patch, and the
+`tools/mods/blackhole` is the worked example (a black hole head). One command builds the whole mod into
+`build/pc/mods/BlackHoleHead`:
+
+```
+python tools/mods/blackhole/build_mod.py
+```
+
+It writes the `.part` file (its header describes the format), the icons and the patch, and the
 README says how a part is stored and what does not work yet (no icon of its own, no model on the exploration
 map).
+
+A part's pictures (lab, I.G.O.R.) are `mods/<mod name>/icons/<model key>.png` (64x64) and `<model key>_h.png`
+(256x256): the game asks for `ui/msa_parts/<model key>`, which the disc does not have for a mod's key, and the
+port makes the texture from the file (`port_modicon.cpp`).
 
 ## Load order, switching mods on and off
 

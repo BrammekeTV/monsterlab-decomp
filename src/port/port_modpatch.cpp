@@ -631,6 +631,12 @@ extern "C" s32 PortModTestEquip(s32 def) {
     return row;
 }
 
+// The rows of the part table: where the game's own code stops at its 186, a mod's part must still be answered.
+extern "C" s32 PortPartRows(void) {
+    if (!gGameDb || !gGameDb->data) return PORT_VANILLA_PARTS;
+    return (s32)Table(gGameDb->data, PART_TABLE)->count;   // lint:ok a count
+}
+
 extern "C" s32 PortModActionTypeBase(s32 type) {
     s32 i = type - sFirstType;
     return sFirstType > 0 && i >= 0 && i < sTypeCount ? sTypeBase[i] : type;
@@ -776,6 +782,7 @@ int PortSelfTestModPatch(void) {
         GameDb* keepDb = gGameDb;
         gGameDb = &fake;
         PortModPartEnsureRow(191);
+        PCHECK(PortPartRows() == 192, "the part callbacks would not answer a mod's row (%d rows)", PortPartRows());
         PCHECK(Table(db, PART_TABLE)->count == 192 && row(191)[0] == 191 && row(186)[5] == 100, "an unknown row of a save was not added");
         gGameDb = keepDb;
     }

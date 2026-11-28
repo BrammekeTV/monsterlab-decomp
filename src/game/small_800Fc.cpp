@@ -5,6 +5,8 @@
 // The header declares the script callbacks with C linkage so the definitions below match.
 extern "C" {
 #include "game/script_callbacks.h"
+
+extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_modpatch.cpp)
 }
 
 extern u8   gGame[];                // 0x803B53A0
@@ -145,7 +147,7 @@ void DeactivateEntity(void* a0) {
 // 0x800F1CD4
 // Part definition has discipline 0 (Mech). False for indices outside the part table.
 s32 PartIsMech(s32 a0) {
-    if (a0 < 0 || a0 >= 0xBA) return 0;
+    if (a0 < 0 || a0 >= PortPartRows()) return 0;
     PartDef def;
     PartDbGetDef(&def, gGameDb, a0);
     return def.discipline == 0;
@@ -154,7 +156,7 @@ s32 PartIsMech(s32 a0) {
 // 0x800F1D4C
 // Part definition has discipline 1 (Bio). False for indices outside the part table.
 s32 PartIsBio(s32 a0) {
-    if (a0 < 0 || a0 >= 0xBA) return 0;
+    if (a0 < 0 || a0 >= PortPartRows()) return 0;
     PartDef def;
     PartDbGetDef(&def, gGameDb, a0);
     return def.discipline == 1;
@@ -163,7 +165,7 @@ s32 PartIsBio(s32 a0) {
 // 0x800F1DC4
 // Part definition has discipline 2 (Alchemy). False for indices outside the part table.
 s32 PartIsAlchemy(s32 a0) {
-    if (a0 < 0 || a0 >= 0xBA) return 0;
+    if (a0 < 0 || a0 >= PortPartRows()) return 0;
     PartDef def;
     PartDbGetDef(&def, gGameDb, a0);
     return def.discipline == 2;
@@ -173,7 +175,7 @@ s32 PartIsAlchemy(s32 a0) {
 // Returns the enhancement texture of a part definition (0 if the part has no enhancement).
 // Note: the header lists this as BOOL, but the original returns the texture pointer.
 ScriptValue PartGetEnhancementTexture(s32 a0) {
-    if (a0 < 0 || a0 >= 0xBA) return 0;
+    if (a0 < 0 || a0 >= PortPartRows()) return 0;
     PartDef def;
     PartDbGetDef(&def, gGameDb, a0);
     if (def.unk20 == -1) return 0;

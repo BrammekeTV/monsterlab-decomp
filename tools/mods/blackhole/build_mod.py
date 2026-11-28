@@ -1,7 +1,8 @@
-"""Black hole head: packs the output of make_assets.py into a mod folder the PC port can load.
+"""Black hole head: builds the whole mod folder the PC port can load.
 
-    python tools/mods/blackhole/make_assets.py
-    python tools/mods/blackhole/build_mod.py [--assets DIR] [--out MODS_DIR]
+    python tools/mods/blackhole/build_mod.py [--out MODS_DIR] [--assets DIR] [--reset-patch]
+
+Pictures and model are made by make_assets.py into a temporary folder (--assets DIR keeps them there).
 
 Writes MODS_DIR/BlackHoleHead/parts/p_hd_sha077.part and patches/head.json (default MODS_DIR: build/pc/mods,
 never committed). The patch adds the part "BlackHoleHead:head": its row of the part table and its names.
@@ -36,11 +37,15 @@ The .part file (little-endian; src/port/port_mod_parts.cpp reads it):
 import argparse
 import json
 import os
+import shutil
+import tempfile
 import struct
 import zlib
 
 import numpy as np
 from PIL import Image
+
+import make_assets
 
 KEY = "p_hd_sha077"
 TEMPLATE_KEY = "p_hd_sha002"
@@ -64,6 +69,9 @@ SCALE = 3.0                     # model units -> the head's units
 # The skull bone's own axes, read off the template (a diving helmet in bone space: dome up +Z, from z -0.4 at the
 # collar to 1.0, middle about y 0.15): +Z is up and +Y forward. The model is made with +Y up and +Z forward.
 OFFSET = (0.0, -0.2, 0.15)      # in the model's axes: the projector sits in the neck, the hole where the head was
+
+
+PROJECTOR_OFFSET = (0.0, 0.25, -0.15)   # on top of OFFSET: back over the neck joint and up out of the chest
 
 
 def to_bone(v):
@@ -137,11 +145,19 @@ def block(kind, off, data):
 def main():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--assets", default=os.path.join(root, "build", "mods", "BlackHoleHead"))
+    ap.add_argument("--assets", help="keep the pictures and the model in this folder (default: a temporary one)")
     ap.add_argument("--out", default=os.path.join(root, "build", "pc", "mods"))
     ap.add_argument("--reset-patch", action="store_true", help="write patches/head.json even if the mod tool has edited it")
     a = ap.parse_args()
-    m = json.load(open(os.path.join(a.assets, "model", "blackhole.json")))
+    with tempfile.TemporaryDirectory() as temp:
+        a.assets = a.assets or temp
+        make_assets.write(a.assets)
+        build(a)
+
+
+def build(a):
+    with open(os.path.join(a.assets, "model", "blackhole.json")) as f:
+        m = json.load(f)
     n = len(m["positions"])
     pos = np.array(m["positions"]) * SCALE
     billboard = set()                                                   # vertices given as offsets from a billboard's centre
@@ -149,6 +165,8 @@ def main():
         if light["billboard"]:
             billboard.update(i for g in light["groups"] for s in m["strips"][g] for i in s)
     fixed = [i for i in range(n) if i not in billboard]                 # a billboard's stay: x right, y up on the screen
+    projector = sorted({i for s in m["strips"]["projector"] for i in s})
+    pos[projector] += np.array(PROJECTOR_OFFSET)
     pos[fixed] = to_bone(pos[fixed] + np.array(OFFSET))
     assert np.abs(pos).max() < 3.99, "the model does not fit the position format (s16, 13 fraction bits)"
     pos_b = b"".join(struct.pack(">3h", *(int(round(c * 8192)) for c in p)) for p in pos)
@@ -202,8 +220,8 @@ def main():
     draws += b"\0" * (LIST_END - LIST_DRAWS - len(draws))              # GX no-ops to the end of the template's list
 
     tex = os.path.join(a.assets, "textures")
-    colour = cmpr_chain(Image.open(os.path.join(tex, "bho_h_01.png")))
-    gloss = cmpr_chain(Image.open(os.path.join(tex, "bho_h_01spec.png")))
+    with Image.open(os.path.join(tex, "bho_h_01.png")) as c, Image.open(os.path.join(tex, "bho_h_01spec.png")) as g:
+        colour, gloss = cmpr_chain(c), cmpr_chain(g)
     assert len(colour) == TEX_BYTES and len(gloss) == TEX_BYTES
 
     blocks = [block(0, POS, pos_b), block(0, NRM, nrm_b), block(0, COLOUR + 2, col_b), block(0, UV, uv_b), block(0, LIST, bytes(setup)),
@@ -219,6 +237,10 @@ def main():
     path = os.path.join(out, KEY + ".part")
     with open(path, "wb") as f:
         f.write(head + b"".join(blocks))
+    icons = os.path.join(a.out, "BlackHoleHead", "icons")             # the part's pictures in the lab and I.G.O.R.
+    os.makedirs(icons, exist_ok=True)
+    for name in (KEY + ".png", KEY + "_h.png"):
+        shutil.copyfile(os.path.join(a.assets, "icons", name), os.path.join(icons, name))
     patches = os.path.join(a.out, "BlackHoleHead", "patches")
     os.makedirs(patches, exist_ok=True)
     patch = os.path.join(patches, "head.json")

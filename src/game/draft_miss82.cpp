@@ -197,6 +197,8 @@ void fn_801FD730(u8* arg0) {
     lbl_805FBB90 = 0;
 }
 
+extern "C" u8* PortModIcon(const char* name);   // PC port
+
 // 0x801094F4
 // Looks up (or registers) a shared texture by name. An existing entry gets its refcount (+0x24) bumped
 // and is returned; otherwise, while fewer than 0x7D0 slots are used, a new 0x40-byte slot is filled in
@@ -214,7 +216,7 @@ u8* fn_801094F4(char* arg0, s32 arg1) {
     }
     // PC port: a name shared_texture.sir does not have (a mod's part has no picture on the disc) must not be
     // queued: SirLoad finds no entry and crashes. NULL makes the callers ask for their placeholder picture.
-    if (found == 0) return NULL;
+    if (found == 0) return PortModIcon(name);     // but a mod can bring the picture (port_modicon.cpp)
     if (lbl_805FB234 < 0x7CF) {
         void* id = IdPoolNext(gIdPool);
         u8* slot = lbl_803C75C8 + (lbl_805FB230 << 6);

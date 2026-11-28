@@ -1,11 +1,11 @@
 """Black hole head: makes every picture and the model of the mod from code. No game data is read or written.
 
-    python tools/mods/blackhole/make_assets.py [--out DIR]
+    python tools/mods/blackhole/make_assets.py --out DIR      (build_mod.py runs this itself)
 
-Writes (default DIR: build/mods/BlackHoleHead, never committed):
+Writes into DIR (never committed):
   textures/bho_h_01.png        256x256 colour sheet (the size the game's heads use)
   textures/bho_h_01spec.png    256x256 gloss sheet (bright = shiny; only the projector shines)
-  icons/p_hd_sha077.png        64x64 part icon      (the game's part icons: 64x64, and 256x256 for "_h")
+  icons/p_hd_sha077.png        64x64 part icon, from icon.png when it is there (the game's part icons: 64x64, and 256x256 for "_h")
   icons/p_hd_sha077_h.png      256x256 part icon
   model/blackhole.obj          the model, for a look in any viewer
   model/blackhole.json         the same as arrays (positions, normals, uvs, brightness, triangles and strips per group) for build_mod.py
@@ -18,8 +18,8 @@ The look (a black hole as films draw it):
              and a thin bright "photon ring" right at the ball's edge
              Disc and halo always show the camera the same side (seen from a little above the disc, as on the
              film poster), from wherever the monster is looked at.
-  projector  the only machine part: a small column on the neck with an amber lens, and a faint beam up to the hole
-Disc, halo and beam are drawn as light (added to the picture, full bright, both sides): black in their picture is nothing.
+  projector  the only machine part: a small column on the neck with an amber lens, under the hole
+Disc and halo are drawn as light (added to the picture, full bright, both sides): black in their picture is nothing.
 
 The sheet's layout (u right, v down, 0..1):
   rows 0-79            the disc unrolled: u runs around the hole (wraps), v from its inner to its outer edge
@@ -222,8 +222,6 @@ def icon(size):
     solid = np.where(lens[..., None], amber(0.62 + 0.3 * grain), solid)
     bt = np.clip((top - ey) / (top - (rc * 0.8 - 0.16)), 0, 1)             # 0 at the lens, 1 at the ball
     bw = 0.06 + 0.07 * bt
-    beam = (np.abs(x) < bw) & (ey < top) & (r > 1.0) & (y > 0)
-    light += amber(np.full((n, n), 0.7)) * (np.where(beam, (0.30 * (1 - bt) ** 1.2 + 0.05) * (1 - (np.abs(x) / bw) ** 2), 0))[..., None]
     light = 1 - np.exp(-light * 1.25)                                     # soft clip, as light adds up
     peak = light.max(axis=2, keepdims=True)
     a_light = np.clip(peak[..., 0] * 1.6, 0, 1)
@@ -279,8 +277,7 @@ def build_model():
     """Part space: origin at the neck socket, +y up, +z to the front; units as the game's heads (about 0.5 across).
 
     core, projector   lit by the game as any part; triangles counter-clockwise seen from outside (as in an .obj)
-    beam              light, in part space: a cone from the projector's lens to the core
-    disc, halo        light, in "billboard space": x right, y up on the screen and z towards the viewer, around the core's
+      disc, halo        light, in "billboard space": x right, y up on the screen and z towards the viewer, around the core's
                       centre. The disc is a flat ring seen from PITCH
                       above its plane, so its near half crosses the ball below the middle; photon ring and arcs lie in
                       the plane of the screen.
@@ -327,17 +324,6 @@ def build_model():
     def row_v(rows, t):
         return (rows[0] + 0.6 + t * (rows[1] - rows[0] - 1.2)) / 256.0      # stays half a texel inside its rows
 
-    # beam: a faint cone of the disc's streaks from the lens up to the core
-    seg = 10
-    rows = []
-    for rad, y, t, gain in ((0.030, 0.125, 0.10, 0.50), (0.050, C[1] - 0.9 * R, 0.30, 0.0)):
-        row = []
-        for i in range(seg + 1):
-            a = 2 * math.pi * i / seg
-            row.append(m.vert((rad * math.sin(a), y, rad * math.cos(a)), (0, 1, 0), (1.0 * i / seg, row_v(DISC_ROWS, t)), GLOW * gain))
-        rows.append(row)
-    m.bands("beam", rows)
-
     # disc (billboard space): u twice around, v across DISC_RADII; the half with z > 0 is the near one
     seg = 32
     rows = []
@@ -369,8 +355,7 @@ def build_model():
         arcs.append(row)
     m.bands("halo", arcs)
     m.lit = lit
-    m.light = [{"groups": ["beam"], "billboard": False, "scroll": [0.0, -0.25]},
-               {"groups": ["disc", "halo"], "billboard": True, "centre": list(C), "axis": [0.0, 0.0, 0.0], "scroll": [0.04, 0.0]}]     # no axis: y is the screen's up
+    m.light = [{"groups": ["disc", "halo"], "billboard": True, "centre": list(C), "axis": [0.0, 0.0, 0.0], "scroll": [0.04, 0.0]}]     # no axis: y is the screen's up
     return m
 
 
@@ -389,21 +374,29 @@ def write_obj(m, path):
                 f.write("f " + " ".join("%d/%d/%d" % (i + 1, i + 1, i + 1) for i in t) + "\n")
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    ap.add_argument("--out", default=os.path.join(root, "build", "mods", "BlackHoleHead"))
-    a = ap.parse_args()
+OWN_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.png")     # the part's icon, drawn by hand
+
+
+def part_icon(size):
+    """The part's icon at `size`: icon.png scaled down (with the colours weighted by alpha, so the transparent
+    surroundings do not leave a fringe), else one drawn here."""
+    if not os.path.exists(OWN_ICON):
+        return icon(size)
+    return Image.open(OWN_ICON).convert("RGBA").convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
+
+
+def write(out):
+    """Every picture and the model, into `out`."""
     for d in ("textures", "icons", "model"):
-        os.makedirs(os.path.join(a.out, d), exist_ok=True)
+        os.makedirs(os.path.join(out, d), exist_ok=True)
     rgb, spec = sheet()
-    Image.fromarray((rgb * 255).astype(np.uint8), "RGB").save(os.path.join(a.out, "textures", "bho_h_01.png"))
-    Image.fromarray((spec * 255).astype(np.uint8), "L").save(os.path.join(a.out, "textures", "bho_h_01spec.png"))
-    icon(64).save(os.path.join(a.out, "icons", MODEL_KEY + ".png"))
-    icon(256).save(os.path.join(a.out, "icons", MODEL_KEY + "_h.png"))
+    Image.fromarray((rgb * 255).astype(np.uint8), "RGB").save(os.path.join(out, "textures", "bho_h_01.png"))
+    Image.fromarray((spec * 255).astype(np.uint8), "L").save(os.path.join(out, "textures", "bho_h_01spec.png"))
+    part_icon(64).save(os.path.join(out, "icons", MODEL_KEY + ".png"))
+    part_icon(256).save(os.path.join(out, "icons", MODEL_KEY + "_h.png"))
     m = build_model()
-    write_obj(m, os.path.join(a.out, "model", "blackhole.obj"))
-    with open(os.path.join(a.out, "model", "blackhole.json"), "w") as f:
+    write_obj(m, os.path.join(out, "model", "blackhole.obj"))
+    with open(os.path.join(out, "model", "blackhole.json"), "w") as f:
         json.dump({"key": MODEL_KEY, "positions": m.pos, "normals": m.nrm, "uvs": m.uv, "groups": m.groups, "strips": m.strips,
                    "colours": m.col,               # brightness per vertex of the light groups (null: a lit vertex)
                    "lit": m.lit,                   # the first vertices are those of the lit groups (the only ones with a normal)
@@ -413,8 +406,14 @@ def main():
                    # screen, with y along `axis` as the camera sees it.
                    "light": m.light}, f)
     tris = sum(len(t) for t in m.groups.values())
-    print("black hole head: %d vertices, %d triangles, groups %s -> %s" % (len(m.pos), tris, ", ".join(m.groups), a.out))
+    print("black hole head: %d vertices, %d triangles, groups %s -> %s" % (len(m.pos), tris, ", ".join(m.groups), out))
 
+
+
+def main():
+    ap = argparse.ArgumentParser(description="The black hole head's pictures and model by themselves; build_mod.py runs this itself.")
+    ap.add_argument("--out", required=True, help="folder to write into")
+    write(ap.parse_args().out)
 
 if __name__ == "__main__":
     main()

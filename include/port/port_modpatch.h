@@ -48,6 +48,8 @@ void PortModPatchApply(u8* globalHdr);                   // global_binary.sir wa
 void PortModPatchFrame(void);                            // once per frame: applies the patches after a savestate
 extern "C" s32  PortModTextId(u32 hash);                 // a text key the game's table does not have: -1, or a mod's name
 extern "C" s32  PortModActionTypeBase(s32 type);         // a mod attack's action type: the type it copies (animations)
+extern "C" s32  PortPartRows(void);                      // rows of the part table (186 without mods)
+extern "C" u8*  PortModIcon(const char* name);           // a mod's icons/<name>.png as a game texture, or NULL
 extern "C" void PortModPartEnsureRow(s32 def);           // a save holds row `def`: make sure the table has it
 
 // The work itself, on any game database block (`db`: the table descriptors); `sidecar` is
