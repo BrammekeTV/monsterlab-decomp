@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-28",
+   "time": "21:41",
+   "text": "Talking to someone on the map after their quest no longer freezes the game: going back to Leo after Electro-Trace ends his sub-quest, and his next line plays and closes normally. The playthrough test covers 52 stages."
+  },
+  {
+   "date": "2026-11-28",
    "time": "21:19",
    "text": "Battles with the black hole head no longer stop the game: a missing-animation warning that the game only prints was crashing the PC port, and the head's two attacks now use animations it actually has (Singularity Beam copies Sea Splatter, Gravity Pull copies Chomp)."
   },
