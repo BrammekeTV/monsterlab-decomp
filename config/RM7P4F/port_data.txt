@@ -29,3 +29,10 @@ lbl_80348268 2
 lbl_80357748 4 4 4 4 4 1x252
 # HOME menu: 16 pointers, then the names "arc", "back_01", "back_00", "back_02" (hinted 4byte as a whole)
 lbl_803A9FD8 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 1x32
+# Float tables dtk calls strings (their bytes happen to print, "?333" is 0.7f): 4-byte words.
+# Electro-Trace (fn_80036EE0, fn_80037850): the share of the line to cover (0.95) and the off-line limit (0.7 s);
+# left big-endian they read as about 4e-8, so the first touch of the line won the challenge.
+lbl_8034765C 4
+lbl_80347670 4
+lbl_80346740 4
+lbl_80347330 4
