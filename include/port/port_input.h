@@ -13,6 +13,10 @@ enum PortInputAction {
     PORT_IN_STICK_RIGHT,
     PORT_IN_SWING,          // swings the Wii Remote in circles while held (accelerometer)
     PORT_IN_NSWING,         // swings the Nunchuk in circles while held (its own accelerometer)
+    // Gestures for the motion challenges: strokes of 15 samples each way, repeating while held.
+    PORT_IN_RSTROKE,        // strokes the Wii Remote left and right (Buried Treasure's scoop)
+    PORT_IN_NTHRUST,        // thrusts the Nunchuk (Buried Treasure's skulls and rocks)
+    PORT_IN_RSHAKE,         // shakes the Wii Remote up and down
 };
 
 typedef struct PortBinding {
@@ -20,7 +24,7 @@ typedef struct PortBinding {
     int  action;            // PortInputAction
     u32  wiiBits;
     int  key[2];            // Windows virtual-key codes, 0 = none
-    int  mouse;             // 1 = left button, 2 = right button, 0 = none
+    int  mouse;             // 1 = left button, 2 = right button, 3 = middle, 0 = none
     u32  pad;               // XINPUT_GAMEPAD_* bits, plus 0x10000 left / 0x20000 right trigger
 } PortBinding;
 

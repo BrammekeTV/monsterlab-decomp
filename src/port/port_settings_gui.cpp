@@ -407,10 +407,10 @@ static void PageControls(void) {
             ImGui::PopID();
         }
         ImGui::TableNextColumn();
-        static const char* const kMouse[3] = {"-", "Left button", "Right button"};
+        static const char* const kMouse[4] = {"-", "Left button", "Right button", "Middle button"};
         ImGui::SetNextItemWidth(-FLT_MIN);
-        if (ImGui::BeginCombo("##mouse", kMouse[bind->mouse >= 0 && bind->mouse <= 2 ? bind->mouse : 0])) {
-            for (int m = 0; m < 3; m++)
+        if (ImGui::BeginCombo("##mouse", kMouse[bind->mouse >= 0 && bind->mouse <= 3 ? bind->mouse : 0])) {
+            for (int m = 0; m < 4; m++)
                 if (ImGui::Selectable(kMouse[m], bind->mouse == m)) bind->mouse = m;
             ImGui::EndCombo();
         }

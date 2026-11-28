@@ -48,8 +48,8 @@ PortBinding gPortBindings[] = {
     {"DOWN",    PORT_IN_BUTTON, W_DOWN,  VK_DOWN,     0,           0, XINPUT_GAMEPAD_DPAD_DOWN},
     {"LEFT",    PORT_IN_BUTTON, W_LEFT,  VK_LEFT,     0,           0, XINPUT_GAMEPAD_DPAD_LEFT},
     {"RIGHT",   PORT_IN_BUTTON, W_RIGHT, VK_RIGHT,    0,           0, XINPUT_GAMEPAD_DPAD_RIGHT},
-    {"Z",       PORT_IN_BUTTON, W_Z,     VK_LSHIFT,   'E',         0, XINPUT_GAMEPAD_RIGHT_SHOULDER | PAD_RT},
-    {"C",       PORT_IN_BUTTON, W_C,     VK_LCONTROL, 'Q',         0, XINPUT_GAMEPAD_LEFT_SHOULDER | PAD_LT},
+    {"Z",       PORT_IN_BUTTON, W_Z,     VK_LSHIFT,   'E',         0, XINPUT_GAMEPAD_RIGHT_SHOULDER},
+    {"C",       PORT_IN_BUTTON, W_C,     VK_LCONTROL, 'Q',         0, XINPUT_GAMEPAD_LEFT_SHOULDER},
     // The Nunchuk stick (the XInput left stick is read as an analog stick besides these).
     {"STICK_UP",    PORT_IN_STICK_UP,    0, 'W', 0, 0, 0},
     {"STICK_DOWN",  PORT_IN_STICK_DOWN,  0, 'S', 0, 0, 0},
@@ -59,6 +59,10 @@ PortBinding gPortBindings[] = {
     {"SWING",       PORT_IN_SWING,       0, 'R', 0, 0, XINPUT_GAMEPAD_RIGHT_THUMB},
     // The same for the Nunchuk (the shovel of Buried Treasure reads the Nunchuk's accelerometer).
     {"NSWING",      PORT_IN_NSWING,      0, 'F', 0, 0, XINPUT_GAMEPAD_LEFT_THUMB},
+    // The motion challenges' strokes (GestureSample). The pad's triggers: the shoulders stay Z and C.
+    {"RSTROKE",     PORT_IN_RSTROKE,     0, 'G', 0, 3, PAD_RT},
+    {"NTHRUST",     PORT_IN_NTHRUST,     0, 'V', 0, 0, PAD_LT},
+    {"RSHAKE",      PORT_IN_RSHAKE,      0, 'T', 0, 0, 0},
 };
 const int gPortBindingCount = sizeof(gPortBindings) / sizeof(gPortBindings[0]);
 
@@ -66,7 +70,7 @@ HWND PortGfxWindow(void);
 s32  PortFrameCount(void);
 
 // ------------------------------------------------------------------ scripted presses (--press)
-struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; };
+struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; u32 gestures; };
 static ScriptedPress sPress[512];          // the playthrough passes well over 128
 static int sPressCount;
 
@@ -95,6 +99,7 @@ BOOL PortInputAddPress(const char* spec) {
     case PORT_IN_STICK_RIGHT: p.sx = 1.0f; break;
     case PORT_IN_SWING:       p.swing = TRUE; break;
     case PORT_IN_NSWING:      p.nswing = TRUE; break;
+    case PORT_IN_RSTROKE: case PORT_IN_NTHRUST: case PORT_IN_RSHAKE: p.gestures = 1u << (b->action - PORT_IN_RSTROKE); break;
     }
     sPressCount++;
     return TRUE;
@@ -132,14 +137,34 @@ BOOL PortInputAddAccel(const char* spec) {
     return TRUE;
 }
 
-static void ScriptedAccel(s32 dev, f32* x, f32* y) {
-    s32 frame = PortFrameCount();
+static void ScriptedAccel(s32 dev, s32 frame, f32* x, f32* y) {
     for (int i = 0; i < sAccelCount; i++) {
         const ScriptedAccelEntry& a = sAccel[i];
         if (a.dev != dev || frame < a.from || frame > a.to) continue;
         if (a.period > 0 && (frame - a.from) % a.period >= a.len) continue;
         *x = a.x; *y = a.y;
     }
+}
+
+// ------------------------------------------------------------------ gestures
+// A gesture is a stroke of GESTURE_HALF samples one way and the same back: long and strong enough for the spike
+// recognizers (fn_801F8A00) at the port's one record a frame. The values are the strokes tools/playthrough.py wins
+// Buried Treasure with. A stroke once begun is finished, so a short tap is one whole stroke; held, it repeats.
+enum { GESTURE_COUNT = 3, GESTURE_HALF = 15 };
+static const struct { s32 dev; f32 x1, y1, x2, y2; } kGestures[GESTURE_COUNT] = {
+    {0, -2.5f, -1.0f, 2.5f, -1.0f},     // RSTROKE: the remote left, then right
+    {1,  0.0f, -3.5f, 0.0f,  2.5f},     // NTHRUST: the Nunchuk past gravity, then back
+    {0,  0.0f, -3.5f, 0.0f,  2.5f},     // RSHAKE: the same with the remote
+};
+
+// One sample of gesture g: *phase is how far into its stroke it is (0 = at rest). Writes x, y of its device.
+static BOOL GestureSample(int g, BOOL held, s32* phase, f32* x, f32* y) {
+    if (!held && !*phase) return FALSE;
+    BOOL first = *phase < GESTURE_HALF;
+    *x = first ? kGestures[g].x1 : kGestures[g].x2;
+    *y = first ? kGestures[g].y1 : kGestures[g].y2;
+    *phase = (*phase + 1) % (2 * GESTURE_HALF);
+    return TRUE;
 }
 
 // --pointer X,Y@FRAME: from that frame on the pointer is at output pixel X,Y (mapped exactly as the mouse;
@@ -253,13 +278,14 @@ static f32 Axis(SHORT v, SHORT dead) {
 
 // ------------------------------------------------------------------ the remote's state
 extern "C" BOOL PortUiNavigate(int dx, int dy, f32* px, f32* py);
-struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; };
+struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; u32 gestures; };
 PORT_SAVED_BEGIN                     // what the game was last told about the controller goes into a savestate
 static f32  sPadPx, sPadPy;          // the pointer moved by the right stick
 static BOOL sPadPointer;
 static u32  sNavLastHold, sLastHold;
 static f32  sSwingAngle, sLastX, sLastY = -1.0f;
 static f32  sNSwingAngle, sNLastX, sNLastY = -1.0f;   // the Nunchuk's
+static s32  sGesturePhase[GESTURE_COUNT];
 PORT_SAVED_END
 
 static void Sample(RemoteState* r) {
@@ -273,6 +299,7 @@ static void Sample(RemoteState* r) {
         if (sPress[i].sy) r->sy = sPress[i].sy;
         if (sPress[i].swing) r->swing = TRUE;
         if (sPress[i].nswing) r->nswing = TRUE;
+        r->gestures |= sPress[i].gestures;
     }
 
     {
@@ -310,6 +337,7 @@ static void Sample(RemoteState* r) {
             if (b.key[1] && (GetAsyncKeyState(b.key[1]) & 0x8000)) down = TRUE;
             if (b.mouse == 1 && (GetAsyncKeyState(VK_LBUTTON) & 0x8000)) down = TRUE;
             if (b.mouse == 2 && (GetAsyncKeyState(VK_RBUTTON) & 0x8000)) down = TRUE;
+            if (b.mouse == 3 && (GetAsyncKeyState(VK_MBUTTON) & 0x8000)) down = TRUE;
         }
         if (b.pad && (padBits & b.pad)) down = TRUE;
         if (!down) continue;
@@ -321,6 +349,7 @@ static void Sample(RemoteState* r) {
         case PORT_IN_STICK_RIGHT: kx += 1.0f; break;
         case PORT_IN_SWING:       r->swing = TRUE; break;
         case PORT_IN_NSWING:      r->nswing = TRUE; break;
+        case PORT_IN_RSTROKE: case PORT_IN_NTHRUST: case PORT_IN_RSHAKE: r->gestures |= 1u << (b.action - PORT_IN_RSTROKE); break;
         }
     }
     if (kx || ky) {
@@ -385,6 +414,13 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     if (chan != 0) { buf[0x5C] = 253; buf[0x5D] = 0xFF; return 0; }
     RemoteState r;
     Sample(&r);
+    // The gestures' samples for this record, per device (0 remote, 1 Nunchuk); they replace SWING / NSWING.
+    f32 gx[2], gy[2];
+    BOOL gesture[2] = {FALSE, FALSE};
+    for (int g = 0; g < GESTURE_COUNT; g++) {
+        s32 dev = kGestures[g].dev;
+        if (GestureSample(g, (r.gestures >> g) & 1, &sGesturePhase[g], &gx[dev], &gy[dev])) gesture[dev] = TRUE;
+    }
     *(u32*)(buf + 0x00) = r.hold;
     *(u32*)(buf + 0x04) = r.hold & ~sLastHold;
     *(u32*)(buf + 0x08) = sLastHold & ~r.hold;
@@ -402,7 +438,8 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
             ax = 2.0f * cosf(sSwingAngle);
             ay = -1.0f + 2.0f * sinf(sSwingAngle);
         }
-        ScriptedAccel(0, &ax, &ay);
+        if (gesture[0]) { ax = gx[0]; ay = gy[0]; }
+        ScriptedAccel(0, PortFrameCount(), &ax, &ay);
         *(f32*)(buf + 0x0C) = ax;
         *(f32*)(buf + 0x10) = ay;
         *(f32*)(buf + 0x18) = sqrtf(ax * ax + ay * ay);
@@ -431,7 +468,8 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
             if (sNSwingAngle >= 30.0f) sNSwingAngle -= 30.0f;
             ay = sNSwingAngle < 15.0f ? -3.5f : 1.5f;
         }
-        ScriptedAccel(1, &ax, &ay);
+        if (gesture[1]) { ax = gx[1]; ay = gy[1]; }
+        ScriptedAccel(1, PortFrameCount(), &ax, &ay);
         *(f32*)(buf + 0x68) = ax;
         *(f32*)(buf + 0x6C) = ay;
         *(f32*)(buf + 0x74) = sqrtf(ax * ax + ay * ay);
@@ -460,6 +498,41 @@ int PortSelfTestInput(void) {
     if (KPADRead(0, buf, 1) != 1 || !(*(u32*)buf & W_A) || buf[0x5C] != 1) fails++;
     if (KPADRead(1, buf, 1) != 0 || buf[0x5D] != 0xFF) fails++;
     sPressCount = saved;
+
+    // Held, RSTROKE and NTHRUST give sample for sample the strokes the playthrough's `dig` stage wins with.
+    int savedAccel = sAccelCount;
+    sAccelCount = 0;
+    PortInputAddAccel("R:-2.5,-1@0-199/30x15");   PortInputAddAccel("R:2.5,-1@15-199/30x15");
+    PortInputAddAccel("N:0,-3.5@200-399/30x15");  PortInputAddAccel("N:0,2.5@215-399/30x15");
+    for (int g = 0; g < 2; g++) {
+        s32 phase = 0, from = g * 200;
+        for (s32 f = 0; f < 200; f++) {
+            f32 x = 0.0f, y = -1.0f, wx = 0.0f, wy = -1.0f;
+            GestureSample(g, f < 180, &phase, &x, &y);
+            if (f < 180) ScriptedAccel(kGestures[g].dev, from + f, &wx, &wy);     // 180 on: released, at rest
+            if (x != wx || y != wy) { fails++; break; }
+        }
+    }
+    sAccelCount = savedAccel;
+    // A tap is a whole stroke.
+    {
+        s32 phase = 0, n = 0;
+        f32 x, y;
+        while (n < 100 && GestureSample(0, n == 0, &phase, &x, &y)) n++;
+        if (n != 2 * GESTURE_HALF) fails++;
+    }
+    // The bindings reach their own device's accelerometer through KPADRead (+0x0C remote, +0x68 Nunchuk).
+    static const char* const kPress[GESTURE_COUNT] = {"rstroke@0-1000000", "nthrust@0-1000000", "rshake@0-1000000"};
+    s32 phases[GESTURE_COUNT];
+    memcpy(phases, sGesturePhase, sizeof(phases));
+    for (int g = 0; g < GESTURE_COUNT && !sAccelCount; g++) {
+        memset(sGesturePhase, 0, sizeof(sGesturePhase));
+        if (!PortInputAddPress(kPress[g])) { fails++; continue; }
+        const f32* acc = (const f32*)(buf + (kGestures[g].dev ? 0x68 : 0x0C));
+        if (KPADRead(0, buf, 1) != 1 || acc[0] != kGestures[g].x1 || acc[1] != kGestures[g].y1) fails++;
+        sPressCount = saved;
+    }
+    memcpy(sGesturePhase, phases, sizeof(phases));
     if (fails) PortLog("self-test FAILED: input (%d)", fails);
     return fails;
 }
