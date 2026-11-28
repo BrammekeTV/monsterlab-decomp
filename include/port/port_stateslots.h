@@ -24,6 +24,7 @@ void PortStateRequest(int action, int slot);  // the settings screen's buttons
 int  PortStateSlot(void);
 BOOL PortStateSlotInfo(int slot, PortStateSlotFile* out);       // FALSE: the slot is empty
 BOOL PortStateSlotThumb(int slot, u8* rgba);                    // PORT_THUMB_W x PORT_THUMB_H RGBA
+void PortStateSlotPath(int slot, char* path, u32 n);            // the slot's state file (the launcher starts from it)
 const char* PortStateMessage(void);     // the short on-screen message, or NULL
 
 s32  PortStateWrite(const char* path, s32 frame);               // port_state.cpp

@@ -125,40 +125,55 @@ static void Build(Picker* p, f32 w, f32 h) {
     ImGui::End();
 }
 
-static Picker* sPicker;
-static LRESULT CALLBACK PickerProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
+// ------------------------------------------------------------------ a window of its own, drawn with Dear ImGui
+// The first-run screen and the launcher (port_launcher.cpp) both run here, before the game's own window exists.
+static PortGuiWindow* sWin;
+static HWND sWinWnd;
+static ID3D11Device* sWinDev;
+HWND PortGuiWindowHandle(void) { return sWinWnd; }
+ID3D11Device* PortGuiWindowDevice(void) { return sWinDev; }
+
+static LRESULT CALLBACK GuiWindowProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
     if (ImGui_ImplWin32_WndProcHandler(w, m, wp, lp)) return 1;
-    if (m == WM_CLOSE && sPicker) { sPicker->quit = TRUE; return 0; }
+    if (m == WM_CLOSE && sWin) { sWin->closed = TRUE; return 0; }
+    if (m == WM_GETMINMAXINFO && sWin && sWin->minW) {     // never smaller than the layout was made for
+        MINMAXINFO* mm = (MINMAXINFO*)lp;
+        mm->ptMinTrackSize.x = sWin->minW; mm->ptMinTrackSize.y = sWin->minH;
+        return 0;
+    }
     return DefWindowProcA(w, m, wp, lp);
 }
 
-// Shows the screen until the player starts with a good choice (TRUE, the path in out) or quits.
-// note: a line to show first (why the saved disc is not used), path: a choice to show checked already.
-// With shot, nothing is shown: the screen is drawn once into that PNG (tests) and FALSE comes back.
-BOOL PortPickerRun(const char* note, const char* path, char* out, u32 n, const char* shot) {
-    enum { W = 860, H = 440 };
-    Picker p = {};
-    p.verdict = -1;
-    if (note) snprintf(p.why, sizeof(p.why), "%s", note);
-    if (path && path[0]) {
-        snprintf(p.path, sizeof(p.path), "%s", path);
-        p.verdict = PortGameCheck(p.path, p.why, sizeof(p.why));
-    }
-    sPicker = &p;
-    if (!shot) {
+static void ReleaseTarget(ID3D11Texture2D** target, ID3D11RenderTargetView** rtv) {
+    if (*rtv) { (*rtv)->Release(); *rtv = NULL; }
+    if (*target) { (*target)->Release(); *target = NULL; }
+}
+
+BOOL PortGuiWindowRun(PortGuiWindow* d) {
+    d->closed = FALSE;
+    sWin = d;
+    HWND wnd = NULL;
+    HINSTANCE inst = GetModuleHandleA(NULL);
+    if (!d->shot) {
         WNDCLASSA wc = {};
-        wc.lpfnWndProc = PickerProc;
-        wc.hInstance = GetModuleHandleA(NULL);
+        wc.lpfnWndProc = GuiWindowProc;
+        wc.hInstance = inst;
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-        wc.lpszClassName = "MonsterLabPicker";
+        wc.lpszClassName = d->cls;
         RegisterClassA(&wc);
-        DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-        RECT r = {0, 0, W, H};
+        DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | (d->resizable ? WS_THICKFRAME | WS_MAXIMIZEBOX : 0);
+        RECT r = {0, 0, d->w, d->h};
         AdjustWindowRect(&r, style, FALSE);
-        p.wnd = CreateWindowA(wc.lpszClassName, "Monster Lab (PC port)", style | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
-                              r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
-        if (!p.wnd) { sPicker = NULL; return FALSE; }
+        int ww = r.right - r.left, wh = r.bottom - r.top;
+        if (d->resizable) { d->minW = ww; d->minH = wh; }
+        RECT work;                                           // centred on the monitor's work area
+        SystemParametersInfoA(SPI_GETWORKAREA, 0, &work, 0);
+        int x = work.left + ((work.right - work.left) - ww) / 2, y = work.top + ((work.bottom - work.top) - wh) / 2;
+        wnd = CreateWindowA(wc.lpszClassName, d->title, style, x < work.left ? work.left : x, y < work.top ? work.top : y,
+                            ww, wh, NULL, NULL, inst, NULL);
+        if (!wnd) { sWin = NULL; return FALSE; }
     }
+    sWinWnd = wnd;
     ID3D11Device* dev = NULL;
     ID3D11DeviceContext* ctx = NULL;
     IDXGISwapChain* swap = NULL;
@@ -167,82 +182,128 @@ BOOL PortPickerRun(const char* note, const char* path, char* out, u32 n, const c
     static const D3D_DRIVER_TYPE kDrivers[2] = {D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP};
     HRESULT hr = E_FAIL;
     for (int i = 0; i < 2 && FAILED(hr); i++) {
-        if (p.wnd) {
+        if (wnd) {
             DXGI_SWAP_CHAIN_DESC sd = {};
-            sd.BufferCount = 2; sd.BufferDesc.Width = W; sd.BufferDesc.Height = H; sd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-            sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; sd.OutputWindow = p.wnd; sd.SampleDesc.Count = 1; sd.Windowed = TRUE;
+            sd.BufferCount = 2; sd.BufferDesc.Width = d->w; sd.BufferDesc.Height = d->h; sd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+            sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; sd.OutputWindow = wnd; sd.SampleDesc.Count = 1; sd.Windowed = TRUE;
             hr = D3D11CreateDeviceAndSwapChain(NULL, kDrivers[i], NULL, 0, NULL, 0, D3D11_SDK_VERSION, &sd, &swap, &dev, NULL, &ctx);
         } else {
             hr = D3D11CreateDevice(NULL, kDrivers[i], NULL, 0, NULL, 0, D3D11_SDK_VERSION, &dev, NULL, &ctx);
         }
     }
+    u32 tw = (u32)d->w, th = (u32)d->h;
     if (SUCCEEDED(hr)) {
         if (swap) {
             swap->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&target);
         } else {
-            D3D11_TEXTURE2D_DESC d = {};
-            d.Width = W; d.Height = H; d.MipLevels = 1; d.ArraySize = 1; d.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-            d.SampleDesc.Count = 1; d.BindFlags = D3D11_BIND_RENDER_TARGET;
-            dev->CreateTexture2D(&d, NULL, &target);
+            D3D11_TEXTURE2D_DESC td = {};
+            td.Width = tw; td.Height = th; td.MipLevels = 1; td.ArraySize = 1; td.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+            td.SampleDesc.Count = 1; td.BindFlags = D3D11_BIND_RENDER_TARGET;
+            dev->CreateTexture2D(&td, NULL, &target);
         }
         if (target) dev->CreateRenderTargetView(target, NULL, &rtv);
     }
-    BOOL result = FALSE;
+    sWinDev = dev;
+    BOOL ran = FALSE;
     if (rtv) {
+        ran = TRUE;
         ImGuiContext* before = ImGui::GetCurrentContext();
         ImGuiContext* gui = ImGui::CreateContext();
         ImGui::SetCurrentContext(gui);
         ImGuiIO& io = ImGui::GetIO();
         io.IniFilename = NULL;
-        char font[MAX_PATH + 32];
-        UINT len = GetWindowsDirectoryA(font, MAX_PATH);
-        if (len && len < MAX_PATH) {
-            strcat(font, "\\Fonts\\segoeui.ttf");
-            if (GetFileAttributesA(font) != INVALID_FILE_ATTRIBUTES) io.Fonts->AddFontFromFileTTF(font, 19.0f);
-        }
-        ImGui::StyleColorsDark();
-        ImGui::GetStyle().WindowPadding = ImVec2(24, 20);
-        if (p.wnd) ImGui_ImplWin32_Init(p.wnd);
+        if (d->setup) d->setup(d->ctx);
+        if (wnd) { ImGui_ImplWin32_Init(wnd); ShowWindow(wnd, SW_SHOW); }
         ImGui_ImplDX11_Init(dev, ctx);
-        f32 clear[4] = {0.06f, 0.06f, 0.07f, 1.0f};
-        for (int frame = 0; !p.start && !p.quit; frame++) {
-            if (p.wnd) {
+        for (int frame = 0; !d->closed; frame++) {
+            if (wnd) {
                 MSG msg;
                 while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) { TranslateMessage(&msg); DispatchMessageA(&msg); }
+                if (IsIconic(wnd)) { Sleep(30); continue; }
+                RECT rc;
+                GetClientRect(wnd, &rc);
+                if (swap && rc.right > 0 && rc.bottom > 0 && ((u32)rc.right != tw || (u32)rc.bottom != th)) {   // resized
+                    ReleaseTarget(&target, &rtv);
+                    tw = (u32)rc.right; th = (u32)rc.bottom;
+                    swap->ResizeBuffers(0, tw, th, DXGI_FORMAT_UNKNOWN, 0);
+                    swap->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&target);
+                    if (target) dev->CreateRenderTargetView(target, NULL, &rtv);
+                    if (!rtv) break;
+                }
                 ImGui_ImplWin32_NewFrame();
             } else {
-                io.DisplaySize = ImVec2((f32)W, (f32)H);
+                io.DisplaySize = ImVec2((f32)tw, (f32)th);
                 io.DeltaTime = 1.0f / 60.0f;
             }
             ImGui_ImplDX11_NewFrame();
             ImGui::NewFrame();
-            Build(&p, io.DisplaySize.x, io.DisplaySize.y);
+            BOOL more = d->frame(d->ctx, io.DisplaySize.x, io.DisplaySize.y);
             ImGui::Render();
             ctx->OMSetRenderTargets(1, &rtv, NULL);
-            ctx->ClearRenderTargetView(rtv, clear);
+            ctx->ClearRenderTargetView(rtv, d->clear);
             ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
             if (swap) swap->Present(1, 0);
-            else if (frame == 2) {                           // the layout has settled by the third frame
+            else if (frame >= (d->shotFrame > 2 ? d->shotFrame : 2)) {   // the layout has settled by the third frame
                 ctx->OMSetRenderTargets(0, NULL, NULL);
-                if (!PortGfxSaveTexture(dev, ctx, target, W, H, shot)) fprintf(stderr, "[port] cannot write %s\n", shot);
+                if (!PortGfxSaveTexture(dev, ctx, target, tw, th, d->shot)) fprintf(stderr, "[port] cannot write %s\n", d->shot);
                 break;
             }
+            if (!more) break;
         }
-        result = p.start && p.verdict == PORT_DISC_OK && strlen(p.path) < n;
-        if (result) strcpy(out, p.path);
+        if (d->teardown) d->teardown(d->ctx);
         ImGui_ImplDX11_Shutdown();
-        if (p.wnd) ImGui_ImplWin32_Shutdown();
+        if (wnd) ImGui_ImplWin32_Shutdown();
         ImGui::DestroyContext(gui);
         ImGui::SetCurrentContext(before);
     }
-    if (rtv) rtv->Release();
-    if (target) target->Release();
+    ReleaseTarget(&target, &rtv);
     if (swap) swap->Release();
     if (ctx) ctx->Release();
     if (dev) dev->Release();
-    if (p.wnd) { DestroyWindow(p.wnd); UnregisterClassA("MonsterLabPicker", GetModuleHandleA(NULL)); }
-    sPicker = NULL;
-    return result;
+    if (wnd) { DestroyWindow(wnd); UnregisterClassA(d->cls, inst); }
+    sWin = NULL; sWinWnd = NULL; sWinDev = NULL;
+    return ran;
+}
+
+static void PickerSetup(void*) {
+    ImGuiIO& io = ImGui::GetIO();
+    char font[MAX_PATH + 32];
+    UINT len = GetWindowsDirectoryA(font, MAX_PATH);
+    if (len && len < MAX_PATH) {
+        strcat(font, "\\Fonts\\segoeui.ttf");
+        if (GetFileAttributesA(font) != INVALID_FILE_ATTRIBUTES) io.Fonts->AddFontFromFileTTF(font, 19.0f);
+    }
+    ImGui::StyleColorsDark();
+    ImGui::GetStyle().WindowPadding = ImVec2(24, 20);
+}
+
+static BOOL PickerFrame(void* ctx, f32 w, f32 h) {
+    Picker* p = (Picker*)ctx;
+    p->wnd = PortGuiWindowHandle();
+    Build(p, w, h);
+    return !p->start && !p->quit;
+}
+
+// Shows the screen until the player starts with a good choice (TRUE, the path in out) or quits.
+// note: a line to show first (why the saved disc is not used), path: a choice to show checked already.
+// With shot, nothing is shown: the screen is drawn once into that PNG (tests) and FALSE comes back.
+BOOL PortPickerRun(const char* note, const char* path, char* out, u32 n, const char* shot) {
+    Picker p = {};
+    p.verdict = -1;
+    if (note) snprintf(p.why, sizeof(p.why), "%s", note);
+    if (path && path[0]) {
+        snprintf(p.path, sizeof(p.path), "%s", path);
+        p.verdict = PortGameCheck(p.path, p.why, sizeof(p.why));
+    }
+    PortGuiWindow win = {};
+    win.title = "Monster Lab (PC port)"; win.cls = "MonsterLabPicker";
+    win.w = 860; win.h = 440;
+    win.clear[0] = 0.06f; win.clear[1] = 0.06f; win.clear[2] = 0.07f; win.clear[3] = 1.0f;
+    win.setup = PickerSetup; win.frame = PickerFrame; win.ctx = &p; win.shot = shot;
+    PortGuiWindowRun(&win);
+    if (win.closed || !p.start || p.verdict != PORT_DISC_OK || strlen(p.path) >= n) return FALSE;
+    strcpy(out, p.path);
+    return TRUE;
 }
 
 // Folder verdicts on folders made here (no game data).

@@ -65,6 +65,8 @@ static const char* Folder(void) {
 }
 static void SlotPath(int slot, const char* ext, char* path, u32 n) { snprintf(path, n, "%s\\slot%d.%s", Folder(), slot, ext); }
 
+void PortStateSlotPath(int slot, char* path, u32 n) { SlotPath(slot, "mlst", path, n); }
+
 BOOL PortStateSlotInfo(int slot, PortStateSlotFile* out) {
     char path[MAX_PATH + 40];
     SlotPath(slot, "mlst", path, sizeof(path));

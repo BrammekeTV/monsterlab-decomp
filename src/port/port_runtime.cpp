@@ -1283,6 +1283,7 @@ struct PortBoot {
         gPortOptions.secondsLimit = 60;
         const char* asked = getenv("MONSTERLAB_DATA");
         BOOL sawFrames = FALSE, sawSeconds = FALSE, noMods = FALSE;
+        int launcher = 0;
         // monsterlab.ini first, so the command line wins; the self-test runs without it.
         BOOL ini = TRUE;
         for (int i = 1; i < __argc && __argv; i++) if (!strcmp(__argv[i], "--selftest") || !strcmp(__argv[i], "--no-ini")) ini = FALSE;
@@ -1350,6 +1351,10 @@ struct PortBoot {
             else if (!strcmp(a, "--dump-data") && i + 1 < __argc) gPortOptions.dumpData = __argv[++i];
             else if (!strcmp(a, "--dump-textures") && i + 1 < __argc) gPortOptions.dumpTextures = __argv[++i];
             else if (!strcmp(a, "--picker-screenshot") && i + 1 < __argc) gPortOptions.pickerShot = __argv[++i];
+            else if (!strcmp(a, "--launcher-shot") && i + 1 < __argc) gPortOptions.launcherShot = __argv[++i];
+            else if (!strcmp(a, "--launcher-tab") && i + 1 < __argc) gPortOptions.launcherTab = __argv[++i];
+            else if (!strcmp(a, "--launcher")) launcher = 1;            // show the launcher even with [launcher] skip = 1
+            else if (!strcmp(a, "--no-launcher")) launcher = -1;        // start the game at once this time
             else if (!strcmp(a, "--modtool")) sModTool = TRUE;                       // the mod tool (port_modtool.cpp)
             else if (!strcmp(a, "--modtool-test")) sModTool = sModToolTest = TRUE;
             else if (!strcmp(a, "--modtool-open") && i + 1 < __argc) { sModTool = TRUE; sModToolOpen = __argv[++i]; }
@@ -1512,6 +1517,33 @@ struct PortBoot {
         if (gPortOptions.pickerShot) {
             PortPickerRun(NULL, asked, picked, sizeof(picked), gPortOptions.pickerShot);
             ExitProcess(0);
+        }
+        if (gPortOptions.launcherShot) {
+            PortLaunch shown = {};
+            if (asked) snprintf(shown.path, sizeof(shown.path), "%s", asked);
+            PortLauncherRun(&shown, gPortOptions.launcherShot, gPortOptions.launcherTab);
+            ExitProcess(0);
+        }
+        // The launcher: a player's start (no options, or only --launcher) unless monsterlab.ini says to skip it.
+        // Every run with other options (the tests) goes straight on.
+        BOOL player = __argc <= 1 || (launcher == 1 && __argc == 2);
+        if (!sModTool && !gPortOptions.selfTest && launcher >= 0 && (launcher == 1 || (player && !gPortSettings.skipLauncher))) {
+            static PortLaunch launch;
+            if (asked) snprintf(launch.path, sizeof(launch.path), "%s", asked);
+            else if (gPortSettings.gamePath[0]) snprintf(launch.path, sizeof(launch.path), "%s", gPortSettings.gamePath);
+            else if (const char* found = FindDataDir(NULL)) snprintf(launch.path, sizeof(launch.path), "%s", found);
+            if (!PortLauncherRun(&launch, NULL, NULL)) ExitProcess(0);
+            asked = launch.path;                  // checked by the launcher: a disc image or an extracted folder
+            if (launch.stateSlot) {
+                static char state[MAX_PATH + 40];
+                PortStateSlotPath(launch.stateSlot, state, sizeof(state));
+                PortStateAddArg("--load-state", state);
+            }
+            if (player) {                         // play in a window without limits
+                gPortOptions.window = TRUE;
+                gPortOptions.frameLimit = 0;
+                gPortOptions.secondsLimit = 0;
+            }
         }
         if (!asked && gPortSettings.gamePath[0] && !gPortOptions.selfTest) {
             if (PortGameCheck(gPortSettings.gamePath, why, sizeof(why)) == PORT_DISC_OK) { asked = gPortSettings.gamePath; fromIni = TRUE; }
