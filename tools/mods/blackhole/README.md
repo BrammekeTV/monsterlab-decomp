@@ -23,8 +23,8 @@ four tiers), but **nobody is given one yet**: see "Owning it".
 | `build_mod.py` | packs model and sheets into `parts/p_hd_sha077.part` (the format is in its header) |
 | `sirlib.py` | small reader for the game's `.sir` containers, for looking at a template |
 
-The model is placed and sized for the template's skeleton in `build_mod.py` (`SCALE`, `OFFSET`, the bone its
-vertices follow); the disc reaches from 1.35 to 3 core radii, the arc over the top to 1.9.
+The model is placed and sized for the template's skeleton in `build_mod.py` (`SCALE`, `OFFSET`, `to_bone`: the
+skull bone's up is +Z and its front +Y; the bone its vertices follow); the disc reaches from 1.35 to 3 core radii, the arc over the top to 1.9.
 
 ## How it gets into the game
 
@@ -32,7 +32,10 @@ The port's side is `src/port/port_mod_parts.cpp` (see also `docs/modding.md`, "A
 
 - **Definition.** `patches/head.json` (written by `build_mod.py`) adds the part `BlackHoleHead:head` with a
   table patch (docs/modding.md): a copy of the row of a plain head of the player's disc, the "template"
-  `p_hd_sha002` (row 73), with model number 77 and the four names. Its row (186 or later) is kept per save
+  `p_hd_sha002` (row 73), with model number 77 and the four names, an early head's strength and health (tier 1 is open from rank 0; `STATS` in `build_mod.py`) and two
+  attacks of its own, "Singularity Beam" (an optical beam) and "Gravity Pull" (a roar that hits every limb).
+  The mod tool's part editor changes these in the patch; `build_mod.py` then keeps the edited file
+  (`--reset-patch` writes it again). Its row (186 or later) is kept per save
   folder in `save.modparts`.
 - **Model.** The level's part list (level header `+0x44`, entries `{users, name hash, object, zone}`, two per
   part: one per fighter) gets two entries for `p_hd_sha077_geoA` that name the template's zones (23 and 24 of

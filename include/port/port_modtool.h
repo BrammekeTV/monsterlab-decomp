@@ -64,4 +64,14 @@ struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = tr
 ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const void* key, const u8* zone, u32 size, const MtZone& z,
                                      int only, u32 w, u32 h, const MtCamera& cam);
 
+
+// ---- the part editor (port_modtool_parts.cpp) ----
+#include "port/sir_loader.h"
+// The game database and string table of the player's global_binary.sir, as the loader converts them.
+struct MtGameDb { const u8* db = nullptr; const SirStringTable* strings = nullptr; };
+bool MtGameData(MtGameDb* out);              // port_modtool.cpp; false without the game's files
+void MtPartEditorDraw(void);
+void MtPartEditorReset(void);
+int  PortSelfTestModToolParts(void);
+
 #endif

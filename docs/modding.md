@@ -413,7 +413,28 @@ Each entry of `parts` is a new row of the part table (table 22, `PartDef` in `in
 | `copy` | the vanilla part (0-185) it starts from, and what it looks like to a player without the mod |
 | `set` | columns to change, as above |
 | `names` | up to four names, one per tier; tiers without one keep the copied part's |
+| `attacks` | the part's own attacks (below); without them it has the copied part's |
 | `data` | anything the port's own code for this part wants; the table patcher only passes it on |
+
+Each entry of `attacks` replaces one of the part's two attacks with a new row of the action table (table 1):
+
+```json
+"attacks": [
+  {"slot": 1, "copy": 63, "name": "Singularity Beam", "set": {"@0x0E": 168, "@0x10": 17}},
+  {"slot": 2, "copy": 47, "name": "Gravity Pull"}
+]
+```
+
+`slot` is 1 or 2, `copy` an action of the game (its row, 0-371): the new attack hits the same limbs and plays
+the same animations and effects. In `set`, `@0x0E` is the damage, `@0x0C` the defence, `@0x10` the energy cost.
+With a `name` the attack also gets its own row of the action type table (table 0) so it can be called that; the
+port makes it animate as the copied type. Animations belong to the part's animation set, so copy attacks from a
+part of the same kind (every plain head shares one).
+
+The columns of a part that matter most (`set` of the part): `@0x44`, `@0x42`, `@0x40`, `@0x48` are the strength
+of tiers 1 to 4 in percent, which also decides the rank each tier asks for (rank 0 allows 15), `@0x46` the health,
+`@0x1C` the discipline (0 mechanical, 1 biological, 2 alchemy). The mod tool's **Edit mod parts** button edits all
+of this (docs/concepts/mod-tools.md).
 
 A new part is only a definition: this does not give it to the player, or give it a model or an icon. Code
 that does asks `include/port/port_modpatch.h` (`PortModPartIndex("Mod:head")`, `PortModPartAt`,

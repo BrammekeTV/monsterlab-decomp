@@ -1,6 +1,6 @@
 # Mod tools: `.sir` editor and `.part` viewer (design)
 
-Status: step 1 (browse), step 2a (textures, strings) and 2b (model view) and 3 (`.part` viewer) built; editing and the guide to come.
+Status: step 1 (browse), step 2a (textures, strings) and 2b (model view) and 3 (`.part` viewer) built; a first part editor (below); other editing and the guide to come.
 
 ## Goal
 
@@ -103,6 +103,16 @@ and the view form a loop of seconds.
 
 Not yet: the part attached to a whole monster (needs the skeleton and the other parts' zones), and a
 billboard light turned to the camera (it is drawn as it lies in the file).
+
+## Part editor (first part of step 4)
+
+**Edit mod parts** (`port_modtool_parts.cpp`; headless `--modtool-open parts --modtool-shot F.png`) lists the
+parts the mods' `patches/*.json` add and edits one: the name per tier, a description (kept in the part's `data`;
+the game has none to show), the strength of each tier with the rank it asks for, health, discipline and the two
+attacks (which attack of the game each plays like, its own name, damage, defence, energy cost). Values the patch
+does not set are shown from the copied row of the player's disc. **Save** rewrites that patch file, keeping what
+the editor does not know, and sets `data.edited` so a mod's build script leaves the file alone; restart the game
+to see it. Not yet: adding a part, enhancement and ingredient columns, an attack's targets.
 
 ## Editing and saving as a mod (step 4)
 

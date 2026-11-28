@@ -47,11 +47,12 @@ int  PortSelfTestModGrant(void);
 void PortModPatchApply(u8* globalHdr);                   // global_binary.sir was converted
 void PortModPatchFrame(void);                            // once per frame: applies the patches after a savestate
 extern "C" s32  PortModTextId(u32 hash);                 // a text key the game's table does not have: -1, or a mod's name
+extern "C" s32  PortModActionTypeBase(s32 type);         // a mod attack's action type: the type it copies (animations)
 extern "C" void PortModPartEnsureRow(s32 def);           // a save holds row `def`: make sure the table has it
 
-// The work itself, on any game database block (`db`: the table descriptors) and string table; `sidecar` is
+// The work itself, on any game database block (`db`: the table descriptors); `sidecar` is
 // the save.modparts path. For the self-test.
-void PortModPatchRun(u8* db, SirStringTable* strings, const char* sidecar);
+void PortModPatchRun(u8* db, const char* sidecar);
 int  PortSelfTestModPatch(void);
 
 #endif
