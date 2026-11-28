@@ -36,35 +36,62 @@ enum {
 #define PAD_RT 0x20000u
 
 PortBinding gPortBindings[] = {
-    // name     action             key 1        key 2        mouse  XInput
-    {"A",       PORT_IN_BUTTON, W_A,     VK_RETURN,   VK_SPACE,    1, XINPUT_GAMEPAD_A},
-    {"B",       PORT_IN_BUTTON, W_B,     VK_BACK,     'X',         2, XINPUT_GAMEPAD_B},
-    {"1",       PORT_IN_BUTTON, W_1,     '1',         0,           0, XINPUT_GAMEPAD_X},
-    {"2",       PORT_IN_BUTTON, W_2,     '2',         0,           0, XINPUT_GAMEPAD_Y},
-    {"PLUS",    PORT_IN_BUTTON, W_PLUS,  VK_OEM_PLUS, VK_ADD,      0, XINPUT_GAMEPAD_START},
-    {"MINUS",   PORT_IN_BUTTON, W_MINUS, VK_OEM_MINUS, VK_SUBTRACT, 0, XINPUT_GAMEPAD_BACK},
-    {"HOME",    PORT_IN_BUTTON, W_HOME,  VK_HOME,     0,           0, 0},
-    {"UP",      PORT_IN_BUTTON, W_UP,    VK_UP,       0,           0, XINPUT_GAMEPAD_DPAD_UP},
-    {"DOWN",    PORT_IN_BUTTON, W_DOWN,  VK_DOWN,     0,           0, XINPUT_GAMEPAD_DPAD_DOWN},
-    {"LEFT",    PORT_IN_BUTTON, W_LEFT,  VK_LEFT,     0,           0, XINPUT_GAMEPAD_DPAD_LEFT},
-    {"RIGHT",   PORT_IN_BUTTON, W_RIGHT, VK_RIGHT,    0,           0, XINPUT_GAMEPAD_DPAD_RIGHT},
-    {"Z",       PORT_IN_BUTTON, W_Z,     VK_LSHIFT,   'E',         0, XINPUT_GAMEPAD_RIGHT_SHOULDER},
-    {"C",       PORT_IN_BUTTON, W_C,     VK_LCONTROL, 'Q',         0, XINPUT_GAMEPAD_LEFT_SHOULDER},
+    // name     action             key 1        key 2        mouse  XInput                              label
+    {"A",       PORT_IN_BUTTON, W_A,     'E',          VK_SPACE,  1, XINPUT_GAMEPAD_A,              "A: confirm, interact"},
+    {"A2",      PORT_IN_BUTTON, W_A,     VK_RETURN,    0,         0, 0,                             "A: more keys"},
+    {"B",       PORT_IN_BUTTON, W_B,     'Q',          VK_BACK,   2, XINPUT_GAMEPAD_B,              "B: back, cancel"},
+    {"1",       PORT_IN_BUTTON, W_1,     '1',          0,         0, XINPUT_GAMEPAD_X,              "1"},
+    {"2",       PORT_IN_BUTTON, W_2,     '2',          0,         0, XINPUT_GAMEPAD_Y,              "2"},
+    {"PLUS",    PORT_IN_BUTTON, W_PLUS,  VK_TAB,       VK_OEM_PLUS,  0, XINPUT_GAMEPAD_START,       "+ (menu)"},
+    {"MINUS",   PORT_IN_BUTTON, W_MINUS, 'M',          VK_OEM_MINUS, 0, XINPUT_GAMEPAD_BACK,        "-"},
+    {"HOME",    PORT_IN_BUTTON, W_HOME,  VK_HOME,      0,         0, 0,                             "HOME"},
+    {"UP",      PORT_IN_BUTTON, W_UP,    VK_UP,        0,         0, XINPUT_GAMEPAD_DPAD_UP,        "D-pad up"},
+    {"DOWN",    PORT_IN_BUTTON, W_DOWN,  VK_DOWN,      0,         0, XINPUT_GAMEPAD_DPAD_DOWN,      "D-pad down"},
+    {"LEFT",    PORT_IN_BUTTON, W_LEFT,  VK_LEFT,      0,         0, XINPUT_GAMEPAD_DPAD_LEFT,      "D-pad left"},
+    {"RIGHT",   PORT_IN_BUTTON, W_RIGHT, VK_RIGHT,     0,         0, XINPUT_GAMEPAD_DPAD_RIGHT,     "D-pad right"},
+    {"Z",       PORT_IN_BUTTON, W_Z,     VK_LSHIFT,    0,         0, XINPUT_GAMEPAD_RIGHT_SHOULDER, "Z (Nunchuk)"},
+    {"C",       PORT_IN_BUTTON, W_C,     VK_LCONTROL,  0,         0, XINPUT_GAMEPAD_LEFT_SHOULDER,  "C (Nunchuk)"},
     // The Nunchuk stick (the XInput left stick is read as an analog stick besides these).
-    {"STICK_UP",    PORT_IN_STICK_UP,    0, 'W', 0, 0, 0},
-    {"STICK_DOWN",  PORT_IN_STICK_DOWN,  0, 'S', 0, 0, 0},
-    {"STICK_LEFT",  PORT_IN_STICK_LEFT,  0, 'A', 0, 0, 0},
-    {"STICK_RIGHT", PORT_IN_STICK_RIGHT, 0, 'D', 0, 0, 0},
+    {"STICK_UP",    PORT_IN_STICK_UP,    0, 'W', 0, 0, 0,                             "Move up"},
+    {"STICK_DOWN",  PORT_IN_STICK_DOWN,  0, 'S', 0, 0, 0,                             "Move down"},
+    {"STICK_LEFT",  PORT_IN_STICK_LEFT,  0, 'A', 0, 0, 0,                             "Move left"},
+    {"STICK_RIGHT", PORT_IN_STICK_RIGHT, 0, 'D', 0, 0, 0,                             "Move right"},
     // Motion: held, the remote's accelerometer reads as a steady swing in circles (the wheel of Field Repair).
-    {"SWING",       PORT_IN_SWING,       0, 'R', 0, 0, XINPUT_GAMEPAD_RIGHT_THUMB},
+    {"SWING",       PORT_IN_SWING,       0, 'R', 0, 0, XINPUT_GAMEPAD_RIGHT_THUMB,    "Swing remote in circles"},
     // The same for the Nunchuk (the shovel of Buried Treasure reads the Nunchuk's accelerometer).
-    {"NSWING",      PORT_IN_NSWING,      0, 'F', 0, 0, XINPUT_GAMEPAD_LEFT_THUMB},
+    {"NSWING",      PORT_IN_NSWING,      0, 'F', 0, 0, XINPUT_GAMEPAD_LEFT_THUMB,     "Shake Nunchuk"},
     // The motion challenges' strokes (GestureSample). The pad's triggers: the shoulders stay Z and C.
-    {"RSTROKE",     PORT_IN_RSTROKE,     0, 'G', 0, 3, PAD_RT},
-    {"NTHRUST",     PORT_IN_NTHRUST,     0, 'V', 0, 0, PAD_LT},
-    {"RSHAKE",      PORT_IN_RSHAKE,      0, 'T', 0, 0, 0},
+    {"RSTROKE",     PORT_IN_RSTROKE,     0, 'G', 0, 0, PAD_RT,                        "Stroke remote sideways (scoop)"},
+    {"NTHRUST",     PORT_IN_NTHRUST,     0, 'V', 0, 0, PAD_LT,                        "Thrust Nunchuk"},
+    {"RSHAKE",      PORT_IN_RSHAKE,      0, 'T', 0, 0, 0,                             "Shake remote"},
+    // Mouse-driven motion (MouseMotionStep).
+    {"MOUSE_MOTION",  PORT_IN_MOUSE_MOTION,  0, 'C',       0, 3, 0,                   "Mouse motion (hold, move)"},
+    {"MOUSE_NUNCHUK", PORT_IN_MOUSE_NUNCHUK, 0, VK_LSHIFT, 0, 0, 0,                   "... with the Nunchuk (also hold)"},
 };
 const int gPortBindingCount = sizeof(gPortBindings) / sizeof(gPortBindings[0]);
+
+static PortBinding sDefaults[sizeof(gPortBindings) / sizeof(gPortBindings[0])];
+static const struct DefaultsCopy { DefaultsCopy() { memcpy(sDefaults, gPortBindings, sizeof(sDefaults)); } } sDefaultsCopy;
+void PortInputResetBindings(void) { memcpy(gPortBindings, sDefaults, sizeof(sDefaults)); }
+
+// The rows whose defaults changed when the controls got PC keys. An ini saved before holds every row, so without
+// this the old defaults would stay for good; a row the player changed does not match and is kept.
+BOOL PortInputIsOldDefault(const char* name, int key0, int key1, int mouse, u32 pad) {
+    static const struct { const char* name; int key0, key1, mouse; u32 pad; } kOld[] = {
+        {"A", VK_RETURN, VK_SPACE, 1, XINPUT_GAMEPAD_A},
+        {"B", VK_BACK, 'X', 2, XINPUT_GAMEPAD_B},
+        {"PLUS", VK_OEM_PLUS, VK_ADD, 0, XINPUT_GAMEPAD_START},
+        {"MINUS", VK_OEM_MINUS, VK_SUBTRACT, 0, XINPUT_GAMEPAD_BACK},
+        {"Z", VK_LSHIFT, 'E', 0, XINPUT_GAMEPAD_RIGHT_SHOULDER | PAD_RT},
+        {"Z", VK_LSHIFT, 'E', 0, XINPUT_GAMEPAD_RIGHT_SHOULDER},
+        {"C", VK_LCONTROL, 'Q', 0, XINPUT_GAMEPAD_LEFT_SHOULDER | PAD_LT},
+        {"C", VK_LCONTROL, 'Q', 0, XINPUT_GAMEPAD_LEFT_SHOULDER},
+        {"RSTROKE", 'G', 0, 3, PAD_RT},
+    };
+    for (const auto& o : kOld)
+        if (!_stricmp(o.name, name) && o.key0 == key0 && o.key1 == key1 && o.mouse == mouse && o.pad == pad) return TRUE;
+    return FALSE;
+}
 
 HWND PortGfxWindow(void);
 s32  PortFrameCount(void);
@@ -165,6 +192,49 @@ static BOOL GestureSample(int g, BOOL held, s32* phase, f32* x, f32* y) {
     *y = first ? kGestures[g].y1 : kGestures[g].y2;
     *phase = (*phase + 1) % (2 * GESTURE_HALF);
     return TRUE;
+}
+
+// ------------------------------------------------------------------ mouse-driven motion
+// While MOUSE_MOTION is held the mouse's movement picks one of the shapes above (so the recognizers get strokes of the
+// right strength and length whatever the hand does): mostly sideways = RSTROKE, mostly up and down = RSHAKE, going
+// round = SWING the same way round, and with MOUSE_NUNCHUK any movement = NTHRUST.
+struct MouseMotion {
+    f32 vx, vy;             // smoothed movement, in window heights a sample
+    f32 across, along;      // smoothed |x| and |y|
+    f32 angle, turn;        // the direction last seen, and how far it has gone round lately
+    s32 left;               // samples the motion lasts after the mouse last moved
+};
+#define MOUSE_MOVE   0.006f     // about 6 pixels a frame in a 1080-line window
+#define MOUSE_HOLD   12         // bridges the standstill where a drag turns back
+#define MOUSE_CIRCLE 3.2f       // radians gone round before it counts as a circle
+
+// One sample: the mouse moved dx, dy (window heights, y down). Returns gesture bits (1 << g); *swing = -1 / +1 for a
+// circle.
+static u32 MouseMotionStep(MouseMotion* m, f32 dx, f32 dy, BOOL nunchuk, s32* swing) {
+    *swing = 0;
+    m->vx = 0.6f * m->vx + 0.4f * dx;
+    m->vy = 0.6f * m->vy + 0.4f * dy;
+    m->across = 0.9f * m->across + 0.1f * fabsf(dx);
+    m->along = 0.9f * m->along + 0.1f * fabsf(dy);
+    m->turn *= 0.98f;
+    if (sqrtf(m->vx * m->vx + m->vy * m->vy) > MOUSE_MOVE) {
+        f32 angle = atan2f(m->vy, m->vx);
+        if (m->left > 0) {
+            f32 d = angle - m->angle;
+            if (d > 3.14159265f) d -= 6.2831853f;
+            if (d < -3.14159265f) d += 6.2831853f;
+            if (fabsf(d) < 1.6f) m->turn += d;
+            else m->turn = 0.0f;                    // turned back: a stroke, not a circle
+        }
+        m->angle = angle;
+        m->left = MOUSE_HOLD;
+    } else if (m->left > 0 && !--m->left) {
+        m->turn = 0.0f;
+    }
+    if (!m->left) return 0;
+    if (nunchuk) return 1u << 1;
+    if (fabsf(m->turn) > MOUSE_CIRCLE) { *swing = m->turn > 0.0f ? 1 : -1; return 0; }
+    return m->across >= m->along ? 1u << 0 : 1u << 2;
 }
 
 // --pointer X,Y@FRAME: from that frame on the pointer is at output pixel X,Y (mapped exactly as the mouse;
@@ -278,7 +348,7 @@ static f32 Axis(SHORT v, SHORT dead) {
 
 // ------------------------------------------------------------------ the remote's state
 extern "C" BOOL PortUiNavigate(int dx, int dy, f32* px, f32* py);
-struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; u32 gestures; };
+struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; u32 gestures; s32 swingDir; };
 PORT_SAVED_BEGIN                     // what the game was last told about the controller goes into a savestate
 static f32  sPadPx, sPadPy;          // the pointer moved by the right stick
 static BOOL sPadPointer;
@@ -287,6 +357,24 @@ static f32  sSwingAngle, sLastX, sLastY = -1.0f;
 static f32  sNSwingAngle, sNLastX, sNLastY = -1.0f;   // the Nunchuk's
 static s32  sGesturePhase[GESTURE_COUNT];
 PORT_SAVED_END
+
+#define PAD_NO_KEYS 0x80000000u     // the window has not the focus: only the pad counts
+
+static BOOL BindingHeld(const PortBinding& b, u32 padBits) {
+    if (b.pad && (padBits & b.pad)) return TRUE;
+    if (padBits & PAD_NO_KEYS) return FALSE;
+    for (int k = 0; k < 2; k++)
+        if (b.key[k] && (GetAsyncKeyState(b.key[k]) & 0x8000)) return TRUE;
+    static const int kButton[4] = {0, VK_LBUTTON, VK_RBUTTON, VK_MBUTTON};
+    return b.mouse >= 1 && b.mouse <= 3 && (GetAsyncKeyState(kButton[b.mouse]) & 0x8000);
+}
+
+static BOOL SharesKey(const PortBinding& a, const PortBinding& b) {
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 2; j++)
+            if (a.key[i] && a.key[i] == b.key[j]) return TRUE;
+    return FALSE;
+}
 
 static void Sample(RemoteState* r) {
     memset(r, 0, sizeof(*r));
@@ -328,19 +416,47 @@ static void Sample(RemoteState* r) {
         if (pad.Gamepad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) padBits |= PAD_LT;
         if (pad.Gamepad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) padBits |= PAD_RT;
     }
+    // Mouse motion: while its modifier is held the cursor is read as movement from the window's middle and then put
+    // back where it was, so the game's pointer stays put.
+    static MouseMotion motion;
+    static BOOL moving;
+    static POINT anchor, centre;
+    int motionRow = -1, nunchukRow = -1;
+    for (int i = 0; i < gPortBindingCount; i++) {
+        if (gPortBindings[i].action == PORT_IN_MOUSE_MOTION) motionRow = i;
+        if (gPortBindings[i].action == PORT_IN_MOUSE_NUNCHUK) nunchukRow = i;
+    }
+    BOOL mouseMotion = focus && motionRow >= 0 && BindingHeld(gPortBindings[motionRow], padBits);
+    BOOL mouseNunchuk = mouseMotion && nunchukRow >= 0 && BindingHeld(gPortBindings[nunchukRow], padBits);
+    if (mouseMotion) {
+        RECT rc; POINT pt;
+        if (GetClientRect(wnd, &rc) && rc.right > 0 && rc.bottom > 0 && GetCursorPos(&pt)) {
+            f32 dx = 0.0f, dy = 0.0f;
+            if (!moving) {
+                anchor = pt;
+                centre.x = rc.right / 2; centre.y = rc.bottom / 2;
+                ClientToScreen(wnd, &centre);
+                memset(&motion, 0, sizeof(motion));
+                moving = TRUE;
+            } else {
+                dx = (f32)(pt.x - centre.x) / rc.bottom;
+                dy = (f32)(pt.y - centre.y) / rc.bottom;
+            }
+            SetCursorPos(centre.x, centre.y);
+            r->gestures |= MouseMotionStep(&motion, dx, dy, mouseNunchuk, &r->swingDir);
+            if (r->swingDir) r->swing = TRUE;
+        }
+    } else if (moving) {
+        moving = FALSE;
+        if (focus) SetCursorPos(anchor.x, anchor.y);
+    }
+
     f32 kx = 0.0f, ky = 0.0f;
     for (int i = 0; i < gPortBindingCount; i++) {
         const PortBinding& b = gPortBindings[i];
-        BOOL down = FALSE;
-        if (focus) {
-            if (b.key[0] && (GetAsyncKeyState(b.key[0]) & 0x8000)) down = TRUE;
-            if (b.key[1] && (GetAsyncKeyState(b.key[1]) & 0x8000)) down = TRUE;
-            if (b.mouse == 1 && (GetAsyncKeyState(VK_LBUTTON) & 0x8000)) down = TRUE;
-            if (b.mouse == 2 && (GetAsyncKeyState(VK_RBUTTON) & 0x8000)) down = TRUE;
-            if (b.mouse == 3 && (GetAsyncKeyState(VK_MBUTTON) & 0x8000)) down = TRUE;
-        }
-        if (b.pad && (padBits & b.pad)) down = TRUE;
-        if (!down) continue;
+        if (!BindingHeld(b, focus ? padBits : padBits | PAD_NO_KEYS)) continue;
+        // Shift picks the Nunchuk during mouse motion: it is not also Z then.
+        if (mouseNunchuk && b.action == PORT_IN_BUTTON && SharesKey(b, gPortBindings[nunchukRow])) continue;
         switch (b.action) {
         case PORT_IN_BUTTON:      r->hold |= b.wiiBits; break;
         case PORT_IN_STICK_UP:    ky += 1.0f; break;
@@ -385,7 +501,8 @@ static void Sample(RemoteState* r) {
     // The mouse in the window's client area is the IR pointer: -1..1 across, -1 at the top.
     if (focus) {
         POINT pt; RECT rc;
-        if (GetCursorPos(&pt) && ScreenToClient(wnd, &pt) && GetClientRect(wnd, &rc) && rc.right > 0 && rc.bottom > 0 &&
+        BOOL have = moving ? (pt = anchor, TRUE) : GetCursorPos(&pt);
+        if (have && ScreenToClient(wnd, &pt) && GetClientRect(wnd, &rc) && rc.right > 0 && rc.bottom > 0 &&
             pt.x >= 0 && pt.y >= 0 && pt.x < rc.right && pt.y < rc.bottom) {
             static POINT last = {-1, -1};
             if (pt.x != last.x || pt.y != last.y) sPadPointer = FALSE;  // the mouse moved: it leads again
@@ -433,8 +550,9 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     {
         f32 ax = 0.0f, ay = -1.0f;
         if (r.swing) {
-            sSwingAngle += 0.314159265f;
+            sSwingAngle += r.swingDir < 0 ? -0.314159265f : 0.314159265f;
             if (sSwingAngle > 6.2831853f) sSwingAngle -= 6.2831853f;
+            if (sSwingAngle < 0.0f) sSwingAngle += 6.2831853f;
             ax = 2.0f * cosf(sSwingAngle);
             ay = -1.0f + 2.0f * sinf(sSwingAngle);
         }
@@ -533,6 +651,25 @@ int PortSelfTestInput(void) {
         sPressCount = saved;
     }
     memcpy(sGesturePhase, phases, sizeof(phases));
+    // Mouse motion: a sideways drag back and forth is RSTROKE, up and down RSHAKE, a circle SWING, and with the
+    // Nunchuk modifier NTHRUST; a still mouse is nothing, and the motion ends soon after the mouse stops.
+    {
+        for (int shape = 0; shape < 4; shape++) {
+            MouseMotion m = {};
+            s32 swing = 0;
+            u32 bits = 0;
+            for (int f = 0; f < 120; f++) {
+                f32 v = (f / 15) & 1 ? -0.02f : 0.02f, a = f * 0.2094395f;
+                f32 dx = shape == 0 || shape == 3 ? v : shape == 2 ? 0.03f * cosf(a) : 0.0f;
+                f32 dy = shape == 1 ? v : shape == 2 ? 0.03f * sinf(a) : 0.0f;
+                bits = MouseMotionStep(&m, dx, dy, shape == 3, &swing);
+                static const u32 kWant[4] = {1u << 0, 1u << 2, 0, 1u << 1};
+                if (f >= 90 && (bits != kWant[shape] || swing != (shape == 2 ? 1 : 0))) { fails++; break; }
+            }
+            for (int f = 0; f < 40; f++) bits = MouseMotionStep(&m, 0.0f, 0.0f, shape == 3, &swing);
+            if (bits || swing) fails++;
+        }
+    }
     if (fails) PortLog("self-test FAILED: input (%d)", fails);
     return fails;
 }

@@ -46,6 +46,7 @@ BOOL PortSettingsLoad(const char* path, PortSettings* s) {
     FILE* f = fopen(path, "r");
     if (!f) return FALSE;
     char line[600], section[32] = "";
+    int controlsVersion = 1;                                   // 1: from before the PC keys
     while (fgets(line, sizeof(line), f)) {
         char* p = Trim(line);
         if (!*p || *p == ';' || *p == '#') continue;
@@ -105,12 +106,14 @@ BOOL PortSettingsLoad(const char* path, PortSettings* s) {
             for (int k = 0; k < PORT_STATEKEY_COUNT; k++)
                 if (!_stricmp(key, kPortStateKeyNames[k])) gPortStateKeys[k] = Clamp(atoi(val), 0, 255);
         } else if (!strcmp(section, "controls")) {
+            if (!strcmp(key, "version")) controlsVersion = atoi(val);
             for (int i = 0; i < gPortBindingCount; i++) {
                 PortBinding* b = &gPortBindings[i];
                 if (_stricmp(b->name, key)) continue;
                 int k0 = 0, k1 = 0, mouse = 0;
                 unsigned pad = 0;
-                if (sscanf(val, "%d , %d , %d , %x", &k0, &k1, &mouse, &pad) >= 3) {
+                if (sscanf(val, "%d , %d , %d , %x", &k0, &k1, &mouse, &pad) >= 3 &&
+                    !(controlsVersion < 2 && PortInputIsOldDefault(b->name, k0, k1, mouse, pad))) {
                     b->key[0] = Clamp(k0, 0, 255); b->key[1] = Clamp(k1, 0, 255); b->mouse = Clamp(mouse, 0, 3); b->pad = pad;
                 }
                 break;
@@ -147,7 +150,7 @@ BOOL PortSettingsSave(const char* path, const PortSettings* s) {
     fprintf(f, "; savestate keys, Windows virtual-key codes (F1 = 112 ... F12 = 123), 0 = none: save and load the current slot, previous and next slot\n[savestates]\n");
     for (int k = 0; k < PORT_STATEKEY_COUNT; k++) fprintf(f, "%s = %d\n", kPortStateKeyNames[k], gPortStateKeys[k]);
     fprintf(f, "\n");
-    fprintf(f, "; NAME = key 1, key 2, mouse button (1 left, 2 right, 3 middle), gamepad bits (hex); keys are Windows virtual-key codes\n[controls]\n");
+    fprintf(f, "; NAME = key 1, key 2, mouse button (1 left, 2 right, 3 middle), gamepad bits (hex); keys are Windows virtual-key codes\n[controls]\nversion = 2\n");
     for (int i = 0; i < gPortBindingCount; i++) {
         const PortBinding* b = &gPortBindings[i];
         fprintf(f, "%s = %d, %d, %d, %X\n", b->name, b->key[0], b->key[1], b->mouse, b->pad);
@@ -197,6 +200,17 @@ int PortSelfTestSettings(void) {
         for (int i = 1; i < count; i++)
             if (memcmp(&gPortBindings[i], &keep[i], sizeof(PortBinding))) { PortLog("selftest settings: binding %s changed", keep[i].name); fails++; }
     }
+    // An ini from before the PC keys: its old default rows give way to the new ones, changed rows are kept.
+    memcpy(gPortBindings, keep, sizeof(PortBinding) * count);
+    FILE* old = fopen(path, "w");
+    if (old) { fputs("[controls]\nA = 13, 32, 1, 1000\nB = 75, 0, 2, 2000\n", old); fclose(old); }
+    PortSettings dummy = {};
+    PortSettingsLoad(path, &dummy);
+    if (memcmp(&gPortBindings[0], &keep[0], sizeof(PortBinding)) || gPortBindings[2].key[0] != 'K') {
+        PortLog("selftest settings: an old ini's controls came out wrong (A key %d, B key %d)", gPortBindings[0].key[0], gPortBindings[2].key[0]);
+        fails++;
+    }
+    memcpy(gPortBindings, keep, sizeof(PortBinding) * count);
     // A missing file changes nothing, and values out of range are brought into range.
     FILE* f = fopen(path, "w");
     if (f) { fputs("[display]\nwidth = 5\nheight = 99999\nrender_scale = 900\n[audio]\nvolume = 250\n", f); fclose(f); }
