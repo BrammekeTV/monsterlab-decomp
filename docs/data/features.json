@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-28",
+   "time": "22:07",
+   "text": "Black hole head mod: I.G.O.R. now shows its attack names and its own icon (drawn by the project lead), the projector sits on the neck without poking into the chest, and the whole mod builds with one command into build/pc/mods. Mods can now give their parts their own icons."
+  },
+  {
+   "date": "2026-11-28",
    "time": "21:59",
    "text": "PC-friendly controls: E/Space to confirm, Q to go back, Tab and M for the menus, and the Wii's motions on keys and the mouse. Hold the middle mouse button (or C) and move the mouse to stroke, shake or swing the remote; add Shift for the Nunchuk. Held keys too: G strokes the remote sideways, V thrusts the Nunchuk, T shakes the remote. Buried Treasure can now be won with mouse or keys. Every binding can be changed in the settings or the launcher."
   },
