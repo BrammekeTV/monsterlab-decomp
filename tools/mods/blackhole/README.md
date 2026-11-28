@@ -101,7 +101,8 @@ game: that is what the put-back of the template's bytes is for.
 ## What is left
 
 - **Icon.** The two icon pictures are made, but the game still shows its placeholder: the icon is a section
-  of `shared_texture.sir` found through the catalog, and the port cannot add a section yet.
+  of `shared_texture.sir` found through the catalog, and the port cannot add a section yet. The lab book asks for
+  `ui/msa_parts/p_hd_sha077`; the port answers a name the catalog does not have with the placeholder.
 - **Map model.** No low-detail entry (`_lr`): on the exploration map the game falls back to head 001 and logs
   "The part list is missing a part it should have".
 - **Description text** and a place in the shop or as a reward: it is only given to the inventory.

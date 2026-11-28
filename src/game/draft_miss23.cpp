@@ -1,5 +1,6 @@
 // Misc functions: Sir loader (SirLoad / SirFinishLoad), GrowJuice (seed / launcher / tentacle /
 // heart), HeadToFriendslist, HideAlertBox, IncOptionsBrightness, small field initialisers.
+#include <stdio.h>
 #include <math.h>
 #include <string.h>
 
@@ -169,6 +170,8 @@ void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags) {
             break;
         }
     }
+    // PC port: there is no way on from a missing entry; say which one before the crash that follows.
+    if (ent == NULL) { fprintf(stderr, "[port] SirLoad: no entry '%s' hash %08x\n", name, (u32)flags); fflush(stderr); }
     s32 compressed = (*(s32*)(ent + 0x10) != 0) ? 1 : 0;
     return (void*)(uintptr_t)fn_801E6934(loader, *(void**)(*(u8**)(loader + 0x7A8) + sp10 * 4), dst, *(u32*)(ent + 0x8),
                        *(u32*)(ent + 0x4) >> 11, compressed, *(s32*)(ent + 0x10), *(s32*)(ent + 0x14), flags);
