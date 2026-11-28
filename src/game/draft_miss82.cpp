@@ -212,6 +212,9 @@ u8* fn_801094F4(char* arg0, s32 arg1) {
         *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
         return tex;
     }
+    // PC port: a name shared_texture.sir does not have (a mod's part has no picture on the disc) must not be
+    // queued: SirLoad finds no entry and crashes. NULL makes the callers ask for their placeholder picture.
+    if (found == 0) return NULL;
     if (lbl_805FB234 < 0x7CF) {
         void* id = IdPoolNext(gIdPool);
         u8* slot = lbl_803C75C8 + (lbl_805FB230 << 6);

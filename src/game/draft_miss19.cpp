@@ -184,6 +184,9 @@ void* TextureLoadShared(const char* name) {
         *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
         return tex;
     }
+    // PC port: a name shared_texture.sir does not have (a mod's part has no picture on the disc) is not loaded:
+    // SirLoad would find no entry and crash. NULL makes the callers ask for their placeholder picture.
+    if (id == 0) return NULL;
     if (lbl_805FB220 == NULL) {
         lbl_805FB230 = 1;
         u8* rec = lbl_803C75C8;
