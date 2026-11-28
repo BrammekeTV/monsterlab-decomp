@@ -365,7 +365,7 @@ enum RegionKind {
     REGION_ENTITY_PROP, REGION_PROP_DEF, REGION_KEY_PTR, REGION_ENTITY_TIMED,
     REGION_UI_TREE_NODE, REGION_UI_LIST, REGION_UI_WIDGET, REGION_UI_EVENT, REGION_UI_GRID, REGION_UI_FIXED,
     REGION_UI_SET, REGION_UI_SCREEN, REGION_UI_GRAPHIC, REGION_UI_TEXT,
-    REGION_LOCATORS, REGION_UI_SLIDER,
+    REGION_LOCATORS, REGION_UI_SLIDER, REGION_UI_TEXLIST,
     REGION_ZONE_EFFECT, REGION_ANIM_SET, REGION_ANIM_DEFS, REGION_ANIM_EVENTS, REGION_U16_ARRAY, REGION_ANIM_OBJ, REGION_SKELETON, REGION_BONE_OPS,
     REGION_ATTACH_POINTS, REGION_SCENE_LIGHT, REGION_GX_STATE,
     REGION_UI_ANIM, REGION_UI_ANIM_TRACK, REGION_UI_ANIM_EVENTS, REGION_UI_ANIM_KEYS, REGION_UI_ANIM_ENTRIES,
@@ -447,7 +447,11 @@ static bool PlanFinish(ImagePlan* plan) {
         const Region* prev = &plan->regions[n - 1];
         const Region* g = &plan->regions[i];
         if (g->off == prev->off && g->size == prev->size && g->kind == prev->kind) continue;
-        if (g->off < prev->off + prev->size) return false;   // the ones kept so far are disjoint, so the last one ends last
+        if (g->off < prev->off + prev->size) {               // the ones kept so far are disjoint, so the last one ends last
+            fprintf(stderr, "[port] loader: objects of kind %u (+0x%X, 0x%X bytes) and kind %u (+0x%X, 0x%X bytes) share bytes\n",
+                    prev->kind, prev->off, prev->size, g->kind, g->off, g->size);
+            return false;
+        }
         plan->regions[n++] = *g;
     }
     plan->count = n;
@@ -2580,6 +2584,15 @@ static const SirField kUiListFields[] = {
     { 0x00, SIR_U32, 3 }, { 0x10, SIR_PTR, 1 },
 };
 
+// A texture list of the set (a node's value in its table at +0x34; UIScreenSet_FindTextureList): +0x04 a UI list of
+// pointers to texture records (UITextureList_GetTextureByIndex returns one, fn_8019AC78 also reads the record's name at
+// +0x35). The word at +0x00 has no reader yet. The pointer at +0x04 is planned as a one-word pointer array: a
+// picture's texture word (+0x140) can be this very word (zone 472 of shared_ui.sir has one).
+static const SirField kUiTexListFields[] = {
+    { 0x00, SIR_U32, 1 },
+};
+#define UI_TEXLIST_SIZE 0x08
+
 static SirError UiFixupPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr, u32 depth);
 
 static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr, u32 depth);
@@ -2838,8 +2851,26 @@ static SirError UiScreenPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
     return UiGridPlan(plan, image, imageSize, Be32(image + w + 0x144), 0);
 }
 
-// A tree of one of the set's tables. The values of the screens' nodes (+0x28) and of the
-// animations' (+0x20) are followed.
+static SirError MaterialTexturePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr);
+
+static SirError UiTexListPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr) {
+    u32 o, l, d;
+    SirError e;
+    if (!LevelSpan(addr, UI_TEXLIST_SIZE, imageSize, &o) || PlanHas(plan, o, REGION_UI_TEXLIST)) return SIR_OK;
+    if (!PlanAdd(plan, o, 4, REGION_UI_TEXLIST)) return SIR_ERR_SCREENS;
+    if (!PlanHas(plan, o + 4, REGION_PTR_ARRAY) && !PlanAdd(plan, o + 4, 4, REGION_PTR_ARRAY)) return SIR_ERR_SCREENS;
+    u32 list = Be32(image + o + 4);
+    if ((e = UiListPlan(plan, image, imageSize, list, UI_LIST_PLAIN, 0)) != SIR_OK) return e;
+    if (!LevelSpan(list, 0x14, imageSize, &l)) return SIR_OK;
+    u32 count = Be32(image + l);
+    if (count == 0 || !LevelSpan(Be32(image + l + 0x10), (u64)count * 4, imageSize, &d)) return SIR_OK;
+    for (u32 i = 0; i < count; i++)
+        if ((e = MaterialTexturePlan(plan, image, imageSize, Be32(image + d + i * 4))) != SIR_OK) return e;
+    return SIR_OK;
+}
+
+// A tree of one of the set's tables. The values of the screens' nodes (+0x28), of the
+// animations' (+0x20) and of the texture lists' (+0x34) are followed.
 static SirError UiTreePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 node, u32 depth, u32 table) {
     u32 n;
     SirError e;
@@ -2849,6 +2880,7 @@ static SirError UiTreePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     if ((e = UiTreePlan(plan, image, imageSize, Be32(image + n + 0x0C), depth + 1, table)) != SIR_OK) return e;
     if ((e = UiTreePlan(plan, image, imageSize, Be32(image + n + 0x10), depth + 1, table)) != SIR_OK) return e;
     if (table == 0x20) return UiAnimPlan(plan, image, imageSize, Be32(image + n + 0x04));
+    if (table == 0x34) return UiTexListPlan(plan, image, imageSize, Be32(image + n + 0x04));
     if (table != 0x28) return SIR_OK;
     if ((e = UiScreenPlan(plan, image, imageSize, Be32(image + n + 0x04))) != SIR_OK) return e;
     return UiWidgetPlan(plan, image, imageSize, Be32(image + n + 0x04), false, 0);
@@ -2922,6 +2954,7 @@ static void ImagePlanConvert(const ImagePlan* plan, SirReloc* r, u8* image, u32 
         case REGION_STRING_TABLE: SirConvertRecord(r, p, g->size, kStringTableFields, COUNTOF(kStringTableFields)); break;
         case REGION_ACTION_TABLE: SirConvertRecord(r, p, g->size, kActionTableFields, COUNTOF(kActionTableFields)); break;
         case REGION_UI_SLIDER:    SirConvertRecord(r, p, g->size, kUiSliderFields, COUNTOF(kUiSliderFields)); break;
+        case REGION_UI_TEXLIST:   SirConvertRecord(r, p, g->size, kUiTexListFields, COUNTOF(kUiTexListFields)); break;
         case REGION_PTR_ARRAY:
             for (u32 k = 0; k < g->size; k += 4) ConvertPtr(r, p + k);
             break;

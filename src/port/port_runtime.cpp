@@ -242,6 +242,14 @@ static void ScriptTraceAfterLoad(void) {
 s64 gPortWaitTicks;
 s32 PortFrameCount(void) { return sFrames; }
 
+// PORT_EVENT_LOG=1: one line per event the game queues (EventSend, 0x801BA190): frame, event id, sender and the two
+// arguments. Which event a challenge's script waits for, and which the code sends.
+extern "C" void PortEventLog(const void* sender, u32 id, s32 a, s32 b) {
+    static int on = -1;
+    if (on < 0) on = getenv("PORT_EVENT_LOG") != NULL;
+    if (on) PortLog("event frame %d: %08X from %08X (%d, %d)", sFrames, id, (u32)(uintptr_t)sender, a, b);
+}
+
 // PORT_STATE_LOG=1: one line whenever the game mode, its sub-state and flags, the session state, the world's
 // load fields or the ready flag change (what a "Loading" screen that stays is waiting for).
 #include "game/game.h"
@@ -1432,6 +1440,9 @@ struct PortBoot {
             }
             else if (!strcmp(a, "--pointer-path") && i + 1 < __argc) {
                 if (!PortInputAddPointerPath(__argv[++i])) fprintf(stderr, "[port] --pointer-path %s: no \"FRAME X Y\" lines read\n", __argv[i]);
+            }
+            else if (!strcmp(a, "--accel") && i + 1 < __argc) {
+                if (!PortInputAddAccel(__argv[++i])) fprintf(stderr, "[port] --accel %s: expected R|N:X,Y@FROM[-TO][/PERIOD[xLEN]]\n", __argv[i]);
             }
             else if (!strcmp(a, "--press") && i + 1 < __argc) {
                 if (!PortInputAddPress(__argv[++i])) fprintf(stderr, "[port] --press %s: expected BUTTON@FRAME[-FRAME]\n", __argv[i]);

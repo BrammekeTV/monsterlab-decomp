@@ -53,7 +53,7 @@ struct Header {
 struct Chunk { u32 kind, addr, size, packed; char name[16]; };   // packed 0: all zero, nothing stored
 
 struct Request { char path[400]; s32 frame; };
-static Request sSave[128];
+static Request sSave[512];            // a playthrough from boot asks for one every 500 frames: past 64000 frames with 128
 static s32     sSaveCount;
 static char    sLoadPath[400];
 static BOOL    sLoaded;
@@ -246,8 +246,8 @@ static BOOL FindSection(const char* name, u8** start, u32* size) {
 void PortStateAddArg(const char* opt, const char* value) {
     if (!strcmp(opt, "--load-state")) { snprintf(sLoadPath, sizeof(sLoadPath), "%s", value); return; }
     const char* at = strrchr(value, '@');
-    if (!at || atoi(at + 1) <= 0 || sSaveCount >= 128) {
-        fprintf(stderr, "[port] --save-state %s: expected FILE@FRAME (up to 128 of them)\n", value);
+    if (!at || atoi(at + 1) <= 0 || sSaveCount >= (int)(sizeof(sSave) / sizeof(sSave[0]))) {
+        fprintf(stderr, "[port] --save-state %s: expected FILE@FRAME (up to 512 of them)\n", value);
         return;
     }
     Request* r = &sSave[sSaveCount++];

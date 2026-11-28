@@ -57,6 +57,8 @@ PortBinding gPortBindings[] = {
     {"STICK_RIGHT", PORT_IN_STICK_RIGHT, 0, 'D', 0, 0, 0},
     // Motion: held, the remote's accelerometer reads as a steady swing in circles (the wheel of Field Repair).
     {"SWING",       PORT_IN_SWING,       0, 'R', 0, 0, XINPUT_GAMEPAD_RIGHT_THUMB},
+    // The same for the Nunchuk (the shovel of Buried Treasure reads the Nunchuk's accelerometer).
+    {"NSWING",      PORT_IN_NSWING,      0, 'F', 0, 0, XINPUT_GAMEPAD_LEFT_THUMB},
 };
 const int gPortBindingCount = sizeof(gPortBindings) / sizeof(gPortBindings[0]);
 
@@ -64,7 +66,7 @@ HWND PortGfxWindow(void);
 s32  PortFrameCount(void);
 
 // ------------------------------------------------------------------ scripted presses (--press)
-struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing; };
+struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; };
 static ScriptedPress sPress[512];          // the playthrough passes well over 128
 static int sPressCount;
 
@@ -92,9 +94,52 @@ BOOL PortInputAddPress(const char* spec) {
     case PORT_IN_STICK_LEFT:  p.sx = -1.0f; break;
     case PORT_IN_STICK_RIGHT: p.sx = 1.0f; break;
     case PORT_IN_SWING:       p.swing = TRUE; break;
+    case PORT_IN_NSWING:      p.nswing = TRUE; break;
     }
     sPressCount++;
     return TRUE;
+}
+
+// --accel R|N:X,Y@FROM-TO[/PERIOD[xLEN]]: during those frames the remote's (R) or the Nunchuk's (N) accelerometer reads
+// X,Y g (gravity is 0,-1); with /PERIOD only the first LEN frames (default 6) of every PERIOD. A later entry wins. For
+// headless tests of the motion challenges, whose recognizers want particular strokes.
+struct ScriptedAccelEntry { s32 dev, from, to, period, len; f32 x, y; };
+static ScriptedAccelEntry sAccel[128];
+static int sAccelCount;
+
+BOOL PortInputAddAccel(const char* spec) {
+    if (sAccelCount >= (int)(sizeof(sAccel) / sizeof(sAccel[0]))) return FALSE;
+    ScriptedAccelEntry a;
+    memset(&a, 0, sizeof(a));
+    if (spec[0] == 'R' || spec[0] == 'r') a.dev = 0;
+    else if (spec[0] == 'N' || spec[0] == 'n') a.dev = 1;
+    else return FALSE;
+    if (spec[1] != ':') return FALSE;
+    char* e;
+    a.x = (f32)strtod(spec + 2, &e);
+    if (*e != ',') return FALSE;
+    a.y = (f32)strtod(e + 1, &e);
+    if (*e != '@') return FALSE;
+    a.from = strtol(e + 1, &e, 10);
+    a.to = (*e == '-') ? strtol(e + 1, &e, 10) : a.from;
+    a.len = 6;
+    if (*e == '/') {
+        a.period = strtol(e + 1, &e, 10);
+        if (*e == 'x') a.len = strtol(e + 1, &e, 10);
+    }
+    if (*e || a.to < a.from || a.period < 0) return FALSE;
+    sAccel[sAccelCount++] = a;
+    return TRUE;
+}
+
+static void ScriptedAccel(s32 dev, f32* x, f32* y) {
+    s32 frame = PortFrameCount();
+    for (int i = 0; i < sAccelCount; i++) {
+        const ScriptedAccelEntry& a = sAccel[i];
+        if (a.dev != dev || frame < a.from || frame > a.to) continue;
+        if (a.period > 0 && (frame - a.from) % a.period >= a.len) continue;
+        *x = a.x; *y = a.y;
+    }
 }
 
 // --pointer X,Y@FRAME: from that frame on the pointer is at output pixel X,Y (mapped exactly as the mouse;
@@ -208,12 +253,13 @@ static f32 Axis(SHORT v, SHORT dead) {
 
 // ------------------------------------------------------------------ the remote's state
 extern "C" BOOL PortUiNavigate(int dx, int dy, f32* px, f32* py);
-struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing; };
+struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; };
 PORT_SAVED_BEGIN                     // what the game was last told about the controller goes into a savestate
 static f32  sPadPx, sPadPy;          // the pointer moved by the right stick
 static BOOL sPadPointer;
 static u32  sNavLastHold, sLastHold;
 static f32  sSwingAngle, sLastX, sLastY = -1.0f;
+static f32  sNSwingAngle, sNLastX, sNLastY = -1.0f;   // the Nunchuk's
 PORT_SAVED_END
 
 static void Sample(RemoteState* r) {
@@ -226,6 +272,7 @@ static void Sample(RemoteState* r) {
         if (sPress[i].sx) r->sx = sPress[i].sx;
         if (sPress[i].sy) r->sy = sPress[i].sy;
         if (sPress[i].swing) r->swing = TRUE;
+        if (sPress[i].nswing) r->nswing = TRUE;
     }
 
     {
@@ -273,6 +320,7 @@ static void Sample(RemoteState* r) {
         case PORT_IN_STICK_LEFT:  kx -= 1.0f; break;
         case PORT_IN_STICK_RIGHT: kx += 1.0f; break;
         case PORT_IN_SWING:       r->swing = TRUE; break;
+        case PORT_IN_NSWING:      r->nswing = TRUE; break;
         }
     }
     if (kx || ky) {
@@ -354,6 +402,7 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
             ax = 2.0f * cosf(sSwingAngle);
             ay = -1.0f + 2.0f * sinf(sSwingAngle);
         }
+        ScriptedAccel(0, &ax, &ay);
         *(f32*)(buf + 0x0C) = ax;
         *(f32*)(buf + 0x10) = ay;
         *(f32*)(buf + 0x18) = sqrtf(ax * ax + ay * ay);
@@ -371,8 +420,24 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     buf[0x5C] = 1;                      // Nunchuk attached
     *(f32*)(buf + 0x60) = r.sx;
     *(f32*)(buf + 0x64) = r.sy;
-    *(f32*)(buf + 0x6C) = -1.0f;        // the Nunchuk's acc.y
-    *(f32*)(buf + 0x74) = 1.0f;         // its length
+    // The Nunchuk's accelerometer (+0x68), its length (+0x74) and how far it moved (+0x78): at rest gravity only;
+    // NSWING held circles it like SWING does the remote's.
+    {
+        f32 ax = 0.0f, ay = -1.0f;
+        if (r.nswing) {
+            // a shake up and down: a quarter second each way at 2.5 g past gravity (the spike recognizers add up
+            // how far each sample goes past 0.2 g; Buried Treasure's shovel needs more than 30 in one stroke)
+            sNSwingAngle += 1.0f;
+            if (sNSwingAngle >= 30.0f) sNSwingAngle -= 30.0f;
+            ay = sNSwingAngle < 15.0f ? -3.5f : 1.5f;
+        }
+        ScriptedAccel(1, &ax, &ay);
+        *(f32*)(buf + 0x68) = ax;
+        *(f32*)(buf + 0x6C) = ay;
+        *(f32*)(buf + 0x74) = sqrtf(ax * ax + ay * ay);
+        *(f32*)(buf + 0x78) = sqrtf((ax - sNLastX) * (ax - sNLastX) + (ay - sNLastY) * (ay - sNLastY));
+        sNLastX = ax; sNLastY = ay;
+    }
     return 1;
 }
 
