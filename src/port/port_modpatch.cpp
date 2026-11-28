@@ -36,7 +36,8 @@
 // What a savestate must hold: the game's tables point at memory these describe.
 PORT_SAVED_BEGIN
 static BOOL sApplied;                    // the patches are in the tables
-static s32  sTextId[TEXT_SLOTS];         // text id of a mod part's tier name or attack name, 0 = none
+static char* sText[TEXT_SLOTS];           // a mod part's tier name or an attack's name, NULL = none
+static s32  sTextId[TEXT_SLOTS];         // its id in the game's string table, 0 = not appended yet
 static s32  sFirstType;                  // rows the action type table had before the attacks
 static s32  sTypeCount;                  // named attacks added
 static s32  sTypeBase[ATTACK_MAX];       // the type each of them was copied from
@@ -58,6 +59,13 @@ struct PartPatch {
 struct ModPatches { std::string mod; std::vector<TablePatch> tables; std::vector<PartPatch> parts; };
 
 struct Reg { s32 row, copy; std::string key; };
+
+}  // namespace
+
+struct StringTable;
+extern StringTable* gStringTable;                // the game's text table in use
+
+namespace {
 
 struct State {
     std::vector<PartPatch> parts;        // the enabled mods' parts that are in the table
@@ -379,7 +387,7 @@ char* HostText(const std::string& s) {
 
 // The part's own attacks: a new action row for each, and for a named one a new action type row. `vanilla` is
 // the number of actions the game has (attacks copy those, never another mod's).
-void ApplyAttacks(u8* db, u8* part, const PartPatch& p, u32 vanilla, const char** table, u32* id) {
+void ApplyAttacks(u8* db, u8* part, const PartPatch& p, u32 vanilla) {
     GameDbTable* acts = Table(db, ACTION_TABLE);
     GameDbTable* types = Table(db, TYPE_TABLE);
     for (const AttackPatch& a : p.attacks) {
@@ -396,15 +404,14 @@ void ApplyAttacks(u8* db, u8* part, const PartPatch& p, u32 vanilla, const char*
             memcpy(&row[0], &at, 4);             // column 0: the action's key is its row (battle code indexes with it)
             s32 type = 0;
             memcpy(&type, &row[4], 4);
-            if (!a.name.empty() && table && sTypeCount < ATTACK_MAX && type >= 0 && type < sFirstType) {
+            if (!a.name.empty() && sTypeCount < ATTACK_MAX && type >= 0 && type < sFirstType) {
                 std::vector<u8> named(types->rows + type * types->rowSize, types->rows + (type + 1) * types->rowSize);
                 u32 slot = NAME_SLOTS + (u32)sTypeCount, hash = TEXT_KEY | slot;
                 for (int k = 0; k < 4; k++) memcpy(&named[0x10 + k * 4], &hash, 4);     // the name, per tier
                 char* text = HostText(a.name);
                 s32 added = text ? AppendRow(types, named) : -1;
                 if (added == sFirstType + sTypeCount) {
-                    table[*id] = text;
-                    sTextId[slot] = (s32)(*id)++;
+                    sText[slot] = text;
                     sTypeBase[sTypeCount++] = type;
                     memcpy(&row[4], &added, 4);
                 }
@@ -416,7 +423,7 @@ void ApplyAttacks(u8* db, u8* part, const PartPatch& p, u32 vanilla, const char*
     }
 }
 
-void ApplyParts(u8* db, SirStringTable* strings, const char* sidecar, const std::vector<ModPatches>& mods) {
+void ApplyParts(u8* db, const char* sidecar, const std::vector<ModPatches>& mods) {
     GameDbTable* t = Table(db, PART_TABLE);
     std::vector<Reg> reg = ReadSidecar(sidecar);
     std::vector<const PartPatch*> want;
@@ -448,32 +455,6 @@ void ApplyParts(u8* db, SirStringTable* strings, const char* sidecar, const std:
         for (const Reg& g : reg) if (g.row == row) from = g.copy;
         CopyPart(t, (u32)row, (u32)from);
     }
-    u32 nameCount = 0;
-    for (const PartPatch* p : want) {
-        nameCount += (u32)p->names.size();
-        for (const AttackPatch& a : p->attacks) nameCount += !a.name.empty();
-    }
-    const char** table = NULL;
-    u32 id = 0;
-    if (nameCount && strings && strings->strings) {
-        // One empty entry first: the game's count, 0x10B2, is also its "no text" mark (small_8007b.cpp).
-        // The array at +4 has a word per string too (UIText_SetString_TextID: where the typing-out starts). A new
-        // string without one read past it, and the text element then never showed the name.
-        u32 had = strings->count, total = had + 1 + nameCount;
-        table = (const char**)PortHostAlloc(total * sizeof(char*));
-        u32* words = (u32*)PortHostAlloc(total * sizeof(u32));
-        char* none = HostText("");
-        if (table && words && none) {
-            memcpy(table, strings->strings, had * sizeof(char*));
-            for (u32 i = had; i < total; i++) table[i] = none;
-            memset(words, 0, total * sizeof(u32));
-            if (strings->unk04) memcpy(words, strings->unk04, had * sizeof(u32));
-            id = had + 1;
-            strings->strings = table;
-            strings->unk04 = (u8*)words;
-            strings->count = total;
-        } else table = NULL;
-    }
     const u32 vanillaActions = Table(db, ACTION_TABLE)->count;
     sFirstType = (s32)Table(db, TYPE_TABLE)->count;   // lint:ok a count
     sTypeCount = 0;
@@ -487,18 +468,16 @@ void ApplyParts(u8* db, SirStringTable* strings, const char* sidecar, const std:
         std::string why;
         if (!SetFields(t, t->rows + row * t->rowSize, p->set, &why)) PortLog("mods: %s: %s; \"set\" is ignored", p->key.c_str(), why.c_str());
         for (size_t tier = 0; tier < 4; tier++) {
-            if (tier >= p->names.size() || !table) continue;
-            char* text = (char*)PortHostAlloc((u32)p->names[tier].size() + 1);
+            if (tier >= p->names.size()) continue;
+            char* text = HostText(p->names[tier]);
             if (!text) continue;
-            memcpy(text, p->names[tier].c_str(), p->names[tier].size() + 1);
-            table[id] = text;
             u32 slot = (u32)(row - PORT_VANILLA_PARTS) * 4 + (u32)tier;
-            sTextId[slot] = (s32)id++;
+            sText[slot] = text;
             u32 hash = TEXT_KEY | slot;
             memcpy(t->rows + row * t->rowSize + 4 + tier * 4, &hash, 4);   // PartDef::tierName
         }
         S().parts.push_back(*p);
-        ApplyAttacks(db, t->rows + row * t->rowSize, *p, vanillaActions, table, &id);
+        ApplyAttacks(db, t->rows + row * t->rowSize, *p, vanillaActions);
         PortLog("mods: part %s is row %d of the part table", p->key.c_str(), row);
     }
     for (const Reg& g : reg) {
@@ -534,39 +513,35 @@ BOOL Wanted(void) {
 
 }  // namespace
 
-void PortModPatchRun(u8* db, SirStringTable* strings, const char* sidecar) {
+void PortModPatchRun(u8* db, const char* sidecar) {
     std::vector<ModPatches> mods = ReadMods();
     S().parts.clear();
+    memset(sText, 0, sizeof(sText));
     memset(sTextId, 0, sizeof(sTextId));
     sFirstType = sTypeCount = 0;
     for (const ModPatches& m : mods)
         for (const TablePatch& p : m.tables) ApplyTable(db, m.mod.c_str(), p);
-    ApplyParts(db, strings, sidecar, mods);
+    ApplyParts(db, sidecar, mods);
     MakeList(sidecar);
     sApplied = TRUE;
 }
 
 void PortModPatchApply(u8* globalHdr) {
     GameDb* gdb = NULL;
-    SirStringTable* strings = NULL;
     memcpy(&gdb, globalHdr + GLOBAL_BINARY_HDR_GAMEDB, sizeof(gdb));
-    memcpy(&strings, globalHdr + 0xDA8, sizeof(strings));
     sApplied = TRUE;
-    if (gdb && gdb->data && Wanted()) PortModPatchRun(gdb->data, strings, SidecarPath());
+    if (gdb && gdb->data && Wanted()) PortModPatchRun(gdb->data, SidecarPath());
 }
 
 // A savestate made with other mods (or none) skips the conversion: patch what it holds, or find out the
-// parts for the API. `gGameDb` and `gStringTable` are the game's own pointers, restored by the state.
-struct StringTable;
-extern StringTable* gStringTable;
-
+// parts for the API. `gGameDb` is the game's own pointer, restored by the state.
 void PortModPatchFrame(void) {
     static BOOL listed;                          // host memory: false again in a process that loads a state
     if (listed) return;
     if (!sApplied) {
-        if (!gGameDb || !gGameDb->data || !gStringTable) return;
+        if (!gGameDb || !gGameDb->data) return;
         sApplied = TRUE;
-        if (Wanted()) PortModPatchRun(gGameDb->data, (SirStringTable*)gStringTable, SidecarPath());
+        if (Wanted()) PortModPatchRun(gGameDb->data, SidecarPath());
     } else if (S().parts.empty() && Wanted()) {  // the tables came with the state
         for (const ModPatches& m : ReadMods())
             for (const PartPatch& p : m.parts) S().parts.push_back(p);
@@ -604,10 +579,39 @@ const char* PortModPartData(int i, const char* name) {
     return NULL;
 }
 
+// Appends the mods' names to the string table in use. This cannot be done when the database is patched: the
+// game starts with global_binary.sir's table and then replaces it with the language's (game_init.cpp,
+// TEXT/STR_<language>.TXT), so the names go in when one is first asked for, into whichever table that is.
+// One empty entry comes first: the game's count, 0x10B2, is also its "no text" mark (small_8007b.cpp). The
+// array at +4 has a word per string too, zero for these.
+static void AppendNames(SirStringTable* t) {
+    u32 had = t->count, total = had + 1;
+    for (int i = 0; i < TEXT_SLOTS; i++) total += sText[i] != NULL;
+    const char** strings = (const char**)PortHostAlloc(total * sizeof(char*));
+    u32* words = (u32*)PortHostAlloc(total * sizeof(u32));
+    char* none = HostText("");
+    if (!strings || !words || !none) return;
+    memcpy(strings, t->strings, had * sizeof(char*));
+    memset(words, 0, total * sizeof(u32));
+    if (t->unk04) memcpy(words, t->unk04, had * sizeof(u32));
+    u32 id = had;
+    strings[id++] = none;
+    for (int i = 0; i < TEXT_SLOTS; i++)
+        if (sText[i]) { strings[id] = sText[i]; sTextId[i] = (s32)id++; }
+    t->strings = strings;
+    t->unk04 = (u8*)words;
+    t->count = total;
+    PortLog("mods: %u names added to the text table (now %u strings)", total - had - 1, total);
+}
+
 extern "C" s32 PortModTextId(u32 hash) {
     if ((hash & 0xFFFFFC00u) != TEXT_KEY) return -1;
     u32 slot = hash & 0x3FF;
-    return slot < TEXT_SLOTS && sTextId[slot] ? sTextId[slot] : -1;
+    SirStringTable* t = (SirStringTable*)gStringTable;
+    if (slot >= TEXT_SLOTS || !sText[slot] || !t || !t->strings) return -1;
+    const s32 id = sTextId[slot];
+    if (id <= 0 || (u32)id >= t->count || t->strings[id] != sText[slot]) AppendNames(t);
+    return sTextId[slot] ? sTextId[slot] : -1;
 }
 
 extern "C" s32 PortModActionTypeBase(s32 type) {
@@ -696,10 +700,12 @@ int PortSelfTestModPatch(void) {
         for (const char* c = order; *c; c++) { char n[2] = {*c, 0}; PortModsAdd(n, TRUE); }
         for (const char* n : names) if (!strchr(order, n[0])) PortModsAdd(n, FALSE);
         PortModsScan();
-        PortModPatchRun(db, &strings, sidecar.c_str());
+        PortModPatchRun(db, sidecar.c_str());
     };
     auto row = [&](int r) { return (const s32*)(Table(db, PART_TABLE)->rows + r * 0x50); };
 
+    StringTable* keepTable = gStringTable;
+    gStringTable = (StringTable*)&strings;
     gPortOptions.noMods = FALSE;
     PortModsSetDir(base);
     fresh();
@@ -711,6 +717,15 @@ int PortSelfTestModPatch(void) {
     PCHECK(text >= PORT_VANILLA_PARTS && (u32)text < strings.count && !strcmp(strings.strings[text], "Head A") && row(186)[2] == 0,
            "a part's names are wrong");
     PCHECK(text > PORT_VANILLA_PARTS && strings.unk04 && !((const u32*)strings.unk04)[text], "a new string has no zero word of its own");
+    {
+        // The game replaces the table after the patches (the language's text file): the names follow.
+        strings.strings = parts;
+        strings.unk04 = NULL;
+        strings.count = PORT_VANILLA_PARTS;
+        const s32 again = PortModTextId((u32)row(186)[1]);
+        PCHECK(again == text && strings.count > PORT_VANILLA_PARTS && !strcmp(strings.strings[again], "Head A"),
+               "a name is lost when the game loads another string table");
+    }
     PCHECK(PortModPartData(0, "model") && !strcmp(PortModPartData(0, "model"), "m.bin") && !PortModPartData(0, "none"), "\"data\" is not passed on");
     {
         GameDbTable* t = Table(db, 5);
@@ -775,9 +790,11 @@ int PortSelfTestModPatch(void) {
     free(db);
     S().parts.clear();
     S().list.clear();
+    memset(sText, 0, sizeof(sText));
     memset(sTextId, 0, sizeof(sTextId));
     sFirstType = sTypeCount = 0;
     sApplied = FALSE;
+    gStringTable = keepTable;
     memcpy(gPortMods, keep, sizeof(keep));
     gPortModCount = keepCount;
     gPortOptions.noMods = keepOff;

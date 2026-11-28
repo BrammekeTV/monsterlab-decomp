@@ -61,7 +61,15 @@ LIST_END = 0x1F200
 TEX_COLOUR, TEX_GLOSS, TEX_BYTES = 0xD00, 0xE340, 0xAAC0   # 256x256 CMPR, 7 levels each
 BONE, TEX_MTX = 9, 39           # matrix numbers a vertex names: the template's skull (position, and its environment map)
 SCALE = 3.0                     # model units -> the head's units
-OFFSET = (0.0, 0.55, 0.0)   # lifts the projector out of the body
+# The skull bone's own axes, read off the template (a diving helmet in bone space: dome up +Z, from z -0.4 at the
+# collar to 1.0, middle about y 0.15): +Z is up and +Y forward. The model is made with +Y up and +Z forward.
+OFFSET = (0.0, -0.2, 0.15)      # in the model's axes: the projector sits in the neck, the hole where the head was
+
+
+def to_bone(v):
+    """A direction or point of the model in the skull bone's axes (a rotation, so triangles keep their winding)."""
+    v = np.asarray(v, dtype=float)
+    return np.stack([-v[..., 0], v[..., 2], v[..., 1]], axis=-1)
 
 # The part's values (columns by byte offset in the row, include/game/part.h). The rank a tier asks for is the first
 # whose limit is at least its strength (src/game/monster.cpp; rank 0 allows 15). The template's own are rank 5 and up;
@@ -139,11 +147,12 @@ def main():
     for light in m["light"]:
         if light["billboard"]:
             billboard.update(i for g in light["groups"] for s in m["strips"][g] for i in s)
-    pos[[i for i in range(n) if i not in billboard]] += np.array(OFFSET)
+    fixed = [i for i in range(n) if i not in billboard]                 # a billboard's stay: x right, y up on the screen
+    pos[fixed] = to_bone(pos[fixed] + np.array(OFFSET))
     assert np.abs(pos).max() < 3.99, "the model does not fit the position format (s16, 13 fraction bits)"
     pos_b = b"".join(struct.pack(">3h", *(int(round(c * 8192)) for c in p)) for p in pos)
     lit = m["lit"]                                                      # only these have a normal; the others name normal 0
-    nrm_b = b"".join(struct.pack(">3b", *(max(-64, min(64, int(round(c * 64)))) for c in v)) for v in m["normals"][:lit])
+    nrm_b = b"".join(struct.pack(">3b", *(max(-64, min(64, int(round(c * 64)))) for c in v)) for v in to_bone(m["normals"][:lit]))
     NRM = POS + len(pos_b)
     # Colours (RGB565; a light vertex's brightness, at half: the port doubles it). Number 0 is the template's own.
     level = lambda c: min(31, int(round(c / 2 * 31)))
@@ -185,8 +194,8 @@ def main():
     for light in m["light"]:
         first, end = span[light["groups"][0]][0], span[light["groups"][-1]][1]
         assert end - first == sum(b - a for a, b in (span[g] for g in light["groups"])), "the groups of one light must follow each other"
-        centre = np.array(light.get("centre", (0, 0, 0))) * SCALE + np.array(OFFSET)
-        lights.append(struct.pack("<5I9f", first, end, 1 if light["billboard"] else 0, TEX_COLOUR, BONE, *centre, *light.get("axis", (0, 1, 0)),
+        centre = to_bone(np.array(light.get("centre", (0, 0, 0))) * SCALE + np.array(OFFSET))
+        lights.append(struct.pack("<5I9f", first, end, 1 if light["billboard"] else 0, TEX_COLOUR, BONE, *centre, *to_bone(light.get("axis", (0, 1, 0))),
                                   *light["scroll"], light.get("gain", 1.0)))
     assert LIST_DRAWS + len(draws) <= LIST_END, "display list too big for the template"
     draws += b"\0" * (LIST_END - LIST_DRAWS - len(draws))              # GX no-ops to the end of the template's list
