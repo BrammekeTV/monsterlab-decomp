@@ -63,6 +63,17 @@ BONE, TEX_MTX = 9, 39           # matrix numbers a vertex names: the template's 
 SCALE = 3.0                     # model units -> the head's units
 OFFSET = (0.0, 0.55, 0.0)   # lifts the projector out of the body
 
+# The part's values (columns by byte offset in the row, include/game/part.h). The rank a tier asks for is the first
+# whose limit is at least its strength (src/game/monster.cpp; rank 0 allows 15). The template's own are rank 5 and up;
+# these are those of an early head.
+STATS = {"@0x44": 14, "@0x42": 35, "@0x40": 62, "@0x48": 86,     # strength of tiers 1 to 4, percent
+         "@0x46": 210}                                           # health
+# Two attacks of the game's heads under the mod's own names (every plain head shares the head animations). Copied by
+# row of the action table; @0x0E damage, @0x10 energy cost.
+ATTACKS = ({"slot": 1, "copy": 63, "name": "Singularity Beam", "set": {"@0x0E": 168, "@0x10": 17}},   # an Optical Beam
+           {"slot": 2, "copy": 47, "name": "Gravity Pull", "set": {"@0x0E": 80, "@0x10": 13}})        # a Roar: every limb
+DESCRIPTION = "A black hole where a head should be."
+
 
 def string_hash(s):
     return zlib.crc32(s.upper().encode("latin1")) & 0xFFFFFFFF
@@ -119,6 +130,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--assets", default=os.path.join(root, "build", "mods", "BlackHoleHead"))
     ap.add_argument("--out", default=os.path.join(root, "build", "pc", "mods"))
+    ap.add_argument("--reset-patch", action="store_true", help="write patches/head.json even if the mod tool has edited it")
     a = ap.parse_args()
     m = json.load(open(os.path.join(a.assets, "model", "blackhole.json")))
     n = len(m["positions"])
@@ -199,9 +211,19 @@ def main():
         f.write(head + b"".join(blocks))
     patches = os.path.join(a.out, "BlackHoleHead", "patches")
     os.makedirs(patches, exist_ok=True)
-    with open(os.path.join(patches, "head.json"), "w") as f:
-        # a copy of the template's row; the byte at +0x4A is the model number of its name (p_hd_sha077)
-        json.dump({"parts": [{"id": "head", "copy": TEMPLATE_ROW, "set": {"@0x4A": MODEL_NUMBER}, "names": list(NAMES)}]}, f, indent=2)
+    patch = os.path.join(patches, "head.json")
+    edited = False
+    if os.path.exists(patch) and not a.reset_patch:                      # keep what the mod tool saved
+        with open(patch, encoding="utf-8") as f:
+            edited = any(p.get("data", {}).get("edited") for p in json.load(f).get("parts", []))
+    if edited:
+        print("patches/head.json was edited in the mod tool and is kept (--reset-patch writes it again)")
+    else:
+        with open(patch, "w", encoding="utf-8") as f:
+            # a copy of the template's row; the byte at +0x4A is the model number of its name (p_hd_sha077)
+            json.dump({"parts": [{"id": "head", "copy": TEMPLATE_ROW, "set": dict({"@0x4A": MODEL_NUMBER}, **STATS),
+                                  "names": list(NAMES), "attacks": list(ATTACKS),
+                                  "data": {"description": DESCRIPTION}}]}, f, indent=2)
     print("black hole head: %d vertices, %d strip vertices, %d bytes -> %s" % (n, count, os.path.getsize(path), path))
 
 

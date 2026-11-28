@@ -68,8 +68,11 @@ static const char* const kOutOfRange = "out of range enumeration value";
 
 extern "C" {
 
+extern "C" s32 PortModActionTypeBase(s32 type);   // PC port: a mod's attack animates as the one it copies
+
 // 0x8020E310
 const char* ReactionName(s32 id) {
+    if (id >= 146) id = PortModActionTypeBase(id);
     return (id >= 0 && id < 146) ? kReactionNames[id] : kOutOfRange;
 }
 
