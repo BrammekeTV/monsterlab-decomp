@@ -111,7 +111,7 @@ BOOL PortSettingsLoad(const char* path, PortSettings* s) {
                 int k0 = 0, k1 = 0, mouse = 0;
                 unsigned pad = 0;
                 if (sscanf(val, "%d , %d , %d , %x", &k0, &k1, &mouse, &pad) >= 3) {
-                    b->key[0] = Clamp(k0, 0, 255); b->key[1] = Clamp(k1, 0, 255); b->mouse = Clamp(mouse, 0, 2); b->pad = pad;
+                    b->key[0] = Clamp(k0, 0, 255); b->key[1] = Clamp(k1, 0, 255); b->mouse = Clamp(mouse, 0, 3); b->pad = pad;
                 }
                 break;
             }
@@ -147,7 +147,7 @@ BOOL PortSettingsSave(const char* path, const PortSettings* s) {
     fprintf(f, "; savestate keys, Windows virtual-key codes (F1 = 112 ... F12 = 123), 0 = none: save and load the current slot, previous and next slot\n[savestates]\n");
     for (int k = 0; k < PORT_STATEKEY_COUNT; k++) fprintf(f, "%s = %d\n", kPortStateKeyNames[k], gPortStateKeys[k]);
     fprintf(f, "\n");
-    fprintf(f, "; NAME = key 1, key 2, mouse button (1 left, 2 right), gamepad bits (hex); keys are Windows virtual-key codes\n[controls]\n");
+    fprintf(f, "; NAME = key 1, key 2, mouse button (1 left, 2 right, 3 middle), gamepad bits (hex); keys are Windows virtual-key codes\n[controls]\n");
     for (int i = 0; i < gPortBindingCount; i++) {
         const PortBinding* b = &gPortBindings[i];
         fprintf(f, "%s = %d, %d, %d, %X\n", b->name, b->key[0], b->key[1], b->mouse, b->pad);

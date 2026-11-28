@@ -302,13 +302,29 @@ Default bindings (`gPortBindings` in `port_input.cpp`; the game sees a Wii Remot
 | + / - | `=` or numpad + / `-` or numpad - | Start / Back |
 | HOME | Home | |
 | D-pad | arrow keys | D-pad |
-| Z / C (Nunchuk) | left Shift or E / left Ctrl or Q | right / left shoulder or trigger |
+| Z / C (Nunchuk) | left Shift or E / left Ctrl or Q | right / left shoulder |
 | Nunchuk stick | W A S D | left stick |
 | pointer | the mouse inside the window | right stick moves it |
 | swing the remote in circles (`SWING`) | R (held) | right stick click (held) |
 | shake the Nunchuk up and down (`NSWING`) | F (held) | left stick click (held) |
+| stroke the remote left and right (`RSTROKE`) | G or middle mouse button (held) | right trigger (held) |
+| thrust the Nunchuk (`NTHRUST`) | V (held) | left trigger (held) |
+| shake the remote up and down (`RSHAKE`) | T (held) | none (bind one in the settings) |
+
+All bindings can be changed on the Controls page of the settings screen (F1) and the launcher, or under `[controls]` in `monsterlab.ini`. An ini saved by an earlier build still has the triggers on Z and C as well, so they send both: clear them there.
 
 `SWING` is the first motion input: while it is held the accelerometer sample goes round in the remote's x-y plane (2 g around gravity, three turns a second), which is what the Field Repair wheel follows (`fn_801FA304`). `NSWING` shakes the Nunchuk: its accelerometer jumps between 2.5 g below and above gravity every quarter second. The motion challenges' spike recognizers (`AxialDirectionSpikeRecognizer`, update `fn_801F8A00`) add up, sample by sample, how far the accelerometer goes past 0.2 g along an axis and want more than a set amount in one stroke (30 for Buried Treasure's shovel, which reads the Nunchuk), so short or gentle motions do not count. The game keeps every KPAD record in a history ring (`fn_801479D0`); the port gives one record a frame where a real remote gives about three, so strokes must be about three times as long. `--accel` scripts any other stroke.
+
+`RSTROKE`, `NTHRUST` and `RSHAKE` are strokes of 15 samples each way that repeat while held; a stroke once begun is finished, so a tap is one whole stroke. They work in `--press` too.
+
+#### Motion challenges
+
+**Buried Treasure** (four layers in 30 seconds):
+
+- Hold **G** (or the middle mouse button; right trigger on a pad) to scoop.
+- When a skull or rock stops the shovel, let go of G and hold **V** (left trigger) until it breaks, then go back to G. The shovel ignores thrusts while it is still scooping, so do not hold both.
+
+Field Repair uses `SWING` (R). `RSHAKE` (T) is for shake prompts; it has not been tried in the game.
 
 The game turns the remote's buttons into its own input registers through a static list of
 register pairs (`lbl_80348268`, walked by `fn_801472A8`); that list is u16 data
