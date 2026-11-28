@@ -23,8 +23,8 @@ four tiers), but **nobody is given one yet**: see "Owning it".
 | `build_mod.py` | packs model and sheets into `parts/p_hd_sha077.part` (the format is in its header) |
 | `sirlib.py` | small reader for the game's `.sir` containers, for looking at a template |
 
-The model is placed and sized for the template's skeleton in `build_mod.py` (`SCALE`, `OFFSET`, the bone its
-vertices follow); the disc reaches from 1.35 to 3 core radii, the arc over the top to 1.9.
+The model is placed and sized for the template's skeleton in `build_mod.py` (`SCALE`, `OFFSET`, `to_bone`: the
+skull bone's up is +Z and its front +Y; the bone its vertices follow); the disc reaches from 1.35 to 3 core radii, the arc over the top to 1.9.
 
 ## How it gets into the game
 
