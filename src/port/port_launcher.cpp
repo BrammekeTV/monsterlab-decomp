@@ -968,11 +968,145 @@ static void TabMods(Launcher* L) {
     if (dragFrom >= 0 && dropAt >= 0) MoveMod(dragFrom, dropAt > dragFrom ? dropAt - 1 : dropAt);
 }
 
+// ------------------------------------------------------------------ Settings tab
+// The settings screen's own pages (port_settings_gui.cpp): the same code as F1 in the game.
+static void TabSettings(Launcher*) {
+    Wrapped(kDim, "The same settings as F1 in the game. They are saved to monsterlab.ini when you press Play; most can be changed in the game too.");
+    ImGui::Spacing();
+    if (BeginCard("settings", NULL, 0, 0)) {
+        if (ImGui::BeginTabBar("pages")) {
+            static const struct { const char* name; int page; } kPages[] = {
+                {"Graphics", PORT_GUI_PAGE_DISPLAY}, {"Audio", PORT_GUI_PAGE_AUDIO}, {"Controls", PORT_GUI_PAGE_CONTROLS}};
+            for (const auto& pg : kPages) {
+                if (!ImGui::BeginTabItem(pg.name)) continue;
+                ImGui::Spacing();
+                if (pg.page == PORT_GUI_PAGE_CONTROLS) {
+                    ImGui::BeginChild("controls", ImVec2(0, 430));
+                    PortGuiEmbedPage(pg.page);
+                    ImGui::EndChild();
+                } else PortGuiEmbedPage(pg.page);
+                ImGui::EndTabItem();
+            }
+            ImGui::EndTabBar();
+        }
+    }
+    EndCard();
+}
+
+// ------------------------------------------------------------------ Tools tab
+static void ExeDir(char* out, u32 n) {
+    DWORD len = GetModuleFileNameA(NULL, out, n);
+    char* slash = len && len < n ? strrchr(out, '\\') : NULL;
+    if (slash) *slash = 0;
+    else snprintf(out, n, ".");
+}
+
+static void LogPath(char* out, u32 n, const char* name) {
+    char dir[MAX_PATH];
+    ExeDir(dir, sizeof(dir));
+    snprintf(out, n, "%s\\logs%s%s", dir, name ? "\\" : "", name ? name : "");
+}
+
+static void FolderButton(const char* label, const char* path) {
+    if (ImGui::Button(label)) OpenFolder(path);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", path);
+}
+
+static void TabTools(Launcher* L) {
+    static char note[160];
+    if (BeginCard("modtool", "Mod tool", ICON_TOOL, Col(kGreen))) {
+        Wrapped(kDim, "Look inside your disc: files, tables, text, textures, models and parts. Export what you need and make mods from it "
+                      "(docs/concepts/mod-tools.md). It opens in a window of its own; the launcher stays.");
+        ImGui::Spacing();
+        ImGui::BeginDisabled(L->verdict != PORT_DISC_OK);
+        if (GreenButton("Open the mod tool")) snprintf(note, sizeof(note), "%s", StartModTool(L, NULL) ? "The mod tool is starting..." : "The mod tool could not be started.");
+        ImGui::EndDisabled();
+        if (L->verdict != PORT_DISC_OK) { ImGui::SameLine(); ImGui::TextColored(kCopper, "Choose your game disc first (Play)."); }
+        else if (note[0]) { ImGui::SameLine(); ImGui::TextDisabled("%s", note); }
+    }
+    EndCard();
+
+    if (BeginCard("dump", "Texture dump", ICON_TEXTURES, Col(CategoryColour(PORT_MODCAT_TEXTURES)))) {
+        PortGuiEmbedPage(PORT_GUI_PAGE_DUMP);
+        ImGui::Spacing();
+        FolderButton("Open texture dump folder", PortModsDumpFolder());
+        ImGui::SameLine();
+        ImGui::TextDisabled("A texture pack replaces them by the same names (docs/modding.md).");
+    }
+    EndCard();
+
+    if (BeginCard("logs", "Logs", ICON_TEXT, Col(kViolet))) {
+        char log[MAX_PATH + 32], dir[MAX_PATH + 16];
+        LogPath(log, sizeof(log), "monsterlab.log");
+        LogPath(dir, sizeof(dir), NULL);
+        WIN32_FILE_ATTRIBUTE_DATA d;
+        BOOL there = GetFileAttributesExA(log, GetFileExInfoStandard, &d);
+        Wrapped(kDim, "A game started from here writes what it does to logs\\monsterlab.log next to the game (the run before to monsterlab.prev.log). "
+                      "Add it when you report a problem.");
+        ImGui::Spacing();
+        ImGui::BeginDisabled(!there);
+        if (ImGui::Button("Open the last log")) ShellExecuteA(NULL, "open", log, NULL, NULL, SW_SHOWNORMAL);
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        FolderButton("Open logs folder", dir);
+        if (there) {
+            FILETIME local;
+            SYSTEMTIME st;
+            FileTimeToLocalFileTime(&d.ftLastWriteTime, &local);
+            FileTimeToSystemTime(&local, &st);
+            ImGui::SameLine();
+            ImGui::TextDisabled("last written %04u-%02u-%02u %02u:%02u, %lu KB", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, d.nFileSizeLow / 1024);
+        }
+    }
+    EndCard();
+
+    if (BeginCard("folders", "Folders", ICON_FOLDER, Col(kDim))) {
+        char game[MAX_PATH], states[MAX_PATH + 40];
+        ExeDir(game, sizeof(game));
+        PortStateSlotPath(1, states, sizeof(states));
+        if (char* slash = strrchr(states, '\\')) *slash = 0;
+        FolderButton("Game", game);
+        ImGui::SameLine();
+        FolderButton("Saves", L->saveDir);
+        ImGui::SameLine();
+        FolderButton("Savestates", states);
+        ImGui::SameLine();
+        FolderButton("Mods", PortModsDir());
+        ImGui::SameLine();
+        if (ImGui::Button("monsterlab.ini")) {
+            if (GetFileAttributesA(PortSettingsPath()) == INVALID_FILE_ATTRIBUTES) PortSettingsSave(PortSettingsPath(), &gPortSettings);
+            ShellExecuteA(NULL, "open", "notepad.exe", PortSettingsPath(), NULL, SW_SHOWNORMAL);
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s (opens in Notepad)", PortSettingsPath());
+    }
+    EndCard();
+}
+
+// The game's log goes to logs\monsterlab.log (the one before is kept as monsterlab.prev.log): a player who
+// started from the launcher has no console to read it in.
+void PortLauncherLog(void) {
+    char dir[MAX_PATH + 16], log[MAX_PATH + 32], prev[MAX_PATH + 32];
+    LogPath(dir, sizeof(dir), NULL);
+    LogPath(log, sizeof(log), "monsterlab.log");
+    LogPath(prev, sizeof(prev), "monsterlab.prev.log");
+    CreateDirectoryA(dir, NULL);
+    MoveFileExA(log, prev, MOVEFILE_REPLACE_EXISTING);
+    fprintf(stderr, "[port] the log goes to %s\n", log);
+    fflush(stderr);
+    if (!freopen(log, "w", stderr)) return;
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    fprintf(stderr, "[port] Monster Lab PC port, started from the launcher %04u-%02u-%02u %02u:%02u:%02u\n", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+    fflush(stderr);
+}
+
 // ------------------------------------------------------------------ the frame
 static void TabBody(Launcher* L, int tab) {
     switch (tab) {
     case TAB_GAME: TabGame(L); break;
     case TAB_MODS: TabMods(L); break;
+    case TAB_SETTINGS: TabSettings(L); break;
+    case TAB_TOOLS: TabTools(L); break;
     default: break;
     }
 }
@@ -1078,6 +1212,7 @@ static void LauncherSetup(void*) {
     io.FontDefault = sRegular;
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     LauncherStyle();
+    PortGuiEmbedBegin(PortGuiWindowHandle());       // the settings pages edit a copy of the settings
 }
 
 static void LauncherTeardown(void* ctx) {
@@ -1130,13 +1265,12 @@ BOOL PortLauncherRun(PortLaunch* out, const char* shot, const char* tab) {
         return FALSE;
     }
     BOOL ran = RunOnce(&L, NULL);
+    if (ran) PortGuiEmbedEnd();                             // the settings chosen; kept when the launcher is closed too
     if (Mods().changed) PortModsRefreshTextures();          // the game uses the list as it is now
-    if (!ran || !L.play || L.verdict != PORT_DISC_OK) {
-        if (Mods().changed && !PortSettingsSave(PortSettingsPath(), &gPortSettings)) fprintf(stderr, "[port] cannot write %s\n", PortSettingsPath());
-        return FALSE;
-    }
-    snprintf(gPortSettings.gamePath, sizeof(gPortSettings.gamePath), "%s", L.path);
-    if (!PortSettingsSave(PortSettingsPath(), &gPortSettings)) fprintf(stderr, "[port] cannot write %s\n", PortSettingsPath());
+    BOOL play = ran && L.play && L.verdict == PORT_DISC_OK;
+    if (play) snprintf(gPortSettings.gamePath, sizeof(gPortSettings.gamePath), "%s", L.path);
+    if (ran && !PortSettingsSave(PortSettingsPath(), &gPortSettings)) fprintf(stderr, "[port] cannot write %s\n", PortSettingsPath());
+    if (!play) return FALSE;
     if (out) {
         snprintf(out->path, sizeof(out->path), "%s", L.path);
         out->stateSlot = L.slot;

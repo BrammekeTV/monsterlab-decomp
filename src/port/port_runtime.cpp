@@ -1526,7 +1526,7 @@ struct PortBoot {
         }
         // The launcher: a player's start (no options, or only --launcher) unless monsterlab.ini says to skip it.
         // Every run with other options (the tests) goes straight on.
-        BOOL player = __argc <= 1 || (launcher == 1 && __argc == 2);
+        BOOL player = __argc <= 1 || (launcher != 0 && __argc == 2);
         if (!sModTool && !gPortOptions.selfTest && launcher >= 0 && (launcher == 1 || (player && !gPortSettings.skipLauncher))) {
             static PortLaunch launch;
             if (asked) snprintf(launch.path, sizeof(launch.path), "%s", asked);
@@ -1539,11 +1539,12 @@ struct PortBoot {
                 PortStateSlotPath(launch.stateSlot, state, sizeof(state));
                 PortStateAddArg("--load-state", state);
             }
-            if (player) {                         // play in a window without limits
-                gPortOptions.window = TRUE;
-                gPortOptions.frameLimit = 0;
-                gPortOptions.secondsLimit = 0;
-            }
+            if (player) PortLauncherLog();
+        }
+        if (player && !sModTool && !gPortOptions.selfTest) {   // a player's start: play in a window without limits
+            gPortOptions.player = gPortOptions.window = TRUE;
+            gPortOptions.frameLimit = 0;
+            gPortOptions.secondsLimit = 0;
         }
         if (!asked && gPortSettings.gamePath[0] && !gPortOptions.selfTest) {
             if (PortGameCheck(gPortSettings.gamePath, why, sizeof(why)) == PORT_DISC_OK) { asked = gPortSettings.gamePath; fromIni = TRUE; }

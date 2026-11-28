@@ -1,7 +1,8 @@
 // PC platform layer: the settings screen (F1 or Esc), built with Dear ImGui inside the overlay's
 // frame (port_overlay.cpp). Pages: display, audio, controls, game, mods. While it is open the keyboard and the
 // mouse go to it and not to the game (port_input.cpp checks gPortGuiOpen). Closing it, or Save,
-// writes monsterlab.ini (port_settings.cpp).
+// writes monsterlab.ini (port_settings.cpp). The launcher (port_launcher.cpp) draws the same display, audio,
+// controls and texture-dump pages in its own window before the game starts (PortGuiEmbed*).
 #ifdef _WIN32
 #include <windows.h>
 #include <stdio.h>
@@ -24,9 +25,10 @@ static BOOL sEditValid;
 static int  sCapture = -1, sCaptureSlot;   // the binding and key slot waiting for a key press
 static u8   sCaptureHeld[256];         // keys that were down when the capture began: ignored until released
 static char sNote[MAX_PATH + 64];
+static HWND sHost;                     // the launcher's window while it shows these pages, else NULL
 
 static BOOL Focused(void) {
-    HWND wnd = PortGfxWindow();
+    HWND wnd = sHost ? sHost : PortGfxWindow();
     return wnd && GetForegroundWindow() == wnd;
 }
 static inline BOOL Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
@@ -281,7 +283,7 @@ static void PageDisplay(void) {
     ImGui::RadioButton("4:3", &wide, 0); ImGui::SameLine();
     ImGui::TextUnformatted("Aspect");
     sEdit.wide = wide;
-    if (sEdit.width != gPortSettings.width || sEdit.height != gPortSettings.height || sEdit.wide != gPortSettings.wide)
+    if (!sHost && (sEdit.width != gPortSettings.width || sEdit.height != gPortSettings.height || sEdit.wide != gPortSettings.wide))
         ImGui::TextDisabled("Resolution and aspect change when the game is started again.");
     bool b = sEdit.stretchUi != 0;
     if (ImGui::Checkbox("Stretch the 2D layer over the whole width (16:9)", &b)) sEdit.stretchUi = gPortSettings.stretchUi = b;
@@ -476,6 +478,37 @@ static void PageStates(void) {
         ImGui::PopID();
     }
     ImGui::EndTable();
+}
+
+// ---- the launcher: the same pages before the game starts
+void PortGuiEmbedBegin(HWND__* host) {
+    sHost = host;
+    sEdit = gPortSettings;
+    sEditValid = TRUE;
+    sCapture = -1;
+}
+
+void PortGuiEmbedPage(int page) {
+    CaptureStep();
+    ImGui::PushTextWrapPos(0.0f);          // the launcher's page is wide: long help lines wrap
+    switch (page) {
+    case PORT_GUI_PAGE_DISPLAY: PageDisplay(); break;
+    case PORT_GUI_PAGE_AUDIO: PageAudio(); break;
+    case PORT_GUI_PAGE_CONTROLS: PageControls(); break;
+    case PORT_GUI_PAGE_DUMP: PageDump(); break;
+    }
+    ImGui::PopTextWrapPos();
+}
+
+// What was chosen becomes the settings the game starts with (the disc and the launcher's own switch stay as they are).
+void PortGuiEmbedEnd(void) {
+    PortSettings keep = gPortSettings;
+    gPortSettings = sEdit;
+    memcpy(gPortSettings.gamePath, keep.gamePath, sizeof(keep.gamePath));
+    gPortSettings.skipLauncher = keep.skipLauncher;
+    sEdit = gPortSettings;                 // the F1 screen goes on from here
+    sHost = NULL;
+    sCapture = -1;
 }
 
 // Called between ImGui::NewFrame and ImGui::Render.

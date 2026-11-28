@@ -149,6 +149,7 @@ static std::string CommandLine(const char* state) {
     for (int i = 0; i < __argc; i++) {
         const char* a = __argv[i];
         if (i && !strcmp(a, "--load-state") && i + 1 < __argc) { i++; continue; }
+        if (i && (!strcmp(a, "--launcher") || !strcmp(a, "--no-launcher"))) continue;
         if (i && !strcmp(a, "--settings")) {
             if (i + 1 < __argc && __argv[i + 1][0] != '-') i++;
             continue;
@@ -161,6 +162,8 @@ static std::string CommandLine(const char* state) {
             continue;
         }
         Quote(line, a);
+        // A player's run (no options, or the launcher's Play) goes on as one: a window, no limits, no launcher.
+        if (!i && gPortOptions.player) for (const char* o : {"--window", "--frames", "0", "--seconds", "0", "--no-launcher"}) Quote(line, o);
     }
     Quote(line, "--load-state");
     Quote(line, state);
