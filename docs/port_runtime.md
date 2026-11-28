@@ -14,7 +14,7 @@ Code: `include/port/port.h`, `src/port/port_runtime.cpp` (memory, traps, schedul
 ```
 python tools/build_pc.py                       # compile, generate, link build/pc/monsterlab.exe
 build\pc\monsterlab.exe --selftest             # no game data needed (CI runs this)
-build\pc\monsterlab.exe                        # runs main() with your own disc in orig/RM7P4F
+build\pc\monsterlab.exe                        # the launcher (docs/launcher.md), then the game
 ```
 
 | Option | |
@@ -44,6 +44,8 @@ build\pc\monsterlab.exe                        # runs main() with your own disc 
 | `--no-ini` | do not read `monsterlab.ini` (next to the exe: display, audio and the key bindings, written by the settings screen; the command line wins over it) |
 | `--iso FILE` | the game data is your own Monster Lab disc image (.iso, .wbfs or .rvz, RM7P4F), read as it is: nothing is extracted. A .wbfs is read through its block map (first disc only; split .wbf1 files are not joined). A .rvz (zstd, the Dolphin default; bzip2/LZMA are refused with a message) is read group by group: partition data is stored decrypted there, so no AES is used; RVZ-packed junk (disc padding) reads as zeros. Reading tested on synthetic images only. `--data` and `MONSTERLAB_DATA` take an image too. Another game or region is refused with a message |
 | `--picker-screenshot FILE` | draw the first-run "choose your disc" screen into a PNG and stop (tests; with `--iso FILE` it shows the verdict for that file) |
+| `--launcher` / `--no-launcher` | show the launcher ([docs/launcher.md](launcher.md)) even with `[launcher] skip = 1` / start the game at once. Without options the launcher opens first |
+| `--launcher-shot FILE` | draw the launcher into a PNG and stop; `--launcher-tab game\|mods\|settings\|tools\|all` picks the page (`all`: `FILE_<page>.png` each) |
 | `--dump-data DIR` | write the game's text table to `DIR\strings.json` and exit; mods change it with `data/strings.json` (`docs/modding.md`); the output is game data, keep it out of the repository |
 | `--dump-textures DIR` | write every texture the game draws with to `DIR` as `tex_<w>x<h>_f<format>_<hash>.png`, for texture mods (`docs/modding.md`); the output is game data, keep it out of the repository |
 | `--mods DIR`, `--no-mods` | use another mods folder than `mods` next to the exe; run without mods. With `--verbose` every file each mod replaces is listed (see `docs/modding.md`) |

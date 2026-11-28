@@ -158,6 +158,36 @@ BOOL PortPickFolder(HWND__* owner, char* out, u32 n);
 // The first-run screen; TRUE with the chosen path in out. With shot it is only drawn into that PNG.
 BOOL PortPickerRun(const char* note, const char* path, char* out, u32 n, const char* shot);
 int  PortSelfTestPicker(void);
+// A window of its own drawn with Dear ImGui (the first-run screen, the launcher): setup runs once in the new
+// ImGui context (fonts, style), frame between NewFrame and Render (FALSE ends it), teardown before it goes.
+// With shot nothing is shown: frame shotFrame (at least the third) is written into that PNG and it ends.
+typedef struct PortGuiWindow {
+    const char* title;
+    const char* cls;          // window class name
+    int   w, h;               // client size
+    BOOL  resizable;          // the player can make it bigger (never smaller than w x h)
+    f32   clear[4];
+    void (*setup)(void* ctx);
+    BOOL (*frame)(void* ctx, f32 w, f32 h);
+    void (*teardown)(void* ctx);
+    void* ctx;
+    const char* shot;
+    int   shotFrame;
+    BOOL  closed;             // out: the window's close box was used
+    int   minW, minH;         // (internal)
+} PortGuiWindow;
+BOOL PortGuiWindowRun(PortGuiWindow* d);   // FALSE: no window or Direct3D device could be made
+HWND__* PortGuiWindowHandle(void);           // the running one's window (NULL headless)
+struct ID3D11Device* PortGuiWindowDevice(void);
+
+// ---- the launcher (port_launcher.cpp): opens before the game when monsterlab.exe starts without options ----
+typedef struct PortLaunch {
+    char path[260];           // the disc chosen
+    int  stateSlot;           // start from this savestate slot (1-10), 0: a normal start
+} PortLaunch;
+// Shows the launcher; TRUE when the player pressed Play (choices saved to monsterlab.ini), FALSE: quit.
+// With shot it draws the tab named by tab ("game", "mods", "settings", "tools" or "all": <shot>_<tab>.png each) and returns FALSE.
+BOOL PortLauncherRun(PortLaunch* out, const char* shot, const char* tab);
 
 // ---- mod tool (port_modtool.cpp, docs/concepts/mod-tools.md): ml_modtool.exe, or --modtool ----
 // Runs instead of the game once the disc is open; with shot it draws one picture into that PNG. Exit code.
@@ -179,6 +209,8 @@ typedef struct PortOptions {
     BOOL d3dDebug;            // --d3d-debug: Direct3D 11 debug layer; its messages go to the log (needs the Windows Graphics Tools)
     const char* screenshot;   // write the last shown picture to this PNG when the run stops
     const char* pickerShot;   // --picker-screenshot FILE: draw the first-run screen into this PNG and stop (tests)
+    const char* launcherShot; // --launcher-shot FILE [--launcher-tab NAME]: draw the launcher into this PNG and stop (tests)
+    const char* launcherTab;
     const char* dumpData;     // --dump-data DIR: the game's text table as JSON, then exit (port_moddata.cpp)
     const char* dumpTextures; // --dump-textures DIR: every texture the game draws with, as a PNG (port_mods.cpp)
     const char* diffTest;     // --difftest FILE: run the differential tests of that jobs file and stop (port_difftest.cpp)
@@ -232,6 +264,7 @@ typedef struct PortSettings {
     s32  shadows;             // PORT_SHADOWS_*: the game's hard black shadows, or soft see-through ones ([graphics] shadows, --shadows)
     s32  shadowDark;          // soft shadows only: how much they darken, percent 20-100 ([graphics] shadow_darkness)
     BOOL giveModParts;        // parts added by mods are given to the player once they have a monster ([modparts] give; port_modgrant.cpp)
+    BOOL skipLauncher;        // start the game at once, without the launcher ([launcher] skip; --no-launcher for one run)
 } PortSettings;
 enum { PORT_LIGHTING_ORIGINAL = 0, PORT_LIGHTING_IMPROVED = 1 };
 enum { PORT_SHADOWS_ORIGINAL = 0, PORT_SHADOWS_SOFT = 1 };
