@@ -27,8 +27,7 @@ def main():
     part = []
     work = tempfile.mkdtemp(prefix="modtool_part_")
     bh = os.path.join(ROOT, "tools", "mods", "blackhole")
-    if subprocess.run([sys.executable, os.path.join(bh, "make_assets.py"), "--out", os.path.join(work, "assets")], capture_output=True).returncode == 0 and \
-       subprocess.run([sys.executable, os.path.join(bh, "build_mod.py"), "--assets", os.path.join(work, "assets"), "--out", os.path.join(work, "mods")],
+    if subprocess.run([sys.executable, os.path.join(bh, "build_mod.py"), "--assets", os.path.join(work, "assets"), "--out", os.path.join(work, "mods")],
                       capture_output=True).returncode == 0:
         part = ["--modtool-open", os.path.join(work, "mods", "BlackHoleHead", "parts", "p_hd_sha077.part")]
     else:

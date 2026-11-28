@@ -1,11 +1,11 @@
 """Black hole head: makes every picture and the model of the mod from code. No game data is read or written.
 
-    python tools/mods/blackhole/make_assets.py [--out DIR]
+    python tools/mods/blackhole/make_assets.py --out DIR      (build_mod.py runs this itself)
 
-Writes (default DIR: build/mods/BlackHoleHead, never committed):
+Writes into DIR (never committed):
   textures/bho_h_01.png        256x256 colour sheet (the size the game's heads use)
   textures/bho_h_01spec.png    256x256 gloss sheet (bright = shiny; only the projector shines)
-  icons/p_hd_sha077.png        64x64 part icon      (the game's part icons: 64x64, and 256x256 for "_h")
+  icons/p_hd_sha077.png        64x64 part icon, from icon.png when it is there (the game's part icons: 64x64, and 256x256 for "_h")
   icons/p_hd_sha077_h.png      256x256 part icon
   model/blackhole.obj          the model, for a look in any viewer
   model/blackhole.json         the same as arrays (positions, normals, uvs, brightness, triangles and strips per group) for build_mod.py
@@ -374,21 +374,29 @@ def write_obj(m, path):
                 f.write("f " + " ".join("%d/%d/%d" % (i + 1, i + 1, i + 1) for i in t) + "\n")
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    ap.add_argument("--out", default=os.path.join(root, "build", "mods", "BlackHoleHead"))
-    a = ap.parse_args()
+OWN_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.png")     # the part's icon, drawn by hand
+
+
+def part_icon(size):
+    """The part's icon at `size`: icon.png scaled down (with the colours weighted by alpha, so the transparent
+    surroundings do not leave a fringe), else one drawn here."""
+    if not os.path.exists(OWN_ICON):
+        return icon(size)
+    return Image.open(OWN_ICON).convert("RGBA").convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
+
+
+def write(out):
+    """Every picture and the model, into `out`."""
     for d in ("textures", "icons", "model"):
-        os.makedirs(os.path.join(a.out, d), exist_ok=True)
+        os.makedirs(os.path.join(out, d), exist_ok=True)
     rgb, spec = sheet()
-    Image.fromarray((rgb * 255).astype(np.uint8), "RGB").save(os.path.join(a.out, "textures", "bho_h_01.png"))
-    Image.fromarray((spec * 255).astype(np.uint8), "L").save(os.path.join(a.out, "textures", "bho_h_01spec.png"))
-    icon(64).save(os.path.join(a.out, "icons", MODEL_KEY + ".png"))
-    icon(256).save(os.path.join(a.out, "icons", MODEL_KEY + "_h.png"))
+    Image.fromarray((rgb * 255).astype(np.uint8), "RGB").save(os.path.join(out, "textures", "bho_h_01.png"))
+    Image.fromarray((spec * 255).astype(np.uint8), "L").save(os.path.join(out, "textures", "bho_h_01spec.png"))
+    part_icon(64).save(os.path.join(out, "icons", MODEL_KEY + ".png"))
+    part_icon(256).save(os.path.join(out, "icons", MODEL_KEY + "_h.png"))
     m = build_model()
-    write_obj(m, os.path.join(a.out, "model", "blackhole.obj"))
-    with open(os.path.join(a.out, "model", "blackhole.json"), "w") as f:
+    write_obj(m, os.path.join(out, "model", "blackhole.obj"))
+    with open(os.path.join(out, "model", "blackhole.json"), "w") as f:
         json.dump({"key": MODEL_KEY, "positions": m.pos, "normals": m.nrm, "uvs": m.uv, "groups": m.groups, "strips": m.strips,
                    "colours": m.col,               # brightness per vertex of the light groups (null: a lit vertex)
                    "lit": m.lit,                   # the first vertices are those of the lit groups (the only ones with a normal)
@@ -398,8 +406,14 @@ def main():
                    # screen, with y along `axis` as the camera sees it.
                    "light": m.light}, f)
     tris = sum(len(t) for t in m.groups.values())
-    print("black hole head: %d vertices, %d triangles, groups %s -> %s" % (len(m.pos), tris, ", ".join(m.groups), a.out))
+    print("black hole head: %d vertices, %d triangles, groups %s -> %s" % (len(m.pos), tris, ", ".join(m.groups), out))
 
+
+
+def main():
+    ap = argparse.ArgumentParser(description="The black hole head's pictures and model by themselves; build_mod.py runs this itself.")
+    ap.add_argument("--out", required=True, help="folder to write into")
+    write(ap.parse_args().out)
 
 if __name__ == "__main__":
     main()
