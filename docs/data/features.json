@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-28",
+   "time": "20:41",
+   "text": "Black hole head mod: its name and its attacks' names now show in the Monster Constructor and I.G.O.R. (they were added to a text table the game replaces after loading), and the head is turned to sit upright on the neck instead of low on the chest."
+  },
+  {
+   "date": "2026-11-28",
    "time": "20:22",
    "text": "Electro-Trace works properly: it was being won at the first touch, because its settings were read as text and a texture's pixels in the wrong byte order (playthrough 50 stages). The black hole head mod now shows its name in the Monster Constructor, starts at an early-game rank, and has two attacks of its own, Singularity Beam and Gravity Pull. The mod tool can edit a mod part's names, strength, health, discipline and attacks."
   },
