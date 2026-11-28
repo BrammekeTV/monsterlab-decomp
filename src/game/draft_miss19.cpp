@@ -165,6 +165,8 @@ u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset) {
     return p;
 }
 
+extern "C" u8* PortModIcon(const char* name);   // PC port
+
 // 0x80109330
 // Looks up a shared texture by name: returns the cached one (bumping its refcount at +0x24) or,
 // on a miss, loads "<shared>.sir" into the shared buffer (initialising the 0x7D0-entry id table and
@@ -186,7 +188,7 @@ void* TextureLoadShared(const char* name) {
     }
     // PC port: a name shared_texture.sir does not have (a mod's part has no picture on the disc) is not loaded:
     // SirLoad would find no entry and crash. NULL makes the callers ask for their placeholder picture.
-    if (id == 0) return NULL;
+    if (id == 0) return PortModIcon(shortName);   // but a mod can bring the picture (port_modicon.cpp)
     if (lbl_805FB220 == NULL) {
         lbl_805FB230 = 1;
         u8* rec = lbl_803C75C8;

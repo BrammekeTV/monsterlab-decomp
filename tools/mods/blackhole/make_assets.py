@@ -18,8 +18,8 @@ The look (a black hole as films draw it):
              and a thin bright "photon ring" right at the ball's edge
              Disc and halo always show the camera the same side (seen from a little above the disc, as on the
              film poster), from wherever the monster is looked at.
-  projector  the only machine part: a small column on the neck with an amber lens, and a faint beam up to the hole
-Disc, halo and beam are drawn as light (added to the picture, full bright, both sides): black in their picture is nothing.
+  projector  the only machine part: a small column on the neck with an amber lens, under the hole
+Disc and halo are drawn as light (added to the picture, full bright, both sides): black in their picture is nothing.
 
 The sheet's layout (u right, v down, 0..1):
   rows 0-79            the disc unrolled: u runs around the hole (wraps), v from its inner to its outer edge
@@ -222,8 +222,6 @@ def icon(size):
     solid = np.where(lens[..., None], amber(0.62 + 0.3 * grain), solid)
     bt = np.clip((top - ey) / (top - (rc * 0.8 - 0.16)), 0, 1)             # 0 at the lens, 1 at the ball
     bw = 0.06 + 0.07 * bt
-    beam = (np.abs(x) < bw) & (ey < top) & (r > 1.0) & (y > 0)
-    light += amber(np.full((n, n), 0.7)) * (np.where(beam, (0.30 * (1 - bt) ** 1.2 + 0.05) * (1 - (np.abs(x) / bw) ** 2), 0))[..., None]
     light = 1 - np.exp(-light * 1.25)                                     # soft clip, as light adds up
     peak = light.max(axis=2, keepdims=True)
     a_light = np.clip(peak[..., 0] * 1.6, 0, 1)
@@ -279,8 +277,7 @@ def build_model():
     """Part space: origin at the neck socket, +y up, +z to the front; units as the game's heads (about 0.5 across).
 
     core, projector   lit by the game as any part; triangles counter-clockwise seen from outside (as in an .obj)
-    beam              light, in part space: a cone from the projector's lens to the core
-    disc, halo        light, in "billboard space": x right, y up on the screen and z towards the viewer, around the core's
+      disc, halo        light, in "billboard space": x right, y up on the screen and z towards the viewer, around the core's
                       centre. The disc is a flat ring seen from PITCH
                       above its plane, so its near half crosses the ball below the middle; photon ring and arcs lie in
                       the plane of the screen.
@@ -327,17 +324,6 @@ def build_model():
     def row_v(rows, t):
         return (rows[0] + 0.6 + t * (rows[1] - rows[0] - 1.2)) / 256.0      # stays half a texel inside its rows
 
-    # beam: a faint cone of the disc's streaks from the lens up to the core
-    seg = 10
-    rows = []
-    for rad, y, t, gain in ((0.030, 0.125, 0.10, 0.50), (0.050, C[1] - 0.9 * R, 0.30, 0.0)):
-        row = []
-        for i in range(seg + 1):
-            a = 2 * math.pi * i / seg
-            row.append(m.vert((rad * math.sin(a), y, rad * math.cos(a)), (0, 1, 0), (1.0 * i / seg, row_v(DISC_ROWS, t)), GLOW * gain))
-        rows.append(row)
-    m.bands("beam", rows)
-
     # disc (billboard space): u twice around, v across DISC_RADII; the half with z > 0 is the near one
     seg = 32
     rows = []
@@ -369,8 +355,7 @@ def build_model():
         arcs.append(row)
     m.bands("halo", arcs)
     m.lit = lit
-    m.light = [{"groups": ["beam"], "billboard": False, "scroll": [0.0, -0.25]},
-               {"groups": ["disc", "halo"], "billboard": True, "centre": list(C), "axis": [0.0, 0.0, 0.0], "scroll": [0.04, 0.0]}]     # no axis: y is the screen's up
+    m.light = [{"groups": ["disc", "halo"], "billboard": True, "centre": list(C), "axis": [0.0, 0.0, 0.0], "scroll": [0.04, 0.0]}]     # no axis: y is the screen's up
     return m
 
 

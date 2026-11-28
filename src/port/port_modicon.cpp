@@ -1,0 +1,91 @@
+// PC port: pictures of mod parts (include/port/port_modpatch.h, docs/modding.md). The game looks a part's icon up
+// by name (ui/msa_parts/<part key>, "_h" for the large one) in shared_texture.sir. A name the disc does not have
+// is asked of the mods: mods/<mod>/icons/<name>.png becomes a texture made the way the game makes one from a
+// stream (fn_801840E4) and linked into its texture list, so the game counts and releases it like its own.
+#ifdef _WIN32
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include <vector>
+
+#include "port/port.h"
+#include "port/port_modpatch.h"
+#include "port/port_mods.h"
+
+u32* PortPngRead(const char* path, u32* outW, u32* outH, const char** why);   // port_png.cpp
+extern "C" u8* fn_801840E4(u8* list, u8** cur, const char* nameOverride);        // 0x801840E4 (draft_miss93.cpp)
+extern "C" void fn_8016964C(u8* list, u8* tex);                              // 0x8016964C
+extern "C" u8* lbl_805FB5A8;                                                 // the shared texture list
+
+namespace {
+
+// RGBA8 words (bytes r, g, b, a) as GX RGBA8: 4x4 tiles, first the 16 alpha-red pairs, then the green-blue ones.
+std::vector<u8> GxRgba8(const u32* rgba, u32 w, u32 h) {
+    std::vector<u8> out;
+    out.reserve((size_t)w * h * 4);
+    for (u32 ty = 0; ty < h; ty += 4)
+        for (u32 tx = 0; tx < w; tx += 4)
+            for (int half = 0; half < 2; half++)
+                for (u32 y = 0; y < 4; y++)
+                    for (u32 x = 0; x < 4; x++) {
+                        const u8* c = (const u8*)&rgba[(size_t)(ty + y) * w + tx + x];
+                        out.push_back(half ? c[1] : c[3]);
+                        out.push_back(half ? c[2] : c[0]);
+                    }
+    return out;
+}
+
+// The stream fn_801840E4 reads: {size, name, engine format 3 (RGBA8), palette kind 0, flags 0, flag 0, up to a
+// word boundary, width, height, pixels}. `buf` is word aligned, so offsets align as addresses do.
+std::vector<u32> Stream(const char* name, const std::vector<u8>& pixels, u16 w, u16 h) {
+    const size_t format = 4 + strlen(name) + 1;
+    const size_t dims = (format + 7) & ~(size_t)3;
+    std::vector<u32> buf((dims + 4 + pixels.size() + 3) / 4, 0);
+    u8* p = (u8*)buf.data();
+    const s32 size = (s32)(buf.size() * 4);
+    memcpy(p, &size, 4);
+    strcpy((char*)p + 4, name);
+    p[format] = 3;
+    memcpy(p + dims, &w, 2);
+    memcpy(p + dims + 2, &h, 2);
+    memcpy(p + dims + 4, pixels.data(), pixels.size());
+    return buf;
+}
+
+std::string Find(const char* name) {
+    if (gPortOptions.noMods || strpbrk(name, "/\\:.")) return "";
+    std::string found;
+    for (int i = 0; i < gPortModCount; i++) {                    // the later mod wins, as for files
+        const PortMod* m = &gPortMods[i];
+        if (!m->enabled || !m->present) continue;
+        const std::string path = std::string(PortModsDir()) + "\\" + m->name + "\\icons\\" + name + ".png";
+        if (GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES) found = path;
+    }
+    return found;
+}
+
+}  // namespace
+
+extern "C" u8* PortModIcon(const char* name) {
+    if (!name || !lbl_805FB5A8) return NULL;
+    const std::string path = Find(name);
+    if (path.empty()) return NULL;
+    u32 w = 0, h = 0;
+    const char* why = "";
+    u32* rgba = PortPngRead(path.c_str(), &w, &h, &why);
+    if (!rgba || !w || !h || w > 512 || h > 512 || w % 4 || h % 4) {
+        PortLog("mods: %s %s; the placeholder is shown", path.c_str(), rgba ? "is not a picture up to 512x512 in steps of 4" : why);
+        free(rgba);
+        return NULL;
+    }
+    std::vector<u32> buf = Stream(name, GxRgba8(rgba, w, h), (u16)w, (u16)h);
+    free(rgba);
+    u8* cur = (u8*)buf.data();
+    u8* tex = fn_801840E4(NULL, &cur, name);
+    if (tex) fn_8016964C(lbl_805FB5A8, tex);                     // as TextureLoadShared does with a loaded one
+    PortLog("mods: icon %s from %s (%ux%u)", name, path.c_str(), w, h);
+    return tex;
+}
+#endif

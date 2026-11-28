@@ -5,6 +5,8 @@
 
 extern "C" {
 #include "game/script_callbacks.h"
+
+extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_modpatch.cpp)
 }
 
 struct StringTable {
@@ -58,7 +60,7 @@ extern "C" {
 // 0x800F255C
 // Display name of the part's first action; "unknown part" text for an invalid part index.
 ScriptValue PartGetPartAction1(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         PartAction act = *DbAction(def.action1);
@@ -73,7 +75,7 @@ ScriptValue PartGetPartAction1(s32 a0) {
 // 0x800F2734
 // Is the part's first action an attack (action type kind 0)?
 s32 PartIsAction1Attack(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         PartAction act = *DbAction(def.action1);
@@ -86,7 +88,7 @@ s32 PartIsAction1Attack(s32 a0) {
 // 0x800F2854
 // Is the part's first action a defense (action type kind 1)?
 s32 PartIsAction1Defense(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         PartAction act = *DbAction(def.action1);
@@ -99,7 +101,7 @@ s32 PartIsAction1Defense(s32 a0) {
 // 0x800F31AC
 // Display name of the part's second action; "unknown part" text for an invalid part index.
 ScriptValue PartGetPartAction2(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         PartAction act = *DbAction(def.action2);
@@ -114,7 +116,7 @@ ScriptValue PartGetPartAction2(s32 a0) {
 // 0x800F3384
 // Is the part's second action an attack (action type kind 0)?
 s32 PartIsAction2Attack(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         PartAction act = *DbAction(def.action2);
@@ -127,7 +129,7 @@ s32 PartIsAction2Attack(s32 a0) {
 // 0x800F34A4
 // Is the part's second action a defense (action type kind 1)?
 s32 PartIsAction2Defense(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         PartAction act = *DbAction(def.action2);
@@ -141,7 +143,7 @@ s32 PartIsAction2Defense(s32 a0) {
 // Does the part have an enhancement? On the recipe/parts screens the matching enhancement
 // entry only counts if the player owns the part at the screen's selected tier.
 s32 PartHasEnhancement(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         s32 enhancement = def.unk20;
@@ -162,7 +164,7 @@ s32 PartHasEnhancement(s32 a0) {
 // 0x800F3F80
 // Display name of the part's enhancement, or NULL if it has none.
 ScriptValue PartGetEnhancementName(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a0);
         s32 enhancement = def.unk20;
@@ -177,7 +179,7 @@ ScriptValue PartGetEnhancementName(s32 a0) {
 // 0x800F4168
 // Texture of the secondary ingredient record matching the part's entry and the screen's tier.
 ScriptValue PartGetSecondaryIngredientTexture(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         for (s32 i = 0; i < 0x9C; i++) {
             u8* entry = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
             if (*(s32*)(entry + 0x20) != a0) continue;
@@ -199,7 +201,7 @@ ScriptValue PartGetSecondaryIngredientTexture(s32 a0) {
 // 0x800F434C
 // Name of the secondary ingredient record matching the part's entry and the screen's tier.
 ScriptValue PartGetSecondaryIngredientName(s32 a0) {
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         for (s32 i = 0; i < 0x9C; i++) {
             u8* entry = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
             if (*(s32*)(entry + 0x20) != a0) continue;

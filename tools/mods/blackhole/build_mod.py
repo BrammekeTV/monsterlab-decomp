@@ -36,6 +36,7 @@ The .part file (little-endian; src/port/port_mod_parts.cpp reads it):
 import argparse
 import json
 import os
+import shutil
 import struct
 import zlib
 
@@ -64,6 +65,9 @@ SCALE = 3.0                     # model units -> the head's units
 # The skull bone's own axes, read off the template (a diving helmet in bone space: dome up +Z, from z -0.4 at the
 # collar to 1.0, middle about y 0.15): +Z is up and +Y forward. The model is made with +Y up and +Z forward.
 OFFSET = (0.0, -0.2, 0.15)      # in the model's axes: the projector sits in the neck, the hole where the head was
+
+
+PROJECTOR_OFFSET = (0.0, 0.25, -0.15)   # on top of OFFSET: back over the neck joint and up out of the chest
 
 
 def to_bone(v):
@@ -149,6 +153,8 @@ def main():
         if light["billboard"]:
             billboard.update(i for g in light["groups"] for s in m["strips"][g] for i in s)
     fixed = [i for i in range(n) if i not in billboard]                 # a billboard's stay: x right, y up on the screen
+    projector = sorted({i for s in m["strips"]["projector"] for i in s})
+    pos[projector] += np.array(PROJECTOR_OFFSET)
     pos[fixed] = to_bone(pos[fixed] + np.array(OFFSET))
     assert np.abs(pos).max() < 3.99, "the model does not fit the position format (s16, 13 fraction bits)"
     pos_b = b"".join(struct.pack(">3h", *(int(round(c * 8192)) for c in p)) for p in pos)
@@ -219,6 +225,10 @@ def main():
     path = os.path.join(out, KEY + ".part")
     with open(path, "wb") as f:
         f.write(head + b"".join(blocks))
+    icons = os.path.join(a.out, "BlackHoleHead", "icons")             # the part's pictures in the lab and I.G.O.R.
+    os.makedirs(icons, exist_ok=True)
+    for name in (KEY + ".png", KEY + "_h.png"):
+        shutil.copyfile(os.path.join(a.assets, "icons", name), os.path.join(icons, name))
     patches = os.path.join(a.out, "BlackHoleHead", "patches")
     os.makedirs(patches, exist_ok=True)
     patch = os.path.join(patches, "head.json")

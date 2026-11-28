@@ -3,6 +3,8 @@
 
 extern "C" {
 #include "game/script_callbacks.h"
+
+extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_modpatch.cpp)
 }
 
 extern "C" {
@@ -70,7 +72,7 @@ static void DecodePartActionTargets(s32 defIndex, s32 useAction2, TargetListBuf*
 // 0x800F2EA4
 s32 PartAction1GetTarget1(s32 a0) {
     TargetListBuf list;
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         DecodePartActionTargets(a0, 0, &list);
         if (list.count > 0) {
             s32 limb = list.limbs[0];
@@ -100,7 +102,7 @@ s32 PartAction1GetTarget2(s32 a0) {
 // 0x800F3AF4
 s32 PartAction2GetTarget1(s32 a0) {
     TargetListBuf list;
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         DecodePartActionTargets(a0, 1, &list);
         if (list.count > 0) {
             s32 limb = list.limbs[0];
@@ -115,7 +117,7 @@ s32 PartAction2GetTarget1(s32 a0) {
 // 0x800F3BF0
 s32 PartAction2GetTarget2(s32 a0) {
     TargetListBuf list;
-    if (a0 >= 0 && a0 < 0xBA) {
+    if (a0 >= 0 && a0 < PortPartRows()) {
         DecodePartActionTargets(a0, 1, &list);
         if (list.count > 1) {
             s32 limb = list.limbs[1];
