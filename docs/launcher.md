@@ -14,6 +14,16 @@ icons and the backdrop are drawn in code: no game art is in the repository or in
 |---|---|
 | **Play** | the game disc (disc image or extracted folder, checked like the first-run screen does), when you last saved, starting from one of your savestate slots (with its picture), and "Skip this launcher next time" |
 | **Mods** | every mod with its category icon, tags and description; switch on or off, drag to reorder, search and filter by category; conflict warnings (same file or texture, the 254-part limit); open the mods folder, a mod's folder, or a mod in the mod tool. See [modding.md](modding.md#the-launchers-mods-page) |
+| **Settings** | graphics (resolution, aspect, frame rate cap, render scale, anti-aliasing, texture filtering, lighting and shadows), audio and controls: the settings screen's own pages (F1 in the game), the same code |
+| **Tools** | open the mod tool on your disc, texture dumping and its folder, the game's log, and the game, saves, savestates and mods folders and `monsterlab.ini` |
+
+What you choose is saved to `monsterlab.ini` when you press Play, and also when you close the launcher.
+
+## The log
+
+A game started from the launcher has no console to read, so its log goes to `logs\monsterlab.log` next to the
+exe; the run before is kept as `logs\monsterlab.prev.log`. Tools > Logs opens them. Runs with options (the
+tests, `--no-launcher`) keep writing to the console as before.
 
 **Play** in the side bar is always there; it is greyed out until a usable disc is chosen. With a savestate
 slot picked it reads "Play from state" and the game starts right where that slot was saved (like F8 in the
@@ -25,10 +35,12 @@ game; a state only loads into the build that saved it, other slots are greyed ou
 |---|---|
 | `monsterlab.exe` (no options) | shown, unless `[launcher] skip = 1` in `monsterlab.ini` |
 | `monsterlab.exe --launcher` | always shown (also with `skip = 1`) |
-| `monsterlab.exe --no-launcher` | never shown: the game starts at once |
+| `monsterlab.exe --no-launcher` | not shown: the game starts at once |
 | any other options (`--frames`, `--window`, `--load-state`, `--to-menu`, the tests...) | never shown |
 | `ml_modtool.exe`, `--modtool`, `--selftest` | never shown |
 
+A player's start (no options, or only `--launcher` / `--no-launcher`, also with `skip = 1`) plays in a window
+without the test runs' frame and time limits, and a savestate loaded with F8 later keeps it that way.
 Quitting the launcher (Quit, or the window's close box) ends the program without starting the game.
 
 ```ini

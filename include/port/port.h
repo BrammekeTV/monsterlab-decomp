@@ -188,6 +188,13 @@ typedef struct PortLaunch {
 // Shows the launcher; TRUE when the player pressed Play (choices saved to monsterlab.ini), FALSE: quit.
 // With shot it draws the tab named by tab ("game", "mods", "settings", "tools" or "all": <shot>_<tab>.png each) and returns FALSE.
 BOOL PortLauncherRun(PortLaunch* out, const char* shot, const char* tab);
+void PortLauncherLog(void);   // a game started from the launcher writes its log to logs\monsterlab.log next to the exe
+// The settings screen's pages drawn by the launcher (port_settings_gui.cpp): Begin edits a copy of gPortSettings,
+// Page draws one page (between ImGui::NewFrame and Render, in the launcher's ImGui context), End makes the copy the settings.
+enum { PORT_GUI_PAGE_DISPLAY, PORT_GUI_PAGE_AUDIO, PORT_GUI_PAGE_CONTROLS, PORT_GUI_PAGE_DUMP };
+void PortGuiEmbedBegin(HWND__* host);
+void PortGuiEmbedPage(int page);
+void PortGuiEmbedEnd(void);
 
 // ---- mod tool (port_modtool.cpp, docs/concepts/mod-tools.md): ml_modtool.exe, or --modtool ----
 // Runs instead of the game once the disc is open; with shot it draws one picture into that PNG. Exit code.
@@ -211,6 +218,7 @@ typedef struct PortOptions {
     const char* pickerShot;   // --picker-screenshot FILE: draw the first-run screen into this PNG and stop (tests)
     const char* launcherShot; // --launcher-shot FILE [--launcher-tab NAME]: draw the launcher into this PNG and stop (tests)
     const char* launcherTab;
+    BOOL player;              // started by a player (no options, or only --launcher / --no-launcher): a window, no limits
     const char* dumpData;     // --dump-data DIR: the game's text table as JSON, then exit (port_moddata.cpp)
     const char* dumpTextures; // --dump-textures DIR: every texture the game draws with, as a PNG (port_mods.cpp)
     const char* diffTest;     // --difftest FILE: run the differential tests of that jobs file and stop (port_difftest.cpp)
