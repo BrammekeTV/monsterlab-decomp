@@ -11,9 +11,9 @@
 //     blending and the player's graphics settings (improved lighting, filtering, render scale);
 //   - a .part's draws of light are taken out of the stream and drawn added, as in the game (port_mod_parts.cpp).
 // What the tool sets itself, as the engine's frame would: the camera (an orbit around the model), the viewport and
-// scissor, the clear, and a fixed light rig in the game's light slots (lights 0-4: a warm key light from the upper
-// left, a cool fill from the right, a dim back light). The scene's own lights (fn_80185988 picks three per item in a
-// level) are not used, and skinned meshes are drawn without their skeleton (their bones' matrices are not set).
+// scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
+// camera from the item's +0xA4, as in the constructor; lights 5-7), every bone of a skinned mesh at rest. The scene's
+// own lights (fn_80185988 picks three per item in a level) are not used.
 #ifdef _WIN32
 #include <math.h>
 #include <string.h>
@@ -72,6 +72,7 @@ extern u8  lbl_80401000[];    // 0x80401000: the view matrix the skinned draws s
 extern s32 lbl_805FB4C4;      // 0x805FB4C4 (display list write offset): the skinned pass's matrices go there
 extern s32 lbl_805FB4CC;      // 0x805FB4CC (display list bytes left)
 extern u8* lbl_805FB4D0;      // 0x805FB4D0 (base of the open display list)
+extern u8  lbl_805FB618;      // 0x805FB618: type 1 materials put light 4 at the item's light direction
 }
 
 namespace {
@@ -257,12 +258,13 @@ void LoadMatrix(const f32* view, const f32* model) {
 
 // A light of the rig: a colour and a direction it shines from (view space), far away as the engine puts light 4
 // (fn_80181DE0: the direction times 1e19), no attenuation.
-void LoadLight(int i, u32 rgba, const f32* from) {
+void LoadLight(int i, u32 rgba, const f32* from) {   // `from` need not be unit length
     u16 a = (u16)(0x600 + i * 0x10);
     Xf1((u16)(a + 3), rgba);
     const f32 att[6] = {1, 0, 0, 1, 0, 0};
     XfF((u16)(a + 4), att, 6);
-    f32 pos[6] = {from[0] * 1e19f, from[1] * 1e19f, from[2] * 1e19f, -from[0], -from[1], -from[2]};
+    const f32 l = sqrtf(from[0] * from[0] + from[1] * from[1] + from[2] * from[2]), n[3] = {from[0] / l, from[1] / l, from[2] / l};
+    f32 pos[6] = {n[0] * 1e19f, n[1] * 1e19f, n[2] * 1e19f, -n[0], -n[1], -n[2]};
     XfF((u16)(a + 0xA), pos, 6);
 }
 
@@ -324,20 +326,22 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     Copy(true);
     Cp(0x30, 0); Cp(0x40, 0);
     Xf1(0x1018, 0); Xf1(0x1019, 0);
-    // The light rig, in view space.
-    const f32 key[3] = {-0.45f, 0.65f, 0.6f}, fill[3] = {0.7f, 0.1f, 0.7f}, back[3] = {0.0f, 0.3f, -1.0f};
-    f32 kv[3], fv[3], bv[3];
-    for (int r = 0; r < 3; r++) {
-        kv[r] = view[r * 4] * key[0] + view[r * 4 + 1] * key[1] + view[r * 4 + 2] * key[2];
-        fv[r] = view[r * 4] * fill[0] + view[r * 4 + 1] * fill[1] + view[r * 4 + 2] * fill[2];
-        bv[r] = view[r * 4] * back[0] + view[r * 4 + 1] * back[1] + view[r * 4 + 2] * back[2];
+    // The game's lights (fn_8017514C, view space): light 4 white (a type 1 material moves it to the item's light
+    // direction, fn_80181DE0), light 5 a quarter grey from (3, 2, 7), light 6 white from (6, 6, -7), light 7 a white
+    // point light at the eye. Lights 0-3 (the scene's, picked per item in a level) are black here.
+    const f32 up[3] = {0, 1, 0}, d5[3] = {3, 2, 7}, d6[3] = {6, 6, -7}, none[3] = {0, 0, 1};
+    for (int i = 0; i < 4; i++) LoadLight(i, 0x000000FFu, none);
+    LoadLight(4, 0xFFFFFFFFu, up);
+    LoadLight(5, 0x404040FFu, d5);
+    LoadLight(6, 0xFFFFFFFFu, d6);
+    {
+        const f32 eye7[6] = {0, 0, 0, 0, 0, 1};
+        Xf1(0x673, 0xFFFFFFFFu);
+        const f32 att[6] = {1, 0, 0, 1, 0, 0};
+        XfF(0x674, att, 6);
+        XfF(0x67A, eye7, 6);
     }
-    for (f32* v : {kv, fv, bv}) { f32 s = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); v[0] *= s; v[1] *= s; v[2] *= s; }
-    LoadLight(0, 0xFFF4E8FFu, kv);
-    LoadLight(1, 0x707C90FFu, fv);
-    LoadLight(2, 0x404040FFu, bv);
-    LoadLight(3, 0x000000FFu, bv);
-    LoadLight(4, 0xFFF4E8FFu, kv);
+    lbl_805FB618 = 1;
     GXFlush();
     // The draws: per material pass, every item's mesh (with its matrix and its block of draw values), then the
     // meshes no item uses, at the origin. One batch alone: the mesh part that holds it.
@@ -349,6 +353,10 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         if (item) memcpy(d.buf, item + 0x3C, 0x74);
         for (int k = 0; k < 8; k++) if (RdF(d.buf + k * 4) == 0.0f) { f32 one = 1.0f; memcpy(d.buf + k * 4, &one, 4); }
         if (!item) memset(d.buf + 0x60, 0, 8);
+        // +0x68 (item +0xA4): the direction light 4 comes from, in view space; the game's character draws have it
+        // towards the camera, a little above ((0, 6e11, 1e19) once fn_80181DE0 has scaled it).
+        const f32 toEye[3] = {0.0f, 6e-8f, 1.0f};
+        memcpy(d.buf + 0x68, toEye, sizeof(toEye));
     };
     const f32 ident[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
     if (only < 0) {

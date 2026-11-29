@@ -93,12 +93,13 @@ else as `#index` / hex, the same spellings the patch format accepts.
   (`PortGfxStart(FALSE)`), so textures, TEV, light channels, blending and the player's graphics settings are the
   game's. The tool sets what the engine's frame would: camera, viewport, scissor, clear, the SDK's `GXInit`
   register defaults the port's `GXInit` leaves out (alpha compare, swap tables, identity texture and post
-  matrices), each pass's state record sent whole (`fn_8017B9BC`), and a fixed light rig in lights 0-4. A
+  matrices), each pass's state record sent whole (`fn_8017B9BC`), and the game's light rig (`fn_8017514C`: light 4 white,
+  turned to the camera by a part's material from the item's +0xA4 as on the constructor, lights 5-7). A
   `.part`'s draws of light go through port_mod_parts.cpp as in the game. Untick it for the flat debug view (first
   texture, lit from the camera, wireframe; `PORT_MODTOOL_FLAT=1` starts there). The flat view is mirrored (it is
   left-handed); the game view is not.
-  Not yet: the scene's own lights (the rig stands in for them), the skeleton's pose, and colours that match the
-  game exactly (see the hand-over in the PR: a part still comes out too bright and too yellow).
+  Not yet: the scene's own lights in levels, the skeleton's pose, and a mod `.part` (the black hole head) still
+  comes out blown up in this view (its own vertices only; the template zone draws right).
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 
 ## `.part` viewer (step 3)
