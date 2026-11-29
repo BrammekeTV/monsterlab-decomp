@@ -59,6 +59,7 @@ u8* fn_800E5684(u8* p);
 u8* fn_800E4D7C(u32 a0);
 void fn_8016F854(f32* out, void* view, void* pos);
 void fn_8018D68C(f32* out, void* sets);
+f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
 void fn_800DB370(void* cam, f32* a, f32* b, f32* c);
 void* fn_801DA758(void* v);
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
@@ -759,6 +760,8 @@ void fn_80125970(u8* self, f32 dt) {  // dt unused
     void* view = lbl_805FB5F8;
     f32 center[3];   // fn_8018D68C writes x, y, z
     fn_8018D68C(center, gScreenSets);
+    // PC port: the cursor is placed for the narrowed 2D layer of widescreen; the projections below are of the 3D picture.
+    center[0] = (f32)gScreenWidth * 0.5f + (center[0] - (f32)gScreenWidth * 0.5f) * PortPointer3DScale();
 
     f32 bestD = lbl_805FEE98;
     s32 best = -1;

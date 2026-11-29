@@ -210,6 +210,13 @@ void PortGfxPointer(f32 wx, f32 wy, f32* px, f32* py) {
     *px = x; *py = y;
 }
 
+// What the pointer's x (console units, as PortGfxPointer makes it) is multiplied by to land on the 3D picture. The 2D layer
+// is narrowed by 3/4 in widescreen and the pointer widened to match it, but the 3D views are not narrowed: code that aims
+// into the 3D picture with the pointer (the castle's hover pick, the Weld-O-Tron's gun) takes the narrowing back off.
+extern "C" f32 PortPointer3DScale(void) {
+    return gPortSettings.wide && !gPortSettings.stretchUi ? 0.75f : 1.0f;
+}
+
 // ------------------------------------------------------------------ shaders
 // Compiled shaders are kept on disk, in `shadercache` beside the executable (build\pc\shadercache): D3DCompile takes
 // milliseconds per TEV set-up, which showed as a hitch where a level brings new ones. The file name is a hash of
