@@ -357,7 +357,19 @@ STAGES = [
           [call("character_conversation_entry", 98100), call("SetNpcLineID", 98100), call("StopConversation", 98200),
            call("character_conversation_exit", 98200)],
           press=("A@98100", "A@98250")),
-    # Later stages go here (a deadline after 98600, frames counted from the run's start).
+    # Home: the castle is reached from the node the monster landed on (-1355730958). Wait on Leo's node until the
+    # patrols have passed (99900), then a fresh press of each direction from just before each junction (a held key
+    # does not carry on past one): LEFT, DOWN x6, LEFT, DOWN x2, RIGHT.
+    Stage("homeward", "the walk from Leo back to the landing node", 101150,
+          [state("on the landing node", r"map node -1355730958 ", 100900)],
+          press=("LEFT@99950-100020", "DOWN@100040-100110", "DOWN@100152-100222", "DOWN@100224-100294",
+                 "DOWN@100332-100402", "DOWN@100393-100463", "DOWN@100521-100591", "LEFT@100569-100639",
+                 "DOWN@100728-100798", "DOWN@100791-100861", "RIGHT@100960-101030")),
+    # A on the landing node leaves Cobbleshire: the castle's Command Room loads.
+    Stage("castle3", "the landing node's A: back in the castle's Command Room", 102200,
+          [call("LoadLevel", 101200), level("castle_communication", 101200)],
+          press=("A@101200",)),
+    # Later stages go here (a deadline after 102200, frames counted from the run's start).
 ]
 
 
