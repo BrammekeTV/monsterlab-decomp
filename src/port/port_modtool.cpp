@@ -1156,19 +1156,32 @@ void DrawModel(Tool* t) {
     ImGui::EndChild();
     ImGui::SameLine();
     ImGui::BeginGroup();
-    bool tex = t->cam.textured, wire = t->cam.wire;
-    ImGui::Checkbox("textures", &tex);
+    bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game;
+    ImGui::Checkbox("as in game", &game);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Drawn by the game's own code and renderer (materials, TEV, lighting, your graphics settings).\nOff: the flat debug view.");
     ImGui::SameLine();
-    ImGui::Checkbox("wireframe", &wire);
-    ImGui::SameLine();
-    if (ImGui::Button("reset view")) { MtCamera c; c.textured = tex; c.wire = wire; t->cam = c; }
-    t->cam.textured = tex; t->cam.wire = wire;
+    if (!game) {
+        ImGui::Checkbox("textures", &tex);
+        ImGui::SameLine();
+        ImGui::Checkbox("wireframe", &wire);
+        ImGui::SameLine();
+    }
+    if (ImGui::Button("reset view")) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; t->cam = c; }
+    t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game;
     ImGui::SameLine();
     ImGui::TextDisabled("  drag to turn, wheel to zoom; drawn without the skeleton");
     ImVec2 avail = ImGui::GetContentRegionAvail();
     u32 w = avail.x > 64 ? (u32)avail.x : 64, h = avail.y > 64 ? (u32)avail.y : 64;
     if (!t->view && t->dev) t->view = MtViewCreate(t->dev);
-    ID3D11ShaderResourceView* pic = t->view ? MtViewDraw(t->view, t->ctx, &t->zone, zb, zs, z, t->batch, w, h, t->cam) : NULL;
+    ID3D11ShaderResourceView* pic = NULL;
+    if (t->view && game) {
+        static std::vector<u32> rgba;
+        std::string why;
+        if (MtGameViewDraw(zb, zs, z, t->batch, w, h, t->cam, d->part ? t->openPath.c_str() : NULL, &rgba, &why)) pic = MtViewUpload(t->view, t->ctx, rgba.data(), w, h);
+        else ImGui::TextDisabled("The game's view cannot draw this: %s. Untick \"as in game\" for the debug view.", why.c_str());
+    } else if (t->view) {
+        pic = MtViewDraw(t->view, t->ctx, &t->zone, zb, zs, z, t->batch, w, h, t->cam);
+    }
     if (pic) {
         ImGui::Image((ImTextureID)(uintptr_t)pic, ImVec2((f32)w, (f32)h));
         if (ImGui::IsItemHovered()) {
@@ -1321,6 +1334,7 @@ static void DefaultExportDir(Tool* t) {
 int PortModToolRun(const char* open, const char* select, int row, const char* shot) {
     u32 W = 1600, H = 900;
     Tool t;
+    if (getenv("PORT_MODTOOL_FLAT")) t.cam.game = false;   // PORT_MODTOOL_FLAT=1: the model view starts in the flat debug view (comparisons)
     sTool = &t;
     DefaultExportDir(&t);
     DictScanDol();

@@ -1267,7 +1267,7 @@ extern "C" __declspec(naked) void PortEntry(void) {
 #pragma comment(linker, "/ENTRY:PortEntry")
 
 // The mod tool (ml_modtool.exe is this exe under another name; docs/concepts/mod-tools.md).
-static BOOL sModTool, sModToolTest;
+static BOOL sModTool, sModToolTest, sModToolGo;
 static const char* sModToolOpen;
 static const char* sModToolSelect;
 static const char* sModToolShot;
@@ -1597,8 +1597,8 @@ struct PortBoot {
         }
         if (sModTool && !gPortOptions.selfTest) {          // the mod tool runs instead of the game
             if (!gPortOptions.haveData) { fprintf(stderr, "[modtool] no game data: pass --iso <your disc> or --data <extracted disc>\n"); ExitProcess(2); }
-            fflush(stderr);
-            ExitProcess(sModToolTest ? PortModToolTest(sModToolOpen) : PortModToolRun(sModToolOpen, sModToolSelect, sModToolRow, sModToolShot));
+            sModToolGo = TRUE;                             // runs once the PC build's static initialisers have run (PortPreMain):
+            return;                                        // its game view uses the renderer, whose tables are C++ statics
         }
         // Console globals the SDK keeps in low memory (host byte order).
         *(u32*)(uintptr_t)0x80000028 = PORT_MEM1_SIZE;       // physical memory size
@@ -1631,6 +1631,10 @@ void PortDiffTestRun(const char* jobsPath);   // port_difftest.cpp
 int main(int argc, char** argv);
 static void __cdecl MainOnGameStack(void*) { exit(main(__argc, __argv)); }
 static void __cdecl PortPreMain(void) {
+    if (sModToolGo) {
+        fflush(stderr);
+        ExitProcess(sModToolTest ? PortModToolTest(sModToolOpen) : PortModToolRun(sModToolOpen, sModToolSelect, sModToolRow, sModToolShot));
+    }
     PortOsStart();
     if (gPortOptions.diffTest && gPortOptions.haveData && !gPortOptions.selfTest) {   // tools/difftest.py: no interrupts, no window
         PortRunStaticInit();

@@ -1,0 +1,412 @@
+// PC port: the mod tool's game view (include/port/port_modtool.h, docs/concepts/mod-tools.md). No original code.
+//
+// The model view draws a zone the way the game does, through the game's own code and renderer:
+//   - the zone image is copied to its Wii address (MEM2 is mapped at its console address, as for the game) and the
+//     loader converts what the engine's draw reads of it (SirSceneDrawConvert: the scene items, their meshes,
+//     materials with their records and textures, the batches), as it does when the game reads the zone;
+//   - the engine draws each mesh (fn_80173438: the material type's "before" function, fn_801873C0 sends the batch's
+//     display list, the "after" function), in the order of the material passes, into the game's GX FIFO;
+//   - the GX command interpreter (port_gx.cpp) runs the stream and the Direct3D 11 renderer (port_gfx_d3d11.cpp)
+//     draws it off screen with the game's texture cache and decoder, TEV shaders, vertex formats, light channels,
+//     blending and the player's graphics settings (improved lighting, filtering, render scale);
+//   - a .part's draws of light are taken out of the stream and drawn added, as in the game (port_mod_parts.cpp).
+// What the tool sets itself, as the engine's frame would: the camera (an orbit around the model), the viewport and
+// scissor, the clear, and a fixed light rig in the game's light slots (lights 0-4: a warm key light from the upper
+// left, a cool fill from the right, a dim back light). The scene's own lights (fn_80185988 picks three per item in a
+// level) are not used, and skinned meshes are drawn without their skeleton (their bones' matrices are not set).
+#ifdef _WIN32
+#include <math.h>
+#include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string>
+#include <vector>
+
+#include "port/port.h"
+#include "port/port_gx.h"
+#include "port/port_mods.h"
+#include "port/port_modtool.h"
+#include "port/port_stateslots.h"
+#include "port/sir_loader.h"
+#include "revolution.h"
+#include "imgui.h"
+
+extern "C" {
+GXFifoObj* GXInit(void* base, u32 size);                             // 0x802488E8 (port_gx.cpp)
+void fn_80173438(u8* list, s32 type, s32 flag, u8* buf);             // 0x80173438: draws a mesh's parts of one pass
+void fn_8017A618(void* p);                                           // 0x8017A618: a GX state record's defaults
+void fn_8017ABB8(void* p, s32 idx);                                  // 0x8017ABB8
+s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
+extern u8 lbl_805FB598[];      // 0x805FB598
+// The SDK's GX state calls (port_gxstate.cpp)
+void GXSetZMode(s32 enable, s32 func, s32 update);
+void GXSetBlendMode(s32 type, s32 src, s32 dst, s32 op);
+void GXSetColorUpdate(s32 on);
+void GXSetAlphaUpdate(s32 on);
+void GXSetDither(u32 on);
+void GXSetZCompLoc(s32 beforeTex);
+void GXSetDstAlpha(s32 enable, s32 alpha);
+void GXSetPixelFmt(s32 pixFmt, s32 zFmt);
+void GXSetAlphaCompare(s32 comp0, s32 ref0, s32 op, s32 comp1, s32 ref1);
+void GXSetZTexture(s32 op, s32 fmt, s32 bias);
+void GXSetFog(s32 type, u8* color, f32 startZ, f32 endZ, f32 nearZ, f32 farZ);
+void GXSetTexCoordGen2(s32 coord, s32 func, s32 src, s32 mtx, s32 normalize, s32 postMtx);
+void GXSetNumTexGens(s32 count);
+void GXSetCoPlanar(s32 enable);
+void GXSetCullMode(s32 mode);
+void GXSetClipMode(s32 mode);
+void GXSetNumChans(s32 count);
+void GXSetChanCtrl(s32 chan, s32 enable, s32 ambSrc, s32 matSrc, s32 lightMask, s32 diffFn, s32 attnFn);
+void GXSetChanAmbColor(s32 chan, u8* color);
+void GXSetChanMatColor(s32 chan, u8* color);
+void GXSetTevKColorSel(s32 stage, s32 sel);
+void GXSetTevKAlphaSel(s32 stage, s32 sel);
+void GXSetTevSwapMode(s32 stage, s32 rasSel, s32 texSel);
+void GXSetTevSwapModeTable(s32 table, s32 r, s32 g, s32 b, s32 a);
+void GXSetTevDirect(s32 stage);
+void GXSetNumIndStages(s32 count);
+void GXFlush(void);
+extern u8  lbl_80412B10[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (fn_80182A1C makes them)
+extern s32 lbl_805FB4C8;      // 0x805FB4C8 (render budget)
+extern u8  lbl_80401000[];    // 0x80401000: the view matrix the skinned draws start from
+extern s32 lbl_805FB4C4;      // 0x805FB4C4 (display list write offset): the skinned pass's matrices go there
+extern s32 lbl_805FB4CC;      // 0x805FB4CC (display list bytes left)
+extern u8* lbl_805FB4D0;      // 0x805FB4D0 (base of the open display list)
+}
+
+namespace {
+
+BOOL sReady;
+u8*  sFifo;
+const u32 kFifoSize = 1u << 20;
+u32  sLoadedBase, sLoadedSize;
+const void* sLoadedKey;
+std::string sLoadError;
+// At the top of MEM2, where the GX reads it (physical addresses): the skinned pass's output and the rest palette.
+const u32 kScratch = 0x93C00000u, kScratchSize = 0x00200000u;
+const u32 kPalette = 0x93E00000u, kPaletteSize = 0x00030000u;
+
+void Bp(u32 v) { PortGxWrite8(0x61); PortGxWrite32(v); }
+void Cp(u8 reg, u32 v) { PortGxWrite8(0x08); PortGxWrite8(reg); PortGxWrite32(v); }
+void Xf(u16 addr, const u32* v, u32 n) {
+    PortGxWrite8(0x10); PortGxWrite16((u16)(n - 1)); PortGxWrite16(addr);
+    for (u32 i = 0; i < n; i++) PortGxWrite32(v[i]);
+}
+void XfF(u16 addr, const f32* v, u32 n) {
+    PortGxWrite8(0x10); PortGxWrite16((u16)(n - 1)); PortGxWrite16(addr);
+    for (u32 i = 0; i < n; i++) PortGxWriteF32(v[i]);
+}
+void Xf1(u16 addr, u32 v) { Xf(addr, &v, 1); }
+
+// The GX state the SDK's GXInit leaves (the port's GXInit writes only a few registers; on the console the rest is
+// GXInit's work): the engine's per-pass state records start from it (fn_8017ABB8) and send only what differs.
+void SdkDefaults(void) {
+    u8 black[4] = {0, 0, 0, 0}, white[4] = {255, 255, 255, 255};
+    GXSetNumChans(0);
+    for (s32 c = 4; c <= 5; c++) {                     // GX_COLOR0A0, GX_COLOR1A1: off, ambient from the register, material from the vertex
+        GXSetChanCtrl(c, 0, 0, 1, 0, 0, 2);
+        GXSetChanAmbColor(c, black);
+        GXSetChanMatColor(c, white);
+    }
+    GXSetNumTexGens(1);
+    for (s32 i = 0; i < 8; i++) GXSetTexCoordGen2(i, 1, 4 + i, 60, 0, 125);   // 2x4 from texture coordinate i, identity matrices
+    GXSetNumIndStages(0);
+    for (s32 i = 0; i < 16; i++) {
+        GXSetTevKColorSel(i, 6);                       // 1/4
+        GXSetTevKAlphaSel(i, 0);                       // 1
+        GXSetTevSwapMode(i, 0, 0);
+        GXSetTevDirect(i);
+    }
+    GXSetTevSwapModeTable(0, 0, 1, 2, 3);              // RGBA, RRRA, GGGA, BBBA
+    GXSetTevSwapModeTable(1, 0, 0, 0, 3);
+    GXSetTevSwapModeTable(2, 1, 1, 1, 3);
+    GXSetTevSwapModeTable(3, 2, 2, 2, 3);
+    GXSetAlphaCompare(7, 0, 0, 7, 0);                  // always
+    GXSetZTexture(0, 0x11, 0);
+    GXSetFog(0, black, 0.0f, 1.0f, 0.1f, 1.0f);
+    GXSetBlendMode(0, 4, 5, 0);
+    GXSetColorUpdate(1);
+    GXSetAlphaUpdate(1);
+    GXSetZMode(1, 3, 1);                               // less or equal, written
+    GXSetZCompLoc(1);
+    GXSetDither(1);
+    GXSetDstAlpha(0, 0);
+    GXSetPixelFmt(0, 0);
+    GXSetCullMode(2);                                  // back faces
+    GXSetCoPlanar(0);
+    GXSetClipMode(0);
+    const f32 ident[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+    XfF(60 * 4, ident, 12);                            // GX_IDENTITY: the texture matrix of texture coordinates the list does not move
+    XfF(0x500 + 61 * 4, ident, 12);                    // GX_PTIDENTITY: the post-transform matrix
+    // The material's eight post-transform matrices: a record without one means identity (fn_8017B9BC loads the
+    // identity when the state it replaces had one).
+    for (u16 i = 0; i < 8; i++) XfF((u16)(0x500 + i * 12), ident, 12);
+    GXFlush();
+}
+
+// The engine's renderer as the boot leaves it, for what this view uses: the GX FIFO, the four per-pass state
+// records (fn_80182A1C, with the game's own initialisation), no display-list budget.
+bool Start(std::string* error) {
+    if (sReady) return true;
+    // Its overlay makes a Dear ImGui context of its own, which becomes the current one only when there is none.
+    ImGui::SetCurrentContext(NULL);
+    BOOL started = PortGfxStart(FALSE);
+    if (!started) { *error = "the game's renderer did not start"; return false; }
+    sFifo = (u8*)PortHostAlloc(kFifoSize);
+    if (!sFifo) { *error = "out of memory"; return false; }
+    GXInit(sFifo, kFifoSize);
+    for (int i = 0; i < 4; i++) {
+        if (*(void**)(lbl_80412B10 + i * 4)) continue;
+        u8* rec = (u8*)PortHostAlloc(0xD20 + 16);
+        if (!rec) { *error = "out of memory"; return false; }
+        rec = (u8*)(((uintptr_t)rec + 15) & ~(uintptr_t)15);
+        memset(rec, 0, 0xD20);
+        fn_8017A618(rec);
+        *(void**)(lbl_80412B10 + i * 4) = rec;
+        fn_8017ABB8(rec, i);
+    }
+    lbl_805FB4C8 = 0x7FFFFFFF;
+    SdkDefaults();
+    sReady = TRUE;
+    return true;
+}
+
+// The zone at its Wii address, converted as the game converts it when it reads the zone.
+bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char* part, std::string* error) {
+    if (sLoadedKey == key && sLoadedBase == z.base && sLoadedSize == size) {
+        if (!sLoadError.empty()) *error = sLoadError;
+        return sLoadError.empty();
+    }
+    sLoadedKey = key; sLoadedBase = z.base; sLoadedSize = size;
+    sLoadError.clear();
+    if (z.base < 0x90000000u || (u64)z.base + size > kScratch) {
+        sLoadError = "the zone's address is not in the part of MEM2 the view uses";
+    } else {
+        u8* at = (u8*)(uintptr_t)z.base;
+        memcpy(at, zone, size);
+        SirReloc r;
+        SirRelocInit(&r, NULL, NULL);
+        SirRelocAddRange(&r, 0x90000000u, PORT_MEM2_SIZE, (u8*)(uintptr_t)0x90000000u);
+        std::vector<u32> meshes;
+        for (size_t i = 0; i < z.meshAt.size(); i++) if (!z.meshPlaced[i]) meshes.push_back(z.base + z.meshAt[i]);
+        SirError e = SirSceneDrawConvert(&r, at, size, z.base, z.itemAt.data(), (u32)z.itemAt.size(), meshes.data(), (u32)meshes.size());
+        if (e != SIR_OK) sLoadError = std::string("the loader refuses the zone's meshes: ") + SirErrorText(e);
+        PortModPartsToolView(sLoadError.empty() ? part : NULL, at);
+    }
+    if (!sLoadError.empty()) *error = sLoadError;
+    return sLoadError.empty();
+}
+
+inline f32 RdF(const u8* p) { f32 f; memcpy(&f, p, 4); return f; }
+
+// A material's draw sends its GX state record where it differs from the pass's record (lbl_80412B10[pass]), and the
+// draw after it sends the pass's record back (fn_80181DE0, fn_80181F80): between materials the GX holds the pass's
+// state. The game starts from it; here the engine sends the whole of it at the start of a pass, against a record
+// that differs from it in every field (SirGxStateSlot: words, bytes and halves; the material pointer stays NULL).
+void SendPassState(s32 pass) {
+    static u8 other[SIR_GX_STATE_SIZE + 16];
+    u8* rec = *(u8**)(lbl_80412B10 + pass * 4);
+    u8* o = (u8*)(((uintptr_t)other + 15) & ~(uintptr_t)15);
+    memcpy(o, rec, SIR_GX_STATE_SIZE);
+    for (u32 off = 4; off < SIR_GX_STATE_SIZE; off += 4) {
+        u8 slot = SirGxStateSlot(off);
+        if (slot == SIR_GX_PTR) continue;
+        if (slot == SIR_GX_WORD) { u32* w = (u32*)(o + off); *w = *w == 0 ? 1 : 0; continue; }
+        if (slot == SIR_GX_BYTES) { for (int k = 0; k < 4; k++) o[off + k] = o[off + k] == 0 ? 1 : 0; continue; }
+        const u32 half = slot == SIR_GX_BYTES_U16 ? 2 : 0, bytes = slot == SIR_GX_BYTES_U16 ? 0 : 2;
+        u16* h = (u16*)(o + off + half); *h = *h == 0 ? 1 : 0;
+        for (u32 k = 0; k < 2; k++) o[off + bytes + k] = o[off + bytes + k] == 0 ? 1 : 0;
+    }
+    fn_8017B9BC(rec, lbl_805FB598, o, NULL);
+}
+
+
+// The game draws a mesh with bones through its skinned pass (fn_80173438's flag: the bone palette): a mesh one of
+// whose batches has vertex groups (+0x1C).
+bool Skinned(const u8* mesh) {
+    for (s32 i = 0; i < *(const s32*)(mesh + 0x6C); i++)
+        if (*(const s32*)(*(const u8* const*)(mesh + 0x74 + i * 8) + 0x1C) > 0) return true;
+    return false;
+}
+
+void Mul34(const f32* a, const f32* b, f32* o) {     // 3x4 matrices (GX rows), o = a * b
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 4; c++) o[r * 4 + c] = a[r * 4] * b[c] + a[r * 4 + 1] * b[4 + c] + a[r * 4 + 2] * b[8 + c];
+        o[r * 4 + 3] += a[r * 4 + 3];
+    }
+}
+
+// Position matrix 0 (and the normal matrix): view x model, as the engine loads them before it draws a mesh. A
+// skinned mesh's list loads its own matrices (indexed XF loads) from what the skinned pass made of the bone
+// palette (fn_801870AC): here every bone is at rest, so `palette` repeats view x model.
+void LoadMatrix(const f32* view, const f32* model) {
+    f32 m[12];
+    Mul34(view, model, m);
+    f32 n[9];
+    for (int r = 0; r < 3; r++) {
+        f32 len = sqrtf(m[r * 4] * m[r * 4] + m[r * 4 + 1] * m[r * 4 + 1] + m[r * 4 + 2] * m[r * 4 + 2]);
+        f32 s = len > 1e-12f ? 1.0f / len : 1.0f;
+        for (int c = 0; c < 3; c++) n[r * 3 + c] = m[r * 4 + c] * s;
+    }
+    XfF(0x000, m, 12);
+    XfF(0x400, n, 9);
+    f32* pal = (f32*)(uintptr_t)kPalette;
+    for (u32 i = 0; i < kPaletteSize / 0x30; i++) memcpy(pal + i * 12, m, sizeof(m));
+    memcpy(lbl_80401000, m, sizeof(m));
+}
+
+// A light of the rig: a colour and a direction it shines from (view space), far away as the engine puts light 4
+// (fn_80181DE0: the direction times 1e19), no attenuation.
+void LoadLight(int i, u32 rgba, const f32* from) {
+    u16 a = (u16)(0x600 + i * 0x10);
+    Xf1((u16)(a + 3), rgba);
+    const f32 att[6] = {1, 0, 0, 1, 0, 0};
+    XfF((u16)(a + 4), att, 6);
+    f32 pos[6] = {from[0] * 1e19f, from[1] * 1e19f, from[2] * 1e19f, -from[0], -from[1], -from[2]};
+    XfF((u16)(a + 0xA), pos, 6);
+}
+
+void Copy(bool clear) {
+    const u32 W = 640, H = 480;
+    Bp(0x49000000u);                                  // the source: the whole frame buffer
+    Bp(0x4A000000u | (W - 1) | ((H - 1) << 10));
+    Bp(0x4B000000u | (0x00F00000u >> 5));
+    Bp(0x4D000000u | (W * 2 / 32));
+    Bp(0x4E000000u | 256);
+    Bp(0x52000000u | (1 << 14) | (clear ? 1 << 11 : 0) | (1 << 9));   // to the display
+}
+
+}  // namespace
+
+static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
+                         std::vector<u32>* rgba, std::string* error);
+// The game's renderer has an overlay of its own (port_overlay.cpp) with its own Dear ImGui context: the tool's is
+// the current one again afterwards.
+bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
+                    std::vector<u32>* rgba, std::string* error) {
+    ImGuiContext* tool = ImGui::GetCurrentContext();
+    bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, rgba, error);
+    ImGui::SetCurrentContext(tool);
+    return ok;
+}
+
+static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
+                         std::vector<u32>* rgba, std::string* error) {
+    if (!Start(error) || !Load(zone, zone, size, z, part, error)) return false;
+    // The camera, as the game's (right-handed, looking down -z; GX rows).
+    f32 eye[3], mid[3], nz, fz;
+    MtOrbit(z, only, cam, eye, mid, &nz, &fz);
+    f32 zx[3] = {eye[0] - mid[0], eye[1] - mid[1], eye[2] - mid[2]};
+    f32 l = sqrtf(zx[0] * zx[0] + zx[1] * zx[1] + zx[2] * zx[2]);
+    for (f32& c : zx) c /= l;
+    f32 xx[3] = {zx[2], 0, -zx[0]};                   // up (0, 1, 0) x z
+    l = sqrtf(xx[0] * xx[0] + xx[2] * xx[2]);
+    if (l < 1e-6f) { xx[0] = 1; xx[2] = 0; l = 1; }
+    xx[0] /= l; xx[2] /= l;
+    f32 yx[3] = {zx[1] * xx[2] - zx[2] * xx[1], zx[2] * xx[0] - zx[0] * xx[2], zx[0] * xx[1] - zx[1] * xx[0]};
+    const f32 view[12] = {xx[0], xx[1], xx[2], -(xx[0] * eye[0] + xx[1] * eye[1] + xx[2] * eye[2]),
+                          yx[0], yx[1], yx[2], -(yx[0] * eye[0] + yx[1] * eye[1] + yx[2] * eye[2]),
+                          zx[0], zx[1], zx[2], -(zx[0] * eye[0] + zx[1] * eye[1] + zx[2] * eye[2])};
+    // The frame: viewport, projection, scissor, pixel engine, clear (the copy clears the frame buffer).
+    const f32 W = 640, H = 480;
+    const f32 vp[6] = {W / 2, -H / 2, 16777215.0f, W / 2 + 342, H / 2 + 342, 16777215.0f};
+    XfF(0x101A, vp, 6);
+    const f32 cot = 1.0f / tanf(0.4f), aspect = (f32)w / (f32)h;
+    const f32 proj[6] = {cot / aspect, 0, cot, 0, -nz / (fz - nz), -(fz * nz) / (fz - nz)};
+    XfF(0x1020, proj, 6);
+    Xf1(0x1026, 0);
+    Bp(0x20000000u | 342 | (342 << 12));
+    Bp(0x21000000u | (342 + 479) | ((342 + 639) << 12));   // bottom, right
+    Bp(0x59000000u | 171 | (171 << 10));
+    Bp(0x4F000000u | 0x1C);                           // clear colour (a, r), (g, b): the tool's dark grey
+    Bp(0x50000000u | (0x1E << 8) | 0x24);
+    Bp(0x51000000u | 0xFFFFFF);
+    Copy(true);
+    Cp(0x30, 0); Cp(0x40, 0);
+    Xf1(0x1018, 0); Xf1(0x1019, 0);
+    // The light rig, in view space.
+    const f32 key[3] = {-0.45f, 0.65f, 0.6f}, fill[3] = {0.7f, 0.1f, 0.7f}, back[3] = {0.0f, 0.3f, -1.0f};
+    f32 kv[3], fv[3], bv[3];
+    for (int r = 0; r < 3; r++) {
+        kv[r] = view[r * 4] * key[0] + view[r * 4 + 1] * key[1] + view[r * 4 + 2] * key[2];
+        fv[r] = view[r * 4] * fill[0] + view[r * 4 + 1] * fill[1] + view[r * 4 + 2] * fill[2];
+        bv[r] = view[r * 4] * back[0] + view[r * 4 + 1] * back[1] + view[r * 4 + 2] * back[2];
+    }
+    for (f32* v : {kv, fv, bv}) { f32 s = 1.0f / sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); v[0] *= s; v[1] *= s; v[2] *= s; }
+    LoadLight(0, 0xFFF4E8FFu, kv);
+    LoadLight(1, 0x707C90FFu, fv);
+    LoadLight(2, 0x404040FFu, bv);
+    LoadLight(3, 0x000000FFu, bv);
+    LoadLight(4, 0xFFF4E8FFu, kv);
+    GXFlush();
+    // The draws: per material pass, every item's mesh (with its matrix and its block of draw values), then the
+    // meshes no item uses, at the origin. One batch alone: the mesh part that holds it.
+    const u8* base = (const u8*)(uintptr_t)z.base;
+    struct Draw { const u8* mesh; f32 model[12]; u8 buf[0x80]; bool skinned; };
+    std::vector<Draw> draws;
+    auto values = [](Draw& d, const u8* item) {   // the block fn_80173438 hands the material functions (item +0x3C)
+        memset(d.buf, 0, sizeof(d.buf));
+        if (item) memcpy(d.buf, item + 0x3C, 0x74);
+        for (int k = 0; k < 8; k++) if (RdF(d.buf + k * 4) == 0.0f) { f32 one = 1.0f; memcpy(d.buf + k * 4, &one, 4); }
+        if (!item) memset(d.buf + 0x60, 0, 8);
+    };
+    const f32 ident[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+    if (only < 0) {
+        for (u32 it : z.itemAt) {
+            const u8* item = base + it;
+            Draw d;
+            d.mesh = *(const u8* const*)(item + 0x10);
+            const f32* r = *(const f32* const*)(item + 0x04);
+            f32 s = RdF(d.mesh + 0x54);
+            if (!(s > 0 && s < 1000)) s = 1;
+            for (int i = 0; i < 3; i++) { d.model[i * 4] = r[i] * s; d.model[i * 4 + 1] = r[3 + i] * s; d.model[i * 4 + 2] = r[6 + i] * s; d.model[i * 4 + 3] = r[9 + i]; }
+            values(d, item);
+            d.skinned = Skinned(d.mesh);
+            draws.push_back(d);
+        }
+        for (size_t i = 0; i < z.meshAt.size(); i++) {
+            if (z.meshPlaced[i]) continue;
+            Draw d;
+            d.mesh = base + z.meshAt[i];
+            memcpy(d.model, ident, sizeof(ident));
+            values(d, NULL);
+            d.skinned = Skinned(d.mesh);
+            draws.push_back(d);
+        }
+    }
+    // One batch alone: a mesh of one part {material, batch} of our own, as the zone's meshes are laid out.
+    static u8 one[0x80];
+    if (only >= 0 && only < (int)z.batches.size()) {
+        const MtBatch& b = z.batches[z.batches[only].light >= 0 ? z.batches[only].parent : only];
+        if (b.material == ~0u) { *error = "this batch has no material"; return false; }
+        memset(one, 0, sizeof(one));
+        *(u32*)(one + 0x6C) = 1;
+        *(const u8**)(one + 0x70) = base + b.material;
+        *(const u8**)(one + 0x74) = base + b.batch;
+        f32 s = 1;
+        memcpy(one + 0x54, &s, 4);
+        Draw d;
+        d.mesh = one;
+        memcpy(d.model, ident, sizeof(ident));
+        values(d, NULL);
+        d.skinned = Skinned(d.mesh);
+        draws.push_back(d);
+    }
+    for (s32 pass = 0; pass < 4; pass++) {
+        SendPassState(pass);
+        for (Draw& d : draws) {
+            LoadMatrix(view, d.model);
+            lbl_805FB4C4 = 0;                         // the skinned pass's arena: fresh for each mesh
+            lbl_805FB4CC = (s32)kScratchSize;
+            lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
+            fn_80173438((u8*)d.mesh, pass, d.skinned ? (s32)kPalette : 0, d.buf);
+            GXFlush();
+        }
+    }
+    Copy(false);
+    GXFlush();
+    rgba->assign((size_t)w * h, 0);
+    if (!PortGfxThumbnail(w, h, (u8*)rgba->data())) { *error = "the renderer showed no picture"; return false; }
+    return true;
+}
+#endif
