@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-29",
+   "time": "17:11",
+   "text": "In the castle, pointing at the professor now selects him where he stands (his position was read in the Wii's byte order, so the click area sat elsewhere, in 4:3 and widescreen alike). Aiming into the 3D picture, like the Weld-O-Tron's welding gun, no longer moves too far sideways in widescreen."
+  },
+  {
+   "date": "2026-11-29",
    "time": "13:51",
    "text": "After Leo's sub-quest, walking back to your landing spot in Cobbleshire returns you to the castle's Command Room, with the C-Clamp recipe in hand. The playthrough test covers 54 stages; the C-Clamp experiment is next."
   },
