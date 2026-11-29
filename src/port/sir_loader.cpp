@@ -1588,6 +1588,8 @@ static const SirField kEntityFields[] = {
     { 0x084, SIR_PTR, 1 },    // code: a table fn_801B6AD4 searches (the table itself is not converted)
     { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (fn_8006AADC); for every type the camera's sensor radius (fn_800DECD8
                               //       passes the camera target's +0x14 to the volume test: unconverted it made every camera volume apply)
+    { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (fn_80125970) aims at the Mechanist's +0x18..+0x20.
+                              //       Unconverted it read as the origin and his Talk box sat in the middle of the Grand Hall
     { 0x08C, SIR_PTR, 2 },    // code: part container (fn_8012F6B0), sub-object (fn_8012F8B8)
     { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (fn_801EC080; fn_801B4334 clears it),
     { 0x098, SIR_PTR, 1 },    //       the attach points (kAttachPointFields)

@@ -58,6 +58,8 @@ extern f32 lbl_80346CB0[];       // f32 table indexed by RaySceneTest
 extern f32 lbl_805FB168;         // mutable float global
 extern void* lbl_805FBBAC;       // voice SFX handle
 
+extern "C" f32 PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
+
 extern "C" {
 
 // 0x801DA788
@@ -89,6 +91,7 @@ s32 fn_8002917C(void) {
 void fn_8007B9E4(f32* arg0, u8* arg1, u8* arg2) {
     f32 x = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1093);
     f32 y = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1094);
+    x *= PortPointer3DScale();   // PC port: the pointer's x as on the 3D picture (widescreen narrows only the 2D layer)
     if (x < -0.7f) {
         x = -0.7f;
     }
