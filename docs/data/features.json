@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-11-29",
+   "time": "13:51",
+   "text": "After Leo's sub-quest, walking back to your landing spot in Cobbleshire returns you to the castle's Command Room, with the C-Clamp recipe in hand. The playthrough test covers 54 stages; the C-Clamp experiment is next."
+  },
+  {
    "date": "2026-11-28",
    "time": "22:07",
    "text": "Black hole head mod: I.G.O.R. now shows its attack names and its own icon (drawn by the project lead), the projector sits on the neck without poking into the chest, and the whole mod builds with one command into build/pc/mods. Mods can now give their parts their own icons."
