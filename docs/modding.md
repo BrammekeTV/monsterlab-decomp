@@ -288,6 +288,7 @@ paint program saving a picture, a build script) it reads the mods again, and the
 | `patches/*.json`: table values, a part's stats, names and attacks, new parts | at once |
 | `textures/` | at once |
 | `data/strings.json` | at once, for text drawn from then on |
+| `levels/` | the next time the level is loaded |
 | `files/` | when the game next opens the file (a level change; a restart for the files read at the start) |
 | `parts/*.part` (models), `icons/` | after a restart |
 
@@ -295,6 +296,25 @@ The tables are patched again from the disc's values, and only what differs from 
 running game's tables, so what the game has changed in them itself stays. A part or monster the game has already
 built may keep its old numbers until it is built again (the next battle, or opening the screen again). The Mods
 page of the settings screen has a **Reload mods** button that does the same. `python tools/reload_test.py` checks it.
+
+## Moving things in a level
+
+`mods\<mod name>\levels\<level file>.json` (for example `levels\castle_sea.sir.json`) moves, turns and scales
+objects of a level. The mod tool writes it: open a level file, pick one of its zones, and on the **Objects** tab pick
+an object, change **move**, **turn** (degrees) or **scale**, and **Save**.
+
+```json
+{"objects": [
+  {"zone": 1, "at": "0x545B90", "pos": [0, 1.2, 0], "turn": [0, 0, 0], "scale": 1, "was": [0, 0, 0]}
+]}
+```
+
+`at` is where the object's matrix lies in the zone, `was` the position the disc has there (an entry that does not fit
+is left out, with a line in the log), `pos` the new position; `turn` and `scale` change the disc's own axes. The game
+writes these into the zone's data when it reads it, so a change shows **the next time the level is loaded**. Where
+mods change the same object the later one in the load order wins. An object here is one of the zone's scene items:
+some are placed again every frame by the game (characters, animated and scripted things), and those do not stay
+where the file puts them. Not yet: adding, copying or removing objects, lights, cameras, triggers and paths.
 
 ## Load order, switching mods on and off
 

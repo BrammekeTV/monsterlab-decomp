@@ -435,6 +435,8 @@ void Copy(bool clear) {
 
 static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
                          const u8* room, std::vector<u32>* rgba, std::string* error);
+void MtGameViewForget(void) { sLoadedKey = NULL; }
+
 // The game's renderer has an overlay of its own (port_overlay.cpp) with its own Dear ImGui context: the tool's is
 // the current one again afterwards.
 bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,

@@ -47,6 +47,7 @@ struct MtZone {
     std::vector<MtDraw> draws; // the whole zone: every batch where its scene items put it
     u32 items = 0;            // scene items found
     std::vector<u32> itemAt;  // their offsets (the game's view draws these, port_modtool_game.cpp)
+    std::vector<f32> itemBox; // per item: the box of what it places, lo x y z, hi x y z
     std::vector<u32> meshAt;  // offsets of the meshes the items use and of those no item uses
     std::vector<bool> meshPlaced;   // per meshAt: an item draws it
     std::vector<std::pair<f32, f32>> lightScroll;   // per MtLight: turns of the picture per second
@@ -67,7 +68,8 @@ MtView* MtViewCreate(ID3D11Device* dev);
 void    MtViewDestroy(MtView* v);
 struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = true, wire = false; f32 time = 0;
                   bool game = true; bool room = true; bool glow = true;
-                  int anim = -1; f32 animTime = 0; bool play = false; };   // anim: index into MtZone::anims; -1: the bind pose   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view
+                  int anim = -1; f32 animTime = 0; bool play = false;
+                  f32 pivot[3] = {0, 0, 0}; f32 pivotRadius = 0; };   // a radius > 0: turn around pivot (the level editor)   // anim: index into MtZone::anims; -1: the bind pose   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view
 // The orbit camera's eye, the point it looks at and the near and far planes, around the box of what is shown.
 void MtOrbit(const MtZone& z, int only, const MtCamera& cam, f32* eye, f32* mid, f32* nearZ, f32* farZ);
 // An RGBA8 picture (the game view's) as a picture the tool shows.
@@ -84,6 +86,17 @@ bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, 
 ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const void* key, const u8* zone, u32 size, const MtZone& z,
                                      int only, u32 w, u32 h, const MtCamera& cam);
 
+
+// The game view and the flat view keep a zone they have seen: forget it after its bytes changed.
+void MtViewForget(MtView* v);
+void MtGameViewForget(void);
+
+// ---- the level editor (port_modtool_level.cpp) ----
+// A zone of a level file is shown: the bytes to show, with the mod's edits (`pick`: an object to select at first).
+const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32 size, const MtZone& z, int pick);
+bool MtLevelChanged(void);                   // the bytes changed since the last call
+void MtLevelPanel(MtCamera* cam);
+bool MtLevelMarker(const MtZone& z, f32* pos);   // the middle of the picked object, as the shown zone has it
 
 // ---- the part editor (port_modtool_parts.cpp) ----
 #include "port/sir_loader.h"

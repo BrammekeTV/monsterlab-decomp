@@ -373,6 +373,7 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         for (f32 x : r) sane = sane && x == x && x > -1e6f && x < 1e6f;
         if (!sane) continue;
         u32 n = Be32(z + m + 0x6C);
+        const size_t firstVert = out->verts.size();
         for (u32 k = 0; k < n; k++) {
             size_t bi = batchIndex[Be32(z + m + 0x74 + 8 * k) - out->base];
             const MtBatch& b = out->batches[bi];
@@ -408,6 +409,14 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         }
         out->items++;
         out->itemAt.push_back(item);
+        f32 box[6] = {1e30f, 1e30f, 1e30f, -1e30f, -1e30f, -1e30f};
+        for (size_t j = firstVert; j < out->verts.size(); j++)
+            for (int k = 0; k < 3; k++) {
+                const f32 c = out->verts[j].p[k];
+                if (c < box[k]) box[k] = c;
+                if (c > box[k + 3]) box[k + 3] = c;
+            }
+        out->itemBox.insert(out->itemBox.end(), box, box + 6);
         for (size_t k = 0; k < out->meshAt.size(); k++) if (out->meshAt[k] == m) out->meshPlaced[k] = true;
     }
     ScanAnims(z, size, out);
@@ -529,12 +538,15 @@ void MtOrbit(const MtZone& zn, int only, const MtCamera& cam, f32* eye, f32* mid
     for (int k = 0; k < 3; k++) { mid[k] = (lo[k] + hi[k]) * 0.5f; r += (hi[k] - lo[k]) * (hi[k] - lo[k]); }
     r = sqrtf(r) * 0.5f;
     if (!(r >= 1e-4f)) { r = 1; mid[0] = mid[1] = mid[2] = 0; }
+    const f32 whole = r;
+    if (cam.pivotRadius > 0) { r = cam.pivotRadius; for (int k = 0; k < 3; k++) mid[k] = cam.pivot[k]; }
     f32 d = r * cam.dist;
     eye[0] = mid[0] + d * cosf(cam.pitch) * sinf(cam.yaw);
     eye[1] = mid[1] + d * sinf(cam.pitch);
     eye[2] = mid[2] + d * cosf(cam.pitch) * cosf(cam.yaw);
     *nearZ = d - r * 1.5f > r * 0.01f ? d - r * 1.5f : r * 0.01f;
-    *farZ = d + r * 1.5f;
+    *farZ = d + (cam.pivotRadius > 0 ? whole * 3.0f : r * 1.5f);
+    if (cam.pivotRadius > 0) *nearZ = r * 0.05f;
 }
 
 ID3D11ShaderResourceView* MtViewUpload(MtView* v, ID3D11DeviceContext* ctx, const u32* rgba, u32 w, u32 h) {
@@ -638,6 +650,8 @@ static ID3D11ShaderResourceView* Picture(MtView* v, const u8* z, u32 size, const
     v->textures[b.texture] = srv;
     return srv;
 }
+
+void MtViewForget(MtView* v) { if (v) v->vbKey = NULL; }
 
 ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const void* key, const u8* z, u32 size, const MtZone& zn,
                                      int only, u32 w, u32 h, const MtCamera& cam) {
