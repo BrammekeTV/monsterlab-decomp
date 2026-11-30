@@ -31,13 +31,6 @@ u32 Is_DSBuild(void) {
     return (u32)(0);
 }
 
-// 0x80221E90
-BOOL GetGameProgressMarker(void) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    s32 t1 = *(s32*)(t0 + 280);
-    return (BOOL)(t1);
-}
-
 // 0x80221E9C
 void SetGameProgressMarker(BOOL a3) {
     u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);

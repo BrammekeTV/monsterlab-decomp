@@ -12,20 +12,6 @@ BOOL GetNumPropStates(u32 a3) {
     return (BOOL)(t0);
 }
 
-// 0x8006BB24
-BOOL GetPropCurrentState(u32 a3) {
-    u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
-    u8 t1 = *(u8*)(t0 + 53);
-    return (BOOL)(t1);
-}
-
-// 0x8006BB30
-BOOL GetPropPreviousState(u32 a3) {
-    u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
-    u8 t1 = *(u8*)(t0 + 54);
-    return (BOOL)(t1);
-}
-
 // 0x8006CC7C
 void PropSetAnimUpdate(u32 a3, u32 a4) {
     if (a4 == 0) {

@@ -133,13 +133,6 @@ void SetEntityHealth(void* a3, f32 f1) {
     *(f32*)(t0 + 36) = (f32)(f1);
 }
 
-// 0x800E8430
-f32 GetEntityHealth(void* a3) {
-    u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
-    f32 t1 = *(f32*)(t0 + 36);
-    return (f32)(t1);
-}
-
 // 0x800E843C
 void SetEntityMaxHealth(void* a3, f32 f1) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
@@ -987,34 +980,6 @@ void SetSpecialGameEvent(u32 a3) {
     fn_800E69EC((s32)((u32)(1)));
 }
 
-// 0x800FAB38
-BOOL GetOptionsMusicVolume(void) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    u16 t1 = *(u16*)(t0 + 2326);
-    return (BOOL)(t1);
-}
-
-// 0x800FACB4
-BOOL GetOptionsSfxVolume(void) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    u16 t1 = *(u16*)(t0 + 2324);
-    return (BOOL)(t1);
-}
-
-// 0x800FAE68
-BOOL GetOptionsVoiceVolume(void) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    u16 t1 = *(u16*)(t0 + 2328);
-    return (BOOL)(t1);
-}
-
-// 0x800FB24C
-BOOL GetOptionsBrightness(void) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    u16 t1 = *(u16*)(t0 + 2330);
-    return (BOOL)(t1);
-}
-
 // 0x800FB410
 void SetOptionsRumble(u32 a3) {
     u32 t0 = (u32)(uintptr_t)(a3) & 0xffu;
@@ -1023,13 +988,6 @@ void SetOptionsRumble(u32 a3) {
     u32 t3 = (u32)(t2) | (u32)(t0);
     u32 t4 = (((u32)(t3) << 1) | ((u32)(t3) >> 31)) & 0x1u;
     *(u8*)(t1 + 2332) = (u8)((u32)(t4));
-}
-
-// 0x800FB42C
-u32 GetOptionsRumble(void) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    u8 t1 = *(u8*)(t0 + 2332);
-    return (u32)(t1);
 }
 
 // 0x800FB468

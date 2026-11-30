@@ -14,14 +14,6 @@ s32 RunIngredientsSelection(void) {
     return (s32)(1);
 }
 
-// 0x800747E4
-s32 StringHashValid(u32 a3) {
-    u32 t0 = 0u - (u32)(uintptr_t)(a3);
-    u32 t1 = (u32)(t0) | (u32)(uintptr_t)(a3);
-    u32 t2 = (((u32)(t1) << 1) | ((u32)(t1) >> 31)) & 0x1u;
-    return (s32)(t2);
-}
-
 // 0x80074984
 void LoadExperimentUI(s32 a3) {
     u32 t0 = (u32)(0xf6120000) - 2250u;
