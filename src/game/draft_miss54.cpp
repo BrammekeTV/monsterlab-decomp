@@ -76,7 +76,7 @@ extern u8 lbl_80347D88[];               // 0x80347D88 (s32 table of prop states)
 u8* fn_80081A34(void);                   // 0x80081A34
 extern f32 lbl_803464E4[];              // 0x803464E4
 void* fn_801B50FC(u8* p);               // 0x801B50FC
-s32 fn_8008E5E0(u8* p, s32 a);          // 0x8008E5E0
+void fn_8008E5E0(u8* p, s32 a);            // 0x8008E5E0
 s32 fn_8008D234(u8* h, f32 a, f32 b);   // 0x8008D234
 s32 fn_8008D194(u8* h, u8* owner, f32 a, f32 b);   // 0x8008D194
 struct Locator;
