@@ -465,7 +465,23 @@ STAGES = [
            call("StartQuest", 151550), call("StopConversation", 151800)],
           press=("UP@143300-143400", "LEFT@143700-143800", "A@145550", "A@148050-150600/150", "A@151550", "A@151800"),
           pointer=("1200,594@151510",)),
-    # Later stages go here (a deadline after 152500, frames counted from the run's start).
+    # The Mayor's quest: monsters in the town (its counter, top left, 0/3). UP to the town gate, RIGHT: one meets the
+    # walk on the next node. (The A presses on the Mayor's node after his talk do nothing; they were in the run.)
+    Stage("mob1", "through the town gate: the first of the Mayor's monsters, the arena", 156000,
+          [state("right of the town gate", r"map node 1129971232 ", 155300), level("village_arena", 155300),
+           state("battle round 1", r"battle phase \d+ round 1 ", 155300)],
+          press=("A@151950-153600/150", "UP@154550-154650", "RIGHT@155300-155400")),
+    # Won in round 12 (A on the first attack, the stick up); the A presses before 158000 were not there.
+    Stage("mobwon1", "the first town monster beaten, Victory screen", 165000,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 160000), call("SetUpCombatResultsScreen", 160000)],
+          press=("A@158050-163900/150", "A@164050-170900/150")
+                + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(158100, 162901, 1200))
+                + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(164100, 170101, 1200)),
+          pointer=("1380,720@158010", "1380,720@164010")),
+    Stage("mobcount1", "results, Combat Awards, back in town: the quest counter 1/3", 172500,
+          [call("SetUpCombatRewardsScreen", 171000), call("ExplorationInit", 171400), call("QuestCounterUpdateNumber", 171400)],
+          press=("A@171050", "A@171400"), pointer=("1431,939@171010", "1350,855@171350")),
+    # Later stages go here (a deadline after 172500, frames counted from the run's start).
 ]
 
 
