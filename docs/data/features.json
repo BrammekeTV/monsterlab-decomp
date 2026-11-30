@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "23:41",
+   "text": "Fixed our decompiled code in 19 places where a float was turned into a whole number: like the original, a negative value now becomes 0 instead of wrapping into a huge number. This affects things like reward points, hit strength, sound variants and timers (PR #351)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "23:25",
    "text": "Fixed our decompiled experiment timer: a negative elapsed time now counts as zero, as in the original, instead of wrapping around into a huge best time. The comparison test now runs 800 functions with no mismatches or crashes left (PR #350)."
   },
