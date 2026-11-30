@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-11-30",
+   "time": "16:03",
+   "text": "The mod tool's 3D view now draws models through the game's own engine and renderer, with the game's textures, materials, lighting and Monster Constructor exposure, so parts and mod parts like the black hole head look the way they do in the game. A plain debug view is still a toggle away."
+  },
+  {
    "date": "2026-11-29",
    "time": "17:11",
    "text": "In the castle, pointing at the professor now selects him where he stands (his position was read in the Wii's byte order, so the click area sat elsewhere, in 4:3 and widescreen alike). Aiming into the 3D picture, like the Weld-O-Tron's welding gun, no longer moves too far sideways in widescreen."
