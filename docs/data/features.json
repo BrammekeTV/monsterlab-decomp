@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "23:25",
+   "text": "Fixed our decompiled experiment timer: a negative elapsed time now counts as zero, as in the original, instead of wrapping around into a huge best time. The comparison test now runs 800 functions with no mismatches or crashes left (PR #350)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "23:12",
    "text": "30 more small game functions hand-decompiled, all checked against the original (about 76.6%, PR #349)."
   },
