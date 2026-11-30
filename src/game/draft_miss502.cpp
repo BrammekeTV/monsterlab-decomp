@@ -202,9 +202,11 @@ void fn_800694A8(u8* arg0, s8 arg1) {
 
 // 0x8006FC88
 // Advances the two animation timers at +0x74 and +0x78 through the vtable at +4, runs fn_80070FD8,
-// then adds the frame delta to the accumulator at +0x88.
+// then adds the frame delta to the accumulator at +0x88. Slot 0x58 is the experiment's own update: the asm
+// calls it with the frame delta still in f1 (the Robo-Evolver's fn_80090040 counts its round timer with it).
+typedef void (*VoidF32Fn1)(u8*, f32);
 void fn_8006FC88(u8* arg0, f32 farg0) {
-    (*(VoidFn1*)(*(u8**)(arg0 + 0x4) + 0x58))(arg0);
+    (*(VoidF32Fn1*)(*(u8**)(arg0 + 0x4) + 0x58))(arg0, farg0);
     f32 d = (*(F32Fn1*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     *(f32*)(arg0 + 0x74) = *(f32*)(arg0 + 0x74) + d;
     *(f32*)(arg0 + 0x78) = *(f32*)(arg0 + 0x78) + lbl_805FD5F0;
