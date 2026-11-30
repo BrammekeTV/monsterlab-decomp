@@ -384,7 +384,17 @@ STAGES = [
           [level("castle_mechlab", 103100), call("StartConversationID", 103200), call("AddJournalEntry", 104100),
            call("StopConversation", 104300), call("StartIngredientsSelection", 104400), call("InitLabBooks", 104400)],
           press=("A@103100", "A@103400-104350/150"), pointer=("534,750@103000", "960,1020@103200")),
-    # Later stages go here (a deadline after 104700, frames counted from the run's start).
+    # That I.G.O.R. page belongs to the Robo-Evolver (the Mechanical Head experiment; no recipe for it yet: Leo's C-Clamp
+    # is an arm, kind 4). Back out, click the Robo-Evolver (the machine on the left), pick the Floodlight and the Bent
+    # Screw, confirm: the experiment's level loads and its instructions open.
+    Stage("robo", "the Robo-Evolver: Floodlight + Bent Screw, the experiment's level and instructions", 107000,
+          [call("StartIngredientsSelection", 105000), call("SelectKeyIngredient", 105300), call("SelectSecondaryIngredient", 105800),
+           call("ConfirmIngredientSelection", 106300), call("EndIngredientsSelection", 106300), level("castle_robot_evolution", 106400),
+           call("LoadExperimentUI", 106400)],
+          press=("A@104600", "A@105000", "A@105400", "A@105650", "A@105900", "A@106150", "A@106400"),
+          pointer=("525,939@104500", "240,660@104900", "591,615@105300", "870,480@105550", "900,615@105800",
+                   "681,480@106050", "1305,921@106300")),
+    # Later stages go here (a deadline after 107000, frames counted from the run's start).
 ]
 
 
