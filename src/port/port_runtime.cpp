@@ -380,6 +380,7 @@ static void PortCursorTrueScale(void) {
 void PortFrameDone(void) {
     PortCursorTrueScale();
     PortModPatchFrame();
+    PortModReloadFrame();
     PortModPartsFrame();
     PortModGrantFrame();
     if (sFrames == 1 && getenv("PORT_SCRIPT_TRACE")) InstallScriptTrace();

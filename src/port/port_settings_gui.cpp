@@ -11,6 +11,7 @@
 #include "imgui.h"
 #include "port/port.h"
 #include "port/port_input.h"
+#include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
 #include "port/port_stateslots.h"
@@ -109,7 +110,7 @@ static void PageMods(void) {
     ImGui::PopTextWrapPos();
     PageDump();
     ImGui::Separator();
-    if (ImGui::Button("Look again")) { PortModsScan(); PortGfxApplySettings(); }
+    if (ImGui::Button("Reload mods")) PortModReloadRequest();
     ImGui::SameLine();
     ImGui::TextDisabled("A mod lower in the list wins over the ones above it.");
     if (!gPortModCount) { ImGui::Spacing(); ImGui::TextDisabled("No mods. Put a mod's folder into the mods folder (docs/modding.md)."); return; }

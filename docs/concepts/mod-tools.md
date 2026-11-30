@@ -142,7 +142,8 @@ parts the mods' `patches/*.json` add and edits one: the name per tier, a descrip
 the game has none to show), the strength of each tier with the rank it asks for, health, discipline and the two
 attacks (which attack of the game each plays like, its own name, damage, defence, energy cost). Values the patch
 does not set are shown from the copied row of the player's disc. **Save** rewrites that patch file, keeping what
-the editor does not know, and sets `data.edited` so a mod's build script leaves the file alone; restart the game
+the editor does not know, and sets `data.edited` so a mod's build script leaves the file alone; a running game takes it up at once (hot reload, docs/modding.md);
+no restart
 to see it. Not yet: adding a part, enhancement and ingredient columns, an attack's targets.
 
 ## Editing and saving as a mod (step 4)

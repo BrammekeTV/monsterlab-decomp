@@ -425,7 +425,7 @@ void MtPartEditorDraw(void) {
         if (ImGui::Button("Save")) {
             // Marks the file as hand-edited, so a mod's build script leaves it alone.
             parts[sEd.part].Put("data", 'o').SetInt("edited", 1);
-            if (Save(p)) { sEd.dirty = false; sEd.status = "Saved. Restart the game to see it."; }
+            if (Save(p)) { sEd.dirty = false; sEd.status = "Saved. A running game takes it up at once."; }
             else sEd.status = "Cannot write " + p.path;
         }
         ImGui::SameLine();

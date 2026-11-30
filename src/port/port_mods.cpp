@@ -130,7 +130,7 @@ static void Look(PortMod* m, BOOL* enabled) {
     m->fileCount = (u32)snprintf(dir, sizeof(dir), "%s\\%s\\files", PortModsDir(), m->name) < sizeof(dir) ? WalkTree(NULL, dir, "") : 0;
 }
 
-void PortModsScan(void) {
+void PortModsScan(BOOL textures) {
     for (int i = 0; i < gPortModCount; i++) {
         PortMod* m = &gPortMods[i];
         m->present = FALSE;
@@ -143,7 +143,7 @@ void PortModsScan(void) {
     snprintf(pattern, sizeof(pattern), "%s\\*", PortModsDir());
     WIN32_FIND_DATAA fd;
     HANDLE h = FindFirstFileA(pattern, &fd);
-    if (h == INVALID_HANDLE_VALUE) { PortModsRefreshTextures(); return; }
+    if (h == INVALID_HANDLE_VALUE) { if (textures) PortModsRefreshTextures(); return; }
     std::vector<PortMod> added;                  // folders the list does not have yet
     do {
         if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !GoodName(fd.cFileName)) continue;
@@ -169,7 +169,7 @@ void PortModsScan(void) {
         gPortMods[at] = fresh;
         gPortModCount++;
     }
-    PortModsRefreshTextures();
+    if (textures) PortModsRefreshTextures();
 }
 
 BOOL PortModsNoteOverride(const char* modName, const char* discPath) {
