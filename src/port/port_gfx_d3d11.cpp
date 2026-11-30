@@ -2581,7 +2581,11 @@ BOOL PortGfxThumbnail(u32 w, u32 h, u8* rgba) {
 static const s32 kFastDrawn = 30;
 static u32 sFastSkipped;
 static BOOL FastDropping(void) { return PortFastActive() && !gPortOptions.fastAll && gPortOptions.fastForward > 0 && PortFrameCount() < gPortOptions.fastForward - kFastDrawn; }
+// --draw-every N: the frames between the drawn ones are not drawn. The game does not read the pictures, so it runs
+// the same; a whole frame is drawn or none of it (the frame count goes up at its end).
+static BOOL SkipFrame(void) { s32 n = gPortOptions.drawEvery; return n != 1 && (n <= 0 || PortFrameCount() % n); }
 static void Draw(const PortGx* g, u32 prim, const PortGxLayout* L, u32 count, const u8* data) {
+    if (SkipFrame()) return;
     if (FastDropping()) { sFastSkipped++; return; }
     std::lock_guard<std::recursive_mutex> lk(sGfxLock);
     s64 t = Ticks();
@@ -2594,6 +2598,7 @@ static void Draw(const PortGx* g, u32 prim, const PortGxLayout* L, u32 count, co
 }
 static void Copy(const PortGx* g, u32 control) {
     std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    if (SkipFrame()) return;
     if (FastDropping()) {                        // nothing was drawn: a copy would only move an old picture
         if ((control & 0x4000) && FastProgress()) PresentOut(TRUE);      // but the window still gets its progress
         return;

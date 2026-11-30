@@ -231,6 +231,7 @@ typedef struct PortOptions {
     BOOL noAudio;             // never open the sound device
     s32  fastForward;         // run the first N presented frames unpaced (--fast-forward N)
     BOOL fastAll;             // never pace (--fast)
+    s32  drawEvery;           // --draw-every N: draw only every Nth frame, 0 none (headless tests; the game runs the same); 1 by default
     const char* perfLog;      // --perf-log FILE: one CSV row per shown frame, summary at the end (port_perf.cpp)
     s32  bench;               // --bench menu (1) | village (2) | battle (3) | castle (4): fixed scenario, 1200 frames measured, then exit
     BOOL toMenu;              // --to-menu: fast-forward to the title, press A, go on to the main menu

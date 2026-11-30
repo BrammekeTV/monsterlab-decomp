@@ -32,6 +32,7 @@ build\pc\monsterlab.exe                        # the launcher (docs/launcher.md)
 | `--wav FILE` | write everything the audio mixer produces to a WAV file (32 kHz stereo); works headless |
 | `--no-audio` | never open the sound device (it is only opened with `--window`) |
 | `--no-movies` | do not play the Bink cutscenes (the game skips them, as it does when a movie cannot be opened) |
+| `--draw-every N` | draw only every Nth frame (whole frames; 0: none, 1: all, the default). The game does not read the pictures, so it runs the same: for headless tests, where software drawing is most of the time. Screenshots and the pictures in a savestate are those of the last drawn frame |
 | `--screenshot FILE` | write the last picture shown as a PNG when the run stops (works without `--window`) |
 | `--shot-at F,F,...` | also write `FILE_<F>.png` (from `--screenshot FILE`) at each of these frames, up to 64: one headless run gives a whole sequence |
 | `--stats` | start with the stats overlay on (top-right; F3 turns it on and off in the window): frames per second, frame time split into game, render and wait, draw calls, GX vertices, frame-buffer copies, textures, audio voices, output size |

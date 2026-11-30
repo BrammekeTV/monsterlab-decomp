@@ -1,6 +1,6 @@
 """Headless playthrough test of the PC port: run it before opening a PR that changes gameplay.
 
-    python tools/playthrough.py [--iso PATH] [--no-build] [--stop-after STAGE] [--seconds N] [--retries N] [--gpu]
+    python tools/playthrough.py [--iso PATH] [--no-build] [--stop-after STAGE] [--seconds N] [--retries N] [--gpu] [--draw]
     python tools/playthrough.py --from STAGE [--stop-after STAGE]      (start at a stage, from a savestate)
     python tools/playthrough.py --refresh                              (one full run that makes the savestates again)
     python tools/playthrough.py --list
@@ -8,8 +8,9 @@
 
 Builds incrementally (tools/build_pc.py), fails at once if a game function is only a link stub,
 then plays one continuous, unpaced run (no window, no sound, no movies, fixed random seed, empty
-save folder) from boot through both village battles to the return to the castle, with scripted --press and
---pointer input. A stage passes when its game-state markers show up in the log (script calls,
+save folder) from boot through the story so far, with scripted --press and
+--pointer input. Only every 100th frame is drawn (--draw draws them all): drawing in software takes most of the
+time and the game does not read the pictures. A stage passes when its game-state markers show up in the log (script calls,
 level loads and PORT_STATE_LOG lines, never pixels) before the stage's deadline frame. The game
 is stopped at the first missed deadline, crash or stall, and as soon as the last marker is seen.
 A stall (hang) fails the test; --retries N repeats a stalled run and names it in the verdict.
@@ -39,6 +40,7 @@ OUT = os.path.join(ROOT, "build", "playthrough")      # the exe copy, its empty 
 EXE = os.path.join(OUT, "ml_playthrough_" + re.sub(r"[^A-Za-z0-9]+", "_", os.path.basename(ROOT))[-24:] + ".exe")
 LOG = os.path.join(OUT, "run.log")
 WIDTH, HEIGHT = 640, 360                              # small: headless runs draw in software (WARP)
+DRAW_EVERY = 100                                      # draw one frame in this many (the renderer still sees every screen)
 STALL = 90                                            # wall seconds without a new frame number
 STATES = os.path.join(PC, "states")                   # savestates of the last run from boot (never committed)
 INDEX = os.path.join(STATES, "index.json")
@@ -494,6 +496,7 @@ class Judge:
         self.missing = list(stages[self.stage].markers)   # the current stage's markers not seen yet
         self.done = list(done)                  # frame at which each passed stage was complete
         self.failed = None
+        self.t0, self.wall = time.time(), {}    # wall seconds from the run's start at which each stage passed
         self.tail = []                          # the last lines that are not script trace
 
     @property
@@ -522,6 +525,7 @@ class Judge:
                 del self.missing[i]
                 break
         if not self.missing:
+            self.wall[self.stage] = time.time() - self.t0
             self.done.append(self.frame)
             self.stage += 1
             if not self.finished:
@@ -534,7 +538,8 @@ class Judge:
             if i < self.skipped:
                 print(f"  (ok)  {st.key:9} frame {self.done[i]:>6}  {st.what}  [in the savestate]")
             elif i < len(self.done):
-                print(f"  PASS  {st.key:9} frame {self.done[i]:>6}  {st.what}")
+                at = f" {self.wall[i]:6.0f}s" if i in self.wall else ""
+                print(f"  PASS  {st.key:9} frame {self.done[i]:>6}{at}  {st.what}")
             elif i == len(self.done):
                 print(f"  FAIL  {st.key:9} {'':12}  {st.what}")
             else:
@@ -652,7 +657,7 @@ def write_index(stages, judge):
                    "done": done, "states": sorted(keep)}, f, indent=1)
 
 
-def run(stages, iso, seconds, gpu=False, start=None):
+def run(stages, iso, seconds, gpu=False, start=None, draw=False):
     """start: (state file, its frame, frames the stages before passed at) to go on from a savestate; None plays from boot
     and writes the savestates."""
     judge = Judge(stages, start[2], start[1]) if start else Judge(stages)
@@ -661,7 +666,8 @@ def run(stages, iso, seconds, gpu=False, start=None):
     shutil.copy2(os.path.join(PC, "monsterlab.exe"), EXE)
     shutil.copy2(os.path.join(PC, "monsterlab.map"), os.path.splitext(EXE)[0] + ".map")   # names in crash reports
     cmd = [EXE, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--no-mods",
-           "--res", f"{WIDTH}x{HEIGHT}", "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
+           "--res", f"{WIDTH}x{HEIGHT}", "--draw-every", "1" if draw else str(DRAW_EVERY),
+           "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
     if start:
         cmd += ["--load-state", start[0]]
     else:
@@ -742,9 +748,10 @@ def main():
     ap.add_argument("--iso", help="disc image or extracted disc (default: orig/RM7P4F or MONSTERLAB_DATA)")
     ap.add_argument("--no-build", action="store_true", help="use the exe in build/pc as it is")
     ap.add_argument("--stop-after", metavar="STAGE", help="end the test after this stage")
-    ap.add_argument("--seconds", type=int, default=4000, help="wall-clock limit of the game run (default 4000; a full run takes about 45 minutes in software)")
+    ap.add_argument("--seconds", type=int, default=4000, help="wall-clock limit of the game run (default 4000; a full run takes about 10 minutes, with --draw hours)")
     ap.add_argument("--retries", type=int, default=0, help="runs to repeat after a stall (default 0; crashes are never retried)")
     ap.add_argument("--gpu", action="store_true", help="draw on the graphics card; only for problems that need it (parallel runs can crash the driver)")
+    ap.add_argument("--draw", action="store_true", help=f"draw every frame, not one in {DRAW_EVERY} (many times slower; for renderer problems)")
     ap.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage from a savestate of the last full run (build/pc/states)")
     ap.add_argument("--refresh", action="store_true", help="play from boot and make the savestates again (what a run without --from does anyway)")
     ap.add_argument("--strict", action="store_true", help="with --from: only a state of this very exe, not of an earlier build with the same layout")
@@ -786,7 +793,7 @@ def main():
                 print(f"PLAYTHROUGH FAIL: {start}")
                 return 1
             print(f"  from the savestate of frame {start[1]} ({os.path.relpath(start[0], ROOT)}; {start[3]})", flush=True)
-    judge, why = run(stages, a.iso, a.seconds, a.gpu, start)
+    judge, why = run(stages, a.iso, a.seconds, a.gpu, start, a.draw)
     note = ""
     for n in range(a.retries):
         if not (why and why.startswith("stalled")):
@@ -795,7 +802,7 @@ def main():
         shutil.copy2(LOG, kept)
         note = f"; NOTE: the first run hung at frame {judge.frame} ({os.path.relpath(kept, ROOT)}), this is a retry"
         print(f"  {why} at frame {judge.frame}; retrying", flush=True)
-        judge, why = run(stages, a.iso, a.seconds, a.gpu, start)
+        judge, why = run(stages, a.iso, a.seconds, a.gpu, start, a.draw)
     code = judge.report(why, time.time() - t0, note)
     if code:
         print(f"    full log: {os.path.relpath(LOG, ROOT)}")
