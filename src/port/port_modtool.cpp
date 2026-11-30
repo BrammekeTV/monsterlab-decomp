@@ -1173,7 +1173,7 @@ void DrawModel(Tool* t) {
     ImGui::EndChild();
     ImGui::SameLine();
     ImGui::BeginGroup();
-    bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game, room = t->cam.room;
+    bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game, room = t->cam.room, glow = t->cam.glow;
     ImGui::Checkbox("as in game", &game);
     if (ImGui::IsItemHovered()) ImGui::SetTooltip("Drawn by the game's own code and renderer (materials, TEV, lighting, your graphics settings).\nOff: the flat debug view.");
     ImGui::SameLine();
@@ -1182,6 +1182,11 @@ void DrawModel(Tool* t) {
         ImGui::Checkbox("room exposure", &room);
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("Brightened as the game brightens the whole picture in the Monster Constructor's dark room.\nOff: the model as drawn (what a bright place shows).");
         ImGui::SameLine();
+        if (room) {
+            ImGui::Checkbox("room glow", &glow);
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("The soft halo of the Monster Constructor's room: the game blends a small, blurred copy of the picture over it.");
+            ImGui::SameLine();
+        }
     }
     if (!game) {
         ImGui::Checkbox("textures", &tex);
@@ -1189,8 +1194,8 @@ void DrawModel(Tool* t) {
         ImGui::Checkbox("wireframe", &wire);
         ImGui::SameLine();
     }
-    if (ImGui::Button("reset view")) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; t->cam = c; }
-    t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room;
+    if (ImGui::Button("reset view")) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; t->cam = c; }
+    t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow;
     ImGui::SameLine();
     ImGui::TextDisabled("  drag to turn, wheel to zoom; drawn without the skeleton");
     ImVec2 avail = ImGui::GetContentRegionAvail();
@@ -1359,6 +1364,7 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
     u32 W = 1600, H = 900;
     Tool t;
     if (getenv("PORT_MODTOOL_FLAT")) t.cam.game = false;   // PORT_MODTOOL_FLAT=1: the model view starts in the flat debug view (comparisons)
+    if (getenv("PORT_MODTOOL_NOGLOW")) t.cam.glow = false;   // =1: "room glow" starts unticked (comparisons)
     sTool = &t;
     DefaultExportDir(&t);
     DictScanDol();

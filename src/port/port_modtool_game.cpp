@@ -14,10 +14,13 @@
 // scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
 // camera from the item's +0xA4, as in the constructor; lights 5-7), every bone of a skinned mesh at rest. The scene's
 // own lights (fn_80185988 picks three per item in a level) are not used.
-// "Room exposure" (on by default): the game passes the whole 3D picture through colour tables that follow how dark
-// the place is, within the level's bounds. The tool builds the tables with the game's code (fn_8015F4CC) from the
-// Monster Constructor's level settings in the player's files, at that room's lower bound, and applies them to the
-// picture. The glow (bloom) is not added.
+// "Room exposure" (on by default): the game's own end of the 3D scene (fn_80150014) over the picture, with the
+// Monster Constructor's picture settings from the player's files, at that room's lower exposure bound:
+//   - "room glow": the room's blur (frame effect level 3, fn_80162E4C): the 80x60 copy of the previous frame,
+//     blurred by the downsampling, blended over the scene at alpha 0.37 (fn_801598AC). The soft halo around bright
+//     things. As in the game it feeds back into itself, so the tool runs a few frames until it is steady;
+//   - the exposure composite (fn_8015A02C): the whole picture through three colour tables that follow how dark the
+//     place is (fn_8015F4CC).
 #ifdef _WIN32
 #include <math.h>
 #include <string.h>
@@ -32,6 +35,8 @@
 #include "port/port_modtool.h"
 #include "port/port_stateslots.h"
 #include "port/sir_loader.h"
+#include "engine/engine.h"
+#include "engine/rend.h"
 #include "revolution.h"
 #include "imgui.h"
 
@@ -43,7 +48,18 @@ void fn_8017ABB8(void* p, s32 idx);                                  // 0x8017AB
 s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
 void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
 void fn_8015F4CC(u8* p);                                              // 0x8015F4CC: the exposure's three colour tables from the settings
-u32* fn_80156F70(s32 table, s32 enable);                              // 0x80156F70: a colour table
+void RendInitTargets(void);                                           // 0x80157668: the targets of the end of the scene
+void fn_80150014(void);                                               // 0x80150014: the end of the 3D scene
+void fn_80150148(void);                                               // 0x80150148: the frame's default GX state
+void fn_80162E4C(u8* mgr, u8* rec);                                   // 0x80162E4C: a blur effect's vertex colours
+void fn_80156F40(s32 layer);                                          // 0x80156F40: a blur layer on
+void fn_80156F58(s32 layer);                                          // 0x80156F58: and off
+extern f32 lbl_805FF2B0;       // 0x805FF2B0: the strength of the level 3 blur (0.37)
+extern s32 lbl_805FB550;       // 0x805FB550: frame buffer width
+extern s32 lbl_805FB554;       // 0x805FB554: and height
+extern s32 lbl_805FB520;       // 0x805FB520: the frame has a scene to end
+extern s32 lbl_8040ADF0[];     // 0x8040ADF0: the images the post-process last loaded (it skips a reload)
+extern s32 lbl_8040AE10[];     // 0x8040AE10
 extern u8 lbl_8040D500[];      // 0x8040D500: the picture settings in use
 extern u8 lbl_80401C30[];      // 0x80401C30 (render targets; the first three words: the colour tables)
 extern u8 lbl_805FB598[];      // 0x805FB598
@@ -95,6 +111,8 @@ std::string sLoadError;
 // At the top of MEM2, where the GX reads it (physical addresses): the skinned pass's output and the rest palette.
 const u32 kScratch = 0x93C00000u, kScratchSize = 0x00200000u;
 const u32 kPalette = 0x93E00000u, kPaletteSize = 0x00030000u;
+// Behind the palette: the targets of the end of the scene (about 1.4 MB).
+const u32 kTargets = 0x93E40000u, kTargetsEnd = 0x94000000u;
 
 void Bp(u32 v) { PortGxWrite8(0x61); PortGxWrite32(v); }
 void Cp(u8 reg, u32 v) { PortGxWrite8(0x08); PortGxWrite8(reg); PortGxWrite32(v); }
@@ -278,18 +296,35 @@ void LoadLight(int i, u32 rgba, const f32* from) {   // `from` need not be unit 
     XfF((u16)(a + 0xA), pos, 6);
 }
 
-// The game's exposure: after the 3D scene the whole picture goes through three colour tables (one per channel), which
-// fn_8015F4CC builds from the level's picture settings (its world header +0x1A80) and the exposure the game measures
-// from the frame, between the level's bounds. A dark room stays at the lower bound: the Monster Constructor's shows a
-// part about 2.5 times as bright as the part is drawn. `room` is those 0xA0 bytes as in the file. The tables are
-// summed as the game's composite does. The game's glow (bloom) around bright things is not added.
-bool Expose(const u8* room, std::vector<u32>* rgba, std::string* error) {
-    for (int i = 0; i < 3; i++) {
-        if (*(void**)(lbl_80401C30 + i * 4)) continue;
-        void* t = PortHostAlloc(0x400);
-        if (!t) { *error = "out of memory"; return false; }
-        *(void**)(lbl_80401C30 + i * 4) = t;
-    }
+// The gRendMem of RendInitTargets: a bump allocator in MEM2, where the GX can read the targets. A gap between
+// them, as the game's heap leaves one: the renderer takes a copy that starts where another ends for its next band.
+u32 sTargetsAt = kTargets;
+void* TargetAlloc(u32 size, u32 align, int, const char*, u32) {
+    const u32 a = align < 32 ? 32 : align, at = (sTargetsAt + a - 1) & ~(a - 1);
+    if (at + size > kTargetsEnd) return NULL;
+    sTargetsAt = at + size + 64;
+    memset((void*)(uintptr_t)at, 0, size);
+    return (void*)(uintptr_t)at;
+}
+
+// The video size and the render targets of the end of the scene, as the boot makes them (640x480).
+void Targets(void) {
+    static bool made;
+    if (made) return;
+    made = true;
+    static EngineMemCallbacks mem;
+    mem.alloc = TargetAlloc;
+    gRendMem = &mem;
+    lbl_805FB550 = 640;
+    lbl_805FB554 = 480;
+    RendInitTargets();
+}
+
+// The picture settings of a level (its world header +0x1A80, `room`: those 0xA0 bytes as in the file), as the game
+// takes them over, and the exposure's colour tables for a dark place: the lower of the level's bounds, which in the
+// Monster Constructor's room shows a part about 2.5 times as bright as the part is drawn.
+void RoomSettings(const u8* room) {
+    Targets();
     u8 host[0xA0];
     memcpy(host, room, 4);                                              // two flag bytes
     for (u32 o = 4; o < sizeof(host); o += 4)
@@ -300,17 +335,36 @@ bool Expose(const u8* room, std::vector<u32>* rgba, std::string* error) {
     *(f32*)(lbl_8040D500 + 0x14C) = *(const f32*)(lbl_8040D500 + 0xBC);   // the lower bound
     *(f32*)(lbl_8040D500 + 0x158) = 0.0f;                               // the gamma tables again
     fn_8015F4CC(lbl_8040D500);
-    const u32* t[3] = {fn_80156F70(0, 0), fn_80156F70(1, 0), fn_80156F70(2, 0)};
-    for (u32& c : *rgba) {
-        const u32 a = t[0][c & 255], b = t[1][(c >> 8) & 255], d = t[2][(c >> 16) & 255];
-        u32 out = 0xFF000000u;
-        for (int s = 0; s < 24; s += 8) {
-            u32 v = ((a >> s) & 255) + ((b >> s) & 255) + ((d >> s) & 255);
-            out |= (v > 255 ? 255 : v) << s;
-        }
-        c = out;
+}
+
+// The end of the game's 3D scene (fn_80150014) over what is in the frame buffer: the blur layers that are on, the
+// copies of the picture (and its quarter, eighth and 48x36 sizes) and the exposure composite. `glow`: the Monster
+// Constructor's blur, the level 3 one, drawn from the last frame's 80x60 copy.
+void EndScene(bool glow) {
+    lbl_805FB4C4 = 0;
+    lbl_805FB4CC = (s32)kScratchSize;
+    lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
+    lbl_805FB520 = 1;
+    fn_80150148();                                     // the state a frame starts with
+    Cp(0x70, 0x41377009); Cp(0x80, 0xC8241209); Cp(0x90, 0x04824120);   // vertex format 0 (RendBeginFrame)
+    Xf1(0x1040, 0x5280); Xf1(0x1050, 0);
+    Cp(0x30, 0x3CF3CF00); Cp(0x40, 0x00F3CF3C);                         // identity texture matrices
+    Xf1(0x1018, 0x3CF3CF00); Xf1(0x1019, 0x00F3CF3C);
+    Xf1(0x1009, 1); Xf1(0x103F, 1);
+    for (int i = 0; i < 8; i++) lbl_8040ADF0[i] = lbl_8040AE10[i] = 0;  // the scene's draws used the samplers
+    for (s32 i = 0; i < 3; i++) fn_80156F58(i);
+    if (glow) {
+        static u8 mgr[0x3620], rec[0xD8];              // what fn_80162E4C reads of the effects and of one effect
+        memset(mgr, 0, sizeof(mgr));
+        *(s32*)(rec + 0x0) = 3;                        // level
+        *(f32*)(rec + 0x4) = lbl_805FF2B0;             // strength
+        *(f32*)(rec + 0xC) = 1.0f;                     // faded in
+        fn_80162E4C(mgr, rec);
+        fn_80156F40(2);
     }
-    return true;
+    lbl_805FB520 = 1;
+    fn_80150014();
+    GXFlush();
 }
 
 void Copy(bool clear) {
@@ -326,20 +380,20 @@ void Copy(bool clear) {
 }  // namespace
 
 static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                         bool dark, std::vector<u32>* rgba, std::string* error);
+                         const u8* room, std::vector<u32>* rgba, std::string* error);
 // The game's renderer has an overlay of its own (port_overlay.cpp) with its own Dear ImGui context: the tool's is
 // the current one again afterwards.
 bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
                     const u8* room, std::vector<u32>* rgba, std::string* error) {
     ImGuiContext* tool = ImGui::GetCurrentContext();
-    bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, room != NULL, rgba, error);
-    if (ok && room) ok = Expose(room, rgba, error);
+    bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, room, rgba, error);
     ImGui::SetCurrentContext(tool);
     return ok;
 }
 
 static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                         bool dark, std::vector<u32>* rgba, std::string* error) {
+                         const u8* room, std::vector<u32>* rgba, std::string* error) {
+    const bool dark = room != NULL;
     if (!Start(error) || !Load(zone, zone, size, z, part, error)) return false;
     // The camera, as the game's (right-handed, looking down -z; GX rows).
     f32 eye[3], mid[3], nz, fz;
@@ -355,7 +409,9 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     const f32 view[12] = {xx[0], xx[1], xx[2], -(xx[0] * eye[0] + xx[1] * eye[1] + xx[2] * eye[2]),
                           yx[0], yx[1], yx[2], -(yx[0] * eye[0] + yx[1] * eye[1] + yx[2] * eye[2]),
                           zx[0], zx[1], zx[2], -(zx[0] * eye[0] + zx[1] * eye[1] + zx[2] * eye[2])};
+    if (room) RoomSettings(room);
     // The frame: viewport, projection, scissor, pixel engine, clear (the copy clears the frame buffer).
+    auto frameStart = [&](void) {
     const f32 W = 640, H = 480;
     const f32 vp[6] = {W / 2, -H / 2, 16777215.0f, W / 2 + 342, H / 2 + 342, 16777215.0f};
     XfF(0x101A, vp, 6);
@@ -389,6 +445,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     }
     lbl_805FB618 = 1;
     GXFlush();
+    };
     // The draws: per material pass, every item's mesh (with its matrix and its block of draw values), then the
     // meshes no item uses, at the origin. One batch alone: the mesh part that holds it.
     const u8* base = (const u8*)(uintptr_t)z.base;
@@ -446,16 +503,24 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         d.skinned = Skinned(d.mesh);
         draws.push_back(d);
     }
-    for (s32 pass = 0; pass < 4; pass++) {
-        SendPassState(pass);
-        for (Draw& d : draws) {
-            LoadMatrix(view, d.model);
-            lbl_805FB4C4 = 0;                         // the skinned pass's arena: fresh for each mesh
-            lbl_805FB4CC = (s32)kScratchSize;
-            lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
-            fn_80173438((u8*)d.mesh, pass, d.skinned ? (s32)kPalette : 0, d.buf);
-            GXFlush();
+    // The room's blur is the last frame's picture, so a glowing frame depends on the ones before it: each takes
+    // over 0.37 of the one before, and after a few the picture is steady.
+    const int frames = room && cam.glow ? 7 : 1;
+    for (int frame = 0; frame < frames; frame++) {
+        SdkDefaults();                                // the end of a scene leaves its own state
+        frameStart();
+        for (s32 pass = 0; pass < 4; pass++) {
+            SendPassState(pass);
+            for (Draw& d : draws) {
+                LoadMatrix(view, d.model);
+                lbl_805FB4C4 = 0;                     // the skinned pass's arena: fresh for each mesh
+                lbl_805FB4CC = (s32)kScratchSize;
+                lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
+                fn_80173438((u8*)d.mesh, pass, d.skinned ? (s32)kPalette : 0, d.buf);
+                GXFlush();
+            }
         }
+        if (room) EndScene(cam.glow);
     }
     Copy(false);
     GXFlush();
