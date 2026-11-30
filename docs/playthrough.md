@@ -114,6 +114,9 @@ load messages, never from pictures.
 | won4 | the patrol battle won in round 14 with A and the stick up (round 2 hung before #335) |
 | awards4 | results, Combat Awards, `ExplorationInit` back on the map |
 | mayor3 | UP, LEFT to the Mayor's node, A talks to him; Yes to dispersing the monsters: `StartQuest` (0/3 on the map) |
+| mob1 | the Mayor's quest (counter 0/3): UP to the town gate, RIGHT; a town monster meets the walk: `village_arena` |
+| mobwon1 | that battle won in round 12 (A on the first attack, the stick up) |
+| mobcount1 | results, Combat Awards, back in town: `QuestCounterUpdateNumber`, 1/3 |
 
 `python tools/playthrough.py --list` prints the markers and deadlines.
 
