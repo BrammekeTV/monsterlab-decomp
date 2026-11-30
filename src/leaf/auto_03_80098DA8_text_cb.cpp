@@ -21,12 +21,6 @@ void* ReactorHeartGetMagnetLight(void* a3) {
     return (void*)(uintptr_t)(t0);
 }
 
-// 0x80099A90
-void ReactorHeartResetTimer(void* a3) {
-    f32 t0 = *(f32*)((u8*)&lbl_805FDC28);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 624) = (f32)(t0);
-}
-
 // 0x80099A9C
 void ReactorHeartUpdateTimer(void* a3) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 624);

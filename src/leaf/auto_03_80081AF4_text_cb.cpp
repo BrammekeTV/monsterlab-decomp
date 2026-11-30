@@ -9,12 +9,6 @@
 extern u8* gWorldState;
 extern "C" void fn_80082474(u8*, s32, f32);
 
-// 0x8008237C
-u32 BrainChunkIsInUse(u32 a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 616);
-    return (u32)(t0);
-}
-
 // 0x8008246C
 s32 BrainChunkGetHitType(u32 a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 696);
@@ -49,10 +43,4 @@ u32 BrainChunkIsOfType(u32 a3, u32 a4) {
     u32 t1 = (u32)(t0) - (u32)(uintptr_t)(a4);
     u32 t2 = (u32)(t1 == 0);
     return (u32)(t2);
-}
-
-// 0x80083660
-u32 BrainChunkGetChunkType(u32 a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 612);
-    return (u32)(t0);
 }

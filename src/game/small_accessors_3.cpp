@@ -8,8 +8,8 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
-extern "C++" u8  lbl_805FB25C[];        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
+extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8  lbl_805FB25C[];        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
 
 // 0x800FAB38
 BOOL GetOptionsMusicVolume(void) {

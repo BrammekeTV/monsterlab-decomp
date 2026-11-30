@@ -80,21 +80,3 @@ void SetMinimumDamage(u32 a3, f32 f1) {
 void SetMinimumHitstun(u32 a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 1588) = (u32)((u32)(uintptr_t)(a4));
 }
-
-// 0x8005C814
-s32 GetLastHitstunTaken(u32 a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 1536);
-    return (s32)(t0);
-}
-
-// 0x8005C81C
-f32 GetLastDamageAmountTaken(u32 a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 1540);
-    return (f32)(t0);
-}
-
-// 0x8005C824
-s32 GetLastDamageTypeTaken(u32 a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 1544);
-    return (s32)(t0);
-}

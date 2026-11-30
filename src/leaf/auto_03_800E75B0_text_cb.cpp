@@ -127,12 +127,6 @@ void Pause(void) {
 void Unpause(void) {
 }
 
-// 0x800E8424
-void SetEntityHealth(void* a3, f32 f1) {
-    u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
-    *(f32*)(t0 + 36) = (f32)(f1);
-}
-
 // 0x800E843C
 void SetEntityMaxHealth(void* a3, f32 f1) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
@@ -229,12 +223,6 @@ void StopVoiceSFX(u32 a3) {
 
 // 0x800E9658
 void PrintTest(void) {
-}
-
-// 0x800E965C
-s32 GetCurrentController(void) {
-    s32 t0 = *(s32*)((u8*)&lbl_803C4298 + 56);
-    return (s32)(t0);
 }
 
 // 0x800E96A0
@@ -395,12 +383,6 @@ void PlayerClearOverrideTarget(void) {
 void PrintText(BOOL a3) {
 }
 
-// 0x800ED3F8
-s32 GetLastRandomZeroToMax(void) {
-    s32 t0 = *(s32*)((u8*)&lbl_805FB1E8);
-    return (s32)(t0);
-}
-
 // 0x800ED58C
 void PlayAnimUB(u32 a3, u32 a4, u32 a5) {
     if (a3 == 0) {
@@ -548,12 +530,6 @@ s32 StateFinished(void) {
 u32 GetCurrentLevelId(void) {
     u8 t0 = *(u8*)((u8*)&lbl_803C4298 + 28);
     return (u32)(fn_8010720C((u32)((u32)(t0))));
-}
-
-// 0x800F0160
-u32 GetIsPlaytest(void) {
-    s32 t0 = *(s32*)((u8*)&lbl_805FB1F4);
-    return (u32)(t0);
 }
 
 // 0x800F0168
@@ -757,12 +733,6 @@ void prop_selected(void) {
 // 0x800F6064
 void AddCastleCamera(u32 a3, u32 a4) {
     fn_8012636C((u32)((u32)(uintptr_t)(a3)), (u32)((u32)(uintptr_t)(a4)));
-}
-
-// 0x800F656C
-u32 IsCameraMoving(void) {
-    u8 t0 = *(u8*)((u8*)&lbl_805FB1A1);
-    return (u32)(t0);
 }
 
 // 0x800F7634

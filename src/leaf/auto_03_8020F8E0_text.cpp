@@ -424,12 +424,6 @@ extern "C" void fn_8022299C(u8* a3, s32 a4, s32 a5) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 1704) = (u32)((u32)(uintptr_t)(a4));
 }
 
-// 0x802233CC
-extern "C" s32 SaveCountBadges(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 288);
-    return (s32)(t0);
-}
-
 // 0x802239C8
 extern "C" s32 fn_802239C8(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 284);
@@ -441,12 +435,6 @@ extern "C" void SaveRewardCombat(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 312) = (u32)((u32)(0));
 }
 
-// 0x80225654
-extern "C" s32 SaveGetNextRegion(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 272);
-    return (s32)(t0);
-}
-
 // 0x8022565C
 extern "C" void SaveSetNextRegion(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 272) = (u32)((u32)(uintptr_t)(a4));
@@ -456,12 +444,6 @@ extern "C" void SaveSetNextRegion(u8* a3, s32 a4) {
 extern "C" void fn_80225C10(u8* a3, s32 a4, s32 a5, s32 a6) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 324) = (u32)((u32)(uintptr_t)(a6));
     *(u32*)(((u8*)(uintptr_t)(a3)) + 320) = (u32)((u32)(uintptr_t)(a5));
-}
-
-// 0x80225F60
-extern "C" u32 SaveIsVerticalSlice(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 2596);
-    return (u8)(t0);
 }
 
 // 0x80225F68
@@ -554,12 +536,6 @@ extern "C" s32 fn_8022B8A0(u8* a3) {
 // 0x8022BDD4
 extern "C" s32 fn_8022BDD4(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2544);
-    return (s32)(t0);
-}
-
-// 0x8022BDDC
-extern "C" s32 SaveGetBestHit(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2548);
     return (s32)(t0);
 }
 

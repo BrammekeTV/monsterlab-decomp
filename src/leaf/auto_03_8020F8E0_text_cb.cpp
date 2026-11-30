@@ -31,12 +31,6 @@ u32 Is_DSBuild(void) {
     return (u32)(0);
 }
 
-// 0x80221E9C
-void SetGameProgressMarker(BOOL a3) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    *(u32*)(t0 + 280) = (u32)((u32)(uintptr_t)(a3));
-}
-
 // 0x80222000
 void SetQuestGiverIcon(u32 a3) {
 }
