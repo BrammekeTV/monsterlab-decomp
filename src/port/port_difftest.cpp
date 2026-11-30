@@ -33,6 +33,8 @@ namespace {
 const u32 kGameLo = 0x80006B40u, kGameHi = 0x8022FEC4u;
 const u32 kSentinel = 0xFFFF0000u;         // the return address of the function under test
 const u32 kPoolBufs = 8, kBufSize = 0x2000, kBufMid = 0x400;
+const u32 kBigSize = 0x40000;              // one large buffer after the small ones: object tables (the object db's table is at +0x13284, its count at +0x2DCD8)
+const u32 kPoolBytes = kPoolBufs * kBufSize + kBigSize;
 const u32 kStackSize = 0x10000;
 const u32 kBudget = 400000;                // instructions per case
 
@@ -50,7 +52,7 @@ std::vector<u8> sDol;                      // main.dol's sections at their addre
 u32 sDolHi;
 u32 sSda2Lo, sSda2Hi;                      // .sdata2
 u32 sR2, sR13;
-u8* sPool; u8* sStack;                     // sandbox: kPoolBufs buffers, the interpreter's stack
+u8* sPool; u8* sStack;                     // sandbox: kPoolBufs small buffers and one big one, the interpreter's stack
 u32 sDataLo, sDataHi;                      // the executable's data and bss
 std::vector<u8> sSnap;                     // their bytes before any test
 std::vector<Write> sJournal;
@@ -64,7 +66,7 @@ u64 sInsns;
 u32 Be32(const u8* p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
 
 BOOL In(u32 a, u32 n, u32 lo, u32 size) { return a >= lo && a - lo < size && n <= size - (a - lo); }
-BOOL InPool(u32 a, u32 n)  { return In(a, n, (u32)(uintptr_t)sPool, kPoolBufs * kBufSize); }
+BOOL InPool(u32 a, u32 n)  { return In(a, n, (u32)(uintptr_t)sPool, kPoolBytes); }
 BOOL InStack(u32 a, u32 n) { return In(a, n, (u32)(uintptr_t)sStack, kStackSize); }
 BOOL InData(u32 a, u32 n)  { return In(a, n, sDataLo, sDataHi - sDataLo); }
 
@@ -659,6 +661,7 @@ const u32 kEdge[] = {0, 1, 2, 0xFFFFFFFFu, 0x7FFFFFFFu, 0x80000000u, 0xFF, 0x100
 const f32 kFloats[] = {0.0f, 1.0f, -1.0f, 0.5f, 2.0f, 100.0f, -0.25f, 1e-3f, 3.14159274f, 640.0f, 60.0f, 255.0f};
 
 u8* Buf(u32 i) { return sPool + (i % kPoolBufs) * kBufSize; }
+u8* Big() { return sPool + kPoolBufs * kBufSize; }
 
 u32 RandomWord(Rng& g, u32 style) {
     u32 k = g.Next() % 100;
@@ -695,10 +698,10 @@ BOOL MakeCase(const Sig& sig, u32 index, u64 seed, Case* cs) {
     Rng g = {seed * 0x9E3779B97F4A7C15ull + index * 0xD1B54A32D192ED03ull + 0x1234567};
     for (int i = 0; i < 8; i++) g.Next();
     memset(cs, 0, sizeof(*cs));
-    memset(sPool, 0, kPoolBufs * kBufSize);
+    memset(sPool, 0, kPoolBytes);
     if (index >= 6) {
         u32 style = index < 12 ? 0 : (index % 3 == 0) ? 3 : (index % 5 == 4) ? 4 : (index % 3 == 2) ? 2 : 1;
-        for (u32 i = 0; i < kPoolBufs * kBufSize; i += 4) { u32 v = RandomWord(g, style); memcpy(sPool + i, &v, 4); }
+        for (u32 i = 0; i < kPoolBytes; i += 4) { u32 v = RandomWord(g, style); memcpy(sPool + i, &v, 4); }
     }
     u32 nextBuf = 0;
     for (u32 i = 0; i < sig.n; i++) {
@@ -714,7 +717,8 @@ BOOL MakeCase(const Sig& sig, u32 index, u64 seed, Case* cs) {
         }
         if (cs->nInts >= 8) return FALSE;
         u32 v;
-        if (k == 'p') v = (index >= 20 && g.Next() % 16 == 0) ? 0 : (u32)(uintptr_t)Buf(nextBuf++) + kBufMid;
+        if (k == 'p') v = (index >= 20 && g.Next() % 16 == 0) ? 0 : (u32)(uintptr_t)(index % 8 == 7 && nextBuf == 0 ? Big() : Buf(nextBuf++)) + kBufMid;
+        else if (k == 'i' && index >= 6 && g.Next() % 3 != 0) v = (u32)(uintptr_t)Buf(nextBuf++) + kBufMid;   // an integer that is an object's address: the code reads its fields
         else {
             v = index == 0 ? 0 : index == 1 ? 1 : index < 6 ? kEdge[(index * 5 + i * 3 + g.Next() % 3) % 16] : (g.Next() % 3 == 0 ? kEdge[g.Next() % 16] : g.Next() % 3 == 0 ? g.Next() << 16 ^ g.Next() : g.Next() % 40);
             if (k == 'z') v = index == 0 ? 0 : index == 1 ? 1 : g.Next() & 1; else if (k == 'b') v &= 0xFF; else if (k == 'c') v = (u32)(s32)(s8)v; else if (k == 'h') v &= 0xFFFF; else if (k == 's') v = (u32)(s32)(s16)v;
@@ -761,7 +765,8 @@ BOOL SamePointer(u32 want, u32 got) {
 const char* Where(u32 addr, char* buf, u32 n) {
     if (InPool(addr, 1)) {
         u32 off = addr - (u32)(uintptr_t)sPool;
-        snprintf(buf, n, "buf%u%+d", off / kBufSize, (s32)(off % kBufSize) - (s32)kBufMid);
+        if (off >= kPoolBufs * kBufSize) snprintf(buf, n, "big%+d", (s32)(off - kPoolBufs * kBufSize) - (s32)kBufMid);
+        else snprintf(buf, n, "buf%u%+d", off / kBufSize, (s32)(off % kBufSize) - (s32)kBufMid);
     } else snprintf(buf, n, "0x%08X", addr);
     return buf;
 }
@@ -793,7 +798,7 @@ void ScanLoads(u32 addr, u32 depth, std::vector<u32>& out, std::vector<u32>& see
         else if (op == 14 && ra && lis[ra]) lis[rd] = lis[ra] + imm;
         else if (op == 32 && ra == 13) ea = sR13 + imm;
         else if (op == 32 && ra && lis[ra]) ea = lis[ra] + imm;
-        else if (op == 18 && (w & 1) && !(w & 2) && depth) {
+        else if (op == 18 && !(w & 2) && depth) {                 // bl and b (a tail call is a call too)
             s32 off = (s32)(w & 0x03FFFFFC); if (off & 0x02000000) off |= 0xFC000000;
             ScanLoads(pc + off, depth - 1, out, seen);
         }
@@ -810,7 +815,7 @@ BOOL RunCase(const PortFunc* f, const Sig& sig, u32 index, u64 seed, BOOL verbos
     for (u32 a : globals) {
         u32 cur; memcpy(&cur, (void*)(uintptr_t)a, 4);
         if (cur) continue;
-        u32 v = (u32)(uintptr_t)Buf(index + (u32)set.size()) + kBufMid + 0x40;
+        u32 v = (u32)(uintptr_t)(index % 4 == 0 ? Big() : Buf(index + (u32)set.size())) + kBufMid + 0x40;   // every fourth case: the big buffer (object tables)
         memcpy((void*)(uintptr_t)a, &v, 4); memcpy(&sSnap[a - sDataLo], &v, 4);
         set.push_back(a);
     }
@@ -822,7 +827,7 @@ BOOL RunCase(const PortFunc* f, const Sig& sig, u32 index, u64 seed, BOOL verbos
 BOOL RunCaseInner(const PortFunc* f, const Sig& sig, u32 index, u64 seed, BOOL verbose, BOOL* match) {
     Case cs;
     if (!MakeCase(sig, index, seed, &cs)) return Stop(TRUE, "more than 8 integer or 8 float arguments");
-    std::vector<u8> input(sPool, sPool + kPoolBufs * kBufSize);
+    std::vector<u8> input(sPool, sPool + kPoolBytes);
 
     // The original.
     Cpu c;
@@ -835,7 +840,7 @@ BOOL RunCaseInner(const PortFunc* f, const Sig& sig, u32 index, u64 seed, BOOL v
     sJournal.clear();
     sReads.clear();
     BOOL ran = Run(c, f->addr);
-    std::vector<u8> want(sPool, sPool + kPoolBufs * kBufSize);
+    std::vector<u8> want(sPool, sPool + kPoolBytes);
     std::map<u32, u8> wantData;                              // bytes of the executable's data the original wrote
     std::map<u32, u32> floatAt;                              // address -> size of a float store
     for (const Write& w : sJournal) {
@@ -872,7 +877,7 @@ BOOL RunCaseInner(const PortFunc* f, const Sig& sig, u32 index, u64 seed, BOOL v
         }
         diffs.push_back(d);
     };
-    for (u32 i = 0; i < kPoolBufs * kBufSize; i++)
+    for (u32 i = 0; i < kPoolBytes; i++)
         if (want[i] != sPool[i]) word((u32)(uintptr_t)sPool + i, &want[i], &sPool[i]);
     std::vector<u8> page(0x1000);
     for (u32 off = 0; off < sSnap.size(); off += 0x1000) {   // the executable's data: what the C++ changed, against what the original changed
@@ -954,7 +959,7 @@ void PortDiffTestRun(const char* jobsPath) {
     for (int i = 7; i < 18; i++) if (secSize[i] && secAddr[i] == sR2 - 0x8000) { sSda2Lo = secAddr[i]; sSda2Hi = secAddr[i] + secSize[i]; }
     sDataLo = PORT_TEXT_HI;
     sDataHi = PortArenaLoMEM1() - 0x10000;
-    sPool = (u8*)VirtualAlloc(NULL, kPoolBufs * kBufSize, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    sPool = (u8*)VirtualAlloc(NULL, kPoolBytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     sStack = (u8*)VirtualAlloc(NULL, kStackSize, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     *(u32*)(uintptr_t)0x805FB468 = 0x12345678;               // RandomU32's seed: otherwise taken from an uninitialised stack word
     sSnap.assign((u8*)(uintptr_t)sDataLo, (u8*)(uintptr_t)sDataHi);
