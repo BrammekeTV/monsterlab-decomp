@@ -79,7 +79,7 @@ void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 u8* fn_8020EAD4(u8* arg0);                                      // 0x8020EAD4
 void fn_8020F2A4(u8* p);                                         // 0x8020F2A4
 s32 fn_80213130(u8* battle, u8* x);                             // 0x80213130
-s32 fn_80213150(u8* battle, u8* x);                             // 0x80213150
+void fn_80213150(u8* battle, u8* x);                             // 0x80213150
 s32 fn_802188B8(void* lab, s32 idx);                            // 0x802188B8
 void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 void* UTF8ToUCS2String(const char* path, const char* mode);          // 0x80333D50 (fopen)

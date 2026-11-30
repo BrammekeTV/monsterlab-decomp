@@ -75,7 +75,7 @@ void* fn_801D40E0(s32 n);                                                       
 u32   fn_801EC880(u8* p, u32 hash);                                             // 0x801EC880
 void* fn_80209814(void* v);                                                     // 0x80209814
 s32   fn_80213130(u8* battle, u8* x);                                           // 0x80213130
-s32   fn_80213150(u8* battle, u8* x);                                           // 0x80213150
+void  fn_80213150(u8* battle, u8* x);                                           // 0x80213150
 void  fn_80213810(u8* battle, u8* x);                                           // 0x80213810
 BOOL  fn_80217094(u8* lab, s32 level);                                          // 0x80217094
 BOOL  fn_80217134(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
