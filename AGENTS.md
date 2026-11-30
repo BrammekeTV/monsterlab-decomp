@@ -82,7 +82,7 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/check.py [files]`: compile with MSVC using the CI flags (no args = changed files).
 - `python tools/loader_check.py`: builds the PC data loader test, runs its self-test and, with the game in `orig/`,
   compares the loaded `global_binary.sir` with `python tools/sir_decoder.py <file> --gamedb --image` (the reference dump).
-- `python tools/build_pc.py [--run [args]]`: builds `build/pc/monsterlab.exe` (compile, `tools/port_link.py`, an incremental link that keeps
+- `python tools/build_pc.py [--run [args]]`: builds `build/pc/monsterlab.exe` (compile, `tools/port_link.py`, an incremental link (`tools/pc_link.py`, shared between worktrees) that keeps
   everything unchanged at its address, so savestates of earlier builds keep loading; it says when it had to do a full link). `--run --selftest`
   needs no game data; `--run` alone runs the game's `main()` with the disc in `orig/` until the first function that is
   not decompiled and prints a boot summary; `--run --keep-going` lists every missing function on the way instead.
@@ -107,7 +107,8 @@ a PC port. Read this whole file before making changes. Human contributors: see
   in: `GameMain`, `EngineFrame`, `RendBeginFrame`, `RendThreadMain`, the scheduler, `PortFrameDone`); then `--refresh` (one full run)
   makes them again. So: fix, rebuild, `--from` the stage, repeat; and make **one full run from boot with the final exe before the PR**
   (a state of an older build has the old code's past in it: docs/savestates.md, "States across builds"). `--strict` takes only states
-  of this very exe. Never `--clean` (or delete `build/pc/monsterlab.ilk`) without need: the next link is a full one and the states go stale.
+  of this very exe. Never `--clean` (or delete `build/pc/link` or `.git/monsterlab-link`) without need: a full link makes the states stale.
+  New source files and a fresh worktree do not: the worktree starts from the master baseline link (docs/savestates.md).
 - Savestates by hand (`docs/savestates.md`): `--save-state FILE@FRAME` (repeatable) writes the whole running game at the end of that
   frame, `--load-state FILE` starts from it; pass the same `--press`/`--pointer` list as the run that saved. Use them to look at one
   moment again with other debug options (`PORT_SOUND_LOG`, `--screenshot`, `--peek`). Keep state files under `build/` (never committed).

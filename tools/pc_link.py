@@ -6,6 +6,8 @@ What makes the linker (link /INCREMENTAL) lay everything out again, and what is 
   an object is added        the link always names the same objects: the ones of the first full link plus
                             SPARES empty ones (spareNNN.obj). A source that is new since then is linked
                             under a spare's name, a removed one leaves its object empty.
+  an object differs         the compiler lays a source's statics out by a hash that includes its full path:
+  between worktrees         build_pc.py compiles with /experimental:deterministic /pathmap.
   object paths change       the .ilk holds absolute paths, so every worktree links in the same folder, the
                             stage: <git common dir>/monsterlab-link/<flags>/work. A worktree keeps what it
                             linked last (objects, .ilk, exe, map) in build/pc/link, puts it in the stage,
@@ -22,27 +24,20 @@ What makes the linker (link /INCREMENTAL) lay everything out again, and what is 
   many objects change       an object that is the same code and data as the linked one is not replaced
                             (a header change or a fresh checkout compiles everything).
 
-The baseline (<stage>/base) is the last link of a clean master checkout (or the first link made here). A
-worktree without a link of its own starts from it, and one whose branch has taken in the baseline's commit
-since goes over to it, so states of that master build load there.
+The baseline (<stage>/base) is the link of master: made by the first clean master checkout to build a newer
+master, on top of the one before (the first link made here stands in until then). A worktree without a link of
+its own starts from it, and one whose branch has taken in a newer baseline commit goes over to it once, so the
+states of that master build load there.
 """
-import collections, glob, hashlib, json, msvcrt, os, re, shutil, struct, subprocess, sys, time, uuid, zlib
+import glob, hashlib, json, msvcrt, os, re, shutil, struct, subprocess, sys, time, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPARES = 200                      # new sources that can come before a full link is needed
-ANON = re.compile(rb"\?A0x[0-9a-f]{8}")
 SPARE = re.compile(r"spare\d{3}\.obj$")
 PRODUCTS = ("monsterlab.exe", "monsterlab.map", "monsterlab.pdb")
 
 
 # ---------------------------------------------------------------- objects
-def normalise(data, stem):
-    """The compiler names an anonymous namespace after a hash of the source's full path (?A0x1234abcd). Every
-    worktree would give those symbols another name, and the linker would take them for new ones: rename them
-    after the source's name. Same length, so nothing in the object moves."""
-    return ANON.sub(b"?A0x%08x" % zlib.crc32(stem.encode()), data)
-
-
 def split_directives(data):
     """-> (the object with its linker options taken out, the options)."""
     if data[:4] == b"\0\0\xff\xff":
@@ -365,17 +360,19 @@ def clean_master():
     return code == 0 and not changed
 
 
-def choose_start(out, stage, flags, clean):
+def choose_start(out, stage, flags, clean, tell=True):
     """-> (folder to link on top of or None, its manifest, the baseline's manifest, publish to the baseline?)."""
     own_dir, base_dir = os.path.join(out, "link"), os.path.join(stage, "base")
     own, base = manifest_of(own_dir, flags), manifest_of(base_dir, flags)
-    master = clean_master()
-    newer = base is not None and is_ancestor(base.get("commit"))
-    publish = base is None or (master and (newer or clean))
+    newer = base is not None and is_ancestor(base["commit"])
+    # a clean master that has gone on from the baseline (or relinks everything) makes the next one
+    publish = base is None or (newer and clean_master() and (clean or base["commit"] != git("rev-parse", "HEAD")[1]))
     if clean:
         return None, None, base, publish
-    if base and (own is None or (newer and (own.get("seen") != base["id"] or (master and own["id"] != base["id"])))):
-        print(f"link: starting from the baseline of {base.get('commit', '?')[:8]} ({base_dir})")
+    # ... on top of the one before, whatever this worktree linked last
+    if base and (own is None or publish or (newer and own.get("seen") != base["commit"])):
+        if tell:
+            print(f"link: starting from the baseline of {base['commit'][:8]} ({base_dir})")
         return base_dir, base, base, publish
     return (own_dir if own else None), own, base, publish
 
@@ -386,7 +383,7 @@ def staged_objects(objdir, port_gen, vcvars_call):
     for path in sorted(glob.glob(os.path.join(objdir, "*.obj"))) + [port_gen]:
         name = os.path.basename(path).lower()
         with open(path, "rb") as f:
-            out[name], found = split_directives(normalise(f.read(), name[:-4]))
+            out[name], found = split_directives(f.read())
         if name == "port_gen.obj":
             aliases = [tuple(d.split(":", 1)[1].split("=", 1)) for d in found if d.lower().startswith("/alternatename:")]
             found = [d for d in found if not d.lower().startswith("/alternatename:")]
@@ -441,10 +438,24 @@ def place(work, manifest, objects):
     return True
 
 
+def stage_of(out, flags_text):
+    """-> (the flags' hash, their stage): other flags or another compiler are another layout and baseline."""
+    flags = hashlib.sha1(flags_text.encode()).hexdigest()[:10]
+    return flags, os.path.join(stage_root(out), flags)
+
+
+def out_of_date(out, flags_text):
+    """Whether build/pc needs a link although nothing was compiled: it has none of these flags, or there is a
+    baseline for it to go over to."""
+    flags, stage = stage_of(out, flags_text)
+    if manifest_of(os.path.join(out, "link"), flags) is None:
+        return True
+    return choose_start(out, stage, flags, False, tell=False)[0] == os.path.join(stage, "base")
+
+
 def link(out, vcvars_call, link_flags, flags_text, clean):
     """Links build/pc. -> (exit code, why the link was a full one or None)."""
-    flags = hashlib.sha1(flags_text.encode()).hexdigest()[:10]
-    stage = os.path.join(stage_root(out), flags)
+    flags, stage = stage_of(out, flags_text)
     work, own_dir, base_dir = os.path.join(stage, "work"), os.path.join(out, "link"), os.path.join(stage, "base")
     os.makedirs(work, exist_ok=True)
     with Lock(os.path.join(stage, "lock")):
@@ -492,9 +503,12 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
             return 3, why
         if "performing full link" in log:
             why = " / ".join(l.strip() for l in log.splitlines() if l.strip())[:300]
-        manifest["id"] = uuid.uuid4().hex
         manifest["commit"] = git("merge-base", "HEAD", "origin/master")[1] or git("rev-parse", "HEAD")[1]
-        manifest["seen"] = manifest["id"] if publish else (base or {}).get("id")
+        # the baseline commit this lineage has taken in (or is): a newer one is adopted once
+        if publish:
+            manifest["seen"] = manifest["commit"]
+        elif start == base_dir or not start:
+            manifest["seen"] = (base or {}).get("commit")
         with open(os.path.join(work, "manifest.json"), "w") as f:
             json.dump(manifest, f)
         mirror(work, own_dir)

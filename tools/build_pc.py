@@ -55,7 +55,9 @@ def main():
             sys.exit(f"two sources named {b}: {p} and {names[b]}")
         names[b] = p
     port_opt = " /Od" if "--noopt" in argv else " /O2 /DNDEBUG"
-    extra = (" /Z7" if debug else "")
+    # Objects that do not depend on the checkout's folder, so worktrees can share a link (tools/pc_link.py).
+    # Not with --debug: the debugger needs the real source paths.
+    extra = " /Z7" if debug else ' /experimental:deterministic /pathmap:"' + ROOT + '"=C:' + '\\' + 'monsterlab'
     # Full rebuild when a header, the flags or the file list changed since the last build.
     sig = hashlib.sha1()
     for d in ("include", "src", "third_party"):
@@ -103,9 +105,12 @@ def main():
         f.write("\r\n".join([vc] + compile_lines + ["@exit /b 0"]) + "\r\n")
     with open(bat_gen, "w") as f:        # port_link.py also patches objects (globals at their original address)
         f.write("\r\n".join(["@" + gen, "@if errorlevel 1 exit /b 2", "@exit /b 0"]) + "\r\n")
+    # the flags and the compiler: another set of them is another layout, with its own baseline
+    toolset = os.path.join(os.path.dirname(check.vcvars()), "Microsoft.VCToolsVersion.default.txt")
+    flags_text = (" ".join(check.FLAGS) + port_opt + extra + " ".join(LINK_FLAGS) + open(toolset).read()).replace(ROOT, "")
     objs = glob.glob(os.path.join(OBJ, "*.obj"))
     inputs = objs + [os.path.join(ROOT, "tools", n) for n in ("port_link.py", "pc_link.py")] + glob.glob(os.path.join(ROOT, "config", "RM7P4F", "*.txt"))
-    if (not n_compile and "--clean" not in argv and os.path.exists(os.path.join(OUT, "link", "manifest.json")) and os.path.exists(exe) and os.path.exists(os.path.join(OUT, "port_gen.obj"))
+    if (not n_compile and "--clean" not in argv and not pc_link.out_of_date(OUT, flags_text) and os.path.exists(exe) and os.path.exists(os.path.join(OUT, "port_gen.obj"))
             and os.path.getmtime(exe) > max(os.path.getmtime(f) for f in inputs)):
         print("up to date", exe)
         return finish(exe, run_args)
@@ -116,9 +121,6 @@ def main():
     r = subprocess.run(["cmd", "/c", bat_gen])
     if r.returncode:
         report_failure(r.returncode)
-    # the flags and the compiler: another set of them is another layout, with its own baseline
-    toolset = os.path.join(os.path.dirname(check.vcvars()), "Microsoft.VCToolsVersion.default.txt")
-    flags_text = " ".join(check.FLAGS).replace(ROOT, "") + port_opt + extra + " ".join(LINK_FLAGS) + open(toolset).read()
     code, why = pc_link.link(OUT, vc, LINK_FLAGS + (["/DEBUG"] if debug else []), flags_text, "--clean" in argv)
     if code:
         report_failure(code)

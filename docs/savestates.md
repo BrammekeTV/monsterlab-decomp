@@ -74,15 +74,11 @@ and vertex data are full of 32-bit words that look like exe addresses (about 30 
 
 So instead the addresses stay the same:
 
-- **The build links incrementally** (`tools/build_pc.py`: `/INCREMENTAL`, `build/pc/monsterlab.ilk`). The linker
-  leaves room after every function and every piece of data and replaces only what changed; a function or a static
-  that grows into its room keeps its address, everything else does not move, and calls and function pointers go
-  through a jump table (the incremental link table) whose entries stay put even when a function has to move.
-- **An object compiled again to the same bytes counts as unchanged.** A header change recompiles all 890 sources,
-  and a link that sees most objects changed lays the whole exe out again. `build_pc.py` keeps
-  `build/pc/obj/linked.json` (every object's bytes without the time stamp, as linked) and gives an object that came
-  out the same its old time stamp and file time back, so the link only sees the sources that really changed.
-  `port_gen.obj` (rewritten by `tools/port_link.py` on every build) is treated the same way.
+- **The build links incrementally** (`tools/build_pc.py`: `/INCREMENTAL`). The linker leaves room after every
+  function and every piece of data and replaces only what changed; a function or a static that grows into its room
+  keeps its address, everything else does not move, and calls and function pointers go through a jump table (the
+  incremental link table) whose entries stay put even when a function has to move.
+- **`tools/pc_link.py` keeps it incremental** (next section), also when sources are added and in another worktree.
 - **The state carries the layout** (the first chunk, `CHUNK_LAYOUT`): every data symbol of the exe with its address
   (from `monsterlab.map` beside the exe: a hash of name and object, about 9 800 of them, statics included), and
   every function a saved thread will return into (any word of the live part of a stack that follows a call
@@ -100,17 +96,46 @@ After a load from another build:
 - a static of `.savd`/`.savb` that is new in this build keeps its initial value (the saving build never wrote it);
 - everything else is the state's: the new code runs on the saved game.
 
+### Staying incremental (`tools/pc_link.py`)
+
+The linker does a **full link**, which moves everything, for more than a deleted `.ilk` or other flags. Each of these
+was seen (`build/pc/link.log` says which: `/VERBOSE:INCR`) and is handled by linking patched copies of the objects:
+
+| The linker's reason | When it happened | What `pc_link.py` does |
+|---|---|---|
+| `object file added` | a merge adds a source | the link names the objects of the first full link and 200 empty ones (`spareNNN.obj`); a new source is linked under a spare's name (chosen by a hash of the source's name, so two worktrees choose the same) |
+| `... not built by the last incremental link` / every object `Removed` | another worktree: the `.ilk` holds absolute paths | every worktree links in one folder, the stage: `<git common dir>/monsterlab-link/<flags>/work`; its own objects, `.ilk`, exe and map are in `build/pc/link` between builds |
+| (objects differ between folders: `.bss` statics in another order) | another worktree: the compiler's hashes include the source's path | `build_pc.py` compiles with `/experimental:deterministic /pathmap:` (not with `--debug`) |
+| `directives changed` | a new global or function is used, or one is decompiled (`port_gen.obj`'s `/alternatename` list) | the names are made ordinary symbols or the references renamed; all other linker options sit in `directives.obj` |
+| `absolute symbol ... changed` | a Wii global is used for the first time | the address is written into the objects; the linker sees no symbol |
+| `symbol ... not defined by modified objects but referenced by non-modified objects` | the object that supplied a shared string literal changed | every object keeps its own string and float constants |
+| the linker crashes (`ExceptionCode`) | an incremental link with a new weak external (so none are used) | links again, fully, and says so |
+
+An object that comes out with the same code and data as the linked one is left alone (a header change or a fresh
+checkout compiles everything). Compiling everything again does not matter to the link.
+
+**The baseline** (`<stage>/base`) is how states travel between worktrees. It is the link of master: the first clean
+checkout of a newer master to build makes the next one, on top of the one before (until there is one, the first link
+on the machine stands in). A worktree with no link of its own starts from it; one whose branch has taken in a newer
+baseline commit goes over to it once. Otherwise a worktree goes on from its own last link. So states made with a
+master build load into branch builds in any worktree, and states made on a branch load into that worktree's later
+builds. (A worktree that goes over to a new baseline may lose the states it made on its branch.)
+`MONSTERLAB_LINK_DIR` puts the stage somewhere else; `--clean` links from nothing, and on a clean newer master that
+becomes the baseline, which makes older states stale everywhere.
+
 ### What keeps a state from loading
 
 | Change | Loads? |
 |---|---|
 | A game or port function that was not running when the state was taken (the usual fix) | yes |
 | A new log line, a new string, a new static, a new function, a new source file | yes |
+| The same states in another worktree, from the baseline | yes |
 | A header edit that recompiles everything but changes nothing else (a new declaration) | yes |
 | A function that was decompiled since (it had a stub) | yes: its jump is this exe's |
 | A function a saved thread waits in: `GameMain`, `EngineFrame`, `RendBeginFrame`, `RendThreadMain`, `VIFlush`, the scheduler (`Block`, `PortWaitChange`), `PortFrameDone`, `PortStateWrite`... | no: "the function X changed in this build, and a saved thread was in the middle of it" |
 | A static that grows past the room after it, or a struct that changes size in a widely included header | no: "laid out differently" |
-| `--clean`, other compiler or link flags, a deleted `.ilk`: a full link | no |
+| `--clean`, other compiler or link flags, another compiler version, no `build/pc/link` and no baseline, 200 new sources since the last full link | no |
+| A large rewrite of a few sources: their strings and statics do not fit where they were (see "Measured") | no |
 | Other game data (main.dol) | no |
 
 A change in the order or meaning of fields of a saved port structure without a change in size is not detected:
@@ -119,6 +144,16 @@ bump `kVersion` in `port_state.cpp` when you make one.
 `--state-strict` (exe) and `--strict` (`playthrough.py --from`) load only states of this very exe, for determinism
 checks. `monsterlab.exe --check-state FILE` prints whether this exe loads a state and why not (exit code 0 or 13);
 `playthrough.py --from` asks it before it starts.
+
+2026-11-30, with `pc_link.py` (the playthrough to `mayor`, states up to frame 6500):
+
+1. States of worktree 2 into this worktree (seeded from the baseline; 0 objects differ): all load, `--from battle
+   --stop-after attack` passes (frame 10601).
+2. The same states after adding a source with a static, a new library function (`erff`) and a new Wii global: the
+   link saw 2 changed objects, nothing moved, all load, the same `--from` run passes.
+3. History: states of the master before PR #329 (28 callbacks, 2 new sources) load into the build with it, and
+   `--from battle` passes. From PR #331 on (the mod tool's part editor, then its level editor) they are refused:
+   about 490 of 10 447 data symbols moved, strings and statics of the rewritten mod tool sources.
 
 ### Replay from boot now and then
 
@@ -268,6 +303,9 @@ with a message.
 
 ## Not done
 
+- **The layout check is stricter than a load needs**: it asks for every data symbol, also strings and statics of
+  host code that no state points into, so a large rewrite (the mod tool) refuses states that would likely work.
+  Asking only for the saved sections and for what words in the state point into would accept more.
 - **States across a full link** (after `--clean`, other flags, a moved symbol): they would need the saved function pointers and
   return addresses translated, which cannot be done safely by scanning memory (see "States across builds").
 - The audio effects' delay lines and the depth buffer are not in the file (see above).
