@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "19:23",
+   "text": "28 more of the game's script commands are now hand-decompiled: the monster AI's goal and movement commands and the experiment ingredient checks (73.6% of functions, PR #329)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "18:41",
    "text": "The Robo-Evolver experiment now plays and can be won in the PC port: its round timer counts down, the robots land, and smashing the odd ones out earns the Goofbot v1.0 head (61 test stages, PR #326). We also fixed a crash in our own decompiled code that hit the checkpoint save on the third visit to Cobbleshire (PR #327)."
   },
