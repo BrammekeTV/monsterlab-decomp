@@ -134,6 +134,10 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/movie_test.py [--iso PATH]`: headless test of the Bink cutscene player: the first movie plays (screenshots at three frame counts, `--wav` sound, `--no-movies`). Run it after changes to `src/port/port_bink*.cpp` or the GX layer.
 - `python tools/bink_check.py [file.bik]`: builds the PC Bink decoder (`src/port/port_bink_codec.cpp`, derived from FFmpeg, LGPL: `third_party/bink/`) and compares
   frames and audio of a movie from your disc with `ffmpeg.exe` (reference only, never shipped). Run it after changing the decoder.
+- `python tools/package_release.py [--version V] [--skip-build]`: the player zip under `build/release/` (exe, mod tool, sample
+  mods, `docs/players.md` as README, licenses). It refuses to write a zip holding game data, saves, disc images or asm dumps.
+  `python tools/release_test.py`: unzips it into a temporary folder and runs `--selftest` and the launcher check headless.
+  `docs/players.md` is the player guide; the workflow `.github/workflows/release.yml` builds the zip as an artifact only.
 - `python tools/progress.py`: progress numbers.
 - `python tools/changelog_add.py "text"`: add a progress-site changelog entry stamped with the real time (maintainer only).
 
