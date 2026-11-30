@@ -5,11 +5,6 @@
 
 #include "types.h"
 
-// 0x800925A4
-extern "C" void fn_800925A4(u8* a3) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 68) = (u32)((u32)(-1));
-}
-
 // 0x800925B0
 extern "C" void fn_800925B0(u8* a3, f32 f1) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 56) = (f32)(f1);

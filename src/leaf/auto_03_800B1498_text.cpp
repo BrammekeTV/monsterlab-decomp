@@ -14,9 +14,3 @@ extern "C" void fn_800B154C(u8* a3, s32 a4) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 616) = (f32)(t0);
     *(u32*)(((u8*)(uintptr_t)(a3)) + 620) = (u32)((u32)(0));
 }
-
-// 0x800B1D90
-extern "C" f32 fn_800B1D90(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 616);
-    return (f32)(t0);
-}
