@@ -108,6 +108,12 @@ load messages, never from pictures.
 | robostart | the Robo-Evolver's instructions: the arrow, then the exit; the round timer counts down (`fn_8006FC88` passes the frame delta to the experiment's own update, PR #324) and three robots land, each with a symbol (`RobotEvolutionExperiment_RobotShowAnswer`) |
 | robowin | each round the two robots whose symbol is not the one on the screen are smashed: the stick picks the robot (`fn_80090900`: left, none for the middle, right) and a stroke of the remote down then up (`--accel R:0,-3.5` then `R:0,2.5`, 15 frames each) drops the smasher (`RobotEvolutionExperiment_SmasherHit`); `ROBO_SMASHES` in `tools/playthrough.py`. After the timer the round ends with SUCCESS! (`SetFinalExperimentScore`) |
 | goofbot | the Success screen's A: back in the workshop, I.G.O.R. shows the part made (`GetRewardedItemId`, `PartQuery_SetPart`: a Goofbot v1.0 head) |
+| goodwork | the part page's arrow: Fuseless's praise, `EndQuest` (the Robo-Evolver quest) |
+| hall4, command2, scope2, cobbleshire3 | back to Cobbleshire: the Workshop's back button, the Grand Hall's floor disc, the Trouble-Scope, Cobbleshire, the launch button (no A on the landing node: it returns to the castle) |
+| patrol2 | LEFT, UP, RIGHT toward the Mayor: `SaveCheckPoint` on the first move (crashed before #327), a patrol meets the walk: `village_arena` |
+| won4 | the patrol battle won in round 14 with A and the stick up (round 2 hung before #335) |
+| awards4 | results, Combat Awards, `ExplorationInit` back on the map |
+| mayor3 | UP, LEFT to the Mayor's node, A talks to him; Yes to dispersing the monsters: `StartQuest` (0/3 on the map) |
 
 `python tools/playthrough.py --list` prints the markers and deadlines.
 
