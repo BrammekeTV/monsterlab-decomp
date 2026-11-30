@@ -62,12 +62,6 @@ extern "C" void fn_8016EB40(u8* a3, u8* a4) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(t0);
 }
 
-// 0x8016EB4C
-extern "C" u8* fn_8016EB4C(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 24;
-    return (u8*)(t0);
-}
-
 // 0x8016EB54
 extern "C" void fn_8016EB54(u8* a3) {
     f32 t0 = *(f32*)((u8*)&lbl_805FF630);

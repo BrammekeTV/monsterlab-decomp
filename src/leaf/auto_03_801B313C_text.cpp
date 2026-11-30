@@ -142,24 +142,6 @@ extern "C" void fn_801B6ACC(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 136) = (u32)((u32)(uintptr_t)(a4));
 }
 
-// 0x801B6E74
-extern "C" u8* fn_801B6E74(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 264;
-    return (u8*)(t0);
-}
-
-// 0x801B6E7C
-extern "C" s32 fn_801B6E7C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 144);
-    return (s32)(t0);
-}
-
-// 0x801B6E84
-extern "C" s32 fn_801B6E84(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 160);
-    return (s32)(t0);
-}
-
 // 0x801B6E8C
 extern "C" s32 fn_801B6E8C(void) {
     return (s32)(1);
@@ -278,24 +260,12 @@ extern "C" s32 fn_801BBEDC(void) {
     return (s32)(0);
 }
 
-// 0x801BBFC8
-extern "C" s32 fn_801BBFC8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 16);
-    return (s32)(t0);
-}
-
 // 0x801BC788
 extern "C" void fn_801BC788(void) {
 }
 
 // 0x801BC78C
 extern "C" void fn_801BC78C(void) {
-}
-
-// 0x801BC790
-extern "C" s32 fn_801BC790(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 12);
-    return (s32)(t0);
 }
 
 // 0x801BC798

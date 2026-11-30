@@ -32,12 +32,6 @@ extern "C" u32 fn_8019552C(u8* a3, s32 a4) {
     return (u32)(0);
 }
 
-// 0x8019555C
-extern "C" s32 fn_8019555C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 0);
-    return (s32)(t0);
-}
-
 // 0x80195564
 extern "C" s32 fn_80195564(u8* a3, u8* a4) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 0);
@@ -138,12 +132,6 @@ extern "C" s32 fn_801970AC(u8* a3) {
     return (s32)(1);
 }
 
-// 0x80197FD8
-extern "C" s32 fn_80197FD8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 8);
-    return (s32)(t0);
-}
-
 // 0x80198290
 extern "C" s32 fn_80198290(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 8) = (u32)((u32)(uintptr_t)(a4));
@@ -169,12 +157,6 @@ extern "C" s32 fn_80198E20(u8* a3) {
 extern "C" s32 fn_80199534(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 0);
     return (s32)(fn_8019914C((s32)((u32)(t0)), ((u8*)(uintptr_t)(a3))));
-}
-
-// 0x8019956C
-extern "C" u8* fn_8019956C(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 240;
-    return (u8*)(t0);
 }
 
 // 0x80199574
@@ -264,18 +246,6 @@ extern "C" void fn_8019DB14(u8* a3) {
     u32 t3 = (u32)(t1) + 1u;
     *(u32*)(((u8*)(uintptr_t)(a3)) + 488) = (u32)((u32)(t3));
     fn_8019DB40(((u8*)(uintptr_t)(a3)));
-}
-
-// 0x8019DC48
-extern "C" s32 fn_8019DC48(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 492);
-    return (s32)(t0);
-}
-
-// 0x8019DC50
-extern "C" s32 fn_8019DC50(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 488);
-    return (s32)(t0);
 }
 
 // 0x8019EA5C
@@ -464,12 +434,6 @@ extern "C" s32 fn_801A511C(void) {
     return (s32)(0);
 }
 
-// 0x801A7DB8
-extern "C" s32 fn_801A7DB8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 436);
-    return (s32)(t0);
-}
-
 // 0x801A81D8
 extern "C" s32 fn_801A81D8(void) {
     return (s32)(0);
@@ -535,18 +499,6 @@ extern "C" void fn_801AA760(u8* a3, u8* a4) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 12) = (f32)(t3);
 }
 
-// 0x801AA784
-extern "C" s32 fn_801AA784(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 16);
-    return (s32)(t0);
-}
-
-// 0x801AA78C
-extern "C" s32 fn_801AA78C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 16);
-    return (s32)(t0);
-}
-
 // 0x801AA794
 extern "C" s32 fn_801AA794(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 16);
@@ -580,12 +532,6 @@ extern "C" s32 fn_801AB7D4(u8* a3) {
     u32 t1 = (u32)(t0) & 0xfffffffdu;
     *(u32*)(((u8*)(uintptr_t)(a3)) + 28) = (u32)((u32)(t1));
     return (s32)(0);
-}
-
-// 0x801AB7E8
-extern "C" s32 fn_801AB7E8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 28);
-    return (s32)(t0);
 }
 
 // 0x801AB7F0
