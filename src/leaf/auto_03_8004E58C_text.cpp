@@ -48,10 +48,3 @@ extern "C" s32 fn_80050598(void) {
 extern "C" s32 fn_800505A0(void) {
     return (s32)(0);
 }
-
-// 0x800505B0
-extern "C" void fn_800505B0(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 348);
-    u32 t1 = (u32)(t0) | 0x400000u;
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 348) = (u32)((u32)(t1));
-}

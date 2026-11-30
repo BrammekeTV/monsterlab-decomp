@@ -37,11 +37,6 @@ extern "C" void fn_80074D74(void) {
     *(u8*)((u8*)&lbl_805FB131) = (u8)((u32)(0));
 }
 
-// 0x80075264
-extern "C" void fn_80075264(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 88) = (u32)((u32)(uintptr_t)(a4));
-}
-
 // 0x8007526C
 extern "C" u32 fn_8007526C(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 92);

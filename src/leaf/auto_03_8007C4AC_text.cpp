@@ -5,16 +5,6 @@
 
 #include "types.h"
 
-// 0x8007C4AC
-extern "C" void fn_8007C4AC(u8* a3) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 0) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 8) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 36) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 56) = (u32)((u32)(0));
-    *(u8*)(((u8*)(uintptr_t)(a3)) + 60) = (u8)((u32)(0));
-}
-
 // 0x8007C5B4
 extern "C" f32 fn_8007C5B4(u8* a3, u8* a4, u8* a5) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 40);

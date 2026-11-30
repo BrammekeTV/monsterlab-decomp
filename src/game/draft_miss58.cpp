@@ -50,7 +50,7 @@ f32   fn_800C88D0(u8* a);                                           // 0x800C88D
 void  fn_801C83AC(u8* mgr, u8* item);                               // 0x801C83AC
 void  operator_delete(void* p);                                     // 0x801D426C
 void  fn_800D795C(u8* tbl, s32 idx);                                // 0x800D795C
-s32   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AFB4
+void   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AFB4
 u8*   fn_800D8724(u8* a, u32 key);                                  // 0x800D8724
 Vec3  QuatGetAxisY(const Quat* q);                                  // 0x801452A8
 void  QuatGetForward(Vec3* out, const Quat* q);                     // 0x801454CC
