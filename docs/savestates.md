@@ -13,6 +13,8 @@ build\pc\monsterlab.exe --fast ... --load-state village.mlst --frames 5400
 |---|---|
 | `--save-state FILE@FRAME` | write the state at the end of frame FRAME (as `PortFrameDone` counts them); up to 128 per run |
 | `--load-state FILE` | start from that state instead of booting. Frame numbers go on from the state's: `--frames`, `--press`, `--pointer`, `--shot-at` and `--save-state` mean the same frames as in the run that saved |
+| `--check-state FILE` | print whether this exe loads the state (and why not), exit code 0 or 13 |
+| `--state-strict` | load only states this very exe wrote (determinism checks); by default a later build with the same layout loads them too |
 
 Give a run that loads a state the same input options as the run that saved it (the same `--press` and
 `--pointer` list): input is by frame number and is not part of the state. The tests do this by passing the
@@ -43,20 +45,118 @@ Test: `python tools/state_slot_test.py` (headless; `--state-key save|load|prev|n
 as the keys). The window itself (key presses, the hand-over from the old window to the new one, fullscreen) has
 no automatic test.
 
-## A state belongs to one exe
+## States across builds
 
-**A state loads only into the exe that wrote it.** The file holds the game threads' stacks and the statics
-of the exe, and both are full of code addresses of that build. The header has the CRC-32 of the exe file
-and of `main.dol`; another build or other game data is refused with a message that says which build made
-the state and to make the states again. So:
+**A state loads into the exe that wrote it, and into a later build that kept the same layout.** So after a fix,
+`tools/playthrough.py --from STAGE` goes on from the states of the last full run instead of a 30-minute replay
+from boot, as long as the change did not move what the state depends on. The exe decides, and says why when it
+refuses:
 
-- after every rebuild the states are stale: `tools/playthrough.py --from` says so, and one full run
-  (`--refresh`) makes them again;
-- within one build a state saves the replay every time: trying input for a new playthrough stage, repeating
-  a test, looking at one moment with different debug options (`PORT_SOUND_LOG`, `--screenshot`, `--peek`...).
+```
+[port] state: made by build 1A2B3C4D (linked 2026-11-30 17:10:01), same layout as this exe (5E6F7A8B, linked 2026-11-30 17:40:12)
+[port] state: build/pc/states/f016000.mlst cannot be loaded: it was made by another build (...) than this exe (...), and the data of
+       this exe is laid out differently (3 of the state's 28750 data symbols are not at their address here; ?sQueue@@... is at
+       another address): the build was a full link, or something saved changed size. Make the states again (tools/playthrough.py --refresh)
+```
 
-States that survive a rebuild would need the stacks and every function pointer in the game's memory to be
-independent of where the linker put the code. That is not done (see "Not done").
+### Why the whole state, and why the layout
+
+The state is the whole running game (MEM1, MEM2, the thread stacks, the saved sections; see below), not only the
+Wii memory: the game threads are continued where they waited, and the port's emulated console lives in the exe's
+statics. That memory holds addresses of the exe. Measured by linking one build at two base addresses and comparing
+the states of two runs that are otherwise identical (frame 6500, the village): about 400 words of MEM1 and MEM2
+are addresses in the exe (function pointers the decompiled code stored in game objects, nearly all of them to game
+functions: 336 to one callback, `fn_801DA34C`; the engine's memory callbacks; the AX voice array), plus the return
+addresses and saved registers on the two threads' stacks (main: `main`, `GameMain`, `EngineFrame`, `RendBeginFrame`,
+waiting for the render thread; render thread: `RendThreadMain`, `VIFlush`, `PortFrameDone`, the save itself), and
+the pointers between the saved statics. Scanning the memory for such values to translate them is not safe: textures
+and vertex data are full of 32-bit words that look like exe addresses (about 30 000 at that frame, nearly all false).
+
+So instead the addresses stay the same:
+
+- **The build links incrementally** (`tools/build_pc.py`: `/INCREMENTAL`, `build/pc/monsterlab.ilk`). The linker
+  leaves room after every function and every piece of data and replaces only what changed; a function or a static
+  that grows into its room keeps its address, everything else does not move, and calls and function pointers go
+  through a jump table (the incremental link table) whose entries stay put even when a function has to move.
+- **An object compiled again to the same bytes counts as unchanged.** A header change recompiles all 890 sources,
+  and a link that sees most objects changed lays the whole exe out again. `build_pc.py` keeps
+  `build/pc/obj/linked.json` (every object's bytes without the time stamp, as linked) and gives an object that came
+  out the same its old time stamp and file time back, so the link only sees the sources that really changed.
+  `port_gen.obj` (rewritten by `tools/port_link.py` on every build) is treated the same way.
+- **The state carries the layout** (the first chunk, `CHUNK_LAYOUT`): every data symbol of the exe with its address
+  (from `monsterlab.map` beside the exe: a hash of name and object, about 9 800 of them, statics included), and
+  every function a saved thread will return into (any word of the live part of a stack that follows a call
+  instruction, and where each thread waits), with a CRC of its bytes.
+
+Another build loads the state when **every data symbol of the state is at the same address** in it (new symbols are
+fine) and **every function a thread waits in has the same bytes**. Not compared: the float and vector constants
+the compiler pools (`__real@...`, `__xmm@...`) and the import table, which only code reads (the code is linked to
+wherever they are). The header still has the CRC of the exe: the same build loads as before, without the check.
+
+After a load from another build:
+
+- the original's code range (0x80004000-0x80345AE0: a jump into this exe for every decompiled function, made at
+  start) is this exe's, not the state's (a function decompiled since gets its jump);
+- a static of `.savd`/`.savb` that is new in this build keeps its initial value (the saving build never wrote it);
+- everything else is the state's: the new code runs on the saved game.
+
+### What keeps a state from loading
+
+| Change | Loads? |
+|---|---|
+| A game or port function that was not running when the state was taken (the usual fix) | yes |
+| A new log line, a new string, a new static, a new function, a new source file | yes |
+| A header edit that recompiles everything but changes nothing else (a new declaration) | yes |
+| A function that was decompiled since (it had a stub) | yes: its jump is this exe's |
+| A function a saved thread waits in: `GameMain`, `EngineFrame`, `RendBeginFrame`, `RendThreadMain`, `VIFlush`, the scheduler (`Block`, `PortWaitChange`), `PortFrameDone`, `PortStateWrite`... | no: "the function X changed in this build, and a saved thread was in the middle of it" |
+| A static that grows past the room after it, or a struct that changes size in a widely included header | no: "laid out differently" |
+| `--clean`, other compiler or link flags, a deleted `.ilk`: a full link | no |
+| Other game data (main.dol) | no |
+
+A change in the order or meaning of fields of a saved port structure without a change in size is not detected:
+bump `kVersion` in `port_state.cpp` when you make one.
+
+`--state-strict` (exe) and `--strict` (`playthrough.py --from`) load only states of this very exe, for determinism
+checks. `monsterlab.exe --check-state FILE` prints whether this exe loads a state and why not (exit code 0 or 13);
+`playthrough.py --from` asks it before it starts.
+
+### Replay from boot now and then
+
+A state of an older build has the older build's past in it: everything before the state's frame ran on the old
+code. A fix that changes what happens earlier (a level loaded differently, a value the game computes once at boot,
+a table built at the main menu) is not in a run that starts from the state, and a bug the new code makes before
+that frame does not show. So:
+
+- iterate with `--from` (seconds to a few minutes);
+- make **one full run from boot before every PR** (`python tools/playthrough.py`, which also makes the states again),
+  and one whenever a fix touches what runs before the stage you test from;
+- when a `--from` run fails in a way that makes no sense, `--refresh` first.
+
+### Measured
+
+2026-11-30, the playthrough's input, 640x360, software rasteriser:
+
+1. Build A, one run from boot to `repaired` (11 stages, frame 19063, 314 s) made 10 states.
+2. Build B: a log line and a new static in `CameraUpdate` (game code) and a new declaration in `include/types.h`
+   (all 890 sources compiled again; 889 came out the same, so the link saw 2 changed objects). 21 s to build.
+   Nothing in the map moved but three pooled float constants of the changed object; `--check-state` said all 10
+   states load ("same layout").
+3. B, `--from repair --stop-after repaired` (state of frame 17500): both stages at the frames of A's full run
+   (17802, 19063), **46 s**. Twice: the `[state]` and `[script]` lines of frames 17501-19063 (16 442) identical
+   between the two runs **and with A's straight run**.
+4. B, `--from attack --stop-after won` (state of frame 7500, through the whole first fight): 147 s; 51 578 lines of
+   frames 7501-15096 identical with A's straight run.
+5. Refused, with the reason: B with a saved port array grown from 64 to 4096 entries (`sItems` in `port_uinav.cpp`:
+   "4 of the state's 9769 data symbols are not at their address here; ?gCurY@@3MA is at another address"); a
+   change in `RendBeginFrame`, where the main thread waits ("the function RendBeginFrame changed in this build, and
+   a saved thread was in the middle of it"; the same state loads again once the change is undone);
+   `playthrough.py --strict` with a state of A. Once something moved, it stays moved in later incremental links:
+   make the states again.
+6. Speed: incremental linking costs nothing measurable (to frame 5400 headless: 45.3/45.8 s non-incremental,
+   46.3/45.8 s incremental); the exe is 6.4 MB instead of 3.7 MB.
+
+So a fix in a stage now takes a rebuild (about 20 s) and a `--from` run (under a minute to a few minutes) instead of
+a full replay from boot (18 minutes to the name entry, about 45 for the whole test).
 
 ## What is in the file
 
@@ -110,7 +210,8 @@ Three things make that possible:
 - Port buffers the game's state points into come from `PortHostAlloc`, not `malloc`.
 - What must be made again in the new process (an open file) registers a function with `PortStateOnLoad`.
 - Host memory outside the sections registers with `PortStateBlob`.
-- `kVersion` in `port_state.cpp` changes when the file layout changes.
+- `kVersion` in `port_state.cpp` changes when the file layout changes, and when a saved port structure changes its
+  fields without changing its size (the layout check only sees addresses and sizes).
 
 ## The scheduler, and why unpaced runs now repeat
 
@@ -162,15 +263,13 @@ copies were put into the state, a loaded run's picture differed from the straigh
 bytes by up to 3 levels, 200 frames later: the engine's feedback effects read the last frame's copies, and 8-bit
 feedback never quite forgets. That is why they are in the file.
 
-Also checked by hand: a paced (real-time) headless run saves and a paced run loads; a state of another build and a
-file that is no state are refused with a message.
+Also checked by hand: a paced (real-time) headless run saves and a paced run loads; a file that is no state is refused
+with a message.
 
 ## Not done
 
-- **States that survive a rebuild.** It would take: function pointers in game memory that do not depend on
-  the link (the code range at 0x80004000 already has a jump at every function's original address;
-  `tools/port_link.py` could point address-taken functions there), game statics and string literals at stable
-  addresses, and threads that restart from a known point instead of a saved stack.
+- **States across a full link** (after `--clean`, other flags, a moved symbol): they would need the saved function pointers and
+  return addresses translated, which cannot be done safely by scanning memory (see "States across builds").
 - The audio effects' delay lines and the depth buffer are not in the file (see above).
 - Loading into a window (`--window --load-state`, also what F8 does) is written (the clock goes on from the state's game time
   in real time) but was not tested: the tests run headless.

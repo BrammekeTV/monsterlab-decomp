@@ -1431,7 +1431,8 @@ struct PortBoot {
                 else if (!strcmp(v, "4:3")) gPortSettings.wide = FALSE;
                 else fprintf(stderr, "[port] --aspect %s: expected 4:3 or 16:9\n", v);
             }
-            else if ((!strcmp(a, "--save-state") || !strcmp(a, "--load-state")) && i + 1 < __argc) { PortStateAddArg(a, __argv[i + 1]); i++; }
+            else if ((!strcmp(a, "--save-state") || !strcmp(a, "--load-state") || !strcmp(a, "--check-state")) && i + 1 < __argc) { PortStateAddArg(a, __argv[i + 1]); i++; }
+            else if (!strcmp(a, "--state-strict")) PortStateAddArg(a, "");
             else if (!strcmp(a, "--state-key") && i + 1 < __argc) {
                 if (!PortStateAddKeyArg(__argv[++i])) fprintf(stderr, "[port] --state-key %s: expected save, load, prev or next@FRAME\n", __argv[i]);
             }
@@ -1640,6 +1641,7 @@ static void __cdecl PortPreMain(void) {
         PortRunStaticInit();
         PortDiffTestRun(gPortOptions.diffTest);
     }
+    if (gPortOptions.haveData) PortStateCheckArg();         // --check-state FILE: says whether this exe loads it, and ends
     BOOL load = PortStateLoadPath() && gPortOptions.haveData && !gPortOptions.selfTest;
     if (!load) PortStartInterrupts();                       // a state's memory is put back before anything else runs
     PortSamplerStart();                                     // PORT_SAMPLE=1: instruction-pointer sampler (src/port/port_sampler.cpp)

@@ -18,8 +18,13 @@ Needs the game in orig/RM7P4F, MONSTERLAB_DATA or --iso PATH.
 
 Savestates (docs/savestates.md): a run from boot writes a state every 500 frames into build/pc/states and,
 at its end, keeps the one each stage needs (index.json lists them). --from STAGE loads the newest state
-before that stage and plays on from there with the same input: seconds instead of minutes. A state only
-loads into the exe that wrote it, so after a rebuild --from says so and asks for --refresh (or any full run).
+before that stage and plays on from there with the same input: seconds instead of minutes. After a rebuild
+the states of the last full run still load when the new exe has the same layout (the build links
+incrementally; the exe checks it, --check-state): --from says which build made the state. When the layout
+changed (a full link, a saved structure that changed size, a change in the code a saved thread waits in),
+--from says why and asks for --refresh (one full run). --strict takes only states of this very exe.
+Make a full run from boot before a PR anyway: a state of an older build can hide what the new code does
+before the state's frame (docs/savestates.md, "States across builds").
 
 Adding a later stage: append a Stage to STAGES with the input it needs (absolute frame numbers)
 and one or more markers. See docs/playthrough.md.
@@ -505,17 +510,27 @@ def read_index():
         return None
 
 
-def state_for(stages, first):
-    """The savestate to start stage number `first` from -> (path, frame, frames the earlier stages passed at),
+def check_state(path, iso):
+    """Asks the exe whether it loads that state -> (True, how) or (False, why)."""
+    cmd = [os.path.join(PC, "monsterlab.exe"), "--check-state", path, "--no-ini", "--no-mods"] + (["--iso", iso] if iso else [])
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PORT_")}
+    r = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace", timeout=120)
+    line = next((l for l in (r.stdout + r.stderr).splitlines() if l.startswith("state ")), (r.stdout + r.stderr).strip()[-400:])
+    text = line.split(": ", 1)[1] if ": " in line else line
+    return r.returncode == 0, text
+
+
+def state_for(stages, first, iso=None, strict=False):
+    """The savestate to start stage number `first` from -> (path, frame, frames the earlier stages passed at, note),
     or a message that says why there is none."""
     index = read_index()
     build, built = exe_build()
     if not index:
         return f"no savestates in {os.path.relpath(STATES, ROOT)}: run `python tools/playthrough.py --refresh` once (a full run)"
-    if index.get("build") != build:
-        return (f"the savestates are older than this build: they were made by build {index.get('build')} (linked {index.get('built')}), "
-                f"the exe is build {build} (linked {built}). A state only loads into the exe that wrote it: "
-                f"run `python tools/playthrough.py --refresh` (a full run)")
+    other = index.get("build") != build
+    if other and strict:
+        return (f"--strict: the savestates were made by build {index.get('build')} (linked {index.get('built')}), "
+                f"the exe is build {build} (linked {built}): run `python tools/playthrough.py --refresh` (a full run)")
     done = []
     for st in stages[:first]:
         if st.key not in index["done"]:
@@ -528,7 +543,13 @@ def state_for(stages, first):
     path = os.path.join(STATES, f"f{max(frames):06d}.mlst")
     if not os.path.exists(path):
         return f"{os.path.relpath(path, ROOT)} is gone: run `python tools/playthrough.py --refresh`"
-    return path, max(frames), done
+    note = "made by this build"
+    if other:
+        ok, how = check_state(path, iso)
+        if not ok:
+            return f"this exe cannot load the savestates: {how}. Run `python tools/playthrough.py --refresh` (a full run)"
+        note = how
+    return path, max(frames), done, note
 
 
 def write_index(stages, judge):
@@ -643,6 +664,7 @@ def main():
     ap.add_argument("--gpu", action="store_true", help="draw on the graphics card; only for problems that need it (parallel runs can crash the driver)")
     ap.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage from a savestate of the last full run (build/pc/states)")
     ap.add_argument("--refresh", action="store_true", help="play from boot and make the savestates again (what a run without --from does anyway)")
+    ap.add_argument("--strict", action="store_true", help="with --from: only a state of this very exe, not of an earlier build with the same layout")
     ap.add_argument("--list", action="store_true", help="list the stages")
     ap.add_argument("--check-log", metavar="FILE", help="judge a saved log instead of running the game")
     a = ap.parse_args()
@@ -676,11 +698,11 @@ def main():
         if a.start not in keys:
             ap.error(f"unknown stage {a.start}; stages: {', '.join(keys)}")
         if keys.index(a.start) > 0:
-            start = state_for(stages, keys.index(a.start))
+            start = state_for(stages, keys.index(a.start), a.iso, a.strict)
             if isinstance(start, str):
                 print(f"PLAYTHROUGH FAIL: {start}")
                 return 1
-            print(f"  from the savestate of frame {start[1]} ({os.path.relpath(start[0], ROOT)})", flush=True)
+            print(f"  from the savestate of frame {start[1]} ({os.path.relpath(start[0], ROOT)}; {start[3]})", flush=True)
     judge, why = run(stages, a.iso, a.seconds, a.gpu, start)
     note = ""
     for n in range(a.retries):

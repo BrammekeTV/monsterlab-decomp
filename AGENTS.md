@@ -82,7 +82,8 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/check.py [files]`: compile with MSVC using the CI flags (no args = changed files).
 - `python tools/loader_check.py`: builds the PC data loader test, runs its self-test and, with the game in `orig/`,
   compares the loaded `global_binary.sir` with `python tools/sir_decoder.py <file> --gamedb --image` (the reference dump).
-- `python tools/build_pc.py [--run [args]]`: builds `build/pc/monsterlab.exe` (compile, `tools/port_link.py`, link). `--run --selftest`
+- `python tools/build_pc.py [--run [args]]`: builds `build/pc/monsterlab.exe` (compile, `tools/port_link.py`, an incremental link that keeps
+  everything unchanged at its address, so savestates of earlier builds keep loading; it says when it had to do a full link). `--run --selftest`
   needs no game data; `--run` alone runs the game's `main()` with the disc in `orig/` until the first function that is
   not decompiled and prints a boot summary; `--run --keep-going` lists every missing function on the way instead.
   `build/pc/port_link.txt` is the link report: stubs, globals resolved by address, **split globals** (a `static`
@@ -99,19 +100,25 @@ a PC port. Read this whole file before making changes. Human contributors: see
   the missing marker and the last stage passed. If you extend gameplay, add a stage (`docs/playthrough.md`).
   **While you work on one stage, do not replay from boot each time:** a run from boot leaves savestates in `build/pc/states`, and
   `python tools/playthrough.py --from STAGE [--stop-after STAGE]` loads the newest one before that stage and plays on (seconds instead of
-  minutes; e.g. `--from name --stop-after name` to try new input for the name entry). A state only loads into the exe that wrote it:
-  after a rebuild `--from` fails with "the savestates are older than this build" and `--refresh` (one full run) makes them again. So
-  use `--from` to iterate on a stage's input and markers and to repeat a test, and make one full run with the final exe before the PR.
+  minutes; e.g. `--from name --stop-after name` to try new input for the name entry). **The states survive a rebuild:** after a fix,
+  `--from` still loads them when the new exe kept the layout (`tools/build_pc.py` links incrementally, so a usual fix moves nothing; the exe
+  checks it and the line `from the savestate ... (made by build X, same layout ...)` says so). It refuses with the reason when the layout
+  changed (a full link after `--clean` or new flags, a saved static that outgrew its room, or a change to a function a saved thread waits
+  in: `GameMain`, `EngineFrame`, `RendBeginFrame`, `RendThreadMain`, the scheduler, `PortFrameDone`); then `--refresh` (one full run)
+  makes them again. So: fix, rebuild, `--from` the stage, repeat; and make **one full run from boot with the final exe before the PR**
+  (a state of an older build has the old code's past in it: docs/savestates.md, "States across builds"). `--strict` takes only states
+  of this very exe. Never `--clean` (or delete `build/pc/monsterlab.ilk`) without need: the next link is a full one and the states go stale.
 - Savestates by hand (`docs/savestates.md`): `--save-state FILE@FRAME` (repeatable) writes the whole running game at the end of that
   frame, `--load-state FILE` starts from it; pass the same `--press`/`--pointer` list as the run that saved. Use them to look at one
   moment again with other debug options (`PORT_SOUND_LOG`, `--screenshot`, `--peek`). Keep state files under `build/` (never committed).
   Unpaced runs (`--fast`) now repeat exactly: the same input gives the same frames, logs and pictures, so a difference between two runs
   is a real change. New port statics the game's behaviour depends on go between `PORT_SAVED_BEGIN`/`PORT_SAVED_END`, or states lose them.
+  `monsterlab.exe --check-state FILE` says whether this exe loads a state (and why not); `--state-strict` refuses states of other builds.
 - `python tools/savestate_test.py [--at N,N] [--more M]`: run it after changing `src/port/port_state.cpp`, the scheduler in `port_runtime.cpp`
   or what a state holds: saves at each point, loads each in a new process and compares the log and the picture M frames later with the
   straight run (they must be identical).
-- `python tools/state_slot_test.py`: run it after changing the player's savestate slots (`src/port/port_stateslots.cpp`): F5/F8 path headless, load in a
-  new process, another build's state refused.
+- `python tools/state_slot_test.py`: run it after changing the player's savestate slots (`src/port/port_stateslots.cpp`) or the layout check in
+  `port_state.cpp`: F5/F8 path headless, load in a new process, another build's state with the same layout loaded, `--state-strict` and another layout refused.
 - `python tools/mod_test.py [--iso PATH] [--keep]`: mod test (textures by hash and name, JSON text; `docs/modding.md`): dumps the menu's textures to a temporary folder outside
   the repository, makes a mod with one tinted red, runs headless again and compares the screenshots. Run it after changes to
   `src/port/port_mods.cpp`, `port_png.cpp` or the texture cache in `port_gfx_d3d11.cpp`.
