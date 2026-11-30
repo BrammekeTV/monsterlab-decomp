@@ -61,22 +61,6 @@ extern "C" void fn_801DA208(u8* a3, u8* a4, u8* a5, u8* a6) {
     fn_801D9164(((u8*)(uintptr_t)(a3)), ((u8*)(uintptr_t)(a4)), ((u8*)(uintptr_t)(a5)), ((u8*)(uintptr_t)(a6)));
 }
 
-// 0x801DA344
-extern "C" void fn_801DA344(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 72) = (u32)((u32)(uintptr_t)(a4));
-}
-
-// 0x801DA750
-extern "C" void fn_801DA750(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 80) = (u32)((u32)(uintptr_t)(a4));
-}
-
-// 0x801DA780
-extern "C" s32 fn_801DA780(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 84);
-    return (s32)(t0);
-}
-
 // 0x801DA7C0
 extern "C" s32 fn_801DA7C0(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 76);
