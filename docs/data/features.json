@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "21:41",
+   "text": "The story goes on in the PC port: after the Robo-Evolver, the lab sends us back to Cobbleshire, where the patrol battle against Tammer Terror can now be won (it used to hang in round 2), and the Mayor hands out his next quest, dispersing the monsters. The test playthrough now covers 70 stages (PR #337)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "20:41",
    "text": "11 more small game functions hand-decompiled: the saved option settings (music, sound, voice, brightness, rumble), the story progress marker, monster health and prop state lookups (73.9% of functions, PR #336)."
   },
