@@ -1,5 +1,6 @@
 // Save-block bookkeeping / battle part helpers (0x8020xxxx, 0x8022xxxx).
 #include "types.h"
+#include "game/fp_convert.h"
 #include "game/part.h"
 
 extern "C" void PortSoundLogRecord(const void* snd, s32 result);   // PC port (port_sound_log.cpp)
@@ -320,7 +321,7 @@ void fn_8020B5E8(u8* arg0, f32 farg0, f32 farg1) {
                 if (snd != NULL) {
                     f32 base = (f32)*(u8*)(snd + 6);
                     f32 jitter = (f32)*(u8*)(snd + 7);
-                    u32 pick = (u32)(0.0f + (((f32)*(u8*)(snd + 4) - 0.0f) * (kU32ToUnit * (f32)RandomU32())));
+                    u32 pick = FloatToU32(0.0f + (((f32)*(u8*)(snd + 4) - 0.0f) * (kU32ToUnit * (f32)RandomU32())));
                     u8* ent = snd + pick * 0x30;
                     f32 e = 2.0f + 12.0f * (base / 255.0f);
                     if (e < 2.0f) e = 2.0f;
@@ -411,7 +412,7 @@ void fn_80228AFC(u8* arg0, s32 delta) {
 
         u8* reward = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
         u8* save = gSaveSystem;
-        u32 total = *(u32*)(save + 0x12C) + (u32)*(f32*)(reward + 0x10);
+        u32 total = *(u32*)(save + 0x12C) + FloatToU32(*(f32*)(reward + 0x10));
         *(u32*)(save + 0x12C) = total;
         if (total > 99999999u) *(u32*)(save + 0x12C) = 99999999u;
         s32 cur = *(s32*)(save + 0x128);

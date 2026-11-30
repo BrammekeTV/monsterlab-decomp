@@ -1,5 +1,6 @@
 // Misc decompiled functions: audio SoundAt, lab/UI helpers, EulerToQuat, lightning, ...
 #include <stdint.h>
+#include "game/fp_convert.h"
 
 #include "types.h"
 #include "game/part.h"
@@ -171,11 +172,11 @@ static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
             f32 hi = ((f32)count + *(f32*)(fn_80208CE8() + 4)) - 1.0f;
             f32 f = 0.0f + ((hi - 0.0f) * (2.3283064e-10f * (f32)RandomU32()));
             if (f > (f32)(count - 1)) idx = *(u8*)(arg0 + 0x17);
-            else if (f < (f32)*(u8*)(arg0 + 0x17)) idx = (u32)f;
-            else idx = (u32)f + 1;
+            else if (f < (f32)*(u8*)(arg0 + 0x17)) idx = FloatToU32(f);
+            else idx = FloatToU32(f) + 1;
             *(u8*)(arg0 + 0x17) = (u8)idx;
         } else {
-            idx = (u32)(0.0f + (((f32)count - 0.0f) * (2.3283064e-10f * (f32)RandomU32())));
+            idx = FloatToU32(0.0f + (((f32)count - 0.0f) * (2.3283064e-10f * (f32)RandomU32())));
         }
     } else {
         idx = 0;

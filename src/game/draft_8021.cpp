@@ -1,5 +1,6 @@
 // MIDI-style sequence player in 0x8021Fxxx (sequence table, delta-time stepping, event skipping).
 #include "types.h"
+#include "game/fp_convert.h"
 
 typedef s32 (*SeqEventFn)(u8* ev);
 
@@ -78,7 +79,7 @@ u8* fn_8021F474(u8* arg0, u8* arg1, f32 farg0) {
         *(u8**)(*(u8**)(arg0 + 0x8) + off4) = name;
         off4 += 4;
     }
-    *(u32*)(arg0 + 0x10) = (u32)(farg0 * (f32)fn_8021F454(*(u8**)(arg0 + 0x0)));
+    *(u32*)(arg0 + 0x10) = FloatToU32(farg0 * (f32)fn_8021F454(*(u8**)(arg0 + 0x0)));
     s32 j = 0;
     s32 joff = 0;
     while (j < (s32)fn_8021F448(*(u8**)(arg0 + 0x0))) {

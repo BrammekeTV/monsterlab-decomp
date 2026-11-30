@@ -2,6 +2,7 @@
 // the HUD pops messages from.
 // Original: fn_8022954C / fn_80229554 (auto_03_80221E1C_text.s area)
 #include <stdarg.h>
+#include "game/fp_convert.h"
 #include <stdio.h>
 #include <string.h>
 #include <intrin.h>
@@ -135,7 +136,7 @@ static void Unlock(SaveProgress* s, s32 id) {
     LogBadgeAward(id, _ReturnAddress());
     PushNotice(s, NOTICE_ACHIEVEMENT, id);
     const AchievementDef* defs = *(AchievementDef**)(Db() + 0x10A8);
-    AddMSP((u32)defs[id].xp);
+    AddMSP(FloatToU32(defs[id].xp));
 }
 
 // 0x8022954C
@@ -149,14 +150,14 @@ void SaveSetFieldRepairRecord(SaveProgress* s, u32 points) {
     s->fieldRepairRecord = points;
     BadgeWhy("field repair record %u", points);
     const f32* t = (const f32*)(*(u8**)(Db() + 0x99D0) + 0x328);
-    if (points >= (u32)t[5]) {
+    if (points >= FloatToU32(t[5])) {
         Unlock(s, ACH_FIELD_REPAIR_1);
         Unlock(s, ACH_FIELD_REPAIR_2);
         Unlock(s, ACH_FIELD_REPAIR_3);
-    } else if (points >= (u32)t[3]) {
+    } else if (points >= FloatToU32(t[3])) {
         Unlock(s, ACH_FIELD_REPAIR_1);
         Unlock(s, ACH_FIELD_REPAIR_2);
-    } else if (points >= (u32)t[1]) {
+    } else if (points >= FloatToU32(t[1])) {
         Unlock(s, ACH_FIELD_REPAIR_1);
     }
 }
@@ -202,7 +203,7 @@ void SaveAddBadge(SaveProgress* s, s32 badge) {
     LogBadgeAward(badge, _ReturnAddress());
     PushNotice(s, NOTICE_ACHIEVEMENT, badge);
     const AchievementDef* defs = *(AchievementDef**)(Db() + 0x10A8);
-    AddMSP((u32)defs[badge].xp);
+    AddMSP(FloatToU32(defs[badge].xp));
 }
 
 // 0x802237AC
@@ -332,7 +333,7 @@ u32 SaveUnlockReward(SaveProgress* s, const u8* r, BOOL notify) {
         if (notify) PostNotice6(s, NOTICE_DISCOVERY, *(const s32*)(r + 0x2C), tier);
     }
     // MSP goes to the save that owns the record, and the rank-up is checked on it.
-    u32 msp = (u32)*(const f32*)(r + 0x18);
+    u32 msp = FloatToU32(*(const f32*)(r + 0x18));
     s->msp += msp;
     if (s->msp > MAX_MSP) s->msp = MAX_MSP;
     if ((s32)s->rank < MAX_RANK) {
@@ -344,8 +345,8 @@ u32 SaveUnlockReward(SaveProgress* s, const u8* r, BOOL notify) {
         }
         if (gained) PushNotice(s, NOTICE_RANK_UP, s->rank);
     }
-    LabOnMSPReward(gLab, (u32)*(const f32*)(r + 0x18));
-    return (u32)*(const f32*)(r + 0x18);
+    LabOnMSPReward(gLab, FloatToU32(*(const f32*)(r + 0x18)));
+    return FloatToU32(*(const f32*)(r + 0x18));
 }
 
 // 0x80225F70
@@ -496,7 +497,7 @@ void SaveSetRankFromQuest(SaveProgress* s, u32 quest) {
     s32 rank = *(const s32*)(q + 0x10);
     s->rank = (u32)rank;
     const RankDef* ranks = *(RankDef**)(Db() + 0x63C8);
-    s->msp = (u32)ranks[rank].xpRequired;
+    s->msp = FloatToU32(ranks[rank].xpRequired);
     s32 preset = *(const s32*)(q + 0x14);
     if (preset == -1) return;
     u8* m = LabAllocMonster(raw + 0xA30);
@@ -682,7 +683,7 @@ void SaveDiscoverPart(u8* s, s32 type, u8 tier) {
         s32 part = *(const s32*)(*(u8**)(Db() + 0x6C18) + type * 0x24 + 0x20);
         s32 power = PartPower(part, tier);
         f32 factor = *(const f32*)(*(u8**)(Db() + 0x99D0) + 0x674);
-        AddMSPTo(sp, (u32)(power * (u32)factor));
+        AddMSPTo(sp, (u32)(power * FloatToU32(factor)));
         LabOnDiscoveryReward(gLab, type, tier);
     }
     s32 count = *(s32*)(s + 0x11C);
@@ -778,7 +779,7 @@ void SaveRewardExperiment(SaveProgress* s, s32 quest, s32 quality) {
 // from the tuning table at db+0x99D0 (8-byte rows, float at +4).
 
 static inline u32 TuningThreshold(u32 row) {
-    return (u32)*(const f32*)(*(u8**)(Db() + 0x99D0) + row * 8 + 4);
+    return FloatToU32(*(const f32*)(*(u8**)(Db() + 0x99D0) + row * 8 + 4));
 }
 
 // Add `amount` to the counter at `ofs`, then award the badge `badges[i]` for every i (last
@@ -828,7 +829,7 @@ void fn_80227C20(u8* s, s32 idx, s32 amount) {
     if (idx == -1) return;
     u32* c = (u32*)(s + 0x958 + idx * 4);
     *c += amount;
-    u32 thr = (u32)*(const f32*)(*(u8**)(Db() + 0x99D0) + 0x284);
+    u32 thr = FloatToU32(*(const f32*)(*(u8**)(Db() + 0x99D0) + 0x284));
     if (*c < thr) return;
     BadgeWhy("counter +0x%X = %u (+%d) >= %u", 0x958 + idx * 4, *c, amount, thr);
     SaveAddBadge((SaveProgress*)s, badges[idx]);

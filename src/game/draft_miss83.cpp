@@ -1,6 +1,7 @@
 // Misc 0x8015xxxx-0x8016xxxx functions: render display-list ring, GX BP helpers, texture-manager
 // cleanup, frame-timing stats.
 #include <string.h>
+#include "game/fp_convert.h"
 #include "types.h"
 #include "revolution.h"
 #include "engine/rend.h"
@@ -234,7 +235,7 @@ void fn_80151264(void) {
             e -= 1;
         }
         f32 s = a / (f32)(1 << e);
-        u32 m = (u32)(8388638.0f * b);
+        u32 m = FloatToU32(8388638.0f * b);
         GxBpWrite(0xEE000000 | (FloatBits(s) >> 12));
         GxBpWrite(0xEF000000 | m);
         GxBpWrite(0xF0000000 | (u32)e);

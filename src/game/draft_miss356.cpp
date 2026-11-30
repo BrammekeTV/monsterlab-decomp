@@ -1,6 +1,7 @@
 // Large functions from 0x80205894..0x8022C7F0: textured-quad blit (movie frame), enemy-side
 // target choice for the AI, and the story-flag / money milestone check.
 #include "types.h"
+#include "game/fp_convert.h"
 #include "revolution.h"
 
 extern "C" {
@@ -93,13 +94,6 @@ static inline bool FlagTest(u8* obj, u32 id) {
 static inline void FlagSet(u8* obj, u32 id) {
     u32 off = FlagWordOffset(id);
     *(u64*)(obj + off) |= (u64)1 << (id & 0x3F);   // native u64, as SaveAddBadge (progress.cpp)
-}
-
-// float -> u32 conversion with saturation (__cvt_fp2unsigned).
-static inline u32 FloatToU32(f32 v) {
-    if (!(v > 0.0f)) return 0;
-    if (v >= 4294967296.0f) return 0xFFFFFFFFu;
-    return (u32)v;
 }
 
 // Appends a notice record (kind, value) to the queue at +0x744 (0x1C bytes each, count at +0x8E8,

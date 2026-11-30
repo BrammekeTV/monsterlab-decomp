@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/fp_convert.h"
 #include <string.h>
 
 // Callees and globals used by the functions below. Addresses in the comments.
@@ -303,7 +304,7 @@ s32 fn_8011D728(u8* arg0) {
     if ((u32)next == 0x32) return 0;
     u8* data = *(u8**)((u8*)gGameDb + 0xC);
     u8* e = *(u8**)(data + 0x63C8) + next * 16;
-    return (s32)(u32)*(f32*)(e + 0x8);
+    return (s32)FloatToU32(*(f32*)(e + 0x8));
 }
 
 }  // extern "C"

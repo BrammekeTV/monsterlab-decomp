@@ -1,6 +1,7 @@
 // Part-picker (lightning table / Troublescope) updates, combat HUD, turret muzzle and the
 // achievement counters kept in the save block.
 #include "types.h"
+#include "game/fp_convert.h"
 #include "engine/math.h"
 #include "game/part.h"
 extern "C" {
@@ -469,7 +470,7 @@ static void SaveAchievementCheck(u8* s, s32 id, s32 thr, s32 total) {
     BadgeLogAward(id);
     SavePostNotice(s, 4, id);
     const u8* e = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
-    u32 score = *(u32*)(gSaveSystem + 0x12C) + (u32)*(const f32*)(e + 0x10);
+    u32 score = *(u32*)(gSaveSystem + 0x12C) + FloatToU32(*(const f32*)(e + 0x10));
     *(u32*)(gSaveSystem + 0x12C) = score;
     if (score > 0x05F5E0FFu) *(u32*)(gSaveSystem + 0x12C) = 0x05F5E0FFu;
     s32 rank = *(s32*)(gSaveSystem + 0x128);

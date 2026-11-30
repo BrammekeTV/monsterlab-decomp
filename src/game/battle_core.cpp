@@ -2,6 +2,7 @@
 // chosen action (paying its energy).
 // Original: 0x80211F98, 0x80213988 - 0x80214EE0, 0x80215F68 (auto_03_8020F8E0_text.s)
 #include <string.h>
+#include "game/fp_convert.h"
 
 #include "types.h"
 #include "game/part.h"
@@ -575,7 +576,7 @@ void BattleSetFighter(u8* b, s32 side, u8* f, u32 owner) {
     }
     FighterInitStats(f + 0x20, (u8**)f);
     if (side != 1) return;
-    u32 factor = (u32)*(f32*)(*(u8**)(gGameDb->data + 0x99D0) + 0x54C);  // float (lfs + __cvt_fp2unsigned)
+    u32 factor = FloatToU32(*(f32*)(*(u8**)(gGameDb->data + 0x99D0) + 0x54C));  // float (lfs + __cvt_fp2unsigned)
     *(u32*)(b + 0xAB8) = (u32)FighterStatsGet(((u8**)(b + 0xA00))[1] + 0x20, 1);
     *(u32*)(b + 0xAB8) = (*(u32*)(b + 0xAB8) * factor * (u32)(quality / 5)) / 100;
     switch (*(s32*)(b + 0xAD0)) {

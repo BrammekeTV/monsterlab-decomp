@@ -1,5 +1,6 @@
 // Grid layout update, slab ray test, locator matrix concat, movie packet reader, hit-plane sweeps.
 #include <math.h>
+#include "game/fp_convert.h"
 #include <stdint.h>
 #include <string.h>
 
@@ -491,7 +492,7 @@ void fn_801F8A00(u8* obj, f32 dt) {
                 }
                 if (side > 0) {
                     f32 hitT = lbl_806001DC;
-                    u32 hitU = (u32) * (f32*)(sl + 0x31C);
+                    u32 hitU = FloatToU32(*(f32*)(sl + 0x31C));
                     f32 from[3] = { start[0], start[1], start[2] };
                     f32 nrm[3] = { -*(f32*)(pl + 0xA8), -*(f32*)(pl + 0xAC), -*(f32*)(pl + 0xB0) };
                     fn_801F8764(path, *(s32*)(obj + 0x98), nrm, seg + 1, &hitT, &hitU, from, *(f32*)(sl + 0x24C));

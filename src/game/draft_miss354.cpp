@@ -3,6 +3,7 @@
 // (0x80205454), listener pan/volume helpers (0x802095B0, 0x8020B1E0) and the battle AI action
 // pick (0x8020E04C).
 #include <math.h>
+#include "game/fp_convert.h"
 #include <stdint.h>
 #include <string.h>
 
@@ -345,7 +346,7 @@ void fn_80203ABC(u8* arg0, u8* arg1) {
             for (s32 k = 0; k < 20; k++) {
                 coef[k] = *(u16*)(hdr + 0x1C + k * 2);
             }
-            u32 ratio = (u32)(65536.0f * ((f32) * (u32*)(hdr + 0x8) / 32000.0f));
+            u32 ratio = FloatToU32(65536.0f * ((f32) * (u32*)(hdr + 0x8) / 32000.0f));
             src[0] = (u16)(ratio >> 16);
             src[1] = (u16)ratio;
             src[2] = 0;

@@ -1,6 +1,7 @@
 // Decompiled helpers from several systems (UI quad batcher, ray/box clipping, allocator frees, ...):
 // 0x80188768, 0x801C19F4 and others, see each marker.
 #include <math.h>
+#include "game/fp_convert.h"
 #include "types.h"
 #include "revolution.h"
 #include "game/part.h"
@@ -569,7 +570,7 @@ void fn_80229030(u8* p, s32 amount) {
         PostNotice(p, 4, id);
         u8* reward = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
         u8* g = lbl_805FBBE0;
-        u32 sum = *(u32*)(g + 0x12C) + (u32)*(f32*)(reward + 0x10);
+        u32 sum = *(u32*)(g + 0x12C) + FloatToU32(*(f32*)(reward + 0x10));
         *(u32*)(g + 0x12C) = sum;
         if (sum > 0x5F5E0FFu) *(u32*)(g + 0x12C) = 0x5F5E0FFu;
         s32 level = *(s32*)(g + 0x128);
