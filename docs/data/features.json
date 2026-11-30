@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "19:43",
+   "text": "Mods can now be edited while the game runs: saved table changes, text and textures reload into the running game, and the mod tool gets a full part editor for every stat, attack, name and icon of both the game's 186 parts and modded parts (PRs #330, #331). Also 10 more script commands hand-decompiled (brain head, brazier, Wii selector, challenge cursor), and the leaf generator no longer drops functions that are still in use (PRs #332, #333)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "19:23",
    "text": "28 more of the game's script commands are now hand-decompiled: the monster AI's goal and movement commands and the experiment ingredient checks (73.6% of functions, PR #329)."
   },
