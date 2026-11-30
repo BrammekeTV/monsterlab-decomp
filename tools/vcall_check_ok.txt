@@ -1,0 +1,8 @@
+# Slots reviewed for tools/vcall_check.py: <first vtable of the family> <slot> reason
+lbl_80358D80 0x20 entity update: EntityTick (world_update.cpp) calls each class with its own signature; the other call sites pass (this, 0, 0.0f)
+lbl_80358D80 0xC4 subclass slot of unrelated entity branches (characters, props, minigame objects); each call site serves one branch
+lbl_80358D80 0xC8 subclass slot of unrelated entity branches
+lbl_80358D80 0xCC subclass slot of unrelated entity branches (character step (this, dt) / part getters)
+lbl_80358D80 0xD8 subclass slot of unrelated entity branches (enemy fire-at-target / clip pose)
+lbl_8035CEF8 0xC camera sources: SourceGet (camera_sources.cpp) calls the (this, dt) classes with their own signature
+lbl_80382638 0x44 UI widgets: the grid cell hit test fn_801AA028 is called by fn_801A820C with (this, x, y); other widgets use other callers

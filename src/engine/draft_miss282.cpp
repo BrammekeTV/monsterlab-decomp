@@ -142,7 +142,8 @@ void fn_801F1920(void) {
 // Walks the recorded path points (newest first) and checks whether the segment to the next point
 // crosses the three axis planes around the position at +0x9C; on a crossing the progress at +0xAC is
 // clamped to >= 0. When progress reaches the limit at +0xA8 the done flag (+0x90) is set.
-void fn_801F95F0(u8* p, s32 a4, f32 dt) {
+// Recogniser update, vtable slot 0x10: called by fn_801B3700 with (this, f1 = dt); the asm reads no r4.
+void fn_801F95F0(u8* p, f32 dt) {
     f32 prog = *(f32*)(p + 0xAC);
     if (prog >= lbl_8060022C) *(f32*)(p + 0xAC) = prog + dt;
 

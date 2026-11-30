@@ -66,6 +66,12 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/dropped_values.py [param zero const ret] [--boot] [--files SUBSTR]`: finds values the original passes or returns that the C dropped:
   argument registers the asm reads without a C parameter, literal 0 / other constants where the asm holds something else, and ignored or `void` results
   the asm uses. Needs the asm in `build/RM7P4F/asm`. Candidates only: check each one; harmless ones go in `tools/dropped_values_ok.txt` with the reason.
+- `python tools/vcall_check.py [-v]`: virtual calls that only work on the PowerPC, where ints and floats use separate registers:
+  vtable slots whose overrides have different argument layouts in C (the call site then needs the signature per class, as `EntityTick` does,
+  or a C signature has a parameter the asm does not read) and function-pointer typedefs that return a struct by value (MSVC reads that
+  result through eax; call a `void f(T* out, ...)` original with the out pointer). Reviewed slots go in `tools/vcall_check_ok.txt`.
+  A function that only leaves a float in f1 on its way into a field is `void`, not `f32`: called through a `void` pointer an `f32`
+  result stays on the x87 stack, and after eight of them every float result is NaN (`src/game/small_float_leftover.cpp`).
 - `python tools/check_protos.py [names]`: reports functions declared with different return types,
   parameter counts or C/C++ linkage across `src/` and `include/` (run it before pushing; all game
   functions use C linkage). Pointer-returning script callbacks return `ScriptValue`. It also compares
