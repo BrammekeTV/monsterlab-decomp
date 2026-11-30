@@ -33,14 +33,18 @@ python tools/playthrough.py --from attack --stop-after won    # only the first f
 The stages before the one named are shown as `(ok) ... [in the savestate]`. The run gets the same input list as a full run,
 so from the state on it is the same run: unpaced runs repeat exactly (`docs/savestates.md`).
 
-A state only loads into the exe that wrote it. After a rebuild `--from` stops with
+The states survive a rebuild: `--from` loads the states of the last full run into a later build when its layout is the same
+(`tools/build_pc.py` links incrementally; the exe checks it, `docs/savestates.md`, "States across builds"), and says so:
 
 ```
-PLAYTHROUGH FAIL: the savestates are older than this build: they were made by build 0DA8704A (linked ...), the exe is build ...
+  from the savestate of frame 17500 (build\pc\states\f017500.mlst; made by build 661DC164 (linked ...), same layout as this exe (...))
 ```
 
-and `python tools/playthrough.py --refresh` (a full run; any run without `--from` does the same) makes them again. Use
-`--from` while you work out a stage's input and markers or repeat a test; run the whole test with the final exe before the PR.
+When the layout changed (a full link, a saved static that outgrew its room, a change in a function a saved thread waits in)
+it stops with the reason, and `python tools/playthrough.py --refresh` (a full run; any run without `--from` does the same) makes
+the states again. `--strict` loads only states of this very exe. So: fix, rebuild, `--from` the stage, repeat. A state of an
+older build has the older code's past in it, so make **one full run from boot with the final exe before the PR**, and one
+whenever a fix changes what runs before the stage you start from.
 The states are 10 to 27 MB each (a full run writes about 60 and keeps under 20) and are never committed (`build/` is ignored).
 
 ## What it checks

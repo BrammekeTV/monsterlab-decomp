@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Headless test of the player's savestate slots (F5/F8 path, docs/savestates.md): `--state-key` presses
 save at one frame and load at a later one; the load starts a new process, which plays on to the frame limit.
-Then the slot's file is made to look like another build's, and loading it must be refused while the game goes on.
+Then the slot's file is made to look like another build's: with the same layout it loads (states across
+builds), with one data symbol moved or with --state-strict it must be refused while the game goes on.
 
     python tools/state_slot_test.py [--iso PATH]        (after python tools/build_pc.py)
 """
-import argparse, os, shutil, struct, subprocess, sys
+import argparse, ctypes, os, shutil, struct, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.join(ROOT, "build", "pc", "monsterlab.exe")
@@ -25,6 +26,48 @@ def run(name, extra, iso, fast=True):
     with open(os.path.join(OUT, name + ".log"), "w", encoding="utf-8") as f:
         f.write(log)
     return r.returncode, log
+
+
+HEADER = 8 * 4 + 32 + 34 * 9 * 4 + 34 + 2 + 4         # struct Header of src/port/port_state.cpp
+
+
+def xpress(data, pack):
+    """Windows' XPRESS-Huffman (the state's compression) through cabinet.dll."""
+    cab = ctypes.WinDLL("cabinet.dll")
+    h = ctypes.c_void_p()
+    if pack:
+        cab.CreateCompressor(4, None, ctypes.byref(h))
+        out = ctypes.create_string_buffer(len(data) + 0x10000)
+        got = ctypes.c_size_t()
+        assert cab.Compress(h, data, len(data), out, len(out), ctypes.byref(got))
+        return out.raw[:got.value]
+    size, data = data
+    cab.CreateDecompressor(4, None, ctypes.byref(h))
+    out = ctypes.create_string_buffer(size)
+    got = ctypes.c_size_t()
+    assert cab.Decompress(h, data, len(data), out, size, ctypes.byref(got)) and got.value == size
+    return out.raw
+
+
+def other_build(src, dst, move_symbol):
+    """A copy of state src as if another build had made it: other build hash; with move_symbol one data symbol
+    of its layout is at another address."""
+    with open(src, "rb") as f:
+        d = bytearray(f.read())
+    build = struct.unpack_from("<I", d, 8)[0]
+    struct.pack_into("<I", d, 8, build ^ 1)
+    if move_symbol:
+        kind, addr, size, packed, name = struct.unpack_from("<4I16s", d, HEADER)
+        assert kind == 7, "the first chunk is not the layout"
+        lay = bytearray(xpress((size, bytes(d[HEADER + 32:HEADER + 32 + packed])), False))
+        n = struct.unpack_from("<I", lay, 0)[0]
+        assert n > 100
+        sym = 8 + 8 * (n // 2)                            # a data symbol in the middle: its address + 16
+        struct.pack_into("<I", lay, sym + 4, struct.unpack_from("<I", lay, sym + 4)[0] + 16)
+        new = xpress(bytes(lay), True)
+        d[HEADER:HEADER + 32 + packed] = struct.pack("<4I16s", kind, addr, size, len(new), name) + new
+    with open(dst, "wb") as f:
+        f.write(d)
 
 
 def expect(fails, name, code, log, wanted):
@@ -62,19 +105,25 @@ def main():
     expect(fails, "paced", code, log, ["State 1 saved", "state: loaded frame", "State 1 loaded", "frame limit reached (3650 frames)"])
 
     if os.path.exists(slot):
-        with open(slot, "r+b") as f:                    # the header's build hash: magic, version, buildHash
-            f.seek(8)
-            (build,) = struct.unpack("<I", f.read(4))
-            f.seek(8)
-            f.write(struct.pack("<I", build ^ 1))
-        code, log = run("otherbuild", ["--frames", "3300", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
-        expect(fails, "otherbuild", code, log, ["Incompatible state (different build) (frame 3200)",
-                                                "frame limit reached (3300 frames)"])
+        made = os.path.join(OUT, "made.mlst")
+        shutil.copy2(slot, made)
+        other_build(made, slot, False)                  # another build, the same layout: loads
+        code, log = run("otherbuild", ["--frames", "3450", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
+        expect(fails, "otherbuild", code, log, ["Loading state 2... (frame 3200)", "same layout as this exe",
+                                                "state: loaded frame 3200", "State 2 loaded (frame 3201)",
+                                                "frame limit reached (3450 frames)"])
+        code, log = run("strict", ["--frames", "3300", "--state-strict", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
+        expect(fails, "strict", code, log, ["Incompatible state (different build) (frame 3200)", "frame limit reached (3300 frames)"])
+        other_build(made, slot, True)                   # another build with one data symbol somewhere else: refused
+        code, log = run("otherlayout", ["--frames", "3300", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
+        expect(fails, "otherlayout", code, log, ["Incompatible state (different layout) (frame 3200)",
+                                                 "frame limit reached (3300 frames)"])
 
     if fails:
         print("STATE SLOT TEST FAIL\n  " + "\n  ".join(fails))
         return 1
-    print(f"STATE SLOT TEST PASS: saved, loaded in a new process, other build refused ({OUT})")
+    print(f"STATE SLOT TEST PASS: saved, loaded in a new process, another build with the same layout loaded, "
+          f"--state-strict and another layout refused ({OUT})")
     return 0
 
 

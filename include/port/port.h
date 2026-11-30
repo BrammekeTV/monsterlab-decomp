@@ -39,7 +39,8 @@ void  PortStackEnter(s32 slot, u32 size, void (__cdecl* fn)(void*), void* arg); 
 void  PortStackResume(s32 slot, const PortCtx* c);    // a new thread of a loaded state: go on where the saved one waited
 u32   PortStackTop(s32 slot);
 void  PortStateInit(void);             // reserves the stacks and the host heap (before anything else runs)
-void  PortStateAddArg(const char* opt, const char* value);   // --save-state FILE@FRAME, --load-state FILE
+void  PortStateAddArg(const char* opt, const char* value);   // --save-state FILE@FRAME, --load-state FILE, --check-state FILE, --state-strict
+void  PortStateCheckArg(void);         // --check-state: prints whether this exe can load the file and ends the process
 const char* PortStateLoadPath(void);   // the state to start from, or NULL
 void  PortStateFrame(s32 frame);       // PortFrameDone: writes the states due at this frame
 void  PortStateLoad(void);             // PortPreMain: reads the state and continues its main thread; does not return
