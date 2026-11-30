@@ -145,9 +145,10 @@ void fn_800D41F4(u8* p, u8* a1) {
 }
 
 // 0x800D46B0
-// Clears the word at +0xA0 of every table entry, from the last entry down to the first.
+// Clears the word at +0xA0 of every table entry, from the last entry down to the first. The count is the
+// object db's at +0x2DCD8 (addis 3, -0x2328); +0x2CD8 read garbage and SaveCheckPoint wrote far past the table.
 void fn_800D46B0(u8* p) {
-    s32 count = *(s32*)(p + 0x2CD8);
+    s32 count = *(s32*)(p + 0x2DCD8);
     for (s32 i = count - 1; i >= 0; i--) {
         *(s32*)(p + 0x13284 + i * 0x1AC + 0xA0) = 0;
     }
