@@ -17,7 +17,7 @@ python tools/difftest.py --all                         every function with a // 
 | `--cases N` | inputs per function (default 40) |
 | `--seed N` | another set of random inputs (default 1); a report line names seed and case, so every result can be repeated |
 | `--audited`, `--unaudited` | only functions in / not in `docs/audit_log.txt` |
-| `--globals` | some cases point global pointers that are still zero (`gBattle`, `gGameDb`, ...) at the test's buffers, found by scanning the function and its callees; the C++ must keep those globals at their original address, so a false MISMATCH can come from a global that does not |
+| `--globals` | on by default: some cases point zero global pointers (`gBattle`, `gGameDb`, `lbl_805FBBE0`, ...) at the test's buffers, found by scanning the function and its callees (calls, tail calls included, two levels deep); every fourth case points them at the big buffer (object tables). The C++ must keep those globals at their original address, so a false MISMATCH can come from a global that does not. `--no-globals` turns this off |
 | `--files S` | only functions whose source path contains S (comma-separated list) |
 | `--no-leaf` | leave out the generated `src/leaf` functions |
 | `--iso PATH` | the game disc (default: `orig/RM7P4F`) |
@@ -39,7 +39,10 @@ names, statuses and the differing values of failing cases, and `build/` is not c
 - **Inputs:** case 0 is all zeros, case 1 all ones, 2-5 edge values (`-1`, `0x7FFFFFFF`, `0x80000000`, ...)
   with empty memory, the rest random. Every pointer argument points into its own 8 KB buffer; the buffers
   are filled with small numbers, or with a mix of zeros, small numbers, floats, edge values and pointers to
-  the other buffers. The simple cases come first, so the first failing case is usually the smallest one.
+  the other buffers. From case 6 on, two of three integer arguments are an address of a buffer too (a `u32`
+  parameter that is an object pointer, as most of the AI and script callbacks declare it), and one pointer
+  argument in eight, and the globals in every fourth case, point into one 256 KB **big buffer** after the small
+  ones, for object tables (the object db's table is at +0x13284, its count at +0x2DCD8). The simple cases come first, so the first failing case is usually the smallest one.
 - **Running the original:** the interpreter may touch the test buffers, its own stack and the executable's
   data and bss. Writes are journalled and undone before the C++ runs. A read or write anywhere else (a
   wild pointer from random data, a NULL global) ends that case without a verdict.
@@ -125,7 +128,7 @@ asm: an argument register read, or still unwritten at a call whose callee reads 
 
 ## Limits and next steps
 
-- Globals are in the state after the static initialisers: no level, no heap objects. Functions that follow
+- Globals are in the state after the static initialisers, and the test points zero ones at its buffers (`--globals`): no level, no heap objects. Objects reached through two or more random pointers stay mostly unjudged. Functions that follow
   a global pointer are `UNTESTED` (1,877 with `--calls`). Next: let a test allocate what a global points at.
 - The heap, NAND and the rest of the SDK are not followed: save code that allocates or touches files stays untested.
 - `RandomU32` gets a fixed seed in the harness (its own seed is an uninitialised stack word).
