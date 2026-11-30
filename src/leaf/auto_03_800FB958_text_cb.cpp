@@ -94,24 +94,6 @@ u32 SaveManager_CanContinue(void) {
     return (u32)(t2);
 }
 
-// 0x801038B0
-s32 SaveManager_GetContinueSlot(void) {
-    s32 t0 = *(s32*)((u8*)&lbl_805FB2CC);
-    return (s32)(t0);
-}
-
-// 0x801038B8
-s32 SaveManager_GetCurrentSlot(void) {
-    s32 t0 = *(s32*)((u8*)&lbl_805FB2C8);
-    return (s32)(t0);
-}
-
-// 0x801038C0
-s32 SaveManager_IsInOverwriteScreen(void) {
-    u8 t0 = *(u8*)((u8*)&lbl_805FB2D4);
-    return (s32)(t0);
-}
-
 // 0x801038C8
 void SaveManager_SetContinueSlot(s32 a3) {
     *(u32*)((u8*)&lbl_805FB2CC) = (u32)((u32)(uintptr_t)(a3));

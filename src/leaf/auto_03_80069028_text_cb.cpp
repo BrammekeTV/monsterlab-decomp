@@ -6,12 +6,6 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-// 0x8006BB1C
-BOOL GetNumPropStates(u32 a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 420);
-    return (BOOL)(t0);
-}
-
 // 0x8006CC7C
 void PropSetAnimUpdate(u32 a3, u32 a4) {
     if (a4 == 0) {
