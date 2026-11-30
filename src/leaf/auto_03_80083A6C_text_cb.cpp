@@ -9,11 +9,6 @@
 extern "C" u8* fn_80080C5C(u8*);
 extern "C" void fn_80083C80(u8*);
 
-// 0x80083D64
-void BrainHeadGoToTrapDoor(u32 a3) {
-    fn_80083C80(((u8*)(uintptr_t)(a3)));
-}
-
 // 0x80084638
 u32 BrainHeadGetTrackedChunk(u32 a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 612);

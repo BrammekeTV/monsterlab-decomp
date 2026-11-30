@@ -30,11 +30,6 @@ void BrazierSymbolDestroyed(void* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 612) = (u32)((u32)(7));
 }
 
-// 0x8008E8C4
-s32 BrazierSymbolGetSymbolStatus(void* a3) {
-    return (s32)(fn_8008E290(((u8*)(uintptr_t)(a3))));
-}
-
 // 0x8008EB38
 s32 BrazierSymbolAddSymbolToWand(void* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 644);

@@ -220,11 +220,6 @@ s32 IsEntityOfSubtype(void* a3, u32 a4) {
     return (s32)(t5);
 }
 
-// 0x800E95BC
-void StopEntityLoopingSoundFX(void* a3) {
-    fn_801B69F8(((u8*)(uintptr_t)(a3)));
-}
-
 // 0x800E9638
 void StopVoiceSFX(u32 a3) {
     if (a3 == 0) {
@@ -390,11 +385,6 @@ void PropSetActiveTarget(u32 a3, void* a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 396) = (u32)((u32)(uintptr_t)(a4));
 }
 
-// 0x800ED1F8
-void PropRemoveAttachedProjectile(u32 a3) {
-    fn_8006B974(((u8*)(uintptr_t)(a3)));
-}
-
 // 0x800ED1FC
 u32 PropHasAttachedProjectile(u32 a3) {
     return (u32)(fn_8006B9CC(((u8*)(uintptr_t)(a3))));
@@ -542,16 +532,6 @@ void PlayChallengeMusic(void) {
     fn_80022D1C();
 }
 
-// 0x800EFE2C
-void SetChallengeCursor(void) {
-    fn_80022D34();
-}
-
-// 0x800EFE30
-void DeleteChallengeCursor(void) {
-    fn_80022D88();
-}
-
 // 0x800EFE34
 void ForceTracingGame(u32 a3) {
     u8* t0 = *(u8**)((u8*)&gLab);
@@ -564,16 +544,6 @@ void ForceTracingGame(u32 a3) {
 // 0x800EFE48
 s32 IsTimerCountdown(void) {
     return (s32)(fn_80021DAC());
-}
-
-// 0x800EFE4C
-s32 HasMonsterVoice(void) {
-    return (s32)(fn_80021DD0());
-}
-
-// 0x800EFEB0
-s32 HasTimePressure(void) {
-    return (s32)(fn_80021E30());
 }
 
 // 0x800EFEB4
@@ -832,16 +802,6 @@ void SetCastleAccess(u32 a3, u32 a4) {
     }
     u8* t1 = *(u8**)((u8*)&lbl_805FBBE0);
     SaveSetFlag2(t1, (u8)((u32)(uintptr_t)(a3)), (BOOL)((u32)(1)));
-}
-
-// 0x800F85B4
-void SetWiiSelectorPaused(u32 a3) {
-    fn_8012660C((s32)((u32)(uintptr_t)(a3)));
-}
-
-// 0x800F85B8
-void SetWiiSelectorActive(u32 a3) {
-    fn_80126684((s32)((u32)(uintptr_t)(a3)));
 }
 
 // 0x800F85BC
