@@ -722,13 +722,16 @@ void BattleStartRound(u8* b) {
 
 // 0x80213308
 // Take the acting side's choice: from its AI controller once it has decided (the result is
-// the charge flag), or straight away (no charge) for a side without one.
-void BattleTakeChoice(u8* b) {
+// the charge flag), or straight away (no charge) for a side without one. The asm leaves the frame
+// delta from BattleUpdate in f1 for the controller: the player's (fn_8004434C) counts its charge
+// window down with it. Without it the window ran out on garbage time, on the same frame as the round's
+// animations, which then advanced the battle past the choice and left it waiting in phase 5 for good.
+void BattleTakeChoice(u8* b, f32 dt) {
     s32 att = *(s32*)(b + 0xA08);
     u8* ai = *(u8**)(b + 0xA54 + att * 4);
     u8* stats = ((u8**)(gBattle + 0xA00))[*(s32*)(b + 0xA08)] + 0x20;
     if (ai != NULL) {
-        u8 charged = (u8)(*(s32 (**)(u8*))(*(u8**)ai + 0xC))(ai);
+        u8 charged = (u8)(*(s32 (**)(u8*, f32))(*(u8**)ai + 0xC))(ai, dt);
         if ((*(u8**)(b + 0xA54 + *(s32*)(b + 0xA08) * 4))[0x44] == 0) return;
         stats = ((u8**)(gBattle + 0xA00))[*(s32*)(b + 0xA08)] + 0x20;
         stats[0x1C] = charged;
