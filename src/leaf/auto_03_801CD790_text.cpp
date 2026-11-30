@@ -5,23 +5,6 @@
 
 #include "types.h"
 
-// 0x801CE2BC
-extern "C" void fn_801CE2BC(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(f1);
-}
-
-// 0x801CE2C4
-extern "C" f32 fn_801CE2C4(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 8);
-    return (f32)(t0);
-}
-
-// 0x801CE2CC
-extern "C" f32 fn_801CE2CC(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 388);
-    return (f32)(t0);
-}
-
 // 0x801CE2D4
 extern "C" void fn_801CE2D4(u8* a3, s32 a4) {
     if (a4 == 0) {
@@ -42,59 +25,6 @@ extern "C" u32 fn_801CE2FC(u8* a3) {
     return (u32)(t1);
 }
 
-// 0x801CE308
-extern "C" void fn_801CE308(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 4) = (f32)(f1);
-}
-
-// 0x801CE310
-extern "C" f32 fn_801CE310(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 4);
-    return (f32)(t0);
-}
-
-// 0x801CE318
-extern "C" f32 fn_801CE318(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 392);
-    return (f32)(t0);
-}
-
-// 0x801CE320
-extern "C" f32 fn_801CE320(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 156);
-    return (f32)(t0);
-}
-
-// 0x801CE398
-extern "C" f32 fn_801CE398(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 0);
-    return (f32)(t0);
-}
-
-// 0x801CE3A8
-extern "C" f32 fn_801CE3A8(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 160);
-    return (f32)(t0);
-}
-
-// 0x801CE414
-extern "C" u8* fn_801CE414(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 252;
-    return (u8*)(t0);
-}
-
-// 0x801CE41C
-extern "C" u8* fn_801CE41C(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 80;
-    return (u8*)(t0);
-}
-
-// 0x801CE478
-extern "C" f32 fn_801CE478(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 0);
-    return (f32)(t0);
-}
-
 // 0x801CE488
 extern "C" void fn_801CE488(u8* a3, u8* a4) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 0);
@@ -107,27 +37,9 @@ extern "C" u8* fn_801CE49C(u8* a3) {
     return (u8*)(t0);
 }
 
-// 0x801CE53C
-extern "C" u8* fn_801CE53C(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 96;
-    return (u8*)(t0);
-}
-
 // 0x801CE544
 extern "C" u8* fn_801CE544(u8* a3) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + 112;
-    return (u8*)(t0);
-}
-
-// 0x801CE6D0
-extern "C" f32 fn_801CE6D0(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 400);
-    return (f32)(t0);
-}
-
-// 0x801CE718
-extern "C" u8* fn_801CE718(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 28;
     return (u8*)(t0);
 }
 
@@ -156,11 +68,6 @@ extern "C" f32 fn_801CE740(u8* a3, u8* a4, u8* a5) {
     return (f32)(t2);
 }
 
-// 0x801CE764
-extern "C" void fn_801CE764(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 156) = (f32)(f1);
-}
-
 // 0x801CE76C
 extern "C" f64 fn_801CE76C(u8* a3, u8* a4, u8* a5) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 0);
@@ -180,18 +87,6 @@ extern "C" f32 fn_801CE78C(u8* a3, u8* a4, u8* a5) {
     f32 t2 = (f32)(t0 + t1);
     *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(t2);
     return (f32)(t0);
-}
-
-// 0x801CFEE4
-extern "C" u8* fn_801CFEE4(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 156;
-    return (u8*)(t0);
-}
-
-// 0x801CFEEC
-extern "C" u8* fn_801CFEEC(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 172;
-    return (u8*)(t0);
 }
 
 // 0x801D0058
