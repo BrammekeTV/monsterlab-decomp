@@ -215,7 +215,9 @@ void fn_800222F4(u8* p) {
     if (obj != 0 && *(s32*)obj != 0) {
         obj = 0;
     }
-    u32 t = (u32)(*(f32*)(p + 0x78) - *(f32*)(p + 0x6C));
+    // __cvt_fp2unsigned clamps: a negative time is 0 (nothing recorded), where a plain cast would wrap on x86.
+    f32 elapsed = *(f32*)(p + 0x78) - *(f32*)(p + 0x6C);
+    u32 t = !(elapsed > 0.0f) ? 0u : elapsed >= 4294967296.0f ? 0xFFFFFFFFu : (u32)elapsed;
     if (t != 0) {
         SaveRecordBestTime(lbl_805FBBE0, *(s32*)(obj + 0x7C), t);
     }
