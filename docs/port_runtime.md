@@ -145,7 +145,7 @@ this one decision:
 Two names for one address (`gSaveSystem` in one file, `lbl_805FBBE0` in another), or C linkage
 in one file and C++ in another, resolve to the same place.
 
-The cost: the exe is 32-bit, has a fixed base (`/FIXED /BASE:0x400000`) and needs 64-bit
+The cost: the exe is 32-bit, has a fixed base (`/FIXED /BASE:0x2B000000`) and needs 64-bit
 Windows. That is no new limit: the decompiled code already needs 4-byte pointers. The 64-bit
 build (roadmap step 6) replaces this scheme together with the raw offsets.
 
@@ -565,7 +565,7 @@ failed link and no game data:
 
 ```
 objects (game + src/port) --> port_link.py --> port_gen.obj + port_link.txt
-objects + port_gen.obj    --> link /FIXED /BASE:0x400000 /LARGEADDRESSAWARE --> monsterlab.exe
+objects + port_gen.obj    --> link /FIXED /BASE:0x2B000000 /LARGEADDRESSAWARE --> monsterlab.exe
 ```
 
 `port_link.txt` is the link report: counts, address conflicts, aliases, split globals, static

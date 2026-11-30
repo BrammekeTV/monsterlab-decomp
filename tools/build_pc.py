@@ -30,12 +30,15 @@ OUT = os.path.join(ROOT, "build", "pc")
 OBJ = os.path.join(OUT, "obj")
 # The Wii address space is mapped at 0x80000000 and 0x90000000, so the exe needs the upper 2 GB
 # (/LARGEADDRESSAWARE) and a fixed base (/FIXED): port_gen.obj holds absolute addresses.
+# The base is a number that game data rarely holds, so a savestate can tell which words are pointers into the
+# exe (at the default 0x400000 pairs of s16 vertex coordinates look like them). It stays clear of the Wii's
+# physical addresses and below 0x40000000.
 # The link is incremental (/INCREMENTAL): the linker leaves room after every function and every piece of
 # data and only replaces what changed, so a rebuild keeps the address of everything else, and calls and
 # function pointers go through a jump table whose entries stay put. That is what lets a savestate load
 # into a later build (docs/savestates.md). tools/pc_link.py keeps it incremental when sources are added
 # and across worktrees; a full link lays everything out again, and the build says so.
-LINK_FLAGS = ["/NOLOGO", "/FIXED", "/BASE:0x400000", "/DYNAMICBASE:NO", "/LARGEADDRESSAWARE",
+LINK_FLAGS = ["/NOLOGO", "/FIXED", "/BASE:0x2B000000", "/DYNAMICBASE:NO", "/LARGEADDRESSAWARE",
               "/STACK:0x400000", "/SUBSYSTEM:CONSOLE", "/INCREMENTAL", "/VERBOSE:INCR", "/MAP"]
 
 
