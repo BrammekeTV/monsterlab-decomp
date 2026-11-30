@@ -68,6 +68,8 @@ static const u32 kHashWaypointAnim       = 0x9028DA4Eu;
 
 typedef u8* (*ObjGetFn)(u8*);
 typedef void (*CamSetFn)(u8*, f32);
+// Camera slot 0xA8 (fn_800DE49C) returns the clamped amount in f1: see draft_miss14.cpp VFnRet.
+typedef f32 (*CamSetRetFn)(u8*, f32);
 
 // Lazily creates the voice SFX handle (inlined in the original).
 static void EnsureVoiceSfx(void) {
@@ -447,7 +449,7 @@ void PositionalCameraShake(void* a0, f32 a1, f32 a2, f32 a3, f32 a4) {
         u8* camObj = *(u8**)(lbl_803C4298 + 0x4);
         (*(CamSetFn*)(*(u8**)camObj + 0xA0))(camObj, a2);
         camObj = *(u8**)(lbl_803C4298 + 0x4);
-        (*(CamSetFn*)(*(u8**)camObj + 0xA8))(camObj, a3);
+        (*(CamSetRetFn*)(*(u8**)camObj + 0xA8))(camObj, a3);  // returns the clamped amount, unused
         camObj = *(u8**)(lbl_803C4298 + 0x4);
         (*(CamSetFn*)(*(u8**)camObj + 0xA4))(camObj, a4);
     }

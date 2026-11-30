@@ -371,7 +371,9 @@ class Gen:
         elif op == "mr":
             self.set(a[0], *self.get(a[1], self.args.get(a[1])))
         elif op == "fmr":
-            self.set(a[0], self.fval(a[1]), "f64")
+            # a copy keeps the width of its source: a float returned through f1 must not become a double
+            e, t = self.get(a[1], "f")
+            self.set(a[0], self.fval(a[1]), t if t in ("f32", "f64") else "f64")
         elif op == "frsp":
             self.set(a[0], self.tmp(f"(f32)({self.fval(a[1])})", "f32"), "f32")
         elif op in ("fneg", "fabs"):
