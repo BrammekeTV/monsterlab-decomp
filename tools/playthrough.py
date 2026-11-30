@@ -369,7 +369,22 @@ STAGES = [
     Stage("castle3", "the landing node's A: back in the castle's Command Room", 102200,
           [call("LoadLevel", 101200), level("castle_communication", 101200)],
           press=("A@101200",)),
-    # Later stages go here (a deadline after 102200, frames counted from the run's start).
+    # The Command Room's exit button: the Grand Hall. Fuseless stands by the orange door; his Talk box is where he is
+    # drawn since #320 (the hover pick read his position big-endian before). He offers to teach a new monster part:
+    # Yes, a journal entry, his last line.
+    Stage("hall3", "the Command Room's exit: the Grand Hall again", 102000,
+          [call("PreloadLevel", 101800), level("castle_atrium", 101800)],
+          press=("A@101800",), pointer=("330,900@101700",)),
+    Stage("professor", "Fuseless in the Grand Hall: Yes to learning a new monster part, a journal entry", 103000,
+          [call("StartConversationID", 102400), call("AddJournalEntry", 102550), call("StopConversation", 102800)],
+          press=("A@102400", "A@102550", "A@102800"), pointer=("711,795@102200", "1290,594@102480")),
+    # The orange door: the Workshop. Fuseless talks (the Mechanical Head, from Leo's C-Clamp recipe), a journal
+    # entry, then I.G.O.R.'s Select Ingredients page opens by itself.
+    Stage("workshop2", "the orange door: the Workshop, Fuseless's talk, Select Ingredients opens", 104700,
+          [level("castle_mechlab", 103100), call("StartConversationID", 103200), call("AddJournalEntry", 104100),
+           call("StopConversation", 104300), call("StartIngredientsSelection", 104400), call("InitLabBooks", 104400)],
+          press=("A@103100", "A@103400-104350/150"), pointer=("534,750@103000", "960,1020@103200")),
+    # Later stages go here (a deadline after 104700, frames counted from the run's start).
 ]
 
 
