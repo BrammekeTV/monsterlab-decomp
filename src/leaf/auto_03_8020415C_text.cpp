@@ -106,12 +106,6 @@ extern "C" void fn_802085BC(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(6));
 }
 
-// 0x80208904
-extern "C" u32 fn_80208904(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 8);
-    return (u8)(t0);
-}
-
 // 0x80208A28
 extern "C" void fn_80208A28(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(0));

@@ -87,24 +87,6 @@ extern "C" void fn_801EE144(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 12) = (u32)((u32)(0));
 }
 
-// 0x801EE38C
-extern "C" s32 fn_801EE38C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 8);
-    return (s32)(t0);
-}
-
-// 0x801EE4FC
-extern "C" s32 fn_801EE4FC(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 4);
-    return (s32)(t0);
-}
-
-// 0x801EE504
-extern "C" s32 fn_801EE504(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 8);
-    return (s32)(t0);
-}
-
 // 0x801EFA18
 extern "C" void fn_801EFA18(void) {
     fn_801EE2C4((u8*)&lbl_804DD100);

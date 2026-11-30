@@ -80,12 +80,6 @@ extern "C" u8* fn_801CB944(u8* a3) {
     return (u8*)(t0);
 }
 
-// 0x801CB954
-extern "C" u8* fn_801CB954(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 36;
-    return (u8*)(t0);
-}
-
 // 0x801CB95C
 extern "C" u32 fn_801CB95C(s32 a3, s32 a4) {
     u32 t0 = (((u32)(uintptr_t)(a4) << 4) | ((u32)(uintptr_t)(a4) >> 28)) & 0xfffffff0u;
@@ -123,18 +117,6 @@ extern "C" u32 fn_801CBD10(u8* a3, u8* a4) {
     return (u32)(t3);
 }
 
-// 0x801CBD30
-extern "C" f32 fn_801CBD30(u8* a3) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 432);
-    return (f32)(t0);
-}
-
-// 0x801CBD38
-extern "C" s32 fn_801CBD38(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 468);
-    return (s32)(t0);
-}
-
 // 0x801CC8AC
 extern "C" u32 fn_801CC8AC(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 0);
@@ -149,18 +131,6 @@ extern "C" u32 fn_801CC8AC(u8* a3) {
 extern "C" u8* fn_801CC8E0(u8* a3) {
     // empty in the original: r3 is untouched, the callers get their first argument back
     return a3;
-}
-
-// 0x801CC8E4
-extern "C" u8* fn_801CC8E4(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 16;
-    return (u8*)(t0);
-}
-
-// 0x801CC8EC
-extern "C" u8* fn_801CC8EC(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 32;
-    return (u8*)(t0);
 }
 
 // 0x801CC90C
