@@ -34,16 +34,6 @@ extern "C" void fn_80213130(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 2608) = (u32)((u32)(t4));
 }
 
-// 0x80213150
-extern "C" void fn_80213150(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 2612) = (u32)((u32)(uintptr_t)(a4));
-}
-
-// 0x80213810
-extern "C" void fn_80213810(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 2616) = (u32)((u32)(uintptr_t)(a4));
-}
-
 // 0x80214F48
 extern "C" s32 RoundGetAttacker(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 124);
@@ -117,11 +107,6 @@ extern "C" void fn_80216C60(u8* a3) {
     *(u8*)(((u8*)(uintptr_t)(a3)) + 10) = (u8)((u32)(0));
 }
 
-// 0x802186D0
-extern "C" void fn_802186D0(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 84) = (u32)((u32)(uintptr_t)(a4));
-}
-
 // 0x802188A8
 extern "C" void fn_802188A8(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 72) = (u32)((u32)(uintptr_t)(a4));
@@ -159,18 +144,6 @@ extern "C" void LabOnDiscoveryReward(u8* a3, s32 a4, s32 a5) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(uintptr_t)(a5));
 }
 
-// 0x8021D310
-extern "C" u32 fn_8021D310(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 73);
-    return (u8)(t0);
-}
-
-// 0x8021D318
-extern "C" u32 fn_8021D318(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 72);
-    return (u8)(t0);
-}
-
 // 0x8021DA80
 extern "C" void PartSetDefect(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(uintptr_t)(a4));
@@ -179,12 +152,6 @@ extern "C" void PartSetDefect(u8* a3, s32 a4) {
 // 0x8021DA88
 extern "C" void PartSetEnhancement(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 8) = (u32)((u32)(uintptr_t)(a4));
-}
-
-// 0x8021EE94
-extern "C" u32 fn_8021EE94(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 44);
-    return (u8)(t0);
 }
 
 // 0x8021EF68
@@ -199,12 +166,6 @@ extern "C" u32 fn_8021EF70(u8* a3) {
     u32 t1 = (u32)(t0) + (u32)(uintptr_t)(a3);
     u8 t2 = *(u8*)((u8*)(uintptr_t)(t1) + 17);
     return (u8)(t2);
-}
-
-// 0x8021EFE8
-extern "C" u32 fn_8021EFE8(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 31);
-    return (u8)(t0);
 }
 
 // 0x8021F32C
@@ -230,12 +191,6 @@ extern "C" u32 fn_8021F454(u8* a3) {
     u16 t1 = *(u16*)(t0 + 12);
     u32 t2 = (u32)(t1) & 0x7fffu;
     return (u32)(t2);
-}
-
-// 0x8021F9B8
-extern "C" s32 fn_8021F9B8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 16);
-    return (s32)(t0);
 }
 
 // 0x8021FA50
@@ -318,16 +273,6 @@ extern "C" void fn_8021FF78(u8* a3) {
     *(u8*)(((u8*)(uintptr_t)(a3)) + 28) = (u8)((u32)(0));
 }
 
-// 0x8021FF94
-extern "C" void fn_8021FF94(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 20) = (u32)((u32)(uintptr_t)(a4));
-}
-
-// 0x8021FF9C
-extern "C" void fn_8021FF9C(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 24) = (u32)((u32)(uintptr_t)(a4));
-}
-
 // 0x8022014C
 extern "C" u32 fn_8022014C(s32 a3, s32 a4) {
     u32 t0 = (u32)((s32)(u32)(uintptr_t)(a4) * 4100);
@@ -341,18 +286,6 @@ extern "C" u32 fn_8022015C(u8* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 80);
     u8 t1 = *(u8*)(t0 + 28);
     return (u8)(t1);
-}
-
-// 0x80220168
-extern "C" u8* fn_80220168(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 16492;
-    return (u8*)(t0);
-}
-
-// 0x80220170
-extern "C" s32 fn_80220170(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 20592);
-    return (s32)(t0);
 }
 
 // 0x80220178
@@ -412,22 +345,10 @@ extern "C" u32 fn_8022123C(u8* a3) {
     return (u32)(RngNext((void*)(((u8*)(uintptr_t)(a3)))));
 }
 
-// 0x80222994
-extern "C" s32 fn_80222994(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 1708);
-    return (s32)(t0);
-}
-
 // 0x8022299C
 extern "C" void fn_8022299C(u8* a3, s32 a4, s32 a5) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 1708) = (u32)((u32)(uintptr_t)(a5));
     *(u32*)(((u8*)(uintptr_t)(a3)) + 1704) = (u32)((u32)(uintptr_t)(a4));
-}
-
-// 0x802239C8
-extern "C" s32 fn_802239C8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 284);
-    return (s32)(t0);
 }
 
 // 0x802255F0
@@ -456,18 +377,6 @@ extern "C" void SaveSetQuestDescription(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 1716) = (u32)((u32)(uintptr_t)(a4));
 }
 
-// 0x80226C24
-extern "C" s32 fn_80226C24(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 1716);
-    return (s32)(t0);
-}
-
-// 0x80226C2C
-extern "C" s32 fn_80226C2C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 1720);
-    return (s32)(t0);
-}
-
 // 0x80226C34
 extern "C" void SaveSetNextQuestLocation(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 1720) = (u32)((u32)(uintptr_t)(a4));
@@ -489,66 +398,6 @@ extern "C" s32 fn_802280B0(s32 a3, s32 a4) {
     u32 t1 = (u32)(uintptr_t)(a3) + (u32)(t0);
     s32 t2 = *(s32*)((u8*)(uintptr_t)(t1) + 2392);
     return (s32)(t2);
-}
-
-// 0x802285FC
-extern "C" s32 fn_802285FC(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2560);
-    return (s32)(t0);
-}
-
-// 0x80229028
-extern "C" s32 fn_80229028(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2516);
-    return (s32)(t0);
-}
-
-// 0x80229544
-extern "C" s32 fn_80229544(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2520);
-    return (s32)(t0);
-}
-
-// 0x8022A904
-extern "C" s32 fn_8022A904(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2528);
-    return (s32)(t0);
-}
-
-// 0x8022AE68
-extern "C" s32 fn_8022AE68(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2532);
-    return (s32)(t0);
-}
-
-// 0x8022B384
-extern "C" s32 fn_8022B384(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2536);
-    return (s32)(t0);
-}
-
-// 0x8022B8A0
-extern "C" s32 fn_8022B8A0(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2540);
-    return (s32)(t0);
-}
-
-// 0x8022BDD4
-extern "C" s32 fn_8022BDD4(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2544);
-    return (s32)(t0);
-}
-
-// 0x8022C7E8
-extern "C" s32 fn_8022C7E8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2552);
-    return (s32)(t0);
-}
-
-// 0x8022CD2C
-extern "C" s32 fn_8022CD2C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2556);
-    return (s32)(t0);
 }
 
 // 0x8022CD34
@@ -573,12 +422,6 @@ extern "C" s32 fn_8022D93C(s32 a3, s32 a4) {
 // 0x8022DE78
 extern "C" void fn_8022DE78(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 2512) = (u32)((u32)(0));
-}
-
-// 0x8022DE84
-extern "C" s32 fn_8022DE84(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2512);
-    return (s32)(t0);
 }
 
 // 0x8022E170
@@ -610,16 +453,4 @@ extern "C" char* fn_8022E3D8(u8* a3, u8* a4) {
 extern "C" u8* fn_8022E3DC(u8* a3) {
     // empty in the original: r3 is untouched, the callers get their first argument back
     return a3;
-}
-
-// 0x8022E430
-extern "C" s32 fn_8022E430(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 1856);
-    return (s32)(t0);
-}
-
-// 0x8022E438
-extern "C" s32 fn_8022E438(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 1852);
-    return (s32)(t0);
 }
