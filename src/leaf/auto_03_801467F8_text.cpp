@@ -4,9 +4,9 @@
 #include <stdint.h>
 
 #include "types.h"
+
 // The GX write-gather pipe (0xCC008000 on the console): src/port/port_gx.cpp.
 extern "C" { void PortGxWrite8(u8 v); void PortGxWrite16(u16 v); void PortGxWrite32(u32 v); void PortGxWriteF32(f32 v); }
-
 extern "C" void fn_80148228(void);
 extern u8 gVideo[];
 extern u8 lbl_80376138[];

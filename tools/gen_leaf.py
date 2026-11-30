@@ -1,7 +1,12 @@
 """Generate C++ for small leaf functions: getters, setters, constant returns, empty stubs,
 simple float/bitfield accessors, compare-and-return functions and forwarding wrappers.
 
-    python tools/gen_leaf.py [--max N] [--dry]
+    python tools/gen_leaf.py [--max N] [--dry] [--refresh]
+
+A run keeps every function already in src/leaf as it is (the committed block), except the ones
+that are now hand-written (a `// 0xADDR` marker in src/): those leave. So a regeneration never
+drops a leaf that other code still calls. New leaves are added. `--refresh` regenerates the
+blocks already there too (the output of this generator may differ from the committed text).
 
 Only functions that are not decompiled yet and use only the instructions this script
 understands are generated. Each load and computation becomes its own local, in the original
@@ -27,6 +32,7 @@ GAME_START, GAME_END = 0x80006B40, 0x8022FEC4
 
 MAXN = int(sys.argv[sys.argv.index("--max") + 1]) if "--max" in sys.argv else 12
 DRY = "--dry" in sys.argv
+REFRESH = "--refresh" in sys.argv   # regenerate the functions already in src/leaf too
 FUNCS = {}              # function symbol -> address
 MAX_STEPS = 120         # instructions emitted per function, counting duplicated paths
 
@@ -771,8 +777,35 @@ def candidates(done):
             yield obj, ins[0][3], name, items
 
 
+def read_old_leaves():
+    """The committed src/leaf files before this run: {addr: (file key, block lines)} for every
+    generated function, and {file key: declaration lines} (the extern lines each file needs)."""
+    blocks, decls = {}, {}
+    for p in glob.glob(os.path.join(OUT, "*.cpp")):
+        key = os.path.basename(p)[:-4]
+        lines = open(p, encoding="utf-8").read().split("\n")
+        i = 0
+        while i < len(lines) and not lines[i].startswith("// 0x"):
+            s = lines[i].strip()
+            if s.startswith("extern") or s.startswith("// The GX write-gather"):
+                decls.setdefault(key, []).append(s)
+            i += 1
+        while i < len(lines):
+            m = re.match(r"^// 0x([0-9A-Fa-f]{8})\s*$", lines[i])
+            if not m:
+                i += 1
+                continue
+            start, j = i, i + 1
+            while j < len(lines) and lines[j] != "}":
+                j += 1
+            blocks[m.group(1).upper()] = (key, lines[start:j + 1])
+            i = j + 1
+    return blocks, decls
+
+
 def main():
     done = done_addrs()
+    old_blocks, old_decls = read_old_leaves()
     sigs = header_sigs()
     hnames = header_names()
     funcs = func_symbols()
@@ -784,12 +817,23 @@ def main():
         if pr and n not in base_protos:
             base_protos[n] = pr
 
-    heads = {}
+    # the kept functions (committed blocks) are known callees too: their prototypes come from the block
+    kept_h = {}
+    for addr, (key, block) in old_blocks.items():
+        if addr in done or len(block) < 2 or not block[1].endswith(" {"):
+            continue
+        m = re.search(r"(\w+)\(", block[1])
+        hp = head_proto(block[1][:-2])
+        if m and hp:
+            kept_h[m.group(1)] = hp
+    heads = dict(kept_h)
     for _ in range(4):      # later passes see the heads of functions generated earlier
         protos = dict(heads)
         protos.update(base_protos)
-        total, skipped, files, new_heads = 0, {}, {}, {}
+        total, skipped, files, new_heads = 0, {}, {}, dict(kept_h)
         for obj, addr, name, items in cands:
+            if not REFRESH and addr in old_blocks:      # already committed: keep the block as it is
+                continue
             try:
                 code, globs, calls = gen_function(name, items, sigs.get(name), name in sigs,
                                                   sigs, protos, hnames)
@@ -826,9 +870,21 @@ def main():
             fns[:] = [f for f in fns if f not in bad]
             dropped += len(bad)
     total -= dropped
-    files = {k: v for k, v in files.items() if v}
+    # A function this run cannot rebuild (a tail call to a target it cannot name, a prototype
+    # conflict) keeps the block the committed file has. Only functions that are now hand-written
+    # (done) or gone from the asm leave. Without this a regeneration silently drops leaves other
+    # code still calls (their definitions vanish and the link breaks).
+    generated = {a.upper() for fns in files.values() for a, *_ in fns}
+    kept = {}
+    for addr, (key, block) in old_blocks.items():
+        if addr in done or addr in generated:
+            continue
+        kept.setdefault(key, []).append((addr, block))
+        files.setdefault(key, [])
+    files = {k: v for k, v in files.items() if v or k in kept}
 
-    print(f"generated {total} functions in {len(files)} files ({dropped} dropped: prototype mismatch)")
+    print(f"generated {total} functions in {len(files)} files ({dropped} dropped: prototype mismatch, "
+          f"{sum(len(v) for v in kept.values())} kept from the committed files)")
     print("skipped:", dict(sorted(skipped.items(), key=lambda x: -x[1])[:14]))
     if DRY:
         return
@@ -877,16 +933,26 @@ def main():
             lines.append(f'extern "C" {ret} {t}({", ".join(ps) or "void"});')
         if globs or calls:
             lines.append("")
-        for addr, name, code, _, _ in sorted(fns):
-            lines.append(f"// 0x{addr}")
-            lines += code
-            lines.append("")
+        keep = sorted(kept.get(key, []))
+        if keep:
+            have = {l.strip() for l in lines}
+            for d in old_decls.get(key, []):     # declarations the kept blocks need
+                if d not in have:
+                    lines.append(d)
+                    have.add(d)
+            if lines[-1] != "":
+                lines.append("")
+        # generated and kept functions in address order (the same order every run)
+        out = [(int(addr, 16), [f"// 0x{addr}"] + code + [""]) for addr, _, code, _, _ in fns]
+        out += [(int(addr, 16), block + [""]) for addr, block in keep]
+        for _, block in sorted(out, key=lambda x: x[0]):
+            lines += block
         src = "\n".join(lines)
         # function symbols are referenced by address
         for gname in globs:
             if gname in funcs:
                 src = src.replace(f"(u8*)&{gname}", f"(u8*)(uintptr_t)&{gname}")
-        open(os.path.join(OUT, key + ".cpp"), "w", encoding="utf-8").write(src)
+        open(os.path.join(OUT, key + ".cpp"), "w", encoding="utf-8", newline="\n").write(src)
 
 
 if __name__ == "__main__":
