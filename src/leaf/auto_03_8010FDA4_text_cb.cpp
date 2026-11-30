@@ -39,31 +39,6 @@ s32 CanProcessInput(void) {
     return (s32)(t1);
 }
 
-// 0x80111A70
-void StartIngredientsSelection(u32 a3) {
-    fn_80119798(((u8*)(uintptr_t)(a3)));
-}
-
-// 0x801124A4
-s32 SelectedIngredientsValid(void) {
-    return (s32)(fn_80119B00());
-}
-
-// 0x801124A8
-s32 SelectedIngredientsMadnessTooHigh(void) {
-    return (s32)(fn_80119B38());
-}
-
-// 0x801124B4
-void CancelIngredientSelection(void) {
-    fn_80119BA8();
-}
-
-// 0x801124B8
-void ConfirmIngredientSelection(void) {
-    fn_80119BFC();
-}
-
 // 0x801124BC
 void EndIngredientsSelection(void) {
     fn_80119C58();

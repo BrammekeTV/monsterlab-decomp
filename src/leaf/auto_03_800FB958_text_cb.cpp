@@ -49,16 +49,6 @@ void BroadcastEventFromProperty(u32 a3, u32 a4) {
     fn_8006EC6C(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)));
 }
 
-// 0x80103608
-s32 ChooseGuard(u32 a3, f32 f1) {
-    return (s32)(fn_80062470(((u8*)(uintptr_t)(a3))));
-}
-
-// 0x8010360C
-s32 ClearLineToTarget(u32 a3, f32 f1) {
-    return (s32)(fn_80060C90(((u8*)(uintptr_t)(a3)), (f32)(f1)));
-}
-
 // 0x80103610
 u32 EnterName_EnteringPlayerName(void) {
     s32 t0 = *(s32*)((u8*)&lbl_805FB2B8);
@@ -94,41 +84,6 @@ u32 IsCurrentTutorialConversation(s32 a3) {
     u32 t1 = (u32)(uintptr_t)(a3) - (u32)(t0);
     u32 t2 = (u32)(t1 == 0);
     return (u32)(t2);
-}
-
-// 0x80103748
-void JumpToTarget(u32 a3) {
-    fn_80061CC0(((u8*)(uintptr_t)(a3)));
-}
-
-// 0x8010374C
-void KillGoal(u32 a3, u32 a4) {
-    fn_80060004(((u8*)(uintptr_t)(a3)), (u32)((u32)(uintptr_t)(a4)));
-}
-
-// 0x80103750
-void KillPersistentGoal(u32 a3, u32 a4) {
-    fn_8005F4F8(((u8*)(uintptr_t)(a3)), (u32)((u32)(uintptr_t)(a4)));
-}
-
-// 0x80103754
-void MultiCountAction(u32 a3, u32 a4, s32 a5) {
-    fn_80061FDC(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(uintptr_t)(a5)));
-}
-
-// 0x80103758
-s32 NavTargetIsLeft(u32 a3) {
-    return (s32)(fn_80062A98(((u8*)(uintptr_t)(a3))));
-}
-
-// 0x80103898
-s32 RequestMeleeAttack(u32 a3, f32 f1) {
-    return (s32)(fn_80062398(((u8*)(uintptr_t)(a3))));
-}
-
-// 0x8010389C
-s32 RequestRangedAttack(u32 a3, f32 f1) {
-    return (s32)(fn_80062174(((u8*)(uintptr_t)(a3))));
 }
 
 // 0x801038A0
@@ -177,21 +132,6 @@ void SetCurrentTutorialConversation(s32 a3) {
     *(u32*)((u8*)&lbl_805FB02C) = (u32)((u32)(uintptr_t)(a3));
 }
 
-// 0x801038E8
-void SetFleeGoal(u32 a3, f32 f1, f32 f2) {
-    fn_80060920(((u8*)(uintptr_t)(a3)), (f32)(f1), (f32)(f2));
-}
-
-// 0x801038EC
-void SetGoal(u32 a3, u32 a4, f32 f1) {
-    fn_80060198(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (f32)(f1));
-}
-
-// 0x801038F0
-void SetGoalWithTarget(u32 a3, void* a4, u32 a5, f32 f1) {
-    fn_8006023C(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(uintptr_t)(a5)), (f32)(f1));
-}
-
 // 0x801038F4
 void SetGroupSize(u32 a3, s32 a4) {
     if (a3 == 0) {
@@ -200,25 +140,10 @@ void SetGroupSize(u32 a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 520) = (u32)((u32)(uintptr_t)(a4));
 }
 
-// 0x80103904
-void SetGuardGoal(u32 a3, void* a4, f32 f1, f32 f2) {
-    fn_8006066C(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (f32)(f1), (f32)(f2));
-}
-
 // 0x80103908
 void SetInBasicTutorialFlag(void) {
     u8* t0 = *(u8**)((u8*)&gBattle);
     *(u32*)(t0 + 2768) = (u32)((u32)(4));
-}
-
-// 0x80103918
-void SetPersistentGoal(u32 a3, u32 a4, f32 f1) {
-    fn_8005F81C(((u8*)(uintptr_t)(a3)), (u32)((u32)(uintptr_t)(a4)), (f32)(f1));
-}
-
-// 0x8010391C
-void SetPersistentGoalWithTarget(u32 a3, void* a4, u32 a5, f32 f1) {
-    fn_8005FAAC(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)), (f32)(f1));
 }
 
 // 0x8010394C
@@ -244,44 +169,4 @@ void SetTimeoutFromProperty(u32 a3, u32 a4) {
 // 0x80103970
 void SetTurningRate(u32 a3, f32 f1) {
     fn_8005B648(((u8*)(uintptr_t)(a3)), (f32)(f1));
-}
-
-// 0x80103974
-void SetVelocity(u32 a3, f32 f1, f32 f2) {
-    fn_800619A4(((u8*)(uintptr_t)(a3)), (f32)(f1), (f32)(f2));
-}
-
-// 0x801039A4
-void SimpleProjectile(u32 a3, u32 a4) {
-    fn_80061844(((u8*)(uintptr_t)(a3)), ((u8*)(uintptr_t)(a4)));
-}
-
-// 0x801039A8
-s32 TargetIsFarBelow(u32 a3) {
-    return (s32)(fn_800623D4(((u8*)(uintptr_t)(a3))));
-}
-
-// 0x801039AC
-s32 TargetIsLeft(u32 a3) {
-    return (s32)(fn_800629E8(((u8*)(uintptr_t)(a3))));
-}
-
-// 0x801039B0
-s32 WithinAngleOfNav(u32 a3, f32 f1) {
-    return (s32)(fn_800612B8(((u8*)(uintptr_t)(a3)), (f32)(f1)));
-}
-
-// 0x801039B4
-s32 WithinAngleOfTarget(u32 a3, f32 f1) {
-    return (s32)(fn_80061024(((u8*)(uintptr_t)(a3)), (f32)(f1)));
-}
-
-// 0x801039B8
-s32 WithinJumpRange(u32 a3) {
-    return (s32)(fn_80061770(((u8*)(uintptr_t)(a3))));
-}
-
-// 0x801039BC
-s32 WithinRangeOfTarget(u32 a3, f32 f1) {
-    return (s32)(fn_80060FA8(((u8*)(uintptr_t)(a3)), (f32)(f1)));
 }
