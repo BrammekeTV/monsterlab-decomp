@@ -105,6 +105,9 @@ load messages, never from pictures.
 | treasure | waiting at Leo until a patrol has passed, the walk to the Buried Treasure projector (`map node 878628534`, challenge A41D84B9): its talk, `StartChallenge`, the instructions, the digging (`DiggingRockPresent`) |
 | dig | Buried Treasure won: 200-frame blocks of sideways remote strokes (`--accel R:`, scoops: `DiggingDecrementScoop`) and Nunchuk thrusts (`--accel N:`, the skulls: `DiggingDecrementRock`), `minigame_gameflow_control_success_outro_entry` |
 | floodlight | the Success screen's arrow (a Floodlight found): `DeinitChallenge`, back on the projector's node, `CompleteJournalEntryStep` |
+| robostart | the Robo-Evolver's instructions: the arrow, then the exit; the round timer counts down (`fn_8006FC88` passes the frame delta to the experiment's own update, PR #324) and three robots land, each with a symbol (`RobotEvolutionExperiment_RobotShowAnswer`) |
+| robowin | each round the two robots whose symbol is not the one on the screen are smashed: the stick picks the robot (`fn_80090900`: left, none for the middle, right) and a stroke of the remote down then up (`--accel R:0,-3.5` then `R:0,2.5`, 15 frames each) drops the smasher (`RobotEvolutionExperiment_SmasherHit`); `ROBO_SMASHES` in `tools/playthrough.py`. After the timer the round ends with SUCCESS! (`SetFinalExperimentScore`) |
+| goofbot | the Success screen's A: back in the workshop, I.G.O.R. shows the part made (`GetRewardedItemId`, `PartQuery_SetPart`: a Goofbot v1.0 head) |
 
 `python tools/playthrough.py --list` prints the markers and deadlines.
 

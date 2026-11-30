@@ -77,6 +77,15 @@ class Stage:
 # frames for small changes. Pointer positions are given in pixels of
 # a 1920x1080 picture and scaled to the size the game renders at (WIDTH x HEIGHT).
 # A on the map is "interact": no stray A presses there.
+
+# The Robo-Evolver's smashes: (frame, the stick held from it for 50 frames: "" for the middle robot). Each round
+# the robot whose symbol matches the screen is left alone and the other two are smashed.
+ROBO_SMASHES = [(108400, ""), (108460, "RIGHT"), (108720, "LEFT"), (108780, ""), (109040, "LEFT"), (109100, ""),
+                (109360, "LEFT"), (109420, ""), (109680, ""), (109740, "RIGHT"), (110000, "LEFT"), (110060, ""),
+                (110320, "LEFT"), (110380, "RIGHT"), (110640, "LEFT"), (110700, ""), (110960, "LEFT"),
+                (111020, "RIGHT"), (111280, "LEFT"), (111340, "RIGHT"), (111600, "LEFT"), (111660, "RIGHT"),
+                (111920, "LEFT"), (111980, "")]
+
 STAGES = [
     Stage("boot", "boot to the splash screens", 2300,
           [call("ShowSplashScreen")]),
@@ -399,7 +408,26 @@ STAGES = [
           press=("A@104600", "A@105000", "A@105400", "A@105650", "A@105900", "A@106150", "A@106400"),
           pointer=("525,939@104500", "240,660@104900", "591,615@105300", "870,480@105550", "900,615@105800",
                    "681,480@106050", "1305,921@106300")),
-    # Later stages go here (a deadline after 107000, frames counted from the run's start).
+    # The instructions' arrow, then their exit: three robots come out, each shows a symbol and the screen below shows
+    # one; the round timer (70 s) counts down with the frame delta (fn_8006FC88 passes it to fn_80090040, PR #324).
+    Stage("robostart", "the Robo-Evolver's instructions closed, the robots come out", 108000,
+          [call("InstructionsExitted", 107300), call("minigame_gameflow_control_gameplay_entry", 107604),
+           call("RobotEvolutionExperiment_RobotLanded", 107650), call("RobotEvolutionExperiment_RobotShowAnswer", 107700)],
+          press=("A@107000", "A@107300"), pointer=("1146,954@106950", "1380,954@107250")),
+    # The robots whose symbol is not the one on the screen are smashed: the stick picks the robot (left, none for the
+    # middle one, right; fn_80090900) and a stroke of the remote down then up drops the smasher (the spike recognizer
+    # at +0x35C). Every smash scores; the round after the timer ends goes to the Success screen.
+    Stage("robowin", "the Robo-Evolver won: the wrong robots smashed until the timer ends, Success", 112500,
+          [call("RobotEvolutionExperiment_SmasherHit", 108400), call("RobotEvolutionExperiment_RobotGameOver", 108600),
+           call("minigame_gameflow_control_success_outro_entry", 112107), call("SetFinalExperimentScore", 112169)],
+          press=tuple(f"STICK_{d}@{f}-{f + 50}" for f, d in ROBO_SMASHES if d),
+          accel=tuple(a for f, d in ROBO_SMASHES for a in (f"R:0,-3.5@{f + 5}-{f + 19}", f"R:0,2.5@{f + 20}-{f + 34}"))),
+    # The Success screen's A: back in the workshop, I.G.O.R. shows the part the experiment made (a Goofbot v1.0 head).
+    Stage("goofbot", "back in the workshop, the Robo-Evolver's part received", 114500,
+          [call("GameFlowQuitGame", 113947), level("castle_mechlab", 113955), call("GetWonLastMinigame", 113988),
+           call("GetRewardedItemId", 113988), call("PartQuery_SetPart", 113988)],
+          press=("A@113850",)),
+    # Later stages go here (a deadline after 114500, frames counted from the run's start).
 ]
 
 
@@ -587,8 +615,9 @@ def run(stages, iso, seconds, gpu=False, start=None):
         # States of an older build are of no use. Only this tool's files go: the folder also has the player's slots.
         for old in glob.glob(os.path.join(STATES, "f??????.mlst")) + glob.glob(INDEX):
             os.remove(old)
+        # Relative to the run's folder (cwd=ROOT): about 230 absolute paths went past Windows' 32k command line.
         for frame in range(STATE_EVERY, stages[-1].deadline, STATE_EVERY):
-            cmd += ["--save-state", os.path.join(STATES, f"f{frame:06d}.mlst") + f"@{frame}"]
+            cmd += ["--save-state", os.path.relpath(os.path.join(STATES, f"f{frame:06d}.mlst"), ROOT) + f"@{frame}"]
     for st in stages:
         for p in st.press:
             cmd += ["--press", p]
