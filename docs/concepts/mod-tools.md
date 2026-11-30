@@ -154,6 +154,18 @@ mod's build script leaves it alone). Changes to a game part go into the mod pick
 there): `patches/part_edits.json` holds only the values that differ from the disc. A running game takes both up at
 once (hot reload, docs/modding.md). Not yet: adding or removing a mod part.
 
+## Level editor (first part)
+
+A zone of a level file shown in the model view has an **Objects** tab (`port_modtool_level.cpp`): the zone's scene
+items (by their matrix), each with the middle of what it places and its triangle count. The picked one is ringed in the
+view; **Look at it** turns the camera around it. **move**, **turn** and **scale** change it about its own middle, and
+the view shows the zone as the game will: both write the matrix into a copy of the zone with the same function
+(`port_modlevel.cpp`). **Save** writes `mods/<mod>/levels/<level file>.json` (docs/modding.md). Headless:
+`--modtool-open streams/castle_operating_theatre.sir --modtool-select "section 2:" --modtool-row 3 --modtool-shot F.png`.
+
+Not yet: picking by clicking in the view, handles to drag, adding or removing objects, entities, lights, cameras,
+spawn points, triggers and paths; a level view without the level's own lights and exposure.
+
 ## Editing and saving as a mod (step 4)
 
 - Typed fields of game database rows, strings, part stats: edited in place in the converted copy;

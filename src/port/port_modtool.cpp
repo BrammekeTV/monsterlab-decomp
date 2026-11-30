@@ -9,6 +9,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <d3d11.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1196,6 +1197,18 @@ void DrawModel(Tool* t) {
     const u8* zb = d->part ? d->zone.data() : d->raw.data() + n.off;
     u32 zs = d->part ? (u32)d->zone.size() : n.size;
     int key = d->part ? -1 : t->sel;
+    // A level's zone: the editor's copy with the mod's changes is what is shown.
+    const bool level = !d->part && d->zones && n.kind == K_SECTION && d->path.find("shared_") == std::string::npos &&
+                       n.a >= 0 && n.a < (int)d->secs.size() && d->secs[n.a].type >= 0;
+    if (level && t->zoneDoc == d && t->zoneNode == key && !t->zone.batches.empty()) {
+        const std::string file = d->path.substr(d->path.find_last_of('/') + 1);
+        zb = MtLevelOpen(file, d->secs[n.a].type, zb, zs, t->zone, t->row);
+        if (MtLevelChanged()) {
+            MtZoneScan(zb, zs, &t->zone, NULL);
+            MtViewForget(t->view);
+            MtGameViewForget();
+        }
+    }
     if (t->zoneDoc != d || t->zoneNode != key) {
         t->zoneDoc = d;
         t->zoneNode = key;
@@ -1208,7 +1221,14 @@ void DrawModel(Tool* t) {
     }
     const MtZone& z = t->zone;
     if (z.batches.empty()) { ImGui::TextDisabled("No model here: %s.", z.error.c_str()); return; }
-    ImGui::BeginChild("batches", ImVec2(230, 0), ImGuiChildFlags_Borders);
+    ImGui::BeginChild("batches", ImVec2(level ? 330.0f : 230.0f, 0), ImGuiChildFlags_Borders);
+    bool lists = !level;
+    if (level && ImGui::BeginTabBar("levelside")) {
+        if (ImGui::BeginTabItem("Objects")) { MtLevelPanel(&t->cam); ImGui::EndTabItem(); }
+        if (ImGui::BeginTabItem("Display lists")) { lists = true; ImGui::EndTabItem(); }
+        ImGui::EndTabBar();
+    }
+    if (lists) {
     ImGui::TextDisabled("zone at 0x%08X", z.base);
     if (ImGui::Selectable("whole zone", t->batch < 0)) t->batch = -1;
     ImGuiListClipper clip;
@@ -1221,6 +1241,7 @@ void DrawModel(Tool* t) {
             else snprintf(lb, sizeof(lb), "list %06X  %u tris%s", b.list, b.count / 3, b.texture != ~0u ? "" : "  (no texture)");
             if (ImGui::Selectable(lb, t->batch == i)) t->batch = i;
         }
+    }
     ImGui::EndChild();
     ImGui::SameLine();
     ImGui::BeginGroup();
@@ -1265,6 +1286,33 @@ void DrawModel(Tool* t) {
     }
     if (pic) {
         ImGui::Image((ImTextureID)(uintptr_t)pic, ImVec2((f32)w, (f32)h));
+        f32 at[3];
+        if (level && MtLevelMarker(t->zone, at)) {                    // a ring where the picked object is, through the same camera
+            f32 eye[3], mid[3], nz, fz;
+            MtOrbit(z, t->batch, t->cam, eye, mid, &nz, &fz);
+            f32 back[3], right[3], up[3];
+            for (int k = 0; k < 3; k++) back[k] = eye[k] - mid[k];
+            f32 l = sqrtf(back[0] * back[0] + back[1] * back[1] + back[2] * back[2]);
+            for (f32& c : back) c /= l;
+            right[0] = back[2]; right[1] = 0; right[2] = -back[0];
+            l = sqrtf(right[0] * right[0] + right[2] * right[2]);
+            if (l < 1e-6f) { right[0] = 1; right[2] = 0; l = 1; }
+            right[0] /= l; right[2] /= l;
+            up[0] = back[1] * right[2] - back[2] * right[1];
+            up[1] = back[2] * right[0] - back[0] * right[2];
+            up[2] = back[0] * right[1] - back[1] * right[0];
+            f32 x = 0, y = 0, depth = 0;
+            for (int k = 0; k < 3; k++) { x += right[k] * (at[k] - eye[k]); y += up[k] * (at[k] - eye[k]); depth -= back[k] * (at[k] - eye[k]); }
+            if (depth > nz) {
+                const f32 cot = 1.0f / tanf(0.4f);
+                f32 sx = cot * x / depth * (f32)h / (f32)w;
+                if (!game) sx = -sx;                         // the flat view is mirrored
+                const ImVec2 o = ImGui::GetItemRectMin();
+                const ImVec2 p(o.x + (sx + 1) * 0.5f * w, o.y + (1 - cot * y / depth) * 0.5f * h);
+                ImGui::GetWindowDrawList()->AddCircle(p, 14, IM_COL32(255, 210, 60, 255), 0, 3.0f);
+                ImGui::GetWindowDrawList()->AddCircleFilled(p, 3, IM_COL32(255, 210, 60, 255));
+            }
+        }
         if (ImGui::IsItemHovered()) {
             ImGuiIO& io = ImGui::GetIO();
             if (ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
