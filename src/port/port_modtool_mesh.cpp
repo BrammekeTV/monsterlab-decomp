@@ -178,6 +178,80 @@ bool LooksLikeList(const u8* z, u32 size, u32 l) {
 
 }  // namespace
 
+extern "C" {
+const char* AnimSetName(s32 id);      // 0x8020E370: a body type's name ("sharedhead", ...)
+const char* ReactionName(s32 id);     // 0x8020E310: an action's name ("Chomp", ...)
+}
+
+// A monster part's zone carries the part's animations (sets of other names, a level's characters, are skipped): an animation set {+0x00 names, +0x04 u16 counts, +0x0C the
+// entries (0x44 bytes: +0x2C name hash, +0x34 the set, +0x38 index into the clip list), +0x10 the clip list, +0x1C
+// how many clips}. A name is "<limb>_<animset>_<action>", or with the part it is worn with in front,
+// "<limb>_<animset>_s_<limb>_<animset>_<action>" (ReactionBuildOne), lower case; the hash does not care about case.
+static u32 NameHash(const char* s) {
+    static u32 table[256];
+    if (!table[1])
+        for (u32 n = 0; n < 256; n++) {
+            u32 c = n;
+            for (int k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+            table[n] = c;
+        }
+    u32 c = ~0u;
+    for (; *s; s++) c = table[(u8)(c ^ (u8)(*s >= 'a' && *s <= 'z' ? *s - 32 : *s))] ^ (c >> 8);
+    return ~c;
+}
+
+static void AnimNames(std::unordered_map<u32, std::string>* wanted) {
+    static const char* const kLimbs[5] = {"head", "legs", "leftarm", "rightarm", "torso"};
+    std::vector<std::string> own, actions;
+    for (const char* l : kLimbs)
+        for (s32 i = 0; i < 21; i++) own.push_back(std::string(l) + "_" + AnimSetName(i));
+    for (s32 i = 0; i < 146; i++) actions.push_back(ReactionName(i));
+    actions.push_back("hanging");
+    for (std::string& a : actions) for (char& c : a) if (c >= 'A' && c <= 'Z') c += 32;
+    char name[160];
+    for (size_t m = 0; m <= own.size(); m++)          // the last round: no main part in front
+        for (const std::string& o : own)
+            for (const std::string& a : actions) {
+                if (m < own.size()) snprintf(name, sizeof(name), "%s_s_%s_%s", own[m].c_str(), o.c_str(), a.c_str());
+                else snprintf(name, sizeof(name), "%s_%s", o.c_str(), a.c_str());
+                auto it = wanted->find(NameHash(name));
+                if (it != wanted->end() && it->second.empty()) it->second = name;
+            }
+}
+
+static void ScanAnims(const u8* z, u32 size, MtZone* out) {
+    const u32 base = out->base;
+    auto in = [&](u32 addr, u64 bytes) { return addr >= base && (u64)(addr - base) + bytes <= size; };
+    for (u32 s = 0; s + 0x20 <= size; s += 4) {
+        const u32 n = Be32(z + s + 0x1C), counts = Be32(z + s + 4), defs = Be32(z + s + 0x0C), list = Be32(z + s + 0x10);
+        if (n == 0 || n > 4096 || !in(counts, 2) || !in(defs, 0x44) || !in(list, (u64)n * 4) || Be32(z + defs - base + 0x34) != base + s) continue;
+        const u32 total = Be16(z + counts - base);
+        if (!in(defs, (u64)total * 0x44)) continue;
+        std::unordered_map<u32, std::string> wanted;
+        for (u32 i = 0; i < total; i++) wanted[Be32(z + defs - base + i * 0x44 + 0x2C)];
+        AnimNames(&wanted);
+        bool limbs = false;                 // a monster part's: names of the limbs' pattern (a level's characters have others)
+        for (const auto& w : wanted) limbs = limbs || !w.second.empty();
+        if (!limbs) continue;
+        for (u32 i = 0; i < total; i++) {
+            const u8* d = z + defs - base + i * 0x44;
+            const u32 index = Be32(d + 0x38);
+            if (index >= n) continue;
+            const u32 clip = Be32(z + list - base + index * 4);
+            if (!in(clip, 0x30)) continue;
+            MtAnim a;
+            a.name = wanted[Be32(d + 0x2C)];
+            if (a.name.empty()) { char hex[16]; snprintf(hex, sizeof(hex), "#%08X", Be32(d + 0x2C)); a.name = hex; }
+            a.clip = clip - base;
+            u32 bits = Be32(z + a.clip + 0x20);
+            memcpy(&a.length, &bits, 4);
+            out->anims.push_back(a);
+        }
+        std::sort(out->anims.begin(), out->anims.end(), [](const MtAnim& a, const MtAnim& b) { return a.name < b.name; });
+        return;
+    }
+}
+
 bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* lights) {
     *out = MtZone();
     // Batches: a record whose +0x18 leads to a list of the zone and +0x24 is its size (32-byte multiples, as GX wants).
@@ -336,6 +410,7 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         out->itemAt.push_back(item);
         for (size_t k = 0; k < out->meshAt.size(); k++) if (out->meshAt[k] == m) out->meshPlaced[k] = true;
     }
+    ScanAnims(z, size, out);
     for (size_t i = 0; i < out->batches.size(); i++)          // not placed by an item: as it is
         if (!placed[i]) out->draws.push_back(MtDraw{(u32)i, out->batches[i].first, out->batches[i].count});
     std::stable_sort(out->draws.begin(), out->draws.end(), [&](const MtDraw& a, const MtDraw& b) {

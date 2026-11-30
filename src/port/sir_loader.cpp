@@ -3923,13 +3923,14 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
 // The mod tool's 3D view (port_modtool_game.cpp): what the game's own draw of these scene items (image offsets) and
 // meshes (Wii addresses) reads, converted in an image loaded at `wiiBase`, as LevelZoneConvert converts it.
 extern "C" SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, const u32* items, u32 itemCount,
-                                        const u32* meshes, u32 meshCount) {
+                                        const u32* meshes, u32 meshCount, const u32* clips, u32 clipCount) {
     ImagePlan plan = { NULL, 0, 0 };
     sImageBase = wiiBase;
     sLevelZone = true;
     SirError e = SIR_OK;
     for (u32 i = 0; i < itemCount && e == SIR_OK; i++) e = SceneItemDrawPlan(&plan, image, imageSize, items[i]);
     for (u32 i = 0; i < meshCount && e == SIR_OK; i++) e = MeshDrawPlan(&plan, image, imageSize, meshes[i]);
+    for (u32 i = 0; i < clipCount && e == SIR_OK; i++) e = AnimClipPlan(&plan, image, imageSize, clips[i]);   // for the tool's pose picker
     if (e == SIR_OK && !PlanFinish(&plan)) e = SIR_ERR_OVERLAP;
     if (e == SIR_OK) {
         sConvertBase = wiiBase;

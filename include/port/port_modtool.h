@@ -38,7 +38,10 @@ struct MtLight {
 
 struct MtDraw { u32 batch, first, count; };   // a batch as a scene item places it (or as it is)
 
+// One entry of a zone's animation set: its name (empty if the tool cannot work it out) and its clip.
+struct MtAnim { std::string name; u32 clip = 0; f32 length = 0; };   // clip: offset in the zone; length in seconds
 struct MtZone {
+    std::vector<MtAnim> anims;   // a monster part's zone: the entries of its animation set, by name; else empty
     u32 base = 0;             // the zone's Wii address: what the pointers in it are relative to
     std::vector<MtBatch> batches;
     std::vector<MtDraw> draws; // the whole zone: every batch where its scene items put it
@@ -63,7 +66,8 @@ struct MtView;
 MtView* MtViewCreate(ID3D11Device* dev);
 void    MtViewDestroy(MtView* v);
 struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = true, wire = false; f32 time = 0;
-                  bool game = true; bool room = true; };   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view
+                  bool game = true; bool room = true; bool glow = true;
+                  int anim = -1; f32 animTime = 0; bool play = false; };   // anim: index into MtZone::anims; -1: the bind pose   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view
 // The orbit camera's eye, the point it looks at and the near and far planes, around the box of what is shown.
 void MtOrbit(const MtZone& z, int only, const MtCamera& cam, f32* eye, f32* mid, f32* nearZ, f32* farZ);
 // An RGBA8 picture (the game view's) as a picture the tool shows.
