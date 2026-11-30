@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "16:32",
+   "text": "Back in the castle: the Grand Hall, Fuseless offering a new part, the Mechanical Workshop and choosing the Robo-Evolver's ingredients all play through (playthrough test: 58 stages). The Robo-Evolver itself still freezes when play starts; that's next."
+  },
+  {
+   "date": "2026-11-30",
    "time": "16:03",
    "text": "The mod tool's 3D view now draws models through the game's own engine and renderer, with the game's textures, materials, lighting and Monster Constructor exposure, so parts and mod parts like the black hole head look the way they do in the game. A plain debug view is still a toggle away."
   },
