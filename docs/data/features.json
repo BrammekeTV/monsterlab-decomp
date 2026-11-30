@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "23:12",
+   "text": "30 more small game functions hand-decompiled, all checked against the original (about 76.6%, PR #349)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "23:06",
    "text": "114 more small game functions hand-decompiled, every one matching the original in the comparison test (about 76%, PRs #344, #346, #347, #348). The comparison test itself now has room for monster, prop and brain objects, so 35 functions that could only be checked by eye before are now tested for real (PR #345)."
   },
