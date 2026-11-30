@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <map>
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -1292,7 +1293,7 @@ void Build(Tool* t, f32 w, f32 h) {
         ImGui::TextDisabled("   %s  from %s, %u bytes", t->doc->path.c_str(), t->doc->from.c_str(), (u32)t->doc->raw.size());
     }
     if (!t->status.empty()) ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.4f, 1.0f), "%s", t->status.c_str());
-    if (ImGui::Button(t->partEditor ? "Back to the files" : "Edit mod parts")) {
+    if (ImGui::Button(t->partEditor ? "Back to the files" : "Edit parts")) {
         t->partEditor = !t->partEditor;
         if (t->partEditor) MtPartEditorReset();             // read the patch files as they are now
     }
@@ -1422,7 +1423,8 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
     ListFiles(&t);
     if (open && !strcmp(open, "parts")) t.partEditor = TRUE;       // --modtool-open parts: the part editor
     else if (open) OpenDoc(&t, open);
-    Select(&t, select);
+    if (t.partEditor) MtPartEditorSelect(select);
+    else Select(&t, select);
     t.row = row;
     if (!shot) {
         WNDCLASSA wc = {};
@@ -1669,6 +1671,64 @@ int PortModToolTest(const char* part) {
     delete t.doc;
     fprintf(stderr, fails ? "MODTOOL FAIL (%d)\n" : "MODTOOL OK\n", fails);
     return fails ? 1 : 0;
+}
+
+// For the part editor: the pictures of the parts. ImTextureID is the view itself.
+static std::map<std::string, ID3D11ShaderResourceView*> sFileIcons;
+
+MtIcon MtDiscIcon(const std::string& name) {
+    static Doc* doc;
+    static BOOL tried;
+    static std::map<std::string, MtIcon> made;
+    if (!tried) {
+        tried = TRUE;
+        std::vector<u8> bytes;
+        std::string from;
+        if (ReadDiscFile("streams/shared_texture.sir", &bytes, &from)) doc = BuildDoc("streams/shared_texture.sir", from, std::move(bytes));
+    }
+    auto it = made.find(name);
+    if (it != made.end()) return it->second;
+    MtIcon icon;
+    for (size_t i = 0; doc && sTool && i < doc->nodes.size(); i++) {
+        const Node& n = doc->nodes[i];
+        if (n.kind != K_STEX || n.label.compare(0, name.size() + 2, name + "  ")) continue;
+        TexRef r;
+        if (!TexOf(doc, n, &r)) continue;
+        icon.picture = (unsigned long long)(uintptr_t)MakeSrv(sTool->dev, r);
+        icon.pack = PackName(r);
+        break;
+    }
+    made[name] = icon;
+    return icon;
+}
+
+unsigned long long MtFileIcon(const std::string& path) {
+    auto it = sFileIcons.find(path);
+    if (it == sFileIcons.end()) {
+        u32 w = 0, h = 0;
+        const char* why = NULL;
+        u32* rgba = PortPngRead(path.c_str(), &w, &h, &why);
+        ID3D11ShaderResourceView* srv = NULL;
+        if (rgba && sTool && sTool->dev) {
+            D3D11_TEXTURE2D_DESC d = {};
+            d.Width = w; d.Height = h; d.MipLevels = 1; d.ArraySize = 1; d.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+            d.SampleDesc.Count = 1; d.Usage = D3D11_USAGE_IMMUTABLE; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+            D3D11_SUBRESOURCE_DATA init = {rgba, w * 4, 0};
+            ID3D11Texture2D* tx = NULL;
+            if (SUCCEEDED(sTool->dev->CreateTexture2D(&d, &init, &tx))) {
+                sTool->dev->CreateShaderResourceView(tx, NULL, &srv);
+                tx->Release();
+            }
+        }
+        free(rgba);
+        it = sFileIcons.insert(std::make_pair(path, srv)).first;
+    }
+    return (unsigned long long)(uintptr_t)it->second;
+}
+
+void MtForgetFileIcons(void) {
+    for (auto& i : sFileIcons) if (i.second) i.second->Release();
+    sFileIcons.clear();
 }
 
 // For the part editor: global_binary.sir converted once and kept.

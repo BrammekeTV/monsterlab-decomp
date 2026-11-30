@@ -463,8 +463,8 @@ spit). An attack without a clip still does its damage, with a warning in the log
 
 The columns of a part that matter most (`set` of the part): `@0x44`, `@0x42`, `@0x40`, `@0x48` are the strength
 of tiers 1 to 4 in percent, which also decides the rank each tier asks for (rank 0 allows 15), `@0x46` the health,
-`@0x1C` the discipline (0 mechanical, 1 biological, 2 alchemy). The mod tool's **Edit mod parts** button edits all
-of this (docs/concepts/mod-tools.md).
+`@0x1C` the discipline (0 mechanical, 1 biological, 2 alchemy). The mod tool's **Edit parts** button edits all
+of this, for mod parts and the game's own (**Edit parts**, docs/concepts/mod-tools.md).
 
 A new part is only a definition: this does not give it to the player, or give it a model or an icon. Code
 that does asks `include/port/port_modpatch.h` (`PortModPartIndex("Mod:head")`, `PortModPartAt`,

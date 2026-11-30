@@ -135,16 +135,24 @@ and the view form a loop of seconds.
 Not yet: the part attached to a whole monster (needs the skeleton and the other parts' zones), and a
 billboard light turned to the camera (it is drawn as it lies in the file).
 
-## Part editor (first part of step 4)
+## Part editor
 
-**Edit mod parts** (`port_modtool_parts.cpp`; headless `--modtool-open parts --modtool-shot F.png`) lists the
-parts the mods' `patches/*.json` add and edits one: the name per tier, a description (kept in the part's `data`;
-the game has none to show), the strength of each tier with the rank it asks for, health, discipline and the two
-attacks (which attack of the game each plays like, its own name, damage, defence, energy cost). Values the patch
-does not set are shown from the copied row of the player's disc. **Save** rewrites that patch file, keeping what
-the editor does not know, and sets `data.edited` so a mod's build script leaves the file alone; a running game takes it up at once (hot reload, docs/modding.md);
-no restart
-to see it. Not yet: adding a part, enhancement and ingredient columns, an attack's targets.
+**Edit parts** (`port_modtool_parts.cpp`; headless `--modtool-open parts --modtool-select "73@MyMod"` or
+`"MyMod:head" --modtool-shot F.png`) lists the parts the mods add and the game's 186, with a filter.
+
+| Section | What it edits |
+|---|---|
+| Name per tier | a mod part: `names` of its patch; a game part: the game's text, in the mod's `data/strings.json` |
+| Strength and rank, health, discipline | the row's columns, with the rank each tier asks for |
+| Model | slot, animation set and model number, which make the model key; a mod part also its `.part` file (`data.model`) and a description for its own record |
+| Icon | the disc's small and large picture; **Use PNG** puts yours in `icons/<key>.png` (mod part) or `textures/<pack name>.png` (game part) |
+| Attacks | a mod part: its own attacks (which action each plays like, name, numbers); a game part: which actions it has, and their names and numbers (shared by every part that uses them) |
+| Every column | every column of the part's row and of each attack's row, by offset and type; a changed value is coloured, **undo** puts the disc's back |
+
+**Save** writes a mod part back into its patch file, keeping what the editor does not know (and sets `data.edited` so a
+mod's build script leaves it alone). Changes to a game part go into the mod picked at the top (or a new one made
+there): `patches/part_edits.json` holds only the values that differ from the disc. A running game takes both up at
+once (hot reload, docs/modding.md). Not yet: adding or removing a mod part.
 
 ## Editing and saving as a mod (step 4)
 
