@@ -1,5 +1,6 @@
 // Misc functions: RandomU32 (Mersenne Twister), PlaySound, music selection, UI/effect helpers.
 #include "types.h"
+#include "game/fp_convert.h"
 #include "engine/rend.h"
 
 extern "C" {
@@ -246,7 +247,7 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
     if (cnt == 0) {
         snd = NULL;
     } else {
-        u32 idx = (u32)((f32)cnt * (2.3283064e-10f * (f32)RandomU32()));
+        u32 idx = FloatToU32((f32)cnt * (2.3283064e-10f * (f32)RandomU32()));
         if (idx == cnt) idx -= 1;
         *(u32*)(grp + 0x30) = idx;
         snd = *(u8**)(grp + 4 + idx * 4);

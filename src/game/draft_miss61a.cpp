@@ -1,4 +1,5 @@
 #include "types.h"
+#include "game/fp_convert.h"
 #include "game/part.h"  // GameDb, gGameDb, TextIdFromHash
 
 struct StringTable;
@@ -151,7 +152,7 @@ s32 fn_8011D894(u8* arg0) {
     u8* extra = *(u8**)(db + 0x99D0);
     f32 scale = *(f32*)(extra + 0x194);
     f32 v = (f32)(s16)(*(s32*)(ent + 0xC) >> 16) * scale;
-    return (s32)(u32)v;
+    return (s32)FloatToU32(v);
 }
 
 // 0x8011D930

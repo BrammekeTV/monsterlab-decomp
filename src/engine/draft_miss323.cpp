@@ -1,6 +1,7 @@
 // Audio / movie functions in 0x8020: audio frame update (stream + voice state machines), DSP voice
 // setup from a .dsp header, music (.dsp) loading, and the Bink movie player.
 #include <stdint.h>
+#include "game/fp_convert.h"
 #include "types.h"
 #include "revolution.h"
 #include "engine/rend.h"
@@ -526,7 +527,7 @@ void fn_80201F38(void) {
         f32 exponent = (x / 10.0f) / 30.0f;
         f32 amp = (f32)fn_8033F20C(10.0, (f64)exponent);
         if (amp > -0.0001f && amp < 0.0001f) amp = 0.0f;
-        u32 gain = *(u32*)(v + 0x100) * (u32)amp;
+        u32 gain = *(u32*)(v + 0x100) * FloatToU32(amp);
         if (gain < 1) gain = 1;
         else if (gain > 0x1F) gain = 0x1F;
         AXSetVoicePriority(*(u8**)v, gain);
@@ -585,7 +586,7 @@ void fn_80203340(u8* hdr, u8* voice, s32 streamed) {
     for (s32 i = 0; i < 20; i++) {
         coefBlk[i] = *(u16*)(hdr + 0x1C + i * 2);
     }
-    u32 ratio = (u32)(65536.0f * ((f32)*(u32*)(hdr + 0x8) / 32000.0f));
+    u32 ratio = FloatToU32(65536.0f * ((f32)*(u32*)(hdr + 0x8) / 32000.0f));
     srcBlk[1] = (u16)ratio;
     srcBlk[0] = (u16)(ratio >> 16);
     srcBlk[2] = 0;

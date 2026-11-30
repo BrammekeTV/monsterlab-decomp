@@ -1,5 +1,6 @@
 // Fixed m2c drafts (batch miss732).
 #include "types.h"
+#include "game/fp_convert.h"
 #include "engine/math.h"
 extern "C" {
 #include "game/script_callbacks.h"
@@ -193,7 +194,7 @@ void fn_80058CEC(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg4, f32 scale)
         PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x9C) + 0x2C), 0, *(void**)(arg0 + 0x4), 0);
 
     if ((*(u32*)(arg0 + 0x838) & 0x20000) && scale < 1000.0f) {
-        EventSend(gEventMgr, arg0, arg0, 0xC9698F8Au, arg2, (u32)scale, 1, 0);
+        EventSend(gEventMgr, arg0, arg0, 0xC9698F8Au, arg2, FloatToU32(scale), 1, 0);
         return;
     }
 
@@ -356,7 +357,7 @@ void fn_80058CEC(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg4, f32 scale)
         *(f32*)(fx + 0x28) = col[3];
     }
     if (*(u8**)(arg0 + 0x9C) != 0 && *(u8**)(arg0 + 0x90) != 0 && *(s32*)*(u8**)(arg0 + 0xA4) != 0)
-        EventSend(gEventMgr, arg0, arg0, 0xC9698F8Au, arg2, (u32)scale, 1, 0);
+        EventSend(gEventMgr, arg0, arg0, 0xC9698F8Au, arg2, FloatToU32(scale), 1, 0);
     fn_801B62D8(arg0, arg1, arg2, arg3, arg4, scale);
     *(s32*)(arg0 + 0x600) = arg3;
     *(f32*)(arg0 + 0x604) = scale;

@@ -1,5 +1,6 @@
 // Small functions in 0x802200EC-0x8022E3E0 (battle object records, notice queue, debug hooks).
 #include "types.h"
+#include "game/fp_convert.h"
 #include "game/part.h"
 
 // Debug hook globals (C++ linkage, like the other lbl_ globals). Null in retail builds.
@@ -83,7 +84,7 @@ void fn_8022E3E0(u8* p, s32 index) {
     *(s32*)(p + 0x128) = index;
     u8* table = *(u8**)(gGameDb->data + 0x63C8);
     f32 limit = *(f32*)(table + index * 0x10 + 8);
-    *(s32*)(p + 0x12C) = (s32)((u32)limit + 1);
+    *(s32*)(p + 0x12C) = (s32)(FloatToU32(limit) + 1);
 }
 
 }  // extern "C"

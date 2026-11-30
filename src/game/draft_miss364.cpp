@@ -1,5 +1,6 @@
 // Segment-vs-triangle sweep, voice fade setup, texture buffer sizing, and a 2D GX state setup.
 #include "types.h"
+#include "game/fp_convert.h"
 #include <math.h>
 
 extern "C" {
@@ -167,7 +168,7 @@ void fn_80200494(u8* obj, f32 a, f32 b, f32 c, f32 d) {
     f32 range = hi - lo;
     f32 mid = (f32)((f64)lo + 0.5 * (f64)range);
     if (range > 0.0f && rel > mid) {
-        step = (u32)(23.0f * ((rel - mid) / range));
+        step = FloatToU32(23.0f * ((rel - mid) / range));
         if (step > 0x17u) step = 0x17;
     }
     *(u32*)(voice + 0x80) = step;
