@@ -28,12 +28,6 @@ extern "C" u8* fn_80021750(void) {
     return (u8*)(uintptr_t)(0);
 }
 
-// 0x800217A8
-extern "C" s32 fn_800217A8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 124);
-    return (s32)(t0);
-}
-
 // 0x80021DAC
 extern "C" s32 fn_80021DAC(void) {
     u8 t0 = *(u8*)((u8*)&lbl_805FAF98);

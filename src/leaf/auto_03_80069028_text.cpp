@@ -28,12 +28,6 @@ extern "C" u32 fn_8006C65C(u8* a3) {
     return (u8)(t0);
 }
 
-// 0x8006C664
-extern "C" s32 fn_8006C664(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 548);
-    return (s32)(t0);
-}
-
 // 0x8006C6AC
 extern "C" void fn_8006C6AC(u8* a3) {
     *(u8*)(((u8*)(uintptr_t)(a3)) + 544) = (u8)((u32)(0));

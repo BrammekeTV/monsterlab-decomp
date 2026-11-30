@@ -7,12 +7,6 @@
 
 extern f32 lbl_805FD6F0;
 
-// 0x8007B318
-extern "C" s32 fn_8007B318(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 656);
-    return (s32)(t0);
-}
-
 // 0x8007BED8
 extern "C" void fn_8007BED8(u8* a3) {
     f32 t0 = *(f32*)((u8*)&lbl_805FD6F0);
@@ -22,12 +16,6 @@ extern "C" void fn_8007BED8(u8* a3) {
 // 0x8007C110
 extern "C" void fn_8007C110(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 668) = (u32)((u32)(0));
-}
-
-// 0x8007C11C
-extern "C" s32 fn_8007C11C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 668);
-    return (s32)(t0);
 }
 
 // 0x8007C124

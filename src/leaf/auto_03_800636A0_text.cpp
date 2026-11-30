@@ -38,12 +38,6 @@ extern "C" u32 fn_800653E8(u8* a3) {
     return (u32)(t1);
 }
 
-// 0x800655D0
-extern "C" u8* fn_800655D0(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 156;
-    return (u8*)(t0);
-}
-
 // 0x80065FE4
 extern "C" u32 fn_80065FE4(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 580);
@@ -72,10 +66,4 @@ extern "C" void fn_80066960(u8* a3) {
 extern "C" void fn_800676D4(u8* a3, u8* a4) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 0);
     *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(t0);
-}
-
-// 0x80067844
-extern "C" s32 fn_80067844(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 92);
-    return (s32)(t0);
 }
