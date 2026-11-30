@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "22:41",
+   "text": "The story goes on: the Mayor's quest to disperse Cobbleshire's monsters has started, and the first town monster is beaten (1 of 3, 73 test stages, PR #342). There is now a player release package: one zip with the launcher, the game, the mod tool, the black hole sample mod and a player guide; players bring their own disc (PR #341). And 65 more small game functions are hand-decompiled, each matching the original in the test (74.9%, PRs #340, #343)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "22:21",
    "text": "Fixed our decompiled camera shake code: the camera's shake call returns a value that our code ignored, which left a stray float behind on every smasher hit in the Robo-Evolver (PR #328)."
   },
