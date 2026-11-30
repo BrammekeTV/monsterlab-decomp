@@ -615,8 +615,9 @@ def run(stages, iso, seconds, gpu=False, start=None):
         # States of an older build are of no use. Only this tool's files go: the folder also has the player's slots.
         for old in glob.glob(os.path.join(STATES, "f??????.mlst")) + glob.glob(INDEX):
             os.remove(old)
+        # Relative to the run's folder (cwd=ROOT): about 230 absolute paths went past Windows' 32k command line.
         for frame in range(STATE_EVERY, stages[-1].deadline, STATE_EVERY):
-            cmd += ["--save-state", os.path.join(STATES, f"f{frame:06d}.mlst") + f"@{frame}"]
+            cmd += ["--save-state", os.path.relpath(os.path.join(STATES, f"f{frame:06d}.mlst"), ROOT) + f"@{frame}"]
     for st in stages:
         for p in st.press:
             cmd += ["--press", p]
