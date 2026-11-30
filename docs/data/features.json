@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-12-01",
+   "time": "00:41",
+   "text": "Test checkpoints are now much more robust: a checkpoint only asks a newer build for what loading it really needs, so it survives even big rewrites like the mod tool's. Old checkpoints need to be made once more (PR #352)."
+  },
+  {
    "date": "2026-11-30",
    "time": "23:41",
    "text": "Fixed our decompiled code in 19 places where a float was turned into a whole number: like the original, a negative value now becomes 0 instead of wrapping into a huge number. This affects things like reward points, hit strength, sound variants and timers (PR #351)."
