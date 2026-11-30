@@ -12,7 +12,8 @@ tools/port_link.py and links build/pc/monsterlab.exe (and its copy ml_modtool.ex
 Incremental: build/pc/obj/stamp.json holds a signature of every header (include/, src/, third_party/),
 the compiler flags and the file list. When any of them differs from the last build, everything is
 recompiled; otherwise only the sources changed since their object was built. The link is skipped
-when nothing was recompiled and the exe is newer than the objects and the link inputs.
+when nothing was recompiled and the exe is newer than the objects and the link inputs. The link itself
+(incremental, shared between worktrees) is in tools/pc_link.py.
 
 Everything is built with /O2 (--noopt: /Od everywhere). The decompiled game code used to stay at /Od
 because some of it broke when optimised; tools/opt_bisect.py found them (3 callers of fn_8018D68C
@@ -22,26 +23,20 @@ read as int). CI cannot boot the game (no game data), so use tools/opt_bisect.py
 import glob, hashlib, json, os, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check
+import pc_link
 
 ROOT = check.ROOT
 OUT = os.path.join(ROOT, "build", "pc")
 OBJ = os.path.join(OUT, "obj")
 # The Wii address space is mapped at 0x80000000 and 0x90000000, so the exe needs the upper 2 GB
 # (/LARGEADDRESSAWARE) and a fixed base (/FIXED): port_gen.obj holds absolute addresses.
-# The link is incremental (/INCREMENTAL, build/pc/monsterlab.ilk): the linker leaves room after every
-# function and every piece of data and only replaces what changed, so a rebuild keeps the address of
-# everything else, and calls and function pointers go through a jump table whose entries stay put. That
-# is what lets a savestate load into a later build (docs/savestates.md). A full link (--clean, other
-# link flags, no .ilk, too many changed objects) lays everything out again; the build says so.
+# The link is incremental (/INCREMENTAL): the linker leaves room after every function and every piece of
+# data and only replaces what changed, so a rebuild keeps the address of everything else, and calls and
+# function pointers go through a jump table whose entries stay put. That is what lets a savestate load
+# into a later build (docs/savestates.md). tools/pc_link.py keeps it incremental when sources are added
+# and across worktrees; a full link lays everything out again, and the build says so.
 LINK_FLAGS = ["/NOLOGO", "/FIXED", "/BASE:0x400000", "/DYNAMICBASE:NO", "/LARGEADDRESSAWARE",
               "/STACK:0x400000", "/SUBSYSTEM:CONSOLE", "/INCREMENTAL", "/VERBOSE:INCR", "/MAP"]
-
-
-def obj_key(data):
-    """An object's bytes without the COFF time stamp (the only thing that differs when an unchanged
-    source is compiled again)."""
-    off = 8 if data[:4] == b"\0\0\xff\xff" else 4      # /bigobj header or the plain one
-    return data[:off] + b"\0\0\0\0" + data[off + 4:]
 
 
 def main():
@@ -77,9 +72,6 @@ def main():
     if full:
         for old in glob.glob(os.path.join(OBJ, "*.obj")):
             os.remove(old)
-        if "--clean" in argv:
-            for ilk in glob.glob(os.path.join(OUT, "*.ilk")):
-                os.remove(ilk)
         if os.path.exists(stamp):
             os.remove(stamp)
     else:
@@ -106,20 +98,14 @@ def main():
     exe = os.path.join(OUT, "monsterlab.exe")
     gen = '"' + sys.executable + '" "' + os.path.join(ROOT, "tools", "port_link.py") + '" --objs "' + OBJ + '" --out "' + OUT + '"'
     vc = '@call "' + check.vcvars() + '" >nul 2>nul'
-    bat_compile, bat_gen, bat_link = (os.path.join(OUT, n) for n in ("build_compile.bat", "build_gen.bat", "build_link.bat"))
+    bat_compile, bat_gen = (os.path.join(OUT, n) for n in ("build_compile.bat", "build_gen.bat"))
     with open(bat_compile, "w") as f:
         f.write("\r\n".join([vc] + compile_lines + ["@exit /b 0"]) + "\r\n")
     with open(bat_gen, "w") as f:        # port_link.py also patches objects (globals at their original address)
         f.write("\r\n".join(["@" + gen, "@if errorlevel 1 exit /b 2", "@exit /b 0"]) + "\r\n")
-    with open(bat_link, "w") as f:
-        f.write("\r\n".join([
-            vc,
-            '@link ' + " ".join(LINK_FLAGS) + (" /DEBUG" if debug else "") + ' /OUT:"' + exe + '" "' + OBJ + '\*.obj" "' + OUT + '\port_gen.obj" >"' + OUT + '\link.log" 2>&1',
-            "@if errorlevel 1 exit /b 3",
-            "@exit /b 0"]) + "\r\n")
     objs = glob.glob(os.path.join(OBJ, "*.obj"))
-    inputs = objs + [os.path.join(ROOT, "tools", "port_link.py")] + glob.glob(os.path.join(ROOT, "config", "RM7P4F", "*.txt"))
-    if (not n_compile and os.path.exists(exe) and os.path.exists(os.path.join(OUT, "port_gen.obj"))
+    inputs = objs + [os.path.join(ROOT, "tools", n) for n in ("port_link.py", "pc_link.py")] + glob.glob(os.path.join(ROOT, "config", "RM7P4F", "*.txt"))
+    if (not n_compile and "--clean" not in argv and os.path.exists(os.path.join(OUT, "link", "manifest.json")) and os.path.exists(exe) and os.path.exists(os.path.join(OUT, "port_gen.obj"))
             and os.path.getmtime(exe) > max(os.path.getmtime(f) for f in inputs)):
         print("up to date", exe)
         return finish(exe, run_args)
@@ -130,19 +116,15 @@ def main():
     r = subprocess.run(["cmd", "/c", bat_gen])
     if r.returncode:
         report_failure(r.returncode)
-    linked = os.path.join(OBJ, "linked.json")
-    kept = keep_unchanged(linked)
-    if kept:
-        print(f"{kept} rebuilt objects are the same as at the last link")
-    r = subprocess.run(["cmd", "/c", bat_link])
-    if r.returncode:
-        report_failure(r.returncode)
-    note_linked(linked)
+    # the flags and the compiler: another set of them is another layout, with its own baseline
+    toolset = os.path.join(os.path.dirname(check.vcvars()), "Microsoft.VCToolsVersion.default.txt")
+    flags_text = " ".join(check.FLAGS).replace(ROOT, "") + port_opt + extra + " ".join(LINK_FLAGS) + open(toolset).read()
+    code, why = pc_link.link(OUT, vc, LINK_FLAGS + (["/DEBUG"] if debug else []), flags_text, "--clean" in argv)
+    if code:
+        report_failure(code)
     json.dump({"sig": sig.hexdigest()}, open(stamp, "w"))
-    link_log = open(os.path.join(OUT, "link.log"), errors="replace").read()
-    if "performing full link" in link_log or not os.path.exists(os.path.join(OUT, "monsterlab.ilk")):
-        why = " / ".join(l.strip() for l in link_log.splitlines() if l.strip())[:300]
-        print("full link: everything laid out again, savestates of earlier builds will not load (" + (why or "no earlier link") + ")")
+    if why:
+        print("full link: everything laid out again, savestates of earlier builds will not load (" + why + ")")
     print("built", exe)
     finish(exe, run_args)
 
@@ -154,49 +136,6 @@ def report_failure(code):
         print("\n".join(lines[:40]))
         print(f"{len(lines)} error lines: build/pc/{log}")
     sys.exit(code)
-
-
-def link_inputs():
-    return glob.glob(os.path.join(OBJ, "*.obj")) + [os.path.join(OUT, "port_gen.obj")]
-
-
-def note_linked(manifest):
-    """After a link: every object's bytes (without the time stamp), time stamp and file time, as linked."""
-    seen = {}
-    for path in link_inputs():
-        with open(path, "rb") as f:
-            data = f.read()
-        off = 8 if data[:4] == b"\0\0\xff\xff" else 4
-        seen[os.path.basename(path).lower()] = [hashlib.sha1(obj_key(data)).hexdigest(), data[off:off + 4].hex(),
-                                                os.stat(path).st_mtime_ns]
-    with open(manifest, "w") as f:
-        json.dump(seen, f)
-
-
-def keep_unchanged(manifest):
-    """An object compiled again (a header change compiles everything) to the bytes it had at the last link gets
-    that link's time stamp and file time back, so the incremental link sees it unchanged: a link that sees
-    many objects changed lays the whole exe out again, and the savestates of earlier builds no longer load."""
-    try:
-        seen = json.load(open(manifest))
-    except (OSError, ValueError):
-        return 0
-    kept = 0
-    for path in link_inputs():
-        old = seen.get(os.path.basename(path).lower())
-        if not old or os.stat(path).st_mtime_ns == old[2]:
-            continue
-        with open(path, "rb") as f:
-            data = bytearray(f.read())
-        if hashlib.sha1(obj_key(bytes(data))).hexdigest() != old[0]:
-            continue
-        off = 8 if data[:4] == b"\0\0\xff\xff" else 4
-        data[off:off + 4] = bytes.fromhex(old[1])
-        with open(path, "wb") as f:
-            f.write(data)
-        os.utime(path, ns=(old[2], old[2]))
-        kept += 1
-    return kept
 
 
 def finish(exe, run_args):
