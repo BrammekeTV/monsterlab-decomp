@@ -1,0 +1,76 @@
+// Script callbacks that forward to a hand-decompiled function, from several systems: the brain
+// head's trap door, the brazier symbols of the brazier puzzle, the Wii selector (pause and
+// activate), the challenge cursor, the monster-voice and time-pressure queries, a looping
+// entity sound and the projectile attached to a prop. Each one passes its arguments on unchanged
+// to the implementation at the address in the comment.
+#include "types.h"
+
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+void fn_80083C80(u8* p);         // 0x80083C80  brain head: go to the trap door (draft_miss53a.cpp)
+s32  fn_8008E290(u8* p);         // 0x8008E290  brazier symbol status (draft_miss53b.cpp)
+void fn_8006B974(u8* p);         // 0x8006B974  remove the projectile attached to a prop (small_8006c.cpp)
+void fn_801B69F8(u8* p);         // 0x801B69F8  stop an entity's looping sound effect (draft_miss10.cpp)
+void fn_8012660C(s32 v);         // 0x8012660C  pause the Wii selector (draft_miss61b.cpp)
+void fn_80126684(s32 v);         // 0x80126684  activate the Wii selector (draft_miss61b.cpp)
+void fn_80022D34(void);          // 0x80022D34  create the challenge cursor (small_8002.cpp)
+void fn_80022D88(void);          // 0x80022D88  delete the challenge cursor (small_8002.cpp)
+s32  fn_80021DD0(void);          // 0x80021DD0  the monster has a voice (small_8002b.cpp)
+s32  fn_80021E30(void);          // 0x80021E30  the timer is a time-pressure timer (draft_8002d.cpp)
+}
+
+// The script passes the object address as an integer (Win32 build: pointers are 32-bit).
+static inline u8* ScriptObject(u32 a) { return (u8*)(uintptr_t)a; }
+
+// 0x80083D64
+void BrainHeadGoToTrapDoor(u32 a3) {
+    fn_80083C80(ScriptObject(a3));
+}
+
+// 0x8008E8C4
+s32 BrazierSymbolGetSymbolStatus(void* a3) {
+    return fn_8008E290((u8*)a3);
+}
+
+// 0x800ED1F8
+void PropRemoveAttachedProjectile(u32 a3) {
+    fn_8006B974(ScriptObject(a3));
+}
+
+// 0x800E95BC
+void StopEntityLoopingSoundFX(void* a3) {
+    fn_801B69F8((u8*)a3);
+}
+
+// 0x800F85B4
+void SetWiiSelectorPaused(u32 a3) {
+    fn_8012660C((s32)a3);
+}
+
+// 0x800F85B8
+void SetWiiSelectorActive(u32 a3) {
+    fn_80126684((s32)a3);
+}
+
+// 0x800EFE2C
+void SetChallengeCursor(void) {
+    fn_80022D34();
+}
+
+// 0x800EFE30
+void DeleteChallengeCursor(void) {
+    fn_80022D88();
+}
+
+// 0x800EFE4C
+s32 HasMonsterVoice(void) {
+    return fn_80021DD0();
+}
+
+// 0x800EFEB0
+s32 HasTimePressure(void) {
+    return fn_80021E30();
+}
