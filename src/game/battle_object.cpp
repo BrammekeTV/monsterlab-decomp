@@ -13,7 +13,7 @@ u8*   RoundSideDestroy(u8* r, s32 del);                 // 0x80213BCC
 u8*   RoundSideInit(u8* r);                             // 0x80213B5C
 void  BattleStartRound(u8* b);                          // 0x802124F4
 void  BattleAdvance(u8* b);                             // 0x80212A00
-void  BattleTakeChoice(u8* b);                          // 0x80213308
+void  BattleTakeChoice(u8* b, f32 dt);                  // 0x80213308
 void  LabTickReset(u8* lab);                            // 0x802188E4
 void  BattleTickFighters(u8* b, f32 dt);                // 0x802102DC
 void  BattleSpeedRoll(u8* b);                           // 0x80210634
@@ -468,7 +468,7 @@ void BattleUpdate(u8* b, f32 dt) {
         BattleTickFighters(b, dt);
         break;
     case 2:  // choosing: take the choice, then tick the listeners still running
-        BattleTakeChoice(b);
+        BattleTakeChoice(b, dt);
         // fallthrough
     case 5:
         for (s32 i = 0; i < *(s32*)(b + 0xA30); i++)
