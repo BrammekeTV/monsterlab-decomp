@@ -17,6 +17,8 @@ What makes the linker (link /INCREMENTAL) lay everything out again, and what is 
                             (Weak externals, what /alternatename makes, crash the incremental linker.)
   an absolute symbol is new a global at its Wii address is an absolute symbol: its address is written into the
   or changes                objects that use it, and the linker does not see the symbol.
+  a shared constant goes    string literals and float constants: every object keeps its own copy, so none is
+                            supplied by an object that may change.
   many objects change       an object that is the same code and data as the linked one is not replaced
                             (a header change or a fresh checkout compiles everything).
 
@@ -181,6 +183,33 @@ def resolve_absolute(data, addresses):
     for i, value in mine.items():
         struct.pack_into("<Ih", records, i * 18 + 8, value, -1)
         records[i * 18 + 16] = 3                           # IMAGE_SYM_CLASS_STATIC
+    out[symoff:symoff + len(records)] = records
+    return bytes(out)
+
+
+def own_constants(data):
+    """Makes an object keep its own copy of its string literals and pooled float constants. The compiler leaves
+    them for the linker to merge; an incremental link in which the object that supplied the shared copy changes
+    and no longer has it is a full one."""
+    if data[:4] == b"\0\0\xff\xff":
+        return data
+    symoff, records, strings, found = coff_symbols(data)
+    out = bytearray(data)
+    optsize = struct.unpack_from("<H", data, 16)[0]
+    sections = {sec for _, name, _, sec, cls in found
+                if cls == 2 and sec > 0 and name.startswith(("??_C@", "__real@", "__xmm@", "__ymm@", "__mask@"))}
+    if not sections:
+        return data
+    for i, name, value, sec, cls in found:
+        if sec not in sections:
+            continue
+        if cls == 2:
+            records[i * 18 + 16] = 3                       # IMAGE_SYM_CLASS_STATIC
+        elif cls == 3 and value == 0 and records[i * 18 + 17]:
+            records[(i + 1) * 18 + 14] = 0                 # the section's symbol: no COMDAT selection
+    for sec in sections:
+        at = 20 + optsize + (sec - 1) * 40 + 36
+        struct.pack_into("<I", out, at, struct.unpack_from("<I", out, at)[0] & ~0x1000)   # IMAGE_SCN_LNK_COMDAT
     out[symoff:symoff + len(records)] = records
     return bytes(out)
 
@@ -374,7 +403,7 @@ def staged_objects(objdir, port_gen, vcvars_call):
     for data in out.values():
         addresses.update(absolute_symbols(data))
     for name in out:
-        out[name] = resolve_absolute(out[name], addresses)
+        out[name] = own_constants(resolve_absolute(out[name], addresses))
     return out, directives
 
 
