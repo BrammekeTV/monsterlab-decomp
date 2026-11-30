@@ -32,9 +32,3 @@ extern "C" u32 fn_8011F1C4(u8* a3) {
     u32 t3 = (((u32)(t2) << 1) | ((u32)(t2) >> 31)) & 0x1u;
     return (u32)(t3);
 }
-
-// 0x8011F1D8
-extern "C" s32 fn_8011F1D8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 48);
-    return (s32)(t0);
-}

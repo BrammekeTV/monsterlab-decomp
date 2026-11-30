@@ -135,8 +135,3 @@ extern "C" void fn_8011E9A8(u8* a3, s32 a4, s32 a5) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + 36;
     fn_80116D40(t0, (u32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)));
 }
-
-// 0x8011E9B0
-extern "C" void fn_8011E9B0(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 60) = (u32)((u32)(uintptr_t)(a4));
-}

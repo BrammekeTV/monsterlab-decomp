@@ -16,12 +16,6 @@ extern "C" u32 fn_8012A748(s32 a3) {
     return (u32)(t1);
 }
 
-// 0x8012A754
-extern "C" s32 fn_8012A754(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 36);
-    return (s32)(t0);
-}
-
 // 0x8012A76C
 extern "C" void fn_8012A76C(u8* a3, s32 a4) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 60);
@@ -48,12 +42,6 @@ extern "C" void fn_8012AAD8(void) {
     *(u8*)((u8*)&lbl_805FB2F3) = (u8)((u32)(1));
     u8 t1 = *(u8*)((u8*)&lbl_803C4298 + 28);
     fn_8010FA48();
-}
-
-// 0x8012CDF0
-extern "C" u32 fn_8012CDF0(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 289);
-    return (u8)(t0);
 }
 
 // 0x8012CDF8
