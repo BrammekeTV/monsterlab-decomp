@@ -21,12 +21,6 @@ extern "C" void fn_8008236C(u8* a3, f32 f1) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 628) = (f32)(t1);
 }
 
-// 0x8008294C
-extern "C" s32 fn_8008294C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 668);
-    return (s32)(t0);
-}
-
 // 0x80082A04
 extern "C" f32 fn_80082A04(u8* a3) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 912);
@@ -78,12 +72,6 @@ extern "C" f32 fn_80082A50(u8* a3, u8* a4) {
     return (f32)(t2);
 }
 
-// 0x80082B88
-extern "C" s32 fn_80082B88(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 672);
-    return (s32)(t0);
-}
-
 // 0x80082BE0
 extern "C" f32 fn_80082BE0(u8* a3, u8* a4) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 0);
@@ -114,12 +102,6 @@ extern "C" f32 fn_80082F20(u8* a3, u8* a4) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 4) = (f32)(t1);
     *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(t2);
     return (f32)(t1);
-}
-
-// 0x80082F3C
-extern "C" u8* fn_80082F3C(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 444;
-    return (u8*)(t0);
 }
 
 // 0x80082F44

@@ -44,12 +44,6 @@ extern "C" u8* fn_8006FBDC(void) {
     return (u8*)(uintptr_t)(0);
 }
 
-// 0x8006FBFC
-extern "C" s32 fn_8006FBFC(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 104);
-    return (s32)(t0);
-}
-
 // 0x8007043C
 extern "C" void fn_8007043C(void) {
     s32 t0 = *(s32*)((u8*)&lbl_805FB128);

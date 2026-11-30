@@ -39,12 +39,6 @@ extern "C" void fn_8004C710(u8* a3, s32 a4, s32 a5) {
     fn_8020E668(t0, (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(uintptr_t)(a5)));
 }
 
-// 0x8004CB10
-extern "C" s32 fn_8004CB10(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 3148);
-    return (s32)(t0);
-}
-
 // 0x8004CB18
 extern "C" void fn_8004CB18(u8* a3, f32 f1) {
     fn_80053C2C(((u8*)(uintptr_t)(a3)), (f32)(f1));

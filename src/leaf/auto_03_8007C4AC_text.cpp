@@ -28,13 +28,6 @@ extern "C" f32 fn_8007C5B4(u8* a3, u8* a4, u8* a5) {
     return (f32)(t2);
 }
 
-// 0x8007C5D8
-extern "C" s32 fn_8007C5D8(u8* a3) {
-    u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
-    s32 t1 = *(s32*)(t0 + 4);
-    return (s32)(t1);
-}
-
 // 0x8007C5E4
 extern "C" u8* fn_8007C5E4(u8* a3, u8* a4, u8* a5) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 36);

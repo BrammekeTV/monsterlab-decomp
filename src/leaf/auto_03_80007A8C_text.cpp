@@ -56,20 +56,6 @@ extern "C" void fn_8000B880(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 24) = (u32)((u32)(uintptr_t)(a4));
 }
 
-// 0x8000B888
-extern "C" u32 fn_8000B888(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 328);
-    u32 t1 = (u32)(t0) & 0x1u;
-    return (u32)(t1);
-}
-
-// 0x8000B894
-extern "C" u32 fn_8000B894(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 328);
-    u32 t1 = (((u32)(t0) << 31) | ((u32)(t0) >> 1)) & 0x1u;
-    return (u32)(t1);
-}
-
 // 0x8000B8A0
 extern "C" u32 ScriptIsPaused(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 328);
@@ -82,20 +68,6 @@ extern "C" u32 ScriptIsStopped(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 328);
     u32 t1 = (((u32)(t0) << 26) | ((u32)(t0) >> 6)) & 0x1u;
     return (u32)(t1);
-}
-
-// 0x8000B8B8
-extern "C" u32 fn_8000B8B8(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 328);
-    u32 t1 = (u32)(t0) & 0x1cu;
-    u32 t2 = (u32)(t1 == 0);
-    return (u32)(t2);
-}
-
-// 0x8000B8CC
-extern "C" s32 fn_8000B8CC(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 336);
-    return (s32)(t0);
 }
 
 // 0x8000B8D4
@@ -157,10 +129,4 @@ extern "C" void fn_8000BD68(u8* a3, s32 a4) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 100);
     u32 t1 = (u32)(t0) | (u32)(uintptr_t)(a4);
     *(u32*)(((u8*)(uintptr_t)(a3)) + 100) = (u32)((u32)(t1));
-}
-
-// 0x8000C30C
-extern "C" s32 fn_8000C30C(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 348);
-    return (s32)(t0);
 }

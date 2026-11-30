@@ -15,9 +15,3 @@ extern "C" f32 fn_8002C428(u8* a3, u8* a4) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(t2);
     return (f32)(t1);
 }
-
-// 0x8002C614
-extern "C" u8* fn_8002C614(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 28;
-    return (u8*)(t0);
-}
