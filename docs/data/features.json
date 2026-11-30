@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-11-30",
+   "time": "22:21",
+   "text": "Fixed our decompiled camera shake code: the camera's shake call returns a value that our code ignored, which left a stray float behind on every smasher hit in the Robo-Evolver (PR #328)."
+  },
+  {
+   "date": "2026-11-30",
    "time": "22:12",
    "text": "25 more small game functions hand-decompiled, among them the last hit and damage taken, the brain and reactor puzzle pieces, the arm-wrestle arm and the save slot and badge counters (PR #339). Behind the scenes, test checkpoints now keep working after new source files are added or in another work copy, so checking a fix rarely needs a full replay from boot (PR #338)."
   },
