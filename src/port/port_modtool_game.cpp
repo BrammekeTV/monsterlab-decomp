@@ -9,11 +9,14 @@
 //   - the GX command interpreter (port_gx.cpp) runs the stream and the Direct3D 11 renderer (port_gfx_d3d11.cpp)
 //     draws it off screen with the game's texture cache and decoder, TEV shaders, vertex formats, light channels,
 //     blending and the player's graphics settings (improved lighting, filtering, render scale);
-//   - a .part's draws of light are taken out of the stream and drawn added, as in the game (port_mod_parts.cpp).
+//   - a .part's draws of light are taken out of the stream and drawn added, as in the game (port_mod_parts.cpp);
+//   - a monster part's skeleton is posed with one of the animations its zone carries, through the game's player and
+//     bone walk (fn_8016A788, fn_80173944), and its matrix palette is the draw's own (fn_801704F8). A part's space has
+//     its up along +z (the bone it goes on stands it up): the view turns it upright.
 // What the tool sets itself, as the engine's frame would: the camera (an orbit around the model), the viewport and
 // scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
-// camera from the item's +0xA4, as in the constructor; lights 5-7), every bone of a skinned mesh at rest. The scene's
-// own lights (fn_80185988 picks three per item in a level) are not used.
+// camera from the item's +0xA4, as in the constructor; lights 5-7). Without a pose every bone of a skinned
+// mesh is at rest. The scene's own lights (fn_80185988 picks three per item in a level) are not used.
 // "Room exposure" (on by default): the game's own end of the 3D scene (fn_80150014) over the picture, with the
 // Monster Constructor's picture settings from the player's files, at that room's lower exposure bound:
 //   - "room glow": the room's blur (frame effect level 3, fn_80162E4C): the 80x60 copy of the previous frame,
@@ -60,6 +63,13 @@ extern s32 lbl_805FB554;       // 0x805FB554: and height
 extern s32 lbl_805FB520;       // 0x805FB520: the frame has a scene to end
 extern s32 lbl_8040ADF0[];     // 0x8040ADF0: the images the post-process last loaded (it skips a reload)
 extern s32 lbl_8040AE10[];     // 0x8040AE10
+void fn_8016A3F8(u8* player);                                         // 0x8016A3F8: the channels' first keys
+void fn_8016A43C(u8* player);                                         // 0x8016A43C: the keys at the player's time
+void fn_8016A788(u8* player);                                         // 0x8016A788: the bones' positions and rotations from them
+void fn_80173944(u8* skeleton);                                       // 0x80173944: the bones' matrices (each on its parent)
+u8*  fn_801704F8(u8* item, f32* scale);                               // 0x801704F8: the skinned draw's matrix palette
+extern void* lbl_805FB5F8;     // 0x805FB5F8: the camera in use (its view at +0x90)
+extern s32   lbl_805FB5FC;     // 0x805FB5FC: counts the cameras set (an item's palette is made once per camera)
 extern u8 lbl_8040D500[];      // 0x8040D500: the picture settings in use
 extern u8 lbl_80401C30[];      // 0x80401C30 (render targets; the first three words: the colour tables)
 extern u8 lbl_805FB598[];      // 0x805FB598
@@ -218,7 +228,10 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char
         SirRelocAddRange(&r, 0x90000000u, PORT_MEM2_SIZE, (u8*)(uintptr_t)0x90000000u);
         std::vector<u32> meshes;
         for (size_t i = 0; i < z.meshAt.size(); i++) if (!z.meshPlaced[i]) meshes.push_back(z.base + z.meshAt[i]);
-        SirError e = SirSceneDrawConvert(&r, at, size, z.base, z.itemAt.data(), (u32)z.itemAt.size(), meshes.data(), (u32)meshes.size());
+        std::vector<u32> clips;                       // every animation the zone carries, for the pose picker
+        for (const MtAnim& a : z.anims) clips.push_back(z.base + a.clip);
+        SirError e = SirSceneDrawConvert(&r, at, size, z.base, z.itemAt.data(), (u32)z.itemAt.size(), meshes.data(), (u32)meshes.size(),
+                                         clips.data(), (u32)clips.size());
         if (e != SIR_OK) sLoadError = std::string("the loader refuses the zone's meshes: ") + SirErrorText(e);
         PortModPartsToolView(sLoadError.empty() ? part : NULL, at);
     }
@@ -267,7 +280,7 @@ void Mul34(const f32* a, const f32* b, f32* o) {     // 3x4 matrices (GX rows), 
 
 // Position matrix 0 (and the normal matrix): view x model, as the engine loads them before it draws a mesh. A
 // skinned mesh's list loads its own matrices (indexed XF loads) from what the skinned pass made of the bone
-// palette (fn_801870AC): here every bone is at rest, so `palette` repeats view x model.
+// palette (fn_801870AC). For a mesh without a pose every bone is at rest, so `kPalette` repeats view x model.
 void LoadMatrix(const f32* view, const f32* model) {
     f32 m[12];
     Mul34(view, model, m);
@@ -282,6 +295,47 @@ void LoadMatrix(const f32* view, const f32* model) {
     f32* pal = (f32*)(uintptr_t)kPalette;
     for (u32 i = 0; i < kPaletteSize / 0x30; i++) memcpy(pal + i * 12, m, sizeof(m));
     memcpy(lbl_80401000, m, sizeof(m));
+}
+
+// The posed items' matrix palettes, the tool's own: the block an item has in the file (+0x38) can be smaller than
+// its palette (the game makes it anew when it creates the item).
+const s32 kBones = 128, kPosedItems = 32;
+f32 sPalettes[kPosedItems][kBones * 12];
+
+// The skeleton of a scene item put into a pose of the game's: the clip at `time` through the game's player
+// (fn_8016A788) and bone walk (fn_80173944). False: the item has no skeleton the pose can go on.
+bool Pose(u8* item, const u8* clip, f32 time) {
+    u8* skel = *(u8**)(item + 0xB0);
+    if (!skel || *(s32*)(skel + 8) <= 0 || *(s32*)(skel + 8) > kBones) return false;
+    u8* player = *(u8**)(skel + 0x14);
+    if (!player || *(s32*)(player + 4) != 0) return false;
+    s32 channels = *(const s32*)(clip + 0x18);
+    if (channels > *(s32*)(player + 0x0C)) channels = *(s32*)(player + 0x0C);
+    if (channels != *(s32*)(skel + 8)) return false;            // another skeleton's clip
+    *(const u8**)(player + 0x14) = clip;
+    *(s32*)(player + 0x10) = channels;
+    *(f32*)(player + 0x24) = time;
+    *(s32*)(player + 0x1C) = 0;
+    fn_8016A3F8(player);
+    fn_8016A43C(player);
+    fn_8016A788(player);
+    fn_80173944(skel);
+    return true;
+}
+
+// The matrix palette of a posed item for a camera (3x4, GX rows), as the game's draw makes it (fn_801704F8):
+// camera x the item's matrix x each bone's (matrix x inverse bind), the rotation scaled by the mesh's scale.
+u8* Palette(u8* item, const f32* view, f32 scale, size_t slot) {
+    *(f32**)(item + 0x38) = sPalettes[slot];
+    static f32 camera[0x100 / 4];
+    f32* g = camera + 0x90 / 4;                                 // by columns, then the translation
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 3; c++) g[c * 3 + r] = view[r * 4 + c];
+        g[9 + r] = view[r * 4 + 3];
+    }
+    lbl_805FB5F8 = camera;
+    *(s32*)(item + 0xB4) = lbl_805FB5FC - 1;                    // not made for this camera yet
+    return fn_801704F8(item, &scale);
 }
 
 // A light of the rig: a colour and a direction it shines from (view space), far away as the engine puts light 4
@@ -397,7 +451,58 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     if (!Start(error) || !Load(zone, zone, size, z, part, error)) return false;
     // The camera, as the game's (right-handed, looking down -z; GX rows).
     f32 eye[3], mid[3], nz, fz;
-    MtOrbit(z, only, cam, eye, mid, &nz, &fz);
+    // The pose, and the box the camera turns around: a posed part lies elsewhere than its vertices as stored.
+    const u8* clip = cam.anim >= 0 && cam.anim < (int)z.anims.size() ? (const u8*)(uintptr_t)(z.base + z.anims[cam.anim].clip) : NULL;
+    std::vector<bool> posed(z.itemAt.size(), false);
+    MtZone box;
+    if (clip) {
+        const f32 identity[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+        f32 lo[3] = {1e30f, 1e30f, 1e30f}, hi[3] = {-1e30f, -1e30f, -1e30f}, raw[2][3] = {{1e30f, 1e30f, 1e30f}, {-1e30f, -1e30f, -1e30f}};
+        for (const MtBatch& b : z.batches)
+            for (u32 j = b.first; j < b.first + b.count; j++)
+                for (int k = 0; k < 3; k++) { f32 c = z.verts[j].p[k]; if (c < raw[0][k]) raw[0][k] = c; if (c > raw[1][k]) raw[1][k] = c; }
+        for (size_t i = 0; i < z.itemAt.size(); i++) {
+            u8* item = (u8*)(uintptr_t)(z.base + z.itemAt[i]);
+            if (i >= (size_t)kPosedItems || !Pose(item, clip, cam.animTime)) continue;
+            posed[i] = true;
+            f32 scale = RdF(*(u8**)(item + 0x10) + 0x54);
+            if (!(scale > 0 && scale < 1000)) scale = 1;
+            const f32* pal = (const f32*)Palette(item, identity, scale, i);
+            const s32 bones = *(const s32*)(*(u8**)(item + 0xB0) + 8);
+            // The box of the vertices, moved by the bones' average.
+            f32 m[12] = {};
+            for (s32 n = 0; n < bones; n++) for (int k = 0; k < 12; k++) m[k] += pal[n * 12 + k] / bones;
+            for (int corner = 0; corner < 8; corner++) {
+                const f32 p[3] = {raw[corner & 1][0], raw[(corner >> 1) & 1][1], raw[(corner >> 2) & 1][2]};
+                for (int k = 0; k < 3; k++) {
+                    f32 c = m[k * 4] * p[0] + m[k * 4 + 1] * p[1] + m[k * 4 + 2] * p[2] + m[k * 4 + 3];
+                    if (c < lo[k]) lo[k] = c;
+                    if (c > hi[k]) hi[k] = c;
+                }
+            }
+        }
+        if (only < 0 && lo[0] <= hi[0]) {
+            MtVert v = {};
+            for (int k = 0; k < 3; k++) v.p[k] = lo[k] - 0.15f * (hi[k] - lo[k]);   // a little room: limbs reach out
+            box.verts.push_back(v);
+            for (int k = 0; k < 3; k++) v.p[k] = hi[k] + 0.15f * (hi[k] - lo[k]);
+            box.verts.push_back(v);
+            box.draws.push_back(MtDraw{0, 0, 2});
+        }
+    }
+    // A monster part's own space has its up along +z and its front along +y (the skull's, the shoulder's bone: the
+    // monster it is put on stands it up). Alone in the view it is turned so: x -> -x, z -> up, y -> to the camera.
+    const bool stand = !z.anims.empty() && only < 0;
+    if (stand) {
+        if (box.verts.empty()) {
+            box.verts.push_back(MtVert{});
+            box.verts.push_back(MtVert{});
+            for (int k = 0; k < 3; k++) { box.verts[0].p[k] = z.lo[k]; box.verts[1].p[k] = z.hi[k]; }
+            box.draws.push_back(MtDraw{0, 0, 2});
+        }
+        for (MtVert& v : box.verts) { const f32 y = v.p[1]; v.p[0] = -v.p[0]; v.p[1] = v.p[2]; v.p[2] = y; }
+    }
+    MtOrbit(box.verts.empty() ? z : box, box.verts.empty() ? only : -1, cam, eye, mid, &nz, &fz);
     f32 zx[3] = {eye[0] - mid[0], eye[1] - mid[1], eye[2] - mid[2]};
     f32 l = sqrtf(zx[0] * zx[0] + zx[1] * zx[1] + zx[2] * zx[2]);
     for (f32& c : zx) c /= l;
@@ -406,9 +511,16 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     if (l < 1e-6f) { xx[0] = 1; xx[2] = 0; l = 1; }
     xx[0] /= l; xx[2] /= l;
     f32 yx[3] = {zx[1] * xx[2] - zx[2] * xx[1], zx[2] * xx[0] - zx[0] * xx[2], zx[0] * xx[1] - zx[1] * xx[0]};
-    const f32 view[12] = {xx[0], xx[1], xx[2], -(xx[0] * eye[0] + xx[1] * eye[1] + xx[2] * eye[2]),
-                          yx[0], yx[1], yx[2], -(yx[0] * eye[0] + yx[1] * eye[1] + yx[2] * eye[2]),
-                          zx[0], zx[1], zx[2], -(zx[0] * eye[0] + zx[1] * eye[1] + zx[2] * eye[2])};
+    f32 view[12] = {xx[0], xx[1], xx[2], -(xx[0] * eye[0] + xx[1] * eye[1] + xx[2] * eye[2]),
+                    yx[0], yx[1], yx[2], -(yx[0] * eye[0] + yx[1] * eye[1] + yx[2] * eye[2]),
+                    zx[0], zx[1], zx[2], -(zx[0] * eye[0] + zx[1] * eye[1] + zx[2] * eye[2])};
+    if (stand)
+        for (int r = 0; r < 3; r++) {
+            const f32 y = view[r * 4 + 1];
+            view[r * 4] = -view[r * 4];
+            view[r * 4 + 1] = view[r * 4 + 2];
+            view[r * 4 + 2] = y;
+        }
     if (room) RoomSettings(room);
     // The frame: viewport, projection, scissor, pixel engine, clear (the copy clears the frame buffer).
     auto frameStart = [&](void) {
@@ -449,7 +561,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     // The draws: per material pass, every item's mesh (with its matrix and its block of draw values), then the
     // meshes no item uses, at the origin. One batch alone: the mesh part that holds it.
     const u8* base = (const u8*)(uintptr_t)z.base;
-    struct Draw { const u8* mesh; f32 model[12]; u8 buf[0x80]; bool skinned; };
+    struct Draw { const u8* mesh; f32 model[12]; u8 buf[0x80]; bool skinned; u8* palette = NULL; };
     std::vector<Draw> draws;
     auto values = [](Draw& d, const u8* item) {   // the block fn_80173438 hands the material functions (item +0x3C)
         memset(d.buf, 0, sizeof(d.buf));
@@ -473,6 +585,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             for (int i = 0; i < 3; i++) { d.model[i * 4] = r[i] * s; d.model[i * 4 + 1] = r[3 + i] * s; d.model[i * 4 + 2] = r[6 + i] * s; d.model[i * 4 + 3] = r[9 + i]; }
             values(d, item);
             d.skinned = Skinned(d.mesh);
+            const size_t n = draws.size();
+            if (d.skinned && n < posed.size() && posed[n]) d.palette = Palette((u8*)item, view, s, n);
             draws.push_back(d);
         }
         for (size_t i = 0; i < z.meshAt.size(); i++) {
@@ -505,7 +619,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     }
     // The room's blur is the last frame's picture, so a glowing frame depends on the ones before it: each takes
     // over 0.37 of the one before, and after a few the picture is steady.
-    const int frames = room && cam.glow ? 7 : 1;
+    // While an animation plays, the last picture drawn is that frame before, as in the game.
+    const int frames = room && cam.glow && !cam.play ? 7 : 1;
     for (int frame = 0; frame < frames; frame++) {
         SdkDefaults();                                // the end of a scene leaves its own state
         frameStart();
@@ -516,7 +631,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
                 lbl_805FB4C4 = 0;                     // the skinned pass's arena: fresh for each mesh
                 lbl_805FB4CC = (s32)kScratchSize;
                 lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
-                fn_80173438((u8*)d.mesh, pass, d.skinned ? (s32)kPalette : 0, d.buf);
+                fn_80173438((u8*)d.mesh, pass, d.palette ? (s32)(uintptr_t)d.palette : d.skinned ? (s32)kPalette : 0, d.buf);
                 GXFlush();
             }
         }

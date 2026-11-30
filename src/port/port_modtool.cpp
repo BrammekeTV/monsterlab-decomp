@@ -1141,6 +1141,53 @@ void DrawTexture(Tool* t) {
     ImGui::EndChild();
 }
 
+// The pose a part opens in: what the game shows a part on its own with ("hanging", the constructor's), else its
+// resting idle; -1 (the bind pose) when the zone has neither. PORT_MODTOOL_ANIM=<part of a name> picks another.
+int DefaultAnim(const MtZone& z) {
+    const char* want = getenv("PORT_MODTOOL_ANIM");
+    if (want) {
+        for (size_t i = 0; i < z.anims.size(); i++) if (z.anims[i].name == want) return (int)i;
+        for (size_t i = 0; i < z.anims.size(); i++) if (z.anims[i].name.find(want) != std::string::npos) return (int)i;
+        return -1;
+    }
+    // Its own first; arms and torsos have none, only what they do on a pair of legs ("..._s_...").
+    for (int own = 1; own >= 0; own--)
+        for (const char* ending : {"_hanging", "_idlereg"})
+            for (size_t i = 0; i < z.anims.size(); i++) {
+                const std::string& n = z.anims[i].name;
+                const size_t l = strlen(ending);
+                if (n.size() >= l && !n.compare(n.size() - l, l, ending) && (!own || n.find("_s_") == std::string::npos)) return (int)i;
+            }
+    return -1;
+}
+
+// The pose of a part's skeleton: one of the game's animations that its zone carries, held at a time or playing.
+void PosePicker(Tool* t, const MtZone& z) {
+    if (t->cam.anim >= (int)z.anims.size()) t->cam.anim = -1;
+    ImGui::SetNextItemWidth(420);
+    if (ImGui::BeginCombo("pose", t->cam.anim < 0 ? "bind pose" : z.anims[t->cam.anim].name.c_str(), ImGuiComboFlags_HeightLarge)) {
+        static char filter[64];
+        ImGui::InputTextWithHint("##filter", "filter", filter, sizeof(filter));
+        if (ImGui::Selectable("bind pose", t->cam.anim < 0)) t->cam.anim = -1;
+        for (int i = 0; i < (int)z.anims.size(); i++) {
+            if (filter[0] && z.anims[i].name.find(filter) == std::string::npos) continue;
+            ImGui::PushID(i);
+            if (ImGui::Selectable(z.anims[i].name.c_str(), t->cam.anim == i)) { t->cam.anim = i; t->cam.animTime = 0; }
+            ImGui::PopID();
+        }
+        ImGui::EndCombo();
+    }
+    if (t->cam.anim < 0) { t->cam.play = false; return; }
+    const f32 length = z.anims[t->cam.anim].length;
+    ImGui::SameLine();
+    ImGui::Checkbox("play", &t->cam.play);
+    ImGui::SameLine();
+    if (t->cam.play && length > 0) t->cam.animTime = fmodf(t->cam.animTime + ImGui::GetIO().DeltaTime, length);
+    ImGui::SetNextItemWidth(160);
+    ImGui::SliderFloat("##time", &t->cam.animTime, 0.0f, length, "%.2f s");
+    if (t->cam.animTime > length) t->cam.animTime = length;
+}
+
 // The meshes of a zone image: the list of batches and the picture, turned with the mouse.
 void DrawModel(Tool* t) {
     const Doc* d = t->doc;
@@ -1154,6 +1201,9 @@ void DrawModel(Tool* t) {
         if (!d->part) t->batch = -1;
         MtZoneScan(zb, zs, &t->zone, d->part ? &d->lights : NULL);
         if (t->batch >= (int)t->zone.batches.size()) t->batch = -1;
+        t->cam.anim = DefaultAnim(t->zone);
+        const char* at = getenv("PORT_MODTOOL_TIME");           // seconds into the pose (comparisons)
+        t->cam.animTime = at ? (f32)atof(at) : 0;
     }
     const MtZone& z = t->zone;
     if (z.batches.empty()) { ImGui::TextDisabled("No model here: %s.", z.error.c_str()); return; }
@@ -1194,10 +1244,11 @@ void DrawModel(Tool* t) {
         ImGui::Checkbox("wireframe", &wire);
         ImGui::SameLine();
     }
-    if (ImGui::Button("reset view")) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; t->cam = c; }
+    if (ImGui::Button("reset view")) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.anim = DefaultAnim(z); t->cam = c; }
     t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow;
     ImGui::SameLine();
-    ImGui::TextDisabled("  drag to turn, wheel to zoom; drawn without the skeleton");
+    ImGui::TextDisabled("  drag to turn, wheel to zoom%s", game ? "" : "; drawn without the skeleton");
+    if (game && !z.anims.empty()) PosePicker(t, z);
     ImVec2 avail = ImGui::GetContentRegionAvail();
     u32 w = avail.x > 64 ? (u32)avail.x : 64, h = avail.y > 64 ? (u32)avail.y : 64;
     if (!t->view && t->dev) t->view = MtViewCreate(t->dev);
