@@ -14,6 +14,10 @@
 // scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
 // camera from the item's +0xA4, as in the constructor; lights 5-7), every bone of a skinned mesh at rest. The scene's
 // own lights (fn_80185988 picks three per item in a level) are not used.
+// "Room exposure" (on by default): the game passes the whole 3D picture through colour tables that follow how dark
+// the place is, within the level's bounds. The tool builds the tables with the game's code (fn_8015F4CC) from the
+// Monster Constructor's level settings in the player's files, at that room's lower bound, and applies them to the
+// picture. The glow (bloom) is not added.
 #ifdef _WIN32
 #include <math.h>
 #include <string.h>
@@ -37,6 +41,11 @@ void fn_80173438(u8* list, s32 type, s32 flag, u8* buf);             // 0x801734
 void fn_8017A618(void* p);                                           // 0x8017A618: a GX state record's defaults
 void fn_8017ABB8(void* p, s32 idx);                                  // 0x8017ABB8
 s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
+void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
+void fn_8015F4CC(u8* p);                                              // 0x8015F4CC: the exposure's three colour tables from the settings
+u32* fn_80156F70(s32 table, s32 enable);                              // 0x80156F70: a colour table
+extern u8 lbl_8040D500[];      // 0x8040D500: the picture settings in use
+extern u8 lbl_80401C30[];      // 0x80401C30 (render targets; the first three words: the colour tables)
 extern u8 lbl_805FB598[];      // 0x805FB598
 // The SDK's GX state calls (port_gxstate.cpp)
 void GXSetZMode(s32 enable, s32 func, s32 update);
@@ -185,6 +194,7 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char
     } else {
         u8* at = (u8*)(uintptr_t)z.base;
         memcpy(at, zone, size);
+        PortNoteSectionData(at, size);                // its vertex arrays are file data (big-endian), as in the game
         SirReloc r;
         SirRelocInit(&r, NULL, NULL);
         SirRelocAddRange(&r, 0x90000000u, PORT_MEM2_SIZE, (u8*)(uintptr_t)0x90000000u);
@@ -268,6 +278,41 @@ void LoadLight(int i, u32 rgba, const f32* from) {   // `from` need not be unit 
     XfF((u16)(a + 0xA), pos, 6);
 }
 
+// The game's exposure: after the 3D scene the whole picture goes through three colour tables (one per channel), which
+// fn_8015F4CC builds from the level's picture settings (its world header +0x1A80) and the exposure the game measures
+// from the frame, between the level's bounds. A dark room stays at the lower bound: the Monster Constructor's shows a
+// part about 2.5 times as bright as the part is drawn. `room` is those 0xA0 bytes as in the file. The tables are
+// summed as the game's composite does. The game's glow (bloom) around bright things is not added.
+bool Expose(const u8* room, std::vector<u32>* rgba, std::string* error) {
+    for (int i = 0; i < 3; i++) {
+        if (*(void**)(lbl_80401C30 + i * 4)) continue;
+        void* t = PortHostAlloc(0x400);
+        if (!t) { *error = "out of memory"; return false; }
+        *(void**)(lbl_80401C30 + i * 4) = t;
+    }
+    u8 host[0xA0];
+    memcpy(host, room, 4);                                              // two flag bytes
+    for (u32 o = 4; o < sizeof(host); o += 4)
+        for (u32 k = 0; k < 4; k++) host[o + k] = room[o + 3 - k];      // floats
+    u8* p = lbl_8040D500 + 0xA0;
+    fn_8012A79C(p, host);
+    *(s32*)(lbl_8040D500 + 0x140) = 0;
+    *(f32*)(lbl_8040D500 + 0x14C) = *(const f32*)(lbl_8040D500 + 0xBC);   // the lower bound
+    *(f32*)(lbl_8040D500 + 0x158) = 0.0f;                               // the gamma tables again
+    fn_8015F4CC(lbl_8040D500);
+    const u32* t[3] = {fn_80156F70(0, 0), fn_80156F70(1, 0), fn_80156F70(2, 0)};
+    for (u32& c : *rgba) {
+        const u32 a = t[0][c & 255], b = t[1][(c >> 8) & 255], d = t[2][(c >> 16) & 255];
+        u32 out = 0xFF000000u;
+        for (int s = 0; s < 24; s += 8) {
+            u32 v = ((a >> s) & 255) + ((b >> s) & 255) + ((d >> s) & 255);
+            out |= (v > 255 ? 255 : v) << s;
+        }
+        c = out;
+    }
+    return true;
+}
+
 void Copy(bool clear) {
     const u32 W = 640, H = 480;
     Bp(0x49000000u);                                  // the source: the whole frame buffer
@@ -281,19 +326,20 @@ void Copy(bool clear) {
 }  // namespace
 
 static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                         std::vector<u32>* rgba, std::string* error);
+                         bool dark, std::vector<u32>* rgba, std::string* error);
 // The game's renderer has an overlay of its own (port_overlay.cpp) with its own Dear ImGui context: the tool's is
 // the current one again afterwards.
 bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                    std::vector<u32>* rgba, std::string* error) {
+                    const u8* room, std::vector<u32>* rgba, std::string* error) {
     ImGuiContext* tool = ImGui::GetCurrentContext();
-    bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, rgba, error);
+    bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, room != NULL, rgba, error);
+    if (ok && room) ok = Expose(room, rgba, error);
     ImGui::SetCurrentContext(tool);
     return ok;
 }
 
 static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                         std::vector<u32>* rgba, std::string* error) {
+                         bool dark, std::vector<u32>* rgba, std::string* error) {
     if (!Start(error) || !Load(zone, zone, size, z, part, error)) return false;
     // The camera, as the game's (right-handed, looking down -z; GX rows).
     f32 eye[3], mid[3], nz, fz;
@@ -320,8 +366,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     Bp(0x20000000u | 342 | (342 << 12));
     Bp(0x21000000u | (342 + 479) | ((342 + 639) << 12));   // bottom, right
     Bp(0x59000000u | 171 | (171 << 10));
-    Bp(0x4F000000u | 0x1C);                           // clear colour (a, r), (g, b): the tool's dark grey
-    Bp(0x50000000u | (0x1E << 8) | 0x24);
+    Bp(0x4F000000u | (dark ? 0 : 0x1C));              // clear colour (a, r), (g, b): the tool's dark grey; black under
+    Bp(0x50000000u | (dark ? 0 : (0x1E << 8) | 0x24));  // the exposure, which would lift the grey with the model
     Bp(0x51000000u | 0xFFFFFF);
     Copy(true);
     Cp(0x30, 0); Cp(0x40, 0);

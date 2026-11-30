@@ -98,8 +98,15 @@ else as `#index` / hex, the same spellings the patch format accepts.
   `.part`'s draws of light go through port_mod_parts.cpp as in the game. Untick it for the flat debug view (first
   texture, lit from the camera, wireframe; `PORT_MODTOOL_FLAT=1` starts there). The flat view is mirrored (it is
   left-handed); the game view is not.
-  Not yet: the scene's own lights in levels, the skeleton's pose, and a mod `.part` (the black hole head) still
-  comes out blown up in this view (its own vertices only; the template zone draws right).
+  The zone copy is registered as section data (`PortNoteSectionData`): the renderer reads a vertex array as
+  big-endian only inside a section image, so without that every array is read byte-swapped.
+  **Room exposure** (checkbox for parts, on by default): after the 3D scene the game passes the whole picture through three
+  colour tables that follow how dark the place is, between bounds in the level's picture settings (0xA0 bytes at
+  +0x1A80 of the world header; `fn_8015F4CC` builds the tables). A dark room stays at the lower bound: the Monster
+  Constructor's room (`castle_operating_theatre.sir`, bound 0.38) shows a part about 2.5 times as bright as it is
+  drawn. The tool reads those settings from the player's disc, runs `fn_8015F4CC` and applies the tables (the same,
+  entry for entry, as the running game's in that room), over black. Off: the model as drawn, as in a bright place.
+  Not yet: the game's glow (bloom) around bright things, the scene's own lights in levels, the skeleton's pose.
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 
 ## `.part` viewer (step 3)
