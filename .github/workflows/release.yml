@@ -1,0 +1,35 @@
+name: Player package
+
+# Builds the player zip (tools/package_release.py) and tests it (tools/release_test.py) as a workflow artifact.
+# It never publishes: no GitHub release, no tag, no upload anywhere else. Runs on version tags and by hand.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # git describe needs the tags
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the mod scripts' dependencies
+        run: python -m pip install numpy Pillow
+      - name: Build the zip
+        run: python tools/package_release.py
+      - name: Test the zip (headless, no game data)
+        # The selftests need no disc; the launcher check draws its pages without one.
+        run: python tools/release_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonsterLab-PC-package
+          path: build/release/*.zip
+          if-no-files-found: error
