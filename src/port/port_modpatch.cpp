@@ -724,8 +724,10 @@ extern "C" s32 PortModTestEquip(s32 def) {
 }
 
 // The rows of the part table: where the game's own code stops at its 186, a mod's part must still be answered.
+// The difftest sets gPortVanillaParts: its gGameDb is random memory, and the original only knows the 186.
+extern "C" int gPortVanillaParts = 0;
 extern "C" s32 PortPartRows(void) {
-    if (!gGameDb || !gGameDb->data) return PORT_VANILLA_PARTS;
+    if (gPortVanillaParts || !gGameDb || !gGameDb->data) return PORT_VANILLA_PARTS;
     return (s32)Table(gGameDb->data, PART_TABLE)->count;   // lint:ok a count
 }
 

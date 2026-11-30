@@ -938,7 +938,10 @@ BOOL RunCaseInner(const PortFunc* f, const Sig& sig, u32 index, u64 seed, BOOL v
 
 // Runs the jobs file and ends the process. One line per function on stdout:
 //   DT <addr> <name> <MATCH|MISMATCH|UNSUPPORTED|UNTESTED|NOIMPL> ok=.. skipped=.. mismatched=.. | reason
+extern "C" int gPortVanillaParts;                          // port_modpatch.cpp: no mod rows to answer for
+
 void PortDiffTestRun(const char* jobsPath) {
+    gPortVanillaParts = 1;
     FILE* jobs = fopen(jobsPath, "r");
     if (!jobs) { fprintf(stderr, "[port] difftest: cannot open %s\n", jobsPath); ExitProcess(2); }
     sDolHi = PORT_TEXT_LO;

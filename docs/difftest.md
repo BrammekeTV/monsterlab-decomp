@@ -144,7 +144,11 @@ asm: an argument register read, or still unwritten at a call whose callee reads 
 `tools/difftest/known_limits.txt` lists functions whose mismatch or crash is a limit of the harness (a static that lives at another
 address in the PC build, host-order node references and u64 flags, a leftover `r3`, random input outside the real range). The report
 counts them as `KNOWN` instead of `MISMATCH`/`CRASH`; `--show-known` lists them and `--strict` ignores the file. Add a line
-(`0xADDR reason`) only after the asm shows the C++ is right.
+(`0xADDR reason`) only after the asm shows the C++ is right. To prove a limit, patch it away for one run and expect
+`MATCH` with `--strict`, then revert: for node references make `NodeRefWord` (`include/game/node_ref.h`) build the word from
+`ref[0]`, `ref[1]` and the halfword at +2; for u64 flags use `(n % 64) ^ 32` as the bit number in `BitGet`/`BitSet`; for a
+static at another address read the original address instead. The harness also sets `gPortVanillaParts`, so `PortPartRows`
+answers 186 there (the test's `gGameDb` is random memory).
 
 `--globals --calls --files battle,attack_sequence,character_states,camera,anim` covers 119 of the 166 functions of those files
 (111 without `--globals`), all matching; the rest need heap objects or library callees. Some random fills are mostly pointers or
