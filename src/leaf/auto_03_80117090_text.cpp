@@ -94,15 +94,3 @@ extern "C" s32 fn_80117948(void) {
     }
     return (s32)(1);
 }
-
-// 0x801179C0
-extern "C" s32 fn_801179C0(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 56);
-    return (s32)(t0);
-}
-
-// 0x80117ABC
-extern "C" s32 fn_80117ABC(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 44);
-    return (s32)(t0);
-}

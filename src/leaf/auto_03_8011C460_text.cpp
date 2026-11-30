@@ -56,8 +56,3 @@ extern "C" void fn_8011D028(u8* a3, s32 a4, s32 a5) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + 4888;
     fn_80116D40(t0, (u32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)));
 }
-
-// 0x8011D030
-extern "C" void fn_8011D030(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 4912) = (u32)((u32)(uintptr_t)(a4));
-}

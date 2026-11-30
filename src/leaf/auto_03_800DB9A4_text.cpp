@@ -80,16 +80,6 @@ extern "C" f32 fn_800DE49C(u8* a3, f32 f1) {
     return (f32)(f1);
 }
 
-// 0x800DE4B8
-extern "C" void fn_800DE4B8(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 16) = (f32)(f1);
-}
-
-// 0x800DE4C0
-extern "C" void fn_800DE4C0(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 12) = (f32)(f1);
-}
-
 // 0x800DE4C8
 extern "C" void fn_800DE4C8(u8* a3) {
     *(u8*)(((u8*)(uintptr_t)(a3)) + 24) = (u8)((u32)(1));
@@ -104,23 +94,6 @@ extern "C" s32 fn_800DE4D4(void) {
 extern "C" void fn_800DE4DC(u8* a3) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + 104;
     fn_800E04CC(t0);
-}
-
-// 0x800DE4E4
-extern "C" u32 fn_800DE4E4(u8* a3) {
-    u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 100);
-    return (u8)(t0);
-}
-
-// 0x800DE4EC
-extern "C" void fn_800DE4EC(u8* a3, s32 a4) {
-    *(u8*)(((u8*)(uintptr_t)(a3)) + 100) = (u8)((u32)(uintptr_t)(a4));
-}
-
-// 0x800DE4F4
-extern "C" s32 fn_800DE4F4(u8* a3) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 504);
-    return (s32)(t0);
 }
 
 // 0x800DE4FC

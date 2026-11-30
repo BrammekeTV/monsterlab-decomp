@@ -42,21 +42,6 @@ extern "C" f32 fn_800CA900(u8* a3, u8* a4) {
     return (f32)(t1);
 }
 
-// 0x800CA91C
-extern "C" void fn_800CA91C(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(f1);
-}
-
-// 0x800CA924
-extern "C" void fn_800CA924(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(f1);
-}
-
-// 0x800CA92C
-extern "C" void fn_800CA92C(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 4) = (f32)(f1);
-}
-
 // 0x800CA98C
 extern "C" f32 fn_800CA98C(u8* a3, u8* a4) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 0);

@@ -24,8 +24,3 @@ extern "C" f32 fn_800D8F90(u8* a3) {
     f32 t2 = (f32)(t0 / t1);
     return (f32)(t2);
 }
-
-// 0x800D9180
-extern "C" void fn_800D9180(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 24) = (f32)(f1);
-}
