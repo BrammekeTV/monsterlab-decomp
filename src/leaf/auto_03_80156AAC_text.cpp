@@ -166,12 +166,6 @@ extern "C" u8* fn_8015EC9C(u8* a3) {
     return a3;
 }
 
-// 0x8015ECA0
-extern "C" u8* fn_8015ECA0(u8* a3) {
-    u8* t0 = ((u8*)(uintptr_t)(a3)) + 160;
-    return (u8*)(t0);
-}
-
 // 0x8015EF5C
 extern "C" f32 fn_8015EF5C(u8* a3) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 332);
