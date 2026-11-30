@@ -32,13 +32,6 @@ void LockInput(s32 a3) {
     *(u32*)((u8*)&lbl_805FB25C) = (u32)((u32)(uintptr_t)(a3));
 }
 
-// 0x80111704
-s32 CanProcessInput(void) {
-    s32 t0 = *(s32*)((u8*)&lbl_805FB25C);
-    u32 t1 = (u32)(t0 == 0);
-    return (s32)(t1);
-}
-
 // 0x801124BC
 void EndIngredientsSelection(void) {
     fn_80119C58();
