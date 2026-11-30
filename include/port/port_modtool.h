@@ -43,6 +43,9 @@ struct MtZone {
     std::vector<MtBatch> batches;
     std::vector<MtDraw> draws; // the whole zone: every batch where its scene items put it
     u32 items = 0;            // scene items found
+    std::vector<u32> itemAt;  // their offsets (the game's view draws these, port_modtool_game.cpp)
+    std::vector<u32> meshAt;  // offsets of the meshes the items use and of those no item uses
+    std::vector<bool> meshPlaced;   // per meshAt: an item draws it
     std::vector<std::pair<f32, f32>> lightScroll;   // per MtLight: turns of the picture per second
     std::vector<MtVert> verts;
     f32 lo[3] = {0, 0, 0}, hi[3] = {0, 0, 0};
@@ -59,7 +62,20 @@ bool MtTextureAt(const u8* zone, u32 size, u32 base, u32 texture, std::vector<u3
 struct MtView;
 MtView* MtViewCreate(ID3D11Device* dev);
 void    MtViewDestroy(MtView* v);
-struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = true, wire = false; f32 time = 0; };
+struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = true, wire = false; f32 time = 0;
+                  bool game = true; bool room = true; };   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view
+// The orbit camera's eye, the point it looks at and the near and far planes, around the box of what is shown.
+void MtOrbit(const MtZone& z, int only, const MtCamera& cam, f32* eye, f32* mid, f32* nearZ, f32* farZ);
+// An RGBA8 picture (the game view's) as a picture the tool shows.
+ID3D11ShaderResourceView* MtViewUpload(MtView* v, ID3D11DeviceContext* ctx, const u32* rgba, u32 w, u32 h);
+
+// The game's view: the zone image copied to its Wii address, what the engine's draw reads of it converted by the
+// loader, drawn by the engine (fn_80173438: material functions, fn_801873C0's display list) into the game's GX
+// interpreter and Direct3D 11 renderer, off screen, with a fixed light rig. `part` is the .part file the zone comes
+// from (its draws of light, as port_mod_parts.cpp draws them in the game), or NULL. FALSE and why in `error`.
+bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
+                    const u8* room, std::vector<u32>* rgba, std::string* error);
+
 // Draws the zone (only == -1) or one batch into a w x h picture; the picture to show, or NULL.
 ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const void* key, const u8* zone, u32 size, const MtZone& z,
                                      int only, u32 w, u32 h, const MtCamera& cam);

@@ -391,6 +391,23 @@ void Ready(void) {
 
 }  // namespace
 
+// The mod tool's game view (port_modtool_game.cpp): the zone at `zone` is the .part's model (its blocks already
+// written over the template), so its draws of light are taken and drawn as in the game. NULL path: no part.
+void PortModPartsToolView(const char* partPath, u8* zone) {
+    sScanned = TRUE;
+    sPacks.clear();
+    sLightCount = 0;
+    memset(sZoneAt, 0, sizeof(sZoneAt));
+    memset(sZoneIsMod, 0, sizeof(sZoneIsMod));
+    if (partPath && LoadPack("modtool", partPath) && !sPacks.back().lights.empty()) {
+        sZoneAt[0][0] = zone;
+        sZoneIsMod[0][0] = 1;
+        PortGxSetFilter(&kLightFilter);
+    } else {
+        PortGxSetFilter(NULL);
+    }
+}
+
 // The game database is converted: the mods' part files are read now, so the log names them at the start.
 void PortModPartsApplyData(u8* globalHdr) {
     (void)globalHdr;

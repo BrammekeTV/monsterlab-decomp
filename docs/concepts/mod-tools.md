@@ -84,10 +84,29 @@ else as `#index` / hex, the same spellings the patch format accepts.
   Every display list of the game starts with the CP writes of its own vertex format and array addresses, so
   the tool reads a list on its own, as the GX pipe does: batches are found by their list pointer (+0x18) and
   size (+0x24), the zone's address by the mesh parts that point at them, scene items place the meshes. Drawn
-  into an off-screen target with the first texture of each batch's material, lit from the camera, orbit camera
-  (drag to turn, wheel to zoom), wireframe and texture toggles. Not yet: the skeleton (a skinned part shows
-  its pieces in their bones' spaces) and the full TEV setup of a material (the game's own draw does that;
-  feeding the lists through the port's GX layer is the way to it).
+  with an orbit camera (drag to turn, wheel to zoom).
+  **As in game** (default, `src/port/port_modtool_game.cpp`): the zone is copied to its Wii address, the loader
+  converts what the engine's draw reads (`SirSceneDrawConvert`: scene items, meshes, materials with their records
+  and textures, batches), and the engine draws it: `fn_80173438` per mesh and material pass (material "before"
+  and "after" functions, `fn_801873C0` with the display list; skinned meshes through the skinned pass
+  `fn_801870AC` with every bone at rest) into the game's GX interpreter and Direct3D 11 renderer, off screen
+  (`PortGfxStart(FALSE)`), so textures, TEV, light channels, blending and the player's graphics settings are the
+  game's. The tool sets what the engine's frame would: camera, viewport, scissor, clear, the SDK's `GXInit`
+  register defaults the port's `GXInit` leaves out (alpha compare, swap tables, identity texture and post
+  matrices), each pass's state record sent whole (`fn_8017B9BC`), and the game's light rig (`fn_8017514C`: light 4 white,
+  turned to the camera by a part's material from the item's +0xA4 as on the constructor, lights 5-7). A
+  `.part`'s draws of light go through port_mod_parts.cpp as in the game. Untick it for the flat debug view (first
+  texture, lit from the camera, wireframe; `PORT_MODTOOL_FLAT=1` starts there). The flat view is mirrored (it is
+  left-handed); the game view is not.
+  The zone copy is registered as section data (`PortNoteSectionData`): the renderer reads a vertex array as
+  big-endian only inside a section image, so without that every array is read byte-swapped.
+  **Room exposure** (checkbox for parts, on by default): after the 3D scene the game passes the whole picture through three
+  colour tables that follow how dark the place is, between bounds in the level's picture settings (0xA0 bytes at
+  +0x1A80 of the world header; `fn_8015F4CC` builds the tables). A dark room stays at the lower bound: the Monster
+  Constructor's room (`castle_operating_theatre.sir`, bound 0.38) shows a part about 2.5 times as bright as it is
+  drawn. The tool reads those settings from the player's disc, runs `fn_8015F4CC` and applies the tables (the same,
+  entry for entry, as the running game's in that room), over black. Off: the model as drawn, as in a bright place.
+  Not yet: the game's glow (bloom) around bright things, the scene's own lights in levels, the skeleton's pose.
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 
 ## `.part` viewer (step 3)

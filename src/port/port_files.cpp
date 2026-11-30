@@ -207,6 +207,8 @@ BOOL PortIsSectionData(const void* p) {
     return FALSE;
 }
 
+void PortNoteSectionData(u8* lo, u32 size) { NoteSectionRange(lo, size); }
+
 static void ConvertSection(const char* name, const SirCatalogFile* file, const SirCatalogEntry* e, u8* dst) {
     if (e->type >= 0) {
         NoteSectionRange(dst, e->size);

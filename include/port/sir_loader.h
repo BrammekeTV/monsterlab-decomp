@@ -540,6 +540,11 @@ BOOL LevelSharedZoneRootsCollect(const u8* image, u32 imageSize, u32 wiiBase, u3
 SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, const LevelZoneRoots* roots,
                           LevelZoneDone* done, const LevelZoneOther* other);
 
+// The mod tool's 3D view: converts what the game's draw of these scene items (image offsets) and meshes (Wii
+// addresses) reads, in an image loaded at `wiiBase` (its materials, their records and textures, the batches).
+SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, const u32* items, u32 itemCount,
+                             const u32* meshes, u32 meshCount);
+
 // Test/tool helper: reads the file with stdio, allocates the two sections with malloc and
 // converts them. The game itself goes through SirLoad; see docs/loader.md for the hook.
 typedef struct GlobalBinaryFile {

@@ -281,6 +281,8 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
             for (u32 k = 0; k < n && all; k++) all = batchIndex.count(Be32(z + m + 0x74 + 8 * k) - out->base) != 0;
             if (all) { meshes.insert(m); break; }
         }
+    for (u32 m : meshes) { out->meshAt.push_back(m); out->meshPlaced.push_back(false); }
+    std::sort(out->meshAt.begin(), out->meshAt.end());
     u32 local = (u32)out->verts.size();
     std::vector<bool> placed(out->batches.size(), false);
     for (u32 q = 0x10; q + 4 <= size; q += 4) {
@@ -331,6 +333,8 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
             }
         }
         out->items++;
+        out->itemAt.push_back(item);
+        for (size_t k = 0; k < out->meshAt.size(); k++) if (out->meshAt[k] == m) out->meshPlaced[k] = true;
     }
     for (size_t i = 0; i < out->batches.size(); i++)          // not placed by an item: as it is
         if (!placed[i]) out->draws.push_back(MtDraw{(u32)i, out->batches[i].first, out->batches[i].count});
@@ -397,6 +401,9 @@ struct MtView {
     ID3D11DepthStencilView* dsv = NULL;
     u32 w = 0, h = 0;
     ID3D11ShaderResourceView* white = NULL;
+    ID3D11Texture2D* upTex = NULL;                         // the game view's picture (MtViewUpload)
+    ID3D11ShaderResourceView* upSrv = NULL;
+    u32 upW = 0, upH = 0;
     std::unordered_map<u32, ID3D11ShaderResourceView*> textures;   // texture offset -> picture (for vbKey)
 };
 
@@ -432,6 +439,43 @@ void Mul(const f32* a, const f32* b, f32* o) {   // row vectors: o = a * b
 }
 
 }  // namespace
+
+// The orbit camera: around the middle of the box of what is shown (the whole zone as its items place it, or one batch).
+void MtOrbit(const MtZone& zn, int only, const MtCamera& cam, f32* eye, f32* mid, f32* nearZ, f32* farZ) {
+    f32 lo[3], hi[3];
+    for (int k = 0; k < 3; k++) { lo[k] = 1e30f; hi[k] = -1e30f; }
+    std::vector<MtDraw> what;
+    if (only >= 0 && only < (int)zn.batches.size()) what.push_back(MtDraw{(u32)only, zn.batches[only].first, zn.batches[only].count});
+    else what = zn.draws;
+    for (const MtDraw& b : what)
+        for (u32 j = b.first; j < b.first + b.count; j++)
+            for (int k = 0; k < 3; k++) { f32 c = zn.verts[j].p[k]; if (c < lo[k]) lo[k] = c; if (c > hi[k]) hi[k] = c; }
+    f32 r = 0;
+    for (int k = 0; k < 3; k++) { mid[k] = (lo[k] + hi[k]) * 0.5f; r += (hi[k] - lo[k]) * (hi[k] - lo[k]); }
+    r = sqrtf(r) * 0.5f;
+    if (!(r >= 1e-4f)) { r = 1; mid[0] = mid[1] = mid[2] = 0; }
+    f32 d = r * cam.dist;
+    eye[0] = mid[0] + d * cosf(cam.pitch) * sinf(cam.yaw);
+    eye[1] = mid[1] + d * sinf(cam.pitch);
+    eye[2] = mid[2] + d * cosf(cam.pitch) * cosf(cam.yaw);
+    *nearZ = d - r * 1.5f > r * 0.01f ? d - r * 1.5f : r * 0.01f;
+    *farZ = d + r * 1.5f;
+}
+
+ID3D11ShaderResourceView* MtViewUpload(MtView* v, ID3D11DeviceContext* ctx, const u32* rgba, u32 w, u32 h) {
+    if (!v || !w || !h) return NULL;
+    if (v->upW != w || v->upH != h) {
+        Release(v->upSrv); Release(v->upTex); v->upSrv = NULL; v->upTex = NULL;
+        D3D11_TEXTURE2D_DESC td = {};
+        td.Width = w; td.Height = h; td.MipLevels = 1; td.ArraySize = 1; td.Format = DXGI_FORMAT_R8G8B8A8_UNORM; td.SampleDesc.Count = 1;
+        td.Usage = D3D11_USAGE_DEFAULT; td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        if (FAILED(v->dev->CreateTexture2D(&td, NULL, &v->upTex))) return NULL;
+        v->dev->CreateShaderResourceView(v->upTex, NULL, &v->upSrv);
+        v->upW = w; v->upH = h;
+    }
+    ctx->UpdateSubresource(v->upTex, 0, NULL, rgba, w * 4, 0);
+    return v->upSrv;
+}
 
 MtView* MtViewCreate(ID3D11Device* dev) {
     MtView* v = new MtView;
@@ -497,6 +541,7 @@ void MtViewDestroy(MtView* v) {
     DropTarget(v);
     DropTextures(v);
     Release(v->vs); Release(v->ps); Release(v->layout); Release(v->cb); Release(v->vb);
+    Release(v->upSrv); Release(v->upTex);
     Release(v->solid); Release(v->wire); Release(v->depth); Release(v->depthTest); Release(v->add); Release(v->sampler);
     delete v;
 }
@@ -545,23 +590,11 @@ ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const 
         v->vbKey = key;
         v->vbOnly = only;
     }
-    // Camera: around the middle of the box of what is shown.
-    f32 lo[3], hi[3];
-    for (int k = 0; k < 3; k++) { lo[k] = 1e30f; hi[k] = -1e30f; }
-    // What is drawn: the whole zone as its items place it, or one batch as it is in its list.
     std::vector<MtDraw> what;
     if (only >= 0 && only < (int)zn.batches.size()) what.push_back(MtDraw{(u32)only, zn.batches[only].first, zn.batches[only].count});
     else what = zn.draws;
-    for (const MtDraw& b : what) {
-        for (u32 j = b.first; j < b.first + b.count; j++)
-            for (int k = 0; k < 3; k++) { f32 c = zn.verts[j].p[k]; if (c < lo[k]) lo[k] = c; if (c > hi[k]) hi[k] = c; }
-    }
-    f32 mid[3], r = 0;
-    for (int k = 0; k < 3; k++) { mid[k] = (lo[k] + hi[k]) * 0.5f; r += (hi[k] - lo[k]) * (hi[k] - lo[k]); }
-    r = sqrtf(r) * 0.5f;
-    if (r < 1e-4f) r = 1;
-    f32 d = r * cam.dist;
-    f32 eye[3] = {mid[0] + d * cosf(cam.pitch) * sinf(cam.yaw), mid[1] + d * sinf(cam.pitch), mid[2] + d * cosf(cam.pitch) * cosf(cam.yaw)};
+    f32 eye[3], mid[3], n, f;
+    MtOrbit(zn, only, cam, eye, mid, &n, &f);
     f32 fz[3] = {mid[0] - eye[0], mid[1] - eye[1], mid[2] - eye[2]};
     f32 l = sqrtf(fz[0] * fz[0] + fz[1] * fz[1] + fz[2] * fz[2]);
     for (f32& c : fz) c /= l;
@@ -573,7 +606,7 @@ ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const 
     f32 view[16] = {xs[0], ys[0], fz[0], 0, xs[1], ys[1], fz[1], 0, xs[2], ys[2], fz[2], 0,
                     -(xs[0] * eye[0] + xs[1] * eye[1] + xs[2] * eye[2]), -(ys[0] * eye[0] + ys[1] * eye[1] + ys[2] * eye[2]),
                     -(fz[0] * eye[0] + fz[1] * eye[1] + fz[2] * eye[2]), 1};
-    f32 n = d - r * 1.5f > r * 0.01f ? d - r * 1.5f : r * 0.01f, f = d + r * 1.5f, t = 1.0f / tanf(0.4f), a = (f32)w / h;
+    f32 t = 1.0f / tanf(0.4f), a = (f32)w / h;
     f32 proj[16] = {t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, f / (f - n), 1, 0, 0, -n * f / (f - n), 0};
     Consts c = {};
     Mul(view, proj, c.mvp);

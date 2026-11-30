@@ -1954,8 +1954,9 @@ static SirError BatchPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 a
     return SIR_OK;
 }
 
+static SirError MeshDrawPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 mesh);
 static SirError SceneItemDrawPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 item) {
-    u32 x, m;
+    u32 x;
     if (PlanHas(plan, item + 0x10, REGION_PTR_ARRAY)) return SIR_OK;
     if (!PlanAdd(plan, item + 0x04, 4, REGION_PTR_ARRAY) || !PlanAdd(plan, item + 0x08, 4, REGION_U32_ARRAY) ||
         !PlanAdd(plan, item + 0x10, 4, REGION_PTR_ARRAY) || !PlanAdd(plan, item + 0x14, 0x1C, REGION_U32_ARRAY) ||
@@ -1968,7 +1969,13 @@ static SirError SceneItemDrawPlan(ImagePlan* plan, const u8* image, u32 imageSiz
     if (SkeletonPlan(plan, image, imageSize, Be32(image + item + 0xB0)) != SIR_OK) return SIR_ERR_ENTITY;
     if (LevelSpan(Be32(image + item + 0x04), 0x60, imageSize, &x) &&
         (!PlanAdd(plan, x, 0x30, REGION_U32_ARRAY) || !PlanAdd(plan, x + 0x30, 0x30, REGION_U32_ARRAY))) return SIR_ERR_ENTITY;
-    if (!LevelSpan(Be32(image + item + 0x10), 0x70, imageSize, &m) || PlanHas(plan, m + 0x6C, REGION_U32_ARRAY)) return SIR_OK;
+    return MeshDrawPlan(plan, image, imageSize, Be32(image + item + 0x10));
+}
+
+// A mesh as the draw reads it (fn_80173438 over its parts): the fields below, its materials and its batches.
+static SirError MeshDrawPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 mesh) {
+    u32 m;
+    if (!LevelSpan(mesh, 0x70, imageSize, &m) || PlanHas(plan, m + 0x6C, REGION_U32_ARRAY)) return SIR_OK;
     u32 parts = Be32(image + m + 0x6C);
     if (parts > imageSize / 8 || (u64)m + 0x70 + (u64)parts * 8 > imageSize) return SIR_ERR_ENTITY;
     if (!PlanAdd(plan, m + 0x20, 0x10, REGION_U32_ARRAY) || !PlanAdd(plan, m + 0x30, 0x18, REGION_U32_ARRAY) || !PlanAdd(plan, m + 0x48, 0x10, REGION_U32_ARRAY) ||
@@ -3908,6 +3915,28 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
     PlanFree(&sOtherNew);
     sOtherImage = NULL;
     sOtherDone = NULL;
+    sImageBase = GLOBAL_BINARY_WII_BASE;
+    sLevelZone = false;
+    return e;
+}
+
+// The mod tool's 3D view (port_modtool_game.cpp): what the game's own draw of these scene items (image offsets) and
+// meshes (Wii addresses) reads, converted in an image loaded at `wiiBase`, as LevelZoneConvert converts it.
+extern "C" SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, const u32* items, u32 itemCount,
+                                        const u32* meshes, u32 meshCount) {
+    ImagePlan plan = { NULL, 0, 0 };
+    sImageBase = wiiBase;
+    sLevelZone = true;
+    SirError e = SIR_OK;
+    for (u32 i = 0; i < itemCount && e == SIR_OK; i++) e = SceneItemDrawPlan(&plan, image, imageSize, items[i]);
+    for (u32 i = 0; i < meshCount && e == SIR_OK; i++) e = MeshDrawPlan(&plan, image, imageSize, meshes[i]);
+    if (e == SIR_OK && !PlanFinish(&plan)) e = SIR_ERR_OVERLAP;
+    if (e == SIR_OK) {
+        sConvertBase = wiiBase;
+        ImagePlanConvert(&plan, r, image, imageSize);
+        sConvertBase = 0;
+    }
+    PlanFree(&plan);
     sImageBase = GLOBAL_BINARY_WII_BASE;
     sLevelZone = false;
     return e;
