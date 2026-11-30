@@ -47,7 +47,7 @@ no automatic test.
 
 ## States across builds
 
-**A state loads into the exe that wrote it, and into a later build that kept the same layout.** So after a fix,
+**A state loads into the exe that wrote it, and into a later build that kept in place what the state needs.** So after a fix,
 `tools/playthrough.py --from STAGE` goes on from the states of the last full run instead of a 30-minute replay
 from boot, as long as the change did not move what the state depends on. The exe decides, and says why when it
 refuses:
@@ -55,8 +55,8 @@ refuses:
 ```
 [port] state: made by build 1A2B3C4D (linked 2026-11-30 17:10:01), same layout as this exe (5E6F7A8B, linked 2026-11-30 17:40:12)
 [port] state: build/pc/states/f016000.mlst cannot be loaded: it was made by another build (...) than this exe (...), and the data of
-       this exe is laid out differently (3 of the state's 28750 data symbols are not at their address here; ?sQueue@@... is at
-       another address): the build was a full link, or something saved changed size. Make the states again (tools/playthrough.py --refresh)
+       this exe is laid out differently (3 of the 291 data symbols the state needs are not at their address here; ?sQueue@@... is at
+       another address): the build was a full link, or something saved or pointed to moved. Make the states again (tools/playthrough.py --refresh)
 ```
 
 ### Why the whole state, and why the layout
@@ -79,21 +79,53 @@ So instead the addresses stay the same:
   keeps its address, everything else does not move, and calls and function pointers go through a jump table (the
   incremental link table) whose entries stay put even when a function has to move.
 - **`tools/pc_link.py` keeps it incremental** (next section), also when sources are added and in another worktree.
-- **The state carries the layout** (the first chunk, `CHUNK_LAYOUT`): every data symbol of the exe with its address
-  (from `monsterlab.map` beside the exe: a hash of name and object, about 9 800 of them, statics included), and
-  every function a saved thread will return into (any word of the live part of a stack that follows a call
-  instruction, and where each thread waits), with a CRC of its bytes.
+- **The state carries what it needs of the layout** (the first chunk, `CHUNK_LAYOUT`), found when it is saved with
+  the names from `monsterlab.map` beside the exe (next section).
 
-Another build loads the state when **every data symbol of the state is at the same address** in it (new symbols are
-fine) and **every function a thread waits in has the same bytes**. Not compared: the float and vector constants
-the compiler pools (`__real@...`, `__xmm@...`) and the import table, which only code reads (the code is linked to
-wherever they are). The header still has the CRC of the exe: the same build loads as before, without the check.
+Another build loads the state when **every data symbol the state needs is at the same address** in it, **every
+function pointer in the state leads to the function of the same name**, and **every function a thread waits in has
+the same bytes**. Everything else may move: strings and host statics nothing points to, a rewritten tool's data.
+The header still has the CRC of the exe: the same build loads as before, without the check.
+
+### What a state needs
+
+| Needed | Found by |
+|---|---|
+| every data symbol of `.savd`/`.savb` | all of them: their contents are copied back to where they were |
+| other data symbols (strings, vtables, constant tables, host statics) | a word of the state that points there |
+| functions | a word of the state that is a function pointer; the name is stored |
+| the code the threads wait in | every word of a live stack that follows a call, and where each thread waits; stored with a CRC of the function's bytes (without the linker's padding after it) |
+
+Which words count depends on where they are:
+
+- **Stacks, registers and the saved sections**: any word that points into a data symbol (one at a symbol's start also
+  asks for the symbol before, whose end it may be) or at a function (its start or its jump-table entry).
+- **MEM1, MEM2, the port's heap and named blocks**: mostly textures and vertices. There a word counts if it is a
+  data symbol's start, lies in a constant table (`.rdata`, not a string literal), or is a function's entry in the
+  incremental link table (what `&function` is). So the one assumption: these never hold a pointer into the middle
+  of a string literal or of a host static outside `.savd`/`.savb`, nor a direct pointer to a `static` function
+  (which has no table entry). Port code that would need one must keep it in a saved static.
+
+A word that only looks like a pointer is asked for too: that can refuse a state, never load one that should not.
+To keep such words rare the exe is linked at **0x2B000000** (`/BASE`). At the default 0x400000 pairs of `s16`
+vertex coordinates (`0x00C80036`) and colours look like addresses in the exe: a village state then asked for
+1 450 of 10 460 symbols, 37 of which a mod tool rewrite moved, all false. At 0x2B000000 it asks for about 290.
+
+Names are compared without the block number the compiler puts into a local static's name (`?line@?O@??Fn...`),
+which an edit above it changes. Not compared: the float and vector constants the compiler pools (`__real@...`,
+`__xmm@...`) and the import table, which only code reads (the code is linked to wherever they are).
+
+Two things keep old return addresses out of a state, since each would ask for its function to be unchanged: the
+dead stack is zeroed before `PortFrameDone` and the state writer make their frames (`PortStateScrubStack`), and the
+port's per-frame work is in `FrameWork`, not in `PortFrameDone`, where the saving thread waits. **Add per-frame
+work to `FrameWork`.**
 
 After a load from another build:
 
 - the original's code range (0x80004000-0x80345AE0: a jump into this exe for every decompiled function, made at
   start) is this exe's, not the state's (a function decompiled since gets its jump);
 - a static of `.savd`/`.savb` that is new in this build keeps its initial value (the saving build never wrote it);
+  a static that was removed or renamed refuses the state;
 - everything else is the state's: the new code runs on the saved game.
 
 ### Staying incremental (`tools/pc_link.py`)
@@ -129,17 +161,20 @@ becomes the baseline, which makes older states stale everywhere.
 |---|---|
 | A game or port function that was not running when the state was taken (the usual fix) | yes |
 | A new log line, a new string, a new static, a new function, a new source file | yes |
+| A large rewrite of host code (the mod tool): its strings, statics and functions move | yes, unless a word of the state points at one of them (see "Measured") |
+| New per-frame work in `FrameWork` | yes |
 | The same states in another worktree, from the baseline | yes |
 | A header edit that recompiles everything but changes nothing else (a new declaration) | yes |
 | A function that was decompiled since (it had a stub) | yes: its jump is this exe's |
-| A function a saved thread waits in: `GameMain`, `EngineFrame`, `RendBeginFrame`, `RendThreadMain`, `VIFlush`, the scheduler (`Block`, `PortWaitChange`), `PortFrameDone`, `PortStateWrite`... | no: "the function X changed in this build, and a saved thread was in the middle of it" |
-| A static that grows past the room after it, or a struct that changes size in a widely included header | no: "laid out differently" |
+| A function a saved thread waits in: `GameMain`, `EngineFrame`, `RendBeginFrame`, `RendThreadMain`, `VIFlush`, the scheduler (`Block`, `PortWaitChange`), `PortFrameDone`, the state writer... | no: "the function X changed in this build, and a saved thread was in the middle of it" |
+| A saved static, or one the state points to, that grows past the room after it; a struct that changes size in a widely included header | no: "laid out differently" |
+| A function the state holds a pointer to is removed, renamed or moves with its table entry | no: "functions the state points to are not where they were" |
 | `--clean`, other compiler or link flags, another compiler version, no `build/pc/link` and no baseline, 200 new sources since the last full link | no |
-| A large rewrite of a few sources: their strings and statics do not fit where they were (see "Measured") | no |
 | Other game data (main.dol) | no |
 
 A change in the order or meaning of fields of a saved port structure without a change in size is not detected:
-bump `kVersion` in `port_state.cpp` when you make one.
+bump `kVersion` in `port_state.cpp` when you make one. (Version 3: the layout chunk lists only what a load needs;
+states of version 2 are refused.)
 
 `--state-strict` (exe) and `--strict` (`playthrough.py --from`) load only states of this very exe, for determinism
 checks. `monsterlab.exe --check-state FILE` prints whether this exe loads a state and why not (exit code 0 or 13);
@@ -152,8 +187,17 @@ checks. `monsterlab.exe --check-state FILE` prints whether this exe loads a stat
 2. The same states after adding a source with a static, a new library function (`erff`) and a new Wii global: the
    link saw 2 changed objects, nothing moved, all load, the same `--from` run passes.
 3. History: states of the master before PR #329 (28 callbacks, 2 new sources) load into the build with it, and
-   `--from battle` passes. From PR #331 on (the mod tool's part editor, then its level editor) they are refused:
-   about 490 of 10 447 data symbols moved, strings and statics of the rewritten mod tool sources.
+   `--from battle` passes. With the check of format 2 (every data symbol) states from before PR #331 (the mod
+   tool's part editor, then its level editor) were refused: about 490 of 10 447 data symbols had moved.
+
+2026-11-30, format 3. Build A: the sources before PR #331 with this check; build B: the sources with PRs #331 to
+#339 (the mod tool rewrite, 6 new sources, every header edit recompiling everything), linked on top of A.
+
+1. A, one run from boot to `repaired`; each state asks for about 290 of 10 463 data symbols and 2 250 function
+   pointers.
+2. B: `--check-state` says all 10 kept states load (frames 2500 to 19000).
+3. B, `--from attack --stop-after won` (state of frame 7500): `attack` at 10601 and `won` at 15097, the frames of
+   A's run. `--from rewards --stop-after repaired` (state of frame 15000): 16502, 17802 and 19063, the same.
 
 ### Replay from boot now and then
 
@@ -247,6 +291,8 @@ Three things make that possible:
 - Host memory outside the sections registers with `PortStateBlob`.
 - `kVersion` in `port_state.cpp` changes when the file layout changes, and when a saved port structure changes its
   fields without changing its size (the layout check only sees addresses and sizes).
+- Do not keep a pointer to a `static` function, or into the middle of a host static or string, in game memory or
+  the port's heap (see "What a state needs"); in a saved static it is fine.
 
 ## The scheduler, and why unpaced runs now repeat
 
@@ -303,9 +349,9 @@ with a message.
 
 ## Not done
 
-- **The layout check is stricter than a load needs**: it asks for every data symbol, also strings and statics of
-  host code that no state points into, so a large rewrite (the mod tool) refuses states that would likely work.
-  Asking only for the saved sections and for what words in the state point into would accept more.
+- The words a state needs are found by looking at their values, so a texture word can still ask for a symbol or a
+  function that then moves. Return addresses are found the same way: a leftover one in an uninitialised local of a
+  waiting function asks for that function to be unchanged.
 - **States across a full link** (after `--clean`, other flags, a moved symbol): they would need the saved function pointers and
   return addresses translated, which cannot be done safely by scanning memory (see "States across builds").
 - The audio effects' delay lines and the depth buffer are not in the file (see above).

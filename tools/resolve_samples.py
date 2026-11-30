@@ -12,7 +12,7 @@ syms = []
 for line in open(mapf, errors="replace"):
     m = re.match(r"\s*0001:([0-9a-f]+)\s+(\S+)\s+([0-9a-f]+)\s+(?:[fi]\s+)*(\S+)", line)
     if m:
-        syms.append((int(m.group(3), 16) - 0x400000, m.group(2), m.group(4)))
+        syms.append((int(m.group(3), 16) - 0x2B000000, m.group(2), m.group(4)))
 syms.sort()
 keys = [s[0] for s in syms]
 hist, objs, total = collections.Counter(), collections.Counter(), 0

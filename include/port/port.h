@@ -43,6 +43,7 @@ void  PortStateAddArg(const char* opt, const char* value);   // --save-state FIL
 void  PortStateCheckArg(void);         // --check-state: prints whether this exe can load the file and ends the process
 const char* PortStateLoadPath(void);   // the state to start from, or NULL
 void  PortStateFrame(s32 frame);       // PortFrameDone: writes the states due at this frame
+void  PortStateScrubStack(void);       // zeroes the dead stack below the caller (old return addresses in it)
 void  PortStateLoad(void);             // PortPreMain: reads the state and continues its main thread; does not return
 // A block of host memory outside the saved sections that a state must hold (the renderer's palette memory).
 void  PortStateBlob(const char* name, void* p, u32 size);
