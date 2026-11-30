@@ -45,7 +45,7 @@ PortMod* PortModsAdd(const char* name, BOOL enabled);
 // Looks at the mods folder: marks the listed mods that are there and reads their mod.ini. A folder that is
 // not listed yet goes in front of the first mod of a higher priority (else at the end), switched on unless
 // its mod.ini says "enabled = 0". The order and switches of listed mods are the player's and stay.
-void PortModsScan(void);
+void PortModsScan(BOOL textures = TRUE);     // FALSE: the caller has the texture list made again itself
 // Moves the mod at index one place up (dir -1) or down (dir 1) in the load order; FALSE at the end of the list.
 BOOL PortModsMove(int index, int dir);
 // The host path of the file that replaces this disc file, from the last enabled mod that has it.
@@ -110,6 +110,7 @@ u32* PortPngRead(const char* path, u32* w, u32* h, const char** why);   // mallo
 // Called when global_binary.sir is converted (hdr: its converted header block). With --dump-data DIR it writes the
 // original text table as DIR\strings.json and exits; otherwise each enabled mod's data/strings.json changes strings.
 void PortModsApplyData(u8* globalHdr);
+int  PortModsReloadStrings(void);              // reads the mods' strings.json again; the strings that changed
 // Applies one strings.json (text) to a table of `count` string pointers: the number of strings changed, or -1 with the
 // reason (line and column) in err and nothing changed.
 int  PortModsApplyStrings(const char* json, const char** strings, u32 count, char* err, u32 errSize);

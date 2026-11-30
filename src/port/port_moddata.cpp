@@ -15,6 +15,14 @@
 #include "port/port_mods.h"
 #include "port/sir_loader.h"
 
+// For a reload: the table's strings before any mod, and which of them a mod replaced (saved with a state).
+PORT_SAVED_BEGIN
+static SirStringTable* sTable;
+static const char** sOrig;
+static u8* sChanged;
+static u32 sOrigCount;
+PORT_SAVED_END
+
 namespace {
 
 struct Change { u32 id; std::string text; };
@@ -137,6 +145,36 @@ int PortModsApplyStrings(const char* json, const char** strings, u32 count, char
     return (int)changes.size();
 }
 
+static void ApplyAll(const char** strings, u32 count) {
+    for (int i = 0; i < gPortModCount; i++) {
+        const PortMod* m = &gPortMods[i];
+        if (!m->enabled || !m->present) continue;
+        char path[MAX_PATH + 64];
+        if ((u32)snprintf(path, sizeof(path), "%s\\%s\\data\\strings.json", PortModsDir(), m->name) >= sizeof(path)) continue;
+        std::string text;
+        char err[256];
+        if (!ReadWhole(path, &text)) continue;
+        int n = PortModsApplyStrings(text.c_str(), strings, count, err, sizeof(err));
+        if (n < 0) fprintf(stderr, "[port] mods: %s: %s: %s; the file is ignored\n", m->name, path, err);
+        else PortLog("mods: %s changes %d string%s (data/strings.json)", m->name, n, n == 1 ? "" : "s");
+    }
+}
+
+int PortModsReloadStrings(void) {
+    if (!sTable || !sOrig || gPortOptions.noMods || sTable->count < sOrigCount) return 0;
+    std::vector<const char*> want(sOrig, sOrig + sOrigCount);
+    ApplyAll(want.data(), sOrigCount);
+    int changed = 0;
+    for (u32 i = 0; i < sOrigCount; i++) {
+        const BOOL mine = want[i] != sOrig[i];
+        if (!mine && !sChanged[i]) continue;
+        if (!sTable->strings[i] || !want[i] || strcmp(sTable->strings[i], want[i])) changed++;
+        sTable->strings[i] = want[i];
+        sChanged[i] = mine ? 1 : 0;
+    }
+    return changed;
+}
+
 void PortModsApplyData(u8* globalHdr) {
     SirStringTable* t = NULL;
     if (globalHdr) memcpy(&t, globalHdr + 0xDA8, sizeof(t));
@@ -146,18 +184,14 @@ void PortModsApplyData(u8* globalHdr) {
         fflush(stderr);
         ExitProcess(0);                                      // the original is what was asked for: stop before any mod is applied
     }
+    sTable = t;
+    sOrigCount = t->count;
+    sOrig = (const char**)PortHostAlloc(t->count * sizeof(char*));
+    sChanged = (u8*)PortHostAlloc(t->count);
+    if (!sOrig || !sChanged) { sTable = NULL; return; }
+    memcpy(sOrig, t->strings, t->count * sizeof(char*));
     if (gPortOptions.noMods) return;
-    for (int i = 0; i < gPortModCount; i++) {
-        const PortMod* m = &gPortMods[i];
-        if (!m->enabled || !m->present) continue;
-        char path[MAX_PATH + 64];
-        if ((u32)snprintf(path, sizeof(path), "%s\\%s\\data\\strings.json", PortModsDir(), m->name) >= sizeof(path)) continue;
-        std::string text;
-        char err[256];
-        if (!ReadWhole(path, &text)) continue;
-        int n = PortModsApplyStrings(text.c_str(), t->strings, t->count, err, sizeof(err));
-        if (n < 0) fprintf(stderr, "[port] mods: %s: %s: %s; the file is ignored\n", m->name, path, err);
-        else PortLog("mods: %s changes %d string%s (data/strings.json)", m->name, n, n == 1 ? "" : "s");
-    }
+    ApplyAll(t->strings, t->count);
+    for (u32 i = 0; i < t->count; i++) sChanged[i] = t->strings[i] != sOrig[i];
 }
 #endif

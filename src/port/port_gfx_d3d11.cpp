@@ -773,6 +773,8 @@ static std::map<u32, u32> sEfbCopyRowBytes;                 // console bytes per
 static BOOL sFilterDirty;
 static BOOL WantMips(void) { return gPortSettings.texFilter >= PORT_FILTER_BILINEAR; }
 void PortGfxApplySettings(void) { sFilterDirty = TRUE; }
+static volatile LONG sTexReload;                           // set by the game's thread, taken by the drawing one
+void PortGfxReloadTextures(void) { InterlockedExchange(&sTexReload, 1); }
 
 // The mip levels the game samples (GXInitTexObjLOD): a mip min filter (mode 0 bits 5-7 >= 2) and a
 // max LOD (mode 1 bits 8-15, 4.4 fixed point) above 0. The smaller levels follow level 0 in memory,
@@ -2317,6 +2319,7 @@ static void CopyEfb(const PortGx* g, u32 control) {
     u32 px1 = (u32)std::min(PxX((s32)(x + w) + offX) - PxX(offX), (s32)sEfbPw), py1 = (u32)std::min(PxY((s32)(y + h) + offY) - PxY(offY), (s32)sEfbPh);
     u32 pw = px1 - px0, ph = py1 - py0;
     f32 su0 = (f32)px0 / sEfbPw, sv0 = (f32)py0 / sEfbPh, sdu = (f32)pw / sEfbPw, sdv = (f32)ph / sEfbPh;
+    if (InterlockedExchange(&sTexReload, 0)) { PortModsRefreshTextures(); sFilterDirty = TRUE; }   // a mod reload
     if (sFilterDirty) {                                     // texture filtering changed: decode again, with or without mips
         sFilterDirty = FALSE;
         for (auto& e : sTextures) if (e.second.srv) e.second.srv->Release();

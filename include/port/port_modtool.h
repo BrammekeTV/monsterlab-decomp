@@ -92,6 +92,13 @@ struct MtGameDb { const u8* db = nullptr; const SirStringTable* strings = nullpt
 bool MtGameData(MtGameDb* out);              // port_modtool.cpp; false without the game's files
 void MtPartEditorDraw(void);
 void MtPartEditorReset(void);
+void MtPartEditorSelect(const char* what);   // a game part's row or "<mod>:<id>", "@<mod>" to save into
+// A part picture: shared_texture.sir's texture of that name (the picture to show and the name a texture pack gives
+// it, both empty when the disc has none), and a PNG of a mod's (port_modtool.cpp).
+struct MtIcon { unsigned long long picture = 0; std::string pack; };
+MtIcon MtDiscIcon(const std::string& name);
+unsigned long long MtFileIcon(const std::string& path);
+void MtForgetFileIcons(void);
 int  PortSelfTestModToolParts(void);
 
 #endif

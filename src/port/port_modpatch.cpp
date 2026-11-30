@@ -41,6 +41,8 @@ static s32  sTextId[TEXT_SLOTS];         // its id in the game's string table, 0
 static s32  sFirstType;                  // rows the action type table had before the attacks
 static s32  sTypeCount;                  // named attacks added
 static s32  sTypeBase[ATTACK_MAX];       // the type each of them was copied from
+static u8*  sPristine;                   // the database as the disc has it (CloneDb), for a reload
+static u8*  sLast;                       // what the last patch run made of it
 PORT_SAVED_END
 
 namespace {
@@ -528,11 +530,99 @@ void PortModPatchRun(u8* db, const char* sidecar) {
     sApplied = TRUE;
 }
 
+namespace {
+
+// A copy of a database block whose tables own their rows.
+u8* CloneDb(const u8* db) {
+    u8* out = (u8*)PortHostAlloc(GAMEDB_TABLE_COUNT * GAMEDB_DESC_SIZE);
+    if (!out) return NULL;
+    memcpy(out, db, GAMEDB_TABLE_COUNT * GAMEDB_DESC_SIZE);
+    for (int i = 0; i < GAMEDB_TABLE_COUNT; i++) {
+        GameDbTable* t = Table(out, i);
+        if (!t->rows || !t->count || !t->rowSize) { t->rows = NULL; continue; }
+        u8* rows = (u8*)PortHostAlloc(t->count * t->rowSize);
+        if (rows) memcpy(rows, t->rows, t->count * t->rowSize);
+        t->rows = rows;
+    }
+    return out;
+}
+
+void FreeDb(u8* db) {
+    if (!db) return;
+    for (int i = 0; i < GAMEDB_TABLE_COUNT; i++)
+        if (Table(db, i)->rows) PortHostFree(Table(db, i)->rows);
+    PortHostFree(db);
+}
+
+}  // namespace
+
+void PortModPatchSnapshot(const u8* db) {
+    FreeDb(sPristine);
+    FreeDb(sLast);
+    sPristine = db ? CloneDb(db) : NULL;
+    sLast = NULL;
+}
+
+void PortModPatchSnapshotApplied(const u8* db) {
+    FreeDb(sLast);
+    sLast = CloneDb(db);
+}
+
+// Patches a copy of the disc's tables again and writes into the live ones what differs from the last run, so a
+// value the game has changed since stays unless a patch now says otherwise. The number of bytes written.
+int PortModPatchReload(u8* db, const char* sidecar) {
+    if (!sPristine) return -1;
+    u8* next = CloneDb(sPristine);
+    if (!next) return -1;
+    // The names keep their numbers in the game's string table.
+    static char* oldText[TEXT_SLOTS];
+    static s32 oldId[TEXT_SLOTS];
+    memcpy(oldText, sText, sizeof(oldText));
+    memcpy(oldId, sTextId, sizeof(oldId));
+    PortModPatchRun(next, sidecar);
+    SirStringTable* strings = (SirStringTable*)gStringTable;
+    for (int i = 0; i < TEXT_SLOTS; i++) {
+        if (!sText[i] || oldId[i] <= 0 || !strings || !strings->strings || (u32)oldId[i] >= strings->count ||
+            strings->strings[oldId[i]] != oldText[i]) continue;
+        strings->strings[oldId[i]] = sText[i];
+        sTextId[i] = oldId[i];
+    }
+    int written = 0;
+    u8* was = sLast ? sLast : sPristine;
+    for (int i = 0; i < GAMEDB_TABLE_COUNT; i++) {
+        GameDbTable* live = Table(db, i);
+        const GameDbTable* now = Table(next, i);
+        const GameDbTable* before = Table(was, i);
+        if (!now->rows || !live->rows || now->rowSize != live->rowSize) continue;
+        const u32 size = now->rowSize, had = live->count;
+        if (now->count > had && !Grow(live, now->count)) continue;
+        for (u32 row = 0; row < now->count; row++) {
+            u8* d = live->rows + row * size;
+            const u8* n = now->rows + row * size;
+            const u8* b = row < had && row < before->count && before->rows ? before->rows + row * size : NULL;
+            for (u32 at = 0; at < size; at++)
+                if ((!b || n[at] != b[at]) && d[at] != n[at]) { d[at] = n[at]; written++; }
+        }
+        live->count = live->count2 = now->count;
+    }
+    FreeDb(sLast);
+    sLast = next;
+    return written;
+}
+
+int PortModPatchReloadLive(void) {
+    if (!gGameDb || !gGameDb->data || !sPristine) return -1;
+    return PortModPatchReload(gGameDb->data, SidecarPath());
+}
+
 void PortModPatchApply(u8* globalHdr) {
     GameDb* gdb = NULL;
     memcpy(&gdb, globalHdr + GLOBAL_BINARY_HDR_GAMEDB, sizeof(gdb));
     sApplied = TRUE;
-    if (gdb && gdb->data && Wanted()) PortModPatchRun(gdb->data, SidecarPath());
+    if (!gdb || !gdb->data) return;
+    PortModPatchSnapshot(gdb->data);
+    if (Wanted()) PortModPatchRun(gdb->data, SidecarPath());
+    PortModPatchSnapshotApplied(gdb->data);
 }
 
 // A savestate made with other mods (or none) skips the conversion: patch what it holds, or find out the
@@ -543,7 +633,9 @@ void PortModPatchFrame(void) {
     if (!sApplied) {
         if (!gGameDb || !gGameDb->data) return;
         sApplied = TRUE;
+        PortModPatchSnapshot(gGameDb->data);
         if (Wanted()) PortModPatchRun(gGameDb->data, SidecarPath());
+        PortModPatchSnapshotApplied(gGameDb->data);
     } else if (S().parts.empty() && Wanted()) {  // the tables came with the state
         for (const ModPatches& m : ReadMods())
             for (const PartPatch& p : m.parts) S().parts.push_back(p);
@@ -810,6 +902,26 @@ int PortSelfTestModPatch(void) {
             PCHECK(rows[a[0]].key == (u32)action && rows[a[0]].type == (s32)added && !strcmp(ReactionName(rows[a[0]].type), ReactionName(1)),
                    "a battle would not find the attack or its animation (%s)", ReactionName(rows[a[0]].type));
         }
+    }
+    {
+        // Hot reload: the file changes, the live table follows, and what the game changed itself stays.
+        DeleteFileA(sidecar.c_str());
+        auto head = [&](const char* body) { put("C\\patches\\parts.json", std::string("{\"parts\": [{\"id\": \"head\", \"copy\": 12, ") + body + "}]}"); };
+        head("\"set\": {\"power\": 55}, \"names\": [\"Head C\"]");
+        fresh();
+        PortModPatchSnapshot(db);
+        use("C");
+        PortModPatchSnapshotApplied(db);
+        const s32 id = PortModTextId((u32)row(186)[1]);
+        ((s32*)(Table(db, PART_TABLE)->rows + 5 * 0x50))[6] = 1234;       // the game's own change
+        head("\"set\": {\"power\": 56}, \"names\": [\"Head Z\"]");
+        PortModPatchReload(db, sidecar.c_str());
+        PCHECK(row(186)[5] == 56 && row(5)[6] == 1234, "a reload gave power %d, and %d for the game's own value", row(186)[5], row(5)[6]);
+        PCHECK(PortModTextId((u32)row(186)[1]) == id && !strcmp(strings.strings[id], "Head Z"), "a reloaded name is wrong");
+        head("\"names\": [\"Head Z\"]");
+        PortModPatchReload(db, sidecar.c_str());
+        PCHECK(row(186)[5] == 12, "a value taken out of a patch stayed (%d)", row(186)[5]);
+        PortModPatchSnapshot(NULL);
     }
 #undef PCHECK
     DeleteFileA(sidecar.c_str());

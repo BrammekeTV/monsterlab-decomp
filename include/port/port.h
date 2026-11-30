@@ -249,6 +249,7 @@ BOOL PortGfxIdle(void);            // the drawing thread waits: show the last pi
 enum { PORT_FILTER_GAME, PORT_FILTER_NEAREST, PORT_FILTER_BILINEAR, PORT_FILTER_AF2, PORT_FILTER_AF4, PORT_FILTER_AF8, PORT_FILTER_AF16, PORT_FILTER_COUNT };
 extern const char* const kPortFilterNames[PORT_FILTER_COUNT];   // ini / command-line spelling
 void PortGfxApplySettings(void);   // texture filtering changed: textures and samplers are rebuilt at the next picture
+void PortGfxReloadTextures(void);  // the mods' textures changed: their list and every texture are made again
 
 // What the player can change (the settings screen edits this; the command line fills it for now).
 typedef struct PortSettings {

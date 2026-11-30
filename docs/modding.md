@@ -251,7 +251,7 @@ Rules, checked when the game loads `global_binary.sir`:
   **whole file ignored**, with a message that names the file, the line and the column:
   `mods: MyMod: ...\strings.json: line 3, column 5: string 99999 does not exist (the game has 4274: 0-4273); the file is ignored`.
 - With several mods the later one in the load order wins per string.
-- The text is read when the game starts: restart after a change.
+- A running game reads the file again when it changes ([hot reload](#hot-reload)).
 
 ## Adding a part with its own model
 
@@ -277,6 +277,24 @@ map).
 A part's pictures (lab, I.G.O.R.) are `mods/<mod name>/icons/<model key>.png` (64x64) and `<model key>_h.png`
 (256x256): the game asks for `ui/msa_parts/<model key>`, which the disc does not have for a mod's key, and the
 port makes the texture from the file (`port_modicon.cpp`).
+
+## Hot reload
+
+While the game runs, it watches the mods folder. Half a second after the last write there (the mod tool saving, a
+paint program saving a picture, a build script) it reads the mods again, and the picture shows "Mods reloaded":
+
+| Changed | Taken up |
+|---|---|
+| `patches/*.json`: table values, a part's stats, names and attacks, new parts | at once |
+| `textures/` | at once |
+| `data/strings.json` | at once, for text drawn from then on |
+| `files/` | when the game next opens the file (a level change; a restart for the files read at the start) |
+| `parts/*.part` (models), `icons/` | after a restart |
+
+The tables are patched again from the disc's values, and only what differs from the last time is written into the
+running game's tables, so what the game has changed in them itself stays. A part or monster the game has already
+built may keep its old numbers until it is built again (the next battle, or opening the screen again). The Mods
+page of the settings screen has a **Reload mods** button that does the same. `python tools/reload_test.py` checks it.
 
 ## Load order, switching mods on and off
 
@@ -411,7 +429,7 @@ entries, never the file, and two mods can add to the same table.
   Later changes win.
 - An entry with a mistake (unknown column, a value that does not fit) is ignored as a whole; a file that is
   not valid is ignored as a whole. The log says why, with line and column for the file.
-- Changes need a restart.
+- A running game applies a changed patch at once ([hot reload](#hot-reload)).
 
 ### Adding a part
 
@@ -445,8 +463,8 @@ spit). An attack without a clip still does its damage, with a warning in the log
 
 The columns of a part that matter most (`set` of the part): `@0x44`, `@0x42`, `@0x40`, `@0x48` are the strength
 of tiers 1 to 4 in percent, which also decides the rank each tier asks for (rank 0 allows 15), `@0x46` the health,
-`@0x1C` the discipline (0 mechanical, 1 biological, 2 alchemy). The mod tool's **Edit mod parts** button edits all
-of this (docs/concepts/mod-tools.md).
+`@0x1C` the discipline (0 mechanical, 1 biological, 2 alchemy). The mod tool's **Edit parts** button edits all
+of this, for mod parts and the game's own (**Edit parts**, docs/concepts/mod-tools.md).
 
 A new part is only a definition: this does not give it to the player, or give it a model or an icon. Code
 that does asks `include/port/port_modpatch.h` (`PortModPartIndex("Mod:head")`, `PortModPartAt`,

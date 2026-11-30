@@ -122,6 +122,8 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/mod_test.py [--iso PATH] [--keep]`: mod test (textures by hash and name, JSON text; `docs/modding.md`): dumps the menu's textures to a temporary folder outside
   the repository, makes a mod with one tinted red, runs headless again and compares the screenshots. Run it after changes to
   `src/port/port_mods.cpp`, `port_png.cpp` or the texture cache in `port_gfx_d3d11.cpp`.
+- `python tools/reload_test.py`: hot reload of mods in a running game (`docs/modding.md`); run it after changes to `src/port/port_modreload.cpp` or
+  the reload paths of `port_modpatch.cpp`, `port_moddata.cpp` and the texture cache.
 - `python tools/modtool_test.py [--iso PATH]`: the mod tool (`ml_modtool.exe`, the port's exe under another name; `docs/concepts/mod-tools.md`):
   opens a few `.sir` files of your disc through the loader, checks the tree, draws it headless into a PNG in %TEMP%. Run it after changes to
   `src/port/port_modtool.cpp`. `ml_modtool.exe --modtool-open streams/global_binary.sir --modtool-select "table 22" --modtool-shot F.png` for one picture.

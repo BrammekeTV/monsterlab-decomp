@@ -55,6 +55,14 @@ extern "C" void PortModPartEnsureRow(s32 def);           // a save holds row `de
 // The work itself, on any game database block (`db`: the table descriptors); `sidecar` is
 // the save.modparts path. For the self-test.
 void PortModPatchRun(u8* db, const char* sidecar);
+
+// ---- hot reload (port_modreload.cpp, docs/modding.md) ----
+void PortModPatchSnapshot(const u8* db);                 // the tables before any patch: a reload starts from these
+void PortModPatchSnapshotApplied(const u8* db);          // the tables as the patches left them
+int  PortModPatchReload(u8* db, const char* sidecar);    // patches again; the bytes of the live tables that changed
+int  PortModPatchReloadLive(void);                       // the same for the game's database; -1 before it is there
+void PortModReloadFrame(void);                           // once per frame: reloads after a change in the mods folder
+void PortModReloadRequest(void);                         // reload at the next frame (the settings screen's button)
 int  PortSelfTestModPatch(void);
 
 #endif
