@@ -427,7 +427,45 @@ STAGES = [
           [call("GameFlowQuitGame", 113947), level("castle_mechlab", 113955), call("GetWonLastMinigame", 113988),
            call("GetRewardedItemId", 113988), call("PartQuery_SetPart", 113988)],
           press=("A@113850",)),
-    # Later stages go here (a deadline after 114500, frames counted from the run's start).
+    # The part page's arrow: Fuseless's last line of the Robo-Evolver quest ("Excellent work!"), the quest ends.
+    Stage("goodwork", "the part page closed: Fuseless's praise, the Robo-Evolver quest ends", 120000,
+          [call("StartConversationID", 115700), call("StopConversation", 117600), call("EndQuest", 117600)],
+          press=("A@115650", "A@117650-119600/150"), pointer=("1380,915@115620",)),
+    # Back to Cobbleshire: the Workshop's back button, the Grand Hall's floor disc, the Trouble-Scope (left monitor),
+    # Cobbleshire on the region map, the launch button. No A on the landing node: it is "Return to Castle".
+    Stage("hall4", "the Workshop's back button: the Grand Hall", 121500,
+          [level("castle_atrium", 120650)],
+          press=("A@120650",), pointer=("354,894@120610",)),
+    Stage("command2", "the floor disc: the Command Room", 124400,
+          [level("castle_communication", 122050)],
+          press=("A@122050", "A@122900-124300/200"), pointer=("960,936@122010",)),
+    Stage("scope2", "the Trouble-Scope: the region map, Cobbleshire, the monster page", 127300,
+          [level("trouble_scope_map", 124550), call("SetNextRegion", 125900), call("Troublescope_Init", 125900)],
+          press=("A@124550", "A@125900", "A@126500"), pointer=("300,450@124510", "1065,900@125810")),
+    Stage("cobbleshire3", "the launch button: the third visit to Cobbleshire (quest: speak with the Mayor)", 128600,
+          [call("Troublescope_SetCurrentMonster", 127450), level("village_level", 127450), call("ExplorationInit", 127450)],
+          press=("A@127450",), pointer=("1434,954@127410",)),
+    # The way to the Mayor (LEFT, UP, RIGHT, ...): the first move saves a checkpoint (SaveCheckPoint; it crashed
+    # before #327) and a patrolling monster meets the walk on the node below the Mayor's.
+    Stage("patrol2", "the walk toward the Mayor: a checkpoint, a patrol, the arena", 130500,
+          [call("SaveCheckPoint", 128650), level("village_arena", 129600), state("battle round 1", r"battle phase \d+ round 1 ", 129600)],
+          press=("LEFT@128650-128750", "UP@129050-129150", "RIGHT@129450-129550")),
+    # Won in round 14 with A and the stick up (round 2 hung before #335: the charge window ran on garbage time).
+    Stage("won4", "the patrol battle against Tammer Terror won, Victory screen", 136000,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 135000), call("SetUpCombatResultsScreen", 135000)],
+          press=("A@129850-141900/150",) + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(129900, 141001, 1200)),
+          pointer=("1380,720@129800",)),
+    Stage("awards4", "results, Combat Awards, back on the village map", 143000,
+          [call("SetUpCombatRewardsScreen", 142050), level("village_level", 142400), call("ExplorationInit", 142400)],
+          press=("A@142050", "A@142400"), pointer=("1431,939@142010", "1350,855@142350")),
+    # UP, LEFT to the Mayor's node; A talks to him (the node does not start it). He asks to disperse the monsters:
+    # Yes starts his quest (0/3 on the map).
+    Stage("mayor3", "the Mayor: Yes to dispersing the monsters, his quest starts", 152500,
+          [state("on the Mayor's node", r"map node -369066522 ", 143700), call("character_conversation_entry", 145550),
+           call("StartQuest", 151550), call("StopConversation", 151800)],
+          press=("UP@143300-143400", "LEFT@143700-143800", "A@145550", "A@148050-150600/150", "A@151550", "A@151800"),
+          pointer=("1200,594@151510",)),
+    # Later stages go here (a deadline after 152500, frames counted from the run's start).
 ]
 
 
