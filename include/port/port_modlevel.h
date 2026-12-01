@@ -9,6 +9,9 @@
 // original's axes: it follows an original the game moves. These two change no data: the engine's two item draws
 // (fn_80170C28, fn_80171228) ask here, leave a removed item out and draw an item again for each copy of it. A copy
 // is so drawn when and how its original is, wherever the game keeps it.
+// "lights" changes the zone's lights, in the zone's bytes like a move: "at" is the light's record, "was" the disc's
+// position; "pos", "color" (red, green, blue; 1 is full, more is brighter), "falloff" (a, b, c: the light over the
+// distance d weakens as a + b*d + c*d*d grows; all zero is off) and "dir" are written where given.
 #ifndef PORT_MODLEVEL_H
 #define PORT_MODLEVEL_H
 
@@ -16,8 +19,14 @@
 #include <vector>
 #include "types.h"
 
-enum { PORT_LEVEL_MOVE, PORT_LEVEL_REMOVE, PORT_LEVEL_ADD };
+enum { PORT_LEVEL_MOVE, PORT_LEVEL_REMOVE, PORT_LEVEL_ADD, PORT_LEVEL_LIGHT };
 #define PORT_LEVEL_ITEM_SIZE 0xC4                 // a scene item: matrix +0x04, mesh +0x10, its list link +0xB8
+// A light record: kind +0x10 (u16), position +0x20, falloff +0x2C, direction +0x38, colour +0x44.
+#define PORT_LEVEL_LIGHT_SIZE 0x60
+#define PORT_LEVEL_HAS_POS 1
+#define PORT_LEVEL_HAS_COLOR 2
+#define PORT_LEVEL_HAS_FALLOFF 4
+#define PORT_LEVEL_HAS_DIR 8
 #define PORT_LEVEL_MATRIX_SIZE 0x60               // its matrix, and behind it the one the engine draws with (written each frame)
 
 struct PortLevelEdit {
@@ -26,6 +35,8 @@ struct PortLevelEdit {
     int zone = 0;
     u32 at = 0;
     f32 pos[3] = {0, 0, 0}, turn[3] = {0, 0, 0}, scale = 1, was[3] = {0, 0, 0};   // turn: degrees about x, y, z, in that order
+    f32 color[3] = {0, 0, 0}, falloff[3] = {0, 0, 0}, dir[3] = {0, 0, 0};          // lights
+    u32 has = 0;                                  // lights: PORT_LEVEL_HAS_*, what the edit writes
 };
 
 bool PortLevelParse(const char* text, std::vector<PortLevelEdit>* out, std::string* error);

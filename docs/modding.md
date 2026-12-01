@@ -329,12 +329,26 @@ game moves; a copy of a character or another skinned object moves as its origina
 left out with it. A removed object is not drawn; its collision stays. Meshes that effects draw as particles (the
 light cone of the menu's projector) are not objects and stay. At most 48 copies of items per level.
 
+The **Lights** tab lists the zone's lights (point, spot and the ambient light) with their colour, position,
+falloff and direction. They are saved in the same file:
+
+```json
+{"objects": [],
+ "lights": [{"zone": 1, "at": "0x282FB0", "was": [2.435, 3.691, 5.594], "color": [1, 0, 0], "falloff": [1, 1, 0]}]}
+```
+
+`at` is the light's record in the zone, `was` the position the disc has; `pos`, `color` (1 is full, more is
+brighter), `falloff` (a, b, c: at distance d the light weakens as a + b·d + c·d² grows; all zero switches it off)
+and `dir` are changed only where given. Like moves they are written into the zone's data as it is read, so they
+show the next time the level is loaded. The mod tool's view has its own light and does not preview them.
+
 `at` is where the object's matrix lies in the zone, `was` the position the disc has there (an entry that does not fit
 is left out, with a line in the log), `pos` the new position; `turn` and `scale` change the disc's own axes. The game
 writes these into the zone's data when it reads it, so a change shows **the next time the level is loaded**. Where
 mods change the same object the later one in the load order wins. An object here is one of the zone's scene items:
 some are placed again every frame by the game (characters, animated and scripted things), and a move does not hold
-for those (copying and removing do). Not yet: new models, lights, cameras, triggers and paths.
+for those (copying and removing do). Not yet: new models, adding or removing lights,
+cameras, triggers and paths.
 
 ## Load order, switching mods on and off
 

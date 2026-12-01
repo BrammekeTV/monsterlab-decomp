@@ -21,7 +21,13 @@ namespace {
 // at: its matrix in the zone; pos: the disc's position in it; centre, radius: of what it places, on the disc.
 struct Object { u32 at; f32 pos[3]; u32 tris; f32 centre[3]; f32 radius; std::vector<u32> items; };
 
+// A light of the zone, as the disc has it.
+struct Light { u32 at; int kind; f32 pos[3], falloff[3], dir[3], color[3]; };
+
 struct Level {
+    std::vector<Light> lights;
+    int light = -1;                  // the picked light; the marker is on it while the Lights tab is open
+    bool onLights = false;
     std::string file;                // the level file's name
     int zone = -1;
     const u8* disc = NULL;
@@ -167,6 +173,51 @@ void SetMove(const Object& o, PortLevelEdit* e, const f32* move) {
     for (int k = 0; k < 3; k++) e->pos[k] = (e->kind == PORT_LEVEL_ADD ? o.centre[k] - o.pos[k] : o.centre[k]) + move[k] - arm[k];
 }
 
+// The zone's lights: records of kind 0-4 whose links (next, previous, list) lead into the zone.
+void ListLights() {
+    sL.lights.clear();
+    for (u32 r = 0; sL.base && r + PORT_LEVEL_LIGHT_SIZE <= sL.size; r += 4) {
+        const u8* p = sL.disc + r;
+        const u32 kind = (u32)p[0x10] << 8 | p[0x11], flags = (u32)p[0x12] << 8 | p[0x13];
+        if (kind < 1 || kind > 3 || flags > 0x100) continue;
+        const u32 next = Be32At(p + 4), prev = Be32At(p + 8), list = Be32At(p + 0xC);
+        auto inside = [&](u32 w) { return w == 0 || (w >= sL.base && w - sL.base < sL.size); };
+        if (!list || !inside(list) || !inside(next) || !inside(prev)) continue;
+        bool sane = true;
+        for (u32 k = 0x14; k < PORT_LEVEL_LIGHT_SIZE; k += 4) {
+            const f32 v = BeFAt(p + k);
+            sane = sane && v == v && fabsf(v) < 1e5f && (v == 0 || fabsf(v) > 1e-6f);
+        }
+        if (!sane) continue;
+        Light l;
+        l.at = r;
+        l.kind = (int)kind;
+        for (int i = 0; i < 3; i++) {
+            l.pos[i] = BeFAt(p + 0x20 + i * 4);
+            l.falloff[i] = BeFAt(p + 0x2C + i * 4);
+            l.dir[i] = BeFAt(p + 0x38 + i * 4);
+            l.color[i] = BeFAt(p + 0x44 + i * 4);
+        }
+        sL.lights.push_back(l);
+        r += PORT_LEVEL_LIGHT_SIZE - 4;
+    }
+}
+
+PortLevelEdit* LightEdit(const Light& l, bool create) {
+    for (PortLevelEdit& e : sL.edits)
+        if (e.zone == sL.zone && e.at == l.at && e.kind == PORT_LEVEL_LIGHT) return &e;
+    if (!create) return NULL;
+    PortLevelEdit e;
+    e.kind = PORT_LEVEL_LIGHT;
+    e.zone = sL.zone;
+    e.at = l.at;
+    memcpy(e.was, l.pos, sizeof(e.was));
+    sL.edits.push_back(e);
+    return &sL.edits.back();
+}
+
+const char* LightKind(int kind) { return kind == 1 ? "point" : kind == 2 ? "spot" : kind == 3 ? "ambient" : "other"; }
+
 PortLevelEdit* EditOf(const Object& o, bool create, int kind = PORT_LEVEL_MOVE) {
     for (PortLevelEdit& e : sL.edits)
         if (e.zone == sL.zone && e.at == o.at && e.kind == kind) return &e;
@@ -248,10 +299,26 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
         MtZone plain;
         MtZoneScan(disc, size, &plain, NULL);
         ListObjects(plain);
+        ListLights();
         if (pick >= 0 && pick < (int)sL.objects.size()) { sL.selected = pick; sL.focus = true; }
         // Headless tests: PORT_MODTOOL_LEVELDO="copy" or "remove" does that to the picked object, "remove-all" to every one.
+        // "light-red" turns every light's colour red, as bright as it was; "light" picks light number `pick`.
         const char* test = getenv("PORT_MODTOOL_LEVELDO");
-        if (test && sL.selected >= 0 && !sL.mod.empty()) {
+        if (test && !strncmp(test, "light", 5) && !sL.mod.empty()) {
+            if (!strcmp(test, "light-red")) {
+                for (const Light& l : sL.lights) {
+                    PortLevelEdit* e = LightEdit(l, true);
+                    e->color[0] = l.color[0] > l.color[1] ? (l.color[0] > l.color[2] ? l.color[0] : l.color[2]) : (l.color[1] > l.color[2] ? l.color[1] : l.color[2]);
+                    e->color[1] = e->color[2] = 0;
+                    e->has |= PORT_LEVEL_HAS_COLOR;
+                }
+                sL.dirty = true;
+                Repatch();
+                if (SaveFile()) sL.dirty = false;
+            }
+            if (pick >= 0 && pick < (int)sL.lights.size()) { sL.light = pick; sL.onLights = true; sL.focus = true; }
+        }
+        else if (test && sL.selected >= 0 && !sL.mod.empty()) {
             const Object& o = sL.objects[sL.selected];
             if (!strcmp(test, "copy")) AddCopy(o);
             else if (!strcmp(test, "remove")) { EditOf(o, true, PORT_LEVEL_REMOVE); sL.dirty = true; Repatch(); }
@@ -272,6 +339,71 @@ bool MtLevelChanged(void) {
     sL.changed = false;
     return c;
 }
+
+namespace {
+
+void LightPanel(MtCamera* cam) {
+    if (sL.lights.empty()) { ImGui::TextDisabled("This zone has no lights."); return; }
+    ImGui::TextWrapped("The view here has its own light: changes to lights show in the game.");
+    if (sL.light >= 0 && sL.light < (int)sL.lights.size()) {
+        const Light& l = sL.lights[sL.light];
+        PortLevelEdit* e = LightEdit(l, false);
+        f32 pos[3], falloff[3], dir[3], color[3];
+        memcpy(pos, e && (e->has & PORT_LEVEL_HAS_POS) ? e->pos : l.pos, sizeof(pos));
+        memcpy(falloff, e && (e->has & PORT_LEVEL_HAS_FALLOFF) ? e->falloff : l.falloff, sizeof(falloff));
+        memcpy(dir, e && (e->has & PORT_LEVEL_HAS_DIR) ? e->dir : l.dir, sizeof(dir));
+        memcpy(color, e && (e->has & PORT_LEVEL_HAS_COLOR) ? e->color : l.color, sizeof(color));
+        ImGui::Text("%d, %s light at 0x%X%s", sL.light, LightKind(l.kind), l.at, e ? "  (changed)" : "");
+        ImGui::BeginDisabled(sL.mod.empty());
+        u32 changed = 0;
+        ImGui::SetNextItemWidth(210);
+        if (ImGui::ColorEdit3("colour", color, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR)) changed |= PORT_LEVEL_HAS_COLOR;
+        if (l.kind != 3) {
+            ImGui::SetNextItemWidth(210);
+            if (ImGui::DragFloat3("position", pos, 0.05f, 0, 0, "%.2f")) changed |= PORT_LEVEL_HAS_POS;
+            ImGui::SetNextItemWidth(210);
+            if (ImGui::DragFloat3("falloff", falloff, 0.005f, 0, 100, "%.3f")) changed |= PORT_LEVEL_HAS_FALLOFF;
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("a, b, c: at distance d the light weakens as a + b*d + c*d*d grows.\nAll zero switches it off.");
+        }
+        if (l.kind == 2) {
+            ImGui::SetNextItemWidth(210);
+            if (ImGui::DragFloat3("direction", dir, 0.01f, -1, 1, "%.2f")) changed |= PORT_LEVEL_HAS_DIR;
+        }
+        if (changed && !sL.mod.empty()) {
+            PortLevelEdit* mine = LightEdit(l, true);
+            mine->has |= changed;
+            memcpy(mine->pos, pos, sizeof(pos));
+            memcpy(mine->falloff, falloff, sizeof(falloff));
+            memcpy(mine->dir, dir, sizeof(dir));
+            memcpy(mine->color, color, sizeof(color));
+            sL.dirty = true;
+        }
+        if (e && ImGui::Button("Put back")) {
+            sL.edits.erase(sL.edits.begin() + (e - sL.edits.data()));
+            sL.dirty = true;
+        }
+        ImGui::EndDisabled();
+        if (l.kind != 3 && ImGui::Button("Look at it")) sL.focus = true;
+        if (sL.focus && l.kind != 3) {
+            memcpy(cam->pivot, pos, sizeof(cam->pivot));
+            cam->pivotRadius = 3;
+            sL.focus = false;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Whole zone")) cam->pivotRadius = 0;
+    } else ImGui::TextDisabled("Pick one below.");
+    ImGui::SeparatorText("Lights of the zone");
+    ImGui::BeginChild("lights");
+    for (int i = 0; i < (int)sL.lights.size(); i++) {
+        const Light& l = sL.lights[i];
+        char label[96];
+        snprintf(label, sizeof(label), "%s%d  %s  (%.1f, %.1f, %.1f)##l%d", LightEdit(l, false) ? "* " : "", i, LightKind(l.kind), l.pos[0], l.pos[1], l.pos[2], i);
+        if (ImGui::Selectable(label, sL.light == i)) { sL.light = i; if (cam->pivotRadius > 0) sL.focus = true; }
+    }
+    ImGui::EndChild();
+}
+
+}  // namespace
 
 void MtLevelPanel(MtCamera* cam) {
     ImGui::SetNextItemWidth(170);
@@ -300,6 +432,13 @@ void MtLevelPanel(MtCamera* cam) {
     ImGui::EndDisabled();
     if (!sL.status.empty()) ImGui::TextWrapped("%s", sL.status.c_str());
 
+    if (ImGui::BeginTabBar("leveledit")) {
+        const bool wantLights = sL.onLights && getenv("PORT_MODTOOL_LEVELDO");
+        if (ImGui::BeginTabItem("Scene objects", NULL, 0)) { sL.onLights = false; ImGui::EndTabItem(); }
+        if (ImGui::BeginTabItem("Lights", NULL, wantLights ? ImGuiTabItemFlags_SetSelected : 0)) { sL.onLights = true; ImGui::EndTabItem(); }
+        ImGui::EndTabBar();
+    }
+    if (sL.onLights) { LightPanel(cam); return; }
     ImGui::SeparatorText("Object");
     if (sL.copy >= (int)sL.edits.size()) sL.copy = -1;
     if (sL.selected >= 0 && sL.selected < (int)sL.objects.size()) {
@@ -392,6 +531,13 @@ void MtLevelPanel(MtCamera* cam) {
 
 // Where the picked object is now, for the mark in the view; false when none is picked.
 bool MtLevelMarker(const MtZone& z, f32* pos) {
+    if (sL.onLights) {
+        if (sL.light < 0 || sL.light >= (int)sL.lights.size() || sL.lights[sL.light].kind == 3) return false;
+        const Light& l = sL.lights[sL.light];
+        const PortLevelEdit* e = LightEdit(l, false);
+        memcpy(pos, e && (e->has & PORT_LEVEL_HAS_POS) ? e->pos : l.pos, 3 * sizeof(f32));
+        return true;
+    }
     if (sL.selected < 0 || sL.selected >= (int)sL.objects.size()) return false;
     u32 item = sL.objects[sL.selected].items[0];
     for (const auto& c : sL.copies) if ((int)c.first == sL.copy) item = c.second;
