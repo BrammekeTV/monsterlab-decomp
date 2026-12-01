@@ -31,17 +31,22 @@ enum {
     W_Z = 0x2000, W_C = 0x4000, W_HOME = 0x8000,
 };
 
-// Extra "pad" inputs beyond the XInput button bits: the analog triggers.
+// Extra "pad" inputs beyond the XInput button bits: the analog triggers, and the right stick pushed past half way.
 #define PAD_LT 0x10000u
 #define PAD_RT 0x20000u
+#define PAD_RS_LEFT  0x40000u
+#define PAD_RS_RIGHT 0x80000u
+#define PAD_RS_UP    0x100000u
+#define PAD_RS_DOWN  0x200000u
 
 PortBinding gPortBindings[] = {
     // name     action             key 1        key 2        mouse  XInput                              label
     {"A",       PORT_IN_BUTTON, W_A,     'E',          VK_SPACE,  1, XINPUT_GAMEPAD_A,              "A: confirm, interact"},
     {"A2",      PORT_IN_BUTTON, W_A,     VK_RETURN,    0,         0, 0,                             "A: more keys"},
     {"B",       PORT_IN_BUTTON, W_B,     'Q',          VK_BACK,   2, XINPUT_GAMEPAD_B,              "B: back, cancel"},
-    {"1",       PORT_IN_BUTTON, W_1,     '1',          0,         0, XINPUT_GAMEPAD_X,              "1"},
-    {"2",       PORT_IN_BUTTON, W_2,     '2',          0,         0, XINPUT_GAMEPAD_Y,              "2"},
+    // X and Y carry the motion of the pad by default (MOUSE_MOTION, RSHAKE), so 1 and 2 are keyboard only.
+    {"1",       PORT_IN_BUTTON, W_1,     '1',          0,         0, 0,                             "1"},
+    {"2",       PORT_IN_BUTTON, W_2,     '2',          0,         0, 0,                             "2"},
     {"PLUS",    PORT_IN_BUTTON, W_PLUS,  VK_TAB,       VK_OEM_PLUS,  0, XINPUT_GAMEPAD_START,       "+ (menu)"},
     {"MINUS",   PORT_IN_BUTTON, W_MINUS, 'M',          VK_OEM_MINUS, 0, XINPUT_GAMEPAD_BACK,        "-"},
     {"HOME",    PORT_IN_BUTTON, W_HOME,  VK_HOME,      0,         0, 0,                             "HOME"},
@@ -63,13 +68,14 @@ PortBinding gPortBindings[] = {
     // The motion challenges' strokes (GestureSample). The pad's triggers: the shoulders stay Z and C.
     {"RSTROKE",     PORT_IN_RSTROKE,     0, 'G', 0, 0, PAD_RT,                        "Stroke remote sideways (scoop)"},
     {"NTHRUST",     PORT_IN_NTHRUST,     0, 'V', 0, 0, PAD_LT,                        "Thrust Nunchuk"},
-    {"RSHAKE",      PORT_IN_RSHAKE,      0, 'T', 0, 0, 0,                             "Shake remote"},
-    // Mouse-driven motion (MouseMotionStep).
-    {"MOUSE_MOTION",  PORT_IN_MOUSE_MOTION,  0, 'C',       0, 3, 0,                   "Mouse motion (hold, move)"},
+    {"RSHAKE",      PORT_IN_RSHAKE,      0, 'T', 0, 0, XINPUT_GAMEPAD_Y,              "Shake remote"},
+    // Mouse-driven motion (MouseMotionStep). On the pad the right stick is the mouse: X held, the stick moves the motion.
+    {"MOUSE_MOTION",  PORT_IN_MOUSE_MOTION,  0, 'C',       0, 3, XINPUT_GAMEPAD_X,    "Mouse motion (hold, move)"},
     {"MOUSE_NUNCHUK", PORT_IN_MOUSE_NUNCHUK, 0, VK_LSHIFT, 0, 0, 0,                   "... with the Nunchuk (also hold)"},
     // The remote held sideways and tilted like a wheel: the third accelerometer axis (the Hyper-Chopper).
-    {"TILT_LEFT",   PORT_IN_TILT_LEFT,   0, 'J', 0, 0, 0,                             "Tilt / twist remote left"},
-    {"TILT_RIGHT",  PORT_IN_TILT_RIGHT,  0, 'L', 0, 0, 0,                             "Tilt / twist remote right"},
+    // On the pad the right stick twists it (pushed sideways); the pointer then does not move sideways.
+    {"TILT_LEFT",   PORT_IN_TILT_LEFT,   0, 'J', 0, 0, PAD_RS_LEFT,                   "Tilt / twist remote left"},
+    {"TILT_RIGHT",  PORT_IN_TILT_RIGHT,  0, 'L', 0, 0, PAD_RS_RIGHT,                  "Tilt / twist remote right"},
 };
 const int gPortBindingCount = sizeof(gPortBindings) / sizeof(gPortBindings[0]);
 
@@ -90,6 +96,13 @@ BOOL PortInputIsOldDefault(const char* name, int key0, int key1, int mouse, u32 
         {"C", VK_LCONTROL, 'Q', 0, XINPUT_GAMEPAD_LEFT_SHOULDER | PAD_LT},
         {"C", VK_LCONTROL, 'Q', 0, XINPUT_GAMEPAD_LEFT_SHOULDER},
         {"RSTROKE", 'G', 0, 3, PAD_RT},
+        // version 2 (before the pad had motion): 1 and 2 on X and Y, and the rows that had no pad
+        {"1", '1', 0, 0, XINPUT_GAMEPAD_X},
+        {"2", '2', 0, 0, XINPUT_GAMEPAD_Y},
+        {"MOUSE_MOTION", 'C', 0, 3, 0},
+        {"RSHAKE", 'T', 0, 0, 0},
+        {"TILT_LEFT", 'J', 0, 0, 0},
+        {"TILT_RIGHT", 'L', 0, 0, 0},
     };
     for (const auto& o : kOld)
         if (!_stricmp(o.name, name) && o.key0 == key0 && o.key1 == key1 && o.mouse == mouse && o.pad == pad) return TRUE;
@@ -345,8 +358,12 @@ static BOOL PathPointer(s32 frame, f32* wx, f32* wy) {
 typedef DWORD (WINAPI* XInputGetStateFn)(DWORD, XINPUT_STATE*);
 static XInputGetStateFn sXInputGetState;
 static BOOL sXInputTried;
+// The self-test feeds a pad state through the same path as a real pad (no window there, so ReadPad is the only way in).
+static XINPUT_STATE sTestPad;
+static BOOL sTestPadOn;
 
 static BOOL ReadPad(XINPUT_STATE* st) {
+    if (sTestPadOn) { *st = sTestPad; return TRUE; }
     if (!sXInputTried) {
         sXInputTried = TRUE;
         HMODULE m = LoadLibraryA("xinput1_4.dll");
@@ -361,20 +378,32 @@ static BOOL ReadPad(XINPUT_STATE* st) {
     return FALSE;
 }
 
-// The buttons of the first connected pad held now, as PortBinding.pad bits (the settings screen's capture).
-u32 PortInputPadBits(void) {
-    XINPUT_STATE st;
-    if (!ReadPad(&st)) return 0;
-    u32 bits = st.Gamepad.wButtons;
-    if (st.Gamepad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) bits |= PAD_LT;
-    if (st.Gamepad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) bits |= PAD_RT;
-    return bits;
-}
-
 static f32 Axis(SHORT v, SHORT dead) {
     if (v > -dead && v < dead) return 0.0f;
     f32 f = (v < 0) ? (v + dead) / (32768.0f - dead) : (v - dead) / (32767.0f - dead);
     return f < -1.0f ? -1.0f : f > 1.0f ? 1.0f : f;
+}
+
+// The pad's state as PortBinding.pad bits: the buttons, the triggers past their threshold, and the right stick
+// pushed past half way in each direction.
+static u32 PadBitsOf(const XINPUT_GAMEPAD& g) {
+    u32 bits = g.wButtons;
+    if (g.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) bits |= PAD_LT;
+    if (g.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) bits |= PAD_RT;
+    f32 rx = Axis(g.sThumbRX, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
+    f32 ry = Axis(g.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
+    if (rx > 0.5f) bits |= PAD_RS_RIGHT;
+    if (rx < -0.5f) bits |= PAD_RS_LEFT;
+    if (ry > 0.5f) bits |= PAD_RS_UP;
+    if (ry < -0.5f) bits |= PAD_RS_DOWN;
+    return bits;
+}
+
+// The buttons of the first connected pad held now, as PortBinding.pad bits (the settings screen's capture).
+u32 PortInputPadBits(void) {
+    XINPUT_STATE st;
+    if (!ReadPad(&st)) return 0;
+    return PadBitsOf(st.Gamepad);
 }
 
 // ------------------------------------------------------------------ the remote's state
@@ -442,15 +471,15 @@ static void Sample(RemoteState* r) {
     HWND wnd = PortGfxWindow();
     BOOL focus = wnd && GetForegroundWindow() == wnd && !gPortGuiOpen;   // the settings screen has the keyboard and mouse
     XINPUT_STATE pad;
-    BOOL havePad = wnd && ReadPad(&pad);     // headless runs stay deterministic
-    u32 padBits = 0;
+    BOOL havePad = (wnd || sTestPadOn) && ReadPad(&pad);     // headless runs stay deterministic
+    u32 padBits = havePad ? PadBitsOf(pad.Gamepad) : 0;
+    f32 rx = 0.0f, ry = 0.0f;                                // the right stick, -1..1 (y up)
     if (havePad) {
-        padBits = pad.Gamepad.wButtons;
-        if (pad.Gamepad.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) padBits |= PAD_LT;
-        if (pad.Gamepad.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD) padBits |= PAD_RT;
+        rx = Axis(pad.Gamepad.sThumbRX, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
+        ry = Axis(pad.Gamepad.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
     }
     // Mouse motion: while its modifier is held the cursor is read as movement from the window's middle and then put
-    // back where it was, so the game's pointer stays put.
+    // back where it was, so the game's pointer stays put. On the pad the right stick is the movement instead.
     static MouseMotion motion;
     static BOOL moving;
     static POINT anchor, centre;
@@ -459,9 +488,21 @@ static void Sample(RemoteState* r) {
         if (gPortBindings[i].action == PORT_IN_MOUSE_MOTION) motionRow = i;
         if (gPortBindings[i].action == PORT_IN_MOUSE_NUNCHUK) nunchukRow = i;
     }
-    BOOL mouseMotion = focus && motionRow >= 0 && BindingHeld(gPortBindings[motionRow], padBits);
-    BOOL mouseNunchuk = mouseMotion && nunchukRow >= 0 && BindingHeld(gPortBindings[nunchukRow], padBits);
-    if (mouseMotion) {
+    BOOL padMotion = motionRow >= 0 && gPortBindings[motionRow].pad && (padBits & gPortBindings[motionRow].pad);
+    BOOL mouseMotion = padMotion || (focus && motionRow >= 0 && BindingHeld(gPortBindings[motionRow], padBits));
+    BOOL mouseNunchuk = mouseMotion && nunchukRow >= 0 && BindingHeld(gPortBindings[nunchukRow], focus ? padBits : padBits | PAD_NO_KEYS);
+    // The right stick pushed sideways by a tilt binding twists the remote: the pointer keeps its sideways place then.
+    BOOL stickTilt = FALSE;
+    for (int i = 0; i < gPortBindingCount; i++) {
+        const PortBinding& b = gPortBindings[i];
+        if ((b.action == PORT_IN_TILT_LEFT || b.action == PORT_IN_TILT_RIGHT) && (b.pad & (PAD_RS_LEFT | PAD_RS_RIGHT)) && (padBits & b.pad))
+            stickTilt = TRUE;
+    }
+    if (padMotion) {
+        f32 k = 0.02f;                                        // a full push of the stick, in window heights a frame
+        r->gestures |= MouseMotionStep(&motion, rx * k, -ry * k, mouseNunchuk, &r->swingDir);
+        if (r->swingDir) r->swing = TRUE;
+    } else if (mouseMotion) {
         RECT rc; POINT pt;
         if (GetClientRect(wnd, &rc) && rc.right > 0 && rc.bottom > 0 && GetCursorPos(&pt)) {
             f32 dx = 0.0f, dy = 0.0f;
@@ -511,12 +552,12 @@ static void Sample(RemoteState* r) {
         f32 ax = Axis(pad.Gamepad.sThumbLX, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
         f32 ay = Axis(pad.Gamepad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
         if (ax || ay) { r->sx = ax; r->sy = ay; }
-        // The right stick moves the pointer (KPAD's y grows downwards).
-        f32 rx = Axis(pad.Gamepad.sThumbRX, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-        f32 ry = Axis(pad.Gamepad.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-        if (rx || ry) {
+        // The right stick moves the pointer (KPAD's y grows downwards), but not while it is the motion or twists the remote.
+        f32 px = stickTilt ? 0.0f : rx, py = ry;
+        if (padMotion) px = py = 0.0f;
+        if (px || py) {
             sPadPointer = TRUE;
-            sPadPx += rx * 0.03f; sPadPy -= ry * 0.03f;
+            sPadPx += px * 0.03f; sPadPy -= py * 0.03f;
             sPadPx = sPadPx < -1.0f ? -1.0f : sPadPx > 1.0f ? 1.0f : sPadPx;
             sPadPy = sPadPy < -1.0f ? -1.0f : sPadPy > 1.0f ? 1.0f : sPadPy;
         }
@@ -652,6 +693,17 @@ s32 WPADProbe(s32 chan, u32* type) {
 
 }  // extern "C"
 
+// The self-test's pad: buttons, the left stick's x, the right stick's x and y, and the two triggers.
+static void SetTestPad(WORD buttons, SHORT lx, SHORT rx, SHORT ry, BYTE lt, BYTE rt) {
+    memset(&sTestPad, 0, sizeof(sTestPad));
+    sTestPad.Gamepad.wButtons = buttons;
+    sTestPad.Gamepad.sThumbLX = lx;
+    sTestPad.Gamepad.sThumbRX = rx;
+    sTestPad.Gamepad.sThumbRY = ry;
+    sTestPad.Gamepad.bLeftTrigger = lt;
+    sTestPad.Gamepad.bRightTrigger = rt;
+}
+
 int PortSelfTestInput(void) {
     int fails = 0;
     if (!FindBinding("A", 1) || FindBinding("Q", 1)) fails++;
@@ -714,6 +766,49 @@ int PortSelfTestInput(void) {
             for (int f = 0; f < 40; f++) bits = MouseMotionStep(&m, 0.0f, 0.0f, shape == 3, &swing);
             if (bits || swing) fails++;
         }
+    }
+    // Gamepad, through the same path as a real pad: the default bindings give the remote's and the Nunchuk's values.
+    {
+        s32 savedPhases[GESTURE_COUNT];
+        memcpy(savedPhases, sGesturePhase, sizeof(savedPhases));
+        static const f32 kTiltRight = -0.5f;
+        const f32 eps = 1e-5f;
+        u8 pb[0x84];
+        sTestPadOn = TRUE;
+        // Right stick sideways: the remote twists (Z of the accelerometer, +0x14: -0.5 right, +0.5 left).
+        SetTestPad(0, 0, 32767, 0, 0, 0);
+        memset(sGesturePhase, 0, sizeof(sGesturePhase));
+        if (KPADRead(0, pb, 1) != 1 || fabsf(*(f32*)(pb + 0x14) - kTiltRight) > eps) fails++;
+        SetTestPad(0, 0, -32768, 0, 0, 0);
+        if (KPADRead(0, pb, 1) != 1 || fabsf(*(f32*)(pb + 0x14) + kTiltRight) > eps) fails++;
+        // Held with A, the twist turns the horizon (+0x38 sin): right gives a negative roll.
+        SetTestPad(XINPUT_GAMEPAD_A, 0, 32767, 0, 0, 0);
+        if (KPADRead(0, pb, 1) != 1 || !(*(u32*)pb & W_A) || !(*(f32*)(pb + 0x38) < 0.0f)) fails++;
+        // Y: RSHAKE, the remote's first sample of its shake (x 0, y -3.5).
+        SetTestPad(XINPUT_GAMEPAD_Y, 0, 0, 0, 0, 0);
+        memset(sGesturePhase, 0, sizeof(sGesturePhase));
+        if (KPADRead(0, pb, 1) != 1 || fabsf(*(f32*)(pb + 0x0C)) > eps || fabsf(*(f32*)(pb + 0x10) + 3.5f) > eps) fails++;
+        // Left stick click: NSWING (the Nunchuk's shake, y -3.5 or 1.5) and the left stick itself on the Nunchuk (+0x60).
+        SetTestPad(XINPUT_GAMEPAD_LEFT_THUMB, 32767, 0, 0, 0, 0);
+        if (KPADRead(0, pb, 1) != 1 || *(f32*)(pb + 0x60) != 1.0f || fabsf(*(f32*)(pb + 0x68)) > eps ||
+            !(fabsf(*(f32*)(pb + 0x6C) + 3.5f) < eps || fabsf(*(f32*)(pb + 0x6C) - 1.5f) < eps)) fails++;
+        // Left trigger: NTHRUST, the Nunchuk's first sample of its thrust (x 0, y -3.5).
+        memset(sGesturePhase, 0, sizeof(sGesturePhase));
+        SetTestPad(0, 0, 0, 0, 255, 0);
+        if (KPADRead(0, pb, 1) != 1 || fabsf(*(f32*)(pb + 0x68)) > eps || fabsf(*(f32*)(pb + 0x6C) + 3.5f) > eps) fails++;
+        // Right trigger: RSTROKE, the remote's first sample of its stroke (x -2.5, y -1).
+        memset(sGesturePhase, 0, sizeof(sGesturePhase));
+        SetTestPad(0, 0, 0, 0, 0, 255);
+        if (KPADRead(0, pb, 1) != 1 || fabsf(*(f32*)(pb + 0x0C) + 2.5f) > eps || fabsf(*(f32*)(pb + 0x10) + 1.0f) > eps) fails++;
+        // X held and the right stick pushed left: the stick is the mouse, so the motion is a sideways stroke (RSTROKE)
+        // and the pointer stays put.
+        memset(sGesturePhase, 0, sizeof(sGesturePhase));
+        SetTestPad(XINPUT_GAMEPAD_X, 0, -32768, 0, 0, 0);
+        if (KPADRead(0, pb, 1) != 1 || fabsf(*(f32*)(pb + 0x0C) + 2.5f) > eps || fabsf(*(f32*)(pb + 0x10) + 1.0f) > eps) fails++;
+        SetTestPad(0, 0, 0, 0, 0, 0);
+        KPADRead(0, pb, 1);
+        sTestPadOn = FALSE;
+        memcpy(sGesturePhase, savedPhases, sizeof(savedPhases));
     }
     if (fails) PortLog("self-test FAILED: input (%d)", fails);
     return fails;

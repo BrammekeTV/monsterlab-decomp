@@ -234,7 +234,8 @@ static const char* PadName(u32 bits, char* buf, int n) {
     static const struct { u32 bit; const char* name; } kPad[] = {
         {0x1000, "A"}, {0x2000, "B"}, {0x4000, "X"}, {0x8000, "Y"}, {0x100, "LB"}, {0x200, "RB"}, {0x10000, "LT"}, {0x20000, "RT"},
         {0x10, "Start"}, {0x20, "Back"}, {0x40, "Left stick click"}, {0x80, "Right stick click"},
-        {0x1, "D-pad up"}, {0x2, "D-pad down"}, {0x4, "D-pad left"}, {0x8, "D-pad right"}};
+        {0x1, "D-pad up"}, {0x2, "D-pad down"}, {0x4, "D-pad left"}, {0x8, "D-pad right"},
+        {0x40000, "Right stick left"}, {0x80000, "Right stick right"}, {0x100000, "Right stick up"}, {0x200000, "Right stick down"}};
     buf[0] = 0;
     for (const auto& p : kPad)
         if (bits & p.bit) snprintf(buf + strlen(buf), n - (int)strlen(buf), "%s%s", buf[0] ? " / " : "", p.name);
