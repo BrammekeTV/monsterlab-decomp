@@ -72,6 +72,15 @@ a PC port. Read this whole file before making changes. Human contributors: see
   result through eax; call a `void f(T* out, ...)` original with the out pointer). Reviewed slots go in `tools/vcall_check_ok.txt`.
   A function that only leaves a float in f1 on its way into a field is `void`, not `f32`: called through a `void` pointer an `f32`
   result stays on the x87 stack, and after eight of them every float result is NaN (`src/game/small_float_leftover.cpp`).
+- `python tools/passthru_check.py [-v] [--virtual]`: arguments a function hands on in their registers without naming them. A function that gets
+  `(this, name)` and calls on at once never touches r4, so a draft gives it one parameter and `dropped_values.py` agrees; on the PC the callee then reads
+  a stray stack word (the font constructor `fn_801970D4` lost the font name, `fn_800D8FA0` the time step of the path camera). Walks the asm from the
+  entry to the first call on each path and lists calls whose callee takes a register the function neither wrote nor declares. Direct calls, tail calls and
+  virtual calls on the function's own object (methods and constructors); `--virtual` adds the others. Reviewed pairs go in `tools/passthru_check_ok.txt`.
+- `python tools/thiscall_check.py [-v]`: the same question from the C side, for virtual calls whose class is known (a method calling a slot of its own
+  object, a constructor that has just stored the vtable): the site's argument layout and float result against the C signature of the function that sits
+  in that slot of the same vtable. Reviewed sites go in `tools/thiscall_check_ok.txt`. A block passed by pointer must also be as large as the callee reads:
+  `fn_800DB490` passed one word where the shape query's init reads three.
 - `python tools/subword_check.py [-v]`: fields read from the wrong half of a word on the PC. CodeWarrior copies a table row to the stack word by word and
   then reads one byte or half of a copied word; that is the row's own `s16`/`u8` column. C that narrows the 32-bit word instead (`(s16)word`,
   `word >> 16`, `word & 0xFF`, `word >> 24`) reads the neighbouring column on the PC, where the loader converts every column by its own type.

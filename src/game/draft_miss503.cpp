@@ -294,11 +294,13 @@ s32 fn_801A9C54(u8* arg0) {
 }
 
 // 0x801ACFC4
-// Constructor-style init: sets the vtable, runs the virtual reset when the global is set, then sets the four float fields.
-void* fn_801ACFC4(u8* arg0) {
+// Constructor-style init: sets the vtable, runs the virtual init (slot 0xC, fn_801ACC48) when the global is set,
+// then sets the four float fields. The init takes (this, source, n): the callers load both for the init call
+// they make themselves right after, and the registers are still set when this function reaches its own call.
+void* fn_801ACFC4(u8* arg0, u8* src, s32 n) {
     *(void**)arg0 = lbl_80383B60;
     if (lbl_805F95F8 != -1) {
-        (*(VFnVoid*)(*(u8**)arg0 + 0xC))(arg0);
+        (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);
     }
     *(void**)arg0 = lbl_80383A88;
     if (lbl_805F95F8 != -1) {

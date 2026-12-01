@@ -135,10 +135,12 @@ void fn_8019702C(void* obj, u32 a4, u32 a5, u32 a6, f32* a7, f32* a8, f32 scale)
 }
 
 // 0x801970D4
-// Sets the vtable on p, calls its virtual slot 0x14 (init), returns p.
-void* fn_801970D4(void* p) {
+// Constructor of a font asset (0x128 bytes): sets the vtable on p and loads the font through
+// virtual slot 0x14 (UIFont_Load), returns p. The font's name arrives in r4 and is still there at
+// the virtual call: the loader builds "fonts\<name>.rf" from it, so it is passed on here.
+void* fn_801970D4(void* p, const char* name) {
     *(void**)p = lbl_80382380;
-    (*(VFn*)(*(u8**)p + 0x14))(p);
+    (*(void (**)(void*, const char*))(*(u8**)p + 0x14))(p, name);
     return p;
 }
 
