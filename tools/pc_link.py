@@ -482,16 +482,18 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
                 manifest["keys"][spare] = object_key(empty_object())
             place(work, manifest, objects)
         manifest["directives"] = sorted(directives)
+        # a fresh log name per run: antivirus or a slow handle may still hold an older log open
+        logname = "link-%d-%d.log" % (os.getpid(), int(time.time() * 1000))
         bat = os.path.join(work, "link.bat")
         with open(bat, "w") as f:
             # "errorlevel 1" would miss a linker that crashed (a negative exit code)
             f.write("\r\n".join([vcvars_call,
-                             "@link " + " ".join(link_flags) + " /OUT:monsterlab.exe obj\\*.obj port_gen.obj >link.log 2>&1",
+                             "@link " + " ".join(link_flags) + " /OUT:monsterlab.exe obj\\*.obj port_gen.obj >" + logname + " 2>&1",
                              "@if not %errorlevel%==0 exit /b 3", "@exit /b 0"]) + "\r\n")
 
         def run():
             code = subprocess.run(["cmd", "/c", bat], cwd=work).returncode
-            with open(os.path.join(work, "link.log"), errors="replace") as f:
+            with open(os.path.join(work, logname), errors="replace") as f:
                 return code, f.read()
         code, log = run()
         if code and start and "ExceptionCode" in log:     # the incremental linker crashed: lay it all out again
@@ -504,7 +506,7 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
         with open(os.path.join(out, "link.log"), "w", errors="replace") as f:
             f.write(log)
         try:
-            os.remove(os.path.join(work, "link.log"))
+            os.remove(os.path.join(work, logname))
         except OSError:
             pass
         if code:
