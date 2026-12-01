@@ -274,6 +274,8 @@ static void Run(PortGx* g, const u8* p, const u8* end, int depth) {
 static void Drain(void) {
     PortFifo* f = sGp;
     if (!f || !f->base || f->rd == f->wr) return;
+    const PortGxBackend* held = sBackend && sBackend->hold ? sBackend : NULL;
+    if (held) held->hold(TRUE);
     if (f->wr >= f->rd) {
         Run(&gPortGxRegs, f->rd, f->wr, 0);
     } else {                                                // wrapped: only the main FIFO does
@@ -287,6 +289,7 @@ static void Drain(void) {
     }
     f->rd = f->wr;
     sStats.lists++;
+    if (held) held->hold(FALSE);
 }
 
 // ------------------------------------------------------------------ SDK: FIFO management

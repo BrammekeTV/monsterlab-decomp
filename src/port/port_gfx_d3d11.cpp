@@ -93,8 +93,27 @@ struct OutKey { u32 bm, zm, alpha, cull, vp[6], sc0, sc1; f32 squeeze; s32 offX,
 
 static struct { u32 draws, tris, presents, texCopies, textures, shaders, skipped, gpuDraws, flushes; u64 verts, gpuVerts; } sGfxStats;
 // This frame so far (reset at each display copy): time inside this backend, draws, GX vertices, copies.
-static s64 sTotalDraw, sTotalCopy, sTotalFlush, sTRes, sTBlit, sTMk, sTDisp, sTPres, sTNew, sTRtv; static u32 sNewTex; static std::vector<ID3D11Texture2D*> sTexPool;     // time inside the backend over the whole run (the boot summary)
-static struct { s64 renderTicks; u32 draws, verts, copies; u64 drawTsc, drawFlushTsc, copyTsc, flushTsc, decodeTsc; } sFrame;
+static u64 sTotalDraw, sTotalCopy;             // time-stamp ticks
+static u64 sStartTsc; static s64 sStartQpc;    // when the renderer started: what a tick is worth
+static s64 sTotalFlush, sTRes, sTBlit, sTMk, sTDisp, sTPres, sTNew, sTRtv; static u32 sNewTex; static std::vector<ID3D11Texture2D*> sTexPool;     // time inside the backend over the whole run (the boot summary)
+// The draw thread and the few others that use the device (screenshots, idle presents, savestates) share the device
+// context. Taken for every GX draw, so it is an SRW lock with an owner: std::recursive_mutex cost a fifth of the
+// whole frame in the village (27 000 draws).
+struct GfxLock {
+    SRWLOCK srw = SRWLOCK_INIT;
+    DWORD owner = 0;                    // only the owning thread can read its own id here
+    u32 depth = 0;
+    void lock() {
+        const DWORD me = GetCurrentThreadId();
+        if (owner != me) { AcquireSRWLockExclusive(&srw); owner = me; }
+        depth++;
+    }
+    void unlock() {
+        if (!--depth) { owner = 0; ReleaseSRWLockExclusive(&srw); }
+    }
+};
+static GfxLock sGfxLock;
+static struct { u64 renderTsc; u32 draws, verts, copies; u64 drawTsc, drawFlushTsc, copyTsc, flushTsc, decodeTsc; } sFrame;
 static s64 sShaderTicks, sTextureTicks;   // this frame: making new pixel shaders and new textures (level changes)
 static u64 sCopyStart;                 // time-stamp counter after a copy flushed the queued draws
 static BOOL sSplit;                    // --perf-log or PORT_PERF_LOG: time the parts of the backend (time-stamp counter)
@@ -2120,14 +2139,14 @@ static void FrameStats(PortFrameStats* s) {
     memset(s, 0, sizeof(*s));
     if (last) {
         s->frameMs = (f32)((now - last) * ms);
-        s->renderMs = (f32)(sFrame.renderTicks * ms);
         s->waitMs = (f32)((wait - lastWait) * ms);
-        s->gameMs = std::max(s->frameMs - s->renderMs - s->waitMs, 0.0f);
     }
     static u64 lastTsc;
-    const u64 tsc = Tsc();
+    const u64 tsc = __rdtsc();
     if (last && lastTsc && tsc > lastTsc && s->frameMs > 0.0f) {
         const f64 perTick = s->frameMs / (f64)(tsc - lastTsc);   // ms per time-stamp tick, from this frame itself
+        s->renderMs = (f32)(sFrame.renderTsc * perTick);
+        s->gameMs = std::max(s->frameMs - s->renderMs - s->waitMs, 0.0f);
         const u64 other = sFrame.decodeTsc + sFrame.drawFlushTsc;
         s->decodeMs = (f32)(sFrame.decodeTsc * perTick);
         s->setupMs = (f32)((sFrame.drawTsc > other ? sFrame.drawTsc - other : 0) * perTick);
@@ -2196,7 +2215,6 @@ static BOOL FastProgress(void) {
 // thread, while it waits for the next retrace, shows the last picture again (PortGfxIdle) at that rate, so the
 // overlay and the settings screen stay smooth; a cap below the game's rate skips pictures. Off: one picture per
 // game frame, with the Vertical sync setting as before.
-static std::recursive_mutex    sGfxLock;        // the draw thread and the idle presents share the device context
 static s64                     sNextPresent;    // QueryPerformanceCounter ticks: when the next picture may be shown
 static DWORD                   sDrawThread;     // the thread that makes the game's pictures: the only one that shows them again
 static u32                     sExtraPictures;  // pictures shown again while waiting for a retrace
@@ -2282,7 +2300,7 @@ BOOL PortGfxIdle(void) {
         if ((sNextPresent - Ticks()) * 1000 / Ticks_freq() > 2) Sleep(1); else YieldProcessor();
     }
     if (!bail) {
-        std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+        std::lock_guard<GfxLock> lk(sGfxLock);
         s64 now = Ticks();
         if (iv) sNextPresent = std::max(sNextPresent + iv, now - iv);
         FlushDraws();                                   // (nothing may draw while the vertex ring is mapped)
@@ -2551,14 +2569,14 @@ BOOL PortGfxCapture(const char* prefix) {
 
 BOOL PortGfxSaveScreenshot(const char* path) {
     if (!sStarted || !sShown) return FALSE;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);   // also called mid-run (--shot-at) while the render thread draws
+    std::lock_guard<GfxLock> lk(sGfxLock);   // also called mid-run (--shot-at) while the render thread draws
     return SavePng(sOutTex, sOutW, sOutH, path);
 }
 
 // The shown picture without the overlay, scaled down (a savestate slot's picture).
 BOOL PortGfxThumbnail(u32 w, u32 h, u8* rgba) {
     if (!sStarted || !sShown) return FALSE;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     D3D11_TEXTURE2D_DESC d;
     sOutTex->GetDesc(&d);
     d.Usage = D3D11_USAGE_STAGING; d.BindFlags = 0; d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
@@ -2594,30 +2612,33 @@ static BOOL SkipFrame(void) { s32 n = gPortOptions.drawEvery; return n != 1 && (
 static void Draw(const PortGx* g, u32 prim, const PortGxLayout* L, u32 count, const u8* data) {
     if (SkipFrame()) return;
     if (FastDropping()) { sFastSkipped++; return; }
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
-    s64 t = Ticks();
-    const u64 tsc = Tsc(), flushed = sFrame.flushTsc;
+    std::lock_guard<GfxLock> lk(sGfxLock);
+    // (the time-stamp counter, read once: QueryPerformanceCounter twice a draw cost a tenth of a village frame)
+    const u64 t = __rdtsc(), flushed = sFrame.flushTsc;
     DrawPrims(g, prim, L, count, data);
-    sFrame.drawTsc += Tsc() - tsc;
+    const u64 spent = __rdtsc() - t;
+    sFrame.drawTsc += spent;
     sFrame.drawFlushTsc += sFrame.flushTsc - flushed;
-    sFrame.renderTicks += Ticks() - t;
-    sTotalDraw += Ticks() - t;
+    sFrame.renderTsc += spent;
+    sTotalDraw += spent;
 }
 static void Copy(const PortGx* g, u32 control) {
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     if (SkipFrame()) return;
     if (FastDropping()) {                        // nothing was drawn: a copy would only move an old picture
         if ((control & 0x4000) && FastProgress()) PresentOut(TRUE);      // but the window still gets its progress
         return;
     }
-    s64 t = Ticks();
+    const u64 t = __rdtsc();
     sCopyStart = 0;
     CopyEfb(g, control);                        // (a display copy ends the frame: its own time goes into the next one)
     if (sCopyStart) sFrame.copyTsc += Tsc() - sCopyStart;
-    sFrame.renderTicks += Ticks() - t;
-    sTotalCopy += Ticks() - t;
+    sFrame.renderTsc += __rdtsc() - t;
+    sTotalCopy += __rdtsc() - t;
 }
-static const PortGxBackend kBackend = {Draw, Copy, LoadTlut};
+// Nests with the lock each draw and copy takes (GfxLock: a nested take is no atomic operation).
+static void Hold(BOOL on) { if (on) sGfxLock.lock(); else sGfxLock.unlock(); }
+static const PortGxBackend kBackend = {Draw, Copy, LoadTlut, Hold};
 
 BOOL PortGfxStart(BOOL window) {
     if (sStarted) return TRUE;
@@ -2789,6 +2810,7 @@ BOOL PortGfxStart(BOOL window) {
     PortOverlayStart(sDev, sCtx);
     const char* perfEnv = getenv("PORT_PERF_LOG");
     sSplit = gPortOptions.perfLog != NULL || (perfEnv && *perfEnv == '1');
+    sStartTsc = __rdtsc(); sStartQpc = Ticks();
     sStarted = TRUE;
     PortGxSetBackend(&kBackend);
     return TRUE;
@@ -2803,9 +2825,11 @@ const char* PortGfxStatsText(char* buf, u32 n) {
     if (sStarted) PortLog("gfx vertices: %u of %u draws (%llu of %llu vertices) transformed on the GPU; %u batches drawn", sGfxStats.gpuDraws, sGfxStats.draws,
                           (unsigned long long)sGfxStats.gpuVerts, (unsigned long long)sGfxStats.verts, sGfxStats.flushes);
     if (!sStarted) { snprintf(buf, n, "no renderer (run with --window or --screenshot FILE)"); return buf; }
+    const u64 ran = __rdtsc() - sStartTsc;
+    const double perTsc = ran ? (Ticks() - sStartQpc) / (double)Ticks_freq() / (double)ran : 0.0;   // seconds per time-stamp tick
     snprintf(buf, n, "%u draw(s), %u triangle(s), %u picture(s) shown (+%u again while waiting for a retrace), %u copy(ies) to a texture, %u texture(s) decoded, %u shader(s), %u draw(s) skipped; backend time: draws %.1f s, copies %.1f s, %u draw(s) dropped by fast-forward",
              sGfxStats.draws, sGfxStats.tris, sGfxStats.presents, sExtraPictures, sGfxStats.texCopies, sGfxStats.textures, sGfxStats.shaders, sGfxStats.skipped,
-             sTotalDraw / (double)Ticks_freq(), sTotalCopy / (double)Ticks_freq(), sFastSkipped);
+             sTotalDraw * perTsc, sTotalCopy * perTsc, sFastSkipped);
     return buf;
 }
 // ------------------------------------------------------------------ savestates (port_state.cpp)
@@ -2837,7 +2861,7 @@ static void Put32(std::vector<u8>& out, u32 v) { out.insert(out.end(), (u8*)&v, 
 u32 PortGfxStateSave(u8** block) {
     *block = NULL;
     if (!sStarted || !sDev) return 0;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     FlushDraws();
     std::vector<u8> out;
     Put32(out, 0x31584647);                                  // "GFX1"
@@ -2871,7 +2895,7 @@ u32 PortGfxStateSave(u8** block) {
 
 void PortGfxStateLoad(const u8* p, u32 n) {
     if (!sStarted || !sDev || n < 24) return;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     const u32* hd = (const u32*)p;
     if (hd[0] != 0x31584647) return;
     if (hd[1] != sEfbPw || hd[2] != sEfbPh || hd[3] != (sEfbMs ? 1u : 0u)) {

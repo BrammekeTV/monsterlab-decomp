@@ -29,7 +29,7 @@ void PortPerfFrame(const PortFrameStats* s, f32 presentMs) {
     if (!sCsv) return;
     BOOL fast = PortFastActive();
     s32 frame = PortFrameCount();
-    fprintf(sCsv, "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%u,%u,%u,%u,%u,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n", frame, fast ? 1 : 0, s->frameMs, s->gameMs, s->renderMs, s->waitMs, presentMs,
+    fprintf(sCsv, "%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%u,%u,%u,%u,%u,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n", frame, fast ? 1 : 0, s->frameMs, s->gameMs, s->renderMs, s->waitMs, presentMs,
             s->draws, s->verts, s->efbCopies, s->textures, s->outW, s->outH, s->decodeMs, s->setupMs, s->flushMs, s->copyMs, s->shaderMs, s->textureMs, s->cpuMc);
     // The summary covers real-time frames only when the run fast-forwarded first (a benchmark); the first one has no frame time yet.
     if (fast || s->frameMs <= 0.0f) return;

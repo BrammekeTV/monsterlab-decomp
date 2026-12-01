@@ -45,6 +45,10 @@ typedef struct PortGxBackend {
     // BP register 0x52: copy the frame buffer to a texture, or to the display (bit 14).
     void (*copy)(const PortGx* g, u32 control);
     void (*loadTlut)(const PortGx* g, u32 source, u32 dest);
+    // Around each run of the command FIFO: the renderer holds its device lock for the whole run, so that the lock each
+    // draw takes is only a nested one. An atomic operation per draw would flush the half-filled write-combining buffers
+    // of the vertex upload every time (a village frame has 27 000 draws: 8 of its 20 ms went there).
+    void (*hold)(BOOL on);
 } PortGxBackend;
 void PortGxSetBackend(const PortGxBackend* backend);
 // Draws the port makes itself (mods: port_mod_parts.cpp). `take` sees every draw of the stream before the renderer
