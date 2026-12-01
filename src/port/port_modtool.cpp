@@ -9,6 +9,8 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <d3d11.h>
+#include <shellapi.h>
+#include <commdlg.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,6 +28,7 @@
 #include "port/port_mods.h"
 #include "port/sir_loader.h"
 #include "port/port_modtool.h"
+#include "port/port_theme.h"
 
 BOOL PortGxDecodeTexture(const u8* src, u32 w, u32 h, u32 fmt, const u8* tlut, u32 tlutFmt, u32* out);   // port_gfx_d3d11.cpp
 u32  PortGxTextureBytes(u32 w, u32 h, u32 fmt);
@@ -623,6 +626,8 @@ const u8* RoomLight(void) {
     return room.empty() ? NULL : room.data();
 }
 
+enum { WS_START, WS_FILES, WS_LEVELS, WS_PARTS, WS_COUNT };   // the workspaces of the top bar
+
 struct Tool {
     std::vector<std::string> files;   // disc paths of the .sir files
     Doc* doc = NULL;
@@ -654,7 +659,11 @@ struct Tool {
     std::string openPath;
     u64 openTime = 0;                 // a file from outside the disc: its time, to reload it when it changes
     int reloads = 0;
-    BOOL partEditor = FALSE;          // the mod part editor instead of the file views
+    int ws = WS_START;                // the workspace shown
+    bool showHex = true;              // the bytes beside the fields (Files)
+    bool focusFilter = false;         // Ctrl+F: the file filter takes the keyboard
+    int dialogOpen = 0;               // a dialog to open this frame (DLG_*)
+    std::string dropped;              // a file dropped on the window, opened at the next frame
 };
 
 ID3D11ShaderResourceView* MakeSrv(ID3D11Device* dev, const TexRef& r) {
@@ -947,7 +956,7 @@ void DrawHex(const Doc* d, u32 off, u32 size, const Field* hi) {
     u32 first = off & ~15u, lines = (off + size - first + 15) / 16;
     ImGuiListClipper clip;
     clip.Begin((int)lines);
-    ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled), lit(1.0f, 0.82f, 0.35f, 1.0f);
+    ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled), lit = kCopper;
     while (clip.Step())
         for (int l = clip.DisplayStart; l < clip.DisplayEnd; l++) {
             u32 a = first + (u32)l * 16;
@@ -958,7 +967,7 @@ void DrawHex(const Doc* d, u32 off, u32 size, const Field* hi) {
                 if (x >= d->raw.size()) { ImGui::TextUnformatted("  "); continue; }
                 BOOL inside = x >= off && x < off + size;
                 BOOL hot = hi && x >= hi->off && x < hi->off + hi->size;
-                ImGui::TextColored(hot ? lit : inside ? ImGui::GetStyleColorVec4(ImGuiCol_Text) : dim, "%02X", d->raw[x]);
+                ImGui::TextColored(hot ? lit : inside ? ImGui::GetStyleColorVec4(ImGuiCol_Text) : ImVec4(dim.x, dim.y, dim.z, 0.55f), "%02X", d->raw[x]);
             }
             char asc[17];
             for (u32 k = 0; k < 16; k++) { u32 x = a + k; u8 c = x < d->raw.size() ? d->raw[x] : ' '; asc[k] = c >= 0x20 && c < 0x7F ? (char)c : '.'; }
@@ -1020,6 +1029,7 @@ void DrawList(Tool* t) {
         static char find[64];
         ImGui::SetNextItemWidth(260);
         ImGui::InputTextWithHint("##find", "find text", find, sizeof(find));
+        Tip("Shows only the lines of the game's text that hold these letters.");
         std::vector<int> hits;
         for (u32 i = 0; i < d->strings->count; i++)
             if (!find[0] || strstr(Lower(d->strings->strings[i]).c_str(), Lower(find).c_str())) hits.push_back((int)i);
@@ -1109,6 +1119,7 @@ void DrawTexture(Tool* t) {
     }
     if (!t->srv) { ImGui::TextDisabled("This texture cannot be decoded."); return; }
     if (ImGui::Button("Fit")) t->zoom = 0;
+    Tip("As big as fits.");
     for (int z : {1, 2, 4}) {
         ImGui::SameLine();
         char b[8];
@@ -1120,12 +1131,15 @@ void DrawTexture(Tool* t) {
     ImGui::SameLine();
     ImGui::SetNextItemWidth(320);
     ImGui::InputText("##dir", t->exportDir, sizeof(t->exportDir));
+    Tip("The folder exported pictures go into.");
     ImGui::SameLine();
     TexRef r;
     BOOL have = TexOf(d, d->nodes[t->sel], &r);
-    if (ImGui::Button("Export PNG") && have) t->status = ExportTexture(r, t->exportDir, FALSE);
+    if (IconButton("png", ICON_TEXTURES, "Export PNG") && have) t->status = ExportTexture(r, t->exportDir, FALSE);
+    Tip("Writes the picture under the name a texture pack uses. Paint over it and put it in your mod's textures folder: the game then draws yours.");
     ImGui::SameLine();
     if (ImGui::Button("PNG + DDS") && have) t->status = ExportTexture(r, t->exportDir, TRUE);
+    Tip("Also as a DDS, the format big texture packs load fastest.");
     ImVec2 avail = ImGui::GetContentRegionAvail();
     f32 z = t->zoom;
     if (z <= 0) {
@@ -1167,7 +1181,7 @@ int DefaultAnim(const MtZone& z) {
 void PosePicker(Tool* t, const MtZone& z) {
     if (t->cam.anim >= (int)z.anims.size()) t->cam.anim = -1;
     ImGui::SetNextItemWidth(420);
-    if (ImGui::BeginCombo("pose", t->cam.anim < 0 ? "bind pose" : z.anims[t->cam.anim].name.c_str(), ImGuiComboFlags_HeightLarge)) {
+    if (ImGui::BeginCombo("Pose", t->cam.anim < 0 ? "bind pose" : z.anims[t->cam.anim].name.c_str(), ImGuiComboFlags_HeightLarge)) {
         static char filter[64];
         ImGui::InputTextWithHint("##filter", "filter", filter, sizeof(filter));
         if (ImGui::Selectable("bind pose", t->cam.anim < 0)) t->cam.anim = -1;
@@ -1182,7 +1196,7 @@ void PosePicker(Tool* t, const MtZone& z) {
     if (t->cam.anim < 0) { t->cam.play = false; return; }
     const f32 length = z.anims[t->cam.anim].length;
     ImGui::SameLine();
-    ImGui::Checkbox("play", &t->cam.play);
+    ImGui::Checkbox("Play", &t->cam.play);
     ImGui::SameLine();
     if (t->cam.play && length > 0) t->cam.animTime = fmodf(t->cam.animTime + ImGui::GetIO().DeltaTime, length);
     ImGui::SetNextItemWidth(160);
@@ -1224,17 +1238,18 @@ void DrawModel(Tool* t) {
         t->cam.animTime = at ? (f32)atof(at) : 0;
     }
     const MtZone& z = t->zone;
-    if (z.batches.empty()) { ImGui::TextDisabled("No model here: %s.", z.error.c_str()); return; }
+    if (z.batches.empty()) { EmptyState(ICON_CUBE, "No model here", z.error.c_str()); return; }
     ImGui::BeginChild("batches", ImVec2(level ? 330.0f : 230.0f, 0), ImGuiChildFlags_Borders);
     bool lists = !level;
     if (level && ImGui::BeginTabBar("levelside")) {
-        if (ImGui::BeginTabItem("Objects")) { MtLevelPanel(&t->cam); ImGui::EndTabItem(); }
+        if (ImGui::BeginTabItem("Edit")) { MtLevelPanel(&t->cam); ImGui::EndTabItem(); }
         if (ImGui::BeginTabItem("Display lists")) { lists = true; ImGui::EndTabItem(); }
         ImGui::EndTabBar();
     }
     if (lists) {
     ImGui::TextDisabled("zone at 0x%08X", z.base);
-    if (ImGui::Selectable("whole zone", t->batch < 0)) t->batch = -1;
+    Tip("The pieces the model is drawn in. Pick one to see it alone.");
+    if (ImGui::Selectable("Whole model", t->batch < 0)) t->batch = -1;
     ImGuiListClipper clip;
     clip.Begin((int)z.batches.size());
     while (clip.Step())
@@ -1250,30 +1265,33 @@ void DrawModel(Tool* t) {
     ImGui::SameLine();
     ImGui::BeginGroup();
     bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game, room = t->cam.room, glow = t->cam.glow;
-    ImGui::Checkbox("as in game", &game);
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Drawn by the game's own code and renderer (materials, TEV, lighting, your graphics settings).\nOff: the flat debug view.");
+    ImGui::Checkbox("As in game", &game);
+    Tip("Drawn by the game's own code and renderer: materials, lighting, your graphics settings. Off: a flat debug view.");
     ImGui::SameLine();
     const bool aPart = d->part || d->path.find("shared_parts") != std::string::npos;   // a level has its own exposure
     if (game && aPart) {
-        ImGui::Checkbox("room exposure", &room);
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Brightened as the game brightens the whole picture in the Monster Constructor's dark room.\nOff: the model as drawn (what a bright place shows).");
+        ImGui::Checkbox("Room exposure", &room);
+        Tip("Brightened as the game brightens the whole picture in the Monster Constructor's dark room. Off: the model as drawn, as a bright place shows it.");
         ImGui::SameLine();
         if (room) {
-            ImGui::Checkbox("room glow", &glow);
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("The soft halo of the Monster Constructor's room: the game blends a small, blurred copy of the picture over it.");
+            ImGui::Checkbox("Room glow", &glow);
+            Tip("The soft halo of the Monster Constructor's room: the game blends a small, blurred copy of the picture over it.");
             ImGui::SameLine();
         }
     }
     if (!game) {
-        ImGui::Checkbox("textures", &tex);
+        ImGui::Checkbox("Textures", &tex);
         ImGui::SameLine();
-        ImGui::Checkbox("wireframe", &wire);
+        ImGui::Checkbox("Wireframe", &wire);
         ImGui::SameLine();
     }
-    if (ImGui::Button("reset view")) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.anim = DefaultAnim(z); t->cam = c; }
+    bool reset = IconButton("reset", ICON_UNDO, "Reset view");
+    Tip("Back to the first camera angle and pose.", "R");
+    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && !ImGui::GetIO().WantTextInput && !ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R, false)) reset = true;
+    if (reset) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.anim = DefaultAnim(z); t->cam = c; }
     t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow;
     ImGui::SameLine();
-    ImGui::TextDisabled("  drag to turn, wheel to zoom%s", game ? "" : "; drawn without the skeleton");
+    ImGui::TextDisabled("  Drag to turn, wheel to zoom%s", game ? "" : "; drawn without the skeleton");
     if (game && !z.anims.empty()) PosePicker(t, z);
     ImVec2 avail = ImGui::GetContentRegionAvail();
     u32 w = avail.x > 64 ? (u32)avail.x : 64, h = avail.y > 64 ? (u32)avail.y : 64;
@@ -1313,8 +1331,8 @@ void DrawModel(Tool* t) {
                 if (!game) sx = -sx;                         // the flat view is mirrored
                 const ImVec2 o = ImGui::GetItemRectMin();
                 const ImVec2 p(o.x + (sx + 1) * 0.5f * w, o.y + (1 - cot * y / depth) * 0.5f * h);
-                ImGui::GetWindowDrawList()->AddCircle(p, 14, IM_COL32(255, 210, 60, 255), 0, 3.0f);
-                ImGui::GetWindowDrawList()->AddCircleFilled(p, 3, IM_COL32(255, 210, 60, 255));
+                ImGui::GetWindowDrawList()->AddCircle(p, 14, Col(kCopper), 0, 3.0f);
+                ImGui::GetWindowDrawList()->AddCircleFilled(p, 3, Col(kCopper));
             }
         }
         if (ImGui::IsItemHovered()) {
@@ -1331,99 +1349,727 @@ void DrawModel(Tool* t) {
     ImGui::EndGroup();
 }
 
-void Build(Tool* t, f32 w, f32 h) {
-    ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(ImVec2(w, h));
-    ImGui::Begin("modtool", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
-                 ImGuiWindowFlags_NoBringToFrontOnFocus);
-    const char* src = PortDiscIsOpen() ? "disc image" : gPortOptions.dataDir ? gPortOptions.dataDir : "no game data";
-    ImGui::Text("Monster Lab mod tool");
-    ImGui::SameLine();
-    ImGui::TextDisabled("  source: %s%s   (read only: changes are saved as a mod)", src, gPortOptions.noMods ? ", mods off" : "");
-    if (t->doc) {
-        ImGui::SameLine();
-        ImGui::TextDisabled("   %s  from %s, %u bytes", t->doc->path.c_str(), t->doc->from.c_str(), (u32)t->doc->raw.size());
-    }
-    if (!t->status.empty()) ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.4f, 1.0f), "%s", t->status.c_str());
-    if (ImGui::Button(t->partEditor ? "Back to the files" : "Edit parts")) {
-        t->partEditor = !t->partEditor;
-        if (t->partEditor) MtPartEditorReset();             // read the patch files as they are now
-    }
-    ImGui::Separator();
-    if (t->partEditor) {
-        MtPartEditorDraw();
-        ImGui::End();
-        return;
-    }
-    f32 avail = ImGui::GetContentRegionAvail().y;
+// ---------------------------------------------------------------------------------------- the shell
+// What the tool's window is made of (docs/ui-style.md): a menu bar, a top bar with the four workspaces and the mod
+// that is worked on, the workspace, a status bar.
+const char* const kWsNames[WS_COUNT] = {"Start", "Files", "Levels", "Parts"};
+const int kWsIcons[WS_COUNT] = {ICON_HOME, ICON_FILE, ICON_LEVELS, ICON_PARTS};
+const char* const kWsTips[WS_COUNT] = {
+    "Where to begin: make a mod, change something, try it in the game, share it.",
+    "Every file of your disc: tables, text, textures, models, down to the bytes.",
+    "The level editor: move, copy and remove things in a room, its lights and places.",
+    "The part editor: names, strength, attacks, icons and models of monster parts."};
 
-    ImGui::BeginChild("files", ImVec2(250, avail), ImGuiChildFlags_Borders);
-    static char filt[64];
-    ImGui::SetNextItemWidth(-1);
-    ImGui::InputTextWithHint("##filter", "filter files", filt, sizeof(filt));
-    for (const std::string& f : t->files) {
-        if (filt[0] && !strstr(Lower(f).c_str(), Lower(filt).c_str())) continue;
-        const char* name = strrchr(f.c_str(), '/');
-        if (ImGui::Selectable(name ? name + 1 : f.c_str(), t->doc && t->doc->path == f)) OpenDoc(t, f);
-    }
-    ImGui::EndChild();
-    ImGui::SameLine();
+enum { FK_DATA, FK_LEVEL, FK_PART };
+int FileKind(const std::string& f) {
+    if (f.size() > 5 && !_stricmp(f.c_str() + f.size() - 5, ".part")) return FK_PART;
+    const char* slash = strrchr(f.c_str(), '/');
+    const char* name = slash ? slash + 1 : f.c_str();
+    if (!_strnicmp(name, "global_binary", 13) || !_strnicmp(name, "shared_", 7) || !_strnicmp(name, "catalog", 7)) return FK_DATA;
+    return FK_LEVEL;
+}
+// A packed copy ("...C.sir") of a level that is listed too: the game reads either, the tool opens the plain one.
+bool PackedTwin(const Tool* t, const std::string& f) {
+    if (f.size() < 6 || _stricmp(f.c_str() + f.size() - 5, "c.sir")) return false;
+    const std::string plain = f.substr(0, f.size() - 5) + ".sir";
+    for (const std::string& o : t->files) if (!_stricmp(o.c_str(), plain.c_str())) return true;
+    return false;
+}
+const char* FileHint(const std::string& f) {
+    static const struct { const char* part; const char* hint; } k[] = {
+        {"global_binary", "The game's tables (parts, attacks, prices...), every line of text, the menus' pictures."},
+        {"shared_parts", "The models of every monster part, with their animations."},
+        {"shared_texture", "Pictures used everywhere: part icons, items, effects."},
+        {"shared_ui", "The pictures of the menus and the HUD."},
+        {"shared_voice", "Voices."},
+        {"catalog", "The list of the disc's files."},
+        {"_arena", "A battle arena."}, {"_level", "A map you walk on."}, {"castle_", "A room of the castle (a minigame or a lab)."},
+        {".part", "A part model a mod adds. It is opened again when the file changes."}};
+    for (const auto& e : k) if (f.find(e.part) != std::string::npos) return e.hint;
+    return "A file of your disc.";
+}
 
-    ImGui::BeginChild("tree", ImVec2(w * 0.22f, avail), ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeX);
-    if (t->doc) DrawTree(t, 0);
-    else ImGui::TextDisabled("Pick a file on the left.");
-    ImGui::EndChild();
-    ImGui::SameLine();
+void GoTo(Tool* t, int ws) {
+    if (ws == WS_PARTS && t->ws != WS_PARTS && !MtPartEditorDirty()) MtPartEditorReset();   // read the patch files as they are now
+    t->ws = ws;
+}
 
-    ImGui::BeginChild("details", ImVec2(0, avail));
-    if (t->doc) {
-        const Node& n = t->doc->nodes[t->sel];
-        std::vector<Field> fields;
-        NodeFields(t, &fields);
-        BOOL list = n.kind == K_TABLE || n.kind == K_STRINGS, tex = n.kind == K_TEX || n.kind == K_STEX;
-        if (t->doc->part || (n.kind == K_SECTION && t->doc->zones && t->doc->secs[n.a].type >= 0)) {
-            ImGui::BeginChild("model", ImVec2(0, ImGui::GetContentRegionAvail().y * 0.62f), ImGuiChildFlags_Borders);
-            DrawModel(t);
-            ImGui::EndChild();
-        }
-        BOOL gallery = FALSE;
-        for (int k : n.kids) gallery |= t->doc->nodes[k].kind == K_TEX || t->doc->nodes[k].kind == K_STEX;
-        if (gallery) {
-            ImGui::BeginChild("gallery", ImVec2(0, ImGui::GetContentRegionAvail().y * 0.7f), ImGuiChildFlags_Borders);
-            DrawGallery(t);
-            ImGui::EndChild();
-        }
-        f32 top = ImGui::GetContentRegionAvail().y;
-        if (list || tex) {
-            ImGui::BeginChild("list", ImVec2(0, top * (tex ? 0.55f : 0.38f)), ImGuiChildFlags_Borders);
-            if (tex) DrawTexture(t);
-            else DrawList(t);
-            ImGui::EndChild();
-        }
-        ImGui::BeginChild("fields", ImVec2(ImGui::GetContentRegionAvail().x - 560, 0), ImGuiChildFlags_Borders);
-        ImGui::TextDisabled("%s", n.label.c_str());
-        t->hover = -1;
-        if (!fields.empty() && ImGui::BeginTable("fields", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable)) {
-            ImGui::TableSetupColumn("field");
-            ImGui::TableSetupColumn("type");
-            ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch);
-            ImGui::TableSetupColumn("offset");
-            ImGui::TableHeadersRow();
-            for (size_t i = 0; i < fields.size(); i++) {
-                const Field& fd = fields[i];
-                ImGui::TableNextRow();
-                ImGui::TableNextColumn();
-                if (fd.size) {
-                    ImGui::Selectable(fd.name.c_str(), false, ImGuiSelectableFlags_SpanAllColumns);
-                    if (ImGui::IsItemHovered()) t->hover = (int)i;
-                } else ImGui::TextDisabled("%s", fd.name.c_str());
-                ImGui::TableNextColumn(); ImGui::TextDisabled("%s", fd.type.c_str());
-                ImGui::TableNextColumn(); ImGui::TextUnformatted(fd.value.c_str());
-                ImGui::TableNextColumn(); if (fd.size) ImGui::TextDisabled("%08X", fd.off);
+bool IsZone(const Doc* d, const Node& n) {
+    return d->zones && n.kind == K_SECTION && n.a >= 0 && n.a < (int)d->secs.size() && d->secs[n.a].type >= 0;
+}
+
+// The first zone of a level file: what the level editor shows.
+void SelectFirstZone(Tool* t) {
+    const Doc* d = t->doc;
+    if (!d) return;
+    for (size_t i = 0; i < d->nodes.size(); i++)
+        if (IsZone(d, d->nodes[i])) { t->sel = (int)i; t->row = -1; t->openFrames = 2; return; }
+}
+
+void OpenAndShow(Tool* t, const std::string& path, const char* select) {
+    OpenDoc(t, path);
+    if (!t->doc) return;
+    if (select) Select(t, select);
+    t->ws = WS_FILES;
+}
+
+// ---- what the mods folder holds, for the start page and the "working on" list
+struct ModInfo { std::string name, title; int models = 0, patches = 0, levels = 0, textures = 0; bool strings = false, files = false; };
+std::vector<ModInfo> sMods;
+int sModsAge = 0;
+
+int CountFiles(const std::string& pattern) {
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pattern.c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    int n = 0;
+    do { if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) n++; } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    return n;
+}
+
+void ScanMods(void) {
+    sMods.clear();
+    sModsAge = 0;
+    const std::string mods = PortModsDir();
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA((mods + "\\*").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.') continue;
+        ModInfo m;
+        m.name = m.title = fd.cFileName;
+        const std::string dir = mods + "\\" + m.name;
+        if (FILE* f = fopen((dir + "\\mod.ini").c_str(), "rb")) {
+            char line[256];
+            while (fgets(line, sizeof(line), f)) {
+                char* p = line;
+                while (*p == ' ' || *p == '\t') p++;
+                if (_strnicmp(p, "name", 4)) continue;
+                p += 4;
+                while (*p == ' ' || *p == '\t') p++;
+                if (*p != '=') continue;
+                p++;
+                while (*p == ' ' || *p == '\t') p++;
+                char* e = p + strlen(p);
+                while (e > p && (e[-1] == '\n' || e[-1] == '\r' || e[-1] == ' ')) *--e = 0;
+                if (*p) m.title = p;
+                break;
             }
+            fclose(f);
+        }
+        m.patches = CountFiles(dir + "\\patches\\*.json");
+        m.models = CountFiles(dir + "\\parts\\*.part");
+        m.levels = CountFiles(dir + "\\levels\\*.json");
+        m.textures = CountFiles(dir + "\\textures\\*.png") + CountFiles(dir + "\\textures\\*.dds");
+        m.strings = GetFileAttributesA((dir + "\\data\\strings.json").c_str()) != INVALID_FILE_ATTRIBUTES;
+        m.files = GetFileAttributesA((dir + "\\files").c_str()) != INVALID_FILE_ATTRIBUTES;
+        sMods.push_back(m);
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+}
+
+std::string ModHolds(const ModInfo& m) {
+    std::string s;
+    auto add = [&](int n, const char* one, const char* many) {
+        if (!n) return;
+        if (!s.empty()) s += "  \xC2\xB7  ";
+        s += std::to_string(n) + " " + (n == 1 ? one : many);
+    };
+    add(m.patches, "data patch", "data patches");
+    add(m.models, "part model", "part models");
+    add(m.levels, "level", "levels");
+    add(m.textures, "texture", "textures");
+    if (m.strings) s += s.empty() ? "text" : "  \xC2\xB7  text";
+    if (m.files) s += s.empty() ? "game files" : "  \xC2\xB7  game files";
+    return s.empty() ? "empty so far" : s;
+}
+
+std::string ExeDir(void) {
+    char exe[MAX_PATH];
+    DWORD n = GetModuleFileNameA(NULL, exe, MAX_PATH);
+    char* slash = n && n < MAX_PATH ? strrchr(exe, '\\') : NULL;
+    if (!slash) return ".";
+    *slash = 0;
+    return exe;
+}
+
+bool Unsaved(void) { return MtPartEditorDirty() || MtLevelDirty(); }
+
+// Starts monsterlab.exe next to the tool: the game itself (it reads the mods folder and takes up every save from
+// here: hot reload, docs/modding.md), or its launcher on the Mods page.
+void StartGame(Tool* t, bool launcher) {
+    const std::string dir = ExeDir(), exe = dir + "\\monsterlab.exe";
+    if (GetFileAttributesA(exe.c_str()) == INVALID_FILE_ATTRIBUTES) { t->status = "Cannot find monsterlab.exe next to the mod tool."; return; }
+    if (!t->wnd) return;                                     // headless pictures start nothing
+    if (gPortOptions.dataDir && !getenv("MONSTERLAB_DATA")) SetEnvironmentVariableA("MONSTERLAB_DATA", gPortOptions.dataDir);   // the same disc
+    SetEnvironmentVariableA("MONSTERLAB_LAUNCHER_TAB", launcher ? "mods" : NULL);
+    std::string line = "\"" + exe + "\" " + (launcher ? "--launcher" : "--no-launcher");
+    STARTUPINFOA si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessA(exe.c_str(), &line[0], NULL, NULL, FALSE, 0, NULL, dir.c_str(), &si, &pi)) { t->status = "The game could not be started."; return; }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    t->status = launcher ? "The launcher is starting: switch your mod on there." : "The game is starting. Leave it open: what you save here shows in it at once.";
+}
+
+void OpenFolderOf(const std::string& dir) { ShellExecuteA(NULL, "open", dir.c_str(), NULL, NULL, SW_SHOWNORMAL); }
+
+void OpenFileDialog(Tool* t) {
+    char path[MAX_PATH] = "";
+    OPENFILENAMEA of = {};
+    of.lStructSize = sizeof(of);
+    of.hwndOwner = t->wnd;
+    of.lpstrFilter = "Game and mod files (*.sir, *.part)\0*.sir;*.part\0All files\0*.*\0";
+    of.lpstrFile = path;
+    of.nMaxFile = MAX_PATH;
+    of.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+    if (t->wnd && GetOpenFileNameA(&of)) OpenAndShow(t, path, NULL);
+}
+
+void SaveChanges(Tool* t) {
+    if (t->ws == WS_PARTS && MtPartEditorDirty()) MtPartEditorSave();
+    else if (MtLevelDirty()) MtLevelSave();
+    else if (MtPartEditorDirty()) MtPartEditorSave();
+}
+
+void Package(Tool* t) {
+    std::string why;
+    if (Unsaved()) { t->status = "Save or revert your changes first."; return; }
+    const std::string zip = MtPackageMod(MtActiveMod(), t->exportDir, &why);
+    if (zip.empty()) { t->status = why; return; }
+    t->status = "Packaged: " + zip + why;
+    if (t->wnd) ShellExecuteA(NULL, "open", "explorer.exe", ("/select,\"" + zip + "\"").c_str(), NULL, SW_SHOWNORMAL);
+}
+
+// ---- dialogs
+enum { DLG_NONE, DLG_NEWMOD, DLG_KEYS, DLG_ABOUT };
+const char* const kDlgNames[] = {"", "New mod", "Keyboard shortcuts", "About the mod tool"};
+
+void KeyRow(const char* keys, const char* what) {
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn(); KeyCap(keys);
+    ImGui::TableNextColumn(); ImGui::TextUnformatted(what);
+}
+
+void Dialogs(Tool* t) {
+    if (t->dialogOpen) { ImGui::OpenPopup(kDlgNames[t->dialogOpen]); t->dialogOpen = DLG_NONE; }
+    const ImVec2 mid = ImGui::GetMainViewport()->GetCenter();
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(22, 18));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1);
+    ImGui::PushStyleColor(ImGuiCol_PopupBg, kPanel);
+    const ImGuiWindowFlags fl = ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove;
+
+    ImGui::SetNextWindowPos(mid, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    if (ImGui::BeginPopupModal(kDlgNames[DLG_NEWMOD], NULL, fl)) {
+        static char name[64], title[80], author[64], about[200];
+        static int cat = 0;
+        static std::string why;
+        ImGui::Dummy(ImVec2(540, 0));
+        Wrapped(kDim, "A mod is a folder in the mods folder. Everything you change in this tool is saved into it; your disc is never changed.");
+        ImGui::Spacing();
+        ImGui::PushItemWidth(360);
+        if (ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();
+        ImGui::InputTextWithHint("Folder name", "MyFirstMod", name, sizeof(name));
+        Tip("The folder's name identifies the mod. Letters, digits, spaces, _ and -.");
+        ImGui::InputTextWithHint("Shown as", "the name players see (optional)", title, sizeof(title));
+        ImGui::InputTextWithHint("Author", "you (optional)", author, sizeof(author));
+        ImGui::InputTextWithHint("About", "one line on what it does (optional)", about, sizeof(about));
+        ImGui::Combo("Category", &cat, kPortModCategoryNames, PORT_MODCAT_COUNT);
+        Tip("The launcher shows the category's icon and can list one category only. You can change it later in mod.ini.");
+        ImGui::PopItemWidth();
+        if (!why.empty()) ImGui::TextColored(kCopper, "%s", why.c_str());
+        ImGui::Spacing();
+        const bool enter = ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
+        ImGui::BeginDisabled(!name[0]);
+        if (GreenButton("Create the mod", ImVec2(170, 0)) || (enter && name[0])) {
+            if (Unsaved()) why = "Save or revert your changes first.";
+            else if (MtNewMod(name, title, author, about, kPortModCategoryNames[cat], &why)) {
+                MtSetActiveMod(name);
+                ScanMods();
+                t->status = std::string("Made the mod ") + name + ". What you change now is saved into it.";
+                name[0] = title[0] = author[0] = about[0] = 0;
+                why.clear();
+                ImGui::CloseCurrentPopup();
+            }
+        }
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel", ImVec2(100, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) { why.clear(); ImGui::CloseCurrentPopup(); }
+        ImGui::EndPopup();
+    }
+
+    ImGui::SetNextWindowPos(mid, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    if (ImGui::BeginPopupModal(kDlgNames[DLG_KEYS], NULL, fl)) {
+        if (ImGui::BeginTable("keys", 2, ImGuiTableFlags_SizingFixedFit)) {
+            KeyRow("Ctrl+1 ... 4", "Start, Files, Levels, Parts");
+            KeyRow("Ctrl+N", "New mod");
+            KeyRow("Ctrl+O", "Open a .sir or .part file");
+            KeyRow("Ctrl+S", "Save what you changed into the mod");
+            KeyRow("Ctrl+F", "Type in the filter of the list");
+            KeyRow("F5", "Test in the game: start it (a running game takes up every save by itself)");
+            KeyRow("Ctrl+P", "Package the mod as a zip");
+            KeyRow("Ctrl+R", "Read the disc's file list and the mods folder again");
+            KeyRow("Ctrl+B", "Show or hide the bytes of the file");
+            KeyRow("F1", "This list");
+            KeyRow("Mouse", "In a 3D view: drag to turn, wheel to zoom, R to reset the view");
             ImGui::EndTable();
         }
+        ImGui::Spacing();
+        if (ImGui::Button("Close", ImVec2(100, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+
+    ImGui::SetNextWindowPos(mid, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    if (ImGui::BeginPopupModal(kDlgNames[DLG_ABOUT], NULL, fl)) {
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        ImGui::Dummy(ImVec2(500, 84));
+        DrawLogo(ImGui::GetWindowDrawList(), ImVec2(p.x, p.y + 4), 0.4f, "M O D   T O O L");
+        Wrapped(kText, "Looks into the files of your own Monster Lab disc and saves what you change as a mod. It never writes to the disc, "
+                       "and a mod should hold only what you made or changed.");
+        Wrapped(kDim, "The guide is docs\\modding.md; how the tool is built is in docs\\concepts\\mod-tools.md.");
+        ImGui::Spacing();
+        if (ImGui::Button("Close", ImVec2(100, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar(3);
+}
+
+// ---- the menu bar
+void MenuBar(Tool* t) {
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10, 8));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(14, 7));
+    if (ImGui::BeginMenuBar()) {
+        const std::string mod = MtActiveMod();
+        if (ImGui::BeginMenu("File")) {
+            if (ImGui::MenuItem("New mod...", "Ctrl+N")) t->dialogOpen = DLG_NEWMOD;
+            if (ImGui::MenuItem("Open a file...", "Ctrl+O")) OpenFileDialog(t);
+            if (ImGui::MenuItem("Save", "Ctrl+S", false, Unsaved())) SaveChanges(t);
+            ImGui::Separator();
+            if (ImGui::MenuItem("Open the mods folder")) OpenFolderOf(PortModsDir());
+            if (ImGui::MenuItem("Open the export folder")) { CreateDirectoryA(t->exportDir, NULL); OpenFolderOf(t->exportDir); }
+            ImGui::Separator();
+            if (ImGui::MenuItem("Quit", "Alt+F4")) t->quit = TRUE;
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("View")) {
+            for (int w = 0; w < WS_COUNT; w++) {
+                char keys[8];
+                snprintf(keys, sizeof(keys), "Ctrl+%d", w + 1);
+                if (ImGui::MenuItem(kWsNames[w], keys, t->ws == w)) GoTo(t, w);
+            }
+            ImGui::Separator();
+            ImGui::MenuItem("Bytes of the file", "Ctrl+B", &t->showHex);
+            if (ImGui::MenuItem("Read the folders again", "Ctrl+R")) { ListFiles(t); ScanMods(); }
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Mod")) {
+            if (ImGui::BeginMenu("Work on")) {
+                if (sMods.empty()) ImGui::MenuItem("(no mods yet)", NULL, false, false);
+                for (const ModInfo& m : sMods)
+                    if (ImGui::MenuItem(m.name.c_str(), NULL, m.name == mod, !Unsaved() || m.name == mod)) MtSetActiveMod(m.name);
+                ImGui::EndMenu();
+            }
+            if (ImGui::MenuItem("New mod...", "Ctrl+N")) t->dialogOpen = DLG_NEWMOD;
+            ImGui::Separator();
+            if (ImGui::MenuItem("Test in the game", "F5")) StartGame(t, false);
+            if (ImGui::MenuItem("Show in the launcher")) StartGame(t, true);
+            if (ImGui::MenuItem("Package as a zip", "Ctrl+P", false, !mod.empty())) Package(t);
+            ImGui::Separator();
+            if (ImGui::MenuItem("Open its folder", NULL, false, !mod.empty())) OpenFolderOf(std::string(PortModsDir()) + "\\" + mod);
+            if (ImGui::MenuItem("Edit its mod.ini", NULL, false, !mod.empty()))
+                ShellExecuteA(NULL, "open", "notepad.exe", ("\"" + std::string(PortModsDir()) + "\\" + mod + "\\mod.ini\"").c_str(), NULL, SW_SHOWNORMAL);
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Help")) {
+            if (ImGui::MenuItem("Getting started", "Ctrl+1")) GoTo(t, WS_START);
+            if (ImGui::MenuItem("Keyboard shortcuts", "F1")) t->dialogOpen = DLG_KEYS;
+            if (ImGui::MenuItem("About")) t->dialogOpen = DLG_ABOUT;
+            ImGui::EndMenu();
+        }
+        ImGui::EndMenuBar();
+    }
+    ImGui::PopStyleVar(2);
+}
+
+// ---- the top bar: the tool's name, the workspaces, the mod that is worked on, Test in game
+const f32 kTopH = 58, kStatusH = 30;
+
+void ModCombo(Tool* t, f32 width) {
+    const std::string mod = MtActiveMod();
+    const bool locked = Unsaved();
+    ImGui::SetNextItemWidth(width);
+    ImGui::BeginDisabled(locked);
+    if (ImGui::BeginCombo("##activemod", mod.empty() ? "pick or make a mod" : mod.c_str())) {
+        for (const ModInfo& m : sMods) {
+            ImGui::PushID(m.name.c_str());
+            if (ImGui::Selectable(m.name.c_str(), m.name == mod)) MtSetActiveMod(m.name);
+            ImGui::PopID();
+        }
+        if (sMods.empty()) ImGui::TextDisabled("No mods yet.");
+        ImGui::Separator();
+        if (ImGui::Selectable("New mod...")) t->dialogOpen = DLG_NEWMOD;
+        ImGui::EndCombo();
+    }
+    ImGui::EndDisabled();
+    Tip(locked ? "You have changes that are not saved. Save or revert them before you switch to another mod."
+               : "The mod you are working on. Everything you change is saved into its folder.");
+}
+
+// A green button with the spark: start the game to try the mod.
+void TestButton(Tool* t, const char* id, f32 width) {
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    const f32 fh = ImGui::GetFrameHeight();
+    if (GreenButton(id, ImVec2(width, fh))) StartGame(t, false);
+    Tip("Starts the game with your mods. Leave it running: every time you save here, it takes the change up within a second "
+        "(\"Mods reloaded\"). A level changes the next time the game loads it.", "F5");
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const f32 tw = ThBold()->CalcTextSizeA(17, FLT_MAX, 0, "Test in game").x, x = p.x + (width - tw - 22) * 0.5f;
+    DrawIcon(dl, ICON_BOLT, ImVec2(x + 8, p.y + fh * 0.5f), 16, Col(kBg));
+    dl->AddText(ThBold(), 17, ImVec2(x + 22, p.y + (fh - 17) * 0.5f - 1), Col(kBg), "Test in game");
+}
+
+void TopBar(Tool* t, f32 w) {
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 o = ImGui::GetCursorScreenPos();
+    dl->AddRectFilled(ImVec2(0, o.y), ImVec2(w, o.y + kTopH), Col(kSide));
+    dl->AddLine(ImVec2(0, o.y + kTopH), ImVec2(w, o.y + kTopH), Col(kBorder));
+    DrawFlask(dl, ImVec2(32, o.y + 35), 15, t->cam.time);
+    dl->AddText(ThBold(), 19, ImVec2(60, o.y + 10), Col(kText), "MONSTER");
+    const f32 mw = ThBold()->CalcTextSizeA(19, FLT_MAX, 0, "MONSTER ").x;
+    dl->AddText(ThBold(), 19, ImVec2(60 + mw, o.y + 10), Col(kGreen), "LAB");
+    dl->AddText(ThRegular(), 12, ImVec2(61, o.y + 33), Col(kDim), "M O D   T O O L");
+    f32 x = 226;
+    for (int ws = 0; ws < WS_COUNT; ws++) {
+        const f32 tw = ThBold()->CalcTextSizeA(17, FLT_MAX, 0, kWsNames[ws]).x, bw = tw + 56;
+        ImGui::SetCursorScreenPos(ImVec2(x, o.y + 9));
+        ImGui::PushID(ws);
+        if (ImGui::InvisibleButton("ws", ImVec2(bw, 40))) GoTo(t, ws);
+        const bool hov = ImGui::IsItemHovered(), sel = t->ws == ws;
+        char keys[8];
+        snprintf(keys, sizeof(keys), "Ctrl+%d", ws + 1);
+        Tip(kWsTips[ws], keys);
+        ImGui::PopID();
+        if (sel || hov) dl->AddRectFilled(ImVec2(x, o.y + 9), ImVec2(x + bw, o.y + 49), Col(sel ? LCOL(30, 42, 34, 1) : kPanel), 8);
+        if (sel) dl->AddRectFilled(ImVec2(x + 14, o.y + kTopH - 3), ImVec2(x + bw - 14, o.y + kTopH), Col(kGreen), 2);
+        DrawIcon(dl, kWsIcons[ws], ImVec2(x + 24, o.y + 29), 18, Col(sel ? kGreen : kDim));
+        dl->AddText(ThBold(), 17, ImVec2(x + 42, o.y + 18), Col(sel ? kText : kDim), kWsNames[ws]);
+        x += bw + 6;
+    }
+    // right: the mod, test, help
+    const f32 fh = ImGui::GetFrameHeight(), by = o.y + (kTopH - fh) * 0.5f;
+    const f32 testW = 150, comboW = 210;
+    f32 rx = w - 14 - fh;
+    ImGui::SetCursorScreenPos(ImVec2(rx - 8, by));
+    if (IconButton("help", ICON_HELP, NULL, NULL, Col(kDim))) t->dialogOpen = DLG_KEYS;
+    Tip("Keyboard shortcuts.", "F1");
+    rx -= testW + 16;
+    ImGui::SetCursorScreenPos(ImVec2(rx, by));
+    TestButton(t, "##test", testW);
+    rx -= fh + 16;
+    ImGui::SetCursorScreenPos(ImVec2(rx, by));
+    if (IconButton("new", ICON_PLUS, NULL, NULL, Col(kGreen))) t->dialogOpen = DLG_NEWMOD;
+    Tip("Make a new mod.", "Ctrl+N");
+    rx -= comboW + 6;
+    ImGui::SetCursorScreenPos(ImVec2(rx, by));
+    ModCombo(t, comboW);
+    const char* lab = Unsaved() ? "Working on (not saved)" : "Working on";
+    const f32 lw = ImGui::CalcTextSize(lab).x;
+    if (rx - lw - 10 > x + 8) dl->AddText(ImVec2(rx - lw - 10, by + ImGui::GetStyle().FramePadding.y), Col(Unsaved() ? kCopper : kDim), lab);
+    ImGui::SetCursorScreenPos(ImVec2(o.x, o.y + kTopH + 1));
+}
+
+void StatusBar(Tool* t, f32 w, f32 h) {
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const f32 y = h - kStatusH;
+    dl->AddRectFilled(ImVec2(0, y), ImVec2(w, h), Col(kSide));
+    dl->AddLine(ImVec2(0, y), ImVec2(w, y), Col(kBorder));
+    const char* src = PortDiscIsOpen() ? "disc image" : gPortOptions.dataDir ? gPortOptions.dataDir : "no game data";
+    char right[MAX_PATH + 96];
+    snprintf(right, sizeof(right), "Your disc is only read: %s%s", src, gPortOptions.noMods ? "  (mods off)" : "");
+    const f32 rw = ImGui::CalcTextSize(right).x;
+    dl->AddText(ImVec2(w - rw - 14, y + 5), Col(kDim), right);
+    dl->PushClipRect(ImVec2(0, y), ImVec2(w - rw - 40, h), true);
+    if (!t->status.empty()) {
+        const std::string& s = t->status;
+        const bool bad = s.find("annot") != std::string::npos || s.find("could not") != std::string::npos || s.find("not valid") != std::string::npos ||
+                         s.find("first") != std::string::npos;
+        DrawIcon(dl, bad ? ICON_WARN : ICON_BOLT, ImVec2(22, y + kStatusH * 0.5f), 14, Col(bad ? kCopper : kViolet));
+        dl->AddText(ImVec2(38, y + 5), Col(bad ? kCopper : kText), s.c_str());
+    } else if (t->doc && t->ws != WS_START && t->ws != WS_PARTS) {
+        char line[MAX_PATH + 96];
+        snprintf(line, sizeof(line), "%s   from %s, %u bytes", t->doc->path.c_str(), t->doc->from.c_str(), (u32)t->doc->raw.size());
+        dl->AddText(ImVec2(14, y + 5), Col(kDim), line);
+    } else dl->AddText(ImVec2(14, y + 5), Col(kDim), "F1: keyboard shortcuts");
+    dl->PopClipRect();
+}
+
+// ---- the start page
+void StepCard(int n, const char* title, const char* text, bool done) {
+    ImGui::PushID(n);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18, 14));
+    ImGui::BeginChild("step", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding);
+    ImGui::PopStyleVar();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 p = ImGui::GetCursorScreenPos();
+    dl->AddCircleFilled(ImVec2(p.x + 15, p.y + 15), 15, Col(done ? kGreen : kPanel2));
+    dl->AddCircle(ImVec2(p.x + 15, p.y + 15), 15, Col(done ? kGreen : kBorder));
+    char num[2] = {(char)('0' + n), 0};
+    const f32 nw = ThBold()->CalcTextSizeA(18, FLT_MAX, 0, num).x;
+    dl->AddText(ThBold(), 18, ImVec2(p.x + 15 - nw * 0.5f, p.y + 4), Col(done ? kBg : kText), num);
+    ImGui::SetCursorScreenPos(ImVec2(p.x + 46, p.y));
+    ImGui::BeginGroup();
+    ImGui::PushFont(ThBold(), 19);
+    ImGui::TextUnformatted(title);
+    ImGui::PopFont();
+    Wrapped(kDim, text);
+    ImGui::Spacing();
+}
+void EndStepCard(void) { ImGui::EndGroup(); ImGui::EndChild(); ImGui::PopID(); ImGui::Spacing(); }
+
+void StartPage(Tool* t, f32 w, f32 h) {
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 o = ImGui::GetCursorScreenPos();
+    ThBackdrop(dl, ImVec2(0, o.y), ImVec2(w, h - kStatusH));
+    const std::string mod = MtActiveMod();
+    const f32 pad = 36, rightW = 400, bodyH = h - kStatusH - o.y - 40;
+    ImGui::SetCursorScreenPos(ImVec2(pad, o.y + 22));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+    ImGui::BeginChild("startleft", ImVec2(w - rightW - pad * 3, bodyH));
+    ImGui::PopStyleColor();
+    ImGui::PushFont(ThBold(), 28);
+    ImGui::TextUnformatted("What are you making today?");
+    ImGui::PopFont();
+    Wrapped(kDim, "A mod changes the game without touching your disc. Four steps:");
+    ImGui::Spacing();
+
+    StepCard(1, "Pick your mod, or make a new one", mod.empty() ? "Everything you change is saved into one mod's folder." :
+             "Everything you change is saved into this mod's folder.", !mod.empty());
+    ImGui::PushID("start");
+    ModCombo(t, 260);
+    ImGui::PopID();
+    ImGui::SameLine();
+    if (IconButton("newmod", ICON_PLUS, "New mod...", NULL, Col(kGreen))) t->dialogOpen = DLG_NEWMOD;
+    Tip("Asks for a name and makes the folder with its mod.ini.", "Ctrl+N");
+    EndStepCard();
+
+    StepCard(2, "Change something", "Pick what to work on. Look around freely: nothing is saved until you press Save.", false);
+    if (IconButton("parts", ICON_PARTS, "Monster parts", NULL, Col(kGreen))) GoTo(t, WS_PARTS);
+    Tip("Names, strength, health, attacks, icons and models of the game's 186 parts and of the parts mods add.", "Ctrl+4");
+    ImGui::SameLine();
+    if (IconButton("levels", ICON_LEVELS, "Levels", NULL, Col(kBlue))) GoTo(t, WS_LEVELS);
+    Tip("Move, turn, scale, copy and remove things in a room or on a map; its lights and places.", "Ctrl+3");
+    ImGui::SameLine();
+    if (IconButton("tables", ICON_TABLE, "Tables and text", NULL, Col(kCopper))) OpenAndShow(t, "streams/global_binary.sir", "game database");
+    Tip("The game's database: every table of numbers and every line of text, in global_binary.sir.");
+    ImGui::SameLine();
+    if (IconButton("textures", ICON_TEXTURES, "Textures", NULL, Col(LCOL(240, 120, 170, 1)))) OpenAndShow(t, "streams/shared_texture.sir", "section 0");
+    Tip("Look at the game's pictures and export one as a PNG. Paint over it and put it in your mod's textures folder under the same name.");
+    EndStepCard();
+
+    StepCard(3, "Try it in the running game", "Start the game once and leave it open. Each time you save here, it reads your mod again within a second and "
+             "shows \"Mods reloaded\": part stats, text, textures and models change at once, a level the next time it is loaded.", false);
+    TestButton(t, "##test2", 170);
+    EndStepCard();
+
+    StepCard(4, "Switch it on and share it", "A new mod is on by itself. The launcher's Mods page switches mods on and off and sets their order. "
+             "A zip of the folder is all another player needs.", false);
+    if (IconButton("launcher", ICON_MODS, "Show in the launcher")) StartGame(t, true);
+    Tip("Opens the launcher on its Mods page.");
+    ImGui::SameLine();
+    ImGui::BeginDisabled(mod.empty());
+    if (IconButton("zip", ICON_BOX, "Package as a zip")) Package(t);
+    Tip("Writes <mod>.zip into the export folder. Share only what you made, never the game's own files.", "Ctrl+P");
+    ImGui::SameLine();
+    if (IconButton("folder", ICON_FOLDER, "Open its folder")) OpenFolderOf(std::string(PortModsDir()) + "\\" + mod);
+    Tip("The mod's folder: mod.ini, patches, textures, levels, parts.");
+    ImGui::EndDisabled();
+    EndStepCard();
+    ImGui::EndChild();
+
+    // right: the mods there are, and the keys
+    ImGui::SetCursorScreenPos(ImVec2(w - rightW - pad, o.y + 22));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16, 14));
+    ImGui::BeginChild("startright", ImVec2(rightW, bodyH), ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding);
+    ImGui::PopStyleVar();
+    ImGui::PushFont(ThBold(), 19);
+    ImGui::TextUnformatted("Your mods");
+    ImGui::PopFont();
+    ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::GetFrameHeight() - 4);
+    if (IconButton("modsdir", ICON_FOLDER, NULL)) OpenFolderOf(PortModsDir());
+    Tip(PortModsDir());
+    if (sMods.empty()) {
+        ImGui::Spacing();
+        Wrapped(kDim, "None yet. Press New mod to make your first one, or put a mod's folder into the mods folder.");
+    }
+    for (const ModInfo& m : sMods) {
+        ImGui::PushID(m.name.c_str());
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        const f32 rw = ImGui::GetContentRegionAvail().x;
+        const bool sel = m.name == mod;
+        ImGui::BeginDisabled(Unsaved() && !sel);
+        if (ImGui::InvisibleButton("mod", ImVec2(rw, 48))) MtSetActiveMod(m.name);
+        ImGui::EndDisabled();
+        const bool hov = ImGui::IsItemHovered();
+        Tip(sel ? "The mod you are working on." : "Click to work on this mod.");
+        ImDrawList* cdl = ImGui::GetWindowDrawList();
+        if (sel || hov) cdl->AddRectFilled(p, ImVec2(p.x + rw, p.y + 48), Col(sel ? LCOL(30, 42, 34, 1) : kPanel2), 6);
+        if (sel) cdl->AddRectFilled(ImVec2(p.x, p.y + 10), ImVec2(p.x + 3, p.y + 38), Col(kGreen), 2);
+        cdl->PushClipRect(p, ImVec2(p.x + rw - 6, p.y + 48), true);
+        cdl->AddText(ThBold(), 17, ImVec2(p.x + 14, p.y + 5), Col(sel ? kText : LCOL(200, 210, 204, 1)), m.title.c_str());
+        cdl->AddText(ThRegular(), 14, ImVec2(p.x + 14, p.y + 27), Col(kDim), ModHolds(m).c_str());
+        cdl->PopClipRect();
+        ImGui::PopID();
+    }
+    Heading("Keys");
+    if (ImGui::BeginTable("keys", 2, ImGuiTableFlags_SizingFixedFit)) {
+        KeyRow("Ctrl+S", "Save into the mod");
+        KeyRow("F5", "Test in the game");
+        KeyRow("Ctrl+1 ... 4", "Start, Files, Levels, Parts");
+        KeyRow("F1", "Every shortcut");
+        ImGui::EndTable();
+    }
+    ImGui::EndChild();
+}
+
+// ---- the list of files, in groups
+void FileList(Tool* t, bool levelsOnly) {
+    static char filt[64];
+    ImGui::SetNextItemWidth(-1);
+    if (t->focusFilter) { ImGui::SetKeyboardFocusHere(); t->focusFilter = false; }
+    ImGui::InputTextWithHint("##filter", levelsOnly ? "filter levels" : "filter files", filt, sizeof(filt));
+    Tip("Shows only the names that hold these letters.", "Ctrl+F");
+    static const char* const kGroups[3] = {"Game data", "Levels and rooms", "Part models of mods"};
+    static const int kIcons[3] = {ICON_TABLE, ICON_LEVELS, ICON_CUBE};
+    const ImVec4 cols[3] = {kCopper, kBlue, kGreen};
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+    ImGui::BeginChild("filelist", ImVec2(0, 0));
+    ImGui::PopStyleColor();
+    int shown = 0;
+    for (int g = levelsOnly ? FK_LEVEL : FK_DATA; g <= (levelsOnly ? FK_LEVEL : FK_PART); g++) {
+        bool head = false;
+        for (const std::string& f : t->files) {
+            if (FileKind(f) != g) continue;
+            if (filt[0] && !strstr(Lower(f).c_str(), Lower(filt).c_str())) continue;
+            const bool twin = PackedTwin(t, f);
+            if (twin && levelsOnly) continue;
+            if (!head && !levelsOnly) { Heading(kGroups[g]); head = true; }
+            const char* slash = strrchr(f.c_str(), '/');
+            std::string name = slash ? slash + 1 : f;
+            if (g == FK_PART) {                              // "<mod> / file.part"
+                const size_t parts = f.rfind("/parts/");
+                const size_t modAt = parts == std::string::npos || !parts ? std::string::npos : f.rfind('/', parts - 1);
+                if (modAt != std::string::npos) name = f.substr(modAt + 1, parts - modAt - 1) + " / " + name;
+            } else if (name.size() > 4) name.erase(name.size() - 4);
+            const ImVec2 p = ImGui::GetCursorScreenPos();
+            const bool sel = t->doc && t->doc->path == f;
+            ImGui::PushID(f.c_str());
+            if (ImGui::Selectable("##f", sel)) {
+                if (MtLevelDirty() && !sel) t->status = "Save or revert your changes to the level first.";
+                else {
+                    OpenDoc(t, f);
+                    if (levelsOnly) SelectFirstZone(t);
+                }
+            }
+            Tip(twin ? "The packed copy of the same level. The tool shows the plain one." : FileHint(f));
+            ImGui::PopID();
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            DrawIcon(dl, kIcons[g], ImVec2(p.x + 11, p.y + ImGui::GetTextLineHeight() * 0.5f + 1), 13, Col(cols[g], twin ? 0.35f : sel ? 1.0f : 0.75f));
+            dl->AddText(ImVec2(p.x + 26, p.y), Col(twin ? kDim : kText, twin ? 0.6f : 1.0f), name.c_str());
+            shown++;
+        }
+    }
+    if (!shown) ImGui::TextDisabled(filt[0] ? "No file has that in its name." : "No files found on the disc.");
+    ImGui::EndChild();
+}
+
+void Crumbs(Tool* t) {
+    const Doc* d = t->doc;
+    const char* slash = strrchr(d->path.c_str(), '/');
+    ImGui::PushFont(ThBold(), 0.0f);
+    ImGui::TextUnformatted(slash ? slash + 1 : d->path.c_str());
+    ImGui::PopFont();
+    if (t->sel > 0) {
+        ImGui::SameLine(0, 8); ImGui::TextDisabled(">");
+        ImGui::SameLine(0, 8); ImGui::TextUnformatted(d->nodes[t->sel].label.c_str());
+    }
+}
+
+void FilesPage(Tool* t, f32 w, f32 avail) {
+    ImGui::BeginChild("files", ImVec2(260, avail), ImGuiChildFlags_Borders);
+    FileList(t, false);
+    ImGui::EndChild();
+    ImGui::SameLine();
+    if (!t->doc) {
+        ImGui::BeginChild("nofile", ImVec2(0, avail), ImGuiChildFlags_Borders);
+        EmptyState(ICON_FILE, "Pick a file on the left",
+                   "global_binary holds the game's tables and all its text. shared_parts has the models of the monster parts, "
+                   "shared_texture and shared_ui the pictures. The other files are levels and rooms. "
+                   "Hover over a file to see what it is. Nothing here changes your disc.");
         ImGui::EndChild();
+        return;
+    }
+    ImGui::BeginChild("tree", ImVec2(w * 0.2f, avail), ImGuiChildFlags_Borders | ImGuiChildFlags_ResizeX);
+    DrawTree(t, 0);
+    ImGui::EndChild();
+    ImGui::SameLine();
+
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+    ImGui::BeginChild("details", ImVec2(0, avail));
+    ImGui::PopStyleColor();
+    const Node& n = t->doc->nodes[t->sel];
+    std::vector<Field> fields;
+    NodeFields(t, &fields);
+    Crumbs(t);
+    if (!t->doc->error.empty()) ImGui::TextColored(kCopper, "%s", t->doc->error.c_str());
+    BOOL list = n.kind == K_TABLE || n.kind == K_STRINGS, tex = n.kind == K_TEX || n.kind == K_STEX;
+    if (t->doc->part || IsZone(t->doc, n)) {
+        ImGui::BeginChild("model", ImVec2(0, ImGui::GetContentRegionAvail().y * 0.62f), ImGuiChildFlags_Borders);
+        DrawModel(t);
+        ImGui::EndChild();
+    }
+    BOOL gallery = FALSE;
+    for (int k : n.kids) gallery |= t->doc->nodes[k].kind == K_TEX || t->doc->nodes[k].kind == K_STEX;
+    if (gallery) {
+        ImGui::BeginChild("gallery", ImVec2(0, ImGui::GetContentRegionAvail().y * 0.7f), ImGuiChildFlags_Borders);
+        DrawGallery(t);
+        ImGui::EndChild();
+    }
+    f32 top = ImGui::GetContentRegionAvail().y;
+    if (list || tex) {
+        ImGui::BeginChild("list", ImVec2(0, top * (tex ? 0.55f : 0.38f)), ImGuiChildFlags_Borders);
+        if (tex) DrawTexture(t);
+        else DrawList(t);
+        ImGui::EndChild();
+    }
+    ImGui::BeginChild("fields", ImVec2(t->showHex ? ImGui::GetContentRegionAvail().x - 590 : 0.0f, 0), ImGuiChildFlags_Borders);
+    t->hover = -1;
+    if (fields.empty()) ImGui::TextDisabled(list ? "Pick a row above to see its values." : "Pick something in the tree to see its values.");
+    else if (ImGui::BeginTable("fields", 4, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable)) {
+        ImGui::TableSetupColumn("field");
+        ImGui::TableSetupColumn("type");
+        ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("offset");
+        ImGui::TableHeadersRow();
+        for (size_t i = 0; i < fields.size(); i++) {
+            const Field& fd = fields[i];
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            if (fd.size) {
+                ImGui::Selectable(fd.name.c_str(), false, ImGuiSelectableFlags_SpanAllColumns);
+                if (ImGui::IsItemHovered()) t->hover = (int)i;
+            } else ImGui::TextDisabled("%s", fd.name.c_str());
+            ImGui::TableNextColumn(); ImGui::TextDisabled("%s", fd.type.c_str());
+            ImGui::TableNextColumn(); ImGui::TextUnformatted(fd.value.c_str());
+            ImGui::TableNextColumn(); if (fd.size) { ImGui::PushFont(ThMono(), 15.0f); ImGui::TextDisabled("%08X", fd.off); ImGui::PopFont(); }
+        }
+        ImGui::EndTable();
+    }
+    ImGui::EndChild();
+    if (t->showHex) {
         ImGui::SameLine();
         ImGui::BeginChild("hex", ImVec2(0, 0), ImGuiChildFlags_Borders);
         u32 off = n.off, size = n.size;
@@ -1434,12 +2080,113 @@ void Build(Tool* t, f32 w, f32 h) {
         } else if (n.kind == K_STRINGS && t->row >= 0 && fields.size() > 1) { off = fields[1].off; size = fields[1].size; }
         const Field* hi = t->hover >= 0 ? &fields[t->hover] : fields.size() == 1 || (n.kind == K_STRINGS && fields.size() > 1) ? &fields.back() : NULL;
         if (n.kind == K_SLOT && fields.size() > 1) { off = fields[1].off; size = 0x40; }
-        ImGui::TextDisabled("disc bytes %08X-%08X", off, off + size);
+        ImGui::TextDisabled("Bytes on the disc, %08X-%08X", off, off + size);
+        Tip("The file as it is on your disc. Hover over a field on the left to see which bytes it is read from.", "Ctrl+B");
+        ImGui::PushFont(ThMono(), 15.0f);
         DrawHex(t->doc, off, size, hi);
+        ImGui::PopFont();
         ImGui::EndChild();
-        if (!t->doc->error.empty() && t->status.empty()) t->status = t->doc->error;
     }
     ImGui::EndChild();
+}
+
+void LevelsPage(Tool* t, f32 avail) {
+    ImGui::BeginChild("levels", ImVec2(260, avail), ImGuiChildFlags_Borders);
+    FileList(t, true);
+    ImGui::EndChild();
+    ImGui::SameLine();
+    const Doc* d = t->doc;
+    const bool level = d && d->zones && FileKind(d->path) == FK_LEVEL;
+    ImGui::BeginChild("leveledit", ImVec2(0, avail), ImGuiChildFlags_Borders);
+    if (!level) {
+        EmptyState(ICON_LEVELS, "Pick a level on the left",
+                   "You get the room in 3D, drawn as the game draws it, and the list of its objects. Pick an object to move, turn, scale, "
+                   "copy or remove it; the Lights and Places tabs change the lights and where characters and cameras stand. "
+                   "Save writes the changes into your mod; the game uses them the next time it loads the level.");
+        ImGui::EndChild();
+        return;
+    }
+    if (!IsZone(d, d->nodes[t->sel])) SelectFirstZone(t);
+    // the file's zones as a row of buttons
+    const char* slash = strrchr(d->path.c_str(), '/');
+    ImGui::AlignTextToFramePadding();
+    ImGui::PushFont(ThBold(), 0.0f);
+    ImGui::TextUnformatted(slash ? slash + 1 : d->path.c_str());
+    ImGui::PopFont();
+    int zones = 0;
+    for (size_t i = 0; i < d->nodes.size(); i++) {
+        const Node& n = d->nodes[i];
+        if (!IsZone(d, n)) continue;
+        char lb[48];
+        snprintf(lb, sizeof(lb), "Zone %d", d->secs[n.a].type);
+        ImGui::SameLine(0, zones ? 6.0f : 16.0f);
+        const bool sel = (int)i == t->sel;
+        if (sel) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_Header));
+        ImGui::BeginDisabled(MtLevelDirty() && !sel);
+        if (ImGui::Button(lb)) { t->sel = (int)i; t->row = -1; }
+        ImGui::EndDisabled();
+        if (sel) ImGui::PopStyleColor();
+        char tip[128];
+        snprintf(tip, sizeof(tip), "A level file is made of zones that the game loads one by one. This one is %.1f MB.", n.size / 1048576.0f);
+        Tip(tip);
+        zones++;
+    }
+    if (!zones) { ImGui::TextDisabled("   This file has no zone the tool can show."); ImGui::EndChild(); return; }
+    ImGui::SameLine(0, 16);
+    if (ImGui::Button("Show in Files")) t->ws = WS_FILES;
+    Tip("The same file with its sections, values and bytes.", "Ctrl+2");
+    DrawModel(t);
+    ImGui::EndChild();
+}
+
+void Keys(Tool* t) {
+    ImGuiIO& io = ImGui::GetIO();
+    if (ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId)) return;
+    static const ImGuiKey kDigits[WS_COUNT] = {ImGuiKey_1, ImGuiKey_2, ImGuiKey_3, ImGuiKey_4};
+    if (io.KeyCtrl) {
+        for (int ws = 0; ws < WS_COUNT; ws++) if (ImGui::IsKeyPressed(kDigits[ws], false)) GoTo(t, ws);
+        if (ImGui::IsKeyPressed(ImGuiKey_N, false)) t->dialogOpen = DLG_NEWMOD;
+        if (ImGui::IsKeyPressed(ImGuiKey_O, false)) OpenFileDialog(t);
+        if (ImGui::IsKeyPressed(ImGuiKey_S, false)) SaveChanges(t);
+        if (ImGui::IsKeyPressed(ImGuiKey_P, false)) Package(t);
+        if (ImGui::IsKeyPressed(ImGuiKey_B, false)) t->showHex = !t->showHex;
+        if (ImGui::IsKeyPressed(ImGuiKey_R, false)) { ListFiles(t); ScanMods(); t->status = "Read the file list and the mods folder again."; }
+        if (ImGui::IsKeyPressed(ImGuiKey_F, false)) {
+            if (t->ws == WS_START) t->ws = WS_FILES;
+            if (t->ws == WS_PARTS) MtPartEditorFocusFilter();
+            else t->focusFilter = true;
+        }
+    }
+    if (ImGui::IsKeyPressed(ImGuiKey_F5, false)) StartGame(t, false);
+    if (ImGui::IsKeyPressed(ImGuiKey_F1, false)) t->dialogOpen = DLG_KEYS;
+}
+
+void Build(Tool* t, f32 w, f32 h) {
+    if (++sModsAge > 180) ScanMods();                        // a folder made outside the tool shows up by itself
+    Keys(t);
+    ImGui::SetNextWindowPos(ImVec2(0, 0));
+    ImGui::SetNextWindowSize(ImVec2(w, h));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+    ImGui::Begin("modtool", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                 ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+    ImGui::PopStyleVar();
+    MenuBar(t);
+    TopBar(t, w);
+    const f32 top = ImGui::GetCursorScreenPos().y;
+    if (t->ws == WS_START) StartPage(t, w, h);
+    else {
+        const f32 pad = 10, avail = h - kStatusH - top - pad * 2;
+        ImGui::SetCursorScreenPos(ImVec2(pad, top + pad));
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+        ImGui::BeginChild("workspace", ImVec2(w - pad * 2, avail));
+        ImGui::PopStyleColor();
+        if (t->ws == WS_PARTS) MtPartEditorDraw();
+        else if (t->ws == WS_LEVELS) LevelsPage(t, avail);
+        else FilesPage(t, w, avail);
+        ImGui::EndChild();
+    }
+    StatusBar(t, w, h);
+    Dialogs(t);
     ImGui::End();
     if (t->openFrames) t->openFrames--;
 }
@@ -1447,11 +2194,74 @@ void Build(Tool* t, f32 w, f32 h) {
 LRESULT CALLBACK ToolProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
     if (ImGui_ImplWin32_WndProcHandler(w, m, wp, lp)) return 1;
     if (m == WM_CLOSE && sTool) { sTool->quit = TRUE; return 0; }
+    if (m == WM_DROPFILES && sTool) {                    // a .sir or .part dropped on the window
+        char path[MAX_PATH];
+        if (DragQueryFileA((HDROP)wp, 0, path, MAX_PATH)) sTool->dropped = path;
+        DragFinish((HDROP)wp);
+        return 0;
+    }
     if (m == WM_SIZE && sTool && wp != SIZE_MINIMIZED) { sTool->resizeW = LOWORD(lp); sTool->resizeH = HIWORD(lp); return 0; }
     return DefWindowProcA(w, m, wp, lp);
 }
 
 }  // namespace
+
+// ---- the mod that is worked on: one for the whole tool (the part editor and the level editor save into it)
+static std::string& sActiveMod(void) { static std::string* s = new std::string; return *s; }
+const std::string& MtActiveMod(void) { return sActiveMod(); }
+void MtSetActiveMod(const std::string& mod) { sActiveMod() = mod; }
+
+// A new mod folder with its mod.ini. false and why when the name will not do or the folder cannot be made.
+bool MtNewMod(const std::string& name, const char* title, const char* author, const char* about, const char* category, std::string* why) {
+    std::string none;
+    if (!why) why = &none;
+    if (name.empty() || name[0] == ' ' || name.back() == ' ') { *why = "A mod needs a name."; return false; }
+    for (char c : name)
+        if (!isalnum((u8)c) && !strchr(" _-", c)) { *why = "Use letters, digits, spaces, _ and - in the folder's name."; return false; }
+    const std::string dir = std::string(PortModsDir()) + "\\" + name;
+    CreateDirectoryA(PortModsDir(), NULL);
+    if (!CreateDirectoryA(dir.c_str(), NULL)) {
+        *why = GetLastError() == ERROR_ALREADY_EXISTS ? "There is a mod of that name already." : "Cannot make the folder " + dir;
+        return false;
+    }
+    FILE* f = fopen((dir + "\\mod.ini").c_str(), "wb");
+    if (!f) { *why = "Cannot write " + dir + "\\mod.ini"; return false; }
+    fprintf(f, "[mod]\r\nname = %s\r\n", title && title[0] ? title : name.c_str());
+    if (about && about[0]) fprintf(f, "description = %s\r\n", about);
+    if (author && author[0]) fprintf(f, "author = %s\r\n", author);
+    fprintf(f, "version = 1.0\r\ncategory = %s\r\n", category && category[0] ? category : "Other");
+    if (fclose(f) != 0) { *why = "Cannot write " + dir + "\\mod.ini"; return false; }
+    return true;
+}
+
+// A zip of the mod's folder in `outDir`, made by Windows' own tar.exe. The zip's path; "" and why when it failed.
+// With a zip, *why is a note to show after its path.
+std::string MtPackageMod(const std::string& mod, const char* outDir, std::string* why) {
+    if (mod.empty()) { *why = "Pick the mod to package first."; return ""; }
+    const std::string dir = std::string(PortModsDir()) + "\\" + mod;
+    if (GetFileAttributesA(dir.c_str()) == INVALID_FILE_ATTRIBUTES) { *why = "Cannot find the folder " + dir; return ""; }
+    char sys[MAX_PATH];
+    UINT n = GetSystemDirectoryA(sys, MAX_PATH);
+    const std::string tar = std::string(n && n < MAX_PATH ? sys : "C:\\Windows\\System32") + "\\tar.exe";
+    if (GetFileAttributesA(tar.c_str()) == INVALID_FILE_ATTRIBUTES) { *why = "Cannot zip: this Windows has no tar.exe. Zip the mod's folder by hand."; return ""; }
+    CreateDirectoryA(outDir, NULL);
+    const std::string zip = std::string(outDir) + "\\" + mod + ".zip";
+    DeleteFileA(zip.c_str());
+    std::string line = "\"" + tar + "\" -a -c -f \"" + zip + "\" -C \"" + PortModsDir() + "\" \"" + mod + "\"";
+    STARTUPINFOA si = {};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessA(tar.c_str(), &line[0], NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) { *why = "Cannot start tar.exe."; return ""; }
+    DWORD code = 1;
+    if (WaitForSingleObject(pi.hProcess, 120000) == WAIT_OBJECT_0) GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    if (code || GetFileAttributesA(zip.c_str()) == INVALID_FILE_ATTRIBUTES) { *why = "Cannot write " + zip; return ""; }
+    *why = GetFileAttributesA((dir + "\\files").c_str()) != INVALID_FILE_ATTRIBUTES
+               ? "   Careful: its files\\ folder holds copies of game files. Do not share those."
+               : "   Players unzip it into their mods folder.";
+    return zip;
+}
 
 // Exports go next to the exe (export	extures), never into the game data.
 static void DefaultExportDir(Tool* t) {
@@ -1467,17 +2277,26 @@ static void DefaultExportDir(Tool* t) {
 int PortModToolRun(const char* open, const char* select, int row, const char* shot) {
     u32 W = 1600, H = 900;
     Tool t;
+    sActiveMod().clear();
     if (getenv("PORT_MODTOOL_FLAT")) t.cam.game = false;   // PORT_MODTOOL_FLAT=1: the model view starts in the flat debug view (comparisons)
     if (getenv("PORT_MODTOOL_NOGLOW")) t.cam.glow = false;   // =1: "room glow" starts unticked (comparisons)
     sTool = &t;
     DefaultExportDir(&t);
     DictScanDol();
     ListFiles(&t);
-    if (open && !strcmp(open, "parts")) t.partEditor = TRUE;       // --modtool-open parts: the part editor
-    else if (open) OpenDoc(&t, open);
-    if (t.partEditor) MtPartEditorSelect(select);
+    ScanMods();
+    // --modtool-open: a workspace (start, files, levels, parts) or a file; a level's zone opens in the level editor.
+    static const char* const kWsOpen[WS_COUNT] = {"start", "files", "levels", "parts"};
+    int ws = -1;
+    for (int i = 0; open && i < WS_COUNT; i++) if (!_stricmp(open, kWsOpen[i])) ws = i;
+    if (ws >= 0) t.ws = ws;
+    else if (open) { OpenDoc(&t, open); t.ws = WS_FILES; }
+    if (t.ws == WS_PARTS) MtPartEditorSelect(select);
     else Select(&t, select);
     t.row = row;
+    if (ws < 0 && t.doc && !t.doc->part && FileKind(t.doc->path) == FK_LEVEL && IsZone(t.doc, t.doc->nodes[t.sel])) t.ws = WS_LEVELS;
+    if (const char* dlg = getenv("PORT_MODTOOL_DIALOG"))    // headless pictures of a dialog: newmod, keys, about
+        t.dialogOpen = !strcmp(dlg, "newmod") ? DLG_NEWMOD : !strcmp(dlg, "keys") ? DLG_KEYS : !strcmp(dlg, "about") ? DLG_ABOUT : DLG_NONE;
     if (!shot) {
         WNDCLASSA wc = {};
         wc.lpfnWndProc = ToolProc;
@@ -1490,6 +2309,7 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
         t.wnd = CreateWindowA(wc.lpszClassName, "Monster Lab mod tool", WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT,
                               r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
         if (!t.wnd) { sTool = NULL; return 1; }
+        DragAcceptFiles(t.wnd, TRUE);
     }
     ID3D11Device* dev = NULL;
     ID3D11DeviceContext* ctx = NULL;
@@ -1525,18 +2345,13 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
         ImGui::SetCurrentContext(gui);
         ImGuiIO& io = ImGui::GetIO();
         io.IniFilename = NULL;
-        char font[MAX_PATH + 32];
-        UINT len = GetWindowsDirectoryA(font, MAX_PATH);
-        if (len && len < MAX_PATH) {
-            strcat(font, "\\Fonts\\segoeui.ttf");
-            if (GetFileAttributesA(font) != INVALID_FILE_ATTRIBUTES) io.Fonts->AddFontFromFileTTF(font, 17.0f);
-        }
-        ImGui::StyleColorsDark();
+        ThFonts(17.0f);
+        ThApply(false);
         if (t.wnd) ImGui_ImplWin32_Init(t.wnd);
         ImGui_ImplDX11_Init(dev, ctx);
         t.dev = dev;
         t.ctx = ctx;
-        f32 clear[4] = {0.06f, 0.06f, 0.07f, 1.0f};
+        f32 clear[4] = {kBg.x, kBg.y, kBg.z, 1.0f};
         for (int frame = 0; !t.quit; frame++) {
             if (t.wnd) {
                 MSG msg;
@@ -1557,6 +2372,7 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
             ImGui::NewFrame();
             t.cam.time = t.wnd ? (f32)ImGui::GetTime() : 0.25f;
             if (t.wnd && frame % 20 == 0) ReloadIfChanged(&t);
+            if (!t.dropped.empty()) { OpenAndShow(&t, t.dropped, NULL); t.dropped.clear(); }
             Build(&t, io.DisplaySize.x, io.DisplaySize.y);
             ImGui::Render();
             ctx->OMSetRenderTargets(1, &rtv, NULL);
@@ -1802,6 +2618,14 @@ bool MtGameData(MtGameDb* out) {
 // No game data (--selftest): a small container made here, through the same document code.
 int PortSelfTestModTool(void) {
     int fails = 0;
+    {   // a new mod's folder name: refused before anything is written
+        std::string why;
+        if (MtNewMod("bad/name", NULL, NULL, NULL, NULL, &why) || why.empty() || MtNewMod("", NULL, NULL, NULL, NULL, NULL) ||
+            MtNewMod(" lead", NULL, NULL, NULL, NULL, NULL)) {
+            PortLog("selftest modtool: a bad mod name is not refused");
+            fails++;
+        }
+    }
     std::vector<u8> f(0x1000, 0);
     auto put = [&](u32 o, u32 v) { f[o] = (u8)(v >> 24); f[o + 1] = (u8)(v >> 16); f[o + 2] = (u8)(v >> 8); f[o + 3] = (u8)v; };
     put(0, SIR_MAGIC); put(4, 3); put(8, 2);

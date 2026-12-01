@@ -23,240 +23,29 @@
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "port/port_stateslots.h"
+#include "port/port_theme.h"
+
+#define sBold ThBold()
+#define sRegular ThRegular()
+
 
 const char* PortNandRoot(BOOL* isTestFolder);   // port_nand.cpp: the save folder
-
-// ------------------------------------------------------------------ look
-// Dark lab colours: near-black blue-green panels, chemical green for what to press, copper for warnings,
-// a violet spark for the lightning in the title.
-#define LCOL(r, g, b, a) ImVec4((r) / 255.0f, (g) / 255.0f, (b) / 255.0f, (a))
-static const ImVec4 kBg      = LCOL(14, 18, 21, 1.0f);
-static const ImVec4 kSide    = LCOL(10, 13, 15, 1.0f);
-static const ImVec4 kPanel   = LCOL(21, 27, 31, 1.0f);
-static const ImVec4 kPanel2  = LCOL(28, 36, 42, 1.0f);
-static const ImVec4 kBorder  = LCOL(42, 53, 60, 1.0f);
-static const ImVec4 kText    = LCOL(228, 236, 230, 1.0f);
-static const ImVec4 kDim     = LCOL(138, 154, 147, 1.0f);
-static const ImVec4 kGreen   = LCOL(142, 224, 74, 1.0f);
-static const ImVec4 kGreenD  = LCOL(95, 168, 46, 1.0f);
-static const ImVec4 kCopper  = LCOL(224, 160, 69, 1.0f);
-static const ImVec4 kRed     = LCOL(232, 96, 74, 1.0f);
-static const ImVec4 kViolet  = LCOL(160, 140, 255, 1.0f);
-
-static ImU32 Col(const ImVec4& c, f32 a = 1.0f) { return ImGui::ColorConvertFloat4ToU32(ImVec4(c.x, c.y, c.z, c.w * a)); }
-
-static ImFont* sBold;
-static ImFont* sRegular;
-
-static void LauncherStyle(void) {
-    ImGuiStyle& s = ImGui::GetStyle();
-    ImGui::StyleColorsDark();
-    s.WindowPadding = ImVec2(0, 0);
-    s.FramePadding = ImVec2(12, 7);
-    s.ItemSpacing = ImVec2(10, 9);
-    s.ItemInnerSpacing = ImVec2(8, 6);
-    s.ScrollbarSize = 12;
-    s.WindowRounding = 0; s.ChildRounding = 8; s.FrameRounding = 6; s.PopupRounding = 6; s.GrabRounding = 6;
-    s.ScrollbarRounding = 6; s.TabRounding = 6;
-    s.WindowBorderSize = 0; s.ChildBorderSize = 1; s.FrameBorderSize = 0; s.PopupBorderSize = 1;
-    ImVec4* c = s.Colors;
-    c[ImGuiCol_Text] = kText;
-    c[ImGuiCol_TextDisabled] = kDim;
-    c[ImGuiCol_WindowBg] = kBg;
-    c[ImGuiCol_ChildBg] = kPanel;
-    c[ImGuiCol_PopupBg] = kPanel2;
-    c[ImGuiCol_Border] = kBorder;
-    c[ImGuiCol_FrameBg] = LCOL(34, 44, 51, 1.0f);
-    c[ImGuiCol_FrameBgHovered] = LCOL(44, 57, 66, 1.0f);
-    c[ImGuiCol_FrameBgActive] = LCOL(52, 68, 78, 1.0f);
-    c[ImGuiCol_Button] = LCOL(38, 49, 57, 1.0f);
-    c[ImGuiCol_ButtonHovered] = LCOL(52, 68, 78, 1.0f);
-    c[ImGuiCol_ButtonActive] = LCOL(64, 84, 96, 1.0f);
-    c[ImGuiCol_Header] = LCOL(44, 62, 46, 1.0f);
-    c[ImGuiCol_HeaderHovered] = LCOL(54, 78, 56, 1.0f);
-    c[ImGuiCol_HeaderActive] = LCOL(64, 94, 62, 1.0f);
-    c[ImGuiCol_CheckMark] = kGreen;
-    c[ImGuiCol_SliderGrab] = kGreenD;
-    c[ImGuiCol_SliderGrabActive] = kGreen;
-    c[ImGuiCol_Separator] = kBorder;
-    c[ImGuiCol_ScrollbarBg] = ImVec4(0, 0, 0, 0);
-    c[ImGuiCol_ScrollbarGrab] = LCOL(48, 60, 68, 1.0f);
-    c[ImGuiCol_ScrollbarGrabHovered] = LCOL(62, 78, 88, 1.0f);
-    c[ImGuiCol_ScrollbarGrabActive] = kGreenD;
-    c[ImGuiCol_Tab] = LCOL(28, 36, 42, 1.0f);
-    c[ImGuiCol_TabHovered] = LCOL(54, 78, 56, 1.0f);
-    c[ImGuiCol_TabSelected] = LCOL(44, 62, 46, 1.0f);
-    c[ImGuiCol_TableHeaderBg] = LCOL(28, 36, 42, 1.0f);
-    c[ImGuiCol_TableBorderLight] = kBorder;
-    c[ImGuiCol_TableRowBgAlt] = LCOL(255, 255, 255, 0.02f);
-    c[ImGuiCol_DragDropTarget] = kGreen;
-    c[ImGuiCol_NavCursor] = kGreen;
-}
-
-// ------------------------------------------------------------------ icons, drawn with lines and shapes
-enum Icon {
-    ICON_GAME, ICON_MODS, ICON_SETTINGS, ICON_TOOLS,
-    ICON_PARTS, ICON_TEXTURES, ICON_LEVELS, ICON_GAMEPLAY, ICON_AUDIO, ICON_UI, ICON_TEXT, ICON_FIXES, ICON_TOOL, ICON_OTHER,
-    ICON_CHECK, ICON_WARN, ICON_FOLDER, ICON_PLAY, ICON_GRIP, ICON_DISC, ICON_SAVE, ICON_CLOCK,
-};
-
-static ImVec2 V(ImVec2 c, f32 s, f32 x, f32 y) { return ImVec2(c.x + x * s, c.y + y * s); }   // x, y in -1..1
-
-static void Cog(ImDrawList* dl, ImVec2 c, f32 s, ImU32 col, f32 t) {
-    for (int k = 0; k < 8; k++) {
-        f32 a = k * 3.14159265f / 4;
-        dl->AddLine(V(c, s, cosf(a) * 0.55f, sinf(a) * 0.55f), V(c, s, cosf(a) * 0.95f, sinf(a) * 0.95f), col, t * 1.8f);
-    }
-    dl->AddCircle(c, s * 0.62f, col, 20, t);
-    dl->AddCircle(c, s * 0.24f, col, 12, t);
-}
-
-static void DrawIcon(ImDrawList* dl, int icon, ImVec2 c, f32 size, ImU32 col) {
-    f32 s = size * 0.5f, t = size >= 20 ? 2.0f : 1.6f;
-    switch (icon) {
-    case ICON_GAME:        // a gamepad
-        dl->AddRect(V(c, s, -0.95f, -0.5f), V(c, s, 0.95f, 0.55f), col, s * 0.45f, 0, t);
-        dl->AddLine(V(c, s, -0.62f, 0.02f), V(c, s, -0.22f, 0.02f), col, t);
-        dl->AddLine(V(c, s, -0.42f, -0.18f), V(c, s, -0.42f, 0.22f), col, t);
-        dl->AddCircleFilled(V(c, s, 0.35f, -0.08f), s * 0.11f, col);
-        dl->AddCircleFilled(V(c, s, 0.6f, 0.14f), s * 0.11f, col);
-        break;
-    case ICON_MODS: {      // a flask
-        ImVec2 p[6] = {V(c, s, -0.25f, -0.9f), V(c, s, -0.25f, -0.25f), V(c, s, -0.8f, 0.85f), V(c, s, 0.8f, 0.85f), V(c, s, 0.25f, -0.25f), V(c, s, 0.25f, -0.9f)};
-        dl->AddPolyline(p, 6, col, ImDrawFlags_None, t);
-        dl->AddLine(V(c, s, -0.4f, -0.9f), V(c, s, 0.4f, -0.9f), col, t);
-        ImVec2 l[4] = {V(c, s, -0.52f, 0.3f), V(c, s, -0.75f, 0.78f), V(c, s, 0.75f, 0.78f), V(c, s, 0.52f, 0.3f)};
-        dl->AddConvexPolyFilled(l, 4, col);
-        break;
-    }
-    case ICON_SETTINGS: Cog(dl, c, s, col, t); break;
-    case ICON_TOOLS:       // a hammer
-    case ICON_TOOL:
-        dl->AddLine(V(c, s, -0.7f, 0.8f), V(c, s, 0.25f, -0.15f), col, t * 1.6f);
-        { ImVec2 h[4] = {V(c, s, -0.1f, -0.55f), V(c, s, 0.35f, -1.0f), V(c, s, 0.95f, -0.4f), V(c, s, 0.5f, 0.05f)}; dl->AddConvexPolyFilled(h, 4, col); }
-        break;
-    case ICON_PARTS:       // a bolt head with a cog: monster parts
-        Cog(dl, c, s, col, t);
-        break;
-    case ICON_TEXTURES:    // a picture: frame, hill, sun
-        dl->AddRect(V(c, s, -0.9f, -0.75f), V(c, s, 0.9f, 0.75f), col, 2.0f, 0, t);
-        { ImVec2 m[3] = {V(c, s, -0.7f, 0.6f), V(c, s, -0.15f, -0.15f), V(c, s, 0.35f, 0.6f)}; dl->AddTriangleFilled(m[0], m[1], m[2], col); }
-        dl->AddCircleFilled(V(c, s, 0.45f, -0.3f), s * 0.18f, col);
-        break;
-    case ICON_LEVELS:      // a flag on a pole
-        dl->AddLine(V(c, s, -0.6f, -0.9f), V(c, s, -0.6f, 0.9f), col, t);
-        { ImVec2 f[3] = {V(c, s, -0.6f, -0.85f), V(c, s, 0.8f, -0.45f), V(c, s, -0.6f, -0.05f)}; dl->AddTriangleFilled(f[0], f[1], f[2], col); }
-        dl->AddLine(V(c, s, -0.95f, 0.9f), V(c, s, 0.6f, 0.9f), col, t);
-        break;
-    case ICON_GAMEPLAY:    // a pair of scales
-        dl->AddLine(V(c, s, 0, -0.9f), V(c, s, 0, 0.75f), col, t);
-        dl->AddLine(V(c, s, -0.85f, -0.55f), V(c, s, 0.85f, -0.55f), col, t);
-        dl->AddLine(V(c, s, -0.45f, 0.85f), V(c, s, 0.45f, 0.85f), col, t);
-        dl->AddTriangle(V(c, s, -0.85f, -0.5f), V(c, s, -1.0f, 0.1f), V(c, s, -0.7f, 0.1f), col, t * 0.8f);
-        dl->AddTriangle(V(c, s, 0.85f, -0.5f), V(c, s, 0.7f, 0.1f), V(c, s, 1.0f, 0.1f), col, t * 0.8f);
-        break;
-    case ICON_AUDIO:       // a note
-        dl->AddCircleFilled(V(c, s, -0.35f, 0.55f), s * 0.3f, col);
-        dl->AddLine(V(c, s, -0.07f, 0.55f), V(c, s, -0.07f, -0.85f), col, t);
-        dl->AddLine(V(c, s, -0.07f, -0.85f), V(c, s, 0.6f, -0.5f), col, t * 1.4f);
-        break;
-    case ICON_UI:          // a window
-        dl->AddRect(V(c, s, -0.9f, -0.75f), V(c, s, 0.9f, 0.75f), col, 2.0f, 0, t);
-        dl->AddRectFilled(V(c, s, -0.9f, -0.75f), V(c, s, 0.9f, -0.35f), col, 2.0f);
-        dl->AddRectFilled(V(c, s, -0.6f, -0.05f), V(c, s, 0.1f, 0.45f), col);
-        break;
-    case ICON_TEXT:        // lines of writing with a big T
-        dl->AddLine(V(c, s, -0.9f, -0.8f), V(c, s, 0.1f, -0.8f), col, t * 1.3f);
-        dl->AddLine(V(c, s, -0.4f, -0.8f), V(c, s, -0.4f, 0.4f), col, t * 1.3f);
-        dl->AddLine(V(c, s, 0.3f, -0.2f), V(c, s, 0.95f, -0.2f), col, t);
-        dl->AddLine(V(c, s, 0.3f, 0.2f), V(c, s, 0.95f, 0.2f), col, t);
-        dl->AddLine(V(c, s, -0.9f, 0.8f), V(c, s, 0.95f, 0.8f), col, t);
-        break;
-    case ICON_FIXES:       // a plaster
-        { ImVec2 q[4] = {V(c, s, -0.95f, 0.35f), V(c, s, 0.35f, -0.95f), V(c, s, 0.95f, -0.35f), V(c, s, -0.35f, 0.95f)}; dl->AddPolyline(q, 4, col, ImDrawFlags_Closed, t); }
-        dl->AddLine(V(c, s, -0.22f, 0.22f), V(c, s, 0.22f, -0.22f), col, t * 1.6f);
-        dl->AddLine(V(c, s, -0.22f, -0.22f), V(c, s, 0.22f, 0.22f), col, t * 1.6f);
-        break;
-    case ICON_OTHER:
-        for (int k = -1; k <= 1; k++) dl->AddCircleFilled(V(c, s, k * 0.6f, 0), s * 0.17f, col);
-        break;
-    case ICON_CHECK:
-        dl->AddCircleFilled(c, s, col);
-        { ImVec2 k[3] = {V(c, s, -0.45f, 0.0f), V(c, s, -0.1f, 0.38f), V(c, s, 0.5f, -0.35f)}; dl->AddPolyline(k, 3, Col(kBg), ImDrawFlags_None, t * 1.2f); }
-        break;
-    case ICON_WARN:
-        dl->AddTriangleFilled(V(c, s, 0, -0.95f), V(c, s, 1.0f, 0.85f), V(c, s, -1.0f, 0.85f), col);
-        dl->AddLine(V(c, s, 0, -0.4f), V(c, s, 0, 0.3f), Col(kBg), t * 1.2f);
-        dl->AddCircleFilled(V(c, s, 0, 0.58f), s * 0.1f, Col(kBg));
-        break;
-    case ICON_FOLDER:
-        { ImVec2 f[6] = {V(c, s, -0.95f, -0.7f), V(c, s, -0.3f, -0.7f), V(c, s, -0.1f, -0.45f), V(c, s, 0.95f, -0.45f), V(c, s, 0.95f, 0.75f), V(c, s, -0.95f, 0.75f)}; dl->AddPolyline(f, 6, col, ImDrawFlags_Closed, t); }
-        break;
-    case ICON_PLAY:
-        dl->AddTriangleFilled(V(c, s, -0.6f, -0.85f), V(c, s, 0.85f, 0), V(c, s, -0.6f, 0.85f), col);
-        break;
-    case ICON_GRIP:
-        for (int y = -1; y <= 1; y++) for (int x = 0; x < 2; x++) dl->AddCircleFilled(V(c, s, x ? 0.3f : -0.3f, y * 0.55f), s * 0.13f, col);
-        break;
-    case ICON_DISC:
-        dl->AddCircle(c, s * 0.95f, col, 24, t);
-        dl->AddCircle(c, s * 0.28f, col, 12, t);
-        dl->PathArcTo(c, s * 0.62f, -2.4f, -1.4f, 8); dl->PathStroke(col, ImDrawFlags_None, t * 0.8f);
-        break;
-    case ICON_SAVE:        // a memory card
-        { ImVec2 m[5] = {V(c, s, -0.7f, -0.9f), V(c, s, 0.4f, -0.9f), V(c, s, 0.75f, -0.55f), V(c, s, 0.75f, 0.9f), V(c, s, -0.7f, 0.9f)}; dl->AddPolyline(m, 5, col, ImDrawFlags_Closed, t); }
-        for (int k = 0; k < 3; k++) dl->AddLine(V(c, s, -0.4f + k * 0.3f, -0.6f), V(c, s, -0.4f + k * 0.3f, -0.25f), col, t);
-        break;
-    case ICON_CLOCK:
-        dl->AddCircle(c, s * 0.9f, col, 24, t);
-        dl->AddLine(c, V(c, s, 0, -0.6f), col, t);
-        dl->AddLine(c, V(c, s, 0.45f, 0.2f), col, t);
-        break;
-    }
-}
-
-// The title: a flask with a spark over it, the name in heavy letters with a faint glow, "PC PORT" under it.
-static void DrawLogo(ImDrawList* dl, ImVec2 at, f32 w, f32 time) {
-    ImVec2 c(at.x + 34, at.y + 40);
-    f32 s = 26;
-    // glow behind the flask
-    for (int k = 4; k >= 1; k--) dl->AddCircleFilled(V(c, s, 0, 0.35f), s * (0.6f + k * 0.22f), Col(kGreen, 0.035f));
-    ImVec2 body[6] = {V(c, s, -0.28f, -0.95f), V(c, s, -0.28f, -0.25f), V(c, s, -0.95f, 0.95f), V(c, s, 0.95f, 0.95f), V(c, s, 0.28f, -0.25f), V(c, s, 0.28f, -0.95f)};
-    f32 slosh = sinf(time * 2.2f) * 0.06f;
-    ImVec2 liquid[4] = {V(c, s, -0.6f, 0.3f + slosh), V(c, s, -0.88f, 0.88f), V(c, s, 0.88f, 0.88f), V(c, s, 0.6f, 0.3f - slosh)};
-    dl->AddConvexPolyFilled(liquid, 4, Col(kGreen, 0.9f));
-    for (int k = 0; k < 3; k++) {                          // bubbles rising
-        f32 ph = fmodf(time * 0.6f + k * 0.33f, 1.0f);
-        dl->AddCircle(V(c, s, -0.2f + k * 0.2f, 0.7f - ph * 1.4f), s * (0.07f + 0.04f * k), Col(kGreen, 1.0f - ph), 10, 1.5f);
-    }
-    dl->AddPolyline(body, 6, Col(kText), ImDrawFlags_None, 2.5f);
-    dl->AddLine(V(c, s, -0.45f, -0.95f), V(c, s, 0.45f, -0.95f), Col(kText), 2.5f);
-    // the spark
-    ImVec2 bolt[6] = {V(c, s, 0.75f, -1.55f), V(c, s, 0.35f, -0.95f), V(c, s, 0.75f, -0.95f), V(c, s, 0.3f, -0.3f), V(c, s, 1.05f, -1.1f), V(c, s, 0.65f, -1.1f)};
-    f32 flicker = 0.75f + 0.25f * sinf(time * 13.0f) * sinf(time * 5.3f);
-    dl->AddPolyline(bolt, 6, Col(kViolet, 0.25f * flicker), ImDrawFlags_Closed, 7.0f);
-    dl->AddConvexPolyFilled(bolt, 3, Col(kViolet, flicker));
-    dl->AddConvexPolyFilled(bolt + 2, 3, Col(kViolet, flicker));
-    dl->AddTriangleFilled(bolt[0], bolt[2], bolt[5], Col(kViolet, flicker));
-    dl->AddTriangleFilled(bolt[2], bolt[4], bolt[5], Col(kViolet, flicker));
-    // the name
-    ImVec2 t(at.x + 76, at.y + 8);
-    for (int k = 0; k < 8; k++) {
-        f32 a = k * 3.14159265f / 4;
-        dl->AddText(sBold, 30, ImVec2(t.x + cosf(a) * 2.0f, t.y + sinf(a) * 2.0f), Col(kGreen, 0.10f), "MONSTER");
-    }
-    dl->AddText(sBold, 30, t, Col(kText), "MONSTER");
-    dl->AddText(sBold, 30, ImVec2(t.x, t.y + 28), Col(kGreen), "LAB");
-    f32 lab = sBold->CalcTextSizeA(30, FLT_MAX, 0, "LAB").x;
-    dl->AddText(sRegular, 13, ImVec2(t.x + lab + 10, t.y + 42), Col(kDim), "P C   P O R T");
-    (void)w;
-}
 
 // ------------------------------------------------------------------ the launcher's state
 enum { TAB_GAME, TAB_MODS, TAB_SETTINGS, TAB_TOOLS, TAB_COUNT };
 static const char* const kTabNames[TAB_COUNT] = {"game", "mods", "settings", "tools"};
 static const char* const kTabTitles[TAB_COUNT] = {"Play", "Mods", "Settings", "Tools"};
 static const int kTabIcons[TAB_COUNT] = {ICON_GAME, ICON_MODS, ICON_SETTINGS, ICON_TOOLS};
+static const char* const kTabTips[TAB_COUNT] = {
+    "Your game disc, your save and where the game starts.",
+    "Switch mods on and off and set their order.",
+    "Graphics, sound and controls.",
+    "The mod tool, texture dumps, logs and folders."};
+static const char* const kTabSubs[TAB_COUNT] = {
+    "Check your disc, then press Play.",
+    "Changes to the game that you can switch on and off. Your disc is never changed.",
+    "The same settings as F1 in the game.",
+    "For modders, and for when something goes wrong."};
 
 struct Slot {
     BOOL there;
@@ -277,6 +66,8 @@ struct Launcher {
     char saveDir[MAX_PATH];
     f32  time;
     BOOL headless;
+    BOOL focusSearch;            // Ctrl+F: the Mods page's search box takes the keyboard
+    char note[160];              // what a button just did (the mod tool is starting...)
 };
 
 static void CheckDisc(Launcher* L) {
@@ -348,52 +139,38 @@ static void ReadSlots(Launcher* L) {
     L->slotsRead = TRUE;
 }
 
-// ------------------------------------------------------------------ building blocks
-// A panel with a title line and an icon; ends with EndCard.
-static BOOL BeginCard(const char* id, const char* title, int icon, ImU32 iconCol) {
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18, 14));
-    BOOL open = ImGui::BeginChild(id, ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding);
-    ImGui::PopStyleVar();
-    if (title) {
-        ImDrawList* dl = ImGui::GetWindowDrawList();
-        ImVec2 p = ImGui::GetCursorScreenPos();
-        DrawIcon(dl, icon, ImVec2(p.x + 10, p.y + 11), 18, iconCol);
-        ImGui::SetCursorScreenPos(ImVec2(p.x + 30, p.y));
-        ImGui::PushFont(sBold, 17);
-        ImGui::TextUnformatted(title);
-        ImGui::PopFont();
-        ImGui::Spacing();
-    }
-    return open;
-}
-static void EndCard(void) { ImGui::EndChild(); ImGui::Spacing(); ImGui::Spacing(); }
-
-static void Wrapped(const ImVec4& col, const char* text) {
-    ImGui::PushStyleColor(ImGuiCol_Text, col);
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted(text);
-    ImGui::PopTextWrapPos();
-    ImGui::PopStyleColor();
-}
-
-// A button in the accent colour (dark letters on green).
-static BOOL GreenButton(const char* label, ImVec2 size = ImVec2(0, 0)) {
-    ImGui::PushStyleColor(ImGuiCol_Button, kGreenD);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, kGreen);
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, LCOL(178, 240, 120, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_Text, kBg);
-    BOOL r = ImGui::Button(label, size);
-    ImGui::PopStyleColor(4);
-    return r;
-}
-
 // ------------------------------------------------------------------ Play tab
 static void TabGame(Launcher* L) {
     ImDrawList* dl;
+    BOOL ready = L->verdict == PORT_DISC_OK;
+    if (!ready) {                       // first start, or the disc is gone: say what to do, in order
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, LCOL(24, 34, 28, 1));
+        ImGui::PushStyleColor(ImGuiCol_Border, Col(kGreenD, 0.55f));
+        if (BeginCard("welcome", "Welcome to the lab", ICON_MODS, Col(kGreen))) {
+            Wrapped(kText, "This is the PC port of Monster Lab. It plays the game from your own Wii disc, in a window or full screen, "
+                           "at your screen's resolution, with mods if you like.");
+            ImGui::Spacing();
+            static const char* const kSteps[3] = {
+                "Choose your game disc below (once: it is remembered).",
+                "Look at Mods and Settings if you want to. You can leave them as they are.",
+                "Press Play."};
+            for (int i = 0; i < 3; i++) {
+                ImVec2 p = ImGui::GetCursorScreenPos();
+                dl = ImGui::GetWindowDrawList();
+                dl->AddCircleFilled(ImVec2(p.x + 11, p.y + 11), 11, Col(i == 0 ? kGreen : kPanel2));
+                char n[2] = {(char)('1' + i), 0};
+                dl->AddText(sBold, 15, ImVec2(p.x + 7, p.y + 2), Col(i == 0 ? kBg : kDim), n);
+                ImGui::SetCursorScreenPos(ImVec2(p.x + 32, p.y + 1));
+                ImGui::TextColored(i == 0 ? kText : kDim, "%s", kSteps[i]);
+            }
+        }
+        EndCard();
+        ImGui::PopStyleColor(2);
+    }
     if (BeginCard("disc", "Game disc", ICON_DISC, Col(kGreen))) {
         dl = ImGui::GetWindowDrawList();
         ImVec2 p = ImGui::GetCursorScreenPos();
-        BOOL ok = L->verdict == PORT_DISC_OK;
+        BOOL ok = ready;
         if (L->verdict >= 0) {
             DrawIcon(dl, ok ? ICON_CHECK : ICON_WARN, ImVec2(p.x + 11, p.y + 11), 20, Col(ok ? kGreen : kCopper));
             ImGui::SetCursorScreenPos(ImVec2(p.x + 32, p.y));
@@ -409,10 +186,16 @@ static void TabGame(Launcher* L) {
                            "Choose your disc image (.iso, .wbfs or .rvz), or the folder of a disc you extracted. Nothing is copied or changed.");
         }
         ImGui::Spacing();
-        if (ImGui::Button(L->verdict >= 0 ? "Change disc image..." : "Choose disc image...")) Choose(L, FALSE);
+        if (ready ? IconButton("pick", ICON_DISC, "Change disc image...") : GreenButton("Choose disc image...")) Choose(L, FALSE);
+        Tip("A disc image of your own copy: .iso, .wbfs or .rvz. It is only read, never changed.");
         ImGui::SameLine();
-        if (ImGui::Button("Use an extracted folder...")) Choose(L, TRUE);
-        if (L->verdict >= 0) { ImGui::SameLine(); if (ImGui::Button("Check again")) CheckDisc(L); }
+        if (IconButton("folder", ICON_FOLDER, "Use an extracted folder...")) Choose(L, TRUE);
+        Tip("The folder of a disc you extracted (the one that holds sys and files).");
+        if (L->verdict >= 0) {
+            ImGui::SameLine();
+            if (ImGui::Button("Check again")) CheckDisc(L);
+            Tip("Read the disc again, for instance after you moved or replaced it.", "F5");
+        }
     }
     EndCard();
 
@@ -477,12 +260,14 @@ static void TabGame(Launcher* L) {
             for (int i = 0; i < PORT_STATE_SLOTS; i++) if (L->slots[i].there) Tile(i + 1);
         }
         if (ImGui::SmallButton("Look again")) ReadSlots(L);
+        Tip("Read the savestate slots again.");
     }
     EndCard();
 
     if (BeginCard("startup", "Starting the game", ICON_PLAY, Col(kDim))) {
         bool skip = gPortSettings.skipLauncher != 0;
         if (ImGui::Checkbox("Skip this launcher next time", &skip)) gPortSettings.skipLauncher = skip;
+        Tip("The game then starts at once when you open monsterlab.exe.");
         Wrapped(kDim, "The game then starts at once. To see the launcher again, start monsterlab.exe --launcher, or set skip = 0 under [launcher] in monsterlab.ini. "
                       "In the game, F1 opens the settings.");
     }
@@ -734,16 +519,6 @@ static void CategoryBadge(ImDrawList* dl, ImVec2 p, f32 size, int cat) {
     DrawIcon(dl, kCategoryIcons[cat >= 0 && cat < PORT_MODCAT_COUNT ? cat : PORT_MODCAT_OTHER], ImVec2(p.x + size * 0.5f, p.y + size * 0.5f), size * 0.5f, Col(c));
 }
 
-// Small rounded labels in a row; returns the width used.
-static f32 Pill(ImDrawList* dl, ImVec2 p, const char* text, const ImVec4& c) {
-    ImVec2 sz = ImGui::CalcTextSize(text);
-    f32 fs = ImGui::GetFontSize() * 0.82f;
-    sz.x *= 0.82f;
-    dl->AddRectFilled(p, ImVec2(p.x + sz.x + 14, p.y + fs + 6), Col(c, 0.14f), (fs + 6) * 0.5f);
-    dl->AddText(sRegular, fs, ImVec2(p.x + 7, p.y + 3), Col(c), text);
-    return sz.x + 14;
-}
-
 static BOOL Matches(const PortMod* m, const char* search) {
     if (!search[0]) return TRUE;
     std::string hay = std::string(m->name) + " " + m->title + " " + m->about + " " + m->author + " " + m->tags + " " + kPortModCategoryNames[m->category];
@@ -759,13 +534,17 @@ static void MoveMod(int from, int to) {
     Mods().dirty = Mods().changed = TRUE;
 }
 
+static void Rescan(void) { Looks().clear(); PortModsScan(); Mods().dirty = TRUE; }
+
 static void TabMods(Launcher* L) {
     ModsView& v = Mods();
     if (v.dirty) Recount();
     ImDrawList* dl = ImGui::GetWindowDrawList();
     // ---- tool bar
     ImGui::SetNextItemWidth(260);
+    if (L->focusSearch) { ImGui::SetKeyboardFocusHere(); L->focusSearch = FALSE; }
     ImGui::InputTextWithHint("##search", "Search mods, tags, authors", v.search, sizeof(v.search));
+    Tip("Shows only the mods whose name, description, author or tags hold these letters.", "Ctrl+F");
     ImGui::SameLine();
     ImGui::SetNextItemWidth(210);
     if (ImGui::BeginCombo("##cat", v.category < 0 ? "All categories" : kPortModCategoryNames[v.category])) {
@@ -781,12 +560,21 @@ static void TabMods(Launcher* L) {
         ImGui::EndCombo();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Open mods folder")) OpenFolder(PortModsDir());
+    if (IconButton("modsdir", ICON_FOLDER, "Mods folder")) OpenFolder(PortModsDir());
+    Tip("Opens the mods folder. To install a mod, put its folder in there and press Look again.");
     ImGui::SameLine();
-    if (ImGui::Button("Look again")) { Looks().clear(); PortModsScan(); v.dirty = TRUE; }
+    if (ImGui::Button("Look again")) Rescan();
+    Tip("Read the mods folder again.", "F5");
+    ImGui::SameLine();
+    ImGui::BeginDisabled(L->verdict != PORT_DISC_OK);
+    if (IconButton("newmod", ICON_PLUS, "Make a mod", NULL, Col(kGreen))) StartModTool(L, "start");
+    ImGui::EndDisabled();
+    Tip(L->verdict == PORT_DISC_OK ? "Opens the mod tool, where you make a new mod and edit parts, tables, text and levels."
+                                   : "The mod tool reads your disc: choose it on the Play page first.", "Ctrl+M");
     ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextDisabled("%d mod%s, %d on. Drag a mod to change the load order: a mod lower in the list wins where two change the same thing. Folder: %s",
-                        gPortModCount, gPortModCount == 1 ? "" : "s", v.enabled, PortModsDir());
+    if (gPortModCount)
+        ImGui::TextDisabled("%d mod%s, %d on. Drag a mod to change the load order: a mod lower in the list wins where two change the same thing.",
+                            gPortModCount, gPortModCount == 1 ? "" : "s", v.enabled);
     ImGui::PopTextWrapPos();
     ImGui::Spacing();
 
@@ -833,18 +621,11 @@ static void TabMods(Launcher* L) {
 
     if (gPortOptions.noMods) Wrapped(kCopper, "Started with --no-mods: the list is kept, but no mod is used in this run.");
     if (!gPortModCount) {
-        if (BeginCard("nomods", NULL, 0, 0)) {
-            ImVec2 p = ImGui::GetCursorScreenPos();
-            f32 w = ImGui::GetContentRegionAvail().x;
-            DrawIcon(ImGui::GetWindowDrawList(), ICON_MODS, ImVec2(p.x + w * 0.5f, p.y + 34), 48, Col(kGreen, 0.8f));
-            ImGui::Dummy(ImVec2(w, 72));
-            const char* a = "No mods yet";
-            ImGui::SetCursorPosX((w - sBold->CalcTextSizeA(20, FLT_MAX, 0, a).x) * 0.5f + ImGui::GetStyle().WindowPadding.x);
-            ImGui::PushFont(sBold, 20); ImGui::TextUnformatted(a); ImGui::PopFont();
-            Wrapped(kDim, "Put a mod's folder into the mods folder and press Look again. docs/modding.md says how mods are made; "
-                          "the mod tool (Tools) helps you make one.");
-        }
-        EndCard();
+        ImGui::BeginChild("nomods", ImVec2(0, 300), ImGuiChildFlags_Borders);
+        EmptyState(ICON_MODS, "No mods yet",
+                   "A mod is a folder in the mods folder. Put one there and press Look again, or press Make a mod "
+                   "to build your own in the mod tool. Mods never change your disc.");
+        ImGui::EndChild();
         return;
     }
 
@@ -897,6 +678,7 @@ static void TabMods(Launcher* L) {
         BOOL en = m->enabled;
         ImGui::BeginDisabled(!m->present);
         if (Toggle("on", &en)) { m->enabled = en; v.dirty = v.changed = TRUE; }
+        Tip(m->present ? "On: the game uses this mod. Drag the row to change the load order." : "Its folder is gone from the mods folder.");
         ImGui::EndDisabled();
         // category
         CategoryBadge(dl, ImVec2(p.x + 92, p.y + 14), 40, m->category);
@@ -951,15 +733,15 @@ static void TabMods(Launcher* L) {
         // buttons on the right
         ImGui::SetCursorScreenPos(ImVec2(p.x + w - 180, p.y + 16));
         ImGui::BeginDisabled(!m->present);
-        if (ImGui::Button("Mod tool", ImVec2(82, 0))) StartModTool(L, l.firstPart);
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-            ImGui::SetTooltip(l.firstPart[0] ? "Open its part model in the mod tool" : "Open the mod tool on your disc");
+        if (ImGui::Button("Mod tool", ImVec2(82, 0))) StartModTool(L, l.firstPart[0] ? l.firstPart : "start");
+        Tip(l.firstPart[0] ? "Open its part model in the mod tool." : "Open the mod tool on your disc.");
         ImGui::SameLine(0, 6);
         if (ImGui::Button("Folder", ImVec2(76, 0))) {
             char dir[MAX_PATH + 72];
             snprintf(dir, sizeof(dir), "%s\\%s", PortModsDir(), m->name);
             OpenFolder(dir);
         }
+        Tip("Open this mod's folder.");
         ImGui::EndDisabled();
         ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + rowH + 8));
         ImGui::Dummy(ImVec2(w, 0));
@@ -971,8 +753,6 @@ static void TabMods(Launcher* L) {
 // ------------------------------------------------------------------ Settings tab
 // The settings screen's own pages (port_settings_gui.cpp): the same code as F1 in the game.
 static void TabSettings(Launcher*) {
-    Wrapped(kDim, "The same settings as F1 in the game. They are saved to monsterlab.ini when you press Play; most can be changed in the game too.");
-    ImGui::Spacing();
     if (BeginCard("settings", NULL, 0, 0)) {
         if (ImGui::BeginTabBar("pages")) {
             static const struct { const char* name; int page; } kPages[] = {
@@ -1008,19 +788,20 @@ static void LogPath(char* out, u32 n, const char* name) {
 }
 
 static void FolderButton(const char* label, const char* path) {
-    if (ImGui::Button(label)) OpenFolder(path);
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", path);
+    if (IconButton(label, ICON_FOLDER, label)) OpenFolder(path);
+    Tip(path);
 }
 
 static void TabTools(Launcher* L) {
-    static char note[160];
+    char* note = L->note;
     if (BeginCard("modtool", "Mod tool", ICON_TOOL, Col(kGreen))) {
         Wrapped(kDim, "Look inside your disc: files, tables, text, textures, models and parts. Export what you need and make mods from it "
                       "(docs/concepts/mod-tools.md). It opens in a window of its own; the launcher stays.");
         ImGui::Spacing();
         ImGui::BeginDisabled(L->verdict != PORT_DISC_OK);
-        if (GreenButton("Open the mod tool")) snprintf(note, sizeof(note), "%s", StartModTool(L, NULL) ? "The mod tool is starting..." : "The mod tool could not be started.");
+        if (GreenButton("Open the mod tool")) snprintf(note, sizeof(L->note), "%s", StartModTool(L, "start") ? "The mod tool is starting..." : "The mod tool could not be started.");
         ImGui::EndDisabled();
+        Tip("Make mods: new parts, changed stats and text, moved things in levels, your own textures.", "Ctrl+M");
         if (L->verdict != PORT_DISC_OK) { ImGui::SameLine(); ImGui::TextColored(kCopper, "Choose your game disc first (Play)."); }
         else if (note[0]) { ImGui::SameLine(); ImGui::TextDisabled("%s", note); }
     }
@@ -1077,7 +858,7 @@ static void TabTools(Launcher* L) {
             if (GetFileAttributesA(PortSettingsPath()) == INVALID_FILE_ATTRIBUTES) PortSettingsSave(PortSettingsPath(), &gPortSettings);
             ShellExecuteA(NULL, "open", "notepad.exe", PortSettingsPath(), NULL, SW_SHOWNORMAL);
         }
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s (opens in Notepad)", PortSettingsPath());
+        Tip("Every setting and the list of mods, as text. Opens in Notepad.");
     }
     EndCard();
 }
@@ -1120,21 +901,33 @@ static BOOL LauncherFrame(void* ctx, f32 w, f32 h) {
                                    ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollbar);
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const f32 side = 264;
-    // The content's backdrop: a faint grid, like squared lab paper, fading out to the bottom.
-    dl->AddRectFilledMultiColor(ImVec2(side, 0), ImVec2(w, h), Col(LCOL(17, 23, 26, 1)), Col(LCOL(17, 23, 26, 1)), Col(kBg), Col(kBg));
-    for (f32 x = side + 32; x < w; x += 32) dl->AddLine(ImVec2(x, 0), ImVec2(x, h * 0.55f), Col(kText, 0.018f));
-    for (f32 y = 32; y < h * 0.55f; y += 32) dl->AddLine(ImVec2(side, y), ImVec2(w, y), Col(kText, 0.018f * (1.0f - y / (h * 0.55f))));
+    ThBackdrop(dl, ImVec2(side, 0), ImVec2(w, h));
+
+    // ---- keys: Ctrl+1..4 the pages, Enter plays, F5 looks again, Ctrl+F searches the mods, Ctrl+M the mod tool
+    BOOL ready = L->verdict == PORT_DISC_OK;
+    if (!ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId)) {
+        ImGuiIO& io = ImGui::GetIO();
+        static const ImGuiKey kDigits[TAB_COUNT] = {ImGuiKey_1, ImGuiKey_2, ImGuiKey_3, ImGuiKey_4};
+        for (int t = 0; t < TAB_COUNT; t++) if (io.KeyCtrl && ImGui::IsKeyPressed(kDigits[t], false)) L->tab = t;
+        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_F, false)) { L->tab = TAB_MODS; L->focusSearch = TRUE; }
+        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_M, false) && ready)
+            snprintf(L->note, sizeof(L->note), "%s", StartModTool(L, "start") ? "The mod tool is starting..." : "The mod tool could not be started.");
+        if (ImGui::IsKeyPressed(ImGuiKey_F5, false)) { CheckDisc(L); ReadSlots(L); Rescan(); }
+        if (!io.WantTextInput && !ImGui::IsAnyItemActive() && !ImGui::IsAnyItemFocused() && ready &&
+            (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false))) L->play = TRUE;
+    }
 
     // ---- the side bar: title, the pages, Play
     dl->AddRectFilled(ImVec2(0, 0), ImVec2(side, h), Col(kSide));
     dl->AddLine(ImVec2(side - 1, 0), ImVec2(side - 1, h), Col(kBorder));
-    DrawLogo(dl, ImVec2(22, 26), side - 44, L->time);
+    DrawLogo(dl, ImVec2(22, 26), L->time, "P C   P O R T");
     f32 y = 128;
     for (int t = 0; t < TAB_COUNT; t++) {
         ImGui::SetCursorScreenPos(ImVec2(12, y));
         ImGui::PushID(t);
         if (ImGui::InvisibleButton("tab", ImVec2(side - 24, 44))) L->tab = t;
         BOOL hov = ImGui::IsItemHovered(), sel = L->tab == t;
+        { char keys[8]; snprintf(keys, sizeof(keys), "Ctrl+%d", t + 1); Tip(kTabTips[t], keys); }
         ImGui::PopID();
         if (sel || hov) dl->AddRectFilled(ImVec2(12, y), ImVec2(side - 12, y + 44), Col(sel ? LCOL(30, 42, 34, 1) : kPanel), 8);
         if (sel) dl->AddRectFilled(ImVec2(12, y + 10), ImVec2(16, y + 34), Col(kGreen), 2);
@@ -1143,7 +936,6 @@ static BOOL LauncherFrame(void* ctx, f32 w, f32 h) {
         y += 50;
     }
     // Play: big, green, always there.
-    BOOL ready = L->verdict == PORT_DISC_OK;
     f32 by = h - 132;
     ImGui::SetCursorScreenPos(ImVec2(20, by));
     ImGui::BeginDisabled(!ready);
@@ -1151,6 +943,7 @@ static BOOL LauncherFrame(void* ctx, f32 w, f32 h) {
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 10);
     if (GreenButton("##play", ImVec2(side - 40, 58))) L->play = TRUE;
     BOOL playHov = ImGui::IsItemHovered();
+    Tip(L->slot ? "Starts the game right where that savestate was made." : "Starts the game. Your choices here are saved first.", "Enter");
     ImGui::PopStyleVar();
     ImGui::PopFont();
     ImGui::EndDisabled();
@@ -1172,8 +965,9 @@ static BOOL LauncherFrame(void* ctx, f32 w, f32 h) {
     ImGui::PopTextWrapPos();
     ImGui::SetCursorScreenPos(ImVec2(20, h - 38));
     if (ImGui::SmallButton("Quit")) L->quit = TRUE;
+    Tip("Closes the launcher without starting the game. Your choices are saved.");
     ImGui::SameLine();
-    ImGui::TextDisabled("  F1 in the game: settings");
+    ImGui::TextDisabled("  In the game: F1 settings");
 
     // ---- the page
     const f32 pad = 36;
@@ -1181,11 +975,13 @@ static BOOL LauncherFrame(void* ctx, f32 w, f32 h) {
     ImGui::PushFont(sBold, 28);
     ImGui::TextUnformatted(kTabTitles[L->tab]);
     ImGui::PopFont();
-    ImGui::SetCursorScreenPos(ImVec2(side + pad, 72));
+    ImGui::SetCursorScreenPos(ImVec2(side + pad, 60));
+    ImGui::TextDisabled("%s", kTabSubs[L->tab]);
+    ImGui::SetCursorScreenPos(ImVec2(side + pad, 92));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
     ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 0);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-    ImGui::BeginChild("page", ImVec2(w - side - pad * 1.5f, h - 72 - 18), ImGuiChildFlags_None);
+    ImGui::BeginChild("page", ImVec2(w - side - pad * 1.5f, h - 92 - 18), ImGuiChildFlags_None);
     ImGui::PopStyleVar(2);
     ImGui::PopStyleColor();
     ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x * 0.45f);
@@ -1198,20 +994,9 @@ static BOOL LauncherFrame(void* ctx, f32 w, f32 h) {
 
 static void LauncherSetup(void*) {
     ImGuiIO& io = ImGui::GetIO();
-    char dir[MAX_PATH], font[MAX_PATH + 32];
-    UINT len = GetWindowsDirectoryA(dir, MAX_PATH);
-    sRegular = sBold = NULL;
-    if (len && len < MAX_PATH) {
-        snprintf(font, sizeof(font), "%s\\Fonts\\segoeui.ttf", dir);
-        if (GetFileAttributesA(font) != INVALID_FILE_ATTRIBUTES) sRegular = io.Fonts->AddFontFromFileTTF(font, 17.0f);
-        snprintf(font, sizeof(font), "%s\\Fonts\\segoeuib.ttf", dir);
-        if (GetFileAttributesA(font) != INVALID_FILE_ATTRIBUTES) sBold = io.Fonts->AddFontFromFileTTF(font, 17.0f);
-    }
-    if (!sRegular) sRegular = io.Fonts->AddFontDefault();
-    if (!sBold) sBold = sRegular;
-    io.FontDefault = sRegular;
+    ThFonts(17.0f);
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-    LauncherStyle();
+    ThApply(true);
     PortGuiEmbedBegin(PortGuiWindowHandle());       // the settings pages edit a copy of the settings
 }
 
@@ -1264,6 +1049,8 @@ BOOL PortLauncherRun(PortLaunch* out, const char* shot, const char* tab) {
         }
         return FALSE;
     }
+    if (!tab) tab = getenv("MONSTERLAB_LAUNCHER_TAB");       // the mod tool's "Show in the launcher": the page it opens on
+    for (int t = 0; tab && t < TAB_COUNT; t++) if (!_stricmp(tab, kTabNames[t])) L.tab = t;
     BOOL ran = RunOnce(&L, NULL);
     if (ran) PortGuiEmbedEnd();                             // the settings chosen; kept when the launcher is closed too
     if (Mods().changed) PortModsRefreshTextures();          // the game uses the list as it is now

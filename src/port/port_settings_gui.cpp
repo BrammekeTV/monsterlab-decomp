@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "imgui.h"
+#include "port/port_theme.h"
 #include "port/port.h"
 #include "port/port_input.h"
 #include "port/port_modpatch.h"
@@ -61,7 +62,7 @@ static void PageGame(void) {
         }
     }
     ImGui::PushTextWrapPos(0.0f);
-    if (verdict[0]) ImGui::TextColored(good ? ImVec4(0.45f, 0.9f, 0.45f, 1.0f) : ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "%s", verdict);
+    if (verdict[0]) ImGui::TextColored(good ? ImVec4(0.45f, 0.9f, 0.45f, 1.0f) : kCopper, "%s", verdict);
     if (verdict[0] && good) ImGui::TextDisabled("It is used when the game is started again.");
     ImGui::PopTextWrapPos();
 }
@@ -79,7 +80,7 @@ static void PageDump(void) {
     u32 there = PortModsDumpPresent(), failed = PortModsDumpFailed();
     ImGui::Text("%u written", PortModsDumpCount());
     if (there) { ImGui::SameLine(); ImGui::TextDisabled("(%u were there already)", there); }
-    if (failed) { ImGui::SameLine(); ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "%u could not be written", failed); }
+    if (failed) { ImGui::SameLine(); ImGui::TextColored(kCopper, "%u could not be written", failed); }
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * 0.7f);
     ImGui::InputTextWithHint("##dumpdir", "dump\\textures next to the game", sEdit.dumpDir, sizeof(sEdit.dumpDir));
     if (ImGui::IsItemDeactivatedAfterEdit()) { memcpy(gPortSettings.dumpDir, sEdit.dumpDir, sizeof(sEdit.dumpDir)); PortGfxApplySettings(); Save(); }
@@ -106,7 +107,7 @@ static void PageMods(void) {
     if (!scanned) { scanned = TRUE; if (!gPortOptions.noMods) PortModsScan(); }
     ImGui::PushTextWrapPos(0.0f);
     ImGui::Text("Mods folder: %s", PortModsDir());
-    if (gPortOptions.noMods) ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "Started with --no-mods: no mod is used in this run.");
+    if (gPortOptions.noMods) ImGui::TextColored(kCopper, "Started with --no-mods: no mod is used in this run.");
     ImGui::PopTextWrapPos();
     PageDump();
     ImGui::Separator();
@@ -409,7 +410,7 @@ static void PageControls(void) {
             for (int j = 0; j < gPortBindingCount && bind->key[slot] && bind->action != PORT_IN_MOUSE_NUNCHUK; j++)
                 if (j != i && gPortBindings[j].action != PORT_IN_MOUSE_NUNCHUK &&
                     (gPortBindings[j].key[0] == bind->key[slot] || gPortBindings[j].key[1] == bind->key[slot])) twice = TRUE;
-            if (twice) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.7f, 0.3f, 1.0f));
+            if (twice) ImGui::PushStyleColor(ImGuiCol_Text, kCopper);
             BOOL clicked = ImGui::Button(label, ImVec2(-FLT_MIN, 0));
             if (twice) ImGui::PopStyleColor();
             if (clicked && sCapture < 0) {
@@ -480,7 +481,7 @@ static void PageStates(void) {
         if (!there[i]) ImGui::TextDisabled("empty");
         else {
             ImGui::TextUnformatted(files[i].when);
-            if (files[i].problem) ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "%s", files[i].problem);
+            if (files[i].problem) ImGui::TextColored(kCopper, "%s", files[i].problem);
         }
         ImGui::TableNextColumn();
         if (ImGui::Button("Save")) { PortStateRequest(PORT_STATEKEY_SAVE, i + 1); looked = 0; }

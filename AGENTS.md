@@ -138,6 +138,10 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/modtool_test.py [--iso PATH]`: the mod tool (`ml_modtool.exe`, the port's exe under another name; `docs/concepts/mod-tools.md`):
   opens a few `.sir` files of your disc through the loader, checks the tree, draws it headless into a PNG in %TEMP%. Run it after changes to
   `src/port/port_modtool.cpp`. `ml_modtool.exe --modtool-open streams/global_binary.sir --modtool-select "table 22" --modtool-shot F.png` for one picture.
+- `python tools/ui_shots.py [--iso PATH] [--out DIR]`: every screen of the launcher and the mod tool drawn headless into PNGs (in %TEMP%;
+  they show game content, never commit them), with the sample mod; fails on a missing or blank picture. Run it after changes to
+  `src/port/port_theme.cpp`, `port_launcher.cpp`, `port_picker.cpp` or `port_modtool*.cpp`, and look at the pictures. The port's own windows
+  share one look: use the colours, icons and helpers of `include/port/port_theme.h` (`docs/ui-style.md`), not `StyleColorsDark` or colours of your own.
 - `python tools/difftest.py --fn <name|0xADDR>` / `--batch N` / `--all [--calls]`: differential test (`docs/difftest.md`): runs the original
   PowerPC code of a function (from your disc, in an interpreter inside the exe) and the C++ on the same inputs and compares return value
   and memory. Run `--fn` on a function after decompiling or changing it; a `MISMATCH` prints the command that repeats the failing case.
