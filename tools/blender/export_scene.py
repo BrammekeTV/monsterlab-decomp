@@ -225,8 +225,9 @@ def main():
         for n, key in enumerate(keys):
             pick = np.repeat((cells == key).all(1), 3)
             part = rows[pick]
-            label = name + ("." + mat.name if mat else "") + (".%d" % n if len(keys) > 1 else "")
-            objects.append({"name": label[-31:], "texture": info["texture"], "pass": info["pass"], "diffuse": info["diffuse"],
+            piece = ".%d" % n if len(keys) > 1 else ""
+            label = (name + ("." + mat.name if mat else ""))[:31 - len(piece)] + piece   # the object's own name comes first: the game finds a door's parts by it
+            objects.append({"name": label, "texture": info["texture"], "pass": info["pass"], "diffuse": info["diffuse"],
                             "first": count, "count": len(part)})
             pos.append(part[:, :3]); nrm.append(part[:, 3:6]); uv.append(part[:, 6:8]); col.append(rgba[pick])
             count += len(part)

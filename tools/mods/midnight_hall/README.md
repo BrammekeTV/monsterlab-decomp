@@ -28,7 +28,7 @@ arrow button at the bottom left goes back to the hall.
 
 | What you see | How it is made | Where |
 |---|---|---|
-| The door in the Grand Hall | a model: frame, leaf, moon sign, step | `blender/moon_door.blend` -> `models/castle_atrium/moon_door.mlm` |
+| The door in the Grand Hall | a model: a frame fitted between its neighbours and a leaf with a moon window | `blender/moon_door.blend` -> `models/castle_atrium/moon_door.mlm` |
 | It opens when pointed at and clicked, and leads to the room | a hotspot with `"room"` and `"door"` | `rooms.json` |
 | The Moon Library: walls, floor, ceiling, shelves on two storeys, columns, the moon window, telescope, drawing board, lectern, chandelier, fire bowl, orb, floating books and candles | a model that replaces the scenery of the level the room is entered through | `blender/moon_library.blend` -> `models/moon_library/moon_library.mlm` |
 | Its light: moon through the window, candles, the orb | Blender lamps, baked into the vertex colours by the exporter | `tools/blender/export_scene.py` |
