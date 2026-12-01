@@ -2138,6 +2138,13 @@ static void FrameStats(PortFrameStats* s) {
     s->shaderMs = (f32)(sShaderTicks * ms);
     s->textureMs = (f32)(sTextureTicks * ms);
     sShaderTicks = sTextureTicks = 0;
+    if (PortPerfActive()) {
+        static ULONG64 lastCycles;
+        ULONG64 cycles = 0;
+        QueryProcessCycleTime(GetCurrentProcess(), &cycles);
+        if (lastCycles) s->cpuMc = (f32)((f64)(cycles - lastCycles) / 1e6);
+        lastCycles = cycles;
+    }
     last = now; lastWait = wait;
     sTexGen++;
     sModBytes = 0;
