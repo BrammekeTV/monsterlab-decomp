@@ -10,6 +10,8 @@
 //     use again, the bytes that were there are put back. A zone is read from disc only when another one took
 //     its place, so this is checked every frame and not only at the read;
 //   - the player is given the part after their first monster (port_modgrant.cpp);
+//   - a .part file that is changed or added while the game runs is read again (PortModPartsReload): the template's
+//     bytes go back, the new blocks are written over the zone, and the next frame draws the new model;
 //   - a part can have draws of light (glowing gas, beams): the port draws those itself, see "draws of light" below.
 // Nothing here runs unless an enabled mod has a parts folder.
 #ifdef _WIN32
@@ -51,7 +53,12 @@ struct Pack {                       // one .part file (host memory: read again b
     std::vector<Light> lights;
     u32  hash;                      // of "<key>_geoA": what the part list and the zone are asked for
     u8*  backup[2];                 // the template's bytes under the blocks, per fighter zone
+    u8*  file;                      // the .part file's bytes: the blocks point into them
+    u32  fileSize, fileHash;        // to see whether a reload has anything new
 };
+// Where each zone of shared_parts.sir was last read to, so a part added while the game runs finds its template.
+struct ZoneRead { s32 number; u8* at; u32 size; };
+#define MAX_ZONE_READS 64
 std::vector<Pack> sPacks;
 BOOL sScanned;
 
@@ -68,19 +75,26 @@ static u8**       sListCopy;                  // the level's list with our entri
 static u32        sListCap;
 static u8*        sZoneAt[MAX_PACKS][2];      // where the template zone lies while it is in memory
 static u8         sZoneIsMod[MAX_PACKS][2];   // the mod's blocks are written over it
+static ZoneRead   sZoneReads[MAX_ZONE_READS];
 PORT_SAVED_END
 
 namespace {
 
 u32 Rd32(const u8* p) { u32 v; memcpy(&v, p, 4); return v; }
 
-BOOL LoadPack(const char* mod, const char* path) {
+u32 HashBytes(const u8* d, u32 n) {
+    u32 h = 0x811C9DC5u;
+    for (u32 i = 0; i < n; i++) h = (h ^ d[i]) * 0x01000193u;
+    return h;
+}
+
+BOOL ParsePack(const char* mod, const char* path, Pack* out) {
     FILE* f = fopen(path, "rb");
     if (!f) return FALSE;
     fseek(f, 0, SEEK_END);
     long n = ftell(f);
     fseek(f, 0, SEEK_SET);
-    u8* d = (u8*)malloc(n > 0 ? n : 1);                            // lives as long as the game: the blocks point into it
+    u8* d = (u8*)malloc(n > 0 ? n : 1);                            // lives as long as the pack: the blocks point into it
     BOOL ok = d && n >= 0x104 && fread(d, 1, n, f) == (size_t)n && !memcmp(d, "MLP1", 4) && (Rd32(d + 4) == 1 || Rd32(d + 4) == 2);
     fclose(f);
     Pack p = {};
@@ -114,16 +128,29 @@ BOOL LoadPack(const char* mod, const char* path) {
     char name[64];
     snprintf(name, sizeof(name), "%s_geoA", p.key);
     p.hash = StringHash(name);
-    sPacks.push_back(p);
-    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s))", mod, p.key, p.zone[0], p.zone[1], (u32)sPacks.back().lights.size());
+    p.file = d;
+    p.fileSize = (u32)n;
+    p.fileHash = HashBytes(d, (u32)n);
+    *out = p;
     return TRUE;
 }
 
-void Scan(void) {
-    if (sScanned) return;
-    sScanned = TRUE;
+void LogPack(const Pack& p) {
+    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s))", p.mod, p.key, p.zone[0], p.zone[1], (u32)p.lights.size());
+}
+
+BOOL LoadPack(const char* mod, const char* path) {
+    Pack p = {};
+    if (!ParsePack(mod, path, &p)) return FALSE;
+    sPacks.push_back(p);
+    LogPack(p);
+    return TRUE;
+}
+
+// Calls f(mod, path) for every .part file of the enabled mods, in load order.
+template <class F> void EachPartFile(F f) {
     if (gPortOptions.noMods) return;
-    for (int i = 0; i < gPortModCount && sPacks.size() < MAX_PACKS; i++) {
+    for (int i = 0; i < gPortModCount; i++) {
         const PortMod* m = &gPortMods[i];
         if (!m->enabled || !m->present) continue;
         char pattern[MAX_PATH + 96];
@@ -133,11 +160,17 @@ void Scan(void) {
         if (h == INVALID_HANDLE_VALUE) continue;
         do {
             char path[MAX_PATH + 96];
-            if ((u32)snprintf(path, sizeof(path), "%s\\%s\\parts\\%s", PortModsDir(), m->name, fd.cFileName) < sizeof(path) && sPacks.size() < MAX_PACKS)
-                LoadPack(m->name, path);
+            if ((u32)snprintf(path, sizeof(path), "%s\\%s\\parts\\%s", PortModsDir(), m->name, fd.cFileName) < sizeof(path))
+                f(m->name, path);
         } while (FindNextFileA(h, &fd));
         FindClose(h);
     }
+}
+
+void Scan(void) {
+    if (sScanned) return;
+    sScanned = TRUE;
+    EachPartFile([](const char* mod, const char* path) { if (sPacks.size() < MAX_PACKS) LoadPack(mod, path); });
 }
 
 // The bytes a block covers: kind 0 its own range, kind 1 the words it sets.
@@ -169,6 +202,17 @@ BOOL TestShow(void) {
     return on;
 }
 
+void WriteBlocks(const Pack& p, u8* zone) {
+    for (const Block& b : p.blocks) {
+        if (b.kind == 0) memcpy(zone + b.off, b.data, b.size);
+        else if (b.kind == 1) for (u32 i = 0; i + 8 <= b.size; i += 8) {         // an address inside the display list: big-endian, as the console has it
+            u32 a = ((u32)(uintptr_t)zone + Rd32(b.data + i + 4)) & 0x3FFFFFFFu;
+            u8* w = zone + Rd32(b.data + i);
+            w[0] = (u8)(a >> 24); w[1] = (u8)(a >> 16); w[2] = (u8)(a >> 8); w[3] = (u8)a;
+        }
+    }
+}
+
 void SetIdentity(Pack& p, int pi, int k, BOOL mod) {
     u8* zone = sZoneAt[pi][k];
     if (!zone || sZoneIsMod[pi][k] == (u8)mod) return;
@@ -179,14 +223,7 @@ void SetIdentity(Pack& p, int pi, int k, BOOL mod) {
             return;
         }
         TakeBackup(p, k, zone);
-        for (const Block& b : p.blocks) {
-            if (b.kind == 0) memcpy(zone + b.off, b.data, b.size);
-            else if (b.kind == 1) for (u32 i = 0; i + 8 <= b.size; i += 8) {         // an address inside the display list: big-endian, as the console has it
-                u32 a = ((u32)(uintptr_t)zone + Rd32(b.data + i + 4)) & 0x3FFFFFFFu;
-                u8* w = zone + Rd32(b.data + i);
-                w[0] = (u8)(a >> 24); w[1] = (u8)(a >> 16); w[2] = (u8)(a >> 8); w[3] = (u8)a;
-            }
-        }
+        WriteBlocks(p, zone);
         if (!TestShow()) memcpy(zone + p.defIdOff, &p.hash, 4);
     } else {
         const u8* in = p.backup[k];
@@ -257,7 +294,7 @@ void AddToList(Pack& p, int pi) {
         return;
     }
     // The game gives a list entry its object when the zones are set up: ours follow the template's.
-    for (int k = 0; k < 2; k++) if (sEntries[pi]) sEntries[pi][k].obj = list[tmpl + k]->obj;
+    for (int k = 0; k < 2; k++) if (sEntries[pi]) { sEntries[pi][k].obj = list[tmpl + k]->obj; sEntries[pi][k].zone = list[tmpl + k]->zone; }
     // Which of the two the zone must show now.
     for (int k = 0; k < 2; k++) {
         if (!sEntries[pi] || !sZoneAt[pi][k]) continue;
@@ -414,9 +451,88 @@ void PortModPartsApplyData(u8* globalHdr) {
     Ready();
 }
 
+namespace {
+
+// Gives pack `pi` the template zones that are in memory already.
+void FindZones(int pi) {
+    const Pack& p = sPacks[pi];
+    for (int k = 0; k < 2; k++) {
+        sZoneAt[pi][k] = NULL;
+        sZoneIsMod[pi][k] = 0;
+        for (const ZoneRead& z : sZoneReads)
+            if (z.at && z.number == (s32)p.zone[k] && z.size >= p.zoneSize && Rd32(z.at + p.defIdOff) == p.templateHash) sZoneAt[pi][k] = z.at;
+    }
+}
+
+// A pack whose file changed. The template's bytes go back first, then the new blocks are written.
+void ReplacePack(int pi, Pack& next) {
+    Pack& p = sPacks[pi];
+    BOOL was[2], stuck[2];
+    for (int k = 0; k < 2; k++) {
+        was[k] = sZoneAt[pi][k] && sZoneIsMod[pi][k];
+        stuck[k] = was[k] && !p.backup[k];          // loaded from a state: the template's bytes are not known
+        if (was[k] && !stuck[k]) SetIdentity(p, pi, k, FALSE);
+    }
+    const BOOL moved = p.zone[0] != next.zone[0] || p.zone[1] != next.zone[1] || p.templateHash != next.templateHash;
+    for (int k = 0; k < 2; k++) free(p.backup[k]);
+    free(p.file);
+    p = next;
+    if (moved) FindZones(pi);
+    for (int k = 0; k < 2; k++) {
+        u8* zone = sZoneAt[pi][k];
+        if (!zone || !was[k] || moved) continue;
+        if (stuck[k]) {                             // write over the old model; bytes only the old one changed stay
+            WriteBlocks(p, zone);
+            memcpy(zone + p.defIdOff, TestShow() ? &p.templateHash : &p.hash, 4);
+        } else {
+            SetIdentity(p, pi, k, TRUE);
+        }
+    }
+}
+
+}  // namespace
+
+// The mods folder changed (port_modreload.cpp): reads .part files that are new or different. A part whose file is
+// gone, or whose mod was switched off, keeps its model until the game is restarted. The number of parts read.
+int PortModPartsReload(void) {
+    if (!sScanned) return 0;
+    sLightCount = 0;                                // draws of light kept from this frame point into the packs
+    int count = 0;
+    EachPartFile([&](const char* mod, const char* path) {
+        Pack next = {};
+        if (!ParsePack(mod, path, &next)) return;   // half written, or not a part: what was read before stays
+        int pi = -1;
+        for (size_t i = 0; i < sPacks.size(); i++)
+            if (!strcmp(sPacks[i].mod, next.mod) && !strcmp(sPacks[i].key, next.key)) pi = (int)i;
+        if (pi >= 0 && sPacks[pi].fileSize == next.fileSize && sPacks[pi].fileHash == next.fileHash) { free(next.file); return; }
+        if (pi >= 0) {
+            ReplacePack(pi, next);
+        } else {
+            if (sPacks.size() >= MAX_PACKS) { PortLog("mods: %s: more than %d parts; %s is not read", mod, MAX_PACKS, next.key); free(next.file); return; }
+            pi = (int)sPacks.size();
+            sPacks.push_back(next);
+            sRow[pi] = 0;
+            sEntries[pi] = NULL;
+            FindZones(pi);
+        }
+        LogPack(sPacks[pi]);
+        if (!sPacks[pi].lights.empty()) PortGxSetFilter(&kLightFilter);
+        PortLog("mods: part %s read again", sPacks[pi].key);
+        count++;
+    });
+    return count;
+}
+
 // A zone of shared_parts.sir was read to `zone` and converted.
 void PortModPartsZoneRead(s32 number, u8* zone, u32 size) {
     Ready();
+    int slot = -1;
+    for (int i = 0; i < MAX_ZONE_READS; i++) {      // zones that lay where this one now does are gone
+        ZoneRead& z = sZoneReads[i];
+        if (z.at && zone < z.at + z.size && z.at < zone + size) z.at = NULL;
+        if (!z.at && slot < 0) slot = i;
+    }
+    if (slot >= 0) { sZoneReads[slot].number = number; sZoneReads[slot].at = zone; sZoneReads[slot].size = size; }
     for (size_t pi = 0; pi < sPacks.size(); pi++) {
         Pack& p = sPacks[pi];
         for (int k = 0; k < 2; k++) {
