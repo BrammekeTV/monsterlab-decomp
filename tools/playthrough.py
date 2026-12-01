@@ -84,36 +84,39 @@ class Stage:
 
 # The Robo-Evolver's smashes: (frame, the stick held from it for 50 frames: "" for the middle robot). Each round
 # the robot whose symbol matches the screen is left alone and the other two are smashed.
-ROBO_SMASHES = [(108400, ""), (108460, "RIGHT"), (108720, "LEFT"), (108780, ""), (109040, "LEFT"), (109100, ""),
-                (109360, "LEFT"), (109420, ""), (109680, ""), (109740, "RIGHT"), (110000, "LEFT"), (110060, ""),
-                (110320, "LEFT"), (110380, "RIGHT"), (110640, "LEFT"), (110700, ""), (110960, "LEFT"),
-                (111020, "RIGHT"), (111280, "LEFT"), (111340, "RIGHT"), (111600, "LEFT"), (111660, "RIGHT"),
-                (111920, "LEFT"), (111980, "")]
+ROBO_SMASHES = [(106800, "LEFT"), (106860, ""), (107120, ""), (107180, "RIGHT"), (107440, ""), (107500, "RIGHT"),
+                (107760, "LEFT"), (107820, ""), (108080, "LEFT"), (108140, "RIGHT"), (108400, ""), (108460, "RIGHT"),
+                (108720, "LEFT"), (108780, "RIGHT"), (109040, ""), (109100, "RIGHT"), (109360, ""), (109420, "RIGHT"),
+                (109680, "LEFT"), (109740, ""), (110000, ""), (110060, "RIGHT"), (110320, "LEFT"), (110380, "RIGHT"),
+                (110640, "LEFT"), (110700, "RIGHT")]
 
 # The Hyper-Chopper's steering (frames of the run): the remote tilted left or right, 0.5 g, to drive over the energy
 # pads and around the obstacles. Recorded from a steering aid that read the pads' positions; the track is the same
 # in every run.
 HYPER_CHOPPER_TILTS = """
-    TILT_LEFT@225790-225816 TILT_RIGHT@225857-225893 TILT_LEFT@225906-225918 TILT_RIGHT@225921-225926
-    TILT_RIGHT@225950-225966 TILT_LEFT@225994-225996 TILT_LEFT@226016-226024 TILT_LEFT@226042-226058
-    TILT_RIGHT@226176-226196 TILT_LEFT@226263-226265 TILT_RIGHT@226267-226273 TILT_LEFT@226275-226275
-    TILT_LEFT@226286-226294 TILT_RIGHT@226312-226316 TILT_LEFT@226331-226335 TILT_LEFT@226359-226394
-    TILT_RIGHT@226460-226473 TILT_LEFT@226475-226475 TILT_LEFT@226478-226489 TILT_LEFT@226548-226554
-    TILT_LEFT@226608-226627 TILT_RIGHT@226654-226661 TILT_RIGHT@226668-226686 TILT_RIGHT@226702-226713
-    TILT_RIGHT@226746-226752 TILT_LEFT@226834-226857 TILT_LEFT@226921-226940 TILT_RIGHT@227008-227028
-    TILT_RIGHT@227052-227075 TILT_LEFT@227159-227165 TILT_LEFT@227186-227198 TILT_LEFT@227230-227234
-    TILT_RIGHT@227375-227409 TILT_LEFT@227440-227442 TILT_RIGHT@227444-227446 TILT_LEFT@227448-227448
-    TILT_LEFT@227466-227476 TILT_LEFT@227494-227509 TILT_RIGHT@227587-227598 TILT_RIGHT@227631-227648
-    TILT_RIGHT@227718-227734 TILT_LEFT@227736-227772 TILT_LEFT@227812-227846 TILT_LEFT@227878-227899
-    TILT_RIGHT@227926-227944 TILT_LEFT@227970-227983 TILT_RIGHT@228013-228045 TILT_LEFT@228057-228069
-    TILT_RIGHT@228357-228372 TILT_LEFT@228401-228410 TILT_LEFT@228412-228417 TILT_LEFT@228451-228455
-    TILT_RIGHT@228618-228681 TILT_LEFT@228713-228761 TILT_RIGHT@228775-228787 TILT_LEFT@228822-228831
-    TILT_RIGHT@228833-228833 TILT_RIGHT@228837-228852 TILT_RIGHT@228909-228921 TILT_LEFT@228953-228955
-    TILT_RIGHT@228957-228967 TILT_LEFT@228969-228969 TILT_LEFT@228976-228985 TILT_LEFT@229002-229017
-    TILT_RIGHT@229050-229074 TILT_LEFT@229099-229121 TILT_RIGHT@229186-229213 TILT_LEFT@229230-229234
-    TILT_LEFT@229253-229261 TILT_LEFT@229276-229302 TILT_RIGHT@229440-229458 TILT_LEFT@229489-229501
-    TILT_RIGHT@229532-229544 TILT_LEFT@229576-229590 TILT_LEFT@229620-229646 TILT_RIGHT@229663-229672
-    TILT_LEFT@229674-229684
+    TILT_LEFT@224669-224680 TILT_RIGHT@224699-224708 TILT_LEFT@224743-224754 TILT_RIGHT@224756-224759
+    TILT_RIGHT@224802-224817 TILT_LEFT@224855-224876 TILT_RIGHT@224899-224933 TILT_LEFT@225000-225013
+    TILT_RIGHT@225015-225015 TILT_RIGHT@225025-225057 TILT_RIGHT@225081-225102 TILT_LEFT@225139-225153
+    TILT_LEFT@225185-225192 TILT_LEFT@225272-225291 TILT_RIGHT@225316-225332 TILT_LEFT@225360-225369
+    TILT_RIGHT@225371-225371 TILT_RIGHT@225374-225392 TILT_LEFT@225408-225420 TILT_LEFT@225452-225463
+    TILT_RIGHT@225496-225516 TILT_LEFT@225539-225562 TILT_RIGHT@225627-225640 TILT_RIGHT@225670-225675
+    TILT_LEFT@225714-225730 TILT_RIGHT@225774-225779 TILT_RIGHT@225843-225856 TILT_LEFT@225907-225916
+    TILT_RIGHT@225918-225918 TILT_RIGHT@225924-225946 TILT_RIGHT@225964-225981 TILT_LEFT@226013-226036
+    TILT_RIGHT@226100-226109 TILT_LEFT@226111-226115 TILT_RIGHT@226144-226155 TILT_RIGHT@226188-226188
+    TILT_LEFT@226232-226233 TILT_RIGHT@226235-226243 TILT_LEFT@226245-226245 TILT_LEFT@226255-226261
+    TILT_RIGHT@226275-226281 TILT_LEFT@226319-226392 TILT_LEFT@226417-226425 TILT_RIGHT@226427-226427
+    TILT_RIGHT@226431-226482 TILT_RIGHT@226501-226519 TILT_LEFT@226559-226564 TILT_LEFT@226583-226592
+    TILT_RIGHT@226610-226620 TILT_LEFT@226658-226670 TILT_LEFT@226702-226714 TILT_RIGHT@226717-226725
+    TILT_LEFT@226746-226755 TILT_RIGHT@226789-226800 TILT_RIGHT@226833-226847 TILT_LEFT@226920-226929
+    TILT_RIGHT@226931-226931 TILT_RIGHT@226964-226972 TILT_LEFT@227007-227020 TILT_LEFT@227051-227063
+    TILT_RIGHT@227095-227115 TILT_LEFT@227138-227150 TILT_LEFT@227184-227191 TILT_LEFT@227348-227367
+    TILT_RIGHT@227413-227421 TILT_RIGHT@227488-227539 TILT_LEFT@227554-227580 TILT_RIGHT@227602-227617
+    TILT_RIGHT@227646-227656 TILT_LEFT@227690-227692 TILT_LEFT@227713-227720 TILT_LEFT@227733-227739
+    TILT_LEFT@227744-227749 TILT_RIGHT@227780-227799 TILT_LEFT@227824-227846 TILT_LEFT@227868-227889
+    TILT_RIGHT@227912-227926 TILT_LEFT@228143-228169 TILT_RIGHT@228208-228222 TILT_LEFT@228257-228260
+    TILT_LEFT@228266-228273 TILT_RIGHT@228306-228322 TILT_LEFT@228350-228358 TILT_RIGHT@228360-228394
+    TILT_LEFT@228409-228444 TILT_RIGHT@228458-228472 TILT_LEFT@228545-228553 TILT_LEFT@228555-228561
+    TILT_RIGHT@228590-228611 TILT_RIGHT@228634-228659
 """.split()
 
 
@@ -339,262 +342,262 @@ STAGES = [
     # way (UP, then RIGHT as soon as the walk reaches the junction) gets to Leo the inventor without a battle.
     # His talk starts the sub-quest of his challenges.
     Stage("leo", "the walk to Leo: his talk, his sub-quest starts", 84700,
-          [state("on Leo's node", r"map node 230183137 ", 83000), call("StartConversationID", 83300),
+          [state("on Leo's node", r"map node 230183137 ", 81600), call("StartConversationID", 83300),
            call("StartSubQuest", 84000), call("AddJournalEntry", 84000)],
-          press=("UP@82850-82950", "RIGHT@83050-83150", "A@83400", "A@83600-84300/150")),
+          press=("UP@81480-81580", "RIGHT@81680-81780", "A@83400", "A@83600-84300/150")),
     # Leo's first challenge, Buried Treasure, is the projector east of the junction below him. A patrol passes the
     # junction next to Leo until about 86000: waiting at Leo until 88000 lets it go. The projector's talk, then the
     # instructions' right arrow and the start button.
-    Stage("treasure", "the walk to the Buried Treasure projector: its talk, the instructions, the digging starts", 91700,
-          [state("on the projector's node", r"map node 878628534 .*challenge A41D84B9", 89500),
-           call("StartChallenge", 90000), call("SetInstructionsHeaderString", 90000),
-           call("minigame_gameflow_control_gameplay_entry", 91000), call("DiggingRockPresent", 91000)],
-          press=("LEFT@88050-88150", "RIGHT@88450-88550", "DOWN@88850-88950", "RIGHT@89250-89350", "RIGHT@89650-89750",
-                 "A@90000", "A@90200-90600/200", "A@90900", "A@91200"),
-          pointer=("1395,786@90800", "1389,936@91100")),
+    Stage("treasure", "the walk to the Buried Treasure projector: its talk, the instructions, the digging starts", 90750,
+          [state("on the projector's node", r"map node 878628534 .*challenge A41D84B9", 88550),
+           call("StartChallenge", 89050), call("SetInstructionsHeaderString", 89050),
+           call("minigame_gameflow_control_gameplay_entry", 90050), call("DiggingRockPresent", 90050)],
+          press=("LEFT@87100-87200", "RIGHT@87500-87600", "DOWN@87900-88000", "RIGHT@88300-88400", "RIGHT@88700-88800",
+                 "A@89050", "A@89250-89650/200", "A@89950", "A@90250"),
+          pointer=("1395,786@89850", "1389,936@90150")),
     # Digging, four layers in 30 s. A sideways stroke of the remote (2.5 g for a quarter second each way) is a scoop;
     # after 5 to 12 scoops a skull blocks the shovel, and six thrusts of the Nunchuk (a quarter second at 3.5 g up
     # past gravity, then down: its down-axis recognizer wants more than 40) crush it. A stroke keeps the shovel
     # animating, which shuts out the thrusts, so the input alternates 200 frames of each.
-    Stage("dig", "Buried Treasure: scoops, the skulls crushed, the treasure found", 93000,
-          [call("ShovelDirection", 91600), call("DiggingDecrementScoop", 91600), call("DiggingDecrementRock", 91600),
-           call("minigame_gameflow_control_success_outro_entry", 91600)],
-          accel=tuple(a for t in range(91600, 93200, 400) for a in (
+    Stage("dig", "Buried Treasure: scoops, the skulls crushed, the treasure found", 92050,
+          [call("ShovelDirection", 90650), call("DiggingDecrementScoop", 90650), call("DiggingDecrementRock", 90650),
+           call("minigame_gameflow_control_success_outro_entry", 90650)],
+          accel=tuple(a for t in range(90650, 92250, 400) for a in (
               f"R:-2.5,-1@{t}-{t + 199}/30x15", f"R:2.5,-1@{t + 15}-{t + 199}/30x15",
               f"N:0,-3.5@{t + 200}-{t + 399}/30x15", f"N:0,2.5@{t + 215}-{t + 399}/30x15"))),
     # The Success screen (a Floodlight found, 3000 points): its arrow ends the challenge (DeinitChallenge deletes its
     # arrays with the runtime's __destroy_new_array) and the map comes back, on the projector's node; the quest log
     # ticks a step of Leo's quest.
-    Stage("floodlight", "Buried Treasure's Success screen, back on the village map", 93600,
-          [call("SetFinalChallengeScore", 92400), call("DeinitChallenge", 93000),
-           state("back on the projector's node", r"map node 878628534 ", 93050), call("CompleteJournalEntryStep", 93050)],
-          press=("A@93100",), pointer=("1320,855@93000",)),
+    Stage("floodlight", "Buried Treasure's Success screen, back on the village map", 92650,
+          [call("SetFinalChallengeScore", 91450), call("DeinitChallenge", 92050),
+           state("back on the projector's node", r"map node 878628534 ", 92100), call("CompleteJournalEntryStep", 92100)],
+          press=("A@92150",), pointer=("1320,855@92050",)),
     # Leo's next challenge, Electro-Trace, is the projector north of the junction west of the Buried Treasure path:
     # LEFT, UP, LEFT and UP the moment the walk reaches that junction (stopping there lets a patrol catch up). Its
     # talk, the instructions' right arrow and the start button.
-    Stage("electro", "the walk to the Electro-Trace projector: its talk, the instructions, the tracing starts", 95700,
-          [state("on the projector's node", r"map node 858983087 .*challenge 5D664B82", 94200),
-           call("StartChallenge", 94400), call("SetInstructionsHeaderString", 94400),
-           call("minigame_gameflow_control_gameplay_entry", 95500)],
-          press=("LEFT@93250-93350", "UP@93650-93750", "LEFT@94050-94110", "UP@94125-94250",
-                 "A@94450", "A@94900", "A@95200"),
-          pointer=("1395,786@94800", "1389,936@95100")),
+    Stage("electro", "the walk to the Electro-Trace projector: its talk, the instructions, the tracing starts", 94610,
+          [state("on the projector's node", r"map node 858983087 .*challenge 5D664B82", 93110),
+           call("StartChallenge", 93310), call("SetInstructionsHeaderString", 93310),
+           call("minigame_gameflow_control_gameplay_entry", 94410)],
+          press=("LEFT@92160-92260", "UP@92560-92660", "LEFT@92960-93020", "UP@93035-93160",
+                 "A@93360", "A@93810", "A@94110"),
+          pointer=("1395,786@93710", "1389,936@94010")),
     # Electro-Trace: hold A and follow the green spiral with the pointer (tools/playthrough_electrotrace_path.txt,
     # 12 s from end to end). It is won when 95% of the line's pixels are covered; more than 0.4 s off the line
     # fails a try. The win cannot come before the tracing is done (it came at the first touch while the tuning
     # floats were left big-endian).
-    Stage("trace", "Electro-Trace: the spiral traced, the challenge won", 96600,
-          [call("minigame_gameflow_control_success_outro_entry", 96200), call("SetFinalChallengeScore", 96200)],
-          press=("A@95640-96410",), path="playthrough_electrotrace_path.txt"),
+    Stage("trace", "Electro-Trace: the line traced, the challenge won", 95510,
+          [call("minigame_gameflow_control_success_outro_entry", 95110), call("SetFinalChallengeScore", 95110)],
+          press=("A@94550-95320",), path="playthrough_electrotrace_path.txt"),
     # The Success screen (Scrap Iron found): its arrow ends the challenge and the map comes back on the projector.
-    Stage("scrapiron", "Electro-Trace's Success screen, back on the village map", 97300,
-          [call("DeinitChallenge", 96600), state("back on the projector's node", r"map node 858983087 ", 96600)],
-          press=("A@96800",), pointer=("1320,855@96700",)),
+    Stage("scrapiron", "Electro-Trace's Success screen, back on the village map", 96210,
+          [call("DeinitChallenge", 95510), state("back on the projector's node", r"map node 858983087 ", 95510)],
+          press=("A@95710",), pointer=("1320,855@95610",)),
     # Back to Leo (DOWN, RIGHT, UP, RIGHT, each held as the walk reaches the junction: standing at one lets a
     # patrol catch up). His talk ends his sub-quest (EndQuest).
-    Stage("leo2", "the walk back to Leo: his talk, his sub-quest ends", 98100,
-          [state("on Leo's node", r"map node 230183137 ", 97300), call("StartConversationID", 97450),
-           call("EndQuest", 97900)],
-          press=("DOWN@96950-97000", "RIGHT@97000-97080", "UP@97090-97160", "RIGHT@97200-97260", "A@97500-98000/150")),
+    Stage("leo2", "the walk back to Leo: his talk, his sub-quest ends", 97010,
+          [state("on Leo's node", r"map node 230183137 ", 96210), call("StartConversationID", 96360),
+           call("EndQuest", 96810)],
+          press=("DOWN@95860-95910", "RIGHT@95910-95990", "UP@96000-96070", "RIGHT@96110-96170", "A@96410-96910/150")),
     # A talks to him again: the node's conversation (his idle line). character_conversation_entry passes the node's
     # conversation id to StartConversationID; with a constant 1 the game waited forever after his sub-quest.
-    Stage("leo3", "Leo's idle line from the map node, back to exploring", 98600,
-          [call("character_conversation_entry", 98100), call("SetNpcLineID", 98100), call("StopConversation", 98200),
-           call("character_conversation_exit", 98200)],
-          press=("A@98100", "A@98250")),
+    Stage("leo3", "Leo's idle line from the map node, back to exploring", 97510,
+          [call("character_conversation_entry", 97010), call("SetNpcLineID", 97010), call("StopConversation", 97110),
+           call("character_conversation_exit", 97110)],
+          press=("A@97010", "A@97160")),
     # Home: the castle is reached from the node the monster landed on (-1355730958). Wait on Leo's node until the
-    # patrols have passed (99900), then a fresh press of each direction from just before each junction (a held key
+    # patrols have passed (98810), then a fresh press of each direction from just before each junction (a held key
     # does not carry on past one): LEFT, DOWN x6, LEFT, DOWN x2, RIGHT.
-    Stage("homeward", "the walk from Leo back to the landing node", 101150,
-          [state("on the landing node", r"map node -1355730958 ", 100900)],
-          press=("LEFT@99950-100020", "DOWN@100040-100110", "DOWN@100152-100222", "DOWN@100224-100294",
-                 "DOWN@100332-100402", "DOWN@100393-100463", "DOWN@100521-100591", "LEFT@100569-100639",
-                 "DOWN@100728-100798", "DOWN@100791-100861", "RIGHT@100960-101030")),
+    Stage("homeward", "the walk from Leo back to the landing node", 100060,
+          [state("on the landing node", r"map node -1355730958 ", 99810)],
+          press=("LEFT@98860-98930", "DOWN@98950-99020", "DOWN@99062-99132", "DOWN@99134-99204",
+                 "DOWN@99242-99312", "DOWN@99303-99373", "DOWN@99431-99501", "LEFT@99479-99549",
+                 "DOWN@99638-99708", "DOWN@99701-99771", "RIGHT@99870-99940")),
     # A on the landing node leaves Cobbleshire: the castle's Command Room loads.
-    Stage("castle3", "the landing node's A: back in the castle's Command Room", 102200,
-          [call("LoadLevel", 101200), level("castle_communication", 101200)],
-          press=("A@101200",)),
+    Stage("castle3", "the landing node's A: back in the castle's Command Room", 101110,
+          [call("LoadLevel", 100110), level("castle_communication", 100110)],
+          press=("A@100110",)),
     # The Command Room's exit button: the Grand Hall. Fuseless stands by the orange door; his Talk box is where he is
     # drawn since #320 (the hover pick read his position big-endian before). He offers to teach a new monster part:
     # Yes, a journal entry, his last line.
-    Stage("hall3", "the Command Room's exit: the Grand Hall again", 102000,
-          [call("PreloadLevel", 101800), level("castle_atrium", 101800)],
-          press=("A@101800",), pointer=("330,900@101700",)),
-    Stage("professor", "Fuseless in the Grand Hall: Yes to learning a new monster part, a journal entry", 103000,
-          [call("StartConversationID", 102400), call("AddJournalEntry", 102550), call("StopConversation", 102800)],
-          press=("A@102400", "A@102550", "A@102800"), pointer=("711,795@102200", "1290,594@102480")),
+    Stage("hall3", "the Command Room's exit: the Grand Hall again", 100910,
+          [call("PreloadLevel", 100710), level("castle_atrium", 100710)],
+          press=("A@100710",), pointer=("330,900@100610",)),
+    Stage("professor", "Fuseless in the Grand Hall: Yes to learning a new monster part, a journal entry", 101910,
+          [call("StartConversationID", 101310), call("AddJournalEntry", 101460), call("StopConversation", 101710)],
+          press=("A@101310", "A@101460", "A@101710"), pointer=("711,795@101110", "1290,594@101390")),
     # The orange door: the Workshop. Fuseless talks (the Mechanical Head, from Leo's C-Clamp recipe), a journal
     # entry, then I.G.O.R.'s Select Ingredients page opens by itself.
-    Stage("workshop2", "the orange door: the Workshop, Fuseless's talk, Select Ingredients opens", 104700,
-          [level("castle_mechlab", 103100), call("StartConversationID", 103200), call("AddJournalEntry", 104100),
-           call("StopConversation", 104300), call("StartIngredientsSelection", 104400), call("InitLabBooks", 104400)],
-          press=("A@103100", "A@103400-104350/150"), pointer=("534,750@103000", "960,1020@103200")),
+    Stage("workshop2", "the orange door: the Workshop, Fuseless's talk, Select Ingredients opens", 103610,
+          [level("castle_mechlab", 102010), call("StartConversationID", 102110), call("AddJournalEntry", 103010),
+           call("StopConversation", 103210), call("StartIngredientsSelection", 103310), call("InitLabBooks", 103310)],
+          press=("A@102010", "A@102310-103260/150"), pointer=("534,750@101910", "960,1020@102110")),
     # That I.G.O.R. page belongs to the Robo-Evolver (the Mechanical Head experiment; no recipe for it yet: Leo's C-Clamp
     # is an arm, kind 4). Back out, click the Robo-Evolver (the machine on the left), pick the Floodlight and the Bent
     # Screw, confirm: the experiment's level loads and its instructions open.
-    Stage("robo", "the Robo-Evolver: Floodlight + Bent Screw, the experiment's level and instructions", 107000,
-          [call("StartIngredientsSelection", 105000), call("SelectKeyIngredient", 105300), call("SelectSecondaryIngredient", 105800),
-           call("ConfirmIngredientSelection", 106300), call("EndIngredientsSelection", 106300), level("castle_robot_evolution", 106400),
-           call("LoadExperimentUI", 106400)],
-          press=("A@104600", "A@105000", "A@105400", "A@105650", "A@105900", "A@106150", "A@106400"),
-          pointer=("525,939@104500", "240,660@104900", "591,615@105300", "870,480@105550", "900,615@105800",
-                   "681,480@106050", "1305,921@106300")),
+    Stage("robo", "the Robo-Evolver: Floodlight + Bent Screw, the experiment's level and instructions", 105910,
+          [call("StartIngredientsSelection", 103910), call("SelectKeyIngredient", 104210), call("SelectSecondaryIngredient", 104710),
+           call("ConfirmIngredientSelection", 105210), call("EndIngredientsSelection", 105210), level("castle_robot_evolution", 105310),
+           call("LoadExperimentUI", 105310)],
+          press=("A@103510", "A@103910", "A@104310", "A@104560", "A@104810", "A@105060", "A@105310"),
+          pointer=("525,939@103410", "240,660@103810", "591,615@104210", "870,480@104460", "900,615@104710",
+                   "681,480@104960", "1305,921@105210")),
     # The instructions' arrow, then their exit: three robots come out, each shows a symbol and the screen below shows
     # one; the round timer (70 s) counts down with the frame delta (fn_8006FC88 passes it to fn_80090040, PR #324).
-    Stage("robostart", "the Robo-Evolver's instructions closed, the robots come out", 108000,
-          [call("InstructionsExitted", 107300), call("minigame_gameflow_control_gameplay_entry", 107604),
-           call("RobotEvolutionExperiment_RobotLanded", 107650), call("RobotEvolutionExperiment_RobotShowAnswer", 107700)],
-          press=("A@107000", "A@107300"), pointer=("1146,954@106950", "1380,954@107250")),
+    Stage("robostart", "the Robo-Evolver's instructions closed, the robots come out", 106910,
+          [call("InstructionsExitted", 106210), call("minigame_gameflow_control_gameplay_entry", 106514),
+           call("RobotEvolutionExperiment_RobotLanded", 106560), call("RobotEvolutionExperiment_RobotShowAnswer", 106610)],
+          press=("A@105910", "A@106210"), pointer=("1146,954@105860", "1380,954@106160")),
     # The robots whose symbol is not the one on the screen are smashed: the stick picks the robot (left, none for the
     # middle one, right; fn_80090900) and a stroke of the remote down then up drops the smasher (the spike recognizer
     # at +0x35C). Every smash scores; the round after the timer ends goes to the Success screen.
-    Stage("robowin", "the Robo-Evolver won: the wrong robots smashed until the timer ends, Success", 112500,
-          [call("RobotEvolutionExperiment_SmasherHit", 108400), call("RobotEvolutionExperiment_RobotGameOver", 108600),
-           call("minigame_gameflow_control_success_outro_entry", 112107), call("SetFinalExperimentScore", 112169)],
+    Stage("robowin", "the Robo-Evolver won: the wrong robots smashed until the timer ends, Success", 111410,
+          [call("RobotEvolutionExperiment_SmasherHit", 107310), call("RobotEvolutionExperiment_RobotGameOver", 107510),
+           call("minigame_gameflow_control_success_outro_entry", 110700), call("SetFinalExperimentScore", 110800)],
           press=tuple(f"STICK_{d}@{f}-{f + 50}" for f, d in ROBO_SMASHES if d),
           accel=tuple(a for f, d in ROBO_SMASHES for a in (f"R:0,-3.5@{f + 5}-{f + 19}", f"R:0,2.5@{f + 20}-{f + 34}"))),
     # The Success screen's A: back in the workshop, I.G.O.R. shows the part the experiment made (a Goofbot v1.0 head).
-    Stage("goofbot", "back in the workshop, the Robo-Evolver's part received", 114500,
-          [call("GameFlowQuitGame", 113947), level("castle_mechlab", 113955), call("GetWonLastMinigame", 113988),
-           call("GetRewardedItemId", 113988), call("PartQuery_SetPart", 113988)],
-          press=("A@113850",)),
+    Stage("goofbot", "back in the workshop, the Robo-Evolver's part received", 113410,
+          [call("GameFlowQuitGame", 112857), level("castle_mechlab", 112865), call("GetWonLastMinigame", 112898),
+           call("GetRewardedItemId", 112898), call("PartQuery_SetPart", 112898)],
+          press=("A@112760",)),
     # The part page's arrow: Fuseless's last line of the Robo-Evolver quest ("Excellent work!"), the quest ends.
-    Stage("goodwork", "the part page closed: Fuseless's praise, the Robo-Evolver quest ends", 120000,
-          [call("StartConversationID", 115700), call("StopConversation", 117600), call("EndQuest", 117600)],
-          press=("A@115650", "A@117650-119600/150"), pointer=("1380,915@115620",)),
+    Stage("goodwork", "the part page closed: Fuseless's praise, the Robo-Evolver quest ends", 118910,
+          [call("StartConversationID", 114610), call("StopConversation", 116510), call("EndQuest", 116510)],
+          press=("A@114560", "A@116560-118510/150"), pointer=("1380,915@114530",)),
     # Back to Cobbleshire: the Workshop's back button, the Grand Hall's floor disc, the Trouble-Scope (left monitor),
     # Cobbleshire on the region map, the launch button. No A on the landing node: it is "Return to Castle".
-    Stage("hall4", "the Workshop's back button: the Grand Hall", 121500,
-          [level("castle_atrium", 120650)],
-          press=("A@120650",), pointer=("354,894@120610",)),
-    Stage("command2", "the floor disc: the Command Room", 124400,
-          [level("castle_communication", 122050)],
-          press=("A@122050", "A@122900-124300/200"), pointer=("960,936@122010",)),
-    Stage("scope2", "the Trouble-Scope: the region map, Cobbleshire, the monster page", 127300,
-          [level("trouble_scope_map", 124550), call("SetNextRegion", 125900), call("Troublescope_Init", 125900)],
-          press=("A@124550", "A@125900", "A@126500"), pointer=("300,450@124510", "1065,900@125810")),
-    Stage("cobbleshire3", "the launch button: the third visit to Cobbleshire (quest: speak with the Mayor)", 128600,
-          [call("Troublescope_SetCurrentMonster", 127450), level("village_level", 127450), call("ExplorationInit", 127450)],
-          press=("A@127450",), pointer=("1434,954@127410",)),
+    Stage("hall4", "the Workshop's back button: the Grand Hall", 120410,
+          [level("castle_atrium", 119560)],
+          press=("A@119560",), pointer=("354,894@119520",)),
+    Stage("command2", "the floor disc: the Command Room", 123310,
+          [level("castle_communication", 120960)],
+          press=("A@120960", "A@121810-123210/200"), pointer=("960,936@120920",)),
+    Stage("scope2", "the Trouble-Scope: the region map, Cobbleshire, the monster page", 126210,
+          [level("trouble_scope_map", 123460), call("SetNextRegion", 124810), call("Troublescope_Init", 124810)],
+          press=("A@123460", "A@124810", "A@125410"), pointer=("300,450@123420", "1065,900@124720")),
+    Stage("cobbleshire3", "the launch button: the third visit to Cobbleshire (quest: speak with the Mayor)", 127510,
+          [call("Troublescope_SetCurrentMonster", 126360), level("village_level", 126360), call("ExplorationInit", 126360)],
+          press=("A@126360",), pointer=("1434,954@126320",)),
     # The way to the Mayor (LEFT, UP, RIGHT, ...): the first move saves a checkpoint (SaveCheckPoint; it crashed
     # before #327) and a patrolling monster meets the walk on the node below the Mayor's.
-    Stage("patrol2", "the walk toward the Mayor: a checkpoint, a patrol, the arena", 130500,
-          [call("SaveCheckPoint", 128650), level("village_arena", 129600), state("battle round 1", r"battle phase \d+ round 1 ", 129600)],
-          press=("LEFT@128650-128750", "UP@129050-129150", "RIGHT@129450-129550")),
+    Stage("patrol2", "the walk toward the Mayor: a checkpoint, a patrol, the arena", 129410,
+          [call("SaveCheckPoint", 127560), level("village_arena", 128510), state("battle round 1", r"battle phase \d+ round 1 ", 128510)],
+          press=("LEFT@127560-127660", "UP@127960-128060", "RIGHT@128360-128460")),
     # Won in round 14 with A and the stick up (round 2 hung before #335: the charge window ran on garbage time).
-    Stage("won4", "the patrol battle against Tammer Terror won, Victory screen", 136000,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 135000), call("SetUpCombatResultsScreen", 135000)],
-          press=("A@129850-141900/150",) + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(129900, 141001, 1200)),
-          pointer=("1380,720@129800",)),
-    Stage("awards4", "results, Combat Awards, back on the village map", 143000,
-          [call("SetUpCombatRewardsScreen", 142050), level("village_level", 142400), call("ExplorationInit", 142400)],
-          press=("A@142050", "A@142400"), pointer=("1431,939@142010", "1350,855@142350")),
+    Stage("won4", "the patrol battle against Tammer Terror won, Victory screen", 134910,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 131000), call("SetUpCombatResultsScreen", 131000)],
+          press=("A@128760-140810/150",) + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(128810, 139911, 1200)),
+          pointer=("1380,720@128710",)),
+    Stage("awards4", "results, Combat Awards, back on the village map", 141910,
+          [call("SetUpCombatRewardsScreen", 140960), level("village_level", 141310), call("ExplorationInit", 141310)],
+          press=("A@140960", "A@141310"), pointer=("1431,939@140920", "1350,855@141260")),
     # UP, LEFT to the Mayor's node; A talks to him (the node does not start it). He asks to disperse the monsters:
     # Yes starts his quest (0/3 on the map).
-    Stage("mayor3", "the Mayor: Yes to dispersing the monsters, his quest starts", 152500,
-          [state("on the Mayor's node", r"map node -369066522 ", 143700), call("character_conversation_entry", 145550),
-           call("StartQuest", 151550), call("StopConversation", 151800)],
-          press=("UP@143300-143400", "LEFT@143700-143800", "A@145550", "A@148050-150600/150", "A@151550", "A@151800"),
-          pointer=("1200,594@151510",)),
+    Stage("mayor3", "the Mayor: Yes to dispersing the monsters, his quest starts", 151410,
+          [state("on the Mayor's node", r"map node -369066522 ", 142610), call("character_conversation_entry", 144460),
+           call("StartQuest", 150460), call("StopConversation", 150710)],
+          press=("UP@142210-142310", "LEFT@142610-142710", "A@144460", "A@146960-149510/150", "A@150460", "A@150710"),
+          pointer=("1200,594@150420",)),
     # The Mayor's quest: monsters in the town (its counter, top left, 0/3). UP to the town gate, RIGHT: one meets the
     # walk on the next node. (The A presses on the Mayor's node after his talk do nothing; they were in the run.)
-    Stage("mob1", "through the town gate: the first of the Mayor's monsters, the arena", 156000,
-          [state("right of the town gate", r"map node 1129971232 ", 155300), level("village_arena", 155300),
-           state("battle round 1", r"battle phase \d+ round 1 ", 155300)],
-          press=("A@151950-153600/150", "UP@154550-154650", "RIGHT@155300-155400")),
-    # Won in round 12 (A on the first attack, the stick up); the A presses before 158000 were not there.
-    Stage("mobwon1", "the first town monster beaten, Victory screen", 165000,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 160000), call("SetUpCombatResultsScreen", 160000)],
-          press=("A@158050-163900/150", "A@164050-170900/150")
-                + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(158100, 162901, 1200))
-                + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(164100, 170101, 1200)),
-          pointer=("1380,720@158010", "1380,720@164010")),
+    Stage("mob1", "through the town gate: the first of the Mayor's monsters, the arena", 154910,
+          [state("right of the town gate", r"map node 1129971232 ", 154210), level("village_arena", 154210),
+           state("battle round 1", r"battle phase \d+ round 1 ", 154210)],
+          press=("A@150860-152510/150", "UP@153460-153560", "RIGHT@154210-154310")),
+    # Won in round 12 (A on the first attack, the stick up); the A presses before 156910 were not there.
+    Stage("mobwon1", "the first town monster beaten, Victory screen", 163910,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 158910), call("SetUpCombatResultsScreen", 158910)],
+          press=("A@156960-162810/150", "A@162960-169810/150")
+                + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(157010, 161811, 1200))
+                + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(163010, 169011, 1200)),
+          pointer=("1380,720@156920", "1380,720@162920")),
     # Parts stay damaged between battles: with no repair the second town monster wins (round 32). The Combat Awards
     # screen has a wrench beside its arrow while the monster is damaged: Field Repair, in the town.
-    Stage("repair1", "results, the awards screen's wrench: Field Repair opens in town", 172000,
-          [call("SetUpCombatRewardsScreen", 171000), call("StartChallenge", 171400),
-           call("SetInstructionsHeaderString", 171400)],
-          press=("A@171050", "A@171400"), pointer=("1431,939@171010", "570,849@171350")),
+    Stage("repair1", "results, the awards screen's wrench: Field Repair opens in town", 170910,
+          [call("SetUpCombatRewardsScreen", 169910), call("StartChallenge", 170310),
+           call("SetInstructionsHeaderString", 170310)],
+          press=("A@169960", "A@170310"), pointer=("1431,939@169920", "570,849@170260")),
     # The instructions' arrow and exit; the stick up picks the head, swings repair it until the time is up.
-    Stage("mobcount1", "the head repaired, back in town: the quest counter 1/3", 174700,
-          [call("AssignFieldRepairHealthPointsToPlayer", 173500), call("QuestCounterUpdateNumber", 173900)],
-          press=("A@172450", "A@172700", "STICK_UP@172850-173150", "SWING@173100-173900"),
-          pointer=("1395,786@172420", "1389,936@172600")),
-    Stage("mob2", "left of the town gate: the second monster, the arena", 175500,
-          [state("left of the town gate", r"map node -1814248126 ", 174400), level("village_arena", 174400),
-           state("battle round 1", r"battle phase \d+ round 1 ", 174800)],
-          press=("LEFT@174350-174450",)),
-    Stage("mobwon2", "the second town monster beaten (round 8), Victory screen", 179500,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 175500), call("SetUpCombatResultsScreen", 175500)],
-          press=("A@175050-179900/150", "STICK_UP@175100-176000", "STICK_UP@176300-177200", "STICK_UP@177500-178400",
-                 "STICK_UP@178700-179600", "STICK_UP@179900-180000"),
-          pointer=("1380,720@175000",)),
+    Stage("mobcount1", "the head repaired, back in town: the quest counter 1/3", 173610,
+          [call("AssignFieldRepairHealthPointsToPlayer", 172410), call("QuestCounterUpdateNumber", 172810)],
+          press=("A@171360", "A@171610", "STICK_UP@171760-172060", "SWING@172010-172810"),
+          pointer=("1395,786@171330", "1389,936@171510")),
+    Stage("mob2", "left of the town gate: the second monster, the arena", 174410,
+          [state("left of the town gate", r"map node -1814248126 ", 173310), level("village_arena", 173310),
+           state("battle round 1", r"battle phase \d+ round 1 ", 173710)],
+          press=("LEFT@173260-173360",)),
+    Stage("mobwon2", "the second town monster beaten (round 8), Victory screen", 178410,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 174410), call("SetUpCombatResultsScreen", 174410)],
+          press=("A@173960-178810/150", "STICK_UP@174010-174910", "STICK_UP@175210-176110", "STICK_UP@176410-177310",
+                 "STICK_UP@177610-178510", "STICK_UP@178810-178910"),
+          pointer=("1380,720@173910",)),
     # The wrench again; the head first, then the arms.
-    Stage("mobcount2", "results, Field Repair, back in town: the quest counter 2/3", 183600,
-          [call("StartChallenge", 180350), call("AssignFieldRepairHealthPointsToPlayer", 182500),
-           call("QuestCounterUpdateNumber", 182900)],
-          press=("A@180050", "A@180350", "A@181350", "A@181600", "STICK_UP@182000-182300", "SWING@182050-182950",
-                 "STICK_LEFT@182500-182650", "STICK_RIGHT@182700-182850"),
-          pointer=("1431,939@180000", "570,849@180300", "1395,786@181300", "1389,936@181500")),
+    Stage("mobcount2", "results, Field Repair, back in town: the quest counter 2/3", 182510,
+          [call("StartChallenge", 179260), call("AssignFieldRepairHealthPointsToPlayer", 181410),
+           call("QuestCounterUpdateNumber", 181810)],
+          press=("A@178960", "A@179260", "A@180260", "A@180510", "STICK_UP@180910-181210", "SWING@180960-181860",
+                 "STICK_LEFT@181410-181560", "STICK_RIGHT@181610-181760"),
+          pointer=("1431,939@178910", "570,849@179210", "1395,786@180210", "1389,936@180410")),
     # Up into the upper town; no monster passes the node above it for a while, one waits left of it.
-    Stage("mob3", "the upper town: the third monster, the arena", 189800,
-          [state("on the third monster's node", r"map node -1800339109 ", 188900), level("village_arena", 188900),
-           state("battle round 1", r"battle phase \d+ round 1 ", 189300)],
-          press=("UP@183350-183450", "UP@183750-183850", "UP@184450-184550", "RIGHT@185350-185450",
-                 "UP@185750-185850", "UP@186150-186250", "LEFT@188970-189030")),
-    Stage("mobwon3", "the third town monster beaten (round 11), Victory screen", 196000,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 190000), call("SetUpCombatResultsScreen", 190000)],
-          press=("A@189700-199900/150",) + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(189750, 199100, 1200)),
-          pointer=("1380,720@189650",)),
-    Stage("mobcount3", "results, Combat Awards, back in town with all three beaten", 201500,
-          [call("ExplorationInit", 200300), call("QuestCounterUpdateNumber", 200600)],
-          press=("A@200050", "A@200400"), pointer=("1431,939@200000", "1350,849@200350")),
+    Stage("mob3", "the upper town: the third monster, the arena", 188710,
+          [state("on the third monster's node", r"map node -1800339109 ", 187810), level("village_arena", 187810),
+           state("battle round 1", r"battle phase \d+ round 1 ", 188210)],
+          press=("UP@182260-182360", "UP@182660-182760", "UP@183360-183460", "RIGHT@184260-184360",
+                 "UP@184660-184760", "UP@185060-185160", "LEFT@187880-187940")),
+    Stage("mobwon3", "the third town monster beaten (round 11), Victory screen", 194910,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 188910), call("SetUpCombatResultsScreen", 188910)],
+          press=("A@188610-198810/150",) + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(188660, 198010, 1200)),
+          pointer=("1380,720@188560",)),
+    Stage("mobcount3", "results, Combat Awards, back in town with all three beaten", 200410,
+          [call("ExplorationInit", 199210), call("QuestCounterUpdateNumber", 199510)],
+          press=("A@198960", "A@199310"), pointer=("1431,939@198910", "1350,849@199260")),
     # Back to the town gate, where the Mayor waits now ("Speak with Mayor Neidervoten"; MINUS twice shows and closes
     # the quest log). His thanks end the quest.
-    Stage("mayor4", "the Mayor at the town gate: his thanks, the quest ends", 206800,
-          [state("on the town gate's node", r"map node 954463866 ", 205100), call("StartConversationID", 205600),
-           call("EndQuest", 206200)],
-          press=("RIGHT@201470-201530", "DOWN@201860-201920", "DOWN@202250-202310", "DOWN@202640-202700",
-                 "DOWN@203030-203090", "A@203500", "A@203900", "MINUS@204600-204606", "MINUS@204950-204956",
-                 "UP@205200-205260", "A@205700")),
-    # A on the Mayor repeats his "return to the Castle" line (the last A@208000 closes it); then to the landing node.
-    Stage("castle4", "back to the landing node and the castle's Command Room", 212000,
-          [state("on the landing node", r"map node -1355730958 ", 210600), level("castle_communication", 211050)],
-          press=("A@206200-207700/200", "A@208000", "DOWN@208270-208330", "DOWN@208660-208720", "DOWN@209050-209110",
-                 "LEFT@209440-209500", "DOWN@209830-209890", "DOWN@210220-210280", "RIGHT@210610-210670", "A@211050")),
+    Stage("mayor4", "the Mayor at the town gate: his thanks, the quest ends", 205710,
+          [state("on the town gate's node", r"map node 954463866 ", 204010), call("StartConversationID", 204510),
+           call("EndQuest", 205110)],
+          press=("RIGHT@200380-200440", "DOWN@200770-200830", "DOWN@201160-201220", "DOWN@201550-201610",
+                 "DOWN@201940-202000", "A@202410", "A@202810", "MINUS@203510-203516", "MINUS@203860-203866",
+                 "UP@204110-204170", "A@204610")),
+    # A on the Mayor repeats his "return to the Castle" line (the last A@206910 closes it); then to the landing node.
+    Stage("castle4", "back to the landing node and the castle's Command Room", 210910,
+          [state("on the landing node", r"map node -1355730958 ", 209510), level("castle_communication", 209960)],
+          press=("A@205110-206610/200", "A@206910", "DOWN@207180-207240", "DOWN@207570-207630", "DOWN@207960-208020",
+                 "LEFT@208350-208410", "DOWN@208740-208800", "DOWN@209130-209190", "RIGHT@209520-209580", "A@209960")),
     # The quest log: "Speak with Fuseless in his Workshop". The Grand Hall, the orange door, Fuseless: the next
     # experiment, the Hyper-Chopper (mechanical legs).
-    Stage("hyper", "the Workshop: Fuseless offers the Hyper-Chopper", 217400,
-          [level("castle_atrium", 213450), level("castle_mechlab", 214750), call("StartConversationID", 216650)],
-          press=("MINUS@212800-212806", "MINUS@213200-213206", "A@213450", "A@214750", "A@215000-216500/150",
-                 "A@216700", "A@216900-217400/150"),
-          pointer=("330,900@213350", "534,750@214650", "960,1020@214850", "954,810@216600")),
+    Stage("hyper", "the Workshop: Fuseless offers the Hyper-Chopper", 216310,
+          [level("castle_atrium", 212360), level("castle_mechlab", 213660), call("StartConversationID", 215560)],
+          press=("MINUS@211710-211716", "MINUS@212110-212116", "A@212360", "A@213660", "A@213910-215410/150",
+                 "A@215610", "A@215810-216310/150"),
+          pointer=("330,900@212260", "534,750@213560", "960,1020@213760", "954,810@215510")),
     # Yes to the Hyper-Chopper: its quest starts and I.G.O.R. opens on another machine's page ("no recipes").
-    Stage("legsquest", "Yes: the Hyper-Chopper quest starts, I.G.O.R. opens", 218500,
-          [call("StartQuest", 216850), call("StartIngredientsSelection", 216900)],
-          press=("A@216850", "A@217100-218300/300"), pointer=("1212,594@216800",)),
+    Stage("legsquest", "Yes: the Hyper-Chopper quest starts, I.G.O.R. opens", 217410,
+          [call("StartQuest", 215760), call("StartIngredientsSelection", 215810)],
+          press=("A@215760", "A@216010-217210/300"), pointer=("1212,594@215710",)),
     # The warning's tick, the back button, the quest log (MINUS twice), then the Hyper-Chopper itself, the machine on the
     # right: Metal Platter, the first secondary ingredient, the tick. Its level loads (it crashed on loading: too small
     # buffers for the hit tests' two results, and a too small matrix in fn_800C44C0).
-    Stage("sawpick", "the Hyper-Chopper: ingredients picked, its level and instructions", 224600,
-          [call("EndIngredientsSelection", 218800), call("StartIngredientsSelection", 220400),
-           level("castle_saw", 223200), call("SetInstructionsHeaderString", 223300)],
-          press=("A@218500", "A@218800", "MINUS@219600-219606", "MINUS@220100-220106", "A@220400", "A@221500",
-                 "A@221900", "A@222150", "A@222500", "A@223200"),
-          pointer=("1260,846@218400", "540,948@218700", "1680,780@220300", "591,615@221400", "681,486@221800",
-                   "900,615@222050", "681,486@222400", "1314,918@223100")),
+    Stage("sawpick", "the Hyper-Chopper: ingredients picked, its level and instructions", 223510,
+          [call("EndIngredientsSelection", 217710), call("StartIngredientsSelection", 219310),
+           level("castle_saw", 222110), call("SetInstructionsHeaderString", 222210)],
+          press=("A@217410", "A@217710", "MINUS@218510-218516", "MINUS@219010-219016", "A@219310", "A@220410",
+                 "A@220810", "A@221060", "A@221410", "A@222110"),
+          pointer=("1260,846@217310", "540,948@217610", "1680,780@219210", "591,615@220310", "681,486@220710",
+                   "900,615@220960", "681,486@221310", "1314,918@222010")),
     # Page 2, the start button; 2 held accelerates and the tilt steers. The track scrolls, pads are collected and
     # obstacles hit (none of which happened: dropped frame times and distances, big-endian box shapes).
-    Stage("sawstart", "the Hyper-Chopper's instructions closed, the race starts", 226000,
-          [call("InstructionsExitted", 225300), call("minigame_gameflow_control_gameplay_entry", 225500)],
-          press=("A@224700", "A@225300", "2@225600-231000"), pointer=("1149,960@224600", "1380,960@225150")),
-    Stage("sawwin", "the Hyper-Chopper won: the pads collected until the time is up, Success", 230500,
-          [call("minigame_gameflow_control_success_outro_entry", 229700), call("SetFinalExperimentScore", 229900)],
+    Stage("sawstart", "the Hyper-Chopper's instructions closed, the race starts", 224910,
+          [call("InstructionsExitted", 224210), call("minigame_gameflow_control_gameplay_entry", 224410)],
+          press=("A@223610", "A@224210", "2@224510-229910"), pointer=("1149,960@223510", "1380,960@224060")),
+    Stage("sawwin", "the Hyper-Chopper won: the pads collected until the time is up, Success", 229410,
+          [call("minigame_gameflow_control_success_outro_entry", 228610), call("SetFinalExperimentScore", 228810)],
           press=tuple(HYPER_CHOPPER_TILTS)),
     # A on the Success screen: Gearwork Legs; the part page's arrow, Fuseless's praise, the quest ends.
-    Stage("legs", "Gearwork Legs received, Fuseless's praise, the Hyper-Chopper quest ends", 235500,
-          [call("GetRewardedItemId", 231100), call("StartConversationID", 233600), call("EndQuest", 234200)],
-          press=("A@231000", "A@233550", "A@234200-235900/200"), pointer=("1380,915@233500",)),
+    Stage("legs", "Gearwork Legs received, Fuseless's praise, the Hyper-Chopper quest ends", 234410,
+          [call("GetRewardedItemId", 230010), call("StartConversationID", 232510), call("EndQuest", 233110)],
+          press=("A@229910", "A@232460", "A@233110-234810/200"), pointer=("1380,915@232410",)),
     # Later stages go here (a deadline after 235500, frames counted from the run's start).
 ]
 

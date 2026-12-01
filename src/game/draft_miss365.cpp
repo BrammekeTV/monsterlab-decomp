@@ -336,7 +336,7 @@ s32 fn_8020DEA0(u8* arg0, s32 arg1) {
         u32 mask = act[2];
         TargetListDecode(list, &mask, *(s32*)(*(u8**)(rec + 0x34) + 0x4));
         s32 count = list[5];
-        s16 hits = (s16)act[3];
+        s16 hits = *(const s16*)((const u8*)a + 0xE);   // damage: its own s16 column (asm: lha 0x36(r1) of the copy)
         for (s32 k = 0; k < count; k++) {
             s32 id = list[k];
             if (hits > 0) {
