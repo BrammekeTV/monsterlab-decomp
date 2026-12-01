@@ -78,7 +78,7 @@ bool Hex(Reader& r, u32* out) {
     return true;
 }
 
-bool Num(Reader& r, f32* out) {
+bool Real(Reader& r, f32* out) {
     r.Space();
     char* end = NULL;
     const double v = strtod(r.p, &end);
@@ -324,8 +324,8 @@ bool PortRoomsParse(const char* text, const char* mod, std::vector<PortRoomDef>*
                 else if (k == "label") r.Str(&d.label);
                 else if (k == "room") r.Str(&d.room);
                 else if (k == "signal") Hex(r, &d.signal);
-                else if (k == "radius") Num(r, &d.radius);
-                else if (k == "pos") { if (r.Expect('[') && Num(r, d.pos) && r.Expect(',') && Num(r, d.pos + 1) && r.Expect(',') && Num(r, d.pos + 2)) r.Expect(']'); }
+                else if (k == "radius") Real(r, &d.radius);
+                else if (k == "pos") { if (r.Expect('[') && Real(r, d.pos) && r.Expect(',') && Real(r, d.pos + 1) && r.Expect(',') && Real(r, d.pos + 2)) r.Expect(']'); }
                 else if (k == "note") Array(r, [&] { std::string v; if (r.Str(&v)) d.notes.push_back(v); });
                 else r.Fail("unknown key of a hotspot");
             });
