@@ -491,14 +491,22 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
 
         def run():
             code = subprocess.run(["cmd", "/c", bat], cwd=work).returncode
-            return code, open(os.path.join(work, "link.log"), errors="replace").read()
+            with open(os.path.join(work, "link.log"), errors="replace") as f:
+                return code, f.read()
         code, log = run()
         if code and start and "ExceptionCode" in log:     # the incremental linker crashed: lay it all out again
             os.remove(os.path.join(work, "monsterlab.ilk"))
             why = "the incremental link crashed"
             code, log = run()
         os.remove(bat)
-        shutil.move(os.path.join(work, "link.log"), os.path.join(out, "link.log"))
+        # Write the log out from memory: another process (antivirus, an editor, a second build) may
+        # still hold the stage's link.log open, and shutil.move then fails with WinError 32.
+        with open(os.path.join(out, "link.log"), "w", errors="replace") as f:
+            f.write(log)
+        try:
+            os.remove(os.path.join(work, "link.log"))
+        except OSError:
+            pass
         if code:
             return 3, why
         if "performing full link" in log:
