@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "20:41",
+   "text": "The Fusion Compactor experiment works properly now and can be won, earning the Truck Rig torso. Before, our decompiled code read the hammer's hit flag as a whole word instead of one byte, so on PC every frame counted as a hit and the experiment passed with no input at all. The test playthrough covers 110 stages (PR #395)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "20:11",
    "text": "Pumpkin Panic is finished in the PC port: all eight escaped pumpkins are caught, the Mayor takes them back, and at the castle Fuseless offers the next experiment, the Fusion Compactor torso. No game fixes were needed for this stretch; the test playthrough now covers 106 stages (PR #394)."
   },
