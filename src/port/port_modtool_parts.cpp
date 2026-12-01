@@ -22,6 +22,7 @@
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "port/port_modtool.h"
+#include "port/port_theme.h"
 #include "port/sir_loader.h"
 
 #pragma comment(lib, "comdlg32.lib")
@@ -149,7 +150,9 @@ struct Editor {
     int stock = -1;                  // ... or a game part
     Target target;
     std::string status;
-    char filter[48] = "", newMod[48] = "", png[MAX_PATH] = "";
+    char filter[48] = "", png[MAX_PATH] = "";
+    bool focusFilter = false;
+    std::string refused;             // a mod whose files could not be read: not tried again every frame
 };
 Editor sEd;
 
@@ -438,7 +441,7 @@ void Slider(const RowRef& r, u32 off, const char* label, int low, int high) {
     int v = (int)r.Get(off);
     const bool changed = r.Changed(off);
     ImGui::SetNextItemWidth(220);
-    if (changed) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.8f, 0.35f, 1.0f));
+    if (changed) ImGui::PushStyleColor(ImGuiCol_Text, kCopper);
     if (ImGui::SliderInt(label, &v, low, high, "%d", ImGuiSliderFlags_AlwaysClamp)) r.Put(off, v);
     if (changed) ImGui::PopStyleColor();
 }
@@ -497,7 +500,7 @@ void AllColumns(const char* id, const RowRef& r, int table) {
         const Json* set = r.Set(false);
         const int at = FindSet(set, c);
         const std::string vanilla = Vanilla(r.row, c), now = at >= 0 ? set->obj[at].second.text : vanilla;
-        if (at >= 0) ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.8f, 0.35f, 1.0f));
+        if (at >= 0) ImGui::PushStyleColor(ImGuiCol_Text, kCopper);
         ImGui::SetNextItemWidth(-FLT_MIN);
         if (c.off == 0) ImGui::TextDisabled("%s", now.c_str());                // the row's own number
         else if (c.type == GAMEDB_T_FLOAT) {
@@ -526,6 +529,7 @@ void AllColumns(const char* id, const RowRef& r, int table) {
         ImGui::TableNextColumn();
         if (at >= 0) {
             if (ImGui::SmallButton("undo")) r.Put(c, vanilla, false);
+            Tip("Puts the value of the disc back.");
             ImGui::SameLine();
         }
         ImGui::TextDisabled("%s", vanilla.c_str());
@@ -569,7 +573,7 @@ std::string ModelKey(const RowRef& r) {
 // The two icons of a part: the disc's picture, or the mod's file in its place; a PNG given here becomes that file.
 // `own`: a mod part, whose pictures are icons/<key>.png; a game part's go to textures/ under their pack name.
 void Icons(const std::string& key, const std::string& modDir, bool own) {
-    ImGui::SeparatorText("Icon");
+    Heading("Icon");
     if (key.empty()) { ImGui::TextDisabled("Slot and animation set give no model key, so there is no icon."); return; }
     static const char* const kEnd[2] = {"", "_h"};
     ImGui::SetNextItemWidth(300);
@@ -620,7 +624,7 @@ void Icons(const std::string& key, const std::string& modDir, bool own) {
 void StatSections(const MtGameDb& g, const RowRef& r) {
     static const struct { const char* label; u32 at; } kTiers[4] = {
         {"Tier 1 strength", 0x44}, {"Tier 2 strength", 0x42}, {"Tier 3 strength", 0x40}, {"Tier 4 strength", 0x48}};
-    ImGui::SeparatorText("Strength and rank");
+    Heading("Strength and rank");
     for (int i = 0; i < 4; i++) {
         Slider(r, kTiers[i].at, kTiers[i].label, 1, 127);
         ImGui::SameLine();
@@ -631,7 +635,7 @@ void StatSections(const MtGameDb& g, const RowRef& r) {
     int d = (int)r.Get(0x1C);
     ImGui::SetNextItemWidth(220);
     if (ImGui::Combo("Discipline", &d, "Mechanical\0Biological\0Alchemy\0")) r.Put(0x1C, d);
-    ImGui::SeparatorText("Model");
+    Heading("Model");
     const std::string key = ModelKey(r);
     ImGui::Text("model key %s  (slot, animation set and number below)", key.empty() ? "-" : key.c_str());
     static const char* const kSets = "humanoid\0gun\0pincher\0pounder\0blade\0skinnybiped\0thickbiped\0backwardknee\0sharedhead\0"
@@ -662,7 +666,7 @@ void ModPartForm(const MtGameDb& g, PatchFile& p, Json& part) {
     r.dirty = &p.dirty;
 
     ImGui::Columns(2, "modpartcols");
-    ImGui::SeparatorText("Name per tier");
+    Heading("Name per tier");
     Json* names = part.Get("names");
     for (int i = 0; i < 4; i++) {
         std::string v = names && i < (int)names->arr.size() ? names->arr[i].text : std::string();
@@ -679,7 +683,7 @@ void ModPartForm(const MtGameDb& g, PatchFile& p, Json& part) {
     Json* data = part.Get("data");
     std::string description = data ? data->StrOf("description") : std::string();
     std::string model = data ? data->StrOf("model") : std::string();
-    ImGui::SeparatorText("Description and model file");
+    Heading("Description and model file");
     if (TextBox("Description", &description, "for the mod's own record")) { part.Put("data", 'o').SetStr("description", description); p.dirty = true; }
     ImGui::TextDisabled("The game has no description text for parts: it stays in the patch.");
     if (TextBox("Model file", &model, "parts/<model key>.part")) { part.Put("data", 'o').SetStr("model", model); p.dirty = true; }
@@ -702,7 +706,7 @@ void ModPartForm(const MtGameDb& g, PatchFile& p, Json& part) {
         for (size_t i = 0; list && i < list->arr.size(); i++)
             if (list->arr[i].IntOf("slot", 0) == slot) at = (int)i;
         ImGui::PushID(slot);
-        ImGui::SeparatorText(slot == 1 ? "First attack" : "Second attack");
+        Heading(slot == 1 ? "First attack" : "Second attack");
         bool own = at >= 0;
         if (ImGui::Checkbox("The mod's own attack", &own)) {
             Json& all = part.Put("attacks", 'a');
@@ -741,7 +745,7 @@ void ModPartForm(const MtGameDb& g, PatchFile& p, Json& part) {
         }
         ImGui::PopID();
     }
-    ImGui::SeparatorText("Every column of the part");
+    Heading("Every column of the part");
     AllColumns("part", r, 22);
     ImGui::Columns(1);
 }
@@ -785,7 +789,7 @@ void StockForm(const MtGameDb& g, Target& t, long index) {
     if (!r.row) { ImGui::TextDisabled("The game's part table is not there."); return; }
     ImGui::Text("The game's part %ld", index);
     ImGui::Columns(2, "stockcols");
-    ImGui::SeparatorText("Name per tier");
+    Heading("Name per tier");
     for (int i = 0; i < 4; i++) {
         char label[16];
         snprintf(label, sizeof(label), "Tier %d", i + 1);
@@ -802,7 +806,7 @@ void StockForm(const MtGameDb& g, Target& t, long index) {
         const u32 off = slot == 1 ? 0x14 : 0x2C;
         long action = r.Get(off);
         ImGui::PushID(slot);
-        ImGui::SeparatorText(slot == 1 ? "First attack" : "Second attack");
+        Heading(slot == 1 ? "First attack" : "Second attack");
         if (action < 0) ImGui::TextDisabled("none");
         if (ActionCombo(g, "Attack", &action)) r.Put(off, action);
         EntryRef a = {&t, 1, action};
@@ -817,23 +821,9 @@ void StockForm(const MtGameDb& g, Target& t, long index) {
         }
         ImGui::PopID();
     }
-    ImGui::SeparatorText("Every column of the part");
+    Heading("Every column of the part");
     AllColumns("part", r, 22);
     ImGui::Columns(1);
-}
-
-// A new mod folder with its mod.ini.
-bool NewMod(const std::string& name) {
-    for (char c : name)
-        if (!isalnum((u8)c) && !strchr(" _-", c)) return false;
-    if (name.empty()) return false;
-    const std::string dir = std::string(PortModsDir()) + "\\" + name;
-    CreateDirectoryA(PortModsDir(), NULL);
-    if (!CreateDirectoryA(dir.c_str(), NULL)) return false;
-    FILE* f = fopen((dir + "\\mod.ini").c_str(), "wb");
-    if (!f) return false;
-    fprintf(f, "[mod]\nname = %s\ncategory = Parts\n", name.c_str());
-    return fclose(f) == 0;
 }
 
 void PickTarget(const std::string& mod) {
@@ -841,29 +831,17 @@ void PickTarget(const std::string& mod) {
     if (!OpenTarget(&sEd.target, PortModsDir(), mod)) sEd.status = mod + ": part_edits.json or strings.json is not valid JSON";
 }
 
-void TargetPicker() {
-    ImGui::SetNextItemWidth(220);
-    if (ImGui::BeginCombo("Changes are saved in the mod", sEd.target.mod.empty() ? "(pick one)" : sEd.target.mod.c_str())) {
-        for (const std::string& m : sEd.mods)
-            if (ImGui::Selectable(m.c_str(), m == sEd.target.mod)) PickTarget(m);
-        ImGui::EndCombo();
-    }
-    ImGui::SameLine();
-    ImGui::SetNextItemWidth(180);
-    ImGui::InputTextWithHint("##newmod", "or a new mod's name", sEd.newMod, sizeof(sEd.newMod));
-    ImGui::SameLine();
-    if (ImGui::Button("Create")) {
-        if (!NewMod(sEd.newMod)) sEd.status = "A new mod needs a name of letters, digits, spaces, _ or -, not in use.";
-        else { sEd.mods.push_back(sEd.newMod); PickTarget(sEd.newMod); sEd.newMod[0] = 0; }
-    }
-}
-
 std::string SlotName(long slot) { return slot == 0 ? "head" : slot == 1 ? "legs" : slot == 2 ? "arm" : slot == 4 ? "torso" : "?"; }
 
 void PartList(const MtGameDb& g) {
     ImGui::BeginChild("partlist", ImVec2(300, 0), ImGuiChildFlags_Borders);
     ImGui::SetNextItemWidth(-FLT_MIN);
+    if (sEd.focusFilter) { ImGui::SetKeyboardFocusHere(); sEd.focusFilter = false; }
     ImGui::InputTextWithHint("##filter", "filter parts", sEd.filter, sizeof(sEd.filter));
+    Tip("Shows only the parts whose name, number or slot holds these letters.", "Ctrl+F");
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+    ImGui::BeginChild("partrows");
+    ImGui::PopStyleColor();
     std::string want = sEd.filter;
     if (!want.empty()) _strlwr(&want[0]);
     auto shown = [&](std::string s) {
@@ -871,7 +849,7 @@ void PartList(const MtGameDb& g) {
         _strlwr(&s[0]);
         return s.find(want) != std::string::npos;
     };
-    ImGui::SeparatorText("Parts the mods add");
+    Heading("Parts the mods add");
     for (size_t f = 0; f < sEd.files.size(); f++) {
         std::vector<Json>& parts = sEd.files[f].root.Get("parts")->arr;
         for (size_t i = 0; i < parts.size(); i++) {
@@ -882,15 +860,18 @@ void PartList(const MtGameDb& g) {
             ImGui::PopID();
         }
     }
-    if (sEd.files.empty()) ImGui::TextDisabled("none");
-    ImGui::SeparatorText("The game's parts");
+    if (sEd.files.empty()) Wrapped(kDim, "None yet. A mod adds a part with a patch file: docs/modding.md, \"Adding a part\".");
+    Heading("The game's parts");
     for (u32 i = 0; i < RowCount(g, 22); i++) {
         const u8* r = Row(g, 22, i);
         std::string label = std::to_string(i) + "  " + Text(g, (u32)S32(r, 4)) + "  (" + SlotName(S32(r, 0x18)) + ")";
         if (!shown(label)) continue;
-        if (!sEd.target.mod.empty() && Entry(sEd.target, 22, i, false)) label += "  *";
+        const bool edited = !sEd.target.mod.empty() && Entry(sEd.target, 22, i, false);
+        if (edited) ImGui::PushStyleColor(ImGuiCol_Text, kCopper);
         if (ImGui::Selectable(Utf8(label).c_str(), sEd.stock == (int)i)) { sEd.stock = (int)i; sEd.file = -1; }
+        if (edited) { ImGui::PopStyleColor(); Tip("Your mod changes this part."); }
     }
+    ImGui::EndChild();
     ImGui::EndChild();
 }
 
@@ -905,6 +886,18 @@ bool SaveAll() {
 }  // namespace
 
 void MtPartEditorReset(void) { sEd = Editor(); }
+bool MtPartEditorDirty(void) { return Dirty(); }
+void MtPartEditorFocusFilter(void) { sEd.focusFilter = true; }
+
+bool MtPartEditorSave(void) {
+    // Marks a mod part as hand-edited, so a mod's build script leaves the file alone.
+    for (PatchFile& p : sEd.files)
+        if (p.dirty)
+            for (Json& part : p.root.Get("parts")->arr) part.Put("data", 'o').SetInt("edited", 1);
+    const bool ok = SaveAll();
+    sEd.status = ok ? "Saved. A running game takes it up at once." : "Cannot write the mod's files.";
+    return ok;
+}
 
 // --modtool-select of the part editor: a game part's row, "<mod>:<id>", and "@<mod>" for the mod to save into.
 void MtPartEditorSelect(const char* what) {
@@ -923,7 +916,20 @@ void MtPartEditorSelect(const char* what) {
 
 void MtPartEditorDraw(void) {
     if (!sEd.listed) ListMods();
-    if (sEd.target.mod.empty() && !sEd.mods.empty() && sEd.status.empty()) PickTarget(sEd.mods[0]);
+    // The mod the changes go into is the one the tool works on (the top bar); with none picked yet, the first.
+    {
+        const std::string act = MtActiveMod();
+        bool known = act.empty();
+        for (const std::string& m : sEd.mods) known |= m == act;
+        if (!known) sEd.mods.push_back(act);             // made a moment ago
+        if (act.empty()) {
+            if (sEd.target.mod.empty() && !sEd.mods.empty() && sEd.status.empty()) PickTarget(sEd.mods[0]);
+            if (!sEd.target.mod.empty()) MtSetActiveMod(sEd.target.mod);
+        } else if (act != sEd.target.mod && act != sEd.refused && !Dirty()) {
+            PickTarget(act);
+            if (sEd.target.mod != act) sEd.refused = act;
+        }
+    }
     MtGameDb g = {};
     MtGameData(&g);
 
@@ -932,15 +938,13 @@ void MtPartEditorDraw(void) {
     ImGui::BeginChild("partform", ImVec2(0, 0), ImGuiChildFlags_Borders);
     const bool dirty = Dirty();
     ImGui::BeginDisabled(!dirty);
-    if (ImGui::Button("Save")) {
-        // Marks a mod part as hand-edited, so a mod's build script leaves the file alone.
-        for (PatchFile& p : sEd.files)
-            if (p.dirty)
-                for (Json& part : p.root.Get("parts")->arr) part.Put("data", 'o').SetInt("edited", 1);
-        sEd.status = SaveAll() ? "Saved. A running game takes it up at once." : "Cannot write the mod's files.";
-    }
+    if (dirty) ImGui::PushStyleColor(ImGuiCol_Button, Col(kGreenD, 0.55f));
+    if (IconButton("save", ICON_SAVE, "Save")) MtPartEditorSave();
+    if (dirty) ImGui::PopStyleColor();
+    Tip("Writes your changes into the mod. A running game takes them up at once.", "Ctrl+S");
     ImGui::SameLine();
-    const bool revert = ImGui::Button("Revert");
+    const bool revert = IconButton("revert", ICON_UNDO, "Revert");
+    Tip("Throws away what you changed since the last save.");
     ImGui::EndDisabled();
     if (revert) {
         const std::string mod = sEd.target.mod;
@@ -952,10 +956,12 @@ void MtPartEditorDraw(void) {
         sEd.part = part;
         sEd.stock = stock;
     }
-    ImGui::SameLine();
-    TargetPicker();
-    if (dirty) { ImGui::SameLine(); ImGui::TextDisabled("(changed)"); }
-    if (!sEd.status.empty()) ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.4f, 1.0f), "%s", sEd.status.c_str());
+    ImGui::SameLine(0, 16);
+    ImGui::AlignTextToFramePadding();
+    if (dirty) ImGui::TextColored(kCopper, "Changed, not saved yet");
+    else if (!sEd.target.mod.empty()) ImGui::TextDisabled("Changes to the game's parts are saved into %s", sEd.target.mod.c_str());
+    if (!sEd.status.empty()) ImGui::TextColored(sEd.status.compare(0, 5, "Saved") ? kCopper : kGreen, "%s", sEd.status.c_str());
+    ImGui::Separator();
 
     ImGui::BeginChild("partbody", ImVec2(0, 0));
     if (sEd.file >= 0 && sEd.file < (int)sEd.files.size()) {
@@ -966,13 +972,18 @@ void MtPartEditorDraw(void) {
             ImGui::PopID();
         }
     } else if (sEd.stock >= 0) {
-        if (sEd.target.mod.empty()) ImGui::TextWrapped("Pick or create the mod the changes are saved in.");
+        if (sEd.target.mod.empty())
+            EmptyState(ICON_PLUS, "First pick or make your mod",
+                       "A change to one of the game's parts is saved into a mod. Pick yours under \"Working on\" in the top bar, "
+                       "or press the + beside it (Ctrl+N) to make a new one.");
         else {
             ImGui::PushID(sEd.stock);
             StockForm(g, sEd.target, sEd.stock);
             ImGui::PopID();
         }
-    } else ImGui::TextDisabled("Pick a part on the left.");
+    } else EmptyState(ICON_PARTS, "Pick a part on the left",
+                      "You can change its name, strength, health, attacks, icon and model. A changed value turns copper, and \"undo\" beside it "
+                      "puts the disc's value back. Save writes only what differs from the disc into your mod.");
     ImGui::EndChild();
     ImGui::EndChild();
 }

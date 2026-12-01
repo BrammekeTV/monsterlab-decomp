@@ -19,6 +19,24 @@ icons and the backdrop are drawn in code: no game art is in the repository or in
 
 What you choose is saved to `monsterlab.ini` when you press Play, and also when you close the launcher.
 
+With no usable disc chosen yet (a first start), the Play page opens with a **Welcome** card that says what to do
+in three steps, and the disc button is the green one. The Mods page with no mods explains what a mod is and
+has **Make a mod**, which opens the mod tool on its Start page.
+
+Every button has a tooltip (rest the mouse on it); the tooltip also names the button's key.
+
+## Keys
+
+| Key | What |
+|---|---|
+| `Ctrl+1` ... `Ctrl+4` | Play, Mods, Settings, Tools |
+| `Enter` | Play (when a disc is chosen and no text box has the keyboard) |
+| `F5` | check the disc, the savestates and the mods folder again |
+| `Ctrl+F` | the Mods page, typing in its search box |
+| `Ctrl+M` | open the mod tool |
+
+The look (colours, fonts, icons) is shared with the mod tool and the settings screen: [ui-style.md](ui-style.md).
+
 ## The log
 
 A game started from the launcher has no console to read, so its log goes to `logs\monsterlab.log` next to the
@@ -52,7 +70,8 @@ skip = 0
 ## Pictures for tests and docs
 
 `--launcher-shot FILE [--launcher-tab game|mods|settings|tools|all]` draws the launcher headless into a PNG
-and exits (no window is opened). With `all`, every page is written as `FILE_<page>.png`. Use it with
+and exits (no window is opened). `python tools/ui_shots.py` draws every page of the launcher and of the mod tool
+this way and checks the pictures. With `all`, every page is written as `FILE_<page>.png`. Use it with
 `MONSTERLAB_DATA` or `--iso` so the disc card shows a verdict, and `--no-ini` to leave your own
 `monsterlab.ini` out:
 

@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "imgui.h"
+#include "port/port_theme.h"
 #include "backends/imgui_impl_dx11.h"
 #include "backends/imgui_impl_win32.h"
 #include "port/port.h"
@@ -98,30 +99,42 @@ static void Build(Picker* p, f32 w, f32 h) {
     ImGui::SetNextWindowPos(ImVec2(0, 0));
     ImGui::SetNextWindowSize(ImVec2(w, h));
     ImGui::Begin("picker", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
-    ImGui::PushFont(NULL, ImGui::GetStyle().FontSizeBase * 1.6f);
-    ImGui::TextUnformatted("Monster Lab");
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    ThBackdrop(dl, ImVec2(0, 0), ImVec2(w, h));
+    DrawLogo(dl, ImVec2(26, 20), (f32)ImGui::GetTime(), "P C   P O R T");
+    ImGui::SetCursorPosY(118);
+    BOOL ok = p->verdict == PORT_DISC_OK;
+    ImGui::PushFont(ThBold(), 20);
+    ImGui::TextUnformatted("Welcome to the lab");
     ImGui::PopFont();
-    ImGui::Spacing();
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextUnformatted("To play, this port needs your own copy of Monster Lab for Wii (the European release, RM7P4F). "
-                           "Choose your disc image (.iso, .wbfs or .rvz), or the folder of a disc you extracted. "
-                           "Nothing is copied or changed; the choice is remembered in monsterlab.ini.");
-    ImGui::PopTextWrapPos();
+    Wrapped(kText, "To play, this port needs your own copy of Monster Lab for Wii (the European release, RM7P4F). "
+                   "Choose your disc image (.iso, .wbfs or .rvz), or the folder of a disc you extracted.");
+    Wrapped(kDim, "Nothing is copied or changed; the choice is remembered in monsterlab.ini.");
     ImGui::Spacing(); ImGui::Spacing();
-    if (ImGui::Button("Choose disc image (.iso, .wbfs, .rvz)...")) Choose(p, FALSE);
+    if (ok ? IconButton("disc", ICON_DISC, "Choose another disc image...") : GreenButton("Choose disc image...")) Choose(p, FALSE);
+    Tip("A disc image of your own copy: .iso, .wbfs or .rvz. It is only read, never changed.");
     ImGui::SameLine();
-    if (ImGui::Button("Choose extracted folder...")) Choose(p, TRUE);
+    if (IconButton("folder", ICON_FOLDER, "Use an extracted folder...")) Choose(p, TRUE);
+    Tip("The folder of a disc you extracted (the one that holds sys and files).");
     ImGui::Spacing(); ImGui::Spacing();
-    ImGui::PushTextWrapPos(0.0f);
-    if (p->path[0]) ImGui::Text("Chosen: %s", p->path);
-    if (p->why[0]) ImGui::TextColored(p->verdict == PORT_DISC_OK ? ImVec4(0.45f, 0.9f, 0.45f, 1.0f) : ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "%s", p->why);
-    ImGui::PopTextWrapPos();
+    if (p->path[0]) {
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        DrawIcon(dl, ok ? ICON_CHECK : ICON_WARN, ImVec2(at.x + 11, at.y + 11), 20, Col(ok ? kGreen : kCopper));
+        ImGui::SetCursorScreenPos(ImVec2(at.x + 32, at.y));
+        ImGui::BeginGroup();
+        ImGui::PushTextWrapPos(0.0f);
+        if (p->why[0]) ImGui::TextColored(ok ? kText : kCopper, "%s", p->why);
+        ImGui::TextDisabled("%s", p->path);
+        ImGui::PopTextWrapPos();
+        ImGui::EndGroup();
+    }
     ImGui::SetCursorPosY(h - ImGui::GetFrameHeightWithSpacing() - ImGui::GetStyle().WindowPadding.y);
-    ImGui::BeginDisabled(p->verdict != PORT_DISC_OK);
-    if (ImGui::Button("Start the game")) p->start = TRUE;
+    ImGui::BeginDisabled(!ok);
+    if (GreenButton("Start the game", ImVec2(180, 0))) p->start = TRUE;
     ImGui::EndDisabled();
+    Tip(ok ? "Starts Monster Lab." : "Choose your disc first.");
     ImGui::SameLine();
-    if (ImGui::Button("Quit")) p->quit = TRUE;
+    if (ImGui::Button("Quit", ImVec2(90, 0))) p->quit = TRUE;
     ImGui::End();
 }
 
@@ -266,15 +279,9 @@ BOOL PortGuiWindowRun(PortGuiWindow* d) {
 }
 
 static void PickerSetup(void*) {
-    ImGuiIO& io = ImGui::GetIO();
-    char font[MAX_PATH + 32];
-    UINT len = GetWindowsDirectoryA(font, MAX_PATH);
-    if (len && len < MAX_PATH) {
-        strcat(font, "\\Fonts\\segoeui.ttf");
-        if (GetFileAttributesA(font) != INVALID_FILE_ATTRIBUTES) io.Fonts->AddFontFromFileTTF(font, 19.0f);
-    }
-    ImGui::StyleColorsDark();
-    ImGui::GetStyle().WindowPadding = ImVec2(24, 20);
+    ThFonts(18.0f);
+    ThApply(true);
+    ImGui::GetStyle().WindowPadding = ImVec2(28, 22);
 }
 
 static BOOL PickerFrame(void* ctx, f32 w, f32 h) {

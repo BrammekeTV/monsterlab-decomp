@@ -15,6 +15,7 @@
 #include "port/port_modlevel.h"
 #include "port/port_mods.h"
 #include "port/port_modtool.h"
+#include "port/port_theme.h"
 #include "port/sir_loader.h"
 
 namespace {
@@ -50,7 +51,7 @@ struct Level {
     int selected = -1;
     int copy = -1;                   // the picked added object (an index into edits), -1: an object of the disc
     bool dirty = false, changed = true, focus = false;
-    char newMod[48] = "";
+    std::string refused;             // a mod whose level file could not be read: not tried again every frame
 };
 Level sL;
 
@@ -362,19 +363,6 @@ bool SaveFile() {
     return ok && MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING);
 }
 
-bool NewMod(const char* name) {
-    if (!name[0]) return false;
-    for (const char* c = name; *c; c++)
-        if (!isalnum((u8)*c) && !strchr(" _-", *c)) return false;
-    const std::string dir = std::string(PortModsDir()) + "\\" + name;
-    CreateDirectoryA(PortModsDir(), NULL);
-    if (!CreateDirectoryA(dir.c_str(), NULL)) return false;
-    FILE* f = fopen((dir + "\\mod.ini").c_str(), "wb");
-    if (!f) return false;
-    fprintf(f, "[mod]\nname = %s\ncategory = Levels\n", name);
-    return fclose(f) == 0;
-}
-
 }  // namespace
 
 const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* size_, const u8* header, u32 headerSize,
@@ -388,12 +376,16 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
         sL.size = size;
         sL.base = z.base;
         ListMods();
-        // The mod that already edits this level, else the first one.
-        std::string mod = sL.mods.empty() ? "" : sL.mods[0];
-        for (const std::string& m : sL.mods)
-            if (GetFileAttributesA(FilePath(m).c_str()) != INVALID_FILE_ATTRIBUTES) mod = m;
+        // The mod the tool works on (the top bar); with none picked yet, the one that already edits this level, else the first.
+        std::string mod = MtActiveMod();
+        if (mod.empty()) {
+            mod = sL.mods.empty() ? "" : sL.mods[0];
+            for (const std::string& m : sL.mods)
+                if (GetFileAttributesA(FilePath(m).c_str()) != INVALID_FILE_ATTRIBUTES) mod = m;
+        }
         if (!mod.empty()) LoadMod(mod);
         else Repatch();
+        if (MtActiveMod().empty() && !sL.mod.empty()) MtSetActiveMod(sL.mod);
         // The list is of the disc's objects: the zone is scanned as it is, not as the mod leaves it.
         MtZone plain;
         MtZoneScan(disc, size, &plain, NULL);
@@ -500,6 +492,7 @@ void LightPanel(MtCamera* cam) {
         }
         ImGui::EndDisabled();
         if (l.kind != 3 && ImGui::Button("Look at it")) sL.focus = true;
+        Tip("Turns the camera around it.");
         if (sL.focus && l.kind != 3) {
             memcpy(cam->pivot, pos, sizeof(cam->pivot));
             cam->pivotRadius = 3;
@@ -507,8 +500,9 @@ void LightPanel(MtCamera* cam) {
         }
         ImGui::SameLine();
         if (ImGui::Button("Whole zone")) cam->pivotRadius = 0;
-    } else ImGui::TextDisabled("Pick one below.");
-    ImGui::SeparatorText("Lights of the zone");
+        Tip("The camera turns around the whole zone again.");
+    } else Wrapped(kDim, "Pick one in the list below to change it. It is ringed in the view.");
+    Heading("Lights of the zone");
     ImGui::BeginChild("lights");
     for (int i = 0; i < (int)sL.lights.size(); i++) {
         const Light& l = sL.lights[i];
@@ -550,15 +544,17 @@ void PlacePanel(MtCamera* cam) {
         }
         ImGui::EndDisabled();
         if (ImGui::Button("Look at it")) sL.focus = true;
+        Tip("Turns the camera around it.");
         ImGui::SameLine();
         if (ImGui::Button("Whole zone")) cam->pivotRadius = 0;
+        Tip("The camera turns around the whole zone again.");
         if (sL.focus) {
             memcpy(cam->pivot, pos, sizeof(cam->pivot));
             cam->pivotRadius = 3;
             sL.focus = false;
         }
-    } else ImGui::TextDisabled("Pick one below.");
-    ImGui::SeparatorText("Places of the zone");
+    } else Wrapped(kDim, "Pick one in the list below to change it. It is ringed in the view.");
+    Heading("Places of the zone");
     ImGui::BeginChild("places");
     ImGuiListClipper clip;
     clip.Begin((int)sL.places.size());
@@ -575,32 +571,38 @@ void PlacePanel(MtCamera* cam) {
 
 }  // namespace
 
+bool MtLevelDirty(void) { return sL.dirty; }
+
+bool MtLevelSave(void) {
+    if (!sL.dirty || sL.mod.empty()) return false;
+    const bool ok = SaveFile();
+    if (ok) { sL.dirty = false; sL.status = "Saved. The game uses it when it next loads the level."; }
+    else sL.status = "Cannot write " + FilePath(sL.mod);
+    return ok;
+}
+
 void MtLevelPanel(MtCamera* cam) {
-    ImGui::SetNextItemWidth(170);
-    if (ImGui::BeginCombo("mod", sL.mod.empty() ? "(pick one)" : sL.mod.c_str())) {
-        for (const std::string& m : sL.mods)
-            if (ImGui::Selectable(m.c_str(), m == sL.mod)) {
-                if (sL.dirty) sL.status = "Save or revert first.";
-                else LoadMod(m);
-            }
-        ImGui::EndCombo();
-    }
-    ImGui::SetNextItemWidth(170);
-    ImGui::InputTextWithHint("##newlevelmod", "new mod's name", sL.newMod, sizeof(sL.newMod));
-    ImGui::SameLine();
-    if (ImGui::Button("Create")) {
-        if (!NewMod(sL.newMod)) sL.status = "Letters, digits, spaces, _ or -, a name not in use.";
-        else { sL.mods.push_back(sL.newMod); if (!sL.dirty) LoadMod(sL.newMod); sL.newMod[0] = 0; }
+    // The changes go into the mod the tool works on (the top bar).
+    {
+        const std::string act = MtActiveMod();
+        if (!act.empty() && act != sL.mod && act != sL.refused && !sL.dirty) {
+            LoadMod(act);
+            if (sL.mod != act) sL.refused = act;
+        }
     }
     ImGui::BeginDisabled(!sL.dirty || sL.mod.empty());
-    if (ImGui::Button("Save")) {
-        if (SaveFile()) { sL.dirty = false; sL.status = "Saved. The game uses it when it next loads the level."; }
-        else sL.status = "Cannot write " + FilePath(sL.mod);
-    }
+    if (sL.dirty) ImGui::PushStyleColor(ImGuiCol_Button, Col(kGreenD, 0.55f));
+    if (IconButton("save", ICON_SAVE, "Save")) MtLevelSave();
+    if (sL.dirty) ImGui::PopStyleColor();
+    Tip("Writes the changes to this level into the mod. The game uses them the next time it loads the level.", "Ctrl+S");
     ImGui::SameLine();
-    if (ImGui::Button("Revert")) LoadMod(sL.mod);
+    if (IconButton("revert", ICON_UNDO, "Revert")) LoadMod(sL.mod);
+    Tip("Throws away what you changed since the last save.");
     ImGui::EndDisabled();
-    if (!sL.status.empty()) ImGui::TextWrapped("%s", sL.status.c_str());
+    if (sL.mod.empty()) Wrapped(kCopper, "Pick or make your mod first: \"Working on\" in the top bar, or the + beside it.");
+    else if (sL.dirty) ImGui::TextColored(kCopper, "Changed, not saved yet");
+    else ImGui::TextDisabled("Saved into %s", sL.mod.c_str());
+    if (!sL.status.empty()) Wrapped(sL.status.compare(0, 5, "Saved") ? kCopper : kGreen, sL.status.c_str());
 
     if (ImGui::BeginTabBar("leveledit")) {
         // Headless captures: the tab the test option asked for stays picked.
@@ -615,7 +617,7 @@ void MtLevelPanel(MtCamera* cam) {
     }
     if (sL.tab == 1) { LightPanel(cam); return; }
     if (sL.tab == 2) { PlacePanel(cam); return; }
-    ImGui::SeparatorText("Object");
+    Heading("Object");
     if (sL.copy >= (int)sL.edits.size()) sL.copy = -1;
     if (sL.selected >= 0 && sL.selected < (int)sL.objects.size()) {
         const Object& o = sL.objects[sL.selected];
@@ -656,6 +658,7 @@ void MtLevelPanel(MtCamera* cam) {
             }
         } else {
             if (ImGui::Button("Copy")) AddCopy(o);
+            Tip("Adds a second one beside it, with its own place, turn and size.");
             ImGui::SameLine();
             if (!removed && ImGui::Button("Remove")) { EditOf(o, true, PORT_LEVEL_REMOVE); sL.dirty = true; Repatch(); }
             PortLevelEdit* undo = removed ? EditOf(o, false, PORT_LEVEL_REMOVE) : EditOf(o, false);
@@ -670,8 +673,10 @@ void MtLevelPanel(MtCamera* cam) {
         }
         ImGui::EndDisabled();
         if (ImGui::Button("Look at it")) sL.focus = true;
+        Tip("Turns the camera around it.");
         ImGui::SameLine();
         if (ImGui::Button("Whole zone")) cam->pivotRadius = 0;
+        Tip("The camera turns around the whole zone again.");
         if (sL.focus) {
             memcpy(cam->pivot, o.centre, sizeof(cam->pivot));
             f32 move[3] = {0, 0, 0};
@@ -680,9 +685,9 @@ void MtLevelPanel(MtCamera* cam) {
             cam->pivotRadius = o.radius > 0.5f ? o.radius * 1.4f : 0.7f;
             sL.focus = false;
         }
-    } else ImGui::TextDisabled("Pick one below.");
+    } else Wrapped(kDim, "Pick one in the list below to change it. It is ringed in the view.");
 
-    ImGui::SeparatorText("Objects of the zone");
+    Heading("Objects of the zone");
     ImGui::BeginChild("objects");
     for (size_t i = 0; i < sL.edits.size(); i++) {           // the added ones first
         const PortLevelEdit& e = sL.edits[i];
