@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "12:08",
+   "text": "The launcher and the mod tool now share one design in the game's spooky-lab style, with clear workspaces for making a mod, editing parts, tables and levels, testing with live reload and switching mods on, plus tooltips, help for new modders and keyboard shortcuts (PR #372)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "11:41",
    "text": "A second sample mod, Midnight Hall, shows off the new mod tools: a castle room remixed with the level editor (moved, copied and removed objects, recoloured lights) and a new head part, the Wisp Helm, with its own attacks and icon (PR #373). The player guide now covers every control, the mod tool and live reload (PR #367). And a new check found that our decompiled code read some values from the wrong half of a word on PC; the Statistics screen's madness value and two text values are fixed (PR #374)."
   },
