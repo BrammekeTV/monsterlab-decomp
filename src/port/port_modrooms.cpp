@@ -14,6 +14,7 @@
 #include "port/port_json.h"
 #include "port/port_modrooms.h"
 #include "port/port_mods.h"
+#include "port/port_overlay.h"
 
 struct StringTable;
 extern "C++" StringTable* gStringTable;                    // 0x805FB910: strings at +0, count at +0xC
@@ -30,7 +31,6 @@ void PlayGlobalGroupSound_NoLoad(u32 a3);
 void UIElement_PlayUIAnim(u32 a0, u32 a1);
 void UIText_SetString_TextID(u32 a0, u32 a1);
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);
-void ShowEventPopup(s32 unused, u32 textId);               // 0x800517F0
 }
 
 namespace {
@@ -255,11 +255,10 @@ void Hover(int spot) {
 
 void Click(void) {
     const PortHotspotDef& h = sSpots[sS.hover - 1];
-    if (!h.notes.empty()) {
-        const u32 id = Borrow(h.notes[sS.note % h.notes.size()]);
-        PortLog("room: reading \"%s\" page %d", h.label.c_str(), (int)(sS.note % h.notes.size()) + 1);
-        sS.note++;
-        if (id != 0xFFFFFFFF) ShowEventPopup(0, id);
+    if (!h.notes.empty()) {                                      // a page at a time, as the port's notice at the top
+        const int page = sS.note++ % (int)h.notes.size();
+        PortLog("room: reading \"%s\" page %d", h.label.c_str(), page + 1);
+        PortNotice(h.label.c_str(), h.notes[page].c_str(), 420);
         PlayGlobalGroupSound_NoLoad(kSoundClick);
         return;
     }

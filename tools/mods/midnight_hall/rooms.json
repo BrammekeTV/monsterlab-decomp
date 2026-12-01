@@ -4,6 +4,23 @@
      "strings": {"1501": "Moon Library"}}
   ],
   "hotspots": [
-    {"in": "castle_atrium", "pos": [4.65, 2.25, 1.3], "radius": 1.1, "label": "Moon Library", "room": "moon_library"}
+    {"in": "castle_atrium", "pos": [4.65, 2.25, 1.3], "radius": 1.1, "label": "Moon Library", "room": "moon_library"},
+
+    {"in": "moon_library", "pos": [1.7, 6.8, 1.5], "radius": 0.8, "label": "The Night Keeper", "note": [
+      "\"Hush. The books only wake\nafter midnight.\"",
+      "\"The crates? They float when the\nmoon is full. Do not catch them.\"",
+      "\"Your Wisp Helm was drawn here.\nLook on my work table.\""]},
+    {"in": "moon_library", "pos": [-0.9, 6.4, 0.9], "radius": 0.9, "label": "Part Blueprints", "note": [
+      "Plan 78: the Wisp Helm.\nA head that glows on its own.",
+      "Midnight Wail: heavy damage.\nEctoplasm: cheap and sticky.",
+      "In the margin: \"Do not feed it\nafter dark. It is always dark.\""]},
+    {"in": "moon_library", "pos": [4.2, 13.2, 4.1], "radius": 1.3, "label": "Moon Telescope", "note": [
+      "You peer through the lens.\nThere are five full moons tonight.",
+      "One of them blinks.",
+      "You decide to stop looking."]},
+    {"in": "moon_library", "pos": [4.9, 6.6, 1.3], "radius": 0.8, "label": "Night Journal", "note": [
+      "Day 1: moved the library where\nthe sun cannot find it.",
+      "Day 13: the crates are floating.\nThis is probably fine.",
+      "Day 31: someone built a door in\nthe Grand Hall. Was it you?"]}
   ]
 }

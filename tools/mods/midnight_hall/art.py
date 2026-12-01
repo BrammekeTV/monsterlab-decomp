@@ -178,6 +178,127 @@ def icon(size):
     return out.convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
 
 
+def stars(d, rng, w, h, n, colour=(226, 236, 255)):
+    for _ in range(n):
+        x, y, r = rng.integers(0, w), rng.integers(0, h), rng.integers(1, 3)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=colour)
+
+
+def crescent(img, x, y, r, back, halo=(70, 100, 170)):
+    img = glow(img, lambda m: m.ellipse((x - r, y - r, x + r, y + r), fill=210), halo, r / 2)
+    d = ImageDraw.Draw(img)
+    d.ellipse((x - r, y - r, x + r, y + r), fill=(224, 232, 244))
+    d.ellipse((x - r * 0.35, y - r * 1.12, x + r * 1.45, y + r * 0.68), fill=back)
+    return img
+
+
+def moon_door(size=256):
+    """The door to the Moon Library (the picture of the Grand Hall's third door, which the mod moves): midnight blue
+    planks, a silver arch and a crescent. The left edge holds the metal of the hinges."""
+    grain = noise(size, size, 4, 5, 101)
+    a = ramp(noise(size, size, 3, 3, 103) * 0.4 + grain * 0.6, [(0.2, (16, 22, 52)), (0.8, (44, 62, 118))])
+    a[:, ::size // 12] *= 0.55
+    img = image(a)
+    d = ImageDraw.Draw(img)
+    s = size / 128.0
+    P = lambda pts: [(x * s, y * s) for x, y in pts]
+    silver = (170, 186, 214)
+    arch = P([(30, 124), (30, 40), (66, 6), (104, 40), (104, 124)])
+    d.line(arch, fill=silver, width=int(5 * s), joint="curve")
+    d.line(P([(40, 120), (40, 46), (66, 22), (94, 46), (94, 120)]), fill=(104, 122, 170), width=int(2 * s))
+    img = crescent(img, 67 * s, 66 * s, 20 * s, (28, 40, 84))
+    d = ImageDraw.Draw(img)
+    stars(d, np.random.default_rng(7), size, size, 40)
+    for y in (96, 110):
+        d.line(P([(44, y), (90, y)]), fill=(104, 122, 170), width=int(3 * s))
+    for top, bottom in ((2, 22), (30, 86), (92, 112)):
+        d.rectangle(P([(0, top), (24, bottom)]), fill=(138, 152, 186), outline=(66, 76, 108), width=int(2 * s))
+        d.ellipse(P([(6, (top + bottom) / 2 - 4), (14, (top + bottom) / 2 + 4)]), fill=(216, 226, 246))
+    return img
+
+
+def drapes(w=256, h=512):
+    """The Moon Library's curtains: night-blue velvet with a crescent and the Wisp Helm."""
+    x = np.linspace(0, 1, w)[None, :]
+    fold = 0.5 + 0.35 * np.sin(x * np.pi * 10) + 0.3 * (noise(h, w, 4, 3, 111) - 0.5)
+    img = image(ramp(fold, [(0.1, (8, 10, 30)), (0.5, (24, 32, 82)), (0.95, (54, 70, 140))]))
+    img = crescent(img, w * 0.5, h * 0.2, w * 0.2, (20, 28, 72))
+    helm = icon(128)
+    img.paste(helm, (w // 2 - 64, int(h * 0.42)), helm)
+    d = ImageDraw.Draw(img)
+    stars(d, np.random.default_rng(13), w, h, 60, (190, 204, 240))
+    for y in (h - 60, h - 28):
+        d.line([(0, y), (w, y)], fill=(160, 176, 206), width=6)
+    return img
+
+
+def blueprint(w=512, h=256):
+    """The cloth on the work table: the night shift's plans for a monster, part by part."""
+    a = ramp(noise(h, w, 8, 4, 121), [(0.2, (16, 38, 86)), (0.8, (28, 58, 118))])
+    a[::16, :] += 22
+    a[:, ::16] += 22
+    img = image(a)
+    d = ImageDraw.Draw(img)
+    ink = (208, 230, 255)
+    def part(cx, cy, draw):
+        draw(cx, cy)
+        d.line([(cx - 40, cy + 62), (cx + 40, cy + 62)], fill=ink, width=2)
+        for k in range(-40, 41, 10):
+            d.line([(cx + k, cy + 58), (cx + k, cy + 66)], fill=ink, width=1)
+    def head(x, y):
+        d.ellipse((x - 34, y - 46, x + 34, y + 30), outline=ink, width=4)
+        for e in (-13, 13):
+            d.ellipse((x + e - 8, y - 18, x + e + 8, y - 2), outline=ink, width=3)
+        d.line([(x - 16, y + 12), (x - 8, y + 20), (x, y + 12), (x + 8, y + 20), (x + 16, y + 12)], fill=ink, width=3)
+        d.line([(x, y - 46), (x, y - 60)], fill=ink, width=3)
+        d.ellipse((x - 5, y - 68, x + 5, y - 58), outline=ink, width=2)
+    def torso(x, y):
+        d.polygon([(x - 40, y - 46), (x + 40, y - 46), (x + 26, y + 40), (x - 26, y + 40)], outline=ink, width=4)
+        d.ellipse((x - 14, y - 22, x + 14, y + 6), outline=ink, width=3)
+        for k in range(3):
+            d.line([(x - 20, y + 16 + k * 8), (x + 20, y + 16 + k * 8)], fill=ink, width=2)
+    def arm(x, y):
+        d.line([(x - 30, y - 48), (x, y - 6), (x - 6, y + 30)], fill=ink, width=10)
+        d.ellipse((x - 12, y - 18, x + 12, y + 6), outline=ink, width=3)
+        for k in (-16, 0, 16):
+            d.line([(x - 6, y + 30), (x - 6 + k, y + 50)], fill=ink, width=4)
+    for cx, f in ((80, head), (206, torso), (336, arm), (448, head)):
+        part(cx, 140, f)
+    d.rectangle((8, 8, w - 8, h - 8), outline=ink, width=3)
+    return img
+
+
+def carpet(size=256, seed=131):
+    a = ramp(noise(size, size, 32, 3, seed), [(0.2, (14, 18, 46)), (0.8, (32, 40, 92))])
+    img = image(a)
+    d = ImageDraw.Draw(img)
+    c = size // 2
+    silver = (126, 144, 190)
+    for r in (c - 6, c - 22):
+        d.polygon([(c, c - r), (c + r, c), (c, c + r), (c - r, c)], outline=silver, width=4)
+    d.ellipse((c - 34, c - 34, c + 34, c + 34), fill=(190, 204, 232))
+    d.ellipse((c - 20, c - 40, c + 44, c + 24), fill=(22, 28, 68))
+    stars(d, np.random.default_rng(seed), size, size, 24, silver)
+    return img
+
+
+def crate(size=256):
+    """The floating crates: specimen boxes."""
+    a = ramp(noise(size, size, 4, 5, 141), [(0.2, (44, 34, 62)), (0.8, (96, 80, 124))])
+    a[::size // 5, :] *= 0.5
+    img = image(a)
+    d = ImageDraw.Draw(img)
+    iron = (44, 48, 70)
+    d.rectangle((4, 4, size - 5, size - 5), outline=iron, width=18)
+    d.line([(14, 14), (size - 14, size - 14)], fill=iron, width=16)
+    c = size // 2
+    img = glow(img, lambda m: m.ellipse((c - 44, c - 44, c + 44, c + 44), fill=255), (60, 190, 130), 20)
+    d = ImageDraw.Draw(img)
+    d.ellipse((c - 36, c - 36, c + 36, c + 36), fill=(190, 255, 206))
+    d.ellipse((c - 16, c - 44, c + 48, c + 20), fill=(54, 66, 98))
+    return img
+
+
 # Texture name in the game's data -> picture: the mod's textures/ folder holds one PNG per name.
 TEXTURES = {
     "make32_Castle_sky": sky,
@@ -185,6 +306,16 @@ TEXTURES = {
     "painting_02": painting_jar,
     "painting_03": painting_moon,
     "tapestry_01": banner,
+    "door_atrium_library": moon_door,
+}
+# Pictures that apply only while the player is in the Moon Library (rooms/moon_library/textures/).
+ROOM_TEXTURES = {
+    "make32_Castle_sky": sky,
+    "library_drapes_01": drapes,
+    "library_tablecloth_01": blueprint,
+    "velvet_carpet_red": carpet,
+    "velvet_carpet_red_02": lambda: carpet(seed=151),
+    "crate": crate,
 }
 
 
@@ -193,6 +324,10 @@ def write(out):
     os.makedirs(os.path.join(out, "textures"), exist_ok=True)
     for name, draw in TEXTURES.items():
         draw().save(os.path.join(out, "textures", name + ".png"))
+    folder = os.path.join(out, "rooms", "moon_library", "textures")
+    os.makedirs(folder, exist_ok=True)
+    for name, draw in ROOM_TEXTURES.items():
+        draw().save(os.path.join(folder, name + ".png"))
 
 
 def write_icons(out, key):
