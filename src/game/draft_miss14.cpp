@@ -60,9 +60,10 @@ static const u32 kHashAll = 0xADBF3357u;      // "ALL"
 static const u32 kHashActions = 0x3A0D0FF5u;  // "Actions"
 
 typedef void (*VFn)(void* self, f32 a);
-// Slot 0xA8 (fn_800DE49C) clamps the amount and returns it in f1. The caller has to know that:
+// Slot 0xA8 (fn_800DE49C) clamps the amount and stores it; f1 still holds it on return, but it is no
+// result (small_float_leftover.cpp), so the call takes nothing back. It used to be an f32 function:
 // with a void prototype the x87 result is never popped and stays in use after the script call.
-typedef f32 (*VFnRet)(void* self, f32 a);
+typedef void (*VFnRet)(void* self, f32 a);
 
 // Finds the animated prop (object type 0xF) whose handle matches `prop`, searching every loaded
 // zone. Returns NULL when there is none.
@@ -120,7 +121,7 @@ static void CameraShakeImpl(u8* src, f32 a1, f32 a2, f32 a3) {
     } else {
         u8* target = *(u8**)(lbl_803C4298 + 0x4);
         (*(VFn*)(*(u8**)target + 0xA0))(target, a1);
-        (*(VFnRet*)(*(u8**)target + 0xA8))(target, a2);  // returns the clamped amount, unused
+        (*(VFnRet*)(*(u8**)target + 0xA8))(target, a2);
         (*(VFn*)(*(u8**)target + 0xA4))(target, a3);
     }
 }

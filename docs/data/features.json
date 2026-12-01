@@ -98,6 +98,26 @@
  ],
  "changelog": [
   {
+   "date": "2026-12-01",
+   "time": "02:11",
+   "text": "20 more small game functions hand-decompiled, all matching the original in the comparison test (about 78%, PR #355)."
+  },
+  {
+   "date": "2026-12-01",
+   "time": "01:43",
+   "text": "The Mayor's quest is finished in the PC port: after a Field Repair between fights (the wrench on the Combat Awards screen), all three town monsters are beaten, the Mayor gives his thanks, and back at the castle Fuseless offers the Hyper-Chopper. The test playthrough now covers 83 stages in about 11 minutes, and the camera shake warning is gone (PR #358). Behind the scenes, every not-yet-hand-written function now lives in its own generated file, so decompile work no longer collides (PR #356)."
+  },
+  {
+   "date": "2026-12-01",
+   "time": "01:12",
+   "text": "The full test playthrough runs about seven times faster: it now draws only one frame in a hundred, since the test never looks at the pictures, so all 73 stages finish in about 10 minutes instead of over an hour (PR #357). Four bugs that only showed up on PC are fixed in our decompiled code: some camera and gesture code was called through a slot expecting different arguments, which worked by luck on the Wii's registers but passed garbage on PC, for example a bad time step for zone cameras (PR #354). And 33 more small functions are hand-decompiled (PR #353)."
+  },
+  {
+   "date": "2026-12-01",
+   "time": "00:41",
+   "text": "Test checkpoints are now much more robust: a checkpoint only asks a newer build for what loading it really needs, so it survives even big rewrites like the mod tool's. Old checkpoints need to be made once more (PR #352)."
+  },
+  {
    "date": "2026-11-30",
    "time": "23:41",
    "text": "Fixed our decompiled code in 19 places where a float was turned into a whole number: like the original, a negative value now becomes 0 instead of wrapping into a huge number. This affects things like reward points, hit strength, sound variants and timers (PR #351)."

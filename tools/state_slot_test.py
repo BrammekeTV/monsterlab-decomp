@@ -2,7 +2,7 @@
 """Headless test of the player's savestate slots (F5/F8 path, docs/savestates.md): `--state-key` presses
 save at one frame and load at a later one; the load starts a new process, which plays on to the frame limit.
 Then the slot's file is made to look like another build's: with the same layout it loads (states across
-builds), with one data symbol moved or with --state-strict it must be refused while the game goes on.
+builds), with one data symbol or function moved or with --state-strict it must be refused while the game goes on.
 
     python tools/state_slot_test.py [--iso PATH]        (after python tools/build_pc.py)
 """
@@ -49,21 +49,25 @@ def xpress(data, pack):
     return out.raw
 
 
-def other_build(src, dst, move_symbol):
-    """A copy of state src as if another build had made it: other build hash; with move_symbol one data symbol
-    of its layout is at another address."""
+def other_build(src, dst, moved):
+    """A copy of state src as if another build had made it: other build hash; with moved="data" one data symbol
+    of its layout is at another address, with "function" one function pointer led to another function."""
     with open(src, "rb") as f:
         d = bytearray(f.read())
     build = struct.unpack_from("<I", d, 8)[0]
     struct.pack_into("<I", d, 8, build ^ 1)
-    if move_symbol:
+    if moved:
         kind, addr, size, packed, name = struct.unpack_from("<4I16s", d, HEADER)
         assert kind == 7, "the first chunk is not the layout"
         lay = bytearray(xpress((size, bytes(d[HEADER + 32:HEADER + 32 + packed])), False))
-        n = struct.unpack_from("<I", lay, 0)[0]
-        assert n > 100
-        sym = 8 + 8 * (n // 2)                            # a data symbol in the middle: its address + 16
-        struct.pack_into("<I", lay, sym + 4, struct.unpack_from("<I", lay, sym + 4)[0] + 16)
+        data, code, pointers, _ = struct.unpack_from("<4I", lay, 0)   # struct LayoutHead
+        assert data > 100 and pointers > 100
+        if moved == "data":                               # a data symbol in the middle: its address + 16
+            at = 16 + 8 * (data // 2) + 4
+            struct.pack_into("<I", lay, at, struct.unpack_from("<I", lay, at)[0] + 16)
+        else:                                             # a function pointer: another function's name
+            at = 16 + 8 * data + 12 * code + 8 * (pointers // 2) + 4
+            struct.pack_into("<I", lay, at, struct.unpack_from("<I", lay, at)[0] ^ 1)
         new = xpress(bytes(lay), True)
         d[HEADER:HEADER + 32 + packed] = struct.pack("<4I16s", kind, addr, size, len(new), name) + new
     with open(dst, "wb") as f:
@@ -107,17 +111,24 @@ def main():
     if os.path.exists(slot):
         made = os.path.join(OUT, "made.mlst")
         shutil.copy2(slot, made)
-        other_build(made, slot, False)                  # another build, the same layout: loads
+        other_build(made, slot, None)                   # another build, the same layout: loads
         code, log = run("otherbuild", ["--frames", "3450", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
         expect(fails, "otherbuild", code, log, ["Loading state 2... (frame 3200)", "same layout as this exe",
                                                 "state: loaded frame 3200", "State 2 loaded (frame 3201)",
                                                 "frame limit reached (3450 frames)"])
         code, log = run("strict", ["--frames", "3300", "--state-strict", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
         expect(fails, "strict", code, log, ["Incompatible state (different build) (frame 3200)", "frame limit reached (3300 frames)"])
-        other_build(made, slot, True)                   # another build with one data symbol somewhere else: refused
-        code, log = run("otherlayout", ["--frames", "3300", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
-        expect(fails, "otherlayout", code, log, ["Incompatible state (different layout) (frame 3200)",
-                                                 "frame limit reached (3300 frames)"])
+        # another build with something the state needs somewhere else: refused
+        for name, moved, why in (("otherlayout", "data", "data symbols the state needs"),
+                                 ("otherfunction", "function", "functions the state points to")):
+            other_build(made, slot, moved)
+            check = subprocess.run([EXE, "--check-state", slot] + (["--iso", args.iso] if args.iso else []), cwd=ROOT,
+                                   capture_output=True, text=True, errors="replace", timeout=120)
+            if check.returncode != 13 or why not in check.stdout:
+                fails.append(f"{name}: --check-state (exit code {check.returncode}) does not say '{why}'")
+            code, log = run(name, ["--frames", "3300", "--state-key", "next@3150", "--state-key", "load@3200"], args.iso)
+            expect(fails, name, code, log, ["Incompatible state (different layout) (frame 3200)",
+                                            "frame limit reached (3300 frames)"])
 
     if fails:
         print("STATE SLOT TEST FAIL\n  " + "\n  ".join(fails))

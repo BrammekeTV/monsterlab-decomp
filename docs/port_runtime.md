@@ -32,6 +32,7 @@ build\pc\monsterlab.exe                        # the launcher (docs/launcher.md)
 | `--wav FILE` | write everything the audio mixer produces to a WAV file (32 kHz stereo); works headless |
 | `--no-audio` | never open the sound device (it is only opened with `--window`) |
 | `--no-movies` | do not play the Bink cutscenes (the game skips them, as it does when a movie cannot be opened) |
+| `--draw-every N` | draw only every Nth frame (whole frames; 0: none, 1: all, the default). The game does not read the pictures, so it runs the same: for headless tests, where software drawing is most of the time. Screenshots and the pictures in a savestate are those of the last drawn frame |
 | `--screenshot FILE` | write the last picture shown as a PNG when the run stops (works without `--window`) |
 | `--shot-at F,F,...` | also write `FILE_<F>.png` (from `--screenshot FILE`) at each of these frames, up to 64: one headless run gives a whole sequence |
 | `--stats` | start with the stats overlay on (top-right; F3 turns it on and off in the window): frames per second, frame time split into game, render and wait, draw calls, GX vertices, frame-buffer copies, textures, audio voices, output size |
@@ -145,7 +146,7 @@ this one decision:
 Two names for one address (`gSaveSystem` in one file, `lbl_805FBBE0` in another), or C linkage
 in one file and C++ in another, resolve to the same place.
 
-The cost: the exe is 32-bit, has a fixed base (`/FIXED /BASE:0x400000`) and needs 64-bit
+The cost: the exe is 32-bit, has a fixed base (`/FIXED /BASE:0x2B000000`) and needs 64-bit
 Windows. That is no new limit: the decompiled code already needs 4-byte pointers. The 64-bit
 build (roadmap step 6) replaces this scheme together with the raw offsets.
 
@@ -565,7 +566,7 @@ failed link and no game data:
 
 ```
 objects (game + src/port) --> port_link.py --> port_gen.obj + port_link.txt
-objects + port_gen.obj    --> link /FIXED /BASE:0x400000 /LARGEADDRESSAWARE --> monsterlab.exe
+objects + port_gen.obj    --> link /FIXED /BASE:0x2B000000 /LARGEADDRESSAWARE --> monsterlab.exe
 ```
 
 `port_link.txt` is the link report: counts, address conflicts, aliases, split globals, static

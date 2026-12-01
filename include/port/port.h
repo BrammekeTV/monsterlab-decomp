@@ -43,6 +43,7 @@ void  PortStateAddArg(const char* opt, const char* value);   // --save-state FIL
 void  PortStateCheckArg(void);         // --check-state: prints whether this exe can load the file and ends the process
 const char* PortStateLoadPath(void);   // the state to start from, or NULL
 void  PortStateFrame(s32 frame);       // PortFrameDone: writes the states due at this frame
+void  PortStateScrubStack(void);       // zeroes the dead stack below the caller (old return addresses in it)
 void  PortStateLoad(void);             // PortPreMain: reads the state and continues its main thread; does not return
 // A block of host memory outside the saved sections that a state must hold (the renderer's palette memory).
 void  PortStateBlob(const char* name, void* p, u32 size);
@@ -230,6 +231,7 @@ typedef struct PortOptions {
     BOOL noAudio;             // never open the sound device
     s32  fastForward;         // run the first N presented frames unpaced (--fast-forward N)
     BOOL fastAll;             // never pace (--fast)
+    s32  drawEvery;           // --draw-every N: draw only every Nth frame, 0 none (headless tests; the game runs the same); 1 by default
     const char* perfLog;      // --perf-log FILE: one CSV row per shown frame, summary at the end (port_perf.cpp)
     s32  bench;               // --bench menu (1) | village (2) | battle (3) | castle (4): fixed scenario, 1200 frames measured, then exit
     BOOL toMenu;              // --to-menu: fast-forward to the title, press A, go on to the main menu

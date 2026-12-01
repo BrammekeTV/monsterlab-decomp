@@ -51,7 +51,7 @@ if(MSVC AND Python3_FOUND)
   set_source_files_properties(${PORT_GEN_DIR}/port_gen.obj PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
   add_executable(monsterlab $<TARGET_OBJECTS:game> ${PORT_GEN_DIR}/port_gen.obj)
   set_target_properties(monsterlab PROPERTIES LINKER_LANGUAGE CXX)
-  target_link_options(monsterlab PRIVATE /NOLOGO /FIXED /BASE:0x400000 /DYNAMICBASE:NO
+  target_link_options(monsterlab PRIVATE /NOLOGO /FIXED /BASE:0x2B000000 /DYNAMICBASE:NO
     /LARGEADDRESSAWARE /STACK:0x400000 /INCREMENTAL:NO /MAP)
   # The mod tool is the same program under another name (docs/concepts/mod-tools.md).
   add_custom_command(TARGET monsterlab POST_BUILD

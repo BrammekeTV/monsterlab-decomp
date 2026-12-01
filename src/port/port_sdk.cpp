@@ -278,6 +278,7 @@ void VIFlush(void) {
     if (!sFramePending) return;
     sFramePending = FALSE;
     PortMilestone("first frame presented (VISetNextFrameBuffer + VIFlush)");
+    PortStateScrubStack();                              // a state saved in there lists what its stacks point into
     PortFrameDone();
 }
 

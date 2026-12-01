@@ -12,8 +12,10 @@
 // Stacks and statics hold addresses of this exe. A state loads into the exe that wrote it, and into a later
 // build whose layout is the same where it matters (docs/savestates.md, "States across builds"): the build is
 // linked incrementally (tools/build_pc.py), so a rebuild leaves everything that did not change where it was.
-// The state carries the exe's layout (every data symbol and its address, from the linker's map beside the
-// exe) and the code its threads wait in; another exe loads it when all of that is unchanged there.
+// The state carries what it needs of the exe's layout, found when it is saved (symbols from the linker's map
+// beside the exe): every data symbol of .savd/.savb, every other data symbol and function that a word of the
+// saved memory, stacks or registers points into, and the code its threads wait in. Another exe loads it when
+// all of that is unchanged there.
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -37,7 +39,7 @@ u32  PortGfxStateSave(u8** block);          // port_gfx_d3d11.cpp: the frame buf
 void PortGfxStateLoad(const u8* p, u32 n);
 
 static const u32 kMagic = 0x54534C4D;      // "MLST"
-static const u32 kVersion = 2;             // 2: the layout chunk (states across builds)
+static const u32 kVersion = 3;             // 3: the layout chunk lists only what a load needs
 enum { CHUNK_MEM = 1, CHUNK_SECTION = 2, CHUNK_BLOB = 3, CHUNK_END = 4, CHUNK_FILE = 5, CHUNK_GFX = 6,   // FILE: a file of the save folder, stored as it is
        CHUNK_LAYOUT = 7 };                 // the first chunk: what another build must have in the same place
 static const u32 kPiece = 0x400000;        // memory is packed in pieces of this size
@@ -201,6 +203,8 @@ void PortStateInit(void) {
     }
 }
 
+static u32 Align4(u32 n) { return (n + 3) & ~3u; }
+
 // ------------------------------------------------------------------ what the exe is
 u32 PortCrc32(u32 crc, const u8* p, size_t n);
 static u32 Crc32(u32 crc, const u8* p, size_t n) { return PortCrc32(crc, p, n); }
@@ -252,15 +256,22 @@ static BOOL FindSection(const char* name, u8** start, u32* size) {
 // ------------------------------------------------------------------ the layout of this exe
 // From the linker's map beside the exe (monsterlab.map; tools/playthrough.py copies it with its exe):
 //   - every data symbol in the image (statics included) as a hash of its name and object and its address;
-//   - the start of every function, to find the function a return address on a thread's stack belongs to.
+//   - the start of every function with a hash of its name, to find the function a return address on a thread's
+//     stack belongs to and the one a function pointer leads to.
 // Constants only code reads (__real@..., __xmm@..., the import table) may move: the code that reads them is
 // linked to where they are.
 struct LayoutSym { u32 hash, addr; };
 struct CodeCheck { u32 start, size, crc; };          // a function a saved thread will return into, and its bytes
+struct FnSym { u32 addr, hash; };                    // hash of the name alone: a function may move to another source
+// The layout chunk: this head, then nData LayoutSym (sorted as sLay), nCode CodeCheck and nPtr FnSym (the
+// words of the state that are function pointers: what they hold, and the function that leads to).
+struct LayoutHead { u32 nData, nCode, nPtr, nAll; }; // nAll: how many data symbols the saving exe had
 static LayoutSym* sLay;
+static u32*       sStr;                              // the addresses of the string literals, sorted
+static s32        sStrCount;
 static s32        sLayCount = -1;                    // -1: not read yet; 0: no map
 static u32        sLayHash;
-static u32*       sFn;                               // function starts, sorted
+static FnSym*     sFn;                               // functions, sorted by start
 static s32        sFnCount;
 static u8*        sTextLo;
 static u32        sTextSize;
@@ -273,8 +284,26 @@ static int CmpLay(const void* a, const void* b) {
     return x->hash != y->hash ? (x->hash < y->hash ? -1 : 1) : x->addr != y->addr ? (x->addr < y->addr ? -1 : 1) : 0;
 }
 static int CmpU32(const void* a, const void* b) { u32 x = *(const u32*)a, y = *(const u32*)b; return x < y ? -1 : x > y; }
+static int CmpFn(const void* a, const void* b) { u32 x = ((const FnSym*)a)->addr, y = ((const FnSym*)b)->addr; return x < y ? -1 : x > y; }
 
 static BOOL FindSection(const char* name, u8** start, u32* size);
+
+// A symbol's name as it is compared. The compiler numbers the blocks of a function in the names of its local
+// statics (?line@?O@??Function...), and an edit above one renumbers it: the number is left out.
+static u32 NameHash(const char* name) {
+    char plain[1024];
+    const char* scope = strncmp(name, "??_C@", 5) ? strstr(name, "@?") : NULL;
+    if (scope) {
+        const char* p = scope + 2;
+        if (*p >= '0' && *p <= '9') p++;
+        else { while (*p >= 'A' && *p <= 'P') p++; if (*p == '@' && p > scope + 2) p++; else p = NULL; }
+        if (p && p[0] == '?' && p[1] == '?') {
+            snprintf(plain, sizeof(plain), "%.*s%s", (int)(scope - name) + 1, name, p);
+            name = plain;
+        }
+    }
+    return PortCrc32(0, (const u8*)name, strlen(name));
+}
 
 static void LoadLayout(void) {
     if (sLayCount >= 0) return;
@@ -290,7 +319,7 @@ static void LoadLayout(void) {
     strcpy(dot, ".map");
     FILE* f = fopen(path, "r");
     if (!f) return;
-    s32 cap = 0, fnCap = 0, nameCap = 0;
+    s32 cap = 0, fnCap = 0, nameCap = 0, strCap = 0;
     char line[2048], name[1024];
     while (fgets(line, sizeof(line), f)) {
         unsigned sec, off, addr;
@@ -304,14 +333,18 @@ static void LoadLayout(void) {
         while (o > obj && o[-1] != ' ') o--;
         if (sec == 1) {
             if (name[0] == '$') continue;               // labels inside a function
-            if (sFnCount == fnCap) { fnCap = fnCap ? fnCap * 2 : 16384; sFn = (u32*)realloc(sFn, fnCap * sizeof(u32)); }
-            sFn[sFnCount++] = addr;
+            if (sFnCount == fnCap) { fnCap = fnCap ? fnCap * 2 : 16384; sFn = (FnSym*)realloc(sFn, fnCap * sizeof(FnSym)); }
+            sFn[sFnCount++] = {addr, NameHash(name)};
         } else {
             if (!strncmp(name, "__real@", 7) || !strncmp(name, "__xmm@", 6) || !strncmp(name, "__mask@", 7) ||
                 !strncmp(name, "__ymm@", 6) || strstr(name, "__imp_") || strstr(name, "_IMPORT_DESCRIPTOR") ||
                 strstr(name, "NULL_THUNK_DATA") || strstr(name, "__NULL_IMPORT"))
                 continue;
-            u32 h = PortCrc32(PortCrc32(0, (const u8*)name, strlen(name)), (const u8*)o, (size_t)(end - o));
+            if (!strncmp(name, "??_C@", 5)) {
+                if (sStrCount == strCap) { strCap = strCap ? strCap * 2 : 8192; sStr = (u32*)realloc(sStr, strCap * sizeof(u32)); }
+                sStr[sStrCount++] = addr;
+            }
+            u32 h = PortCrc32(NameHash(name), (const u8*)o, (size_t)(end - o));
             if (sLayCount == cap) { cap = cap ? cap * 2 : 16384; sLay = (LayoutSym*)realloc(sLay, cap * sizeof(LayoutSym)); }
             sLay[sLayCount++] = {h, addr};
             if (sLayNameCount == nameCap) { nameCap = nameCap ? nameCap * 2 : 16384; sLayNames = (LayName*)realloc(sLayNames, nameCap * sizeof(LayName)); }
@@ -321,7 +354,8 @@ static void LoadLayout(void) {
     }
     fclose(f);
     qsort(sLay, sLayCount, sizeof(LayoutSym), CmpLay);
-    qsort(sFn, sFnCount, sizeof(u32), CmpU32);
+    qsort(sFn, sFnCount, sizeof(FnSym), CmpFn);
+    qsort(sStr, sStrCount, sizeof(u32), CmpU32);
     sLayHash = PortCrc32(0, (const u8*)sLay, sLayCount * sizeof(LayoutSym));
 }
 
@@ -334,16 +368,43 @@ static BOOL HasLay(u32 hash, u32 addr) {
     return bsearch(&key, sLay, sLayCount, sizeof(LayoutSym), CmpLay) != NULL;
 }
 
-// The function of this exe that holds pc: [start, start + size), up to the next function.
+// The function of this exe that holds pc: [start, start + size), up to the next function, without the padding
+// (int3) the linker leaves after it: an incremental link may put another function into that room.
 static BOOL FunctionAt(u32 pc, u32* start, u32* size) {
     u32 textLo = (u32)(uintptr_t)sTextLo, textHi = textLo + sTextSize;
     if (pc < textLo || pc >= textHi || !sFnCount) return FALSE;
     s32 lo = 0, hi = sFnCount - 1, best = -1;
-    while (lo <= hi) { s32 mid = (lo + hi) / 2; if (sFn[mid] <= pc) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+    while (lo <= hi) { s32 mid = (lo + hi) / 2; if (sFn[mid].addr <= pc) { best = mid; lo = mid + 1; } else hi = mid - 1; }
     if (best < 0) return FALSE;
-    *start = sFn[best];
-    *size = (best + 1 < sFnCount ? sFn[best + 1] : textHi) - *start;
+    *start = sFn[best].addr;
+    s32 next = best + 1;
+    while (next < sFnCount && sFn[next].addr == *start) next++;
+    u32 end = next < sFnCount ? sFn[next].addr : textHi;
+    while (end > *start + 1 && *(const u8*)(uintptr_t)(end - 1) == 0xCC) end--;
+    *size = end - *start;
     return TRUE;
+}
+// The function a pointer into the code leads to: pc is its start, or an entry of the incremental link table (a
+// jump to it), which is what the address of a function is in an incrementally linked exe. 0: neither.
+static u32 PointedFunction(u32 pc) {
+    u32 textLo = (u32)(uintptr_t)sTextLo, textHi = textLo + sTextSize, start, size;
+    if (pc < textLo || pc >= textHi) return 0;
+    const u8* p = (const u8*)(uintptr_t)pc;
+    if (pc + 5 <= textHi && p[0] == 0xE9) {
+        u32 to = pc + 5 + *(const u32*)(p + 1);
+        if (FunctionAt(to, &start, &size) && start == to) return to;
+    }
+    return FunctionAt(pc, &start, &size) && start == pc ? pc : 0;
+}
+// The first entry of sFn at addr, NULL if no function starts there (several names can share a start).
+static const FnSym* FirstFn(u32 addr) {
+    s32 lo = 0, hi = sFnCount;
+    while (lo < hi) { s32 mid = (lo + hi) / 2; if (sFn[mid].addr < addr) lo = mid + 1; else hi = mid; }
+    return lo < sFnCount && sFn[lo].addr == addr ? &sFn[lo] : NULL;
+}
+static BOOL HasFn(u32 addr, u32 hash) {
+    for (const FnSym* f = FirstFn(addr); f && f < sFn + sFnCount && f->addr == addr; f++) if (f->hash == hash) return TRUE;
+    return FALSE;
 }
 static const char* FunctionName(u32 start, char* buf, u32 n) {
     PortDescribePc((const void*)(uintptr_t)start, buf, n);
@@ -390,6 +451,135 @@ static s32 CodeChecks(const Header& h, CodeCheck* out, s32 max) {
     return n;
 }
 
+// ------------------------------------------------------------------ what a state needs of the layout
+// Found at save time. A state needs
+//   - every data symbol of the saved sections: their contents are copied back where they were;
+//   - every other data symbol that a word of the state points into (a string, a host static, a vtable);
+//   - the function behind every function pointer among those words.
+// Data and functions nothing points to may move. Stacks, registers and the saved sections ("exact" below) count
+// any word that points into a symbol or at a function. The memory the game allocates from (MEM1, MEM2, the port's
+// heap and blocks) is mostly textures and vertices, and some of those words look like pointers: there a word
+// counts if it is a symbol's start (a string, a vtable, an object), lies in a constant table, or is a function's
+// entry in the incremental link table (what &function is; only a static function has no entry, and the game and
+// the port keep pointers to those in statics). A pointer from there into the middle of a string or of a host
+// static that is not saved is not one the game or the port makes.
+static LayoutSym* sByAddr;                           // sLay sorted by address
+static u8*        sNeeded;                           // one flag per entry of sByAddr
+static FnSym*     sPtr;                              // {the word, the hash of the function's name}
+static s32        sPtrCount, sPtrCap;
+static u8*        sPtrSeen;                          // one bit per byte of the code
+static u32        sImageLo, sImageHi;
+
+static int CmpAddr(const void* a, const void* b) { u32 x = ((const LayoutSym*)a)->addr, y = ((const LayoutSym*)b)->addr; return x < y ? -1 : x > y; }
+
+static const IMAGE_NT_HEADERS* NtHeaders(void) {
+    const u8* base = (const u8*)GetModuleHandleA(NULL);
+    return (const IMAGE_NT_HEADERS*)(base + ((const IMAGE_DOS_HEADER*)base)->e_lfanew);
+}
+// The exe section that holds addr, NULL if none does.
+static const IMAGE_SECTION_HEADER* SectionAt(u32 addr) {
+    const IMAGE_NT_HEADERS* nt = NtHeaders();
+    const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+    for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+        u32 lo = sImageLo + sec[i].VirtualAddress;
+        if (addr >= lo && addr < lo + sec[i].Misc.VirtualSize) return &sec[i];
+    }
+    return NULL;
+}
+
+// Every symbol that starts where sByAddr[i] does is needed.
+static void NeedAt(s32 i) {
+    u32 addr = sByAddr[i].addr;
+    for (; i >= 0 && sByAddr[i].addr == addr; i--) sNeeded[i] = 1;
+}
+
+static void NeedWord(u32 w, BOOL exact) {
+    if (w < sImageLo || w >= sImageHi) return;
+    u32 textLo = (u32)(uintptr_t)sTextLo;
+    if (w >= textLo && w < textLo + sTextSize) {
+        u32 at = w - textLo;
+        if (sPtrSeen[at >> 3] & (1 << (at & 7))) return;
+        u32 to = PointedFunction(w);                           // 0 also for return addresses: CodeChecks
+        if (!to || (!exact && to == w)) return;
+        sPtrSeen[at >> 3] |= 1 << (at & 7);
+        if (sPtrCount == sPtrCap) { sPtrCap = sPtrCap ? sPtrCap * 2 : 1024; sPtr = (FnSym*)realloc(sPtr, sPtrCap * sizeof(FnSym)); }
+        sPtr[sPtrCount++] = {w, FirstFn(to)->hash};
+        return;
+    }
+    s32 lo = 0, hi = sLayCount;
+    while (lo < hi) { s32 mid = (lo + hi) / 2; if (sByAddr[mid].addr <= w) lo = mid + 1; else hi = mid; }
+    s32 i = lo - 1;                                            // the symbol that starts at or before w
+    const IMAGE_SECTION_HEADER* sec = SectionAt(w);
+    if (!sec || i < 0 || SectionAt(sByAddr[i].addr) != sec) return;
+    u32 start = sByAddr[i].addr;
+    if (!exact && w != start &&
+        (strncmp((const char*)sec->Name, ".rdata", 8) || bsearch(&start, sStr, sStrCount, sizeof(u32), CmpU32)))
+        return;
+    NeedAt(i);
+    if (exact && start == w) {                                 // a symbol's start may also be the end of the one before
+        while (i >= 0 && sByAddr[i].addr == w) i--;
+        if (i >= 0 && SectionAt(sByAddr[i].addr) == sec) NeedAt(i);
+    }
+}
+
+static void NeedWords(const void* p, u32 size, BOOL exact) {
+    const u32* w = (const u32*)p;
+    u32 last = 0;
+    for (u32 n = size / 4; n; n--, w++)
+        if (*w != last) { last = *w; NeedWord(last, exact); }
+}
+
+// The layout chunk of the state about to be written: the caller frees it. h has the saved threads.
+static u32* BuildLayout(const Header& h, u32* bytes) {
+    LoadLayout();
+    static CodeCheck code[512];
+    s32 nCode = sLayCount ? CodeChecks(h, code, 512) : 0;
+    s32 nData = 0;
+    sPtrCount = 0;
+    if (sLayCount) {
+        sImageLo = (u32)(uintptr_t)GetModuleHandleA(NULL);
+        sImageHi = sImageLo + NtHeaders()->OptionalHeader.SizeOfImage;
+        sByAddr = (LayoutSym*)realloc(sByAddr, sLayCount * sizeof(LayoutSym));
+        sNeeded = (u8*)realloc(sNeeded, sLayCount);
+        sPtrSeen = (u8*)realloc(sPtrSeen, sTextSize / 8 + 1);
+        memcpy(sByAddr, sLay, sLayCount * sizeof(LayoutSym));
+        qsort(sByAddr, sLayCount, sizeof(LayoutSym), CmpAddr);
+        memset(sNeeded, 0, sLayCount);
+        memset(sPtrSeen, 0, sTextSize / 8 + 1);
+        NeedWords((const void*)(uintptr_t)PORT_MEM1_BASE, PORT_MEM1_SIZE, FALSE);
+        NeedWords((const void*)(uintptr_t)PORT_MEM2_BASE, PORT_MEM2_SIZE, FALSE);
+        NeedWords((const void*)(uintptr_t)PORT_HW_BASE, PORT_HW_SIZE, FALSE);
+        NeedWords((const void*)(uintptr_t)PORT_HOSTMEM_BASE, PORT_HOSTMEM_SIZE, FALSE);
+        for (int i = 0; i < PORT_STACK_SLOTS; i++) {
+            if (!h.active[i]) continue;
+            const PortCtx& c = h.ctx[i];
+            NeedWords((const void*)(uintptr_t)c.esp, PortStackTop(i) - c.esp, TRUE);
+            const u32 regs[] = {c.ebp, c.ebx, c.esi, c.edi};
+            NeedWords(regs, sizeof(regs), TRUE);
+        }
+        static const char* const kSections[] = {".savd", ".savb"};
+        for (const char* name : kSections) {
+            u8* p; u32 n;
+            if (!FindSection(name, &p, &n)) continue;
+            NeedWords(p, Align4(n), TRUE);
+            for (s32 i = 0; i < sLayCount; i++)
+                if (sByAddr[i].addr >= (u32)(uintptr_t)p && sByAddr[i].addr < (u32)(uintptr_t)p + n) sNeeded[i] = 1;
+        }
+        for (int i = 0; i < sBlobCount; i++) NeedWords(sBlobs[i].p, sBlobs[i].size, FALSE);
+        for (s32 i = 0; i < sLayCount; i++) nData += sNeeded[i];
+    }
+    *bytes = sizeof(LayoutHead) + nData * sizeof(LayoutSym) + nCode * sizeof(CodeCheck) + sPtrCount * sizeof(FnSym);
+    u32* out = (u32*)malloc(*bytes);
+    LayoutHead* head = (LayoutHead*)out;
+    *head = {(u32)nData, (u32)nCode, (u32)sPtrCount, (u32)sLayCount};
+    LayoutSym* data = (LayoutSym*)(head + 1);
+    for (s32 i = 0, n = 0; i < sLayCount; i++) if (sNeeded[i]) data[n++] = sByAddr[i];
+    qsort(data, nData, sizeof(LayoutSym), CmpLay);
+    memcpy(data + nData, code, nCode * sizeof(CodeCheck));
+    if (sPtrCount) memcpy((u8*)(data + nData) + nCode * sizeof(CodeCheck), sPtr, sPtrCount * sizeof(FnSym));
+    return out;
+}
+
 // Whether this exe can take a state with that layout. NULL: yes. Otherwise the reason, for the player
 // (`brief`) and for the log.
 static const char* CompareLayout(const u32* lay, u32 bytes, const char** brief) {
@@ -397,14 +587,17 @@ static const char* CompareLayout(const u32* lay, u32 bytes, const char** brief) 
     LoadLayout();
     *brief = "Incompatible state (different layout)";
     if (!sLayCount) { *brief = "Incompatible state (different build)"; return "this exe has no map file beside it (monsterlab.map), so its layout is unknown"; }
-    if (bytes < 8) return "the state has no layout";
-    u32 nData = lay[0], nCode = lay[1];
-    if (!nData || 8 + (u64)nData * sizeof(LayoutSym) + (u64)nCode * sizeof(CodeCheck) > bytes) return "the state's layout is damaged";
-    const LayoutSym* data = (const LayoutSym*)(lay + 2);
-    const CodeCheck* code = (const CodeCheck*)(data + nData);
+    if (bytes < sizeof(LayoutHead)) return "the state has no layout";
+    const LayoutHead& head = *(const LayoutHead*)lay;
+    if (!head.nData || sizeof(LayoutHead) + (u64)head.nData * sizeof(LayoutSym) + (u64)head.nCode * sizeof(CodeCheck) +
+                       (u64)head.nPtr * sizeof(FnSym) > bytes)
+        return "the state's layout is damaged";
+    const LayoutSym* data = (const LayoutSym*)(&head + 1);
+    const CodeCheck* code = (const CodeCheck*)(data + head.nData);
+    const FnSym* ptr = (const FnSym*)(code + head.nCode);
     s32 differ = 0;
     char first[256] = "";
-    for (u32 i = 0; i < nData; i++) {
+    for (u32 i = 0; i < head.nData; i++) {
         if (HasLay(data[i].hash, data[i].addr)) continue;
         if (!differ++) {
             const char* nm = LayName(data[i].hash);
@@ -413,19 +606,30 @@ static const char* CompareLayout(const u32* lay, u32 bytes, const char** brief) 
         }
     }
     if (differ) {
-        snprintf(why, sizeof(why), "the data of this exe is laid out differently (%d of the state's %u data symbols are not at "
-                 "their address here; %s): the build was a full link, or something saved changed size", differ, nData, first);
+        snprintf(why, sizeof(why), "the data of this exe is laid out differently (%d of the %u data symbols the state needs are not at "
+                 "their address here; %s): the build was a full link, or something saved or pointed to moved", differ, head.nData, first);
         return why;
     }
-    for (u32 i = 0; i < nCode; i++) {
-        u32 textLo = (u32)(uintptr_t)sTextLo;
-        if (code[i].start >= textLo && code[i].start + code[i].size <= textLo + sTextSize &&
-            PortCrc32(0, (const u8*)(uintptr_t)code[i].start, code[i].size) == code[i].crc)
+    for (u32 i = 0; i < head.nCode; i++) {
+        u32 start, size;
+        if (FunctionAt(code[i].start, &start, &size) && start == code[i].start && size == code[i].size &&
+            PortCrc32(0, (const u8*)(uintptr_t)start, size) == code[i].crc)
             continue;
         char nm[160];
         snprintf(why, sizeof(why), "the function %s changed in this build, and a saved thread was in the middle of it "
                  "(the state continues the threads where they waited)", FunctionName(code[i].start, nm, sizeof(nm)));
         *brief = "Incompatible state (code it was in changed)";
+        return why;
+    }
+    u32 firstPtr = 0;
+    for (u32 i = 0; i < head.nPtr; i++) {
+        u32 to = PointedFunction(ptr[i].addr);
+        if (to && HasFn(to, ptr[i].hash)) continue;
+        if (!differ++) firstPtr = ptr[i].addr;
+    }
+    if (differ) {
+        snprintf(why, sizeof(why), "functions the state points to are not where they were (%d of %u function pointers; 0x%08X does "
+                 "not lead to the same function here): the build was a full link, or a function moved or is gone", differ, head.nPtr, firstPtr);
         return why;
     }
     return NULL;
@@ -473,8 +677,6 @@ static BOOL WriteChunk(FILE* f, u32 kind, const char* name, const u8* p, u32 siz
     }
     return TRUE;
 }
-
-static u32 Align4(u32 n) { return (n + 3) & ~3u; }
 
 // The files of the save folder (and of its tmp folder), each as one chunk named by its path in the folder.
 static BOOL WriteSaveFiles(FILE* f) {
@@ -525,7 +727,15 @@ static void ClearSaveFiles(const char* root) {
     }
 }
 
-s32 PortStateWrite(const char* path, s32 frame) {
+// The frames below the caller's that are still to be made have buffers they do not fill at once, and what an
+// earlier, deeper call left there (return addresses, pointers) would count as part of the state: a function the
+// state would then wait for to be unchanged.
+__declspec(noinline) void PortStateScrubStack(void) {
+    u8 dead[0x4000];
+    SecureZeroMemory(dead, sizeof(dead));
+}
+
+static __declspec(noinline) s32 WriteState(const char* path, s32 frame) {
     if (PortBinkPlaying()) { PortLog("state: %s not written: a movie is playing (frame %d); run with --no-movies", path, frame); return PORT_STATE_MOVIE; }
     if (PortNandBusy()) { PortLog("state: %s not written: the game has a save file open (frame %d)", path, frame); return PORT_STATE_LATER; }
     Header h = {};
@@ -548,16 +758,10 @@ s32 PortStateWrite(const char* path, s32 frame) {
         return PORT_STATE_RESUMED;                     // the loaded process continues here, in the caller
     }
     for (int i = 0; i < PORT_STACK_SLOTS; i++) if (h.active[i]) h.ctx[i] = *ctx[i];
-    // The layout: the data symbols, then the functions the threads will return into.
-    LoadLayout();
-    static CodeCheck code[512];
-    s32 nCode = sLayCount ? CodeChecks(h, code, 512) : 0;
-    u32 layBytes = 8 + sLayCount * sizeof(LayoutSym) + nCode * sizeof(CodeCheck);
-    u32* lay = (u32*)malloc(layBytes);
-    lay[0] = (u32)sLayCount;
-    lay[1] = (u32)nCode;
-    if (sLayCount) memcpy(lay + 2, sLay, sLayCount * sizeof(LayoutSym));
-    if (nCode) memcpy((u8*)(lay + 2) + sLayCount * sizeof(LayoutSym), code, nCode * sizeof(CodeCheck));
+    // The layout: what of this exe the state needs.
+    u32 layBytes;
+    u32* lay = BuildLayout(h, &layBytes);
+    u32 needData = ((const LayoutHead*)lay)->nData;
     h.layoutHash = sLayHash;
     if (!sLayCount) h.flags |= 2;
 
@@ -604,8 +808,14 @@ s32 PortStateWrite(const char* path, s32 frame) {
     ok = fclose(f) == 0 && ok;
     if (ok) ok = MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING);
     if (!ok) { PortLog("state: writing %s failed", path); DeleteFileA(tmp); return PORT_STATE_FAILED; }
-    PortLog("state: saved frame %d to %s (%.1f MB, build %08X of %s)", frame, path, bytes / 1048576.0, h.buildHash, h.built);
+    PortLog("state: saved frame %d to %s (%.1f MB, build %08X of %s; needs %u of %d data symbols and %d function pointers)", frame, path,
+            bytes / 1048576.0, h.buildHash, h.built, needData, sLayCount, sPtrCount);
     return PORT_STATE_SAVED;
+}
+
+s32 PortStateWrite(const char* path, s32 frame) {
+    PortStateScrubStack();                             // for WriteState's frame
+    return WriteState(path, frame);
 }
 
 void PortStateFrame(s32 frame) {
@@ -743,7 +953,6 @@ static void KeepCodeRange(Keep& k) {
     if (k.copy) memcpy(k.p, k.copy, k.n);
     free(k.copy);
 }
-static int CmpAddr(const void* a, const void* b) { u32 x = ((const LayoutSym*)a)->addr, y = ((const LayoutSym*)b)->addr; return x < y ? -1 : x > y; }
 static s32 KeepNewStatics(Keep& k) {
     s32 kept = 0;
     if (!k.copy || !sStateLay) { free(k.copy); return 0; }
@@ -752,9 +961,10 @@ static s32 KeepNewStatics(Keep& k) {
     s32 n = 0;
     for (s32 i = 0; i < sLayCount; i++) if (sLay[i].addr >= lo && sLay[i].addr < hi) mine[n++] = sLay[i];
     qsort(mine, n, sizeof(LayoutSym), CmpAddr);
-    const LayoutSym* theirs = (const LayoutSym*)(sStateLay + 2);
+    const LayoutHead* head = (const LayoutHead*)sStateLay;
+    const LayoutSym* theirs = (const LayoutSym*)(head + 1);     // every saved static of the saving build is in it
     for (s32 i = 0; i < n; i++) {
-        if (bsearch(&mine[i], theirs, sStateLay[0], sizeof(LayoutSym), CmpLay)) continue;
+        if (bsearch(&mine[i], theirs, head->nData, sizeof(LayoutSym), CmpLay)) continue;
         u32 end = i + 1 < n ? mine[i + 1].addr : hi;
         memcpy((u8*)(uintptr_t)mine[i].addr, k.copy + (mine[i].addr - lo), end - mine[i].addr);
         kept++;

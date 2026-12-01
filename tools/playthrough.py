@@ -1,6 +1,6 @@
 """Headless playthrough test of the PC port: run it before opening a PR that changes gameplay.
 
-    python tools/playthrough.py [--iso PATH] [--no-build] [--stop-after STAGE] [--seconds N] [--retries N] [--gpu]
+    python tools/playthrough.py [--iso PATH] [--no-build] [--stop-after STAGE] [--seconds N] [--retries N] [--gpu] [--draw]
     python tools/playthrough.py --from STAGE [--stop-after STAGE]      (start at a stage, from a savestate)
     python tools/playthrough.py --refresh                              (one full run that makes the savestates again)
     python tools/playthrough.py --list
@@ -8,15 +8,16 @@
 
 Builds incrementally (tools/build_pc.py), fails at once if a game function is only a link stub,
 then plays one continuous, unpaced run (no window, no sound, no movies, fixed random seed, empty
-save folder) from boot through both village battles to the return to the castle, with scripted --press and
---pointer input. A stage passes when its game-state markers show up in the log (script calls,
+save folder) from boot through the story so far, with scripted --press and
+--pointer input. Only every 100th frame is drawn (--draw draws them all): drawing in software takes most of the
+time and the game does not read the pictures. A stage passes when its game-state markers show up in the log (script calls,
 level loads and PORT_STATE_LOG lines, never pixels) before the stage's deadline frame. The game
 is stopped at the first missed deadline, crash or stall, and as soon as the last marker is seen.
 A stall (hang) fails the test; --retries N repeats a stalled run and names it in the verdict.
 Prints one line per stage and a verdict; exits 0/1. The log is build/playthrough/run.log.
 Needs the game in orig/RM7P4F, MONSTERLAB_DATA or --iso PATH.
 
-Savestates (docs/savestates.md): a run from boot writes a state every 500 frames into build/pc/states and,
+Savestates (docs/savestates.md): a run from boot writes a state every 1000 frames into build/pc/states and,
 at its end, keeps the one each stage needs (index.json lists them). --from STAGE loads the newest state
 before that stage and plays on from there with the same input: seconds instead of minutes. After a rebuild
 the states of the last full run still load when the new exe has the same layout (the build links
@@ -39,10 +40,12 @@ OUT = os.path.join(ROOT, "build", "playthrough")      # the exe copy, its empty 
 EXE = os.path.join(OUT, "ml_playthrough_" + re.sub(r"[^A-Za-z0-9]+", "_", os.path.basename(ROOT))[-24:] + ".exe")
 LOG = os.path.join(OUT, "run.log")
 WIDTH, HEIGHT = 640, 360                              # small: headless runs draw in software (WARP)
+DRAW_EVERY = 100                                      # draw one frame in this many (the renderer still sees every screen)
 STALL = 90                                            # wall seconds without a new frame number
 STATES = os.path.join(PC, "states")                   # savestates of the last run from boot (never committed)
 INDEX = os.path.join(STATES, "index.json")
-STATE_EVERY = 500                                     # a run from boot writes a state every this many frames
+STATE_EVERY = 1000                                    # a run from boot writes a state every this many frames
+                                                      # (500 pushed the command line past Windows' 32k)
 
 FRAME = re.compile(r"^\[script\] .*frame (\d+)\)|^\[state\] frame (\d+):")
 
@@ -478,10 +481,67 @@ STAGES = [
                 + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(158100, 162901, 1200))
                 + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(164100, 170101, 1200)),
           pointer=("1380,720@158010", "1380,720@164010")),
-    Stage("mobcount1", "results, Combat Awards, back in town: the quest counter 1/3", 172500,
-          [call("SetUpCombatRewardsScreen", 171000), call("ExplorationInit", 171400), call("QuestCounterUpdateNumber", 171400)],
-          press=("A@171050", "A@171400"), pointer=("1431,939@171010", "1350,855@171350")),
-    # Later stages go here (a deadline after 172500, frames counted from the run's start).
+    # Parts stay damaged between battles: with no repair the second town monster wins (round 32). The Combat Awards
+    # screen has a wrench beside its arrow while the monster is damaged: Field Repair, in the town.
+    Stage("repair1", "results, the awards screen's wrench: Field Repair opens in town", 172000,
+          [call("SetUpCombatRewardsScreen", 171000), call("StartChallenge", 171400),
+           call("SetInstructionsHeaderString", 171400)],
+          press=("A@171050", "A@171400"), pointer=("1431,939@171010", "570,849@171350")),
+    # The instructions' arrow and exit; the stick up picks the head, swings repair it until the time is up.
+    Stage("mobcount1", "the head repaired, back in town: the quest counter 1/3", 174700,
+          [call("AssignFieldRepairHealthPointsToPlayer", 173500), call("QuestCounterUpdateNumber", 173900)],
+          press=("A@172450", "A@172700", "STICK_UP@172850-173150", "SWING@173100-173900"),
+          pointer=("1395,786@172420", "1389,936@172600")),
+    Stage("mob2", "left of the town gate: the second monster, the arena", 175500,
+          [state("left of the town gate", r"map node -1814248126 ", 174400), level("village_arena", 174400),
+           state("battle round 1", r"battle phase \d+ round 1 ", 174800)],
+          press=("LEFT@174350-174450",)),
+    Stage("mobwon2", "the second town monster beaten (round 8), Victory screen", 179500,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 175500), call("SetUpCombatResultsScreen", 175500)],
+          press=("A@175050-179900/150", "STICK_UP@175100-176000", "STICK_UP@176300-177200", "STICK_UP@177500-178400",
+                 "STICK_UP@178700-179600", "STICK_UP@179900-180000"),
+          pointer=("1380,720@175000",)),
+    # The wrench again; the head first, then the arms.
+    Stage("mobcount2", "results, Field Repair, back in town: the quest counter 2/3", 183600,
+          [call("StartChallenge", 180350), call("AssignFieldRepairHealthPointsToPlayer", 182500),
+           call("QuestCounterUpdateNumber", 182900)],
+          press=("A@180050", "A@180350", "A@181350", "A@181600", "STICK_UP@182000-182300", "SWING@182050-182950",
+                 "STICK_LEFT@182500-182650", "STICK_RIGHT@182700-182850"),
+          pointer=("1431,939@180000", "570,849@180300", "1395,786@181300", "1389,936@181500")),
+    # Up into the upper town; no monster passes the node above it for a while, one waits left of it.
+    Stage("mob3", "the upper town: the third monster, the arena", 189800,
+          [state("on the third monster's node", r"map node -1800339109 ", 188900), level("village_arena", 188900),
+           state("battle round 1", r"battle phase \d+ round 1 ", 189300)],
+          press=("UP@183350-183450", "UP@183750-183850", "UP@184450-184550", "RIGHT@185350-185450",
+                 "UP@185750-185850", "UP@186150-186250", "LEFT@188970-189030")),
+    Stage("mobwon3", "the third town monster beaten (round 11), Victory screen", 196000,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 190000), call("SetUpCombatResultsScreen", 190000)],
+          press=("A@189700-199900/150",) + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(189750, 199100, 1200)),
+          pointer=("1380,720@189650",)),
+    Stage("mobcount3", "results, Combat Awards, back in town with all three beaten", 201500,
+          [call("ExplorationInit", 200300), call("QuestCounterUpdateNumber", 200600)],
+          press=("A@200050", "A@200400"), pointer=("1431,939@200000", "1350,849@200350")),
+    # Back to the town gate, where the Mayor waits now ("Speak with Mayor Neidervoten"; MINUS twice shows and closes
+    # the quest log). His thanks end the quest.
+    Stage("mayor4", "the Mayor at the town gate: his thanks, the quest ends", 206800,
+          [state("on the town gate's node", r"map node 954463866 ", 205100), call("StartConversationID", 205600),
+           call("EndQuest", 206200)],
+          press=("RIGHT@201470-201530", "DOWN@201860-201920", "DOWN@202250-202310", "DOWN@202640-202700",
+                 "DOWN@203030-203090", "A@203500", "A@203900", "MINUS@204600-204606", "MINUS@204950-204956",
+                 "UP@205200-205260", "A@205700")),
+    # A on the Mayor repeats his "return to the Castle" line (the last A@208000 closes it); then to the landing node.
+    Stage("castle4", "back to the landing node and the castle's Command Room", 212000,
+          [state("on the landing node", r"map node -1355730958 ", 210600), level("castle_communication", 211050)],
+          press=("A@206200-207700/200", "A@208000", "DOWN@208270-208330", "DOWN@208660-208720", "DOWN@209050-209110",
+                 "LEFT@209440-209500", "DOWN@209830-209890", "DOWN@210220-210280", "RIGHT@210610-210670", "A@211050")),
+    # The quest log: "Speak with Fuseless in his Workshop". The Grand Hall, the orange door, Fuseless: the next
+    # experiment, the Hyper-Chopper (mechanical legs).
+    Stage("hyper", "the Workshop: Fuseless offers the Hyper-Chopper", 217400,
+          [level("castle_atrium", 213450), level("castle_mechlab", 214750), call("StartConversationID", 216650)],
+          press=("MINUS@212800-212806", "MINUS@213200-213206", "A@213450", "A@214750", "A@215000-216500/150",
+                 "A@216700", "A@216900-217400/150"),
+          pointer=("330,900@213350", "534,750@214650", "960,1020@214850", "954,810@216600")),
+    # Later stages go here (a deadline after 217400, frames counted from the run's start).
 ]
 
 
@@ -494,6 +554,7 @@ class Judge:
         self.missing = list(stages[self.stage].markers)   # the current stage's markers not seen yet
         self.done = list(done)                  # frame at which each passed stage was complete
         self.failed = None
+        self.t0, self.wall = time.time(), {}    # wall seconds from the run's start at which each stage passed
         self.tail = []                          # the last lines that are not script trace
 
     @property
@@ -522,6 +583,7 @@ class Judge:
                 del self.missing[i]
                 break
         if not self.missing:
+            self.wall[self.stage] = time.time() - self.t0
             self.done.append(self.frame)
             self.stage += 1
             if not self.finished:
@@ -534,7 +596,8 @@ class Judge:
             if i < self.skipped:
                 print(f"  (ok)  {st.key:9} frame {self.done[i]:>6}  {st.what}  [in the savestate]")
             elif i < len(self.done):
-                print(f"  PASS  {st.key:9} frame {self.done[i]:>6}  {st.what}")
+                at = f" {self.wall[i]:6.0f}s" if i in self.wall else ""
+                print(f"  PASS  {st.key:9} frame {self.done[i]:>6}{at}  {st.what}")
             elif i == len(self.done):
                 print(f"  FAIL  {st.key:9} {'':12}  {st.what}")
             else:
@@ -652,7 +715,7 @@ def write_index(stages, judge):
                    "done": done, "states": sorted(keep)}, f, indent=1)
 
 
-def run(stages, iso, seconds, gpu=False, start=None):
+def run(stages, iso, seconds, gpu=False, start=None, draw=False):
     """start: (state file, its frame, frames the stages before passed at) to go on from a savestate; None plays from boot
     and writes the savestates."""
     judge = Judge(stages, start[2], start[1]) if start else Judge(stages)
@@ -661,7 +724,8 @@ def run(stages, iso, seconds, gpu=False, start=None):
     shutil.copy2(os.path.join(PC, "monsterlab.exe"), EXE)
     shutil.copy2(os.path.join(PC, "monsterlab.map"), os.path.splitext(EXE)[0] + ".map")   # names in crash reports
     cmd = [EXE, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--no-mods",
-           "--res", f"{WIDTH}x{HEIGHT}", "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
+           "--res", f"{WIDTH}x{HEIGHT}", "--draw-every", "1" if draw else str(DRAW_EVERY),
+           "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
     if start:
         cmd += ["--load-state", start[0]]
     else:
@@ -742,9 +806,10 @@ def main():
     ap.add_argument("--iso", help="disc image or extracted disc (default: orig/RM7P4F or MONSTERLAB_DATA)")
     ap.add_argument("--no-build", action="store_true", help="use the exe in build/pc as it is")
     ap.add_argument("--stop-after", metavar="STAGE", help="end the test after this stage")
-    ap.add_argument("--seconds", type=int, default=4000, help="wall-clock limit of the game run (default 4000; a full run takes about 45 minutes in software)")
+    ap.add_argument("--seconds", type=int, default=4000, help="wall-clock limit of the game run (default 4000; a full run takes about 10 minutes, with --draw hours)")
     ap.add_argument("--retries", type=int, default=0, help="runs to repeat after a stall (default 0; crashes are never retried)")
     ap.add_argument("--gpu", action="store_true", help="draw on the graphics card; only for problems that need it (parallel runs can crash the driver)")
+    ap.add_argument("--draw", action="store_true", help=f"draw every frame, not one in {DRAW_EVERY} (many times slower; for renderer problems)")
     ap.add_argument("--from", dest="start", metavar="STAGE", help="start at this stage from a savestate of the last full run (build/pc/states)")
     ap.add_argument("--refresh", action="store_true", help="play from boot and make the savestates again (what a run without --from does anyway)")
     ap.add_argument("--strict", action="store_true", help="with --from: only a state of this very exe, not of an earlier build with the same layout")
@@ -786,7 +851,7 @@ def main():
                 print(f"PLAYTHROUGH FAIL: {start}")
                 return 1
             print(f"  from the savestate of frame {start[1]} ({os.path.relpath(start[0], ROOT)}; {start[3]})", flush=True)
-    judge, why = run(stages, a.iso, a.seconds, a.gpu, start)
+    judge, why = run(stages, a.iso, a.seconds, a.gpu, start, a.draw)
     note = ""
     for n in range(a.retries):
         if not (why and why.startswith("stalled")):
@@ -795,7 +860,7 @@ def main():
         shutil.copy2(LOG, kept)
         note = f"; NOTE: the first run hung at frame {judge.frame} ({os.path.relpath(kept, ROOT)}), this is a retry"
         print(f"  {why} at frame {judge.frame}; retrying", flush=True)
-        judge, why = run(stages, a.iso, a.seconds, a.gpu, start)
+        judge, why = run(stages, a.iso, a.seconds, a.gpu, start, a.draw)
     code = judge.report(why, time.time() - t0, note)
     if code:
         print(f"    full log: {os.path.relpath(LOG, ROOT)}")
