@@ -283,7 +283,7 @@ struct ModLook {
     std::vector<std::string> partKeys;   // "<mod>:<id>" of the parts its patches add
     int  partFiles;                      // parts\*.part
     int  patchFiles;                     // patches\*.json
-    int  levelFiles;                     // levels*.json
+    int  levelFiles;                     // levels\*.json
     BOOL strings;                        // data\strings.json
     char firstPart[MAX_PATH];            // one of them, for the mod tool
 };
