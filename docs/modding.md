@@ -290,7 +290,8 @@ A part's pictures (lab, I.G.O.R.) are `mods/<mod name>/icons/<model key>.png` (6
 port makes the texture from the file (`port_modicon.cpp`).
 
 `tools/mods/midnight_hall` is the worked example for a new room and for a retinted part: a door added to the Grand
-Hall that leads to the Moon Library ("New rooms and doors" below) and a new head with its own skin:
+Hall that leads to the Moon Library, both modelled in Blender ("New rooms and doors" and "Your own models in a
+level" below), and a new head with its own skin:
 
 ```
 python tools/mods/midnight_hall/build_mod.py
@@ -385,7 +386,7 @@ places, camera angles, trigger scripts and the map's path records.
 ## New rooms and doors
 
 `mods\<mod name>\rooms.json` adds rooms and places to click. A **room** is a level of the disc entered under a name
-of its own; a **hotspot** is a place the Wii pointer can point at, beside the level's own targets.
+of its own (and, with a model file, a room that is all yours: see "Your own models in a level"); a **hotspot** is a place the Wii pointer can point at, beside the level's own targets.
 
 ```json
 {
@@ -432,22 +433,84 @@ A hotspot:
 | `room` | a click enters this room |
 | `note` | a click shows these texts, one after the other |
 | `signal` | a click sends this game flow signal (another way out) |
+| `door` | objects of your own model that swing open ("Your own models in a level") |
 
 What a room has of its own, only while the player is in it:
 
 - `levels/<room id>.json`: a level file as in "Moving, removing and copying things in a level", with the offsets of the
   base level (open the base level's `.sir` in the mod tool and pick the room under **Saves to**);
-- `rooms/<room id>/textures/<name>.png`: pictures, as in `textures/`.
+- `rooms/<room id>/textures/<name>.png`: pictures, as in `textures/`;
+- `models/<room id>/<name>.mlm`: your own geometry, which can stand in for the whole of the base level's.
 
 The story's own visit to the base level stays as it is. In the mod tool, the level editor's **Saves to** list picks
 whether the changes go into the level's file or into one of your mod's rooms made of that level.
 
-To place a door, copy an existing one (**Copy** on the Objects tab), move it, and put a hotspot at its centre. With
+To place a door, copy an existing one (**Copy** on the Objects tab) or model your own, and put a hotspot at its centre. With
 `--verbose` the game logs where each hotspot lands on the screen. A hotspot's text takes an entry of the game's text
-table that the game does not use. `rooms.json` is read again by hot reload. Not yet: new geometry (a room is an
-existing level), characters that talk, and conditions on the story.
+table that the game does not use. `rooms.json` is read again by hot reload. Not yet: characters that talk, and conditions on the story.
 
 `python tools/mods/midnight_hall/test_rooms.py` plays the sample room headless.
+
+## Your own models in a level (Blender)
+
+`mods\<mod name>\models\<level or room id>\<name>.mlm` puts geometry of your own into a level: a door, a statue, or
+a whole room. The level's id is its file's name without `.sir` (`castle_atrium`); for a mod room it is the room's
+id. Every `.mlm` in the folder is loaded with the level. A file can also say that it **replaces the level's
+scenery**: then nothing the level itself draws with its own meshes is shown (walls, furniture, props), and what is
+left of the level is what a room needs to work: its camera, its characters, its lights and its way back.
+
+The models are made in Blender (2.93 or later; 3.3 is what the sample was made with). Blender's axes are the game's
+(z up, one unit is one unit), so a thing stands in the level where it stands in your scene.
+
+```
+blender --background ROOM.blend --python tools/blender/export_scene.py -- --out ROOM.npz
+python tools/mlm.py ROOM.npz --textures PICTURES --out mods\MyMod\models\my_room\ROOM.mlm --hide-scenery
+python tools/mlm.py --info mods\MyMod\models\my_room\ROOM.mlm
+```
+
+`export_scene.py` writes every visible mesh of the scene, with its modifiers applied, into a dump; `mlm.py` packs the
+dump and the pictures it names (`PICTURES\<name>.png`, powers of two up to 1024) into the file the game reads.
+Leave `--hide-scenery` out for something added to a level as it is.
+
+What the exporter takes from the scene:
+
+| In Blender | In the game |
+|---|---|
+| a mesh object, per material | one drawn object (cut into pieces of `--cell` metres, so the game can skip what is not in view) |
+| the image of the material's first Image Texture node | its picture: the image's name is the PNG's name |
+| Blend Mode other than Opaque | see-through: drawn after the solid things, blended by the picture's alpha |
+| material custom property `ml_glow` (0 to 2) | not lit: shown at this brightness (1 is the picture as it is; flames, windows) |
+| Point, Spot, Sun and Area lamps, the world's colour | **baked** into the vertex colours, with soft shadows and darker corners |
+| lamp custom property `ml_reach` | where that lamp's light ends (metres, default 14) |
+| a colour attribute called `Col` | multiplies the baked light (painted dirt) |
+| material custom property `ml_diffuse` (above 0) | the level's own moving lights fall on the surface too |
+
+Light is per vertex, as in the game's own levels: a large flat wall needs loop cuts (a vertex every metre or so) to
+show a pool of light. A lamp of 200 W shows a surface one metre away as its picture is; brightness goes up to twice
+the picture's. Faces are one-sided: their front is the side Blender's normal points to.
+
+**A room of your own** is a mod room ("New rooms and doors") with such a file: pick a base level for its camera
+and character, model the room around them, and export with `--hide-scenery`. To find out where things are, run the
+game with `--verbose`: it logs where each hotspot of `rooms.json` lands on the screen, so a hotspot moved onto the
+base level's character, fire or door tells you their place. The castle's rooms are looked at from one fixed camera
+and nobody walks in them, so a room needs no collision and no walkable ground: what the camera sees is the room.
+Effects of the base level that are not meshes (a fireplace's flames, candle sparks) stay: build something under them.
+
+**A door that opens**: give the hotspot that leads to the room a `door`:
+
+```json
+{"in": "castle_atrium", "pos": [2.05, 5.6, 1.5], "radius": 1.0, "label": "Moon Library", "room": "moon_library",
+ "door": {"object": "leaf", "hinge": [1.221, 5.74, 0.25], "angle": -75}}
+```
+
+The objects of your model whose name begins with `object` turn about the upright line through `hinge`: a little
+while the door is pointed at, by `angle` degrees on the click (negative: towards the camera of the Grand Hall).
+
+`tools/mods/midnight_hall` is the worked example: `blender/build_scenes.py` models the Moon Library and its door from
+code and saves `moon_library.blend` and `moon_door.blend`, `room_art.py` draws their pictures, and `build_mod.py`
+packs them (`--export` after you changed a `.blend` by hand, `--remodel` to make the `.blend` files again from the
+code). The file's layout is in `include/port/port_modmodels.h`. Not yet: models that move by themselves, bones,
+more than one picture per surface, and hot reload (a changed `.mlm` is read the next time its level loads).
 
 ## Load order, switching mods on and off
 

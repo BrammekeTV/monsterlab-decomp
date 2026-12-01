@@ -1,44 +1,64 @@
 """Midnight Hall: builds the whole mod folder the PC port can load.
 
-    python tools/mods/midnight_hall/build_mod.py [--out MODS_DIR] [--reset-patch] [--reset-level]
+    python tools/mods/midnight_hall/build_mod.py [--out MODS_DIR] [--reset-patch] [--reset-level] [--export | --remodel]
 
 Writes MODS_DIR/MidnightHall (default MODS_DIR: build/pc/mods, never committed):
-  mod.ini                              name, description, author, version, category, tags; starts switched off
-  levels/castle_atrium.sir.json        one new door in the Grand Hall; nothing else of the hall changes
-  rooms.json, levels/moon_library.json the room behind the door: the Moon Library, its hotspots and its level edits
-  rooms/moon_library/textures/         the room's own pictures (a night sky, drapes, carpets, crates)
-  patches/head.json                    the new part "MidnightHall:head", a table patch
-  parts/p_hd_sha078.part               its skin: two pictures of this mod over a head of the player's disc
-  icons/                               its pictures in the lab and I.G.O.R.
+  mod.ini                                  name, description, author, version, category, tags; starts switched off
+  models/castle_atrium/moon_door.mlm       the new door in the Grand Hall: this mod's own model and pictures
+  models/moon_library/moon_library.mlm     the Moon Library: a whole room of this mod's own, drawn instead of the
+                                           scenery of the level it is entered through
+  rooms.json, levels/moon_library.json     the room, its hotspots, and the colours of that level's lights
+  patches/head.json                        the new part "MidnightHall:head", a table patch
+  parts/p_hd_sha078.part                   its skin: two pictures of this mod over a head of the player's disc
+  icons/                                   its pictures in the lab and I.G.O.R.
 A level file or patch that the mod tool has changed in MODS_DIR is kept (--reset-level, --reset-patch write
 this folder's again). Needs numpy and Pillow. Nothing of the game is read and nothing of it is in the mod.
+
+The models come from Blender (blender/moon_door.blend, blender/moon_library.blend):
+  blender/build_scenes.py     models both scenes from code and saves the .blend files
+  tools/blender/export_scene.py   writes a scene as a dump (blender/*.npz: vertices, baked light, picture names)
+  room_art.py                 draws the pictures (blender/textures/*.png)
+  tools/mlm.py                packs a dump and its pictures into a .mlm
+The dumps are committed, so this script needs no Blender. With Blender installed (BLENDER=path\to\blender.exe, or
+under Program Files):
+  --export    writes the dumps again from the .blend files (after changing them in Blender)
+  --remodel   runs build_scenes.py first: the .blend files are made again from code (changes made by hand are lost)
 
 The part keeps the template's model, animations and material: the .part file (tools/mods/blackhole/build_mod.py
 has the format) only writes the colour and gloss sheets over the template's own.
 """
 import argparse
+import glob
 import importlib.util
 import json
 import os
+import shutil
 import struct
+import subprocess
 import sys
+import tempfile
 
 import art
+import room_art
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 MOD = "MidnightHall"
-LEVELS = ("castle_atrium.sir.json", "moon_library.json")   # the Grand Hall, and the room behind its new door
+LEVELS = ("moon_library.json",)                            # the room's own: the colours of its base level's lights
+# name of the scene (blender/<name>.blend, .npz) -> the level or room it goes into, and whether it replaces its scenery
+MODELS = {"moon_door": ("castle_atrium", False), "moon_library": ("moon_library", True)}
 # Version 1.0 redecorated the Grand Hall: its pictures, which a folder built then still holds.
 RETIRED = ("make32_Castle_sky", "painting_01", "painting_02", "painting_03", "tapestry_01", "door_atrium_library")
+# Version 2.0 made the door and the room of copies of the disc's own things: that level file and those pictures go.
+RETIRED_2 = (os.path.join("levels", "castle_atrium.sir.json"), os.path.join("rooms", "moon_library"))
 
 MOD_INI = """[mod]
 name = Midnight Hall
-description = A new door in the Grand Hall leads to the Moon Library, a new room with things to read; the hall itself stays as it is. Also a new head, the Wisp Helm.
+description = A new door in the Grand Hall leads to the Moon Library: a room modelled for this mod, with things to read. The hall itself stays as it is. Also a new head, the Wisp Helm.
 author = Monster Lab PC port
-version = 2.0
+version = 3.0
 category = Levels
-tags = castle, spooky, new room, level editor, new part, sample
+tags = castle, spooky, new room, own models, new part, sample
 enabled = 0
 """
 
@@ -86,6 +106,44 @@ def patch():
                        "names": list(NAMES), "attacks": ATTACKS, "data": {"description": DESCRIPTION}}]}
 
 
+def blender_exe():
+    """The Blender to run: BLENDER, or the newest one under Program Files."""
+    found = [os.environ.get("BLENDER")] if os.environ.get("BLENDER") else []
+    for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
+        if base:
+            found += sorted(glob.glob(os.path.join(base, "Blender Foundation", "*", "blender.exe")), reverse=True)
+    found += [shutil.which("blender")] if shutil.which("blender") else []
+    if not found:
+        raise SystemExit("Blender was not found: set BLENDER to its blender.exe (the mod builds without it from the committed dumps)")
+    return found[0]
+
+
+def models(mod, a):
+    """The .mlm files: pictures drawn now, geometry and baked light from the dumps beside the .blend files."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import mlm
+    scenes = os.path.join(HERE, "blender")
+    if a.remodel or a.export:
+        exe = blender_exe()
+        room_art.write(os.path.join(scenes, "textures"))                 # the .blend files name these
+        if a.remodel:
+            subprocess.run([exe, "--background", "--factory-startup", "--python", os.path.join(scenes, "build_scenes.py")], check=True, stdout=subprocess.DEVNULL)
+        for name in MODELS:
+            subprocess.run([exe, "--background", "--factory-startup", os.path.join(scenes, name + ".blend"), "--python",
+                            os.path.join(ROOT, "tools", "blender", "export_scene.py"), "--", "--out", os.path.join(scenes, name + ".npz")],
+                           check=True, stdout=subprocess.DEVNULL)
+    pictures = tempfile.mkdtemp(prefix="ml_midnight_art_")
+    try:
+        room_art.write(pictures)
+        for name, (level, replaces) in MODELS.items():
+            folder = os.path.join(mod, "models", level)
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, name + ".mlm"), "wb") as f:
+                f.write(mlm.pack(os.path.join(scenes, name + ".npz"), pictures, hide_scenery=replaces, log=lambda text: print("%s: %s" % (name, text))))
+    finally:
+        shutil.rmtree(pictures, ignore_errors=True)
+
+
 def write_text(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -104,6 +162,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "pc", "mods"))
     ap.add_argument("--reset-patch", action="store_true", help="write patches/head.json even if the mod tool has edited it")
     ap.add_argument("--reset-level", action="store_true", help="write the level file even if it differs from this folder's")
+    ap.add_argument("--export", action="store_true", help="write the scene dumps again from the .blend files (needs Blender)")
+    ap.add_argument("--remodel", action="store_true", help="make the .blend files again from blender/build_scenes.py, then --export")
     a = ap.parse_args()
     mod = os.path.join(a.out, MOD)
     if "version = 1.0" in (read_text(os.path.join(mod, "mod.ini")) or ""):
@@ -113,8 +173,17 @@ def main():
             if os.path.exists(path):
                 os.remove(path)
         print("the folder held version 1.0: its changes to the Grand Hall are taken out")
+    if any(v in (read_text(os.path.join(mod, "mod.ini")) or "") for v in ("version = 1.0", "version = 2.0")):
+        a.reset_level = True                      # its room file placed copies of the disc's crates
+        for name in RETIRED_2:
+            path = os.path.join(mod, name)
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+            elif os.path.exists(path):
+                os.remove(path)
+        print("the folder held an older version: its copies of the disc's doors and its pictures for the disc's library are taken out")
     write_text(os.path.join(mod, "mod.ini"), MOD_INI)
-    art.write(mod)
+    models(mod, a)
     art.write_icons(mod, KEY)
     os.makedirs(os.path.join(mod, "parts"), exist_ok=True)
     with open(os.path.join(mod, "parts", KEY + ".part"), "wb") as f:

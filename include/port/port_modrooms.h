@@ -4,6 +4,8 @@
 //               "base_hotspots": false, "strings": {"1501": "Moon Library"}}],
 //    "hotspots": [{"in": "castle_atrium", "pos": [x, y, z], "radius": 0.5, "label": "Moon Library", "room": "moon_library"},
 //                 {"in": "moon_library", "pos": [x, y, z], "radius": 0.5, "label": "Journal", "note": ["page 1", "page 2"]}]}
+// A hotspot may name a door of the mod's own model: "door": {"object": "leaf", "hinge": [x, y, z], "angle": 80}. Those
+// objects open a little while it is pointed at and all the way on the click.
 // A room is an existing level of the disc ("base") entered under its own name: levels/<id>.json and
 // rooms/<id>/textures/ apply only while the player is in it, so the base level stays as it is for the story.
 // A hotspot is a place the Wii selector (the pointing hand) can point at beside the level's own.
@@ -28,6 +30,9 @@ struct PortHotspotDef {
     u32 signal = 0;                      // a game flow signal a click sends (a way out)
     f32 pos[3] = {0, 0, 0};
     f32 radius = 0.5f;
+    std::string door;                    // objects of a model file (port_modmodels.h) that swing open: their name's start
+    f32 hinge[3] = {0, 0, 0};            // the upright line they turn about
+    f32 swing = 80;                      // degrees when open
 };
 
 // Reads one rooms.json (`mod` fills the entries' mod); FALSE with the line and column in *error.

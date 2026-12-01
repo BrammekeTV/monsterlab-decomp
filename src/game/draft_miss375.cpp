@@ -67,6 +67,7 @@ extern "C" {
 // PC port: level mods (port/port_modlevel.h) can leave an item out or draw it again as a copy.
 extern "C" int PortModLevelHidden(const u8* item);
 extern "C" u8* PortModLevelCopy(const u8* item, int* n);
+extern "C" void PortModModelsQueued(const u8* item);   // port/port_modmodels.h: a mod's own models join the list
 static void DrawItem(u8* arg0, u8* arg1, s32 arg2);
 static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0);
 
@@ -185,6 +186,7 @@ static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
 }
 
 void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
+    PortModModelsQueued(arg0);
     if (!PortModLevelHidden(arg0)) QueueItem(arg0, arg1, arg2, farg0);
     for (int n = 0; u8* copy = PortModLevelCopy(arg0, &n);) QueueItem(copy, arg1, arg2, farg0);
 }

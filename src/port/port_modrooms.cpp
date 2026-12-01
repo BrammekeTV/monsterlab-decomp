@@ -13,6 +13,7 @@
 #include "port/port.h"
 #include "port/port_json.h"
 #include "port/port_modrooms.h"
+#include "port/port_modmodels.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
 
@@ -39,6 +40,7 @@ namespace {
 const u32 kTooltip = 0x9C1EBBB8, kShow = 0x044B6761, kHide = 0x7B1A2B22, kTitle = 0x640078E4, kTitleOut = 0xD1EEA179;
 const u32 kSoundOver = 0xA240B2C1, kSoundOff = 0x5D439FC8, kSoundClick = 0x033D9383;
 const int kLeaveFrames = 24;          // the title and the click sound play before the game flow signal
+const int kDoorFrames = 40;           // and a door of the mod's own swings open
 const int kArriveFrames = 1800;       // a door the game flow does not follow is given up after these
 const int kMaxSlots = 64;             // texts of hotspots and rooms
 
@@ -286,7 +288,7 @@ void Click(void) {
     UIElement_PlayUIAnim(kTooltip, kHide);
     UIElement_PlayUIAnim(kTitle, kTitleOut);
     sS.signal = signal;
-    sS.leaving = kLeaveFrames;
+    sS.leaving = h.door.empty() ? kLeaveFrames : kDoorFrames;
 }
 
 }  // namespace
@@ -327,6 +329,12 @@ bool PortRoomsParse(const char* text, const char* mod, std::vector<PortRoomDef>*
                 else if (k == "radius") Real(r, &d.radius);
                 else if (k == "pos") { if (r.Expect('[') && Real(r, d.pos) && r.Expect(',') && Real(r, d.pos + 1) && r.Expect(',') && Real(r, d.pos + 2)) r.Expect(']'); }
                 else if (k == "note") Array(r, [&] { std::string v; if (r.Str(&v)) d.notes.push_back(v); });
+                else if (k == "door") Object(r, [&](const std::string& dk) {
+                    if (dk == "object") r.Str(&d.door);
+                    else if (dk == "angle") Real(r, &d.swing);
+                    else if (dk == "hinge") { if (r.Expect('[') && Real(r, d.hinge) && r.Expect(',') && Real(r, d.hinge + 1) && r.Expect(',') && Real(r, d.hinge + 2)) r.Expect(']'); }
+                    else r.Fail("unknown key of a door");
+                });
                 else r.Fail("unknown key of a hotspot");
             });
             if (r.err.empty() && (d.in.empty() || d.label.empty() || !(d.radius > 0))) r.Fail("a hotspot needs \"in\", \"label\", \"pos\" and a radius above 0");
@@ -384,9 +392,26 @@ void PortModRoomsFrame(void) {
     Textures();
 }
 
+// Doors of the mods' own models: ajar while pointed at, open after the click. Only a picture: nothing of it is kept
+// in a savestate, and a level read again has its doors shut.
+static void Doors(void) {
+    static f32 sAngle[64];
+    for (size_t i = 0; i < sSpots.size() && i < 64; i++) {
+        const PortHotspotDef& h = sSpots[i];
+        if (h.door.empty()) continue;
+        const bool mine = sS.hover == (int)i + 1;
+        const f32 want = mine && sS.leaving ? h.swing : mine ? h.swing * 0.16f : 0;
+        const f32 step = (want - sAngle[i]) * (sS.leaving ? 0.16f : 0.2f);
+        if (fabsf(want - sAngle[i]) < 0.05f && sAngle[i] == want) continue;
+        sAngle[i] = fabsf(want - sAngle[i]) < 0.05f ? want : sAngle[i] + step;
+        PortModModelsTurn(h.door.c_str(), h.hinge, sAngle[i]);
+    }
+}
+
 extern "C" int PortModRoomsTick(void) {
     if (gPortOptions.noMods) return 0;
     if (!sRead) Read();
+    Doors();
     if (sS.leaving) {
         if (--sS.leaving == 0) {
             sS.hover = 0;

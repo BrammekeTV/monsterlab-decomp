@@ -3,6 +3,7 @@
     python tools/mods/midnight_hall/test_rooms.py [--no-build] [--keep]
 
 Headless, with an exe of its own name and a mod folder in a temporary place:
+  0. builds the mod (from the committed scene dumps: no Blender needed),
   1. plays from boot without mods to just before the Grand Hall loads and saves the state there (about 90 s),
   2. from that state with the mod on: points at the door, clicks it, reads every note in the room, saves a state in
      the room, goes back, points at the door and away again (the plain library must be read again), enters again,
@@ -23,8 +24,8 @@ BEFORE_HALL = 32000                       # the Command Room is free; the hall l
 IN_ROOM = 35000                           # all notes read, not yet gone back
 
 # Pointer places in a 1920x1080 picture, and presses of A.
-DOOR, AWAY, BACK = "1095,744", "885,720", "330,900"
-KEEPER, JOURNAL, BLUEPRINTS, TELESCOPE = "1090,760", "1500,760", "765,775", "1202,584"
+DOOR, AWAY, BACK = "1066,760", "885,720", "330,900"
+KEEPER, JOURNAL, BLUEPRINTS, TELESCOPE = "1139,764", "1548,777", "589,758", "1160,615"
 FIRST = [DOOR + "@33300", "A@33450", "A@33900",                      # the first A closes the hall's own popup
          KEEPER + "@34100", "A@34200", "A@34260",
          JOURNAL + "@34400", "A@34460",
@@ -117,9 +118,9 @@ def main():
         'room: pointing at "Moon Library"',
         'room: entering "moon_library" (castle_library)',
         'room: in "moon_library"',
-        "mods: moon_library zone 1: 0 object(s) to remove, 18 to add",
+        "mods: MidnightHall: model moon_library.mlm:",
         "mods: moon_library zone 1: 75 lights changed",
-        "rooms\\moon_library\\textures\\library_drapes_01.png",
+        "model object(s) are in the level",
         'room: reading "The Night Keeper" page 1',
         'room: reading "The Night Keeper" page 2',
         'room: reading "Night Journal" page 1',
@@ -132,12 +133,13 @@ def main():
         'room: entering "moon_library" (castle_library)',
         'room: in "moon_library"'], fails)
     # Entered twice: the library was read for those two entries, each time as the room (no preload by the mod's door).
-    moon = out.count("mods: moon_library zone 1: 0 object(s) to remove")
+    moon = out.count("mods: MidnightHall: model moon_library.mlm:")
     reads = len(re.findall(r"castle_library\.sir zone 1:", out))
     if (moon, reads) != (2, 2):
         fails.append("visit: the library was read %d times, %d of them as the room (expected 2 and 2)" % (reads, moon))
-    if "castle_atrium.sir zone 1: 0 object(s) to remove, 1 to add" not in out or "lights changed" in out.split('room: entering')[0]:
-        fails.append("visit: the Grand Hall is not just the disc's with one door added")
+    before = out.split('room: entering')[0]
+    if "mods: MidnightHall: model moon_door.mlm:" not in before or "lights changed" in before or "object(s) to remove" in before:
+        fails.append("visit: the Grand Hall is not just the disc's with the mod's own door added")
     if "left out" in out or "the file is ignored" in out:
         fails.append("visit: the log says an entry was left out or a file ignored")
 
