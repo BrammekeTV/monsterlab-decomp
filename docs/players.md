@@ -39,6 +39,15 @@ To add a mod, copy its folder into `mods\` next to `monsterlab.exe`. On the **Mo
 off, drag them to change which one wins when two change the same thing, and use **Open mods folder**. The
 [modding guide](docs/modding.md) explains how mods are made.
 
+**The mod tool and the level editor.** The **Tools** page of the launcher opens the mod tool (`ml_modtool.exe`).
+It edits a mod's table values, textures, parts and names. Its level editor moves, turns and scales the objects of a
+level: open a level file, pick a zone, and use the **Objects** tab.
+
+**Hot reload.** While the game runs, it watches the mods folder. Save a file of a mod (in the mod tool, a paint
+program or a build script) and the game reads the mods again half a second later and shows "Mods reloaded". Most
+changes show at once; a level file is taken up the next time that level loads. The Mods page of the settings screen
+has a **Reload mods** button that does the same. The [modding guide](docs/modding.md#hot-reload) has the table.
+
 ## Controls
 
 Keyboard and mouse, with the default bindings. All of them can be changed on the Controls page of the
@@ -61,6 +70,7 @@ settings screen (F1 or Esc in the game).
 | Thrust the Nunchuk | V (hold) | left trigger (hold) |
 | Shake the remote up and down | T (hold) | Y (hold) |
 | Tilt the remote (Hyper-Chopper); twist a held piece (Ancient Puzzle, with A or B held) | J / L | right stick left / right |
+| Home | Home | |
 
 Game keys:
 
