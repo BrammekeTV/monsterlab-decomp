@@ -1768,12 +1768,17 @@ static const SirField kPtrCountFields[] = {
 // index (-1: not looked up yet, fn_801ACD08), +0x3C the radius. The fields a kind adds after
 // +0x40 are not converted yet (only kind 0, the sphere, is in the first levels).
 // The definition: +0x00 kind, +0x04 key, +0x08 bone hash, +0x0C offset on the bone (3 floats),
-// +0x24 radius.
+// +0x24 radius. Some kinds read more floats (their update, vtable slot +0x10): kind 3 +0x40..+0x48
+// (fn_801AFA0C), kind 4 +0x28..+0x30 (fn_801AFBBC), kind 7, the box, +0x28..+0x30 half extents and
+// +0x34..+0x3C rotation (fn_801B01A8: the Hyper-Chopper's cart, pads and obstacles).
 static const SirField kEntityPartFields[] = {
     { 0x00, SIR_U32, 2 }, { 0x08, SIR_PTR, 1 }, { 0x0C, SIR_U32, 1 }, { 0x10, SIR_PTR, 1 }, { 0x14, SIR_U32, 11 },
 };
 #define ENTITY_PART_USED 0x40
 #define ENTITY_PART_DEF_USED 0x28
+static u32 EntityPartDefUsed(u32 kind) {
+    return kind == 3 ? 0x4C : kind == 4 ? 0x34 : kind == 7 ? 0x40 : ENTITY_PART_DEF_USED;
+}
 
 #define ENTITY_DEPTH_MAX 64
 #define MAP_PATH_SIZE     0x1AC
@@ -2143,8 +2148,9 @@ static SirError EntityContainerPlan(ImagePlan* plan, const u8* image, u32 imageS
             if (!LevelSpan(Be32(image + partsOff + k * 4), ENTITY_PART_USED, imageSize, &partOff)) continue;
             if (!PlanAdd(plan, partOff, ENTITY_PART_USED, REGION_ENTITY_PART)) return SIR_ERR_ENTITY;
             // The shape's definition (+0x08), often in zone 0.
-            AnyObj def = AnyFind(plan, imageSize, Be32(image + partOff + 8), ENTITY_PART_DEF_USED, REGION_U32_ARRAY);
-            if (def.found && !AnyAdd(plan, &def, ENTITY_PART_DEF_USED, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
+            u32 defUsed = EntityPartDefUsed(Be32(image + partOff + 0x0C));
+            AnyObj def = AnyFind(plan, imageSize, Be32(image + partOff + 8), defUsed, REGION_U32_ARRAY);
+            if (def.found && !AnyAdd(plan, &def, defUsed, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
         }
     }
     return SIR_OK;

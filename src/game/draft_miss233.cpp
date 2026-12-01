@@ -1,5 +1,6 @@
 // Drafts miss233: lab part-result quality screen (enter/update/exit), the aim-minigame power meter
 // update (fn_800A68F8) and the 3-slot selection state machine (fn_80090D24).
+#include "game/clip_ring.h"
 #include "types.h"
 #include <math.h>
 extern "C" {
@@ -321,9 +322,8 @@ void fn_800A68F8(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     f32 sx = nx * c2;
     f32 sy = ny * c2;
     f32 sz = nz * c2;
-    (*(VFnSelf3F*)(*(u8**)(arg1 + 0xD4) + 0x20))(arg1, sy, sx, nz);
     f32 base[3];
-    (*(VFnOutSelf*)(*(u8**)(arg1 + 0xD4) + 0x24))(base, arg1);
+    ClipRingPoint(base, arg1);
     xf = *(u8**)(arg0 + 0x4);
     *(f32*)(arg0 + 0x278) = *(f32*)(xf + 0x0);
     f32 px = sx + base[0];

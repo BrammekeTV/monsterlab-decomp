@@ -67,6 +67,9 @@ PortBinding gPortBindings[] = {
     // Mouse-driven motion (MouseMotionStep).
     {"MOUSE_MOTION",  PORT_IN_MOUSE_MOTION,  0, 'C',       0, 3, 0,                   "Mouse motion (hold, move)"},
     {"MOUSE_NUNCHUK", PORT_IN_MOUSE_NUNCHUK, 0, VK_LSHIFT, 0, 0, 0,                   "... with the Nunchuk (also hold)"},
+    // The remote held sideways and tilted like a wheel: the third accelerometer axis (the Hyper-Chopper).
+    {"TILT_LEFT",   PORT_IN_TILT_LEFT,   0, 'J', 0, 0, 0,                             "Tilt remote left (steer)"},
+    {"TILT_RIGHT",  PORT_IN_TILT_RIGHT,  0, 'L', 0, 0, 0,                             "Tilt remote right (steer)"},
 };
 const int gPortBindingCount = sizeof(gPortBindings) / sizeof(gPortBindings[0]);
 
@@ -97,7 +100,7 @@ HWND PortGfxWindow(void);
 s32  PortFrameCount(void);
 
 // ------------------------------------------------------------------ scripted presses (--press)
-struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; u32 gestures; };
+struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; u32 gestures; f32 tilt; };
 static ScriptedPress sPress[512];          // the playthrough passes well over 128
 static int sPressCount;
 
@@ -126,16 +129,18 @@ BOOL PortInputAddPress(const char* spec) {
     case PORT_IN_STICK_RIGHT: p.sx = 1.0f; break;
     case PORT_IN_SWING:       p.swing = TRUE; break;
     case PORT_IN_NSWING:      p.nswing = TRUE; break;
+    case PORT_IN_TILT_LEFT:   p.tilt = 0.5f; break;
+    case PORT_IN_TILT_RIGHT:  p.tilt = -0.5f; break;
     case PORT_IN_RSTROKE: case PORT_IN_NTHRUST: case PORT_IN_RSHAKE: p.gestures = 1u << (b->action - PORT_IN_RSTROKE); break;
     }
     sPressCount++;
     return TRUE;
 }
 
-// --accel R|N:X,Y@FROM-TO[/PERIOD[xLEN]]: during those frames the remote's (R) or the Nunchuk's (N) accelerometer reads
-// X,Y g (gravity is 0,-1); with /PERIOD only the first LEN frames (default 6) of every PERIOD. A later entry wins. For
+// --accel R|N:X,Y[,Z]@FROM-TO[/PERIOD[xLEN]]: during those frames the remote's (R) or the Nunchuk's (N) accelerometer
+// reads X,Y g (gravity is 0,-1; Z, the remote's long axis, 0 unless given); with /PERIOD only the first LEN frames (default 6) of every PERIOD. A later entry wins. For
 // headless tests of the motion challenges, whose recognizers want particular strokes.
-struct ScriptedAccelEntry { s32 dev, from, to, period, len; f32 x, y; };
+struct ScriptedAccelEntry { s32 dev, from, to, period, len; f32 x, y, z; };
 static ScriptedAccelEntry sAccel[128];
 static int sAccelCount;
 
@@ -151,6 +156,7 @@ BOOL PortInputAddAccel(const char* spec) {
     a.x = (f32)strtod(spec + 2, &e);
     if (*e != ',') return FALSE;
     a.y = (f32)strtod(e + 1, &e);
+    if (*e == ',') a.z = (f32)strtod(e + 1, &e);
     if (*e != '@') return FALSE;
     a.from = strtol(e + 1, &e, 10);
     a.to = (*e == '-') ? strtol(e + 1, &e, 10) : a.from;
@@ -164,12 +170,13 @@ BOOL PortInputAddAccel(const char* spec) {
     return TRUE;
 }
 
-static void ScriptedAccel(s32 dev, s32 frame, f32* x, f32* y) {
+static void ScriptedAccel(s32 dev, s32 frame, f32* x, f32* y, f32* z) {
     for (int i = 0; i < sAccelCount; i++) {
         const ScriptedAccelEntry& a = sAccel[i];
         if (a.dev != dev || frame < a.from || frame > a.to) continue;
         if (a.period > 0 && (frame - a.from) % a.period >= a.len) continue;
         *x = a.x; *y = a.y;
+        if (z) *z = a.z;
     }
 }
 
@@ -348,7 +355,7 @@ static f32 Axis(SHORT v, SHORT dead) {
 
 // ------------------------------------------------------------------ the remote's state
 extern "C" BOOL PortUiNavigate(int dx, int dy, f32* px, f32* py);
-struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; u32 gestures; s32 swingDir; };
+struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; u32 gestures; s32 swingDir; f32 tilt; };
 PORT_SAVED_BEGIN                     // what the game was last told about the controller goes into a savestate
 static f32  sPadPx, sPadPy;          // the pointer moved by the right stick
 static BOOL sPadPointer;
@@ -388,6 +395,7 @@ static void Sample(RemoteState* r) {
         if (sPress[i].swing) r->swing = TRUE;
         if (sPress[i].nswing) r->nswing = TRUE;
         r->gestures |= sPress[i].gestures;
+        r->tilt += sPress[i].tilt;
     }
 
     {
@@ -465,6 +473,8 @@ static void Sample(RemoteState* r) {
         case PORT_IN_STICK_RIGHT: kx += 1.0f; break;
         case PORT_IN_SWING:       r->swing = TRUE; break;
         case PORT_IN_NSWING:      r->nswing = TRUE; break;
+        case PORT_IN_TILT_LEFT:   r->tilt += 0.5f; break;
+        case PORT_IN_TILT_RIGHT:  r->tilt -= 0.5f; break;
         case PORT_IN_RSTROKE: case PORT_IN_NTHRUST: case PORT_IN_RSHAKE: r->gestures |= 1u << (b.action - PORT_IN_RSTROKE); break;
         }
     }
@@ -557,7 +567,9 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
             ay = -1.0f + 2.0f * sinf(sSwingAngle);
         }
         if (gesture[0]) { ax = gx[0]; ay = gy[0]; }
-        ScriptedAccel(0, PortFrameCount(), &ax, &ay);
+        f32 az = r.tilt;
+        ScriptedAccel(0, PortFrameCount(), &ax, &ay, &az);
+        *(f32*)(buf + 0x14) = az;
         *(f32*)(buf + 0x0C) = ax;
         *(f32*)(buf + 0x10) = ay;
         *(f32*)(buf + 0x18) = sqrtf(ax * ax + ay * ay);
@@ -587,7 +599,7 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
             ay = sNSwingAngle < 15.0f ? -3.5f : 1.5f;
         }
         if (gesture[1]) { ax = gx[1]; ay = gy[1]; }
-        ScriptedAccel(1, PortFrameCount(), &ax, &ay);
+        ScriptedAccel(1, PortFrameCount(), &ax, &ay, NULL);
         *(f32*)(buf + 0x68) = ax;
         *(f32*)(buf + 0x6C) = ay;
         *(f32*)(buf + 0x74) = sqrtf(ax * ax + ay * ay);
@@ -627,7 +639,7 @@ int PortSelfTestInput(void) {
         for (s32 f = 0; f < 200; f++) {
             f32 x = 0.0f, y = -1.0f, wx = 0.0f, wy = -1.0f;
             GestureSample(g, f < 180, &phase, &x, &y);
-            if (f < 180) ScriptedAccel(kGestures[g].dev, from + f, &wx, &wy);     // 180 on: released, at rest
+            if (f < 180) ScriptedAccel(kGestures[g].dev, from + f, &wx, &wy, NULL); // 180 on: released, at rest
             if (x != wx || y != wy) { fails++; break; }
         }
     }

@@ -1,4 +1,5 @@
 // Camera / HUD / collision helpers in 0x8007xxxx - 0x800Bxxxx.
+#include "game/clip_ring.h"
 #include "types.h"
 #include "engine/math.h"
 
@@ -392,8 +393,7 @@ void fn_8009C618(u8* p, f32 dt) {
     MarkTransformDirty(*(u8**)(p + 4));
 
     u8* tobj = *(u8**)(p + 0x264) + 0x9C;
-    (*(void (**)(u8*))(*(u8**)(tobj + 0xD4) + 0x20))(tobj);
-    (*(void (**)(f32*, u8*))(*(u8**)(tobj + 0xD4) + 0x24))(pos, tobj);
+    ClipRingPoint(pos, tobj);
     CameraOffset(p, cur, off);
 
     obj = *(u8**)(p + 4);

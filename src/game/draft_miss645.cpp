@@ -556,14 +556,14 @@ s32 fn_801AFC98(u8* arg0, f32* arg1, u8* arg2, f32* arg3, s32 arg4, s32 arg5, s3
     }
     case 5: {
         s32 n;
-        f32 pos[3];
-        f32 dist;
-        if (fn_801C19F4(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, &dist) != 0) {
+        f32 pos[6];  // up to two hits
+        f32 dist[2];
+        if (fn_801C19F4(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 arg3[0] = pos[0];
                 arg3[1] = pos[1];
                 arg3[2] = pos[2];
-                arg3[6] = dist;
+                arg3[6] = dist[0];
             }
             return 1;
         }
@@ -571,14 +571,14 @@ s32 fn_801AFC98(u8* arg0, f32* arg1, u8* arg2, f32* arg3, s32 arg4, s32 arg5, s3
     }
     case 6: {
         s32 n;
-        f32 pos[3];
-        f32 dist;
-        if (fn_801C1E04(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, &dist) != 0) {
+        f32 pos[6];  // up to two hits
+        f32 dist[2];
+        if (fn_801C1E04(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 arg3[0] = pos[0];
                 arg3[1] = pos[1];
                 arg3[2] = pos[2];
-                arg3[6] = dist;
+                arg3[6] = dist[0];
             }
             return 1;
         }

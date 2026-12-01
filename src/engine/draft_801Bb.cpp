@@ -25,6 +25,7 @@ typedef void (*VFn0)(u8*);
 typedef void (*VFn1)(u8*, s32);
 
 // Copies a hit (position vec3 + distance) into a result record.
+// The sweep routines report up to two hits: positions f32[6], ray parameters f32[2].
 static void StoreHit(u8* dst, const f32* pos, f32 dist) {
     *(f32*)(dst + 0x0) = pos[0];
     *(f32*)(dst + 0x4) = pos[1];
@@ -91,42 +92,42 @@ u8* fn_801B0E34(u8* arg0) {
 // 0x801B0ED4
 // Sweep test against the other shape; on a hit with count > 0 writes the hit into arg3 (if arg6) or arg1.
 s32 fn_801B0ED4(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
-    f32 sp60[3];
-    f32 sp48[3];
-    f32 sp30[3];
-    f32 sp28;
-    f32 sp20;
-    f32 sp18;
+    f32 sp60[6];
+    f32 sp48[6];
+    f32 sp30[6];
+    f32 sp28[2];
+    f32 sp20[2];
+    f32 sp18[2];
     s32 sp10;
     s32 spC;
     s32 sp8;
     switch (*(s32*)(arg2 + 0xC)) {
     case 4:
-        if (fn_801C19F4(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, &sp28) != 0) {
+        if (fn_801C19F4(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28) != 0) {
             if (arg6 != 0) {
-                if (sp10 > 0) StoreHit(arg3, sp60, sp28);
+                if (sp10 > 0) StoreHit(arg3, sp60, sp28[0]);
             } else if (sp10 > 0) {
-                StoreHit(arg1, sp60, sp28);
+                StoreHit(arg1, sp60, sp28[0]);
             }
             return 1;
         }
         return 0;
     case 7:
-        if (fn_801C217C(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, &sp20) != 0) {
+        if (fn_801C217C(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20) != 0) {
             if (arg6 != 0) {
-                if (spC > 0) StoreHit(arg3, sp48, sp20);
+                if (spC > 0) StoreHit(arg3, sp48, sp20[0]);
             } else if (spC > 0) {
-                StoreHit(arg1, sp48, sp20);
+                StoreHit(arg1, sp48, sp20[0]);
             }
             return 1;
         }
         return 0;
     case 0:
-        if (fn_801C2C60(*(f32*)(arg2 + 0x3C), arg2 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, &sp18) != 0) {
+        if (fn_801C2C60(*(f32*)(arg2 + 0x3C), arg2 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, sp18) != 0) {
             if (arg6 != 0) {
-                if (sp8 > 0) StoreHit(arg3, sp30, sp18);
+                if (sp8 > 0) StoreHit(arg3, sp30, sp18[0]);
             } else if (sp8 > 0) {
-                StoreHit(arg1, sp30, sp18);
+                StoreHit(arg1, sp30, sp18[0]);
             }
             return 1;
         }
@@ -139,22 +140,22 @@ s32 fn_801B0ED4(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
 // 0x801B111C
 // Same sweep test without writing a hit record: returns the callee result.
 s32 fn_801B111C(u8* arg0, u8* arg1) {
-    f32 sp60[3];
-    f32 sp48[3];
-    f32 sp30[3];
-    f32 sp28;
-    f32 sp20;
-    f32 sp18;
+    f32 sp60[6];
+    f32 sp48[6];
+    f32 sp30[6];
+    f32 sp28[2];
+    f32 sp20[2];
+    f32 sp18[2];
     s32 sp10;
     s32 spC;
     s32 sp8;
     switch (*(s32*)(arg1 + 0xC)) {
     case 4:
-        return fn_801C19F4(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, &sp28);
+        return fn_801C19F4(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28);
     case 7:
-        return fn_801C217C(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, &sp20);
+        return fn_801C217C(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20);
     case 0:
-        return fn_801C2C60(*(f32*)(arg1 + 0x3C), arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, &sp18);
+        return fn_801C2C60(*(f32*)(arg1 + 0x3C), arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, sp18);
     default:
         return 0;
     }
@@ -163,42 +164,42 @@ s32 fn_801B111C(u8* arg0, u8* arg1) {
 // 0x801B1250
 // Variant of fn_801B0ED4 using the second family of sweep routines.
 s32 fn_801B1250(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
-    f32 sp60[3];
-    f32 sp48[3];
-    f32 sp30[3];
-    f32 sp28;
-    f32 sp20;
-    f32 sp18;
+    f32 sp60[6];
+    f32 sp48[6];
+    f32 sp30[6];
+    f32 sp28[2];
+    f32 sp20[2];
+    f32 sp18[2];
     s32 sp10;
     s32 spC;
     s32 sp8;
     switch (*(s32*)(arg2 + 0xC)) {
     case 4:
-        if (fn_801C1E04(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, &sp28) != 0) {
+        if (fn_801C1E04(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28) != 0) {
             if (arg6 != 0) {
-                if (sp10 > 0) StoreHit(arg3, sp60, sp28);
+                if (sp10 > 0) StoreHit(arg3, sp60, sp28[0]);
             } else if (sp10 > 0) {
-                StoreHit(arg1, sp60, sp28);
+                StoreHit(arg1, sp60, sp28[0]);
             }
             return 1;
         }
         return 0;
     case 7:
-        if (fn_801C26A8(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, &sp20) != 0) {
+        if (fn_801C26A8(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20) != 0) {
             if (arg6 != 0) {
-                if (spC > 0) StoreHit(arg3, sp48, sp20);
+                if (spC > 0) StoreHit(arg3, sp48, sp20[0]);
             } else if (spC > 0) {
-                StoreHit(arg1, sp48, sp20);
+                StoreHit(arg1, sp48, sp20[0]);
             }
             return 1;
         }
         return 0;
     case 0:
-        if (fn_801C3170(*(f32*)(arg2 + 0x3C), arg2 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, &sp18) != 0) {
+        if (fn_801C3170(*(f32*)(arg2 + 0x3C), arg2 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, sp18) != 0) {
             if (arg6 != 0) {
-                if (sp8 > 0) StoreHit(arg3, sp30, sp18);
+                if (sp8 > 0) StoreHit(arg3, sp30, sp18[0]);
             } else if (sp8 > 0) {
-                StoreHit(arg1, sp30, sp18);
+                StoreHit(arg1, sp30, sp18[0]);
             }
             return 1;
         }
@@ -211,17 +212,17 @@ s32 fn_801B1250(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
 // 0x801B1498
 // Same as fn_801B111C using the second family of sweep routines (type 0 uses the 4-arg form).
 s32 fn_801B1498(u8* arg0, u8* arg1) {
-    f32 sp38[3];
-    f32 sp20;
-    f32 sp18;
-    f32 sp10;
+    f32 sp38[6];
+    f32 sp20[6];
+    f32 sp18[2];
+    f32 sp10[2];
     s32 spC;
     s32 sp8;
     switch (*(s32*)(arg1 + 0xC)) {
     case 4:
-        return fn_801C1E04(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp38, &sp18);
+        return fn_801C1E04(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp38, sp18);
     case 7:
-        return fn_801C26A8(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp8, &sp20, &sp10);
+        return fn_801C26A8(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp8, sp20, sp10);
     case 0:
         return fn_801C3074(arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, *(f32*)(arg1 + 0x3C));
     default:

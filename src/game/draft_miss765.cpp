@@ -283,13 +283,13 @@ void fn_801A8B88(u8* arg0, s32 arg1) {
 // 5/6 segment/capsule tests). arg6 selects which out buffer (arg3 or arg1) the result goes to.
 s32 fn_801AD248(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, u8* arg5, s32 arg6) {
     Vec3 sp5C;
-    Vec3 sp50;
+    Vec3 sp50[2];  // up to two hits
     Vec3 sp44;
-    Vec3 sp38;
+    Vec3 sp38[2];
     Vec3 sp2C;
     Vec3 sp20;
-    f32 sp18;
-    f32 sp10;
+    f32 sp18[2];
+    f32 sp10[2];
     s32 spC;
     s32 sp8;
     u8* var_r30 = arg3;
@@ -315,10 +315,10 @@ s32 fn_801AD248(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, u8* arg5, s32 
         fn_80052638();
         b = fn_801ADF54(arg2);
         a = fn_801ADF4C(arg2);
-        if (fn_801C2C60(*(f32*)(arg0 + 0x3C), arg0 + 0x14, a, b, &spC, &sp50.x, &sp18) != 0) {
+        if (fn_801C2C60(*(f32*)(arg0 + 0x3C), arg0 + 0x14, a, b, &spC, &sp50[0].x, sp18) != 0) {
             if (spC > 0) {
-                Vec3Copy((Vec3*)arg3, &sp50);
-                *(f32*)(arg3 + 0x18) = sp18;
+                Vec3Copy((Vec3*)arg3, &sp50[0]);
+                *(f32*)(arg3 + 0x18) = sp18[0];
             }
             return 1;
         }
@@ -328,10 +328,10 @@ s32 fn_801AD248(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, u8* arg5, s32 
         fn_80052638();
         b = fn_801ADF64(arg2);
         a = fn_801ADF5C(arg2);
-        if (fn_801C3170(*(f32*)(arg0 + 0x3C), arg0 + 0x14, a, b, &sp8, &sp38.x, &sp10) != 0) {
+        if (fn_801C3170(*(f32*)(arg0 + 0x3C), arg0 + 0x14, a, b, &sp8, &sp38[0].x, sp10) != 0) {
             if (sp8 > 0) {
-                Vec3Copy((Vec3*)arg3, &sp38);
-                *(f32*)(arg3 + 0x18) = sp10;
+                Vec3Copy((Vec3*)arg3, &sp38[0]);
+                *(f32*)(arg3 + 0x18) = sp10[0];
             }
             return 1;
         }
