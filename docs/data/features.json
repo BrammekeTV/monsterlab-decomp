@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "05:06",
+   "text": "Ancient Puzzle pieces can now be rotated on PC: hold the piece with A and B and twist it with J and L, the same keys that steer the Hyper-Chopper (PR #365)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "04:56",
    "text": "The Sewer Scooper challenge east of Cobbleshire's town gate no longer crashes on its first frame: our decompiled code looked up a function table at the wrong place. It now plays, with scooping, the Nunchuk shake and the timer (PR #364)."
   },
