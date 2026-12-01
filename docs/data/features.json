@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "21:41",
+   "text": "Mods can now bring their own 3D models into a level, made in Blender. Midnight Hall uses it: its door and the whole Moon Library (shelves, star ceiling, moon window, telescope, chandelier, floating books and candles) are now the mod's own models and pictures, and the door swings open when you point at it. The Blender export tools and a guide are in the repo for other modders (PR #396)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "20:41",
    "text": "The Fusion Compactor experiment works properly now and can be won, earning the Truck Rig torso. Before, our decompiled code read the hammer's hit flag as a whole word instead of one byte, so on PC every frame counted as a hit and the experiment passed with no input at all. The test playthrough covers 110 stages (PR #395)."
   },
