@@ -9,19 +9,6 @@ extern u8 lbl_80355658[];
 extern f32 lbl_805FC8B8;
 extern f32 lbl_805FC8BC;
 
-// 0x80020040
-extern "C" f32 fn_80020040(u8* a3) {
-    f32 t0 = *(f32*)((u8*)&lbl_805FC8BC);
-    f32 t1 = *(f32*)((u8*)&lbl_805FC8B8);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 64) = (f32)(t0);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 68) = (f32)(t1);
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 60) = (u32)((u32)(0));
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(t0);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 4) = (f32)(t0);
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 8) = (u32)((u32)(0));
-    return (f32)(t0);
-}
-
 // 0x80020068
 extern "C" f32 RemoteInputShake(u8* a3) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 12);

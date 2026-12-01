@@ -69,17 +69,6 @@ extern "C" void fn_800DE28C(u8* a3, u8* a4, f32 f1) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(t3);
 }
 
-// 0x800DE49C
-extern "C" f32 fn_800DE49C(u8* a3, f32 f1) {
-    f32 t0 = *(f32*)((u8*)&lbl_805FE70C);
-    if (!(f1 < t0)) {
-        *(f32*)(((u8*)(uintptr_t)(a3)) + 20) = (f32)(t0);
-        return (f32)(t0);
-    }
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 20) = (f32)(f1);
-    return (f32)(f1);
-}
-
 // 0x800DE4C8
 extern "C" void fn_800DE4C8(u8* a3) {
     *(u8*)(((u8*)(uintptr_t)(a3)) + 24) = (u8)((u32)(1));

@@ -24,7 +24,9 @@ extern "C++" void* gEventMgr;                                                   
 typedef f32 (*DurFn)(u8*);
 typedef void (*EvalFn)(f32*, u8*, f32);
 typedef f32 (*RootDurFn)(u8*);
-typedef Quat (*QuatEvalFn)(u8*, f32);
+// Slot 0xD8 writes the quaternion through r3 (fn_800C509C is void (out, obj, t)); a by-value return
+// type here would make the caller read the result through eax, which the callee leaves unset.
+typedef void (*QuatEvalFn)(Quat* out, u8*, f32);
 typedef s32 (*Fn2)(u8*, u8*);
 
 // Marks the transform dirty (same four flag ors the original does after each write).
@@ -239,7 +241,8 @@ void fn_800C5B98(f32* arg0, u8* arg1) {
         obj = RingStepBack(arg1);
     }
     u8* cur = fn_800C2FF0(arg1);
-    Quat q = (*(QuatEvalFn*)(*(u8**)cur + 0xD8))(cur, t);
+    Quat q;
+    (*(QuatEvalFn*)(*(u8**)cur + 0xD8))(&q, cur, t);
     Vec3 axis = QuatGetAxisY(&q);
     f32 unused[3];
     fn_801455E0(unused, (u8*)&q);
