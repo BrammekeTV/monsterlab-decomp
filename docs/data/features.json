@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "04:56",
+   "text": "The Sewer Scooper challenge east of Cobbleshire's town gate no longer crashes on its first frame: our decompiled code looked up a function table at the wrong place. It now plays, with scooping, the Nunchuk shake and the timer (PR #364)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "03:50",
    "text": "The level editor gets a Places tab: move and turn the characters, props and trigger volumes in a level, plus named locators, map junctions and camera nodes, saved as a level mod. In the village, moving the enemy and the buoy shows up in the game (PR #363)."
   },
