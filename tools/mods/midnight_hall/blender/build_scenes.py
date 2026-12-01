@@ -28,11 +28,11 @@ KEEPER = (1.7, 6.8)                    # where the base level's character sits
 HEARTH = (-0.2, 13.5, 3.2)             # where the base level's fire burns: the fire bowl hangs under it
 FLOOR = 0.0                            # the height of the room's floor in the level
 # Where the door stands in the Grand Hall: its threshold's middle, and how far it is turned about z (degrees).
-DOOR_AT, DOOR_TURN = (2.3, 5.95, 0.25), 0.0
+DOOR_AT, DOOR_TURN, DOOR_SCALE = (2.03, 5.8, 0.25), 0.0, 1.0
 
 GLOW = {"mh_window": 1.7, "mh_flame": 2.0, "mh_orb": 1.6, "mh_moonglass": 1.8, "mh_ceiling": 0.55}
 SEE_THROUGH = ("mh_flame", "mh_cobweb")
-DIFFUSE = {"mh_brass": 0.8, "mh_iron": 0.6}
+DIFFUSE = {}                           # pictures whose surfaces also take the level's own lights (ml_diffuse)
 
 
 class Builder:
@@ -148,7 +148,7 @@ class Builder:
                           (x + dx * s, y + dy * s, z + height + 0.26), (x - dx * s, y - dy * s, z + height + 0.26),
                           uv=(0, 0, 1, 1) if s > 0 else (1, 0, 0, 1), cell=99)
         if lamp:
-            self.lamp((x, y, z + height + 0.25), (1.0, 0.72, 0.4), lamp, reach=6)
+            self.lamp((x, y, z + height + 0.25), (1.0, 0.78, 0.5), lamp, reach=6)
 
     def lamp(self, at, colour, watts, reach=14.0, size=0.25):
         self.lamps.append(((self.xf @ Vector(at))[:], colour, watts, reach, size))
@@ -211,7 +211,8 @@ class Builder:
 
 def save(name):
     path = os.path.join(HERE, name)
-    bpy.ops.wm.save_as_mainfile(filepath=path, check_existing=False, relative_remap=True)
+    bpy.context.preferences.filepaths.save_version = 0                # no .blend1 beside it
+    bpy.ops.wm.save_as_mainfile(filepath=path, check_existing=False, relative_remap=True, compress=True)
     for image in bpy.data.images:
         if image.filepath:
             image.filepath = "//textures/" + os.path.basename(image.filepath)
@@ -327,13 +328,18 @@ def library():
     for dx in (-1.15, 1.15):
         for dy in (-0.55, 0.55):
             b.box("table", "mh_wood", (wx + dx - 0.07, wy + dy - 0.07, 0), (wx + dx + 0.07, wy + dy + 0.07, 0.9), tile=1.3, skip="z- z+", cell=99)
-    b.xf = keep @ Matrix.Translation((wx - 0.25, wy - 0.05, 1.012)) @ Matrix.Rotation(math.radians(12), 4, "Z") @ Matrix.Rotation(math.radians(-9), 4, "X")
-    b.quad("blueprint", "mh_blueprint", (-0.6, -0.6, 0.0), (0.6, -0.6, 0.0), (0.6, 0.6, 0.0), (-0.6, 0.6, 0.0), cell=0.4)
+    b.xf = keep @ Matrix.Translation((wx - 0.2, wy + 0.25, 1.0)) @ Matrix.Rotation(math.radians(8), 4, "Z") @ Matrix.Rotation(math.radians(62), 4, "X")
+    b.box("drafting", "mh_wood", (-0.75, 0.0, -0.05), (0.75, 1.3, 0.0), tile=1.3, cell=0.5)
+    b.box("drafting", "mh_wood", (-0.75, 0.0, 0.0), (0.75, 0.05, 0.06), tile=1.3, cell=99)
+    b.quad("blueprint", "mh_blueprint", (-0.62, 0.08, 0.012), (0.62, 0.08, 0.012), (0.62, 1.24, 0.012), (-0.62, 1.24, 0.012), cell=0.4)
+    b.xf = keep
+    b.box("drafting", "mh_wood", (wx - 0.6, wy + 0.78, 1.0), (wx - 0.52, wy + 0.86, 2.1), tile=1.3, skip="z-", cell=99)
+    b.box("drafting", "mh_wood", (wx + 0.3, wy + 0.78, 1.0), (wx + 0.38, wy + 0.86, 2.1), tile=1.3, skip="z-", cell=99)
     b.xf = keep @ Matrix.Translation((wx + 0.85, wy + 0.2, 1.06)) @ Matrix.Rotation(math.radians(70), 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "X")
     b.tube("scrolls", "mh_blueprint", (0, 0, -0.4), 0.055, 0.055, 0.8, seg=8, caps="top bottom")
     b.tube("scrolls", "mh_pages", (0.13, 0.0, -0.3), 0.045, 0.045, 0.7, seg=8, caps="top bottom")
     b.xf = keep
-    b.candle("table.candle", (wx - 1.0, wy + 0.4, 1.0), lamp=110)
+    b.candle("table.candle", (wx - 1.0, wy + 0.4, 1.0), lamp=55)
     # --- the journal on its lectern
     lx, ly = 4.9, 5.9
     b.box("lectern", "mh_wood", (lx - 0.32, ly - 0.32, 0), (lx + 0.32, ly + 0.32, 0.12), tile=1.3, skip="z-")
@@ -343,7 +349,7 @@ def library():
     b.box("journal", "mh_velvet", (-0.38, -0.26, 0.0), (0.38, 0.26, 0.05), tile=0.6, cell=99)
     b.quad("journal.pages", "mh_pages", (-0.35, -0.23, 0.056), (0.35, -0.23, 0.056), (0.35, 0.23, 0.056), (-0.35, 0.23, 0.056), cell=0.3)
     b.xf = keep
-    b.candle("lectern.candle", (lx + 0.55, ly + 0.1, 0.0), height=1.35, lamp=90)
+    b.candle("lectern.candle", (lx + 0.55, ly + 0.1, 0.0), height=1.35, lamp=45)
     # --- the Keeper's seat and side table
     kx, ky = KEEPER
     b.tube("seat", "mh_wood", (kx, ky, 0), 0.5, 0.46, 0.34, seg=12, tile=1.2)
@@ -356,7 +362,7 @@ def library():
         b.xf = keep @ Matrix.Translation((sx - 0.1, sy + 0.08, 0.84 + k * 0.07)) @ Matrix.Rotation(rnd.uniform(-0.5, 0.5), 4, "Z")
         b.box("sidetable.books", ("mh_velvet", "mh_brass", "mh_pages")[k], (-w / 2, -d / 2, 0), (w / 2, d / 2, 0.065), tile=0.5, cell=99)
     b.xf = keep
-    b.candle("sidetable.candle", (sx + 0.24, sy - 0.16, 0.84), lamp=110)
+    b.candle("sidetable.candle", (sx + 0.24, sy - 0.16, 0.84), lamp=55)
     # --- the chandelier
     cx, cy, cz = 0.0, 4.6, 6.2
     b.ring("chandelier", "mh_iron", (cx, cy, cz), 1.45, 1.6, 0.1, seg=16, axis="z")
@@ -367,7 +373,7 @@ def library():
     for k in range(8):
         ang = k * math.pi / 4
         b.candle("chandelier.candles", (cx + 1.52 * math.cos(ang), cy + 1.52 * math.sin(ang), cz + 0.1), height=0.24)
-    b.lamp((cx, cy, cz - 0.4), (1.0, 0.74, 0.42), 4200, reach=16, size=1.2)
+    b.lamp((cx, cy, cz - 0.5), (1.0, 0.78, 0.5), 520, reach=13, size=1.2)
     # --- the moon orb on its pedestal
     ox, oy = -4.3, 10.6
     b.tube("pedestal", "mh_stone", (ox, oy, 0), 0.42, 0.3, 1.25, seg=10, tile=1.2, rings=2)
@@ -376,11 +382,11 @@ def library():
         b.xf = keep @ Matrix.Translation((ox, oy, 1.95)) @ Matrix.Rotation(math.radians(tilt), 4, "X") @ Matrix.Rotation(math.radians(tilt * 0.6), 4, "Y")
         b.ring("orb.rings", "mh_brass", (0, 0, -0.02), 0.7, 0.76, 0.04, seg=20, axis="z")
     b.xf = keep
-    b.lamp((ox, oy, 2.0), (0.3, 1.0, 0.9), 520, reach=9, size=0.5)
+    b.lamp((ox, oy, 2.0), (0.3, 1.0, 0.9), 200, reach=8, size=0.5)
     # --- candles and books that float
     for k in range(11):
         x, y, z = rnd.uniform(-5, 5), rnd.uniform(-1.5, 11), rnd.uniform(3.6, 6.6)
-        b.candle("floating.candles", (x, y, z), height=0.34, lamp=70 if k % 3 == 0 else 0)
+        b.candle("floating.candles", (x, y, z), height=0.34, lamp=35 if k % 3 == 0 else 0)
     for k in range(8):
         x, y, z = rnd.uniform(-4.6, 4.6), rnd.uniform(0, 11.5), rnd.uniform(2.6, 5.4)
         b.xf = keep @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(rnd.uniform(0, 6.3), 4, "Z") @ Matrix.Rotation(rnd.uniform(-0.6, 0.6), 4, "X")
@@ -400,55 +406,68 @@ def library():
         ang = k * 2 * math.pi / 3 + 0.3
         b.box("hearth.chains", "mh_iron", (hx + 0.84 * math.cos(ang) - 0.02, hy + 0.84 * math.sin(ang) - 0.02, hz),
               (hx + 0.84 * math.cos(ang) + 0.02, hy + 0.84 * math.sin(ang) + 0.02, H), tile=1.0, skip="z- z+", cell=99)
-    b.lamp((hx, hy, hz + 0.5), (1.0, 0.6, 0.3), 1600, reach=12, size=0.5)
+    b.lamp((hx, hy, hz + 0.5), (1.0, 0.62, 0.34), 240, reach=9, size=0.5)
     # --- light: the moon through the window, lanterns under the galleries
-    b.lamp((0, 15.6, 5.4), (0.5, 0.62, 1.0), 14000, reach=34, size=1.5)
-    b.lamp((0, 8.0, 7.6), (0.42, 0.5, 0.95), 5000, reach=22, size=1.0)
-    b.lamp((-1.0, -3.0, 5.0), (0.5, 0.5, 0.8), 2500, reach=20, size=1.0)
+    b.lamp((0, 17.4, 5.2), (0.5, 0.66, 1.0), 3200, reach=32, size=1.5)
+    for y in (11.0, 5.0, -1.0):
+        b.lamp((0, y, 8.2), (0.45, 0.56, 1.0), 800, reach=16, size=1.0)
     for x in (-6.6, 6.6):
         for y in (-0.5, 7.5):
-            b.lamp((x, y, 3.6), (1.0, 0.7, 0.4), 700, reach=9, size=0.3)
-            b.lamp((x, y, 7.2), (0.55, 0.6, 1.0), 500, reach=9, size=0.3)
-    scene = b.make((0.3, 0.3, 0.46))
+            b.lamp((x, y, 3.6), (1.0, 0.76, 0.5), 110, reach=7, size=0.3)
+            b.lamp((x, y, 7.2), (0.5, 0.6, 1.0), 110, reach=7, size=0.3)
+    scene = b.make((0.25, 0.29, 0.46))
     game_camera(scene)
     save("moon_library.blend")
 
 
+# The door's outline (x to the right, z up, metres from the threshold's middle): crooked and five-cornered like
+# the hall's own doors, leaning to fill the gap between its two neighbours.
+DOOR_OUTLINE = [(-1.02, 0.0), (1.12, 0.0), (1.36, 1.95), (0.5, 2.95), (-0.52, 2.95), (-1.22, 2.25)]
+LEAF_INSET = 0.8                       # the leaf is the outline drawn this much smaller about its middle
+
+
 def moon_door():
     b = Builder()
-    b.xf = Matrix.Translation(DOOR_AT) @ Matrix.Rotation(math.radians(DOOR_TURN), 4, "Z")
-    W, Hs, D = 0.78, 2.15, 0.34                                        # half width of the leaf, height to the arch's spring, depth
-    b.box("step", "mh_stone", (-1.5, -D - 0.5, -0.3), (1.5, 0.1, 0.1), tile=1.2, skip="z-", cell=0.6)
-    for s in (-1, 1):
-        x0, x1 = sorted((s * W, s * (W + 0.36)))
-        b.box("frame", "mh_stone", (x0, -D, 0.1), (x1, 0.1, Hs), tile=1.1, skip="z- z+", cell=0.5)
-        b.box("frame", "mh_stone", (x0 - 0.05, -D - 0.05, 0.1), (x1 + 0.05, 0.1, 0.34), tile=1.1, skip="z-", cell=99)
-    b.ring("arch", "mh_stone", (0, 0.1, Hs), W, W + 0.36, D + 0.1, seg=9, start=0.0, end=math.pi, tile=1.1)
-    b.box("keystone", "mh_stone", (-0.24, -D - 0.1, Hs + W - 0.04), (0.24, 0.1, Hs + W + 0.52), tile=0.9, cell=99)
-    b.quad("keystone.moon", "mh_moonglass", (-0.17, -D - 0.11, Hs + W + 0.07), (0.17, -D - 0.11, Hs + W + 0.07), (0.17, -D - 0.11, Hs + W + 0.41), (-0.17, -D - 0.11, Hs + W + 0.41), cell=99)
-    total = Hs + W - 0.1
-    b.quad("leaf", "mh_door", (-W, -0.1, 0.1), (W, -0.1, 0.1), (W, -0.1, Hs), (-W, -0.1, Hs), uv=(0, 0, 1, (Hs - 0.1) / total), cell=0.4)
-    seg = 10
-    for i in range(seg):                                              # the leaf's round top
-        a0, a1 = math.pi * i / seg, math.pi * (i + 1) / seg
-        p = b.part("leaf", "mh_door")
-        n = len(p["v"])
-        pts = [(0, 0), (W * math.cos(a0), W * math.sin(a0)), (W * math.cos(a1), W * math.sin(a1))]
-        p["v"].extend((b.xf @ Vector((u, -0.1, Hs + v)))[:] for u, v in pts)
-        p["uv"].extend((0.5 + 0.5 * u / W, (Hs - 0.1 + v) / total) for u, v in pts)
-        p["f"].append((n, n + 1, n + 2))
-    # a lantern on an iron arm to the right of the arch
-    b.box("lantern.arm", "mh_iron", (W + 0.36, -D - 0.02, 2.0), (W + 0.4, -D + 0.02, 2.05), tile=0.5, cell=99)
-    b.box("lantern.arm", "mh_iron", (W + 0.38, -D - 0.5, 2.03), (W + 0.42, -D + 0.02, 2.07), tile=0.5, cell=99)
-    lx, ly, lz = W + 0.4, -D - 0.45, 1.62
-    b.box("lantern", "mh_iron", (lx - 0.11, ly - 0.11, lz + 0.36), (lx + 0.11, ly + 0.11, lz + 0.42), tile=0.5, cell=99)
-    b.box("lantern", "mh_iron", (lx - 0.1, ly - 0.1, lz - 0.04), (lx + 0.1, ly + 0.1, lz), tile=0.5, cell=99)
-    for dx in (-0.09, 0.09):
-        for dy in (-0.09, 0.09):
-            b.box("lantern", "mh_iron", (lx + dx - 0.012, ly + dy - 0.012, lz), (lx + dx + 0.012, ly + dy + 0.012, lz + 0.36), tile=0.5, skip="z- z+", cell=99)
-    b.candle("lantern.candle", (lx, ly, lz), height=0.08, lamp=45)
-    b.lamp((0, -1.6, 2.3), (0.6, 0.66, 1.0), 260, reach=6, size=0.6)            # moonlight on the door
-    scene = b.make((0.42, 0.4, 0.46))
+    b.xf = Matrix.Translation(DOOR_AT) @ Matrix.Rotation(math.radians(DOOR_TURN), 4, "Z") @ Matrix.Scale(DOOR_SCALE, 4)
+    out = DOOR_OUTLINE
+    mx, mz = sum(q[0] for q in out) / len(out), sum(q[1] for q in out) / len(out) - 0.25
+    leaf = [(mx + (x - mx) * LEAF_INSET, max(0.06, mz + (z - mz) * LEAF_INSET)) for x, z in out]
+    print("the leaf's hinge (rooms.json, \"door\"): %s" % [round(v, 3) for v in (b.xf @ Vector((leaf[0][0], -0.06, 0)))])
+    n = len(out)
+    front, back = -0.2, 0.12                                           # the frame stands this far out of the wall
+
+    def fan(obj, mat, pts, y, box):
+        """A flat many-cornered face at depth y, its picture stretched over `box` (x0, z0, x1, z1)."""
+        cx, cz = sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)
+        uv = lambda x, z: ((x - box[0]) / (box[2] - box[0]), (z - box[1]) / (box[3] - box[1]))
+        part = b.part(obj, mat)
+        for i in range(len(pts)):
+            (x0, z0), (x1, z1) = pts[i], pts[(i + 1) % len(pts)]
+            k = len(part["v"])
+            part["v"].extend((b.xf @ Vector(q))[:] for q in ((cx, y, cz), (x0, y, z0), (x1, y, z1)))
+            part["uv"].extend((uv(cx, cz), uv(x0, z0), uv(x1, z1)))
+            part["f"].append((k, k + 1, k + 2))
+
+    for i in range(n):                                                 # the frame: a band of dark wood around the leaf
+        (x0, z0), (x1, z1) = out[i], out[(i + 1) % n]
+        (u0, w0), (u1, w1) = leaf[i], leaf[(i + 1) % n]
+        if i == 0:
+            continue                                                   # no threshold beam: the leaf reaches the floor
+        b.quad("frame", "mh_frame", (u0, front, w0), (x0, front, z0), (x1, front, z1), (u1, front, w1), tile=0.9, cell=0.5)
+        b.quad("frame", "mh_frame", (x0, front, z0), (x0, back, z0), (x1, back, z1), (x1, front, z1), tile=0.9, cell=0.5)        # outer side
+        b.quad("frame", "mh_frame", (u0, -0.04, w0), (u0, front, w0), (u1, front, w1), (u1, -0.04, w1), tile=0.9, cell=0.5)      # inner side
+    xs, zs = [q[0] for q in leaf], [q[1] for q in leaf]
+    box = (min(xs), min(zs), max(xs), max(zs))
+    fan("leaf", "mh_door", leaf, -0.06, box)
+    fan("beyond", "mh_ceiling", leaf, 0.02, (box[0], box[1], box[0] + 2.4, box[1] + 2.4))   # the night of the room beyond
+    # the moon over the door, on a little board hung from the frame's top
+    top = max(q[1] for q in out)
+    b.box("sign", "mh_frame", (-0.36, front - 0.06, top - 0.05), (0.06, front, top + 0.37), tile=0.6, cell=99)
+    b.quad("sign.moon", "mh_moonglass", (-0.32, front - 0.07, top - 0.01), (0.02, front - 0.07, top - 0.01), (0.02, front - 0.07, top + 0.33), (-0.32, front - 0.07, top + 0.33), cell=99)
+    b.box("step", "mh_stone", (-1.2, front - 0.35, -0.3), (1.22, back, 0.05), tile=1.2, skip="z-", cell=0.6)
+    b.lamp((0.2, -1.9, 2.3), (1.0, 0.92, 0.8), 170, reach=6, size=0.6)            # the hall's own light on the door
+    b.lamp((-0.1, -0.7, 2.6), (0.6, 0.7, 1.0), 40, reach=3, size=0.2)             # the sign's glow
+    scene = b.make((0.42, 0.39, 0.38))
     save("moon_door.blend")
 
 

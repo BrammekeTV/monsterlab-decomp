@@ -12,8 +12,10 @@
 //               f32 diffuse; u32 unused}
 //   data     dataSize bytes: `offset` and `list` are offsets in it, multiples of 32
 // flags: 1 = the level's own scenery (every item of that zone without a skeleton) is not drawn.
-// pass: 1 solid, 3 see-through (blended, sorted). diffuse: how much of the level's lights the surface takes (0.8 is
-// what the levels use). A display list is whole: it sets its vertex format itself and names no array.
+// pass: 1 solid, 3 see-through (blended, sorted). A vertex colour is the light baked for it: 128 shows the picture as
+// it is, 255 twice as bright. diffuse 0: nothing else lights the object. diffuse > 0: the level's own lights fall on
+// it too, and the game multiplies all of its light by this (0.8 is what the levels use).
+// A display list is whole: it sets its vertex format itself and names no array.
 #ifndef PORT_MODMODELS_H
 #define PORT_MODMODELS_H
 
@@ -31,12 +33,16 @@ struct PortMlmObject { char name[32]; s32 texture; u32 pass; f32 centre[3], radi
 const char* PortMlmCheck(const u8* file, u32 size);
 
 // The game read zone `zone` of the level (or room) `level` to use it at `place`: what was made for that memory before
-// is freed, and the enabled mods' models for it are loaded. They are linked in when the level first draws.
+// is freed, and the enabled mods' models for it are loaded (none with `level` NULL). They join the level when it
+// first draws.
 void PortModModelsApply(const char* level, int zone, u8* place, u32 size);
 // From the item draws (PortModLevelHidden): non-zero when `item` is scenery that a model file replaces.
 int  PortModModelsItem(const u8* item);
 // The level queues `item` to be drawn (fn_80171228): waiting models go on its list.
 extern "C" void PortModModelsQueued(const u8* item);
+// Turns the objects whose name begins with `name` by `degrees` about the upright line through `hinge` (a door's
+// leaf; 0 puts them back). How many were turned.
+int  PortModModelsTurn(const char* name, const f32* hinge, f32 degrees);
 // An address of the port's own heap as a display list or a picture names it, or NULL.
 u8*  PortModModelsHostPtr(u32 phys);
 int  PortSelfTestModModels(void);

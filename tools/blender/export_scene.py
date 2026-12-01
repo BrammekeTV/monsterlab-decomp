@@ -11,14 +11,17 @@ Materials: one drawn object per mesh object and material.
              (the PNG itself is given to tools/mlm.py), so name images as their files
   see-through  Blend Mode other than Opaque: drawn after the solid things, blended by the picture's alpha
   custom properties of the material (Material tab > Custom Properties):
-    ml_glow     a number: the surface is not lit but shown at this brightness (1 = the picture as it is, up to 2)
-    ml_diffuse  how much of the level's own moving lights it takes (default 0.5; 0.8 is what the game's levels use)
+    ml_glow     a number: the surface is not lit by the lamps but shown at this brightness (1 = the picture as it is,
+                up to 2: brighter than the picture, for flames and windows)
+    ml_diffuse  above 0 the level's own lights (the game's, which move and flicker) fall on the surface as well, and
+                the game multiplies all its light by this number (0.8 is what the game's levels use). Default 0:
+                the baked light alone, so the room looks as it does in Blender's lamps
     ml_texture  the picture's name, if it is not to come from a node
 
 Light is baked into the vertex colours (the game adds them as the ambient light of a surface; a level's own
 lights come on top). Unless --no-bake:
   every Point, Spot, Sun and Area lamp of the scene lights the vertices: colour x power / 100 W, falling off as
-  1 / (1 + d x d) (a 100 W lamp gives full brightness at arm's length), with soft shadows (--shadow-rays) and a
+  1 / (1 + d x d) (a 200 W lamp shows a surface one metre away as its picture is; light can make it up to twice as bright), with soft shadows (--shadow-rays) and a
   lamp's own custom property ml_reach (metres after which it fades out, default 14);
   the world's colour x strength is the ambient light (or --ambient R,G,B), dimmed in corners (--ao-rays);
   a colour attribute called "Col" multiplies the result (paint dirt and stains there).
@@ -51,7 +54,7 @@ def arguments():
 
 
 def material_info(mat):
-    info = {"texture": "", "pass": 1, "diffuse": 0.5, "glow": None}
+    info = {"texture": "", "pass": 1, "diffuse": 0.0, "glow": None}
     if mat is None:
         return info
     if mat.use_nodes and mat.node_tree:
@@ -63,7 +66,7 @@ def material_info(mat):
     info["texture"] = mat.get("ml_texture", info["texture"])
     if mat.blend_method != "OPAQUE":
         info["pass"] = 3
-    info["diffuse"] = float(mat.get("ml_diffuse", 0.5))
+    info["diffuse"] = float(mat.get("ml_diffuse", 0.0))
     if "ml_glow" in mat:
         info["glow"] = float(mat["ml_glow"])
         info["diffuse"] = 0.0
@@ -213,7 +216,8 @@ def main():
     count = 0
     for (name, mat, rows), light in zip(groups, lights):
         info = material_info(mat)
-        rgb = np.clip(light * rows[:, 8:11] * 128.0, 0, 255)            # 128 is "the picture as it is" in the game
+        scale = 128.0 / (2.0 * info["diffuse"]) if info["diffuse"] > 0 else 128.0   # 128 shows the picture as it is
+        rgb = np.clip(light * rows[:, 8:11] * scale, 0, 255)
         rgba = np.concatenate([rgb, np.clip(rows[:, 11:12] * 255.0, 0, 255)], 1)
         centres = rows[:, :3].reshape(-1, 3, 3).mean(1)
         cells = np.floor(centres / a.cell).astype(int) if a.cell > 0 else np.zeros_like(centres, int)

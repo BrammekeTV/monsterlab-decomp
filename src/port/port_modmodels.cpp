@@ -7,7 +7,7 @@
 //   mesh                the template's header with our bounding sphere (+0x20, radius +0x2C), box (+0x30), light point
 //                       (+0x48), scale 1 (+0x54) and one part {material, batch} (+0x6C, +0x70)
 //   batch               +0x18 the distance to the display list, +0x24 its size (fn_801873C0)
-//   material, record    type 0 (fn_80176E20): lit by the item's lights, one picture
+//   material, record    type 0 (fn_80176E20), one picture: shown with the baked light alone, or lit by the item's lights too
 //   texture header      as the loader leaves one (fn_80177748 reads it): sizes, format, level count, pixel data
 // The item is put on the template's list (fn_80184314), so the level's own cull, light pick and draw take it.
 //
@@ -19,6 +19,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <ctype.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <string>
@@ -46,7 +47,7 @@ struct Loaded {
     u8  hide, linked;
     u32 others;                   // items of the zone queued from another list since one of ours last was
 };
-enum { ITEM = 0, MATRIX = 0xC8, MESH = 0x128, BATCH = 0x1A8, MATERIAL = 0x1E8, RECORD = 0x278, STRIDE = 0x2E0 };
+enum { ITEM = 0, MATRIX = 0xC8, MESH = 0x128, BATCH = 0x1A8, MATERIAL = 0x1E8, RECORD = 0x278, NAME = 0x2E0, STRIDE = 0x300 };
 enum { TEX_HEAD = 0x60 };
 }
 PORT_SAVED_BEGIN
@@ -116,8 +117,9 @@ bool Build(Loaded& l, const u8* file, const char* mod, const char* name) {
         material[0xD] = (u8)d.pass; material[0xF] = 1;
         if (d.texture >= 0) *(u8**)(material + 0x1C) = b + texAt + (u32)d.texture * TEX_HEAD;
         memcpy(material + 0x80, d.name, 15);
+        memcpy(o + NAME, d.name, 31);
         *(u8**)record = material;
-        record[4] = 1; record[7] = 1;                                     // lit, no shine
+        record[4] = d.diffuse > 0; record[7] = 1;                         // only the baked light, or the level's lights too; no shine
         PutF(record + 0x14, 1);
         for (int k = 0; k < 3; k++) PutF(record + 0x18 + k * 4, d.diffuse);
         PutF(record + 0x24, 1); PutF(record + 0x34, 1);
@@ -174,7 +176,7 @@ void Link(Loaded& l, const u8* tmpl) {
         *(u8**)(item + 4) = item + MATRIX;
         PutF(item + 8, 1);
         *(u8**)(item + 0x10) = item + MESH;
-        PutF(item + 0x58, 1);
+        for (int k = 0; k < 4; k++) PutF(item + 0x4C + k * 4, 1);   // the item's own tint (the template's may be coloured)
         memset(item + 0xB0, 0, 8);
         *(u32*)(item + 0xC) = 0;                              // its sphere is made again
         memset(item + 0x30, 0, 8);                            // no question to ask before it is drawn
@@ -229,7 +231,7 @@ u8* PortModModelsHostPtr(u32 phys) {
 void PortModModelsApply(const char* level, int zone, u8* place, u32 size) {
     for (Loaded& l : sLoaded)
         if (l.zone && place < l.zone + l.zoneSize && l.zone < place + size) Free(l);
-    if (gPortOptions.noMods) return;
+    if (!level || gPortOptions.noMods) return;
     for (int i = 0; i < gPortModCount; i++) {
         const PortMod* m = &gPortMods[i];
         if (!m->enabled || !m->present) continue;
@@ -284,6 +286,25 @@ extern "C" void PortModModelsQueued(const u8* item) {
         // while this one draws the level.
         if (!ours || ++l.others > 2000) Link(l, item);
     }
+}
+
+int PortModModelsTurn(const char* name, const f32* hinge, f32 degrees) {
+    const size_t n = strlen(name);
+    const f32 a = degrees * 3.14159265f / 180.0f, c = cosf(a), s = sinf(a);
+    int turned = 0;
+    for (Loaded& l : sLoaded) {
+        if (!l.zone) continue;
+        for (u32 i = 0; i < l.objects; i++) {
+            u8* item = l.items + i * l.stride;
+            if (strncmp((const char*)item + NAME, name, n)) continue;
+            // The images of the x, y and z axes, then where the origin goes: a turn about the upright line through the hinge.
+            const f32 m[12] = {c, s, 0, -s, c, 0, 0, 0, 1, hinge[0] - (c * hinge[0] - s * hinge[1]), hinge[1] - (s * hinge[0] + c * hinge[1]), 0};
+            memcpy(item + MATRIX, m, sizeof(m));
+            *(u32*)(item + 0xC) &= ~8u;                           // its sphere is found again
+            turned++;
+        }
+    }
+    return turned;
 }
 
 int PortSelfTestModModels(void) {

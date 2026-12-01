@@ -97,9 +97,11 @@ def texture(path):
     return fmt, img.size[0], img.size[1], levels, out
 
 
-def display_list(pos, nrm, col, uv):
-    """A whole list for one object: its vertex format, then its triangles."""
-    out = struct.pack(">BBI", 8, 0x50, VCD_LO) + struct.pack(">BBI", 8, 0x60, VCD_HI) + struct.pack(">BBI", 8, 0x70 + VAT, VAT_A)
+def display_list(pos, nrm, col, uv, baked_only=True):
+    """A whole list for one object: its vertex format, then its triangles. baked_only: the material colour is set to
+    white first (XF 0x100C), where the game has put the colour of the level's lights at the object."""
+    out = struct.pack(">BHHI", 0x10, 0, 0x100C, 0xFFFFFFFF) if baked_only else b""
+    out += struct.pack(">BBI", 8, 0x50, VCD_LO) + struct.pack(">BBI", 8, 0x60, VCD_HI) + struct.pack(">BBI", 8, 0x70 + VAT, VAT_A)
     v = np.zeros(len(pos), dtype=[("p", ">f4", 3), ("n", ">f4", 3), ("c", "u1", 4), ("t", ">f4", 2)])
     v["p"], v["n"], v["c"], v["t"] = pos, nrm, col, uv
     for i in range(0, len(v), MAX_DRAW):
@@ -133,10 +135,10 @@ def pack(scene, textures_dir, zone=1, hide_scenery=False, flip=False, log=print)
         p = pos[order]
         centre = (p.min(0) + p.max(0)) / 2
         radius = float(np.sqrt(((p - centre) ** 2).sum(1).max())) + 0.01
-        dl = display_list(p, nrm[order], col[order], uv[order])
+        dl = display_list(p, nrm[order], col[order], uv[order], float(o.get("diffuse", 0.0)) <= 0)
         obj_rows.append(struct.pack("<32siI4fIIIIfI", o["name"].encode()[:31], tex_index.get(o.get("texture") or "", -1),
                                     int(o.get("pass", 1)), centre[0], centre[1], centre[2], radius, len(data), len(dl), n, n // 3,
-                                    float(o.get("diffuse", 0.8)), 0))
+                                    float(o.get("diffuse", 0.0)), 0))
         data += dl
         triangles += n // 3
     head = b"MLM1" + struct.pack("<6I", VERSION, zone, HIDE_SCENERY if hide_scenery else 0, len(tex_rows), len(obj_rows), len(data))

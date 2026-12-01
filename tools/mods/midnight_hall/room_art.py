@@ -128,7 +128,7 @@ def night(size=512, seed=61, moon=True):
     """A night sky; with the moon it is the great window, without it the painted ceiling."""
     y, x = np.mgrid[0:size, 0:size] / size
     n = noise(size, size, 4, 5, seed)
-    c = ramp(np.clip(0.25 + 0.5 * n + 0.25 * (1 - y), 0, 1), [(0, (8, 8, 28)), (0.5, (22, 26, 70)), (0.8, (52, 44, 110)), (1, (96, 70, 140))])
+    c = ramp(np.clip(0.25 + 0.5 * n + 0.25 * (1 - y), 0, 1), [(0, (6, 10, 34)), (0.5, (16, 32, 84)), (0.8, (36, 58, 128)), (1, (70, 96, 170))])
     out = img(c)
     d = ImageDraw.Draw(out)
     rng = np.random.default_rng(seed + 1)
@@ -149,7 +149,7 @@ def night(size=512, seed=61, moon=True):
     glow = Image.new("RGB", (size, size), (0, 0, 0))
     g = ImageDraw.Draw(glow)
     cx, cy, r = size * 0.5, size * 0.46, size * 0.27
-    g.ellipse([cx - r * 1.5, cy - r * 1.5, cx + r * 1.5, cy + r * 1.5], fill=(60, 80, 150))
+    g.ellipse([cx - r * 1.5, cy - r * 1.5, cx + r * 1.5, cy + r * 1.5], fill=(40, 70, 150))
     glow = glow.filter(ImageFilter.GaussianBlur(size * 0.07))
     out = Image.fromarray(np.clip(np.asarray(out).astype(int) + np.asarray(glow), 0, 255).astype(np.uint8))
     yy, xx = np.mgrid[0:size, 0:size]
@@ -275,25 +275,32 @@ def cobweb(size=128):
     return out
 
 
-def door(w=256, h=512):
-    """The door to the Moon Library: indigo planks, iron bands with studs, a crescent of pale inlay."""
-    planks = np.asarray(wood(512, tint=(64, 58, 128), seed=121, planks=5).resize((w, h), Image.LANCZOS)).astype(float)
-    y, x = np.mgrid[0:h, 0:w]
-    planks *= (0.75 + 0.35 * (1 - y / h))[..., None]                    # darker toward the floor
+def door(size=256):
+    """The door to the Moon Library, in the manner of the Grand Hall's doors: chunky painted planks in one strong
+    colour (indigo), a raised panel that follows the door's crooked outline, a round moon window and a brass plate."""
+    planks = np.asarray(wood(size, tint=(74, 66, 150), seed=121, planks=4)).astype(float)
+    y, x = np.mgrid[0:size, 0:size]
+    planks *= (0.8 + 0.3 * (1 - y / size))[..., None]                   # darker toward the floor
     out = img(planks)
     d = ImageDraw.Draw(out)
-    iron, rivet = (44, 44, 58), (150, 150, 170)
-    for by in (70, 250, 430):
-        d.rectangle([0, by, w, by + 26], fill=iron)
-        d.line([0, by, w, by], fill=(84, 84, 104), width=2)
-        for bx in range(18, w, 44):
-            d.ellipse([bx - 5, by + 8, bx + 5, by + 18], fill=rivet)
-    cx, cy, r = w // 2, 165, 46
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(236, 230, 190))
-    d.ellipse([cx - r + 24, cy - r - 6, cx + r + 24, cy + r - 6], fill=tuple(int(v) for v in planks[cy, cx]))
-    for sx, sy in ((cx + 34, cy - 30), (cx + 50, cy + 8), (cx + 26, cy + 34)):
-        d.polygon([(sx, sy - 6), (sx + 2, sy - 2), (sx + 6, sy), (sx + 2, sy + 2), (sx, sy + 6), (sx - 2, sy + 2), (sx - 6, sy), (sx - 2, sy - 2)], fill=(236, 230, 190))
-    d.ellipse([w - 54, 300, w - 26, 328], outline=(200, 170, 90), width=5)   # the ring to pull
+    dark, light, brass = (38, 34, 86), (120, 112, 200), (214, 176, 96)
+    s = size / 256.0
+    panel = [(48, 236), (214, 236), (196, 112), (150, 40), (104, 40), (62, 96)]
+    d.line([(px * s, py * s) for px, py in panel + panel[:1]], fill=dark, width=int(7 * s))
+    d.line([((px + 3) * s, (py + 3) * s) for px, py in panel + panel[:1]], fill=light, width=int(2 * s))
+    cx, cy, r = 128 * s, 104 * s, 36 * s                               # the moon window
+    d.ellipse([cx - r - 7 * s, cy - r - 7 * s, cx + r + 7 * s, cy + r + 7 * s], fill=brass)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(18, 24, 72))
+    d.ellipse([cx - r * 0.72, cy - r * 0.78, cx + r * 0.62, cy + r * 0.6], fill=(246, 242, 206))
+    d.ellipse([cx - r * 0.3, cy - r * 0.95, cx + r * 0.95, cy + r * 0.35], fill=(18, 24, 72))
+    for k in range(4):                                                 # rivets on the window's ring
+        ang = k * math.pi / 2 + math.pi / 4
+        px, py = cx + math.cos(ang) * (r + 3.5 * s), cy + math.sin(ang) * (r + 3.5 * s)
+        d.ellipse([px - 3 * s, py - 3 * s, px + 3 * s, py + 3 * s], fill=(120, 96, 50))
+    d.rectangle([84 * s, 176 * s, 172 * s, 206 * s], fill=dark, outline=light)   # a vent of slats, as the green door has
+    for k in range(4):
+        d.rectangle([(92 + k * 19) * s, 181 * s, (104 + k * 19) * s, 201 * s], fill=(96, 88, 176))
+    d.ellipse([196 * s, 150 * s, 216 * s, 170 * s], outline=brass, width=int(4 * s))   # the ring to pull
     return out
 
 
@@ -313,6 +320,7 @@ PICTURES = {
     "mh_iron": lambda: metal(128, (70, 70, 88), 83), "mh_blueprint": blueprint, "mh_pages": pages, "mh_flame": flame,
     "mh_orb": orb, "mh_cobweb": cobweb, "mh_door": door, "mh_moonglass": moonglass,
     "mh_wax": lambda: img(shade((232, 222, 190), 0.85 + 0.3 * noise(32, 32, 4, 3, 131))),
+    "mh_frame": lambda: wood(128, tint=(84, 52, 36), seed=141, planks=2),
     "mh_velvet": lambda: img(shade((96, 40, 120), 0.7 + 0.6 * noise(64, 64, 8, 4, 133))),
 }
 

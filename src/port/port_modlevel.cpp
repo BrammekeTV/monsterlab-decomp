@@ -300,6 +300,7 @@ extern "C" u8* PortModLevelCopy(const u8* item, int* n) {
 void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place) {
     for (Op& o : sOps)                                       // what was in this memory is gone
         if (o.zone && place < o.zone + o.size && o.zone < place + size) o.zone = NULL;
+    PortModModelsApply(NULL, zone, place, size);             // the models made for this memory go, whatever comes
     if (gPortOptions.noMods) return;
     std::string base = name;
     const size_t slash = base.find_last_of("/\\");
