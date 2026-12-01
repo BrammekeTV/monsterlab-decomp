@@ -67,56 +67,8 @@ def sky(size=512):
     return img
 
 
-def portrait_back(w, h, seed):
-    t = noise(h, w, 4, 4, seed)
-    return image(ramp(t, [(0.2, (10, 12, 20)), (0.8, (38, 34, 62))]))
-
-
-def painting_ghost(w=128, h=256):
-    img = portrait_back(w, h, 21)
-    body = [(30, 215), (34, 120), (42, 70), (64, 52), (86, 70), (94, 120), (98, 215), (86, 196), (74, 222), (64, 198), (52, 222), (42, 196)]
-    img = glow(img, lambda d: d.polygon(body, fill=255), (50, 150, 110), 9)
-    d = ImageDraw.Draw(img)
-    d.polygon(body, fill=(178, 232, 208))
-    for x in (50, 78):
-        d.ellipse((x - 8, 92, x + 8, 116), fill=(20, 24, 40))
-    d.ellipse((54, 130, 74, 162), fill=(20, 24, 40))
-    return img
-
-
-def painting_jar(w=128, h=256):
-    """A specimen jar with something that looks back."""
-    img = portrait_back(w, h, 33)
-    img = glow(img, lambda d: d.ellipse((20, 60, 108, 220), fill=220), (40, 140, 60), 14)
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((28, 62, 100, 214), 22, fill=(52, 118, 84), outline=(190, 225, 200), width=3)
-    d.rectangle((38, 42, 90, 66), fill=(106, 84, 62), outline=(168, 140, 100), width=2)
-    d.ellipse((42, 104, 86, 150), fill=(232, 230, 210))
-    d.ellipse((54, 116, 74, 140), fill=(170, 60, 190))
-    d.ellipse((60, 122, 68, 136), fill=(14, 8, 20))
-    for x in (50, 64, 78):
-        d.line([(x, 150), (x - 6, 170), (x + 4, 186), (x - 2, 200)], fill=(168, 210, 170), width=4)
-    d.line([(36, 80), (36, 196)], fill=(150, 205, 175), width=3)
-    return img
-
-
-def painting_moon(w=128, h=256):
-    """The castle's tower against the moon."""
-    img = portrait_back(w, h, 47)
-    img = glow(img, lambda d: d.ellipse((26, 36, 102, 112), fill=255), (80, 110, 130), 12)
-    d = ImageDraw.Draw(img)
-    d.ellipse((32, 42, 96, 106), fill=(226, 240, 214))
-    d.polygon([(40, 256), (48, 130), (36, 130), (64, 78), (92, 130), (80, 130), (88, 256)], fill=(8, 6, 16))
-    d.polygon([(0, 256), (0, 196), (44, 214), (84, 206), (128, 182), (128, 256)], fill=(6, 5, 12))
-    for x, y in ((58, 150), (70, 150), (64, 190)):
-        d.rectangle((x - 3, y - 6, x + 3, y + 6), fill=(150, 255, 160))
-    for x, y in ((20, 60), (104, 30), (108, 96)):
-        d.line([(x - 9, y - 3), (x - 4, y + 2), (x, y - 1), (x + 4, y + 2), (x + 9, y - 3)], fill=(8, 6, 16), width=3)
-    return img
-
-
 def banner(size=512):
-    """The hall's tapestry: the night shift's own banner, a flask under a crescent."""
+    """The library's tapestry: the night shift's own banner, a flask under a crescent."""
     weave = noise(size, size, 64, 2, 71)
     a = ramp(weave, [(0.2, (46, 20, 70)), (0.8, (72, 34, 104))])
     a[:, ::8] *= 0.88
@@ -189,31 +141,6 @@ def crescent(img, x, y, r, back, halo=(70, 100, 170)):
     d = ImageDraw.Draw(img)
     d.ellipse((x - r, y - r, x + r, y + r), fill=(224, 232, 244))
     d.ellipse((x - r * 0.35, y - r * 1.12, x + r * 1.45, y + r * 0.68), fill=back)
-    return img
-
-
-def moon_door(size=256):
-    """The door to the Moon Library (the picture of the Grand Hall's third door, which the mod moves): midnight blue
-    planks, a silver arch and a crescent. The left edge holds the metal of the hinges."""
-    grain = noise(size, size, 4, 5, 101)
-    a = ramp(noise(size, size, 3, 3, 103) * 0.4 + grain * 0.6, [(0.2, (16, 22, 52)), (0.8, (44, 62, 118))])
-    a[:, ::size // 12] *= 0.55
-    img = image(a)
-    d = ImageDraw.Draw(img)
-    s = size / 128.0
-    P = lambda pts: [(x * s, y * s) for x, y in pts]
-    silver = (170, 186, 214)
-    arch = P([(30, 124), (30, 40), (66, 6), (104, 40), (104, 124)])
-    d.line(arch, fill=silver, width=int(5 * s), joint="curve")
-    d.line(P([(40, 120), (40, 46), (66, 22), (94, 46), (94, 120)]), fill=(104, 122, 170), width=int(2 * s))
-    img = crescent(img, 67 * s, 66 * s, 20 * s, (28, 40, 84))
-    d = ImageDraw.Draw(img)
-    stars(d, np.random.default_rng(7), size, size, 40)
-    for y in (96, 110):
-        d.line(P([(44, y), (90, y)]), fill=(104, 122, 170), width=int(3 * s))
-    for top, bottom in ((2, 22), (30, 86), (92, 112)):
-        d.rectangle(P([(0, top), (24, bottom)]), fill=(138, 152, 186), outline=(66, 76, 108), width=int(2 * s))
-        d.ellipse(P([(6, (top + bottom) / 2 - 4), (14, (top + bottom) / 2 + 4)]), fill=(216, 226, 246))
     return img
 
 
@@ -299,31 +226,21 @@ def crate(size=256):
     return img
 
 
-# Texture name in the game's data -> picture: the mod's textures/ folder holds one PNG per name.
-TEXTURES = {
-    "make32_Castle_sky": sky,
-    "painting_01": painting_ghost,
-    "painting_02": painting_jar,
-    "painting_03": painting_moon,
-    "tapestry_01": banner,
-    "door_atrium_library": moon_door,
-}
-# Pictures that apply only while the player is in the Moon Library (rooms/moon_library/textures/).
+# Texture name in the game's data -> picture. All of them apply only while the player is in the Moon Library
+# (rooms/moon_library/textures/): the rest of the castle keeps its own pictures.
 ROOM_TEXTURES = {
     "make32_Castle_sky": sky,
     "library_drapes_01": drapes,
     "library_tablecloth_01": blueprint,
     "velvet_carpet_red": carpet,
     "velvet_carpet_red_02": lambda: carpet(seed=151),
+    "tapestry_01": banner,
     "crate": crate,
 }
 
 
 def write(out):
-    """The mod's textures and icons into `out`/textures and `out`/icons (the part's model key names the icons)."""
-    os.makedirs(os.path.join(out, "textures"), exist_ok=True)
-    for name, draw in TEXTURES.items():
-        draw().save(os.path.join(out, "textures", name + ".png"))
+    """The room's textures into `out`/rooms/moon_library/textures."""
     folder = os.path.join(out, "rooms", "moon_library", "textures")
     os.makedirs(folder, exist_ok=True)
     for name, draw in ROOM_TEXTURES.items():

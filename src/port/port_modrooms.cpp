@@ -1,8 +1,8 @@
 // PC port: mod rooms and hotspots (include/port/port_modrooms.h).
 //
 // A mod room is a level of the disc entered under a name of its own: the hotspot that leads to it sends the game
-// flow signal of a castle door (so the game's own transition, loading and way back run), and from the moment the
-// pointer is on the hotspot the base level's zones are read with the room's level file instead of the base's.
+// flow signal of a castle door (so the game's own transition, loading and way back run), and from the click on the
+// hotspot the base level's zones are read with the room's level file instead of the base's.
 #ifdef _WIN32
 #include <windows.h>
 #include <math.h>
@@ -21,12 +21,12 @@ extern "C++" StringTable* gStringTable;                    // 0x805FB910: string
 extern "C" {
 extern u8  gLevelFlags[];                                  // 0x80369D60: 0x20 bytes per level, its name's pointer at +0
 extern u8  lbl_803C4298[];                                 // 0x803C4298: the current level's number at +0x1C
+extern u8  gIdPool[];                                      // 0x8048A8F0: the loader; eight preload requests
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 void fn_8016F854(f32* out, void* view, void* pos);         // 0x8016F854: a point on the screen, as ratios
-u32  StringHash(const char* s);                            // 0x801EB704
-void PreloadLevel(u32 a0);                                 // the game's script functions (include/game/script_callbacks.h,
-u32  WasButtonPressed(u32 a0);                             // which cannot be included beside windows.h)
+u32  WasButtonPressed(u32 a0);                             // the game's script functions (include/game/script_callbacks.h,
+                                                           // which cannot be included beside windows.h)
 void PlayGlobalGroupSound_NoLoad(u32 a3);
 void UIElement_PlayUIAnim(u32 a0, u32 a1);
 void UIText_SetString_TextID(u32 a0, u32 a1);
@@ -39,12 +39,16 @@ namespace {
 const u32 kTooltip = 0x9C1EBBB8, kShow = 0x044B6761, kHide = 0x7B1A2B22, kTitle = 0x640078E4, kTitleOut = 0xD1EEA179;
 const u32 kSoundOver = 0xA240B2C1, kSoundOff = 0x5D439FC8, kSoundClick = 0x033D9383;
 const int kLeaveFrames = 24;          // the title and the click sound play before the game flow signal
+const int kArriveFrames = 1800;       // a door the game flow does not follow is given up after these
 const int kMaxSlots = 64;             // texts of hotspots and rooms
 
 // Kept with a savestate: where the player is, what they point at, and the borrowed text slots.
 struct Saved {
-    char mod[64], pending[48], active[48];     // pending: pointed at or on the way; active: the player is in it
-    char base[48];                             // of pending or active
+    char mod[64], pending[48], active[48];     // pending: clicked, on the way; active: the player is in it
+    char base[48];                             // of pending
+    char activeBase[48];                       // of active: pointing at another door does not change it
+    int  going;                                // pending's door was clicked: frames left to get there
+    char from[48];                             // the level pending was clicked in
     int  hover;                                // 1 + the hotspot the pointer is on
     int  leaving;                              // frames until the signal, 0: not leaving
     u32  signal;
@@ -228,8 +232,18 @@ void Unhover(void) {
     if (!sS.leaving) {
         UIElement_PlayUIAnim(kTooltip, kHide);
         PlayGlobalGroupSound_NoLoad(kSoundOff);
-        sS.pending[0] = 0;
     }
+}
+
+// A level is about to be entered as a room: its zones must be read now, with the room's edits. The level start takes
+// what a door preloaded instead (SirFinishLoad's requests: size at +0x46C, the .sir's name at +0x22C), so the
+// requests for it are forgotten, as the loader forgets all of them when it starts over. The mod's own door does not
+// preload: the game keeps only eight requests and a level preloaded again and again fills them with stale ones.
+void ForgetPreload(const char* base) {
+    char sir[64];
+    snprintf(sir, sizeof(sir), "%s.sir", base);
+    for (int i = 0; i < 8; i++)
+        if (!_strnicmp((const char*)gIdPool + 0x22C + i * 0x40, sir, 0x40)) *(s32*)(gIdPool + 0x46C + i * 4) = 0;
 }
 
 void Hover(int spot) {
@@ -243,14 +257,6 @@ void Hover(int spot) {
     }
     PlayGlobalGroupSound_NoLoad(kSoundOver);
     PortLog("room: pointing at \"%s\"", h.label.c_str());
-    if (!h.room.empty()) {
-        const PortRoomDef* r = Room(h.room.c_str());
-        if (!r) { PortLog("mods: %s: no room \"%s\"", h.mod.c_str(), h.room.c_str()); return; }
-        snprintf(sS.mod, sizeof(sS.mod), "%s", r->mod.c_str());
-        snprintf(sS.pending, sizeof(sS.pending), "%s", r->id.c_str());
-        snprintf(sS.base, sizeof(sS.base), "%s", r->base.c_str());
-        PreloadLevel(StringHash(r->base.c_str()));             // as the game's doors do when pointed at
-    }
 }
 
 void Click(void) {
@@ -265,8 +271,14 @@ void Click(void) {
     u32 signal = h.signal;
     if (!h.room.empty()) {
         const PortRoomDef* r = Room(h.room.c_str());
-        if (!r || !sS.pending[0]) return;
+        if (!r) { PortLog("mods: %s: no room \"%s\"", h.mod.c_str(), h.room.c_str()); return; }
         signal = r->enter;
+        snprintf(sS.mod, sizeof(sS.mod), "%s", r->mod.c_str());
+        snprintf(sS.pending, sizeof(sS.pending), "%s", r->id.c_str());
+        snprintf(sS.base, sizeof(sS.base), "%s", r->base.c_str());
+        snprintf(sS.from, sizeof(sS.from), "%s", CurrentLevel());
+        sS.going = kArriveFrames;
+        ForgetPreload(sS.base);
         PortLog("room: entering \"%s\" (%s)", r->id.c_str(), r->base.c_str());
     }
     if (!signal) return;
@@ -333,7 +345,7 @@ bool PortRoomsParse(const char* text, const char* mod, std::vector<PortRoomDef>*
 const char* PortModRoomFor(const char* base) {
     if (gPortOptions.noMods) return NULL;
     if (sS.pending[0] && !strcmp(sS.base, base)) return sS.pending;
-    if (sS.active[0] && !strcmp(sS.base, base)) return sS.active;
+    if (sS.active[0] && !strcmp(sS.activeBase, base)) return sS.active;
     return NULL;
 }
 
@@ -345,21 +357,24 @@ const char* PortModRoomTextures(const char** mod) {
 
 void PortModRoomsReload(void) {
     sRead = false;
-    sS.hover = 0;
+    if (sS.hover) sS.hover = -1;        // no hotspot's: the next pick puts the tooltip away and points anew
 }
 
 void PortModRoomsFrame(void) {
     if (!sS.pending[0] && !sS.active[0]) { Textures(); return; }
     const char* level = CurrentLevel();
-    const bool inBase = !strcmp(level, sS.base);
-    if (sS.pending[0] && inBase) {                              // arrived
+    if (sS.going && sS.pending[0] && !sS.leaving && !strcmp(level, sS.base)) {     // arrived
         memcpy(sS.active, sS.pending, sizeof(sS.active));
+        memcpy(sS.activeBase, sS.base, sizeof(sS.activeBase));
         sS.pending[0] = 0;
-        sS.leaving = 0;
+        sS.going = 0;
         sS.hover = 0;
         RoomStrings(Room(sS.active));
         PortLog("room: in \"%s\"", sS.active);
-    } else if (sS.active[0] && !inBase && level[0]) {
+    } else if (sS.going && !sS.leaving && !strcmp(level, sS.from) && --sS.going == 0) {
+        PortLog("room: the way to \"%s\" did not open", sS.pending);
+        sS.pending[0] = 0;
+    } else if (sS.active[0] && level[0] && strcmp(level, sS.activeBase)) {
         PortLog("room: left \"%s\" for %s", sS.active, level);
         sS.active[0] = 0;
         sS.hover = 0;
@@ -375,11 +390,12 @@ extern "C" int PortModRoomsTick(void) {
     if (sS.leaving) {
         if (--sS.leaving == 0) {
             sS.hover = 0;
+            if (sS.pending[0]) ForgetPreload(sS.base);
             GameFlowSignal((s32)sS.signal, 0, 0);
         }
         return 1;
     }
-    if (sS.hover && sS.hover <= (int)sSpots.size() && WasButtonPressed(1)) {
+    if (sS.hover > 0 && sS.hover <= (int)sSpots.size() && WasButtonPressed(1)) {
         Click();
         return 1;
     }
@@ -394,7 +410,10 @@ extern "C" int PortModRoomsHideEntities(void) {
 
 // `center` is the pointer in pixels of the 3D picture, `dir` the camera's right: as the selector has them.
 extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f32 entityDist) {
-    if (gPortOptions.noMods || sSpots.empty()) return 0;
+    if (gPortOptions.noMods) return 0;
+    if (sSpots.empty()) { Unhover(); return 0; }
+    // A room's door was clicked and its level loads: pointing at a door now would start a preload into that load.
+    if (sS.going) return 1;
     const char* level = CurrentLevel();
     const f32 w = (f32)gScreenWidth, h = (f32)gScreenHeight;
     const f32 len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);

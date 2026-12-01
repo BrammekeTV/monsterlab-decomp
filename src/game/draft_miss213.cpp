@@ -60,8 +60,6 @@ u8* fn_800E4D7C(u32 a0);
 void fn_8016F854(f32* out, void* view, void* pos);
 void fn_8018D68C(f32* out, void* sets);
 f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
-#include <stdio.h>
-#include <stdlib.h>
 extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
 extern "C" int PortModRoomsHideEntities(void);
 extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f32 entityDist);
