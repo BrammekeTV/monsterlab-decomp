@@ -29,7 +29,7 @@ problems that need the card.
 
 ## Starting in the middle: savestates
 
-A run from boot writes a savestate every 500 frames into `build/pc/states` and keeps, at its end, the newest one before
+A run from boot writes a savestate every 1000 frames into `build/pc/states` and keeps, at its end, the newest one before
 each stage (`index.json` lists them and the frame each stage passed at). Then:
 
 ```powershell
@@ -123,7 +123,13 @@ load messages, never from pictures.
 | mayor3 | UP, LEFT to the Mayor's node, A talks to him; Yes to dispersing the monsters: `StartQuest` (0/3 on the map) |
 | mob1 | the Mayor's quest (counter 0/3): UP to the town gate, RIGHT; a town monster meets the walk: `village_arena` |
 | mobwon1 | that battle won in round 12 (A on the first attack, the stick up) |
-| mobcount1 | results, Combat Awards, back in town: `QuestCounterUpdateNumber`, 1/3 |
+| repair1 | results, the Combat Awards screen's wrench (shown beside the arrow while the monster is damaged): Field Repair opens in town. Parts stay damaged between battles; without this the second town monster wins |
+| mobcount1 | the instructions' arrow and exit, the stick up (the head) and swings until the time is up: 1/3 (`AssignFieldRepairHealthPointsToPlayer`, `QuestCounterUpdateNumber`) |
+| mob2, mobwon2, mobcount2 | LEFT of the town gate: the second monster, won in round 8; Field Repair again (head, then arms): 2/3 |
+| mob3, mobwon3, mobcount3 | the upper town: the third monster, won in round 11; results and Combat Awards |
+| mayor4 | the Mayor waits at the town gate: his thanks, `EndQuest` (MINUS shows the quest log's "Speak with Mayor Neidervoten") |
+| castle4 | to the landing node, A: the Command Room |
+| hyper | the quest log says "Speak with Fuseless in his Workshop": the Grand Hall, the orange door, Fuseless offers the Hyper-Chopper (mechanical legs) |
 
 `python tools/playthrough.py --list` prints the markers and deadlines.
 
