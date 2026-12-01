@@ -32,6 +32,7 @@ struct Level {
     std::vector<Place> places;
     int place = -1;
     int tab = 0;                     // 0 scene objects, 1 lights, 2 places
+    int wantTab = 0;                 // headless captures
     std::vector<Light> lights;
     int light = -1;                  // the picked light; the marker is on it while the Lights tab is open
 
@@ -262,7 +263,7 @@ void ListPlaces(const u8* header, u32 headerSize) {
     SirRelocAddRange(&reloc, 0x90000000u, 0x04000000u, (u8*)(uintptr_t)0x90000000u);
     if (LevelHeaderConvert(&reloc, hdr.data(), headerSize) != SIR_OK) return;
     LevelZoneRoots roots;
-    if (!LevelZoneRootsCollect(hdr.data(), headerSize, sL.disc, sL.size, sL.base, NULL, &roots)) return;
+    if (!LevelZoneRootsCollect(hdr.data(), headerSize, (const u8*)(uintptr_t)sL.base, sL.size, sL.base, NULL, &roots)) return;   // not read through
     // An address of the zone as an offset, 0 when it lies elsewhere.
     auto off = [&](u32 addr, u32 need) -> u32 { return addr >= sL.base && (u64)(addr - sL.base) + need <= sL.size ? addr - sL.base : 0; };
     auto word = [&](u32 at) { return Be32At(sL.disc + at); };
@@ -415,7 +416,7 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
                 Repatch();
                 if (SaveFile()) sL.dirty = false;
             }
-            if (pick >= 0 && pick < (int)sL.lights.size()) { sL.light = pick; sL.tab = 1; sL.focus = true; }
+            if (pick >= 0 && pick < (int)sL.lights.size()) { sL.light = pick; sL.tab = sL.wantTab = 1; sL.focus = true; }
         }
         // "places-<name>": every place whose name starts with <name> is moved by 1.5 along x and z.
         else if (test && !strncmp(test, "places-", 7) && !sL.mod.empty()) {
@@ -430,7 +431,7 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
             PortLog("modtool: %d of %u places moved", moved, (u32)sL.places.size());
             sL.dirty = true;
             if (SaveFile()) sL.dirty = false;
-            sL.tab = 2;
+            sL.tab = sL.wantTab = 2;
             if (pick >= 0 && pick < (int)sL.places.size()) { sL.place = pick; sL.focus = true; }
         }
         else if (test && sL.selected >= 0 && !sL.mod.empty()) {
@@ -603,10 +604,13 @@ void MtLevelPanel(MtCamera* cam) {
 
     if (ImGui::BeginTabBar("leveledit")) {
         // Headless captures: the tab the test option asked for stays picked.
-        const int want = getenv("PORT_MODTOOL_LEVELDO") ? sL.tab : -1;
+        const int want = getenv("PORT_MODTOOL_LEVELDO") ? sL.wantTab : -1;
         const char* names[3] = {"Scene objects", "Lights", "Places"};
         for (int i = 0; i < 3; i++)
-            if (ImGui::BeginTabItem(names[i], NULL, want == i ? ImGuiTabItemFlags_SetSelected : 0)) { sL.tab = i; ImGui::EndTabItem(); }
+            if (ImGui::BeginTabItem(names[i], NULL, want == i ? ImGuiTabItemFlags_SetSelected : 0)) {
+                if (want < 0 || want == i) sL.tab = i;
+                ImGui::EndTabItem();
+            }
         ImGui::EndTabBar();
     }
     if (sL.tab == 1) { LightPanel(cam); return; }
