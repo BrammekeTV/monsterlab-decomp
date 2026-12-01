@@ -7,7 +7,7 @@ extern "C" {
 }
 
 typedef u8* (*QueryFn)(u8* obj, u32 hash);
-typedef u32 (*ObjFn)(void* obj);
+typedef u8 (*ObjFn)(void* obj);  // the one override (fn_80098D60) returns a byte
 
 // Section hashes passed to the lab-book section objects (vfunc 0x28).
 static const u32 kHashQuestLog = 0x0FD3AF4D;  // "QuestLog"
@@ -88,7 +88,8 @@ void ReactorLeakManipulateFastener(void) {
 }
 
 // 0x80098BC0
-// Tail call through the object's vtable slot +0xC4.
+// Whether the hammer saw a swing: tail call through its vtable slot +0xC4 (fn_80098D60). The callee returns a byte:
+// read as a word on the PC its upper bytes were left over and every frame counted as a swing.
 u32 ReactorLeakManipulationDetected(void* a0) {
     return (*(ObjFn*)(*(u8**)a0 + 0xC4))(a0);
 }
