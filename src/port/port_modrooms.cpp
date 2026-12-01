@@ -14,6 +14,7 @@
 #include "port/port_json.h"
 #include "port/port_modrooms.h"
 #include "port/port_modmodels.h"
+#include "port/port_modpopup.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
 
@@ -266,7 +267,7 @@ void Click(void) {
     if (!h.notes.empty()) {                                      // a page at a time, as the port's notice at the top
         const int page = sS.note++ % (int)h.notes.size();
         PortLog("room: reading \"%s\" page %d", h.label.c_str(), page + 1);
-        PortNotice(h.label.c_str(), h.notes[page].c_str(), 420);
+        PortModPopup(h.popup, h.noteIds[page], h.notes[page].c_str(), h.label.c_str());
         PlayGlobalGroupSound_NoLoad(kSoundClick);
         return;
     }
@@ -328,7 +329,15 @@ bool PortRoomsParse(const char* text, const char* mod, std::vector<PortRoomDef>*
                 else if (k == "signal") Hex(r, &d.signal);
                 else if (k == "radius") Real(r, &d.radius);
                 else if (k == "pos") { if (r.Expect('[') && Real(r, d.pos) && r.Expect(',') && Real(r, d.pos + 1) && r.Expect(',') && Real(r, d.pos + 2)) r.Expect(']'); }
-                else if (k == "note") Array(r, [&] { std::string v; if (r.Str(&v)) d.notes.push_back(v); });
+                else if (k == "note") Array(r, [&] {          // a line, or the number of a text of strings.json
+                    r.Space();
+                    if (*r.p == '"') { std::string v; if (r.Str(&v)) { d.notes.push_back(v); d.noteIds.push_back(PORT_POPUP_NO_ID); } }
+                    else { f32 v; if (Real(r, &v) && v >= 0) { d.notes.push_back(std::string()); d.noteIds.push_back((u32)v); } else r.Fail("a text or a text number expected"); }
+                });
+                else if (k == "popup") {
+                    std::string v;
+                    if (r.Str(&v)) { d.popup = PortModPopupKind(v.c_str()); if (d.popup < 0) { d.popup = 0; r.Fail("\"popup\" is \"conversation\", \"event\" or \"overlay\""); } }
+                }
                 else if (k == "door") Object(r, [&](const std::string& dk) {
                     if (dk == "object") r.Str(&d.door);
                     else if (dk == "angle") Real(r, &d.swing);
@@ -349,6 +358,8 @@ bool PortRoomsParse(const char* text, const char* mod, std::vector<PortRoomDef>*
     spots->insert(spots->end(), gotSpots.begin(), gotSpots.end());
     return true;
 }
+
+u32 PortModTextBorrow(const char* text) { return Borrow(text); }
 
 const char* PortModRoomFor(const char* base) {
     if (gPortOptions.noMods) return NULL;
@@ -420,6 +431,7 @@ extern "C" int PortModRoomsTick(void) {
         }
         return 1;
     }
+    if (PortModPopupBusy()) return 0;                    // a page is up: A belongs to its box
     if (sS.hover > 0 && sS.hover <= (int)sSpots.size() && WasButtonPressed(1)) {
         Click();
         return 1;

@@ -19,6 +19,7 @@
 #include "port/port_gx.h"
 #include "port/port_modlevel.h"
 #include "port/port_modrooms.h"
+#include "port/port_modpopup.h"
 #include "port/port_modmodels.h"
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
@@ -1229,6 +1230,7 @@ static int SelfTest(void) {
     fails += PortSelfTestModGrant();
     fails += PortSelfTestModLevel();
     fails += PortSelfTestModRooms();
+    fails += PortSelfTestModPopup();
     fails += PortSelfTestModModels();
     fails += PortSelfTestSettings();
 #undef CHECK

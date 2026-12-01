@@ -33,7 +33,7 @@ arrow button at the bottom left goes back to the hall.
 | The Moon Library: walls, floor, ceiling, shelves on two storeys, columns, the moon window, telescope, drawing board, lectern, chandelier, fire bowl, orb, floating books and candles | a model that replaces the scenery of the level the room is entered through | `blender/moon_library.blend` -> `models/moon_library/moon_library.mlm` |
 | Its light: moon through the window, candles, the orb | Blender lamps, baked into the vertex colours by the exporter | `tools/blender/export_scene.py` |
 | Every picture on them | drawn from code | `room_art.py` -> `blender/textures/` |
-| Four things to read | hotspots with `"note"` | `rooms.json` |
+| Four things to read, in the game's own speech box | hotspots with `"note"` (text numbers 4300-4311) and `"popup": "conversation"` | `rooms.json`, `data/strings.json` |
 | The Night Keeper, the fire in the bowl, the sparks in the air | the base level's own character and effects, which stay (the mod holds none of them) | `rooms.json`: `"base": "castle_library"` |
 | A new head, the Wisp Helm, with its attacks Midnight Wail and Ectoplasm | part editor: a table patch | `patches/head.json` |
 | ... its glowing skin and its icon | a `.part` file with two texture blocks; PNG icons | `build_mod.py`, `art.py` |

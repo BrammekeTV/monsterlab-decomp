@@ -7,7 +7,7 @@ Writes MODS_DIR/MidnightHall (default MODS_DIR: build/pc/mods, never committed):
   models/castle_atrium/moon_door.mlm       the new door in the Grand Hall: this mod's own model and pictures
   models/moon_library/moon_library.mlm     the Moon Library: a whole room of this mod's own, drawn instead of the
                                            scenery of the level it is entered through
-  rooms.json, levels/moon_library.json     the room, its hotspots, and the colours of that level's lights
+  rooms.json, data/strings.json, levels/moon_library.json     the room, its hotspots (their texts are new text numbers in strings.json), and the colours of that level's lights
   patches/head.json                        the new part "MidnightHall:head", a table patch
   parts/p_hd_sha078.part                   its skin: two pictures of this mod over a head of the player's disc
   icons/                                   its pictures in the lab and I.G.O.R.
@@ -196,7 +196,7 @@ def main():
     else:
         write_text(path, json.dumps(patch(), indent=2))
 
-    for source_name, name, option in [("levels/" + n, "levels/" + n, "--reset-level") for n in LEVELS] + [("rooms.json", "rooms.json", "--reset-level")]:
+    for source_name, name, option in [("levels/" + n, "levels/" + n, "--reset-level") for n in LEVELS] + [("rooms.json", "rooms.json", "--reset-level"), ("data/strings.json", "data/strings.json", "--reset-level")]:
         source = read_text(os.path.join(HERE, source_name))
         path = os.path.join(mod, name)
         old = read_text(path)
