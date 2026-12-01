@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "12:43",
+   "text": "The scripted test runs can now steer the pointer again after a d-pad step on a menu, so they no longer get stuck on screens like Victory; nothing changes for players (PR #381)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "12:34",
    "text": "The later story areas run about twice as fast on PC at 1080p: Cobbleshire and the Mayor's battles went from about 19-20 ms to 9 ms a frame, the Robo-Evolver from 9.4 to 4.0 ms, with pixel-identical pictures (PR #380). Also fixed in our decompiled code: the tower-destruction movie was looked up without its fmv folder (PR #379)."
   },
