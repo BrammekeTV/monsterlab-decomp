@@ -1627,7 +1627,12 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
     u32 numChans = g->xf[0x09] & 3, numGens = g->xf[0x3F] & 15;
     BOOL lit = FALSE;                                       // some colour or alpha channel uses lights: otherwise their colours are not needed
     for (u32 c = 0; c < numChans && c < 2; c++) lit |= ((g->xf[0x0E + c] | g->xf[0x10 + c]) & 2) != 0;
-    const u32 hdr = lit && gPortSettings.lighting == PORT_LIGHTING_IMPROVED;   // improved lighting: lit 3D draws only, never the 2D layer
+    // Improved lighting: only draws a light actually reaches (a channel with lighting on and a light in its mask: bits
+    // 2-5 and 11-14). The 2D layer and the logo screens have lighting on with no lights (vertex colour as ambient), and
+    // tone mapping would grey their white.
+    BOOL lights = FALSE;
+    for (u32 c = 0; c < numChans && c < 2; c++) for (u32 r = 0x0E + c; r <= 0x10 + c; r += 2) lights |= (g->xf[r] & 2) && (g->xf[r] & 0x783C);
+    const u32 hdr = lights && gPortSettings.lighting == PORT_LIGHTING_IMPROVED;
     const BOOL sameBp = g->bpGen == cBpGen && sTexGen == cTexGen && hdr == cHdr;
     u32 texUsed;
     ID3D11PixelShader* ps = sameBp ? cPs : GetPixelShader(g, &texUsed, hdr);
