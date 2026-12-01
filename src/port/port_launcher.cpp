@@ -283,6 +283,7 @@ struct ModLook {
     std::vector<std::string> partKeys;   // "<mod>:<id>" of the parts its patches add
     int  partFiles;                      // parts\*.part
     int  patchFiles;                     // patches\*.json
+    int  levelFiles;                     // levels*.json
     BOOL strings;                        // data\strings.json
     char firstPart[MAX_PATH];            // one of them, for the mod tool
 };
@@ -364,7 +365,7 @@ static const ModLook& LookAt(const PortMod* m) {
     auto it = Looks().find(m->name);
     if (it != Looks().end()) return it->second;
     ModLook& l = Looks()[m->name];
-    l.partFiles = l.patchFiles = 0;
+    l.partFiles = l.patchFiles = l.levelFiles = 0;
     l.firstPart[0] = 0;
     char probe[MAX_PATH + 32];
     snprintf(probe, sizeof(probe), "%s\\%s\\data\\strings.json", PortModsDir(), m->name);
@@ -374,6 +375,12 @@ static const ModLook& LookAt(const PortMod* m) {
     if ((u32)snprintf(dir, sizeof(dir), "%s\\%s\\textures", PortModsDir(), m->name) < sizeof(dir)) Walk(dir, "", &l.textures, TRUE, 0);
     char pattern[MAX_PATH + 16];
     WIN32_FIND_DATAA fd;
+    snprintf(pattern, sizeof(pattern), "%s\\%s\\levels\\*.json", PortModsDir(), m->name);
+    HANDLE lv = FindFirstFileA(pattern, &fd);
+    if (lv != INVALID_HANDLE_VALUE) {
+        do l.levelFiles++; while (FindNextFileA(lv, &fd));
+        FindClose(lv);
+    }
     snprintf(pattern, sizeof(pattern), "%s\\%s\\parts\\*.part", PortModsDir(), m->name);
     HANDLE h = FindFirstFileA(pattern, &fd);
     if (h != INVALID_HANDLE_VALUE) {
@@ -727,6 +734,7 @@ static void TabMods(Launcher* L) {
         add((u32)l.partKeys.size(), "new part", "new parts");
         add((u32)l.partFiles, "part model", "part models");
         add((u32)l.patchFiles, "data patch", "data patches");
+        add((u32)l.levelFiles, "changed level", "changed levels");
         if (l.strings) n += snprintf(counts + n, sizeof(counts) - n, "%stext changes", n ? "  \xC2\xB7  " : "");
         if (!n) snprintf(counts, sizeof(counts), "%s", m->present ? "Nothing in it the game uses yet" : "-");
         dl->AddText(sRegular, 14, ImVec2(tx, cy), Col(kDim), counts);
