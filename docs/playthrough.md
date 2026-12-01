@@ -135,7 +135,7 @@ load messages, never from pictures.
 | sawstart, sawwin | 2 held, steering by tilting the remote (`TILT_LEFT` / `TILT_RIGHT`, `HYPER_CHOPPER_TILTS`) over the energy pads: SUCCESS! |
 | legs | Gearwork Legs, Fuseless's praise, `EndQuest` |
 
-`python tools/playthrough.py --list` prints the markers and deadlines.
+`python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
 ## Reading a failure
 
