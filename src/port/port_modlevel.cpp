@@ -22,7 +22,7 @@ struct Op {
     u32 size, item, at;           // the scene item and its matrix, as offsets
     u8  kind;
     u8  copy;                     // add: which of sCopies
-    f32 matrix[12];               // add: the copy's matrix
+    f32 pos[3], turn[3], scale;   // add: the copy's offset from its original, and what turns and scales it
 };
 }
 PORT_SAVED_BEGIN
@@ -177,15 +177,6 @@ bool Queue(const PortLevelEdit& e, const u8* data, u32 size, u8* place) {
     const u32 matrixWord = BeW(data + e.items[0] + 4);        // the address the file has for the matrix
     for (u32 item : e.items)                                 // every item must be one that this matrix places
         if ((item & 3) || (u64)item + PORT_LEVEL_ITEM_SIZE > size || BeW(data + item + 4) != matrixWord) return false;
-    f32 matrix[12];
-    {
-        u8 moved[48];                                        // the disc's matrix with the edit's turn, scale and place
-        memcpy(moved, data + e.at, 48);
-        PortLevelEdit local = e;
-        local.at = 0;
-        if (!PortLevelPatch(moved, sizeof(moved), local)) return false;
-        for (int i = 0; i < 12; i++) matrix[i] = BeF(moved + i * 4);
-    }
     for (u32 item : e.items) {
         int slot = -1;
         for (int i = 0; i < MAX_OPS && slot < 0; i++) if (!sOps[i].zone) slot = i;
@@ -199,7 +190,9 @@ bool Queue(const PortLevelEdit& e, const u8* data, u32 size, u8* place) {
         Op& o = sOps[slot];
         o.zone = place; o.size = size; o.item = item; o.at = e.at; o.kind = (u8)e.kind; o.copy = (u8)copy;
         if (slot >= sOpsUsed) sOpsUsed = slot + 1;
-        memcpy(o.matrix, matrix, sizeof(o.matrix));
+        memcpy(o.pos, e.pos, sizeof(o.pos));
+        memcpy(o.turn, e.turn, sizeof(o.turn));
+        o.scale = e.scale;
     }
     return true;
 }
@@ -224,7 +217,11 @@ extern "C" u8* PortModLevelCopy(const u8* item, int* n) {
         *(u8**)(copy + 4) = copy + PORT_LEVEL_ITEM_SIZE;
         *(u32*)(copy + 0xC) &= ~4u;                              // not one the engine allocated: it must not free it
         memset(copy + 0xB8, 0, 12);                              // on no list
-        memcpy(copy + PORT_LEVEL_ITEM_SIZE, o.matrix, sizeof(o.matrix));
+        f32 m[12];
+        memcpy(m, o.zone + o.at, sizeof(m));                     // the original's matrix as it is now
+        for (int b = 0; b < 3; b++) PortLevelTurn(o.turn, o.scale, m + b * 3);
+        for (int i = 0; i < 3; i++) m[9 + i] += o.pos[i];
+        memcpy(copy + PORT_LEVEL_ITEM_SIZE, m, sizeof(m));
         return copy;
     }
     return NULL;

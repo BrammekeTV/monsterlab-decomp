@@ -57,12 +57,19 @@ void Repatch() {
     for (size_t i = 0; i < sL.edits.size(); i++) {
         const PortLevelEdit e = sL.edits[i];
         if (e.zone != sL.zone || e.kind != PORT_LEVEL_ADD || !sL.base || (u64)e.at + 48 > sL.size) continue;
+        // As the game makes it: the original's matrix (moved, if the mod moves it) turned, scaled and offset.
         u8 matrix[PORT_LEVEL_MATRIX_SIZE] = {};
-        memcpy(matrix, sL.disc + e.at, (u64)e.at + sizeof(matrix) <= sL.size ? sizeof(matrix) : 48);
-        PortLevelEdit local = e;
-        local.at = 0;
-        if (!PortLevelPatch(matrix, sizeof(matrix), local)) continue;
-        memcpy(matrix + 48, matrix, 48);
+        for (int b = 0; b < 4; b++) {
+            f32 v[3] = {BeFAt(&sL.patched[e.at + b * 12]), BeFAt(&sL.patched[e.at + b * 12 + 4]), BeFAt(&sL.patched[e.at + b * 12 + 8])};
+            if (b < 3) PortLevelTurn(e.turn, e.scale, v);
+            for (int k = 0; k < 3; k++) {
+                if (b == 3) v[k] += e.pos[k];
+                u32 w;
+                memcpy(&w, &v[k], 4);
+                PutBe(matrix + b * 12 + k * 4, w);
+                PutBe(matrix + 48 + b * 12 + k * 4, w);
+            }
+        }
         const u32 mat = (u32)(sL.patched.size() + 31) & ~31u;
         sL.patched.resize(mat + sizeof(matrix));
         memcpy(&sL.patched[mat], matrix, sizeof(matrix));
@@ -148,15 +155,16 @@ void Arm(const Object& o, const PortLevelEdit& e, f32* arm) {
     for (int k = 0; k < 3; k++) arm[k] = o.centre[k] - o.pos[k];
     PortLevelTurn(e.turn, e.scale, arm);
 }
+// A copy's file position is its offset from the original, so the original's disc position drops out.
 void MoveOf(const Object& o, const PortLevelEdit& e, f32* move) {
     f32 arm[3];
     Arm(o, e, arm);
-    for (int k = 0; k < 3; k++) move[k] = e.pos[k] + arm[k] - o.centre[k];
+    for (int k = 0; k < 3; k++) move[k] = e.pos[k] + arm[k] - (e.kind == PORT_LEVEL_ADD ? o.centre[k] - o.pos[k] : o.centre[k]);
 }
 void SetMove(const Object& o, PortLevelEdit* e, const f32* move) {
     f32 arm[3];
     Arm(o, *e, arm);
-    for (int k = 0; k < 3; k++) e->pos[k] = o.centre[k] + move[k] - arm[k];
+    for (int k = 0; k < 3; k++) e->pos[k] = (e->kind == PORT_LEVEL_ADD ? o.centre[k] - o.pos[k] : o.centre[k]) + move[k] - arm[k];
 }
 
 PortLevelEdit* EditOf(const Object& o, bool create, int kind = PORT_LEVEL_MOVE) {
@@ -179,17 +187,15 @@ int ObjectAt(u32 at) {
     return -1;
 }
 
-// A copy of object `o`, placed like `like` (or like the disc's) and moved aside so that it can be seen.
-void AddCopy(const Object& o, const PortLevelEdit* like) {
+// A copy of object `o`, beside it so that it can be seen.
+void AddCopy(const Object& o) {
     PortLevelEdit e;
-    if (like) e = *like;
-    else memcpy(e.pos, o.pos, sizeof(e.pos));
     e.kind = PORT_LEVEL_ADD;
     e.items = o.items;
     e.zone = sL.zone;
     e.at = o.at;
     memcpy(e.was, o.pos, sizeof(e.was));
-    e.pos[0] += o.radius > 0.5f ? o.radius : 0.5f;
+    e.pos[0] = o.radius > 0.5f ? o.radius : 0.5f;
     sL.edits.push_back(e);
     sL.copy = (int)sL.edits.size() - 1;
     sL.dirty = true;
@@ -247,7 +253,7 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
         const char* test = getenv("PORT_MODTOOL_LEVELDO");
         if (test && sL.selected >= 0 && !sL.mod.empty()) {
             const Object& o = sL.objects[sL.selected];
-            if (!strcmp(test, "copy")) AddCopy(o, NULL);
+            if (!strcmp(test, "copy")) AddCopy(o);
             else if (!strcmp(test, "remove")) { EditOf(o, true, PORT_LEVEL_REMOVE); sL.dirty = true; Repatch(); }
             else if (!strcmp(test, "remove-all")) {
                 for (const Object& each : sL.objects) EditOf(each, true, PORT_LEVEL_REMOVE);
@@ -304,6 +310,7 @@ void MtLevelPanel(MtCamera* cam) {
         PortLevelEdit v;
         if (e) v = *e;
         else memcpy(v.pos, o.pos, sizeof(v.pos));
+        if (added) v.kind = PORT_LEVEL_ADD;
         f32 move[3] = {0, 0, 0};
         if (e) MoveOf(o, *e, move);
         ImGui::Text("%s%d, matrix at 0x%X%s", added ? "copy of " : "", sL.selected, o.at,
@@ -333,7 +340,7 @@ void MtLevelPanel(MtCamera* cam) {
                 Repatch();
             }
         } else {
-            if (ImGui::Button("Copy")) AddCopy(o, EditOf(o, false));
+            if (ImGui::Button("Copy")) AddCopy(o);
             ImGui::SameLine();
             if (!removed && ImGui::Button("Remove")) { EditOf(o, true, PORT_LEVEL_REMOVE); sL.dirty = true; Repatch(); }
             PortLevelEdit* undo = removed ? EditOf(o, false, PORT_LEVEL_REMOVE) : EditOf(o, false);

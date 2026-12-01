@@ -4,8 +4,9 @@
 // "at" is the object's matrix in the zone's section of the disc's file (nine floats of rotation and scale, then the
 // position), "was" the disc's position there: an entry that does not fit the player's disc is left out. The game
 // writes the new matrix into the zone's bytes before it converts them, so a mod holds no game data.
-// "remove": 1 takes the object away and "add": 1 puts a copy of it at "pos"/"turn"/"scale"; both name in "items"
-// where the scene items that draw the object lie. These two change no data: the engine's two item draws
+// "remove": 1 takes the object away and "add": 1 puts a copy of it beside it; both name in "items" where the scene
+// items that draw the object lie. A copy's "pos" is its offset from its original, and "turn"/"scale" change the
+// original's axes: it follows an original the game moves. These two change no data: the engine's two item draws
 // (fn_80170C28, fn_80171228) ask here, leave a removed item out and draw an item again for each copy of it. A copy
 // is so drawn when and how its original is, wherever the game keeps it.
 #ifndef PORT_MODLEVEL_H
