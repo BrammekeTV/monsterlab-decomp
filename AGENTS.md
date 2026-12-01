@@ -72,6 +72,10 @@ a PC port. Read this whole file before making changes. Human contributors: see
   result through eax; call a `void f(T* out, ...)` original with the out pointer). Reviewed slots go in `tools/vcall_check_ok.txt`.
   A function that only leaves a float in f1 on its way into a field is `void`, not `f32`: called through a `void` pointer an `f32`
   result stays on the x87 stack, and after eight of them every float result is NaN (`src/game/small_float_leftover.cpp`).
+- `python tools/subword_check.py [-v]`: fields read from the wrong half of a word on the PC. CodeWarrior copies a table row to the stack word by word and
+  then reads one byte or half of a copied word; that is the row's own `s16`/`u8` column. C that narrows the 32-bit word instead (`(s16)word`,
+  `word >> 16`, `word & 0xFF`, `word >> 24`) reads the neighbouring column on the PC, where the loader converts every column by its own type.
+  Read such a field directly (`*(s16*)(row + 0xE)`). Lists functions with such a read whose C never mentions the field's offset; candidates only.
 - `python tools/check_protos.py [names]`: reports functions declared with different return types,
   parameter counts or C/C++ linkage across `src/` and `include/` (run it before pushing; all game
   functions use C linkage). Pointer-returning script callbacks return `ScriptValue`. It also compares

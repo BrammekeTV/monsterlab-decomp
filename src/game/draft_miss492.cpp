@@ -351,7 +351,7 @@ s8* fn_80052054(void) {
         v1 = *(s32*)(e + 0x4);
         v2 = *(s32*)(e + 0x8);
         v3 = *(s32*)(e + 0xC);
-        c = (s8)(v2 & 0xFF);
+        c = *(s8*)(e + 0xB);   // the byte column at +0xB (asm: lbz 0x13(r1) of the copy)
         SysSprintf((char*)lbl_803C53E8, (const char*)lbl_805F874C, c, v0, v1, v2, v3);
     }
     return (s8*)lbl_803C53E8;
