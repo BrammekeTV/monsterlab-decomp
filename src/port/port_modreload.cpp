@@ -1,7 +1,7 @@
 // PC port: hot reload of mods (docs/modding.md). While the game runs, a change anywhere in the mods folder (the mod
 // tool saving, an editor saving a picture, a build script) is taken up half a second after the last write: the list
-// of mods, the table patches, strings.json and the replaced textures. Files under files/ are read again when the game
-// next opens them. A .part model needs a restart.
+// of mods, the table patches, strings.json, the replaced textures, part models (.part) and part icons. Files under
+// files/ are read again when the game next opens them.
 #ifdef _WIN32
 #include <windows.h>
 #include <string>
@@ -44,9 +44,11 @@ void Reload(void) {
     PortModsScan(FALSE);
     const int bytes = PortModPatchReloadLive();
     const int strings = PortModsReloadStrings();
+    const int parts = PortModPartsReload();       // after the patches: a new part has its row by then
+    const int icons = PortModIconsReload();
     PortGfxReloadTextures();
-    PortLog("mods: reloaded (%d bytes of the tables changed, %d strings)", bytes < 0 ? 0 : bytes, strings);
-    PortNotice("Mods reloaded", "Tables, text and textures were read again.", 180);
+    PortLog("mods: reloaded (%d bytes of the tables changed, %d strings, %d part models, %d icons)", bytes < 0 ? 0 : bytes, strings, parts, icons);
+    PortNotice("Mods reloaded", "Tables, text, textures and part models were read again.", 180);
 }
 
 }  // namespace
