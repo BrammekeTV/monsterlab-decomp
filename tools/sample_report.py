@@ -26,7 +26,15 @@ print('samples', s, 'in other/system', other)
 for n, c in tot.most_common(int(sys.argv[1]) if len(sys.argv) > 1 else 25):
     print(f'{100.0*c/s:5.1f}%  {c:6d}  {n}')
 
-print('system modules (name count):'); [print('  ' + m) for m in sorted(mods, key=lambda x: -int(x.rsplit(' ', 1)[1]))[:8]]
+for title, fns in (('system modules (name count):', False), ('system functions (nearest export, count):', True)):
+    print(title)
+    for m in sorted((m for m in mods if m.startswith('fn:') == fns), key=lambda x: -int(x.rsplit(' ', 1)[1]))[:14 if fns else 8]:
+        name, n = m.rsplit(' ', 1)
+        if '@' in name:                     # a system function and who in the exe called it
+            name, at = name.rsplit('@', 1)
+            i = bisect.bisect_right(keys, int(at, 16) + base) - 1
+            name += ' <- ' + (syms[i][1][:70] if int(at, 16) and i >= 0 else '?')
+        print('  ' + n.rjust(6) + '  ' + name)
 
 print('callers of system code (waits, heap, driver):')
 for n, c in callers.most_common(25): print(f'{100.0*c/cs:5.1f}%  {c:6d}  {n}')

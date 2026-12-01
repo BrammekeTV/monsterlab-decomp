@@ -12,6 +12,7 @@
 #include <stdlib.h>
 
 #include "imgui.h"
+#include "port/port_theme.h"
 #include "backends/imgui_impl_dx11.h"
 #include "port/port.h"
 #include "port/port_overlay.h"
@@ -142,8 +143,11 @@ void PortOverlayStart(ID3D11Device* dev, ID3D11DeviceContext* ctx) {
         strcat(font, "\\Fonts\\segoeui.ttf");
         if (GetFileAttributesA(font) != INVALID_FILE_ATTRIBUTES) io.Fonts->AddFontFromFileTTF(font, size);
     }
-    ImGui::StyleColorsDark();
-    ImGui::GetStyle().WindowRounding = 4.0f;
+    ThColours();                                  // the launcher's and the mod tool's colours (port_theme.cpp)
+    ImGui::GetStyle().WindowRounding = 6.0f;
+    ImGui::GetStyle().FrameRounding = 4.0f;
+    ImGui::GetStyle().GrabRounding = 4.0f;
+    ImGui::GetStyle().WindowBorderSize = 1.0f;
     ImGui_ImplDX11_Init(dev, ctx);
     sCtx = ctx;
     sDev = dev;

@@ -1451,6 +1451,9 @@ struct PortBoot {
             else if (!strcmp(a, "--pointer") && i + 1 < __argc) {
                 if (!PortInputAddPointer(__argv[++i])) fprintf(stderr, "[port] --pointer %s: expected X,Y@FRAME\n", __argv[i]);
             }
+            else if (!strcmp(a, "--input-file") && i + 1 < __argc) {
+                if (!PortInputAddFile(__argv[++i])) fprintf(stderr, "[port] --press (--input-file %s): cannot read the file\n", __argv[i]);
+            }
             else if (!strcmp(a, "--pointer-path") && i + 1 < __argc) {
                 if (!PortInputAddPointerPath(__argv[++i])) fprintf(stderr, "[port] --pointer-path %s: no \"FRAME X Y\" lines read\n", __argv[i]);
             }

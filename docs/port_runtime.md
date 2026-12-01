@@ -55,8 +55,9 @@ build\pc\monsterlab.exe                        # the launcher (docs/launcher.md)
 | `--stretch-ui` | 16:9: stretch the 2D layer over the whole width, as the console does |
 | `--peek ADDR[:WORDS]` | print four words (or WORDS, up to 1024) of memory at a hex address when the run stops or crashes: Wii memory, or a game thread's stack (the crash report gives `esp`). Up to 16 |
 | `--watch ADDR` | report every write of the game's threads to four bytes of Wii memory (hex address): writer, new value, stack |
-| `--press BUTTON@FRAME[-FRAME]` | hold a Wii Remote button (a name from the binding table: `A`, `B`, `PLUS`, `STICK_UP`, `SWING`...) during those frames; a press without an end lasts 6 frames; `A@FROM-TO/N` is a 6-frame press every N frames in that range. For headless tests; can be given up to 512 times |
-| `--accel R\|N:X,Y[,Z]@FROM[-TO][/PERIOD[xLEN]]` | the remote's (`R`) or the Nunchuk's (`N`) accelerometer reads X,Y g (and Z, the remote's long axis: the tilt that steers the Hyper-Chopper; `TILT_LEFT` / `TILT_RIGHT`, keys J and L, give 0.5 g; while A or B is held they also turn the KPAD horizon, 1.5 rad/s, which twists the held piece in Ancient Puzzle) during those frames (at rest it reads gravity, 0,-1); with `/PERIOD` only the first LEN frames (default 6) of every PERIOD; a later entry wins. Strokes for the motion challenges' recognizers in headless tests; up to 128 (`port_input.cpp`) |
+| `--press BUTTON@FRAME[-FRAME]` | hold a Wii Remote button (a name from the binding table: `A`, `B`, `PLUS`, `STICK_UP`, `SWING`...) during those frames; a press without an end lasts 6 frames; `A@FROM-TO/N` is a 6-frame press every N frames in that range. For headless tests; can be given up to 2048 times |
+| `--accel R\|N:X,Y[,Z]@FROM[-TO][/PERIOD[xLEN]]` | the remote's (`R`) or the Nunchuk's (`N`) accelerometer reads X,Y g (and Z, the remote's long axis: the tilt that steers the Hyper-Chopper; `TILT_LEFT` / `TILT_RIGHT`, keys J and L, give 0.5 g; while A or B is held they also turn the KPAD horizon, 1.5 rad/s, which twists the held piece in Ancient Puzzle) during those frames (at rest it reads gravity, 0,-1); with `/PERIOD` only the first LEN frames (default 6) of every PERIOD; a later entry wins. Strokes for the motion challenges' recognizers in headless tests; up to 512 (`port_input.cpp`) |
+| `--input-file FILE` | `--press`, `--accel`, `--pointer` and `--pointer-path` from a file, one a line without the dashes (`press A@2400`, `pointer 960,540@3000`, `pointer-path FILE`; `#` lines skipped): for lists too long for Windows' command line |
 | `--pointer-path FILE` | a pointer that moves: each line of the file is `FRAME X Y` (pixels of a 1920x1080 picture, `#` lines skipped); between two lines the pointer goes in a straight line, and from the file's first frame to its last it replaces `--pointer`. Repeatable (`port_input.cpp`) |
 | `--save-state FILE@FRAME`, `--load-state FILE` | savestates (`docs/savestates.md`): write the whole running game at the end of that frame (repeatable); start from a state instead of booting. A state loads into the exe that wrote it and into later builds with the same layout; `--check-state FILE` says whether this exe loads one, `--state-strict` takes only its own |
 | `--show-texture N` | development aid: when the boot stops, draw texture N of `global_binary.sir` through the engine's draw path instead of ending (see "GX: the renderer") |
@@ -299,22 +300,25 @@ Default bindings (`gPortBindings` in `port_input.cpp`; the game sees a Wii Remot
 |---|---|---|
 | A (confirm, interact) | E, Space, Enter, left mouse button | A |
 | B (back, cancel) | Q, Backspace, right mouse button | B |
-| 1 / 2 | 1 / 2 | X / Y |
+| 1 / 2 | 1 / 2 | none (bind them on the Controls page) |
 | + / - | Tab or `=` / M or `-` | Start / Back |
 | HOME | Home | |
 | D-pad | arrow keys | D-pad |
 | Z / C (Nunchuk) | left Shift / left Ctrl | right / left shoulder |
 | Nunchuk stick | W A S D | left stick |
-| pointer | the mouse inside the window | right stick moves it |
-| move the remote with the mouse (`MOUSE_MOTION`) | middle mouse button or C (held) + move | |
+| pointer | the mouse inside the window | right stick moves it (sideways only when it is not twisting the remote) |
+| move the remote with the mouse (`MOUSE_MOTION`) | middle mouse button or C (held) + move | X (held) + push the right stick (the stick is the mouse) |
 | ... the Nunchuk instead (`MOUSE_NUNCHUK`) | also hold left Shift | |
 | swing the remote in circles (`SWING`) | R (held) | right stick click (held) |
 | shake the Nunchuk up and down (`NSWING`) | F (held) | left stick click (held) |
 | stroke the remote left and right (`RSTROKE`) | G (held) | right trigger (held) |
 | thrust the Nunchuk (`NTHRUST`) | V (held) | left trigger (held) |
-| shake the remote up and down (`RSHAKE`) | T (held) | none (bind one in the settings) |
+| shake the remote up and down (`RSHAKE`) | T (held) | Y (held) |
+| tilt / twist the remote (`TILT_LEFT`, `TILT_RIGHT`) | J / L (held) | right stick left / right (pushed past half way) |
 
-All bindings can be changed on the Controls page of the settings screen (F1 or Esc) and the launcher, or under `[controls]` in `monsterlab.ini`; the page has a reset button and shows keys bound twice in orange. An ini from before these defaults takes the new ones for every row the player had not changed (`version = 2` marks a new one).
+All bindings can be changed on the Controls page of the settings screen (F1 or Esc) and the launcher, or under `[controls]` in `monsterlab.ini`; the page has a reset button and shows keys bound twice in orange. An ini from before these defaults takes the new ones for every row the player had not changed (`version = 3` marks a new one; version 2 rows that still hold the earlier defaults, such as 1 and 2 on X and Y, take the new ones too).
+
+**Gamepad.** The right stick is the pointer, and it twists the remote when pushed sideways past half way (`TILT_LEFT` / `TILT_RIGHT`; the pointer keeps its vertical movement then). Holding X (`MOUSE_MOTION`) makes the right stick the mouse: the same shapes come from pushing it, sideways for `RSTROKE`, up and down for `RSHAKE`, and the stick's circles for `SWING`, and the pointer stays put. Y is `RSHAKE`; the triggers and stick clicks are as in the table. The pad has no button for `MOUSE_NUNCHUK`: `NTHRUST` on the left trigger does the same job. Any pad button or stick direction can be captured as a binding on the Controls page.
 
 **Mouse motion.** While `MOUSE_MOTION` is held the game's pointer stays where it was and the mouse's movement is read as motion: mostly sideways drags give `RSTROKE`, mostly up-and-down flicks `RSHAKE`, circles `SWING` (the same way round), and with `MOUSE_NUNCHUK` any movement gives `NTHRUST`. The movement only picks the shape and when it runs; strength and length are the fixed strokes below. Shift is not also Z while it picks the Nunchuk. The game's on-screen button pictures stay the Wii's.
 
@@ -326,10 +330,10 @@ All bindings can be changed on the Controls page of the settings screen (F1 or E
 
 **Buried Treasure** (four layers in 30 seconds):
 
-- Scoop: hold the middle mouse button and drag left and right, or hold **G** (right trigger on a pad).
+- Scoop: hold the middle mouse button and drag left and right, or hold **G** (right trigger on a pad; or hold X and push the right stick left and right).
 - When a skull or rock stops the shovel, also hold **Shift** and keep moving the mouse, or let go of G and hold **V** (left trigger), until it breaks; then go back to scooping. The shovel ignores thrusts while it is still scooping, so do not hold both.
 
-Field Repair uses `SWING` (R). `RSHAKE` (T) is for shake prompts; it has not been tried in the game.
+Field Repair uses `SWING` (R). `RSHAKE` (T, Y on a pad) is for shake prompts; it has not been tried in the game.
 
 The game turns the remote's buttons into its own input registers through a static list of
 register pairs (`lbl_80348268`, walked by `fn_801472A8`); that list is u16 data
@@ -610,10 +614,11 @@ MSVC only for now (absolute symbols, `/alternatename`, structured exception hand
 
 `--perf-log FILE` writes one CSV row per shown frame (`frame, fast, wall_ms, game_ms, render_ms, wait_ms, present_ms, draws, vertices, copies,
 textures, out_w, out_h, decode_ms, setup_ms, flush_ms, copy_ms,
-shader_ms, texture_ms`; `fast` is 1 while fast-forwarding) and, when the run ends, `FILE.summary.txt` with
+shader_ms, texture_ms, cpu_mcycles`; `fast` is 1 while fast-forwarding) and, when the run ends, `FILE.summary.txt` with
 the real-time frames' average, p50, p95, p99 and worst frame time, fps and the average split. The last four columns split `render_ms`: vertex
 decode, the rest of the work per GX draw, batch upload and draw calls, and frame-buffer copies (the display copy's own time counts in the next
 frame). `shader_ms` and `texture_ms` are the time of a frame spent on pixel shaders and textures seen for the first time.
+`cpu_mcycles` is the million cycles all the process's threads took, which other programs on the PC change less than the wall time.
 Compiled shaders are kept in `shadercache` beside the executable (`build\pc\shadercache`, safe to delete; `PORT_NO_SHADER_CACHE=1` turns it off). `--bench menu|village|battle|castle` is a fixed scenario: unpaced to the start of the scene, then 1200 frames of real time, then the
 exit; the log goes to `build/pc/bench.csv` unless `--perf-log` says otherwise.
 
@@ -626,7 +631,8 @@ exit; the log goes to `build/pc/bench.csv` unless `--perf-log` says otherwise.
 
 Same settings (`--res`, `--msaa`, `--render-scale`, `--vsync`, `--fps-cap`) give comparable runs; add `--no-ini --no-mods --no-audio` and an
 empty `MONSTERLAB_SAVE` folder to keep the player's settings and saves out of it. `PORT_SAMPLE=1` samples the instruction pointer of the game
-thread (`tools/sample_report.py`).
+thread, the one that draws (`PORT_SAMPLE=2`: the one the game logic runs on), and names the system functions the other
+samples were in and who called them (`tools/sample_report.py`).
 
 On a PC with a monitor, run from the repository folder (the disc in `orig/` as usual), one scenario after the other with nothing else running:
 

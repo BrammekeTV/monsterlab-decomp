@@ -308,7 +308,8 @@ void fn_800750C0(u8* arg0) {
                 *(s32*)(arg0 + 0x60) = k + 1;
             }
             char buf[32];
-            SysSprintf(buf, lbl_805F88D8, *(s32*)(arg0 + 0x5C) + 1);
+            // "page/pages": the count is the second argument (r6, left there by the loop above)
+            SysSprintf(buf, lbl_805F88D8, *(s32*)(arg0 + 0x5C) + 1, *(s32*)(arg0 + 0x60));
             UISetText(el, buf, 1);
         }
     }

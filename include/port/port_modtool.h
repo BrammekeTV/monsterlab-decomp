@@ -91,6 +91,14 @@ ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const 
 void MtViewForget(MtView* v);
 void MtGameViewForget(void);
 
+// ---- the mod that is worked on (port_modtool.cpp): one for the whole tool; both editors save into it ----
+const std::string& MtActiveMod(void);        // "" until one is picked or made
+void MtSetActiveMod(const std::string& mod);
+// A new mod folder with its mod.ini (title, author, about and category may be NULL or ""). false and why.
+bool MtNewMod(const std::string& name, const char* title, const char* author, const char* about, const char* category, std::string* why);
+// A zip of the mod's folder in outDir (Windows' tar.exe). Its path, with a note to show in *why; "" and why when it failed.
+std::string MtPackageMod(const std::string& mod, const char* outDir, std::string* why);
+
 // ---- the level editor (port_modtool_level.cpp) ----
 // A zone of a level file is shown: the bytes to show, with the mod's edits (`pick`: an object to select at first).
 // *size: the zone's; comes back as the size of the copy (added objects lie behind the disc's bytes).
@@ -99,6 +107,8 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
                       const MtZone& z, int pick);
 bool MtLevelChanged(void);                   // the bytes changed since the last call
 void MtLevelPanel(MtCamera* cam);
+bool MtLevelDirty(void);                     // changes that are not saved
+bool MtLevelSave(void);                      // into the mod that is worked on
 bool MtLevelMarker(const MtZone& z, f32* pos);   // the middle of the picked object, as the shown zone has it
 
 // ---- the part editor (port_modtool_parts.cpp) ----
@@ -108,6 +118,9 @@ struct MtGameDb { const u8* db = nullptr; const SirStringTable* strings = nullpt
 bool MtGameData(MtGameDb* out);              // port_modtool.cpp; false without the game's files
 void MtPartEditorDraw(void);
 void MtPartEditorReset(void);
+bool MtPartEditorDirty(void);                // changes that are not saved
+bool MtPartEditorSave(void);
+void MtPartEditorFocusFilter(void);          // Ctrl+F: the part filter takes the keyboard
 void MtPartEditorSelect(const char* what);   // a game part's row or "<mod>:<id>", "@<mod>" to save into
 // A part picture: shared_texture.sir's texture of that name (the picture to show and the name a texture pack gives
 // it, both empty when the disc has none), and a PNG of a mod's (port_modtool.cpp).

@@ -93,8 +93,27 @@ struct OutKey { u32 bm, zm, alpha, cull, vp[6], sc0, sc1; f32 squeeze; s32 offX,
 
 static struct { u32 draws, tris, presents, texCopies, textures, shaders, skipped, gpuDraws, flushes; u64 verts, gpuVerts; } sGfxStats;
 // This frame so far (reset at each display copy): time inside this backend, draws, GX vertices, copies.
-static s64 sTotalDraw, sTotalCopy, sTotalFlush, sTRes, sTBlit, sTMk, sTDisp, sTPres, sTNew, sTRtv; static u32 sNewTex; static std::vector<ID3D11Texture2D*> sTexPool;     // time inside the backend over the whole run (the boot summary)
-static struct { s64 renderTicks; u32 draws, verts, copies; u64 drawTsc, drawFlushTsc, copyTsc, flushTsc, decodeTsc; } sFrame;
+static u64 sTotalDraw, sTotalCopy;             // time-stamp ticks
+static u64 sStartTsc; static s64 sStartQpc;    // when the renderer started: what a tick is worth
+static s64 sTotalFlush, sTRes, sTBlit, sTMk, sTDisp, sTPres, sTNew, sTRtv; static u32 sNewTex; static std::vector<ID3D11Texture2D*> sTexPool;     // time inside the backend over the whole run (the boot summary)
+// The draw thread and the few others that use the device (screenshots, idle presents, savestates) share the device
+// context. Taken for every GX draw, so it is an SRW lock with an owner: std::recursive_mutex cost a fifth of the
+// whole frame in the village (27 000 draws).
+struct GfxLock {
+    SRWLOCK srw = SRWLOCK_INIT;
+    DWORD owner = 0;                    // only the owning thread can read its own id here
+    u32 depth = 0;
+    void lock() {
+        const DWORD me = GetCurrentThreadId();
+        if (owner != me) { AcquireSRWLockExclusive(&srw); owner = me; }
+        depth++;
+    }
+    void unlock() {
+        if (!--depth) { owner = 0; ReleaseSRWLockExclusive(&srw); }
+    }
+};
+static GfxLock sGfxLock;
+static struct { u64 renderTsc; u32 draws, verts, copies; u64 drawTsc, drawFlushTsc, copyTsc, flushTsc, decodeTsc; } sFrame;
 static s64 sShaderTicks, sTextureTicks;   // this frame: making new pixel shaders and new textures (level changes)
 static u64 sCopyStart;                 // time-stamp counter after a copy flushed the queued draws
 static BOOL sSplit;                    // --perf-log or PORT_PERF_LOG: time the parts of the backend (time-stamp counter)
@@ -764,6 +783,7 @@ static u32 Fnv(const u8* p, u32 n, u32 h) {
 struct TexEntry { ID3D11ShaderResourceView* srv; u32 hash, w, h, fmt, gen, levels; u64 content; BOOL waiting, wideArt; u32 flushSeen; };   // flushSeen: PortFlushCount when it was last read   // waiting: a mod's file is still being read; wideArt: its picture is wider than the game's
 static u32 sModBytes;                                      // mod pictures handed to the graphics card in this frame
 static u32 sTexGen = 1;                                    // bumped each frame and on a palette load: textures are re-hashed once per generation
+static u32 sFrameGen = 1;                                  // bumped each frame only: what a texture without a palette is re-hashed on
 static std::map<u64, TexEntry> sTextures;                   // by address and palette slot
 static std::map<u32, ID3D11ShaderResourceView*> sEfbCopies; // frame-buffer copies, by destination address
 static std::map<u32, u32> sEfbCopyRowBytes;                 // console bytes per row of each copy, by destination address
@@ -894,10 +914,12 @@ static ID3D11ShaderResourceView* GetTexture(const PortGx* g, u32 map) {
     const u8* tlut = sTlutMem + ((tl & 0x3FF) << 9);
     BOOL pal = fmt == 8 || fmt == 9 || fmt == 10;
     u64 key = (u64)addr << 16 | (pal ? (tl & 0xFFF) : 0xFFFF);
+    // (a palette load changes only the textures that use one: the others are hashed once a frame)
+    const u32 gen = pal ? sTexGen : sFrameGen;
     auto it = sTextures.find(key);
     u32 levels = GameMipLevels(g, map, w, h);
     if (it != sTextures.end() && it->second.levels != levels) it->second.hash = 0;   // decode again with the other number of levels
-    if (it != sTextures.end() && it->second.gen == sTexGen && it->second.w == w && it->second.h == h && it->second.fmt == fmt && it->second.levels == levels && it->second.srv) return it->second.srv;
+    if (it != sTextures.end() && it->second.gen == gen && it->second.w == w && it->second.h == h && it->second.fmt == fmt && it->second.levels == levels && it->second.srv) return it->second.srv;
     u32 bytes = TextureBytes(w, h, fmt);
     const u32 flushNow = PortFlushCount();
     if (it != sTextures.end()) {      // the game flushed part of it since it was read (a picture it draws into): read it again
@@ -909,7 +931,7 @@ static ID3D11ShaderResourceView* GetTexture(const PortGx* g, u32 map) {
     if (pal) hash = Fnv(tlut, fmt == 8 ? 32 : fmt == 9 ? 512 : 0x8000, hash ^ tl);
     if (it != sTextures.end() && it->second.hash == hash) {
         TexEntry& e = it->second;
-        e.gen = sTexGen; e.w = w; e.h = h; e.fmt = fmt;
+        e.gen = gen; e.w = w; e.h = h; e.fmt = fmt;
         if (e.waiting) {
             ID3D11ShaderResourceView* got = ModTexture(e.content, PortModsTextureName(data), e.levels > 1, w, h, &e.waiting, &e.wideArt);
             if (got) { FlushDraws(); if (e.srv) e.srv->Release(); e.srv = got; }
@@ -947,7 +969,7 @@ static ID3D11ShaderResourceView* GetTexture(const PortGx* g, u32 map) {
         }
         made = MakeTexture(rgba.data(), w, h, &mips);
     }
-    TexEntry e = {made, hash, w, h, fmt, sTexGen, levels, content, waiting, wideArt, flushNow};
+    TexEntry e = {made, hash, w, h, fmt, gen, levels, content, waiting, wideArt, flushNow};
     sTextures[key] = e;
     sTextureTicks += Ticks() - t0;
     sGfxStats.textures++;
@@ -1351,9 +1373,11 @@ static inline f32 CompScaled(const u8* p, u32 fmt, f32 scale, BOOL be) {   // Co
     }
 }
 
-// The GPU path's attribute decoders, one per format, component count and byte order (positions, normals and texture
-// coordinates: N floats; colours, N = 0: the packed RGBA word). `scale` is 1 / 2^shift.
-typedef void (*DecFn)(const u8* p, f32 scale, u8* out);
+// The GPU path's attribute decoders, one per format, component count, byte order and place of the data (in the vertex
+// or through an index). Each does one attribute of a run of vertices: no call and no test per vertex and attribute.
+// Positions, normals and texture coordinates come out as N floats; colours (N = 0) as the packed RGBA word.
+// `scale` is 1 / 2^shift.
+typedef void (*DecFn)(const u8* src, u32 srcStride, u32 n, const u8* arr, u32 arrStride, f32 scale, u8* out, u32 outStride);
 template <u32 FMT, bool BE> static inline f32 DecOne(const u8* p, f32 scale) {
     if (FMT == 0) return (f32)p[0] * scale;
     if (FMT == 1) return (f32)(s8)p[0] * scale;
@@ -1362,21 +1386,29 @@ template <u32 FMT, bool BE> static inline f32 DecOne(const u8* p, f32 scale) {
     if (BE) return BeF32(p);
     f32 f; memcpy(&f, p, 4); return f;
 }
-template <u32 FMT, u32 N, bool BE> static void Dec(const u8* p, f32 scale, u8* out) {
+// MODE: 1 the data is in the vertex, 2 an 8-bit and 3 a 16-bit index into the array.
+template <u32 FMT, u32 N, bool BE, u32 MODE> static void Dec(const u8* src, u32 srcStride, u32 n, const u8* arr, u32 arrStride, f32 scale, u8* out, u32 outStride) {
     const u32 e = FMT <= 1 ? 1 : FMT <= 3 ? 2 : 4;
-    f32 d[3];
-    for (u32 c = 0; c < N; c++) d[c] = DecOne<FMT, BE>(p + c * e, scale);
-    memcpy(out, d, N * 4);
+    for (; n; n--, src += srcStride, out += outStride) {
+        const u8* p = MODE == 1 ? src : arr + (MODE == 2 ? src[0] : Be16(src)) * arrStride;
+        f32 d[N ? N : 1];
+        for (u32 c = 0; c < N; c++) d[c] = DecOne<FMT, BE>(p + c * e, scale);
+        if (N) memcpy(out, d, N * 4);
+        else { const u32 c = ColourU32(p, FMT, BE); memcpy(out, &c, 4); }
+    }
 }
-template <u32 FMT, bool BE> static void DecCol(const u8* p, f32, u8* out) { u32 c = ColourU32(p, FMT, BE); memcpy(out, &c, 4); }
-static DecFn DecPick(u32 fmt, u32 comps, BOOL be) {
-    static const DecFn kCol[2][6] = {{DecCol<0, false>, DecCol<1, false>, DecCol<2, false>, DecCol<3, false>, DecCol<4, false>, DecCol<5, false>},
-                                     {DecCol<0, true>, DecCol<1, true>, DecCol<2, true>, DecCol<3, true>, DecCol<4, true>, DecCol<5, true>}};
-#define DEC_ROW(F) {{Dec<F, 1, false>, Dec<F, 2, false>, Dec<F, 3, false>}, {Dec<F, 1, true>, Dec<F, 2, true>, Dec<F, 3, true>}}
-    static const DecFn kTab[5][2][3] = {DEC_ROW(0), DEC_ROW(1), DEC_ROW(2), DEC_ROW(3), DEC_ROW(4)};
+// `comps` 0: a colour (formats 0-5), else 1-3 numbers (formats 0-4).
+static DecFn DecPick(u32 fmt, u32 comps, BOOL be, u32 mode) {
+#define DEC_MODES(F, N, B) {Dec<F, N, B, 1>, Dec<F, N, B, 2>, Dec<F, N, B, 3>}
+#define DEC_ROW(F) {{DEC_MODES(F, 1, false), DEC_MODES(F, 2, false), DEC_MODES(F, 3, false)}, {DEC_MODES(F, 1, true), DEC_MODES(F, 2, true), DEC_MODES(F, 3, true)}}
+    static const DecFn kTab[5][2][3][3] = {DEC_ROW(0), DEC_ROW(1), DEC_ROW(2), DEC_ROW(3), DEC_ROW(4)};
+    static const DecFn kCol[2][6][3] = {{DEC_MODES(0, 0, false), DEC_MODES(1, 0, false), DEC_MODES(2, 0, false), DEC_MODES(3, 0, false), DEC_MODES(4, 0, false), DEC_MODES(5, 0, false)},
+                                        {DEC_MODES(0, 0, true), DEC_MODES(1, 0, true), DEC_MODES(2, 0, true), DEC_MODES(3, 0, true), DEC_MODES(4, 0, true), DEC_MODES(5, 0, true)}};
 #undef DEC_ROW
-    if (!comps) return kCol[be ? 1 : 0][fmt > 5 ? 5 : fmt];
-    return kTab[fmt > 4 ? 4 : fmt][be ? 1 : 0][comps > 3 ? 2 : comps - 1];
+#undef DEC_MODES
+    const u32 m = mode >= 3 ? 2 : mode == 2 ? 1 : 0;
+    if (!comps) return kCol[be ? 1 : 0][fmt > 5 ? 5 : fmt][m];
+    return kTab[fmt > 4 ? 4 : fmt][be ? 1 : 0][comps > 3 ? 2 : comps - 1][m];
 }
 // Per draw, not per vertex: where each array attribute's data is, and the attributes the vertex format has (their
 // numbers go into `active`; returns how many).
@@ -1466,7 +1498,7 @@ static void MakePlan(const PortGxLayout* L, const u32* active, u32 nActive) {
         else if (a <= 12) { q.dst = 32 + (a - 11) * 4; comps = 0; p.flags |= 2u << (a - 11); }
         else { q.dst = 40 + (a - 13) * 8; comps = ga.comps > 2 ? 2 : ga.comps; p.flags |= 8u << (a - 13); }
         q.scale = 1.0f / (f32)(1u << (shift & 31));
-        q.fnBe = DecPick(ga.fmt, comps, TRUE); q.fnLe = DecPick(ga.fmt, comps, FALSE);
+        q.fnBe = DecPick(ga.fmt, comps, TRUE, ga.mode); q.fnLe = DecPick(ga.fmt, comps, FALSE, ga.mode);
         // a position with two components gets z = 0, a texture coordinate with one t = 0
         const u32 want = q.dst == 0 ? 3 : q.dst >= 40 ? 2 : comps;
         for (u32 c = comps; c < want && p.nzero < 16; c++) p.zero[p.nzero++] = (u8)(q.dst + c * 4);
@@ -1504,21 +1536,27 @@ static void AppendDraw(const DrawSrc& d, u32 prim, u32 count, BOOL gpu, u32 rec,
                 for (u32 n = 0; n < count; n++) memcpy(o + (size_t)n * stride + 28, &none, 4);
             } else {
                 const u32 pmOff = plan.pmOff, fl = plan.flags, nzero = plan.nzero;
-                for (u32 n = 0; n < count; n++, data += L->size, o += stride) {
-                    u32 vfl = pmOff != ~0u ? fl | (data[pmOff] & 63u) << 16 : fl, vrec = rec;
-                    if (tmVtx) {
-                        if (tmVtx & 1) vrec |= (data[L->attr[1].offset] & 63u) << 20;
-                        if (tmVtx & 2) vrec |= (data[L->attr[2].offset] & 63u) << 26;
-                        if (tmVtx & 4) vfl |= (data[L->attr[3].offset] & 63u) << 22;
+                // A few vertices at a time, attribute by attribute: the writes stay close together, as the
+                // write-combined memory of the vertex buffer wants them.
+                for (u32 left = count; left; ) {
+                    const u32 part = left < 8 ? left : 8;
+                    u8* v = o;
+                    const u8* d0 = data;
+                    for (u32 n = 0; n < part; n++, d0 += L->size, v += stride) {
+                        u32 vfl = pmOff != ~0u ? fl | (d0[pmOff] & 63u) << 16 : fl, vrec = rec;
+                        if (tmVtx) {
+                            if (tmVtx & 1) vrec |= (d0[L->attr[1].offset] & 63u) << 20;
+                            if (tmVtx & 2) vrec |= (d0[L->attr[2].offset] & 63u) << 26;
+                            if (tmVtx & 4) vfl |= (d0[L->attr[3].offset] & 63u) << 22;
+                        }
+                        memcpy(v + 12, &vrec, 4); memcpy(v + 28, &vfl, 4);
                     }
-                    memcpy(o + 12, &vrec, 4); memcpy(o + 28, &vfl, 4);
                     for (u32 k = 0; k < nap; k++) {
                         const DecAttr& q = plan.ap[k];
-                        const u8* p = data + q.off;
-                        if (q.mode >= 2) { const u32 index = q.mode == 2 ? p[0] : Be16(p); p = q.base + index * q.arrStride; }
-                        q.fn(p, q.scale, o + q.dst);
+                        q.fn(data + q.off, L->size, part, q.base, q.arrStride, q.scale, o + q.dst, stride);
                     }
-                    for (u32 z = 0; z < nzero; z++) memset(o + plan.zero[z], 0, 4);
+                    if (nzero) for (u32 n = 0; n < part; n++) for (u32 z = 0; z < nzero; z++) memset(o + (size_t)n * stride + plan.zero[z], 0, 4);
+                    left -= part; data += (size_t)part * L->size; o += (size_t)part * stride;
                 }
             }
         } else for (u32 n = 0; n < count; n++, o += stride) memcpy(o, &sVerts[n], stride);
@@ -2120,14 +2158,14 @@ static void FrameStats(PortFrameStats* s) {
     memset(s, 0, sizeof(*s));
     if (last) {
         s->frameMs = (f32)((now - last) * ms);
-        s->renderMs = (f32)(sFrame.renderTicks * ms);
         s->waitMs = (f32)((wait - lastWait) * ms);
-        s->gameMs = std::max(s->frameMs - s->renderMs - s->waitMs, 0.0f);
     }
     static u64 lastTsc;
-    const u64 tsc = Tsc();
+    const u64 tsc = __rdtsc();
     if (last && lastTsc && tsc > lastTsc && s->frameMs > 0.0f) {
         const f64 perTick = s->frameMs / (f64)(tsc - lastTsc);   // ms per time-stamp tick, from this frame itself
+        s->renderMs = (f32)(sFrame.renderTsc * perTick);
+        s->gameMs = std::max(s->frameMs - s->renderMs - s->waitMs, 0.0f);
         const u64 other = sFrame.decodeTsc + sFrame.drawFlushTsc;
         s->decodeMs = (f32)(sFrame.decodeTsc * perTick);
         s->setupMs = (f32)((sFrame.drawTsc > other ? sFrame.drawTsc - other : 0) * perTick);
@@ -2138,8 +2176,16 @@ static void FrameStats(PortFrameStats* s) {
     s->shaderMs = (f32)(sShaderTicks * ms);
     s->textureMs = (f32)(sTextureTicks * ms);
     sShaderTicks = sTextureTicks = 0;
+    if (PortPerfActive()) {
+        static ULONG64 lastCycles;
+        ULONG64 cycles = 0;
+        QueryProcessCycleTime(GetCurrentProcess(), &cycles);
+        if (lastCycles) s->cpuMc = (f32)((f64)(cycles - lastCycles) / 1e6);
+        lastCycles = cycles;
+    }
     last = now; lastWait = wait;
     sTexGen++;
+    sFrameGen++;
     sModBytes = 0;
     s->draws = sFrame.draws; s->verts = sFrame.verts; s->efbCopies = sFrame.copies;
     s->textures = (u32)(sTextures.size() + sEfbCopies.size());
@@ -2189,7 +2235,6 @@ static BOOL FastProgress(void) {
 // thread, while it waits for the next retrace, shows the last picture again (PortGfxIdle) at that rate, so the
 // overlay and the settings screen stay smooth; a cap below the game's rate skips pictures. Off: one picture per
 // game frame, with the Vertical sync setting as before.
-static std::recursive_mutex    sGfxLock;        // the draw thread and the idle presents share the device context
 static s64                     sNextPresent;    // QueryPerformanceCounter ticks: when the next picture may be shown
 static DWORD                   sDrawThread;     // the thread that makes the game's pictures: the only one that shows them again
 static u32                     sExtraPictures;  // pictures shown again while waiting for a retrace
@@ -2275,7 +2320,7 @@ BOOL PortGfxIdle(void) {
         if ((sNextPresent - Ticks()) * 1000 / Ticks_freq() > 2) Sleep(1); else YieldProcessor();
     }
     if (!bail) {
-        std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+        std::lock_guard<GfxLock> lk(sGfxLock);
         s64 now = Ticks();
         if (iv) sNextPresent = std::max(sNextPresent + iv, now - iv);
         FlushDraws();                                   // (nothing may draw while the vertex ring is mapped)
@@ -2544,14 +2589,14 @@ BOOL PortGfxCapture(const char* prefix) {
 
 BOOL PortGfxSaveScreenshot(const char* path) {
     if (!sStarted || !sShown) return FALSE;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);   // also called mid-run (--shot-at) while the render thread draws
+    std::lock_guard<GfxLock> lk(sGfxLock);   // also called mid-run (--shot-at) while the render thread draws
     return SavePng(sOutTex, sOutW, sOutH, path);
 }
 
 // The shown picture without the overlay, scaled down (a savestate slot's picture).
 BOOL PortGfxThumbnail(u32 w, u32 h, u8* rgba) {
     if (!sStarted || !sShown) return FALSE;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     D3D11_TEXTURE2D_DESC d;
     sOutTex->GetDesc(&d);
     d.Usage = D3D11_USAGE_STAGING; d.BindFlags = 0; d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
@@ -2587,30 +2632,33 @@ static BOOL SkipFrame(void) { s32 n = gPortOptions.drawEvery; return n != 1 && (
 static void Draw(const PortGx* g, u32 prim, const PortGxLayout* L, u32 count, const u8* data) {
     if (SkipFrame()) return;
     if (FastDropping()) { sFastSkipped++; return; }
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
-    s64 t = Ticks();
-    const u64 tsc = Tsc(), flushed = sFrame.flushTsc;
+    std::lock_guard<GfxLock> lk(sGfxLock);
+    // (the time-stamp counter, read once: QueryPerformanceCounter twice a draw cost a tenth of a village frame)
+    const u64 t = __rdtsc(), flushed = sFrame.flushTsc;
     DrawPrims(g, prim, L, count, data);
-    sFrame.drawTsc += Tsc() - tsc;
+    const u64 spent = __rdtsc() - t;
+    sFrame.drawTsc += spent;
     sFrame.drawFlushTsc += sFrame.flushTsc - flushed;
-    sFrame.renderTicks += Ticks() - t;
-    sTotalDraw += Ticks() - t;
+    sFrame.renderTsc += spent;
+    sTotalDraw += spent;
 }
 static void Copy(const PortGx* g, u32 control) {
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     if (SkipFrame()) return;
     if (FastDropping()) {                        // nothing was drawn: a copy would only move an old picture
         if ((control & 0x4000) && FastProgress()) PresentOut(TRUE);      // but the window still gets its progress
         return;
     }
-    s64 t = Ticks();
+    const u64 t = __rdtsc();
     sCopyStart = 0;
     CopyEfb(g, control);                        // (a display copy ends the frame: its own time goes into the next one)
     if (sCopyStart) sFrame.copyTsc += Tsc() - sCopyStart;
-    sFrame.renderTicks += Ticks() - t;
-    sTotalCopy += Ticks() - t;
+    sFrame.renderTsc += __rdtsc() - t;
+    sTotalCopy += __rdtsc() - t;
 }
-static const PortGxBackend kBackend = {Draw, Copy, LoadTlut};
+// Nests with the lock each draw and copy takes (GfxLock: a nested take is no atomic operation).
+static void Hold(BOOL on) { if (on) sGfxLock.lock(); else sGfxLock.unlock(); }
+static const PortGxBackend kBackend = {Draw, Copy, LoadTlut, Hold};
 
 BOOL PortGfxStart(BOOL window) {
     if (sStarted) return TRUE;
@@ -2782,6 +2830,7 @@ BOOL PortGfxStart(BOOL window) {
     PortOverlayStart(sDev, sCtx);
     const char* perfEnv = getenv("PORT_PERF_LOG");
     sSplit = gPortOptions.perfLog != NULL || (perfEnv && *perfEnv == '1');
+    sStartTsc = __rdtsc(); sStartQpc = Ticks();
     sStarted = TRUE;
     PortGxSetBackend(&kBackend);
     return TRUE;
@@ -2796,9 +2845,11 @@ const char* PortGfxStatsText(char* buf, u32 n) {
     if (sStarted) PortLog("gfx vertices: %u of %u draws (%llu of %llu vertices) transformed on the GPU; %u batches drawn", sGfxStats.gpuDraws, sGfxStats.draws,
                           (unsigned long long)sGfxStats.gpuVerts, (unsigned long long)sGfxStats.verts, sGfxStats.flushes);
     if (!sStarted) { snprintf(buf, n, "no renderer (run with --window or --screenshot FILE)"); return buf; }
+    const u64 ran = __rdtsc() - sStartTsc;
+    const double perTsc = ran ? (Ticks() - sStartQpc) / (double)Ticks_freq() / (double)ran : 0.0;   // seconds per time-stamp tick
     snprintf(buf, n, "%u draw(s), %u triangle(s), %u picture(s) shown (+%u again while waiting for a retrace), %u copy(ies) to a texture, %u texture(s) decoded, %u shader(s), %u draw(s) skipped; backend time: draws %.1f s, copies %.1f s, %u draw(s) dropped by fast-forward",
              sGfxStats.draws, sGfxStats.tris, sGfxStats.presents, sExtraPictures, sGfxStats.texCopies, sGfxStats.textures, sGfxStats.shaders, sGfxStats.skipped,
-             sTotalDraw / (double)Ticks_freq(), sTotalCopy / (double)Ticks_freq(), sFastSkipped);
+             sTotalDraw * perTsc, sTotalCopy * perTsc, sFastSkipped);
     return buf;
 }
 // ------------------------------------------------------------------ savestates (port_state.cpp)
@@ -2830,7 +2881,7 @@ static void Put32(std::vector<u8>& out, u32 v) { out.insert(out.end(), (u8*)&v, 
 u32 PortGfxStateSave(u8** block) {
     *block = NULL;
     if (!sStarted || !sDev) return 0;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     FlushDraws();
     std::vector<u8> out;
     Put32(out, 0x31584647);                                  // "GFX1"
@@ -2864,7 +2915,7 @@ u32 PortGfxStateSave(u8** block) {
 
 void PortGfxStateLoad(const u8* p, u32 n) {
     if (!sStarted || !sDev || n < 24) return;
-    std::lock_guard<std::recursive_mutex> lk(sGfxLock);
+    std::lock_guard<GfxLock> lk(sGfxLock);
     const u32* hd = (const u32*)p;
     if (hd[0] != 0x31584647) return;
     if (hd[1] != sEfbPw || hd[2] != sEfbPh || hd[3] != (sEfbMs ? 1u : 0u)) {

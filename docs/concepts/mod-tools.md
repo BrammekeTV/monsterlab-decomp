@@ -39,6 +39,51 @@ Headless use (tests, screenshots for the docs) follows the picker: `--modtool-sh
 the screen into a PNG without a window, `--modtool-open PATH` and `--modtool-select NODE` choose
 what it shows.
 
+## The window
+
+One look with the launcher ([../ui-style.md](../ui-style.md)); code in `port_modtool.cpp` ("the shell").
+
+- **Menu bar**: File (new mod, open a file, save, the mods and export folders), View (the workspaces, the bytes
+  pane, read the folders again), Mod (which mod is worked on, test in the game, show in the launcher, package
+  as a zip, its folder and `mod.ini`), Help (getting started, shortcuts, about).
+- **Top bar**: the four workspaces, the mod that is **worked on** (one for the whole tool: the part editor and
+  the level editor both save into it; it cannot be switched while there are unsaved changes), **+** for a new
+  mod and **Test in game**.
+- **Workspaces**:
+  - **Start**: the four steps of making a mod as cards (pick or make the mod; change parts, levels, tables and
+    text, textures; try it in the running game; switch it on in the launcher or package it), the mods there
+    are and what each holds, the main keys.
+  - **Files**: the disc's files in groups (game data, levels and rooms, part models of mods) with a tooltip
+    saying what each is, the file's tree, and the views below (table rows, text, textures, 3D, fields, bytes).
+  - **Levels**: the level editor on its own: the list of levels, the file's zones as buttons, the 3D view with
+    the Edit panel (objects, lights, places). A level's zone opened from the command line lands here.
+  - **Parts**: the part editor.
+- **Status bar**: what the last action did (copper when it failed), and where the disc is read from.
+- **Empty states**: a list or view with nothing in it yet says what goes there and what to press.
+- **New mod** (`Ctrl+N`): folder name, shown name, author, one line about it and the category; writes the folder
+  and its `mod.ini` (`MtNewMod`).
+- **Test in game** (`F5`) starts `monsterlab.exe --no-launcher` next to the tool with the same disc
+  (`MONSTERLAB_DATA`); the running game takes up every save (hot reload, docs/modding.md).
+  **Show in the launcher** starts `monsterlab.exe --launcher` on its Mods page.
+- **Package as a zip** (`Ctrl+P`) writes `export\<mod>.zip` with Windows' own `tar.exe` (`MtPackageMod`) and
+  warns when the mod holds copies of game files (`files\`).
+- A `.sir` or `.part` dropped on the window is opened.
+
+| Key | What |
+|---|---|
+| `Ctrl+1` ... `Ctrl+4` | Start, Files, Levels, Parts |
+| `Ctrl+N` / `Ctrl+O` / `Ctrl+S` | new mod / open a file / save into the mod |
+| `Ctrl+F` | type in the filter of the list |
+| `F5` | test in the game |
+| `Ctrl+P` | package the mod as a zip |
+| `Ctrl+R` | read the file list and the mods folder again |
+| `Ctrl+B` | show or hide the bytes |
+| `F1` | the list of shortcuts |
+| `R` | over a 3D view: reset the view |
+
+Headless: `--modtool-open start|files|levels|parts` picks the workspace, `PORT_MODTOOL_DIALOG=newmod|keys|about`
+opens a dialog for the picture, and `python tools/ui_shots.py` draws every screen and checks the pictures.
+
 ## Data sources
 
 | Source | How it is read |

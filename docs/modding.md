@@ -19,6 +19,17 @@ mods\
       sky_4962D17B32AB899E.png
 ```
 
+## The quick way: the mod tool
+
+`ml_modtool.exe` (or **Make a mod** on the launcher's Mods page) opens on a Start page with the four steps:
+
+1. **New mod** (`Ctrl+N`) makes the folder and its `mod.ini`; the mod you work on is shown in the top bar.
+2. **Parts**, **Levels** or **Files** (tables, text, textures): change something and press **Save** (`Ctrl+S`).
+3. **Test in game** (`F5`) starts the game. Leave it open: it takes up every save by itself ([hot reload](#hot-reload)).
+4. **Show in the launcher** to switch mods on and off, **Package as a zip** to share the mod.
+
+The rest of this page describes what is in a mod's folder, for work by hand or with scripts.
+
 ## Start with the sample mod
 
 ```
@@ -277,6 +288,13 @@ map).
 A part's pictures (lab, I.G.O.R.) are `mods/<mod name>/icons/<model key>.png` (64x64) and `<model key>_h.png`
 (256x256): the game asks for `ui/msa_parts/<model key>`, which the disc does not have for a mod's key, and the
 port makes the texture from the file (`port_modicon.cpp`).
+
+`tools/mods/midnight_hall` is the worked example for the level editor and for a retinted part: the Grand Hall after
+midnight (objects removed, copied and moved, recoloured lights, new pictures) and a new head with its own skin:
+
+```
+python tools/mods/midnight_hall/build_mod.py
+```
 
 ## Hot reload
 
