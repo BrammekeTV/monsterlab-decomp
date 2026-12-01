@@ -18,6 +18,7 @@
 #include "port/port_input.h"
 #include "port/port_gx.h"
 #include "port/port_modlevel.h"
+#include "port/port_modrooms.h"
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
@@ -385,6 +386,7 @@ static __declspec(noinline) void FrameWork(void) {
     PortCursorTrueScale();
     PortModPatchFrame();
     PortModReloadFrame();
+    PortModRoomsFrame();
     PortModPartsFrame();
     PortModGrantFrame();
     if (sFrames == 1 && getenv("PORT_SCRIPT_TRACE")) InstallScriptTrace();
@@ -1225,6 +1227,7 @@ static int SelfTest(void) {
     fails += PortSelfTestModPatch();
     fails += PortSelfTestModGrant();
     fails += PortSelfTestModLevel();
+    fails += PortSelfTestModRooms();
     fails += PortSelfTestSettings();
 #undef CHECK
     PortLog("self-test: %u functions, %u linked; %s", gPortFuncCount, linked, fails ? "FAILED" : "ok");

@@ -1,0 +1,9 @@
+{
+  "rooms": [
+    {"id": "moon_library", "base": "castle_library", "enter": "0x58EA1F27", "base_hotspots": false,
+     "strings": {"1501": "Moon Library"}}
+  ],
+  "hotspots": [
+    {"in": "castle_atrium", "pos": [4.65, 2.25, 1.3], "radius": 1.1, "label": "Moon Library", "room": "moon_library"}
+  ]
+}
