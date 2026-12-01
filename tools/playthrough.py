@@ -647,7 +647,76 @@ STAGES = [
     Stage("pumpkin2", "the second pumpkin smashed: 2/8", 271100,
           [call("PumpkinShakeEntry", 269400), call("PumpkinDeathExit", 269700)],
           press=("RSHAKE@269509-269809", "A@269630", "A@270189", "A@270230", "A@270489", "A@270889")),
-    # Later stages go here (a deadline after 271100, frames counted from the run's start).
+    # Another pumpkin comes to the monster on its node: shaken again.
+    Stage("pumpkin3", "a third pumpkin walks into the monster: 3/8", 271700,
+          [call("PumpkinShakeEntry", 270000), call("QuestCounterUpdateNumber", 270300)],
+          press=("RSHAKE@270115-270415", "A@270795", "A@271095", "A@271495"),
+          pointer=("1350,855@271640",)),
+    # Waiting out a patrol on the node, a fourth pumpkin walks in.
+    Stage("pumpkin4", "the fourth pumpkin, after a wait on the node: 4/8", 273000,
+          [call("QuestCounterUpdateNumber", 272600)],
+          press=("UP@272325-272425", "RSHAKE@272409-272709"),
+          pointer=("1350,855@271890", "1350,855@272290")),
+    # UP meets a patrol: A on the attacks with the stick up.
+    Stage("patrol7", "a patrol beaten (round 9), the Victory screen", 279500,
+          [level("village_arena", 272700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
+           274000)],
+          press=("A@273089", "A@273389", "STICK_UP@273391-274291", "A@273441-278877/150", "A@273789",
+                 "STICK_UP@274591-275491", "STICK_UP@275791-276691", "STICK_UP@276991-277891",
+                 "STICK_UP@278191-278877"),
+          pointer=("1350,855@273386", "1380,720@273391", "1431,939@279477")),
+    # The monster is damaged from the patrols: the wrench, the head and the arms repaired.
+    Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 282800,
+          [call("StartChallenge", 280000), call("AssignFieldRepairHealthPointsToPlayer", 282000)],
+          press=("A@279677", "A@280027", "A@281027", "A@281277", "STICK_UP@281677-281977",
+                 "SWING@281727-282627", "STICK_LEFT@282177-282327", "STICK_RIGHT@282377-282527"),
+          pointer=("570,849@279977", "1395,786@280997", "1389,936@281177")),
+    # On the way up the town.
+    Stage("pumpkin5", "the fifth pumpkin: 5/8", 284700,
+          [call("QuestCounterUpdateNumber", 284200)],
+          press=("A@283177", "RIGHT@283707-283807", "RSHAKE@284087-284387"),
+          pointer=("1350,855@283077", "1350,855@283672")),
+    # Waiting on the node: one gets away, the next is smashed.
+    Stage("pumpkin6", "the sixth pumpkin: 6/8", 286500,
+          [call("QuestCounterUpdateNumber", 286100)],
+          press=("A@284767", "A@285067", "A@285467", "RSHAKE@285944-286244"),
+          pointer=("1350,855@285612",)),
+    # Down toward the lower town.
+    Stage("pumpkin7", "the seventh pumpkin: 7/8", 289000,
+          [call("QuestCounterUpdateNumber", 288500)],
+          press=("A@286624", "A@286924", "A@287324", "DOWN@287504-287604", "DOWN@288004-288104",
+                 "RSHAKE@288326-288626"),
+          pointer=("1350,855@287469", "1350,855@287969")),
+    # LEFT to the last pumpkin: at 8/8 the counter goes and the quest log gets its next entry.
+    Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 292400,
+          [call("AddJournalEntry", 290800), call("QuestCounterCleanUp", 290900)],
+          press=("A@289006", "A@289306", "A@289706", "DOWN@289886-289986", "LEFT@290386-290486",
+                 "RSHAKE@290694-290994", "A@291374", "A@291674", "A@292074"),
+          pointer=("1350,855@289851", "1350,855@290351", "1350,855@292219")),
+    # Back to the town gate. A on the Mayor: he admits the Baron made him allow the house on the hill; Fuseless
+    # calls the player home.
+    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 301100,
+          [state("on the Mayor's node", r"map node 954463866 ", 292400), call("StartConversationID",
+           295500), call("EndQuest", 298900)],
+          press=("RIGHT@292254-292354", "UP@292754-292854", "LEFT@293254-293354", "UP@293754-293854",
+                 "A@295500", "A@296000", "A@296600", "A@297200", "A@297800-299900/400", "DOWN@301054-301154"),
+          pointer=("1350,855@292719", "1350,855@293219", "1350,855@293719", "1350,855@294219",
+                 "1350,855@294819", "1350,855@301019")),
+    # Down the town to the landing node; A returns to the castle.
+    Stage("castle5", "to the landing node, A: the Command Room", 306000,
+          [state("on the landing node", r"map node -1355730958 ", 301100), level("castle_communication",
+           303600)],
+          press=("DOWN@301554-301654", "LEFT@302054-302154", "DOWN@302554-302654", "RIGHT@303054-303154",
+                 "A@303600"),
+          pointer=("1350,855@301519", "1350,855@302019", "1350,855@302519", "1350,855@303019",
+                 "1350,855@303519")),
+    # The Grand Hall, the orange door, a click on Fuseless: the next experiment, Yes or No.
+    Stage("fusion", "the Workshop: Fuseless offers the Fusion Compactor (a torso)", 312600,
+          [level("castle_atrium", 306100), level("castle_mechlab", 307600), call("StartConversationID",
+           309500)],
+          press=("A@306100", "A@307600", "A@309500", "A@310000-312400/300"),
+          pointer=("330,900@306000", "534,750@307500", "954,810@309400")),
+    # Later stages go here (a deadline after 312600, frames counted from the run's start).
 ]
 
 
