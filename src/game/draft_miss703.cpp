@@ -1,4 +1,5 @@
 // Small functions from the miss703 draft batch (verified against the asm).
+#include "game/clip_ring.h"
 #include "types.h"
 #include <math.h>
 extern "C" {
@@ -92,9 +93,7 @@ void fn_800CF50C(u8* arg0, f32 farg0) {
     v[0] = lbl_805FE558;
     v[1] = lbl_805FE594;
     v[2] = lbl_805FE558;
-    // Second slot call reuses the leftover table pointer (r4) and f1 = 0.
-    (*(Fn_Pfv*)(vt + 0x20))(arg0 + 0x3020, lbl_80347290, lbl_805FE558);
-    (*(Fn_PP*)(vt + 0x24))(d, arg0 + 0x3020);
+    ClipRingPoint(d, arg0 + 0x3020);
     v[0] = v[0] + d[0];
     v[1] = v[1] + d[1];
     v[2] = v[2] + d[2];

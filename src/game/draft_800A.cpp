@@ -1,4 +1,5 @@
 // Functions in 0x800Axxxx (saw-blade boss prop: setup, state callbacks, std::map node insert/erase).
+#include "game/clip_ring.h"
 #include "types.h"
 
 extern "C" {
@@ -186,8 +187,7 @@ void fn_800A19C0(u8* p) {
     *(f32*)(p + 0xCD0) = t;
     fn_800712BC(p, (s32)t, 0);
     u8* vt = *(u8**)(p + 0x160);
-    (*(VFnSelf*)(vt + 0x20))(p + 0x8C);
-    (*(VFnGetVec*)(*(u8**)(p + 0x160) + 0x24))(v, p + 0x8C);
+    ClipRingPoint(v, p + 0x8C);
     u8* roller = *(u8**)(p + 0xCAC);
     u8* xf = *(u8**)(roller + 0x4);
     *(f32*)(xf + 0x0) = *(f32*)(p + 0xCB0) + v[0];
@@ -209,7 +209,8 @@ void fn_800A19C0(u8* p) {
 void fn_800A1C2C(u8* p, f32 dt) {
     f32 v[3];
     f32 v2[3];
-    void* ray = (*(void*(**)(u8*))(*(u8**)(p + 0x160) + 0x14))(p + 0x8C);
+    // slot 0x14 is the clip ring's update (fn_800C3884): it takes dt, still in f1 from the entry
+    void* ray = (*(void*(**)(u8*, f32))(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, dt);
     f32 t = *(f32*)(p + 0xCF4) + dt * lbl_80346B28[RaySceneTest(ray)];
     *(f32*)(p + 0xCF4) = t;
     fn_80070FAC(p, lbl_805FDE7C * t);
@@ -223,10 +224,8 @@ void fn_800A1C2C(u8* p, f32 dt) {
     }
     if (*(u8*)(p + 0xCC8) != 0) {
         fn_800A7020(*(u8**)(p + 0xC8C), p + 0x8C, p + 0xCE8, *(f32*)(gWorldState + 0xC));
-        (*(VFnSelf*)(*(u8**)(p + 0x160) + 0x20))(p + 0x8C);
-        (*(VFnGetVec*)(*(u8**)(p + 0x160) + 0x24))(v, p + 0x8C);
-        (*(VFnSelf*)(*(u8**)(p + 0x160) + 0x20))(p + 0x8C);
-        (*(VFnGetVec*)(*(u8**)(p + 0x160) + 0x24))(v2, p + 0x8C);
+        ClipRingPoint(v, p + 0x8C);
+        ClipRingPoint(v2, p + 0x8C);
         u8* roller = *(u8**)(p + 0xCAC);
         u8* xf = *(u8**)(roller + 0x4);
         *(f32*)(xf + 0x0) = *(f32*)(p + 0xCB0) + v2[0];

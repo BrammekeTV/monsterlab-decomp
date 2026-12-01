@@ -89,6 +89,33 @@ ROBO_SMASHES = [(108400, ""), (108460, "RIGHT"), (108720, "LEFT"), (108780, ""),
                 (111020, "RIGHT"), (111280, "LEFT"), (111340, "RIGHT"), (111600, "LEFT"), (111660, "RIGHT"),
                 (111920, "LEFT"), (111980, "")]
 
+# The Hyper-Chopper's steering (frames of the run): the remote tilted left or right, 0.5 g, to drive over the energy
+# pads and around the obstacles. Recorded from a steering aid that read the pads' positions; the track is the same
+# in every run.
+HYPER_CHOPPER_TILTS = """
+    TILT_LEFT@225790-225816 TILT_RIGHT@225857-225893 TILT_LEFT@225906-225918 TILT_RIGHT@225921-225926
+    TILT_RIGHT@225950-225966 TILT_LEFT@225994-225996 TILT_LEFT@226016-226024 TILT_LEFT@226042-226058
+    TILT_RIGHT@226176-226196 TILT_LEFT@226263-226265 TILT_RIGHT@226267-226273 TILT_LEFT@226275-226275
+    TILT_LEFT@226286-226294 TILT_RIGHT@226312-226316 TILT_LEFT@226331-226335 TILT_LEFT@226359-226394
+    TILT_RIGHT@226460-226473 TILT_LEFT@226475-226475 TILT_LEFT@226478-226489 TILT_LEFT@226548-226554
+    TILT_LEFT@226608-226627 TILT_RIGHT@226654-226661 TILT_RIGHT@226668-226686 TILT_RIGHT@226702-226713
+    TILT_RIGHT@226746-226752 TILT_LEFT@226834-226857 TILT_LEFT@226921-226940 TILT_RIGHT@227008-227028
+    TILT_RIGHT@227052-227075 TILT_LEFT@227159-227165 TILT_LEFT@227186-227198 TILT_LEFT@227230-227234
+    TILT_RIGHT@227375-227409 TILT_LEFT@227440-227442 TILT_RIGHT@227444-227446 TILT_LEFT@227448-227448
+    TILT_LEFT@227466-227476 TILT_LEFT@227494-227509 TILT_RIGHT@227587-227598 TILT_RIGHT@227631-227648
+    TILT_RIGHT@227718-227734 TILT_LEFT@227736-227772 TILT_LEFT@227812-227846 TILT_LEFT@227878-227899
+    TILT_RIGHT@227926-227944 TILT_LEFT@227970-227983 TILT_RIGHT@228013-228045 TILT_LEFT@228057-228069
+    TILT_RIGHT@228357-228372 TILT_LEFT@228401-228410 TILT_LEFT@228412-228417 TILT_LEFT@228451-228455
+    TILT_RIGHT@228618-228681 TILT_LEFT@228713-228761 TILT_RIGHT@228775-228787 TILT_LEFT@228822-228831
+    TILT_RIGHT@228833-228833 TILT_RIGHT@228837-228852 TILT_RIGHT@228909-228921 TILT_LEFT@228953-228955
+    TILT_RIGHT@228957-228967 TILT_LEFT@228969-228969 TILT_LEFT@228976-228985 TILT_LEFT@229002-229017
+    TILT_RIGHT@229050-229074 TILT_LEFT@229099-229121 TILT_RIGHT@229186-229213 TILT_LEFT@229230-229234
+    TILT_LEFT@229253-229261 TILT_LEFT@229276-229302 TILT_RIGHT@229440-229458 TILT_LEFT@229489-229501
+    TILT_RIGHT@229532-229544 TILT_LEFT@229576-229590 TILT_LEFT@229620-229646 TILT_RIGHT@229663-229672
+    TILT_LEFT@229674-229684
+""".split()
+
+
 STAGES = [
     Stage("boot", "boot to the splash screens", 2300,
           [call("ShowSplashScreen")]),
@@ -541,7 +568,33 @@ STAGES = [
           press=("MINUS@212800-212806", "MINUS@213200-213206", "A@213450", "A@214750", "A@215000-216500/150",
                  "A@216700", "A@216900-217400/150"),
           pointer=("330,900@213350", "534,750@214650", "960,1020@214850", "954,810@216600")),
-    # Later stages go here (a deadline after 217400, frames counted from the run's start).
+    # Yes to the Hyper-Chopper: its quest starts and I.G.O.R. opens on another machine's page ("no recipes").
+    Stage("legsquest", "Yes: the Hyper-Chopper quest starts, I.G.O.R. opens", 218500,
+          [call("StartQuest", 216850), call("StartIngredientsSelection", 216900)],
+          press=("A@216850", "A@217100-218300/300"), pointer=("1212,594@216800",)),
+    # The warning's tick, the back button, the quest log (MINUS twice), then the Hyper-Chopper itself, the machine on the
+    # right: Metal Platter, the first secondary ingredient, the tick. Its level loads (it crashed on loading: too small
+    # buffers for the hit tests' two results, and a too small matrix in fn_800C44C0).
+    Stage("sawpick", "the Hyper-Chopper: ingredients picked, its level and instructions", 224600,
+          [call("EndIngredientsSelection", 218800), call("StartIngredientsSelection", 220400),
+           level("castle_saw", 223200), call("SetInstructionsHeaderString", 223300)],
+          press=("A@218500", "A@218800", "MINUS@219600-219606", "MINUS@220100-220106", "A@220400", "A@221500",
+                 "A@221900", "A@222150", "A@222500", "A@223200"),
+          pointer=("1260,846@218400", "540,948@218700", "1680,780@220300", "591,615@221400", "681,486@221800",
+                   "900,615@222050", "681,486@222400", "1314,918@223100")),
+    # Page 2, the start button; 2 held accelerates and the tilt steers. The track scrolls, pads are collected and
+    # obstacles hit (none of which happened: dropped frame times and distances, big-endian box shapes).
+    Stage("sawstart", "the Hyper-Chopper's instructions closed, the race starts", 226000,
+          [call("InstructionsExitted", 225300), call("minigame_gameflow_control_gameplay_entry", 225500)],
+          press=("A@224700", "A@225300", "2@225600-231000"), pointer=("1149,960@224600", "1380,960@225150")),
+    Stage("sawwin", "the Hyper-Chopper won: the pads collected until the time is up, Success", 230500,
+          [call("minigame_gameflow_control_success_outro_entry", 229700), call("SetFinalExperimentScore", 229900)],
+          press=tuple(HYPER_CHOPPER_TILTS)),
+    # A on the Success screen: Gearwork Legs; the part page's arrow, Fuseless's praise, the quest ends.
+    Stage("legs", "Gearwork Legs received, Fuseless's praise, the Hyper-Chopper quest ends", 235500,
+          [call("GetRewardedItemId", 231100), call("StartConversationID", 233600), call("EndQuest", 234200)],
+          press=("A@231000", "A@233550", "A@234200-235900/200"), pointer=("1380,915@233500",)),
+    # Later stages go here (a deadline after 235500, frames counted from the run's start).
 ]
 
 

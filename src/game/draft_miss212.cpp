@@ -1,5 +1,6 @@
 // Misc functions across 0x800Axxxx-0x801Fxxxx: selection list setup, battle HUD owners, menu
 // registration, boss prop constructor/camera helpers, std::map copy, object slot setup, path follower.
+#include "game/clip_ring.h"
 #include <string.h>
 
 #include "types.h"
@@ -485,8 +486,7 @@ u8* fn_8009F8E8(u8* p) {
     fn_800C2180(p + 0xC74, lbl_803C6C08, 3);
     (*(VFnSelfArg*)(*(u8**)(p + 0x160) + 0xC))(p + 0x8C, p + 0xC74);
     (*(VFnSelfFloat*)(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, 0.0f);
-    (*(VFnSelf*)(*(u8**)(p + 0x160) + 0x20))(p + 0x8C);
-    (*(VFnGetVec*)(*(u8**)(p + 0x160) + 0x24))(vec, p + 0x8C);
+    ClipRingPoint(vec, p + 0x8C);
     f32* tgt = *(f32**)(*(u8**)(p + 0xCAC) + 4);
     *(f32*)(p + 0xCB0) = tgt[0] - vec[0];
     *(f32*)(p + 0xCB4) = tgt[1] - vec[1];
@@ -542,8 +542,7 @@ void fn_800A0BAC(u8* p) {
     f32 nay = a[1] * c2 + a[0] * s2;
     a[1] = nay;
     a[0] = nax;
-    (*(VFnSelf*)(*(u8**)(p + 0x160) + 0x20))(p + 0x8C);
-    (*(VFnGetVec*)(*(u8**)(p + 0x160) + 0x24))(t, p + 0x8C);
+    ClipRingPoint(t, p + 0x8C);
     b[0] += t[0];
     b[1] += t[1];
     b[2] += t[2];

@@ -122,7 +122,7 @@ void fn_800C444C(u8* p) {
 // 0x800C44C0
 // Reads the field at +0x2A0 of src, builds a temp from arg, and forwards both to the sub-object at +0xD8.
 void fn_800C44C0(u8* p, u8* src, void* arg) {
-    u8 tmp[8];
+    u8 tmp[0x30];  // a 3x4 matrix (fn_800C1798 writes 12 floats)
     s32 v = *(s32*)(src + 0x2a0);
     fn_800C1798(tmp, arg);
     fn_8010BB64(p + 0xd8, v, tmp);

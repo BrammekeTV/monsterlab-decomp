@@ -20,6 +20,8 @@ enum PortInputAction {
     // Mouse-driven motion: held, the mouse's movement is read as motion instead of moving the pointer.
     PORT_IN_MOUSE_MOTION,   // sideways: RSTROKE, up and down: RSHAKE, circles: SWING
     PORT_IN_MOUSE_NUNCHUK,  // held as well: any movement thrusts the Nunchuk
+    PORT_IN_TILT_LEFT,      // tilts the remote held sideways like a wheel (the Hyper-Chopper's steering)
+    PORT_IN_TILT_RIGHT,
 };
 
 typedef struct PortBinding {

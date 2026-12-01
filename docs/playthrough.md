@@ -130,6 +130,10 @@ load messages, never from pictures.
 | mayor4 | the Mayor waits at the town gate: his thanks, `EndQuest` (MINUS shows the quest log's "Speak with Mayor Neidervoten") |
 | castle4 | to the landing node, A: the Command Room |
 | hyper | the quest log says "Speak with Fuseless in his Workshop": the Grand Hall, the orange door, Fuseless offers the Hyper-Chopper (mechanical legs) |
+| legsquest | Yes to the Hyper-Chopper: `StartQuest`, I.G.O.R. opens |
+| sawpick | the Hyper-Chopper (the machine on the right): ingredients, `castle_saw` loads and its instructions open |
+| sawstart, sawwin | 2 held, steering by tilting the remote (`TILT_LEFT` / `TILT_RIGHT`, `HYPER_CHOPPER_TILTS`) over the energy pads: SUCCESS! |
+| legs | Gearwork Legs, Fuseless's praise, `EndQuest` |
 
 `python tools/playthrough.py --list` prints the markers and deadlines.
 

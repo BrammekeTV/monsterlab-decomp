@@ -1,5 +1,6 @@
 // Drafts miss443: aim-ray target/spark spawn (0x800893C4), camera-follow tracker (0x8009EC30),
 // and the larger object routines 0x8009FE24, 0x800B387C, 0x800BAA84.
+#include "game/clip_ring.h"
 #include <math.h>
 #include <string.h>
 
@@ -384,9 +385,8 @@ s32 fn_8009EC30(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
         }
     } else {
         u8* sub = *(u8**)(arg0 + 0x58) + 0x9c;
-        (*(VFnA*)(*(u8**)(sub + 0xd4) + 0x20))(sub);
         f32 p[3];                    // 0x2c..0x34
-        (*(VFnB*)(*(u8**)(sub + 0xd4) + 0x24))(p, sub);
+        ClipRingPoint(p, sub);
         arg1[0] = p[0];
         arg1[1] = p[1];
         arg1[2] = p[2];

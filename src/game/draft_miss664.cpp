@@ -8,8 +8,8 @@ extern "C" {
 }
 
 typedef f32  (*FnF0)(u8* self);
-typedef s32  (*FnI0)(u8* self);
 typedef void (*FnV0)(u8* self);
+typedef s32  (*FnHook)(u8* self, u8* first);
 typedef void (*FnUpdate)(u8* self, f32 dt);
 typedef void (*FnVec)(u8* self, f32* v);
 typedef u8*  (*FnSpawn)(u8* self, const char* str, s32 a, s32 b, u32 len, s32 c, s32 d, f32 scale);
@@ -239,14 +239,16 @@ void fn_800C3884(u8* arg0, f32 dt) {
     BOOL done;
     do {
         done = TRUE;
-        if (RingFirst(arg0) != NULL && (*(FnI0*)(PlayerVt(arg0) + 0x30))(arg0) != 0) {
+        u8* first = RingFirst(arg0);  // the hooks take it too (left in r4)
+        if (first != NULL && (*(FnHook*)(PlayerVt(arg0) + 0x30))(arg0, first) != 0) {
             fn_800C2C80(arg0);
             done = FALSE;
         }
     } while (!done);
     do {
         done = TRUE;
-        if (RingFirst(arg0) != NULL && (*(FnI0*)(PlayerVt(arg0) + 0x2C))(arg0) != 0) {
+        u8* first = RingFirst(arg0);  // the hooks take it too (left in r4)
+        if (first != NULL && (*(FnHook*)(PlayerVt(arg0) + 0x2C))(arg0, first) != 0) {
             (*(FnV0*)(PlayerVt(arg0) + 0x18))(arg0);
             done = FALSE;
         }

@@ -1,4 +1,5 @@
 // Mixed 0x8009xxxx-0x800Bxxxx functions: spawn helper, aim/guide updates, HUD update, spawn-at.
+#include "game/clip_ring.h"
 #include "types.h"
 #include "engine/math.h"
 
@@ -251,9 +252,8 @@ void fn_800A076C(u8* arg0) {
     p44[1] = n44_1;
     p44[0] = n44_0;
 
-    (*(QueryFn_p*)(*(u8**)(arg0 + 0x160) + 0x20))(arg0 + 0x8C);
     f32 w[3];
-    (*(QueryFn_pp*)(*(u8**)(arg0 + 0x160) + 0x24))(w, arg0 + 0x8C);
+    ClipRingPoint(w, arg0 + 0x8C);
 
     p38[0] = p38[0] + w[0];
     p38[1] = p38[1] + w[1];

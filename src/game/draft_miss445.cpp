@@ -648,14 +648,14 @@ s32 fn_801B0644(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s32 unused, s32 useSec
         return fn_801C098C(a + 0x14, a + 0x6C, a + 0x3C, c + 0x14, c + 0x3C, (f32*)((u8*)o1 + 0xC), (f32*)((u8*)o2 + 0xC));
     case 5: {
         s32 n;
-        f32 pos[3];
-        f32 dist;
-        if (fn_801C217C(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, &dist) != 0) {
+        f32 pos[6];  // up to two hits
+        f32 dist[2];
+        if (fn_801C217C(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 o2[0] = pos[0];
                 o2[1] = pos[1];
                 o2[2] = pos[2];
-                o2[6] = dist;
+                o2[6] = dist[0];
             }
             return 1;
         }
@@ -663,14 +663,14 @@ s32 fn_801B0644(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s32 unused, s32 useSec
     }
     case 6: {
         s32 n;
-        f32 pos[3];
-        f32 dist;
-        if (fn_801C26A8(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, &dist) != 0) {
+        f32 pos[6];  // up to two hits
+        f32 dist[2];
+        if (fn_801C26A8(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 o2[0] = pos[0];
                 o2[1] = pos[1];
                 o2[2] = pos[2];
-                o2[6] = dist;
+                o2[6] = dist[0];
             }
             return 1;
         }

@@ -1,5 +1,6 @@
 // Decompiled functions from the miss56 batch (0x8002xxxx - 0x8018xxxx): script registrars,
 // welding/experiment helpers, menu and effect objects.
+#include "game/clip_ring.h"
 #include "types.h"
 #include <math.h>
 
@@ -495,8 +496,7 @@ void fn_800A6704(u8* arg0, u8* arg1) {
     f32 off[3] = {0.0f, 0.0f, 1.0f};
     f32 pos[3], dir[3], quat[4], a[3], b[3];
     u8* vt = *(u8**)(arg1 + 0xD4);
-    (*(VCallSelf*)(vt + 0x20))(arg1);
-    (*(VCallOut*)(*(u8**)(arg1 + 0xD4) + 0x24))(pos, arg1);
+    ClipRingPoint(pos, arg1);
     f32 px = pos[0] + off[0];
     f32 py = pos[1] + off[1];
     f32 pz = pos[2] + off[2];
