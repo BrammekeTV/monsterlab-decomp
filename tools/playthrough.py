@@ -17,7 +17,7 @@ A stall (hang) fails the test; --retries N repeats a stalled run and names it in
 Prints one line per stage and a verdict; exits 0/1. The log is build/playthrough/run.log.
 Needs the game in orig/RM7P4F, MONSTERLAB_DATA or --iso PATH.
 
-Savestates (docs/savestates.md): a run from boot writes a state every 500 frames into build/pc/states and,
+Savestates (docs/savestates.md): a run from boot writes a state every 1000 frames into build/pc/states and,
 at its end, keeps the one each stage needs (index.json lists them). --from STAGE loads the newest state
 before that stage and plays on from there with the same input: seconds instead of minutes. After a rebuild
 the states of the last full run still load when the new exe has the same layout (the build links
@@ -44,7 +44,8 @@ DRAW_EVERY = 100                                      # draw one frame in this m
 STALL = 90                                            # wall seconds without a new frame number
 STATES = os.path.join(PC, "states")                   # savestates of the last run from boot (never committed)
 INDEX = os.path.join(STATES, "index.json")
-STATE_EVERY = 500                                     # a run from boot writes a state every this many frames
+STATE_EVERY = 1000                                    # a run from boot writes a state every this many frames
+                                                      # (500 pushed the command line past Windows' 32k)
 
 FRAME = re.compile(r"^\[script\] .*frame (\d+)\)|^\[state\] frame (\d+):")
 
@@ -480,10 +481,67 @@ STAGES = [
                 + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(158100, 162901, 1200))
                 + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(164100, 170101, 1200)),
           pointer=("1380,720@158010", "1380,720@164010")),
-    Stage("mobcount1", "results, Combat Awards, back in town: the quest counter 1/3", 172500,
-          [call("SetUpCombatRewardsScreen", 171000), call("ExplorationInit", 171400), call("QuestCounterUpdateNumber", 171400)],
-          press=("A@171050", "A@171400"), pointer=("1431,939@171010", "1350,855@171350")),
-    # Later stages go here (a deadline after 172500, frames counted from the run's start).
+    # Parts stay damaged between battles: with no repair the second town monster wins (round 32). The Combat Awards
+    # screen has a wrench beside its arrow while the monster is damaged: Field Repair, in the town.
+    Stage("repair1", "results, the awards screen's wrench: Field Repair opens in town", 172000,
+          [call("SetUpCombatRewardsScreen", 171000), call("StartChallenge", 171400),
+           call("SetInstructionsHeaderString", 171400)],
+          press=("A@171050", "A@171400"), pointer=("1431,939@171010", "570,849@171350")),
+    # The instructions' arrow and exit; the stick up picks the head, swings repair it until the time is up.
+    Stage("mobcount1", "the head repaired, back in town: the quest counter 1/3", 174700,
+          [call("AssignFieldRepairHealthPointsToPlayer", 173500), call("QuestCounterUpdateNumber", 173900)],
+          press=("A@172450", "A@172700", "STICK_UP@172850-173150", "SWING@173100-173900"),
+          pointer=("1395,786@172420", "1389,936@172600")),
+    Stage("mob2", "left of the town gate: the second monster, the arena", 175500,
+          [state("left of the town gate", r"map node -1814248126 ", 174400), level("village_arena", 174400),
+           state("battle round 1", r"battle phase \d+ round 1 ", 174800)],
+          press=("LEFT@174350-174450",)),
+    Stage("mobwon2", "the second town monster beaten (round 8), Victory screen", 179500,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 175500), call("SetUpCombatResultsScreen", 175500)],
+          press=("A@175050-179900/150", "STICK_UP@175100-176000", "STICK_UP@176300-177200", "STICK_UP@177500-178400",
+                 "STICK_UP@178700-179600", "STICK_UP@179900-180000"),
+          pointer=("1380,720@175000",)),
+    # The wrench again; the head first, then the arms.
+    Stage("mobcount2", "results, Field Repair, back in town: the quest counter 2/3", 183600,
+          [call("StartChallenge", 180350), call("AssignFieldRepairHealthPointsToPlayer", 182500),
+           call("QuestCounterUpdateNumber", 182900)],
+          press=("A@180050", "A@180350", "A@181350", "A@181600", "STICK_UP@182000-182300", "SWING@182050-182950",
+                 "STICK_LEFT@182500-182650", "STICK_RIGHT@182700-182850"),
+          pointer=("1431,939@180000", "570,849@180300", "1395,786@181300", "1389,936@181500")),
+    # Up into the upper town; no monster passes the node above it for a while, one waits left of it.
+    Stage("mob3", "the upper town: the third monster, the arena", 189800,
+          [state("on the third monster's node", r"map node -1800339109 ", 188900), level("village_arena", 188900),
+           state("battle round 1", r"battle phase \d+ round 1 ", 189300)],
+          press=("UP@183350-183450", "UP@183750-183850", "UP@184450-184550", "RIGHT@185350-185450",
+                 "UP@185750-185850", "UP@186150-186250", "LEFT@188970-189030")),
+    Stage("mobwon3", "the third town monster beaten (round 11), Victory screen", 196000,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 190000), call("SetUpCombatResultsScreen", 190000)],
+          press=("A@189700-199900/150",) + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(189750, 199100, 1200)),
+          pointer=("1380,720@189650",)),
+    Stage("mobcount3", "results, Combat Awards, back in town with all three beaten", 201500,
+          [call("ExplorationInit", 200300), call("QuestCounterUpdateNumber", 200600)],
+          press=("A@200050", "A@200400"), pointer=("1431,939@200000", "1350,849@200350")),
+    # Back to the town gate, where the Mayor waits now ("Speak with Mayor Neidervoten"; MINUS twice shows and closes
+    # the quest log). His thanks end the quest.
+    Stage("mayor4", "the Mayor at the town gate: his thanks, the quest ends", 206800,
+          [state("on the town gate's node", r"map node 954463866 ", 205100), call("StartConversationID", 205600),
+           call("EndQuest", 206200)],
+          press=("RIGHT@201470-201530", "DOWN@201860-201920", "DOWN@202250-202310", "DOWN@202640-202700",
+                 "DOWN@203030-203090", "A@203500", "A@203900", "MINUS@204600-204606", "MINUS@204950-204956",
+                 "UP@205200-205260", "A@205700")),
+    # A on the Mayor repeats his "return to the Castle" line (the last A@208000 closes it); then to the landing node.
+    Stage("castle4", "back to the landing node and the castle's Command Room", 212000,
+          [state("on the landing node", r"map node -1355730958 ", 210600), level("castle_communication", 211050)],
+          press=("A@206200-207700/200", "A@208000", "DOWN@208270-208330", "DOWN@208660-208720", "DOWN@209050-209110",
+                 "LEFT@209440-209500", "DOWN@209830-209890", "DOWN@210220-210280", "RIGHT@210610-210670", "A@211050")),
+    # The quest log: "Speak with Fuseless in his Workshop". The Grand Hall, the orange door, Fuseless: the next
+    # experiment, the Hyper-Chopper (mechanical legs).
+    Stage("hyper", "the Workshop: Fuseless offers the Hyper-Chopper", 217400,
+          [level("castle_atrium", 213450), level("castle_mechlab", 214750), call("StartConversationID", 216650)],
+          press=("MINUS@212800-212806", "MINUS@213200-213206", "A@213450", "A@214750", "A@215000-216500/150",
+                 "A@216700", "A@216900-217400/150"),
+          pointer=("330,900@213350", "534,750@214650", "960,1020@214850", "954,810@216600")),
+    # Later stages go here (a deadline after 217400, frames counted from the run's start).
 ]
 
 
