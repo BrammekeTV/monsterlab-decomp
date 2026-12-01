@@ -8,7 +8,7 @@ the model both times. Needs the game data (MONSTERLAB_DATA or orig/RM7P4F).
 
     python tools/reload_test.py [--no-build]
 """
-import os, shutil, struct, subprocess, sys, tempfile, threading, zlib
+import os, re, shutil, struct, subprocess, sys, tempfile, threading, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.join(ROOT, "build", "pc", "monsterlab.exe")
@@ -56,14 +56,15 @@ def battle(tmp):
             xy, at = p.split("@")
             x, y = (int(v) for v in xy.split(","))
             cmd += ["--pointer", "%d,%d@%s" % (round(x * pt.WIDTH / 1920), round(y * pt.HEIGHT / 1080), at)]
-    env = dict(os.environ, MONSTERLAB_SAVE=os.path.join(tmp, "battlesave"), PORT_MODPART_SHOW="1")
+    env = dict(os.environ, MONSTERLAB_SAVE=os.path.join(tmp, "battlesave"), PORT_MODPART_SHOW="1", PORT_SCRIPT_TRACE="1")
     p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
     watchdog = threading.Timer(300, p.kill)                       # only this run's own process
     watchdog.start()
     log, step = [], 0
     for line in p.stdout:
         log.append(line)
-        if step == 0 and "state: loaded" in line:
+        at = re.search(r"frame (\d+)\)", line)
+        if step == 0 and at and int(at.group(1)) >= frame + 50:    # the game watches the folder from its first frame on
             step = 1
             shutil.copytree(os.path.join(built, "BlackHoleHead"), os.path.join(mods, "BlackHoleHead"))
         elif step == 1 and "now holds p_hd_sha077" in line:
