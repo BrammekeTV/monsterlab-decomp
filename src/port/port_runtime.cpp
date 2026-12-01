@@ -379,7 +379,10 @@ static void PortCursorTrueScale(void) {
     }
 }
 
-void PortFrameDone(void) {
+// What the port does at the end of every frame. A function of its own so that PortFrameDone, which a state is
+// saved in (its thread goes on there after a load: the code must not have changed), stays as it is when
+// something is added here.
+static __declspec(noinline) void FrameWork(void) {
     PortCursorTrueScale();
     PortModPatchFrame();
     PortModReloadFrame();
@@ -419,6 +422,10 @@ void PortFrameDone(void) {
         snprintf(path, sizeof(path), "%.*s_%d.png", stem, gPortOptions.screenshot, sFrames);
         if (PortGfxSaveScreenshot(path)) fprintf(stderr, "[port] screenshot: %s\n", path);
     }
+}
+
+void PortFrameDone(void) {
+    FrameWork();
     PortStateFrame(sFrames);                          // --save-state: a run that loads the state goes on from here
     PortStateSlotsFrame(sFrames);                     // F5/F8 and the settings screen's slots (port_stateslots.cpp)
     if (gPortOptions.frameLimit && sFrames >= gPortOptions.frameLimit) {
@@ -1294,6 +1301,7 @@ struct PortBoot {
         gPortOptions.frameLimit = 300;
         gPortOptions.showTexture = -1;
         gPortOptions.secondsLimit = 60;
+        gPortOptions.drawEvery = 1;
         const char* asked = getenv("MONSTERLAB_DATA");
         BOOL sawFrames = FALSE, sawSeconds = FALSE, noMods = FALSE;
         int launcher = 0;
@@ -1324,6 +1332,7 @@ struct PortBoot {
             else if (!strcmp(a, "--wav") && i + 1 < __argc) gPortOptions.wav = __argv[++i];
             else if (!strcmp(a, "--no-audio")) gPortOptions.noAudio = TRUE;
             else if (!strcmp(a, "--no-movies")) gPortOptions.noMovies = TRUE;
+            else if (!strcmp(a, "--draw-every") && i + 1 < __argc) gPortOptions.drawEvery = atoi(__argv[++i]);
             else if (!strcmp(a, "--peek") && i + 1 < __argc && sPeekCount < 16) {
                 char* end;
                 sPeek[sPeekCount] = strtoul(__argv[++i], &end, 16);

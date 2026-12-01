@@ -33,7 +33,7 @@ static void SetFlagIfStatusOne(u8* p, u32 statusOff, u32 flagOff) {
 
 extern "C" {
 // Callees (addresses from config/RM7P4F/symbols.txt).
-s32   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
+void   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
 BOOL  ZoneIsLoaded(void* world, s32 zone);          // 0x8012F408
 void* CharacterFind(s32 id);                        // 0x800E876C
 s32   WorldGetPhase(void* world);                   // 0x800D83A8

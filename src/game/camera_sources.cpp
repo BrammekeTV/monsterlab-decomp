@@ -18,6 +18,21 @@ typedef void (*SrcResetFn)(void* src, s32 arg);
 typedef f32  (*SrcValueFn)(void* src);
 #define SRC_VT(src, off, T) (*(T*)(*(u8**)(src) + (off)))
 
+// Slot 0xC of a source. The PowerPC passes (this, r4 = pos, r5 = dir, f1 = dt) and each class reads
+// what it needs. Four classes read only this and dt: the base source (fn_800DECD8, vtable lbl_8035FDF8)
+// and the zone source types 5, 4 and 8 (fn_800E3750, fn_800E3838, fn_800E3920). Arguments are positional
+// here, so those are called with their own (this, dt) signature; with (this, pos, dir, dt) they took
+// the `pos` pointer for dt and their timers never ran. Vtables hold the original addresses.
+typedef s32  (*SrcTickFn)(void* src, f32 dt);
+static inline s32 SourceGet(void* src, f32* pos, f32* dir, f32 dt) {
+    void* fn = *(void**)(*(u8**)src + 0xC);
+    switch ((uintptr_t)fn) {
+    case 0x800DECD8u: case 0x800E3750u: case 0x800E3838u: case 0x800E3920u:
+        return ((SrcTickFn)fn)(src, dt);
+    }
+    return ((SrcGetFn)fn)(src, pos, dir, dt);
+}
+
 // 0x800DC070
 // Called from the camera update (fn_800DC6C4). After a reset (byte at 0x18) the camera first
 // takes the position of its zone block (0x2C0) and resets the follow state (+0x68). Entry 0 is
@@ -55,7 +70,7 @@ extern "C" void fn_800DC070(u8* cam, f32* pos, f32* dir, f32* blend, f32 dt) {
         SRC_VT(cam + 0x68, 0x10, SrcResetFn)(cam + 0x68, 0);
         *(u8*)(cam + 0x18) = 0;
     }
-    SRC_VT(cam + 0x68, 0xC, SrcGetFn)(cam + 0x68, &srcPos[0].x, &srcDir[0].x, dt);
+    SourceGet(cam + 0x68, &srcPos[0].x, &srcDir[0].x, dt);
     weight[0] = SRC_VT(cam + 0x68, 0x14, SrcValueFn)(cam + 0x68);
     value[0]  = SRC_VT(cam + 0x68, 0x18, SrcValueFn)(cam + 0x68);
     s32 n = 1;
@@ -69,7 +84,7 @@ extern "C" void fn_800DC070(u8* cam, f32* pos, f32* dir, f32* blend, f32 dt) {
             if (src == NULL) {
                 continue;
             }
-            s32 applies = SRC_VT(src, 0xC, SrcGetFn)(src, &srcPos[n].x, &srcDir[n].x, dt);
+            s32 applies = SourceGet(src, &srcPos[n].x, &srcDir[n].x, dt);
             if (applies != 0) {
                 *(u8*)(cam + 0x19) = 1;
             }

@@ -364,7 +364,9 @@ void fn_800BFF64(u8* arg0, f32 dt) {
 void fn_800C324C(u8* arg0, u8* arg1, f32 dt) {
     typedef void (*VFn1)(u8*);
     typedef void (*VFn2)(u8*, s32);
-    typedef Vec3 (*PosFn)(u8*, f32);
+    // Slot 0x24 writes the position through r3 (fn_800C5708, fn_800C4490 are void (out, obj, t)); a
+    // by-value return type here would make the caller read the result through eax, which those leave unset.
+    typedef void (*PosFn)(Vec3* out, u8*, f32);
     *(f32*)(arg1 + 0x264) = dt;
     *(u8*)(arg1 + 0x270) = 1;
     (*(VFn1*)(*(u8**)arg1 + 0xBC))(arg1);
@@ -373,7 +375,8 @@ void fn_800C324C(u8* arg0, u8* arg1, f32 dt) {
     (*(VFn2*)(*(u8**)arg1 + 0x14))(arg1, 1);
     ScopedLockDtor(&lock, -1);
     *(u8**)(arg1 + 0x26C) = arg0;
-    Vec3 pos = (*(PosFn*)(*(u8**)(arg0 + 0xD4) + 0x24))(arg0, dt);
+    Vec3 pos;
+    (*(PosFn*)(*(u8**)(arg0 + 0xD4) + 0x24))(&pos, arg0, dt);
     u8* xf = *(u8**)(arg1 + 0x4);
     *(f32*)(xf + 0x0) = pos.x;
     *(f32*)(xf + 0x4) = pos.y;

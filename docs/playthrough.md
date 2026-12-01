@@ -9,20 +9,27 @@ Before every PR that changes gameplay: `src/game`, `src/engine`, `src/system`, `
 runtime in `src/port`, or `config/RM7P4F/` (a rename can leave a function unresolved). Run `tools/smoke.py` first.
 
 It is a local step, not a CI job: it needs the game data, which is never uploaded. It is a separate tool rather than a
-`smoke.py` mode because it takes many minutes instead of about one, and has its own stages and options.
+`smoke.py` mode because it takes about ten minutes instead of about one, and has its own stages and options.
 
 ```powershell
 python tools/playthrough.py
 ```
 
-The game is found as for any run (`orig/RM7P4F`, `MONSTERLAB_DATA` or `--iso PATH`). About 14 minutes, longer when other copies of the game
+The game is found as for any run (`orig/RM7P4F`, `MONSTERLAB_DATA` or `--iso PATH`). About 10 minutes for a full run (620 s on 2026-12-01, 73 stages; with every frame drawn it takes over two hours), longer when other copies of the game
 are running on the same machine.
+
+Only one frame in 100 is drawn (`--draw-every 100`, `docs/port_runtime.md`): software drawing took most of the run and the
+game never reads the pictures, so the frames, stages and log lines are the same as with every frame drawn. The drawn
+frames still send each level and screen through the renderer, so a renderer crash there is still found; one that only a
+particular frame triggers may not be. `--draw` draws every frame (hours for a full run): use it after changing the
+renderer, or when a crash has to be seen on the frame it happens. A `--from` run draws the same way.
+
 Leave the rendering in software: parallel runs on the graphics card can crash the display driver. `--gpu` is only for
 problems that need the card.
 
 ## Starting in the middle: savestates
 
-A run from boot writes a savestate every 500 frames into `build/pc/states` and keeps, at its end, the newest one before
+A run from boot writes a savestate every 1000 frames into `build/pc/states` and keeps, at its end, the newest one before
 each stage (`index.json` lists them and the frame each stage passed at). Then:
 
 ```powershell
@@ -50,7 +57,7 @@ The states are 10 to 27 MB each (a full run writes about 60 and keeps under 20) 
 ## What it checks
 
 First the link report: any game function linked as a stub (`build/pc/port_link.txt`) fails the test before the game
-starts. Then one continuous run with `--to-menu --fast --no-audio --no-movies --no-ini --no-mods` and an empty save folder
+starts. Then one continuous run with `--to-menu --fast --no-audio --no-movies --no-ini --no-mods --draw-every 100` and an empty save folder
 (`MONSTERLAB_SAVE` points into `build/playthrough/`, so your own saves are neither read nor written; the exe is copied
 there as `ml_playthrough_<checkout folder>.exe`, so that stopping other runs by name, also another worktree's playthrough, does not end it). Rendering is
 the headless default (WARP, the software rasteriser) at 640x360. Markers come from `PORT_SCRIPT_TRACE=1` (script calls), `PORT_STATE_LOG=1` (`[state]` lines) and the level
@@ -116,7 +123,13 @@ load messages, never from pictures.
 | mayor3 | UP, LEFT to the Mayor's node, A talks to him; Yes to dispersing the monsters: `StartQuest` (0/3 on the map) |
 | mob1 | the Mayor's quest (counter 0/3): UP to the town gate, RIGHT; a town monster meets the walk: `village_arena` |
 | mobwon1 | that battle won in round 12 (A on the first attack, the stick up) |
-| mobcount1 | results, Combat Awards, back in town: `QuestCounterUpdateNumber`, 1/3 |
+| repair1 | results, the Combat Awards screen's wrench (shown beside the arrow while the monster is damaged): Field Repair opens in town. Parts stay damaged between battles; without this the second town monster wins |
+| mobcount1 | the instructions' arrow and exit, the stick up (the head) and swings until the time is up: 1/3 (`AssignFieldRepairHealthPointsToPlayer`, `QuestCounterUpdateNumber`) |
+| mob2, mobwon2, mobcount2 | LEFT of the town gate: the second monster, won in round 8; Field Repair again (head, then arms): 2/3 |
+| mob3, mobwon3, mobcount3 | the upper town: the third monster, won in round 11; results and Combat Awards |
+| mayor4 | the Mayor waits at the town gate: his thanks, `EndQuest` (MINUS shows the quest log's "Speak with Mayor Neidervoten") |
+| castle4 | to the landing node, A: the Command Room |
+| hyper | the quest log says "Speak with Fuseless in his Workshop": the Grand Hall, the orange door, Fuseless offers the Hyper-Chopper (mechanical legs) |
 
 `python tools/playthrough.py --list` prints the markers and deadlines.
 
