@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "03:41",
+   "text": "The Hyper-Chopper experiment now plays and can be won, earning the Gearwork Legs: it used to crash on load, its track froze, nothing collided and the remote couldn't steer on PC. Tilting the remote is now on J and L. The test playthrough covers 88 stages (PR #359). The level editor can now copy and remove objects in a room and recolour or move its lights, all saved as a level mod (PRs #361, #362)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "03:11",
    "text": "Mod hot reload now covers part models and icons too: save a changed .part model or icon while the game runs and the monster on screen or the open menu picture updates right away, no restart needed (PR #360)."
   },
