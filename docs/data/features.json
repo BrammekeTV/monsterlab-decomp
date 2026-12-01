@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "12:21",
+   "text": "Fixed our decompiled instructions screens: going back a page showed a garbage page counter like 1/-2141210468, because the page count wasn't passed on (PR #377). The build no longer fails when antivirus or another process briefly holds the linker's log (PRs #376, #378), and the unhelpful drawing-thread experiment is closed."
+  },
+  {
+   "date": "2026-12-01",
    "time": "12:08",
    "text": "The launcher and the mod tool now share one design in the game's spooky-lab style, with clear workspaces for making a mod, editing parts, tables and levels, testing with live reload and switching mods on, plus tooltips, help for new modders and keyboard shortcuts (PR #372)."
   },
