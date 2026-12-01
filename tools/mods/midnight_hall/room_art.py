@@ -276,51 +276,33 @@ def cobweb(size=128):
 
 
 def door(size=256):
-    """The door to the Moon Library, in the manner of the Grand Hall's doors: chunky painted planks in one strong
-    colour (indigo), a raised panel that follows the door's crooked outline, a round moon window and a brass plate."""
+    """The leaf of the door to the Moon Library, in the manner of the Grand Hall's doors: chunky planks painted one
+    strong colour (indigo), darker toward the floor. Its panel, window and slats are modelled, not painted."""
     planks = np.asarray(wood(size, tint=(74, 66, 150), seed=121, planks=4)).astype(float)
     y, x = np.mgrid[0:size, 0:size]
-    planks *= (0.8 + 0.3 * (1 - y / size))[..., None]                   # darker toward the floor
-    out = img(planks)
-    d = ImageDraw.Draw(out)
-    dark, light, brass = (38, 34, 86), (120, 112, 200), (214, 176, 96)
-    s = size / 256.0
-    panel = [(48, 236), (214, 236), (196, 112), (150, 40), (104, 40), (62, 96)]
-    d.line([(px * s, py * s) for px, py in panel + panel[:1]], fill=dark, width=int(7 * s))
-    d.line([((px + 3) * s, (py + 3) * s) for px, py in panel + panel[:1]], fill=light, width=int(2 * s))
-    cx, cy, r = 128 * s, 104 * s, 36 * s                               # the moon window
-    d.ellipse([cx - r - 7 * s, cy - r - 7 * s, cx + r + 7 * s, cy + r + 7 * s], fill=brass)
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(18, 24, 72))
-    d.ellipse([cx - r * 0.72, cy - r * 0.78, cx + r * 0.62, cy + r * 0.6], fill=(246, 242, 206))
-    d.ellipse([cx - r * 0.3, cy - r * 0.95, cx + r * 0.95, cy + r * 0.35], fill=(18, 24, 72))
-    for k in range(4):                                                 # rivets on the window's ring
-        ang = k * math.pi / 2 + math.pi / 4
-        px, py = cx + math.cos(ang) * (r + 3.5 * s), cy + math.sin(ang) * (r + 3.5 * s)
-        d.ellipse([px - 3 * s, py - 3 * s, px + 3 * s, py + 3 * s], fill=(120, 96, 50))
-    d.rectangle([84 * s, 176 * s, 172 * s, 206 * s], fill=dark, outline=light)   # a vent of slats, as the green door has
-    for k in range(4):
-        d.rectangle([(92 + k * 19) * s, 181 * s, (104 + k * 19) * s, 201 * s], fill=(96, 88, 176))
-    d.ellipse([196 * s, 150 * s, 216 * s, 170 * s], outline=brass, width=int(4 * s))   # the ring to pull
-    return out
+    planks *= (0.8 + 0.3 * (1 - y / size))[..., None]
+    return img(planks)
 
 
-def moonglass(size=128):
-    """The little window over the door: a pale glowing crescent on night blue."""
-    out = Image.new("RGB", (size, size), (20, 24, 70))
+def moonwindow(size=128):
+    """The door's round window: a pale crescent on night blue."""
+    out = Image.new("RGB", (size, size), (16, 22, 70))
     d = ImageDraw.Draw(out)
-    d.ellipse([24, 20, 104, 100], fill=(246, 244, 214))
-    d.ellipse([46, 12, 126, 92], fill=(20, 24, 70))
-    out = out.filter(ImageFilter.GaussianBlur(1.2))
-    return out
+    s = size / 128.0
+    d.ellipse([26 * s, 22 * s, 100 * s, 96 * s], fill=(248, 244, 210))
+    d.ellipse([48 * s, 12 * s, 126 * s, 90 * s], fill=(16, 22, 70))
+    for sx, sy in ((92, 96), (104, 66), (30, 104)):
+        d.ellipse([(sx - 2) * s, (sy - 2) * s, (sx + 2) * s, (sy + 2) * s], fill=(230, 230, 200))
+    return out.filter(ImageFilter.GaussianBlur(0.8 * s))
 
 
 PICTURES = {
     "mh_stone": stone, "mh_floor": floor, "mh_wood": wood, "mh_books": books, "mh_window": night,
     "mh_ceiling": lambda: night(256, 67, moon=False), "mh_rug": rug, "mh_brass": metal,
     "mh_iron": lambda: metal(128, (70, 70, 88), 83), "mh_blueprint": blueprint, "mh_pages": pages, "mh_flame": flame,
-    "mh_orb": orb, "mh_cobweb": cobweb, "mh_door": door, "mh_moonglass": moonglass,
+    "mh_orb": orb, "mh_cobweb": cobweb, "mh_door": door, "mh_moonwindow": moonwindow, 
     "mh_wax": lambda: img(shade((232, 222, 190), 0.85 + 0.3 * noise(32, 32, 4, 3, 131))),
-    "mh_frame": lambda: wood(128, tint=(84, 52, 36), seed=141, planks=2),
+    "mh_frame": lambda: wood(128, tint=(46, 25, 12), seed=141, planks=2),   # as dark as the hall's own door frames
     "mh_velvet": lambda: img(shade((96, 40, 120), 0.7 + 0.6 * noise(64, 64, 8, 4, 133))),
 }
 

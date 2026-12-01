@@ -5,7 +5,7 @@
   ],
   "hotspots": [
     {"in": "castle_atrium", "pos": [2.05, 5.3, 1.5], "radius": 1.0, "label": "Moon Library", "room": "moon_library",
-     "door": {"object": "leaf", "hinge": [1.076, 5.32, 0.25], "angle": -75}},
+     "door": {"object": "leaf", "hinge": [1.056, 5.37, 0.25], "angle": -75}},
 
     {"in": "moon_library", "pos": [1.7, 6.8, 1.5], "radius": 0.8, "label": "The Night Keeper", "note": [
       "\"Hush. The books only wake\nafter midnight.\"",

@@ -499,12 +499,13 @@ Effects of the base level that are not meshes (a fireplace's flames, candle spar
 **A door that opens**: give the hotspot that leads to the room a `door`:
 
 ```json
-{"in": "castle_atrium", "pos": [2.05, 5.6, 1.5], "radius": 1.0, "label": "Moon Library", "room": "moon_library",
- "door": {"object": "leaf", "hinge": [1.221, 5.74, 0.25], "angle": -75}}
+{"in": "castle_atrium", "pos": [2.05, 5.3, 1.5], "radius": 1.0, "label": "Moon Library", "room": "moon_library",
+ "door": {"object": "leaf", "hinge": [1.056, 5.37, 0.25], "angle": -75}}
 ```
 
 The objects of your model whose name begins with `object` turn about the upright line through `hinge`: a little
-while the door is pointed at, by `angle` degrees on the click (negative: towards the camera of the Grand Hall).
+while the door is pointed at, by `angle` degrees on the click (negative: towards the camera of the Grand Hall). `build_scenes.py`
+prints the hinge of the sample's door when it models it.
 
 `tools/mods/midnight_hall` is the worked example: `blender/build_scenes.py` models the Moon Library and its door from
 code and saves `moon_library.blend` and `moon_door.blend`, `room_art.py` draws their pictures, and `build_mod.py`

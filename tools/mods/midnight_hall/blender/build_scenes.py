@@ -30,7 +30,7 @@ FLOOR = 0.0                            # the height of the room's floor in the l
 # Where the door stands in the Grand Hall: its threshold's middle, and how far it is turned about z (degrees).
 DOOR_AT, DOOR_TURN, DOOR_SCALE = (2.03, 5.38, 0.25), 0.0, 1.0
 
-GLOW = {"mh_window": 1.7, "mh_flame": 2.0, "mh_orb": 1.6, "mh_moonglass": 1.8, "mh_ceiling": 0.55}
+GLOW = {"mh_window": 1.7, "mh_moonwindow": 1.25, "mh_flame": 2.0, "mh_orb": 1.6, "mh_ceiling": 0.55}
 SEE_THROUGH = ("mh_flame", "mh_cobweb")
 DIFFUSE = {}                           # pictures whose surfaces also take the level's own lights (ml_diffuse)
 
@@ -422,19 +422,41 @@ def library():
 
 # The door's outline (x to the right, z up, metres from the threshold's middle): crooked and five-cornered like
 # the hall's own doors, wide at the floor and leaning, to fill the gap between its two neighbours.
-DOOR_OUTLINE = [(-1.15, 0.06), (1.68, 0.06), (0.76, 2.9), (-0.03, 3.03), (-0.88, 2.33)]
-LEAF_INSET = 0.84                      # the leaf is the outline drawn this much smaller about its middle
+DOOR_OUTLINE = [(-1.109, -0.086), (1.549, -0.144), (0.824, 2.996), (-0.087, 3.227), (-0.874, 2.41)]
+LEAF_INSET = 0.885                      # the leaf is the outline drawn this much smaller about its middle
 
 
 def moon_door():
+    """The door: a beam frame whose outer edge is DOOR_OUTLINE, and in it, set back, a leaf with a raised panel and a
+    round moon window in a brass ring. Everything that has depth goes back from the outline's plane or lies inside
+    it, so the door's silhouette stays the outline."""
     b = Builder()
     b.xf = Matrix.Translation(DOOR_AT) @ Matrix.Rotation(math.radians(DOOR_TURN), 4, "Z") @ Matrix.Scale(DOOR_SCALE, 4)
     out = DOOR_OUTLINE
-    mx, mz = sum(q[0] for q in out) / len(out), sum(q[1] for q in out) / len(out) - 0.25
-    leaf = [(mx + (x - mx) * LEAF_INSET, z if i < 2 else mz + (z - mz) * LEAF_INSET) for i, (x, z) in enumerate(out)]   # the leaf ends at the floor
-    print("the leaf's hinge (rooms.json, \"door\"): %s" % [round(v, 3) for v in (b.xf @ Vector((leaf[0][0], -0.06, 0)))])
     n = len(out)
-    front, back = -0.2, 0.12                                           # the frame stands this far out of the wall
+    mx, mz = sum(q[0] for q in out) / n, sum(q[1] for q in out) / n - 0.25
+
+    def inset(pts, f, floor=None):
+        """The outline drawn smaller about the door's middle; its two floor corners stay on the floor."""
+        return [(mx + (x - mx) * f, (max(z, 0.02) if floor is None else floor) if i < 2 else mz + (z - mz) * f) for i, (x, z) in enumerate(pts)]
+
+    # The profile is the Grand Hall's own doors' (measured on the player's disc, numbers only): the whole door is 0.30
+    # thick; the frame is a beam about 0.2 wide that rises from the wall to a crest 0.30 out, and the leaf lies 0.15
+    # below the crest, its panel standing 0.05 out of its rim.
+    crest_a, crest_b, inner = inset(out, 0.94, out[0][1]), inset(out, 0.9, out[0][1]), inset(out, LEAF_INSET)
+    crest_a[1], crest_b[1] = (crest_a[1][0], out[1][1]), (crest_b[1][0], out[1][1])
+    wall = 0.1                                                         # the plane the outline is fitted in: the wall
+    y_out, y_crest, y_crest_in, y_leaf, y_panel = wall, wall - 0.30, wall - 0.27, wall - 0.11, wall - 0.16
+    print("the leaf's hinge (rooms.json, \"door\"): %s" % [round(v, 3) for v in (b.xf @ Vector((inner[0][0], y_leaf, 0)))])
+
+    def band(obj, mat, far, ya, near, yb, skip_floor=True, tile=0.9):
+        """Quads from polygon `far` (further from the middle) at depth ya to polygon `near` at depth yb."""
+        for i in range(n):
+            if skip_floor and i == 0:
+                continue
+            (x0, z0), (x1, z1) = far[i], far[(i + 1) % n]
+            (u0, w0), (u1, w1) = near[i], near[(i + 1) % n]
+            b.quad(obj, mat, (u0, yb, w0), (x0, ya, z0), (x1, ya, z1), (u1, yb, w1), tile=tile, cell=0.5)
 
     def fan(obj, mat, pts, y, box):
         """A flat many-cornered face at depth y, its picture stretched over `box` (x0, z0, x1, z1)."""
@@ -448,25 +470,50 @@ def moon_door():
             part["uv"].extend((uv(cx, cz), uv(x0, z0), uv(x1, z1)))
             part["f"].append((k, k + 1, k + 2))
 
-    for i in range(n):                                                 # the frame: a band of dark wood around the leaf
-        (x0, z0), (x1, z1) = out[i], out[(i + 1) % n]
-        (u0, w0), (u1, w1) = leaf[i], leaf[(i + 1) % n]
-        if i == 0:
-            continue                                                   # no threshold beam: the leaf reaches the floor
-        b.quad("frame", "mh_frame", (u0, front, w0), (x0, front, z0), (x1, front, z1), (u1, front, w1), tile=0.9, cell=0.5)
-        b.quad("frame", "mh_frame", (x0, front, z0), (x0, back, z0), (x1, back, z1), (x1, front, z1), tile=0.9, cell=0.5)        # outer side
-        b.quad("frame", "mh_frame", (u0, -0.04, w0), (u0, front, w0), (u1, front, w1), (u1, -0.04, w1), tile=0.9, cell=0.5)      # inner side
-    xs, zs = [q[0] for q in leaf], [q[1] for q in leaf]
+    # the frame: up from the wall to its crest, across it, and down its inner side to the leaf
+    band("frame", "mh_frame", out, y_out, crest_a, y_crest)
+    band("frame", "mh_frame", crest_a, y_crest, crest_b, y_crest_in)
+    band("frame", "mh_frame", crest_b, y_crest_in, inner, y_leaf)
+    # the leaf: a rim, a bevel and a raised panel, all with the one picture laid flat over them
+    xs, zs = [q[0] for q in inner], [q[1] for q in inner]
     box = (min(xs), min(zs), max(xs), max(zs))
-    fan("leaf", "mh_door", leaf, -0.06, box)
-    fan("beyond", "mh_ceiling", leaf, 0.02, (box[0], box[1], box[0] + 2.4, box[1] + 2.4))   # the night of the room beyond
-    # the moon over the door, on a little board at the frame's highest corner
-    sx, sz = max(out, key=lambda q: q[1])
-    b.box("sign", "mh_frame", (sx - 0.2, front - 0.06, sz - 0.16), (sx + 0.2, front, sz + 0.24), tile=0.6, cell=99)
-    b.quad("sign.moon", "mh_moonglass", (sx - 0.16, front - 0.07, sz - 0.12), (sx + 0.16, front - 0.07, sz - 0.12), (sx + 0.16, front - 0.07, sz + 0.2), (sx - 0.16, front - 0.07, sz + 0.2), cell=99)
-    b.lamp((0.2, -1.9, 2.3), (1.0, 0.92, 0.8), 170, reach=6, size=0.6)            # the hall's own light on the door
-    b.lamp((-0.1, -0.7, 2.6), (0.6, 0.7, 1.0), 40, reach=3, size=0.2)             # the sign's glow
-    scene = b.make((0.42, 0.39, 0.38))
+    rim, panel = inset(inner, 0.9), inset(inner, 0.84)
+    uvq = lambda x, z: ((x - box[0]) / (box[2] - box[0]), (z - box[1]) / (box[3] - box[1]))
+
+    def leaf_band(far, ya, near, yb):
+        part = b.part("leaf", "mh_door")
+        for i in range(n):
+            (x0, z0), (x1, z1) = far[i], far[(i + 1) % n]
+            (u0, w0), (u1, w1) = near[i], near[(i + 1) % n]
+            k = len(part["v"])
+            part["v"].extend((b.xf @ Vector(q))[:] for q in ((u0, yb, w0), (x0, ya, z0), (x1, ya, z1), (u1, yb, w1)))
+            part["uv"].extend((uvq(u0, w0), uvq(x0, z0), uvq(x1, z1), uvq(u1, w1)))
+            part["f"].append((k, k + 1, k + 2, k + 3))
+
+    leaf_band(inner, y_leaf, rim, y_leaf)
+    leaf_band(rim, y_leaf, panel, y_panel)
+    fan("leaf", "mh_door", panel, y_panel, box)
+    fan("beyond", "mh_ceiling", inner, y_leaf + 0.07, (box[0], box[1], box[0] + 2.4, box[1] + 2.4))   # the night of the room beyond
+    # the moon window: glass a little back in a brass ring that stands out of the panel
+    wx, wz, wr = sum(q[0] for q in panel) / n + 0.02, mz + 0.55, 0.4
+    b.ring("leaf.ring", "mh_brass", (wx, y_panel, wz), wr, wr + 0.1, 0.05, seg=18, tile=0.5)
+    seg = 18
+    for i in range(seg):
+        a0, a1 = 2 * math.pi * i / seg, 2 * math.pi * (i + 1) / seg
+        part = b.part("leaf.glass", "mh_moonwindow")
+        k = len(part["v"])
+        pts = [(0, 0), (math.cos(a0), math.sin(a0)), (math.cos(a1), math.sin(a1))]
+        part["v"].extend((b.xf @ Vector((wx + wr * u, y_panel - 0.015, wz + wr * v)))[:] for u, v in pts)
+        part["uv"].extend((0.5 + 0.5 * u, 0.5 + 0.5 * v) for u, v in pts)
+        part["f"].append((k, k + 1, k + 2))
+    # slats under the window, and a ring to pull
+    for k in range(4):
+        x = wx - 0.36 + k * 0.24
+        b.box("leaf.slats", "mh_frame", (x - 0.09, y_panel - 0.03, wz - 1.05), (x + 0.09, y_panel, wz - 0.75), tile=0.5, skip="y+", cell=99)
+    b.ring("leaf.pull", "mh_brass", (max(q[0] for q in panel) - 0.22, y_panel, wz - 0.7), 0.06, 0.1, 0.05, seg=10, tile=0.3)
+    b.lamp((-0.6, -2.0, 2.6), (1.0, 0.92, 0.8), 140, reach=6, size=0.5)           # the hall's own light, from the upper left
+    b.lamp((1.0, -1.2, 0.8), (0.55, 0.6, 0.85), 40, reach=4, size=0.5)            # a little cool light back from the floor
+    scene = b.make((0.3, 0.28, 0.28))
     save("moon_door.blend")
 
 
