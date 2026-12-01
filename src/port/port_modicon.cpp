@@ -129,6 +129,9 @@ extern "C" u8* PortModIcon(const char* name) {
 // asked for when its screen is opened again.
 int PortModIconsReload(void) {
     int changed = 0;
+    // PORT_MODICON_LOAD=<name> (tests): the icon is made at a reload, as if a screen had asked for it.
+    const char* test = getenv("PORT_MODICON_LOAD");
+    if (test && lbl_805FB5A8 && !fn_8016A08C(test)) PortModIcon(test);
     for (int i = 0; i < MAX_ICONS && sMade[i][0]; i++) {
         const std::string path = Find(sMade[i]);
         u8* tex = !path.empty() && lbl_805FB5A8 ? fn_8016A08C(sMade[i]) : NULL;

@@ -290,12 +290,17 @@ paint program saving a picture, a build script) it reads the mods again, and the
 | `data/strings.json` | at once, for text drawn from then on |
 | `levels/` | the next time the level is loaded |
 | `files/` | when the game next opens the file (a level change; a restart for the files read at the start) |
-| `parts/*.part` (models), `icons/` | after a restart |
+| `parts/*.part` (models) | at once, also on a monster that is on screen |
+| `icons/` | at once for a picture that is loaded; a picture a part did not have yet shows when its screen is opened again |
 
 The tables are patched again from the disc's values, and only what differs from the last time is written into the
 running game's tables, so what the game has changed in them itself stays. A part or monster the game has already
 built may keep its old numbers until it is built again (the next battle, or opening the screen again). The Mods
 page of the settings screen has a **Reload mods** button that does the same. `python tools/reload_test.py` checks it.
+
+A changed icon is scaled to the size it was first loaded with, until the game loads it again. A `.part` file that is
+deleted, or whose mod is switched off, keeps its model until the game is restarted. A file that is only half written
+is left alone until the next change.
 
 ## Moving things in a level
 
