@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "23:24",
+   "text": "Mod messages now appear in the game's own popup boxes instead of a PC-only overlay: mods can add their own lines of text, and each clickable spot can use the character speech box or the event box. In Midnight Hall the Night Keeper now talks in the real conversation box, and the notice for a new mod part uses the game's box too (PR #398)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "23:11",
    "text": "Midnight Hall's new door now fits its gap in the Grand Hall exactly and has the same depth and darker frame as the hall's other doors (PR #397)."
   },
