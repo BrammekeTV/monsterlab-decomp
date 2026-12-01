@@ -29,10 +29,3 @@ extern "C" void fn_80034390(u8* a3, f32 f1) {
 extern "C" void fn_800344B0(void) {
     fn_800223D8();
 }
-
-// 0x800359F4
-extern "C" void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(f1);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 4) = (f32)(f2);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(f3);
-}

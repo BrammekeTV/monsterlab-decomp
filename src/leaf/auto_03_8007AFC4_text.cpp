@@ -13,11 +13,6 @@ extern "C" void fn_8007BED8(u8* a3) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 912) = (f32)(t0);
 }
 
-// 0x8007C110
-extern "C" void fn_8007C110(u8* a3) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 668) = (u32)((u32)(0));
-}
-
 // 0x8007C124
 extern "C" u32 fn_8007C124(u8* a3) {
     u8 t0 = *(u8*)(((u8*)(uintptr_t)(a3)) + 852);

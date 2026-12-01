@@ -29,19 +29,3 @@ extern "C" f32 fn_8007A3F4(u8* a3, u8* a4, u8* a5) {
     *(f32*)(((u8*)(uintptr_t)(a5)) + 4) = (f32)(t3);
     return (f32)(t2);
 }
-
-// 0x8007A418
-extern "C" void fn_8007A418(u8* a3, u8* a4, u8* a5) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 28);
-    *(f32*)(((u8*)(uintptr_t)(a4)) + 0) = (f32)(t0);
-    f32 t1 = *(f32*)(((u8*)(uintptr_t)(a3)) + 32);
-    *(f32*)(((u8*)(uintptr_t)(a5)) + 0) = (f32)(t1);
-}
-
-// 0x8007A42C
-extern "C" void fn_8007A42C(u8* a3, u8* a4, u8* a5) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 40);
-    *(f32*)(((u8*)(uintptr_t)(a4)) + 0) = (f32)(t0);
-    f32 t1 = *(f32*)(((u8*)(uintptr_t)(a3)) + 36);
-    *(f32*)(((u8*)(uintptr_t)(a5)) + 0) = (f32)(t1);
-}

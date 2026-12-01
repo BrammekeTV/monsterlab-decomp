@@ -12,12 +12,6 @@ extern "C" s32 fn_80044598(u8* a3) {
     return (s32)(0);
 }
 
-// 0x800445B0
-extern "C" void fn_800445B0(u8* a3) {
-    *(u8*)(((u8*)(uintptr_t)(a3)) + 68) = (u8)((u32)(0));
-    *(u8*)(((u8*)(uintptr_t)(a3)) + 71) = (u8)((u32)(0));
-}
-
 // 0x800445C0
 extern "C" void fn_800445C0(void) {
 }

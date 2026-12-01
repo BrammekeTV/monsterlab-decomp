@@ -34,15 +34,3 @@ extern "C" void fn_8006C6AC(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 548) = (u32)((u32)(-1));
     fn_8006C3FC(((u8*)(uintptr_t)(a3)));
 }
-
-// 0x8006CB54
-extern "C" void fn_8006CB54(u8* a3, u8* a4) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 528);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(t0);
-    f32 t1 = *(f32*)(((u8*)(uintptr_t)(a4)) + 532);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 4) = (f32)(t1);
-    f32 t2 = *(f32*)(((u8*)(uintptr_t)(a4)) + 536);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(t2);
-    f32 t3 = *(f32*)(((u8*)(uintptr_t)(a4)) + 540);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 12) = (f32)(t3);
-}

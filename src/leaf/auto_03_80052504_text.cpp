@@ -11,18 +11,6 @@ extern f32 lbl_805FD304;
 extern f32 lbl_805FD378;
 extern f32 lbl_805FD37C;
 
-// 0x80052504
-extern "C" void fn_80052504(u8* a3) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 0) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 8) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 12) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 16) = (u32)((u32)(0));
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 20) = (u32)((u32)(0));
-    *(u8*)(((u8*)(uintptr_t)(a3)) + 24) = (u8)((u32)(1));
-    *(u8*)(((u8*)(uintptr_t)(a3)) + 25) = (u8)((u32)(0));
-}
-
 // 0x80052638
 extern "C" void fn_80052638(void) {
 }
@@ -117,20 +105,6 @@ extern "C" u8* CharacterSetRotated(u8* a3) {
     return (u8*)(t3);
 }
 
-// 0x8005353C
-extern "C" void fn_8005353C(u8* a3, s32 a4) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 2560);
-    if (t0 == 0) {
-        return;
-    }
-    *(u8*)(((u8*)(uintptr_t)(a3)) + 2197) = (u8)((u32)(uintptr_t)(a4));
-}
-
-// 0x80053550
-extern "C" void fn_80053550(u8* a3, s32 a4) {
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 2560) = (u32)((u32)(uintptr_t)(a4));
-}
-
 // 0x80053ACC
 extern "C" u32 fn_80053ACC(u8* a3, s32 a4) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
@@ -140,13 +114,6 @@ extern "C" u32 fn_80053ACC(u8* a3, s32 a4) {
     u32 t4 = (u32)(t3) | (u32)(t2);
     u32 t5 = (((u32)(t4) << 1) | ((u32)(t4) >> 31)) & 0x1u;
     return (u32)(t5);
-}
-
-// 0x80053AE8
-extern "C" void fn_80053AE8(u8* a3, s32 a4) {
-    s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 0);
-    u32 t1 = (u32)(t0) | (u32)(uintptr_t)(a4);
-    *(u32*)(((u8*)(uintptr_t)(a3)) + 0) = (u32)((u32)(t1));
 }
 
 // 0x800544B8
@@ -178,12 +145,6 @@ extern "C" f64 fn_800545EC(u8* a3, u8* a4) {
     *(f32*)(((u8*)(uintptr_t)(a3)) + 8) = (f32)(t4);
     *(f32*)(((u8*)(uintptr_t)(a3)) + 12) = (f32)(t6);
     return (f64)(t4);
-}
-
-// 0x80054840
-extern "C" void fn_80054840(u8* a3, u8* a4) {
-    f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 0);
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(t0);
 }
 
 // 0x800548EC
@@ -326,11 +287,6 @@ extern "C" s32 fn_80058C00(f32 f1) {
         return (s32)(0);
     }
     return (s32)(1);
-}
-
-// 0x8005B648
-extern "C" void fn_8005B648(u8* a3, f32 f1) {
-    *(f32*)(((u8*)(uintptr_t)(a3)) + 2524) = (f32)(f1);
 }
 
 // 0x8005C148
