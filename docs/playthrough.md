@@ -141,6 +141,13 @@ load messages, never from pictures.
 | pumpkin1 | a pumpkin LEFT of the gate: the remote shaken (`RSHAKE`), it dies (`PumpkinDeathExit`) |
 | patrol6 | a patrol, beaten in round 4; results |
 | pumpkin2 | a pumpkin walks into the monster: smashed, 2/8 |
+| pumpkin3, pumpkin4 | pumpkins walk into the monster waiting on its node: shaken, 3/8 and 4/8 |
+| patrol7, repair7 | a patrol beaten in round 9; the wrench on Combat Awards: Field Repair, then back on the map |
+| pumpkin5 .. pumpkin7 | the walk through the town to three more pumpkins: 5/8 to 7/8 |
+| pumpkin8 | the eighth pumpkin: `AddJournalEntry`, `QuestCounterCleanUp` ("Speak with Mayor Neidervoten") |
+| mayor6 | the Mayor at the town gate: A, his confession, `EndQuest` (Pumpkin Panic) |
+| castle5 | to the landing node, A: the Command Room |
+| fusion | the Grand Hall, the orange door, a click on Fuseless: he offers the Fusion Compactor (a torso), Yes or No |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
