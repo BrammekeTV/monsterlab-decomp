@@ -47,6 +47,7 @@ BOOL PortInputAddPress(const char* spec);
 BOOL PortInputAddAccel(const char* spec);      // --accel R|N:X,Y@FROM-TO[/PERIOD[xLEN]] (port_input.cpp)
 BOOL PortInputAddPointer(const char* spec);     // --pointer X,Y@FRAME (output pixels)
 BOOL PortInputAddPointerPath(const char* file); // --pointer-path FILE (lines "FRAME X Y" in 1920x1080 pixels, straight lines between them)
+BOOL PortInputAddFile(const char* file);        // --input-file FILE (lines "press SPEC", "pointer SPEC"...)
 void PortInputAddConsolePointer(f32 px, f32 py, s32 frame);   // the same in console pointer values (--bench)
 
 #endif

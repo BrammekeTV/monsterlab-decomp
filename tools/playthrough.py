@@ -39,6 +39,7 @@ OUT = os.path.join(ROOT, "build", "playthrough")      # the exe copy, its empty 
 # the playthrough of another worktree, must not end this one.
 EXE = os.path.join(OUT, "ml_playthrough_" + re.sub(r"[^A-Za-z0-9]+", "_", os.path.basename(ROOT))[-24:] + ".exe")
 LOG = os.path.join(OUT, "run.log")
+INPUT = os.path.join(OUT, "input.txt")                 # the scripted input of the run (--input-file)
 WIDTH, HEIGHT = 640, 360                              # small: headless runs draw in software (WARP)
 DRAW_EVERY = 100                                      # draw one frame in this many (the renderer still sees every screen)
 STALL = 90                                            # wall seconds without a new frame number
@@ -768,6 +769,21 @@ def write_index(stages, judge):
                    "done": done, "states": sorted(keep)}, f, indent=1)
 
 
+def input_lines(stages):
+    """The stages' scripted input as the lines of an --input-file."""
+    lines = []
+    for st in stages:
+        lines += [f"press {p}" for p in st.press]
+        lines += [f"accel {p}" for p in st.accel]
+        for p in st.pointer:
+            xy, at = p.split("@")
+            x, y = (int(v) for v in xy.split(","))
+            lines.append(f"pointer {round(x * WIDTH / 1920)},{round(y * HEIGHT / 1080)}@{at}")
+        if st.path:
+            lines.append(f"pointer-path {os.path.relpath(os.path.join(ROOT, 'tools', st.path), ROOT)}")
+    return lines
+
+
 def run(stages, iso, seconds, gpu=False, start=None, draw=False):
     """start: (state file, its frame, frames the stages before passed at) to go on from a savestate; None plays from boot
     and writes the savestates."""
@@ -789,17 +805,10 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
         # Relative to the run's folder (cwd=ROOT): about 230 absolute paths went past Windows' 32k command line.
         for frame in range(STATE_EVERY, stages[-1].deadline, STATE_EVERY):
             cmd += ["--save-state", os.path.relpath(os.path.join(STATES, f"f{frame:06d}.mlst"), ROOT) + f"@{frame}"]
-    for st in stages:
-        for p in st.press:
-            cmd += ["--press", p]
-        for p in st.accel:
-            cmd += ["--accel", p]
-        for p in st.pointer:
-            xy, at = p.split("@")
-            x, y = (int(v) for v in xy.split(","))
-            cmd += ["--pointer", f"{round(x * WIDTH / 1920)},{round(y * HEIGHT / 1080)}@{at}"]
-        if st.path:
-            cmd += ["--pointer-path", os.path.join(ROOT, "tools", st.path)]
+    # The scripted input goes into a file: as options it grew past Windows' 32k command line.
+    with open(INPUT, "w", encoding="utf-8") as f:
+        f.write("\n".join(input_lines(stages)) + "\n")
+    cmd += ["--input-file", os.path.relpath(INPUT, ROOT)]
     if iso:
         cmd += ["--iso", iso]
     if gpu:

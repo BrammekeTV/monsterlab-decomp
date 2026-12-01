@@ -101,7 +101,7 @@ s32  PortFrameCount(void);
 
 // ------------------------------------------------------------------ scripted presses (--press)
 struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; u32 gestures; f32 tilt; };
-static ScriptedPress sPress[512];          // the playthrough passes well over 128
+static ScriptedPress sPress[2048];         // the playthrough passes several hundred
 static int sPressCount;
 
 static const PortBinding* FindBinding(const char* name, size_t len) {
@@ -141,7 +141,7 @@ BOOL PortInputAddPress(const char* spec) {
 // reads X,Y g (gravity is 0,-1; Z, the remote's long axis, 0 unless given); with /PERIOD only the first LEN frames (default 6) of every PERIOD. A later entry wins. For
 // headless tests of the motion challenges, whose recognizers want particular strokes.
 struct ScriptedAccelEntry { s32 dev, from, to, period, len; f32 x, y, z; };
-static ScriptedAccelEntry sAccel[128];
+static ScriptedAccelEntry sAccel[512];
 static int sAccelCount;
 
 BOOL PortInputAddAccel(const char* spec) {
@@ -247,7 +247,7 @@ static u32 MouseMotionStep(MouseMotion* m, f32 dx, f32 dy, BOOL nunchuk, s32* sw
 // --pointer X,Y@FRAME: from that frame on the pointer is at output pixel X,Y (mapped exactly as the mouse;
 // a later entry moves it), for headless tests.
 struct ScriptedPointer { s32 from; f32 wx, wy; BOOL console; };    // console: wx, wy are the console pointer itself
-static ScriptedPointer sPointer[128];
+static ScriptedPointer sPointer[512];
 static int sPointerCount;
 
 BOOL PortInputAddPointer(const char* spec) {
@@ -301,6 +301,30 @@ BOOL PortInputAddPointerPath(const char* file) {
     fclose(f);
     sPathFiles++;
     return added > 0;
+}
+
+// --input-file FILE: scripted input from a file, for runs whose list is too long for Windows' command line. Each line is
+// one option without its dashes and its value: "press SPEC", "accel SPEC", "pointer SPEC" or "pointer-path FILE" (the rest
+// of the line is the file name). Lines starting with # and empty lines are skipped. A line that is refused is printed the
+// way the option itself would be.
+BOOL PortInputAddFile(const char* file) {
+    FILE* f = fopen(file, "r");
+    if (!f) return FALSE;
+    char line[1024];
+    while (fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!line[0] || line[0] == '#') continue;
+        char* v = strchr(line, ' ');
+        if (v) *v++ = 0;
+        BOOL ok = FALSE;
+        if (v && !strcmp(line, "press")) ok = PortInputAddPress(v);
+        else if (v && !strcmp(line, "accel")) ok = PortInputAddAccel(v);
+        else if (v && !strcmp(line, "pointer")) ok = PortInputAddPointer(v);
+        else if (v && !strcmp(line, "pointer-path")) ok = PortInputAddPointerPath(v);
+        if (!ok) fprintf(stderr, "[port] --%s %s: refused (from --input-file)\n", line, v ? v : "");
+    }
+    fclose(f);
+    return TRUE;
 }
 
 // The path's pointer at this frame, as a place in the 1920x1080 picture (0..1 each way).
