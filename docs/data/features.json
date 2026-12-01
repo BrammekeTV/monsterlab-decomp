@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "13:42",
+   "text": "Battles got smarter in the PC port: our decompiled battle AI picked its targets wrongly, so enemies didn't attack the way they do on the Wii; they now do. Also fixed: the challenge reward roll and its secondary ingredients, which were never given, and the quest icon. The test playthrough was re-timed for the tougher enemies and still passes all 88 stages (PRs #371, #375)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "13:11",
    "text": "Fixed the improved lighting greying out bright 2D screens: the logo and wrist-strap screens are pure white again instead of light grey, while lit 3D scenes look the same (PR #382)."
   },
