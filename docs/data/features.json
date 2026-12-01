@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "03:11",
+   "text": "Mod hot reload now covers part models and icons too: save a changed .part model or icon while the game runs and the monster on screen or the open menu picture updates right away, no restart needed (PR #360)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "02:11",
    "text": "20 more small game functions hand-decompiled, all matching the original in the comparison test (about 78%, PR #355)."
   },
