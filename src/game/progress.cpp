@@ -627,8 +627,8 @@ void fn_802268BC(u8* s, const u8* spec) {
         n = 0;
         for (s32 k = 0; k < 60; k++) {
             const u8* row = tab + k * 0x18;
-            u32 w10 = *(const u32*)(row + 0x10);
-            if ((s32)(s8)(w10 & 0xFF) == lvl && (u32)(s32)(s16)(w10 >> 16) < limit) {
+            // Read the fields one by one: the loader swaps each (s16 progress at +0x10, tier byte at +0x13).
+            if (*(const s8*)(row + 0x13) == lvl && (u32)(s32)*(const s16*)(row + 0x10) < limit) {
                 cand[n++] = *(const s32*)row;
                 cnt[*(const s32*)(row + 0xC)]++;
             }

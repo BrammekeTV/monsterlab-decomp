@@ -234,7 +234,7 @@ void fn_800E6684(u8* arg0) {
             s32 k = *(s32*)(sv + 0x4);
             if (k != 0 && arg0[0x1C] != 0 && *(s32*)(arg0 + 0xC) == 0) {
                 u8* rec = *(u8**)(gGameDb->data + 0x8930) + k * 8;
-                u8 b = (u8)(*(u32*)(rec + 4) >> 24);
+                u8 b = rec[4];   // a byte field
                 *(u8**)(arg0 + 0xC) = fn_8011ED38((s8)b);
                 if (fn_80109A0C(*(s32*)(arg0 + 0xC)) != 0) {
                     *(s32*)(arg0 + 0x8) = *(s32*)(arg0 + 0xC);

@@ -120,12 +120,10 @@ void fn_8003FC6C(u8* self, u8* arg1) {
         PartDbGetDef(&def, gGameDb, defIdx);
         const u8* row = *(const u8**)(gGameDb->data + 0x430) + *(s32*)(ent + 4) * 0x14;
         s32 type = *(const s32*)(row + 4);
-        u32 w0c = *(const u32*)(row + 0xC);
-        u32 w10 = *(const u32*)(row + 0x10);
         SysSprintf(actName, "%s", ReactionName(type));
         SysSprintf(limbName, "%s", fn_8020E438(defIdx));
-        s32 s1 = (s8)(u8)(w10 >> 24);
-        s32 s2 = (s16)(w0c & 0xFFFF);
+        s32 s1 = *(const s8*)(row + 0x10);     // byte and s16 fields: the loader swaps each on its own
+        s32 s2 = *(const s16*)(row + 0xE);
         if (*limb != NULL) {
             u8 tier = fn_8021EF70(*(u8**)limb);
             s1 = (s32)((f32)(s1 * tier) / lbl_805FD0E0);
