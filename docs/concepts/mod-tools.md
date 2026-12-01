@@ -163,7 +163,11 @@ the view shows the zone as the game will: both write the matrix into a copy of t
 (`port_modlevel.cpp`). **Save** writes `mods/<mod>/levels/<level file>.json` (docs/modding.md). Headless:
 `--modtool-open streams/castle_operating_theatre.sir --modtool-select "section 2:" --modtool-row 3 --modtool-shot F.png`.
 
-Not yet: picking by clicking in the view, handles to drag, adding or removing objects, entities, lights, cameras,
+**Copy** and **Remove** add a copy of an object (its own offset, turn and scale) or take it away
+(docs/modding.md); the game does both in its item draws and changes no data. `PORT_MODTOOL_LEVELDO=copy|remove|remove-all`
+does it headless and saves.
+
+Not yet: picking by clicking in the view, handles to drag, objects with other models, entities, lights, cameras,
 spawn points, triggers and paths; a level view without the level's own lights and exposure.
 
 ## Editing and saving as a mod (step 4)

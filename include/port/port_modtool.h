@@ -93,7 +93,8 @@ void MtGameViewForget(void);
 
 // ---- the level editor (port_modtool_level.cpp) ----
 // A zone of a level file is shown: the bytes to show, with the mod's edits (`pick`: an object to select at first).
-const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32 size, const MtZone& z, int pick);
+// *size: the zone's; comes back as the size of the copy (added objects lie behind the disc's bytes).
+const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* size, const MtZone& z, int pick);
 bool MtLevelChanged(void);                   // the bytes changed since the last call
 void MtLevelPanel(MtCamera* cam);
 bool MtLevelMarker(const MtZone& z, f32* pos);   // the middle of the picked object, as the shown zone has it

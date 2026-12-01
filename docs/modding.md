@@ -302,7 +302,7 @@ A changed icon is scaled to the size it was first loaded with, until the game lo
 deleted, or whose mod is switched off, keeps its model until the game is restarted. A file that is only half written
 is left alone until the next change.
 
-## Moving things in a level
+## Moving, removing and copying things in a level
 
 `mods\<mod name>\levels\<level file>.json` (for example `levels\castle_sea.sir.json`) moves, turns and scales
 objects of a level. The mod tool writes it: open a level file, pick one of its zones, and on the **Objects** tab pick
@@ -314,12 +314,41 @@ an object, change **move**, **turn** (degrees) or **scale**, and **Save**.
 ]}
 ```
 
+The Objects tab also has **Copy** and **Remove**. In the file they are entries with `"add": 1` or `"remove": 1`
+and `"items"`, where the scene items that draw the object lie:
+
+```json
+{"objects": [
+  {"zone": 1, "at": "0x545B90", "items": ["0x545AC0"], "remove": 1, "pos": [0, 0, 0], "was": [0, 0, 0]},
+  {"zone": 1, "at": "0x545B90", "items": ["0x545AC0"], "add": 1, "pos": [0.7, 0, 0], "turn": [0, 90, 0], "was": [0, 0, 0]}
+]}
+```
+
+A copy uses the original's model: its `pos` is the offset from the original, and it follows an original that the
+game moves; a copy of a character or another skinned object moves as its original does. It is drawn when its original is drawn, so a copy placed far from an original that is off screen can be
+left out with it. A removed object is not drawn; its collision stays. Meshes that effects draw as particles (the
+light cone of the menu's projector) are not objects and stay. At most 48 copies of items per level.
+
+The **Lights** tab lists the zone's lights (point, spot and the ambient light) with their colour, position,
+falloff and direction. They are saved in the same file:
+
+```json
+{"objects": [],
+ "lights": [{"zone": 1, "at": "0x282FB0", "was": [2.435, 3.691, 5.594], "color": [1, 0, 0], "falloff": [1, 1, 0]}]}
+```
+
+`at` is the light's record in the zone, `was` the position the disc has; `pos`, `color` (1 is full, more is
+brighter), `falloff` (a, b, c: at distance d the light weakens as a + b·d + c·d² grows; all zero switches it off)
+and `dir` are changed only where given. Like moves they are written into the zone's data as it is read, so they
+show the next time the level is loaded. The mod tool's view has its own light and does not preview them.
+
 `at` is where the object's matrix lies in the zone, `was` the position the disc has there (an entry that does not fit
 is left out, with a line in the log), `pos` the new position; `turn` and `scale` change the disc's own axes. The game
 writes these into the zone's data when it reads it, so a change shows **the next time the level is loaded**. Where
 mods change the same object the later one in the load order wins. An object here is one of the zone's scene items:
-some are placed again every frame by the game (characters, animated and scripted things), and those do not stay
-where the file puts them. Not yet: adding, copying or removing objects, lights, cameras, triggers and paths.
+some are placed again every frame by the game (characters, animated and scripted things), and a move does not hold
+for those (copying and removing do). Not yet: new models, adding or removing lights,
+cameras, triggers and paths.
 
 ## Load order, switching mods on and off
 

@@ -64,10 +64,16 @@ static void FillRecord(u8* r, f32 t, u8* res, u8* ent, u8* job, void* mtx, s32 f
 
 extern "C" {
 
+// PC port: level mods (port/port_modlevel.h) can leave an item out or draw it again as a copy.
+extern "C" int PortModLevelHidden(const u8* item);
+extern "C" u8* PortModLevelCopy(const u8* item, int* n);
+static void DrawItem(u8* arg0, u8* arg1, s32 arg2);
+static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0);
+
 // 0x80170C28
 // Builds the scaled model matrix (times the camera if flagged), loads it, and dispatches the
 // draw entries of arg1.
-void fn_80170C28(u8* arg0, u8* arg1, s32 arg2) {
+static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
     f32 scale = *(f32*)(arg1 + 0x54);
     u8* var_r31;
     if (*(s32*)(arg0 + 0xB0) != 0) {
@@ -105,10 +111,15 @@ void fn_80170C28(u8* arg0, u8* arg1, s32 arg2) {
     fn_80173438(arg1, arg2, (s32)(intptr_t)var_r31, arg0 + 0x3C);  // lint:ok pointer passed as a flag
 }
 
+void fn_80170C28(u8* arg0, u8* arg1, s32 arg2) {
+    if (!PortModLevelHidden(arg0)) DrawItem(arg0, arg1, arg2);
+    for (int n = 0; u8* copy = PortModLevelCopy(arg0, &n);) DrawItem(copy, arg1, arg2);
+}
+
 // 0x80171228
 // Like fn_80170C28 but writes the scaled/camera matrix into the object's own storage
 // (matrix + 0x30) and queues one pool record per draw entry instead of drawing.
-void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
+static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     u8* res = *(u8**)(arg0 + 0x10);
     if (res == NULL) return;
 
@@ -171,6 +182,11 @@ void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
         return;
     }
     *(s32*)(lbl_804129E8 + 0x20) += 1;
+}
+
+void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
+    if (!PortModLevelHidden(arg0)) QueueItem(arg0, arg1, arg2, farg0);
+    for (int n = 0; u8* copy = PortModLevelCopy(arg0, &n);) QueueItem(copy, arg1, arg2, farg0);
 }
 
 // 0x80173944

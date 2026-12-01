@@ -1202,7 +1202,7 @@ void DrawModel(Tool* t) {
                        n.a >= 0 && n.a < (int)d->secs.size() && d->secs[n.a].type >= 0;
     if (level && t->zoneDoc == d && t->zoneNode == key && !t->zone.batches.empty()) {
         const std::string file = d->path.substr(d->path.find_last_of('/') + 1);
-        zb = MtLevelOpen(file, d->secs[n.a].type, zb, zs, t->zone, t->row);
+        zb = MtLevelOpen(file, d->secs[n.a].type, zb, &zs, t->zone, t->row);
         if (MtLevelChanged()) {
             MtZoneScan(zb, zs, &t->zone, NULL);
             MtViewForget(t->view);

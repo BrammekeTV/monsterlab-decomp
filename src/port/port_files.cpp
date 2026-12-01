@@ -214,7 +214,7 @@ static void ConvertSection(const char* name, const SirCatalogFile* file, const S
     if (e->type >= 0) {
         NoteSectionRange(dst, e->size);
         NoteSectionRange(LevelFinalPlace(e->type, dst), e->size);
-        if (IsLevelFile(file)) PortModLevelApply(name, e->type, dst, e->size);   // before the zone is converted
+        if (IsLevelFile(file)) PortModLevelApply(name, e->type, dst, e->size, LevelFinalPlace(e->type, dst));   // before the zone is converted
     }
 
     if (_stricmp(name, "global_binary.sir") == 0) {
