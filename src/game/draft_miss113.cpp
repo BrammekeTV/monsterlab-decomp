@@ -123,7 +123,7 @@ extern u8 lbl_805FB099[];                                        // 0x805FB099
 extern u32 lbl_805FB0A0;                                         // 0x805FB0A0 (last disabled HUD input hash)
 extern u32 lbl_805FB1EC;                                         // 0x805FB1EC (StringHash cache)
 extern u8 lbl_805FB1F0;                                          // 0x805FB1F0 (cache valid flag)
-extern s32 lbl_805FBAB0;                                         // 0x805FBAB0
+extern s32 lbl_805FBAB0;                                         // 0x805FBAB0 (1 while the disc drive reports a problem)
 extern f32 lbl_805F95E0;                                         // 0x805F95E0
 extern f32 lbl_805FC698;                                         // 0x805FC698
 extern f32 lbl_805FB920;                                         // 0x805FB920
@@ -137,10 +137,10 @@ extern f32 lbl_805FC660;                                         // 0x805FC660
 extern f32 lbl_805FEB0C;                                         // 0x805FEB0C (0.0f)
 extern f32 lbl_805FEB74;                                         // 0x805FEB74
 extern const char lbl_8036045C[];                                // 0x8036045C (effect name string)
-extern const char lbl_80353758[];                                // 0x80353758
+extern const char lbl_80353758[];                                // 0x80353758 ("3_4_TowerDestroy_Village.bik")
 extern const char lbl_80358AF0[];                                // 0x80358AF0
-extern const char lbl_805F81E0[];                                // 0x805F81E0
-extern const char lbl_805F81E8[];                                // 0x805F81E8
+extern const char lbl_805F81E0[];                                // 0x805F81E0 ("%s%s")
+extern const char lbl_805F81E8[];                                // 0x805F81E8 ("fmv\")
 extern const char lbl_805F9908[];                                // 0x805F9908 (path separators)
 extern const char lbl_805F990C[];                                // 0x805F990C (dir path format)
 }
@@ -353,9 +353,11 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
 void fn_8000F298(void) {
     fn_801F0564();
     if (*(u32*)(gScriptCtx + 0x3C) & 2) lbl_805F95E0 = lbl_805FC698;
+    // While the disc drive reports a problem (flag set by the audio callback fn_80201F38), read from
+    // a movie file every frame, so the game keeps asking the drive for data.
     if (lbl_805FBAB0 != 0) {
         char buf[0x400];
-        SysSprintf(buf, lbl_80353758, lbl_805F81E0, lbl_805F81E8);
+        SysSprintf(buf, lbl_805F81E0, lbl_805F81E8, lbl_80353758);   // "%s%s": fmv\3_4_TowerDestroy_Village.bik
         fn_80204978(buf);
     }
     fn_801E4918(lbl_8048A8B4, 0, gFrameTime);
