@@ -1299,6 +1299,7 @@ struct PortBoot {
         gPortOptions.frameLimit = 300;
         gPortOptions.showTexture = -1;
         gPortOptions.secondsLimit = 60;
+        gPortOptions.drawEvery = 1;
         const char* asked = getenv("MONSTERLAB_DATA");
         BOOL sawFrames = FALSE, sawSeconds = FALSE, noMods = FALSE;
         int launcher = 0;
@@ -1329,6 +1330,7 @@ struct PortBoot {
             else if (!strcmp(a, "--wav") && i + 1 < __argc) gPortOptions.wav = __argv[++i];
             else if (!strcmp(a, "--no-audio")) gPortOptions.noAudio = TRUE;
             else if (!strcmp(a, "--no-movies")) gPortOptions.noMovies = TRUE;
+            else if (!strcmp(a, "--draw-every") && i + 1 < __argc) gPortOptions.drawEvery = atoi(__argv[++i]);
             else if (!strcmp(a, "--peek") && i + 1 < __argc && sPeekCount < 16) {
                 char* end;
                 sPeek[sPeekCount] = strtoul(__argv[++i], &end, 16);

@@ -235,7 +235,12 @@ that frame does not show. So:
    46.3/45.8 s incremental); the exe is 6.4 MB instead of 3.7 MB.
 
 So a fix in a stage now takes a rebuild (about 20 s) and a `--from` run (under a minute to a few minutes) instead of
-a full replay from boot (18 minutes to the name entry, about 45 for the whole test).
+a full replay from boot (18 minutes to the name entry, about 45 for the whole test, as the story stood then).
+
+2026-12-01: headless test runs draw only one frame in 100 (`--draw-every`, `docs/playthrough.md`), which takes the
+whole test back to about ten minutes. A state's pictures are then those of the last drawn frame, so the first
+frames after a load show an old picture until the game has drawn it again (screenshots only: the game runs the same).
+For a state whose pictures must be exact, save it with `--draw-every 1`.
 
 ## What is in the file
 
