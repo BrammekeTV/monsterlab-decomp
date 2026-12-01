@@ -1,5 +1,5 @@
 // PC port: the mod tool's level editor (docs/concepts/mod-tools.md). Beside the model view of a level's zone: the
-// zone's objects (scene items), the picked one's position, turn and scale, saved into
+// zone's objects (scene items), the picked one's position, turn and scale, copies and removals, saved into
 // mods/<mod>/levels/<level file>.json (port_modlevel.cpp), which the game applies when it reads the zone. The view
 // shows a copy of the zone with the edits written into it, as the game does it.
 #ifdef _WIN32
@@ -7,6 +7,7 @@
 #include <math.h>
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "imgui.h"
@@ -18,19 +19,22 @@
 namespace {
 
 // at: its matrix in the zone; pos: the disc's position in it; centre, radius: of what it places, on the disc.
-struct Object { u32 at; f32 pos[3]; u32 tris; f32 centre[3]; f32 radius; size_t item; };
+struct Object { u32 at; f32 pos[3]; u32 tris; f32 centre[3]; f32 radius; std::vector<u32> items; };
 
 struct Level {
     std::string file;                // the level file's name
     int zone = -1;
     const u8* disc = NULL;
     u32 size = 0;
+    u32 base = 0;                    // the zone's Wii address
     std::vector<Object> objects;
     std::vector<std::string> mods;
     std::string mod, status;
     std::vector<PortLevelEdit> edits;   // every edit of the mod's file for this level, other zones' too
     std::vector<u8> patched;
+    std::vector<std::pair<size_t, u32>> copies;   // added objects shown: edit index -> its first item in `patched`
     int selected = -1;
+    int copy = -1;                   // the picked added object (an index into edits), -1: an object of the disc
     bool dirty = false, changed = true, focus = false;
     char newMod[48] = "";
 };
@@ -41,16 +45,48 @@ f32 BeFAt(const u8* p) { const u32 v = Be32At(p); f32 f; memcpy(&f, &v, 4); retu
 
 std::string FilePath(const std::string& mod) { return std::string(PortModsDir()) + "\\" + mod + "\\levels\\" + sL.file + ".json"; }
 
+void PutBe(u8* p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
+
+// The zone as the game will have it: moved matrices, removed items without a mesh, and behind the disc's bytes the
+// added objects' items and matrices (the view finds items by what they point at).
 void Repatch() {
     sL.patched.assign(sL.disc, sL.disc + sL.size);
+    sL.copies.clear();
     for (const PortLevelEdit& e : sL.edits)
-        if (e.zone == sL.zone) PortLevelPatch(sL.patched.data(), sL.size, e);
+        if (e.zone == sL.zone && e.kind == PORT_LEVEL_MOVE) PortLevelPatch(sL.patched.data(), sL.size, e);
+    for (size_t i = 0; i < sL.edits.size(); i++) {
+        const PortLevelEdit e = sL.edits[i];
+        if (e.zone != sL.zone || e.kind != PORT_LEVEL_ADD || !sL.base || (u64)e.at + 48 > sL.size) continue;
+        u8 matrix[48];
+        memcpy(matrix, sL.disc + e.at, 48);
+        PortLevelEdit local = e;
+        local.at = 0;
+        if (!PortLevelPatch(matrix, sizeof(matrix), local)) continue;
+        const u32 mat = (u32)(sL.patched.size() + 31) & ~31u;
+        sL.patched.resize(mat + 48);
+        memcpy(&sL.patched[mat], matrix, 48);
+        bool first = true;
+        for (u32 item : e.items) {
+            if ((u64)item + PORT_LEVEL_ITEM_SIZE > sL.size) continue;
+            const u32 at = (u32)(sL.patched.size() + 31) & ~31u;
+            sL.patched.resize(at + PORT_LEVEL_ITEM_SIZE);
+            memcpy(&sL.patched[at], sL.disc + item, PORT_LEVEL_ITEM_SIZE);
+            PutBe(&sL.patched[at + 4], sL.base + mat);
+            if (first) sL.copies.push_back({i, at});
+            first = false;
+        }
+    }
+    for (const PortLevelEdit& e : sL.edits)
+        if (e.zone == sL.zone && e.kind == PORT_LEVEL_REMOVE)
+            for (u32 item : e.items)
+                if ((u64)item + 0x14 <= sL.size) PutBe(&sL.patched[item + 0x10], 0);
     sL.changed = true;
 }
 
 void LoadMod(const std::string& mod) {
     sL.mod = mod;
     sL.edits.clear();
+    sL.copy = -1;
     sL.dirty = false;
     sL.status.clear();
     if (FILE* f = fopen(FilePath(mod).c_str(), "rb")) {
@@ -83,10 +119,11 @@ void ListObjects(const MtZone& z) {
         const u32 at = Be32At(sL.disc + item + 4) - z.base;
         if ((at & 3) || (u64)at + 48 > sL.size) continue;
         bool known = false;
-        for (const Object& o : sL.objects) known = known || o.at == at;
+        for (Object& o : sL.objects)
+            if (o.at == at) { o.items.push_back(item); known = true; }
         const f32* box = &z.itemBox[i * 6];
         if (known || box[0] > box[3]) continue;
-        Object o = {at, {BeFAt(sL.disc + at + 36), BeFAt(sL.disc + at + 40), BeFAt(sL.disc + at + 44)}, 0, {0, 0, 0}, 0, i};
+        Object o = {at, {BeFAt(sL.disc + at + 36), BeFAt(sL.disc + at + 40), BeFAt(sL.disc + at + 44)}, 0, {0, 0, 0}, 0, {item}};
         for (int k = 0; k < 3; k++) {
             o.centre[k] = (box[k] + box[k + 3]) * 0.5f;
             o.radius += (box[k + 3] - box[k]) * (box[k + 3] - box[k]);
@@ -121,17 +158,41 @@ void SetMove(const Object& o, PortLevelEdit* e, const f32* move) {
     for (int k = 0; k < 3; k++) e->pos[k] = o.centre[k] + move[k] - arm[k];
 }
 
-PortLevelEdit* EditOf(const Object& o, bool create) {
+PortLevelEdit* EditOf(const Object& o, bool create, int kind = PORT_LEVEL_MOVE) {
     for (PortLevelEdit& e : sL.edits)
-        if (e.zone == sL.zone && e.at == o.at) return &e;
+        if (e.zone == sL.zone && e.at == o.at && e.kind == kind) return &e;
     if (!create) return NULL;
     PortLevelEdit e;
+    e.kind = kind;
+    if (kind != PORT_LEVEL_MOVE) e.items = o.items;
     e.zone = sL.zone;
     e.at = o.at;
     memcpy(e.pos, o.pos, sizeof(e.pos));
     memcpy(e.was, o.pos, sizeof(e.was));
     sL.edits.push_back(e);
     return &sL.edits.back();
+}
+
+int ObjectAt(u32 at) {
+    for (size_t i = 0; i < sL.objects.size(); i++) if (sL.objects[i].at == at) return (int)i;
+    return -1;
+}
+
+// A copy of object `o`, placed like `like` (or like the disc's) and moved aside so that it can be seen.
+void AddCopy(const Object& o, const PortLevelEdit* like) {
+    PortLevelEdit e;
+    if (like) e = *like;
+    else memcpy(e.pos, o.pos, sizeof(e.pos));
+    e.kind = PORT_LEVEL_ADD;
+    e.items = o.items;
+    e.zone = sL.zone;
+    e.at = o.at;
+    memcpy(e.was, o.pos, sizeof(e.was));
+    e.pos[0] += o.radius > 0.5f ? o.radius : 0.5f;
+    sL.edits.push_back(e);
+    sL.copy = (int)sL.edits.size() - 1;
+    sL.dirty = true;
+    Repatch();
 }
 
 bool SaveFile() {
@@ -160,13 +221,15 @@ bool NewMod(const char* name) {
 
 }  // namespace
 
-const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32 size, const MtZone& z, int pick) {
+const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* size_, const MtZone& z, int pick) {
+    const u32 size = *size_;
     if (sL.file != file || sL.zone != zone || sL.disc != disc) {
         sL = Level();
         sL.file = file;
         sL.zone = zone;
         sL.disc = disc;
         sL.size = size;
+        sL.base = z.base;
         ListMods();
         // The mod that already edits this level, else the first one.
         std::string mod = sL.mods.empty() ? "" : sL.mods[0];
@@ -174,9 +237,21 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32 siz
             if (GetFileAttributesA(FilePath(m).c_str()) != INVALID_FILE_ATTRIBUTES) mod = m;
         if (!mod.empty()) LoadMod(mod);
         else Repatch();
-        ListObjects(z);
+        // The list is of the disc's objects: the zone is scanned as it is, not as the mod leaves it.
+        MtZone plain;
+        MtZoneScan(disc, size, &plain, NULL);
+        ListObjects(plain);
         if (pick >= 0 && pick < (int)sL.objects.size()) { sL.selected = pick; sL.focus = true; }
+        // Headless tests: PORT_MODTOOL_LEVELDO="copy" or "remove" does that to the picked object.
+        const char* test = getenv("PORT_MODTOOL_LEVELDO");
+        if (test && sL.selected >= 0 && !sL.mod.empty()) {
+            const Object& o = sL.objects[sL.selected];
+            if (!strcmp(test, "copy")) AddCopy(o, NULL);
+            else if (!strcmp(test, "remove")) { EditOf(o, true, PORT_LEVEL_REMOVE); sL.dirty = true; Repatch(); }
+            if (SaveFile()) sL.dirty = false;
+        }
     }
+    *size_ = (u32)sL.patched.size();
     return sL.patched.data();
 }
 
@@ -214,15 +289,19 @@ void MtLevelPanel(MtCamera* cam) {
     if (!sL.status.empty()) ImGui::TextWrapped("%s", sL.status.c_str());
 
     ImGui::SeparatorText("Object");
+    if (sL.copy >= (int)sL.edits.size()) sL.copy = -1;
     if (sL.selected >= 0 && sL.selected < (int)sL.objects.size()) {
         const Object& o = sL.objects[sL.selected];
-        PortLevelEdit* e = EditOf(o, false);
+        const bool added = sL.copy >= 0;
+        const bool removed = !added && EditOf(o, false, PORT_LEVEL_REMOVE);
+        PortLevelEdit* e = added ? &sL.edits[sL.copy] : EditOf(o, false);
         PortLevelEdit v;
         if (e) v = *e;
         else memcpy(v.pos, o.pos, sizeof(v.pos));
         f32 move[3] = {0, 0, 0};
         if (e) MoveOf(o, *e, move);
-        ImGui::Text("%d, matrix at 0x%X%s", sL.selected, o.at, e ? "  (changed)" : "");
+        ImGui::Text("%s%d, matrix at 0x%X%s", added ? "copy of " : "", sL.selected, o.at,
+                    removed ? "  (removed)" : added ? "" : e ? "  (changed)" : "");
         ImGui::TextDisabled("middle %.1f, %.1f, %.1f; size %.1f", o.centre[0], o.centre[1], o.centre[2], o.radius * 2);
         bool changed = false;
         ImGui::SetNextItemWidth(210);
@@ -232,18 +311,34 @@ void MtLevelPanel(MtCamera* cam) {
         ImGui::SetNextItemWidth(210);
         changed |= ImGui::DragFloat("scale", &v.scale, 0.01f, 0.05f, 20, "%.2f");
         ImGui::BeginDisabled(sL.mod.empty());
-        if (changed && !sL.mod.empty()) {
-            PortLevelEdit* mine = EditOf(o, true);
+        if (changed && !sL.mod.empty() && !removed) {
+            PortLevelEdit* mine = added ? e : EditOf(o, true);
             memcpy(mine->turn, v.turn, sizeof(v.turn));
             mine->scale = v.scale;
             SetMove(o, mine, move);
             sL.dirty = true;
             Repatch();
         }
-        if (e && ImGui::Button("Put back")) {
-            sL.edits.erase(sL.edits.begin() + (e - sL.edits.data()));
-            sL.dirty = true;
-            Repatch();
+        if (added) {
+            if (ImGui::Button("Delete copy")) {
+                sL.edits.erase(sL.edits.begin() + sL.copy);
+                sL.copy = -1;
+                sL.dirty = true;
+                Repatch();
+            }
+        } else {
+            if (ImGui::Button("Copy")) AddCopy(o, EditOf(o, false));
+            ImGui::SameLine();
+            if (!removed && ImGui::Button("Remove")) { EditOf(o, true, PORT_LEVEL_REMOVE); sL.dirty = true; Repatch(); }
+            PortLevelEdit* undo = removed ? EditOf(o, false, PORT_LEVEL_REMOVE) : EditOf(o, false);
+            if (undo) {
+                if (!removed) ImGui::SameLine();
+                if (ImGui::Button("Put back")) {
+                    sL.edits.erase(sL.edits.begin() + (undo - sL.edits.data()));
+                    sL.dirty = true;
+                    Repatch();
+                }
+            }
         }
         ImGui::EndDisabled();
         if (ImGui::Button("Look at it")) sL.focus = true;
@@ -252,7 +347,7 @@ void MtLevelPanel(MtCamera* cam) {
         if (sL.focus) {
             memcpy(cam->pivot, o.centre, sizeof(cam->pivot));
             f32 move[3] = {0, 0, 0};
-            if (const PortLevelEdit* now = EditOf(o, false)) MoveOf(o, *now, move);
+            if (const PortLevelEdit* now = sL.copy >= 0 ? &sL.edits[sL.copy] : EditOf(o, false)) MoveOf(o, *now, move);
             for (int k = 0; k < 3; k++) cam->pivot[k] += move[k];
             cam->pivotRadius = o.radius > 0.5f ? o.radius * 1.4f : 0.7f;
             sL.focus = false;
@@ -261,14 +356,23 @@ void MtLevelPanel(MtCamera* cam) {
 
     ImGui::SeparatorText("Objects of the zone");
     ImGui::BeginChild("objects");
+    for (size_t i = 0; i < sL.edits.size(); i++) {           // the added ones first
+        const PortLevelEdit& e = sL.edits[i];
+        const int from = e.zone == sL.zone && e.kind == PORT_LEVEL_ADD ? ObjectAt(e.at) : -1;
+        if (from < 0) continue;
+        char label[96];
+        snprintf(label, sizeof(label), "+ copy of %d##c%d", from, (int)i);
+        if (ImGui::Selectable(label, sL.copy == (int)i)) { sL.copy = (int)i; sL.selected = from; if (cam->pivotRadius > 0) sL.focus = true; }
+    }
     ImGuiListClipper clip;
     clip.Begin((int)sL.objects.size());
     while (clip.Step())
         for (int i = clip.DisplayStart; i < clip.DisplayEnd; i++) {
             const Object& o = sL.objects[i];
             char label[96];
-            snprintf(label, sizeof(label), "%s%d  (%.1f, %.1f, %.1f)  %u tris##%d", EditOf(o, false) ? "* " : "", i, o.centre[0], o.centre[1], o.centre[2], o.tris, i);
-            if (ImGui::Selectable(label, sL.selected == i)) { sL.selected = i; if (cam->pivotRadius > 0) sL.focus = true; }
+            snprintf(label, sizeof(label), "%s%d  (%.1f, %.1f, %.1f)  %u tris##%d",
+                     EditOf(o, false, PORT_LEVEL_REMOVE) ? "x " : EditOf(o, false) ? "* " : "", i, o.centre[0], o.centre[1], o.centre[2], o.tris, i);
+            if (ImGui::Selectable(label, sL.selected == i && sL.copy < 0)) { sL.selected = i; sL.copy = -1; if (cam->pivotRadius > 0) sL.focus = true; }
         }
     ImGui::EndChild();
 }
@@ -276,9 +380,13 @@ void MtLevelPanel(MtCamera* cam) {
 // Where the picked object is now, for the mark in the view; false when none is picked.
 bool MtLevelMarker(const MtZone& z, f32* pos) {
     if (sL.selected < 0 || sL.selected >= (int)sL.objects.size()) return false;
-    const size_t i = sL.objects[sL.selected].item;
-    if (i * 6 + 6 > z.itemBox.size()) return false;
-    for (int k = 0; k < 3; k++) pos[k] = (z.itemBox[i * 6 + k] + z.itemBox[i * 6 + k + 3]) * 0.5f;
-    return true;
+    u32 item = sL.objects[sL.selected].items[0];
+    for (const auto& c : sL.copies) if ((int)c.first == sL.copy) item = c.second;
+    for (size_t i = 0; i < z.itemAt.size() && i * 6 + 6 <= z.itemBox.size(); i++) {
+        if (z.itemAt[i] != item || z.itemBox[i * 6] > z.itemBox[i * 6 + 3]) continue;
+        for (int k = 0; k < 3; k++) pos[k] = (z.itemBox[i * 6 + k] + z.itemBox[i * 6 + k + 3]) * 0.5f;
+        return true;
+    }
+    return false;
 }
 #endif

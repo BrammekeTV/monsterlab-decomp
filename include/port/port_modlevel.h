@@ -1,9 +1,12 @@
-// PC port: level mods (port_modlevel.cpp, docs/modding.md). mods/<mod>/levels/<level file>.json moves, turns and
-// scales objects (scene items) of a level's zones:
+// PC port: level mods (port_modlevel.cpp, docs/modding.md). mods/<mod>/levels/<level file>.json moves, turns,
+// scales, removes and copies objects (scene items) of a level's zones:
 //   {"objects": [{"zone": 1, "at": "0x1A2B0", "pos": [x, y, z], "turn": [x, y, z], "scale": 1, "was": [x, y, z]}]}
 // "at" is the object's matrix in the zone's section of the disc's file (nine floats of rotation and scale, then the
 // position), "was" the disc's position there: an entry that does not fit the player's disc is left out. The game
 // writes the new matrix into the zone's bytes before it converts them, so a mod holds no game data.
+// "remove": 1 takes the object away and "add": 1 puts a copy of it at "pos"/"turn"/"scale"; both name in "items"
+// where the scene items that draw the object lie. These two are done once the zone is loaded, on the zone's scene
+// lists, with the game's own list functions (PortModLevelFrame).
 #ifndef PORT_MODLEVEL_H
 #define PORT_MODLEVEL_H
 
@@ -11,7 +14,12 @@
 #include <vector>
 #include "types.h"
 
+enum { PORT_LEVEL_MOVE, PORT_LEVEL_REMOVE, PORT_LEVEL_ADD };
+#define PORT_LEVEL_ITEM_SIZE 0xC4                 // a scene item: matrix +0x04, mesh +0x10, its list link +0xB8
+
 struct PortLevelEdit {
+    int kind = PORT_LEVEL_MOVE;
+    std::vector<u32> items;                       // remove, add: the scene items, as offsets in the zone
     int zone = 0;
     u32 at = 0;
     f32 pos[3] = {0, 0, 0}, turn[3] = {0, 0, 0}, scale = 1, was[3] = {0, 0, 0};   // turn: degrees about x, y, z, in that order
@@ -24,8 +32,10 @@ void PortLevelTurn(const f32* turn, f32 scale, f32* v);
 // Writes one edit into a zone section as it is on the disc (big-endian). FALSE when it does not fit it.
 bool PortLevelPatch(u8* zone, u32 size, const PortLevelEdit& e);
 
-// The game read zone `zone` of level file `name`: every enabled mod's edits of it, a later mod's winning.
-void PortModLevelApply(const char* name, int zone, u8* data, u32 size);
+// The game read zone `zone` of level file `name` to `data` and will use it at `place`: every enabled mod's edits
+// of it, a later mod's winning for the same object.
+void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place);
+void PortModLevelFrame(void);                     // once per frame: takes removed objects off the lists, adds copies
 int  PortSelfTestModLevel(void);
 
 #endif
