@@ -716,7 +716,35 @@ STAGES = [
            309500)],
           press=("A@306100", "A@307600", "A@309500", "A@310000-312400/300"),
           pointer=("330,900@306000", "534,750@307500", "954,810@309400")),
-    # Later stages go here (a deadline after 312600, frames counted from the run's start).
+    # Yes to the Fusion Compactor (a torso). I.G.O.R. opens on its own page: the back button, then the new machine
+    # in the Workshop.
+    Stage("torsoquest", "Yes: the Fusion Compactor quest starts, I.G.O.R. closes, the new machine opens its ingredients", 316000,
+          [call("StartQuest", 312600), call("CloseBooks", 313900), call("StartIngredientsSelection",
+           315500)],
+          press=("A@312700", "A@314000", "A@315800"),
+          pointer=("1260,594@312600", "534,936@313900", "1194,666@315400")),
+    # A key and a secondary ingredient, the tick, both instruction pages, the start button.
+    Stage("torsopick", "the Fusion Compactor: ingredients picked, its level and instructions", 319500,
+          [level("castle_reactor", 316000), call("SetInstructionsHeaderString", 318000),
+           call("InstructionsExitted", 319000)],
+          press=("A@316500", "A@316900", "A@317300", "A@317700", "A@318100", "A@318700", "A@319400"),
+          pointer=("591,615@316400", "681,486@316800", "900,615@317200", "681,486@317600", "1314,918@318000",
+                 "1152,954@318600", "1395,945@319300")),
+    # Strokes of the remote down then up (--accel R:0,-3.5 then R:0,2.5) every second hammer the loose bolts
+    # (ReactorLeakManipulationDetected reads the hammer's flag byte; as a word its upper bytes were left over and
+    # every frame hit).
+    Stage("hammer", "the Fusion Compactor: bolts hammered with downward remote strokes, SUCCESS!", 322900,
+          [call("ReactorLeakManipulateFastener", 319700),
+           call("minigame_gameflow_control_success_outro_entry", 322000), call("SetFinalExperimentScore",
+           322300)],
+          accel=("R:0,-3.5@319700-322500/60x15", "R:0,2.5@319715-322500/60x15")),
+    # Back in the Workshop I.G.O.R. shows the torso made; its arrow, Fuseless's praise, the quest ends.
+    Stage("torsodone", "A on SUCCESS!, the Truck Rig page, Fuseless's praise: the quest ends", 324600,
+          [call("GetWonLastMinigame", 323000), call("GetRewardedItemId", 323000), call("StopConversation",
+           323700), call("EndQuest", 323700)],
+          press=("A@323000", "A@323600", "A@324000"),
+          pointer=("1380,915@323500",)),
+    # Later stages go here (a deadline after 324600, frames counted from the run's start).
 ]
 
 
