@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "16:41",
+   "text": "Mods can now add whole new rooms and clickable doors. The Midnight Hall sample mod shows it: a new door in the Grand Hall leads to the Moon Library, with the Night Keeper, blueprints, a telescope and a journal to read, and an arrow back. The mod tool's level editor can save edits to a mod's own room (PR #392)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "16:21",
    "text": "Fixed a softlock in the Pumpkin Panic quest: after a missed shake, the escaping pumpkin crawled at almost zero speed because the level loader left characters' walking speed big-endian, so the whole village map froze. Characters now walk at their proper speed (PR #391)."
   },
