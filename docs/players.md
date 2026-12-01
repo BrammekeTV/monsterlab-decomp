@@ -58,6 +58,7 @@ settings screen (F1 or Esc in the game).
 | Shake the Nunchuk | F (hold) | left stick click (hold) |
 | Stroke left and right | G (hold) | right trigger (hold) |
 | Thrust the Nunchuk | V (hold) | left trigger (hold) |
+| Tilt the remote (Hyper-Chopper); twist a held piece (Ancient Puzzle, with A or B held) | J / L | |
 
 Game keys:
 
