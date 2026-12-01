@@ -110,6 +110,7 @@ u32* PortPngRead(const char* path, u32* w, u32* h, const char** why);   // mallo
 // Called when global_binary.sir is converted (hdr: its converted header block). With --dump-data DIR it writes the
 // original text table as DIR\strings.json and exits; otherwise each enabled mod's data/strings.json changes strings.
 void PortModsApplyData(u8* globalHdr);
+bool PortModsEnsureText(u32 id);               // makes sure the table has entry `id` (a number a mod adds); FALSE: no mod has it
 int  PortModsReloadStrings(void);              // reads the mods' strings.json again; the strings that changed
 // Applies one strings.json (text) to a table of `count` string pointers: the number of strings changed, or -1 with the
 // reason (line and column) in err and nothing changed.

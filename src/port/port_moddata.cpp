@@ -15,12 +15,16 @@
 #include "port/port_mods.h"
 #include "port/sir_loader.h"
 
+struct StringTable;
+extern "C++" StringTable* gStringTable;                    // 0x805FB910: the game's text table (a SirStringTable)
+
 // For a reload: the table's strings before any mod, and which of them a mod replaced (saved with a state).
 PORT_SAVED_BEGIN
 static SirStringTable* sTable;
 static const char** sOrig;
 static u8* sChanged;
 static u32 sOrigCount;
+static u32 sGameCount;                    // the game's own number of strings: new numbers start here
 PORT_SAVED_END
 
 namespace {
@@ -137,12 +141,35 @@ int PortModsApplyStrings(const char* json, const char** strings, u32 count, char
     ParseStrings(r, count, &changes);
     if (!r.err.empty()) { snprintf(err, errSize, "%s", r.err.c_str()); return -1; }
     for (const Change& c : changes) {
-        char* copy = (char*)malloc(c.text.size() + 1);       // lives as long as the game
+        char* copy = (char*)PortHostAlloc((u32)c.text.size() + 1);   // lives as long as the game, and a savestate holds it
         if (!copy) continue;
         memcpy(copy, c.text.c_str(), c.text.size() + 1);
         strings[c.id] = copy;
     }
     return (int)changes.size();
+}
+
+// New text numbers: a mod may use numbers past the game's last string for its own lines. The table grows to the
+// highest number any mod uses (plus some room so a hot reload can add a few); the new entries start empty.
+static const u32 kMaxNewStrings = 1024, kNewHeadroom = 64;
+
+static u32 WantedCount(u32 count) {
+    u32 want = count;
+    for (int i = 0; i < gPortModCount; i++) {
+        const PortMod* m = &gPortMods[i];
+        if (!m->enabled || !m->present) continue;
+        char path[MAX_PATH + 64];
+        if ((u32)snprintf(path, sizeof(path), "%s\\%s\\data\\strings.json", PortModsDir(), m->name) >= sizeof(path)) continue;
+        std::string text;
+        if (!ReadWhole(path, &text)) continue;
+        Reader r;
+        r.p = r.start = text.c_str();
+        std::vector<Change> changes;
+        ParseStrings(r, count + kMaxNewStrings, &changes);
+        if (!r.err.empty()) continue;                         // reported by ApplyAll
+        for (const Change& c : changes) if (c.id + 1 > want) want = c.id + 1;
+    }
+    return want > count ? want + kNewHeadroom : count;
 }
 
 static void ApplyAll(const char** strings, u32 count) {
@@ -160,7 +187,45 @@ static void ApplyAll(const char** strings, u32 count) {
     }
 }
 
+// The table grows to `want` entries (new ones start empty): the game's lookups read its pointer and count.
+static void Grow(u32 want) {
+    if (!sTable || want <= sTable->count || !sOrig || !sChanged) return;
+    const char** grown = (const char**)PortHostAlloc(want * sizeof(char*));
+    const char** orig = (const char**)PortHostAlloc(want * sizeof(char*));
+    u8* changed = (u8*)PortHostAlloc(want);
+    u32* side = (u32*)PortHostAlloc(want * sizeof(u32));     // the table's second array: a word per string (text styling), 0 for new ones
+    if (!grown || !orig || !changed || !side) return;
+    if (sTable->unk04) memcpy(side, sTable->unk04, sTable->count * sizeof(u32));
+    memcpy(grown, sTable->strings, sTable->count * sizeof(char*));
+    memcpy(orig, sOrig, sOrigCount * sizeof(char*));
+    memcpy(changed, sChanged, sOrigCount);
+    for (u32 i = sTable->count; i < want; i++) grown[i] = "";
+    for (u32 i = sOrigCount; i < want; i++) orig[i] = "";
+    PortLog("mods: the text table grows from %u to %u strings for the mods' own text", sTable->count, want);
+    sTable->strings = grown;
+    sTable->unk04 = (u8*)side;
+    sTable->count = want;
+    sOrig = orig;
+    sChanged = changed;
+    sOrigCount = want;
+}
+
+static void Setup(SirStringTable* t);
+
+bool PortModsEnsureText(u32 id) {
+    SirStringTable* now = (SirStringTable*)gStringTable;
+    if (now && now != sTable && now->strings && now->count && !gPortOptions.noMods) Setup(now);   // a state saved before the mods were on
+    if (!sTable) return false;
+    if (!sGameCount) sGameCount = sOrigCount;                // a state of an exe that did not keep it
+    if (id < sTable->count) return true;
+    if (id >= sGameCount + kMaxNewStrings || gPortOptions.noMods) return false;
+    PortModsReloadStrings();                                 // reads the files again and grows the table for them
+    return id < sTable->count;
+}
+
 int PortModsReloadStrings(void) {
+    if (!sGameCount) sGameCount = sOrigCount;
+    if (sTable && !gPortOptions.noMods) Grow(WantedCount(sGameCount));
     if (!sTable || !sOrig || gPortOptions.noMods || sTable->count < sOrigCount) return 0;
     std::vector<const char*> want(sOrig, sOrig + sOrigCount);
     ApplyAll(want.data(), sOrigCount);
@@ -175,6 +240,20 @@ int PortModsReloadStrings(void) {
     return changed;
 }
 
+static void Setup(SirStringTable* t) {
+    sTable = t;
+    sGameCount = t->count;
+    sOrigCount = t->count;
+    sOrig = (const char**)PortHostAlloc(t->count * sizeof(char*));
+    sChanged = (u8*)PortHostAlloc(t->count);
+    if (!sOrig || !sChanged) { sTable = NULL; return; }
+    memcpy(sOrig, t->strings, t->count * sizeof(char*));
+    if (gPortOptions.noMods) return;
+    Grow(WantedCount(sGameCount));
+    ApplyAll(t->strings, t->count);
+    for (u32 i = 0; i < t->count; i++) sChanged[i] = t->strings[i] != sOrig[i];
+}
+
 void PortModsApplyData(u8* globalHdr) {
     SirStringTable* t = NULL;
     if (globalHdr) memcpy(&t, globalHdr + 0xDA8, sizeof(t));
@@ -184,14 +263,6 @@ void PortModsApplyData(u8* globalHdr) {
         fflush(stderr);
         ExitProcess(0);                                      // the original is what was asked for: stop before any mod is applied
     }
-    sTable = t;
-    sOrigCount = t->count;
-    sOrig = (const char**)PortHostAlloc(t->count * sizeof(char*));
-    sChanged = (u8*)PortHostAlloc(t->count);
-    if (!sOrig || !sChanged) { sTable = NULL; return; }
-    memcpy(sOrig, t->strings, t->count * sizeof(char*));
-    if (gPortOptions.noMods) return;
-    ApplyAll(t->strings, t->count);
-    for (u32 i = 0; i < t->count; i++) sChanged[i] = t->strings[i] != sOrig[i];
+    Setup(t);
 }
 #endif

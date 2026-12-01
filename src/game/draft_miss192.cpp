@@ -830,11 +830,14 @@ void fn_800508EC(void) {
     fn_801265F4();
 }
 
+extern "C" void PortModPopupTick(void);   // PC port: port_modpopup.cpp
+
 // 0x80051940
 // Per-frame update of the conversation overlay: creates the text widget when the screen is
 // available, advances/skips the dialogue page on button 1, and runs the intro-animation,
 // outro-animation and pop-screen state machines.
 void fn_80051940(f32 dt) {
+    PortModPopupTick();   // PC port: pages of mods in the game's popup boxes (port_modpopup.cpp)
     if (lbl_805FB0E0 != 0) {
         if (lbl_805FB0F8 == NULL) {
             void* w = ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu);

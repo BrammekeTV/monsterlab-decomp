@@ -1,27 +1,99 @@
 {
-  "rooms": [
-    {"id": "moon_library", "base": "castle_library", "enter": "0x58EA1F27", "base_hotspots": false,
-     "strings": {"1501": "Moon Library"}}
-  ],
-  "hotspots": [
-    {"in": "castle_atrium", "pos": [2.05, 5.3, 1.5], "radius": 1.0, "label": "Moon Library", "room": "moon_library",
-     "door": {"object": "leaf", "hinge": [1.056, 5.37, 0.25], "angle": -75}},
-
-    {"in": "moon_library", "pos": [1.7, 6.8, 1.5], "radius": 0.8, "label": "The Night Keeper", "note": [
-      "\"Hush. The books only wake\nafter midnight.\"",
-      "\"The books and candles? They float\nwhen the moon is full. Let them.\"",
-      "\"Your Wisp Helm was drawn here.\nLook on my work table.\""]},
-    {"in": "moon_library", "pos": [-2.9, 6.9, 1.6], "radius": 0.9, "label": "Part Blueprints", "note": [
-      "Plan 78: the Wisp Helm.\nA head that glows on its own.",
-      "Midnight Wail: heavy damage.\nEctoplasm: cheap and sticky.",
-      "In the margin: \"Do not feed it\nafter dark. It is always dark.\""]},
-    {"in": "moon_library", "pos": [3.3, 13.0, 3.1], "radius": 1.0, "label": "Moon Telescope", "note": [
-      "You peer through the lens.\nThere are five full moons tonight.",
-      "One of them blinks.",
-      "You decide to stop looking."]},
-    {"in": "moon_library", "pos": [4.9, 5.9, 1.4], "radius": 0.8, "label": "Night Journal", "note": [
-      "Day 1: moved the library where\nthe sun cannot find it.",
-      "Day 13: the books are floating.\nThis is probably fine.",
-      "Day 31: someone built a door in\nthe Grand Hall. Was it you?"]}
-  ]
+ "rooms": [
+  {
+   "id": "moon_library",
+   "base": "castle_library",
+   "enter": "0x58EA1F27",
+   "base_hotspots": false,
+   "strings": {
+    "1501": "Moon Library"
+   }
+  }
+ ],
+ "hotspots": [
+  {
+   "in": "castle_atrium",
+   "pos": [
+    2.05,
+    5.3,
+    1.5
+   ],
+   "radius": 1.0,
+   "label": "Moon Library",
+   "room": "moon_library",
+   "door": {
+    "object": "leaf",
+    "hinge": [
+     1.056,
+     5.37,
+     0.25
+    ],
+    "angle": -75
+   }
+  },
+  {
+   "in": "moon_library",
+   "pos": [
+    1.7,
+    6.8,
+    1.5
+   ],
+   "radius": 0.8,
+   "label": "The Night Keeper",
+   "note": [
+    4300,
+    4301,
+    4302
+   ],
+   "popup": "conversation"
+  },
+  {
+   "in": "moon_library",
+   "pos": [
+    -2.9,
+    6.9,
+    1.6
+   ],
+   "radius": 0.9,
+   "label": "Part Blueprints",
+   "note": [
+    4303,
+    4304,
+    4305
+   ],
+   "popup": "conversation"
+  },
+  {
+   "in": "moon_library",
+   "pos": [
+    3.3,
+    13.0,
+    3.1
+   ],
+   "radius": 1.0,
+   "label": "Moon Telescope",
+   "note": [
+    4306,
+    4307,
+    4308
+   ],
+   "popup": "conversation"
+  },
+  {
+   "in": "moon_library",
+   "pos": [
+    4.9,
+    5.9,
+    1.4
+   ],
+   "radius": 0.8,
+   "label": "Night Journal",
+   "note": [
+    4309,
+    4310,
+    4311
+   ],
+   "popup": "conversation"
+  }
+ ]
 }

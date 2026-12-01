@@ -21,20 +21,20 @@ import playthrough as pt
 
 OUT = os.path.join(ROOT, "build", "smoke", "rooms")
 BEFORE_HALL = 32000                       # the Command Room is free; the hall loads when its exit is clicked
-IN_ROOM = 35000                           # all notes read, not yet gone back
+IN_ROOM = 35500                           # all notes read, not yet gone back
 
 # Pointer places in a 1920x1080 picture, and presses of A.
 DOOR, AWAY, BACK = "1066,760", "885,720", "330,900"
 KEEPER, JOURNAL, BLUEPRINTS, TELESCOPE = "1139,764", "1548,777", "589,758", "1160,615"
 FIRST = [DOOR + "@33300", "A@33450", "A@33900",                      # the first A closes the hall's own popup
-         KEEPER + "@34100", "A@34200", "A@34260",
-         JOURNAL + "@34400", "A@34460",
-         BLUEPRINTS + "@34600", "A@34660",
-         TELESCOPE + "@34800", "A@34860"]
-RETURN = [BACK + "@35100", "A@35200"]
-AGAIN = [DOOR + "@36300", AWAY + "@36500",                           # pointed at twice and not clicked: a third
-         DOOR + "@36600", AWAY + "@36650",                           # preload of one level crashed the game
-         DOOR + "@36700", "A@36850"]                                 # and entered a second time
+         KEEPER + "@34100", "A@34200", "A@34300", "A@34400", "A@34500",     # a note is the game's own box: a press
+         JOURNAL + "@34600", "A@34700", "A@34800",                          # reads a page, the next closes the box
+         BLUEPRINTS + "@34900", "A@35000", "A@35100",
+         TELESCOPE + "@35200", "A@35300", "A@35400"]
+RETURN = [BACK + "@35600", "A@35700"]
+AGAIN = [DOOR + "@36900", AWAY + "@37100",                           # pointed at twice and not clicked: a third
+         DOOR + "@37200", AWAY + "@37250",                           # preload of one level crashed the game
+         DOOR + "@37300", "A@37450"]                                 # and entered a second time
 
 
 def play(exe, tmp, tag, events, end, args, edit=None):
@@ -110,8 +110,8 @@ def main():
     if not os.path.exists(hall):
         raise SystemExit("MIDNIGHT ROOMS FAIL: no state before the hall (%s)" % OUT)
 
-    shots = ",".join(("33800", "33920", "34250", "34900", "35450", "36400", "37300"))
-    out = play(exe, tmp, "visit", FIRST + RETURN + AGAIN, 37400,
+    shots = ",".join(("33800", "33920", "34250", "34350", "35050", "36050", "37000", "37900"))
+    out = play(exe, tmp, "visit", FIRST + RETURN + AGAIN, 38000,
                with_mod + ["--load-state", hall, "--save-state", "%s@%d" % (room, IN_ROOM), "--shot-at", shots])
     in_order(out, "visit", [
         "mods: MidnightHall: 1 room(s), 5 hotspot(s)",
@@ -122,7 +122,9 @@ def main():
         "mods: moon_library zone 1: 75 lights changed",
         "model object(s) are in the level",
         'room: reading "The Night Keeper" page 1',
+        "popup: conversation box, text 4300:",
         'room: reading "The Night Keeper" page 2',
+        "popup: conversation box, text 4301:",
         'room: reading "Night Journal" page 1',
         'room: reading "Part Blueprints" page 1',
         'room: reading "Moon Telescope" page 1',
@@ -157,12 +159,12 @@ def main():
             edited.append(threading.Timer(2, change))
             edited[0].start()
 
-    out = play(exe, tmp, "reload_in_room", [KEEPER + "@52000", "A@52100", BACK + "@52300", "A@52400"], 52700,
+    out = play(exe, tmp, "reload_in_room", [KEEPER + "@52000", "A@52100", "A@52200", BACK + "@52300", "A@52400"], 52700,
                with_mod + ["--load-state", room], edit)
     in_order(out, "reload_in_room", ["mods: reloaded", 'room: pointing at "The Day Keeper"',
                                      'room: reading "The Day Keeper" page 1', 'room: left "moon_library" for castle_atrium'], fails)
 
-    out = play(exe, tmp, "no_mods", [BACK + "@35100", "A@35200"], 35600, ["--no-mods", "--load-state", room])
+    out = play(exe, tmp, "no_mods", [BACK + "@35600", "A@35700"], 36100, ["--no-mods", "--load-state", room])
     in_order(out, "no_mods", ['room: left "moon_library" for castle_atrium'], fails)
     if "room: pointing at" in out or "mods: moon_library" in out:
         fails.append("no_mods: the mod's room is still there")

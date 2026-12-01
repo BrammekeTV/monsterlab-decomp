@@ -264,6 +264,12 @@ Rules, checked when the game loads `global_binary.sir`:
 - With several mods the later one in the load order wins per string.
 - A running game reads the file again when it changes ([hot reload](#hot-reload)).
 
+**Your own text numbers.** A key from `count` (4274) up is a new string of your own, for [popups](#popups): the game's
+text table grows to the highest number any mod uses, and the numbers in between stay empty. Allowed: up to 1,023 past
+the game's last string. The game's own lookups find them like any other, in the same boxes. Pick numbers far from
+other mods' (Midnight Hall uses 4300 to 4311); two mods with the same number: the later one wins. A hot reload
+that adds a number past the headroom the game kept (64 beyond the highest at start) needs a restart.
+
 ## Adding a part with its own model
 
 A new part is a table patch (see [Adding a part](#adding-a-part) below): that gives it a row, names and saves.
@@ -422,6 +428,26 @@ Signals of the Grand Hall's doors (the number is the place the game then goes to
 | | `0x55F46F60` | 9 |
 
 Only the first row has been tried with a room.
+
+### Popups
+
+A hotspot's `note` is a list of pages, one per click; each entry is a line of text or the number of a text of
+your `strings.json` (see "Your own text numbers"). `popup` says how a page is shown:
+
+| `popup` | Box |
+|---|---|
+| `"conversation"` | the game's speech box (`ShowConversationPopup`): it pauses the walking characters, waits for A, which closes it and lets them go on, as in the game's own talks |
+| `"event"` | the game's event box (`ShowEventPopup`): shows by itself and goes away after a few seconds; it belongs to the village and battle screens and is not drawn in the castle, where the port shows the text in its own box instead |
+| `"overlay"` (default) | the port's own box at the top of the picture, also the fallback when a line has no text number to borrow |
+
+```json
+{"in": "moon_library", "pos": [1.7, 6.8, 1.5], "radius": 0.8, "label": "The Night Keeper",
+ "popup": "conversation", "note": [4300, 4301, "A line given here is put in a spare entry of the text table."]}
+```
+
+A page is shown from the game's own update, one at a time: the next waits until the box of the last is closed, and
+while a mod's page is up A belongs to its box, not to the hotspot under the pointer. Hotspot's `label` is the pointer's
+tooltip, not a title of the box. Mods that give parts show the "New part unlocked" notice in the event box (or the port's own box where there is none).
 
 A hotspot:
 
@@ -712,7 +738,7 @@ quits without saving gets the part again. `[modparts] give = 0` in `monsterlab.i
 this off. `PORT_MODPART_GIVE=1` (tests) gives the parts at once, also to a profile without a monster.
 
 Not covered by table patches: level part lists and zones, models and icons (they are not in the game
-database), and new text other than a part's names (`strings.json` changes existing strings).
+database), and models and icons. New text lines are possible with `strings.json` (numbers past the game's last string, "Your own text numbers").
 
 ## Testing
 

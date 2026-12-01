@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <string>
+#include "port/port_modpopup.h"
 #include <vector>
 
 #include "port/port.h"
@@ -151,7 +152,11 @@ void PortModGrantFrame(void) {
             PortLog("mods: part %s (row %d) given to profile %s", p->key, p->defIndex, profile.c_str());
         }
     }
-    if (given) PortNotice(given == 1 ? "New part unlocked from mods" : "New parts unlocked from mods", names.c_str(), 400);
+    if (given) {                                                                // the game's event box, else the port's own
+        const char* title = given == 1 ? "New part unlocked from mods" : "New parts unlocked from mods";
+        const std::string line = std::string(title) + ": " + names;
+        PortModPopup(kPopupEvent, PORT_POPUP_NO_ID, line.c_str(), title);
+    }
 }
 
 extern "C" void PortModGrantLoaded(void) {

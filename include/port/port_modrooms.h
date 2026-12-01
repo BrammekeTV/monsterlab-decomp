@@ -4,6 +4,8 @@
 //               "base_hotspots": false, "strings": {"1501": "Moon Library"}}],
 //    "hotspots": [{"in": "castle_atrium", "pos": [x, y, z], "radius": 0.5, "label": "Moon Library", "room": "moon_library"},
 //                 {"in": "moon_library", "pos": [x, y, z], "radius": 0.5, "label": "Journal", "note": ["page 1", "page 2"]}]}
+// A "note" page is a text or the number of a text of data/strings.json; "popup": "conversation" | "event" | "overlay" says which box
+// shows it (port_modpopup.h).
 // A hotspot may name a door of the mod's own model: "door": {"object": "leaf", "hinge": [x, y, z], "angle": 80}. Those
 // objects open a little while it is pointed at and all the way on the click.
 // A room is an existing level of the disc ("base") entered under its own name: levels/<id>.json and
@@ -27,6 +29,8 @@ struct PortRoomDef {
 struct PortHotspotDef {
     std::string mod, in, label, room;    // room: the mod room a click leads to
     std::vector<std::string> notes;      // texts a click shows, one after the other
+    std::vector<u32> noteIds;            // beside notes: a number of the text table (strings.json), or 0xFFFFFFFF: the line itself
+    int popup = 0;                       // how a note is shown: 0 the port's box, 1 the game's conversation box, 2 its event box
     u32 signal = 0;                      // a game flow signal a click sends (a way out)
     f32 pos[3] = {0, 0, 0};
     f32 radius = 0.5f;
@@ -50,6 +54,8 @@ const char* PortModRoomTextures(const char** mod);
 extern "C" int PortModRoomsTick(void);
 extern "C" int PortModRoomsHideEntities(void);
 extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f32 entityDist);
+// A spare entry of the text table holding `text` (the same entry for the same text); 0xFFFFFFFF: none left.
+u32  PortModTextBorrow(const char* text);
 // Every frame (PortFrameDone): follows which level the game is in.
 void PortModRoomsFrame(void);
 // The mods changed: rooms.json is read again.
