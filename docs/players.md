@@ -29,11 +29,13 @@ starts where that slot was saved.
 
 ## Mods
 
-Mods change the game without changing your disc. The package has two sample mods in `mods\`:
+Mods change the game without changing your disc. The package has three sample mods in `mods\`:
 
 - **SampleMod** renames "New Game" and paints a new logo.
 - **BlackHoleHead** adds a black hole head part. Nobody is given it at once: it is given to you once you have
   made your first monster.
+- **Midnight Hall** remakes the castle's Grand Hall for the night, and adds a head, the Wisp Helm. It starts
+  switched off: tick it on the Mods page.
 
 To add a mod, copy its folder into `mods\` next to `monsterlab.exe`. On the **Mods** page, switch mods on or
 off, drag them to change which one wins when two change the same thing, and use **Open mods folder**. The

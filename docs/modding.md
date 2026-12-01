@@ -278,6 +278,13 @@ A part's pictures (lab, I.G.O.R.) are `mods/<mod name>/icons/<model key>.png` (6
 (256x256): the game asks for `ui/msa_parts/<model key>`, which the disc does not have for a mod's key, and the
 port makes the texture from the file (`port_modicon.cpp`).
 
+`tools/mods/midnight_hall` is the worked example for the level editor and for a retinted part: the Grand Hall after
+midnight (objects removed, copied and moved, recoloured lights, new pictures) and a new head with its own skin:
+
+```
+python tools/mods/midnight_hall/build_mod.py
+```
+
 ## Hot reload
 
 While the game runs, it watches the mods folder. Half a second after the last write there (the mod tool saving, a
