@@ -12,6 +12,7 @@
 #include "port/port.h"
 #include "port/port_json.h"
 #include "port/port_modlevel.h"
+#include "port/port_modmodels.h"
 #include "port/port_modrooms.h"
 #include "port/port_mods.h"
 
@@ -263,6 +264,7 @@ bool Is(const Op& o, const u8* item) { return o.zone && item == o.zone + o.item 
 }  // namespace
 
 extern "C" int PortModLevelHidden(const u8* item) {
+    if (PortModModelsItem(item)) return 1;                   // a mod's model file replaces the level's scenery
     for (int i = 0; i < sOpsUsed; i++)
         if (sOps[i].kind == PORT_LEVEL_REMOVE && Is(sOps[i], item)) return 1;
     return 0;
@@ -306,6 +308,12 @@ void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place
     std::string stem = base.substr(0, base.rfind('.'));
     for (char& c : stem) c = (char)tolower((unsigned char)c);
     if (const char* room = PortModRoomFor(stem.c_str())) base = room;
+    {
+        std::string id = base;                                // models/<level or room id>/*.mlm
+        if (id.size() > 4 && !_stricmp(id.c_str() + id.size() - 4, ".sir")) id.erase(id.size() - 4);
+        for (char& c : id) c = (char)tolower((unsigned char)c);
+        PortModModelsApply(id.c_str(), zone, place, size);
+    }
     std::map<u32, std::pair<PortLevelEdit, const char*>> want;   // matrix -> the last mod's edit of it
     std::vector<std::pair<PortLevelEdit, const char*>> adds;
     std::map<u32, std::pair<PortLevelEdit, const char*>> lights, points;

@@ -19,6 +19,7 @@
 #include "port/port_gx.h"
 #include "port/port_modlevel.h"
 #include "port/port_modrooms.h"
+#include "port/port_modmodels.h"
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
@@ -1228,6 +1229,7 @@ static int SelfTest(void) {
     fails += PortSelfTestModGrant();
     fails += PortSelfTestModLevel();
     fails += PortSelfTestModRooms();
+    fails += PortSelfTestModModels();
     fails += PortSelfTestSettings();
 #undef CHECK
     PortLog("self-test: %u functions, %u linked; %s", gPortFuncCount, linked, fails ? "FAILED" : "ok");
