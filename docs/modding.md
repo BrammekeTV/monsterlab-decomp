@@ -325,7 +325,7 @@ and `"items"`, where the scene items that draw the object lie:
 ```
 
 A copy uses the original's model: its `pos` is the offset from the original, and it follows an original that the
-game moves. It is drawn when its original is drawn, so a copy placed far from an original that is off screen can be
+game moves; a copy of a character or another skinned object moves as its original does. It is drawn when its original is drawn, so a copy placed far from an original that is off screen can be
 left out with it. A removed object is not drawn; its collision stays. Meshes that effects draw as particles (the
 light cone of the menu's projector) are not objects and stay. At most 48 copies of items per level.
 

@@ -16,6 +16,8 @@
 // Removals and copies of the zones in memory (kept with a savestate, as the zones are).
 #define MAX_OPS 1024
 #define MAX_COPIES 48
+#define MAX_BONES 160
+extern "C" s32 lbl_805FB5FC;      // the engine's camera counter: a skinned item's bone matrices are made once for each
 namespace {
 struct Op {
     u8* zone;                     // where the game uses the zone; NULL: free
@@ -28,6 +30,7 @@ struct Op {
 PORT_SAVED_BEGIN
 static Op sOps[MAX_OPS];
 static int sOpsUsed;              // ops lie below this index
+static u8* sPalettes[MAX_COPIES]; // a skinned copy's own bone matrices (fn_801704F8 writes them to item +0x38)
 static u8 sCopies[MAX_COPIES][PORT_LEVEL_ITEM_SIZE + PORT_LEVEL_MATRIX_SIZE];   // an item and its matrices behind it
 PORT_SAVED_END
 
@@ -222,6 +225,14 @@ extern "C" u8* PortModLevelCopy(const u8* item, int* n) {
         for (int b = 0; b < 3; b++) PortLevelTurn(o.turn, o.scale, m + b * 3);
         for (int i = 0; i < 3; i++) m[9 + i] += o.pos[i];
         memcpy(copy + PORT_LEVEL_ITEM_SIZE, m, sizeof(m));
+        if (const u8* skeleton = *(u8**)(copy + 0xB0)) {         // skinned: matrices of its own, made again each time
+            const s32 bones = *(const s32*)(skeleton + 8);
+            if (bones <= 0 || bones > MAX_BONES) continue;
+            if (!sPalettes[o.copy]) sPalettes[o.copy] = (u8*)PortHostAlloc(MAX_BONES * 48);
+            if (!sPalettes[o.copy]) continue;
+            *(u8**)(copy + 0x38) = sPalettes[o.copy];
+            *(s32*)(copy + 0xB4) = lbl_805FB5FC - 1;
+        }
         return copy;
     }
     return NULL;
