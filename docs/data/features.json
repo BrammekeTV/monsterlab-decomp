@@ -12,7 +12,7 @@
   },
   {
    "title": "Tooling",
-   "detail": "Cross-reference, renaming, progress, script-callback, name-hash and .sir decoding tools; this site updates on every push.",
+   "detail": "Cross-reference, renaming, progress, script-callback, name-hash and .sir decoding tools; this site updates on every push. Savestates (F5/F8, and --save-state for headless runs) load into later builds with the same layout (#325, #338, #352). The playthrough test has a fast mode: a full refresh takes about 10 minutes (#357). The player release zip is built by tools/package_release.py (#341).",
    "status": "done"
   },
   {
@@ -22,7 +22,7 @@
   },
   {
    "title": "Engine & game systems",
-   "detail": "Engine init/frame/shutdown, game startup, mode state machine and the renderer core (render thread, display lists, frame pacing) done; next: GX state, render targets, scene graph, UI, world, monsters, battles.",
+   "detail": "Engine init/frame/shutdown, game startup, mode state machine and the renderer core (render thread, display lists, frame pacing) done; next: GX state, render targets, scene graph, UI, world, monsters, battles. Hand-decompiled: 6,604 of 8,548 game functions (77%). progress.py also counts the 1,944 generated src/leaf wrappers, which is why its headline reads 100%.",
    "status": "in_progress"
   },
   {
@@ -82,12 +82,12 @@
   },
   {
    "title": "Mod support",
-   "detail": "Mods folder overriding any game file, plus new content in open formats: monster parts as glTF models, PNG textures and JSON/text stats, with no .sir editing needed.",
+   "detail": "Mods folder overriding any game file, plus new content in open formats: monster parts as glTF models, PNG textures and JSON/text stats, with no .sir editing needed. Mods hot-reload in the running game (#360). The mod tool (ml_modtool.exe) has a texture gallery, a 3D view of levels and parts (#321, #323), a full part editor (#331) and a level editor for objects, lights, entities and camera nodes (#334, #362, #363).",
    "status": "in_progress"
   },
   {
    "title": "Playable",
-   "detail": "Full game playable from start to finish on PC.",
+   "detail": "Full game playable from start to finish on PC. The headless playthrough test now runs from boot to the end of the Hyper-Chopper's quest: 88 stages, including the Robo-Evolver (#326), the Mayor's quest (#358) and the Hyper-Chopper (#359). Side-content fixes: Sewer Scooper no longer crashes (#364), Ancient Puzzle pieces rotate (#365).",
    "status": "todo"
   },
   {
