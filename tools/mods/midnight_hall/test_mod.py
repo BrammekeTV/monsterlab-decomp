@@ -3,8 +3,8 @@
     python tools/mods/midnight_hall/test_mod.py [--no-build]
 
 Builds the mod into a temporary folder and plays headless from boot to the Grand Hall (the playthrough test's
-input, about three minutes). At the main menu it edits two of the mod's files: it adds a second door to the level
-file and changes the new part's health. The running game must reload the mods, and the Grand Hall, loaded later,
+input, about three minutes). At the main menu it changes the mod's files: it adds a level file that copies a door
+of the hall and changes the new part's health. The running game must reload the mods, and the Grand Hall, loaded later,
 must show the level file as edited. Needs the game data (MONSTERLAB_DATA or orig/RM7P4F), numpy and Pillow.
 The door and the room behind it are tested by test_rooms.py.
 """
@@ -31,10 +31,11 @@ def main():
         text = f.read()
     with open(ini, "w", encoding="utf-8") as f:                       # it ships switched off
         f.write(text.replace("enabled = 0", "enabled = 1"))
+    # The mod has no level file for the Grand Hall (its door is a model of its own): the test writes one while the
+    # game runs, a copy of one of the hall's doors (offsets in the player's own level file, no game data).
     level = os.path.join(mod, "levels", "castle_atrium.sir.json")
-    with open(level, encoding="utf-8") as f:
-        edits = json.load(f)
-    adds = sum(1 for e in edits["objects"] if e.get("add"))
+    edits = {"objects": [{"zone": 1, "at": "0x4087D0", "items": ["0x408700"], "add": 1, "pos": [-1.91, 0.93, 0],
+                          "turn": [0, 0, 30], "scale": 0.9, "was": [0.0, 0.0, 0.0]}]}
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     exe = os.path.join(tmp, "ml_midnight_hall_test.exe")             # a name of its own
     shutil.copy2(os.path.join(ROOT, "build", "pc", "monsterlab.exe"), exe)
@@ -63,8 +64,7 @@ def main():
         if not edited and at and int(at.group(1)) >= 2639:             # the game watches the folder by now
             edited = True
             with open(level, "w", encoding="utf-8") as f:
-                second = dict(edits["objects"][0], pos=[0, 0, 3])
-                json.dump(dict(edits, objects=edits["objects"] + [second]), f)
+                json.dump(edits, f)
             patch = os.path.join(mod, "patches", "head.json")
             with open(patch, encoding="utf-8") as f:
                 doc = json.load(f)
@@ -79,7 +79,8 @@ def main():
     want = ["mods: MidnightHall draws the part p_hd_sha078",
             "mods: part MidnightHall:head is row",
             "mods: reloaded",
-            "castle_atrium.sir zone 1: 0 object(s) to remove, %d to add" % (adds + 1)]
+            "mods: MidnightHall: model moon_door.mlm:",
+            "castle_atrium.sir zone 1: 0 object(s) to remove, 1 to add"]
     fails = ["no '%s' in the log" % w for w in want if w not in out]
     if "left out" in out or "the file is ignored" in out:
         fails.append("the log says an entry was left out or a file ignored")

@@ -32,10 +32,10 @@ struct PortMlmObject { char name[32]; s32 texture; u32 pass; f32 centre[3], radi
 // Checks a file's bytes; NULL when it is good, else what is wrong with it.
 const char* PortMlmCheck(const u8* file, u32 size);
 
-// The game read zone `zone` of the level (or room) `level` to use it at `place`: what was made for that memory before
+// The game read zone `zone` of the level (or room) `level` to `data`, to use it at `place`: what was made for that memory before
 // is freed, and the enabled mods' models for it are loaded (none with `level` NULL). They join the level when it
 // first draws.
-void PortModModelsApply(const char* level, int zone, u8* place, u32 size);
+void PortModModelsApply(const char* level, int zone, const u8* data, u8* place, u32 size);
 // From the item draws (PortModLevelHidden): non-zero when `item` is scenery that a model file replaces.
 int  PortModModelsItem(const u8* item);
 // The level queues `item` to be drawn (fn_80171228): waiting models go on its list.

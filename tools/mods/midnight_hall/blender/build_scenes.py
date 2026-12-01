@@ -28,7 +28,7 @@ KEEPER = (1.7, 6.8)                    # where the base level's character sits
 HEARTH = (-0.2, 13.5, 3.2)             # where the base level's fire burns: the fire bowl hangs under it
 FLOOR = 0.0                            # the height of the room's floor in the level
 # Where the door stands in the Grand Hall: its threshold's middle, and how far it is turned about z (degrees).
-DOOR_AT, DOOR_TURN, DOOR_SCALE = (2.03, 5.8, 0.25), 0.0, 1.0
+DOOR_AT, DOOR_TURN, DOOR_SCALE = (2.03, 5.38, 0.25), 0.0, 1.0
 
 GLOW = {"mh_window": 1.7, "mh_flame": 2.0, "mh_orb": 1.6, "mh_moonglass": 1.8, "mh_ceiling": 0.55}
 SEE_THROUGH = ("mh_flame", "mh_cobweb")
@@ -421,9 +421,9 @@ def library():
 
 
 # The door's outline (x to the right, z up, metres from the threshold's middle): crooked and five-cornered like
-# the hall's own doors, leaning to fill the gap between its two neighbours.
-DOOR_OUTLINE = [(-1.02, 0.0), (1.12, 0.0), (1.36, 1.95), (0.5, 2.95), (-0.52, 2.95), (-1.22, 2.25)]
-LEAF_INSET = 0.8                       # the leaf is the outline drawn this much smaller about its middle
+# the hall's own doors, wide at the floor and leaning, to fill the gap between its two neighbours.
+DOOR_OUTLINE = [(-1.15, 0.06), (1.68, 0.06), (0.76, 2.9), (-0.03, 3.03), (-0.88, 2.33)]
+LEAF_INSET = 0.84                      # the leaf is the outline drawn this much smaller about its middle
 
 
 def moon_door():
@@ -431,7 +431,7 @@ def moon_door():
     b.xf = Matrix.Translation(DOOR_AT) @ Matrix.Rotation(math.radians(DOOR_TURN), 4, "Z") @ Matrix.Scale(DOOR_SCALE, 4)
     out = DOOR_OUTLINE
     mx, mz = sum(q[0] for q in out) / len(out), sum(q[1] for q in out) / len(out) - 0.25
-    leaf = [(mx + (x - mx) * LEAF_INSET, max(0.06, mz + (z - mz) * LEAF_INSET)) for x, z in out]
+    leaf = [(mx + (x - mx) * LEAF_INSET, z if i < 2 else mz + (z - mz) * LEAF_INSET) for i, (x, z) in enumerate(out)]   # the leaf ends at the floor
     print("the leaf's hinge (rooms.json, \"door\"): %s" % [round(v, 3) for v in (b.xf @ Vector((leaf[0][0], -0.06, 0)))])
     n = len(out)
     front, back = -0.2, 0.12                                           # the frame stands this far out of the wall
@@ -460,11 +460,10 @@ def moon_door():
     box = (min(xs), min(zs), max(xs), max(zs))
     fan("leaf", "mh_door", leaf, -0.06, box)
     fan("beyond", "mh_ceiling", leaf, 0.02, (box[0], box[1], box[0] + 2.4, box[1] + 2.4))   # the night of the room beyond
-    # the moon over the door, on a little board hung from the frame's top
-    top = max(q[1] for q in out)
-    b.box("sign", "mh_frame", (-0.36, front - 0.06, top - 0.05), (0.06, front, top + 0.37), tile=0.6, cell=99)
-    b.quad("sign.moon", "mh_moonglass", (-0.32, front - 0.07, top - 0.01), (0.02, front - 0.07, top - 0.01), (0.02, front - 0.07, top + 0.33), (-0.32, front - 0.07, top + 0.33), cell=99)
-    b.box("step", "mh_stone", (-1.2, front - 0.35, -0.3), (1.22, back, 0.05), tile=1.2, skip="z-", cell=0.6)
+    # the moon over the door, on a little board at the frame's highest corner
+    sx, sz = max(out, key=lambda q: q[1])
+    b.box("sign", "mh_frame", (sx - 0.2, front - 0.06, sz - 0.16), (sx + 0.2, front, sz + 0.24), tile=0.6, cell=99)
+    b.quad("sign.moon", "mh_moonglass", (sx - 0.16, front - 0.07, sz - 0.12), (sx + 0.16, front - 0.07, sz - 0.12), (sx + 0.16, front - 0.07, sz + 0.2), (sx - 0.16, front - 0.07, sz + 0.2), cell=99)
     b.lamp((0.2, -1.9, 2.3), (1.0, 0.92, 0.8), 170, reach=6, size=0.6)            # the hall's own light on the door
     b.lamp((-0.1, -0.7, 2.6), (0.6, 0.7, 1.0), 40, reach=3, size=0.2)             # the sign's glow
     scene = b.make((0.42, 0.39, 0.38))

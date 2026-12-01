@@ -58,12 +58,14 @@ namespace {
 
 void PutF(u8* p, f32 v) { memcpy(p, &v, 4); }
 
-void Free(Loaded& l) {
-    // The items leave their list, if the list is not in the memory that is going away with the zone.
+// `alive`: the zone the models were made for is still in memory as it was (the new one was read to a buffer), and
+// the engine will yet end its scenes: a scene's end walks its list (fn_80185B4C), so nothing of ours may stay on one.
+void Free(Loaded& l, bool alive) {
+    // The items leave their list, unless the list was in the zone's memory and that has been read over.
     for (u32 i = 0; l.linked && i < l.objects; i++) {
         u8* node = l.items + i * l.stride + 0xB8;
         u8** list = *(u8***)(node + 8);
-        if (!list || ((u8*)list >= l.zone && (u8*)list < l.zone + l.zoneSize)) continue;
+        if (!list || (!alive && (u8*)list >= l.zone && (u8*)list < l.zone + l.zoneSize)) continue;
         u8* next = *(u8**)node; u8* prev = *(u8**)(node + 4);
         if (prev) *(u8**)prev = next; else list[0] = next;
         if (next) *(u8**)(next + 4) = prev; else list[1] = prev;
@@ -180,7 +182,7 @@ void Link(Loaded& l, const u8* tmpl) {
         memset(item + 0xB0, 0, 8);
         *(u32*)(item + 0xC) = 0;                              // its sphere is made again
         memset(item + 0x30, 0, 8);                            // no question to ask before it is drawn
-        fn_80184314((u8*)list - 4, item, (*(const u32*)(tmpl + 0xC) & 4) != 0);
+        fn_80184314((u8*)list - 4, item, 0);                  // 0: not the engine's own item, which a scene frees when it ends (fn_80185B4C)
         put++;
     }
     if (put && !l.linked) PortLog("mods: %u model object(s) are in the level", l.objects);
@@ -228,9 +230,9 @@ u8* PortModModelsHostPtr(u32 phys) {
     return NULL;
 }
 
-void PortModModelsApply(const char* level, int zone, u8* place, u32 size) {
+void PortModModelsApply(const char* level, int zone, const u8* data, u8* place, u32 size) {
     for (Loaded& l : sLoaded)
-        if (l.zone && place < l.zone + l.zoneSize && l.zone < place + size) Free(l);
+        if (l.zone && place < l.zone + l.zoneSize && l.zone < place + size) Free(l, data != place);
     if (!level || gPortOptions.noMods) return;
     for (int i = 0; i < gPortModCount; i++) {
         const PortMod* m = &gPortMods[i];
@@ -331,7 +333,7 @@ int PortSelfTestModModels(void) {
         const u32 reg = *(const u32*)(tex + 0x1C) >> 5 & 0xFFFFFF;       // as fn_80177748 writes it
         ok = ok && PortModModelsHostPtr(reg << 5) == list - 32 && *(const u16*)(tex + 4) == 8;
         l.zone = (u8*)1;
-        Free(l);
+        Free(l, false);
     }
     if (ok) PortLog("selftest modmodels: ok (a model file checked, built and its addresses found again)");
     else PortLog("selftest modmodels: failed");

@@ -300,7 +300,7 @@ extern "C" u8* PortModLevelCopy(const u8* item, int* n) {
 void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place) {
     for (Op& o : sOps)                                       // what was in this memory is gone
         if (o.zone && place < o.zone + o.size && o.zone < place + size) o.zone = NULL;
-    PortModModelsApply(NULL, zone, place, size);             // the models made for this memory go, whatever comes
+    PortModModelsApply(NULL, zone, data, place, size);             // the models made for this memory go, whatever comes
     if (gPortOptions.noMods) return;
     std::string base = name;
     const size_t slash = base.find_last_of("/\\");
@@ -313,7 +313,7 @@ void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place
         std::string id = base;                                // models/<level or room id>/*.mlm
         if (id.size() > 4 && !_stricmp(id.c_str() + id.size() - 4, ".sir")) id.erase(id.size() - 4);
         for (char& c : id) c = (char)tolower((unsigned char)c);
-        PortModModelsApply(id.c_str(), zone, place, size);
+        PortModModelsApply(id.c_str(), zone, data, place, size);
     }
     std::map<u32, std::pair<PortLevelEdit, const char*>> want;   // matrix -> the last mod's edit of it
     std::vector<std::pair<PortLevelEdit, const char*>> adds;
