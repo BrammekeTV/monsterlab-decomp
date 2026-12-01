@@ -68,8 +68,8 @@ PortBinding gPortBindings[] = {
     {"MOUSE_MOTION",  PORT_IN_MOUSE_MOTION,  0, 'C',       0, 3, 0,                   "Mouse motion (hold, move)"},
     {"MOUSE_NUNCHUK", PORT_IN_MOUSE_NUNCHUK, 0, VK_LSHIFT, 0, 0, 0,                   "... with the Nunchuk (also hold)"},
     // The remote held sideways and tilted like a wheel: the third accelerometer axis (the Hyper-Chopper).
-    {"TILT_LEFT",   PORT_IN_TILT_LEFT,   0, 'J', 0, 0, 0,                             "Tilt remote left (steer)"},
-    {"TILT_RIGHT",  PORT_IN_TILT_RIGHT,  0, 'L', 0, 0, 0,                             "Tilt remote right (steer)"},
+    {"TILT_LEFT",   PORT_IN_TILT_LEFT,   0, 'J', 0, 0, 0,                             "Tilt / twist remote left"},
+    {"TILT_RIGHT",  PORT_IN_TILT_RIGHT,  0, 'L', 0, 0, 0,                             "Tilt / twist remote right"},
 };
 const int gPortBindingCount = sizeof(gPortBindings) / sizeof(gPortBindings[0]);
 
@@ -363,6 +363,7 @@ static u32  sNavLastHold, sLastHold;
 static f32  sSwingAngle, sLastX, sLastY = -1.0f;
 static f32  sNSwingAngle, sNLastX, sNLastY = -1.0f;   // the Nunchuk's
 static s32  sGesturePhase[GESTURE_COUNT];
+static f32  sRoll;                    // the remote twisted about its long axis, radians (the horizon)
 PORT_SAVED_END
 
 #define PAD_NO_KEYS 0x80000000u     // the window has not the focus: only the pad counts
@@ -582,7 +583,15 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
         *(f32*)(buf + 0x48) = 1.0f;     // dist: a metre from the sensor bar
         buf[0x5E] = 2;                  // dpd_valid_fg: both points seen
     }
-    *(f32*)(buf + 0x34) = 1.0f;         // horizon.x: level
+    // Twisting the remote (Ancient Puzzle turns the held piece by it, fn_801F6610: atan2 of the horizon):
+    // TILT_LEFT / TILT_RIGHT turn the horizon while A or B is held, and it is level again once both are let go.
+    if (!(r.hold & (W_A | W_B))) sRoll = 0.0f;
+    else if (r.tilt > 0.0f) sRoll += 0.025f;
+    else if (r.tilt < 0.0f) sRoll -= 0.025f;
+    if (sRoll > 3.1415927f) sRoll -= 6.2831853f;
+    if (sRoll < -3.1415927f) sRoll += 6.2831853f;
+    *(f32*)(buf + 0x34) = cosf(sRoll);  // horizon: level at (1, 0)
+    *(f32*)(buf + 0x38) = sinf(sRoll);
     *(f32*)(buf + 0x54) = 1.0f;         // acc_vertical.x
     buf[0x5C] = 1;                      // Nunchuk attached
     *(f32*)(buf + 0x60) = r.sx;
