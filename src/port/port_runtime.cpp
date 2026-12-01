@@ -18,7 +18,6 @@
 #include "port/port_input.h"
 #include "port/port_gx.h"
 #include "port/port_modlevel.h"
-#include "port/port_modlevel.h"
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
@@ -387,7 +386,6 @@ static __declspec(noinline) void FrameWork(void) {
     PortModPatchFrame();
     PortModReloadFrame();
     PortModPartsFrame();
-    PortModLevelFrame();
     PortModGrantFrame();
     if (sFrames == 1 && getenv("PORT_SCRIPT_TRACE")) InstallScriptTrace();
     sFrames++;

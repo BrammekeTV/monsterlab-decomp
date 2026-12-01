@@ -5,8 +5,9 @@
 // position), "was" the disc's position there: an entry that does not fit the player's disc is left out. The game
 // writes the new matrix into the zone's bytes before it converts them, so a mod holds no game data.
 // "remove": 1 takes the object away and "add": 1 puts a copy of it at "pos"/"turn"/"scale"; both name in "items"
-// where the scene items that draw the object lie. These two are done once the zone is loaded, on the zone's scene
-// lists, with the game's own list functions (PortModLevelFrame).
+// where the scene items that draw the object lie. These two change no data: the engine's two item draws
+// (fn_80170C28, fn_80171228) ask here, leave a removed item out and draw an item again for each copy of it. A copy
+// is so drawn when and how its original is, wherever the game keeps it.
 #ifndef PORT_MODLEVEL_H
 #define PORT_MODLEVEL_H
 
@@ -36,7 +37,11 @@ bool PortLevelPatch(u8* zone, u32 size, const PortLevelEdit& e);
 // The game read zone `zone` of level file `name` to `data` and will use it at `place`: every enabled mod's edits
 // of it, a later mod's winning for the same object.
 void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place);
-void PortModLevelFrame(void);                     // once per frame: takes removed objects off the lists, adds copies
+
+// For the item draws. PortModLevelHidden: this item is removed. PortModLevelCopy: the next copy of `item` to draw,
+// an item of its own with the copy's matrix, starting with *n = 0; NULL when there is no more.
+extern "C" int PortModLevelHidden(const u8* item);
+extern "C" u8* PortModLevelCopy(const u8* item, int* n);
 int  PortSelfTestModLevel(void);
 
 #endif

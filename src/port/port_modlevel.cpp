@@ -13,23 +13,21 @@
 #include "port/port_modlevel.h"
 #include "port/port_mods.h"
 
-extern "C" void fn_801731C8(void* node);                    // 0x801731C8: takes a node off its list
-extern "C" void fn_8017323C(u8* list, u8* node);             // 0x8017323C: appends a node to a list {head, tail, count}
-
-// Removals and copies of the zones in memory (kept with a savestate: the game's lists point into the copies).
+// Removals and copies of the zones in memory (kept with a savestate, as the zones are).
 #define MAX_OPS 1024
 #define MAX_COPIES 48
 namespace {
 struct Op {
     u8* zone;                     // where the game uses the zone; NULL: free
     u32 size, item, at;           // the scene item and its matrix, as offsets
-    u8  kind, done;
+    u8  kind;
     u8  copy;                     // add: which of sCopies
     f32 matrix[12];               // add: the copy's matrix
 };
 }
 PORT_SAVED_BEGIN
 static Op sOps[MAX_OPS];
+static int sOpsUsed;              // ops lie below this index
 static u8 sCopies[MAX_COPIES][PORT_LEVEL_ITEM_SIZE + PORT_LEVEL_MATRIX_SIZE];   // an item and its matrices behind it
 PORT_SAVED_END
 
@@ -199,52 +197,37 @@ bool Queue(const PortLevelEdit& e, const u8* data, u32 size, u8* place) {
         }
         if (slot < 0 || copy >= MAX_COPIES) { PortLog("mods: too many removed or added objects (%d, %d copies)", MAX_OPS, MAX_COPIES); return true; }
         Op& o = sOps[slot];
-        o.zone = place; o.size = size; o.item = item; o.at = e.at; o.kind = (u8)e.kind; o.done = 0; o.copy = (u8)copy;
+        o.zone = place; o.size = size; o.item = item; o.at = e.at; o.kind = (u8)e.kind; o.copy = (u8)copy;
+        if (slot >= sOpsUsed) sOpsUsed = slot + 1;
         memcpy(o.matrix, matrix, sizeof(o.matrix));
     }
     return true;
 }
 
-bool Inside(const Op& o, const u8* p) { return p >= o.zone && p < o.zone + o.size; }
-
-void RunOp(Op& o) {
-    u8* item = o.zone + o.item;
-    if (*(u8**)(item + 4) != o.zone + o.at) return;          // not converted yet, or the zone is gone
-    u8* list = *(u8**)(item + 0xC0);                         // the list the item's link is on
-    if (list && !Inside(o, list)) return;
-    if (o.kind == PORT_LEVEL_REMOVE) {
-        if (!list) return;
-        fn_801731C8(item + 0xB8);
-        if (!o.done) PortLog("mods: object item 0x%X taken off its zone's list", o.item);
-        o.done = 1;
-        return;
-    }
-    u8* copy = sCopies[o.copy];
-    u8* link = copy + 0xB8;
-    if (!list) {                                             // the original was removed after the copy was made
-        list = o.done ? *(u8**)(copy + 0xC0) : NULL;
-        if (!list || !Inside(o, list)) return;
-    }
-    int n = 0;
-    for (u8* node = *(u8**)list; node && n < 100000; node = *(u8**)node, n++)
-        if (node == link) return;                            // on the list already
-    memcpy(copy, item, PORT_LEVEL_ITEM_SIZE);
-    memcpy(copy + PORT_LEVEL_ITEM_SIZE, o.matrix, sizeof(o.matrix));
-    memcpy(copy + PORT_LEVEL_ITEM_SIZE + 48, o.matrix, sizeof(o.matrix));
-    *(u8**)(copy + 4) = copy + PORT_LEVEL_ITEM_SIZE;
-    *(u32*)(copy + 0xC) &= ~4u;                              // not one the engine allocated: it must not free it
-    memset(link, 0, 12);
-    fn_8017323C(list, link);
-    if (!o.done) PortLog("mods: object item 0x%X copied", o.item);
-    o.done = 1;
-}
+// The op is for this item, and the item is still the one of the zone it was made for.
+bool Is(const Op& o, const u8* item) { return o.zone && item == o.zone + o.item && *(u8* const*)(item + 4) == o.zone + o.at; }
 
 }  // namespace
 
-void PortModLevelFrame(void) {
-    for (int kind : {PORT_LEVEL_ADD, PORT_LEVEL_REMOVE})     // copies first: a removed object may have copies
-        for (Op& o : sOps)
-            if (o.zone && o.kind == kind) RunOp(o);
+extern "C" int PortModLevelHidden(const u8* item) {
+    for (int i = 0; i < sOpsUsed; i++)
+        if (sOps[i].kind == PORT_LEVEL_REMOVE && Is(sOps[i], item)) return 1;
+    return 0;
+}
+
+extern "C" u8* PortModLevelCopy(const u8* item, int* n) {
+    while (*n < sOpsUsed) {
+        const Op& o = sOps[(*n)++];
+        if (o.kind != PORT_LEVEL_ADD || !Is(o, item)) continue;
+        u8* copy = sCopies[o.copy];
+        memcpy(copy, item, PORT_LEVEL_ITEM_SIZE);                // as the original is this time
+        *(u8**)(copy + 4) = copy + PORT_LEVEL_ITEM_SIZE;
+        *(u32*)(copy + 0xC) &= ~4u;                              // not one the engine allocated: it must not free it
+        memset(copy + 0xB8, 0, 12);                              // on no list
+        memcpy(copy + PORT_LEVEL_ITEM_SIZE, o.matrix, sizeof(o.matrix));
+        return copy;
+    }
+    return NULL;
 }
 
 void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place) {
