@@ -492,9 +492,20 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
                              "@if not %errorlevel%==0 exit /b 3", "@exit /b 0"]) + "\r\n")
 
         def run():
-            code = subprocess.run(["cmd", "/c", bat], cwd=work).returncode
-            with open(os.path.join(work, logname), errors="replace") as f:
-                return code, f.read()
+            # A link that fails with an empty log never ran: right after a full compile a file it needs can
+            # still be held open for a moment (antivirus scanning fresh files), and cmd then reports "The
+            # process cannot access the file". Try again a few times before calling it a failure.
+            for attempt in range(4):
+                code = subprocess.run(["cmd", "/c", bat], cwd=work).returncode
+                try:
+                    with open(os.path.join(work, logname), errors="replace") as f:
+                        text = f.read()
+                except OSError:
+                    text = ""
+                if not code or text.strip() or attempt == 3:
+                    return code, text
+                print("link: a file was in use, trying again", flush=True)
+                time.sleep(3 * (attempt + 1))
         code, log = run()
         if code and start and "ExceptionCode" in log:     # the incremental linker crashed: lay it all out again
             os.remove(os.path.join(work, "monsterlab.ilk"))
