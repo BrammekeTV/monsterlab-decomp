@@ -597,7 +597,57 @@ STAGES = [
     Stage("legs", "Gearwork Legs received, Fuseless's praise, the Hyper-Chopper quest ends", 234410,
           [call("GetRewardedItemId", 230010), call("StartConversationID", 232510), call("EndQuest", 233110)],
           press=("A@229910", "A@232460", "A@233110"), pointer=("1380,915@232410",)),
-    # Later stages go here (a deadline after 235500, frames counted from the run's start).
+    # The next story step. A click on Fuseless (his Talk box), A through his talk, Yes: the Pumpkin Panic quest.
+    Stage("pumpkinoffer", "Fuseless in the Workshop: Yes to Pumpkin Panic", 237000,
+          [call("StartConversationID", 235000), call("StartQuest", 236000), call("AddJournalEntry",
+           236000)],
+          press=("A@235050-235600/250", "A@236100", "A@236500"),
+          pointer=("954,810@235000", "1260,594@236000")),
+    # The Workshop's back button, the floor disc, the Trouble-Scope, Cobbleshire, the launch button.
+    Stage("cobbleshire4", "back to Cobbleshire: Grand Hall, Command Room, Trouble-Scope, launch", 245500,
+          [level("castle_atrium", 237000), level("castle_communication", 238400), level("trouble_scope_map",
+           240900), call("Troublescope_SetCurrentMonster", 243800), call("ExplorationInit", 243800)],
+          press=("A@237040", "A@238440", "A@240940", "A@242290", "A@242890", "A@243840"),
+          pointer=("354,894@237000", "960,936@238400", "300,450@240900", "1065,900@242200", "1434,954@243800")),
+    # LEFT, UP and RIGHT from the landing node run into a patrol; A on the first attack with the stick up, then
+    # the results screens.
+    Stage("patrol5", "toward the town gate: a patrol meets the walk and is beaten", 254500,
+          [level("village_arena", 247000), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
+           247800), call("SetUpCombatRewardsScreen", 250400), call("ExplorationInit", 250400)],
+          press=("LEFT@246030-246130", "UP@246530-246630", "RIGHT@247030-247130", "RIGHT@247530-247630",
+                 "STICK_UP@248124-248974", "A@248174-250446/150", "STICK_UP@249274-250174", "A@251246",
+                 "A@251746", "A@252746", "A@253246", "A@253846"),
+          pointer=("1434,954@246000", "1434,954@246500", "1434,954@247000", "1434,954@247500",
+                 "1380,720@248124", "1431,939@251046", "1350,855@252646")),
+    # On to the Mayor. A pumpkin wanders over the junction on the way: not shaken, it gets away and the walk goes
+    # on as it leaves (before PR #391 it never finished leaving and the map stayed paused).
+    Stage("mayor5", "the Mayor at the town gate: the pumpkin counter 0/8", 262500,
+          [state("on the Mayor's node", r"map node 954463866 ", 258000), call("StartConversationID",
+           261450), call("AddJournalEntry", 261500)],
+          press=("RIGHT@254876-254976", "RIGHT@255537-255657", "UP@256027-256127", "UP@256729-256849",
+                 "LEFT@257219-257319", "LEFT@257680-257800", "LEFT@258170-258270", "LEFT@258620-258740",
+                 "LEFT@259110-259210", "LEFT@259560-259680", "LEFT@260050-260150", "LEFT@260500-260620",
+                 "UP@260990-261090", "A@261500", "A@262100"),
+          pointer=("1350,855@254846", "1350,855@255997", "1350,855@257189", "1350,855@258140",
+                 "1350,855@259080", "1350,855@260020", "1350,855@260960")),
+    # LEFT of the gate: a pumpkin. The remote shaken (RSHAKE) smashes it; A closes Fuseless's radio message.
+    Stage("pumpkin1", "the first pumpkin smashed by shaking the remote", 264400,
+          [call("PumpkinShakeEntry", 262690), call("PumpkinDeathExit", 262900)],
+          press=("LEFT@262690-262790", "RSHAKE@262907-263207", "A@263587", "A@263887", "A@264287"),
+          pointer=("1350,855@262660",)),
+    # RIGHT meets a pumpkin and then a patrol: the battle and its results screens.
+    Stage("patrol6", "a patrol on the way, beaten in round 4", 269400,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 265400), call("ExplorationInit",
+           267400)],
+          press=("RIGHT@264467-264567", "RSHAKE@264758-265058", "A@265438", "A@265738",
+                 "STICK_UP@265740-266590", "A@265790-266830/150", "A@266138", "A@267630", "A@268130",
+                 "A@269130"),
+          pointer=("1350,855@264437", "1380,720@265740", "1431,939@267430", "1350,855@269030")),
+    # Back on the map a pumpkin walks into the monster: shaken. A closes the radio message.
+    Stage("pumpkin2", "the second pumpkin smashed: 2/8", 271100,
+          [call("PumpkinShakeEntry", 269400), call("PumpkinDeathExit", 269700)],
+          press=("RSHAKE@269509-269809", "A@269630", "A@270189", "A@270230", "A@270489", "A@270889")),
+    # Later stages go here (a deadline after 271100, frames counted from the run's start).
 ]
 
 
