@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "20:11",
+   "text": "Pumpkin Panic is finished in the PC port: all eight escaped pumpkins are caught, the Mayor takes them back, and at the castle Fuseless offers the next experiment, the Fusion Compactor torso. No game fixes were needed for this stretch; the test playthrough now covers 106 stages (PR #394)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "17:17",
    "text": "The story goes on: Fuseless's Pumpkin Panic quest is accepted and the first two of eight escaped pumpkins are caught in Cobbleshire, with the patrol battles in between. The test playthrough now covers 95 stages (PR #393)."
   },
