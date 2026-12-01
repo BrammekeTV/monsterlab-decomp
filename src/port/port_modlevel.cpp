@@ -17,7 +17,7 @@ extern "C" void fn_801731C8(void* node);                    // 0x801731C8: takes
 extern "C" void fn_8017323C(u8* list, u8* node);             // 0x8017323C: appends a node to a list {head, tail, count}
 
 // Removals and copies of the zones in memory (kept with a savestate: the game's lists point into the copies).
-#define MAX_OPS 96
+#define MAX_OPS 1024
 #define MAX_COPIES 48
 namespace {
 struct Op {
@@ -30,7 +30,7 @@ struct Op {
 }
 PORT_SAVED_BEGIN
 static Op sOps[MAX_OPS];
-static u8 sCopies[MAX_COPIES][PORT_LEVEL_ITEM_SIZE + 48];     // an item and its matrix behind it
+static u8 sCopies[MAX_COPIES][PORT_LEVEL_ITEM_SIZE + PORT_LEVEL_MATRIX_SIZE];   // an item and its matrices behind it
 PORT_SAVED_END
 
 namespace {
@@ -230,6 +230,7 @@ void RunOp(Op& o) {
         if (node == link) return;                            // on the list already
     memcpy(copy, item, PORT_LEVEL_ITEM_SIZE);
     memcpy(copy + PORT_LEVEL_ITEM_SIZE, o.matrix, sizeof(o.matrix));
+    memcpy(copy + PORT_LEVEL_ITEM_SIZE + 48, o.matrix, sizeof(o.matrix));
     *(u8**)(copy + 4) = copy + PORT_LEVEL_ITEM_SIZE;
     *(u32*)(copy + 0xC) &= ~4u;                              // not one the engine allocated: it must not free it
     memset(link, 0, 12);

@@ -16,6 +16,7 @@
 
 enum { PORT_LEVEL_MOVE, PORT_LEVEL_REMOVE, PORT_LEVEL_ADD };
 #define PORT_LEVEL_ITEM_SIZE 0xC4                 // a scene item: matrix +0x04, mesh +0x10, its list link +0xB8
+#define PORT_LEVEL_MATRIX_SIZE 0x60               // its matrix, and behind it the one the engine draws with (written each frame)
 
 struct PortLevelEdit {
     int kind = PORT_LEVEL_MOVE;

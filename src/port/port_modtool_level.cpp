@@ -57,14 +57,15 @@ void Repatch() {
     for (size_t i = 0; i < sL.edits.size(); i++) {
         const PortLevelEdit e = sL.edits[i];
         if (e.zone != sL.zone || e.kind != PORT_LEVEL_ADD || !sL.base || (u64)e.at + 48 > sL.size) continue;
-        u8 matrix[48];
-        memcpy(matrix, sL.disc + e.at, 48);
+        u8 matrix[PORT_LEVEL_MATRIX_SIZE] = {};
+        memcpy(matrix, sL.disc + e.at, (u64)e.at + sizeof(matrix) <= sL.size ? sizeof(matrix) : 48);
         PortLevelEdit local = e;
         local.at = 0;
         if (!PortLevelPatch(matrix, sizeof(matrix), local)) continue;
+        memcpy(matrix + 48, matrix, 48);
         const u32 mat = (u32)(sL.patched.size() + 31) & ~31u;
-        sL.patched.resize(mat + 48);
-        memcpy(&sL.patched[mat], matrix, 48);
+        sL.patched.resize(mat + sizeof(matrix));
+        memcpy(&sL.patched[mat], matrix, sizeof(matrix));
         bool first = true;
         for (u32 item : e.items) {
             if ((u64)item + PORT_LEVEL_ITEM_SIZE > sL.size) continue;
@@ -242,12 +243,17 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
         MtZoneScan(disc, size, &plain, NULL);
         ListObjects(plain);
         if (pick >= 0 && pick < (int)sL.objects.size()) { sL.selected = pick; sL.focus = true; }
-        // Headless tests: PORT_MODTOOL_LEVELDO="copy" or "remove" does that to the picked object.
+        // Headless tests: PORT_MODTOOL_LEVELDO="copy" or "remove" does that to the picked object, "remove-all" to every one.
         const char* test = getenv("PORT_MODTOOL_LEVELDO");
         if (test && sL.selected >= 0 && !sL.mod.empty()) {
             const Object& o = sL.objects[sL.selected];
             if (!strcmp(test, "copy")) AddCopy(o, NULL);
             else if (!strcmp(test, "remove")) { EditOf(o, true, PORT_LEVEL_REMOVE); sL.dirty = true; Repatch(); }
+            else if (!strcmp(test, "remove-all")) {
+                for (const Object& each : sL.objects) EditOf(each, true, PORT_LEVEL_REMOVE);
+                sL.dirty = true;
+                Repatch();
+            }
             if (SaveFile()) sL.dirty = false;
         }
     }
