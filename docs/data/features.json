@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "17:17",
+   "text": "The story goes on: Fuseless's Pumpkin Panic quest is accepted and the first two of eight escaped pumpkins are caught in Cobbleshire, with the patrol battles in between. The test playthrough now covers 95 stages (PR #393)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "16:41",
    "text": "Mods can now add whole new rooms and clickable doors. The Midnight Hall sample mod shows it: a new door in the Grand Hall leads to the Moon Library, with the Night Keeper, blueprints, a telescope and a journal to read, and an arrow back. The mod tool's level editor can save edits to a mod's own room (PR #392)."
   },
