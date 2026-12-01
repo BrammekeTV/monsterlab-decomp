@@ -199,5 +199,5 @@ void CatchMinigame_Update(u8* g, f32 dt) {
     u8* held = G(0xF0C, u8*);
     if (heldMarker != NULL && held != NULL) PlaceMarker(heldMarker, *(Widget**)(held + 4));
 
-    (*(void (**)(void*))(*(u8**)g + 0x6C))(g);
+    (*(void (**)(void*))(*(u8**)(g + 4) + 0x6C))(g);     // the game's own vtable is at +4
 }
