@@ -35,6 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPARES = 200                      # new sources that can come before a full link is needed
 SPARE = re.compile(r"spare\d{3}\.obj$")
 PRODUCTS = ("monsterlab.exe", "monsterlab.map", "monsterlab.pdb")
+LINK_TIMEOUT = 900                # seconds; a link takes well under a minute, so this only stops a stuck one
 
 
 # ---------------------------------------------------------------- objects
@@ -54,12 +55,24 @@ def split_directives(data):
     return bytes(out), [d.decode("latin-1") for d in found]
 
 
-def library_symbols(vcvars_call, directives):
+def vc_environment(vcvars_call):
+    """The environment vcvars sets up, with upper-case names."""
+    # /u: `set` then writes UTF-16, so paths with other letters than ASCII arrive whole
+    r = subprocess.run('cmd /u /c "' + vcvars_call.lstrip("@").replace(">nul 2>nul", ">nul 2>nul && set") + '"',
+                       capture_output=True, timeout=LINK_TIMEOUT)
+    env = {}
+    for line in r.stdout.decode("utf-16-le", errors="replace").splitlines():
+        name, sep, value = line.partition("=")
+        if sep and name:
+            env[name.upper()] = value
+    if "LIB" not in env:
+        sys.exit("link: vcvars32 did not set up the compiler's environment")
+    return env
+
+
+def library_symbols(env, directives):
     """The names the C runtime and the other libraries of the link define."""
-    r = subprocess.run('cmd /c "' + vcvars_call.lstrip("@").replace(">nul 2>nul", ">nul 2>nul && set LIB") + '"',
-                       capture_output=True, text=True)
-    dirs = [l[4:] for l in r.stdout.splitlines() if l.upper().startswith("LIB=")]
-    dirs = dirs[0].split(";") if dirs else []
+    dirs = env["LIB"].split(";")
     wanted = {"libcmt", "libvcruntime", "libucrt", "libcpmt", "kernel32"}
     wanted |= {d.split(":", 1)[1].strip('"').lower().removesuffix(".lib") for d in directives if d.upper().startswith("/DEFAULTLIB:")}
     found = set()
@@ -377,7 +390,7 @@ def choose_start(out, stage, flags, clean, tell=True):
     return (own_dir if own else None), own, base, publish
 
 
-def staged_objects(objdir, port_gen, vcvars_call):
+def staged_objects(objdir, port_gen, env):
     """-> ({module name (the object's file name): the bytes to link}, their linker options)."""
     out, directives, aliases = {}, set(), []
     for path in sorted(glob.glob(os.path.join(objdir, "*.obj"))) + [port_gen]:
@@ -389,7 +402,7 @@ def staged_objects(objdir, port_gen, vcvars_call):
             found = [d for d in found if not d.lower().startswith("/alternatename:")]
         directives.update(found)
     # /alternatename takes effect only if nothing, no library either, defines the name: leave those out
-    libs = library_symbols(vcvars_call, directives)
+    libs = library_symbols(env, directives)
     aliases = [a for a in aliases if a[0] not in libs]
     renames = {name: target for name, target in aliases if not target.startswith(("abs$", "stub$"))}
     for name in out:
@@ -458,9 +471,15 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
     flags, stage = stage_of(out, flags_text)
     work, own_dir, base_dir = os.path.join(stage, "work"), os.path.join(out, "link"), os.path.join(stage, "base")
     os.makedirs(work, exist_ok=True)
+    env = vc_environment(vcvars_call)
+    # link.exe by its full path, not through a batch file: cmd looks in the current folder first, so a
+    # `link` in a link.bat ran the batch itself again (unless NoDefaultCurrentDirectoryInExePath is set)
+    linker = shutil.which("link.exe", path=env["PATH"])
+    if not linker:
+        sys.exit("link: link.exe is not on the PATH vcvars32 sets up")
     with Lock(os.path.join(stage, "lock")):
         start, manifest, base, publish = choose_start(out, stage, flags, clean)
-        objects, directives = staged_objects(os.path.join(out, "obj"), os.path.join(out, "port_gen.obj"), vcvars_call)
+        objects, directives = staged_objects(os.path.join(out, "obj"), os.path.join(out, "port_gen.obj"), env)
         why = None
         if start:
             mirror(start, work)
@@ -484,34 +503,26 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
         manifest["directives"] = sorted(directives)
         # a fresh log name per run: antivirus or a slow handle may still hold an older log open
         logname = "link-%d-%d.log" % (os.getpid(), int(time.time() * 1000))
-        bat = os.path.join(work, "link.bat")
-        with open(bat, "w") as f:
-            # "errorlevel 1" would miss a linker that crashed (a negative exit code)
-            f.write("\r\n".join([vcvars_call,
-                             "@link " + " ".join(link_flags) + " /OUT:monsterlab.exe obj\\*.obj port_gen.obj >" + logname + " 2>&1",
-                             "@if not %errorlevel%==0 exit /b 3", "@exit /b 0"]) + "\r\n")
+        command = [linker] + link_flags + ["/OUT:monsterlab.exe", "obj\\*.obj", "port_gen.obj"]
 
         def run():
-            # A link that fails with an empty log never ran: right after a full compile a file it needs can
-            # still be held open for a moment (antivirus scanning fresh files), and cmd then reports "The
-            # process cannot access the file". Try again a few times before calling it a failure.
-            for attempt in range(4):
-                code = subprocess.run(["cmd", "/c", bat], cwd=work).returncode
+            with open(os.path.join(work, logname), "wb") as f:
                 try:
-                    with open(os.path.join(work, logname), errors="replace") as f:
-                        text = f.read()
-                except OSError:
-                    text = ""
-                if not code or text.strip() or attempt == 3:
-                    return code, text
-                print("link: a file was in use, trying again", flush=True)
-                time.sleep(3 * (attempt + 1))
+                    code = subprocess.run(command, cwd=work, env=env, stdout=f, stderr=subprocess.STDOUT,
+                                          timeout=LINK_TIMEOUT).returncode
+                except subprocess.TimeoutExpired:
+                    code = None
+            with open(os.path.join(work, logname), errors="replace") as f:
+                text = f.read()
+            if code is None:
+                text += "\nlink: error: link.exe did not finish in %d s and was stopped\n" % LINK_TIMEOUT
+                return 1, text
+            return code, text
         code, log = run()
         if code and start and "ExceptionCode" in log:     # the incremental linker crashed: lay it all out again
             os.remove(os.path.join(work, "monsterlab.ilk"))
             why = "the incremental link crashed"
             code, log = run()
-        os.remove(bat)
         # Write the log out from memory: another process (antivirus, an editor, a second build) may
         # still hold the stage's link.log open, and shutil.move then fails with WinError 32.
         with open(os.path.join(out, "link.log"), "w", errors="replace") as f:
