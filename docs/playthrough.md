@@ -141,6 +141,17 @@ load messages, never from pictures.
 | pumpkin1 | a pumpkin LEFT of the gate: the remote shaken (`RSHAKE`), it dies (`PumpkinDeathExit`) |
 | patrol6 | a patrol, beaten in round 4; results |
 | pumpkin2 | a pumpkin walks into the monster: smashed, 2/8 |
+| pumpkin3, pumpkin4 | pumpkins walk into the monster waiting on its node: shaken, 3/8 and 4/8 |
+| patrol7, repair7 | a patrol beaten in round 9; the wrench on Combat Awards: Field Repair, then back on the map |
+| pumpkin5 .. pumpkin7 | the walk through the town to three more pumpkins: 5/8 to 7/8 |
+| pumpkin8 | the eighth pumpkin: `AddJournalEntry`, `QuestCounterCleanUp` ("Speak with Mayor Neidervoten") |
+| mayor6 | the Mayor at the town gate: A, his confession, `EndQuest` (Pumpkin Panic) |
+| castle5 | to the landing node, A: the Command Room |
+| fusion | the Grand Hall, the orange door, a click on Fuseless: he offers the Fusion Compactor (a torso), Yes or No |
+| torsoquest | Yes to the Fusion Compactor: `StartQuest`, I.G.O.R. closes (`CloseBooks`), the new machine opens its ingredients |
+| torsopick | the Fusion Compactor: ingredients, the tick, `castle_reactor`, both instruction pages, the start button (`InstructionsExitted`) |
+| hammer | strokes of the remote down then up (`--accel R:0,-3.5` / `R:0,2.5`, 15 frames each, every 60) hammer the loose bolts (`ReactorLeakManipulateFastener`); SUCCESS! A swing that is not made hammers nothing and the experiment fails (the wrapper `ReactorLeakManipulationDetected` read the hammer's byte result as a word, so every frame counted as a hit) |
+| torsodone | A on SUCCESS!, the Truck Rig page (`GetRewardedItemId`), its arrow, Fuseless's praise, `EndQuest` |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 

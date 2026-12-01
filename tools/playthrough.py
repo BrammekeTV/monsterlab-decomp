@@ -647,7 +647,104 @@ STAGES = [
     Stage("pumpkin2", "the second pumpkin smashed: 2/8", 271100,
           [call("PumpkinShakeEntry", 269400), call("PumpkinDeathExit", 269700)],
           press=("RSHAKE@269509-269809", "A@269630", "A@270189", "A@270230", "A@270489", "A@270889")),
-    # Later stages go here (a deadline after 271100, frames counted from the run's start).
+    # Another pumpkin comes to the monster on its node: shaken again.
+    Stage("pumpkin3", "a third pumpkin walks into the monster: 3/8", 271700,
+          [call("PumpkinShakeEntry", 270000), call("QuestCounterUpdateNumber", 270300)],
+          press=("RSHAKE@270115-270415", "A@270795", "A@271095", "A@271495"),
+          pointer=("1350,855@271640",)),
+    # Waiting out a patrol on the node, a fourth pumpkin walks in.
+    Stage("pumpkin4", "the fourth pumpkin, after a wait on the node: 4/8", 273000,
+          [call("QuestCounterUpdateNumber", 272600)],
+          press=("UP@272325-272425", "RSHAKE@272409-272709"),
+          pointer=("1350,855@271890", "1350,855@272290")),
+    # UP meets a patrol: A on the attacks with the stick up.
+    Stage("patrol7", "a patrol beaten (round 9), the Victory screen", 279500,
+          [level("village_arena", 272700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
+           274000)],
+          press=("A@273089", "A@273389", "STICK_UP@273391-274291", "A@273441-278877/150", "A@273789",
+                 "STICK_UP@274591-275491", "STICK_UP@275791-276691", "STICK_UP@276991-277891",
+                 "STICK_UP@278191-278877"),
+          pointer=("1350,855@273386", "1380,720@273391", "1431,939@279477")),
+    # The monster is damaged from the patrols: the wrench, the head and the arms repaired.
+    Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 282800,
+          [call("StartChallenge", 280000), call("AssignFieldRepairHealthPointsToPlayer", 282000)],
+          press=("A@279677", "A@280027", "A@281027", "A@281277", "STICK_UP@281677-281977",
+                 "SWING@281727-282627", "STICK_LEFT@282177-282327", "STICK_RIGHT@282377-282527"),
+          pointer=("570,849@279977", "1395,786@280997", "1389,936@281177")),
+    # On the way up the town.
+    Stage("pumpkin5", "the fifth pumpkin: 5/8", 284700,
+          [call("QuestCounterUpdateNumber", 284200)],
+          press=("A@283177", "RIGHT@283707-283807", "RSHAKE@284087-284387"),
+          pointer=("1350,855@283077", "1350,855@283672")),
+    # Waiting on the node: one gets away, the next is smashed.
+    Stage("pumpkin6", "the sixth pumpkin: 6/8", 286500,
+          [call("QuestCounterUpdateNumber", 286100)],
+          press=("A@284767", "A@285067", "A@285467", "RSHAKE@285944-286244"),
+          pointer=("1350,855@285612",)),
+    # Down toward the lower town.
+    Stage("pumpkin7", "the seventh pumpkin: 7/8", 289000,
+          [call("QuestCounterUpdateNumber", 288500)],
+          press=("A@286624", "A@286924", "A@287324", "DOWN@287504-287604", "DOWN@288004-288104",
+                 "RSHAKE@288326-288626"),
+          pointer=("1350,855@287469", "1350,855@287969")),
+    # LEFT to the last pumpkin: at 8/8 the counter goes and the quest log gets its next entry.
+    Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 292400,
+          [call("AddJournalEntry", 290800), call("QuestCounterCleanUp", 290900)],
+          press=("A@289006", "A@289306", "A@289706", "DOWN@289886-289986", "LEFT@290386-290486",
+                 "RSHAKE@290694-290994", "A@291374", "A@291674", "A@292074"),
+          pointer=("1350,855@289851", "1350,855@290351", "1350,855@292219")),
+    # Back to the town gate. A on the Mayor: he admits the Baron made him allow the house on the hill; Fuseless
+    # calls the player home.
+    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 301100,
+          [state("on the Mayor's node", r"map node 954463866 ", 292400), call("StartConversationID",
+           295500), call("EndQuest", 298900)],
+          press=("RIGHT@292254-292354", "UP@292754-292854", "LEFT@293254-293354", "UP@293754-293854",
+                 "A@295500", "A@296000", "A@296600", "A@297200", "A@297800-299900/400", "DOWN@301054-301154"),
+          pointer=("1350,855@292719", "1350,855@293219", "1350,855@293719", "1350,855@294219",
+                 "1350,855@294819", "1350,855@301019")),
+    # Down the town to the landing node; A returns to the castle.
+    Stage("castle5", "to the landing node, A: the Command Room", 306000,
+          [state("on the landing node", r"map node -1355730958 ", 301100), level("castle_communication",
+           303600)],
+          press=("DOWN@301554-301654", "LEFT@302054-302154", "DOWN@302554-302654", "RIGHT@303054-303154",
+                 "A@303600"),
+          pointer=("1350,855@301519", "1350,855@302019", "1350,855@302519", "1350,855@303019",
+                 "1350,855@303519")),
+    # The Grand Hall, the orange door, a click on Fuseless: the next experiment, Yes or No.
+    Stage("fusion", "the Workshop: Fuseless offers the Fusion Compactor (a torso)", 312600,
+          [level("castle_atrium", 306100), level("castle_mechlab", 307600), call("StartConversationID",
+           309500)],
+          press=("A@306100", "A@307600", "A@309500", "A@310000-312400/300"),
+          pointer=("330,900@306000", "534,750@307500", "954,810@309400")),
+    # Yes to the Fusion Compactor (a torso). I.G.O.R. opens on its own page: the back button, then the new machine
+    # in the Workshop.
+    Stage("torsoquest", "Yes: the Fusion Compactor quest starts, I.G.O.R. closes, the new machine opens its ingredients", 316000,
+          [call("StartQuest", 312600), call("CloseBooks", 313900), call("StartIngredientsSelection",
+           315500)],
+          press=("A@312700", "A@314000", "A@315800"),
+          pointer=("1260,594@312600", "534,936@313900", "1194,666@315400")),
+    # A key and a secondary ingredient, the tick, both instruction pages, the start button.
+    Stage("torsopick", "the Fusion Compactor: ingredients picked, its level and instructions", 319500,
+          [level("castle_reactor", 316000), call("SetInstructionsHeaderString", 318000),
+           call("InstructionsExitted", 319000)],
+          press=("A@316500", "A@316900", "A@317300", "A@317700", "A@318100", "A@318700", "A@319400"),
+          pointer=("591,615@316400", "681,486@316800", "900,615@317200", "681,486@317600", "1314,918@318000",
+                 "1152,954@318600", "1395,945@319300")),
+    # Strokes of the remote down then up (--accel R:0,-3.5 then R:0,2.5) every second hammer the loose bolts
+    # (ReactorLeakManipulationDetected reads the hammer's flag byte; as a word its upper bytes were left over and
+    # every frame hit).
+    Stage("hammer", "the Fusion Compactor: bolts hammered with downward remote strokes, SUCCESS!", 322900,
+          [call("ReactorLeakManipulateFastener", 319700),
+           call("minigame_gameflow_control_success_outro_entry", 322000), call("SetFinalExperimentScore",
+           322300)],
+          accel=("R:0,-3.5@319700-322500/60x15", "R:0,2.5@319715-322500/60x15")),
+    # Back in the Workshop I.G.O.R. shows the torso made; its arrow, Fuseless's praise, the quest ends.
+    Stage("torsodone", "A on SUCCESS!, the Truck Rig page, Fuseless's praise: the quest ends", 324600,
+          [call("GetWonLastMinigame", 323000), call("GetRewardedItemId", 323000), call("StopConversation",
+           323700), call("EndQuest", 323700)],
+          press=("A@323000", "A@323600", "A@324000"),
+          pointer=("1380,915@323500",)),
+    # Later stages go here (a deadline after 324600, frames counted from the run's start).
 ]
 
 
