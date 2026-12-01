@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "16:07",
+   "text": "Four more PC-only bugs fixed in our decompiled code, where values the Wii passed along in registers never arrived on PC: the path camera reset, the font setup and the shape queries used by collision sweeps, now caught by two new checkers (PR #389). The build no longer fails with 'file in use': the linker's batch file was itself named link.bat, so on some machines it called itself instead of the linker (PR #390)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "15:47",
    "text": "192 more small game functions hand-decompiled in one Haiku session, every one checked against the original (PRs #384-#388)."
   },
