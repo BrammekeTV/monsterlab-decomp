@@ -98,3 +98,34 @@ left there is first-time texture decoding. Task 5 (display-list cache) has not b
 5. **Display-list geometry cache**, only if village and battle still miss 60 fps after tasks 3 and 4. Large.
 
 Tasks 3 and 4 together should bring render in village and battle to about 8-10 ms. That leaves headroom for 60 fps.
+
+## Later areas (2026-12-01)
+
+Cobbleshire's later visits, the Mayor's quest, the Robo-Evolver, the Hyper-Chopper, the Sewer Scooper and Ancient
+Puzzle (with the village map walk to them). Same PC, 1920x1080, D3D11 on the card, no window, `--fast` (no frame cap,
+every frame drawn), from savestates; ms per frame. Other sessions used the PC at times, so p95 is noisy; the median
+(p50) holds up best.
+
+| Area (frames) | avg before / after | p50 before / after | p95 before / after |
+|---|---|---|---|
+| Robo-Evolver (106000-112500) | 9.4 / 4.0 | 7.7 / 3.6 | 18.9 / 6.2 |
+| Cobbleshire third visit, patrol battle (127000-132000) | 19.3 / 8.9 | 18.5 / 8.1 | 27.1 / 13.3 |
+| Mayor's quest, start and first battle (151000-158000) | 20.2 / 9.2 | 18.5 / 8.6 | 30.2 / 15.6 |
+| Mayor's quest, third battle (189000-194000) | 16.9 / 8.0 | 16.2 / 7.5 | 22.1 / 11.4 |
+| Hyper-Chopper (225000-230000) | 3.8 / 2.4 | 3.6 / 2.4 | 5.6 / 2.7 |
+| Map walk and Sewer Scooper (206000-211500) | 25.4 / 13.9 | 22.7 / 11.6 | 40.5 / 29.2 |
+| Map walk and Ancient Puzzle (206000-212500) | 20.7 / 14.0 | 20.5 / 10.9 | 35.2 / 28.3 |
+
+What it was (found with `PORT_SAMPLE=1` on Cobbleshire):
+
+- **An atomic operation and two `QueryPerformanceCounter` calls per GX draw.** Every draw took the device lock. The
+  atomic operation flushes the half-filled write-combining buffers of the mapped vertex buffer, 20 000 to 27 000 times
+  a frame. The lock is now held for each run of the command FIFO (`PortGxBackend::hold`), so the take per draw is a
+  nested one with no atomic operation, and render time is counted with the time-stamp counter. This was most of the
+  gain. **Do not add locks, interlocked operations or other serialising instructions to the draw path.**
+- Vertex decode called a function per attribute and vertex. Each kernel now does one attribute of up to 8 vertices.
+- A palette load made every texture be hashed again; now only those with a palette are.
+- The graphics card is not the limit (about 11 % busy in Cobbleshire).
+
+Left: the map and Cobbleshire draw 15 000 to 27 000 GX draws a frame (the scene twice), so decode and per-draw set-up
+are still most of the frame. Level loads still make single frames of 60 to 500 ms.

@@ -631,7 +631,8 @@ exit; the log goes to `build/pc/bench.csv` unless `--perf-log` says otherwise.
 
 Same settings (`--res`, `--msaa`, `--render-scale`, `--vsync`, `--fps-cap`) give comparable runs; add `--no-ini --no-mods --no-audio` and an
 empty `MONSTERLAB_SAVE` folder to keep the player's settings and saves out of it. `PORT_SAMPLE=1` samples the instruction pointer of the game
-thread (`tools/sample_report.py`).
+thread, the one that draws (`PORT_SAMPLE=2`: the one the game logic runs on), and names the system functions the other
+samples were in and who called them (`tools/sample_report.py`).
 
 On a PC with a monitor, run from the repository folder (the disc in `orig/` as usual), one scenario after the other with nothing else running:
 
