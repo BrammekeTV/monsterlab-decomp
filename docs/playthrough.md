@@ -134,6 +134,13 @@ load messages, never from pictures.
 | sawpick | the Hyper-Chopper (the machine on the right): ingredients, `castle_saw` loads and its instructions open |
 | sawstart, sawwin | 2 held, steering by tilting the remote (`TILT_LEFT` / `TILT_RIGHT`, `HYPER_CHOPPER_TILTS`) over the energy pads: SUCCESS! |
 | legs | Gearwork Legs, Fuseless's praise, `EndQuest` |
+| pumpkinoffer | the Workshop: Fuseless talks, Yes: the Pumpkin Panic quest (`StartQuest`, `AddJournalEntry`) |
+| cobbleshire4 | the Grand Hall, the Command Room, the Trouble-Scope, Cobbleshire, the launch button |
+| patrol5 | toward the town gate a patrol meets the walk and is beaten; results, back on the map |
+| mayor5 | the Mayor at the town gate: the pumpkin counter 0/8. A pumpkin on the way is not shaken and gets away (it froze the map before the loader converted the walking speed, PR #391) |
+| pumpkin1 | a pumpkin LEFT of the gate: the remote shaken (`RSHAKE`), it dies (`PumpkinDeathExit`) |
+| patrol6 | a patrol, beaten in round 4; results |
+| pumpkin2 | a pumpkin walks into the monster: smashed, 2/8 |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
@@ -195,3 +202,5 @@ Stage("lab", "walk back to the castle", 23000,                  # key, text, dea
   frame (the battle intro camera's length varies, so the first attack lands at 10601 or 10901).
 - A script function whose code is identical to another's is logged under one name for both.
 - On the map, A is "interact": no stray A presses there.
+- A savestate load ends the port's d-pad pointer mode. Input found by playing on from state to state therefore needs a
+  `--pointer` entry (same position) at each frame a state was loaded, or the straight run walks differently.
