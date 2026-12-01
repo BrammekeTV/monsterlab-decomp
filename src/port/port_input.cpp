@@ -412,6 +412,7 @@ struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL s
 PORT_SAVED_BEGIN                     // what the game was last told about the controller goes into a savestate
 static f32  sPadPx, sPadPy;          // the pointer moved by the right stick
 static BOOL sPadPointer;
+static s32  sScriptFrom;             // the frame of the --pointer entry last applied
 static u32  sNavLastHold, sLastHold;
 static f32  sSwingAngle, sLastX, sLastY = -1.0f;
 static f32  sNSwingAngle, sNLastX, sNLastY = -1.0f;   // the Nunchuk's
@@ -457,6 +458,7 @@ static void Sample(RemoteState* r) {
         for (int i = 0; i < sPointerCount; i++)
             if (frame >= sPointer[i].from && (best < 0 || sPointer[i].from >= sPointer[best].from)) best = i;
         if (best >= 0) {
+            if (sPointer[best].from != sScriptFrom) { sScriptFrom = sPointer[best].from; sPadPointer = FALSE; }   // like a mouse move: it leads again
             if (sPointer[best].console) { r->px = sPointer[best].wx; r->py = sPointer[best].wy; }
             else PortGfxPointer(sPointer[best].wx / (gPortSettings.width > 0 ? gPortSettings.width : 1920), sPointer[best].wy / (gPortSettings.height > 0 ? gPortSettings.height : 1080), &r->px, &r->py);
             r->pointerValid = TRUE;
