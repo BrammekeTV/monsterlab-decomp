@@ -12,7 +12,7 @@
   },
   {
    "title": "Tooling",
-   "detail": "Cross-reference, renaming, progress, script-callback, name-hash and .sir decoding tools; this site updates on every push.",
+   "detail": "Cross-reference, renaming, progress, script-callback, name-hash and .sir decoding tools; this site updates on every push. Savestates (F5/F8, and --save-state for headless runs) load into later builds with the same layout (#325, #338, #352). The playthrough test has a fast mode: a full refresh takes about 10 minutes (#357). The player release zip is built by tools/package_release.py (#341).",
    "status": "done"
   },
   {
@@ -22,7 +22,7 @@
   },
   {
    "title": "Engine & game systems",
-   "detail": "Engine init/frame/shutdown, game startup, mode state machine and the renderer core (render thread, display lists, frame pacing) done; next: GX state, render targets, scene graph, UI, world, monsters, battles.",
+   "detail": "Engine init/frame/shutdown, game startup, mode state machine and the renderer core (render thread, display lists, frame pacing) done; next: GX state, render targets, scene graph, UI, world, monsters, battles. Hand-decompiled: 6,604 of 8,548 game functions (77%). progress.py also counts the 1,944 generated src/leaf wrappers, which is why its headline reads 100%.",
    "status": "in_progress"
   },
   {
@@ -82,12 +82,12 @@
   },
   {
    "title": "Mod support",
-   "detail": "Mods folder overriding any game file, plus new content in open formats: monster parts as glTF models, PNG textures and JSON/text stats, with no .sir editing needed.",
+   "detail": "Mods folder overriding any game file, plus new content in open formats: monster parts as glTF models, PNG textures and JSON/text stats, with no .sir editing needed. Mods hot-reload in the running game (#360). The mod tool (ml_modtool.exe) has a texture gallery, a 3D view of levels and parts (#321, #323), a full part editor (#331) and a level editor for objects, lights, entities and camera nodes (#334, #362, #363).",
    "status": "in_progress"
   },
   {
    "title": "Playable",
-   "detail": "Full game playable from start to finish on PC.",
+   "detail": "Full game playable from start to finish on PC. The headless playthrough test now runs from boot to the end of the Hyper-Chopper's quest: 88 stages, including the Robo-Evolver (#326), the Mayor's quest (#358) and the Hyper-Chopper (#359). Side-content fixes: Sewer Scooper no longer crashes (#364), Ancient Puzzle pieces rotate (#365).",
    "status": "todo"
   },
   {
@@ -97,6 +97,16 @@
   }
  ],
  "changelog": [
+  {
+   "date": "2026-12-01",
+   "time": "11:41",
+   "text": "A second sample mod, Midnight Hall, shows off the new mod tools: a castle room remixed with the level editor (moved, copied and removed objects, recoloured lights) and a new head part, the Wisp Helm, with its own attacks and icon (PR #373). The player guide now covers every control, the mod tool and live reload (PR #367). And a new check found that our decompiled code read some values from the wrong half of a word on PC; the Statistics screen's madness value and two text values are fixed (PR #374)."
+  },
+  {
+   "date": "2026-12-01",
+   "time": "11:12",
+   "text": "All the PC motion controls now work on a gamepad too: tilt and twist on the right stick, the shakes, strokes and swings on the triggers and buttons, and they can be rebound in the settings (PR #369). 33 more small functions are hand-decompiled (PR #368), the test playthrough now reads its input from a file so it can keep growing (PR #370), and the progress site's milestones are up to date (PR #366)."
+  },
   {
    "date": "2026-12-01",
    "time": "05:06",

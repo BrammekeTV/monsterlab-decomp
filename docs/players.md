@@ -29,15 +29,26 @@ starts where that slot was saved.
 
 ## Mods
 
-Mods change the game without changing your disc. The package has two sample mods in `mods\`:
+Mods change the game without changing your disc. The package has three sample mods in `mods\`:
 
 - **SampleMod** renames "New Game" and paints a new logo.
 - **BlackHoleHead** adds a black hole head part. Nobody is given it at once: it is given to you once you have
   made your first monster.
+- **Midnight Hall** remakes the castle's Grand Hall for the night, and adds a head, the Wisp Helm. It starts
+  switched off: tick it on the Mods page.
 
 To add a mod, copy its folder into `mods\` next to `monsterlab.exe`. On the **Mods** page, switch mods on or
 off, drag them to change which one wins when two change the same thing, and use **Open mods folder**. The
 [modding guide](docs/modding.md) explains how mods are made.
+
+**The mod tool and the level editor.** The **Tools** page of the launcher opens the mod tool (`ml_modtool.exe`).
+It edits a mod's table values, textures, parts and names. Its level editor moves, turns and scales the objects of a
+level: open a level file, pick a zone, and use the **Objects** tab.
+
+**Hot reload.** While the game runs, it watches the mods folder. Save a file of a mod (in the mod tool, a paint
+program or a build script) and the game reads the mods again half a second later and shows "Mods reloaded". Most
+changes show at once; a level file is taken up the next time that level loads. The Mods page of the settings screen
+has a **Reload mods** button that does the same. The [modding guide](docs/modding.md#hot-reload) has the table.
 
 ## Controls
 
@@ -48,17 +59,20 @@ settings screen (F1 or Esc in the game).
 |---|---|---|
 | A: confirm, interact | E, Space, Enter, left mouse button | A |
 | B: back, cancel | Q, Backspace, right mouse button | B |
-| 1 / 2 | 1 / 2 | X / Y |
+| 1 / 2 | 1 / 2 | none (bind them on the Controls page) |
 | + (menu) | Tab or `=` | Start |
 | - | M or `-` | Back |
 | Move (D-pad / stick) | W A S D or arrow keys | left stick / D-pad |
 | Z / C | left Shift / left Ctrl | right / left shoulder |
-| Pointer | the mouse | right stick |
+| Pointer | the mouse | right stick (sideways is not the pointer while it twists the remote) |
+| Move the remote with the mouse (hold, then move) | middle mouse button or C | X (hold), then push the right stick |
 | Swing the remote in circles | R (hold) | right stick click (hold) |
 | Shake the Nunchuk | F (hold) | left stick click (hold) |
 | Stroke left and right | G (hold) | right trigger (hold) |
 | Thrust the Nunchuk | V (hold) | left trigger (hold) |
-| Tilt the remote (Hyper-Chopper); twist a held piece (Ancient Puzzle, with A or B held) | J / L | |
+| Shake the remote up and down | T (hold) | Y (hold) |
+| Tilt the remote (Hyper-Chopper); twist a held piece (Ancient Puzzle, with A or B held) | J / L | right stick left / right |
+| Home | Home | |
 
 Game keys:
 

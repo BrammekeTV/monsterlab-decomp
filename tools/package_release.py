@@ -8,7 +8,8 @@ folder, MonsterLab-PC-<version>/, with:
 
   monsterlab.exe              the game and its launcher (no options: the launcher opens first)
   ml_modtool.exe              the mod tool (the same program under another name)
-  mods/SampleMod, mods/BlackHoleHead   sample mods, made here by their scripts (no game data)
+  mods/SampleMod, mods/BlackHoleHead, mods/MidnightHall
+                          sample mods, made here by their scripts (no game data)
   README.txt                  docs/players.md: the player guide
   VERSION.txt                 version, commit and build time
   docs/launcher.md, docs/modding.md
@@ -134,6 +135,7 @@ def stage(version, out_dir, skip_build):
     run([sys.executable, os.path.join(ROOT, "tools", "mods", "blackhole", "build_mod.py"),
          "--out", mods, "--assets", os.path.join(out_dir, "_bh_assets")])
     shutil.rmtree(os.path.join(out_dir, "_bh_assets"), ignore_errors=True)
+    run([sys.executable, os.path.join(ROOT, "tools", "mods", "midnight_hall", "build_mod.py"), "--out", mods])
     shutil.copy2(os.path.join(ROOT, "docs", "players.md"), os.path.join(top, "README.md"))
     os.makedirs(os.path.join(top, "docs"))
     for d in DOCS:

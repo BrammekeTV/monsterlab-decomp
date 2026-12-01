@@ -151,7 +151,7 @@ s32 fn_8011D894(u8* arg0) {
     u8* ent = table + *(s32*)(save + 0x128) * 0x10;
     u8* extra = *(u8**)(db + 0x99D0);
     f32 scale = *(f32*)(extra + 0x194);
-    f32 v = (f32)(s16)(*(s32*)(ent + 0xC) >> 16) * scale;
+    f32 v = (f32)*(s16*)(ent + 0xC) * scale;
     return (s32)FloatToU32(v);
 }
 
@@ -161,7 +161,7 @@ s32 fn_8011D930(u8* arg0) {
     u8* save = *(u8**)lbl_805FBBE0;
     u8* table = *(u8**)(db + 0x63C8);
     u8* ent = table + *(s32*)(save + 0x128) * 0x10;
-    return (s32)(s16)(*(s32*)(ent + 0xC) >> 16);
+    return (s32)*(s16*)(ent + 0xC);
 }
 
 // 0x8011E9B8
