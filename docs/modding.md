@@ -289,8 +289,8 @@ A part's pictures (lab, I.G.O.R.) are `mods/<mod name>/icons/<model key>.png` (6
 (256x256): the game asks for `ui/msa_parts/<model key>`, which the disc does not have for a mod's key, and the
 port makes the texture from the file (`port_modicon.cpp`).
 
-`tools/mods/midnight_hall` is the worked example for the level editor and for a retinted part: the Grand Hall after
-midnight (objects removed, copied and moved, recoloured lights, new pictures) and a new head with its own skin:
+`tools/mods/midnight_hall` is the worked example for a new room and for a retinted part: a door added to the Grand
+Hall that leads to the Moon Library ("New rooms and doors" below) and a new head with its own skin:
 
 ```
 python tools/mods/midnight_hall/build_mod.py
@@ -381,6 +381,73 @@ mods change the same object the later one in the load order wins. An object here
 some are placed again every frame by the game (characters, animated and scripted things), and a move does not hold
 for those (copying and removing do). Not yet: new models, new lights or
 places, camera angles, trigger scripts and the map's path records.
+
+## New rooms and doors
+
+`mods\<mod name>\rooms.json` adds rooms and places to click. A **room** is a level of the disc entered under a name
+of its own; a **hotspot** is a place the Wii pointer can point at, beside the level's own targets.
+
+```json
+{
+  "rooms": [
+    {"id": "moon_library", "base": "castle_library", "enter": "0x58EA1F27", "base_hotspots": false,
+     "strings": {"1501": "Moon Library"}}
+  ],
+  "hotspots": [
+    {"in": "castle_atrium", "pos": [2.3, 5.8, 1.3], "radius": 0.75, "label": "Moon Library", "room": "moon_library"},
+    {"in": "moon_library", "pos": [4.9, 6.6, 1.3], "radius": 0.8, "label": "Night Journal", "note": ["Page one.", "Page two."]}
+  ]
+}
+```
+
+A room:
+
+| Key | Meaning |
+|---|---|
+| `id` | its name: `a-z`, `0-9`, `_`, other than `base` |
+| `base` | the level it is made of, as its file is called without `.sir` |
+| `enter` | the game flow signal that leads to `base` (table below) |
+| `base_hotspots` | `false`: the base level's own doors and things cannot be pointed at (the back button stays) |
+| `strings` | entries of the game's text table, by number, replaced while the player is in the room (1501 is the library's title) |
+
+Signals of the Grand Hall's doors (the number is the place the game then goes to):
+
+| Level | Signal | Place |
+|---|---|---|
+| the Arcanium (`castle_library`) | `0x58EA1F27` | 10 |
+| | `0x5C1FCF1A` | 11 |
+| | `0xB7287419` | 8 |
+| | `0xBA36045E` | 12 |
+| | `0x55F46F60` | 9 |
+
+Only the first row has been tried with a room.
+
+A hotspot:
+
+| Key | Meaning |
+|---|---|
+| `in` | the level or room it is in |
+| `pos`, `radius` | where it is in the world, and how near the pointer must be (a sphere) |
+| `label` | the tooltip's text |
+| `room` | a click enters this room |
+| `note` | a click shows these texts, one after the other |
+| `signal` | a click sends this game flow signal (another way out) |
+
+What a room has of its own, only while the player is in it:
+
+- `levels/<room id>.json`: a level file as in "Moving, removing and copying things in a level", with the offsets of the
+  base level (open the base level's `.sir` in the mod tool and pick the room under **Saves to**);
+- `rooms/<room id>/textures/<name>.png`: pictures, as in `textures/`.
+
+The story's own visit to the base level stays as it is. In the mod tool, the level editor's **Saves to** list picks
+whether the changes go into the level's file or into one of your mod's rooms made of that level.
+
+To place a door, copy an existing one (**Copy** on the Objects tab), move it, and put a hotspot at its centre. With
+`--verbose` the game logs where each hotspot lands on the screen. A hotspot's text takes an entry of the game's text
+table that the game does not use. `rooms.json` is read again by hot reload. Not yet: new geometry (a room is an
+existing level), characters that talk, and conditions on the story.
+
+`python tools/mods/midnight_hall/test_rooms.py` plays the sample room headless.
 
 ## Load order, switching mods on and off
 
@@ -585,7 +652,7 @@ database), and new text other than a part's names (`strings.json` changes existi
 
 ## Testing
 
-`monsterlab.exe --selftest` checks the lookup, the load order, `mod.ini`, a mod's file opened through the
+`monsterlab.exe --selftest` checks the lookup, the load order, `mod.ini`, `rooms.json`, a mod's file opened through the
 game's own disc functions, and table patches, added parts and `save.modparts` across adding, removing and
 reordering mods (no game data needed). `python tools/smoke.py` runs the menu with the sample mod
 and fails unless the game took its text, its new part and, with an extracted disc, its file.

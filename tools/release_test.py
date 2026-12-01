@@ -85,7 +85,8 @@ def main():
         for need in (exe, tool, os.path.join(top, "README.md"), os.path.join(top, "VERSION.txt"),
                      os.path.join(top, "mods", "SampleMod", "mod.ini"),
                      os.path.join(top, "mods", "BlackHoleHead", "patches", "head.json"),
-                     os.path.join(top, "mods", "MidnightHall", "levels", "castle_atrium.sir.json")):
+                     os.path.join(top, "mods", "MidnightHall", "levels", "castle_atrium.sir.json"),
+                     os.path.join(top, "mods", "MidnightHall", "rooms.json")):
             if not os.path.exists(need):
                 fail("missing in the package: " + os.path.relpath(need, work))
         print("1. package rules on the unzipped tree")

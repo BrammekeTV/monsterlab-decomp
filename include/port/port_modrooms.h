@@ -7,6 +7,7 @@
 // A room is an existing level of the disc ("base") entered under its own name: levels/<id>.json and
 // rooms/<id>/textures/ apply only while the player is in it, so the base level stays as it is for the story.
 // A hotspot is a place the Wii selector (the pointing hand) can point at beside the level's own.
+// A room's door preloads nothing: its level is read after the click, with the room's edits.
 #ifndef PORT_MODROOMS_H
 #define PORT_MODROOMS_H
 

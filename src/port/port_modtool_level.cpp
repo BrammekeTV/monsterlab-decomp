@@ -1,6 +1,7 @@
 // PC port: the mod tool's level editor (docs/concepts/mod-tools.md). Beside the model view of a level's zone: the
 // zone's objects (scene items), the picked one's position, turn and scale, copies and removals, saved into
-// mods/<mod>/levels/<level file>.json (port_modlevel.cpp), which the game applies when it reads the zone. The view
+// mods/<mod>/levels/<level file>.json (port_modlevel.cpp), which the game applies when it reads the zone, or into
+// the file of one of the mod's rooms made of this level (port_modrooms.cpp). The view
 // shows a copy of the zone with the edits written into it, as the game does it.
 #ifdef _WIN32
 #include <windows.h>
@@ -13,6 +14,7 @@
 #include "imgui.h"
 #include "port/port.h"
 #include "port/port_modlevel.h"
+#include "port/port_modrooms.h"
 #include "port/port_mods.h"
 #include "port/port_modtool.h"
 #include "port/port_theme.h"
@@ -45,6 +47,8 @@ struct Level {
     std::vector<Object> objects;
     std::vector<std::string> mods;
     std::string mod, status;
+    std::vector<std::string> rooms;     // the mod's rooms made of this level
+    std::string room;                   // whose file is edited, "": the level's own
     std::vector<PortLevelEdit> edits;   // every edit of the mod's file for this level, other zones' too
     std::vector<u8> patched;
     std::vector<std::pair<size_t, u32>> copies;   // added objects shown: edit index -> its first item in `patched`
@@ -58,7 +62,33 @@ Level sL;
 u32 Be32At(const u8* p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
 f32 BeFAt(const u8* p) { const u32 v = Be32At(p); f32 f; memcpy(&f, &v, 4); return f; }
 
-std::string FilePath(const std::string& mod) { return std::string(PortModsDir()) + "\\" + mod + "\\levels\\" + sL.file + ".json"; }
+std::string FilePath(const std::string& mod) {
+    return std::string(PortModsDir()) + "\\" + mod + "\\levels\\" + (sL.room.empty() ? sL.file : sL.room) + ".json";
+}
+
+// The rooms of the mod's rooms.json whose base is the level of the open file ("castle_library.sir").
+void ListRooms(const std::string& mod) {
+    sL.rooms.clear();
+    std::string stem = sL.file.substr(0, sL.file.rfind('.'));
+    const size_t slash = stem.find_last_of("/\\");
+    if (slash != std::string::npos) stem.erase(0, slash + 1);
+    for (char& c : stem) c = (char)tolower((unsigned char)c);
+    if (FILE* f = fopen((std::string(PortModsDir()) + "\\" + mod + "\\rooms.json").c_str(), "rb")) {
+        std::string text, error;
+        char buf[4096];
+        size_t n;
+        while ((n = fread(buf, 1, sizeof(buf), f)) > 0 && text.size() < (1u << 20)) text.append(buf, n);
+        fclose(f);
+        std::vector<PortRoomDef> rooms;
+        std::vector<PortHotspotDef> spots;
+        if (PortRoomsParse(text.c_str(), mod.c_str(), &rooms, &spots, &error))
+            for (const PortRoomDef& r : rooms)
+                if (r.base == stem) sL.rooms.push_back(r.id);
+    }
+    bool still = false;
+    for (const std::string& r : sL.rooms) still = still || r == sL.room;
+    if (!still) sL.room.clear();
+}
 
 void PutBe(u8* p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 
@@ -108,6 +138,7 @@ void Repatch() {
 
 void LoadMod(const std::string& mod) {
     sL.mod = mod;
+    ListRooms(mod);
     sL.edits.clear();
     sL.copy = -1;
     sL.dirty = false;
@@ -383,6 +414,8 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
             for (const std::string& m : sL.mods)
                 if (GetFileAttributesA(FilePath(m).c_str()) != INVALID_FILE_ATTRIBUTES) mod = m;
         }
+        // Headless tests: PORT_MODTOOL_ROOM picks the room whose file is edited.
+        if (const char* room = getenv("PORT_MODTOOL_ROOM")) sL.room = room;
         if (!mod.empty()) LoadMod(mod);
         else Repatch();
         if (MtActiveMod().empty() && !sL.mod.empty()) MtSetActiveMod(sL.mod);
@@ -602,6 +635,25 @@ void MtLevelPanel(MtCamera* cam) {
     if (sL.mod.empty()) Wrapped(kCopper, "Pick or make your mod first: \"Working on\" in the top bar, or the + beside it.");
     else if (sL.dirty) ImGui::TextColored(kCopper, "Changed, not saved yet");
     else ImGui::TextDisabled("Saved into %s", sL.mod.c_str());
+    if (!sL.rooms.empty()) {
+        // The level's own changes, or those of a room made of it. Not while there are changes to lose.
+        const char* shown = sL.room.empty() ? "the level itself" : sL.room.c_str();
+        ImGui::BeginDisabled(sL.dirty);
+        ImGui::SetNextItemWidth(210);
+        if (ImGui::BeginCombo("Saves to", shown)) {
+            for (int i = -1; i < (int)sL.rooms.size(); i++) {
+                const std::string id = i < 0 ? std::string() : sL.rooms[i];
+                if (ImGui::Selectable(i < 0 ? "the level itself" : id.c_str(), id == sL.room) && id != sL.room) {
+                    sL.room = id;
+                    LoadMod(sL.mod);
+                    break;
+                }
+            }
+            ImGui::EndCombo();
+        }
+        ImGui::EndDisabled();
+        Tip("A mod room has its own file (levels/<room>.json): its changes show only in that room.");
+    }
     if (!sL.status.empty()) Wrapped(sL.status.compare(0, 5, "Saved") ? kCopper : kGreen, sL.status.c_str());
 
     if (ImGui::BeginTabBar("leveledit")) {
