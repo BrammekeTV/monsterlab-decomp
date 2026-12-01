@@ -3,9 +3,10 @@
     python tools/mods/midnight_hall/test_mod.py [--no-build]
 
 Builds the mod into a temporary folder and plays headless from boot to the Grand Hall (the playthrough test's
-input, about three minutes). At the main menu it edits two of the mod's files: it takes one place out of the level
+input, about three minutes). At the main menu it edits two of the mod's files: it adds a second door to the level
 file and changes the new part's health. The running game must reload the mods, and the Grand Hall, loaded later,
 must show the level file as edited. Needs the game data (MONSTERLAB_DATA or orig/RM7P4F), numpy and Pillow.
+The door and the room behind it are tested by test_rooms.py.
 """
 import json, os, re, shutil, subprocess, sys, tempfile, threading
 
@@ -33,7 +34,6 @@ def main():
     level = os.path.join(mod, "levels", "castle_atrium.sir.json")
     with open(level, encoding="utf-8") as f:
         edits = json.load(f)
-    removes = sum(1 for e in edits["objects"] if e.get("remove"))
     adds = sum(1 for e in edits["objects"] if e.get("add"))
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     exe = os.path.join(tmp, "ml_midnight_hall_test.exe")             # a name of its own
@@ -63,7 +63,8 @@ def main():
         if not edited and at and int(at.group(1)) >= 2639:             # the game watches the folder by now
             edited = True
             with open(level, "w", encoding="utf-8") as f:
-                json.dump(dict(edits, points=edits["points"][1:]), f)
+                second = dict(edits["objects"][0], pos=[0, 0, 3])
+                json.dump(dict(edits, objects=edits["objects"] + [second]), f)
             patch = os.path.join(mod, "patches", "head.json")
             with open(patch, encoding="utf-8") as f:
                 doc = json.load(f)
@@ -78,13 +79,12 @@ def main():
     want = ["mods: MidnightHall draws the part p_hd_sha078",
             "mods: part MidnightHall:head is row",
             "mods: reloaded",
-            "castle_atrium.sir zone 1: %d object(s) to remove, %d to add" % (removes, adds),
-            "castle_atrium.sir zone 1: %d lights changed" % len(edits["lights"]),
-            "castle_atrium.sir zone 1: %d places changed" % (len(edits["points"]) - 1),
-            "texture make32_Castle_sky"]
+            "castle_atrium.sir zone 1: 0 object(s) to remove, %d to add" % (adds + 1)]
     fails = ["no '%s' in the log" % w for w in want if w not in out]
     if "left out" in out or "the file is ignored" in out:
         fails.append("the log says an entry was left out or a file ignored")
+    if "comes from MidnightHall by name" in out:
+        fails.append("a picture of the mod was used outside the Moon Library")
     if p.returncode:
         fails.append("exit code %s" % p.returncode)
     shutil.rmtree(tmp, ignore_errors=True)

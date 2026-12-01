@@ -4,8 +4,9 @@
 
 Writes MODS_DIR/MidnightHall (default MODS_DIR: build/pc/mods, never committed):
   mod.ini                              name, description, author, version, category, tags; starts switched off
-  levels/castle_atrium.sir.json        the Grand Hall remix (a copy of this folder's file; docs/modding.md)
-  textures/<name>.png                  a night sky, three portraits and a banner, drawn by art.py
+  levels/castle_atrium.sir.json        one new door in the Grand Hall; nothing else of the hall changes
+  rooms.json, levels/moon_library.json the room behind the door: the Moon Library, its hotspots and its level edits
+  rooms/moon_library/textures/         the room's own pictures (a night sky, drapes, carpets, crates)
   patches/head.json                    the new part "MidnightHall:head", a table patch
   parts/p_hd_sha078.part               its skin: two pictures of this mod over a head of the player's disc
   icons/                               its pictures in the lab and I.G.O.R.
@@ -27,15 +28,17 @@ import art
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 MOD = "MidnightHall"
-LEVEL = "castle_atrium.sir.json"
+LEVELS = ("castle_atrium.sir.json", "moon_library.json")   # the Grand Hall, and the room behind its new door
+# Version 1.0 redecorated the Grand Hall: its pictures, which a folder built then still holds.
+RETIRED = ("make32_Castle_sky", "painting_01", "painting_02", "painting_03", "tapestry_01", "door_atrium_library")
 
 MOD_INI = """[mod]
 name = Midnight Hall
-description = The Grand Hall after midnight: a moonlit sky, ghost portraits, floating doors, a hovering Dat-O-Saver, ghostly light, and a new head, the Wisp Helm.
+description = A new door in the Grand Hall leads to the Moon Library, a new room with things to read; the hall itself stays as it is. Also a new head, the Wisp Helm.
 author = Monster Lab PC port
-version = 1.0
+version = 2.0
 category = Levels
-tags = castle, spooky, lights, level editor, new part, sample
+tags = castle, spooky, new room, level editor, new part, sample
 enabled = 0
 """
 
@@ -103,6 +106,13 @@ def main():
     ap.add_argument("--reset-level", action="store_true", help="write the level file even if it differs from this folder's")
     a = ap.parse_args()
     mod = os.path.join(a.out, MOD)
+    if "version = 1.0" in (read_text(os.path.join(mod, "mod.ini")) or ""):
+        a.reset_level = True                      # its level file is the old redecoration of the hall
+        for name in RETIRED:
+            path = os.path.join(mod, "textures", name + ".png")
+            if os.path.exists(path):
+                os.remove(path)
+        print("the folder held version 1.0: its changes to the Grand Hall are taken out")
     write_text(os.path.join(mod, "mod.ini"), MOD_INI)
     art.write(mod)
     art.write_icons(mod, KEY)
@@ -117,13 +127,14 @@ def main():
     else:
         write_text(path, json.dumps(patch(), indent=2))
 
-    source = read_text(os.path.join(HERE, "levels", LEVEL))
-    path = os.path.join(mod, "levels", LEVEL)
-    old = read_text(path)
-    if old and old != source and not a.reset_level:
-        print("levels/%s differs from tools/mods/midnight_hall's and is kept (--reset-level writes it again)" % LEVEL)
-    else:
-        write_text(path, source)
+    for source_name, name, option in [("levels/" + n, "levels/" + n, "--reset-level") for n in LEVELS] + [("rooms.json", "rooms.json", "--reset-level")]:
+        source = read_text(os.path.join(HERE, source_name))
+        path = os.path.join(mod, name)
+        old = read_text(path)
+        if old and old != source and not a.reset_level:
+            print("%s differs from tools/mods/midnight_hall's and is kept (%s writes it again)" % (name, option))
+        else:
+            write_text(path, source)
     print("midnight hall -> %s" % mod)
 
 

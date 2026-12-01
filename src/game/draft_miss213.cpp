@@ -60,6 +60,9 @@ u8* fn_800E4D7C(u32 a0);
 void fn_8016F854(f32* out, void* view, void* pos);
 void fn_8018D68C(f32* out, void* sets);
 f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
+extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
+extern "C" int PortModRoomsHideEntities(void);
+extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f32 entityDist);
 void fn_800DB370(void* cam, f32* a, f32* b, f32* c);
 void* fn_801DA758(void* v);
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
@@ -735,6 +738,7 @@ void fn_80125970(u8* self, f32 dt) {  // dt unused
     if (p != NULL && *(u8*)(p + 0x54) != 0) return;
     u8* q = (u8*)fn_800E60BC();
     if (q != NULL && *(u8*)(q + 0xA4) != 0) return;
+    if (PortModRoomsTick()) return;   // PC port: a mod's hotspot was clicked
 
     if (*(s32*)(self + 0x104) < 0x40 && WasButtonPressed(1) != 0) {
         *(s32*)(lbl_805FBBE0 + 0x100) = 0;
@@ -765,7 +769,8 @@ void fn_80125970(u8* self, f32 dt) {  // dt unused
 
     f32 bestD = lbl_805FEE98;
     s32 best = -1;
-    for (s32 i = 0; i < *(s32*)(self + 0x100); i++) {
+    const s32 targets = PortModRoomsHideEntities() ? 0 : *(s32*)(self + 0x100);   // PC port: mod rooms
+    for (s32 i = 0; i < targets; i++) {
         u8* e = *(u8**)(self + i * 4);
         if (WasEntityDrawnLastFrame(e) == 0) continue;
         if ((*(u32*)(*(u8**)(e + 4) + 0x20) & 2) == 0) continue;
@@ -807,6 +812,11 @@ void fn_80125970(u8* self, f32 dt) {  // dt unused
                 bestD = dist;
             }
         }
+    }
+    {   // PC port: a mod's hotspot under the pointer, nearer than the level's target, takes the pointer from it
+        f32 va[3], vb[3], dir[3];
+        fn_800DB370(*(u8**)(lbl_803C4298 + 4), va, vb, dir);
+        if (PortModRoomsPick(view, center, dir, best != -1 ? bestD : -1.0f)) best = -1;
     }
     s32 cur = *(s32*)(self + 0x104);
     if (best != -1) {

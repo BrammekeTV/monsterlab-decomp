@@ -8,6 +8,7 @@
 
 #include "port/port.h"
 #include "port/port_modpatch.h"
+#include "port/port_modrooms.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
 
@@ -46,6 +47,7 @@ void Reload(void) {
     const int strings = PortModsReloadStrings();
     const int parts = PortModPartsReload();       // after the patches: a new part has its row by then
     const int icons = PortModIconsReload();
+    PortModRoomsReload();
     PortGfxReloadTextures();
     PortLog("mods: reloaded (%d bytes of the tables changed, %d strings, %d part models, %d icons)", bytes < 0 ? 0 : bytes, strings, parts, icons);
     PortNotice("Mods reloaded", "Tables, text, textures and part models were read again.", 180);

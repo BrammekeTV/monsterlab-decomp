@@ -12,6 +12,7 @@
 // "lights" changes the zone's lights, in the zone's bytes like a move: "at" is the light's record, "was" the disc's
 // position; "pos", "color" (red, green, blue; 1 is full, more is brighter), "falloff" (a, b, c: the light over the
 // distance d weakens as a + b*d + c*d*d grows; all zero is off) and "dir" are written where given.
+// A mod room (port_modrooms.h) has a file of its own, levels/<room id>.json, used instead of its base level's.
 // "points" moves the level's places: three floats at "at" that are "was" on the disc become "pos". The mod tool
 // writes these for entities (position and rotation), locators, junction points and camera boundary nodes.
 #ifndef PORT_MODLEVEL_H

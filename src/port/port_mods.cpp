@@ -17,6 +17,7 @@
 
 #include "port/port.h"
 #include "port/port_mods.h"
+#include "port/port_modrooms.h"
 #include "port/sir_loader.h"
 
 PortMod gPortMods[PORT_MAX_MODS];
@@ -637,6 +638,11 @@ void PortModsRefreshTextures(void) {
         if ((u32)snprintf(dir, sizeof(dir), "%s\\%s\\textures", PortModsDir(), m->name) >= sizeof(dir)) continue;
         std::set<std::string> seen;
         TexTree(m, dir, m->enabled && !gPortOptions.noMods, seen);
+        const char* roomMod = NULL;                          // a mod room's own pictures, while the player is in it
+        const char* room = PortModRoomTextures(&roomMod);
+        if (room && !strcmp(roomMod, m->name) &&
+            (u32)snprintf(dir, sizeof(dir), "%s\\%s\\rooms\\%s\\textures", PortModsDir(), m->name, room) < sizeof(dir))
+            TexTree(m, dir, m->enabled && !gPortOptions.noMods, seen);
         m->textureCount = (u32)seen.size();
     }
 }

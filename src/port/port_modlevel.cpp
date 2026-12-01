@@ -1,6 +1,7 @@
 // PC port: level mods (include/port/port_modlevel.h).
 #ifdef _WIN32
 #include <windows.h>
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,7 @@
 #include "port/port.h"
 #include "port/port_json.h"
 #include "port/port_modlevel.h"
+#include "port/port_modrooms.h"
 #include "port/port_mods.h"
 
 // Removals and copies of the zones in memory (kept with a savestate, as the zones are).
@@ -300,6 +302,10 @@ void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place
     std::string base = name;
     const size_t slash = base.find_last_of("/\\");
     if (slash != std::string::npos) base.erase(0, slash + 1);
+    // A mod room is read from its base level's file, with the room's edits instead of the level's.
+    std::string stem = base.substr(0, base.rfind('.'));
+    for (char& c : stem) c = (char)tolower((unsigned char)c);
+    if (const char* room = PortModRoomFor(stem.c_str())) base = room;
     std::map<u32, std::pair<PortLevelEdit, const char*>> want;   // matrix -> the last mod's edit of it
     std::vector<std::pair<PortLevelEdit, const char*>> adds;
     std::map<u32, std::pair<PortLevelEdit, const char*>> lights, points;
