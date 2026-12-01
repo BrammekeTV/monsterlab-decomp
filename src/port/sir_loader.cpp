@@ -1696,6 +1696,7 @@ static const SirField kAnimEventFields[] = {
 // +0xB8 the animation speed (fn_80053C2C multiplies the tick by it), then floats (0x7F800001 = unset) up to +0x1F8, flags at +0x240.
 // Every field is a 32-bit word. Told from the other objects an entity can point at by the default hash at +0x60.
 #define CHAR_DEF_SIZE 0x250
+#define CHAR_PATH_SPEED 0x9F4   // in the entity object itself
 
 // Type 14: the monsters that patrol a level (the village's walk between its nodes). Their definitions were left
 // unconverted, so the animation speed at +0xB8 read as 4.6e-41: no animation step and no turn towards the walk.
@@ -2180,6 +2181,10 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
 
     if (LevelSpan(Be32(ent + 0x04), ENTITY_RECORD_SIZE, imageSize, &o) && !PlanAdd(plan, o, ENTITY_RECORD_SIZE, REGION_ENTITY_RECORD))
         return SIR_ERR_ENTITY;
+    // A character's walking speed (+0x9F4: 3.5, 6 or 7 in the files), which PathSetSpeed is given. Unconverted a pumpkin
+    // that got away crawled at 8e-41 and never reached its node: PumpkinEscape did not end and the map stayed paused.
+    if (CharDefKind(kind) && LevelSpan(addr + CHAR_PATH_SPEED, 4, imageSize, &o) && !PlanHas(plan, o, REGION_U32_ARRAY) &&
+        !PlanAdd(plan, o, 4, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
     if ((e = EntityContainerPlan(plan, image, imageSize, Be32(ent + 0x8C))) != SIR_OK) return e;
     // Scene object (+0x90). Object at +0x9C: fn_8012F8B8 reads the id at +8 for a type 6 entity.
     if ((e = SceneObjectPlan(plan, image, imageSize, Be32(ent + 0x90))) != SIR_OK) return e;
