@@ -338,9 +338,9 @@ STAGES = [
     # way (UP, then RIGHT as soon as the walk reaches the junction) gets to Leo the inventor without a battle.
     # His talk starts the sub-quest of his challenges.
     Stage("leo", "the walk to Leo: his talk, his sub-quest starts", 84700,
-          [state("on Leo's node", r"map node 230183137 ", 83000), call("StartConversationID", 83300),
+          [state("on Leo's node", r"map node 230183137 ", 81600), call("StartConversationID", 83300),
            call("StartSubQuest", 84000), call("AddJournalEntry", 84000)],
-          press=("UP@82850-82950", "RIGHT@83050-83150", "A@83400", "A@83600-84300/150")),
+          press=("UP@81550-81650", "RIGHT@81750-81850", "A@83400", "A@83600-84300/150")),
     # Leo's first challenge, Buried Treasure, is the projector east of the junction below him. A patrol passes the
     # junction next to Leo until about 86000: waiting at Leo until 88000 lets it go. The projector's talk, then the
     # instructions' right arrow and the start button.
