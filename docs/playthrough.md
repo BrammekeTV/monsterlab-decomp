@@ -15,7 +15,7 @@ It is a local step, not a CI job: it needs the game data, which is never uploade
 python tools/playthrough.py
 ```
 
-The game is found as for any run (`orig/RM7P4F`, `MONSTERLAB_DATA` or `--iso PATH`). About TIMEFULL, longer when other copies of the game
+The game is found as for any run (`orig/RM7P4F`, `MONSTERLAB_DATA` or `--iso PATH`). About 10 minutes for a full run (620 s on 2026-12-01, 73 stages; with every frame drawn it takes over two hours), longer when other copies of the game
 are running on the same machine.
 
 Only one frame in 100 is drawn (`--draw-every 100`, `docs/port_runtime.md`): software drawing took most of the run and the
