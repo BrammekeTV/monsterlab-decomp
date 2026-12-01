@@ -12,6 +12,8 @@
 // "lights" changes the zone's lights, in the zone's bytes like a move: "at" is the light's record, "was" the disc's
 // position; "pos", "color" (red, green, blue; 1 is full, more is brighter), "falloff" (a, b, c: the light over the
 // distance d weakens as a + b*d + c*d*d grows; all zero is off) and "dir" are written where given.
+// "points" moves the level's places: three floats at "at" that are "was" on the disc become "pos". The mod tool
+// writes these for entities (position and rotation), locators, junction points and camera boundary nodes.
 #ifndef PORT_MODLEVEL_H
 #define PORT_MODLEVEL_H
 
@@ -19,7 +21,7 @@
 #include <vector>
 #include "types.h"
 
-enum { PORT_LEVEL_MOVE, PORT_LEVEL_REMOVE, PORT_LEVEL_ADD, PORT_LEVEL_LIGHT };
+enum { PORT_LEVEL_MOVE, PORT_LEVEL_REMOVE, PORT_LEVEL_ADD, PORT_LEVEL_LIGHT, PORT_LEVEL_POINT };
 #define PORT_LEVEL_ITEM_SIZE 0xC4                 // a scene item: matrix +0x04, mesh +0x10, its list link +0xB8
 // A light record: kind +0x10 (u16), position +0x20, falloff +0x2C, direction +0x38, colour +0x44.
 #define PORT_LEVEL_LIGHT_SIZE 0x60

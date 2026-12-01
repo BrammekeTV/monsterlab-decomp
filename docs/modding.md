@@ -342,13 +342,27 @@ brighter), `falloff` (a, b, c: at distance d the light weakens as a + b·d + c·
 and `dir` are changed only where given. Like moves they are written into the zone's data as it is read, so they
 show the next time the level is loaded. The mod tool's view has its own light and does not preview them.
 
+The **Places** tab lists where the level puts things: entities (characters, props, trigger volumes) with their
+rotation, named locators (cameras aim between them, scripts place things on them), the exploration map's junction
+points and the boundary nodes that say where a camera applies. They are saved as:
+
+```json
+{"objects": [],
+ "points": [{"zone": 1, "at": "0x1234", "was": [1, 2, 3], "pos": [1, 2, 4.5]}]}
+```
+
+`at` is where the three numbers lie in the zone and `was` what the disc has there; they become `pos` when the zone
+is read, so a change shows the next time the level is loaded. A rotation is an entry of its own (radians). The
+game can move an entity from its starting place again (a walking character, a scripted prop). Camera angles,
+trigger scripts and the map's path records are not editable yet.
+
 `at` is where the object's matrix lies in the zone, `was` the position the disc has there (an entry that does not fit
 is left out, with a line in the log), `pos` the new position; `turn` and `scale` change the disc's own axes. The game
 writes these into the zone's data when it reads it, so a change shows **the next time the level is loaded**. Where
 mods change the same object the later one in the load order wins. An object here is one of the zone's scene items:
 some are placed again every frame by the game (characters, animated and scripted things), and a move does not hold
-for those (copying and removing do). Not yet: new models, adding or removing lights,
-cameras, triggers and paths.
+for those (copying and removing do). Not yet: new models, new lights or
+places, camera angles, trigger scripts and the map's path records.
 
 ## Load order, switching mods on and off
 

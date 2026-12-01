@@ -15,6 +15,7 @@
 #include "port/port_modlevel.h"
 #include "port/port_mods.h"
 #include "port/port_modtool.h"
+#include "port/sir_loader.h"
 
 namespace {
 
@@ -24,10 +25,16 @@ struct Object { u32 at; f32 pos[3]; u32 tris; f32 centre[3]; f32 radius; std::ve
 // A light of the zone, as the disc has it.
 struct Light { u32 at; int kind; f32 pos[3], falloff[3], dir[3], color[3]; };
 
+// A place: where something of the level is (and for some, how it is turned: three more floats, in radians).
+struct Place { std::string what; u32 at, turnAt; f32 pos[3], turn[3]; };
+
 struct Level {
+    std::vector<Place> places;
+    int place = -1;
+    int tab = 0;                     // 0 scene objects, 1 lights, 2 places
     std::vector<Light> lights;
     int light = -1;                  // the picked light; the marker is on it while the Lights tab is open
-    bool onLights = false;
+
     std::string file;                // the level file's name
     int zone = -1;
     const u8* disc = NULL;
@@ -216,6 +223,96 @@ PortLevelEdit* LightEdit(const Light& l, bool create) {
     return &sL.edits.back();
 }
 
+bool Sane(u32 at) {
+    if ((at & 3) || (u64)at + 12 > sL.size) return false;
+    for (int i = 0; i < 3; i++) {
+        const f32 v = BeFAt(sL.disc + at + i * 4);
+        if (!(v == v && fabsf(v) < 1e6f)) return false;
+    }
+    return true;
+}
+
+void AddPlace(const char* what, int number, u32 at, u32 turnAt) {
+    if (!Sane(at) || (turnAt && !Sane(turnAt))) return;
+    for (const Place& p : sL.places) if (p.at == at) return;
+    Place p = {};
+    char name[64];
+    snprintf(name, sizeof(name), "%s %d", what, number);
+    p.what = name;
+    p.at = at;
+    p.turnAt = turnAt;
+    for (int i = 0; i < 3; i++) {
+        p.pos[i] = BeFAt(sL.disc + at + i * 4);
+        if (turnAt) p.turn[i] = BeFAt(sL.disc + turnAt + i * 4);
+    }
+    sL.places.push_back(p);
+}
+
+// The zone's places, found with the loader's own list of what the level header leads to in this zone. `header` is
+// the level's header block as on the disc.
+void ListPlaces(const u8* header, u32 headerSize) {
+    sL.places.clear();
+    if (!header || !headerSize || !sL.base) return;
+    std::vector<u8> hdr(header, header + headerSize);
+    const u32 hdrBase = LevelHeaderWiiBase(hdr.data(), headerSize);
+    static SirReloc reloc;
+    SirRelocInit(&reloc, NULL, NULL);
+    if (!hdrBase) return;
+    SirRelocAddRange(&reloc, hdrBase, headerSize, hdr.data());
+    SirRelocAddRange(&reloc, 0x90000000u, 0x04000000u, (u8*)(uintptr_t)0x90000000u);
+    if (LevelHeaderConvert(&reloc, hdr.data(), headerSize) != SIR_OK) return;
+    LevelZoneRoots roots;
+    if (!LevelZoneRootsCollect(hdr.data(), headerSize, sL.disc, sL.size, sL.base, NULL, &roots)) return;
+    // An address of the zone as an offset, 0 when it lies elsewhere.
+    auto off = [&](u32 addr, u32 need) -> u32 { return addr >= sL.base && (u64)(addr - sL.base) + need <= sL.size ? addr - sL.base : 0; };
+    auto word = [&](u32 at) { return Be32At(sL.disc + at); };
+    for (u32 i = 0; i < roots.entityCount; i++) {
+        const u32 e = off(roots.entities[i], 0x1B4);
+        if (!e) continue;
+        const u32 record = off(word(e + 4), 0x40);
+        const int type = record ? sL.disc[record + 0x34] : -1;
+        const char* what = type == 6 || type == 0x0C || type == 0x0F || type == 0x10 ? "prop" : type == 8 ? "trigger" :
+                           type == 9 ? "timed trigger" : "entity";
+        AddPlace(what, (int)i, e + 0xC8, e + 0xD4);
+    }
+    if (const u32 locators = off(roots.locators, roots.locatorCount * 0x20))
+        for (u32 i = 0; i < roots.locatorCount && i < 4096; i++) AddPlace("locator", (int)i, locators + i * 0x20 + 8, locators + i * 0x20 + 0x14);
+    if (const u32 junctions = off(roots.junctions, roots.junctionCount * 4))
+        for (u32 i = 0; i < roots.junctionCount && i < 1024; i++) {
+            const u32 j = off(word(junctions + i * 4), 0xDC);
+            if (!j) continue;
+            const u32 count = word(j + 0xD8);
+            for (u32 k = 0; k < count && k < 12; k++) AddPlace("junction point", (int)(i * 100 + k), j + 0x18 + k * 0x10, 0);
+        }
+    // Camera sources: the zone slots' lists of objects; +0x0C how many boundary nodes, +0x10 the nodes.
+    int node = 0;
+    for (u32 i = 0; i < roots.slotObjectCount; i++) {
+        const u32 count = roots.slotObjects[i * 2 + 1], list = off(roots.slotObjects[i * 2], count * 4);
+        for (u32 k = 0; list && k < count && k < 256; k++) {
+            const u32 o = off(word(list + k * 4), 0x64);
+            if (!o) continue;
+            const u32 n = word(o + 0x0C), nodes = n && n < 256 ? off(word(o + 0x10), n * 0x14) : 0;
+            for (u32 m = 0; nodes && m < n; m++) AddPlace("camera node", node++, nodes + m * 0x14 + 4, 0);
+        }
+    }
+    LevelZoneRootsFree(&roots);
+}
+
+// The edit of the three floats at `at` (position or turn), made when `create`.
+PortLevelEdit* PointEdit(u32 at, const f32* was, bool create) {
+    for (PortLevelEdit& e : sL.edits)
+        if (e.zone == sL.zone && e.at == at && e.kind == PORT_LEVEL_POINT) return &e;
+    if (!create) return NULL;
+    PortLevelEdit e;
+    e.kind = PORT_LEVEL_POINT;
+    e.zone = sL.zone;
+    e.at = at;
+    memcpy(e.was, was, sizeof(e.was));
+    memcpy(e.pos, was, sizeof(e.pos));
+    sL.edits.push_back(e);
+    return &sL.edits.back();
+}
+
 const char* LightKind(int kind) { return kind == 1 ? "point" : kind == 2 ? "spot" : kind == 3 ? "ambient" : "other"; }
 
 PortLevelEdit* EditOf(const Object& o, bool create, int kind = PORT_LEVEL_MOVE) {
@@ -279,7 +376,8 @@ bool NewMod(const char* name) {
 
 }  // namespace
 
-const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* size_, const MtZone& z, int pick) {
+const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* size_, const u8* header, u32 headerSize,
+                      const MtZone& z, int pick) {
     const u32 size = *size_;
     if (sL.file != file || sL.zone != zone || sL.disc != disc) {
         sL = Level();
@@ -300,6 +398,7 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
         MtZoneScan(disc, size, &plain, NULL);
         ListObjects(plain);
         ListLights();
+        ListPlaces(header, headerSize);
         if (pick >= 0 && pick < (int)sL.objects.size()) { sL.selected = pick; sL.focus = true; }
         // Headless tests: PORT_MODTOOL_LEVELDO="copy" or "remove" does that to the picked object, "remove-all" to every one.
         // "light-red" turns every light's colour red, as bright as it was; "light" picks light number `pick`.
@@ -316,7 +415,23 @@ const u8* MtLevelOpen(const std::string& file, int zone, const u8* disc, u32* si
                 Repatch();
                 if (SaveFile()) sL.dirty = false;
             }
-            if (pick >= 0 && pick < (int)sL.lights.size()) { sL.light = pick; sL.onLights = true; sL.focus = true; }
+            if (pick >= 0 && pick < (int)sL.lights.size()) { sL.light = pick; sL.tab = 1; sL.focus = true; }
+        }
+        // "places-<name>": every place whose name starts with <name> is moved by 1.5 along x and z.
+        else if (test && !strncmp(test, "places-", 7) && !sL.mod.empty()) {
+            int moved = 0;
+            for (const Place& p : sL.places) {
+                if (strncmp(p.what.c_str(), test + 7, strlen(test + 7))) continue;
+                PortLevelEdit* e = PointEdit(p.at, p.pos, true);
+                e->pos[0] = p.pos[0] + 1.5f;
+                e->pos[2] = p.pos[2] + 1.5f;
+                moved++;
+            }
+            PortLog("modtool: %d of %u places moved", moved, (u32)sL.places.size());
+            sL.dirty = true;
+            if (SaveFile()) sL.dirty = false;
+            sL.tab = 2;
+            if (pick >= 0 && pick < (int)sL.places.size()) { sL.place = pick; sL.focus = true; }
         }
         else if (test && sL.selected >= 0 && !sL.mod.empty()) {
             const Object& o = sL.objects[sL.selected];
@@ -403,6 +518,60 @@ void LightPanel(MtCamera* cam) {
     ImGui::EndChild();
 }
 
+void PlacePanel(MtCamera* cam) {
+    if (sL.places.empty()) { ImGui::TextDisabled("This zone has no places the editor knows."); return; }
+    if (sL.place >= 0 && sL.place < (int)sL.places.size()) {
+        const Place& p = sL.places[sL.place];
+        const PortLevelEdit* moved = PointEdit(p.at, p.pos, false);
+        const PortLevelEdit* turned = p.turnAt ? PointEdit(p.turnAt, p.turn, false) : NULL;
+        f32 pos[3], turn[3];
+        memcpy(pos, moved ? moved->pos : p.pos, sizeof(pos));
+        memcpy(turn, turned ? turned->pos : p.turn, sizeof(turn));
+        ImGui::Text("%s at 0x%X%s", p.what.c_str(), p.at, moved || turned ? "  (changed)" : "");
+        ImGui::BeginDisabled(sL.mod.empty());
+        ImGui::SetNextItemWidth(210);
+        if (ImGui::DragFloat3("position", pos, 0.05f, 0, 0, "%.2f") && !sL.mod.empty()) {
+            memcpy(PointEdit(p.at, p.pos, true)->pos, pos, sizeof(pos));
+            sL.dirty = true;
+        }
+        if (p.turnAt) {
+            ImGui::SetNextItemWidth(210);
+            if (ImGui::DragFloat3("rotation", turn, 0.02f, -7, 7, "%.2f") && !sL.mod.empty()) {
+                memcpy(PointEdit(p.turnAt, p.turn, true)->pos, turn, sizeof(turn));
+                sL.dirty = true;
+            }
+        }
+        if ((moved || turned) && ImGui::Button("Put back")) {
+            for (size_t i = sL.edits.size(); i-- > 0;)
+                if (sL.edits[i].zone == sL.zone && sL.edits[i].kind == PORT_LEVEL_POINT && (sL.edits[i].at == p.at || (p.turnAt && sL.edits[i].at == p.turnAt)))
+                    sL.edits.erase(sL.edits.begin() + i);
+            sL.dirty = true;
+        }
+        ImGui::EndDisabled();
+        if (ImGui::Button("Look at it")) sL.focus = true;
+        ImGui::SameLine();
+        if (ImGui::Button("Whole zone")) cam->pivotRadius = 0;
+        if (sL.focus) {
+            memcpy(cam->pivot, pos, sizeof(cam->pivot));
+            cam->pivotRadius = 3;
+            sL.focus = false;
+        }
+    } else ImGui::TextDisabled("Pick one below.");
+    ImGui::SeparatorText("Places of the zone");
+    ImGui::BeginChild("places");
+    ImGuiListClipper clip;
+    clip.Begin((int)sL.places.size());
+    while (clip.Step())
+        for (int i = clip.DisplayStart; i < clip.DisplayEnd; i++) {
+            const Place& p = sL.places[i];
+            const bool changed = PointEdit(p.at, p.pos, false) || (p.turnAt && PointEdit(p.turnAt, p.turn, false));
+            char label[112];
+            snprintf(label, sizeof(label), "%s%s  (%.1f, %.1f, %.1f)##p%d", changed ? "* " : "", p.what.c_str(), p.pos[0], p.pos[1], p.pos[2], i);
+            if (ImGui::Selectable(label, sL.place == i)) { sL.place = i; if (cam->pivotRadius > 0) sL.focus = true; }
+        }
+    ImGui::EndChild();
+}
+
 }  // namespace
 
 void MtLevelPanel(MtCamera* cam) {
@@ -433,12 +602,15 @@ void MtLevelPanel(MtCamera* cam) {
     if (!sL.status.empty()) ImGui::TextWrapped("%s", sL.status.c_str());
 
     if (ImGui::BeginTabBar("leveledit")) {
-        const bool wantLights = sL.onLights && getenv("PORT_MODTOOL_LEVELDO");
-        if (ImGui::BeginTabItem("Scene objects", NULL, 0)) { sL.onLights = false; ImGui::EndTabItem(); }
-        if (ImGui::BeginTabItem("Lights", NULL, wantLights ? ImGuiTabItemFlags_SetSelected : 0)) { sL.onLights = true; ImGui::EndTabItem(); }
+        // Headless captures: the tab the test option asked for stays picked.
+        const int want = getenv("PORT_MODTOOL_LEVELDO") ? sL.tab : -1;
+        const char* names[3] = {"Scene objects", "Lights", "Places"};
+        for (int i = 0; i < 3; i++)
+            if (ImGui::BeginTabItem(names[i], NULL, want == i ? ImGuiTabItemFlags_SetSelected : 0)) { sL.tab = i; ImGui::EndTabItem(); }
         ImGui::EndTabBar();
     }
-    if (sL.onLights) { LightPanel(cam); return; }
+    if (sL.tab == 1) { LightPanel(cam); return; }
+    if (sL.tab == 2) { PlacePanel(cam); return; }
     ImGui::SeparatorText("Object");
     if (sL.copy >= (int)sL.edits.size()) sL.copy = -1;
     if (sL.selected >= 0 && sL.selected < (int)sL.objects.size()) {
@@ -531,7 +703,14 @@ void MtLevelPanel(MtCamera* cam) {
 
 // Where the picked object is now, for the mark in the view; false when none is picked.
 bool MtLevelMarker(const MtZone& z, f32* pos) {
-    if (sL.onLights) {
+    if (sL.tab == 2) {
+        if (sL.place < 0 || sL.place >= (int)sL.places.size()) return false;
+        const Place& p = sL.places[sL.place];
+        const PortLevelEdit* e = PointEdit(p.at, p.pos, false);
+        memcpy(pos, e ? e->pos : p.pos, 3 * sizeof(f32));
+        return true;
+    }
+    if (sL.tab == 1) {
         if (sL.light < 0 || sL.light >= (int)sL.lights.size() || sL.lights[sL.light].kind == 3) return false;
         const Light& l = sL.lights[sL.light];
         const PortLevelEdit* e = LightEdit(l, false);

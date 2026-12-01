@@ -167,8 +167,12 @@ the view shows the zone as the game will: both write the matrix into a copy of t
 (docs/modding.md); the game does both in its item draws and changes no data. `PORT_MODTOOL_LEVELDO=copy|remove|remove-all`
 does it headless and saves.
 
-Not yet: picking by clicking in the view, handles to drag, objects with other models, entities, lights, cameras,
-spawn points, triggers and paths; a level view without the level's own lights and exposure.
+The **Lights** tab edits the zone's light records and the **Places** tab positions and rotations of entities,
+locators, junction points and camera boundary nodes (found with the loader's own list of the zone's roots,
+`LevelZoneRootsCollect`); both are written into the zone's bytes as the game reads them.
+
+Not yet: picking by clicking in the view, handles to drag, objects with other models, camera angles, trigger
+scripts, the map's path records; a level view without the level's own lights and exposure.
 
 ## Editing and saving as a mod (step 4)
 

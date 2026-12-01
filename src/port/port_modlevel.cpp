@@ -86,12 +86,13 @@ bool PortLevelParse(const char* text, std::vector<PortLevelEdit>* out, std::stri
     std::string key;
     if (r.Expect('{')) do {
         if (!r.Str(&key) || !r.Expect(':')) break;
-        const bool lights = key == "lights";
-        if (!lights && key != "objects") { r.Fail("\"objects\" or \"lights\" expected"); break; }
+        const bool lights = key == "lights", points = key == "points";
+        if (!lights && !points && key != "objects") { r.Fail("\"objects\", \"lights\" or \"points\" expected"); break; }
         if (!r.Expect('[') || r.Eat(']')) continue;
         do {
             PortLevelEdit e;
             if (lights) e.kind = PORT_LEVEL_LIGHT;
+            if (points) e.kind = PORT_LEVEL_POINT;
             bool at = false, pos = false, was = false;
             f32 flag = 0;
             if (!r.Expect('{')) break;
@@ -138,11 +139,17 @@ bool PortLevelParse(const char* text, std::vector<PortLevelEdit>* out, std::stri
 }
 
 std::string PortLevelWrite(const std::vector<PortLevelEdit>& edits) {
-    std::string out = "{\"objects\": [", lights;
+    std::string out = "{\"objects\": [", lights, points;
     int objects = 0;
     for (size_t i = 0; i < edits.size(); i++) {
         const PortLevelEdit& e = edits[i];
         char b[400];
+        if (e.kind == PORT_LEVEL_POINT) {
+            snprintf(b, sizeof(b), "%s\n  {\"zone\": %d, \"at\": \"0x%X\", \"was\": [%.9g, %.9g, %.9g], \"pos\": [%.9g, %.9g, %.9g]}",
+                     points.empty() ? "" : ",", e.zone, e.at, e.was[0], e.was[1], e.was[2], e.pos[0], e.pos[1], e.pos[2]);
+            points += b;
+            continue;
+        }
         if (e.kind == PORT_LEVEL_LIGHT) {
             snprintf(b, sizeof(b), "%s\n  {\"zone\": %d, \"at\": \"0x%X\", \"was\": [%.9g, %.9g, %.9g]", lights.empty() ? "" : ",", e.zone,
                      e.at, e.was[0], e.was[1], e.was[2]);
@@ -173,10 +180,18 @@ std::string PortLevelWrite(const std::vector<PortLevelEdit>& edits) {
     }
     out += "\n]";
     if (!lights.empty()) out += ",\n\"lights\": [" + lights + "\n]";
+    if (!points.empty()) out += ",\n\"points\": [" + points + "\n]";
     return out + "}\n";
 }
 
 bool PortLevelPatch(u8* zone, u32 size, const PortLevelEdit& e) {
+    if (e.kind == PORT_LEVEL_POINT) {
+        if ((e.at & 3) || (u64)e.at + 12 > size) return false;
+        for (int i = 0; i < 3; i++)
+            if (!(fabsf(BeF(zone + e.at + i * 4) - e.was[i]) <= 0.001f + fabsf(e.was[i]) * 1e-6f)) return false;
+        for (int i = 0; i < 3; i++) PutBeF(zone + e.at + i * 4, e.pos[i]);
+        return true;
+    }
     if (e.kind == PORT_LEVEL_LIGHT) {
         if ((e.at & 3) || (u64)e.at + PORT_LEVEL_LIGHT_SIZE > size) return false;
         u8* light = zone + e.at;
@@ -287,7 +302,7 @@ void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place
     if (slash != std::string::npos) base.erase(0, slash + 1);
     std::map<u32, std::pair<PortLevelEdit, const char*>> want;   // matrix -> the last mod's edit of it
     std::vector<std::pair<PortLevelEdit, const char*>> adds;
-    std::map<u32, std::pair<PortLevelEdit, const char*>> lights;
+    std::map<u32, std::pair<PortLevelEdit, const char*>> lights, points;
     std::set<u32> removed;
     for (int i = 0; i < gPortModCount; i++) {
         const PortMod* m = &gPortMods[i];
@@ -305,6 +320,7 @@ void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place
         for (const PortLevelEdit& e : edits) {
             if (e.zone != zone) continue;
             if (e.kind == PORT_LEVEL_LIGHT) lights[e.at] = std::make_pair(e, m->name);
+            else if (e.kind == PORT_LEVEL_POINT) points[e.at] = std::make_pair(e, m->name);
             else if (e.kind == PORT_LEVEL_ADD) adds.push_back(std::make_pair(e, m->name));
             else if (e.kind == PORT_LEVEL_MOVE) want[e.at] = std::make_pair(e, m->name);
             else if (removed.insert(e.at).second) adds.push_back(std::make_pair(e, m->name));
@@ -323,6 +339,12 @@ void PortModLevelApply(const char* name, int zone, u8* data, u32 size, u8* place
         else PortLog("mods: %s: %s zone %d: no light at 0x%X is where the mod says; left out", l.second.second, base.c_str(), zone, l.first);
     }
     if (lit) PortLog("mods: %s zone %d: %d light%s changed", base.c_str(), zone, lit, lit == 1 ? "" : "s");
+    int placed = 0;
+    for (const auto& p : points) {
+        if (PortLevelPatch(data, size, p.second.first)) placed++;
+        else PortLog("mods: %s: %s zone %d: 0x%X does not hold what the mod says; left out", p.second.second, base.c_str(), zone, p.first);
+    }
+    if (placed) PortLog("mods: %s zone %d: %d place%s changed", base.c_str(), zone, placed, placed == 1 ? "" : "s");
     int done = 0;
     const char* last = "";
     for (const auto& w : want) {
@@ -375,6 +397,17 @@ int PortSelfTestModLevel(void) {
     for (const PortLevelEdit& b : back)
         if (b.kind == PORT_LEVEL_LIGHT) ok = ok && b.has == PORT_LEVEL_HAS_COLOR && PortLevelPatch(room, sizeof(room), b);
     ok = ok && BeF(room + 0x44) == 1.5f && BeF(room + 0x20) == 4;
+    PortLevelEdit spot;
+    spot.kind = PORT_LEVEL_POINT;
+    spot.at = 0x20;
+    spot.was[0] = 4;
+    spot.pos[0] = 5;
+    spot.pos[2] = -1;
+    back.clear();
+    ok = ok && PortLevelParse(PortLevelWrite({spot, lamp}).c_str(), &back, &error) && back.size() == 2;
+    for (const PortLevelEdit& b : back)
+        if (b.kind == PORT_LEVEL_POINT) ok = ok && PortLevelPatch(room, sizeof(room), b) && !PortLevelPatch(room, sizeof(room), b);
+    ok = ok && BeF(room + 0x20) == 5 && BeF(room + 0x28) == -1;
     if (ok) PortLog("selftest modlevel: ok (a level patch written, read and applied to a zone)");
     else PortLog("selftest modlevel: failed (%s)", error.c_str());
     return ok ? 0 : 1;
