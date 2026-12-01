@@ -1,0 +1,10 @@
+# Pairs reviewed for tools/passthru_check.py: <function> <callee or slot_0xNN> reason
+GetCursorPos UIEngine_GetCursorPos r4 only reaches the callee's debug message (no cursor); the script callback has no arguments
+AudioUpdateListener fn_800DB944 stale r4 in the asm too: the first call of the function, nothing loads it
+fn_8005C480 fn_800D3C60 the callee does not read f1/f2 (void casts); the C passes 0
+CheckNoGameEventsActive fn_800E4D7C script callback without arguments: r3 is the caller's leftover; the C passes 0
+JumpTo fn_80061A98 the callee's third parameter is unused
+fn_8015D578 fn_8015E7C8 stale r4..r7 in the asm; the callee's parameters are named unused
+fn_8015D5A4 fn_8015E74C stale r6/r7 in the asm; the callee's parameters are named unused
+fn_801ACD08 fn_801ACF80 vtable thunk: the callee's extra parameters are placeholders for registers it hands on itself
+PlayLoopingSoundFX fn_801B6878 r6 is not read by the callee

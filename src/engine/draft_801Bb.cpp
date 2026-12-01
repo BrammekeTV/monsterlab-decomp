@@ -70,11 +70,13 @@ s32 fn_801B0D7C(u8* arg0, u8* arg1) {
 // 0x801B0E34
 // Constructor: sets base vtable (calling its virtual +0xC when the flag is set), then the derived
 // vtable and zeroes the two vec3s at +0x3C and +0x48.
-u8* fn_801B0E34(u8* arg0) {
+// The init in slot 0xC (fn_801ACC48) takes (this, source, n): the caller loads both for the init call it
+// makes itself right after, and the registers are still set when this function reaches its own call.
+u8* fn_801B0E34(u8* arg0, u8* src, s32 n) {
     f32 v;
     *(u8**)arg0 = lbl_80383B60;
     if (*(s32*)lbl_805F95F8 != -1) {
-        (*(VFn0*)(*(u8**)arg0 + 0xC))(arg0);
+        (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);
     }
     *(u8**)arg0 = lbl_803839F0;
     if (*(s32*)lbl_805F95F8 != -1) {

@@ -17,13 +17,16 @@ s32 fn_800CA934(s32 x) {
 }
 
 // 0x800D8FA0
-// Resets a state at +0x10/+0x14/+0x1C, then tail-calls virtual slot +0x98.
+// Path camera, slot 0x94: back to the start of the path (segment +0x10, time in the segment +0x14,
+// total time +0x1C), then the update in slot 0x98 with a time step of 0, which places the camera on
+// the first segment. The 0.0f is still in f1 at the tail call: the update (fn_800D90D4, fn_8007A1D0)
+// takes it as its time step, so it has to be passed here.
 void fn_800D8FA0(u8* p) {
     f32 z = lbl_805FE668;
     *(s32*)(p + 0x10) = 0;
     *(f32*)(p + 0x14) = z;
     *(f32*)(p + 0x1c) = z;
-    (*(void (**)(u8*))(*(u8**)p + 0x98))(p);
+    (*(void (**)(u8*, f32))(*(u8**)p + 0x98))(p, z);
 }
 
 // 0x80156A90

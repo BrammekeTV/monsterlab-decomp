@@ -13,7 +13,7 @@ f32   fn_800DE2AC(u8* obj);                                 // 0x800DE2AC
 void* fn_801ACCA0(u8* arg0, s32 arg1);                      // 0x801ACCA0
 // 0x801B0E34: defined elsewhere with a single argument (src/engine/draft_801Bb.cpp); the caller in
 // fn_800DB490 passes four (this, &kind, 0, 0).
-u8*   fn_801B0E34(u8* self);       // 0x801B0E34
+u8*   fn_801B0E34(u8* self, u8* src, s32 n);       // 0x801B0E34 (r4/r5 go on to its init call)
 f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);  // 0x801F5E94
 f32   sinf(f32 x);                                          // 0x8033F0A4 (MSL)
 
@@ -249,14 +249,14 @@ void fn_800D7394(u8* arg0) {
 // returns the smallest hit distance, 1e20 when nothing is hit.
 f32 fn_800DB490(f32* a, f32* b, u8* arg2) {
     u8 query[0x54];
-    s32 kind = 5;
+    s32 kind[3] = { 5, 0, 0 };   // the init reads three words: shape kind 5, then two zero words (stack +0xC4..+0xCC)
     f32 zero = lbl_805FE6F0;
     f32 best = lbl_805FE6F8;
     u8* shape;
     u32 i;
     u32 j;
-    fn_801B0E34(query);
-    (*(FnShapeInit*)(*(u8**)query + 0xC))(query, &kind, 0, 0);
+    fn_801B0E34(query, (u8*)kind, 0);
+    (*(FnShapeInit*)(*(u8**)query + 0xC))(query, kind, 0, 0);
     f32 ax = a[0];
     f32 ay = a[1];
     f32 az = a[2];

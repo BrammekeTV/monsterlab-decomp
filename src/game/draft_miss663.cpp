@@ -46,7 +46,7 @@ void  fn_800C597C(f32* out, u8* p, f32 t);                           // 0x800C59
 void  fn_801455E0(f32* out, u8* quat);                               // 0x801455E0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180
 void  fn_801B7020(u8* p);                                            // 0x801B7020
-u8*   fn_801ACFC4(u8* obj);                                          // 0x801ACFC4 (returns obj; only r3 is read)
+u8*   fn_801ACFC4(u8* obj, u8* src, s32 n);                          // 0x801ACFC4 (returns obj; r4/r5 go on to its init call)
 void* fn_801ACCA0(u8* obj, s32 mode);                                // 0x801ACCA0
 void  fn_800A23FC(u8* self, u8* node);                               // 0x800A23FC
 
@@ -418,7 +418,7 @@ s32 fn_8009D130(u8* p, u8* q, f32* out) {
     f32 hitB[7];
 
     for (s32 i = 0; i < 0x40; i++) params[i] = 0;   // asm zeroes the used fields only
-    fn_801ACFC4(query);
+    fn_801ACFC4(query, params, 0);
     (*(void (**)(u8*, u8*, s32, s32))(*(u8**)query + 0xC))(query, params, 0, 0);
 
     f32 t = *(f32*)(q + 0x264);
