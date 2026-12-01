@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-01",
+   "time": "02:11",
+   "text": "20 more small game functions hand-decompiled, all matching the original in the comparison test (about 78%, PR #355)."
+  },
+  {
+   "date": "2026-12-01",
    "time": "01:43",
    "text": "The Mayor's quest is finished in the PC port: after a Field Repair between fights (the wrench on the Combat Awards screen), all three town monsters are beaten, the Mayor gives his thanks, and back at the castle Fuseless offers the Hyper-Chopper. The test playthrough now covers 83 stages in about 11 minutes, and the camera shake warning is gone (PR #358). Behind the scenes, every not-yet-hand-written function now lives in its own generated file, so decompile work no longer collides (PR #356)."
   },
