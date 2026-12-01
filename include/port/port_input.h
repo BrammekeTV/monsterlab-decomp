@@ -30,7 +30,8 @@ typedef struct PortBinding {
     u32  wiiBits;
     int  key[2];            // Windows virtual-key codes, 0 = none
     int  mouse;             // 1 = left button, 2 = right button, 3 = middle, 0 = none
-    u32  pad;               // XINPUT_GAMEPAD_* bits, plus 0x10000 left / 0x20000 right trigger
+    u32  pad;               // XINPUT_GAMEPAD_* bits, plus 0x10000 left / 0x20000 right trigger, 0x40000 / 0x80000 / 0x100000 / 0x200000
+                            // right stick left / right / up / down (pushed past half way)
     const char* label;      // what the settings screen calls it
 } PortBinding;
 

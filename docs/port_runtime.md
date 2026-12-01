@@ -299,22 +299,25 @@ Default bindings (`gPortBindings` in `port_input.cpp`; the game sees a Wii Remot
 |---|---|---|
 | A (confirm, interact) | E, Space, Enter, left mouse button | A |
 | B (back, cancel) | Q, Backspace, right mouse button | B |
-| 1 / 2 | 1 / 2 | X / Y |
+| 1 / 2 | 1 / 2 | none (bind them on the Controls page) |
 | + / - | Tab or `=` / M or `-` | Start / Back |
 | HOME | Home | |
 | D-pad | arrow keys | D-pad |
 | Z / C (Nunchuk) | left Shift / left Ctrl | right / left shoulder |
 | Nunchuk stick | W A S D | left stick |
-| pointer | the mouse inside the window | right stick moves it |
-| move the remote with the mouse (`MOUSE_MOTION`) | middle mouse button or C (held) + move | |
+| pointer | the mouse inside the window | right stick moves it (sideways only when it is not twisting the remote) |
+| move the remote with the mouse (`MOUSE_MOTION`) | middle mouse button or C (held) + move | X (held) + push the right stick (the stick is the mouse) |
 | ... the Nunchuk instead (`MOUSE_NUNCHUK`) | also hold left Shift | |
 | swing the remote in circles (`SWING`) | R (held) | right stick click (held) |
 | shake the Nunchuk up and down (`NSWING`) | F (held) | left stick click (held) |
 | stroke the remote left and right (`RSTROKE`) | G (held) | right trigger (held) |
 | thrust the Nunchuk (`NTHRUST`) | V (held) | left trigger (held) |
-| shake the remote up and down (`RSHAKE`) | T (held) | none (bind one in the settings) |
+| shake the remote up and down (`RSHAKE`) | T (held) | Y (held) |
+| tilt / twist the remote (`TILT_LEFT`, `TILT_RIGHT`) | J / L (held) | right stick left / right (pushed past half way) |
 
-All bindings can be changed on the Controls page of the settings screen (F1 or Esc) and the launcher, or under `[controls]` in `monsterlab.ini`; the page has a reset button and shows keys bound twice in orange. An ini from before these defaults takes the new ones for every row the player had not changed (`version = 2` marks a new one).
+All bindings can be changed on the Controls page of the settings screen (F1 or Esc) and the launcher, or under `[controls]` in `monsterlab.ini`; the page has a reset button and shows keys bound twice in orange. An ini from before these defaults takes the new ones for every row the player had not changed (`version = 3` marks a new one; version 2 rows that still hold the earlier defaults, such as 1 and 2 on X and Y, take the new ones too).
+
+**Gamepad.** The right stick is the pointer, and it twists the remote when pushed sideways past half way (`TILT_LEFT` / `TILT_RIGHT`; the pointer keeps its vertical movement then). Holding X (`MOUSE_MOTION`) makes the right stick the mouse: the same shapes come from pushing it, sideways for `RSTROKE`, up and down for `RSHAKE`, and the stick's circles for `SWING`, and the pointer stays put. Y is `RSHAKE`; the triggers and stick clicks are as in the table. The pad has no button for `MOUSE_NUNCHUK`: `NTHRUST` on the left trigger does the same job. Any pad button or stick direction can be captured as a binding on the Controls page.
 
 **Mouse motion.** While `MOUSE_MOTION` is held the game's pointer stays where it was and the mouse's movement is read as motion: mostly sideways drags give `RSTROKE`, mostly up-and-down flicks `RSHAKE`, circles `SWING` (the same way round), and with `MOUSE_NUNCHUK` any movement gives `NTHRUST`. The movement only picks the shape and when it runs; strength and length are the fixed strokes below. Shift is not also Z while it picks the Nunchuk. The game's on-screen button pictures stay the Wii's.
 
@@ -326,10 +329,10 @@ All bindings can be changed on the Controls page of the settings screen (F1 or E
 
 **Buried Treasure** (four layers in 30 seconds):
 
-- Scoop: hold the middle mouse button and drag left and right, or hold **G** (right trigger on a pad).
+- Scoop: hold the middle mouse button and drag left and right, or hold **G** (right trigger on a pad; or hold X and push the right stick left and right).
 - When a skull or rock stops the shovel, also hold **Shift** and keep moving the mouse, or let go of G and hold **V** (left trigger), until it breaks; then go back to scooping. The shovel ignores thrusts while it is still scooping, so do not hold both.
 
-Field Repair uses `SWING` (R). `RSHAKE` (T) is for shake prompts; it has not been tried in the game.
+Field Repair uses `SWING` (R). `RSHAKE` (T, Y on a pad) is for shake prompts; it has not been tried in the game.
 
 The game turns the remote's buttons into its own input registers through a static list of
 register pairs (`lbl_80348268`, walked by `fn_801472A8`); that list is u16 data

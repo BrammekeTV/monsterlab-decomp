@@ -48,17 +48,19 @@ settings screen (F1 or Esc in the game).
 |---|---|---|
 | A: confirm, interact | E, Space, Enter, left mouse button | A |
 | B: back, cancel | Q, Backspace, right mouse button | B |
-| 1 / 2 | 1 / 2 | X / Y |
+| 1 / 2 | 1 / 2 | none (bind them on the Controls page) |
 | + (menu) | Tab or `=` | Start |
 | - | M or `-` | Back |
 | Move (D-pad / stick) | W A S D or arrow keys | left stick / D-pad |
 | Z / C | left Shift / left Ctrl | right / left shoulder |
-| Pointer | the mouse | right stick |
+| Pointer | the mouse | right stick (sideways is not the pointer while it twists the remote) |
+| Move the remote with the mouse (hold, then move) | middle mouse button or C | X (hold), then push the right stick |
 | Swing the remote in circles | R (hold) | right stick click (hold) |
 | Shake the Nunchuk | F (hold) | left stick click (hold) |
 | Stroke left and right | G (hold) | right trigger (hold) |
 | Thrust the Nunchuk | V (hold) | left trigger (hold) |
-| Tilt the remote (Hyper-Chopper); twist a held piece (Ancient Puzzle, with A or B held) | J / L | |
+| Shake the remote up and down | T (hold) | Y (hold) |
+| Tilt the remote (Hyper-Chopper); twist a held piece (Ancient Puzzle, with A or B held) | J / L | right stick left / right |
 
 Game keys:
 
