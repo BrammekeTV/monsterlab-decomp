@@ -610,7 +610,7 @@ STAGES = [
     Stage("patrol5", "toward the town gate: a patrol meets the walk and is beaten", 254500,
           [level("village_arena", 247000), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
            247800), call("SetUpCombatRewardsScreen", 250400), call("ExplorationInit", 250400)],
-          press=("LEFT@246030-246130", "UP@246530-246630", "RIGHT@247030-247130", "RIGHT@247530-247630",
+          press=("LEFT@245930-246030", "UP@246430-246530", "RIGHT@246930-247030", "RIGHT@247430-247530",
                  "STICK_UP@248124-248974", "A@248174-250446/150", "STICK_UP@249274-250174", "A@251246",
                  "A@251746", "A@252746", "A@253246", "A@253846"),
           pointer=("1434,954@246000", "1434,954@246500", "1434,954@247000", "1434,954@247500",
@@ -632,13 +632,13 @@ STAGES = [
           press=("LEFT@262690-262790", "RSHAKE@262907-263207", "A@263587", "A@263887", "A@264287"),
           pointer=("1350,855@262660",)),
     # RIGHT meets a pumpkin and then a patrol: the battle and its results screens.
-    Stage("patrol6", "a patrol on the way, beaten in round 4", 269400,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 265400), call("ExplorationInit",
-           267400)],
-          press=("RIGHT@264467-264567", "RSHAKE@264758-265058", "A@265438", "A@265738",
-                 "STICK_UP@265740-266590", "A@265790-266830/150", "A@266138", "A@267630", "A@268130",
-                 "A@269130"),
-          pointer=("1350,855@264437", "1380,720@265740", "1431,939@267430", "1350,855@269030")),
+    Stage("patrol6", "a patrol on the way, beaten in round 9", 275500,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 271400), call("ExplorationInit",
+           273000)],
+          press=("RIGHT@264617-264717", "RSHAKE@264908-265208", "A@265588", "A@265888",
+                 "A@265940-271450/150", "A@273000-275000/300") +
+                tuple(f"STICK_UP@{t}-{t + 900}" for t in range(265890, 271500, 1200)),
+          pointer=("1350,855@264587", "1380,720@265890", "1431,939@272500", "1350,855@274000")),
     # Back on the map a pumpkin walks into the monster: shaken. A closes the radio message.
     Stage("pumpkin2", "the second pumpkin smashed: 2/8", 271100,
           [call("PumpkinShakeEntry", 269400), call("PumpkinDeathExit", 269700)],
@@ -646,21 +646,21 @@ STAGES = [
     # Another pumpkin comes to the monster on its node: shaken again.
     Stage("pumpkin3", "a third pumpkin walks into the monster: 3/8", 271700,
           [call("PumpkinShakeEntry", 270000), call("QuestCounterUpdateNumber", 270300)],
-          press=("RSHAKE@270115-270415", "A@270795", "A@271095", "A@271495"),
+          press=("RSHAKE@270265-270565", "A@270795", "A@271095", "A@271495"),
           pointer=("1350,855@271640",)),
     # Waiting out a patrol on the node, a fourth pumpkin walks in.
     Stage("pumpkin4", "the fourth pumpkin, after a wait on the node: 4/8", 273000,
-          [call("QuestCounterUpdateNumber", 272600)],
-          press=("UP@272325-272425", "RSHAKE@272409-272709"),
+          [call("QuestCounterUpdateNumber", 270900)],
+          press=("UP@272325-272425", "RSHAKE@270659-270959"),
           pointer=("1350,855@271890", "1350,855@272290")),
     # UP meets a patrol: A on the attacks with the stick up.
-    Stage("patrol7", "a patrol beaten (round 9), the Victory screen", 279500,
+    Stage("patrol7", "a patrol beaten (round 9), the Victory screen", 278050,
           [level("village_arena", 272700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
            274000)],
-          press=("A@273089", "A@273389", "STICK_UP@273391-274291", "A@273441-278877/150", "A@273789",
-                 "STICK_UP@274591-275491", "STICK_UP@275791-276691", "STICK_UP@276991-277891",
-                 "STICK_UP@278191-278877"),
-          pointer=("1350,855@273386", "1380,720@273391", "1431,939@279477")),
+          press=("A@273089", "A@273389", "STICK_UP@271791-272691", "A@271841-277277/150", "A@272189",
+                 "STICK_UP@272991-273891", "STICK_UP@274191-275091", "STICK_UP@275391-276291",
+                 "STICK_UP@276591-277277"),
+          pointer=("1350,855@273386", "1380,720@271791", "1431,939@277877")),
     # The monster is damaged from the patrols: the wrench, the head and the arms repaired.
     Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 282800,
           [call("StartChallenge", 280000), call("AssignFieldRepairHealthPointsToPlayer", 282000)],
@@ -669,8 +669,8 @@ STAGES = [
           pointer=("570,849@279977", "1395,786@280997", "1389,936@281177")),
     # On the way up the town.
     Stage("pumpkin5", "the fifth pumpkin: 5/8", 284700,
-          [call("QuestCounterUpdateNumber", 284200)],
-          press=("A@283177", "RIGHT@283707-283807", "RSHAKE@284087-284387"),
+          [call("QuestCounterUpdateNumber", 282600)],
+          press=("A@283177", "RIGHT@282870-282970", "RSHAKE@282565-282865"),
           pointer=("1350,855@283077", "1350,855@283672")),
     # Waiting on the node: one gets away, the next is smashed.
     Stage("pumpkin6", "the sixth pumpkin: 6/8", 286500,
@@ -857,6 +857,10 @@ STAGES = [
 # moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
 # of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
 SHIFTS = [
+    ("mayor5", 300),     # a pumpkin on the way keeps the walk waiting about 300 frames longer
+    ("pumpkin1", 150),   # and the first pumpkin met 150 frames later still
+    ("pumpkin2", 6000),  # the patrol of patrol6 takes nine rounds, not four
+    ("repair7", -1800),  # and the one of patrol7 starts earlier
 ]
 
 
@@ -1074,6 +1078,10 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
            "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
     if start:
         cmd += ["--load-state", start[0]]
+        # the states after the start too, so that a stage that fails later can be tried again from just before it
+        for frame in range(STATE_EVERY, stages[-1].deadline, STATE_EVERY):
+            if frame > start[1]:
+                cmd += ["--save-state", os.path.relpath(os.path.join(STATES, f"f{frame:06d}.mlst"), ROOT) + f"@{frame}"]
     else:
         os.makedirs(STATES, exist_ok=True)
         # States of an older build are of no use. Only this tool's files go: the folder also has the player's slots.
@@ -1135,8 +1143,7 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
         why = judge.failed or "markers not seen before the frame limit"
     elif not judge.finished and why is None:
         why = judge.failed or f"the game ended early with exit code {code} (no crash report: killed, or MSVC's stack check)"
-    if not start:
-        write_index(stages, judge)
+    write_index(stages, judge)
     return judge, why
 
 
