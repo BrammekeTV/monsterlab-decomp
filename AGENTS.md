@@ -87,6 +87,11 @@ a PC port. Read this whole file before making changes. Human contributors: see
   the overlay fades passed 0x10 bytes to a task init that fills 0x80). From the asm: how far each function goes through each pointer argument,
   callees included; from the C: every call passing `&local` or a local array. Direct calls and the UI widgets' second vtable (`+0x138`).
   Reviewed calls go in `tools/outblock_check_ok.txt`. The stack frame in the asm (`stwu r1, -N(r1)` and the offsets used) gives the true size.
+- `python tools/ui_fields_check.py`: UI widget fields the loader may have left big-endian. Per widget class, the fields from +0x13C that its
+  methods read and that hold data in the real `shared_ui.sir`; every such field needs a loader schema (`UiBasePlan` and friends in
+  `src/port/sir_loader.cpp`) or a write before the read. The particle effect widgets (kind 2, sub-kind 3) had none, so their effect hash matched
+  nothing and no menu particle effect ever spawned on the PC. Reviewed fields go in `tools/ui_fields_check_ok.txt` with the schema that converts
+  them; needs the game data, skipped without it.
 - `python tools/param_kind_check.py [-v]`: parameters whose kind (integer, `f32`, `f64`, 64-bit, struct by value) differs between declarations
   of one function; `check_protos.py` compares only counts and return types. Reviewed names go in `tools/param_kind_check_ok.txt`.
 - `python tools/subword_check.py [-v]`: fields read from the wrong half of a word on the PC. CodeWarrior copies a table row to the stack word by word and

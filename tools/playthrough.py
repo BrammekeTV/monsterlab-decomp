@@ -84,11 +84,13 @@ class Stage:
 
 # The Robo-Evolver's smashes: (frame, the stick held from it for 50 frames: "" for the middle robot). Each round
 # the robot whose symbol matches the screen is left alone and the other two are smashed.
-ROBO_SMASHES = [(106800, "LEFT"), (106860, ""), (107120, ""), (107180, "RIGHT"), (107440, ""), (107500, "RIGHT"),
-                (107760, "LEFT"), (107820, ""), (108080, "LEFT"), (108140, "RIGHT"), (108400, ""), (108460, "RIGHT"),
-                (108720, "LEFT"), (108780, "RIGHT"), (109040, ""), (109100, "RIGHT"), (109360, ""), (109420, "RIGHT"),
-                (109680, "LEFT"), (109740, ""), (110000, ""), (110060, "RIGHT"), (110320, "LEFT"), (110380, "RIGHT"),
-                (110640, "LEFT"), (110700, "RIGHT")]
+# The matching robot is drawn at random each round (left, right, right, right, left, middle, left, middle, right,
+# left, right, left, right here), so the list goes with the run's random numbers: re-record it when they shift.
+ROBO_SMASHES = [(106800, ""), (106860, "RIGHT"), (107120, "LEFT"), (107180, ""), (107440, "LEFT"), (107500, ""),
+                (107760, "LEFT"), (107820, ""), (108080, ""), (108140, "RIGHT"), (108400, "LEFT"), (108460, "RIGHT"),
+                (108720, ""), (108780, "RIGHT"), (109040, "LEFT"), (109100, "RIGHT"), (109360, "LEFT"), (109420, ""),
+                (109680, ""), (109740, "RIGHT"), (110000, "LEFT"), (110060, ""), (110320, ""), (110380, "RIGHT"),
+                (110640, "LEFT"), (110700, "")]
 
 # The Hyper-Chopper's steering (frames of the run): the remote tilted left or right, 0.5 g, to drive over the energy
 # pads and around the obstacles. Recorded from a steering aid that read the pads' positions; the track is the same
@@ -345,13 +347,15 @@ STAGES = [
            call("StartSubQuest", 84000), call("AddJournalEntry", 84000)],
           press=("UP@81480-81580", "RIGHT@81680-81780", "A@83400", "A@83600-84300/150")),
     # Leo's first challenge, Buried Treasure, is the projector east of the junction below him. A patrol passes the
-    # junction next to Leo until about 86000: waiting at Leo until 88000 lets it go. The projector's talk, then the
-    # instructions' right arrow and the start button.
+    # junction next to Leo: the walk starts at 86800, between two passes (the menus' particle effects draw random
+    # numbers since the loader converts them, which moved the patrols: 300 frames later one meets the walk at the
+    # first junction, 300 earlier another does). The projector's talk, then the instructions' right arrow and the
+    # start button.
     Stage("treasure", "the walk to the Buried Treasure projector: its talk, the instructions, the digging starts", 90750,
-          [state("on the projector's node", r"map node 878628534 .*challenge A41D84B9", 88550),
+          [state("on the projector's node", r"map node 878628534 .*challenge A41D84B9", 88400),
            call("StartChallenge", 89050), call("SetInstructionsHeaderString", 89050),
            call("minigame_gameflow_control_gameplay_entry", 90050), call("DiggingRockPresent", 90050)],
-          press=("LEFT@87100-87200", "RIGHT@87500-87600", "DOWN@87900-88000", "RIGHT@88300-88400", "RIGHT@88700-88800",
+          press=("LEFT@86800-86900", "RIGHT@87200-87300", "DOWN@87600-87700", "RIGHT@88000-88100", "RIGHT@88400-88500",
                  "A@89050", "A@89250-89650/200", "A@89950", "A@90250"),
           pointer=("1395,786@89850", "1389,936@90150")),
     # Digging, four layers in 30 s. A sideways stroke of the remote (2.5 g for a quarter second each way) is a scoop;
@@ -379,7 +383,7 @@ STAGES = [
            call("StartChallenge", 93310), call("SetInstructionsHeaderString", 93310),
            call("minigame_gameflow_control_gameplay_entry", 94410)],
           press=("LEFT@92160-92260", "UP@92560-92660", "LEFT@92960-93020", "UP@93035-93160",
-                 "A@93360", "A@93810", "A@94110"),
+                 "A@93363", "A@93810", "A@94110"),   # 93363: the frame decides which picture the challenge picks
           pointer=("1395,786@93710", "1389,936@94010")),
     # Electro-Trace: hold A and follow the green spiral with the pointer (tools/playthrough_electrotrace_path.txt,
     # 12 s from end to end). It is won when 95% of the line's pixels are covered; more than 0.4 s off the line
@@ -504,8 +508,8 @@ STAGES = [
           [state("right of the town gate", r"map node 1129971232 ", 154210), level("village_arena", 154210),
            state("battle round 1", r"battle phase \d+ round 1 ", 154210)],
           press=("A@150860-152510/150", "UP@153460-153560", "RIGHT@154210-154310")),
-    # Won in round 12 (A on the first attack, the stick up); the A presses before 156910 were not there.
-    Stage("mobwon1", "the first town monster beaten, Victory screen", 163910,
+    # Won in round 13, at 163972 (A on the first attack, the stick up); the A presses before 156910 were not there.
+    Stage("mobwon1", "the first town monster beaten, Victory screen", 164910,
           [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 158910), call("SetUpCombatResultsScreen", 158910)],
           press=("A@156960-162810/150", "A@162960-169810/150")
                 + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(157010, 161811, 1200))
@@ -526,10 +530,12 @@ STAGES = [
           [state("left of the town gate", r"map node -1814248126 ", 173310), level("village_arena", 173310),
            state("battle round 1", r"battle phase \d+ round 1 ", 173710)],
           press=("LEFT@173260-173360",)),
-    Stage("mobwon2", "the second town monster beaten (round 8), Victory screen", 178410,
+    # The stick right, not up: the head's attack works once in this battle and then only the recharge is left
+    # (choice 4E every round, lost in round 25); the right arm's attack (choice 140) wins in round 9, at 178452.
+    Stage("mobwon2", "the second town monster beaten (round 9), Victory screen", 178910,
           [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 174410), call("SetUpCombatResultsScreen", 174410)],
-          press=("A@173960-178810/150", "STICK_UP@174010-174910", "STICK_UP@175210-176110", "STICK_UP@176410-177310",
-                 "STICK_UP@177610-178510", "STICK_UP@178810-178910"),
+          press=("A@173960-178810/150", "STICK_RIGHT@174010-174910", "STICK_RIGHT@175210-176110",
+                 "STICK_RIGHT@176410-177310", "STICK_RIGHT@177610-178510", "STICK_RIGHT@178810-178910"),
           pointer=("1380,720@173910",)),
     # The wrench again; the head first, then the arms.
     Stage("mobcount2", "results, Field Repair, back in town: the quest counter 2/3", 182510,
@@ -746,6 +752,28 @@ STAGES = [
           pointer=("1380,915@323500",)),
     # Later stages go here (a deadline after 324600, frames counted from the run's start).
 ]
+
+# Stages that run later than the frames written above: (first stage, frames). Everything from that stage on is
+# moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
+# of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
+SHIFTS = [
+]
+
+
+def _shifted(text, by):
+    """An input string ("A@100-200/50", "1380,720@100", "R:0,-3.5@100-119") `by` frames later."""
+    return re.sub(r"@(\d+)(?:-(\d+))?",
+                  lambda m: f"@{int(m.group(1)) + by}" + (f"-{int(m.group(2)) + by}" if m.group(2) else ""), text)
+
+
+for _first, _by in SHIFTS:
+    for _st in STAGES[[st.key for st in STAGES].index(_first):]:
+        assert _st.path is None, "a pointer path has its own frames: shift the file"
+        _st.deadline += _by
+        _st.markers = [(what, pattern, after + _by if after else 0) for what, pattern, after in _st.markers]
+        _st.press = tuple(_shifted(x, _by) for x in _st.press)
+        _st.pointer = tuple(_shifted(x, _by) for x in _st.pointer)
+        _st.accel = tuple(_shifted(x, _by) for x in _st.accel)
 
 
 class Judge:
