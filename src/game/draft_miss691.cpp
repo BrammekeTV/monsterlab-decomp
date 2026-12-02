@@ -321,7 +321,7 @@ void fn_8003B834(u8* arg0) {
     }
     s32 v;
     if (*(u8*)(arg0 + 0x474) != 0) {
-        f32 out[2];
+        f32 out[3];   // fn_801F916C writes three floats; x and y are used
         fn_801F916C(out, arg0 + 0x3E4, 0);
         if (!(out[1] >= lbl_805FCFAC)) {
             v = 2;
@@ -495,17 +495,15 @@ s32 fn_8008928C(u8* arg0, u8** arg1) {
     }
     f32 spC = lbl_805FD928;
     f32 sp8 = lbl_805FD928;
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
+    f32 pos[3];   // one block: fn_80073A7C reads the three floats through the pointer (loose locals need not be adjacent on the PC)
     for (s32 i = 0; i < 0x96; i++) {
         u8* temp3 = *(u8**)(arg0 + 0xF8 + i * 4);
         if (temp3 != NULL && *(s32*)(temp3 + 0x264) == 3) {
             u8* temp7 = *(u8**)(temp3 + 0x4);
-            sp10 = *(f32*)(temp7 + 0x0);
-            sp14 = *(f32*)(temp7 + 0x4);
-            sp18 = *(f32*)(temp7 + 0x8);
-            fn_80073A7C(NULL, &sp10, &spC, &sp8);
+            pos[0] = *(f32*)(temp7 + 0x0);
+            pos[1] = *(f32*)(temp7 + 0x4);
+            pos[2] = *(f32*)(temp7 + 0x8);
+            fn_80073A7C(NULL, pos, &spC, &sp8);
             if (fn_8008C1BC(*(u8**)(arg0 + 0x354), (s32)spC, (s32)sp8) != 0) {
                 u8* cur = *arg1;
                 if (cur == NULL) {

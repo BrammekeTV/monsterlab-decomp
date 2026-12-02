@@ -857,7 +857,11 @@ void fn_801E3CFC(u8* obj) {
     f32 ext[3];
     f32 boxMin[3];
     f32 boxMax[3];
-    f32 out[3];
+    // The query record of fn_80139684 (0x6C bytes, as in fn_800D91A8): sixteen floats cleared, 0 at +0x50, 4 at
+    // +0x54, five zero words from +0x58. The sweep writes up to +0x4C and reads the two words; three floats here
+    // let it write over the neighbouring locals on the PC. The first three floats are the resolved offset.
+    u8 rec[0x6C];
+    f32* out = (f32*)rec;
 
     *(u32*)(obj + 0x4C) = *(u32*)(obj + 0x4C) | 0x3FFFF;
     if ((*(u32*)(obj + 0x4C) & 0x400000) != 0) return;
@@ -872,7 +876,10 @@ void fn_801E3CFC(u8* obj) {
     ext[0] = ex * 2.0f;
     ext[1] = ey * 2.0f;
     ext[2] = ez * 2.0f;
-    out[0] = out[1] = out[2] = 0.0f;
+    for (s32 o = 0x00; o < 0x40; o += 4) *(f32*)(rec + o) = 0.0f;
+    *(s32*)(rec + 0x50) = 0;
+    *(s32*)(rec + 0x54) = 4;
+    for (s32 o = 0x58; o < 0x6C; o += 4) *(s32*)(rec + o) = 0;
     if ((*(u32*)(obj + 0x4C) & 0x200000) == 0) {
         f32 pos[3];
         pos[0] = *(f32*)(obj + 0xC) - off[0];

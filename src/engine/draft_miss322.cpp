@@ -779,10 +779,11 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
                 fn_80082F20((u8*)&sp1A4, fn_801CC8E0(node));
                 Vec3Copy(&sp28C, &sp1A4);
             } else {
-                Vec3 sp188, sp198;
+                f32 sp188[4];   // fn_8015FED8 writes four floats (the w difference too); only xyz is used
+                Vec3 sp198;
                 u8* origin = fn_801CBD28(obj);
-                fn_8015FED8((u8*)&sp188, fn_801CC8E0(node), origin);
-                fn_80082F20((u8*)&sp198, (u8*)&sp188);
+                fn_8015FED8((u8*)sp188, fn_801CC8E0(node), origin);
+                fn_80082F20((u8*)&sp198, (u8*)sp188);
                 Vec3Copy(&sp28C, &sp198);
             }
             if (fn_801CC8F4(*(u8**)(obj + 0x5C), 3) != 0) {

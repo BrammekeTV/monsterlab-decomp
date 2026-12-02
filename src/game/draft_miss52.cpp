@@ -590,7 +590,7 @@ void fn_8004E060(u8* p, s32 slot, s32 delta) {
             u8* r = (u8*)fn_8003DDE8(part, slot, kind, 1, 0);
             *(u8**)(pa + 0xc6c) = r;
             if (r != NULL) {
-                if ((intptr_t)r < 0x3e8) {
+                if ((uintptr_t)r < 0x3e8) {   // cmplwi: a pointer is not a zone number (signed, every PC pointer was)
                     *(u8**)(pa + 0xc6c) =
                         *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1a4) + ((s32)(intptr_t)r - 1) * gZoneResourceSize + 0x10c);
                 }
