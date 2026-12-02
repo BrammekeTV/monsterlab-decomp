@@ -15,12 +15,14 @@ extern "C" f32 fn_800570F8(u8* a3) {
 
 // 0x8007739C
 // Appends a pair to two parallel arrays: a5 goes to slot [count] of the array at +0x1240, a4 to slot [count]
-// of the array at +0x1290; the count at +0x12E0 then goes up by one.
+// of the array at +0x1290; the count at +0x12E0 then goes up by one. The original reads the count again before
+// each store and after them: slot 40 of the first array and slot 20 of the second are the counter itself.
 extern "C" void fn_8007739C(u8* a3, s32 a4, s32 a5) {
     s32 count = *(s32*)(a3 + 0x12E0);
     *(s32*)(a3 + 0x1240 + count * 4) = a5;
+    count = *(s32*)(a3 + 0x12E0);
     *(s32*)(a3 + 0x1290 + count * 4) = a4;
-    *(s32*)(a3 + 0x12E0) = count + 1;
+    *(s32*)(a3 + 0x12E0) = *(s32*)(a3 + 0x12E0) + 1;
 }
 
 // 0x80097BCC
