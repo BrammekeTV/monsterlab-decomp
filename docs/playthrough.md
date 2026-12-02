@@ -152,6 +152,13 @@ load messages, never from pictures.
 | torsopick | the Fusion Compactor: ingredients, the tick, `castle_reactor`, both instruction pages, the start button (`InstructionsExitted`) |
 | hammer | strokes of the remote down then up (`--accel R:0,-3.5` / `R:0,2.5`, 15 frames each, every 60) hammer the loose bolts (`ReactorLeakManipulateFastener`); SUCCESS! A swing that is not made hammers nothing and the experiment fails (the wrapper `ReactorLeakManipulationDetected` read the hammer's byte result as a word, so every frame counted as a hit) |
 | torsodone | A on SUCCESS!, the Truck Rig page (`GetRewardedItemId`), its arrow, Fuseless's praise, `EndQuest` |
+| tscope | out of the castle through the Trouble-Scope (`Troublescope_Init`), the Cobbleshire map (`ExplorationInit`) |
+| patrol1 | the first patrol battle, the walk to the Mayor: he sends you to the house on the hill (`StartQuest`, `AddJournalEntry`) |
+| patrols | three more patrol battles (blocks, Recharge) and the walk up to the house on the hill, Residentula placed (`SpawnDatabaseMonsterAtNode`) |
+| residentula | Residentula (boss): odd rounds the left arm blocks (`STICK_LEFT`, card 2; the block returns damage), even rounds the legs' Side Kick (`STICK_DOWN`, card 1); won in round 32 (`AddBadge`). The 62 generated round inputs came from a driver that read the battle phase; nothing in the Port reads them |
+| mayorback | the Mayor's thanks (`StartConversationID`, `AddJournalEntry`), down the map to the castle landing node |
+| castle6 | A on the landing node, the Grand Hall, the orange door, a click on Fuseless: he talks of the Neverglades (`StartConversationID`) |
+| neverglades | Yes: `StartQuest` (find Dr. Sonderbar), the talk ends (`StopConversation`) |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
