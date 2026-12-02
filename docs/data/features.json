@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-02",
+   "time": "23:22",
+   "text": "Hook-script trace: PORT_HOOK_TRACE logs every call, argument, result and compare of the quest, conversation and map scripts; PORT_HOOK_DUMP lists a program as instructions. Used to read why Cobbleshire's Mayor never offers a trade (he always has a quest until King of the Hill)."
+  },
+  {
+   "date": "2026-12-02",
    "time": "20:23",
    "text": "The playthrough now beats Residentula, reports to the Mayor, returns to the castle and is sent to the Neverglades by Fuseless (117 stages, #407). Audit round 4 read the text drawing, save and I.G.O.R. code against the original: releasing a monster from the lab and the save slot names now behave exactly like the original, plus two new checkers (#408)"
   },
