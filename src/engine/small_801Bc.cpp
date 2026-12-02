@@ -53,7 +53,7 @@ void StartBouncingOverlayAlpha(void* a0, f32 a1) {
     if (duration <= lbl_805FFB44) duration = lbl_805FFB44;
     f32 rate = lbl_805FFB2C / duration;
     u8 tween[8];
-    u8 anim[0x10];
+    u8 anim[0x8C];   // the task: its init fills 0x80 bytes (0x10 here overran the stack on the PC)
     fn_801B7B60(anim, 1, rate);
     fn_801E8D74(tween, (u8*)a0 + 0xfc, a0, anim);
 }
@@ -64,7 +64,7 @@ void StartBouncingOverlayAlpha(void* a0, f32 a1) {
 void FadeToOverlayAlpha(void* a0, f32 a1, f32 a2, u32 a3) {
     if (a0 == NULL) return;
     u8 tween[8];
-    u8 anim[0x10];
+    u8 anim[0x8C];   // the task: its init fills 0x80 bytes (0x10 here overran the stack on the PC)
     fn_801B7D5C(anim, a3, a1, a2);
     fn_801E8D74(tween, (u8*)a0 + 0xfc, a0, anim);
 }

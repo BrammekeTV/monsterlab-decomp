@@ -606,7 +606,9 @@ static void PrintStack(const CONTEXT* c) {
         if (v < sImageLo + 0x1000 || v >= sImageHi) continue;
         const u8* p = (const u8*)(uintptr_t)v;
         if (!(p[-5] == 0xE8 || p[-2] == 0xFF || p[-3] == 0xFF || p[-6] == 0xFF)) continue;   // after a call
-        fprintf(stderr, "[port]   %s %s\n", shown++ ? "          " : "stack:    ", PortDescribePc(p, buf, sizeof(buf)));
+        // The offset from esp tells a real return address (the first one sits at +0 after a call through a bad
+        // pointer) from the stale ones that big stack frames leave behind.
+        fprintf(stderr, "[port]   %s %s (esp+0x%X)\n", shown++ ? "          " : "stack:    ", PortDescribePc(p, buf, sizeof(buf)), (unsigned)(i * 4));
     }
 }
 

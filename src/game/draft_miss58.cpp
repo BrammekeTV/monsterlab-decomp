@@ -122,7 +122,7 @@ extern "C" {
 // 0x80024FA0
 // Starts the dirt-fling element and plays its fall animation.
 void DiggingPlayDirtFallingAnim(void) {
-    f32 sp48[3];
+    f32 sp48[4];   // {x, y, 0, 1}: fn_80025524 reads four floats (lbl_805FC93C = 1.0f is the fourth)
     f32 sp38[3];
     u8* g = (u8*)lbl_805FAFB0;
     f32 a = *(f32*)(g + 0xaac);
@@ -134,6 +134,7 @@ void DiggingPlayDirtFallingAnim(void) {
     sp48[0] = x;
     sp48[1] = y;
     sp48[2] = 0.0f;
+    sp48[3] = 1.0f;
     sp38[0] = 0.0f;
     sp38[1] = 100.0f;
     sp38[2] = 0.0f;

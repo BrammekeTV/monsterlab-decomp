@@ -81,6 +81,14 @@ a PC port. Read this whole file before making changes. Human contributors: see
   object, a constructor that has just stored the vtable): the site's argument layout and float result against the C signature of the function that sits
   in that slot of the same vtable. Reviewed sites go in `tools/thiscall_check_ok.txt`. A block passed by pointer must also be as large as the callee reads:
   `fn_800DB490` passed one word where the shape query's init reads three.
+- `python tools/outblock_check.py [-v] [--reads]`: local blocks handed to a callee that writes (with `--reads`: or reads) more than the C gave them.
+  CodeWarrior reserves the stack for what the callee really fills; a draft only sees how the caller uses the result, so `f32 sp8` passed as `&sp8`
+  to a getter that writes three floats overwrites the return address on the PC (`fn_801A9114`, once a menu particle effect emits;
+  the overlay fades passed 0x10 bytes to a task init that fills 0x80). From the asm: how far each function goes through each pointer argument,
+  callees included; from the C: every call passing `&local` or a local array. Direct calls and the UI widgets' second vtable (`+0x138`).
+  Reviewed calls go in `tools/outblock_check_ok.txt`. The stack frame in the asm (`stwu r1, -N(r1)` and the offsets used) gives the true size.
+- `python tools/param_kind_check.py [-v]`: parameters whose kind (integer, `f32`, `f64`, 64-bit, struct by value) differs between declarations
+  of one function; `check_protos.py` compares only counts and return types. Reviewed names go in `tools/param_kind_check_ok.txt`.
 - `python tools/subword_check.py [-v]`: fields read from the wrong half of a word on the PC. CodeWarrior copies a table row to the stack word by word and
   then reads one byte or half of a copied word; that is the row's own `s16`/`u8` column. C that narrows the 32-bit word instead (`(s16)word`,
   `word >> 16`, `word & 0xFF`, `word >> 24`) reads the neighbouring column on the PC, where the loader converts every column by its own type.

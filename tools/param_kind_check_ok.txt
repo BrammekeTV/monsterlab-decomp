@@ -1,0 +1,2 @@
+# Reviewed names for tools/param_kind_check.py: `name  reason`.
+MtxMultVec  Mtx is an array typedef, so the parameter is a pointer in every declaration

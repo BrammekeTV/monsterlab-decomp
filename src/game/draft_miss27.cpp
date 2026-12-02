@@ -485,7 +485,7 @@ void fn_801E4918(u8* q, s32 /*unused*/ a, f32 /*unused*/ t) {
 // passes the extra record built by fn_801EDA4C.
 void InterpolateTo(void* a0, u32 /*0x17*/ a1, f32 a2, u32 /*0x06*/ a3) {
     f32 pos[3];
-    u8 extra[8];
+    u8 extra[0x10];   // fn_801EDA4C writes a four-float rotation (8 bytes here overran into the next locals on the PC)
     u8 tmp[4];
     u8 col[4];
     u8* v = (u8*)(uintptr_t)a1;
