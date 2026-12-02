@@ -126,10 +126,20 @@ LabInventory* LabInventoryDtor(LabInventory* inv, s32 del) {
 // 0x80219908
 // Move a monster to the end of the list and drop it from the count (its object is reused).
 void LabReleaseMonster(LabInventory* inv, u8* m) {
-    for (s32 i = 0; i < inv->monsterCount; i++) {
+    // The count is read once for the search and again at every step of the move, and the freed
+    // monster goes to the slot of the last count read (the same slot unless the list is corrupt).
+    s32 n = inv->monsterCount;
+    for (s32 i = 0; i < n; i++) {
         if (inv->monsters[i] != m) continue;
-        s32 last = inv->monsterCount - 1;
-        for (; i < inv->monsterCount - 1; i++) inv->monsters[i] = inv->monsters[i + 1];
+        s32 last = n - 1;
+        if (i < last) {
+            for (;;) {
+                last = inv->monsterCount - 1;
+                if (i >= last) break;
+                inv->monsters[i] = inv->monsters[i + 1];
+                i++;
+            }
+        }
         inv->monsters[last] = m;
         inv->monsterCount--;
         return;

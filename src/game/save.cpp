@@ -130,7 +130,10 @@ static inline void BuildSlotNames(char** names, const char* name) {
     for (int i = 0; i < SAVE_SLOT_COUNT; i++) {
         names[i] = (char*)MemAllocDefault(strlen(name) + 6);
         if (names[i] == NULL) {
-            names[i - 1] = (char*)"";   // original writes the previous slot (bug)
+            // The original writes the previous slot (bug). For the first slot that is the word below
+            // the array: there the tail of the banner-variant text buffer, which nothing reads any
+            // more. On the PC that word is whatever the compiler put there, so it is left alone.
+            if (i > 0) names[i - 1] = (char*)"";
             break;
         }
         SysSprintf(names[i], kSlotFormat, name, 'S', i + 1);

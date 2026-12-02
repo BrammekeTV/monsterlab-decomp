@@ -18,6 +18,7 @@ python tools/difftest.py --all                         every function with a // 
 | `--seed N` | another set of random inputs (default 1); a report line names seed and case, so every result can be repeated |
 | `--audited`, `--unaudited` | only functions in / not in `docs/audit_log.txt` |
 | `--globals` | on by default: some cases point zero global pointers (`gBattle`, `gGameDb`, `lbl_805FBBE0`, ...) at the test's buffers, found by scanning the function and its callees (calls, tail calls included, two levels deep); every fourth case points them at the big buffer (object tables). The C++ must keep those globals at their original address, so a false MISMATCH can come from a global that does not. `--no-globals` turns this off |
+| `--sweep A:LO:HI` | argument A (0-based) walks LO..HI instead of taking random values (those are mostly 0..39, edge values or addresses): for a function that switches on a selector such as a property id. Give `--cases` a few times the range; each pass starts one further, so every value meets every kind of memory |
 | `--files S` | only functions whose source path contains S (comma-separated list) |
 | `--no-leaf` | leave out the generated `src/leaf` functions |
 | `--iso PATH` | the game disc (default: `orig/RM7P4F`) |

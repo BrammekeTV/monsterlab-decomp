@@ -1,0 +1,7 @@
+# Reviewed candidates of tools/field_width_check.py: `function offset(hex)  # reason`
+fn_8017A618 4   # the C walks two loops with a moving base (q); the asm is unrolled with its own offsets, widths agree
+fn_8017A618 C   # same
+fn_8017A618 D   # same
+fn_8017A618 E   # same
+fn_8017A618 F   # same
+fn_8017A618 38  # same
