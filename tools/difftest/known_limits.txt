@@ -37,7 +37,6 @@
 0x80225DF8 u64 flags stored in host word order by design
 0x80225E64 u64 flags stored in host word order by design
 0x801ED788 node reference read as a host-order word by design
-0x80219908 random monster count far above the 10 slots overlaps the count field itself
 0x80168440 consumes the packed colour of fn_8014B1A8 (see there)
 0x80084C18 table index from RaySceneTest on random input
 0x8016AFE8 original returns leftover r3

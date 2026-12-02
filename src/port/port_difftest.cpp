@@ -693,6 +693,11 @@ u32 RandomWord(Rng& g, u32 style) {
 
 struct Case { u32 ints[8]; double flts[8]; u32 words[16]; u32 nInts, nFlts, nWords; };
 
+// `sweep ARG LO HI` in the job file: argument ARG (0-based) walks LO..HI instead of taking random values, for functions
+// that switch on a selector (a property id, a message hash index) the random integers never reach. Each pass over the
+// range starts one further, so a value meets every memory style.
+s32 sSweepArg = -1; u32 sSweepLo, sSweepHi;
+
 // Case 0: zeros; 1: ones; 2-5: edge values with empty memory; from 6: random memory and arguments.
 BOOL MakeCase(const Sig& sig, u32 index, u64 seed, Case* cs) {
     Rng g = {seed * 0x9E3779B97F4A7C15ull + index * 0xD1B54A32D192ED03ull + 0x1234567};
@@ -723,6 +728,7 @@ BOOL MakeCase(const Sig& sig, u32 index, u64 seed, Case* cs) {
             v = index == 0 ? 0 : index == 1 ? 1 : index < 6 ? kEdge[(index * 5 + i * 3 + g.Next() % 3) % 16] : (g.Next() % 3 == 0 ? kEdge[g.Next() % 16] : g.Next() % 3 == 0 ? g.Next() << 16 ^ g.Next() : g.Next() % 40);
             if (k == 'z') v = index == 0 ? 0 : index == 1 ? 1 : g.Next() & 1; else if (k == 'b') v &= 0xFF; else if (k == 'c') v = (u32)(s32)(s8)v; else if (k == 'h') v &= 0xFFFF; else if (k == 's') v = (u32)(s32)(s16)v;
         }
+        if ((s32)i == sSweepArg && k != 'p' && sSweepHi >= sSweepLo) { u32 n = sSweepHi - sSweepLo + 1; v = sSweepLo + (index + index / n) % n; }
         cs->ints[cs->nInts++] = v;
         cs->words[cs->nWords++] = v;
     }
@@ -979,6 +985,7 @@ void PortDiffTestRun(const char* jobsPath) {
         if (sscanf(line, "calls %llu", &v) == 1) { sCalls = v != 0; continue; }
         if (sscanf(line, "globals %llu", &v) == 1) { sGlobals = v != 0; continue; }
         if (sscanf(line, "only %llu", &v) == 1) { only = (s32)v; continue; }
+        { u32 sa, sl, sh; if (sscanf(line, "sweep %u %x %x", &sa, &sl, &sh) == 3) { sSweepArg = (s32)sa; sSweepLo = sl; sSweepHi = sh; continue; } }
         if (sscanf(line, "verbose %llu", &v) == 1) { verbose = v != 0; continue; }
         if (sscanf(line, "job %x %63s %u", &addr, sigText, &cases) != 3) continue;
         const PortFunc* f = PortFindFunc(addr);

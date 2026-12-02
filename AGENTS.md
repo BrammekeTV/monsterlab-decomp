@@ -89,6 +89,15 @@ a PC port. Read this whole file before making changes. Human contributors: see
   Reviewed calls go in `tools/outblock_check_ok.txt`. The stack frame in the asm (`stwu r1, -N(r1)` and the offsets used) gives the true size.
 - `python tools/param_kind_check.py [-v]`: parameters whose kind (integer, `f32`, `f64`, 64-bit, struct by value) differs between declarations
   of one function; `check_protos.py` compares only counts and return types. Reviewed names go in `tools/param_kind_check_ok.txt`.
+- `python tools/field_width_check.py [-v] [names]`: fields the C reads or writes with another width or sign than the asm: `*(u32*)(p + 0x10)`
+  where the original has `lbz r0, 0x10(r3)` (WIDER), a narrower access where the asm only has a wider one covering it (NARROWER; with a stack
+  copy only under `-v`, `subword_check.py` judges those), `u16` against `lha` or `s16` against `lhz` without `extsh` (SIGN). Literal offsets
+  only; a C access to a local block is left out. Reviewed ones go in `tools/field_width_check_ok.txt`.
+- `python tools/cmp_sign_check.py [-v] [names]`: ordered compares against a constant whose sign differs: the asm has `cmplwi` and the C compares
+  with a signed cast or `(intptr_t)` (the Field Repair crash of `fn_8004E060`), or `cmpwi` against an unsigned cast or `u` suffix. Jump-table
+  guards and the range checks the compiler builds itself (`subi; cmplwi`) are left out; compares of two registers are not judged (their sign
+  comes from the C types). `-v` adds a weak hint: an unsigned compare in a function whose C has no unsigned type at all.
+  Reviewed ones go in `tools/cmp_sign_check_ok.txt`.
 - `python tools/subword_check.py [-v]`: fields read from the wrong half of a word on the PC. CodeWarrior copies a table row to the stack word by word and
   then reads one byte or half of a copied word; that is the row's own `s16`/`u8` column. C that narrows the 32-bit word instead (`(s16)word`,
   `word >> 16`, `word & 0xFF`, `word >> 24`) reads the neighbouring column on the PC, where the loader converts every column by its own type.
@@ -162,6 +171,8 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/difftest.py --fn <name|0xADDR>` / `--batch N` / `--all [--calls]`: differential test (`docs/difftest.md`): runs the original
   PowerPC code of a function (from your disc, in an interpreter inside the exe) and the C++ on the same inputs and compares return value
   and memory. Run `--fn` on a function after decompiling or changing it; a `MISMATCH` prints the command that repeats the failing case.
+  Random integer arguments are mostly 0..39, edge values or addresses, so a function that switches on a selector (a property id, an index)
+  is only tested with `--sweep ARG:LO:HI` (argument ARG, 0-based, walks LO..HI): `--fn fn_80180100 --cases 6000 --sweep 1:0:0x3ff`.
 - `python tools/movie_test.py [--iso PATH]`: headless test of the Bink cutscene player: the first movie plays (screenshots at three frame counts, `--wav` sound, `--no-movies`). Run it after changes to `src/port/port_bink*.cpp` or the GX layer.
 - `python tools/bink_check.py [file.bik]`: builds the PC Bink decoder (`src/port/port_bink_codec.cpp`, derived from FFmpeg, LGPL: `third_party/bink/`) and compares
   frames and audio of a movie from your disc with `ffmpeg.exe` (reference only, never shipped). Run it after changing the decoder.
