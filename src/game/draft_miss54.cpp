@@ -51,7 +51,7 @@ extern u8 lbl_803C4298[];               // 0x803C4298
 extern u8 lbl_8047C640[];               // 0x8047C640 (camera)
 extern f32 lbl_805FB144;                // 0x805FB144
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
-s32 fn_8007A394(u8* a, u8* b);          // 0x8007A394
+void fn_8007A394(u8* a);                // 0x8007A394 (writes the fields at +0, +4, +8, +0x1C, +0x20)
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);   // 0x8015EC9C (stub, returns tbl)
 u8* fn_801F9544(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
@@ -474,7 +474,7 @@ void fn_800792B8(u8* arg0) {
 void* fn_8007AFC4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     fn_800690D4(arg0, arg1, arg2, arg3);
     *(void**)arg0 = lbl_8035AED8;
-    fn_8007A394(arg0 + 0x264, lbl_8035AED8);
+    fn_8007A394(arg0 + 0x264);
     *(s32*)(arg0 + 0x29C) = 0;
     *(f32*)(arg0 + 0x298) = 0.0f;
     fn_801F9544(arg0 + 0x2A0, *(s32*)(lbl_803C4298 + 0x38));
