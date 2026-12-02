@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-02",
+   "time": "20:11",
+   "text": "38 more small functions decompiled: the ones that set a float value or clear a block of fields, each checked against the original (#406)"
+  },
+  {
+   "date": "2026-12-02",
    "time": "17:42",
    "text": "Audit round 3: nine stack overruns where a local was smaller than what the callee writes, plus the Field Repair crash, fixed; two new checkers; playthrough timings re-set for the fixed battles (#405)"
   },
