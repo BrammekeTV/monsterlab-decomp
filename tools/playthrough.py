@@ -670,34 +670,51 @@ STAGES = [
     # On the way up the town.
     Stage("pumpkin5", "the fifth pumpkin: 5/8", 284700,
           [call("QuestCounterUpdateNumber", 282600)],
-          press=("A@283177", "RIGHT@282870-282970", "RSHAKE@282565-282865"),
-          pointer=("1350,855@283077", "1350,855@283672")),
-    # Waiting on the node: one gets away, the next is smashed.
-    Stage("pumpkin6", "the sixth pumpkin: 6/8", 286500,
-          [call("QuestCounterUpdateNumber", 286100)],
-          press=("A@284767", "A@285067", "A@285467", "RSHAKE@285944-286244"),
-          pointer=("1350,855@285612",)),
-    # Down toward the lower town.
-    Stage("pumpkin7", "the seventh pumpkin: 7/8", 289000,
-          [call("QuestCounterUpdateNumber", 288500)],
-          press=("A@286624", "A@286924", "A@287324", "DOWN@287504-287604", "DOWN@288004-288104",
-                 "RSHAKE@288326-288626"),
-          pointer=("1350,855@287469", "1350,855@287969")),
-    # LEFT to the last pumpkin: at 8/8 the counter goes and the quest log gets its next entry.
-    Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 292400,
-          [call("AddJournalEntry", 290800), call("QuestCounterCleanUp", 290900)],
-          press=("A@289006", "A@289306", "A@289706", "DOWN@289886-289986", "LEFT@290386-290486",
-                 "RSHAKE@290694-290994", "A@291374", "A@291674", "A@292074"),
-          pointer=("1350,855@289851", "1350,855@290351", "1350,855@292219")),
+          press=("RIGHT@282870-282970", "RSHAKE@282565-282865")),
+    # A patrol meets the idle monster here, so it walks away at once; three steps to the next junction, where the
+    # pumpkin walks in: shaken (6/8). A closes the radio message.
+    Stage("pumpkin6", "the sixth pumpkin: 6/8", 285950,
+          [call("QuestCounterUpdateNumber", 284350)],
+          press=("RIGHT@283075-283175", "UP@283575-283675", "LEFT@284075-284175", "RSHAKE@284156-284456",
+                 "A@284836", "A@285136", "A@285536")),
+    # The walk goes on until a patrol turns up (left of the junction): A on the attacks every 150 frames, the
+    # stick up for 900 of every 1200 (the other 300 recharge), then the results screens.
+    Stage("patrol8", "a patrol in the way: beaten in round 9, the results", 299450,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 295350), call("ExplorationInit",
+           297750)],
+          press=("UP@285716-285816", "DOWN@286216-286316", "LEFT@286716-286816", "UP@287216-287316",
+                 "RIGHT@287716-287816", "LEFT@288216-288316", "UP@288716-288816", "A@289619-295459/150",
+                 "STICK_UP@289569-290469", "STICK_UP@290769-291669", "STICK_UP@291969-292869",
+                 "STICK_UP@293169-294069", "STICK_UP@294369-295269", "A@296259", "A@296759", "A@297759",
+                 "A@298259", "A@298859"),
+          pointer=("1380,720@289569", "1431,939@296059", "1350,855@297659")),
+    # No pumpkin comes for a long time: the walk looks at one junction after the other (found with build/drive.py,
+    # see the hand-over notes) until one walks into the monster on the way to the east.
+    Stage("pumpkin7", "the seventh pumpkin: 7/8", 319350,
+          [call("QuestCounterUpdateNumber", 317350)],
+          press=("RIGHT@299889-299989", "LEFT@300389-300489", "UP@300889-300989", "DOWN@301389-301489",
+                 "LEFT@301889-301989", "UP@302389-302489", "RIGHT@302889-302989", "UP@303389-303489",
+                 "RIGHT@303889-303989", "LEFT@304389-304489", "DOWN@304889-304989", "RIGHT@305389-305489",
+                 "DOWN@305889-305989", "RIGHT@306389-306489", "LEFT@306889-306989", "DOWN@307389-307489",
+                 "LEFT@307889-307989", "LEFT@308389-308489", "UP@308889-308989", "DOWN@309389-309489",
+                 "RIGHT@309889-309989", "UP@310389-310489", "DOWN@310889-310989", "LEFT@311389-311489",
+                 "LEFT@311889-311989", "DOWN@312389-312489", "RIGHT@315389-315489", "DOWN@315889-315989",
+                 "DOWN@316389-316489", "RIGHT@316889-316989", "RSHAKE@317131-317431", "A@317811", "A@318111",
+                 "A@318511")),
+    # LEFT, then the last pumpkin walks in: at 8/8 the counter goes and the quest log gets its next entry.
+    Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 322350,
+          [call("AddJournalEntry", 320650), call("QuestCounterCleanUp", 320750)],
+          press=("LEFT@320191-320291", "RSHAKE@320489-320789", "A@321169", "A@321469", "A@321869",
+                 "LEFT@322049-322149")),
     # Back to the town gate. A on the Mayor: he admits the Baron made him allow the house on the hill; Fuseless
     # calls the player home.
-    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 301100,
-          [state("on the Mayor's node", r"map node 954463866 ", 292400), call("StartConversationID",
-           295500), call("EndQuest", 298900)],
-          press=("RIGHT@292254-292354", "UP@292754-292854", "LEFT@293254-293354", "UP@293754-293854",
-                 "A@295500", "A@296000", "A@296600", "A@297200", "A@297800-299900/400", "DOWN@301054-301154"),
-          pointer=("1350,855@292719", "1350,855@293219", "1350,855@293719", "1350,855@294219",
-                 "1350,855@294819", "1350,855@301019")),
+    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 332850,
+          [state("on the Mayor's node", r"map node 954463866 ", 326050), call("StartConversationID",
+           326550), call("EndQuest", 330050)],
+          press=("UP@324049-324149", "RIGHT@324549-324649", "UP@325049-325149", "LEFT@325549-325649",
+                 "UP@326049-326149", "A@326619", "A@327119", "A@327719", "A@328319", "A@328919-331019/400",
+                 "DOWN@332300-332400"),
+          pointer=("1350,855@326539", "1350,855@332270")),
     # Down the town to the landing node; A returns to the castle.
     Stage("castle5", "to the landing node, A: the Command Room", 306000,
           [state("on the landing node", r"map node -1355730958 ", 301100), level("castle_communication",
@@ -861,6 +878,7 @@ SHIFTS = [
     ("pumpkin1", 150),   # and the first pumpkin met 150 frames later still
     ("pumpkin2", 6000),  # the patrol of patrol6 takes nine rounds, not four
     ("repair7", -1800),  # and the one of patrol7 starts earlier
+    ("castle5", 31246),  # pumpkins 6 to 8: a long walk and a third battle
 ]
 
 
