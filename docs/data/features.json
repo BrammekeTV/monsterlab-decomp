@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-02",
+   "time": "17:42",
+   "text": "Audit round 3: nine stack overruns where a local was smaller than what the callee writes, plus the Field Repair crash, fixed; two new checkers; playthrough timings re-set for the fixed battles (#405)"
+  },
+  {
+   "date": "2026-12-02",
    "time": "16:12",
    "text": "94 more small game functions hand-decompiled, every one checked against the original, and a fix to one decompiled from the previous batch that could leave a list counter wrong (PRs #401-#404)."
   },
