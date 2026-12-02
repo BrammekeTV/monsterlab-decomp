@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-12-02",
+   "time": "15:42",
+   "text": "65 more small game functions hand-decompiled, every one checked against the original (PRs #399, #400)."
+  },
+  {
    "date": "2026-12-01",
    "time": "23:24",
    "text": "Mod messages now appear in the game's own popup boxes instead of a PC-only overlay: mods can add their own lines of text, and each clickable spot can use the character speech box or the event box. In Midnight Hall the Night Keeper now talks in the real conversation box, and the notice for a new mod part uses the game's box too (PR #398)."
