@@ -254,6 +254,57 @@ extern "C" void PortEventLog(const void* sender, u32 id, s32 a, s32 b) {
     if (on) PortLog("event frame %d: %08X from %08X (%d, %d)", sFrames, id, (u32)(uintptr_t)sender, a, b);
 }
 
+// PORT_HOOK_TRACE=1: every call the hook-script interpreter (fn_801E1BD4) makes, with its arguments and the result, and
+// every integer compare / result-register jump with its operands (taken -1 = the compare is shown before the jump).
+// PORT_HOOK_DUMP=start-end (hex addresses): at the first call after that, list the program words in the range as
+// instructions (pc, opcode, operands; a call with the function's name; a jump with its target).
+static void PortHookDump(void) {
+    static int done;
+    const char* env = getenv("PORT_HOOK_DUMP");
+    if (done || !env) return;
+    done = 1;
+    unsigned a = 0, b = 0;
+    if (sscanf(env, "%x-%x", &a, &b) != 2) return;
+    struct Entry { u32 type; void* fn; u32 hash; };
+    Entry* table = (Entry*)(uintptr_t)0x80484230;
+    for (const u32* w = (const u32*)(uintptr_t)a; (uintptr_t)w < b;) {
+        u32 word = *w, op = word & 0xFF, len = (word >> 8) & 0xFF;
+        if (!len) { PortLog("hook dump %p: length 0 (%08X)", (const void*)w, word); break; }
+        char line[400]; int n = snprintf(line, sizeof(line), "hook dump %p: op %u len %u", (const void*)w, op, len);
+        if (op == 22) {
+            u32 idx = (word >> 16) & 0xFFF; char who[160]; who[0] = 0;
+            void* fn = sScriptReal[idx] ? sScriptReal[idx] : table[idx].fn;
+            PortDescribePc(fn, who, sizeof(who));
+            n += snprintf(line + n, sizeof(line) - n, " call %s", who);
+        } else if (op >= 4 && op <= 17) {
+            s32 d = (s32)((word >> 16) & 0xFFF); if (d & 0x800) d -= 0x1000;
+            n += snprintf(line + n, sizeof(line) - n, " jump to %p", (const void*)(w + d));
+        }
+        for (u32 i = 1; i < len && n < 360; i++) n += snprintf(line + n, sizeof(line) - n, " %d", (s32)w[i]);
+        PortLog("%s", line);
+        w += len;
+    }
+}
+extern "C" void PortHookCall(const u32* pc, u32 funcIdx, const u32* args, u32 count, u32 result) {
+    static int on = -1;
+    if (on < 0) on = getenv("PORT_HOOK_TRACE") != NULL;
+    PortHookDump();
+    if (!on) return;
+    char who[160]; who[0] = 0;
+    if (sScriptReal[funcIdx]) PortDescribePc(sScriptReal[funcIdx], who, sizeof(who));
+    else { struct Entry { u32 type; void* fn; u32 hash; }; PortDescribePc(((Entry*)(uintptr_t)0x80484230)[funcIdx].fn, who, sizeof(who)); }
+    char a[160]; int n = 0;
+    for (u32 i = 0; i < count && i < 8 && n < 140; i++) n += snprintf(a + n, sizeof(a) - n, " %d", (s32)args[i]);
+    a[n] = 0;
+    PortLog("hook frame %d: %p %s(%s ) = %d", sFrames, (const void*)pc, who, a, (s32)result);
+}
+extern "C" void PortHookJump(const u32* pc, u32 op, u32 a, u32 b, s32 taken) {
+    static int on = -1;
+    if (on < 0) on = getenv("PORT_HOOK_TRACE") != NULL;
+    if (!on) return;
+    PortLog("hook frame %d: %p op %u (%d, %d)%s", sFrames, (const void*)pc, op, (s32)a, (s32)b, taken < 0 ? "" : (taken ? " jump" : " no jump"));
+}
+
 // PORT_STATE_LOG=1: one line whenever the game mode, its sub-state and flags, the session state, the world's
 // load fields or the ready flag change (what a "Loading" screen that stays is waiting for).
 #include "game/game.h"

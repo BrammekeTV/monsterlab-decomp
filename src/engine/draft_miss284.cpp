@@ -15,6 +15,8 @@ f32   fn_801D0354(u32 bits);                                         // 0x801D03
 u32   fn_801D0340(f32 v);                                            // 0x801D0340 (f32 -> u32 bits)
 s32   TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 BOOL  ScriptDispatchEngine(s32 func, u32 sig, u32* args, u32* result); // 0x801E03AC
+void  PortHookCall(const u32* pc, u32 funcIdx, const u32* args, u32 count, u32 result);   // port_runtime.cpp: PORT_HOOK_TRACE
+void  PortHookJump(const u32* pc, u32 op, u32 a, u32 b, s32 taken);                         // port_runtime.cpp: PORT_HOOK_TRACE
 u32   fn_801E2368(u8* code);                                         // 0x801E2368 (first word has opcode 1)
 u32   fn_801E2380(u32 value, u32 width, u32 shift);                  // 0x801E2380 (bit field extract)
 u32   fn_801E239C(s32 word);                                         // 0x801E239C (signed 12-bit jump offset)
@@ -224,6 +226,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
                     *(u32*)lbl_805FB89C = fallback(funcIdx, type, args, &extra);
                 }
             }
+            PortHookCall(pc, funcIdx, args + 1, count, *(u32*)lbl_805FB89C);   // PORT_HOOK_TRACE
             pc += len;
             continue;
         }
@@ -244,6 +247,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
             pc += (s32)fn_801E239C((s32)word);
             break;
         case 5:  // jump if the result register is zero
+            PortHookJump(pc, 5, *(u32*)lbl_805FB89C, 0, *(u32*)lbl_805FB89C == 0);
             if (*(u32*)lbl_805FB89C == 0) {
                 pc += (s32)fn_801E239C((s32)word);
             } else {
@@ -259,6 +263,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
             s32 lo, hi;
             PopTwoInts(sp, lo, hi);
             bool jump = false;
+            PortHookJump(pc, op, (u32)lo, (u32)hi, -1);
             switch (op) {
             case 6:  jump = (lo == hi); break;
             case 7:  jump = (lo != hi); break;
