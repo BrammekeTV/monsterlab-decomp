@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-02",
+   "time": "16:12",
+   "text": "94 more small game functions hand-decompiled, every one checked against the original, and a fix to one decompiled from the previous batch that could leave a list counter wrong (PRs #401-#404)."
+  },
+  {
+   "date": "2026-12-02",
    "time": "15:42",
    "text": "65 more small game functions hand-decompiled, every one checked against the original (PRs #399, #400)."
   },
