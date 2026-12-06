@@ -130,7 +130,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
 
 s32   Pickaxe_UpdateSwingState(u8* p);                                        // 0x80032574
 
-void  fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 
@@ -457,8 +457,8 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(f32*)(arg0 + 0x19C) = 0.00001f;
     fn_801F8FA0(arg0 + 0x108, 0.0000001f);
     fn_801F8F34(arg0 + 0x108, 0.000001f);
-    fn_801B3310(fn_801B3308(), arg0 + 0x4C);
-    fn_801B3310(fn_801B3308(), arg0 + 0x108);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x4C);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x108);
     *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x20) + 2.0f;
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x24) + 2.0f;
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) - 2.0f;

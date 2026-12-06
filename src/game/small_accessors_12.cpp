@@ -141,7 +141,7 @@ extern "C" void fn_8007A680(u8* a3, s32 a4, s32 a5) {
 }
 
 // 0x8007C110
-extern "C" void fn_8007C110(u8* a3) {
+extern "C" void WeldingGun_ResetShakeCount(u8* a3) {
     *(s32*)(a3 + 0x29C) = 0;
 }
 

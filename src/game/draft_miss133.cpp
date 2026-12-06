@@ -45,7 +45,7 @@ void   fn_800CF7E8(u8* p);                             // 0x800CF7E8
 void   fn_801455E0(f32* out, u8* quat);                // 0x801455E0
 
 u8*    fn_801B3308(void);                              // 0x801B3308
-void   fn_801B3310(u8* p, u8* q);                      // 0x801B3310
+void   PtrListAddUnique(u8* p, u8* q);                      // 0x801B3310
 void*  fn_801D40E0(s32 n);                             // 0x801D40E0
 u8* fn_801F61AC(u8* arg0, s32 arg1);                      // 0x801F61AC
 void fn_801F8628(u8* obj, s8* src, s32 n);               // 0x801F8628
@@ -286,8 +286,8 @@ u8* fn_800A79A0(u8* arg0) {
     mask[2] = 0;
     fn_801F8628(arg0 + 0x21C, mask, 1);
     *(s32*)(arg0 + 0x2B4) = 1;
-    fn_801B3310(fn_801B3308(), arg0 + 0x160);
-    fn_801B3310(fn_801B3308(), arg0 + 0x21C);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
     EnsureVoiceHandle();
     AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
     fn_80075264(arg0, 0x37D);
@@ -451,7 +451,7 @@ u8* fn_800B9AA0(u8* arg0) {
     *(s32*)(arg0 + 0x128) = 0;
     *(s32*)(arg0 + 0x12C) = lo;
     *(s32*)(arg0 + 0x12C) = *(s32*)(arg0 + 0x12C) + RandomU32() % (u32)(lbl_80346EB0[idx] - lo + 1);
-    fn_801B3310(fn_801B3308(), arg0 + 0x3BC);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x3BC);
     fn_80075264(arg0, 0x376);
     *(s32*)(arg0 + 0x8) = 0x83D;
     *(s32*)(arg0 + 0xC) = 0x83E;

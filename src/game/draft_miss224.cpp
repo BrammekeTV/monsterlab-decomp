@@ -26,10 +26,10 @@ void  fn_8012FFA4(void);                                        // 0x8012FFA4
 void  fn_80140B30(void);                                        // 0x80140B30
 s32   fn_80156A80(void);                                        // 0x80156A80
 s32   fn_80156A88(void);                                        // 0x80156A88
-u8*   fn_801B161C(u8* p, u32 key);                              // 0x801B161C
+u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                              // 0x801B161C
 u8*   fn_801B1724(u8* p, u32 key);                              // 0x801B1724
 u8*   fn_801B3308(void);                                        // 0x801B3308
-void  fn_801B3310(u8* p, u8* q);                                // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
 void  fn_801B6F34(u8* p);                                       // 0x801B6F34
 void  fn_801DA81C(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
@@ -182,28 +182,28 @@ void fn_800BFBB0(u8* list, u8* obj, s32 idx) {
     if (node == NULL) node = fn_801B1724(src, 0x4C7ED036u);
     if (node == NULL) return;
     if (idx == 1) {
-        u8* a = fn_801B161C(node, 0x8C9E3783u);
+        u8* a = PhysicsBody_FindShapeByKey(node, 0x8C9E3783u);
         PushSlot(ent, 0x14, 0x54, a);
-        u8* b = fn_801B161C(node, 0x15976639u);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0x15976639u);
         PushSlot(ent, 0x14, 0x54, b);
     } else if (idx == 2) {
-        u8* a = fn_801B161C(node, 0x5BC47CC3u);
+        u8* a = PhysicsBody_FindShapeByKey(node, 0x5BC47CC3u);
         PushSlot(ent, 0x14, 0x54, a);
-        u8* b = fn_801B161C(node, 0xC2CD2D79u);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0xC2CD2D79u);
         PushSlot(ent, 0x14, 0x54, b);
-        u8* c = fn_801B161C(node, 0x325CED02u);
+        u8* c = PhysicsBody_FindShapeByKey(node, 0x325CED02u);
         PushSlot(ent, 0x18, 0x58, c);
-        u8* d = fn_801B161C(node, 0xAC3878A1u);
+        u8* d = PhysicsBody_FindShapeByKey(node, 0xAC3878A1u);
         PushSlot(ent, 0x18, 0x58, d);
     } else if (idx == 3) {
-        u8* a = fn_801B161C(node, 0x93A3A7D2u);
+        u8* a = PhysicsBody_FindShapeByKey(node, 0x93A3A7D2u);
         PushSlot(ent, 0x14, 0x54, a);
-        u8* b = fn_801B161C(node, 0x0AAAF668u);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0x0AAAF668u);
         PushSlot(ent, 0x14, 0x54, b);
     } else if (idx == 0) {
-        u8* a = fn_801B161C(node, 0xECBBA032u);
+        u8* a = PhysicsBody_FindShapeByKey(node, 0xECBBA032u);
         PushSlot(ent, 0x14, 0x54, a);
-        u8* b = fn_801B161C(node, 0x75B2F188u);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0x75B2F188u);
         PushSlot(ent, 0x14, 0x54, b);
     }
 }
@@ -245,8 +245,8 @@ s32 fn_800CC854(u8* obj, u8* arg1) {
     mask[2] = 0;
     fn_801F8628(obj + 0x334, mask, 1);
     *(s32*)(obj + 0x3CC) = 1;
-    fn_801B3310(fn_801B3308(), obj + 0x278);
-    fn_801B3310(fn_801B3308(), obj + 0x334);
+    PtrListAddUnique(fn_801B3308(), obj + 0x278);
+    PtrListAddUnique(fn_801B3308(), obj + 0x334);
     KPADSetPosParam(0, 0.0f, 1.0f);
     s32 w = fn_80156A88();
     f32 cx = (f32)(w / 2);

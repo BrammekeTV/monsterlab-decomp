@@ -20,7 +20,7 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53
 u8*   fn_8006FBDC(void);                                             // 0x8006FBDC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
-void  fn_80082474(u8* chunk, s32 a, f32 dt);                         // 0x80082474
+void  BrainChunk_UpdateFlight(u8* chunk, s32 a, f32 dt);                         // 0x80082474
 
 void  BadgesBook_StepType(u8* badges, s32 type);                             // 0x8011CE04
 
@@ -161,7 +161,7 @@ void Badges_IncType(s32 a0) {
 void BrainChunkUpdateBounce(u32 /*0x56*/ a0) {
     u8* chunk = (u8*)(uintptr_t)a0;
     *(s32*)(chunk + 0x2B8) = 0;
-    fn_80082474(chunk, 1, *(f32*)(gWorldState + 0xC));
+    BrainChunk_UpdateFlight(chunk, 1, *(f32*)(gWorldState + 0xC));
 }
 
 }  // extern "C"

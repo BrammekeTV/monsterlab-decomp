@@ -36,7 +36,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);                  // 0x80199AEC
 u8*   fn_8019BF64(u8* widget, u32 hash);                          // 0x8019BF64
 s32   fn_8019BC80(u8* w, u32 a);                                  // 0x8019BC80
 u8*   fn_801B3308(void);                                          // 0x801B3308
-void  fn_801B3310(u8* p, u8* q);                                  // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
 u8* fn_801F61AC(u8* arg0, s32 arg1);                                  // 0x801F61AC
 void  fn_8018D2B8(const char* fmt, ...);                          // 0x8018D2B8 (debug log)
@@ -579,7 +579,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
                 *(f32*)(o + 0xb0) = 1.0f;
                 *(f32*)(o + 0xb4) = 1.25f;
             }
-            fn_801B3310(fn_801B3308(), *(u8**)(a + 0x78));
+            PtrListAddUnique(fn_801B3308(), *(u8**)(a + 0x78));
         }
     } else {
         fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");

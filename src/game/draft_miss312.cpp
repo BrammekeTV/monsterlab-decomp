@@ -17,8 +17,8 @@ void fn_80109AE0(s32 arg5);                                      // 0x80109AE0
 void  fn_80122220(void);                                      // 0x80122220
 void  fn_80122B98(u8* p);                                     // 0x80122B98
 u8* fn_8018A41C(u8* arg0, s32 arg1);                            // 0x8018A41C
-void  fn_801B27F4(void);                                      // 0x801B27F4
-void  fn_801B28C4(void);                                      // 0x801B28C4
+void  RumbleInit(void);                                      // 0x801B27F4
+void  RumbleShutdown(void);                                      // 0x801B28C4
 void  fn_801B313C(void);                                      // 0x801B313C
 void  fn_801B31F0(void);                                      // 0x801B31F0
 void* fn_801BA3C4(void* obj);                                 // 0x801BA3C4
@@ -176,7 +176,7 @@ s32 fn_80007D68(void* p) {
     lbl_805F95F8 = -1;
     lbl_805FB8D8 = (u8*)MemAllocDefault(0x8384);
     fn_801E74AC(lbl_805FB8D8);
-    fn_801B27F4();
+    RumbleInit();
     fn_801B313C();
     GameDbRestorePointer();
     return 1;
@@ -229,7 +229,7 @@ void fn_80008298(void* p) {
             *(void**)(a + off) = NULL;
         }
     }
-    fn_801B28C4();
+    RumbleShutdown();
     fn_801B31F0();
     fn_80006F40(gGame);
     *(s32*)(a + 0x3C) = 0;

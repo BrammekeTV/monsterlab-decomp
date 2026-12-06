@@ -19,7 +19,7 @@ void fn_8018A948(u8* obj, f32 t);
 
 f32 fn_8018BE30(void*, f32);
 
-void fn_8018C3D0(void* p);
+void AnimPlayerRestart(void* p);
 
 s32  fn_801DA780(u8* a3);
 
@@ -399,7 +399,7 @@ void Prop_SetState(u8* prop, u32 state, f32 t) {
                 fn_8018B2CC(*(u8**)(prop + 0xA0), clip, (s32)(fl | 0x10000), 0, lbl_805FD500, lbl_805FD500);
                 *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) = fl;
                 *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) &= 0xFFFFFFEFu;
-                fn_8018C3D0(*(u8**)(prop + 0xA0));
+                AnimPlayerRestart(*(u8**)(prop + 0xA0));
                 u8* ro = *(u8**)(prop + 0xA0);
                 f32 saved = *(f32*)(ro + 0xB0);
                 *(f32*)(ro + 0xB0) = t * *(f32*)(clip + 0x20);
@@ -661,7 +661,7 @@ void Prop_UpdateNode(u8* arg0, f32 dt) {
             *(f32*)(n + 0x4) = *(f32*)(arg0 + 0xCC);
             *(f32*)(n + 0x8) = *(f32*)(arg0 + 0xD0);
         }
-        fn_8018C3D0(*(void**)(arg0 + 0xA0));
+        AnimPlayerRestart(*(void**)(arg0 + 0xA0));
     } else {
         MoveNodeByActorVelocity(arg0, *(u8**)(arg0 + 0x4), actor);
     }

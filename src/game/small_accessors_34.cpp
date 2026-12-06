@@ -26,7 +26,7 @@ extern f32 lbl_805FE598;
 extern void* gEventMgr;
 
 // 0x8007E0CC
-extern "C" void fn_8007E0CC(void) {
+extern "C" void BrainToss_StartMusic(void) {
     app_PlayMusic(0xA4308887, lbl_805FD788);
 }
 

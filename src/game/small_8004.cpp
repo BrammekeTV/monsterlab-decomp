@@ -17,7 +17,7 @@ void  BattleListener_Init(u8* p, s32 a2);                               // 0x802
 void  ChargeCallback_Init(u8* p, s32 a2);                               // 0x8020F498
 u8* ChargeCallback_Delete(u8* p, s32 del);                              // 0x8020F4F0
 void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
-void  fn_801B3310(u8* p, u8* q);                                // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  fn_801B4308(u8*, s32);                                    // 0x801B4308
 
@@ -183,7 +183,7 @@ void PlayerChargeCallback_Reset(u8* p) {
     f32 v = *(f32*)(p + 0x4d0);
     *(u8*)(p + 0x44) = 0;
     *(f32*)(p + 0x4cc) = v;
-    fn_801B3310(fn_801B3308(), p + 0x48);   // adds the member at +0x48 to the global list (asm: r3 goes from one call to the next)
+    PtrListAddUnique(fn_801B3308(), p + 0x48);   // adds the member at +0x48 to the global list (asm: r3 goes from one call to the next)
 }
 
 // 0x800444FC

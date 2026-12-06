@@ -23,7 +23,7 @@ extern "C" {
 // Box-vs-box penetration test: offset b-a is projected on the axes in rot (three rows of 3 floats at
 // +0, +0xC, +0x18) and compared with the half-extents in ext plus margin. On overlap writes the
 // hit point (+0), contact normal (+0xC) and depth (+0x18) to out and returns 1.
-s32 fn_801AD6AC(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin) {
+s32 BoxBoxPenetration(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin) {
     f32 dx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
     f32 dy = *(f32*)(b + 0x4) - *(f32*)(a + 0x4);
     f32 dz = *(f32*)(b + 0x8) - *(f32*)(a + 0x8);

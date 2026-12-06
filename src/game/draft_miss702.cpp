@@ -56,17 +56,17 @@ s32 Vec3IsNearZero(const f32* v);
 void fn_8006680C(u8* list, const f32* vec);
 void fn_8006697C(u8* p);
 void Prop_Update(u8* p, f32 delta);
-void fn_8007D860(u8* self);
-void fn_8007E354(u8* arg0, u32 arg1);
-void fn_80081E84(u8* self);
+void BrainToss_Init(u8* self);
+void BrainToss_BroadcastEvent(u8* arg0, u32 arg1);
+void BrainTossResetEntityPose(u8* self);
 void fn_800B9D94(u8* p);
 void fn_800BA2E8(u8* p);
 void fn_800BFAC0(u8* arg0, f32* arg1);
 s32 fn_800C0AE8(u8* p);
 
-s32 fn_801B1DD4(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
+s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
 u8* fn_801B3308(void);
-void fn_801B3310(u8* p, u8* q);
+void PtrListAddUnique(u8* p, u8* q);
 void fn_801B3378(u8* p, u8* key);
 s32 fn_801B52AC(u8* p);
 
@@ -76,7 +76,7 @@ void* fn_801D40E0(s32 n);
 void* fn_80209814(void* v);
 void fn_8020B1D4(void* handle, s32 a);
 
-// Handle of the voice SFX; created on first use (shared by fn_8007E968).
+// Handle of the voice SFX; created on first use (shared by BrainToss_ResetGame).
 static void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
         void* h = fn_801D40E0(1);
@@ -157,7 +157,7 @@ void fn_8006BDF4(u8* arg0, u8* arg1) {
     *(s32*)(recA + 0x54) = 7;
     *(s32*)(recB + 0x54) = 7;
 
-    if (fn_801B1DD4(*(u8**)(arg0 + 0x8C), 0xF62113D5u, *(u8**)(arg1 + 0x8C), 0xF62113D5u,
+    if (PhysicsBodiesCollide(*(u8**)(arg0 + 0x8C), 0xF62113D5u, *(u8**)(arg1 + 0x8C), 0xF62113D5u,
                     recA, recB, *(f32*)(arg0 + 0x28)) == 0) {
         return;
     }
@@ -215,8 +215,8 @@ void fn_8006D044(u8* arg0, f32 dt) {
 // 0x8007E968
 // Tears down the per-frame effect/sound state: clears the two sub-objects, spawns or
 // releases the effects for the six slots by the bit mask at +0x384, then resets the timers.
-void fn_8007E968(u8* arg0) {
-    fn_8007E354(arg0, 0x6CCBDF09u);
+void BrainToss_ResetGame(u8* arg0) {
+    BrainToss_BroadcastEvent(arg0, 0x6CCBDF09u);
 
     u8* o = *(u8**)(arg0 + 0x2A8);
     if (o != NULL) (*(VoidSelfIntFn*)(*(u8**)o + 8))(o, 1);
@@ -229,7 +229,7 @@ void fn_8007E968(u8* arg0) {
 
     s32 count = *(s32*)(arg0 + 0x298);
     for (s32 k = 0; k < count; k++) {
-        fn_80081E84(*(u8**)(arg0 + 4 * k + 0x1F8));
+        BrainTossResetEntityPose(*(u8**)(arg0 + 4 * k + 0x1F8));
     }
 
     f32 f31 = lbl_805FD770;
@@ -256,7 +256,7 @@ void fn_8007E968(u8* arg0) {
     fn_801B3378(fn_801B3308(), arg0 + 0xC8);
     EnsureVoiceHandle();
     fn_8020B1D4(lbl_805FBBAC, 0);
-    fn_8007D860(arg0);
+    BrainToss_Init(arg0);
 }
 
 // 0x80095160
@@ -325,7 +325,7 @@ void fn_800BA51C(u8* arg0) {
     u32 span = (u32)(lbl_80346EB0[hit] - cur + 1);
     *(s32*)(arg0 + 0x12C) = cur + (s32)(rnd % span);
 
-    fn_801B3310(fn_801B3308(), arg0 + 0x3BC);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x3BC);
 }
 
 }  // extern "C"

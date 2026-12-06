@@ -9,7 +9,7 @@ void  fn_80189EFC(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u
                   u32 count);                                                            // 0x80189EFC
 void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2);                                         // 0x8019AEAC
 void  fn_8018D2B8(const char* fmt, ...);                                                 // 0x8018D2B8 (debug log)
-void  fn_8018D370(const char* fmt, ...);                                                 // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                                                 // 0x8018D370 (debug log)
 
 extern const char lbl_80382208[];    // 0x80382208 (log strings)
 extern f32        lbl_80413390[12];  // 0x80413390 (last quad: 4 vertices xyz)
@@ -253,7 +253,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
                     }
                     lineH = (s8)font[2];
                 } else {
-                    fn_8018D370(lbl_80382208 + 0x68);
+                    UIDebugLog(lbl_80382208 + 0x68);
                 }
                 cur = hit + 5;
                 colors += segLen + 5;

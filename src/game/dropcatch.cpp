@@ -25,7 +25,7 @@ void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198
 
 u8* fn_801B3308(void);                                          // 0x801B3308
 
-void fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 
 extern const char lbl_80357DF8[];
 }
@@ -306,7 +306,7 @@ void DropCatch_Setup(u8* p) {
     *(f32*)(p + 0x144) = 1.0f;
     *(s32*)(p + 0x128) = 0;
     if (*(u8*)(p + 0x644) == 0) {
-        fn_801B3310(fn_801B3308(), p + 0x90);
+        PtrListAddUnique(fn_801B3308(), p + 0x90);
         *(u8*)(p + 0x644) = 1;
     }
     *(u8*)(p + 0x168) = 0;

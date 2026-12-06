@@ -1,6 +1,6 @@
 // Camera look-at setup from a track object, part info panel fill, UI grid frame update, OBB
 // segment test, OBB-vs-shape collision dispatcher, and the font glyph quad emitter.
-// fn_800E43BC, PartsBook_FillRecord, UIGrid_Update, fn_801AEE84, fn_801B0644, fn_80187798.
+// fn_800E43BC, PartsBook_FillRecord, UIGrid_Update, SegmentVsObb, fn_801B0644, fn_80187798.
 #include <math.h>
 #include <string.h>
 #include "types.h"
@@ -10,7 +10,7 @@ extern "C" {
 void   CameraSetFov(void* camera, f32 fov);                                  // 0x801D8ACC
 
 void   fn_8018A948(u8* obj, f32 t);                                          // 0x8018A948
-void   fn_8018C3D0(void* p);                                                 // 0x8018C3D0
+void   AnimPlayerRestart(void* p);                                                 // 0x8018C3D0
 
 u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                       // 0x801AC184
 void*  fn_801B7198(void* anim, s32 a);                                       // 0x801B7198
@@ -74,7 +74,7 @@ s32 fn_800E43BC(u8* arg0, f32* outPos, f32* outDir) {
     }
     if (*(u8*)(arg0 + 0x74) == 0) {
         *(u8*)(arg0 + 0x74) = 1;
-        fn_8018C3D0(actor);
+        AnimPlayerRestart(actor);
         fn_8018A948(actor, 0.0f);
     }
     u8* data = *(u8**)actor;
@@ -195,7 +195,7 @@ s32 fn_800E43BC(u8* arg0, f32* outPos, f32* outDir) {
 // box orientation (rows at +0, +0xC, +0x18), h the box half extents, margin a slab expansion.
 // out receives the hit position (+0), the world normal (+0xC) and the remaining length (+0x18).
 // Returns 1 on a hit inside (-margin, length + margin).
-s32 fn_801AEE84(u8* a, u8* b, u8* c, u8* h, u8* m, u8* out, f32 margin) {
+s32 SegmentVsObb(u8* a, u8* b, u8* c, u8* h, u8* m, u8* out, f32 margin) {
 #define E(i) (*(f32*)(m + (i) * 4))
     f32 d0x = *(f32*)(a + 0x0) - *(f32*)(c + 0x0);
     f32 d0y = *(f32*)(a + 0x4) - *(f32*)(c + 0x4);

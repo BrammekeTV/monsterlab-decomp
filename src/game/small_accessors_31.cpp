@@ -31,7 +31,7 @@ extern "C" void fn_8006F698(u8* a3) {
 }
 
 // 0x80079E18
-extern "C" void fn_80079E18(u8* a3, f32 f1) {
+extern "C" void Welding_UpdateHints(u8* a3, f32 f1) {
     ExperimentBase_UpdateHints(a3, f1);
 }
 
@@ -46,7 +46,7 @@ extern "C" void fn_80079F64(void) {
 }
 
 // 0x8007E340
-extern "C" void fn_8007E340(u8* a3, f32 f1) {
+extern "C" void BrainToss_UpdateHints(u8* a3, f32 f1) {
     ExperimentBase_UpdateHints(a3, f1);
 }
 

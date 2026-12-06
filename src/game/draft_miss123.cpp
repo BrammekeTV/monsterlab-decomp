@@ -170,7 +170,7 @@ void fn_8006FD18(void) {
 // 0x8007A8D0
 // Converts two world-space rects (a2..a5 are the corner points) into the pixel rects stored in out:
 // out[0..5] from the first viewport pair, out[6]/[7] the viewport size.
-void fn_8007A8D0(u8* arg0, u8* out, f32* a2, f32* a3, f32* a4, f32* a5) {
+void WeldingPlate_WorldRectsToPixels(u8* arg0, u8* out, f32* a2, f32* a3, f32* a4, f32* a5) {
     f32 A[2];
     f32 B[2];
     f32 C[2];

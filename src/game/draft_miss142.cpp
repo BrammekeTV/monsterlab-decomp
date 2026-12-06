@@ -1,4 +1,4 @@
-// Decompiled from drafts: SpiritDrumsMidi_Construct, fn_8007B20C, fn_8007DDEC, fn_80086F84, fn_800943CC,
+// Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, fn_80086F84, fn_800943CC,
 // fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
@@ -34,7 +34,7 @@ void   fn_800988F0(u8* p, s32 b);                                     // 0x80098
 void   fn_800C2180(u8* self, u8* tbl, s32 n);                         // 0x800C2180
 void   fn_8018BEA4(u8* p, f32 t);                                     // 0x8018BEA4
 u8*    fn_801B3308(void);                                             // 0x801B3308
-void   fn_801B3310(u8* p, u8* q);                                     // 0x801B3310
+void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
 void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
 const char* FormatHashString(u32 hash);                                    // 0x801EB708
 void   fn_801F6CC4(u8* p, const f32* fwd, const f32* up);             // 0x801F6CC4
@@ -164,7 +164,7 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
 // 0x8007B20C
 // Looks the object named by lbl_805F8958 up in the zone lists, registers it via fn_8007A4B4 and
 // flags the brain as active.
-void fn_8007B20C(u8* self) {
+void Welding_FindGun(u8* self) {
     u32 hash = StringHash(lbl_805F8958);
     KPADSetPosParam(0, 0.0f, 0.45f);
     s32 found = 0;
@@ -181,14 +181,14 @@ void fn_8007B20C(u8* self) {
     }
     *(s32*)(self + 0x338) = 1;
     *(u32*)(self + 0x15C) |= 0x200000;
-    fn_801B3310(fn_801B3308(), self + 0x2A0);
+    PtrListAddUnique(fn_801B3308(), self + 0x2A0);
 }
 
 // 0x8007DDEC
 // Scans the second zone's flagged objects and stores the brain parts (hand, chunks, body,
 // powerup, pointer) into the slots at +0x1F4..+0x2A4, then finds the record at +0x31C.
 // The asm never reads its second (float) argument.
-void fn_8007DDEC(u8* self, f32 unused) {
+void BrainToss_FindZoneObjects(u8* self, f32 unused) {
     *(void**)(self + 0x2A4) = NULL;
     u8* res = ZoneRes(1);
     s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);
@@ -267,8 +267,8 @@ void fn_80086F84(u8* self) {
     *(f32*)(self + 0x480) = 0.0f;
     *(s32*)(self + 0x90) = 0;
     *(s32*)(self + 0x7C8) = 1;
-    fn_801B3310(fn_801B3308(), self + 0x730);
-    fn_801B3310(fn_801B3308(), self + 0x3C0);
+    PtrListAddUnique(fn_801B3308(), self + 0x730);
+    PtrListAddUnique(fn_801B3308(), self + 0x3C0);
     s32 d = RaySceneTest(NULL);
     if (d < 0) d = 0;
     else if (d > 3) d = 3;
@@ -303,11 +303,11 @@ void fn_800943CC(u8* self) {
     *(f32*)(self + 0x374) = -1.0f;
     *(s32*)(self + 0x278) = 1;
     *(f32*)(self + 0x274) = 0.25f;
-    fn_801B3310(fn_801B3308(), self + 0x1E0);
+    PtrListAddUnique(fn_801B3308(), self + 0x1E0);
     Vec3 fwd = Vec3Normalized(Vec3{ 0.0f, 0.0f, -1.0f });
     Vec3 up = Vec3Normalized(Vec3{ 0.0f, -1.0f, 0.0f });
     fn_801F6CC4(self + 0x294, &fwd.x, &up.x);
-    fn_801B3310(fn_801B3308(), self + 0x294);
+    PtrListAddUnique(fn_801B3308(), self + 0x294);
     EnsureVoiceHandle();
     AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
     *(s32*)(self + 0x380) = -1;

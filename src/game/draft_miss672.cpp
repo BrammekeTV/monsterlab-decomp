@@ -19,7 +19,7 @@ void   UISetProgress(void* obj, f32 t);
 void   UISetText(void* el, const char* text, s32 a);                                       // 0x8019EFC8
 
 void*  fn_80070F4C(void);                                                                  // 0x80070F4C
-void   fn_80081004(u8* out, u8* obj, s32 idx, f32 t);                                      // 0x80081004
+void   BrainToss_GetRingPoint(u8* out, u8* obj, s32 idx, f32 t);                                      // 0x80081004
 void   fn_8008BA14(u8* p);                                                                 // 0x8008BA14 (caller also sets f1 = dt, unused)
 void   fn_8008CABC(void);                                                                  // 0x8008CABC (leaf, ignores r3)
 void   fn_8008CAC0(u8* p, f32 v);                                                          // 0x8008CAC0
@@ -29,9 +29,9 @@ s32    fn_800893C4(u8* arg0, s32 arg1, s32 arg2);                               
 
 f32    UISlider_GetShownValue(u8* a3);                                                                // 0x801A4084
 
-u8*    fn_801B161C(u8* p, u32 key);                                                        // 0x801B161C
+u8*    PhysicsBody_FindShapeByKey(u8* p, u32 key);                                                        // 0x801B161C
 
-void*  fn_801B18E4(u8* list);                                                              // 0x801B18E4
+void*  PhysicsBodyGetBase(u8* list);                                                              // 0x801B18E4
 
 void*  fn_801D40E0(s32 n);                                                                 // 0x801D40E0
 void*  fn_80209814(void* v);                                                               // 0x80209814
@@ -95,13 +95,13 @@ extern "C" {
 
 // 0x80085CF8
 // Picks a new spawn point for a monster: random point on one of the 3 ring sectors around the
-// controller at +0x264 (fn_80081004), retried until it is farther than the threshold from the
+// controller at +0x264 (BrainToss_GetRingPoint), retried until it is farther than the threshold from the
 // object and farther than the two "Legs" radii from its feet. Stores the point at +0x274, moves
 // the def position to it (z + 10), raises def flags, and switches to the prop state from the
 // table indexed by +0x284.
-void fn_80085CF8(u8* arg0) {
+void BrainPowerUp_GenerateDestination(u8* arg0) {
     f32 minDist2 = lbl_803466F0[RaySceneTest(arg0)];
-    u8* a28 = (u8*)fn_801B18E4(*(u8**)(arg0 + 0x8C));
+    u8* a28 = (u8*)PhysicsBodyGetBase(*(u8**)(arg0 + 0x8C));
     u8* sub = *(u8**)(*(u8**)(*(u8**)(arg0 + 0x264) + 0x29C) + 0x8C);
     u8* list;
     if (*(s32*)(sub + 0x10) == 0) {
@@ -109,7 +109,7 @@ void fn_80085CF8(u8* arg0) {
     } else {
         list = *(u8**)(*(u8**)(sub + 0xC));
     }
-    u8* a29 = fn_801B161C(list, kHashLegs);
+    u8* a29 = PhysicsBody_FindShapeByKey(list, kHashLegs);
     f32 zero = lbl_805FD8C8;
     f32 zz = lbl_805FD8C8 * lbl_805FD8C8;
     f32 out[4];
@@ -124,7 +124,7 @@ void fn_80085CF8(u8* arg0) {
         f32 lo = -*(f32*)(ctl + 0xAC);
         f32 t = lo + ((hi - lo) * (lbl_805FD8E4 * (f32)RandomU32()));
         if (idx == 0) t = t * lbl_805FD900;
-        fn_80081004((u8*)out, *(u8**)(arg0 + 0x264), idx, t);
+        BrainToss_GetRingPoint((u8*)out, *(u8**)(arg0 + 0x264), idx, t);
         f32 ex = *(f32*)(a29 + 0x14) - out[0];
         f32 ey = *(f32*)(a29 + 0x18) - out[1];
         f32 l2 = zz + (ex * ex + ey * ey);

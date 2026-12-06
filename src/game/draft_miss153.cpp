@@ -18,7 +18,7 @@ void fn_801514F0(void);                                                     // 0
 void fn_80154294(void);                                                     // 0x80154294
 void fn_80154318(void);                                                     // 0x80154318
 s32 fn_8015BA30(void* p);                                                   // 0x8015BA30
-void fn_8018D370(const char* fmt, ...);                                     // 0x8018D370 (debug log)
+void UIDebugLog(const char* fmt, ...);                                     // 0x8018D370 (debug log)
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);         // 0x8018D428 (alloc)
 void UIEngine_SetCursorPos(u8* sets, f32 x, f32 y, f32 z);                            // 0x8018D558
 void fn_8018DEF4(void* sets);                                               // 0x8018DEF4
@@ -241,10 +241,10 @@ void fn_80187B68(u8* p, s32 n, s32 size) {
 // 0x8018CA38
 // UI engine per-frame update: polls the pad state, sends the matching UI events to the top
 // screen, moves the cursor widget with the pointer, then updates the current screen set.
-s32 fn_8018CA38(u8* sets, f32 dt) {
+s32 UIEngine_Update(u8* sets, f32 dt) {
     f32 t = dt;
     if (gScreenSets == NULL) {
-        fn_8018D370(lbl_803812F8, 0);  // r4 is never set in the original; zero keeps the variadic call clean
+        UIDebugLog(lbl_803812F8, 0);  // r4 is never set in the original; zero keeps the variadic call clean
         return -1;
     }
     if (*(s32*)(sets + 0x84) == 0) {
@@ -294,7 +294,7 @@ s32 fn_8018CA38(u8* sets, f32 dt) {
 // data +0x10), shifting later elements up. Out-of-range slots resolve to NULL. Returns 0.
 s32 UIList_Realloc(u8* list, void* elem, s32 idx) {
     if (*(s32*)(list + 0x0) + 1 > *(s32*)(list + 0x4)) {
-        fn_8018D370(lbl_80382010);
+        UIDebugLog(lbl_80382010);
     }
     s32 n = *(s32*)(list + 0x0);
     if (idx == n - 1) {
@@ -516,7 +516,7 @@ void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
     if (kind >= 0 && kind < 5) {
         *(void**)(e + 0xCC) = handle;
     } else {
-        fn_8018D370(lbl_80382970, kind);
+        UIDebugLog(lbl_80382970, kind);
     }
     strncpy((char*)(e + 4), name, 0x63);
     *(u8*)(e + 0x67) = 0;

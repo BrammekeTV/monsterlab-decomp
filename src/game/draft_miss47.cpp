@@ -33,7 +33,7 @@ void*  LimbCreateSlot(void* id, void* part);
 void   fn_80116EF0(u8* p, s32 a);
 void   fn_80132BC0(u8* self);                                       // 0x80132BC0
 BOOL   fn_80142358(void);
-void   fn_8013AFF0(void);                                           // 0x8013AFF0
+void   FriendList_RefreshSlots(void);                                           // 0x8013AFF0
 void   fn_80150148(void);
 void   fn_801514F0(void);
 void   fn_801542DC(void);
@@ -296,7 +296,7 @@ void fn_80121C90(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
 // 0x80138250
 // Slot start: if slot is a valid index into the world's 0x30-byte slot table (size is the sum of
 // the settings counts) and its state (+4) is 0, sets it to 5 and refreshes. Returns 1 if changed.
-s32 fn_80138250(u8* arg0, s32 arg1) {
+s32 ZoneSlot_Acquire(u8* arg0, s32 arg1) {
     s32 valid = 0;
     if (arg1 >= 0) {
         s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
@@ -324,8 +324,8 @@ s32 fn_80138250(u8* arg0, s32 arg1) {
 }
 
 // 0x80138380
-// Inverse of fn_80138250: if the slot's state (+4) is 5, resets it to 0 and refreshes. Returns 1 if changed.
-s32 fn_80138380(u8* arg0, s32 arg1) {
+// Inverse of ZoneSlot_Acquire: if the slot's state (+4) is 5, resets it to 0 and refreshes. Returns 1 if changed.
+s32 ZoneSlot_Release(u8* arg0, s32 arg1) {
     s32 valid = 0;
     if (arg1 >= 0) {
         s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
@@ -399,7 +399,7 @@ void fn_8013A780(s32 arg0, s32 arg1) {
 // 0x8013ADD8
 // Steps the list index (lbl_805FB35C) by dir (-1 / +1), clamped to 0..0x3C, and marks the four
 // table entries at the new position as dirty; refreshes the UI when the index changed.
-void fn_8013ADD8(s32 arg0) {
+void FriendList_Scroll(s32 arg0) {
     u8* base = lbl_803F0D10;
     u32 old = (u32)lbl_805FB35C;
     if (arg0 == -1) {
@@ -416,7 +416,7 @@ void fn_8013ADD8(s32 arg0) {
                 s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
                 *(u32*)(base + 0x220 + e * 4) |= 1;
             }
-            fn_8013AFF0();
+            FriendList_RefreshSlots();
         } else {
             lbl_805FB350 = 0;
         }
@@ -434,7 +434,7 @@ void fn_8013ADD8(s32 arg0) {
                 s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
                 *(u32*)(base + 0x220 + e * 4) |= 1;
             }
-            fn_8013AFF0();
+            FriendList_RefreshSlots();
         } else {
             lbl_805FB350 = 0;
         }

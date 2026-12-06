@@ -1,0 +1,159 @@
+# naming_16_18: names from reading the code/asm (old new  # evidence)
+fn_8018C3D0 AnimPlayerRestart  # sets the animation time back to 0 and runs the follow-up updates; called by PropPlayAnim, ProjectileAnimate, Prop_SetState
+fn_8018CA38 UIEngine_Update  # per-frame UI update; logs "UIEngine : not initialized": pad events to the top screen, cursor, current screen set
+fn_8018D370 UIDebugLog  # printf-style log into the shared UI message buffer then GameLog(4, 1, "%s", buf); 150 UI callers
+fn_8018D4CC UIFree  # frees a UI object through the UI heap; called by the UI*_Destroy functions
+fn_8018D534 UIElement_UpdateTransformCallback  # tree-walk callback that forwards the node to UIElement_UpdateTransform
+fn_8018D68C UIEngine_GetCursorPosImpl  # copies the cursor widget position; logs "UIEngine::GetCursorPos : cursor not defined"
+fn_8018E2F4 UIHashTree_ForEach  # runs a callback over every node of the tree; logs "UIHashTree : null pointer param on call"
+fn_8018E808 UIHashTree_FindNode  # binary-tree lookup called by UIHashTree_Find; logs "UIHashTree : empty tree no nodes"
+fn_8018E928 UIHashTree_WalkPostOrder  # recursive post-order walk used by UIHashTree_ForEach
+fn_80199024 UIScreen_FixupAllNodes  # runs UIHashTree_ForEach over the screen's node table (+0x28) with UIScreen_FixupCallback
+fn_801994A0 UISlider_Delete  # slider vtable lbl_803833E0 slot 0x8, deleting destructor
+fn_8019956C UIElement_GetMatrix  # UI element vtables slot 0x34: returns the element matrix at +0xF0
+fn_8019B860 UIElement_CollectSelf  # UI element vtables slot 0x20 (CollectChildren slot): appends the element to the growable draw list
+fn_80138250 ZoneSlot_Acquire  # body of AcquireZoneSlot: slot state 0 -> 5 in the world's 0x30-byte slot table
+fn_80138380 ZoneSlot_Release  # body of ReleaseZoneSlot: slot state 5 -> 0
+fn_80138964 ZoneSlot_GetZone  # returns the zone word (+8) of a slot record, -2 when out of range; called by WorldResetLateSlots
+fn_80139140 WorldSweepGroundRay  # sweeps a 200-unit ray against the shape of every live world object, keeps the nearest hit; called by CharacterBase_TrackGround and CharacterBase_PhysicsStep
+fn_8013ADD8 FriendList_Scroll  # body of FriendListScrollUp/FriendListScrollDown: steps the list index and marks the four visible entries dirty
+fn_8013AFF0 FriendList_RefreshSlots  # refreshes the four visible friend slot widgets ("Match Friend"); called by FriendListSort and GetFriendStatusString
+fn_8013E2DC Matchup_FreeMonsterEntries  # body of CleanupMonsters: frees the five entries of both entry tables
+fn_8013E3BC Matchup_SetOpponentName  # copies up to 15 characters into the shared name buffer; called by GameNetDistributeChunkCallback
+fn_8013E3D0 Matchup_SetOpponentFloat0  # stores lbl_805FB398 from a received chunk (GameNetDistributeChunkCallback); read back by InspectOpponentUpdate
+fn_8013E3D8 Matchup_SetOpponentFloat1  # stores lbl_805FB39C from a received chunk
+fn_8013E3E0 Matchup_SetOpponentFloat2  # stores lbl_805FB3A0 from a received chunk
+fn_8013E3E8 Matchup_SetOpponentFloat3  # stores lbl_805FB3A4 from a received chunk
+fn_8013E3FC Matchup_GetOpponentFloat0  # returns lbl_805FB398; called by InspectOpponentUpdate
+fn_8013E404 Matchup_GetOpponentFloat1  # returns lbl_805FB39C; called by InspectOpponentUpdate
+fn_8013E40C Matchup_GetOpponentFloat2  # returns lbl_805FB3A0; called by InspectOpponentUpdate
+fn_8013E414 Matchup_GetOpponentFloat3  # returns lbl_805FB3A4; called by InspectOpponentUpdate
+fn_8013F160 Matchup_UpdateTimers  # per-frame: the matchup cleanup countdown (MatchupCleanup at zero) and the matchup timeout countdown
+fn_8013F45C AlertScreen_UpdateButtons  # called by AlertShowScreen: enables the four buttons, shows the icons by flag bits, swaps the Alert_icon pair
+fn_801ACD08 CollisionShape_BuildWorldTransform  # builds the shape's world transform from the owner's bone matrix or position; called by the shape update slots
+fn_801AD6AC BoxBoxPenetration  # box-vs-box test on the box axes; writes hit point, normal and depth
+fn_801AE9AC SegmentVsAabb  # slab test of a segment against an axis-aligned box grown by a margin
+fn_801AEE84 SegmentVsObb  # segment against an oriented box (3x3 orientation, half extents)
+fn_801B161C PhysicsBody_FindShapeByKey  # linear search of the shape pointer array (+0x24, count +0x28) by the key at +0x2C
+fn_801B18E4 PhysicsBodyGetBase  # PhysicsBodyGet for the body with id 0xF62113D5 ("Base")
+fn_801B19C4 PhysicsBodyListsCollide  # tests each enabled shape of one named body list against another through shape slot 0x14; called by CharacterAttackCollide and CharacterBase_Collide
+fn_801B1DD4 PhysicsBodiesCollide  # tests body idA against body idB shape by shape through slot 0x1C, fills the contact records
+fn_801B27F4 RumbleInit  # creates the four rumble channel objects and registers the per-frame callback
+fn_801B28C4 RumbleShutdown  # unregisters the callback and deletes the four rumble channels
+fn_801B29B0 RumbleUpdate  # the per-frame callback RumbleInit registers: ticks the remaining time and stops the channel at zero
+fn_801B2E10 RumbleAlarmHandler  # OSAlarm handler: toggles the motor through WPADControlMotor and re-arms the alarm
+fn_801B2ED0 RumbleChannel_Delete  # vtable lbl_80383BAC slot 0x8, deleting destructor
+fn_801B2F10 RumbleChannel_Start  # vtable lbl_80383BAC slot 0x10: arms the alarm and turns the motor on
+fn_801B2FAC RumbleChannel_Stop  # vtable lbl_80383BAC slot 0x14: stops the motor and cancels the alarm
+fn_801B2FF0 RumbleChannel_SetLevel  # vtable lbl_80383BAC slot 0xC: stores the level and starts or stops the motor
+fn_801B3310 PtrListAddUnique  # appends a pointer to a 0x20-capacity list unless already present
+fn_801B33F4 PtrListContains  # returns TRUE when the key is in the list
+fn_80078014 Welding_Delete  # vtable lbl_8035AD08 slot 0x8; the experiment built by Session_80077D1C whose data the Welding* script functions read
+fn_8007810C Welding_SetupCamera  # vtable lbl_8035AD08 slot 0x54 (SetupCamera slot): allocates the gun camera into +0x758
+fn_800782AC Welding_PickRandomPlates  # called from Welding_BuildPlates: picks random entries per difficulty row and interleaves them
+fn_800784EC Welding_FindZoneObjects  # called by the constructor: looks up the zone records and the 3 x 100 numbered plate slots
+fn_80078BB0 WeldingGet  # returns the global welding experiment pointer lbl_805FB140
+fn_80078BB8 Welding_BuildPlates  # builds the plate table; logs "welding plate %d difficulty %d not found"
+fn_80079004 Welding_LayoutPlates  # recomputes the plate positions and places each distinct plate (WeldingPlate_Place)
+fn_80079190 Welding_GetQuality  # body of WeldingQualityLevel: the meter value scaled
+fn_800792B8 Welding_ResetPlates  # called from Welding_ResetGame: clears and rebuilds the plates, recomputes the camera FOV
+fn_80079440 WeldingPlate_ClassifyTexture  # classifies the colours of the plate's 4-bit palette texture into trench/danger classes and counts them
+fn_80079ADC Welding_UpdateGame  # vtable lbl_8035AD08 slot 0x58 (UpdateGame slot): updates the plates, the meter HUD, signals game flow when done
+fn_80079C78 Welding_UpdateGunPos  # called by WeldingGunOnUpdate/WeldingGunOffUpdate: places the gun from the camera and aim
+fn_80079CBC Welding_UpdateGunWeld  # called by WeldingGunOnUpdate: tests the gun against the plates (WeldingGun_WeldPlates)
+fn_80079D40 Welding_Reset  # vtable lbl_8035AD08 slot 0xC (Reset slot): camera rate 1.0, event 0xCA90298E to the gun
+fn_80079E18 Welding_UpdateHints  # vtable slot 0x14: forwards to ExperimentBase_UpdateHints
+fn_80079F68 Welding_ResetGame  # vtable slot 0x5C (ResetGame slot): resets the gun, the meter and the plates
+fn_80079FBC Welding_GetMeter  # vtable slot 0x64 (GetMeter slot): the meter value of the object at +0x760
+fn_80079FD4 Welding_StartMusic  # vtable slot 0x60: sends event 0x79F48AF7 to the gun and plays the music track
+fn_8007A158 WeldingCamera_Delete  # vtable lbl_8035ADA0 slot 0x8: restores the camera FOV and frees; the camera Welding_SetupCamera allocates
+fn_8007A1D0 WeldingCamera_UpdatePosition  # vtable lbl_8035ADA0 slot 0x98, the slot Welding_SetupCamera calls after creating it
+fn_8007A68C WeldingPlate_StampMask  # ORs a rectangle of the gun's 4-bit bitmap into the plate's packed mask and reports trench/danger hits
+fn_8007A8D0 WeldingPlate_WorldRectsToPixels  # converts the two world rects to pixel rects in the plate texture
+fn_8007AC80 WeldingPlate_ClipRect  # offsets and clamps the gun rect to the plate bounds; 1 when non-empty
+fn_8007AE90 WeldingGun_WeldPlate  # bounds test of the gun against one plate, then stamps the mask; returns whether it hit
+fn_8007B0D0 WeldingGun_Delete  # vtable lbl_8035AED8 slot 0x8: destroys the sub-objects at +0x2A0 and +0x264
+fn_8007B150 WeldingGun_ResetPointer  # resets the sub-object at +0x2A0 and calls KPADSetPosParam
+fn_8007B194 WeldingGun_DecreaseHeat  # body of WeldingGunHeatDecrease: drains the value at +0x298
+fn_8007B20C Welding_FindGun  # called by the constructor: looks the gun object up in the zone lists and registers it
+fn_8007B320 WeldingGun_PlaceAtAim  # places the gun at the aim offset and sets its orientation; called from Welding_UpdateGunPos
+fn_8007B560 WeldingGun_PlaceAtIntroPos  # body of UpdateWeldingGunIntroPos
+fn_8007B690 WeldingGun_PlaceAtOutroPos  # body of UpdateWeldingGunOutroPos
+fn_8007B7BC WeldingGun_AimToQuat  # builds the gun orientation from the clamped 2D aim through two slerps
+fn_8007B9E4 WeldingGun_GetAimOffset  # the three-float offset from the two aim axes, clamped to +-0.7
+fn_8007BABC WeldingGun_BlendFromIntroPos  # body of InterpolateGunFromIntroPosition
+fn_8007BCCC WeldingGun_BlendToOutroPos  # body of InterpolateGunToOutroPosition
+fn_8007BEE4 WeldingGun_WeldPlates  # tests every distinct plate with WeldingGun_WeldPlate, sets the over-plate flag at +0x290, moves the heat at +0x298
+fn_8007C080 WeldingGun_UpdateShake  # body of WeldingUpdateShake: bumps the shake counter at +0x29C
+fn_8007C0CC WeldingGun_Reset  # called from Welding_ResetGame: resets +0x264, clears the heat, KPADSetPosParam
+fn_8007C110 WeldingGun_ResetShakeCount  # body of WeldingResetShakeCount: clears +0x29C
+fn_8007C124 WeldingGun_ShookThisFrame  # body of WeldingShakeThisFrame: the byte at +0x354
+fn_8007C12C WeldingGun_ResetOverheat  # body of WeldingResetOverheatCounter
+fn_8007C138 WeldingGun_GetHeat  # returns the heat at +0x298; called by WeldingBadWeld
+fn_8007C140 WeldLightingSetWeldPreset  # body of StartWeldLightingEffect: fills the shared lighting table with preset A
+fn_8007C278 WeldLightingSetBrokenGunPreset  # body of StartBrokenGunLightingEffect: preset B
+fn_8007C3B0 WeldLightingStop  # body of StopWeldLightingEffect
+fn_8007C50C WeldingPlate_ClearMask  # clears the weld bits (mask 0xDD) of every byte of the plate's cell table and flags it dirty
+fn_8007C5FC WeldingPlate_Init  # initialises a plate record (objects, mode, vectors, texture sub-object) and classifies its texture
+fn_8007C958 WeldingPlate_Place  # places the plate's two objects and rebuilds its box at +0x28..+0x34
+fn_8007CB68 WeldingPlate_SetVisibleMode  # hides/shows the plate's two objects by mode 0/1/2
+fn_8007CDBC WeldingPlate_TallyIntoMeter  # called per plate from Welding_UpdateGame: once the scroll position passes the plate box (+0x28..+0x30) tallies its cells into the meter (WeldingMeter_TallyCells)
+fn_8007CED8 WeldingMeter_Construct  # called by the constructor: resets the block and stores the two per-hit-type values
+fn_8007CF94 WeldingMeter_GetScaledValue  # the meter (+0x14) divided by a constant; used by Welding_GetQuality
+fn_8007CFA4 WeldingMeter_GetValue  # returns the meter at +0x14; used by Welding_GetMeter
+fn_8007D004 WeldingMeter_TallyCells  # counts the weld bits of the plate cells and moves the meter at +0x14, clamped 0..100
+fn_8007D24C WeldingMeter_Reset  # called from Welding_ResetGame for the object at +0x760
+fn_8007D2C8 Welding_UpdateMeterHud  # on UI_MSA_Experiments lights the first N element widgets from the meter value
+fn_8007D620 BrainToss_Delete  # vtable lbl_8035AFD0 slot 0x8; the experiment built by Session_8007D4DC that the BrainToss* script functions use
+fn_8007D860 BrainToss_Init  # called by the constructor and ResetGame: tuning values, the six locators ("gas_spout0"), parks every chunk
+fn_8007DD7C Vec3LengthSafe  # length of a 3-vector, a constant for a non-positive squared length
+fn_8007DDEC BrainToss_FindZoneObjects  # called by the constructor: stores the hand, chunks, head, power-up and pointer objects into +0x1F4..+0x2A4
+fn_8007E0CC BrainToss_StartMusic  # vtable slot 0x60 (same slot as Welding_StartMusic): app_PlayMusic
+fn_8007E0DC BrainToss_Reset  # vtable slot 0xC (Reset slot): places the pointer entity from the aim vector, then AimMinigame_Update
+fn_8007E340 BrainToss_UpdateHints  # vtable slot 0x14: forwards to ExperimentBase_UpdateHints
+fn_8007E354 BrainToss_BroadcastEvent  # sends an event to the hand, head, pointer and every chunk
+fn_8007E57C BrainToss_UpdateGame  # vtable slot 0x58 (UpdateGame slot): timer, meter, win/lose signal, turntable, gas spouts, chunk spawner
+fn_8007E968 BrainToss_ResetGame  # vtable slot 0x5C (ResetGame slot): clears the sub-objects, the six spout effects and the timers
+fn_8007EB58 BrainToss_UpdateTurntable  # called from UpdateGame: eases the stick input, turning sounds, turns the aim angle at +0xA8 within its limits
+fn_8007EF04 BrainToss_ThrowChunk  # body of BrainTossThrowBrainChunk: picks the landing point (pulled onto the "Bucket" shape) and starts the toss
+fn_8007F900 BrainToss_ActivateFreeChunk  # body of BrainTossReloadBrainChunk: picks a free chunk slot and starts it in a state
+fn_8007FA1C BrainToss_SetupCamera  # vtable slot 0x54 (SetupCamera slot): finds the target zone record and builds the aim frame and locator matrices
+fn_80080C5C BrainToss_FindNearestMeatChunk  # body of BrainHeadGetTrackedChunk: the active chunk of type 1 closest to the head
+fn_80080DC0 BrainToss_AddScore  # body of BrainTossUpdateScore: adds a table-driven delta to the meter at +0x328, clamped 0..100
+fn_80080FC0 BrainToss_GetMeter  # vtable slot 0x64 (GetMeter slot): returns +0x328
+fn_80081004 BrainToss_GetRingPoint  # point at the turntable locator offset along the aim axes by an angle and a ring radius
+fn_80081210 BrainToss_GetAngleTo  # angle of the vector from a point to the turntable locator in the aim axes
+fn_8008139C BrainToss_SetActivePowerUp  # called by BrainPowerUpEnact: releases the power-up effect held at +0x2A8 and stores the new one
+fn_80081404 BrainToss_UpdateGasSpouts  # called from UpdateGame: on a timer re-rolls which of the 6 spouts (mask +0x384) are lit, effects and sound
+fn_80081674 BrainToss_UpdateChunkSpawner  # called from UpdateGame: when the spawn timer runs out launches a chunk with a random kick
+fn_80081A34 BrainTossFindTurntableLocator  # finds the world entry with key 0xAAE1A370 used as the reference point by the ring/angle helpers
+fn_80081BD0 BrainChunk_Delete  # vtable lbl_8035B068 slot 0x8; the entity the BrainChunk* script functions act on
+fn_80081CB0 BrainChunk_Park  # called per chunk from BrainToss_Init: resets the pose, hides it and clears its active state
+fn_80081E84 BrainTossResetEntityPose  # zeroes the entity position and sets its dirty flags; called from Delete and ResetGame
+fn_80081F04 BrainChunk_SetupToss  # called from BrainToss_ThrowChunk: launch velocity from start to end under gravity, flight time at +0x27C
+fn_80082120 BrainChunk_SetupTossTo  # same toss setup for a given end point; called by the chunk spawner
+fn_800822A8 BrainChunk_CopyTossFrom  # resets the timers and copies the fifteen toss floats (+0x278..+0x2B0) from another chunk
+fn_80082474 BrainChunk_UpdateFlight  # body of BrainChunkUpdateThrow and BrainChunkUpdateBounce: moves along the toss arc, collisions, pose
+fn_80082954 BrainChunk_EvalArc  # evaluates the toss position at time t from the coefficient block at +0x280..+0x2B0
+fn_80082A74 Vec4Scale  # scales a 4-float vector in place
+fn_80082AC4 Vec4Add  # adds a 4-float vector into another in place
+fn_80082B90 BrainChunk_SetState  # stores the state index at +0x264 and applies the matching prop state
+fn_80082F9C BrainChunk_CollideWithHead  # called from UpdateFlight: inside the inner radius latches the catch, in the outer ring reflects the velocity and records the side
+fn_80083314 BrainChunk_CollideWithChunk  # called from UpdateFlight: latches the contact on both chunks when their radii overlap
+fn_80083710 BrainTarget_Delete  # vtable lbl_8035B160 slot 0x8: base class of the head and power-up entities (BrainTarget* script functions)
+fn_80083930 BrainTarget_ClassifyRing  # which of the three ring distances (0/1/2) a point lies at from the turntable locator
+fn_80083AC0 BrainHead_Delete  # vtable lbl_8035B268 slot 0x8; the entity the BrainHead* script functions act on
+fn_80083C80 BrainHead_GoToTrapDoorImpl  # body of BrainHeadGoToTrapDoor
+fn_80083D68 BrainHead_GenerateDestination  # vtable lbl_8035B268 slot 0xC8, the slot BrainTargetGenerateDestination calls: picks a ring slot and a random angle within the limits, stores the destination at +0x274
+fn_80084D3C BrainTargetGetMouthPos  # copies the position of the shape with hash 0x17C7F120 (the one BrainHead scales) into out
+fn_80084F14 BrainPowerUpEffectState3_Update  # vtable lbl_8035B600 slot 0xC: counts down and puts the linked prop into state 3
+fn_8008517C BrainPowerUpEffectSpawner_Update  # vtable lbl_8035B5D0 slot 0xC: timed spawner of extra chunks up to a limit
+fn_80085464 BrainPowerUpEffectFreeze_Update  # vtable lbl_8035B548 slot 0xC: the "BTPU_Freeze" effect adds its amount to the head's value while flagged
+fn_800856F8 BrainPowerUpEffectState2_Update  # vtable lbl_8035B4E8 slot 0xC: counts down and puts the held chunk into state 2
+fn_800857A8 BrainPowerUpEffectSplit_Update  # vtable lbl_8035B4B8 slot 0xC: when the held chunk is thrown, sends two extra chunks off at +-pi/8
+fn_80085B24 BrainPowerUp_Delete  # vtable lbl_8035B3A0 slot 0x8; the entity the BrainPowerUp* script functions act on
+fn_80085CF8 BrainPowerUp_GenerateDestination  # vtable lbl_8035B3A0 slot 0xC8, the slot BrainTargetGenerateDestination calls: random ring point away from the head, moves there and switches prop state
+fn_800867CC BrainHand_Delete  # vtable lbl_8035B6C0 slot 0x8; the entity the BrainHand* script functions act on
+fn_8008684C BrainHand_GetHoldPos  # called by BrainChunkUpdateLoad: transforms the hand's hold-point record by its matrix
+fn_80084C18 BrainHead_GenerateWaitTime  # vtable lbl_8035B268 slot 0xC4, the slot BrainTargetGenerateWaitTime calls: value for +0x26C from the difficulty tables
+fn_80085C98 BrainPowerUp_GenerateWaitTime  # vtable lbl_8035B3A0 slot 0xC4, the slot BrainTargetGenerateWaitTime calls: value for +0x26C from the difficulty tables

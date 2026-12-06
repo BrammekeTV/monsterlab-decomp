@@ -20,7 +20,7 @@ extern u8 lbl_80382F1C[];           // 0x80382F1C (vtable)
 
 extern s32 lbl_805F9460;            // 0x805F9460
 
-void  fn_8018D370(const char* fmt, ...);                                  // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                                  // 0x8018D370 (debug log)
 
 extern const char lbl_80381C98[];   // 0x80381C98 (log string)
 
@@ -39,7 +39,7 @@ extern "C" {
 void UIModel_SetModel(u32 a0, BOOL a1) {
     (void)a0;
     (void)a1;
-    fn_8018D370(lbl_80381C98);
+    UIDebugLog(lbl_80381C98);
 }
 
 // 0x801A2588

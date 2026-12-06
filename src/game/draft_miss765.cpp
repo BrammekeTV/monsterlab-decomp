@@ -10,7 +10,7 @@ void Vec3Assign(Vec3* out, const Vec3* v);                                // 0x8
 void Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x80052640
 void fn_80052638(void);                                                // 0x80052638 (empty leaf)
 s32 fn_801AD47C(u8* a, u8* b, u8* c, u8* out, s32 flag, f32 margin);      // 0x801AD47C
-s32 fn_801AD6AC(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin); // 0x801AD6AC
+s32 BoxBoxPenetration(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin); // 0x801AD6AC
 s32 fn_801ADB44(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32 farg1); // 0x801ADB44
 u8* fn_801ADF4C(u8* a3);                                                  // 0x801ADF4C
 u8* fn_801ADF54(u8* a3);                                                  // 0x801ADF54
@@ -65,7 +65,7 @@ s32 fn_801AD248(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, u8* arg5, s32 
         if (arg6 == 0) var_r30 = arg1;
         // Vec3Assign leftover r3 (= &sp20) is the second argument.
         Vec3Assign(&sp20, (Vec3*)(arg2 + 0x6C));
-        return fn_801AD6AC(arg2 + 0x14, (u8*)&sp20, arg2 + 0x3C, arg0 + 0x14, var_r30, arg4, *(f32*)(arg0 + 0x3C));
+        return BoxBoxPenetration(arg2 + 0x14, (u8*)&sp20, arg2 + 0x3C, arg0 + 0x14, var_r30, arg4, *(f32*)(arg0 + 0x3C));
     case 0:
         a = (arg6 != 0) ? arg3 : arg1;
         return fn_801ADB44(arg2 + 0x14, arg0 + 0x14, a, arg4, arg5, *(f32*)(arg2 + 0x3C), *(f32*)(arg0 + 0x3C));

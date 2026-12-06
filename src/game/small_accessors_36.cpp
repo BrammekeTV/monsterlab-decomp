@@ -8,7 +8,7 @@ extern "C" void fn_8004B87C(u8*, s32, s32);
 
 extern "C" void SpiritDrumsMidi_Start(u8*);
 extern "C" void fn_8021F338(void*, u8*);
-extern "C" void fn_8007E354(u8*, u32);
+extern "C" void BrainToss_BroadcastEvent(u8*, u32);
 extern "C" void fn_8009133C(u8*, s32);
 extern "C" void fn_800B170C(u8*);
 extern "C" void fn_8010BFB8(u8*, f32);
@@ -47,13 +47,13 @@ extern "C" void fn_80077210(u8* a3, u8* a4) { fn_8021F338(a3 + 0x24, a4); }
 
 // The next three start the same routine with a constant hash.
 // 0x8007E348
-extern "C" void fn_8007E348(u8* a3) { fn_8007E354(a3, 0x437B3D65u); }
+extern "C" void fn_8007E348(u8* a3) { BrainToss_BroadcastEvent(a3, 0x437B3D65u); }
 
 // 0x8007E920
-extern "C" void fn_8007E920(u8* a3) { fn_8007E354(a3, 0xC608C842u); }
+extern "C" void fn_8007E920(u8* a3) { BrainToss_BroadcastEvent(a3, 0xC608C842u); }
 
 // 0x8007E944
-extern "C" void fn_8007E944(u8* a3) { fn_8007E354(a3, 0x117741C3u); }
+extern "C" void fn_8007E944(u8* a3) { BrainToss_BroadcastEvent(a3, 0x117741C3u); }
 
 // 0x80090038
 extern "C" void fn_80090038(u8* a3) { fn_8009133C(a3, 0); }

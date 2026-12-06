@@ -5,7 +5,7 @@
 
 extern "C" {
 u32   RandomU32(void);                                   // 0x80143460
-void  fn_8018D370(const char* fmt, ...);                 // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                 // 0x8018D370 (debug log)
 u8*    fn_8019552C(u8* list, s32 index);                  // 0x8019552C (leaf)
 s32   fn_8019555C(u8* list);                             // 0x8019555C (leaf)
 void  UIKeyFrame_Interpolate(u8* out, u8* k0, u8* k1, f32* buf, f32 pos);  // 0x801AA218
@@ -170,7 +170,7 @@ s32 UIAnimTrack_Evaluate(u8* p, f32 pos) {
         }
         break;
     default:
-        fn_8018D370(lbl_80383850);
+        UIDebugLog(lbl_80383850);
         break;
     }
     return 0;

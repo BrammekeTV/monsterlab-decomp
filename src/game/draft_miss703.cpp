@@ -34,7 +34,7 @@ void fn_800CFDCC(u8* p, f32 x);
 void* fn_800CF71C(void);
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);
 void fn_801455E0(f32* out, u8* quat);
-void fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);
+void CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
 void fn_801F7240(u8* p, f32* v);
 s32  fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);
 void fn_801F59A4(u8* a3);
@@ -228,7 +228,7 @@ void fn_801AD050(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x18);
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x1C);
     u8* obj = *(u8**)(arg0 + 0x8);
-    fn_801ACD08(arg0, obj + 0xC, outBuf, *(f32*)(arg0 + 0x18), *(f32*)(arg0 + 0x14));
+    CollisionShape_BuildWorldTransform(arg0, obj + 0xC, outBuf, *(f32*)(arg0 + 0x18), *(f32*)(arg0 + 0x14));
     *(f32*)(arg0 + 0x14) = *(f32*)(outBuf + 0x24);
     r4 = *(u8**)(arg0 + 0x10);
     *(f32*)(arg0 + 0x18) = *(f32*)(outBuf + 0x28);

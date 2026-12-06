@@ -16,7 +16,7 @@ when nothing was recompiled and the exe is newer than the objects and the link i
 (incremental, shared between worktrees) is in tools/pc_link.py.
 
 Everything is built with /O2 (--noopt: /Od everywhere). The decompiled game code used to stay at /Od
-because some of it broke when optimised; tools/opt_bisect.py found them (3 callers of fn_8018D68C
+because some of it broke when optimised; tools/opt_bisect.py found them (3 callers of UIEngine_GetCursorPosImpl
 with a 2-float buffer for its 12 bytes, and generated leaf functions returning u8/u16 that callers
 read as int). CI cannot boot the game (no game data), so use tools/opt_bisect.py test ALL locally.
 """

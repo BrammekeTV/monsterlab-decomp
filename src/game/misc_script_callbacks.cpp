@@ -10,7 +10,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_80083C80(u8* p);         // 0x80083C80  brain head: go to the trap door (draft_miss53a.cpp)
+void BrainHead_GoToTrapDoorImpl(u8* p);         // 0x80083C80  brain head: go to the trap door (draft_miss53a.cpp)
 s32  fn_8008E290(u8* p);         // 0x8008E290  brazier symbol status (draft_miss53b.cpp)
 void Prop_RemoveAttachedProjectile(u8* p);         // 0x8006B974  remove the projectile attached to a prop (small_8006c.cpp)
 void fn_801B69F8(u8* p);         // 0x801B69F8  stop an entity's looping sound effect (draft_miss10.cpp)
@@ -27,7 +27,7 @@ static inline u8* ScriptObject(u32 a) { return (u8*)(uintptr_t)a; }
 
 // 0x80083D64
 void BrainHeadGoToTrapDoor(u32 a3) {
-    fn_80083C80(ScriptObject(a3));
+    BrainHead_GoToTrapDoorImpl(ScriptObject(a3));
 }
 
 // 0x8008E8C4

@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" f32 fn_80079190(void);
+extern "C" f32 Welding_GetQuality(void);
 
 // 0x80077CD8
 f32 WeldingQualityLevel(void) {
-    return (f32)(fn_80079190());
+    return (f32)(Welding_GetQuality());
 }

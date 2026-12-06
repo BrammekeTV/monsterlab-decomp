@@ -6,7 +6,7 @@
 #include "types.h"
 
 extern "C" {
-f32 fn_8007CFA4(u8* p);   // 0x8007CFA4
+f32 WeldingMeter_GetValue(u8* p);   // 0x8007CFA4
 f32 fn_8007CFAC(u8* p);   // 0x8007CFAC
 f32 fn_8007CFD8(u8* p);   // 0x8007CFD8
 f32 fn_800B1D90(u8* p);   // 0x800B1D90
@@ -204,7 +204,7 @@ extern "C" f32 InputStageRotateA_GetRate(u8* a3) {
 }
 
 // 0x8007CF94
-extern "C" f32 fn_8007CF94(u8* a3) {
+extern "C" f32 WeldingMeter_GetScaledValue(u8* a3) {
     return *(f32*)(a3 + 0x14) / lbl_805FD750;
 }
 
@@ -257,13 +257,13 @@ extern "C" void fn_801F0658(f32 f1) {
 
 // The wrappers below hand a field of their object on to a float getter.
 // 0x80079190
-extern "C" f32 fn_80079190(void) {
-    return fn_8007CF94(*(u8**)(*(u8**)lbl_805FB140 + 0x760));
+extern "C" f32 Welding_GetQuality(void) {
+    return WeldingMeter_GetScaledValue(*(u8**)(*(u8**)lbl_805FB140 + 0x760));
 }
 
 // 0x80079FBC
-extern "C" f32 fn_80079FBC(u8* a3) {
-    return fn_8007CFA4(*(u8**)(a3 + 0x760));
+extern "C" f32 Welding_GetMeter(u8* a3) {
+    return WeldingMeter_GetValue(*(u8**)(a3 + 0x760));
 }
 
 // 0x80079FC4

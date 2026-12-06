@@ -18,7 +18,7 @@ void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
 u8* fn_801B3308(void);                                            // 0x801B3308
 
-void fn_801B3310(u8* p, u8* q);                                   // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
 u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
 
@@ -468,7 +468,7 @@ u8* ScrubChallenge_Construct(u8* p) {
     *(f32*)(p + 0xA70) = 0.0f;
     *(f32*)(p + 0xA74) = 0.0f;
     lbl_805FAFA0 = 0x6E59E316;
-    fn_801B3310(fn_801B3308(), p + 0x90);
+    PtrListAddUnique(fn_801B3308(), p + 0x90);
     fn_80075264(p, 0x3DA);
     *(s32*)(p + 8) = 0x101C;
     *(s32*)(p + 0xC) = 0x101D;

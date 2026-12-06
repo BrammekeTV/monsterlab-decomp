@@ -6,7 +6,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" u8* fn_80080C5C(u8*);
+extern "C" u8* BrainToss_FindNearestMeatChunk(u8*);
 
 // 0x80084638
 u32 BrainHeadGetTrackedChunk(u32 a3) {
@@ -14,5 +14,5 @@ u32 BrainHeadGetTrackedChunk(u32 a3) {
     if (t0 == 0) {
         return (u32)(0);
     }
-    return (u32)(uintptr_t)(fn_80080C5C(t0));
+    return (u32)(uintptr_t)(BrainToss_FindNearestMeatChunk(t0));
 }

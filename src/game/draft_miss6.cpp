@@ -100,7 +100,7 @@ u8*    fn_8016A08C(const char* name);                            // 0x8016A08C (
 void   fn_8016964C(u8* mgr, u8* tex);                            // 0x8016964C
 s32    fn_801478C8(u8* table, s32 idx);                          // 0x801478C8
 void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
-void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (debug log)
+void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
 void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                           // 0x8019AA10
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
 u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
@@ -613,7 +613,7 @@ void ScreenSetsFlush(void* sets) {
 // Logs when there is no active screen set, no screen widgets or the widget has no grid (+0x144).
 void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
     if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return;
     }
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -629,7 +629,7 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
         } else {
             el = *(u8**)(set + count * 4 + 0x3C);
             if (el == NULL) {
-                fn_8018D370(lbl_80381868 + 0x170);
+                UIDebugLog(lbl_80381868 + 0x170);
                 el = NULL;
             }
         }

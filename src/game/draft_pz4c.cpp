@@ -15,7 +15,7 @@ s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 s32    TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
 void   fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (debug log)
-void   fn_8018D370(const char* fmt, ...);                       // 0x8018D370 (debug log)
+void   UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debug log)
 u8*     fn_8019552C(u8* list, s32 index);                        // 0x8019552C (returns slot address)
 s32    fn_8019555C(u8* list);                                   // 0x8019555C (element count)
 
@@ -486,7 +486,7 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         case 2: *(u8**)(node + 0x138) = lbl_80382F1C; break;
         case 3: *(u8**)(node + 0x138) = lbl_803836EC; break;
         case 4: UISlideshow_FixupVtables(node); break;
-        default: fn_8018D370("UIScreenSet - Fixup unknown UIGraphic type ...\n"); break;
+        default: UIDebugLog("UIScreenSet - Fixup unknown UIGraphic type ...\n"); break;
         }
         break;
     case 3: {

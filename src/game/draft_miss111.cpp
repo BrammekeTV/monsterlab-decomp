@@ -11,7 +11,7 @@ extern const char lbl_80382898[];        // 0x80382898 (log string)
 extern "C" {
 s32 PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 
-void fn_8018D370(const char* fmt, ...);                       // 0x8018D370 (debug log)
+void UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debug log)
 u8*  fn_8019552C(u8* a3, s32 a4);                              // 0x8019552C (leaf)
 s32 fn_8019555C(u8* a3);                                      // 0x8019555C (leaf)
 
@@ -46,7 +46,7 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
         *(s32*)(arg0 + 0x14C) = -1;
     }
     if (arg1 == NULL) {
-        fn_8018D370(lbl_803826A8);
+        UIDebugLog(lbl_803826A8);
         return;
     }
     if (*(u8*)(arg1 + 0x5) & 1) {
@@ -60,7 +60,7 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
         *(s32*)(arg0 + 0x14C) = PlaySoundAt(arg1, 0, NULL, 0);
         return;
     }
-    fn_8018D370(lbl_803826E8);
+    UIDebugLog(lbl_803826E8);
 }
 
 // 0x8019A9EC
@@ -85,7 +85,7 @@ s32 UISoundList_FindSound(u8* arg0, u32 arg1) {
         }
         i++;
     }
-    fn_8018D370(lbl_80382898, FormatHashString(arg1));
+    UIDebugLog(lbl_80382898, FormatHashString(arg1));
     return -1;
 }
 

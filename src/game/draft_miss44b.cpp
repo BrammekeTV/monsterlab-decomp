@@ -7,7 +7,7 @@ extern "C" {
 void*       ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
 
 void        fn_8018D2B8(const char* fmt, ...);              // 0x8018D2B8 (debug log)
-void        fn_8018D370(const char* fmt, ...);              // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);              // 0x8018D370 (debug log)
 
 u32         UIActivationGrid_GetIndex(u8* a3);                            // 0x8019A9D4
 void        UIActivationGrid_SetIndex(u8* sub, s32 index);                // 0x8019A9EC
@@ -43,7 +43,7 @@ s32 UIActivationGrid_GetCurrentIndex(void) {
     u8* set;
     u8* el;
     if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return -1;
     }
     set = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -58,7 +58,7 @@ s32 UIActivationGrid_GetCurrentIndex(void) {
         } else {
             el = *(u8**)(set + idx * 4 + 0x3C);
             if (el == NULL) {
-                fn_8018D370(lbl_80381868 + 0x170);
+                UIDebugLog(lbl_80381868 + 0x170);
             }
         }
     }
@@ -80,7 +80,7 @@ void UIActivationGrid_SetCurrentIndex(s32 a0) {
     u8* set;
     u8* el;
     if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        fn_8018D370(lbl_80381868 + 0x1B8);
+        UIDebugLog(lbl_80381868 + 0x1B8);
         return;
     }
     set = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -95,7 +95,7 @@ void UIActivationGrid_SetCurrentIndex(s32 a0) {
         } else {
             el = *(u8**)(set + idx * 4 + 0x3C);
             if (el == NULL) {
-                fn_8018D370(lbl_80381868 + 0x170);
+                UIDebugLog(lbl_80381868 + 0x170);
             }
         }
     }

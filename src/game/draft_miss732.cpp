@@ -14,7 +14,7 @@ extern "C" {
 
 void ExperimentBase_Reset(u8* p);                                          // 0x80070460
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                            // 0x800712BC
-void fn_8007E354(u8* p, u32 hash);
+void BrainToss_BroadcastEvent(u8* p, u32 hash);
 void AimMinigame_Update(u8* g);
 s32 RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
 void fn_8008C8E4(u8* a, s32 b);
@@ -39,9 +39,9 @@ extern "C" {
 // Aim-minigame setup: places the target entity (arg0+0x29C) at a world-state record xy
 // position offset by the (cos/sin-blended) aim vector times a scale, flags it dirty, then runs
 // AimMinigame_Update.
-void fn_8007E0DC(u8* arg0) {
+void BrainToss_Reset(u8* arg0) {
     ExperimentBase_Reset(arg0);
-    fn_8007E354(arg0, 0xCA90298Eu);
+    BrainToss_BroadcastEvent(arg0, 0xCA90298Eu);
     f32 f324 = *(f32*)(arg0 + 0x324);
     ExperimentHudSetCountdown(arg0, (s32)f324, f324 <= 10.0f);
     f32 scale = lbl_803464E4[1] * *(f32*)(arg0 + 0xB4);

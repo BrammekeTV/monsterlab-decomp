@@ -24,8 +24,8 @@ void fn_800712B8(void);                                    // 0x800712B8
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x800712BC
 void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            // 0x800715B8
 void fn_80071838(u8* arg0, u32 arg1);                      // 0x80071838
-u8* fn_80078BB0(void);                                     // 0x80078BB0 (returns a pointer; leaf has s32)
-f32 fn_8007C138(u8* a3);                                   // 0x8007C138
+u8* WeldingGet(void);                                     // 0x80078BB0 (returns a pointer; leaf has s32)
+f32 WeldingGun_GetHeat(u8* a3);                                   // 0x8007C138
 void fn_8009E2AC(u8* arg0, s32 arg1);                      // 0x8009E2AC
 void fn_800A9B9C(u8* self, f32 dt);                        // 0x800A9B9C
 void fn_800AA094(u8* self, f32 dt);                        // 0x800AA094
@@ -83,7 +83,7 @@ extern "C" {
 // 0x8007D004
 // Tallies the cells of a grid (two flag nibbles per byte, clearing the counted bits with 0xDD),
 // then moves the meter at +0x14 by the weighted counts and clamps it to 0..100.
-void fn_8007D004(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
+void WeldingMeter_TallyCells(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
     s32 sp8;
     if (arg3 == 0) return;
 
@@ -143,14 +143,14 @@ void fn_8007D004(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
 // 0x8007D2C8
 // Experiment screen: when the current screen set is UI_MSA_Experiments, lights the first N element
 // widgets (N = 0..5 from the meter value) with the meter colour and hides the rest.
-void fn_8007D2C8(u8* arg0) {
+void Welding_UpdateMeterHud(u8* arg0) {
     u32 hashes[5];
     void* sets = ScreenSetsCurrent(gScreenSets);
     if (*(u32*)sets != 0xF611F736u) return;  // UI_MSA_Experiments
 
     f32 pct = *(f32*)(arg0 + 0x14) / lbl_805FD750;
-    fn_80070FAC(fn_80078BB0(), pct);
-    s32 n = (s32)(lbl_805FD76C * fn_8007C138(*(u8**)(fn_80078BB0() + 0x75C)));
+    fn_80070FAC(WeldingGet(), pct);
+    s32 n = (s32)(lbl_805FD76C * WeldingGun_GetHeat(*(u8**)(WeldingGet() + 0x75C)));
     if (n > 5) n = 5;
     *(s32*)(arg0 + 0x20) = n;
 

@@ -21,12 +21,12 @@ void  SpiritDrumsMidi_Update(u8* p, f32 v);                                     
 u8*   fn_800D8F70(u8* a3, u8* a4);                                      // 0x800D8F70
 void  fn_800D9180(u8* a3, f32 f1);                                      // 0x800D9180
 s32   fn_8007B318(u8* a3);                                              // 0x8007B318
-void  fn_8007B320(u8* a3, u8* a4);                                      // 0x8007B320
+void  WeldingGun_PlaceAtAim(u8* a3, u8* a4);                                      // 0x8007B320
 void  fn_8007BED8(u8* a3);                                              // 0x8007BED8
 s32   fn_8007C11C(u8* a3);                                              // 0x8007C11C
-f32   fn_8007C138(u8* a3);                                              // 0x8007C138
-void  fn_80079CBC(u8* chr);                                             // 0x80079CBC
-void  fn_80079C78(u8* a);                                               // 0x80079C78 (a is overwritten before use)
+f32   WeldingGun_GetHeat(u8* a3);                                              // 0x8007C138
+void  Welding_UpdateGunWeld(u8* chr);                                             // 0x80079CBC
+void  Welding_UpdateGunPos(u8* a);                                               // 0x80079C78 (a is overwritten before use)
 }
 
 extern u8  lbl_803C5740[];         // experiment sound table (16-byte entries, handle at +0xC)
@@ -165,19 +165,19 @@ void SpiritDrumsMidi_StopSounds(u8* p) {
 }
 
 // 0x80077B50
-// Welding gun off: runs fn_80079C78 on the entity, then sets the state at +0x290 to 3.
+// Welding gun off: runs Welding_UpdateGunPos on the entity, then sets the state at +0x290 to 3.
 void WeldingGunOffUpdate(ScriptCtx* a0) {
     u8* chr = *(u8**)((u8*)a0 + 0x10);
-    fn_80079C78(chr);
+    Welding_UpdateGunPos(chr);
     *(s32*)(chr + 0x290) = 3;
 }
 
 // 0x80077B88
-// Welding gun on: runs fn_80079C78 and then fn_80079CBC on the entity.
+// Welding gun on: runs Welding_UpdateGunPos and then Welding_UpdateGunWeld on the entity.
 void WeldingGunOnUpdate(ScriptCtx* a0) {
     u8* chr = *(u8**)((u8*)a0 + 0x10);
-    fn_80079C78(chr);
-    fn_80079CBC(chr);
+    Welding_UpdateGunPos(chr);
+    Welding_UpdateGunWeld(chr);
 }
 
 // 0x80077BF4
@@ -189,10 +189,10 @@ s32 WeldingOverTrench(ScriptCtx* a0) {
 }
 
 // 0x80077C50
-// True when the weld quality (fn_8007C138) is at least lbl_805FD680.
+// True when the weld quality (WeldingGun_GetHeat) is at least lbl_805FD680.
 s32 WeldingBadWeld(ScriptCtx* a0) {
     u8* chr = *(u8**)((u8*)a0 + 0x10);
-    f32 q = fn_8007C138(chr);
+    f32 q = WeldingGun_GetHeat(chr);
     return q >= lbl_805FD680;
 }
 
@@ -211,21 +211,21 @@ s32 WeldingShakeThresholdBeaten(ScriptCtx* a0) {
 
 // 0x80079C78
 // Looks up the object at +0x758 and +0x75C of the global block at lbl_805FB140 and forwards
-// both to fn_800D8F70 and fn_8007B320 with a scratch buffer.
-void fn_80079C78(u8* a) {
+// both to fn_800D8F70 and WeldingGun_PlaceAtAim with a scratch buffer.
+void Welding_UpdateGunPos(u8* a) {
     (void)a;
     u8 tmp[0x10];
     u8* obj = *(u8**)lbl_805FB140;
     if (obj != NULL) {
         fn_800D8F70(*(u8**)(obj + 0x758), tmp);
-        fn_8007B320(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), tmp);
+        WeldingGun_PlaceAtAim(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), tmp);
     }
 }
 
 // 0x80079D40
 // Sets the rate at +0x758 to 1.0 via fn_800D9180, sends event 0xCA90298E to the object at
 // +0x75C, then calls fn_8007BED8 on it.
-void fn_80079D40(u8* p) {
+void Welding_Reset(u8* p) {
     ExperimentBase_Reset(p);
     fn_800D9180(*(u8**)(p + 0x758), lbl_805FD68C);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0xCA90298Eu, 0, 0, 1, 0);

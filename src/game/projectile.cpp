@@ -15,7 +15,7 @@ void fn_8018A948(u8* obj, f32 t);
 
 f32  fn_8018BE30(void* obj, f32 a);
 
-void fn_8018C3D0(void*);
+void AnimPlayerRestart(void*);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0 (really returns BOOL: tail call to SpawnEffectAtPos)
 
@@ -275,7 +275,7 @@ extern "C" {
 // 0x800653F4
 // Starts animation `idx` of the projectile's anim def table on its render object (creating the
 // render handle at +0xA0 on first use). `playing` selects the running/stopped flag state; `restart`
-// additionally clears bit 0x10 of the handle flags and kicks fn_8018C3D0.
+// additionally clears bit 0x10 of the handle flags and kicks AnimPlayerRestart.
 void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
     u8* defs = *(u8**)(*(u8**)(p + 0x9c) + 0x48);
     void* hasRender = (*(void*(**)(u8*))(*(u8**)p + 0xc))(p);
@@ -321,7 +321,7 @@ void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
     if (restart != 0) {
         u8* h = *(u8**)(p + 0xa0);
         *(u32*)(h + 0xf0) &= ~0x10u;
-        fn_8018C3D0(*(u8**)(p + 0xa0));
+        AnimPlayerRestart(*(u8**)(p + 0xa0));
     }
 }
 
@@ -351,7 +351,7 @@ void Projectile_UpdateNode(u8* arg0, f32 dt) {
         *(f32*)(n + 0x0) = *(f32*)(arg0 + 0xC8);
         *(f32*)(n + 0x4) = *(f32*)(arg0 + 0xCC);
         *(f32*)(n + 0x8) = *(f32*)(arg0 + 0xD0);
-        fn_8018C3D0(*(void**)(arg0 + 0xA0));
+        AnimPlayerRestart(*(void**)(arg0 + 0xA0));
     } else {
         MoveNodeByActorVelocity(arg0, *(u8**)(arg0 + 0x4), actor);
     }

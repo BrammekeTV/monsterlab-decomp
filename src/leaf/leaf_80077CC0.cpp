@@ -6,10 +6,10 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" u32 fn_8007C124(u8*);
+extern "C" u32 WeldingGun_ShookThisFrame(u8*);
 
 // 0x80077CC0
 s32 WeldingShakeThisFrame(ScriptCtx* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 16);
-    return (s32)(fn_8007C124(t0));
+    return (s32)(WeldingGun_ShookThisFrame(t0));
 }

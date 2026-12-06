@@ -21,9 +21,9 @@ void   fn_8001D718(u8* mgr, s32 index, u8* slot);                               
 void   CharacterDamageAllParts(void* mon, s32 kind);                                                       // 0x8004DE74
 
 s32    fn_80062C38(u8* a);                                                                     // 0x80062C38
-void   fn_8013E2DC(void);                                                                      // 0x8013E2DC
+void   Matchup_FreeMonsterEntries(void);                                                                      // 0x8013E2DC
 void   fn_8018A948(u8* obj, f32 t);                                                            // 0x8018A948
-void   fn_8018C3D0(void* p);                                                                   // 0x8018C3D0
+void   AnimPlayerRestart(void* p);                                                                   // 0x8018C3D0
 
 void*  fn_801B7198(void* anim, s32 a);                                                         // 0x801B7198
 
@@ -82,7 +82,7 @@ void fn_800E4E80(u8* obj, s32 clip) {
     *(u32*)(c + 0xC) |= 0x10000;
     (*(ObjIntFn*)(*(u8**)anim + 0x80))(anim, clip);
     u8* inst = (*(GetObjFn*)(*(u8**)anim + 0x10))(anim);
-    fn_8018C3D0(inst);
+    AnimPlayerRestart(inst);
     fn_8018A948(inst, lbl_805FEA54);
     u8* link = *(u8**)(obj + 0x78);
     if (link != NULL) {
@@ -202,7 +202,7 @@ void CloseBooks(void) {
 
 // 0x80140404
 void CleanupMonsters(void) {
-    fn_8013E2DC();
+    Matchup_FreeMonsterEntries();
 }
 
 }  // extern "C"

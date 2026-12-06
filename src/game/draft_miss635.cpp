@@ -144,7 +144,7 @@ u8* fn_8010B5A0(u8* arg0, u8* arg1) {
 // whose slot is inside the settings object-count range and whose record state is 6. Keeps the
 // nearest hit (fraction below 1.1) in arg3 and returns 1 when something was hit. arg0 and arg4
 // are not used by the asm; arg5 selects the second shape query.
-s32 fn_80139140(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s32 arg5) {
+s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s32 arg5) {
     u8 hit[0x50];
     s32 found = 0;
     f32 z = lbl_805FEF6C;
@@ -234,7 +234,7 @@ s32 fn_80139140(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s32 arg5) 
 // (+0x10) has a bone cache the bone matrix (looked up once by the hash at +0x30 and cached at +0x34)
 // is applied to arg1 and composed with the owner's matrix; otherwise a transform from the owner's
 // position plus the rotated offset is built. The two float arguments are not used by the asm.
-void fn_801ACD08(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
+void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
     u8 m1E0[0x30];
     u8 m1B0[0x30];
     u8 m180[0x30];
