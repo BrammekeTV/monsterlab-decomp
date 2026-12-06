@@ -715,3 +715,26 @@ s32 fn_8020B548(u8* pa, u8* pb) {
     return 0;
 }
 }
+
+// The next four hand the audio system object (gAudio) to an audio routine.
+extern "C" void fn_801FF500(u8*);
+extern "C" void fn_801FFC50(u8*, s32);
+extern "C" void fn_802014D4(u8*, s32);
+extern "C" void fn_801FCFB4(u8*);
+extern u8 lbl_805FBBA0[];
+
+// 0x8020A680
+extern "C" void fn_8020A680(void) { fn_801FF500(gAudio); }
+
+// 0x8020B068
+extern "C" void fn_8020B068(s32 a3) { fn_801FFC50(gAudio, a3); }
+
+// 0x8020B1D4
+extern "C" void fn_8020B1D4(s32 a3, s32 a4) { fn_802014D4(gAudio, a4); }
+
+// Stores its argument in the cell lbl_805FBBA0 and then runs fn_801FCFB4 on the audio object.
+// 0x80208CF0
+extern "C" void fn_80208CF0(s32 a3) {
+    *(s32*)lbl_805FBBA0 = a3;
+    fn_801FCFB4(gAudio);
+}
