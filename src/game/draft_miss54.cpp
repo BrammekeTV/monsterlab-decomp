@@ -467,7 +467,7 @@ void fn_8007BCCC(u8* arg0, u8* arg1, f32 dt) {
 // 0x8007C140
 // Fills the shared parameter table lbl_8040D500 (three 4-float rows at +0x60/+0x70/+0x80 and
 // two scalars) with preset A.
-void fn_8007C140(void) {
+void fn_8007C140(u8*) {
     u8* t;
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347450[0];
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347450[1];
@@ -487,7 +487,7 @@ void fn_8007C140(void) {
 
 // 0x8007C278
 // Same as fn_8007C140 with preset B.
-void fn_8007C278(void) {
+void fn_8007C278(u8*) {
     u8* t;
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347474[0];
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347474[1];
