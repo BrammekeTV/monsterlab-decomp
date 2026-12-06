@@ -105,7 +105,7 @@ u8*   SaveGetCurrentMonster(u8* s);
 s32   SysSprintf(char* buf, const char* fmt, ...);          // 0x80142EFC
 void  fn_8001F6A4(u8* t);                                   // 0x8001F6A4
 s32   fn_801138F8(void);                                    // 0x801138F8
-s32   fn_8013E454(u8* mon, u8* save);                       // 0x8013E454
+void  fn_8013E454(u8* mon);                                  // 0x8013E454
 u8    PartGetTier(const PartInstance* p);
 s8    PartGetQuality(const PartInstance* p);
 
@@ -669,7 +669,7 @@ void TransmitMonster(void) {
     s32 idx = fn_801138F8();
     lbl_805F90A0 = idx;
     u8* mon = *(u8**)(lbl_805FBBE0 + 0xA30 + idx * 4);
-    fn_8013E454(mon, lbl_805FBBE0);
+    fn_8013E454(mon);
     *(u8**)(lbl_805FBBE0 + 0x114) = mon;
     for (s32 i = 0; i < 5; i++) {
         u8* part = *(u8**)(mon + 4 + i * 4);
