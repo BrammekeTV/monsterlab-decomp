@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "23:49",
+   "text": "48 more of the game's small script routines are decompiled (round 32)."
+  },
+  {
+   "date": "2026-12-06",
    "time": "23:42",
    "text": "56 more of the game's small script lookups are decompiled (round 31), and 37 routines of the astral rift experiment (the avatar, obstacles, pickups and follow camera) now have proper names."
   },
