@@ -110,7 +110,7 @@ u8* fn_800A526C(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
 // 0x80118858
 // Looks up the ingredient icon texture for a record: kind 0 uses the table at db+0x4F00 (0x10-byte
 // entries), kind 1 the table at db+0x5328 (0x18-byte entries). Falls back to the placeholder icon.
-void* fn_80118858(s32* arg0) {
+void* IngredientRecordLoadIcon(s32* arg0) {
     char buf[0x100];
     u8* rec;
     void* tex;
@@ -141,7 +141,7 @@ void* fn_80118858(s32* arg0) {
 // 0x8011AE30
 // Looks up the part model "ui/msa_parts/<animkey>[_h]" (highlight variant when arg1 != 0),
 // falling back to "ui/msa_parts/placeholder".
-void* fn_8011AE30(PartDef* arg0, s32 arg1) {
+void* PartLoadIconModel(PartDef* arg0, s32 arg1) {
     char key[0x100];
     char path[0x100];
     void* r;

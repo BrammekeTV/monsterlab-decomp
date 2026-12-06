@@ -10,7 +10,7 @@ extern u8 lbl_803E6B34[];
 extern "C" void fn_8011A04C(void);
 
 // 0x80119AE0
-extern "C" void fn_80119AE0(void) {
+extern "C" void IngredientSelection_ClearPicks(void) {
     *(u32*)((u8*)&lbl_803E6B28 + 4) = (u32)((u32)(-1));
     *(u32*)((u8*)&lbl_803E6B34 + 4) = (u32)((u32)(-1));
     fn_8011A04C();

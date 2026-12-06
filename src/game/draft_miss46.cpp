@@ -38,12 +38,12 @@ s32 fn_80120444(s32 a3);  // 0x80120444
 s32 fn_80120474(s32 a3);  // 0x80120474
 s32 fn_801204A4(s32 a3);  // 0x801204A4
 s32 fn_801204D4(s32 a3);  // 0x801204D4
-s32 fn_8011BE84(u8* a3);  // 0x8011BE84
-s32 fn_8011BEB0(u8* a3);  // 0x8011BEB0
-s32 fn_8011BEDC(u8* a3);  // 0x8011BEDC
-s32 fn_8011BF08(u8* a3);  // 0x8011BF08
+s32 PartsBook_CurrentKeyIngredientImage(u8* a3);  // 0x8011BE84
+s32 PartsBook_CurrentKeyIngredientName(u8* a3);  // 0x8011BEB0
+s32 PartsBook_CurrentSecondaryIngredientImage(u8* a3);  // 0x8011BEDC
+s32 PartsBook_CurrentSecondaryIngredientName(u8* a3);  // 0x8011BF08
 u32 fn_801203F0(s32 a3);  // 0x801203F0
-s32 fn_8011BE4C(u8* p);   // 0x8011BE4C
+s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
 extern u8* lbl_805FB248;
 u8* fn_801E7424(u8* base, u16* id);      // 0x801E7424
 BOOL fn_801E7460(u8* base, u16* id);     // 0x801E7460
@@ -395,7 +395,7 @@ ScriptValue Recipes_GetKeyIngredientImage(void) {
     st = lbl_805FB248;
     if (RecipePageActive(st, 0, 0x9E14654Eu)) {
         s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)fn_8011BE84((u8*)(intptr_t)r);
+        if (r != 0) return (ScriptValue)PartsBook_CurrentKeyIngredientImage((u8*)(intptr_t)r);
         return 0;
     }
     return 0;
@@ -411,7 +411,7 @@ ScriptValue Recipes_GetKeyIngredientName(void) {
     st = lbl_805FB248;
     if (RecipePageActive(st, 0, 0x9E14654Eu)) {
         s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)fn_8011BEB0((u8*)(intptr_t)r);
+        if (r != 0) return (ScriptValue)PartsBook_CurrentKeyIngredientName((u8*)(intptr_t)r);
         return 0;
     }
     return 0;
@@ -427,7 +427,7 @@ ScriptValue Recipes_GetSecondaryIngredientImage(void) {
     st = lbl_805FB248;
     if (RecipePageActive(st, 0, 0x9E14654Eu)) {
         s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)fn_8011BEDC((u8*)(intptr_t)r);
+        if (r != 0) return (ScriptValue)PartsBook_CurrentSecondaryIngredientImage((u8*)(intptr_t)r);
         return 0;
     }
     return 0;
@@ -443,7 +443,7 @@ ScriptValue Recipes_GetSecondaryIngredientName(void) {
     st = lbl_805FB248;
     if (RecipePageActive(st, 0, 0x9E14654Eu)) {
         s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)fn_8011BF08((u8*)(intptr_t)r);
+        if (r != 0) return (ScriptValue)PartsBook_CurrentSecondaryIngredientName((u8*)(intptr_t)r);
         return 0;
     }
     return 0;
@@ -459,7 +459,7 @@ s32 Recipes_HasSecondaryIngredient(void) {
     st = lbl_805FB248;
     if (RecipePageActive(st, 0, 0x9E14654Eu)) {
         s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return fn_8011BE4C((u8*)(intptr_t)r);
+        if (r != 0) return PartsBook_CurrentHasSecondaryIngredient((u8*)(intptr_t)r);
         return 0;
     }
     return 0;

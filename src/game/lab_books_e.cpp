@@ -160,7 +160,7 @@ const char* fn_80118F44(u8* p) {
 // 0x80119798
 // Selects the entry p: records it in lbl_805F8F20, resets both list records (index -1, kind 0 /
 // 1), sets the two flag bytes, refreshes the list and tells the lab about the new selection.
-void fn_80119798(u8* p) {
+void IngredientSelection_Start(u8* p) {
     *(void**)lbl_805F8F20 = p;
     *(s32*)(lbl_803E6B28 + 0x4) = -1;
     *(s32*)(lbl_803E6B28 + 0x0) = 0;
@@ -174,7 +174,7 @@ void fn_80119798(u8* p) {
 
 // 0x80119BA8
 // Clears the selected-entry pointer and both list indices, then notifies the lab (-1 index).
-void fn_80119BA8(void) {
+void IngredientSelection_Cancel(void) {
     *(void**)lbl_805F8F20 = (void*)(intptr_t)-1;
     *(s32*)(lbl_803E6B28 + 0x4) = -1;
     *(s32*)(lbl_803E6B34 + 0x4) = -1;
@@ -184,14 +184,14 @@ void fn_80119BA8(void) {
 
 // 0x80119BFC
 // Takes one of each list record's material from the save block inventory (lbl_805FBBE0 + 0xA30).
-void fn_80119BFC(void) {
+void IngredientSelection_Confirm(void) {
     LabTakeMaterial(*(u8**)lbl_805FBBE0 + 0xa30, *(s32*)(lbl_803E6B28 + 0x4), *(s32*)(lbl_803E6B28 + 0x0), 1);
     LabTakeMaterial(*(u8**)lbl_805FBBE0 + 0xa30, *(s32*)(lbl_803E6B34 + 0x4), *(s32*)(lbl_803E6B34 + 0x0), 1);
 }
 
 // 0x8011A524
 // Releases the child currently selected by index +0x18 (its vfunc 0x10), then clears the index.
-void fn_8011A524(u8* p) {
+void LabBookSetA_CloseCurrent(u8* p) {
     s32 idx = *(s32*)(p + 0x18);
     if (idx != -1) {
         u8* child = *(u8**)(p + 0x8 + idx * 4);
@@ -203,7 +203,7 @@ void fn_8011A524(u8* p) {
 // 0x8011A584
 // Maps a list hash to its index: Creatures 0, Ingredients 1, the 0xEBD0DA39 hash 2, Parts 3;
 // anything else is -1. The first argument is unused (r3 is ignored by the original).
-s32 fn_8011A584(u8* unused, s32 hash) {
+s32 LabBookSetA_PageIndexFromHash(u8* unused, s32 hash) {
     (void)unused;
     if (hash == (s32)kHashCreatures) return 0;
     if (hash >= (s32)kHashCreatures) {

@@ -23,10 +23,10 @@ extern u8 lbl_80360168[];                   // 0x80360168 (vtable)
 void  TextureRelease(void* tex);                                      // 0x80184028
 s32   PartPower(s32 defIndex, s32 tier);                              // 0x8021B650
 s32   fn_80109A0C(s32 id);                                            // 0x80109A0C
-void* fn_8011ED38(s32 id);                                            // 0x8011ED38
+void* QuestLoadIcon(s32 id);                                            // 0x8011ED38
 void* PartFormatBadgeIconName(s32 index);                                         // 0x8011CC5C
-void* fn_80118858(s32* args);                                         // 0x80118858
-void* fn_8011AE30(PartDef* def, s32 a);                               // 0x8011AE30
+void* IngredientRecordLoadIcon(s32* args);                                         // 0x80118858
+void* PartLoadIconModel(PartDef* def, s32 a);                               // 0x8011AE30
 void  UIImage_SetTexture(u32 hash, void* tex);                        // 0x80191B68
 void  UIText_SetString_TextID(u32 hash, s32 textId);                  // 0x80190B8C
 void  UIText_SetString(u32 hash, const char* text);                   // 0x80190E48
@@ -126,7 +126,7 @@ void fn_800E6CD0(u8* p) {
         case 1: {
             u8* row = *(u8**)(data + 0x63c8) + idx * 16;
             titleId = 0xb70;
-            icon = fn_8011ED38(*(s8*)(icons + 0x8c));
+            icon = QuestLoadIcon(*(s8*)(icons + 0x8c));
             descId = TextIdFromHash(*(u32*)(row + 4));
             break;
         }
@@ -138,7 +138,7 @@ void fn_800E6CD0(u8* p) {
             u32 h = 0;
             if (*(s32*)(gSaveSystem + 0x8e8) > 0) h = *(u32*)(gSaveSystem + 0x750);
             descId = TextIdFromHash(h);
-            icon = fn_8011ED38(*(s8*)(icons + k * 8 + 4));
+            icon = QuestLoadIcon(*(s8*)(icons + k * 8 + 4));
             break;
         }
         case 2: {
@@ -148,7 +148,7 @@ void fn_800E6CD0(u8* p) {
             s32 k = 0;
             if (*(s32*)(gSaveSystem + 0x8e8) > 0) k = *(s32*)(gSaveSystem + 0x754);
             if (k == 0) k = 0x14;
-            icon = fn_8011ED38(*(s8*)(icons + k * 8 + 4));
+            icon = QuestLoadIcon(*(s8*)(icons + k * 8 + 4));
             break;
         }
         case 4: {
@@ -160,7 +160,7 @@ void fn_800E6CD0(u8* p) {
         }
         case 3: {
             titleId = 0xb73;
-            icon = fn_8011ED38(*(s8*)(icons + 0xac));
+            icon = QuestLoadIcon(*(s8*)(icons + 0xac));
             number = 0;
             if (*(s32*)(gSaveSystem + 0x8e8) > 0) number = *(s32*)(gSaveSystem + 0x74c);
             break;
@@ -169,7 +169,7 @@ void fn_800E6CD0(u8* p) {
             u8* row = *(u8**)(data + 0x4f00) + idx * 16;
             titleId = 0xb6f;
             s32 args[3] = {0, idx, 0};
-            icon = fn_80118858(args);
+            icon = IngredientRecordLoadIcon(args);
             descId = TextIdFromHash(*(u32*)(row + 4));
             break;
         }
@@ -177,7 +177,7 @@ void fn_800E6CD0(u8* p) {
             u8* row = *(u8**)(data + 0x5328) + idx * 0x18;
             titleId = 0xb77;
             s32 args[3] = {1, idx, 0};
-            icon = fn_80118858(args);
+            icon = IngredientRecordLoadIcon(args);
             descId = TextIdFromHash(*(u32*)(row + 4));
             break;
         }
@@ -190,7 +190,7 @@ void fn_800E6CD0(u8* p) {
             s32 tier = 0;
             if (*(s32*)(gSaveSystem + 0x8e8) > 0) tier = *(s32*)(gSaveSystem + 0x74c);
             s32 power = PartPower(defIdx, tier);
-            icon = fn_8011ED38(*(s8*)(icons + 0xf4));
+            icon = QuestLoadIcon(*(s8*)(icons + 0xf4));
             switch (tier) {
             case 1: titleId = TextIdFromHash(def.tierName[0]); break;
             case 2: titleId = TextIdFromHash(def.tierName[1]); break;
@@ -206,7 +206,7 @@ void fn_800E6CD0(u8* p) {
             titleId = 0xb72;
             PartDef def;
             PartDbGetDef(&def, gGameDb, idx);
-            icon = fn_8011AE30(&def, 0);
+            icon = PartLoadIconModel(&def, 0);
             s32 tier = 0;
             if (*(s32*)(gSaveSystem + 0x8e8) > 0) tier = *(s32*)(gSaveSystem + 0x74c);
             switch (tier) {
@@ -222,7 +222,7 @@ void fn_800E6CD0(u8* p) {
             u8* row = *(u8**)(data + 0x67f0) + idx * 16;
             s32 k = *(s32*)(row + 0xc);
             titleId = 0xb74;
-            icon = fn_8011ED38(*(s8*)(icons + k * 8 + 4));
+            icon = QuestLoadIcon(*(s8*)(icons + k * 8 + 4));
             descId = TextIdFromHash(*(u32*)(row + 4));
             break;
         }

@@ -6,7 +6,7 @@
 // 0x80118C24
 // Returns entry [index] of the table at +0xD5C, where index is the value at +0x2C; 0 when the index is
 // negative or not below the count at +0x34.
-extern "C" s32 fn_80118C24(u8* a3) {
+extern "C" s32 IngredientsBook_GetSelectedCount(u8* a3) {
     s32 index = *(s32*)(a3 + 0x2C);
     if (index >= 0 && index < *(s32*)(a3 + 0x34)) {
         return *(s32*)(a3 + 0xD5C + index * 4);
@@ -28,7 +28,7 @@ extern "C" s32 fn_801196A8(u8* a3) {
 // 0x8011BE84
 // Returns the value at +0x10 of the record in slot [index] of the pointer table at +0x25A8, where index is
 // the value at +0x259C; 0 when the index is not below the count at +0x2CA8.
-extern "C" s32 fn_8011BE84(u8* a3) {
+extern "C" s32 PartsBook_CurrentKeyIngredientImage(u8* a3) {
     s32 index = *(s32*)(a3 + 0x259C);
     if (index < *(s32*)(a3 + 0x2CA8)) {
         u8* record = *(u8**)(a3 + 0x25A8 + index * 4);
@@ -38,8 +38,8 @@ extern "C" s32 fn_8011BE84(u8* a3) {
 }
 
 // 0x8011BEB0
-// Like fn_8011BE84, but returns the value at +0x18 of the record.
-extern "C" s32 fn_8011BEB0(u8* a3) {
+// Like PartsBook_CurrentKeyIngredientImage, but returns the value at +0x18 of the record.
+extern "C" s32 PartsBook_CurrentKeyIngredientName(u8* a3) {
     s32 index = *(s32*)(a3 + 0x259C);
     if (index < *(s32*)(a3 + 0x2CA8)) {
         u8* record = *(u8**)(a3 + 0x25A8 + index * 4);
@@ -49,8 +49,8 @@ extern "C" s32 fn_8011BEB0(u8* a3) {
 }
 
 // 0x8011BEDC
-// Like fn_8011BE84, but returns the value at +0x1C of the record.
-extern "C" s32 fn_8011BEDC(u8* a3) {
+// Like PartsBook_CurrentKeyIngredientImage, but returns the value at +0x1C of the record.
+extern "C" s32 PartsBook_CurrentSecondaryIngredientImage(u8* a3) {
     s32 index = *(s32*)(a3 + 0x259C);
     if (index < *(s32*)(a3 + 0x2CA8)) {
         u8* record = *(u8**)(a3 + 0x25A8 + index * 4);
@@ -60,8 +60,8 @@ extern "C" s32 fn_8011BEDC(u8* a3) {
 }
 
 // 0x8011BF08
-// Like fn_8011BE84, but returns the value at +0x24 of the record.
-extern "C" s32 fn_8011BF08(u8* a3) {
+// Like PartsBook_CurrentKeyIngredientImage, but returns the value at +0x24 of the record.
+extern "C" s32 PartsBook_CurrentSecondaryIngredientName(u8* a3) {
     s32 index = *(s32*)(a3 + 0x259C);
     if (index < *(s32*)(a3 + 0x2CA8)) {
         u8* record = *(u8**)(a3 + 0x25A8 + index * 4);

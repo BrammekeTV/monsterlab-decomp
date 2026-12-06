@@ -8,7 +8,7 @@
 extern u8 lbl_805FB291[];
 
 // 0x8011A034
-extern "C" u32 fn_8011A034(void) {
+extern "C" u32 IngredientSelection_IsErrorTransition(void) {
     u8 t0 = *(u8*)((u8*)&lbl_805FB291);
     return (u32)(t0);
 }

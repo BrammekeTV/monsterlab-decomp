@@ -20,11 +20,11 @@ s32 fn_800EF70C(u8* arg0);                                            // 0x800EF
 void    fn_801B6878(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
 void fn_801B72A0(void* anim, void* child);                         // 0x801B72A0
 void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-u32  fn_8011EFE0(u8* obj, s32 idx);                                // 0x8011EFE0
-s32  fn_8011EFFC(u8* obj, s32 idx);                                // 0x8011EFFC
-s32  fn_8011F080(u8* obj, s32 idx);                                // 0x8011F080
-void* fn_8011F104(u8* obj, s32 idx);                               // 0x8011F104
-void* fn_8011F1E0(u8* obj, s32 idx);                               // 0x8011F1E0
+u32  QuestLogBook_HasSubQuest(u8* obj, s32 idx);                                // 0x8011EFE0
+s32  QuestLogBook_IsComplete(u8* obj, s32 idx);                                // 0x8011EFFC
+s32  QuestLogBook_HasCounter(u8* obj, s32 idx);                                // 0x8011F080
+void* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
+void* QuestLogBook_GetSubQuestDescription(u8* obj, s32 idx);                               // 0x8011F1E0
 void* fn_8012029C(u8* obj, s32 idx);                               // 0x8012029C
 void fn_80120534(u8* obj, s32 idx);                                // 0x80120534
 void* memset(void* p, int c, unsigned long n);
@@ -159,7 +159,7 @@ ScriptValue QuestLog_GetCounter(s32 a0) {
     if (sub == NULL) {
         return 0;
     }
-    return (ScriptValue)fn_8011F104(sub, a0);
+    return (ScriptValue)QuestLogBook_GetCounter(sub, a0);
 }
 
 // 0x80114A04
@@ -168,7 +168,7 @@ ScriptValue QuestLog_GetSubQuestDescription(s32 a0) {
     if (sub == NULL) {
         return 0;
     }
-    return (ScriptValue)fn_8011F1E0(sub, a0);
+    return (ScriptValue)QuestLogBook_GetSubQuestDescription(sub, a0);
 }
 
 // 0x80114768
@@ -177,7 +177,7 @@ s32 QuestLog_HasCounter(s32 a0) {
     if (sub == NULL) {
         return 0;
     }
-    return fn_8011F080(sub, a0);
+    return QuestLogBook_HasCounter(sub, a0);
 }
 
 // 0x801146DC
@@ -186,7 +186,7 @@ s32 QuestLog_HasSubQuest(s32 a0) {
     if (sub == NULL) {
         return 0;
     }
-    return fn_8011EFE0(sub, a0);
+    return QuestLogBook_HasSubQuest(sub, a0);
 }
 
 // 0x80114880
@@ -195,7 +195,7 @@ s32 QuestLog_IsComplete(s32 a0) {
     if (sub == NULL) {
         return 0;
     }
-    return fn_8011EFFC(sub, a0);
+    return QuestLogBook_IsComplete(sub, a0);
 }
 
 // 0x80114C80

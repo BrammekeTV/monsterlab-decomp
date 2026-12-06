@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_8011A014(void);
+extern "C" s32 IngredientSelection_GetEnhancementDefect(void);
 
 // 0x801124CC
 u32 GetEnhancementDefectForIngredients(void) {
-    return (u32)(fn_8011A014());
+    return (u32)(IngredientSelection_GetEnhancementDefect());
 }

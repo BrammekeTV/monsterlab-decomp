@@ -239,7 +239,7 @@ void fn_800CFCFC(u8* p, f32 a, f32 b) {
 // 0x80118068
 // Walks the 0x20-byte records at +0x48 (count at +0x34): releases the ones fn_80109A0C reports
 // done, moves the first one that is live into +0x44, and tracks the last live index at +0x14DC.
-void fn_80118068(u8* p) {
+void IngredientsBook_Update(u8* p) {
     u32 i;
     s32 done = 0;
 

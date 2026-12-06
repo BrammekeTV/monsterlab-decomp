@@ -307,7 +307,7 @@ void fn_8010B7C8(u8* arg0, u8* arg1, u8* arg2) {
 // 0x8011C7A0
 // Builds the badge inventory list: one 0x1C-byte row per owned badge (name, description,
 // category, icon), plus per-category owned/total counters.
-void fn_8011C7A0(u8* arg0) {
+void BadgesBook_Open(u8* arg0) {
     s32 i = 0;
     s32 off = 0;
     *(s32*)(arg0 + 0x4) = 3;

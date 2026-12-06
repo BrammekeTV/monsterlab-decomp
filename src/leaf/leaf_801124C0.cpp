@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_80119FFC(void);
+extern "C" s32 IngredientSelection_GetKeyIngredient(void);
 
 // 0x801124C0
 u32 GetSelectedKeyIngredient(void) {
-    return (u32)(fn_80119FFC());
+    return (u32)(IngredientSelection_GetKeyIngredient());
 }

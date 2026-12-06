@@ -160,7 +160,7 @@ void fn_800CE3E4(void) {
 // 0x8011CBBC
 // Walks 0x1C-byte slots (count at +0x12F0, id at +0x34 of each slot): a slot whose id fails fn_80109A0C and
 // passes fn_80109600 moves its id to +0x30 and clears +0x34. Sets lbl_805FB2A8 when a slot moved.
-void fn_8011CBBC(u8* arg0) {
+void BadgesBook_Update(u8* arg0) {
     u8* slot = arg0;
     u8* key = arg0 + 0x34;
     s32 i;

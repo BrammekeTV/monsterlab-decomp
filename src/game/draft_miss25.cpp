@@ -18,7 +18,7 @@ BOOL     MonsterHasPart(u8* m, const PartInstance* p);
 u8*      PartFindOwner(PartInstance* p);
 s32      PartComputeActionCost(PartInstance* p, u32 actionKey, void* monster);
 u8       fn_8021EE94(u8* p);                                             // 0x8021EE94
-void*    fn_8011AEE8(u8* out, s32 idx, u8* end);                         // 0x8011AEE8
+void*    PartTextGetString(u8* out, s32 idx, u8* end);                         // 0x8011AEE8
 s32      fn_800F4564(void);                                              // 0x800F4564
 s32      fn_80074D48(void);                                              // 0x80074D48 (current minigame object, may be 0)
 s32      fn_80075298(u8* p);                                             // 0x80075298
@@ -201,7 +201,7 @@ ScriptValue InventoryGetPartName(s32 a0) {
         if (part != NULL) {
             PartDbGetDef(&def, gGameDb, part->defIndex);
             CopyPartDef(copy, &def);
-            return (ScriptValue)fn_8011AEE8(copy, part->tier, copy + 0x4C);
+            return (ScriptValue)PartTextGetString(copy, part->tier, copy + 0x4C);
         }
     }
     strs = *(u8**)gStringTable;

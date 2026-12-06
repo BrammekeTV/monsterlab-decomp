@@ -124,7 +124,7 @@ u8* fn_800BF7F0(u8* p) {
 // 0x801189C4
 // Inventory icon texture for table entry idx (0x10-byte rows at db+0x4F00). Falls back to the
 // placeholder icon when the named one does not exist.
-u8* fn_801189C4(s32 idx) {
+u8* IngredientLoadInventoryIcon(s32 idx) {
     char buf[0x100];
     u8* rec = *(u8**)(gGameDb->data + 0x4F00) + idx * 0x10;
     SysSprintf(buf, "%sinventory_icon_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0xA));
@@ -138,7 +138,7 @@ u8* fn_801189C4(s32 idx) {
 
 // 0x80118B1C
 // Secondary inventory icon texture for table entry idx (0x18-byte rows at db+0x5328).
-u8* fn_80118B1C(s32 idx) {
+u8* SecondaryIngredientLoadInventoryIcon(s32 idx) {
     char buf[0x100];
     u8* rec = *(u8**)(gGameDb->data + 0x5328) + idx * 0x18;
     SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0x12));

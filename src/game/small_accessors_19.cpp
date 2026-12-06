@@ -33,7 +33,7 @@ extern "C" void fn_800DE4C8(u8* a3) {
 }
 
 // 0x8011D32C
-extern "C" void fn_8011D32C(u8* a3) {
+extern "C" void LabBookSetB_Enable(u8* a3) {
     *(u8*)(a3 + 0x1C) = 1;
 }
 

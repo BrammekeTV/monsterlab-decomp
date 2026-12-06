@@ -8,7 +8,7 @@
 extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
 
 // 0x801195F0
-extern "C" void fn_801195F0(u8* a3, s32 a4, s32 a5) {
+extern "C" void IngredientsBook_ReadSliderLayout(u8* a3, s32 a4, s32 a5) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + 5292;
     SliderReadTopAndBottom(t0, (u32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)));
 }

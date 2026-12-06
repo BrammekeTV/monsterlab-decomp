@@ -255,12 +255,12 @@ extern "C" void fn_801E27BC(void) {
 }
 
 // 0x8011A01C
-extern "C" void fn_8011A01C(void) {
+extern "C" void IngredientSelection_SetErrorTransition(void) {
     *(u8*)lbl_805FB291 = 1;
 }
 
 // 0x8011A028
-extern "C" void fn_8011A028(void) {
+extern "C" void IngredientSelection_ClearErrorTransition(void) {
     *(u8*)lbl_805FB291 = 0;
 }
 

@@ -1,5 +1,5 @@
 // Missing functions batch 31: lightning-manager part selection (fn_8001E508), combat part set-up
-// (CharacterBuildFighter), string table lookup (fn_8011AEE8), screen widget removal (fn_80198A8C), the engine
+// (CharacterBuildFighter), string table lookup (PartTextGetString), screen widget removal (fn_80198A8C), the engine
 // memory allocator (MemAlloc / MemFree), effect slot removal (fn_801ECDE8), the matchup screen
 // callbacks (LoadLevel, LoginPoller, LostOpponent, MPNameEntryUpdateCursor, MatchupPreInit,
 // MonsterSelectInit / Update) and the overlay-mesh alpha callbacks.
@@ -248,7 +248,7 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b) {
 // 0x8011AEE8
 // Looks up the display text of a part-text record: picks the text hash at +4..+0x10 by idx
 // (1..4, anything else uses +4), resolves it through the string tables and returns the string.
-void* fn_8011AEE8(u8* out, s32 idx, u8* end) {
+void* PartTextGetString(u8* out, s32 idx, u8* end) {
     u32 hash = *(u32*)(out + 0x4);
     switch (idx) {
         case 2: hash = *(u32*)(out + 0x8); break;

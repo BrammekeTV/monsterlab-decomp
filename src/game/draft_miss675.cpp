@@ -16,10 +16,10 @@ BOOL   SavePartTierOwned(u8* s, u32 part, s32 tier);                        // 0
 BOOL   SavePartTierSeen(u8* s, u32 part, s32 tier);                         // progress.cpp
 void   fn_801458B0(f32* quat, f32* a, f32* b);                              // 0x801458B0
 u8*    fn_801483BC(s32 idx);                                                // 0x801483BC
-void*  fn_8011AE30(PartDef* def, s32 a);                                    // 0x8011AE30
-void*  fn_8011AEE8(u8* out, s32 idx, u8* end);                              // 0x8011AEE8
-u8*    fn_801189C4(s32 idx);                                                // 0x801189C4
-u8*    fn_80118B1C(s32 idx);                                                // 0x80118B1C
+void*  PartLoadIconModel(PartDef* def, s32 a);                                    // 0x8011AE30
+void*  PartTextGetString(u8* out, s32 idx, u8* end);                              // 0x8011AEE8
+u8*    IngredientLoadInventoryIcon(s32 idx);                                                // 0x801189C4
+u8*    SecondaryIngredientLoadInventoryIcon(s32 idx);                                                // 0x80118B1C
 s32    fn_80109A0C(s32 id);                                                 // 0x80109A0C
 s32    fn_8019B6CC(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
 s32    UIText_SubstituteText(void* el);                                               // 0x8019EB94
@@ -303,7 +303,7 @@ s32 fn_800E59C0(u8* p, f32* outPos, f32* outDir, f32 dt) {
 // Builds the lab part-list rows (stride 0x3C at the list base, count at +0x9260) from the part
 // catalog: every part/tier the save has seen that passes the two category filters (+0xA650 and
 // +0xA654) gets an icon, names, and (if owned) its enhancement icon and name.
-void fn_8011F5DC(u8* p) {
+void RecipesBook_Open(u8* p) {
     *(s32*)(p + 0x9260) = 0;
     *(s32*)(p + 0x925C) = 0;
     *(s32*)(p + 0xA684) = 0;
@@ -348,10 +348,10 @@ void fn_8011F5DC(u8* p) {
             }
 
             u8* row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(void**)(row + 0x24) = fn_8011AEE8((u8*)&copy, (s32)(u8)tier, (u8*)&copy + 0x4C);
+            *(void**)(row + 0x24) = PartTextGetString((u8*)&copy, (s32)(u8)tier, (u8*)&copy + 0x4C);
             row = p + *(s32*)(p + 0x9260) * 0x3C;
             *(f32*)(row + 0x54) = (f32)(u8)tier;
-            *(void**)(row + 0x20) = fn_8011AE30(&copy, 0);
+            *(void**)(row + 0x20) = PartLoadIconModel(&copy, 0);
             row = p + *(s32*)(p + 0x9260) * 0x3C;
             *(s32*)(row + 0x28) = copy.discipline;
             row = p + *(s32*)(p + 0x9260) * 0x3C;
@@ -364,7 +364,7 @@ void fn_8011F5DC(u8* p) {
             u8* nameRec = *(u8**)(gGameDb->data + 0x4F00) + iconIdx * 0x10;
             u32 nameHash = *(u32*)(nameRec + 0x4);
             row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(u8**)(row + 0x3C) = fn_801189C4(iconIdx);
+            *(u8**)(row + 0x3C) = IngredientLoadInventoryIcon(iconIdx);
             row = p + *(s32*)(p + 0x9260) * 0x3C;
             if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x3C)) != 0) {  // lint:ok id slot, see fn_80109A0C
                 row = p + *(s32*)(p + 0x9260) * 0x3C;
@@ -398,7 +398,7 @@ void fn_8011F5DC(u8* p) {
                 u8* rec = *(u8**)(gGameDb->data + 0x5328) + found * 0x18;
                 s32 enhId = *(s32*)(rec + 0x0);
                 u32 enhHash = *(u32*)(rec + 0x4);
-                *(u8**)(row + 0x48) = fn_80118B1C(enhId);
+                *(u8**)(row + 0x48) = SecondaryIngredientLoadInventoryIcon(enhId);
                 row = p + *(s32*)(p + 0x9260) * 0x3C;
                 if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x48)) != 0) {  // lint:ok id slot, see fn_80109A0C
                     row = p + *(s32*)(p + 0x9260) * 0x3C;

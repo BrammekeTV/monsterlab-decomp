@@ -465,32 +465,32 @@ extern "C" u8* fn_80078BB0(void) {
 }
 
 // 0x80119FF4
-extern "C" s32 fn_80119FF4(void) {
+extern "C" s32 IngredientSelection_GetRecipe(void) {
     return *(s32*)lbl_805F8F20;
 }
 
 // 0x80119FFC
-extern "C" s32 fn_80119FFC(void) {
+extern "C" s32 IngredientSelection_GetKeyIngredient(void) {
     return lbl_805FB26C;
 }
 
 // 0x8011A004
-extern "C" s32 fn_8011A004(void) {
+extern "C" s32 IngredientSelection_GetSecondaryIngredient(void) {
     return lbl_805FB270;
 }
 
 // 0x8011A00C
-extern "C" s32 fn_8011A00C(void) {
+extern "C" s32 IngredientSelection_GetPart(void) {
     return lbl_805FB274;
 }
 
 // 0x8011A014
-extern "C" s32 fn_8011A014(void) {
+extern "C" s32 IngredientSelection_GetEnhancementDefect(void) {
     return lbl_805FB278;
 }
 
 // 0x8011A044
-extern "C" s32 fn_8011A044(void) {
+extern "C" s32 IngredientSelection_GetStoredText(void) {
     return *(s32*)lbl_805FB28C;
 }
 
@@ -520,7 +520,7 @@ extern "C" void fn_80070450(s32 a3) {
 }
 
 // 0x8011A03C
-extern "C" void fn_8011A03C(s32 a3) {
+extern "C" void IngredientSelection_SetStoredText(s32 a3) {
     *(s32*)lbl_805FB28C = a3;
 }
 

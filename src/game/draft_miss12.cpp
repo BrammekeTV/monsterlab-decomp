@@ -37,7 +37,7 @@ void  fn_800712B4(void);                                             // 0x800712
 void  fn_800712B8(void);                                             // 0x800712B8
 void  fn_80082474(u8* chunk, s32 a, f32 dt);                         // 0x80082474
 void  fn_8008684C(f32* out, u8* obj);                                // 0x8008684C
-void  fn_8011CE04(u8* badges, s32 type);                             // 0x8011CE04
+void  BadgesBook_StepType(u8* badges, s32 type);                             // 0x8011CE04
 void  fn_80146180(Quat* out, const Vec3* axis, f32 angle);           // 0x80146180
 f32   fn_8018BE30(u8* p, f32 t);                                     // 0x8018BE30
 void  fn_801F0658(f32 t);                                            // 0x801F0658
@@ -433,7 +433,7 @@ void Badges_IncType(s32 a0) {
     if (table != NULL) obj = *(u8**)(table + 8);
     u8* badges = NULL;
     if (obj != NULL) badges = (*(u8* (**)(u8*, u32))(*(u8**)obj + 0x28))(obj, kHashBadges);
-    if (badges != NULL) fn_8011CE04(badges, a0);
+    if (badges != NULL) BadgesBook_StepType(badges, a0);
 }
 
 // 0x80048BF4

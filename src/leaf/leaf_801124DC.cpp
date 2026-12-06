@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_8011A044(void);
+extern "C" s32 IngredientSelection_GetStoredText(void);
 
 // 0x801124DC
 u32 GetStoredTextForIngredientSelection(void) {
-    return (u32)(fn_8011A044());
+    return (u32)(IngredientSelection_GetStoredText());
 }

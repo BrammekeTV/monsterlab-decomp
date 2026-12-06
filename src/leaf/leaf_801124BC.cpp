@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_80119C58(void);
+extern "C" s32 IngredientSelection_End(void);
 
 // 0x801124BC
 void EndIngredientsSelection(void) {
-    fn_80119C58();
+    IngredientSelection_End();
 }

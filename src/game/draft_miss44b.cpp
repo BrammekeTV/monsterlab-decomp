@@ -12,7 +12,7 @@ const char* FormatHashString(u32 hash);                          // 0x801EB708 (
 u32         fn_8019A9D4(u8* a3);                            // 0x8019A9D4
 void        fn_8019A9EC(u8* sub, s32 index);                // 0x8019A9EC
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);    // 0x8016195C
-void        fn_8011D69C(void* p, s32 a);                    // 0x8011D69C
+void        StatisticsBook_StepDisplay(void* p, s32 a);                    // 0x8011D69C
 BOOL        fn_801F56FC(s32 flags);                         // 0x801F56FC
 BOOL        fn_80142358(void);                              // 0x80142358
 u32         fn_80142468(void);                              // 0x80142468
@@ -191,7 +191,7 @@ void Statistics_IncDisplay(s32 a0) {
         }
     }
     if (found != NULL) {
-        fn_8011D69C(found, a0);
+        StatisticsBook_StepDisplay(found, a0);
     }
 }
 

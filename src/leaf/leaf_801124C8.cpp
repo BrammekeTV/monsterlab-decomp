@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_8011A00C(void);
+extern "C" s32 IngredientSelection_GetPart(void);
 
 // 0x801124C8
 u32 GetSelectedPartForIngredients(void) {
-    return (u32)(fn_8011A00C());
+    return (u32)(IngredientSelection_GetPart());
 }

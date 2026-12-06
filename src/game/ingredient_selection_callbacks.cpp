@@ -9,34 +9,34 @@ extern "C" {
 }
 
 extern "C" {
-void fn_80119798(u8* lab);   // 0x80119798  start the ingredient selection (lab_books_e.cpp)
-BOOL fn_80119B00(void);      // 0x80119B00  both list records hold a valid entry (small_8011.cpp)
-BOOL fn_80119B38(void);      // 0x80119B38  the selection is blocked by madness (small_8011.cpp)
-void fn_80119BA8(void);      // 0x80119BA8  cancel the selection (lab_books_e.cpp)
-void fn_80119BFC(void);      // 0x80119BFC  confirm the selection (lab_books_e.cpp)
+void IngredientSelection_Start(u8* lab);   // 0x80119798  start the ingredient selection (lab_books_e.cpp)
+BOOL IngredientSelection_IsValid(void);      // 0x80119B00  both list records hold a valid entry (small_8011.cpp)
+BOOL IngredientSelection_MadnessTooHigh(void);      // 0x80119B38  the selection is blocked by madness (small_8011.cpp)
+void IngredientSelection_Cancel(void);      // 0x80119BA8  cancel the selection (lab_books_e.cpp)
+void IngredientSelection_Confirm(void);      // 0x80119BFC  confirm the selection (lab_books_e.cpp)
 }
 
 // 0x80111A70
 void StartIngredientsSelection(u32 a3) {
-    fn_80119798((u8*)(uintptr_t)a3);
+    IngredientSelection_Start((u8*)(uintptr_t)a3);
 }
 
 // 0x801124A4
 s32 SelectedIngredientsValid(void) {
-    return fn_80119B00();
+    return IngredientSelection_IsValid();
 }
 
 // 0x801124A8
 s32 SelectedIngredientsMadnessTooHigh(void) {
-    return fn_80119B38();
+    return IngredientSelection_MadnessTooHigh();
 }
 
 // 0x801124B4
 void CancelIngredientSelection(void) {
-    fn_80119BA8();
+    IngredientSelection_Cancel();
 }
 
 // 0x801124B8
 void ConfirmIngredientSelection(void) {
-    fn_80119BFC();
+    IngredientSelection_Confirm();
 }

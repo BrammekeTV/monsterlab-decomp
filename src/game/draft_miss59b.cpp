@@ -10,12 +10,12 @@ void     fn_80116EF0(u8* p, s32 a);                 // 0x80116EF0
 void*    fn_801D40E0(s32 n);                        // 0x801D40E0 (allocator)
 u8*      CreaturesBook_Init(u8* p);                        // 0x80117090
 u8*      IngredientsBook_Init(u8* p);                        // 0x80117AE4
-u8*      fn_801196F4(u8* p);                        // 0x801196F4
-u8*      fn_8011A778(u8* p);                        // 0x8011A778
-u8*      fn_8011C460(u8* p);                        // 0x8011C460
-u8*      fn_8011D5C4(u8* p);                        // 0x8011D5C4
-u8*      fn_8011EA20(u8* p);                        // 0x8011EA20
-u8*      fn_8011F410(u8* p);                        // 0x8011F410
+u8*      IngredientSelection_Init(u8* p);                        // 0x801196F4
+u8*      PartsBook_Init(u8* p);                        // 0x8011A778
+u8*      BadgesBook_Init(u8* p);                        // 0x8011C460
+u8*      StatisticsBook_Init(u8* p);                        // 0x8011D5C4
+u8*      QuestLogBook_Init(u8* p);                        // 0x8011EA20
+u8*      RecipesBook_Init(u8* p);                        // 0x8011F410
 void*    fn_801B7198(void* anim, s32 a);            // 0x801B7198
 s32      fn_8004E300(void* a, s32 b);               // 0x8004E300
 void*    TextureLoadShared(const char* name);             // 0x80109330 (texture lookup by name)
@@ -164,20 +164,20 @@ void fn_8011954C(u8* arg0, s32 arg1) {
 
 // 1 when the selected-entry pointer is not the -1 sentinel.
 // 0x80119B78
-s32 fn_80119B78(void) {
+s32 IngredientSelection_IsActive(void) {
     return *(s32*)lbl_805F8F20 != -1;
 }
 
 // 1 when the byte flag is not 1.
 // 0x80119B90
-s32 fn_80119B90(void) {
+s32 IngredientSelection_IsFinished(void) {
     return *(u8*)lbl_805FB290 != 1;
 }
 
 // Constructor: sets the vtable and clears the four child slots, then allocates and
 // initialises the child objects (each one only if its allocation succeeded).
 // 0x8011A3BC
-u8* fn_8011A3BC(u8* arg0) {
+u8* LabBookSetA_Init(u8* arg0) {
     fn_8010FD14(arg0);
     *(u8**)arg0 = lbl_8036D158;
     *(s32*)(arg0 + 0x18) = -1;
@@ -192,10 +192,10 @@ u8* fn_8011A3BC(u8* arg0) {
     if (p != NULL) p = IngredientsBook_Init(p);
     *(u8**)(arg0 + 0xC) = p;
     p = (u8*)fn_801D40E0(0x1C);
-    if (p != NULL) p = fn_801196F4(p);
+    if (p != NULL) p = IngredientSelection_Init(p);
     *(u8**)(arg0 + 0x10) = p;
     p = (u8*)fn_801D40E0(0x2DE8);
-    if (p != NULL) p = fn_8011A778(p);
+    if (p != NULL) p = PartsBook_Init(p);
     *(u8**)(arg0 + 0x14) = p;
     return arg0;
 }
@@ -258,7 +258,7 @@ void fn_8011CD18(u8* arg0) {
 // Constructor: sets the vtable and clears the child slots, then allocates and initialises
 // the four child objects (each one only if its allocation succeeded).
 // 0x8011D1C0
-u8* fn_8011D1C0(u8* arg0) {
+u8* LabBookSetB_Init(u8* arg0) {
     fn_8010FD14(arg0);
     *(u8**)arg0 = lbl_8036D258;
     *(s32*)(arg0 + 0x18) = -1;
@@ -268,23 +268,23 @@ u8* fn_8011D1C0(u8* arg0) {
     *(u8**)(arg0 + 0x10) = NULL;
     *(u8**)(arg0 + 0x14) = NULL;
     u8* p = (u8*)fn_801D40E0(0x134C);
-    if (p != NULL) p = fn_8011C460(p);
+    if (p != NULL) p = BadgesBook_Init(p);
     *(u8**)(arg0 + 0x8) = p;
     p = (u8*)fn_801D40E0(0x50);
-    if (p != NULL) p = fn_8011D5C4(p);
+    if (p != NULL) p = StatisticsBook_Init(p);
     *(u8**)(arg0 + 0xC) = p;
     p = (u8*)fn_801D40E0(0x34);
-    if (p != NULL) p = fn_8011EA20(p);
+    if (p != NULL) p = QuestLogBook_Init(p);
     *(u8**)(arg0 + 0x10) = p;
     p = (u8*)fn_801D40E0(0xA68C);
-    if (p != NULL) p = fn_8011F410(p);
+    if (p != NULL) p = RecipesBook_Init(p);
     *(u8**)(arg0 + 0x14) = p;
     return arg0;
 }
 
 // Advances the counter at +0x1C by arg1 steps, wrapped into 0..3, and sets +4 to it + 1.
 // 0x8011D69C
-void fn_8011D69C(u8* arg0, s32 arg1) {
+void StatisticsBook_StepDisplay(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x1C) += arg1;
     while (*(s32*)(arg0 + 0x1C) < 0) {
         *(s32*)(arg0 + 0x1C) += 4;

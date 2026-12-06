@@ -194,7 +194,7 @@ void fn_800CE258(u8* arg0) {
 // 0x8011AC34
 // Per-slot pass over 0x60-byte entries (count at +0x25A4): moves pending handles
 // (+0x20/+0x30/+0x3C) into their active fields (+0x1C/+0x2C/+0x38) once fn_80109A0C/fn_80109600 accept them.
-void fn_8011AC34(u8* arg0) {
+void PartsBook_Update(u8* arg0) {
     u32 i;
     s32 done = 0;
     lbl_805FB2A4[0] = 0;
@@ -235,8 +235,8 @@ void fn_8011AC34(u8* arg0) {
 }
 
 // 0x8011FDC8
-// Same pass as fn_8011AC34 over 0x3C-byte entries (count at +0x9260, done index at +0xA684).
-void fn_8011FDC8(u8* arg0) {
+// Same pass as PartsBook_Update over 0x3C-byte entries (count at +0x9260, done index at +0xA684).
+void RecipesBook_Update(u8* arg0) {
     u32 i;
     s32 done = 0;
     lbl_805FB2B0[0] = 0;
