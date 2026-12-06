@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* gWorldState;
-extern "C" void fn_8008BA80(u8*, f32);
+extern "C" void BrazierWand_UpdateOrientation(u8*, f32);
 
 // 0x8008C8F0
 void BrazierWandUpdateMoving(void* a3) {
     f32 t0 = *(f32*)((u8*)&gWorldState + 12);
-    fn_8008BA80(((u8*)(uintptr_t)(a3)), (f32)(t0));
+    BrazierWand_UpdateOrientation(((u8*)(uintptr_t)(a3)), (f32)(t0));
 }

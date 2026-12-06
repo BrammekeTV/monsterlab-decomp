@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_8008C204(u8*);
+extern "C" s32 BrazierWand_FlickSymbols(u8*);
 
 // 0x8008C8EC
 void BrazierWandFlickSymbols(void* a3) {
-    fn_8008C204(((u8*)(uintptr_t)(a3)));
+    BrazierWand_FlickSymbols(((u8*)(uintptr_t)(a3)));
 }

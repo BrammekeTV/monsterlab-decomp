@@ -59,7 +59,7 @@ extern "C" f32 fn_800D8F90(u8* a3) {
 
 // 0x8008BEE8
 // True when the state at +0x35C is 0x32.
-extern "C" s32 fn_8008BEE8(u8* a3) {
+extern "C" s32 BrazierWand_IsFull(u8* a3) {
     return *(s32*)(a3 + 0x35C) == 0x32;
 }
 

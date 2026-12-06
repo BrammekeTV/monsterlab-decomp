@@ -6,7 +6,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_8008BF04(u8*, u8*);
+extern "C" s32 BrazierWand_AddSymbol(u8*, u8*);
 
 // 0x8008EB38
 s32 BrazierSymbolAddSymbolToWand(void* a3) {
@@ -14,5 +14,5 @@ s32 BrazierSymbolAddSymbolToWand(void* a3) {
     if (t0 == 0) {
         return (s32)(0);
     }
-    return (s32)(fn_8008BF04(t0, ((u8*)(uintptr_t)(a3))));
+    return (s32)(BrazierWand_AddSymbol(t0, ((u8*)(uintptr_t)(a3))));
 }

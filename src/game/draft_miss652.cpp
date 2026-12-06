@@ -19,13 +19,13 @@ void fn_80009840(u8* p);                                                // 0x800
 void fn_80070FAC(u8* p, f32 v);                                         // 0x80070FAC
 void fn_800712B4(void);                                                 // 0x800712B4
 void ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY); // 0x80073A7C
-s32  fn_8008928C(u8* p, u8** out);                                      // 0x8008928C
-void fn_80089B30(u8* p);                                                // 0x80089B30
-s32  fn_8008C0B4(u8* cam);                                              // 0x8008C0B4 (returns the popped list entry)
-s32  fn_8008C148(u8* cam, f32 x, f32 y);                                // 0x8008C148
-s32  fn_8008C1BC(u8* cam, s32 x, s32 y);                                // 0x8008C1BC
-s32  fn_8008C2EC(u8* cam);                                              // 0x8008C2EC
-s32  fn_8008C380(u8* cam);                                              // 0x8008C380
+s32  Brazier_FindSymbolAtWand(u8* p, u8** out);                                      // 0x8008928C
+void Brazier_ScoreSymbols(u8* p);                                                // 0x80089B30
+s32  BrazierWand_PopSymbol(u8* cam);                                              // 0x8008C0B4 (returns the popped list entry)
+s32  BrazierWand_SetScreenPoint(u8* cam, f32 x, f32 y);                                // 0x8008C148
+s32  BrazierWand_IsNearScreenPoint(u8* cam, s32 x, s32 y);                                // 0x8008C1BC
+s32  BrazierWand_ReleaseSymbols(u8* cam);                                              // 0x8008C2EC
+s32  BrazierWand_DropSymbols(u8* cam);                                              // 0x8008C380
 void fn_8008C414(u8* cam, u8* target);                                  // 0x8008C414 (stores a pointer at +0x378)
 void fn_8008D670(u8* p);                                               // 0x8008D670
 s32  fn_8008D67C(u8* p);                                                // 0x8008D67C
@@ -183,7 +183,7 @@ void fn_8006697C(u8* p) {
 // for the camera (+0x354), picks the on-screen target (list at +0x94) or a fallback target when
 // the confirm button is held, sends the select / deselect events, then updates the target scale.
 // The second argument (a float) is not used.
-void fn_80088004(u8* p, f32 dt) {
+void Brazier_UpdateWandAim(u8* p, f32 dt) {
     f32 w = (f32)gScreenWidth;
     f32 h = (f32)gScreenHeight;
     f32 half = lbl_805FD940;
@@ -198,7 +198,7 @@ void fn_80088004(u8* p, f32 dt) {
     s32 hold;
 
     // The original also passes ten more float registers (leftovers); the callee takes only x, y.
-    fn_8008C148(*(u8**)(p + 0x354), screenX, screenY);
+    BrazierWand_SetScreenPoint(*(u8**)(p + 0x354), screenX, screenY);
 
     pressed = 0;
     hold = 0;
@@ -240,7 +240,7 @@ void fn_80088004(u8* p, f32 dt) {
                     pos[1] = *(f32*)(ep + 0x4);
                     pos[2] = *(f32*)(ep + 0x8);
                     ScreenNormToPixels(NULL, pos, &sxy[0], &sxy[1]);
-                    if (fn_8008C1BC(*(u8**)(p + 0x354), (s32)sxy[0], (s32)sxy[1]) != 0) {
+                    if (BrazierWand_IsNearScreenPoint(*(u8**)(p + 0x354), (s32)sxy[0], (s32)sxy[1]) != 0) {
                         hit = 1;
                         found = *(u8**)(p + 0x94 + i * 4);
                         break;
@@ -251,9 +251,9 @@ void fn_80088004(u8* p, f32 dt) {
         if (hit != 0) {
             if (fn_8008D67C(found) != 0) {
                 fn_8008C414(*(u8**)(p + 0x354), found);
-                fn_8008C2EC(*(u8**)(p + 0x354));
+                BrazierWand_ReleaseSymbols(*(u8**)(p + 0x354));
                 *(f32*)(p + 0x484) = *(f32*)(p + 0x484) + lbl_805FD95C;
-                // r3 here is the (ignored) result of fn_8008C2EC.
+                // r3 here is the (ignored) result of BrazierWand_ReleaseSymbols.
                 s32 idx = ClampTableIndex(RaySceneTest(NULL));
                 f32 zero = lbl_805FD928;
                 f32 lim = lbl_803469A8[idx];
@@ -288,13 +288,13 @@ void fn_80088004(u8* p, f32 dt) {
                 EventSend(gEventMgr, found, NULL, 0x94662077u, 0, 0, 1, 0);
                 EventSend(gEventMgr, *(u8**)(p + 0x354), NULL, 0xA221B5ACu, 0, 0, 1, 0);
             }
-        } else if (fn_8008928C(p, &fallback) != 0) {
+        } else if (Brazier_FindSymbolAtWand(p, &fallback) != 0) {
             fn_8008C414(*(u8**)(p + 0x354), fallback);
             s32 cur = *(s32*)(*(u8**)(p + 0x354) + 0x370);
             if (cur != 0) {
                 s32 other = *(s32*)(fallback + 0x268);
                 if (other != 0 && cur != other) {
-                    u8* popped = (u8*)(intptr_t)fn_8008C0B4(*(u8**)(p + 0x354)); // lint:ok (original returns a pointer; old def returns s32)
+                    u8* popped = (u8*)(intptr_t)BrazierWand_PopSymbol(*(u8**)(p + 0x354)); // lint:ok (original returns a pointer; old def returns s32)
                     if (popped != NULL) {
                         EventSend(gEventMgr, popped, NULL, 0xEEC129BFu, 0, 0, 1, 0);
                     }
@@ -307,14 +307,14 @@ void fn_80088004(u8* p, f32 dt) {
     } else {
         cam = *(u8**)(p + 0x354);
         if (*(s32*)(cam + 0x264) != 1 && *(s32*)(cam + 0x35C) != 0) {
-            fn_8008C380(cam);
+            BrazierWand_DropSymbols(cam);
         }
     }
     if (pressed == 0) {
         EventSend(gEventMgr, *(u8**)(p + 0x354), NULL, 0x13161A1Eu, 0, 0, 1, 0);
     }
     if (hold != 0) {
-        fn_80089B30(p);
+        Brazier_ScoreSymbols(p);
     }
     fn_80070FAC(p, (*(FloatVFn*)(*(u8**)(p + 0x4) + 0x64))(p) / lbl_805FD944);
 }
@@ -323,7 +323,7 @@ void fn_80088004(u8* p, f32 dt) {
 // Weighted random pick: rolls a number below the sum of seven table weights (each indexed by a
 // ray-scene result clamped to 0..3), then walks the cumulative weights to choose which of the
 // outcomes (*a, *b) = (0,0..4) or (*a, *c) = (1,1..2) to report.
-void fn_8008A768(u8* p, s32* a, s32* b, s32* c) {
+void Brazier_PickSymbolKind(u8* p, s32* a, s32* b, s32* c) {
     // RaySceneTest ignores its argument; later calls get the previous result in r3 (leftover).
     s32 i0 = ClampTableIndex(RaySceneTest(p));
     s32 i1 = ClampTableIndex(RaySceneTest(NULL));
@@ -380,7 +380,7 @@ void fn_8008A768(u8* p, s32* a, s32* b, s32* c) {
 // Aims the camera pick at screen point (x, y) (clamped inside a 5% / 20% margin): re-reads the
 // camera matrix, bilinearly blends the two sets of four corner rays of the current camera at that
 // point, and places the object's position where the blended near/far segment crosses y = 0.
-void fn_8008C41C(u8* p, f32 x, f32 y) {
+void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y) {
     f32 w = (f32)gScreenWidth;
     f32 h = (f32)gScreenHeight;
     f32 xmin = (lbl_805FD9B8 * (f32)gScreenWidth) / lbl_805FD9BC;

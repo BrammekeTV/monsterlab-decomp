@@ -16,13 +16,13 @@ u32 RandomU32(void);
 void ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 u32 fn_80044C0C(void);
-void fn_8008B850(u8* p);                                                // 0x8008B850
+void BrazierWand_InitPresets(u8* p);                                                // 0x8008B850
 void fn_8008C8C8(u8* a, u8* vec);                                       // 0x8008C8C8
 void fn_8008CAA4(u8* a);                                                // 0x8008CAA4
-void fn_8008CCC4(u8* a);                                                // 0x8008CCC4
+void BrazierSymbol_ResetDisplay(u8* a);                                                // 0x8008CCC4
 void fn_8008D244(u8* a, u8* b);                                         // 0x8008D244 (stores b at +0x284)
 void fn_8008D24C(u8* a, u8* b);                                         // 0x8008D24C (stores b at +0x288)
-void fn_8008D6BC(u8* a, u32 hash);                                      // 0x8008D6BC
+void BrazierSymbol_SetKind(u8* a, u32 hash);                                      // 0x8008D6BC
 void fn_800975D0(u8* dst, u8* nameBytes, u8* owner, s32 index);         // 0x800975D0
 void fn_80097A18(u8* obj, u8* owner, s32 a, s32 b);                     // 0x80097A18
 void fn_800980C8(u8* obj, s32 mode);                                    // 0x800980C8
@@ -185,7 +185,7 @@ extern "C" {
 // 0x80087144
 // Scans the zone's flagged objects (flag 0x40 in the record): picks out the castle brazier bowl/wand and the
 // symbol/ball sets (up to 0x96 / 0x19 of them), initialises each and links them to the bowl and wand.
-void fn_80087144(u8* p) {
+void Brazier_FindZoneObjects(u8* p) {
     s32 nSymbols = 0;
     s32 nBadSymbols = 0;
     u8* symbolSlot = p;
@@ -223,7 +223,7 @@ void fn_80087144(u8* p) {
                 info = *(u8**)(obj + 0x9C);
                 *(u32*)(*(u8**)(p + 0x354) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
                 *(u32*)(*(u8**)(p + 0x354) + 0xF4) = 0x016A38A5;
-                fn_8008B850(*(u8**)(p + 0x354));
+                BrazierWand_InitPresets(*(u8**)(p + 0x354));
             } else if (hash == kHashCastleGood || hash == kHashCastleEarth || hash == kHashCastleFire ||
                        hash == kHashCastleAir || hash == kHashCastleWater) {
                 if (nSymbols < 0x96) {
@@ -232,9 +232,9 @@ void fn_80087144(u8* p) {
                     info = *(u8**)(obj + 0x9C);
                     *(u32*)(*(u8**)(symbolSlot + 0xF8) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
                     *(u32*)(*(u8**)(symbolSlot + 0xF8) + 0xF4) = 0x016A38A5;
-                    fn_8008CCC4(*(u8**)(symbolSlot + 0xF8));
+                    BrazierSymbol_ResetDisplay(*(u8**)(symbolSlot + 0xF8));
                     info = *(u8**)(obj + 0x9C);
-                    fn_8008D6BC(*(u8**)(symbolSlot + 0xF8), info ? *(u32*)(info + 0x8) : 0);
+                    BrazierSymbol_SetKind(*(u8**)(symbolSlot + 0xF8), info ? *(u32*)(info + 0x8) : 0);
                     symbolSlot += 4;
                     nSymbols++;
                 }
@@ -245,9 +245,9 @@ void fn_80087144(u8* p) {
                     info = *(u8**)(obj + 0x9C);
                     *(u32*)(*(u8**)(badSlot + 0x94) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
                     *(u32*)(*(u8**)(badSlot + 0x94) + 0xF4) = 0x016A38A5;
-                    fn_8008CCC4(*(u8**)(badSlot + 0x94));
+                    BrazierSymbol_ResetDisplay(*(u8**)(badSlot + 0x94));
                     info = *(u8**)(obj + 0x9C);
-                    fn_8008D6BC(*(u8**)(badSlot + 0x94), info ? *(u32*)(info + 0x8) : 0);
+                    BrazierSymbol_SetKind(*(u8**)(badSlot + 0x94), info ? *(u32*)(info + 0x8) : 0);
                     badSlot += 4;
                     nBadSymbols++;
                 }

@@ -29,7 +29,7 @@ u8* fn_801F5D8C(u8* p, s32 del);                                            // 0
 u8* fn_801F5DE4(u8* p, s32 del);                                            // 0x801F5DE4
 u8* fn_801F6238(u8* p, s32 del);                                            // 0x801F6238
 u8* fn_801F9598(u8* p, s32 del);                                            // 0x801F9598
-void fn_80087720(u8* p);                                        // 0x80087720
+void Brazier_Clear(u8* p);                                        // 0x80087720
 
 void OSLockMutex(u8* p);                                                    // 0x8023A5B0
 void OSUnlockMutex(u8* p);                                                    // 0x8023A68C
@@ -160,12 +160,12 @@ void fn_80208C1C(u8* p) {
 }
 
 // 0x80086F00
-// Deleting destructor: stores the vtable at +4, runs the base cleanups (fn_80087720, fn_801F9598 on +0x730,
+// Deleting destructor: stores the vtable at +4, runs the base cleanups (Brazier_Clear, fn_801F9598 on +0x730,
 // fn_801F6238 on +0x3C0, ExperimentBase_Delete), then frees the object if del > 0. Returns p.
-u8* fn_80086F00(u8* p, s32 del) {
+u8* Brazier_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_8035B830;
-        fn_80087720(p);
+        Brazier_Clear(p);
         fn_801F9598(p + 0x730, -1);
         fn_801F6238(p + 0x3C0, -1);
         ExperimentBase_Delete(p, 0);

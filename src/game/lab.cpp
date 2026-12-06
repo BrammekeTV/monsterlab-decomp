@@ -627,7 +627,7 @@ extern "C++" u8    lbl_8035B9E8[];             // vtable
 extern "C++" u8    lbl_8035BAE0[];             // vtable
 
 extern "C" {
-s32   fn_8008BEE8(u8* a);                                        // 0x8008BEE8
+s32   BrazierWand_IsFull(u8* a);                                        // 0x8008BEE8
 
 void  fn_8020A398(s32 handle);                                   // 0x8020A398
 
@@ -2905,7 +2905,7 @@ void* fn_8008C9F8(void* obj, s32 a, void* params, s32 b) {
 
 // 0x8008CA44
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_8008CA44(u8* p, s32 del) {
+u8* BrazierBowl_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -2926,7 +2926,7 @@ extern "C" void fn_8008CAA4(u8* a3) {
 extern "C" {
 // 0x8008CAC0
 // If v differs from the stored value at +0x268, stores it and sends event 0xFCEB7453 to the event manager.
-void fn_8008CAC0(u8* p, f32 v) {
+void BrazierBowl_SetFireLevel(u8* p, f32 v) {
     if (v == *(f32*)(p + 0x268)) return;
     *(f32*)(p + 0x268) = v;
     EventSend(gEventMgr, p, NULL, 0xFCEB7453u, 0, 0, 1, 0);
@@ -2991,7 +2991,7 @@ void* fn_8008CBB0(void* obj, s32 a, void* params, s32 b) {
 
 // 0x8008CC64
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_8008CC64(u8* p, s32 del) {
+u8* BrazierSymbol_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -3003,7 +3003,7 @@ u8* fn_8008CC64(u8* p, s32 del) {
 
 // 0x8008CCC4
 // Resets the display state: scale 1 on the object, node moved to (0, -5, -5), vectors cleared.
-void fn_8008CCC4(u8* arg0) {
+void BrazierSymbol_ResetDisplay(u8* arg0) {
     f32 s = 1.0f;
     *(s32*)(arg0 + 0x264) = 1;
     *(u8*)(arg0 + 0x2D0) = 0;
@@ -3060,7 +3060,7 @@ extern "C" {
 // Starts the experiment actor in state 3: stores kind, start scale (f1, grown by a per-kind table
 // entry times the int at (+0x284)->0x35C percent), the start position, a random side sign and the
 // 0.85 fade, then runs the virtual update (slot 0x14) under a scoped lock.
-s32 fn_8008CE44(u8* arg0, const f32* pos, s32 kind, f32 a, f32 b) {
+s32 BrazierSymbol_StartRising(u8* arg0, const f32* pos, s32 kind, f32 a, f32 b) {
     *(s32*)(arg0 + 0x264) = 3;
     *(s32*)(arg0 + 0x268) = kind;
     *(f32*)(arg0 + 0x29C) = a;
@@ -3202,7 +3202,7 @@ extern "C" {
 // Re-rolls the animation mode (state at +0x268: 2, 3 or 4) when the flag at +0x274 is set, never
 // repeating the current one, sets its colour, and picks a new random value at +0x278 between the
 // two limits for the stored index (+0x2DC).
-void fn_8008D29C(u8* self) {
+void BrazierSymbol_RerollAnimMode(u8* self) {
     if (*(u8*)(self + 0x274) != 0) {
         u32 cur;
         u32 r;
@@ -3269,7 +3269,7 @@ extern "C" {
 // 0x8008D6BC
 // Stores the state selector at +0x304 and sets the state pair at +0x268/+0x270 (and the byte
 // flag at +0x274 for one selector). Unknown selectors only store the selector.
-void fn_8008D6BC(u8* arg0, u32 arg1) {
+void BrazierSymbol_SetKind(u8* arg0, u32 arg1) {
     *(u32*)(arg0 + 0x304) = arg1;
     if (arg1 == kHashCastleGoodBallA) {
         *(s32*)(arg0 + 0x268) = 2;
@@ -3314,7 +3314,7 @@ extern "C" {
 // Per-frame motion step of a bouncing entity (state at +0x26C): moves its position (entity->+4)
 // by the current speeds, updates the bounce timers and random re-launch, and sends the
 // out-of-range event when it passes z = 25.
-void fn_8008D7C8(u8* p, f32 dt) {
+void BrazierSymbol_UpdateRising(u8* p, f32 dt) {
     f32 x, y, z;
     f32 vz, vx;
     u8* pos;
@@ -3332,7 +3332,7 @@ void fn_8008D7C8(u8* p, f32 dt) {
         if (t <= 0.0f) {
             *(f32*)(p + 0x2A0) = 0.0f;
             *(f32*)(p + 0x2B0) = 0.0f;
-            fn_8008D29C(p);
+            BrazierSymbol_RerollAnimMode(p);
         }
     }
 
@@ -3465,7 +3465,7 @@ void fn_8008D7C8(u8* p, f32 dt) {
 // Per-frame orbit update: in state 5 the fade (+0x2D4) drops by 0.1 per call (to 0.5, then state 6) and
 // the stored angle/radius (+0x28C/+0x294) take their end values (+0x290/+0x298); then the node eases
 // 20% of the way toward the point at distance radius along the rotated axis around the target.
-void fn_8008DF44(u8* arg0, f32 dt) {
+void BrazierSymbol_UpdateOrbiting(u8* arg0, f32 dt) {
     s32 state = *(s32*)(arg0 + 0x264);
     f32 angle = *(f32*)(arg0 + 0x294);
     f32 radius = *(f32*)(arg0 + 0x28C);
@@ -3541,7 +3541,7 @@ void fn_8008DF44(u8* arg0, f32 dt) {
 // Returns a state code for the object at +0x284: 0 when the phase at +0x270 is not 0, 1 default,
 // 2 when the two timestamps differ, 3 when the child check passes and the flag at +0x2D0 is clear.
 // 0x8008E290
-s32 fn_8008E290(u8* arg0) {
+s32 BrazierSymbol_GetStatus(u8* arg0) {
     if (*(s32*)(arg0 + 0x270) != 0) {
         return 0;
     }
@@ -3554,7 +3554,7 @@ s32 fn_8008E290(u8* arg0) {
     if (cur != tgtVal && tgtVal != 0 && cur != 0) {
         return 2;
     }
-    if (fn_8008BEE8(tgt) != 0 && *(u8*)(arg0 + 0x2D0) == 0) {
+    if (BrazierWand_IsFull(tgt) != 0 && *(u8*)(arg0 + 0x2D0) == 0) {
         return 3;
     }
     return 1;
@@ -3564,7 +3564,7 @@ s32 fn_8008E290(u8* arg0) {
 // Steers the object (+0x4) toward the goal at +0x2C4..+0x2CC: moves half a unit along the
 // direction to the goal in Y/Z and accelerates it sideways in X (speed at +0x2B4, change of
 // +-15/s, clamped to +-25). Sends event 0xC82F907B when within 0.5 of the goal in Z.
-void fn_8008E340(u8* arg0, f32 dt) {
+void BrazierSymbol_UpdateMovingBack(u8* arg0, f32 dt) {
     *(s32*)(arg0 + 0x264) = 8;
     u8* o = *(u8**)(arg0 + 0x4);
     f32 px = *(f32*)(o + 0x0), py = *(f32*)(o + 0x4), pz = *(f32*)(o + 0x8);
@@ -3606,7 +3606,7 @@ extern "C" {
 // 0x8008E5E8
 // Pushes two nearby living creatures (state 3) apart: when within range in the XZ plane, adds a
 // normalized separation vector (scaled by 1/distance) to a's velocity at +0x2E0..+0x2E8, floor-clamped.
-void fn_8008E5E8(u8* a, u8* b) {
+void BrazierSymbol_PushApart(u8* a, u8* b) {
     if (*(s32*)(a + 0x264) != 3) return;
     if (*(s32*)(b + 0x264) != 3) return;
     if (a == b) return;
@@ -3658,11 +3658,11 @@ extern "C" void fn_8008E878(u8* a3, s32 a4) {
 
 extern "C" {
 // 0x8008E8A0
-// Starts a brazier symbol rising: tail-calls fn_8008CE44 with the effect kind (+0x268), the
+// Starts a brazier symbol rising: tail-calls BrazierSymbol_StartRising with the effect kind (+0x268), the
 // position (+0x2B8) and the two floats at +0x29C / +0x2A8. The asm also loads +0x26C into r6,
 // which the callee does not take.
 s32 BrazierSymbolStartRising(u8* p) {
-    return fn_8008CE44(p, (const f32*)(p + 0x2B8), *(s32*)(p + 0x268), *(f32*)(p + 0x29C), *(f32*)(p + 0x2A8));
+    return BrazierSymbol_StartRising(p, (const f32*)(p + 0x2B8), *(s32*)(p + 0x268), *(f32*)(p + 0x29C), *(f32*)(p + 0x2A8));
 }
 
 // 0x8008E8C8

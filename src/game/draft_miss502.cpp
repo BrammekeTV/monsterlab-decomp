@@ -83,7 +83,7 @@ void ExperimentBase_Update(u8* arg0, f32 farg0) {
 // 0x8008B7C0
 // Deleting destructor: sets its vtable and resets the state fields, then base dtor GameEntity_Delete
 // and frees if del > 0.
-u8* fn_8008B7C0(u8* arg0, s32 arg1) {
+u8* BrazierWand_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(s32*)(arg0 + 0x370) = 0;
         *(void**)arg0 = lbl_8035B8F0;

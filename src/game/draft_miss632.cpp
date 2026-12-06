@@ -73,7 +73,7 @@ extern "C" {
 // 0x8008751C
 // Finds the HUD child widgets: three progress bars (+0x7F0/+0x7F4/+0x7F8, each reset to 0..100
 // with its own colour) and four plain children (+0x7FC..+0x808), then clears +0x7EC.
-void fn_8008751C(u8* arg0) {
+void Brazier_FindHudWidgets(u8* arg0) {
     u8* hud = (u8*)fn_80070F4C();
     if (hud != NULL) {
         u8* w = (u8*)UIWidgetFindChild(hud, 0x57EFBC28u);

@@ -31,7 +31,7 @@ extern "C" void BrainToss_StartMusic(void) {
 }
 
 // 0x80087ADC
-extern "C" void fn_80087ADC(void) {
+extern "C" void Brazier_StartMusic(void) {
     app_PlayMusic(0x82C91C02, lbl_805FD934);
 }
 

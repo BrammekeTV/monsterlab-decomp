@@ -261,7 +261,7 @@ void BrainToss_BroadcastEvent(u8* arg0, u32 arg1) {
 // 0x8008BF04
 // Adds the monster arg1 to the party list (up to 50 entries at +0x294, count at +0x35C):
 // rescales the existing entries' slots, appends arg1 and returns 1; 0 if full or invalid.
-s32 fn_8008BF04(u8* arg0, u8* arg1) {
+s32 BrazierWand_AddSymbol(u8* arg0, u8* arg1) {
     if (*(s32*)(arg0 + 0x35C) == 0x32 || arg1 == NULL || *(u8*)(arg0 + 0x268) == 0) return 0;
     s32 v = *(s32*)(arg1 + 0x268);
     if (v != 0) {

@@ -6,7 +6,7 @@ extern "C" void app_StopMusic(void);
 extern "C" void Prop_Update(u8*, f32);
 extern "C" void ExperimentBase_Reset(u8*);
 extern "C" void ExperimentBase_UpdateHints(u8*, f32);
-extern "C" void fn_8008751C(u8*);
+extern "C" void Brazier_FindHudWidgets(u8*);
 extern "C" void fn_800C15D8(u8*);
 extern "C" void fn_800C1768(void);
 extern "C" void fn_800C1B78(u8*);
@@ -46,8 +46,8 @@ extern "C" void BrainToss_UpdateHints(u8* a3, f32 f1) {
 }
 
 // 0x80087BF8
-extern "C" void fn_80087BF8(u8* a3) {
-    fn_8008751C(a3);
+extern "C" void Brazier_RefreshHud(u8* a3) {
+    Brazier_FindHudWidgets(a3);
 }
 
 // 0x80095158
