@@ -232,7 +232,7 @@ s32 fn_8012EB74(u8* arg0, u32 ev, s32 a, s32 b, s32 arg4, s32 arg5) {
 // 0x801BBC9C
 // Walks a chain of linked nodes (arg2), notifying the owner (arg1) through its vtable and
 // updating the cursor (+0x4 index / +0xC last flagged index / +0x8 previous index) in arg0.
-void fn_801BBC9C(u8* arg0, u8* arg1, u8* arg2) {
+void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2) {
     typedef void (*VFn)(u8*, u8*);
     typedef u8* (*VNext)(u8*);
     u8* owner = arg1;

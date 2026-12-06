@@ -30,7 +30,7 @@ static inline s32 RunActionWord(u32 word, u8* machine) {
 
 // 0x801BBF24
 // Action node (type 3), entered: hands its two parameters to the machine, then runs its action.
-extern "C" void fn_801BBF24(u8* node, u8* machine) {
+extern "C" void UiActionNode_Enter(u8* node, u8* machine) {
     s32 second = *(s32*)(node + 0x18);
     *(s32*)(machine + 0x1C) = *(s32*)(node + 0x14);
     *(s32*)(machine + 0x20) = second;

@@ -664,7 +664,7 @@ static u8* SpawnRecord(u8* tbl, s32 idx) {
 // Spawns the monster described by spawn record arg1 of table arg0 (database, random or plain
 // spawn at its node), re-applies the movement AI for certain monster kinds, then restores the
 // saved word at +8.
-void fn_800D795C(u8* arg0, s32 arg1) {
+void SpawnTableSpawnMonster(u8* arg0, s32 arg1) {
     *(u8*)(SpawnRecord(arg0, arg1) + 0x20) = 0;
     void* ch = CharacterFind(*(s32*)SpawnRecord(arg0, arg1));
     if (ch == NULL) return;

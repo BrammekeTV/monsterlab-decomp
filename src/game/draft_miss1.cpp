@@ -25,7 +25,7 @@ void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
 void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (debug log)
 s32    fn_801B5A60(u8* p);                                       // 0x801B5A60
-s32    fn_801B9F14(u8* sender, u32 id);                          // 0x801B9F14
+s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
 ScriptValue fn_801E1BD4(u8* a, u8* b, u32* code);               // 0x801E1BD4
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
@@ -130,7 +130,7 @@ void EventSend(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5, s32 dedu
     (void)unused;
     (void)unused2;
     s32 dup = 0;
-    if (dedupe != 0) dup = fn_801B9F14(sender, id);
+    if (dedupe != 0) dup = EventTargetAccepts(sender, id);
     if (dup != 0) return;
     PortEventLog(sender, id, a4, a5);       // PORT_EVENT_LOG (port_runtime.cpp)
     u8* e = RingPush(q, 0x8, 0x4, 0x10);

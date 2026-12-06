@@ -351,7 +351,7 @@ s32 fn_801EB5B0(u8* arg0, u8* arg1) {
 // +4, write index +0xC). Each entry passing cb() is appended to the output ring at +0x828 (the
 // head advances when it is full). Finally +0x824 = output tail and the read index is set to the
 // write index.
-void fn_801B9CBC(u8* mgr, BOOL (*cb)(void**)) {
+void EventMgrFilterQueue(u8* mgr, BOOL (*cb)(void**)) {
     *(void**)(mgr + 0xC28) = (void*)cb;   // lint:ok callback slot
     u32 rd = *(u32*)(mgr + 4);
     *(u32*)(mgr + 0x824) = 0;

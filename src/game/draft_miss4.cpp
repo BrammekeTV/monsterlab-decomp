@@ -32,7 +32,7 @@ void   fn_8006A764(u8* prop, f32 t);                             // 0x8006A764
 void   fn_8006B244(u8* prop);                                    // 0x8006B244
 void   fn_8006C068(u8* prop, f32 t);                             // 0x8006C068
 void   fn_8006F67C(u8* p, f32 t);                             // 0x8006F67C
-void fn_800D5C48(u8* arg0, s32 arg1);                              // 0x800D5C48
+void PathSetNodeLoopEffect(u8* arg0, s32 arg1);                              // 0x800D5C48
 void   fn_80126808(void);                                        // 0x80126808
 s32    fn_801478C8(u8* table, s32 idx);                          // 0x801478C8
 void   fn_8016A3F8(u8* p);                                       // 0x8016A3F8
@@ -43,7 +43,7 @@ void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                       // 0x8019BD18 (routes event to widget)
 BOOL   fn_80198C34(void* set, void* w);                          // 0x80198C34
-void   fn_801BBB68(void* mgr, s32 id, int a, int b);             // 0x801BBB68
+void   HudSendEvent(void* mgr, s32 id, int a, int b);             // 0x801BBB68
 void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
@@ -125,7 +125,7 @@ void StartConversationID(u32 a0) {
         lbl_805FB0EC = a0;
     }
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        fn_800D5C48(*(u8**)(*(u8**)(gGame + 0xD614) + 0xA00), 0);
+        PathSetNodeLoopEffect(*(u8**)(*(u8**)(gGame + 0xD614) + 0xA00), 0);
         if (WorldGetPhase(gGame + 0xD5F0) == 2) {
             ExplorationPromptClear(1);
         } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
@@ -242,7 +242,7 @@ void* WorldFindLocator(u8* world, u32 hash) {
 }
 
 // 0x800D87EC
-// Sends an event to the world's event target: through fn_801BBB68 when flag is set, else through
+// Sends an event to the world's event target: through HudSendEvent when flag is set, else through
 // EventSend.
 void WorldSendEvent(void* world, s32 id, int a, int b, int flag) {
     s32 active = *(s32*)((u8*)world + 0x30);
@@ -257,7 +257,7 @@ void WorldSendEvent(void* world, s32 id, int a, int b, int flag) {
         return;
     }
     if (flag != 0) {
-        fn_801BBB68(mgr, id, a, b);
+        HudSendEvent(mgr, id, a, b);
     } else {
         EventSend(gEventMgr, mgr, NULL, (u32)id, a, b, 0, 0);
     }

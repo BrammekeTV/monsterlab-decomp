@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern "C" void* fn_801BA930(u8*, u8*, u32, u32, u32, u32);
+extern "C" void* FontDrawString(u8*, u8*, u32, u32, u32, u32);
 
 // 0x80196FB0
 extern "C" void* fn_80196FB0(u8* a3, u8* a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 8);
-    return (void*)(fn_801BA930(t0, ((u8*)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a6)), (u32)((u32)(uintptr_t)(a7)), (u32)((u32)(uintptr_t)(a8)), (u32)((u32)(uintptr_t)(a9))));
+    return (void*)(FontDrawString(t0, ((u8*)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a6)), (u32)((u32)(uintptr_t)(a7)), (u32)((u32)(uintptr_t)(a8)), (u32)((u32)(uintptr_t)(a9))));
 }

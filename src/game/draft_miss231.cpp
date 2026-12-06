@@ -12,9 +12,9 @@ u8*    GetGlobalSettings(void);                                   // 0x801D2BF8
 int    SysSprintf(char* buf, const char* fmt, ...);
 void*  LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
 void*  LimbCreateSlot(void* id, void* part);                         // 0x8004FFB4
-void   fn_800D42F4(u8* db, u32 hash, u32 id);                     // 0x800D42F4
-void   fn_800D4DE8(u8* dst, u8* src);                                    // 0x800D4DE8
-void   fn_800D5110(u8* holder, u8* obj, u8* data);                // 0x800D5110
+void   ObjDbAddNodeToGroup(u8* db, u32 hash, u32 id);                     // 0x800D42F4
+void   NodeRecordCopy(u8* dst, u8* src);                                    // 0x800D4DE8
+void   PathBindNode(u8* holder, u8* obj, u8* data);                // 0x800D5110
 void   fn_800D8100(u8* world);                                    // 0x800D8100
 s32    fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);           // 0x801B5510
 const char* FormatHashString(u32 hash);                                // 0x801EB708 (hash -> name for logs)
@@ -316,21 +316,21 @@ void PathCheckFullyConnected(u8* db) {
                        FormatHashString(*(u32*)ClampedAt(bBase, nB, b, 0xDC)));
         }
     }
-    fn_800D5110(db, db + 0x404, db + 0x13284);
+    PathBindNode(db, db + 0x404, db + 0x13284);
 }
 
 // 0x800D424C
 // Appends a fresh path record (up to 0xFF) and then registers each hash in arg1's list (+0x68, count
 // at +0x90) against the id at arg1+0.
-void fn_800D424C(u8* db, u8* arg1) {
+void ObjDbAddNode(u8* db, u8* arg1) {
     s32 n = *(s32*)(db + 0x2DCD8);
     if (n < 0xFF) {
-        fn_800D4DE8(db + 0x13284 + n * 0x1AC, arg1);
+        NodeRecordCopy(db + 0x13284 + n * 0x1AC, arg1);
         *(s32*)(db + 0x2DCD8) = *(s32*)(db + 0x2DCD8) + 1;
     }
     u8* p = arg1;
     for (s32 i = 0; i < *(s32*)(arg1 + 0x90); i++) {
-        fn_800D42F4(db, *(u32*)(p + 0x68), *(u32*)(arg1 + 0x0));
+        ObjDbAddNodeToGroup(db, *(u32*)(p + 0x68), *(u32*)(arg1 + 0x0));
         p += 4;
     }
 }

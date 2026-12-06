@@ -31,8 +31,8 @@ void   TargetListDecode(void* t, const u32* mask, s32 side);          // 0x80216
 void*  TargetListDestroy(void* t, s32 del);                           // 0x80216200
 void   TargetListInit(void* t);                                       // 0x802161DC
 s32    fn_8000B0E4(u8* camera, u8* movieArgs);                        // 0x8000B0E4
-s32    fn_800D5FDC(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
-s32    fn_800D61D8(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
+s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
+s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
 void   fn_8016A64C(void* sys, f32 dt);                                        // 0x8016A64C
 void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
 s32    fn_801DC9B0(void* hash);                                       // 0x801DC9B0 (takes a u32 hash)
@@ -205,7 +205,7 @@ s32 PathFindToward(PathFollower* p, PathFollower* other, int a) {
         *(s32*)(pu + 4) = *(s32*)(*(u8**)pu + 0x14);
         u8* cur = *(u8**)(*(u8**)pu + 0x14);
         if (cur != NULL && *(u32*)cur != (u32)node) {
-            return fn_800D5FDC(p, cur, node, a);
+            return NodeGraphFindExitToNode(p, cur, node, a);
         }
         return -1;
     }
@@ -222,7 +222,7 @@ s32 PathFindToward(PathFollower* p, PathFollower* other, int a) {
     u8* cur = *(u8**)(*(u8**)pu + 0x14);
     s32 node = 0;
     if (hasAlt) node = **(s32**)(ost2 + 0x10);
-    return fn_800D61D8(p, cur, node, a);
+    return NodeGraphFindExitToward(p, cur, node, a);
 }
 
 // 0x801B8B3C

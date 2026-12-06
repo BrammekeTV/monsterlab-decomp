@@ -410,7 +410,7 @@ Every machine in the file has its own definition, but the format allows sharing 
 | Object | Bytes | Fields (all typed from code) |
 |---|---|---|
 | machine | 0x70 | definition, `s32` current / previous / pending state (-1), owner, six words (event arguments, flags at `+0x28`), ten floats (timer at `+0x4C`), value table at `+0x54` |
-| value table | 4 + 4n | `u32 count, u32 value[count]`: what an action word of type 3 is looked up in (`fn_801BBE40`) |
+| value table | 4 + 4n | `u32 count, u32 value[count]`: what an action word of type 3 is looked up in (`HudEvalTrigger`) |
 | definition | 0x80 | states and count, node pointers and count (`+0x10`, `+0x1C`), shared events and count (`+0x20`, `+0x2C`), key (`+0x30`, what `fn_8001B044` searches the HUD for), the start node at `+0x34` with its transition at `+0x40`, a byte at `+0x44` |
 | state | 0x30 | vtable slot, key, type (1), three action words (enter, update, exit), `f32` time-out, flags, events and count |
 | event | 0xC | `u32 id, u32 condition, transition*`; a definition's shared event is `u32 id, transition*, u32 condition` |
@@ -425,7 +425,7 @@ Node types, from the vtables `fn_801BC5F0` installs:
 | 0 | `0x80383FC4` | none |
 | 1 | `0x80383F90` | a state: lives in the state array, never in the node array |
 | 2 | `0x80383F58` | transition (also the class of a definition's start node) |
-| 3 | `0x80383F20` | action word, transition, two words copied into the machine (`fn_801BBF24`) |
+| 3 | `0x80383F20` | action word, transition, two words copied into the machine (`UiActionNode_Enter`) |
 | 4 | `0x80383EE8` | action word, pointer to transition pointers and their count, result, last choice: the action's result picks the transition (`fn_801BC20C`, `fn_801BC2B8`) |
 
 The file uses types 1 and 4 only (759 states, 59 choice nodes); the loader also converts 0, 2
@@ -578,7 +578,7 @@ private copy of the header.
 `empty_level.sir` (the first level loaded), `village_level.sir` and the five others have three sections:
 a header block (type -1, 0x47800 bytes) and one image per zone (type = zone number; these files
 carry zones 0 and 1). `fn_801294CC` reads the header block into the world state (`*gWorldState`),
-runs `fn_80129CC8` on it, reads zone 0 to `gZoneBase[0]`, and then `fn_8013006C` starts the level:
+runs `fn_80129CC8` on it, reads zone 0 to `gZoneBase[0]`, and then `WorldUnloadLevel` starts the level:
 `HudReload`, `fn_8012FD0C` over the zone's entities, and so on. Code: `LevelHeaderConvert`,
 `LevelZoneConvert`; reference: `python tools/sir_decoder.py <file> --level`.
 
@@ -590,9 +590,9 @@ which gives the address. Pointers in it go into the block itself or into the zon
 
 | Offset | Field | Reader |
 |---|---|---|
-| `0x004` | last zone index | `fn_8013006C` |
+| `0x004` | last zone index | `WorldUnloadLevel` |
 | `0x008`-`0x014` | current zone slots (set at run time) | `fn_801294CC` |
-| `0x02C`/`0x030`, `0x038`/`0x03C` | two object lists and their counts | `fn_8013006C` |
+| `0x02C`/`0x030`, `0x038`/`0x03C` | two object lists and their counts | `WorldUnloadLevel` |
 | `0x07C`-`0x090` | `{count, entries, flag}` twice, copied to the manager `lbl_8047C730` (0x1F4-byte entries) | `fn_8012FFA4` |
 | `0x1A4`, `0x1B0`, `0x1BC`, `0x1C8`, `0x1D4` | five tables `{pointer, capacity, used}`: the zone slots, three tables of one pointer per zone, one of 12-byte entries | `fn_80129CC8` |
 | `0x1E0`-`0x1F0` | words and a byte | `GameSessionUpdate`, `PlayFootStepEffect`, `fn_800D7FF0`, `WorldPostUpdate` |
@@ -606,9 +606,9 @@ loader takes the size from the block: each slot's first table points at `slot + 
 
 | Offset | Field | Reader |
 |---|---|---|
-| `0x00`-`0x14`, `0x1C`-`0x24` | floats (bounds) | `WorldGetEntityZone`, `fn_80131370`, `fn_80130FC8` |
+| `0x00`-`0x14`, `0x1C`-`0x24` | floats (bounds) | `WorldGetEntityZone`, `WorldZoneDistanceBudget`, `WorldComputeZoneDistances` |
 | `0x18` | word | `fn_80133D74` |
-| `0x50` | resource | `fn_8013006C` |
+| `0x50` | resource | `WorldUnloadLevel` |
 | `0x8C`, `0x90` | two pointers; `0x94`, `0x98`: how many entries of the two entity tables are in use | `SessionBegin`, `CharacterFind`, `fn_8012FD0C` |
 | `0x80`, `0x9C` | the zone's placed effects: pointers to 0x20-byte records {name hash, position, direction, running instance} and their count | `WorldOnZoneLoaded` |
 | `0xA0`, byte `0xA4` | the zone's particle systems (0x4C bytes each): points (0x28 bytes, nine floats and a flag byte), links (0x24 bytes), a third list of 0x0C-byte entries, the name hash at `+0x2C`, flags at `+0x30`. The Weld-O-Tron's seam tiles are found among them by name | `fn_800098F4`, `fn_8010A76C`, `fn_801D0C04`, `fn_800784EC` |
@@ -632,7 +632,7 @@ world code (`0x80129000`-`0x80138000`) and the callers of `gWorldState` gave.
 ### Zone 0
 
 Converted in the zone image: the HUD and its state machines, and what the level start
-(`fn_8013006C`) walks: entities, scene objects and pool tables (next sections). The HUD (header
+(`WorldUnloadLevel`) walks: entities, scene objects and pool tables (next sections). The HUD (header
 `+0x1F4`) and its machines use the checks and schemas of `global_binary.sir`. A level's HUD is 0x438 bytes: it holds the screen-list
 slot itself at `+0x434` (`HudReload` hands `*(hud + 0x434)` to `ScreenMgrLoad`), and `+0x24`
 already points at that slot. The machines' value tables lie in another zone's image (47 to 64
@@ -658,7 +658,7 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 | `0x090` | scene object (below) | `fn_8012F8B8` |
 | `0x094`, `0x098` | words the base constructor clears | `fn_801B4334` |
 | `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `fn_8012F8B8` |
-| `0x0EC` | the event that wakes the entity while it sleeps (record state `0x100`): `EventSend` to it with this id sets `0x200` (`fn_801B9F14`); `0x6C938971` is the plain wake-up. `0x0F0`, `0x0F4`: two event ids `EventMgrFlushFor` compares. Converted for every entity type: without it no character or effect entity ever wakes | `fn_801B9F14`, `WorldTick`, `EventMgrFlushFor` |
+| `0x0EC` | the event that wakes the entity while it sleeps (record state `0x100`): `EventSend` to it with this id sets `0x200` (`EventTargetAccepts`); `0x6C938971` is the plain wake-up. `0x0F0`, `0x0F4`: two event ids `EventMgrFlushFor` compares. Converted for every entity type: without it no character or effect entity ever wakes | `EventTargetAccepts`, `WorldTick`, `EventMgrFlushFor` |
 | `0x0C8`, `0x0D4` | start position and rotation (Euler angles, three floats each). An entity that starts through `GameEntity_Reset` (characters, props, trigger volumes) copies the position to its record and builds the record's quaternion from the angles. Converted for every entity type: without the angles a character turned in the level file (a battle's enemy) faces the default way | `fn_801B5BD8`, `EntityRefreshLinks` |
 | `0x0A4` | state machine holder `{machine, object}`; the machine's definition goes to `fn_801BC574` | `fn_8012F8B8` |
 | `0x0B0` | child list: nodes `{+0x04 entity, +0x08 next}` | `fn_8012F8B8` |
@@ -1025,8 +1025,8 @@ A section's type is the hash of the line's name (`VoiceLoadShared`); the section
 Read when the first map level (`village_level.sir`) starts:
 
 - **Paths and junctions** (header `+0x2C` / `+0x38`, counts `+0x30` / `+0x3C`): lists of pointers in
-  a zone. `fn_8013006C` copies every path record (0x1AC bytes, `fn_800D4DE8`: words, but for the
-  bytes at `+0x64` and `+0x9C`) and every junction record (0xDC bytes, `fn_800D5008`: six words,
+  a zone. `WorldUnloadLevel` copies every path record (0x1AC bytes, `NodeRecordCopy`: words, but for the
+  bytes at `+0x64` and `+0x9C`) and every junction record (0xDC bytes, `PathRecordCopy`: six words,
   up to twelve entries of three floats and a byte from `+0x18`, their count at `+0xD8`) into the
   object database.
 - **Enter actions** (header `+0x94`, `+0x98`, `+0x9C`): three action words `GameSessionUpdate` runs with
@@ -1084,7 +1084,7 @@ Read when the first map level (`village_level.sir`) starts:
 | render objects | pool items of fix-up 655 | `fn_8012F818` |
 | animation tables of props | definition `+0x48`, in zone 0 | `fn_801AC184`, when a prop whose definition has the byte `+0x1C` set changes state |
 | type 1 materials, and the skinned pass of a batch (`+0x1C`, `+0x28`) | zone images | `fn_8017ACCC`..`fn_80182A14` (type 1 draws through `fn_8017B9BC`, a record of more than 0xD20 bytes), `fn_801870AC` |
-| value tables of the HUD's machines | another zone's image | `fn_801BBE40`, as soon as a state runs an action |
+| value tables of the HUD's machines | another zone's image | `HudEvalTrigger`, as soon as a state runs an action |
 | zone action tables and their records | slot `+0xD4` | `TriggerDoAction`; `ActionRecordPlan` applies |
 | the shared zones (`shared_ui.sir`, `shared_parts.sir`), textures, models, collision | the rest | - |
 

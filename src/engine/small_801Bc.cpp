@@ -206,7 +206,7 @@ void EventMgrCtor(void* mgr) {
 
 // EventMgr deleting destructor: resets the vtable, frees the object when del > 0,
 // and returns the pointer.
-void* fn_801B9C48(void* p, s32 del) {
+void* EventMgr_Delete(void* p, s32 del) {
     if (p != NULL) {
         *(void**)p = lbl_80383ED0;
         if (del > 0) operator_delete(p);
@@ -275,7 +275,7 @@ s32 fn_801BA470(void* a, void* b) {
 // the pointer at +0x4 and the words at +0x8 and +0xC.
 // The asm has an unreachable tail at 0x801BA660..0x801BA678 (a texture-release fragment that
 // nothing branches to); it is not implemented.
-void fn_801BA638(void* p) {
+void TextureSlot_Init(void* p) {
     u8* o = (u8*)p;
     *(void**)(o + 0x4) = NULL;
     *(f32*)o = lbl_805FFBB0;
@@ -287,7 +287,7 @@ void fn_801BA638(void* p) {
 
 // Drops one reference on the texture at +0x4 of an object; releases the texture
 // when the count reaches zero, then clears the pointer.
-void fn_801BA68C(void* p) {
+void TextureSlot_Release(void* p) {
     u8* o = (u8*)p;
     u8* tex = *(u8**)(o + 0x4);
     if (tex != NULL) {

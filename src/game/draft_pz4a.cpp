@@ -9,7 +9,7 @@ s32  TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 u64  fn_801425DC(u8* timer);                                    // 0x801425DC (64-bit timer read)
 void fn_8015BBC0(s32 a);                                        // 0x8015BBC0
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);                                    // 0x8015E7C8
-void fn_801B9278(u8* p, f32 dt);                                      // 0x801B9278 (arg = *(hud + 4))
+void InputBlockUpdate(u8* p, f32 dt);                                      // 0x801B9278 (arg = *(hud + 4))
 void WPADSetDataFormat(s32 chan, s32 a);                              // 0x80272AB0
 s32  WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
 void fn_80202EFC(s32 chan, s32 result);                         // 0x80202EFC (pad connect result callback)
@@ -78,11 +78,11 @@ u8* fn_8018C48C(u8* base, u32 key) {
 }
 
 // 0x801ACBEC
-// If the HUD has a screens object (+0): run fn_801B9278 on +4 when set, then update the screens.
+// If the HUD has a screens object (+0): run InputBlockUpdate on +4 when set, then update the screens.
 void fn_801ACBEC(u8* hud, f32 dt) {
     if (*(void**)(hud + 0x0) != NULL) {
         void* p = *(void**)(hud + 0x4);
-        if (p != NULL) fn_801B9278((u8*)p, dt);
+        if (p != NULL) InputBlockUpdate((u8*)p, dt);
         HudUpdateScreens(*(void**)(hud + 0x0), dt);
     }
 }
@@ -112,7 +112,7 @@ void fn_801F0668(s32 enable) {
 // 0x801BBE40
 // Evaluates a packed trigger word (type in bits 27..30, 0 = none): type 3 looks the value up in
 // the table at hud+0x54 (0x3FFFF when out of range); then runs TriggerDoAction on it.
-s32 fn_801BBE40(u32* cond, u8* hud, s32 a) {
+s32 HudEvalTrigger(u32* cond, u8* hud, s32 a) {
     if (((*cond >> 27) & 0xF) == 0) return 0;
     gStringTable2 = *(void**)(*(u8**)(hud + 0x0) + 0xC);
     u32 v = *cond;

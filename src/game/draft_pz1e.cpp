@@ -18,7 +18,7 @@ u8*   fn_801725C8(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
 void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void  fn_80199738(u8* screen);                                // 0x80199738
-s32   fn_801B9F14(u8* sender, u32 id);                        // 0x801B9F14
+s32   EventTargetAccepts(u8* sender, u32 id);                        // 0x801B9F14
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
 void  fn_801C7E9C(u8* item, u8* mgr);                         // 0x801C7E9C
@@ -251,8 +251,8 @@ void fn_801DA5F4(u8* dst, u8* src, s32 mode) {
 // Drains two 0x40-entry ring buffers (head at +4 / +0x410, tail at +0xC / +0x418, 16-byte entries)
 // of the queue p, invoking cb(target, e[0x10], e[0x14], e[0x18], extra) for matching entries.
 // The first ring matches entries whose target (+0xC) is `sender`; the second (only with a real sender)
-// matches the sender's two ids at +0xF0/+0xF4 when fn_801B9F14(sender, e[0x10]) is 0.
-void fn_801B9FA4(u8* p, u8* sender, void (*cb)(u8*, s32, s32, s32, u8*), u8* extra) {
+// matches the sender's two ids at +0xF0/+0xF4 when EventTargetAccepts(sender, e[0x10]) is 0.
+void EventMgrDispatchTo(u8* p, u8* sender, void (*cb)(u8*, s32, s32, s32, u8*), u8* extra) {
     u8* target = sender;
     u8* owner;
     if (sender == NULL) {
@@ -284,7 +284,7 @@ void fn_801B9FA4(u8* p, u8* sender, void (*cb)(u8*, s32, s32, s32, u8*), u8* ext
         if (head2 == 0x40) head2 = 0;
         u32 v = *(u32*)(e + 0xc);
         if (v == id0 || v == id1) {
-            if (fn_801B9F14(target, *(u32*)(e + 0x10)) == 0) {
+            if (EventTargetAccepts(target, *(u32*)(e + 0x10)) == 0) {
                 cb(target, *(s32*)(e + 0x10), *(s32*)(e + 0x14), *(s32*)(e + 0x18), extra);
             }
         }

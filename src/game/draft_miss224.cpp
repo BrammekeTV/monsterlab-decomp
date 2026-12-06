@@ -16,8 +16,8 @@ void  fn_8003DA7C(void);                                        // 0x8003DA7C
 void  fn_800CD020(u8* obj);                                     // 0x800CD020
 void  fn_800D3D50(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
 void  PathCheckFullyConnected(void* db);                                    // 0x800D3D6C
-void  fn_800D41F4(void* db, u8* p);                             // 0x800D41F4
-void  fn_800D424C(void* db, u8* p);                             // 0x800D424C
+void  ObjDbAddPath(void* db, u8* p);                             // 0x800D41F4
+void  ObjDbAddNode(void* db, u8* p);                             // 0x800D424C
 u8*   fn_800D8724(u8* a, u32 key);                              // 0x800D8724
 void  fn_801070B0(s32 a);                                       // 0x801070B0
 void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                       // 0x8012F8B8
@@ -414,7 +414,7 @@ void fn_8012A79C(u8* dst, u8* src) {
 // Tears down the loaded world: frees the zone resources, the two owned objects (+0x1B0, +0x1BC),
 // releases each zone's +0x50 resource, and (when the object DB is live and not in mode gGame+0xFE0)
 // re-registers the world's two object lists with it.
-void fn_8013006C(u8* self) {
+void WorldUnloadLevel(u8* self) {
     fn_8012FFA4();
     fn_8012FD0C(self, *(u8**)(*(u8**)self + 0x1A4));
     fn_801E7E28(*(void**)(*(u8**)self + 0x1C8));
@@ -437,10 +437,10 @@ void fn_8013006C(u8* self) {
     if (gObjDb != NULL && *(s32*)(gGame + 0xFE0) == 0) {
         fn_800D3D50(gObjDb);
         for (i = 0; i < *(s32*)(*(u8**)self + 0x30); i++) {
-            fn_800D424C(gObjDb, *(u8**)(*(u8**)(*(u8**)self + 0x2C) + i * 4));
+            ObjDbAddNode(gObjDb, *(u8**)(*(u8**)(*(u8**)self + 0x2C) + i * 4));
         }
         for (i = 0; i < *(s32*)(*(u8**)self + 0x3C); i++) {
-            fn_800D41F4(gObjDb, *(u8**)(*(u8**)(*(u8**)self + 0x38) + i * 4));
+            ObjDbAddPath(gObjDb, *(u8**)(*(u8**)(*(u8**)self + 0x38) + i * 4));
         }
         PathCheckFullyConnected(gObjDb);
     }

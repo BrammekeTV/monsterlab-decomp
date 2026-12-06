@@ -113,7 +113,7 @@ extern "C" s32 fn_800D5800(u8* a3) {
 
 // 0x800D5838
 // Stores a4 at +0xA0 of the object held at +0x14 of the first word of a3; returns that object (0 if none).
-extern "C" u8* fn_800D5838(u8* a3, s32 a4) {
+extern "C" u8* PathSetNodeText(u8* a3, s32 a4) {
     u8* obj = *(u8**)a3;
     u8* sub = *(u8**)(obj + 0x14);
     if (sub == 0) {

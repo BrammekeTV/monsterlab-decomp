@@ -25,7 +25,7 @@ u8* fn_801736EC(void);                                                  // 0x801
 void fn_80174AC4(u8* p);                                         // 0x80174AC4
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8018D428 (alloc)
 void fn_8018D2B8(const char* fmt, ...);                                 // 0x8018D2B8 (debug log)
-void fn_801BA638(void* p);                                              // 0x801BA638
+void TextureSlot_Init(void* p);                                              // 0x801BA638
 void fn_801BB478(u8* p, s32 a1);                                        // 0x801BB478
 void fn_80234418(void* p);                                              // 0x80234418
 s32 WPADControlSpeaker(s32 a, s32 b, s32 c);                                   // 0x802737A8 (args assumed)
@@ -111,7 +111,7 @@ u8* fn_801724D4(s32 arg0) {
 
 // Sets the vtable of a font object, allocates its 0x20-byte payload and runs the
 // font init on it. Returns the object. name and tag are only passed on to the
-// init in the original, and the callee does not read them (see fn_801BA638).
+// init in the original, and the callee does not read them (see TextureSlot_Init).
 // 0x80196E98
 u8* fn_80196E98(u8* obj, const char* name, void* tag) {
     u8* p;
@@ -122,7 +122,7 @@ u8* fn_80196E98(u8* obj, const char* name, void* tag) {
     p = (u8*)UIEngineAlloc(0x20, (const char*)lbl_803821C0, &lbl_805F93A8, 0x1F);
     *(u8**)(obj + 0x8) = p;
     if (p != NULL) {
-        fn_801BA638(p);
+        TextureSlot_Init(p);
     }
     *(u8**)(obj + 0x8) = p;
     return obj;

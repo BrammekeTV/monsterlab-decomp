@@ -24,11 +24,11 @@ void  fn_800B8A3C(u8* e, s32 idx);                                // 0x800B8A3C
 void  fn_800B8D5C(u8* e);                                         // 0x800B8D5C
 BOOL  fn_800E6BD4(void);                                          // 0x800E6BD4
 void  WorldReset(u8* w, s32 arg);                                // 0x80128500
-void  fn_80130A38(u8* w);                                         // 0x80130A38
-void  fn_80130B50(u8* w);                                         // 0x80130B50
-void  fn_80130FC8(u8* w, void* entity, s32 arg);                  // 0x80130FC8
-void  fn_80131500(u8* w);                                         // 0x80131500
-void  fn_80131728(u8* w);                                         // 0x80131728
+void  WorldPickFocusEntity(u8* w);                                         // 0x80130A38
+void  WorldResolveSlotZones(u8* w);                                         // 0x80130B50
+void  WorldComputeZoneDistances(u8* w, void* entity, s32 arg);                  // 0x80130FC8
+void  WorldCheckZoneStreaming(u8* w);                                         // 0x80131500
+void  WorldRefreshSlots(u8* w);                                         // 0x80131728
 void  fn_80132F04(u8* a);                                          // 0x80132F04
 void  fn_80135220(void);                                          // 0x80135220
 u8*   fn_80138864(u8* w, s32 idx);                                // 0x80138864
@@ -237,15 +237,15 @@ void WorldPreUpdate(void* world) {
                 *(u8**)(w + 0xE0) = ZoneLookup(*(u8**)w, z);
             }
             if (ent != NULL) *(void**)(*(u8**)w + 0xC) = ent;
-            else fn_80130A38(w);
+            else WorldPickFocusEntity(w);
         }
     }
 
     fn_80135220();
-    fn_80130B50(w);
-    fn_80130FC8(w, *(void**)(*(u8**)w + 8), 0);
-    fn_80131500(w);
-    fn_80131728(w);
+    WorldResolveSlotZones(w);
+    WorldComputeZoneDistances(w, *(void**)(*(u8**)w + 8), 0);
+    WorldCheckZoneStreaming(w);
+    WorldRefreshSlots(w);
 
     *(s32*)(w + 0x114) = 0;
     for (s32 i = 0; i < SlotCountAll(); i++) {

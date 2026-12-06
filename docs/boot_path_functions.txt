@@ -437,7 +437,7 @@
 0x801F5414 fn_801F5414 src/engine/small_801F.cpp
 - SetVtable src/engine/ui_font_vtables.cpp
 0x8018C8F4 fn_8018C8F4 src/engine/ui_font_vtables.cpp
-0x801BBFD0 fn_801BBFD0 src/engine/ui_state_enter.cpp
+0x801BBFD0 UiState_Enter src/engine/ui_state_enter.cpp
 - ActionWordSet src/engine/ui_state_nodes.cpp
 - RunActionWord src/engine/ui_state_nodes.cpp
 0x801BC12C fn_801BC12C src/engine/ui_state_nodes.cpp
@@ -607,7 +607,7 @@
 0x801981FC fn_801981FC src/game/draft_miss161.cpp
 0x801999D4 fn_801999D4 src/game/draft_miss161.cpp
 0x801B9B6C fn_801B9B6C src/game/draft_miss161.cpp
-0x801B9F14 fn_801B9F14 src/game/draft_miss161.cpp
+0x801B9F14 EventTargetAccepts src/game/draft_miss161.cpp
 - BPWrite src/game/draft_miss162.cpp
 - RendCycleDL src/game/draft_miss162.cpp
 - RendEndFrame src/game/draft_miss162.cpp
@@ -687,7 +687,7 @@
 0x800D8604 fn_800D8604 src/game/draft_miss224.cpp
 0x80129928 fn_80129928 src/game/draft_miss224.cpp
 0x8012A79C fn_8012A79C src/game/draft_miss224.cpp
-0x8013006C fn_8013006C src/game/draft_miss224.cpp
+0x8013006C WorldUnloadLevel src/game/draft_miss224.cpp
 - ClampByte src/game/draft_miss225.cpp
 - ClampS11 src/game/draft_miss225.cpp
 - GxBp src/game/draft_miss225.cpp
@@ -728,10 +728,10 @@
 - WorldSlotCount src/game/draft_miss252.cpp
 - ZoneDistSlot src/game/draft_miss252.cpp
 - ZoneRecord src/game/draft_miss252.cpp
-0x80130B50 fn_80130B50 src/game/draft_miss252.cpp
-0x80130FC8 fn_80130FC8 src/game/draft_miss252.cpp
-0x80131500 fn_80131500 src/game/draft_miss252.cpp
-0x80131728 fn_80131728 src/game/draft_miss252.cpp
+0x80130B50 WorldResolveSlotZones src/game/draft_miss252.cpp
+0x80130FC8 WorldComputeZoneDistances src/game/draft_miss252.cpp
+0x80131500 WorldCheckZoneStreaming src/game/draft_miss252.cpp
+0x80131728 WorldRefreshSlots src/game/draft_miss252.cpp
 0x801479D0 fn_801479D0 src/game/draft_miss254.cpp
 - ClampByte src/game/draft_miss262.cpp
 - PackColorSwapped src/game/draft_miss262.cpp
@@ -795,7 +795,7 @@
 0x8020B548 fn_8020B548 src/game/draft_miss343.cpp
 0x800DB9A4 fn_800DB9A4 src/game/draft_miss344.cpp
 0x80122220 fn_80122220 src/game/draft_miss344.cpp
-0x80133A84 fn_80133A84 src/game/draft_miss344.cpp
+0x80133A84 ZoneLightAppend src/game/draft_miss344.cpp
 - PartsZoneEnd src/game/draft_miss345.cpp
 - SlotLimit src/game/draft_miss345.cpp
 - ZoneLimit src/game/draft_miss345.cpp
@@ -921,9 +921,9 @@
 0x80062D38 GameEntity_Update src/game/draft_miss51b.cpp
 0x80069638 fn_80069638 src/game/draft_miss51b.cpp
 0x80074D80 fn_80074D80 src/game/draft_miss51b.cpp
-0x80012CB0 fn_80012CB0 src/game/draft_miss52.cpp
+0x80012CB0 GameUpdateCountdownTimer src/game/draft_miss52.cpp
 0x80069180 fn_80069180 src/game/draft_miss52.cpp
-0x801BBB68 fn_801BBB68 src/game/draft_miss52.cpp
+0x801BBB68 HudSendEvent src/game/draft_miss52.cpp
 0x8012F64C fn_8012F64C src/game/draft_miss521.cpp
 0x8013E46C fn_8013E46C src/game/draft_miss521.cpp
 0x80126878 fn_80126878 src/game/draft_miss532.cpp
@@ -934,7 +934,7 @@
 0x80062DC4 GameEntity_Reset src/game/draft_miss53a.cpp
 0x80062EA8 GameEntity_Activate src/game/draft_miss53a.cpp
 0x8006FBB8 fn_8006FBB8 src/game/draft_miss53a.cpp
-0x801BBC9C fn_801BBC9C src/game/draft_miss54.cpp
+0x801BBC9C HudFollowTransition src/game/draft_miss54.cpp
 0x8008B3E4 fn_8008B3E4 src/game/draft_miss541.cpp
 0x800AAEA0 fn_800AAEA0 src/game/draft_miss541.cpp
 0x800BC950 fn_800BC950 src/game/draft_miss541.cpp
@@ -1265,7 +1265,7 @@
 0x8018E8D8 fn_8018E8D8 src/game/draft_miss9.cpp
 0x80196B4C fn_80196B4C src/game/draft_miss9.cpp
 0x8019B6CC fn_8019B6CC src/game/draft_miss9.cpp
-0x801B94F8 fn_801B94F8 src/game/draft_miss9.cpp
+0x801B94F8 InputButtonMask src/game/draft_miss9.cpp
 0x8017323C fn_8017323C src/game/draft_miss91.cpp
 0x801762E8 fn_801762E8 src/game/draft_miss91.cpp
 0x801842E0 fn_801842E0 src/game/draft_miss91.cpp
@@ -1294,7 +1294,7 @@
 0x801D89C8 fn_801D89C8 src/game/draft_pz1d.cpp
 0x801EBAB8 fn_801EBAB8 src/game/draft_pz1d.cpp
 0x80198438 fn_80198438 src/game/draft_pz1e.cpp
-0x801B9FA4 fn_801B9FA4 src/game/draft_pz1e.cpp
+0x801B9FA4 EventMgrDispatchTo src/game/draft_pz1e.cpp
 0x801C3C2C fn_801C3C2C src/game/draft_pz1e.cpp
 0x801CE7FC fn_801CE7FC src/game/draft_pz1e.cpp
 0x801D6E4C fn_801D6E4C src/game/draft_pz1e.cpp
@@ -1323,12 +1323,12 @@
 - RingTail src/game/draft_pz3e.cpp
 0x8019645C fn_8019645C src/game/draft_pz3e.cpp
 0x801B4C6C fn_801B4C6C src/game/draft_pz3e.cpp
-0x801BB8A0 fn_801BB8A0 src/game/draft_pz3e.cpp
+0x801BB8A0 HudCheckEventTriggers src/game/draft_pz3e.cpp
 0x801E5220 fn_801E5220 src/game/draft_pz3e.cpp
 0x801FCFB4 fn_801FCFB4 src/game/draft_pz3e.cpp
 0x80204210 fn_80204210 src/game/draft_pz3e.cpp
 0x801ACBEC fn_801ACBEC src/game/draft_pz4a.cpp
-0x801BBE40 fn_801BBE40 src/game/draft_pz4a.cpp
+0x801BBE40 HudEvalTrigger src/game/draft_pz4a.cpp
 0x80203E8C fn_80203E8C src/game/draft_pz4b.cpp
 0x8019914C fn_8019914C src/game/draft_pz4c.cpp
 0x8019C71C fn_8019C71C src/game/draft_pz4c.cpp
@@ -1339,7 +1339,7 @@
 0x801EF1A8 fn_801EF1A8 src/game/draft_pz4d.cpp
 0x801F487C fn_801F487C src/game/draft_pz4d.cpp
 0x801FF910 fn_801FF910 src/game/draft_pz4d.cpp
-0x801B95EC fn_801B95EC src/game/draft_pz5a.cpp
+0x801B95EC InputRebuildPadWords src/game/draft_pz5a.cpp
 0x8015E7C8 fn_8015E7C8 src/game/draft_pz5b.cpp
 0x801DA91C fn_801DA91C src/game/draft_pz5b.cpp
 0x801EBEFC fn_801EBEFC src/game/draft_pz5b.cpp
@@ -1837,7 +1837,7 @@
 0x801E47BC fn_801E47BC src/leaf/auto_fn_801E47BC_text.cpp
 0x80208CDC fn_80208CDC src/leaf/auto_fn_80208CDC_text.cpp
 0x8001425C GetRegion src/system/build_info.cpp
-0x80010F88 fn_80010F88 src/system/disc_error.cpp
+0x80010F88 SaveErrorCallback src/system/disc_error.cpp
 0x80142BBC SysInit src/system/sys_main.cpp
 0x80142DC4 SysGetExitMode src/system/sys_main.cpp
 0x80142DE0 SysGetRequestedExitMode src/system/sys_main.cpp

@@ -51,11 +51,11 @@ f32    fn_801AB818(void* h);                                              // 0x8
 void*  UIAnimPlayer_Alloc(void* anim);                                           // 0x801ABAF4
 void   fn_801ABC50(void* h);                                              // 0x801ABC50
 void   fn_801ABCEC(void* h, void* owner);                                 // 0x801ABCEC
-void   fn_801B9FA4(void* mgr, void* obj, void* cb, void* ctx);            // 0x801B9FA4
+void   EventMgrDispatchTo(void* mgr, void* obj, void* cb, void* ctx);            // 0x801B9FA4
 s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4);                                                 // 0x801BB3D4 (event callback)
 s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                                                 // 0x801BB434 (event callback)
-void   fn_801BB8A0(u8* hud);                                              // 0x801BB8A0
-void   fn_801BBC9C(u8* hud, u8* sub, u8* state);                          // 0x801BBC9C
+void   HudCheckEventTriggers(u8* hud);                                              // 0x801BB8A0
+void   HudFollowTransition(u8* hud, u8* sub, u8* state);                          // 0x801BBC9C
 void   fn_801BC098(u8* state, u8* hud);                                   // 0x801BC098
 void*  fn_801D5584(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
 void*  fn_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
@@ -204,25 +204,25 @@ void HudUpdateScreens(u8* arg0, f32 farg0) {
             } else {
                 u8* sub = m + 0x34;
                 u8* state = (*(StateSubFn*)(*(u8**)sub + 0x18))(sub);
-                fn_801BBC9C(arg0, sub, state);
+                HudFollowTransition(arg0, sub, state);
             }
             *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x80u;
         } else {
             u8* sub = *(u8**)arg0 + 0x34;
             u8* state = (*(StateSubFn*)(*(u8**)sub + 0x18))(sub);
-            fn_801BBC9C(arg0, sub, state);
+            HudFollowTransition(arg0, sub, state);
         }
         *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) | 1;
     }
     *(u32*)(arg0 + 0x28) = (*(u32*)(arg0 + 0x28) | 2) & ~0x3Cu;
     void* queued = *(void**)(arg0 + 0x10);
-    fn_801B9FA4(gEventMgr, queued, (void*)(queued != NULL ? (void*)fn_801BB3D4 : (void*)fn_801BB434), arg0);
+    EventMgrDispatchTo(gEventMgr, queued, (void*)(queued != NULL ? (void*)fn_801BB3D4 : (void*)fn_801BB434), arg0);
     s32 count = 0;
     u32 f = *(u32*)(arg0 + 0x28);
     bool again = (f & 0x200) == 0;
     while (again && count < 0x20) {
         *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x14u;
-        fn_801BB8A0(arg0);
+        HudCheckEventTriggers(arg0);
         f = *(u32*)(arg0 + 0x28);
         again = false;
         if ((f & 4) && !(f & 0x200)) {
@@ -643,7 +643,7 @@ s32 fn_8019CC7C(void* el, u32 flag) {
 // Input-bit mask for button id (0..22): ids 1..16 give the same mask as fn_80122E88; ids 17..22
 // pick a record index (0, 8, 4, 0xC, 0x14, 0x10 for ids 17..22; word at obj + idx * 12 + 0x1C) whose
 // value is OR-ed in. Other ids give 0.
-u32 fn_801B94F8(void* obj, u32 flags) {
+u32 InputButtonMask(void* obj, u32 flags) {
     u32 mask = 0;
     s32 rec = 0x41;
     switch (flags) {

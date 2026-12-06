@@ -174,14 +174,14 @@ static void DiscErrorHandler(void) {
 
 // 0x80010F64
 // Registered with the file system as the read-error callback.
-extern "C" s32 fn_80010F64(void) {
+extern "C" s32 DiscReadErrorCallback(void) {
     DiscErrorHandler();
     return 0;
 }
 
 // 0x80010F88
 // Registered with the save system: on error -4 show string #0x1080 forever.
-extern "C" s32 fn_80010F88(s32 error) {
+extern "C" s32 SaveErrorCallback(s32 error) {
     if (error == -4) {
         struct StringTable { const char** strings; u8 pad[8]; u32 count; };
         StringTable* st = (StringTable*)gStringTable;

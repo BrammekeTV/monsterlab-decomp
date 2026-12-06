@@ -1,5 +1,5 @@
 // Missing functions batch 241: projectile/camera-follow object setup (fn_800AB028 ... fn_800B07F0),
-// slot registration, controller lookup (fn_800A6F00) and the path database helpers (fn_800D42F4, fn_800D4DE8).
+// slot registration, controller lookup (fn_800A6F00) and the path database helpers (ObjDbAddNodeToGroup, NodeRecordCopy).
 #include <math.h>
 #include "types.h"
 #include "engine/math.h"
@@ -216,7 +216,7 @@ s32 fn_800AD130(u8* obj, u8* target) {
 // 0x800D42F4
 // Registers id under hash in the path database: appends id to the entry with that key (count at +0x84),
 // or creates a new entry (up to 0xFF) holding it.
-void fn_800D42F4(u8* db, u32 hash, u32 id) {
+void ObjDbAddNodeToGroup(u8* db, u32 hash, u32 id) {
     s32 found = -1;
     s32 n = *(s32*)(db + 0x36454);
     for (s32 i = n - 1; i > -1; i--) {
@@ -251,7 +251,7 @@ void fn_800D42F4(u8* db, u32 hash, u32 id) {
 // 0x800D4DE8
 // Copies a 0x1AC-byte path record from src to dst (field by field; the bytes at +0x65..0x67 and
 // +0x9D..0x9F are not copied).
-void fn_800D4DE8(u8* dst, u8* src) {
+void NodeRecordCopy(u8* dst, u8* src) {
     *(s32*)(dst + 0x0) = *(s32*)(src + 0x0);
     *(s32*)(dst + 0x4) = *(s32*)(src + 0x4);
     *(s32*)(dst + 0x14) = *(s32*)(src + 0x14);

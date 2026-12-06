@@ -214,7 +214,7 @@ void fn_800C597C(u8* arg0, u8* arg1, f32 dt) {
 // 0x800D7394
 // Finds the spawn record whose handle (+0) is arg0 and gives it a random timer between its
 // floats at +0xC and +0x10 (stored at +0x14), sets its flag byte (+0x20) and clears +0x24.
-void fn_800D7394(u8* arg0) {
+void SpawnTableStartRespawnTimer(u8* arg0) {
     u8* tbl = lbl_805FB188;
     if (tbl == NULL) {
         return;

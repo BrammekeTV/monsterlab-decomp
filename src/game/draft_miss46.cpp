@@ -135,9 +135,9 @@ extern u8 lbl_805FB41C;
 extern u8 lbl_8047C760[];
 extern u8 lbl_8048A8B4[];
 void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D968
-void fn_800D6B0C(s32* rec);                          // 0x800D6B0C (resets a spawn record)
-void fn_800D70EC(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
-s32 fn_800D4730(void* db, s32 id);                   // 0x800D4730
+void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets a spawn record)
+void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
+s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);                   // 0x800D4730
 s32 PartGetCurrentHealth(const PartInstance* p);  // 0x8021EF68
 s32  fn_801499F8(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
 u32* fn_80156F70(s32 table, s32 enable);                    // 0x80156F70
@@ -214,7 +214,7 @@ void SetupChallengeProjector(void* a0, u32 a1, u32 a2) {
 // Depth-first search through a node graph (nodes have 4 edge slots at +4, edge flags at +0x24).
 // Returns the slot index of the first edge on a path to a node whose id (+0) equals target, else -1.
 // ctx holds a visited list: count at +0x400, entries from +4.
-s32 fn_800D5FDC(u8* ctx, u8* node, u32 target, s32 flag) {
+s32 NodeGraphFindExitToNode(u8* ctx, u8* node, u32 target, s32 flag) {
     if (node == NULL) return -1;
     if (*(u32*)node == target) return -1;
     s32 result = -1;
@@ -242,7 +242,7 @@ s32 fn_800D5FDC(u8* ctx, u8* node, u32 target, s32 flag) {
         if (seen) continue;
         *(u8**)(ctx + 4 + count * 4) = other;
         *(s32*)(ctx + 0x400) = *(s32*)(ctx + 0x400) + 1;
-        result = fn_800D5FDC(ctx, other, target, flag);
+        result = NodeGraphFindExitToNode(ctx, other, target, flag);
         if (result != -1) return i;
     }
     return result;
@@ -1235,7 +1235,7 @@ void SpawnDatabaseMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
             if (part != NULL) PartGetCurrentHealth(part);
         }
         if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-            fn_800D6B0C((s32*)rec);
+            SpawnRecord_Init((s32*)rec);
             *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
             *(s32*)(rec + 0x8) = 0;
             *(s32*)(rec + 0x18) = -1;
@@ -1244,25 +1244,25 @@ void SpawnDatabaseMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
             *(f32*)(rec + 0xC) = (f32)a3;
             *(f32*)(rec + 0x10) = (f32)a4;
             *(u8*)(rec + 0x20) = 0;
-            fn_800D70EC((s32*)rec, (f32)a3);
+            SpawnTableUpsert((s32*)rec, (f32)a3);
         }
     }
     ObjRefDtor(ref, -1);
 }
 
 // 0x800E8944
-// Spawns a database monster at a node of group a2 (looked up via fn_800D4730), returning the
+// Spawns a database monster at a node of group a2 (looked up via ObjDbPickFreeNodeInGroup), returning the
 // node id (0 when nothing was spawned); registers a spawn record like SpawnDatabaseMonsterAtNode.
 u32 SpawnDatabseMonsterAtNodeGroup(void* a0, u32 a1, s32 a2, s32 a3, s32 a4) {
     u8* e = (u8*)a0;
     u8 rec[0x28];
     s32 node = 0;
     if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) && *(s32*)(gGame + 0xFE0) == 0) {
-        node = fn_800D4730(gObjDb, a2);
+        node = ObjDbPickFreeNodeInGroup(gObjDb, a2);
         if (node != 0) {
             SpawnDatabaseMonsterAtNode(e, a1, (u32)node, a3, a4);
             if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-                fn_800D6B0C((s32*)rec);
+                SpawnRecord_Init((s32*)rec);
                 *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
                 *(u32*)(rec + 0x1C) = a1;
                 *(s32*)(rec + 0x18) = -1;
@@ -1270,7 +1270,7 @@ u32 SpawnDatabseMonsterAtNodeGroup(void* a0, u32 a1, s32 a2, s32 a3, s32 a4) {
                 *(f32*)(rec + 0xC) = (f32)a3;
                 *(f32*)(rec + 0x10) = (f32)a4;
                 *(u8*)(rec + 0x20) = 0;
-                fn_800D70EC((s32*)rec, (f32)a3);
+                SpawnTableUpsert((s32*)rec, (f32)a3);
             }
         }
     }

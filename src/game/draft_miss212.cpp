@@ -67,7 +67,7 @@ void fn_800CDC9C(u8* list, u8* obj);                             // 0x800CDC9C (
 void fn_800C75E8(u8* a, u8* b);                                  // 0x800C75E8
 void fn_800CD9F0(u8* a, f32* b);                                 // 0x800CD9F0
 s32 fn_800CC854(u8* obj, u8* b);                                 // 0x800CC854
-void fn_800D6A24(u8** p);                                        // 0x800D6A24
+void PathAdvanceWaypoint(u8** p);                                        // 0x800D6A24
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
 void fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
@@ -960,9 +960,9 @@ void fn_800CF7E8(u8* p) {
 
 // 0x800D5174
 // Path follower step: moves the point at s+0x18 toward the current waypoint by speed*dt. When the
-// step overshoots the waypoint it snaps to it, advances to the next waypoint (fn_800D6A24) and
+// step overshoots the waypoint it snaps to it, advances to the next waypoint (PathAdvanceWaypoint) and
 // continues with the remaining distance; if the path ends (+0x14 set) it snaps to that end point.
-void fn_800D5174(u8** self, f32 dt) {
+void PathFollowStep(u8** self, f32 dt) {
     u8* s = *self;
     if (*(u8**)(s + 0x14) != NULL) return;
     if (*(s32*)(s + 0x8) != 0) return;
@@ -986,7 +986,7 @@ void fn_800D5174(u8** self, f32 dt) {
         f32 len = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);
         dist -= len;
         dist2 = dist * dist;
-        fn_800D6A24(self);
+        PathAdvanceWaypoint(self);
         s = *self;
         u8* end = *(u8**)(s + 0x14);
         if (end != NULL) {

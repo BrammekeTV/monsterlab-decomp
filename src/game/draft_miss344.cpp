@@ -356,7 +356,7 @@ s32 fn_80128348(void* entp, s32 zone, s32 arg2) {
 // lbl_805FB324 (colours, directions, weights from the object) and computes a blend weight from
 // the distance to the player: 0 beyond 1.05 * the object's own extent, cosine falloff inside.
 // The weight is stored and added to the running total lbl_805FB320. Returns 1.
-s32 fn_80133A84(u8* o, s32 arg1) {
+s32 ZoneLightAppend(u8* o, s32 arg1) {
     if (*(s32*)(o + 0x18) != 0) {
         f32 x = *(f32*)(o + 0xC);
         f32 y = *(f32*)(o + 0x10);

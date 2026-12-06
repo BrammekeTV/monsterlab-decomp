@@ -35,11 +35,11 @@ void  fn_8004CEE8(void*);
 void  CharacterSetMonster(u8* c, u8* monster);
 void  fn_80053550(u8* ent, s32 a);                                         // 0x80053550
 f32   fn_800B7464(u8* p);                                                  // 0x800B7464
-u32   fn_800D63CC(void* path, s32 a);                                      // 0x800D63CC
-f32   fn_80131370(u8* world, s32 mode, s32 zone);                          // 0x80131370
+u32   PathFindNextStop(void* path, s32 a);                                      // 0x800D63CC
+f32   WorldZoneDistanceBudget(u8* world, s32 mode, s32 zone);                          // 0x80131370
 void  fn_80131A18(u8* world, s32 slot, s32 flag);                          // 0x80131A18
 void  fn_80131A1C(u8* world, s32 slot);                                    // 0x80131A1C
-void  fn_80131C2C(u8* world);                                              // 0x80131C2C
+void  WorldResetLateSlots(u8* world);                                              // 0x80131C2C
 void  fn_80132094(void);                                                   // 0x80132094
 s32   fn_801333B0(void* world, s32 zone);                                  // 0x801333B0
 void  fn_801353C0(u8* world, s32 slot);                                    // 0x801353C0
@@ -329,8 +329,8 @@ void fn_800B7F8C(u8* self, s32 id, u32 hashA, u32 hashB) {
 
 // 0x80131500
 // Zone-streaming check on the current zone object: it only walks the neighbouring zone
-// distances (calling fn_801D3A60 / fn_80131370); every comparison result is unused in this build.
-void fn_80131500(u8* self) {
+// distances (calling fn_801D3A60 / WorldZoneDistanceBudget); every comparison result is unused in this build.
+void WorldCheckZoneStreaming(u8* self) {
     u8* w;
     u8* x;
     u8* y;
@@ -363,7 +363,7 @@ void fn_80131500(u8* self) {
         if (id != *(s32*)(*(u8**)(self + 0xB0) + slot * 0x30 + 0x10) || id != zone) best = -1.0f;
         prev = *(s32*)(self + 0x1A8) - 2;
         if (prev > 0 && prev == zone - 1) {
-            f32 d = fn_80131370(self, 0, prev);
+            f32 d = WorldZoneDistanceBudget(self, 0, prev);
             if (best >= d) best = d;
         }
         // The following next-zone distance comparison has no effect in the original.
@@ -373,7 +373,7 @@ void fn_80131500(u8* self) {
         s32 prev = *(s32*)(self + 0x1A8) - 1;
         f32 dist = 30.0f;
         if (prev > 0) {
-            f32 d = fn_80131370(self, 0, prev);
+            f32 d = WorldZoneDistanceBudget(self, 0, prev);
             if (dist >= d) dist = d;
         }
         // The following next-zone distance comparison has no effect in the original.
@@ -430,7 +430,7 @@ s32 fn_800130E8(u8* self, s32 a, s32 b) {
                     CharacterSetMonster(self, gGame + 0x10000 + idx * 0x13C - 0x5468);
                 }
                 if ((void*)self == *(void**)(gGame + 0x10000 - 0x29EC) && *(s32*)(gSaveSystem + 0x138) == 2) {
-                    u32 j = fn_800D63CC(*(void**)(self + 0xA00), 0);
+                    u32 j = PathFindNextStop(*(void**)(self + 0xA00), 0);
                     if (j != 0) TeleportPlayerToJunction(j);
                 }
             }
@@ -444,7 +444,7 @@ s32 fn_800130E8(u8* self, s32 a, s32 b) {
 // 0x80131728
 // Refreshes every world slot: slots whose entry value (+0x10) is positive are processed first
 // (and marked in a temporary byte table), then all remaining slots are processed.
-void fn_80131728(u8* self) {
+void WorldRefreshSlots(u8* self) {
     s32 n = WorldSlotCount();
     u8* seen = (u8*)MemAllocDefault((u32)n);
     s32 i;
@@ -465,7 +465,7 @@ void fn_80131728(u8* self) {
 // Computes, for every zone, its distance (field +0x20, or +0x24 when mode is 1) to the entity's
 // position: the entity's own zone first, then its neighbour zones, then any zone still at the
 // 1e8 "unset" value.
-void fn_80130FC8(u8* world, u8* ent, s32 mode) {
+void WorldComputeZoneDistances(u8* world, u8* ent, s32 mode) {
     s32 i;
     s32 zone;
     s32 k;
@@ -548,7 +548,7 @@ void fn_8008D29C(u8* self) {
 // Resolves the world-slot values (+0x10 of each 0x30-byte entry at +0xB0): clears the ones flagged
 // for reset, then fills type-6 and type-0 entries from the zone's neighbour table (+0x114 of
 // the zone at +0xE0) or from the queued list at +0x284.
-void fn_80130B50(u8* self) {
+void WorldResolveSlotZones(u8* self) {
     s32 i;
     s32 j;
     if (*(s32*)(self + 0x1A8) <= 0) return;
@@ -689,7 +689,7 @@ void WorldReset(u8* self, s32 flag) {
         }
     }
     ReleasePendingSlots(self);
-    fn_80131C2C(self);
+    WorldResetLateSlots(self);
     fn_80132094();
     sWorldReady = 0;
     sReadyPending = 0;

@@ -266,7 +266,7 @@ static void AddUnique(std::vector<const u8*>& list, const u8* p) {
 }
 
 // UI root, fonts, the objects of slots 0xDB4-0xDBC and the screen state machines, read at the
-// offsets the game code uses (ScreenSetsInit, fn_8018C9DC, HudReset, HudUpdateScreens, fn_801BB8A0,
+// offsets the game code uses (ScreenSetsInit, fn_8018C9DC, HudReset, HudUpdateScreens, HudCheckEventTriggers,
 // fn_801BC5F0, ...), in the text format of `tools/sir_decoder.py --image`.
 static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* list, bool level,
                          const std::vector<const u8*>* extra = NULL);
@@ -412,7 +412,7 @@ static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* lis
         PrintRaw(m + 0x58, 0x18);
         printf("\n");
         const u32* values = *(const u32**)(m + 0x54);
-        // As fn_801BBE40 reads it: count, then the values. (A level's machines keep the table in
+        // As HudEvalTrigger reads it: count, then the values. (A level's machines keep the table in
         // another zone's image, which this tool does not load.)
         if (values != NULL && (const u8*)values >= f->image && (const u8*)values < f->image + f->imageSize) {
             u32 h = 0x811C9DC5u;
@@ -2394,9 +2394,9 @@ static void BuildLevel(u8* hdr, u8* zone) {
         u8* s = hdr + L_SLOT0 + i * L_STRIDE;
         Put32(s + 0x00C, 0x42480000);                          // 50.0f
         Put32(s + 0x018, 1);
-        Put32(s + 0x030, 0x3F800000); Put32(s + 0x048, 0x42820000);      // fog colour red, far distance 65.0 (fn_80133A84)
+        Put32(s + 0x030, 0x3F800000); Put32(s + 0x048, 0x42820000);      // fog colour red, far distance 65.0 (ZoneLightAppend)
         Put32(s + 0x04C, 0x3F800000);                          // no reader: stays big-endian
-        Put32(s + 0x054, 0x40000000); Put32(s + 0x07C, 0xBF800000);       // a colour and a direction (fn_80133A84)
+        Put32(s + 0x054, 0x40000000); Put32(s + 0x07C, 0xBF800000);       // a colour and a direction (ZoneLightAppend)
         Put32(s + 0x08C, L_ZONE + 0x200 + i * 0x10);
         Put32(s + 0x098, 1);
         Put32(s + 0x0FC, L_ZONE + i * 0x40);
@@ -2816,7 +2816,7 @@ static void LevelSelfTest(void) {
     }
     LevelZoneDoneFree(&done0);
 
-    // The world state, read the way fn_8013006C, fn_8012FD0C and HudReload do.
+    // The world state, read the way WorldUnloadLevel, fn_8012FD0C and HudReload do.
     CHECK(*(s32*)(hdr + 4) == 1 && hdr[0x94] == 0xFF && hdr[0x97] == 0x00);       // +0x94: the first enter action, a word
     u8* slots = *(u8**)(hdr + 0x1A4);
     CHECK(slots == hdr + L_SLOT0 && *(s32*)(hdr + 0x1A8) == 2 && *(u8**)(hdr + 0x1D4) == hdr + L_T1D4);
@@ -3147,7 +3147,7 @@ static int SelfTest(void) {
         CHECK(pad == img + T_PAD && *(const u32*)(pad + 4) == 2 && *(const u32*)(pad + 0xC) == 0x7F800001 && *(const f32*)(pad + 0x18) == 0.5f);
     }
 
-    // Screen state machines, read the way HudReset, fn_801BC5F0, fn_801BB8A0 and fn_801BC4C4 do.
+    // Screen state machines, read the way HudReset, fn_801BC5F0, HudCheckEventTriggers and fn_801BC4C4 do.
     {
         const u8* hud = *(const u8**)(hdr + 0xD9C);
         CHECK(hud == img + T_HUD && *(const u32*)(hud + 0x428) == 2 && *(const u32*)(hud + 0x24) == T_VTABLE);

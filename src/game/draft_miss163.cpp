@@ -683,7 +683,7 @@ static s32 DbFindNode(u8* db, u32 id) {
 // whose node is free (node word +0x54 == 0). Tries the random pick first, then up to `count`
 // further picks stepping by 1 % count. Returns the node id, or 0 when none is free / the group
 // does not exist.
-s32 fn_800D4730(void* dbp, s32 id) {
+s32 ObjDbPickFreeNodeInGroup(void* dbp, s32 id) {
     u8* db = (u8*)dbp;
     u32 val = 0;
     s32 gi = *(s32*)(db + 0x36454) - 1;

@@ -15,7 +15,7 @@ s32    TriggerDoAction(void* action, void* a1, void* a2);   // 0x801E0054
 char*  BattleSideLabel(s32 idx, u8* buf);
 void   fn_80036B90(u8* self, f32* pos);   // 0x80036B90
 void   fn_80062F58(u8* p, s32 mode);   // 0x80062F58
-void   fn_800D7394(u8* arg);   // 0x800D7394
+void   SpawnTableStartRespawnTimer(u8* arg);   // 0x800D7394
 void   fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);   // 0x801B381C
 void   fn_801B38BC(u8* p);   // 0x801B38BC
 u8*    fn_801B3938(u8* a3);   // 0x801B3938 (asm returns *(a3 + 0x64))
@@ -199,7 +199,7 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
         *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x08000000;
     }
     fn_801E839C(p + 0xFC);
-    fn_800D7394(*(u8**)(p + 0x2C));
+    SpawnTableStartRespawnTimer(*(u8**)(p + 0x2C));
     inner = *(u8**)(p + 0x4);
     s32 st = *(s32*)(inner + 0x28);
     if (st == 0) {

@@ -11,7 +11,7 @@ extern u8* lbl_805FB90C;                // 0x805FB90C: gStringTable2
 // `state` +0xC is an action reference (kind in bits 27-30, index in the low 18 bits), +0x18 a
 // duration. `machine` +0 points at its definition (string table at +0xC), +0x10 is the target,
 // +0x54 an optional table {count, words...} that kind 3 looks its index up in.
-extern "C" void fn_801BBFD0(u8* state, u8* machine) {
+extern "C" void UiState_Enter(u8* state, u8* machine) {
     u32 ref = *(u32*)(state + 0xC);
     if ((ref >> 27) & 0xF) {
         lbl_805FB90C = *(u8**)(*(u8**)machine + 0xC);

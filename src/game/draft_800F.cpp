@@ -32,12 +32,12 @@ void CharacterBindNearestNode(u8* arg0);
 void  fn_800D3428(void);
 s32   fn_800D3930(void* db);
 u8*   fn_800D393C(void* db, s32 i);
-u8*   fn_800D5838(u8* ref, s32 text);
+u8*   PathSetNodeText(u8* ref, s32 text);
 void* fn_800D59A4(u8* ref, s32 i);
 void  fn_800D59F4(void* pathOrRef, s32 state);
-void fn_800D5C48(u8* arg0, s32 arg1);
-s32 fn_800D68CC(u8* arg0, s32 arg1, s32 arg2);
-u8*  fn_800D6B44(void);
+void PathSetNodeLoopEffect(u8* arg0, s32 arg1);
+s32 PathSetExitBlocked(u8* arg0, s32 arg1, s32 arg2);
+u8*  SpawnTableCreate(void);
 extern u8   gGame[];                                      // 0x803B53A0
 extern void* gObjDb;                                      // 0x805FB180
 extern u8*  gSaveSystem;                                  // 0x805FBBE0
@@ -61,7 +61,7 @@ void LockJunctionPath(u32 a0, BOOL a1, u32 a2) {
     (void)a2;
     if (WorldGetPhase(WORLD) == 2) {
         ObjRefBuf ref = *(ObjRefBuf*)ObjDbLookup(gObjDb, (s32)a0);
-        fn_800D68CC((u8*)&ref, a1, 1);
+        PathSetExitBlocked((u8*)&ref, a1, 1);
         ObjRefDtor((u8*)&ref, -1);
     }
 }
@@ -71,7 +71,7 @@ void LockJunctionPath(u32 a0, BOOL a1, u32 a2) {
 void UnlockJunctionPath(u32 a0, BOOL a1) {
     if (WorldGetPhase(WORLD) == 2) {
         ObjRefBuf ref = *(ObjRefBuf*)ObjDbLookup(gObjDb, (s32)a0);
-        fn_800D68CC((u8*)&ref, a1, 0);
+        PathSetExitBlocked((u8*)&ref, a1, 0);
         ObjRefDtor((u8*)&ref, -1);
     }
 }
@@ -160,7 +160,7 @@ void SetJunctionState(u32 a0, u32 /*0x06*/ a1) {
 void SetJunctionText(u32 a0, u32 /*0x11*/ a1) {
     if (WorldGetPhase(WORLD) == 2) {
         ObjRefBuf ref = *(ObjRefBuf*)ObjDbLookup(gObjDb, (s32)a0);
-        fn_800D5838((u8*)&ref, (s32)a1);
+        PathSetNodeText((u8*)&ref, (s32)a1);
         u8* chr = PLAYER;
         if (chr != NULL && a0 == (u32)PathGetNodeId(*(u8**)(chr + 0xA00))) {
             fn_80016FD0(chr, 0);
@@ -174,7 +174,7 @@ void SetJunctionText(u32 a0, u32 /*0x11*/ a1) {
 void ClearJunctionText(u32 a0) {
     if (WorldGetPhase(WORLD) == 2) {
         ObjRefBuf ref = *(ObjRefBuf*)ObjDbLookup(gObjDb, (s32)a0);
-        fn_800D5838((u8*)&ref, 0);
+        PathSetNodeText((u8*)&ref, 0);
         u8* chr = PLAYER;
         if (chr != NULL && a0 == (u32)PathGetNodeId(*(u8**)(chr + 0xA00))) {
             ExplorationPromptClear(0);
@@ -188,7 +188,7 @@ void ClearJunctionText(u32 a0) {
 void ExplorationPreInit(u32 /*0x4A*/ a0) {
     s32 v = -1;
     fn_800D3428();
-    fn_800D6B44();
+    SpawnTableCreate();
     switch ((s32)a0) {
     case 0: v = 0; break;
     case 1: v = 1; break;
@@ -218,7 +218,7 @@ void ExplorationInit(void) {
     if (gObjDb != NULL) {
         for (u32 i = 0; i < (u32)fn_800D3930(gObjDb); i++) {
             ObjRefBuf ref = *(ObjRefBuf*)fn_800D393C(gObjDb, (s32)i);
-            if (PathIsAtJunction((u8*)&ref) != 0) fn_800D5C48((u8*)&ref, 1);
+            if (PathIsAtJunction((u8*)&ref) != 0) PathSetNodeLoopEffect((u8*)&ref, 1);
             ObjRefDtor((u8*)&ref, -1);
         }
     }

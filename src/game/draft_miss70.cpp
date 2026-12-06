@@ -114,7 +114,7 @@ u8* fn_800C79C0(u8* arg0) {
 
 // 0x800D5B1C
 // Clears the effect slot at sub+0x50 (releasing it through fn_801C83AC) and spawns an effect at the given position.
-void fn_800D5B1C(u8* arg0, s32 arg1, f32* arg2) {
+void PathSpawnNodeEffect(u8* arg0, s32 arg1, f32* arg2) {
     u8* sub = *(u8**)(*(u8**)arg0 + 0x14);
     if (sub != NULL) {
         if (*(u8**)(sub + 0x50) != NULL) {

@@ -7,7 +7,7 @@
 #include "game/script_callbacks.h"
 
 extern u8 gGame[];
-extern "C" s32 fn_800D68CC(u8*, s32, s32);
+extern "C" s32 PathSetExitBlocked(u8*, s32, s32);
 
 // 0x800F032C
 void UnlockCurrentJunctionPath(BOOL a3) {
@@ -17,5 +17,5 @@ void UnlockCurrentJunctionPath(BOOL a3) {
         return;
     }
     u8* t2 = *(u8**)(t1 + 2560);
-    fn_800D68CC(t2, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(0)));
+    PathSetExitBlocked(t2, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(0)));
 }

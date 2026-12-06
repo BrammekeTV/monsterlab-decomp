@@ -16,7 +16,7 @@ f32   fn_801AA728(u8* entry);                                             // 0x8
 void  fn_801B737C(void* a, void* b, void* c, s32 d);                      // 0x801B737C
 void  fn_801B75AC(void* p);                                               // 0x801B75AC
 s32   fn_801B7C5C(u8* a, void* b, f32 dt);                                // 0x801B7C5C
-void  fn_801BA74C(void* a3, u16* text, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA74C
+void  FontMeasureText(void* a3, u16* text, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA74C
 
 extern const char lbl_80381C98[];   // 0x80381C98 (log string)
 extern u16        lbl_80413C40[];   // 0x80413C40 (decoded text buffer)
@@ -190,8 +190,8 @@ s32 fn_801B7C58(u8* a, void* b, f32 dt) {
 
 // 0x801BA8C8
 // Decodes a 0-terminated byte string into 16-bit chars in lbl_80413C40 (0xFF escapes: the next
-// byte becomes the high byte of the following chars), then forwards to fn_801BA74C.
-void fn_801BA8C8(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8) {
+// byte becomes the high byte of the following chars), then forwards to FontMeasureText.
+void FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8) {
     u16* out = lbl_80413C40;
     u32 hi = 0;
     s32 escape = 0;
@@ -208,7 +208,7 @@ void fn_801BA8C8(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8) {
         str++;
     }
     *out = 0;
-    fn_801BA74C(a3, lbl_80413C40, a5, a6, a7, a8);
+    FontMeasureText(a3, lbl_80413C40, a5, a6, a7, a8);
 }
 
 }  // extern "C"

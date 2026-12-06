@@ -56,7 +56,7 @@ typedef void (*VFn8)(u8*, s32, s32, s32, s32, s32, s32, f32);
 
 // 0x800D44F4
 // Deleting destructor: destroys the two embedded arrays, base dtor ObjRefDtor(-1), frees if del > 0.
-u8* fn_800D44F4(u8* arg0, s32 arg1) {
+u8* ObjDb_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         u8* p = arg0 + 0x575C;
         if (p != NULL) {

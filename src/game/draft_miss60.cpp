@@ -72,8 +72,8 @@ void   fn_8007A42C(u8* obj, f32* outA, f32* outB);                     // 0x8007
 s32    fn_8007C5D8(u8* obj);                                           // 0x8007C5D8
 f32    fn_800C7408(u8* obj, f32* pos);                                 // 0x800C7408
 void   fn_800C719C(u8* entry);                                         // 0x800C719C
-void   fn_800D76FC(u8* tbl, s32 idx);                                  // 0x800D76FC
-void   fn_800D795C(u8* tbl, s32 idx);                                  // 0x800D795C
+void   SpawnTableDropCoffin(u8* tbl, s32 idx);                                  // 0x800D76FC
+void   SpawnTableSpawnMonster(u8* tbl, s32 idx);                                  // 0x800D795C
 s32    fn_800DE780(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
 void   fn_800E6684(u8* self);                                          // 0x800E6684
 void   fn_800E6CD0(u8* self);                                          // 0x800E6CD0
@@ -465,8 +465,8 @@ u32 fn_800C8334(u8* self, u8* target, f32* pos) {
 // Per-frame tick of the timed entries (0x28 bytes each, count at +0x320) while the world phase
 // is 2 and the current character is not in the state tested by fn_8004D170: active entries
 // (flag byte +0x20 set, word +0x24 zero) count down the float at +0x14 and, on reaching zero,
-// are handled by fn_800D795C (when +0x1C is -1 and +0x18 is not) or fn_800D76FC.
-void fn_800D6E90(u8* self, f32 dt) {
+// are handled by SpawnTableSpawnMonster (when +0x1C is -1 and +0x18 is not) or SpawnTableDropCoffin.
+void SpawnTableUpdate(u8* self, f32 dt) {
     if (fn_8004D170(*(void**)(gGame + 0xD614))) return;
     if (WorldGetPhase(gGame + 0xD5F0) != 2) return;
     u8* e = self;
@@ -476,9 +476,9 @@ void fn_800D6E90(u8* self, f32 dt) {
         *(f32*)(e + 0x14) = *(f32*)(e + 0x14) - dt;
         if (*(f32*)(e + 0x14) <= 0.0f) {
             if (*(s32*)(e + 0x1C) == -1 && *(s32*)(e + 0x18) != -1) {
-                fn_800D795C(self, i);
+                SpawnTableSpawnMonster(self, i);
             } else {
-                fn_800D76FC(self, i);
+                SpawnTableDropCoffin(self, i);
             }
         }
     }

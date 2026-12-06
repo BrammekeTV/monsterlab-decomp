@@ -420,7 +420,7 @@ void fn_800C4118(u8* arg0) {
 // 0x800D5C48
 // Starts (arg1 != 0) or stops (arg1 == 0) the looping effect of the object's record at +0x14:
 // type 4 and type 16 spawn their effect at the record's position and keep a handle at +0x50.
-void fn_800D5C48(u8* arg0, s32 arg1) {
+void PathSetNodeLoopEffect(u8* arg0, s32 arg1) {
     u8* rec = *(u8**)(*(u8**)arg0 + 0x14);
     if (rec != NULL) {
         if (arg1 != 0 && *(u8**)(rec + 0x50) == NULL) {
@@ -457,7 +457,7 @@ void fn_800D5C48(u8* arg0, s32 arg1) {
 // 0x800D68CC
 // Sets slot `arg1` (clamped to 0..3) of the record at +0x14 to `arg2` if that slot is in use
 // (word at +4+4*slot nonzero). Returns 1 when written.
-s32 fn_800D68CC(u8* arg0, s32 arg1, s32 arg2) {
+s32 PathSetExitBlocked(u8* arg0, s32 arg1, s32 arg2) {
     s32 slot;
     s32 mask;
     u8* rec;

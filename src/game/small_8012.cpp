@@ -34,7 +34,7 @@ void    fn_8022E3D8(void* save, u8* name);                       // 0x8022E3D8
 void    fn_801EFA18(void* p);                                    // 0x801EFA18
 s32     fn_8020E4E8(s32 hash);                                   // 0x8020E4E8
 u32     fn_80122E88(u32 button);                                 // 0x80122E88
-u32     fn_801B94F8(void* obj, u32 flags);                       // 0x801B94F8
+u32     InputButtonMask(void* obj, u32 flags);                       // 0x801B94F8
 u32     fn_801B9B6C(s32 chan);                                   // 0x801B9B6C
 u32     PadGetHeld(s32 chan);                                    // 0x801B9B98
 void    fn_801229D0(void);                                       // 0x801229D0
@@ -209,13 +209,13 @@ void NunchukGetStick(void* nunchuk, Vec3* out, f32* deadzone) {
 }
 
 // 0x80122F30
-// True when button a0 is held. Uses fn_80122E88 when fn_800E6228 is set, otherwise fn_801B94F8.
+// True when button a0 is held. Uses fn_80122E88 when fn_800E6228 is set, otherwise InputButtonMask.
 u32 IsButtonDown(u32 a0) {
     u32 mask;
     if (fn_800E6228() != 0) {
         mask = fn_80122E88(a0);
     } else {
-        mask = fn_801B94F8(0, a0);
+        mask = InputButtonMask(0, a0);
     }
     u32 held = PadGetHeld(*(s32*)(lbl_803C4298 + 0x38));
     return (mask & held) != 0;
@@ -228,7 +228,7 @@ u32 WasButtonReleased(u32 a0) {
     if (fn_800E6228() != 0) {
         mask = fn_80122E88(a0);
     } else {
-        mask = fn_801B94F8(0, a0);
+        mask = InputButtonMask(0, a0);
     }
     u32 released = fn_801B9B6C(*(s32*)(lbl_803C4298 + 0x38));
     return (mask & released) != 0;

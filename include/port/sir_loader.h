@@ -338,8 +338,8 @@ typedef struct SirActionTable {
 
 // ---------------------------------------------------------------------------------------------
 // Screen state machines (header slot 0xD98: the screen list; slot 0xD9C: the HUD, which holds up
-// to 256 of them). Layout from HudUpdateScreens (0x801BB5BC), fn_801BB8A0, fn_801BBB68,
-// fn_801BBC9C, fn_801BC5F0 and the five classes fn_801BC5F0 installs.
+// to 256 of them). Layout from HudUpdateScreens (0x801BB5BC), HudCheckEventTriggers, HudSendEvent,
+// HudFollowTransition, fn_801BC5F0 and the five classes fn_801BC5F0 installs.
 //
 //   machine     0x70 bytes: definition, current / previous / pending state, flags, timer, value table
 //   definition  states (0x30 bytes each), node pointers, shared events, key, start node at +0x34
