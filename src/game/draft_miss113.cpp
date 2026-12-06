@@ -97,7 +97,7 @@ void fn_8011D030(u8* sub, s32 a);                                // 0x8011D030
 void StatisticsBook_ReadSliderLayout(u8* sub, s32 a, s32 b);                         // 0x8011E9A8
 void fn_8011E9B0(u8* sub, s32 a);                                // 0x8011E9B0
 void fn_80120978(u8* sub, s32 a, s32 b);                         // 0x80120978
-void fn_80120984(u8* sub, s32 a);                                // 0x80120984
+u32 fn_80120984(u8* sub, s32 a);                                // 0x80120984
 
 extern u8 gGame[];                                               // 0x803B53A0
 extern u8 gIdPool[];                                             // global id pool
