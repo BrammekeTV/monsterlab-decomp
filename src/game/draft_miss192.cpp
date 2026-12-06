@@ -46,7 +46,7 @@ u8* DiggingChallenge_Init(u8* p);                                         // 0x8
 u8* SkullPuzzle_Init(u8* p);                                         // 0x80025A28
 u8* BugCatching_Init(u8* p);                                         // 0x80028038
 u8* FieldRepair_Init(u8* p);                                         // 0x8002C83C
-u8* fn_8002DE9C(u8* p);                                         // 0x8002DE9C
+u8* CatchMinigame_Init(u8* p);                                         // 0x8002DE9C
 u8* fn_800314F8(u8* p);                                         // 0x800314F8
 u8* fn_80034084(u8* p);                                         // 0x80034084
 u8* fn_80037324(u8* p);                                         // 0x80037324
@@ -387,7 +387,7 @@ void ChallengeStart(u32 hash) {
             break;
         case 0x48012811:
             idx = 6;
-            LabStartExperiment(0xF88, fn_8002DE9C, 0x1C);
+            LabStartExperiment(0xF88, CatchMinigame_Init, 0x1C);
             break;
         case 0x6E59E316:
             idx = 9;

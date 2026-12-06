@@ -56,9 +56,9 @@ void* fn_80070F4C(void);
 void fn_80070460(u8* p);
 void Challenge_ResetHintTimer(u8* p);
 void PathSegment_StepLine(f32* out, u8* p, f32 v);
-void fn_8002FE14(u8* g, s32 kind);
-void fn_800302B0(u8* elem, void* found);
-void fn_8003056C(u8* p);
+void CatchMinigame_CountResult(u8* g, s32 kind);
+void CatchObject_Setup(u8* elem, void* found);
+void CatchObject_Tick(u8* p);
 void fn_800328A0(u8* obj, f32 t);
 void fn_800330E0(u8* elem, f32 dt);
 void fn_80031AA4(u8* p);
@@ -155,7 +155,7 @@ void BugCatchTarget_Update(u8* p, f32 dt) {
 // 0x8002FA68
 // Looks up the UI screen-set elements: the two header widgets, the ten per-slot widget
 // groups (pointers stored in the five tables at 0xE44..0xEE4) and the four bottom-row widgets.
-void fn_8002FA68(u8* p) {
+void CatchMinigame_FindElements(u8* p) {
     char buf[0x40];
     void* sets;
     s32 i;
@@ -172,27 +172,27 @@ void fn_8002FA68(u8* p) {
     *(void**)(p + 0x278) = e278;
     UIText_SetString_Int(*(u32*)e278, 0);
     UIElement_SetVisibleFlag(*(u32*)e278, 1);
-    fn_8002FE14(p, 0);
+    CatchMinigame_CountResult(p, 0);
 
     for (i = 0; i < 10; i++) {
         SysSprintf(buf, lbl_80357950 + 0x40, i);
-        fn_800302B0(elA, ScreenSetFindElement(sets, StringHash(buf)));
+        CatchObject_Setup(elA, ScreenSetFindElement(sets, StringHash(buf)));
         *(void**)(p + 0xE6C + i * 4) = elA;
 
         SysSprintf(buf, lbl_80357950 + 0x4C, i);
-        fn_800302B0(elB, ScreenSetFindElement(sets, StringHash(buf)));
+        CatchObject_Setup(elB, ScreenSetFindElement(sets, StringHash(buf)));
         *(void**)(p + 0xEBC + i * 4) = elB;
 
         SysSprintf(buf, lbl_805F83F8, i);
-        fn_800302B0(elC, ScreenSetFindElement(sets, StringHash(buf)));
+        CatchObject_Setup(elC, ScreenSetFindElement(sets, StringHash(buf)));
         *(void**)(p + 0xE94 + i * 4) = elC;
 
         SysSprintf(buf, lbl_80357950 + 0x58, i);
-        fn_800302B0(elD, ScreenSetFindElement(sets, StringHash(buf)));
+        CatchObject_Setup(elD, ScreenSetFindElement(sets, StringHash(buf)));
         *(void**)(p + 0xEE4 + i * 4) = elD;
 
         SysSprintf(buf, lbl_805F8400, i);
-        fn_800302B0(elE, ScreenSetFindElement(sets, StringHash(buf)));
+        CatchObject_Setup(elE, ScreenSetFindElement(sets, StringHash(buf)));
         *(void**)(p + 0xE44 + i * 4) = elE;
 
         elA += 0x38;
@@ -210,8 +210,8 @@ void fn_8002FA68(u8* p) {
 
 // 0x80030CC8
 // Per-state tick for the rumble/sound/UI-anim sequence; state 0 is idle.
-void fn_80030CC8(u8* p) {
-    fn_8003056C(p);
+void CatchObject1_Tick(u8* p) {
+    CatchObject_Tick(p);
     s32 st = *(s32*)(p + 0x38);
     if (st == 0) return;
 

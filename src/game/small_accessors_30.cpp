@@ -3,7 +3,7 @@
 // return the target's result.
 #include "types.h"
 
-extern "C" u8* fn_80030368(u8*);
+extern "C" u8* CatchObject_Remove(u8*);
 extern "C" void Challenge_UpdateHints(u8*, f32);
 extern "C" void fn_800222F0(void);
 extern "C" void Challenge_StopTimer(u8*);
@@ -14,8 +14,8 @@ extern "C" void fn_800223D4(void);
 extern "C" void fn_800223D8(void);
 extern "C" void Challenge_ResetHintTimer(u8*);
 extern "C" void fn_800223EC(void);
-extern "C" void fn_80030554(u8*, f32);
-extern "C" void fn_8003056C(u8*);
+extern "C" void CatchObject_PlayAnim(u8*, f32);
+extern "C" void CatchObject_Tick(u8*);
 
 // 0x80027954
 extern "C" void SkullPuzzle_UpdateHints(u8* a3, f32 f1) {
@@ -83,68 +83,68 @@ extern "C" void fn_8002FA64(void) {
 }
 
 // 0x8002FCCC
-extern "C" void fn_8002FCCC(u8* a3) {
+extern "C" void CatchMinigame_StopTimer(u8* a3) {
     Challenge_StopTimer(a3);
 }
 
 // 0x8002FCD0
-extern "C" void fn_8002FCD0(void) {
+extern "C" void CatchMinigame_ClearResult(void) {
     Challenge_ClearResult();
 }
 
 // 0x800306DC
-extern "C" void fn_800306DC(u8* a3) {
-    fn_8003056C(a3);
+extern "C" void CatchObject4_Tick(u8* a3) {
+    CatchObject_Tick(a3);
 }
 
 // 0x8003074C
-extern "C" void fn_8003074C(u8* a3, f32 f1) {
-    fn_80030554(a3, f1);
+extern "C" void CatchObject4_PlayAnim(u8* a3, f32 f1) {
+    CatchObject_PlayAnim(a3, f1);
 }
 
 // 0x80030750
-extern "C" u8* fn_80030750(u8* a3) {
-    return fn_80030368(a3);
+extern "C" u8* CatchObject4_Remove(u8* a3) {
+    return CatchObject_Remove(a3);
 }
 
 // 0x8003082C
-extern "C" void fn_8003082C(u8* a3) {
-    fn_8003056C(a3);
+extern "C" void CatchObject2_Tick(u8* a3) {
+    CatchObject_Tick(a3);
 }
 
 // 0x8003089C
-extern "C" void fn_8003089C(u8* a3, f32 f1) {
-    fn_80030554(a3, f1);
+extern "C" void CatchObject2_PlayAnim(u8* a3, f32 f1) {
+    CatchObject_PlayAnim(a3, f1);
 }
 
 // 0x800308A0
-extern "C" u8* fn_800308A0(u8* a3) {
-    return fn_80030368(a3);
+extern "C" u8* CatchObject2_Remove(u8* a3) {
+    return CatchObject_Remove(a3);
 }
 
 // 0x8003097C
-extern "C" void fn_8003097C(u8* a3) {
-    fn_8003056C(a3);
+extern "C" void CatchObject3_Tick(u8* a3) {
+    CatchObject_Tick(a3);
 }
 
 // 0x800309EC
-extern "C" void fn_800309EC(u8* a3, f32 f1) {
-    fn_80030554(a3, f1);
+extern "C" void CatchObject3_PlayAnim(u8* a3, f32 f1) {
+    CatchObject_PlayAnim(a3, f1);
 }
 
 // 0x800309F0
-extern "C" u8* fn_800309F0(u8* a3) {
-    return fn_80030368(a3);
+extern "C" u8* CatchObject3_Remove(u8* a3) {
+    return CatchObject_Remove(a3);
 }
 
 // 0x80030AA8
-extern "C" void fn_80030AA8(u8* a3) {
-    fn_8003056C(a3);
+extern "C" void CatchObject5_Tick(u8* a3) {
+    CatchObject_Tick(a3);
 }
 
 // 0x80030B68
-extern "C" u8* fn_80030B68(u8* a3) {
-    return fn_80030368(a3);
+extern "C" u8* CatchObject5_Remove(u8* a3) {
+    return CatchObject_Remove(a3);
 }
 
 // 0x800317A0

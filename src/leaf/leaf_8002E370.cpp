@@ -5,11 +5,11 @@
 
 #include "types.h"
 
-extern "C" void fn_8002FD5C(void);
+extern "C" void ChangeVacuumAnim(void);
 extern u8 lbl_80357950[];
 extern "C" s32 RegisterScriptFunc(char*, s32, void*);
 
 // 0x8002E370
-extern "C" s32 fn_8002E370(void) {
-    return (s32)(RegisterScriptFunc((char*)((u8*)&lbl_80357950), (s32)((u32)(143)), (void*)((u8*)(uintptr_t)&fn_8002FD5C)));
+extern "C" s32 RegisterCatchMinigameScriptFuncs(void) {
+    return (s32)(RegisterScriptFunc((char*)((u8*)&lbl_80357950), (s32)((u32)(143)), (void*)((u8*)(uintptr_t)&ChangeVacuumAnim)));
 }

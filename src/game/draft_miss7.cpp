@@ -385,7 +385,7 @@ void Challenge_PlayChatter2(void) {
 // 0x80030368
 // Unlinks the UI list entry from its doubly linked list (next at +8, prev at +0xC), then resets
 // its element (+4): anim 0, y at 690.0, vtable slot 0x2C(0x18), hidden. Returns the old prev.
-u8* fn_80030368(u8* arg0) {
+u8* CatchObject_Remove(u8* arg0) {
     u8* prev = *(u8**)(arg0 + 0xC);
     if (prev != NULL) *(void**)(prev + 0x8) = *(void**)(arg0 + 0x8);
     u8* next = *(u8**)(arg0 + 0x8);

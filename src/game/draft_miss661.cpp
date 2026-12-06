@@ -37,7 +37,7 @@ u8*  BugCatchTarget_AddElement(u8* lane, void* el);                             
 void fn_8002A8CC(void);                                              // 0x8002A8CC
 u8*  BugCatchHand_Init(u8* obj, void* el, s32 v, u8* p1, u8* p2, u8* box); // 0x8002B58C
 void BugCatchHand_Reset(u8* obj);                                           // 0x8002BD60
-void fn_800311E8(u8* box, f32* pt);                                  // 0x800311E8
+void Vec2Array_PushBack(u8* box, f32* pt);                                  // 0x800311E8
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                    // 0x800359F4
 void fn_80035164(u8* c, s32 team, f32 dt);                           // 0x80035164
 s32 fn_80035A04(u8* c, s32 n);                                      // 0x80035A04
@@ -222,7 +222,7 @@ void BugCatching_Start(u8* arg0) {
     for (s32 i = 0; i < 0xE; i++) {
         SysSprintf(name, "Marker_%d", i);
         u8* m = (u8*)ScreenSetFindElement(set, StringHash(name));
-        fn_800311E8(*(u8**)(arg0 + 0xF8), (f32*)(m + 0x68));
+        Vec2Array_PushBack(*(u8**)(arg0 + 0xF8), (f32*)(m + 0x68));
     }
     fn_8002A8CC();
     u8* shadow = (u8*)fn_801D40E0(0x5BC);

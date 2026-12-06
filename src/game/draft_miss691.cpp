@@ -20,12 +20,12 @@ s32      UISetTexture(void* el, BOOL tex);                              // 0x801
 u32      RandomU32(void);                                               // 0x80143460
 void     __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 u8*      Challenge_Delete(u8* p, s32 del);
-u8*      fn_80030270(u8* p, s32 del);                                   // 0x80030270
-u8*      fn_80030A40(u8* p, s32 del);
-u8*      fn_80030798(u8* p, s32 del);
-u8*      fn_800308E8(u8* p, s32 del);
-u8*      fn_80030648(u8* p, s32 del);
-u8*      fn_80030BC8(u8* p, s32 del);
+u8*      CatchObject_Delete(u8* p, s32 del);                                   // 0x80030270
+u8*      CatchObject5_Delete(u8* p, s32 del);
+u8*      CatchObject2_Delete(u8* p, s32 del);
+u8*      CatchObject3_Delete(u8* p, s32 del);
+u8*      CatchObject4_Delete(u8* p, s32 del);
+u8*      CatchObject1_Delete(u8* p, s32 del);
 u8*      fn_801B3308(void);
 void     fn_801B3378(u8* p, u8* key);
 void     fn_8020A398(s32 handle);
@@ -143,7 +143,7 @@ f32 FieldRepair_PickSlot(u8* arg0) {
 // 0x8002E230
 // Deleting destructor for the big object: resets the tables, destroys the 5 arrays,
 // then frees the object when del > 0.
-u8* fn_8002E230(u8* arg0, s32 arg1) {
+u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_803579D8;
         fn_801B3378(fn_801B3308(), arg0 + 0x100);
@@ -153,15 +153,15 @@ u8* fn_8002E230(u8* arg0, s32 arg1) {
             fn_8020A398(h);
         }
         lbl_805FAFE0 = NULL;
-        __destroy_arr(arg0 + 0xBEC, (void (*)(void*, s32))fn_80030A40, 0x3C, 0xA);
-        __destroy_arr(arg0 + 0x9BC, (void (*)(void*, s32))fn_80030798, 0x38, 0xA);
-        __destroy_arr(arg0 + 0x78C, (void (*)(void*, s32))fn_800308E8, 0x38, 0xA);
-        __destroy_arr(arg0 + 0x55C, (void (*)(void*, s32))fn_80030648, 0x38, 0xA);
-        __destroy_arr(arg0 + 0x2B4, (void (*)(void*, s32))fn_80030BC8, 0x44, 0xA);
+        __destroy_arr(arg0 + 0xBEC, (void (*)(void*, s32))CatchObject5_Delete, 0x3C, 0xA);
+        __destroy_arr(arg0 + 0x9BC, (void (*)(void*, s32))CatchObject2_Delete, 0x38, 0xA);
+        __destroy_arr(arg0 + 0x78C, (void (*)(void*, s32))CatchObject3_Delete, 0x38, 0xA);
+        __destroy_arr(arg0 + 0x55C, (void (*)(void*, s32))CatchObject4_Delete, 0x38, 0xA);
+        __destroy_arr(arg0 + 0x2B4, (void (*)(void*, s32))CatchObject1_Delete, 0x44, 0xA);
         fn_801F9C78(arg0 + 0x1BC, -1);
         fn_801F6238(arg0 + 0x100, -1);
-        fn_80030270(arg0 + 0xC8, -1);
-        fn_80030270(arg0 + 0x90, -1);
+        CatchObject_Delete(arg0 + 0xC8, -1);
+        CatchObject_Delete(arg0 + 0x90, -1);
         Challenge_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

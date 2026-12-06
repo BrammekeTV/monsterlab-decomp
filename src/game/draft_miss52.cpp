@@ -246,7 +246,7 @@ void GameUpdateCountdownTimer(u8* p, f32 dt) {
 // 0x800311E8
 // vector<Vec2>::push_back for the container {data, size, capacity} (8-byte elements). Grows by
 // about 1.6x/1.5x when full, with the MSL "vector length error" / allocation checks.
-void fn_800311E8(u8* vec, f32* pt) {
+void Vec2Array_PushBack(u8* vec, f32* pt) {
     f32 x = pt[0], y = pt[1];
     u32 size = *(u32*)(vec + 4);
     u32 cap = *(u32*)(vec + 8);

@@ -95,7 +95,7 @@ s32 BugCatchCurvedTarget_Respawn(u8* p) {
 // 0x8002F720
 // Per-frame update of the catch mini-game: objects, both lanes, then copies two floats
 // from the source record at +0xF0C into the object at +0x294 and runs its slot 0x2C.
-void fn_8002F720(u8* p, f32 dt) {
+void CatchMinigame_UpdateCatcher(u8* p, f32 dt) {
     fn_8002238C();
     CatchMinigame_UpdateObjects(p, dt);
     CatchMinigame_UpdateLane(p, p + 0x90, *(u8*)(p + 0xF74), dt);

@@ -28,7 +28,7 @@ s32 fn_80024BDC(void);
 s32 fn_80025CE0(void);
 s32 RegisterBugCatchingScriptFuncs(void);
 s32 fn_8002D400(void);
-s32 fn_8002E370(void);
+s32 RegisterCatchMinigameScriptFuncs(void);
 s32 fn_80038A8C(void);
 void fn_80031F1C(void);
 extern u8* lbl_803C4000[16];      // per-slot record pointers
@@ -114,7 +114,7 @@ s32 fn_80021770(void) {
     fn_80031F1C();
     fn_80038A8C();
     fn_8002D400();
-    return fn_8002E370();
+    return RegisterCatchMinigameScriptFuncs();
 }
 
 // arg0 is never read (r3 is overwritten before use); arg1 is the slot index.

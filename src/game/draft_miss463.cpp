@@ -81,7 +81,7 @@ extern "C" {
 // 0x80030F28
 // Advances the 4-frame cycle counter at +0x24 and swaps the image at +0x4 to the texture for
 // the new frame. The texture list depends on the kind at +0x38.
-void fn_80030F28(u8* p) {
+void CatchObject1_NextFrame(u8* p) {
     u32 v = *(u32*)(p + 0x24) + 1u;
     u32 hi = v >> 31;
     u32 t = (v << 30) - hi;

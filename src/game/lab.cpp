@@ -251,9 +251,9 @@ s32 rand(void);
 
 u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
 
-void fn_8003107C(u8* p);                                          // 0x8003107C
+void Vec2Array_Init(u8* p);                                          // 0x8003107C
 
-void fn_80031090(u8* p, s32 del);                                 // 0x80031090
+void Vec2Array_Delete(u8* p, s32 del);                                 // 0x80031090
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
@@ -1112,7 +1112,7 @@ void   fn_800222F0(void);                                        // 0x800222F0
 
 void   DiggingChallenge_BuildDirtDistances(u8* p);
 
-void   fn_800311E8(u8* box, u8* pt);
+void   Vec2Array_PushBack(u8* box, u8* pt);
 
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);
 
@@ -2374,7 +2374,7 @@ u8* DiggingChallenge_Init(u8* p) {
     fn_801F8110(p + 0x598, *(s32*)(lbl_803C4298 + 0x38));
     fn_801F61AC(p + 0xA1C, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0xAD8) = 0;
-    fn_8003107C(p + 0xAE0);
+    Vec2Array_Init(p + 0xAE0);
     *(u8*)(p + 0xAEC) = 0;
     *(u8*)(p + 0xAED) = 0;
     *(s32*)(p + 0xAF0) = 0;
@@ -2385,7 +2385,7 @@ u8* DiggingChallenge_Init(u8* p) {
     *(u8*)(p + 0xB11) = 0;
     lbl_805FAFB0 = p;
     lbl_805FAFA0 = 0x6DBCBC22;
-    *(void**)(p + 0xADC) = fn_8032F028(MemAllocSmall(4 * 0xC + 0x10), (void*)fn_8003107C, (void*)fn_80031090, 0xC, 4);
+    *(void**)(p + 0xADC) = fn_8032F028(MemAllocSmall(4 * 0xC + 0x10), (void*)Vec2Array_Init, (void*)Vec2Array_Delete, 0xC, 4);
     *(s32*)(p + 0xE8) = 4;
     *(s32*)(p + 0xF8) = 0x17 / 4 + 1;
     fn_801B3310(fn_801B3308(), p + 0xA1C);
@@ -2446,14 +2446,14 @@ u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
         *(s32*)(arg0 + 0xA0) = 0;
         *(s32*)(arg0 + 0xA4) = 0;
         *(s32*)(arg0 + 0xA8) = 0;
-        fn_8032F358(*(u8**)(arg0 + 0xADC), (void*)fn_80031090);
+        fn_8032F358(*(u8**)(arg0 + 0xADC), (void*)Vec2Array_Delete);
         // Owned buffer at +0xAF4 (its size slot at +0xAF8 is cleared before the free).
         if (*(void**)(arg0 + 0xAF4) != NULL) {
             u8* buf = *(u8**)(arg0 + 0xAF4);
             *(s32*)(arg0 + 0xAF8) = 0;
             operator_delete(buf);
         }
-        fn_80031090(arg0 + 0xAE0, -1);
+        Vec2Array_Delete(arg0 + 0xAE0, -1);
         fn_801F6238(arg0 + 0xA1C, -1);
         fn_801F81E0(arg0 + 0x598, -1);
         fn_801F81E0(arg0 + 0x114, -1);
@@ -2486,7 +2486,7 @@ void DiggingChallenge_FindMarkers(u8* arg0) {
             char buf[0x20];
             SysSprintf(buf, lbl_80355A28, 0x41 + g, k);
             void* el = ScreenSetFindElement(sets, StringHash(buf));
-            fn_800311E8(*(u8**)(arg0 + 0xADC) + off, (u8*)el + 0x68);
+            Vec2Array_PushBack(*(u8**)(arg0 + 0xADC) + off, (u8*)el + 0x68);
         }
         off += 0xC;
     }
@@ -2494,7 +2494,7 @@ void DiggingChallenge_FindMarkers(u8* arg0) {
         char buf[0x20];
         SysSprintf(buf, lbl_80355A34, k);
         void* el = ScreenSetFindElement(sets, StringHash(buf));
-        fn_800311E8(arg0 + 0xAE0, (u8*)el + 0x68);
+        Vec2Array_PushBack(arg0 + 0xAE0, (u8*)el + 0x68);
     }
 }
 

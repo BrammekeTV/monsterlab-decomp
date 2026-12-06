@@ -12,7 +12,7 @@ u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216
 u8* BugCatchHand_Delete(u8* p, s32 del);                              // 0x8002B8C4 (return value unused)
 u8*   BugCatchStraightTarget_Delete(u8* p, s32 del);                              // 0x8002B514 (callback)
 u8*   BugCatchCurvedTarget_Delete(u8* p, s32 del);                              // 0x8002AB4C (callback)
-void  fn_80031090(u8* p, s32 del);                              // 0x80031090 (base destructor)
+void  Vec2Array_Delete(u8* p, s32 del);                              // 0x80031090 (base destructor)
 void  fn_8006AADC(u8* p, f32 delta);                            // 0x8006AADC
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
@@ -189,7 +189,7 @@ u8* BugCatching_Delete(u8* p, s32 del) {
         fn_8032F358(*(void**)(p + 0xA4), (void*)BugCatchStraightTarget_Delete);
         fn_8032F358(*(void**)(p + 0xA8), (void*)BugCatchCurvedTarget_Delete);
         BugCatchHand_Delete(*(u8**)(p + 0xA0), 1);
-        fn_80031090(*(u8**)(p + 0xF8), 1);
+        Vec2Array_Delete(*(u8**)(p + 0xF8), 1);
         *(s32*)(p + 0x90) = 0;
         *(s32*)(p + 0x98) = 0;
         Challenge_Delete(p, 0);

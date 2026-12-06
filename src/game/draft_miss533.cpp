@@ -21,14 +21,14 @@ extern u8 lbl_805FB1A1;
 extern "C" {
 
 // 0x8002F6DC
-void fn_8002F6DC(u8* arg0, f32 farg0) {
+void CatchMinigame_UpdateHints(u8* arg0, f32 farg0) {
     Challenge_UpdateHints(arg0, farg0);
     CatchMinigame_UpdateObjects(arg0, farg0);
 }
 
 // 0x8002FCD4
 // Releases the handle at +0xF78 (if set), then runs the shared cleanup fn_80022390.
-void fn_8002FCD4(u8* arg0) {
+void CatchMinigame_StopSound(u8* arg0) {
     s32 handle = *(s32*)(arg0 + 0xF78);
     if (handle > 0) {
         fn_8020A398(handle);
@@ -38,7 +38,7 @@ void fn_8002FCD4(u8* arg0) {
 
 // 0x8002FD18
 // Releases the handle at +0xF78 (if set), then runs the shared cleanup fn_800223D8.
-void fn_8002FD18(u8* arg0) {
+void CatchMinigame_StopSoundQuit(u8* arg0) {
     s32 handle = *(s32*)(arg0 + 0xF78);
     if (handle > 0) {
         fn_8020A398(handle);

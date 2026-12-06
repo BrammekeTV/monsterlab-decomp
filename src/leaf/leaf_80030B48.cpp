@@ -6,15 +6,15 @@
 #include "types.h"
 
 extern u8 lbl_805FCCCC[];
-extern "C" void fn_80030554(u8*, f32);
+extern "C" void CatchObject_PlayAnim(u8*, f32);
 
 // 0x80030B48
-extern "C" void fn_80030B48(u8* a3, f32 f1) {
+extern "C" void CatchObject5_PlayAnim(u8* a3, f32 f1) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a3)) + 52);
     *(u32*)(((u8*)(uintptr_t)(a3)) + 36) = (u32)((u32)(0));
     u8* t1 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
     f32 t2 = *(f32*)((u8*)&lbl_805FCCCC);
     *(f32*)(t1 + 112) = (f32)(t0);
     *(f32*)(((u8*)(uintptr_t)(a3)) + 24) = (f32)(t2);
-    fn_80030554(((u8*)(uintptr_t)(a3)), (f32)(f1));
+    CatchObject_PlayAnim(((u8*)(uintptr_t)(a3)), (f32)(f1));
 }
