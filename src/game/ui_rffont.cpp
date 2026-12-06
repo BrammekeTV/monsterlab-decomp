@@ -1,27 +1,85 @@
-// Text layout and draw: lays out a string with inline control codes and draws it segment by segment.
 #include <string.h>
 #include "types.h"
 #include "revolution.h"
+#include <math.h>
+extern "C" {
+#include "game/script_callbacks.h"
+}
 
 extern "C" {
 void  fn_8018979C(u8* font, s8* str, s32* w, s32* h);                                   // 0x8018979C
+
 void  fn_80189EFC(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u32* colors,
                   u32 count);                                                            // 0x80189EFC
+
 void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2);                                         // 0x8019AEAC
+
 void  fn_8018D2B8(const char* fmt, ...);                                                 // 0x8018D2B8 (debug log)
+
 void  UIDebugLog(const char* fmt, ...);                                                 // 0x8018D370 (debug log)
 
 extern const char lbl_80382208[];    // 0x80382208 (log strings)
+
 extern f32        lbl_80413390[12];  // 0x80413390 (last quad: 4 vertices xyz)
+
 extern s8         lbl_805FB668;      // 0x805FB668 (quad zeroed)
+
 extern u8         lbl_805FB50C;      // 0x805FB50C (GX shadow flags byte)
 }
 
 extern "C++" void* gScreenSets;  // 0x805FB654
 
 static const u32 kHashLeft   = 0x4CF20ADCu;  // "left"
+
 static const u32 kHashCenter = 0xB0082CA2u;  // "Center"
+
 static const u32 kHashRight  = 0x439EB7A4u;  // "right"
+
+extern "C" {
+void  operator_delete(void* p);                  // 0x801D426C
+
+void  TextureRelease(void* tex);                 // 0x80184028
+
+void  UIFree(void* p);                      // 0x8018D4CC
+
+void  fn_80169704(void* a, void* b);             // 0x80169704
+
+extern u8  lbl_80382380[];                       // 0x80382380 (vtable)
+
+void BufferFree(void* p);
+
+void* MemAllocDefault(u32 size);
+
+int SysSprintf(char* buf, const char* fmt, ...);
+
+u8* fn_80169770(u8* arg0, const char* name);    // 0x80169770
+
+s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2); // 0x8016B5E0
+
+s32 fn_8016B6DC(u8* state);                    // 0x8016B6DC
+
+void fn_8016B704(u8* state);                   // 0x8016B704
+
+u8* fn_8016B724(u8* obj, u8* list, const char* name);  // 0x8016B724 (list is a pointer in asm)
+
+s32 fn_801EE46C(u8* handle, const char* path); // 0x801EE46C (two args in asm)
+
+s32 fn_801EE504(u8* handle);                   // 0x801EE504
+
+s32 fn_801EE50C(u8* handle, u8* buf, s32 size, s32 flag);  // 0x801EE50C
+
+void fn_801EE4B8(u8* handle);                 // 0x801EE4B8
+
+extern const char lbl_8038236C[];
+
+extern const char lbl_805F93C0[];
+
+extern const char lbl_805F93C8[];
+
+extern u8* lbl_805FB5A8;
+
+char* strcpy(char* d, const char* s);
+}
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
 static void GxBpWrite(u32 value) {
@@ -66,6 +124,40 @@ static void GxLineStateOn(bool alt) {
 }
 
 extern "C" {
+// 0x80197118
+// Deleting destructor: sets the vtable, frees the subobject at +0x8, then for each of the
+// +0x124 slots (from +0x24) releases the owned object at +0x30 - 4 and drops its refcount.
+// Frees arg0 when arg1 > 0. Returns arg0.
+void* UIRfFont_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != 0) {
+        u8* slot;
+        s32 i;
+
+        *(void**)arg0 = (void*)lbl_80382380;
+        UIFree(*(u8**)(arg0 + 0x8));
+        slot = arg0;
+        for (i = 0; i < *(s32*)(arg0 + 0x124); i++, slot += 4) {
+            u8* obj = *(u8**)(slot + 0x24);
+            u8* q = *(u8**)(obj + 0x30);
+            u8* var3 = (q != 0) ? q - 4 : 0;
+            if (var3 != 0) {
+                fn_80169704(var3, obj);
+                {
+                    u8* o2 = *(u8**)(slot + 0x24);
+                    s32 rc = *(s32*)(o2 + 0x24) - 1;
+                    *(s32*)(o2 + 0x24) = rc;
+                    if (rc == 0) {
+                        TextureRelease(o2);
+                    }
+                }
+            }
+        }
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
 
 // 0x801971F0
 // Draws `text` with the font at ctx+8, using scale, a box width, per-character colours and a
@@ -287,4 +379,87 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
     return lbl_80413390;
 }
 
-}  // extern "C"
+// 0x80197D98
+// Copies the text range arg1[arg2 .. arg3) and measures it with fn_8018979C; writes the width and
+// the height (both scaled by farg0 and divided by the byte at +2 of the font at arg0+8) to
+// arg4 and arg5 when they are not NULL.
+void UIRfFont_Measure(u8* arg0, const char* arg1, s32 arg2, s32 arg3, f32* arg4, f32* arg5, f32 farg0) {
+    char buf[0x1000];   // stack copy of the text range (size from the frame layout)
+    s32 spC;
+    s32 sp8;
+
+    strcpy(buf, arg1 + arg2);
+    buf[arg3 - arg2] = 0;
+    fn_8018979C(*(u8**)(arg0 + 0x8), (s8*)buf, &spC, &sp8);
+    if (arg4 != NULL) {
+        f32 t = (f32)spC * farg0;
+        *arg4 = t;
+        *arg4 = t / (f32)*(s8*)(*(u8**)(arg0 + 0x8) + 0x2);
+    }
+    if (arg5 != NULL) {
+        f32 t = (f32)sp8 * farg0;
+        *arg5 = t;
+        *arg5 = t / (f32)*(s8*)(*(u8**)(arg0 + 0x8) + 0x2);
+    }
+}
+
+// 0x80198014
+s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
+    u8 handle[0x10];
+    u8 state[0x10];
+    char name[0x100];
+    char path[0x100];
+    u8* buf;
+    s32 size = 0;
+    u8* list;
+
+    SysSprintf(path, lbl_8038236C, arg2, lbl_805F93C0);
+    if (fn_801EE46C(handle, path) == 0) {
+        buf = NULL;
+    } else {
+        size = fn_801EE504(handle);
+        buf = (u8*)MemAllocDefault((u32)size);
+        fn_801EE50C(handle, buf, size, 1);
+        fn_801EE4B8(handle);
+    }
+    if (buf == NULL) {
+        return 0;
+    }
+    CheckWiiFileVersion(state, buf, size);
+    list = lbl_805FB5A8;
+    *(s32*)(arg0 + 0x124) = 0;
+    for (;;) {
+        s32 t = fn_8016B6DC(state);
+        if (t == 0) {
+            break;
+        }
+        if (t == 3) {
+            s32 idx;
+            u8* slot;
+            SysSprintf(name, lbl_805F93C8, arg2, *(s32*)(arg0 + 0x124));
+            idx = *(s32*)(arg0 + 0x124);
+            *(u8**)(arg0 + idx * 4 + 0x24) = fn_8016B724(state, list, name);
+            if (*(u8**)(arg0 + idx * 4 + 0x24) == NULL && list != NULL) {
+                u8* r = fn_80169770(list, name);
+                if (r != NULL) {
+                    *(s32*)(r + 0x24) = *(s32*)(r + 0x24) + 1;
+                    *(u8**)(arg0 + idx * 4 + 0x24) = r;
+                }
+            }
+            slot = *(u8**)(arg0 + idx * 4 + 0x24);
+            if (slot != NULL && idx < *(u8*)(arg1 + 0x3)) {
+                *(u8**)(arg1 + idx * 4 + 0x8C) = slot + 4;
+                *(s32*)(slot + 0x24) = *(s32*)(slot + 0x24) + 1;
+                *(s32*)(arg0 + 0x124) = idx + 1;
+                if (idx + 1 == 0x40) {
+                    break;
+                }
+            }
+        } else {
+            fn_8016B704(state);
+        }
+    }
+    BufferFree(buf);
+    return *(s32*)(arg0 + 0x124);
+}
+}

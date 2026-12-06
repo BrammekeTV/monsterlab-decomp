@@ -12,7 +12,6 @@ typedef void (*FnV0)(u8* self);
 typedef s32  (*FnHook)(u8* self, u8* first);
 typedef void (*FnUpdate)(u8* self, f32 dt);
 typedef void (*FnVec)(u8* self, f32* v);
-typedef u8*  (*FnSpawn)(u8* self, const char* str, s32 a, s32 b, u32 len, s32 c, s32 d, f32 scale);
 
 extern "C" {
 void  fn_800C148C(u8* p);                                   // 0x800C148C
@@ -23,16 +22,16 @@ void  fn_800D28B8(u8* p);                                   // 0x800D28B8
 void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
 s32   fn_800DECD8(u8* p, f32 dt);                           // 0x800DECD8
 BOOL  fn_80147554(s32 button);                              // 0x80147554
-void  fn_80155724(u8* m);                                   // 0x80155724
+
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
-void  fn_801D679C(void* unused, f32* src);                  // 0x801D679C
+
 f32   fn_801F60F8(f32 farg0, f32 farg1);                    // 0x801F60F8
 void  fn_801F6B78(u8* p, f32* v);                           // 0x801F6B78
 f64   fn_8033F1F4(f64 x);                                   // 0x8033F1F4 (MSL acos)
 
 extern u8  lbl_803C4298[];          // 0x803C4298 (+0x8: camera)
-extern u32 lbl_805F9614;            // 0x805F9614 (view matrix mode)
+
 extern f32 lbl_805FE3B0;            // 0x805FE3B0 (0.0)
 extern f32 lbl_805FE3B4;            // 0x805FE3B4 (1.0)
 extern f32 lbl_805FE3B8;            // 0x805FE3B8 (-1.0)
@@ -55,13 +54,10 @@ extern f32 lbl_805FEA2C;            // 0x805FEA2C (1.0)
 extern f32 lbl_805FEA30;            // 0x805FEA30 (3.0)
 extern f32 lbl_805FEA34;            // 0x805FEA34 (2/pi)
 extern f32 lbl_805FEA38;            // 0x805FEA38 (pi/2)
-extern f32 lbl_805FF8C0;            // 0x805FF8C0 (1.0)
-extern f32 lbl_805FF8C4;            // 0x805FF8C4 (0.0)
+
 }
 // 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
 extern "C++" u8* fn_801B55A8(u8* ent);
-// 0x80197FE0: defined elsewhere with C++ linkage.
-extern "C++" f32 UIRfFont_GetSize(void* obj);
 
 // Clip ring of an animation player: head (+0x6C), tail (+0x70), capacity (+0x74), slot array
 // (+0x78), current slot (+0x7C). A slot is only valid when its index lies within head..tail
@@ -569,56 +565,6 @@ s32 fn_800E3CF8(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     arg2[1] = uy;
     arg2[2] = uz;
     return 1;
-}
-
-// 0x8019578C
-// Spawns a named string/effect through the factory object at (obj+8)->+8. When a 3x4 matrix is
-// given it is first made current (mode 0: copied straight through fn_801D679C; mode 1: the 3x3
-// part is divided by the object's scale byte and loaded with fn_80155724). While spawning the
-// view-matrix mode (lbl_805F9614) is forced to 1. With e == 0 it calls the factory's vtable
-// slot 0x8 with scale 1.0, otherwise slot 0xC with e and the length of the matrix' first row
-// as the scale. Returns the spawned record, or NULL for an empty name.
-u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e) {
-    f32 scale = lbl_805FF8C0;
-    if (str == NULL || strlen(str) == 0) {
-        return NULL;
-    }
-    u8* fac = *(u8**)(*(u8**)((u8*)obj + 0x8) + 0x8);
-    if (mat != NULL) {
-        s32 mode = *(s32*)(fac + 0x4);
-        if (mode == 0) {
-            fn_801D679C(*(void**)((u8*)obj + 0x4), (f32*)mat);
-        } else if (mode == 1) {
-            f32 m[12];
-            for (s32 i = 0; i < 12; i++) {
-                m[i] = mat[i];
-            }
-            f32 inv = lbl_805FF8C0 / UIRfFont_GetSize(fac);
-            for (s32 i = 0; i < 9; i++) {
-                m[i] = m[i] * inv;
-            }
-            fn_80155724((u8*)m);
-            // (the original then measures the first row of m; the result is unused)
-            scale = lbl_805FF8C0;
-        }
-    }
-    u32 savedMode = lbl_805F9614;
-    lbl_805F9614 = 1;
-    u8* ret;
-    if (e == 0) {
-        ret = (*(FnSpawn*)(*(u8**)fac + 0x8))(fac, str, a, b, len, c, d, scale);
-    } else {
-        if (mat != NULL) {
-            f32 l2 = (mat[2] * mat[2]) + ((mat[0] * mat[0]) + (mat[1] * mat[1]));
-            scale = lbl_805FF8C4;
-            if (l2 > lbl_805FF8C4) {
-                scale = (f32)sqrt((f64)l2);
-            }
-        }
-        ret = (*(FnSpawn*)(*(u8**)fac + 0xC))(fac, str, e, b, len, c, d, scale);
-    }
-    lbl_805F9614 = savedMode;
-    return ret;
 }
 
 }  // extern "C"

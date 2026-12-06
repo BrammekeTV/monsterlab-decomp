@@ -7,61 +7,38 @@ extern "C" {
 }
 
 typedef void (*VFnVoid)(void*);
-typedef f32 (*VFnFRet)(void*, f32);
 
 extern "C" {
 void RendClear(int flags, int a, int b, f32 depth);                         // 0x801534F0
-u32 StringHash(const char* s);
+
 void* UIWidgetFindChild(void* widget, u32 hash);
-void fn_8014DE68(void);                                                     // 0x8014DE68
-void fn_801514F0(void);                                                     // 0x801514F0
-void fn_80154294(void);                                                     // 0x80154294
-void fn_80154318(void);                                                     // 0x80154318
-s32 fn_8015BA30(void* p);                                                   // 0x8015BA30
+
 void UIDebugLog(const char* fmt, ...);                                     // 0x8018D370 (debug log)
-void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);         // 0x8018D428 (alloc)
-void UIEngine_SetCursorPos(u8* sets, f32 x, f32 y, f32 z);                            // 0x8018D558
+
 void fn_8018DEF4(void* sets);                                               // 0x8018DEF4
-s32 fn_8018E208(void* table, u32 hash, void* entry);                        // 0x8018E208
-s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                                // 0x80196678
-s32 UIRenderModule_PopMatrix(u8* a3);                                                    // 0x80196B10 (leaf)
-s32 UIInput_Update(u8* arg0, f32 arg1);                                        // 0x801981FC
+
 s32 fn_80198290(u8* a3, s32 a4);                                            // 0x80198290
 s32 fn_8019829C(u8* a3, f32 f1);                                            // 0x8019829C
-u32 UIInput_PressedMask(void* obj);                                                 // 0x80198320
-s32 ScreenSet_Update(void* obj, f32 dt);                                         // 0x80198438
-s32 fn_8018CA04(void* obj, f32* dt);                                        // 0x8018CA04
+
 s32 UIScreen_CollectDrawList(u8* arg0, s32 arg1, u8* arg2);                        // 0x801999D4
 s32 fn_80199094(void* obj);                                                 // 0x80199094
 s32 fn_80199100(void* obj);                                                 // 0x80199100
 s32 UIElement_CompareDepth(u8** a, u8** b);                                            // 0x80199540 (sort compare)
 void UIScreen_StopLoopingSfx(void* obj);                                                // 0x80199C30
 void UIWidgetWalkTree(void* obj, void* cb, void* arg);                           // 0x8019BFF8
-void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg);              // 0x8019B1C8
 
 void fn_801D65B4(void);                                                     // 0x801D65B4
 void fn_801D65C0(void);                                                     // 0x801D65C0
-char* fn_801D8ADC(char* s);                                                 // 0x801D8ADC
+
 void* fn_80330D80(s32 size);                                                // 0x80330D80
 void fn_80336FE0(void* base, s32 n, s32 size, void* cmp);                   // 0x80336FE0 (sort)
-extern const char lbl_803812F8[];   // 0x803812F8 ("UIEngine : not initialized ...\n")
-extern const char lbl_80382010[];   // 0x80382010 ("UIList : reallocation attempt with streaming ...\n")
-extern const char lbl_803828C8[];   // 0x803828C8 (source file name for the allocator)
-extern const char lbl_80382970[];   // 0x80382970 (bad entry kind message)
 
-extern char lbl_805F93F0[];         // 0x805F93F0 (empty string / allocation tag)
+extern const char lbl_80382010[];   // 0x80382010 ("UIList : reallocation attempt with streaming ...\n")
+
 }
 
 extern "C++" void* gScreenSets;     // 0x805FB654
-extern "C++" s32 gScreenWidth;      // 0x805F9388
-extern "C++" s32 gScreenHeight;     // 0x805F938C
-extern "C++" s32 gViewportIndex;    // 0x805FB4BC
-extern "C++" s32 gFrameBudget;      // 0x805FB4C8
-extern "C++" u8 sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
-extern u8 lbl_8047C7D8[];           // 0x8047C7D8
-extern u8 lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
-extern s32 lbl_805F95F8;            // 0x805F95F8 (current allocation pool index)
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+
 extern void* lbl_805FB670;          // 0x805FB670
 
 // Widget type hashes in a screen set's widget stack.
@@ -80,13 +57,6 @@ static inline s32 WidgetBlocks(u8* w) {
         if (*(u32*)(child + 0x64) & 2) return 1;
     }
     return 0;
-}
-
-static inline u8 ClampByte(f32 v) {
-    s32 i = (s32)v;
-    if (i < 0) return 0;
-    if (i > 0xFF) return 0xFF;
-    return (u8)i;
 }
 
 // Slot i of a list (count +0, capacity +4, element size +8, data +0x10); NULL when out of range.
@@ -238,57 +208,6 @@ void fn_80187B68(u8* p, s32 n, s32 size) {
     *(s16*)(p + 0x18) = 0;
 }
 
-// 0x8018CA38
-// UI engine per-frame update: polls the pad state, sends the matching UI events to the top
-// screen, moves the cursor widget with the pointer, then updates the current screen set.
-s32 UIEngine_Update(u8* sets, f32 dt) {
-    f32 t = dt;
-    if (gScreenSets == NULL) {
-        UIDebugLog(lbl_803812F8, 0);  // r4 is never set in the original; zero keeps the variadic call clean
-        return -1;
-    }
-    if (*(s32*)(sets + 0x84) == 0) {
-        return 0;
-    }
-    if (lbl_8047C7D8[0] == 0) {
-        UIInput_Update((u8*)lbl_805FB670, t);
-        u32 pad = UIInput_PressedMask(lbl_805FB670);
-        if (pad & 0x1000) UIEvent_SendToTopScreen(0x23369815u);
-        if (pad & 0x2000) UIEvent_SendToTopScreen(0xF777A7CAu);
-        if (pad & 0x10) UIEvent_SendToTopScreen(0xBA3FC9AFu);
-        if (pad & 0x20) UIEvent_SendToTopScreen(0x6E7EF670u);
-        if (pad & 0x200) UIEvent_SendToTopScreen(0x24A15331u);
-        if (pad & 0x80) UIEvent_SendToTopScreen(0xBAC5C692u);
-        if (pad & 0x40) UIEvent_SendToTopScreen(0x4E1173C3u);
-        if (pad & 0x100) UIEvent_SendToTopScreen(0x40CAFBF1u);
-        if (pad & 0x800) UIEvent_SendToTopScreen(0x374BDCEAu);
-        if (pad & 0x400) UIEvent_SendToTopScreen(0xFAA0C861u);
-        if (pad & 0x4001) UIEvent_SendToTopScreen(0xF0E06CEEu);
-        if (pad & 0x20008) UIEvent_SendToTopScreen(0x6E84F94Du);
-        if (pad & 0x8002) UIEvent_SendToTopScreen(0x9A504C1Cu);
-        if (pad & 0x10004) UIEvent_SendToTopScreen(0x948BC42Eu);
-        u8* cursor = *(u8**)(sets + 0x7C);
-        if (cursor != NULL) {
-            u8* ptr = *(u8**)(sets + 0x78);
-            f32 hw = 0.5f * (f32)gScreenWidth;
-            f32 x = hw + hw * (*(f32*)(ptr + 0xB0) * *(f32*)(ptr + 0x90));
-            f32 hh = 0.5f * (f32)gScreenHeight;
-            f32 y = hh + hh * (*(f32*)(ptr + 0xB4) * *(f32*)(ptr + 0x94));
-            if (x != *(f32*)(cursor + 0x68) || y != *(f32*)(cursor + 0x6C)) {
-                UIEngine_SetCursorPos(sets, x, y, *(f32*)(cursor + 0x70));
-            }
-            if (*(u8*)(sets + 0x80) != 0) {
-                u8* c = *(u8**)(sets + 0x7C);
-                f32 r = (*(VFnFRet*)(*(u8**)(c + 0x138) + 0x18))(c, t);
-                UIRenderModule_PushMatrix(lbl_805FB658, *(u8**)(sets + 0x7C) + 0xF0, r);
-                UIWidgetWalkTree(*(void**)(sets + 0x7C), (void*)fn_8018CA04, &t);
-                UIRenderModule_PopMatrix((u8*)lbl_805FB658);
-            }
-        }
-    }
-    return ScreenSet_Update(*(void**)((u8*)gScreenSets + 0x84), t);
-}
-
 // 0x80195608
 // Inserts a copy of elem at index idx + 1 of the list (count +0, capacity +4, element size +8,
 // data +0x10), shifting later elements up. Out-of-range slots resolve to NULL. Returns 0.
@@ -313,106 +232,6 @@ s32 UIList_Realloc(u8* list, void* elem, s32 idx) {
     }
     memcpy(dst, elem, *(s32*)(list + 0x8));
     *(s32*)(list + 0x0) = *(s32*)(list + 0x0) + 1;
-    return 0;
-}
-
-// 0x801960E4
-// Ends a GX pass: flushes the pending z/alpha-compare BP state when flag bit 0 is set, clears
-// the framebuffer to white (1.0 per channel, clamped to bytes), then resets the pipeline state.
-// Returns 0.
-s32 UIRenderModule_EndFrame(void* gx) {
-    f32 col[4];
-    col[0] = 1.0f;
-    col[1] = 1.0f;
-    col[2] = 1.0f;
-    col[3] = 1.0f;
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
-    }
-    u8 flags = lbl_805FB50C;
-    if (flags & 1) {
-        lbl_805FB50C = flags & 0xFE;
-        if (flags & 2) {
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE00000Fu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 1;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x103F;
-            GXWGFifo._u32 = 1;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE003C00u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x100E;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x1010;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0x28380040u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC008F8AFu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC108F2F0u;
-        } else {
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE00000Fu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x103F;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE003C00u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x100E;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x1010;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0x28380000u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC008FFFAu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC108FFD0u;
-        }
-    }
-    u32 r = ClampByte(255.0f * col[0]);
-    u32 g = ClampByte(255.0f * col[1]);
-    u32 b = ClampByte(255.0f * col[2]);
-    u32 a = ClampByte(255.0f * col[3]);
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = 0x100C;
-    GXWGFifo._u32 = a | (b << 8) | (r << 24) | (g << 16);
-    fn_801514F0();
-    lbl_805FB50C &= 0xF7;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE00C000u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0;
-    fn_80154294();
-    fn_80154318();
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE000FE0u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x410004A0u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE00000Fu;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x80000000u;
     return 0;
 }
 
@@ -501,34 +320,6 @@ s32 ScreenSet_PopScreen(u8* set) {
     }
     *(s32*)((u8*)gScreenSets + 0x74) = 0;
     return 0;
-}
-
-// 0x8019B088
-// Creates a named entry (0xD0 bytes) of the given kind (0..4) in the table at obj + 0x18 + kind*4:
-// name at +4, optional second string at +0x68, handle from UIAssetMgr_BuildPath at +0xCC. Allocates from
-// the pool index stored at obj+0. Returns the entry.
-void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
-    s32 savedPool = lbl_805F95F8;
-    lbl_805F95F8 = *(s32*)obj;
-    void* handle = UIAssetMgr_BuildPath(obj, kind, name, arg);
-    u8* e = (u8*)UIEngineAlloc(0xD0, lbl_803828C8, lbl_805F93F0, 0x19E);
-    *(s32*)e = kind;
-    if (kind >= 0 && kind < 5) {
-        *(void**)(e + 0xCC) = handle;
-    } else {
-        UIDebugLog(lbl_80382970, kind);
-    }
-    strncpy((char*)(e + 4), name, 0x63);
-    *(u8*)(e + 0x67) = 0;
-    if (arg != NULL) {
-        strncpy((char*)(e + 0x68), arg, 0x63);
-        *(u8*)(e + 0xCB) = 0;
-    } else {
-        strcpy((char*)(e + 0x68), lbl_805F93F0);
-    }
-    fn_8018E208(*(void**)(obj + 0x18 + kind * 4), StringHash(fn_801D8ADC(name)), e);
-    lbl_805F95F8 = savedPool;
-    return e;
 }
 
 }  // extern "C"

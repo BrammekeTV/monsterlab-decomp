@@ -116,3 +116,20 @@ BOOL IsEventPopupVisible(void) {
     return lbl_805F8738 >= lbl_805FD2B8;
 }
 }
+
+extern "C" void UIText_SetString_TextID(u32, u32);
+
+extern u8 lbl_805FB0D4[];
+
+// Conversation.
+// 0x800508D8
+extern "C" void SetPlayerLineID(s32 a3) {
+    *(s32*)lbl_805FB0D4 = a3;
+    UIText_SetString_TextID(0xF8F01FECu, a3);
+}
+
+// 0x80050F08
+extern "C" void ConversationSetEntity(void* a3) {
+    if (lbl_805FB0DC == a3) return;
+    lbl_805FB0DC = a3;
+}

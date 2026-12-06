@@ -40,11 +40,6 @@ extern "C" void fn_80079F64(void) {
     app_StopMusic();
 }
 
-// 0x8007E340
-extern "C" void BrainToss_UpdateHints(u8* a3, f32 f1) {
-    ExperimentBase_UpdateHints(a3, f1);
-}
-
 // 0x80087BF8
 extern "C" void fn_80087BF8(u8* a3) {
     fn_8008751C(a3);

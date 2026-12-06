@@ -1,0 +1,156 @@
+#include <string.h>
+#include "types.h"
+#include "revolution.h"
+#include "engine/rend.h"
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+u32 StringHash(const char* s);
+
+void UIDebugLog(const char* fmt, ...);                                     // 0x8018D370 (debug log)
+
+void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);         // 0x8018D428 (alloc)
+
+s32 fn_8018E208(void* table, u32 hash, void* entry);                        // 0x8018E208
+
+char* fn_801D8ADC(char* s);                                                 // 0x801D8ADC
+
+extern const char lbl_803828C8[];   // 0x803828C8 (source file name for the allocator)
+
+extern const char lbl_80382970[];   // 0x80382970 (bad entry kind message)
+
+extern char lbl_805F93F0[];         // 0x805F93F0 (empty string / allocation tag)
+}
+
+extern s32 lbl_805F95F8;            // 0x805F95F8 (current allocation pool index)
+
+// C++ linkage globals and functions (defined in C++ translation units).
+extern "C++" void* gScreenSets;                  // 0x805FB654
+
+extern "C" {
+void* UIHashTree_Find(void* table, u32 hash);        // 0x8018E8D8
+
+int   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
+
+void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
+
+void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
+
+u8*   fn_80196D04(void* obj, const char* name, const char* arg); // 0x80196D04
+
+u8*   fn_80196D0C(void* obj, const char* name, s32 flag);     // 0x80196D0C
+
+extern void* lbl_805FB658;              // 0x805FB658 (global render object)
+
+extern void* lbl_805FB660;              // 0x805FB660
+
+void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg);  // 0x8019B1C8
+}
+
+extern "C" {
+// 0x8019AEAC
+// Looks up a child by name hash. For slots 0 and 1 it first scans the three gScreenSets
+// entries by name; otherwise (or on a miss) it looks in the table at arg0 + 0x18 + 4*slot.
+// Returns the found object's +0xCC sub-block, or NULL.
+void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2) {
+    u32 slot;
+    u8* found = NULL;
+    s32 hit = 0;
+
+    switch (arg2) {
+    case 0:
+        slot = 0;
+        break;
+    case 1:
+        slot = 1;
+        break;
+    default:
+        slot = 6;
+        break;
+    }
+    if (slot <= 1u) {
+        s32 i;
+        for (i = 0; i < 3; i++) {
+            u8* base = (u8*)gScreenSets;
+            u8* entry = *(u8**)(base + i * 4 + 0x14);
+            if (arg1 == StringHash((const char*)fn_801D8ADC((char*)(entry + 4)))) {
+                found = *(u8**)(base + i * 4 + 0x14);
+                hit = 1;
+                break;
+            }
+        }
+    }
+    if (!hit) {
+        found = (u8*)UIHashTree_Find(*(void**)(arg0 + slot * 4 + 0x18), arg1);
+    }
+    if (found != NULL) {
+        return found + 0xCC;
+    }
+    return NULL;
+}
+
+// 0x8019B088
+// Creates a named entry (0xD0 bytes) of the given kind (0..4) in the table at obj + 0x18 + kind*4:
+// name at +4, optional second string at +0x68, handle from UIAssetMgr_BuildPath at +0xCC. Allocates from
+// the pool index stored at obj+0. Returns the entry.
+void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
+    s32 savedPool = lbl_805F95F8;
+    lbl_805F95F8 = *(s32*)obj;
+    void* handle = UIAssetMgr_BuildPath(obj, kind, name, arg);
+    u8* e = (u8*)UIEngineAlloc(0xD0, lbl_803828C8, lbl_805F93F0, 0x19E);
+    *(s32*)e = kind;
+    if (kind >= 0 && kind < 5) {
+        *(void**)(e + 0xCC) = handle;
+    } else {
+        UIDebugLog(lbl_80382970, kind);
+    }
+    strncpy((char*)(e + 4), name, 0x63);
+    *(u8*)(e + 0x67) = 0;
+    if (arg != NULL) {
+        strncpy((char*)(e + 0x68), arg, 0x63);
+        *(u8*)(e + 0xCB) = 0;
+    } else {
+        strcpy((char*)(e + 0x68), lbl_805F93F0);
+    }
+    fn_8018E208(*(void**)(obj + 0x18 + kind * 4), StringHash(fn_801D8ADC(name)), e);
+    lbl_805F95F8 = savedPool;
+    return e;
+}
+
+// 0x8019B1C8
+// UI asset loader (UIAssetMgr.cpp): kind 0/1 -> fn_80196D0C(flag 0/1), 2 -> UIAssetMgr_LoadTexture,
+// 4 -> fn_80196D04, 3 -> logs an unsupported-kind error with the "dir\name" path, other kinds log.
+void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
+    char buf[0xD0];
+    u8* result = NULL;
+    switch (kind) {
+    case 0:
+        result = fn_80196D0C(lbl_805FB660, name, 0);
+        break;
+    case 1:
+        result = fn_80196D0C(lbl_805FB660, name, 1);
+        break;
+    case 2:
+        result = (u8*)UIAssetMgr_LoadTexture(lbl_805FB658, name);
+        break;
+    case 3:
+        if (arg != NULL) {
+            SysSprintf(buf, "%s\\%s", arg, name);
+        } else {
+            SysSprintf(buf, "%s", name);   // r5 still holds name
+        }
+        fn_8018D2B8(lbl_803828C8 + 0xCC, buf);
+        UIDebugLog(lbl_803828C8 + 0xF4);
+        break;
+    case 4:
+        result = fn_80196D04(lbl_805FB658, name, arg);
+        break;
+    default:
+        UIDebugLog(lbl_803828C8 + 0xA8, kind);
+        break;
+    }
+    return result;
+}
+}

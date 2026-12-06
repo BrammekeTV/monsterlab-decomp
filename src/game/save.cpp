@@ -2148,3 +2148,28 @@ void SaveCaptureSnapshot(u8* snap) {
     for (s32 i = 0; i < 0x69; i++) b[0x51C + i] = lbl_805FBBE0[0xBF0 + i * 0xC];
 }
 }
+
+// 0x802255F0
+extern "C" void SaveRewardCombat(u8* a3) { *(s32*)(a3 + 0x138) = 0; }
+
+// 0x8022565C
+extern "C" void SaveSetNextRegion(u8* a3, s32 a4) { *(s32*)(a3 + 0x110) = a4; }
+
+// 0x80225F68
+extern "C" void SaveSetVerticalSlice(u8* a3, s32 a4) { a3[0xA24] = (u8)a4; }
+
+// 0x80226C1C
+extern "C" void SaveSetQuestDescription(u8* a3, s32 a4) { *(s32*)(a3 + 0x6B4) = a4; }
+
+// 0x80226C34
+extern "C" void SaveSetNextQuestLocation(u8* a3, s32 a4) { *(s32*)(a3 + 0x6B8) = a4; }
+
+// 0x8022E170
+extern "C" u8* SaveGetCurrentMonster(u8* a3) { return *(u8**)(a3 + 0x114); }
+
+// 0x8022E330
+extern "C" void SaveSetJournalEntryIcon(u8* a3, s32 a4, s32 a5) {
+    if (a4 < 0) return;
+    if (a4 >= 4) return;
+    *(s32*)(a3 + a4 * 0x3C + 0x5BC) = a5;
+}

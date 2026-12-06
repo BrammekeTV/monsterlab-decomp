@@ -8,8 +8,7 @@ extern "C" {
 
 // Globals defined in C++ files use C++ linkage (see small_8019.cpp, ai_states.cpp).
 extern "C++" void* gEventMgr;       // 0x805FB6C8
-extern "C++" void* gScreenSets;     // 0x805FB654
-extern void* lbl_805FB658;          // 0x805FB658 (UI root object)
+
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 
 extern u8 lbl_8035E2B8[];           // 0x8035E2B8 (vtable)
@@ -21,7 +20,7 @@ extern f32 lbl_805FE0B8;            // 0x805FE0B8 (table divisor)
 extern f32 lbl_805FE0BC;            // 0x805FE0BC (upper clamp)
 extern f32 lbl_805FDD08;            // 0x805FDD08 (float constant)
 extern f32 lbl_805FF830;            // 0x805FF830 (default result)
-extern f32 lbl_805FF930;            // 0x805FF930 (float constant)
+
 extern f32 lbl_806000D8;            // 0x806000D8 (zero)
 extern f32 lbl_806000F4;            // 0x806000F4 (epsilon)
 extern f32 lbl_806000F8;            // 0x806000F8 (angle, returned for x > 0)
@@ -42,7 +41,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);          // 0x80209E70
 s32   RaySceneTest(void* ray);                                         // 0x80070458
 u32   RandomU32(void);                                                 // 0x80143460
-void* ScreenSetsCurrent(void* sets);                                   // 0x8018D1E4
+
 f64   fn_8033E8EC(f64 x);                                              // atan
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                       // 0x8006FAF4
@@ -66,11 +65,6 @@ void  fn_8016A788(u8* p);                                              // 0x8016
 s32   UIElement_RestoreDefaults(u8* p);                                              // 0x8019B4E8
 s32 UIElement_ReleaseAnimPlayer(u8* p);                                              // 0x8019B684
 u8*    fn_8019552C(u8* list, s32 index);                                // 0x8019552C (returns a slot pointer; declared u32 in small_8019c.cpp)
-s32   UIRenderModule_ResetMatrixStack(u8* p);                                              // 0x80196668
-u8*   fn_80198E20(u8* set);                                         // 0x80198E20 (returns a pointer; declared s32 in its leaf file)
-void  UIElement_WalkChildren(u8* obj, s32 (*cbA)(void*, f32*), s32 (*cbB)(void), f32* t); // 0x8019C174
-s32   UIElement_UpdateCallback(void* obj, f32* t);                                  // 0x80199C74
-s32   UIElement_UpdatePostCallback(void);                                               // 0x80199DA4
 
 }
 
@@ -218,28 +212,6 @@ void fn_8018BF60(u8** arg0, f32 farg0) {
     }
     fn_8016A43C(r31);
     fn_8016A788(r31);
-}
-
-// 0x80199684
-// Calls UIElement_WalkChildren with the object and the time callbacks; the time value is farg0 when the
-// screen set is inactive or the object is the current one, otherwise lbl_805FF930.
-s32 UIScreen_Update(u8* arg0, f32 farg0) {
-    f32 sp8;
-    f32 spC;
-
-    sp8 = farg0;
-    UIRenderModule_ResetMatrixStack((u8*)lbl_805FB658);
-    if ((*(u32*)(arg0 + 0x64) & 1) != 0) {
-        if (*(u8*)((u8*)gScreenSets + 0x94) == 0 ||
-            arg0 == (u8*)(uintptr_t)fn_80198E20((u8*)ScreenSetsCurrent(gScreenSets)) ||
-            *(u8*)(arg0 + 0x150) != 0) {
-            UIElement_WalkChildren(arg0, UIElement_UpdateCallback, UIElement_UpdatePostCallback, &sp8);
-        } else {
-            spC = lbl_805FF930;
-            UIElement_WalkChildren(arg0, UIElement_UpdateCallback, UIElement_UpdatePostCallback, &spC);
-        }
-    }
-    return 0;
 }
 
 // 0x801F60F8

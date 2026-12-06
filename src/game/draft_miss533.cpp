@@ -6,40 +6,13 @@ extern "C" {
 extern "C" {
 void BufferFree(void* p);
 
-void fn_8018D2B8(const char* fmt, ...);
-
 void operator_delete(void* p);
-extern u8 lbl_803C4298[];
-extern u8 lbl_803813DC[];
+
 extern u8 lbl_805FB1A0;
 extern u8 lbl_805FB1A1;
 }
 
 extern "C" {
-
-// 0x8007DD38
-// Searches the table at +0x28 (count at +0x24, 0x20-byte entries) for the u32 key arg1.
-// Returns the entry index, or -1 when not found.
-s32 fn_8007DD38(u8* arg0, u32 arg1) {
-    u32 count = *(u32*)(arg0 + 0x24);
-    u8* table = *(u8**)(arg0 + 0x28);
-    u32 i;
-
-    for (i = 0; i < count; i++) {
-        if (arg1 == *(u32*)(table + i * 0x20)) {
-            return (s32)i;
-        }
-    }
-    return -1;
-}
-
-// 0x8007E8B8
-// Stops rumble on the channel stored in the global block lbl_803C4298 (+0x38) if it is rumbling.
-void fn_8007E8B8(void) {
-    if (IsRumbling(*(s32*)(lbl_803C4298 + 0x38)) != 0) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
-    }
-}
 
 // 0x800DBCCC
 // Frees the buffer at +0x4 and clears the pointer.
@@ -64,18 +37,6 @@ void fn_800DD85C(u8* arg0, s32 arg1) {
     }
     lbl_805FB1A1 = 1;
     lbl_805FB1A0 = 1;
-}
-
-// 0x8018D6C8
-// Returns the cursor block at +0x7C (offset +0x68), or NULL with a debug log if no cursor.
-// The asm does not set r4 before the log call, so arg1 (the caller's r4) is forwarded.
-u8* UIEngine_GetCursorPos(u8* arg0, s32 arg1) {
-    u8* cursor = *(u8**)(arg0 + 0x7C);
-    if (cursor != NULL) {
-        return cursor + 0x68;
-    }
-    fn_8018D2B8((const char*)lbl_803813DC, arg1);
-    return NULL;
 }
 
 // 0x800CD9B0

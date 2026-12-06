@@ -72,7 +72,7 @@ void fn_8020A6C8(void);
 void fn_801D5D14(u8 a, f32 b);
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
-void StickRead(s32 channel, f32* x, f32* y);
+
 s32 TriggerDoAction(void* action, void* a1, void* a2);
 
 // 0x80195064
@@ -269,31 +269,6 @@ void fn_8001B164(u8* arg0) {
     *(void**)table = *(void**)(arg0 + count * 4 + 0x4);
     *(void**)(arg0 + count * 4 + 0x4) = NULL;
     *(u8*)(arg0 + 0x430) = 0;
-}
-
-// 0x8001BFC0
-s32 LT_ReadStickDirection(void) {
-    s32 result = 4;
-    f32 x = 0.0f;
-    f32 y = 0.0f;
-    f32 ax;
-    f32 ay;
-
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0xE, &x, &y);
-    ax = x < 0.0f ? -x : x;
-    ay = y < 0.0f ? -y : y;
-    if (ax > ay) {
-        if (x > 0.2f) {
-            result = 2;
-        } else if (x < -0.2f) {
-            result = 3;
-        }
-    } else if (y > 0.2f) {
-        result = 0;
-    } else if (y < -0.2f) {
-        result = 1;
-    }
-    return result;
 }
 
 // 0x8003E354

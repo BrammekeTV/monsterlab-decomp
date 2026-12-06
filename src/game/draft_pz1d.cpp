@@ -14,16 +14,10 @@ extern "C" {
 void* MemAllocDefault(u32 size);                              // 0x801D4650
 void* ObjAlloc(u32 size);                                     // 0x801D4414
 u32   StringHash(const char* s);                              // 0x801EB704
-int   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
+
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 void  fn_8016FB20(void*);                                     // 0x8016FB20
 void  fn_80170044(void*);                                     // 0x80170044
-void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
-void  UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
-
-void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
-u8*   fn_80196D04(void* obj, const char* name, const char* arg); // 0x80196D04
-u8*   fn_80196D0C(void* obj, const char* name, s32 flag);     // 0x80196D0C
 
 u8*   fn_801ABF0C(u8* table, u32 hash, s32 key);              // 0x801ABF0C
 s32 fn_801B7E7C(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
@@ -31,11 +25,10 @@ s32 fn_801B7E7C(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (a
 f64   tan(f64 x);                                     // 0x8033F17C
 
 extern ScriptFunc gScriptFuncs[];       // 0x80484230
-extern const char lbl_803828C8[];       // 0x803828C8 ("UIAssetMgr.cpp" + messages)
+
 extern const char lbl_80383E58[];       // 0x80383E58 ("FadeToOverlayAlphaTask")
 extern void* lbl_805FB5F8;              // 0x805FB5F8 (current camera)
-extern void* lbl_805FB658;              // 0x805FB658 (global render object)
-extern void* lbl_805FB660;              // 0x805FB660
+
 extern s8    lbl_805FB6C1;              // 0x805FB6C1 (hash cached flag)
 extern u32   lbl_80601104;              // 0x80601104 (cached "FadeToOverlayAlphaTask" hash)
 }
@@ -181,41 +174,6 @@ void fn_801EBAB8(u8* arg0) {
         cur = *(u8**)(cur + 4);
     }
     *(u8**)(cur + 4) = NULL;
-}
-
-// 0x8019B1C8
-// UI asset loader (UIAssetMgr.cpp): kind 0/1 -> fn_80196D0C(flag 0/1), 2 -> UIAssetMgr_LoadTexture,
-// 4 -> fn_80196D04, 3 -> logs an unsupported-kind error with the "dir\name" path, other kinds log.
-void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
-    char buf[0xD0];
-    u8* result = NULL;
-    switch (kind) {
-    case 0:
-        result = fn_80196D0C(lbl_805FB660, name, 0);
-        break;
-    case 1:
-        result = fn_80196D0C(lbl_805FB660, name, 1);
-        break;
-    case 2:
-        result = (u8*)UIAssetMgr_LoadTexture(lbl_805FB658, name);
-        break;
-    case 3:
-        if (arg != NULL) {
-            SysSprintf(buf, "%s\\%s", arg, name);
-        } else {
-            SysSprintf(buf, "%s", name);   // r5 still holds name
-        }
-        fn_8018D2B8(lbl_803828C8 + 0xCC, buf);
-        UIDebugLog(lbl_803828C8 + 0xF4);
-        break;
-    case 4:
-        result = fn_80196D04(lbl_805FB658, name, arg);
-        break;
-    default:
-        UIDebugLog(lbl_803828C8 + 0xA8, kind);
-        break;
-    }
-    return result;
 }
 
 // 0x801EB5B0

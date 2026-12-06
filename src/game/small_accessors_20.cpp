@@ -25,28 +25,6 @@ extern "C" u8* fn_8015EC9C(u8* a3, f32 a, f32 b) {
     return a3;
 }
 
-// 0x80196668
-extern "C" s32 UIRenderModule_ResetMatrixStack(u8* a3) {
-    *(u32*)(a3 + 0x40) = 0;
-    return 0;
-}
-
-// 0x80196B10
-// Counts the value at +0x40 down by one.
-extern "C" s32 UIRenderModule_PopMatrix(u8* a3) {
-    s32 count = *(s32*)(a3 + 0x40);
-    *(s32*)(a3 + 0x40) = count - 1;
-    return 0;
-}
-
-// 0x80196C88
-// Counts the value at +0x404 down by one.
-extern "C" s32 UIRenderModule_PopColor(u8* a3) {
-    s32 count = *(s32*)(a3 + 0x404);
-    *(s32*)(a3 + 0x404) = count - 1;
-    return 0;
-}
-
 // 0x80196D04
 // Returns no object: the original leaves 0 in r3. The arguments are unused here.
 extern "C" u8* fn_80196D04(void* obj, const char* name, const char* arg) {
@@ -86,19 +64,6 @@ extern "C" s32 fn_80198290(u8* a3, s32 a4) {
 extern "C" s32 fn_8019829C(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x1C) = f1;
     return 0;
-}
-
-// 0x801970AC
-// True when the block at +0x8 of a3 has both of its counts at +0x4 and +0x8 set.
-extern "C" s32 UIReapFont_IsLoaded(u8* a3) {
-    u8* block = *(u8**)(a3 + 0x8);
-    if (*(s32*)(block + 0x4) == 0) {
-        return 0;
-    }
-    if (*(s32*)(block + 0x8) == 0) {
-        return 0;
-    }
-    return 1;
 }
 
 // 0x8018D524

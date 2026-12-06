@@ -17,7 +17,7 @@ u8*      fn_801842B0(u8* p);                                      // 0x801842B0
 void     fn_80184414(u8* owner, u8* node);                        // 0x80184414
 s32 fn_80198C78(u8* set);                                  // 0x80198C78
 s32      fn_8033B1C0(const char* name, u8* entry);                // 0x8033B1C0
-void     UIDebugLog(const char* fmt, ...);                       // 0x8018D370
+
 }
 
 extern u8*        lbl_805FB608;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
@@ -28,7 +28,6 @@ extern u8         lbl_805F9211;      // 0x805F9211 (GX value byte)
 extern u8         lbl_805F9212;      // 0x805F9212 (GX filter value)
 extern u8         lbl_80412B00[];    // 0x80412B00 (4 record pointers)
 extern u8         lbl_80412B10[];    // 0x80412B10 (4 record pointers)
-extern const char lbl_80381450[];    // 0x80381450 (log string)
 
 extern "C" {
 
@@ -239,34 +238,6 @@ void fn_8018D648(u8* arg0, s32 arg1) {
         fn_80198C78(*(u8**)(slot + 0x88));
     }
     *(void**)(slot + 0x88) = NULL;
-}
-
-// 0x8018E808
-// Binary-tree lookup of key arg1 in the tree at arg0 (root at +0, bounds records at +4 and +8, children at node+0xC/+0x10); NULL if absent.
-u8* UIHashTree_FindNode(u8* arg0, u32 arg1) {
-    u8* node;
-    u32 key;
-
-    if (arg0 == NULL || (node = *(u8**)arg0) == NULL) {
-        UIDebugLog(lbl_80381450, arg1);
-        return NULL;
-    }
-    if (arg1 < *(u32*)(*(u8**)(arg0 + 0x4))) {
-        return NULL;
-    }
-    if (arg1 > *(u32*)(*(u8**)(arg0 + 0x8))) {
-        return NULL;
-    }
-    for (;;) {
-        key = *(u32*)node;
-        if (arg1 == key) {
-            return node;
-        }
-        node = (arg1 < key) ? *(u8**)(node + 0xC) : *(u8**)(node + 0x10);
-        if (node == NULL) {
-            return NULL;
-        }
-    }
 }
 
 // 0x80195570

@@ -738,3 +738,8 @@ extern "C" void fn_80208CF0(s32 a3) {
     *(s32*)lbl_805FBBA0 = a3;
     fn_801FCFB4(gAudio);
 }
+
+extern "C" void fn_802005EC(u8*, u32, s32);
+
+// 0x8020B1C8
+extern "C" void AudioPlaySoundByHash(s32 a3, s32 a4, s32 a5) { fn_802005EC(gAudio, a4, a5); }

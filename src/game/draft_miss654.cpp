@@ -10,7 +10,6 @@ extern "C" {
 }
 
 typedef u8* (*VFnObjRetPtr)(u8*);
-typedef void (*TreeCallback)(void*, void*);
 
 extern "C" {
 void   EntitySyncTransform(void* entity, int a);                  // 0x801B4F4C
@@ -47,11 +46,8 @@ s32    fn_80156A80(void);                                         // 0x80156A80 
 s32    fn_80156A88(void);                                         // 0x80156A88 (screen height)
 void   fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
 
-void   UIDebugLog(const char* fmt, ...);                         // 0x8018D370 (debug log)
-
 void   fn_801EC080(u8* a, u8* b);                                 // 0x801EC080
 
-extern const char lbl_803816F8[];   // 0x803816F8 (log message)
 extern s32 lbl_803472A0[];          // 0x803472A0
 extern f32 lbl_803472B0[];          // 0x803472B0
 extern f32 lbl_803472C0[];          // 0x803472C0
@@ -482,29 +478,6 @@ void fn_800CFDCC(u8* arg0, f32 farg0) {
             *(f32*)(arg0 + 0x8) = lbl_805FE580;
         }
     }
-}
-
-// 0x8018E928
-// Post-order walk of a binary tree (children at +0xC and +0x10): calls cb(node[0], node[4]) for
-// each node after its children. Returns -2 (after logging) if node or cb is NULL, else 0.
-s32 UIHashTree_WalkPostOrder(u8* node, TreeCallback cb) {
-    u8* left;
-    u8* right;
-
-    if (cb == NULL || node == NULL) {
-        UIDebugLog(lbl_803816F8);
-        return -2;
-    }
-    left = *(u8**)(node + 0xC);
-    if (left != NULL) {
-        UIHashTree_WalkPostOrder(left, cb);
-    }
-    right = *(u8**)(node + 0x10);
-    if (right != NULL) {
-        UIHashTree_WalkPostOrder(right, cb);
-    }
-    cb(*(void**)(node + 0x0), *(void**)(node + 0x4));
-    return 0;
 }
 
 }  // extern "C"

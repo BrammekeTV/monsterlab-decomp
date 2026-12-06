@@ -31,10 +31,6 @@ u8* fn_801F9544(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
 extern u8 lbl_8040D500[];               // 0x8040D500
 
-struct ScopedLock { u8 pad[4]; };       // as in props.cpp
-void ScopedLockCtor(ScopedLock* l);     // 0x801F5384
-void ScopedLockDtor(ScopedLock* l, s32 flags);   // 0x801F53B0
-
 void fn_8008E5E0(u8* p, s32 a);            // 0x8008E5E0
 s32 fn_8008D234(u8* h, f32 a, f32 b);   // 0x8008D234
 s32 fn_8008D194(u8* h, u8* owner, f32 a, f32 b);   // 0x8008D194
@@ -76,14 +72,6 @@ extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
 extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
 extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
 // @@DECLS
-}
-
-// Calls virtual slot +0x14(obj, 1) under a scoped lock.
-static void LockedVCall14(u8* obj) {
-    ScopedLock l;
-    ScopedLockCtor(&l);
-    (*(void (**)(u8*, s32))(*(u8**)obj + 0x14))(obj, 1);
-    ScopedLockDtor(&l, -1);
 }
 
 // Drops one reference of a texture-like object; releases it when the count (+0x24) hits zero.
@@ -217,45 +205,6 @@ void* fn_8007AFC4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x38C) = *(f32*)(t + 0x1C);
     return arg0;
-}
-
-// 0x8007E354
-// Broadcasts event arg1 to the sub-objects of arg0: the objects at +0x1F4, +0x29C and +0x2A0
-// and the +0x298 entries at +0x1F8. Each is first poked through vtable slot 0x14 under a lock;
-// the +0x2A0 object also has bit 1 cleared (on itself and its +0x4 record) if it was not set.
-void BrainToss_BroadcastEvent(u8* arg0, u32 arg1) {
-    typedef u8* (*VGet)(u8*);
-    u8* o = *(u8**)(arg0 + 0x1F4);
-    if (o != NULL) {
-        LockedVCall14(o);
-        EventSend(gEventMgr, *(u8**)(arg0 + 0x1F4), NULL, arg1, 0, 0, 1, 0);
-    }
-    o = *(u8**)(arg0 + 0x29C);
-    if (o != NULL) {
-        LockedVCall14(o);
-        EventSend(gEventMgr, *(u8**)(arg0 + 0x29C), NULL, arg1, 0, 0, 1, 0);
-    }
-    o = *(u8**)(arg0 + 0x2A0);
-    if (o != NULL) {
-        u32 bit1 = (*(u32*)(*(u8**)(o + 0x4) + 0x20) >> 1) & 1;
-        LockedVCall14(o);
-        if (bit1 == 0) {
-            u8* p = *(u8**)(arg0 + 0x2A0);
-            if ((*(VGet*)(*(u8**)p + 0xC))(p) != NULL) {
-                u8* q = (*(VGet*)(*(u8**)p + 0xC))(p);
-                *(u32*)(q + 0x8) &= ~2u;
-            }
-            *(u32*)(*(u8**)(p + 0x4) + 0x20) &= ~2u;
-        }
-        EventSend(gEventMgr, *(u8**)(arg0 + 0x2A0), NULL, arg1, 0, 0, 1, 0);
-    }
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x298); i++) {
-        o = *(u8**)(arg0 + 0x1F8 + i * 4);
-        if (o != NULL) {
-            LockedVCall14(o);
-            EventSend(gEventMgr, *(u8**)(arg0 + 0x1F8 + i * 4), NULL, arg1, 0, 0, 1, 0);
-        }
-    }
 }
 
 // 0x8008BF04

@@ -4,37 +4,24 @@
 #include "types.h"
 #include "revolution.h"
 
-// fn_80198DE4 is defined in src/engine/small_8019.cpp with C++ linkage.
-extern "C++" BOOL fn_80198DE4(void* p);
-
 extern "C" {
 u32     PadGetHeld(s32 chan);                                   // 0x801B9B98
 u32     fn_801B9B6C(s32 chan);                                  // 0x801B9B6C
-void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
+
 void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void*   UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);  // 0x8018D428
-s32 UIElement_UpdateTransformCallback(void* obj);                                      // 0x8018D534 (callback, address only)
-s32 UIScreen_AddDeferredRender(u8* obj, u8* list);                                      // 0x80199CE8 (callback, address only)
-s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                  // 0x80196678
-s32     UIRenderModule_PopMatrix(u8* a3);                                    // 0x80196B10
-void    UIWidgetWalkTree(void* obj, void* cb, void* arg);            // 0x8019BFF8
-void    UIElement_UpdateTransform(void* obj);                                 // 0x8019C348
+
 s32     UIHashTree_InsertNode(u8* list, u8* node);                        // 0x8018E0CC
 void    UIInput_StickToDirection(s32 a, u32 held, u8* p);                    // 0x80198350
 void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
 
-extern void* lbl_805FB658;              // 0x805FB658 global object pointer
 extern char  lbl_80381410[];            // 0x80381410 debug message block
-extern char  lbl_803813A8[];            // 0x803813A8 debug message
+
 extern s32   lbl_805F9370;              // 0x805F9370 allocation tag
-extern f32   lbl_805FF894;              // 0x805FF894 lower clamp bound
-extern f32   lbl_805FF898;              // 0x805FF898 upper clamp bound
+
 extern f32   lbl_805FF918;              // 0x805FF918 zero constant
 extern u32   lbl_80413430[];            // 0x80413430 pad button mask table
 }
-
-// Vtable slot 0x2C of the object at +0x138: (self, mode, a, b, c) -> f32.
-typedef f32 (*VFnPos)(u8* self, s32 mode, f32 a, f32 b, f32 c);
 
 extern "C" {
 
@@ -97,40 +84,6 @@ s32 fn_8018CA04(u8* arg0, f32* arg1) {
     return 0;
 }
 
-// 0x8018D558
-// Sets the cursor position on the object at +0x7C (x, y, z stored at +0x68/+0x6C/+0x70), then
-// refreshes it through the object's vtable slot 0x2C and the GX helpers. Positions outside the
-// clamp bounds are ignored.
-void UIEngine_SetCursorPos(u8* arg0, f32 x, f32 y, f32 z) {
-    u8* obj;
-    VFnPos vfn;
-    f32 t;
-
-    if (x < lbl_805FF894) return;
-    if (y < lbl_805FF894) return;
-    if (x > lbl_805FF898) return;
-    if (y > lbl_805FF898) return;
-
-    obj = *(u8**)(arg0 + 0x7C);
-    if (obj == NULL) {
-        fn_8018D2B8(lbl_803813A8);
-        return;
-    }
-    *(f32*)(obj + 0x68) = x;
-    *(f32*)(obj + 0x6C) = y;
-    *(f32*)(obj + 0x70) = z;
-    obj = *(u8**)(arg0 + 0x7C);
-    vfn = *(VFnPos*)(*(u8**)(obj + 0x138) + 0x2C);
-    t = vfn(obj, 0x30, y, y, z);
-    obj = *(u8**)(arg0 + 0x7C);
-    if (*(s32*)(obj + 0x60) == 0) {
-        UIRenderModule_PushMatrix(lbl_805FB658, obj + 0xF0, t);
-        UIWidgetWalkTree(*(void**)(arg0 + 0x7C), (void*)UIElement_UpdateTransformCallback, NULL);
-        UIRenderModule_PopMatrix((u8*)lbl_805FB658);
-    }
-    UIElement_UpdateTransform(*(void**)(arg0 + 0x7C));
-}
-
 // 0x8018E208
 // Allocates a 0x14-byte node, stores arg1 and arg2 in it and links it into the list at arg0.
 // Returns -2 for a NULL list, -3 when the allocation fails, otherwise the link result.
@@ -180,33 +133,6 @@ s32 UIInput_Update(u8* arg0, f32 arg1) {
         }
     }
     UIInput_StickToDirection(0, PadGetHeld(0), arg0 + 0xC);
-    return 0;
-}
-
-// 0x801999D4
-// Checks the flags at +0x64 against fn_80198DE4 and the event kind arg1. When the event matches
-// and flag bit 1 is set with a positive count at +0x13C, queues a callback through UIWidgetWalkTree.
-s32 UIScreen_CollectDrawList(u8* arg0, s32 arg1, u8* arg2) {
-    BOOL r3;
-    s32 flags;
-    s32 a;
-    s32 b;
-    s32 ok;
-
-    r3 = fn_80198DE4(arg0);
-    flags = *(s32*)(arg0 + 0x64);
-    a = 0;
-    if ((flags & 0x10000) && r3 == 0) {
-        a = 1;
-    }
-    b = 0;
-    if (a == 0 && r3 == 0) {
-        b = 1;
-    }
-    ok = ((a == 1 && arg1 == 0) || (b == 1 && arg1 == 1) || (r3 == 1 && arg1 == 2));
-    if (ok && (flags & 2) && *(s32*)(arg0 + 0x13C) > 0) {
-        UIWidgetWalkTree(arg0, (void*)UIScreen_AddDeferredRender, arg2);
-    }
     return 0;
 }
 

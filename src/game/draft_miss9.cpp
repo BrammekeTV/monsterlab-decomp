@@ -22,8 +22,6 @@ extern "C" {
 
 void   GameLog(int level, int category, const char* fmt, ...);            // 0x8000B2F0
 
-int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
-
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
 void   fn_8016A3F8(u8* p);                                                // 0x8016A3F8
@@ -31,8 +29,6 @@ void   fn_8016A43C(u8* p);                                                // 0x8
 void   fn_8016A788(u8* p);                                                // 0x8016A788
 u8*    fn_801842C8(u8* a);                                                // 0x801842C8
 void   fn_80184590(u8* a, u8* b);                                         // 0x80184590
-
-u8*    UIHashTree_FindNode(u8* table, u32 hash);                                  // 0x8018E808
 
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 
@@ -48,10 +44,7 @@ s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                               
 void   HudCheckEventTriggers(u8* hud);                                              // 0x801BB8A0
 void   HudFollowTransition(u8* hud, u8* sub, u8* state);                          // 0x801BBC9C
 void   fn_801BC098(u8* state, u8* hud);                                   // 0x801BC098
-void*  fn_801D5584(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
-void*  fn_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
 
-extern u8   lbl_80412BF8[];          // 0x80412BF8 (heap)
 extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
 extern u8*  lbl_805FB608;            // 0x805FB608 (global object pointer)
 extern u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
@@ -69,7 +62,6 @@ extern s32  lbl_805FB4E0;            // 0x805FB4E0 (keep-display-lists flag)
 extern s32  lbl_805FB4E8;            // 0x805FB4E8 (kept display-list count)
 extern s32  lbl_805FB4EC;            // 0x805FB4EC (display-list balance)
 
-extern "C++" s32  gRendTexelsInMEM2;       // 0x805F95F8
 extern f32  lbl_80376BD8[];          // 0x80376BD8 (vec3)
 }
 extern "C++" void* gEventMgr;        // 0x805FB6C8
@@ -333,18 +325,6 @@ void GameLogDebug(const char* fmt, ...) {
     GameLog(1, 1, "DEBUG - %s", (const char*)lbl_80412F90);
 }
 
-// 0x8018D428
-// UI engine allocator: when lbl_805F95F8 > 0 allocates through fn_801D5584 with a
-// "ui engine: <tag>" name ("zone_malloc" zone), otherwise from the heap lbl_80412BF8.
-void* UIEngineAlloc(s32 arg0, const char* arg1, const char* arg2, s32 arg3) {
-    char name[0x400];
-    if (gRendTexelsInMEM2 > 0) {
-        SysSprintf(name, "ui engine: %s", arg2);
-        return fn_801D5584((u32)arg0, arg1, arg3, (void*)arg2, "zone_malloc", name);
-    }
-    return fn_801EEB20(lbl_80412BF8, (u32)arg0);
-}
-
 // 0x8018DEF4
 // Clears the tint of two child widgets (0x0517EA02, 0x9C1EBBB8) of the screen set at +0x7C to
 // (0,0,0,0) and hides a third (0x382C6918).
@@ -374,64 +354,6 @@ void fn_8018DEF4(u8* arg0) {
             (*(UIFlagFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
         }
     }
-}
-
-// 0x8018E8D8
-// Table lookup by hash: returns the +4 field of the entry found by UIHashTree_FindNode, or NULL (also
-// when the table is empty or NULL).
-void* UIHashTree_Find(void* table, u32 hash) {
-    if (table == NULL || *(s32*)table == 0) {
-        return NULL;
-    }
-    u8* entry = UIHashTree_FindNode((u8*)table, hash);
-    if (entry != NULL) {
-        return *(void**)(entry + 0x4);
-    }
-    return NULL;
-}
-
-// 0x80196B4C
-// Pushes a 4-float value (v) onto a stack of 32-byte entries at obj +0x408 (count at +0x404): the
-// value is stored at entry +0x0; the running product (previous entry's +0x10 vec4 times v, or v
-// itself for the first entry) at entry +0x10; then the count is incremented. Returns 0.
-s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1) {
-    u8* e = arg0 + (*(s32*)(arg0 + 0x404) << 5);
-    *(f32*)(e + 0x408) = arg1[0];
-    *(f32*)(e + 0x40C) = arg1[1];
-    *(f32*)(e + 0x410) = arg1[2];
-    *(f32*)(e + 0x414) = arg1[3];
-    s32 n = *(s32*)(arg0 + 0x404);
-    if (n > 0) {
-        e = arg0 + (n << 5);
-        *(f32*)(e + 0x408) = arg1[0];
-        *(f32*)(e + 0x40C) = arg1[1];
-        *(f32*)(e + 0x410) = arg1[2];
-        *(f32*)(e + 0x414) = arg1[3];
-        s32 cur = *(s32*)(arg0 + 0x404);
-        u8* prev = arg0 + ((cur - 1) << 5);
-        u8* dst = arg0 + (cur << 5);
-        f32 m0 = *(f32*)(prev + 0x418) * arg1[0];
-        f32 m1 = *(f32*)(prev + 0x41C) * arg1[1];
-        f32 m2 = *(f32*)(prev + 0x420) * arg1[2];
-        *(f32*)(dst + 0x418) = m0;
-        f32 m3 = *(f32*)(prev + 0x424) * arg1[3];
-        *(f32*)(dst + 0x41C) = m1;
-        *(f32*)(dst + 0x420) = m2;
-        *(f32*)(dst + 0x424) = m3;
-    } else {
-        e = arg0 + (n << 5);
-        *(f32*)(e + 0x408) = arg1[0];
-        *(f32*)(e + 0x40C) = arg1[1];
-        *(f32*)(e + 0x410) = arg1[2];
-        *(f32*)(e + 0x414) = arg1[3];
-        e = arg0 + (*(s32*)(arg0 + 0x404) << 5);
-        *(f32*)(e + 0x418) = arg1[0];
-        *(f32*)(e + 0x41C) = arg1[1];
-        *(f32*)(e + 0x420) = arg1[2];
-        *(f32*)(e + 0x424) = arg1[3];
-    }
-    *(s32*)(arg0 + 0x404) = *(s32*)(arg0 + 0x404) + 1;
-    return 0;
 }
 
 // 0x801B94F8

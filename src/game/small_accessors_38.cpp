@@ -3,7 +3,6 @@
 // address of a global object to a shared routine. The globals keep their lbl_ names.
 #include "types.h"
 
-extern "C" void fn_8000C314(u8*);
 extern "C" void fn_8000B6A0(u8*, s32);
 extern "C" u8*  fn_801EF894(u8*);
 extern "C" void fn_801EE2C4(u8*);
@@ -12,7 +11,7 @@ extern u8 lbl_803F0CF0[];
 extern u8 lbl_803F2890[];
 extern u8 lbl_804FB5F8[];
 extern u8 lbl_803589B8[];
-extern u8 lbl_803839F0[];
+
 extern u8 lbl_8035ED08[];
 extern u8 lbl_8036CF40[];
 extern u8 lbl_8036D008[];
@@ -39,12 +38,6 @@ extern "C" u8* fn_801F5408(void) { return lbl_804FB5F8; }
 // Object initialisers: the first word (or +0xC, +0x10) gets a table address.
 // 0x800445E4
 extern "C" void fn_800445E4(u8* a3) { *(void**)a3 = lbl_803589B8; }
-
-// 0x8005678C
-extern "C" void fn_8005678C(u8* a3) {
-    *(s32*)(a3 + 4) = 0;
-    *(void**)a3 = lbl_803839F0;
-}
 
 // 0x800C20FC
 extern "C" void fn_800C20FC(u8* a3) { *(void**)(a3 + 0xC) = lbl_8035ED08; }
@@ -83,12 +76,6 @@ extern "C" u8* fn_800D01C0(void) {
     u8* o = *(u8**)(lbl_803C4298 + 4);
     o[0xFC] = 0;
     return o;
-}
-
-// 0x800D83B8
-extern "C" void fn_800D83B8(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x28) = a4;
-    fn_8000C314(lbl_803C4298);
 }
 
 // 0x8010F784

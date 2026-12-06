@@ -15,9 +15,7 @@ void* UIScreenSet_FindSoundList(void* set, u32 hash);                 // 0x80198
 s32   UISoundList_FindSound(void* obj, u32 hash);                 // 0x8019ADFC
 u32   UISoundList_GetSoundByIndex(void* obj, s32 index);                // 0x8019AD84
 void  UIScreen_PlayLoopingSoundFX(void* el, void* obj);                 // 0x80199B68
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
-void* fn_801D40E0(s32 n);                               // 0x801D40E0
-void* fn_80209814(void* v);                             // 0x80209814
+
 void* EventPost(s32 id, void* sender);                  // 0x801F3918
 u32   fn_801F38F8(u8* p);                               // 0x801F38F8
 void  fn_801C83AC(u8* mgr, u8* item);                   // 0x801C83AC
@@ -112,7 +110,7 @@ extern u8 lbl_803C4298[];           // 0x803C4298
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
 
 extern const char lbl_80381868[];   // 0x80381868 (UI string block)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+
 extern u8 lbl_8047C760[];           // 0x8047C760 (effect manager)
 }
 extern "C++" void* gScreenSets;     // 0x805FB654
@@ -147,45 +145,6 @@ extern "C++" void* gObjDb;          // 0x805FB180
 extern "C++" u8 gWorldState[];      // 0x803E6D00
 
 extern "C" {
-
-// Shared body of the UI sound list callbacks: finds the sound list by hash in the current screen
-// set, the entry by hash in the list, makes sure the voice SFX handle exists, then plays it.
-static void UISoundList_Play(u32 listHash, u32 entryHash, int flag) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    void* list = UIScreenSet_FindSoundList(set, listHash);
-    if (list == NULL) {
-        UIDebugLog(lbl_80381868 + 0x674, listHash);
-        return;
-    }
-    s32 idx = UISoundList_FindSound(list, entryHash);
-    if (idx == -1) {
-        UIDebugLog(lbl_80381868 + 0x6d8, FormatHashString(entryHash));
-        return;
-    }
-    u32 sound = UISoundList_GetSoundByIndex(list, idx);
-    if (sound == 0) {
-        UIDebugLog(lbl_80381868 + 0x708, idx);
-        return;
-    }
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    PlaySoundAt((void*)(intptr_t)sound, 0, NULL, flag);
-}
-
-// 0x80194AF4
-// Plays a sound from a UI sound list (flag 0).
-void UISoundList_PlaySfx(u32 a0, u32 a1) {
-    UISoundList_Play(a0, a1, 0);
-}
-
-// 0x80194D04
-// Plays a voice sound from a UI sound list (flag 2).
-void UISoundList_PlayVoiceSfx(u32 a0, u32 a1) {
-    UISoundList_Play(a0, a1, 2);
-}
 
 // 0x80194F14
 // Looks up the sound list entry, then hands it to UIScreen_PlayLoopingSoundFX on the top element of the

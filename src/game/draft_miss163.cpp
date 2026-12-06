@@ -80,39 +80,6 @@ extern f32 lbl_805FF5A8;            // 0x805FF5A8 (time scale)
 
 extern "C" {
 
-// 0x80196678
-// Pushes one 3x4 matrix onto the matrix stack at arg0 (count at +0x40, 0x60 bytes per entry:
-// local copy at +0x44, accumulated world matrix at +0x74). The world matrix is the previous
-// entry's world matrix times the new local one (the first entry is just a copy).
-// Always returns 0; f1 is passed through by callers but unused.
-s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t) {
-    u8* list = (u8*)gx;
-    f32* b = (f32*)mat;
-    s32 n = *(s32*)(list + 0x40);
-    f32* local = (f32*)(list + n * 0x60 + 0x44);
-    for (s32 i = 0; i < 12; i++) local[i] = b[i];
-    n = *(s32*)(list + 0x40);
-    if (n > 0) {
-        f32* p = (f32*)(list + (n - 1) * 0x60 + 0x74);
-        f32* d = (f32*)(list + n * 0x60 + 0x74);
-        for (s32 j = 0; j < 4; j++) {
-            f32 bx = b[j * 3 + 0];
-            f32 by = b[j * 3 + 1];
-            f32 bz = b[j * 3 + 2];
-            for (s32 r = 0; r < 3; r++) {
-                f32 v = p[6 + r] * bz + (p[r] * bx + p[3 + r] * by);
-                if (j == 3) v = p[9 + r] + v;
-                d[j * 3 + r] = v;
-            }
-        }
-    } else {
-        f32* d = (f32*)(list + n * 0x60 + 0x74);
-        for (s32 i = 0; i < 12; i++) d[i] = b[i];
-    }
-    *(s32*)(list + 0x40) = *(s32*)(list + 0x40) + 1;
-    return 0;
-}
-
 // 0x801FC1EC
 // Draws the full-screen fade quad: with lbl_805FBA7C (alpha byte) nonzero, sets the four vertex
 // colours of lbl_804FD9E0 (stride 0x18, colour at +8) to white with alpha = byte / 255 and draws

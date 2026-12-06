@@ -4,13 +4,7 @@
 #include "types.h"
 
 extern "C" {
-void*       ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
 
-void        fn_8018D2B8(const char* fmt, ...);              // 0x8018D2B8 (debug log)
-void        UIDebugLog(const char* fmt, ...);              // 0x8018D370 (debug log)
-
-u32         UIActivationGrid_GetIndex(u8* a3);                            // 0x8019A9D4
-void        UIActivationGrid_SetIndex(u8* sub, s32 index);                // 0x8019A9EC
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);    // 0x8016195C
 void        StatisticsBook_StepDisplay(void* p, s32 a);                    // 0x8011D69C
 BOOL        fn_801F56FC(s32 flags);                         // 0x801F56FC
@@ -20,9 +14,6 @@ u32         IsMultiPlayer(void);                            // src/game/small_80
 void        fn_801FF2A8(u8* audio, s32 handle);             // 0x801FF2A8 (audio voice release)
 void        fn_801FF47C(u8* audio);                         // 0x801FF47C
 }
-
-extern "C++" void* gScreenSets;                             // 0x805FB654
-extern const char lbl_80381868[];                           // 0x80381868 (string block)
 
 extern u8   lbl_805FB248[];                                 // 0x805FB248 (table pointer word)
 extern u8   lbl_8040E5F0[];                                 // 0x8040E5F0 (frame effects object)
@@ -37,77 +28,6 @@ typedef void* (*HashGetFn)(void* self, u32 hash);           // vtable slot takin
 static const u32 kHashStatistics = 0xE94C961Du;             // "Statistics"
 
 extern "C" {
-
-// 0x8018F3A8
-s32 UIActivationGrid_GetCurrentIndex(void) {
-    u8* set;
-    u8* el;
-    if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
-        return -1;
-    }
-    set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x40);
-        el = NULL;
-    } else {
-        s32 idx = *(s32*)(set + 0x60);
-        if (idx <= 0) {
-            fn_8018D2B8(lbl_80381868 + 0x14C);
-            el = NULL;
-        } else {
-            el = *(u8**)(set + idx * 4 + 0x3C);
-            if (el == NULL) {
-                UIDebugLog(lbl_80381868 + 0x170);
-            }
-        }
-    }
-    if (el == NULL) {
-        return -1;
-    }
-    {
-        u8* sub = *(u8**)(el + 0x144);
-        if (sub == NULL) {
-            fn_8018D2B8(lbl_80381868 + 0x190);
-            return -1;
-        }
-        return (s32)UIActivationGrid_GetIndex(sub);
-    }
-}
-
-// 0x8018F494
-void UIActivationGrid_SetCurrentIndex(s32 a0) {
-    u8* set;
-    u8* el;
-    if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        UIDebugLog(lbl_80381868 + 0x1B8);
-        return;
-    }
-    set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x40);
-        el = NULL;
-    } else {
-        s32 idx = *(s32*)(set + 0x60);
-        if (idx <= 0) {
-            fn_8018D2B8(lbl_80381868 + 0x14C);
-            el = NULL;
-        } else {
-            el = *(u8**)(set + idx * 4 + 0x3C);
-            if (el == NULL) {
-                UIDebugLog(lbl_80381868 + 0x170);
-            }
-        }
-    }
-    if (el != NULL) {
-        u8* sub = *(u8**)(el + 0x144);
-        if (sub == NULL) {
-            fn_8018D2B8(lbl_80381868 + 0x1F8);
-            return;
-        }
-        UIActivationGrid_SetIndex(sub, a0);
-    }
-}
 
 // 0x801139F0
 void Statistics_IncDisplay(s32 a0) {

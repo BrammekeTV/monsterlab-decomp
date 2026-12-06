@@ -17,8 +17,6 @@ void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (de
 const char* FormatHashString(u32 hash);                              // 0x801EB708 (hash -> name for logs)
 int     SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
 void    UISetText(void* el, const char* text, s32 a);           // 0x8019EFC8
-void    UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
-void    UIWidgetPlayAnim(void* w, u32 anim);                    // 0x80199B38
 
 s32     UIGrid_SetImageListImpl(u8* el, BOOL a1, s32 count);                // 0x801A75E8
 s32     UIGrid_SetTextListImpl(u8* el, BOOL a1, s32 count);                // 0x801A7490
@@ -31,9 +29,6 @@ s32     UIGrid_SetActiveListImpl(u8* el, BOOL a2, s32 count, u32 a1);        // 
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 
 extern const char lbl_80381868[];                               // 0x80381868 (string block)
-extern const char lbl_803818A8[];                               // 0x803818A8 (string)
-extern const char lbl_80381AA0[];                               // 0x80381AA0 (string)
-extern const char lbl_80381FC8[];                               // 0x80381FC8 (string)
 
 // Looks up the widget with this hash in the current screen set and checks its type at +0x60.
 // Returns the widget, or NULL after logging: no screen set (+0x40), not found (+0x238 with the name),
@@ -103,41 +98,6 @@ void UIGrid_SetActiveList(u32 a0, u32 a1, BOOL a2) {
     if (el != NULL) {
         UIGrid_SetActiveListImpl(el, a2, UIGridCellCount(el), a1);
     }
-}
-
-// 0x80195224
-// Sends an event to the top screen of the current screen set and its children (the widget at count*4+0x3C).
-void UIEvent_SendToTopScreenAndChildren(u32 a0) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
-        return;
-    }
-    s32 count = *(s32*)(set + 0x60);
-    if (count > 0) {
-        void* top = *(void**)(set + 0x3C + count * 4);
-        if (top == NULL) {
-            UIDebugLog(lbl_80381FC8);
-        } else {
-            UIWidgetPlayAnim(top, a0);
-        }
-    }
-}
-
-// 0x80195348
-// Plays the animation a0 on the element with hash a1 in the current screen set.
-void UIEvent_SendToElement(u32 a0, u32 a1) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
-        return;
-    }
-    u8* el = (u8*)ScreenSetFindElement(set, a1);
-    if (el == NULL) {
-        fn_8018D2B8(lbl_80381AA0, FormatHashString(a1));
-        return;
-    }
-    UIPlayAnim(el, a0);
 }
 
 // 0x8019F2F4

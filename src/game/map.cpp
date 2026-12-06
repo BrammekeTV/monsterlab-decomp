@@ -4017,3 +4017,360 @@ extern "C" s32 fn_801DFF54(u8* a3, u32 a4) {
     if (a4 >= 0x20) return 0;
     return *(s32*)(a3 + a4 * 4 + 4);
 }
+
+extern "C" {
+extern f32 lbl_805FEF68;                // 0x805FEF68 (1.0f)
+
+extern f32 lbl_805FEF6C;                // 0x805FEF6C (0.0f)
+
+extern f32 lbl_805FEF70;                // 0x805FEF70 (+0.0001f)
+
+extern f32 lbl_805FEF74;                // 0x805FEF74 (-0.0001f)
+
+void   fn_80132BC0(u8* self);                                       // 0x80132BC0
+
+extern u8 lbl_803EA0C0[];  // 0x803EA0C0 (vec3 global)
+
+void fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016BB04
+
+void fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016C2AC
+
+extern f32 lbl_805FEF78;            // 0x805FEF78 (1.1f, initial hit fraction)
+
+extern f32 lbl_805FEF7C;            // 0x805FEF7C (200.0f, ray length)
+}
+
+extern "C" void fn_8000C314(u8*);
+
+extern s32 lbl_805FB9D0;
+
+// Is slot a valid zone-slot index (0 .. total of the 13 global-settings counters)?
+static BOOL SlotInRange(s32 slot) {
+    BOOL ok = FALSE;
+    if (slot >= 0) {
+        s32 a = *(s32*)(GetGlobalSettings() + 0x4C);
+        s32 b = *(s32*)(GetGlobalSettings() + 0x34);
+        s32 c = *(s32*)(GetGlobalSettings() + 0x50);
+        s32 d = *(s32*)(GetGlobalSettings() + 0x54);
+        s32 e = *(s32*)(GetGlobalSettings() + 0x58);
+        s32 f = *(s32*)(GetGlobalSettings() + 0x5C);
+        s32 g = *(s32*)(GetGlobalSettings() + 0x60);
+        s32 h = *(s32*)(GetGlobalSettings() + 0x64);
+        s32 i = *(s32*)(GetGlobalSettings() + 0x38);
+        s32 j = *(s32*)(GetGlobalSettings() + 0x3C);
+        s32 k = *(s32*)(GetGlobalSettings() + 0x40);
+        s32 l = *(s32*)(GetGlobalSettings() + 0x44);
+        s32 m = *(s32*)(GetGlobalSettings() + 0x48);
+        if (slot < m + (l + (k + (j + (i + (h + (g + (f + (e + (d + (c + (b + a))))))))))))
+            ok = TRUE;
+    }
+    return ok;
+}
+
+// 0x800D56F8
+extern "C" s32 PathGetNodeId(u8* a3) {
+    u8* n = *(u8**)(*(u8**)a3 + 0x14);
+    if (n == 0) return 0;
+    return *(s32*)n;
+}
+
+// 0x800D581C
+extern "C" s32 PathGetNodeText(u8* a3) {
+    u8* n = *(u8**)(*(u8**)a3 + 0x14);
+    if (n == 0) return 0;
+    return *(s32*)(n + 0xA0);
+}
+
+// 0x800D5924
+extern "C" s32 PathIsAtJunction(u8* a3) {
+    u8* n = *(u8**)(*(u8**)a3 + 0x14);
+    if (n == 0) return 1;
+    return n[0x9C];
+}
+
+// 0x800D5944
+extern "C" s32 PathGetNodeType(u8* a3) {
+    u8* n = *(u8**)(*(u8**)a3 + 0x14);
+    if (n == 0) return 1;
+    return *(s32*)(n + 0x40);
+}
+
+// 0x800D5964
+extern "C" s32 PathIsInConversation(u8* a3) {
+    u8* n = *(u8**)(*(u8**)a3 + 0x14);
+    if (n == 0) return 0;
+    return *(s32*)(n + 0x98);
+}
+
+// 0x800D5984
+extern "C" s32 PathGetChallengeId(u8* a3) {
+    u8* n = *(u8**)(*(u8**)a3 + 0x14);
+    if (n == 0) return 0;
+    return *(s32*)(n + 0x94);
+}
+
+// 0x800D83B8
+extern "C" void fn_800D83B8(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x28) = a4;
+    fn_8000C314(lbl_803C4298);
+}
+
+// 0x800D8854
+extern "C" void WorldSetFocus(u8* a3, s32 a4) { *(s32*)(a3 + 0x34) = a4; }
+
+extern "C" {
+// 0x80138250
+// Slot start: if slot is a valid index into the world's 0x30-byte slot table (size is the sum of
+// the settings counts) and its state (+4) is 0, sets it to 5 and refreshes. Returns 1 if changed.
+s32 ZoneSlot_Acquire(u8* arg0, s32 arg1) {
+    s32 valid = 0;
+    if (arg1 >= 0) {
+        s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
+        sum = *(s32*)(GetGlobalSettings() + 0x34) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x50) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x54) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x58) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x5C) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x60) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x64) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x38) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x3C) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x40) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x44) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x48) + sum;
+        if (arg1 < sum) valid = 1;
+    }
+    u8* slot = valid ? *(u8**)(arg0 + 0xB0) + arg1 * 0x30 : NULL;
+    if (slot != NULL && *(s32*)(slot + 0x4) == 0) {
+        *(s32*)(slot + 0x4) = 5;
+        fn_80132BC0(arg0);
+        return 1;
+    }
+    return 0;
+}
+
+// 0x80138380
+// Inverse of ZoneSlot_Acquire: if the slot's state (+4) is 5, resets it to 0 and refreshes. Returns 1 if changed.
+s32 ZoneSlot_Release(u8* arg0, s32 arg1) {
+    s32 valid = 0;
+    if (arg1 >= 0) {
+        s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
+        sum = *(s32*)(GetGlobalSettings() + 0x34) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x50) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x54) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x58) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x5C) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x60) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x64) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x38) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x3C) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x40) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x44) + sum;
+        sum = *(s32*)(GetGlobalSettings() + 0x48) + sum;
+        if (arg1 < sum) valid = 1;
+    }
+    u8* slot = valid ? *(u8**)(arg0 + 0xB0) + arg1 * 0x30 : NULL;
+    if (slot != NULL && *(s32*)(slot + 0x4) == 5) {
+        *(s32*)(slot + 0x4) = 0;
+        fn_80132BC0(arg0);
+        return 1;
+    }
+    return 0;
+}
+
+// 0x80138964
+// Returns the zone assigned to a slot (word at +8 of the 0x30-byte slot record), or -2 when the
+// slot index is out of range.
+s32 ZoneSlot_GetZone(u8* world, s32 slot) {
+    if (SlotInRange(slot)) {
+        return *(s32*)(*(u8**)(world + 0xB0) + slot * 0x30 + 0x8);
+    }
+    return -2;
+}
+
+// 0x80138A68
+// Resets the global vec3 to (0, 1, 0).
+void fn_80138A68(void) {
+    *(f32*)(lbl_803EA0C0 + 0x0) = 0.0f;
+    *(f32*)(lbl_803EA0C0 + 0x4) = 1.0f;
+    *(f32*)(lbl_803EA0C0 + 0x8) = 0.0f;
+}
+
+// 0x80138A88
+// Advances a path segment: when the interpolation factor is outside [a+0x18, 1], and the mask check passes,
+// normalises the direction vector (falling back to +Z if it is ~zero) and recomputes the position at the
+// segment's t. Always returns 1.
+s32 fn_80138A88(u8* a, u8* b) {
+    f32 t = *(f32*)(b + 0x18);
+    if (t > lbl_805FEF68 || !(*(f32*)(a + 0x18) >= t)) {
+        u32 bits = **(u32**)(a + 0x1C);
+        u32 mask = (bits >> 16) & 0xF;
+        *(u32*)(b + 0x48) = bits;
+        if (!(!(*(u32*)(b + 0x50) & ~mask) && (*(u32*)(b + 0x54) & mask))) {
+            return 1;
+        }
+        f32* v = *(f32**)(a + 0x20);
+        f32 dx = v[0] - lbl_805FEF6C;
+        f32 dy = v[1] - lbl_805FEF6C;
+        f32 dz = v[2] - lbl_805FEF6C;
+        if (dx <= lbl_805FEF70 && dx >= lbl_805FEF74 && dy <= lbl_805FEF70 && dy >= lbl_805FEF74 &&
+            dz <= lbl_805FEF70 && dz >= lbl_805FEF74) {
+            v[0] = lbl_805FEF6C;
+            v[1] = lbl_805FEF6C;
+            v[2] = lbl_805FEF68;
+        }
+        f32* v2 = *(f32**)(a + 0x20);
+        *(f32*)(b + 0xC) = v2[0];
+        *(f32*)(b + 0x10) = v2[1];
+        *(f32*)(b + 0x14) = v2[2];
+        f32 x0 = *(f32*)(a + 0x0);
+        f32 y0 = *(f32*)(a + 0x4);
+        f32 z0 = *(f32*)(a + 0x8);
+        f32 ex = *(f32*)(a + 0xC) - x0;
+        f32 ey = *(f32*)(a + 0x10) - y0;
+        f32 ez = *(f32*)(a + 0x14) - z0;
+        f32 s = *(f32*)(a + 0x18);
+        *(f32*)(b + 0x0) = x0 + ex * s;
+        *(f32*)(b + 0x4) = y0 + ey * s;
+        *(f32*)(b + 0x8) = z0 + ez * s;
+        *(f32*)(b + 0x18) = *(f32*)(a + 0x18);
+    }
+    return 1;
+}
+
+// 0x80138FB8
+// Copies the source point at arg0+0x20 into arg1 (nudging a near-zero vector to z = 1), then
+// computes arg1 = arg0 + t * (arg0.end - arg0.start) and copies the t value; always returns 1.
+s32 fn_80138FB8(u8* arg0, u8* arg1) {
+    if (*(f32*)(arg0 + 0x18) < *(f32*)(arg1 + 0x18)) {
+        u8* v = *(u8**)(arg0 + 0x20);
+        f32 dx;
+        f32 dy;
+        f32 dz;
+        f32 t;
+
+        if (*(f32*)(v + 0x0) <= 0.0001f && *(f32*)(v + 0x0) >= -0.0001f &&
+            *(f32*)(v + 0x4) <= 0.0001f && *(f32*)(v + 0x4) >= -0.0001f &&
+            *(f32*)(v + 0x8) <= 0.0001f && *(f32*)(v + 0x8) >= -0.0001f) {
+            *(f32*)(v + 0x8) = 1.0f;
+        }
+        v = *(u8**)(arg0 + 0x20);
+        *(f32*)(arg1 + 0xC) = *(f32*)(v + 0x0);
+        *(f32*)(arg1 + 0x10) = *(f32*)(v + 0x4);
+        *(f32*)(arg1 + 0x14) = *(f32*)(v + 0x8);
+
+        dx = *(f32*)(arg0 + 0xC) - *(f32*)(arg0 + 0x0);
+        dy = *(f32*)(arg0 + 0x10) - *(f32*)(arg0 + 0x4);
+        t = *(f32*)(arg0 + 0x18);
+        dz = *(f32*)(arg0 + 0x14) - *(f32*)(arg0 + 0x8);
+        *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0x0) + (dx * t);
+        *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x4) + (dy * t);
+        *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x8) + (dz * t);
+        *(f32*)(arg1 + 0x18) = *(f32*)(arg0 + 0x18);
+
+        if (arg1 != NULL) {
+            u8* a = *(u8**)(arg1 + 0x4C);
+            if (a != NULL) {
+                u8* c = *(u8**)(*(u8**)(a + 0x4C) + 0x1C);
+                if (*(s32*)(c + 0xC) > 0) {
+                    *(s32*)(arg1 + 0x48) = *(s32*)*(u8**)(arg0 + 0x1C);
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+// 0x80139140
+// Sweeps a 200-unit ray (start arg1, direction arg2) against the shape of every live world object
+// whose slot is inside the settings object-count range and whose record state is 6. Keeps the
+// nearest hit (fraction below 1.1) in arg3 and returns 1 when something was hit. arg0 and arg4
+// are not used by the asm; arg5 selects the second shape query.
+s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s32 arg5) {
+    u8 hit[0x50];
+    s32 found = 0;
+    f32 z = lbl_805FEF6C;
+    f32 dx = arg2[0];
+
+    *(f32*)(hit + 0x0) = z;
+    *(f32*)(hit + 0x4) = z;
+    *(f32*)(hit + 0x8) = z;
+    *(f32*)(hit + 0xC) = z;
+    *(f32*)(hit + 0x10) = z;
+    *(f32*)(hit + 0x14) = z;
+    *(f32*)(hit + 0x18) = lbl_805FEF78;
+
+    // Zero-length direction: nothing to sweep.
+    s32 zero = 0;
+    if (dx <= lbl_805FEF70 && dx >= lbl_805FEF74 &&
+        arg2[1] <= lbl_805FEF70 && arg2[1] >= lbl_805FEF74 &&
+        arg2[2] <= lbl_805FEF70 && arg2[2] >= lbl_805FEF74) {
+        zero = 1;
+    }
+    if (zero != 0) {
+        return 0;
+    }
+
+    for (s32 i = 0; i < lbl_805FB30C; i++) {
+        if (*(s32*)(*(u8**)(gWorldState + 0xD4) + i * 4) == 0) continue;
+        s32 inRange = 0;
+        if (i >= 0) {
+            s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
+            sum = *(s32*)(GetGlobalSettings() + 0x34) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x50) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x54) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x58) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x5C) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x60) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x64) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x38) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x3C) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x40) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x44) + sum;
+            sum = *(s32*)(GetGlobalSettings() + 0x48) + sum;
+            if (i < sum) inRange = 1;
+        }
+        s32 isSix = 0;
+        if (inRange != 0) {
+            isSix = *(s32*)(*(u8**)(gWorldState + 0xB0) + i * 0x30 + 0x4) == 6;
+        }
+        if (isSix == 0) continue;
+
+        u8* obj = *(u8**)(*(u8**)(gWorldState + 0xD4) + i * 4);
+        u8* shape = *(u8**)(*(u8**)(obj + 0x4C) + 0x1C);
+        if (shape == NULL) continue;
+
+        f32 ex = arg2[0] * lbl_805FEF7C;
+        f32 ey = arg2[1] * lbl_805FEF7C;
+        f32 ez = arg2[2] * lbl_805FEF7C;
+        f32 end[3];
+        end[0] = arg1[0] + ex;
+        end[1] = arg1[1] + ey;
+        end[2] = arg1[2] + ez;
+        if (arg5 != 0) {
+            fn_8016C2AC(shape, arg1, end, (void*)fn_80138FB8, hit);
+        } else {
+            fn_8016BB04(shape, arg1, end, (void*)fn_80138FB8, hit);
+        }
+        f32 frac = *(f32*)(hit + 0x18);
+        if (frac < lbl_805FEF78) {
+            found = 1;
+            if (arg3 != NULL) {
+                *(f32*)(arg3 + 0x0) = *(f32*)(hit + 0x0);
+                *(f32*)(arg3 + 0x4) = *(f32*)(hit + 0x4);
+                *(f32*)(arg3 + 0x8) = *(f32*)(hit + 0x8);
+                *(f32*)(arg3 + 0xC) = *(f32*)(hit + 0xC);
+                *(f32*)(arg3 + 0x10) = *(f32*)(hit + 0x10);
+                *(f32*)(arg3 + 0x14) = *(f32*)(hit + 0x14);
+                *(f32*)(arg3 + 0x18) = *(f32*)(hit + 0x18);
+                *(f32*)(arg3 + 0x18) = lbl_805FEF7C * *(f32*)(hit + 0x18);  // fraction -> distance
+                *(s32*)(arg3 + 0x48) = *(s32*)(hit + 0x48);
+            }
+        }
+    }
+    return found;
+}
+}
+
+// 0x801F5534
+extern "C" void WorldIdleTick(void) { lbl_805FB9D0 = 0; }

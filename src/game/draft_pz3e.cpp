@@ -7,11 +7,9 @@
 
 extern u8  gIdPool[];                   // id pool object
 extern u8  gWorldState[];               // 0x803E6D00 (first word points at the world data)
-extern u8  sRendDLs[];                  // 0x80401108 (display-list records, 0x94 bytes each)
-extern s32 gViewportIndex;              // 0x805FB4BC
-extern s32 gFrameBudget;                // 0x805FB4C8
+
 extern MEMAllocator lbl_803F2870;       // 0x803F2870 (heap allocator)
-extern const char lbl_80382048[];       // 0x80382048 ("UIRenderModule : attempt to set blend mode (%d) invalid ...")
+
 extern u8  lbl_8048A8B4[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
 extern u8  lbl_8051DAD0[];              // 0x8051DAD0 (audio state block)
 extern u8  lbl_8051E600[];              // 0x8051E600 (alarm object)
@@ -68,9 +66,7 @@ void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070
 void   fn_801F7240(u8* p, f32* v);                               // 0x801F7240
 void   fn_80147988(void* cb);                                    // 0x80147988
-void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
-s32    fn_8015BA30(void* p);                                     // 0x8015BA30
-void   fn_8014DE68(void);                                        // 0x8014DE68
+
 void   fn_80201F38(void);                                        // 0x80201F38 (callback)
 void   fn_80202CAC(void);                                        // 0x80202CAC (alarm callback)
 void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
@@ -204,35 +200,6 @@ u8* fn_80174524(u8* src) {
     *(s32*)(n + 0x10) = 0;
     *(s32*)(n + 0x1C) = 0;
     return n;
-}
-
-// 0x8019645C
-// UIRenderModule blend mode setter: checks the display-list budget, then writes the BP
-// register selecting blend mode 0..7; other modes log an error. Returns 0.
-s32 UIRenderModule_SetBlendMode(u8* self, u32 mode) {
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10CA > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
-    }
-    u32 val;
-    switch (mode) {
-    case 0: val = 0x41000100u; break;
-    case 1: val = 0x410004A0u; break;
-    case 2: val = 0x41000420u; break;
-    case 3: val = 0x41000920u; break;
-    case 4: val = 0x41000360u; break;
-    case 5: val = 0x410002A0u; break;
-    case 6: val = 0x41000420u; break;
-    case 7: val = 0x41000920u; break;
-    default:
-        fn_8018D2B8(lbl_80382048, mode);
-        return 0;
-    }
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE000FE0u;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = val;
-    return 0;
 }
 
 // 0x801B4C6C

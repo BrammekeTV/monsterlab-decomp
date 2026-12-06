@@ -14,12 +14,7 @@ u8*    GetGlobalSettings(void);                                 // 0x801D2BF8
 s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 s32    TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
-void   fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (debug log)
-void   UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debug log)
-u8*     fn_8019552C(u8* list, s32 index);                        // 0x8019552C (returns slot address)
-s32    fn_8019555C(u8* list);                                   // 0x8019555C (element count)
 
-void   UISlideshow_FixupVtables(u8* node);                                   // 0x801A1B2C
 void*  fn_801B7198(void* anim, s32 a);                          // 0x801B7198
 u8*    fn_801C6BCC(u8* key);                                    // 0x801C6BCC
 s32    fn_801C71EC(u8* key);                                    // 0x801C71EC
@@ -43,19 +38,7 @@ extern u8*  lbl_805FB914;          // 0x805FB914 (allocator object, first word =
 extern f32  lbl_805FFF50;          // 0x805FFF50
 extern f32  lbl_805FFF54;          // 0x805FFF54
 extern f32  lbl_805FFF58;          // 0x805FFF58
-extern u8   lbl_80382C78[];        // 0x80382C78
-extern u8   lbl_80382DA4[];        // 0x80382DA4
-extern u8   lbl_80382E2C[];        // 0x80382E2C
-extern u8   lbl_80382F1C[];        // 0x80382F1C
-extern u8   lbl_803830B4[];        // 0x803830B4
-extern u8   lbl_80383278[];        // 0x80383278
-extern u8   lbl_803832F4[];        // 0x803832F4
-extern u8   lbl_8038336C[];        // 0x8038336C
-extern u8   lbl_803833E0[];        // 0x803833E0
-extern u8   lbl_803835E8[];        // 0x803835E8
-extern u8   lbl_80383638[];        // 0x80383638
-extern u8   lbl_803836EC[];        // 0x803836EC
-extern u8   lbl_80383790[];        // 0x80383790
+
 }
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 
@@ -463,75 +446,6 @@ void fn_8015DF1C(void* unused, u8* out, const u8* in, s32 n, s32 fmt) {
         }
         p += 3;
     }
-}
-
-// 0x8019914C
-// UI screen fixup walker: points node's +0x138 at the static table for its kind (+0x60, 0..6;
-// kinds 2 and 3 also use the sub-kind at +0x13C), and recurses into child nodes. arg0 is unused.
-// Returns -2 for a null node, else 0.
-s32 UIScreen_FixupNode(s32 unused, u8* node) {
-    (void)unused;
-    if (node == NULL) return -2;
-    switch (*(u32*)(node + 0x60)) {
-    case 0:
-        *(u8**)(node + 0x138) = lbl_80382C78;
-        break;
-    case 1:
-        *(u8**)(node + 0x138) = lbl_80382DA4;
-        break;
-    case 2:
-        switch (*(s32*)(node + 0x13C)) {
-        case 0: *(u8**)(node + 0x138) = lbl_80382E2C; break;
-        case 1: *(u8**)(node + 0x138) = lbl_803830B4; break;
-        case 2: *(u8**)(node + 0x138) = lbl_80382F1C; break;
-        case 3: *(u8**)(node + 0x138) = lbl_803836EC; break;
-        case 4: UISlideshow_FixupVtables(node); break;
-        default: UIDebugLog("UIScreenSet - Fixup unknown UIGraphic type ...\n"); break;
-        }
-        break;
-    case 3: {
-        switch (*(s32*)(node + 0x13C)) {
-        case 0: *(u8**)(node + 0x138) = lbl_8038336C; break;
-        case 1: *(u8**)(node + 0x138) = lbl_803832F4; break;
-        case 2: *(u8**)(node + 0x138) = lbl_80383278; break;
-        default:
-            fn_8018D2B8("UIScreenSet - Fixup unknown UISlider type ...\n");
-            *(u8**)(node + 0x138) = lbl_803833E0;
-            break;
-        }
-        u8* list = *(u8**)(node + 0x15C);
-        for (s32 i = 0; i < fn_8019555C(list); i++) {
-            u8* child = *(u8**)fn_8019552C(list, i);
-            if (child != NULL) *(u8**)(child + 0x138) = lbl_80382E2C;
-        }
-        break;
-    }
-    case 4: {
-        *(u8**)(node + 0x138) = lbl_803835E8;
-        UIScreen_FixupNode(0, *(u8**)(node + 0x1B4));
-        u8* list = *(u8**)(node + 0x1BC);
-        for (s32 i = 0; i < fn_8019555C(list); i++) {
-            u8* child = *(u8**)fn_8019552C(list, i);
-            if (child != NULL) UIScreen_FixupNode(0, child);
-        }
-        break;
-    }
-    case 5:
-        *(u8**)(node + 0x138) = lbl_80383638;
-        UIScreen_FixupNode(0, *(u8**)(node + 0x190));
-        break;
-    case 6: {
-        *(u8**)(node + 0x138) = lbl_80383790;
-        for (u8* c = *(u8**)(node + 0x120); c != NULL; c = *(u8**)(c + 0x124)) UIScreen_FixupNode(0, c);
-        break;
-    }
-    default: {
-        char buf[0x100];
-        SysSprintf(buf, "Need a fixup for UIElement type %d.", *(u32*)(node + 0x60));
-        break;
-    }
-    }
-    return 0;
 }
 
 // 0x8019C71C

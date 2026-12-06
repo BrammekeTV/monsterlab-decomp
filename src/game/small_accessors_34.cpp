@@ -14,7 +14,7 @@ extern "C" void GameFlowSignal(s32, s32, s32);
 extern "C" void PlayExperimentSound(void*, u32, s32);
 extern "C" void StopExperimentSound(void*, u32);
 extern "C" void app_PlayMusic(u32, f32);
-extern f32 lbl_805FD788;
+
 extern f32 lbl_805FD934;
 extern f32 lbl_805FDAA0;
 extern f32 lbl_805FDB64;
@@ -24,11 +24,6 @@ extern f32 lbl_805FDF1C;
 extern f32 lbl_805FE238;
 extern f32 lbl_805FE598;
 extern void* gEventMgr;
-
-// 0x8007E0CC
-extern "C" void BrainToss_StartMusic(void) {
-    app_PlayMusic(0xA4308887, lbl_805FD788);
-}
 
 // 0x80087ADC
 extern "C" void fn_80087ADC(void) {

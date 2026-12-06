@@ -5,8 +5,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// C++ linkage globals and functions (defined in C++ translation units).
-extern "C++" void* gScreenSets;                  // 0x805FB654
 extern "C" void fn_802077B8(void* unused, s32 value);
 extern "C" void fn_802041B0(u8* p);
 extern "C++" u8* fn_80135380(u8* p, s32 del);
@@ -19,14 +17,9 @@ extern "C" {
 void  operator_delete(void* p);                  // 0x801D426C
 void  MemFreeSmall(void* p);                     // 0x801D4340
 void* IdPoolNext(void* pool);                    // 0x801E6EB0
-u32   StringHash(const char* s);                 // 0x801EB704
-char* fn_801D8ADC(char* s);                      // 0x801D8ADC
-void  TextureRelease(void* tex);                 // 0x80184028
+
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
 u8*   fn_800DE5E4(u8* p, s32 del);               // 0x800DE5E4
-void  UIFree(void* p);                      // 0x8018D4CC
-void* UIHashTree_Find(void* table, u32 hash);        // 0x8018E8D8
-void  fn_80169704(void* a, void* b);             // 0x80169704
 
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_8020415C(u8* a3);                       // 0x8020415C
@@ -45,7 +38,7 @@ extern u8  lbl_8035CF68[];                       // 0x8035CF68 (vtable)
 extern u8  lbl_803C4298[];                       // 0x803C4298
 extern u8  lbl_803E9FC8[];                       // 0x803E9FC8
 extern u8  lbl_803EA0B4[];                       // 0x803EA0B4 (three floats)
-extern u8  lbl_80382380[];                       // 0x80382380 (vtable)
+
 extern u8  lbl_804FDAA0[];                       // 0x804FDAA0
 extern u8  lbl_805FBB54[];                       // 0x805FBB54 (byte flag)
 extern u8  lbl_8038743C[];                       // 0x8038743C (string)
@@ -119,47 +112,6 @@ void fn_80135224(void) {
     __register_global_object(base + 0xB4, (void (*)(void*))fn_80135300, base + 0xA8);
 }
 
-// 0x8019AEAC
-// Looks up a child by name hash. For slots 0 and 1 it first scans the three gScreenSets
-// entries by name; otherwise (or on a miss) it looks in the table at arg0 + 0x18 + 4*slot.
-// Returns the found object's +0xCC sub-block, or NULL.
-void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2) {
-    u32 slot;
-    u8* found = NULL;
-    s32 hit = 0;
-
-    switch (arg2) {
-    case 0:
-        slot = 0;
-        break;
-    case 1:
-        slot = 1;
-        break;
-    default:
-        slot = 6;
-        break;
-    }
-    if (slot <= 1u) {
-        s32 i;
-        for (i = 0; i < 3; i++) {
-            u8* base = (u8*)gScreenSets;
-            u8* entry = *(u8**)(base + i * 4 + 0x14);
-            if (arg1 == StringHash((const char*)fn_801D8ADC((char*)(entry + 4)))) {
-                found = *(u8**)(base + i * 4 + 0x14);
-                hit = 1;
-                break;
-            }
-        }
-    }
-    if (!hit) {
-        found = (u8*)UIHashTree_Find(*(void**)(arg0 + slot * 4 + 0x18), arg1);
-    }
-    if (found != NULL) {
-        return found + 0xCC;
-    }
-    return NULL;
-}
-
 // 0x801AFBBC
 // Updates the transform block at arg0: copies the current position (+0x14..+0x1C) to +0x20..+0x28,
 // computes the new vector through CollisionShape_BuildWorldTransform, and scales the vector from the owner at +0x8 by
@@ -221,41 +173,6 @@ void fn_80204080(void) {
     fn_8032F1E8(r31 + 0x30, (void (*)(void))fn_8020415C, 0, 0xC0, 2);
     fn_8032F1E8(base + 0x20C08, (void (*)(void))fn_8020418C, 0, 0x114, 0x60);
     fn_8032F1E8(base + 0x27388, (void (*)(void))fn_802041B0, 0, 0x58, 0x60);
-}
-
-// 0x80197118
-// Deleting destructor: sets the vtable, frees the subobject at +0x8, then for each of the
-// +0x124 slots (from +0x24) releases the owned object at +0x30 - 4 and drops its refcount.
-// Frees arg0 when arg1 > 0. Returns arg0.
-void* UIRfFont_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0) {
-        u8* slot;
-        s32 i;
-
-        *(void**)arg0 = (void*)lbl_80382380;
-        UIFree(*(u8**)(arg0 + 0x8));
-        slot = arg0;
-        for (i = 0; i < *(s32*)(arg0 + 0x124); i++, slot += 4) {
-            u8* obj = *(u8**)(slot + 0x24);
-            u8* q = *(u8**)(obj + 0x30);
-            u8* var3 = (q != 0) ? q - 4 : 0;
-            if (var3 != 0) {
-                fn_80169704(var3, obj);
-                {
-                    u8* o2 = *(u8**)(slot + 0x24);
-                    s32 rc = *(s32*)(o2 + 0x24) - 1;
-                    *(s32*)(o2 + 0x24) = rc;
-                    if (rc == 0) {
-                        TextureRelease(o2);
-                    }
-                }
-            }
-        }
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x8020844C

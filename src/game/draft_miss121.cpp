@@ -7,14 +7,9 @@ extern "C" {
 BOOL   ZoneIsLoaded(void* world, s32 zone);             // 0x8012F408
 f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
 u64    fn_801425DC(u8* timer);                          // 0x801425DC (64-bit timer read)
-void   fn_8018D2B8(const char* fmt, ...);               // 0x8018D2B8 (debug log)
-u8*    fn_801B3308(void);                               // 0x801B3308
-void   PtrListAddUnique(u8* p, u8* q);                       // 0x801B3310
-void   fn_801B3378(u8* p, u8* key);                     // 0x801B3378
+
 void   fn_801C83AC(u8* mgr, u8* item);                  // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
-void*  fn_801D40E0(s32 n);                              // 0x801D40E0
-u8* fn_801F61AC(u8* arg0, s32 arg1);                       // 0x801F61AC
 
 extern u8   gWorldState[];                              // 0x803E6D00
 extern s32  lbl_805FB418;                               // 0x805FB418 (connection flags)
@@ -36,10 +31,6 @@ extern u8   lbl_805FB930;                               // timer-averaging flag
 extern f32  lbl_80600088;                               // 1000000.0f
 extern f32  lbl_80600090;                               // lower clamp
 extern f32  lbl_8060008C;                               // upper clamp (0.125f)
-
-extern f32  lbl_805FF87C;
-extern f32  lbl_805FF89C;
-extern const char lbl_80381318[];                       // ShowCursor log string
 
 }
 
@@ -70,38 +61,6 @@ s32 fn_801481FC(s32 idx) {
         return 0;
     }
     return (&lbl_80400FE0)[idx];
-}
-
-// 0x8018DBB8
-// Shows or hides the UI cursor; when shown, makes sure the cursor object exists
-// (at +0x78) and positions it.
-void UIEngine_ShowCursor(u8* p, s32 show) {
-    u8* cursor = *(u8**)(p + 0x7C);
-    if (cursor == NULL) {
-        fn_8018D2B8(lbl_80381318);
-        return;
-    }
-    u8* vt = *(u8**)(cursor + 0x138);
-    if (show != 0) {
-        ((void (*)(u8*, s32)) * (void**)(vt + 0x2C))(cursor, 2);
-        if (fn_801B3308() != NULL) {
-            if (*(u8**)(p + 0x78) == NULL) {
-                u8* obj = (u8*)fn_801D40E0(0xBC);
-                if (obj != NULL) {
-                    fn_801F61AC(obj, 0);
-                }
-                *(u8**)(p + 0x78) = obj;
-                *(f32*)(obj + 0xB0) = lbl_805FF87C;
-                *(f32*)(obj + 0xB4) = lbl_805FF89C;
-            }
-            PtrListAddUnique(fn_801B3308(), *(u8**)(p + 0x78));
-        }
-    } else {
-        ((void (*)(u8*, s32)) * (void**)(vt + 0x30))(cursor, 2);
-        if (fn_801B3308() != NULL) {
-            fn_801B3378(fn_801B3308(), *(u8**)(p + 0x78));
-        }
-    }
 }
 
 // 0x8019C9F4

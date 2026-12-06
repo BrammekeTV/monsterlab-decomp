@@ -47,11 +47,6 @@ void  UISetText(void* el, const char* text, s32 a);
 void* UIWidgetFindChild(void* widget, u32 hash);                       // 0x80199AEC
 BOOL  WorldLoadLevelZones(s32 level);                                  // 0x80126AB0
 
-void  fn_8001D4FC(u8* mgr);
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);
-s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
-
-u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
 void  fn_800974AC(u8* obj, s32 a);                                     // 0x800974AC
@@ -88,12 +83,10 @@ extern u8   gWorldState[];         // 0x803E6D00
 extern const char lbl_8036A5F0[];  // 0x8036A5F0 (string)
 extern const char lbl_805F8200[];  // 0x805F8200 (empty string)
 
-extern u8*  lbl_805FAF78;          // 0x805FAF78 (lightning manager)
-
 extern u8   lbl_805FB710[];        // 0x805FB710 (3-byte default key)
 extern u8*  lbl_805FB8D8;          // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
 extern void* lbl_805FBBAC;         // 0x805FBBAC
-extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+
 extern f32  lbl_80600020;          // 0x80600020 (0.0f)
 extern f32  lbl_805FDC48;          // 0x805FDC48 (0.16f)
 
@@ -364,78 +357,6 @@ u32 /*0x4D*/ GetExperimentTypeFromStation(u32 /*0x32*/ a0) {
         if (kTypes[i].hash == hash) return (u32)kTypes[i].type;
     }
     return (u32)-1;
-}
-
-// 0x8001BB90
-// Script callback LightningTowerShowMonster: for each of the 5 tower slots either shows the monster
-// (assigning the selected one) or, with a0 == 0, hides all of them; then triggers the "hanging" anim.
-void LightningTowerShowMonster(u32 /*0x06*/ a0) {
-    typedef u8* (*VFn)(u8*);
-    if (lbl_805FAF78 != NULL && *(u8**)lbl_805FAF78 != NULL) {
-        if (a0 != 0) {
-            for (s32 i = 0; i < 5; i++) {
-                u8* e = lbl_805FAF78 + i * 0x1A4;
-                s32 sel = -1;
-                if (*(s32*)(e + 0x1A0) > 0) {
-                    s32 idx = *(s32*)(e + 8 + 0x190);
-                    if (idx >= 0) {
-                        s32 v = *(s32*)(e + 8 + idx * 4);
-                        if (v >= 0) sel = **(s32**)(lbl_805FBBE0 + v * 4 + 0xA58);
-                    }
-                }
-                u8* cur = *(u8**)(*(u8**)lbl_805FAF78 + i * 4 + 0xC50);
-                u8* want = *(u8**)(lbl_805FAF78 + i * 4 + 0xC04);
-                if (sel != -1 && cur != want) {
-                    if (cur != NULL) fn_8004EDD0(cur, 1, 0);
-                    u8* vobj = *(u8**)(lbl_805FAF78 + i * 0x1A4 + 0x1A8);
-                    if ((*(VFn*)(*(u8**)vobj + 0xC))(vobj) != NULL) {
-                        u8* r = (*(VFn*)(*(u8**)vobj + 0xC))(vobj);
-                        *(u32*)(r + 8) = *(u32*)(r + 8) & 0xFFFFFFFDu;
-                    }
-                    u8* o = *(u8**)(vobj + 4);
-                    *(u32*)(o + 0x20) = *(u32*)(o + 0x20) & 0xFFFFFFFDu;
-                    o = *(u8**)(*(u8**)(lbl_805FAF78 + i * 0x1A4 + 0x1A8) + 4);
-                    *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x8000u;
-                } else if (sel == -1) {
-                    u8* mgr = lbl_805FAF78;
-                    u8* m = *(u8**)mgr;
-                    u8* cur2 = *(u8**)(m + i * 4 + 0xC50);
-                    u8* want2 = *(u8**)(mgr + i * 4 + 0xC04);
-                    if (cur2 != want2 && cur2 == NULL) {
-                        *(s32*)(mgr + i * 0x1A4 + 0x1A4) = 0;
-                        CharacterSetLimb(m, i, NULL);
-                        if (want2 != NULL) {
-                            u8* elem = (*(VFn*)(*(u8**)want2 + 0xCC))(want2);
-                            CharacterSetLimb(m, i, elem);
-                            u8* cur3 = *(u8**)(m + i * 4 + 0xC50);
-                            if (cur3 != NULL) fn_8004EDD0(cur3, 0, 1);
-                            if (lbl_805FAF78 != NULL && *(u8**)lbl_805FAF78 != NULL) {
-                                CharacterPlayLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            for (s32 i = 0; i < 5; i++) {
-                u8* cur = *(u8**)(*(u8**)lbl_805FAF78 + i * 4 + 0xC50);
-                if (cur != NULL) fn_8004EDD0(cur, 0, 1);
-                u8* vobj = *(u8**)(lbl_805FAF78 + i * 0x1A4 + 0x1A8);
-                if ((*(VFn*)(*(u8**)vobj + 0xC))(vobj) != NULL) {
-                    u8* r = (*(VFn*)(*(u8**)vobj + 0xC))(vobj);
-                    *(u32*)(r + 8) = *(u32*)(r + 8) | 2u;
-                }
-                u8* o = *(u8**)(vobj + 4);
-                *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 2u;
-                o = *(u8**)(*(u8**)(lbl_805FAF78 + i * 0x1A4 + 0x1A8) + 4);
-                *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x8000u;
-                fn_8001D4FC(lbl_805FAF78);
-            }
-        }
-    }
-    if (lbl_805FAF78 != NULL && *(u8**)lbl_805FAF78 != NULL) {
-        CharacterPlayLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
-    }
 }
 
 // 0x80099274

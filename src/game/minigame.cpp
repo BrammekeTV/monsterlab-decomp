@@ -4416,3 +4416,458 @@ void SetChallengeProjectorsForNIS(void) {
     SetupChallengeProjector(CharacterFind(0x1A01DC01), 0U, 0U);
 }
 }
+
+extern f32 lbl_805FD770;
+
+extern "C" {
+void StopExperimentSound(void* obj, u32 id);                // (see src/leaf/auto_03_80099AD8_text.cpp)
+}
+
+typedef void (*VoidSelfFn)(u8* self);
+
+typedef void (*VoidSelfIntFn)(u8* self, s32 a);
+
+extern "C" {
+void BrainToss_Init(u8* self);
+
+void BrainTossResetEntityPose(u8* self);
+
+void fn_8020B1D4(void* handle, s32 a);
+}
+
+extern u8 lbl_8035AFD0[];
+
+extern "C" {
+void ExperimentBase_Delete(u8* p, s32 a);
+
+s32 PtrListContains(u8* mgr, u8* key);
+
+u8* fn_801F7920(u8* p, s32 del);
+
+void  AimMinigame_Update(u8* g);                                 // 0x8007FE30
+
+void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
+
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
+
+void  BrainToss_UpdateGasSpouts(u8* obj, f32 dt);                              // 0x80081404
+
+void  fn_8008236C(u8* p, f32 dt);                                // 0x8008236C
+
+void  fn_801B6F34(u8* p);                                        // 0x801B6F34
+
+void  BrainToss_UpdateChunkSpawner(u8* arg0, f32 dt);                             // 0x80081674
+
+void  BrainToss_UpdateTurntable(u8* arg0, f32 dt);                             // 0x8007EB58
+
+extern f32  lbl_80346580[];       // 0x80346580
+
+extern f32  lbl_80346590[];       // 0x80346590
+
+extern f32  lbl_803465A0[];       // 0x803465A0
+
+extern s32  lbl_803465C0[];       // 0x803465C0
+
+extern s32  lbl_803465E0[];       // 0x803465E0
+
+extern f32  lbl_803465F0[];       // 0x803465F0
+}
+
+typedef void (*TickFn)(u8*, f32);
+
+typedef void (*DeleteFn)(u8*, s32);
+
+typedef f32  (*ScoreFn)(u8*);
+
+extern "C" void ExperimentBase_UpdateHints(u8*, f32);
+
+extern "C" void app_PlayMusic(u32, f32);
+
+extern f32 lbl_805FD788;
+
+extern u8 lbl_805FD790[];
+
+extern s32 gZoneResourceSize;
+
+extern "C" void UIEngine_LoadUIScreenSet(s32, u32);
+
+extern "C" void fn_800223EC(void);
+
+extern "C" void UIElement_PlayUIAnimAtRate(u32, u32, f32);
+
+extern f32 lbl_805FCCCC;
+
+extern "C" void StartRumble(s32, u32);
+
+extern "C" {
+void BrainToss_BroadcastEvent(u8* arg0, u32 arg1);  // 0x8007E354
+}
+
+// Calls virtual slot +0x14(obj, 1) under a scoped lock.
+static void LockedVCall14(u8* obj) {
+    ScopedLock l;
+    ScopedLockCtor(&l);
+    (*(void (**)(u8*, s32))(*(u8**)obj + 0x14))(obj, 1);
+    ScopedLockDtor(&l, -1);
+}
+
+extern "C" {
+// Handle of the voice SFX; created on first use (shared by BrainToss_ResetGame).
+static void EnsureVoiceHandle(void) {
+    if (lbl_805FBBAC == NULL) {
+        void* h = fn_801D40E0(1);
+        if (h != NULL) h = fn_80209814(h);
+        lbl_805FBBAC = h;
+    }
+}
+}
+
+// 0x80021DAC
+extern "C" s32 ChallengeTakeCountdownFlag(void) {
+    if (lbl_805FAF98 == 0) return 0;
+    lbl_805FAF98 = 0;
+    return 1;
+}
+
+// 0x80022D10
+extern "C" void ChallengeLoadUI(void) { UIEngine_LoadUIScreenSet(2, lbl_805FAF9C); }
+
+// 0x80022D1C
+extern "C" void ChallengePlayMusic(void) {
+    if (lbl_805FAFA0 == 0) return;
+    app_PlayMusic(lbl_805FAFA0, lbl_805FC8F4);
+}
+
+// 0x8002FCB4
+extern "C" void CatchMinigame_SendFinished(u8* a3) {
+    u8* o = *(u8**)(a3 + 0xF0C);
+    if (o != 0) *(s32*)(o + 0x3C) = 0;
+    fn_800223EC();
+}
+
+// 0x80030554
+extern "C" void CatchObject_PlayAnim(u8* a3, f32 f1) {
+    UIElement_PlayUIAnimAtRate(**(u32**)(a3 + 4), 0x4FD5A6A5u, f1);
+}
+
+// 0x80030B48
+extern "C" void CatchObject5_PlayAnim(u8* a3, f32 f1) {  // lint:ok CatchObject_PlayAnim is fn_80030554 in the asm
+    f32 v = *(f32*)(a3 + 0x34);
+    *(s32*)(a3 + 0x24) = 0;
+    *(f32*)(*(u8**)(a3 + 4) + 0x70) = v;
+    *(f32*)(a3 + 0x18) = lbl_805FCCCC;
+    CatchObject_PlayAnim(a3, f1);
+}
+
+extern "C" {
+// 0x8007D620
+// Teardown of the effect/animation object: clears the sub-object links, spawns or removes the
+// per-slot effects, then frees the object when del > 0. Returns p.
+u8* BrainToss_Delete(u8* p, s32 del) {
+    s32 i;
+    if (p == NULL) return p;
+    *(void**)(p + 0x4) = lbl_8035AFD0;
+    if (PtrListContains(fn_801B3308(), p + 0xC8)) {
+        fn_801B3378(fn_801B3308(), p + 0xC8);
+    }
+    if (*(void**)(p + 0x2A8) != NULL) {
+        u8* o = *(u8**)(p + 0x2A8);
+        (*(void (**)(void*, s32))(*(u8**)o + 0x8))(o, 1);
+    }
+    *(void**)(p + 0x2A8) = NULL;
+    {
+        u8* o = *(u8**)(p + 0x29C);
+        (*(void (**)(void*))(*(u8**)o + 0xC0))(o);
+        o = *(u8**)(p + 0x2A0);
+        (*(void (**)(void*))(*(u8**)o + 0xC0))(o);
+    }
+    for (i = 0; i < *(s32*)(p + 0x298); i++) {
+        BrainTossResetEntityPose(*(u8**)(p + 0x1F8 + i * 4));
+    }
+
+    *(f32*)(p + 0x324) = lbl_805FD770;
+    *(u8*)(p + 0x384) = 0;
+    for (i = 0; i < 6; i++) {
+        u8** slot = (u8**)(p + 0x36C + i * 4);
+        if ((*(u8*)(p + 0x384) >> i) & 1) {
+            u8* obj = *(u8**)(p + 0x354 + i * 4);
+            f32 pos[4];
+            pos[0] = *(f32*)(obj + 0x8);
+            pos[1] = *(f32*)(obj + 0xC);
+            pos[2] = *(f32*)(obj + 0x10);
+            pos[3] = lbl_805FD770;
+            SpawnEffectAt(lbl_8047C760, 0xFDB35BFEu, pos, slot);
+            EnsureVoiceHandle();
+            PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
+        } else if (*slot != NULL) {
+            fn_801C849C(lbl_8047C760, *slot);
+            *slot = NULL;
+        }
+    }
+
+    fn_801B3378(fn_801B3308(), p + 0xC8);
+    EnsureVoiceHandle();
+    fn_8020B1D4(lbl_805FBBAC, 0);
+    fn_801F7920(p + 0xC8, -1);
+    ExperimentBase_Delete(p, 0);
+    if (del > 0) operator_delete(p);
+    return p;
+}
+}
+
+// 0x8007DD0C
+// Returns the address of record [index] (0x20 bytes each) of the table at +0x28, where index is a4; 0 when the
+// index is negative or not below the count at +0x24.
+extern "C" u32 fn_8007DD0C(u8* a3, s32 a4) {
+    if (a4 >= 0 && a4 < *(s32*)(a3 + 0x24)) {
+        return (u32)(*(u8**)(a3 + 0x28) + a4 * 0x20);
+    }
+    return 0;
+}
+
+extern "C" {
+// 0x8007DD38
+// Searches the table at +0x28 (count at +0x24, 0x20-byte entries) for the u32 key arg1.
+// Returns the entry index, or -1 when not found.
+s32 fn_8007DD38(u8* arg0, u32 arg1) {
+    u32 count = *(u32*)(arg0 + 0x24);
+    u8* table = *(u8**)(arg0 + 0x28);
+    u32 i;
+
+    for (i = 0; i < count; i++) {
+        if (arg1 == *(u32*)(table + i * 0x20)) {
+            return (s32)i;
+        }
+    }
+    return -1;
+}
+
+// 0x8007DD7C
+// Length of a 3-component vector; returns the constant lbl_805FD770 for non-positive squared length.
+f32 Vec3LengthSafe(f32* v) {
+    f32 sum = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    if (sum <= lbl_805FD770) return lbl_805FD770;
+    return sqrtf(sum);
+}
+}
+
+// 0x8007E0B8
+extern "C" u8* fn_8007E0B8(u8* a3, s32 a4) { return *(u8**)a3 + a4 * gZoneResourceSize; }
+
+// 0x8007E0CC
+extern "C" void BrainToss_StartMusic(void) {
+    app_PlayMusic(0xA4308887, lbl_805FD788);
+}
+
+// 0x8007E340
+extern "C" void BrainToss_UpdateHints(u8* a3, f32 f1) {
+    ExperimentBase_UpdateHints(a3, f1);
+}
+
+// The next three start the same routine with a constant hash.
+// 0x8007E348
+extern "C" void fn_8007E348(u8* a3) { BrainToss_BroadcastEvent(a3, 0x437B3D65u); }
+
+extern "C" {
+// 0x8007E354
+// Broadcasts event arg1 to the sub-objects of arg0: the objects at +0x1F4, +0x29C and +0x2A0
+// and the +0x298 entries at +0x1F8. Each is first poked through vtable slot 0x14 under a lock;
+// the +0x2A0 object also has bit 1 cleared (on itself and its +0x4 record) if it was not set.
+void BrainToss_BroadcastEvent(u8* arg0, u32 arg1) {
+    typedef u8* (*VGet)(u8*);
+    u8* o = *(u8**)(arg0 + 0x1F4);
+    if (o != NULL) {
+        LockedVCall14(o);
+        EventSend(gEventMgr, *(u8**)(arg0 + 0x1F4), NULL, arg1, 0, 0, 1, 0);
+    }
+    o = *(u8**)(arg0 + 0x29C);
+    if (o != NULL) {
+        LockedVCall14(o);
+        EventSend(gEventMgr, *(u8**)(arg0 + 0x29C), NULL, arg1, 0, 0, 1, 0);
+    }
+    o = *(u8**)(arg0 + 0x2A0);
+    if (o != NULL) {
+        u32 bit1 = (*(u32*)(*(u8**)(o + 0x4) + 0x20) >> 1) & 1;
+        LockedVCall14(o);
+        if (bit1 == 0) {
+            u8* p = *(u8**)(arg0 + 0x2A0);
+            if ((*(VGet*)(*(u8**)p + 0xC))(p) != NULL) {
+                u8* q = (*(VGet*)(*(u8**)p + 0xC))(p);
+                *(u32*)(q + 0x8) &= ~2u;
+            }
+            *(u32*)(*(u8**)(p + 0x4) + 0x20) &= ~2u;
+        }
+        EventSend(gEventMgr, *(u8**)(arg0 + 0x2A0), NULL, arg1, 0, 0, 1, 0);
+    }
+    for (s32 i = 0; i < *(s32*)(arg0 + 0x298); i++) {
+        o = *(u8**)(arg0 + 0x1F8 + i * 4);
+        if (o != NULL) {
+            LockedVCall14(o);
+            EventSend(gEventMgr, *(u8**)(arg0 + 0x1F8 + i * 4), NULL, arg1, 0, 0, 1, 0);
+        }
+    }
+}
+
+// 0x8007E57C
+// Per-frame update: counts the timer down, advances the meter, signals win/lose, ticks the
+// sub-objects and the slot spawner, then the aim minigame.
+void BrainToss_UpdateGame(u8* arg0, f32 dt) {
+    *(f32*)(arg0 + 0x324) = *(f32*)(arg0 + 0x324) - dt;
+    f32 rate = dt * lbl_80346590[RaySceneTest(arg0)];
+    f32 meter = *(f32*)(arg0 + 0x32C) + rate;
+    *(f32*)(arg0 + 0x32C) = meter;
+    if (meter > 5.0f) {
+        fn_800712B4();
+        *(f32*)(arg0 + 0x32C) = 0.0f;
+    }
+    f32 v = *(f32*)(arg0 + 0x328) - rate;
+    f32 clamped;
+    if (v < 0.0f) clamped = 0.0f;
+    else if (v > 100.0f) clamped = 100.0f;
+    else clamped = v;
+    *(f32*)(arg0 + 0x328) = clamped;
+    f32 score = (*(ScoreFn*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
+    fn_80070FAC(arg0, score / 100.0f);
+    if (score <= lbl_803465A0[RaySceneTest(NULL)]) {
+        GameFlowSignal(0x117741C3, 0, 0);
+        return;
+    }
+    if (*(f32*)(arg0 + 0x324) <= 0.0f) {
+        if (score >= lbl_80346580[RaySceneTest(NULL)]) {
+            GameFlowSignal((s32)0xC608C842u, 0, 0);
+            return;
+        }
+        GameFlowSignal(0x117741C3, 0, 0);
+        return;
+    }
+    u8* o = *(u8**)(arg0 + 0x2A8);
+    if (o != NULL) {
+        (*(TickFn*)(*(u8**)o + 0xC))(o, dt);
+        o = *(u8**)(arg0 + 0x2A8);
+        if (*(f32*)(o + 0xC) < 0.0f) {
+            if (o != NULL) (*(DeleteFn*)(*(u8**)o + 0x8))(o, 1);
+            *(void**)(arg0 + 0x2A8) = NULL;
+        }
+    }
+    BrainToss_UpdateGasSpouts(arg0, dt);
+    BrainToss_UpdateChunkSpawner(arg0, dt);
+    f32 t = *(f32*)(arg0 + 0x324);
+    ExperimentHudSetCountdown(arg0, (s32)t, t <= 10.0f);
+    BrainToss_UpdateTurntable(arg0, dt);
+    fn_801B6F34(*(u8**)(arg0 + 0x29C));
+    u8* slot = arg0;
+    for (s32 i = 0; i < *(s32*)(arg0 + 0x298); i++) {
+        fn_8008236C(*(u8**)(slot + 0x1F8), dt);
+        slot += 4;
+    }
+    s32 limit = lbl_803465E0[RaySceneTest(NULL)];
+    f32 interval = lbl_803465F0[RaySceneTest(NULL)];
+    if (*(s32*)(arg0 + 0x2AC) < limit) {
+        f32 acc = *(f32*)(arg0 + 0x350) + dt;
+        *(f32*)(arg0 + 0x350) = acc;
+        if (acc > interval) {
+            s32 next = *(s32*)(arg0 + 0x2AC) + 1;
+            s32 cap = lbl_803465C0[RaySceneTest(NULL)];
+            if (next < cap) cap = next;
+            *(s32*)(arg0 + 0x2AC) = cap;
+            *(f32*)(arg0 + 0x350) = 0.0f;
+        }
+    }
+    AimMinigame_Update(arg0);
+}
+
+// 0x8007E880
+// Clears the two experiment fields in the sub-object at +0x1f4; if the sound flag at +0x394 was set,
+// clears it and stops the experiment sound.
+void fn_8007E880(u8* p) {
+    u8* sub = *(u8**)(p + 0x1f4);
+    *(s32*)(sub + 0x264) = 0;
+    *(s32*)(sub + 0x268) = -1;
+    if (*(u8*)(p + 0x394) == 0) return;
+    *(u8*)(p + 0x394) = 0;
+    StopExperimentSound(*(void**)(p + 0x1f4), 0x8BF23844u);
+}
+
+// 0x8007E8B8
+// Stops rumble on the channel stored in the global block lbl_803C4298 (+0x38) if it is rumbling.
+void fn_8007E8B8(void) {
+    if (IsRumbling(*(s32*)(lbl_803C4298 + 0x38)) != 0) {
+        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+    }
+}
+}
+
+// Wrappers.
+// 0x8007E8FC
+extern "C" void fn_8007E8FC(u8* a3) {
+    if (a3[0x320] == 0) return;
+    StartRumble(*(s32*)(lbl_803C4298 + 0x38), 0);
+}
+
+// 0x8007E920
+extern "C" void fn_8007E920(u8* a3) { BrainToss_BroadcastEvent(a3, 0xC608C842u); }
+
+// The same code at two addresses: scale the aim value at +0xA8, then update the aim minigame.
+// 0x8007E92C
+extern "C" void fn_8007E92C(u8* a3) {
+    *(f32*)(a3 + 0xA8) = *(f32*)(a3 + 0xA8) * *(f32*)lbl_805FD790;
+    AimMinigame_Update(a3);
+}
+
+// 0x8007E944
+extern "C" void fn_8007E944(u8* a3) { BrainToss_BroadcastEvent(a3, 0x117741C3u); }
+
+// 0x8007E950
+extern "C" void fn_8007E950(u8* a3) {
+    *(f32*)(a3 + 0xA8) = *(f32*)(a3 + 0xA8) * *(f32*)lbl_805FD790;
+    AimMinigame_Update(a3);
+}
+
+extern "C" {
+// 0x8007E968
+// Tears down the per-frame effect/sound state: clears the two sub-objects, spawns or
+// releases the effects for the six slots by the bit mask at +0x384, then resets the timers.
+void BrainToss_ResetGame(u8* arg0) {
+    BrainToss_BroadcastEvent(arg0, 0x6CCBDF09u);
+
+    u8* o = *(u8**)(arg0 + 0x2A8);
+    if (o != NULL) (*(VoidSelfIntFn*)(*(u8**)o + 8))(o, 1);
+    *(u8**)(arg0 + 0x2A8) = NULL;
+
+    u8* o29C = *(u8**)(arg0 + 0x29C);
+    (*(VoidSelfFn*)(*(u8**)o29C + 0xC0))(o29C);
+    u8* o2A0 = *(u8**)(arg0 + 0x2A0);
+    (*(VoidSelfFn*)(*(u8**)o2A0 + 0xC0))(o2A0);
+
+    s32 count = *(s32*)(arg0 + 0x298);
+    for (s32 k = 0; k < count; k++) {
+        BrainTossResetEntityPose(*(u8**)(arg0 + 4 * k + 0x1F8));
+    }
+
+    f32 f31 = lbl_805FD770;
+    *(u8*)(arg0 + 0x384) = 0;
+    *(f32*)(arg0 + 0x324) = f31;
+
+    for (s32 i = 0; i < 6; i++) {
+        u8 mask = *(u8*)(arg0 + 0x384);
+        if ((mask >> i) & 1) {
+            u8* rec = *(u8**)(arg0 + 4 * i + 0x354);
+            f32 pos[4] = {*(f32*)(rec + 0x8), *(f32*)(rec + 0xC), *(f32*)(rec + 0x10), f31};
+            SpawnEffectAt(lbl_8047C760, 0xFDB35BFEu, pos, (u8**)(arg0 + 0x36C + 4 * i));
+            EnsureVoiceHandle();
+            PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
+        } else {
+            u8* item = *(u8**)(arg0 + 0x36C + 4 * i);
+            if (item != NULL) {
+                fn_801C849C(lbl_8047C760, item);
+                *(u8**)(arg0 + 0x36C + 4 * i) = NULL;
+            }
+        }
+    }
+
+    fn_801B3378(fn_801B3308(), arg0 + 0xC8);
+    EnsureVoiceHandle();
+    fn_8020B1D4(lbl_805FBBAC, 0);
+    BrainToss_Init(arg0);
+}
+}

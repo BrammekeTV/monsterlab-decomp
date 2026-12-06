@@ -13,29 +13,14 @@ extern "C" u8* fn_800C52F0(u8* p, s32 del);  // 0x800C52F0 (C++ linkage in small
 extern "C" {
 
 extern u8 lbl_80347440[];
-extern u8 lbl_80381370[];
 
-void StopExperimentSound(void* obj, u32 id);                // (see src/leaf/auto_03_80099AD8_text.cpp)
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);            // 0x8000C7F4
 
 u32 fn_800C2618(u8* a3, s32 a4);                            // 0x800C2618
 u8* fn_800C2028(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
 void operator_delete(void* p);                              // 0x801D426C
 
-void GameLogDebug(const char* fmt, ...);                     // 0x8018D1FC
 u8* fn_800CD7D8(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
-
-// 0x8007E880
-// Clears the two experiment fields in the sub-object at +0x1f4; if the sound flag at +0x394 was set,
-// clears it and stops the experiment sound.
-void fn_8007E880(u8* p) {
-    u8* sub = *(u8**)(p + 0x1f4);
-    *(s32*)(sub + 0x264) = 0;
-    *(s32*)(sub + 0x268) = -1;
-    if (*(u8*)(p + 0x394) == 0) return;
-    *(u8*)(p + 0x394) = 0;
-    StopExperimentSound(*(void**)(p + 0x1f4), 0x8BF23844u);
-}
 
 // 0x80087EB8
 // Adds dt to the timer at +0x8c; when it reaches lbl_805FD934, signals the game flow.
@@ -92,16 +77,6 @@ s32 fn_800CD788(u8* p, u8* q) {
     s32 limit = *(s32*)(q + 0x8) - 1;
     if (limit < *(s32*)(lbl_80347440 + idx * 4)) return (s32)(intptr_t)fn_800CD7D8(p, q, limit); // lint:ok (returns a pointer in the original)
     return ((s32(*)(u8*, u8*, s32))(*(void**)(*(u8**)(p + 0xc) + 0x18)))(p, q, limit);
-}
-
-// 0x8018D4EC
-// Stores the entry at index idx (obj+0x88 + idx*4) into obj+0x84; if non-null, prints its s32 value
-// with the format string lbl_80381370.
-void UIEngine_LogActivateScreen(u8* obj, s32 idx) {
-    u8* node = *(u8**)(obj + idx * 4 + 0x88);
-    if (node == NULL) return;
-    *(u8**)(obj + 0x84) = node;
-    GameLogDebug((const char*)lbl_80381370, *(s32*)node, idx);
 }
 
 }  // extern "C"

@@ -2,21 +2,18 @@
 // small wrappers. The globals keep their lbl_ names.
 #include "types.h"
 
-extern "C" void StartRumble(s32, u32);
 extern "C" void fn_8010FA48(void);
-extern "C" void* FontDrawString(u8*, u8*, u32, u32, u32, u32);
-extern "C" void TextureSlot_Release(void*);
+
 extern "C" s32 fn_8019555C(u8*);
 extern "C" void fn_801EFC9C(u8*, s32, char*);
 extern "C" void fn_800A53B8(u8*, u8*);
-extern "C" void fn_801EC8C4(u8*, u32, u32);
-extern "C" void fn_801ECFA0(u8*, s32);
+
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 extern "C" void* VideoGetFrameBuffer(u8*, int);
 extern "C" void fn_8000B924(u8*, s32, s32);
 extern "C" void fn_80142898(u8*);
 extern "C" void fn_80148228(void);
-extern "C" s32 fn_8021FB28(void);
+
 extern f32 lbl_805FD5D8;
 extern f32 lbl_805FD5F0;
 extern f32 lbl_805F996C;
@@ -78,18 +75,6 @@ extern "C" void fn_801483CC(u8* a3) {
     *(void**)a3 = lbl_80376138;
 }
 
-// 0x8021FA50
-extern "C" void fn_8021FA50(u8* a3) {
-    *(s32*)a3 = 0;
-    *(s32*)(a3 + 4) = 0;
-    *(s32*)(a3 + 8) = 0;
-    *(s32*)(a3 + 12) = 0;
-    *(s32*)(a3 + 16) = 0;
-    *(void**)(a3 + 20) = (void*)fn_8021FB28;
-    *(s32*)(a3 + 24) = 0;
-    a3[28] = 0;
-}
-
 // 0x800DE5B4
 extern "C" void fn_800DE5B4(u8* a3) {
     *(void**)(a3 + 16) = lbl_8035FDE0;
@@ -121,13 +106,6 @@ extern "C" void StringTableInit(u8* a3, s32 a4, u8* a5) {
     fn_801EFC9C(a3, a4, (char*)a5);
 }
 
-// Wrappers.
-// 0x8007E8FC
-extern "C" void fn_8007E8FC(u8* a3) {
-    if (a3[0x320] == 0) return;
-    StartRumble(*(s32*)(lbl_803C4298 + 0x38), 0);
-}
-
 // 0x8012AAD8
 extern "C" void fn_8012AAD8(void*) {
     if (lbl_805FB2F3 != 0) return;
@@ -154,37 +132,11 @@ extern "C" u8* fn_801E6570(s32 a3, s32 a4, s32 a5) {
     return lbl_804CD0C8;
 }
 
-// 0x80196FB0
-extern "C" void* UIReapFont_DrawString(u8* a3, u8* a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {  // lint:ok FontDrawString is fn_801BA930 in the asm
-    return FontDrawString(*(u8**)(a3 + 8), a4, a6, a7, a8, a9);
-}
-
-// 0x801970A4
-extern "C" void UIReapFont_Release(u8* a3) { TextureSlot_Release(*(void**)(a3 + 8)); }  // lint:ok TextureSlot_Release is fn_801BA68C in the asm
-
 // 0x8019AD6C
 extern "C" s32 UITextureList_GetCount(u8* a3) {
     u8* l = *(u8**)(a3 + 4);
     if (l == 0) return 0;
     return fn_8019555C(l);
-}
-
-// 0x8019AE94
-extern "C" s32 UISoundList_GetCount(u8* a3) {
-    u8* l = *(u8**)(a3 + 4);
-    if (l == 0) return 0;
-    return fn_8019555C(l);
-}
-
-// 0x800980C8
-extern "C" void fn_800980C8(u8* a3, s32 a4) {
-    u8* o = *(u8**)(a3 + 0x264);
-    s32 v = *(s32*)(a3 + 0x268);
-    if (a4 == 0) {
-        fn_801ECFA0(o + 0x94, v);
-        return;
-    }
-    fn_801EC8C4(o + 0x94, v, 0xC32268C3u);
 }
 
 // 0x801EB310

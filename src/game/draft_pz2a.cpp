@@ -2,26 +2,15 @@
 // stream/buffer cursor helpers and object reset/free helpers.
 #include "types.h"
 
-// Globals owned by other files (C++ linkage, as in the files that define them).
-extern "C++" void* gScreenSets;     // 0x805FB654
-extern void* lbl_805FB670;          // 0x805FB670
 extern void* lbl_805FBA18;          // 0x805FBA18 (callback pointer)
 extern u8 lbl_803864E0[];           // 0x803864E0 (table, stored as an object's first word)
 extern const char lbl_80383820[];   // 0x80383820 (debug string)
 extern f32 lbl_80600290;            // 0x80600290 (float default)
 extern f32 lbl_805FFB68;            // 0x805FFB68 (float zero)
 
-// C++ linkage, as in src/engine/small_8019.cpp where it is defined.
-BOOL UIInput_Pressed(void* obj, u32 mask);  // 0x801982A8
-
 extern "C" {
 void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
-void*   ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
-u8*     fn_80198E20(u8* set);                                   // 0x80198E20 (leaf declares s32; returns a pointer)
-void    UIWidgetWalkTree(void* obj, void* cb, void* arg);            // 0x8019BFF8
-s32 UIElement_PickCallback(u8* self, u8** best);                                      // 0x80199828 (callback; signature unknown)
-s32 UIElement_IsPickable(u8* self);                                      // 0x8019CCAC
-void    UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
+
 s32     fn_8019555C(u8* list);                                  // 0x8019555C (leaf)
 u8*      fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf)
 f32     fn_801AA728(u8* entry);                                 // 0x801AA728 (leaf)
@@ -38,34 +27,6 @@ typedef void (*VoidFn)(void);
 typedef u8* (*GetObjFn)(u8* obj);
 
 extern "C" {
-
-// 0x80199738
-// Starts the screen-set transition animation on arg0 when both screen sets are ready and
-// the current screen differs from the pending one.
-void UIScreen_StartTransition(u8* arg0) {
-    if (*(s32*)((u8*)gScreenSets + 0x70) != 0) return;
-    if (!(*(s32*)(arg0 + 0x64) & 2)) return;
-    u8* other = *(u8**)((u8*)gScreenSets + 0x7C);
-    if (other == NULL) return;
-    if (!(*(s32*)(other + 0x64) & 2)) return;
-    UIWidgetWalkTree(arg0, (void*)UIElement_PickCallback, (u8*)gScreenSets + 0x70);
-    if (*(s32*)((u8*)gScreenSets + 0x70) == 0) return;
-
-    if (UIElement_IsPickable(*(u8**)((u8*)gScreenSets + 0x70)) == 0) {
-        s32 pending = *(s32*)(*(u8**)((u8*)gScreenSets + 0x70) + 0xBC);
-        if (pending == 0) return;
-        u8* cur = fn_80198E20((u8*)ScreenSetsCurrent(gScreenSets));
-        if (*(s32*)(cur + 0x144) == pending) return;
-    }
-
-    if (UIInput_Pressed(lbl_805FB670, 0x40) == 0) return;
-    u8* el = *(u8**)((u8*)gScreenSets + 0x70);
-    if (*(s32*)(el + 0x64) & 1) {
-        UIPlayAnim(el, 0x43D82AB2U);
-    } else {
-        UIPlayAnim(el, 0x045B4317U);
-    }
-}
 
 // 0x801AA85C
 // Stores the track's value and source pointer; when the flag byte at +0x1C is set, copies

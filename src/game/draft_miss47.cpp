@@ -13,7 +13,7 @@ extern "C" {
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // 0x801D6814
 void*  CharacterFind(s32 id);                                       // 0x800E876C
 void*  EventPost(s32 id, void* sender);                             // 0x801F3918
-u8*    GetGlobalSettings(void);                                     // 0x801D2BF8
+
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b); // 0x80209ABC
 void*  ScreenSetFindElement(void* set, u32 hash);                   // 0x80198F18
@@ -31,7 +31,7 @@ void   CharacterResolveLimbHandle(u8* p, s32 idx);
 u8*    fn_8004EDD0(u8* obj, s32 flag, s32 a2);
 void*  LimbCreateSlot(void* id, void* part);
 void   fn_80116EF0(u8* p, s32 a);
-void   fn_80132BC0(u8* self);                                       // 0x80132BC0
+
 BOOL   fn_80142358(void);
 void   FriendList_RefreshSlots(void);                                           // 0x8013AFF0
 void   fn_80150148(void);
@@ -291,65 +291,6 @@ void fn_80121C90(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
     } else if (((*(u32*)(arg0 + 0x64) >> 27) & 0xF) != 0) {
         TriggerDoAction(arg0 + 0x64, arg1, NULL);
     }
-}
-
-// 0x80138250
-// Slot start: if slot is a valid index into the world's 0x30-byte slot table (size is the sum of
-// the settings counts) and its state (+4) is 0, sets it to 5 and refreshes. Returns 1 if changed.
-s32 ZoneSlot_Acquire(u8* arg0, s32 arg1) {
-    s32 valid = 0;
-    if (arg1 >= 0) {
-        s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
-        sum = *(s32*)(GetGlobalSettings() + 0x34) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x50) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x54) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x58) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x5C) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x60) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x64) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x38) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x3C) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x40) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x44) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x48) + sum;
-        if (arg1 < sum) valid = 1;
-    }
-    u8* slot = valid ? *(u8**)(arg0 + 0xB0) + arg1 * 0x30 : NULL;
-    if (slot != NULL && *(s32*)(slot + 0x4) == 0) {
-        *(s32*)(slot + 0x4) = 5;
-        fn_80132BC0(arg0);
-        return 1;
-    }
-    return 0;
-}
-
-// 0x80138380
-// Inverse of ZoneSlot_Acquire: if the slot's state (+4) is 5, resets it to 0 and refreshes. Returns 1 if changed.
-s32 ZoneSlot_Release(u8* arg0, s32 arg1) {
-    s32 valid = 0;
-    if (arg1 >= 0) {
-        s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
-        sum = *(s32*)(GetGlobalSettings() + 0x34) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x50) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x54) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x58) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x5C) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x60) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x64) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x38) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x3C) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x40) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x44) + sum;
-        sum = *(s32*)(GetGlobalSettings() + 0x48) + sum;
-        if (arg1 < sum) valid = 1;
-    }
-    u8* slot = valid ? *(u8**)(arg0 + 0xB0) + arg1 * 0x30 : NULL;
-    if (slot != NULL && *(s32*)(slot + 0x4) == 5) {
-        *(s32*)(slot + 0x4) = 0;
-        fn_80132BC0(arg0);
-        return 1;
-    }
-    return 0;
 }
 
 // 0x8013A780

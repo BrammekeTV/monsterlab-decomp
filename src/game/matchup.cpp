@@ -1717,3 +1717,6 @@ extern "C" void fn_8013EADC(s32 a3) {
     }
     UIGroup_EnableHitTest(0x0A38E5BD);
 }
+
+// 0x8013F38C
+extern "C" void* AlertGetScreenSets(void) { return gScreenSets; }

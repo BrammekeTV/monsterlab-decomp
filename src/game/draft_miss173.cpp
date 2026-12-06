@@ -28,12 +28,6 @@ s32   RaySceneTest(void* ray);                                        // 0x80070
 void* SpawnHelper(void* owner, s32 arg);                              // 0x8000C478
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
-void  fn_8014DE68(void);                                              // 0x8014DE68
-void  fn_8014E3EC(s32 n);                                             // 0x8014E3EC
-void   fn_80151644(s32 a, s32 b, u8* quad);                            // 0x80151644
-void  fn_80155724(u8* m);                                             // 0x80155724
-s32   fn_8015BA30(void* p);                                           // 0x8015BA30
-
 u8*    fn_8019552C(u8* list, s32 index);                               // 0x8019552C
 s32   fn_8019555C(u8* list);                                          // 0x8019555C
 s32   fn_801AA730(u8* dst, u8* src);                                  // 0x801AA730
@@ -56,9 +50,7 @@ f64   fn_8033F1F4(f64 x);                                             // 0x8033F
 
 extern u8  gGame[];                 // 0x803B53A0
 extern u8  gWorldState[];           // 0x803E6D00
-extern u8  lbl_80348950[];          // 0x80348950 (0x20-byte records, u32 at +0)
-extern u8  lbl_80348A10[];          // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 lbl_80348AD0;            // 0x80348AD0
+
 extern f32 lbl_80346670[];          // 0x80346670
 
 extern f32 lbl_80346680[];          // 0x80346680
@@ -66,16 +58,8 @@ extern s32 lbl_80346690[];          // 0x80346690
 extern f32 lbl_803466C0[];          // 0x803466C0
 extern f32 lbl_803466D0[];          // 0x803466D0
 
-extern s32 lbl_8040ADF0[8];         // 0x8040ADF0
-extern s32 lbl_8040AE10[8];         // 0x8040AE10
-
 extern u8  lbl_8048A8B4[];          // 0x8048A8B4 (archive handle table)
 extern u8  lbl_8048A8E0[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
-extern s32 lbl_805FB4B0;            // 0x805FB4B0
-extern s32 lbl_805FB4C4;            // 0x805FB4C4 (display-list capacity)
-extern s32 lbl_805FB4CC;            // 0x805FB4CC
-extern u8* lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
-extern u8  lbl_805FB50C;            // 0x805FB50C (GX shadow flags byte)
 
 extern u8  lbl_805FB8C8[];          // 0x805FB8C8 (zlib stream-active flag byte)
 extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes)
@@ -83,27 +67,9 @@ extern f32 lbl_80600020;            // 0x80600020 (0.0f)
 }
 
 extern "C++" u8  gIgcMode;          // 0x805FAF64
-extern "C++" s32 gViewportIndex;    // 0x805FB4BC
-extern "C++" s32 gViewportCount;    // 0x805FB4C0
-extern "C++" s32 gFrameBudget;      // 0x805FB4C8
-extern "C++" u8  sRendDLs[];        // 0x80401108 (display-list records, 0x94 bytes each)
 
 // Locator hash of the head's walk-path locator (name not resolved by tools/hashes.py).
 static const u32 kLocatorHeadPath = 0xAAE1A370u;
-
-// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
-static void GxBpWrite(u32 value) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = value;
-}
-
-// One XF/CP load (opcode 0x10, two halfwords, one data word).
-static void GxXfWrite(u16 count, u16 addr, u32 value) {
-    GXWGFifo._u8  = 0x10;
-    GXWGFifo._u16 = count;
-    GXWGFifo._u16 = addr;
-    GXWGFifo._u32 = value;
-}
 
 // Finds the world locator with the given hash (records of 0x20 bytes at +0x28), or NULL.
 static u8* FindLocator(u32 hash) {
@@ -236,118 +202,6 @@ static void RunPoolRecord(u8* cur, f32 z) {
 }
 
 extern "C" {
-
-// 0x80195A58
-// Draws one textured quad record: reserves 0x60 bytes in the display list, copies the quad into it, and
-// (when `rec` is given) programs the GX copy/texture BP registers for it; without `rec` it only resets
-// the GX shadow flag. `m` is the matrix handed to fn_80155724. The unused first argument is the GX context.
-void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
-    u8* rec = (u8*)rec_;
-    (void)gx;
-    if (lbl_805FB4CC < 0x60) {
-        fn_8014E3EC(0x60);
-    }
-    s32 cap = lbl_805FB4C4;
-    s32 left = lbl_805FB4CC;
-    u8* base = lbl_805FB4D0;
-    lbl_805FB4C4 = cap + 0x60;
-    u8* dst = base + cap;
-    lbl_805FB4CC = left - 0x60;
-    memcpy(dst, quad, 0x60);
-    if (rec != NULL) {
-        if (gViewportCount != 0 && fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
-            fn_8014DE68();
-        }
-        if (!(lbl_805FB50C & 2)) {
-            u8 flags = lbl_805FB50C | 2;
-            lbl_805FB50C = flags;
-            if (flags & 1) {
-                GxBpWrite(0xFE00000F);
-                GxBpWrite(1);
-                GxXfWrite(0, 0x103F, 1);
-                GxBpWrite(0xFE003C00);
-                GxBpWrite(0x400);
-                GxXfWrite(0, 0x1010, 0x441);
-                GxBpWrite(0x283C0000);
-                GxBpWrite(0xC008F2A4);
-                GxBpWrite(0xC108E6F0);
-                GxBpWrite(0xC208F80F);
-                GxBpWrite(0xC308F070);
-            } else {
-                GxBpWrite(0xFE00000F);
-                GxBpWrite(1);
-                GxXfWrite(0, 0x103F, 1);
-                GxBpWrite(0xFE003C00);
-                GxBpWrite(0);
-                GxXfWrite(0, 0x100E, 0x442);
-                GxXfWrite(0, 0x1010, 0x442);
-                GxBpWrite(0x28380040);
-                GxBpWrite(0xC008F8AF);
-                GxBpWrite(0xC108F2F0);
-            }
-        }
-        GxBpWrite(0xFE000060);
-        GxBpWrite(((u32)*(u8*)(rec + 0x16) << 5) | 0x80000000u);
-        if ((u32)lbl_8040ADF0[0] != *(u32*)(rec + 0x1C) || lbl_8040AE10[0] != 0) {
-            u32 cfg = lbl_80348AD0;
-            lbl_805FB4B0 = lbl_805FB4B0 + 1;
-            lbl_8040ADF0[0] = (s32)*(u32*)(rec + 0x1C);
-            lbl_8040AE10[0] = 0;
-            u8 idx = *(u8*)(rec + 0x17);
-            GxBpWrite((((u32)*(u8*)(rec + 0x13) - 1) & 0xF) << 12 | 0x84000000u);
-            s32 second = *(s32*)(lbl_80348A10 + idx * 0x20);
-            GxBpWrite(((u32)*(u16*)(rec + 0x8) - 1) |
-                      ((((u32)*(u16*)(rec + 0xA) - 1) << 10) | (((u32)*(u8*)(rec + 0x14) << 20) | 0x88000000u)));
-            GxBpWrite((*(u32*)(lbl_80348950 + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
-            if (second >= 0) {
-                GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
-            } else {
-                GxBpWrite(0x90000000u);
-            }
-            GxBpWrite(((*(u32*)(rec + 0x1C) >> 5) & 0xFFFFFF) | 0x94000000u);
-            if (*(u8*)(rec + 0x11) != 0) {
-                u32 f = (cfg >> 9) & 0x3FF;
-                GxBpWrite(((f | 0x98000000u) & ~0x3FC00u) | (((u32)*(u8*)(rec + 0x15) << 10) & 0x3FC00u));
-                GxBpWrite(0xFEFFFF00u);
-                GxBpWrite(0x0F000000u);
-                GxBpWrite(((*(u32*)(rec + 0x20) >> 5) & 0xFFFFFF) | 0x64000000u);
-                GxBpWrite(((f | 0x65000000u) & ~0x1FC00u) |
-                          ((((s32)*(u8*)(rec + 0x11) >> 1) << 10) & 0x1FC00u));
-                GxBpWrite(0xFEFFFF00u);
-                GxBpWrite(0x0F000000u);
-            }
-        }
-        GxBpWrite(((u32)*(u16*)(rec + 0x8) - 1) | 0x30000000u);
-        GxBpWrite(((u32)*(u16*)(rec + 0xA) - 1) | 0x31000000u);
-    } else if (lbl_805FB50C & 2) {
-        u8 old = lbl_805FB50C;
-        lbl_805FB50C = old & ~2;
-        if (old & 1) {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x1010, 0x441);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008F2A4);
-            GxBpWrite(0xC108E6F0);
-        } else {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x100E, 0x442);
-            GxXfWrite(0, 0x1010, 0x442);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008FFFA);
-            GxBpWrite(0xC108FFD0);
-        }
-    }
-    fn_80155724(m);
-    fn_80151644(0x98, 4, dst);
-}
 
 // 0x801AB56C
 // Advances a UI animation player by dt: moves the playhead (+0x24) by speed (+0x28), wraps it when the
