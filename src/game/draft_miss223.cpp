@@ -338,7 +338,7 @@ void fn_800A5828(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 // Attaches an object to slot arg1 (+0x264 table): looks up the bone-like entry (hash 0x2974C997,
 // entries of 0xC8 bytes at +0x98), transforms the zero vector by its matrix (+8..+0x34), hides the
 // object and hands the position to fn_801B5510.
-void fn_800B8E8C(u8* arg0, s32 arg1, u8* arg2) {
+void ArmWrestleLightBase_AttachLight(u8* arg0, s32 arg1, u8* arg2) {
     u8* entry = *(u8**)(arg0 + 0x98) + fn_801EC880(arg0 + 0x94, 0x2974C997u) * 0xC8;
     f32 z = lbl_805FE208;
     s32 key = *(s32*)(entry + 0x4);
@@ -356,7 +356,7 @@ void fn_800B8E8C(u8* arg0, s32 arg1, u8* arg2) {
 
 // 0x800B9548
 // Switches the active slot (+0x278): hides the old slot's object (table at +0x264) and shows the new one.
-void fn_800B9548(u8* arg0, s32 arg1) {
+void ArmWrestleLightBase_SetActiveLight(u8* arg0, s32 arg1) {
     s32 old = *(s32*)(arg0 + 0x278);
     if (old != -1) {
         u8* o = *(u8**)(arg0 + old * 4 + 0x264);

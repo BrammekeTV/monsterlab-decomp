@@ -59,7 +59,7 @@ extern "C" {
 // quaternion at +0x27C from the owner's Euler angles and the axis, positions the object's
 // transform from it, and aligns the orientation. Then fades +0x2AC up or down by +0x2A9 and
 // writes it into the +0x44 float of the sub-block at +0x90 of the object in slot +0x278.
-void fn_800B9138(u8* arg0, f32 dt) {
+void ArmWrestleLightBase_UpdateTurn(u8* arg0, f32 dt) {
     s32 settled = 0;
     f32 diff = *(f32*)(arg0 + 0x29C) - *(f32*)(arg0 + 0x2A0);
     if (diff > lbl_805FE220 && diff < lbl_805FE224) {

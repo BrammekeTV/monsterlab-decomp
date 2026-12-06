@@ -49,7 +49,7 @@ extern "C" {
 // 0x800B61C0
 // Resets the aim object: copies its position to +0x264, clears the state fields, looks up the
 // ray-scene scale, and moves the entity back along its forward vector by that scale.
-void fn_800B61C0(u8* self) {
+void ArmWrestleArm_Init(u8* self) {
     u8* pos = *(u8**)(self + 0x4);
     f32 fwd[3];
     f32 scale;
@@ -91,7 +91,7 @@ void fn_800B61C0(u8* self) {
 // Locks onto target `other` (+0x268): seeds the aim point at +0x274 from the target's slot entry
 // if it is still zero, builds the offset vectors and asks fn_801B5420 whether the path is clear.
 // On success clears bit 0 of the entity flags and returns 1, else 0.
-s32 fn_800B7C74(u8* self, u8* other, u32 hash) {
+s32 ArmWrestleHand_LockOnto(u8* self, u8* other, u32 hash) {
     u32 idx;
     u8* tgt;
     u8* tpos;

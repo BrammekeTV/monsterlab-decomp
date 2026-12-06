@@ -21,7 +21,7 @@ void  fn_801C4B90(u8* obj, f32* hi, f32* lo, s32 a, s32 b, u32 color);  // 0x801
 void  fn_801C5CC0(u8* obj, f32* hi, f32* lo);                       // 0x801C5CC0
 void  fn_801C3E7C(u8* tbl, void* handle);                           // 0x801C3E7C
 void   fn_801C3E88(u8* tbl, void* handle);                           // 0x801C3E88
-void  fn_800B28E0(u8* p);                                           // 0x800B28E0
+void  ArmWrestle_SetupRig(u8* p);                                           // 0x800B28E0
 void  fn_800B33CC(u8* p);                                           // 0x800B33CC
 void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A0
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                   // 0x8020B1C8
@@ -29,10 +29,10 @@ u8*   fn_801B3308(void);                                            // 0x801B330
 void  PtrListAddUnique(u8* p, u8* q);                                    // 0x801B3310
 int   SysSprintf(char* buf, const char* fmt, ...);
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
-void  fn_800B8180(u8* p);                                           // 0x800B8180
-void  fn_800B7B50(u8* p);                                           // 0x800B7B50
-void  fn_800B60A0(u8* p);                                           // 0x800B60A0
-void  fn_800B9008(u8* p);                                           // 0x800B9008
+void  ArmWrestleMechArm_Reset(u8* p);                                           // 0x800B8180
+void  ArmWrestleHand_Release(u8* p);                                           // 0x800B7B50
+void  ArmWrestleArm_Reset(u8* p);                                           // 0x800B60A0
+void  ArmWrestleLightBase_ReleaseLights(u8* p);                                           // 0x800B9008
 void  fn_801B3378(u8* p, u8* key);                                  // 0x801B3378
 void  fn_8020B1D4(void* handle, s32 a);                             // 0x8020B1D4
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -445,9 +445,9 @@ typedef void (*VCallThis)(u8* self);
 // state fields, sets two gauge floats to 0.2, registers five sub-objects with the manager, clears
 // seven name buffers, sets the +0x67C rate from a table by RaySceneTest() (clamped to 0..3) and
 // triggers sound 0xA5237C5F on the voice SFX handle (created on first use).
-void fn_800B2740(u8* arg0) {
+void ArmWrestle_Init(u8* arg0) {
     (*(VCallThis*)(*(u8**)(arg0 + 4) + 0x54))(arg0);
-    fn_800B28E0(arg0);
+    ArmWrestle_SetupRig(arg0);
     fn_800B33CC(arg0);
     *(s32*)(arg0 + 0x344) = 0;
     *(f32*)(arg0 + 0x674) = 50.0f;
@@ -484,7 +484,7 @@ void fn_800B2740(u8* arg0) {
 // Shutdown: sends six events to the event manager, releases the handles in the slot tables
 // (+0x98 x2, +0xA0 x2, +0x94, +0xA8 stride 0x14 x5), clears the state fields and unregisters the
 // five sub-objects, then calls fn_8020B1D4(voice SFX handle, 0) (handle created on first use).
-void fn_800B3180(u8* arg0) {
+void ArmWrestle_Shutdown(u8* arg0) {
     EventSendTo(gEventMgr, 0xB90A07A0u, NULL, 0x9B51AA64u, 0, 0);
     EventSendTo(gEventMgr, 0x8E7FD4E3u, NULL, 0x9B51AA64u, 0, 0);
     EventSendTo(gEventMgr, 0xB8E87466u, NULL, 0x9B51AA64u, 0, 0);
@@ -494,25 +494,25 @@ void fn_800B3180(u8* arg0) {
     for (s32 i = 0; i < 2; i++) {
         u8* h = *(u8**)(arg0 + 0x98 + i * 4);
         if (h != NULL) {
-            fn_800B8180(h);
+            ArmWrestleMechArm_Reset(h);
             *(s32*)(arg0 + 0x98 + i * 4) = 0;
         }
     }
     for (s32 i = 0; i < 2; i++) {
         u8* h = *(u8**)(arg0 + 0xA0 + i * 4);
         if (h != NULL) {
-            fn_800B7B50(h);
+            ArmWrestleHand_Release(h);
             *(s32*)(arg0 + 0xA0 + i * 4) = 0;
         }
     }
     if (*(u8**)(arg0 + 0x94) != NULL) {
-        fn_800B60A0(*(u8**)(arg0 + 0x94));
+        ArmWrestleArm_Reset(*(u8**)(arg0 + 0x94));
         *(s32*)(arg0 + 0x94) = 0;
     }
     for (s32 i = 0; i < 5; i++) {
         u8* h = *(u8**)(arg0 + 0xA8 + i * 0x14);
         if (h != NULL) {
-            fn_800B9008(h);
+            ArmWrestleLightBase_ReleaseLights(h);
         }
         *(s32*)(arg0 + 0x10C + i * 0xC) = 0;
         *(s32*)(arg0 + 0x110 + i * 0xC) = 0;

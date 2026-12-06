@@ -368,7 +368,7 @@ void fn_800AB128(u8* arg0, f32 farg0) {
 // Per-frame update of the grow-juice HUD/flow: counts the timers, signals game-flow win/lose
 // events from the level's value against the per-difficulty thresholds, drains/clamps the +0x67C
 // meter and refreshes the two progress bars and the text label.
-void fn_800B4314(u8* arg0, f32 farg0) {
+void ArmWrestle_UpdateGame(u8* arg0, f32 farg0) {
     f32 f3 = *(f32*)(arg0 + 0x674) - farg0;
     *(f32*)(arg0 + 0x674) = f3;
     *(f32*)(arg0 + 0x678) = *(f32*)(arg0 + 0x678) + farg0;

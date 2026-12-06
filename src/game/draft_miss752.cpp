@@ -18,8 +18,8 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                                 
 
 void  ReactorLeak_Init(u8* self);                                                                  // 0x800943CC
 void  ReactorLeak_Clear(u8* p);                                                                     // 0x80094C0C
-void  fn_800B6A88(u8* p, f32 dt);                                                             // 0x800B6A88
-void  fn_800B6E48(u8* p, f32 dt);                                                             // 0x800B6E48
+void  ArmWrestleArm_UpdateTilt(u8* p, f32 dt);                                                             // 0x800B6A88
+void  ArmWrestleArm_UpdateLean(u8* p, f32 dt);                                                             // 0x800B6E48
 s32   fn_800B964C(u8* obj);                                                                   // 0x800B964C
 f32   fn_800B9914(u8* obj);                                                                   // 0x800B9914
 
@@ -83,9 +83,9 @@ s32 fn_800A9508(u8* arg0) {
 // 0x800B63F4
 // Per-frame update of the two timers at +0x2D4/+0x2D8: when flag +0x2CC or +0x2D0 is set, enters state 3 (timers
 // reset), and leaves it (state 0, flags cleared) once a timer exceeds its table limit. Then runs
-// fn_800B6A88 and advances the clock at +0x304 by dt.
-void fn_800B63F4(u8* arg0, f32 farg0) {
-    fn_800B6E48(arg0, farg0);
+// ArmWrestleArm_UpdateTilt and advances the clock at +0x304 by dt.
+void ArmWrestleArm_UpdateState(u8* arg0, f32 farg0) {
+    ArmWrestleArm_UpdateLean(arg0, farg0);
     if (*(f32*)(arg0 + 0x2CC) >= 1.0f || *(f32*)(arg0 + 0x2D0) >= 1.0f) {
         if (*(s32*)(arg0 + 0x2B4) != 3) {
             *(s32*)(arg0 + 0x2B4) = 3;
@@ -100,7 +100,7 @@ void fn_800B63F4(u8* arg0, f32 farg0) {
             }
         }
     }
-    fn_800B6A88(arg0, farg0);
+    ArmWrestleArm_UpdateTilt(arg0, farg0);
     *(f32*)(arg0 + 0x304) = *(f32*)(arg0 + 0x304) + farg0;
 }
 

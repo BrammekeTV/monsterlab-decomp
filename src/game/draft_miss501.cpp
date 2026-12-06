@@ -20,7 +20,7 @@ void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);
 void  fn_800AA8C0(u8* p);
 void  fn_800AC0F0(u8* p, f32 dt);                                           // arg0 read as a pointer slot
 
-void  fn_800B2F98(u8* p);
+void  ArmWrestle_SetupHud(u8* p);
 u8*   fn_800C6CA4(u8* p, s32 del);
 void  fn_800C7620(u8* p);
 u8*   fn_800C82C0(u8* p, s32 del);
@@ -53,7 +53,7 @@ u8 * fn_800C7540(u8 * p, s32 del) {
 
 // 0x800B41EC
 // Starts the music, sends the two events and runs the state setup with the int part of +0x674 and a flag.
-void fn_800B41EC(u8 * p) {
+void ArmWrestle_Reset(u8 * p) {
     s32 n;
 
     app_PlayMusic(0xA34C55EDU, lbl_805FE11C);
@@ -62,7 +62,7 @@ void fn_800B41EC(u8 * p) {
     // fctiw of the float at +0x674 goes through the stack; the C cast truncates instead of rounding to nearest.
     n = (s32)*(f32*)(p + 0x674);
     ExperimentHudSetCountdown(p, n, *(f32*)(p + 0x674) < lbl_805FE15C);
-    fn_800B2F98(p);
+    ArmWrestle_SetupHud(p);
 }
 
 // 0x80148498

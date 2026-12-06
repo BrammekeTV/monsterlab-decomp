@@ -29,7 +29,7 @@ void  fn_800B0D08(u8* p);                              // 0x800B0D08
 void  fn_800B10BC(u8* p, f32 angle);                           // 0x800B10BC
 void  fn_800B1674(u8* p, f32 dt);                              // 0x800B1674
 void  fn_800B4664(u8* p, f32 dt);                              // 0x800B4664
-void  fn_800B63F4(u8* p, f32 dt);                              // 0x800B63F4
+void  ArmWrestleArm_UpdateState(u8* p, f32 dt);                              // 0x800B63F4
 s32   fn_800B6848(u8* p);                                      // 0x800B6848
 s32   fn_800B6850(u8* p);                                      // 0x800B6850
 s32 fn_800B66F0(u8* p, s32 mode);                            // 0x800B66F0
@@ -44,8 +44,8 @@ s32   fn_800B73A0(u8* p);                                      // 0x800B73A0
 s32   fn_800B73D0(u8* p);                                      // 0x800B73D0
 void  fn_800B79D8(u8* p, f32 dt);                              // 0x800B79D8
 void  fn_800B7C64(u8* p, f32 dt);                              // 0x800B7C64
-void  fn_800B82E0(u8* child, f32 delta);                       // 0x800B82E0
-void  fn_800B8A68(u8* arg0, s32 arg1, f32 farg0, f32 farg1);   // 0x800B8A68
+void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                       // 0x800B82E0
+void  ArmWrestleMechArm_SetState(u8* arg0, s32 arg1, f32 farg0, f32 farg1);   // 0x800B8A68
 u8*   fn_800C2028(u8* a0);                                     // 0x800C2028
 u32   fn_800C2618(u8* a3, s32 a4);                             // 0x800C2618 (really returns a pointer)
 void  fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
@@ -383,10 +383,10 @@ void fn_800AA2D0(u8* arg0, f32 dt, f32 angle) {
 // current mode into +0x894 and updates the two icon widgets and the stat line (+0x998).
 void fn_800B5478(u8* arg0, f32 dt) {
 #define WSLOT(w, off) (*(SlotFn_i*)(*(u8**)((w) + 0x138) + (off)))
-    fn_800B63F4(*(u8**)(arg0 + 0x94), dt);
+    ArmWrestleArm_UpdateState(*(u8**)(arg0 + 0x94), dt);
     for (s32 i = 0; i < 2; i++) {
         fn_800B7C64(*(u8**)(arg0 + 0xA0 + i * 4), dt);
-        fn_800B82E0(*(u8**)(arg0 + 0x98 + i * 4), dt);
+        ArmWrestleMechArm_UpdateMotion(*(u8**)(arg0 + 0x98 + i * 4), dt);
         for (s32 j = 0; j < 3; j++) {
             fn_800B79D8(*(u8**)(arg0 + 0x148 + i * 0xC + j * 4), dt);
         }
@@ -451,11 +451,11 @@ void fn_800B5478(u8* arg0, f32 dt) {
     s32 kindA = fn_800B73D0(*(u8**)(arg0 + 0x94));
     f32 fa = fn_800B7398(*(u8**)(arg0 + 0x94));
     f32 fb = fn_800B7388(*(u8**)(arg0 + 0x94));
-    fn_800B8A68(*(u8**)(arg0 + 0x98), kindA, fb, fa);
+    ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x98), kindA, fb, fa);
     s32 kindB = fn_800B73A0(*(u8**)(arg0 + 0x94));
     f32 fc = fn_800B7390(*(u8**)(arg0 + 0x94));
     f32 fd = fn_800B7380(*(u8**)(arg0 + 0x94));
-    fn_800B8A68(*(u8**)(arg0 + 0x9C), kindB, fd, fc);
+    ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x9C), kindB, fd, fc);
 
     f32 s3 = fn_800B71A8(*(u8**)(arg0 + 0x94));
     f32 s2 = fn_800B7198(*(u8**)(arg0 + 0x94));

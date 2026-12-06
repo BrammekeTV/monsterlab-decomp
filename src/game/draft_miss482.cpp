@@ -50,7 +50,7 @@ void  fn_800A17A0(u8* p);                                              // 0x800A
 void  fn_800A7D88(u8* obj, u32 hash);                                  // 0x800A7D88
 void  fn_800B1D98(u8* p);                                              // 0x800B1D98
 s32   fn_800B1AD0(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
-void  fn_800B3180(u8* p);                                              // 0x800B3180
+void  ArmWrestle_Shutdown(u8* p);                                              // 0x800B3180
 u8*   fn_800B59A8(u8* p, s32 del);                                     // 0x800B59A8
 
 u8*   fn_801F6238(u8* p, s32 del);                                     // 0x801F6238
@@ -161,10 +161,10 @@ void fn_800A5ED8(u8* arg0) {
 
 // 0x800B268C
 // Deleting destructor: sets the vtable, runs the base and member destructors, frees if del > 0.
-u8* fn_800B268C(u8* arg0, s32 arg1) {
+u8* ArmWrestle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035E2B8;
-        fn_800B3180(arg0);
+        ArmWrestle_Shutdown(arg0);
         fn_800B59A8(arg0 + 0x620, -1);
         fn_801FA048(arg0 + 0x514, -1);
         fn_801F9598(arg0 + 0x460, -1);

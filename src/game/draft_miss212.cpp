@@ -41,8 +41,8 @@ void fn_8033B09C(void);                                          // 0x8033B09C
 void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            // 0x800A3188
 void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 
-void fn_800B8E8C(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
-void fn_800B9548(u8* obj, s32 v);                                // 0x800B9548
+void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
+void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
 s32 fn_800B964C(u8* obj);                                        // 0x800B964C
 void fn_800B9654(u8* obj, f32 v);                                // 0x800B9654
 void fn_800B991C(u8* obj, s32 v);                                // 0x800B991C
@@ -526,9 +526,9 @@ void fn_800B33CC(u8* p) {
         u8* slot = p + 0xA8 + i * 0x14;
         u8* obj = *(u8**)slot;
         if (obj == NULL) continue;
-        fn_800B8E8C(obj, 0, *(s32*)(p + 0x10C + i * 0xC));
-        fn_800B8E8C(*(u8**)slot, 1, *(s32*)(p + 0x110 + i * 0xC));
-        fn_800B8E8C(*(u8**)slot, 2, *(s32*)(p + 0x114 + i * 0xC));
+        ArmWrestleLightBase_AttachLight(obj, 0, *(s32*)(p + 0x10C + i * 0xC));
+        ArmWrestleLightBase_AttachLight(*(u8**)slot, 1, *(s32*)(p + 0x110 + i * 0xC));
+        ArmWrestleLightBase_AttachLight(*(u8**)slot, 2, *(s32*)(p + 0x114 + i * 0xC));
         s32 kind = -1;
         if (c0 < lbl_80346118[ClampedRayScene()] && lbl_80346158[ClampedRayScene()] > 0.0f &&
             lbl_803460E8[ClampedRayScene()] > 0.0f) {
@@ -545,7 +545,7 @@ void fn_800B33CC(u8* p) {
         } else {
             lastFree = i;
         }
-        fn_800B9548(*(u8**)slot, kind);
+        ArmWrestleLightBase_SetActiveLight(*(u8**)slot, kind);
         switch (fn_800B964C(*(u8**)slot)) {
         case 0:
             fn_800B9654(*(u8**)slot, 0.0f);
@@ -568,7 +568,7 @@ void fn_800B33CC(u8* p) {
         }
         if (c1 == 0 && lastFree >= 0) {
             u8* other = *(u8**)(p + 0xA8 + lastFree * 0x14);
-            fn_800B9548(other, 1);
+            ArmWrestleLightBase_SetActiveLight(other, 1);
             fn_800B991C(other, 0);
             fn_800B999C(other, 0, 1);
             fn_800B9994(other, 1.0f);

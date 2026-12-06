@@ -50,7 +50,7 @@ extern "C++" void* fn_8000C41C(void* self, s32 flags);  // 0x8000C41C (C++ linka
 extern "C" {
 
 // 0x800B7A64
-u8* fn_800B7A64(u8* arg0, s32 arg1) {
+u8* ArmWrestleHand_Delete(u8* arg0, s32 arg1) {
     u8* h;
     u8* o;
 

@@ -17,8 +17,8 @@ u32   fn_801EC880(u8* p, u32 hash);                                     // 0x801
 void  fn_801EC8C4(u8* p, u32 a, u32 b);                                 // 0x801EC8C4
 s32   fn_800B20A4(u8* p, u8* a, f32* out);                                 // 0x800B20A4
 void  fn_800B179C(s32 a);                                               // 0x800B179C
-void  fn_800B3180(u8* p);                                               // 0x800B3180
-void  fn_800B2740(u8* p);                                               // 0x800B2740
+void  ArmWrestle_Shutdown(u8* p);                                               // 0x800B3180
+void  ArmWrestle_Init(u8* p);                                               // 0x800B2740
 }
 
 extern s32 lbl_805F8BB8;            // 0x805F8BB8 (heartbeat sound handle, -1 when stopped)
@@ -177,10 +177,10 @@ void fn_800B494C(u8* p, f32 delta) {
 }
 
 // 0x800B4984
-// Runs the two update helpers fn_800B3180 and fn_800B2740 on the object.
-void fn_800B4984(u8* p) {
-    fn_800B3180(p);
-    fn_800B2740(p);
+// Runs the two update helpers ArmWrestle_Shutdown and ArmWrestle_Init on the object.
+void ArmWrestle_ResetGame(u8* p) {
+    ArmWrestle_Shutdown(p);
+    ArmWrestle_Init(p);
 }
 
 // 0x800B5944

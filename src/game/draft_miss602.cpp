@@ -417,7 +417,7 @@ void fn_800B5CB0(u8* arg0) {
 // 0x800B5F20
 // Initializes an object: sets its vtable, copies its position into the sub-object, and resets the
 // motion state. If arg1 > 0 the object is freed afterwards. Returns arg0.
-u8* fn_800B5F20(u8* arg0, s32 arg1) {
+u8* ArmWrestleArm_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = (void*)lbl_8035E378;
         u8* sub = *(u8**)(arg0 + 0x4);

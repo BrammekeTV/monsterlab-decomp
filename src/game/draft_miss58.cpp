@@ -355,7 +355,7 @@ void fn_800B1D98(u8* arg0) {
 // 0x800B60A0
 // Resets the object: copies its position (+0x264..) into the node at +4, marks the node dirty and
 // clears the motion fields.
-void fn_800B60A0(u8* arg0) {
+void ArmWrestleArm_Reset(u8* arg0) {
     u8* node = *(u8**)(arg0 + 0x4);
     *(f32*)(node + 0x0) = *(f32*)(arg0 + 0x264);
     *(f32*)(node + 0x4) = *(f32*)(arg0 + 0x268);
