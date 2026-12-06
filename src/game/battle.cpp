@@ -184,6 +184,10 @@ extern u8 lbl_805FB068;             // 0x805FB068
 
 extern u8 gGame[];                  // 0x803B53A0
 
+extern "C" {
+s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);  // 0x8004EED0
+}
+
 // Subobject at +0x1C of a fighter back to its character base (the subobject sits 0xC48 into it).
 static u8* FighterBase(u8* fighter) {
     u8* sub = *(u8**)(fighter + 0x1C);
@@ -1984,63 +1988,6 @@ void AttackSequence_Finish(u8* arg0) {
     BattleListener_Done(arg0);
 }
 
-// 0x8004A9DC
-// A limb is lost during an attack sequence: updates the fighter's limb state, plays the camera and
-// hit sounds and spawns the ability particle effects on the lost limb.
-void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
-    u8* partp = (u8*)part;
-    u8* limb = *(u8**)(partp + 0x20);
-    s32 limbIdx = *(s32*)(partp + 4);
-    if (limb != NULL) limb -= 0x264;
-    u8* chr = *(u8**)(*(u8**)(partp + 0x24) + 0x1C);
-    if (chr != NULL) chr -= 0xC48;
-    u8* chr2 = *(u8**)(chr + 0xC60);
-
-    fn_8004BA50(chr);
-    if (limbIdx == 4) {
-        fn_8004C710(chr, 1, limbIdx);
-    } else if (limbIdx != 1) {
-        fn_8004C710(chr, 4, limbIdx);
-    }
-    fn_8004B938(chr);
-    *(s32*)(*(u8**)(partp + 0x28) + 0x28) = 1;
-    if (side != RoundGetAttacker(*(void**)((u8*)seq + 4))) PlayCameraAnimation(0x95F2DC8Fu);
-    PlaySound(0x66BB2D2Du, 0, 0, 0, 0, 0);
-    LimbStartFall(limb, 1);
-    fn_801F0658(0.25f);
-
-    u8* limbPart = (*(GetFn*)(*(u8**)limb + 0xCC))(limb);
-    u8* list = fn_80216658(gGameDb, **(s32**)limbPart);
-    if (list != NULL && *(s32*)((u8*)gGameDb + 0x10) == 1) {
-        for (s32 i = 0; i < 3; i++) {
-            u8* e = list + i * 4;
-            if (*(s32*)(e + 0x1C) != -1) {
-                s32 emitter = *(s32*)(e + 0x28);
-                if (emitter != -1) {
-                    PlayAttachedParticleEffectAtEmitter(limb, kAbilityEffects[*(s32*)(e + 0x1C)],
-                                                        EffectEmitter(gGameDb, emitter, limbIdx));
-                }
-            }
-        }
-    }
-
-    u8* chrPart = (*(GetFn*)(*(u8**)chr2 + 0xCC))(chr2);
-    list = fn_80216658(gGameDb, **(s32**)chrPart);
-    if (list != NULL) {
-        s32 wanted = lbl_80347A60[limbIdx];
-        for (s32 i = 0; i < 3; i++) {
-            u8* e = list + i * 4;
-            s32 effect = *(s32*)(e + 0x1C);
-            if (effect != -1) {
-                s32 emitter = *(s32*)(e + 0x28);
-                if (emitter == wanted) {
-                    PlayAttachedParticleEffectAtEmitter(limb, kAbilityEffects[effect], lbl_803881B4[emitter]);
-                }
-            }
-        }
-    }
-    SendNISSignal(0x2516A098u);
-}
 
 // 0x8004AC48
 // Sets the record {a, b, a} from two constants.
@@ -2293,43 +2240,6 @@ u8* fn_8004EDD0(u8* arg0, s32 arg1, s32 arg2) {
     return temp;
 }
 
-// 0x8004EED0
-// Starts animation (hash) on a prop through its animation set (+0x9C -> +0x48) with the given
-// play flag. Returns 1 when the animation started, 0 otherwise (log "Animation for %s not
-// present" and a fallback pose when the clip is missing); returns 1 right away when the object
-// returned by vtable +0xCC has a non-null pointer at +0x28 whose +0x28 field is set (busy).
-s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2) {
-    s32 result;
-    u8* sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-    if (sub != NULL) {
-        sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-        if ((sub + 0x28) != NULL) {
-            sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-            u8* p = *(u8**)(sub + 0x28);
-            if (*(s32*)(p + 0x28) != 0) {
-                return 1;
-            }
-        }
-    }
-    result = 0;
-    u8* anim = *(u8**)(arg0 + 0x9C);
-    if (anim != NULL) {
-        u8* set = *(u8**)(anim + 0x48);
-        if (set != NULL) {
-            s32 clip = AnimSetFindClip(set, (s32)arg1);
-            PropPlayAnim(arg0, clip, arg2, 0);
-            if (clip >= 0) {
-                result = 1;
-            } else {
-                fn_8018BEA4((*(GetFn*)(*(u8**)arg0 + 0x10))(arg0), 1.0f);
-                u8* info = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-                fn_80336BF8(__files + 0xA0, "WARNING - Animation for %s not present\n",
-                            LimbEnumName(*(s32*)(info + 0x4)));
-            }
-        }
-    }
-    return result;
-}
 
 // 0x8004F020
 // Looks up the action at index *arg1 (20-byte entries of the game database), asks the owner (vtable 0xCC)
@@ -2395,15 +2305,6 @@ s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2) {
     return LimbPlayAnimHash(o, StringHash(buf), arg2);
 }
 
-// 0x8004F310
-// Builds the name of limb reaction `arg1` (limb `arg2`) for the fighter and starts it on the limb.
-void LimbPlayReactionNamed(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
-    char name[0x80];
-
-    u8* fighter = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-    ReactionBuildNamed(name, arg2, fighter, arg1);
-    LimbPlayAnimHash(arg0, StringHash(name), arg3);
-}
 
 // 0x8004F3E4
 // Starts a thrown/pulled effect for the owner: stores the flag, then computes the target
@@ -2810,28 +2711,6 @@ void PlayParticleEffectAtOffsetFromFeet(void* a0, u32 a1, f32 a2, f32 a3, f32 a4
     }
 }
 
-// 0x800F4B94
-// Spawns effect a1 at the emitter named a2 (record 0xC8 bytes, position at +0x5C) of the object,
-// unless the object is a battle character whose slot reports busy.
-void PlayUnattachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
-    u8* obj = (u8*)a0;
-    if (obj == NULL) return;
-    if ((*(u32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x1000) &&
-        (*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) != NULL && gBattle != NULL &&
-        FighterPartIsBroken((u8**)((*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) + 0x28)) != 0) {
-        return;
-    }
-    u8* list = obj + 0x94;
-    s32 idx = fn_801EC880(list, a2);
-    if (idx < 0) return;
-    u8* emitter = *(u8**)(list + 0x4) + idx * 0xC8;
-    f32 posAndScale[4];
-    posAndScale[0] = *(f32*)(emitter + 0x5C);
-    posAndScale[1] = *(f32*)(emitter + 0x60);
-    posAndScale[2] = *(f32*)(emitter + 0x64);
-    posAndScale[3] = 0.0f;
-    SpawnEffectAt(lbl_8047C760, a1, posAndScale, 0);
-}
 
 // 0x800F4C9C
 // Plays a particle effect (a1) on one of the object's emitters (hash a2), unless the object is a
@@ -2993,20 +2872,6 @@ void PlayFootStepEffect(void* a0) {
     SpawnEffectAt(lbl_8047C760, effect, pos, 0);
 }
 
-// 0x800F590C
-// Sets the RGB overlay colour (ids 0x135..0x137) on every renderable of the entity.
-void SetEntityColor0(void* a0, f32 a1, f32 a2, f32 a3) {
-    u8* e = (u8*)a0;
-    for (s32 i = 0; i < *(s32*)(*(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10) + 0x6C); i++) {
-        u8* tbl = *(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10);
-        u8* r = *(u8**)(tbl + i * 8 + 0x70);
-        if (r != NULL) {
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x135, *(u32*)&a1);
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x136, *(u32*)&a2);
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x137, *(u32*)&a3);
-        }
-    }
-}
 
 // 0x800F5AF0
 // For each of the five field-repair slots passes health/max-health to FieldRepairSetHealthPoints (0 when max is 0).
@@ -3349,40 +3214,6 @@ u8* fn_8021F644(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x8021F6D8
-// Advances playback by *arg1 ticks: while still inside the lead-in (+0x14 < +0x10) just
-// accumulates; otherwise steps the main track (+0x18), then all other tracks by the ticks
-// that were actually consumed. Returns 0 if the main track did not consume them all.
-s32 fn_8021F6D8(u8* arg0, u32* arg1) {
-    u32 lead = *(u32*)(arg0 + 0x14);
-    u32 limit = *(u32*)(arg0 + 0x10);
-    s32 ret = 1;
-    if (lead < limit) {
-        u32 t = lead + *arg1;
-        *(u32*)(arg0 + 0x14) = t;
-        if (t < limit) {
-            return 1;
-        }
-        *arg1 = t - limit;
-    }
-    s32 requested = *arg1;
-    fn_8021FB30(*(u8**)(arg0 + 0x4) + (*(s32*)(arg0 + 0x18) << 5), arg1);
-    if (*arg1 != 0) {
-        requested -= *arg1;
-        ret = 0;
-    }
-    u32 i = 0;
-    s32 off = 0;
-    while (i < fn_8021F448(*(u8**)(arg0 + 0x0))) {
-        if (i != *(u32*)(arg0 + 0x18)) {
-            u32 ticks = requested;
-            fn_8021FB30(*(u8**)(arg0 + 0x4) + off, &ticks);
-        }
-        off += 0x20;
-        i++;
-    }
-    return ret;
-}
 
 // 0x8021F7C0
 // Passes the pointer at +0 to fn_8021F454 and returns its low 16 bits.
@@ -3390,20 +3221,6 @@ u32 fn_8021F7C0(u8* arg0) {
     return (u16)fn_8021F454(*(u8**)arg0);
 }
 
-// 0x8021F8D8
-// Calls fn_8021FF78 on each 0x20-byte entry (base +0x4) for the count reported by fn_8021F448
-// of the object at +0, then clears +0x14. The second argument is not read.
-void fn_8021F8D8(u8* arg0) {
-    s32 i = 0;
-    s32 off = 0;
-
-    while (i < (s32)fn_8021F448(*(u8**)arg0)) {
-        fn_8021FF78(*(u8**)(arg0 + 0x4) + off);
-        off += 0x20;
-        i += 1;
-    }
-    *(s32*)(arg0 + 0x14) = 0;
-}
 
 // 0x8021F94C
 // Stores (u16)fn_8021F454(*arg0) * farg0 as an unsigned int at +0x10.

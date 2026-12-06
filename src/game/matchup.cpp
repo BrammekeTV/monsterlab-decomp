@@ -1063,11 +1063,6 @@ void fn_8013E264(s32 arg0) {
     UIGroup_DisableHitTest(0x7CC42DEDU);
 }
 
-// 0x8013E3BC
-// Copies up to 15 characters of src into the shared name buffer and returns it.
-char* fn_8013E3BC(const char* src) {
-    return strncpy((char*)lbl_803F2088, src, 15);
-}
 }
 
 // 0x8013E3D0
