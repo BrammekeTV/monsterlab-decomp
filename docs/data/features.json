@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "23:26",
+   "text": "Tidier lab: the castle brazier experiment's routines now live together in one place, with the game playing exactly as before."
+  },
+  {
+   "date": "2026-12-06",
    "time": "23:20",
    "text": "46 routines of the robot evolution experiment (its doors, robots and smashers) now have proper names, and 110 more empty routines are decompiled (round 29)."
   },
