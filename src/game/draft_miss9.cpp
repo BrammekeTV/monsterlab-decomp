@@ -59,7 +59,7 @@ void   fn_801BBC9C(u8* hud, u8* sub, u8* state);                          // 0x8
 void   fn_801BC098(u8* state, u8* hud);                                   // 0x801BC098
 void*  fn_801D5584(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
 void*  fn_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
-const char* fn_8020E3D8(s32 idx);                                         // 0x8020E3D8
+const char* LimbEnumName(s32 idx);                                         // 0x8020E3D8
 s32    fn_80336BF8(u8* file, const char* fmt, ...);                       // 0x80336BF8
 void   operator_delete(void* p);                                          // 0x801D426C
 
@@ -246,7 +246,7 @@ void HudUpdateScreens(u8* arg0, f32 farg0) {
 // play flag. Returns 1 when the animation started, 0 otherwise (log "Animation for %s not
 // present" and a fallback pose when the clip is missing); returns 1 right away when the object
 // returned by vtable +0xCC has a non-null pointer at +0x28 whose +0x28 field is set (busy).
-s32 fn_8004EED0(u8* arg0, u32 arg1, s32 arg2) {
+s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2) {
     s32 result;
     u8* sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
     if (sub != NULL) {
@@ -272,7 +272,7 @@ s32 fn_8004EED0(u8* arg0, u32 arg1, s32 arg2) {
                 fn_8018BEA4((*(GetFn*)(*(u8**)arg0 + 0x10))(arg0), 1.0f);
                 u8* info = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
                 fn_80336BF8(__files + 0xA0, "WARNING - Animation for %s not present\n",
-                            fn_8020E3D8(*(s32*)(info + 0x4)));
+                            LimbEnumName(*(s32*)(info + 0x4)));
             }
         }
     }

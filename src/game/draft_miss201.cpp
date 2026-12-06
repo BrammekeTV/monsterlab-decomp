@@ -11,7 +11,7 @@ u8*     MonsterCtor(u8* m);
 s32     RegisterScriptFunc(const char* name, s32 type, void* fn);      // 0x801DC91C
 int     SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EF8
 void*   TextureLoadShared(const char* name);
-void    fn_8020F228(u8* p, s32 a2);
+void    BattleListener_Init(u8* p, s32 a2);
 s32     DVDOpen(char* path, u8* p);
 void    fn_8032F1E8(void* obj, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 f64     fn_8033E8EC(f64 x);
@@ -55,8 +55,8 @@ u8* fn_8020EAD4(u8* arg0) {
 
 // Resets an object to its default state (vtable, flags, counters).
 // 0x800497F4
-u8* fn_800497F4(u8* arg0) {
-    fn_8020F228(arg0, 3);
+u8* AttackSequence_Init(u8* arg0) {
+    BattleListener_Init(arg0, 3);
     *(void**)(arg0 + 0x00) = lbl_80358C28;
     *(s32*)(arg0 + 0x18) = 0;
     *(s32*)(arg0 + 0x1C) = 4;

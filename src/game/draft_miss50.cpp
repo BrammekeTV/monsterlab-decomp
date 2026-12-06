@@ -41,7 +41,7 @@ void  fn_80012CB0(u8* p, f32 dt);                       // 0x80012CB0
 
 void  MonsterBuildPreset(u8* m, s32 preset);
 void  MonsterSetName(void* monster, const char* name);
-void* fn_8004DAF8(void* c, s32 a, s32 b);               // 0x8004DAF8
+void* CharacterBuildFighter(void* c, s32 a, s32 b);               // 0x8004DAF8
 void  PartAnimKey(char* buf, s32 a, s32 b);             // 0x802152FC
 char* strcat(char* dst, const char* src);               // 0x80338898
 u32   StringHash(const char* s);                        // 0x801EB704
@@ -51,7 +51,7 @@ void* fn_8003DB78(u32 hash, s32 a, s32 b);              // 0x8003DB78
 char* fn_80338BC0(char* s, const char* sub);            // 0x80338BC0 (MSL strstr)
 void* fn_801F06FC(void);                                // 0x801F06FC
 void  fn_801DB398(u8* a, u32 hash, u8* b);     // 0x801DB398
-void  fn_8020E864(u8* p, s32 del);                      // 0x8020E864
+void  FighterSlot_Delete(u8* p, s32 del);                      // 0x8020E864
 void* ScreenSetsFind(void* sets, s32 zone);
 
 extern f32 lbl_805FD25C;            // 0x805FD25C
@@ -62,7 +62,7 @@ extern const char lbl_8035480C[];   // 0x8035480C (string)
 extern s32 lbl_805FB034;            // 0x805FB034
 extern s32 lbl_803C4E28[];          // 0x803C4E28 (combat part zone-loaded flags)
 extern u8 lbl_805FB030[];           // 0x805FB030
-extern void* lbl_803C4F60[];        // 0x803C4F60
+extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 void* ScreenSetFindElement(void* set, u32 hash);        // 0x80198F18
 void  fn_800311E8(u8* box, f32* pt);                    // 0x800311E8
 void  fn_800E6360(f32 dt);                              // 0x800E6360
@@ -520,13 +520,13 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
 // Releases the object returned by vtable slot 0xCC (clearing the back reference at +0x268), then
 // either notifies the zone resource (flag bit 0 of +0xB8) or decrements the use count of the
 // matching entry in the list owned by fn_801F06FC().
-void fn_8003DCE0(u8* obj) {
+void LimbRelease(u8* obj) {
     if (obj == NULL) return;
     typedef u8* (*GetFn)(u8*);
     u8* h = (*(GetFn*)(*(u8**)obj + 0xCC))(obj);
     if (h != NULL) {
         *(s32*)(obj + 0x268) = 0;
-        fn_8020E864(h, 1);
+        FighterSlot_Delete(h, 1);
     }
     if (*(u32*)(obj + 0xB8) & 1) {
         u8* world = *(u8**)gWorldState;
@@ -551,7 +551,7 @@ void fn_8003DCE0(u8* obj) {
 // Looks up the geometry/prop entry for a part kind: builds the part key + "_geo" (+ "_lr"),
 // finds it through CharacterFind (bo00 parts, "_propgroup1") or fn_8003DB78. When missing,
 // logs the key and falls back to a hard-coded hash per kind (0..4) for fn_8003DB78.
-void* fn_8003DDE8(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
+void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
     char key[0x80];
     char msg[0x108];
     u32 hash;
@@ -587,10 +587,10 @@ void* fn_8003DDE8(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
 
 // 0x800429C0
 // Collects every UI element flagged 2 (+0x64) from the elements of both screen sets into the
-// table lbl_803C4F60 (0x96 entries), calling its virtual slot 0x30(2) on each, and zeroes the rest.
-void fn_800429C0(void) {
+// table gVictoryShotHiddenUI (0x96 entries), calling its virtual slot 0x30(2) on each, and zeroes the rest.
+void VictoryShot_HideUI(void) {
     s32 count = 0;
-    void** out = lbl_803C4F60;
+    void** out = gVictoryShotHiddenUI;
     for (s32 zone = 0; zone < 2; zone++) {
         u8* set = (u8*)ScreenSetsFind(gScreenSets, zone);
         if (set == NULL) continue;
@@ -609,14 +609,14 @@ void fn_800429C0(void) {
             }
         }
     }
-    for (s32 i = count; i < 0x96; i++) lbl_803C4F60[i] = NULL;
+    for (s32 i = count; i < 0x96; i++) gVictoryShotHiddenUI[i] = NULL;
 }
 
 // 0x80043D84
 // Steps the two-phase counter in the record at +0xD4 (mode at +0x18: 1 uses the counter at
 // +0x10 counting 0..15, -1 uses +0x14 counting 0..3, 0 idle). dir 0 steps forward, else back;
 // running past an end switches phase. Stores the new mode/counters.
-void fn_80043D84(u8* obj, s32 dir) {
+void CombatOMatic_ModItemStep(u8* obj, s32 dir) {
     u8* r = *(u8**)(obj + 0xD4);
     s32 mode = *(s32*)(r + 0x18);
     s32 cur;
@@ -662,8 +662,8 @@ void fn_80043D84(u8* obj, s32 dir) {
 // 0x8004D968
 // Sets up a monster from a preset index: attack timer (one of two constants depending on flag
 // 0x4000 of the class record), builds the preset into the monster at +0x898, sets the display
-// name from the preset's name hash (row +4), and for flag 0x200000 returns fn_8004DAF8(obj, 0, arg2).
-void* fn_8004D968(u8* obj, s32 preset, s32 arg2) {
+// name from the preset's name hash (row +4), and for flag 0x200000 returns CharacterBuildFighter(obj, 0, arg2).
+void* CharacterSetPresetMonster(u8* obj, s32 preset, s32 arg2) {
     if (!(*(u32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x4000)) {
         *(f32*)(obj + 0x9F4) = lbl_805FD25C;
     } else {
@@ -693,7 +693,7 @@ void* fn_8004D968(u8* obj, s32 preset, s32 arg2) {
         }
     }
     if (name != NULL) MonsterSetName(obj + 0x898, name);
-    if (*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x200000) return fn_8004DAF8(obj, 0, arg2);
+    if (*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x200000) return CharacterBuildFighter(obj, 0, arg2);
     return NULL;
 }
 

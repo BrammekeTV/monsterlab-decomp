@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern s32 lbl_805F8538;
+extern s32 gBattleSceneMode;
 
 // 0x80041A8C
-extern "C" s32 fn_80041A8C(void) {
-    s32 t0 = *(s32*)((u8*)&lbl_805F8538);
+extern "C" s32 BattleScene_GetMode(void) {
+    s32 t0 = *(s32*)((u8*)&gBattleSceneMode);
     return (s32)(t0);
 }

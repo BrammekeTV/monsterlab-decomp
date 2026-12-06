@@ -22,9 +22,9 @@ void*       UIWidgetFindChild(void* widget, u32 hash);            // 0x80199AEC
 ScriptValue fn_801A1208(u8* el);                                  // 0x801A1208
 void        fn_801FBE38(ScriptValue a0, s32 n, void* a, void* b, s32 c, void* d); // 0x801FBE38 (r3: what fn_801A1208 returned)
 void        fn_80042B0C(void);                                    // 0x80042B0C
-void        fn_80042B30(void);                                    // 0x80042B30
+void        VictoryShot_FlashAndRestoreUI(void);                                    // 0x80042B30
 void        fn_80042BE8(void);                                    // 0x80042BE8
-void        fn_800429C0(void);                                    // 0x800429C0
+void        VictoryShot_HideUI(void);                                    // 0x800429C0
 BOOL        fn_801F56FC(s32 flags);                               // 0x801F56FC
 BOOL        fn_80142358(void);                                    // 0x80142358
 u32         fn_80142468(void);                                    // 0x80142468
@@ -93,14 +93,14 @@ void SetupVictoryScreenShot(s32 a0) {
         void* child = UIWidgetFindChild(widget, 0x1B49766Fu);
         if (child == NULL) continue;
         if (fn_801A1208((u8*)child) == 0) return;
-        fn_801FBE38(fn_801A1208((u8*)child), 0x14, (void*)fn_80042B0C, (void*)fn_80042B30, 0, (void*)fn_80042BE8);
+        fn_801FBE38(fn_801A1208((u8*)child), 0x14, (void*)fn_80042B0C, (void*)VictoryShot_FlashAndRestoreUI, 0, (void*)fn_80042BE8);
         GameFlowSignal(0xDED2B2, 0, 0);
         lbl_805FB068 = 1;
         lbl_805FB06A = 0;
         lbl_805FB069 = 0;
         break;
     }
-    fn_800429C0();
+    VictoryShot_HideUI();
 }
 
 

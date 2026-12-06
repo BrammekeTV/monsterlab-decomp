@@ -53,7 +53,7 @@ s32    VideoGetHeight(RendVideo* video);                             // 0x8015DE
 s32    VideoGetWidth(RendVideo* video);                              // 0x8015DE48
 
 // entity attach helpers
-void   fn_800493A8(s32 on);                                          // 0x800493A8
+void   CombatHud_SetLimbWidgetsFlag(s32 on);                                          // 0x800493A8
 u8*    fn_8005CBC4(void);                                            // 0x8005CBC4
 u8*    fn_80063388(u8* p);                                           // 0x80063388 (returns the lookup result)
 void   fn_80063530(u8* a, const f32* v);                             // 0x80063530
@@ -719,7 +719,7 @@ void SetUpCombatRewardsScreen(void) {
     if (el != NULL) {
         (*(ElementFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
     }
-    fn_800493A8(1);
+    CombatHud_SetLimbWidgetsFlag(1);
     CombatHUDDisableInput(lbl_805FB0A0);
     s32 n = 0;
     u8* elText = (u8*)ScreenSetFindElement(set, *(u32*)(lbl_803589D8 + 0x138));

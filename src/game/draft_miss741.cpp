@@ -53,7 +53,7 @@ extern u8 lbl_803C4298[];                                              // 0x803C
 
 extern "C++" u8* gBattle;               // 0x805FBBB8
 extern "C++" void* gEventMgr;           // 0x805FB6C8
-extern "C++" u8* lbl_805FB014;          // 0x805FB014 (battle camera object)
+extern "C++" u8* gBattleScene;          // 0x805FB014 (battle camera object)
 extern "C++" u8 lbl_805FB1C0;           // 0x805FB1C0
 extern "C++" u8 lbl_805FB1C1;           // 0x805FB1C1
 extern "C++" s32 lbl_805FB6B8;          // 0x805FB6B8
@@ -272,7 +272,7 @@ void fn_8003ABDC(u8* arg0, s32 arg1) {
 // longest matching clip per side (+0xC), picks the side that has to take the hit (+0x18/+0x1C), and
 // when battle anims are on plays the hit reaction on the victim and the recover reaction on the
 // other fighter. Finishes by updating the turn HUD.
-void fn_8004A5D4(u8* arg0) {
+void AttackSequence_Begin(u8* arg0) {
     u8 hit[0x500];     // 5 reaction names of 0x100 bytes
     u8 recover[0x500];
     u8 choice[12];     // local choice record (s32 +0, u8 +4, s32 +8)
@@ -331,7 +331,7 @@ void fn_8004A5D4(u8* arg0) {
         *(s32*)(arg0 + 0x18) = 1;
         *(s32*)(arg0 + 0x1C) = sideVals[1];
     }
-    u8* cam = *(u8**)(lbl_805FB014 + 0x4D4);
+    u8* cam = *(u8**)(gBattleScene + 0x4D4);
     if (cam != NULL) {
         if ((*(s32 (**)(u8*))(*(u8**)cam + 0x10))(cam) != 0) {
             (*(void (**)(u8*, void*))(*(u8**)cam + 0x84))(cam, fn_8003F7DC());

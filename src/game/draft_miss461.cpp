@@ -71,7 +71,7 @@ void DebugActionSelectionMenu(u8* arg0) {
 
 // 0x8003FF30
 // Once only (while the first byte of lbl_8047C7D8 is 0): registers the record at +0x84 and sets +0x98.
-void fn_8003FF30(u8* arg0) {
+void DebugActionMenu_Open(u8* arg0) {
     if (lbl_8047C7D8[0] == 0) {
         fn_801B4090(lbl_8047C7D8, *(u8**)(arg0 + 0x84));
         *(u8*)(arg0 + 0x98) = 1;
@@ -81,7 +81,7 @@ void fn_8003FF30(u8* arg0) {
 // 0x8003FFD0
 // Returns the word at +0x8 of the sub-record at +0xD4, or -1 when the record, that sub-record
 // or the flag word at +0xCC is missing.
-s32 fn_8003FFD0(u8* arg0) {
+s32 DebugActionMenu_SelectedValue(u8* arg0) {
     u8* r = fn_801B3938(*(u8**)(arg0 + 0x84));
     if (r == NULL) {
         return -1;

@@ -58,7 +58,7 @@ extern "C" {
 // 0x80044FA4
 // Drops one use of the cached texture set; on the last use releases the four textures in
 // lbl_803C5308 that reach zero references and frees the cached block.
-void fn_80044FA4(void) {
+void CombatHudState_Release(void) {
     lbl_805FB090 = lbl_805FB090 - 1;
     if (lbl_805FB090 != 0) {
         return;

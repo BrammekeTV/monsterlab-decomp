@@ -38,7 +38,7 @@ s32   fn_80205208(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205
 void  fn_80205310(u8* p, s32* a, s32* b, s32* c, s32* d, s32* e, u32* f, s32* g);  // 0x80205310
 void  fn_80208D00(u8* obj, void* a, void* b);                   // 0x80208D00
 void* fn_802080B8(void* self);                                  // 0x802080B8 (constructor, returns this)
-s32   fn_8020DD90(u8* obj, s32 a);                              // 0x8020DD90
+s32   AiSelection_WeightedPick(u8* obj, s32 a);                              // 0x8020DD90
 void  PSMTXIdentity(f32* mtx);                                    // 0x80248050
 void  PSMTXScale(f32* mtx, f32 x, f32 y, f32 z);               // 0x80248420
 void  C_MTXOrtho(f32* mtx, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // 0x8024849C
@@ -671,11 +671,11 @@ void fn_8020B1E0(u8* arg0, u8* arg1) {
 
 // 0x8020E04C
 // Picks one of the object's candidate actions (count at +0x84, pairs at +0x34) according to
-// the mode from fn_8020DD90: mode 0 the highest signed half-word at +0xE of the action record,
+// the mode from AiSelection_WeightedPick: mode 0 the highest signed half-word at +0xE of the action record,
 // mode 1 the highest signed byte at +0x10, mode 2 resets all scores to 1.0 and takes the pick
-// of fn_8020DD90; anything else returns entry 0. Also loads three signed bytes of the
+// of AiSelection_WeightedPick; anything else returns entry 0. Also loads three signed bytes of the
 // object's action-data record (table at data + 0x1D20) into float slots +0xC/+0x10/+0x14.
-ChoicePair fn_8020E04C(u8* arg0, s32 arg1) {
+ChoicePair AiSelection_PickAction(u8* arg0, s32 arg1) {
     s32 i;
     s32 best;
     s32 bestIdx;
@@ -684,7 +684,7 @@ ChoicePair fn_8020E04C(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0xC) = (f32)*(s8*)(*(u8**)(gGameDb->data + 0x1D20) + arg1 * 8 + 4);
     *(f32*)(arg0 + 0x10) = (f32)*(s8*)(*(u8**)(gGameDb->data + 0x1D20) + arg1 * 8 + 5);
     *(f32*)(arg0 + 0x14) = (f32)*(s8*)(*(u8**)(gGameDb->data + 0x1D20) + arg1 * 8 + 6);
-    s32 mode = fn_8020DD90(arg0, 3);
+    s32 mode = AiSelection_WeightedPick(arg0, 3);
     switch (mode) {
     case 0: {
         s32 count = *(s32*)(arg0 + 0x84);
@@ -718,7 +718,7 @@ ChoicePair fn_8020E04C(u8* arg0, s32 arg1) {
         for (i = 0; i < *(s32*)(arg0 + 0x84); i++) {
             *(f32*)(arg0 + 0xC + i * 4) = 1.0f;
         }
-        bestIdx = fn_8020DD90(arg0, *(s32*)(arg0 + 0x84));
+        bestIdx = AiSelection_WeightedPick(arg0, *(s32*)(arg0 + 0x84));
         break;
     default:
         r.p = *(u8**)(arg0 + 0x34);

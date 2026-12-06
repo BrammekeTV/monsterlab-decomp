@@ -320,7 +320,7 @@ void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
 // Filters the 8-byte action-target records of arg0 (count at +0x84) down to those whose decoded
 // target list hits fighter slot arg1 (or, for arg1 == 4, any empty / dead slot). Returns 1 and
 // the new count when any record survived.
-s32 fn_8020DEA0(u8* arg0, s32 arg1) {
+s32 AiSelection_FilterActionsForSlot(u8* arg0, s32 arg1) {
     if (arg1 == -1) {
         return 0;
     }

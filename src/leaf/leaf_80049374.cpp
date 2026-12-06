@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_800493A8(s32);
+extern "C" void CombatHud_SetLimbWidgetsFlag(s32);
 
 // 0x80049374
 void CombatHUDStoreDisableState(void) {
-    fn_800493A8((s32)((u32)(0)));
+    CombatHud_SetLimbWidgetsFlag((s32)((u32)(0)));
 }

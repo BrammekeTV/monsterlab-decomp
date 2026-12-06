@@ -9,7 +9,7 @@ extern u8* gBattle;
 extern "C" void BattleOnListenerDone(u8*, u32);
 
 // 0x8020F290
-extern "C" void fn_8020F290(u8* a3) {
+extern "C" void BattleListener_Done(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(0));
     u8* t0 = *(u8**)((u8*)&gBattle);
     BattleOnListenerDone(t0, (u32)((u32)(uintptr_t)(a3)));

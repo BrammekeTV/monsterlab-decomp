@@ -9,7 +9,7 @@ extern u8* gBattle;
 extern "C" void fn_801B4308(u8*, char*);
 
 // 0x80043800
-extern "C" void fn_80043800(u8* a3) {
+extern "C" void CombatOMatic_OwnerNameText(u8* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 212);
     s32 t1 = *(s32*)((u8*)&gBattle);
     s32 t2 = *(s32*)(t0 + 4);

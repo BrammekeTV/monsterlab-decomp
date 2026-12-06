@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern "C" void fn_8020E668(u8*, s32, s32);
+extern "C" void FighterDeleteSlotLink(u8*, s32, s32);
 
 // 0x8004C710
 extern "C" void fn_8004C710(u8* a3, s32 a4, s32 a5) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 3148);
-    fn_8020E668(t0, (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(uintptr_t)(a5)));
+    FighterDeleteSlotLink(t0, (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(uintptr_t)(a5)));
 }

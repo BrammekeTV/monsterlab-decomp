@@ -5,7 +5,7 @@ extern "C" {
 void operator_delete(void* p);                                    // 0x801D426C
 void BattleHudSetTurn(s32 side, BOOL on);                         // 0x80048BF4
 void fn_8004182C(f32 f1);                                         // 0x8004182C
-void fn_8020F290(u8* p);                                          // 0x8020F290
+void BattleListener_Done(u8* p);                                          // 0x8020F290
 u8*  fn_800216B8(u8* p, s32 del);                                 // 0x800216B8
 u8*  fn_80032F7C(u8* p, s32 del);                                 // 0x80032F7C
 void* fn_800324DC(u8* p, s32 del);                                // 0x800324DC
@@ -162,8 +162,8 @@ u8* fn_800316BC(u8* arg0, s32 arg1) {
 
 // 0x8004A94C
 // Resets the battle HUD turn state: keeps the larger of the stored timer and the global maximum,
-// zeroes the timers and flags, then calls fn_8020F290.
-void fn_8004A94C(u8* arg0) {
+// zeroes the timers and flags, then calls BattleListener_Done.
+void AttackSequence_Finish(u8* arg0) {
     f32 t = *(f32*)(arg0 + 0x3C);
     fn_8004182C(t);
     BattleHudSetTurn(0, 1);
@@ -178,7 +178,7 @@ void fn_8004A94C(u8* arg0) {
     lbl_805FB1C0 = 0;
     lbl_805FB1C1 = 0;
     lbl_805FB1C4 = 0;
-    fn_8020F290(arg0);
+    BattleListener_Done(arg0);
 }
 
 // 0x800694A8

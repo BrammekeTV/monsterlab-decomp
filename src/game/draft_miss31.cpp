@@ -1,5 +1,5 @@
 // Missing functions batch 31: lightning-manager part selection (fn_8001E508), combat part set-up
-// (fn_8004DAF8), string table lookup (fn_8011AEE8), screen widget removal (fn_80198A8C), the engine
+// (CharacterBuildFighter), string table lookup (fn_8011AEE8), screen widget removal (fn_80198A8C), the engine
 // memory allocator (MemAlloc / MemFree), effect slot removal (fn_801ECDE8), the matchup screen
 // callbacks (LoadLevel, LoginPoller, LostOpponent, MPNameEntryUpdateCursor, MatchupPreInit,
 // MonsterSelectInit / Update) and the overlay-mesh alpha callbacks.
@@ -21,9 +21,9 @@ u32   AlertGetLastError(void);                                   // 0x80140B58
 s32   fn_801138F8(void);                                         // 0x801138F8
 void  fn_8000B7A8(u8* p, s32 a, s32 b);                          // 0x8000B7A8
 void  fn_8001D4FC(u8* mgr);                                      // 0x8001D4FC (lightning manager refresh)
-void* fn_8003DDE8(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
-void  fn_8004C718(u8* p, s32 idx, void* elem);                   // 0x8004C718
-void* fn_8004FFB4(void* id, void* part);                           // 0x8004FFB4
+void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
+void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
 s32   fn_8004E300(void* a, s32 b);                               // 0x8004E300
 void  GetFriendStatusString(s32 a, s32 b);                                 // 0x8013A0A4 (callback)
 void  fn_8013A654(s32 a);                                        // 0x8013A654 (callback)
@@ -54,7 +54,7 @@ BOOL  fn_801F56FC(s32 flags);                                    // 0x801F56FC
 void  fn_801F5794(s32 a);                                        // 0x801F5794
 void  fn_801F5814(s32 a);                                        // 0x801F5814
 void* fn_80209814(void* v);                                      // 0x80209814
-u8*   fn_8020E530(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
+u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
 u8    fn_8021D310(u8* p);                                        // 0x8021D310
 u8    fn_8021D318(u8* p);                                        // 0x8021D318
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
@@ -195,13 +195,13 @@ s32 fn_8001E508(s32 arg0) {
 // each of its five part slots (c+0x89C); slots without a living part decrement the part zone count.
 // In phase 2/4 with a == 0 the entities are then resolved through the world resource table.
 // Returns the new record.
-void* fn_8004DAF8(void* c, s32 a, s32 b) {
+void* CharacterBuildFighter(void* c, s32 a, s32 b) {
     u8* chr = (u8*)c;
     u8* rec = (u8*)fn_801D40E0(0x68);
     if (rec != NULL) {
         u8* owner = chr;
         if (chr != NULL) owner = chr + 0xC48;
-        rec = fn_8020E530(rec, (s32)(intptr_t)owner);  // lint:ok owner pointer passed through an s32 parameter
+        rec = Fighter_Init(rec, (s32)(intptr_t)owner);  // lint:ok owner pointer passed through an s32 parameter
     }
     *(s32*)(rec + 0x14) = *(s32*)(chr + 0x8DC);
     *(u8*)(rec + 0x18) = fn_8021D318(chr + 0x898);
@@ -216,7 +216,7 @@ void* fn_8004DAF8(void* c, s32 a, s32 b) {
         if (p != NULL) {
             s32 def = p->defIndex;
             if (def != -1 && (PartGetCurrentHealth(p) > 0 || k == 1 || k == 4)) {
-                *(s32*)(chr + 0xC6C + k * 4) = (s32)(intptr_t)fn_8003DDE8(p, k, def, resolve, b);
+                *(s32*)(chr + 0xC6C + k * 4) = (s32)(intptr_t)LimbSpawnForPart(p, k, def, resolve, b);
             } else {
                 *(s32*)(chr + 0xC6C + k * 4) = 0;
                 lbl_805FB038 -= 1;
@@ -236,8 +236,8 @@ void* fn_8004DAF8(void* c, s32 a, s32 b) {
                     u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + (id - 1) * gZoneResourceSize;
                     *(s32*)(chr + 0xC6C + k * 4) = *(s32*)(res + 0x10C);
                 }
-                void* e = fn_8004FFB4(*(void**)(chr + 0xC6C + k * 4), *(void**)(chr + 0x89C + k * 4));
-                if (e != NULL) fn_8004C718(chr, k, e);
+                void* e = LimbCreateSlot(*(void**)(chr + 0xC6C + k * 4), *(void**)(chr + 0x89C + k * 4));
+                if (e != NULL) CharacterSetLimb(chr, k, e);
             }
         }
         UpdateAllZoneEntities();

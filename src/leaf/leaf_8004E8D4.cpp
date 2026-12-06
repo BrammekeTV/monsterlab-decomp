@@ -8,7 +8,7 @@
 extern "C" char* strcpy(char*, char*);
 
 // 0x8004E8D4
-extern "C" char* fn_8004E8D4(u8* a3, u8* a4, s32 a5) {
+extern "C" char* LimbSetPendingAnim(u8* a3, u8* a4, s32 a5) {
     *(u8*)(((u8*)(uintptr_t)(a3)) + 909) = (u8)((u32)(uintptr_t)(a5));
     *(u8*)(((u8*)(uintptr_t)(a3)) + 652) = (u8)((u32)(1));
     u8* t0 = ((u8*)(uintptr_t)(a3)) + 653;

@@ -10,8 +10,8 @@ typedef void (*VFnVoid)(u8*);
 typedef void (*VFnVoidS32)(u8*, s32);
 
 extern "C" {
-void    fn_8003DCE0(u8* p);
-void    fn_8004C718(u8* p, s32 idx, void* elem);
+void    LimbRelease(u8* p);
+void    CharacterSetLimb(u8* p, s32 idx, void* elem);
 void    fn_8019AA3C(u8* obj, s32 a, s32 b);
 s32     UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);
 void    OSUnlockMutex(u8* p);
@@ -79,8 +79,8 @@ void fn_801171D4(u8* arg0) {
         do {
             u8* list = *(u8**)(arg0 + 0x28);
             u8* el = *(u8**)(list + off + 0xC50);
-            fn_8004C718(list, i, NULL);
-            fn_8003DCE0(el);
+            CharacterSetLimb(list, i, NULL);
+            LimbRelease(el);
             i += 1;
             off += 4;
         } while (i < 5);

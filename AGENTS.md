@@ -94,7 +94,7 @@ a PC port. Read this whole file before making changes. Human contributors: see
   copy only under `-v`, `subword_check.py` judges those), `u16` against `lha` or `s16` against `lhz` without `extsh` (SIGN). Literal offsets
   only; a C access to a local block is left out. Reviewed ones go in `tools/field_width_check_ok.txt`.
 - `python tools/cmp_sign_check.py [-v] [names]`: ordered compares against a constant whose sign differs: the asm has `cmplwi` and the C compares
-  with a signed cast or `(intptr_t)` (the Field Repair crash of `fn_8004E060`), or `cmpwi` against an unsigned cast or `u` suffix. Jump-table
+  with a signed cast or `(intptr_t)` (the Field Repair crash of `CharacterRepairPart`), or `cmpwi` against an unsigned cast or `u` suffix. Jump-table
   guards and the range checks the compiler builds itself (`subi; cmplwi`) are left out; compares of two registers are not judged (their sign
   comes from the C types). `-v` adds a weak hint: an unsigned compare in a function whose C has no unsigned type at all.
   Reviewed ones go in `tools/cmp_sign_check_ok.txt`.

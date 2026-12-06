@@ -34,7 +34,7 @@ s32    UISetTexture(void* el, BOOL tex);                       // 0x801A11FC
 void   UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 s32   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EFC
 void*  FighterGetSlot(void* fighter, s32 slot);                // 0x8020E794
-BOOL   fn_80212E28(u8* p);
+BOOL   FighterPartIsBroken(u8* p);
 PartInstance** FighterStatsGetPart(void* stats, s32 slot);     // 0x80213FE0
 s32    FighterStatsGet(void* stats, s32 stat);                 // 0x80214950: 3 = energy
 BOOL   FighterStatsHasStatus(PartInstance** p, s32 status);    // 0x80214EE0
@@ -136,7 +136,7 @@ BOOL SetPartSelected(s32 slot) {
     u8* fighter = *(u8**)(gBattle + 0xA00);
     void* stats = fighter + 0x20;
     if (fighter == NULL || stats == NULL || ((u32*)fighter)[slot] == 0) return FALSE;
-    if (fn_80212E28((u8*)FighterGetSlot(fighter, slot))) return FALSE;
+    if (FighterPartIsBroken((u8*)FighterGetSlot(fighter, slot))) return FALSE;
     if (!sHudEnabled) return FALSE;
 
     gSelectedPart = slot;

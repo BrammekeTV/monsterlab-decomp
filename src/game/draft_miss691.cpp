@@ -361,7 +361,7 @@ void fn_8003B834(u8* arg0) {
 // 0x8004434C
 // Per-frame state step: a latched flag at +0x45 returns the value at +0x46; otherwise
 // a countdown at +0x4CC is advanced by farg0 and, when it runs out, a record is queued.
-u8 fn_8004434C(u8* arg0, f32 farg0) {
+u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     if (*(u8*)(arg0 + 0x45) != 0) {
         *(u8*)(arg0 + 0x44) = 1;
         return *(u8*)(arg0 + 0x46);

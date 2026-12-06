@@ -30,8 +30,8 @@ u32   StringHash(const char* s);                                 // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
-s32  fn_8004D3F8(void* c, const char* name, s32 a, s32 b);      // 0x8004D3F8
-void  fn_8004F310(void* slot, s32 idx, s32 a, s32 b);            // 0x8004F310
+s32  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);      // 0x8004D3F8
+void  LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);            // 0x8004F310
 void  fn_800699E4(u8* prop, u32 state, f32 t);                   // 0x800699E4
 void  fn_80069EEC(u8* prop);                                     // 0x80069EEC
 void  fn_801225F4(u8* prop, u8* data, s32 a, s32 b);             // 0x801225F4
@@ -336,15 +336,15 @@ void MemFreeSmall(void* p) {
 // 0x8004D604
 // Script callback: plays the animation whose name hash is `anim` on the fighter. A hash found in
 // the table lbl_80387F68 (0x92 entries) is started on each of the five limb slots at +0xC50 that
-// are set (fn_8004F310 gets the table index) and then the reaction is started; otherwise the
-// string table lbl_80359008 is searched by StringHash and the match is played via fn_8004D3F8.
+// are set (LimbPlayReactionNamed gets the table index) and then the reaction is started; otherwise the
+// string table lbl_80359008 is searched by StringHash and the match is played via CharacterPlayLimbAnim.
 void PlayCharacterAnimation(Character* c, int a, u32 anim, int loop) {
     u8* ch = (u8*)c;
     for (s32 idx = 0; idx < 0x92; idx++) {
         if (anim == lbl_80387F68[idx]) {
             for (s32 i = 0; i < 5; i++) {
                 void* slot = *(void**)(ch + 0xC50 + i * 4);
-                if (slot != NULL) fn_8004F310(slot, idx, a, loop);
+                if (slot != NULL) LimbPlayReactionNamed(slot, idx, a, loop);
             }
             CharacterStartReaction(ch);
             return;
@@ -352,7 +352,7 @@ void PlayCharacterAnimation(Character* c, int a, u32 anim, int loop) {
     }
     for (s32 i = 0; lbl_80359008[i] != NULL; i++) {
         if (anim == StringHash(lbl_80359008[i])) {
-            fn_8004D3F8(ch, lbl_80359008[i], a, loop);
+            CharacterPlayLimbAnim(ch, lbl_80359008[i], a, loop);
             return;
         }
     }

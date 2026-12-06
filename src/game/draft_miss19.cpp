@@ -113,7 +113,7 @@ void WaypointParamsInit(void* params, int a) {
 // Applies damage to the five limb parts of a monster: clamps health at 0 (calling slot 0x18 of
 // the limb's effect object under a lock when a limb other than 1 or 4 dies), then, if it is the
 // player's monster, sends the damage event and ends the fight when all limbs are gone.
-void fn_8004DE74(void* mon, s32 kind) {
+void CharacterDamageAllParts(void* mon, s32 kind) {
     u8* m = (u8*)mon;
     if (*(s32*)(m + 0xC4C) == 0) return;
     for (s32 i = 0; i < 5; i++) {

@@ -5,11 +5,11 @@
 extern "C" {
 const char* AnimSetName(s32 id);
 u8* fn_801BC910(void);
-s32 fn_8004E594(u8* p);
-char* fn_8004E8D4(u8* a3, u8* a4, s32 a5);
+s32 LimbNameAnimSetIndex(u8* p);
+char* LimbSetPendingAnim(u8* a3, u8* a4, s32 a5);
 int SysSprintf(char* buf, const char* fmt, ...);
 void* fn_801D40E0(s32 n);
-u8* fn_8020E7EC(u8* p, u8* a, u8* b);
+u8* FighterSlot_Init(u8* p, u8* a, u8* b);
 void fn_80025524(u8* obj, f32* a, f32* b);
 void fn_801C83AC(u8* mgr, u8* item);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
@@ -134,7 +134,7 @@ s32 fn_80031114(u8* arg0, f32* arg1) {
 }
 
 // 0x8004D2C8
-void* fn_8004D2C8(u8* arg0, const char* arg1, s32 arg2, s32 arg3) {
+void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3) {
     u8* tbl = *(u8**)(arg0 + 0xC4C);
     void* r = arg0;
     if (tbl == NULL) {
@@ -149,7 +149,7 @@ void* fn_8004D2C8(u8* arg0, const char* arg1, s32 arg2, s32 arg3) {
     if (base != NULL) {
         base -= 0x264;
     }
-    const char* name = AnimSetName(fn_8004E594(base + 0x108));
+    const char* name = AnimSetName(LimbNameAnimSetIndex(base + 0x108));
     char buf[64];
     SysSprintf(buf, lbl_80358FD8, lbl_80389058[arg2], name, arg1);
 
@@ -158,7 +158,7 @@ void* fn_8004D2C8(u8* arg0, const char* arg1, s32 arg2, s32 arg3) {
     do {
         r = *(void**)(slot + 0xC50);
         if (r != NULL) {
-            r = fn_8004E8D4((u8*)r, (u8*)buf, arg3);
+            r = LimbSetPendingAnim((u8*)r, (u8*)buf, arg3);
         }
         k++;
         slot += 4;
@@ -167,14 +167,14 @@ void* fn_8004D2C8(u8* arg0, const char* arg1, s32 arg2, s32 arg3) {
 }
 
 // 0x8004FFB4
-void* fn_8004FFB4(u8* arg0, u8* arg1) {
+void* LimbCreateSlot(u8* arg0, u8* arg1) {
     void* r = fn_801D40E0(0x40);
     if (r != NULL) {
         u8* b = arg0;
         if (arg0 != NULL) {
             b = arg0 + 0x264;
         }
-        r = fn_8020E7EC((u8*)r, arg1, b);
+        r = FighterSlot_Init((u8*)r, arg1, b);
     }
     *(void**)(arg0 + 0x268) = r;
     return r;

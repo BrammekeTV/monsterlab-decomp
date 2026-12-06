@@ -38,7 +38,7 @@ void  Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);  // 0x80053224
 void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80053370
 void  fn_8003CB1C(u8* p);                                     // 0x8003CB1C
 u8*   fn_8003CF14(u8* p);                                     // 0x8003CF14
-void  fn_80041810(u8* dst, u8* src);                          // 0x80041810 (copy a choice)
+void  FighterStatsGetChoice(u8* dst, u8* src);                          // 0x80041810 (copy a choice)
 u8*   fn_800526DC(u8* c);                                     // 0x800526DC
 f32   fn_8005334C(u8* a3);                                    // 0x8005334C
 u8*   fn_80053410(u8* c);                                     // 0x80053410
@@ -467,7 +467,7 @@ s32 fn_8003E560(s32 idx) {
 // Battle debug overlay: for both fighters prints the chosen action, energy / stat numbers and
 // for each of the five part slots the part name with tier, defIndex / defect and a damage value;
 // then three timers (round, total combat, total animation, last combat).
-void fn_800412DC(u8* arg0, f32 dt) {
+void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
     char buf[0x100];
     u8 saved = lbl_803C2A20[0x820];
     lbl_803C2A20[0x820] = 1;
@@ -483,7 +483,7 @@ void fn_800412DC(u8* arg0, f32 dt) {
 
         u8* stats = *(u8**)(gBattle + f * 4 + 0xA00) + 0x20;
         s32 choice[3];
-        fn_80041810((u8*)choice, stats);
+        FighterStatsGetChoice((u8*)choice, stats);
         s32 id = choice[0];
         ChoiceDestroy(choice, -1);
         if (id == -1) continue;

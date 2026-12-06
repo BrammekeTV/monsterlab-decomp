@@ -51,7 +51,7 @@ void fn_8000B98C(u8* ctx);                                       // 0x8000B98C
 void fn_8000BD88(u8* ctx);                                       // 0x8000BD88
 void fn_8000C17C(u8* ctx);                                       // 0x8000C17C
 void fn_8000D3AC(void);                                          // 0x8000D3AC
-void fn_800493A8(s32 on);                                        // 0x800493A8
+void CombatHud_SetLimbWidgetsFlag(s32 on);                                        // 0x800493A8
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                      // 0x8004EDD0
 u8* fn_800E5684(u8* p);                                          // 0x800E5684
 void* fn_800E60BC(void);                                         // 0x800E60BC
@@ -85,7 +85,7 @@ s32 fn_801F525C(void);                                           // 0x801F525C
 void fn_80204978(const char* s);                                 // 0x80204978
 void fn_80206B6C(s32 code, const u8* msg);                       // 0x80206B6C
 void fn_8020B5E8(u8* p, f32 a, f32 b);                           // 0x8020B5E8
-s32 fn_80212E10(u8* battle);                                     // 0x80212E10
+s32 BattleFirstFighterWon(u8* battle);                                     // 0x80212E10
 s32 fn_80265C18(const char* path, s32 mode, s32 a);              // 0x80265C18
 s32 fn_8026631C(const char* path, s32 mode, s32 a);              // 0x8026631C
 s32 NANDOpen(const char* name, u8* handle, s32 flags);        // 0x80266BA4
@@ -487,9 +487,9 @@ void SetUpCombatResultsScreen(void) {
     ScreenSetsActivate(gScreenSets, 0x7A1060A7);
     u8* el = (u8*)ScreenSetFindElement(set, 0x7A1060A7);
     if (el != 0) (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-    fn_800493A8(1);
+    CombatHud_SetLimbWidgetsFlag(1);
     CombatHUDDisableInput(lbl_805FB0A0);
-    if (fn_80212E10(gBattle) != 0) {
+    if (BattleFirstFighterWon(gBattle) != 0) {
         UIText_SetString_TextID(0xF16D9879, 0x685);
         UIEvent_SendToScreen(0x89200344, 0xB93CA1BD);
     } else {

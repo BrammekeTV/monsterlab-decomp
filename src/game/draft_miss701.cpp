@@ -39,12 +39,12 @@ void   fn_80038248(u8* p);
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
 void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
 void*  fn_80209814(void* v);                                     // 0x80209814
-void   fn_8020F46C(u8* p, u8* choice);                           // 0x8020F46C
-void   fn_8004DDEC(u8* p);                                  // draft_miss511 defines it as void
-s32    fn_80040550(void);
-void   fn_8004012C(s32 flags);
-u8     fn_80046F54(void);                                        // 0x80046F54 (leaf, returns u8)
-void   fn_80046F30(u8* out);
+void   SelectionCallback_SetChoice(u8* p, u8* choice);                           // 0x8020F46C
+void   CharacterStorePartHealth(u8* p);                                  // draft_miss511 defines it as void
+s32    HudSelection_ReadStickDir(void);
+void   HudSelection_HandleInput(s32 flags);
+u8     CombatHud_ChoiceMade(void);                                        // 0x80046F54 (leaf, returns u8)
+void   CombatHud_GetChoice(u8* out);
 u8     fn_80049364(void);                                        // 0x80049364 (leaf, returns u8)
 u32    fn_8018DEE0(u8* a3);                                      // 0x8018DEE0 (leaf, returns u32)
 
@@ -264,14 +264,14 @@ void fn_8003D7A8(void) {
     if (idxA >= 0 && idxB >= 0) {
         u8* d = *(u8**)(*(u8**)(gBattle + 0xA00) + 0x1C);
         if (d != NULL) d -= 0xC48;
-        fn_8004DDEC(d);
+        CharacterStorePartHealth(d);
         MonsterCopyName((u8*)gGame + 0xAB98 + idxA * 0x13C, d + 0x898);
 
         u8* x = *(u8**)(gBattle + 0xA04);
         if (*(u8**)(gBattle + 0xA4C) != x) {
             d = *(u8**)(x + 0x1C);
             if (d != NULL) d -= 0xC48;
-            fn_8004DDEC(d);
+            CharacterStorePartHealth(d);
             MonsterCopyName((u8*)gGame + 0xAB98 + idxB * 0x13C, d + 0x898);
         }
     }
@@ -286,23 +286,23 @@ void fn_8003D7A8(void) {
 
 // 0x800403E4
 // Per-frame selection HUD update: shows the HUD, or opens/closes a choice when the menu is active.
-void fn_800403E4(u8* p) {
+void HudSelection_Update(u8* p) {
     *(f32*)(p + 0x4C) = lbl_805FD0F8;
     if (lbl_805FB0E0 != 0) return;
     if (fn_80049364() == 0) {
         ShowSelectionHUD();
         return;
     }
-    fn_8004012C(fn_80040550());   // the stick's direction picks the part (asm: r3 goes from one call to the next)
+    HudSelection_HandleInput(HudSelection_ReadStickDir());   // the stick's direction picks the part (asm: r3 goes from one call to the next)
     if (fn_8018DEE0((u8*)gScreenSets) == 0) {
         ScreenSetsActivate(gScreenSets, 0x7A1060A7);
     }
-    if (fn_80046F54()) {
+    if (CombatHud_ChoiceMade()) {
         *(f32*)(p + 0x4C) = lbl_805FD0F8;
         HideSelectionHUD();
         u8 choice[0xC];
-        fn_80046F30(choice);
-        fn_8020F46C(p, choice);
+        CombatHud_GetChoice(choice);
+        SelectionCallback_SetChoice(p, choice);
         ChoiceDestroy(choice, -1);
         return;
     }
@@ -320,7 +320,7 @@ void fn_800403E4(u8* p) {
         *(s32*)(choice + 8) = 4;
         *(f32*)(p + 0x4C) = lbl_805FD0F8;
         HideSelectionHUD();
-        fn_8020F46C(p, choice);
+        SelectionCallback_SetChoice(p, choice);
         ChoiceDestroy(choice, -1);
     }
 }

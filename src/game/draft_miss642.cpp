@@ -27,7 +27,7 @@ s32   fn_80031114(void* list, f32* v);                           // 0x80031114
 u8*   fn_8003CF14(u8* p);                                        // 0x8003CF14 (returns *(p+8) + 0x68)
 void* fn_8003F7DC(void);                                         // 0x8003F7DC (returns an id)
 s32   fn_8003F8D4(void);                                         // 0x8003F8D4
-void  fn_80041810(u8* dst, u8* src);                             // 0x80041810
+void  FighterStatsGetChoice(u8* dst, u8* src);                             // 0x80041810
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void* fn_80209814(void* v);                                      // 0x80209814
 
@@ -429,7 +429,7 @@ void fn_8003C048(u8* arg0) {
 // Attack start: sets the camera animation (boss or normal), records the attacker and, for each
 // of the two fighters, looks up the chosen action/limb, flags which side reacts and spawns the
 // ability particle effect on the limb. Most of the body is debug text output (SysSprintf).
-void fn_8004AD24(u8* arg0, s32* arg1) {
+void BattlePresenter_BeginRound(u8* arg0, s32* arg1) {
     SysSprintf(lbl_803C5358, lbl_80358C68);
     *(f32*)(arg0 + 0x8) = lbl_805FD22C;
     if (fn_8003F8D4() != 0) {
@@ -447,14 +447,14 @@ void fn_8004AD24(u8* arg0, s32* arg1) {
             u8* choiceSrc = fighter + 0x20;
             SysSprintf(lbl_803C5358, lbl_80358C68 + 0x38, choiceSrc);
             s32 choice[3];
-            fn_80041810((u8*)choice, choiceSrc);
+            FighterStatsGetChoice((u8*)choice, choiceSrc);
             s32 limbIdx = choice[2];
             ChoiceDestroy(choice, -1);
             SysSprintf(lbl_803C5358, lbl_80358C68 + 0x38, choiceSrc);
             u8* limb = ((u8**)fighter)[limbIdx];
             if (limb == NULL) continue;
             s32 choice2[3];
-            fn_80041810((u8*)choice2, choiceSrc);
+            FighterStatsGetChoice((u8*)choice2, choiceSrc);
             s32 actionIdx = choice2[0];
             ChoiceDestroy(choice2, -1);
             u8* db = *(u8**)(gGameDb + 0xC);

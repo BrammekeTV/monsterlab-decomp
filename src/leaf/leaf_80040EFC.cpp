@@ -10,7 +10,7 @@ extern u8 lbl_8035863C[];
 extern "C" char* strcpy(char*, char*);
 
 // 0x80040EFC
-extern "C" char* fn_80040EFC(s32 a3, u8* a4) {
+extern "C" char* BattleSideLabel(s32 a3, u8* a4) {
     if (a3 != 0) {
         return (char*)(strcpy((char*)(((u8*)(uintptr_t)(a4))), (char*)((u8*)&lbl_8035863C)));
     }

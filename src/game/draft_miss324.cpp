@@ -36,10 +36,10 @@ struct ChoicePair {
 s32   FighterStatsGet(u8* stats, s32 i);                        // 0x80214950
 s32   PartGetBattleEnergy(const PartInstance* torso, u8** limbs);   // 0x8021ED90
 s32   fn_80220974(f32 r);                                       // 0x80220974
-s32   fn_8020D0E8(u8* obj);                                     // 0x8020D0E8
-s32   fn_8020D788(u8* obj, s32 a);                              // 0x8020D788
-s32   fn_8020DD90(u8* obj, s32 a);                              // 0x8020DD90
-ChoicePair fn_8020E04C(u8* obj, s32 a);                         // 0x8020E04C
+s32   AiSelection_ListStrategies(u8* obj);                                     // 0x8020D0E8
+s32   AiSelection_PickTargetSlot(u8* obj, s32 a);                              // 0x8020D788
+s32   AiSelection_WeightedPick(u8* obj, s32 a);                              // 0x8020DD90
+ChoicePair AiSelection_PickAction(u8* obj, s32 a);                         // 0x8020E04C
 extern f32  lbl_8060055C;                                       // 0x8060055C (0.999999)
 
 extern u8   gAudio[];                                           // audio manager
@@ -179,23 +179,23 @@ extern "C" {
 
 // 0x8020C614
 // Battle-AI pick of an entry from the candidate list (count at +0x84, entries at +0x34):
-// mode 0 asks fn_8020D788/fn_8020E04C; mode 1 scores each candidate's float slot (+0xC) from the
+// mode 0 asks AiSelection_PickTargetSlot/AiSelection_PickAction; mode 1 scores each candidate's float slot (+0xC) from the
 // energy band of the opponent; mode 2 scores them from the band of the own fighter; mode 3
 // returns the first candidate whose action kind is 5; anything else returns entry 0.
-ChoicePair fn_8020C614(u8* arg0, s32 arg1) {
+ChoicePair AiSelection_PickByMode(u8* arg0, s32 arg1) {
     s32 i;
     s32 n;
     switch (arg1) {
     case 0: {
-        s32 pick = fn_8020D0E8(arg0);
+        s32 pick = AiSelection_ListStrategies(arg0);
         for (i = 0xC; i <= 0x30; i += 4) *(f32*)(arg0 + i) = 0.0f;
-        if (fn_8020D788(arg0, pick) == -1) {
+        if (AiSelection_PickTargetSlot(arg0, pick) == -1) {
             ChoicePair r;
             r.p = *(u8**)(*(u8**)(gBattle + 0xA04) + 0x10);
             r.v = 0x4F;
             return r;
         }
-        return fn_8020E04C(arg0, pick);
+        return AiSelection_PickAction(arg0, pick);
     }
     case 1: {
         s32 cntKind2 = 0;
@@ -233,7 +233,7 @@ ChoicePair fn_8020C614(u8* arg0, s32 arg1) {
                 *slot = *slot / (f32)cntKind1;
             }
         }
-        return ChoiceAt(arg0, fn_8020DD90(arg0, *(s32*)(arg0 + 0x84)));
+        return ChoiceAt(arg0, AiSelection_WeightedPick(arg0, *(s32*)(arg0 + 0x84)));
     }
     case 2: {
         s32 band = FighterEnergyBand(*(u8**)arg0);
@@ -256,7 +256,7 @@ ChoicePair fn_8020C614(u8* arg0, s32 arg1) {
                 *slot = 0.0f;
             }
         }
-        return ChoiceAt(arg0, fn_8020DD90(arg0, *(s32*)(arg0 + 0x84)));
+        return ChoiceAt(arg0, AiSelection_WeightedPick(arg0, *(s32*)(arg0 + 0x84)));
     }
     case 3:
         n = *(s32*)(arg0 + 0x84);

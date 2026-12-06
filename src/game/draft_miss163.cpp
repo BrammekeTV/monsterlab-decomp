@@ -22,10 +22,10 @@ u32   StringHash(const char* s);
 int   SysSprintf(char* buf, const char* fmt, ...);
 s32 TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
 void  fn_8001D4FC(u8* mgr);                                    // 0x8001D4FC
-void  fn_8003DCE0(u8* p);                                      // 0x8003DCE0
-void* fn_8003DDE8(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
-void  fn_8004C718(u8* p, s32 idx, void* elem);                 // 0x8004C718
-s32   fn_8004D3F8(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
+void  LimbRelease(u8* p);                                      // 0x8003DCE0
+void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
+s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
 u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);                  // 0x8004EDD0
 void  fn_8006A764(u8* prop, f32 t);                            // 0x8006A764
 void  fn_80142ED0(u8* base, s32 size);                         // 0x80142ED0
@@ -407,15 +407,15 @@ typedef void (*MgrVFn2)(void*, s32, void*);
 // (virtual slot 0xCC), and un-hangs the figure ("hanging" anim) when present.
 static void LightningSlotClear(u8* mgr, s32 idx) {
     s32 off = idx * 4;
-    fn_8004C718(*(u8**)mgr, idx, NULL);
+    CharacterSetLimb(*(u8**)mgr, idx, NULL);
     u8* obj = *(u8**)(mgr + off + 0xC04);
     if (obj != NULL) {
-        fn_8004C718(*(u8**)mgr, idx, (*(MgrVFn0*)(*(u8**)obj + 0xCC))(obj));
+        CharacterSetLimb(*(u8**)mgr, idx, (*(MgrVFn0*)(*(u8**)obj + 0xCC))(obj));
         u8* t = *(u8**)(*(u8**)mgr + off + 0xC50);
         if (t != NULL) fn_8004EDD0(t, 0, 1);
         if (lbl_805FAF78 != NULL) {
             u8* x = *(u8**)lbl_805FAF78;
-            if (x != NULL) fn_8004D3F8(x, lbl_805F8270, 0, 1);
+            if (x != NULL) CharacterPlayLimbAnim(x, lbl_805F8270, 0, 1);
         }
     }
 }
@@ -424,7 +424,7 @@ static void LightningSlotClear(u8* mgr, s32 idx) {
 // Updates the lightning/operating-table manager for slot idx: refreshes the hit-test flag of the
 // three table buttons from lbl_803C4E28 (all parts loaded), and when the slot's selection index
 // (+0x198) differs from the applied one (+0x19C) swaps the slot's part: the old one is released
-// (unless it is one of the five preset parts), the new one is created with fn_8003DDE8 and the
+// (unless it is one of the five preset parts), the new one is created with LimbSpawnForPart and the
 // slot object's flags updated (bit 1 cleared/set, 0x8000 set). Slot stride 0x1A4, list at +8.
 void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
     s32 allLoaded = 1;
@@ -474,7 +474,7 @@ void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
         if (old == *(u8**)(mgr + 0xC10)) release = 0;
         if (old == *(u8**)(mgr + 0xC14)) release = 0;
         if (release != 0) {
-            fn_8003DCE0(old);
+            LimbRelease(old);
             if (*(s32*)(sl + 0x1A4) != 0) *(s32*)(sl + 0x1A4) = 0;
         }
         (*(MgrVFn1*)(*(u8**)(mgr + 0x940) + 0x18))(mgr + 0x940, idx);
@@ -492,7 +492,7 @@ void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
         } else {
             def = -1;
         }
-        *(void**)(*(u8**)mgr + off + 0xC6C) = fn_8003DDE8(part, idx, def, 0, 0);
+        *(void**)(*(u8**)mgr + off + 0xC6C) = LimbSpawnForPart(part, idx, def, 0, 0);
         (*(MgrVFn2*)(*(u8**)(mgr + 0x940) + 0x14))(mgr + 0x940, idx, part);
         *(s32*)(mgr + off + 0x92C) = *(s32*)(mgr + off + 0x944);
         u8* obj = *(u8**)(sl + 0x1A8);

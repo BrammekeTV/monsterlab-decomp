@@ -12,7 +12,7 @@ void  EffectDestroy(u8* e, s32 del);                      // 0x80216318
 void  LimbEffectDestroy(u8* e, s32 del);                  // 0x802165A0
 void  EffectExpire(u8* e);                                // 0x802164A8
 BOOL  FighterStatsHasStatus(PartInstance** p, s32 status);   // 0x80214EE0
-BOOL  fn_80212E28(u8** slot);                             // 0x80212E28 (reaction_names.cpp)
+BOOL  FighterPartIsBroken(u8** slot);                             // 0x80212E28 (reaction_names.cpp)
 s32   PartActionCost(PartInstance* p, u32 actionKey, void* fighter);  // 0x8021E280
 s32   RandomUpTo(s32 max);
 void  fn_8020F384(void* choice, s32 action, s32 flag, s32 limb);   // choice init
@@ -46,7 +46,7 @@ u8* FighterStatsDestroy(u8* stats, s32 del) {
 
 // 0x802149AC
 // Destroy a limb status object: 3 effects (+0x08), the limb effect (+0x14) and its value box.
-u8* fn_802149AC(u8* obj, s32 del) {
+u8* LimbStatusDestroy(u8* obj, s32 del) {
     if (obj != NULL) {
         for (s32 i = 0; i < 3; i++) {
             u8* e = *(u8**)(obj + 8 + i * 4);
@@ -92,7 +92,7 @@ s32 BattleListActions(u8* stats, ActionOption* out) {
         PartDbGetDef(&def, gGameDb, part->defIndex);
         u8** slot = (u8**)(obj + 0x28);
         if (FighterStatsHasStatus((PartInstance**)slot, 0xD)) continue;
-        if (fn_80212E28(slot)) continue;
+        if (FighterPartIsBroken(slot)) continue;
         for (s32 k = 0; k < 2; k++) {
             s32 actionIdx = (k == 0) ? def.action1 : def.action2;
             const u8* row = *(const u8**)(db + 0x430) + actionIdx * 0x14;

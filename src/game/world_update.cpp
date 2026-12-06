@@ -154,13 +154,13 @@ typedef void  (*TickFn)(Character*, int, f32);
 
 // Entity update, vtable slot 0x20: the PowerPC passes (this, r4 = 0, f1 = dt) and each class reads what
 // it needs, since ints and floats use separate registers. Positional arguments differ per class here, so
-// the call is made with the signature of the class: the player (fn_8004BE38) and fn_8005CB40 take an
+// the call is made with the signature of the class: the player (Character_Update) and fn_8005CB40 take an
 // extra int, every other class takes (this, dt). Vtables hold the original addresses.
-extern "C" void fn_8004BE38(u8* c, s32 team, f32 dt);
+extern "C" void Character_Update(u8* c, s32 team, f32 dt);
 extern "C" void fn_8005CB40(u8* p, f32 dt, s32 arg);
 extern "C" void EntityTick(void* e, f32 dt) {
     void* fn = (*(void***)e)[0x20 / 4];
-    if ((uintptr_t)fn == 0x8004BE38u) fn_8004BE38((u8*)e, 0, dt);
+    if ((uintptr_t)fn == 0x8004BE38u) Character_Update((u8*)e, 0, dt);
     else if ((uintptr_t)fn == 0x8005CB40u) fn_8005CB40((u8*)e, dt, 0);
     else ((void (*)(void*, f32))fn)(e, dt);
 }

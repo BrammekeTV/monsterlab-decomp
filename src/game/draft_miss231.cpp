@@ -10,8 +10,8 @@ void   ChoiceInit(u8* c);                                         // 0x8020F36C
 void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
 u8*    GetGlobalSettings(void);                                   // 0x801D2BF8
 int    SysSprintf(char* buf, const char* fmt, ...);
-void*  fn_8003DDE8(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
-void*  fn_8004FFB4(void* id, void* part);                         // 0x8004FFB4
+void*  LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
+void*  LimbCreateSlot(void* id, void* part);                         // 0x8004FFB4
 void   fn_800D42F4(u8* db, u32 hash, u32 id);                     // 0x800D42F4
 void   fn_800D4DE8(u8* dst, u8* src);                                    // 0x800D4DE8
 void   fn_800D5110(u8* holder, u8* obj, u8* data);                // 0x800D5110
@@ -102,14 +102,14 @@ void fn_8003DA7C(void) {
 
 // 0x8003DFCC
 // Builds the part for the given args and registers it (forwarding the caller's own arguments).
-void* fn_8003DFCC(u8* part, s32 slot, s32 def, s32 flag, s32 a) {
-    return fn_8004FFB4(fn_8003DDE8(part, slot, def, flag, a), part);
+void* LimbSpawnWithSlot(u8* part, s32 slot, s32 def, s32 flag, s32 a) {
+    return LimbCreateSlot(LimbSpawnForPart(part, slot, def, flag, a), part);
 }
 
 // 0x8003FB24
 // Constructor: clears the state fields, inits the choice at +0x8C, and points ten link slots
 // (every 0xC bytes from +0) back at the object.
-u8* fn_8003FB24(u8* p) {
+u8* DebugActionMenu_Init(u8* p) {
     *(s32*)(p + 0x84) = 0;
     *(u8*)(p + 0x88) = 0;
     ChoiceInit(p + 0x8C);

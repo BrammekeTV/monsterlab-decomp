@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern "C" u8* fn_8004E7D4(u8*, s32);
+extern "C" u8* Limb_Delete(u8*, s32);
 
 // 0x800505E8
 extern "C" u8* fn_800505E8(u8* a3, s32 a4) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + -612;
-    return (u8*)(fn_8004E7D4(t0, (s32)((u32)(uintptr_t)(a4))));
+    return (u8*)(Limb_Delete(t0, (s32)((u32)(uintptr_t)(a4))));
 }

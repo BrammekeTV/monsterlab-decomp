@@ -11,14 +11,14 @@ typedef s32 (*VFnIFF)(void* self, s32 a, f32 f1, f32 f2);  // vtable slot (self,
 
 extern "C" {
 u8*     fn_8020EAD4(u8* arg0);                   // 0x8020EAD4 (element ctor passed to fn_8032F1E8)
-void    fn_8020EB44(u8* p, s32 del);             // 0x8020EB44 (element dtor passed to fn_8032F1E8)
+void    OwnedMonster_Delete(u8* p, s32 del);             // 0x8020EB44 (element dtor passed to fn_8032F1E8)
 void    fn_8032F1E8(u8* arr, u8* (*ctor)(u8*), void (*dtor)(u8*, s32), s32 size, s32 count);  // 0x8032F1E8
 u8*     fn_80007A8C(u8* p, s32 del);             // 0x80007A8C (global object dtor)
 void    fn_80052504(u8* p);                      // 0x80052504
 u8*     SaveCtor(u8* s);                         // 0x80222228
 u8*     fn_8021818C(u8* a);               // 0x8021818C
 void    fn_800D7F24(u8* p);                      // 0x800D7F24
-s32     fn_8004935C(void);                       // 0x8004935C
+s32     CombatHud_GetSelectedPart(void);                       // 0x8004935C
 void*   fn_801D40E0(s32 n);                      // 0x801D40E0
 void*   fn_80209814(void* v);                    // 0x80209814
 void*   UIAnim_FindByName(void* set, u32 hash);        // 0x80198F1C
@@ -88,7 +88,7 @@ void fn_80007814(void) {
     for (i = 0; i < 255; i++) *(s32*)(gGame + 0x1C4 + i * 4) = 0; // asm clears 255 entries (index u8-wrapped), the 256th is left alone
 
     for (u8* p = gGame + 0xA918; p < gGame + 0xAB48; p += 0x1C) fn_80052504(p);
-    fn_8032F1E8(gGame + 0xAB98, fn_8020EAD4, fn_8020EB44, 0x13C, 0x14);
+    fn_8032F1E8(gGame + 0xAB98, fn_8020EAD4, OwnedMonster_Delete, 0x13C, 0x14);
     SaveCtor(base + 0xBEA8);
     *(s32*)(base + 0xBE94) = 1;
     fn_8021818C(gGame + 0xD570); // asm also passes base+0x10000 in r4 (ignored by callee)
@@ -100,16 +100,16 @@ void fn_80007814(void) {
 // Part-select input: when a direction bit of flags is held and that part is not the one
 // already selected, selects it (SetPartSelected) and plays the feedback. flags == 0 with
 // part 4 not selected selects part 4.
-void fn_8004012C(s32 flags) {
-    if ((flags & 1) && fn_8004935C() != 0) {
+void HudSelection_HandleInput(s32 flags) {
+    if ((flags & 1) && CombatHud_GetSelectedPart() != 0) {
         if (SetPartSelected(0) != 0) PartSelectFeedback(0x91661B28u);
-    } else if ((flags & 8) && fn_8004935C() != 3) {
+    } else if ((flags & 8) && CombatHud_GetSelectedPart() != 3) {
         if (SetPartSelected(3) != 0) PartSelectFeedback(0x6CBB4FDDu);
-    } else if ((flags & 4) && fn_8004935C() != 2) {
+    } else if ((flags & 4) && CombatHud_GetSelectedPart() != 2) {
         if (SetPartSelected(2) != 0) PartSelectFeedback(0x23368BBCu);
-    } else if ((flags & 2) && fn_8004935C() != 1) {
+    } else if ((flags & 2) && CombatHud_GetSelectedPart() != 1) {
         if (SetPartSelected(1) != 0) PartSelectFeedback(0xCB8DAE3Eu);
-    } else if (flags == 0 && fn_8004935C() != 4 && SetPartSelected(4) != 0) {
+    } else if (flags == 0 && CombatHud_GetSelectedPart() != 4 && SetPartSelected(4) != 0) {
         PartSelectFeedback(0xD00B7E35u);
     }
 }

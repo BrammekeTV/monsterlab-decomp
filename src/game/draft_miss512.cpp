@@ -30,8 +30,8 @@ void  fn_800526D0(u8* p);                                       // 0x800526D0
 void  fn_801467D4(void);                                        // 0x801467D4
 void  fn_80023160(void);                                        // 0x80023160
 void  fn_8002BE88(u8* obj, f32* v, u8* el);                     // 0x8002BE88
-u8*   fn_8003FB98(u8* p, s32 del);                             // 0x8003FB98 (deleting dtor)
-u8*   fn_8020F42C(u8* p, s32 del);                              // 0x8020F42C
+u8*   DebugActionMenu_Delete(u8* p, s32 del);                             // 0x8003FB98 (deleting dtor)
+u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 0x8020F42C
 void* memcpy(void* d, const void* s, unsigned long n);
 void  operator_delete(void* p);                                 // 0x801D426C
 
@@ -272,13 +272,13 @@ void fn_8002BD60(u8* arg0) {
 }
 
 // 0x8003F994
-// Deleting destructor: sets vtable, calls fn_8003FB98 on the pointer at +0x4C, then base-dtor
-// fn_8020F42C, frees if del > 0.
-u8* fn_8003F994(u8* arg0, s32 arg1) {
+// Deleting destructor: sets vtable, calls DebugActionMenu_Delete on the pointer at +0x4C, then base-dtor
+// SelectionCallback_Delete, frees if del > 0.
+u8* DebugMenuSelection_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_803584D4;
-        fn_8003FB98(*(u8**)(arg0 + 0x4C), 1);
-        fn_8020F42C(arg0, 0);
+        DebugActionMenu_Delete(*(u8**)(arg0 + 0x4C), 1);
+        SelectionCallback_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

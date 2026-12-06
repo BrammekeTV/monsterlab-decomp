@@ -50,7 +50,7 @@ extern "C" u8 fn_8003CB08(u8* a3) {
 }
 
 // 0x80044598
-extern "C" s32 fn_80044598(u8* a3) {
+extern "C" s32 NoChargeCallback_Poll(u8* a3) {
     *(u8*)(a3 + 0x44) = 1;
     *(u8*)(a3 + 0x47) = 0;
     return 0;
@@ -122,7 +122,7 @@ extern "C" u8* fn_80034048(u8* a3) {
 // 0x8003FFA4
 // When the byte at +0x88 is 1, copies the sub-record (+0x8C word, +0x90 byte, +0x94 word) into a4;
 // returns the byte at +0x88.
-extern "C" u32 fn_8003FFA4(u8* a3, u8* a4) {
+extern "C" u32 DebugActionMenu_TakeChoice(u8* a3, u8* a4) {
     if (*(u8*)(a3 + 0x88) == 1) {
         *(u32*)(a4 + 0x0) = *(u32*)(a3 + 0x8C);
         *(u8*)(a4 + 0x4) = *(u8*)(a3 + 0x90);

@@ -1,0 +1,187 @@
+# naming_1: names from reading the code/asm (old new  # evidence)
+fn_8020F228 BattleListener_Init  # base ctor: vtable lbl_80388E18, kind at +8; slot +0x14 reports to BattleOnListenerDone
+fn_8020F23C BattleListener_Delete  # deleting dtor in vtable lbl_80388E18+8
+fn_8020F290 BattleListener_Done  # clears +4 and tail-calls BattleOnListenerDone(gBattle, this)
+fn_80213130 BattleAddListener  # appends to the listener list gBattle+0xA1C / count +0xA30 that BattleOnListenerDone walks
+fn_80212E10 BattleFirstFighterWon  # winner (+0xA4C) == fighter 0 (+0xA00); used by SetUpCombatResultsScreen
+fn_8020F3D4 SelectionCallback_Init  # base ctor, default name string "NAME THIS CALLBACK!!!" at +0xC, owner stats at +8
+fn_8020F42C SelectionCallback_Delete  # deleting dtor, vtable lbl_80388E80+8
+fn_8020F46C SelectionCallback_SetChoice  # copies a choice into the owner's +0x38..+0x40 and sets the done byte +4
+fn_8020F564 PrescriptedSelection_Init  # derived ctor, name "Prescripted selection callback"
+fn_8020F5B0 PrescriptedSelection_Delete  # deleting dtor, vtable lbl_80388EE8+8
+fn_8020F608 PrescriptedSelection_Update  # vtable +0xC: takes the scripted choice for round (gBattle+0xA10-1)%7 from lbl_8055CAB0
+fn_8020F6A4 PrescriptedChoices_StaticInit  # static init: builds the 14 scripted choices at lbl_8055CA08+0xA8.. and registers ChoiceDestroy
+fn_8003F91C DebugMenuSelection_Init  # derived SelectionCallback ctor, name "Debug menu callback", owns a 0x9C action menu at +0x4C
+fn_8003F994 DebugMenuSelection_Delete  # deleting dtor, vtable lbl_803584D4+8
+fn_8003FA08 DebugMenuSelection_Update  # vtable +0xC: opens/rebuilds the debug action menu and commits the picked choice
+fn_8003FB24 DebugActionMenu_Init  # ctor of the 0x9C helper: menu handle +0x84, ChoiceInit(+0x8C)
+fn_8003FB98 DebugActionMenu_Delete  # dtor: frees the menu +0x84, ChoiceDestroy(+0x8C)
+fn_8003FC6C DebugActionMenu_Build  # fills the menu titled "Action Selection Menu" from BattleListActions
+fn_8003FF30 DebugActionMenu_Open  # pushes menu +0x84 on the debug menu stack lbl_8047C7D8 and sets the open byte +0x98
+fn_8003FF7C DebugActionMenu_OnItemPicked  # menu item callback: stores the item's choice into the menu's +0x8C/+0x94 and sets picked byte +0x88
+fn_8003FFA4 DebugActionMenu_TakeChoice  # copies the picked choice out when +0x88 is set; returns the flag
+fn_8003FFD0 DebugActionMenu_SelectedValue  # value (+8) of the selected item's record, or -1
+fn_80040028 DebugActionMenu_Close  # clears picked/open bytes and pops the debug menu stack
+fn_80040090 HudSelection_Init  # derived SelectionCallback ctor (vtable lbl_803585A0), the player's HUD selection; timer +0x4C
+fn_800400D4 HudSelection_Delete  # deleting dtor, vtable lbl_803585A0+8
+fn_800403E4 HudSelection_Update  # vtable +0xC: shows the selection HUD, feeds the stick direction, commits the HUD's choice
+fn_8004012C HudSelection_HandleInput  # takes direction bits: SetPartSelected, select sound, UI events
+fn_80040550 HudSelection_ReadStickDir  # StickRead of the active pad, returns direction bits (4/8 on the dominant axis ...)
+fn_80040638 QueuedSelection_Init  # derived SelectionCallback ctor (vtable lbl_803585E8): two ChoiceInit slots +0x4C/+0x5C with pending bytes
+fn_800406B8 QueuedSelection_Delete  # deleting dtor, vtable lbl_803585E8+8
+fn_8004072C QueuedSelection_Update  # vtable +0xC: commits slot A when pending, then moves queued slot B into A
+fn_800407A8 QueuedSelection_Push  # vtable +0x10: stores an incoming choice (q+0x24, q+0x2C) in slot A, or B when A is pending
+fn_80040EFC BattleSideLabel  # strcpy "Monster A" / "Monster B" by side
+fn_80040F20 BattleRoleLabel  # strcpy "Attacker" / "Defender"
+fn_80040824 BattleScene_Init  # ctor of the battle scene object (lbl_805FB014): two arrays of 2, ten floating number slots
+fn_80040A08 BattleScene_Delete  # its dtor: frees +0x408, the Combat-O-Matic lbl_805FB058, both arrays
+fn_80040ACC BattleScene_Start  # registers both fighters, creates the listeners/selection objects, picks the music
+fn_80040E4C BattleScene_Update  # per-frame: mode toggle button, then UpdateCombatHUD (mode 8) or the debug status page (mode 7)
+fn_80040F44 BattleScene_NextMode  # steps the mode bits lbl_805F8538 to the next set bit and rebinds the stats owners
+fn_800410AC BattleScene_DrawFloatingNumbers  # draws the ten timed "%d" numbers of the slots at +0x40C/+0x484/+0x4AC
+fn_800412DC BattleScene_DrawDebugStatus  # mode 7 page: round number, "Monster A", parts, energy "%d / %d"
+fn_80041A8C BattleScene_GetMode  # returns lbl_805F8538
+fn_800418E0 StepListener_Init  # BattleListener (kind 2) with vtable lbl_803586D8; "wait" byte +0xC
+fn_80041938 StepListener_Delete  # deleting dtor, vtable lbl_803586D8+8
+fn_80041994 StepListener_Update  # vtable +0xC: reports done unless a pad button is held in debug mode; then prints attacker/defender of the round
+fn_80041810 FighterStatsGetChoice  # copies the choice at stats+0x18/+0x1C/+0x20 to the out record; 16 battle callers
+fn_8020F2A4 BattleIntroOutro_BaseInit  # base ctor (vtable lbl_80388E30) of the object BattleUpdate ticks in phases 0 and 8 (gBattle+0xA34)
+fn_8020F2B4 BattleIntroOutro_BaseDelete  # deleting dtor, vtable lbl_80388E30+8
+SetObj_A34_80213150 BattleSetIntroOutro  # stores the object at gBattle+0xA34 (was SetObj_A34_80213150)
+SetObj_A38_80213810 BattleSetPresenter  # stores the object at gBattle+0xA38, the round presenter (was SetObj_A38_80213810)
+fn_80041AB4 BattleIntroOutro_Init  # derived ctor, vtable lbl_80358784
+fn_80041B1C BattleIntroOutro_Delete  # deleting dtor, vtable lbl_80358784+8
+fn_80041B74 BattleIntroOutro_TickIntro  # vtable +0xC, phase 0: intro reactions, skip button, AI's first pick
+fn_800424DC BattleIntroOutro_TickOutro  # vtable +0x10, phase 8: winner/loser reactions, victory names, GameFlowSignal
+fn_8004287C BattleIntroOutro_OnBattleOver  # vtable +0x14, called when the final round is reached: hides the selection HUD, scene state 2
+fn_80042364 FighterPlayActionReactions  # ReactionBuildForAction, then LimbPlayReaction on the 5 limbs and CharacterStartReaction
+fn_80042408 FighterPlayReaction  # ReactionName(id) -> ReactionBuild -> the 5 limbs and the character ("idlereg" swapped to "idleintro" for 0x30)
+fn_800429C0 VictoryShot_HideUI  # SetupVictoryScreenShot: collects every visible element of all screen sets in lbl_803C4F60 and hides it
+fn_80042B30 VictoryShot_FlashAndRestoreUI  # white fade + sound, shows the elements of lbl_803C4F60 again
+fn_80042C38 CombatOMatic_Init  # ctor of the 0x264 debug object lbl_805FB058 passed to DebugCombatOMaticOptionsMenu
+fn_80042CC0 CombatOMatic_Delete  # its dtor: deletes the 6 selection objects lbl_803C51D8, the charge callbacks, the menu
+fn_80043910 CombatOMatic_GetChargeCallback  # kind 0/1/2 -> lbl_805FB078[idx] / lbl_805FB080[idx] / lbl_805FB088; result goes to gBattle+0xA54
+fn_800433F8 CombatOMatic_OnResetBattle  # menu item: BattleReset(gBattle)
+fn_80043400 CombatOMatic_PartItemText  # menu item text " %s (%s)": part name and slot key of the fighter's part
+fn_800434C8 CombatOMatic_PartItemNext  # PartDefCycleSameSlot(+1) on the item's part def
+fn_80043500 CombatOMatic_PartItemPrev  # PartDefCycleSameSlot(0) on the item's part def
+fn_80043538 CombatOMatic_PartItemApply  # PartSetDef on the fighter's limb, rebuilds its model, BattleReset
+fn_800436A0 CombatOMatic_ToggleSideOwner  # toggles lbl_805FB070[side] and swaps the side's selection owner / charge callback
+fn_80043800 CombatOMatic_OwnerNameText  # menu item text: the name (+0xC) of the side's selection callback
+fn_80043824 CombatOMatic_UsePrescripted  # gives both fighters a PrescriptedSelection owner, resets the battle, closes the menus
+fn_80043964 CombatOMatic_ModItemText  # menu item text: the part's enhancement or defect name, or "None"
+fn_80043CE8 CombatOMatic_ModItemPrev  # fn_80043D84(item, 1)
+fn_80043CF0 CombatOMatic_ModItemNext  # fn_80043D84(item, 0)
+fn_80043D84 CombatOMatic_ModItemStep  # steps the item through enhancements (0..15), defects (0..3) and none
+fn_80043CF8 CombatOMatic_ModItemApply  # PartSetEnhancement / PartSetDefect on the fighter's part, BattleReset
+fn_80043E94 CombatOMatic_GenerateOpponent  # MonsterGenerateOpponent for the side, rebuilds the limbs, BattleReset
+fn_80044010 CombatOMatic_NumberItemText  # menu item text "%d" of the item's value (+4)
+fn_8004405C CombatOMatic_NumberItemPrev  # value-1, wraps to 0x10
+fn_80044078 CombatOMatic_NumberItemNext  # value+1, wraps to 0 at 0x11
+fn_80044098 CombatOMatic_ApplyForcedCharge  # copies the item's forced/result bytes to +0x45/+0x46 of both charge callbacks of the side
+fn_800440E0 CombatOMatic_ForcedChargeText  # menu item text "None" / "Fail" / "Succed"
+fn_8004415C CombatOMatic_ForcedChargeStep  # steps the forced-charge item
+fn_8020F498 ChargeCallback_Init  # base ctor (vtable lbl_80388EB0) of the per-side object at gBattle+0xA54 whose +0xC slot returns the charge flag; name at +4
+fn_8020F4F0 ChargeCallback_Delete  # deleting dtor, vtable lbl_80388EB0+8
+fn_8020F530 ChargeCallback_Poll  # base +0xC: marks decided (+0x44); returns the forced result +0x46 when forced (+0x45)
+fn_8020F554 ChargeCallback_Reset  # base +0x10: clears decided (+0x44)
+fn_8004421C PlayerChargeCallback_Init  # derived ctor (vtable lbl_80358920): input listener at +0x48, charge window timers +0x4CC/+0x4D0
+fn_800442CC PlayerChargeCallback_Delete  # deleting dtor, vtable lbl_80358920+8
+fn_8004434C PlayerChargeCallback_Poll  # +0xC: counts the charge window down with dt (BattleTakeChoice comment)
+fn_80044498 PlayerChargeCallback_Reset  # +0x10: restarts the window and registers the input listener
+fn_800444FC NoChargeCallback_Init  # derived ctor (vtable lbl_80358978)
+fn_80044540 NoChargeCallback_Delete  # deleting dtor, vtable lbl_80358978+8
+fn_80044598 NoChargeCallback_Poll  # +0xC: decided at once, returns 0
+fn_800445B0 NoChargeCallback_Reset  # +0x10: clears +0x44/+0x47
+fn_80044CDC CombatHudState_Init  # ctor of the combat HUD statics (lbl_803C5240, gSelectedPart = -1, default choice 0x4E/4)
+fn_80044F54 CombatHudState_AddRef  # creates the HUD statics on first use, bumps the count lbl_805FB090
+fn_80044FA4 CombatHudState_Release  # drops one use; on the last releases the four textures lbl_803C5308
+fn_80046F30 CombatHud_GetChoice  # copies the HUD's choice record lbl_803C529C out
+fn_80046F54 CombatHud_ChoiceMade  # returns lbl_805FB099, set when the player confirmed
+fn_80046F5C CombatHud_ResetSelection  # UI reset event, clears the choice and the 10 gPartSlotState entries, SetPartSelected(4)
+fn_80212E28 FighterPartIsBroken  # TRUE when the part slot is NULL-status or its first word (hit points) is 0; same test as BattleOnListenerDone's "broken"
+fn_8004935C CombatHud_GetSelectedPart  # returns gSelectedPart
+fn_800493A8 CombatHud_SetLimbWidgetsFlag  # sets the flag on the 5 per-limb HUD elements (lbl_803589D8) and the 2 extra ones
+fn_80049574 CombatHud_StaticInit  # static init of the HUD's choice record (ChoiceInit + ChoiceDestroy at exit) and float blocks in lbl_803C5240
+fn_800496DC StoredSelection_Init  # derived SelectionCallback ctor (vtable lbl_80358BC8): one choice slot +0x4C with pending byte +0x58
+fn_80049728 StoredSelection_Delete  # deleting dtor, vtable lbl_80358BC8+8
+fn_80049790 StoredSelection_Update  # vtable +0xC: commits the stored choice when pending
+fn_800497F4 AttackSequence_Init  # BattleListener kind 3, vtable lbl_80358C28 (AttackSequence_Update is its tick)
+fn_800498D0 AttackSequence_Delete  # deleting dtor, vtable lbl_80358C28+8
+fn_8004A5D4 AttackSequence_Begin  # vtable +0x10: resets the sequence, builds the hit/recover reactions, starts the attacker's clip
+fn_8004A94C AttackSequence_Finish  # vtable +0x14: both HUD turns on, clears the timers, BattleListener_Done
+fn_8020F30C BattlePresenter_BaseInit  # base ctor (vtable lbl_80388E50) of the round presenter at gBattle+0xA38
+fn_8020F31C BattlePresenter_BaseDelete  # deleting dtor, vtable lbl_80388E50+8
+fn_8004AC68 BattlePresenter_Init  # derived ctor, vtable lbl_80358D18
+fn_8004ACCC BattlePresenter_Delete  # deleting dtor, vtable lbl_80358D18+8
+fn_8004AD24 BattlePresenter_BeginRound  # vtable +0xC, called by BattleStartRound with the round: camera animation, attacker's turn, ability effects
+fn_8004B0E4 BattlePresenter_EndRound  # vtable +0x10, called at round end with the healed table: limb ability effects on/off, RoundNoteAbility
+fn_8004B3E0 BattlePresenter_Tick  # vtable +0x14, phases 6/7: runs the timer +0xC up to +0x8, returns 1 when done
+fn_8004C718 CharacterSetLimb  # (chr, slot, part): tears down the old limb entity of the slot, binds the new one, relinks the five limbs; 19 callers
+fn_8004CAB4 CharacterSetLimbPart  # CharacterSetLimb on the fighter's slot record, stores the part in it and LimbStatusInit
+fn_8004B754 Character_Delete  # deleting dtor (vtable lbl_80359038+8): clears the 5 limbs, frees the fighter +0xC4C, base dtors
+fn_8004BE38 Character_Update  # vtable +0x20 (dt in f1): reaction timer +0xC88, transform sync, reactions, path speed
+fn_8003DCE0 LimbRelease  # frees a limb entity: deletes its fighter slot (+0x268), then hands the entity back to its zone; 11 callers after CharacterSetLimb(chr, i, NULL)
+fn_8003DDE8 LimbSpawnForPart  # builds the part's model name (PartAnimKey + "_lr"/"_geo"), finds the template and spawns the limb entity ("The part list is missing a part")
+fn_8003DFCC LimbSpawnWithSlot  # LimbSpawnForPart, then LimbCreateSlot on the result
+fn_8004FFB4 LimbCreateSlot  # allocates the 0x40 fighter slot record for (limb, part) and stores it at limb+0x268
+fn_8004D1A0 Character_ReleaseLimbs  # vtable +0x58: CharacterSetLimb(NULL) + LimbRelease on the 5 limbs, frees the fighter +0xC4C
+fn_8004D2C8 CharacterQueueLimbAnim  # builds "<slot>_<set>_<name>" and stores it as the pending animation of the 5 limbs
+fn_8004E8D4 LimbSetPendingAnim  # stores the name at +0x28D, flag +0x38D, pending byte +0x28C
+fn_8004D39C CharacterClearPendingLimbAnims  # clears the pending byte +0x28C of the 5 limbs
+fn_8004D3F8 CharacterPlayLimbAnim  # (chr, name, slot, flag): "<slot>_<set>_<name>" on the limb, then CharacterStartReaction; PlayCharacterAnimation and 8 more
+fn_8004D760 CharacterSetMonster  # copies the monster into chr+0x898 and sets the has-monster byte +0xC84 (LoadInventoryMonster ...)
+fn_8004D7E0 CharacterSetRandomMonster  # SpawnRandomMonsterAtNode: MonsterGenerateOpponent, random STRING_MONSTER_NAME%03d, builds the fighter
+fn_8004D968 CharacterSetPresetMonster  # SpawnMonsterAtNode / SpawnDatabaseMonsterAtNode: MonsterBuildPreset, preset name, builds the fighter
+fn_8004DAF8 CharacterBuildFighter  # allocates the 0x68 fighter at +0xC4C and spawns/attaches a limb for each of the monster's parts; 11 callers
+fn_8004DCEC CharacterResolveLimbHandle  # turns the zone slot index at +0xC6C[slot] (< 1000) into the entity pointer
+fn_8004DD30 CharacterAttachSpawnedLimbs  # for the 5 handles at +0xC6C: resolve, LimbCreateSlot, CharacterSetLimb; then UpdateAllZoneEntities
+fn_8004DDEC CharacterStorePartHealth  # writes each fighter part's current health back into the monster's parts (+0x89C)
+fn_8004DE74 CharacterDamageAllParts  # CheckHazardCollision / DamagePlayerMonster: subtracts the amount from every part, drops limbs at 0, death event
+fn_8004E060 CharacterRepairPart  # AssignFieldRepairHealthPointsToPlayer: (chr, slot, amount) respawns a lost limb and sets the health
+fn_8004E2A4 CharacterGetPartHealth  # PartGetCurrentHealth of monster part [slot] (+0x89C), 0 without one
+fn_8004E2C4 CharacterGetPartMaxHealth  # PartGetMaxHealth of monster part [slot], 0 without one
+fn_8004E2E4 CharacterHasPart  # monster part [slot] (+0x89C) != NULL
+fn_8004E594 LimbNameAnimSetIndex  # takes the text after the second '_' of the name and returns the AnimSetName index that starts with it, -1 if none
+fn_8004E7D4 Limb_Delete  # deleting dtor of the limb entity (vtable lbl_80359180+8): deletes the slot +0x268, base dtors
+fn_8004EED0 LimbPlayAnimHash  # (limb, clip hash, flag): AnimSetFindClip + PropPlayAnim, "WARNING - Animation for %s not present"
+fn_8004F020 LimbPlayActionAnim  # CharacterStartAttack: builds the action's animation name for the limb and plays it
+fn_8021570C ReactionBuildForActionRow  # copies action row [id] of gGameDb+0x430, ReactionName of its first field, ReactionBuildOne
+fn_8004F0DC LimbPlayNamedAnim  # (limb, name, flag): rebuilds "%s_%s_s_%s" for the limb's own slot/part and plays it
+fn_8004F310 LimbPlayReactionNamed  # ReactionBuildNamed for the limb, StringHash, LimbPlayAnimHash
+fn_8004F3E4 LimbStartFall  # AttackSequence_LoseLimb: sets the falling byte +0x394, timer +0x390 and the launch velocity (LimbUpdateFall continues it)
+fn_802166AC GameDbFindStrikeSound  # PlayStrikeSoundFX: row with both keys in the table at db+0x4AD8 (count +0x4ADC), returns its third word or -1
+fn_80216700 GameDbFindFootstepSound  # PlayFootStepSound: same lookup in the table at db+0x4288
+fn_8004784C CombatHud_DisableBrokenLimbWidgets  # intro: clears the flag of the HUD element of each broken or missing limb, hides two elements, refreshes both fighters
+fn_80214960 LimbStatusConstruct  # ValueBoxCreate(kind 0xB) + clears the 3 effect words and the limb effect word that the dtor at 0x802149AC frees
+fn_802149AC LimbStatusDestroy  # "Destroy a limb status object": 3 effects (+8), the limb effect (+0x14), its value box (battle_ai.cpp)
+lbl_805FB014 gBattleScene  # pointer to the battle scene object (BattleScene_Init/_Delete/_Update use it)
+lbl_805FB058 gCombatOMatic  # the 0x264 debug object created in BattleScene_Start and passed to DebugCombatOMaticOptionsMenu
+lbl_805F8538 gBattleSceneMode  # mode bits: 8 = combat HUD, 7 = debug status page (BattleScene_Update / _NextMode)
+lbl_803C4F60 gVictoryShotHiddenUI  # the up to 150 UI elements VictoryShot_HideUI hid, restored by VictoryShot_FlashAndRestoreUI
+fn_8020C164 AiSelection_PrepareTables  # AI: health tier / energy bands of both fighters pick the strategy rows, lists the usable actions
+fn_8020C614 AiSelection_PickByMode  # AI: mode 0..3 choice among the candidate actions (+0x34, count +0x84)
+fn_8020D0E8 AiSelection_ListStrategies  # AI: candidate strategy ids 0x12..0x15 and their weight sums (+0xC..+0x1C)
+fn_8020D788 AiSelection_PickTargetSlot  # AI: which of the opponent's five limbs to aim at for the mode; random living one otherwise
+fn_8020DD90 AiSelection_WeightedPick  # weighted random index over n float weights at +0xC
+fn_8020DEA0 AiSelection_FilterActionsForSlot  # keeps the candidate actions whose decoded target list hits the limb
+fn_8020E04C AiSelection_PickAction  # AI: picks a candidate by most damage / highest byte / weighted random
+fn_8020E3D8 LimbEnumName  # name of limb 0..4 from lbl_80349314, else "out of range enumeration value"
+fn_8020E438 PartDefEnumName  # name of part def 0..185 from lbl_80349328, else "out of range enumeration value"
+fn_8020E530 Fighter_Init  # ctor of the 0x68 fighter: owner +0x1C, FighterStatsInit(+0x20), five slot pointers cleared
+fn_8020E59C Fighter_Delete  # dtor: clears the slots, FighterStatsDestroy(+0x20)
+fn_8020E610 FighterSetSlot  # (fighter, idx, slot): unlinks the old slot record, stores the new one with its index and back pointer
+fn_8020E650 FighterSlotSetLink  # stores the link object for a pair of limbs: slot +0xC[other index] and other +0x8
+fn_8020E668 FighterDeleteSlotLink  # deletes the link objects between two limbs' slots and clears both pointers
+fn_8020E7EC FighterSlot_Init  # ctor of the 0x40 slot record: part +0, limb entity +0x20, LimbStatusConstruct/LimbStatusInit(+0x28)
+fn_8020E864 FighterSlot_Delete  # dtor: deletes the link objects (+8, +0xC[5]), LimbStatusDestroy(+0x28)
+fn_8020E950 FighterSlotStoreToPart  # writes the slot's status (quality, health, two bytes) back into its part
+fn_8020E9CC LimbLink_BaseInit  # base ctor (vtable lbl_80388D88) of the link object CharacterSetLimb creates per limb pair; owner at +4
+fn_8020E9E0 LimbLink_BaseDelete  # deleting dtor, vtable lbl_80388D88+8
+fn_80049628 LimbLink_Init  # derived ctor, vtable lbl_80358B78
+fn_80049664 LimbLink_Delete  # deleting dtor, vtable lbl_80358B78+8
+fn_8020EB44 OwnedMonster_Delete  # dtor of the monster with five embedded 0x30 parts at +0x4C (vtable lbl_80388DC0+8): PartDestroy x5, MonsterDtor
+fn_8020EDAC OwnedMonster_Reset  # vtable +0xC: MonsterReset, the five embedded parts' ids = -1
+fn_8020ECB0 OwnedMonster_Copy  # copies name, fields and the five parts (PartCopy into the embedded blocks) from another monster
+fn_8020F188 OwnedMonster_SetPart  # vtable +0x14: PartCopy into embedded block [slot] and point slot at it
+fn_8020F1F0 OwnedMonster_ClearPart  # vtable +0x18: id -1 and NULL pointer for the slot

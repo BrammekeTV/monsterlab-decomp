@@ -3157,7 +3157,7 @@ static const SirField kLevelHeaderFields[] = {
     { 0x030, SIR_U32, 1 },    // code: its count
     { 0x038, SIR_PTR, 1 },    // code: second object list
     { 0x03C, SIR_U32, 1 },    // code: its count
-    { 0x044, SIR_PTR, 1 },    // code: the part list (fn_8003DB78, fn_8003DA7C, fn_8003DCE0): pointers to 0x10-byte entries,
+    { 0x044, SIR_PTR, 1 },    // code: the part list (fn_8003DB78, fn_8003DA7C, LimbRelease): pointers to 0x10-byte entries,
     { 0x048, SIR_U32, 1 },    //       and how many (PartListPlan)
     { 0x074, SIR_PTR, 2 },    // code: the objects projectiles are spawned from (SpawnCoffinProjectile +0x74, FireRocketAtEntity +0x78)
     { 0x07C, SIR_U32, 1 },    // code: fn_8012FFA4 copies +0x7C..+0x90 to the manager lbl_8047C730: count,
@@ -3211,7 +3211,7 @@ static const SirField kLevelSlotFields[] = {
     { 0x0E8, SIR_U32, 1 },    //       their count
     { 0x0FC, SIR_PTR, 1 },    // code: the zone's record at the start of its image (WorldTick)
     { 0x100, SIR_U32, 1 },    // word: OnZoneScreensLoaded
-    { 0x10C, SIR_U32, 1 },    // word: fn_8004DAF8
+    { 0x10C, SIR_U32, 1 },    // word: CharacterBuildFighter
     { 0x110, SIR_PTR, 1 },    // code: the zone's chain of sound groups (PlaySound)
     { 0x114, SIR_PTR, 1 }, { 0x118, SIR_U32, 2 },   // code: three tables fn_80129CC8 places: pointer, capacity, used
     { 0x120, SIR_PTR, 1 }, { 0x124, SIR_U32, 2 },

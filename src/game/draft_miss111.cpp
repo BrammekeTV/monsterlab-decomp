@@ -54,7 +54,7 @@ void* fn_801DA798(void* p) {
 }
 
 // 0x8020E668
-void fn_8020E668(u8* arg0, s32 arg1, s32 arg2) {
+void FighterDeleteSlotLink(u8* arg0, s32 arg1, s32 arg2) {
     u8* a = *(u8**)(arg0 + arg2 * 4);
     u8* b = *(u8**)(arg0 + arg1 * 4);
     u8* slot;

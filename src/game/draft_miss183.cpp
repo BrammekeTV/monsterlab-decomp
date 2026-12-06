@@ -15,18 +15,18 @@ extern "C" {
 void* fn_8003F7DC(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
 u32   fn_8003F858(void);                                    // 0x8003F858
 s32   fn_8003F8D4(void);                                    // 0x8003F8D4
-void  fn_8003DCE0(u8* p);                                   // 0x8003DCE0
+void  LimbRelease(u8* p);                                   // 0x8003DCE0
 void  fn_8001D4FC(u8* mgr);                                 // 0x8001D4FC
 void  fn_8001D718(u8* mgr, s32 idx, u8* slot);              // 0x8001D718
-void  fn_8004C718(u8* p, s32 idx, void* elem);              // 0x8004C718
-void* fn_8004D2C8(u8* arg0, const char* arg1, s32 arg2, s32 arg3); // 0x8004D2C8
-s32   fn_8004D3F8(void* c, const char* name, s32 a, s32 b); // 0x8004D3F8
-void  fn_8004D760(u8* c, u8* monster);                      // 0x8004D760
-void* fn_8004DAF8(void* c, s32 a, s32 b);                   // 0x8004DAF8
-void  fn_8004DCEC(u8* p, s32 idx);                          // 0x8004DCEC
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);              // 0x8004C718
+void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3); // 0x8004D2C8
+s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b); // 0x8004D3F8
+void  CharacterSetMonster(u8* c, u8* monster);                      // 0x8004D760
+void* CharacterBuildFighter(void* c, s32 a, s32 b);                   // 0x8004DAF8
+void  CharacterResolveLimbHandle(u8* p, s32 idx);                          // 0x8004DCEC
 s32   fn_8004E300(void* a, s32 b);                          // 0x8004E300
 u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
-void* fn_8004FFB4(void* id, void* part);                    // 0x8004FFB4
+void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
 s32   fn_801A3010(void* obj, void* data);                   // 0x801A3010
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
@@ -49,7 +49,7 @@ extern u8   gWorldState[];       // 0x803E6D00
 extern s32  lbl_803C4E28[];      // 0x803C4E28 (combat part zone-loaded flags)
 extern u8*  lbl_805FAF78;        // 0x805FAF78 (lightning / operating table manager)
 extern u8*  lbl_805FAF80;        // 0x805FAF80 (Troublescope state)
-extern u8*  lbl_805FB014;        // 0x805FB014 (battle camera object)
+extern u8*  gBattleScene;        // 0x805FB014 (battle camera object)
 extern s32  lbl_805FB034;        // 0x805FB034 (number of combat part zones)
 extern s32  lbl_805FB038;        // 0x805FB038
 extern u8   lbl_805FB0BF;        // 0x805FB0BF
@@ -88,10 +88,10 @@ void UpdatePartLoading(void) {
     for (i = 0; i < 5; i++) {
         s32 off = i * 4;
         s32 soff = i * 0x1A4;
-        fn_8004DCEC(*(u8**)lbl_805FAF78, i);
+        CharacterResolveLimbHandle(*(u8**)lbl_805FAF78, i);
         void* ent = *(void**)(*(u8**)lbl_805FAF78 + off + 0xC6C);
         if (ent != NULL) {
-            *(void**)(lbl_805FAF78 + soff + 0x1A4) = fn_8004FFB4(ent, *(void**)(lbl_805FAF78 + off + 0x92C));
+            *(void**)(lbl_805FAF78 + soff + 0x1A4) = LimbCreateSlot(ent, *(void**)(lbl_805FAF78 + off + 0x92C));
             u8* slot = lbl_805FAF78 + soff + 8;
             s32 count = *(s32*)(slot + 0x198);
             s32 sel;
@@ -103,8 +103,8 @@ void UpdatePartLoading(void) {
             if (sel >= 0) {
                 u8* body = *(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50);
                 if (body != NULL) *(u8*)(body + 0x28C) = 0;
-                fn_8004C718(*(u8**)lbl_805FAF78, i, NULL);
-                fn_8004C718(*(u8**)lbl_805FAF78, i, *(void**)(lbl_805FAF78 + soff + 0x1A4));
+                CharacterSetLimb(*(u8**)lbl_805FAF78, i, NULL);
+                CharacterSetLimb(*(u8**)lbl_805FAF78, i, *(void**)(lbl_805FAF78 + soff + 0x1A4));
                 u8* obj = *(u8**)(lbl_805FAF78 + soff + 0x1A8);
                 if ((*(ObjGetFn*)(*(u8**)obj + 0xC))(obj) != NULL) {
                     u8* c = (*(ObjGetFn*)(*(u8**)obj + 0xC))(obj);
@@ -143,10 +143,10 @@ void UpdatePartLoading(void) {
                 *(u32*)(*(u8**)(*(u8**)mgr + 4) + 0x20) |= 0x8000;
                 *(u8*)(*(u8**)mgr + 0xC83) = 0;
             }
-            fn_8004D2C8(*(u8**)lbl_805FAF78, "hanging", 0, 1);
+            CharacterQueueLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
             if (lbl_805FAF78 != NULL) {
                 u8* chr = *(u8**)lbl_805FAF78;
-                if (chr != NULL) fn_8004D3F8(chr, "hanging", 0, 1);
+                if (chr != NULL) CharacterPlayLimbAnim(chr, "hanging", 0, 1);
             }
             *(u8*)(lbl_805FAF78 + 0xA8C) = 1;
             if (i == *(s32*)(lbl_805FAF78 + 0xA80)) fn_8001D4FC(lbl_805FAF78);
@@ -187,13 +187,13 @@ void Troublescope_Update(void) {
             for (i = 0; i < 5; i++) {
                 u8* m = *(u8**)(lbl_805FAF80 + 0xC);
                 u8* body = *(u8**)(m + i * 4 + 0xC50);
-                fn_8004C718(m, i, NULL);
-                fn_8003DCE0(body);
+                CharacterSetLimb(m, i, NULL);
+                LimbRelease(body);
             }
             *(u8**)(lbl_805FAF80 + 4) = *(u8**)(gSaveSystem + *(s32*)(lbl_805FAF80 + 0x10) * 4 + 0xA30);
             if (*(u8**)(lbl_805FAF80 + 4) != NULL) {
-                fn_8004D760(*(u8**)(lbl_805FAF80 + 0xC), *(u8**)(lbl_805FAF80 + 4));
-                fn_8004DAF8(*(u8**)(lbl_805FAF80 + 0xC), 1, 0);
+                CharacterSetMonster(*(u8**)(lbl_805FAF80 + 0xC), *(u8**)(lbl_805FAF80 + 4));
+                CharacterBuildFighter(*(u8**)(lbl_805FAF80 + 0xC), 1, 0);
                 lbl_805FB038 = 5;
             }
             u8* obj = *(u8**)(lbl_805FAF80 + 8);
@@ -214,13 +214,13 @@ void Troublescope_Update(void) {
         }
         for (i = 0; i < 5; i++) {
             s32 off = i * 4;
-            fn_8004DCEC(*(u8**)(lbl_805FAF80 + 0xC), i);
+            CharacterResolveLimbHandle(*(u8**)(lbl_805FAF80 + 0xC), i);
             void* ent = *(void**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC6C);
             if (ent != NULL) {
-                void* e = fn_8004FFB4(ent, *(void**)(*(u8**)(lbl_805FAF80 + 4) + off + 4));
+                void* e = LimbCreateSlot(ent, *(void**)(*(u8**)(lbl_805FAF80 + 4) + off + 4));
                 if (e != NULL) {
-                    fn_8004C718(*(u8**)(lbl_805FAF80 + 0xC), i, NULL);
-                    fn_8004C718(*(u8**)(lbl_805FAF80 + 0xC), i, e);
+                    CharacterSetLimb(*(u8**)(lbl_805FAF80 + 0xC), i, NULL);
+                    CharacterSetLimb(*(u8**)(lbl_805FAF80 + 0xC), i, e);
                     u8* body = *(u8**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC50);
                     if (body != NULL) {
                         fn_8004EDD0(body, 1, 0);
@@ -328,8 +328,8 @@ void UpdateCombatHUD(f32 a0) {
             }
         }
     }
-    if (fn_8003F8D4() != 0 && *(s32*)(lbl_805FB014 + 0x4F4) == 1) {
-        u8* cam = *(u8**)(lbl_805FB014 + 0x4D4);
+    if (fn_8003F8D4() != 0 && *(s32*)(gBattleScene + 0x4F4) == 1) {
+        u8* cam = *(u8**)(gBattleScene + 0x4D4);
         u8* shot = (*(ObjGetFn*)(*(u8**)cam + 0x10))(cam);
         lbl_805FB1C1 = 1;
         if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)fn_8003F7DC()) {

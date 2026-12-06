@@ -8,7 +8,7 @@
 extern "C" s32 PartGetMaxHealth(u8*);
 
 // 0x8004E2C4
-extern "C" s32 fn_8004E2C4(s32 a3, s32 a4) {
+extern "C" s32 CharacterGetPartMaxHealth(s32 a3, s32 a4) {
     u32 t0 = (((u32)(uintptr_t)(a4) << 2) | ((u32)(uintptr_t)(a4) >> 30)) & 0xfffffffcu;
     u32 t1 = (u32)(uintptr_t)(a3) + (u32)(t0);
     u8* t2 = *(u8**)((u8*)(uintptr_t)(t1) + 2204);

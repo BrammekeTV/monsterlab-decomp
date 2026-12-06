@@ -26,9 +26,9 @@ void  fn_80147990(s32 a, s32 b);                                 // 0x80147990
 void  fn_80148228(void);                                         // 0x80148228
 void  fn_80148314(s32 n, u8* buf);                               // 0x80148314
 void  fn_8027FF24(void);                                         // 0x8027FF24
-void  fn_8003DCE0(u8* p);                                        // 0x8003DCE0
-void  fn_8004C718(u8* p, s32 idx, void* elem);                   // 0x8004C718
-void  fn_8020EDAC(u8* p);                                        // 0x8020EDAC
+void  LimbRelease(u8* p);                                        // 0x8003DCE0
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
+void  OwnedMonster_Reset(u8* p);                                        // 0x8020EDAC
 s32   fn_80333424(const char* s, void* file);                    // 0x80333424
 void  fclose(void* obj);                                    // 0x80333B60
 u8*   fn_80146C44(u8* p, u8* src, s32* count);                   // 0x80146C44
@@ -77,8 +77,8 @@ void fn_8013E2DC(void) {
     if (lbl_805FB3C0 != NULL) {
         for (i = 0; i < 5; i++) {
             u8* elem = *(u8**)(lbl_805FB3C0 + 0xC50 + i * 4);
-            fn_8004C718(lbl_805FB3C0, i, NULL);
-            fn_8003DCE0(elem);
+            CharacterSetLimb(lbl_805FB3C0, i, NULL);
+            LimbRelease(elem);
         }
         lbl_805FB3C0 = NULL;
     }
@@ -86,12 +86,12 @@ void fn_8013E2DC(void) {
     if (lbl_805FB3CC != NULL) {
         for (i = 0; i < 5; i++) {
             u8* elem = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
-            fn_8004C718(lbl_805FB3CC, i, NULL);
-            fn_8003DCE0(elem);
+            CharacterSetLimb(lbl_805FB3CC, i, NULL);
+            LimbRelease(elem);
         }
         lbl_805FB3CC = NULL;
     }
-    fn_8020EDAC(lbl_803F20C4);
+    OwnedMonster_Reset(lbl_803F20C4);
 }
 
 // 0x80142878

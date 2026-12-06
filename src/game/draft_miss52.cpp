@@ -53,7 +53,7 @@ void  LimbStatusInit(u8** field, PartInstance** part);                  // 0x802
 
 u8* fn_8020EAD4(u8* arg0);                                             // 0x8020EAD4
 void  fn_8020EDF0(u8* dst, u8* src);                                    // 0x8020EDF0
-void  fn_8020EB44(u8* p, s32 del);                                      // 0x8020EB44
+void  OwnedMonster_Delete(u8* p, s32 del);                                      // 0x8020EB44
 void  fn_8003E000(u8* a, u8* b, u8* c);                                 // 0x8003E000
 void  fn_80133698(void* world, s32 zone);                               // 0x80133698
 s32   ZoneLoadAsync(void* world, s32 zone, int a, void (*done)(void*, void*), s32 arg);   // 0x80132098
@@ -61,11 +61,11 @@ void  fn_8003DB60(void* a, void* b);                                    // 0x800
 s32   fn_8004FCB4(u8* obj, u8* other);                                    // 0x8004FCB4
 s32   fn_8004EDA0(u8* a, u8* b);                                        // 0x8004EDA0
 s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);    // 0x801B5338
-s32   fn_8004EED0(u8* arg0, u32 arg1, s32 arg2);                        // 0x8004EED0
-void* fn_8004DAF8(void* c, s32 a, s32 b);                               // 0x8004DAF8
-void* fn_8003DDE8(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
-void* fn_8004FFB4(void* id, void* part);                                // 0x8004FFB4
-void  fn_8004C718(u8* p, s32 idx, void* elem);                          // 0x8004C718
+s32   LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);                        // 0x8004EED0
+void* CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
+void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
+void* LimbCreateSlot(void* id, void* part);                                // 0x8004FFB4
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);                          // 0x8004C718
 void* fn_801B50FC(u8* p);                                               // 0x801B50FC (returns the object's transform matrix)
 u8*   fn_801B6E74(u8* a3);                                              // 0x801B6E74
 s32   fn_801ED538(u8* a3);                                              // 0x801ED538
@@ -143,7 +143,7 @@ extern s32  lbl_805F84E4;           // 0x805F84E4
 extern s32  lbl_805F84E8;           // 0x805F84E8
 extern s32  lbl_805FB03C;           // 0x805FB03C
 extern s32  lbl_805FB040;           // 0x805FB040
-extern u8*  lbl_805FB014;           // 0x805FB014 (battle camera object)
+extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 extern u32  lbl_805FB9A4;           // 0x805FB9A4 (lock flag)
 extern s32  lbl_805FB1D8[];         // 0x805FB1D8 (2 entries)
 extern s32  lbl_805FB1E0[];         // 0x805FB1E0 (2 entries)
@@ -325,8 +325,8 @@ void fn_8003D964(u8* obj) {
     fn_8020EDF0(b, t2);
     *(s32*)(b + 0x44) = 6;
     fn_8003E000(obj, a, b);
-    fn_8020EB44(b, -1);
-    fn_8020EB44(a, -1);
+    OwnedMonster_Delete(b, -1);
+    OwnedMonster_Delete(a, -1);
 }
 
 // 0x8003DB78
@@ -374,7 +374,7 @@ void* fn_8003DB78(u32 hash, s32 a, s32 b) {
 // 0x80044CDC
 // Resets the combat part-selection HUD state (lbl_803C5240 block and the 0x805FB0xx flags) and,
 // if the battle camera object has a view record (+0x4D4), copies its two pose triples/quads.
-void* fn_80044CDC(void* arg) {
+void* CombatHudState_Init(void* arg) {
     u8* b = lbl_803C5240;
     lbl_805FB090 = 0;
     lbl_805FB094 = NULL;
@@ -423,7 +423,7 @@ void* fn_80044CDC(void* arg) {
     *(s32*)(b + 0xd0) = 0;
     *(s32*)(b + 0xd4) = 0;
     for (s32 i = 0; i < 10; i++) *(s32*)(b + 0x28 + i * 4) = -1;
-    u8* cam = *(u8**)(lbl_805FB014 + 0x4d4);
+    u8* cam = *(u8**)(gBattleScene + 0x4d4);
     if (cam != NULL) {
         u8* v = *(u8**)(cam + 4);
         *(f32*)(b + 0x68) = *(f32*)(v + 0x0);
@@ -542,7 +542,7 @@ void fn_8004CEE8(void* arg) {
 // 0x8004D7E0
 // Spawns a random opponent: sets the speed constant (6.0 or 3.5 depending on spec flag 0x4000),
 // generates the monster, then names it from STRING_MONSTER_NAME%03d (random 1..N, N = lbl_805F8708).
-void* fn_8004D7E0(u8* mon, s32 tmplIndex, s32 a2) {
+void* CharacterSetRandomMonster(u8* mon, s32 tmplIndex, s32 a2) {
     if (!(*(u32*)(*(u8**)(mon + 4) + 0x1c) & 0x4000)) *(f32*)(mon + 0x9f4) = lbl_805FD25C;
     else *(f32*)(mon + 0x9f4) = lbl_805FD268;
     MonsterGenerateOpponent(mon + 0x898, tmplIndex);
@@ -570,14 +570,14 @@ void* fn_8004D7E0(u8* mon, s32 tmplIndex, s32 a2) {
         }
     }
     if (name != NULL) MonsterSetName(mon + 0x898, name);
-    if (*(u32*)(*(u8**)(mon + 4) + 0x20) & 0x200000) return fn_8004DAF8(mon, 0, a2);
+    if (*(u32*)(*(u8**)(mon + 4) + 0x20) & 0x200000) return CharacterBuildFighter(mon, 0, a2);
     return NULL;
 }
 
 // 0x8004E060
 // Applies `delta` damage (negative = heal) to fighter `slot`'s part, creating its part instance
 // first if needed (phase 2 + heal), then signals when every limb part is dead.
-void fn_8004E060(u8* p, s32 slot, s32 delta) {
+void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
     u8* tbl = *(u8**)(p + 0xc4c);
     if (tbl == NULL) return;
     s32 off = slot * 4;
@@ -587,16 +587,16 @@ void fn_8004E060(u8* p, s32 slot, s32 delta) {
         s32* part = *(s32**)(pa + 0x89c);
         s32 kind = *part;
         if (kind != -1) {
-            u8* r = (u8*)fn_8003DDE8(part, slot, kind, 1, 0);
+            u8* r = (u8*)LimbSpawnForPart(part, slot, kind, 1, 0);
             *(u8**)(pa + 0xc6c) = r;
             if (r != NULL) {
                 if ((uintptr_t)r < 0x3e8) {   // cmplwi: a pointer is not a zone number (signed, every PC pointer was)
                     *(u8**)(pa + 0xc6c) =
                         *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1a4) + ((s32)(intptr_t)r - 1) * gZoneResourceSize + 0x10c);
                 }
-                u8* q = (u8*)fn_8004FFB4(*(u8**)(pa + 0xc6c), *(u8**)(pa + 0x89c));
+                u8* q = (u8*)LimbCreateSlot(*(u8**)(pa + 0xc6c), *(u8**)(pa + 0x89c));
                 if (q != NULL) {
-                    fn_8004C718(p, slot, q);
+                    CharacterSetLimb(p, slot, q);
                     UpdateAllZoneEntities();
                 }
             }
@@ -634,8 +634,8 @@ void fn_8004E060(u8* p, s32 slot, s32 delta) {
 // 0x8004F0DC
 // Builds the animation name for a reaction slot: finds which prefix from the slot-name table
 // occurs in `name`; if it is the object's own slot (+4 of vcall 0xCC), uses `name` as is,
-// otherwise composes "<slot>_<animset>_s_<name>" and passes the hash to fn_8004EED0.
-s32 fn_8004F0DC(void* obj, const char* name, s32 arg2) {
+// otherwise composes "<slot>_<animset>_s_<name>" and passes the hash to LimbPlayAnimHash.
+s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2) {
     u8* o = (u8*)obj;
     s32 found = -1;
     for (s32 i = 0; i < 5; i++) {
@@ -675,7 +675,7 @@ s32 fn_8004F0DC(void* obj, const char* name, s32 arg2) {
     } else {
         SysSprintf(buf, "%s", name);
     }
-    return fn_8004EED0(o, StringHash(buf), arg2);
+    return LimbPlayAnimHash(o, StringHash(buf), arg2);
 }
 
 // Inserts a 0x20-byte entry into the 4-slot priority list at p+0xB04, ordered by the f32 at

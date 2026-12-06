@@ -97,7 +97,7 @@ game: that is what the put-back of the template's bytes is for.
   fighter): putting on the same part again does not read it again. So the port checks every frame which of
   the two (template or mod) a zone must show, not only at the read.
 - 186 is fixed in two places: `PART_DEFS` in `src/game/battle_core.cpp` (stepping to the next part of
-  the same limb: it never reaches row 186) and `fn_8020E438` (a name per row, with a fallback for
+  the same limb: it never reaches row 186) and `PartDefEnumName` (a name per row, with a fallback for
   other rows). A save stores a part's row in one byte (0xFF = none), so row 186 fits. Without the mod the
   row of a saved black hole shows as the template head (`save.modparts`).
 

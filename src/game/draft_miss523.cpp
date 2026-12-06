@@ -17,7 +17,7 @@ void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 void fn_80023160(void);
 void fn_800698DC(u8* p);
 u8* fn_8006D34C(u8* p, s32 arg1);
-void fn_8020E864(u8* p, s32 del);
+void FighterSlot_Delete(u8* p, s32 del);
 void operator_delete(void* p);
 void fn_800A7D88(u8* obj, u32 hash);
 s32 fn_800AEFEC(u8* p, u8* sphere, f32* contact);
@@ -83,7 +83,7 @@ void fn_8004E874(u8* arg0) {
 
     temp_r0 = *(u8**)(arg0 + 0x268);
     if (temp_r0 != 0) {
-        fn_8020E864(temp_r0, 1);
+        FighterSlot_Delete(temp_r0, 1);
         *(s32*)(arg0 + 0x268) = 0;
     }
     fn_800698DC(arg0);

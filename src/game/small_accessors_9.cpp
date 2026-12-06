@@ -129,12 +129,12 @@ extern "C" s32 fn_8022E438(u8* a3) {
 }
 
 // 0x80213150
-extern "C" void fn_80213150(u8* a3, s32 a4) {
+extern "C" void BattleSetIntroOutro(u8* a3, s32 a4) {
     *(s32*)(a3 + 0xA34) = a4;
 }
 
 // 0x80213810
-extern "C" void fn_80213810(u8* a3, s32 a4) {
+extern "C" void BattleSetPresenter(u8* a3, s32 a4) {
     *(s32*)(a3 + 0xA38) = a4;
 }
 

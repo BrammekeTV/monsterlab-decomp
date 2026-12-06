@@ -27,11 +27,11 @@ s32   fn_80048CB4(s32 side);                                         // 0x80048C
 void  fn_8004B938(u8* chr);                                          // 0x8004B938
 void  fn_8004BA50(u8* chr);                                          // 0x8004BA50
 void  fn_8004C710(u8* chr, s32 a, s32 b);                            // 0x8004C710
-void  fn_8004E060(u8* fighters, s32 slot, s32 delta);                // 0x8004E060
-s32   fn_8004E2A4(u8* fighters, s32 slot);                           // 0x8004E2A4
-s32   fn_8004E2C4(u8* fighters, s32 slot);                           // 0x8004E2C4
-u32   fn_8004E2E4(u8* fighters, s32 slot);                           // 0x8004E2E4
-void  fn_8004F3E4(u8* limb, s32 on);                                 // 0x8004F3E4
+void  CharacterRepairPart(u8* fighters, s32 slot, s32 delta);                // 0x8004E060
+s32   CharacterGetPartHealth(u8* fighters, s32 slot);                           // 0x8004E2A4
+s32   CharacterGetPartMaxHealth(u8* fighters, s32 slot);                           // 0x8004E2C4
+u32   CharacterHasPart(u8* fighters, s32 slot);                           // 0x8004E2E4
+void  LimbStartFall(u8* limb, s32 on);                                 // 0x8004F3E4
 u8*   fn_8006FBDC(void);                                             // 0x8006FBDC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
@@ -264,9 +264,9 @@ void AssignFieldRepairHealthPointsToPlayer(void) {
     u8* fighters = *(u8**)(gGame + 0xD614);
     if (fighters != NULL && (*(s32*)(*(u8**)(fighters + 4) + 0x1C) & 0x2000)) {
         for (s32 i = 0; i < 5; i++) {
-            if (fn_8004E2E4(fighters, i) == 0) continue;
-            s32 cur = fn_8004E2A4(fighters, i);
-            f32 maxHp = (f32)fn_8004E2C4(fighters, i);
+            if (CharacterHasPart(fighters, i) == 0) continue;
+            s32 cur = CharacterGetPartHealth(fighters, i);
+            f32 maxHp = (f32)CharacterGetPartMaxHealth(fighters, i);
             f32 repaired = maxHp * fn_8002D524(i);
             s32 delta = (s32)((f32)cur - repaired);
             s32 lo = (s32)(-maxHp);
@@ -276,7 +276,7 @@ void AssignFieldRepairHealthPointsToPlayer(void) {
             } else {
                 change = delta > 0 ? 0 : delta;
             }
-            fn_8004E060(fighters, i, change);
+            CharacterRepairPart(fighters, i, change);
             total -= (u32)change;
             if (repaired < maxHp) allRepaired = 0;
         }
@@ -370,7 +370,7 @@ void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
     *(s32*)(*(u8**)(partp + 0x28) + 0x28) = 1;
     if (side != RoundGetAttacker(*(void**)((u8*)seq + 4))) PlayCameraAnimation(0x95F2DC8Fu);
     PlaySound(0x66BB2D2Du, 0, 0, 0, 0, 0);
-    fn_8004F3E4(limb, 1);
+    LimbStartFall(limb, 1);
     fn_801F0658(0.25f);
 
     u8* limbPart = (*(GetFn*)(*(u8**)limb + 0xCC))(limb);

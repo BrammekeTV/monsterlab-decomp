@@ -35,20 +35,20 @@ int   SysSprintf(char* buf, const char* fmt, ...);
 void  TextureRelease(void* tex);                                                // 0x80184028
 void  app_PlayMusic(u32 hash, f32 vol);
 s32   fn_8003F8D4(void);                                                        // 0x8003F8D4
-void fn_80040F44(u8* p);                                                     // 0x80040F44
+void BattleScene_NextMode(u8* p);                                                     // 0x80040F44
 void  fn_80041874(u8* p);                                                       // 0x80041874
-u8*   fn_800418E0(u8* p, s32 a2);                                               // 0x800418E0
-void  fn_80041AB4(u8* p);                                                       // 0x80041AB4
-u8* fn_80042C38(u8* p);                                                     // 0x80042C38
+u8*   StepListener_Init(u8* p, s32 a2);                                               // 0x800418E0
+void  BattleIntroOutro_Init(u8* p);                                                       // 0x80041AB4
+u8* CombatOMatic_Init(u8* p);                                                     // 0x80042C38
 void DebugCombatOMaticOptionsMenu(u8* p);                                                        // 0x80042E04
-void* fn_80043910(void* a0, s32 idx, s32 kind);                                 // 0x80043910
+void* CombatOMatic_GetChargeCallback(void* a0, s32 idx, s32 kind);                                 // 0x80043910
 void  fn_800445E4(u8* p);                                                       // 0x800445E4
 u8*   fn_800445F4(u8* p, s32 del);                                              // 0x800445F4
 void  fn_80044C58(u8* p);                                                       // 0x80044C58
 u8*   fn_80044C7C(u8* p, s32 del);                                              // 0x80044C7C
-void* fn_80044F54(void);                                                        // 0x80044F54
-u8*   fn_800497F4(u8* p);                                                       // 0x800497F4
-void  fn_8004AC68(u8* p);                                                       // 0x8004AC68
+void* CombatHudState_AddRef(void);                                                        // 0x80044F54
+u8*   AttackSequence_Init(u8* p);                                                       // 0x800497F4
+void  BattlePresenter_Init(u8* p);                                                       // 0x8004AC68
 void  fn_80070FAC(u8* p, f32 v);                                                // 0x80070FAC
 void  fn_800712B4(void);                                                        // 0x800712B4
 void  fn_800712B8(void);                                                        // 0x800712B8
@@ -74,9 +74,9 @@ void  fn_801B4160(u8* p);                                                       
 void* fn_801D40E0(s32 n);                                                       // 0x801D40E0
 u32   fn_801EC880(u8* p, u32 hash);                                             // 0x801EC880
 void* fn_80209814(void* v);                                                     // 0x80209814
-s32   fn_80213130(u8* battle, u8* x);                                           // 0x80213130
-void  fn_80213150(u8* battle, u8* x);                                           // 0x80213150
-void  fn_80213810(u8* battle, u8* x);                                           // 0x80213810
+s32   BattleAddListener(u8* battle, u8* x);                                           // 0x80213130
+void  BattleSetIntroOutro(u8* battle, u8* x);                                           // 0x80213150
+void  BattleSetPresenter(u8* battle, u8* x);                                           // 0x80213810
 BOOL  fn_80217094(u8* lab, s32 level);                                          // 0x80217094
 BOOL  fn_80217134(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
@@ -91,9 +91,9 @@ extern s32 lbl_803471C0[];         // 0x803471C0 (score table indexed by RayScen
 extern u8  lbl_803C4298[];         // 0x803C4298
 extern s32 lbl_803C51D8[];         // 0x803C51D8
 extern u8  lbl_8047C7D8[];         // 0x8047C7D8
-extern s32 lbl_805F8538;           // 0x805F8538
+extern s32 gBattleSceneMode;           // 0x805F8538
 extern s32 lbl_805FB028;           // 0x805FB028
-extern void* lbl_805FB058;         // 0x805FB058
+extern void* gCombatOMatic;         // 0x805FB058
 extern u8  lbl_805FB070[];         // 0x805FB070
 extern u8* lbl_805FB964;           // 0x805FB964
 extern s32 lbl_805FB970;           // 0x805FB970
@@ -164,7 +164,7 @@ extern "C" {
 
 // 0x80040824
 // Battle scene constructor: two element arrays, then the camera/target slot tables cleared.
-u8* fn_80040824(u8* arg0) {
+u8* BattleScene_Init(u8* arg0) {
     fn_8032F1E8(arg0, (void (*)(void))fn_80044C58, (void (*)(void))fn_80044C7C, 0x148, 2);
     fn_8032F1E8(arg0 + 0x290, (void (*)(void))fn_800445E4, (void (*)(void))fn_800445F4, 0xBC, 2);
     *(s32*)(arg0 + 0x4EC) = 2;
@@ -191,42 +191,42 @@ u8* fn_80040824(u8* arg0) {
 // 0x80040ACC
 // Starts the battle scene: registers both fighters, builds the battle helper objects, binds the
 // stats owners and HUD records, picks the music.
-void fn_80040ACC(u8* arg0, u8* arg1, u8* arg2) {
-    lbl_805F8538 = 8;
+void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
+    gBattleSceneMode = 8;
     *(s32*)(gBattle + 0xAD0) = lbl_805FB028;
     BattleSetFighter(gBattle, 0, arg1, 0);
     BattleSetFighter(gBattle, 1, arg2, 0);
 
     u8* n = (u8*)fn_801D40E0(0x10);
-    if (n != NULL) n = fn_800418E0(n, 1);
-    fn_80213130(gBattle, n);
+    if (n != NULL) n = StepListener_Init(n, 1);
+    BattleAddListener(gBattle, n);
 
     n = (u8*)fn_801D40E0(0x24);
-    if (n != NULL) fn_80041AB4(n);
-    fn_80213150(gBattle, n);
+    if (n != NULL) BattleIntroOutro_Init(n);
+    BattleSetIntroOutro(gBattle, n);
 
     n = (u8*)fn_801D40E0(0x48);
-    if (n != NULL) n = fn_800497F4(n);
-    fn_80213130(gBattle, n);
+    if (n != NULL) n = AttackSequence_Init(n);
+    BattleAddListener(gBattle, n);
 
     n = (u8*)fn_801D40E0(0x18);
-    if (n != NULL) fn_8004AC68(n);
-    fn_80213810(gBattle, n);
+    if (n != NULL) BattlePresenter_Init(n);
+    BattleSetPresenter(gBattle, n);
 
     n = (u8*)fn_801D40E0(1);
     if (n != NULL) fn_80041874(n);
     *(u8**)(arg0 + 0x408) = n;
 
     n = (u8*)fn_801D40E0(0x264);
-    if (n != NULL) fn_80042C38(n);
-    lbl_805FB058 = n;
+    if (n != NULL) CombatOMatic_Init(n);
+    gCombatOMatic = n;
     DebugCombatOMaticOptionsMenu(n);  // r3 = the new 0x264 object
 
     for (s32 i = 0; i < 2; i++) {
         FighterStatsSetOwner(((u8**)(gBattle + 0xA00))[i] + 0x20,
                              lbl_805FB070[i] == 0 ? lbl_803C51D8[i * 2] : lbl_803C51D8[i * 2 + 1]);
         ((void**)(gBattle + 0xA54))[i] = NULL;
-        ((void**)(gBattle + 0xA54))[i] = fn_80043910(lbl_805FB058, i, lbl_805FB070[i] != 0);
+        ((void**)(gBattle + 0xA54))[i] = CombatOMatic_GetChargeCallback(gCombatOMatic, i, lbl_805FB070[i] != 0);
     }
 
     u8* ch = (u8*)CharacterFind(0x01AE9B07);
@@ -238,10 +238,10 @@ void fn_80040ACC(u8* arg0, u8* arg1, u8* arg2) {
     ((void**)(gBattle + 0xA54))[0] = NULL;
     if (lbl_803C4298[0x1C] == 1) {
         FighterStatsSetOwner(f0 + 0x20, lbl_803C51D8[1]);
-        ((void**)(gBattle + 0xA54))[0] = fn_80043910(lbl_805FB058, 0, 1);
+        ((void**)(gBattle + 0xA54))[0] = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 1);
     } else {
         FighterStatsSetOwner(f0 + 0x20, lbl_803C51D8[4]);
-        ((void**)(gBattle + 0xA54))[0] = fn_80043910(lbl_805FB058, 0, 0);
+        ((void**)(gBattle + 0xA54))[0] = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 0);
     }
 
     u8* f1 = ((u8**)(gBattle + 0xA00))[1];
@@ -253,14 +253,14 @@ void fn_80040ACC(u8* arg0, u8* arg1, u8* arg2) {
     }
     if (alt) {
         FighterStatsSetOwner(f1 + 0x20, lbl_803C51D8[5]);
-        ((void**)(gBattle + 0xA54))[1] = fn_80043910(lbl_805FB058, 1, 2);
+        ((void**)(gBattle + 0xA54))[1] = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 2);
     } else {
         FighterStatsSetOwner(f1 + 0x20, lbl_803C51D8[3]);
-        ((void**)(gBattle + 0xA54))[1] = fn_80043910(lbl_805FB058, 1, 1);
+        ((void**)(gBattle + 0xA54))[1] = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 1);
     }
 
-    *(void**)(arg0 + 0x4F0) = fn_80044F54();
-    if (lbl_803C4298[0x1C] == 0x1D) fn_80040F44(arg0);
+    *(void**)(arg0 + 0x4F0) = CombatHudState_AddRef();
+    if (lbl_803C4298[0x1C] == 0x1D) BattleScene_NextMode(arg0);
     if (fn_8003F8D4() != 0) {
         app_PlayMusic(0x06BE5C73u, 1.0f);
     } else {

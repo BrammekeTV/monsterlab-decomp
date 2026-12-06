@@ -101,7 +101,7 @@ void fn_80007CD4(u8* arg0) {
 // 0x80042364
 // Plays the hit reaction on each of the five limbs of the fighter (arg2 holds the five limb
 // pointers, the character pointer sits at +0x1C), then starts the character's reaction.
-void fn_80042364(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+void FighterPlayActionReactions(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     u8 sp8[0x500];
     ReactionBuildForAction((char*)sp8, *(s32*)(arg1 + 0x8), (void**)arg2, *(s32*)(arg1 + 0x0));
     for (s32 i = 0; i < 5; i++) {
@@ -122,9 +122,9 @@ void fn_80042364(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 }
 
 // 0x80042408
-// Like fn_80042364, but the reaction name comes from the id at *arg1 and action 0x30 uses the
+// Like FighterPlayActionReactions, but the reaction name comes from the id at *arg1 and action 0x30 uses the
 // "idleintro" name. The name buffer lives inside the reaction buffer at +0x100 (element 1).
-void fn_80042408(u8* arg0, s32* arg1, s32 arg2, u8* arg3, s32 arg4) {
+void FighterPlayReaction(u8* arg0, s32* arg1, s32 arg2, u8* arg3, s32 arg4) {
     u8 sp8[0x500];
     ReactionBuild(sp8, *arg1, arg3, ReactionName(arg2));
     if (arg2 == 0x30) {

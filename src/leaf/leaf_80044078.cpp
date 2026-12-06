@@ -6,7 +6,7 @@
 #include "types.h"
 
 // 0x80044078
-extern "C" u32 fn_80044078(u8* a3) {
+extern "C" u32 CombatOMatic_NumberItemNext(u8* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 212);
     s32 t1 = *(s32*)(t0 + 4);
     u32 t2 = (u32)(t1) + 1u;

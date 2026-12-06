@@ -6,11 +6,11 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern u8* lbl_805FB014;
+extern u8* gBattleScene;
 
 // 0x800F5ED8
 void CombatPanelAnimComplete(void) {
-    u8* t0 = *(u8**)((u8*)&lbl_805FB014);
+    u8* t0 = *(u8**)((u8*)&gBattleScene);
     if (t0 == 0) {
         return;
     }

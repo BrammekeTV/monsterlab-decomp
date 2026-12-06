@@ -53,9 +53,9 @@ u8* fn_80037324(u8* p);                                         // 0x80037324
 u8* fn_80038618(u8* p);                                         // 0x80038618
 u8* fn_80039CF8(u8* p);                                         // 0x80039CF8
 void fn_8003E0A4(void);                                         // 0x8003E0A4
-u8* fn_80040824(u8* p);                                         // 0x80040824
-void fn_80040ACC(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
-u8* fn_800497F4(u8* p);                                         // 0x800497F4
+u8* BattleScene_Init(u8* p);                                         // 0x80040824
+void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
+u8* AttackSequence_Init(u8* p);                                         // 0x800497F4
 s32 fn_800508D0(void);                                          // 0x800508D0
 void fn_800508EC(void);                                         // 0x800508EC
 void fn_80050EB0(f32 a0);                                       // 0x80050EB0
@@ -77,9 +77,9 @@ u8* fn_801B3308(void);                                          // 0x801B3308
 void fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 u8* fn_8020EAD4(u8* arg0);                                      // 0x8020EAD4
-void fn_8020F2A4(u8* p);                                         // 0x8020F2A4
-s32 fn_80213130(u8* battle, u8* x);                             // 0x80213130
-void fn_80213150(u8* battle, u8* x);                             // 0x80213150
+void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
+s32 BattleAddListener(u8* battle, u8* x);                             // 0x80213130
+void BattleSetIntroOutro(u8* battle, u8* x);                             // 0x80213150
 s32 fn_802188B8(void* lab, s32 idx);                            // 0x802188B8
 void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 void* UTF8ToUCS2String(const char* path, const char* mode);          // 0x80333D50 (fopen)
@@ -105,7 +105,7 @@ extern const char lbl_805F91E8[];
 extern f32 lbl_805F9408;
 extern u8 lbl_805F95F8[];
 extern u8* lbl_805FB010;
-extern u8* lbl_805FB014;
+extern u8* gBattleScene;
 extern u8* lbl_805FB01C;
 extern u8* lbl_805FB020;
 extern u8 lbl_805FB024;
@@ -631,24 +631,24 @@ void fn_8003CF7C(f32 dt) {
         if (lbl_803C4298[0x1C] != 0x1C) {
             u8* obj = (u8*)fn_801D40E0(0x4F8);
             if (obj != NULL) {
-                obj = fn_80040824(obj);
+                obj = BattleScene_Init(obj);
             }
-            lbl_805FB014 = obj;
-            fn_80040ACC(obj, lbl_805FB01C, lbl_805FB020);
+            gBattleScene = obj;
+            BattleScene_Start(obj, lbl_805FB01C, lbl_805FB020);
         } else if (gBattle != NULL) {
             u8* a = (u8*)fn_801D40E0(0x48);
             u8* a2 = a;
             if (a != NULL) {
-                a2 = fn_800497F4(a);
+                a2 = AttackSequence_Init(a);
             }
-            fn_80213130(gBattle, a2);
+            BattleAddListener(gBattle, a2);
             u8* b = (u8*)fn_801D40E0(4);
             u8* b2 = b;
             if (b != NULL) {
-                fn_8020F2A4(b);
+                BattleIntroOutro_BaseInit(b);
                 b2 = b;
             }
-            fn_80213150(gBattle, b2);
+            BattleSetIntroOutro(gBattle, b2);
         }
         u8* f1 = *(u8**)(lbl_805FB01C + 0x1C);
         if (f1 != NULL) f1 -= 0xC48;
@@ -687,7 +687,7 @@ void fn_8003CF7C(f32 dt) {
         f32 mx = (x2 + x1) / 2.0f;
         f32 my = (y2 + y1) / 2.0f;
         f32 mz = (z2 + z1) / 2.0f;
-        u8* cam = *(u8**)(lbl_805FB014 + 0x4D4);
+        u8* cam = *(u8**)(gBattleScene + 0x4D4);
         u8* t = *(u8**)(cam + 0x4);
         *(f32*)(t + 0x0) = mx;
         *(f32*)(t + 0x4) = my;
@@ -699,7 +699,7 @@ void fn_8003CF7C(f32 dt) {
         up[2] = 1.0f;
         f32 quat[4];
         fn_801458B0(quat, dir, up);
-        cam = *(u8**)(lbl_805FB014 + 0x4D4);
+        cam = *(u8**)(gBattleScene + 0x4D4);
         t = *(u8**)(cam + 0x4);
         *(f32*)(t + 0xC) = quat[0];
         *(f32*)(t + 0x10) = quat[1];

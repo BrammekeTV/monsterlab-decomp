@@ -14,7 +14,7 @@ s32   fn_800584D0(u8* arg0, u8* arg1);                          // 0x800584D0
 s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
 u8*   fn_800C2FF0(u8* p);                                       // 0x800C2FF0
 u8*   fn_8021F644(u8* p, s32 del);                              // 0x8021F644
-u8*   fn_8020F42C(u8* p, s32 del);                              // 0x8020F42C
+u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 0x8020F42C
 u8*   fn_80116C04(u8* p, s32 del);                              // 0x80116C04
 
 extern f32 lbl_805FDF98;  // 0x805FDF98
@@ -166,10 +166,10 @@ void fn_801ACC48(u8* arg0, u8* arg1, s32 arg2) {
 }
 
 // 0x8020F5B0
-// Deleting destructor: base dtor fn_8020F42C on arg0, frees it if arg1 > 0. Returns arg0.
-u8* fn_8020F5B0(u8* arg0, s32 arg1) {
+// Deleting destructor: base dtor SelectionCallback_Delete on arg0, frees it if arg1 > 0. Returns arg0.
+u8* PrescriptedSelection_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_8020F42C(arg0, 0);
+        SelectionCallback_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

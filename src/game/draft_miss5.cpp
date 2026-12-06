@@ -38,7 +38,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2);          // 0x801E0054
 void  UIPlayAnim(void* el, u32 anim);                             // 0x8019BE40
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 void  fn_80016FD0(Character* c, int animate);                     // 0x80016FD0
-void  fn_80041810(u8* dst, u8* src);                              // 0x80041810 (copy a choice)
+void  FighterStatsGetChoice(u8* dst, u8* src);                              // 0x80041810 (copy a choice)
 void* TextureLoadShared(const char* name);                              // 0x80109330 (texture lookup by name)
 void  fn_8018D370(const char* fmt, ...);                          // 0x8018D370 (debug log)
 void* UIAnim_FindByName(void* set, u32 hash);                           // 0x80198F1C
@@ -60,7 +60,7 @@ void  fn_801ED554(u8* out, u8* color);                            // 0x801ED554
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
 void  fn_801EF070(u8* heap, void* p);                             // 0x801EF070
 u8*   fn_801F8110(u8* p, s32 a4);                                 // 0x801F8110
-BOOL  fn_80212E28(u8** slot);                                     // 0x80212E28
+BOOL  FighterPartIsBroken(u8** slot);                                     // 0x80212E28
 void  operator_delete(void* p);                                   // 0x801D426C
 char* StrCopy(char* dst, const char* src);                        // 0x8022127C
 }
@@ -124,7 +124,7 @@ void CharacterStartReaction(u8* arg0) {
     if ((*(VGetFn*)(*(u8**)arg0 + 0xF0))(arg0) + 0x20 == NULL) return;
 
     u8 choice[12];
-    fn_80041810(choice, (*(VGetFn*)(*(u8**)arg0 + 0xF0))(arg0) + 0x20);
+    FighterStatsGetChoice(choice, (*(VGetFn*)(*(u8**)arg0 + 0xF0))(arg0) + 0x20);
     s32 limb = *(s32*)(choice + 8);
     ChoiceDestroy(choice, -1);
 
@@ -193,7 +193,7 @@ s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1) {
 // 0x8020F3D4
 // Callback object constructor: sets the vtable, the owner (+8), clears two flag bytes and
 // names the callback with a placeholder string.
-u8* fn_8020F3D4(u8* arg0, s32 arg1) {
+u8* SelectionCallback_Init(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x8) = arg1;
     *(u8*)(arg0 + 0x4) = 0;
     *(void**)arg0 = lbl_80388E80;
@@ -204,7 +204,7 @@ u8* fn_8020F3D4(u8* arg0, s32 arg1) {
 
 // 0x8020F42C
 // Deleting destructor of the callback object: frees it when del > 0.
-u8* fn_8020F42C(u8* arg0, s32 arg1) {
+u8* SelectionCallback_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL && arg1 > 0) {
         operator_delete(arg0);
     }
@@ -385,7 +385,7 @@ void ExplorationHudSetFighter(u8* arg0, u8* arg1, s32 arg2) {
         }
 
         s32 state;
-        if (fn_80212E28(slot)) {
+        if (FighterPartIsBroken(slot)) {
             state = 4;
         } else {
             u8* tune = *(u8**)(gGameDb->data + 0x99D0);

@@ -12,7 +12,7 @@ extern "C" {
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 u32   RandomU32(void);                                      // 0x80143460
-void  fn_800493A8(s32 on);                                  // 0x800493A8
+void  CombatHud_SetLimbWidgetsFlag(s32 on);                                  // 0x800493A8
 void  fn_8004947C(void);                                    // 0x8004947C
 void  fn_80049494(void);                                    // 0x80049494
 u8*   fn_8006FBDC(void);                                    // 0x8006FBDC
@@ -389,7 +389,7 @@ void SetHitBoxes(BOOL a0) {
         fn_80139FD0(on);
         break;
     case 0xE38C521Fu:
-        fn_800493A8(on);
+        CombatHud_SetLimbWidgetsFlag(on);
         if (on == 0) {
             fn_8004947C();
             CombatHUDDisableInput(0xAD4C5703u);

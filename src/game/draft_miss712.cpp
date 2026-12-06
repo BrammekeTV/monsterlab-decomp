@@ -513,7 +513,7 @@ void fn_802086B8(u8* arg0) {
 }
 
 // 0x8020F6A4
-void fn_8020F6A4(void) {
+void PrescriptedChoices_StaticInit(void) {
     // (object offset from base, size, limb); handle = object offset - 0xA8.
     static const s32 kChoice[14][3] = {
         {0xA8, 0x68, 2},  {0xB4, 0x68, 3},  {0xC0, 0xDC, 4},  {0xCC, 0xBA, 1},

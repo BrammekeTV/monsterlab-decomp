@@ -24,7 +24,7 @@ void     fn_80088004(u8* p, f32 dt);                    // 0x80088004
 void     fn_801268C8(u8* world, u8* data, f32 v);       // 0x801268C8
 u8*      fn_801292D4(u8* p, s32 del);                   // 0x801292D4 (deleting dtor)
 u8*      fn_8020EAD4(u8* p);                            // 0x8020EAD4
-void     fn_8020EB44(u8* p, s32 del);                   // 0x8020EB44 (deleting dtor)
+void     OwnedMonster_Delete(u8* p, s32 del);                   // 0x8020EB44 (deleting dtor)
 
 extern f32 lbl_805FEEC8;   // 0x805FEEC8 (float constant)
 extern f32 lbl_805FEEE0;   // 0x805FEEE0 (float constant)
@@ -105,7 +105,7 @@ void fn_8013E46C(void) {
     *(f32*)(st + 0x4) = lbl_805FEFBC;
     *(f32*)(st + 0x8) = lbl_805FEFB4;
     fn_8020EAD4(lbl_803F20C4);
-    __register_global_object(lbl_803F20C4, (void (*)(void*))fn_8020EB44, lbl_803F20B8);
+    __register_global_object(lbl_803F20C4, (void (*)(void*))OwnedMonster_Delete, lbl_803F20B8);
 }
 
 // 0x801A9E30
