@@ -44,7 +44,7 @@ extern "C" f32 fn_800B7398(u8* a3) {
 }
 
 // 0x800A23E4
-extern "C" f32 fn_800A23E4(u8* a3) {
+extern "C" f32 CastleSaw_GetMeter(u8* a3) {
     return *(f32*)(a3 + 0xCF4);
 }
 

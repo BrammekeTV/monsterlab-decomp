@@ -154,7 +154,7 @@ typedef u8* (*GetObjFn)(u8* self);
 // 0x800A5164
 // Weighted random pick of 0, 1 or 2 using three weights chosen by RaySceneTest() (a 0..3
 // selector, argument ignored): roll in [0, w0+w1+w2); below w0 -> 0, else 1 or 2 by w1.
-s32 fn_800A5164(void) {
+s32 CastleSaw_RollPathDifficulty(void) {
     s32 w0 = 0, w1 = 0, w2 = 0;
     const s32* t = NULL;
     switch (RaySceneTest(NULL)) {
@@ -210,7 +210,7 @@ typedef void (*VCallOut)(f32* out, u8* self);
 // position (+ (0,0,1)), orientation = look-at of the entity's vector (via vtable slots at
 // *(arg1+0xD4) 0x20/0x24/0x28), marks it dirty, copies the position into +0x278 and clears
 // the state fields; finally sets KPADSetHoriParam(0, 0.1, 0.8).
-void fn_800A6704(u8* arg0, u8* arg1) {
+void SawBlade_Place(u8* arg0, u8* arg1) {
     f32 off[3] = {0.0f, 0.0f, 1.0f};
     f32 pos[3], dir[3], quat[4], a[3], b[3];
     u8* vt = *(u8**)(arg1 + 0xD4);
@@ -259,7 +259,7 @@ typedef u8* (*VCallRetPtr)(u8* self);
 // Per-frame update: the timer at +0x264 falls by 100*dt (min 0) and shifts the x position of
 // the object at +4 by timer*dt (old position saved to +0x278..); then syncs the transform and
 // advances the gauge at +0x270 by dt * (timer / table[RaySceneTest()]).
-void fn_800A7064(u8* arg0, f32 farg0) {
+void SawBlade_UpdateOnArm(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - 100.0f * farg0;
     if (*(f32*)(arg0 + 0x264) < 0.0f) {
         *(f32*)(arg0 + 0x264) = 0.0f;
@@ -294,7 +294,7 @@ void fn_800A7064(u8* arg0, f32 farg0) {
 // *(arg0+0x9C)+0x48 (hashes 0x3E5CA6BC idle, 0x9A89E014 when +0x268 < 0, 0xD6F786CC otherwise
 // when |+0x268| > 0.1 * table[RaySceneTest()]), restarts the animation if it changed, then
 // advances the gauge at +0x270 by dt * (+0x264 / table[RaySceneTest()]).
-void fn_800A76B4(u8* arg0) {
+void SawBlade_UpdateAnim(u8* arg0) {
     u8* info = *(u8**)(arg0 + 0x9C);
     void* set = *(void**)(info + 0x48);
     u8 clipA = (u8)AnimSetFindClip(set, (s32)0x3E5CA6BCu);

@@ -1,5 +1,5 @@
 // Missing functions batch 241: projectile/camera-follow object setup (fn_800AB028 ... fn_800B07F0),
-// slot registration, controller lookup (fn_800A6F00) and the path database helpers (ObjDbAddNodeToGroup, NodeRecordCopy).
+// slot registration, controller lookup (SawBlade_ReadTilt) and the path database helpers (ObjDbAddNodeToGroup, NodeRecordCopy).
 #include <math.h>
 #include "types.h"
 #include "engine/math.h"
@@ -48,7 +48,7 @@ void fn_800AB028(u8* obj) {
 // Reads the current history entry (0x84-byte ring at +4) of the controller selected by lbl_803C4298+0x38,
 // takes -value at +0x14 clamped to [-1, 1], and returns the signed table value of the highest threshold
 // in lbl_80346B68 that its magnitude exceeds (0 if none). Returns 0 with no history.
-f32 fn_800A6F00(void) {
+f32 SawBlade_ReadTilt(void) {
     f32 sp[6];
     u8* ctl = fn_801483BC(*(s32*)(lbl_803C4298 + 0x38));
     if (*(s32*)(ctl + 0x14) == 0) {

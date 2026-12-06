@@ -14,8 +14,8 @@ u32  fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
 void fn_801EC8C4(u8* p, u32 a, u32 b);                           // 0x801EC8C4
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);                 // 0x801ECD1C
 
-void fn_800A68F8(u8* a, u8* b, u8* c, f32 d);                    // 0x800A68F8
-void fn_800A71F0(u8* a, u8* b);                                  // 0x800A71F0
+void SawBlade_UpdatePower(u8* a, u8* b, u8* c, f32 d);                    // 0x800A68F8
+void SawBlade_CheckObstacles(u8* a, u8* b);                                  // 0x800A71F0
 
 s32  CheckBugSound(void);
 void ResetCounter(void);
@@ -101,7 +101,7 @@ void fn_800A50B4(u8** out, u8* head, s32* keyPtr) {
 // 0x800A6694
 // Creates the voice SFX handle lbl_805FBBAC once, then plays the cue and stores its
 // handle at +0x28C.
-s32 fn_800A6694(u8* arg0) {
+s32 SawBlade_StartSound(u8* arg0) {
     if (lbl_805FBBAC == NULL) {
         void* v = fn_801D40E0(1);
         if (v != NULL) {
@@ -115,15 +115,15 @@ s32 fn_800A6694(u8* arg0) {
 }
 
 // 0x800A7020
-void fn_800A7020(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    fn_800A68F8(arg0, arg1, arg2, farg0);
-    fn_800A71F0(arg0, arg1);
+void SawBlade_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+    SawBlade_UpdatePower(arg0, arg1, arg2, farg0);
+    SawBlade_CheckObstacles(arg0, arg1);
 }
 
 // 0x800A7828
 // When the requested state at +0x288 differs from the current one at +0x284, sends the
 // matching cue for the new state to the sub-object at +0x94, then adopts the new state.
-void fn_800A7828(u8* arg0) {
+void SawBlade_UpdateStateCue(u8* arg0) {
     if (*(s32*)(arg0 + 0x288) == *(s32*)(arg0 + 0x284)) {
         return;
     }
@@ -148,7 +148,7 @@ void fn_800A7828(u8* arg0) {
 
 // 0x800A791C
 // Returns the value at +0x264 divided by the table entry selected by RaySceneTest.
-f32 fn_800A791C(u8* arg0) {
+f32 SawBlade_GetPowerRatio(u8* arg0) {
     s32 idx = RaySceneTest(arg0);
     f32 value = *(f32*)(arg0 + 0x264);
     return value / lbl_80346AB8[idx];

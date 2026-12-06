@@ -10,7 +10,7 @@ extern "C" {
 u8*   GetGlobalSettings(void);                                                  // 0x801DB5E4
 u32   RandomU32(void);
 void  operator_delete(void* p);                                                 // 0x801D426C
-void  fn_800A3188(u8* tree, u8* node);                                          // 0x800A3188
+void  CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                                          // 0x800A3188
 void  fn_800A4EBC(u8* pair, s32 key, u8* srcTree);                              // 0x800A4EBC
 u8*   fn_800A526C(u8* map, u8* parent, u8 isLeft, u8 allGreater, u8* pair);   // 0x800A526C (returns the new node)
 void  fn_800A53B8(u8* dst, u8* src);                                            // 0x800A53B8
@@ -58,7 +58,7 @@ static inline void Normalize3(f32* out, f32 x, f32 y, f32 z) {
 
 // Frees a (up to four levels unrolled in the original) subtree of a std::map temp tree.
 static inline void FreeTree(u8* tree, u8* root) {
-    if (root != NULL) fn_800A3188(tree, root);
+    if (root != NULL) CastleSaw_TreeFreeSubtree(tree, root);
 }
 
 extern "C" {
@@ -268,7 +268,7 @@ void fn_800645C8(u8* arg0, u8* arg1) {
 // 0x800A43C0
 // std::map<u32, std::map<...>>::operator[]-style insert: when no entry with the key arg1 exists in
 // the map arg0, builds a temporary (key, empty sub-map) pair and inserts it, then frees the
-// temporary trees (unrolled four levels deep in the original, deeper nodes through fn_800A3188).
+// temporary trees (unrolled four levels deep in the original, deeper nodes through CastleSaw_TreeFreeSubtree).
 void fn_800A43C0(u8* arg0, u32 arg1) {
     // lower_bound(key): last node whose key is not below arg1.
     u8* end = arg0 + 4;

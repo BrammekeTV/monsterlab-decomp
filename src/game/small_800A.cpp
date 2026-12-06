@@ -16,8 +16,8 @@ u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);            // 0x800C407C (
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void* fn_80209814(void* v);                                      // 0x80209814
-void  fn_800A71C8(u8* p, u32 a);                                 // 0x800A71C8
-void  fn_800A75C8(u8* p);                                        // 0x800A75C8
+void  SawBlade_SendEvent(u8* p, u32 a);                                 // 0x800A71C8
+void  SawBlade_UpdateNeedle(u8* p);                                        // 0x800A75C8
 
 extern f32 lbl_80346B58[];          // 0x80346B58 (f32 table indexed by RaySceneTest)
 extern f32 lbl_80346B38[];          // 0x80346B38 (f32 table indexed by RaySceneTest)
@@ -56,10 +56,10 @@ void fn_800A17F8(u8* p) {
 }
 
 // 0x800A1BEC
-// Passes the object at +0xC8C to fn_800A71C8 with the constant 0x437B3D65, then to fn_800A75C8.
+// Passes the object at +0xC8C to SawBlade_SendEvent with the constant 0x437B3D65, then to SawBlade_UpdateNeedle.
 void fn_800A1BEC(u8* p) {
-    fn_800A71C8(*(u8**)(p + 0xc8c), 0x437B3D65u);
-    fn_800A75C8(*(u8**)(p + 0xc8c));
+    SawBlade_SendEvent(*(u8**)(p + 0xc8c), 0x437B3D65u);
+    SawBlade_UpdateNeedle(*(u8**)(p + 0xc8c));
 }
 
 // 0x800A22F4
@@ -112,7 +112,7 @@ void* fn_800A34C0(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800A3504
 // Deleting destructor: base dtor fn_800C40C0(p, 0) when p is non-null, then frees p when del > 0.
-u8* fn_800A3504(u8* p, s32 del) {
+u8* SawTrack_Delete(u8* p, s32 del) {
     if (p) {
         fn_800C40C0(p, 0);
         if (del > 0) operator_delete(p);
@@ -136,7 +136,7 @@ void* fn_800A38F4(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800A3944
 // Deleting destructor: base dtor GameEntity_Delete(p, 0) when p is non-null, then frees p when del > 0.
-u8* fn_800A3944(u8* p, s32 del) {
+u8* SawPath_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -194,7 +194,7 @@ u8* fn_800A5B4C(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll) {
 
 // 0x800A5BCC
 // Deleting destructor: base dtor GameEntity_Delete(p, 0) when p is non-null, then frees p when del > 0.
-u8* fn_800A5BCC(u8* p, s32 del) {
+u8* SawObstacle_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -206,7 +206,7 @@ u8* fn_800A5BCC(u8* p, s32 del) {
 // Clears the flag byte at +0x264. If the object's virtual slot 0xC returns non-null, that
 // object's slot 0xC call result gets bit 1 cleared at +8. Then bit 1 is cleared at +0x20 of
 // the sub-object at +4.
-void fn_800A5CB4(u8* p) {
+void SawObstacle_Deactivate(u8* p) {
     *(u8*)(p + 0x264) = 0;
     u8* sub = (*(VFnRetPtr*)(*(u8**)p + 0xc))(p);
     if (sub != NULL) {

@@ -76,7 +76,7 @@ extern "C" void fn_8009B240(u8* a3) {
 }
 
 // 0x800A1BE4
-extern "C" void fn_800A1BE4(u8* a3, f32 f1) {
+extern "C" void CastleSaw_UpdateHints(u8* a3, f32 f1) {
     ExperimentBase_UpdateHints(a3, f1);
 }
 

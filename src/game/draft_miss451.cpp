@@ -107,7 +107,7 @@ void fn_8009C1E8(u8* arg0, u8* arg1) {
 
 // 0x800A6630
 // Resets the global float state, stops the handle at +0x28C and clears the widget value at +0x94.
-void fn_800A6630(u8* arg0) {
+void SawBlade_Shutdown(u8* arg0) {
     KPADSetHoriParam(0, lbl_805FDEB0, lbl_805FDEB4);
     fn_8020A398(*(s32*)(arg0 + 0x28C));
     u8* p = arg0 + 0x94;

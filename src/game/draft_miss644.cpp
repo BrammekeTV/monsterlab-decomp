@@ -195,7 +195,7 @@ u8* fn_8009B7A8(u8* arg0, u8* arg1) {
 // 0x800A076C
 // Places the camera/guide pair: queries the ground vector below the actor, turns the offset
 // pair by the angle between the ground vector and the up axis, then publishes both points.
-void fn_800A076C(u8* arg0) {
+void CastleSaw_SetupCamera(u8* arg0) {
     u8* a = *(u8**)(lbl_803C4298 + 4);
     (*(SlotFn_i*)(*(u8**)a + 0x50))(a, 0);
     a = *(u8**)(lbl_803C4298 + 4);

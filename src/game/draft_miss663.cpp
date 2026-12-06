@@ -33,8 +33,8 @@ void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                           
 void  ReactorHeart_SetTargetLeak(u8* p, s32 b);                                     // 0x800995AC
 f32   ReactorHeart_AddPressure(u8* obj, f32 v);                                   // 0x800999B4
 void  fn_801EC080(u8* a, u8* b);                                     // 0x801EC080
-void  fn_800A2E70(u8* self, u8* payload);                            // 0x800A2E70
-void  fn_800A3188(u8* self, u8* node);                               // 0x800A3188
+void  CastleSaw_TreeFreeAll(u8* self, u8* payload);                            // 0x800A2E70
+void  CastleSaw_TreeFreeSubtree(u8* self, u8* node);                               // 0x800A3188
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
 void  fn_8009C1E8(f32* out, u8* p);                                  // 0x8009C1E8
 void* AstralRift_FindFollowCamera(u8* p);                                            // 0x8009A47C
@@ -478,7 +478,7 @@ static void FreeShapeNodeL3(u8* self, u8* n) {
     if (c != NULL) {
         fn_800A23FC(self, c);
     }
-    fn_800A2E70(self, n + 0xC);
+    CastleSaw_TreeFreeAll(self, n + 0xC);
     operator_delete(n);
 }
 
@@ -486,7 +486,7 @@ static void FreeShapeNodeL2(u8* self, u8* n) {
     if (n == NULL) return;
     FreeShapeNodeL3(self, *(u8**)(n + 0));
     FreeShapeNodeL3(self, *(u8**)(n + 4));
-    fn_800A2E70(self, n + 0xC);
+    CastleSaw_TreeFreeAll(self, n + 0xC);
     operator_delete(n);
 }
 
@@ -494,17 +494,17 @@ static void FreeShapeNodeL1(u8* self, u8* n) {
     if (n == NULL) return;
     FreeShapeNodeL2(self, *(u8**)(n + 0));
     FreeShapeNodeL2(self, *(u8**)(n + 4));
-    fn_800A2E70(self, n + 0xC);
+    CastleSaw_TreeFreeAll(self, n + 0xC);
     operator_delete(n);
 }
 
-// Second tree (rooted at +0x14): the deepest nodes pass their children to fn_800A3188.
+// Second tree (rooted at +0x14): the deepest nodes pass their children to CastleSaw_TreeFreeSubtree.
 static void FreeIndexNodeD3(u8* self2, u8* n) {
     if (n == NULL) return;
     u8* c = *(u8**)(n + 0);
-    if (c != NULL) fn_800A3188(self2, c);
+    if (c != NULL) CastleSaw_TreeFreeSubtree(self2, c);
     c = *(u8**)(n + 4);
-    if (c != NULL) fn_800A3188(self2, c);
+    if (c != NULL) CastleSaw_TreeFreeSubtree(self2, c);
     operator_delete(n);
 }
 
@@ -524,8 +524,8 @@ static void FreeIndexNodeD1(u8* self2, u8* n) {
 
 // 0x800A23FC
 // Destroys a node of the two-tree structure: frees the subtrees at +0 and +4 (each node gives
-// its payload at +0xC to fn_800A2E70 before it is deleted), then the second tree rooted at
-// +0x14 (its leaves go to fn_800A3188 with self2 = node+0x10), then the node itself.
+// its payload at +0xC to CastleSaw_TreeFreeAll before it is deleted), then the second tree rooted at
+// +0x14 (its leaves go to CastleSaw_TreeFreeSubtree with self2 = node+0x10), then the node itself.
 void fn_800A23FC(u8* self, u8* node) {
     FreeShapeNodeL1(self, *(u8**)(node + 0));
     FreeShapeNodeL1(self, *(u8**)(node + 4));

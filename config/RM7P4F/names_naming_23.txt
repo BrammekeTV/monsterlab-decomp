@@ -1,0 +1,46 @@
+# naming_23: names from reading the code/asm (old new  # evidence)
+fn_8009FE24 CastleSaw_Delete  # vtable lbl_8035CF88 slot 0x8; experiment built by Session_8009F8E8 for level castle_saw (saw_bladeA, saw_path_NN props)
+fn_800A076C CastleSaw_SetupCamera  # vtable slot 0x54 (SetupCamera in ExperimentBase): places the camera/guide pair
+fn_800A0BAC CastleSaw_AimCamera  # called from UpdateGame and ResetGame: rotates the two camera offsets by the blade direction and publishes them
+fn_800A0FB4 CastleSaw_FindProps  # called by the constructor: scans the zone for the saw blade, tracks, rollers and arm props by hash
+fn_800A11F4 CastleSaw_RegisterPaths  # called by the constructor: scans the saw_path_NN_eA/mA/hA objects and registers each with its difficulty
+fn_800A1850 CastleSaw_PlaceArm  # moves the arm prop (+0xCD4, saw_arm_01A) to the target position and starts its anim clip
+fn_800A19B0 CastleSaw_StartMusic  # vtable slot 0x60 (StartMusic): app_PlayMusic(0x8D4B9D04)
+fn_800A19C0 CastleSaw_Reset  # vtable slot 0xC (Reset): signals the blade, starts the sounds, picks the timer, places the rollers
+fn_800A1BE4 CastleSaw_UpdateHints  # vtable slot 0x14: forwards to ExperimentBase_UpdateHints
+fn_800A1C2C CastleSaw_UpdateGame  # vtable slot 0x58 (UpdateGame): timers, blade and roller movement, HUD timer
+fn_800A232C CastleSaw_ResetGame  # vtable slot 0x5C (ResetGame): resets the meter and timers, notifies the blade
+fn_800A23E4 CastleSaw_GetMeter  # vtable slot 0x64 (GetMeter): returns the meter float at +0xCF4
+fn_800A2AEC CastleSaw_TreeInsertFixup  # red-black insert fixup used by the three map inserts of this experiment
+fn_800A2E70 CastleSaw_TreeFreeAll  # frees every node of the tree rooted at tree+8; called by the destructor
+fn_800A3188 CastleSaw_TreeFreeSubtree  # recursively frees left child, right child, then the node
+fn_800A4EE4 CastleSaw_PickRandomPath  # picks a random active path object from the inner tree of the entry with the given key
+fn_800A5164 CastleSaw_RollPathDifficulty  # weighted random pick of 0, 1 or 2 (the easy/medium/hard path index) used by PickRandomPath
+fn_800A3504 SawTrack_Delete  # vtable lbl_8035D120 slot 0x8; entity built by Entity_800A34C0 for the saw track pieces
+fn_800A355C SawTrack_BindPath  # vtable slot 0xC8: picks a random path for this track, places it and the arm
+fn_800A36E8 SawTrack_ReleasePath  # vtable slot 0xCC: plays the clip, releases the linked path and its obstacles
+fn_800A381C SawTrack_Update  # vtable slot 0x20: flags each list item's transform, runs the base and virtual update
+fn_800A3944 SawPath_Delete  # vtable lbl_8035D280 slot 0x8; entity built by Entity_800A38F4, the saw_path objects registered by difficulty
+fn_800A39A4 SawPath_SortEntries  # sorts the 0xC8-byte entries at +0x98 into three index lists by name hash
+fn_800A3CAC SawPath_Register  # called by CastleSaw_RegisterPaths: inserts the path into the tree by key, then sorts its entries
+fn_800A3E08 SawPath_PlaceAt  # called by SawTrack_BindPath: copies position and orientation from the track, then assigns obstacles
+fn_800A3F2C SawPath_AssignObstacles  # for each of three groups assigns the first unclaimed obstacle of the saw type to every slot, sorts by x
+fn_800A415C SawPath_Update  # vtable slot 0x20: places each slot's object at its record position
+fn_800A424C SawPath_ReleaseObstacles  # called by SawTrack_ReleasePath: runs slot 0xC0 on each slot object and clears the three groups
+fn_800A5BCC SawObstacle_Delete  # vtable lbl_8035D6D0 slot 0x8; base class of the three obstacle entities (Entity_800A5DD4/6008/610C)
+fn_800A5C2C SawObstacle_Activate  # vtable slot 0xBC: sets the active flag bytes +0x264/+0x265 and the draw flags
+fn_800A5CB4 SawObstacle_Deactivate  # slot 0xC0 of all four obstacle vtables: clears the flag byte +0x264 and the draw flags; called on release
+fn_800A65AC SawBlade_Delete  # vtable lbl_8035D7C8 slot 0x8; entity built by Entity_800A6538, stored by hash kHashSawBlade at +0xC8C
+fn_800A6630 SawBlade_Shutdown  # called by CastleSaw_Delete: resets the global floats, stops the sound handle at +0x28C
+fn_800A6694 SawBlade_StartSound  # called by CastleSaw_Reset: plays the cue and stores its handle at +0x28C
+fn_800A6704 SawBlade_Place  # called by script function PlaceSaw: position and look-at orientation from the entity, clears state
+fn_800A68F8 SawBlade_UpdatePower  # power value +0x264 drains or is held up by the button, clamped, then drives the blade transform
+fn_800A6F00 SawBlade_ReadTilt  # reads the controller history entry and returns the signed table value for its magnitude
+fn_800A7020 SawBlade_Update  # called from CastleSaw_UpdateGame: runs UpdatePower then the obstacle check
+fn_800A7064 SawBlade_UpdateOnArm  # called from the arm state: power falls, x shifts by it, gauge +0x270 advances
+fn_800A71C8 SawBlade_SendEvent  # EventSend to the blade with the given hash; five callers in the experiment
+fn_800A71F0 SawBlade_CheckObstacles  # finds the first active path obstacle the blade's collision query hits, releases it, applies the penalty
+fn_800A75C8 SawBlade_UpdateNeedle  # maps the power ratio to an angle and refreshes the HUD needle widget (the experiment looks up Buzzsaw_needle)
+fn_800A76B4 SawBlade_UpdateAnim  # picks one of three anim clips from the tilt at +0x268, advances the gauge
+fn_800A7828 SawBlade_UpdateStateCue  # sends the cue for the requested state +0x288 when it differs from +0x284
+fn_800A791C SawBlade_GetPowerRatio  # returns +0x264 divided by the difficulty table entry

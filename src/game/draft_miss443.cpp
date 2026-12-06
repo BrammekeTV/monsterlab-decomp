@@ -15,9 +15,9 @@ void  TreeNodeFreeSubtree(u8* self, u8* node);                            // 0x8
 void  ExperimentBase_Delete(u8* p, s32 a);                                  // 0x8006FAF4
 void  fn_8009C1E8(f32* out, u8* p);                               // 0x8009C1E8
 void  fn_800A23FC(u8* self, u8* node);                            // 0x800A23FC
-void  fn_800A2E70(void* unused, u8* tree);                        // 0x800A2E70
-void  fn_800A3188(u8* self, u8* node);                            // 0x800A3188
-void  fn_800A6630(u8* p);                                         // 0x800A6630
+void  CastleSaw_TreeFreeAll(void* unused, u8* tree);                        // 0x800A2E70
+void  CastleSaw_TreeFreeSubtree(u8* self, u8* node);                            // 0x800A3188
+void  SawBlade_Shutdown(u8* p);                                         // 0x800A6630
 u8*   fn_800C210C(u8* p, s32 del);                                // 0x800C210C
 u8*   fn_800C42FC(u8* p, s32 del);                                // 0x800C42FC
 s32   fn_800DECD8(u8* p, f32 dt);                                 // 0x800DECD8
@@ -104,7 +104,7 @@ static void FreeTreeNode(u8* cont, u8* n, s32 depth, FreeFieldFn freeField) {
     operator_delete(n);
 }
 
-// Same shape, but every node (leaf too) also runs fn_800A2E70 on its sub-tree at +0xC first.
+// Same shape, but every node (leaf too) also runs CastleSaw_TreeFreeAll on its sub-tree at +0xC first.
 static void FreeTreeNodeSub(u8* cont, u8* n, s32 depth) {
     if (depth == 0) {
         u8* a = *(u8**)(n + 0x0);
@@ -117,7 +117,7 @@ static void FreeTreeNodeSub(u8* cont, u8* n, s32 depth) {
         u8* r = *(u8**)(n + 0x4);
         if (r != NULL) FreeTreeNodeSub(cont, r, depth - 1);
     }
-    fn_800A2E70(cont, n + 0xc);
+    CastleSaw_TreeFreeAll(cont, n + 0xc);
     operator_delete(n);
 }
 
@@ -330,7 +330,7 @@ s32 AstralFollowCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
 // handles, drops the zone-slot flags, frees the three owned tree containers (+0xCE8, +0xCD8
 // with its inner tree at +0x10), destroys the members at +0xC74 and +0x8C, and frees the
 // object when del > 0.
-u8* fn_8009FE24(u8* arg0, s32 arg1) {
+u8* CastleSaw_Delete(u8* arg0, s32 arg1) {
     typedef void (*VFn)(u8*);
     if (arg0 != NULL) {
         *(u8**)(arg0 + 0x4) = lbl_8035CF88;
@@ -338,7 +338,7 @@ u8* fn_8009FE24(u8* arg0, s32 arg1) {
         fn_8020A398(*(s32*)(arg0 + 0xcf8));
         fn_8020A398(*(s32*)(arg0 + 0xcfc));
         if (*(u8**)(arg0 + 0xc8c) != NULL) {
-            fn_800A6630(*(u8**)(arg0 + 0xc8c));
+            SawBlade_Shutdown(*(u8**)(arg0 + 0xc8c));
             *(u8**)(arg0 + 0xc8c) = NULL;
         }
         (*(VFn*)(*(u8**)(arg0 + 0x160) + 0x10))(arg0 + 0x8c);
@@ -361,9 +361,9 @@ u8* fn_8009FE24(u8* arg0, s32 arg1) {
             if (l != NULL) FreeTreeNodeSub(arg0 + 0xcd8, l, 2);
             u8* r = *(u8**)(root2 + 0x4);
             if (r != NULL) FreeTreeNodeSub(arg0 + 0xcd8, r, 2);
-            // Inner container at root2+0x10 (root at root2+0x14), leaf fields freed by fn_800A3188.
+            // Inner container at root2+0x10 (root at root2+0x14), leaf fields freed by CastleSaw_TreeFreeSubtree.
             u8* root3 = *(u8**)(root2 + 0x14);
-            if (root3 != NULL) FreeTreeNode(root2 + 0x10, root3, 3, fn_800A3188);
+            if (root3 != NULL) FreeTreeNode(root2 + 0x10, root3, 3, CastleSaw_TreeFreeSubtree);
             operator_delete(root2);
         }
 
