@@ -1,5 +1,5 @@
 // Catch minigame: fly/bug lane setup (fn_80028340), tomato-throw minigame update and setup
-// (fn_80034B98, fn_80035DB8, fn_8003A2B4), and the lane marker wobble (fn_800267FC).
+// (fn_80034B98, fn_80035DB8, fn_8003A2B4), and the lane marker wobble (SkullPuzzle_Update).
 #include "types.h"
 
 typedef void (*ElemFn)(void*, s32);
@@ -27,8 +27,8 @@ f32  cosf(f32 x);                                                    // 0x8033EC
 f32  sinf(f32 x);                                                    // 0x8033F0A4 (MSL)
 void* memset(void* p, int c, unsigned long n);
 
-void fn_80021ECC(void);                                              // 0x80021ECC
-void fn_800223F0(u8* p, f32 v);                                      // 0x800223F0
+void Challenge_PlayStartVoice(void);                                              // 0x80021ECC
+void Challenge_StartTimer(u8* p, f32 v);                                      // 0x800223F0
 void fn_800225C8(void* a0);                                          // 0x800225C8
 void fn_800294BC(u8* lane, void* el, void* e1, void* e2, s32 v);     // 0x800294BC
 void fn_800296C4(u8* lane, u8* p1, u8* p2, u8* box);                 // 0x800296C4
@@ -151,7 +151,7 @@ static void WobbleStep(u8* p) {
 // no timer picks a new random angle step and duration; while steps remain it rotates the element
 // by 5 degrees per step; afterwards it drifts the element on a circle (0.7 radius), clamped to the
 // 640x480 screen. Then runs the base update and the object's virtual update (slot 0x6C).
-void fn_800267FC(u8* arg0, f32 farg0) {
+void SkullPuzzle_Update(u8* arg0, f32 farg0) {
     u8* p = arg0;
     for (s32 i = 0; i < 4; i++, p += 0x14) {
         if (*(s32*)(p + 0x190) == 0) {
@@ -206,13 +206,13 @@ void fn_800267FC(u8* arg0, f32 farg0) {
 // and fly lanes ("flyS%d"/"flySplat%d"/"fly%d", stride 0x12C, array at +0xA8, count +0xC4), the
 // "leftmeter" bar (+0x98), then sends event 0xF15918A6 to the target at +0x90. Runs once (flag +0x11C).
 void fn_80028340(u8* arg0) {
-    fn_80021ECC();
+    Challenge_PlayStartVoice();
     if (*(s32*)(arg0 + 0x11C) != 0) return;
 
     char name[11];
     char buf[256];
 
-    fn_800223F0(arg0, (f32)*(s32*)(arg0 + 0xD8));
+    Challenge_StartTimer(arg0, (f32)*(s32*)(arg0 + 0xD8));
     void* set = ScreenSetsCurrent(gScreenSets);
     u8* back = (u8*)ScreenSetFindElement(set, kHashBack);
     *(f32*)(arg0 + 0xDC) = *(f32*)(back + 0x68);

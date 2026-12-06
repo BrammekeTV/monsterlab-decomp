@@ -6,7 +6,7 @@ extern "C" {
 extern "C" {
 void BufferFree(void* p);
 void CatchMinigame_UpdateObjects(void* g, f32 dt);
-void fn_80021F2C(u8* p, f32 v);
+void Challenge_UpdateHints(u8* p, f32 v);
 void fn_80022390(void);
 void fn_800223D8(void);
 void fn_8018D2B8(const char* fmt, ...);
@@ -22,7 +22,7 @@ extern "C" {
 
 // 0x8002F6DC
 void fn_8002F6DC(u8* arg0, f32 farg0) {
-    fn_80021F2C(arg0, farg0);
+    Challenge_UpdateHints(arg0, farg0);
     CatchMinigame_UpdateObjects(arg0, farg0);
 }
 

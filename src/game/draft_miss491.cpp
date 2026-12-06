@@ -15,7 +15,7 @@ u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
 u8*   fn_801F81E0(u8* p, s32 del);                              // 0x801F81E0
 u8*   fn_801F9598(u8* p, s32 del);                              // 0x801F9598
 u8*   fn_801FA048(u8* p, s32 del);                              // 0x801FA048
-u8*   fn_800216B8(u8* p, s32 del);                              // 0x800216B8
+u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8
 void  fn_801ABC50(void* h);                                     // 0x801ABC50
 void  fn_800C7620(u8* p);                                       // 0x800C7620
 u8*   fn_800C6CA4(u8* p, s32 del);                              // 0x800C6CA4
@@ -26,7 +26,7 @@ void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C7
 void  CharacterBase_Die(u8* p);                                       // 0x8005C480 (no repo prototype; result unused)
 void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 
-void  fn_80023160(void);                                        // 0x80023160
+void  Challenge_PlayChatter2(void);                                        // 0x80023160
 void* AiCharacterFindNearestTarget(u8* p);                                       // 0x80060A28
 void  fn_800C2174(u8* a3, void* a4, s32 a5);                    // 0x800C2174
 
@@ -125,7 +125,7 @@ void fn_8009BD6C(void) {
 
 // 0x8002CB58
 // Deleting destructor: stores lbl_80357880 at +0x4, tears down the sub-objects at +0x21C and +0x31C,
-// clears +0x9C and lbl_805FAFD8, runs fn_800216B8 on the object, frees if del > 0. Returns p.
+// clears +0x9C and lbl_805FAFD8, runs Challenge_Delete on the object, frees if del > 0. Returns p.
 u8* fn_8002CB58(u8* p, s32 del) {
     if (p != NULL) {
         *(u8**)(p + 0x4) = lbl_80357880;
@@ -135,14 +135,14 @@ u8* fn_8002CB58(u8* p, s32 del) {
         lbl_805FAFD8 = NULL;
         fn_801F9598(p + 0x31C, -1);
         fn_801FA048(p + 0x21C, -1);
-        fn_800216B8(p, 0);
+        Challenge_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x80036574
-// Calls fn_80023160 once when the float at +0x6C is in (0, 0.5 * [+0x78]), the sum of the words at
+// Calls Challenge_PlayChatter2 once when the float at +0x6C is in (0, 0.5 * [+0x78]), the sum of the words at
 // +0x424, +0x364 and +0x254 is below half of [+0x5F4] (signed compare), and the flag at +0x634 is clear.
 void fn_80036574(u8* p) {
     u32 cap = *(u32*)(p + 0x5F4);
@@ -150,7 +150,7 @@ void fn_80036574(u8* p) {
     s32 sum = *(s32*)(p + 0x424) + (*(s32*)(p + 0x364) + *(s32*)(p + 0x254));
     f32 v = *(f32*)(p + 0x6C);
     if (v > lbl_805FCDBC && v < *(f32*)(p + 0x78) * lbl_805FCDE0 && *(u8*)(p + 0x634) == 0 && sum < half) {
-        fn_80023160();
+        Challenge_PlayChatter2();
         *(u8*)(p + 0x634) = 1;
     }
 }

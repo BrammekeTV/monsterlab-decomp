@@ -1,4 +1,4 @@
-// Missing functions batch 234: experiment/lab UI refresh (fn_800226F0), world object slot setup
+// Missing functions batch 234: experiment/lab UI refresh (ChallengeRefreshRewardScreen), world object slot setup
 // (fn_800A81A8), palette classification (fn_80079440), axis name lookup (fn_800D2D38) and the
 // combat HUD action name label (fn_80048CB4).
 #include "types.h"
@@ -84,7 +84,7 @@ extern "C" {
 // 0x800226F0
 // Refreshes the experiment/lab info screen: money, the name and amount of the selected item (an
 // item record, or a part when no item is selected) and its icon texture.
-void fn_800226F0(void) {
+void ChallengeRefreshRewardScreen(void) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* exp = lbl_805FB134;
     if (exp != NULL && *(s32*)exp != 0) exp = NULL;

@@ -36,7 +36,7 @@ u32   RandomU32(void);                                                          
 u32   fn_801ED2FC(u8* a3);                                                                  // 0x801ED2FC
 u8*   fn_801ED6E4(u32 a0);                                                                  // 0x801ED6E4
 void  fn_800D83B8(u8* a3, s32 a4);                                                          // 0x800D83B8
-void  fn_800217B0(u32 a0);                                                                  // 0x800217B0
+void  ChallengeStart(u32 a0);                                                                  // 0x800217B0
 }
 
 // 0x800EC3B8
@@ -228,7 +228,7 @@ extern "C" void DisableCameraInfluence(u32 a0) {
 // world block) with mode 4, then starts the challenge with id a0.
 extern "C" void StartChallenge(u32 a0) {
     fn_800D83B8(gGame + 0xD5F0, 4);
-    fn_800217B0(a0);
+    ChallengeStart(a0);
 }
 
 // 0x800EFC94

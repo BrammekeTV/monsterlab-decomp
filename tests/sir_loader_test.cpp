@@ -103,7 +103,7 @@ static u32 Fnv(const u8* p, u32 n) {
 // The hand-typed image objects, read through the structs and offsets the game code uses, in the
 // text format of `tools/sir_decoder.py --image`.
 static void DumpImage(const GlobalBinaryFile* f) {
-    // Input table: fn_800214D4 walks the sequences, RemoteInputGet maps an id through the index.
+    // Input table: InputStages_ConstructAll walks the sequences, RemoteInputGet maps an id through the index.
     u8* table = *(u8**)(f->hdr + 0xDC4);
     s32 seqCount = *(s32*)(table + INPUT_TABLE_COUNT);
     printf("input ");

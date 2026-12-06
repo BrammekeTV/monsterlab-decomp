@@ -21,7 +21,7 @@ void* ScreenSetFindElement(void* set, u32 hash);                            // 0
 u32 StringHash(const char* s);                                              // 0x801EB704
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
-void fn_80023160(void);                                                     // 0x80023160
+void Challenge_PlayChatter2(void);                                                     // 0x80023160
 void fn_8006FAF4(u8* p, s32 a);                                             // 0x8006FAF4
 u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
 void fn_80146FB8(u8* p);                                                    // 0x80146FB8
@@ -58,7 +58,7 @@ extern f32 lbl_805FCC3C;                                                    // 0
 extern "C" {
 
 // 0x80030184
-// Sets the flag at +0xF7C and calls fn_80023160 once, when the value at +0x6C is inside
+// Sets the flag at +0xF7C and calls Challenge_PlayChatter2 once, when the value at +0x6C is inside
 // (0, +0x78 * k) and the bits of (+0xF60 ^ 5) give a negative test.
 void fn_80030184(u8* p) {
     f32 pos = *(f32*)(p + 0x6C);
@@ -66,7 +66,7 @@ void fn_80030184(u8* p) {
     s32 bits = (x >> 1) - (x & 5);
     if (pos > lbl_805FCC20 && pos < *(f32*)(p + 0x78) * lbl_805FCC3C &&
         *(u8*)(p + 0xF7C) == 0 && bits < 0) {
-        fn_80023160();
+        Challenge_PlayChatter2();
         *(u8*)(p + 0xF7C) = 1;
     }
 }

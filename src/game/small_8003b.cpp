@@ -19,11 +19,11 @@ void  fn_800222F0(void);                                        // 0x800222F0
 void  fn_8002238C(void);                                        // 0x8002238C
 void  fn_800223D4(void);                                        // 0x800223D4
 void  fn_800223EC(void);                                        // 0x800223EC
-void  fn_80022E10(void);                                        // 0x80022E10
-void  fn_80022F28(void);                                        // 0x80022F28
-void  fn_80023160(void);                                        // 0x80023160
-void  fn_80021ECC(void);                                       // 0x80021ECC
-void  fn_800223F0(u8* p, f32 v);                                // 0x800223F0
+void  Challenge_PlayChatter0(void);                                        // 0x80022E10
+void  Challenge_PlayChatter1(void);                                        // 0x80022F28
+void  Challenge_PlayChatter2(void);                                        // 0x80023160
+void  Challenge_PlayStartVoice(void);                                       // 0x80021ECC
+void  Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
 void  fn_8003451C(u8* p);                                       // 0x8003451C
 s32   fn_800304DC(u8* p, const f32* v);                         // 0x800304DC
 s32   CheckResult(void);                                        // 0x800320A4
@@ -118,32 +118,32 @@ s32 GainCrystal(void) {
 }
 
 // 0x80032124
-// If the counter at +0xE4 is 1 or more, runs fn_80022E10 and clears it.
+// If the counter at +0xE4 is 1 or more, runs Challenge_PlayChatter0 and clears it.
 void fn_80032124(void) {
     s32 c = *(s32*)(*(u8**)lbl_805FAFE8 + 0xe4);
     if (c >= 1) {
-        fn_80022E10();
+        Challenge_PlayChatter0();
         *(s32*)(*(u8**)lbl_805FAFE8 + 0xe4) = 0;
     }
 }
 
 // 0x80032160
-// If the counter at +0xE0 is 6 or more, runs fn_80022F28 and clears it.
+// If the counter at +0xE0 is 6 or more, runs Challenge_PlayChatter1 and clears it.
 void fn_80032160(void) {
     s32 c = *(s32*)(*(u8**)lbl_805FAFE8 + 0xe0);
     if (c >= 6) {
-        fn_80022F28();
+        Challenge_PlayChatter1();
         *(s32*)(*(u8**)lbl_805FAFE8 + 0xe0) = 0;
     }
 }
 
 // 0x8003219C
-// If the value at +0x5BC of the global sub-object +0xCC is at least lbl_805FCD30, runs fn_80023160
+// If the value at +0x5BC of the global sub-object +0xCC is at least lbl_805FCD30, runs Challenge_PlayChatter2
 // and sets that value to lbl_805FCD08.
 void fn_8003219C(void) {
     u8* o = *(u8**)(*(u8**)lbl_805FAFE8 + 0xcc);
     if (*(f32*)(o + 0x5bc) >= lbl_805FCD30) {
-        fn_80023160();
+        Challenge_PlayChatter2();
         o = *(u8**)(*(u8**)lbl_805FAFE8 + 0xcc);
         *(f32*)(o + 0x5bc) = lbl_805FCD08;
     }
@@ -216,10 +216,10 @@ void fn_80033958(u8* p) {
 }
 
 // 0x80034394
-// Runs fn_80021ECC, sets the value with fn_800223F0 to lbl_805FCE24, then shows UI element 0x0CAF9C6F.
+// Runs Challenge_PlayStartVoice, sets the value with Challenge_StartTimer to lbl_805FCE24, then shows UI element 0x0CAF9C6F.
 void fn_80034394(u8* p) {
-    fn_80021ECC();
-    fn_800223F0(p, lbl_805FCE24);
+    Challenge_PlayStartVoice();
+    Challenge_StartTimer(p, lbl_805FCE24);
     UIElement_SetVisibleFlag(0x0CAF9C6F, 1);
 }
 

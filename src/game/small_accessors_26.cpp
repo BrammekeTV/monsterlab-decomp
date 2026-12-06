@@ -28,14 +28,14 @@ extern f32 lbl_806003F0;
 extern f32 lbl_805FFFD0;
 
 // 0x800202EC
-extern "C" void fn_800202EC(u8* a3) {
+extern "C" void InputStage_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8BC;
     *(f32*)(a3 + 0x4) = t0;
     *(f32*)(a3 + 0x0) = t0;
 }
 
 // 0x800204BC
-extern "C" void fn_800204BC(u8* a3) {
+extern "C" void InputStageReleaseAll_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(f32*)(a3 + 0x4) = t0;
     *(f32*)(a3 + 0x0) = t0;
@@ -43,7 +43,7 @@ extern "C" void fn_800204BC(u8* a3) {
 }
 
 // 0x80020794
-extern "C" void fn_80020794(u8* a3) {
+extern "C" void InputStagePressAll_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(f32*)(a3 + 0x4) = t0;
     *(f32*)(a3 + 0x0) = t0;
@@ -51,7 +51,7 @@ extern "C" void fn_80020794(u8* a3) {
 }
 
 // 0x800208A0
-extern "C" void fn_800208A0(u8* a3) {
+extern "C" void InputStageAlternate_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(s32*)(a3 + 0x50) = -1;
     *(f32*)(a3 + 0x4) = t0;
@@ -61,7 +61,7 @@ extern "C" void fn_800208A0(u8* a3) {
 }
 
 // 0x80020A40
-extern "C" void fn_80020A40(u8* a3) {
+extern "C" void InputStageRotateA_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(s32*)(a3 + 0x50) = -1;
     *(f32*)(a3 + 0x4) = t0;
@@ -72,7 +72,7 @@ extern "C" void fn_80020A40(u8* a3) {
 }
 
 // 0x80020D64
-extern "C" void fn_80020D64(u8* a3) {
+extern "C" void InputStageRotateB_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(s32*)(a3 + 0x50) = -1;
     *(f32*)(a3 + 0x4) = t0;
@@ -83,7 +83,7 @@ extern "C" void fn_80020D64(u8* a3) {
 }
 
 // 0x80021168
-extern "C" void fn_80021168(u8* a3) {
+extern "C" void InputStageAnyRelease_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(f32*)(a3 + 0x4) = t0;
     *(f32*)(a3 + 0x0) = t0;
@@ -94,7 +94,7 @@ extern "C" void fn_80021168(u8* a3) {
 }
 
 // 0x8002127C
-extern "C" void fn_8002127C(u8* a3) {
+extern "C" void InputStageAnyPress_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(f32*)(a3 + 0x4) = t0;
     *(f32*)(a3 + 0x0) = t0;
@@ -105,7 +105,7 @@ extern "C" void fn_8002127C(u8* a3) {
 }
 
 // 0x80021390
-extern "C" void fn_80021390(u8* a3) {
+extern "C" void InputStageToggle_ClearOutput(u8* a3) {
     f32 t0 = lbl_805FC8C8;
     *(f32*)(a3 + 0x4) = t0;
     *(f32*)(a3 + 0x0) = t0;
@@ -113,7 +113,7 @@ extern "C" void fn_80021390(u8* a3) {
 }
 
 // 0x800223DC
-extern "C" void fn_800223DC(u8* a3) {
+extern "C" void Challenge_ResetHintTimer(u8* a3) {
     f32 t0 = lbl_805FC8E0;
     *(f32*)(a3 + 0x70) = t0;
 }

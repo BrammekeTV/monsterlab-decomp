@@ -9,7 +9,7 @@ extern "C" {
 void*  ChoiceDestroy(void* c, s32 del);                               // 0x8020F394
 s32    RaySceneTest(void* ray);                                       // 0x80070458
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
-void   fn_80021F2C(u8* p, f32 v);                                     // 0x80021F2C
+void   Challenge_UpdateHints(u8* p, f32 v);                                     // 0x80021F2C
 void   fn_8002DC04(u8* p);                                     // 0x8002DC04 (r3, f1 forwarded unchanged)
 void   fn_8002C080(u8* p, u8* a, u8* b);                              // 0x8002C080
 u8*    fn_8002C614(u8* p);                                            // 0x8002C614
@@ -60,7 +60,7 @@ void fn_8009DA24(u8* arg0) {
 }
 
 // 0x8002CEC0
-// Decrements the timer at +0xEC by farg0 (reset to lbl_805FCBE4 when it goes <= threshold), then fn_80021F2C.
+// Decrements the timer at +0xEC by farg0 (reset to lbl_805FCBE4 when it goes <= threshold), then Challenge_UpdateHints.
 void fn_8002CEC0(u8* arg0, f32 farg0) {
     f32 t;
 
@@ -70,7 +70,7 @@ void fn_8002CEC0(u8* arg0, f32 farg0) {
     if (!(t > lbl_805FCBB0)) {
         *(f32*)(arg0 + 0xEC) = lbl_805FCBE4;
     }
-    fn_80021F2C(arg0, farg0);
+    Challenge_UpdateHints(arg0, farg0);
 }
 
 // 0x80029CA0

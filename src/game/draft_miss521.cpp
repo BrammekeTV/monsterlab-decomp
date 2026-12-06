@@ -14,7 +14,7 @@ void     CatchMinigame_UpdateBase(void* g, f32 dt);     // 0x800224C4
 void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32      RaySceneTest(void* ray);                       // 0x80070458
 
-void     fn_800223DC(u8* p);                            // 0x800223DC
+void     Challenge_ResetHintTimer(u8* p);                            // 0x800223DC
 u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
 void     fn_800704AC(u8* p, f32 dt);                    // 0x800704AC
 void     fn_80088BC0(u8* p, f32 dt);                    // 0x80088BC0
@@ -105,7 +105,7 @@ void fn_800296C4(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 // 0x8002CF2C
 // Runs the base init, a catch-minigame update step, then sends event 0xF15918A6 to the object's target at +0x9C.
 void fn_8002CF2C(u8* arg0) {
-    fn_800223DC(arg0);
+    Challenge_ResetHintTimer(arg0);
     CatchMinigame_UpdateBase(arg0, lbl_805FCBB0);
     EventSend(gEventMgr, *(u8**)(arg0 + 0x9C), NULL, 0xF15918A6U, 0, 0, 1, 0);
 }

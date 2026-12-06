@@ -18,8 +18,8 @@ void fn_8012660C(s32 v);         // 0x8012660C  pause the Wii selector (draft_mi
 void fn_80126684(s32 v);         // 0x80126684  activate the Wii selector (draft_miss61b.cpp)
 void fn_80022D34(void);          // 0x80022D34  create the challenge cursor (small_8002.cpp)
 void fn_80022D88(void);          // 0x80022D88  delete the challenge cursor (small_8002.cpp)
-s32  fn_80021DD0(void);          // 0x80021DD0  the monster has a voice (small_8002b.cpp)
-s32  fn_80021E30(void);          // 0x80021E30  the timer is a time-pressure timer (draft_8002d.cpp)
+s32  ChallengeRollMonsterVoice(void);          // 0x80021DD0  the monster has a voice (small_8002b.cpp)
+s32  ChallengeRollTimePressure(void);          // 0x80021E30  the timer is a time-pressure timer (draft_8002d.cpp)
 }
 
 // The script passes the object address as an integer (Win32 build: pointers are 32-bit).
@@ -67,10 +67,10 @@ void DeleteChallengeCursor(void) {
 
 // 0x800EFE4C
 s32 HasMonsterVoice(void) {
-    return fn_80021DD0();
+    return ChallengeRollMonsterVoice();
 }
 
 // 0x800EFEB0
 s32 HasTimePressure(void) {
-    return fn_80021E30();
+    return ChallengeRollTimePressure();
 }

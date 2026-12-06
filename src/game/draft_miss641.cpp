@@ -83,7 +83,7 @@ static inline void EnsureVoiceSfxHandle(void) {
 // Rebuilds the float vector at +0xAF4 (data, +0xAF8 size, +0xAFC capacity) when the "dirt_fling_anim"
 // list changed size: for each list entry, stores the distance of its point from the first
 // entry's point (std::vector<float>::push_back, including the grow path).
-void fn_800250EC(u8* arg0) {
+void DiggingChallenge_BuildDirtDistances(u8* arg0) {
     void* sets = gScreenSets;
     u32 hash = StringHash("dirt_fling_anim");
     u8* list = *(u8**)(*(u8**)((u8*)UIAnim_FindByName(ScreenSetsCurrent(sets), hash) + 4) + 4);

@@ -249,7 +249,7 @@ void* MemAllocSmall(u32 size);                                    // 0x801D41CC
 
 s32 rand(void);
 
-u8* fn_80021594(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
+u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
 
 void fn_8003107C(u8* p);                                          // 0x8003107C
 
@@ -477,7 +477,7 @@ char* strcat(char* dst, const char* src);
 
 char* strcpy(char* d, const char* s);
 
-void fn_80025524(void*, f32*, f32*);
+void DiggingSpawnDirtParticles(void*, f32*, f32*);
 
 void fn_801C83AC(u8* mgr, u8* item);
 
@@ -1082,7 +1082,7 @@ extern u32 lbl_80347DA8[];  // 0x80347DA8 (3 sound ids)
 
 extern u8        lbl_805FB2B0[];     // 0x805FB2B0
 
-u8* fn_800216B8(u8* p, s32 del);  // 0x800216B8, result unused here
+u8* Challenge_Delete(u8* p, s32 del);  // 0x800216B8, result unused here
 
 void fn_8032F358(u8* obj, void* cb);
 
@@ -1110,7 +1110,7 @@ extern u8  lbl_8035C0A0[];          // smasher callback names
 
 void   fn_800222F0(void);                                        // 0x800222F0
 
-void   fn_800250EC(u8* p);
+void   DiggingChallenge_BuildDirtDistances(u8* p);
 
 void   fn_800311E8(u8* box, u8* pt);
 
@@ -1195,15 +1195,15 @@ extern u8 lbl_805FB291[];
 
 extern u8  lbl_805FB25C[];        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
 
-extern "C" void fn_80021F2C(u8*, f32);
+extern "C" void Challenge_UpdateHints(u8*, f32);
 
-extern "C" void fn_800222F4(u8*);
+extern "C" void Challenge_StopTimer(u8*);
 
 extern "C" void fn_8002238C(void);
 
 extern "C" void fn_80022390(void);
 
-extern "C" void fn_80022394(void);
+extern "C" void Challenge_ClearResult(void);
 
 extern "C" void fn_800223D4(void);
 
@@ -1212,17 +1212,17 @@ extern "C" void fn_800223D8(void);
 extern "C" {
 void fn_8001F6A4(u8* arg0);  // 0x8001F6A4
 
-void fn_80024EDC(u8* arg0);  // 0x80024EDC
+void DiggingPlayDirtFling(u8* arg0);  // 0x80024EDC
 }
 
-extern "C" void fn_80024D98(u8* a3);  // 0x80024D98
+extern "C" void DiggingSetDirtPileFlag(u8* a3);  // 0x80024D98
 
 extern "C" {
-void fn_80024E90(u8* arg0);  // 0x80024E90
+void DiggingResetDirtPile(u8* arg0);  // 0x80024E90
 
-s32 fn_80024EB0(u8* arg0);  // 0x80024EB0
+s32 DiggingShovelDirection(u8* arg0);  // 0x80024EB0
 
-void fn_80024958(u8* arg0);  // 0x80024958
+void DiggingChallenge_ShowRound(u8* arg0);  // 0x80024958
 
 void DiggingPlayDirtFallingAnim(void);  // 0x80024FA0
 }
@@ -2308,25 +2308,25 @@ void DiggingPlayDirtAnim(void) {
     u32 h1 = StringHash(lbl_80355A08);
     void* el = ScreenSetFindElement(sets, h1);
     (*(void (**)(void*, s32))(*(u8**)((u8*)el + 0x138) + 0x2C))(el, 2);
-    fn_80024EDC(p);
+    DiggingPlayDirtFling(p);
     u32 anim = StringHash(lbl_80355A18);
     UIElement_PlayUIAnim(h1, anim);
 }
 
 // 0x800237F8
 void SetDirtPile(void) {
-    fn_80024D98(fn_80021750());
+    DiggingSetDirtPileFlag(fn_80021750());
 }
 
 // 0x8002381C
 void ResetDirtPile(void) {
-    fn_80024E90(fn_80021750());
+    DiggingResetDirtPile(fn_80021750());
 }
 
 // 0x80023840
 s32 ShovelDirection(void) {
 
-    return fn_80024EB0(fn_80021750());  // r3 (the pointer) passes straight through
+    return DiggingShovelDirection(fn_80021750());  // r3 (the pointer) passes straight through
 }
 
 // 0x80023864
@@ -2340,8 +2340,8 @@ void fn_80023864(void) {
 // 0x80023884
 // Constructor of the digging-minigame controller (UI_MSA_NewDigging): clears state, sets up
 // three sub-objects, picks a random target slot, finds the "diggingA" zone object.
-u8* fn_80023884(u8* p) {
-    fn_80021594(p, 0, 0x9A5E553B);
+u8* DiggingChallenge_Init(u8* p) {
+    Challenge_Init(p, 0, 0x9A5E553B);
     *(s32*)(p + 0x90) = 0;
     *(void**)(p + 4) = lbl_80355C80;
     *(s32*)(p + 0x94) = 0;
@@ -2432,7 +2432,7 @@ u8* fn_80023884(u8* p) {
 // 0x80023C18
 // Destructor of the catch minigame object: clears its state, releases its sub-objects and
 // the owned buffer, then frees the object itself when del > 0.
-u8* fn_80023C18(u8* arg0, s32 arg1) {
+u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = (void*)lbl_80355C80;
         fn_801B3378(fn_801B3308(), arg0 + 0xA1C);
@@ -2457,7 +2457,7 @@ u8* fn_80023C18(u8* arg0, s32 arg1) {
         fn_801F6238(arg0 + 0xA1C, -1);
         fn_801F81E0(arg0 + 0x598, -1);
         fn_801F81E0(arg0 + 0x114, -1);
-        fn_800216B8(arg0, 0);
+        Challenge_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -2467,14 +2467,14 @@ u8* fn_80023C18(u8* arg0, s32 arg1) {
 }
 
 // 0x80023D70
-extern "C" void fn_80023D70(u8* a3, f32 f1) {
-    fn_80021F2C(a3, f1);
+extern "C" void DiggingChallenge_UpdateHints(u8* a3, f32 f1) {
+    Challenge_UpdateHints(a3, f1);
 }
 
 extern "C" {
 // 0x80023D74
 // Rebuilds the marker element pointers of the screen (3 groups of Marker%c_%d, then 10 MarkerT_%d).
-void fn_80023D74(u8* arg0) {
+void DiggingChallenge_FindMarkers(u8* arg0) {
     fn_800222F0();
     void* sets = ScreenSetsCurrent(gScreenSets);
     // The 12-byte stack copy of lbl_803476F0 made by the original is dead (the buffer is
@@ -2500,7 +2500,7 @@ void fn_80023D74(u8* arg0) {
 
 // 0x80023F18
 // Caches the screen elements used by the treasure-dig view and copies the dust cloud transform.
-void fn_80023F18(u8* arg0) {
+void DiggingChallenge_CacheElements(u8* arg0) {
     HudSendEvent(*(void**)(*(u8**)(*(u8**)(arg0 + 0xB8) + 0xA4)), (s32)0xF15918A6, 0, 0);
     void* sets = ScreenSetsCurrent(gScreenSets);
     // The 0x80-byte stack copy of lbl_80347700 is dead (SysSprintf overwrites the buffer) and is omitted.
@@ -2518,7 +2518,7 @@ void fn_80023F18(u8* arg0) {
     *(void**)(arg0 + 0xA0) = ScreenSetFindElement(sets, 0x43040F35);
     *(void**)(arg0 + 0xA4) = ScreenSetFindElement(sets, 0xDA0D5E8F);
     *(void**)(arg0 + 0xA8) = ScreenSetFindElement(sets, 0xAD0A6E19);
-    fn_80024958(arg0);
+    DiggingChallenge_ShowRound(arg0);
     u32 h = StringHash(lbl_80355A60);
     u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), h);
     *(f32*)(arg0 + 0xC8) = *(f32*)(el + 0x80);
@@ -2528,14 +2528,14 @@ void fn_80023F18(u8* arg0) {
     *(f32*)(arg0 + 0xD8) = *(f32*)(el + 0x74);
     *(f32*)(arg0 + 0xDC) = *(f32*)(el + 0x78);
     *(f32*)(arg0 + 0xE0) = *(f32*)(el + 0x7C);
-    fn_800250EC(arg0);
+    DiggingChallenge_BuildDirtDistances(arg0);
 }
 
 // 0x800240E8
 // Per-frame catch-pointer logic: resets the pointer object's four colour floats to 1.0, then
 // sends the hit/miss events depending on whether the pointer is over the target box (mode 1) or
 // idle; also steers the bounce direction at +0x104 and counts bounces at +0xAF0.
-void fn_800240E8(u8* arg0) {
+void DiggingChallenge_UpdatePointer(u8* arg0) {
     f32 v1[3];
     f32 v2[3];
     u8* ptr = *(u8**)(arg0 + 0x90);
@@ -2649,10 +2649,10 @@ void fn_800240E8(u8* arg0) {
 // 0x80024528
 // Update of the digging screen: shows/hides the Treasure and impact elements, handles the
 // round state machine (+0xE8 round, +0xEC timer, +0xF4 wait), starts the next dig after a
-// random delay and advances to the next round (fn_80024958) when the timer runs out.
-void fn_80024528(u8* arg0, f32 dt) {
+// random delay and advances to the next round (DiggingChallenge_ShowRound) when the timer runs out.
+void DiggingChallenge_Update(u8* arg0, f32 dt) {
     char buf[2000];
-    fn_800240E8(arg0);
+    DiggingChallenge_UpdatePointer(arg0);
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (*(u32*)set != kHashNewDigging) return;
     u8* treasure = (u8*)ScreenSetFindElement(set, kHashTreasure);
@@ -2741,7 +2741,7 @@ void fn_80024528(u8* arg0, f32 dt) {
         *(s32*)(arg0 + 0xE8) = *(s32*)(arg0 + 0xE8) - 1;
         *(s32*)(arg0 + 0xEC) = wait;
         if (*(s32*)(arg0 + 0xF4) == wait) *(s32*)(arg0 + 0xEC) = wait + 1;
-        fn_80024958(arg0);
+        DiggingChallenge_ShowRound(arg0);
     }
 }
 
@@ -2750,7 +2750,7 @@ void fn_80024528(u8* arg0, f32 dt) {
 // elements (+0x98..+0xA8) via virtual slot 0x2C and hides the rest (slot 0x30), stores the
 // selection index at +0xAD8, nudges the header element's value at +0x6C by a constant, then
 // refreshes it.
-void fn_80024958(u8* arg0) {
+void DiggingChallenge_ShowRound(u8* arg0) {
     s32 mode = *(s32*)(arg0 + 0xE8);
     u8* el;
     switch (mode) {
@@ -2810,13 +2810,13 @@ void fn_80024958(u8* arg0) {
 }
 
 // 0x80024BC4
-extern "C" void fn_80024BC4(u8* a3) {
-    fn_800222F4(a3);
+extern "C" void DiggingChallenge_StopTimer(u8* a3) {
+    Challenge_StopTimer(a3);
 }
 
 // 0x80024BC8
-extern "C" void fn_80024BC8(void) {
-    fn_80022394();
+extern "C" void DiggingChallenge_ClearResult(void) {
+    Challenge_ClearResult();
 }
 
 // 0x80024BCC
@@ -2867,14 +2867,14 @@ s32 fn_80024BDC(void) {
 }
 
 // 0x80024D98
-extern "C" void fn_80024D98(u8* a3) {
+extern "C" void DiggingSetDirtPileFlag(u8* a3) {
     *(u8*)(a3 + 0xFD) = 1;
 }
 
 extern "C" {
 // 0x80024E90
 // Clears the flag at +0xFD and forwards to the vfunc at 0x30 of the sub-object's vtable (arg 0x1A).
-void fn_80024E90(u8* arg0) {
+void DiggingResetDirtPile(u8* arg0) {
     *(u8*)(arg0 + 0xFD) = 0;
     u8* o = *(u8**)(arg0 + 0x100);
     VcallObjInt fn = *(VcallObjInt*)(*(u8**)(o + 0x138) + 0x30);
@@ -2883,7 +2883,7 @@ void fn_80024E90(u8* arg0) {
 
 // 0x80024EB0
 // Classifies the value at +0x104 against zero: 0 if negative, 1 if positive, 2 if zero.
-s32 fn_80024EB0(u8* arg0) {
+s32 DiggingShovelDirection(u8* arg0) {
     f32 v = *(f32*)(arg0 + 0x104);
     if (v < lbl_805FC928) {
         return 0;
@@ -2895,8 +2895,8 @@ s32 fn_80024EB0(u8* arg0) {
 }
 
 // 0x80024EDC
-void fn_80024EDC(u8* arg0) {
-    // Two vectors handed to fn_80025524 (a38 = scaled offsets, a48 = base positions).
+void DiggingPlayDirtFling(u8* arg0) {
+    // Two vectors handed to DiggingSpawnDirtParticles (a38 = scaled offsets, a48 = base positions).
     f32 a38[4];
     f32 a48[4];
     u8* r6 = *(u8**)(arg0 + 0x90);
@@ -2912,13 +2912,13 @@ void fn_80024EDC(u8* arg0) {
     a48[2] = *(f32*)(r6 + 0x70) + lbl_805FC928;
     a48[3] = lbl_805FC93C + lbl_805FC928;
 
-    fn_80025524(arg0, a48, a38);
+    DiggingSpawnDirtParticles(arg0, a48, a38);
 }
 
 // 0x80024FA0
 // Starts the dirt-fling element and plays its fall animation.
 void DiggingPlayDirtFallingAnim(void) {
-    f32 sp48[4];   // {x, y, 0, 1}: fn_80025524 reads four floats (lbl_805FC93C = 1.0f is the fourth)
+    f32 sp48[4];   // {x, y, 0, 1}: DiggingSpawnDirtParticles reads four floats (lbl_805FC93C = 1.0f is the fourth)
     f32 sp38[3];
     u8* g = (u8*)lbl_805FAFB0;
     f32 a = *(f32*)(g + 0xaac);
@@ -2934,7 +2934,7 @@ void DiggingPlayDirtFallingAnim(void) {
     sp38[0] = 0.0f;
     sp38[1] = 100.0f;
     sp38[2] = 0.0f;
-    fn_80025524(g, sp48, sp38);
+    DiggingSpawnDirtParticles(g, sp48, sp38);
     void* gs = gScreenSets;
     u32 elem = StringHash("dirt_fling");
     u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gs), elem);

@@ -26,7 +26,7 @@ void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);   // 0x801E6138
 void  SirFinishLoad(void* loader, void** handle);           // 0x801E6C44
 u8*   GetGlobalSettings(void);                // 0x801D2BF8: returns 0x805FB7A4
-void  fn_800214D4(u32); void fn_801FC038(u32); void fn_801D5D0C(u32);
+void  InputStages_ConstructAll(u32); void fn_801FC038(u32); void fn_801D5D0C(u32);
 void  fn_80011018(void); void fn_8010F794(void); void fn_801F2EB8(void); void UiInit(void);
 void  fn_80013D54(void*); void fn_80013F8C(void*); void GameInitLanguage(void);
 void  StringTableInit(void* table, u32 a, void* b);          // 0x801EFC7C
@@ -169,7 +169,7 @@ extern "C" void GameStart(int argc, char** argv) {
 
     const u32* hdr = (const u32*)sSirHeader;
     gGlobalBinaryField844 = hdr[0x844 / 4];
-    fn_800214D4(hdr[0xDC4 / 4]);
+    InputStages_ConstructAll(hdr[0xDC4 / 4]);
     fn_801FC038(hdr[0x824 / 4]);     // texture "Icon-HomeButtonMenu_is_not_available"
     fn_801D5D0C(hdr[0x828 / 4]);     // fallback model "Generic_box"
 

@@ -27,7 +27,7 @@ u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
 void  fn_8002A814(u8* p);                                       // 0x8002A814
 void  fn_8002C540(void* out, u8* src, f32 scale);               // 0x8002C540
 void  fn_80029F30(u8* p, void* vec);                            // 0x80029F30
-u8*   fn_800216B8(u8* p, s32 del);                              // 0x800216B8 (deleting dtor)
+u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8 (deleting dtor)
 void  fn_802E93CC(void);                                        // 0x802E93CC
 u8*   fn_8010B5A0(u8* p, u8* src);                                // 0x8010B5A0
 void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
@@ -288,7 +288,7 @@ s32 fn_801AFADC(u8* arg0, u8* arg1) {
 // Teardown: stores the vtable at +0x4, detaches the 15 texture slots at +0x1F4 (releasing each
 // when its refcount reaches 0), frees the buffer at +0xB0, runs the sub-object teardown and
 // deletes the object when del > 0. Returns the object.
-u8* fn_80025C04(u8* arg0, s32 arg1) {
+u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         *(void**)(arg0 + 0x4) = lbl_80357408;
         fn_801B3378(fn_801B3308(), arg0 + 0xCC);
@@ -305,7 +305,7 @@ u8* fn_80025C04(u8* arg0, s32 arg1) {
         u8* buf = *(u8**)(arg0 + 0xB0);
         if (buf != 0) MemFreeSmall(buf - 0x10);
         fn_801F6238(arg0 + 0xCC, -1);
-        fn_800216B8(arg0, 0);
+        Challenge_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;

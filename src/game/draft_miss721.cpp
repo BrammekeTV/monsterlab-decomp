@@ -24,7 +24,7 @@ void*   fn_80209814(void* v);                    // 0x80209814
 void*   UIAnim_FindByName(void* set, u32 hash);        // 0x80198F1C
 void    fn_80038248(u8* p);                      // 0x80038248
 s32     UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);        // 0x8019BBA4
-void    fn_800223F0(u8* p, f32 v);               // 0x800223F0
+void    Challenge_StartTimer(u8* p, f32 v);               // 0x800223F0
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 void*   ScreenSetFindElement(void* set, u32 hash);
 void*   ScreenSetsCurrent(void* sets);
@@ -43,7 +43,7 @@ extern f32   lbl_805FCEB8;                       // float constant (-1000.0)
 extern f32   lbl_805FCEBC;                       // float constant (0.0)
 extern f32   lbl_803475F8[];                     // float table indexed by state
 extern const char lbl_805F8498[];                // format string "%d/%d"
-void    fn_80021ECC(void);
+void    Challenge_PlayStartVoice(void);
 void    fn_8002C63C(u8* p, u8 flag, u8* target, s32 arg3, f32 scale);  // 0x8002C63C (float in f1, after the integer registers)
 u32     StringHash(const char* s);
 extern u8  lbl_80357748[];                       // float table + format strings
@@ -169,7 +169,7 @@ void fn_800375F0(u8* a) {
             (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
         }
 
-        fn_800223F0(a, lbl_803475F8[*(s32*)(a + 0x164)]);
+        Challenge_StartTimer(a, lbl_803475F8[*(s32*)(a + 0x164)]);
         *(s32*)(a + 0x9A4) = 0;
     }
 }
@@ -189,8 +189,8 @@ void fn_8002CBFC(u8* obj) {
     char buf[0x100];   // asm: 0x100 bytes at sp+0x18; the names are up to 34 characters ("fr_paper_doll_sparks_particle_%d")
     s32 i;
 
-    fn_80021ECC();
-    fn_800223F0(obj, *(f32*)(obj + 0xBC));
+    Challenge_PlayStartVoice();
+    Challenge_StartTimer(obj, *(f32*)(obj + 0xBC));
     set = (u8*)ScreenSetsCurrent(gScreenSets);
 
     e6 = (u8*)ScreenSetFindElement(set, 0xF92AEDD9u);

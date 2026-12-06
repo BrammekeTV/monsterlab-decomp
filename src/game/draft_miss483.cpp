@@ -10,7 +10,7 @@ u32   StringHash(const char* s);                                // 0x801EB704
 void  TextureRelease(void* tex);                                // 0x80184028
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
-void  fn_80023160(void);
+void  Challenge_PlayChatter2(void);
 u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
 void  fn_8008378C(u8* a3);                                      // 0x8008378C
 void  fn_800ABA44(void* p);                                     // 0x800ABA44
@@ -236,7 +236,7 @@ s32 fn_80030C20(u8* arg0, u8* arg1) {
 
 // 0x80039BA0
 // Latches the flag at +0x6DC once the float at +0x6C is below lbl_805FCF74 * (float at +0x78); if two or fewer of the
-// slots +0x600/+0x628/+0x650/+0x678 are filled, calls fn_80023160 first.
+// slots +0x600/+0x628/+0x650/+0x678 are filled, calls Challenge_PlayChatter2 first.
 void fn_80039BA0(u8* arg0) {
     if (*(u8*)(arg0 + 0x6DC) == 0 && *(f32*)(arg0 + 0x6C) < *(f32*)(arg0 + 0x78) * lbl_805FCF74) {
         s32 n = 0;
@@ -245,7 +245,7 @@ void fn_80039BA0(u8* arg0) {
         if (*(s32*)(arg0 + 0x650) == 0) n += 1;
         if (*(s32*)(arg0 + 0x678) == 0) n += 1;
         if (n <= 2) {
-            fn_80023160();
+            Challenge_PlayChatter2();
         }
         *(u8*)(arg0 + 0x6DC) = 1;
     }

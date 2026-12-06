@@ -359,7 +359,7 @@ void fn_80013F8C(u8* arg0) {
 // Ambient chatter: when the experiment object's float at +0x6C is >= 2.0 and none of the four
 // chatter sounds is still playing, starts chatter sound C into handle slot 2 with 67% chance.
 // (The original reads +0x6C even through a NULL object.)
-void fn_80023160(void) {
+void Challenge_PlayChatter2(void) {
     BOOL ready;
     u8* obj = lbl_805FB134;
     if (obj != NULL && *(s32*)obj != 0) obj = NULL;

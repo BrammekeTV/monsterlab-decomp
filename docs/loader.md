@@ -261,7 +261,7 @@ field was typed from, in `src/port/sir_loader.cpp`.
 
 ### Input table (header slot `0xDC4`)
 
-`GameStart` passes it to `fn_800214D4`; `RemoteInputGet(table, id)` returns one input.
+`GameStart` passes it to `InputStages_ConstructAll`; `RemoteInputGet(table, id)` returns one input.
 
 | Offset | Field |
 |---|---|
@@ -292,7 +292,7 @@ The common part is `f32 raw, f32 value, s32 sourceCount`, up to four sources of 
 (`u32 id, f32 value, u32 kind`; `fn_8001FCA8` switches on the kind, 0-0x1C), `s32` at `0x3C`,
 an `f32` range at `0x40`, the type, and a vtable slot at `0x4C`. Only `sourceCount` sources are
 converted; the unused ones hold fill words. The vtable slot holds a build-time address
-(`0x8048C4B0`, ...) and is typed as a plain word: `fn_80020334`, called from `fn_800214D4` at
+(`0x8048C4B0`, ...) and is typed as a plain word: `InputStageList_Construct`, called from `InputStages_ConstructAll` at
 boot, stores the real vtable for the step's type there before anything uses it. On PC that boot
 code does the same with the port's vtables, so no resolver entry is needed.
 
@@ -1094,7 +1094,7 @@ entities in `empty_level.sir`, 480 to 552 in the others, of which 96 are pooled 
 
 ## Found on the way
 
-- `CAbstractInputTwoButtonToggle` (`fn_800208C0`, reset `fn_800208A0`) keeps state at `+0x50`,
+- `CAbstractInputTwoButtonToggle` (`InputStageAlternate_Update`, reset `InputStageAlternate_ClearOutput`) keeps state at `+0x50`,
   `+0x54` and `+0x58`, but the one toggle step in the file (image `0x3840`) is 0x50 bytes long
   and the next step starts at `0x3890`. Resetting or updating that toggle on the Wii overwrites
   the next step's first three words (raw value, value, source count). The loader converts those

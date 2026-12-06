@@ -10,7 +10,7 @@ extern f32 lbl_805FC8F4;
 extern "C" void app_PlayMusic(u32, f32);
 
 // 0x80022D1C
-extern "C" void fn_80022D1C(void) {
+extern "C" void ChallengePlayMusic(void) {
     s32 t0 = *(s32*)((u8*)&lbl_805FAFA0);
     if (t0 == 0) {
         return;

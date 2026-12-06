@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_80022D1C(void);
+extern "C" void ChallengePlayMusic(void);
 
 // 0x800EFE28
 void PlayChallengeMusic(void) {
-    fn_80022D1C();
+    ChallengePlayMusic();
 }

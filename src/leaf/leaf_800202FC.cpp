@@ -8,6 +8,6 @@
 extern u8 lbl_80355658[];
 
 // 0x800202FC
-extern "C" void fn_800202FC(u8* a3) {
+extern "C" void InputStage_Init(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 76) = (u32)((u32)(uintptr_t)((u8*)&lbl_80355658));
 }

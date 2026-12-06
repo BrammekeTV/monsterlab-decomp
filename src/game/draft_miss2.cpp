@@ -566,7 +566,7 @@ ScriptValue UITextureList_GetTexture(u32 hash, s32 index) {
     return (ScriptValue)tex;
 }
 
-// Shared test of fn_80022E10 / fn_80022F28: the experiment object (only if its tag at +0 is 0)
+// Shared test of Challenge_PlayChatter0 / Challenge_PlayChatter1: the experiment object (only if its tag at +0 is 0)
 // must have the float at +0x6C >= 2.0 and none of the four sound handles may still be playing.
 // (The original reads +0x6C even through a NULL object; NULL is treated as "not ready" here.)
 static BOOL ChatterReady(void) {
@@ -581,7 +581,7 @@ static BOOL ChatterReady(void) {
 
 // 0x80022E10
 // Occasionally (67% chance per call) starts ambient chatter sound A into handle slot 0.
-void fn_80022E10(void) {
+void Challenge_PlayChatter0(void) {
     if (ChatterReady()) {
         u32 r = RandomU32();
         if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
@@ -591,8 +591,8 @@ void fn_80022E10(void) {
 }
 
 // 0x80022F28
-// Same as fn_80022E10 with chatter sound B into handle slot 1.
-void fn_80022F28(void) {
+// Same as Challenge_PlayChatter0 with chatter sound B into handle slot 1.
+void Challenge_PlayChatter1(void) {
     if (ChatterReady()) {
         u32 r = RandomU32();
         if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918

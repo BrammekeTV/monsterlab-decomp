@@ -210,9 +210,9 @@ SirError GameDbConvert(SirReloc* r, u8* image, u32 imageSize, u32 dbWiiAddr, s32
 
 // ---------------------------------------------------------------------------------------------
 // Input table (header slot 0xDC4): the abstract inputs RemoteInputGet (0x80021550) hands out.
-// Layout from fn_800214D4, fn_80020334, RemoteInputGet, RemoteInputUpdate and the ten step classes.
+// Layout from InputStages_ConstructAll, InputStageList_Construct, RemoteInputGet, RemoteInputUpdate and the ten step classes.
 // ---------------------------------------------------------------------------------------------
-#define INPUT_SEQ_FIXED     8        // sequences at +0x000, initialised separately by fn_800214D4
+#define INPUT_SEQ_FIXED     8        // sequences at +0x000, initialised separately by InputStages_ConstructAll
 #define INPUT_SEQ_MAX       100      // sequences at +0x240 (room up to the index at +0x1E60)
 #define INPUT_SEQ_STEPS     10
 #define INPUT_INDEX_COUNT   34       // RemoteInputGet: ids 0..33 (0x22 returns the table itself)
@@ -234,7 +234,7 @@ typedef struct InputSequence {
     s32   timing;                    // 0x44
 } InputSequence;
 
-// Step classes, by the type word at step +0x48 (fn_80020334 installs the vtable for it at +0x4C).
+// Step classes, by the type word at step +0x48 (InputStageList_Construct installs the vtable for it at +0x4C).
 // Names are the classes' RTTI names in main.dol (CAbstractInput...).
 enum {
     INPUT_STEP_BUTTON_HELD = 0,             // 0x50 bytes

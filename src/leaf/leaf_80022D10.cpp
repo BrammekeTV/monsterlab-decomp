@@ -9,7 +9,7 @@ extern s32 lbl_805FAF9C;
 extern "C" void UIEngine_LoadUIScreenSet(s32, u32);
 
 // 0x80022D10
-extern "C" void fn_80022D10(void) {
+extern "C" void ChallengeLoadUI(void) {
     s32 t0 = *(s32*)((u8*)&lbl_805FAF9C);
     UIEngine_LoadUIScreenSet((s32)((u32)(2)), (u32)((u32)(t0)));
 }

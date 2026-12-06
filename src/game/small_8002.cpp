@@ -21,7 +21,7 @@ extern u8  lbl_805FAF9B;             // 0x805FAF9B
 extern u32 lbl_805FAFA4;             // 0x805FAFA4 (screen element hash)
 
 extern "C" {
-void  fn_800202FC(u8* a3);                                  // 0x800202FC (defined in leaf)
+void  InputStage_Init(u8* a3);                                  // 0x800202FC (defined in leaf)
 u8*   fn_80021750(void);                                    // 0x80021750 (defined in leaf)
 void  LabShowBattleResult(void* lab, const void* result);   // 0x802186D8
 void  operator_delete(void* p);                             // 0x801D426C
@@ -36,91 +36,91 @@ typedef void (*ScreenElemFn)(void* el, s32 arg);
 extern "C" {
 
 // 0x80020480
-// Calls fn_800202FC(obj), then stores table lbl_803558F8 at obj+0x4C. Returns obj.
-void* fn_80020480(void* a0) {
+// Calls InputStage_Init(obj), then stores table lbl_803558F8 at obj+0x4C. Returns obj.
+void* InputStageReleaseAll_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_803558F8;
     return a0;
 }
 
 // 0x80020590
-// Same as fn_80020480 with table lbl_80355870.
-void* fn_80020590(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_80355870.
+void* InputStageAnalog_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_80355870;
     return a0;
 }
 
 // 0x80020758
-// Same as fn_80020480 with table lbl_803558B0.
-void* fn_80020758(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_803558B0.
+void* InputStagePressAll_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_803558B0;
     return a0;
 }
 
 // 0x80020864
-// Same as fn_80020480 with table lbl_80355828.
-void* fn_80020864(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_80355828.
+void* InputStageAlternate_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_80355828;
     return a0;
 }
 
 // 0x80020A04
-// Same as fn_80020480 with table lbl_803557E8.
-void* fn_80020A04(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_803557E8.
+void* InputStageRotateA_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_803557E8;
     return a0;
 }
 
 // 0x80020D28
-// Same as fn_80020480 with table lbl_803557A8.
-void* fn_80020D28(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_803557A8.
+void* InputStageRotateB_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_803557A8;
     return a0;
 }
 
 // 0x8002104C
-// Same as fn_80020480 with table lbl_80355760.
-void* fn_8002104C(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_80355760.
+void* InputStageAny_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_80355760;
     return a0;
 }
 
 // 0x8002112C
-// Same as fn_80020480 with table lbl_80355718.
-void* fn_8002112C(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_80355718.
+void* InputStageAnyRelease_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_80355718;
     return a0;
 }
 
 // 0x80021240
-// Same as fn_80020480 with table lbl_803556D0.
-void* fn_80021240(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_803556D0.
+void* InputStageAnyPress_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_803556D0;
     return a0;
 }
 
 // 0x80021354
-// Same as fn_80020480 with table lbl_80355690.
-void* fn_80021354(void* a0) {
+// Same as InputStageReleaseAll_Init with table lbl_80355690.
+void* InputStageToggle_Init(void* a0) {
     u8* p = (u8*)a0;
-    fn_800202FC(p);
+    InputStage_Init(p);
     *(void**)(p + 0x4C) = (void*)lbl_80355690;
     return a0;
 }
@@ -134,7 +134,7 @@ void* fn_80021678(void* a0, s32 a1) {
 
 // 0x80022394
 // Zeroes a battle-result block and clears lbl_805FAF9B, then shows the battle result on gLab.
-void fn_80022394(void) {
+void Challenge_ClearResult(void) {
     u8 r[0x14];
     lbl_805FAF9B = 0;
     r[0] = 0;

@@ -21,21 +21,21 @@ extern f32   lbl_805FC99C;           // 0x805FC99C (float constant)
 extern f32   lbl_805FCA24;           // 0x805FCA24 (float constant)
 
 extern "C" {
-void  fn_80020334(u8* p);                                   // 0x80020334
+void  InputStageList_Construct(u8* p);                                   // 0x80020334
 u8*   fn_80021750(void);                                    // 0x80021750 (defined in leaf)
-void  fn_80021F2C(u8* p, f32 v);                            // 0x80021F2C (f1 forwarded unchanged)
-void  fn_80022394(void);                                    // 0x80022394 (defined in small_8002)
+void  Challenge_UpdateHints(u8* p, f32 v);                            // 0x80021F2C (f1 forwarded unchanged)
+void  Challenge_ClearResult(void);                                    // 0x80022394 (defined in small_8002)
 void  fn_8002238C(void);                                    // 0x8002238C
 void  fn_800223D4(void);                                    // 0x800223D4
 void  fn_800223D8(void);                                    // 0x800223D8
-void  fn_800223DC(u8* p);                                   // 0x800223DC
+void  Challenge_ResetHintTimer(u8* p);                                   // 0x800223DC
 void  fn_800223EC(void);                                    // 0x800223EC
-void  fn_800223F0(u8* p, f32 v);                            // 0x800223F0
+void  Challenge_StartTimer(u8* p, f32 v);                            // 0x800223F0
 void  fn_80022E0C(void);                                    // 0x80022E0C
-void  fn_80022F28(void);                                    // 0x80022F28
-void  fn_80023160(void);                                    // 0x80023160
-void  fn_80026C88(u8* p);                                   // 0x80026C88
-void  fn_80027434(u8* p);                                   // 0x80027434
+void  Challenge_PlayChatter1(void);                                    // 0x80022F28
+void  Challenge_PlayChatter2(void);                                    // 0x80023160
+void  SkullPuzzle_Setup(u8* p);                                   // 0x80026C88
+void  SkullPuzzle_LayoutPieces(u8* p);                                   // 0x80027434
 u8*   fn_801B3308(void);                                    // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                            // 0x801B3310
 void* fn_801D40E0(s32 n);                                   // 0x801D40E0
@@ -50,21 +50,21 @@ u32   StringHash(const char* s);                            // 0x801EB704
 extern "C" {
 
 // 0x800214D4
-// Calls fn_80020334 on each entry of the list at +0x240 (count s32 at +0x1EE8), then on the
+// Calls InputStageList_Construct on each entry of the list at +0x240 (count s32 at +0x1EE8), then on the
 // first eight 0x48-byte records at the start of the object.
-void fn_800214D4(u8* p) {
+void InputStages_ConstructAll(u8* p) {
     s32 n = *(s32*)(p + 0x1EE8);
     u8* e = p + 0x240;
-    for (s32 i = 0; i < n; i++, e += 0x48) fn_80020334(e);
+    for (s32 i = 0; i < n; i++, e += 0x48) InputStageList_Construct(e);
     e = p;
-    for (s32 i = 0; i < 8; i++, e += 0x48) fn_80020334(e);
+    for (s32 i = 0; i < 8; i++, e += 0x48) InputStageList_Construct(e);
 }
 
 // 0x80021DD0
 // Rolls RandomU32 as a float: v = lbl_805FC8E0 + lbl_805FC8F4 * (lbl_805FC8F0 * roll).
 // Returns 1 when v is below lbl_805FC8F8, else 0. The result is the cr0 LT bit
 // (mfcr + srwi 31 after fcmpo cr0, f1, f0 gives "f1 < f0").
-s32 fn_80021DD0(void) {
+s32 ChallengeRollMonsterVoice(void) {
     f32 t = (f32)RandomU32();
     f32 scaled = lbl_805FC8F0 * t;
     f32 v = lbl_805FC8E0 + lbl_805FC8F4 * scaled;
@@ -74,7 +74,7 @@ s32 fn_80021DD0(void) {
 // 0x80021ECC
 // Creates the voice SFX handle lbl_805FBBAC once (via fn_801D40E0, then fn_80209814 if it
 // returned something), then plays sound 0x8E77F0E1.
-void fn_80021ECC(void) {
+void Challenge_PlayStartVoice(void) {
     if (lbl_805FBBAC == NULL) {
         void* v = fn_801D40E0(1);
         if (v != NULL) v = fn_80209814(v);
@@ -84,10 +84,10 @@ void fn_80021ECC(void) {
 }
 
 // 0x80023D38
-// Ensures the voice handle exists (fn_80021ECC), then fn_800223F0 with the constant lbl_805FC940.
-void fn_80023D38(u8* p) {
-    fn_80021ECC();
-    fn_800223F0(p, lbl_805FC940);
+// Ensures the voice handle exists (Challenge_PlayStartVoice), then Challenge_StartTimer with the constant lbl_805FC940.
+void DiggingChallenge_Start(u8* p) {
+    Challenge_PlayStartVoice();
+    Challenge_StartTimer(p, lbl_805FC940);
 }
 
 // 0x800233A0
@@ -108,7 +108,7 @@ void DiggingDecrementRock(void) {
 
 // 0x80024B7C
 // If either flag byte at +0x80 or +0x81 is set, sends event 0xC608C842 to the target at +0xB8.
-void fn_80024B7C(u8* p) {
+void DiggingChallenge_SendFinished(u8* p) {
     if (p[0x80] == 0 && p[0x81] == 0) return;
     EventSend(gEventMgr, *(void**)(p + 0xB8), NULL, 0xC608C842, 0, 0, 1, 0);
 }
@@ -143,24 +143,24 @@ void fn_800279AC(u8* p) {
 }
 
 // 0x80027A00
-// Ensures the voice handle exists, then on the first call (flag at +0x90) runs fn_80026C88,
-// fn_80027434, and fn_801B3310 on the list from fn_801B3308 and +0xCC, and sets the flag.
-// Finishes with fn_800223F0 using the constant lbl_805FCA24.
-void fn_80027A00(u8* p) {
-    fn_80021ECC();
+// Ensures the voice handle exists, then on the first call (flag at +0x90) runs SkullPuzzle_Setup,
+// SkullPuzzle_LayoutPieces, and fn_801B3310 on the list from fn_801B3308 and +0xCC, and sets the flag.
+// Finishes with Challenge_StartTimer using the constant lbl_805FCA24.
+void SkullPuzzle_Start(u8* p) {
+    Challenge_PlayStartVoice();
     if (p[0x90] == 0) {
-        fn_80026C88(p);
-        fn_80027434(p);
+        SkullPuzzle_Setup(p);
+        SkullPuzzle_LayoutPieces(p);
         fn_801B3310(fn_801B3308(), p + 0xCC);
         p[0x90] = 1;
     }
-    fn_800223F0(p, lbl_805FCA24);
+    Challenge_StartTimer(p, lbl_805FCA24);
 }
 
 // 0x80027BAC
-// Calls fn_800223DC, then sends event 0xF15918A6 to the target at +0x94.
+// Calls Challenge_ResetHintTimer, then sends event 0xF15918A6 to the target at +0x94.
 void fn_80027BAC(u8* p) {
-    fn_800223DC(p);
+    Challenge_ResetHintTimer(p);
     EventSend(gEventMgr, *(void**)(p + 0x94), NULL, 0xF15918A6, 0, 0, 1, 0);
 }
 
@@ -173,10 +173,10 @@ void fn_80027C00(u8* p) {
 }
 
 // 0x80027C70
-// Clears the battle result (fn_80022394), then hides the eight UI elements in the table at
+// Clears the battle result (Challenge_ClearResult), then hides the eight UI elements in the table at
 // +0xB0 (stride 0x48). Each entry points to a record whose first word is the element hash.
-void fn_80027C70(u8* p) {
-    fn_80022394();
+void SkullPuzzle_ClearResult(u8* p) {
+    Challenge_ClearResult();
     u8* table = *(u8**)(p + 0xB0);
     for (s32 i = 0; i < 8; i++) {
         void* rec = *(void**)(table + i * 0x48);
@@ -186,33 +186,33 @@ void fn_80027C70(u8* p) {
 
 // 0x80027CDC
 // Calls fn_800223D8, then sends the event named by lbl_803573E4 (hashed) to the target at +0x94.
-void fn_80027CDC(u8* p) {
+void SkullPuzzle_Quit(u8* p) {
     fn_800223D8();
     u32 h = StringHash((const char*)lbl_803573E4);
     EventSend(gEventMgr, *(void**)(p + 0x94), NULL, h, 0, 0, 1, 0);
 }
 
 // 0x80027D60
-// Toggle: if lbl_805FAFBC is 0 or more it becomes -1; otherwise fn_80022F28 runs and it becomes 0.
+// Toggle: if lbl_805FAFBC is 0 or more it becomes -1; otherwise Challenge_PlayChatter1 runs and it becomes 0.
 void fn_80027D60(void) {
     if (lbl_805FAFBC >= 0) {
         lbl_805FAFBC = -1;
     } else {
-        fn_80022F28();
+        Challenge_PlayChatter1();
         lbl_805FAFBC = 0;
     }
 }
 
 // 0x80027DA0
 // Using the global object at lbl_805FAFB8: when its float at +0x6C is above lbl_805FC990 and
-// below its float at +0x78 times lbl_805FC99C, and the flag lbl_805F8310 is set, runs fn_80023160
+// below its float at +0x78 times lbl_805FC99C, and the flag lbl_805F8310 is set, runs Challenge_PlayChatter2
 // and clears the flag.
 void fn_80027DA0(void) {
     u8* g = (u8*)lbl_805FAFB8;
     f32 limit = *(f32*)(g + 0x78) * lbl_805FC99C;
     f32 v = *(f32*)(g + 0x6C);
     if (v > lbl_805FC990 && v < limit && lbl_805F8310 != 0) {
-        fn_80023160();
+        Challenge_PlayChatter2();
         lbl_805F8310 = 0;
     }
 }
@@ -225,9 +225,9 @@ void fn_80027DFC(u8* p) {
 }
 
 // 0x80028928
-// Calls fn_80021F2C (f1 forwarded unchanged), then fn_80028A84 with the same float.
+// Calls Challenge_UpdateHints (f1 forwarded unchanged), then fn_80028A84 with the same float.
 void fn_80028928(u8* p, f32 v) {
-    fn_80021F2C(p, v);
+    Challenge_UpdateHints(p, v);
     fn_80028A84(p, v);
 }
 

@@ -556,7 +556,7 @@ static bool ImageSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 static const SirField kInputSequenceFields[] = {
     { 0x00, SIR_U32, 2 },                 // code: s32 stepCount, s32 current
     { 0x08, SIR_F32, 2 },                 // code: lastValue, value
-    { 0x10, SIR_PTR, INPUT_SEQ_STEPS },   // code: steps (fn_80020334 walks stepCount of them)
+    { 0x10, SIR_PTR, INPUT_SEQ_STEPS },   // code: steps (InputStageList_Construct walks stepCount of them)
     { 0x38, SIR_F32, 3 },                 // code: time, minTime, maxTime
     { 0x44, SIR_U32, 1 },                 // code: s32 timing
 };
@@ -565,7 +565,7 @@ static const SirField kInputSequenceFields[] = {
 // Table, after the sequences.
 static const SirField kInputTableFields[] = {
     { INPUT_TABLE_INDEX, SIR_U32, INPUT_INDEX_COUNT },   // code: RemoteInputGet
-    { INPUT_TABLE_COUNT, SIR_U32, 1 },                   // code: fn_800214D4
+    { INPUT_TABLE_COUNT, SIR_U32, 1 },                   // code: InputStages_ConstructAll
     { 0x1EEC, SIR_PTR, 6 },                              // data: the first six sequences at +0x240
     { 0x1F04, SIR_U32, 1 },                              // data: 0
     { 0x1F0C, SIR_F32, 1 },                              // data: 1.0
@@ -574,13 +574,13 @@ static const SirField kInputTableFields[] = {
     { 0x1F20, SIR_U32, 1 },                              // data: 0
 };
 
-// Step, the part every class has. fn_80020040 (vtable slot 2 of every class) writes +0x00, +0x04 and +0x40,
-// +0x44 as floats and +0x08, +0x3C as words; fn_80020334 switches on +0x48 and stores the vtable
+// Step, the part every class has. InputStage_Restart (vtable slot 2 of every class) writes +0x00, +0x04 and +0x40,
+// +0x44 as floats and +0x08, +0x3C as words; InputStageList_Construct switches on +0x48 and stores the vtable
 // at +0x4C, so the address the file has there is never used.
 static const SirField kInputStepFields[] = {
     { 0x00, SIR_F32, 2 },    // code: raw, value
     { 0x08, SIR_U32, 1 },    // code: s32 sourceCount
-    { 0x3C, SIR_U32, 1 },    // code: s32 (fn_800205CC: zero outside the range instead of clamping)
+    { 0x3C, SIR_U32, 1 },    // code: s32 (InputStageAnalog_Update: zero outside the range instead of clamping)
     { 0x40, SIR_F32, 2 },    // code: range
     { 0x48, SIR_U32, 2 },    // code: type; build-time vtable address
 };
@@ -589,12 +589,12 @@ static const SirField kInputSourceFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_F32, 1 }, { 0x08, SIR_U32, 1 },
 };
 // State behind the common part, by class.
-static const SirField kInputStepPrev1[] = { { 0x50, SIR_F32, 1 } };                        // fn_800204D0, fn_800207A8, fn_800213A4
-static const SirField kInputStepPrev4[] = { { 0x50, SIR_F32, INPUT_STEP_SOURCES } };       // fn_80021188, fn_8002129C: one per source
-static const SirField kInputStepRotate[] = { { 0x50, SIR_U32, 1 }, { 0x54, SIR_F32, 3 } }; // fn_80020A64, fn_80020D88
+static const SirField kInputStepPrev1[] = { { 0x50, SIR_F32, 1 } };                        // InputStageReleaseAll_Update, InputStagePressAll_Update, InputStageToggle_Update
+static const SirField kInputStepPrev4[] = { { 0x50, SIR_F32, INPUT_STEP_SOURCES } };       // InputStageAnyRelease_Update, InputStageAnyPress_Update: one per source
+static const SirField kInputStepRotate[] = { { 0x50, SIR_U32, 1 }, { 0x54, SIR_F32, 3 } }; // InputStageRotateA_Update, InputStageRotateB_Update
 
 // Size of a step in the file. The two-button toggle is 0x50 bytes like the classes without state,
-// although fn_800208C0 uses +0x50..+0x5B: in the shipped file those bytes are the start of the
+// although InputStageAlternate_Update uses +0x50..+0x5B: in the shipped file those bytes are the start of the
 // next step. They are converted as that step's fields, not as toggle state.
 static u32 InputStepSize(u32 type) {
     switch (type) {
@@ -626,7 +626,7 @@ static SirError InputTablePlan(ImagePlan* plan, u8* image, u32 imageSize, u32 ad
         if (steps > INPUT_SEQ_STEPS) return SIR_ERR_INPUT;
         for (u32 k = 0; k < steps; k++) {
             u32 stepAddr = Be32(seq + 0x10 + k * 4), stepOff;
-            if (stepAddr == 0) continue;                 // fn_80020334 skips these too
+            if (stepAddr == 0) continue;                 // InputStageList_Construct skips these too
             if (!ImageSpan(stepAddr, 0x50, imageSize, &stepOff)) return SIR_ERR_INPUT;
             u32 type = Be32(image + stepOff + 0x48);
             if (type >= INPUT_STEP_TYPES || Be32(image + stepOff + 0x08) > INPUT_STEP_SOURCES) return SIR_ERR_INPUT;

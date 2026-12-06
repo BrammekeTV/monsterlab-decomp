@@ -45,7 +45,7 @@ void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count) {
 
 // __destroy_new_array (0x8032F358): `delete[]` of an array fn_8032F028 made. Runs the destructor (second argument
 // -1) over the elements from the last to the first, with the size and count from the header, then frees the block.
-// The Buried Treasure challenge's end (fn_80023C18) is the first caller met.
+// The Buried Treasure challenge's end (DiggingChallenge_Delete) is the first caller met.
 void MemFreeSmall(void* p);   // 0x801D4340
 typedef void (*ArrayDtor)(void* obj, s32 flag);
 void fn_8032F358(void* arr, void* dtor) {

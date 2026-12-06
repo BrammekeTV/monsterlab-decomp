@@ -106,16 +106,16 @@ extern u8 lbl_805FB8A8[];           // 0x805FB8A8
 extern u8 lbl_80355940[];           // 0x80355940 (4 sound handles)
 extern u8* lbl_805FB134;            // 0x805FB134 (experiment object)
 extern u8* lbl_805FAF78;            // 0x805FAF78
-void* fn_80020590(void* a0);                            // 0x80020590
-void* fn_80020480(void* a0);                            // 0x80020480
-void* fn_80020758(void* a0);                            // 0x80020758
-void* fn_80020864(void* a0);                            // 0x80020864
-void* fn_8002104C(void* a0);                            // 0x8002104C
-void* fn_8002112C(void* a0);                            // 0x8002112C
-void* fn_80021240(void* a0);                            // 0x80021240
-void* fn_80020A04(void* a0);                            // 0x80020A04
-void* fn_80020D28(void* a0);                            // 0x80020D28
-void* fn_80021354(void* a0);                            // 0x80021354
+void* InputStageAnalog_Init(void* a0);                            // 0x80020590
+void* InputStageReleaseAll_Init(void* a0);                            // 0x80020480
+void* InputStagePressAll_Init(void* a0);                            // 0x80020758
+void* InputStageAlternate_Init(void* a0);                            // 0x80020864
+void* InputStageAny_Init(void* a0);                            // 0x8002104C
+void* InputStageAnyRelease_Init(void* a0);                            // 0x8002112C
+void* InputStageAnyPress_Init(void* a0);                            // 0x80021240
+void* InputStageRotateA_Init(void* a0);                            // 0x80020A04
+void* InputStageRotateB_Init(void* a0);                            // 0x80020D28
+void* InputStageToggle_Init(void* a0);                            // 0x80021354
 extern u8* lbl_805FB188;           // 0x805FB188 (spawn record table)
 extern u8 lbl_805FB130;            // 0x805FB130
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
@@ -648,7 +648,7 @@ s32 fn_8001D104(u8* g) {
 // Occasional ambient sound for the experiment object: when it is active (lbl_805FB134 with tag 0)
 // and its value at +0x6C is at least 2.0 and none of the four handles at lbl_80355940 is
 // still playing, there is a 67 percent chance to start a sound into handle slot 3.
-void fn_80023044(void) {
+void Challenge_PlayChatter3(void) {
     u8* obj = lbl_805FB134;
     if (obj != NULL && *(s32*)obj != 0) obj = NULL;
     f32 v = obj != NULL ? *(f32*)(obj + 0x6C) : 0.0f;
@@ -810,21 +810,21 @@ void fn_8003D580(u8* arg) {
 // 0x80020334
 // Runs the per-type update on every object in the list (count at +0, object pointers at +0x10):
 // the object's type (+0x48, 0..9) selects one of ten handlers.
-void fn_80020334(u8* list) {
+void InputStageList_Construct(u8* list) {
     for (s32 i = 0; i < *(s32*)list; i++) {
         u8* obj = *(u8**)(list + 0x10 + i * 4);
         if (obj == NULL) continue;
         switch (*(u32*)(obj + 0x48)) {
-        case 0: fn_80020590(obj); break;
-        case 1: fn_80020480(obj); break;
-        case 2: fn_80020758(obj); break;
-        case 3: fn_80020864(obj); break;
-        case 4: fn_8002104C(obj); break;
-        case 5: fn_8002112C(obj); break;
-        case 6: fn_80021240(obj); break;
-        case 7: fn_80020A04(obj); break;
-        case 8: fn_80020D28(obj); break;
-        case 9: fn_80021354(obj); break;
+        case 0: InputStageAnalog_Init(obj); break;
+        case 1: InputStageReleaseAll_Init(obj); break;
+        case 2: InputStagePressAll_Init(obj); break;
+        case 3: InputStageAlternate_Init(obj); break;
+        case 4: InputStageAny_Init(obj); break;
+        case 5: InputStageAnyRelease_Init(obj); break;
+        case 6: InputStageAnyPress_Init(obj); break;
+        case 7: InputStageRotateA_Init(obj); break;
+        case 8: InputStageRotateB_Init(obj); break;
+        case 9: InputStageToggle_Init(obj); break;
         default: break;
         }
     }

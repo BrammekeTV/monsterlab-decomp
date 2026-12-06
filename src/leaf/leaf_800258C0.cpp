@@ -6,7 +6,7 @@
 #include "types.h"
 
 extern void* lbl_805FAFB0;
-extern "C" void fn_80022E10(void);
+extern "C" void Challenge_PlayChatter0(void);
 
 // 0x800258C0
 extern "C" void fn_800258C0(void) {
@@ -22,5 +22,5 @@ extern "C" void fn_800258C0(void) {
     if ((s32)(u32)(t1) <= 1) {
         return;
     }
-    fn_80022E10();
+    Challenge_PlayChatter0();
 }

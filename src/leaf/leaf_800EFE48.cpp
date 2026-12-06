@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_80021DAC(void);
+extern "C" s32 ChallengeTakeCountdownFlag(void);
 
 // 0x800EFE48
 s32 IsTimerCountdown(void) {
-    return (s32)(fn_80021DAC());
+    return (s32)(ChallengeTakeCountdownFlag());
 }

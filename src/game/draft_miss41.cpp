@@ -33,7 +33,7 @@ s32       fn_801E9678(void* list, void* handle);
 void      fn_801EAE20(u8* p, f32 v);
 s32       fn_800D59D4(u8* a3);
 s32       fn_80022608(void);
-void      fn_800226F0(void);
+void      ChallengeRefreshRewardScreen(void);
 void      AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio);
 void      AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);
 void      fn_8012649C(void);
@@ -88,7 +88,7 @@ void SetFinalChallengeScore(void) {
                 fn_80219004(gLab, fn_800D59D4((u8*)(intptr_t)flag));
             }
             SaveRewardChallenge(lbl_805FBBE0, (u32)*(s32*)((u8*)gLab + 0x4C));
-            fn_800226F0();
+            ChallengeRefreshRewardScreen();
         }
     }
 }
