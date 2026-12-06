@@ -128,7 +128,7 @@ void fn_80070FD8(u8* arg0) {
 // 0x800712BC
 // Countdown timer HUD: shows |arg1| as M:SS (digit widgets) when it changed; with arg2 != 0
 // starts the countdown anim and sound, otherwise hides the timer widget.
-void fn_800712BC(u8* arg0, s32 arg1, s32 arg2) {
+void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
     u8* screen = HudScreen(0x2, 0x4A0420DE);
     if (screen == NULL) return;
 
@@ -179,7 +179,7 @@ void fn_800712BC(u8* arg0, s32 arg1, s32 arg2) {
 
 // 0x800715B8
 // Two-digit counter HUD: sets the ones and tens digit widgets from |arg1|.
-void fn_800715B8(u8* arg0, s32 arg1) {
+void ExperimentHudSetTwoDigitCounter(u8* arg0, s32 arg1) {
     u8* screen = HudScreen(0x4000, 0x4AD84AA2);
     if (screen == NULL) return;
     s32 n = arg1 < 0 ? -arg1 : arg1;
@@ -257,7 +257,7 @@ void SetFinalExperimentScore(s32 a0) {
 // 0x80073A7C
 // Converts a normalised screen position to pixels: *arg2 = width * x, *arg3 = height * y.
 // With arg0 == NULL it first refreshes the camera matrix from the camera object (vtable slot 0x38).
-void fn_80073A7C(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
+void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
     f32 pos[3];                                      // fn_8016F854 writes three ratios
     f32 mtx[3][4];
     if (arg0 == NULL) {

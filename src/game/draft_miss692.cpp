@@ -18,9 +18,9 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                // 0x801F53B0
 void  StickRead(s32 channel, f32* x, f32* y);                  // 0x80147704
 void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
 
-void  fn_80070460(u8* p);                                      // 0x80070460
+void  ExperimentBase_Reset(u8* p);                                      // 0x80070460
 void* fn_80070F4C(void);                                       // 0x80070F4C
-void  fn_800712BC(u8* p, s32 a, s32 b);                        // 0x800712BC
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                        // 0x800712BC
 s32   fn_80097064(f32* pos);                                   // 0x80097064
 void  fn_800980C8(u8* obj, s32 mode);                          // 0x800980C8
 void  fn_800995AC(u8* p, u8* b);                               // 0x800995AC (asm passes a pointer)
@@ -351,9 +351,9 @@ void fn_8009A65C(u8* p) {
     u8* o3;
     ScopedLock lk;
 
-    fn_80070460(p);
+    ExperimentBase_Reset(p);
     f = *(f32*)(p + 0x8C);
-    fn_800712BC(p, (s32)f, (s32)(f <= lbl_805FDC68));
+    ExperimentHudSetCountdown(p, (s32)f, (s32)(f <= lbl_805FDC68));
     hud = fn_80070F4C();
     if (hud != NULL) {
         w = (u8*)UIWidgetFindChild(hud, kHashAstralRiftMeter);

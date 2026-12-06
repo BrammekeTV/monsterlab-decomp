@@ -28,7 +28,7 @@ extern "C" {
 void fn_8006D248(u8* obj, s32 value);        // 0x8006D248 (stores value at obj+0x268)
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 s32* Session_800701A4(void);                     // 0x800701A4
-u32 fn_80070270(s32 flags);                 // 0x80070270
+u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
 void fn_8016A43C(u8* p);                    // 0x8016A43C
 void fn_8016A788(u8* p);                    // 0x8016A788
 BOOL fn_801F56FC(s32 flags);                // 0x801F56FC

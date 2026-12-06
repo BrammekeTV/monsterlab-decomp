@@ -30,7 +30,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);
 u32    RandomU32(void);
 void*  UIWidgetFindChild(void* widget, u32 hash);
 void*  fn_80070F4C(void);                                  // 0x80070F4C
-void   fn_800715B8(u8* p, s32 a);                          // 0x800715B8
+void   ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                          // 0x800715B8
 void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 
 BOOL   PadButtonHeld(s32 button);
@@ -39,7 +39,7 @@ u8*    fn_8007C4CC(u8* p, s32 del);                        // 0x8007C4CC
 void   fn_8006FAF4(u8* p, s32 a);                          // 0x8006FAF4
 void   fn_8007B150(u8* p);                                 // 0x8007B150
 u8*    fn_8007CF54(u8* p, s32 del);                       // 0x8007CF54
-void   fn_80076654(u8* p, s32 mode);                       // 0x80076654
+void   SpiritDrums_StrikeSlot(u8* p, s32 mode);                       // 0x80076654
 void   fn_8009BBCC(s32 a, s32 b, u8* obj);                 // 0x8009BBCC
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 void   BufferFree(void* p);
@@ -95,7 +95,7 @@ void fn_8003CE20(u8* arg0, s32 arg1, s32 arg2) {
 // 0x8007617C
 // Per-frame pad poll for the owner: copies the stored timer values into +0x94 / +0x154 when
 // positive, and picks the mode (1 or 3, 0 or 2) from the pad buttons held on the owner's channel.
-void fn_8007617C(u8* arg0) {
+void SpiritDrums_PollPads(u8* arg0) {
     if (*(u8*)(arg0 + 0x11C) != 0) {
         f32 v = *(f32*)(arg0 + 0x120);
         if (v > lbl_805FD650) *(f32*)(arg0 + 0x94) = v;
@@ -103,9 +103,9 @@ void fn_8007617C(u8* arg0) {
     if (*(u8*)(arg0 + 0x11C) != 0) {
         s32 chan = *(s32*)(lbl_803C4298 + 0x38);
         if (PadButtonHeld(chan * 0x10 + 0x108A) != 0) {
-            fn_80076654(arg0, 1);
+            SpiritDrums_StrikeSlot(arg0, 1);
         } else {
-            fn_80076654(arg0, 3);
+            SpiritDrums_StrikeSlot(arg0, 3);
         }
     }
     if (*(u8*)(arg0 + 0x1DC) != 0) {
@@ -115,10 +115,10 @@ void fn_8007617C(u8* arg0) {
     if (*(u8*)(arg0 + 0x1DC) != 0) {
         s32 chan = *(s32*)(lbl_803C4298 + 0x38);
         if (PadButtonHeld(chan * 0x10 + 0x109B) != 0) {
-            fn_80076654(arg0, 0);
+            SpiritDrums_StrikeSlot(arg0, 0);
             return;
         }
-        fn_80076654(arg0, 2);
+        SpiritDrums_StrikeSlot(arg0, 2);
     }
 }
 
@@ -215,7 +215,7 @@ void fn_800BA988(u8* arg0) {
     if (root != NULL) {
         *(void**)(arg0 + 0x478) = UIWidgetFindChild(root, 0x13902A64u);
     }
-    fn_800715B8(arg0, *(s32*)(arg0 + 0x488));
+    ExperimentHudSetTwoDigitCounter(arg0, *(s32*)(arg0 + 0x488));
     fn_800716D0(arg0, *(s32*)(arg0 + 0x488) > 0);
     u8* w = *(u8**)(arg0 + 0x478);
     if (w != NULL) {

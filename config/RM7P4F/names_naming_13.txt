@@ -1,0 +1,50 @@
+# naming_13: names from reading the code/asm (old new  # evidence)
+fn_80070270 ExperimentUIScreenHash  # maps a single-bit screen mask to the screen name hash; used by PushExperimentUI and to pop screen 0x8000
+fn_80070448 ExperimentMgr_GetDifficulty  # body of GetExperimentDifficulty: reads the first word of the object at lbl_805FB128
+fn_80070450 ExperimentMgr_SetNextDifficulty  # body of SetNextExperimentDifficulty: writes the first word of the object at lbl_805FB128
+fn_80070460 ExperimentBase_Reset  # vtable lbl_8035A760 slot 0xC: resets the timer floats at +0x6C..+0x88; called by the 13 experiment overrides
+fn_800704AC ExperimentBase_UpdateHints  # vtable lbl_8035A760 slot 0x14 (same slot as Challenge_UpdateHints): hint-text sequencer on the timer at +0x6C
+fn_80070884 ExperimentBase_SetupCamera  # vtable lbl_8035A760 slot 0x54: camera setup between two locators
+fn_80070E30 SetExperimentSoundVolume  # walks the experiment sound entries (next to StopExperimentSound) and calls SoundSetVolume on each matching live handle
+fn_800712BC ExperimentHudSetCountdown  # shows a time as M:SS on the digit widgets, starts "Generic_Timer_Countdown_Mo_01" and its sound
+fn_800715B8 ExperimentHudSetTwoDigitCounter  # sets the ones and tens digit widgets from a count
+fn_800734B4 CameraPointDepthFraction  # where a world point lies between the camera's near and far planes, 0..1
+fn_80073A7C ScreenNormToPixels  # converts a normalised screen position to pixels (width * x, height * y)
+fn_80073B68 ScreenPointToWorld  # screen point to the near/far ray points and the point at fraction t along the ray
+fn_80073F58 ScreenPointToWorldAtPoint  # ScreenPointToWorld with t taken from CameraPointDepthFraction of a world point
+fn_80074CC8 Instructions_Construct  # initialises the instruction pages block (ten string/element slots, page index +0x5C, count +0x60); called by Challenge_Init and ExperimentBase_Construct
+fn_80074D48 InstructionsGetCurrent  # returns the global instructions object lbl_805FB134; called by IsFirstPage, IsLastPage, InstructionsCanExit and the other instruction script functions
+fn_80074DA4 Instructions_SetHeaderText  # slot 0x50 of the instruction vtables: sets the header element text to the string id at +0x58
+fn_80074DFC Instructions_UpdatePage  # slot 0x48: steps the page index, refreshes the "%d/%d" label and the next-button anim
+fn_800750C0 Instructions_RefreshPage  # slot 0x4C: refreshes the "%d/%d" text and the page's two elements from the per-page tables
+fn_8007526C Instructions_IsFirstPage  # body of IsFirstPage: page index +0x5C == 0
+fn_8007527C Instructions_IsLastPage  # body of IsLastPage: page index == count - 1
+fn_80075298 Instructions_CanExit  # body of InstructionsCanExit: flag +0x64 or the save progress flag for this id
+fn_800752F4 Instructions_MarkExited  # body of InstructionsExitted: sets the save progress flag
+fn_8007532C Instructions_GetProgressFlagId  # maps the save-system mode to the progress flag id used by CanExit/MarkExited
+fn_80075894 SpiritDrums_Delete  # vtable lbl_8035A950 slot 0x8; the class owns the SpiritDrums*Focus accessors and is built by Session_800756E0
+fn_800759E8 SpiritDrums_SetupObjects  # called by the constructor: sets up the two sub-object blocks and collects the zone objects
+fn_80075ACC SpiritDrums_CollectZoneObjects  # files each zone object into the experiment's slots by type hash (spirit notes, key rows, organ pipes, ghost)
+fn_80075FB0 SpiritDrums_UpdateGame  # vtable lbl_8035A950 slot 0x58: midi update, pad poll, finish check, GameFlowSignal
+fn_80076050 SpiritDrums_ResetGame  # vtable lbl_8035A950 slot 0x5C: resets the tuning fields and sends the start event to the 7 sub-targets
+fn_8007617C SpiritDrums_PollPads  # called from UpdateGame: picks the drum/gong mode from the held pad buttons
+fn_80076274 SpiritDrums_UpdateHints  # vtable slot 0x14: forwards to ExperimentBase_UpdateHints
+fn_800762A0 SpiritDrums_Reset  # vtable slot 0xC: ExperimentBase_Reset, then event 0xCA90298E to the drum objects
+fn_80076390 SpiritDrums_PopScreen  # vtable slot 0x1C: UIScreen_PopScreen(ExperimentUIScreenHash(0x8000))
+fn_80076654 SpiritDrums_StrikeSlot  # called from PollPads: adjusts the meter at +0x6BC from a table and sends three events for the slot
+fn_80076A64 SpiritDrums_GetMeter  # vtable slot 0x64: returns the meter float at +0x6BC
+fn_80076AFC Token_Delete  # vtable lbl_8035A9F0 slot 0x8; the entity whose update is TokenUpdate
+fn_80076B5C Token_StartMove  # stores the curve, duration and active byte (+0x26C), sends event 0x4608BB44
+fn_80076B9C Token_IsMoving  # returns the active byte at +0x26C
+fn_80076BA4 Token_UpdateMove  # body of TokenUpdate: advances the timed blend along the curve, ends with event 0x3B46FE41
+fn_80076D38 SpiritDrumsMidi_Construct  # called by the SpiritDrums constructor: builds the sequence players from the loaded midi data, tempo scale
+fn_80076FCC SpiritDrumsMidi_Delete  # called by SpiritDrums_Delete: destroys the four players and frees the five buffers
+fn_80077090 SpiritDrumsMidi_LoadFiles  # loads <name>.mid, .wt and .pcm into buffers
+fn_8007739C SpiritDrumsMidi_RegisterLoop  # body of RegisterMidiLoop: appends a pair to the loop arrays at +0x1240/+0x1290
+fn_800773CC SpiritDrumsMidi_Update  # called from SpiritDrums_UpdateGame: integrates the song position, runs the channels and note handlers
+fn_80077544 SpiritDrumsMidi_Start  # sets the active flag at +0x123C and runs one update
+fn_800775A4 SpiritDrumsMidi_PlayKeySounds  # looks up a note key in the 10-entry table and plays its two sounds
+fn_800776C8 SpiritDrumsMidi_PlayNoteEvents  # called from Update: walks the type-9 note events of two lists and plays their sounds
+fn_80077820 SpiritDrumsMidi_LaunchTokens  # called from Update: for each of 4 lanes starts a Token move (Token_StartMove) per pending note
+fn_80077A90 SpiritDrumsMidi_IsFinished  # 1 when both sequence players report done; checked by UpdateGame before GameFlowSignal
+fn_80077AEC SpiritDrumsMidi_StopSounds  # stops the two sound handles at +0x12E4/+0x12E8

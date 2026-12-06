@@ -16,9 +16,9 @@ void  EntitySyncTransform(void* entity, int a);                  // 0x801B4F4C
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);         // 0x80069350
 s32   RaySceneTest(void* ray);                                   // 0x80070458 (ignores its argument)
-void  fn_80070460(u8* p);                                        // 0x80070460
+void  ExperimentBase_Reset(u8* p);                                        // 0x80070460
 void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
-void  fn_800712BC(u8* p, s32 a, s32 b);                          // 0x800712BC
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
 void fn_800A0BAC(u8* p);                                // 0x800A0BAC
 void fn_800A2AEC(u8* node, u8* root);                // 0x800A2AEC
 void  fn_800A43C0(u8* p, s32 hash);                              // 0x800A43C0
@@ -176,7 +176,7 @@ void fn_800A1850(u8* p, u8* target) {
 // RaySceneTest-indexed table, and places/animates the rollers relative to the boss.
 void fn_800A19C0(u8* p) {
     f32 v[3];
-    fn_80070460(p);
+    ExperimentBase_Reset(p);
     fn_800A71C8(*(u8**)(p + 0xC8C), 0xCA90298Eu);
     EnsureVoiceHandle();
     *(s32*)(p + 0xCF8) = PlaySound(0xE2DCC1BAu, 0, 0, 0, 0, 0);
@@ -185,7 +185,7 @@ void fn_800A19C0(u8* p) {
     fn_800A6694(*(u8**)(p + 0xC8C));
     f32 t = lbl_80346A58[RaySceneTest(NULL)];
     *(f32*)(p + 0xCD0) = t;
-    fn_800712BC(p, (s32)t, 0);
+    ExperimentHudSetCountdown(p, (s32)t, 0);
     u8* vt = *(u8**)(p + 0x160);
     ClipRingPoint(v, p + 0x8C);
     u8* roller = *(u8**)(p + 0xCAC);
@@ -249,7 +249,7 @@ void fn_800A1C2C(u8* p, f32 dt) {
     *(f32*)(p + 0xCD0) = left;
     if (left < lbl_805FDE40) *(f32*)(p + 0xCD0) = lbl_805FDE40;
     f32 cur = *(f32*)(p + 0xCD0);
-    fn_800712BC(p, (s32)cur, cur < lbl_805FDE80);
+    ExperimentHudSetCountdown(p, (s32)cur, cur < lbl_805FDE80);
 }
 
 // 0x800A1F08
@@ -343,7 +343,7 @@ void fn_800A232C(u8* p) {
     fn_800A0BAC(p);
     f32 t = lbl_80346A58[RaySceneTest(NULL)];
     *(f32*)(p + 0xCD0) = t;
-    fn_800712BC(p, (s32)t, 0);
+    ExperimentHudSetCountdown(p, (s32)t, 0);
 }
 
 // 0x800A29BC

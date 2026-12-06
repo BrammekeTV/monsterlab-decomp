@@ -4,8 +4,8 @@
 
 extern "C" void app_StopMusic(void);
 extern "C" void fn_8006AADC(u8*, f32);
-extern "C" void fn_80070460(u8*);
-extern "C" void fn_800704AC(u8*, f32);
+extern "C" void ExperimentBase_Reset(u8*);
+extern "C" void ExperimentBase_UpdateHints(u8*, f32);
 extern "C" void fn_8008751C(u8*);
 extern "C" void fn_800C15D8(u8*);
 extern "C" void fn_800C1768(void);
@@ -31,13 +31,13 @@ extern "C" void fn_8006F698(u8* a3) {
 }
 
 // 0x80076274
-extern "C" void fn_80076274(u8* a3, f32 f1) {
-    fn_800704AC(a3, f1);
+extern "C" void SpiritDrums_UpdateHints(u8* a3, f32 f1) {
+    ExperimentBase_UpdateHints(a3, f1);
 }
 
 // 0x80079E18
 extern "C" void fn_80079E18(u8* a3, f32 f1) {
-    fn_800704AC(a3, f1);
+    ExperimentBase_UpdateHints(a3, f1);
 }
 
 // 0x80079F60
@@ -52,7 +52,7 @@ extern "C" void fn_80079F64(void) {
 
 // 0x8007E340
 extern "C" void fn_8007E340(u8* a3, f32 f1) {
-    fn_800704AC(a3, f1);
+    ExperimentBase_UpdateHints(a3, f1);
 }
 
 // 0x80087BF8
@@ -62,12 +62,12 @@ extern "C" void fn_80087BF8(u8* a3) {
 
 // 0x80095158
 extern "C" void fn_80095158(u8* a3, f32 f1) {
-    fn_800704AC(a3, f1);
+    ExperimentBase_UpdateHints(a3, f1);
 }
 
 // 0x8009A7C0
 extern "C" void fn_8009A7C0(u8* a3, f32 f1) {
-    fn_800704AC(a3, f1);
+    ExperimentBase_UpdateHints(a3, f1);
 }
 
 // 0x8009B230
@@ -97,7 +97,7 @@ extern "C" void fn_8009B240(u8* a3) {
 
 // 0x800A1BE4
 extern "C" void fn_800A1BE4(u8* a3, f32 f1) {
-    fn_800704AC(a3, f1);
+    ExperimentBase_UpdateHints(a3, f1);
 }
 
 // 0x800C4220
@@ -112,10 +112,10 @@ extern "C" void fn_800C8E50(u8* a3) {
 
 // 0x800D162C
 extern "C" void fn_800D162C(u8* a3) {
-    fn_80070460(a3);
+    ExperimentBase_Reset(a3);
 }
 
 // 0x800D1630
 extern "C" void fn_800D1630(u8* a3, f32 f1) {
-    fn_800704AC(a3, f1);
+    ExperimentBase_UpdateHints(a3, f1);
 }

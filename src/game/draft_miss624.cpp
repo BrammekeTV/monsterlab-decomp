@@ -6,7 +6,7 @@ extern "C" {
 void  EulerToQuat(Quat* out, const Vec3* euler);                  
 u32   RandomU32(void);                                              // 0x80143460
 u8*   fn_80073454(void);                                            // 0x80073454 (camera block; frustum planes at +0xC0)
-void  fn_80073A7C(void* camData, const f32* pos3, f32* outX, f32* outY);  // 0x80073A7C (world pos -> screen pixels)
+void  ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY);  // 0x80073A7C (world pos -> screen pixels)
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
 s32   fn_80156A80(void);                                            // 0x80156A80 (screen width)
 s32   fn_80156A88(void);                                            // 0x80156A88 (screen height)
@@ -186,7 +186,7 @@ void fn_800C6F18(u8* arg0) {
         p[0] = pos[0];
         p[1] = pos[1];
         p[2] = pos[2];
-        fn_80073A7C(NULL, p, &sx, &sy);
+        ScreenNormToPixels(NULL, p, &sx, &sy);
         if ((f32)(s32)sx < -(lbl_805FE44C * (f32)fn_80156A80()) ||
             (f32)(s32)sy < -(lbl_805FE44C * (f32)fn_80156A88()) ||
             (f32)(s32)sx > lbl_805FE450 * (f32)fn_80156A80() ||

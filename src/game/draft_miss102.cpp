@@ -135,7 +135,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
 // 0x800704AC
 // Hint-text sequencer: advances the timer at +0x6C by dt and, as it crosses 0/1/2/3/4,
 // shows the matching hint line (strings 0x583/0x582/0x581/0x584), then signals game flow.
-void fn_800704AC(u8* arg0, f32 dt) {
+void ExperimentBase_UpdateHints(u8* arg0, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x6C);
     f32 tn = t + dt;
     void* set = ScreenSetsCurrent(gScreenSets);

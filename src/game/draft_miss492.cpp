@@ -19,10 +19,10 @@ void TomatoSlap_SetupScreen(u8* p);                                  // 0x8003A2
 u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
 void fn_8006FAF4(u8* p, s32 a);                           // 0x8006FAF4
 void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
-void fn_800773CC(u8* p, f32 v);                           // 0x800773CC
-s32 fn_80077A90(u8* p);                                   // 0x80077A90
-void fn_80077AEC(u8* p);                                  // 0x80077AEC
-void fn_8007617C(u8* p);                                  // 0x8007617C
+void SpiritDrumsMidi_Update(u8* p, f32 v);                           // 0x800773CC
+s32 SpiritDrumsMidi_IsFinished(u8* p);                                   // 0x80077A90
+void SpiritDrumsMidi_StopSounds(u8* p);                                  // 0x80077AEC
+void SpiritDrums_PollPads(u8* p);                                  // 0x8007617C
 
 f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 BOOL fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
@@ -126,16 +126,16 @@ void fn_80025918(u8* arg0) {
 }
 
 // 0x80075FB0
-void fn_80075FB0(u8* arg0, f32 farg0) {
-    fn_800773CC(*(u8**)(arg0 + 0x6CC), farg0);
-    fn_8007617C(arg0);
+void SpiritDrums_UpdateGame(u8* arg0, f32 farg0) {
+    SpiritDrumsMidi_Update(*(u8**)(arg0 + 0x6CC), farg0);
+    SpiritDrums_PollPads(arg0);
     fn_80070FAC(arg0, lbl_805FD660 * *(f32*)(arg0 + 0x6BC));
-    if (fn_80077A90(*(u8**)(arg0 + 0x6CC)) != 0) {
+    if (SpiritDrumsMidi_IsFinished(*(u8**)(arg0 + 0x6CC)) != 0) {
         GameFlowSignal(-0x39F737BE, 0, 0);
     }
     if (*(f32*)(arg0 + 0x6BC) <= lbl_805FD650) {
         GameFlowSignal(0x117741C3, 0, 0);
-        fn_80077AEC(*(u8**)(arg0 + 0x6CC));
+        SpiritDrumsMidi_StopSounds(*(u8**)(arg0 + 0x6CC));
     }
 }
 

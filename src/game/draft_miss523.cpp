@@ -23,7 +23,7 @@ void operator_delete(void* p);
 void fn_800CD010(u8* p);
 void* fn_801ACCA0(u8* arg0, s32 arg1);
 u8* fn_800DE5E4(u8* p, s32 del);
-void fn_80070460(u8* p);
+void ExperimentBase_Reset(u8* p);
 u8* fn_800C210C(u8* p, s32 del);
 u8* fn_800C42FC(u8* p, s32 del);
 }
@@ -166,9 +166,9 @@ u8* fn_800CE38C(u8* arg0, s32 arg1) {
 }
 
 // 0x800CF23C
-// Runs fn_80070460 on arg0, sends event 0x757B006F to the event manager, then fn_800CD010 on arg0 +0xA4.
+// Runs ExperimentBase_Reset on arg0, sends event 0x757B006F to the event manager, then fn_800CD010 on arg0 +0xA4.
 void fn_800CF23C(u8* arg0) {
-    fn_80070460(arg0);
+    ExperimentBase_Reset(arg0);
     EventSendTo(gEventMgr, 0x757B006Fu, 0, 0xCA90298Eu, 0, 0);
     fn_800CD010(*(u8**)(arg0 + 0xA4));
 }

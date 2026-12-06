@@ -15,8 +15,8 @@ extern "C" {
 
 void QuatGetForward(Vec3* out, const Quat* q);                    // 0x801454CC
 void fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
-void fn_80070460(u8* p);                                          // 0x80070460
-void fn_800712BC(u8* p, s32 a, s32 b);                            // 0x800712BC
+void ExperimentBase_Reset(u8* p);                                          // 0x80070460
+void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                            // 0x800712BC
 void fn_8007E354(u8* p, u32 hash);
 void AimMinigame_Update(u8* g);
 s32 RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
@@ -132,10 +132,10 @@ void fn_80065974(u8* arg0) {
 // position offset by the (cos/sin-blended) aim vector times a scale, flags it dirty, then runs
 // AimMinigame_Update.
 void fn_8007E0DC(u8* arg0) {
-    fn_80070460(arg0);
+    ExperimentBase_Reset(arg0);
     fn_8007E354(arg0, 0xCA90298Eu);
     f32 f324 = *(f32*)(arg0 + 0x324);
-    fn_800712BC(arg0, (s32)f324, f324 <= 10.0f);
+    ExperimentHudSetCountdown(arg0, (s32)f324, f324 <= 10.0f);
     f32 scale = lbl_803464E4[1] * *(f32*)(arg0 + 0xB4);
     f32 c = cosf(0.0f);
     f32 ax = *(f32*)(arg0 + 0x9C);
@@ -219,7 +219,7 @@ void fn_80087BFC(u8* arg0, f32 dt) {
     fn_8008853C(arg0, dt);
     fn_80088BC0(arg0, dt);
     f32 left = *(f32*)(arg0 + 0x47C);
-    fn_800712BC(arg0, (s32)lrintf(left), left < 10.0f);
+    ExperimentHudSetCountdown(arg0, (s32)lrintf(left), left < 10.0f);
 }
 
 }  // extern "C"

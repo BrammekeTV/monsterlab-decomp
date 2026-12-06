@@ -29,9 +29,9 @@ void* SpawnHelper(void* owner, s32 arg);                                        
 s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);    // 0x80065200
 void  fn_800ECCCC(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);            // 0x800ECCCC
 u8*   CharacterGetGround(u8* c);                                                            // 0x8005A520
-s32   fn_80074D48(void);                                                                    // 0x80074D48
-u32   fn_8007526C(u8* a3);                                                                  // 0x8007526C
-u32   fn_8007527C(u8* a3);                                                                  // 0x8007527C
+s32   InstructionsGetCurrent(void);                                                                    // 0x80074D48
+u32   Instructions_IsFirstPage(u8* a3);                                                                  // 0x8007526C
+u32   Instructions_IsLastPage(u8* a3);                                                                  // 0x8007527C
 u32   RandomU32(void);                                                                      // 0x80143460
 u32   fn_801ED2FC(u8* a3);                                                                  // 0x801ED2FC
 u8*   fn_801ED6E4(u32 a0);                                                                  // 0x801ED6E4
@@ -235,8 +235,8 @@ extern "C" void StartChallenge(u32 a0) {
 // Instructions page callback: when a minigame object exists, calls its "next page" slot
 // (vtable offset 0x48 on the object at +4). Returns the callee's result, or 0.
 extern "C" ScriptValue GetNextInstructionsString(void) {
-    if (fn_80074D48() != 0) {
-        u8* obj = (u8*)(intptr_t)fn_80074D48();
+    if (InstructionsGetCurrent() != 0) {
+        u8* obj = (u8*)(intptr_t)InstructionsGetCurrent();
         VirtStrSelf fn = (VirtStrSelf)*(void**)(*(u8**)(obj + 0x4) + 0x48);
         return fn(obj);
     }
@@ -247,8 +247,8 @@ extern "C" ScriptValue GetNextInstructionsString(void) {
 // Instructions page callback: same as GetNextInstructionsString but calls the "previous page"
 // slot (vtable offset 0x4C).
 extern "C" ScriptValue GetPreviousInstructionsString(void) {
-    if (fn_80074D48() != 0) {
-        u8* obj = (u8*)(intptr_t)fn_80074D48();
+    if (InstructionsGetCurrent() != 0) {
+        u8* obj = (u8*)(intptr_t)InstructionsGetCurrent();
         VirtStrSelf fn = (VirtStrSelf)*(void**)(*(u8**)(obj + 0x4) + 0x4c);
         return fn(obj);
     }
@@ -259,8 +259,8 @@ extern "C" ScriptValue GetPreviousInstructionsString(void) {
 // Instructions page callback: calls the header-string slot (vtable offset 0x50) on the current
 // minigame object and returns its result, or 0 when there is none.
 extern "C" ScriptValue SetInstructionsHeaderString(void) {
-    if (fn_80074D48() != 0) {
-        u8* obj = (u8*)(intptr_t)fn_80074D48();
+    if (InstructionsGetCurrent() != 0) {
+        u8* obj = (u8*)(intptr_t)InstructionsGetCurrent();
         VirtStrSelf fn = (VirtStrSelf)*(void**)(*(u8**)(obj + 0x4) + 0x50);
         return fn(obj);
     }
@@ -269,20 +269,20 @@ extern "C" ScriptValue SetInstructionsHeaderString(void) {
 
 // 0x800EFD4C
 // True when the instructions are on the first page: no minigame object means first page;
-// otherwise the object's page check (fn_8007526C) decides.
+// otherwise the object's page check (Instructions_IsFirstPage) decides.
 extern "C" s32 IsFirstPage(void) {
-    if (fn_80074D48() != 0) {
-        return (s32)fn_8007526C((u8*)(intptr_t)fn_80074D48());
+    if (InstructionsGetCurrent() != 0) {
+        return (s32)Instructions_IsFirstPage((u8*)(intptr_t)InstructionsGetCurrent());
     }
     return 1;
 }
 
 // 0x800EFD84
 // True when the instructions are on the last page: no minigame object means last page;
-// otherwise the object's page check (fn_8007527C) decides.
+// otherwise the object's page check (Instructions_IsLastPage) decides.
 extern "C" s32 IsLastPage(void) {
-    if (fn_80074D48() != 0) {
-        return (s32)fn_8007527C((u8*)(intptr_t)fn_80074D48());
+    if (InstructionsGetCurrent() != 0) {
+        return (s32)Instructions_IsLastPage((u8*)(intptr_t)InstructionsGetCurrent());
     }
     return 1;
 }

@@ -14,10 +14,10 @@ void  operator_delete(void* p);                                         // 0x801
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);      // 0x8006FA44
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);                // 0x80069350
-void  fn_80070460(u8* p);                                               // 0x80070460
+void  ExperimentBase_Reset(u8* p);                                               // 0x80070460
 s32   fn_8021F9B8(u8* p);                                               // 0x8021F9B8
 u8    fn_8022015C(u8* p);                                               // 0x8022015C
-void  fn_800773CC(u8* p, f32 v);                                        // 0x800773CC
+void  SpiritDrumsMidi_Update(u8* p, f32 v);                                        // 0x800773CC
 u8*   fn_800D8F70(u8* a3, u8* a4);                                      // 0x800D8F70
 void  fn_800D9180(u8* a3, f32 f1);                                      // 0x800D9180
 s32   fn_8007B318(u8* a3);                                              // 0x8007B318
@@ -63,7 +63,7 @@ void StopAllExperimentSounds(void) {
 // 0x80074CC8
 // Initialiser: stores a at +0, the vtable at +4, and sets ten slots at +0x08 to 0x10B2 and
 // ten slots at +0x30 to 0. Then +0x58 = 0x10B2, +0x5C = -1, +0x60 = 0 and +0x64 = 0.
-u8* fn_80074CC8(u8* p, void* a) {
+u8* Instructions_Construct(u8* p, void* a) {
     *(void**)(p + 0x0) = a;
     *(void**)(p + 0x4) = (void*)lbl_8035A89C;
     for (s32 i = 0; i < 10; i++) {
@@ -117,7 +117,7 @@ void* fn_80076AB8(void* obj, s32 a, void* params, s32 b) {
 
 // 0x80076AFC
 // Deleting destructor: if non-null, base dtor GameEntity_Delete (with del 0), then free if del > 0.
-void* fn_80076AFC(void* obj, s32 del) {
+void* Token_Delete(void* obj, s32 del) {
     u8* p = (u8*)obj;
     if (p != NULL) {
         GameEntity_Delete(p, 0);
@@ -129,7 +129,7 @@ void* fn_80076AFC(void* obj, s32 del) {
 // 0x80076B5C
 // Stores the arguments in +0x270 (a) and +0x264 (f), clears +0x268 to lbl_805FD668 and sets
 // the flag byte at +0x26C, then sends event 0x4608BB44 to the event manager with p as target.
-void fn_80076B5C(u8* p, void* a, f32 f) {
+void Token_StartMove(u8* p, void* a, f32 f) {
     *(void**)(p + 0x270) = a;
     *(f32*)(p + 0x264) = f;
     *(f32*)(p + 0x268) = lbl_805FD668;
@@ -139,17 +139,17 @@ void fn_80076B5C(u8* p, void* a, f32 f) {
 
 // 0x80077544
 // Sets the flag at +0x123C, then sends the value of the object at +0x14 (as an unsigned int,
-// converted to float) divided by the float at +0x4 to fn_800773CC.
-void fn_80077544(u8* p) {
+// converted to float) divided by the float at +0x4 to SpiritDrumsMidi_Update.
+void SpiritDrumsMidi_Start(u8* p) {
     *(u8*)(p + 0x123C) = 1;
     s32 v = fn_8021F9B8(*(u8**)(p + 0x14));
     f32 q = (f32)(u32)v / *(f32*)(p + 0x4);
-    fn_800773CC(p, q);
+    SpiritDrumsMidi_Update(p, q);
 }
 
 // 0x80077A90
 // Returns 1 if both the object at +0x14 and the object at +0x20 pass fn_8022015C, else 0.
-s32 fn_80077A90(u8* p) {
+s32 SpiritDrumsMidi_IsFinished(u8* p) {
     s32 r = 0;
     if (fn_8022015C(*(u8**)(p + 0x14)) != 0 && fn_8022015C(*(u8**)(p + 0x20)) != 0) r = 1;
     return r;
@@ -157,7 +157,7 @@ s32 fn_80077A90(u8* p) {
 
 // 0x80077AEC
 // Stops the two sound handles at +0x12E4 and +0x12E8 and resets both to -1.
-void fn_80077AEC(u8* p) {
+void SpiritDrumsMidi_StopSounds(u8* p) {
     fn_8020A398(*(s32*)(p + 0x12E4));
     fn_8020A398(*(s32*)(p + 0x12E8));
     *(s32*)(p + 0x12E4) = -1;
@@ -226,7 +226,7 @@ void fn_80079C78(u8* a) {
 // Sets the rate at +0x758 to 1.0 via fn_800D9180, sends event 0xCA90298E to the object at
 // +0x75C, then calls fn_8007BED8 on it.
 void fn_80079D40(u8* p) {
-    fn_80070460(p);
+    ExperimentBase_Reset(p);
     fn_800D9180(*(u8**)(p + 0x758), lbl_805FD68C);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0xCA90298Eu, 0, 0, 1, 0);
     fn_8007BED8(*(u8**)(p + 0x75C));

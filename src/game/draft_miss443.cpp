@@ -44,10 +44,10 @@ void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                 // 0x8000C7F4
 void  StickRead(s32 channel, f32* x, f32* y);                     // 0x80147704
 BOOL  fn_80147554(s32 button);                                    // 0x80147554
 u8*   fn_80073454(void);                                          // 0x80073454 (camera/frustum block)
-void  fn_80073F58(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58 (only f1, f2 are read)
-void  fn_800715B8(u8* p, s32 a);                                  // 0x800715B8
+void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58 (only f1, f2 are read)
+void  ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                  // 0x800715B8
 void  fn_800716D0(u8* p, u32 a);                                  // 0x800716D0
-void  fn_800712BC(u8* p, s32 a, s32 b);                           // 0x800712BC
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                           // 0x800712BC
 void  fn_80070FAC(u8* p, f32 v);                                  // 0x80070FAC
 void  fn_800BB658(u8* p, f32 dt);                                 // 0x800BB658
 s32   fn_800BC050(u8* p);                                         // 0x800BC050
@@ -627,7 +627,7 @@ void fn_800BAA84(u8* arg0, f32 dt) {
     pt[1] = *(f32*)(target + 0x4);
     pt[2] = *(f32*)(target + 0x8);
     f32 hit[3];                      // 0x160..0x168
-    fn_80073F58(hit, cam, pt, &ray[3], &ray[0], halfW + (halfW * sx), halfH + (halfH * sy));
+    ScreenPointToWorldAtPoint(hit, cam, pt, &ray[3], &ray[0], halfW + (halfW * sx), halfH + (halfH * sy));
     *(f32*)(arg0 + 0x47c) = hit[0];
     *(f32*)(arg0 + 0x480) = hit[1];
     *(f32*)(arg0 + 0x484) = hit[2];
@@ -654,7 +654,7 @@ void fn_800BAA84(u8* arg0, f32 dt) {
                 fn_800BE5EC(idle, a, b);
                 s32 left = *(s32*)(arg0 + 0x488) - 1;
                 *(s32*)(arg0 + 0x488) = left;
-                fn_800715B8(arg0, left);
+                ExperimentHudSetTwoDigitCounter(arg0, left);
                 fn_800716D0(arg0, *(s32*)(arg0 + 0x488) > 0);
                 u8* w = *(u8**)(arg0 + 0x478);
                 if (w != NULL) {
@@ -682,7 +682,7 @@ void fn_800BAA84(u8* arg0, f32 dt) {
     }
 
     f32 t = *(f32*)(arg0 + 0x90);
-    fn_800712BC(arg0, (s32)lrintf(t), t < 10.0f);
+    ExperimentHudSetCountdown(arg0, (s32)lrintf(t), t < 10.0f);
     fn_80070FAC(arg0, (*(VFnTimer*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / 100.0f);
     fn_800BB658(arg0, dt);
 

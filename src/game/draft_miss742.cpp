@@ -37,7 +37,7 @@ void  Mtx34Invert(u8* out, u8* in);                              // 0x8005C204 (
 u32   fn_80070D88(void* owner, u32 id);                          // 0x80070D88
 void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
 void  fn_800712B4(void);                                         // 0x800712B4
-void  fn_800712BC(u8* p, s32 a, s32 b);                          // 0x800712BC
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
 f32   fn_8007DD7C(Vec3* v);                                      // 0x8007DD7C
 u8*   fn_8007DD0C(u8* table, s32 idx);                           // 0x8007DD0C
 s32   fn_8007DD38(u8* table, u32 key);                           // 0x8007DD38
@@ -164,7 +164,7 @@ void fn_8007E57C(u8* arg0, f32 dt) {
     fn_80081404(arg0, dt);
     fn_80081674(arg0, dt);
     f32 t = *(f32*)(arg0 + 0x324);
-    fn_800712BC(arg0, (s32)t, t <= 10.0f);
+    ExperimentHudSetCountdown(arg0, (s32)t, t <= 10.0f);
     fn_8007EB58(arg0, dt);
     fn_801B6F34(*(u8**)(arg0 + 0x29C));
     u8* slot = arg0;

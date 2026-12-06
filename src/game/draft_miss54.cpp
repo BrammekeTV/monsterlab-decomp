@@ -19,8 +19,8 @@ void fn_801BC350(u8* a, u8* b);         // 0x801BC350
 void fn_801BB478(u8* p, s32 a1);        // 0x801BB478
 
 void fn_8010B200(f32* out, void* a, f32 t);   // 0x8010B200
-void fn_800776C8(u8* p);                // 0x800776C8
-void fn_80077820(u8* p);                // 0x80077820
+void SpiritDrumsMidi_PlayNoteEvents(u8* p);                // 0x800776C8
+void SpiritDrumsMidi_LaunchTokens(u8* p);                // 0x80077820
 void fn_80077948(u8* p);                // 0x80077948
 void fn_800779F4(u8* p);                // 0x800779F4
 s32 fn_8021F6D8(s32 h, s32* v);         // 0x8021F6D8
@@ -194,7 +194,7 @@ void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2) {
 // Advances a timed position blend (+0x268 elapsed / +0x264 duration, curve at +0x270) and writes
 // the result into the position of the linked object (+0x4). At the end of the blend it clears
 // the active byte, sends event 0x3B46FE41 and snaps the object to the start of the curve.
-void fn_80076BA4(u8* arg0, f32 dt) {
+void Token_UpdateMove(u8* arg0, f32 dt) {
     f32 pos[3];
     f32 t = *(f32*)(arg0 + 0x268) + dt;
     f32 frac = t / *(f32*)(arg0 + 0x264);
@@ -228,7 +228,7 @@ void fn_80076BA4(u8* arg0, f32 dt) {
 // Per-frame update of the scrolling table (active byte +0x123C): integrates the position
 // (+0x0/+0x8 by velocity +0x4/+0xC times dt, +0x10 decays), then runs the four channel
 // handles (+0x14..) and the follow-up updates.
-void fn_800773CC(u8* arg0, f32 dt) {
+void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
     if (*(u8*)(arg0 + 0x123C) != 0) {
         f32 dx = dt * *(f32*)(arg0 + 0x4);
         f32 dz = dt * *(f32*)(arg0 + 0xC);
@@ -256,8 +256,8 @@ void fn_800773CC(u8* arg0, f32 dt) {
                 }
             }
         }
-        fn_800776C8(arg0);
-        fn_80077820(arg0);
+        SpiritDrumsMidi_PlayNoteEvents(arg0);
+        SpiritDrumsMidi_LaunchTokens(arg0);
         fn_80077948(arg0);
         fn_800779F4(arg0);
         for (s32 i = 0; i < 4; i++) fn_802200EC(*(s32*)(arg0 + 0x14 + i * 4));

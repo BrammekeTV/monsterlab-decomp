@@ -29,11 +29,11 @@ void fn_800C0B54(u8* p);
 extern "C" {
 
 // 0x80074CC8
-u8* fn_80074CC8(u8* p, void* a);
+u8* Instructions_Construct(u8* p, void* a);
 // 0x801D8AD4
 f32 fn_801D8AD4(u8* p);
 // 0x80075ACC
-void fn_80075ACC(u8* p);
+void SpiritDrums_CollectZoneObjects(u8* p);
 // 0x80075E8C
 void fn_80075E8C(u8* p);
 // 0x801B3308
@@ -73,7 +73,7 @@ void operator_delete(void* p);
 // 0x8006FA74
 // Base init for a world-object block: runs the base ctor, sets the type from arg1 and float defaults.
 u8* fn_8006FA74(u8* arg0, s32 arg1) {
-    fn_80074CC8(arg0, (void*)1);
+    Instructions_Construct(arg0, (void*)1);
     *(void**)(arg0 + 0x4) = lbl_8035A760;
     *(s32*)(arg0 + 0x68) = arg1;
     *(f32*)(arg0 + 0x6C) = lbl_805FD5D8;
@@ -102,8 +102,8 @@ void fn_8006FC04(void) {
 
 // 0x800759E8
 // Sets up the two sub-object blocks (+0x5E0 and +0x1E4 offsets) with their list pointers and float params.
-void fn_800759E8(u8* arg0) {
-    fn_80075ACC(arg0);
+void SpiritDrums_SetupObjects(u8* arg0) {
+    SpiritDrums_CollectZoneObjects(arg0);
     fn_80075E8C(arg0);
     *(void**)(arg0 + 0x5E0) = lbl_8035A944;
     *(s32*)(arg0 + 0x60C) = 0;

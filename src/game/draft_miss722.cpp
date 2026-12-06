@@ -14,7 +14,7 @@ void   UISetText(void* el, const char* text, s32 a);  // 0x8019EFC8
 void   UIPlayAnim(void* el, u32 anim);                // 0x8019BE40
 s32    SysSprintf(char* buf, const char* fmt, ...);   // 0x80142EFC
 u32    SaveCheckProgressFlag(u8* s, u32 flag);        // 0x80225C90
-s32    fn_8007532C(u8* p);                            // 0x8007532C
+s32    Instructions_GetProgressFlagId(u8* p);                            // 0x8007532C
 extern "C++" void* gScreenSets;                             // 0x805FB654
 extern void* lbl_805FBBE0;                            // save block pointer (value, loaded by the asm)
 extern const char lbl_805F88D8[];                     // sprintf format string for the "n/m" label
@@ -26,7 +26,7 @@ extern "C" {
 // Per-frame update of the progress counter screen: steps the current slot index (capped at 9,
 // backing off past an empty slot), refreshes the "n/m" label and the text element, and plays the
 // show/hide anim on the next-button element depending on whether a further step is available.
-void fn_80074DFC(u8* p) {
+void Instructions_UpdatePage(u8* p) {
     void* set;
     u8* el;
     s32 id;
@@ -107,7 +107,7 @@ void fn_80074DFC(u8* p) {
             if (*(s32*)(p + 0x64) != 0) {
                 var = 1;
             } else {
-                id = fn_8007532C(p);
+                id = Instructions_GetProgressFlagId(p);
                 if (id != -1 && SaveCheckProgressFlag((u8*)lbl_805FBBE0, (u32)id) != 0) {
                     var = 1;
                 } else {

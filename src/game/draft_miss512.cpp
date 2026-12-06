@@ -5,9 +5,9 @@ extern "C++" void* gEventMgr;   // 0x805FB6C8 (defined in game_ui.cpp)
 
 extern "C" {
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);  // 0x801BA2FC
-void  fn_80070460(u8* p);                                       // 0x80070460
+void  ExperimentBase_Reset(u8* p);                                       // 0x80070460
 void  fn_8008751C(u8* p);                                       // 0x8008751C
-void  fn_800712BC(u8* p, s32 a, s32 b);                         // 0x800712BC
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                         // 0x800712BC
 
 void  fn_8006FAF4(u8* p, s32 a);                                // 0x8006FAF4
 void  fn_8009A354(u8* p);                                       // 0x8009A354
@@ -57,11 +57,11 @@ void fn_80087AEC(u8* arg0) {
     f32 f;
     s32 r;
 
-    fn_80070460(arg0);
+    ExperimentBase_Reset(arg0);
     EventSendTo(gEventMgr, 0x016A38A5U, NULL, 0xCA90298EU, 0, 0);
     f = *(f32*)(arg0 + 0x47C);
     r = (s32)f;   // fctiw rounds to nearest; (s32) truncates. Verify if this matters.
-    fn_800712BC(arg0, r, (s32)(f < lbl_805FD954));
+    ExperimentHudSetCountdown(arg0, r, (s32)(f < lbl_805FD954));
     fn_8008751C(arg0);
 }
 

@@ -19,11 +19,11 @@ void UISetText(void* el, const char* text, s32 a);                      // 0x801
 void* UIWidgetFindChild(void* widget, u32 hash);                        // 0x80199AEC
 Locator* WorldFindLocator(void* world, u32 hash);                       // 0x8012AA50
 void fn_8006AADC(u8* p, f32 delta);                                     // 0x8006AADC
-void fn_80070460(u8* p);                                                // 0x80070460
-void fn_800704AC(u8* p, f32 dt);                                        // 0x800704AC
+void ExperimentBase_Reset(u8* p);                                                // 0x80070460
+void ExperimentBase_UpdateHints(u8* p, f32 dt);                                        // 0x800704AC
 void* fn_80070F4C(void);                                                // 0x80070F4C
-void fn_800712BC(u8* p, s32 a, s32 b);                                  // 0x800712BC
-void fn_800715B8(u8* p, s32 a);                                         // 0x800715B8
+void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                  // 0x800712BC
+void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                         // 0x800715B8
 void fn_80071838(u8* arg0, u32 arg1);                                   // 0x80071838
 void fn_800A81A8(u8* p);                                                // 0x800A81A8
 void fn_800A8810(u8* p);                                                // 0x800A8810
@@ -114,7 +114,7 @@ void fn_8008FB64(u8* arg0, f32 farg0) {
     f32 f30 = f31 + farg0;
     *(f32*)(arg0 + 0x8C) = f2;
     if (f2 <= 1.0f) return;
-    fn_800704AC(arg0, farg0);
+    ExperimentBase_UpdateHints(arg0, farg0);
     if (f31 == 0.0f) {
         sp[0] = 0.5f + (0.0f + (0.25f * (2.3283064e-10f * (f32)RandomU32())));
         sp[1] = 0.5f + (0.375f + (0.25f * (2.3283064e-10f * (f32)RandomU32())));
@@ -251,10 +251,10 @@ void fn_800A7E20(u8* arg0) {
 // Enter state: refreshes the common state, notifies the two children and every tube-type entity
 // of the zone, and sets the +0x158 timer to 0.4.
 void fn_800A8AFC(u8* arg0) {
-    fn_80070460(arg0);
+    ExperimentBase_Reset(arg0);
     f32 t = *(f32*)(arg0 + 0x6A0);
-    fn_800712BC(arg0, (s32)t, t < 10.0f);
-    fn_800715B8(arg0, 0);
+    ExperimentHudSetCountdown(arg0, (s32)t, t < 10.0f);
+    ExperimentHudSetTwoDigitCounter(arg0, 0);
     fn_80071838(arg0, 0u);
     SendEventGuarded(*(u8**)(arg0 + 0x90), 0xCA90298Eu);
     SendEventGuarded(*(u8**)(arg0 + 0x94), 0xCA90298Eu);
@@ -494,7 +494,7 @@ void fn_800B4314(u8* arg0, f32 farg0) {
         }
     }
     f32 t = *(f32*)(arg0 + 0x674);
-    fn_800712BC(arg0, (s32)t, t < 10.0f);
+    ExperimentHudSetCountdown(arg0, (s32)t, t < 10.0f);
 }
 
 }  // extern "C"

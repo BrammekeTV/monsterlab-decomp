@@ -91,11 +91,11 @@ s32   SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   //
 void  UISetProgress(void* widget, f32 t);                                     // 0x801A3FA0
 void* UIWidgetFindChild(void* widget, u32 hash);                              // 0x80199AEC
 void* WorldFindLocator(void* world, u32 hash);                                // 0x8012AA50
-void  fn_80070460(u8* p);                                                     // 0x80070460
+void  ExperimentBase_Reset(u8* p);                                                     // 0x80070460
 void* fn_80070F4C(void);                                                      // 0x80070F4C
 void  fn_80070FAC(u8* p, f32 v);                                              // 0x80070FAC
-void  fn_800712BC(u8* p, s32 a, s32 b);                                       // 0x800712BC
-void  fn_800715B8(u8* p, s32 a);                                              // 0x800715B8
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                       // 0x800712BC
+void  ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                              // 0x800715B8
 void  fn_800716D0(u8* p, u32 a);                                              // 0x800716D0
 u8*   fn_80073454(void);                                                      // 0x80073454
 void  fn_80097B78(u8* p);                                                     // 0x80097B78
@@ -279,7 +279,7 @@ void fn_8009A9C4(u8* arg0, f32 farg0) {
         return;
     }
     f32 v = *(f32*)(arg0 + 0x8C);
-    fn_800712BC(arg0, (s32)v, (s32)(v <= lbl_805FDC68));
+    ExperimentHudSetCountdown(arg0, (s32)v, (s32)(v <= lbl_805FDC68));
     (*(VFnVoidF*)(*(u8**)(arg0 + 0x170) + 0x14))(arg0 + 0x9C, farg0);
     fn_8009AC44(arg0, farg0);
     fn_8009C618(*(void**)(arg0 + 0x198), farg0);
@@ -428,7 +428,7 @@ void fn_800B8A68(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
 // Re-seeds the transform at the object's +0x4 slot from the global pose record, offsetting it
 // along the pose's Y axis, and resets the scale/flags of the object.
 void fn_800BA690(u8* arg0) {
-    fn_80070460(arg0);
+    ExperimentBase_Reset(arg0);
     EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0xCA90298EU, 0, 0);
     if (lbl_805FB120 != NULL) {
         u8* q = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
@@ -449,10 +449,10 @@ void fn_800BA690(u8* arg0) {
         *(s32*)(U + 0x20) |= 0x10000000;
     }
     f32 hv = *(f32*)(arg0 + 0x90);
-    fn_800712BC(arg0, (s32)lrintf(hv), (s32)(hv < lbl_805FE240));
+    ExperimentHudSetCountdown(arg0, (s32)lrintf(hv), (s32)(hv < lbl_805FE240));
     f32 rate = (*(VFnF32*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     fn_80070FAC(arg0, rate / lbl_805FE244);
-    fn_800715B8(arg0, 0);
+    ExperimentHudSetTwoDigitCounter(arg0, 0);
     fn_800716D0(arg0, 0U);
 }
 

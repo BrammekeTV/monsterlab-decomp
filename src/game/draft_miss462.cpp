@@ -16,7 +16,7 @@ u8*   fn_800C2028(u8* a0);                                       // 0x800C2028
 void  fn_800C2760(u8* p, u8* owner);                            // 0x800C2760
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
-void  fn_80070460(u8* p);                                       // 0x80070460
+void  ExperimentBase_Reset(u8* p);                                       // 0x80070460
 
 void  fn_801EC080(u8* a, u8* b);                                // 0x801EC080
 
@@ -127,10 +127,10 @@ s32 fn_8006D9A0(u8* arg0) {
 }
 
 // 0x800762A0
-// Resets the object (fn_80070460), then sends event 0xCA90298E to the object at +0x5D4 and to the
+// Resets the object (ExperimentBase_Reset), then sends event 0xCA90298E to the object at +0x5D4 and to the
 // four groups at +0x5A4 / +0x5B4 / +0x5C4 (stride 4).
-void fn_800762A0(u8* arg0) {
-    fn_80070460(arg0);
+void SpiritDrums_Reset(u8* arg0) {
+    ExperimentBase_Reset(arg0);
     EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0xCA90298Eu, 0, 0, 1, 0);
     u8* cur = arg0;
     for (s32 i = 0; i < 4; i++) {
@@ -142,7 +142,7 @@ void fn_800762A0(u8* arg0) {
 }
 
 // 0x800763BC
-// Same event fan-out as fn_800762A0 with event 0xC608C842 and no reset.
+// Same event fan-out as SpiritDrums_Reset with event 0xC608C842 and no reset.
 void fn_800763BC(u8* arg0) {
     EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0xC608C842u, 0, 0, 1, 0);
     u8* cur = arg0;
@@ -155,7 +155,7 @@ void fn_800763BC(u8* arg0) {
 }
 
 // 0x8007649C
-// Same event fan-out as fn_800762A0 with event 0x117741C3 and no reset.
+// Same event fan-out as SpiritDrums_Reset with event 0x117741C3 and no reset.
 void fn_8007649C(u8* arg0) {
     EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0x117741C3u, 0, 0, 1, 0);
     u8* cur = arg0;

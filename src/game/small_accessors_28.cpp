@@ -328,12 +328,12 @@ extern "C" u8* Session_8003E39C(void) {
 }
 
 // 0x80070448
-extern "C" s32 fn_80070448(void) {
+extern "C" s32 ExperimentMgr_GetDifficulty(void) {
     return *(s32*)lbl_805FB128;
 }
 
 // 0x80074D48
-extern "C" s32 fn_80074D48(void) {
+extern "C" s32 InstructionsGetCurrent(void) {
     return *(s32*)&lbl_805FB134;
 }
 
@@ -363,7 +363,7 @@ extern "C" s32 fn_801F38F0(void) {
 }
 
 // 0x80070450
-extern "C" void fn_80070450(s32 a3) {
+extern "C" void ExperimentMgr_SetNextDifficulty(s32 a3) {
     *(s32*)lbl_805FB128 = a3;
 }
 

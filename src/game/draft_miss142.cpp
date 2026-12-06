@@ -1,4 +1,4 @@
-// Decompiled from drafts: fn_80076D38, fn_8007B20C, fn_8007DDEC, fn_80086F84, fn_800943CC,
+// Decompiled from drafts: SpiritDrumsMidi_Construct, fn_8007B20C, fn_8007DDEC, fn_80086F84, fn_800943CC,
 // fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
@@ -23,7 +23,7 @@ void   ScopedLockCtor(ScopedLock* l);                                 // 0x801F5
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53B0
 u32    StringHash(const char* s);                                     // 0x801EB704
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
-void   fn_80077090(u8* self, const char* name);                       // 0x80077090
+void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
 void fn_8007A4B4(u8* obj, u8* src);                                            // 0x8007A4B4
 void   fn_80087144(u8* p);                                            // 0x80087144
 void   fn_8009487C(u8* p);                                            // 0x8009487C
@@ -117,8 +117,8 @@ extern "C" {
 
 // 0x80076D38
 // Constructor: zeroes the first five floats, builds the sequence player pair (+0x14..+0x20)
-// from the sequence data loaded by fn_80077090 and derives the tempo scale at +0x4/+0xC.
-u8* fn_80076D38(u8* self, const char* name) {
+// from the sequence data loaded by SpiritDrumsMidi_LoadFiles and derives the tempo scale at +0x4/+0xC.
+u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     *(f32*)(self + 0x0) = 0.0f;
     *(f32*)(self + 0x4) = 0.0f;
     *(f32*)(self + 0x8) = 0.0f;
@@ -134,7 +134,7 @@ u8* fn_80076D38(u8* self, const char* name) {
     *(s32*)(self + 0x12E0) = 0;
     *(s32*)(self + 0x12E4) = -1;
     *(s32*)(self + 0x12E8) = -1;
-    fn_80077090(self, name);
+    SpiritDrumsMidi_LoadFiles(self, name);
     u8* seq = (u8*)fn_801D40E0(0xC);
     if (seq != NULL) seq = fn_8021F368(seq, *(u8**)(self + 0x1234));
     *(u8**)(self + 0x1238) = seq;

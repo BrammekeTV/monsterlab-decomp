@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_80070450(s32);
+extern "C" void ExperimentMgr_SetNextDifficulty(s32);
 
 // 0x80074CA4
 void SetNextExperimentDifficulty(s32 a3) {
-    fn_80070450((s32)((u32)(uintptr_t)(a3)));
+    ExperimentMgr_SetNextDifficulty((s32)((u32)(uintptr_t)(a3)));
 }

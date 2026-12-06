@@ -30,7 +30,7 @@ void  UISetProgress(void* widget, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                                  // 0x80199AEC
 void* fn_80070F4C(void);                                                          // 0x80070F4C
 void  fn_80070FAC(u8* p, f32 v);                                                  // 0x80070FAC
-void  fn_800712BC(u8* p, s32 a, s32 b);                                          // 0x800712BC
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                          // 0x800712BC
 void  fn_8008F068(u8* p);                                                         // 0x8008F068
 void  fn_8008F7D4(u8* p);                                                         // 0x8008F7D4
 void  fn_800906EC(u8* p);
@@ -223,7 +223,7 @@ void fn_800906EC(u8* p) {
     else if (t > 600.0f) clamped = 600.0f;
     else clamped = t;
     f32 t2 = *(f32*)(p + 0x7E8);
-    fn_800712BC(p, (s32)clamped, t2 <= 10.0f);
+    ExperimentHudSetCountdown(p, (s32)clamped, t2 <= 10.0f);
 }
 
 // 0x80090900

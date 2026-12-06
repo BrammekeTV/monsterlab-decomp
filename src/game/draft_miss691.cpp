@@ -28,7 +28,7 @@ u32      fn_80220890(u8* data, s32 len);
 
 u8*      fn_801ABF0C(u8* table, u32 hash, u8* key);
 u8*      fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);
-void     fn_80073A7C(void* cam, const f32* pos, f32* outX, f32* outY);
+void     ScreenNormToPixels(void* cam, const f32* pos, f32* outX, f32* outY);
 s32      fn_8008C1BC(u8* cam, s32 x, s32 y);
 
 extern f32 lbl_805FCBB0;     // 0x805FCBB0 (0.0f)
@@ -352,7 +352,7 @@ void CharacterBase_UpdateAnimSpeed(u8* arg0) {
 
 // 0x8008928C
 // Scans 150 pointer slots at +0xF8 for entries of type 3, projects each one through
-// fn_80073A7C and fn_8008C1BC, and keeps in *arg1 the candidate with the larger +8 value.
+// ScreenNormToPixels and fn_8008C1BC, and keeps in *arg1 the candidate with the larger +8 value.
 // Returns 1 when *arg1 is set.
 s32 fn_8008928C(u8* arg0, u8** arg1) {
     if (arg1 == NULL) {
@@ -360,7 +360,7 @@ s32 fn_8008928C(u8* arg0, u8** arg1) {
     }
     f32 spC = lbl_805FD928;
     f32 sp8 = lbl_805FD928;
-    f32 pos[3];   // one block: fn_80073A7C reads the three floats through the pointer (loose locals need not be adjacent on the PC)
+    f32 pos[3];   // one block: ScreenNormToPixels reads the three floats through the pointer (loose locals need not be adjacent on the PC)
     for (s32 i = 0; i < 0x96; i++) {
         u8* temp3 = *(u8**)(arg0 + 0xF8 + i * 4);
         if (temp3 != NULL && *(s32*)(temp3 + 0x264) == 3) {
@@ -368,7 +368,7 @@ s32 fn_8008928C(u8* arg0, u8** arg1) {
             pos[0] = *(f32*)(temp7 + 0x0);
             pos[1] = *(f32*)(temp7 + 0x4);
             pos[2] = *(f32*)(temp7 + 0x8);
-            fn_80073A7C(NULL, pos, &spC, &sp8);
+            ScreenNormToPixels(NULL, pos, &spC, &sp8);
             if (fn_8008C1BC(*(u8**)(arg0 + 0x354), (s32)spC, (s32)sp8) != 0) {
                 u8* cur = *arg1;
                 if (cur == NULL) {

@@ -35,7 +35,7 @@ static inline void EnsureVoiceHandle(void) {
 
 // 0x80070270
 // Maps a single-bit mask (0x1..0x8000) to a name hash; 0 for anything else.
-u32 fn_80070270(s32 mask) {
+u32 ExperimentUIScreenHash(s32 mask) {
     switch (mask) {
     case 0x1:    return 0x634B9C91;
     case 0x2:    return 0x4A0420DE;
@@ -59,7 +59,7 @@ u32 fn_80070270(s32 mask) {
 
 // 0x80070884
 // Camera setup between two locators (hashes 0x834C7963 / 0xAAE1A370) via the camera object's vtable.
-void fn_80070884(void) {
+void ExperimentBase_SetupCamera(void) {
     u8* a = (u8*)WorldFindLocator(gWorldState, 0x834C7963);
     u8* b = (u8*)WorldFindLocator(gWorldState, 0xAAE1A370);
     if (a != NULL && b != NULL) {
@@ -180,7 +180,7 @@ u32 fn_80070D88(void* owner, u32 id) {
 
 // 0x80070E30
 // Calls SoundSetVolume(v) once per matching entry that has a live handle.
-void fn_80070E30(void* owner, u32 id, f32 v) {
+void SetExperimentSoundVolume(void* owner, u32 id, f32 v) {
     u8* e = lbl_803C5740;
     for (s32 i = 0; i < lbl_805FB12C; i++, e += 0x10) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id && *(s32*)(e + 0xC) != -1) {

@@ -258,7 +258,7 @@ void fn_800BB520(u8* arg0) {
 // 0x80076FCC
 // Calls the virtual at +0x1C +0x8 (arg 1) on each of the four pointers at +0x14..+0x20, then
 // frees the four buffers at +0x1228..+0x1234 and the one at +0x1238; deletes arg0 if arg1 > 0.
-void* fn_80076FCC(u8* arg0, s32 arg1) {
+void* SpiritDrumsMidi_Delete(u8* arg0, s32 arg1) {
     s32 i;
 
     if (arg0 != NULL) {
