@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "20:57",
+   "text": "Naming batch 15: 82 more UI functions named: sliders, grids, particle effects and the animation player (#455). 26 more functions decompiled: event sends, lab page setters, memory helpers; 7579 functions hand-written (#454)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "20:44",
    "text": "Naming batches 12 and 14: 73 tomato slap, projectile, prop, hazard and trigger-zone functions (#446) and 74 UI functions: the element tree, text, images, slideshows, models and sliders (#453)"
   },
