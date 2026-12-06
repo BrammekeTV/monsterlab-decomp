@@ -58,7 +58,7 @@ extern "C" void fn_8002A178(u8* a3, s32 a4) {
 }
 
 // 0x8003107C
-extern "C" void fn_8003107C(u8* a3) {
+extern "C" void Vec2Array_Init(u8* a3) {
     *(s32*)(a3 + 0x0) = 0;
     *(s32*)(a3 + 0x4) = 0;
     *(s32*)(a3 + 0x8) = 0;

@@ -47,7 +47,7 @@ extern s32 lbl_803C4E28[];          // 0x803C4E28 (combat part zone-loaded flags
 extern u8 lbl_805FB030[];           // 0x805FB030
 extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 void* ScreenSetFindElement(void* set, u32 hash);        // 0x80198F18
-void  fn_800311E8(u8* box, f32* pt);                    // 0x800311E8
+void  Vec2Array_PushBack(u8* box, f32* pt);                    // 0x800311E8
 void  fn_800E6360(f32 dt);                              // 0x800E6360
 void  fn_8003CF7C(f32 dt);                              // 0x8003CF7C
 void  fn_8012570C(f32 dt);                              // 0x8012570C
@@ -676,7 +676,7 @@ void Challenge_PlayChatter3(void) {
 // Counts a result (kind 2/3/4: counters +0xF64/+0xF68/+0xF6C, total +0xF60), plays its sound
 // and calls virtual slot 0x60, then updates the progress bar element (+0x280) and the
 // remaining-count text (+0x278): bar value = min(total / 10 * max, max) where max is at +0xF48.
-void fn_8002FE14(u8* obj, s32 kind) {
+void CatchMinigame_CountResult(u8* obj, s32 kind) {
     typedef void (*Fn)(u8*);
     switch (kind) {
     case 2:
@@ -742,7 +742,7 @@ void fn_80039440(u8* obj) {
                 *(f32*)(rec + 0x610) = (pt[1] <= cur) ? cur : pt[1];
                 cur = *(f32*)(rec + 0x608);
                 *(f32*)(rec + 0x608) = (pt[1] >= cur) ? cur : pt[1];
-                fn_800311E8(obj + 0x5EC + i * 0x28, pt);
+                Vec2Array_PushBack(obj + 0x5EC + i * 0x28, pt);
             }
         }
         SysSprintf(buf, "Chest_%d_Region%d", *(s32*)(obj + 0x5E8), i);

@@ -1,0 +1,62 @@
+# naming_9: names from reading the code/asm (old new  # evidence)
+fn_8002DE9C CatchMinigame_Init  # ChallengeStart: ctor of the sewer catch controller (vtable lbl_803579D8), five 10-element object arrays, two random timings
+fn_8002E230 CatchMinigame_Delete  # vtable lbl_803579D8+8: destroys the five arrays
+fn_8002E370 RegisterCatchMinigameScriptFuncs  # registers ChangeVacuumAnim
+fn_8002FD5C ChangeVacuumAnim  # script function registered under the name "ChangeVacuumAnim"
+fn_8002F6DC CatchMinigame_UpdateHints  # vtable +0x14: Challenge_UpdateHints, then CatchMinigame_UpdateObjects
+fn_8002F720 CatchMinigame_UpdateCatcher  # vtable +0x34: objects and both lanes, then moves the catcher element (+0x294) from the pointer record
+fn_8002F8B8 CatchMinigame_Start  # vtable +0xC: stream sound, caches "TopSewerStream_%d" / "BottomSewerStream_%d", first-time bar setup
+fn_8002FA68 CatchMinigame_FindElements  # vtable +0x18: header widgets, the ten "Ring_%d" / "Fish_%d" groups, "fx_bite", bottom row
+fn_8002FCB4 CatchMinigame_SendFinished  # vtable +0x1C: clears +0x3C of the pointer record, base stub
+fn_8002FCCC CatchMinigame_StopTimer  # vtable +0x2C: Challenge_StopTimer
+fn_8002FCD0 CatchMinigame_ClearResult  # vtable +0x38: Challenge_ClearResult
+fn_8002FCD4 CatchMinigame_StopSound  # vtable +0x30: releases the sound handle at +0xF78, base stub
+fn_8002FD18 CatchMinigame_StopSoundQuit  # vtable +0x3C: releases the sound handle at +0xF78, base stub
+fn_8002FE14 CatchMinigame_CountResult  # counts a caught kind (2 / 3 / 4, total +0xF60), plays its sound, updates the progress bar and remaining text
+fn_800300E0 CatchMinigame_PlayChatter0  # vtable +0x60: every third call Challenge_PlayChatter0
+fn_8003012C CatchMinigame_PlayChatter1  # vtable +0x64: Challenge_PlayChatter1
+fn_80030184 CatchMinigame_PlayChatter2  # vtable +0x6C: Challenge_PlayChatter2 once when time runs low
+fn_80030228 CatchObject_Init  # base ctor of the five catch object classes (vtable lbl_80357A98)
+fn_80030270 CatchObject_Delete  # vtable lbl_80357A98+8
+fn_800302B0 CatchObject_Setup  # copies the element position to +0x2C, clears the state, random frame timer 8..12
+fn_80030368 CatchObject_Remove  # vtable +0x14: unlinks from the lane list, resets and hides its element (y 690)
+fn_800304DC CatchObject_HitTest  # vtable +0xC: point in front of the element along x and within the radius at +0x28
+fn_80030554 CatchObject_PlayAnim  # vtable +0x1C: UIElement_PlayUIAnimAtRate on its element
+fn_8003056C CatchObject_Tick  # vtable +0x10: frame counter +0x14, virtual 0x18 (next frame) past the threshold +0x18
+fn_8003107C Vec2Array_Init  # zeroes {data, size, capacity} (challenge ctors)
+fn_80031090 Vec2Array_Delete  # frees the data and optionally the container (challenge dtors)
+fn_800311E8 Vec2Array_PushBack  # vector<Vec2>::push_back with the MSL growth and "vector length error" checks
+fn_80030604 CatchObject4_Init  # ctor of catch object type 4 (vtable lbl_80357BA8, +0x1C = 4)
+fn_80030648 CatchObject4_Delete  # vtable lbl_80357BA8+8
+fn_800306A0 CatchObject4_HitTest  # vtable lbl_80357BA8+0xC: CatchObject_HitTest
+fn_800306DC CatchObject4_Tick  # vtable lbl_80357BA8+0x10: CatchObject_Tick
+fn_800306E0 CatchObject4_NextFrame  # vtable lbl_80357BA8+0x18: CycleImageFrame with this type's texture list
+fn_8003074C CatchObject4_PlayAnim  # vtable lbl_80357BA8+0x1C: CatchObject_PlayAnim
+fn_80030750 CatchObject4_Remove  # vtable lbl_80357BA8+0x14: CatchObject_Remove
+fn_80030754 CatchObject2_Init  # ctor of catch object type 2 (vtable lbl_80357B70, +0x1C = 2)
+fn_80030798 CatchObject2_Delete  # vtable lbl_80357B70+8
+fn_800307F0 CatchObject2_HitTest  # vtable lbl_80357B70+0xC: CatchObject_HitTest
+fn_8003082C CatchObject2_Tick  # vtable lbl_80357B70+0x10: CatchObject_Tick
+fn_80030830 CatchObject2_NextFrame  # vtable lbl_80357B70+0x18: CycleImageFrame with this type's texture list
+fn_8003089C CatchObject2_PlayAnim  # vtable lbl_80357B70+0x1C: CatchObject_PlayAnim
+fn_800308A0 CatchObject2_Remove  # vtable lbl_80357B70+0x14: CatchObject_Remove
+fn_800308A4 CatchObject3_Init  # ctor of catch object type 3 (vtable lbl_80357B38, +0x1C = 3)
+fn_800308E8 CatchObject3_Delete  # vtable lbl_80357B38+8
+fn_80030940 CatchObject3_HitTest  # vtable lbl_80357B38+0xC: CatchObject_HitTest
+fn_8003097C CatchObject3_Tick  # vtable lbl_80357B38+0x10: CatchObject_Tick
+fn_80030980 CatchObject3_NextFrame  # vtable lbl_80357B38+0x18: CycleImageFrame with this type's texture list
+fn_800309EC CatchObject3_PlayAnim  # vtable lbl_80357B38+0x1C: CatchObject_PlayAnim
+fn_800309F0 CatchObject3_Remove  # vtable lbl_80357B38+0x14: CatchObject_Remove
+fn_800309F4 CatchObject5_Init  # ctor of catch object type 5 (vtable lbl_80357B00, +0x1C = 5)
+fn_80030A40 CatchObject5_Delete  # vtable lbl_80357B00+8
+fn_80030AA8 CatchObject5_Tick  # vtable lbl_80357B00+0x10: CatchObject_Tick
+fn_80030AAC CatchObject5_NextFrame  # vtable lbl_80357B00+0x18: next texture of its list onto the image
+fn_80030B48 CatchObject5_PlayAnim  # vtable lbl_80357B00+0x1C: resets the frame, CatchObject_PlayAnim
+fn_80030B68 CatchObject5_Remove  # vtable lbl_80357B00+0x14: CatchObject_Remove
+fn_80030B6C CatchObject1_Init  # ctor of catch object type 1 (vtable lbl_80357AC8, +0x1C = 1)
+fn_80030BC8 CatchObject1_Delete  # vtable lbl_80357AC8+8
+fn_80030C20 CatchObject1_HitTest  # vtable lbl_80357AC8+0xC: latches +0x38 when the point is inside its x window
+fn_80030CC8 CatchObject1_Tick  # vtable lbl_80357AC8+0x10: rumble / sound / UI-anim sequence by state +0x38
+fn_80030EF4 CatchObject1_Remove  # vtable lbl_80357AC8+0x14: state 3 -> 4, removed in state 0 or 5
+fn_80030F28 CatchObject1_NextFrame  # vtable lbl_80357AC8+0x18: 4-frame cycle, texture list by the state +0x38
+fn_80031004 CatchObject1_PlayAnim  # vtable lbl_80357AC8+0x1C: resets +0x38, CatchObject_PlayAnim

@@ -1572,7 +1572,7 @@
 0x8000C30C fn_8000C30C src/leaf/auto_03_80007A8C_text.cpp
 0x8001AFB4 fn_8001AFB4 src/leaf/auto_03_8001AFB4_text.cpp
 0x800202FC InputStage_Init src/leaf/auto_03_8001FCA8_text.cpp
-0x8002E370 fn_8002E370 src/leaf/auto_03_8002DE9C_text.cpp
+0x8002E370 RegisterCatchMinigameScriptFuncs src/leaf/auto_03_8002DE9C_text.cpp
 0x800359F4 fn_800359F4 src/leaf/auto_03_80034084_text.cpp
 0x80038A8C fn_80038A8C src/leaf/auto_03_80038578_text.cpp
 0x80044C0C fn_80044C0C src/leaf/auto_03_800445E4_text.cpp

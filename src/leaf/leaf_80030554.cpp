@@ -8,7 +8,7 @@
 extern "C" void UIElement_PlayUIAnimAtRate(u32, u32, f32);
 
 // 0x80030554
-extern "C" void fn_80030554(u8* a3, f32 f1) {
+extern "C" void CatchObject_PlayAnim(u8* a3, f32 f1) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
     u32 t1 = (u32)(0x4fd60000) - 22875u;
     s32 t2 = *(s32*)(t0 + 0);

@@ -212,7 +212,7 @@ void fn_801EFF50(u8* arg0, const char* arg1) {
 // 0x80030C20
 // Trigger check for the point at arg1 against the link transform at +0x4: latches the flag at +0x38 and returns 1 when the
 // x offset is above lbl_805FCCD4 (flag at +0x20 set) and below lbl_805FCCD8. Returns 0 if already latched.
-s32 fn_80030C20(u8* arg0, u8* arg1) {
+s32 CatchObject1_HitTest(u8* arg0, u8* arg1) {
     s32 hit = 0;
     s32 inside = 0;
 

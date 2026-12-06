@@ -60,7 +60,7 @@ extern "C" {
 // 0x80030184
 // Sets the flag at +0xF7C and calls Challenge_PlayChatter2 once, when the value at +0x6C is inside
 // (0, +0x78 * k) and the bits of (+0xF60 ^ 5) give a negative test.
-void fn_80030184(u8* p) {
+void CatchMinigame_PlayChatter2(u8* p) {
     f32 pos = *(f32*)(p + 0x6C);
     s32 x = *(s32*)(p + 0xF60) ^ 5;
     s32 bits = (x >> 1) - (x & 5);

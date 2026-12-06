@@ -408,7 +408,7 @@ void VictoryShot_FlashAndRestoreUI(void) {
 }
 
 // 0x80031090
-void fn_80031090(u8* arg0, s32 arg1) {
+void Vec2Array_Delete(u8* arg0, s32 arg1) {
     u8* inner;
 
     if (arg0 != NULL) {

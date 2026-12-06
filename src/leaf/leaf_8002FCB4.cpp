@@ -8,7 +8,7 @@
 extern "C" void fn_800223EC(void);
 
 // 0x8002FCB4
-extern "C" void fn_8002FCB4(u8* a3) {
+extern "C" void CatchMinigame_SendFinished(u8* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 3852);
     if (t0 == 0) {
         fn_800223EC();

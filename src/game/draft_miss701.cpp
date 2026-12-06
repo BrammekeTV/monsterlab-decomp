@@ -108,7 +108,7 @@ void FieldRepair_UpdateIndicators(u8* arg0, f32 farg0) {
 // 0x8002F8B8
 // Starts the sewer intro: plays the stream sound, caches the TopSewerStream elements and,
 // on first use, hides the UI bar and snapshots the position into +0xF4C..+0xF54.
-void fn_8002F8B8(u8* arg0) {
+void CatchMinigame_Start(u8* arg0) {
     Challenge_PlayStartVoice();
     *(s32*)(arg0 + 0xF78) = PlaySound(0x4DF67A7D, 0, 0, 0, 1, 0);
     void* sets = ScreenSetsCurrent(gScreenSets);

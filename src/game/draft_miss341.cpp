@@ -52,7 +52,7 @@ s32 fn_80007C20(u8* arg0) {
 }
 
 // 0x8002FD5C
-void fn_8002FD5C(void) {
+void ChangeVacuumAnim(void) {
     u8* obj = (u8*)lbl_805FAFE0;
     s32 state = *(s32*)(obj + 0x2A4);
 

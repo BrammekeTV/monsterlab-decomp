@@ -211,7 +211,7 @@ void AudioPools_StaticInit(void) {
 // 0x800302B0
 // Initializes a record from the source object at arg1: copies the vector at +0x68..+0x70 to +0x2C..+0x34,
 // clears the state words, and sets the timer at +0x18 to a random value in 8..12.
-void fn_800302B0(u8* arg0, u8* arg1) {
+void CatchObject_Setup(u8* arg0, u8* arg1) {
     *(u8**)(arg0 + 0x4) = arg1;
     *(s32*)(arg0 + 0x24) = 0;
     *(u8*)(arg0 + 0x20) = 0;

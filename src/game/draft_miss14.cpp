@@ -18,7 +18,7 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F4
 f32    __cvt_ull_flt(u64 v);                                         // 0x8032FA98 (u64 -> float)
 void   CatchObject_Release(void* obj, s32 a);                        // 0x80030A98
 void   ChallengeTickCountdown(f32 farg0);                                       // 0x80021CAC
-void   fn_8002FE14(u8* g, s32 kind);                                 // 0x8002FE14
+void   CatchMinigame_CountResult(u8* g, s32 kind);                                 // 0x8002FE14
 
 void   fn_800E4E80(u8* p, s32 clip);                                 // 0x800E4E80
 void   fn_800E4F84(u8* p);                                           // 0x800E4F84
@@ -300,7 +300,7 @@ void CatchMinigame_UpdateLane(void* g, void* lane, BOOL active, f32 dt) {
                     if (*(s32*)(gr + 0x10) != 0) fn_8019BC80(gr, 0);
                     *(s32*)(a + 0x2A8) = 0;
                     UIWidgetPlayAnimLoop(*(void**)(a + 0x27C), 0xA8D5FBDFu, 10);
-                    fn_8002FE14(a, *(s32*)(node + 0x1C));
+                    CatchMinigame_CountResult(a, *(s32*)(node + 0x1C));
                     TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.1f, 4);
                 }
                 (*(VoidFn*)(*(u8**)node + 0x14))(node);

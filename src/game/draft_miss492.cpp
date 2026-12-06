@@ -247,7 +247,7 @@ void fn_8000C380(void) {
 }
 
 // 0x80030AAC
-void fn_80030AAC(u8* arg0) {
+void CatchObject5_NextFrame(u8* arg0) {
     s32 idx;
     u8* obj;
     ScriptValue tex;

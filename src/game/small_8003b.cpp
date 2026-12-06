@@ -25,7 +25,7 @@ void  Challenge_PlayChatter2(void);                                        // 0x
 void  Challenge_PlayStartVoice(void);                                       // 0x80021ECC
 void  Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
 void  fn_8003451C(u8* p);                                       // 0x8003451C
-s32   fn_800304DC(u8* p, const f32* v);                         // 0x800304DC
+s32   CatchObject_HitTest(u8* p, const f32* v);                         // 0x800304DC
 s32   CheckResult(void);                                        // 0x800320A4
 s32   GainCrystal(void);                                        // 0x800320B4
 s32   MonsterFeelSuccess(void);                                 // 0x800320F8
@@ -35,7 +35,7 @@ s32   RegisterScriptFunc(const char* name, s32 type, void* fn); // 0x801DC91C
 // 0x800304DC
 // Returns 1 when the point v lies in front of sub-object +0x4's position (+0x68..+0x70) along x and
 // within the radius-squared stored at +0x28; otherwise 0.
-s32 fn_800304DC(u8* p, const f32* v) {
+s32 CatchObject_HitTest(u8* p, const f32* v) {
     u8* q = *(u8**)(p + 0x4);
     f32 dx = *(f32*)(q + 0x68) - v[0];
     f32 dy = *(f32*)(q + 0x6c) - v[1];
@@ -50,7 +50,7 @@ s32 fn_800304DC(u8* p, const f32* v) {
 // 0x8003056C
 // Counter at +0x14 ticks up each call; once it exceeds the threshold at +0x18 it fires the
 // virtual method at slot 0x18 and restarts from 0.
-void fn_8003056C(u8* p) {
+void CatchObject_Tick(u8* p) {
     s32 t = *(s32*)(p + 0x14);
     f32 th = *(f32*)(p + 0x18);
     if ((f32)t > th) {
@@ -72,17 +72,17 @@ static void CycleImageFrame(u8* p, u32 texHash) {
 }
 
 // 0x800306E0
-void fn_800306E0(u8* p) {
+void CatchObject4_NextFrame(u8* p) {
     CycleImageFrame(p, 0x81F6E981);
 }
 
 // 0x80030830
-void fn_80030830(u8* p) {
+void CatchObject2_NextFrame(u8* p) {
     CycleImageFrame(p, 0xACCFADBF);
 }
 
 // 0x80030980
-void fn_80030980(u8* p) {
+void CatchObject3_NextFrame(u8* p) {
     CycleImageFrame(p, 0xE3B53643);
 }
 

@@ -25,8 +25,8 @@ void  Challenge_ClearResult(void);                                    // 0x80022
 void  Challenge_StartTimer(u8* p, f32 v);                            // 0x800223F0
 void  Challenge_PlayStartVoice(void);                                    // 0x80021ECC
 void  fn_80039440(u8* p);                                   // 0x80039440
-void  fn_8003107C(u8* p);                                   // 0x8003107C (clears three words at +0, +4, +8)
-void  fn_80031090(u8* p, s32 del);                          // 0x80031090 (base destructor)
+void  Vec2Array_Init(u8* p);                                   // 0x8003107C (clears three words at +0, +4, +8)
+void  Vec2Array_Delete(u8* p, s32 del);                          // 0x80031090 (base destructor)
 void  fn_801A8654(u8* obj, s32 a1);                         // 0x801A8654
 s32 fn_801A8AFC(u8* p);                               // 0x801A8AFC (defined in small_8019c)
 void  fn_8020A398(s32 handle);                              // 0x8020A398 (defined in small_8019c)
@@ -101,7 +101,7 @@ void* fn_800385A8(u8* p, s32 del) {
         if (buf != 0) {
             MemFreeSmall(buf - 0x10);
         }
-        fn_80031090(p, -1);
+        Vec2Array_Delete(p, -1);
         if (del > 0) {
             operator_delete(p);
         }
@@ -112,7 +112,7 @@ void* fn_800385A8(u8* p, s32 del) {
 // 0x800389A4
 // Clears the three words at +0, +4 and +8 of the object and returns it.
 u8* fn_800389A4(u8* p) {
-    fn_8003107C(p);
+    Vec2Array_Init(p);
     return p;
 }
 

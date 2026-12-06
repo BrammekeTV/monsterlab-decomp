@@ -17,8 +17,8 @@ u8** FighterGetSlot(u8* f, s32 i);                                // 0x8020E794
 void BattleSetFighter(u8* b, s32 side, u8* f, u32 owner);         // 0x80212E84
 void FighterStatsSetOwner(u8* stats, void* owner);                // 0x80213F84
 u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
-void fn_80030228(u8* p);                                          // 0x80030228
-void fn_8003107C(u8* p);                                          // 0x8003107C
+void CatchObject_Init(u8* p);                                          // 0x80030228
+void Vec2Array_Init(u8* p);                                          // 0x8003107C
 
 void fn_80037FB4(u8* p);                       // 0x80037FB4
 u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800496DC (constructor, returns p)
@@ -45,16 +45,16 @@ u8* BugCatchCurvedTarget_Init(u8* p);
 u8* BugCatchCurvedTarget_Delete(u8* p, s32 del);
 u8* BugCatchStraightTarget_Init(u8* p);
 u8* BugCatchStraightTarget_Delete(u8* p, s32 del);
-u8* fn_80030B6C(u8* p);
-u8* fn_80030BC8(u8* p, s32 del);
-u8* fn_80030604(u8* p);
-u8* fn_80030648(u8* p, s32 del);
-u8* fn_800308A4(u8* p);
-u8* fn_800308E8(u8* p, s32 del);
-u8* fn_80030754(u8* p);
-u8* fn_80030798(u8* p, s32 del);
-u8* fn_800309F4(u8* p);
-u8* fn_80030A40(u8* p, s32 del);
+u8* CatchObject1_Init(u8* p);
+u8* CatchObject1_Delete(u8* p, s32 del);
+u8* CatchObject4_Init(u8* p);
+u8* CatchObject4_Delete(u8* p, s32 del);
+u8* CatchObject3_Init(u8* p);
+u8* CatchObject3_Delete(u8* p, s32 del);
+u8* CatchObject2_Init(u8* p);
+u8* CatchObject2_Delete(u8* p, s32 del);
+u8* CatchObject5_Init(u8* p);
+u8* CatchObject5_Delete(u8* p, s32 del);
 u8* fn_80032EDC(u8* p);
 u8* fn_80032F7C(u8* p, s32 del);
 }
@@ -219,7 +219,7 @@ u8* BugCatching_Init(u8* p) {
     s32 n2 = *(s32*)(p + 0xC4);
     *(void**)(p + 0xA8) = fn_8032F028(MemAllocSmall(n2 * 0x12C + 0x10), (void*)BugCatchCurvedTarget_Init, (void*)BugCatchCurvedTarget_Delete, 0x12C, n2);
     void* h = fn_801D40E0(0xC);
-    if (h != NULL) fn_8003107C((u8*)h);
+    if (h != NULL) Vec2Array_Init((u8*)h);
     *(void**)(p + 0xF8) = h;
     fn_80075264(p, 0x3C5);
     *(s32*)(p + 8) = 0x2A5;
@@ -309,11 +309,11 @@ u8* FieldRepair_Init(u8* p) {
 // 0x8002DE9C
 // Constructor of a controller object (hash 0xEC8941AD): sets up sub-objects and five 10-element
 // arrays, replaces the global instance, and rolls two random timing values (0xF58 / 0xF5C).
-u8* fn_8002DE9C(u8* p) {
+u8* CatchMinigame_Init(u8* p) {
     Challenge_Init(p, 6, 0xEC8941AD);
     *(void**)(p + 4) = lbl_803579D8;
-    fn_80030228(p + 0x90);
-    fn_80030228(p + 0xC8);
+    CatchObject_Init(p + 0x90);
+    CatchObject_Init(p + 0xC8);
     fn_801F61AC(p + 0x100, *(s32*)(lbl_803C4298 + 0x38));
     fn_801F9C2C(p + 0x1BC, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x278) = 0;
@@ -324,11 +324,11 @@ u8* fn_8002DE9C(u8* p) {
     *(s32*)(p + 0x2A0) = 0;
     *(s32*)(p + 0x2A4) = 0;
     *(s32*)(p + 0x2A8) = 0;
-    fn_8032F1E8(p + 0x2B4, (void*)fn_80030B6C, (void*)fn_80030BC8, 0x44, 0xA);
-    fn_8032F1E8(p + 0x55C, (void*)fn_80030604, (void*)fn_80030648, 0x38, 0xA);
-    fn_8032F1E8(p + 0x78C, (void*)fn_800308A4, (void*)fn_800308E8, 0x38, 0xA);
-    fn_8032F1E8(p + 0x9BC, (void*)fn_80030754, (void*)fn_80030798, 0x38, 0xA);
-    fn_8032F1E8(p + 0xBEC, (void*)fn_800309F4, (void*)fn_80030A40, 0x3C, 0xA);
+    fn_8032F1E8(p + 0x2B4, (void*)CatchObject1_Init, (void*)CatchObject1_Delete, 0x44, 0xA);
+    fn_8032F1E8(p + 0x55C, (void*)CatchObject4_Init, (void*)CatchObject4_Delete, 0x38, 0xA);
+    fn_8032F1E8(p + 0x78C, (void*)CatchObject3_Init, (void*)CatchObject3_Delete, 0x38, 0xA);
+    fn_8032F1E8(p + 0x9BC, (void*)CatchObject2_Init, (void*)CatchObject2_Delete, 0x38, 0xA);
+    fn_8032F1E8(p + 0xBEC, (void*)CatchObject5_Init, (void*)CatchObject5_Delete, 0x3C, 0xA);
     *(s32*)(p + 0xF0C) = 0;
     *(f32*)(p + 0xF3C) = 0.0f;
     *(f32*)(p + 0xF40) = 0.0f;
