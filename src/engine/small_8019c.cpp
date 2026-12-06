@@ -20,7 +20,7 @@ u32     StringHash(const char* s);                              // 0x801EB704
 void    operator_delete(void* p);                               // 0x801D426C
 s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                  // 0x80196678 (f1 passed through)
 s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1);                  // 0x80196B4C (f1 passed through)
-void    fn_80199534(u8* a3);                                    // 0x80199534 (leaf)
+s32     fn_80199534(u8* a3);                                    // 0x80199534 (leaf)
 s32     UIRenderModule_PopMatrix(u8* a3);                                    // 0x80196B10 (leaf)
 s32     UIRenderModule_PopColor(u8* a3);                                    // 0x80196C88 (leaf)
 s32     fn_8019555C(u8* a3);                                    // 0x8019555C (leaf)

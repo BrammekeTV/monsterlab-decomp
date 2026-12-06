@@ -17,7 +17,7 @@ void   fn_8018D2B8(const char* fmt, ...);                    // 0x8018D2B8 (debu
 void   fn_8018D370(const char* fmt, ...);                    // 0x8018D370 (debug log)
 u8*     fn_8019552C(u8* list, s32 index);                     // 0x8019552C (leaf)
 s32    fn_8019555C(u8* list);                                // 0x8019555C (leaf)
-void   fn_80195564(u8* list, void* item);                     // 0x80195564 (list append)
+s32    fn_80195564(u8* list, void* item);                     // 0x80195564 (list append)
 void   UIList_RemoveAt(u8* list, s32 index);                     // 0x80195570 (list remove)
 s32    UIRenderModule_BeginFrame(void* gx);                                // 0x8019600C
 s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                // 0x80196678
