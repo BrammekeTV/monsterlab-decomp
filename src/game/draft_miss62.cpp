@@ -50,7 +50,7 @@ void ChoiceInit(u8* c);   // 0x8020F36C
 void fn_800C69DC(u8* obj);                 // 0x800C69DC
 void fn_800C6A28(u8* obj);                 // 0x800C6A28
 void fn_800C9500(u8* p, u8* item);         // 0x800C9500
-s32 fn_800D4730(void* db, s32 id);         // 0x800D4730
+s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);         // 0x800D4730
 u8* ObjDbLookup(void* db, s32 id);         // 0x800D39BC
 void fn_80116BE8(u8* p);                   // 0x80116BE8 (base ctor, sets vtable)
 void fn_80116CA8(u8* p);                   // 0x80116CA8
@@ -170,11 +170,11 @@ static inline u8* TimedEntry(u8* tbl, s32 i) {
 // Spawns the attached helper for a timed entry: resolves its object id (+0x4) from the source id
 // (+0x8) when set, then spawns at a point 25 units above the object's path position and stores
 // the result at +0x24.
-void fn_800D76FC(u8* tbl, s32 idx) {
+void SpawnTableDropCoffin(u8* tbl, s32 idx) {
     if (lbl_805FB188 == NULL) return;
     if (*(s32*)(TimedEntry(tbl, idx) + 0x8) != 0) {
         u8* dst = TimedEntry(tbl, idx);
-        *(s32*)(dst + 0x4) = fn_800D4730(gObjDb, *(s32*)(TimedEntry(tbl, idx) + 0x8));
+        *(s32*)(dst + 0x4) = ObjDbPickFreeNodeInGroup(gObjDb, *(s32*)(TimedEntry(tbl, idx) + 0x8));
     }
     void* owner = *(void**)(*(u8**)gWorldState + 0x74);
     u8* obj = ObjDbLookup(gObjDb, *(s32*)(TimedEntry(tbl, idx) + 0x4));

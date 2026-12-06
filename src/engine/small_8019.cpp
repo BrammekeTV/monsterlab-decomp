@@ -22,8 +22,8 @@ u32     StringHash(const char* s);                              // 0x801EB704
 void*   TextureLoad(const char* name);                          // 0x801D8E80
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                     // 0x8019BD18 (routes event to widget)
 void    UIWidgetPlayAnim(void* w, u32 anim);                    // 0x80199B38
-void    fn_801BA8C8(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA8C8
-void* fn_801BA930(u8* a0, u8* str, u32 a2, u32 a3, u32 a4, u32 a5); // 0x801BA930
+void    FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA8C8
+void* FontDrawString(u8* a0, u8* str, u32 a2, u32 a3, u32 a4, u32 a5); // 0x801BA930
 s32     fn_801994E0(void* a, void* obj);                        // 0x801994E0 (object setup callback)
 }
 
@@ -106,7 +106,7 @@ extern "C" void* fn_80196CCC(void* unused, const char* name) {
 }
 
 // 0x80196FCC
-// Scales a 4-float vector at vec by (lbl_805FF8E8 / scale) when vec is non-NULL, then tail-calls fn_801BA930
+// Scales a 4-float vector at vec by (lbl_805FF8E8 / scale) when vec is non-NULL, then tail-calls FontDrawString
 // with obj->+8 as the first argument. Its float registers f1-f3 also carry the scaled components.
 void* fn_80196FCC(void* obj, void* a4, f32* vec, u32 a6, u32 a7, u32 a8, u32 a9, f32 scale) {
     if (vec != NULL) {
@@ -116,16 +116,16 @@ void* fn_80196FCC(void* obj, void* a4, f32* vec, u32 a6, u32 a7, u32 a8, u32 a9,
         vec[2] *= k;
         vec[3] *= k;
     }
-    return fn_801BA930(*(u8**)((u8*)obj + 0x8), (u8*)a4, a6, a7, a8, a9);
+    return FontDrawString(*(u8**)((u8*)obj + 0x8), (u8*)a4, a6, a7, a8, a9);
 }
 
 // 0x8019702C
-// Calls fn_801BA8C8 on obj->+8, then multiplies the floats at a7 and a8 (when non-NULL) by scale.
+// Calls FontMeasureByteString on obj->+8, then multiplies the floats at a7 and a8 (when non-NULL) by scale.
 void fn_8019702C(void* obj, u32 a4, u32 a5, u32 a6, f32* a7, f32* a8, f32 scale) {
     (void)a4;
     (void)a5;
     (void)a6;
-    fn_801BA8C8(*(void**)((u8*)obj + 0x8), (const u8*)(uintptr_t)a4, (s32)a5, (s32)a6, a7, a8);
+    FontMeasureByteString(*(void**)((u8*)obj + 0x8), (const u8*)(uintptr_t)a4, (s32)a5, (s32)a6, a7, a8);
     if (a7 != NULL) {
         *a7 *= scale;
     }

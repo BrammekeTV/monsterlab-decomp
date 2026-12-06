@@ -1,4 +1,4 @@
-// Text layout/quad builder (fn_801BA9C4), trail/ribbon update (fn_801BDB6C) and the
+// Text layout/quad builder (FontDrawText), trail/ribbon update (fn_801BDB6C) and the
 // line-vs-line closest-point squared distance (fn_801BFE38).
 #include <math.h>
 
@@ -17,7 +17,7 @@ void fn_80151E38(s32 quads, void* verts);                // 0x80151E38
 void fn_80155724(u8* m);                                 // 0x80155724
 void fn_801BA6F4(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
 u16  fn_801BA6E4(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
-void fn_801BA74C(void* font, u16* text, s32 first, s32 last, f32* outW, f32* outH); // 0x801BA74C
+void FontMeasureText(void* font, u16* text, s32 first, s32 last, f32* outW, f32* outH); // 0x801BA74C
 s32  fn_801BA9BC(void);                                  // 0x801BA9BC (stub, returns 0; the original is called with a char)
 u8*  fn_801BB2F8(s32 size);                              // 0x801BB2F8 (temp vertex buffer)
 void fn_801BB338(u8* v, u32 color);                      // 0x801BB338
@@ -27,7 +27,7 @@ u8*  fn_801D6D78(void);                                  // 0x801D6D78 (camera r
 void fn_801BC970(u8* obj, s32 a, s32 b, f32 f);  // 0x801BC970
 void fn_801BD828(u8* obj, f32 t);                               // 0x801BD828
 
-// Text scratch block: 0x000 = decode buffer of fn_801BA8C8, 0x800 = four Vec3 (result bounds),
+// Text scratch block: 0x000 = decode buffer of FontMeasureByteString, 0x800 = four Vec3 (result bounds),
 // 0x830 and 0x1030 = 16-bit char buffers of the two layout modes.
 extern u16 lbl_80413C40[];   // 0x80413C40
 extern u8  lbl_805FB6D8;     // 0x805FB6D8 (result record initialised flag)
@@ -69,7 +69,7 @@ static void PutVert(u8* v, f32 u, f32 w, u32 color, f32 x, f32 y, f32 z) {
 // record (four Vec3: top-left, top-right, bottom-left, bottom-right). hAlign/vAlign: 0 start,
 // 1 centre, 2 end. Two modes depending on the first byte of the game settings: line-by-line
 // layout with newlines (settings != 0) or a single scaled run (settings == 0).
-void* fn_801BA9C4(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors, u32 colorCount,
+void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors, u32 colorCount,
                   s32 hAlign, f32 x0, f32 y0, f32 z0, f32 scale, s32 vAlign) {
     u8* rec = (u8*)lbl_80413C40 + 0x800;
     f32 y = y0;
@@ -94,8 +94,8 @@ void* fn_801BA9C4(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors,
         f32 maxX = 0.0f;
         f32 minX = 0.0f;
         u32 lineLast = LineEnd(text, idx, last);
-        fn_801BA74C(font, text, idx, lineLast, &w0, &h0);
-        fn_801BA74C(font, text, idx, last, &wTotal, &hTotal);
+        FontMeasureText(font, text, idx, lineLast, &w0, &h0);
+        FontMeasureText(font, text, idx, last, &wTotal, &hTotal);
 
         f32 x = AlignX(hAlign, x0, w0);
         if (vAlign == 1) y -= 0.5f * hTotal;
@@ -124,7 +124,7 @@ void* fn_801BA9C4(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors,
                 if (!(maxX >= x)) maxX = x;
                 idx++;
                 lineLast = LineEnd(text, idx, last);
-                fn_801BA74C(font, text, idx, lineLast, &w0, &h0);
+                FontMeasureText(font, text, idx, lineLast, &w0, &h0);
                 x = AlignX(hAlign, x0, w0);
                 if (minX > x) minX = x;
                 y += 1.0f;
@@ -185,7 +185,7 @@ void* fn_801BA9C4(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors,
     f32 w, h;
 
     fn_801BA6F4(font, text, str);
-    fn_801BA74C(font, text, idx, last, &w, &h);
+    FontMeasureText(font, text, idx, last, &w, &h);
     w = w * scale;
     h = h * scale;
 

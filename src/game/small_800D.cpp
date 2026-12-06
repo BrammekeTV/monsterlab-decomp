@@ -10,10 +10,10 @@ void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);     // 0x8006
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                      // 0x8000C7F4
 void  fn_800D14F0(u8* p);                                              // 0x800D14F0
 void  fn_800D0DC0(u8* p);                                              // 0x800D0DC0
-void fn_800D5008(u8* arg0, u8* arg1);                                              // 0x800D5008
+void PathRecordCopy(u8* arg0, u8* arg1);                                              // 0x800D5008
 void  fn_800D50C4(u8* p);                                              // 0x800D50C4
 void  fn_801C83AC(u8* mgr, u8* item);                                  // 0x801C83AC
-void  fn_800D5110(u8* holder, u8* obj, u8* data);                      // 0x800D5110
+void  PathBindNode(u8* holder, u8* obj, u8* data);                      // 0x800D5110
 }
 
 extern u8  lbl_8035F850[];   // 0x8035F850 (vtable)
@@ -130,16 +130,16 @@ u8* fn_800D393C(u8* p, s32 idx) {
         sel = (idx > count) ? count : idx;
     }
     u8* entry = (idx == sel) ? p + 0x13284 + idx * 0x1AC : p + 0x13284;
-    fn_800D5110(p, p + 0x404, entry);
+    PathBindNode(p, p + 0x404, entry);
     return p;
 }
 
 // 0x800D41F4
-// Appends one entry at index count (up to 0xFF): initialises it via fn_800D5008, then bumps the count at +0x13280.
-void fn_800D41F4(u8* p, u8* a1) {
+// Appends one entry at index count (up to 0xFF): initialises it via PathRecordCopy, then bumps the count at +0x13280.
+void ObjDbAddPath(u8* p, u8* a1) {
     s32 n = *(s32*)(p + 0x13280);
     if (n < 0xFF) {
-        fn_800D5008(p + n * 0xDC + 0x575C, a1);
+        PathRecordCopy(p + n * 0xDC + 0x575C, a1);
         *(s32*)(p + 0x13280) += 1;
     }
 }
@@ -147,7 +147,7 @@ void fn_800D41F4(u8* p, u8* a1) {
 // 0x800D46B0
 // Clears the word at +0xA0 of every table entry, from the last entry down to the first. The count is the
 // object db's at +0x2DCD8 (addis 3, -0x2328); +0x2CD8 read garbage and SaveCheckPoint wrote far past the table.
-void fn_800D46B0(u8* p) {
+void ObjDbClearNodeTexts(u8* p) {
     s32 count = *(s32*)(p + 0x2DCD8);
     for (s32 i = count - 1; i >= 0; i--) {
         *(s32*)(p + 0x13284 + i * 0x1AC + 0xA0) = 0;
@@ -188,7 +188,7 @@ u8* fn_800D4BE8(u8* p, s32 del) {
 // 0x800D5110
 // Binds an object record to the holder (stores obj at holder+0), sets its default fields, stores the
 // data block at obj+0x14 and copies three floats from data+0x34..0x3C to obj+0x18..0x20.
-void fn_800D5110(u8* holder, u8* obj, u8* data) {
+void PathBindNode(u8* holder, u8* obj, u8* data) {
     *(u8**)(holder + 0x0) = obj;
     *(f32*)(obj + 0x0) = lbl_805FE618;
     *(u8*)(obj + 0x4) = 1;
@@ -215,7 +215,7 @@ void* fn_800D59A4(u8* p, s32 idx) {
 // 0x800D5BD4
 // If the record's current item at data+0x50 has a matching key (first word of its sub-record),
 // releases it through the effect manager and clears the slot.
-void fn_800D5BD4(u8* p, u32 key) {
+void PathKillNodeEffect(u8* p, u32 key) {
     u8* rec = *(u8**)p;
     u8* data = *(u8**)(rec + 0x14);
     if (data == 0) return;

@@ -922,11 +922,11 @@ static SirError UiPadPlan(ImagePlan* plan, u32 imageSize, u32 addr) {
 static const SirField kFsmFields[] = {
     { 0x00, SIR_PTR, 1 },     // code: definition
     { 0x04, SIR_U32, 3 },     // code: s32 current, previous and pending state (-1)
-    { 0x10, SIR_PTR, 1 },     // code: owner, handed to TriggerDoAction (fn_801BBE40)
-    { 0x14, SIR_U32, 6 },     // code: event arguments (+0x14, +0x18: fn_801BBB68), +0x1C, +0x20 (fn_801BBF24),
+    { 0x10, SIR_PTR, 1 },     // code: owner, handed to TriggerDoAction (HudEvalTrigger)
+    { 0x14, SIR_U32, 6 },     // code: event arguments (+0x14, +0x18: HudSendEvent), +0x1C, +0x20 (UiActionNode_Enter),
                               //       +0x24 (RequestComplete), flags +0x28
-    { 0x2C, SIR_F32, 10 },    // code: fn_801BB478 (+0x2C..+0x48), timer +0x4C, fn_801BBFD0 (+0x50)
-    { 0x54, SIR_PTR, 1 },     // code: value table {u32 count, u32 value[count]} (fn_801BBE40)
+    { 0x2C, SIR_F32, 10 },    // code: fn_801BB478 (+0x2C..+0x48), timer +0x4C, UiState_Enter (+0x50)
+    { 0x54, SIR_PTR, 1 },     // code: value table {u32 count, u32 value[count]} (HudEvalTrigger)
 };
 // +0x58, +0x5C (0) and +0x60 (-1) have no reader in the decompiled code and are left.
 
@@ -936,14 +936,14 @@ static const SirField kFsmFields[] = {
 static const SirField kFsmDefFields[] = {
     { 0x00, SIR_PTR, 1 },     // code: states (0x30 bytes each)
     { 0x04, SIR_U32, 1 },     // code: s32 state count
-    { 0x0C, SIR_PTR, 1 },     // code: fn_801BBE40 copies it to gStringTable2 (0 in every definition)
+    { 0x0C, SIR_PTR, 1 },     // code: HudEvalTrigger copies it to gStringTable2 (0 in every definition)
     { 0x10, SIR_PTR, 1 },     // code: node pointers
     { 0x1C, SIR_U32, 1 },     // code: s32 node count
     { 0x20, SIR_PTR, 1 },     // code: shared events (0xC bytes each)
     { 0x2C, SIR_U32, 1 },     // code: s32 shared event count
     { 0x30, SIR_U32, 1 },     // code: key (fn_8001B044)
     { 0x34, SIR_U32, 3 },     // the start node, a node of type 2: build-time vtable address (fn_801BC574 stores the
-                              // real one), key, type (fn_801BBC9C reads the type of a transition's target)
+                              // real one), key, type (HudFollowTransition reads the type of a transition's target)
     { 0x40, SIR_PTR, 1 },     // code: its transition (fn_801BC790)
     // 0x44: u8 (fn_801BB530, fn_801BB57C)
 };
@@ -951,17 +951,17 @@ static const SirField kFsmDefFields[] = {
 // State (0x30 bytes). +0x24 and +0x28 have no reader.
 static const SirField kFsmStateFields[] = {
     { 0x00, SIR_U32, 3 },     // build-time vtable address (fn_801BC5F0 stores the real one); code: key, type (1)
-    { 0x0C, SIR_U32, 3 },     // code: action words: enter (fn_801BBFD0), update (fn_801BC098), exit (fn_801BC12C)
-    { 0x18, SIR_F32, 1 },     // code: time-out, copied to the machine's timer on enter (fn_801BBFD0)
+    { 0x0C, SIR_U32, 3 },     // code: action words: enter (UiState_Enter), update (fn_801BC098), exit (fn_801BC12C)
+    { 0x18, SIR_F32, 1 },     // code: time-out, copied to the machine's timer on enter (UiState_Enter)
     { 0x1C, SIR_U32, 1 },     // code: flags (HudUpdateScreens)
-    { 0x20, SIR_PTR, 1 },     // code: events (fn_801BC1C0, fn_801BB8A0)
+    { 0x20, SIR_PTR, 1 },     // code: events (fn_801BC1C0, HudCheckEventTriggers)
     { 0x2C, SIR_U32, 1 },     // code: s32 event count
 };
-// Event of a state (fn_801BB8A0): id, condition word, transition.
+// Event of a state (HudCheckEventTriggers): id, condition word, transition.
 static const SirField kFsmEventFields[] = {
     { 0x00, SIR_U32, 2 }, { 0x08, SIR_PTR, 1 },
 };
-// Shared event of a definition (fn_801BC6F0, fn_801BB8A0): id, transition, condition word.
+// Shared event of a definition (fn_801BC6F0, HudCheckEventTriggers): id, transition, condition word.
 static const SirField kFsmSharedEventFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 1 }, { 0x08, SIR_U32, 1 },
 };
@@ -974,9 +974,9 @@ static const SirField kFsmNodeType2[] = {
     { 0x0C, SIR_PTR, 1 },     // code: transition (fn_801BC790)
 };
 static const SirField kFsmNodeType3[] = {
-    { 0x0C, SIR_U32, 1 },     // code: action word (fn_801BBF24)
+    { 0x0C, SIR_U32, 1 },     // code: action word (UiActionNode_Enter)
     { 0x10, SIR_PTR, 1 },     // code: transition (fn_801BBFC8)
-    { 0x14, SIR_U32, 2 },     // code: fn_801BBF24 copies them to the machine's +0x1C and +0x20
+    { 0x14, SIR_U32, 2 },     // code: UiActionNode_Enter copies them to the machine's +0x1C and +0x20
 };
 static const SirField kFsmNodeType4[] = {
     { 0x0C, SIR_U32, 1 },     // code: action word; its result picks the transition (fn_801BC20C)
@@ -988,9 +988,9 @@ static const SirField kFsmNodeType4[] = {
 // Transition (0x20 bytes; +0x18 and +0x1C have no reader in this class).
 static const SirField kFsmTransitionFields[] = {
     { 0x00, SIR_U32, 1 },     // build-time vtable address; nothing stores a vtable here and no code calls through it
-    { 0x04, SIR_PTR, 1 },     // code: target state or node (fn_801BBC9C)
+    { 0x04, SIR_PTR, 1 },     // code: target state or node (HudFollowTransition)
     { 0x08, SIR_U32, 2 },     // code: condition word (fn_801BC41C), action word (fn_801BC350)
-    { 0x10, SIR_U32, 2 },     // code: +0x10 (fn_801BBC9C), +0x14 (fn_801BC350)
+    { 0x10, SIR_U32, 2 },     // code: +0x10 (HudFollowTransition), +0x14 (fn_801BC350)
 };
 // Transition of a shared event (0x30 bytes): the same, then the states it does or does not apply to.
 static const SirField kFsmSharedTransitionFields[] = {
@@ -1605,7 +1605,7 @@ static const SirField kEntityFields[] = {
                               //       props, trigger volumes) gets its record's position from +0xC8 and its quaternion from
                               //       these (fn_801B5BD8). Unconverted they read as 0: the enemy of a battle, turned half a
                               //       circle in the arena file, stood with its back to the player
-    { 0x0EC, SIR_U32, 3 },    // code: the event that wakes a sleeping entity (fn_801B9F14; WorldTick compares it with
+    { 0x0EC, SIR_U32, 3 },    // code: the event that wakes a sleeping entity (EventTargetAccepts; WorldTick compares it with
                               //       0x6C938971), two event ids (EventMgrFlushFor)
     { 0x158, SIR_F32, 1 },    // code: fn_800690D4
     { 0x194, SIR_PTR, 1 },    // code: more part containers (fn_8012F8B8),
@@ -3155,11 +3155,11 @@ extern "C" SirError GlobalBinaryConvert(SirReloc* r, u8* hdr, u8* image, u32 ima
 
 // Top of the world state.
 static const SirField kLevelHeaderFields[] = {
-    { 0x004, SIR_U32, 1 },    // code: s32 last zone index (fn_8013006C loops i <= it)
+    { 0x004, SIR_U32, 1 },    // code: s32 last zone index (WorldUnloadLevel loops i <= it)
     { 0x008, SIR_PTR, 4 },    // code: current zone slots, set by fn_801294CC (+0x08, +0x0C; +0x10, +0x14 by index)
     { 0x024, SIR_U32, 1 },    // code: how many locators (WorldFindLocator),
     { 0x028, SIR_PTR, 1 },    //       and the locators: 0x20-byte entries in a zone
-    { 0x02C, SIR_PTR, 1 },    // code: object list (fn_8013006C registers it with the object database)
+    { 0x02C, SIR_PTR, 1 },    // code: object list (WorldUnloadLevel registers it with the object database)
     { 0x030, SIR_U32, 1 },    // code: its count
     { 0x038, SIR_PTR, 1 },    // code: second object list
     { 0x03C, SIR_U32, 1 },    // code: its count
@@ -3198,12 +3198,12 @@ static const SirField kLevelHeaderFields[] = {
 // a pointer or a number is not known yet, which makes no difference while the zones sit at their
 // original addresses.
 static const SirField kLevelSlotFields[] = {
-    { 0x000, SIR_F32, 6 },    // code: WorldGetEntityZone (+0x00..+0x08), fn_80131370 (+0x0C..+0x14)
+    { 0x000, SIR_F32, 6 },    // code: WorldGetEntityZone (+0x00..+0x08), WorldZoneDistanceBudget (+0x0C..+0x14)
     { 0x018, SIR_U32, 1 },    // code: fn_80133D74
-    { 0x01C, SIR_F32, 3 },    // code: WorldGetEntityZone (+0x1C), fn_80130FC8 (+0x20, +0x24)
-    { 0x030, SIR_F32, 7 },    // code: fn_80133A84 (+0x30..+0x3C fog colour, +0x40 / +0x44 fog range, +0x48 far distance; +0x4C / +0x50 have no reader)
-    { 0x054, SIR_F32, 11 },   // code: fn_80133A84 (+0x54..+0x70 two four-float colours, +0x74..+0x7C a direction)
-    { 0x050, SIR_PTR, 1 },    // code: resource released by fn_8013006C (fn_8012F8B8)
+    { 0x01C, SIR_F32, 3 },    // code: WorldGetEntityZone (+0x1C), WorldComputeZoneDistances (+0x20, +0x24)
+    { 0x030, SIR_F32, 7 },    // code: ZoneLightAppend (+0x30..+0x3C fog colour, +0x40 / +0x44 fog range, +0x48 far distance; +0x4C / +0x50 have no reader)
+    { 0x054, SIR_F32, 11 },   // code: ZoneLightAppend (+0x54..+0x70 two four-float colours, +0x74..+0x7C a direction)
+    { 0x050, SIR_PTR, 1 },    // code: resource released by WorldUnloadLevel (fn_8012F8B8)
     { 0x080, SIR_PTR, 1 },    // code: pointers to the zone's placed effects (WorldOnZoneLoaded), their count at +0x9C
     { 0x08C, SIR_PTR, 2 },    // code: SessionBegin, SessionRestoreZoneObjects (two pointers in every slot of the file)
     { 0x094, SIR_U32, 2 },    // code: CharacterFind, SessionBegin
@@ -3264,7 +3264,7 @@ static void LevelTableConvert(SirReloc* r, u8* hdr, u32 base, u32 addr, u32 coun
 
 // The pointer tables of the header block: per slot the two entity tables fn_80129CC8 places
 // (+0x120 and +0x12C, capacity behind each; fn_8012FD0C walks them), and the three per-zone tables
-// of the block (+0x1B0, +0x1BC; fn_8013006C and others read *table[i]). Their entries are
+// of the block (+0x1B0, +0x1BC; WorldUnloadLevel and others read *table[i]). Their entries are
 // pointers into the zones. The table at slot +0x114 (0x54-byte entries) and the one at +0x1D4
 // (12-byte entries) have no typed reader yet and are left.
 static const u32 kLevelSlotTables[] = { 0x120, 0x12C };
@@ -3835,9 +3835,9 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
     // The objects projectiles are spawned from (header +0x74, +0x78): projectile definitions.
     for (u32 k = 0; k < 2 && e == SIR_OK; k++) e = ProjectileDefPlan(&plan, image, imageSize, roots->spawnOwners[k]);
     if (e == SIR_OK) e = PartListPlan(&plan, image, imageSize, roots->partList, roots->partListCount);
-    // The exploration map (header +0x2C / +0x38): fn_8013006C copies every path record (0x1AC bytes,
-    // fn_800D4DE8: words, but for the bytes at +0x64 and +0x9C) and every junction record (0xDC
-    // bytes, fn_800D5008: six words, up to twelve entries of three floats and a byte from +0x18,
+    // The exploration map (header +0x2C / +0x38): WorldUnloadLevel copies every path record (0x1AC bytes,
+    // NodeRecordCopy: words, but for the bytes at +0x64 and +0x9C) and every junction record (0xDC
+    // bytes, PathRecordCopy: six words, up to twelve entries of three floats and a byte from +0x18,
     // their count at +0xD8) into the object database.
     for (u32 t = 0; t < 2 && e == SIR_OK; t++) {
         u32 list = t == 0 ? roots->paths : roots->junctions, count = t == 0 ? roots->pathCount : roots->junctionCount, l, rec;

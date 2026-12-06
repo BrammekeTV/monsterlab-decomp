@@ -11,7 +11,7 @@ void* memcpy(void* d, const void* s, size_t n);
 void StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
 void fn_8019C348(void* obj);                                       // 0x8019C348
 void fn_8018D370(const char* fmt, ...);                            // 0x8018D370
-void fn_801BBB68(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
+void HudSendEvent(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (returns r3)
 s32  fn_801BC4C4(u8* a, s32 b);                                    // 0x801BC4C4
 void fn_801BF714(u8* node);                               // 0x801BF714
@@ -265,14 +265,14 @@ s32 UIScreen_AddDeferredRender(u8* obj, u8* list) {
 }
 
 // 0x801BB434
-// Event callback: if obj has flag 2 at +0x28 it forwards to fn_801BBB68. Returns 1 for a
+// Event callback: if obj has flag 2 at +0x28 it forwards to HudSendEvent. Returns 1 for a
 // NULL object or after forwarding, 0 otherwise.
 s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b) {
     if (mgr == NULL) {
         return 1;
     }
     if ((*(s32*)((u8*)mgr + 0x28) & 2) != 0) {
-        fn_801BBB68(mgr, id, a, b);
+        HudSendEvent(mgr, id, a, b);
         return 1;
     }
     return 0;

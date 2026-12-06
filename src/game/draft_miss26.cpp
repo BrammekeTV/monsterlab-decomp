@@ -15,8 +15,8 @@ s32  fn_8006C664(u8* obj);                    // 0x8006C664
 void fn_8006C66C(u8* obj, s32 state);         // 0x8006C66C
 void fn_8006C6AC(u8* obj);                    // 0x8006C6AC
 void fn_8006CB54(u8* out, u8* obj);           // 0x8006CB54 (writes a vec3)
-void fn_800D5BD4(u8* rec, s32 junction);      // 0x800D5BD4
-void fn_800D7288(s32 handle);                 // 0x800D7288
+void PathKillNodeEffect(u8* rec, s32 junction);      // 0x800D5BD4
+void SpawnTableRemove(s32 handle);                 // 0x800D7288
 u8*  ObjDbLookup(void* db, s32 id);           // 0x800D39BC
 u8*  ObjRefDtor(u8* ref, s32 flags);          // 0x800D50D0
 s32  WorldGetPhase(void* world);              // 0x800D83A8
@@ -69,7 +69,7 @@ static void StopTutorialVoiceSlot(u8* hl) {
 void KillEntity(void* a0) {
     u8* obj = (u8*)a0;
     if (obj != NULL) {
-        fn_800D7288(*(s32*)(obj + 0x2C));
+        SpawnTableRemove(*(s32*)(obj + 0x2C));
         (*(void (**)(u8*))(*(u8**)obj + 0x58))(obj);
         u8* sub = *(u8**)(obj + 0x4);
         *(s32*)(sub + 0x20) = *(s32*)(sub + 0x20) | 0x80;
@@ -102,13 +102,13 @@ void KillHighlights(void) {
 }
 
 // 0x800E9818
-// When the world is in phase 2, copies the object at a1 and runs fn_800D5BD4 on it for junction a0.
+// When the world is in phase 2, copies the object at a1 and runs PathKillNodeEffect on it for junction a0.
 void KillParticleAtJunction(u32 a0, u32 a1) {
     s32 ref[0x101];  // 0x404-byte object copy
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         u8* rec = ObjDbLookup(gObjDb, (s32)a1);
         for (s32 i = 0; i < 0x101; i++) ref[i] = ((s32*)rec)[i];
-        fn_800D5BD4((u8*)ref, (s32)a0);
+        PathKillNodeEffect((u8*)ref, (s32)a0);
         ObjRefDtor((u8*)ref, -1);
     }
 }

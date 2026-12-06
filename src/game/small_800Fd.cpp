@@ -24,8 +24,8 @@ extern "C" {
 void*  CharacterFind(s32 id);                    // 0x800E876C
 s32    WorldGetPhase(void* world);               // 0x800D83A8
 u32    SaveCheckFlag2(u8* s, u8 flag);           // 0x80225DF8
-u8*    fn_800D4588(void* db, void* data);        // 0x800D4588
-void   fn_800D75D0(void* obj);                   // 0x800D75D0
+u8*    ObjDbFindNearestNode(void* db, void* data);        // 0x800D4588
+void   SpawnTableCoffinLanded(void* obj);                   // 0x800D75D0
 void   ConversationSetEntity(void* ch);                    // 0x80050F08
 void   fn_801629D0(void* obj, s32 n);            // 0x801629D0
 void   CharacterAddParticleEffect(void* obj, u32 a1, f32* vec); // 0x80059810
@@ -71,8 +71,8 @@ void SpeedUpNISCameraAnimation(void) {
 // 0x800F78B0
 // Lands the coffin: runs the object-DB update for the entity, then the landing step.
 void SetCoffinLanded(void* a0) {
-    fn_800D4588(gObjDb, *(void**)((u8*)a0 + 0x4));
-    fn_800D75D0(a0);
+    ObjDbFindNearestNode(gObjDb, *(void**)((u8*)a0 + 0x4));
+    SpawnTableCoffinLanded(a0);
 }
 
 // 0x800F7900

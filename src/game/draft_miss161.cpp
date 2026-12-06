@@ -21,7 +21,7 @@ void    fn_8019BFF8(void* obj, void* cb, void* arg);            // 0x8019BFF8
 void    fn_8019C348(void* obj);                                 // 0x8019C348
 s32     UIHashTree_InsertNode(u8* list, u8* node);                        // 0x8018E0CC
 void    fn_80198350(s32 a, u32 held, u8* p);                    // 0x80198350
-void    fn_801BBB68(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
+void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
 
 extern void* lbl_805FB658;              // 0x805FB658 global object pointer
 extern char  lbl_80381410[];            // 0x80381410 debug message block
@@ -271,7 +271,7 @@ u32 fn_801B9B6C(s32 arg0) {
 // Drains a 0x40-entry ring of 0x10-byte records at +0x81C: while the read index differs from the
 // write index at +0x824, copies the record into the tail slot at +0x8, advances both indices and
 // bumps the head at +0x4 when the tail catches it. Clears +0xC28 first.
-void fn_801B9DD0(u8* arg0) {
+void EventMgrRestoreQueue(u8* arg0) {
     u32 idx;
 
     idx = *(u32*)(arg0 + 0x81C);
@@ -314,7 +314,7 @@ void fn_801B9DD0(u8* arg0) {
 // Returns 1 when the object at +0x4 may be used for arg1. Sets flag 0x200 on the first match and
 // returns 1. Otherwise, when the pointer at +0xA4 holds a non-zero word, returns the inverse of the
 // active flag, or 1 when the flag 0x100 or 0x400 is set. Returns 1 otherwise.
-s32 fn_801B9F14(u8* arg0, u32 arg1) {
+s32 EventTargetAccepts(u8* arg0, u32 arg1) {
     u8* obj;
     s32 flags;
     s32 r7;
@@ -345,7 +345,7 @@ s32 fn_801B9F14(u8* arg0, u32 arg1) {
 
 // 0x801BB3D4
 // When the object at +0x4 of arg0 has none of the flags 0x20500 set, and arg4 has bit 1 set at
-// +0x28, forwards arg4 with the caller's arguments to fn_801BBB68. Returns 0 when flagged,
+// +0x28, forwards arg4 with the caller's arguments to HudSendEvent. Returns 0 when flagged,
 // otherwise 1.
 s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
     u8* obj;
@@ -356,7 +356,7 @@ s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
             return 0;
         }
         if (*(s32*)(arg4 + 0x28) & 2) {
-            fn_801BBB68(arg4, arg1, arg2, arg3);
+            HudSendEvent(arg4, arg1, arg2, arg3);
         }
     }
     return 1;

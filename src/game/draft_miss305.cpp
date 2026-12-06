@@ -4,7 +4,7 @@
 
 extern "C" {
 u8*   fn_800DEC78(u8* arg0, s32 arg1);                          // 0x800DEC78
-s32   fn_800D5DE4(u8* arg0, u8* arg1, s32 arg2);                // 0x800D5DE4
+s32   NodeGraphFindStop(u8* arg0, u8* arg1, s32 arg2);                // 0x800D5DE4
 void  fn_800A2AEC(u8* node, u8* root);                          // 0x800A2AEC
 void  fn_800A53B8(u8* dst, u8* src);                            // 0x800A53B8
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
@@ -218,8 +218,8 @@ s32 fn_801449A4(f32* m, f32* out) {
 
 // 0x800D63CC
 // Picks a target record from the owner at *arg0 (+0x14, else +0x10's +4/+8 chosen by flag +4),
-// clears the 0x3FC-byte work area, installs it and runs fn_800D5DE4; 0 if none or flagged (+0x64).
-s32 fn_800D63CC(u8* arg0, s32 arg1) {
+// clears the 0x3FC-byte work area, installs it and runs NodeGraphFindStop; 0 if none or flagged (+0x64).
+s32 PathFindNextStop(u8* arg0, s32 arg1) {
     u8* owner = *(u8**)arg0;
     u8* t = *(u8**)(owner + 0x14);
     u8* alt;
@@ -235,7 +235,7 @@ s32 fn_800D63CC(u8* arg0, s32 arg1) {
     memset(arg0 + 4, 0, 0x3FC);
     *(u8**)(arg0 + 4) = t;
     *(s32*)(arg0 + 0x400) = 1;
-    return fn_800D5DE4(arg0, t, arg1);
+    return NodeGraphFindStop(arg0, t, arg1);
 }
 
 }  // extern "C"

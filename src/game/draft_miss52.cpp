@@ -106,7 +106,7 @@ void* AiCharacterFindNearestTarget(u8* p);                                      
 u8*   fn_801BC1C0(u8* node, s32 id);                                    // 0x801BC1C0
 u8*   fn_801BC6F0(u8* base, s32 sub, s32 id);                           // 0x801BC6F0
 BOOL  fn_801BC41C(u8* node, u8* mgr);                                   // 0x801BC41C
-void  fn_801BBC9C(u8* mgr, u8* node, u8* found);                        // 0x801BBC9C
+void  HudFollowTransition(u8* mgr, u8* node, u8* found);                        // 0x801BBC9C
 
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gGame[];                // 0x803B53A0
@@ -200,7 +200,7 @@ void fn_800126A0(u8* p, s32 unused, u8* out, u32 cap) {
 // 0x80012CB0
 // Per-frame countdown timer shown in the "timer_group" UI group (time left at +0x200, shown
 // flag at +0x208). Counts down in game state 5 / world phase 2; phase 1 resets and hides it.
-void fn_80012CB0(u8* p, f32 dt) {
+void GameUpdateCountdownTimer(u8* p, f32 dt) {
     if (!(*(f32*)(p + 0x200) > 0.0f)) return;
     s32 v = *(s32*)(gGame + 0xD620);
     if (v == 0) v = *(s32*)(gGame + 0xD5F0);
@@ -1418,8 +1418,8 @@ void fn_8012649C(void) {
 // 0x801BBB68
 // Sends event `id` (a,b = its two arguments; for the special 0x04D27185 event the arguments are
 // (a -> +0x24, b becomes the id)) to the current node of the manager's table: looks up a handler
-// in the node, then among the table's entries, and if found and accepted notifies fn_801BBC9C.
-void fn_801BBB68(void* mgr, s32 id, int a, int b) {
+// in the node, then among the table's entries, and if found and accepted notifies HudFollowTransition.
+void HudSendEvent(void* mgr, s32 id, int a, int b) {
     u8* m = (u8*)mgr;
     if ((u32)id == 0x04D27185u) {
         *(s32*)(m + 0x24) = a;
@@ -1446,7 +1446,7 @@ void fn_801BBB68(void* mgr, s32 id, int a, int b) {
         idx = *(s32*)(m + 4);
         u8* node = NULL;
         if (idx > -1) node = **(u8***)m + idx * 0x30;
-        fn_801BBC9C(m, node, found);
+        HudFollowTransition(m, node, found);
     }
 }
 

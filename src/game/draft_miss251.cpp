@@ -152,7 +152,7 @@ void fn_8002A8D8(u8* arg0) {
 // 0x80130A38
 // Picks the current target at +0xC of the object at +0x0: the one at +0x8 in a flag mode, else the first of
 // the two candidates (+0x10/+0x14) in the zone at +0x1A8, falling back to +0x8.
-void fn_80130A38(u8* arg0) {
+void WorldPickFocusEntity(u8* arg0) {
     if (fn_801F5220() == 0) {
         u8* o = *(u8**)arg0;
         *(u8**)(o + 0xC) = NULL;

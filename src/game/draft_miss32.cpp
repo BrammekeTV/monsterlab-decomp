@@ -52,7 +52,7 @@ void*  fn_80209814(void* v);
 void*  fn_8011AD88(void* def, s32 flag);
 ScriptValue fn_801A1208(u8* el);
 void   fn_8016A64C(void* sys, f32 dt);
-s32    fn_800D5FDC(PathFollower* p, u8* cur, s32 node, s32 a);
+s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);
 void   fn_802E65C0(u8* rec);
 void   fn_802E6698(void* cb, s32 a);
 void   OSLockMutex(u8* p);
@@ -204,7 +204,7 @@ s32 PathFindNode(PathFollower* p, s32 node, int a) {
     *(s32*)(pu + 4) = *(s32*)(st + 0x14);
     u8* cur = *(u8**)(st + 0x14);
     if (cur != NULL && *(u32*)cur != (u32)node) {
-        return fn_800D5FDC(p, cur, node, a);
+        return NodeGraphFindExitToNode(p, cur, node, a);
     }
     return -1;
 }

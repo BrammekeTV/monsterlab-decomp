@@ -255,7 +255,7 @@ s32 fn_80067C30(u8* arg0, u8* arg1) {
 // edge-blocked flags at +0x24..+0x30). `arg0` is the visited list (count at +0x400, nodes from
 // +0x4). Returns the first reachable node id (+0x0) whose flag byte +0x64 is set or whose
 // type (+0x40) is 0x10, or 0.
-s32 fn_800D5DE4(u8* arg0, u8* arg1, s32 arg2) {
+s32 NodeGraphFindStop(u8* arg0, u8* arg1, s32 arg2) {
     if (arg1 == NULL) return 0;
     if (*(u8*)(arg1 + 0x64) != 0) return 0;
 
@@ -292,7 +292,7 @@ s32 fn_800D5DE4(u8* arg0, u8* arg1, s32 arg2) {
         if (seen) continue;
         *(u8**)(arg0 + 0x4 + count * 4) = next;
         *(s32*)(arg0 + 0x400) = *(s32*)(arg0 + 0x400) + 1;
-        result = fn_800D5DE4(arg0, next, arg2);
+        result = NodeGraphFindStop(arg0, next, arg2);
         if (result != 0) return result;
     }
     return result;

@@ -1,4 +1,4 @@
-// Misc decompiled functions (batch miss332): zone-slot object refresh (fn_80131C2C) and the
+// Misc decompiled functions (batch miss332): zone-slot object refresh (WorldResetLateSlots) and the
 // per-frame zone object draw pass (fn_80133E60), 0x80131C2C and 0x80133E60.
 #include <math.h>
 #include <string.h>
@@ -17,7 +17,7 @@ void*  MemAllocDefault(u32 size);                            // 0x801D4650
 BOOL   ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
 void fn_8003ED08(u8* self);                                    // 0x8003ED08
 void   fn_8003F1B8(s32 a);                                   // 0x8003F1B8
-s32    fn_80133A84(u8* zone, s32 a);                         // 0x80133A84
+s32    ZoneLightAppend(u8* zone, s32 a);                         // 0x80133A84
 s32    fn_80133D74(u8* world, u8* ent);                      // 0x80133D74
 void   fn_801384B0(u8* world, s32 slot, s32 a);              // 0x801384B0
 s32    fn_80138964(u8* world, s32 slot);                     // 0x80138964
@@ -76,7 +76,7 @@ extern "C" {
 // ranges (settings +0x68..+0x88) unless it is the current object of gWorldState+0x14/0x18/0x1C.
 // (The original also runs an empty counting loop over the entity total first; dropped.)
 // 0x80131C2C
-void fn_80131C2C(u8* arg0) {
+void WorldResetLateSlots(u8* arg0) {
     for (s32 slot = 0; slot < SettingsTotal(); slot++) {
         s32 v = fn_80138964(arg0, slot);
         BOOL inRange = 0;
@@ -167,9 +167,9 @@ void fn_80133E60(u8* arg0) {
     fn_801D6780();
     lbl_805FB324 = 0;
     lbl_805FB320 = 0.0f;
-    // Find the first zone for which fn_80133A84 reports 0 (it fills the lbl_803E9FC8 tables).
+    // Find the first zone for which ZoneLightAppend reports 0 (it fills the lbl_803E9FC8 tables).
     for (s32 i = 0; i <= *(s32*)(*(u8**)gWorldState + 0x4); i++) {
-        if (fn_80133A84(*(u8**)(*(u8**)gWorldState + 0x1A4) + i * gZoneResourceSize, 0) == 0) break;
+        if (ZoneLightAppend(*(u8**)(*(u8**)gWorldState + 0x1A4) + i * gZoneResourceSize, 0) == 0) break;
     }
 
     // Weighted accumulation of the table entries into the light sets.

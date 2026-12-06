@@ -36,7 +36,7 @@ u8*   fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
 s32   fn_801ED538(u8* a3);                                      // 0x801ED538
 u8*   fn_801ED6E4(u32 a0);                                      // 0x801ED6E4
 void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
-u32   fn_801B94F8(void* obj, u32 flags);                        // 0x801B94F8
+u32   InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 u8*   SaveFindCountedJournalEntry(u8* save);                                    // 0x8022E2F0
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
 void  fn_801E839C(u8* p);                                       // 0x801E839C
@@ -175,18 +175,18 @@ u8* fn_800E5608(u8* p, s32 del) {
 }
 
 // 0x800E6260
-// Turns on the player's input bits (OR with the mask from fn_801B94F8).
+// Turns on the player's input bits (OR with the mask from InputButtonMask).
 void EnablePlayerInput(u32 a0) {
     u8* obj = PlayerInputObj();
-    u32 mask = fn_801B94F8(obj, a0);
+    u32 mask = InputButtonMask(obj, a0);
     *(u32*)obj |= mask;
 }
 
 // 0x800E62D0
-// Turns off the player's input bits (AND NOT the mask from fn_801B94F8).
+// Turns off the player's input bits (AND NOT the mask from InputButtonMask).
 void DisablePlayerInput(u32 a0) {
     u8* obj = PlayerInputObj();
-    u32 mask = fn_801B94F8(obj, a0);
+    u32 mask = InputButtonMask(obj, a0);
     *(u32*)obj &= ~mask;
 }
 

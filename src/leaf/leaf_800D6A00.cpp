@@ -5,7 +5,7 @@
 
 #include "types.h"
 
-extern "C" void fn_800D6A24(u8**);
+extern "C" void PathAdvanceWaypoint(u8**);
 
 // 0x800D6A00
 extern "C" void PathReverse(u8* a3) {
@@ -13,5 +13,5 @@ extern "C" void PathReverse(u8* a3) {
     u8 t1 = *(u8*)(t0 + 4);
     u32 t2 = (u32)(t1 == 0);
     *(u8*)(t0 + 4) = (u8)((u32)(t2));
-    fn_800D6A24((u8**)(((u8*)(uintptr_t)(a3))));
+    PathAdvanceWaypoint((u8**)(((u8*)(uintptr_t)(a3))));
 }

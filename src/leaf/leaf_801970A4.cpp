@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern "C" void fn_801BA68C(void*);
+extern "C" void TextureSlot_Release(void*);
 
 // 0x801970A4
 extern "C" void fn_801970A4(u8* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 8);
-    fn_801BA68C((void*)(t0));
+    TextureSlot_Release((void*)(t0));
 }

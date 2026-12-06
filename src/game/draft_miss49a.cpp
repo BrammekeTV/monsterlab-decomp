@@ -104,7 +104,7 @@ u32 fn_801A665C(void* obj) {
 // 0x800D6B0C
 // Resets a 0x28-byte record: three zero words, three 0.0f floats, two -1 words, a zero byte at
 // +0x20 and a zero word at +0x24.
-void fn_800D6B0C(u8* p) {
+void SpawnRecord_Init(u8* p) {
     *(s32*)(p + 0x0) = 0;
     *(s32*)(p + 0x4) = 0;
     *(s32*)(p + 0x8) = 0;

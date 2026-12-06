@@ -39,7 +39,7 @@ void  fn_8020A474(s32 handle);                              // 0x8020A474
 void  UnPauseAllExplorationEnemies(void);                   // 0x80016DB0
 void  GameFlowSignal(s32 id, s32 a, s32 b);                 // 0x8000C7F4
 BOOL  PathIsAtJunction(PathFollower* p);                    // 0x800D5924
-void  fn_800D5C48(u8* arg0, s32 arg1);
+void  PathSetNodeLoopEffect(u8* arg0, s32 arg1);
 void  fn_80016FD0(Character* c, int animate);
 void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
@@ -53,9 +53,9 @@ Vec3* PathGetPosition(PathFollower* p);                     // 0x800D5xxx
 void  CharacterBindNearestNode(u8* arg0);                                // 0x80053418
 void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
 s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
-void  fn_800D6B0C(s32* rec);                                // 0x800D6B0C (resets a spawn record)
-void  fn_800D70EC(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
-s32   fn_800D4730(void* db, s32 id);                        // 0x800D4730
+void  SpawnRecord_Init(s32* rec);                                // 0x800D6B0C (resets a spawn record)
+void  SpawnTableUpsert(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
+s32   ObjDbPickFreeNodeInGroup(void* db, s32 id);                        // 0x800D4730
 
 extern u8 gGame[];                         // 0x803B53A0
 extern u8 gWorldState[];                   // 0x803E6D00
@@ -83,7 +83,7 @@ void fn_800D816C(u8* arg0, s32 arg1);                        // 0x800D816C
 void  SessionResetUnk204(u8* s);                            // 0x80013684
 void  fn_8020A474(s32 handle);                              // 0x8020A474
 BOOL  PathIsAtJunction(PathFollower* p);                    // 0x800D5924
-void  fn_800D5C48(u8* arg0, s32 arg1);
+void  PathSetNodeLoopEffect(u8* arg0, s32 arg1);
 void  fn_80016FD0(Character* c, int animate);
 void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
@@ -97,9 +97,9 @@ Vec3* PathGetPosition(PathFollower* p);
 void  CharacterBindNearestNode(u8* arg0);                                // 0x80053418
 void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
 s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
-void  fn_800D6B0C(s32* rec);                                // 0x800D6B0C (resets a spawn record)
-void  fn_800D70EC(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
-s32   fn_800D4730(void* db, s32 id);                        // 0x800D4730
+void  SpawnRecord_Init(s32* rec);                                // 0x800D6B0C (resets a spawn record)
+void  SpawnTableUpsert(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
+s32   ObjDbPickFreeNodeInGroup(void* db, s32 id);                        // 0x800D4730
 u8*   fn_801D40E0(s32 n);                                   // 0x801D40E0 (alloc)
 u8*   SaveGetCurrentMonster(u8* s);
 s32   SysSprintf(char* buf, const char* fmt, ...);          // 0x80142EFC
@@ -556,7 +556,7 @@ void StopConversation(void) {
         GameFlowSignal(0x6877205C, 0, 0);
         u8* p = *(u8**)(gGame + 0xD614);
         if (WorldGetPhase(gGame + 0xD5F0) == 2 && PathIsAtJunction(*(PathFollower**)(p + 0xA00)) != 0) {
-            fn_800D5C48(*(u8**)(p + 0xA00), 1);
+            PathSetNodeLoopEffect(*(u8**)(p + 0xA00), 1);
             if (WorldGetPhase(gGame + 0xD5F0) == 2) {
                 fn_80016FD0(*(Character**)(gGame + 0xD614), 1);
             } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
@@ -810,7 +810,7 @@ void SpawnRandomMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
         if (part != NULL) PartGetCurrentHealth(part);
     }
     if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-        fn_800D6B0C((s32*)rec);
+        SpawnRecord_Init((s32*)rec);
         *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
         *(u32*)(rec + 0x18) = a1;
         *(s32*)(rec + 0x1C) = -1;
@@ -819,24 +819,24 @@ void SpawnRandomMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
         *(f32*)(rec + 0xC) = (f32)a3;
         *(f32*)(rec + 0x10) = (f32)a4;
         *(u8*)(rec + 0x20) = 0;
-        fn_800D70EC((s32*)rec, (f32)a3);
+        SpawnTableUpsert((s32*)rec, (f32)a3);
     }
     ObjRefDtor(ref, -1);
 }
 
 // 0x800E8A6C
-// Spawns a random monster at a node of group a2 (looked up via fn_800D4730), returning the node
+// Spawns a random monster at a node of group a2 (looked up via ObjDbPickFreeNodeInGroup), returning the node
 // id (0 when nothing was spawned); registers a spawn record like SpawnRandomMonsterAtNode.
 u32 SpawnRandomMonsterAtNodeGroup(void* a0, u32 a1, s32 a2, s32 a3, s32 a4) {
     u8* e = (u8*)a0;
     u8 rec[0x28];
     s32 node = 0;
     if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) && *(s32*)(gGame + 0xFE0) == 0) {
-        node = fn_800D4730(gObjDb, a2);
+        node = ObjDbPickFreeNodeInGroup(gObjDb, a2);
         if (node != 0) {
             SpawnRandomMonsterAtNode(e, a1, (u32)node, a3, a4);
             if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-                fn_800D6B0C((s32*)rec);
+                SpawnRecord_Init((s32*)rec);
                 *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
                 *(s32*)(rec + 0x1C) = -1;
                 *(u32*)(rec + 0x18) = a1;
@@ -844,7 +844,7 @@ u32 SpawnRandomMonsterAtNodeGroup(void* a0, u32 a1, s32 a2, s32 a3, s32 a4) {
                 *(f32*)(rec + 0xC) = (f32)a3;
                 *(f32*)(rec + 0x10) = (f32)a4;
                 *(u8*)(rec + 0x20) = 0;
-                fn_800D70EC((s32*)rec, (f32)a3);
+                SpawnTableUpsert((s32*)rec, (f32)a3);
             }
         }
     }
@@ -1094,7 +1094,7 @@ void SpawnMonsterAtNode(void* a0, u32 a1, s32 a2, s32 a3) {
         CharacterSetPresetMonster(e, 1, 0);
     }
     if (WorldGetPhase(gGame + 0xD5F0) == 2 && a2 >= 0 && a3 >= 0) {
-        fn_800D6B0C((s32*)rec);
+        SpawnRecord_Init((s32*)rec);
         *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
         *(s32*)(rec + 0x1C) = -1;
         *(s32*)(rec + 0x18) = -1;
@@ -1103,7 +1103,7 @@ void SpawnMonsterAtNode(void* a0, u32 a1, s32 a2, s32 a3) {
         *(f32*)(rec + 0xC) = (f32)a2;
         *(f32*)(rec + 0x10) = (f32)a3;
         *(u8*)(rec + 0x20) = 0;
-        fn_800D70EC((s32*)rec, (f32)a2);
+        SpawnTableUpsert((s32*)rec, (f32)a2);
     }
     ObjRefDtor(ref, -1);
 }

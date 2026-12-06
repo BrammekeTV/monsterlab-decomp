@@ -1,4 +1,4 @@
-// Decompiled from drafts: WorldPostUpdate, fn_80131370, fn_80131A1C, fn_8014762C, fn_8012636C, fn_8012CD90.
+// Decompiled from drafts: WorldPostUpdate, WorldZoneDistanceBudget, fn_80131A1C, fn_8014762C, fn_8012636C, fn_8012CD90.
 // fn_8012636C / fn_8012CD90 access 4-byte pointer slots in game data: written with `*(u8**)` at the
 // original offsets (the PC build is Win32 for now, so the slots keep their 4-byte size).
 #include "types.h"
@@ -229,7 +229,7 @@ void WorldPostUpdate(u8* arg0) {
 // Distance budget for zone `zone` (mode 0 reads +0x20 of the zone records, mode 1 reads +0x24):
 // starts at 30.0, then lowers it to (value of zone) - min(30, half the value of zone+2), then to
 // (value of zone) - half the smallest of the zone+1 record's +0xC/+0x10/+0x14 floats.
-f32 fn_80131370(u8* world, s32 mode, s32 zone) {
+f32 WorldZoneDistanceBudget(u8* world, s32 mode, s32 zone) {
     f32 res = lbl_805FEEF8;
     if (zone < 0) return res;
     u8* root = *(u8**)world;

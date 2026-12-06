@@ -1,0 +1,65 @@
+# naming_5: names from reading the code/asm (old new  # evidence)
+fn_800D41F4 ObjDbAddPath  # appends a path record (waypoint list, count +0xD8) to gObjDb, path count at +0x13280 (max 0xFF)
+fn_800D424C ObjDbAddNode  # appends a 0x1AC-byte node record and registers each of its group hashes (+0x68, count +0x90)
+fn_800D42F4 ObjDbAddNodeToGroup  # appends a node id to the group with that hash, creating the group when new
+fn_800D44F4 ObjDb_Delete  # vtable lbl_8035FC08+8: deleting dtor, destroys the two embedded arrays
+fn_800D4588 ObjDbFindNearestNode  # SetCoffinLanded: node (0x1AC records at +0x13284, count +0x2DCD8) nearest to a point
+fn_800D46B0 ObjDbClearNodeTexts  # clears +0xA0 (the junction text PathSetNodeText stores) of every node
+fn_800D4730 ObjDbPickFreeNodeInGroup  # Spawn*AtNodeGroup: random node of group id whose occupant (+0x54) is empty, 0 when none
+fn_800D4C64 NodeRecord_Init  # clears a 0x1AC-byte node record to its defaults
+fn_800D4DE8 NodeRecordCopy  # field-by-field copy of a 0x1AC-byte node record
+fn_800D5008 PathRecordCopy  # copies up to 12 waypoints (0x10 bytes each, count +0xD8) and the tail fields of a path record
+fn_800D5110 PathBindNode  # ObjDbLookup / PathCheckFullyConnected: binds a node record to the path follower (+0x14) and copies its position to +0x18
+fn_800D5174 PathFollowStep  # moves the follower toward the current waypoint by speed*dt, advancing waypoints on overshoot, snaps at the path end
+fn_800D5838 PathSetNodeText  # SetJunctionText / ClearJunctionText: +0xA0 of the bound node
+fn_800D5B1C PathSpawnNodeEffect  # SpawnParticleAtJunction: replaces the node's effect slot (+0x50) with a new effect at the position
+fn_800D5BD4 PathKillNodeEffect  # KillParticleAtJunction: releases the node's effect when its key matches
+fn_800D5C48 PathSetNodeLoopEffect  # ExplorationInit / StartConversationID / StopConversation: starts or stops the looping effect of a type 4 / 16 node
+fn_800D5DE4 NodeGraphFindStop  # depth-first search over the 4 exits per node: first reachable node flagged (+0x64) or of type 0x10
+fn_800D5FDC NodeGraphFindExitToNode  # PathFindNode / PathFindToward: exit slot of the first edge on a route to the node with id target, -1 when none
+fn_800D61D8 NodeGraphFindExitToward  # PathFindToward: same search matching an edge id
+fn_800D63CC PathFindNextStop  # runs NodeGraphFindStop from the follower's node (or the far end of its path)
+fn_800D68CC PathSetExitBlocked  # Lock/UnlockJunctionPath: sets the blocked flag of exit slot 0..3 of the bound node when that exit exists
+fn_800D6A24 PathAdvanceWaypoint  # PathReverse / PathFollowStep: next waypoint index in the travel direction, -4 past the end
+fn_800D6B0C SpawnRecord_Init  # resets a 0x28-byte spawn record (Spawn*AtNode* callers)
+fn_800D6B44 SpawnTableCreate  # ExplorationPreInit: (re)creates the 20-entry spawn record table lbl_805FB188
+fn_800D6DDC SpawnTableDestroy  # ExplorationShutdown: frees lbl_805FB188
+fn_800D6E90 SpawnTableUpdate  # per-frame: counts down the respawn timer (+0x14) of active records and respawns
+fn_800D70EC SpawnTableUpsert  # Spawn*AtNode*: replaces the record with the same handle or appends (max 20)
+fn_800D7288 SpawnTableRemove  # KillEntity: removes the record with that handle
+fn_800D7394 SpawnTableStartRespawnTimer  # CharacterBase_Deactivate: random timer between +0xC and +0x10 for the record of that handle, marks it active
+fn_800D75D0 SpawnTableCoffinLanded  # SetCoffinLanded: spawns the monster of the record owned by the coffin object and clears the owner
+fn_800D76FC SpawnTableDropCoffin  # timer ran out: spawns the helper object 25 units above the node and stores it as the record's owner (+0x24)
+fn_800D795C SpawnTableSpawnMonster  # spawns the record's monster (database, random or plain) at its node and re-applies its movement AI
+fn_80010F64 DiscReadErrorCallback  # registered with the file system as the read-error callback
+fn_80010F88 SaveErrorCallback  # registered with the save system: error -4 shows string 0x1080
+fn_80012CB0 GameUpdateCountdownTimer  # WorldUpdate: countdown shown as "%d:%02d" in the "timer_group" UI group (time left +0x200)
+fn_8013006C WorldUnloadLevel  # WorldLoadLevelFiles: frees the zone resources and owned objects, re-registers the world's node and path lists with gObjDb (ObjDbAddPath / ObjDbAddNode)
+fn_80130A38 WorldPickFocusEntity  # WorldPreUpdate: current target (+0xC) from +0x8 or the first of the zone's two candidates
+fn_80130B50 WorldResolveSlotZones  # WorldPreUpdate: fills the zone value (+0x10) of each world slot from the neighbour table or the queued list
+fn_80130FC8 WorldComputeZoneDistances  # WorldPreUpdate: distance of every zone to the entity (own zone, neighbours, then the rest)
+fn_80131370 WorldZoneDistanceBudget  # distance budget for a zone: 30.0 lowered by the following zones' values
+fn_80131500 WorldCheckZoneStreaming  # WorldPreUpdate: walks the neighbouring zone distances (results unused in this build)
+fn_80131728 WorldRefreshSlots  # WorldPreUpdate: processes the slots with a positive zone value first, then the rest
+fn_80131C2C WorldResetLateSlots  # WorldReset: resets the slots in the three late type ranges except the current objects
+fn_80133A84 ZoneLightAppend  # appends a light record for a zone object to the lbl_803E9FC8 tables with a distance-based blend weight
+fn_801B9278 InputBlockUpdate  # per-frame pad state of an input block: buttons now / previous, idle time, stick x / y
+fn_801B94F8 InputButtonMask  # IsButtonDown / WasButtonPressed / WasButtonReleased: button id 0..22 to its input-bit mask
+fn_801B95EC InputRebuildPadWords  # EngineFrame: rebuilds the held / pressed / released words of the four pad channels (lbl_80413410)
+fn_801B9C48 EventMgr_Delete  # vtable lbl_80383ED0+8: deleting dtor
+fn_801B9CBC EventMgrFilterQueue  # keeps the queued events (64-slot ring at +0x10) that pass a callback in the second ring at +0x828
+fn_801B9DD0 EventMgrRestoreQueue  # moves the kept events from the second ring back into the queue, clears the callback
+fn_801B9F14 EventTargetAccepts  # EventSend: whether the target object may receive the event (flags 0x100/0x200/0x400)
+fn_801B9FA4 EventMgrDispatchTo  # HudUpdateScreens: drains both event rings, calling cb for the entries addressed to sender
+fn_801BA638 TextureSlot_Init  # UIReapFont_Create: scale float and cleared texture pointer
+fn_801BA68C TextureSlot_Release  # drops one reference on the texture at +4, releases it at zero
+fn_801BA74C FontMeasureText  # width and height of 16-bit text from the glyph table (widest line for multi-line)
+fn_801BA8C8 FontMeasureByteString  # decodes a byte string (0xFF escapes) to 16-bit chars, then FontMeasureText
+fn_801BA930 FontDrawString  # forwards the string with defaults to FontDrawText
+fn_801BA9C4 FontDrawText  # lays out chars as textured quads with h/v alignment and draws them, returns the bounds
+fn_801BB8A0 HudCheckEventTriggers  # HudUpdateScreens: fires the first triggered record ("Timeout" or condition) of the current entry or the shared records
+fn_801BBB68 HudSendEvent  # WorldSendEvent: finds a handler for event id in the current node or the table and follows it
+fn_801BBC9C HudFollowTransition  # walks the chain of linked nodes, notifying the owner and updating the cursor
+fn_801BBE40 HudEvalTrigger  # evaluates a packed trigger word (kind 3 through the table at +0x54) with TriggerDoAction
+fn_801BBF24 UiActionNode_Enter  # vtable lbl_80383F20+0x10: action node entered, hands its parameters to the machine and runs its action
+fn_801BBFD0 UiState_Enter  # vtable lbl_80383F90+0x10: state entered, resolves and runs its action reference

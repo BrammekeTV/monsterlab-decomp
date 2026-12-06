@@ -1272,7 +1272,7 @@ void fn_800CC3E8(u8* arg0) {
 // Finds the entry (0x1AC bytes each, from arg0+0x13284, count at arg0+0x2DCD8) whose position
 // (+0x34) is nearest to the point arg1 (initial limit 100000 squared-distance) and returns its
 // first word, or NULL if none is closer.
-u8* fn_800D4588(u8* arg0, u8* arg1) {
+u8* ObjDbFindNearestNode(u8* arg0, u8* arg1) {
     f32 best = 100000.0f;
     u8* sel = NULL;
     s32 n = *(s32*)(arg0 + 0x2DCD8);
@@ -1294,7 +1294,7 @@ u8* fn_800D4588(u8* arg0, u8* arg1) {
 // Clears a 0x1AC-byte record: zero words at +0..+0x30 and +0x50..+0x5C, floats +0x34..+0x3C = 0,
 // flag words +0x40 and +0x60 = 1, bytes +0x64 = 0 and +0x9C = 1, and memsets at +0x44 (12 bytes)
 // and +0x68 (0x28 bytes); +0x90..+0xA0 and +0xA4..+0x1A8 are zeroed. Returns p.
-u8* fn_800D4C64(u8* arg0) {
+u8* NodeRecord_Init(u8* arg0) {
     for (s32 off = 0; off <= 0x30; off += 4) {
         *(s32*)(arg0 + off) = 0;
     }

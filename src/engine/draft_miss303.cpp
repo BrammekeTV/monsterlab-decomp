@@ -238,7 +238,7 @@ s32 fn_801B7C5C(u8* p, u8* obj, f32 dt) {
 // Measures text (u16 chars start..end, stops at 0) with the font glyph table (+8 map, +0xC glyphs of 0xC
 // bytes, width at +8). Outputs width to *outW and height to *outH; with the setting on it handles
 // multi-line text (widest line).
-void fn_801BA74C(u8* font, u16* text, s32 start, u32 end, f32* outW, f32* outH) {
+void FontMeasureText(u8* font, u16* text, s32 start, u32 end, f32* outW, f32* outH) {
     if (EngineGetGameSettings()->skipDebugOverlay != 0) {
         f32 maxW = lbl_805FFBB4;
         u16* c = text + start;

@@ -80,7 +80,7 @@ void SetOptionsBrightnessTmp(BOOL v);
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);
 void fn_80107120(void);
 void fn_800D8604(void* world);
-void fn_8013006C(u8* w);
+void WorldUnloadLevel(u8* w);
 void fn_80132FE4(u8* w);
 void fn_801F5414(u8* p);
 BOOL fn_801F5220(void);
@@ -878,7 +878,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
             if (fn_801E6BD0(gIdPool, &key)) ready = 1;
         }
         if (ready != 0) {
-            fn_8013006C(self);
+            WorldUnloadLevel(self);
             *(u8*)(self + 0x121) = 1;
         }
     }

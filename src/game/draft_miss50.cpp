@@ -34,10 +34,10 @@ void  HudUpdateScreens(void* screens, f32 dt);          // 0x801BB5BC
 void  fn_8001B164(u8* hud);                             // 0x8001B164
 void  fn_8001B128(void* hud);                           // 0x8001B128
 u8*   fn_8001B044(u8* hud, u32 key);                    // 0x8001B044
-void  fn_801BBB68(void* mgr, s32 id, int a, int b);     // 0x801BBB68
+void  HudSendEvent(void* mgr, s32 id, int a, int b);     // 0x801BBB68
 void ConversationUpdate(f32 dt);                              // 0x80051940
 void  SessionUpdateDisabled(u8* p, f32 dt);             // 0x80012B5C
-void  fn_80012CB0(u8* p, f32 dt);                       // 0x80012CB0
+void  GameUpdateCountdownTimer(u8* p, f32 dt);                       // 0x80012CB0
 
 void  MonsterBuildPreset(u8* m, s32 preset);
 void  MonsterSetName(void* monster, const char* name);
@@ -94,7 +94,7 @@ u32   RandomU32(void);                                  // 0x80143460
 BOOL  MonsterHasPart(u8* m, const PartInstance* p);
 u8    fn_8021EE94(u8* p);                               // 0x8021EE94
 void  fn_800126A0(u8* a, void* world, u8* b, s32 n);    // 0x800126A0
-void  fn_800D46B0(void* objDb);                         // 0x800D46B0
+void  ObjDbClearNodeTexts(void* objDb);                         // 0x800D46B0
 BOOL  RegisterMovingCharacter(u8* chr);                 // 0x80012F78
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
@@ -500,14 +500,14 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
             u8* h = *(u8**)(world + 0x44);
             u8* cur = fn_8001B044(h, *(u32*)(world + 0x30));
             if (**(u8***)(h + 0x24) == cur) {
-                fn_801BBB68(*(void**)(h + 0x434), *(s32*)(world + 0x34), 0, 0);
+                HudSendEvent(*(void**)(h + 0x434), *(s32*)(world + 0x34), 0, 0);
                 *(s32*)(world + 0x34) = 0;
             }
         }
     }
     ConversationUpdate(dt);
     SessionUpdateDisabled(gGame + 0x5c8, dt);
-    fn_80012CB0(gGame + 0x5c8, dt);
+    GameUpdateCountdownTimer(gGame + 0x5c8, dt);
     f32 t = *(f32*)(gGame + 0x7cc);
     if (t > 0.0f) {
         t = t - lbl_805FB918;
@@ -832,7 +832,7 @@ void fn_80013340(u8* g) {
     memcpy(g + 0xA1C, g, 0x100);
     memcpy(g + 0xB1C, g + 0x100, 0x100);
     *(s32*)(g + 0xA18) = 1;
-    fn_800D46B0(gObjDb);
+    ObjDbClearNodeTexts(gObjDb);
     memset(g + 0xA580, 0, 0x50);
     *(s32*)(g + 0xA14) = 0;
     s32 off = 0;
@@ -1167,7 +1167,7 @@ static void CopySpawnRecord(u8* dst, const u8* src) {
 // 0x800D70EC
 // Upserts a 0x28-byte record into the table at lbl_805FB188 (count at +0x320, max 20): replaces
 // the entry whose first word matches, else appends. The float argument is not used.
-void fn_800D70EC(s32* rec, f32 unused) {
+void SpawnTableUpsert(s32* rec, f32 unused) {
     u8* tbl = lbl_805FB188;
     if (tbl == NULL) return;
     u32 key = *(u32*)rec;

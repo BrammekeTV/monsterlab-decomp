@@ -49,7 +49,7 @@ void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370
 void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
-u32    fn_801B94F8(void* obj, u32 flags);                        // 0x801B94F8
+u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 void   fn_801D6780(void);                                        // 0x801D6780
 void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
 const char* FormatHashString(u32 hash);                               // 0x801EB708
@@ -288,7 +288,7 @@ u32 /*0x06*/ WasButtonPressed(u32 /*0x36*/ a0) {
     if (prof != NULL) {
         mask = fn_80122E88(a0);
     } else {
-        mask = fn_801B94F8(prof, a0);
+        mask = InputButtonMask(prof, a0);
     }
     u32 hit = mask & PadGetButtons(0);
     if (hit != 0) PadConsumeButtons(0, mask);

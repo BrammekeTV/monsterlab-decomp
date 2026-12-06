@@ -33,7 +33,7 @@ void   fn_80024958(u8* p);
 void   fn_800311E8(u8* box, u8* pt);
 void   fn_801A8654(u8* obj, s32 a1);                             // 0x801A8654
 void   fn_801A8E80(u8* obj, s32 flag);
-void   fn_801BBB68(void* mgr, s32 id, s32 a, s32 b);
+void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);
 s32    fn_8019BBA4(u8* a, u8* b, s32 c);
 void   fn_80038248(u8* p);
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
@@ -106,7 +106,7 @@ void fn_80023D74(u8* arg0) {
 // 0x80023F18
 // Caches the screen elements used by the treasure-dig view and copies the dust cloud transform.
 void fn_80023F18(u8* arg0) {
-    fn_801BBB68(*(void**)(*(u8**)(*(u8**)(arg0 + 0xB8) + 0xA4)), (s32)0xF15918A6, 0, 0);
+    HudSendEvent(*(void**)(*(u8**)(*(u8**)(arg0 + 0xB8) + 0xA4)), (s32)0xF15918A6, 0, 0);
     void* sets = ScreenSetsCurrent(gScreenSets);
     // The 0x80-byte stack copy of lbl_80347700 is dead (SysSprintf overwrites the buffer) and is omitted.
     for (s32 i = 0; i < 3; i++) {

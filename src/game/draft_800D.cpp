@@ -30,10 +30,10 @@ u8*   fn_800D4B68(u8* p);                                          // 0x800D4B68
 u8*   fn_800D4B74(u8* p, s32 del);                                          // 0x800D4B74
 u8*   fn_800D4BB4(u8* p);                                          // 0x800D4BB4
 u8*   fn_800D4BE8(u8* p, s32 del);                                          // 0x800D4BE8
-u8*   fn_800D4C64(u8* p);                                          // 0x800D4C64
+u8*   NodeRecord_Init(u8* p);                                          // 0x800D4C64
 void  fn_800D50C4(u8* p);                                          // 0x800D50C4
-void  fn_800D5110(u8* holder, u8* obj, u8* data);                  // 0x800D5110
-void  fn_800D5174(u8* p, f32 dt);                                  // 0x800D5174
+void  PathBindNode(u8* holder, u8* obj, u8* data);                  // 0x800D5110
+void  PathFollowStep(u8* p, f32 dt);                                  // 0x800D5174
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count); // 0x8032F1E8
 void  fn_800D14F0(u8* p);
 
@@ -290,7 +290,7 @@ void fn_800D3428(void) {
         fn_8032F1E8(arrB, (void (*)(void))fn_800D4B68, (void (*)(void))fn_800D4B74, 0xDC, 0xFF);
         *(s32*)(arrB + 0xDB24) = 0;
         for (u8* e = p + 0x13284; e < p + 0x2DCD8; e += 0x1AC) {
-            fn_800D4C64(e);
+            NodeRecord_Init(e);
         }
         *(s32*)(p + 0x2DCD8) = 0;
         *(s32*)(p + 0x36454) = 0;
@@ -309,14 +309,14 @@ void fn_800D36A0(void) {
 void fn_800D3818(u8* arg0, f32 farg0) {
     for (s32 i = 0; i < 0x14; i++) {
         if (*(u8*)(arg0 + 0x5748 + i) != 0) {
-            fn_800D5174(arg0 + 0x428 + i * 0x428 + 0x24, farg0);
+            PathFollowStep(arg0 + 0x428 + i * 0x428 + 0x24, farg0);
         }
     }
 }
 
 // 0x800D39BC
 // Finds the entry whose first word equals the id (searching from the last entry) and binds it to
-// the holder at +0x404 via fn_800D5110. Returns the db.
+// the holder at +0x404 via PathBindNode. Returns the db.
 u8* ObjDbLookup(void* db_, s32 arg1) {
     u8* db = (u8*)db_;
     s32 i = *(s32*)(db + 0x2DCD8) - 1;
@@ -327,7 +327,7 @@ u8* ObjDbLookup(void* db_, s32 arg1) {
         i--;
     }
     if (i >= 0) {
-        fn_800D5110(db, db + 0x404, ObjDbEntry(db, i));
+        PathBindNode(db, db + 0x404, ObjDbEntry(db, i));
     }
     return db;
 }
@@ -368,7 +368,7 @@ u8* fn_800D3AC4(u8* arg0, f32* arg1) {
     if (slot == NULL) {
         return NULL;
     }
-    fn_800D5110(slot + 0x24, slot, found);
+    PathBindNode(slot + 0x24, slot, found);
     return slot + 0x24;
 }
 

@@ -241,7 +241,7 @@ s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
 // Layout: +0 u32 button mask (this block's pad), +4/+8 f32 stick scale x/y, +0xC u32 buttons now,
 // +0x10 u32 buttons previous, +0x14 f32 idle time, +0x18 s32 pad index, +0x24 + 0xC*i (i<=64)
 // entries whose bit 0 is cleared each frame, +0x328/+0x32C f32 stick x/y, +0x330 u8 disable flag.
-void fn_801B9278(u8* p, f32 dt) {
+void InputBlockUpdate(u8* p, f32 dt) {
     f32 step = 0.0f;
     if (dt >= 0.0f) {
         step = 0.0333f;
@@ -552,7 +552,7 @@ static s32 PadTestPressed(s32 b) { return fn_80147554(b); }
 // Rebuilds the pad word arrays lbl_80413410[chan] (held), [4 + chan] (pressed), [8 + chan]
 // (released) for the four pad channels from the per-button queries; a channel that
 // fn_801481FC reports as unavailable gets zeros. Each channel owns 16 button indices.
-void fn_801B95EC(void) {
+void InputRebuildPadWords(void) {
     for (s32 chan = 0; chan < 4; chan++) {
         s32 b = chan * 0x10;
         if (fn_801481FC(chan) == 0) {

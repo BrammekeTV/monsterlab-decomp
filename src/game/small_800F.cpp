@@ -19,7 +19,7 @@ extern "C" {
 void  GameLog(int level, int category, const char* fmt, ...);  // 0x8000B2F0
 void  fn_800D8114(u8* world);                                  // 0x800D8114
 void  fn_800D36A0(void);                                       // 0x800D36A0
-void  fn_800D6DDC(void);                                       // 0x800D6DDC
+void  SpawnTableDestroy(void);                                       // 0x800D6DDC
 void  SessionResetSlots(u8* s);
 void* CharacterFind(s32 id);                                   // 0x800E876C
 s32   WorldGetPhase(void* world);                              // 0x800D83A8
@@ -103,7 +103,7 @@ u32 GetCurrentJunctionID(void) {
 void ExplorationShutdown(void) {
     fn_800D8114(gGame + 0xD5F0);
     fn_800D36A0();
-    fn_800D6DDC();
+    SpawnTableDestroy();
     SessionResetSlots(gGame + 0x5C8);
     *(f32*)(gGame + 0x7CC) = *(f32*)lbl_805FEB0C;
 }

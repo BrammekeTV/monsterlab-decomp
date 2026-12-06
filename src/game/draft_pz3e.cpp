@@ -60,8 +60,8 @@ u8*    fn_801ABF0C(u8* table, u32 hash, s32 key);                // 0x801ABF0C
 u8*    fn_801AC024(u8* table, u32 hash, s32 key, u8* prev);      // 0x801AC024
 void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
 void*  fn_801B7198(void* anim, s32 a);                           // 0x801B7198
-void   fn_801BBB68(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
-s32    fn_801BBE40(void* cond, u8* hud, s32 a);                  // 0x801BBE40
+void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
+s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
 s32    fn_801BC4C4(u8* a, s32 b);                                // 0x801BC4C4
 u8*    fn_801C668C(u8* key);                                     // 0x801C668C
 u8*    fn_801C6BCC(u8* key);                                     // 0x801C6BCC
@@ -298,7 +298,7 @@ void fn_801B4C6C(u8* obj, f32 dt) {
 // (and optional second condition) holds. Then does the same over the owner's shared records
 // whose key differs from the current entry's key. Stops at the first record that fires with
 // no pending work (+0x10 == 0).
-void fn_801BB8A0(u8* hud) {
+void HudCheckEventTriggers(u8* hud) {
     s32 i = 0;
     s32 off = 0;
     for (;;) {
@@ -314,14 +314,14 @@ void fn_801BB8A0(u8* hud) {
         if (!(flags & 0x100) && (u32)id == kHashTimeout && *(f32*)(hud + 0x4C) <= 0.0f) {
             *(f32*)(hud + 0x4C) = 0.0f;
             *(u32*)(hud + 0x28) = flags | 0x100;
-            fn_801BBB68(hud, id, 0, 0);
+            HudSendEvent(hud, id, 0, 0);
             if (*(s32*)(*(u8**)(rec + 0x8) + 0x10) == 0) return;
-        } else if (fn_801BBE40(rec + 4, hud, 0) != 0) {
+        } else if (HudEvalTrigger(rec + 4, hud, 0) != 0) {
             u32 second = *(u32*)(*(u8**)(rec + 0x8) + 0x8);
             s32 ok = 1;
-            if ((second >> 27) & 0xF) ok = fn_801BBE40(&second, hud, 0);
+            if ((second >> 27) & 0xF) ok = HudEvalTrigger(&second, hud, 0);
             if (ok != 0) {
-                fn_801BBB68(hud, id, 0, 0);
+                HudSendEvent(hud, id, 0, 0);
                 if (*(s32*)(*(u8**)(rec + 0x8) + 0x10) == 0) return;
             }
         }
@@ -337,8 +337,8 @@ void fn_801BB8A0(u8* hud) {
         off = 0;
         while (j < *(s32*)(owner + 0x2C)) {
             u8* rec = *(u8**)(owner + 0x20) + off;
-            if (fn_801BC4C4(*(u8**)(rec + 0x4), key) == 0 && fn_801BBE40(rec + 8, hud, 0) != 0) {
-                fn_801BBB68(hud, *(s32*)(rec + 0x0), 0, 0);
+            if (fn_801BC4C4(*(u8**)(rec + 0x4), key) == 0 && HudEvalTrigger(rec + 8, hud, 0) != 0) {
+                HudSendEvent(hud, *(s32*)(rec + 0x0), 0, 0);
                 if (*(s32*)(*(u8**)(rec + 0x4) + 0x10) == 0) return;
             }
             off += 0xC;

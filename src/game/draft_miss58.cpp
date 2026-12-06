@@ -49,7 +49,7 @@ void  fn_800C8860(u8* a);                                           // 0x800C886
 f32   fn_800C88D0(u8* a);                                           // 0x800C88D0
 void  fn_801C83AC(u8* mgr, u8* item);                               // 0x801C83AC
 void  operator_delete(void* p);                                     // 0x801D426C
-void  fn_800D795C(u8* tbl, s32 idx);                                // 0x800D795C
+void  SpawnTableSpawnMonster(u8* tbl, s32 idx);                                // 0x800D795C
 void   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AFB4
 u8*   fn_800D8724(u8* a, u32 key);                                  // 0x800D8724
 Vec3  QuatGetAxisY(const Quat* q);                                  // 0x801452A8
@@ -686,7 +686,7 @@ void fn_800D59F4(u8* arg0, s32 arg1) {
 // Depth-first search through a node graph (nodes have 4 edge slots at +4, edge flags at +0x24).
 // Returns the slot index of the first edge on a path to an edge whose id (+0) equals target, else -1.
 // arg0 holds a visited list: count at +0x400, entries from +4.
-s32 fn_800D61D8(u8* arg0, u8* arg1, u32 arg2, s32 arg3) {
+s32 NodeGraphFindExitToward(u8* arg0, u8* arg1, u32 arg2, s32 arg3) {
     if (arg1 == NULL || arg2 == 0) return -1;
     u32 mask = 0;
     if (*(s32*)(arg1 + 0x4) != 0 && (*(s32*)(arg1 + 0x24) == 0 || arg3 != 0)) mask = 1u << 0;
@@ -712,7 +712,7 @@ s32 fn_800D61D8(u8* arg0, u8* arg1, u32 arg2, s32 arg3) {
         if (seen) continue;
         *(u8**)(arg0 + 4 + count * 4) = other;
         *(s32*)(arg0 + 0x400) = *(s32*)(arg0 + 0x400) + 1;
-        if (fn_800D61D8(arg0, other, arg2, arg3) != -1) return i;
+        if (NodeGraphFindExitToward(arg0, other, arg2, arg3) != -1) return i;
     }
     return -1;
 }
@@ -724,7 +724,7 @@ static inline u8* SpawnRecAt(u8* tbl, s32 count, s32 i) {
 
 // 0x800D6B44
 // (Re)creates the 20-entry spawn record table (0x28-byte records, count at +0x320) at lbl_805FB188.
-u8* fn_800D6B44(void) {
+u8* SpawnTableCreate(void) {
     if (lbl_805FB188 != NULL) operator_delete(lbl_805FB188);
     lbl_805FB188 = NULL;
     u8* t = (u8*)fn_801D40E0(0x324);
@@ -751,7 +751,7 @@ u8* fn_800D6B44(void) {
 
 // 0x800D7288
 // Removes the spawn record whose first word equals handle, moving the last record into its slot.
-void fn_800D7288(s32 handle) {
+void SpawnTableRemove(s32 handle) {
     u8* tbl = (u8*)lbl_805FB188;
     if (tbl == NULL) return;
     s32 found = -1;
@@ -783,8 +783,8 @@ void fn_800D7288(s32 handle) {
 
 // 0x800D75D0
 // Finds the active spawn record (flag byte +0x20) whose owner (+0x24) is obj, clears it via
-// fn_800D795C and zeroes its owner.
-void fn_800D75D0(u8* arg0) {
+// SpawnTableSpawnMonster and zeroes its owner.
+void SpawnTableCoffinLanded(u8* arg0) {
     u8* tbl = (u8*)lbl_805FB188;
     if (tbl == NULL) return;
     s32 n = *(s32*)(tbl + 0x320);
@@ -794,7 +794,7 @@ void fn_800D75D0(u8* arg0) {
         if (*(u8*)(r + 0x20) != 0) {
             r = SpawnRecAt(tbl, count, i);
             if (*(u8**)(r + 0x24) == arg0) {
-                fn_800D795C(tbl, i);
+                SpawnTableSpawnMonster(tbl, i);
                 u8* t2 = (u8*)lbl_805FB188;
                 u8* r2 = SpawnRecAt(t2, *(s32*)(t2 + 0x320), i);
                 *(s32*)(r2 + 0x24) = 0;

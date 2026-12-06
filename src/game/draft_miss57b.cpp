@@ -25,7 +25,7 @@ BOOL fn_800E6BD4(void);
 void fn_800DE5B4(u8* p);                                   // 0x800DE5B4
 s32 fn_8007B318(u8* a3);                                   // 0x8007B318
 u8 fn_80076B9C(u8* a3);                                    // 0x80076B9C
-void fn_800D6E90(u8* p, f32 farg0);                        // 0x800D6E90
+void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
 void fn_800D8D00(u8* obj, void* a1, s32 a2);               // 0x800D8D00
 void HudShowConversation(void* hud, s32 conversation);     // 0x8001B0B8
 
@@ -257,7 +257,7 @@ s32 fn_800CD744(u8* arg0) {
 }
 
 // 0x800D5008
-void fn_800D5008(u8* arg0, u8* arg1) {
+void PathRecordCopy(u8* arg0, u8* arg1) {
     u8* src = arg1;
     s32 i;
 
@@ -283,7 +283,7 @@ void fn_800D5008(u8* arg0, u8* arg1) {
 }
 
 // 0x800D6A24
-void fn_800D6A24(u8** arg0) {
+void PathAdvanceWaypoint(u8** arg0) {
     u8* s = *arg0;
     s32 st = *(s32*)(s + 0xC);
     u8 flag = *(u8*)(s + 0x4);
@@ -314,7 +314,7 @@ void fn_800D6A24(u8** arg0) {
 }
 
 // 0x800D6DDC
-void fn_800D6DDC(void) {
+void SpawnTableDestroy(void) {
     if (lbl_805FB188 != NULL) {
         operator_delete(lbl_805FB188);
     }
@@ -325,7 +325,7 @@ void fn_800D6DDC(void) {
 void fn_800D6E14(f32 farg0) {
     if (lbl_805FB188 != NULL && WorldGetPhase(gGame + 0xD5F0) == 2 &&
         *(s32*)(lbl_803C4298 + 0x18) == 5 && fn_800E6BD4() == 0) {
-        fn_800D6E90(lbl_805FB188, farg0);
+        SpawnTableUpdate(lbl_805FB188, farg0);
     }
 }
 
