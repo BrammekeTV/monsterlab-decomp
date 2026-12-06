@@ -61,7 +61,7 @@ extern f32 lbl_805FF8C4;            // 0x805FF8C4 (0.0)
 // 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
 extern "C++" u8* fn_801B55A8(u8* ent);
 // 0x80197FE0: defined elsewhere with C++ linkage.
-extern "C++" f32 fn_80197FE0(void* obj);
+extern "C++" f32 UIRfFont_GetSize(void* obj);
 
 // Clip ring of an animation player: head (+0x6C), tail (+0x70), capacity (+0x74), slot array
 // (+0x78), current slot (+0x7C). A slot is only valid when its index lies within head..tail
@@ -578,7 +578,7 @@ s32 fn_800E3CF8(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
 // view-matrix mode (lbl_805F9614) is forced to 1. With e == 0 it calls the factory's vtable
 // slot 0x8 with scale 1.0, otherwise slot 0xC with e and the length of the matrix' first row
 // as the scale. Returns the spawned record, or NULL for an empty name.
-u8* fn_8019578C(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e) {
+u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e) {
     f32 scale = lbl_805FF8C0;
     if (str == NULL || strlen(str) == 0) {
         return NULL;
@@ -593,7 +593,7 @@ u8* fn_8019578C(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 le
             for (s32 i = 0; i < 12; i++) {
                 m[i] = mat[i];
             }
-            f32 inv = lbl_805FF8C0 / fn_80197FE0(fac);
+            f32 inv = lbl_805FF8C0 / UIRfFont_GetSize(fac);
             for (s32 i = 0; i < 9; i++) {
                 m[i] = m[i] * inv;
             }

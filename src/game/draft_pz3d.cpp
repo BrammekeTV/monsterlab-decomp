@@ -12,7 +12,7 @@ extern "C++" void* lbl_805FB670;
 // Defined in C++ files (no extern "C" there).
 void fn_8015D530(void);                 // 0x8015D530
 void fn_8015DDEC(void);                 // 0x8015DDEC
-BOOL fn_801982A8(void* obj, u32 mask);  // 0x801982A8       // 0x805FB670 (screen set id table, see game_ui.cpp)
+BOOL UIInput_Pressed(void* obj, u32 mask);  // 0x801982A8       // 0x805FB670 (screen set id table, see game_ui.cpp)
 
 extern "C" {
 void*  memset(void* p, int c, unsigned long n);
@@ -286,7 +286,7 @@ typedef s32 (*PickFn)(u8* self, BOOL mask, f32 x, f32 y);
 // Screen-set candidate callback: keeps in *best the element (self or the earlier pick) that is
 // nearest/topmost for the point from fn_8018D68C, subject to flag checks on self and its +0x128 chain.
 // Returns 0.
-s32 fn_80199828(u8* self, u8** best) {
+s32 UIElement_PickCallback(u8* self, u8** best) {
     f32 pt[3];   // fn_8018D68C writes x, y, z (12 bytes)
     u8* cur = *best;
     fn_8018D68C(pt, gScreenSets);
@@ -309,7 +309,7 @@ s32 fn_80199828(u8* self, u8** best) {
                     n = *(u8**)(n + 0x128);
                 }
                 if (all != 0 || (fl & 0x400) == 0) {
-                    BOOL mask = fn_801982A8(lbl_805FB670, 0x40);
+                    BOOL mask = UIInput_Pressed(lbl_805FB670, 0x40);
                     if ((*(PickFn*)(*(u8**)(self + 0x138) + 0x38))(self, mask, pt[0], pt[1]) != 0) cur = self;
                 }
             }

@@ -197,7 +197,7 @@ void fn_80135224(void) {
 // Looks up a child by name hash. For slots 0 and 1 it first scans the three gScreenSets
 // entries by name; otherwise (or on a miss) it looks in the table at arg0 + 0x18 + 4*slot.
 // Returns the found object's +0xCC sub-block, or NULL.
-void* fn_8019AEAC(u8* arg0, u32 arg1, s32 arg2) {
+void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2) {
     u32 slot;
     u8* found = NULL;
     s32 hit = 0;
@@ -337,7 +337,7 @@ void IngredientsBook_Close(u8* arg0) {
 // Deleting destructor: sets the vtable, frees the subobject at +0x8, then for each of the
 // +0x124 slots (from +0x24) releases the owned object at +0x30 - 4 and drops its refcount.
 // Frees arg0 when arg1 > 0. Returns arg0.
-void* fn_80197118(u8* arg0, s32 arg1) {
+void* UIRfFont_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         u8* slot;
         s32 i;

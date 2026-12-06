@@ -17,7 +17,7 @@ void  fn_8016E304(void* cam);                                 // 0x8016E304
 u8*   fn_801725C8(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
 void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
-void  fn_80199738(u8* screen);                                // 0x80199738
+void  UIScreen_StartTransition(u8* screen);                                // 0x80199738
 s32   EventTargetAccepts(u8* sender, u32 id);                        // 0x801B9F14
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
@@ -309,9 +309,9 @@ s32 fn_80173568(u8* p) {
 
 // 0x80198438
 // Per-frame update of the UI screen stack (count at +0x60, screens at +0x40+i*4): updates the top
-// screen via vslot 0x28, then every screen via vslot 0x18 + fn_80199738 from top to bottom, and
+// screen via vslot 0x28, then every screen via vslot 0x18 + UIScreen_StartTransition from top to bottom, and
 // swaps the active screen (gScreenSets +0x70 new, +0x74 previous), playing the hide anim on the old one.
-s32 fn_80198438(u8* p, f32 dt) {
+s32 ScreenSet_Update(u8* p, f32 dt) {
     if (ZoneIsLoaded(gWorldState, *(s32*)(p + 0x4)) != 0) {
         s32 n = *(s32*)(p + 0x60);
         if (n >= 1) {
@@ -323,7 +323,7 @@ s32 fn_80198438(u8* p, f32 dt) {
         for (s32 i = *(s32*)(p + 0x60) - 1; i >= 0; i--) {
             u8* scr = *(u8**)(p + 0x40 + i * 4);
             (*(void (**)(u8*, f32))(*(u8**)(scr + 0x138) + 0x18))(scr, dt);
-            fn_80199738(*(u8**)(p + 0x40 + i * 4));
+            UIScreen_StartTransition(*(u8**)(p + 0x40 + i * 4));
         }
         gs = (u8*)gScreenSets;
         u8* prev = *(u8**)(gs + 0x74);

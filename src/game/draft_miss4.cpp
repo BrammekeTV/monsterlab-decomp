@@ -42,7 +42,7 @@ void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (
 void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (debug log)
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                       // 0x8019BD18 (routes event to widget)
-BOOL   fn_80198C34(void* set, void* w);                          // 0x80198C34
+BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 void   HudSendEvent(void* mgr, s32 id, int a, int b);             // 0x801BBB68
 void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
@@ -217,7 +217,7 @@ u32 /*0x06*/ UIScreen_Is_Pushed(u32 a0) {
     if (w == NULL) {
         return 0;
     }
-    return (u32)fn_80198C34(set, w);
+    return (u32)ScreenSet_HasScreen(set, w);
 }
 
 // 0x8012AA50

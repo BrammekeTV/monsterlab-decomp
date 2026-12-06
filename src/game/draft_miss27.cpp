@@ -37,7 +37,7 @@ void   fn_8001D718(u8* mgr, s32 index, u8* slot);                        // 0x80
 void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
 void   fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                     // 0x80145F9C (quaternion slerp)
-BOOL   fn_80198C34(void* set, void* w);                                  // 0x80198C34
+BOOL   ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
 s32    fn_80198A8C(void* set, void* widget);                             // 0x80198A8C
 void   fn_801B8DDC(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
 u8*    fn_801C6BCC(u8* key);                                             // 0x801C6BCC
@@ -400,7 +400,7 @@ void LoadDefaultLevel(void) {
         void* sets = ScreenSetsCurrent(gScreenSets);
         if (sets != NULL) {
             void* w = ScreenSetFindWidget(sets, 0xBEF77BAEu);
-            if (fn_80198C34(sets, w) != 0) fn_80198A8C(sets, w);
+            if (ScreenSet_HasScreen(sets, w) != 0) fn_80198A8C(sets, w);
         }
         fn_8000B7A8(lbl_803C4298, level, 0);
     }

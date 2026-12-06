@@ -17,16 +17,16 @@ void   fn_801719DC(void* p);                                    // 0x801719DC
 u8*    fn_8018C8E4(void);                                       // 0x8018C8E4
 void   fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (debug log)
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line); // 0x8018D428 (alloc)
-void   fn_80195A58(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
-s32 fn_80196678(void* gx, void* mat, f32 t);                   // 0x80196678
-s32    fn_80196B10(u8* a3);                                     // 0x80196B10 (leaf)
-s32 fn_80196B4C(u8* arg0, const f32* arg1);                   // 0x80196B4C
-s32    fn_80196C88(u8* a3);                                     // 0x80196C88 (leaf)
-s32    fn_8019AD6C(u8* a3);                                     // 0x8019AD6C (leaf)
+void   UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
+s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                   // 0x80196678
+s32    UIRenderModule_PopMatrix(u8* a3);                                     // 0x80196B10 (leaf)
+s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1);                   // 0x80196B4C
+s32    UIRenderModule_PopColor(u8* a3);                                     // 0x80196C88 (leaf)
+s32    UITextureList_GetCount(u8* a3);                                     // 0x8019AD6C (leaf)
 u32    UITextureList_GetTextureByIndex(void* obj, s32 index);                       // 0x8019AC00
-void   fn_8019B2F4(void* obj);                                  // 0x8019B2F4 (UI element base init)
-s32 fn_8019B6CC(u8* arg0, f32 farg0);                           // 0x8019B6CC (UI element base update)
-s32    fn_8019B7D8(void* obj);                                  // 0x8019B7D8
+void   UIElement_InitBase(void* obj);                                  // 0x8019B2F4 (UI element base init)
+s32 UIElement_Update(u8* arg0, f32 farg0);                           // 0x8019B6CC (UI element base update)
+s32    UIElement_ApplyBlendMode(void* obj);                                  // 0x8019B7D8
 u8*    UIGraphic_Create(s32 kind);                                   // 0x8019F9B8 (UI element factory)
 void*  fn_801B7198(void* anim, s32 a);                          // 0x801B7198
 void   fn_801B72A0(void* anim, s32 a);                          // 0x801B72A0
@@ -58,7 +58,7 @@ extern void* lbl_805FB658;          // 0x805FB658 (global render object)
 char lbl_805F94A8[8]; ORIG(0x805F94A8)
 
 // 0x801A0D04
-// Draws the element's model through fn_80195A58 with GX flag bit 3 cleared, bracketed by BP
+// Draws the element's model through UIRenderModule_DrawQuad with GX flag bit 3 cleared, bracketed by BP
 // register writes. Returns 0.
 s32 fn_801A0D04(u8* arg0) {
     lbl_805FB50C = (u8)(lbl_805FB50C & ~8);
@@ -66,15 +66,15 @@ s32 fn_801A0D04(u8* arg0) {
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0;
-    fn_8019B7D8(arg0);
+    UIElement_ApplyBlendMode(arg0);
     if (*(s32*)(arg0 + 0x144) != 0) {
-        fn_80195A58(lbl_805FB658, *(void**)(arg0 + 0x144), arg0 + 0x240, arg0 + 0x1E0);
+        UIRenderModule_DrawQuad(lbl_805FB658, *(void**)(arg0 + 0x144), arg0 + 0x240, arg0 + 0x1E0);
     } else {
         u8** rec = *(u8***)(arg0 + 0x140);
         if (rec != NULL) {
-            fn_80195A58(lbl_805FB658, *rec, arg0 + 0x240, arg0 + 0x1E0);
+            UIRenderModule_DrawQuad(lbl_805FB658, *rec, arg0 + 0x240, arg0 + 0x1E0);
         } else {
-            fn_80195A58(lbl_805FB658, NULL, arg0 + 0x240, arg0 + 0x1E0);
+            UIRenderModule_DrawQuad(lbl_805FB658, NULL, arg0 + 0x240, arg0 + 0x1E0);
         }
     }
     lbl_805FB50C |= 8;
@@ -101,7 +101,7 @@ void* UISlideshow_Create(void) {
             *(void**)(c + 0x138) = lbl_80382E2C;
         }
     }
-    fn_8019B2F4(o);
+    UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;
     *(s32*)(o + 0x13C) = 4;
     *(void**)(o + 0x140) = NULL;
@@ -198,7 +198,7 @@ s32 fn_801A1F40(u8* arg0, f32 farg0) {
             }
         }
     }
-    fn_8019B6CC(arg0, farg0);
+    UIElement_Update(arg0, farg0);
     if (*(u32*)(arg0 + 0x64) & 0x10) {
         flags = 0x10;
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
@@ -207,8 +207,8 @@ s32 fn_801A1F40(u8* arg0, f32 farg0) {
         flags |= 0x20;
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
     }
-    fn_80196678(lbl_805FB658, arg0 + 0xF0, farg0);
-    fn_80196B4C((u8*)lbl_805FB658, (const f32*)(arg0 + 0x80));
+    UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
+    UIRenderModule_PushColor((u8*)lbl_805FB658, (const f32*)(arg0 + 0x80));
     for (s32 i = 0; i < 2; i++) {
         u8* ch;
         if (flags != 0) {
@@ -221,8 +221,8 @@ s32 fn_801A1F40(u8* arg0, f32 farg0) {
             (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x38);
         }
     }
-    fn_80196B10((u8*)lbl_805FB658);
-    fn_80196C88((u8*)lbl_805FB658);
+    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+    UIRenderModule_PopColor((u8*)lbl_805FB658);
     return 0;
 }
 
@@ -237,7 +237,7 @@ void fn_801A21CC(u8* arg0) {
         return;
     }
     *(s32*)(arg0 + 0x148) = *(s32*)(arg0 + 0x148) + 1;
-    if (*(s32*)(arg0 + 0x148) >= fn_8019AD6C(list)) {
+    if (*(s32*)(arg0 + 0x148) >= UITextureList_GetCount(list)) {
         *(s32*)(arg0 + 0x148) = 0;
     }
     s32 cur = *(s32*)(arg0 + 0x14C);
@@ -288,7 +288,7 @@ void* UIModel_Create(void) {
     if (o != NULL) {
         *(void**)(o + 0x138) = lbl_80382F1C;
     }
-    fn_8019B2F4(o);
+    UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;
     *(s32*)(o + 0x13C) = 2;
     *(s32*)(o + 0x140) = 0;
@@ -316,7 +316,7 @@ void* UIModel_Create(void) {
 // UIModel pre-draw: after the base step, if the model record (+0x140 -> first word) exists,
 // copies the colour at +0x178..+0x184 into it (+0x3C..+0x48) and calls fn_801719DC on it.
 s32 fn_801A2D10(u8* arg0) {
-    fn_8019B7D8(arg0);
+    UIElement_ApplyBlendMode(arg0);
     u8** rec = *(u8***)(arg0 + 0x140);
     if (rec != NULL) {
         u8* model = *rec;
@@ -342,7 +342,7 @@ void* UIEntity_Create(void) {
     if (o != NULL) {
         *(void**)(o + 0x138) = lbl_803830B4;
     }
-    fn_8019B2F4(o);
+    UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;
     *(s32*)(o + 0x13C) = 1;
     fn_801B72A0(o + 0x140, 0);
@@ -361,7 +361,7 @@ s32 UIEntity_Update(u8* arg0, f32 farg0) {
         }
         return 0;
     }
-    fn_8019B6CC(arg0, farg0);
+    UIElement_Update(arg0, farg0);
     u8* a = (u8*)fn_801B7198(arg0 + 0x140, 0);
     *(f32*)(a + 0x8)  = *(f32*)(arg0 + 0x74);
     *(f32*)(a + 0xC)  = *(f32*)(arg0 + 0x78);

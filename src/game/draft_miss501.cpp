@@ -26,7 +26,7 @@ void  fn_800B2F98(u8* p);
 u8*   fn_800C6CA4(u8* p, s32 del);
 void  fn_800C7620(u8* p);
 u8*   fn_800C82C0(u8* p, s32 del);
-s32   fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);
+s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);
 u8*   fn_801B3308(void);
 void  fn_801B3378(u8* p, u8* key);
 u8*   fn_801F6238(u8* p, s32 del);
@@ -209,7 +209,7 @@ void fn_8003CB1C(u8* p) {
     UIElement_SetVisibleFlag(*(u32*)(*(u8**)(p + 0x10)), 0U);
     UIElement_SetVisibleFlag(*(u32*)(*(u8**)(p + 0x14)), 0U);
     if (*(u8**)(p + 0x18) != NULL) {
-        fn_8019BBA4(*(u8**)(p + 0x8), *(u8**)(p + 0x18), 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(p + 0x8), *(u8**)(p + 0x18), 0xA);
     }
 }
 

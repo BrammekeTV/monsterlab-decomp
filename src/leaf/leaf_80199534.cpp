@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern "C" s32 fn_8019914C(s32, u8*);
+extern "C" s32 UIScreen_FixupNode(s32, u8*);
 
 // 0x80199534
 extern "C" s32 fn_80199534(u8* a3) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a3)) + 0);
-    return (s32)(fn_8019914C((s32)((u32)(t0)), ((u8*)(uintptr_t)(a3))));
+    return (s32)(UIScreen_FixupNode((s32)((u32)(t0)), ((u8*)(uintptr_t)(a3))));
 }

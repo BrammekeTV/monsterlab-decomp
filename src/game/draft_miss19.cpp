@@ -48,7 +48,7 @@ u8*    fn_8016B724(u8* obj, s32 a, const char* name);                           
 void   fn_8017493C(void* p);                                                                    // 0x8017493C
 void   fn_8018A5F4(void* p);                                                                    // 0x8018A5F4
 void   fn_8018D68C(f32* out, void* sets);                                                       // 0x8018D68C
-BOOL   fn_80198C34(void* set, void* w);                                                         // 0x80198C34
+BOOL   ScreenSet_HasScreen(void* set, void* w);                                                         // 0x80198C34
 char*  fn_801D8ADC(char* s);                                                                    // 0x801D8ADC
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
 void   fn_801EBA20(void* list, void* item);                                                     // 0x801EBA20
@@ -226,7 +226,7 @@ BOOL fn_80142358(void) {
     if (set != NULL) {
         void* wa = ScreenSetFindWidget(set, 0x1B6732BBu);
         void* wb = ScreenSetFindWidget(set, 0x28DCC9E9u);
-        if (wa != NULL) a = fn_80198C34(set, wa);
+        if (wa != NULL) a = ScreenSet_HasScreen(set, wa);
         if (wb != NULL) b = TRUE;
     }
     if (lbl_805FB038 <= 0 && !a && b && !fn_8013E464()) result = TRUE;

@@ -36,7 +36,7 @@ void     fn_800367CC(u8* p, s32 a, s32 b, s32 c);
 void     fn_8003B994(u8* p, s32 mode);
 void     fn_8003BC78(u8* p);
 f32      fn_801AB7F0(u8* a3);
-s32      fn_8019BBA4(u8* a, u8* b, s32 c);
+s32      UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);
 void*    fn_802209D8(s32 kind);
 s32      fn_80220A2C(void);
 u32      fn_80220890(u8* data, s32 len);
@@ -303,7 +303,7 @@ void fn_80038248(u8* arg0) {
 
 // 0x8003B834
 // Updates the highlight: a timer at +0x478 feeds +0x3EC, a 2D direction from fn_801F916C
-// selects one of four textures (plus the matching fn_8019BBA4 / fn_801AB7F0 calls).
+// selects one of four textures (plus the matching UIElement_AttachAnimPlayer / fn_801AB7F0 calls).
 void fn_8003B834(u8* arg0) {
     if (*(u8*)(arg0 + 0x474) != 0) {
         f32 t = *(f32*)(arg0 + 0x478);
@@ -333,19 +333,19 @@ void fn_8003B834(u8* arg0) {
         fn_8003B994(arg0, v);
         if (v & 4) {
             UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3D4));
-            fn_8019BBA4(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x934), 0xA);
+            UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x934), 0xA);
             *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
             return;
         }
         UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3D0));
-        fn_8019BBA4(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x938), 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x938), 0xA);
         *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
         return;
     }
     if (v & 3) {
         fn_8003BC78(arg0);
         UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3CC));
-        fn_8019BBA4(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x93C), 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x93C), 0xA);
         *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
     }
 }

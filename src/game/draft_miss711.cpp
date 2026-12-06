@@ -78,7 +78,7 @@ void fn_80032A48(u8* p);
 void fn_8006FAF4(u8* p, s32 a);
 void fn_80081E84(u8* self);
 void* UIAnim_FindByName(void* set, u32 hash);
-s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);
+s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);
 s32 fn_801AB80C(u8* a3, f32 rate);
 void fn_8020A398(s32 handle);
 u32 fn_8020A9A8(s32 handle);
@@ -263,7 +263,7 @@ void fn_80030CC8(u8* p) {
         u8* e = (u8*)UIAnim_FindByName(sets, 0x1FC61193u);
         if (e != NULL) {
             fn_801AB80C(e, lbl_805FCCE8);
-            fn_8019BBA4(*(u8**)(p + 0x4), e, 10);
+            UIElement_AttachAnimPlayer(*(u8**)(p + 0x4), e, 10);
         }
         if (*(s32*)(p + 0x40) > 0) fn_8020A398(*(s32*)(p + 0x40));
         return;

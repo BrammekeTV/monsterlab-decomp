@@ -11,7 +11,7 @@ typedef void (*VFn)(void*);
 extern "C" {
 void*   ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 void*   ScreenSetFindWidget(void* set, u32 hash);               // 0x80198E34
-void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18 (tail-calls fn_80198E68)
+void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18 (tail-calls ScreenSet_FindScreen)
 void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 void    fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void    fn_8018D4CC(void* p);                                   // 0x8018D4CC (free)
@@ -24,7 +24,7 @@ s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                     // 0x80
 void    UIWidgetPlayAnim(void* w, u32 anim);                    // 0x80199B38
 void    FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA8C8
 void* FontDrawString(u8* a0, u8* str, u32 a2, u32 a3, u32 a4, u32 a5); // 0x801BA930
-s32     fn_801994E0(void* a, void* obj);                        // 0x801994E0 (object setup callback)
+s32     UIScreen_FixupCallback(void* a, void* obj);                        // 0x801994E0 (object setup callback)
 }
 
 extern "C++" void* gScreenSets;                       // 0x805FB654
@@ -99,7 +99,7 @@ extern "C" void* UIFindElement(u32 hash) {
 
 // 0x80196CCC
 // Loads a texture by name (the hash computed from the name is discarded).
-extern "C" void* fn_80196CCC(void* unused, const char* name) {
+extern "C" void* UIAssetMgr_LoadTexture(void* unused, const char* name) {
     (void)unused;
     StringHash(name);
     return (void*)TextureLoad(name);
@@ -108,7 +108,7 @@ extern "C" void* fn_80196CCC(void* unused, const char* name) {
 // 0x80196FCC
 // Scales a 4-float vector at vec by (lbl_805FF8E8 / scale) when vec is non-NULL, then tail-calls FontDrawString
 // with obj->+8 as the first argument. Its float registers f1-f3 also carry the scaled components.
-void* fn_80196FCC(void* obj, void* a4, f32* vec, u32 a6, u32 a7, u32 a8, u32 a9, f32 scale) {
+void* UIReapFont_DrawStringScaled(void* obj, void* a4, f32* vec, u32 a6, u32 a7, u32 a8, u32 a9, f32 scale) {
     if (vec != NULL) {
         f32 k = lbl_805FF8E8 / scale;
         vec[0] *= k;
@@ -121,7 +121,7 @@ void* fn_80196FCC(void* obj, void* a4, f32* vec, u32 a6, u32 a7, u32 a8, u32 a9,
 
 // 0x8019702C
 // Calls FontMeasureByteString on obj->+8, then multiplies the floats at a7 and a8 (when non-NULL) by scale.
-void fn_8019702C(void* obj, u32 a4, u32 a5, u32 a6, f32* a7, f32* a8, f32 scale) {
+void UIReapFont_Measure(void* obj, u32 a4, u32 a5, u32 a6, f32* a7, f32* a8, f32 scale) {
     (void)a4;
     (void)a5;
     (void)a6;
@@ -138,7 +138,7 @@ void fn_8019702C(void* obj, u32 a4, u32 a5, u32 a6, f32* a7, f32* a8, f32 scale)
 // Constructor of a font asset (0x128 bytes): sets the vtable on p and loads the font through
 // virtual slot 0x14 (UIFont_Load), returns p. The font's name arrives in r4 and is still there at
 // the virtual call: the loader builds "fonts\<name>.rf" from it, so it is passed on here.
-void* fn_801970D4(void* p, const char* name) {
+void* UIRfFont_Init(void* p, const char* name) {
     *(void**)p = lbl_80382380;
     (*(void (**)(void*, const char*))(*(u8**)p + 0x14))(p, name);
     return p;
@@ -146,14 +146,14 @@ void* fn_801970D4(void* p, const char* name) {
 
 // 0x80197FE0
 // Returns the signed byte at +2 of obj->+8, converted to float.
-f32 fn_80197FE0(void* obj) {
+f32 UIRfFont_GetSize(void* obj) {
     u8* sub = *(u8**)((u8*)obj + 0x8);
     return (f32)(s8)sub[0x2];
 }
 
 // 0x801982A8
 // Returns 1 when flags+8 has bit 1 set, flags+0xC has any bit of mask, and flags+0x10 has none of mask.
-BOOL fn_801982A8(void* obj, u32 mask) {
+BOOL UIInput_Pressed(void* obj, u32 mask) {
     u8* o = (u8*)obj;
     if (!(*(u32*)(o + 0x8) & 2)) {
         return 0;
@@ -168,8 +168,8 @@ BOOL fn_801982A8(void* obj, u32 mask) {
 }
 
 // 0x801982E4
-// Same as fn_801982A8 but the exclusion word is at +0x14.
-BOOL fn_801982E4(void* obj, u32 mask) {
+// Same as UIInput_Pressed but the exclusion word is at +0x14.
+BOOL UIInput_Repeated(void* obj, u32 mask) {
     u8* o = (u8*)obj;
     if (!(*(u32*)(o + 0x8) & 2)) {
         return 0;
@@ -185,7 +185,7 @@ BOOL fn_801982E4(void* obj, u32 mask) {
 
 // 0x80198320
 // If flags+8 bit 1 is set, returns flags+0xC with the bits of flags+0x10 cleared; otherwise 0.
-extern "C" s32 fn_80198320(void* obj) {
+extern "C" s32 UIInput_PressedMask(void* obj) {
     u8* o = (u8*)obj;
     u32 r = 0;
     if (*(u32*)(o + 0x8) & 2) {
@@ -198,7 +198,7 @@ extern "C" s32 fn_80198320(void* obj) {
 
 // 0x80198C34
 // Returns 1 when widget w is in the screen-set stack (entries at +0x40, count at +0x60), else 0.
-extern "C" BOOL fn_80198C34(void* set, void* w) {
+extern "C" BOOL ScreenSet_HasScreen(void* set, void* w) {
     u8* s = (u8*)set;
     s32 count = *(s32*)(s + 0x60);
     s32 j = 0;
@@ -268,10 +268,10 @@ extern "C" void* UIScreenSet_FindSoundList(void* set, u32 hash) {
 }
 
 // 0x80199024
-// Runs fn_8018E2F4 over the table at obj+0x28 with the object setup callback fn_801994E0.
+// Runs fn_8018E2F4 over the table at obj+0x28 with the object setup callback UIScreen_FixupCallback.
 void* fn_80199024(void* obj) {
     void* table = *(void**)((u8*)obj + 0x28);
-    fn_8018E2F4(table, reinterpret_cast<void*>(fn_801994E0));
+    fn_8018E2F4(table, reinterpret_cast<void*>(UIScreen_FixupCallback));
     return NULL;
 }
 

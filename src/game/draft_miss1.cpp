@@ -40,7 +40,7 @@ BOOL   fn_801F5220(void);                                        // 0x801F5220
 void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 s32    fn_801D4790(void* p);                                     // 0x801D4790
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
-void*  fn_80198E68(void* set, u32 hash);                         // 0x80198E68
+void*  ScreenSet_FindScreen(void* set, u32 hash);                         // 0x80198E68
 u32    fn_80143A5C(const char* s);                               // 0x80143A5C
 void*  ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 u32    StringHash(const char* s);                                // 0x801EB704
@@ -555,7 +555,7 @@ s32 fn_801EC880(u8* tbl, u32 key) {
 // 0x80198F18
 // Tail call to the screen set element lookup.
 void* ScreenSetFindElement(void* set, u32 hash) {
-    return fn_80198E68(set, hash);
+    return ScreenSet_FindScreen(set, hash);
 }
 
 // 0x801D426C

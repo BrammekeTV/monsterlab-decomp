@@ -35,7 +35,7 @@ void fn_8003CBB0(u8* p, f32 dt);                                       // 0x8003
 u8* fn_8003CF14(u8* p);                                                // 0x8003CF14
 
 s32 fn_80139140(void* world, f32* p0, f32* p1, u8* hit, s32 a, s32 b); // 0x80139140
-s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);                         // 0x8019BBA4
+s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                         // 0x8019BBA4
 void* fn_801B7198(void* anim, s32 a);                                  // 0x801B7198
 void* fn_801D40E0(s32 n);                                              // 0x801D40E0
 void* fn_80209814(void* v);                                            // 0x80209814
@@ -151,7 +151,7 @@ void fn_8003A858(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0x958) = texTimer;
         if (texTimer < 0.0f) {
             UISetTexture(*(u8**)(arg0 + 0x924), *(s32*)(arg0 + 0x3C8));
-            fn_8019BBA4(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x940), 10);
+            UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x940), 10);
             *(f32*)(arg0 + 0x958) = 0.0f;
         }
     }

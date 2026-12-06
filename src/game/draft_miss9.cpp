@@ -94,7 +94,7 @@ extern "C" {
 // Attaches a new animation player (from anim) to a UI element at priority `level`. If one is
 // already attached with a higher priority the call is refused (returns 0); otherwise the current
 // player's vtable +0x10 is run first. Returns -2 when the player cannot be allocated.
-s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2) {
+s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2) {
     u8* cur = *(u8**)(arg0 + 0x10);
     if (cur != NULL) {
         if ((s8)*(u8*)(cur + 0x30) < (s8)arg2) {
@@ -521,7 +521,7 @@ void* UIHashTree_Find(void* table, u32 hash) {
 // Pushes a 4-float value (v) onto a stack of 32-byte entries at obj +0x408 (count at +0x404): the
 // value is stored at entry +0x0; the running product (previous entry's +0x10 vec4 times v, or v
 // itself for the first entry) at entry +0x10; then the count is incremented. Returns 0.
-s32 fn_80196B4C(u8* arg0, const f32* arg1) {
+s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1) {
     u8* e = arg0 + (*(s32*)(arg0 + 0x404) << 5);
     *(f32*)(e + 0x408) = arg1[0];
     *(f32*)(e + 0x40C) = arg1[1];
@@ -566,7 +566,7 @@ s32 fn_80196B4C(u8* arg0, const f32* arg1) {
 // sends the "update" event, advances the animation player at +0x10 by t (when it finishes it is
 // released and event 0x1BE90661 is sent; vtable +0x2C(0x28) runs either way) and handles the
 // pending-hide flag 8 of +0x64. Returns 0.
-s32 fn_8019B6CC(u8* arg0, f32 farg0) {
+s32 UIElement_Update(u8* arg0, f32 farg0) {
     if ((*(u32*)(arg0 + 0xB0) >> 27) & 0xF) {
         TriggerDoAction(arg0 + 0xB0, NULL, NULL);
     }

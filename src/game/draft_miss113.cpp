@@ -56,7 +56,7 @@ s32 fn_8015BA30(void* p);                                        // 0x8015BA30
 s32 fn_8018CA38(u8* sets, f32 dt);                            // 0x8018CA38
 void UIEngine_ShowCursor(void* sets, s32 a);                             // 0x8018DBB8
 s32 fn_80198A8C(void* set, void* widget);                       // 0x80198A8C
-BOOL fn_80198C34(void* set, void* w);                            // 0x80198C34
+BOOL ScreenSet_HasScreen(void* set, void* w);                            // 0x80198C34
 
 s32 fn_800ED944(u8* p, void* owner, f32 dt);                             // 0x800ED944 (lightning callback)
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                     // 0x801B55F4
@@ -288,7 +288,7 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set != 0) {
         void* w = ScreenSetFindWidget(set, kHashCancelRing);
-        if (w != 0 && fn_80198C34(set, w) != 0) on = 1;
+        if (w != 0 && ScreenSet_HasScreen(set, w) != 0) on = 1;
     }
     f32 t = *(f32*)(ctx + 0x160);
     if (t >= lbl_805FC630 && on != 0) {
@@ -313,7 +313,7 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
         void* cur = ScreenSetsCurrent(gScreenSets);
         if (cur != 0) {
             void* w = ScreenSetFindWidget(cur, kHashCancelRing);
-            if (w != 0 && fn_80198C34(cur, w) != 0) fn_80198A8C(cur, w);
+            if (w != 0 && ScreenSet_HasScreen(cur, w) != 0) fn_80198A8C(cur, w);
             *(s32*)(ctx + 0x15C) = 0;
             UIEngine_ShowCursor(gScreenSets, 1);
         }

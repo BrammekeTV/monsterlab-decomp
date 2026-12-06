@@ -20,7 +20,7 @@ void* ScreenSetsCurrent(void* sets);                               // 0x8018D1E4
 void* ScreenSetGetStrings(void* set);                              // 0x80198E20
 void* ScreenSetFindWidget(void* set, u32 hash);                    // 0x80198E34
 void* UIAnim_FindByName(void* set, u32 hash);                            // 0x80198F1C
-s32   fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);                   // 0x8019BBA4
+s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                   // 0x8019BBA4
 void  UIEngine_ShowCursor(void* sets, s32 a);                              // 0x8018DBB8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                         // 0x8012F408
 void  UpdateZoneEntities(s32 zone);                                // 0x800108B8
@@ -384,7 +384,7 @@ void fn_8002A31C(u8* self, u8* a, u8* b, u8* c, u8* d, f32 dt) {
         if (t <= lbl_805FCAA8) {
             void* set = ScreenSetsCurrent(gScreenSets);
             void* w = UIAnim_FindByName(set, 0x01CEB043u);
-            fn_8019BBA4(*(u8**)(self + 0x114), (u8*)w, 10);
+            UIElement_AttachAnimPlayer(*(u8**)(self + 0x114), (u8*)w, 10);
             *(s32*)(self + 0x18) = 8;
         }
         u8* el = *(u8**)(self + 0x114);

@@ -1,5 +1,5 @@
 // Decompiled from drafts: fn_80076D38, fn_8007B20C, fn_8007DDEC, fn_80086F84, fn_800943CC,
-// fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, fn_8019B2F4, AnimDefFindByHandle, fn_801F8628.
+// fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
 
@@ -523,7 +523,7 @@ s32 fn_801223C0(u8* self, s32 unused, u8** info) {
 
 // 0x8019B2F4
 // UI element base init: identity matrices/transforms, white colours, no handles, flags 0x20003.
-void fn_8019B2F4(u8* obj) {
+void UIElement_InitBase(u8* obj) {
     *(s32*)(obj + 0x0) = -1;
     *(s32*)(obj + 0x60) = -1;
     *(s32*)(obj + 0x64) = 0x20003;

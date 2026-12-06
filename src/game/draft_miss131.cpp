@@ -13,7 +13,7 @@ void* MemAllocDefault(u32 size);
 void* ScreenSetsCurrent(void* sets);
 void fn_8018D370(const char* fmt, ...);
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);
-void fn_8019B2F4(void* obj);
+void UIElement_InitBase(void* obj);
 u8* fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 void fn_801EBA20(void* list, void* item);
 s32 fn_801AB7E8(u8* a3);
@@ -133,7 +133,7 @@ u8* UIParticleEffect_Create(void) {
         return NULL;
     }
     *(void**)(p + 0x138) = lbl_803836EC;
-    fn_8019B2F4(p);
+    UIElement_InitBase(p);
     *(s32*)(p + 0x60) = 2;
     *(s32*)(p + 0x13C) = 3;
     *(s32*)(p + 0x140) = -1;

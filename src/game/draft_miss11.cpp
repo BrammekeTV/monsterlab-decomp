@@ -56,7 +56,7 @@ void   ZoneLog(void* loader, const char* fmt, ...);              // 0x801D7340
 void   fn_801384B0(u8* world, s32 slot, s32 a);                  // 0x801384B0
 s32    fn_80138250(u8* world, s32 slot);                         // 0x80138250
 void   fn_8013F45C(void* widget, s32 a);                         // 0x8013F45C
-BOOL   fn_80198C34(void* set, void* w);                          // 0x80198C34
+BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*    fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
 u8*    fn_801B8040(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
 void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
@@ -294,7 +294,7 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
         if (cur != NULL) {
             for (u32 i = 0; i < 6; i++) {
                 void* w = ScreenSetFindWidget(cur, lbl_80375D80[i]);
-                if (w != NULL && fn_80198C34(cur, w)) {
+                if (w != NULL && ScreenSet_HasScreen(cur, w)) {
                     watched = TRUE;
                     break;
                 }

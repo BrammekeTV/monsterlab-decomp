@@ -45,7 +45,7 @@ void* WorldFindLocator(void* world, u32 hash);
 s32 WorldGetPhase(u8* world);
 void fn_8018D2B8(const char* fmt, ...);               // 0x8018D2B8 (debug log)
 void fn_8018D370(const char* fmt, ...);               // 0x8018D370 (debug log)
-void fn_80199C30(void* obj);
+void UIScreen_StopLoopingSfx(void* obj);
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
 void fn_801ED788(f32* out, u8* a1);
 BOOL fn_801F56FC(s32 flags);
@@ -104,7 +104,7 @@ void UITopScreen_StopLoopingSfx(void) {
         }
     }
     if (screen != NULL) {
-        fn_80199C30(screen);
+        UIScreen_StopLoopingSfx(screen);
     }
 }
 

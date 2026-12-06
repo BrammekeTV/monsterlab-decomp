@@ -90,7 +90,7 @@ u8* fn_800E5684(u8* p);                     // 0x800E5684
 u8* fn_800E4D7C(u32 a0);                   // 0x800E4D7C
 u8* ObjRefDtor(u8* ref, s32 flags);        // 0x800D50D0
 void* ScreenSetsCurrent(void* sets);       // 0x8018D1E4
-void* fn_80198E68(void* set, u32 hash);    // 0x80198E68
+void* ScreenSet_FindScreen(void* set, u32 hash);    // 0x80198E68
 u8* SaveFindCountedJournalEntry(u8* save);                 // 0x8022E2F0
 u8* QuestLoadIcon(s32 a);                    // 0x8011ED38
 s32 fn_80109A0C(s32 id);                   // 0x80109A0C
@@ -179,7 +179,7 @@ void SpawnTableDropCoffin(u8* tbl, s32 idx) {
 void fn_800E6684(u8* arg0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
-    u8* el = (u8*)fn_80198E68(set, 0xC8E7B245u);
+    u8* el = (u8*)ScreenSet_FindScreen(set, 0xC8E7B245u);
     if (el == NULL) return;
     u8* sv = SaveFindCountedJournalEntry(lbl_805FBBE0);
     if (arg0[0x1C] != 0 && *(s32*)(arg0 + 0x8) != 0) {

@@ -33,10 +33,10 @@ void   fn_8018D2B8(const char* fmt, ...);                                    // 
 void   fn_8018D370(const char* fmt, ...);                                    // 0x8018D370 (debug log)
 u8*     fn_8019552C(u8* list, s32 index);                                     // 0x8019552C (leaf; returns a slot pointer)
 s32    fn_8019555C(u8* list);                                                // 0x8019555C (leaf; element count)
-s32    fn_80196678(void* gx, void* mat, f32 t);                              // 0x80196678
-s32    fn_80196B10(u8* a3);                                                  // 0x80196B10 (leaf)
-u8*    fn_80196B24(u8* obj);                                                 // 0x80196B24
-s32    fn_8019B6CC(u8* arg0, f32 farg0);                                     // 0x8019B6CC (UI element base update)
+s32    UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                              // 0x80196678
+s32    UIRenderModule_PopMatrix(u8* a3);                                                  // 0x80196B10 (leaf)
+u8*    UIRenderModule_TopMatrix(u8* obj);                                                 // 0x80196B24
+s32    UIElement_Update(u8* arg0, f32 farg0);                                     // 0x8019B6CC (UI element base update)
 s32    fn_801A6880(u8* arg0);                                                // 0x801A6880
 s32    fn_801A6D7C(u8* arg0, s32 mode);                                      // 0x801A6D7C
 s32    fn_801A72EC(u8* grid);                                                // 0x801A72EC
@@ -379,10 +379,10 @@ s32 fn_801A4994(u8* arg0, f32 dt) {
         fn_801A6D7C(arg0, 1);
         (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x18);
     }
-    fn_8019B6CC(arg0, dt);
+    UIElement_Update(arg0, dt);
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         // Local matrix (+0xF0, 12 floats) composed with the render object's top matrix into +0x1C0.
-        u8* a = fn_80196B24((u8*)lbl_805FB658);
+        u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
         if (a != NULL) {
             f32 a0 = *(f32*)(a + 0x0), a1 = *(f32*)(a + 0x4), a2 = *(f32*)(a + 0x8), a3 = *(f32*)(a + 0xC);
             f32 a4 = *(f32*)(a + 0x10), a5 = *(f32*)(a + 0x14), a6 = *(f32*)(a + 0x18), a7 = *(f32*)(a + 0x1C);
@@ -422,7 +422,7 @@ s32 fn_801A4994(u8* arg0, f32 dt) {
         (*(VFnInt*)(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x20);
         fn_801A6880(arg0);
     }
-    fn_80196678(lbl_805FB658, arg0 + 0xF0, 0.0f);   // the original passes a leftover f1 (unused by the callee)
+    UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, 0.0f);   // the original passes a leftover f1 (unused by the callee)
 
     // Fade timer: runs while >= 0 (-1 = idle), cosine ease from 1 to 0.
     f32 timer = *(f32*)(arg0 + 0x174);
@@ -455,7 +455,7 @@ s32 fn_801A4994(u8* arg0, f32 dt) {
         u8* s = *(u8**)(arg0 + 0x1B4);
         if (s != NULL) (*(VFnF32*)(*(u8**)(s + 0x138) + 0x18))(s, dt);
     }
-    fn_80196B10((u8*)lbl_805FB658);
+    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
     return 0;
 }
 

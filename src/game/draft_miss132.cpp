@@ -58,9 +58,9 @@ void  fn_8018D2B8(const char* fmt, ...);                              // 0x8018D
 void  fn_8018DEF4(void* sets);                                        // 0x8018DEF4
 s32   fn_80198290(u8* a3, s32 a4);                                    // 0x80198290
 s32   fn_8019829C(u8* a3, f32 f1);                                    // 0x8019829C
-s32   fn_80199618(void* obj);                                         // 0x80199618
-void  fn_8019A994(void* p);                                           // 0x8019A994
-void  fn_8019BFF8(void* obj, void* cb, void* arg);                    // 0x8019BFF8
+s32   UIScreen_OnPush(void* obj);                                         // 0x80199618
+void  UIActivationGrid_Reset(void* p);                                           // 0x8019A994
+void  UIWidgetWalkTree(void* obj, void* cb, void* arg);                    // 0x8019BFF8
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                 // 0x801AC184
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
 u8*   fn_801DA788(u8* a3, s32 i);                                     // 0x801DA788
@@ -640,12 +640,12 @@ s32 fn_801987BC(u8* arg0, u8* arg1) {
     }
     typedef void (*ActivateFn)(u8* self, s32 a);
     (*(ActivateFn*)(*(u8**)(arg1 + 0x138) + 0x2C))(arg1, 1);
-    fn_8019BFF8(arg1, (void*)fn_80199054, NULL);
+    UIWidgetWalkTree(arg1, (void*)fn_80199054, NULL);
     s32 cnt = *(s32*)(arg0 + 0x60);
     *(u8**)(arg0 + 0x40 + cnt * 4) = arg1;
     *(s32*)(arg0 + 0x60) = cnt + 1;
-    if (*(s32*)(arg1 + 0x144) != 0) fn_8019A994(*(void**)(arg1 + 0x144));
-    fn_80199618(arg1);
+    if (*(s32*)(arg1 + 0x144) != 0) UIActivationGrid_Reset(*(void**)(arg1 + 0x144));
+    UIScreen_OnPush(arg1);
     fn_80198290((u8*)lbl_805FB670, 2);
     fn_8019829C((u8*)lbl_805FB670, *(f32*)(arg1 + 0x148));
     fn_8018DEF4(gScreenSets);

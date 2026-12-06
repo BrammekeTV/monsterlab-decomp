@@ -386,7 +386,7 @@ void fn_80149828(u8* arg0, u32* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
 }
 
 // 0x80198014
-s32 fn_80198014(u8* arg0, u8* arg1, const char* arg2) {
+s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
     u8 handle[0x10];
     u8 state[0x10];
     char name[0x100];
@@ -446,7 +446,7 @@ s32 fn_80198014(u8* arg0, u8* arg1, const char* arg2) {
 }
 
 // 0x8019AA3C
-void fn_8019AA3C(u8* arg0, s32 arg1, s32 arg2) {
+void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
     s32 cur_y = *(s32*)(arg0 + 0x10);
     s32 old_x;
     u8* a3;

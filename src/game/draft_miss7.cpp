@@ -43,7 +43,7 @@ u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                       // 0x8015EC9C
 void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8
 void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370
 void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
+s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
 u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 void   fn_801D6780(void);                                        // 0x801D6780
@@ -225,7 +225,7 @@ void UIWidgetPlayAnimLoop(void* arg0, u32 arg1, s32 arg2) {
     if (anim == NULL) {
         fn_8018D370(lbl_80382AB4, arg1);
     }
-    fn_8019BBA4((u8*)arg0, (u8*)anim, (s32)(s8)arg2);
+    UIElement_AttachAnimPlayer((u8*)arg0, (u8*)anim, (s32)(s8)arg2);
 }
 
 // 0x8015DE38

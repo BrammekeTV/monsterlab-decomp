@@ -401,7 +401,7 @@ What it does:
   the same way for a band's draws and for its copy, so bands and copies meet without a seam at
   any scale. `--aspect` is also what `SCGetAspectRatio` reports. The game's own 16:9 mode
   (checked in the asm: `ViewCreate`, `CameraInit`, `fn_801FB10C`, the HOME menu) widens the 3D
-  views only: the 2D layer is always laid out for 640x480 (`fn_8019600C`, `gScreenWidth` is a
+  views only: the 2D layer is always laid out for 640x480 (`UIRenderModule_BeginFrame`, `gScreenWidth` is a
   constant) and the TV stretches it. The port narrows orthographic draws by 3/4 about the centre
   instead (`Draw`), except layers of the whole screen: draws that show a frame-buffer copy, and
   ones from edge to edge with no texture or a small one (fades, backdrops; a full-screen picture

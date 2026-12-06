@@ -40,7 +40,7 @@ void  FighterStatsGetChoice(u8* dst, u8* src);                              // 0
 void* TextureLoadShared(const char* name);                              // 0x80109330 (texture lookup by name)
 void  fn_8018D370(const char* fmt, ...);                          // 0x8018D370 (debug log)
 void* UIAnim_FindByName(void* set, u32 hash);                           // 0x80198F1C
-s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);               // 0x8019BBA4
+s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);               // 0x8019BBA4
 
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                  // 0x801B3310
@@ -154,7 +154,7 @@ s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1) {
             if (anim == NULL) {
                 fn_8018D370("UIElement : unable to find anim hash 0x%x descriptor ... \n", hash);
             }
-            fn_8019BBA4(arg0, (u8*)anim, 10);
+            UIElement_AttachAnimPlayer(arg0, (u8*)anim, 10);
             break;
         }
     }

@@ -9,20 +9,20 @@ typedef s32  (*VFnF32Ret)(void*, f32);
 extern "C" {
 s32 fn_801A8AFC(u8* p);                                 // 0x801A8AFC
 void    fn_8020A398(s32 handle);                                // 0x8020A398
-s32     fn_80199E80(void* p, f32 dt);                           // 0x80199E80
-s32     fn_80199DD4(void* obj);                                 // 0x80199DD4
-void    fn_8019BFF8(void* obj, void* cb, void* arg);            // 0x8019BFF8
+s32     UIActivationGrid_Update(void* p, f32 dt);                           // 0x80199E80
+s32     UIElement_PushActionCallback(void* obj);                                 // 0x80199DD4
+void    UIWidgetWalkTree(void* obj, void* cb, void* arg);            // 0x8019BFF8
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                     // 0x8019BD18
 void*   UIAssetMgr_Load(void* obj, s32 kind, char* name, u32 arg);  // 0x8019B088
 void*   UIHashTree_Find(void* table, u32 hash);                     // 0x8018E8D8
 void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8
 u32     StringHash(const char* s);                              // 0x801EB704
 void    operator_delete(void* p);                               // 0x801D426C
-s32 fn_80196678(void* gx, void* mat, f32 t);                  // 0x80196678 (f1 passed through)
-s32 fn_80196B4C(u8* arg0, const f32* arg1);                  // 0x80196B4C (f1 passed through)
+s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                  // 0x80196678 (f1 passed through)
+s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1);                  // 0x80196B4C (f1 passed through)
 void    fn_80199534(u8* a3);                                    // 0x80199534 (leaf)
-s32     fn_80196B10(u8* a3);                                    // 0x80196B10 (leaf)
-s32     fn_80196C88(u8* a3);                                    // 0x80196C88 (leaf)
+s32     UIRenderModule_PopMatrix(u8* a3);                                    // 0x80196B10 (leaf)
+s32     UIRenderModule_PopColor(u8* a3);                                    // 0x80196C88 (leaf)
 s32     fn_8019555C(u8* a3);                                    // 0x8019555C (leaf)
 u8*      fn_8019552C(u8* a3, s32 a4);                            // 0x8019552C (leaf)
 char*   fn_801D8ADC(char* s);                                   // 0x801D8ADC (path name tail)
@@ -94,34 +94,34 @@ void* fn_801994A0(void* obj, s32 del) {
 
 // 0x801994E0
 // Object setup callback (used when walking a table): installs the second vtable at +0x138 and
-// runs fn_80199534 through fn_8019BFF8. Returns -2 for NULL, else 0.
-s32 fn_801994E0(void* a, void* obj) {
+// runs fn_80199534 through UIWidgetWalkTree. Returns -2 for NULL, else 0.
+s32 UIScreen_FixupCallback(void* a, void* obj) {
     (void)a;
     if (obj == NULL) {
         return -2;
     }
     *(void**)((u8*)obj + 0x138) = lbl_80382778;
-    fn_8019BFF8(obj, (void*)fn_80199534, NULL);
+    UIWidgetWalkTree(obj, (void*)fn_80199534, NULL);
     return 0;
 }
 
 // 0x80199618
-// Clears gScreenSets+0x6C, registers fn_80199DD4 through fn_8019BFF8, calls the slot 0x18
+// Clears gScreenSets+0x6C, registers UIElement_PushActionCallback through UIWidgetWalkTree, calls the slot 0x18
 // virtual of the second vtable with lbl_805FF930, then sets gScreenSets+0x6C to 1. Returns 0.
-s32 fn_80199618(void* obj) {
+s32 UIScreen_OnPush(void* obj) {
     *(s32*)((u8*)gScreenSets + 0x6C) = 0;
-    fn_8019BFF8(obj, (void*)fn_80199DD4, NULL);
+    UIWidgetWalkTree(obj, (void*)UIElement_PushActionCallback, NULL);
     (*(VFnF32*)(*(u8**)((u8*)obj + 0x138) + 0x18))(obj, lbl_805FF930);
     *(s32*)((u8*)gScreenSets + 0x6C) = 1;
     return 0;
 }
 
 // 0x80199ABC
-// Runs fn_80199E80 on the pointer stored at +0x144 when it is set (dt passed through in f1). Returns 0.
-s32 fn_80199ABC(void* obj, f32 dt) {
+// Runs UIActivationGrid_Update on the pointer stored at +0x144 when it is set (dt passed through in f1). Returns 0.
+s32 UIScreen_UpdateGrid(void* obj, f32 dt) {
     void* p = *(void**)((u8*)obj + 0x144);
     if (p != NULL) {
-        fn_80199E80(p, dt);
+        UIActivationGrid_Update(p, dt);
     }
     return 0;
 }
@@ -142,15 +142,15 @@ void* UIWidgetFindChild(void* widget, u32 hash) {
 }
 
 // 0x80199B38
-// Plays the animation with hash anim on the widget, through fn_8019BFF8 and UIElement_PlayUIAnimByHash.
+// Plays the animation with hash anim on the widget, through UIWidgetWalkTree and UIElement_PlayUIAnimByHash.
 void UIWidgetPlayAnim(void* w, u32 anim) {
     u32 ev = anim;
-    fn_8019BFF8(w, (void*)UIElement_PlayUIAnimByHash, &ev);
+    UIWidgetWalkTree(w, (void*)UIElement_PlayUIAnimByHash, &ev);
 }
 
 // 0x80199C30
 // Releases the handle stored at +0x14C (if any) through fn_8020A398 and clears it to -1.
-void fn_80199C30(void* obj) {
+void UIScreen_StopLoopingSfx(void* obj) {
     u8* o = (u8*)obj;
     s32 handle = *(s32*)(o + 0x14C);
     if (handle != -1) {
@@ -160,26 +160,26 @@ void fn_80199C30(void* obj) {
 }
 
 // 0x80199C74
-// Calls the slot 0x18 virtual of the second vtable with the float at t, then runs fn_80196678 and
-// fn_80196B4C on the global object with the object's +0xF0 and +0x80 sub-blocks. Returns the
+// Calls the slot 0x18 virtual of the second vtable with the float at t, then runs UIRenderModule_PushMatrix and
+// UIRenderModule_PushColor on the global object with the object's +0xF0 and +0x80 sub-blocks. Returns the
 // virtual's result, or -2 for NULL.
-s32 fn_80199C74(void* obj, f32* t) {
+s32 UIElement_UpdateCallback(void* obj, f32* t) {
     f32 v = *t;
     if (obj == NULL) {
         return -2;
     }
     u8* o = (u8*)obj;
     s32 r = (*(VFnF32Ret*)(*(u8**)(o + 0x138) + 0x18))(obj, v);
-    fn_80196678(lbl_805FB658, o + 0xF0, v);
-    fn_80196B4C((u8*)lbl_805FB658, (const f32*)(o + 0x80));
+    UIRenderModule_PushMatrix(lbl_805FB658, o + 0xF0, v);
+    UIRenderModule_PushColor((u8*)lbl_805FB658, (const f32*)(o + 0x80));
     return r;
 }
 
 // 0x80199DA4
-// Runs fn_80196B10 and fn_80196C88 on the global object. Returns 0.
-s32 fn_80199DA4(void) {
-    fn_80196B10((u8*)lbl_805FB658);
-    fn_80196C88((u8*)lbl_805FB658);
+// Runs UIRenderModule_PopMatrix and UIRenderModule_PopColor on the global object. Returns 0.
+s32 UIElement_UpdatePostCallback(void) {
+    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+    UIRenderModule_PopColor((u8*)lbl_805FB658);
     return 0;
 }
 
@@ -196,7 +196,7 @@ void* fn_80199E40(void* obj, s32 del) {
 // Resets the record: when the count at +0x8 is nonzero the zero-numerator quotient and remainder
 // at +0xC and +0x10 are stored as 0; then +0x14 and +0x18 become -1 and the flag bits 3..4
 // (value 0x18) of the word at +0 are cleared.
-void fn_8019A994(void* p) {
+void UIActivationGrid_Reset(void* p) {
     u8* o = (u8*)p;
     s32 n = *(s32*)(o + 0x8);
     if (n != 0) {
@@ -241,7 +241,7 @@ u32 UISoundList_GetSoundByIndex(void* obj, s32 index) {
 // 0x8019AF88
 // Looks up the child named name (hashed) in the table at obj+0x20. When it is missing, creates it
 // through UIAssetMgr_Load (kind 2). Returns the entry at +0xCC.
-void* fn_8019AF88(void* obj, char* name, u32 arg) {
+void* UIAssetMgr_GetTexture(void* obj, char* name, u32 arg) {
     u32 hash = StringHash(fn_801D8ADC(name));
     void* found = UIHashTree_Find(*(void**)((u8*)obj + 0x20), hash);
     if (found != NULL) {
@@ -252,8 +252,8 @@ void* fn_8019AF88(void* obj, char* name, u32 arg) {
 }
 
 // 0x8019B008
-// Same as fn_8019AF88 but on the table at obj+0x28 and with kind 4 when it has to create the entry.
-void* fn_8019B008(void* obj, char* name, u32 arg) {
+// Same as UIAssetMgr_GetTexture but on the table at obj+0x28 and with kind 4 when it has to create the entry.
+void* UIAssetMgr_GetModel(void* obj, char* name, u32 arg) {
     u32 hash = StringHash(fn_801D8ADC(name));
     void* found = UIHashTree_Find(*(void**)((u8*)obj + 0x28), hash);
     if (found != NULL) {

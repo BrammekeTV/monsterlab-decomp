@@ -80,7 +80,7 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
 }
 
 // 0x80199DD4
-s32 fn_80199DD4(void* obj) {
+s32 UIElement_PushActionCallback(void* obj) {
     u32 w;
     u32 sp;
 
@@ -97,7 +97,7 @@ s32 fn_80199DD4(void* obj) {
 }
 
 // 0x8019A9EC
-void fn_8019A9EC(u8* arg0, s32 arg1) {
+void UIActivationGrid_SetIndex(u8* arg0, s32 arg1) {
     s32 d = *(s32*)(arg0 + 0x8);
     if (d != 0) {
         *(s32*)(arg0 + 0xC) = arg1 / d;
@@ -108,7 +108,7 @@ void fn_8019A9EC(u8* arg0, s32 arg1) {
 // 0x8019AC78
 // Returns the first word of the list entry whose key equals arg1 (or the entry after it, wrapping),
 // or the entry at index 0 when arg1 is NULL. Returns NULL and logs the name if not found.
-void* fn_8019AC78(u8* arg0, u8* arg1) {
+void* UITextureList_NextEntry(u8* arg0, u8* arg1) {
     u8* list = *(u8**)(arg0 + 0x4);
     u8* ent = NULL;
 
@@ -152,14 +152,14 @@ s32 UISoundList_FindSound(u8* arg0, u32 arg1) {
 }
 
 // 0x8019B7D8
-s32 fn_8019B7D8(u8* arg0) {
+s32 UIElement_ApplyBlendMode(u8* arg0) {
     UIRenderModule_SetBlendMode((u8*)lbl_805FB658, *(s32*)(arg0 + 0x58));
     return 0;
 }
 
 // 0x8019B808
 // Multiplies the scale of each node in the chain at arg1+0x128 into the vector arg0 (starting at 1,1,1).
-void fn_8019B808(u8* arg0, u8* arg1) {
+void UIElement_GetParentScale(u8* arg0, u8* arg1) {
     u8* node;
 
     *(f32*)(arg0 + 0x8) = lbl_805FF944;

@@ -157,7 +157,7 @@ void BadgesBook_Update(u8* arg0) {
 // 0x8019957C
 // Shuts the object down: calls virtual slot 0x14 (through the sub-object at +0x138) on each child in the
 // list at +0x140 (count at +0x13C), releases the handle at +0x14C, then calls fn_8018D4CC on the object.
-s32 fn_8019957C(u8* arg0) {
+s32 UIScreen_Shutdown(u8* arg0) {
     s32 i;
 
     for (i = 0; i < *(s32*)(arg0 + 0x13C); i++) {

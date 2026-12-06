@@ -20,10 +20,10 @@ extern u8 gScriptSigs[];          // script signature table, 0x34 bytes per entr
 extern "C" {
 void   BufferFree(void* p);
 void*  MemAllocDefault(u32 size);
-s32    fn_8019600C(void* gx);                         // 0x8019600C
-s32 fn_801960E4(void* gx);                         // 0x801960E4, result unused by caller
-s32 fn_801985BC(u8* set, s32 pass);              // 0x801985BC, result unused by caller
-void   fn_8019BFF8(void* obj, void* cb, void* arg);   // 0x8019BFF8
+s32    UIRenderModule_BeginFrame(void* gx);                         // 0x8019600C
+s32 UIRenderModule_EndFrame(void* gx);                         // 0x801960E4, result unused by caller
+s32 ScreenSet_Draw(u8* set, s32 pass);              // 0x801985BC, result unused by caller
+void   UIWidgetWalkTree(void* obj, void* cb, void* arg);   // 0x8019BFF8
 s32    fn_8018CD34(void* obj);                        // 0x8018CD34, draw callback
 u32    fn_80143974(s32 seed, void* data, u32 len);    // 0x80143974, checksum
 s32    fn_80265F80(u8* h, void* buf, u32 n);          // 0x80265F80
@@ -118,15 +118,15 @@ void SavedGameMCReceivedCallback(u8* a0) {
 
 // 0x8018CD70
 // Draws the screen sets for one pass. Pass 2 also runs the object's draw slot 0x1C and the
-// fn_8019BFF8 callback, then finishes with two GX pipe command pairs.
+// UIWidgetWalkTree callback, then finishes with two GX pipe command pairs.
 // Returns -1 when there is nothing to draw, else 0.
 s32 ScreenSetsDraw(void* sets, s32 pass) {
     u8* s = (u8*)sets;
     if (gScreenSets == NULL) return -1;
     if (*(s32*)(s + 0x84) == 0) return -1;
-    fn_8019600C(lbl_805FB658);
-    fn_801960E4(lbl_805FB658);
-    fn_801985BC(*(u8**)(s + 0x84), pass);
+    UIRenderModule_BeginFrame(lbl_805FB658);
+    UIRenderModule_EndFrame(lbl_805FB658);
+    ScreenSet_Draw(*(u8**)(s + 0x84), pass);
     if (pass == 2) {
         u8* obj = *(u8**)(s + 0x7C);
         if (obj != NULL && (*(s32*)(obj + 0x64) & 2)) {
@@ -134,7 +134,7 @@ s32 ScreenSetsDraw(void* sets, s32 pass) {
             s32 (*slot)(void*) = (s32 (*)(void*))(*(void**)(sub + 0x1C));
             slot(obj);
             obj = *(u8**)(s + 0x7C);
-            if (*(s32*)(obj + 0x60) == 0) fn_8019BFF8(obj, (void*)fn_8018CD34, NULL);
+            if (*(s32*)(obj + 0x60) == 0) UIWidgetWalkTree(obj, (void*)fn_8018CD34, NULL);
         }
     }
     GXWGFifo._u8 = 0x61;

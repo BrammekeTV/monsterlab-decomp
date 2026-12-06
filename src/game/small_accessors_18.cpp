@@ -196,7 +196,7 @@ extern "C" u32 fn_8018DEE0(u8* a3) {
 }
 
 // 0x8019A9D4
-extern "C" u32 fn_8019A9D4(u8* a3) {
+extern "C" u32 UIActivationGrid_GetIndex(u8* a3) {
     u32 size = *(u32*)(a3 + 0xC);
     u32 stride = *(u32*)(a3 + 0x8);
     return *(u32*)(a3 + 0x10) + size * stride;

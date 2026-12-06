@@ -30,9 +30,9 @@ void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (
 void  fn_8014210C(void);                                         // 0x8014210C
 BOOL  fn_80142358(void);                                         // 0x80142358
 void  fn_8018DEF4(void* sets);                                   // 0x8018DEF4
-BOOL  fn_80198C34(void* set, void* w);                           // 0x80198C34
-void  fn_80199C30(void* obj);                                    // 0x80199C30
-void  fn_8019BFF8(void* obj, void* cb, void* arg);               // 0x8019BFF8
+BOOL  ScreenSet_HasScreen(void* set, void* w);                           // 0x80198C34
+void  UIScreen_StopLoopingSfx(void* obj);                                    // 0x80199C30
+void  UIWidgetWalkTree(void* obj, void* cb, void* arg);               // 0x8019BFF8
 s32   fn_80199094(void* obj);                                    // 0x80199094
 s32   fn_80199100(void* obj);                                    // 0x80199100
 
@@ -249,9 +249,9 @@ void* PartTextGetString(u8* out, s32 idx, u8* end) {
 s32 fn_80198A8C(u8* arg0, u8* arg1) {
     fn_8018DEF4(gScreenSets);
     *(s32*)((u8*)gScreenSets + 0x74) = 0;
-    fn_8019BFF8(arg1, (void*)fn_80199094, NULL);
-    fn_8019BFF8(arg1, (void*)fn_80199100, NULL);
-    fn_80199C30(arg1);
+    UIWidgetWalkTree(arg1, (void*)fn_80199094, NULL);
+    UIWidgetWalkTree(arg1, (void*)fn_80199100, NULL);
+    UIScreen_StopLoopingSfx(arg1);
 
     s32 count = *(s32*)(arg0 + 0x60);
     s32 i = 0;
@@ -343,7 +343,7 @@ void LoadLevel(u32 a0) {
         void* set = ScreenSetsCurrent(gScreenSets);
         if (set != NULL) {
             void* w = ScreenSetFindWidget(set, 0xBEF77BAEu);
-            if (fn_80198C34(set, w) != 0) fn_80198A8C((u8*)set, (u8*)w);
+            if (ScreenSet_HasScreen(set, w) != 0) fn_80198A8C((u8*)set, (u8*)w);
         }
         fn_8000B7A8(lbl_803C4298, level, 0);
     }

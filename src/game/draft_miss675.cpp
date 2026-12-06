@@ -21,13 +21,13 @@ void*  PartTextGetString(u8* out, s32 idx, u8* end);                            
 u8*    IngredientLoadInventoryIcon(s32 idx);                                                // 0x801189C4
 u8*    SecondaryIngredientLoadInventoryIcon(s32 idx);                                                // 0x80118B1C
 s32    fn_80109A0C(s32 id);                                                 // 0x80109A0C
-s32    fn_8019B6CC(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
+s32    UIElement_Update(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
 s32    UIText_SubstituteText(void* el);                                               // 0x8019EB94
 s32    fn_8019F5A8(void* el);                                               // 0x8019F5A8
 void   fn_8019E27C(void* el);                                               // 0x8019E27C
 void   fn_8019E838(u8* el, f32 dt);                                         // 0x8019E838
-u8*    fn_80196B24(u8* obj);                                                // 0x80196B24 (top of the transform stack)
-u8*    fn_80196C9C(void* p);                                                // 0x80196C9C (current tint record)
+u8*    UIRenderModule_TopMatrix(u8* obj);                                                // 0x80196B24 (top of the transform stack)
+u8*    UIRenderModule_TopColor(void* p);                                                // 0x80196C9C (current tint record)
 s32    fn_801A1238(u8* obj, f32* colors);                                   // 0x801A1238 (4 vertex colours)
 void   fn_801F76D4(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
 void*  MemAllocDefault(u32 size);                                           // 0x801D4650
@@ -423,7 +423,7 @@ void RecipesBook_Open(u8* p) {
 // the element matrix and the render stack top when flag 0x10 is set, then runs the layout steps.
 s32 fn_8019CF58(u8* p, f32 dt) {
     gStringTable2 = *(void**)(p + 0x13C);
-    fn_8019B6CC(p, dt);
+    UIElement_Update(p, dt);
     if (*(u8*)(p + 0x1F0) == 0) {
         s32 id = *(s32*)(p + 0x16C);
         if (id != -1) {
@@ -449,7 +449,7 @@ s32 fn_8019CF58(u8* p, f32 dt) {
         fn_8019F5A8(p);
     }
     if ((*(u32*)(p + 0x64) & 0x10) != 0) {
-        u8* m = fn_80196B24((u8*)lbl_805FB658);
+        u8* m = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
         if (m != NULL) {
             ComposeMatrix(m, p, p + 0x17C);
         } else {
@@ -486,9 +486,9 @@ static s32 ClampByteCh(s32 v) {
 // record, converts it to four identical RGBA vertex colours and hands them to fn_801A1238; when
 // flag 0x10 is set, rebuilds the 3x4 matrix at +0x240 like fn_8019CF58. Returns 0.
 s32 fn_801A05E4(u8* p, f32 dt) {
-    fn_8019B6CC(p, dt);
+    UIElement_Update(p, dt);
     if ((*(u32*)(p + 0x64) & 0x20) != 0) {
-        u8* tint = fn_80196C9C(lbl_805FB658);
+        u8* tint = UIRenderModule_TopColor(lbl_805FB658);
         if (tint != NULL) {
             f32 r = *(f32*)(p + 0x80) * *(f32*)(tint + 0x0);
             f32 g = *(f32*)(p + 0x84) * *(f32*)(tint + 0x4);
@@ -523,7 +523,7 @@ s32 fn_801A05E4(u8* p, f32 dt) {
         (*(UIVirtFn*)(*(u8**)(p + 0x138) + 0x30))(p, 0x20);
     }
     if ((*(u32*)(p + 0x64) & 0x10) != 0) {
-        u8* m = fn_80196B24((u8*)lbl_805FB658);
+        u8* m = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
         if (m != NULL) {
             ComposeMatrix(m, p, p + 0x240);
         } else {

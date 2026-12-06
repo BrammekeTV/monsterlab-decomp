@@ -30,11 +30,11 @@ s32 fn_801098DC(void* h);                                    // 0x801098DC
 s32 fn_80109A0C(void* h);                                    // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
-s32 fn_80196678(void* gx, void* mat, f32 t);                 // 0x80196678
-s32 fn_80196B4C(u8* arg0, const f32* arg1);                  // 0x80196B4C
-s32 fn_80196B10(u8* a3);                                     // 0x80196B10
-s32 fn_80196C88(u8* a3);                                     // 0x80196C88
-s32 fn_8019B6CC(u8* arg0, f32 t);                            // 0x8019B6CC
+s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                 // 0x80196678
+s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1);                  // 0x80196B4C
+s32 UIRenderModule_PopMatrix(u8* a3);                                     // 0x80196B10
+s32 UIRenderModule_PopColor(u8* a3);                                     // 0x80196C88
+s32 UIElement_Update(u8* arg0, f32 t);                            // 0x8019B6CC
 void* fn_801D40E0(s32 n);                                    // 0x801D40E0
 void* fn_80209814(void* v);                                  // 0x80209814
 void fn_8020A398(s32 handle);                                // 0x8020A398
@@ -438,7 +438,7 @@ s32 fn_80138FB8(u8* arg0, u8* arg1) {
 // 0x8019B4E8
 // Copies the 16 float fields at +0x14..+0x50 to +0x68..+0xA4, then calls the slot functions
 // selected by the flags at +0x54 (bit 2 and bit 1) and one more with 0x28.
-s32 fn_8019B4E8(u8* arg0) {
+s32 UIElement_RestoreDefaults(u8* arg0) {
     s32 off;
     s32 flags;
 
@@ -461,7 +461,7 @@ s32 fn_8019B4E8(u8* arg0) {
 }
 
 // 0x801A9CE0
-// If flag bit 0 is set: optionally resets via fn_801A9F5C, computes the fade from fn_8019B6CC,
+// If flag bit 0 is set: optionally resets via fn_801A9F5C, computes the fade from UIElement_Update,
 // applies bits 0x10 / 0x20 to the child list at +0x120, and returns 0.
 s32 fn_801A9CE0(u8* arg0, f32 farg0, f32 farg1) {
     s32 mask = 0;
@@ -474,8 +474,8 @@ s32 fn_801A9CE0(u8* arg0, f32 farg0, f32 farg1) {
     if (farg1 >= lbl_805FFA74) {
         fn_801A9F5C(arg0, farg1);
     }
-    fn_8019B6CC(arg0, farg0);
-    t = 0.0f; // original passes f1 left over from fn_8019B6CC (not a defined value)
+    UIElement_Update(arg0, farg0);
+    t = 0.0f; // original passes f1 left over from UIElement_Update (not a defined value)
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         mask |= 0x10;
         t = ((SlotF32S32)SlotAt(arg0, 0x30))(arg0, 0x10);
@@ -485,16 +485,16 @@ s32 fn_801A9CE0(u8* arg0, f32 farg0, f32 farg1) {
         t = ((SlotF32S32)SlotAt(arg0, 0x30))(arg0, 0x20);
     }
     if (mask != 0) {
-        fn_80196678(lbl_805FB658, arg0 + 0xF0, t);
-        fn_80196B4C((u8*)lbl_805FB658, (const f32*)(arg0 + 0x80));
+        UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, t);
+        UIRenderModule_PushColor((u8*)lbl_805FB658, (const f32*)(arg0 + 0x80));
         c = *(u8**)(arg0 + 0x120);
         while (c != NULL) {
             ((SlotVoidS32)SlotAt(c, 0x2C))(c, mask);
             ((SlotVoidF32)SlotAt(c, 0x18))(c, farg0);
             c = *(u8**)(c + 0x124);
         }
-        fn_80196C88((u8*)lbl_805FB658);
-        fn_80196B10((u8*)lbl_805FB658);
+        UIRenderModule_PopColor((u8*)lbl_805FB658);
+        UIRenderModule_PopMatrix((u8*)lbl_805FB658);
     }
     return 0;
 }

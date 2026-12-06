@@ -44,7 +44,7 @@ void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-s32 fn_8019BBA4(void* el, void* aux, s32 n);                    // 0x8019BBA4
+s32 UIElement_AttachAnimPlayer(void* el, void* aux, s32 n);                    // 0x8019BBA4
 void* fn_80209814(void* v);                                     // 0x80209814
 void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
@@ -338,7 +338,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     const char* text = lbl_805F8200;
     if (strs != NULL && *(u32*)((u8*)gStringTable + 0xC) > strIdx) text = *(const char**)(strs + strIdx * 4);
     UISetText(el, text, 0);
-    fn_8019BBA4(el, aux, 0xA);
+    UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (lbl_805FBBAC == NULL) {
         void* v = fn_801D40E0(1);
         if (v != NULL) v = fn_80209814(v);

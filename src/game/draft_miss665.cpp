@@ -4,9 +4,9 @@
 #include "types.h"
 
 extern "C" {
-s32   fn_8019B6CC(u8* obj, f32 dt);                      // 0x8019B6CC (UI element base update)
-u8*   fn_80196B24(u8* obj);                              // 0x80196B24 (top of the transform stack)
-u8*   fn_80196C9C(void* p);                              // 0x80196C9C (current tint record)
+s32   UIElement_Update(u8* obj, f32 dt);                      // 0x8019B6CC (UI element base update)
+u8*   UIRenderModule_TopMatrix(u8* obj);                              // 0x80196B24 (top of the transform stack)
+u8*   UIRenderModule_TopColor(void* p);                              // 0x80196C9C (current tint record)
 
 extern void* lbl_805FB658;  // 0x805FB658 (global render object)
 extern f32 lbl_805FFAB8;    // 0x805FFAB8 (0.0)
@@ -29,8 +29,8 @@ extern "C" {
 // into +0x148 and pushes both results to the child record behind +0x140.
 s32 fn_801A2764(u8* obj, f32 dt) {
     typedef void (*Fn)(u8*, s32);
-    fn_8019B6CC(obj, dt);
-    u8* tint = fn_80196C9C(lbl_805FB658);
+    UIElement_Update(obj, dt);
+    u8* tint = UIRenderModule_TopColor(lbl_805FB658);
     if (tint != NULL) {
         *(f32*)(obj + 0x178) = *(f32*)(obj + 0x80) * *(f32*)(tint + 0x0);
         *(f32*)(obj + 0x17c) = *(f32*)(obj + 0x84) * *(f32*)(tint + 0x4);
@@ -57,7 +57,7 @@ s32 fn_801A2764(u8* obj, f32 dt) {
             *(f32*)(rec + 0x48) = c3;
         }
     }
-    u8* a = fn_80196B24((u8*)lbl_805FB658);
+    u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
     f32 m[12];
     if (a != NULL) {
         f32 A0 = *(f32*)(a + 0x0),  A1 = *(f32*)(a + 0x4),  A2 = *(f32*)(a + 0x8),  A3 = *(f32*)(a + 0xc);

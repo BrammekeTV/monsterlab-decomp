@@ -35,7 +35,7 @@ void  WorldSendEvent(void* world, s32 id, int a, int b, int c);         // 0x800
 void* ScreenSetsCurrent(void* sets);                                    // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                         // 0x80198E34
 void* ScreenSetFindElement(void* set, u32 hash);                        // 0x80198F18
-BOOL  fn_80198C34(void* set, void* w);                                  // 0x80198C34
+BOOL  ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
 void  UISetText(void* el, const char* text, s32 a);                     // 0x8019EFC8
 BOOL  fn_800E6BD4(void);                                                // 0x800E6BD4
 void* fn_800E60BC(void);                                                // 0x800E60BC
@@ -209,7 +209,7 @@ void GameUpdateCountdownTimer(u8* p, f32 dt) {
     void* set = ScreenSetsCurrent(gScreenSets);
     u8* el = NULL;
     s32 show = 0;
-    if (set != NULL && fn_80198C34(set, ScreenSetFindWidget(set, kHashExplorationScreen)) &&
+    if (set != NULL && ScreenSet_HasScreen(set, ScreenSetFindWidget(set, kHashExplorationScreen)) &&
         *(u8*)(p + 0x208) != 0) {
         UIElement_SetVisibleFlag(kHashTimerGroup, 1);
         el = (u8*)ScreenSetFindElement(set, 0x52B01273u);
@@ -223,7 +223,7 @@ void GameUpdateCountdownTimer(u8* p, f32 dt) {
         *(u8*)(p + 0x208) = 0;
         *(f32*)(p + 0x200) = -1.0f;
         void* set2 = ScreenSetsCurrent(gScreenSets);
-        if (set2 != NULL && fn_80198C34(set2, ScreenSetFindWidget(set2, kHashExplorationScreen)))
+        if (set2 != NULL && ScreenSet_HasScreen(set2, ScreenSetFindWidget(set2, kHashExplorationScreen)))
             UIElement_SetVisibleFlag(kHashTimerGroup, 0);
         return;
     }

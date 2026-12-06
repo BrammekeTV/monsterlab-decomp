@@ -675,9 +675,9 @@ static void InputStepConvert(SirReloc* r, u8* step, u32 size) {
 // data and palette stay in GX layout for the port's GX layer.
 static const SirField kTextureFields[] = {
     { 0x00, SIR_U32, 1 },    // data: 0x54
-    { 0x04, SIR_U16, 4 },    // code: fn_801FCA38 (+4, +6), fn_80195A58 (+8, +0xA)
+    { 0x04, SIR_U16, 4 },    // code: fn_801FCA38 (+4, +6), UIRenderModule_DrawQuad (+8, +0xA)
     { 0x18, SIR_U32, 1 },    // data: size of the pixel data
-    { 0x1C, SIR_PTR, 2 },    // code: fn_80195A58 (pixel data, palette)
+    { 0x1C, SIR_PTR, 2 },    // code: UIRenderModule_DrawQuad (pixel data, palette)
     { 0x24, SIR_U32, 1 },    // data
     { 0x28, SIR_PTR, 3 },    // data: next, prev, list
 };
@@ -753,10 +753,10 @@ static const SirField kUiRootFields[] = {
     { 0x10, SIR_U32, 1 },     // code: fn_801A0200 and fn_801A270C read a pointer here; the file has the fill word
     { 0x14, SIR_PTR, UI_ROOT_FONTS },   // code: ScreenSetsInit, fn_8018C9DC (font n is root[0x14 + (n - 1) * 4])
     { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and fn_801A9174 read (+0x20..+0x68)
-    { 0x6C, SIR_U32, 5 },     // code: fn_8019CF58 (+0x6C), fn_80198438 (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
+    { 0x6C, SIR_U32, 5 },     // code: fn_8019CF58 (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
     // 0x80: u8 (ScreenSetsActivate, fn_8018CA38)
     { 0x84, SIR_U32, 4 },     // code: ScreenSetsCurrent (+0x84), fn_8018CF1C (+0x84..+0x90), UiInit clears them
-    // 0x94: u8 (fn_80199684)
+    // 0x94: u8 (UIScreen_Update)
 };
 
 // Font: the root's three objects. Only +0xCC is read (fn_8018C9DC, ScreenSetsInit); the name at
@@ -767,8 +767,8 @@ static const SirField kUiFontFields[] = {
 
 // Font object (what +0xCC points at; also the object of slot 0xDB4). The kind word picks the
 // class: ScreenSetsInit stores the vtable for it at +0x00, so the address the file has there is
-// not used. Kind 1 (fn_801970D4, 0x128 bytes): font data at +0x08 (fn_80197D98, fn_80197EC4),
-// page textures from +0x24 and their number at +0x124 (fn_80197118, fn_80198014). Kind 0
+// not used. Kind 1 (UIRfFont_Init, 0x128 bytes): font data at +0x08 (UIRfFont_Measure, fn_80197EC4),
+// page textures from +0x24 and their number at +0x124 (UIRfFont_Delete, UIRfFont_LoadAlbum). Kind 0
 // (fn_80196E98, 0xC bytes): a pointer at +0x08.
 static const SirField kUiFontObjFields[] = {
     { 0x00, SIR_U32, 2 },     // build-time vtable address; code: kind
@@ -787,15 +787,15 @@ static const SirField kUiFontListFields[] = {
 // Object of slot 0xDB8 (lbl_805FB658). +0x00 (1) and the texture pointer at +0x0C have no reader.
 static const SirField kUiDrawFields[] = {
     { 0x04, SIR_U32, 1 },     // code: UiInit stores gCamera here at boot (the file has a build-time address)
-    { 0x08, SIR_PTR, 1 },     // code: fn_8019578C
-    { 0x40, SIR_U32, 1 },     // code: fn_80196678, fn_80196B10, fn_80196B24
-    { 0x404, SIR_U32, 1 },    // code: fn_80196B4C, fn_80196C88, fn_80196C9C
+    { 0x08, SIR_PTR, 1 },     // code: UIRenderModule_DrawString
+    { 0x40, SIR_U32, 1 },     // code: UIRenderModule_PushMatrix, UIRenderModule_PopMatrix, UIRenderModule_TopMatrix
+    { 0x404, SIR_U32, 1 },    // code: UIRenderModule_PushColor, UIRenderModule_PopColor, UIRenderModule_TopColor
 };
 
 // Object of slot 0xDBC (lbl_805FB670). +0x00 (1) has no reader.
 static const SirField kUiPadFields[] = {
-    { 0x04, SIR_U32, 5 },     // code: fn_80198350 (+0x04), fn_801982A8 (+0x08..+0x10), fn_801982E4 (+0x14)
-    { 0x18, SIR_F32, 2 },     // code: fn_801981FC
+    { 0x04, SIR_U32, 5 },     // code: UIInput_StickToDirection (+0x04), UIInput_Pressed (+0x08..+0x10), UIInput_Repeated (+0x14)
+    { 0x18, SIR_F32, 2 },     // code: UIInput_Update
 };
 
 // NULL or a pointer into the image.
@@ -2499,7 +2499,7 @@ static const SirField kZoneEffectFields[] = {
 // fn_80135BC0 hands the slot's +0x100 to fn_80199024, which walks the binary tree behind the
 // table at +0x28 (fn_8018E2F4: table +0 is the root, +4 and +8 the nodes with the lowest and the
 // highest key, which fn_8018E808 compares a searched key with; a node is {+0x00 key, +0x04 widget,
-// +0x0C left, +0x10 right}) and for each node's widget its children (fn_8019BFF8: first child at
+// +0x0C left, +0x10 right}) and for each node's widget its children (UIWidgetWalkTree: first child at
 // +0x120, next sibling at +0x124; fn_80199534 reads a child's first word). Of the set itself that
 // is all that is typed so far; of the widgets, the part every kind has (kUiWidgetFields).
 static const SirField kUiTreeNodeFields[] = {
@@ -2510,23 +2510,23 @@ static const SirField kUiTreeNodeFields[] = {
 
 // The part every widget has, up to the vtable slot at +0x138 that the game fills in. The bytes at
 // +0xB8 / +0xB9 (a cell of the grid, fn_8019CBEC) need no conversion. No reader yet, left alone:
-// the words at +0xAC and +0xB4 (fn_8019B2F4 sets them like the action words), +0x12C, +0x134.
+// the words at +0xAC and +0xB4 (UIElement_InitBase sets them like the action words), +0x12C, +0x134.
 static const SirField kUiWidgetFields[] = {
     { 0x000, SIR_U32, 1 },    // code: type, the hash of its name (fn_80199534, fn_80198C78)
     { 0x004, SIR_PTR, 3 },    // code: its actions, animations and sounds by event (fn_8019BD18)
-    { 0x010, SIR_PTR, 1 },    // code: animation player (fn_8019B6CC)
-    { 0x014, SIR_F32, 16 },   // code: start values of +0x68..+0xA4 (fn_8019B4E8)
-    { 0x054, SIR_U32, 1 },    // code: start flags (fn_8019B4E8)
-    { 0x058, SIR_U32, 1 },    // code: handed to fn_8019645C before the widget draws (fn_8019B7D8)
-    { 0x05C, SIR_F32, 1 },    // code: draw order (fn_80199540)
-    { 0x060, SIR_U32, 2 },    // code: kind (fn_8019914C), flags (fn_8019B6CC)
+    { 0x010, SIR_PTR, 1 },    // code: animation player (UIElement_Update)
+    { 0x014, SIR_F32, 16 },   // code: start values of +0x68..+0xA4 (UIElement_RestoreDefaults)
+    { 0x054, SIR_U32, 1 },    // code: start flags (UIElement_RestoreDefaults)
+    { 0x058, SIR_U32, 1 },    // code: handed to fn_8019645C before the widget draws (UIElement_ApplyBlendMode)
+    { 0x05C, SIR_F32, 1 },    // code: draw order (UIElement_CompareDepth)
+    { 0x060, SIR_U32, 2 },    // code: kind (UIScreen_FixupNode), flags (UIElement_Update)
     { 0x068, SIR_F32, 16 },   // code: position, scale (fn_8019C348), colour (fn_801A05E4), rotation, pivot (fn_8019C348)
-    { 0x0A8, SIR_U32, 1 },    // code: action word (fn_80199DD4)
-    { 0x0B0, SIR_U32, 1 },    // code: action word (fn_8019B6CC)
+    { 0x0A8, SIR_U32, 1 },    // code: action word (UIElement_PushActionCallback)
+    { 0x0B0, SIR_U32, 1 },    // code: action word (UIElement_Update)
     { 0x0BC, SIR_PTR, 1 },    // code: activation grid (fn_8019CBEC)
     { 0x0C0, SIR_F32, 24 },   // code: two 3x4 matrices (fn_8019C348 reads the parent's +0xC0, fn_8019DC58 +0xF0)
-    { 0x120, SIR_PTR, 3 },    // code: first child, next sibling (fn_8019BFF8), parent (fn_8019C348)
-    { 0x130, SIR_PTR, 1 },    // code: a widget drawn before this one (fn_801985BC)
+    { 0x120, SIR_PTR, 3 },    // code: first child, next sibling (UIWidgetWalkTree), parent (fn_8019C348)
+    { 0x130, SIR_PTR, 1 },    // code: a widget drawn before this one (ScreenSet_Draw)
 };
 // A node of the three event lists: next, event, and an action word, animation hash or sound hash
 // (fn_8019BD18).
@@ -2534,8 +2534,8 @@ static const SirField kUiEventFields[] = {
     { 0x00, SIR_PTR, 1 }, { 0x04, SIR_U32, 2 },
 };
 #define UI_EVENT_SIZE 0x0C
-// An activation grid: +0x00 flags (fn_80199E80), +0x04 a list of columns, each a list of pointers
-// to widgets; +0x0C..+0x18 the current and the previous cell (fn_8019AA3C). +0x08 is written
+// An activation grid: +0x00 flags (UIActivationGrid_Update), +0x04 a list of columns, each a list of pointers
+// to widgets; +0x0C..+0x18 the current and the previous cell (UIActivationGrid_Select). +0x08 is written
 // before it is read.
 static const SirField kUiGridFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 1 }, { 0x0C, SIR_U32, 4 },
@@ -2547,8 +2547,8 @@ static const SirField kUiGridFields[] = {
 static const SirField kUiSetFields[] = {
     { 0x00, SIR_U32, 1 },     // code: the set's name hash (ShowSelectionHUD and SetPartSelected compare it with "UI_MSA_Combat_HUD",
                               //       GameSessionUpdate with "UI_MSA_Loading")
-    { 0x04, SIR_U32, 1 },     // code: the set's zone (fn_80198438)
-    { 0x08, SIR_U32, 2 },     // code: draw list: capacity and count (fn_80199CE8, fn_801985BC),
+    { 0x04, SIR_U32, 1 },     // code: the set's zone (ScreenSet_Update)
+    { 0x08, SIR_U32, 2 },     // code: draw list: capacity and count (fn_80199CE8, ScreenSet_Draw),
     { 0x10, SIR_PTR, 1 },     //       and its entries, which the game writes (fn_8019B860)
     { 0x20, SIR_PTR, 1 },     // code: table of animations (fn_80198F1C)
     { 0x28, SIR_PTR, 1 },     // code: table of screens (fn_80199024, ScreenSetFindWidget)
@@ -2558,8 +2558,8 @@ static const SirField kUiSetFields[] = {
 #define UI_SET_USED 0x40
 // What a screen (the widget of a node of the set's screen table) has from +0x13C on: how many
 // named widgets it has and pointers to them (UIWidgetFindChild), its activation grid
-// (fn_80199ABC), a float handed on when the screen comes to the top (fn_801987BC, fn_80198C78)
-// and a handle (fn_80199C30). The byte at +0x150 (fn_80199684) needs no conversion.
+// (UIScreen_UpdateGrid), a float handed on when the screen comes to the top (fn_801987BC, fn_80198C78)
+// and a handle (UIScreen_StopLoopingSfx). The byte at +0x150 (UIScreen_Update) needs no conversion.
 static const SirField kUiScreenFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 2 }, { 0x0C, SIR_F32, 1 }, { 0x10, SIR_U32, 1 },
 };
@@ -2596,7 +2596,7 @@ static const SirField kUiTextFields[] = {
 
 // What a slider (kind 3, sub-kind 0-2 at +0x13C) has from +0x13C on, offsets from +0x13C: the target
 // value (+0x140), the shown one and the speed it moves at (fn_801A4414: +0x144, +0x158), floats
-// (+0x148 to +0x154), the list of its picture widgets (+0x15C, fixed up by fn_8019914C), the fill
+// (+0x148 to +0x154), the list of its picture widgets (+0x15C, fixed up by UIScreen_FixupNode), the fill
 // picture among them (+0x160), its scale (+0x164) and two floats that hold the "not set" NaN
 // (+0x168, +0x16C). The widget ends at +0x170, where its list begins.
 static const SirField kUiSliderFields[] = {
@@ -2611,7 +2611,7 @@ static const SirField kUiListFields[] = {
 };
 
 // A texture list of the set (a node's value in its table at +0x34; UIScreenSet_FindTextureList): +0x04 a UI list of
-// pointers to texture records (UITextureList_GetTextureByIndex returns one, fn_8019AC78 also reads the record's name at
+// pointers to texture records (UITextureList_GetTextureByIndex returns one, UITextureList_NextEntry also reads the record's name at
 // +0x35). The word at +0x00 has no reader yet. The pointer at +0x04 is planned as a one-word pointer array: a
 // picture's texture word (+0x140) can be this very word (zone 472 of shared_ui.sir has one).
 static const SirField kUiTexListFields[] = {
@@ -2671,12 +2671,12 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         if (LevelSpan(Be32(image + o + 0x140), 4, imageSize, &t) && !PlanHas(plan, t, REGION_PTR_ARRAY) &&
             !PlanAdd(plan, t, 4, REGION_PTR_ARRAY)) return SIR_ERR_SCREENS;
         // The texture records behind it (fn_801A0D04 draws with the one at +0x144, or with the one in the word at +0x140;
-        // fn_80195A58 reads the header). A word that holds no texture record is left alone.
+        // UIRenderModule_DrawQuad reads the header). A word that holds no texture record is left alone.
         if (LevelSpan(Be32(image + o + 0x140), 4, imageSize, &t)) (void)MaterialTexturePlan(plan, image, imageSize, Be32(image + t));
         (void)MaterialTexturePlan(plan, image, imageSize, Be32(image + o + 0x144));
     }
     // A model (kind 2, sub-kind 2; vtable lbl_80382F1C): +0x140 points at the word of a model asset of the set
-    // (fn_8019B008: the asset's +0xCC) that holds the model, a scene item with its matrix, mesh and materials.
+    // (UIAssetMgr_GetModel: the asset's +0xCC) that holds the model, a scene item with its matrix, mesh and materials.
     // fn_801A2764 gives the item the widget's colour (+0x3C) and matrix, fn_801A2D10 draws it (fn_801719DC).
     // The widget's own matrix (+0x148) and colour (+0x178) are written before they are read.
     if (Be32(image + o + 0x60) == 2 && (u64)o + 0x144 <= imageSize && Be32(image + o + 0x13C) == 2) {
@@ -2735,7 +2735,7 @@ static SirError UiGridFieldsPlan(ImagePlan* plan, const u8* image, u32 imageSize
     return SIR_OK;
 }
 
-// What fn_8019914C reads of a widget to install the vtable for its kind: +0x60 the kind; for kinds
+// What UIScreen_FixupNode reads of a widget to install the vtable for its kind: +0x60 the kind; for kinds
 // 2 and 3 the sub-kind at +0x13C; kind 3 a list at +0x15C (its entries only get a vtable); kind 4
 // a widget at +0x1B4 and a list of widgets at +0x1BC; kind 5 a widget at +0x190; kind 6 its
 // children. Those widgets go through the same function.
@@ -2779,12 +2779,12 @@ static SirError UiWidgetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
     if (!LevelSpan(addr, UI_WIDGET_USED, imageSize, &o)) return SIR_OK;
     if (depth > UI_DEPTH_MAX) return SIR_ERR_SCREENS;
     if ((fix = UiBasePlan(plan, image, imageSize, addr, depth)) != SIR_OK) return fix;
-    if (child && (fix = UiFixupPlan(plan, image, imageSize, addr, depth)) != SIR_OK) return fix;   // fn_80199534 -> fn_8019914C
+    if (child && (fix = UiFixupPlan(plan, image, imageSize, addr, depth)) != SIR_OK) return fix;   // fn_80199534 -> UIScreen_FixupNode
     // The children, once per widget.
     if (PlanHas(plan, o, REGION_RUNTIME)) return SIR_OK;                        // an empty marker at the widget
     if (!PlanAdd(plan, o, 0, REGION_RUNTIME)) return SIR_ERR_SCREENS;
     // A kind 2, sub-kind 4 widget: two widgets at +0x164 and +0x168, whose vtables fn_801A1B2C installs
-    // (fn_8019914C installs this one's, by the sub-kind at +0x13C).
+    // (UIScreen_FixupNode installs this one's, by the sub-kind at +0x13C).
     if (Be32(image + o + 0x60) == 2 && Be32(image + o + 0x13C) == 4 && (u64)o + 0x16C <= imageSize) {
         if (!PlanAdd(plan, o + 0x164, 8, REGION_PTR_ARRAY)) return SIR_ERR_SCREENS;
         for (u32 k = 0; k < 2; k++)

@@ -122,7 +122,7 @@ extern "C" u32 fn_8019552C(u8* a3, s32 a4) {
 
 // 0x8019AA10
 // When a4 is 0 sets bit 0x10 of the flags at +0x0; otherwise clears it. Returns 0.
-extern "C" s32 fn_8019AA10(u8* a3, s32 a4) {
+extern "C" s32 UIActivationGrid_SetEnabledFlag(u8* a3, s32 a4) {
     u32 flags = *(u32*)(a3 + 0x0);
     if (a4 == 0) {
         flags |= 0x10u;

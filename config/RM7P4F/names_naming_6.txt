@@ -1,0 +1,69 @@
+# naming_6: names from reading the code/asm (old new  # evidence)
+fn_80195570 UIList_RemoveAt  # removes entry idx from the growable array (count +0, capacity +4, stride +8, base +0x10) that UIList_Realloc grows
+fn_8019578C UIRenderModule_DrawString  # draws a string through the font object at (obj+8)->+8, optionally under a 3x4 matrix (font vtable slot 8 / 0xC)
+fn_80195A58 UIRenderModule_DrawQuad  # reserves a display-list record for one textured quad and programs the GX texture state
+fn_8019600C UIRenderModule_BeginFrame  # ScreenSetsDraw: viewport and ortho projection from the screen size
+fn_801960E4 UIRenderModule_EndFrame  # ScreenSetsDraw: flushes pending z/alpha state, resets the pipeline state
+fn_80196668 UIRenderModule_ResetMatrixStack  # clears the matrix stack count at +0x40
+fn_80196678 UIRenderModule_PushMatrix  # pushes a 3x4 matrix (local +0x44, accumulated world +0x74, 0x60 per entry, count +0x40)
+fn_80196B10 UIRenderModule_PopMatrix  # count at +0x40 down by one
+fn_80196B24 UIRenderModule_TopMatrix  # last accumulated matrix on the stack, NULL when empty
+fn_80196B4C UIRenderModule_PushColor  # pushes a 4-float colour (value and running product, 0x20 per entry at +0x408, count +0x404)
+fn_80196C88 UIRenderModule_PopColor  # count at +0x404 down by one
+fn_80196C9C UIRenderModule_TopColor  # last accumulated colour on the stack, NULL when empty
+fn_80196CCC UIAssetMgr_LoadTexture  # UIAssetMgr_BuildPath: loads a texture by name
+fn_80196F1C UIReapFont_Delete  # vtable lbl_803821D0+0x1C: deleting dtor, drops the texture reference at +8
+fn_80196FB0 UIReapFont_DrawString  # vtable lbl_803821D0+8: FontDrawString on the font data at +8
+fn_80196FCC UIReapFont_DrawStringScaled  # vtable +0xC: scales the vector, then FontDrawString
+fn_8019702C UIReapFont_Measure  # vtable +0x10: FontMeasureByteString, results multiplied by scale
+fn_801970A4 UIReapFont_Release  # vtable +0x14: TextureSlot_Release on +8
+fn_801970AC UIReapFont_IsLoaded  # vtable +0x18: both counts of the font data set
+fn_801970D4 UIRfFont_Init  # UIFont_Create: ctor of the 0x128-byte font asset, loads "fonts\<name>.rf" through virtual 0x14 (UIFont_Load)
+fn_80197118 UIRfFont_Delete  # vtable lbl_80382380+0x1C: deleting dtor, releases the per-page textures
+fn_80197D98 UIRfFont_Measure  # vtable lbl_80382380+0x10: measures a text range, scaled and divided by the font's size byte
+fn_80197FE0 UIRfFont_GetSize  # signed byte at +2 of the font data as float
+fn_80198014 UIRfFont_LoadAlbum  # UIFont_Load: loads "fonts\%s.album%s" (.wii) and its "%s-%d" pages
+fn_801981FC UIInput_Update  # per-frame: repeat timer (+0x18 / limit +0x1C) and pad poll into the input block at +0xC
+fn_801982A8 UIInput_Pressed  # active, button in the now-word (+0xC) and not in the previous word (+0x10)
+fn_801982E4 UIInput_Repeated  # same test against the repeat word at +0x14
+fn_80198320 UIInput_PressedMask  # now-word with the previous word's bits cleared
+fn_80198350 UIInput_StickToDirection  # adds a direction bit for the dominant stick axis past the dead zone to the held word
+fn_80198438 ScreenSet_Update  # per-frame update of the screen stack (count +0x60), swaps the active screen with the hide anim
+fn_801985BC ScreenSet_Draw  # ScreenSetsDraw: collects, sorts and draws the draw list of every screen on the stack
+fn_8019892C ScreenSet_PopScreen  # UIScreen_Pop: pops the top screen, clears its callbacks, hands the new top's input to the pad object
+fn_80198C34 ScreenSet_HasScreen  # 20 callers (HideScreen, HideAlertBox, ...): the screen is on the set's stack
+fn_80198E68 ScreenSet_FindScreen  # ScreenSetFindElement: screen by hash in the stack, else the set's root at +0x7C
+fn_8019914C UIScreen_FixupNode  # recursive: points each node's second vtable (+0x138) at the table for its kind (+0x60)
+fn_801994E0 UIScreen_FixupCallback  # table walk callback: installs the second vtable and fixes up the children
+fn_80199540 UIElement_CompareDepth  # qsort comparator on the float at +0x5C (draw order)
+fn_8019957C UIScreen_Shutdown  # vtable lbl_80382778+0x14: shuts down each child (+0x140, count +0x13C), releases the looping sound +0x14C
+fn_80199618 UIScreen_OnPush  # ScreenSetsPushScreen: runs the push actions over the tree and the first update
+fn_80199684 UIScreen_Update  # vtable lbl_80382778+0x18: updates the tree with dt (0 when it is not the current screen)
+fn_80199738 UIScreen_StartTransition  # ScreenSet_Update: starts the transition animation when the current screen differs from the pending one
+fn_80199828 UIElement_PickCallback  # tree callback: keeps the nearest / topmost element under the cursor point in *best
+fn_801999D4 UIScreen_CollectDrawList  # ScreenSet_Draw: queues the draw callback over the tree for the pass
+fn_80199ABC UIScreen_UpdateGrid  # vtable lbl_80382778+0x28: UIActivationGrid_Update on the grid at +0x144
+fn_80199C30 UIScreen_StopLoopingSfx  # UITopScreen_StopLoopingSfx: releases the sound handle at +0x14C
+fn_80199C74 UIElement_UpdateCallback  # tree callback: virtual update, then pushes the element's matrix (+0xF0) and colour (+0x80)
+fn_80199DA4 UIElement_UpdatePostCallback  # tree callback: pops the matrix and the colour
+fn_80199DD4 UIElement_PushActionCallback  # tree callback: runs the element's trigger action (+0xA8) and plays its anim
+fn_80199E80 UIActivationGrid_Update  # per-frame: pad steps the selected cell with wrap, plays select / unselect anims ("UIActivationGrid : index (%d,%d) not valid")
+fn_8019A994 UIActivationGrid_Reset  # ScreenSetsPushScreen: selection to 0,0, last indices -1, clears flag bits 3..4
+fn_8019A9D4 UIActivationGrid_GetIndex  # UIActivationGrid_GetCurrentIndex: row * columns + column
+fn_8019A9EC UIActivationGrid_SetIndex  # UIActivationGrid_SetCurrentIndex: row = idx / columns, column = idx % columns
+fn_8019AA10 UIActivationGrid_SetEnabledFlag  # UIActivationGrid_SetEnabled: flag bit 0x10 set when disabled
+fn_8019AA3C UIActivationGrid_Select  # moves the selection to (row, column) with the unselect / select anims
+fn_8019AC78 UITextureList_NextEntry  # UITextureList_GetNextTexture: entry after the given one with wrap ("UITextureList : get passed bad ptr")
+fn_8019AD6C UITextureList_GetCount  # count of the list at +4, 0 when none
+fn_8019AE94 UISoundList_GetCount  # UISoundList_PlayRandomSfx: count of the list at +4, 0 when none
+fn_8019AEAC UIAssetMgr_FindFont  # UIRfFont_DrawText: font asset by name hash in the screen sets or the table at +0x18 + 4*slot
+fn_8019AF88 UIAssetMgr_GetTexture  # finds the texture named name in the table at +0x20 or loads it (UIAssetMgr_Load kind 2)
+fn_8019B008 UIAssetMgr_GetModel  # same on the table at +0x28 with kind 4
+fn_8019B2F4 UIElement_InitBase  # UIImage_Create / UIModel_Create / ...: identity transforms, white colours, flags 0x20003
+fn_8019B4E8 UIElement_RestoreDefaults  # element vtable +0xC: restores the 16 default floats (+0x14 -> +0x68) and re-runs the flag slots
+fn_8019B684 UIElement_ReleaseAnimPlayer  # element vtable +0x10: releases the animation player at +0x10
+fn_8019B6CC UIElement_Update  # base update: trigger action +0xB0, "update" event, advances the animation player, pending hide
+fn_8019B7D8 UIElement_ApplyBlendMode  # UIRenderModule_SetBlendMode with the element's mode at +0x58
+fn_8019B808 UIElement_GetParentScale  # element vtable +0x40: product of the scales up the parent chain (+0x128)
+fn_8019BBA4 UIElement_AttachAnimPlayer  # attaches a new animation player at a priority, refused when a higher one is playing ("UIElement : anim player failed alloc")
+fn_8019BFF8 UIWidgetWalkTree  # walks the child tree (children +0x120, siblings +0x124) with cb: 0 descend, -7 skip, else stop

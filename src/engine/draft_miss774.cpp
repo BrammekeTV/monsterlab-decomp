@@ -7,7 +7,7 @@ extern "C" {
 void  fn_8018979C(u8* font, s8* str, s32* w, s32* h);                                   // 0x8018979C
 void  fn_80189EFC(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u32* colors,
                   u32 count);                                                            // 0x80189EFC
-void* fn_8019AEAC(u8* arg0, u32 arg1, s32 arg2);                                         // 0x8019AEAC
+void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2);                                         // 0x8019AEAC
 void  fn_8018D2B8(const char* fmt, ...);                                                 // 0x8018D2B8 (debug log)
 void  fn_8018D370(const char* fmt, ...);                                                 // 0x8018D370 (debug log)
 
@@ -74,7 +74,7 @@ extern "C" {
 // 5 = half line down, 10 = newline. `mode` picks the initial alignment, `vmode` the vertical
 // offset. Writes the bounding quad of the last segment into lbl_80413390 and returns it.
 // The scale is the last parameter here, as in the function-pointer type its caller uses
-// (FnSpawn in draft_miss664.cpp: fn_8019578C calls this through slot 0x8 of the font object).
+// (FnSpawn in draft_miss664.cpp: UIRenderModule_DrawString calls this through slot 0x8 of the font object).
 f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32 mode, s32 vmode,
                  f32 scale) {
     if (lbl_805FB668 == 0) {
@@ -244,7 +244,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
                 u8* tbl = sets != NULL ? *(u8**)(sets + 0x2C) : NULL;
                 if (tbl != NULL) {
                     u32 hash = *(u32*)(hit + 1);
-                    u8** slot = (u8**)fn_8019AEAC(tbl, hash, 1);
+                    u8** slot = (u8**)UIAssetMgr_FindFont(tbl, hash, 1);
                     if (slot != NULL && *slot != NULL) {
                         font = *(u8**)(*slot + 8);
                     } else {

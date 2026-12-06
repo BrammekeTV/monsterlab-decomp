@@ -650,7 +650,7 @@ void fn_8015DF1C(void* unused, u8* out, const u8* in, s32 n, s32 fmt) {
 // UI screen fixup walker: points node's +0x138 at the static table for its kind (+0x60, 0..6;
 // kinds 2 and 3 also use the sub-kind at +0x13C), and recurses into child nodes. arg0 is unused.
 // Returns -2 for a null node, else 0.
-s32 fn_8019914C(s32 unused, u8* node) {
+s32 UIScreen_FixupNode(s32 unused, u8* node) {
     (void)unused;
     if (node == NULL) return -2;
     switch (*(u32*)(node + 0x60)) {
@@ -689,21 +689,21 @@ s32 fn_8019914C(s32 unused, u8* node) {
     }
     case 4: {
         *(u8**)(node + 0x138) = lbl_803835E8;
-        fn_8019914C(0, *(u8**)(node + 0x1B4));
+        UIScreen_FixupNode(0, *(u8**)(node + 0x1B4));
         u8* list = *(u8**)(node + 0x1BC);
         for (s32 i = 0; i < fn_8019555C(list); i++) {
             u8* child = *(u8**)fn_8019552C(list, i);
-            if (child != NULL) fn_8019914C(0, child);
+            if (child != NULL) UIScreen_FixupNode(0, child);
         }
         break;
     }
     case 5:
         *(u8**)(node + 0x138) = lbl_80383638;
-        fn_8019914C(0, *(u8**)(node + 0x190));
+        UIScreen_FixupNode(0, *(u8**)(node + 0x190));
         break;
     case 6: {
         *(u8**)(node + 0x138) = lbl_80383790;
-        for (u8* c = *(u8**)(node + 0x120); c != NULL; c = *(u8**)(c + 0x124)) fn_8019914C(0, c);
+        for (u8* c = *(u8**)(node + 0x120); c != NULL; c = *(u8**)(c + 0x124)) UIScreen_FixupNode(0, c);
         break;
     }
     default: {

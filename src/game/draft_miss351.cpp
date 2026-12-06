@@ -59,7 +59,7 @@ void fn_8012FF5C(u8* self, void* obj) {
 // Calls the getter at slot +0x40 of the object at +0x138, scales the result by the float at +0x74
 // and returns the absolute value.
 f32 fn_801A9114(u8* arg0) {
-    // The getter returns a three-float vector through its first argument (fn_8019B808, fn_801A883C); only x is used.
+    // The getter returns a three-float vector through its first argument (UIElement_GetParentScale, fn_801A883C); only x is used.
     // With one float here it wrote over the saved register and the return address on the PC.
     f32 sp8[3];
     u8* sub = *(u8**)(arg0 + 0x138);

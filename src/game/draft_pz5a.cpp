@@ -24,7 +24,7 @@ void   fn_80154318(void);                                          // 0x80154318
 extern "C++" void fn_80154358(void);                                          // 0x80154358
 s32    fn_8015BA30(void* dl);                                      // 0x8015BA30
 s32    fn_8018BDE0(u8* p, s32 key);                                // 0x8018BDE0
-u8*    fn_80196C9C(u8* a3);                                        // 0x80196C9C
+u8*    UIRenderModule_TopColor(u8* a3);                                        // 0x80196C9C
 void   fn_8019DB40(void* el);                                      // 0x8019DB40
 void   fn_8019E024(f32* c);                                        // 0x8019E024 (RGBA -> HSVA in place)
 void   fn_8019E140(f32* c);                                        // 0x8019E140 (HSVA -> RGBA in place)
@@ -149,7 +149,7 @@ static u32 PackColor(f32 r, f32 g, f32 b, f32 a) {
 // 0x8019E27C
 // Text element colour pass: builds the per-character colour array (u32* at +0x178) for the string
 // at +0x170. Base colour is the float RGBA at +0x80..+0x8C (scaled by the global tint from
-// fn_80196C9C when present). Colour runs at +0x140 (0xC bytes each: +0 skip flag, +4 start offset,
+// UIRenderModule_TopColor when present). Colour runs at +0x140 (0xC bytes each: +0 skip flag, +4 start offset,
 // +8 value) switch the colour: 0x1010101 resets to the base colour, 0x1010102 rotates the hue by
 // 180 degrees and brightens, any other value is a literal colour. Finally sets byte +0x148 and
 // calls the function stored at (*(el+0x138) + 0x30)(el, 0x20).
@@ -158,7 +158,7 @@ void fn_8019E27C(u8* el) {
     u32* out = *(u32**)(el + 0x178);
     u8* run = *(u8**)(el + 0x140);
     f32 base[4];
-    u8* tint = fn_80196C9C((u8*)lbl_805FB658);
+    u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
     if (tint != NULL) {
         base[0] = *(f32*)(el + 0x80) * *(f32*)(tint + 0);
         base[1] = *(f32*)(el + 0x84) * *(f32*)(tint + 4);

@@ -101,7 +101,7 @@ void   fn_8016964C(u8* mgr, u8* tex);                            // 0x8016964C
 s32    fn_801478C8(u8* table, s32 idx);                          // 0x801478C8
 void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (debug log)
-void   fn_8019AA10(u8* widget, u32 a);                           // 0x8019AA10
+void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                           // 0x8019AA10
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
 u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
 u8*    fn_801B3308(void);                                        // 0x801B3308
@@ -675,7 +675,7 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
             fn_8018D2B8(lbl_80381868 + 0x190);
             return;
         }
-        fn_8019AA10(*(u8**)(el + 0x144), a0);
+        UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
     }
 }
 

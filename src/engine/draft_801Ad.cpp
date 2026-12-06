@@ -18,11 +18,11 @@ void   fn_8018D370(const char* fmt, ...);                    // 0x8018D370 (debu
 u8*     fn_8019552C(u8* list, s32 index);                     // 0x8019552C (leaf)
 s32    fn_8019555C(u8* list);                                // 0x8019555C (leaf)
 void   fn_80195564(u8* list, void* item);                     // 0x80195564 (list append)
-void   fn_80195570(u8* list, s32 index);                     // 0x80195570 (list remove)
-s32    fn_8019600C(void* gx);                                // 0x8019600C
-s32 fn_80196678(void* gx, void* mat, f32 t);                // 0x80196678
-s32    fn_80196B10(u8* a3);                                  // 0x80196B10 (leaf)
-s32 fn_8019B6CC(u8* arg0, f32 farg0);                        // 0x8019B6CC (UI element base update)
+void   UIList_RemoveAt(u8* list, s32 index);                     // 0x80195570 (list remove)
+s32    UIRenderModule_BeginFrame(void* gx);                                // 0x8019600C
+s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                // 0x80196678
+s32    UIRenderModule_PopMatrix(u8* a3);                                  // 0x80196B10 (leaf)
+s32 UIElement_Update(u8* arg0, f32 farg0);                        // 0x8019B6CC (UI element base update)
 void   fn_8019C348(void* obj);                               // 0x8019C348
 u8*    UIGraphic_Create(s32 kind);                                // 0x8019F9B8 (UI element factory)
 f32    fn_801A0DF0(u8* a3);                                  // 0x801A0DF0 (leaf)
@@ -61,7 +61,7 @@ s32 fn_801A2F78(u8* arg0) {
         void* child = fn_801B7198(arg0 + 0x140, 0);
         (*(VFn*)(*(u8**)child + 0x34))(child);
         fn_80170044(gMainView);
-        fn_8019600C(lbl_805FB658);
+        UIRenderModule_BeginFrame(lbl_805FB658);
     }
     return 0;
 }
@@ -114,7 +114,7 @@ s32 fn_801A30C0(void* obj, u32 arg1) {
 // copying the 4-float rect at +0x80 when the child has bits 0x38). Returns 0.
 s32 fn_801A3798(u8* arg0, f32 farg0) {
     s32 mask = 0;
-    fn_8019B6CC(arg0, farg0);
+    UIElement_Update(arg0, farg0);
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         mask = 0x10;
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
@@ -123,7 +123,7 @@ s32 fn_801A3798(u8* arg0, f32 farg0) {
         mask |= 0x20;
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
     }
-    fn_80196678(lbl_805FB658, arg0 + 0xF0, farg0);
+    UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
     u8* list = *(u8**)(arg0 + 0x15C);
     s32 count = fn_8019555C(list);
     for (s32 i = 0; i < count; i++) {
@@ -140,7 +140,7 @@ s32 fn_801A3798(u8* arg0, f32 farg0) {
             (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x38);
         }
     }
-    fn_80196B10((u8*)lbl_805FB658);
+    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
     return 0;
 }
 
@@ -215,7 +215,7 @@ s32 fn_801A3E9C(u8* arg0, s32 arg1) {
         u8* ent = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x15C), i);
         if ((u32)arg1 == *(u32*)ent) {
             (*(VFn*)(*(u8**)(ent + 0x138) + 0x14))(ent);
-            fn_80195570(*(u8**)(arg0 + 0x15C), i);
+            UIList_RemoveAt(*(u8**)(arg0 + 0x15C), i);
             if (arg1 < 6 && arg1 >= 3) {
                 *(s32*)(arg0 + 0x160) = 0;
             }

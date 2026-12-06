@@ -62,7 +62,7 @@ void  fn_800E6468(void* rec, f32 dt);                               // 0x800E646
 s32   fn_80109A0C(s32 id);                                            // 0x80109A0C
 s32   fn_80109600(void* p);                                         // 0x80109600
 s32   fn_801098DC(s32 a0);                                          // 0x801098DC
-BOOL  fn_80198C34(void* set, void* w);                              // 0x80198C34
+BOOL  ScreenSet_HasScreen(void* set, void* w);                              // 0x80198C34
 void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
 void  TextureRelease(void* tex);                                    // 0x80184028
 void  fn_800E6A84(s32 arg0);                                        // 0x800E6A84
@@ -978,7 +978,7 @@ void fn_800E6A84(s32 arg0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         void* w = ScreenSetFindWidget(set, 0x353388F2u);
-        if (w != NULL && fn_80198C34(set, w) != 0) {
+        if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
             UIElement_Reset(0x24542991u);
             UIImage_SetTexture(0x5881687Au, 0);
             UIScreen_PopScreen(0x353388F2u);

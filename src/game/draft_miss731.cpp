@@ -25,7 +25,7 @@ void  fn_800336DC(u8* a, u8* b, u8* c);                          // 0x800336DC
 void  fn_80033958(u8* p);                                        // 0x80033958
 u8*   fn_80034048(u8* p);                                        // 0x80034048
 void* UIAnim_FindByName(void* set, u32 hash);                          // 0x80198F1C
-s32   fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);                 // 0x8019BBA4
+s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                 // 0x8019BBA4
 s32   fn_8019BC80(u8* arg0, u32 arg1);                           // 0x8019BC80
 u8*   fn_801B3308(void);                                         // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
@@ -260,7 +260,7 @@ void fn_800325D8(u8* arg0, f32 dt) {
             u32 hash = StringHash("axe_updown");
             u8* o = *(u8**)arg0;
             if (*(s32*)(o + 0x10) != 0) fn_8019BC80(o, 1);
-            fn_8019BBA4(*(u8**)arg0, (u8*)UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), hash), 0xA);
+            UIElement_AttachAnimPlayer(*(u8**)arg0, (u8*)UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), hash), 0xA);
         }
         u8* target = *(u8**)(arg0 + 0x10);
         if (target != NULL && *(s32*)(target + 0x8) == 1) {
@@ -313,7 +313,7 @@ void fn_800325D8(u8* arg0, f32 dt) {
         *(f32*)(pick + 0x70) = pz;
         pick = *(u8**)(arg0 + 0xC);
         if (*(s32*)(pick + 0x10) != 0) fn_8019BC80(pick, 1);
-        fn_8019BBA4(*(u8**)(arg0 + 0xC), anim, 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0xC), anim, 0xA);
         *(u8*)(arg0 + 0x41) = 1;
         *(s32*)(arg0 + 0x44) = 4;
     }

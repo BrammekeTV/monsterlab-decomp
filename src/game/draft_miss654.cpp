@@ -49,10 +49,10 @@ s32    fn_80156A88(void);                                         // 0x80156A88 
 void   fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
 u8*    fn_8018C9DC(void* sets, s32 idx);                          // 0x8018C9DC
 void   fn_8018D370(const char* fmt, ...);                         // 0x8018D370 (debug log)
-u8*    fn_8019578C(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e);  // 0x8019578C
-u8*    fn_80196B24(u8* obj);                                      // 0x80196B24
+u8*    UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e);  // 0x8019578C
+u8*    UIRenderModule_TopMatrix(u8* obj);                                      // 0x80196B24
 s32    fn_80196E7C(u8* list, u8* font);                           // 0x80196E7C
-s32    fn_8019B7D8(void* obj);                                    // 0x8019B7D8
+s32    UIElement_ApplyBlendMode(void* obj);                                    // 0x8019B7D8
 void   fn_801EC080(u8* a, u8* b);                                 // 0x801EC080
 
 extern const char lbl_803816F8[];   // 0x803816F8 (log message)
@@ -517,7 +517,7 @@ s32 fn_8018E928(u8* node, TreeCallback cb) {
 
 // 0x8019D5E8
 // Text element draw: composes the element's 4x3 matrix (+0xF0) with the render object's current
-// transform into +0x17C when flag 0x10 is set, then draws the string through fn_8019578C and
+// transform into +0x17C when flag 0x10 is set, then draws the string through UIRenderModule_DrawString and
 // stores the returned 0x30-byte record at +0x1B0 (zeros if none). GX FIFO bracketed by BP writes.
 s32 fn_8019D5E8(u8* arg0) {
     const char* str;
@@ -530,10 +530,10 @@ s32 fn_8019D5E8(u8* arg0) {
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0;
-    fn_8019B7D8(arg0);
+    UIElement_ApplyBlendMode(arg0);
     fn_80196E7C((u8*)lbl_805FB660, fn_8018C9DC(gScreenSets, *(s32*)(arg0 + 0x15C)));
     if (*(s32*)(arg0 + 0x64) & 0x10) {
-        u8* a = fn_80196B24((u8*)lbl_805FB658);
+        u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
 #define A(r, c) (*(f32*)(a + (r) * 0xC + (c) * 4))
 #define B(r, c) (*(f32*)(arg0 + 0xF0 + (r) * 0xC + (c) * 4))
 #define OUT(r, c) (*(f32*)(arg0 + 0x17C + (r) * 0xC + (c) * 4))
@@ -574,7 +574,7 @@ s32 fn_8019D5E8(u8* arg0) {
             extra = *(s32*)(arg0 + 0x1E4);
         }
     }
-    rec = fn_8019578C(lbl_805FB658, str, (const f32*)(arg0 + 0x17C), 100000, extra, len,
+    rec = UIRenderModule_DrawString(lbl_805FB658, str, (const f32*)(arg0 + 0x17C), 100000, extra, len,
                       *(s32*)(arg0 + 0x154), *(s32*)(arg0 + 0x158), 0);
     if (rec != NULL) {
         memcpy(arg0 + 0x1B0, rec, 0x30);

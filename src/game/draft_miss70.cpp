@@ -151,7 +151,7 @@ void fn_80121440(u8* obj, s32 a, s32 b, s32 c, s32 d) {
 
 // 0x80198E68
 // Finds a widget by hash in the current screen set's list (+0x40, count +0x60), else checks the set's root widget at +0x7C.
-void* fn_80198E68(void* set, u32 hash) {
+void* ScreenSet_FindScreen(void* set, u32 hash) {
     u8* sets = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* found = NULL;
     s32 count = *(s32*)(sets + 0x60);

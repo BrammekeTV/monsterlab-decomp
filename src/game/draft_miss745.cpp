@@ -5,8 +5,8 @@
 
 extern "C++" void* lbl_805FB670;    // 0x805FB670 (pad state)
 
-BOOL fn_801982A8(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
-BOOL fn_801982E4(void* obj, u32 mask);   // 0x801982E4 (C++ linkage)
+BOOL UIInput_Pressed(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
+BOOL UIInput_Repeated(void* obj, u32 mask);   // 0x801982E4 (C++ linkage)
 
 typedef void (*VFnI)(void*, s32);
 typedef void (*VFnF)(void*, f32);
@@ -17,9 +17,9 @@ u8*   fn_801483BC(s32 idx);                               // 0x801483BC
 f32   fn_801F6610(u8* arg0, s32 arg1);                    // 0x801F6610
 void  fn_8018D2B8(const char* fmt, ...);                  // 0x8018D2B8 (debug log)
 u8*    fn_8019552C(u8* list, s32 index);                   // 0x8019552C (leaf; returns a slot pointer)
-s32   fn_80196678(void* gx, void* mat, f32 t);            // 0x80196678
-s32   fn_80196B10(u8* a3);                                // 0x80196B10 (leaf)
-s32   fn_8019B6CC(u8* arg0, f32 farg0);                   // 0x8019B6CC (UI element base update)
+s32   UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);            // 0x80196678
+s32   UIRenderModule_PopMatrix(u8* a3);                                // 0x80196B10 (leaf)
+s32   UIElement_Update(u8* arg0, f32 farg0);                   // 0x8019B6CC (UI element base update)
 s32   fn_801A5608(u8* arg0);                              // 0x801A5608
 s32   fn_801A5830(u8* arg0);                              // 0x801A5830
 s32   fn_801A5A6C(u8* arg0);                              // 0x801A5A6C
@@ -33,28 +33,28 @@ extern void* lbl_805FB658;  // 0x805FB658 (global render object)
 
 // Pad-direction flags polled by the slider and grid: bit 0 = up/left-ish pair, etc.
 // Reads the four direction booleans (0x1/0x4000, 0x2/0x8000, 0x4/0x10000, 0x8/0x20000).
-// useRelease selects fn_801982E4 (element flag 0x100) instead of fn_801982A8.
+// useRelease selects UIInput_Repeated (element flag 0x100) instead of UIInput_Pressed.
 static inline void ReadDirs(bool useRelease, s32* d0, s32* d1, s32* d2, s32* d3) {
     if (useRelease) {
-        if (fn_801982E4(lbl_805FB670, 1) != 0 || fn_801982E4(lbl_805FB670, 0x4000) != 0) {
+        if (UIInput_Repeated(lbl_805FB670, 1) != 0 || UIInput_Repeated(lbl_805FB670, 0x4000) != 0) {
             *d0 = 1;
-        } else if (fn_801982E4(lbl_805FB670, 2) != 0 || fn_801982E4(lbl_805FB670, 0x8000) != 0) {
+        } else if (UIInput_Repeated(lbl_805FB670, 2) != 0 || UIInput_Repeated(lbl_805FB670, 0x8000) != 0) {
             *d1 = 1;
         }
-        if (fn_801982E4(lbl_805FB670, 4) != 0 || fn_801982E4(lbl_805FB670, 0x10000) != 0) {
+        if (UIInput_Repeated(lbl_805FB670, 4) != 0 || UIInput_Repeated(lbl_805FB670, 0x10000) != 0) {
             *d2 = 1;
-        } else if (fn_801982E4(lbl_805FB670, 8) != 0 || fn_801982E4(lbl_805FB670, 0x20000) != 0) {
+        } else if (UIInput_Repeated(lbl_805FB670, 8) != 0 || UIInput_Repeated(lbl_805FB670, 0x20000) != 0) {
             *d3 = 1;
         }
     } else {
-        if (fn_801982A8(lbl_805FB670, 1) != 0 || fn_801982A8(lbl_805FB670, 0x4000) != 0) {
+        if (UIInput_Pressed(lbl_805FB670, 1) != 0 || UIInput_Pressed(lbl_805FB670, 0x4000) != 0) {
             *d0 = 1;
-        } else if (fn_801982A8(lbl_805FB670, 2) != 0 || fn_801982A8(lbl_805FB670, 0x8000) != 0) {
+        } else if (UIInput_Pressed(lbl_805FB670, 2) != 0 || UIInput_Pressed(lbl_805FB670, 0x8000) != 0) {
             *d1 = 1;
         }
-        if (fn_801982A8(lbl_805FB670, 4) != 0 || fn_801982A8(lbl_805FB670, 0x10000) != 0) {
+        if (UIInput_Pressed(lbl_805FB670, 4) != 0 || UIInput_Pressed(lbl_805FB670, 0x10000) != 0) {
             *d2 = 1;
-        } else if (fn_801982A8(lbl_805FB670, 8) != 0 || fn_801982A8(lbl_805FB670, 0x20000) != 0) {
+        } else if (UIInput_Pressed(lbl_805FB670, 8) != 0 || UIInput_Pressed(lbl_805FB670, 0x20000) != 0) {
             *d3 = 1;
         }
     }
@@ -186,7 +186,7 @@ s32 fn_801A52A0(u8* arg0) {
     if (var_r31 != 0 || var_r30 != 0 || var_r29 != 0 || var_r28 != 0) {
         fn_801A72EC(arg0);
     }
-    if (fn_801982A8(lbl_805FB670, 0x40) != 0) {
+    if (UIInput_Pressed(lbl_805FB670, 0x40) != 0) {
         s32 row = *(s32*)(arg0 + 0x14C) + *(s32*)(arg0 + 0x15C);
         s32 col = *(s32*)(arg0 + 0x150) + *(s32*)(arg0 + 0x160);
         if (row < 0) {
@@ -223,7 +223,7 @@ s32 fn_801A52A0(u8* arg0) {
 // when the packed RGBA differs and notifies via the vtable (+0x2C/+0x30 with 0x20); (flag 0x10)
 // renders the child with the element's matrix at +0xF0, position at +0x15C and updates it.
 s32 fn_801A7EA0(u8* arg0, f32 farg0) {
-    fn_8019B6CC(arg0, farg0);
+    UIElement_Update(arg0, farg0);
     if (*(s32*)(arg0 + 0x64) & 0x20) {
         u8* child = *(u8**)(arg0 + 0x190);
         if (child != NULL) {
@@ -244,7 +244,7 @@ s32 fn_801A7EA0(u8* arg0, f32 farg0) {
     }
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         if (*(u8**)(arg0 + 0x190) != NULL) {
-            fn_80196678(lbl_805FB658, arg0 + 0xF0, farg0);
+            UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
             f32 px = *(f32*)(arg0 + 0x15C);
             f32 py = *(f32*)(arg0 + 0x160);
             f32 pz = *(f32*)(arg0 + 0x164);
@@ -256,7 +256,7 @@ s32 fn_801A7EA0(u8* arg0, f32 farg0) {
             (*(VFnI*)(*(u8**)(c2 + 0x138) + 0x2C))(c2, 8);
             u8* c3 = *(u8**)(arg0 + 0x190);
             (*(VFnF*)(*(u8**)(c3 + 0x138) + 0x18))(c3, farg0);
-            fn_80196B10((u8*)lbl_805FB658);
+            UIRenderModule_PopMatrix((u8*)lbl_805FB658);
         }
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
     }
