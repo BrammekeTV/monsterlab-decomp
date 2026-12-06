@@ -45,7 +45,7 @@ DRAW_EVERY = 100                                      # draw one frame in this m
 STALL = 90                                            # wall seconds without a new frame number
 STATES = os.path.join(PC, "states")                   # savestates of the last run from boot (never committed)
 INDEX = os.path.join(STATES, "index.json")
-STATE_EVERY = 1000                                    # a run from boot writes a state every this many frames
+STATE_EVERY = 1200                                    # a run from boot writes a state every this many frames
                                                       # (500 pushed the command line past Windows' 32k)
 
 FRAME = re.compile(r"^\[script\] .*frame (\d+)\)|^\[state\] frame (\d+):")
@@ -69,10 +69,11 @@ def state(what, pattern, after=0):
 
 
 class Stage:
-    def __init__(self, key, what, deadline, markers, press=(), pointer=(), path=None, accel=()):
+    def __init__(self, key, what, deadline, markers, press=(), pointer=(), path=None, accel=(), driver=()):
         self.key, self.what, self.deadline = key, what, deadline
         self.markers = markers                  # all must be seen (in any order; one log line counts once)
         self.press, self.pointer = press, pointer
+        self.driver = driver                    # "d@FROM-TO": the battle driver plays the player's side in those frames
         self.accel = accel                      # --accel strokes of the remote or Nunchuk (docs/port_runtime.md)
         self.path_shift = 0                     # frames the path file is moved by SHIFTS
         self.path = path                        # a file in tools/ for --pointer-path: a pointer that moves ("FRAME X Y" lines)
@@ -637,8 +638,8 @@ STAGES = [
           [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 271400), call("ExplorationInit",
            273000)],
           press=("RIGHT@264617-264717", "RSHAKE@264908-265208", "A@265588", "A@265888",
-                 "A@265940-284500/150") +
-                tuple(f"STICK_UP@{t}-{t + 900}" for t in range(265890, 284500, 1200)),
+                 "A@265940-277700/150") +
+                tuple(f"STICK_UP@{t}-{t + 900}" for t in range(265890, 277700, 1200)),
           pointer=("1350,855@264587", "1380,720@265890", "1431,939@276120", "1350,855@277620")),
     # Back on the map a pumpkin walks into the monster: shaken. A closes the radio message.
     Stage("pumpkin2", "the second pumpkin smashed: 2/8", 271100,
@@ -655,12 +656,10 @@ STAGES = [
           press=("UP@272325-272425", "RSHAKE@270659-270959"),
           pointer=("1350,855@271890", "1350,855@272290")),
     # UP meets a patrol: A on the attacks with the stick up.
-    Stage("patrol7", "a patrol beaten (a long battle), the Victory screen", 290000,
-          [level("village_arena", 270700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
-           274000)],
-          press=("A@273089", "A@273389", "A@271841-289000/150") +
-                tuple(f"STICK_{('UP', 'LEFT', 'RIGHT', 'DOWN')[k % 4]}@{t}-{t + 500}" for k, t in enumerate(range(271791, 289000, 600))),
-          pointer=("1380,720@271791", "1431,939@282200")),
+    Stage("patrol7", "a patrol beaten (a long battle, the battle driver), the Victory screen", 290000,
+          [level("village_arena", 270700), state("battle won", r"battle result: victory", 274000)],
+          press=("A@273089", "A@273389"), driver=("d@271000-289800",),
+          pointer=("1380,720@271791", "1431,939@284250")),
     # The monster is damaged from the patrols: the wrench, the head and the arms repaired.
     Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 282800,
           [call("StartChallenge", 280000), call("AssignFieldRepairHealthPointsToPlayer", 282000)],
@@ -674,24 +673,23 @@ STAGES = [
     # A patrol meets the idle monster here, so it walks away at once; three steps to the next junction, where the
     # pumpkin walks in: shaken (6/8). A closes the radio message.
     Stage("pumpkin6", "the sixth pumpkin: 6/8", 285950,
-          [call("QuestCounterUpdateNumber", 284350)],
-          press=("RIGHT@283075-283175", "UP@283575-283675", "LEFT@284075-284175", "RSHAKE@284156-284456",
-                 "A@284836", "A@285136", "A@285536")),
+          [call("QuestCounterUpdateNumber", 283500)],
+          press=("RIGHT@283075-283175", "UP@283575-283675", "LEFT@284075-284175", "RSHAKE@283310-283610",
+                 "A@283990", "A@284290", "A@284690")),
     # The walk goes on until a patrol turns up (left of the junction): A on the attacks every 150 frames, the
     # stick up for 900 of every 1200 (the other 300 recharge), then the results screens.
-    Stage("patrol8", "a patrol in the way: beaten in round 9, the results", 299450,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 295350), call("ExplorationInit",
-           297750)],
+    Stage("patrol8", "a patrol in the way: beaten (the battle driver), the results", 299450,
+          [state("battle won", r"battle result: victory", 290000), call("ExplorationInit",
+           296100)],
           press=("UP@285716-285816", "DOWN@286216-286316", "LEFT@286716-286816", "UP@287216-287316",
-                 "RIGHT@287716-287816", "LEFT@288216-288316", "UP@288716-288816", "A@289619-295459/150",
-                 "STICK_UP@289569-290469", "STICK_UP@290769-291669", "STICK_UP@291969-292869",
-                 "STICK_UP@293169-294069", "STICK_UP@294369-295269", "A@296259", "A@296759", "A@297759",
-                 "A@298259", "A@298859"),
-          pointer=("1380,720@289569", "1431,939@296059", "1350,855@297659")),
+                 "RIGHT@287716-287816", "LEFT@288216-288316", "UP@288716-288816", "A@294666", "A@295166", "A@296166",
+                 "A@296666", "A@297266"),
+          driver=("d@284400-310000",),
+          pointer=("1431,939@294466", "1350,855@296066")),
     # No pumpkin comes for a long time: the walk looks at one junction after the other (found with build/drive.py,
     # see the hand-over notes) until one walks into the monster on the way to the east.
     Stage("pumpkin7", "the seventh pumpkin: 7/8", 319350,
-          [call("QuestCounterUpdateNumber", 317350)],
+          [call("QuestCounterUpdateNumber", 316800)],
           press=("RIGHT@299889-299989", "LEFT@300389-300489", "UP@300889-300989", "DOWN@301389-301489",
                  "LEFT@301889-301989", "UP@302389-302489", "RIGHT@302889-302989", "UP@303389-303489",
                  "RIGHT@303889-303989", "LEFT@304389-304489", "DOWN@304889-304989", "RIGHT@305389-305489",
@@ -699,13 +697,12 @@ STAGES = [
                  "LEFT@307889-307989", "LEFT@308389-308489", "UP@308889-308989", "DOWN@309389-309489",
                  "RIGHT@309889-309989", "UP@310389-310489", "DOWN@310889-310989", "LEFT@311389-311489",
                  "LEFT@311889-311989", "DOWN@312389-312489", "RIGHT@315389-315489", "DOWN@315889-315989",
-                 "DOWN@316389-316489", "RIGHT@316889-316989", "RSHAKE@317131-317431", "A@317811", "A@318111",
-                 "A@318511")),
+                 "DOWN@316389-316489", "RIGHT@316889-316989", "RSHAKE@316710-317010", "A@317340", "A@317640",
+                 "A@318040")),
     # LEFT, then the last pumpkin walks in: at 8/8 the counter goes and the quest log gets its next entry.
     Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 322350,
-          [call("AddJournalEntry", 320650), call("QuestCounterCleanUp", 320750)],
-          press=("LEFT@320191-320291", "RSHAKE@320489-320789", "A@321169", "A@321469", "A@321869",
-                 "LEFT@322049-322149")),
+          [call("AddJournalEntry", 317200), call("QuestCounterCleanUp", 317300)],
+          press=("RSHAKE@317110-317410", "A@317740", "A@318040", "A@318440", "LEFT@318700-318800")),
     # Back to the town gate. A on the Mayor: he admits the Baron made him allow the house on the hill; Fuseless
     # calls the player home.
     Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 332850,
@@ -939,7 +936,8 @@ SHIFTS = [
     ("pumpkin2", 8500),  # the patrol of patrol6 takes eleven rounds, not four
     ("pumpkin3", 700),   # and the third pumpkin is met 700 frames later
     ("pumpkin4", 550),   # the fourth 550 frames later still
-    ("repair7", 4300),   # and the one of patrol7 starts earlier
+    ("repair7", 6350),   # the battle driver wins patrol7 at frame 294254; the screens after it follow
+    ("pumpkin6", 1300),  # the fifth pumpkin is met later
     ("castle5", 31246),  # pumpkins 6 to 8: a long walk and a third battle
     ("patrols", 1000),   # the first patrol is met at another node: two more steps to the Mayor
 ]
@@ -959,6 +957,7 @@ for _first, _by in SHIFTS:
         _st.press = tuple(_shifted(x, _by) for x in _st.press)
         _st.pointer = tuple(_shifted(x, _by) for x in _st.pointer)
         _st.accel = tuple(_shifted(x, _by) for x in _st.accel)
+        _st.driver = tuple(_shifted(x, _by) for x in _st.driver)
 
 
 class Judge:
@@ -1137,6 +1136,7 @@ def input_lines(stages):
     for st in stages:
         lines += [f"press {p}" for p in st.press]
         lines += [f"accel {p}" for p in st.accel]
+        lines += [f"driver {p.split('@')[1]}" for p in st.driver]
         for p in st.pointer:
             xy, at = p.split("@")
             x, y = (int(v) for v in xy.split(","))
