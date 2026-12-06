@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-12-07",
+   "time": "00:02",
+   "text": "Tidier lab: the robot evolution experiment's routines now live together in one place, with the game playing exactly as before. 45 routines of the castle saw experiment (tracks, paths, obstacles and the blade) now have proper names, and 80 more small script routines are decompiled (round 33)."
+  },
+  {
    "date": "2026-12-06",
    "time": "23:49",
    "text": "48 more of the game's small script routines are decompiled (round 32)."
