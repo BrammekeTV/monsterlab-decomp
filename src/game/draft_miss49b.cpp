@@ -28,7 +28,7 @@ extern u8 lbl_803584A0[];
 extern s32 lbl_803582E0[];
 extern void* lbl_80358470[];
 extern u32 lbl_80358488[];
-extern void* lbl_803C4F60[];
+extern void* gVictoryShotHiddenUI[];
 extern f32 lbl_80357748[];
 extern u8 lbl_805F83E0[];
 extern const char lbl_80381868[];
@@ -54,8 +54,8 @@ u8* fn_800E5684(u8* p);
 void* fn_800E60BC(void);
 void fn_8012649C(void);
 s32 fn_8016195C(void* p, s32 a, s32 b, void* c);
-void fn_8004D760(u8* c, u8* monster);
-void* fn_8004DAF8(void* c, s32 a, s32 b);
+void CharacterSetMonster(u8* c, u8* monster);
+void* CharacterBuildFighter(void* c, s32 a, s32 b);
 s32 fn_801A3010(void* obj, void* data);
 void fn_8004CEE8(void*);
 void fn_800D8114(u8* world);
@@ -340,8 +340,8 @@ void fn_8001F6A4(u8* arg0) {
         *(u8**)(arg0 + 0xC) = temp;
         if (temp != NULL) {
             if (*(u8**)(arg0 + 0x4) != NULL) {
-                fn_8004D760(temp, *(u8**)(arg0 + 0x4));
-                fn_8004DAF8(*(void**)(arg0 + 0xC), 1, 0);
+                CharacterSetMonster(temp, *(u8**)(arg0 + 0x4));
+                CharacterBuildFighter(*(void**)(arg0 + 0xC), 1, 0);
                 lbl_805FB038 = 5;
             }
             sub = *(u8**)(arg0 + 0x8);
@@ -449,7 +449,7 @@ void fn_8003D4B0(void) {
 }
 
 // 0x80042B30
-void fn_80042B30(void) {
+void VictoryShot_FlashAndRestoreUI(void) {
     s32 i;
     u8* obj;
 
@@ -457,10 +457,10 @@ void fn_80042B30(void) {
     fn_801D5D14(1, 0.08f);
     PlaySound(0x4AE3C760u, 0, 0, 0, 0, 0);
     for (i = 0; i < 0x96; i++) {
-        obj = (u8*)lbl_803C4F60[i];
+        obj = (u8*)gVictoryShotHiddenUI[i];
         if (obj != NULL) {
             ((void (*)(void*, s32))(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 2);
-            lbl_803C4F60[i] = NULL;
+            gVictoryShotHiddenUI[i] = NULL;
         }
     }
 }

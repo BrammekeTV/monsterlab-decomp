@@ -183,7 +183,7 @@ void fn_801ED554(u8* arg0, u8* arg1) {
 // 0x8020ECB0
 // Copies a part record: count and u16 table at +0x20/+0x22, scalar fields, and five part slots
 // (each slot copies the part into the 0x30-byte block at +0x4C, or is cleared to -1 / NULL).
-void fn_8020ECB0(u8* arg0, u8* arg1) {
+void OwnedMonster_Copy(u8* arg0, u8* arg1) {
     u32 i = 0;
     s32 k;
 

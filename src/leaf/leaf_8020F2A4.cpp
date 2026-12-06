@@ -8,6 +8,6 @@
 extern u8 lbl_80388E30[];
 
 // 0x8020F2A4
-extern "C" void fn_8020F2A4(u8* a3) {
+extern "C" void BattleIntroOutro_BaseInit(u8* a3) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 0) = (u32)((u32)(uintptr_t)((u8*)&lbl_80388E30));
 }

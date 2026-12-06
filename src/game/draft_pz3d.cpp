@@ -96,7 +96,7 @@ extern "C" {
 // Weighted random pick: n weights at stride 4 from +0xC (negatives count as 0). Rolls a value in
 // [0,1) times the total and returns the first index whose running sum reaches it (0 if none).
 // Note: the running sum starts with weight 0 and adds it again in the first step (as the original does).
-s32 fn_8020DD90(u8* arg0, s32 n) {
+s32 AiSelection_WeightedPick(u8* arg0, s32 n) {
     if (n < 1) return 0;
     f32 total = 0.0f;
     u8* p = arg0;

@@ -32,7 +32,7 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                            // 0x
 u32   StringHash(const char* s);                                           // 0x801EB704
 void  ZoneLog(void* loader, const char* fmt, ...);                         // 0x8000CC30
 void  fn_8004CEE8(void*);
-void  fn_8004D760(u8* c, u8* monster);
+void  CharacterSetMonster(u8* c, u8* monster);
 void  fn_80053550(u8* ent, s32 a);                                         // 0x80053550
 f32   fn_800B7464(u8* p);                                                  // 0x800B7464
 u32   fn_800D63CC(void* path, s32 a);                                      // 0x800D63CC
@@ -427,7 +427,7 @@ s32 fn_800130E8(u8* self, s32 a, s32 b) {
                 if (!(fl & 0x80) &&
                     (*(void**)(self + 0x2C) != *(void**)(gSaveSystem + 0x130) || *(s32*)(gSaveSystem + 0x138) == 2) &&
                     (fl & 0x800) && (*(CheckFn*)(*(u8**)self + 0xF0))(self) == 0) {
-                    fn_8004D760(self, gGame + 0x10000 + idx * 0x13C - 0x5468);
+                    CharacterSetMonster(self, gGame + 0x10000 + idx * 0x13C - 0x5468);
                 }
                 if ((void*)self == *(void**)(gGame + 0x10000 - 0x29EC) && *(s32*)(gSaveSystem + 0x138) == 2) {
                     u32 j = fn_800D63CC(*(void**)(self + 0xA00), 0);

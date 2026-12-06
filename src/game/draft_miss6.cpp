@@ -50,10 +50,10 @@ f32    sinf(f32 x);
 u32    fn_8003F858(void);                                        // 0x8003F858
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
 u32    fn_80044C0C(void);                                        // 0x80044C0C
-void   fn_80046F5C(void);                                        // 0x80046F5C
+void   CombatHud_ResetSelection(void);                                        // 0x80046F5C
 void   fn_8004739C(s32 action);                                  // 0x8004739C
-s32    fn_8004E2A4(u8* fighter, s32 slot);                       // 0x8004E2A4
-void   fn_8004F310(void* limb, s32 idx, s32 a, s32 b);           // 0x8004F310
+s32    CharacterGetPartHealth(u8* fighter, s32 slot);                       // 0x8004E2A4
+void   LimbPlayReactionNamed(void* limb, s32 idx, s32 a, s32 b);           // 0x8004F310
 void   fn_800699E4(u8* prop, u32 state, f32 t);                  // 0x800699E4
 void   fn_80069EEC(u8* prop);                                    // 0x80069EEC
 s32    fn_800D5800(u8* p);                                       // 0x800D5800
@@ -121,8 +121,8 @@ void   fn_801FD730(u8* audio);                                   // 0x801FD730
 void   fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
 void*  fn_80209814(void* v);                                     // 0x80209814
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
-s32    fn_80212E28(u8** slot);                                   // 0x80212E28
-s32    fn_80216700(GameDb* db, s32 key, s32 index);              // 0x80216700
+s32    FighterPartIsBroken(u8** slot);                                   // 0x80212E28
+s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
 s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
 s32    fn_8026829C(u32* freeBlocks, u32* freeInodes);            // 0x8026829C
 }
@@ -191,7 +191,7 @@ extern "C" {
 // Shows the combat selection HUD: re-selects the HUD screen, plays the cursor animations, restarts
 // the reactions of every fighter's limbs and starts the camera animation.
 void ShowSelectionHUD(void) {
-    fn_80046F5C();
+    CombatHud_ResetSelection();
     if (lbl_805FB0A8[0] != 0) {
         lbl_805FB0A9[0] = 1;
         return;
@@ -420,23 +420,23 @@ void PlayMonsterAttackAnimation(u32 /*0x55*/ a0) {
     u8* fighter = (u8*)a0;
     if (fighter == NULL) return;
     s32 mode = 3;
-    if (fn_8004E2A4(fighter, 3) <= 0) mode = 2;
+    if (CharacterGetPartHealth(fighter, 3) <= 0) mode = 2;
     for (s32 i = 0; i < 5; i++) {
         u8* limb = *(u8**)(fighter + 0xC50 + i * 4);
-        if (limb != NULL && i != 1) fn_8004F310(limb, 1, mode, 0);
+        if (limb != NULL && i != 1) LimbPlayReactionNamed(limb, 1, mode, 0);
     }
     CharacterStartReaction(fighter);
 }
 
 // 0x800F4C9C
 // Plays a particle effect (a1) on one of the object's emitters (hash a2), unless the object is a
-// battle fighter flagged 0x1000 whose slot is reported busy by fn_80212E28.
+// battle fighter flagged 0x1000 whose slot is reported busy by FighterPartIsBroken.
 void PlayAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
     u8* obj = (u8*)a0;
     if (obj == NULL) return;
     if ((*(u32*)(*(u8**)(obj + 4) + 0x1C) & 0x1000) &&
         (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj) != NULL && gBattle != NULL &&
-        fn_80212E28((u8**)((*(GetCCFn*)(*(u8**)obj + 0xCC))(obj) + 0x28))) {
+        FighterPartIsBroken((u8**)((*(GetCCFn*)(*(u8**)obj + 0xCC))(obj) + 0x28))) {
         return;
     }
     u8* emitters = obj + 0x94;
@@ -473,7 +473,7 @@ void PlayFootStepSound(void* a0) {
     if (*(s32*)((u8*)gGameDb + 0x10) != 1) return;
     if (ground == -1) return;
 
-    u32 sound = (u32)fn_80216700(gGameDb, (s32)material, ground);
+    u32 sound = (u32)GameDbFindFootstepSound(gGameDb, (s32)material, ground);
     if (WorldGetPhase(gGame + 0xD5F0) == 6) {
         EnsureSoundContext();
         PlaySound(sound, NULL, 0, 0, 0, 0);

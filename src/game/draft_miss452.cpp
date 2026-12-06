@@ -24,13 +24,13 @@ int    SysSprintf(char* buf, const char* fmt, ...);
 u8*    fn_801094F4(char* name, s32 flags);
 s32    fn_801B41F0(u8* a, u8* b);
 void   DebugActionSelectionMenu(u8* inner);
-void   fn_8003FC6C(u8* inner, s32 v);
-void   fn_8003FF30(u8* inner);
-u32    fn_8003FFA4(u8* inner, u8* choice);
-s32    fn_8003FFD0(u8* inner);
-void   fn_80040028(u8* inner);
+void   DebugActionMenu_Build(u8* inner, s32 v);
+void   DebugActionMenu_Open(u8* inner);
+u32    DebugActionMenu_TakeChoice(u8* inner, u8* choice);
+s32    DebugActionMenu_SelectedValue(u8* inner);
+void   DebugActionMenu_Close(u8* inner);
 void   fn_8007D004(s32 dst, u8* src, s32 cur, s32 delta);
-void   fn_8020F46C(u8* p, u8* choice);
+void   SelectionCallback_SetChoice(u8* p, u8* choice);
 f64    fn_8033ED6C(f64 x);
 u8*    fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 void*  fn_801EB94C(void* p);
@@ -271,7 +271,7 @@ void fn_8002C444(u8* out, u8* rec, f32 dt) {
 // Refreshes the object's choice state: fills the inner block when empty, recomputes the flag at
 // obj+0x50 from the global at lbl_8047C7D8, then runs the choice step (apply and finish, or only
 // finish) depending on the result.
-void fn_8003FA08(u8* obj) {
+void DebugMenuSelection_Update(u8* obj) {
     u8 choice[12];
     u8* inner = *(u8**)(obj + 0x4C);
     if (*(s32*)(inner + 0x84) == 0) {
@@ -282,18 +282,18 @@ void fn_8003FA08(u8* obj) {
     u8 match = (fn_801B41F0(lbl_8047C7D8, inner2) == cur);
     u8* inner3 = *(u8**)(obj + 0x4C);
     if (*(u8*)(inner3 + 0x98) == 0 || (match == 1 && *(u8*)(obj + 0x50) == 0)) {
-        fn_8003FC6C(inner3, *(s32*)(obj + 0x8));
+        DebugActionMenu_Build(inner3, *(s32*)(obj + 0x8));
     }
     *(u8*)(obj + 0x50) = match;
-    fn_8003FF30(*(u8**)(obj + 0x4C));
+    DebugActionMenu_Open(*(u8**)(obj + 0x4C));
     ChoiceInit(choice);
-    if (fn_8003FFA4(*(u8**)(obj + 0x4C), choice) == 1U) {
-        fn_8020F46C(obj, choice);
-        fn_80040028(*(u8**)(obj + 0x4C));
+    if (DebugActionMenu_TakeChoice(*(u8**)(obj + 0x4C), choice) == 1U) {
+        SelectionCallback_SetChoice(obj, choice);
+        DebugActionMenu_Close(*(u8**)(obj + 0x4C));
         ChoiceDestroy(choice, -1);
         return;
     }
-    fn_8003FFD0(*(u8**)(obj + 0x4C));
+    DebugActionMenu_SelectedValue(*(u8**)(obj + 0x4C));
     ChoiceDestroy(choice, -1);
 }
 

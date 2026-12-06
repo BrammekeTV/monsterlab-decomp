@@ -8,7 +8,7 @@
 
 extern u8 lbl_805F8270[];
 extern u8* lbl_805FAF78;
-extern "C" s32 fn_8004D3F8(void*, char*, s32, s32);
+extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
 
 // 0x8001E3A4
 void LightningTowerResetAnim(void) {
@@ -20,5 +20,5 @@ void LightningTowerResetAnim(void) {
     if (t1 == 0) {
         return;
     }
-    fn_8004D3F8((void*)(t1), (char*)((u8*)&lbl_805F8270), (s32)((u32)(0)), (s32)((u32)(1)));
+    CharacterPlayLimbAnim((void*)(t1), (char*)((u8*)&lbl_805F8270), (s32)((u32)(0)), (s32)((u32)(1)));
 }

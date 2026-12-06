@@ -20,7 +20,7 @@ void  fn_800325D8(u8* arg0, f32 dt);                         // 0x800325D8
 void  fn_80031F84(s32 arg0);                                 // 0x80031F84
 void  fn_80032A98(u8* arg0);                                 // 0x80032A98
 void  fn_80032CFC(u8* arg0, u8* arg1);                       // 0x80032CFC
-void* fn_80040A08(u8* arg0, s32 arg1);                       // 0x80040A08
+void* BattleScene_Delete(u8* arg0, s32 arg1);                       // 0x80040A08
 u8*   fn_8007F900(u8* mgr, s32 type);                        // 0x8007F900
 void  fn_800822A8(u8* arg0, u8* arg1);                       // 0x800822A8
 u32   fn_8015B82C(u8* hdr, s32 x, s32 y);                    // 0x8015B82C
@@ -35,7 +35,7 @@ extern const char lbl_80357F38[];   // 0x80357F38 "Image_%d"
 extern u8   lbl_803584A0[];         // 0x803584A0 (vtable)
 extern s32  lbl_803C4E28[];         // 0x803C4E28 (combat part zone-loaded flags)
 extern void* lbl_805FB010;          // 0x805FB010
-extern u8*  lbl_805FB014;           // 0x805FB014 (battle camera object)
+extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 extern u8*  lbl_805FB018;           // 0x805FB018
 extern void* lbl_805FB01C;          // 0x805FB01C
 extern void* lbl_805FB020;          // 0x805FB020
@@ -354,9 +354,9 @@ u8* fn_8003E3A4(u8* p, s32 del) {
     }
     lbl_805FB1C0 = 0;
     lbl_805FB1C1 = 0;
-    if (lbl_805FB014 != NULL) {
-        fn_80040A08(lbl_805FB014, 1);
-        lbl_805FB014 = NULL;
+    if (gBattleScene != NULL) {
+        BattleScene_Delete(gBattleScene, 1);
+        gBattleScene = NULL;
     }
     if (lbl_805FB018 != NULL) {
         operator_delete(lbl_805FB018);

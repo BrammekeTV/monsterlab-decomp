@@ -51,7 +51,7 @@ u8*   ObjDbLookup(void* db, s32 id);
 u8*   ObjRefDtor(u8* ref, s32 flags);
 Vec3* PathGetPosition(PathFollower* p);                     // 0x800D5xxx
 void  fn_80053418(u8* arg0);                                // 0x80053418
-void* fn_8004D7E0(u8*, s32, s32);                           // 0x8004D7E0
+void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
 s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
 void  fn_800D6B0C(s32* rec);                                // 0x800D6B0C (resets a spawn record)
 void  fn_800D70EC(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
@@ -95,7 +95,7 @@ u8*   ObjDbLookup(void* db, s32 id);
 u8*   ObjRefDtor(u8* ref, s32 flags);
 Vec3* PathGetPosition(PathFollower* p);
 void  fn_80053418(u8* arg0);                                // 0x80053418
-void* fn_8004D7E0(u8*, s32, s32);                           // 0x8004D7E0
+void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
 s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
 void  fn_800D6B0C(s32* rec);                                // 0x800D6B0C (resets a spawn record)
 void  fn_800D70EC(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
@@ -160,7 +160,7 @@ void  fn_801E8D74(void* out, void* list, void* owner, void* anim);   // 0x801E8D
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   fn_801C5C60(s32 a);                                   // 0x801C5C60
 s32   fn_800D59D4(u8* a3);                                  // 0x800D59D4
-void* fn_8004D968(u8*, s32, s32);                           // 0x8004D968
+void* CharacterSetPresetMonster(u8*, s32, s32);                           // 0x8004D968
 s32  fn_800ED944(u8* p, void* owner, f32 dt);                       // 0x800ED944 (lightning callback)
 u32   StringHash(const char* s);
 extern u8 lbl_8047C7AC[];
@@ -804,7 +804,7 @@ void SpawnRandomMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
     *(f32*)(st + 0x8) = z;
     fn_80053418(e);
     *(s32*)(e + 0x880) = 3;
-    if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) fn_8004D7E0(e, (s32)a1, 0);
+    if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetRandomMonster(e, (s32)a1, 0);
     for (s32 i = 0; i < 5; i++) {
         PartInstance* part = *(PartInstance**)(e + 0x89C + i * 4);
         if (part != NULL) PartGetCurrentHealth(part);
@@ -1091,7 +1091,7 @@ void SpawnMonsterAtNode(void* a0, u32 a1, s32 a2, s32 a3) {
     }
     if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) &&
         (*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) {
-        fn_8004D968(e, 1, 0);
+        CharacterSetPresetMonster(e, 1, 0);
     }
     if (WorldGetPhase(gGame + 0xD5F0) == 2 && a2 >= 0 && a3 >= 0) {
         fn_800D6B0C((s32*)rec);

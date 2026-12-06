@@ -12,7 +12,7 @@ struct TargetList5 { s32 limbs[5]; s32 count; };
 extern "C" {
 int   SysSprintf(char* buf, const char* fmt, ...);        // 0x80142EFC
 u8**  FighterGetSlot(u8* f, s32 i);                       // 0x8020E794
-void  fn_80041810(u8* dst, u8* src);                      // copy a choice (action, limb flag, limb)
+void  FighterStatsGetChoice(u8* dst, u8* src);                      // copy a choice (action, limb flag, limb)
 void* ChoiceDestroy(void* c, s32 del);                    // 0x8020F394
 void  TargetListInit(void* t);                            // 0x802161DC
 void  TargetListDecode(void* t, const u32* mask, s32 side);   // 0x80216240
@@ -189,7 +189,7 @@ BOOL FighterHasOwnHeadAnims(void** fighter) {
 
 // 0x80212E28
 // A limb slot is out of action (hp <= 0); a missing slot counts as out of action.
-BOOL fn_80212E28(u8** slot) {
+BOOL FighterPartIsBroken(u8** slot) {
     if (slot == NULL) return TRUE;
     return **(s32**)slot <= 0;
 }
@@ -209,7 +209,7 @@ void ReactionBuildNamed(char* out, s32 limb, void* fighter, s32 reaction) {
 
 // 0x8021570C
 // Same, for the reaction id of an action (row of the 0x14-byte table at db+0x430, `action`).
-void fn_8021570C(char* out, s32 limb, void* fighter, s32 action) {
+void ReactionBuildForActionRow(char* out, s32 limb, void* fighter, s32 action) {
     PartAction a = (*(PartAction**)(gGameDb->data + 0x430))[action];
     ReactionBuildOne(out, limb, fighter, ReactionName(a.type));
 }
@@ -233,7 +233,7 @@ void fn_80215848(char* out, u8* round, void** fighter) {
     TargetListDecode(&t, &mask, *(s32*)(round + 0x34));
     s32 limb = t.limbs[0];
     if (limb <= -1 || limb >= 5 || FighterHasOwnHeadAnims(fighter) || fighter == NULL ||
-        fn_80212E28(FighterGetSlot((u8*)fighter, limb))) {
+        FighterPartIsBroken(FighterGetSlot((u8*)fighter, limb))) {
         limb = 4;
     }
     const char* name = fn_80212E50(FighterGetSlot((u8*)fighter, limb)) ? "injureheavy" : "injurelight";
@@ -247,7 +247,7 @@ void fn_80215848(char* out, u8* round, void** fighter) {
 void ReactionBuildRecover(char* out, void** fighter) {
     const char* name = "idlereg";
     u8** legs = FighterGetSlot((u8*)fighter, 1);
-    if (legs != NULL && fn_80212E28(legs)) {
+    if (legs != NULL && FighterPartIsBroken(legs)) {
         name = "idlehurt";
     } else {
         u8** torso = FighterGetSlot((u8*)fighter, 4);
@@ -291,7 +291,7 @@ void fn_80215C5C(char* out, u8* c, void** fighter) {
             u8* opp = ((u8**)(gBattle + 0xA00))[0];
             if ((void**)opp == fighter) opp = ((u8**)(gBattle + 0xA00))[1];
             u8 oc[12];
-            fn_80041810(oc, opp + 0x20);
+            FighterStatsGetChoice(oc, opp + 0x20);
             u8* oppLimb = ((u8**)opp)[*(s32*)(oc + 8)];
             ChoiceDestroy(oc, -1);
             u8* myLimb = (u8*)fighter[*(s32*)(c + 8)];
@@ -330,7 +330,7 @@ void ReactionBuildHit(u8* round, char* out, s32 side) {
     u8* battle = *(u8**)(round + 0x78);
     u8* fighter = ((u8**)(battle + 0xA00))[side];
     u8 ch[12];
-    fn_80041810(ch, fighter + 0x20);
+    FighterStatsGetChoice(ch, fighter + 0x20);
     s32 action = *(s32*)ch;
     ChoiceDestroy(ch, -1);
     const u8* tab = *(u8**)(gGameDb->data + 0x430);

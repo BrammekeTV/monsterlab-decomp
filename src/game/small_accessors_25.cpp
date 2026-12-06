@@ -90,7 +90,7 @@ extern "C" u32 fn_801F5248(u8* a3) {
 // Stores a4 in slot [count] of the list at +0xA1C, where count is the word at +0xA30, then counts up by one. The
 // store can land on the counter itself (slot 5 is the word at +0xA30), and the original then counts up from that
 // word as it now stands, so the count is read again after the store.
-extern "C" void fn_80213130(u8* a3, s32 a4) {
+extern "C" void BattleAddListener(u8* a3, s32 a4) {
     s32 count = *(s32*)(a3 + 0xA30);
     *(s32*)(a3 + 0xA1C + count * 4) = a4;
     *(s32*)(a3 + 0xA30) = *(s32*)(a3 + 0xA30) + 1;
@@ -134,7 +134,7 @@ extern "C" s32 fn_80208CA8(u8* a3) {
 
 // 0x8020F530
 // Sets the byte at +0x44 to 1. Returns the byte at +0x46 when the byte at +0x45 was set before, else 0.
-extern "C" s32 fn_8020F530(u8* a3) {
+extern "C" s32 ChargeCallback_Poll(u8* a3) {
     u8 was = *(u8*)(a3 + 0x45);
     *(u8*)(a3 + 0x44) = 1;
     if (was != 0) {
@@ -163,7 +163,7 @@ extern "C" void fn_8020F384(u8* a3, s32 a4, s32 a5, s32 a6) {
 // 0x8020F46C
 // Copies the word at +0x0 of a4 to +0x38 of the object that the pointer at +0x8 of a3 refers to, the byte at +0x4
 // of a4 to +0x3C and the word at +0x8 of a4 to +0x40; then sets the byte at +0x4 of a3 to 1.
-extern "C" void fn_8020F46C(u8* a3, u8* a4) {
+extern "C" void SelectionCallback_SetChoice(u8* a3, u8* a4) {
     u8* target = *(u8**)(a3 + 0x8);
     *(s32*)(target + 0x38) = *(s32*)(a4 + 0x0);
     *(u8*)(target + 0x3C) = *(u8*)(a4 + 0x4);

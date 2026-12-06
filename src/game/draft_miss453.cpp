@@ -39,9 +39,9 @@ void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 u32    PadGetButtons(s32 chan);
 BOOL   PadButtonHeld(s32 button);
 s32    RoundGetAttacker(void* round);
-char*  fn_80040F20(s32 idx, u8* buf);                      // 0x80040F20
-char*  fn_80040EFC(s32 idx, u8* buf);                      // 0x80040EFC
-s32    fn_80041A8C(void);                                  // 0x80041A8C
+char*  BattleRoleLabel(s32 idx, u8* buf);                      // 0x80040F20
+char*  BattleSideLabel(s32 idx, u8* buf);                      // 0x80040EFC
+s32    BattleScene_GetMode(void);                                  // 0x80041A8C
 u8*    AnimSetGetClip(void* set, s32 index);
 s32    fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj);  // 0x801AC944
 void   fn_801AC8A0(u8* a, s32 b, u8* obj);                 // 0x801AC8A0
@@ -107,13 +107,13 @@ void fn_8003CE20(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x80041994
-// Per-frame menu check: when no pad button is held, fn_80041A8C() bit 0 is set and the byte at
+// Per-frame menu check: when no pad button is held, BattleScene_GetMode() bit 0 is set and the byte at
 // +0xC is nonzero, refreshes the two name buffers for both sides (with the side flag at lbl_803C2A20+0x820
 // forced to 1); otherwise calls the object's slot-0x14 update.
-void fn_80041994(u8* arg0) {
+void StepListener_Update(u8* arg0) {
     u8 buf0[0x100];
     u8 buf1[0x100];
-    if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0 || !(fn_80041A8C() & 1) || *(u8*)(arg0 + 0xC) == 0) {
+    if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0 || !(BattleScene_GetMode() & 1) || *(u8*)(arg0 + 0xC) == 0) {
         (*(void (**)(u8*))(*(u8**)arg0 + 0x14))(arg0);
         return;
     }
@@ -123,8 +123,8 @@ void fn_80041994(u8* arg0) {
     *(u8*)(lbl_803C2A20 + 0x820) = 1;
     do {
         s32 isAttacker = (RoundGetAttacker(round) == i);
-        fn_80040F20(isAttacker, buf0);
-        fn_80040EFC(i, buf1);
+        BattleRoleLabel(isAttacker, buf0);
+        BattleSideLabel(i, buf1);
         i += 1;
     } while (i < 2);
     *(u8*)(lbl_803C2A20 + 0x820) = saved;

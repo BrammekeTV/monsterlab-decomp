@@ -51,8 +51,8 @@ u32    VIGetTvFormat(void);
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
 s32    WorldGetPhase(void* world);                                    // 0x800D83A8
 void   QuatFromMtx(Quat* out, const f32 m[12]);                       // 0x801456E4
-void* fn_8004D2C8(u8* arg0, const char* arg1, s32 arg2, s32 arg3);          // 0x8004D2C8
-s32    fn_8004D3F8(void* c, const char* name, s32 a, s32 b);          // 0x8004D3F8
+void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);          // 0x8004D2C8
+s32    CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);          // 0x8004D3F8
 s32    fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 s32    fn_800D5800(u8* p);                                            // 0x800D5800
 void   fn_800D83B8(u8* a3, s32 a4);                                   // 0x800D83B8
@@ -101,8 +101,8 @@ void   fn_801F5724(u32 button);                                       // 0x801F5
 void   fn_801F57A4(s32 v);                                            // 0x801F57A4
 void   fn_801F57B8(void);                                             // 0x801F57B8
 void   fn_801F5814(s32 a);                                            // 0x801F5814
-u8*    fn_8020E7EC(u8* p, u8* a, u8* b);                              // 0x8020E7EC (b is a pointer: the old decl takes s32)
-BOOL   fn_80212E28(u8** slot);                                        // 0x80212E28
+u8*    FighterSlot_Init(u8* p, u8* a, u8* b);                              // 0x8020E7EC (b is a pointer: the old decl takes s32)
+BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
 void   fn_80220A8C(u8* p, s32 seed);                                  // 0x80220A8C
 s32    fn_80216754(GameDb* db, u32 key);                              // 0x80216754
 void   fn_802C8AB4(u8* p);                                            // 0x802C8AB4
@@ -356,7 +356,7 @@ void InitializeOperatingTable(void) {
     }
     if (*(u8**)t != NULL) {
         PlaceOnTableLocator(t);
-        fn_8004D2C8(*(u8**)t, "hanging", 0, 1);
+        CharacterQueueLimbAnim(*(u8**)t, "hanging", 0, 1);
         KillHighlights();
     }
 
@@ -378,7 +378,7 @@ void InitializeOperatingTable(void) {
             if (rec != NULL) {
                 u8* owner = *(u8**)(tt + i * 4 + 0xC04);
                 if (owner != NULL) owner += 0x264;
-                rec = fn_8020E7EC(rec, tt + i * 0x30 + 0x83C, owner);
+                rec = FighterSlot_Init(rec, tt + i * 0x30 + 0x83C, owner);
             }
             c = *(u8**)(tt + i * 4 + 0xC04);
             *(u8**)(c + 0x268) = rec;
@@ -412,7 +412,7 @@ void InitializeOperatingTable(void) {
     LightningTowerShowMonster(0);
     if (lbl_805FAF78 != NULL) {
         u8* obj = *(u8**)lbl_805FAF78;
-        if (obj != NULL) fn_8004D3F8(obj, "hanging", 0, 1);
+        if (obj != NULL) CharacterPlayLimbAnim(obj, "hanging", 0, 1);
     }
     *(s32*)(lbl_805FAF78 + 0xAE4) = 1;
     fn_800D83B8(gGame + 0xD5F0, 7);
@@ -765,7 +765,7 @@ void PlayFootStepEffect(void* a0) {
         u8* o = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
         if (o != NULL && gBattle != NULL) {
             u8* o2 = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
-            if (fn_80212E28((u8**)(o2 + 0x28)) != 0) return;
+            if (FighterPartIsBroken((u8**)(o2 + 0x28)) != 0) return;
         }
     }
     s32 idx = (s32)fn_801EC880(p + 0x94, emitter);

@@ -19,13 +19,13 @@ Vec3 fn_80124610(u8* a, f32* b);               // 0x80124610
 
 void CharacterSetInCombat(Character* c, BOOL on);  // 0x8004D2B8
 void WorldPreUpdate(void* world);
-void fn_8003DCE0(u8* p);
-void fn_8004C718(u8* p, s32 idx, void* elem);
-void fn_8004D760(u8* c, u8* monster);
-void* fn_8004DAF8(void* c, s32 a, s32 b);
-void fn_8004DCEC(u8* p, s32 idx);
+void LimbRelease(u8* p);
+void CharacterSetLimb(u8* p, s32 idx, void* elem);
+void CharacterSetMonster(u8* c, u8* monster);
+void* CharacterBuildFighter(void* c, s32 a, s32 b);
+void CharacterResolveLimbHandle(u8* p, s32 idx);
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);
-void* fn_8004FFB4(void* id, void* part);
+void* LimbCreateSlot(void* id, void* part);
 s32 fn_801A3010(void* obj, void* data);  // 0x801A3010
 extern u8 gWorldState[];
 extern s32 lbl_803C4E28[];
@@ -440,14 +440,14 @@ void fn_80117430(u8* self) {
             }
             for (s32 i = 0; i < 5; i++) {
                 u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
-                fn_8004C718(*(u8**)(self + 0x28), i, NULL);
-                fn_8003DCE0(limb);
+                CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
+                LimbRelease(limb);
             }
             u8* mon = *(u8**)(lbl_805FBBE0 + *(s32*)(self + 0x2C) * 4 + 0xA30);
             *(u8**)(self + 0x20) = mon;
             if (mon != NULL) {
-                fn_8004D760(*(u8**)(self + 0x28), mon);
-                fn_8004DAF8(*(u8**)(self + 0x28), 1, 0);
+                CharacterSetMonster(*(u8**)(self + 0x28), mon);
+                CharacterBuildFighter(*(u8**)(self + 0x28), 1, 0);
                 lbl_805FB038 = 5;
             }
             *(s32*)(self + 0x30) = *(s32*)(self + 0x2C);
@@ -459,14 +459,14 @@ void fn_80117430(u8* self) {
         if (lbl_803C4E28[i] == 0) return;
     }
     for (s32 i = 0; i < 5; i++) {
-        fn_8004DCEC(*(u8**)(self + 0x28), i);
+        CharacterResolveLimbHandle(*(u8**)(self + 0x28), i);
         u8* ch = *(u8**)(self + 0x28);
         void* id = *(void**)(ch + i * 4 + 0xC6C);
         if (id != NULL) {
-            u8* part = (u8*)fn_8004FFB4(id, *(void**)(*(u8**)(self + 0x20) + i * 4 + 4));
+            u8* part = (u8*)LimbCreateSlot(id, *(void**)(*(u8**)(self + 0x20) + i * 4 + 4));
             if (part != NULL) {
-                fn_8004C718(*(u8**)(self + 0x28), i, NULL);
-                fn_8004C718(*(u8**)(self + 0x28), i, part);
+                CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
+                CharacterSetLimb(*(u8**)(self + 0x28), i, part);
                 u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
                 if (limb != NULL) {
                     fn_8004EDD0(limb, 0, 0);

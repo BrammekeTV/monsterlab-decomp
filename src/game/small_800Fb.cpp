@@ -11,7 +11,7 @@ extern u8   gGame[];                  // 0x803B53A0
 extern u8*  gBattle;                  // 0x805FBBB8
 extern u8   lbl_803C4298[];           // 0x803C4298 (level info block)
 extern u8   lbl_805FBBE0[];           // 0x805FBBE0 (inventory block pointer)
-extern u8   lbl_805FB014[];           // 0x805FB014 (global object pointer)
+extern u8   gBattleScene[];           // 0x805FB014 (global object pointer)
 extern void* lbl_805FB964;            // 0x805FB964 (network object)
 extern s32  lbl_805FB974;             // 0x805FB974
 extern u8   lbl_804DD180[];           // 0x804DD180 (0xA0-byte entries)
@@ -133,7 +133,7 @@ void RemoveAttachedParticleEffectAtEmitterImmediate(void* a0, u32 a1) {
 // Plays camera animation a0 on the boss camera, unless the game flag at +0x24 is set.
 void PlayBossCameraAnimation(u32 a0) {
     if (*(u8*)(gGame + 0x24) != 0) return;
-    u8* obj = *(u8**)lbl_805FB014;
+    u8* obj = *(u8**)gBattleScene;
     u8* cam = obj ? *(u8**)(obj + 0x4D4) : 0;
     if (cam == 0) return;
     (*(void (**)(void*, u32))(*(u8**)cam + 0x84))(cam, a0);

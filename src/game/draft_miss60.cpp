@@ -61,13 +61,13 @@ BOOL   EntityRefreshLinks(void* entity);                               // 0x8012
 void   SpawnEntity(void* a0);
 u8**   FighterGetSlot(u8* f, s32 i);                                   // 0x8020E794
 s32    PartMatchup(s32 defA, s32 defB);                                // 0x80213988
-BOOL   fn_80212E28(u8** slot);
+BOOL   FighterPartIsBroken(u8** slot);
 void*  CharacterFind(s32 id);                                          // 0x800E876C
 void   fn_80047230(u8* out);                                           // 0x80047230 (fills the chosen-action record)
-s32    fn_8004935C(void);                                              // 0x8004935C (selected part slot)
+s32    CombatHud_GetSelectedPart(void);                                              // 0x8004935C (selected part slot)
 BOOL   fn_8004D170(void* chr);
-void   fn_8004D760(u8* c, u8* monster);
-void*  fn_8004DAF8(void* c, s32 a, s32 b);
+void   CharacterSetMonster(u8* c, u8* monster);
+void*  CharacterBuildFighter(void* c, s32 a, s32 b);
 void   fn_8007A42C(u8* obj, f32* outA, f32* outB);                     // 0x8007A42C
 s32    fn_8007C5D8(u8* obj);                                           // 0x8007C5D8
 f32    fn_800C7408(u8* obj, f32* pos);                                 // 0x800C7408
@@ -697,7 +697,7 @@ s32 fn_800F4564(void) {
     u8* opp = fighters[0];
     if (opp == mine) opp = fighters[1];
     u8* atype = *(u8**)(db + 0x8) + *(s32*)(action + 4) * 0x24;
-    u8* myPart = *(u8**)(((u8**)mine)[fn_8004935C()]);
+    u8* myPart = *(u8**)(((u8**)mine)[CombatHud_GetSelectedPart()]);
     if (*(s32*)(atype + 8) == 1) {
         ChoiceDestroy(choice, -1);
         return 2;
@@ -705,7 +705,7 @@ s32 fn_800F4564(void) {
     TargetList5 list;
     TargetListInit(&list);
     u32 mask = *(u32*)(action + 8);
-    TargetListDecode(&list, &mask, fn_8004935C());
+    TargetListDecode(&list, &mask, CombatHud_GetSelectedPart());
     s32 count = list.count;
     if (count == 0) {
         TargetListDestroy(&list, -1);
@@ -716,7 +716,7 @@ s32 fn_800F4564(void) {
     for (s32 i = 0; i < 5; i++) result[i] = lbl_80347DF8[i];
     for (s32 k = 0; k < count; k++) {
         s32 slot = list.limbs[k];
-        if (fn_80212E28(FighterGetSlot(opp, slot))) slot = 4;
+        if (FighterPartIsBroken(FighterGetSlot(opp, slot))) slot = 4;
         s32 m = PartMatchup(*(s32*)myPart, ***(s32***)(((u8**)opp) + slot));
         if (m < 3 && m >= 0) result[k] = m;
     }
@@ -1004,7 +1004,7 @@ void fn_80116F08(u8* self) {
 // 0x80117844
 // Sets up the lab monster-inventory scene: looks up the UI element 0x60B15D91 (+0x24), clears
 // the five-word table lbl_803C4E28, and on first run finds the character 0xA9638202 (+0x28),
-// readies it (fn_8004D760 / fn_8004DAF8 with the monster at +0x20) and refreshes the element.
+// readies it (CharacterSetMonster / CharacterBuildFighter with the monster at +0x20) and refreshes the element.
 // Then, while the lightning tower reports a monster on the operating table, repositions the
 // monster inventory (+0x2C).
 void fn_80117844(u8* self) {
@@ -1022,8 +1022,8 @@ void fn_80117844(u8* self) {
         if (chr != NULL) {
             u8* monster = *(u8**)(self + 0x20);
             if (monster != NULL) {
-                fn_8004D760((u8*)chr, monster);
-                fn_8004DAF8(*(void**)(self + 0x28), 1, 0);
+                CharacterSetMonster((u8*)chr, monster);
+                CharacterBuildFighter(*(void**)(self + 0x28), 1, 0);
                 lbl_805FB038 = 5;
             }
             u8* el = *(u8**)(self + 0x24);

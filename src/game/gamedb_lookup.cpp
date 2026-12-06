@@ -15,7 +15,7 @@ extern "C" {
 
 // 0x80214960
 // A battle value box record: a value box (kind 0xB) followed by four cleared words.
-u8* fn_80214960(u8* r) {
+u8* LimbStatusConstruct(u8* r) {
     ValueBoxCreate(r, 0xB, 0);
     *(s32*)(r + 0x8) = 0;
     *(s32*)(r + 0xC) = 0;
@@ -51,7 +51,7 @@ u8* fn_80216658(GameDb* db, s32 key) {
 // 0x802166AC
 // Table at db+0x4AD8 (0xC-byte rows): the third word of the row whose first two words are a, b;
 // -1 if none.
-s32 fn_802166AC(GameDb* db, s32 a, s32 b) {
+s32 GameDbFindStrikeSound(GameDb* db, s32 a, s32 b) {
     s32 n = *(s32*)(DbData(db) + 0x4ADC);
     for (s32 i = 0; i < n; i++) {
         u8* row = *(u8**)(DbData(db) + 0x4AD8) + i * 0xC;
@@ -62,7 +62,7 @@ s32 fn_802166AC(GameDb* db, s32 a, s32 b) {
 
 // 0x80216700
 // Same lookup in the table at db+0x4288.
-s32 fn_80216700(GameDb* db, s32 a, s32 b) {
+s32 GameDbFindFootstepSound(GameDb* db, s32 a, s32 b) {
     s32 n = *(s32*)(DbData(db) + 0x428C);
     for (s32 i = 0; i < n; i++) {
         u8* row = *(u8**)(DbData(db) + 0x4288) + i * 0xC;

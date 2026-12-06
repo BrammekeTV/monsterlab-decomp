@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern "C" void fn_8004CAB4(u8*, s32, void*);
+extern "C" void CharacterSetLimbPart(u8*, s32, void*);
 
 // 0x8004B5EC
 extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + -3144;
-    fn_8004CAB4(t0, (s32)((u32)(uintptr_t)(a4)), (void*)(((u8*)(uintptr_t)(a5))));
+    CharacterSetLimbPart(t0, (s32)((u32)(uintptr_t)(a4)), (void*)(((u8*)(uintptr_t)(a5))));
 }

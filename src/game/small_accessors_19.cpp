@@ -132,7 +132,7 @@ extern "C" s32 fn_8011C108(u8* a3) {
 // 0x8003FF7C
 // Copies two words of the object at the first word of the block at +0xD4 into its block, sets the flag
 // at +0x88 and returns the word that was last copied.
-extern "C" s32 fn_8003FF7C(u8* a3) {
+extern "C" s32 DebugActionMenu_OnItemPicked(u8* a3) {
     u8* block = *(u8**)(a3 + 0xD4);
     u8* owner = *(u8**)(block + 0x0);
     *(s32*)(owner + 0x8C) = *(s32*)(block + 0x8);

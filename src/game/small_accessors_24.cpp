@@ -111,7 +111,7 @@ extern "C" void fn_80208A28(u8* a3) {
 
 // 0x8020F554
 // Clears the byte at +0x44.
-extern "C" void fn_8020F554(u8* a3) {
+extern "C" void ChargeCallback_Reset(u8* a3) {
     *(u8*)(a3 + 0x44) = 0;
 }
 
@@ -205,7 +205,7 @@ extern "C" u32 fn_8022015C(u8* a3) {
 
 // 0x80212E10
 // Returns 1 when the word at +0xA00 equals the word at +0xA4C, else 0.
-extern "C" u32 fn_80212E10(u8* a3) {
+extern "C" u32 BattleFirstFighterWon(u8* a3) {
     return *(s32*)(a3 + 0xA00) == *(s32*)(a3 + 0xA4C) ? 1u : 0u;
 }
 

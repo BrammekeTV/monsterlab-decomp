@@ -23,7 +23,7 @@ void* ScreenSetsCurrent(void* sets);
 void* ScreenSetFindElement(void* set, u32 hash);
 void ExplorationHudSetFighter(void* set, void* fighter, s32 a);
 u8** FighterStatsGetPart(u8* stats, s32 slot);
-BOOL fn_80212E28(u8** slot);
+BOOL FighterPartIsBroken(u8** slot);
 void BufferFree(void* p);
 s32 RaySceneTest(void* ray);
 u32 RandomU32(void);
@@ -297,7 +297,7 @@ void fn_80036EE0(u8* arg0, u8* arg1) {
 
 // 0x80042CC0
 // Releases the cached object slots, the table at +0x260 and optionally frees the object (del > 0).
-void fn_80042CC0(u8* arg0, s32 arg1) {
+void CombatOMatic_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         for (s32 i = 0; i < 6; i++) {
             u8* p = lbl_803C51D8[i];
@@ -333,7 +333,7 @@ void fn_80042CC0(u8* arg0, s32 arg1) {
 
 // 0x8004784C
 // Clears the fighter HUD elements of the current screen when that screen is the expected type.
-void fn_8004784C(void) {
+void CombatHud_DisableBrokenLimbWidgets(void) {
     void* screen = ScreenSetsCurrent(gScreenSets);
     if (screen == NULL) {
         return;
@@ -344,7 +344,7 @@ void fn_8004784C(void) {
     for (s32 i = 0; i < 5; i++) {
         u8* fset = *(u8**)(gBattle + 0xA00);
         u8** part = FighterStatsGetPart(fset + 0x20, i);
-        if (fn_80212E28(part) != 0 || *(s32*)(fset + i * 4) == 0) {
+        if (FighterPartIsBroken(part) != 0 || *(s32*)(fset + i * 4) == 0) {
             void* scr = ScreenSetsCurrent(gScreenSets);
             if (scr != NULL && *(u32*)scr == 0x1B66AC94U) {
                 void* el = ScreenSetFindElement(scr, *(u32*)(lbl_803589D8 + i * 4));

@@ -21,8 +21,8 @@ void fn_80030228(u8* p);                                          // 0x80030228
 void fn_8003107C(u8* p);                                          // 0x8003107C
 void fn_80031090(u8* p, s32 del);                                 // 0x80031090
 void fn_80037FB4(u8* p);                       // 0x80037FB4
-u8* fn_800496DC(u8* p, s32 a2);                                // 0x800496DC (constructor, returns p)
-void fn_8004DD30(u8* p);                                          // 0x8004DD30
+u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800496DC (constructor, returns p)
+void CharacterAttachSpawnedLimbs(u8* p);                                          // 0x8004DD30
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 u8* fn_801B3308(void);                                            // 0x801B3308
 void fn_801B3310(u8* p, u8* q);                                   // 0x801B3310
@@ -851,10 +851,10 @@ u8* fn_80039CF8(u8* p) {
 void fn_8003E0A4(void) {
     u8* sub = *(u8**)(lbl_805FB01C + 0x1C);
     if (sub != NULL) sub -= 0xC48;
-    fn_8004DD30(sub);
+    CharacterAttachSpawnedLimbs(sub);
     sub = *(u8**)(lbl_805FB020 + 0x1C);
     if (sub != NULL) sub -= 0xC48;
-    fn_8004DD30(sub);
+    CharacterAttachSpawnedLimbs(sub);
     if (gBattle != NULL && lbl_803C4298[0x1C] == 0x1C) {
         BattleSetFighter(gBattle, 0, lbl_805FB01C, 0);
         BattleSetFighter(gBattle, 1, lbl_805FB020, 0);
@@ -871,10 +871,10 @@ void fn_8003E0A4(void) {
             *(s32*)*slot = *(s32*)(*slot + 4);
         }
         u8* owner = (u8*)fn_801D40E0(0x5C);
-        if (owner != NULL) owner = fn_800496DC(owner, (s32)(intptr_t)lbl_805FB01C);  // lint:ok 32-bit slot
+        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)lbl_805FB01C);  // lint:ok 32-bit slot
         FighterStatsSetOwner(lbl_805FB01C + 0x20, owner);
         owner = (u8*)fn_801D40E0(0x5C);
-        if (owner != NULL) owner = fn_800496DC(owner, (s32)(intptr_t)lbl_805FB020);  // lint:ok 32-bit slot
+        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)lbl_805FB020);  // lint:ok 32-bit slot
         FighterStatsSetOwner(lbl_805FB020 + 0x20, owner);
     }
     lbl_805FB024 = 1;

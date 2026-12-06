@@ -6,9 +6,9 @@
 #include "types.h"
 
 extern u8 lbl_805F86F8[];
-extern "C" s32 fn_8004D3F8(void*, char*, s32, s32);
+extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
 
 // 0x8004D2B8
 extern "C" s32 CharacterSetInCombat(u8* a3) {
-    return (s32)(fn_8004D3F8((void*)(((u8*)(uintptr_t)(a3))), (char*)((u8*)&lbl_805F86F8), (s32)((u32)(1)), (s32)((u32)(1))));
+    return (s32)(CharacterPlayLimbAnim((void*)(((u8*)(uintptr_t)(a3))), (char*)((u8*)&lbl_805F86F8), (s32)((u32)(1)), (s32)((u32)(1))));
 }

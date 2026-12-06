@@ -35,7 +35,7 @@ void* memcpy(void* d, const void* s, u32 n);
 char* StrCopy(char* dst, const char* src);                       // 0x8022127C
 void OSLockMutex(u8* p);                                         // 0x8023A5B0
 void OSUnlockMutex(u8* p);                                         // 0x8023A68C
-u8*  fn_8020F3D4(u8* arg0, s32 arg1);                            // 0x8020F3D4
+u8*  SelectionCallback_Init(u8* arg0, s32 arg1);                            // 0x8020F3D4
 void fn_8021FF78(u8* p);                                         // 0x8021FF78 (src/leaf)
 u16  fn_8021F448(u8* p);                                         // 0x8021F448 (src/leaf)
 u32  fn_8021F454(u8* p);                                         // 0x8021F454 (src/leaf)
@@ -170,9 +170,9 @@ s32 fn_8020E7C8(s32 arg0) {
 }
 
 // 0x8020F564
-// Runs fn_8020F3D4 on the object, installs its vtable at lbl_80388EE8 and copies a name string to +0xC.
-u8* fn_8020F564(u8* arg0, s32 arg1) {
-    fn_8020F3D4(arg0, arg1);
+// Runs SelectionCallback_Init on the object, installs its vtable at lbl_80388EE8 and copies a name string to +0xC.
+u8* PrescriptedSelection_Init(u8* arg0, s32 arg1) {
+    SelectionCallback_Init(arg0, arg1);
     *(void**)arg0 = lbl_80388EE8;
     StrCopy((char*)(arg0 + 0xC), lbl_80388EC8);
     return arg0;

@@ -102,7 +102,7 @@ void fn_8003C478(u8* arg0) {
 // End-of-battle-turn ability cleanup for both sides: removes the per-limb ability particle
 // effects, and when a limb's counter is positive (and no turn lock) notes ability 7 and
 // plays its effect.
-void fn_8004B0E4(u8* arg0, s32* arg1) {
+void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
     SysSprintf(lbl_803C5358, lbl_80358C68 + 0x80);
     *(u8*)(arg0 + 0x14) = 0;
     for (s32 side = 0; side < 2; side++) {

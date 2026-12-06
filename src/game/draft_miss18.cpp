@@ -30,10 +30,10 @@ void   operator_delete(void* p);                                     // 0x801D42
 u8*    fn_80021750(void);                                            // 0x80021750
 s32    fn_800217A8(u8* challenge);                                   // 0x800217A8
 void   fn_80021BE4(void);                                            // 0x80021BE4
-void   fn_8003DCE0(u8* p);                                           // 0x8003DCE0
-void   fn_8004C718(u8* p, s32 idx, void* elem);                      // 0x8004C718
-void* fn_8004D2C8(u8* arg0, const char* arg1, s32 arg2, s32 arg3);         // 0x8004D2C8
-void   fn_8004D39C(u8* p);                                           // 0x8004D39C
+void   LimbRelease(u8* p);                                           // 0x8003DCE0
+void   CharacterSetLimb(u8* p, s32 idx, void* elem);                      // 0x8004C718
+void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);         // 0x8004D2C8
+void   CharacterClearPendingLimbAnims(u8* p);                                           // 0x8004D39C
 void   fn_8001D718(u8* mgr, s32 idx, u8* slot);                      // 0x8001D718
 void   fn_8005230C(void);                                            // 0x8005230C
 u8*   fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                           // 0x8005CA88
@@ -53,9 +53,9 @@ void   fn_80188F00(const char* fmt, ...);                            // 0x80188F
 void   fn_8018A78C(void* p);                                         // 0x8018A78C
 void   fn_801EC03C(u8* p);                                           // 0x801EC03C
 void   fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
-u8*    fn_8020E530(u8* p, s32 a);                                    // 0x8020E530 (a is really an owner pointer)
-void   fn_8020E864(u8* p, s32 del);                                  // 0x8020E864
-void   fn_8020EB44(u8* p, s32 del);                                  // 0x8020EB44
+u8*    Fighter_Init(u8* p, s32 a);                                    // 0x8020E530 (a is really an owner pointer)
+void   FighterSlot_Delete(u8* p, s32 del);                                  // 0x8020E864
+void   OwnedMonster_Delete(u8* p, s32 del);                                  // 0x8020EB44
 s32    fn_80333424(const char* s, void* file);                       // 0x80333424 (fputs-like)
 void*  fn_801D40E0(s32 n);                                           // 0x801D40E0
 
@@ -126,7 +126,7 @@ void CreateEmptyMonster(void) {
     u8* mgr = lbl_805FAF78;
     if (mgr != NULL && *(u8**)mgr != NULL) {
         u8* obj = *(u8**)mgr;
-        fn_8004D2C8(obj, "hanging", 0, 1);
+        CharacterQueueLimbAnim(obj, "hanging", 0, 1);
         obj = *(u8**)lbl_805FAF78;
         if ((*(s32(**)(void*))(*(u8**)obj + 0xF0))(obj) == 0) {
             obj = *(u8**)lbl_805FAF78;
@@ -141,7 +141,7 @@ void CreateEmptyMonster(void) {
             if (rec != NULL) {
                 u8* owner = *(u8**)lbl_805FAF78;
                 if (owner != NULL) owner += 0xC48;
-                fn_8020E530(rec, (s32)(intptr_t)owner);  // lint:ok owner pointer passed through an s32 parameter
+                Fighter_Init(rec, (s32)(intptr_t)owner);  // lint:ok owner pointer passed through an s32 parameter
             }
             *(s32*)(rec + 0x14) = *(s32*)(*(u8**)lbl_805FAF78 + 0x8DC);
             *(u8**)(*(u8**)lbl_805FAF78 + 0xC4C) = rec;
@@ -193,14 +193,14 @@ void DeInitializeOperatingTable(void) {
             fn_800D83B8(gGame + 0xD5F0, *(s32*)(*(u8**)gWorldState + 0x1E0));
         }
         if (*(u8**)lbl_805FAF78 != NULL) {
-            fn_8004D39C(*(u8**)lbl_805FAF78);
+            CharacterClearPendingLimbAnims(*(u8**)lbl_805FAF78);
         }
         for (s32 i = 0; i < 5; i++) {
             u8* obj = *(u8**)lbl_805FAF78;
             u8* rec = *(u8**)(obj + 0xC50 + i * 4);
             if (rec != NULL) {
-                fn_8004C718(obj, i, NULL);
-                fn_8003DCE0(rec);
+                CharacterSetLimb(obj, i, NULL);
+                LimbRelease(rec);
             }
         }
         *(s32*)(lbl_805FAF78 + 0xAE4) = 0;
@@ -219,13 +219,13 @@ void DeInitializeOperatingTable(void) {
                 for (s32 i = 0; i < 5; i++) {
                     u8* rec = *(u8**)(slot + 0x1A4);
                     if (rec != NULL) {
-                        fn_8020E864(rec, 1);
+                        FighterSlot_Delete(rec, 1);
                         *(s32*)(slot + 0x1A4) = 0;
                     }
                     slot += 0x1A4;
                 }
             }
-            fn_8020EB44(mgr + 0x940, -1);
+            OwnedMonster_Delete(mgr + 0x940, -1);
             __destroy_arr(mgr + 0x83C, (void (*)(void*, s32))PartDestroy, 0x30, 5);
             operator_delete(mgr);
         }

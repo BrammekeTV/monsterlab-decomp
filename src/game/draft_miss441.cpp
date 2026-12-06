@@ -57,10 +57,10 @@ void  fn_80022E10(void);                                              // 0x80022
 s32   fn_80031114(void* list, f32* v);                                // 0x80031114
 void  fn_80039268(u8* c, f32 dt);                                     // 0x80039268
 u32   fn_8003F858(void);                                              // 0x8003F858
-void  fn_80042364(u8* c, void* choice, u8* fighter, s32 flag);        // 0x80042364
-void  fn_80042408(u8* c, const s32* kind, s32 reaction, u8* fighter, s32 flag);   // 0x80042408
+void  FighterPlayActionReactions(u8* c, void* choice, u8* fighter, s32 flag);        // 0x80042364
+void  FighterPlayReaction(u8* c, const s32* kind, s32 reaction, u8* fighter, s32 flag);   // 0x80042408
 void  fn_8004504C(void);                                              // 0x8004504C
-void  fn_8004784C(void);                                              // 0x8004784C
+void  CombatHud_DisableBrokenLimbWidgets(void);                                              // 0x8004784C
 void  fn_80052638(void);                                           // 0x80052638
 void  fn_8005265C(u8* obj);                                           // 0x8005265C
 void  fn_800526D0(u8* out);                                           // 0x800526D0
@@ -122,7 +122,7 @@ extern s32 lbl_805F856C;            // 0x805F856C
 extern s32 lbl_805F8570;            // 0x805F8570
 extern s32 lbl_805F8574;            // 0x805F8574
 extern u8* lbl_805FB008;            // 0x805FB008
-extern u8* lbl_805FB014;            // 0x805FB014 (battle camera object)
+extern u8* gBattleScene;            // 0x805FB014 (battle camera object)
 extern u8 lbl_805FB068;             // 0x805FB068
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
 extern u8 gGame[];                  // 0x803B53A0
@@ -523,7 +523,7 @@ void EntityTick(void* e, f32 dt);   // world_update.cpp
 // 0x200000 is set): ticks the timer at +0xC88, shows/hides the parts, runs the update virtuals,
 // mirrors the node transform onto the active part, and eases the walk/run speed at +0x9F4 towards
 // the pad-driven target, starting the "idlereg" / "explore1" animations when it reaches 0 / leaves 0.
-void fn_8004BE38(u8* c, s32 team, f32 dt) {
+void Character_Update(u8* c, s32 team, f32 dt) {
     typedef u8* (*GetFn)(void*);
     typedef u8** (*GetTableFn)(void*);
     typedef void (*BodyUpdateFn)(void*, f32);
@@ -929,12 +929,12 @@ static void LockedVirtual1(u8* obj, s32 slot) {
 // camera animation (+0x18) runs, then a sequence of AI-chosen intro actions and camera cuts plays
 // for each side (state at +0x10). Pressing the skip button during the intro jumps both fighters
 // straight to their final pose. Returns 1 when the intro is finished.
-s32 fn_80041B74(u8* c, f32 dt) {
+s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     s32 choiceA[3];
     s32 choiceB[3];
     s32 result = 0;
 
-    fn_8004784C();
+    CombatHud_DisableBrokenLimbWidgets();
     lbl_805FB068 = 0;
 
     if (UIScreen_Is_Pushed(0x3AB51700u) != 0 &&
@@ -942,7 +942,7 @@ s32 fn_80041B74(u8* c, f32 dt) {
         // Skip button: finish both fighters' intro immediately.
         GameFlowSignal((s32)0xF15918A6u, 0, 0);
         SendNISSignal(0xF15918A6u);
-        *(s32*)(lbl_805FB014 + 0x4F4) = 1;
+        *(s32*)(gBattleScene + 0x4F4) = 1;
         *(u8*)(gGame + 0x24) = 0;
 
         u8* fighter = *(u8**)(gBattle + 0xA00);
@@ -950,14 +950,14 @@ s32 fn_80041B74(u8* c, f32 dt) {
         LockedVirtual1(base, 0x14);
         base = FighterBase(fighter);
         (*(ObjVFnF*)(*(u8**)base + 0x20))(base, 0, 0.0f);
-        fn_80042408(c, &lbl_805F8560, 0x30, fighter, 1);
+        FighterPlayReaction(c, &lbl_805F8560, 0x30, fighter, 1);
 
         fighter = *(u8**)(gBattle + 0xA04);
         base = FighterBase(fighter);
         LockedVirtual1(base, 0x14);
         base = FighterBase(fighter);
         (*(ObjVFnF*)(*(u8**)base + 0x20))(base, 0, 0.0f);
-        fn_80042408(c, &lbl_805F8564, 0x30, fighter, 1);
+        FighterPlayReaction(c, &lbl_805F8564, 0x30, fighter, 1);
 
         u32 camAnim = fn_8003F858();
         u8* cam = *(u8**)(c + 0x1C);
@@ -984,7 +984,7 @@ s32 fn_80041B74(u8* c, f32 dt) {
             }
             CharacterStartReaction(FighterBase(fighter));
         }
-        u8* cam = *(u8**)(lbl_805FB014 + 0x4D4);
+        u8* cam = *(u8**)(gBattleScene + 0x4D4);
         *(u8**)(c + 0x1C) = cam;
         *(u8**)(c + 0x18) = (*(GetFn*)(*(u8**)cam + 0x10))(cam);
         CIAnimatedPropEnableByID(*(u32*)(*(u8**)(c + 0x1C) + 0x2C), 0x36013FB2u);
@@ -1031,13 +1031,13 @@ s32 fn_80041B74(u8* c, f32 dt) {
 
     switch (*(u32*)(c + 0x10)) {
     case 0: {
-        *(s32*)(lbl_805FB014 + 0x4F4) = 0;
+        *(s32*)(gBattleScene + 0x4F4) = 0;
         fn_8016195C(lbl_8040E5F0, 3, 0, NULL);
         fn_8004504C();
         u32 h = StringHash("combat3_monster2");
         u8* cam = *(u8**)(c + 0x1C);
         (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, h);
-        fn_80042364(c, choiceA, fighterA, 0);
+        FighterPlayActionReactions(c, choiceA, fighterA, 0);
         u8* base = FighterBase(fighterB);
         ScopedLock lock;
         ScopedLockCtor(&lock);
@@ -1048,7 +1048,7 @@ s32 fn_80041B74(u8* c, f32 dt) {
         break;
     }
     case 1:
-        fn_80042408(c, &lbl_805F8568, 0x1D, fighterA, 0);
+        FighterPlayReaction(c, &lbl_805F8568, 0x1D, fighterA, 0);
         break;
     case 2:
         break;
@@ -1057,7 +1057,7 @@ s32 fn_80041B74(u8* c, f32 dt) {
         u32 h = StringHash("combat2_monster1");
         u8* cam = *(u8**)(c + 0x1C);
         (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, h);
-        fn_80042408(c, &lbl_805F856C, 0x30, fighterA, 1);
+        FighterPlayReaction(c, &lbl_805F856C, 0x30, fighterA, 1);
         break;
     }
     case 4: {
@@ -1070,11 +1070,11 @@ s32 fn_80041B74(u8* c, f32 dt) {
             ScopedLockDtor(&lock, -1);
         }
         *(u8**)(c + 0x14) = (*(GetFn*)(*(u8**)partB + 0x10))(partB);
-        fn_80042364(c, choiceB, fighterB, 0);
+        FighterPlayActionReactions(c, choiceB, fighterB, 0);
         break;
     }
     case 5:
-        fn_80042408(c, &lbl_805F8570, 0x1D, fighterB, 0);
+        FighterPlayReaction(c, &lbl_805F8570, 0x1D, fighterB, 0);
         break;
     case 6: {
         LockedVirtual1(FighterBase(fighterA), 0x14);
@@ -1090,7 +1090,7 @@ s32 fn_80041B74(u8* c, f32 dt) {
         break;
     }
     case 7:
-        fn_80042408(c, &lbl_805F8574, 0x30, fighterB, 1);
+        FighterPlayReaction(c, &lbl_805F8574, 0x30, fighterB, 1);
         // falls through to the end-of-intro check
     default:
         if (*(f32*)(c + 4) < 1.7f) {
@@ -1101,7 +1101,7 @@ s32 fn_80041B74(u8* c, f32 dt) {
         GameFlowSignal((s32)0xF15918A6u, 0, 0);
         SendNISSignal(0xF15918A6u);
         result = 1;
-        *(s32*)(lbl_805FB014 + 0x4F4) = 1;
+        *(s32*)(gBattleScene + 0x4F4) = 1;
         *(u8*)(gGame + 0x24) = 0;
         break;
     }

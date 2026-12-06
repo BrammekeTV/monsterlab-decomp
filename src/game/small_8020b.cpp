@@ -12,9 +12,9 @@ extern "C" {
 // Callee prototypes (C linkage, matching their definitions elsewhere or the asm call shape).
 void  operator_delete(void* p);                                  // 0x801D426C
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
-u8* fn_8020F3D4(u8* arg0, s32 arg1);                                // 0x8020F3D4
-u8* fn_8020F42C(u8* arg0, s32 arg1);                               // 0x8020F42C
-void  fn_8020F46C(u8* p, u8* choice);                            // 0x8020F46C
+u8* SelectionCallback_Init(u8* arg0, s32 arg1);                                // 0x8020F3D4
+u8* SelectionCallback_Delete(u8* arg0, s32 arg1);                               // 0x8020F42C
+void  SelectionCallback_SetChoice(u8* p, u8* choice);                            // 0x8020F46C
 void* ChoiceDestroy(void* c, s32 del);                           // 0x8020F394
 void* fn_8020BE20(void* obj, s32 a2);                            // 0x8020BE20 (return type assumed: the object)
 void  fn_8020BFBC(u8* out, u8* src);                             // 0x8020BFBC (argument types assumed)
@@ -159,7 +159,7 @@ u8* fn_8020BF7C(u8* p, s32 del) {
 // Constructor: sets the vtable, allocates a 0x134-byte child at +0x4C (initialised through fn_8020BE20
 // when the allocation succeeds), and copies a name string into +0x0C. Returns p.
 u8* fn_8020BCEC(u8* p, s32 a2) {
-    fn_8020F3D4(p, a2);
+    SelectionCallback_Init(p, a2);
     *(void**)p = lbl_80387660;
     void* child = fn_801D40E0(0x134);
     if (child) child = fn_8020BE20(child, a2);
@@ -175,7 +175,7 @@ u8* fn_8020BD60(u8* p, s32 del) {
     if (p) {
         *(void**)p = lbl_80387660;
         fn_8020BF7C(*(u8**)(p + 0x4C), 1);
-        fn_8020F42C(p, 0);
+        SelectionCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -186,13 +186,13 @@ u8* fn_8020BD60(u8* p, s32 del) {
 void fn_8020BDD4(u8* p) {
     u8 choice[12];   // size inferred from the ChoiceDestroy use elsewhere
     fn_8020BFBC(choice, *(u8**)(p + 0x4C));
-    fn_8020F46C(p, choice);
+    SelectionCallback_SetChoice(p, choice);
     ChoiceDestroy(choice, -1);
 }
 
 // 0x8020E3D8
 // Returns the string for index idx in the 5-entry table, or the fallback string when idx is out of range.
-const char* fn_8020E3D8(s32 idx) {
+const char* LimbEnumName(s32 idx) {
     if (idx >= 0 && idx < 5) return *(const char**)(lbl_80349314 + idx * 4);
     return lbl_80387D40;
 }
@@ -200,7 +200,7 @@ const char* fn_8020E3D8(s32 idx) {
 // 0x8020E438
 // Returns the string for index idx in the 186-entry table, or the fallback string when idx is out of range.
 // The original copies the table to the stack first; the table is constant, so it is read directly here.
-const char* fn_8020E438(s32 idx) {
+const char* PartDefEnumName(s32 idx) {
     if (idx >= 0 && idx < 0xBA) return *(const char**)(lbl_80349328 + idx * 4);
     return lbl_80387D40;
 }

@@ -34,7 +34,7 @@ void   fn_8005979C(void* obj, s32 on);           // 0x8005979C
 void   fn_800596F0(void* obj, s32 on);           // 0x800596F0
 void   fn_8006CB78(void* obj, u32 a1);           // 0x8006CB78
 void   fn_8006CC14(u8* obj, s32 a1);             // 0x8006CC14
-void   fn_8004DE74(void* mon, s32 kind);         // 0x8004DE74
+void   CharacterDamageAllParts(void* mon, s32 kind);         // 0x8004DE74
 void*  fn_801D40E0(s32 n);                       // 0x801D40E0
 void*  fn_80209814(void* v);                     // 0x80209814
 void   fn_8020B1C8(void* h, u32 a1, s32 a2);     // 0x8020B1C8
@@ -215,6 +215,6 @@ void DamagePlayerMonster(s32 a0) {
     if (WorldGetPhase(WORLD_PTR) != 2) return;
     f32 hp = *(f32*)(mon + 0xC88);
     if (hp <= lbl_805FEB0C) return;
-    fn_8004DE74(mon, 5);
+    CharacterDamageAllParts(mon, 5);
     *(f32*)(mon + 0xC88) = lbl_805FEB84;
 }

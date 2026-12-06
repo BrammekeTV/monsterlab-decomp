@@ -890,7 +890,7 @@
 0x80204080 fn_80204080 src/game/draft_miss463.cpp
 0x8014210C fn_8014210C src/game/draft_miss47.cpp
 0x80143158 fn_80143158 src/game/draft_miss47.cpp
-0x80049574 fn_80049574 src/game/draft_miss482.cpp
+0x80049574 CombatHud_StaticInit src/game/draft_miss482.cpp
 0x80199684 fn_80199684 src/game/draft_miss482.cpp
 0x8009BD6C fn_8009BD6C src/game/draft_miss491.cpp
 0x8000C380 fn_8000C380 src/game/draft_miss492.cpp
@@ -1232,7 +1232,7 @@
 0x8014970C fn_8014970C src/game/draft_miss71.cpp
 0x80149744 fn_80149744 src/game/draft_miss71.cpp
 0x801497B0 fn_801497B0 src/game/draft_miss71.cpp
-0x8020F6A4 fn_8020F6A4 src/game/draft_miss712.cpp
+0x8020F6A4 PrescriptedChoices_StaticInit src/game/draft_miss712.cpp
 0x80007814 fn_80007814 src/game/draft_miss721.cpp
 0x80108CB4 fn_80108CB4 src/game/draft_miss735.cpp
 0x8006F61C fn_8006F61C src/game/draft_miss8.cpp
@@ -1523,7 +1523,7 @@
 0x8020B078 fn_8020B078 src/game/small_8020b.cpp
 0x8020B160 fn_8020B160 src/game/small_8020b.cpp
 0x8020B194 fn_8020B194 src/game/small_8020b.cpp
-0x8020EDAC fn_8020EDAC src/game/small_8020c.cpp
+0x8020EDAC OwnedMonster_Reset src/game/small_8020c.cpp
 0x800DBD10 fn_800DBD10 src/game/transform_matrix.cpp
 - ArrayAlloc src/game/world_alloc.cpp
 - CatStart src/game/world_alloc.cpp

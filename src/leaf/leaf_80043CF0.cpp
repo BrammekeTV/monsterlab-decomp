@@ -5,9 +5,9 @@
 
 #include "types.h"
 
-extern "C" void fn_80043D84(u8*, s32);
+extern "C" void CombatOMatic_ModItemStep(u8*, s32);
 
 // 0x80043CF0
-extern "C" void fn_80043CF0(u8* a3) {
-    fn_80043D84(((u8*)(uintptr_t)(a3)), (s32)((u32)(0)));
+extern "C" void CombatOMatic_ModItemNext(u8* a3) {
+    CombatOMatic_ModItemStep(((u8*)(uintptr_t)(a3)), (s32)((u32)(0)));
 }

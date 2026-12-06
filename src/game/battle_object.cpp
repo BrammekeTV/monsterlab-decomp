@@ -27,7 +27,7 @@ u32   RngBelow(void* rng, u32 max);
 u32   fn_8022123C(u8* rng);                             // raw 32-bit random
 s32   PartActionStat1(void* p, u32 actionKey);          // 0x8021DE10
 void* ChoiceDestroy(void* c, s32 del);                  // 0x8020F394
-void  fn_80041810(u8* dst, u8* src);                    // copy a choice (action, limb flag, limb)
+void  FighterStatsGetChoice(u8* dst, u8* src);                    // copy a choice (action, limb flag, limb)
 void* fn_802209D8(s32 kind);                            // debug record allocator hook (NULL in retail)
 u8    fn_80220A14(void);                                // debug flag: swap speed-roll sides
 s32   fn_80220A2C(void);
@@ -260,10 +260,10 @@ static inline u32 VCall(void* o, u32 slot) { return (*(PollFn*)(*(u8**)o + slot)
 
 // Read a choice (action id, limb flag, limb) out of a fighter's stats.
 static inline s32 ChoiceActionOf(u8* stats) {
-    u8 c[12]; fn_80041810(c, stats); s32 v = *(s32*)c; ChoiceDestroy(c, -1); return v;
+    u8 c[12]; FighterStatsGetChoice(c, stats); s32 v = *(s32*)c; ChoiceDestroy(c, -1); return v;
 }
 static inline s32 ChoiceLimbOf(u8* stats) {
-    u8 c[12]; fn_80041810(c, stats); s32 v = *(s32*)(c + 8); ChoiceDestroy(c, -1); return v;
+    u8 c[12]; FighterStatsGetChoice(c, stats); s32 v = *(s32*)(c + 8); ChoiceDestroy(c, -1); return v;
 }
 
 // 0x802102DC
@@ -500,7 +500,7 @@ void BattleUpdate(u8* b, f32 dt) {
     }
     case 6:
     case 7:
-        // The presenter's tick (fn_8004B3E0) takes the frame time: the asm leaves dt in f1 from the entry.
+        // The presenter's tick (BattlePresenter_Tick) takes the frame time: the asm leaves dt in f1 from the entry.
         if ((*(TickFn*)(**(u8***)(b + 0xA38) + 0x14))(*(void**)(b + 0xA38), dt) == 1) BattleAdvance(b);
         break;
     case 8:

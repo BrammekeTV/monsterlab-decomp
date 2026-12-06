@@ -21,10 +21,10 @@ void  fn_800C7620(u8* p);                                       // 0x800C7620
 u8*   fn_800C6CA4(u8* p, s32 del);                              // 0x800C6CA4
 u8*   fn_800C82C0(u8* p, s32 del);                              // 0x800C82C0
 void  __destroy_arr(void* arr, DestroyFn dtor, u32 size, u32 count); // 0x8032F2E0
-void  fn_8003DCE0(u8* p);                                       // 0x8003DCE0
-void  fn_8004C718(u8* p, s32 idx, void* elem);                  // 0x8004C718
+void  LimbRelease(u8* p);                                       // 0x8003DCE0
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
 void  fn_8005C480(u8* p);                                       // 0x8005C480 (no repo prototype; result unused)
-void  fn_8020E59C(u8* p, s32 del);                              // 0x8020E59C
+void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 u8*   SaveGetCurrentMonster(u8* s);                             // 0x8022E170
 void  fn_80023160(void);                                        // 0x80023160
 void* fn_80060A28(u8* p);                                       // 0x80060A28
@@ -92,17 +92,17 @@ s32 fn_8019B684(u8* p) {
 // 0x8004D1A0
 // Releases the five sub-objects at +0xC50..+0xC60, the one at +0xC4C, clears the flag at +0xC84,
 // then calls fn_8005C480 on the object.
-void fn_8004D1A0(u8* p) {
+void Character_ReleaseLimbs(u8* p) {
     for (s32 i = 0; i < 5; i++) {
         u8* sub = *(u8**)(p + 0xC50 + i * 4);
         if (sub != NULL) {
-            fn_8004C718(p, i, NULL);
-            fn_8003DCE0(sub);
+            CharacterSetLimb(p, i, NULL);
+            LimbRelease(sub);
         }
     }
     u8* obj = *(u8**)(p + 0xC4C);
     if (obj != NULL) {
-        fn_8020E59C(obj, 1);
+        Fighter_Delete(obj, 1);
         *(void**)(p + 0xC4C) = NULL;
     }
     *(u8*)(p + 0xC84) = 0;

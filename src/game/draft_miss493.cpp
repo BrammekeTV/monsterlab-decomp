@@ -30,7 +30,7 @@ u8*   fn_801F6238(u8* p, s32 del);                                      // 0x801
 u8*   fn_801F94EC(u8* p, s32 del);                                      // 0x801F94EC
 void  fn_8020A398(s32 handle);                                          // 0x8020A398
 void  fn_8020A958(u8* p);                                               // 0x8020A958
-void  fn_8020F46C(u8* p, u8* choice);                                   // 0x8020F46C
+void  SelectionCallback_SetChoice(u8* p, u8* choice);                                   // 0x8020F46C
 void  fn_80052638(void);                                              // 0x80052638
 s32   fn_802E9EE0(void);                                                // 0x802E9EE0
 u8    fn_802E9F3C(void);                                                // 0x802E9F3C
@@ -69,7 +69,7 @@ extern "C" {
 // 0x8004B3E0
 // Advances the timer at +0xC by farg0 while it is below the limit at +0x8; returns 0 while running.
 // Once the timer is done, clears the flag bytes at +4/+5 and returns 1. The turn flag (+0x14) ends the turn.
-s32 fn_8004B3E0(u8* arg0, f32 farg0) {
+s32 BattlePresenter_Tick(u8* arg0, f32 farg0) {
     f32 cur = *(f32*)(arg0 + 0xC);
     if (*(f32*)(arg0 + 0x8) > cur) {
         f32 next = cur + farg0;
@@ -256,8 +256,8 @@ void fn_8020BC50(void) {
 
 // 0x8020F608
 // Builds a choice record from the table at lbl_8055CAB0 (row from the object's type at +0x44, column from the
-// battle turn at gBattle+0xA10 mod 7), commits it through fn_8020F46C, then destroys the temporary.
-void fn_8020F608(u8* arg0) {
+// battle turn at gBattle+0xA10 mod 7), commits it through SelectionCallback_SetChoice, then destroys the temporary.
+void PrescriptedSelection_Update(u8* arg0) {
     u8 choice[12];
     s32 row = *(s32*)(*(u8**)(arg0 + 0x8) + 0x44) * 0x54;
     s32 col = ((*(s32*)(gBattle + 0xA10) - 1) % 7) * 0xC;
@@ -266,7 +266,7 @@ void fn_8020F608(u8* arg0) {
     *(s32*)(choice + 0x0) = *(s32*)entry;
     choice[0x4] = *(u8*)(entry + 0x4);
     *(s32*)(choice + 0x8) = *(s32*)(entry + 0x8);
-    fn_8020F46C(arg0, choice);
+    SelectionCallback_SetChoice(arg0, choice);
     ChoiceDestroy(choice, -1);
 }
 

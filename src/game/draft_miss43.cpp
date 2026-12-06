@@ -49,8 +49,8 @@ BOOL   fn_801F5220(void);                                             // 0x801F5
 u32    fn_801F38F8(u8* a3);                                           // 0x801F38F8
 void*  fn_80209814(void* v);                                          // 0x80209814
 void   fn_8020A398(s32 handle);                                       // 0x8020A398
-BOOL   fn_80212E28(u8** slot);                                        // 0x80212E28
-s32    fn_802166AC(GameDb* db, s32 a, s32 b);                         // 0x802166AC
+BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
+s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
 
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
@@ -332,7 +332,7 @@ void PlayMovie(u32 /*0x11*/ a0) {
 
 // 0x800F4FFC
 // Plays the strike sound of an attack: looks up the attacker's part and the target part from
-// the current round, and plays the sound that fn_802166AC finds for the pair of part values.
+// the current round, and plays the sound that GameDbFindStrikeSound finds for the pair of part values.
 void PlayStrikeSoundFX(void* a0) {
     struct Choice { s32 action; u8 flag; u8 pad[3]; s32 target; };
     struct TargetList { s32 ids[5]; s32 count; };
@@ -382,7 +382,7 @@ void PlayStrikeSoundFX(void* a0) {
     }
     PartDbGetDef(&targetDef, gGameDb, **(s32**)targetPart);
     if (*(s32*)((u8*)gGameDb + 0x10) == 1) {
-        u32 sound = (u32)fn_802166AC(gGameDb, attackerDef.unk3C, targetDef.unk28);
+        u32 sound = (u32)GameDbFindStrikeSound(gGameDb, attackerDef.unk3C, targetDef.unk28);
         EnsureVoiceSfx();
         PlaySound(sound, 0, 0, 0, 0, 0);
     }
@@ -412,7 +412,7 @@ void PlayUnattachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
     if (obj == NULL) return;
     if ((*(u32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x1000) &&
         (*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) != NULL && gBattle != NULL &&
-        fn_80212E28((u8**)((*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) + 0x28)) != 0) {
+        FighterPartIsBroken((u8**)((*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) + 0x28)) != 0) {
         return;
     }
     u8* list = obj + 0x94;

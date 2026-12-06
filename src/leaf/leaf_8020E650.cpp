@@ -6,7 +6,7 @@
 #include "types.h"
 
 // 0x8020E650
-extern "C" u32 fn_8020E650(s32 a3, s32 a4, s32 a5, u8* a6, s32 a7) {
+extern "C" u32 FighterSlotSetLink(s32 a3, s32 a4, s32 a5, u8* a6, s32 a7) {
     s32 t0 = *(s32*)(((u8*)(uintptr_t)(a6)) + 4);
     u32 t1 = (((u32)(t0) << 2) | ((u32)(t0) >> 30)) & 0xfffffffcu;
     u32 t2 = (u32)(uintptr_t)(a4) + (u32)(t1);

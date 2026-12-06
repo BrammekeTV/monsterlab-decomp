@@ -14,13 +14,13 @@ extern "C" {
 // Callee prototypes (C linkage, matching their definitions in other files).
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-u8* fn_8020F3D4(u8* arg0, s32 arg1);                               // 0x8020F3D4
-void  fn_8020F2A4(u8* p);                                       // 0x8020F2A4
-u8* fn_8020F42C(u8* arg0, s32 arg1);                              // 0x8020F42C
-u8* fn_8020F4F0(u8* p, s32 del);                              // 0x8020F4F0
-void  fn_8020F46C(u8* p, u8* choice);                           // 0x8020F46C: commits a choice into p (+0x38)
-void  fn_8020E9CC(u8* p, s32 a2);                               // 0x8020E9CC
-void  fn_8020E9E0(u8* p, s32 del);                              // 0x8020E9E0
+u8* SelectionCallback_Init(u8* arg0, s32 arg1);                               // 0x8020F3D4
+void  BattleIntroOutro_BaseInit(u8* p);                                       // 0x8020F2A4
+u8* SelectionCallback_Delete(u8* arg0, s32 arg1);                              // 0x8020F42C
+u8* ChargeCallback_Delete(u8* p, s32 del);                              // 0x8020F4F0
+void  SelectionCallback_SetChoice(u8* p, u8* choice);                           // 0x8020F46C: commits a choice into p (+0x38)
+void  LimbLink_BaseInit(u8* p, s32 a2);                               // 0x8020E9CC
+void  LimbLink_BaseDelete(u8* p, s32 del);                              // 0x8020E9E0
 void  ChoiceInit(u8* c);                                        // 0x8020F36C
 void* ChoiceDestroy(void* c, s32 del);                          // 0x8020F394
 void  fn_801B4308(u8* p, const char* text);                     // 0x801B4308
@@ -30,7 +30,7 @@ void  fn_8000B8D4(u8* p, s32 a2);                               // 0x8000B8D4
 void  fn_8000B8FC(u8* p, s32 a2);                               // 0x8000B8FC
 void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
-void* fn_80044CDC(void* p);                                     // 0x80044CDC
+void* CombatHudState_Init(void* p);                                     // 0x80044CDC
 s32 fn_8019CC7C(void* el, u32 flag);                            // 0x8019CC7C
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
@@ -57,8 +57,8 @@ extern const char lbl_805F85C0[];                               // 0x805F85C0 (t
 
 // Globals owned by this file (first referenced here).
 s32   lbl_803C5268[13]; ORIG(0x803C5268)     // part-slot entries (10 used), reset to -1
-s32   lbl_805FB090;     ORIG(0x805FB090)     // call counter for fn_80044F54
-void* lbl_805FB094;     ORIG(0x805FB094)     // cached pointer for fn_80044F54
+s32   lbl_805FB090;     ORIG(0x805FB090)     // call counter for CombatHudState_AddRef
+void* lbl_805FB094;     ORIG(0x805FB094)     // cached pointer for CombatHudState_AddRef
 u8    lbl_805FB098;     ORIG(0x805FB098) // set once the part selection is locked
 u8    lbl_8047C730[0x30]; ORIG(0x8047C730)  // combat results state; +0x20 is set by CombatResultsPauseGame
 
@@ -67,8 +67,8 @@ extern "C" {
 // 0x80040638
 // Constructor: two action-choice slots, A at +0x4C and B at +0x5C, each with a pending flag
 // (+0x58 for A, +0x68 for B). Both start empty with the default value 0x4E.
-void fn_80040638(u8* p, s32 a2) {
-    fn_8020F3D4(p, a2);
+void QueuedSelection_Init(u8* p, s32 a2) {
+    SelectionCallback_Init(p, a2);
     *(void**)p = lbl_803585E8;
     ChoiceInit(p + 0x4C);
     p[0x58] = 0;
@@ -84,11 +84,11 @@ void fn_80040638(u8* p, s32 a2) {
 
 // 0x800406B8
 // Deleting destructor: destroys both choice slots, base destructor, frees if del > 0.
-u8* fn_800406B8(u8* p, s32 del) {
+u8* QueuedSelection_Delete(u8* p, s32 del) {
     if (p != NULL) {
         ChoiceDestroy(p + 0x5C, -1);
         ChoiceDestroy(p + 0x4C, -1);
-        fn_8020F42C(p, 0);
+        SelectionCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -97,9 +97,9 @@ u8* fn_800406B8(u8* p, s32 del) {
 // 0x8004072C
 // Per-frame update: if slot A is pending, commit it. Then, if slot B was queued, move B into A
 // and mark A pending again; otherwise A is no longer pending.
-void fn_8004072C(u8* p) {
+void QueuedSelection_Update(u8* p) {
     if (p[0x58] == 0) return;
-    fn_8020F46C(p, p + 0x4C);
+    SelectionCallback_SetChoice(p, p + 0x4C);
     if (p[0x68] != 0) {
         u8  b4 = p[0x60];
         s32 b8 = *(s32*)(p + 0x64);
@@ -117,8 +117,8 @@ void fn_8004072C(u8* p) {
 // 0x80041AB4
 // Constructor: base constructor, then a float at +4 set from a constant, a vtable, and cleared
 // flags and counters (+8..+0xD, +0x10, +0x20).
-void fn_80041AB4(u8* p) {
-    fn_8020F2A4(p);
+void BattleIntroOutro_Init(u8* p) {
+    BattleIntroOutro_BaseInit(p);
     *(f32*)(p + 0x4) = lbl_805FD150;
     *(void**)p = lbl_80358784;
     p[0x8] = 0;
@@ -134,7 +134,7 @@ void fn_80041AB4(u8* p) {
 // 0x800440E0
 // Shows a short text for the state at this+0xD4: a plain line when flag +4 is clear, otherwise
 // one of two variants chosen by flag +5. The text is handed to fn_801B4308.
-void fn_800440E0(u8* p) {
+void CombatOMatic_ForcedChargeText(u8* p) {
     char buf[0x40];
     u8* state = *(u8**)(p + 0xD4);
     const char* text;
@@ -152,12 +152,12 @@ void fn_800440E0(u8* p) {
 // 0x800442CC
 // Deleting destructor: sets the vtable, removes this+0x48 from the global list at lbl_805FB6A0,
 // destroys the member at +0x48, runs the base destructor, frees if del > 0.
-u8* fn_800442CC(u8* p, s32 del) {
+u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)p = lbl_80358920;
         fn_801B3378(fn_801B3308(), p + 0x48);
         fn_801F858C(p + 0x48, -1);
-        fn_8020F4F0(p, 0);
+        ChargeCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -170,12 +170,12 @@ void fn_80044F20(void) {
 }
 
 // 0x80044F54
-// Returns the cached pointer, building it on the first call (fn_801D40E0, then fn_80044CDC
+// Returns the cached pointer, building it on the first call (fn_801D40E0, then CombatHudState_Init
 // on a non-null result). Each call also bumps the counter in lbl_805FB090.
-void* fn_80044F54(void) {
+void* CombatHudState_AddRef(void) {
     if (lbl_805FB090 == 0) {
         void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80044CDC(v);
+        if (v != NULL) v = CombatHudState_Init(v);
         lbl_805FB094 = v;
     }
     void* result = lbl_805FB094;
@@ -252,17 +252,17 @@ void CombatResultsResumeGame(void) {
 
 // 0x80049628
 // Constructor: base constructor, then a vtable.
-u8* fn_80049628(u8* p, s32 a2) {
-    fn_8020E9CC(p, a2);
+u8* LimbLink_Init(u8* p, s32 a2) {
+    LimbLink_BaseInit(p, a2);
     *(void**)p = lbl_80358B78;
     return p;
 }
 
 // 0x80049664
 // Deleting destructor: base destructor, frees if del > 0.
-u8* fn_80049664(u8* p, s32 del) {
+u8* LimbLink_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_8020E9E0(p, 0);
+        LimbLink_BaseDelete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -270,8 +270,8 @@ u8* fn_80049664(u8* p, s32 del) {
 
 // 0x800496DC
 // Constructor: base constructor, a vtable, one action-choice slot at +0x4C, pending flag +0x58 clear.
-u8* fn_800496DC(u8* p, s32 a2) {
-    fn_8020F3D4(p, a2);
+u8* StoredSelection_Init(u8* p, s32 a2) {
+    SelectionCallback_Init(p, a2);
     *(void**)p = lbl_80358BC8;
     ChoiceInit(p + 0x4C);
     p[0x58] = 0;
@@ -280,10 +280,10 @@ u8* fn_800496DC(u8* p, s32 a2) {
 
 // 0x80049728
 // Deleting destructor: destroys the choice slot at +0x4C, base destructor, frees if del > 0.
-u8* fn_80049728(u8* p, s32 del) {
+u8* StoredSelection_Delete(u8* p, s32 del) {
     if (p != NULL) {
         ChoiceDestroy(p + 0x4C, -1);
-        fn_8020F42C(p, 0);
+        SelectionCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -291,9 +291,9 @@ u8* fn_80049728(u8* p, s32 del) {
 
 // 0x80049790
 // If the choice slot at +0x4C is pending, commit it and clear the pending flag.
-void fn_80049790(u8* p) {
+void StoredSelection_Update(u8* p) {
     if (p[0x58] != 0) {
-        fn_8020F46C(p, p + 0x4C);
+        SelectionCallback_SetChoice(p, p + 0x4C);
         p[0x58] = 0;
     }
 }

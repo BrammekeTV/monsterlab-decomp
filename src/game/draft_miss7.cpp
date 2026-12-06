@@ -31,8 +31,8 @@ void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32    StringHash(const char* s);                                // 0x80143A5C
 s32    fn_8000C30C(u8* ctx);                                     // 0x8000C30C
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
-void   fn_8004C718(u8* p, s32 idx, void* elem);                  // 0x8004C718
-s32 fn_8004EED0(u8* arg0, u32 arg1, s32 arg2);              // 0x8004EED0
+void   CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
+s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);              // 0x8004EED0
 u8* fn_8005CAE8(u8* arg0, s32 arg1);                              // 0x8005CAE8
 u8     fn_8006C65C(u8* obj);                                     // 0x8006C65C
 s32    fn_8006C664(u8* obj);                                     // 0x8006C664
@@ -61,9 +61,9 @@ s32    fn_801F525C(void);                                        // 0x801F525C
 u32    fn_8020A9A8(s32 handle);                                  // 0x8020A9A8
 void   fn_8020B024(f32 v);                                       // 0x8020B024
 void   fn_8020B078(f32 v);                                       // 0x8020B078
-void   fn_8020E59C(u8* p, s32 del);                              // 0x8020E59C
+void   Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 u8*    fn_8020EA44(u8* p, s32 del);                              // 0x8020EA44
-void   fn_8020EB44(u8* p, s32 del);                              // 0x8020EB44
+void   OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
 void   operator_delete(void* p);                                 // 0x801D426C
 
 extern u8*  gBattle;                  // 0x805FBBB8
@@ -80,7 +80,7 @@ extern u8   lbl_8047C640[];           // 0x8047C640 (camera)
 extern u8   lbl_8047C7D8[];           // 0x8047C7D8 (input lock byte)
 extern u8   lbl_805F9212;             // 0x805F9212 (copy filter value)
 extern u32  lbl_805F9614;             // 0x805F9614
-extern u8   lbl_805FB014[];           // 0x805FB014 (global object pointer)
+extern u8   gBattleScene[];           // 0x805FB014 (global object pointer)
 extern u8*  lbl_805FB134;             // 0x805FB134 (experiment object)
 extern u8   lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
 extern void* lbl_805FB538[];          // 0x805FB538 (frame buffer pointers)
@@ -190,7 +190,7 @@ f32 AnimGetLength(void* anim) {
 // 0x8004F398
 // Plays the named reaction on the limb.
 void LimbPlayReaction(void* limb, const char* name, BOOL special) {
-    fn_8004EED0((u8*)limb, StringHash(name), special);
+    LimbPlayAnimHash((u8*)limb, StringHash(name), special);
 }
 
 // 0x800F4EB4
@@ -198,8 +198,8 @@ void LimbPlayReaction(void* limb, const char* name, BOOL special) {
 // object (+0x4D4, vtable slot 0x84) to play the camera animation a0.
 void PlayCameraAnimation(u32 a0) {
     if (gBattle != NULL && *(u8*)(gGame + 0x24) == 0) {
-        if (fn_8003F8D4() != 0 && *(s32*)(*(u8**)lbl_805FB014 + 0x4F4) == 1) return;
-        u8* g = *(u8**)lbl_805FB014;
+        if (fn_8003F8D4() != 0 && *(s32*)(*(u8**)gBattleScene + 0x4F4) == 1) return;
+        u8* g = *(u8**)gBattleScene;
         u8* cam = NULL;
         if (g != NULL) cam = *(u8**)(g + 0x4D4);
         if (cam != NULL) (*(VFnIdx*)(*(u8**)cam + 0x84))(cam, a0);
@@ -459,18 +459,18 @@ u8* fn_80030368(u8* arg0) {
 // 0x8004B754
 // Deleting destructor: restores the vtables, clears the 5 slot entries, frees the object at +0xC4C,
 // runs the embedded destructors and frees the record if del > 0. Returns p.
-u8* fn_8004B754(u8* arg0, s32 arg1) {
+u8* Character_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(u8**)arg0 = lbl_80359038;
         *(u8**)(arg0 + 0xC48) = lbl_80359038 + 0xDC;
-        for (s32 i = 0; i < 5; i++) fn_8004C718(arg0, i, NULL);
+        for (s32 i = 0; i < 5; i++) CharacterSetLimb(arg0, i, NULL);
         u8* obj = *(u8**)(arg0 + 0xC4C);
         if (obj != NULL) {
-            fn_8020E59C(obj, 1);
+            Fighter_Delete(obj, 1);
             *(void**)(arg0 + 0xC4C) = NULL;
         }
         fn_8020EA44(arg0 + 0xC48, 0);
-        fn_8020EB44(arg0 + 0x898, -1);
+        OwnedMonster_Delete(arg0 + 0x898, -1);
         fn_8005CAE8(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }

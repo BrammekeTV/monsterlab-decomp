@@ -24,10 +24,10 @@ void*  UIWidgetFindChild(void* widget, u32 hash);                               
 s32    WorldGetPhase(void* world);                                                             // 0x800D83A8
 void   WorldSendEvent(void* world, s32 id, int a, int b, int c);                               // 0x800D87EC
 u8*    fn_80021750(void);                                                                      // 0x80021750
-void   fn_80041810(u8* dst, u8* src);                                                          // 0x80041810 (copy a choice)
+void   FighterStatsGetChoice(u8* dst, u8* src);                                                          // 0x80041810 (copy a choice)
 void   fn_8001D718(u8* mgr, s32 index, u8* slot);                                              // 0x8001D718
-void   fn_8004DE74(void* mon, s32 kind);                                                       // 0x8004DE74
-s32    fn_8004F020(void* a, u8* choice, s32 b);                                                // 0x8004F020
+void   CharacterDamageAllParts(void* mon, s32 kind);                                                       // 0x8004DE74
+s32    LimbPlayActionAnim(void* a, u8* choice, s32 b);                                                // 0x8004F020
 s32    fn_80062C38(u8* a);                                                                     // 0x80062C38
 void   fn_8013E2DC(void);                                                                      // 0x8013E2DC
 void   fn_8018A948(u8* obj, f32 t);                                                            // 0x8018A948
@@ -38,7 +38,7 @@ void*  fn_801B7198(void* anim, s32 a);                                          
 void   fn_801B72A0(void* anim, void* child);                                                   // 0x801B72A0
 void   fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6);                                            // 0x801BBAC0
 s32    fn_801ED538(u8* a3);                                                                    // 0x801ED538
-void   fn_800493A8(s32 on);                                                                    // 0x800493A8
+void   CombatHud_SetLimbWidgetsFlag(s32 on);                                                                    // 0x800493A8
 
 extern u8*         gBattle;               // 0x805FBBB8
 extern u8          gGame[];               // 0x803B53A0
@@ -119,13 +119,13 @@ void CombatHUDEnableInput(void) {
 // 0x8004937C
 // Re-enables all HUD elements, then restores the last disabled input.
 void CombatHUDRestoreDisableState(void) {
-    fn_800493A8(1);
+    CombatHud_SetLimbWidgetsFlag(1);
     CombatHUDDisableInput(lbl_805FB0A0);
 }
 
 // 0x800493A8
 // Sets the flag `on` on the 5 per-limb HUD elements and the 2 extra elements.
-void fn_800493A8(s32 on) {
+void CombatHud_SetLimbWidgetsFlag(s32 on) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     if (*(u32*)set != kHudSetTag) return;
@@ -140,15 +140,15 @@ void fn_800493A8(s32 on) {
 }
 
 // 0x8004D520
-// Starts an attack: runs fn_8004F020 for each of the 5 slots at +0xC50 (result 0 if any fails),
+// Starts an attack: runs LimbPlayActionAnim for each of the 5 slots at +0xC50 (result 0 if any fails),
 // then starts the reaction. Returns 1 if all succeeded.
 s32 CharacterStartAttack(u8* ch, s32 arg) {
     u8 choice[12];
-    fn_80041810(choice, *(u8**)(ch + 0xC4C) + 0x20);
+    FighterStatsGetChoice(choice, *(u8**)(ch + 0xC4C) + 0x20);
     s32 ok = 1;
     for (s32 i = 0; i < 5; i++) {
         void* slot = *(void**)(ch + 0xC50 + i * 4);
-        if (slot != NULL && fn_8004F020(slot, choice, arg) == 0) ok = 0;
+        if (slot != NULL && LimbPlayActionAnim(slot, choice, arg) == 0) ok = 0;
     }
     CharacterStartReaction(ch);
     ChoiceDestroy(choice, -1);
@@ -333,7 +333,7 @@ void CheckHazardCollision(void* a0, void* a1) {
             if (*(s32*)(hz + 0x268) == 1 && *(f32*)(who + 0xC88) <= lbl_805FEB0C) {
                 ev = 0xEA2CD18Cu;
                 *(f32*)(who + 0xC88) = lbl_805FEB84;
-                fn_8004DE74(who, 5);
+                CharacterDamageAllParts(who, 5);
             }
             if (*(s32*)(hz + 0x26C) == 2) ev = 0xFBB68D5Au;
             if (ev != 0) EventSend(gEventMgr, who, NULL, ev, 0, 0, 0, 0);
@@ -342,12 +342,12 @@ void CheckHazardCollision(void* a0, void* a1) {
         if (*(f32*)(who + 0xC88) <= lbl_805FEB0C) {
             s32 k = fn_80062C38(hz);
             if (k == 0 || k == 1) {
-                fn_8004DE74(who, 0xA);
+                CharacterDamageAllParts(who, 0xA);
             } else if (k == 2) {
-                fn_8004DE74(who, 2);
+                CharacterDamageAllParts(who, 2);
                 (*(void (**)(u8*, u32, s32, s32))(*(u8**)hz + 0xA8))(hz, 0x100C6FC7u, 0, 0);
             } else {
-                fn_8004DE74(who, 2);
+                CharacterDamageAllParts(who, 2);
             }
             *(f32*)(who + 0xC88) = lbl_805FEB84;
             EventSend(gEventMgr, who, NULL, 0xEA2CD18Cu, 0, 0, 0, 0);

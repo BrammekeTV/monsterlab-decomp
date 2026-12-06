@@ -12,14 +12,14 @@ char* StrCopy(char* dst, const char* src);
 int SysSprintf(char* buf, const char* fmt, ...);
 u8* fn_8002BFDC(u8* p);                // 0x8002BFDC
 u8* fn_8002C040(u8* p, s32 v);        // 0x8002C040
-u8* fn_8003FB24(u8* p);              // 0x8003FB24
+u8* DebugActionMenu_Init(u8* p);              // 0x8003FB24
 u8* fn_801B3938(u8* a3);              // 0x801B3938
 void fn_801B4308(u8* p, const char* text);
 void* fn_801D40E0(s32 n);
 void fn_801EBA20(void* list, void* item);
-const char* fn_8020E438(s32 idx);
-u8* fn_8020F3D4(u8* p, u8* arg1);     // 0x8020F3D4
-void* fn_8020F564(void* mem, u8* owner);  // 0x8020F564
+const char* PartDefEnumName(s32 idx);
+u8* SelectionCallback_Init(u8* p, u8* arg1);     // 0x8020F3D4
+void* PrescriptedSelection_Init(void* mem, u8* owner);  // 0x8020F564
 void operator_delete(void* p);
 extern u8* gBattle;
 extern u8 lbl_8035763C[];   // 0x8035763C (vtable)
@@ -94,7 +94,7 @@ void* fn_801AC460(u8* arg0, s32 arg1) {
 
 // Resets the object at arg0 (vtable, timers, 0x1C..0x30 floats) and registers its slots.
 // 0x8020F498
-void fn_8020F498(u8* arg0, s32 arg1) {
+void ChargeCallback_Init(u8* arg0, s32 arg1) {
     *(void**)arg0 = lbl_80388EB0;
     *(u8*)(arg0 + 0x44) = 0;
     *(u8*)(arg0 + 0x45) = 0;
@@ -176,15 +176,15 @@ s32 fn_800381B8(u8* arg0, s32 arg1, s32 arg2) {
 // Debug menu callback: initialises the object, allocates a 0x9C-byte helper
 // and stores it at +0x4C. Returns arg0.
 // 0x8003F91C
-u8* fn_8003F91C(u8* arg0, u8* arg1) {
+u8* DebugMenuSelection_Init(u8* arg0, u8* arg1) {
     u8* var_r3;
-    fn_8020F3D4(arg0, arg1);
+    SelectionCallback_Init(arg0, arg1);
     *(void**)(arg0 + 0x4C) = NULL;
     *(void**)arg0 = lbl_803584D4;
     *(u8*)(arg0 + 0x50) = 0;
     var_r3 = (u8*)fn_801D40E0(0x9C);
     if (var_r3 != NULL) {
-        var_r3 = fn_8003FB24(var_r3);  // constructs in the new allocation
+        var_r3 = DebugActionMenu_Init(var_r3);  // constructs in the new allocation
     }
     *(u8**)(arg0 + 0x4C) = var_r3;
     *(u8*)(arg0 + 0x5) = 1;
@@ -194,7 +194,7 @@ u8* fn_8003F91C(u8* arg0, u8* arg1) {
 
 // Pushes the current owner's stat text to the record's text field via fn_801B4308.
 // 0x80043400
-void fn_80043400(u8* arg0) {
+void CombatOMatic_PartItemText(u8* arg0) {
     u8* temp_r31 = *(u8**)(arg0 + 0xD4);
     s32 var_r30 = *(s32*)(temp_r31 + 0xC);
     s32 side;
@@ -216,14 +216,14 @@ void fn_80043400(u8* arg0) {
         }
     }
     PartAnimKey(sp8, *(s32*)(temp_r31 + 0x8), var_r30);
-    SysSprintf(sp28, lbl_803588F8, fn_8020E438(var_r30), sp8);
+    SysSprintf(sp28, lbl_803588F8, PartDefEnumName(var_r30), sp8);
     fn_801B4308(arg0, sp28);
 }
 
 // Gives both fighters a 0x4C-byte owner record and clears the Hit/charge counter of
 // every battle entry whose state is 2; then resets the battle and the callback list.
 // 0x80043824
-void fn_80043824(u8* arg0) {
+void CombatOMatic_UsePrescripted(u8* arg0) {
     s32 i;
     s32 off;
     s32 n;
@@ -234,7 +234,7 @@ void fn_80043824(u8* arg0) {
         u8* fighter = *(u8**)(gBattle + off + 0xA00);
         void* owner = fn_801D40E0(0x4C);
         if (owner != NULL) {
-            owner = fn_8020F564(owner, fighter);
+            owner = PrescriptedSelection_Init(owner, fighter);
         }
         FighterStatsSetOwner(fighter + 0x20, owner);
     }
@@ -258,7 +258,7 @@ void fn_80043824(u8* arg0) {
 // Applies the record's pending enhancement (kind 1, +0x10) or defect (kind -1, +0x14)
 // to the fighter part at the record's slot, then resets the battle.
 // 0x80043CF8
-void fn_80043CF8(u8* arg0) {
+void CombatOMatic_ModItemApply(u8* arg0) {
     u8* rec = *(u8**)(arg0 + 0xD4);
     s32 side = *(s32*)(rec + 0x4);
     s32 slot = *(s32*)(rec + 0x8);
@@ -282,7 +282,7 @@ void fn_80043CF8(u8* arg0) {
 
 // Decrements the counter at +0x4 of the record, wrapping to 0x10 below zero.
 // 0x8004405C
-void fn_8004405C(u8* arg0) {
+void CombatOMatic_NumberItemPrev(u8* arg0) {
     u8* rec = *(u8**)(arg0 + 0xD4);
     s32 v = *(s32*)(rec + 0x4) - 1;
     if (v < 0) {
@@ -321,7 +321,7 @@ static void ToggleFlagsStep(u8* rec, s32 alt) {
 
 // Toggle step for the record at +0xD4 (first entry point).
 // 0x8004415C
-void fn_8004415C(u8* arg0) {
+void CombatOMatic_ForcedChargeStep(u8* arg0) {
     ToggleFlagsStep(*(u8**)(arg0 + 0xD4), 1);
 }
 

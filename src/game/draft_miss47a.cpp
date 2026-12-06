@@ -20,8 +20,8 @@ void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 void* ScreenSetFindElement(void* set, u32 hash);                  // 0x80198F18
 void TextureRelease(void* tex);                                   // 0x80184028
-void fn_8003DCE0(u8* p);                                          // 0x8003DCE0
-void fn_8004C718(u8* p, s32 idx, void* elem);                     // 0x8004C718
+void LimbRelease(u8* p);                                          // 0x8003DCE0
+void CharacterSetLimb(u8* p, s32 idx, void* elem);                     // 0x8004C718
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
 void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
@@ -111,8 +111,8 @@ void Troublescope_Deinit(void) {
         for (s32 i = 0; i < 5; i++) {
             u8* p = TsHandle(*(u32*)(st + 0xC));
             u8* obj = TsHandle(*(u32*)(p + 0xC50 + i * 4));
-            fn_8004C718(p, i, NULL);
-            fn_8003DCE0(obj);
+            CharacterSetLimb(p, i, NULL);
+            LimbRelease(obj);
         }
     }
     *(s32*)(st + 0x4) = 0;

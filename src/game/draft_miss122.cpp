@@ -46,7 +46,7 @@ u32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
 void  fn_801EC8C4(u8* p, u32 a, u32 b);                         // 0x801EC8C4
 f32   fn_801F0650(void);                                        // 0x801F0650
 void  fn_801F0658(f32 t);                                       // 0x801F0658
-BOOL  fn_80212E28(u8** slot);                                   // 0x80212E28
+BOOL  FighterPartIsBroken(u8** slot);                                   // 0x80212E28
 
 extern u8   gAudio[];                                           // 0x8048A8F0 region (audio state)
 extern u8*  gBattle;                                            // 0x805FBBB8
@@ -415,7 +415,7 @@ void fn_8004739C(s32 which) {
 
     u8* fighter = *(u8**)(gBattle + 0xA04);
     for (s32 i = 0; i < 5; i++) {
-        fn_80212E28(FighterGetSlot(fighter, i));
+        FighterPartIsBroken(FighterGetSlot(fighter, i));
         gPartSlotState[i + 5] = -1;
     }
 
@@ -424,7 +424,7 @@ void fn_8004739C(s32 which) {
     TargetListDecode(&t, &mask, gSelectedPart);
     for (s32 k = 0; k < t.count; k++) {
         s32 limb = t.limbs[k];
-        if (fn_80212E28(FighterGetSlot(fighter, limb))) {
+        if (FighterPartIsBroken(FighterGetSlot(fighter, limb))) {
             limb = 4;
             if (CheckGameProgressBitFlag(0xE) == 0) {
                 s32 inNis = (gBattle != NULL) ? (*(s32*)(gBattle + 0xAD0) == 4) : 0;
@@ -458,7 +458,7 @@ void fn_8004739C(s32 which) {
 // Starts a thrown/pulled effect for the owner: stores the flag, then computes the target
 // position (+0x398) from the owner's up axis, a forward-scaled offset and the distance to the
 // target, stores the normalized reference direction (+0x3A4) and kicks the emitter effect.
-void fn_8004F3E4(u8* self, s32 flag) {
+void LimbStartFall(u8* self, s32 flag) {
     *(u8*)(self + 0x394) = (u8)flag;
     *(f32*)(self + 0x390) = 0.0f;
     *(u32*)(self + 0x15C) |= 1;

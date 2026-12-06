@@ -6,7 +6,7 @@ typedef s32 (*VCallS32)(u8*);
 typedef u8* (*VCallPtr)(u8*);
 
 extern "C" {
-void  fn_8020F498(u8* p, s32 a2);               // 0x8020F498 (small_8004.cpp)
+void  ChargeCallback_Init(u8* p, s32 a2);               // 0x8020F498 (small_8004.cpp)
 void  fn_801F8238(u8* p, s32 a4);               // 0x801F8238 (small_801F.cpp)
 void  fn_801F8F34(u8* p, f32 v);                // 0x801F8F34 (small_801F.cpp)
 void  fn_801F8FA0(u8* p, f32 v);                // 0x801F8FA0 (small_801F.cpp)
@@ -37,10 +37,10 @@ extern "C" {
 // 0x8004421C
 // Resets the controller sub-object at +0x48: sets the vtable, the two timers at +0x4CC/+0x4D0,
 // the control bytes {-1, 0, 0}, a zero at +0xE0 and the float at +0xDC. Returns the record.
-u8* fn_8004421C(u8* arg0, s32 arg1) {
+u8* PlayerChargeCallback_Init(u8* arg0, s32 arg1) {
     s8 ctl[3];
 
-    fn_8020F498(arg0, arg1);
+    ChargeCallback_Init(arg0, arg1);
     *(void**)arg0 = (void*)lbl_80358920;
     fn_801F8238(arg0 + 0x48, *(s32*)(lbl_803C4298 + 0x38));
     *(f32*)(arg0 + 0x4CC) = lbl_805FD190;

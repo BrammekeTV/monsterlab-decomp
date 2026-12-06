@@ -6,14 +6,14 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern u8* lbl_805FB014;
+extern u8* gBattleScene;
 
 // 0x800F4F94
 void SetAnimatedCamera(void* a3) {
     if (a3 == 0) {
         return;
     }
-    u8* t0 = *(u8**)((u8*)&lbl_805FB014);
+    u8* t0 = *(u8**)((u8*)&gBattleScene);
     if (t0 == 0) {
         return;
     }

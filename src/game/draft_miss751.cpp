@@ -19,7 +19,7 @@ s32  SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0
 u32  StringHash(const char* s);                                    // 0x801EB704
 int  SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF8
 s32  TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
-s32  fn_8004F0DC(void* slot, const char* name, s32 loop);          // 0x8004F0DC
+s32  LimbPlayNamedAnim(void* slot, const char* name, s32 loop);          // 0x8004F0DC
 void fn_80050164(u8* a0, u8* ctx);                                 // 0x80050164
 s32  fn_80062EA8(u8* obj, s32 a);                                  // 0x80062EA8
 s32  fn_80069180(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns fn_80062DC4's result, see fn_801B5BD8: 1)
@@ -86,7 +86,7 @@ s32 fn_8004EA70(u8* arg0, s32 arg1, s32 arg2) {
     s32 res = fn_80069180(arg0, arg1, arg2);
     if ((*(VFn_i*)(*(u8**)arg0 + 0xCC))(arg0) != 0) {
         if (*(u8*)(arg0 + 0x28C) != 0) {
-            fn_8004F0DC(arg0, (const char*)(arg0 + 0x28D), *(u8*)(arg0 + 0x38D));
+            LimbPlayNamedAnim(arg0, (const char*)(arg0 + 0x28D), *(u8*)(arg0 + 0x38D));
         }
     } else {
         ScopedLockCtor(&lock);

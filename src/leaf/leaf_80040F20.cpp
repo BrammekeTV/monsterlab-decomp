@@ -10,7 +10,7 @@ extern u8 lbl_80358654[];
 extern "C" char* strcpy(char*, char*);
 
 // 0x80040F20
-extern "C" char* fn_80040F20(s32 a3, u8* a4) {
+extern "C" char* BattleRoleLabel(s32 a3, u8* a4) {
     if (a3 == 0) {
         return (char*)(strcpy((char*)(((u8*)(uintptr_t)(a4))), (char*)((u8*)&lbl_80358654)));
     }

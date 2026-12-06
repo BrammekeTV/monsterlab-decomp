@@ -14,8 +14,8 @@ u8*     fn_80029660(u8* p, s32 flags);                       // 0x80029660
 void    operator_delete(void* p);                            // 0x801D426C
 void*   fn_801D40E0(s32 n);                                  // 0x801D40E0
 void*   fn_801B373C(void* p);                                // 0x801B373C
-void*   fn_8004FFB4(u32 id, u8* part);                       // 0x8004FFB4
-void    fn_8004C718(u8* p, s32 idx, void* elem);             // 0x8004C718
+void*   LimbCreateSlot(u32 id, u8* part);                       // 0x8004FFB4
+void    CharacterSetLimb(u8* p, s32 idx, void* elem);             // 0x8004C718
 void    fn_801F8238(u8* p, s32 a4);                          // 0x801F8238
 void    fn_801F8F34(u8* p, f32 v);                           // 0x801F8F34
 void    fn_801F8FA0(u8* p, f32 v);                           // 0x801F8FA0
@@ -157,7 +157,7 @@ u8* fn_80032EDC(u8* p) {
 
 // 0x80042C38
 // Clears the table globals and creates the object stored at +0x260.
-u8* fn_80042C38(u8* p) {
+u8* CombatOMatic_Init(u8* p) {
     void* obj;
 
     *(void**)(p + 0x260) = NULL;
@@ -178,7 +178,7 @@ u8* fn_80042C38(u8* p) {
 }
 
 // 0x8004DD30
-void fn_8004DD30(u8* arg0) {
+void CharacterAttachSpawnedLimbs(u8* arg0) {
     for (s32 i = 0; i < 5; i++) {
         u8* slot = arg0 + i * 4;
         u32 zone = *(u32*)(slot + 0xC6C);
@@ -188,9 +188,9 @@ void fn_8004DD30(u8* arg0) {
                 u8* table = *(u8**)(world + 0x1A4);
                 *(u32*)(slot + 0xC6C) = *(u32*)(table + (zone - 1) * gZoneResourceSize + 0x10C);
             }
-            void* elem = fn_8004FFB4(*(u32*)(slot + 0xC6C), *(u8**)(slot + 0x89C));
+            void* elem = LimbCreateSlot(*(u32*)(slot + 0xC6C), *(u8**)(slot + 0x89C));
             if (elem != NULL) {
-                fn_8004C718(arg0, i, elem);
+                CharacterSetLimb(arg0, i, elem);
             }
         }
     }

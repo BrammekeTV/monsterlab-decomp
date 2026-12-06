@@ -9,7 +9,7 @@ extern u8* gBattle;
 extern "C" void BattleReset(u8*);
 
 // 0x800433F8
-extern "C" void fn_800433F8(void) {
+extern "C" void CombatOMatic_OnResetBattle(void) {
     u8* t0 = *(u8**)((u8*)&gBattle);
     BattleReset(t0);
 }

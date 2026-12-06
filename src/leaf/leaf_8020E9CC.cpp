@@ -8,7 +8,7 @@
 extern u8 lbl_80388D88[];
 
 // 0x8020E9CC
-extern "C" void fn_8020E9CC(u8* a3, s32 a4) {
+extern "C" void LimbLink_BaseInit(u8* a3, s32 a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 4) = (u32)((u32)(uintptr_t)(a4));
     *(u32*)(((u8*)(uintptr_t)(a3)) + 0) = (u32)((u32)(uintptr_t)((u8*)&lbl_80388D88));
 }

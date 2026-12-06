@@ -32,12 +32,12 @@ void ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
 void fn_8004BA50(u8* chr);                                      // 0x8004BA50
 void fn_8004B938(u8* chr);                                      // 0x8004B938
 s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2);                             // 0x8004EA38
-void fn_8020E668(u8* tbl, s32 a, s32 b);                        // 0x8020E668
+void FighterDeleteSlotLink(u8* tbl, s32 a, s32 b);                        // 0x8020E668
 s32 fn_8020E7C8(s32 i);                                         // 0x8020E7C8
-void fn_8020E610(u8* tbl, s32 a, u8* b);                        // 0x8020E610
-void fn_8020E650(u8* tbl, u8* a, void* b, u8* c, void* d);      // 0x8020E650
+void FighterSetSlot(u8* tbl, s32 a, u8* b);                        // 0x8020E610
+void FighterSlotSetLink(u8* tbl, u8* a, void* b, u8* c, void* d);      // 0x8020E650
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
-u8* fn_80049628(u8* p, s32 a2);                            // 0x80049628
+u8* LimbLink_Init(u8* p, s32 a2);                            // 0x80049628
 
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
@@ -226,7 +226,7 @@ static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
 // 0x8004C718
 // Re-targets slot idx of the character controller table to the object in arg2: tears
 // down the old one, rebinds the five linked slots and re-registers the pairs.
-void fn_8004C718(u8* arg0, s32 arg1, u8* arg2) {
+void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
     u8 flags[5];
     flags[0] = 0;
     flags[1] = 0;
@@ -264,12 +264,12 @@ void fn_8004C718(u8* arg0, s32 arg1, u8* arg2) {
         u8* p8 = *(u8**)(var_r29 + 8);
         if (p8 != NULL) {
             var_r28 = *(s32*)(*(u8**)(p8 + 4) + 4);
-            fn_8020E668(*(u8**)(arg0 + 0xC4C), var_r28, arg1);
+            FighterDeleteSlotLink(*(u8**)(arg0 + 0xC4C), var_r28, arg1);
         }
         for (s32 i = 0; i < 5; i++) {
             if (*(s32*)(var_r29 + 0xC) != 0) {
                 flags[i] = 1;
-                fn_8020E668(*(u8**)(arg0 + 0xC4C), arg1, i);
+                FighterDeleteSlotLink(*(u8**)(arg0 + 0xC4C), arg1, i);
             }
             var_r29 += 4;
         }
@@ -278,7 +278,7 @@ void fn_8004C718(u8* arg0, s32 arg1, u8* arg2) {
             if (arg1 == fn_8020E7C8(i)) flags[i] = 1;
         }
     }
-    fn_8020E610(*(u8**)(arg0 + 0xC4C), arg1, arg2);
+    FighterSetSlot(*(u8**)(arg0 + 0xC4C), arg1, arg2);
     if (var_r28 == -1) var_r28 = fn_8020E7C8(arg1);
     if (var_r28 != -1) {
         u8* t = *(u8**)(arg0 + 0xC4C);
@@ -287,11 +287,11 @@ void fn_8004C718(u8* arg0, s32 arg1, u8* arg2) {
         if (a != NULL && b != NULL) {
             void* m = fn_801D40E0(8);
             void* v27 = m;
-            if (m != NULL) v27 = fn_80049628((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
+            if (m != NULL) v27 = LimbLink_Init((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
             void* m2 = fn_801D40E0(8);
             void* v5 = m2;
-            if (m2 != NULL) v5 = fn_80049628((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
-            fn_8020E650(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
+            if (m2 != NULL) v5 = LimbLink_Init((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
+            FighterSlotSetLink(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
         }
     }
     s32 wi = 0;
@@ -303,11 +303,11 @@ void fn_8004C718(u8* arg0, s32 arg1, u8* arg2) {
             if (a != NULL && b != NULL) {
                 void* m = fn_801D40E0(8);
                 void* v27 = m;
-                if (m != NULL) v27 = fn_80049628((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
+                if (m != NULL) v27 = LimbLink_Init((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
                 void* m2 = fn_801D40E0(8);
                 void* v5 = m2;
-                if (m2 != NULL) v5 = fn_80049628((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
-                fn_8020E650(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
+                if (m2 != NULL) v5 = LimbLink_Init((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
+                FighterSlotSetLink(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
             }
         }
         wi += 4;

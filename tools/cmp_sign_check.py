@@ -4,7 +4,7 @@
 `cmplw`/`cmplwi` followed by blt/bgt/ble/bge is an unsigned compare, `cmpw`/`cmpwi` a signed one.
 A draft that declares the value `s32` where the original compares unsigned (or the other way round)
 goes wrong for values from 0x80000000 on: every PC heap pointer cast to an integer, a count of -1,
-a subtraction that wraps (`fn_8004E060` took every PC pointer for a zone number below 1000).
+a subtraction that wraps (`CharacterRepairPart` took every PC pointer for a zone number below 1000).
 
 From the asm, per function: the ordered compares against a constant, with their sign. Left out are
 compares that guard a jump table (`switch`), range checks the compiler builds itself

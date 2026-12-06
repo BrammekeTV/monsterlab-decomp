@@ -23,13 +23,13 @@ int    SysSprintf(char* buf, const char* fmt, ...);
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054
 void*  UIWidgetFindChild(void* widget, u32 hash);                   // 0x80199AEC
 s32    __cvt_fp2signed(s32 v);                                      // 0x80332ED0 (integer abs)
-void   fn_8003DCE0(u8* p);
-void   fn_8004C718(u8* p, s32 idx, void* elem);
-void   fn_8004D760(u8* c, u8* monster);
-void*  fn_8004DAF8(void* c, s32 a, s32 b);
-void   fn_8004DCEC(u8* p, s32 idx);
+void   LimbRelease(u8* p);
+void   CharacterSetLimb(u8* p, s32 idx, void* elem);
+void   CharacterSetMonster(u8* c, u8* monster);
+void*  CharacterBuildFighter(void* c, s32 a, s32 b);
+void   CharacterResolveLimbHandle(u8* p, s32 idx);
 u8*    fn_8004EDD0(u8* obj, s32 flag, s32 a2);
-void*  fn_8004FFB4(void* id, void* part);
+void*  LimbCreateSlot(void* id, void* part);
 void   fn_80116EF0(u8* p, s32 a);
 void   fn_80132BC0(u8* self);                                       // 0x80132BC0
 BOOL   fn_80142358(void);
@@ -455,13 +455,13 @@ void fn_8013DE7C(void) {
             }
         }
         for (s32 i = 0; i < 5; i++) {
-            fn_8004DCEC(lbl_805FB3CC, i);
+            CharacterResolveLimbHandle(lbl_805FB3CC, i);
             u8* part = *(u8**)(lbl_805FB3CC + 0xC6C + i * 4);
             if (part != NULL) {
-                void* p2 = fn_8004FFB4(part, *(void**)(lbl_803F20C4 + 4 + i * 4));
+                void* p2 = LimbCreateSlot(part, *(void**)(lbl_803F20C4 + 4 + i * 4));
                 if (p2 != NULL) {
-                    fn_8004C718(lbl_805FB3CC, i, NULL);
-                    fn_8004C718(lbl_805FB3CC, i, p2);
+                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
+                    CharacterSetLimb(lbl_805FB3CC, i, p2);
                     u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
                     if (obj != NULL) {
                         fn_8004EDD0(obj, 0, 0);
@@ -509,16 +509,16 @@ void fn_8013E0EC(void) {
             if (lbl_805FB3CC != NULL) {
                 for (s32 i = 0; i < 5; i++) {
                     u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
-                    fn_8004C718(lbl_805FB3CC, i, NULL);
-                    fn_8003DCE0(obj);
+                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
+                    LimbRelease(obj);
                 }
             }
             lbl_805FB3CC = (u8*)CharacterFind(0x3E5D2A8E);
             if (lbl_805FB3CC != NULL) {
                 fn_8020EDF0(lbl_803F20C4, lbl_803F2250);
                 *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
-                fn_8004D760(lbl_805FB3CC, lbl_803F20C4);
-                lbl_805FB3D0 = fn_8004DAF8(lbl_805FB3CC, 1, 1);
+                CharacterSetMonster(lbl_805FB3CC, lbl_803F20C4);
+                lbl_805FB3D0 = CharacterBuildFighter(lbl_805FB3CC, 1, 1);
             }
         }
         lbl_805FB3DC = 0;

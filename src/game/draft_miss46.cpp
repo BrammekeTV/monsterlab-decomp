@@ -99,9 +99,9 @@ void fn_80053418(u8* arg0);                  // 0x80053418
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);      // 0x8015EC9C
 extern u8 lbl_8040D500[];
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
-s32 fn_8004E2A4(u8* fighters, s32 slot);     // 0x8004E2A4
-s32 fn_8004E2C4(u8* fighters, s32 slot);     // 0x8004E2C4
-u32 fn_8004E2E4(u8* fighters, s32 slot);     // 0x8004E2E4
+s32 CharacterGetPartHealth(u8* fighters, s32 slot);     // 0x8004E2A4
+s32 CharacterGetPartMaxHealth(u8* fighters, s32 slot);     // 0x8004E2C4
+u32 CharacterHasPart(u8* fighters, s32 slot);     // 0x8004E2E4
 void fn_8002D508(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
 BOOL ZoneIsLoaded(void* world, s32 zone);
 void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
@@ -134,7 +134,7 @@ extern const char lbl_805F90D4[];
 extern u8 lbl_805FB41C;
 extern u8 lbl_8047C760[];
 extern u8 lbl_8048A8B4[];
-void* fn_8004D968(u8*, s32, s32);                      // 0x8004D968
+void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D968
 void fn_800D6B0C(s32* rec);                          // 0x800D6B0C (resets a spawn record)
 void fn_800D70EC(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
 s32 fn_800D4730(void* db, s32 id);                   // 0x800D4730
@@ -905,9 +905,9 @@ void SetupFieldRepairHealthPoints(void) {
     u8* e = *(u8**)(gGame + 0xD614);
     if (e != NULL && (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000)) {
         for (s32 i = 0; i < 5; i++) {
-            f32 cur = (f32)fn_8004E2A4(e, i);
-            f32 max = (f32)fn_8004E2C4(e, i);
-            u32 extra = fn_8004E2E4(e, i);
+            f32 cur = (f32)CharacterGetPartHealth(e, i);
+            f32 max = (f32)CharacterGetPartMaxHealth(e, i);
+            u32 extra = CharacterHasPart(e, i);
             if (max != 0.0f) fn_8002D508(i, cur / max, extra);
             else fn_8002D508(i, 0.0f, extra);
         }
@@ -1229,7 +1229,7 @@ void SpawnDatabaseMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
     *(f32*)(st + 0x8) = z;
     fn_80053418(e);
     if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) {
-        if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) fn_8004D968(e, (s32)a1, 0);
+        if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetPresetMonster(e, (s32)a1, 0);
         for (s32 i = 0; i < 5; i++) {
             PartInstance* part = *(PartInstance**)(e + 0x89C + i * 4);
             if (part != NULL) PartGetCurrentHealth(part);

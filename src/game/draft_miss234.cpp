@@ -23,7 +23,7 @@ int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
 void  UISetNumber(void* el, s32 n);                             // 0x8019F2A8
 void  UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
 s32   UISetTexture(u8* el, void* tex);                          // 0x801A11FC
-void  fn_80041810(u8* dst, u8* src);                            // copy a choice (action, limb flag, limb)
+void  FighterStatsGetChoice(u8* dst, u8* src);                            // copy a choice (action, limb flag, limb)
 u8*   fn_801186FC(u8* rec);                                     // 0x801186FC
 void* fn_8011AD88(void* def, s32 flag);                         // 0x8011AD88
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
@@ -443,7 +443,7 @@ s32 fn_80048CB4(s32 side) {
     if (el == NULL) return 0;
     u8* round = *(u8**)(gBattle + 0xA0C);
     u8 choice[12];
-    fn_80041810(choice, *(u8**)(gBattle + 0xA00 + side * 4) + 0x20);
+    FighterStatsGetChoice(choice, *(u8**)(gBattle + 0xA00 + side * 4) + 0x20);
     s32 actionIdx = *(s32*)choice;
     ChoiceDestroy(choice, -1);
     u8* data = gGameDb->data;
@@ -472,12 +472,12 @@ s32 fn_80048CB4(s32 side) {
         s32 ok = 0;
         u8* ch = *(u8**)(gBattle + 0xA00 + RoundGetAttacker(round) * 4) + 0x20;
         u8 c2[12];
-        fn_80041810(c2, ch);
+        FighterStatsGetChoice(c2, ch);
         s32 has = fn_80215274(round, RoundGetAttacker(round), *(s32*)(c2 + 8));
         ChoiceDestroy(c2, -1);
         if (has != 0) {
             u8 c3[12];
-            fn_80041810(c3, ch);
+            FighterStatsGetChoice(c3, ch);
             u8* rec = *(u8**)(data + 0x3610) + fn_8021529C(round, RoundGetAttacker(round), *(s32*)(c3 + 8)) * 0x24;
             s32 kind = *(s32*)rec;
             ChoiceDestroy(c3, -1);
@@ -485,7 +485,7 @@ s32 fn_80048CB4(s32 side) {
         }
         if (ok != 0) {
             u8 c4[12];
-            fn_80041810(c4, ch);
+            FighterStatsGetChoice(c4, ch);
             u8* rec = *(u8**)(data + 0x3610) + fn_8021529C(round, RoundGetAttacker(round), *(s32*)(c4 + 8)) * 0x24;
             u32 hash = *(u32*)(rec + 0x4);
             ChoiceDestroy(c4, -1);

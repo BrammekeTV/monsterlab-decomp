@@ -31,7 +31,7 @@ s32 fn_8003F8D4(void);                                          // 0x8003F8D4
 void fn_80036998(u8* a, u8* b, f32 dt);                         // 0x80036998
 void fn_800383A0(u8* p);                                        // 0x800383A0
 void fn_8004183C(void);                                         // 0x8004183C
-void fn_80042408(u8* c, const s32* kind, s32 reaction, u8* fighter, s32 flag);  // 0x80042408
+void FighterPlayReaction(u8* c, const s32* kind, s32 reaction, u8* fighter, s32 flag);  // 0x80042408
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
 void fn_800E75E8(s32 a);                                        // 0x800E75E8
 f32 fn_8018BE30(void* obj, f32 a);                              // 0x8018BE30
@@ -526,7 +526,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
 // Battle intro state step. State at +0x10: 0 = first-fighter intro (sound / voice cue), 1 = second
 // fighter reaction setup, 2 = idle, otherwise finish: pick the result flag for the save block,
 // signal the game flow and call the owner's virtual slot 0x18. Returns 1 when done.
-s32 fn_800424DC(u8* arg0) {
+s32 BattleIntroOutro_TickOutro(u8* arg0) {
     if (lbl_803C4298[0x1C] == 0x1D) {
         if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0) {
             *(f32*)(arg0 + 0x4) = lbl_805FD150;
@@ -582,10 +582,10 @@ s32 fn_800424DC(u8* arg0) {
             if (subject != NULL) subject -= 0x264;
             *(u8**)(arg0 + 0x14) = (*(VFnPtr*)(*(u8**)subject + 0x10))(subject);
             if (fn_8003F8D4() != 0 && fighterB == *(u8**)(gBattle + 0xA04)) {
-                fn_80042408(arg0, &lbl_805F8580, 0x24, fighterB, 0);
+                FighterPlayReaction(arg0, &lbl_805F8580, 0x24, fighterB, 0);
             } else {
                 lbl_805FB1C1 = 0;
-                fn_80042408(arg0, &lbl_805F8584, 0x34, fighterB, 0);
+                FighterPlayReaction(arg0, &lbl_805F8584, 0x34, fighterB, 0);
             }
             lbl_805FB1C0 = (fighterB != *(u8**)(gBattle + 0xA00));
             if (fighterB == fighterA) {

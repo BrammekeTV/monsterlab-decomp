@@ -275,7 +275,7 @@ void fn_80039268(u8* arg0, f32 farg0) {
 // 0x800410AC
 // Draws the floating score numbers: 2 groups x 5 slots, each with a timer (+0x4AC) and a value
 // (+0x484); shown at the projected screen position, rising as the timer (3..0) runs down.
-void fn_800410AC(u8* arg0, f32 farg0) {
+void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
     u8 savedFlag = lbl_803C2A20[0x820];
     lbl_803C2A20[0x820] = 1;
     for (s32 i = 0; i < 2; i++) {

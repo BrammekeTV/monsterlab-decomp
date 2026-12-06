@@ -50,8 +50,8 @@ void* UIWidgetFindChild(void* widget, u32 hash);                       // 0x8019
 BOOL  WorldLoadLevelZones(s32 level);                                  // 0x80126AB0
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);   // 0x8032F2E0
 void  fn_8001D4FC(u8* mgr);
-void  fn_8004C718(u8* p, s32 idx, void* elem);
-s32   fn_8004D3F8(void* c, const char* name, s32 a, s32 b);
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);
+s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 s32   fn_8004E300(void* a, s32 b);
 u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
@@ -454,14 +454,14 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
                     u8* want2 = *(u8**)(mgr + i * 4 + 0xC04);
                     if (cur2 != want2 && cur2 == NULL) {
                         *(s32*)(mgr + i * 0x1A4 + 0x1A4) = 0;
-                        fn_8004C718(m, i, NULL);
+                        CharacterSetLimb(m, i, NULL);
                         if (want2 != NULL) {
                             u8* elem = (*(VFn*)(*(u8**)want2 + 0xCC))(want2);
-                            fn_8004C718(m, i, elem);
+                            CharacterSetLimb(m, i, elem);
                             u8* cur3 = *(u8**)(m + i * 4 + 0xC50);
                             if (cur3 != NULL) fn_8004EDD0(cur3, 0, 1);
                             if (lbl_805FAF78 != NULL && *(u8**)lbl_805FAF78 != NULL) {
-                                fn_8004D3F8(*(u8**)lbl_805FAF78, "hanging", 0, 1);
+                                CharacterPlayLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
                             }
                         }
                     }
@@ -485,7 +485,7 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
         }
     }
     if (lbl_805FAF78 != NULL && *(u8**)lbl_805FAF78 != NULL) {
-        fn_8004D3F8(*(u8**)lbl_805FAF78, "hanging", 0, 1);
+        CharacterPlayLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
     }
 }
 

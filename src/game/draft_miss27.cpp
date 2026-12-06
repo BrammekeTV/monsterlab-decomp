@@ -34,8 +34,8 @@ void*  UIWidgetFindChild(void* widget, u32 hash);                        // 0x80
 void   fn_8000B7A8(u8* p, s32 a, s32 b);                                 // 0x8000B7A8
 s32    fn_8001D104(u8* mgr);                                             // 0x8001D104
 void   fn_8001D718(u8* mgr, s32 index, u8* slot);                        // 0x8001D718
-void   fn_8004D760(u8* c, u8* monster);                                  // 0x8004D760
-void*  fn_8004DAF8(void* c, s32 a, s32 b);                               // 0x8004DAF8
+void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
+void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
 void   fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                     // 0x80145F9C (quaternion slerp)
 BOOL   fn_80198C34(void* set, void* w);                                  // 0x80198C34
 s32    fn_80198A8C(void* set, void* widget);                             // 0x80198A8C
@@ -50,7 +50,7 @@ void   fn_801ED554(u8* out, u8* color);                                  // 0x80
 void   fn_801ED788(f32* out, u8* a1);                                    // 0x801ED788
 void   fn_801EDA4C(u8* out, u8* a1);                                     // 0x801EDA4C
 s32    fn_80204210(u8* e);                                               // 0x80204210
-void   fn_8020ECB0(u8* p, u8* b);                                        // 0x8020ECB0
+void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0
 
 extern u8   gLevelFlags[];                 // 0x80xxxxxx (0x20-byte records, hash at +4)
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
@@ -222,15 +222,15 @@ void LoadInventoryMonster(void) {
     u8* m = *(u8**)(slot + 0xA30);
     if ((*(VLoadFn*)(*(u8**)obj + 0xF0))(obj, slot, 0) == 0) {
         loaded = 1;
-        fn_8004D760(*(u8**)mgr, m);
-        fn_8004DAF8(*(void**)mgr, 1, 0);
+        CharacterSetMonster(*(u8**)mgr, m);
+        CharacterBuildFighter(*(void**)mgr, 1, 0);
         *(s32*)(mgr + 0x92C) = *(s32*)(*(u8**)mgr + 0x89C);
         *(s32*)(mgr + 0x930) = *(s32*)(*(u8**)mgr + 0x8A0);
         *(s32*)(mgr + 0x934) = *(s32*)(*(u8**)mgr + 0x8A4);
         *(s32*)(mgr + 0x938) = *(s32*)(*(u8**)mgr + 0x8A8);
         *(s32*)(mgr + 0x93C) = *(s32*)(*(u8**)mgr + 0x8AC);
     }
-    fn_8020ECB0(mgr + 0x940, m);
+    OwnedMonster_Copy(mgr + 0x940, m);
     u8* mp = m;
     s32 i = 0;
     s32 off = 0;

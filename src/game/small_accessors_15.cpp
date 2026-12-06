@@ -21,7 +21,7 @@ extern "C" u8* fn_8002A7F8(u8* a3, s32 a4) {
 }
 
 // 0x80041810
-extern "C" void fn_80041810(u8* a3, u8* a4) {
+extern "C" void FighterStatsGetChoice(u8* a3, u8* a4) {
     u32 first = *(u32*)(a4 + 0x18);
     u8 second = *(u8*)(a4 + 0x1c);
     u32 third = *(u32*)(a4 + 0x20);
@@ -32,7 +32,7 @@ extern "C" void fn_80041810(u8* a3, u8* a4) {
 
 // 0x8004E2E4
 // True when the word at 0x89C of the entry a4 of the table at a3 is not zero.
-extern "C" u32 fn_8004E2E4(s32 a3, s32 a4) {
+extern "C" u32 CharacterHasPart(s32 a3, s32 a4) {
     u32 value = *(u32*)((u8*)(uintptr_t)(u32)a3 + ((u32)a4 << 2) + 0x89C);
     return value != 0;
 }

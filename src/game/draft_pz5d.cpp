@@ -637,7 +637,7 @@ static s32 EnergyBand(f32 ratio) {
 // entry at +8, sums the stat modifiers of the two chosen entries into four shorts, lists the
 // fighter's usable actions (+0x34, count at +0x84) and writes the matching summed value into the
 // float slot at +0xC of each action's stat kind.
-void fn_8020C164(u8* obj) {
+void AiSelection_PrepareTables(u8* obj) {
     u8* fighter = *(u8**)obj;
     u8* torso = *(u8**)(fighter + 0x10);
     s32* health = *(s32**)(torso + 0x28);

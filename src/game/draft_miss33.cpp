@@ -12,8 +12,8 @@ s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);             // 0
 s32     PlaySoundAt(void* sound, int a, const void* pos, int b);            // 0x80209ABC
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 u8*     fn_80021750(void);
-s32     fn_8004E2A4(u8* fighters, s32 slot);
-void    fn_8004F310(void* slot, s32 idx, s32 a, s32 b);
+s32     CharacterGetPartHealth(u8* fighters, s32 slot);
+void    LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);
 void*   fn_801D40E0(s32 n);
 void*   fn_80209814(void* v);
 void    fn_801B6878(void* a0, u32 a1, s32 a2, s32 a3);
@@ -90,16 +90,16 @@ void PlayParticleEffectAtOffsetFromFeet(void* a0, u32 a1, f32 a2, f32 a3, f32 a4
 }
 
 // 0x800E936C
-// For the player's fighter group, sets each limb's mode (3 unless fn_8004E2A4 returns <= 0, then
+// For the player's fighter group, sets each limb's mode (3 unless CharacterGetPartHealth returns <= 0, then
 // 2) on every present limb except index 1, then starts the reaction.
 void PlayPlayerAttackAnimation(void) {
     u8* fighters = *(u8**)(gGame + 0xD614);
     if (fighters != NULL) {
         s32 mode = 3;
-        if (fn_8004E2A4(fighters, 3) <= 0) mode = 2;
+        if (CharacterGetPartHealth(fighters, 3) <= 0) mode = 2;
         for (s32 i = 0; i < 5; i++) {
             u8* limb = *(u8**)(fighters + 0xC50 + i * 4);
-            if (limb != NULL && i != 1) fn_8004F310(limb, 1, mode, 0);
+            if (limb != NULL && i != 1) LimbPlayReactionNamed(limb, 1, mode, 0);
         }
         CharacterStartReaction(fighters);
     }

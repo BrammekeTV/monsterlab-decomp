@@ -11,7 +11,7 @@ extern "C++" void* gEventMgr;       // 0x805FB6C8
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern void* lbl_805FB658;          // 0x805FB658 (UI root object)
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
-extern s32 lbl_805F8538;            // 0x805F8538 (combat HUD mode)
+extern s32 gBattleSceneMode;            // 0x805F8538 (combat HUD mode)
 extern u8 lbl_803C4298[];           // 0x803C4298 (level info block)
 extern u8 lbl_803C5240[];           // 0x803C5240
 extern f32 lbl_803C5318[];          // 0x803C5318 (3 floats)
@@ -83,9 +83,9 @@ u8*   fn_80198E20(u8* set);                                         // 0x80198E2
 void  fn_8019C174(u8* obj, s32 (*cbA)(void*, f32*), s32 (*cbB)(void), f32* t); // 0x8019C174
 s32   fn_80199C74(void* obj, f32* t);                                  // 0x80199C74
 s32   fn_80199DA4(void);                                               // 0x80199DA4
-void  fn_80040F44(u8* p);                                              // 0x80040F44
-void  fn_800410AC(u8* p, f32 dt);                                      // 0x800410AC
-void  fn_800412DC(u8* p, f32 dt);                                      // 0x800412DC
+void  BattleScene_NextMode(u8* p);                                              // 0x80040F44
+void  BattleScene_DrawFloatingNumbers(u8* p, f32 dt);                                      // 0x800410AC
+void  BattleScene_DrawDebugStatus(u8* p, f32 dt);                                      // 0x800412DC
 BOOL  fn_80147554(s32 button);                                         // 0x80147554
 }
 
@@ -167,7 +167,7 @@ s32 fn_801A48DC(u8* arg0) {
 // 0x80049574
 // Initialises the three-float block at lbl_803C5318 and the choice and float records in lbl_803C5240,
 // and registers the choice destructor for shutdown.
-void fn_80049574(void) {
+void CombatHud_StaticInit(void) {
     u8* base = lbl_803C5240;
     f32 c0 = lbl_805FD1C0;
     f32 c4 = lbl_805FD1C4;
@@ -359,21 +359,21 @@ u8* fn_80039F7C(u8* arg0, s32 arg1) {
 }
 
 // 0x80040E4C
-// Per-frame HUD update: fires fn_80040F44 for the special level states, then calls the HUD
+// Per-frame HUD update: fires BattleScene_NextMode for the special level states, then calls the HUD
 // update for the current HUD mode (8 or 7), then the common update.
-void fn_80040E4C(u8* arg0, f32 farg0) {
+void BattleScene_Update(u8* arg0, f32 farg0) {
     u8* g = lbl_803C4298;
 
     if ((*(u8*)(g + 0x1C) == 0x1D || *(u8*)(g + 0x1C) == 0x36) &&
         fn_80147554(*(s32*)(g + 0x38) * 0x10 + 0x108D) != 0) {
-        fn_80040F44(arg0);
+        BattleScene_NextMode(arg0);
     }
-    if ((u32)lbl_805F8538 == 8U) {
+    if ((u32)gBattleSceneMode == 8U) {
         UpdateCombatHUD(farg0);
-    } else if ((u32)lbl_805F8538 == 7U) {
-        fn_800412DC(arg0, farg0);
+    } else if ((u32)gBattleSceneMode == 7U) {
+        BattleScene_DrawDebugStatus(arg0, farg0);
     }
-    fn_800410AC(arg0, farg0);
+    BattleScene_DrawFloatingNumbers(arg0, farg0);
 }
 
 // 0x800A6304

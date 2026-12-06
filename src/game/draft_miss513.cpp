@@ -20,7 +20,7 @@ void   fn_800C5F50(u8* p);                                            // 0x800C5
 u8*    fn_80116C04(u8* p, s32 del);                                   // 0x80116C04
 u8*    fn_80116D00(u8* p, s32 del);                                   // 0x80116D00
 u8*    fn_801B37C4(u8* p, s32 del);                                   // 0x801B37C4
-void   fn_8020EB44(u8* p, s32 del);                                   // 0x8020EB44
+void   OwnedMonster_Delete(u8* p, s32 del);                                   // 0x8020EB44
 u8*    fn_8005CAE8(u8* arg0, s32 arg1);                               // 0x8005CAE8
 u32    fn_8021F454(u8* seqData);                                      // 0x8021F454
 void   operator_delete(void* p);                                      // 0x801D426C
@@ -134,7 +134,7 @@ void fn_80029CA0(u8* arg0) {
 
 // 0x8003FB98
 // Deleting destructor: releases the pointer at +0x84 (fn_801B37C4), destroys the choice at +0x8C, frees if del > 0.
-u8* fn_8003FB98(u8* arg0, s32 arg1) {
+u8* DebugActionMenu_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         fn_801B37C4(*(u8**)(arg0 + 0x84), 1);
         ChoiceDestroy(arg0 + 0x8C, -1);
@@ -146,10 +146,10 @@ u8* fn_8003FB98(u8* arg0, s32 arg1) {
 }
 
 // 0x8005C9E4
-// Deleting destructor: releases the object at +0x898 (fn_8020EB44 -1), base cleanup, frees if del > 0.
+// Deleting destructor: releases the object at +0x898 (OwnedMonster_Delete -1), base cleanup, frees if del > 0.
 u8* fn_8005C9E4(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_8020EB44(arg0 + 0x898, -1);
+        OwnedMonster_Delete(arg0 + 0x898, -1);
         fn_8005CAE8(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

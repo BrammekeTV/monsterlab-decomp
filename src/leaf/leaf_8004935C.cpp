@@ -8,7 +8,7 @@
 extern s32 gSelectedPart;
 
 // 0x8004935C
-extern "C" s32 fn_8004935C(void) {
+extern "C" s32 CombatHud_GetSelectedPart(void) {
     s32 t0 = *(s32*)((u8*)&gSelectedPart);
     return (s32)(t0);
 }

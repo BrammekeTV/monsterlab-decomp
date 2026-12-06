@@ -8,7 +8,7 @@
 extern u8 lbl_805FB099;
 
 // 0x80046F54
-extern "C" u32 fn_80046F54(void) {
+extern "C" u32 CombatHud_ChoiceMade(void) {
     u8 t0 = *(u8*)((u8*)&lbl_805FB099);
     return (u32)(t0);
 }

@@ -24,8 +24,8 @@ void  UISetText(void* el, const char* text, s32 a);
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                        // 0x8012F408
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);   // 0x8032F2E0
-s32   fn_8004E594(u8* p);                                         // 0x8004E594
-s32   fn_8004F0DC(void* slot, const char* name, s32 loop);        // 0x8004F0DC
+s32   LimbNameAnimSetIndex(u8* p);                                         // 0x8004E594
+s32   LimbPlayNamedAnim(void* slot, const char* name, s32 loop);        // 0x8004F0DC
 s32   fn_800517C0(void);                                          // 0x800517C0
 void  fn_80123954(s32 v, u8* save);                               // 0x80123954
 s32   fn_80133134(void* world, s32 zone);                         // 0x80133134
@@ -142,7 +142,7 @@ void ControlsUnlock(void* player) {
 // Starts a reaction animation named <slot>_<animset>_<name> on a character. Returns 0 when there
 // is no reaction table, 1 when the slot is empty, else 1 unless some attached slot (+0xC50) does not
 // know the name.
-BOOL fn_8004D3F8(void* ch, const char* name, s32 slot, s32 loop) {
+BOOL CharacterPlayLimbAnim(void* ch, const char* name, s32 slot, s32 loop) {
     u8* c = (u8*)ch;
     u8* table = *(u8**)(c + 0xC4C);
     if (table == NULL) return 0;
@@ -158,14 +158,14 @@ BOOL fn_8004D3F8(void* ch, const char* name, s32 slot, s32 loop) {
         PartDbGetDef(&def, gGameDb, defIndex);
         animSet = def.unk34;
     } else {
-        animSet = fn_8004E594(sub + 0x108);
+        animSet = LimbNameAnimSetIndex(sub + 0x108);
     }
     char buf[0x98];
     SysSprintf(buf, "%s_%s_%s", lbl_80389058[slot], AnimSetName(animSet), name);
     BOOL result = 1;
     for (s32 i = 0; i < 5; i++) {
         void* s = *(void**)(c + 0xC50 + i * 4);
-        if (s != NULL && fn_8004F0DC(s, buf, loop) == 0) result = 0;
+        if (s != NULL && LimbPlayNamedAnim(s, buf, loop) == 0) result = 0;
     }
     CharacterStartReaction(ch);
     return result;

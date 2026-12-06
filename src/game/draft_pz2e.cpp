@@ -41,14 +41,14 @@ void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4
 void*  fn_801F70AC(u8* p, s32 a);                                   // 0x801F70AC
 void   fn_801FFC58(f32 v);                                          // 0x801FFC58
 void   fn_802044B8(u8* p, f32 v);                                   // 0x802044B8
-void   fn_8020C164(u8* obj);                                        // 0x8020C164
+void   AiSelection_PrepareTables(u8* obj);                                        // 0x8020C164
 
 struct ChoicePair {
     u8* p;
     u32 v;
 };
-ChoicePair fn_8020C614(u8* obj, s32 a);                             // 0x8020C614 (returns r3/r4 pair)
-s32    fn_8020DD90(u8* obj, s32 a);                                 // 0x8020DD90
+ChoicePair AiSelection_PickByMode(u8* obj, s32 a);                             // 0x8020C614 (returns r3/r4 pair)
+s32    AiSelection_WeightedPick(u8* obj, s32 a);                                 // 0x8020DD90
 void   fn_8020E30C(u8* obj, void* choice, s32 v);                   // 0x8020E30C
 
 extern u8* gBattle;
@@ -257,7 +257,7 @@ u8* fn_801F6848(u8* arg0, s32 arg1) {
 
 // 0x8020BFBC
 // Battle: credits the fighter's pending hit counters (battle +0x9CC/0x9D0/0x9D4) to the object,
-// clears them, resets the object's float block, picks the next choice via fn_8020C614 and
+// clears them, resets the object's float block, picks the next choice via AiSelection_PickByMode and
 // registers it with fn_8020E30C.
 void fn_8020BFBC(u8* arg0, u8* arg1) {
     u8* b = gBattle + *(s32*)(arg1 + 0x4) * 0xC;
@@ -277,12 +277,12 @@ void fn_8020BFBC(u8* arg0, u8* arg1) {
     for (s32 off = 0xC; off <= 0x30; off += 4) {
         *(f32*)(arg1 + off) = 0.0f;
     }
-    fn_8020C164(arg1);
-    s32 k = fn_8020DD90(arg1, 4);
+    AiSelection_PrepareTables(arg1);
+    s32 k = AiSelection_WeightedPick(arg1, 4);
     for (s32 off = 0xC; off <= 0x30; off += 4) {
         *(f32*)(arg1 + off) = 0.0f;
     }
-    ChoicePair r = fn_8020C614(arg1, k);
+    ChoicePair r = AiSelection_PickByMode(arg1, k);
     ChoiceInit(arg0);
     *(u8*)(arg0 + 0x4) = 0;
     s32 x = *(s32*)(r.p + 0x4);
