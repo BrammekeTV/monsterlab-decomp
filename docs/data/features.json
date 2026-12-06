@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "16:41",
+   "text": "Code tidy-up begins: 26 battle functions moved into one battle source file, with a tool to move functions between files without changing them (#420)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "16:38",
    "text": "The Neverglades moving challenge no longer hangs and Bug Mashing no longer crashes: three port bugs fixed (a value the loader left byte-swapped, a too-small result buffer, a wrong name hash); the playthrough now wins Bug Mashing (124 stages, #419)"
   },
