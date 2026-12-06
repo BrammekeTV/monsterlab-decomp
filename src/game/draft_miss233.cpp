@@ -1,5 +1,5 @@
 // Drafts miss233: lab part-result quality screen (enter/update/exit), the aim-minigame power meter
-// update (fn_800A68F8) and the 3-slot selection state machine (fn_80090D24).
+// update (fn_800A68F8) and the 3-slot selection state machine (RobotEvolution_UpdateRound).
 #include "game/clip_ring.h"
 #include "types.h"
 #include <math.h>
@@ -18,9 +18,9 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
 s32   RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
 
 void  EntitySyncTransform(void* entity, int a);                    // 0x801B4F4C
-void  fn_8009133C(u8*, s32);                                       // 0x8009133C
-void  fn_800917FC(u8* p, s32 unused);                              // 0x800917FC
-void  fn_800928F4(u8* p);                                          // 0x800928F4
+void  RobotEvolution_SetRoundState(u8*, s32);                                       // 0x8009133C
+void  RobotEvolution_EndGame(u8* p, s32 unused);                              // 0x800917FC
+void  RobotEvolutionRobot_HideCountdown(u8* p);                                          // 0x800928F4
 void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 
 void* fn_801D40E0(s32 n);                                          // 0x801D40E0
@@ -195,8 +195,8 @@ static s32 SlotStatesMatchSelection(u8* p) {
 // 0x80090D24
 // Per-frame state machine (state at +0x7FC) for the three-slot pick sequence: 0 waits for all
 // slots idle, 1 waits for all ready, 2 counts down the timers and detects the chosen slot,
-// 3 waits for the pick animation to finish, 4 counts rounds. Transitions via fn_8009133C.
-void fn_80090D24(u8* arg0, f32 farg0) {
+// 3 waits for the pick animation to finish, 4 counts rounds. Transitions via RobotEvolution_SetRoundState.
+void RobotEvolution_UpdateRound(u8* arg0, f32 farg0) {
     switch (*(s32*)(arg0 + 0x7FC)) {
     case 0: {
         s32 ok = 1;
@@ -206,7 +206,7 @@ void fn_80090D24(u8* arg0, f32 farg0) {
         if (*(s32*)(arg0 + 0x210) != 1) ok = 0;
         if (*(s32*)(arg0 + 0x140) != 0) ok = 0;
         if (*(s32*)(arg0 + 0x224) != 1) ok = 0;
-        if (ok != 0) fn_8009133C(arg0, 1);
+        if (ok != 0) RobotEvolution_SetRoundState(arg0, 1);
         break;
     }
     case 1: {
@@ -214,7 +214,7 @@ void fn_80090D24(u8* arg0, f32 farg0) {
         if (*(s32*)(arg0 + 0xB0) != 1) ok = 0;
         if (*(s32*)(arg0 + 0xF8) != 1) ok = 0;
         if (*(s32*)(arg0 + 0x140) != 1) ok = 0;
-        if (ok != 0) fn_8009133C(arg0, 2);
+        if (ok != 0) RobotEvolution_SetRoundState(arg0, 2);
         break;
     }
     case 2: {
@@ -241,16 +241,16 @@ void fn_80090D24(u8* arg0, f32 farg0) {
             else none = 1;
             if ((u32)none == 1u) {
                 *(u8*)(arg0 + 0x808) = 0;
-                fn_8009133C(arg0, 4);
+                RobotEvolution_SetRoundState(arg0, 4);
             } else {
-                fn_8009133C(arg0, 3);
+                RobotEvolution_SetRoundState(arg0, 3);
             }
             break;
         }
         if (*(f32*)(arg0 + 0x7F0) <= 0.0f) {
             u8* slot = arg0 + 0xA8;
             for (s32 i = 0; i < 3; i++, slot += 0x48) {
-                fn_800928F4(slot);
+                RobotEvolutionRobot_HideCountdown(slot);
             }
         }
         *(f32*)(arg0 + 0x804) = *(f32*)(arg0 + 0x804) + *(f32*)(arg0 + 0x800) * farg0;
@@ -275,7 +275,7 @@ void fn_80090D24(u8* arg0, f32 farg0) {
         if (found != 0) {
             *(u8*)(arg0 + 0x7E4) = 0;
             *(u8*)(arg0 + 0x808) = (u8)SlotStatesMatchSelection(arg0);
-            fn_8009133C(arg0, 3);
+            RobotEvolution_SetRoundState(arg0, 3);
         }
         break;
     }
@@ -287,7 +287,7 @@ void fn_80090D24(u8* arg0, f32 farg0) {
         else none = 1;
         if ((u32)none == 1u) {
             *(u8*)(arg0 + 0x808) = (u8)SlotStatesMatchSelection(arg0);
-            fn_8009133C(arg0, 4);
+            RobotEvolution_SetRoundState(arg0, 4);
         }
         break;
     }
@@ -300,9 +300,9 @@ void fn_80090D24(u8* arg0, f32 farg0) {
             s32 rounds = *(s32*)(arg0 + 0x354) + 1;
             *(s32*)(arg0 + 0x354) = rounds;
             if (rounds > *(s32*)(arg0 + 0x2A8) || *(f32*)(arg0 + 0x7E8) <= 0.0f) {
-                fn_800917FC(arg0, *(f32*)(arg0 + 0x7E8) <= 0.0f);
+                RobotEvolution_EndGame(arg0, *(f32*)(arg0 + 0x7E8) <= 0.0f);
             } else {
-                fn_8009133C(arg0, 0);
+                RobotEvolution_SetRoundState(arg0, 0);
             }
         }
         break;

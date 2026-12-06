@@ -114,7 +114,7 @@ void ShowConversationPopup(u32 /*character*/, s32 textId) {   // script signatur
 }
 
 // 0x800925C0
-void fn_800925C0(u8* arg0, u8* arg1, u32 color, s32 flags) {
+void RobotEvolutionRobot_SetTexture(u8* arg0, u8* arg1, u32 color, s32 flags) {
     if (*(s32*)(arg0 + 0x8) == 2) {
         return;
     }

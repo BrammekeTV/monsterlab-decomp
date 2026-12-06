@@ -31,7 +31,7 @@ extern "C" void Brazier_StartMusic(void) {
 }
 
 // 0x8008F908
-extern "C" void fn_8008F908(void) {
+extern "C" void RobotEvolution_StartMusic(void) {
     app_PlayMusic(0x74B93DC2, lbl_805FDAA0);
 }
 

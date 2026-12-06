@@ -8,7 +8,7 @@ void  TextureRelease(void* tex);                                  // 0x80184028
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
-void  fn_80093A88(u8* p);                                         // 0x80093A88 (base dtor)
+void  RobotEvolutionSmasher_Reset(u8* p);                                         // 0x80093A88 (base dtor)
 void  fn_800980F8(u8* p, s32 b);                                  // 0x800980F8
 void  fn_800995AC(u8* p, s32 b);                                  // 0x800995AC
 void  fn_80099874(u8* p, s32 b);                                  // 0x80099874
@@ -28,7 +28,7 @@ extern u8  lbl_803C4298[];                                        // 0x803C4298 
 
 // 0x800929D8
 // Releases the texture at +0xC (decrements its refcount at +0x24) and clears +0xC.
-void fn_800929D8(u8* p) {
+void RobotEvolutionRobot_ReleaseTexture(u8* p) {
     u8* tex = *(u8**)(p + 0xC);
     if (tex == NULL) return;
     if (--*(s32*)(tex + 0x24) == 0) TextureRelease(tex);
@@ -61,7 +61,7 @@ void RobotEvolutionExperiment_RobotStartFleeCycle(u8* obj) {
 
 // 0x800938A4
 // Resets a 0x28-byte struct: fields set to -1 / 0, byte at +0x1E set to 1.
-void fn_800938A4(u8* p) {
+void RobotEvolutionSmasher_Construct(u8* p) {
     *(s32*)(p + 0x0)  = -1;
     *(s32*)(p + 0x4)  = 0;
     *(s32*)(p + 0x8)  = -1;
@@ -77,9 +77,9 @@ void fn_800938A4(u8* p) {
 
 // 0x800938E0
 // Base dtor on a non-null object, then operator delete if del > 0. Returns the object.
-u8* fn_800938E0(u8* p, s32 del) {
+u8* RobotEvolutionSmasher_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_80093A88(p);
+        RobotEvolutionSmasher_Reset(p);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -87,7 +87,7 @@ u8* fn_800938E0(u8* p, s32 del) {
 
 // 0x80093CF0
 // Returns the smasher table entry whose key at +4 matches key, or NULL.
-u8* fn_80093CF0(u32 key) {
+u8* RobotEvolutionSmasherFind(u32 key) {
     for (s32 i = 0; i < 3; i++) {
         if (*(u32*)(lbl_803C6A88[i] + 4) == key) return lbl_803C6A88[i];
     }
@@ -97,7 +97,7 @@ u8* fn_80093CF0(u32 key) {
 // 0x80093D3C
 // Smasher table lookup by obj+0x10 key; sets the found entry's +8 to 0.
 void RobotEvolutionExperiment_SmasherIdling(u8* obj) {
-    u8* r = fn_80093CF0(*(u32*)(obj + 0x10));
+    u8* r = RobotEvolutionSmasherFind(*(u32*)(obj + 0x10));
     if (r == NULL) return;
     *(s32*)(r + 0x8) = 0;
 }
@@ -105,7 +105,7 @@ void RobotEvolutionExperiment_SmasherIdling(u8* obj) {
 // 0x80093D9C
 // Smasher table lookup by obj+0x10 key; sets the found entry's +8 to 1.
 void RobotEvolutionExperiment_SmasherDropping(u8* obj) {
-    u8* r = fn_80093CF0(*(u32*)(obj + 0x10));
+    u8* r = RobotEvolutionSmasherFind(*(u32*)(obj + 0x10));
     if (r == NULL) return;
     *(s32*)(r + 0x8) = 1;
 }
@@ -113,7 +113,7 @@ void RobotEvolutionExperiment_SmasherDropping(u8* obj) {
 // 0x80093DFC
 // Smasher table lookup by obj+0x10 key; sets the found entry's +8 to 2.
 void RobotEvolutionExperiment_SmasherRaising(u8* obj) {
-    u8* r = fn_80093CF0(*(u32*)(obj + 0x10));
+    u8* r = RobotEvolutionSmasherFind(*(u32*)(obj + 0x10));
     if (r == NULL) return;
     *(s32*)(r + 0x8) = 2;
 }

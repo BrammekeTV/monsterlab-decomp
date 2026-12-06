@@ -9,9 +9,9 @@ void  operator_delete(void* p);                                   // 0x801D426C
 u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 s32   fn_8006FBFC(u8* obj);                                       // 0x8006FBFC
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
-void  fn_800923DC(u8* p);                                         // 0x800923DC
-void  fn_800927B0(u8* x);                                         // 0x800927B0
-u8*   fn_80092CC4(u8* obj);                                       // 0x80092CC4
+void  RobotEvolutionRobot_Reset(u8* p);                                         // 0x800923DC
+void  RobotEvolutionRobot_ShowCountdown(u8* x);                                         // 0x800927B0
+u8*   RobotEvolutionRobotFind(u8* obj);                                       // 0x80092CC4
 extern f32 lbl_805FDA90;                                          // 0x805FDA90 (float)
 extern f32 lbl_805FDAA0;                                          // 0x805FDAA0 (float)
 extern f32 lbl_805FDAA8;                                          // 0x805FDAA8 (float)
@@ -49,10 +49,10 @@ void RobotEvolutionExperiment_IntroSmasherDone(void) {
 }
 
 // 0x80091C3C
-// Intro robot countdown: passes the object at +0x10 to fn_80092CC4, then fn_800927B0 if that returns nonzero.
+// Intro robot countdown: passes the object at +0x10 to RobotEvolutionRobotFind, then RobotEvolutionRobot_ShowCountdown if that returns nonzero.
 void RobotEvolutionExperiment_IntroRobotShowCountdown(u8* p) {
-    u8* x = fn_80092CC4(*(u8**)(p + 0x10));
-    if (x != 0) fn_800927B0(x);
+    u8* x = RobotEvolutionRobotFind(*(u8**)(p + 0x10));
+    if (x != 0) RobotEvolutionRobot_ShowCountdown(x);
 }
 
 // 0x80091C6C
@@ -75,7 +75,7 @@ void fn_80091CB8(void) {
 
 // 0x80091E44
 // Resets a door-record: unregisters its table slot (+0x8) and clears state/timer.
-void fn_80091E44(u8* p) {
+void RobotEvolutionDoor_Reset(u8* p) {
     s32 idx = *(s32*)(p + 0x8);
     if (idx != -1) lbl_803C6A58[idx] = NULL;
     *(s32*)(p + 0x0) = 0;
@@ -87,7 +87,7 @@ void fn_80091E44(u8* p) {
 
 // 0x80091E88
 // Counts down the timer at +0x10 while active (+0xC); on expiry, disarms and sends event 0xCF9DDB47.
-void fn_80091E88(u8* p, f32 dt) {
+void RobotEvolutionDoor_Update(u8* p, f32 dt) {
     if (*(u8*)(p + 0xC) == 0) return;
     f32 t = *(f32*)(p + 0x10) - dt;
     *(f32*)(p + 0x10) = t;
@@ -100,7 +100,7 @@ void fn_80091E88(u8* p, f32 dt) {
 
 // 0x80091F28
 // Sends event 0xCF9DDB47 for the object at p. The state==2 early-out in the original asm is unreachable.
-void fn_80091F28(u8* p, s32 /*unused*/) {
+void RobotEvolutionDoor_SendClose(u8* p, s32 /*unused*/) {
     EventSend(gEventMgr, *(void**)p, NULL, 0xCF9DDB47u, 0, 0, 1, 0);
 }
 
@@ -147,7 +147,7 @@ void RobotEvolutionExperiment_DoorClosed(u8* p) {
 
 // 0x8009210C
 // Initialises a record: index/state fields set to -1 or 0, timer at +0x38 set to lbl_805FDB08.
-void fn_8009210C(u8* p) {
+void RobotEvolutionRobot_Construct(u8* p) {
     *(s32*)(p + 0x4) = 0;
     *(s32*)(p + 0x0) = -1;
     *(s32*)(p + 0x8) = -1;
@@ -168,9 +168,9 @@ void fn_8009210C(u8* p) {
 
 // 0x8009215C
 // Destructor: tears down the record, frees it with operator_delete when del > 0. Returns p.
-u8* fn_8009215C(u8* p, s32 del) {
+u8* RobotEvolutionRobot_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_800923DC(p);
+        RobotEvolutionRobot_Reset(p);
         if (del > 0) operator_delete(p);
     }
     return p;

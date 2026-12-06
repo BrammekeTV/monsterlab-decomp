@@ -793,7 +793,7 @@ s32 fn_8007B318(u8* a3);                                   // 0x8007B318
 
 s32   fn_8006FBFC(u8* p);                                           // 0x8006FBFC
 
-u8*   fn_80093CF0(u8* p);                                           // 0x80093CF0
+u8*   RobotEvolutionSmasherFind(u8* p);                                           // 0x80093CF0
 
 void  RobotEvolutionExperiment_RobotReadyToLaunch(u8* obj);
 
@@ -1236,7 +1236,7 @@ void RobotEvolutionExperiment_RegisterRobotScripts(void);  // 0x800921B0
 
 s32 RobotEvolutionExperiment_RegisterSmasherScripts(void);  // 0x80093934
 
-void fn_800928F4(u8* arg0);  // 0x800928F4
+void RobotEvolutionRobot_HideCountdown(u8* arg0);  // 0x800928F4
 
 void RobotEvolutionExperiment_RobotLanded(u8* arg0);  // 0x80092EA0
 
@@ -3773,7 +3773,7 @@ s32 RobotEvolutionExperiment_RegisterScripts(void) {
 // 0x80091AE0
 // Smasher hit: for the slot whose part pointer matches, sends the hit event and spawns the hit effect.
 void RobotEvolutionExperiment_IntroSmasherHit(u8* arg0) {
-    u8* hit = fn_80093CF0(*(u8**)(arg0 + 0x10));
+    u8* hit = RobotEvolutionSmasherFind(*(u8**)(arg0 + 0x10));
     if (hit == NULL) return;
     u8* obj = fn_8006FBDC();
     if (obj == NULL) return;
@@ -3785,7 +3785,7 @@ void RobotEvolutionExperiment_IntroSmasherHit(u8* arg0) {
     for (s32 i = 0; i < 3; i++) {
         if (a == hit) {
             EventSend(gEventMgr, *(void**)(obj + 0xac), NULL, 0xD7A63AA2u, 0, 0, 1, 0);
-            fn_800928F4(b);
+            RobotEvolutionRobot_HideCountdown(b);
             u8* src = *(u8**)(base + 0x290);
             f32 pos[4];
             pos[0] = *(f32*)(src + 0x8);
@@ -3815,7 +3815,7 @@ extern "C" void fn_80091D04(u8* a3) {
 extern "C" {
 // 0x80091D28
 // Releases a slot in the door table, clears the block and frees it when arg1 > 0.
-void* fn_80091D28(u8* arg0, s32 arg1) {
+void* RobotEvolutionDoor_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         s32 idx = *(s32*)(arg0 + 0x8);
         if (idx != -1) {
@@ -3835,7 +3835,7 @@ void* fn_80091D28(u8* arg0, s32 arg1) {
 
 // 0x80091E28
 // Registers arg0 in the door table at idx and initialises its fields.
-void fn_80091E28(u8* arg0, s32 arg1, u8* arg2) {
+void RobotEvolutionDoor_Register(u8* arg0, s32 arg1, u8* arg2) {
     lbl_803C6A58[arg1] = arg0;
     *(void**)(arg0 + 0x0) = arg2;
     *(s32*)(arg0 + 0x8) = arg1;
@@ -3844,7 +3844,7 @@ void fn_80091E28(u8* arg0, s32 arg1, u8* arg2) {
 
 // 0x80091F18
 // Sets the value at +0x10 and turns on the flag byte at +0xC.
-extern "C" void fn_80091F18(u8* a3, f32 f1) {
+extern "C" void RobotEvolutionDoor_StartTimer(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x10) = f1;
     *(u8*)(a3 + 0xC) = 1;
 }
@@ -3880,7 +3880,7 @@ void RobotEvolutionExperiment_RegisterRobotScripts(void) {
 
 // 0x8009231C
 // Registers arg0 in the robot table at idx, plays the UI anim and releases its texture.
-void fn_8009231C(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void RobotEvolutionRobot_Register(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     lbl_803C6A70[arg1] = arg0;
     *(s32*)(arg0 + 0x0) = arg1;
     *(void**)(arg0 + 0x4) = arg2;
@@ -3906,7 +3906,7 @@ void fn_8009231C(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4, s32 arg5, s32
 // 0x800923DC
 // Resets a 0x48-byte slot record: clears the monster effect slots, frees the sound
 // handles (+0x24/+0x28), drops the texture (+0xC) and puts all fields back to idle.
-void fn_800923DC(u8* arg0) {
+void RobotEvolutionRobot_Reset(u8* arg0) {
     u8* mon = *(u8**)(arg0 + 0x4);
     if (mon != NULL) ClearEffectSlots(mon + 0x94);
     lbl_803C6A70[*(s32*)arg0] = NULL;
@@ -3946,7 +3946,7 @@ extern "C" void fn_800925A4(u8* a3) {
 }
 
 // 0x800925B0
-extern "C" void fn_800925B0(u8* a3, f32 f1) {
+extern "C" void RobotEvolutionRobot_StartTimer(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x38) = f1;
     *(u8*)(a3 + 0x34) = 1;
 }
@@ -3955,7 +3955,7 @@ extern "C" {
 // 0x80092678
 // Marks the slot (+0x8 = 2), notifies its monster (event 0xD7A63AA2), drops the texture and
 // sound handles, and clears the monster effect slots.
-void fn_80092678(u8* arg0) {
+void RobotEvolutionRobot_Finish(u8* arg0) {
     *(s32*)(arg0 + 0x8) = 2;
     EventSend(gEventMgr, *(u8**)(arg0 + 0x4), NULL, 0xD7A63AA2u, 0, 0, 1, 0);
     if (*(u8**)(arg0 + 0xC) != NULL) {
@@ -3982,7 +3982,7 @@ void fn_80092678(u8* arg0) {
 // 0x800927B0
 // Starts a slot: plays its UI animation and two sounds (creating the sound manager on first
 // use), stores the second sound handle at +0x24 and sets the three effect slots of the monster.
-void fn_800927B0(u8* arg0) {
+void RobotEvolutionRobot_ShowCountdown(u8* arg0) {
     UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x15726E29u);
     if (lbl_805FBBAC == NULL) {
         void* v = fn_801D40E0(1);
@@ -4006,7 +4006,7 @@ void fn_800927B0(u8* arg0) {
 }
 
 // 0x800928F4
-void fn_800928F4(u8* arg0) {
+void RobotEvolutionRobot_HideCountdown(u8* arg0) {
     if (*(u8**)(arg0 + 0xC) != NULL) {
         UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0xB729E3E6u);
         u8* tex = *(u8**)(arg0 + 0xC);
@@ -4194,7 +4194,7 @@ s32 RobotEvolutionExperiment_RegisterSmasherScripts(void) {
 
 // 0x800939EC
 // Registers arg0 in the smasher table at idx and looks up the clip length of the model in arg2.
-void fn_800939EC(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4) {
+void RobotEvolutionSmasher_Register(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4) {
     lbl_803C6A88[arg1] = arg0;
     *(s32*)(arg0 + 0x0) = arg1;
     *(void**)(arg0 + 0x4) = arg2;
@@ -4215,7 +4215,7 @@ void fn_800939EC(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4) {
 }
 
 // 0x80093A88
-void fn_80093A88(u8* arg0) {
+void RobotEvolutionSmasher_Reset(u8* arg0) {
     lbl_803C6A88[*(s32*)arg0] = NULL;
     u8* t14 = *(u8**)(arg0 + 0x14);
     *(s32*)(arg0 + 0x0) = -1;
@@ -4240,7 +4240,7 @@ void fn_80093A88(u8* arg0) {
 
 // Sets the done flags at +0x1C/+0x1D once the animation frame reaches the stored frame.
 // 0x80093B3C
-void fn_80093B3C(u8* arg0, s32 arg1, f32 farg0) {
+void RobotEvolutionSmasher_Update(u8* arg0, s32 arg1, f32 farg0) {
     *(u8*)(arg0 + 0x1C) = 0;
     *(u8*)(arg0 + 0x1D) = 0;
     if (*(s32*)(arg0 + 0x8) == 1 && *(u8*)(arg0 + 0x1E) == 1) {
@@ -4255,7 +4255,7 @@ void fn_80093B3C(u8* arg0, s32 arg1, f32 farg0) {
 }
 
 // 0x80093C20
-void fn_80093C20(u8* arg0, s32 arg1) {
+void RobotEvolutionSmasher_SetHighlight(u8* arg0, s32 arg1) {
     if (*(u8*)(arg0 + 0x24) == (u32)arg1) {
         return;
     }
@@ -9973,7 +9973,7 @@ extern "C" void fn_80091EE8(u8* a3) {
 }
 
 // 0x80093BF0
-extern "C" void fn_80093BF0(u8* a3) {
+extern "C" void RobotEvolutionSmasher_Start(u8* a3) {
     a3[0x1E] = 1;
     EventSend(gEventMgr, *(void**)(a3 + 4), 0, 0xD7A63AA2u, 0, 0, 1, 0);
 }

@@ -9,7 +9,7 @@ extern "C" void fn_8004B87C(u8*, s32, s32);
 extern "C" void SpiritDrumsMidi_Start(u8*);
 extern "C" void fn_8021F338(void*, u8*);
 
-extern "C" void fn_8009133C(u8*, s32);
+extern "C" void RobotEvolution_SetRoundState(u8*, s32);
 extern "C" void fn_800B170C(u8*);
 extern "C" void fn_8010BFB8(u8*, f32);
 extern "C" void fn_8010B50C(u8*, u8*);
@@ -45,7 +45,7 @@ extern "C" void fn_80076388(u8* a3) { SpiritDrumsMidi_Start(*(u8**)(a3 + 0x6CC))
 extern "C" void fn_80077210(u8* a3, u8* a4) { fn_8021F338(a3 + 0x24, a4); }
 
 // 0x80090038
-extern "C" void fn_80090038(u8* a3) { fn_8009133C(a3, 0); }
+extern "C" void fn_80090038(u8* a3) { RobotEvolution_SetRoundState(a3, 0); }
 
 // Clears a field and a byte of the second object of the table at lbl_803C4298, returning that object.
 // 0x8009EC0C

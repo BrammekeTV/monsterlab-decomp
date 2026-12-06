@@ -438,13 +438,13 @@ STAGES = [
           pointer=("525,939@103410", "240,660@103810", "591,615@104210", "870,480@104460", "900,615@104710",
                    "681,480@104960", "1305,921@105210")),
     # The instructions' arrow, then their exit: three robots come out, each shows a symbol and the screen below shows
-    # one; the round timer (70 s) counts down with the frame delta (ExperimentBase_Update passes it to fn_80090040, PR #324).
+    # one; the round timer (70 s) counts down with the frame delta (ExperimentBase_Update passes it to RobotEvolution_UpdateGame, PR #324).
     Stage("robostart", "the Robo-Evolver's instructions closed, the robots come out", 106910,
           [call("InstructionsExitted", 106210), call("minigame_gameflow_control_gameplay_entry", 106514),
            call("RobotEvolutionExperiment_RobotLanded", 106560), call("RobotEvolutionExperiment_RobotShowAnswer", 106610)],
           press=("A@105910", "A@106210"), pointer=("1146,954@105860", "1380,954@106160")),
     # The robots whose symbol is not the one on the screen are smashed: the stick picks the robot (left, none for the
-    # middle one, right; fn_80090900) and a stroke of the remote down then up drops the smasher (the spike recognizer
+    # middle one, right; RobotEvolution_UpdateSelection) and a stroke of the remote down then up drops the smasher (the spike recognizer
     # at +0x35C). Every smash scores; the round after the timer ends goes to the Success screen.
     Stage("robowin", "the Robo-Evolver won: the wrong robots smashed until the timer ends, Success", 111410,
           [call("RobotEvolutionExperiment_SmasherHit", 107310), call("RobotEvolutionExperiment_RobotGameOver", 107510),

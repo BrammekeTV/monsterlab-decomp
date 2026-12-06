@@ -28,16 +28,16 @@ u8*   fn_8007C4CC(u8* p, s32 del);                                    // 0x8007C
 u8*   WeldingMeter_Construct(u8* self);                                          // 0x8007CED8
 void  BrainToss_Init(u8* self);                                          // 0x8007D860
 void  BrainToss_FindZoneObjects(u8* self, f32 a);                                   // 0x8007DDEC
-void  fn_8008F068(u8* p);                                             // 0x8008F068
-void  fn_8009210C(u8* p);                                             // 0x8009210C
-u8*   fn_8009215C(u8* p, s32 del);                                    // 0x8009215C
-void  fn_800923DC(u8* p);                                             // 0x800923DC
-void  fn_800938A4(u8* p);                                             // 0x800938A4
-u8*   fn_800938E0(u8* p, s32 del);                                    // 0x800938E0
+void  RobotEvolution_Init(u8* p);                                             // 0x8008F068
+void  RobotEvolutionRobot_Construct(u8* p);                                             // 0x8009210C
+u8*   RobotEvolutionRobot_Delete(u8* p, s32 del);                                    // 0x8009215C
+void  RobotEvolutionRobot_Reset(u8* p);                                             // 0x800923DC
+void  RobotEvolutionSmasher_Construct(u8* p);                                             // 0x800938A4
+u8*   RobotEvolutionSmasher_Delete(u8* p, s32 del);                                    // 0x800938E0
 void  fn_80091D04(u8* p);                                             // 0x80091D04
-void* fn_80091D28(void* p, s32 del);                                  // 0x80091D28
-void  fn_80091E44(u8* p);                                             // 0x80091E44
-void  fn_80093A88(u8* p);                                             // 0x80093A88
+void* RobotEvolutionDoor_Delete(void* p, s32 del);                                  // 0x80091D28
+void  RobotEvolutionDoor_Reset(u8* p);                                             // 0x80091E44
+void  RobotEvolutionSmasher_Reset(u8* p);                                             // 0x80093A88
 void  fn_800943CC(u8* self);                                          // 0x800943CC
 void  fn_80097574(u8* p);                                             // 0x80097574
 u8*   fn_80097590(u8* p, s32 del);                                    // 0x80097590
@@ -320,9 +320,9 @@ u8* fn_8008ED38(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0xA4) = 0;
-    fn_8032F1E8(arg0 + 0xA8, (void (*)(void))fn_8009210C, (void (*)(void))fn_8009215C, 0x48, 3);
-    fn_8032F1E8(arg0 + 0x180, (void (*)(void))fn_800938A4, (void (*)(void))fn_800938E0, 0x28, 3);
-    fn_8032F1E8(arg0 + 0x1F8, (void (*)(void))fn_80091D04, (void (*)(void))fn_80091D28, 0x14, 3);
+    fn_8032F1E8(arg0 + 0xA8, (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void))RobotEvolutionRobot_Delete, 0x48, 3);
+    fn_8032F1E8(arg0 + 0x180, (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void))RobotEvolutionSmasher_Delete, 0x28, 3);
+    fn_8032F1E8(arg0 + 0x1F8, (void (*)(void))fn_80091D04, (void (*)(void))RobotEvolutionDoor_Delete, 0x14, 3);
     fn_802168DC(arg0 + 0x2A8);
     *(s32*)(arg0 + 0x354) = 1;
     *(s32*)(arg0 + 0x358) = 0;
@@ -343,12 +343,12 @@ u8* fn_8008ED38(u8* arg0) {
     *(s32*)(arg0 + 0x824) = 0;
     for (s32 i = 0; i < 3; i++) {
         *(s32*)(arg0 + i * 4 + 0x98) = 0;
-        fn_800923DC(arg0 + i * 0x48 + 0xA8);
-        fn_80093A88(arg0 + i * 0x28 + 0x180);
-        fn_80091E44(arg0 + i * 0x14 + 0x1F8);
+        RobotEvolutionRobot_Reset(arg0 + i * 0x48 + 0xA8);
+        RobotEvolutionSmasher_Reset(arg0 + i * 0x28 + 0x180);
+        RobotEvolutionDoor_Reset(arg0 + i * 0x14 + 0x1F8);
     }
     for (s32 o = 0x284; o <= 0x2A4; o += 4) *(s32*)(arg0 + o) = 0;
-    fn_8008F068(arg0);
+    RobotEvolution_Init(arg0);
     fn_80075264(arg0, 0x3A1);
     *(s32*)(arg0 + 0x8) = 0xFCC;
     *(s32*)(arg0 + 0xC) = 0xFCD;

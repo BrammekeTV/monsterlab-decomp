@@ -107,7 +107,7 @@ extern "C" {
 // 0x8008FB64
 // Timer-driven cue: when the timer passes 0 restarts the three emitters with shuffled values,
 // and at the 0/1/2 thresholds fires the next queued event at an emitter slot.
-void fn_8008FB64(u8* arg0, f32 farg0) {
+void RobotEvolution_UpdateHints(u8* arg0, f32 farg0) {
     f32 sp[3];
     f32 f31 = *(f32*)(arg0 + 0x6C);
     f32 f2 = *(f32*)(arg0 + 0x8C) + farg0;

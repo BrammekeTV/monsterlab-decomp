@@ -1,0 +1,47 @@
+# naming_20: names from reading the code/asm (old new  # evidence)
+fn_8008EF14 RobotEvolution_Delete  # vtable lbl_8035BC90 slot 0x8; the experiment built by Session_8008ED38 that the RobotEvolutionExperiment_* script functions use
+fn_8008F068 RobotEvolution_Init  # called by the constructor and ResetGame: camera setup, nine locators (+0x284..+0x2A4), registers the zone objects
+fn_8008F1F8 RobotEvolution_FindZoneObjects  # classifies every flagged zone object by type hash and binds it to the left/middle/right lane slot (door, robot, smasher)
+fn_8008F660 RobotEvolution_ResetHud  # called from Reset: resets the HUD widgets and plays the four UI animations
+fn_8008F7D4 RobotEvolution_Clear  # called from Delete and ResetGame: resets the three doors, robots and smashers, drops the texture, clears state
+fn_8008F908 RobotEvolution_StartMusic  # vtable slot 0x60 (StartMusic slot): app_PlayMusic
+fn_8008F918 RobotEvolution_Reset  # vtable slot 0xC (Reset slot): entry animation and cue sounds, sends the script event to each flagged zone object
+fn_8008FB64 RobotEvolution_UpdateHints  # vtable slot 0x14 (UpdateHints slot): timer-driven cues on the three emitters
+fn_80090040 RobotEvolution_UpdateGame  # vtable slot 0x58 (UpdateGame slot): round timer, timeout, slot updates and score handling
+fn_8009033C RobotEvolution_ResetGame  # vtable slot 0x5C (ResetGame slot): start event to every robot/door/smasher, RobotEvolution_Clear, RobotEvolution_Init
+fn_800904EC RobotEvolution_GetMeter  # vtable slot 0x64 (GetMeter slot): score as a 0..100 percentage of the points the difficulty allows
+fn_800906EC RobotEvolution_UpdateHud  # called from UpdateGame: score counters, progress bar, four gauges, timer display
+fn_80090900 RobotEvolution_UpdateSelection  # called from UpdateGame: stick picks lane 0/1/2, moves the highlight, starts the smasher on the button
+fn_80090B00 RobotEvolution_UpdateSlots  # called from UpdateGame: ticks the three doors, robots and smashers and awards the points for finished ones
+fn_80090D24 RobotEvolution_UpdateRound  # called from UpdateGame: the round state machine at +0x7FC (wait idle, wait ready, countdown, pick anim, count rounds)
+fn_8009133C RobotEvolution_SetRoundState  # state change for the round state machine: reset, start round with shuffled scores, win, plain, end
+fn_800917FC RobotEvolution_EndGame  # hides the gauge, stops the slots and signals win (score > 0) or lose
+fn_80091950 RobotEvolution_StartRound  # called from SetRoundState: round time, wobble direction, gauge and the three slot textures
+fn_80091D28 RobotEvolutionDoor_Delete  # deleting destructor of the door record: releases its slot in the door table
+fn_80091E28 RobotEvolutionDoor_Register  # called from FindZoneObjects: registers the door in the door table and initialises its fields
+fn_80091E44 RobotEvolutionDoor_Reset  # unregisters the door's table slot and clears state and timer
+fn_80091E88 RobotEvolutionDoor_Update  # called from UpdateSlots: counts the timer at +0x10 down and sends event 0xCF9DDB47 on expiry
+fn_80091F18 RobotEvolutionDoor_StartTimer  # stores the time at +0x10 and sets the active byte at +0xC
+fn_80091F28 RobotEvolutionDoor_SendClose  # sends event 0xCF9DDB47, the event the door timer sends on expiry
+fn_8009210C RobotEvolutionRobot_Construct  # initialises the 0x48-byte robot record: indices -1, timer at +0x38
+fn_8009215C RobotEvolutionRobot_Delete  # deleting destructor of the robot record
+fn_8009231C RobotEvolutionRobot_Register  # called from FindZoneObjects: registers the robot in the robot table, plays the UI anim
+fn_800923DC RobotEvolutionRobot_Reset  # resets the robot record: monster effect slots, sound handles (+0x24/+0x28), texture (+0xC)
+fn_8009253C RobotEvolutionRobot_Update  # called from UpdateSlots: counts the timer at +0x38 down and sends event 0xDC155FBA at zero
+fn_800925B0 RobotEvolutionRobot_StartTimer  # stores the time at +0x38 and enables the countdown
+fn_800925C0 RobotEvolutionRobot_SetTexture  # called from StartRound: sets the slot's image texture and colour
+fn_80092678 RobotEvolutionRobot_Finish  # called from UpdateSlots: marks the slot done (+0x8 = 2), event 0xD7A63AA2, drops texture and sounds
+fn_800927B0 RobotEvolutionRobot_ShowCountdown  # body of RobotEvolutionExperiment_IntroRobotShowCountdown: UI animation, two sounds, effect slots
+fn_800928F4 RobotEvolutionRobot_HideCountdown  # plays the hide anim and releases the texture and sound; called by IntroSmasherHit and EndGame
+fn_800929D8 RobotEvolutionRobot_ReleaseTexture  # releases the texture at +0xC and clears it
+fn_80092A30 RobotEvolutionRobot_ShowAnswer  # called from SetRoundState at round end: clears the widget, notifies the robot, optional effects, state 3
+fn_80092CC4 RobotEvolutionRobotFind  # returns the robot table entry whose key at +4 matches; used by IntroRobotShowCountdown
+fn_80092D10 RobotEvolutionRobotsAssignScores  # called from SetRoundState: sets the three robots' +0x40 values and picks the flagged one
+fn_800938A4 RobotEvolutionSmasher_Construct  # initialises the 0x28-byte smasher record
+fn_800938E0 RobotEvolutionSmasher_Delete  # deleting destructor of the smasher record
+fn_800939EC RobotEvolutionSmasher_Register  # called from FindZoneObjects: registers the smasher in the smasher table, looks up the clip length
+fn_80093A88 RobotEvolutionSmasher_Reset  # clears the smasher's table slot and effect
+fn_80093B3C RobotEvolutionSmasher_Update  # called from UpdateSlots: sets the done flags once the animation reaches the stored impact frame
+fn_80093BF0 RobotEvolutionSmasher_Start  # called from UpdateSelection when the button is held: sets the busy byte and sends the drop event
+fn_80093C20 RobotEvolutionSmasher_SetHighlight  # spawns or releases the lane highlight effect; called from UpdateSelection, SetRoundState and EndGame
+fn_80093CF0 RobotEvolutionSmasherFind  # returns the smasher table entry whose key at +4 matches; used by IntroSmasherHit

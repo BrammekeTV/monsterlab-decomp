@@ -49,7 +49,7 @@ void fn_801EC8C4(u8* p, u32 a, u32 b);
 
 void* fn_801D40E0(s32 n);
 void* fn_80209814(void* v);
-void fn_8008F660(u8* p);
+void RobotEvolution_ResetHud(u8* p);
 
 void fn_800B0CFC(u8* p);
 s32 fn_800C180C(s32 a, s32 b);
@@ -129,7 +129,7 @@ void CatchMinigame_FindElements(u8* p) {
 // 0x8008F918
 // Plays the entry animation and cue sounds on the prop, then walks the zone object table and
 // fires the matching script event for each flagged object.
-void fn_8008F918(u8* p) {
+void RobotEvolution_Reset(u8* p) {
     s32 i;
     ExperimentBase_Reset(p);
     *(f32*)(p + 0x8C) = lbl_805FDA90;
@@ -147,7 +147,7 @@ void fn_8008F918(u8* p) {
     }
     EnsureVoiceHandle();
     PlaySound(0xD8D839DEu, 0, 0, 0, 0, 0);
-    fn_8008F660(p);
+    RobotEvolution_ResetHud(p);
 
     *(s32*)(p + 0x810) = 0;
     *(s32*)(p + 0x80C) = 0;
