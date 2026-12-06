@@ -914,6 +914,16 @@ STAGES = [
           pointer=(
          "1320,855@457480", "1320,855@457738", "1320,855@458338",
 )),
+    # The Enter node's UP starts the Neverglades' moving challenge, Bug Mashing: the instructions (two As), then the hand
+    # sweeps the arena while the Nunchuk is swung (the bugs are random but a run is deterministic); the Success screen's A
+    # ends it and the map is back.
+    Stage("bugmash", "Bug Mashing: the instructions, the bugs swatted, the Success screen, back on the map", 463000,
+          [call("StartChallenge", 459000), call("minigame_gameflow_control_gameplay_entry", 461000),
+           call("minigame_gameflow_control_success_outro_entry", 462000), call("DeinitChallenge", 462400),
+           state("back on the map", r"map node -1910871985 ", 462600)],
+          press=("UP@459000-459100", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
+          pointer=("900,1350@458900", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
+          path="playthrough_neverglades_bug_path.txt"),
     # Later stages go here (a deadline after 458400, frames counted from the run's start).
 ]
 
