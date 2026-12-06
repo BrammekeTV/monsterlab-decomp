@@ -21,11 +21,9 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53
 u8*   fn_8006FBDC(void);                                             // 0x8006FBDC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
-void  fn_80082474(u8* chunk, s32 a, f32 dt);                         // 0x80082474
-void  fn_8008684C(f32* out, u8* obj);                                // 0x8008684C
+
 void  BadgesBook_StepType(u8* badges, s32 type);                             // 0x8011CE04
 void  fn_80146180(Quat* out, const Vec3* axis, f32 angle);           // 0x80146180
-f32   fn_8018BE30(u8* p, f32 t);                                     // 0x8018BE30
 
 extern u8  gWorldState[];            // 0x803E6D00 (+0xC frame delta)
 
@@ -313,72 +311,6 @@ void Badges_IncType(s32 a0) {
     u8* badges = NULL;
     if (obj != NULL) badges = (*(u8* (**)(u8*, u32))(*(u8**)obj + 0x28))(obj, kHashBadges);
     if (badges != NULL) BadgesBook_StepType(badges, a0);
-}
-
-// 0x80082384
-// Marks the brain chunk in use / not in use: sets or clears flag 2 on its collider and scene
-// object, and resets the state timer at +0x2B4.
-void BrainChunkSetInUse(u32 /*0x56*/ a0, u32 /*0x06*/ a1) {
-    u8* chunk = (u8*)(uintptr_t)a0;
-    u8 on = a1 != 0;
-    if (*(u8*)(chunk + 0x268) != on) {
-        *(u8*)(chunk + 0x268) = on;
-        typedef u8* (*GetColliderFn)(u8*);
-        if (on == 0) {
-            if ((*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk) != NULL) {
-                u8* collider = (*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk);
-                *(u32*)(collider + 8) &= ~2u;
-            }
-            *(u32*)(*(u8**)(chunk + 4) + 0x20) &= ~2u;
-        } else {
-            if ((*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk) != NULL) {
-                u8* collider = (*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk);
-                *(u32*)(collider + 8) |= 2u;
-            }
-            *(u32*)(*(u8**)(chunk + 4) + 0x20) |= 2u;
-        }
-        *(s32*)(chunk + 0x2B4) = 0;
-    }
-}
-
-// 0x8008345C
-// Bounce state update: clears the timer at +0x2B8 and runs the shared brain chunk update with dt.
-void BrainChunkUpdateBounce(u32 /*0x56*/ a0) {
-    u8* chunk = (u8*)(uintptr_t)a0;
-    *(s32*)(chunk + 0x2B8) = 0;
-    fn_80082474(chunk, 1, *(f32*)(gWorldState + 0xC));
-}
-
-// 0x80083478
-// Load state update: follows the anim on the owner at +0x2C0 (position from the owner's anim, a
-// small offset while the anim is still before the timer at +0x274, which resets otherwise) and copies
-// the owner's orientation into the chunk's scene object.
-void BrainChunkUpdateLoad(u32 /*0x56*/ a0) {
-    u8* chunk = (u8*)(uintptr_t)a0;
-    u8* owner = *(u8**)(chunk + 0x2C0);
-    u8* animObj = *(u8**)(owner + 0x1F4);
-    u8* anim = (*(u8* (**)(u8*, u8*))(*(u8**)animObj + 0x10))(animObj, owner);
-    f32 time = AnimGetTime(anim);
-    fn_8018BE30(anim, 0.0f);
-    f32 pos[3];
-    fn_8008684C(pos, *(u8**)(*(u8**)(chunk + 0x2C0) + 0x1F4));
-    if (*(f32*)(chunk + 0x274) < time) {
-        pos[2] += 5.0f * (1.0f - fn_8018BE30(anim, 0.0f));
-    } else {
-        *(f32*)(chunk + 0x274) = 0.0f;
-    }
-    u8* def = *(u8**)(chunk + 4);
-    *(f32*)(def + 0x0) = pos[0];
-    *(f32*)(def + 0x4) = pos[1];
-    *(f32*)(def + 0x8) = pos[2];
-    MarkTransformDirty(*(u8**)(chunk + 4));
-    u8* rot = *(u8**)(*(u8**)(*(u8**)(chunk + 0x2C0) + 0x1F4) + 4);
-    def = *(u8**)(chunk + 4);
-    *(f32*)(def + 0xC) = *(f32*)(rot + 0xC);
-    *(f32*)(def + 0x10) = *(f32*)(rot + 0x10);
-    *(f32*)(def + 0x14) = *(f32*)(rot + 0x14);
-    *(f32*)(def + 0x18) = *(f32*)(rot + 0x18);
-    MarkTransformDirty(*(u8**)(chunk + 4));
 }
 
 }  // extern "C"

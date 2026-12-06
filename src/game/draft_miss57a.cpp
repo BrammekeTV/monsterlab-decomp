@@ -3,11 +3,9 @@
 // Globals defined elsewhere (or only referenced here), typed as their defining file uses them.
 extern "C++" u8* lbl_805FB608;      // 0x805FB608: object; slot +4 is a function pointer called as (p, obj)
 extern "C++" void* gScreenSets;     // 0x805FB654
-extern "C++" void* lbl_805FAFB8;    // 0x805FAFB8: global object (+0x6C / +0x78 floats, +0xB4 cursor element)
+
 extern "C++" void* lbl_805FBBAC;    // 0x805FBBAC: voice SFX handle
-extern "C++" u32 lbl_805FAFA4;      // 0x805FAFA4: current cursor element hash
-extern "C++" f32 lbl_805FC990;      // 0x805FC990: float 0.0f
-extern "C++" f32 lbl_805FC99C;      // 0x805FC99C: float (cursor height)
+
 extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
 extern "C++" u8* lbl_805FAFB0;      // 0x805FAFB0: global template object pointer
 extern "C++" u8 lbl_803860E8[];     // 0x803860E8: vtable-like object address
@@ -221,34 +219,6 @@ void PlayHealthRecoverySound(void) {
     }
     s32 handle = PlaySound(0xC374641Eu, 0, 0, 0, 0, 0);
     *(s32*)(lbl_805FAFD8 + 0x94) = handle;
-}
-
-// 0x8002671C
-void PuzzleSetCursor(s32 unused, u32 hash) {
-    // The first argument is overwritten before it is read in the original, so it is unused.
-    u8* saved = NULL;
-    u8* cur = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
-    if (cur != NULL) {
-        (*(void (**)(void*, s32))(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
-        saved = *(u8**)((u8*)lbl_805FAFB8 + 0xB4) + 0x68;
-    }
-    lbl_805FAFA4 = hash;
-    void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
-    *(void**)((u8*)lbl_805FAFB8 + 0xB4) = el;
-    if (saved != NULL) {
-        u8* dst = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
-        *(f32*)(dst + 0x68) = *(f32*)(saved + 0x0);
-        *(f32*)(dst + 0x6C) = *(f32*)(saved + 0x4);
-        *(f32*)(dst + 0x70) = *(f32*)(saved + 0x8);
-    }
-    u8* nw = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
-    *(f32*)(nw + 0x70) = lbl_805FC99C;
-    (*(void (**)(void*, s32))(*(u8**)(nw + 0x138) + 0x2C))(nw, 0x18);
-}
-
-// 0x80025D98
-s32 PuzzleTimeout(void) {
-    return *(f32*)((u8*)lbl_805FAFB8 + 0x6C) < lbl_805FC990;
 }
 
 }  // extern "C"

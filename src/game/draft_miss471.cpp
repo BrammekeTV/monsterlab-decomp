@@ -2,9 +2,7 @@
 #include "types.h"
 
 extern "C" {
-void  fn_8002238C(void);                                                       // 0x8002238C
-void  CatchMinigame_UpdateObjects(void* g, f32 dt);                            // 0x8002FFBC
-void  CatchMinigame_UpdateLane(void* g, void* lane, BOOL active, f32 dt);      // 0x8002EF4C
+
 void  OSReport(const char* fmt, ...);
 u32   OSGetBusClock(void);                                                     // reads 0x800000F8
 void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));
@@ -90,27 +88,6 @@ s32 fn_8002ABA4(u8* p) {
         i++;
     }
     return 1;
-}
-
-// 0x8002F720
-// Per-frame update of the catch mini-game: objects, both lanes, then copies two floats
-// from the source record at +0xF0C into the object at +0x294 and runs its slot 0x2C.
-void fn_8002F720(u8* p, f32 dt) {
-    fn_8002238C();
-    CatchMinigame_UpdateObjects(p, dt);
-    CatchMinigame_UpdateLane(p, p + 0x90, *(u8*)(p + 0xF74), dt);
-    CatchMinigame_UpdateLane(p, p + 0xC8, *(u8*)(p + 0xF74) == 0, dt);
-
-    u8* a = *(u8**)(p + 0x294);
-    if (a != NULL) {
-        u8* b = *(u8**)(p + 0xF0C);
-        if (b != NULL) {
-            u8* src = *(u8**)(b + 0x4);
-            *(f32*)(a + 0x68) = *(f32*)(src + 0x68);
-            *(f32*)(a + 0x6C) = *(f32*)(src + 0x6C);
-            (*(void (**)(u8*, s32))(*(u8**)(a + 0x138) + 0x2C))(a, 0x1A);
-        }
-    }
 }
 
 // 0x8005DB68

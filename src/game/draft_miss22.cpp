@@ -4,13 +4,11 @@
 
 struct StringTable;
 extern void* gLab;                  // 0x805FBBC8 (C++ linkage)
-extern void* gScreenSets;           // 0x805FB654 (C++ linkage)
+
 extern StringTable* gStringTable;   // 0x805FB910 (C++ linkage)
 extern StringTable* gStringTable2;  // 0x805FB90C (C++ linkage)
 
 extern "C" {
-
-void ScreenSetsFlush(void* sets);
 
 BOOL fn_802188CC(u8* lab);                      // 0x802188CC
 void* fn_8033AE04(u32* out);                    // 0x8033AE04
@@ -19,7 +17,6 @@ void fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);
 
 extern u8*  lbl_805FAF78;                       // 0x805FAF78 (current monster record)
 extern u8*  lbl_805FBBE0;                       // 0x805FBBE0 (save block pointer)
-extern u8   lbl_805FB0E0;                       // 0x805FB0E0 (byte flag)
 
 extern f32  lbl_80346C70[];                     // 0x80346C70 (float table)
 
@@ -131,22 +128,6 @@ const char* GetText(s32 id) {
         return lbl_8035480C;
     }
     return lbl_805F8200;
-}
-
-// 0x800EFB88
-// Hides the instruction screen: flushes the screen sets unless lbl_805FB0E0 is set, hides three
-// UI elements, pops the screen, and unpauses the exploration characters when a0 is nonzero.
-void HideInstructionScreen(u32 a0) {
-    if (lbl_805FB0E0 == 0) {
-        ScreenSetsFlush(gScreenSets);
-    }
-    UIElement_SetVisibleFlag(0xBA036DE3u, 0u);
-    UIElement_SetVisibleFlag(0x0C9524ACu, 0u);
-    UIElement_SetVisibleFlag(0xFD805850u, 0u);
-    UIScreen_PopScreen(0x0C4FC83Bu);
-    if (a0 != 0) {
-        UnPauseAllExplorationCharacters();
-    }
 }
 
 }  // extern "C"

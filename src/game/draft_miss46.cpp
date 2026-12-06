@@ -13,7 +13,7 @@ struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
 // Defined with C++ linkage in save.cpp (SaveGameRead/Write are also passed r6 = 1, unused).
 extern "C++" {
-extern void* gScreenSets;                                        // 0x805FB654
+
 extern void* gEventMgr;                                          // 0x805FB6C8
 BOOL SaveFileExists(const char* dir, const char* file);          // 0x80011960
 s32 SaveGameRead(const char* name, void* data, u32 size);        // 0x800113CC
@@ -23,7 +23,7 @@ s32 SaveSetupBanner(void);                                       // 0x800118C4
 }
 
 extern "C" {
-void fn_8006D248(u8* obj, s32 value);        // 0x8006D248 (stores value at obj+0x268)
+
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 s32* fn_800701A4(void);                     // 0x800701A4
 u32 fn_80070270(s32 flags);                 // 0x80070270
@@ -96,7 +96,6 @@ s32 fn_801F1D64(u8* obj, f32 dt);                 // 0x801F1D64 (tween update ca
 f32 fn_801EDD00(u8* obj);                    // 0x801EDD00
 void fn_801ED788(f32* out, u8* a1);          // 0x801ED788
 s32 fn_801EDF58(u8* ref);                      // 0x801EDF58
-void ScreenSetsActivate(void* sets, u32 hash);       // 0x8018D70C
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
@@ -105,10 +104,6 @@ void BufferFree(void* p);                            // 0x801D4980
 void operator_delete(void* p);                       // 0x801D426C
 s32 fn_801E4E20(u8* arg0, s32 arg1);                                // 0x801E4E20
 void fn_801E5220(u8* q, s32* handle);                          // 0x801E5220
-
-extern u8 lbl_805FB0E0;
-
-extern const char lbl_805F8DA0[];                    // "1 / 1"
 
 extern u8 lbl_8047C760[];
 extern u8 lbl_8048A8B4[];
@@ -149,27 +144,6 @@ static inline s32 SaveMonsterSlotValue(u8* slot) {
 }
 
 extern "C" {
-
-// 0x800F9100
-// Selects the challenge projector kind (stored at +0x1AC) from a name hash; 9 if unknown.
-void SetupChallengeProjector(void* a0, u32 a1, u32 a2) {
-    u8* p = (u8*)a0;
-    if (p != NULL && (*(s32*)(*(u8**)(p + 0x4) + 0x1C) & 0x10000)) {
-        fn_8006D248(p, (s32)a2);
-        switch (a1) {
-        case 0xA41D84B9u: *(s32*)(p + 0x1AC) = 0; break;
-        case 0xC4CE4FC3u: *(s32*)(p + 0x1AC) = 1; break;
-        case 0x711A757Du: *(s32*)(p + 0x1AC) = 2; break;
-        case 0x0144CE0Du: *(s32*)(p + 0x1AC) = 3; break;
-        case 0x1EF3AA63u: *(s32*)(p + 0x1AC) = 4; break;
-        case 0x01C00E16u: *(s32*)(p + 0x1AC) = 5; break;
-        case 0x4B9FE6EBu: *(s32*)(p + 0x1AC) = 6; break;
-        case 0xBAC3287Fu: *(s32*)(p + 0x1AC) = 7; break;
-        case 0x5D664B82u: *(s32*)(p + 0x1AC) = 8; break;
-        default:          *(s32*)(p + 0x1AC) = 9; break;
-        }
-    }
-}
 
 // 0x8016A64C
 // Advances an animation/track time (+0x24) by dt, wrapping at the track length (+0x20 of the
@@ -840,34 +814,6 @@ void ShaderStartBouncingOverlayAlpha(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4) {
     *(f32*)(desc + 0x14) = mx - mn;
     *(u32*)(desc + 0x64) = StringHash((const char*)(obj + 0x80));
     fn_801E8D74(out, entry, NULL, desc);
-}
-// 0x800EF9E4
-// Opens the instruction screen: title/body text ids a0/a1, page-style element chosen by a2
-// (0 and unknown -> 0xBA036DE3, 1 -> 0x0C9524AC, 2 -> 0xFD805850); a3 != 0 sends event 0x4F9213C1
-// to every live character that qualifies.
-void ShowInstructionScreen(u32 a0, u32 a1, BOOL a2, u32 a3) {
-    if (lbl_805FB0E0 == 0) ScreenSetsActivate(gScreenSets, 0x7A1060A7u);
-    UIScreen_Push(0x0C4FC83Bu);
-    UIText_SetString_TextID(0xA0139595u, a0);
-    UIText_SetString_TextID(0x0281E9F9u, a1);
-    UIText_SetString(0x121100C6u, (BOOL)(intptr_t)lbl_805F8DA0);  // "1 / 1"
-    switch (a2) {
-    case 0: UIElement_SetVisibleFlag(0xBA036DE3u, 1); break;
-    case 1: UIElement_SetVisibleFlag(0x0C9524ACu, 1); break;
-    case 2: UIElement_SetVisibleFlag(0xFD805850u, 1); break;
-    default: UIElement_SetVisibleFlag(0xBA036DE3u, 1); break;
-    }
-    if (a3 != 0) {
-        u8** tbl = (u8**)(gGame + 0x140);
-        for (s32 i = 0; i < 0x20; i++) {
-            u8* c = tbl[i];
-            if (c != NULL && (*(s32 (**)(void*))(*(u8**)c + 0x4C))(c) == 0) {
-                c = tbl[i];
-                if ((*(s32*)(*(u8**)(c + 0x4) + 0x1C) & 0x10) && *(u8*)(c + 0x895) == 0)
-                    EventSend(gEventMgr, c, NULL, 0x4F9213C1u, 0, 0, 0, 0);
-            }
-        }
-    }
 }
 
 // Frees a counted buffer {ptr, count, kind}: kinds 1 and 2 are released with BufferFree.

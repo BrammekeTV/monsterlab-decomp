@@ -41,26 +41,6 @@ BOOL GetNumPropStates(u32 a3) {
     return (BOOL)*(s32*)(Obj(a3) + 0x1A4);
 }
 
-// 0x80083660
-u32 BrainChunkGetChunkType(u32 a3) {
-    return (u32)*(s32*)(Obj(a3) + 0x264);
-}
-
-// 0x80086844
-u32 BrainHandGetHeldChunk(u32 a3) {
-    return (u32)*(s32*)(Obj(a3) + 0x264);
-}
-
-// 0x8008682C
-s32 BrainHandGetTossStrength(u32 a3) {
-    return *(s32*)(Obj(a3) + 0x268);
-}
-
-// 0x8008237C
-u32 BrainChunkIsInUse(u32 a3) {
-    return (u32)*(u8*)(Obj(a3) + 0x268);
-}
-
 // 0x800B8C2C
 s32 ArmWrestleMechArmIsWhichArm(void* a3) {
     return *(s32*)((u8*)a3 + 0x2E0);

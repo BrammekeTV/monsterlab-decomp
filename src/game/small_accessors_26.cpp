@@ -5,12 +5,11 @@
 
 extern f32 lbl_805FC8BC;
 extern f32 lbl_805FC8C8;
-extern f32 lbl_805FC8E0;
+
 extern f32 lbl_805FD304;
 extern f32 lbl_805FD6C4;
 extern f32 lbl_805FD6F0;
-extern f32 lbl_805FD800;
-extern f32 lbl_805FD848;
+
 extern f32 lbl_805FD928;
 
 extern f32 lbl_805FDC50;
@@ -112,12 +111,6 @@ extern "C" void InputStageToggle_ClearOutput(u8* a3) {
     *(f32*)(a3 + 0x50) = t0;
 }
 
-// 0x800223DC
-extern "C" void Challenge_ResetHintTimer(u8* a3) {
-    f32 t0 = lbl_805FC8E0;
-    *(f32*)(a3 + 0x70) = t0;
-}
-
 // 0x800544CC
 extern "C" void fn_800544CC(u8* a3) {
     f32 t0 = lbl_805FD304;
@@ -144,20 +137,6 @@ extern "C" void fn_8007BED8(u8* a3) {
 extern "C" void fn_8007C12C(u8* a3) {
     f32 t0 = lbl_805FD6F0;
     *(f32*)(a3 + 0x298) = t0;
-}
-
-// 0x80082F0C
-extern "C" void fn_80082F0C(u8* a3, f32 f1) {
-    f32 t0 = lbl_805FD800;
-    *(f32*)(a3 + 0x0) = f1;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x8) = t0;
-}
-
-// 0x8008378C
-extern "C" void fn_8008378C(u8* a3) {
-    f32 t0 = lbl_805FD848;
-    *(f32*)(a3 + 0x268) = t0;
 }
 
 // 0x80087EAC

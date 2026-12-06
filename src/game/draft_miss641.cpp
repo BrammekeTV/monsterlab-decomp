@@ -11,9 +11,6 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                         // 0x80209E70
 u32   RandomU32(void);                                                                 // 0x80143460
 
-void* ScreenSetsCurrent(void* sets);                                                   // 0x8018D1E4
-u32   StringHash(const char* s);                                                       // 0x801EB704
-
 void  UIPlayAnim(void* el, u32 anim);                                                  // 0x8019BE40
 
 void  fn_8002C080(u8* p, u8* a, u8* b);                                                // 0x8002C080
@@ -23,29 +20,20 @@ void  fn_8002D83C(u8* p, f32 dt);                                               
 void  fn_8002DA94(u8* p, f32 dt);                                                      // 0x8002DA94
 void  fn_8002DC04(u8* p);                                                              // 0x8002DC04
 s32   fn_80031114(void* list, f32* v);                                                 // 0x80031114
-u8*    fn_8019552C(u8* list, s32 index);                                                // 0x8019552C
-s32   fn_8019555C(u8* list);                                                           // 0x8019555C
-void* UIAnim_FindByName(void* set, u32 hash);                                                // 0x80198F1C
+
 void  fn_801A8654(u8* obj, s32 a1);                                                    // 0x801A8654
 
-void  fn_801AA760(u8* out, u8* key);                                                   // 0x801AA760
 void* fn_801D40E0(s32 n);                                                              // 0x801D40E0
 
 void* fn_80209814(void* v);                                                            // 0x80209814
 void  fn_8020A398(s32 handle);                                                         // 0x8020A398
 s32   fn_8020A9A8(s32 handle);                                                         // 0x8020A9A8
-s32   fn_80336BF8(u8* file, const char* fmt, ...);                                     // 0x80336BF8
-void  fn_8033B09C(void);                                                               // 0x8033B09C
-void  operator_delete(void* p);                                                        // 0x801D426C
 
 extern "C++" void* gEventMgr;       // 0x805FB6C8
-extern "C++" void* gScreenSets;     // 0x805FB654
-extern u8   __files[];              // 0x803B4978
+
 extern u8*  lbl_805FAFD8;           // 0x805FAFD8 (current catch pointer object)
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 extern f32  lbl_80357748[];         // 0x80357748 (per-slot meter values)
-
-extern f32 lbl_805FC928;            // 0.0f
 
 extern f32 lbl_805FCAA8;            // 0.0f
 extern f32 lbl_805FCAD8;            // 2.3283064e-10f (1 / 2^32)
@@ -78,84 +66,6 @@ static inline void EnsureVoiceSfxHandle(void) {
 
 // Uniform random float in [0, 1) from the engine RNG.
 #define RAND01() (lbl_805FCAD8 * (f32)RandomU32())
-
-// 0x800250EC
-// Rebuilds the float vector at +0xAF4 (data, +0xAF8 size, +0xAFC capacity) when the "dirt_fling_anim"
-// list changed size: for each list entry, stores the distance of its point from the first
-// entry's point (std::vector<float>::push_back, including the grow path).
-void DiggingChallenge_BuildDirtDistances(u8* arg0) {
-    void* sets = gScreenSets;
-    u32 hash = StringHash("dirt_fling_anim");
-    u8* list = *(u8**)(*(u8**)((u8*)UIAnim_FindByName(ScreenSetsCurrent(sets), hash) + 4) + 4);
-    s32 count = fn_8019555C(list);
-    if (count == *(s32*)(arg0 + 0xAF8)) return;
-    *(s32*)(arg0 + 0xAF8) = 0;
-    f32 first[4];
-    f32 cur[4];
-    first[0] = lbl_805FC928;
-    first[1] = lbl_805FC928;
-    first[2] = lbl_805FC928;
-    first[3] = lbl_805FC928;
-    for (s32 i = 0; i < count; i++) {
-        u8* key = fn_8019552C(list, i);
-        if (i == 0) {
-            fn_801AA760((u8*)first, key);
-        }
-        fn_801AA760((u8*)cur, key);
-        f32 dx = cur[0] - first[0];
-        f32 dy = cur[1] - first[1];
-        f32 dz = cur[2] - first[2];
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        f32 len = (len2 <= lbl_805FC928) ? lbl_805FC928 : sqrtf(len2);
-        u32 size = *(u32*)(arg0 + 0xAF8);
-        u32 cap = *(u32*)(arg0 + 0xAFC);
-        if (size < cap) {
-            *(s32*)(arg0 + 0xAF8) = (s32)(size + 1);
-            *(f32*)(*(u8**)(arg0 + 0xAF4) + size * 4) = len;
-            continue;
-        }
-        // grow path: new capacity about 1.6x / 1.5x the old one, with the MSL checks
-        if (0x3FFFFFFFu - cap < 1u) {
-            fn_80336BF8(__files + 0xA0, "vector length error");
-            fn_8033B09C();
-        }
-        u32 need = (*(u32*)(arg0 + 0xAF8) + 1) - *(u32*)(arg0 + 0xAFC);
-        u32 oldcap = *(u32*)(arg0 + 0xAFC);
-        if (need > 0x3FFFFFFFu - oldcap) {
-            fn_80336BF8(__files + 0xA0, "vector length error");
-            fn_8033B09C();
-        }
-        u32 newcap;
-        if (oldcap < 0x15555555u) {
-            u32 g = (((oldcap + 1) * 4) - (oldcap + 1)) / 5;
-            newcap = oldcap + (g < need ? need : g);
-        } else if (oldcap < 0x2AAAAAAAu) {
-            u32 g = (oldcap + 1) >> 1;
-            newcap = oldcap + (g < need ? need : g);
-        } else {
-            newcap = 0x3FFFFFFFu;
-        }
-        if (newcap > 0x3FFFFFFFu) {
-            fn_80336BF8(__files + 0xA0, "vector length error");
-            fn_8033B09C();
-        }
-        u8* nd = (u8*)fn_801D40E0((s32)(newcap * 4));
-        if (nd == NULL) {
-            fn_80336BF8(__files + 0xA0, "Memory allocation failure");
-            fn_8033B09C();
-        }
-        u32 sz = *(u32*)(arg0 + 0xAF8);
-        *(f32*)(nd + sz * 4) = len;
-        u8* old = *(u8**)(arg0 + 0xAF4);
-        memcpy(nd, old, sz * 4);
-        memset(old, 0, sz * 4);
-        *(u32*)(arg0 + 0xAF8) = 0;
-        *(u32*)(arg0 + 0xAFC) = newcap;
-        *(u8**)(arg0 + 0xAF4) = nd;
-        *(u32*)(arg0 + 0xAF8) = sz + 1;
-        if (old != NULL) operator_delete(old);
-    }
-}
 
 // 0x80029724
 // Picks the spawn slots of the minigame targets: optionally one random point just outside one

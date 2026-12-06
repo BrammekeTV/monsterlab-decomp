@@ -27,11 +27,6 @@ extern "C" u32 CharacterHasPart(s32 a3, s32 a4) {
     return value != 0;
 }
 
-// 0x80082A0C
-extern "C" u32 fn_80082A0C(u8* a3, s32 a4) {
-    return *(s32*)(a3 + 0x264) == a4;
-}
-
 // 0x8007527C
 extern "C" u32 fn_8007527C(u8* a3) {
     s32 last = *(s32*)(a3 + 0x60) - 1;
@@ -154,31 +149,6 @@ extern "C" f32 fn_800BF870(u8* a3) {
 // 0x80094F98
 extern "C" f32 fn_80094F98(u8* a3) {
     return *(f32*)(a3 + 0x35C);
-}
-
-// 0x8008236C
-extern "C" void fn_8008236C(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x274) += f1;
-}
-
-// 0x80082A20
-extern "C" void fn_80082A20(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x0) = f1;
-}
-
-// 0x80082A2C
-extern "C" void fn_80082A2C(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x4) = f1;
-}
-
-// 0x80082A38
-extern "C" void fn_80082A38(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x8) = f1;
-}
-
-// 0x80082A44
-extern "C" void fn_80082A44(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0xC) = f1;
 }
 
 // 0x800C8A5C

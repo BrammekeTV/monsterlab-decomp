@@ -13,20 +13,16 @@ void*  ChoiceDestroy(void* c, s32 del);                          // 0x8020F394
 void   ChoiceInit(u8* c);
 void   MonsterCopyName(void* dst, void* src);                    // 0x8020EBB8
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
-void*  ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
+
 void   ScreenSetsActivate(void* sets, u32 hash);                 // 0x8018D70C
-void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
-u32    StringHash(const char* s);
+
 int    SysSprintf(char* buf, const char* fmt, ...);
 void   UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
-void   UIElement_SetVisibleFlag(u32 hash, BOOL on);
+
 void   GameFlowSignal(s32 id, s32 a, s32 b);                     // 0x8000C7F4
 void   StopRumble(s32 chan);                                     // small_801Bb.cpp
 void   HideSelectionHUD(void);
 void   ShowSelectionHUD(void);
-
-void   Challenge_PlayStartVoice(void);                                        // 0x80021ECC
-void   Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
 
 void   fn_801A8654(u8* obj, s32 a1);                             // 0x801A8654
 void   fn_801A8E80(u8* obj, s32 flag);
@@ -61,15 +57,11 @@ extern s32  lbl_805FB974;
 extern void* lbl_805FB964;
 extern void* lbl_805FBBAC;
 extern f32  lbl_805FCBB0;
-extern f32  lbl_805FCC20;
-extern f32  lbl_805FCC88;
+
 extern f32  lbl_805FCEBC;
 extern f32  lbl_805FD0F8;
 extern f32  lbl_805FD0FC;
 extern const char lbl_805F8498[];   // format string
-
-extern const char lbl_80357964[];   // format
-extern const char lbl_80357978[];   // format
 
 // 0x8002DA94
 // Per-frame update of the 3 front and 5 back indicator objects; fades the timer f1 by farg0.
@@ -102,42 +94,6 @@ void fn_8002DA94(u8* arg0, f32 farg0) {
             ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x30)))(obj, 0x1A);
             fn_801A8654(obj, 0);
         }
-    }
-}
-
-// 0x8002F8B8
-// Starts the sewer intro: plays the stream sound, caches the TopSewerStream elements and,
-// on first use, hides the UI bar and snapshots the position into +0xF4C..+0xF54.
-void fn_8002F8B8(u8* arg0) {
-    Challenge_PlayStartVoice();
-    *(s32*)(arg0 + 0xF78) = PlaySound(0x4DF67A7D, 0, 0, 0, 1, 0);
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    if (*(s32*)(arg0 + 0x284) == 0 || *(s32*)(arg0 + 0x28C) == 0) {
-        for (s32 i = 0; i < 2; i++) {
-            char buf[0x20];
-            SysSprintf(buf, lbl_80357964, i);
-            *(void**)(arg0 + 0x284 + i * 4) = ScreenSetFindElement(sets, StringHash(buf));
-            SysSprintf(buf, lbl_80357978, i);
-            *(void**)(arg0 + 0x28C + i * 4) = ScreenSetFindElement(sets, StringHash(buf));
-        }
-    }
-    Challenge_StartTimer(arg0, lbl_805FCC88);
-    UIElement_SetVisibleFlag(0x0CAF9C6F, TRUE);
-    *(void**)(arg0 + 0x280) = ScreenSetFindElement(sets, 0x65F41631);
-    s32 fresh = 0;
-    if (*(f32*)(arg0 + 0xF4C) == lbl_805FCC20 && *(f32*)(arg0 + 0xF50) == lbl_805FCC20 &&
-        *(f32*)(arg0 + 0xF54) == lbl_805FCC20) {
-        fresh = 1;
-    }
-    if (fresh) {
-        u8* el = *(u8**)(arg0 + 0x280);
-        *(f32*)(arg0 + 0xF4C) = *(f32*)(el + 0x68);
-        *(f32*)(arg0 + 0xF50) = *(f32*)(el + 0x6C);
-        *(f32*)(arg0 + 0xF54) = *(f32*)(el + 0x70);
-        *(f32*)(arg0 + 0xF48) = *(f32*)(el + 0x74);
-        *(f32*)(el + 0x74) = lbl_805FCC20;
-        u8* obj = *(u8**)(arg0 + 0x280);
-        ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x18);
     }
 }
 

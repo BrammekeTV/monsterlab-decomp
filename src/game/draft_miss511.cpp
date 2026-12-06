@@ -21,7 +21,7 @@ void* ScreenSetFindElement(void* set, u32 hash);                            // 0
 u32 StringHash(const char* s);                                              // 0x801EB704
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
-void Challenge_PlayChatter2(void);                                                     // 0x80023160
+
 void fn_8006FAF4(u8* p, s32 a);                                             // 0x8006FAF4
 u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
 void fn_80146FB8(u8* p);                                                    // 0x80146FB8
@@ -51,25 +51,10 @@ extern u32 lbl_805FB9F0;                                                    // 0
 extern f32 lbl_805FBB3C;                                                    // 0x805FBB3C
 extern f32 lbl_80600480;                                                    // 0x80600480 (float constant)
 extern f32 lbl_805FE178;                                                    // 0x805FE178 (float constant, 0.0)
-extern f32 lbl_805FCC20;                                                    // 0x805FCC20 (float constant)
-extern f32 lbl_805FCC3C;                                                    // 0x805FCC3C (float constant)
+
 }
 
 extern "C" {
-
-// 0x80030184
-// Sets the flag at +0xF7C and calls Challenge_PlayChatter2 once, when the value at +0x6C is inside
-// (0, +0x78 * k) and the bits of (+0xF60 ^ 5) give a negative test.
-void fn_80030184(u8* p) {
-    f32 pos = *(f32*)(p + 0x6C);
-    s32 x = *(s32*)(p + 0xF60) ^ 5;
-    s32 bits = (x >> 1) - (x & 5);
-    if (pos > lbl_805FCC20 && pos < *(f32*)(p + 0x78) * lbl_805FCC3C &&
-        *(u8*)(p + 0xF7C) == 0 && bits < 0) {
-        Challenge_PlayChatter2();
-        *(u8*)(p + 0xF7C) = 1;
-    }
-}
 
 // 0x80037EA0
 // Clears the "AnimatedBackground" element if it is in the current screen set, zeroes +0x14C, and sends

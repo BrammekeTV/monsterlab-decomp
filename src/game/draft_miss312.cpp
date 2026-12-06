@@ -7,7 +7,6 @@ void  BufferFree(void* p);                                    // 0x801D4980
 s32   LoadingScreenTick(int, f32);                            // 0x8000E254
 void* MemAllocDefault(u32 size);                              // 0x801D4650
 void* memset(void* p, int c, unsigned long n);
-int   strcmp(const char* a, const char* b);
 
 void  fn_80006F40(void* g);                                   // 0x80006F40
 s32 fn_80007C20(u8* arg0);                                     // 0x80007C20 (event callback)
@@ -45,7 +44,7 @@ extern u8   lbl_803C4298[];         // 0x803C4298 (+4 and +8: objects with vtabl
 extern u8   lbl_8047C760[];         // 0x8047C760 (effect manager)
 extern u8   lbl_8047C790[];         // 0x8047C790
 extern u8   lbl_8047C7AC[];         // 0x8047C7AC
-extern u8   lbl_80355D58[];         // 0x80355D58 (puzzle script name table)
+
 extern s32  lbl_805F95F8;           // 0x805F95F8
 extern u8   lbl_805FB8A8[];         // 0x805FB8A8
 extern void* lbl_805FB6D0;          // 0x805FB6D0
@@ -237,28 +236,6 @@ void fn_80008298(void* p) {
     *(u8*)(a + 0x1C) = 0;
     *(u8*)(a + 0x1D) = 0;
     *(u8*)(a + 0x1E) = 0;
-}
-
-// 0x80027E50
-// Looks up the texture name for puzzle piece `name` (script element name, at +8) of skull puzzle
-// `idx`: row of 14 name pointers per puzzle, column picked by the piece name.
-const char* SkullPuzzle_PieceTextureName(u8* p, s32 idx, const char* name) {
-    const char* n = name + 8;
-    s32 col;
-    if (strcmp(n, (const char*)(lbl_80355D58 + 0x1698)) == 0)       col = 0;    // "complete"
-    else if (strcmp(n, (const char*)(lbl_80355D58 + 0x16A4)) == 0)  col = 1;    // "background"
-    else if (strcmp(n, "part1") == 0)  col = 2;
-    else if (strcmp(n, "part2") == 0)  col = 3;
-    else if (strcmp(n, "part3") == 0)  col = 4;
-    else if (strcmp(n, "part4") == 0)  col = 5;
-    else if (strcmp(n, "part5") == 0)  col = 6;
-    else if (strcmp(n, "part6") == 0)  col = 7;
-    else if (strcmp(n, "part7") == 0)  col = 8;
-    else if (strcmp(n, "Grass1") == 0) col = 9;
-    else if (strcmp(n, "Grass2") == 0) col = 0xA;
-    else if (strcmp(n, "Grass3") == 0) col = 0xB;
-    else col = (strcmp(n, "Grass4") == 0) ? 0xC : 0xD;
-    return *(const char**)(lbl_80355D58 + 0x1400 + idx * 0x38 + col * 4);
 }
 
 }  // extern "C"

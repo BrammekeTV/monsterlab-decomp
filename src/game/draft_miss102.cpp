@@ -41,7 +41,7 @@ u8* LimbLink_Init(u8* p, s32 a2);                            // 0x80049628
 
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
-void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
+
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(void* el, void* aux, s32 n);                    // 0x8019BBA4
@@ -380,37 +380,6 @@ void fn_800704AC(u8* arg0, f32 dt) {
         GameFlowSignal(0xF15918A6u, 0, 0);
     }
     *(f32*)(arg0 + 0x6C) = tn;
-}
-
-// 0x80021F2C
-// Same hint sequencer for the dig challenge (timer at +0x70, hint element looked up directly).
-void Challenge_UpdateHints(u8* arg0, f32 dt) {
-    f32 t = *(f32*)(arg0 + 0x70);
-    f32 tn = t + dt;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    u8* el = NULL;
-    void* aux = NULL;
-    if (set != NULL) {
-        el = (u8*)ScreenSetFindElement(set, 0xD07D25AEu);
-        aux = UIAnim_FindByName(set, 0x89F1B913u);
-    }
-    f32 cur = *(f32*)(arg0 + 0x70);
-    if (0.0f == cur) {
-        if (el != NULL) {
-            (*(VFn_ps*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-            HintShowText(el, aux, 0x583, 0xB3BFC7C1u);
-        }
-    } else if (cur <= 1.0f && tn >= 1.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x582, 0xB3BFC7C1u);
-    } else if (*(f32*)(arg0 + 0x70) <= 2.0f && tn >= 2.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x581, 0xB3BFC7C1u);
-    } else if (*(f32*)(arg0 + 0x70) <= 3.0f && tn >= 3.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x584, 0x8EF2260Cu);
-    } else if (*(f32*)(arg0 + 0x70) <= 4.0f && tn >= 4.0f) {
-        if (el != NULL) (*(VFn_ps*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        GameFlowSignal(0xF15918A6u, 0, 0);
-    }
-    *(f32*)(arg0 + 0x70) = tn;
 }
 
 // 0x80170044

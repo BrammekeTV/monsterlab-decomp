@@ -10,7 +10,7 @@ extern "C" {
 
 void  MemFreeSmall(void* p);                                            // 0x801D4340
 void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));         // SDK alarm setter
-u32   RandomU32(void);                                                  // 0x80143460
+
 void  RendClear(int flags, int a, int b, f32 depth);                    // 0x801534F0
 void  WPADControlMotor(s32 chan, u32 command);                          // 0x80272E3C
 void  CharacterBase_TakeDamage(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC
@@ -206,22 +206,6 @@ void AudioPools_StaticInit(void) {
     fn_8032F1E8(lbl_80559CF8 + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
     fn_8032F1E8(lbl_80559CF8 + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
     fn_8032F1E8(lbl_80559CF8 + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
-}
-
-// 0x800302B0
-// Initializes a record from the source object at arg1: copies the vector at +0x68..+0x70 to +0x2C..+0x34,
-// clears the state words, and sets the timer at +0x18 to a random value in 8..12.
-void fn_800302B0(u8* arg0, u8* arg1) {
-    *(u8**)(arg0 + 0x4) = arg1;
-    *(s32*)(arg0 + 0x24) = 0;
-    *(u8*)(arg0 + 0x20) = 0;
-    *(s32*)(arg0 + 0xC) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0x68);
-    *(f32*)(arg0 + 0x30) = *(f32*)(arg1 + 0x6C);
-    *(f32*)(arg0 + 0x34) = *(f32*)(arg1 + 0x70);
-    *(s32*)(arg0 + 0x14) = 0;
-    *(f32*)(arg0 + 0x18) = (f32)((RandomU32() % 5) + 8);
 }
 
 // 0x800324DC

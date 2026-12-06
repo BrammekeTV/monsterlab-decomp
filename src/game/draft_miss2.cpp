@@ -19,10 +19,9 @@ void  BufferFree(void* p);                                       // 0x801D4980
 void  CharacterStartReaction(void* ch);                          // 0x8004E3D0
 void* EventPost(s32 id, void* sender);                           // 0x801F3918
 void  GameLog(int level, int category, const char* fmt, ...);
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
+
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 void  PropPlayFx(void* prop, void* fx);                          // 0x801254F8
-u32   RandomU32(void);                                           // 0x80143460
 
 void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
@@ -71,7 +70,7 @@ void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
 void  fn_801EF070(u8* pool, void* p);                            // 0x801EF070
 void  fn_801ED130(void* p);                                      // 0x801ED130
 void  fn_8020A398(s32 handle);                                   // 0x8020A398
-u32   fn_8020A9A8(s32 handle);                                   // 0x8020A9A8
+
 void* fn_80209814(void* v);                                      // 0x80209814
 BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
 
@@ -79,7 +78,7 @@ extern "C++" void* gScreenSets;        // 0x805FB654
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 extern "C++" View* gMainView;          // 0x805FB75C
 extern u8   gWorldState[];             // 0x803E6D00
-extern u8   lbl_80355940[];            // 0x80355940 (4 sound handles)
+
 extern const u32 lbl_80387F68[];       // 0x80387F68 (0x92 animation name hashes)
 extern const char* const lbl_80359008[];   // 0x80359008 (null-terminated animation name table)
 extern const char lbl_80381868[];      // 0x80381868 (UI script message strings)
@@ -96,7 +95,7 @@ extern u8   lbl_805F9212;              // 0x805F9212 (copy filter value)
 extern u32  lbl_805F9614;              // 0x805F9614
 extern f32  lbl_805F9408;              // 0x805F9408 (45.0f)
 extern u8   lbl_805F940C;              // 0x805F940C (allocation tag)
-extern u8*  lbl_805FB134;              // 0x805FB134 (experiment object)
+
 extern u8   lbl_805FB50C;              // 0x805FB50C (GX shadow flags byte)
 extern void* lbl_805FB5F8;             // 0x805FB5F8
 extern s32  lbl_805FB7B0;              // 0x805FB7B0 (alloc count, high word)
@@ -113,10 +112,6 @@ extern void* lbl_805FB964;             // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;              // 0x805FB970 (movie player active flag)
 extern u8   lbl_80412F90[];            // 0x80412F90 (log message buffer)
 }
-
-// Sound hashes of the two ambient chatter sounds (names unresolved).
-static const u32 kHashChatterA = 0x06112941u;
-static const u32 kHashChatterB = 0x488AF532u;
 
 extern "C" {
 
@@ -564,41 +559,6 @@ ScriptValue UITextureList_GetTexture(u32 hash, s32 index) {
         return 0;
     }
     return (ScriptValue)tex;
-}
-
-// Shared test of Challenge_PlayChatter0 / Challenge_PlayChatter1: the experiment object (only if its tag at +0 is 0)
-// must have the float at +0x6C >= 2.0 and none of the four sound handles may still be playing.
-// (The original reads +0x6C even through a NULL object; NULL is treated as "not ready" here.)
-static BOOL ChatterReady(void) {
-    u8* obj = lbl_805FB134;
-    if (obj != NULL && *(s32*)obj != 0) obj = NULL;
-    if (obj == NULL || !(*(f32*)(obj + 0x6C) >= 2.0f)) return 0;   // lbl_805FC908
-    for (s32 i = 0; i < 4; i++) {
-        if (fn_8020A9A8(*(s32*)(lbl_80355940 + i * 4)) != 0) return 0;
-    }
-    return 1;
-}
-
-// 0x80022E10
-// Occasionally (67% chance per call) starts ambient chatter sound A into handle slot 0.
-void Challenge_PlayChatter0(void) {
-    if (ChatterReady()) {
-        u32 r = RandomU32();
-        if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x0) = PlaySound(kHashChatterA, 0, 0, 0, 0, 0);
-        }
-    }
-}
-
-// 0x80022F28
-// Same as Challenge_PlayChatter0 with chatter sound B into handle slot 1.
-void Challenge_PlayChatter1(void) {
-    if (ChatterReady()) {
-        u32 r = RandomU32();
-        if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x4) = PlaySound(kHashChatterB, 0, 0, 0, 0, 0);
-        }
-    }
 }
 
 // 0x801B4520

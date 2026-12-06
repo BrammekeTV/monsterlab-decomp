@@ -137,23 +137,6 @@ u8* fn_800DBC64(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x8007FDCC
-// Copies a 12-float block (0x30 bytes) from arg1 to arg0.
-void fn_8007FDCC(u8* arg0, u8* arg1) {
-    *(f32*)(arg0 + 0x0) = *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x8);
-    *(f32*)(arg0 + 0xC) = *(f32*)(arg1 + 0xC);
-    *(f32*)(arg0 + 0x10) = *(f32*)(arg1 + 0x10);
-    *(f32*)(arg0 + 0x14) = *(f32*)(arg1 + 0x14);
-    *(f32*)(arg0 + 0x18) = *(f32*)(arg1 + 0x18);
-    *(f32*)(arg0 + 0x1C) = *(f32*)(arg1 + 0x1C);
-    *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x20);
-    *(f32*)(arg0 + 0x24) = *(f32*)(arg1 + 0x24);
-    *(f32*)(arg0 + 0x28) = *(f32*)(arg1 + 0x28);
-    *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0x2C);
-}
-
 // 0x8008BA14
 // Bumps the counter at +0x4CC, clears the flag at +0x264 when set, then sends an event to gEventMgr
 // (tail call) if the state at +0x35C is 0x32.

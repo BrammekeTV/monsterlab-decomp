@@ -18,9 +18,9 @@ void* MemAllocDefault(u32 size);                           // 0x801D4650
 void RendClear(int flags, int a, int b, f32 depth);        // 0x801534F0
 s32  ScreenSetsDraw(void* sets, int pass);                 // 0x8018CD70
 f32  TimerReset(u8* timer);                                // 0x80142744
-f32  fn_8033F1FC(f32 a, f32 b);                            // 0x8033F1FC
+
 void fn_80009BE0(void);                                    // 0x80009BE0
-void fn_80081F04(u8* obj);                                 // 0x80081F04
+
 void fn_80133E60(u8* world);                               // 0x80133E60
 void fn_8014DE68(void);                                    // 0x8014DE68
 void fn_80150148(void);                                    // 0x80150148
@@ -40,8 +40,7 @@ void fn_8016FB20(void* view);                              // 0x8016FB20
 void fn_80170044(void* view);                              // 0x80170044
 void fn_8018A3E4(void* blk);                               // 0x8018A3E4
 void fn_8018C8EC(void* blk);                               // 0x8018C8EC
-u8*  fn_801B161C(u8* p, u32 key);                          // 0x801B161C
-void* fn_801B18E4(u8* list);                               // 0x801B18E4
+
 void fn_801B42B4(void* p);                                 // 0x801B42B4
 void fn_801B432C(void* blk);                               // 0x801B432C
 void fn_801BB3CC(void* blk);                               // 0x801BB3CC
@@ -76,8 +75,7 @@ void* memset(void* p, int c, unsigned long n);
 
 extern u8  gIdPool[];                  // 0x8048A8F0
 extern u8  gWorldState[];              // 0x803E6D00
-extern f32 lbl_803464D8[];             // 0x803464D8
-extern f32 lbl_803464E4[];             // 0x803464E4
+
 extern u8  lbl_803C2A00[];             // 0x803C2A00 (+0x20: screen-set owner)
 extern u8  lbl_803C4298[];             // 0x803C4298 (+4: object with vtable)
 extern s32 lbl_803C44A0[];             // 0x803C44A0 (default settings, 13 words)
@@ -121,16 +119,6 @@ extern "C++" void WorldDataCreate(WorldParams* params);  // 0x801F0704
 extern "C++" void fn_80154358(void);            // 0x80154358
 extern "C++" LoadedBuffer gBuffer803C73EC, gBuffer803C7404, gBuffer803C741C, gBuffer803C7434,
                           gBuffer803C744C, gBuffer803C7464, gBuffer803C747C;
-
-static const u32 kHashBucket = 0x17C7F120u;   // "Bucket"
-
-static const f32 kHalfPi = 1.5707964f;
-static const f32 kTwoOverPi = 0.63661975f;
-
-// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
-static inline f32 SqrtGuard(f32 v) {
-    return v <= 0.0f ? 0.0f : sqrtf(v);
-}
 
 // Display-list overflow check used between draw stages: flushes when the current list is over budget.
 static inline void RendBudgetCheck(void) {
@@ -459,133 +447,6 @@ void fn_8000E488(void) {
     gBuffer803C747C.size = (u32)n;
     gBuffer803C747C.data = MemAllocDefault((u32)n * 4);
     memset(gBuffer803C747C.data, 0, gBuffer803C747C.size * 4);
-}
-
-// Largest root of |P + D*t - C|^2 = r2 in the xy plane (P = (px,py), D = (dx,dy)); on success
-// stores the hit point P + D*t in *hx, *hy and returns 1, returns 0 if the ray misses.
-static int RayCircleHit(f32 px, f32 py, f32 dx, f32 dy, f32 cx, f32 cy, f32 r2, f32* hx, f32* hy) {
-    f32 a = dx * dx + dy * dy;
-    f32 b = 2.0f * (dx * (px - cx) + dy * (py - cy));
-    f32 c = (cy * cy + (cx * cx + (px * px + py * py))) - (r2 + 2.0f * (px * cx + py * cy));
-    f32 disc = b * b - 4.0f * a * c;
-    if (disc < 0.0f) {
-        return 0;
-    }
-    f32 root = SqrtGuard(disc);
-    f32 t0 = (-b + root) / (2.0f * a);
-    f32 t1 = (-b - root) / (2.0f * a);
-    f32 t = t0 > t1 ? t0 : t1;
-    *hx = px + dx * t;
-    *hy = py + dy * t;
-    return 1;
-}
-
-// 0x8007EF04
-// Brain lab: picks the landing point for a tossed chunk and starts the toss. The aim direction
-// comes from the lab's facing plus `t`; the landing spot is where that ray leaves the circle
-// around the lab centre (radius from the tables times the lab scale), then it is pulled onto the
-// "Bucket" shape, or the other catch shapes, when the throw would land within their reach.
-// Finishes by calling fn_80081F04 (toss setup) and clearing the lab's pending chunk index.
-void fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t) {
-    f32 flightTime = lbl_803464D8[idx - 1];
-    *(f32*)(chunk + 0x274) = 0.0f;
-    *(f32*)(chunk + 0x278) = flightTime;
-    f32 radius = lbl_803464E4[idx - 1] * *(f32*)(mgr + 0xB4);
-
-    // Start position (the chunk's current position) is also the ray origin.
-    u8* pos = *(u8**)(chunk + 0x4);
-    f32 px = *(f32*)(pos + 0x0);
-    f32 py = *(f32*)(pos + 0x4);
-    f32 pz = *(f32*)(pos + 0x8);
-    *(f32*)(chunk + 0x280) = px;
-    *(f32*)(chunk + 0x284) = py;
-    *(f32*)(chunk + 0x288) = pz;
-
-    // Ray direction: lab facing (negated Y axis of its rotation) turned by t quarter-turns.
-    u8* labObj = *(u8**)(*(u8**)(mgr + 0x1F4) + 0x4);
-    Vec3 axis = QuatGetAxisY((const Quat*)(labObj + 0xC));
-    f32 ang = fn_8033F1FC(-axis.x, -axis.y);
-    f32 q = kTwoOverPi * ang + kTwoOverPi * t;
-    f32 dx = sinf(kHalfPi * q);
-    f32 dy = cosf(kHalfPi * q);
-
-    // Landing spot on the circle around the lab centre. If the ray misses, the original reads
-    // uninitialized stack here; start from zero.
-    u8* center = *(u8**)(*(u8**)(mgr + 0x8C) + 0x5C);
-    f32 cx = *(f32*)(center + 0x8);
-    f32 cy = *(f32*)(center + 0xC);
-    f32 hx = 0.0f;
-    f32 hy = 0.0f;
-    f32 hz;
-    RayCircleHit(px, py, dx, dy, cx, cy, radius * radius, &hx, &hy);
-    hz = 0.0f;
-
-    // The "Bucket" shape in the lab's shape list (NULL list if empty), and the chunk's own shape.
-    u8* shapes = *(u8**)(*(u8**)(mgr + 0x29C) + 0x8C);
-    u8* list = (*(s32*)(shapes + 0x10) == 0) ? NULL : **(u8***)(shapes + 0xC);
-    u8* bucket = fn_801B161C(list, kHashBucket);
-    u8* own = (u8*)fn_801B18E4(*(u8**)(chunk + 0x8C));
-    u8* ctl = *(u8**)(mgr + 0x29C);
-    s32 caught = 0;
-
-    if (*(u8*)(ctl + 0x270) != 0 && *(s32*)(chunk + 0x264) == 1) {
-        // Bucket is active and the chunk is in the aiming state: caught if the landing spot is
-        // within the combined radii and there is time left.
-        f32 ddx = *(f32*)(bucket + 0x14) - hx;
-        f32 ddy = *(f32*)(bucket + 0x18) - hy;
-        f32 dist = SqrtGuard(ddx * ddx + ddy * ddy);
-        if (dist < *(f32*)(bucket + 0x3C) + *(f32*)(own + 0x3C)
-            && flightTime < *(f32*)(ctl + 0x26C) - *(f32*)(ctl + 0x268)) {
-            caught = 1;
-            hz = *(f32*)(bucket + 0x1C);
-        }
-    } else if (*(u8*)(ctl + 0x284) != 0 && flightTime < *(f32*)(ctl + 0x26C) - *(f32*)(ctl + 0x268)) {
-        // Secondary catch: ray against a 0.5-radius circle around the bucket; if it hits, shrink the
-        // landing circle by the distance from the lab object (ctl+4) to the bucket and aim again.
-        f32 bx = *(f32*)(bucket + 0x14);
-        f32 by = *(f32*)(bucket + 0x18);
-        f32 ux, uy;
-        if (RayCircleHit(px, py, dx, dy, bx, by, 0.25f, &ux, &uy)) {
-            u8* o = *(u8**)(ctl + 0x4);
-            f32 ex = *(f32*)(o + 0x0) - bx;
-            f32 ey = *(f32*)(o + 0x4) - by;
-            f32 ez = *(f32*)(o + 0x8) - 0.0f;
-            f32 r = SqrtGuard(ez * ez + (ex * ex + ey * ey));
-            f32 r2 = radius - r;
-            f32 h2x = 0.0f;   // uninitialized in the original when the ray misses
-            f32 h2y = 0.0f;
-            RayCircleHit(px, py, dx, dy, cx, cy, r2 * r2, &h2x, &h2y);
-            f32 fx = *(f32*)(bucket + 0x14) - h2x;
-            f32 fy = *(f32*)(bucket + 0x18) - h2y;
-            f32 dist = SqrtGuard(fx * fx + fy * fy);
-            if (dist < *(f32*)(bucket + 0x3C) + *(f32*)(own + 0x3C)) {
-                caught = 1;
-                hx = h2x;
-                hy = h2y;
-                hz = *(f32*)(bucket + 0x1C);
-            }
-        }
-    } else if (*(s32*)(chunk + 0x264) != 1) {
-        hz = *(f32*)(bucket + 0x1C);
-    }
-
-    // Second catch object (mgr+0x2A0): only when the bucket did not catch it.
-    u8* ctl2 = *(u8**)(mgr + 0x2A0);
-    if (*(u8*)(ctl2 + 0x270) != 0 && caught == 0) {
-        u8* o = (u8*)fn_801B18E4(*(u8**)(ctl2 + 0x8C));
-        f32 ddx = *(f32*)(o + 0x14) - hx;
-        f32 ddy = *(f32*)(o + 0x18) - hy;
-        f32 dist = SqrtGuard(ddx * ddx + ddy * ddy);
-        if (dist < *(f32*)(o + 0x3C) + *(f32*)(own + 0x3C)) {
-            hz = *(f32*)(o + 0x1C);
-        }
-    }
-
-    *(f32*)(chunk + 0x28C) = hx;
-    *(f32*)(chunk + 0x290) = hy;
-    *(f32*)(chunk + 0x294) = hz;
-    fn_80081F04(chunk);
-    *(s32*)(*(u8**)(mgr + 0x1F4) + 0x268) = -1;
 }
 
 }  // extern "C"

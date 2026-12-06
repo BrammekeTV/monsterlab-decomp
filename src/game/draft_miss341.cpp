@@ -182,13 +182,6 @@ void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
     }
 }
 
-// 0x8007FD98
-void fn_8007FD98(u8* arg0, u8* arg1) {
-    *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x24) + *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) + *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x2C) + *(f32*)(arg1 + 0x8);
-}
-
 // 0x800925C0
 void fn_800925C0(u8* arg0, u8* arg1, u32 color, s32 flags) {
     if (*(s32*)(arg0 + 0x8) == 2) {

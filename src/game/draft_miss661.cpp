@@ -16,15 +16,13 @@ void Print(const char* s);                                           // 0x801DB4
 void CatchMinigame_UpdateBase(void* g, f32 dt);                      // 0x800224C4
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);         // 0x80209E70
-u32  RandomU32(void);                                                // 0x80143460
+
 void* ScreenSetFindElement(void* set, u32 hash);                     // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                                 // 0x8018D1E4
 void StickRead(s32 channel, f32* x, f32* y);                         // 0x80147704
 u32  StringHash(const char* s);                                      // 0x801EB704
 int  SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EF8
-s32  __cvt_fp2signed(s32 v);                                         // 0x80332ED0 (integer abs)
-f32  cosf(f32 x);                                                    // 0x8033EC98 (MSL)
-f32  sinf(f32 x);                                                    // 0x8033F0A4 (MSL)
+
 void* memset(void* p, int c, unsigned long n);
 
 void Challenge_PlayStartVoice(void);                                              // 0x80021ECC
@@ -66,18 +64,6 @@ extern s32 lbl_805F8480;              // 0x805F8480
 extern f32 lbl_805F8484;              // 0x805F8484
 extern s32 lbl_805F8488;              // 0x805F8488
 
-extern f32 lbl_805FC990;              // 0x805FC990 (0.0f)
-extern f32 lbl_805FC9C4;              // 0x805FC9C4 (2.3283064e-10f, 1 / 2^32)
-extern f32 lbl_805FC9C8;              // 0x805FC9C8 (-45.0f)
-extern f32 lbl_805FC9CC;              // 0x805FC9CC (90.0f)
-extern f32 lbl_805FC9D0;              // 0x805FC9D0 (65.0f)
-extern f32 lbl_805FC9D4;              // 0x805FC9D4 (20.0f)
-extern f32 lbl_805FC9D8;              // 0x805FC9D8 (0.08726646f)
-extern f32 lbl_805FC9DC;              // 0x805FC9DC (-1.0f)
-extern f32 lbl_805FC9E0;              // 0x805FC9E0 (0.017453292f)
-extern f32 lbl_805FC9E4;              // 0x805FC9E4 (0.7f)
-extern f32 lbl_805FC9E8;              // 0x805FC9E8 (640.0f)
-extern f32 lbl_805FC9EC;              // 0x805FC9EC (480.0f)
 extern f32 lbl_805FCA38;              // 0x805FCA38 (0.0f)
 extern f32 lbl_805FCA44;              // 0x805FCA44 (0.25f)
 extern f64 lbl_805FCA48;              // 0x805FCA48 (0.5)
@@ -122,81 +108,6 @@ static void EnsureVoiceSfx(void) {
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
-}
-
-// Applies one rotation step to the element at +0x18C of a wobble slot: the z rotation (+0x98)
-// changes by +/-0.0872665 (5 degrees) depending on the sign of the slot's step at +0x198; x/y get +0.
-static void WobbleStep(u8* p) {
-    s32 step = *(s32*)(p + 0x198);
-    f32 d = lbl_805FC9D8;
-    if (step < 0) {
-        d = d * lbl_805FC9DC;
-    } else if (step == 0) {
-        d = lbl_805FC990;
-    }
-    u8* el = *(u8**)(p + 0x18C);
-    f32 x = *(f32*)(el + 0x90) + lbl_805FC990;
-    f32 z = *(f32*)(el + 0x98);
-    f32 y = *(f32*)(el + 0x94) + lbl_805FC990;
-    f32 r = z + d;
-    *(f32*)(el + 0x90) = x;
-    *(f32*)(el + 0x94) = y;
-    *(f32*)(el + 0x98) = r;
-    el = *(u8**)(p + 0x18C);
-    (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
-}
-
-// 0x800267FC
-// Per-frame update of the four wobbling elements (slots of 0x14 bytes from +0x190): a slot with
-// no timer picks a new random angle step and duration; while steps remain it rotates the element
-// by 5 degrees per step; afterwards it drifts the element on a circle (0.7 radius), clamped to the
-// 640x480 screen. Then runs the base update and the object's virtual update (slot 0x6C).
-void SkullPuzzle_Update(u8* arg0, f32 farg0) {
-    u8* p = arg0;
-    for (s32 i = 0; i < 4; i++, p += 0x14) {
-        if (*(s32*)(p + 0x190) == 0) {
-            s32 n = (s32)(lbl_805FC9C8 + lbl_805FC9CC * (lbl_805FC9C4 * (f32)RandomU32()));
-            s32 step = (n / 5) * 5;
-            s32 count = __cvt_fp2signed(step) / 5;
-            s32 c = 1;
-            if (count > 1) c = count;
-            *(s32*)(p + 0x19C) = c;
-            *(s32*)(p + 0x198) = step;
-            *(s32*)(p + 0x190) = (s32)(lbl_805FC9D0 + lbl_805FC9D4 * (lbl_805FC9C4 * (f32)RandomU32()));
-            *(s32*)(p + 0x194) = *(s32*)(p + 0x194) + step;
-            WobbleStep(p);
-            *(s32*)(p + 0x19C) = *(s32*)(p + 0x19C) - 1;
-        } else if (*(s32*)(p + 0x19C) > 0) {
-            WobbleStep(p);
-            *(s32*)(p + 0x19C) = *(s32*)(p + 0x19C) - 1;
-        } else {
-            f32 ang = lbl_805FC9E0 * (f32)*(s32*)(p + 0x194);
-            f32 dy = lbl_805FC9E4 * sinf(ang);
-            f32 dx = lbl_805FC9E4 * cosf(ang);
-            u8* el = *(u8**)(p + 0x18C);
-            f32 x = *(f32*)(el + 0x68) + dx;
-            f32 y = *(f32*)(el + 0x6C) + dy;
-            f32 z = *(f32*)(el + 0x70) + lbl_805FC990;
-            if (x > lbl_805FC9E8) {
-                x = lbl_805FC9E8;
-            } else if (x < lbl_805FC990) {
-                x = lbl_805FC990;
-            }
-            if (y > lbl_805FC9EC) {
-                y = lbl_805FC9EC;
-            } else if (y < lbl_805FC990) {
-                y = lbl_805FC990;
-            }
-            *(f32*)(el + 0x68) = x;
-            *(f32*)(el + 0x6C) = y;
-            *(f32*)(el + 0x70) = z;
-            el = *(u8**)(p + 0x18C);
-            (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
-            *(s32*)(p + 0x190) = *(s32*)(p + 0x190) - 1;
-        }
-    }
-    CatchMinigame_UpdateBase(arg0, farg0);
-    (*(ObjFn*)(*(u8**)(arg0 + 0x4) + 0x6C))(arg0);
 }
 
 // 0x80028340

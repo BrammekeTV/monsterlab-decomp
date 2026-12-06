@@ -9,17 +9,16 @@
 #include "game/part.h"
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-struct PathFollower;
 
 extern "C" {
 #include "game/script_callbacks.h"
 
 void   BufferFree(void* p);                                          // 0x801D4980
 void   MonsterBuildPreset(u8* m, s32 preset);                        // 0x8021E4B0
-s32    PathGetNodeId(PathFollower* p);                               // 0x800D56F8
+
 void   ScopedLockCtor(ScopedLock* l);                                // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                     // 0x801F53B0
-void   SessionDisableFor(void* session, s32 id, f32 time);           // 0x80012820
+
 int    SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EFC
 void   WaypointParamsInit(void* params, int a);                      // 0x801ED314
 s32    WorldGetPhase(void* world);                                   // 0x800D83A8
@@ -27,9 +26,7 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F4
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
 void   PartDestroy(PartInstance* p, s32 del);                        // 0x8021D374
 void   operator_delete(void* p);                                     // 0x801D426C
-u8*    fn_80021750(void);                                            // 0x80021750
-s32    fn_800217A8(u8* challenge);                                   // 0x800217A8
-void   ChallengeEnd(void);                                            // 0x80021BE4
+
 void   LimbRelease(u8* p);                                           // 0x8003DCE0
 void   CharacterSetLimb(u8* p, s32 idx, void* elem);                      // 0x8004C718
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);         // 0x8004D2C8
@@ -322,23 +319,6 @@ void* DefectGetTexture(s32 arg0) {
         tex = TextureLoadShared(sp28);
     }
     return tex;
-}
-
-// 0x800EFC0C
-// Script callback: when the current challenge object has flag 0x2000 and the minigame state is not
-// 8, disables its path node's session for 65 seconds. Always finishes with ChallengeEnd.
-void DeinitChallenge(void) {
-    u8* obj = *(u8**)(gGame + 0xD614);
-    if (obj != NULL && (*(s32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x2000)) {
-        // The challenge object comes back in r3 and goes straight into the state getter.
-        if (fn_800217A8(fn_80021750()) != 8) {
-            u8* path = *(u8**)(obj + 0xA00);
-            if (path != NULL) {
-                SessionDisableFor(gGame + 0x5C8, PathGetNodeId((PathFollower*)path), 65.0f);
-            }
-        }
-    }
-    ChallengeEnd();
 }
 
 // 0x8010C818

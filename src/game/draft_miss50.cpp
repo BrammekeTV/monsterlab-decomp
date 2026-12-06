@@ -71,8 +71,7 @@ u8*   fn_8015EC9C(u8* tbl, f32 a, f32 b);               // 0x8015EC9C
 void  fn_8020B024(f32 v);                               // 0x8020B024
 void  fn_8020B078(f32 v);                               // 0x8020B078
 void  fn_8020B160(f32 v);                               // 0x8020B160
-u32   fn_8020A9A8(s32 handle);                          // 0x8020A9A8
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
+
 u32   RandomU32(void);                                  // 0x80143460
 BOOL  MonsterHasPart(u8* m, const PartInstance* p);
 u8    fn_8021EE94(u8* p);                               // 0x8021EE94
@@ -103,7 +102,7 @@ extern u8 lbl_8047C640[];           // 0x8047C640
 extern u8 lbl_803C2A20[];           // 0x803C2A20
 extern u8 lbl_8040D500[];           // 0x8040D500
 extern u8 lbl_805FB8A8[];           // 0x805FB8A8
-extern u8 lbl_80355940[];           // 0x80355940 (4 sound handles)
+
 extern u8* lbl_805FB134;            // 0x805FB134 (experiment object)
 extern u8* lbl_805FAF78;            // 0x805FAF78
 void* InputStageAnalog_Init(void* a0);                            // 0x80020590
@@ -642,72 +641,6 @@ s32 fn_8001D104(u8* g) {
         if (mon != NULL && MonsterHasPart(mon, (const PartInstance*)part)) return 1;
     }
     return fn_8021EE94(part) == 0;
-}
-
-// 0x80023044
-// Occasional ambient sound for the experiment object: when it is active (lbl_805FB134 with tag 0)
-// and its value at +0x6C is at least 2.0 and none of the four handles at lbl_80355940 is
-// still playing, there is a 67 percent chance to start a sound into handle slot 3.
-void Challenge_PlayChatter3(void) {
-    u8* obj = lbl_805FB134;
-    if (obj != NULL && *(s32*)obj != 0) obj = NULL;
-    f32 v = obj != NULL ? *(f32*)(obj + 0x6C) : 0.0f;
-    s32 idle;
-    if (v < 2.0f) {
-        idle = 0;
-    } else {
-        idle = 1;
-        for (s32 k = 0; k < 4; k++) {
-            if (fn_8020A9A8(*(s32*)(lbl_80355940 + k * 4)) != 0) {
-                idle = 0;
-                break;
-            }
-        }
-    }
-    if (idle) {
-        u32 r = RandomU32();
-        if ((f32)(s32)(r % 100 + 1) < 67.0f) {
-            *(s32*)(lbl_80355940 + 0xC) = PlaySound(0xFF3FB78Eu, 0, 0, 0, 0, 0);
-        }
-    }
-}
-
-// 0x8002FE14
-// Counts a result (kind 2/3/4: counters +0xF64/+0xF68/+0xF6C, total +0xF60), plays its sound
-// and calls virtual slot 0x60, then updates the progress bar element (+0x280) and the
-// remaining-count text (+0x278): bar value = min(total / 10 * max, max) where max is at +0xF48.
-void fn_8002FE14(u8* obj, s32 kind) {
-    typedef void (*Fn)(u8*);
-    switch (kind) {
-    case 2:
-        *(s32*)(obj + 0xF64) = *(s32*)(obj + 0xF64) + 1;
-        *(s32*)(obj + 0xF60) = *(s32*)(obj + 0xF60) + 1;
-        PlaySound(0x37C87E25u, 0, 0, 0, 0, 0);
-        (*(Fn*)(*(u8**)(obj + 0x4) + 0x60))(obj);
-        break;
-    case 3:
-        *(s32*)(obj + 0xF68) = *(s32*)(obj + 0xF68) + 1;
-        *(s32*)(obj + 0xF60) = *(s32*)(obj + 0xF60) + 1;
-        PlaySound(0x7D7672C9u, 0, 0, 0, 0, 0);
-        (*(Fn*)(*(u8**)(obj + 0x4) + 0x60))(obj);
-        break;
-    case 4:
-        *(s32*)(obj + 0xF6C) = *(s32*)(obj + 0xF6C) + 1;
-        *(s32*)(obj + 0xF60) = *(s32*)(obj + 0xF60) + 1;
-        PlaySound(0x9FC3AA91u, 0, 0, 0, 0, 0);
-        (*(Fn*)(*(u8**)(obj + 0x4) + 0x60))(obj);
-        break;
-    default:
-        break;
-    }
-    f32 max = *(f32*)(obj + 0xF48);
-    f32 val = max * ((f32)*(s32*)(obj + 0xF60) / 10.0f);
-    if (!(val < max)) val = max;
-    u8* bar = *(u8**)(obj + 0x280);
-    *(f32*)(bar + 0x74) = val;
-    typedef void (*BarFn)(u8*, s32);
-    (*(BarFn*)(*(u8**)(bar + 0x138) + 0x2C))(bar, 0x1A);
-    UIText_SetString_Int(**(u32**)(obj + 0x278), 10 - *(s32*)(obj + 0xF60));
 }
 
 // 0x80039440

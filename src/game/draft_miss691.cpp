@@ -8,14 +8,9 @@ static void CallSub138Slot2C(u8* obj, s32 arg) {
     ((void (*)(u8*, s32))(*(void**)(sub + 0x2C)))(obj, arg);
 }
 
-extern "C++" void* gScreenSets;   // 0x805FB654 (defined in a C++ file)
-
 extern "C" {
 void     operator_delete(void* p);
-void     fn_800222F0(void);
-void*    ScreenSetsCurrent(void* sets);                                 // 0x8018D1E4
-void*    ScreenSetFindElement(void* set, u32 hash);                     // 0x80198F18
-u32      StringHash(const char* s);                                     // 0x801EB704
+
 s32      UISetTexture(void* el, BOOL tex);                              // 0x801A11FC
 u32      RandomU32(void);                                               // 0x80143460
 void     __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
@@ -48,14 +43,7 @@ s32      fn_8008C1BC(u8* cam, s32 x, s32 y);
 
 extern u8  lbl_803579D8[];   // 0x803579D8 (address stored into the object)
 extern void* lbl_805FAFE0;   // 0x805FAFE0
-extern u8  lbl_805FCA28;     // 0x805FCA28 (6-byte key string)
-extern u8  lbl_805FCA29;     // 0x805FCA29
-extern u8  lbl_805FCA2A;     // 0x805FCA2A
-extern u8  lbl_805FCA2B;     // 0x805FCA2B
-extern u8  lbl_805FCA2C;     // 0x805FCA2C
-extern u8  lbl_805FCA2D;     // 0x805FCA2D
-extern f32 lbl_805FC990;     // 0x805FC990 (0.0f)
-extern f32 lbl_805FCA30;     // 0x805FCA30 (0.1f)
+
 extern f32 lbl_805FCBB0;     // 0x805FCBB0 (0.0f)
 extern f32 lbl_805FCBC8;     // 0x805FCBC8 (-0.0001f)
 extern f32 lbl_805FCBCC;     // 0x805FCBCC (0.0001f)
@@ -69,42 +57,6 @@ extern f32 lbl_805FD928;     // 0x805FD928 (0.0f)
 }
 
 extern "C" {
-
-// 0x80027A68
-// Resets the 8 slots at +0xB0 (virtual call with 2), then looks up the 4 named screen
-// elements and resets the 4 entries of 0x14 bytes each.
-void SkullPuzzle_ResetPieces(u8* arg0) {
-    s32 n;
-    s32 off;
-    fn_800222F0();
-    for (n = 0, off = 0; n < 8; n++, off += 0x48) {
-        u8* e = *(u8**)(*(u8**)(arg0 + 0xB0) + off);
-        if (e != NULL) {
-            CallSub138Slot2C(e, 2);
-        }
-    }
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    u8 key[6];
-    key[0] = lbl_805FCA28;
-    key[1] = lbl_805FCA29;
-    key[2] = lbl_805FCA2A;
-    key[3] = lbl_805FCA2B;
-    key[4] = lbl_805FCA2C;
-    key[5] = lbl_805FCA2D;
-    for (s32 i = 0; i < 4; i++) {
-        u8* base = arg0 + i * 0x14;
-        key[4] = (u8)(i + 0x30);
-        u8* el = (u8*)ScreenSetFindElement(set, StringHash((const char*)key));
-        if (el != NULL) {
-            *(u8**)(base + 0x18C) = el;
-            *(f32*)(el + 0x158) = lbl_805FC990;
-            *(f32*)(el + 0x154) = lbl_805FCA30;
-            CallSub138Slot2C(el, 2);
-        }
-        *(s32*)(base + 0x190) = 0;
-        *(s32*)(base + 0x194) = -0x5A;
-    }
-}
 
 // 0x8002D6E4
 // Picks one of four slots from the signed value at +0x2EC (mode at +0x2E8) and

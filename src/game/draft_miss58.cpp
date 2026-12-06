@@ -60,8 +60,6 @@ void  fn_800E6A84(s32 arg0);                                        // 0x800E6A8
 // PROTOS-END
 }
 
-extern s32 gScreenHeight;         // 0x805F938C
-extern s32 gScreenWidth;          // 0x805F9388
 extern "C++" void* gScreenSets;   // 0x805FB654
 
 extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
@@ -97,95 +95,6 @@ static inline s32 PuzzlePieceAligned(u8* piece) {
 }
 
 extern "C" {
-
-// 0x80025DB4
-// Picks the unplaced piece whose slot is near the cursor; returns whether a piece is held.
-s32 PuzzleSelectPiece(void) {
-    u8* g = (u8*)lbl_805FAFB8;
-    f32 hw = 0.5f * (f32)gScreenWidth;
-    f32 hh = 0.5f * (f32)gScreenHeight;
-    f32 kx = *(f32*)(g + 0x17c) * *(f32*)(g + 0x15c);
-    f32 ky = *(f32*)(g + 0x180) * *(f32*)(g + 0x160);
-    f32 cx = hw + hw * kx;
-    f32 cy = hh + hh * ky;
-    for (s32 i = 0; i < 8; i++) {
-        u8* piece = *(u8**)((u8*)lbl_805FAFB8 + 0xb0) + i * 0x48;
-        f32 dx = -10.0f + (*(f32*)(piece + 0x1c) - cx);
-        f32 dy = -10.0f + (*(f32*)(piece + 0x20) - cy);
-        if (2500.0f >= dx * dx + dy * dy) {
-            if (PuzzlePieceAligned(piece) == 0) {
-                u8* p = (u8*)lbl_805FAFB8;
-                *(s32*)(p + 0x98) = i;
-                p = (u8*)lbl_805FAFB8;
-                *(f32*)(p + 0x9c) = 0.0f;
-                *(f32*)(p + 0xa0) = 0.0f;
-                *(f32*)(p + 0xa4) = 0.0f;
-                p = (u8*)lbl_805FAFB8;
-                *(f32*)(p + 0xa8) = *(f32*)(p + 0x168) - *(f32*)(*(u8**)(*(u8**)(p + 0xb0) + i * 0x48) + 0x98);
-                p = (u8*)lbl_805FAFB8;
-                u8* sel = *(u8**)(p + 0xb0) + *(s32*)(p + 0x98) * 0x48;
-                f32 f2 = *(f32*)(sel + 0x10);
-                f32 f1 = *(f32*)(sel + 0x14);
-                f32 f0 = *(f32*)(sel + 0x18);
-                u8* obj = *(u8**)sel;
-                *(f32*)(obj + 0x74) = f2;
-                *(f32*)(obj + 0x78) = f1;
-                *(f32*)(obj + 0x7c) = f0;
-            }
-        }
-    }
-    return *(s32*)((u8*)lbl_805FAFB8 + 0x98) >= 0;
-}
-
-// 0x8002605C
-// Moves the cursor object to the screen position of the cursor and refreshes it.
-void PuzzleRepositionCursor(void) {
-    u8* g = (u8*)lbl_805FAFB8;
-    f32 hh = 0.5f * (f32)gScreenHeight;
-    f32 hw = 0.5f * (f32)gScreenWidth;
-    f32 kx = *(f32*)(g + 0x17c) * *(f32*)(g + 0x15c);
-    f32 ky = *(f32*)(g + 0x180) * *(f32*)(g + 0x160);
-    f32 cy = hh + hh * ky;
-    f32 cx = hw + hw * kx;
-    f32 ang = *(f32*)(g + 0x168);
-    u8* cur = *(u8**)(g + 0xb4);
-    *(f32*)(cur + 0x68) = cx;
-    *(f32*)(cur + 0x6c) = cy;
-    g = (u8*)lbl_805FAFB8;
-    if (*(s32*)(g + 0x98) > -1) {
-        *(f32*)(*(u8**)(g + 0xb4) + 0x98) = ang;
-    }
-    cur = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
-    CallSlot2C(cur, 0x1a);
-}
-
-// 0x80026194
-// Drags the held piece to the cursor (minus grab offset) and wraps its angle to [-pi, pi].
-void PuzzleMovePiece(void) {
-    u8* g = (u8*)lbl_805FAFB8;
-    f32 hh = 0.5f * (f32)gScreenHeight;
-    f32 hw = 0.5f * (f32)gScreenWidth;
-    f32 kx = *(f32*)(g + 0x17c) * *(f32*)(g + 0x15c);
-    f32 ky = *(f32*)(g + 0x180) * *(f32*)(g + 0x160);
-    f32 offX = *(f32*)(g + 0x9c);
-    f32 offY = *(f32*)(g + 0xa0);
-    f32 cy = hh + hh * ky;
-    f32 cx = hw + hw * kx;
-    f32 px = cx - offX;
-    f32 py = cy - offY;
-    f32 pz = 15.0f;
-    f32 ang = *(f32*)(g + 0x168) - *(f32*)(g + 0xa8);
-    while (ang > 3.1415927f) ang -= 6.2831855f;
-    while (ang < -3.1415927f) ang += 6.2831855f;
-    g = (u8*)lbl_805FAFB8;
-    u8* pieces = *(u8**)(g + 0xb0);
-    s32 off = *(s32*)(g + 0x98) * 0x48;
-    *(f32*)(*(u8**)(pieces + off) + 0x68) = px;
-    *(f32*)(*(u8**)(pieces + off) + 0x6c) = py;
-    *(f32*)(*(u8**)(pieces + off) + 0x70) = pz;
-    *(f32*)(*(u8**)(pieces + off) + 0x98) = ang;
-    CallSlot2C(*(u8**)(pieces + off), 0x18);
-}
 
 // 0x80026378
 // Drops the held piece: snaps it into place if aligned (returns 2 when all pieces are placed, else 1),

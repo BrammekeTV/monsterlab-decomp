@@ -10,9 +10,6 @@ extern "C++" void* gScreenSets;          // 0x805FB654
 
 extern "C" {
 
-s32      fn_80074D48(void);                                              // 0x80074D48 (current minigame object, may be 0)
-s32      fn_80075298(u8* p);                                             // 0x80075298
-void     fn_800752F4(u8* p);                                             // 0x800752F4
 void*    ScreenSetsCurrent(void* sets);                                  // 0x8018D1E4
 
 void*    ScreenSetFindElement(void* set, u32 hash);                      // 0x80198F18
@@ -99,29 +96,6 @@ s32 IsValidName(void) {
 s32 IsEntityOfType(void* a0, u32 a1) {
     u32 n = a1 & 63;   // slw takes six bits of the shift amount; 32..63 give 0
     return n < 32 && (*(u32*)(*(u8**)((u8*)a0 + 0x4) + 0x1C) & (1U << n)) != 0;
-}
-
-// 0x800EFDBC
-// Asks the current minigame whether it can exit; without a minigame the answer is yes.
-s32 InstructionsCanExit(void) {
-    u8* obj;
-
-    if (fn_80074D48() != 0) {
-        obj = (u8*)(intptr_t)fn_80074D48();
-        return fn_80075298(obj);
-    }
-    return 1;
-}
-
-// 0x800EFDF4
-// Tells the current minigame it has been exited.
-void InstructionsExitted(void) {
-    u8* obj;
-
-    if (fn_80074D48() != 0) {
-        obj = (u8*)(intptr_t)fn_80074D48();
-        fn_800752F4(obj);
-    }
 }
 
 // 0x800EFEBC

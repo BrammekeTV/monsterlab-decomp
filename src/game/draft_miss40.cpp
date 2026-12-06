@@ -8,8 +8,7 @@ extern "C" {
 }
 
 extern "C" {
-// Callees (prototypes from their defining files or from the asm)
-void*  CharacterFind(s32 id);                                   // 0x800E876C
+
 void   CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);  // 0x8005B650
 void*  ChoiceDestroy(void* c, s32 del);                         // 0x8020F394
 void   ChoiceInit(u8* c);
@@ -123,12 +122,6 @@ void SendRematchDeclined(void) {
 void SendTimeIsUp(void) {
     fn_801F5714(1);
     EventPost(0x4A, NULL);
-}
-
-// 0x800F927C
-// Sets up the challenge projector on the character with id 0x1A01DC01 for the NIS.
-void SetChallengeProjectorsForNIS(void) {
-    SetupChallengeProjector(CharacterFind(0x1A01DC01), 0U, 0U);
 }
 
 // 0x8001CDB0

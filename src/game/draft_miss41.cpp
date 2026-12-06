@@ -13,15 +13,14 @@ extern "C" {
 
 // Callees and globals used by this file.
 s32       GetRegion(void);
-void      LabShowBattleResult(void* lab, const void* result);
-void      SaveRewardChallenge(u8* s, u32 challenge);
+
 Locator*  WorldFindLocator(void* world, u32 hash);
 s32       WorldGetPhase(void* world);
 BOOL      ZoneIsLoaded(void* world, s32 zone);
 u32       StringHash(const char* s);
 int       SysSprintf(char* buf, const char* fmt, ...);
 void*     TextureLoadShared(const char* name);
-void      fn_80219004(void* p, s32 v);
+
 void      fn_8020B024(f32 v);
 void      fn_8020B078(f32 v);
 void      fn_8020B160(f32 v);
@@ -31,9 +30,7 @@ void*     fn_801E9D18(void* p, u32 hash, s32 size);
 BOOL      fn_801E7460(u8* base, u16* id);
 s32       fn_801E9678(void* list, void* handle);
 void      fn_801EAE20(u8* p, f32 v);
-s32       fn_800D59D4(u8* a3);
-s32       fn_80022608(void);
-void      ChallengeRefreshRewardScreen(void);
+
 void      AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio);
 void      AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);
 void      fn_8012649C(void);
@@ -51,13 +48,13 @@ void      fn_80174A20(void);
 void      fn_8016B894(void);
 
 extern u8    gGame[];
-extern void* gLab;
+
 extern u8    gWorldState[];
 extern "C++" s32   gTextLanguage;
 extern u8    lbl_803C4298[];
-extern u8    lbl_805FAF9B;
+
 extern s32   lbl_805FB028;
-extern u8*   lbl_805FB134;
+
 extern void* lbl_805FB208[];
 extern u8*   lbl_805FB8D8;
 extern void* lbl_805FBBAC;
@@ -66,32 +63,6 @@ extern f32   lbl_805FD300;   // 0.0f
 
 static const u32 kHashNormal = 0xD17DAF62u;               // "normal"
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
-
-// 0x80022610
-// Records the final challenge score: shows the battle result, then, if the challenge flag is set
-// in the world and the save has a reward slot, stores the challenge id and runs the reward hook.
-void SetFinalChallengeScore(void) {
-    // The 0x14-byte battle result: +0 won, +4 and +0xC zero, +0x10 the score (never negative).
-    u8 result[0x14] = {0};
-    result[0] = lbl_805FAF9B;
-    if (lbl_805FB134 != NULL) {
-        s32 score = fn_80022608();                       // stw r3, 0x18(r1): result +0x10
-        *(s32*)(result + 0x10) = score < 0 ? 0 : score;  // bge, else stw r31 (0)
-    }
-    LabShowBattleResult(gLab, result);
-    if (result[0] != 0 && *(s32*)(*(u8**)gWorldState + 0x1E0) == 2) {
-        s32 flag = *(s32*)(*(u8**)(gGame + 0xD614) + 0xA00);
-        if (flag != 0) {
-            s32 mode = *(s32*)((u8*)gLab + 0x4C);
-            if (mode != 1 && mode != 5) {
-                // fn_800D59D4 receives the leftover r3 (the flag value loaded above).
-                fn_80219004(gLab, fn_800D59D4((u8*)(intptr_t)flag));
-            }
-            SaveRewardChallenge(lbl_805FBBE0, (u32)*(s32*)((u8*)gLab + 0x4C));
-            ChallengeRefreshRewardScreen();
-        }
-    }
-}
 
 // 0x800F6068
 // Points the camera at the locator pair (from hash a0, to hash a1) and sets its zoom a2.

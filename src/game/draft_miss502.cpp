@@ -12,7 +12,7 @@ void fn_8032F358(void* obj, void* cb);                            // 0x8032F358
 u8*  AnimSetGetClip(void* set, s32 index);                        // 0x801AC164
 s32  fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void fn_80070FD8(u8* obj);                                        // 0x80070FD8
-ScriptValue SetPropState(u8* prop, u32 state, s32 a2);            // include/game/script_callbacks.h:1302
+
 u8*  GameEntity_Delete(u8* p, s32 del);                                 // 0x80062CE0 (base dtor)
 void fn_8009C4EC(u8* p);                                // 0x8009C4EC
 u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
@@ -29,7 +29,7 @@ extern u8 lbl_80357C60[];          // 0x80357C60 (vtable)
 extern u8 lbl_8035B8F0[];          // 0x8035B8F0 (vtable)
 extern u8 lbl_803821D0[];          // 0x803821D0 (vtable)
 extern u8 lbl_8047C760[];          // 0x8047C760 (effect manager)
-extern u8 lbl_80347D88[];          // 0x80347D88 (prop state table)
+
 extern const char lbl_80382314[];  // 0x80382314 (debug string)
 
 extern f32 lbl_805FD5F0;           // 0x805FD5F0
@@ -163,21 +163,6 @@ void fn_8006FC88(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x78) = *(f32*)(arg0 + 0x78) + lbl_805FD5F0;
     fn_80070FD8(arg0);
     *(f32*)(arg0 + 0x88) = *(f32*)(arg0 + 0x88) + farg0;
-}
-
-// 0x80084F14
-// Decreases the timer at +0xC by farg0; if the linked prop's state is not already 3, sets it to 3,
-// applies the prop state from the table, flags bit 0x400000 and copies the value at +0x10.
-void fn_80084F14(u8* arg0, f32 farg0) {
-    *(f32*)(arg0 + 0xC) = *(f32*)(arg0 + 0xC) - farg0;
-    u8* obj = *(u8**)(arg0 + 0x4);
-    u8* temp_r31 = *(u8**)(*(u8**)(obj + 0x1F4) + 0x264);
-    if ((temp_r31 != NULL) && (*(s32*)(temp_r31 + 0x264) != 3)) {
-        *(s32*)(temp_r31 + 0x264) = 3;
-        SetPropState(temp_r31, *(u32*)(lbl_80347D88 + 0xC), 0);
-        *(s32*)(temp_r31 + 0x15C) = *(s32*)(temp_r31 + 0x15C) | 0x400000;
-        *(s32*)(temp_r31 + 0x26C) = *(s32*)(arg0 + 0x10);
-    }
 }
 
 // 0x8008B7C0

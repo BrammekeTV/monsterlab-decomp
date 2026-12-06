@@ -5,7 +5,6 @@
 // the Win32 build. The int cells keep their lbl_ names: nothing in the code that touches them names them yet.
 #include "types.h"
 
-extern s32 lbl_805FAF90;
 extern u8* lbl_805FB010;
 extern s32 lbl_805FB0D8;
 extern u8 lbl_805FB128[];
@@ -18,7 +17,6 @@ extern u8* lbl_805FB800;
 extern s32 lbl_805FB9EC;
 extern f32 lbl_805FD300;
 extern f32 lbl_805FD304;
-extern f32 lbl_805FD800;
 
 extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
@@ -26,18 +24,6 @@ extern f32 lbl_805FFD54;
 
 // 0x800531E4
 extern "C" void QuatCopy(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x0) = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-    *(f32*)(dst + 0xC) = v3;
-}
-
-// 0x80082A50
-extern "C" void fn_80082A50(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -82,18 +68,6 @@ extern "C" void fn_801D0058(u8* dst, u8* src) {
     *(f32*)(dst + 0x4) = v1;
     *(f32*)(dst + 0x8) = v2;
     *(f32*)(dst + 0xC) = v3;
-}
-
-// 0x80082F44
-extern "C" void fn_80082F44(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x30) = v0;
-    *(f32*)(dst + 0x34) = v1;
-    *(f32*)(dst + 0x38) = v2;
-    *(f32*)(dst + 0x3C) = v3;
 }
 
 // 0x801D0200
@@ -196,16 +170,6 @@ extern "C" void fn_800645AC(u8* dst, u8* src) {
     *(f32*)(dst + 0x28) = v2;
 }
 
-// 0x80082F20
-extern "C" void View_80082F20(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    *(f32*)(dst + 0x0) = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-}
-
 // 0x800CA900
 extern "C" void fn_800CA900(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
@@ -284,23 +248,6 @@ extern "C" void fn_80053208(u8* dst) {
     *(f32*)(dst + 0x4) = v;
     *(f32*)dst = v;
     *(f32*)(dst + 0xC) = w;
-}
-
-// 0x80082BE0
-extern "C" void View_80082BE0(u8* dst, u8* src) {
-    f32 v0 = *(f32*)src;
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 w = lbl_805FD800;
-    *(f32*)dst = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-    *(f32*)(dst + 0xC) = w;
-}
-
-// 0x80082114
-extern "C" void fn_80082114(u8* a3) {
-    *(f32*)(a3 + 0x274) = lbl_805FD800;
 }
 
 // 0x800C8300
@@ -415,11 +362,6 @@ extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
     *(f32*)out = span;
     f32 scale = f1 * *(f32*)a3;
     *(f32*)out = span * (lbl_805FFD54 / scale);
-}
-
-// 0x80022608
-extern "C" s32 fn_80022608(void) {
-    return lbl_805FAF90;
 }
 
 // 0x8003E39C

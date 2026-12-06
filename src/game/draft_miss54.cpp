@@ -63,11 +63,7 @@ extern f32 lbl_8034748C[3];             // 0x8034748C
 struct ScopedLock { u8 pad[4]; };       // as in props.cpp
 void ScopedLockCtor(ScopedLock* l);     // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);   // 0x801F53B0
-ScriptValue SetPropState(u8* prop, u32 state, s32 a2);   // src/game/draft_miss2.cpp
-extern u8 lbl_80347D88[];               // 0x80347D88 (s32 table of prop states)
-u8* fn_80081A34(void);                   // 0x80081A34
-extern f32 lbl_803464E4[];              // 0x803464E4
-void* fn_801B50FC(u8* p);               // 0x801B50FC
+
 void fn_8008E5E0(u8* p, s32 a);            // 0x8008E5E0
 s32 fn_8008D234(u8* h, f32 a, f32 b);   // 0x8008D234
 s32 fn_8008D194(u8* h, u8* owner, f32 a, f32 b);   // 0x8008D194
@@ -590,89 +586,6 @@ void fn_8007E354(u8* arg0, u32 arg1) {
             EventSend(gEventMgr, *(u8**)(arg0 + 0x1F8 + i * 4), NULL, arg1, 0, 0, 1, 0);
         }
     }
-}
-
-// 0x8007F900
-// Picks a free prop slot (byte +0x268 == 0, the last one wins) among the +0x298 entries at
-// +0x1F8, else the entry with a matching key (0xB487463E) and the smallest +0x270 timer, and
-// starts it in state arg1 (state table lbl_80347D88). Returns the slot or NULL.
-u8* fn_8007F900(u8* arg0, s32 arg1) {
-    s32 count = *(s32*)(arg0 + 0x298);
-    u8* best = NULL;
-    for (s32 i = 0; i < count; i++) {
-        u8* e = *(u8**)(arg0 + 0x1F8 + i * 4);
-        if (*(u8*)(e + 0x268) == 0) best = e;
-    }
-    if (best == NULL) {
-        f32 minT = 1e10f;
-        for (s32 i = 0; i < count; i++) {
-            u8* e = *(u8**)(arg0 + 0x1F8 + i * 4);
-            u8* cursor = **(u8***)(e + 0xA4);
-            s32 idx = *(s32*)(cursor + 0x4);
-            u8* entry = idx > -1 ? **(u8***)cursor + idx * 0x30 : NULL;
-            u32 key = entry ? *(u32*)(entry + 0x4) : 0;
-            if (key == 0xB487463Eu) {
-                f32 t = *(f32*)(e + 0x270);
-                if (t < minT) {
-                    best = e;
-                    minT = t;
-                }
-            }
-        }
-    }
-    if (best != NULL) {
-        *(s32*)(best + 0x26C) = 1;
-        *(s32*)(best + 0x264) = arg1;
-        SetPropState(best, *(u32*)(lbl_80347D88 + arg1 * 4), 0);
-        *(u32*)(best + 0x15C) |= 0x400000;
-    }
-    return best;
-}
-
-// 0x80083930
-// Classifies the distance (in the XZ plane) from the reference object (fn_80081A34) to the
-// point arg1, scaled by the range at +0xB4 of the +0x264 object: 0 if within 0.05 of
-// lbl_803464E4[0], 2 if within 0.05 of lbl_803464E4[2], else 1.
-s32 fn_80083930(u8* arg0, f32* arg1) {
-    u8* ref = fn_80081A34();
-    f32 dx = arg1[0] - *(f32*)(ref + 0x8);
-    f32 dz = arg1[1] - *(f32*)(ref + 0xC);
-    f32 sq = 0.0f * 0.0f + (dx * dx + dz * dz);
-    f32 len = 0.0f;
-    if (!(sq <= 0.0f)) len = (f32)sqrt((f64)sq);   // original: frsqrte with two Newton steps
-    f32 r = len / *(f32*)(*(u8**)(arg0 + 0x264) + 0xB4);
-    if (fabsf(lbl_803464E4[0] - r) < 0.05) return 0;
-    if (fabsf(lbl_803464E4[2] - r) < 0.05) return 2;
-    return 1;
-}
-
-// 0x8008684C
-// Looks up the record with key 0x1DC9D499 in the table of arg1's vtable slot 0x10 result,
-// takes its vector (+0x24..+0x2C) and transforms it by arg1's 3x4 matrix (fn_801B50FC),
-// storing the result in arg0.
-void fn_8008684C(f32* arg0, u8* arg1) {
-    typedef u8** (*VGet)(u8*);
-    u8* tbl = *(*(VGet*)(*(u8**)arg1 + 0x10))(arg1);
-    s32 count = *(s32*)(tbl + 0x8);
-    s32 idx = -1;
-    for (s32 i = 0; i < count; i++) {
-        if (*(u32*)(*(u8**)(tbl + 0xC) + i * 8) == 0x1DC9D499u) {
-            idx = i;
-            break;
-        }
-    }
-    u8* e = *(u8**)(tbl + 0x4) + idx * 0x30;
-    arg0[0] = *(f32*)(e + 0x24);
-    arg0[1] = *(f32*)(e + 0x28);
-    arg0[2] = *(f32*)(e + 0x2C);
-    f32* m = (f32*)fn_801B50FC(arg1);
-    f32 x = arg0[0], y = arg0[1], z = arg0[2];
-    f32 ox = m[0x24 / 4] + ((m[0x18 / 4] * z) + ((m[0x0 / 4] * x) + (m[0xC / 4] * y)));
-    f32 oy = m[0x28 / 4] + ((m[0x1C / 4] * z) + ((m[0x4 / 4] * x) + (m[0x10 / 4] * y)));
-    f32 oz = m[0x2C / 4] + ((m[0x20 / 4] * z) + ((m[0x8 / 4] * x) + (m[0x14 / 4] * y)));
-    arg0[0] = ox;
-    arg0[1] = oy;
-    arg0[2] = oz;
 }
 
 // 0x8008BF04

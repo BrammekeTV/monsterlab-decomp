@@ -12,7 +12,6 @@ extern "C" {
 void     operator_delete(void* p);
 void     CatchMinigame_UpdateBase(void* g, f32 dt);     // 0x800224C4
 void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
-s32      RaySceneTest(void* ray);                       // 0x80070458
 
 void     Challenge_ResetHintTimer(u8* p);                            // 0x800223DC
 u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
@@ -23,9 +22,8 @@ void     fn_80088004(u8* p, f32 dt);                    // 0x80088004
 
 extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
 extern f32 lbl_805FCBB0;   // 0x805FCBB0 (float constant, update step)
-extern f32 lbl_805FD8CC;   // 0x805FD8CC (float constant, default value)
+
 extern f32 lbl_805FFA74;   // 0x805FFA74 (float constant, threshold)
-extern f32 lbl_803466E0[]; // 0x803466E0 (float table indexed by RaySceneTest)
 
 extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
 }
@@ -120,22 +118,6 @@ u8* fn_8006D250(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x80085C98
-// Chooses the object's range value at +0x26C: a table value picked by three RaySceneTest passes
-// when the flag at +0x270 is set, otherwise the default constant.
-void fn_80085C98(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
-    // Each pass feeds the previous result back in as the pointer argument.
-    idx = RaySceneTest((void*)(uintptr_t)idx);
-    idx = RaySceneTest((void*)(uintptr_t)idx);
-    f32 temp_f0 = lbl_803466E0[idx];
-    if (*(u8*)(arg0 + 0x270) != 0) {
-        *(f32*)(arg0 + 0x26C) = temp_f0;
-        return;
-    }
-    *(f32*)(arg0 + 0x26C) = lbl_805FD8CC;
 }
 
 }  // extern "C"

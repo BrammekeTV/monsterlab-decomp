@@ -9,9 +9,7 @@ extern "C++" void* gEventMgr;                // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;          // 0x805FB94C
 
 extern "C" {
-void  fn_800223D4(void);                                                        // 0x800223D4
-void  CatchMinigame_UpdateObjects(void* g, f32 dt);                             // 0x8002FFBC
-void  CatchMinigame_UpdateLane(void* g, void* lane, BOOL active, f32 dt);       // 0x8002EF4C
+
 void fn_800D9044(u8* p, f32 delta);                                                        // 0x800D9044
 void  fn_8008F7D4(u8* p);                                                       // 0x8008F7D4
 u8*   fn_801F94EC(u8* p, s32 del);                                              // 0x801F94EC
@@ -41,35 +39,12 @@ extern f32 lbl_80384460[4];                  // 0x80384460 (vec4 constant)
 extern f32 lbl_805FD0F8;                     // 0x805FD0F8 (0.0f)
 extern f32 lbl_805FD100;                     // 0x805FD100 (stick low threshold)
 extern f32 lbl_805FD104;                     // 0x805FD104 (stick high threshold)
-extern f32 lbl_805FD800;                     // 0x805FD800
+
 extern f32 lbl_805FE230;                     // 0x805FE230
 extern f32 lbl_805FE238;                     // 0x805FE238
 }
 
 extern "C" {
-
-// 0x8002F7EC
-void fn_8002F7EC(u8* arg0, f32 farg0) {
-    u8* obj;
-    u8* a;
-    u8* src;
-
-    fn_800223D4();
-    CatchMinigame_UpdateObjects(arg0, farg0);
-    CatchMinigame_UpdateLane(arg0, arg0 + 0x90, (BOOL) * (u8*)(arg0 + 0xF74), farg0);
-    CatchMinigame_UpdateLane(arg0, arg0 + 0xC8, *(u8*)(arg0 + 0xF74) == 0, farg0);
-    obj = *(u8**)(arg0 + 0x294);
-    if (obj != NULL) {
-        a = *(u8**)(arg0 + 0xF0C);
-        if (a != NULL) {
-            src = *(u8**)(a + 0x4);
-            *(f32*)(obj + 0x68) = *(f32*)(src + 0x68);
-            *(f32*)(obj + 0x6C) = *(f32*)(src + 0x6C);
-            // Virtual-style call: fn = *(*(obj + 0x138) + 0x2C), args (obj, 0x1A, src).
-            ((void (*)(u8*, s32, u8*))(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A, src);
-        }
-    }
-}
 
 // 0x8007A1D0
 // Transforms the point at +0x24 (plus a scaled offset from a table entry) into the output vec3 at +0x4.
@@ -330,20 +305,6 @@ void* fn_80076FCC(u8* arg0, s32 arg1) {
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;
-}
-
-// 0x800822A8
-// Resets arg0's timers (+0x274, +0x2B8), sets +0x270 from the world global, and copies
-// the fifteen floats at +0x278..+0x2B0 from arg1.
-void fn_800822A8(u8* arg0, u8* arg1) {
-    s32 off;
-
-    *(f32*)(arg0 + 0x274) = lbl_805FD800;
-    *(f32*)(arg0 + 0x270) = *(f32*)(gWorldState + 0x8);
-    *(s32*)(arg0 + 0x2B8) = 0;
-    for (off = 0x278; off <= 0x2B0; off += 4) {
-        *(f32*)(arg0 + off) = *(f32*)(arg1 + off);
-    }
 }
 
 }  // extern "C"

@@ -2,13 +2,6 @@
 #include "types.h"
 #include <math.h>
 
-extern "C++" void* gScreenSets;     // 0x805FB654
-extern void* lbl_805FAFB8;          // 0x805FAFB8 (puzzle object: +0xB8/+0xB9 mirror flags, +0xB4 cursor)
-extern s32   lbl_805FAFBC;          // 0x805FAFBC
-extern s32   lbl_805FAFA4;          // 0x805FAFA4 (cursor element hash)
-extern u8    lbl_805F8310;          // 0x805F8310
-extern f32   lbl_805FC99C;          // 0x805FC99C (0.5f)
-
 extern "C" {
 #include "game/script_callbacks.h"
 }
@@ -21,14 +14,7 @@ u8*   GetGestureDetector(void* player, int idx);     // 0x8004CED8
 void  WorldSendEvent(void* world, u32 event, s32 from, s32 arg, BOOL queue);   // 0x800D87EC
 void  fn_801F916C(f32* out, u8* p, s32 a);           // 0x801F916C
 BOOL  fn_80147554(s32 button);                       // 0x80147554
-void* ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
-void* ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
-u32   StringHash(const char* s);
-int   SysSprintf(char* buf, const char* fmt, ...);   // 0x80142EF8
-u32   RandomU32(void);
-s32   UISetTexture(u8* el, void* tex);               // 0x801A11FC
-void* TextureLoadShared(const char* name);                 // 0x80109330 (texture lookup by name)
-const char* SkullPuzzle_PieceTextureName(u8* p, s32 idx, const char* name);   // 0x80027E50
+
 void* memcpy(void* d, const void* s, unsigned long n);
 u8*  fn_80052530(u8* p, s32 a, u8* b, s32 c);   // 0x80052530
 void CharacterBase_Reset(u8* p, s32 a, s32 b);          // 0x800526E4
@@ -43,7 +29,6 @@ extern f32 lbl_805FD3FC;            // 0x805FD3FC (float constant)
 extern f32 lbl_805FD400;            // 0x805FD400 (float constant)
 
 typedef u8* (*GetFn)(u8*);
-typedef s32 (*UIVFn)(u8*, s32);
 
 // Resets one 0x20-byte colour-entry slot (+8 = 0xFF, rest of the colour block zeroed).
 static inline void ResetColorSlot(u8* e) {
@@ -179,179 +164,6 @@ void AiCharacter_Reset(u8* p, s32 a, s32 b) {
     if (*(s32*)(p + 0xa04) == 0x14db00b3) *(u8*)(p + 0xbdc) = 1;
     AiCharacterTrackWaypointNode(p);
     CharacterBase_Reset(p, a, b);
-}
-
-// Flips the x / y scale of a UI element when the puzzle mirror flags are set and refreshes it
-// (virtual slot 0x2C, code 0x18).
-static void MirrorScale(u8* el, bool flipX, bool flipY) {
-    if (flipX) {
-        *(f32*)(el + 0x74) = -1.0f * *(f32*)(el + 0x74);
-        (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
-    }
-    if (flipY) {
-        *(f32*)(el + 0x78) = -1.0f * *(f32*)(el + 0x78);
-        (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
-    }
-}
-
-// 0x80026C88
-// Skull puzzle setup: picks a random puzzle (1-6) and a mirror flag, finds the UI elements for the
-// picture, background, 8 shuffled piece slots (7 real pieces + 1 decoy from another puzzle), the
-// cursor and 5 grass elements, loads their textures, and mirrors them when the flip flags are set.
-void SkullPuzzle_Setup(u8* p) {
-    char name[6] = {'p', 'a', 'r', 't', '0', 0};
-    char buf[0x80];
-    u8* set;
-
-    *(u8*)(p + 0xb8) = (u8)((RandomU32() & 1) ^ 1);
-    *(s32*)(p + 0xbc) = (s32)(RandomU32() % 6) + 1;
-    set = (u8*)ScreenSetsCurrent(gScreenSets);
-    for (int k = 0; k < 8; k++) *(void**)(*(u8**)(p + 0xb0) + k * 0x48) = NULL;
-
-    SysSprintf(buf, "Skull_%d_complete", *(s32*)(p + 0xbc));
-    *(void**)(p + 0xc0) = ScreenSetFindElement(set, StringHash(buf));
-    if (*(u8**)(p + 0xc0)) {
-        void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), buf));
-        if (tex) {
-            *(void**)(p + 0x1f4) = tex;
-            UISetTexture(*(u8**)(p + 0xc0), tex);
-        }
-    }
-    SysSprintf(buf, "Skull_%d_background", *(s32*)(p + 0xbc));
-    *(void**)(p + 0xc4) = ScreenSetFindElement(set, StringHash(buf));
-    if (*(u8**)(p + 0xc4)) {
-        void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), buf));
-        if (tex) {
-            *(void**)(p + 0x1f8) = tex;
-            UISetTexture(*(u8**)(p + 0xc4), tex);
-        }
-    }
-    if (*(u8*)((u8*)lbl_805FAFB8 + 0xb8)) {
-        u8* el = *(u8**)(p + 0xc0);
-        *(f32*)(el + 0x74) = -1.0f * *(f32*)(el + 0x74);
-        (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
-        el = *(u8**)(p + 0xc4);
-        *(f32*)(el + 0x74) = -1.0f * *(f32*)(el + 0x74);
-        (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
-    }
-    if (*(u8*)((u8*)lbl_805FAFB8 + 0xb9)) {
-        u8* el = *(u8**)(p + 0xc0);
-        *(f32*)(el + 0x78) = -1.0f * *(f32*)(el + 0x78);
-        (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
-        el = *(u8**)(p + 0xc4);
-        *(f32*)(el + 0x78) = -1.0f * *(f32*)(el + 0x78);
-        (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x1a);
-    }
-    UIElement_SetVisibleFlag(**(u32**)(p + 0xc4), TRUE);
-    SysSprintf(buf, "test_particle");
-    *(void**)(p + 0xc8) = ScreenSetFindElement(set, StringHash(buf));
-
-    // Place the 8 piece slots in random free positions: 7 real pieces, then 1 decoy.
-    for (int i = 0; i < 8; i++) {
-        s32 slot = -1;
-        while (slot < 0) {
-            slot = (s32)(RandomU32() & 7);
-            if (*(s32*)(*(u8**)(p + 0xb0) + slot * 0x48) != 0) slot = -1;
-        }
-        s32 off = slot * 0x48;
-        if (i < 7) {
-            name[4] = (char)(i + 0x31);
-            SysSprintf(buf, "Skull_%d_%s", *(s32*)(p + 0xbc), name);
-            *(void**)(*(u8**)(p + 0xb0) + off) = ScreenSetFindElement(set, StringHash(buf));
-            if (*(void**)(*(u8**)(p + 0xb0) + off)) {
-                void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), buf));
-                if (tex) {
-                    *(void**)(p + i * 4 + 0x1fc) = tex;
-                    UISetTexture(*(u8**)(*(u8**)(p + 0xb0) + off), tex);
-                }
-            }
-            *(u8*)(*(u8**)(p + 0xb0) + off + 0x44) = 0;
-        } else {
-            s32 other;
-            do {
-                other = (s32)(RandomU32() % 5) + 1;
-            } while (other == *(s32*)(p + 0xbc));
-            name[4] = (char)(RandomU32() % 7 + 0x31);
-            SysSprintf(buf, "Skull_%d_%s", other, name);
-            *(void**)(*(u8**)(p + 0xb0) + off) = ScreenSetFindElement(set, StringHash(buf));
-            if (*(void**)(*(u8**)(p + 0xb0) + off)) {
-                void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, other, buf));
-                if (tex) {
-                    *(void**)(p + 0x22c) = tex;
-                    UISetTexture(*(u8**)(*(u8**)(p + 0xb0) + off), tex);
-                }
-            }
-            *(u8*)(*(u8**)(p + 0xb0) + off + 0x44) = 1;
-        }
-        u8* ent = *(u8**)(p + 0xb0) + off;
-        u8* el = *(u8**)ent;
-        *(f32*)(ent + 0x4) = *(f32*)(el + 0x68);
-        *(f32*)(ent + 0x8) = *(f32*)(el + 0x6c);
-        *(f32*)(ent + 0xc) = *(f32*)(el + 0x70);
-        if (*(u8*)((u8*)lbl_805FAFB8 + 0xb8)) {
-            el = *(u8**)(*(u8**)(p + 0xb0) + off);
-            *(f32*)(el + 0x74) = -1.0f * *(f32*)(el + 0x74);
-            // mirror the stored x position about the picture element's x
-            u8* pic = *(u8**)(p + 0xc0);
-            ent = *(u8**)(p + 0xb0) + off;
-            f32 dx = *(f32*)(pic + 0x68) - *(f32*)(ent + 0x4);
-            *(f32*)(ent + 0x4) = *(f32*)(pic + 0x68) + dx;
-        }
-        if (*(u8*)((u8*)lbl_805FAFB8 + 0xb9)) {
-            el = *(u8**)(*(u8**)(p + 0xb0) + off);
-            *(f32*)(el + 0x78) = -1.0f * *(f32*)(el + 0x78);
-            u8* pic = *(u8**)(p + 0xc0);
-            ent = *(u8**)(p + 0xb0) + off;
-            f32 dy = *(f32*)(pic + 0x6c) - *(f32*)(ent + 0x8);
-            *(f32*)(ent + 0x8) = *(f32*)(pic + 0x6c) + dy;
-        }
-    }
-
-    *(void**)(p + 0x188) = ScreenSetFindElement(set, StringHash("InvisibleCursor"));
-    lbl_805F8310 = 1;
-    lbl_805FAFBC = 0;
-    u32 fingerHash = StringHash("finger1");
-    f32* oldPos = NULL;
-    if (*(u8**)((u8*)lbl_805FAFB8 + 0xb4)) {
-        u8* f = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
-        (*(UIVFn*)(*(u8**)(f + 0x138) + 0x30))(f, 2);
-        oldPos = (f32*)(*(u8**)((u8*)lbl_805FAFB8 + 0xb4) + 0x68);
-    }
-    lbl_805FAFA4 = (s32)fingerHash;
-    *(void**)((u8*)lbl_805FAFB8 + 0xb4) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), fingerHash);
-    if (oldPos) {
-        f32 x = oldPos[0], y = oldPos[1], z = oldPos[2];
-        u8* f = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
-        *(f32*)(f + 0x68) = x;
-        *(f32*)(f + 0x6c) = y;
-        *(f32*)(f + 0x70) = z;
-    }
-    *(f32*)(*(u8**)((u8*)lbl_805FAFB8 + 0xb4) + 0x70) = lbl_805FC99C;
-    {
-        u8* f = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
-        (*(UIVFn*)(*(u8**)(f + 0x138) + 0x2c))(f, 0x18);
-    }
-
-    if (set) {
-        for (int k = 1; k < 6; k++) {
-            u8* slotp = p + 4 + (k - 1) * 4;
-            char gbuf[0x80];
-            SysSprintf(gbuf, "Skull_%d_Grass%d", *(s32*)(p + 0xbc), k);
-            *(void**)(slotp + 0x1d8) = ScreenSetFindElement(set, StringHash(gbuf));
-            if (*(void**)(slotp + 0x1d8)) {
-                void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), gbuf));
-                if (tex) {
-                    *(void**)(slotp + 0x214) = tex;
-                    UISetTexture(*(u8**)(slotp + 0x1d8), tex);
-                }
-            }
-            u8* el = *(u8**)(slotp + 0x1d8);
-            if (el && (*(u32*)(el + 0x64) & 1)) {
-                (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 2);
-                MirrorScale(el, *(u8*)((u8*)lbl_805FAFB8 + 0xb8) != 0, *(u8*)((u8*)lbl_805FAFB8 + 0xb9) != 0);
-            }
-        }
-    }
 }
 
 static const u32 kHashWiimoteUp    = 0x8D6D65B1u;   // "Wiimote_up"

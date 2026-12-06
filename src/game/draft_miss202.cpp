@@ -39,8 +39,7 @@ u8* fn_801F9C2C(u8* p, s32 a4);                                   // 0x801F9C2C
 u8* fn_801F9D3C(u8* p, s32 a);                                    // 0x801F9D3C
 void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);  // 0x8032F028
 void fn_8032F1E8(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
-// element constructors / destructors passed to the array helpers
-void fn_800259D8(u8* p);
+
 u8* fn_8002AB00(u8* p);
 u8* fn_8002AB4C(u8* p, s32 del);
 u8* fn_8002B4D0(u8* p);
@@ -77,7 +76,6 @@ extern void* gLab;                   // 0x805FBBC8
 extern u8 gWorldState[];             // 0x803E6D00
 extern u8 lbl_803C4298[];            // level info block
 
-extern u8 lbl_80357408[];
 extern u8 lbl_80357528[];
 extern u8 lbl_80357880[];
 extern u8 lbl_803579D8[];
@@ -97,7 +95,6 @@ extern s32 lbl_805FAF9C;
 extern s32 lbl_805FAFA0;
 extern s32 lbl_805FAFA4;
 
-extern void* lbl_805FAFB8;
 extern void* lbl_805FAFC0;
 extern u8* lbl_805FAFD8;
 extern void* lbl_805FAFE0;
@@ -125,43 +122,6 @@ static void FindZoneObj(u8** out, u32 hash) {
 }
 
 extern "C" {
-
-// 0x80025A28
-// Constructor of the skull-puzzle controller (UI_MSA_SkullPuzzle): clears state, replaces the
-// global instance (deleting the old one), finds the "ancient_puzzleA" zone object.
-u8* SkullPuzzle_Init(u8* p) {
-    Challenge_Init(p, 2, 0x0F2194DF);
-    *(void**)(p + 4) = lbl_80357408;
-    *(u8*)(p + 0x90) = 0;
-    *(s32*)(p + 0x94) = 0;
-    *(s32*)(p + 0x98) = -1;
-    *(s32*)(p + 0xB0) = 0;
-    *(s32*)(p + 0xB4) = 0;
-    *(u8*)(p + 0xB8) = 0;
-    *(u8*)(p + 0xB9) = 0;
-    *(s32*)(p + 0xBC) = 1;
-    *(s32*)(p + 0xC0) = 0;
-    *(s32*)(p + 0xC4) = 0;
-    *(s32*)(p + 0xC8) = 0;
-    fn_801F61AC(p + 0xCC, *(s32*)(lbl_803C4298 + 0x38));
-    if (lbl_805FAFB8 != NULL) {
-        void* o = lbl_805FAFB8;
-        (*(void (**)(void*, s32))(*(u8**)((u8*)o + 4) + 8))(o, 1);
-    }
-    lbl_805FAFB8 = p;
-    lbl_805FAFA0 = 0x7B794FF5;
-    FindZoneObj((u8**)(p + 0x94), 0x5B78F414u);  // "ancient_puzzleA"
-    *(void**)(p + 0xB0) = fn_8032F028(MemAllocSmall(0x250), (void*)fn_800259D8, NULL, 0x48, 8);
-    memset(p + 0x18C, 0, 0x50);
-    fn_80075264(p, 0x3C1);
-    *(s32*)(p + 8) = 0x14F;
-    *(s32*)(p + 0xC) = 0x150;
-    *(u32*)(p + 0x30) = 0x9DCDDE25u;
-    *(u32*)(p + 0x34) = 0x04C48F9Fu;
-    memset(p + 0x1DC, 0, 0x18);
-    memset(p + 0x1F4, 0, 0x3C);
-    return p;
-}
 
 // 0x80028038
 // Constructor of a controller object (hash 0x5D705BF5): clears state, finds the zone object with

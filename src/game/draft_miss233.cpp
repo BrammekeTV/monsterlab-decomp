@@ -7,44 +7,27 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef void (*VFnS32)(void* self, s32 a);             // virtual slot (self, int)
 typedef void (*VFnF32)(void* self, f32 a);             // virtual slot (self, float)
 typedef void (*VFnOutSelf)(f32* out, void* self);      // virtual slot (out vec3, self)
 typedef void (*VFnSelf3F)(void* self, f32 a, f32 b, f32 c);
 
-static const u32 kHashQualityGauge = 0x43F7F50Au;  // "QUALITY"
-
 extern "C" {
 BOOL  PadButtonHeld(s32 button);                                   // 0x801474EC
-BOOL  PartAllowedAtRank(void* coll, s32 defIndex, s32 tier);       // 0x802191CC
-void  PartComputeRequiredRank(void* lab, s32 defIndex, s32 tierIndex);
+
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
 s32   RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
-void* ScreenSetFindElement(void* set, u32 hash);                   // 0x80198F18
-void* ScreenSetsCurrent(void* sets);                               // 0x8018D1E4
-int   SysSprintf(char* buf, const char* fmt, ...);                 // 0x80142EFC
-void  UISetProgress(void* obj, f32 t);
+
 void  EntitySyncTransform(void* entity, int a);                    // 0x801B4F4C
 void  fn_8009133C(u8*, s32);                                       // 0x8009133C
 void  fn_800917FC(u8* p, s32 unused);                              // 0x800917FC
 void  fn_800928F4(u8* p);                                          // 0x800928F4
 void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
-s32   fn_801A403C(u8* a3, f32 f1);                                 // 0x801A403C (leaf)
-s32   fn_801A4050(u8* a3, f32 f1);                                 // 0x801A4050 (leaf)
-s32   fn_801A4078(u8*, f32);                                       // 0x801A4078
-f32   fn_801A4084(u8* a3);                                         // 0x801A4084
+
 void* fn_801D40E0(s32 n);                                          // 0x801D40E0
 void  fn_801EC080(u8* a, u8* b);                                   // 0x801EC080
 void* fn_80209814(void* v);                                        // 0x80209814
 f32   fn_800A6F00(void);                                           // 0x800A6F00
 
-extern u32 lbl_803476C8[10];       // 0x803476C8 (5 element hashes per action slot, 2 slots)
-extern u32 lbl_805FC838[2];        // 0x805FC838
-extern u32 lbl_805FC840[2];        // 0x805FC840
-extern u32 lbl_805FC860[2];        // 0x805FC860 (damage text hashes)
-extern u32 lbl_805FC868[2];        // 0x805FC868 (cost text hashes)
-extern u32 lbl_805FC870[2];        // 0x805FC870 (damage text hashes)
-extern u32 lbl_805FC878[2];        // 0x805FC878 (cost text hashes)
 extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by RaySceneTest)
 extern f32 lbl_80346AB8[];         // 0x80346AB8
 extern f32 lbl_80346AC8[];         // 0x80346AC8
@@ -55,162 +38,8 @@ extern u8  lbl_803C4298[];         // 0x803C4298
 extern f32 lbl_805FB168;           // 0x805FB168
 extern void* lbl_805FBBAC;         // 0x805FBBAC (voice SFX handle)
 }
-extern "C++" void* gLab;           // 0x805FBBC8
-extern "C++" void* gScreenSets;    // 0x805FB654
 
 extern "C" {
-
-// 0x8001A6B0
-// Sets up the part-result "quality" screen: name, quality gauge and percentage, defect or
-// enhancement icon, the two action panels (attack limb highlights), part type icon, rank warning.
-void minigame_gameflow_control_result_animate_quality_enter(void) {
-    char buf[16];
-    u32 limbs[10];
-    u32 attackIcon[2];
-    u32 defendIcon[2];
-
-    u8* part = gLab != NULL ? *(u8**)((u8*)gLab + 0x3C) : NULL;
-    if (gLab != NULL && part != NULL) {
-        PartQuery_SetPart();
-    }
-    UIText_SetString_TextID(0xB7CE8A9Du, PartQuery_GetName());
-    UIText_SetString_Int(0x4B75FCD1u, 0);
-    s32 quality = PartQuery_GetQuality();
-    SysSprintf(buf, "%d%%", quality);
-    UIText_SetString(0xA03393A2u, (BOOL)(intptr_t)buf);  // lint:ok header takes BOOL
-    u8* gauge = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), kHashQualityGauge);
-    fn_801A403C(gauge, 0.0f);
-    fn_801A4050(gauge, 100.0f);
-    (*(VFnS32*)(*(u8**)(gauge + 0x138) + 0x30))(gauge, 0x80000);
-    UISetProgress(gauge, (f32)quality);
-    (*(VFnF32*)(*(u8**)(gauge + 0x138) + 0x18))(gauge, 0.0f);
-    fn_801A4078(gauge, 0.33333334f);
-    if (PartQuery_GetDefectName() != 0) {
-        UIText_SetString_TextID(0xA83D90D0u, PartQuery_GetDefectName());
-        UIImage_SetTexture(0xA98E73C6u, (BOOL)(intptr_t)PartQuery_GetDefectTexture());
-        UIElement_SetVisibleFlag(0x938AC70Du, 1u);
-        UIElement_SetVisibleFlag(0xCDC803FBu, 0u);
-    } else if (PartQuery_GetEnhancementName() != 0) {
-        UIText_SetString_TextID(0xA83D90D0u, PartQuery_GetEnhancementName());
-        UIImage_SetTexture(0xA98E73C6u, (BOOL)(intptr_t)PartQuery_GetEnhancementTexture());
-        UIElement_SetVisibleFlag(0xCDC803FBu, 1u);
-        UIElement_SetVisibleFlag(0x938AC70Du, 0u);
-    } else {
-        UIElement_SetVisibleFlag(0xA83D90D0u, 0u);
-        UIElement_SetVisibleFlag(0xA98E73C6u, 0u);
-        UIElement_SetVisibleFlag(0xB204BD0Fu, 0u);
-        UIElement_SetVisibleFlag(0xCDC803FBu, 0u);
-        UIElement_SetVisibleFlag(0x938AC70Du, 0u);
-    }
-    UIText_SetString_TextID(0x1285C538u, PartQuery_GetActionName(0u));
-    UIText_SetString_Int(0x5C9C9652u, 0);
-    UIText_SetString_Int(0xC595C7E8u, 0);
-    UIText_SetString_TextID(0x8B8C9482u, PartQuery_GetActionName(1u));
-    UIText_SetString_Int(0xB292F77Eu, 0);
-    UIText_SetString_Int(0x2CF662DDu, 0);
-    for (s32 i = 0; i < 10; i++) limbs[i] = lbl_803476C8[i];
-    attackIcon[0] = lbl_805FC838[0];
-    attackIcon[1] = lbl_805FC838[1];
-    defendIcon[0] = lbl_805FC840[0];
-    defendIcon[1] = lbl_805FC840[1];
-    for (s32 a = 0; a < 2; a++) {
-        if (PartQuery_IsActionAttack(a) != 0) {
-            for (s32 l = 0; l < 5; l++) {
-                if (PartQuery_AttackTargetsLimb(a, l) != 0) {
-                    UIElement_PlayUIAnim(limbs[a * 5 + l], 0xE12D1897u);
-                } else {
-                    UIElement_PlayUIAnim(limbs[a * 5 + l], 0xB4E9B641u);
-                }
-            }
-            UIElement_SetVisibleFlag(attackIcon[a], 1u);
-            UIElement_SetVisibleFlag(defendIcon[a], 0u);
-        } else {
-            for (s32 l = 0; l < 5; l++) {
-                UIElement_PlayUIAnim(limbs[a * 5 + l], 0xB4E9B641u);
-            }
-            UIElement_SetVisibleFlag(attackIcon[a], 0u);
-            UIElement_SetVisibleFlag(defendIcon[a], 1u);
-        }
-    }
-    if (PartQuery_PartIsMech() != 0) {
-        UIElement_SetVisibleFlag(0xF25835CBu, 1u);
-        UIElement_SetVisibleFlag(0x2D8AF405u, 0u);
-        UIElement_SetVisibleFlag(0x92825F01u, 0u);
-        UIElement_PlayUIAnim(0x522D4954u, 0x0FA0645Fu);
-    } else if (PartQuery_PartIsBio() != 0) {
-        UIElement_SetVisibleFlag(0x2D8AF405u, 1u);
-        UIElement_SetVisibleFlag(0xF25835CBu, 0u);
-        UIElement_SetVisibleFlag(0x92825F01u, 0u);
-        UIElement_PlayUIAnim(0x522D4954u, 0x01A85F3Du);
-    } else if (PartQuery_PartIsAlchemy() != 0) {
-        UIElement_SetVisibleFlag(0x92825F01u, 1u);
-        UIElement_SetVisibleFlag(0xF25835CBu, 0u);
-        UIElement_SetVisibleFlag(0x2D8AF405u, 0u);
-        UIElement_PlayUIAnim(0x522D4954u, 0xC197D336u);
-    } else {
-        UIElement_SetVisibleFlag(0x92825F01u, 0u);
-        UIElement_SetVisibleFlag(0xF25835CBu, 0u);
-        UIElement_SetVisibleFlag(0x2D8AF405u, 0u);
-    }
-    UIText_SetString_Int(0x252A1B41u, *(s32*)((u8*)gLab + 0x78));
-    UIElement_SetDoHitTest(0x77758B5Fu, 0u);
-    UIElement_SetDoHitTest(0x275D8DCAu, 0u);
-    UIElement_SetDoHitTest(0x185208B1u, 0u);
-    UIElement_SetDoHitTest(0x6D1292E3u, 0u);
-    UIElement_SetDoHitTest(0x820A9463u, 0u);
-    UIElement_SetDoHitTest(0x3F7E2AA9u, 0u);
-    UIElement_SetDoHitTest(0x195A4D9Eu, 0u);
-    UIElement_SetDoHitTest(0x3119B8A8u, 0u);
-    UIElement_SetVisibleFlag(0xF9FBD51Bu, 1u);
-    UIElement_SetVisibleFlag(0x47598FEEu, 1u);
-    UIElement_SetVisibleFlag(0x0718ECD0u, 1u);
-    if (PartQuery_GetTexture() != NULL) {
-        UIImage_SetTexture(0x4EAF4810u, (BOOL)(intptr_t)PartQuery_GetTexture());
-    } else {
-        UIElement_SetVisibleFlag(0x4EAF4810u, 0u);
-    }
-    if (part != NULL) {
-        PartComputeRequiredRank(gLab, *(s32*)part, *(u8*)(part + 0x11) - 1);
-    }
-    if (part != NULL && PartAllowedAtRank(gLab, *(s32*)part, *(u8*)(part + 0x11) - 1) != 0) {
-        UIElement_SetVisibleFlag(0xB62E1096u, 0u);
-    } else {
-        UIElement_SetVisibleFlag(0xB62E1096u, 1u);
-    }
-}
-
-// 0x8001AD5C
-// Animates the quality gauge: the displayed health / action damage / cost numbers are scaled by
-// (1 - gaugeValue / quality%).
-void minigame_gameflow_control_result_animate_quality_update(void) {
-    u32 dmgHash[2];
-    u32 costHash[2];
-
-    s32 quality = PartQuery_GetQuality();
-    u8* gauge = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), kHashQualityGauge);
-    (*(VFnS32*)(*(u8**)(gauge + 0x138) + 0x2C))(gauge, 0x80000);
-    UISetProgress(gauge, 0.0f);
-    f32 k = 1.0f - (fn_801A4084(gauge) / ((f32)quality / 100.0f));
-    UIText_SetString_Int(0x4B75FCD1u, (s32)(k * (f32)PartQuery_GetHealth()));
-    dmgHash[0] = lbl_805FC870[0];
-    dmgHash[1] = lbl_805FC870[1];
-    costHash[0] = lbl_805FC878[0];
-    costHash[1] = lbl_805FC878[1];
-    for (s32 i = 0; i < 2; i++) {
-        UIText_SetString_Int(dmgHash[i], (s32)(k * (f32)PartQuery_GetActionDamage(i)));
-        UIText_SetString_Int(costHash[i], (s32)(k * (f32)PartQuery_GetActionCost((u32)i)));
-    }
-}
-
-// 0x8001AF04
-// Final state of the quality screen: shows the full health, damage and cost numbers.
-void minigame_gameflow_control_result_animate_quality_exit(void) {
-    UIText_SetString_Int(0x4B75FCD1u, PartQuery_GetHealth());
-    for (s32 i = 0; i < 2; i++) {
-        UIText_SetString_Int(lbl_805FC860[i], PartQuery_GetActionDamage(i));
-        UIText_SetString_Int(lbl_805FC868[i], PartQuery_GetActionCost((u32)i));
-    }
-}
 
 // 0x800A68F8
 // Aim-minigame power meter: the value at +0x264 drains over time (or is held up while the button is

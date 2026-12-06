@@ -21,7 +21,7 @@ extern u8* lbl_805FB120;
 extern s32 lbl_805F8A00;
 extern u8 lbl_803C4298[];
 extern u8 lbl_8047C760[];
-extern f32 lbl_805FD8C8;
+
 extern f32 lbl_805FD928;
 extern f32 lbl_805FDB28;
 
@@ -52,8 +52,6 @@ extern f32 lbl_80346068[];
 extern f32 lbl_80346388[];
 extern f32 lbl_80346478[];
 extern f32 lbl_80346488[];
-extern f32 lbl_80346730[];
-extern f32 lbl_80346740[];
 
 extern f32 lbl_803460A8[];
 
@@ -68,10 +66,6 @@ typedef void (*VFnVoid)(u8*);
 typedef void (*VFnVoidArg)(u8*, u8*);
 typedef void (*VFnVoidInt)(u8*, s32);
 typedef void (*VFnVoidF)(u8*, f32);
-
-static u8* CallSlot0C(u8* obj) {
-    return (*(VFnPtr*)(*(u8**)obj + 0xC))(obj);
-}
 
 // Calls slot `off` of the widget's +0x138 table with (widget, 2).
 static void WidgetCall2(void* w, s32 off) {
@@ -129,50 +123,6 @@ static void SetupProgressWidget(void* w) {
     fn_801A403C((u8*)w, lbl_805FE108);
     fn_801A4050((u8*)w, lbl_805FE118);
     UISetProgress(w, lbl_805FE108);
-}
-
-// 0x800854D4
-void fn_800854D4(u8* arg0, f32 farg0) {
-    f32 t = *(f32*)(arg0 + 0xC) - farg0;
-    u8* ctl = *(u8**)(*(u8**)(arg0 + 0x4) + 0x29C);
-    *(f32*)(arg0 + 0xC) = t;
-    if (t < lbl_805FD8C8) {
-        if (CallSlot0C(ctl) != NULL) {
-            u8* r = CallSlot0C(ctl);
-            *(s32*)(r + 0x8) |= 2;
-        }
-        u8* sub = *(u8**)(ctl + 0x4);
-        *(s32*)(sub + 0x20) |= 2;
-        return;
-    }
-    f32 t2 = *(f32*)(arg0 + 0x10) - farg0;
-    *(f32*)(arg0 + 0x10) = t2;
-    if (t2 < lbl_805FD8C8) {
-        // RaySceneTest ignores its argument; chained calls pass NULL.
-        s32 i = RaySceneTest(arg0);
-        s32 j = RaySceneTest(NULL);
-        f32 f30 = lbl_80346730[i];
-        f32 f31 = lbl_80346740[j];
-        f32 f1 = -f31;
-        f32 rnd = 2.3283064e-10f * (f32)RandomU32();
-        *(f32*)(arg0 + 0x10) = f30 + (f1 + ((f31 - f1) * rnd));
-        u8* sub = *(u8**)(ctl + 0x4);
-        if (*(s32*)(sub + 0x20) & 2) {
-            if (CallSlot0C(ctl) != NULL) {
-                u8* r = CallSlot0C(ctl);
-                *(s32*)(r + 0x8) &= ~2;
-            }
-            sub = *(u8**)(ctl + 0x4);
-            *(s32*)(sub + 0x20) &= ~2;
-        } else {
-            if (CallSlot0C(ctl) != NULL) {
-                u8* r = CallSlot0C(ctl);
-                *(s32*)(r + 0x8) |= 2;
-            }
-            sub = *(u8**)(ctl + 0x4);
-            *(s32*)(sub + 0x20) |= 2;
-        }
-    }
 }
 
 // 0x8008A58C
