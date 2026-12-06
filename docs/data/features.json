@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "17:44",
+   "text": "Code tidy-up: the lab, I.G.O.R., map and travel functions now live in their own system files (#429). 46 more small accessor functions decompiled and placed in their system files, each checked against the original (#428)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "17:30",
    "text": "Naming batch 6: 68 UI functions named (#423)"
   },
