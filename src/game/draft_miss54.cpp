@@ -17,8 +17,6 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 
 void fn_8010B200(f32* out, void* a, f32 t);   // 0x8010B200
 
-u32 RandomU32(void);                    // 0x80143460
-
 extern u8 lbl_803C4298[];               // 0x803C4298
 
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
@@ -33,11 +31,6 @@ void* fn_801D40E0(s32 n);               // 0x801D40E0
 void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
 
-void* MemAllocSmall(u32 size);          // 0x801D41CC
-void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count);   // 0x8032F028
-void* memcpy(void* d, const void* s, size_t n);   // 0x80004338
-s32 CastleSaw_RollPathDifficulty(void);                  // 0x800A5164
-void fn_800A50B4(u8** out, u8* tree, s32* key);   // 0x800A50B4
 void CastleSaw_TreeInsertFixup(u8* node, u8* root);  // 0x800A2AEC
 s32 fn_80336BF8(u8* file, const char* fmt, ...);  // 0x80336BF8
 void fn_8033B09C(void);                 // 0x8033B09C
@@ -47,21 +40,6 @@ extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
 extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
 extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
 // @@DECLS
-}
-
-// In-order successor in a tree whose nodes hold left +0, right +4 and parent +8 (low bit = colour).
-static u8* TreeNext(u8* n) {
-    if (*(u8**)(n + 4) != NULL) {
-        n = *(u8**)(n + 4);
-        while (*(u8**)n != NULL) n = *(u8**)n;
-        return n;
-    }
-    for (;;) {
-        u8* parent = (u8*)((uintptr_t) * (u8**)(n + 8) & ~(uintptr_t)1);
-        bool done = (n == *(u8**)parent);
-        n = parent;
-        if (done) return n;
-    }
 }
 
 extern "C" {
@@ -178,97 +156,6 @@ void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
         *(f32*)(arg0 + 0x290) = n[2];
     }
     *(f32*)(arg0 + 0x270) = 0.0f;
-}
-
-// 0x8009E9C0
-// Attaches the camera target arg1 (+0x58): if the byte at +0x5C is set, clears bit 1 on the
-// flags of arg1 attachment (+0x198) and its record, else sets it. Resets the six 3-float
-// rows at +0x60..+0x94 (identity-like: w = 1 in rows 4 and 6) and allocates the 5-entry ring
-// of 12-byte positions (+0x9C) and ids (+0xA0) filled with zeros and increasing ids.
-void AstralFollowCamera_AttachTarget(u8* arg0, u8* arg1) {
-    typedef u8* (*VGet)(u8*);
-    u8 enabled = *(u8*)(arg0 + 0x5C);
-    *(u8**)(arg0 + 0x58) = arg1;
-    u8* att = *(u8**)(arg1 + 0x198);
-    if (enabled != 0) {
-        if ((*(VGet*)(*(u8**)att + 0xC))(att) != NULL) {
-            u8* p = (*(VGet*)(*(u8**)att + 0xC))(att);
-            *(u32*)(p + 0x8) &= ~2u;
-        }
-        *(u32*)(*(u8**)(att + 0x4) + 0x20) &= ~2u;
-    } else {
-        if ((*(VGet*)(*(u8**)att + 0xC))(att) != NULL) {
-            u8* p = (*(VGet*)(*(u8**)att + 0xC))(att);
-            *(u32*)(p + 0x8) |= 2;
-        }
-        *(u32*)(*(u8**)(att + 0x4) + 0x20) |= 2;
-    }
-    *(f32*)(arg0 + 0x60) = 0.0f;
-    *(f32*)(arg0 + 0x64) = 0.0f;
-    *(f32*)(arg0 + 0x68) = 0.0f;
-    *(f32*)(arg0 + 0x6C) = 0.0f;
-    *(f32*)(arg0 + 0x70) = 0.0f;
-    *(f32*)(arg0 + 0x74) = 0.0f;
-    *(f32*)(arg0 + 0x78) = 0.0f;
-    *(f32*)(arg0 + 0x7C) = 0.0f;
-    *(f32*)(arg0 + 0x80) = 0.0f;
-    *(f32*)(arg0 + 0x84) = 1.0f;
-    *(f32*)(arg0 + 0x88) = 0.0f;
-    *(f32*)(arg0 + 0x8C) = 0.0f;
-    *(f32*)(arg0 + 0x90) = 0.0f;
-    *(f32*)(arg0 + 0x94) = 1.0f;
-    *(s32*)(arg0 + 0xA4) = 5;
-    *(void**)(arg0 + 0x9C) = fn_8032F028(MemAllocSmall(5 * 0xC + 0x10), NULL, 0, 0xC, 5);
-    *(void**)(arg0 + 0xA0) = MemAllocSmall(*(s32*)(arg0 + 0xA4) * 4);
-    f32 zero[3] = {0.0f, 0.0f, 0.0f};
-    for (s32 i = 0; i < *(s32*)(arg0 + 0xA4); i++) {
-        s32 cnt = *(s32*)(arg0 + 0xA4);
-        *(s32*)(arg0 + 0xAC) = 1;
-        s32 head = (cnt + *(s32*)(arg0 + 0xA8) - 1) % cnt;
-        *(s32*)(arg0 + 0xA8) = head;
-        memcpy(*(u8**)(arg0 + 0x9C) + head * 0xC, zero, 0xC);
-        *(s32*)(*(u8**)(arg0 + 0xA0) + *(s32*)(arg0 + 0xA8) * 4) = *(s32*)(arg0 + 0xB0);
-        s32 id = *(s32*)(arg0 + 0xB0) + 1;
-        *(s32*)(arg0 + 0xB0) = id;
-        if (id == 0) *(s32*)(arg0 + 0xB0) = id + 1;
-    }
-}
-
-// 0x800A4EE4
-// Picks a random active object (byte +0x364 == 0) from the inner tree of the entry with key
-// arg1 in the tree arg0 (node: left +0, right +4, parent +8, key +0xC, inner tree +0x10).
-// Returns NULL when there is no such entry or no active object.
-u8* CastleSaw_PickRandomPath(u8* arg0, u32 arg1) {
-    u8* hdr = arg0 + 4;
-    u8* best = hdr;
-    for (u8* n = *(u8**)(arg0 + 4); n != NULL;) {
-        if (*(u32*)(n + 0xC) >= arg1) {
-            best = n;
-            n = *(u8**)(n + 0x0);
-        } else {
-            n = *(u8**)(n + 0x4);
-        }
-    }
-    if (best == hdr || arg1 < *(u32*)(best + 0xC)) best = hdr;
-    s32 count = 0;
-    s32 key = CastleSaw_RollPathDifficulty();
-    u8* range[2];
-    fn_800A50B4(range, best + 0x10, &key);
-    for (u8* n = range[0]; n != range[1]; n = TreeNext(n)) {
-        if (*(u8*)(*(u8**)(n + 0x10) + 0x364) == 0) count++;
-    }
-    if (count == 0) return NULL;
-    u32 pick = RandomU32() % (u32)count;
-    fn_800A50B4(range, best + 0x10, &key);
-    s32 idx = 0;
-    for (u8* n = range[0]; n != range[1]; n = TreeNext(n)) {
-        u8* obj = *(u8**)(n + 0x10);
-        if (*(u8*)(obj + 0x364) == 0) {
-            if (idx == (s32)pick) return obj;
-            idx++;
-        }
-    }
-    return NULL;
 }
 
 // 0x800A59BC

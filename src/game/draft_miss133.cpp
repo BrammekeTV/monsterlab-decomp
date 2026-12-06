@@ -104,60 +104,6 @@ static inline void EnsureVoiceHandle(void) {
     }
 }
 
-// 0x800A39A4
-// Sorts the entries (0xC8 bytes each) of the table at +0x98 into three index lists by name hash:
-// list at +0x298 (count +0x268), list at +0x270 (count +0x264), list at +0x2C0 (count +0x26C).
-void SawPath_SortEntries(u8* p) {
-    s32 i = 0;
-    s32 off = 0;
-    while (i < *(s32*)(p + 0x94)) {
-        u32 h = *(u32*)(*(u8**)(p + 0x98) + off);
-        switch (h) {
-        case 0x1DF09979:
-        case 0x4638E534:
-        case 0x4F8EA91F:
-        case 0x48E36D06:
-        case 0x313FD5A2:
-        case 0x38899989:
-        case 0xD1EA3CBC:
-        case 0xD687F8A5:
-        case 0xA6ED0C2A:
-        case 0xA180C833:
-            *(s32*)(p + *(s32*)(p + 0x268) * 4 + 0x298) = i;
-            *(s32*)(p + 0x268) = *(s32*)(p + 0x268) + 1;
-            break;
-        case 0x4E0165E5:
-        case 0x47B729CE:
-        case 0x39065573:
-        case 0x40DAEDD7:
-        case 0x30B01958:
-        case 0xD9D3BC6D:
-        case 0xEC2C42BB:
-        case 0xDEBE7874:
-        case 0xAED48CFB:
-        case 0xA9B948E2:
-            *(s32*)(p + *(s32*)(p + 0x264) * 4 + 0x270) = i;
-            *(s32*)(p + 0x264) = *(s32*)(p + 0x264) + 1;
-            break;
-        case 0x56321026:
-        case 0x515FD43F:
-        case 0x2658E4A9:
-        case 0x213520B0:
-        case 0xC1E0C9AE:
-        case 0x14B60A4E:
-        case 0xC8568585:
-        case 0xB83C710A:
-        case 0xBF51B513:
-        case 0xB6E7F938:
-            *(s32*)(p + *(s32*)(p + 0x26C) * 4 + 0x2C0) = i;
-            *(s32*)(p + 0x26C) = *(s32*)(p + 0x26C) + 1;
-            break;
-        }
-        off += 0xC8;
-        i += 1;
-    }
-}
-
 // 0x800A71F0
 // Per-frame "grab" check: finds the first active entry (groups 0..2 of the object at +0x2A4 of
 // fn_800C2FF0(arg1)) whose collision query hits arg0, then releases it and applies the penalty

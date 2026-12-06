@@ -18,26 +18,10 @@ void* fn_801094F4(char* name, s32 flags);                       // 0x801094F4
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
 
 extern u8 __files[];                // 0x803B4978
-extern u8 lbl_8035CEF8[];           // 0x8035CEF8 (vtable)
-extern u8 lbl_8035CF68[];           // 0x8035CF68 (vtable of the subobject at +0x98)
+
 extern u8 lbl_80360200[];           // 0x80360200 (vtable)
 
 extern const char* lbl_805F8F50;    // 0x805F8F50
-
-// 0x8009E818
-// Constructor: base init with kind 0x11, sets the vtables and clears the fields.
-void AstralFollowCamera_Construct(u8* p) {
-    fn_800DEC78(p, 0x11);
-    *(void**)p = lbl_8035CEF8;
-    *(s32*)(p + 0x58) = 0;
-    *(void**)(p + 0x98) = lbl_8035CF68;
-    *(s32*)(p + 0x9C) = 0;
-    *(s32*)(p + 0xA0) = 0;
-    *(s32*)(p + 0xA4) = 0;
-    *(s32*)(p + 0xA8) = 0;
-    *(s32*)(p + 0xAC) = 0;
-    *(s32*)(p + 0xB0) = 1;
-}
 
 // 0x800E5550
 // Constructor: base init with kind 0x10, sets the vtable, zeroes the float block, scale = 1.

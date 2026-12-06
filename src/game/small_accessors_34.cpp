@@ -11,32 +11,13 @@ extern "C" u8* fn_800C253C(u8**, s32);
 extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 extern "C" void GameFlowSignal(s32, s32, s32);
-extern "C" void PlayExperimentSound(void*, u32, s32);
-extern "C" void StopExperimentSound(void*, u32);
+
 extern "C" void app_PlayMusic(u32, f32);
 
-extern f32 lbl_805FDB64;
-extern f32 lbl_805FDC58;
-extern f32 lbl_805FDE50;
 extern f32 lbl_805FDF1C;
 extern f32 lbl_805FE238;
 extern f32 lbl_805FE598;
 extern void* gEventMgr;
-
-// 0x80094FA8
-extern "C" void ReactorLeak_StartMusic(void) {
-    app_PlayMusic(0xEC22BE9E, lbl_805FDB64);
-}
-
-// 0x8009A64C
-extern "C" void AstralRift_StartMusic(void) {
-    app_PlayMusic(0xADA72C85, lbl_805FDC58);
-}
-
-// 0x800A19B0
-extern "C" void CastleSaw_StartMusic(void) {
-    app_PlayMusic(0x8D4B9D04, lbl_805FDE50);
-}
 
 // 0x800A8AEC
 extern "C" void fn_800A8AEC(void) {
@@ -61,16 +42,6 @@ extern "C" void fn_80076278(void) {
 // 0x8007628C
 extern "C" void fn_8007628C(void) {
     GameFlowSignal(0x88C6E941, 0, 0);
-}
-
-// 0x8009A9B0
-extern "C" void AstralRift_PlayLoopSound(void) {
-    PlayExperimentSound((void*)0, 0x8144FA8F, 0);
-}
-
-// 0x8009ABAC
-extern "C" void AstralRift_StopLoopSound(void) {
-    StopExperimentSound((void*)0, 0x8144FA8F);
 }
 
 // 0x80087BD4
@@ -118,11 +89,6 @@ extern "C" void fn_800C69DC(u8* a3) {
 extern "C" void fn_800C6A28(u8* a3) {
     *(u32*)(a3 + 616) = 4;
     EventSend(gEventMgr, a3, (void*)0, 0xFC4C54FE, 0, 0, 0, 0);
-}
-
-// 0x800A71C8
-extern "C" void SawBlade_SendEvent(u8* a3, s32 a4) {
-    EventSend(gEventMgr, a3, (void*)0, a4, 0, 0, 1, 0);
 }
 
 // 0x800A23EC

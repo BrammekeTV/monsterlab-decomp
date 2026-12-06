@@ -10,29 +10,19 @@ extern "C++" void* gEventMgr;            // 0x805FB6C8
 extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void  GameFlowSignal(s32 id, s32 a, s32 b);                     // 0x8000C7F4
-void  PlayExperimentSound(void* owner, u32 id, s32 vol);
+
 s32   RaySceneTest(void* ray);                                  // 0x80070458 (ignores its argument)
-void  TimedRumble(s32 chan, f32 strength, u32 a2);
-u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
+
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_800712B8(void);                                        // 0x800712B8
-s32   AstralAvatar_TestClearance(u8* p, u8* q, f32* out);                      // 0x8009D130
-void  AstralAvatar_BeginEffectWait(u8* p);                                       // 0x8009D710
+
 void  fn_800CFDCC(u8* p, f32 x);                                // 0x800CFDCC
 void* fn_800CF71C(void);                                        // 0x800CF71C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (rotate quat about axis)
 
-extern f32 lbl_80346328[];      // 0x80346328
-extern f32 lbl_80346348[];      // 0x80346348
-extern f32 lbl_80346368[];      // 0x80346368
-extern f32 lbl_80346498[];      // 0x80346498
-extern f32 lbl_803464A8[];      // 0x803464A8
 extern f32 lbl_80347290[];      // 0x80347290
 extern u8  lbl_803C4298[];      // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel)
-extern f32 lbl_805FDD78;        // 0x805FDD78 (0.0)
-extern f32 lbl_805FDDB0;        // 0x805FDDB0 (100000.0)
-extern f32 lbl_805FDDB4;        // 0x805FDDB4 (100.0)
-extern f32 lbl_805FDDB8;        // 0x805FDDB8 (0.2)
+
 extern f32 lbl_805FE558;        // 0x805FE558 (0.0)
 extern f32 lbl_805FE594;        // 0x805FE594 (-70.0)
 extern f32 lbl_805FE598;        // 0x805FE598 (1.0)
@@ -160,64 +150,6 @@ static inline void GxBp(u32 v) {
 }
 
 extern "C" {
-
-// 0x8009DF34
-// Applies one hit of the experiment to the current object: nudges the +0x1C0 meter (clamped to
-// 0..100) by a table value picked from RaySceneTest, and either rumbles and signals the object
-// (when AstralAvatar_TestClearance reports a clear result) or plays the failure sounds and stores a table value at +0x3F4.
-void AstralObstacle_ApplyResult(u8* arg0) {
-    f32 out;
-    u8* p = fn_8006FBDC();
-    u8* o = *(u8**)(p + 0x198);
-
-    out = lbl_805FDDB0;
-    if (AstralAvatar_TestClearance(o, arg0, &out) != 0) {
-        f32 d = lbl_80346498[RaySceneTest(0)];
-        if (d > lbl_805FDD78) {
-            fn_800712B8();
-        } else if (d < lbl_805FDD78) {
-            fn_800712B4();
-        }
-        f32 v = *(f32*)(p + 0x1C0) + d;
-        f32 r;
-        if (v < lbl_805FDD78) {
-            r = lbl_805FDD78;
-        } else if (v > lbl_805FDDB4) {
-            r = lbl_805FDDB4;
-        } else {
-            r = v;
-        }
-        *(f32*)(p + 0x1C0) = r;
-        TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FDDB8, 4);
-        EventSend(gEventMgr, o, NULL, 0x603649F2u, 0, 0, 1, 0);
-        AstralAvatar_BeginEffectWait(o);
-    } else {
-        f32 d = lbl_803464A8[RaySceneTest(0)];
-        if (d > lbl_805FDD78) {
-            fn_800712B8();
-        } else if (d < lbl_805FDD78) {
-            fn_800712B4();
-        }
-        f32 v = *(f32*)(p + 0x1C0) + d;
-        f32 r;
-        if (v < lbl_805FDD78) {
-            r = lbl_805FDD78;
-        } else if (v > lbl_805FDDB4) {
-            r = lbl_805FDDB4;
-        } else {
-            r = v;
-        }
-        *(f32*)(p + 0x1C0) = r;
-        PlayExperimentSound(NULL, 0xEFDBA405u, 0);
-        if (out < lbl_80346368[RaySceneTest(0)]) {
-            *(f32*)(o + 0x3F4) = lbl_80346348[RaySceneTest(0)];
-        } else {
-            PlayExperimentSound(NULL, 0x2A2C19C0u, 0);
-            PlayExperimentSound(NULL, 0x27B8449Du, 0);
-            *(f32*)(o + 0x3F4) = lbl_80346328[RaySceneTest(0)];
-        }
-    }
-}
 
 // 0x800CF2F8
 // Per-frame step of a camera-attached effect: pushes the scale/offset through the vtable of the

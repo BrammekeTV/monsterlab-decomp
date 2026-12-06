@@ -6,8 +6,6 @@
 
 extern "C++" void* gEventMgr;           // 0x805FB6C8 (ai_states.cpp)
 
-extern f32 lbl_805FDEB0;                // float constant
-extern f32 lbl_805FDEB4;                // float constant
 extern f32 lbl_805FE280;                // float constant (zero-like default)
 extern f32 lbl_805FE33C;                // float constant (lower clamp)
 extern f32 lbl_805FE340;                // float constant (upper clamp)
@@ -22,11 +20,6 @@ void  fn_800BF180(u8* a3);                                 // 0x800BF180
 f32   fn_800C54A0(u8* p);                                  // 0x800C54A0
 u8*   fn_800C2FF0(u8* p);                                  // 0x800C2FF0
 u8*   fn_8018A41C(u8* p, s32 a);                           // 0x8018A41C
-
-u32   fn_801EC880(u8* p, u32 hash);                        // 0x801EC880
-void  fn_801ECD1C(u8* p, s32 idx, s32 immediate);          // 0x801ECD1C
-void  fn_8020A398(s32 handle);                             // 0x8020A398
-void  KPADSetHoriParam(s32 chan, f32 a, f32 b);                 // 0x8027D28C
 
 extern u8* lbl_803C4000[16];            // 0x803C4000 (pointer table)
 extern s32 lbl_803C4040[16];            // 0x803C4040 (flag table)
@@ -103,15 +96,6 @@ void fn_8009C1E8(u8* arg0, u8* arg1) {
     u8* obj = fn_800C2FF0(arg1);
     void (*slot)(u8*, u8*, f32) = (void (*)(u8*, u8*, f32)) * (void**)(*(u8**)obj + 0xD8);
     slot(arg0, obj, v);
-}
-
-// 0x800A6630
-// Resets the global float state, stops the handle at +0x28C and clears the widget value at +0x94.
-void SawBlade_Shutdown(u8* arg0) {
-    KPADSetHoriParam(0, lbl_805FDEB0, lbl_805FDEB4);
-    fn_8020A398(*(s32*)(arg0 + 0x28C));
-    u8* p = arg0 + 0x94;
-    fn_801ECD1C(p, (s32)fn_801EC880(p, 0xAEB44737U), 0);
 }
 
 // 0x800BD3D4

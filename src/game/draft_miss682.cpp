@@ -5,14 +5,14 @@
 extern "C" {
 
 u32  RandomU32(void);                      // 0x80143460
-s32  RaySceneTest(void* ray);              // 0x80070458
+
 void ExperimentBase_UpdateHints(u8* p, f32 dt);           // 0x800704AC
 
 u8*  fn_800ABD80(u8* arg0);                // 0x800ABD80
 s32  fn_800AAAF8(u8* p, u8* q, f32* out);  // 0x800AAAF8
 s32  fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  // 0x801C3624
 void* fn_801ACCA0(u8* arg0, s32 arg1);     // 0x801ACCA0
-s32  fn_8016195C(void* p, s32 a, s32 b, void* c);  // 0x8016195C
+
 void fn_800BB658(u8* p, f32 dt);           // 0x800BB658
 s32  fn_800BC050(u8* p);                   // 0x800BC050
 s32  fn_800C2628(s32 a, s32 b);            // 0x800C2628 (a = word at obj+0x60, b = node value)
@@ -23,55 +23,18 @@ s32  fn_800AD340(u8* p, u8* a);            // 0x800AD340
 s32  fn_800AC850(u8* p, u8* a);            // 0x800AC850
 void fn_800AC390(u8* p, f32* a, f32 dt);  // 0x800AC390
 
-extern f32 lbl_805FDD18;
-extern f32 lbl_805FDD1C;
-extern f32 lbl_805FDD20;
-extern f32 lbl_805FDD54;
-extern f32 lbl_805FDD60;
-extern f32 lbl_805FDD64;
-extern f32 lbl_805FDD68;
-extern f32 lbl_805FDD6C;
-extern f32 lbl_805FDD70;
 extern f32 lbl_805FDF18;
 extern f32 lbl_805FDF1C;
 extern f32 lbl_805FDF28;
 extern f32 lbl_805FE248;
 extern f32 lbl_805FE390;
 extern f32 lbl_805FE3B0;
-extern f32 lbl_80346318[];
+
 extern u8 lbl_80383A88[];
-extern u8 lbl_8040E5F0[];
+
 }
 
 extern "C" {
-
-// 0x8009D710
-// Sets the flag at 0x3F0 and builds two effect parameter blocks from a ray-scene lookup.
-void AstralAvatar_BeginEffectWait(u8* arg0) {
-    f32 vecA[7];  // stack 0x30..0x48
-    f32 vecB[6];  // stack 0x18..0x2C (last slot is an integer 1)
-    f32 t;
-
-    *(u8*)(arg0 + 0x3F0) = 1;
-    vecA[0] = lbl_805FDD60;
-    vecA[1] = lbl_805FDD18;
-    vecA[2] = lbl_805FDD18;
-    vecA[3] = lbl_805FDD1C;
-    vecA[4] = lbl_805FDD1C;
-    t = lbl_80346318[RaySceneTest(arg0)];
-    vecA[5] = lbl_805FDD20 * t;
-    vecA[6] = lbl_805FDD64 * t;
-    *(s32*)(arg0 + 0x3F8) = fn_8016195C(lbl_8040E5F0, 4, 0, vecA);
-
-    vecB[0] = lbl_805FDD1C;
-    vecB[1] = lbl_805FDD54;
-    vecB[2] = lbl_805FDD68;
-    vecB[3] = lbl_805FDD6C;
-    vecB[4] = lbl_805FDD70;
-    *(s32*)&vecB[5] = 1;
-    *(s32*)(arg0 + 0x3FC) = fn_8016195C(lbl_8040E5F0, 0xD, 1, vecB);
-    *(f32*)(arg0 + 0x3F4) = lbl_805FDD1C;
-}
 
 // 0x800AA68C
 // Writes a 3-float output vector: either the interpolated point from fn_801C3624 or a stored default.

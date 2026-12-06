@@ -8,7 +8,7 @@ void ReactorFastener_UpdateTimer(u8* p, f32 dt);   // 0x8009803C (C++ linkage, d
 extern "C" {
 void  operator_delete(void* p);                                      // 0x801D426C
 void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);            // 0x801D6814
-void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);     // 0x80145EE8
+
 void  QuatGetForward(Vec3* out, const Quat* q);                      // 0x801454CC
 u32   RandomU32(void);                                               // 0x80143460
 s32   RaySceneTest(void* ray);                                       // 0x80070458 (takes no argument: returns a global index)
@@ -36,12 +36,7 @@ void  fn_801EC080(u8* a, u8* b);                                     // 0x801EC0
 void  CastleSaw_TreeFreeAll(u8* self, u8* payload);                            // 0x800A2E70
 void  CastleSaw_TreeFreeSubtree(u8* self, u8* node);                               // 0x800A3188
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
-void  fn_8009C1E8(f32* out, u8* p);                                  // 0x8009C1E8
-void* AstralRift_FindFollowCamera(u8* p);                                            // 0x8009A47C
-void  AstralAvatar_UpdateRiftMeter(u8* p, f32 dt);                                    // 0x8009CE40
-void  AstralAvatar_UpdateEaseLevel(u8* p, f32 dt);                                    // 0x8009CBE8
-BOOL  fn_80162B30(u8* p, s32 h);                                     // 0x80162B30
-void  fn_80162990(u8* p, s32 h);                                     // 0x80162990
+
 void  fn_800C597C(f32* out, u8* p, f32 t);                           // 0x800C597C
 void  fn_801455E0(f32* out, u8* quat);                               // 0x801455E0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180
@@ -54,7 +49,7 @@ extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 extern u8  lbl_803C4298[];       // 0x803C4298
 extern u8  lbl_8047C640[];       // 0x8047C640 (camera)
-extern u8  lbl_8040E5F0[];       // 0x8040E5F0
+
 extern void* lbl_805FB5F8;       // 0x805FB5F8 (current camera)
 extern s32 lbl_80347150[];       // 0x80347150
 extern s32 lbl_80347160[];       // 0x80347160
@@ -77,9 +72,9 @@ extern f32 lbl_805FDB78;
 extern f32 lbl_805FDB7C;
 extern f32 lbl_805FDD00;         // 6.0
 extern f32 lbl_805FDD18;         // 0.0
-extern f32 lbl_805FDD1C;         // 1.0
+
 extern f32 lbl_805FDD28;         // 4.0
-extern f32 lbl_805FDD40;
+
 extern f32 lbl_805FDD58;         // 0.0001
 extern f32 lbl_805FDD5C;         // 100000.0
 extern f32 lbl_805FE178;         // 0.0
@@ -107,20 +102,6 @@ static void BlendCorners(u8* base, f32 w0, f32 w1, f32 w2, f32 w3, f32* o) {
         f32 c3 = *(f32*)(base + 0x24 + c * 4);
         o[c] = ((c1 * w1 + c0 * w0) + c2 * w2) + c3 * w3;
     }
-}
-
-// Quaternion product r = a * b (x, y, z, w order), in the operation order the game uses.
-static void QuatMulXyzw(const f32* a, const f32* b, f32* r) {
-    f32 ax = a[0], ay = a[1], az = a[2], aw = a[3];
-    f32 bx = b[0], by = b[1], bz = b[2], bw = b[3];
-    f32 w = ((aw * bw - ax * bx) - ay * by) - az * bz;
-    f32 x = (ay * bz + (aw * bx + ax * bw)) - az * by;
-    f32 y = az * bx + (ay * bw + (aw * by - ax * bz));
-    f32 z = az * bw + ((aw * bz + ax * by) - ay * bx);
-    r[0] = x;
-    r[1] = y;
-    r[2] = z;
-    r[3] = w;
 }
 
 // Camera offset behind the orientation q: -p[0x2F8] along the forward vector plus -p[0x2FC]
@@ -341,66 +322,6 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
     ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[2] * lbl_80346FF0[RaySceneTest(NULL)]));
     ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[3] * lbl_80347000[RaySceneTest(NULL)]));
     ReactorLeak_UpdateMeterSounds(p, dt);
-}
-
-// 0x8009C618
-// Per-frame camera follow for p: while the +0x3F0 flag is set it only waits for the handle at
-// +0x3F8 to finish (then releases it). Otherwise it runs the sub-updates, takes the target's
-// orientation (turned by -p[0x304] about +Y when the target object has its flag set), places the
-// camera object at p+4 (rotation = target * p[0x3D8..], position = target + CameraOffset).
-void AstralAvatar_Update(u8* p, f32 dt) {
-    f32 cur[4];     // x, y, z, w
-    f32 rot[4];
-    f32 axis[3];
-    f32 pos[3];
-    f32 off[3];
-
-    if (*(u8*)(p + 0x3F0) != 0) {
-        if (*(s32*)(p + 0x3F8) != 0) {
-            if (fn_80162B30(lbl_8040E5F0, *(s32*)(p + 0x3F8)) == 0) {
-                *(u8*)(p + 0x3F0) = 0;
-                *(s32*)(p + 0x3F8) = 0;
-                fn_80162990(lbl_8040E5F0, *(s32*)(p + 0x3FC));
-                *(s32*)(p + 0x3FC) = 0;
-            }
-        }
-        return;
-    }
-
-    AstralAvatar_UpdateRiftMeter(p, dt);
-    if (*(u8*)(p + 0x3F0) == 0) AstralAvatar_UpdateEaseLevel(p, dt);
-    fn_8009C1E8(cur, *(u8**)(p + 0x264) + 0x9C);
-    u8* tgt = (u8*)AstralRift_FindFollowCamera(*(u8**)(p + 0x264));
-    if (tgt != NULL && *(u8*)(tgt + 0x5D) != 0) {
-        axis[0] = lbl_805FDD18;
-        axis[1] = lbl_805FDD1C;
-        axis[2] = lbl_805FDD18;
-        QuatFromAxisAngle((Quat*)rot, (const Vec3*)axis, lbl_805FDD40 * -*(f32*)(p + 0x304));
-        QuatMulXyzw(cur, rot, cur);
-    }
-    f32 base[4];
-    base[0] = *(f32*)(p + 0x3D8);
-    base[1] = *(f32*)(p + 0x3DC);
-    base[2] = *(f32*)(p + 0x3E0);
-    base[3] = *(f32*)(p + 0x3E4);
-    u8* obj = *(u8**)(p + 4);
-    f32 q[4];
-    QuatMulXyzw(cur, base, q);
-    *(f32*)(obj + 0xC) = q[0];
-    *(f32*)(obj + 0x10) = q[1];
-    *(f32*)(obj + 0x14) = q[2];
-    *(f32*)(obj + 0x18) = q[3];
-    MarkTransformDirty(*(u8**)(p + 4));
-
-    u8* tobj = *(u8**)(p + 0x264) + 0x9C;
-    ClipRingPoint(pos, tobj);
-    CameraOffset(p, cur, off);
-
-    obj = *(u8**)(p + 4);
-    *(f32*)(obj + 0) = pos[0] + off[0];
-    *(f32*)(obj + 4) = pos[1] + off[1];
-    *(f32*)(obj + 8) = pos[2] + off[2];
-    MarkTransformDirty(*(u8**)(p + 4));
 }
 
 // 0x8009D130

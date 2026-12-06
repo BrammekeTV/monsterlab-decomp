@@ -10,34 +10,23 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 extern "C" {
 BOOL   EntryAllowedAtRank(u8* e);                                     // rank gate for a lab entry
 void   GameLog(int level, int category, const char* fmt, ...);
-void*  MemAllocSmall(u32 size);
+
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
 s32    RaySceneTest(void* ray);                                       // 0x80070458
-void   ScopedLockCtor(ScopedLock* l);                                 // 0x801F5384
-void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53B0
 
 void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
 
-void   ReactorLeak_FindZoneObjects(u8* p);                                            // 0x8009487C
-void   ReactorLeak_SetupShells(u8* p);                                            // 0x800946E0
-void   ReactorLeak_SortRingSlots(u8* p);                                            // 0x80096F6C
-void   fn_800980C8(u8* obj, s32 mode);                                // 0x800980C8
-void   ReactorLightSetLevelColour(u8* p, s32 b);                                     // 0x800988F0
-void   fn_800C2180(u8* self, u8* tbl, s32 n);                         // 0x800C2180
 void   fn_8018BEA4(u8* p, f32 t);                                     // 0x8018BEA4
-u8*    fn_801B3308(void);                                             // 0x801B3308
-void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
+
 void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
 const char* FormatHashString(u32 hash);                                    // 0x801EB708
-void   fn_801F6CC4(u8* p, const f32* fwd, const f32* up);             // 0x801F6CC4
+
 void*  fn_80209814(void* v);                                          // 0x80209814
 u32    fn_8020A9A8(s32 handle);                                       // 0x8020A9A8
-void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                    // 0x8020B1C8
+
 u8*    fn_8021F32C(u8* p);                                            // 0x8021F32C
 u8*    fn_8021F368(u8* p, u8* seq);                                   // 0x8021F368
 u32    fn_8021F7C0(u8* p);                                            // 0x8021F7C0
@@ -50,12 +39,10 @@ u8*    fn_8021FFA4(u8* p, u8* seq, s32 idx, void* cbA, void* cbB, f32 f);  // 0x
 extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)
 extern void* gLab;
 
-extern f32 lbl_80347010[];               // table indexed by RaySceneTest
 extern f32 lbl_80347230[];
 extern f32 lbl_80347240[];
 extern f32 lbl_80347250[];
 
-extern u8 lbl_803C6B60[];
 extern s32 lbl_805F8F24;
 extern s32 lbl_805FB27C;
 extern s32 lbl_805FB280;
@@ -70,15 +57,9 @@ static const u32 kHashBrainChunks  = 0x1C88E0ABu;  // "brain_chunksA"
 static const u32 kHashBrainBody    = 0xB2E0CC76u;  // "brain_bodyA"
 static const u32 kHashBrainPowerup = 0xE50FB3E0u;  // "brain_powerupA"
 static const u32 kHashBrainPointer = 0xA0787F34u;  // "brain_pointerA"
-static const u32 kHashObstacle01   = 0xC78ADFBEu;  // "astral_obstacle_01A"
-static const u32 kHashObstacle02   = 0xECA78C7Du;  // "astral_obstacle_02A"
-static const u32 kHashObstacle03   = 0xF5BCBD3Cu;  // "astral_obstacle_03A"
-static const u32 kHashObstacle04   = 0xBAFD2BFBu;  // "astral_obstacle_04A"
-static const u32 kHashObstacle05   = 0xA3E61ABAu;  // "astral_obstacle_05A"
-static const u32 kHashObstacle06   = 0x88CB4979u;  // "astral_obstacle_06A"
 
 typedef u8* (*ObjVFn)(u8* self);
-typedef void (*ObjVFnArg)(u8* self, s32 a);
+
 typedef void (*HitVFn)(u8* self, u8* other, s16 a, s8 b, f32* dir, f32 force);
 
 // Zone resource block for zone index idx (world block +0x1A4 array, stride gZoneResourceSize).
@@ -216,94 +197,6 @@ void BrainToss_FindZoneObjects(u8* self, f32 unused) {
         for (s32 j = 0; j < (s32)*(u8*)(zr + 0xA4); j++) {
             u8* rec = *(u8**)(zr + 0xA0) + j * 0x4C;
             if (*(u32*)(rec + 0x2C) == 0x31E1E0B1u) *(u8**)(self + 0x31C) = rec;
-        }
-    }
-}
-
-// 0x800943CC
-// Init: releases the object at +0x1D8, sets the difficulty value at +0x35C, clears the eight
-// slots at +0x194, sets defaults and the two fixed orientation vectors for fn_801F6CC4.
-void ReactorLeak_Init(u8* self) {
-    u8* old = *(u8**)(self + 0x1D8);
-    if (old != NULL) {
-        fn_800980C8(old, 0);
-        *(u8**)(self + 0x1DC) = *(u8**)(self + 0x1D8);
-    }
-    *(s32*)(self + 0x1D8) = 0;
-    *(s32*)(self + 0x1DC) = 0;
-    f32 diff = lbl_80347010[RaySceneTest(NULL)];
-    *(f32*)(self + 0x360) = -1.0f;
-    *(f32*)(self + 0x35C) = diff;
-    ReactorLeak_FindZoneObjects(self);
-    ReactorLeak_SetupShells(self);
-    ReactorLeak_SortRingSlots(self);
-    for (s32 i = 0; i < 8; i++) ReactorLightSetLevelColour(((u8**)(self + 0x194))[i], 0);
-    *(f32*)(self + 0x358) = 50.0f;
-    *(f32*)(self + 0x36C) = 0.0f;
-    *(u8*)(self + 0x370) = 0;
-    *(f32*)(self + 0x378) = 0.0f;
-    *(s32*)(self + 0x37C) = 0;
-    *(f32*)(self + 0x374) = -1.0f;
-    *(s32*)(self + 0x278) = 1;
-    *(f32*)(self + 0x274) = 0.25f;
-    PtrListAddUnique(fn_801B3308(), self + 0x1E0);
-    Vec3 fwd = Vec3Normalized(Vec3{ 0.0f, 0.0f, -1.0f });
-    Vec3 up = Vec3Normalized(Vec3{ 0.0f, -1.0f, 0.0f });
-    fn_801F6CC4(self + 0x294, &fwd.x, &up.x);
-    PtrListAddUnique(fn_801B3308(), self + 0x294);
-    EnsureVoiceHandle();
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
-    *(s32*)(self + 0x380) = -1;
-}
-
-// True for the six astral_obstacle_0xA object types.
-static inline bool IsAstralObstacle(u32 h) {
-    return h == kHashObstacle01 || h == kHashObstacle02 || h == kHashObstacle03 ||
-           h == kHashObstacle04 || h == kHashObstacle05 || h == kHashObstacle06;
-}
-
-// 0x8009B320
-// Counts the astral obstacles of the second zone into +0x14, allocates the pointer array at +0x10
-// and fills it, flagging each (0x400000), running its virtual +0x18 hook and clearing byte +0x270.
-void AstralObstacleList_Collect(u8* self) {
-    fn_800C2180(self, lbl_803C6B60, 6);
-    *(s32*)(self + 0x14) = 0;
-    u8* res = ZoneRes(1);
-    s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);
-    for (s32 i = 0; i < total; i++) {
-        u8* obj;
-        u8* rec;
-        ZoneObjAt(ZoneRes(1), i, &obj, &rec);
-        if ((*(u32*)(rec + 0x1C) & 0x40) && obj != NULL) {
-            u8* info = *(u8**)(obj + 0x9C);
-            u32 type = (info != NULL) ? *(u32*)(info + 0x8) : 0;
-            if (IsAstralObstacle(type)) *(s32*)(self + 0x14) = *(s32*)(self + 0x14) + 1;
-        }
-    }
-    // original allocates count * 4 (32-bit pointers)
-    *(void**)(self + 0x10) = MemAllocSmall(*(s32*)(self + 0x14) * sizeof(u8*));
-    res = ZoneRes(1);
-    total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);
-    s32 k = 0;
-    for (s32 i = 0; i < total; i++) {
-        u8* obj;
-        u8* rec;
-        ZoneObjAt(ZoneRes(1), i, &obj, &rec);
-        if ((*(u32*)(rec + 0x1C) & 0x40) && obj != NULL) {
-            u8* info = *(u8**)(obj + 0x9C);
-            u32 type = (info != NULL) ? *(u32*)(info + 0x8) : 0;
-            if (IsAstralObstacle(type)) {
-                u8** arr = (u8**)*(u8**)(self + 0x10);
-                arr[k] = obj;
-                *(u32*)(arr[k] + 0x15C) |= 0x400000;
-                u8* o = ((u8**)*(u8**)(self + 0x10))[k];
-                ScopedLock lock;
-                ScopedLockCtor(&lock);
-                (*(ObjVFnArg*)(*(u8**)o + 0x18))(o, 0);
-                ScopedLockDtor(&lock, -1);
-                *(u8*)(((u8**)*(u8**)(self + 0x10))[k] + 0x270) = 0;
-                k++;
-            }
         }
     }
 }

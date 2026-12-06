@@ -139,9 +139,6 @@ u32 BrainTossRumbleOnMiss(void) { return 0; }
 // 0x80083458
 void BrainChunkUpdateSplat(u32 a3) {}
 
-// 0x80098BD0
-s32 ReactorLeakIdleNearHeart(void) { return 1; }
-
 // 0x800C6A58
 void Stitching_Bug_PositionToHide(void* a3) {}
 
@@ -196,15 +193,6 @@ s32 BrazierSymbolIsReadyToMoveBack(void* a3) {
     *(s32*)((u8*)a3 + 0x2D8) = 0;
     return *(s32*)((u8*)a3 + 0x2D8);
 }
-
-// 0x800999A4
-void* ReactorHeartGetTargetLeak(void* a3) { return *(void**)((u8*)a3 + 0x268); }
-
-// 0x800999AC
-void* ReactorHeartGetMagnetLight(void* a3) { return *(void**)((u8*)a3 + 0x26C); }
-
-// 0x80099A9C
-void ReactorHeartUpdateTimer(void* a3) { *(f32*)((u8*)a3 + 0x270) = *(f32*)((u8*)a3 + 0x270) + *(f32*)(gWorldState + 12); }
 
 // 0x800A1998
 void SetSawInput(s32 a3) { lbl_805FB158[0xCC8] = a3 != 0; }

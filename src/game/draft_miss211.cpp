@@ -20,10 +20,6 @@ s32 fn_801EFB48(s32 a0);                                   // 0x801EFB48
 s32 fn_801EFBB8(s32 a0, s32 a1);                                   // 0x801EFBB8
 void    fn_801EFC28(void);                                   // 0x801EFC28
 u64     fn_801425DC(u8* timer);                              // 0x801425DC
-void    KPADSetPosParam(s32 a, f32 b, f32 c);                    // 0x8027D270
-u8*     fn_801B3308(void);                                   // 0x801B3308
-void    PtrListAddUnique(u8* p, u8* q);                           // 0x801B3310
-s32     RaySceneTest(void* ray);                             // 0x80070458
 
 void    BufferFree(void* p);
 
@@ -32,13 +28,6 @@ extern u8   lbl_80386288[];     // 0x80386288 (vtable)
 extern s32  lbl_80349000[];     // 0x80349000 (4-word block)
 
 extern f32  lbl_806001C8;       // 0x806001C8 (float constant)
-
-extern f32  lbl_805FDD18;       // 0x805FDD18 (float constant)
-extern f32  lbl_805FDD1C;       // 0x805FDD1C (float constant)
-extern f32  lbl_805FDD20;       // 0x805FDD20 (float constant)
-extern f32  lbl_805FDD24;       // 0x805FDD24 (float constant)
-extern f32  lbl_803462F8[];     // 0x803462F8 (f32 table)
-extern u8   lbl_803C4298[];     // 0x803C4298 (level info block)
 
 extern u8   lbl_804DD0F0[];     // 0x804DD0F0
 extern u8   lbl_805FB768[];     // 0x805FB768 (static object)
@@ -61,31 +50,6 @@ u8* fn_801F8110(u8* p, s32 a4) {
     fn_801F8628(p, flags, 4);
     fn_801F900C(p, (const u8*)blk);
     return p;
-}
-
-// 0x8009C414
-// Stores the float parameters for the object at p and points its two sub-objects at the
-// level info block.
-void AstralAvatar_SetParams(u8* p, u8* arg1) {
-    KPADSetPosParam(*(s32*)(lbl_803C4298 + 0x38), lbl_805FDD18, lbl_805FDD1C);
-    *(void**)(p + 0x264) = arg1;
-    PtrListAddUnique(fn_801B3308(), p + 0x268);
-    *(s32*)(p + 0x3BC) = 1;
-    *(f32*)(p + 0x3B8) = lbl_805FDD20;
-    PtrListAddUnique(fn_801B3308(), p + 0x324);
-    u8* ray = *(u8**)(p + 0x4);
-    *(f32*)(p + 0x3D8) = *(f32*)(ray + 0xC);
-    *(f32*)(p + 0x3DC) = *(f32*)(ray + 0x10);
-    *(f32*)(p + 0x3E0) = *(f32*)(ray + 0x14);
-    *(f32*)(p + 0x3E4) = *(f32*)(ray + 0x18);
-    f32 hit = lbl_803462F8[RaySceneTest(ray)];
-    *(f32*)(p + 0x3EC) = lbl_805FDD24;
-    *(f32*)(p + 0x3E8) = hit;
-    *(u8*)(p + 0x3F0) = 0;
-    *(f32*)(p + 0x3F4) = lbl_805FDD1C;
-    *(s32*)(p + 0x3F8) = 0;
-    *(s32*)(p + 0x3FC) = 0;
-    *(s32*)(p + 0x400) = 0;
 }
 
 // 0x801ED624

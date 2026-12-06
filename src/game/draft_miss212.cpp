@@ -13,9 +13,7 @@ typedef void (*VFnSelf)(u8* self);                    // virtual slot taking onl
 typedef void (*VFnSelfArg)(u8* self, u8* arg);        // virtual slot with one pointer argument
 typedef void (*VFnSelfFloat)(u8* self, f32 v);        // virtual slot with one float argument
 typedef void (*VFnGetVec)(f32* out, u8* self);        // virtual slot writing a vec3
-typedef void (*VFnGetVecF)(f32* out, u8* self, f32 a, f32 b);  // same, with two float arguments
-typedef void (*VFnVec2)(u8* self, f32* a, f32* b);    // virtual slot taking two vec3 pointers
-typedef void (*VFnVec1)(u8* self, f32* a);            // virtual slot taking one vec3 pointer
+
 typedef void (*VFnInt)(u8* self, s32 v);              // virtual slot with one int argument
 
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
@@ -33,7 +31,7 @@ u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 
 void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
 void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
-f64 fn_8033F1F4(f64 x);                                          // 0x8033F1F4
+
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void operator_delete(void* p);                                   // 0x801D426C
 s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
@@ -104,7 +102,7 @@ extern u8 lbl_8035CF88[];    // 0x8035CF88 (vtable)
 extern u8 lbl_8035D020[];    // 0x8035D020 (vtable)
 extern u8 lbl_8035D080[];    // 0x8035D080 (vtable)
 extern u8 lbl_803C6C08[];    // 0x803C6C08
-extern u8 lbl_803C4298[];    // 0x803C4298
+
 extern u8* lbl_805FB158;     // 0x805FB158
 extern u8* lbl_805FB160;     // 0x805FB160
 extern u8* lbl_805FB164;     // 0x805FB164
@@ -390,67 +388,6 @@ u8* fn_8009F8E8(u8* p) {
     *(u32*)(p + 0x30) = 0xFAB3B8A8u;
     *(u32*)(p + 0x34) = 0x63BAE912u;
     return p;
-}
-
-// 0x800A0BAC
-// Aims the boss prop's camera pair: takes the sub-object's direction vector, computes its angle
-// to the +Y axis (signed by the +X dot), rotates two reference offsets by it in the XY plane,
-// translates them by the sub-object position, stores them at +0xC94/+0xCA0 and hands them to the
-// two global objects (slots 0x2C/0x1C on the first, 0x98 on the second).
-void CastleSaw_AimCamera(u8* p) {
-    f32 a[3] = { 0.0f, -11.0f, 8.0f };   // sp44
-    f32 b[3] = { 0.0f, 8.0f, 0.0f };     // sp38
-    f32 v[3];                            // sp2C
-    f32 t[3];                            // sp8
-    f32 up[3] = { 0.0f, 1.0f, 0.0f };
-    f32 fwd[3] = { 1.0f, 0.0f, 0.0f };
-    // f1/f2 still hold -11.0 / 0.0 here
-    (*(VFnGetVecF*)(*(u8**)(p + 0x160) + 0x28))(v, p + 0x8C, -11.0f, 0.0f);
-    f32 lenV2 = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
-    f32 dot = v[2] * 0.0f + (v[0] * 0.0f + v[1] * up[1]);
-    f32 lenV = (lenV2 > 0.0f) ? sqrtf(lenV2) : 0.0f;
-    f32 lenU2 = up[2] * up[2] + (up[0] * up[0] + up[1] * up[1]);
-    f32 lenU = (lenU2 > 0.0f) ? sqrtf(lenU2) : 0.0f;
-    f32 den = lenV * lenU;
-    f32 ang = 0.0f;
-    if (!(den <= 0.0f)) {
-        f32 c = dot / den;
-        c = (c < -1.0f) ? -1.0f : ((c > 1.0f) ? 1.0f : c);
-        ang = 0.63661975f * (f32)fn_8033F1F4((f64)c);
-    }
-    if (v[0] * fwd[0] + v[1] * fwd[1] + v[2] * fwd[2] > 0.0f) ang = -ang;
-    f32 th = 1.5707964f * ang;
-    f32 c1 = cosf(th);
-    f32 s1 = sinf(th);
-    f32 nbx = b[0] * c1 + b[1] * (-s1);
-    f32 nby = b[1] * c1 + b[0] * s1;
-    b[0] = nbx;
-    b[1] = nby;
-    th = 1.5707964f * ang;
-    f32 c2 = cosf(th);
-    f32 s2 = sinf(th);
-    f32 nax = a[0] * c2 + a[1] * (-s2);
-    f32 nay = a[1] * c2 + a[0] * s2;
-    a[1] = nay;
-    a[0] = nax;
-    ClipRingPoint(t, p + 0x8C);
-    b[0] += t[0];
-    b[1] += t[1];
-    b[2] += t[2];
-    a[0] += t[0];
-    a[1] += t[1];
-    a[2] += t[2];
-    *(f32*)(p + 0xC94) = a[0];
-    *(f32*)(p + 0xC98) = a[1];
-    *(f32*)(p + 0xC9C) = a[2];
-    *(f32*)(p + 0xCA0) = b[0];
-    *(f32*)(p + 0xCA4) = b[1];
-    *(f32*)(p + 0xCA8) = b[2];
-    u8* g1 = *(u8**)(lbl_803C4298 + 4);
-    (*(VFnVec2*)(*(u8**)g1 + 0x2C))(g1, a, b);
-    (*(VFnVec1*)(*(u8**)g1 + 0x1C))(g1, a);
-    u8* g2 = *(u8**)(lbl_803C4298 + 8);
-    (*(VFnSelfFloat*)(*(u8**)g2 + 0x98))(g2, 0.0f);
 }
 
 // 0x800A53B8

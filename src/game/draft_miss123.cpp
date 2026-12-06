@@ -12,19 +12,13 @@ extern "C" {
 
 void EulerToQuat(Quat* out, const Vec3* euler);
 
-s32  RaySceneTest(void* ray);                                         // 0x80070458 (really returns lbl_805FB124)
 void ScopedLockCtor(ScopedLock* l);                                   // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                        // 0x801F53B0
-
-void PlayExperimentSound(void* owner, u32 id, s32 vol);
-void StopExperimentSound(void* owner, u32 id);
 
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (operator new)
 
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)
-void ReactorFastener_SetLeakLevel(u8* p, s32 b);                                       // 0x800980F8
-void fn_800712B4(void);                                               // 0x800712B4
-void fn_800712B8(void);                                               // 0x800712B8
+
 void fn_80070FD8(u8* obj);                                            // 0x80070FD8
 
 s32  LabExperimentGrade(u8* lab);
@@ -48,10 +42,6 @@ extern s32 gScreenWidth;            // 0x805F9388
 extern void* gLab;                  // 0x805FBBC8
 extern u8 gWorldState[];            // 0x803E6D00
 
-extern f32 lbl_80346FA0[];          // 0x80346FA0
-extern f32 lbl_80347040[];          // 0x80347040
-extern f32 lbl_80347050[];          // 0x80347050
-extern f32 lbl_80347060[];          // 0x80347060
 extern u8 lbl_803C4298[];           // 0x803C4298
 
 extern u8* lbl_805FB120;            // 0x805FB120 (tracked actor)
@@ -63,25 +53,7 @@ extern u8 lbl_8035B8F0[];            // 0x8035B8F0 (vtable)
 typedef void (*VFn)(u8*, s32);
 typedef void (*VFn0)(u8*);
 
-static const u32 kHashRattle = 0x1228CC56u;    // "reactor_leak_plate_rattle_01"
 static const u32 kHashTestObj = 0x7330664Au;   // "test_object_01A"
-
-static inline f32 Clamp01(f32 v) {
-    if (v < 0.0f) return 0.0f;
-    if (v > 1.0f) return 1.0f;
-    return v;
-}
-
-// Number of occupied slots (slot + 0x26C > 0) among the *(p + 0x1B4) pointers at p + 0x9C.
-static s32 CountActiveSlots(u8* p) {
-    s32 n = 0;
-    s32 cnt = *(s32*)(p + 0x1B4);
-    for (s32 i = 0; i < cnt; i++) {
-        u8* slot = *(u8**)(p + 0x9C + i * 4);
-        if (slot != NULL && *(u8*)(slot + 0x26C) > 0) n++;
-    }
-    return n;
-}
 
 // Type-1 check on the experiment object: returns NULL when the tag at +0 is not 1.
 static inline u8* AsExperiment(u8* p) {
@@ -232,66 +204,6 @@ u8* fn_8008B430(u8* arg0, s32 a, void* params, s32 b) {
         EulerToQuat((Quat*)(arg0 + 0x37C + i * 0x18), (const Vec3*)(arg0 + 0x454 + i * 0xC));
     }
     return arg0;
-}
-
-// 0x800968C4
-// Experiment slot meter update: counts occupied slots, then drives the meter at +0x35C from the table
-// entry for the current grade (rising/falling plays the matching tick), advances the selected slot
-// (+0x1D8) and starts/stops the plate rattle sound when the occupied count changes between zero/non-zero.
-void ReactorLeak_ManipulateFastener(u8* arg0) {
-    s32 before = CountActiveSlots(arg0);
-    if (*(u8**)(arg0 + 0x1D8) == NULL) return;
-
-    *(f32*)(arg0 + 0x374) = -1.0f;
-    *(f32*)(*(u8**)(arg0 + 0x90) + 0x274) = 0.08f;
-    RaySceneTest(*(void**)(arg0 + 0x90));
-    f32 f30 = lbl_80346FA0[RaySceneTest(NULL)];
-    u8* sel = *(u8**)(arg0 + 0x1D8);
-    if (*(u8*)(sel + 0x26C) > 0) {
-        f32 d = lbl_80347040[RaySceneTest(NULL)];
-        if (d > 0.0f) {
-            fn_800712B8();
-        } else if (d < 0.0f) {
-            fn_800712B4();
-        }
-        *(f32*)(arg0 + 0x35C) = Clamp01(*(f32*)(arg0 + 0x35C) + d);
-        sel = *(u8**)(arg0 + 0x1D8);
-        ReactorFastener_SetLeakLevel(sel, *(u8*)(sel + 0x26C) - 1);
-        sel = *(u8**)(arg0 + 0x1D8);
-        if (*(u8*)(sel + 0x26C) == 0) {
-            f32 d2 = lbl_80347060[RaySceneTest(NULL)];
-            if (d2 > 0.0f) {
-                fn_800712B8();
-            } else if (d2 < 0.0f) {
-                fn_800712B4();
-            }
-            *(f32*)(arg0 + 0x35C) = Clamp01(*(f32*)(arg0 + 0x35C) + d2);
-            if (f30 >= 0.0f && *(u8*)(arg0 + 0x370) == 0) {
-                *(f32*)(arg0 + 0x36C) = f30;
-                *(u8*)(arg0 + 0x370) = 1;
-            }
-        }
-    } else {
-        f32 d = lbl_80347050[RaySceneTest(NULL)];
-        if (d > 0.0f) {
-            fn_800712B8();
-        } else if (d < 0.0f) {
-            fn_800712B4();
-        }
-        *(f32*)(arg0 + 0x35C) = Clamp01(*(f32*)(arg0 + 0x35C) + d);
-        sel = *(u8**)(arg0 + 0x1D8);
-        if (*(u8*)(sel + 0x26C) == 0) ReactorFastener_SetLeakLevel(sel, 1);
-    }
-
-    if (before == 0) {
-        if (CountActiveSlots(arg0) > 0) {
-            PlayExperimentSound(NULL, kHashRattle, 1);
-            return;
-        }
-    }
-    if (before > 0) {
-        if (CountActiveSlots(arg0) == 0) StopExperimentSound(NULL, kHashRattle);
-    }
 }
 
 }  // extern "C"

@@ -40,16 +40,6 @@ extern "C" void fn_80079F64(void) {
     app_StopMusic();
 }
 
-// 0x80095158
-extern "C" void ReactorLeak_UpdateHints(u8* a3, f32 f1) {
-    ExperimentBase_UpdateHints(a3, f1);
-}
-
-// 0x8009A7C0
-extern "C" void AstralRift_UpdateHints(u8* a3, f32 f1) {
-    ExperimentBase_UpdateHints(a3, f1);
-}
-
 // 0x8009B230
 extern "C" void fn_8009B230(u8* a3) {
     fn_800C45C4(a3);
@@ -73,11 +63,6 @@ extern "C" void fn_8009B23C(u8* a3) {
 // 0x8009B240
 extern "C" void fn_8009B240(u8* a3) {
     fn_800C1D44(a3);
-}
-
-// 0x800A1BE4
-extern "C" void CastleSaw_UpdateHints(u8* a3, f32 f1) {
-    ExperimentBase_UpdateHints(a3, f1);
 }
 
 // 0x800C4220
