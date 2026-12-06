@@ -69,7 +69,6 @@ extern u8   lbl_80359ED8[];                // 0x80359ED8 (vtable)
 extern const char lbl_80359ECC[];          // 0x80359ECC ("projectile")
 extern u8   lbl_80412998[];                // 0x80412998 (render stats block)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
-extern void* lbl_805FB0DC;                 // 0x805FB0DC (active conversation object)
 
 extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
@@ -453,14 +452,6 @@ void EndTest(void) {
     *(s32*)(lbl_803F22D8 + 0x304) = 0;
     if (file == NULL) return;
     fn_80333424(lbl_80375E18, file);
-}
-
-// 0x80051724
-// Script callback: forwards a0 to the active conversation object's virtual slot 0xA0 (tail call).
-void EnqueIdleAnim(u32 a0) {
-    void* obj = lbl_805FB0DC;
-    if (obj == NULL) return;
-    (*(void (**)(void*, u32))(*(u8**)obj + 0xA0))(obj, a0);
 }
 
 }  // extern "C"

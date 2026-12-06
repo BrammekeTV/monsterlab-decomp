@@ -10,8 +10,6 @@ extern "C" {
 struct PathFollower;
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
-// Vtable / function-pointer call shapes used below.
-typedef u8* (*GetRecFn)(u8* self);
 typedef void (*VoidSelfFn)(u8* self);
 typedef void (*VoidSelfIntFn)(u8* self, s32 a);
 typedef void (*ObjVisitFn)(u8* self, u8* other);
@@ -20,10 +18,9 @@ extern "C++" void* gEventMgr;
 extern "C++" void* gScreenSets;
 extern void* gObjDb;
 extern u8 gGame[];
-extern void* lbl_805FB5F8;
+
 extern void* lbl_805FBBAC;
 extern u8 lbl_8047C760[];
-extern u8 lbl_80412B20[];
 
 extern "C" {
 
@@ -34,7 +31,7 @@ BOOL PathIsAtJunction(PathFollower* p);
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 u32 RandomU32(void);
 s32 RaySceneTest(void* ray);
-void RendClear(int flags, int a, int b, f32 depth);
+
 void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
 void* ScreenSetFindElement(void* set, u32 hash);
@@ -67,10 +64,7 @@ void fn_800B9D94(u8* p);
 void fn_800BA2E8(u8* p);
 void fn_800BFAC0(u8* arg0, f32* arg1);
 s32 fn_800C0AE8(u8* p);
-void fn_80171228(u8* a, u8* b, u8* c, f32 scale);
-void fn_80182ABC(u8* p);
-void fn_80183CFC(u8* p);
-void fn_80183E88(u8* p);
+
 s32 fn_801B1DD4(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
 u8* fn_801B3308(void);
 void fn_801B3310(u8* p, u8* q);
@@ -79,8 +73,7 @@ s32 fn_801B52AC(u8* p);
 
 void fn_801C849C(u8* mgr, u8* item);
 void* fn_801D40E0(s32 n);
-s32 fn_801DA780(u8* a3);
-u8* fn_801DA788(u8* a3, s32 i);
+
 void* fn_80209814(void* v);
 void fn_8020B1D4(void* handle, s32 a);
 
@@ -93,9 +86,6 @@ static void EnsureVoiceHandle(void) {
     }
 }
 
-extern f32 lbl_805FD240;
-extern f32 lbl_805FD244;
-extern f32 lbl_805FD248;
 extern f32 lbl_805FD468;
 extern f32 lbl_805FD570;
 extern f32 lbl_805FD588;
@@ -109,47 +99,6 @@ extern f32 lbl_80346ED0[];
 extern f32 lbl_80346EE0[];
 extern f32 lbl_80346F00[];
 extern const char lbl_805F88D8[];
-
-// 0x8004BB64
-// Scene pass: clears the screen, then for each of five slots (arg0+0xC50 + 4k) pushes the
-// slot's attached records through fn_80171228, and finally resets the static record.
-void fn_8004BB64(u8* arg0) {
-    s32 vecA[3] = {0, 0, 0};
-    f32 vecB[3] = {lbl_805FD240, lbl_805FD240, lbl_805FD248};
-
-    RendClear(4, 0, 0, lbl_805FD244);
-    fn_80182ABC(lbl_80412B20);
-    for (s32 k = 4; k >= 0; k--) {
-        u8* r28 = *(u8**)(arg0 + 4 * k + 0xC50);
-        if (r28 == NULL) continue;
-
-        u8* rec = (*(GetRecFn*)(*(u8**)r28 + 0xC))(r28);
-        s32 count = fn_801DA780(rec);
-        rec = (*(GetRecFn*)(*(u8**)r28 + 0xC))(r28);
-        *(s32*)(rec + 8) |= 2;
-
-        for (s32 i = 0; i < count; i++) {
-            u8* cam = (u8*)lbl_805FB5F8;
-            u8* e = fn_801DA788((*(GetRecFn*)(*(u8**)r28 + 0xC))(r28), i);
-            f32 f9 = *(f32*)(e + 0x14);
-            f32 f8 = *(f32*)(e + 0x18);
-            f32 f7 = *(f32*)(e + 0x1C);
-            f32 f6 = *(f32*)(e + 0x20);
-            f32 f5 = *(f32*)(cam + 0xD0);
-            f32 f4 = *(f32*)(cam + 0xD4);
-            f32 f3 = *(f32*)(cam + 0xD8);
-            f32 dot = (f7 * f3) + ((f9 * f5) + (f8 * f4));
-            f32 scale = (*(f32*)(cam + 0xDC) - dot) + f6;
-            u8* e2 = fn_801DA788((*(GetRecFn*)(*(u8**)r28 + 0xC))(r28), i);
-            fn_80171228(e2, (u8*)vecA, (u8*)vecB, scale);
-        }
-
-        rec = (*(GetRecFn*)(*(u8**)r28 + 0xC))(r28);
-        *(s32*)(rec + 8) &= ~2;
-    }
-    fn_80183CFC(lbl_80412B20);
-    fn_80183E88(lbl_80412B20);
-}
 
 // 0x80065D1C
 // Per-frame update of a moving object: steps its timer and position, and sends the

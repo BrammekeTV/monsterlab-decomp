@@ -29,19 +29,12 @@ void  GameLog(int level, int category, const char* fmt, ...);
 BOOL  ZoneIsLoaded(void* world, s32 zone);
 
 void  MonsterBuildPreset(u8* m, s32 preset);
-void  MonsterSetName(void* monster, const char* name);
-void* CharacterBuildFighter(void* c, s32 a, s32 b);               // 0x8004DAF8
 
 u32   StringHash(const char* s);                        // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);      // 0x80142EFC
 
 void* ScreenSetsFind(void* sets, s32 zone);
 
-extern f32 lbl_805FD25C;            // 0x805FD25C
-extern f32 lbl_805FD268;            // 0x805FD268
-extern const char lbl_805F8200[];   // 0x805F8200 (empty string)
-extern const char lbl_80354800[];   // 0x80354800 (string)
-extern const char lbl_8035480C[];   // 0x8035480C (string)
 extern s32 lbl_805FB034;            // 0x805FB034
 extern s32 lbl_803C4E28[];          // 0x803C4E28 (combat part zone-loaded flags)
 extern u8 lbl_805FB030[];           // 0x805FB030
@@ -165,9 +158,6 @@ void fixed_camera_return(ScriptCtx* ctx);
 void force_fixed_camera_return(ScriptCtx* ctx);
 }
 extern "C++" s32 gZoneResourceSize; // 0x805FB94C
-struct StringTable;
-extern "C++" StringTable* gStringTable;  // 0x805FB910
-extern "C++" void* gStringTable2;        // 0x805FB90C
 
 extern "C++" void* gObjDb;          // 0x805FB180
 extern "C++" u8 gWorldState[];      // 0x803E6D00
@@ -337,44 +327,6 @@ void VictoryShot_HideUI(void) {
         }
     }
     for (s32 i = count; i < 0x96; i++) gVictoryShotHiddenUI[i] = NULL;
-}
-
-// 0x8004D968
-// Sets up a monster from a preset index: attack timer (one of two constants depending on flag
-// 0x4000 of the class record), builds the preset into the monster at +0x898, sets the display
-// name from the preset's name hash (row +4), and for flag 0x200000 returns CharacterBuildFighter(obj, 0, arg2).
-void* CharacterSetPresetMonster(u8* obj, s32 preset, s32 arg2) {
-    if (!(*(u32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x4000)) {
-        *(f32*)(obj + 0x9F4) = lbl_805FD25C;
-    } else {
-        *(f32*)(obj + 0x9F4) = lbl_805FD268;
-    }
-    MonsterBuildPreset(obj + 0x898, preset);
-    *(u8*)(obj + 0xC84) = 1;
-    u8* spec = *(u8**)(gGameDb->data + 0x9180) + preset * 0x48;
-    s32 id = TextIdFromHash(*(u32*)(spec + 0x4));
-    const char* name;
-    if (id == -1) {
-        name = lbl_80354800;
-    } else if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** arr = *(const char***)t;
-        u32 idx = (u32)id & 0x7FFFFFFFu;
-        if (arr != NULL && idx < *(u32*)(t + 0xC)) name = arr[idx];
-        else name = lbl_805F8200;
-    } else {
-        u8* t = (u8*)gStringTable;
-        const char** arr = *(const char***)t;
-        if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) {
-            name = arr[(u32)id];
-        } else {
-            name = lbl_805F8200;
-            if (id == -1) name = lbl_8035480C;   // unreachable: id == -1 handled above
-        }
-    }
-    if (name != NULL) MonsterSetName(obj + 0x898, name);
-    if (*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x200000) return CharacterBuildFighter(obj, 0, arg2);
-    return NULL;
 }
 
 // True when the movie player exists, is active (lbl_805FB970 and lbl_805FB974) and its virtual

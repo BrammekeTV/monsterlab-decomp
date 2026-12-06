@@ -11,7 +11,7 @@ extern "C" {
 void*  EventPost(s32 id, void* sender);                              // 0x801F3918
 BOOL   FighterStatsHasEffect(u8* stats, s32 id);                     // 0x80214050
 int    SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EFC
-s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
+
 void   UISetText(void* el, const char* text, s32 a);                 // 0x8019EFC8
 void   UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1C
 BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F408
@@ -43,7 +43,7 @@ extern u8* lbl_805FAF78;             // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FAF94;             // 0x805FAF94 (countdown)
 extern u8  lbl_805FAF99;             // 0x805FAF99
 extern u32 lbl_805FB0A0;             // 0x805FB0A0 (last disabled HUD input hash)
-extern s32 lbl_805FB6B8;             // 0x805FB6B8
+
 extern u8  lbl_805F9618;             // 0x805F9618 (timer needs init)
 extern u32 lbl_805FB838;             // 0x805FB838 (frame counter, high word)
 extern u32 lbl_805FB83C;             // 0x805FB83C (frame counter, low word)
@@ -193,33 +193,6 @@ s32 CanAffordAction(s32 a0, s32 a1, s32 a2) {
     default:
         return 1;
     }
-}
-
-// 0x8005A420
-// Takes the character off the ground: triggers the ground object's leave actions (once when its
-// +0x8C is clear it also sets the entity's airborne flags), then clears the ground link and the
-// velocity block at +0x7B8..0x7CC, with +0x7D0 reset to 1.0.
-void CharacterLeaveGround(u8* arg0) {
-    s32 handle = *(s32*)(arg0 + 0x7B0);
-    u8* g = (u8*)fn_801B7198(&handle, 0);
-    if (g != NULL) {
-        if (*(s32*)(g + 0x8C) == 0) {
-            *(s32*)(arg0 + 0x790) = 1;
-            *(u32*)(arg0 + 0x838) |= 0x02000000;
-        }
-        u8* sub = *(u8**)(g + 0x9C);
-        if (sub != NULL && ((*(u32*)(sub + 0xA4) >> 27) & 0xF)) TriggerDoAction(sub + 0xA4, arg0, g);
-        if ((*(u32*)(g + 0x74) >> 27) & 0xF) TriggerDoAction(g + 0x74, arg0, g);
-    }
-    *(s32*)(arg0 + 0x7B4) = 0;
-    *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
-    *(f32*)(arg0 + 0x7B8) = 0.0f;
-    *(f32*)(arg0 + 0x7BC) = 0.0f;
-    *(f32*)(arg0 + 0x7C0) = 0.0f;
-    *(f32*)(arg0 + 0x7C4) = 0.0f;
-    *(f32*)(arg0 + 0x7C8) = 0.0f;
-    *(f32*)(arg0 + 0x7CC) = 0.0f;
-    *(f32*)(arg0 + 0x7D0) = 1.0f;
 }
 
 // 0x800224C4
@@ -441,26 +414,6 @@ void CameraShake(void* a0, f32 a1, f32 a2, f32 a3) {
 // Identical to CameraShake in the original code.
 void CameraShakeSynced(void* a0, f32 a1, f32 a2, f32 a3) {
     CameraShakeImpl((u8*)a0, a1, a2, a3);
-}
-
-// 0x800EF8B8
-// Returns the hash of the ground material below the entity, from the 4-bit index at
-// +0x748 (bits 12..15): goo, grass, water, wood, 0xB5CE36F5, metal, tile, dirt, 0x1A811CBE;
-// anything else is "default".
-u32 CharacterGetGroundMatBelow(u32 /*0x2E*/ a0) {
-    u8* p = (u8*)(uintptr_t)a0;
-    switch ((*(u32*)(p + 0x748) >> 12) & 0xF) {
-    case 1:  return 0x1B164D9Cu;  // "goo"
-    case 2:  return 0x5F595D43u;  // "grass"
-    case 3:  return 0x0C67D66Au;  // "water"
-    case 4:  return 0x0A08F4B9u;  // "wood"
-    case 5:  return 0xB5CE36F5u;
-    case 6:  return 0x37363679u;  // "metal"
-    case 7:  return 0x401A44B0u;  // "tile"
-    case 8:  return 0xAEF20C02u;  // "dirt"
-    case 9:  return 0x1A811CBEu;
-    default: return 0xDC1BFEC5u;  // "default"
-    }
 }
 
 // 0x801D8C04

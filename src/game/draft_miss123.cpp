@@ -8,66 +8,26 @@
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
-extern "C++" f32 ComputeLobSpeed(const Vec3* from, const Vec3* to, f32 angle, f32 gravity);   // 0x80019FB0 (projectile_math.cpp)
-
 extern "C" {
-void CharacterResetGroundState(u8* c, s32 a, s32 b);                 // 0x8005BAD4
+
 void EulerToQuat(Quat* out, const Vec3* euler);
 
 s32  RaySceneTest(void* ray);                                         // 0x80070458 (really returns lbl_805FB124)
 void ScopedLockCtor(ScopedLock* l);                                   // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                        // 0x801F53B0
-void Vec3Assign(Vec3* out, const Vec3* v);
-void Vec3Copy(Vec3* out, const Vec3* v);
-void Vec3NormalizeTo(Vec3* out, const Vec3* v);                       // 0x80055D9C
-void Vec3SetUnitZ(Vec3* v);
-void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);
+
 void PlayExperimentSound(void* owner, u32 id, s32 vol);
 void StopExperimentSound(void* owner, u32 id);
-
-void fn_8005263C(f32* q);                                             // 0x8005263C (quat identity)
-void fn_800526D0(u8* out);                                            // 0x800526D0 (matrix identity)
-u8*  fn_800526D4(u8* mtx);                                            // 0x800526D4 (matrix translation)
-void  QuatCopy(u8* dst, u8* src);                                   // 0x800531E4 (copy quat)
-void  fn_80053208(u8* q);                                              // 0x80053208 (identity quat)
-f32  fn_800549F4(u8* obj);                                            // 0x800549F4
-void Mtx34Copy(u8* dst, const u8* src);
-void  Mtx34SetTranslation(u8* mtx, const Vec3* v);
-void QuatToMtx34(f32* q, u8* mtx);                                    // 0x800553DC (quat to matrix)
-u8*  fn_800554D4(u8* mtx);                                            // 0x800554D4
-void fn_800554DC(u8* out, const u8* a, const u8* b);                  // 0x800554DC (matrix multiply)
-f32  QuatLengthSq(u8* q);                                              // 0x800570F8 (quat length squared)
-void fn_800557B4(u8* out);
-void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
-s32  fn_80058C00(f32 x);                                              // 0x80058C00
-f32  Vec3AngleBetween(const Vec3* a, const Vec3* b);                       // 0x8005B4A4 (dot)
-void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);            // 0x8005A244 (cross)
-void SkeletonGetBoneMtx(u8* skel, s32 idx, u8* outMtx);                      // 0x8005C020
-u8*  SkeletonGetBone(u8* skel, s32 idx);                                  // 0x8005C148
-void fn_8005C158(Vec3* out, const Vec3* v);                           // 0x8005C158
-void QuatScale(f32* out, f32* q, f32 s);                            // 0x8005C1CC
-void Mtx34Invert(u8* out, u8* in);                                    // 0x8005C204 (matrix inverse)
-s32  BoneRefGetIndex(u8* a3);                                             // 0x8005F444
-u8*  fn_8005E128(u8* a3);                                             // 0x8005E128
-void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
-void fn_80173EB0(u8* skel, s32 idx, u8* mtx);                         // 0x80173EB0
-void fn_8014474C(u8* src, f32* out);
-
-void fn_801458B0(f32* quat, f32* a, f32* b);
-void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
 
 void fn_8018A948(u8* obj, f32 t);
 f32  fn_8018BE30(void* obj, f32 a);
 void fn_8018C3D0(void* p);
-void* fn_801B50FC(u8* p);                                             // 0x801B50FC (returns the object's transform matrix)
-u8*  fn_801C668C(u8* key);
+
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (operator new)
 s32  fn_801DA780(u8* a3);
 u8*  fn_801DA788(u8* a3, s32 i);
-void* fn_801DA798(void* p);
+
 f64  floor(f64 x);                                              // 0x8033ED6C (floor)
-f64  fn_8033F1F4(f64 x);                                              // 0x8033F1F4 (acos)
-f64  fn_8033F1F8(f64 x);                                              // 0x8033F1F8 (asin)
 
 void fn_8007C5B4(u8* obj, u8* a, u8* b);
 void fn_8007A3F4(u8* obj, u8* a, u8* b);
@@ -106,8 +66,7 @@ extern f32 lbl_80347040[];          // 0x80347040
 extern f32 lbl_80347050[];          // 0x80347050
 extern f32 lbl_80347060[];          // 0x80347060
 extern u8 lbl_803C4298[];           // 0x803C4298
-extern f32 lbl_803C5670[];          // 0x803C5670 (quat, identity once initialised)
-extern u8 lbl_805FB11C;             // 0x805FB11C
+
 extern u8* lbl_805FB120;            // 0x805FB120 (tracked actor)
 extern u8* lbl_805FB134;            // 0x805FB134 (experiment object)
 extern s32 lbl_805FB124;            // 0x805FB124
@@ -126,11 +85,6 @@ static inline f32 Clamp01(f32 v) {
     if (v < 0.0f) return 0.0f;
     if (v > 1.0f) return 1.0f;
     return v;
-}
-
-// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
-static inline f32 SqrtPos(f32 x) {
-    return x > 0.0f ? sqrtf(x) : 0.0f;  // original: frsqrte with two Newton steps
 }
 
 static inline u32 F32Bits(f32 f) {
@@ -210,193 +164,6 @@ static inline u8* AsExperiment(u8* p) {
 }
 
 extern "C" {
-
-// 0x80060C90
-// True when the target is within r, roughly in front (within ~10 degrees in the ground plane) and flag 1 is set.
-s32 AiCharacterClearLineToTarget(u8* arg0, f32 r) {
-    u8* tgt = *(u8**)(arg0 + 0xA14);
-    s32 near;
-    if (tgt == NULL) {
-        near = 0;
-    } else {
-        u8* tp = *(u8**)(tgt + 0x4);
-        u8* sp = *(u8**)(arg0 + 0x4);
-        f32 dx = *(f32*)(tp + 0x0) - *(f32*)(sp + 0x0);
-        f32 dy = *(f32*)(tp + 0x4) - *(f32*)(sp + 0x4);
-        f32 dz = *(f32*)(tp + 0x8) - *(f32*)(sp + 0x8);
-        near = ((dz * dz) + ((dx * dx) + (dy * dy))) < (r * r);
-    }
-    if (near == 0) return 0;
-
-    f32 vx, vy;
-    if (*(s32*)(arg0 + 0xA08) & 8) {
-        u8* sp = *(u8**)(arg0 + 0x4);
-        vx = *(f32*)(arg0 + 0xB88) - *(f32*)(sp + 0x0);
-        vy = *(f32*)(arg0 + 0xB8C) - *(f32*)(sp + 0x4);
-    } else if (tgt != NULL) {
-        u8* tp = *(u8**)(tgt + 0x4);
-        u8* sp = *(u8**)(arg0 + 0x4);
-        vx = *(f32*)(tp + 0x0) - *(f32*)(sp + 0x0);
-        vy = *(f32*)(tp + 0x4) - *(f32*)(sp + 0x4);
-    } else {
-        return 0;
-    }
-    f32 vz = 0.0f;
-    u8* m = (u8*)fn_801B50FC(arg0);
-    f32 wx = *(f32*)(m + 0xC);
-    f32 wy = *(f32*)(m + 0x10);
-    f32 wz = 0.0f;
-    f32 dot = (vz * wz) + ((vx * wx) + (vy * wy));
-    f32 lenV = SqrtPos((vz * vz) + ((vx * vx) + (vy * vy)));
-    f32 lenW = SqrtPos((wz * wz) + ((wx * wx) + (wy * wy)));
-    f32 den = lenV * lenW;
-    f32 angle = 0.0f;
-    if (!(den <= 0.0f)) {
-        f32 c = dot / den;
-        if (c < -1.0f) c = -1.0f;
-        else if (c > 1.0f) c = 1.0f;
-        angle = 0.63661975f * (f32)fn_8033F1F4((f64)c);
-    }
-    if (angle < 0.17453292f && (*(s32*)(arg0 + 0xA08) & 1)) return 1;
-    return 0;
-}
-
-// 0x80061CC0
-// Lobs a shot at the looked-up target point (+0.5 up): picks a launch direction (at least 45 degrees up),
-// computes the speed with ComputeLobSpeed and, if reachable, sets the velocity and resets ground state.
-void AiCharacterJumpToTarget(u8* arg0) {
-    u8* t = fn_801C668C(arg0 + 0xBA8);
-    if (t == NULL) return;
-
-    Vec3 to;
-    to.x = *(f32*)(t + 0x4);
-    to.y = *(f32*)(t + 0x8);
-    to.z = *(f32*)(t + 0xC) + 0.5f;
-    u8* sp = *(u8**)(arg0 + 0x4);
-    Vec3 d;
-    d.x = to.x - *(f32*)(sp + 0x0);
-    d.y = to.y - *(f32*)(sp + 0x4);
-    d.z = (to.z - *(f32*)(sp + 0x8)) * 2.0f;
-    Vec3 dir = Vec3Normalized(d);
-    f32 z = dir.z;
-    if (z < -1.0f) z = -1.0f;
-    else if (z > 1.0f) z = 1.0f;
-    f32 elev = 0.63661975f * (f32)fn_8033F1F8((f64)z);
-    if (elev < 0.7853982f) {
-        dir.z = 0.0f;
-        dir = Vec3Normalized(dir);
-        dir.z = 1.0f;
-        dir = Vec3Normalized(dir);
-        elev = 0.7853982f;
-    }
-    f32 speed = ComputeLobSpeed((const Vec3*)sp, &to, elev, 6.0f);
-    if (speed > 0.0f) {
-        *(f32*)(arg0 + 0x844) = dir.x * speed;
-        *(f32*)(arg0 + 0x848) = dir.y * speed;
-        *(f32*)(arg0 + 0x84C) = dir.z * speed;
-        CharacterResetGroundState(arg0, 1, 0);
-        *(u8*)(arg0 + 0xBDD) = 1;
-        *(u8*)(arg0 + 0xB85) = 0;
-    }
-}
-
-// 0x800625A4
-// Steers one skeleton bone toward the tracked target: builds the aim rotation from the bone to the
-// target (dir at +0xA14), slerps the stored quat lbl_803C5670 toward it by dt * fn_800549F4 and writes
-// the resulting bone matrix back with fn_80173EB0.
-void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
-    s32 idx = BoneRefGetIndex(arg1);
-    if (idx == -1) return;
-    if (*(void**)(arg0 + 0xA14) == NULL) return;
-    if ((s8)lbl_805FB11C == 0) {
-        fn_80053208((u8*)lbl_803C5670);
-        lbl_805FB11C = 1;
-    }
-    u8* skel = **(u8***)(arg0 + 0xA0);
-    u8 mRest[0x30];
-    u8 mBone[0x30];
-    u8 mWorld[0x30];
-    u8 mAim[0x30];
-    u8 mTmp1[0x30];
-    u8 mTmp2[0x30];
-    u8 mInv1[0x30];
-    u8 mInv2[0x30];
-    u8 mNew[0x30];
-    u8 mRot[0x30];
-    fn_800526D0(mRest);
-    SkeletonGetBoneMtx(skel, idx, mRest);
-    u8* bone = SkeletonGetBone(skel, idx);
-    fn_800554DC(mBone, bone, (u8*)fn_801DA798(*(void**)(arg0 + 0x90)));
-    u8* bpos = fn_800526D4(mBone);
-    Vec3 dir;
-    Vec3 tmp;
-    Vec3 a;
-    Vec3 b;
-    Vec3Sub(&dir, (const Vec3*)fn_8005E128(*(u8**)(arg0 + 0xA14)), (const Vec3*)bpos);
-    Vec3NormalizeTo(&tmp, &dir);
-    Vec3Copy(&dir, &tmp);
-    Vec3Assign(&a, (const Vec3*)fn_800554D4(mBone));
-    Vec3Assign(&b, (const Vec3*)fn_800554D4((u8*)fn_801DA798(*(void**)(arg0 + 0x90))));
-    fn_8005C158(&tmp, &a);
-    Vec3Copy(&a, &tmp);
-    fn_8005C158(&tmp, &b);
-    Vec3Copy(&b, &tmp);
-    f32 dot = Vec3AngleBetween(&a, &b);
-    fn_800557B4(mAim);
-    if (dot > 0.001f) {
-        Vec3 axis;
-        fn_8005A244(&axis, &b, &a);
-        fn_80144624(mAim, &axis, dot);
-    }
-    f32 q1[4];
-    f32 q2[4];
-    f32 q3[4];
-    f32 q4[4];
-    f32 q5[4];
-    Vec3 up;
-    Mtx34TransformPoint(q1, mAim, &dir);
-    fn_8005263C(q2);
-    Vec3SetUnitZ(&up);
-    fn_801458B0(q2, q1, &up.x);
-    fn_800526D0(mWorld);
-    f32 len2 = QuatLengthSq((u8*)q2);
-    fn_8005263C(q3);
-    if (fn_80058C00(len2) != 0) {
-        fn_80053208((u8*)q4);
-        QuatCopy((u8*)q3, (u8*)q4);
-    } else {
-        QuatScale(q4, q2, 1.0f / len2);
-        QuatCopy((u8*)q3, (u8*)q4);
-    }
-    QuatToMtx34(q3, mWorld);
-    Mtx34SetTranslation(mWorld, (const Vec3*)fn_800526D4(mBone));
-    Mtx34Invert(mInv1, mRest);
-    fn_800554DC(mTmp1, mInv1, bone);
-    fn_800554DC(mTmp2, mTmp1, (u8*)fn_801DA798(*(void**)(arg0 + 0x90)));
-    fn_800526D0(mNew);
-    Mtx34Invert(mInv2, mTmp2);
-    fn_800554DC(mRot, mWorld, mInv2);
-    Mtx34Copy(mNew, mRot);
-    f32 q6[4];
-    fn_8005263C(q6);
-    fn_8014474C(mNew, q6);
-    f32 step = dt * fn_800549F4(arg0);
-    fn_80145F9C(q5, lbl_803C5670, q6, step);
-    QuatCopy((u8*)lbl_803C5670, (u8*)q5);
-    Vec3 npos;
-    Vec3Assign(&npos, (const Vec3*)fn_800526D4(mNew));
-    f32 len2b = QuatLengthSq((u8*)lbl_803C5670);
-    if (fn_80058C00(len2b) != 0) {
-        fn_80053208((u8*)q4);
-        QuatCopy((u8*)q3, (u8*)q4);
-    } else {
-        QuatScale(q4, lbl_803C5670, 1.0f / len2b);
-        QuatCopy((u8*)q3, (u8*)q4);
-    }
-    QuatToMtx34(q3, mNew);
-    Mtx34SetTranslation(mNew, &npos);
-    fn_80173EB0(skel, idx, mNew);
-}
 
 // 0x800655D8
 // Updates a light prop's scene node: alpha from the actor's fade, draw flags, and (unless pinned

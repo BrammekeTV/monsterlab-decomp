@@ -14,7 +14,6 @@ s32      fn_80220A2C(void);
 u8*      fn_801842C8(u8* a);                                 // 0x801842C8
 void     fn_80184590(u8* a, u8* b);                          // 0x80184590
 
-extern u8   lbl_805FBBE0[];
 extern u8   lbl_8047D248[];
 extern u8   lbl_8047D348[];
 extern void* lbl_805FB5F8;
@@ -66,32 +65,6 @@ s32 fn_8010A49C(u8* p, s32 kind) {
     fn_80220890(p, (s32)want);
     *(s32*)(p + 0x14) = saved;
     return result;
-}
-
-// 0x8011BC40
-// Scans the save block's list of part slots and writes the index of every slot whose
-// PartDef field at +0x18 equals target into out (s32 array). Returns the number written.
-s32 SaveFindPartsOfDef(u8* out, s32 target) {
-    u8 def[0x50];
-    u8* save;
-    s32 count = 0;
-    s32 idx = 0;
-    s32 i = 0;
-    s32 n;
-
-    save = *(u8**)lbl_805FBBE0;
-    n = *(s32*)(save + 0x10EC);
-    while (i < n) {
-        u8* ent = *(u8**)(save + i * 4 + 0xA58);
-        PartDbGetDef((PartDef*)def, gGameDb, *(s32*)ent);
-        if (*(s32*)(def + 0x18) == target) {
-            *(s32*)(out + idx) = i;
-            count += 1;
-            idx += 4;
-        }
-        i += 1;
-    }
-    return count;
 }
 
 // 0x801AA79C

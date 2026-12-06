@@ -15,11 +15,7 @@ struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 extern "C++" {
 extern void* gScreenSets;                                        // 0x805FB654
 extern void* gEventMgr;                                          // 0x805FB6C8
-BOOL SaveFileExists(const char* dir, const char* file);          // 0x80011960
-s32 SaveGameRead(const char* name, void* data, u32 size);        // 0x800113CC
-s32 SaveGameWrite(const char* name, const void* data, u32 size); // 0x80011024
-void SaveResetBanner(void);                                      // 0x80011018
-s32 SaveSetupBanner(void);                                       // 0x800118C4
+
 }
 
 extern "C" {
@@ -43,37 +39,12 @@ void* EventPost(s32 id, void* sender);
 void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
 void EulerToQuat(Quat* out, const Vec3* euler);
-void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
-void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
-void* SaveSnapshot_Init(void* p);                // 0x8022ED60
-u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
-void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C
-void fn_80123954(s32 v, u8* save);          // 0x80123954
-void fn_80142870(s32 a3);                  // 0x80142870
-s32 fn_80206DA4(void);                     // 0x80206DA4
-s32 NANDOpen(const char* name, u8* handle, s32 a);  // 0x80266BA4
-s32 fn_80265F80(u8* h, void* buf, u32 n);  // 0x80265F80
-s32 NANDClose(u8* handle);               // 0x80266E24
-s32 NANDDelete(void* p);                  // 0x80265D78
-u32 fn_80143974(s32 seed, void* data, u32 len);  // 0x80143974
-void* MemAllocSmall(u32 size);             // 0x801D41CC
-void MemFreeSmall(void* p);                // 0x801D4340
-void fn_800FB438(s32 a3);                  // 0x800FB438
-void fn_800FB450(s32 a3);                  // 0x800FB450
-extern s32 lbl_805FB2C8;
-extern s32 lbl_805FB2CC;
-extern u8 lbl_805FB2D5;
-extern const char lbl_805F8FD4[];
-extern const char* lbl_805F8FD0;
-extern u8 lbl_80556E80[];
+
 extern u8 gWorldState[];
 extern u8 gGame[];
 extern void* gObjDb;
 extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
-extern u8* lbl_805FAF78;                     // monster-builder UI state
-u8* LabAllocMonster(u8* inv);
-void MonsterSetName(void* monster, const char* name);
-s32 fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
+
 s32 fn_801DC430(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4
@@ -137,18 +108,11 @@ extern const char lbl_8036045C[];
 typedef u8* (*GetFn)(void*);                  // object vtable +0xC: returns a sub-object
 typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
 
-// Current value of a monster-builder slot list: the item at index +0x190 when it is within the
-// count at +0x198, else -1.
-static inline s32 SaveMonsterSlotValue(u8* slot) {
-    s32 count = *(s32*)(slot + 0x198);
-    if (count > 0) {
-        s32 idx = *(s32*)(slot + 0x190);
-        if (idx < count) return *(s32*)(slot + idx * 4);
-    }
-    return -1;
-}
+extern "C" {
 
 extern "C" {
+void SaveManager_SaveData(void);  // 0x80123B78
+}
 
 // 0x800F9100
 // Selects the challenge projector kind (stored at +0x1AC) from a name hash; 9 if unknown.
@@ -387,190 +351,6 @@ void RotateEntityAroundAxis(u32 a0, f32 a1, f32 a2, f32 a3) {
     *(s32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x10000000;
     *(s32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x4000;
     *(s32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x10000000;
-}
-// 0x80124130
-// TRUE if one of the first lbl_805FB2C8 saved profiles has the given name (profile name at
-// +0x268 of each 0x988-byte slot). The save buffer is 0x31C0 bytes with the four slots at +0xB98.
-u32 SaveManager_DoesProfileNameExist(BOOL a0) {
-    alignas(32) u8 save[0x31C0];
-    if (lbl_805FB2D5 != 0) return 0;
-    u8* slots = save + 0xB98;
-    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-    SaveGameRead("save", save, 0x31C0);
-    s32 count = lbl_805FB2C8;
-    u8* slot = slots;
-    for (s32 i = 0; i < 4; i++, slot += 0x988) {
-        if (i != count && strcmp((const char*)(intptr_t)a0, (const char*)(slot + 0x268)) == 0) {
-            __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
-            return 1;
-        }
-    }
-    __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
-    return 0;
-}
-
-// 0x801230DC
-// Loads the save file into the live state: options (volumes, brightness, rumble), profile
-// records and the per-slot name/stat table lbl_80556E80; defaults when there is no valid save.
-void SaveManager_Init(void) {
-    alignas(32) u8 save[0x31C0];
-    lbl_805FB2D5 = 0;
-    lbl_805FB2C8 = 0;
-    SaveResetBanner();
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0 && SaveManager_IsSaveDataCorrupted() == 0) {
-        u8* slots = save + 0xB98;
-        fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-        SaveGameRead("save", save, 0x31C0);
-        lbl_805FB2CC = *(s16*)(save + 0xB80);
-        SetOptionsMusicVolume(*(u16*)(save + 0xB84));
-        SetOptionsVoiceVolume(*(u16*)(save + 0xB86));
-        SetOptionsSfxVolume(*(u16*)(save + 0xB82));
-        SetOptionsBrightness(*(u16*)(save + 0xB88));
-        SetOptionsRumble(*(u8*)(save + 0xB8A));
-        fn_800FB438(*(s32*)(save + 0x0));
-        fn_800FB450(*(s32*)(save + 0x4));
-        *(s32*)(lbl_805FBBE0 + 0x920) = *(s32*)(save + 0xB8C);
-        *(s32*)(lbl_805FBBE0 + 0x924) = *(s32*)(save + 0xB90);
-        for (s32 k = 0; k < 16; k++) *(s32*)(lbl_80556E80 + k * 4) = *(s32*)(save + 0x20 + k * 4);
-        u8* src = save;
-        u8* dst = lbl_80556E80;
-        for (s32 i = 0; i < 0x40; i++) {
-            *(s32*)(dst + 0x40) = *(s32*)(src + 0x60);
-            *(s32*)(dst + 0x44) = *(s32*)(src + 0x64);
-            *(s32*)(dst + 0x48) = *(s32*)(src + 0x68);
-            strcpy((char*)(lbl_80556E80 + 0x340 + i * 0x20), (const char*)(save + 0x360 + i * 0x20));
-            *(s32*)(lbl_80556E80 + 0x354 + i * 0x20) = *(s32*)(save + 0x374 + i * 0x20);
-            *(s32*)(lbl_80556E80 + 0x350 + i * 0x20) = *(s32*)(save + 0x370 + i * 0x20);
-            *(s32*)(lbl_80556E80 + 0x35C + i * 0x20) = *(s32*)(save + 0x37C + i * 0x20);
-            *(s32*)(lbl_80556E80 + 0x358 + i * 0x20) = *(s32*)(save + 0x378 + i * 0x20);
-            src += 0xC;
-            dst += 0xC;
-        }
-        memcpy(lbl_80556E80 + 0xB40, save + 0xB60, 0x10);
-        __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
-    } else {
-        lbl_805FB2CC = -1;
-        SetOptionsMusicVolume(4);
-        SetOptionsSfxVolume(5);
-        SetOptionsVoiceVolume(7);
-        SetOptionsBrightness(5);
-        SetOptionsRumble(1);
-        fn_800FB438(0);
-        fn_800FB450(0);
-        memset(lbl_80556E80, 0, 0xB60);
-    }
-}
-
-// 0x80123550
-// Validates the save file. Returns 1 (and sets the save-error flag) when reading it fails;
-// otherwise checks the save media and the CRC of the data block, resetting the save media and
-// setting up the banner when invalid. Returns 0 if the file exists and was not rejected.
-u32 SaveManager_IsSaveDataCorrupted(void) {
-    alignas(32) u8 save[0x31C0];
-    u8 handle[0xA0];
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) == 0) return 0;
-    u8* slots = save + 0xB98;
-    s32 bad = 0;
-    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-    s32 r = SaveGameRead("save", save, 0x31C0);
-    if (r == -4 || r == -1 || r == -0xF || r == -5 || r == -8) {
-        lbl_805FB2D5 = 1;
-        __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
-        return 1;
-    }
-    if (fn_80206DA4() == 0) bad = 1;
-    if (NANDOpen(lbl_805F8FD0, handle, 1) != 0) bad = 1;
-    u8* mem = (u8*)MemAllocSmall(0xF0C0);
-    u8* aligned = (u8*)(((uintptr_t)mem + 0x1F) & ~(uintptr_t)0x1F);
-    if (mem == NULL) bad = 1;
-    if (bad == 0) {
-        r = fn_80265F80(handle, aligned, 0xF0A0);
-        NANDClose(handle);
-        if (r == -4 || r == -1 || r == -0xF || r == -5 || r == -8) bad = 1;
-    }
-    if (bad == 0) {
-        u32 crc = fn_80143974(0, aligned, *(u32*)(save + 0xB90));
-        if (crc != *(u32*)(save + 0xB8C) || (u32)r != *(u32*)(save + 0xB90)) bad = 1;
-    }
-    if (mem != NULL) MemFreeSmall(mem);
-    if (bad != 0) {
-        NANDDelete((void*)lbl_805F8FD0);
-        SaveSetupBanner();
-    }
-    __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
-    return 0;
-}
-
-extern "C" void PortModGrantSaved(void);   // src/port/port_modgrant.cpp
-
-// 0x80123B78
-// Writes the current profile slot (lbl_805FB2C8) into the save file (loading the existing file
-// first if there is one); writes a second time with the previous slot when the save block has no
-// completed flag (+0x924).
-void SaveManager_SaveData(void) {
-    alignas(32) u8 save[0x31C0];
-    if (lbl_805FB2D5 != 0) return;
-    u8* slots = save + 0xB98;
-    fn_80142870(0);
-    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0) SaveGameRead("save", save, 0x31C0);
-    s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-    fn_80123954(lbl_805FB2C8, save);
-    SaveCaptureSnapshot(slots + lbl_805FB2C8 * 0x988);
-    SaveGameWrite("save", save, 0x31C0);
-    if (complete == 0) {
-        fn_80123954(lbl_805FB2CC, save);
-        SaveGameWrite("save", save, 0x31C0);
-    }
-    PortModGrantSaved();   // PC port: record the mod parts this save holds
-    lbl_805FB2CC = lbl_805FB2C8;
-    fn_80142870(1);
-    __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
-}
-// 0x8001E03C
-// Commits the monster being built in the lab UI (lbl_805FAF78) into the save: a new monster
-// when the selected slot (+0xAD8) is negative, else updates the existing one, then sets its name.
-void SaveMonster(void) {
-    u8* ui = lbl_805FAF78;
-    u8* save;
-    if (*(s32*)ui == 0) return;
-    s32 sel = *(s32*)(ui + 0xAD8);
-    if (sel < 0) {
-        u8* mon = LabAllocMonster(lbl_805FBBE0 + 0xA30);
-        for (s32 i = 0; i < 5; i++) {
-            u8* cur = lbl_805FAF78;
-            (*(void (**)(void*, s32))(*(u8**)(cur + 0x940) + 0x18))(cur + 0x940, i);
-            u8* slot = lbl_805FAF78 + i * 0x1A4 + 8;
-            s32 v = SaveMonsterSlotValue(slot);
-            if (v >= 0) {
-                s32 v2 = SaveMonsterSlotValue(slot);
-                (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, *(s32*)(lbl_805FBBE0 + v2 * 4 + 0xA58));
-            }
-        }
-        MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
-        fn_80226C3C(lbl_805FBBE0, 1);
-        *(u8**)(lbl_805FBBE0 + 0x114) = mon;
-        return;
-    }
-    save = lbl_805FBBE0;
-    u8* mon = *(u8**)(save + sel * 4 + 0xA30);
-    if (mon == NULL) return;
-    for (s32 i = 0; i < 5; i++) (*(void (**)(void*, s32))(*(u8**)mon + 0x18))(mon, i);
-    for (s32 i = 0; i < 5; i++) {
-        s32 part = 0;
-        u8* ui2 = lbl_805FAF78;
-        u8* slot = ui2 + i * 0x1A4 + 8;
-        if (SaveMonsterSlotValue(slot) >= 0 && *(s32*)(ui2 + i * 4 + 0x944) != 0) {
-            s32 v2 = SaveMonsterSlotValue(slot);
-            part = *(s32*)(lbl_805FBBE0 + v2 * 4 + 0xA58);
-        }
-        if (part != 0) {
-            (*(void (**)(void*, s32))(*(u8**)(ui2 + 0x940) + 0x18))(ui2 + 0x940, i);
-            (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, part);
-        }
-    }
-    MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
-    *(u8**)(lbl_805FBBE0 + 0x114) = mon;
 }
 
 // 0x801DC658
