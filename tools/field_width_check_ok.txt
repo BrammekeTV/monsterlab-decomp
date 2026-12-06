@@ -5,3 +5,5 @@ fn_8017A618 D   # same
 fn_8017A618 E   # same
 fn_8017A618 F   # same
 fn_8017A618 38  # same
+BrainHeadSetEating 284   # byte flag; difftest matches the asm (the word at +0x284 belongs to BrainPowerUpGetNextPowerUpType, another class)
+BrainHeadIsEating 284   # same
