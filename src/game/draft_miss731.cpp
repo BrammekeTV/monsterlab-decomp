@@ -14,7 +14,7 @@ void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 u32   StringHash(const char* s);                                 // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EF8
 void  CatchMinigame_UpdateBase(void* g, f32 dt);                 // 0x800224C4
-void  fn_800223DC(u8* p);                                        // 0x800223DC
+void  Challenge_ResetHintTimer(u8* p);                                        // 0x800223DC
 void  fn_8002BE88(u8* obj, f32* v, u8* el);                      // 0x8002BE88
 void  fn_80032CFC(u8* arg0, u8* arg1);                           // 0x80032CFC
 s32   fn_80032574(u8* p);                                        // 0x80032574
@@ -121,7 +121,7 @@ void fn_8002B94C(u8* arg0, f32 dt) {
 // elements, builds the pickaxe object (0x5C0 bytes), pairs each gem with its shatter element and
 // sends the start event.
 void fn_800317A8(u8* arg0) {
-    fn_800223DC(arg0);
+    Challenge_ResetHintTimer(arg0);
     void* set = ScreenSetsCurrent(gScreenSets);
     u8* rock = (u8*)ScreenSetFindElement(set, StringHash("rock"));
     (*(ElemVFn*)(*(u8**)(rock + 0x138) + 0x2C))(rock, 0x1A);

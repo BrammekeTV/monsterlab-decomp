@@ -24,7 +24,7 @@ void  fn_8018D4CC(void* p);                                     // 0x8018D4CC
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_800526D0(u8* p);                                       // 0x800526D0
 void  fn_801467D4(void);                                        // 0x801467D4
-void  fn_80023160(void);                                        // 0x80023160
+void  Challenge_PlayChatter2(void);                                        // 0x80023160
 void  fn_8002BE88(u8* obj, f32* v, u8* el);                     // 0x8002BE88
 u8*   DebugActionMenu_Delete(u8* p, s32 del);                             // 0x8003FB98 (deleting dtor)
 u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 0x8020F42C
@@ -177,7 +177,7 @@ void fn_801CD718(void) {
 
 // 0x80029334
 // If the float at +0x6C is in (0, 0.5 * (+0x78)) and the count at +0xB4 is below half of +0xCC,
-// fires fn_80023160 once (guarded by lbl_805FAFC4).
+// fires Challenge_PlayChatter2 once (guarded by lbl_805FAFC4).
 void fn_80029334(u8* arg0) {
     f32 v;
     s32 half;
@@ -188,7 +188,7 @@ void fn_80029334(u8* arg0) {
         cap = *(s32*)(arg0 + 0xCC);
         half = (s32)(((u32)cap >> 31) + cap) >> 1;
         if (*(s32*)(arg0 + 0xB4) < half && lbl_805FAFC4 == 0) {
-            fn_80023160();
+            Challenge_PlayChatter2();
             lbl_805FAFC4 = 1;
         }
     }

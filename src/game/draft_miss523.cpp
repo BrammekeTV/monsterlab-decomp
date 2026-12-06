@@ -14,7 +14,7 @@ extern f32 lbl_805FCBE4;    // 0x805FCBE4, float threshold factor
 extern f32 lbl_805FE540;    // 0x805FE540, float reset value
 
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
-void fn_80023160(void);
+void Challenge_PlayChatter2(void);
 
 u8* fn_8006D34C(u8* p, s32 arg1);
 
@@ -55,10 +55,10 @@ u8* fn_8009E888(u8* arg0, s32 arg1) {
 }
 
 // 0x8002DE24
-// Fires fn_80023160 once when the float at +0x6C drops below 0x78 times the threshold.
+// Fires Challenge_PlayChatter2 once when the float at +0x6C drops below 0x78 times the threshold.
 void fn_8002DE24(u8* arg0) {
     if (*(f32*)(arg0 + 0x6C) < *(f32*)(arg0 + 0x78) * lbl_805FCBE4 && *(u8*)(arg0 + 0xF0) == 0) {
-        fn_80023160();
+        Challenge_PlayChatter2();
         *(u8*)(arg0 + 0xF0) = 1;
     }
 }

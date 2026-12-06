@@ -20,7 +20,7 @@ u32   RandomU32(void);                                           // 0x80143460
 void* ScreenSetFindElement(void* set, u32 hash);                 // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 
-void  fn_800223DC(u8* p);                                        // 0x800223DC
+void  Challenge_ResetHintTimer(u8* p);                                        // 0x800223DC
 s32   fn_80031114(void* list, f32* v);                           // 0x80031114
 u8*   fn_8003CF14(u8* p);                                        // 0x8003CF14 (returns *(p+8) + 0x68)
 
@@ -97,7 +97,7 @@ extern "C" {
 // Binds the four screen elements, then scatters random spawn points for each of the four zones
 // (rejection sampling against the points already placed, at most 1000 tries per point).
 void fn_80039774(u8* arg0) {
-    fn_800223DC(arg0);
+    Challenge_ResetHintTimer(arg0);
     void* set = ScreenSetsCurrent(gScreenSets);
     *(void**)(arg0 + 0x90) = ScreenSetFindElement(set, kHashMallet);
     *(void**)(arg0 + 0x98) = ScreenSetFindElement(set, 0x21570E76u);

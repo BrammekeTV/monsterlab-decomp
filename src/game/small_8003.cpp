@@ -3,10 +3,10 @@
 
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-void  fn_80022E10(void);                                        // 0x80022E10
-void  fn_80022F28(void);                                        // 0x80022F28
-void  fn_80021ECC(void);                                       // 0x80021ECC
-void  fn_800223F0(u8* p, f32 v);                                // 0x800223F0
+void  Challenge_PlayChatter0(void);                                        // 0x80022E10
+void  Challenge_PlayChatter1(void);                                        // 0x80022F28
+void  Challenge_PlayStartVoice(void);                                       // 0x80021ECC
+void  Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
 void* fn_80030368(u8* p);                                       // 0x80030368 (tail-called, returns through)
 void  fn_80030554(u8* p, f32 f1);                               // 0x80030554
 s32   fn_800304DC(u8* p, const f32* v);                         // 0x800304DC
@@ -24,11 +24,11 @@ extern f32 lbl_805FCCD4;     // 0x805FCCD4
 extern f32 lbl_805FCCF8;     // 0x805FCCF8
 
 // 0x800300E0
-// Advances the counter at +0xF84; when it reaches 3 it resets to 0 and calls fn_80022E10.
+// Advances the counter at +0xF84; when it reaches 3 it resets to 0 and calls Challenge_PlayChatter0.
 void fn_800300E0(u8* p) {
     s32 c = *(s32*)(p + 0xf84);
     if (c >= 3) {
-        fn_80022E10();
+        Challenge_PlayChatter0();
         *(s32*)(p + 0xf84) = 0;
     } else {
         *(s32*)(p + 0xf84) = c + 1;
@@ -36,12 +36,12 @@ void fn_800300E0(u8* p) {
 }
 
 // 0x8003012C
-// Clears +0xF84; advances the counter at +0xF80, and when it is 1 or more calls fn_80022F28 and resets it.
+// Clears +0xF84; advances the counter at +0xF80, and when it is 1 or more calls Challenge_PlayChatter1 and resets it.
 void fn_8003012C(u8* p) {
     s32 c = *(s32*)(p + 0xf80);
     *(s32*)(p + 0xf84) = 0;
     if (c >= 1) {
-        fn_80022F28();
+        Challenge_PlayChatter1();
         *(s32*)(p + 0xf80) = 0;
     } else {
         *(s32*)(p + 0xf80) = c + 1;
@@ -216,10 +216,10 @@ void fn_80031004(u8* p, f32 f1) {
 }
 
 // 0x8003174C
-// Calls fn_80021ECC, then fn_800223F0 with the signed integer at +0x98 converted to float.
+// Calls Challenge_PlayStartVoice, then Challenge_StartTimer with the signed integer at +0x98 converted to float.
 void fn_8003174C(u8* p) {
-    fn_80021ECC();
+    Challenge_PlayStartVoice();
     f32 v = (f32)*(s32*)(p + 0x98);
-    fn_800223F0(p, v);
+    Challenge_StartTimer(p, v);
 }
 }

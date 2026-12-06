@@ -14,8 +14,8 @@ void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 void  MemFreeSmall(void* p);
 
 void  operator_delete(void* p);
-u8*   fn_800216B8(u8* p, s32 del);
-void  fn_80023160(void);
+u8*   Challenge_Delete(u8* p, s32 del);
+void  Challenge_PlayChatter2(void);
 void  fn_80070460(u8* p);
 void  fn_800704AC(u8* p, f32 dt);
 void  fn_800712BC(u8* p, s32 a, s32 b);
@@ -136,7 +136,7 @@ u8 * fn_80034B04(u8 * p, s32 del) {
             *(u8*)(p + 0x644) = 0;
         }
         fn_801F9C78(p + 0x90, -1);
-        fn_800216B8(p, 0);
+        Challenge_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }
@@ -154,7 +154,7 @@ u8 * fn_8003755C(u8 * p, s32 del) {
             *(s32*)((u8*)gLab + 0x64) = -1;
         }
         fn_801F6238(p + 0x90, -1);
-        fn_800216B8(p, 0);
+        Challenge_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }
@@ -163,7 +163,7 @@ u8 * fn_8003755C(u8 * p, s32 del) {
 }
 
 // 0x8003C7F4
-// Fires fn_80023160 once when the float at +0x6C is inside (0, 0.5 * +0x78) and the half of +0x984 is below +0x3B8.
+// Fires Challenge_PlayChatter2 once when the float at +0x6C is inside (0, 0.5 * +0x78) and the half of +0x984 is below +0x3B8.
 void fn_8003C7F4(u8* p) {
     s32 half;
 
@@ -172,7 +172,7 @@ void fn_8003C7F4(u8* p) {
         *(f32*)(p + 0x6C) < *(f32*)(p + 0x78) * lbl_805FCFB8 &&
         *(u8*)(p + 0x988) == 0 &&
         half < *(s32*)(p + 0x3B8)) {
-        fn_80023160();
+        Challenge_PlayChatter2();
         *(u8*)(p + 0x988) = 1;
     }
 }

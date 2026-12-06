@@ -17,7 +17,7 @@ void   UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB
 BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F408
 f32    __cvt_ull_flt(u64 v);                                         // 0x8032FA98 (u64 -> float)
 void   CatchObject_Release(void* obj, s32 a);                        // 0x80030A98
-void   fn_80021CAC(f32 farg0);                                       // 0x80021CAC
+void   ChallengeTickCountdown(f32 farg0);                                       // 0x80021CAC
 void   fn_8002FE14(u8* g, s32 kind);                                 // 0x8002FE14
 
 void   fn_800E4E80(u8* p, s32 clip);                                 // 0x800E4E80
@@ -250,7 +250,7 @@ void CatchMinigame_UpdateBase(void* g, f32 dt) {
                 if (secs >= 5) lbl_805FAF99 = 1;
             }
         }
-        if (*(u8*)(a + 0x82) != 0) fn_80021CAC(*(f32*)(a + 0x6C));
+        if (*(u8*)(a + 0x82) != 0) ChallengeTickCountdown(*(f32*)(a + 0x6C));
     }
 }
 

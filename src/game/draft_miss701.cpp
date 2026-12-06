@@ -25,8 +25,8 @@ void   StopRumble(s32 chan);                                     // small_801Bb.
 void   HideSelectionHUD(void);
 void   ShowSelectionHUD(void);
 
-void   fn_80021ECC(void);                                        // 0x80021ECC
-void   fn_800223F0(u8* p, f32 v);                                // 0x800223F0
+void   Challenge_PlayStartVoice(void);                                        // 0x80021ECC
+void   Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
 
 void   fn_801A8654(u8* obj, s32 a1);                             // 0x801A8654
 void   fn_801A8E80(u8* obj, s32 flag);
@@ -109,7 +109,7 @@ void fn_8002DA94(u8* arg0, f32 farg0) {
 // Starts the sewer intro: plays the stream sound, caches the TopSewerStream elements and,
 // on first use, hides the UI bar and snapshots the position into +0xF4C..+0xF54.
 void fn_8002F8B8(u8* arg0) {
-    fn_80021ECC();
+    Challenge_PlayStartVoice();
     *(s32*)(arg0 + 0xF78) = PlaySound(0x4DF67A7D, 0, 0, 0, 1, 0);
     void* sets = ScreenSetsCurrent(gScreenSets);
     if (*(s32*)(arg0 + 0x284) == 0 || *(s32*)(arg0 + 0x28C) == 0) {
@@ -121,7 +121,7 @@ void fn_8002F8B8(u8* arg0) {
             *(void**)(arg0 + 0x28C + i * 4) = ScreenSetFindElement(sets, StringHash(buf));
         }
     }
-    fn_800223F0(arg0, lbl_805FCC88);
+    Challenge_StartTimer(arg0, lbl_805FCC88);
     UIElement_SetVisibleFlag(0x0CAF9C6F, TRUE);
     *(void**)(arg0 + 0x280) = ScreenSetFindElement(sets, 0x65F41631);
     s32 fresh = 0;

@@ -15,7 +15,7 @@ Group F is not diagnosed.
 
 | Group | Crashes | Cause | Possible in real play? |
 |---|---|---|---|
-| A. Float to unsigned (`fn_800222F4` and 8 callers) | 9 | **Real decompile bug.** The original calls `__cvt_fp2unsigned`, which gives 0 for a negative value. Our `(u32)` cast gives a large number, so we take the "record best time" branch and read through a null pointer. | Possibly, in minigame timers if end is before start. Not reproduced in play. |
+| A. Float to unsigned (`Challenge_StopTimer` and 8 callers) | 9 | **Real decompile bug.** The original calls `__cvt_fp2unsigned`, which gives 0 for a negative value. Our `(u32)` cast gives a large number, so we take the "record best time" branch and read through a null pointer. | Possibly, in minigame timers if end is before start. Not reproduced in play. |
 | B. Badges and save counters | 20 | Badge flags are 64-bit words kept in host order (same as an existing known limit), so the two sides see different "already awarded" bits. The C++ then reads the random game database, partly inside the port-only badge log. | Unlikely: with a real database the ids are valid. |
 | C. Globals the C++ keeps in its own storage (`GameSetNextMode`, `fn_8000B7A8`, `FontMeasureText`, `PartQuery_AttackTargetsLimb`, `CharacterSetMode`) | 5 | `static ... ORIG(addr)` variables: the harness fills the original address, the C++ reads its own null copy. `CharacterSetMode` reads a `static const` table with all-zero flags; check that table against the disc. | No for the globals. The table: unknown. |
 | D. Late zone ranges (`InLateZoneRanges`) | 5 | Reads the global settings block through a bad pointer. Why the original does not is unknown. | Unknown. Zone loading and waypoints use it. |

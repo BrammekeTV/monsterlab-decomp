@@ -54,7 +54,7 @@ void* ScreenSetFindElement(void* set, u32 hash);
 void* ScreenSetsCurrent(void* sets);
 void* fn_80070F4C(void);
 void fn_80070460(u8* p);
-void fn_800223DC(u8* p);
+void Challenge_ResetHintTimer(u8* p);
 void fn_8002C444(f32* out, u8* p, f32 v);
 void fn_8002FE14(u8* g, s32 kind);
 void fn_800302B0(u8* elem, void* found);
@@ -165,7 +165,7 @@ void fn_8002FA68(u8* p) {
     u8* elD = p + 0xBEC;
     u8* elE = p + 0x2B4;
 
-    fn_800223DC(p);
+    Challenge_ResetHintTimer(p);
     sets = ScreenSetsCurrent(gScreenSets);
     *(void**)(p + 0x27C) = ScreenSetFindElement(sets, 0x22F1B404u);
     void* e278 = ScreenSetFindElement(sets, 0x728D86D2u);

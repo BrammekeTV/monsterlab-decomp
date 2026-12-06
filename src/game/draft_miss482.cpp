@@ -57,7 +57,7 @@ void  fn_800B1D98(u8* p);                                              // 0x800B
 s32   fn_800B1AD0(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
 void  fn_800B3180(u8* p);                                              // 0x800B3180
 u8*   fn_800B59A8(u8* p, s32 del);                                     // 0x800B59A8
-u8*   fn_800216B8(u8* p, s32 del);                                     // 0x800216B8
+u8*   Challenge_Delete(u8* p, s32 del);                                     // 0x800216B8
 u8*   fn_801B3308(void);                                               // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                     // 0x801B3378
 u8*   fn_801F6238(u8* p, s32 del);                                     // 0x801F6238
@@ -284,7 +284,7 @@ u8* fn_80039F7C(u8* arg0, s32 arg1) {
         fn_801F6238(arg0 + 0x868, -1);
         fn_801F81E0(arg0 + 0x3E4, -1);
         __destroy_arr(arg0 + 0x90, (void (*)(void*, s32))fn_8003CDE0, 0x34, 7);
-        fn_800216B8(arg0, 0);
+        Challenge_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

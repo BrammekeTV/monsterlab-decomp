@@ -18,12 +18,12 @@ extern f32  lbl_805FD080;            // 0x805FD080 (float constant)
 extern f32  lbl_805FD084;            // 0x805FD084 (float constant)
 
 extern "C" {
-void  fn_800222F4(u8* p);                                   // 0x800222F4
-void  fn_80022E10(void);                                    // 0x80022E10
-void  fn_80022F28(void);                                    // 0x80022F28
-void  fn_80022394(void);                                    // 0x80022394 (defined in small_8002)
-void  fn_800223F0(u8* p, f32 v);                            // 0x800223F0
-void  fn_80021ECC(void);                                    // 0x80021ECC
+void  Challenge_StopTimer(u8* p);                                   // 0x800222F4
+void  Challenge_PlayChatter0(void);                                    // 0x80022E10
+void  Challenge_PlayChatter1(void);                                    // 0x80022F28
+void  Challenge_ClearResult(void);                                    // 0x80022394 (defined in small_8002)
+void  Challenge_StartTimer(u8* p, f32 v);                            // 0x800223F0
+void  Challenge_PlayStartVoice(void);                                    // 0x80021ECC
 void  fn_80039440(u8* p);                                   // 0x80039440
 void  fn_8003107C(u8* p);                                   // 0x8003107C (clears three words at +0, +4, +8)
 void  fn_80031090(u8* p, s32 del);                          // 0x80031090 (base destructor)
@@ -37,16 +37,16 @@ void  operator_delete(void* p);                             // 0x801D426C
 }
 
 // 0x800344B4
-// Sets the flag at +0x624 after the shared reset call (fn_800222F4).
+// Sets the flag at +0x624 after the shared reset call (Challenge_StopTimer).
 void fn_800344B4(u8* p) {
-    fn_800222F4(p);
+    Challenge_StopTimer(p);
     *(s32*)(p + 0x624) = 1;
 }
 
 // 0x800344E8
-// Sets the flag at +0x624 after the shared reset call (fn_80022394).
+// Sets the flag at +0x624 after the shared reset call (Challenge_ClearResult).
 void fn_800344E8(u8* p) {
-    fn_80022394();
+    Challenge_ClearResult();
     *(s32*)(p + 0x624) = 1;
 }
 
@@ -60,26 +60,26 @@ void fn_80034ABC(u8* p) {
 }
 
 // 0x800364D0
-// Advances the counter at +0x63C; when it reaches 3 it resets to 0 and calls fn_80022E10.
+// Advances the counter at +0x63C; when it reaches 3 it resets to 0 and calls Challenge_PlayChatter0.
 void fn_800364D0(u8* p) {
     s32 n = *(s32*)(p + 0x63C);
     if (n < 3) {
         *(s32*)(p + 0x63C) = n + 1;
     } else {
-        fn_80022E10();
+        Challenge_PlayChatter0();
         *(s32*)(p + 0x63C) = 0;
     }
 }
 
 // 0x8003651C
-// Clears the counter at +0x63C, then advances the counter at +0x638; at 2 it resets to 0 and calls fn_80022F28.
+// Clears the counter at +0x63C, then advances the counter at +0x638; at 2 it resets to 0 and calls Challenge_PlayChatter1.
 void fn_8003651C(u8* p) {
     s32 n = *(s32*)(p + 0x638);
     *(s32*)(p + 0x63C) = 0;
     if (n < 2) {
         *(s32*)(p + 0x638) = n + 1;
     } else {
-        fn_80022F28();
+        Challenge_PlayChatter1();
         *(s32*)(p + 0x638) = 0;
     }
 }
@@ -137,28 +137,28 @@ void fn_80038AA4(void) {
 // Makes sure the sub-record at +0x6DD is initialised, sets the float at +0 to lbl_805FCF80
 // and shows UI element 0x0CAF9C6F.
 void fn_80039710(u8* p) {
-    fn_80021ECC();
+    Challenge_PlayStartVoice();
     if (*(u8*)(p + 0x6DD) == 0) {
         fn_80039440(p);
         *(u8*)(p + 0x6DD) = 1;
     }
-    fn_800223F0(p, lbl_805FCF80);
+    Challenge_StartTimer(p, lbl_805FCF80);
     UIElement_SetVisibleFlag(0x0CAF9C6F, 1);
 }
 
 // 0x80039B60
-// Counter at +0x6D8: once it reaches 10 or more, calls fn_80022F28 and resets the counter to 0.
+// Counter at +0x6D8: once it reaches 10 or more, calls Challenge_PlayChatter1 and resets the counter to 0.
 void fn_80039B60(u8* p) {
     if (*(s32*)(p + 0x6D8) >= 10) {
-        fn_80022F28();
+        Challenge_PlayChatter1();
         *(s32*)(p + 0x6D8) = 0;
     }
 }
 
 // 0x80039C48
-// Resets state via fn_800222F4; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
+// Resets state via Challenge_StopTimer; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
 void fn_80039C48(u8* p) {
-    fn_800222F4(p);
+    Challenge_StopTimer(p);
     if (*(u8**)(p + 0xA0) != 0) {
         fn_801A8654(*(u8**)(p + 0xA0), 0);
         fn_801A8AFC(*(u8**)(p + 0xA0));
@@ -166,9 +166,9 @@ void fn_80039C48(u8* p) {
 }
 
 // 0x80039C90
-// Resets state via fn_80022394; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
+// Resets state via Challenge_ClearResult; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
 void fn_80039C90(u8* p) {
-    fn_80022394();
+    Challenge_ClearResult();
     if (*(u8**)(p + 0xA0) != 0) {
         fn_801A8654(*(u8**)(p + 0xA0), 0);
         fn_801A8AFC(*(u8**)(p + 0xA0));
@@ -187,33 +187,33 @@ void fn_8003A02C(u8* p) {
 }
 
 // 0x8003A27C
-// Releases the handle at +0x3C4 through fn_8020A398, then runs fn_80022394.
+// Releases the handle at +0x3C4 through fn_8020A398, then runs Challenge_ClearResult.
 void fn_8003A27C(u8* p) {
     fn_8020A398(*(s32*)(p + 0x3C4));
-    fn_80022394();
+    Challenge_ClearResult();
 }
 
 // 0x8003C744
-// Advances the counter at +0x98C; when it reaches 2 it resets to 0 and calls fn_80022E10.
+// Advances the counter at +0x98C; when it reaches 2 it resets to 0 and calls Challenge_PlayChatter0.
 void fn_8003C744(u8* p) {
     s32 n = *(s32*)(p + 0x98C);
     if (n < 2) {
         *(s32*)(p + 0x98C) = n + 1;
     } else {
-        fn_80022E10();
+        Challenge_PlayChatter0();
         *(s32*)(p + 0x98C) = 0;
     }
 }
 
 // 0x8003C790
-// Clears the counter at +0x98C, then advances the counter at +0x990; at 2 it resets to 0 and calls fn_80022F28.
+// Clears the counter at +0x98C, then advances the counter at +0x990; at 2 it resets to 0 and calls Challenge_PlayChatter1.
 void fn_8003C790(u8* p) {
     s32 n = *(s32*)(p + 0x990);
     *(s32*)(p + 0x98C) = 0;
     if (n < 2) {
         *(s32*)(p + 0x990) = n + 1;
     } else {
-        fn_80022F28();
+        Challenge_PlayChatter1();
         *(s32*)(p + 0x990) = 0;
     }
 }

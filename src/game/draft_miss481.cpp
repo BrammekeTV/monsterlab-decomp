@@ -8,7 +8,7 @@ s32   RaySceneTest(void* ray);                                  // 0x80070458
 
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                 // 0x801D426C
-u8*   fn_800216B8(u8* p, s32 del);                              // 0x800216B8 (base destructor)
+u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8 (base destructor)
 u8* fn_8002B8C4(u8* p, s32 del);                              // 0x8002B8C4 (return value unused)
 u8*   fn_8002B514(u8* p, s32 del);                              // 0x8002B514 (callback)
 u8*   fn_8002AB4C(u8* p, s32 del);                              // 0x8002AB4C (callback)
@@ -192,7 +192,7 @@ u8* fn_80028288(u8* p, s32 del) {
         fn_80031090(*(u8**)(p + 0xF8), 1);
         *(s32*)(p + 0x90) = 0;
         *(s32*)(p + 0x98) = 0;
-        fn_800216B8(p, 0);
+        Challenge_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }
@@ -213,7 +213,7 @@ u8* fn_800389D4(u8* p, s32 del) {
         __destroy_arr(p + 0x5EC, (void (*)(void*, s32))fn_800385A8, 0x28, 4);
         fn_801F94EC(p + 0x160, -1);
         fn_801F6238(p + 0xA4, -1);
-        fn_800216B8(p, 0);
+        Challenge_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }

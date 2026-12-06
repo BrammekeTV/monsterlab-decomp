@@ -1,0 +1,88 @@
+# naming_7: names from reading the code/asm (old new  # evidence)
+fn_80020040 InputStage_Restart  # CAbstractInputEventStage, slot 8 of every stage vtable: clears progress, state and sets the two time limits
+fn_800202EC InputStage_ClearOutput  # base vtable lbl_80355658+0x10: both output floats (+0, +4) to 0
+fn_800202FC InputStage_Init  # base ctor: installs vtable lbl_80355658 at +0x4C (called by all ten stage ctors)
+fn_8002030C InputStage_FilterRange  # value inside [+0x40, +0x44] passes, anything else gives 0 (the two rotation stages)
+fn_80020334 InputStageList_Construct  # constructs every stage of a list by its type (+0x48, 0..9 -> one of ten stage ctors)
+fn_800214D4 InputStages_ConstructAll  # GameStart: InputStageList_Construct on the lists at +0x240 and the first eight records
+fn_80020480 InputStageReleaseAll_Init  # stage ctor, vtable lbl_803558F8
+fn_800204BC InputStageReleaseAll_ClearOutput  # vtable lbl_803558F8+0x10
+fn_800204D0 InputStageReleaseAll_Update  # vtable +0xC: product of all sources; fires on the frame the product drops to zero
+fn_80020590 InputStageAnalog_Init  # stage ctor, vtable lbl_80355870
+fn_800205CC InputStageAnalog_Update  # vtable +0xC: product of all sources, dead-zoned or clamped to the [+0x40, +0x44] range
+fn_80020758 InputStagePressAll_Init  # stage ctor, vtable lbl_803558B0
+fn_80020794 InputStagePressAll_ClearOutput  # vtable lbl_803558B0+0x10
+fn_800207A8 InputStagePressAll_Update  # vtable +0xC: product of all sources; fires on the frame it becomes non-zero
+fn_80020864 InputStageAlternate_Init  # stage ctor, vtable lbl_80355828
+fn_800208A0 InputStageAlternate_ClearOutput  # vtable lbl_80355828+0x10
+fn_800208C0 InputStageAlternate_Update  # vtable +0xC: two sources pressed in alternation (+0x50 = which came first)
+fn_80020A04 InputStageRotateA_Init  # stage ctor, vtable lbl_803557E8
+fn_80020A40 InputStageRotateA_ClearOutput  # vtable lbl_803557E8+0x10
+fn_80020A64 InputStageRotateA_Update  # vtable +0xC: four directions pressed in the rotation 1->3->0->2->1, step timer +0x54, step count +0x5C
+fn_80021490 InputStageRotateA_GetRate  # vtable lbl_803557E8+0x14: constant * +0x5C / +0x58, 0 when +0x58 is 0
+fn_80020D28 InputStageRotateB_Init  # stage ctor, vtable lbl_803557A8
+fn_80020D64 InputStageRotateB_ClearOutput  # vtable lbl_803557A8+0x10
+fn_80020D88 InputStageRotateB_Update  # vtable +0xC: the opposite rotation 0->3->1->2->0
+fn_8002146C InputStageRotateB_GetRate  # vtable lbl_803557A8+0x14: same formula as RotateA
+fn_8002104C InputStageAny_Init  # stage ctor, vtable lbl_80355760
+fn_80021088 InputStageAny_Update  # vtable +0xC: 1.0 when the sum of all sources is positive
+fn_8002112C InputStageAnyRelease_Init  # stage ctor, vtable lbl_80355718
+fn_80021168 InputStageAnyRelease_ClearOutput  # vtable lbl_80355718+0x10
+fn_80021188 InputStageAnyRelease_Update  # vtable +0xC: fires when any source went from positive to zero
+fn_80021240 InputStageAnyPress_Init  # stage ctor, vtable lbl_803556D0
+fn_8002127C InputStageAnyPress_ClearOutput  # vtable lbl_803556D0+0x10
+fn_8002129C InputStageAnyPress_Update  # vtable +0xC: fires when any source went from zero to positive
+fn_80021354 InputStageToggle_Init  # stage ctor, vtable lbl_80355690
+fn_80021390 InputStageToggle_ClearOutput  # vtable lbl_80355690+0x10
+fn_800213A4 InputStageToggle_Update  # vtable +0xC: +0 is the product of the sources, +4 toggles on each rising edge
+fn_80021594 Challenge_Init  # base ctor of the ten lab challenge classes (vtable lbl_80355970): clears fields and globals, effect manager link
+fn_800216B8 Challenge_Delete  # vtable lbl_80355970+8: restores the effect manager state, frees
+fn_800217B0 ChallengeStart  # StartChallenge: pauses the audio, builds the challenge object for the screen hash (index 0-9), tells the lab
+fn_80021BE4 ChallengeEnd  # DeinitChallenge: unpauses audio, destroys the challenge object
+fn_80021CAC ChallengeTickCountdown  # CatchMinigame_UpdateBase: counts down, pulses "timer_group" ("timer_pulse_anim") at 5
+fn_80021DAC ChallengeTakeCountdownFlag  # IsTimerCountdown: returns and clears the byte lbl_805FAF98
+fn_80021DD0 ChallengeRollMonsterVoice  # HasMonsterVoice: random roll below the threshold
+fn_80021E30 ChallengeRollTimePressure  # HasTimePressure: 67% chance when the countdown just hit 5
+fn_80021ECC Challenge_PlayStartVoice  # creates the voice handle lbl_805FBBAC once and plays sound 0x8E77F0E1 (called by every challenge's start slot)
+fn_80021F2C Challenge_UpdateHints  # vtable +0x14: hint sequencer on the timer at +0x70
+fn_800222F4 Challenge_StopTimer  # vtable +0x2C: stores the elapsed time and records the best time
+fn_80022394 Challenge_ClearResult  # vtable +0x38: zeroes the battle-result block and shows it on gLab
+fn_800223DC Challenge_ResetHintTimer  # vtable +0x18: +0x70 = 0
+fn_800223F0 Challenge_StartTimer  # starts the timer at t, binds the "timer" UI element and shows the value
+fn_800226F0 ChallengeRefreshRewardScreen  # SetFinalChallengeScore: money, name / amount / icon of the selected item or part
+fn_80022D10 ChallengeLoadUI  # LoadChallengeUI: UIEngine_LoadUIScreenSet(2, lbl_805FAF9C)
+fn_80022D1C ChallengePlayMusic  # PlayChallengeMusic: app_PlayMusic(lbl_805FAFA0)
+fn_80022E10 Challenge_PlayChatter0  # vtable +0x60: 67% chance to start chatter sound A into handle slot 0
+fn_80022F28 Challenge_PlayChatter1  # vtable +0x64: chatter sound B into slot 1
+fn_80023160 Challenge_PlayChatter2  # vtable +0x6C: chatter sound C into slot 2 when none is playing
+fn_80023044 Challenge_PlayChatter3  # vtable +0x68: chatter sound into slot 3 when none is playing
+fn_80023884 DiggingChallenge_Init  # ChallengeStart: ctor of the digging controller (vtable lbl_80355C80), finds the "diggingA" zone object
+fn_80023C18 DiggingChallenge_Delete  # vtable lbl_80355C80+8
+fn_80023D38 DiggingChallenge_Start  # vtable +0xC: start voice, Challenge_StartTimer
+fn_80023D70 DiggingChallenge_UpdateHints  # vtable +0x14: Challenge_UpdateHints
+fn_80023D74 DiggingChallenge_FindMarkers  # vtable +0x10: "Marker%c_%d" and "MarkerT_%d" element pointers
+fn_80023F18 DiggingChallenge_CacheElements  # vtable +0x18: "digging_treasure_unveiled_FX_%d", "dust_cloud" elements
+fn_800240E8 DiggingChallenge_UpdatePointer  # hit / miss events for the pointer over the target box, bounce direction +0x104
+fn_80024528 DiggingChallenge_Update  # vtable +0x20: Treasure / impact elements, round state machine (+0xE8 round, +0xEC timer)
+fn_80024958 DiggingChallenge_ShowRound  # shows the slot element for the round at +0xE8 and hides the others
+fn_80024B7C DiggingChallenge_SendFinished  # vtable +0x1C: event 0xC608C842 when a finish flag (+0x80 / +0x81) is set
+fn_80024BC4 DiggingChallenge_StopTimer  # vtable +0x2C: Challenge_StopTimer
+fn_80024BC8 DiggingChallenge_ClearResult  # vtable +0x38: Challenge_ClearResult
+fn_80024D98 DiggingSetDirtPileFlag  # SetDirtPile: byte +0xFD = 1
+fn_80024E90 DiggingResetDirtPile  # ResetDirtPile: clears +0xFD and hides the pile element
+fn_80024EB0 DiggingShovelDirection  # ShovelDirection: sign of +0x104 as 0 / 1 / 2
+fn_80024EDC DiggingPlayDirtFling  # DiggingPlayDirtAnim: spawns the dirt particles from the shovel
+fn_800250EC DiggingChallenge_BuildDirtDistances  # distance table (+0xAF4) of the "dirt_fling_anim" list entries
+fn_80025524 DiggingSpawnDirtParticles  # DiggingPlayDirtFallingAnim: one "dirt_fling_anim" particle per list entry thrown along the velocity
+fn_80025A28 SkullPuzzle_Init  # ChallengeStart: ctor of the skull-puzzle controller (vtable lbl_80357408), finds "ancient_puzzleA"
+fn_80025C04 SkullPuzzle_Delete  # vtable lbl_80357408+8: releases the 15 texture slots and the buffer
+fn_800267FC SkullPuzzle_Update  # vtable +0x20: wobble and drift of the four moving elements, base update
+fn_80026C88 SkullPuzzle_Setup  # random puzzle 1-6 and mirror flag, piece slots (7 pieces + 1 decoy), textures under "ui/msa_challenges/Skull_puzzle"
+fn_80027434 SkullPuzzle_LayoutPieces  # grid position, size and random angle of the 8 piece records (0x48 each at +0xB0)
+fn_80027954 SkullPuzzle_UpdateHints  # vtable +0x14: Challenge_UpdateHints
+fn_80027A00 SkullPuzzle_Start  # vtable +0xC: start voice, first-time setup and layout, Challenge_StartTimer
+fn_80027A68 SkullPuzzle_ResetPieces  # vtable +0x10: resets the 8 piece slots and the 4 wobble entries
+fn_80027C6C SkullPuzzle_StopTimer  # vtable +0x2C: Challenge_StopTimer
+fn_80027C70 SkullPuzzle_ClearResult  # vtable +0x38: Challenge_ClearResult, hides the eight piece elements
+fn_80027CDC SkullPuzzle_Quit  # vtable +0x3C: sends "sig_Quit" to the screen at +0x94
+fn_80027E50 SkullPuzzle_PieceTextureName  # texture name of piece "partN" of puzzle idx (14 names per puzzle)

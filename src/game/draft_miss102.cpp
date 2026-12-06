@@ -384,7 +384,7 @@ void fn_800704AC(u8* arg0, f32 dt) {
 
 // 0x80021F2C
 // Same hint sequencer for the dig challenge (timer at +0x70, hint element looked up directly).
-void fn_80021F2C(u8* arg0, f32 dt) {
+void Challenge_UpdateHints(u8* arg0, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x70);
     f32 tn = t + dt;
     void* set = ScreenSetsCurrent(gScreenSets);

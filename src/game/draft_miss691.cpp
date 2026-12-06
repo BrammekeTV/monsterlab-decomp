@@ -19,7 +19,7 @@ u32      StringHash(const char* s);                                     // 0x801
 s32      UISetTexture(void* el, BOOL tex);                              // 0x801A11FC
 u32      RandomU32(void);                                               // 0x80143460
 void     __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
-u8*      fn_800216B8(u8* p, s32 del);
+u8*      Challenge_Delete(u8* p, s32 del);
 u8*      fn_80030270(u8* p, s32 del);                                   // 0x80030270
 u8*      fn_80030A40(u8* p, s32 del);
 u8*      fn_80030798(u8* p, s32 del);
@@ -73,7 +73,7 @@ extern "C" {
 // 0x80027A68
 // Resets the 8 slots at +0xB0 (virtual call with 2), then looks up the 4 named screen
 // elements and resets the 4 entries of 0x14 bytes each.
-void fn_80027A68(u8* arg0) {
+void SkullPuzzle_ResetPieces(u8* arg0) {
     s32 n;
     s32 off;
     fn_800222F0();
@@ -162,7 +162,7 @@ u8* fn_8002E230(u8* arg0, s32 arg1) {
         fn_801F6238(arg0 + 0x100, -1);
         fn_80030270(arg0 + 0xC8, -1);
         fn_80030270(arg0 + 0x90, -1);
-        fn_800216B8(arg0, 0);
+        Challenge_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

@@ -8,7 +8,7 @@
 extern u8 lbl_805FAF98;
 
 // 0x80021DAC
-extern "C" s32 fn_80021DAC(void) {
+extern "C" s32 ChallengeTakeCountdownFlag(void) {
     u8 t0 = *(u8*)((u8*)&lbl_805FAF98);
     if (t0 == 0) {
         return (s32)(0);

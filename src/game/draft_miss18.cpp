@@ -29,7 +29,7 @@ void   PartDestroy(PartInstance* p, s32 del);                        // 0x8021D3
 void   operator_delete(void* p);                                     // 0x801D426C
 u8*    fn_80021750(void);                                            // 0x80021750
 s32    fn_800217A8(u8* challenge);                                   // 0x800217A8
-void   fn_80021BE4(void);                                            // 0x80021BE4
+void   ChallengeEnd(void);                                            // 0x80021BE4
 void   LimbRelease(u8* p);                                           // 0x8003DCE0
 void   CharacterSetLimb(u8* p, s32 idx, void* elem);                      // 0x8004C718
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);         // 0x8004D2C8
@@ -326,7 +326,7 @@ void* DefectGetTexture(s32 arg0) {
 
 // 0x800EFC0C
 // Script callback: when the current challenge object has flag 0x2000 and the minigame state is not
-// 8, disables its path node's session for 65 seconds. Always finishes with fn_80021BE4.
+// 8, disables its path node's session for 65 seconds. Always finishes with ChallengeEnd.
 void DeinitChallenge(void) {
     u8* obj = *(u8**)(gGame + 0xD614);
     if (obj != NULL && (*(s32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x2000)) {
@@ -338,7 +338,7 @@ void DeinitChallenge(void) {
             }
         }
     }
-    fn_80021BE4();
+    ChallengeEnd();
 }
 
 // 0x8010C818

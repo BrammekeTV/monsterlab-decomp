@@ -4,7 +4,7 @@
 extern "C" {
 void operator_delete(void* p);                                    // 0x801D426C
 
-u8*  fn_800216B8(u8* p, s32 del);                                 // 0x800216B8
+u8*  Challenge_Delete(u8* p, s32 del);                                 // 0x800216B8
 u8*  fn_80032F7C(u8* p, s32 del);                                 // 0x80032F7C
 void* fn_800324DC(u8* p, s32 del);                                // 0x800324DC
 void fn_8032F358(void* obj, void* cb);                            // 0x8032F358
@@ -116,7 +116,7 @@ s32 fn_801A8910(u8* arg0) {
 
 // 0x800316BC
 // Deleting destructor for the sub-object: sets its vtable at +4, clears two counters, detaches
-// the callbacks, then base dtor fn_800216B8 and frees if del > 0.
+// the callbacks, then base dtor Challenge_Delete and frees if del > 0.
 u8* fn_800316BC(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_80357C60;
@@ -124,7 +124,7 @@ u8* fn_800316BC(u8* arg0, s32 arg1) {
         *(s32*)(arg0 + 0xAC) = 0;
         fn_8032F358(*(u8**)(arg0 + 0xC0), (void*)fn_80032F7C);
         fn_800324DC(*(u8**)(arg0 + 0xCC), 1);
-        fn_800216B8(arg0, 0);
+        Challenge_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

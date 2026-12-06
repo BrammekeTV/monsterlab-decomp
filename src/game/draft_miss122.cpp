@@ -354,7 +354,7 @@ void fn_8000C17C(u8* self) {
 // Spawns the "dirt_fling_anim" particles: one per entry of the animation's list, thrown from
 // `pos` along the (normalized) velocity direction `vel` with a speed from the table at +0xAF4
 // and a small upward drift that grows with the distance factor.
-void fn_80025524(u8* self, f32* pos, f32* vel) {
+void DiggingSpawnDirtParticles(u8* self, f32* pos, f32* vel) {
     void* sets = gScreenSets;
     u32 hash = StringHash("dirt_fling_anim");
     u8* list = *(u8**)(*(u8**)((u8*)UIAnim_FindByName(ScreenSetsCurrent(sets), hash) + 4) + 4);

@@ -42,8 +42,8 @@ s32 WorldGetPhase(void* world);                                 // 0x800D83A8
 void PartInit(u8* p);                                           // 0x8021D320
 void PartDestroy(u8* p, s32 del);                               // 0x8021D374
 void fn_8001AFCC(u8* p);                                         // 0x8001AFCC
-u8* fn_80023884(u8* p);                                         // 0x80023884
-u8* fn_80025A28(u8* p);                                         // 0x80025A28
+u8* DiggingChallenge_Init(u8* p);                                         // 0x80023884
+u8* SkullPuzzle_Init(u8* p);                                         // 0x80025A28
 u8* fn_80028038(u8* p);                                         // 0x80028038
 u8* fn_8002C83C(u8* p);                                         // 0x8002C83C
 u8* fn_8002DE9C(u8* p);                                         // 0x8002DE9C
@@ -347,18 +347,18 @@ static void LabStartExperiment(s32 size, u8* (*ctor)(u8*), s32 state) {
 // 0x800217B0
 // Starts the lab experiment selected by the screen hash (only in world phase 4): pauses the
 // audio, builds the experiment object and tells the lab which index (0-9, -1 = none) started.
-void fn_800217B0(u32 hash) {
+void ChallengeStart(u32 hash) {
     s32 idx = -1;
     if (WorldGetPhase(gGame + 0xD5F0) == 4) {
         AudioSetPaused(gAudio, 1);
         switch ((s32)hash) {
         case 0x6DBCBC22:
             idx = 0;
-            LabStartExperiment(0xB14, fn_80023884, 0x13);
+            LabStartExperiment(0xB14, DiggingChallenge_Init, 0x13);
             break;
         case 0x7B794FF5:
             idx = 2;
-            LabStartExperiment(0x230, fn_80025A28, 0x15);
+            LabStartExperiment(0x230, SkullPuzzle_Init, 0x15);
             break;
         case (s32)0xA29FFAEA:
             idx = 1;
@@ -407,7 +407,7 @@ static void ObjControllerCall(u8* o, s32 arg) {
 // Lays out the 8 pickup/target records (stride 0x48 at +0xB0): grid position and
 // size per record with a random initial angle, pushes the values into the linked object, then
 // repositions 4 random free records' objects to their targets.
-void fn_80027434(u8* p) {
+void SkullPuzzle_LayoutPieces(u8* p) {
     s32 off = 0;
     f32 step = (520.0f - 120.0f) / (f32)5;
     for (s32 i = 0; i < 8; i++) {

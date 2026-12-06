@@ -188,7 +188,7 @@ extern "C" f32 fn_801FFF1C(void) {
 // The next two functions are the same code at two addresses: with the divisor field at +0x58 equal to the
 // first constant (zero) the result is that constant, otherwise (second constant * field +0x5C) / divisor.
 // 0x8002146C
-extern "C" f32 fn_8002146C(u8* a3) {
+extern "C" f32 InputStageRotateB_GetRate(u8* a3) {
     f32 zero = lbl_805FC8C8;
     f32 div = *(f32*)(a3 + 0x58);
     if (zero == div) return zero;
@@ -196,7 +196,7 @@ extern "C" f32 fn_8002146C(u8* a3) {
 }
 
 // 0x80021490
-extern "C" f32 fn_80021490(u8* a3) {
+extern "C" f32 InputStageRotateA_GetRate(u8* a3) {
     f32 zero = lbl_805FC8C8;
     f32 div = *(f32*)(a3 + 0x58);
     if (zero == div) return zero;
@@ -205,7 +205,7 @@ extern "C" f32 fn_80021490(u8* a3) {
 
 // Value in [low +0x40, high +0x44] comes back unchanged, anything else (or NaN) gives the constant.
 // 0x8002030C
-extern "C" f32 fn_8002030C(u8* a3, f32 f1) {
+extern "C" f32 InputStage_FilterRange(u8* a3, f32 f1) {
     if (!(f1 >= *(f32*)(a3 + 0x40))) return lbl_805FC8BC;
     if (f1 <= *(f32*)(a3 + 0x44)) return f1;
     return lbl_805FC8BC;

@@ -16,7 +16,7 @@ extern f32 lbl_805FE70C;   // 0x805FE70C
 // Input event stage (CAbstractInputEventStage, vtable slot 8 of every stage class): back to the
 // start. Clears the progress pair at +0x0 / +0x4, the state at +0x8 and +0x3C, and sets the two
 // time limits at +0x40 / +0x44.
-extern "C" void fn_80020040(u8* stage) {
+extern "C" void InputStage_Restart(u8* stage) {
     f32 zero = lbl_805FC8BC;
     *(f32*)(stage + 0x40) = zero;
     *(f32*)(stage + 0x44) = lbl_805FC8B8;

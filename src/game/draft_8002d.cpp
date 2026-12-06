@@ -54,7 +54,7 @@ typedef s32 (*VFn2)(void* obj, s32 a);
 
 // 0x8002129C
 // Updates every input source in the set; flag at +4 becomes 1 when one went from 0 to positive.
-void fn_8002129C(u8* p) {
+void InputStageAnyPress_Update(u8* p) {
     f32 zero = lbl_805FC8C8;
     f32 one = lbl_805FC8CC;
     *(f32*)(p + 0x4) = zero;
@@ -69,7 +69,7 @@ void fn_8002129C(u8* p) {
 
 // 0x800213A4
 // Updates every input source; +0 is the product of their values, +4 toggles on a rising edge.
-void fn_800213A4(u8* p) {
+void InputStageToggle_Update(u8* p) {
     *(f32*)(p + 0x0) = lbl_805FC8CC;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
         fn_8001FCA8(p + 0xC + i * 0xC);
@@ -88,7 +88,7 @@ void fn_800213A4(u8* p) {
 
 // 0x80021594
 // Experiment timer constructor: base ctor, clear fields and globals, init effect manager link.
-u8* fn_80021594(u8* p, s32 a1, s32 a2) {
+u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     fn_80074CC8(p, 0);
     *(s32*)(p + 0x7C) = a1;
     *(u8**)(p + 0x4) = lbl_80355970;
@@ -124,7 +124,7 @@ u8* fn_80021594(u8* p, s32 a1, s32 a2) {
 
 // 0x800216B8
 // Experiment timer deleting destructor: restores the effect manager state, frees if del > 0.
-u8* fn_800216B8(u8* p, s32 del) {
+u8* Challenge_Delete(u8* p, s32 del) {
     if (p != 0) {
         *(s32*)(p + 0x68) = 0;
         *(u8**)(p + 0x4) = lbl_80355970;
@@ -143,7 +143,7 @@ u8* fn_800216B8(u8* p, s32 del) {
 // 0x80021BE4
 // Ends the experiment: unpauses audio, destroys the experiment object, and in phase 4 swaps
 // the two save-block slots at +0x108/+0x10C.
-void fn_80021BE4(void) {
+void ChallengeEnd(void) {
     if (lbl_805FB134 != 0) {
         AudioSetPaused(gAudio, 0);
         if (lbl_805FB134 != 0) {
@@ -168,7 +168,7 @@ void fn_80021BE4(void) {
 
 // 0x80021CAC
 // Per-tick countdown: decrement when above farg0; at <= 5 pulses the timer group once.
-void fn_80021CAC(f32 farg0) {
+void ChallengeTickCountdown(f32 farg0) {
     s32 t = lbl_805FAF94;
     if ((f32)t > farg0) {
         t -= 1;
@@ -194,7 +194,7 @@ void fn_80021CAC(f32 farg0) {
 
 // 0x80021E30
 // Returns 1 with ~67% chance when the countdown just hit 5 (or the flag is set), else 0.
-s32 fn_80021E30(void) {
+s32 ChallengeRollTimePressure(void) {
     s32 t = lbl_805FAF94;
     if ((t == 5 && lbl_805FAFA8 != 5) || lbl_805FAF99 != 0) {
         lbl_805FAFA8 = t;
@@ -208,7 +208,7 @@ s32 fn_80021E30(void) {
 
 // 0x800222F4
 // Stops the timer: stores the elapsed time and records the best time for the experiment.
-void fn_800222F4(u8* p) {
+void Challenge_StopTimer(u8* p) {
     lbl_805FAF9B = 1;
     u8* obj = lbl_805FB134;
     lbl_805FAF90 = (s32)*(f32*)(p + 0x6C);
@@ -226,7 +226,7 @@ void fn_800222F4(u8* p) {
 
 // 0x800223F0
 // Starts the timer at farg0: caches it, binds the "timer" UI element and shows the value.
-void fn_800223F0(u8* p, f32 farg0) {
+void Challenge_StartTimer(u8* p, f32 farg0) {
     char buf[32];
     *(f32*)(p + 0x78) = farg0;
     *(f32*)(p + 0x6C) = farg0;

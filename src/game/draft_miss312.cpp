@@ -242,7 +242,7 @@ void fn_80008298(void* p) {
 // 0x80027E50
 // Looks up the texture name for puzzle piece `name` (script element name, at +8) of skull puzzle
 // `idx`: row of 14 name pointers per puzzle, column picked by the piece name.
-const char* fn_80027E50(u8* p, s32 idx, const char* name) {
+const char* SkullPuzzle_PieceTextureName(u8* p, s32 idx, const char* name) {
     const char* n = name + 8;
     s32 col;
     if (strcmp(n, (const char*)(lbl_80355D58 + 0x1698)) == 0)       col = 0;    // "complete"

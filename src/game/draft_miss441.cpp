@@ -45,7 +45,7 @@ f32   Vec3LengthSqOf(const Vec3* v);                                  // 0x80054
 Vec3  fn_80124610(const f32* a, const f32* b);                        // 0x80124610
 void  fn_8001B128(void* hud);                                         // 0x8001B128
 void  fn_8001B164(u8* hud);                                           // 0x8001B164
-void  fn_80022E10(void);                                              // 0x80022E10
+void  Challenge_PlayChatter0(void);                                              // 0x80022E10
 s32   fn_80031114(void* list, f32* v);                                // 0x80031114
 void  fn_80039268(u8* c, f32 dt);                                     // 0x80039268
 
@@ -429,7 +429,7 @@ void fn_80038B0C(u8* c, f32 dt) {
                     } else {
                         PlaySound(0x18BB4DA3u, 0, 0, 0, 0, 0);
                     }
-                    fn_80022E10();
+                    Challenge_PlayChatter0();
                 } else {
                     PlaySound(0xD8B6A366u, 0, 0, 0, 0, 0);
                     if (hitBroken != 0) PlaySound(0xE62C62CEu, 0, 0, 0, 0, 0);

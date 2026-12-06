@@ -16,7 +16,7 @@ void* memset(void* p, int c, unsigned long n);
 u8** FighterGetSlot(u8* f, s32 i);                                // 0x8020E794
 void BattleSetFighter(u8* b, s32 side, u8* f, u32 owner);         // 0x80212E84
 void FighterStatsSetOwner(u8* stats, void* owner);                // 0x80213F84
-u8* fn_80021594(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
+u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
 void fn_80030228(u8* p);                                          // 0x80030228
 void fn_8003107C(u8* p);                                          // 0x8003107C
 
@@ -129,8 +129,8 @@ extern "C" {
 // 0x80025A28
 // Constructor of the skull-puzzle controller (UI_MSA_SkullPuzzle): clears state, replaces the
 // global instance (deleting the old one), finds the "ancient_puzzleA" zone object.
-u8* fn_80025A28(u8* p) {
-    fn_80021594(p, 2, 0x0F2194DF);
+u8* SkullPuzzle_Init(u8* p) {
+    Challenge_Init(p, 2, 0x0F2194DF);
     *(void**)(p + 4) = lbl_80357408;
     *(u8*)(p + 0x90) = 0;
     *(s32*)(p + 0x94) = 0;
@@ -167,7 +167,7 @@ u8* fn_80025A28(u8* p) {
 // Constructor of a controller object (hash 0x5D705BF5): clears state, finds the zone object with
 // name hash 0xD717DA31, allocates two object arrays (0x128 / 0x12C byte elements) and a 0xC-byte helper.
 u8* fn_80028038(u8* p) {
-    fn_80021594(p, 1, 0x5D705BF5);
+    Challenge_Init(p, 1, 0x5D705BF5);
     *(void**)(p + 4) = lbl_80357528;
     *(s32*)(p + 0x90) = 0;
     *(u8*)(p + 0x94) = 0;
@@ -233,7 +233,7 @@ u8* fn_80028038(u8* p) {
 // Constructor of a controller object (hash 0xE718CB83): clears a table of 5 entries (stride 0x28),
 // finds the zone object with name hash 0x954E0F3A ("field_repairA"), copies two float vectors and sets defaults.
 u8* fn_8002C83C(u8* p) {
-    fn_80021594(p, 8, 0xE718CB83);
+    Challenge_Init(p, 8, 0xE718CB83);
     *(s32*)(p + 0x9C) = 0;
     *(void**)(p + 4) = lbl_80357880;
     *(u8*)(p + 0xA0) = 0;
@@ -310,7 +310,7 @@ u8* fn_8002C83C(u8* p) {
 // Constructor of a controller object (hash 0xEC8941AD): sets up sub-objects and five 10-element
 // arrays, replaces the global instance, and rolls two random timing values (0xF58 / 0xF5C).
 u8* fn_8002DE9C(u8* p) {
-    fn_80021594(p, 6, 0xEC8941AD);
+    Challenge_Init(p, 6, 0xEC8941AD);
     *(void**)(p + 4) = lbl_803579D8;
     fn_80030228(p + 0x90);
     fn_80030228(p + 0xC8);
@@ -388,7 +388,7 @@ u8* fn_8002DE9C(u8* p) {
 // Constructor of a controller object (hash 0x2FEE64A3): clears state, finds the zone object with
 // name hash 0xBABF4579 and allocates an array of 0x60-byte elements (count at +0xA8).
 u8* fn_800314F8(u8* p) {
-    fn_80021594(p, 3, 0x2FEE64A3);
+    Challenge_Init(p, 3, 0x2FEE64A3);
     *(s32*)(p + 0x90) = 0;
     *(void**)(p + 4) = lbl_80357C60;
     *(u8*)(p + 0x94) = 0;
@@ -429,7 +429,7 @@ u8* fn_800314F8(u8* p) {
 // Constructor of a UI controller object (hash 0x8FA001CA): sets the layout constants (screen
 // positions/sizes as floats) and clears state.
 u8* fn_80034084(u8* p) {
-    fn_80021594(p, 7, 0x8FA001CA);
+    Challenge_Init(p, 7, 0x8FA001CA);
     *(void**)(p + 4) = lbl_80357E80;
     fn_801F9C2C(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x160) = 0;
@@ -511,7 +511,7 @@ u8* fn_80034084(u8* p) {
 // (from gLab+0x64, or from the state at lbl_805FBBE0+0x108, random for -1/43), sets the matching
 // global hash lbl_805FAF9C, and finishes via fn_80037FB4.
 u8* fn_80037324(u8* p) {
-    fn_80021594(p, 9, 0x8F13FF01);
+    Challenge_Init(p, 9, 0x8F13FF01);
     *(void**)(p + 4) = lbl_80357F58;
     fn_801F61AC(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x14C) = 0;
@@ -587,7 +587,7 @@ u8* fn_80037324(u8* p) {
 // downward direction vector (0,-1,0), four 0x28-byte slots each with a 0x10-byte buffer, and
 // two squared-radius floats (35^2, 25^2).
 u8* fn_80038618(u8* p) {
-    fn_80021594(p, 4, 0x14AB0F17);
+    Challenge_Init(p, 4, 0x14AB0F17);
     *(void**)(p + 4) = lbl_80358050;
     *(s32*)(p + 0x90) = 0;
     *(s32*)(p + 0x94) = 0;
@@ -663,7 +663,7 @@ u8* fn_80038618(u8* p) {
 // Constructor of a controller object (hash 0xB8221B4C): allocates a 7-element array of 0x34-byte
 // entries, sets layout floats, clears state and registers two sub-objects.
 u8* fn_80039CF8(u8* p) {
-    fn_80021594(p, 5, 0xB8221B4C);
+    Challenge_Init(p, 5, 0xB8221B4C);
     *(void**)(p + 4) = lbl_80358218;
     fn_8032F1E8(p + 0x90, (void*)fn_8003CD7C, (void*)fn_8003CDE0, 0x34, 7);
     *(f32*)(p + 0x378) = 25.0f;

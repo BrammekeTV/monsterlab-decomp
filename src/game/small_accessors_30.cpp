@@ -4,27 +4,27 @@
 #include "types.h"
 
 extern "C" u8* fn_80030368(u8*);
-extern "C" void fn_80021F2C(u8*, f32);
+extern "C" void Challenge_UpdateHints(u8*, f32);
 extern "C" void fn_800222F0(void);
-extern "C" void fn_800222F4(u8*);
+extern "C" void Challenge_StopTimer(u8*);
 extern "C" void fn_8002238C(void);
 extern "C" void fn_80022390(void);
-extern "C" void fn_80022394(void);
+extern "C" void Challenge_ClearResult(void);
 extern "C" void fn_800223D4(void);
 extern "C" void fn_800223D8(void);
-extern "C" void fn_800223DC(u8*);
+extern "C" void Challenge_ResetHintTimer(u8*);
 extern "C" void fn_800223EC(void);
 extern "C" void fn_80030554(u8*, f32);
 extern "C" void fn_8003056C(u8*);
 
 // 0x80027954
-extern "C" void fn_80027954(u8* a3, f32 f1) {
-    fn_80021F2C(a3, f1);
+extern "C" void SkullPuzzle_UpdateHints(u8* a3, f32 f1) {
+    Challenge_UpdateHints(a3, f1);
 }
 
 // 0x80027C6C
-extern "C" void fn_80027C6C(u8* a3) {
-    fn_800222F4(a3);
+extern "C" void SkullPuzzle_StopTimer(u8* a3) {
+    Challenge_StopTimer(a3);
 }
 
 // 0x80027CD8
@@ -39,7 +39,7 @@ extern "C" void fn_8002896C(void) {
 
 // 0x80028970
 extern "C" void fn_80028970(u8* a3) {
-    fn_800223DC(a3);
+    Challenge_ResetHintTimer(a3);
 }
 
 // 0x80029160
@@ -49,7 +49,7 @@ extern "C" void fn_80029160(void) {
 
 // 0x80029164
 extern "C" void fn_80029164(u8* a3) {
-    fn_800222F4(a3);
+    Challenge_StopTimer(a3);
 }
 
 // 0x80029168
@@ -64,7 +64,7 @@ extern "C" void fn_8002916C(void) {
 
 // 0x80029170
 extern "C" void fn_80029170(void) {
-    fn_80022394();
+    Challenge_ClearResult();
 }
 
 // 0x80029174
@@ -84,12 +84,12 @@ extern "C" void fn_8002FA64(void) {
 
 // 0x8002FCCC
 extern "C" void fn_8002FCCC(u8* a3) {
-    fn_800222F4(a3);
+    Challenge_StopTimer(a3);
 }
 
 // 0x8002FCD0
 extern "C" void fn_8002FCD0(void) {
-    fn_80022394();
+    Challenge_ClearResult();
 }
 
 // 0x800306DC
@@ -149,7 +149,7 @@ extern "C" u8* fn_80030B68(u8* a3) {
 
 // 0x800317A0
 extern "C" void fn_800317A0(u8* a3, f32 f1) {
-    fn_80021F2C(a3, f1);
+    Challenge_UpdateHints(a3, f1);
 }
 
 // 0x800317A4
@@ -159,12 +159,12 @@ extern "C" void fn_800317A4(void) {
 
 // 0x80031F04
 extern "C" void fn_80031F04(u8* a3) {
-    fn_800222F4(a3);
+    Challenge_StopTimer(a3);
 }
 
 // 0x80031F08
 extern "C" void fn_80031F08(void) {
-    fn_80022394();
+    Challenge_ClearResult();
 }
 
 // 0x80031F0C
@@ -194,12 +194,12 @@ extern "C" void fn_80034388(void) {
 
 // 0x8003438C
 extern "C" void fn_8003438C(u8* a3) {
-    fn_800223DC(a3);
+    Challenge_ResetHintTimer(a3);
 }
 
 // 0x80034390
 extern "C" void fn_80034390(u8* a3, f32 f1) {
-    fn_80021F2C(a3, f1);
+    Challenge_UpdateHints(a3, f1);
 }
 
 // 0x800344B0
@@ -214,7 +214,7 @@ extern "C" void fn_8003A09C(void) {
 
 // 0x8003A1C8
 extern "C" void fn_8003A1C8(u8* a3, f32 f1) {
-    fn_80021F2C(a3, f1);
+    Challenge_UpdateHints(a3, f1);
 }
 
 // 0x8003A268
@@ -239,5 +239,5 @@ extern "C" void fn_8003A274(void) {
 
 // 0x8003A278
 extern "C" void fn_8003A278(u8* a3) {
-    fn_800222F4(a3);
+    Challenge_StopTimer(a3);
 }
