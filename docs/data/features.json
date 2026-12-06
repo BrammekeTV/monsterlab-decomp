@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "23:35",
+   "text": "37 routines of the reactor leak experiment (its shells, fasteners and heart) now have proper names."
+  },
+  {
+   "date": "2026-12-06",
    "time": "23:27",
    "text": "The last 90 empty routines are decompiled (round 30), so every do-nothing routine in the game is now accounted for."
   },
