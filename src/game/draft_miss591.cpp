@@ -11,7 +11,7 @@ void UIPlayAnim(void* el, u32 anim);                // 0x8019BE40
 void fn_80069638(u8* p, s32 a1);                      // 0x80069638
 void fn_8004E8E8(u8* p);                              // 0x8004E8E8
 void fn_801ED050(u8* p, s32 flag);                    // 0x801ED050
-s32  fn_8002C73C(u8* p);                              // 0x8002C73C
+s32  FieldRepairSlot_GetState(u8* p);                              // 0x8002C73C
 
 extern f32 lbl_805FCBB4;                              // 0x805FCBB4 (float)
 extern f64 lbl_805FCBB8;                              // 0x805FCBB8 (double)
@@ -43,7 +43,7 @@ extern "C" {
 // 0x8002C63C
 // Starts a record (only while its state at +0xC is 0): stores the inputs, saves the target's
 // +0x68..+0x70 vector, applies a scale to the target's +0x78 value and plays the state anim.
-void fn_8002C63C(u8* p, u8 flag, u8* target, s32 arg3, f32 scale) {
+void FieldRepairSlot_Start(u8* p, u8 flag, u8* target, s32 arg3, f32 scale) {
     if (*(s32*)(p + 0xc) != 0) {
         return;
     }
@@ -63,7 +63,7 @@ void fn_8002C63C(u8* p, u8 flag, u8* target, s32 arg3, f32 scale) {
         *(f32*)(p + 0x10) = lbl_805FCBC0;
     }
     *(f32*)(*(u8**)(p + 0x1c) + 0x78) = *(f32*)(p + 0x10) * *(f32*)(p + 0x14);
-    s32 anim = fn_8002C73C(p);
+    s32 anim = FieldRepairSlot_GetState(p);
     if ((u32)anim != (u32)*(s32*)(p + 0x24) && anim != 0) {
         *(s32*)(p + 0x24) = anim;
         UIPlayAnim(*(u8**)(p + 0x1c), (u32)anim);
@@ -76,7 +76,7 @@ void fn_8002C63C(u8* p, u8 flag, u8* target, s32 arg3, f32 scale) {
 // 0x8002C73C
 // Returns a state code for the record at p: 0 is the "inactive" code, the range checks pick
 // among the codes using the value at +0x10 and the game-db thresholds.
-s32 fn_8002C73C(u8* p) {
+s32 FieldRepairSlot_GetState(u8* p) {
     if (*(u8*)(p + 0x19) == 0) {
         return 0x35C15887;
     }

@@ -25,8 +25,8 @@ void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 void  fn_801EC080(u8* a, u8* b);                                // 0x801EC080
 u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
 void  fn_8002A814(u8* p);                                       // 0x8002A814
-void  fn_8002C540(void* out, u8* src, f32 scale);               // 0x8002C540
-void  fn_80029F30(u8* p, void* vec);                            // 0x80029F30
+void  PathSegment_StepBezier(void* out, u8* src, f32 scale);               // 0x8002C540
+void  BugCatchTarget_SetXY(u8* p, void* vec);                            // 0x80029F30
 u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8 (deleting dtor)
 void  fn_802E93CC(void);                                        // 0x802E93CC
 u8*   fn_8010B5A0(u8* p, u8* src);                                // 0x8010B5A0
@@ -91,14 +91,14 @@ s32 fn_800C4364(u8* arg0, u8* arg1) {
 // 0x8002B3CC
 // For object kinds 3 and 4: refreshes the object, computes a scaled offset from its fields
 // and, when the value at +0xB8 is at or above the threshold, calls virtual slot 0x1C.
-void fn_8002B3CC(u8* arg0, f32 farg0) {
+void BugCatchCurvedTarget_Update(u8* arg0, f32 farg0) {
     s32 kind = *(s32*)(arg0 + 0x18);
     if (kind != 3 && kind != 4) return;
     fn_8002A814(arg0);
     f32 vec[3];
     f32 scale = farg0 * (*(f32*)(arg0 + 0x4) * (f32)*(s32*)(arg0 + 0x8));
-    fn_8002C540(vec, arg0 + 0xB8, scale);
-    fn_80029F30(arg0, vec);
+    PathSegment_StepBezier(vec, arg0 + 0xB8, scale);
+    BugCatchTarget_SetXY(arg0, vec);
     typedef void (*FnV)(void*);
     if ((*(f32*)(arg0 + 0xB8) - lbl_805FCB24) >= lbl_805FCB18) {
         (*(FnV*)(*(u8**)arg0 + 0x1C))(arg0);
@@ -315,7 +315,7 @@ u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
 // Builds a segment record: copies the start point (arg1) and end point (arg2) into arg0, then the
 // direction vector between them, its length (0 when the squared length is not above the
 // constant) and the start point again as a copy at +0x1C..+0x24.
-void fn_8002C080(u8* arg0, u8* arg1, u8* arg2) {
+void PathSegment_SetLine(u8* arg0, u8* arg1, u8* arg2) {
     f32 k = lbl_805FCB80;
     *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x4);

@@ -9,9 +9,9 @@ s32   RaySceneTest(void* ray);                                  // 0x80070458
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                 // 0x801D426C
 u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8 (base destructor)
-u8* fn_8002B8C4(u8* p, s32 del);                              // 0x8002B8C4 (return value unused)
-u8*   fn_8002B514(u8* p, s32 del);                              // 0x8002B514 (callback)
-u8*   fn_8002AB4C(u8* p, s32 del);                              // 0x8002AB4C (callback)
+u8* BugCatchHand_Delete(u8* p, s32 del);                              // 0x8002B8C4 (return value unused)
+u8*   BugCatchStraightTarget_Delete(u8* p, s32 del);                              // 0x8002B514 (callback)
+u8*   BugCatchCurvedTarget_Delete(u8* p, s32 del);                              // 0x8002AB4C (callback)
 void  fn_80031090(u8* p, s32 del);                              // 0x80031090 (base destructor)
 void  fn_8006AADC(u8* p, f32 delta);                            // 0x8006AADC
 u8*   fn_801B3308(void);                                        // 0x801B3308
@@ -182,13 +182,13 @@ void fn_800CC32C(u8* p, f32 delta) {
 // 0x80028288
 // Destructor for the object at p: resets its vtable and sub-object pointers, runs the base
 // destructor and frees the object when del > 0. Returns p.
-u8* fn_80028288(u8* p, s32 del) {
+u8* BugCatching_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80357528;
         lbl_805FAFC0 = NULL;
-        fn_8032F358(*(void**)(p + 0xA4), (void*)fn_8002B514);
-        fn_8032F358(*(void**)(p + 0xA8), (void*)fn_8002AB4C);
-        fn_8002B8C4(*(u8**)(p + 0xA0), 1);
+        fn_8032F358(*(void**)(p + 0xA4), (void*)BugCatchStraightTarget_Delete);
+        fn_8032F358(*(void**)(p + 0xA8), (void*)BugCatchCurvedTarget_Delete);
+        BugCatchHand_Delete(*(u8**)(p + 0xA0), 1);
         fn_80031090(*(u8**)(p + 0xF8), 1);
         *(s32*)(p + 0x90) = 0;
         *(s32*)(p + 0x98) = 0;

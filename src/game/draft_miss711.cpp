@@ -55,7 +55,7 @@ void* ScreenSetsCurrent(void* sets);
 void* fn_80070F4C(void);
 void fn_80070460(u8* p);
 void Challenge_ResetHintTimer(u8* p);
-void fn_8002C444(f32* out, u8* p, f32 v);
+void PathSegment_StepLine(f32* out, u8* p, f32 v);
 void fn_8002FE14(u8* g, s32 kind);
 void fn_800302B0(u8* elem, void* found);
 void fn_8003056C(u8* p);
@@ -104,7 +104,7 @@ static u8* ZoneRecord(void) {
 // 0x80029D08
 // Advances the timer while in state 3/4, re-seeds the track slots and pushes the position
 // values into each track object.
-void fn_80029D08(u8* p, f32 dt) {
+void BugCatchTarget_Update(u8* p, f32 dt) {
     s32 st = *(s32*)(p + 0x18);
     if (st == 3 || st == 4) {
         s32 idx = *(s32*)(p + 0x110);
@@ -119,8 +119,8 @@ void fn_80029D08(u8* p, f32 dt) {
         sub = *(u8**)(p + 0x104 + idx * 4);
         (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 2);
 
-        f32 out[3];  // the callee (fn_8002C444) fills three floats
-        fn_8002C444(out, p + 0xB8, dt * (*(f32*)(p + 0x4) * (f32)(*(s32*)(p + 0x8))));
+        f32 out[3];  // the callee (PathSegment_StepLine) fills three floats
+        PathSegment_StepLine(out, p + 0xB8, dt * (*(f32*)(p + 0x4) * (f32)(*(s32*)(p + 0x8))));
         *(f32*)(p + 0x2C) = out[0];
         *(f32*)(p + 0x30) = out[1];
 

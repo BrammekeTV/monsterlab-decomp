@@ -38,7 +38,7 @@ extern "C" void fn_8002896C(void) {
 }
 
 // 0x80028970
-extern "C" void fn_80028970(u8* a3) {
+extern "C" void BugCatching_ResetHintTimer(u8* a3) {
     Challenge_ResetHintTimer(a3);
 }
 
@@ -48,7 +48,7 @@ extern "C" void fn_80029160(void) {
 }
 
 // 0x80029164
-extern "C" void fn_80029164(u8* a3) {
+extern "C" void BugCatching_StopTimer(u8* a3) {
     Challenge_StopTimer(a3);
 }
 
@@ -63,7 +63,7 @@ extern "C" void fn_8002916C(void) {
 }
 
 // 0x80029170
-extern "C" void fn_80029170(void) {
+extern "C" void BugCatching_ClearResult(void) {
     Challenge_ClearResult();
 }
 

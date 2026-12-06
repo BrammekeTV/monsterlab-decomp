@@ -320,7 +320,7 @@ void fn_8000D3AC(void) {
 
 // 0x8002A158
 // Stores v at +0x70 of the child element (+0x114) and sends it message 0x18.
-void fn_8002A158(u8* self, f32 v) {
+void BugCatchTarget_SetShadowZ(u8* self, f32 v) {
     *(f32*)(*(u8**)(self + 0x114) + 0x70) = v;
     u8* el = *(u8**)(self + 0x114);
     ELEM_CALL2C(el, 0x18);
@@ -357,7 +357,7 @@ static void EnterState5(u8* self, f32 dt) {
 // 0x8002A31C
 // UI element state machine (state at +0x18). a points at the element's countdown amount, b is
 // the target point, c/d the min/max corners of the capture rectangle.
-void fn_8002A31C(u8* self, u8* a, u8* b, u8* c, u8* d, f32 dt) {
+void BugCatchTarget_UpdateState(u8* self, u8* a, u8* b, u8* c, u8* d, f32 dt) {
     switch (*(s32*)(self + 0x18)) {
     case 1: {
         s32 idx = *(s32*)(self + 0x110);

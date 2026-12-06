@@ -1,4 +1,4 @@
-// Catch minigame: fly/bug lane setup (fn_80028340), tomato-throw minigame update and setup
+// Catch minigame: fly/bug lane setup (BugCatching_Start), tomato-throw minigame update and setup
 // (fn_80034B98, fn_80035DB8, fn_8003A2B4), and the lane marker wobble (SkullPuzzle_Update).
 #include "types.h"
 
@@ -30,13 +30,13 @@ void* memset(void* p, int c, unsigned long n);
 void Challenge_PlayStartVoice(void);                                              // 0x80021ECC
 void Challenge_StartTimer(u8* p, f32 v);                                      // 0x800223F0
 void fn_800225C8(void* a0);                                          // 0x800225C8
-void fn_800294BC(u8* lane, void* el, void* e1, void* e2, s32 v);     // 0x800294BC
-void fn_800296C4(u8* lane, u8* p1, u8* p2, u8* box);                 // 0x800296C4
+void BugCatchTarget_Setup(u8* lane, void* el, void* e1, void* e2, s32 v);     // 0x800294BC
+void BugCatchTarget_SetBounds(u8* lane, u8* p1, u8* p2, u8* box);                 // 0x800296C4
 void fn_8002A178(u8* lane, void* v);                                 // 0x8002A178
-u8*  fn_8002A7F8(u8* lane, void* el);                                // 0x8002A7F8
+u8*  BugCatchTarget_AddElement(u8* lane, void* el);                                // 0x8002A7F8
 void fn_8002A8CC(void);                                              // 0x8002A8CC
-u8*  fn_8002B58C(u8* obj, void* el, s32 v, u8* p1, u8* p2, u8* box); // 0x8002B58C
-void fn_8002BD60(u8* obj);                                           // 0x8002BD60
+u8*  BugCatchHand_Init(u8* obj, void* el, s32 v, u8* p1, u8* p2, u8* box); // 0x8002B58C
+void BugCatchHand_Reset(u8* obj);                                           // 0x8002BD60
 void fn_800311E8(u8* box, f32* pt);                                  // 0x800311E8
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                    // 0x800359F4
 void fn_80035164(u8* c, s32 team, f32 dt);                           // 0x80035164
@@ -205,7 +205,7 @@ void SkullPuzzle_Update(u8* arg0, f32 farg0) {
 // the bug lanes ("bugS%d"/"bugSplat%d"/"bug%d"/"bug%dA", stride 0x128, array at +0xA4, count +0xC0)
 // and fly lanes ("flyS%d"/"flySplat%d"/"fly%d", stride 0x12C, array at +0xA8, count +0xC4), the
 // "leftmeter" bar (+0x98), then sends event 0xF15918A6 to the target at +0x90. Runs once (flag +0x11C).
-void fn_80028340(u8* arg0) {
+void BugCatching_Start(u8* arg0) {
     Challenge_PlayStartVoice();
     if (*(s32*)(arg0 + 0x11C) != 0) return;
 
@@ -228,10 +228,10 @@ void fn_80028340(u8* arg0) {
     u8* shadow = (u8*)fn_801D40E0(0x5BC);
     if (shadow != NULL) {
         void* el = ScreenSetFindElement(set, StringHash("hand_shadow"));
-        shadow = fn_8002B58C(shadow, el, *(s32*)(arg0 + 0xC8), arg0 + 0xDC, arg0 + 0xE4, *(u8**)(arg0 + 0xF8));
+        shadow = BugCatchHand_Init(shadow, el, *(s32*)(arg0 + 0xC8), arg0 + 0xDC, arg0 + 0xE4, *(u8**)(arg0 + 0xF8));
     }
     *(u8**)(arg0 + 0xA0) = shadow;
-    fn_8002BD60(shadow);
+    BugCatchHand_Reset(shadow);
 
     u8* lane;
     s32 off = 0;
@@ -243,11 +243,11 @@ void fn_80028340(u8* arg0) {
         SysSprintf(buf, "bug%d", i);
         void* e0 = ScreenSetFindElement(set, StringHash(buf));
         lane = *(u8**)(arg0 + 0xA4) + off;
-        fn_800294BC(lane, e0, e1, e2, *(s32*)(arg0 + 0xC8));
+        BugCatchTarget_Setup(lane, e0, e1, e2, *(s32*)(arg0 + 0xC8));
         SysSprintf(buf, "bug%dA", i);
         void* ea = ScreenSetFindElement(set, StringHash(buf));
-        fn_8002A7F8(*(u8**)(arg0 + 0xA4) + off, ea);
-        fn_800296C4(*(u8**)(arg0 + 0xA4) + off, arg0 + 0xDC, arg0 + 0xE4, *(u8**)(arg0 + 0xF8));
+        BugCatchTarget_AddElement(*(u8**)(arg0 + 0xA4) + off, ea);
+        BugCatchTarget_SetBounds(*(u8**)(arg0 + 0xA4) + off, arg0 + 0xDC, arg0 + 0xE4, *(u8**)(arg0 + 0xF8));
         fn_8002A178(*(u8**)(arg0 + 0xA4) + off, *(void**)(arg0 + 0xA0));
         lane = *(u8**)(arg0 + 0xA4) + off;
         (*(ObjFn*)(*(u8**)lane + 0x10))(lane);
@@ -264,10 +264,10 @@ void fn_80028340(u8* arg0) {
         u32 h = StringHash(buf);
         void* e0 = ScreenSetFindElement(set, h);
         u8* fly = (u8*)ScreenSetFindElement(set, h);
-        fn_800294BC(*(u8**)(arg0 + 0xA8) + off, e0, e1, e2, *(s32*)(arg0 + 0xC8));
+        BugCatchTarget_Setup(*(u8**)(arg0 + 0xA8) + off, e0, e1, e2, *(s32*)(arg0 + 0xC8));
         *(f32*)(fly + 0x154) = lbl_805FCA44;
         (*(ElemFn*)(*(u8**)(fly + 0x138) + 0x2C))(fly, 2);
-        fn_800296C4(*(u8**)(arg0 + 0xA8) + off, arg0 + 0xDC, arg0 + 0xE4, *(u8**)(arg0 + 0xF8));
+        BugCatchTarget_SetBounds(*(u8**)(arg0 + 0xA8) + off, arg0 + 0xDC, arg0 + 0xE4, *(u8**)(arg0 + 0xF8));
         fn_8002A178(*(u8**)(arg0 + 0xA8) + off, *(void**)(arg0 + 0xA0));
         lane = *(u8**)(arg0 + 0xA8) + off;
         (*(ObjFn*)(*(u8**)lane + 0x10))(lane);

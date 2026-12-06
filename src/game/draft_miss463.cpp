@@ -386,7 +386,7 @@ s32 fn_8020844C(u8* arg0) {
 // Advances the parameter at +0x2C of arg1 by farg0, clamps the ratio t = +0x2C / +0x28 to
 // [0, 1] (stored at +0), and evaluates the quadratic Bezier of the control points at +0x4..+0x14
 // and +0x34..+0x38 into +0x1C/+0x20 and arg0 (x, y, z).
-void fn_8002C540(u8* arg0, u8* arg1, f32 farg0) {
+void PathSegment_StepBezier(u8* arg0, u8* arg1, f32 farg0) {
     f32 acc = *(f32*)(arg1 + 0x2C) + farg0;
     f32 maxT;
     f32 t, t2, u, uu, tu2, x, y;

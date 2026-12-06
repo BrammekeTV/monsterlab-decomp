@@ -12,7 +12,7 @@ extern "C" u32 fn_800084A0(u8* a3) {
 
 // 0x8002A7F8
 // Appends a word to the list at 0x104 (the count lives at 0x110) and returns the slot it wrote.
-extern "C" u8* fn_8002A7F8(u8* a3, s32 a4) {
+extern "C" u8* BugCatchTarget_AddElement(u8* a3, s32 a4) {
     s32 count = *(s32*)(a3 + 0x110) + 1;
     *(s32*)(a3 + 0x110) = count;
     u8* slot = a3 + ((u32)count << 2);

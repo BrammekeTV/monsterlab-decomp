@@ -19,7 +19,7 @@ u32 RandomU32(void);                                                   // 0x8014
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 s32 UISetTexture(u8* el, s32 tex);                                     // 0x801A11FC
-void fn_8002C15C(u8* a, u8* b, u8* c, u8* d);                          // 0x8002C15C
+void PathSegment_SetBezier(u8* a, u8* b, u8* c, u8* d);                          // 0x8002C15C
 s32 fn_80031114(u8* list, f32* v);                                     // 0x80031114
 void fn_8003ABDC(u8* arg0, s32 arg1);                                  // 0x8003ABDC
 void fn_8003AEF4(u8* arg0, f32 dt);                                    // 0x8003AEF4
@@ -88,8 +88,8 @@ extern "C" {
 // 0x8002B098
 // Advances the 10-entry point ring at +0x3C (12 bytes each): while the cursor at +0xB4 is 5, refills
 // the two slots at +0x48 and +0x3C with fresh random points, then feeds the three ring neighbours
-// to fn_8002C15C (result at +0xB8) and moves the cursor on, wrapping at 10.
-void fn_8002B098(u8* arg0) {
+// to PathSegment_SetBezier (result at +0xB8) and moves the cursor on, wrapping at 10.
+void BugCatchCurvedTarget_NextSegment(u8* arg0) {
     if (*(s32*)(arg0 + 0xB4) == 5) {
         if (fn_80031114(*(u8**)(arg0 + 0x124), (f32*)(arg0 + 0x48)) == 0) {
             PickSpawnPoint(arg0, 0x48, 0x60);
@@ -99,7 +99,7 @@ void fn_8002B098(u8* arg0) {
         }
     }
     s32 cur = *(s32*)(arg0 + 0xB4);
-    fn_8002C15C(arg0 + 0xB8,
+    PathSegment_SetBezier(arg0 + 0xB8,
                 arg0 + (((cur + 9) % 10) * 0xC) + 0x3C,
                 arg0 + (cur * 0xC) + 0x3C,
                 arg0 + (((cur + 1) % 10) * 0xC) + 0x3C);

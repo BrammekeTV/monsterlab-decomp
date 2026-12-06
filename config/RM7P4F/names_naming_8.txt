@@ -1,0 +1,67 @@
+# naming_8: names from reading the code/asm (old new  # evidence)
+fn_80028038 BugCatching_Init  # ChallengeStart: ctor of the bug-catching controller (vtable lbl_80357528), two target arrays (0x128 / 0x12C elements)
+fn_80028288 BugCatching_Delete  # vtable lbl_80357528+8
+fn_80028340 BugCatching_Start  # vtable +0xC: one-time init: "Marker_%d" box, hand, bug lanes ("bug%d", "bugS%d"), fly lanes ("fly%d"), "leftmeter"
+fn_80028928 BugCatching_UpdateHints  # vtable +0x14: Challenge_UpdateHints, then BugCatching_UpdateTargets
+fn_80028970 BugCatching_ResetHintTimer  # vtable +0x18: Challenge_ResetHintTimer
+fn_80028974 BugCatching_Update  # vtable +0x20: base and pointer update, almost-caught flag, timer-driven part
+fn_80028A84 BugCatching_UpdateTargets  # scroll offsets, steps the bug and fly lists, progress meter, completion / failure events
+fn_80029164 BugCatching_StopTimer  # vtable +0x2C: Challenge_StopTimer
+fn_80029170 BugCatching_ClearResult  # vtable +0x38: Challenge_ClearResult
+fn_8002917C RegisterBugCatchingScriptFuncs  # registers CheckBugSound and ResetCounter
+fn_80029334 BugCatching_PlayChatter2  # vtable +0x6C: Challenge_PlayChatter2 once when under half time with under half the bugs caught
+fn_800293C8 BugCatchTarget_Init  # base ctor of the two target classes: clears fields, 5.0 / 0.5 timers
+fn_800294BC BugCatchTarget_Setup  # stores owner / element pointers, two radii from the element size, random speed factor, finds "bug_catchingA"
+fn_80029660 BugCatchTarget_Delete  # vtable lbl_8035763C+8: tears down the path at +0xB8
+fn_800296C4 BugCatchTarget_SetBounds  # index +0x124 and the four bounds (+0x1C..+0x28) from two corners shrunk by half the element size
+fn_80029724 BugCatchTarget_PickPoints  # vtable +0x18: ten random points inside the bounds (first optionally just outside an edge), first segment
+fn_80029B28 BugCatchTarget_SetPosition  # vtable +0x20: position into +0x48 and every sub-element
+fn_80029CA0 BugCatchTarget_NextSegment  # vtable +0x1C: path segment to the next of the ten points
+fn_80029D08 BugCatchTarget_Update  # vtable +0xC: timer in states 3 / 4, re-seeds the points, pushes the position to the elements
+fn_80029F30 BugCatchTarget_SetXY  # stores (x, y) at +0x2C / +0x30 and pushes it to every child element
+fn_8002A028 BugCatchTarget_MoveElements  # moves every child element to (x, y) keeping z
+fn_8002A158 BugCatchTarget_SetShadowZ  # +0x70 of the element at +0x114
+fn_8002A180 BugCatchTarget_Respawn  # vtable +0x10: refreshes the element positions, advances the random offset
+fn_8002A31C BugCatchTarget_UpdateState  # state machine (+0x18) against the target point and the capture rectangle
+fn_8002A7F8 BugCatchTarget_AddElement  # appends an element to the list at +0x104 (count +0x110)
+fn_8002A8D8 BugCatchTarget_ShowGoo  # shows "bug_goo" above the target and starts "bug_goo_anim"
+fn_8002A9E0 BugCatchTarget_ShowSplat  # moves the splat element (+0x118) to the target and plays it
+fn_8002AA64 BugCatchTarget_SetCaught  # state +0x18 = 7
+fn_8002AA8C BugCatchTarget_Overlaps  # two objects (centre +0x2C / +0x30, radius +0x38) overlap on both axes
+fn_8002AB00 BugCatchCurvedTarget_Init  # ctor of the target class that moves on Bezier curves (vtable lbl_80357680)
+fn_8002AB4C BugCatchCurvedTarget_Delete  # vtable lbl_80357680+8
+fn_8002ABA4 BugCatchCurvedTarget_Respawn  # vtable lbl_80357680+0x10
+fn_8002AC78 BugCatchCurvedTarget_PickPoints  # vtable +0x18: up to ten random points at least 100 apart, first two outside an edge, builds the first curve
+fn_8002B098 BugCatchCurvedTarget_NextSegment  # vtable +0x1C: next Bezier curve from three neighbours of the point ring
+fn_8002B3CC BugCatchCurvedTarget_Update  # vtable +0xC: follows the curve, next segment at its end
+fn_8002B4D0 BugCatchStraightTarget_Init  # ctor of the target class that keeps the base straight-segment movement (vtable lbl_803576D0)
+fn_8002B514 BugCatchStraightTarget_Delete  # vtable lbl_803576D0+8
+fn_8002B58C BugCatchHand_Init  # grab-hand object: bounds, grab cone / shadow facing down, the "hand" element and "InvisibleHand" zone entry
+fn_8002B8C4 BugCatchHand_Delete  # deleting dtor (BugCatching_Delete)
+fn_8002B94C BugCatchHand_Update  # per-frame: tracks the pointer, rumble on the grab state, left / right events
+fn_8002BC20 BugCatchHand_Grab  # projects the grab point to the screen, moves the marker there, fires effect 2
+fn_8002BD60 BugCatchHand_Reset  # index 0, marker to the centre of the bounds
+fn_8002BDD4 BugCatchHand_ShowSmashDust  # places and starts "bug_smash_pfx_dust"
+fn_8002BE88 BugCatchHand_SetMarker  # screen-space marker position, pushes it to the elements, rebuilds the bounds rect from the radius
+fn_8002BFDC PathSegment_Init  # zeroes the two points and five floats of a path record
+fn_8002C040 PathSegment_Delete  # deleting dtor
+fn_8002C080 PathSegment_SetLine  # start, end, direction and length of a straight segment
+fn_8002C15C PathSegment_SetBezier  # quadratic Bezier through the midpoints of a, b, c with its polyline length
+fn_8002C444 PathSegment_StepLine  # elapsed += dt, lerps the current point from start to end
+fn_8002C540 PathSegment_StepBezier  # advances the parameter and evaluates the quadratic Bezier
+fn_8002C614 PathSegment_GetPoint  # address of the current point (+0x1C)
+fn_8002C63C FieldRepairSlot_Start  # starts a part slot while idle: stores the inputs, scales the element and plays the state anim
+fn_8002C73C FieldRepairSlot_GetState  # state code of a slot from its value (+0x10) and the game-db thresholds
+fn_8002C83C FieldRepair_Init  # ChallengeStart: ctor of the field-repair controller (vtable lbl_80357880), five slots, finds "field_repairA"
+fn_8002CB58 FieldRepair_Delete  # vtable lbl_80357880+8
+fn_8002CBFC FieldRepair_Start  # vtable +0xC: caches the element of each of the five part slots and their positions
+fn_8002CEC0 FieldRepair_UpdateHints  # vtable +0x14: timer at +0xEC, Challenge_UpdateHints
+fn_8002CF2C FieldRepair_ResetHintTimer  # vtable +0x18: base reset, sends event 0xF15918A6
+fn_8002CF8C FieldRepair_Update  # vtable +0x20: places the five slots, fills the active one, ends the round when all are full
+fn_8002D508 FieldRepairSetHealthPoints  # SetupFieldRepairHealthPoints: per-slot flag and float tables
+fn_8002D524 FieldRepairGetHealthPoints  # AssignFieldRepairHealthPointsToPlayer: the slot's float
+fn_8002D6E4 FieldRepair_PickSlot  # picks one of four slots from the signed value at +0x2EC into +0xB0
+fn_8002D83C FieldRepair_SpinWheel  # spins the wheel element by its speed, places three markers around "fr_wheel_center_marker"
+fn_8002DA94 FieldRepair_UpdateIndicators  # per-frame update of the 3 front and 5 back indicator objects
+fn_8002DC04 FieldRepair_ReadStick  # stick direction into the active slot index +0xA8
+fn_8002DE24 FieldRepair_PlayChatter2  # vtable +0x6C: Challenge_PlayChatter2 once when time runs low

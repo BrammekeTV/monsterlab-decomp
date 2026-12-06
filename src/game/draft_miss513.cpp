@@ -10,9 +10,9 @@ void*  ChoiceDestroy(void* c, s32 del);                               // 0x8020F
 s32    RaySceneTest(void* ray);                                       // 0x80070458
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 void   Challenge_UpdateHints(u8* p, f32 v);                                     // 0x80021F2C
-void   fn_8002DC04(u8* p);                                     // 0x8002DC04 (r3, f1 forwarded unchanged)
-void   fn_8002C080(u8* p, u8* a, u8* b);                              // 0x8002C080
-u8*    fn_8002C614(u8* p);                                            // 0x8002C614
+void   FieldRepair_ReadStick(u8* p);                                     // 0x8002DC04 (r3, f1 forwarded unchanged)
+void   PathSegment_SetLine(u8* p, u8* a, u8* b);                              // 0x8002C080
+u8*    PathSegment_GetPoint(u8* p);                                            // 0x8002C614
 void   fn_8008C41C(u8* p, f32 fa, f32 fb); // 0x8008C41C
 
 void*  fn_800C0BA4(void* p, s32 del);                                 // 0x800C0BA4 (element dtor, returns this)
@@ -61,10 +61,10 @@ void fn_8009DA24(u8* arg0) {
 
 // 0x8002CEC0
 // Decrements the timer at +0xEC by farg0 (reset to lbl_805FCBE4 when it goes <= threshold), then Challenge_UpdateHints.
-void fn_8002CEC0(u8* arg0, f32 farg0) {
+void FieldRepair_UpdateHints(u8* arg0, f32 farg0) {
     f32 t;
 
-    fn_8002DC04(arg0);
+    FieldRepair_ReadStick(arg0);
     t = *(f32*)(arg0 + 0xEC) - farg0;
     *(f32*)(arg0 + 0xEC) = t;
     if (!(t > lbl_805FCBB0)) {
@@ -74,11 +74,11 @@ void fn_8002CEC0(u8* arg0, f32 farg0) {
 }
 
 // 0x80029CA0
-// Passes the child at +0xB8 and the current slot (index +0xB4, 0xC-byte entries at +0x3C) to fn_8002C080, advances the index mod 10.
-void fn_80029CA0(u8* arg0) {
+// Passes the child at +0xB8 and the current slot (index +0xB4, 0xC-byte entries at +0x3C) to PathSegment_SetLine, advances the index mod 10.
+void BugCatchTarget_NextSegment(u8* arg0) {
     s32 t;
 
-    fn_8002C080(arg0 + 0xB8, fn_8002C614(arg0 + 0xB8), arg0 + (*(s32*)(arg0 + 0xB4) * 0xC) + 0x3C);
+    PathSegment_SetLine(arg0 + 0xB8, PathSegment_GetPoint(arg0 + 0xB8), arg0 + (*(s32*)(arg0 + 0xB4) * 0xC) + 0x3C);
     t = *(s32*)(arg0 + 0xB4) + 1;
     *(s32*)(arg0 + 0xB4) = t;
     if (t >= 0xA) {

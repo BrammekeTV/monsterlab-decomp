@@ -93,7 +93,7 @@ s32 fn_801A9E30(u8* arg0, u8* arg1) {
 // 0x800296C4
 // Sets the object's index field at +0x124 and its four bounds (+0x1C..+0x28) from the two corner points
 // arg1 and arg2, shrunk by half the size stored in the owner record at +0x104 (+0x74 width, +0x78 height).
-void fn_800296C4(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+void BugCatchTarget_SetBounds(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     *(s32*)(arg0 + 0x124) = arg3;
     u8* owner = *(u8**)(arg0 + 0x104);
     *(f32*)(arg0 + 0x1C) = *(f32*)(arg1 + 0x0) + (*(f32*)(owner + 0x74) * lbl_805FCAB0);
@@ -104,7 +104,7 @@ void fn_800296C4(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 
 // 0x8002CF2C
 // Runs the base init, a catch-minigame update step, then sends event 0xF15918A6 to the object's target at +0x9C.
-void fn_8002CF2C(u8* arg0) {
+void FieldRepair_ResetHintTimer(u8* arg0) {
     Challenge_ResetHintTimer(arg0);
     CatchMinigame_UpdateBase(arg0, lbl_805FCBB0);
     EventSend(gEventMgr, *(u8**)(arg0 + 0x9C), NULL, 0xF15918A6U, 0, 0, 1, 0);

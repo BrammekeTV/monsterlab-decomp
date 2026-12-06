@@ -32,7 +32,7 @@ typedef void (*VFn_pfff)(u8*, f32*, f32*, f32*);
 // Bug-catching setup: stores the owner/target pointers, derives two radii from the target's
 // size (max of +0x74/+0x78 scaled by 0.6/0.7 and halved), offsets the second object's +0x70,
 // randomizes a speed factor, then finds the "bug_catchingA" object in the current zone.
-void fn_800294BC(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4) {
+void BugCatchTarget_Setup(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4) {
     *(u8**)(arg0 + 0x114) = arg2;
     *(u8**)(arg0 + 0x118) = arg3;
     *(s32*)(arg0 + 0x8) = arg4;

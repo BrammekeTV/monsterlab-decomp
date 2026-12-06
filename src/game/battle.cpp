@@ -1316,7 +1316,7 @@ extern u32 lbl_803497F0[];                                      // 0x803497F0 (C
 
 void fn_801ED050(u8* p, s32 flag);                         // 0x801ED050
 
-f32   fn_8002D524(s32 slot);                                         // 0x8002D524
+f32   FieldRepairGetHealthPoints(s32 slot);                                         // 0x8002D524
 
 void  fn_8004B938(u8* chr);                                          // 0x8004B938
 
@@ -1470,7 +1470,7 @@ extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch tab
 
 void* fn_801DA758(void* v);                  // 0x801DA758
 
-void fn_8002D508(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
+void FieldRepairSetHealthPoints(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
 }
 
 typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
@@ -3009,7 +3009,7 @@ void SetEntityColor0(void* a0, f32 a1, f32 a2, f32 a3) {
 }
 
 // 0x800F5AF0
-// For each of the five field-repair slots passes health/max-health to fn_8002D508 (0 when max is 0).
+// For each of the five field-repair slots passes health/max-health to FieldRepairSetHealthPoints (0 when max is 0).
 void SetupFieldRepairHealthPoints(void) {
     u8* e = *(u8**)(gGame + 0xD614);
     if (e != NULL && (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000)) {
@@ -3017,8 +3017,8 @@ void SetupFieldRepairHealthPoints(void) {
             f32 cur = (f32)CharacterGetPartHealth(e, i);
             f32 max = (f32)CharacterGetPartMaxHealth(e, i);
             u32 extra = CharacterHasPart(e, i);
-            if (max != 0.0f) fn_8002D508(i, cur / max, extra);
-            else fn_8002D508(i, 0.0f, extra);
+            if (max != 0.0f) FieldRepairSetHealthPoints(i, cur / max, extra);
+            else FieldRepairSetHealthPoints(i, 0.0f, extra);
         }
     }
 }
@@ -3036,7 +3036,7 @@ void AssignFieldRepairHealthPointsToPlayer(void) {
             if (CharacterHasPart(fighters, i) == 0) continue;
             s32 cur = CharacterGetPartHealth(fighters, i);
             f32 maxHp = (f32)CharacterGetPartMaxHealth(fighters, i);
-            f32 repaired = maxHp * fn_8002D524(i);
+            f32 repaired = maxHp * FieldRepairGetHealthPoints(i);
             s32 delta = (s32)((f32)cur - repaired);
             s32 lo = (s32)(-maxHp);
             s32 change;

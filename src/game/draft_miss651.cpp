@@ -116,7 +116,7 @@ static inline void EnsureVoiceBank(void) {
 // Spins the wheel element (+0xF4) by its speed (+0xAC) * scale (+0x3D0) * dt, wrapping at the
 // full-turn constant, then places the three marker elements (+0x1C0..) on a circle around the
 // "fr_wheel_center_marker" element (position cached in lbl_803C4D48 on first use).
-void fn_8002D83C(u8* arg0, f32 dt) {
+void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
     u8* wheel = *(u8**)(arg0 + 0xF4);
     if (wheel == NULL) return;
 

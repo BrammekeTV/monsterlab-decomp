@@ -8,8 +8,8 @@ void FighterStatsSetOwner(u8* stats, void* owner);
 
 char* StrCopy(char* dst, const char* src);
 
-u8* fn_8002BFDC(u8* p);                // 0x8002BFDC
-u8* fn_8002C040(u8* p, s32 v);        // 0x8002C040
+u8* PathSegment_Init(u8* p);                // 0x8002BFDC
+u8* PathSegment_Delete(u8* p, s32 v);        // 0x8002C040
 u8* DebugActionMenu_Init(u8* p);              // 0x8003FB24
 
 void* fn_801D40E0(s32 n);
@@ -91,7 +91,7 @@ void* fn_801AC460(u8* arg0, s32 arg1) {
 // Initialises a battle object: clears its fields, sets 5.0 / 0.5 timers and
 // clears one s32 per entry in the count reported by the vtable.
 // 0x800293C8
-void fn_800293C8(u8* arg0) {
+void BugCatchTarget_Init(u8* arg0) {
     s32 i;
     s32 off;
     *(f32*)(arg0 + 0x4) = *(f32*)lbl_805FCAA8;
@@ -101,7 +101,7 @@ void fn_800293C8(u8* arg0) {
     *(s32*)(arg0 + 0x18) = 0;
     *(f32*)(arg0 + 0x34) = *(f32*)lbl_805FCAA8;
     *(s32*)(arg0 + 0xB4) = 0;
-    fn_8002BFDC(arg0 + 0xB8);
+    PathSegment_Init(arg0 + 0xB8);
     *(s32*)(arg0 + 0x10C) = 0;
     *(s32*)(arg0 + 0x110) = 0;
     *(s32*)(arg0 + 0x11C) = 0;
@@ -126,10 +126,10 @@ void fn_800293C8(u8* arg0) {
 // Teardown: clears the flag at +0x120, calls the base cleanup on +0xB8 and frees
 // the object when arg1 > 0 (deleting destructor). Returns arg0.
 // 0x80029660
-u8* fn_80029660(u8* arg0, s32 arg1) {
+u8* BugCatchTarget_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(s32*)(arg0 + 0x120) = 0;
-        fn_8002C040(arg0 + 0xB8, -1);
+        PathSegment_Delete(arg0 + 0xB8, -1);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

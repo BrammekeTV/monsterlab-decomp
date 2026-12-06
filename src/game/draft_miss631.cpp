@@ -17,8 +17,8 @@ s32   SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 
 
 void  UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);      // 0x8019BB1C
 
-void  fn_80029F30(u8* p, void* vec);                                // 0x80029F30
-void  fn_8002C15C(u8* a, u8* b, u8* c, u8* d);                      // 0x8002C15C (signature from asm)
+void  BugCatchTarget_SetXY(u8* p, void* vec);                                // 0x80029F30
+void  PathSegment_SetBezier(u8* a, u8* b, u8* c, u8* d);                      // 0x8002C15C (signature from asm)
 void   fn_8002C428(u8* out, u8* in);                                 // 0x8002C428
 s32   fn_80031114(void* list, f32* v);                              // 0x80031114
 s32   fn_800D3C60(void* db, void* path, f32 a, f32 b);             // 0x800D3C60
@@ -78,7 +78,7 @@ extern "C" {
 // Picks up to 10 random points in the rectangle (+0x1C..+0x24 / +0x20..+0x28): the first two on a
 // random edge just outside it, the rest inside and at least 100 apart, each accepted by fn_80031114.
 // Then builds the path data from them.
-void fn_8002AC78(u8* arg0) {
+void BugCatchCurvedTarget_PickPoints(u8* arg0) {
     f32 sp20[3];
     *(s32*)(arg0 + 0xB4) = 0;
     if (*(s32*)(arg0 + 0x18) != 0) {
@@ -156,10 +156,10 @@ void fn_8002AC78(u8* arg0) {
         }
         *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
     }
-    fn_8002C15C(arg0 + 0xB8, arg0 + 0x3C, arg0 + 0x48, arg0 + 0x54);
+    PathSegment_SetBezier(arg0 + 0xB8, arg0 + 0x3C, arg0 + 0x48, arg0 + 0x54);
     *(s32*)(arg0 + 0xB4) = 2;
     fn_8002C428((u8*)sp20, arg0 + 0xB8);
-    fn_80029F30(arg0, sp20);
+    BugCatchTarget_SetXY(arg0, sp20);
 }
 
 // 0x80036B90

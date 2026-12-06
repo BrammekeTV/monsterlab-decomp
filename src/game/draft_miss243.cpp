@@ -1,4 +1,4 @@
-// Decompiled functions (draft_miss243): fn_80028A84, ...
+// Decompiled functions (draft_miss243): BugCatching_UpdateTargets, ...
 #include <math.h>
 #include "types.h"
 
@@ -16,15 +16,15 @@ void fn_801B3310(u8* p, u8* q);                             // 0x801B3310
 f32  sinf(f32 x);                                           // 0x8033F0A4 (MSL)
 f64  fn_8033F20C(f64 x, f64 y);                             // 0x8033F20C (pow)
 f32  fn_8033F200(f32 a, f32 b);                             // 0x8033F200
-s32  fn_8002BC20(u8* p);                                    // 0x8002BC20
-void fn_8002BDD4(u8* p);                                    // 0x8002BDD4
-void fn_8002A028(u8* e, f32 x, f32 y);                      // 0x8002A028
-void fn_8002A158(u8* e, f32 v);                             // 0x8002A158
-void fn_8002A31C(u8* e, u8* a, u8* b, u8* c, u8* d, f32 dt);  // 0x8002A31C
-void fn_8002A8D8(u8* e);                                    // 0x8002A8D8
-void fn_8002A9E0(u8* e);                                    // 0x8002A9E0
-void fn_8002AA64(u8* a, u8* b);                             // 0x8002AA64
-s32  fn_8002AA8C(u8* a, u8* b);                             // 0x8002AA8C
+s32  BugCatchHand_Grab(u8* p);                                    // 0x8002BC20
+void BugCatchHand_ShowSmashDust(u8* p);                                    // 0x8002BDD4
+void BugCatchTarget_MoveElements(u8* e, f32 x, f32 y);                      // 0x8002A028
+void BugCatchTarget_SetShadowZ(u8* e, f32 v);                             // 0x8002A158
+void BugCatchTarget_UpdateState(u8* e, u8* a, u8* b, u8* c, u8* d, f32 dt);  // 0x8002A31C
+void BugCatchTarget_ShowGoo(u8* e);                                    // 0x8002A8D8
+void BugCatchTarget_ShowSplat(u8* e);                                    // 0x8002A9E0
+void BugCatchTarget_SetCaught(u8* a, u8* b);                             // 0x8002AA64
+s32  BugCatchTarget_Overlaps(u8* a, u8* b);                             // 0x8002AA8C
 u32  StringHash(const char* s);                             // 0x801EB704
 int  SysSprintf(char* buf, const char* fmt, ...);
 u8*  fn_801B6E74(u8* a3);                                   // 0x801B6E74
@@ -85,14 +85,14 @@ static void ZoneDelta(f32* out, u8* rec, u8* pos) {
 // Per-frame update of the two-sided element manager: advances the scroll offsets, steps the
 // 0x128-stride and 0x12C-stride element lists, tracks the progress meter and fires the
 // completion/failure events.
-void fn_80028A84(u8* p, f32 dt) {
+void BugCatching_UpdateTargets(u8* p, f32 dt) {
     f32 sp18 = 0.0f;
     f32 sp1C = 0.0f;
     s32 i;
 
     if (*(u8*)(p + 0xAC) == 0) {
         u8* r4 = *(u8**)(p + 0xA0);
-        if (r4 && *(s32*)(p + 0x120) == 0) fn_8002BC20(r4);
+        if (r4 && *(s32*)(p + 0x120) == 0) BugCatchHand_Grab(r4);
     }
     f32 step = dt * *(f32*)(p + 0xD0);
     *(f32*)(p + 0xB8) = *(f32*)(p + 0xB8) + step;
@@ -123,7 +123,7 @@ void fn_80028A84(u8* p, f32 dt) {
     for (i = 0; i < *(s32*)(p + 0xC0); i++) {
         u8* shared = *(u8**)(p + 0xA0);
         u8* e = *(u8**)(p + 0xA4) + i * 0x128;
-        fn_8002A31C(e, p + 0xB8, shared + 0x40, shared + 0x30, shared + 0x38, dt);
+        BugCatchTarget_UpdateState(e, p + 0xB8, shared + 0x40, shared + 0x30, shared + 0x38, dt);
         e = *(u8**)(p + 0xA4) + i * 0x128;
         s32 type = *(s32*)(e + 0x18);
         if (type == 5) {
@@ -137,14 +137,14 @@ void fn_80028A84(u8* p, f32 dt) {
             a = a + 1;
             *(s32*)(p + 0xEC) = a;
             e = *(u8**)(p + 0xA4) + i * 0x128;
-            fn_8002A158(e, 49.0f - (f32)(a + b) / 10.0f);
-            fn_8002A8D8(*(u8**)(p + 0xA4) + i * 0x128);
-            fn_8002A9E0(*(u8**)(p + 0xA4) + i * 0x128);
+            BugCatchTarget_SetShadowZ(e, 49.0f - (f32)(a + b) / 10.0f);
+            BugCatchTarget_ShowGoo(*(u8**)(p + 0xA4) + i * 0x128);
+            BugCatchTarget_ShowSplat(*(u8**)(p + 0xA4) + i * 0x128);
         } else if ((u32)(type - 6) <= 1u) {
             if (*(f32*)(p + 0x100) >= 0.0f) {
                 f32 x = *(f32*)(e + 0x2C);
                 f32 y = *(f32*)(e + 0x30);
-                fn_8002A028(e, x + sp18, y + sp1C);
+                BugCatchTarget_MoveElements(e, x + sp18, y + sp1C);
             }
         }
     }
@@ -153,17 +153,17 @@ void fn_80028A84(u8* p, f32 dt) {
     for (i = 0; i < *(s32*)(p + 0xC4); i++) {
         u8* shared = *(u8**)(p + 0xA0);
         u8* e = *(u8**)(p + 0xA8) + i * 0x12C;
-        fn_8002A31C(e, p + 0xBC, shared + 0x40, shared + 0x30, shared + 0x38, dt);
+        BugCatchTarget_UpdateState(e, p + 0xBC, shared + 0x40, shared + 0x30, shared + 0x38, dt);
         e = *(u8**)(p + 0xA8) + i * 0x12C;
         if (*(s32*)(e + 0x18) == 5) {
-            fn_8002AA64(e, NULL);
+            BugCatchTarget_SetCaught(e, NULL);
             s32 b = *(s32*)(p + 0xF0) + 1;
             s32 a = *(s32*)(p + 0xEC);
             *(s32*)(p + 0xF0) = b;
             e = *(u8**)(p + 0xA8) + i * 0x12C;
-            fn_8002A158(e, 49.0f - (f32)(a + b) / 10.0f);
-            fn_8002A8D8(*(u8**)(p + 0xA8) + i * 0x12C);
-            fn_8002A9E0(*(u8**)(p + 0xA8) + i * 0x12C);
+            BugCatchTarget_SetShadowZ(e, 49.0f - (f32)(a + b) / 10.0f);
+            BugCatchTarget_ShowGoo(*(u8**)(p + 0xA8) + i * 0x12C);
+            BugCatchTarget_ShowSplat(*(u8**)(p + 0xA8) + i * 0x12C);
         }
         e = *(u8**)(p + 0xA8) + i * 0x12C;
         if (*(s32*)(e + 0x18) == 7) {
@@ -172,8 +172,8 @@ void fn_80028A84(u8* p, f32 dt) {
                 u8* ej = *(u8**)(p + 0xA4) + j * 0x128;
                 u32 tj = (u32)(*(s32*)(ej + 0x18) - 5);
                 if (tj <= 1u) {
-                    if (fn_8002AA8C(ej, e)) {
-                        fn_8002AA64(*(u8**)(p + 0xA4) + j * 0x128, e);
+                    if (BugCatchTarget_Overlaps(ej, e)) {
+                        BugCatchTarget_SetCaught(*(u8**)(p + 0xA4) + j * 0x128, e);
                         s32 n = *(s32*)(p + 0xB4) - 1;
                         *(s32*)(p + 0xB4) = n > 0 ? n : 0;
                     }
@@ -185,7 +185,7 @@ void fn_80028A84(u8* p, f32 dt) {
             if (*(f32*)(p + 0x100) >= 0.0f) {
                 f32 x = *(f32*)(e + 0x2C);
                 f32 y = *(f32*)(e + 0x30);
-                fn_8002A028(e, x + sp18, y + sp1C);
+                BugCatchTarget_MoveElements(e, x + sp18, y + sp1C);
             }
         }
     }
@@ -233,7 +233,7 @@ void fn_80028A84(u8* p, f32 dt) {
     u8* shared = *(u8**)(p + 0xA0);
     if (*(s32*)(shared + 0x4C) == 4 && *(s32*)(p + 0xEC) == *(s32*)(p + 0x114) &&
         *(s32*)(p + 0xF0) == *(s32*)(p + 0x118)) {
-        fn_8002BDD4(shared);
+        BugCatchHand_ShowSmashDust(shared);
     }
     typedef void (*VF)(u8*);
     (*(VF*)(*(u8**)(p + 0x4) + 0x6C))(p);

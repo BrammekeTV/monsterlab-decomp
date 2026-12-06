@@ -44,7 +44,7 @@ extern f32   lbl_805FCEBC;                       // float constant (0.0)
 extern f32   lbl_803475F8[];                     // float table indexed by state
 extern const char lbl_805F8498[];                // format string "%d/%d"
 void    Challenge_PlayStartVoice(void);
-void    fn_8002C63C(u8* p, u8 flag, u8* target, s32 arg3, f32 scale);  // 0x8002C63C (float in f1, after the integer registers)
+void    FieldRepairSlot_Start(u8* p, u8 flag, u8* target, s32 arg3, f32 scale);  // 0x8002C63C (float in f1, after the integer registers)
 u32     StringHash(const char* s);
 extern u8  lbl_80357748[];                       // float table + format strings
 extern u8  lbl_805F83E0[];                       // byte table (indices per element slot)
@@ -179,7 +179,7 @@ void fn_800375F0(u8* a) {
 // five part slots (with its float offset and byte index), caches the element pointers and
 // their positions, forces the X of each cached element, then copies the slot positions
 // into the sub-objects and updates them.
-void fn_8002CBFC(u8* obj) {
+void FieldRepair_Start(u8* obj) {
     u8* set;
     u8* el;
     u8* e5;
@@ -195,23 +195,23 @@ void fn_8002CBFC(u8* obj) {
 
     e6 = (u8*)ScreenSetFindElement(set, 0xF92AEDD9u);
     e5 = (u8*)ScreenSetFindElement(set, 0xF190AAEFu);
-    fn_8002C63C(obj + 0xF8, lbl_805F83E0[0], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x0));
+    FieldRepairSlot_Start(obj + 0xF8, lbl_805F83E0[0], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x0));
 
     e6 = (u8*)ScreenSetFindElement(set, 0x24106BEEu);
     e5 = (u8*)ScreenSetFindElement(set, 0xD56BDF97u);
-    fn_8002C63C(obj + 0x198, lbl_805F83E0[4], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x10));
+    FieldRepairSlot_Start(obj + 0x198, lbl_805F83E0[4], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x10));
 
     e6 = (u8*)ScreenSetFindElement(set, 0xCF9F95F2u);
     e5 = (u8*)ScreenSetFindElement(set, 0x5B354D6Cu);
-    fn_8002C63C(obj + 0x148, lbl_805F83E0[2], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x8));
+    FieldRepairSlot_Start(obj + 0x148, lbl_805F83E0[2], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x8));
 
     e6 = (u8*)ScreenSetFindElement(set, 0xCA398B22u);
     e5 = (u8*)ScreenSetFindElement(set, 0x6BD28D6Cu);
-    fn_8002C63C(obj + 0x170, lbl_805F83E0[3], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0xC));
+    FieldRepairSlot_Start(obj + 0x170, lbl_805F83E0[3], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0xC));
 
     e6 = (u8*)ScreenSetFindElement(set, 0xD9C5BBCCu);
     e5 = (u8*)ScreenSetFindElement(set, 0xAB7B1FF9u);
-    fn_8002C63C(obj + 0x120, lbl_805F83E0[1], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x4));
+    FieldRepairSlot_Start(obj + 0x120, lbl_805F83E0[1], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x4));
 
     *(void**)(obj + 0xF4) = ScreenSetFindElement(set, 0xA33E6DBFu);
 

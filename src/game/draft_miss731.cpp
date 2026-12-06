@@ -15,7 +15,7 @@ u32   StringHash(const char* s);                                 // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EF8
 void  CatchMinigame_UpdateBase(void* g, f32 dt);                 // 0x800224C4
 void  Challenge_ResetHintTimer(u8* p);                                        // 0x800223DC
-void  fn_8002BE88(u8* obj, f32* v, u8* el);                      // 0x8002BE88
+void  BugCatchHand_SetMarker(u8* obj, f32* v, u8* el);                      // 0x8002BE88
 void  fn_80032CFC(u8* arg0, u8* arg1);                           // 0x80032CFC
 s32   fn_80032574(u8* p);                                        // 0x80032574
 void  fn_80032E44(u8* p, u8* obj);                               // 0x80032E44
@@ -59,7 +59,7 @@ extern "C" {
 // Per-frame update of a two-state slider object: on state 1 it fires an event and rumbles when the
 // element is idle; otherwise it re-centres the element on screen, tracks the pointer and sends a
 // left/right event depending on the sign of the pointer's y.
-void fn_8002B94C(u8* arg0, f32 dt) {
+void BugCatchHand_Update(u8* arg0, f32 dt) {
     (void)dt;
     s32 state = *(s32*)(arg0 + 0x4C);
     if (state == 1) {
@@ -73,7 +73,7 @@ void fn_8002B94C(u8* arg0, f32 dt) {
             v[0] = *(f32*)(p + 0x68);
             v[1] = *(f32*)(p + 0x6C);
             v[2] = *(f32*)(el + 0x70);
-            fn_8002BE88(arg0, v, el);
+            BugCatchHand_SetMarker(arg0, v, el);
         }
         return;
     }
@@ -91,7 +91,7 @@ void fn_8002B94C(u8* arg0, f32 dt) {
         v[0] = halfW + halfW * sx;
         v[1] = halfH + halfH * sy;
         v[2] = *(f32*)(el + 0x70);
-        fn_8002BE88(arg0, v, el);
+        BugCatchHand_SetMarker(arg0, v, el);
         *(s32*)(arg0 + 0x8) = 0;
         u8* o = *(u8**)arg0;
         (*(ElemVFn*)(*(u8**)(o + 0x138) + 0x2C))(o, 2);
