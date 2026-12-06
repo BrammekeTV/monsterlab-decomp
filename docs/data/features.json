@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "21:57",
+   "text": "Code tidy-up: 16 stray address markers on declarations removed, so each original address is marked once except six functions still defined twice (#466)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "21:44",
    "text": "59 more functions decompiled: render and video values, battle listeners, the catch minigame, save and round records; 7705 functions hand-written (#461)"
   },
