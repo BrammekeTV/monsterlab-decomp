@@ -70,7 +70,7 @@ u8* ObjDb_Delete(u8* arg0, s32 arg1) {
 
 // 0x80196F1C
 // Deleting destructor: sets the font vtable, drops the texture reference held at +0x8, frees if del > 0.
-void* fn_80196F1C(u8* arg0, s32 arg1) {
+void* UIReapFont_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         u8* ref = *(u8**)(arg0 + 0x8);
         *(void**)arg0 = lbl_803821D0;

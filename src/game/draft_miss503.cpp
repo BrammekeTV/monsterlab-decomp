@@ -12,7 +12,7 @@ typedef void (*VFnVoidS32)(u8*, s32);
 extern "C" {
 void    LimbRelease(u8* p);
 void    CharacterSetLimb(u8* p, s32 idx, void* elem);
-void    fn_8019AA3C(u8* obj, s32 a, s32 b);
+void    UIActivationGrid_Select(u8* obj, s32 a, s32 b);
 s32     UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);
 void    OSUnlockMutex(u8* p);
 void    DWC_ClearError(void);
@@ -95,7 +95,7 @@ void fn_8019CBEC(u8* arg0) {
     if (*(s32*)(arg0 + 0x64) & 1) {
         u8* obj = *(u8**)(arg0 + 0xBC);
         if (obj != NULL) {
-            fn_8019AA3C(obj, (s8)*(u8*)(arg0 + 0xB8), (s8)*(u8*)(arg0 + 0xB9));
+            UIActivationGrid_Select(obj, (s8)*(u8*)(arg0 + 0xB8), (s8)*(u8*)(arg0 + 0xB9));
             return;
         }
         u32 sp8 = 0x705598E1u;

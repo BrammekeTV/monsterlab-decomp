@@ -6,7 +6,7 @@
 #include "types.h"
 
 extern u8 lbl_805FFA3C[];
-extern "C" void fn_8019B808(u8*, u8*);
+extern "C" void UIElement_GetParentScale(u8*, u8*);
 
 // 0x801A883C
 extern "C" void fn_801A883C(u8* a3, u8* a4) {
@@ -19,5 +19,5 @@ extern "C" void fn_801A883C(u8* a3, u8* a4) {
         *(f32*)(((u8*)(uintptr_t)(a3)) + 0) = (f32)(t2);
         return;
     }
-    fn_8019B808(((u8*)(uintptr_t)(a3)), ((u8*)(uintptr_t)(a4)));
+    UIElement_GetParentScale(((u8*)(uintptr_t)(a3)), ((u8*)(uintptr_t)(a4)));
 }

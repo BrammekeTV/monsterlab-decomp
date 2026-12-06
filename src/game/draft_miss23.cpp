@@ -25,7 +25,7 @@ u32    fn_80143A5C(const char* s);                          // 0x80143A5C (name 
 void   fn_8014474C(u8* src, f32* out);                      // 0x8014474C (writes 4 floats to out)
 u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                  // 0x8015EC9C
 f32    fn_8018BE30(void* obj, f32 a);                       // 0x8018BE30
-BOOL   fn_80198C34(void* set, void* w);
+BOOL   ScreenSet_HasScreen(void* set, void* w);
 s32    fn_8019CC7C(void* el, u32 flag);
 BOOL   fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
 void   fn_801E4918(u8* obj, s32 a, f32 t);                  // 0x801E4918
@@ -533,7 +533,7 @@ void HideAlertBox(void) {
     if (set == NULL) return;
     void* box = ScreenSetFindWidget(set, 0x28DCC9E9u);
     if (box == NULL) return;
-    if (fn_80198C34(set, box) != 0) {
+    if (ScreenSet_HasScreen(set, box) != 0) {
         if (UIWidgetFindChild(box, 0x38569AA8u) == NULL) return;
         HideChildWidget(box, 0x123437AAu);
         HideChildWidget(box, 0x2C9F854Eu);

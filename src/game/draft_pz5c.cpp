@@ -24,7 +24,7 @@ void   fn_8016A64C(u8* p, f32 dt);                                        // 0x8
 void   fn_8016A788(u8* p);                                                // 0x8016A788
 s32    fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls fn_8016ACB8)
 void   fn_80173944(u8* obj);                                              // 0x80173944
-u8*    fn_80196C9C(void* p);                                              // 0x80196C9C
+u8*    UIRenderModule_TopColor(void* p);                                              // 0x80196C9C
 s32    fn_801A1238(u8* obj, f32* colors);                                 // 0x801A1238
 void   fn_801FCD9C(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
 void   fn_801FCDCC(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
@@ -391,7 +391,7 @@ s32 fn_801A0E10(u8* obj, f32* box) {
     *(f32*)(obj + 0x194) = z;
     *(f32*)(obj + 0x198) = w;
     *(f32*)(obj + 0x19c) = z;
-    f32* tint = (f32*)fn_80196C9C(lbl_805FB658);
+    f32* tint = (f32*)UIRenderModule_TopColor(lbl_805FB658);
     if (tint != NULL) {
         *(f32*)(obj + 0x270) = *(f32*)(obj + 0x80) * tint[0];
         *(f32*)(obj + 0x274) = *(f32*)(obj + 0x84) * tint[1];

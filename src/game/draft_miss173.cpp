@@ -264,7 +264,7 @@ extern "C" {
 // Draws one textured quad record: reserves 0x60 bytes in the display list, copies the quad into it, and
 // (when `rec` is given) programs the GX copy/texture BP registers for it; without `rec` it only resets
 // the GX shadow flag. `m` is the matrix handed to fn_80155724. The unused first argument is the GX context.
-void fn_80195A58(void* gx, void* rec_, u8* m, u8* quad) {
+void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
     u8* rec = (u8*)rec_;
     (void)gx;
     if (lbl_805FB4CC < 0x60) {

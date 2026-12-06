@@ -529,7 +529,7 @@ void   fn_801F51DC(s32 flag);                                        // 0x801F51
 
 void   fn_801F57B8(void);                                            // 0x801F57B8
 
-BOOL    fn_80198C34(void* set, void* w);
+BOOL    ScreenSet_HasScreen(void* set, void* w);
 }
 
 static const u32 kHashNAME = 0x68B693B2u;  // "NAME"
@@ -1625,14 +1625,14 @@ void LostOpponent(void) {
     if (set == NULL) return;
 
     void* w = ScreenSetFindWidget(set, 0x9DE0B3FEu);
-    if (w != NULL && fn_80198C34(set, w) != 0) {
+    if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
         GameFlowSignal(0x0CAA6159, 0, 0);
         return;
     }
     static const u32 kScreens[3] = { 0x2C434515u, 0x9631294Eu, 0xFEE5B157u };
     for (s32 i = 0; i < 3; i++) {
         w = ScreenSetFindWidget(set, kScreens[i]);
-        if (w != NULL && fn_80198C34(set, w) != 0) {
+        if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
             UIWidgetPlayAnim(w, 0x39440BA2u);  // "HideScreen"
             UIScreen_Push(0x9DE0B3FEu);
             lbl_805FB430 = (s32)kScreens[i];
@@ -1658,7 +1658,7 @@ void HideScreen(u32 a0) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         u8* w = (u8*)ScreenSetFindWidget(set, a0);
-        if (w != NULL && fn_80198C34(set, w) != 0) {
+        if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
             UIWidgetPlayAnim(w, 0x39440BA2u);
         }
     }

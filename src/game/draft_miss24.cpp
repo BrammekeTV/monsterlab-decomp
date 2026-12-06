@@ -15,7 +15,7 @@ void*   ScreenSetsCurrent(void* sets);
 void*   ScreenSetFindWidget(void* set, u32 hash);
 
 void    UIWidgetPlayAnim(void* w, u32 anim);
-BOOL    fn_80198C34(void* set, void* w);
+BOOL    ScreenSet_HasScreen(void* set, void* w);
 void*   fn_801D40E0(s32 n);
 void*   fn_80209814(void* v);
 void    fn_8020B024(f32 v);
@@ -164,7 +164,7 @@ void HideProgressScreen(void) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         u8* w = (u8*)ScreenSetFindWidget(set, 0x42AFE7BCu);
-        if (w != NULL && fn_80198C34(set, w) != 0) {
+        if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
             UIWidgetPlayAnim(w, 0x39440BA2u);
             SetHitBoxes(1);
         }

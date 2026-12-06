@@ -12,7 +12,7 @@ Locator* WorldFindLocator(void* world, u32 hash);         // 0x8012AA50
 s32      WorldGetEntityZone(void* world, void* entity);
 u8*      fn_80138864(u8* p, s32 idx);
 void*    UIAnim_FindByName(void* set, u32 hash);                // 0x80198F1C
-s32      fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);
+s32      UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);
 s32      fn_8019BC80(u8* arg0, u32 arg1);
 void     fn_801A8654(u8* obj, s32 a1);                    // 0x801A8654
 u32      fn_801B5420(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
@@ -146,7 +146,7 @@ void fn_8002A8D8(u8* arg0) {
     *(f32*)(el + 0x68) = x;
     *(f32*)(el + 0x6C) = y;
     *(f32*)(el + 0x70) = z;
-    fn_8019BBA4(el, anim, 10);
+    UIElement_AttachAnimPlayer(el, anim, 10);
 }
 
 // 0x80130A38

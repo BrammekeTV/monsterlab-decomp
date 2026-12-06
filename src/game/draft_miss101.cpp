@@ -271,7 +271,7 @@ u8* fn_8018E808(u8* arg0, u32 arg1) {
 
 // 0x80195570
 // Remove entry arg1 from the array at arg0 (count +0, capacity +4, stride +8, base +0x10) by shifting the tail down.
-void fn_80195570(u8* arg0, s32 arg1) {
+void UIList_RemoveAt(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0x0);
     s32 stride;
     u8* dst;

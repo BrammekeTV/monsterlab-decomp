@@ -80,7 +80,7 @@ u8* fn_8010FD2C(u8* p, s32 del) {
 
 // 0x8019B684
 // Releases the handle at +0x10 through fn_801ABC50 and clears it. Returns 0.
-s32 fn_8019B684(u8* p) {
+s32 UIElement_ReleaseAnimPlayer(u8* p) {
     void* h = *(void**)(p + 0x10);
     if (h != NULL) {
         fn_801ABC50(h);

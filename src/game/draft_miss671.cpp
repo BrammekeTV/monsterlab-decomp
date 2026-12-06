@@ -28,7 +28,7 @@ void fn_80036998(u8* a, u8* b, f32 dt);                         // 0x80036998
 void fn_800383A0(u8* p);                                        // 0x800383A0
 
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);                  // 0x8019BBA4
+s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                  // 0x8019BBA4
 void fn_801A1ABC(u8* el, u32 v);                                // 0x801A1ABC
 void fn_801A8654(u8* obj, s32 a1);                              // 0x801A8654
 void fn_801A8E80(u8* obj, s32 flag);                            // 0x801A8E80
@@ -446,7 +446,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
         s32 score = *(s32*)(arg0 + 0x16C);
         *(s32*)(arg0 + 0xA54) = 1;
         *(s32*)(arg0 + 0x16C) = score + 1;
-        fn_8019BBA4(*(u8**)(arg0 + 0xA44), *(u8**)(arg0 + 0xA4C), 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0xA44), *(u8**)(arg0 + 0xA4C), 0xA);
         u8* el = *(u8**)(arg0 + 0xA44);
         (*(VFn2*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
         PlaySound(0xD813918Fu, 0, 0, 0, 0, 0);
@@ -469,7 +469,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
     }
     if (failed != 0) {
         *(s32*)(arg0 + 0xA58) = 1;
-        fn_8019BBA4(*(u8**)(arg0 + 0xA48), *(u8**)(arg0 + 0xA4C), 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0xA48), *(u8**)(arg0 + 0xA4C), 0xA);
         u8* el = *(u8**)(arg0 + 0xA48);
         (*(VFn2*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
         PlaySound(0x1E4A1327u, 0, 0, 0, 0, 0);
@@ -481,7 +481,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
     if (*(s32*)(el + 0x10) == 0) {
         if (*(s32*)(arg0 + 0xA58) != 0) {
             *(s32*)(arg0 + 0xA58) = 0;
-            fn_8019BBA4(el, *(u8**)(arg0 + 0xA50), 0xA);
+            UIElement_AttachAnimPlayer(el, *(u8**)(arg0 + 0xA50), 0xA);
         } else {
             (*(VFn2*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
         }
@@ -490,7 +490,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
     if (*(s32*)(el + 0x10) == 0) {
         if (*(s32*)(arg0 + 0xA54) != 0) {
             *(s32*)(arg0 + 0xA54) = 0;
-            fn_8019BBA4(el, *(u8**)(arg0 + 0xA50), 0xA);
+            UIElement_AttachAnimPlayer(el, *(u8**)(arg0 + 0xA50), 0xA);
         } else {
             (*(VFn2*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
         }

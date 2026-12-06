@@ -9,8 +9,8 @@ void*       ScreenSetFindElement(void* set, u32 hash);      // 0x80198F18
 void        fn_8018D2B8(const char* fmt, ...);              // 0x8018D2B8 (debug log)
 void        fn_8018D370(const char* fmt, ...);              // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                          // 0x801EB708 (hash -> name for logs)
-u32         fn_8019A9D4(u8* a3);                            // 0x8019A9D4
-void        fn_8019A9EC(u8* sub, s32 index);                // 0x8019A9EC
+u32         UIActivationGrid_GetIndex(u8* a3);                            // 0x8019A9D4
+void        UIActivationGrid_SetIndex(u8* sub, s32 index);                // 0x8019A9EC
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);    // 0x8016195C
 void        StatisticsBook_StepDisplay(void* p, s32 a);                    // 0x8011D69C
 BOOL        fn_801F56FC(s32 flags);                         // 0x801F56FC
@@ -88,7 +88,7 @@ s32 UIActivationGrid_GetCurrentIndex(void) {
             fn_8018D2B8(lbl_80381868 + 0x190);
             return -1;
         }
-        return (s32)fn_8019A9D4(sub);
+        return (s32)UIActivationGrid_GetIndex(sub);
     }
 }
 
@@ -122,7 +122,7 @@ void UIActivationGrid_SetCurrentIndex(s32 a0) {
             fn_8018D2B8(lbl_80381868 + 0x1F8);
             return;
         }
-        fn_8019A9EC(sub, a0);
+        UIActivationGrid_SetIndex(sub, a0);
     }
 }
 

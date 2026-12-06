@@ -23,20 +23,20 @@ void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);         //
 void UIEngine_SetCursorPos(u8* sets, f32 x, f32 y, f32 z);                            // 0x8018D558
 void fn_8018DEF4(void* sets);                                               // 0x8018DEF4
 s32 fn_8018E208(void* table, u32 hash, void* entry);                        // 0x8018E208
-s32 fn_80196678(void* gx, void* mat, f32 t);                                // 0x80196678
-s32 fn_80196B10(u8* a3);                                                    // 0x80196B10 (leaf)
-s32 fn_801981FC(u8* arg0, f32 arg1);                                        // 0x801981FC
+s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                                // 0x80196678
+s32 UIRenderModule_PopMatrix(u8* a3);                                                    // 0x80196B10 (leaf)
+s32 UIInput_Update(u8* arg0, f32 arg1);                                        // 0x801981FC
 s32 fn_80198290(u8* a3, s32 a4);                                            // 0x80198290
 s32 fn_8019829C(u8* a3, f32 f1);                                            // 0x8019829C
-u32 fn_80198320(void* obj);                                                 // 0x80198320
-s32 fn_80198438(void* obj, f32 dt);                                         // 0x80198438
+u32 UIInput_PressedMask(void* obj);                                                 // 0x80198320
+s32 ScreenSet_Update(void* obj, f32 dt);                                         // 0x80198438
 s32 fn_8018CA04(void* obj, f32* dt);                                        // 0x8018CA04
-s32 fn_801999D4(u8* arg0, s32 arg1, u8* arg2);                        // 0x801999D4
+s32 UIScreen_CollectDrawList(u8* arg0, s32 arg1, u8* arg2);                        // 0x801999D4
 s32 fn_80199094(void* obj);                                                 // 0x80199094
 s32 fn_80199100(void* obj);                                                 // 0x80199100
-s32 fn_80199540(u8** a, u8** b);                                            // 0x80199540 (sort compare)
-void fn_80199C30(void* obj);                                                // 0x80199C30
-void fn_8019BFF8(void* obj, void* cb, void* arg);                           // 0x8019BFF8
+s32 UIElement_CompareDepth(u8** a, u8** b);                                            // 0x80199540 (sort compare)
+void UIScreen_StopLoopingSfx(void* obj);                                                // 0x80199C30
+void UIWidgetWalkTree(void* obj, void* cb, void* arg);                           // 0x8019BFF8
 void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg);              // 0x8019B1C8
 s32 fn_801AB56C(void* h, f32 t);                                            // 0x801AB56C
 s32 fn_801AB7D4(void* h);                                                   // 0x801AB7D4
@@ -256,8 +256,8 @@ s32 fn_8018CA38(u8* sets, f32 dt) {
         return 0;
     }
     if (lbl_8047C7D8[0] == 0) {
-        fn_801981FC((u8*)lbl_805FB670, t);
-        u32 pad = fn_80198320(lbl_805FB670);
+        UIInput_Update((u8*)lbl_805FB670, t);
+        u32 pad = UIInput_PressedMask(lbl_805FB670);
         if (pad & 0x1000) UIEvent_SendToTopScreen(0x23369815u);
         if (pad & 0x2000) UIEvent_SendToTopScreen(0xF777A7CAu);
         if (pad & 0x10) UIEvent_SendToTopScreen(0xBA3FC9AFu);
@@ -285,13 +285,13 @@ s32 fn_8018CA38(u8* sets, f32 dt) {
             if (*(u8*)(sets + 0x80) != 0) {
                 u8* c = *(u8**)(sets + 0x7C);
                 f32 r = (*(VFnFRet*)(*(u8**)(c + 0x138) + 0x18))(c, t);
-                fn_80196678(lbl_805FB658, *(u8**)(sets + 0x7C) + 0xF0, r);
-                fn_8019BFF8(*(void**)(sets + 0x7C), (void*)fn_8018CA04, &t);
-                fn_80196B10((u8*)lbl_805FB658);
+                UIRenderModule_PushMatrix(lbl_805FB658, *(u8**)(sets + 0x7C) + 0xF0, r);
+                UIWidgetWalkTree(*(void**)(sets + 0x7C), (void*)fn_8018CA04, &t);
+                UIRenderModule_PopMatrix((u8*)lbl_805FB658);
             }
         }
     }
-    return fn_80198438(*(void**)((u8*)gScreenSets + 0x84), t);
+    return ScreenSet_Update(*(void**)((u8*)gScreenSets + 0x84), t);
 }
 
 // 0x80195608
@@ -325,7 +325,7 @@ s32 UIList_Realloc(u8* list, void* elem, s32 idx) {
 // Ends a GX pass: flushes the pending z/alpha-compare BP state when flag bit 0 is set, clears
 // the framebuffer to white (1.0 per channel, clamped to bytes), then resets the pipeline state.
 // Returns 0.
-s32 fn_801960E4(void* gx) {
+s32 UIRenderModule_EndFrame(void* gx) {
     f32 col[4];
     col[0] = 1.0f;
     col[1] = 1.0f;
@@ -423,21 +423,21 @@ s32 fn_801960E4(void* gx) {
 
 // 0x801985BC
 // Draws one screen set: for each widget on the stack (count +0x60, array +0x40) clears the
-// depth buffer, collects the draw list (+0xC count, +0x10 array) through fn_801999D4, sorts it,
+// depth buffer, collects the draw list (+0xC count, +0x10 array) through UIScreen_CollectDrawList, sorts it,
 // and draws every non-hidden entry through its slot 0x1C (with the optional second object at
 // +0x130 first), switching the BP mode between 3 and 7 by flag 0x80. Returns 0.
-s32 fn_801985BC(u8* set, s32 pass) {
+s32 ScreenSet_Draw(u8* set, s32 pass) {
     for (s32 w = 0; w < *(s32*)(set + 0x60); w++) {
         u8* widget = *(u8**)(set + 0x40 + w * 4);
         RendClear(4, 0, 0, 1.0f);
         *(s32*)(set + 0xC) = 0;
-        fn_801999D4(widget, pass, set + 0x8);
+        UIScreen_CollectDrawList(widget, pass, set + 0x8);
         if (WidgetBlocks(*(u8**)(set + 0x40 + w * 4)) == 1) {
             fn_801D65B4();
         }
         s32 mode = 3;
         if (*(s32*)(set + 0xC) != 0) {
-            fn_80336FE0(*(void**)(set + 0x10), *(s32*)(set + 0xC), 4, (void*)fn_80199540);
+            fn_80336FE0(*(void**)(set + 0x10), *(s32*)(set + 0xC), 4, (void*)UIElement_CompareDepth);
             for (s32 i = 0; i < *(s32*)(set + 0xC); i++) {
                 u8* obj = *(u8**)(*(u8**)(set + 0x10) + i * 4);
                 u32 flags = *(u32*)(obj + 0x64);
@@ -478,7 +478,7 @@ s32 fn_801985BC(u8* set, s32 pass) {
 // Pops the top widget of the screen set's stack: runs the UI-engine notification, calls
 // fn_801D65C0 when no remaining widget is a blocking one, clears the popped widget's callbacks,
 // and hands the new top widget's value at +0x148 to lbl_805FB670. Returns 0.
-s32 fn_8019892C(u8* set) {
+s32 ScreenSet_PopScreen(u8* set) {
     if (*(s32*)(set + 0x60) > 0) {
         fn_8018DEF4(gScreenSets);
         s32 top = *(s32*)(set + 0x60) - 1;
@@ -494,9 +494,9 @@ s32 fn_8019892C(u8* set) {
         if (blocking == 0) {
             fn_801D65C0();
         }
-        fn_8019BFF8(closing, (void*)fn_80199094, NULL);
-        fn_8019BFF8(closing, (void*)fn_80199100, NULL);
-        fn_80199C30(closing);
+        UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
+        UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+        UIScreen_StopLoopingSfx(closing);
         s32 left = *(s32*)(set + 0x60);
         if (left > 0) {
             u8* next = *(u8**)(set + 0x3C + left * 4);

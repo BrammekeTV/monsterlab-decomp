@@ -265,14 +265,14 @@ void fn_8001D4FC(u8* mgr) {
 // 0x8019BFF8
 // Walks the child tree of a widget (children at +0x120, siblings at +0x124): cb(child, arg) returns
 // 0 to descend into the child, -7 to skip it, anything else (-6) to stop this level.
-void fn_8019BFF8(void* obj, void* cb, void* arg) {
+void UIWidgetWalkTree(void* obj, void* cb, void* arg) {
     u8* c;
     s32 r;
 
     for (c = *(u8**)((u8*)obj + 0x120); c != NULL; c = *(u8**)(c + 0x124)) {
         r = ((TreeVisitFn)cb)(c, arg);
         if (r == 0) {
-            fn_8019BFF8(c, cb, arg);
+            UIWidgetWalkTree(c, cb, arg);
         } else if (r != -7) {
             break;
         }

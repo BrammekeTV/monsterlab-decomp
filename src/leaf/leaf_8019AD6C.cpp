@@ -8,7 +8,7 @@
 extern "C" s32 fn_8019555C(u8*);
 
 // 0x8019AD6C
-extern "C" s32 fn_8019AD6C(u8* a3) {
+extern "C" s32 UITextureList_GetCount(u8* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 4);
     if (t0 == 0) {
         return (s32)(0);

@@ -22,7 +22,7 @@ void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (deb
 void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
 s32   UIText_SubstituteText(void* el);                                  // 0x8019EB94
 s32   fn_8019F5A8(void* el);                                  // 0x8019F5A8
-void* fn_80196CCC(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
+void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
 u8*   fn_80196D04(void* obj, const char* name, const char* arg); // 0x80196D04
 u8*   fn_80196D0C(void* obj, const char* name, s32 flag);     // 0x80196D0C
 s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2);              // 0x801AA85C
@@ -214,7 +214,7 @@ void fn_801EBAB8(u8* arg0) {
 }
 
 // 0x8019B1C8
-// UI asset loader (UIAssetMgr.cpp): kind 0/1 -> fn_80196D0C(flag 0/1), 2 -> fn_80196CCC,
+// UI asset loader (UIAssetMgr.cpp): kind 0/1 -> fn_80196D0C(flag 0/1), 2 -> UIAssetMgr_LoadTexture,
 // 4 -> fn_80196D04, 3 -> logs an unsupported-kind error with the "dir\name" path, other kinds log.
 void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
     char buf[0xD0];
@@ -227,7 +227,7 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
         result = fn_80196D0C(lbl_805FB660, name, 1);
         break;
     case 2:
-        result = (u8*)fn_80196CCC(lbl_805FB658, name);
+        result = (u8*)UIAssetMgr_LoadTexture(lbl_805FB658, name);
         break;
     case 3:
         if (arg != NULL) {

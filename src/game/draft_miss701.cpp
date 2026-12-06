@@ -34,7 +34,7 @@ void   fn_800311E8(u8* box, u8* pt);
 void   fn_801A8654(u8* obj, s32 a1);                             // 0x801A8654
 void   fn_801A8E80(u8* obj, s32 flag);
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);
-s32    fn_8019BBA4(u8* a, u8* b, s32 c);
+s32    UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);
 void   fn_80038248(u8* p);
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
 void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
@@ -221,7 +221,7 @@ void fn_800383A0(u8* p) {
     o154 = *(u8**)(p + 0x154);
     ((FnObjS32)(*(void**)(*(u8**)(o154 + 0x138) + 0x30)))(o154, 2);
 
-    fn_8019BBA4(*(u8**)(p + 0x980), *(u8**)(p + 0x15C), 10);
+    UIElement_AttachAnimPlayer(*(u8**)(p + 0x980), *(u8**)(p + 0x15C), 10);
     if (*(s32*)(p + 0x16C) == *(s32*)(p + 0x168)) {
         GameFlowSignal((s32)0xC608C842, 0, 0);
         StopRumble(*(s32*)(lbl_803C4298 + 0x38));
@@ -243,7 +243,7 @@ void fn_800383A0(u8* p) {
         fn_80038248(p);
         u8* o980 = *(u8**)(p + 0x980);
         ((FnObjS32)(*(void**)(*(u8**)(o980 + 0x138) + 0x2C)))(o980, 2);
-        fn_8019BBA4(*(u8**)(p + 0x980), *(u8**)(p + 0x160), 10);
+        UIElement_AttachAnimPlayer(*(u8**)(p + 0x980), *(u8**)(p + 0x160), 10);
     }
 
     if (*(u8**)(p + 0x150) != NULL) {

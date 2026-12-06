@@ -14,8 +14,8 @@ void        fn_8018D2B8(const char* fmt, ...);                   // 0x8018D2B8 (
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name)
 u8*          fn_8019552C(u8* a3, s32 a4);                         // 0x8019552C (leaf)
 u32         UISoundList_GetSoundByIndex(void* obj, s32 index);                   // 0x8019AD84
-s32         fn_8019AE94(u8* a3);                                 // 0x8019AE94 (leaf)
-void*       fn_8019AC78(void* set, BOOL a1);                     // 0x8019AC78
+s32         UISoundList_GetCount(u8* a3);                                 // 0x8019AE94 (leaf)
+void*       UITextureList_NextEntry(void* set, BOOL a1);                     // 0x8019AC78
 void*       TextureLoadShared(const char* name);                       // 0x80109330
 f32         fn_801A4018(u8* a3);                                 // 0x801A4018 (leaf)
 f32         fn_801A4034(u8* a3);                                 // 0x801A4034 (leaf)
@@ -320,7 +320,7 @@ void UISoundList_PlayRandomSfx(u32 a0) {
         fn_8018D370(lbl_80381868 + 0x674, a0);
         return;
     }
-    s32 count = fn_8019AE94((u8*)elem);
+    s32 count = UISoundList_GetCount((u8*)elem);
     if (count == 0) {
         fn_8018D370(lbl_80381868 + 0x73c);
         return;
@@ -348,7 +348,7 @@ void UISoundList_PlayRandomVoiceSfx(u32 a0) {
         fn_8018D370(lbl_80381868 + 0x674, a0);
         return;
     }
-    s32 count = fn_8019AE94((u8*)elem);
+    s32 count = UISoundList_GetCount((u8*)elem);
     if (count == 0) {
         fn_8018D370(lbl_80381868 + 0x73c);
         return;
@@ -368,7 +368,7 @@ void UISoundList_PlayRandomVoiceSfx(u32 a0) {
 }
 
 // 0x801949D4
-// Result of fn_8019AC78 for texture list a0 at a1, or 0 (logs) when a list or entry is missing.
+// Result of UITextureList_NextEntry for texture list a0 at a1, or 0 (logs) when a list or entry is missing.
 ScriptValue UITextureList_GetNextTexture(u32 a0, BOOL a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindTextureList(set, a0);
@@ -376,7 +376,7 @@ ScriptValue UITextureList_GetNextTexture(u32 a0, BOOL a1) {
         fn_8018D370(lbl_80381D68, a0);
         return 0;
     }
-    ScriptValue r = (ScriptValue)(intptr_t)fn_8019AC78(elem, a1);
+    ScriptValue r = (ScriptValue)(intptr_t)UITextureList_NextEntry(elem, a1);
     if (r != 0) return r;
     fn_8018D370(lbl_80381EA0, a1);
     return 0;

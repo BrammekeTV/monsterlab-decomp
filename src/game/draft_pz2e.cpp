@@ -10,7 +10,7 @@ extern "C" {
 // C++ linkage, defined in small_8015.cpp / small_8019.cpp.
 void fn_80154358(void);                                           // 0x80154358
 void   fn_8015A2E8(u8* p, u32 unused4, u32 flush);                  // 0x8015A2E8
-void*  fn_801970D4(void* p, const char* name);                                      // 0x801970D4
+void*  UIRfFont_Init(void* p, const char* name);                                      // 0x801970D4
 
 extern "C" {
 
@@ -187,7 +187,7 @@ u8* fn_80196D0C(u8* arg0, const char* name, s32 kind) {
         u8* mem = (u8*)UIEngineAlloc(0x128, lbl_803820A8, &lbl_805F9398, 0x87);
         obj = mem;
         if (mem != NULL) {
-            obj = (u8*)fn_801970D4(mem, name);   // the asm also passes &lbl_805F939C in r5, which nothing reads
+            obj = (u8*)UIRfFont_Init(mem, name);   // the asm also passes &lbl_805F939C in r5, which nothing reads
             *(s32*)(obj + 0x4) = 1;
         }
     } else if (kind == 0) {

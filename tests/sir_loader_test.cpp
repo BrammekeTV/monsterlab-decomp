@@ -1194,7 +1194,7 @@ struct ZoneDump {
     }
 
     // The first layer of a shared zone's screen set (zone slot +0x100): the tree fn_8018E2F4 walks
-    // and the widgets fn_8019BFF8 reaches from it.
+    // and the widgets UIWidgetWalkTree reaches from it.
     std::vector<const u8*> widgets, fixedWidgets, uiLists, basedWidgets, uiEvents, uiGrids, uiTexs;
     static bool Seen(std::vector<const u8*>& v, const u8* p) {
         if (std::find(v.begin(), v.end(), p) != v.end()) return true;
@@ -1279,7 +1279,7 @@ struct ZoneDump {
         }
         UiGrid(*(const u8**)(w + 0x144));
     }
-    // mode 0: plain; 1: widgets that go through fn_8019914C; 2: lists; 3: widgets.
+    // mode 0: plain; 1: widgets that go through UIScreen_FixupNode; 2: lists; 3: widgets.
     void UiList(const u8* a, int mode) {
         if (!In(a, 0x14) || std::find(uiLists.begin(), uiLists.end(), a) != uiLists.end()) return;
         uiLists.push_back(a);
@@ -1297,7 +1297,7 @@ struct ZoneDump {
             else if (mode == 3) UiBase(item);
         }
     }
-    // What fn_8019914C reads of a widget.
+    // What UIScreen_FixupNode reads of a widget.
     void Fix(const u8* w) {
         if (!In(w, 0x138) || std::find(fixedWidgets.begin(), fixedWidgets.end(), w) != fixedWidgets.end()) return;
         fixedWidgets.push_back(w);
@@ -2754,13 +2754,13 @@ static void LevelSelfTest(void) {
         CHECK(*(const u8**)(pic + 0x140) == sh + TEXW && **(const u8***)(pic + 0x140) == sh + NAMED && *(const u8**)(pic + 0x144) == NULL);
         CHECK(*(const f32*)(pic + 0x148) == 640.0f && *(const f32*)(pic + 0x14C) == 480.0f && pic[0x150] == 0x3F && pic[0x153] == 0x00);
         CHECK(*(const f32*)(pic + 0x180) == 0.0f && *(const f32*)(pic + 0x188) == 1.0f && *(const f32*)(pic + 0x19C) == 1.0f);
-        // The part every widget has: fn_8019B4E8 copies the start values, fn_8019C348 reads scale and
+        // The part every widget has: UIElement_RestoreDefaults copies the start values, fn_8019C348 reads scale and
         // parent, fn_8019BD18 walks the event lists; +0xAC has no reader and stays as it is.
         CHECK(*(const u32*)(sh + WIDGET) == 0x11223344 && *(const f32*)(sh + WIDGET + 0x148) > 0.0166f && *(const f32*)(sh + WIDGET + 0x148) < 0.0168f);
         CHECK(*(const f32*)(child + 0x20) == 640.0f && *(const f32*)(child + 0x74) == 640.0f && *(const u32*)(child + 0x54) == 0x20003);
         CHECK(*(const u32*)(child + 0x64) == 0x2002B && *(const u32*)(child + 0xA8) == 0x3FFFF && child[0xAC] == 0x00 && child[0xAF] == 0xFF);
         CHECK(*(const f32*)(child + 0xC0) == 1.0f && *(const f32*)(child + 0x11C) == 1.0f && *(const u8**)(child + 0x128) == sh + WIDGET);
-        // The set (fn_80198438, fn_801985BC) and the screen (UIWidgetFindChild, fn_80199C30).
+        // The set (ScreenSet_Update, ScreenSet_Draw) and the screen (UIWidgetFindChild, UIScreen_StopLoopingSfx).
         CHECK(*(const s32*)(sh + SET + 4) == 480 && *(const s32*)(sh + SET + 8) == 0x38 && *(const u8**)(sh + SET + 0x10) == sh + DRAW);
         CHECK(*(const s32*)(sh + WIDGET + 0x13C) == 1 && **(const u8***)(sh + WIDGET + 0x140) == sh + CHILD && *(const s32*)(sh + WIDGET + 0x14C) == -1);
         // The animation, as fn_80198F1C finds it and fn_801AB4C4 / fn_801AA79C / fn_801AAEE4 copy it;
@@ -2778,7 +2778,7 @@ static void LevelSelfTest(void) {
         CHECK(*(const s32*)(entry + 0x24) == 3 && *(const u8**)(entry + 0x10) == sh + SOUND);
         const u8* ev = *(const u8**)(child + 4);
         CHECK(ev == sh + EVENT && *(const u8**)ev == NULL && *(const u32*)(ev + 4) == 0x705598E1 && *(const u32*)(ev + 8) == 0x17140061);
-        // The child's kind, as fn_8019914C reads it, and its list as fn_8019555C / fn_8019552C do.
+        // The child's kind, as UIScreen_FixupNode reads it, and its list as fn_8019555C / fn_8019552C do.
         const u8* uiList = *(const u8**)(child + 0x15C);
         CHECK(*(const u32*)(child + 0x60) == 3 && *(const s32*)(child + 0x13C) == 1 && uiList == sh + LIST);
         CHECK(*(const s32*)uiList == 1 && *(const s32*)(uiList + 4) == 2 && *(const s32*)(uiList + 8) == 4 && uiList[0xC] == 0x7F);

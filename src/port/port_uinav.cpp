@@ -1,6 +1,6 @@
 // Keyboard / D-pad navigation for screens the console drives only with the pointer (the main menu,
 // Options): the arrow keys move the emulated pointer to the next item. The items are the widgets
-// fn_80199828 would pick: the top screen's tree (children +0x120, siblings +0x124) with a hit
+// UIElement_PickCallback would pick: the top screen's tree (children +0x120, siblings +0x124) with a hit
 // rectangle (+0x1B0..+0x1D8 in the widget's local space, matrix +0xC0..+0xE8, as fn_8019F810 reads it).
 #include <math.h>
 #include "types.h"

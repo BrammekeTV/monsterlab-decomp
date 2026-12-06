@@ -306,11 +306,11 @@ textures and checks every link. Slots `0x824` (`Icon-HomeButtonMenu_is_not_avail
 are textures: `Generic_box` is a 16x16 palette texture, not a model.
 
 Texture header (`SirTexture`): `u32` 0x54, `u16` width and height twice (`fn_801FCA38` reads the
-first pair, `fn_80195A58` writes the second to the GX image register), twelve bytes (`0x0C`-`0x17`;
-mip count, GX format, palette format and others read by `fn_80195A58`; four have no known reader),
+first pair, `UIRenderModule_DrawQuad` writes the second to the GX image register), twelve bytes (`0x0C`-`0x17`;
+mip count, GX format, palette format and others read by `UIRenderModule_DrawQuad`; four have no known reader),
 `u32` data size, pointers to the pixel data and the palette, a small count, the three list
 pointers, a byte and the name. Pixel data and palette entries are **not** converted: they are in
-GX layout, for the port's GX layer to decode. `fn_80195A58` turns the data pointer into a
+GX layout, for the port's GX layer to decode. `UIRenderModule_DrawQuad` turns the data pointer into a
 physical address for a GX register (`>> 5`); on PC the GX layer has to take the host pointer
 there instead.
 
@@ -456,8 +456,8 @@ Only fields with a reader in the code are converted.
 | font data (the four blobs the kind 1 objects name: `0x26740`, `0x38220`, `0x390E0`, `0x626C0`) | the halfword fields `fn_801894F4` swaps: glyph and kerning counts (`+0x08`, `+0x0A`), 64 hash buckets (`+0x0C`), the glyph records (0x10 bytes, count + 1) and the kerning records (6 bytes, count + 1) behind the page pointers; the page pointers at `+0x8C` (byte `+0x03` of them, texture records of slot `0xD94` + 4) | the bytes (`+0x00`-`+0x07`, glyph bytes `+0x08`-`+0x0F`) |
 | font object, kind 0 (0xC bytes; none in the file) | vtable slot, kind, pointer at `+0x08` | - |
 | `0xDB4` (`lbl_805FB660`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `fn_80196E7C`) and the font object they name | `+0x00` (1) |
-| `0xDB8` (`lbl_805FB658`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`fn_8019578C`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
-| `0xDBC` (`lbl_805FB670`, 0x20 bytes) | five words from `+0x04` (button state, `fn_801982A8`), two floats (`fn_801981FC`) | `+0x00` (1) |
+| `0xDB8` (`lbl_805FB658`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`UIRenderModule_DrawString`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
+| `0xDBC` (`lbl_805FB670`, 0x20 bytes) | five words from `+0x04` (button state, `UIInput_Pressed`), two floats (`UIInput_Update`) | `+0x00` (1) |
 
 `ScreenSetsInit` (0x8018C8F4) stores the vtable for the kind word in each font object the root
 names, so the build-time address in the file is not used. The font object of slot `0xDB4` gets
@@ -939,25 +939,25 @@ converted:
 
 | Object | Fields | Reader |
 |---|---|---|
-| screen set | `+0x04` its zone | `fn_80198438` |
-| | `+0x08` capacity and `+0x0C` count of the draw list, `+0x10` its entries (the game writes them) | `fn_80199CE8`, `fn_801985BC`, `fn_8019B860` |
+| screen set | `+0x04` its zone | `ScreenSet_Update` |
+| | `+0x08` capacity and `+0x0C` count of the draw list, `+0x10` its entries (the game writes them) | `fn_80199CE8`, `ScreenSet_Draw`, `fn_8019B860` |
 | | `+0x20` table of animations, `+0x28` table of screens, `+0x34` and `+0x3C` two more tables | `fn_80198F1C`, `fn_80199024`, `fn_80198F74`, `fn_80198FCC` |
 | table | `+0x00` root of a binary tree, `+0x04` / `+0x08` the nodes with the lowest and the highest key | `fn_8018E2F4`, `fn_8018E808` |
 | tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `fn_8018E2F4` (the walk), `fn_8018E808` (search by key), `fn_8018E8D8` |
 | screen (the widget of a node) | `+0x13C` how many widgets it names, `+0x140` pointers to them | `UIWidgetFindChild` |
-| | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `fn_80199ABC`, `fn_801987BC`, `fn_80199C30` |
+| | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `UIScreen_UpdateGrid`, `fn_801987BC`, `UIScreen_StopLoopingSfx` |
 | every widget | `+0x00` type (hash of its name) | `fn_80199534`, `fn_80198C78` |
 | | `+0x04`, `+0x08`, `+0x0C` its actions, animations and sounds by event | `fn_8019BD18` |
-| | `+0x10` animation player | `fn_8019B6CC` |
-| | `+0x14` 16 floats: the start values of `+0x68`..`+0xA4`; `+0x54` start flags | `fn_8019B4E8` |
-| | `+0x58` a word handed to `fn_8019645C` before the widget draws; `+0x5C` draw order | `fn_8019B7D8`, `fn_80199540` |
-| | `+0x60` kind, `+0x64` flags | `fn_8019914C`, `fn_8019B6CC` |
+| | `+0x10` animation player | `UIElement_Update` |
+| | `+0x14` 16 floats: the start values of `+0x68`..`+0xA4`; `+0x54` start flags | `UIElement_RestoreDefaults` |
+| | `+0x58` a word handed to `fn_8019645C` before the widget draws; `+0x5C` draw order | `UIElement_ApplyBlendMode`, `UIElement_CompareDepth` |
+| | `+0x60` kind, `+0x64` flags | `UIScreen_FixupNode`, `UIElement_Update` |
 | | `+0x68` position, `+0x74` scale, `+0x80` colour (4), `+0x90` rotation, `+0x9C` pivot | `fn_8019C348`, `fn_801A05E4` |
-| | `+0xA8`, `+0xB0` action words | `fn_80199DD4`, `fn_8019B6CC` |
+| | `+0xA8`, `+0xB0` action words | `UIElement_PushActionCallback`, `UIElement_Update` |
 | | `+0xBC` activation grid (the bytes at `+0xB8` / `+0xB9` are a cell of it) | `fn_8019CBEC` |
 | | `+0xC0`, `+0xF0` two 3x4 matrices | `fn_8019C348` (the parent's `+0xC0`), `fn_8019DC58` |
-| | `+0x120` first child, `+0x124` next sibling, `+0x128` parent | `fn_8019BFF8`, `fn_8019C348` |
-| | `+0x130` a widget drawn before this one | `fn_801985BC` |
+| | `+0x120` first child, `+0x124` next sibling, `+0x128` parent | `UIWidgetWalkTree`, `fn_8019C348` |
+| | `+0x130` a widget drawn before this one | `ScreenSet_Draw` |
 | picture (kind 2, sub-kind 0) | `+0x140` pointer to the word that holds its texture, `+0x144` a texture set by a script (it wins) | `fn_801A0D04`, `fn_801A1208` |
 | model (kind 2, sub-kind 2; vtable `lbl_80382F1C`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `fn_801A2764`, `fn_801A2D10` |
 | | `+0x148` width and height | `fn_801A0DF0`, `fn_801A0DF8` |
@@ -972,8 +972,8 @@ converted:
 | | `+0x170` the text, `+0x174` the string it was set from, `+0x178` a word per character | `UISetText`, `fn_8019EB94`, `fn_8019E27C` |
 | | `+0x1B0`, `+0x1B4`, `+0x1D4` floats; `+0x1E0` a second buffer, `+0x1E4`..`+0x1EC` three words | `fn_8019F810`, `fn_8019D5E8` |
 | event node | `+0x00` next, `+0x04` event, `+0x08` action word, animation hash or sound hash | `fn_8019BD18` |
-| activation grid | `+0x00` flags, `+0x04` a list of columns (each a list of pointers to widgets), `+0x0C`..`+0x18` current and previous cell | `fn_80199E80`, `fn_8019AA3C` |
-| child widget, and the widgets it names | `+0x60` kind (0-6); kinds 2 and 3: sub-kind at `+0x13C`; kind 3: a list at `+0x15C`; kind 4: a widget at `+0x1B4` and a list of widgets at `+0x1BC`; kind 5: a widget at `+0x190`; kind 6: its children | `fn_8019914C` installs the vtable for the kind at `+0x138` |
+| activation grid | `+0x00` flags, `+0x04` a list of columns (each a list of pointers to widgets), `+0x0C`..`+0x18` current and previous cell | `UIActivationGrid_Update`, `UIActivationGrid_Select` |
+| child widget, and the widgets it names | `+0x60` kind (0-6); kinds 2 and 3: sub-kind at `+0x13C`; kind 3: a list at `+0x15C`; kind 4: a widget at `+0x1B4` and a list of widgets at `+0x1BC`; kind 5: a widget at `+0x190`; kind 6: its children | `UIScreen_FixupNode` installs the vtable for the kind at `+0x138` |
 | list | `+0x00` count, `+0x04` capacity, `+0x08` element size, `+0x10` the elements (pointers in the widget lists) | `fn_8019555C`, `fn_8019552C` |
 
 Zone 480 (the first one the boot loads) has 5 screens; the 23 images of `shared_ui.sir` have 326
@@ -986,7 +986,7 @@ Not converted, because nothing that runs so far reads it: what the nodes of the 
 `+0x138` (apart from the fields above; of a picture the corner colours at `+0x1A0`, the quad at
 `+0x1E0`, the matrix at `+0x240` and the tinted colour at `+0x270` are written by the game before
 it reads them), and of every widget the words at `+0xAC` and `+0xB4`
-(the constructor `fn_8019B2F4` sets them like the two action words), `+0x12C` and `+0x134`.
+(the constructor `UIElement_InitBase` sets them like the two action words), `+0x12C` and `+0x134`.
 Of the set: `+0x00` (its name hash) and the counts at `+0x14`, `+0x1C` and `+0x24`.
 
 `shared_parts.sir` goes through the same code in the port but has not been compared yet.

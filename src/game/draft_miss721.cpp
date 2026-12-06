@@ -23,7 +23,7 @@ void*   fn_801D40E0(s32 n);                      // 0x801D40E0
 void*   fn_80209814(void* v);                    // 0x80209814
 void*   UIAnim_FindByName(void* set, u32 hash);        // 0x80198F1C
 void    fn_80038248(u8* p);                      // 0x80038248
-s32     fn_8019BBA4(u8* a, u8* b, s32 c);        // 0x8019BBA4
+s32     UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);        // 0x8019BBA4
 void    fn_800223F0(u8* p, f32 v);               // 0x800223F0
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 void*   ScreenSetFindElement(void* set, u32 hash);
@@ -160,7 +160,7 @@ void fn_800375F0(u8* a) {
             }
         }
 
-        fn_8019BBA4(*(u8**)(a + 0x980), *(u8**)(a + 0x160), 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(a + 0x980), *(u8**)(a + 0x160), 0xA);
 
         el = *(u8**)(a + 0x150);
         if (el != NULL) {

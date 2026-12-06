@@ -767,7 +767,7 @@ def shared_zone_dump(L, zn, sec, slot_size, zone0, zbase0):
     seen_w, fixed, lists, based, events, grids = set(), set(), set(), set(), set(), set()
     uitexs = set()
     def ui_list(a, mode):
-        """mode 0: plain; 1: widgets that go through fn_8019914C; 2: lists; 3: widgets."""
+        """mode 0: plain; 1: widgets that go through UIScreen_FixupNode; 2: lists; 3: widgets."""
         if not inz(a, 0x14) or a in lists: return
         lists.add(a)
         l = a - base
@@ -846,7 +846,7 @@ def shared_zone_dump(L, zn, sec, slot_size, zone0, zbase0):
             for v in named: ui_base(v)
         ui_grid(u(o + 0x144))
     def fix(w):
-        """What fn_8019914C reads of a widget."""
+        """What UIScreen_FixupNode reads of a widget."""
         if not inz(w, 0x138) or w in fixed: return
         fixed.add(w)
         ui_base(w)

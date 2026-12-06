@@ -85,7 +85,7 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                       // 
 u8*    fn_8016B724(u8* obj, s32 a, const char* name);                  // 0x8016B724
 void   UIElement_CreateBaseRefused(u8* parent, u8* w);                                 // 0x8019BE68
 u8*    fn_80198E20(u8* set);                                           // 0x80198E20
-BOOL   fn_80198C34(void* set, void* w);                                // 0x80198C34
+BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 ScriptValue fn_801A1208(u8* el);                                       // 0x801A1208
 s32    fn_801A3010(void* obj, void* data);
 void   fn_801B4EA4(u8* obj, s32 flag);                                 // 0x801B4EA4
@@ -630,7 +630,7 @@ void fn_800E6468(u8* self, f32 dt) {
     void* widget = ScreenSetFindWidget(set, 0x353388F2u);
     s32 queued = *(s32*)(lbl_805FBBE0 + 0x8E8);
     if (queued <= 0 && *(u8*)(self + 0x11) == 0) {
-        if (widget != NULL && fn_80198C34(set, widget) != 0 && UIElement_IsUIAnimPlaying(0x24542991u) == 0) {
+        if (widget != NULL && ScreenSet_HasScreen(set, widget) != 0 && UIElement_IsUIAnimPlaying(0x24542991u) == 0) {
             u8* tex = *(u8**)self;
             if (tex != NULL) {
                 s32 rc = *(s32*)(tex + 0x24) - 1;
@@ -641,10 +641,10 @@ void fn_800E6468(u8* self, f32 dt) {
             UIScreen_PopScreen(0x353388F2u);
         }
     } else if (widget != NULL && queued > 0) {
-        BOOL shown = fn_80198C34(set, widget);
+        BOOL shown = ScreenSet_HasScreen(set, widget);
         if (shown == 0) {
             UIScreen_Push(0x353388F2u);
-            shown = fn_80198C34(set, widget);
+            shown = ScreenSet_HasScreen(set, widget);
         }
         if (shown != 0 && UIElement_IsUIAnimPlaying(0x24542991u) == 0) {
             f32 t = *(f32*)(self + 0x14) + dt;

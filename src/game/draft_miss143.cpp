@@ -44,7 +44,7 @@ void  fn_8015B7D4(void);                                              // 0x8015B
 s32   fn_8015BA30(void* p);                                           // 0x8015BA30
 void  fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016BB04
 void  fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
-BOOL  fn_80198C34(void* set, void* w);                                // 0x80198C34
+BOOL  ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 s32   fn_801D3A60(s32 zone);                                          // 0x801D3A60
 
 BOOL  fn_801F56FC(s32 flags);                                         // 0x801F56FC
@@ -240,7 +240,7 @@ void fn_80140D3C(void) {
         fn_801F5724(0x20);
         void* w = ScreenSetFindWidget(set, kHashWidget);
         if (w != NULL) {
-            lbl_805FB43C = (u8)fn_80198C34(set, w);
+            lbl_805FB43C = (u8)ScreenSet_HasScreen(set, w);
         }
     } else {
         fn_801F5714(0x20);

@@ -47,7 +47,7 @@ void fn_801F57AC(void);
 void StickRead(s32 channel, f32* x, f32* y);   // 0x80147704
 f32 fn_80147800(s32 id);                      // 0x80147800: analogue value of input id
 void* fn_801DA798(void* p);
-u8* fn_80196B24(u8* obj);   // returns the transform at the top of the stack (leaf wrongly says u32)
+u8* UIRenderModule_TopMatrix(u8* obj);   // returns the transform at the top of the stack (leaf wrongly says u32)
 void Vec3Copy(Vec3* out, const Vec3* v);
 void Vec3MulScalar(Vec3* out, const Vec3* v, const Scalar* s);
 void Vec3Negate(Vec3* out, const Vec3* v);
@@ -75,8 +75,8 @@ void fn_8019C710(Vec3* out, const Scalar* s);
 void fn_8019C71C(u8* out, const u8* src);
 void fn_8018DEF4(void* sets);
 void fn_801D65C0(void);
-void fn_80199C30(void* obj);
-void fn_8019BFF8(void* obj, void* cb, void* arg);
+void UIScreen_StopLoopingSfx(void* obj);
+void UIWidgetWalkTree(void* obj, void* cb, void* arg);
 void* UIWidgetFindChild(void* widget, u32 hash);
 s32 fn_80199094(void* obj);   // src/engine/small_8019c.cpp
 s32 fn_80199100(void* obj);   // src/engine/small_8019c.cpp
@@ -556,7 +556,7 @@ void fn_801225F4(u8* self, u8* pos, s32 effect, s8 power) {
 
 // 0x80198C78
 // Closes every widget of the screen set (widget list at +0x40, count at +0x60), topmost first:
-// pops it, clears its callbacks (fn_80199094 / fn_80199100 / fn_80199C30) and calls fn_801D65C0
+// pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
 // when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
 // child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to lbl_805FB670. Returns 0.
 s32 fn_80198C78(u8* set) {
@@ -581,9 +581,9 @@ s32 fn_80198C78(u8* set) {
                 if (blocking) break;
             }
             if (blocking == 0) fn_801D65C0();
-            fn_8019BFF8(closing, (void*)fn_80199094, NULL);
-            fn_8019BFF8(closing, (void*)fn_80199100, NULL);
-            fn_80199C30(closing);
+            UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
+            UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+            UIScreen_StopLoopingSfx(closing);
             s32 left = *(s32*)(set + 0x60);
             if (left > 0) {
                 u8* next = *(u8**)(set + 0x3C + left * 4);
@@ -691,11 +691,11 @@ void fn_8019C348(u8* self) {
 
 // 0x8019DC58
 // Composes the object's local 3x4 transform (+0xF0..+0x11C) with the matrix returned by
-// fn_80196B24 (render object lbl_805FB658) into +0x17C..+0x1A8, or copies it unchanged when there
+// UIRenderModule_TopMatrix (render object lbl_805FB658) into +0x17C..+0x1A8, or copies it unchanged when there
 // is none. Mirrors the last element (+0x1A8) to +0x5C, then calls vtable slots 0x30 (with 0x10)
 // and 0x1C of the vtable at +0x138.
 void fn_8019DC58(u8* self) {
-    u8* a = fn_80196B24((u8*)lbl_805FB658);
+    u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
     if (a != NULL) {
         f32 a0 = *(f32*)(a + 0x0), a1 = *(f32*)(a + 0x4), a2 = *(f32*)(a + 0x8);
         f32 a3 = *(f32*)(a + 0xC), a4 = *(f32*)(a + 0x10), a5 = *(f32*)(a + 0x14);

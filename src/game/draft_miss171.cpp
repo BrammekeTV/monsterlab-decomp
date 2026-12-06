@@ -202,7 +202,7 @@ s32 fn_8018D534(void* obj) {
 // Stick-to-direction flags: writes the held-buttons word to out, then, if the pad object
 // (lbl_805FB670) has flag 2, ORs in a direction bit (0x10000/0x20000 for X, 0x8000/0x4000 for Y)
 // for the dominant stick axis when it is past the dead zone.
-void fn_80198350(s32 pad, u32 held, u8* out) {
+void UIInput_StickToDirection(s32 pad, u32 held, u8* out) {
     if (out == NULL) {
         return;
     }

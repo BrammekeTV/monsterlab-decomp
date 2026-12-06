@@ -51,7 +51,7 @@ u8    fn_8006C65C(u8* obj);                                   // 0x8006C65C
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
-s32   fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);              // 0x8019BBA4
+s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);              // 0x8019BBA4
 s32   fn_801B19C4(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, u8* d, u8 e);   // 0x801B19C4
 s32   fn_801B1DD4(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);   // 0x801B1DD4
 s32   fn_801B52AC(u8* p);                                     // 0x801B52AC
@@ -315,7 +315,7 @@ void fn_8003B2DC(u8* arg0, f32 dt) {
             (*(ObjGetFn*)(*(u8**)(arg0 + 4) + 0x68))(arg0);
             *(s32*)(arg0 + 0x998) = 1;
             *(f32*)(arg0 + 0x99C) = three;
-            fn_8019BBA4(*(u8**)(arg0 + 0x930), *(u8**)(arg0 + 0x92C), 0xA);
+            UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x930), *(u8**)(arg0 + 0x92C), 0xA);
             *(f32*)(*(u8**)(arg0 + 0x244 + i * 4) + 0x68) = hidden;
             *(f32*)(fx + 0x2E8) = zero;
             *(f32*)(fx + 0x2EC) = zero;

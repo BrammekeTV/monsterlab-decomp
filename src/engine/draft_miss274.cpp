@@ -12,9 +12,9 @@ u32   RandomU32(void);                                           // 0x80143460
 f32   cosf(f32 x);                                               // 0x8033EC98 (MSL)
 void  fn_801542DC(void);                                         // 0x801542DC
 void  fn_80172E84(u8* obj);                                      // 0x80172E84
-void  fn_80195A58(void* gx, void* a, u8* b, u8* c);              // 0x80195A58
-s32   fn_8019600C(void* gx);                                     // 0x8019600C
-s32   fn_801960E4(void* gx);                                     // 0x801960E4
+void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);              // 0x80195A58
+s32   UIRenderModule_BeginFrame(void* gx);                                     // 0x8019600C
+s32   UIRenderModule_EndFrame(void* gx);                                     // 0x801960E4
 }
 
 extern u8    lbl_8047D248[];     // 0x8047D248 (fader colour: 4 floats R,G,B,A in 0..1, then GX state blocks)
@@ -57,15 +57,15 @@ void fn_801D603C(void) {
     if (*(void**)lbl_805FB7F8 == NULL) return;
     f32 alpha = *(f32*)(lbl_8047D248 + 0xC);
     if (alpha > -0.0001f && alpha < 0.0001f) return;     // fully transparent: nothing to draw
-    fn_8019600C(lbl_805FB658);
-    fn_801960E4(lbl_805FB658);
+    UIRenderModule_BeginFrame(lbl_805FB658);
+    UIRenderModule_EndFrame(lbl_805FB658);
     fn_801542DC();
     u32 col = FaderPackedColor();
     *(u32*)(lbl_8047D248 + 0x18) = col;
     *(u32*)(lbl_8047D248 + 0x30) = col;
     *(u32*)(lbl_8047D248 + 0x48) = col;
     *(u32*)(lbl_8047D248 + 0x60) = col;
-    fn_80195A58(lbl_805FB658, *(void**)lbl_805FB7F8, lbl_8047D248 + 0x70, lbl_8047D248 + 0x10);
+    UIRenderModule_DrawQuad(lbl_805FB658, *(void**)lbl_805FB7F8, lbl_8047D248 + 0x70, lbl_8047D248 + 0x10);
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8  = 0x61;

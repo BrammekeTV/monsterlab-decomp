@@ -47,9 +47,9 @@ f32   fn_8018AF28(u8* obj, f32* a, f32* b);                    // 0x8018AF28
 f32   fn_8018BE30(u8* p, f32 t);                               // 0x8018BE30
 void  fn_8018C3D0(void* p);                                    // 0x8018C3D0
 u8*   fn_8018C47C(u8* obj);                                    // 0x8018C47C
-void  fn_80195A58(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
-s32   fn_8019600C(void* gx);                                   // 0x8019600C
-s32   fn_801960E4(void* gx);                                   // 0x801960E4
+void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
+s32   UIRenderModule_BeginFrame(void* gx);                                   // 0x8019600C
+s32   UIRenderModule_EndFrame(void* gx);                                   // 0x801960E4
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                          // 0x801AC184
 void* fn_801AC460(u8* anim, s32 a);                            // 0x801AC460
 void  fn_801B1778(void* p, s32 a);                             // 0x801B1778
@@ -104,7 +104,7 @@ extern "C" {
 // local copy at +0x44, accumulated world matrix at +0x74). The world matrix is the previous
 // entry's world matrix times the new local one (the first entry is just a copy).
 // Always returns 0; f1 is passed through by callers but unused.
-s32 fn_80196678(void* gx, void* mat, f32 t) {
+s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t) {
     u8* list = (u8*)gx;
     f32* b = (f32*)mat;
     s32 n = *(s32*)(list + 0x40);
@@ -135,11 +135,11 @@ s32 fn_80196678(void* gx, void* mat, f32 t) {
 // 0x801FC1EC
 // Draws the full-screen fade quad: with lbl_805FBA7C (alpha byte) nonzero, sets the four vertex
 // colours of lbl_804FD9E0 (stride 0x18, colour at +8) to white with alpha = byte / 255 and draws
-// the quad through fn_80195A58, then writes the two BP register commands.
+// the quad through UIRenderModule_DrawQuad, then writes the two BP register commands.
 void fn_801FC1EC(void) {
     if (lbl_805FBA7C == 0) return;
-    fn_8019600C(lbl_805FB658);
-    fn_801960E4(lbl_805FB658);
+    UIRenderModule_BeginFrame(lbl_805FB658);
+    UIRenderModule_EndFrame(lbl_805FB658);
     fn_801542DC();
     f32 one = 1.0f;
     f32 alpha = (1.0f / 255.0f) * (f32)lbl_805FBA7C;
@@ -158,7 +158,7 @@ void fn_801FC1EC(void) {
         col[2] = (u8)b;
         col[3] = (u8)a;
     }
-    fn_80195A58(lbl_805FB658, lbl_805FBA78, (u8*)lbl_804FDA60, lbl_804FD9E0);
+    UIRenderModule_DrawQuad(lbl_805FB658, lbl_805FBA78, (u8*)lbl_804FDA60, lbl_804FD9E0);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8 = 0x61;

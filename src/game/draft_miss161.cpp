@@ -15,12 +15,12 @@ void    fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (d
 void*   UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);  // 0x8018D428
 s32 fn_8018D534(void* obj);                                      // 0x8018D534 (callback, address only)
 s32 UIScreen_AddDeferredRender(u8* obj, u8* list);                                      // 0x80199CE8 (callback, address only)
-s32 fn_80196678(void* gx, void* mat, f32 t);                  // 0x80196678
-s32     fn_80196B10(u8* a3);                                    // 0x80196B10
-void    fn_8019BFF8(void* obj, void* cb, void* arg);            // 0x8019BFF8
+s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                  // 0x80196678
+s32     UIRenderModule_PopMatrix(u8* a3);                                    // 0x80196B10
+void    UIWidgetWalkTree(void* obj, void* cb, void* arg);            // 0x8019BFF8
 void    fn_8019C348(void* obj);                                 // 0x8019C348
 s32     UIHashTree_InsertNode(u8* list, u8* node);                        // 0x8018E0CC
-void    fn_80198350(s32 a, u32 held, u8* p);                    // 0x80198350
+void    UIInput_StickToDirection(s32 a, u32 held, u8* p);                    // 0x80198350
 void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
 
 extern void* lbl_805FB658;              // 0x805FB658 global object pointer
@@ -159,9 +159,9 @@ void UIEngine_SetCursorPos(u8* arg0, f32 x, f32 y, f32 z) {
     t = vfn(obj, 0x30, y, y, z);
     obj = *(u8**)(arg0 + 0x7C);
     if (*(s32*)(obj + 0x60) == 0) {
-        fn_80196678(lbl_805FB658, obj + 0xF0, t);
-        fn_8019BFF8(*(void**)(arg0 + 0x7C), (void*)fn_8018D534, NULL);
-        fn_80196B10((u8*)lbl_805FB658);
+        UIRenderModule_PushMatrix(lbl_805FB658, obj + 0xF0, t);
+        UIWidgetWalkTree(*(void**)(arg0 + 0x7C), (void*)fn_8018D534, NULL);
+        UIRenderModule_PopMatrix((u8*)lbl_805FB658);
     }
     fn_8019C348(*(void**)(arg0 + 0x7C));
 }
@@ -199,7 +199,7 @@ s32 fn_8018E208(u8* arg0, u32 arg1, u8* arg2) {
 // Advances the timer at +0x18 by arg1 while the limit at +0x1C is positive. When the timer reaches
 // the limit, or +0xC is zero, the timer and +0x14 are reset. Then polls the pad (channel 0) into the
 // input block at +0xC. Returns 0.
-s32 fn_801981FC(u8* arg0, f32 arg1) {
+s32 UIInput_Update(u8* arg0, f32 arg1) {
     f32 limit;
     f32 t;
 
@@ -214,14 +214,14 @@ s32 fn_801981FC(u8* arg0, f32 arg1) {
             *(s32*)(arg0 + 0x14) = 0;
         }
     }
-    fn_80198350(0, PadGetHeld(0), arg0 + 0xC);
+    UIInput_StickToDirection(0, PadGetHeld(0), arg0 + 0xC);
     return 0;
 }
 
 // 0x80199540
 // Qsort-style comparator on the float at +0x5C of the two objects: -1 when the first is larger,
 // otherwise 1 when it is smaller and 0 when equal.
-s32 fn_80199540(u8** arg0, u8** arg1) {
+s32 UIElement_CompareDepth(u8** arg0, u8** arg1) {
     f32 a = *(f32*)(*arg0 + 0x5C);
     f32 b = *(f32*)(*arg1 + 0x5C);
 
@@ -233,8 +233,8 @@ s32 fn_80199540(u8** arg0, u8** arg1) {
 
 // 0x801999D4
 // Checks the flags at +0x64 against fn_80198DE4 and the event kind arg1. When the event matches
-// and flag bit 1 is set with a positive count at +0x13C, queues a callback through fn_8019BFF8.
-s32 fn_801999D4(u8* arg0, s32 arg1, u8* arg2) {
+// and flag bit 1 is set with a positive count at +0x13C, queues a callback through UIWidgetWalkTree.
+s32 UIScreen_CollectDrawList(u8* arg0, s32 arg1, u8* arg2) {
     BOOL r3;
     s32 flags;
     s32 a;
@@ -253,7 +253,7 @@ s32 fn_801999D4(u8* arg0, s32 arg1, u8* arg2) {
     }
     ok = ((a == 1 && arg1 == 0) || (b == 1 && arg1 == 1) || (r3 == 1 && arg1 == 2));
     if (ok && (flags & 2) && *(s32*)(arg0 + 0x13C) > 0) {
-        fn_8019BFF8(arg0, (void*)UIScreen_AddDeferredRender, arg2);
+        UIWidgetWalkTree(arg0, (void*)UIScreen_AddDeferredRender, arg2);
     }
     return 0;
 }

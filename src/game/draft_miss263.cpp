@@ -1,4 +1,4 @@
-// UIActivationGrid update (fn_80199E80) and the screen-position-to-world ray helper (fn_801A9174).
+// UIActivationGrid update (UIActivationGrid_Update) and the screen-position-to-world ray helper (fn_801A9174).
 #include <math.h>
 #include "types.h"
 #include "engine/math.h"
@@ -9,8 +9,8 @@ extern "C++" void* lbl_805FB680;    // 0x805FB680 (active camera)
 extern "C++" s32   gScreenWidth;    // viewport width
 extern "C++" s32   gScreenHeight;   // viewport height
 
-BOOL fn_801982A8(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
-BOOL fn_801982E4(void* obj, u32 mask);   // 0x801982E4 (C++ linkage)
+BOOL UIInput_Pressed(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
+BOOL UIInput_Repeated(void* obj, u32 mask);   // 0x801982E4 (C++ linkage)
 
 extern "C" {
 u8*    fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf; returns a slot pointer)
@@ -63,7 +63,7 @@ extern "C" {
 // of +0x64 and wrapping when flag bit 1 (rows) / 2 (columns) is set, plays the unselect/select
 // animations on change, plays the direction animations on the current cell and forwards dt to its
 // vtable slot 0x28. Returns 0.
-s32 fn_80199E80(u8* grid, f32 dt) {
+s32 UIActivationGrid_Update(u8* grid, f32 dt) {
     s32 up = 0;      // r30
     s32 down = 0;    // r29
     s32 left = 0;    // r28
@@ -86,25 +86,25 @@ s32 fn_80199E80(u8* grid, f32 dt) {
         *(u32*)(grid + 0x0) |= 0x8;
     }
     if (*(u32*)(grid + 0x0) & 1) {
-        if (fn_801982E4(lbl_805FB670, 0x1) || fn_801982E4(lbl_805FB670, 0x4000)) {
+        if (UIInput_Repeated(lbl_805FB670, 0x1) || UIInput_Repeated(lbl_805FB670, 0x4000)) {
             up = 1;
-        } else if (fn_801982E4(lbl_805FB670, 0x2) || fn_801982E4(lbl_805FB670, 0x8000)) {
+        } else if (UIInput_Repeated(lbl_805FB670, 0x2) || UIInput_Repeated(lbl_805FB670, 0x8000)) {
             down = 1;
         }
-        if (fn_801982E4(lbl_805FB670, 0x4) || fn_801982E4(lbl_805FB670, 0x10000)) {
+        if (UIInput_Repeated(lbl_805FB670, 0x4) || UIInput_Repeated(lbl_805FB670, 0x10000)) {
             left = 1;
-        } else if (fn_801982E4(lbl_805FB670, 0x8) || fn_801982E4(lbl_805FB670, 0x20000)) {
+        } else if (UIInput_Repeated(lbl_805FB670, 0x8) || UIInput_Repeated(lbl_805FB670, 0x20000)) {
             right = 1;
         }
     } else {
-        if (fn_801982A8(lbl_805FB670, 0x1) || fn_801982A8(lbl_805FB670, 0x4000)) {
+        if (UIInput_Pressed(lbl_805FB670, 0x1) || UIInput_Pressed(lbl_805FB670, 0x4000)) {
             up = 1;
-        } else if (fn_801982A8(lbl_805FB670, 0x2) || fn_801982A8(lbl_805FB670, 0x8000)) {
+        } else if (UIInput_Pressed(lbl_805FB670, 0x2) || UIInput_Pressed(lbl_805FB670, 0x8000)) {
             down = 1;
         }
-        if (fn_801982A8(lbl_805FB670, 0x4) || fn_801982A8(lbl_805FB670, 0x10000)) {
+        if (UIInput_Pressed(lbl_805FB670, 0x4) || UIInput_Pressed(lbl_805FB670, 0x10000)) {
             left = 1;
-        } else if (fn_801982A8(lbl_805FB670, 0x8) || fn_801982A8(lbl_805FB670, 0x20000)) {
+        } else if (UIInput_Pressed(lbl_805FB670, 0x8) || UIInput_Pressed(lbl_805FB670, 0x20000)) {
             right = 1;
         }
     }
@@ -237,7 +237,7 @@ s32 fn_80199E80(u8* grid, f32 dt) {
     if (active != NULL && *(u8**)(active + 0xBC) != grid) {
         return 0;
     }
-    if (fn_801982A8(lbl_805FB670, 0x40)) {
+    if (UIInput_Pressed(lbl_805FB670, 0x40)) {
         u8* confirm = GridCell(grid, *(s32*)(grid + 0xC), *(s32*)(grid + 0x10));
         if (confirm != NULL) {
             UIPlayAnim(confirm, 0x43D82AB2u);

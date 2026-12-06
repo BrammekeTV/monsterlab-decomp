@@ -29,7 +29,7 @@ u8*    fn_8019552C(u8* list, s32 index);                         // 0x8019552C
 s32   fn_8019555C(u8* list);                                    // 0x8019555C
 s32 fn_801987BC(u8* arg0, u8* arg1);                     // 0x801987BC
 s32   fn_80198A8C(void* set, void* widget);                     // 0x80198A8C
-BOOL  fn_80198C34(void* set, void* w);                          // 0x80198C34
+BOOL  ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*   fn_80198E20(u8* set);                                     // 0x80198E20
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32   fn_8019EE40(u8* widget, u32 id, s32 flag);                // 0x8019EE40
@@ -334,7 +334,7 @@ void fn_8000C17C(u8* self) {
             *(f32*)(c + 0x8C) = r[3];
         }
     }
-    if (w != NULL && fn_80198C34(set, w) == 0) {
+    if (w != NULL && ScreenSet_HasScreen(set, w) == 0) {
         fn_801987BC(set, w);
         *(s32*)(self + 0x15C) = 0;
         gs = gScreenSets;

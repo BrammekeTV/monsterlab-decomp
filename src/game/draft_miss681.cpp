@@ -25,7 +25,7 @@ void fn_8004B938(u8* chr);
 void fn_8005DB64(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
 void GameEntity_Reset(u8* p, s32 a, s32 b);
 void* UIAnim_FindByName(void* set, u32 hash);
-s32 fn_8019BBA4(u8* obj, void* set, s32 n);  // result unused here
+s32 UIElement_AttachAnimPlayer(u8* obj, void* set, s32 n);  // result unused here
 s32 fn_8019BC80(u8* obj, u32 v);             // result unused here
 void fn_8032F358(u8* obj, void* cb);
 u8* fn_801B3308(void);
@@ -172,7 +172,7 @@ void fn_80032FBC(u8* arg0) {
         void* set = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), hash);
         obj = *(u8**)(arg0 + 0x18);
         (*(void (**)(void*, s32))(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x1A);
-        fn_8019BBA4(*(u8**)(arg0 + 0x18), set, 0xA);
+        UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x18), set, 0xA);
     }
 }
 

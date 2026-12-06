@@ -67,7 +67,7 @@ extern "C" {
 // 0x8019600C
 // Makes sure the current display-list record has room, then sets up the frame's viewport and
 // ortho projection from the screen size.
-s32 fn_8019600C(void* gx) {
+s32 UIRenderModule_BeginFrame(void* gx) {
     if ((s32)(fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x13E8) > lbl_805FB4C8) {
         fn_8014DE68();
         fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);

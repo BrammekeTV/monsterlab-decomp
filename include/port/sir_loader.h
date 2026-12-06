@@ -261,7 +261,7 @@ enum {
 typedef struct SirTexture {
     u32   headerSize;     // 0x00: 0x54 (data)
     u16   size[2];        // 0x04: width, height (code: fn_801FCA38 safe-area test)
-    u16   gxSize[2];      // 0x08: width, height written to GX TX_SETIMAGE0 (code: fn_80195A58)
+    u16   gxSize[2];      // 0x08: width, height written to GX TX_SETIMAGE0 (code: UIRenderModule_DrawQuad)
     u8    unk0C[4];       // 0x0C: no reader found; +0x0E is the bits per pixel in every texture
     u8    unk10;
     u8    unk11;          // 0x11: code: non-zero selects the palette path; (unk11 >> 1) goes to the TLUT register
@@ -328,7 +328,7 @@ typedef struct SirActionTable {
 #define UI_ROOT_FONTS           3
 #define UI_FONT_SIZE            0xD0
 #define UI_FONT_KIND_0          0      // class of vtable 0x803821D0 (fn_80196E98), 0xC bytes
-#define UI_FONT_KIND_1          1      // class of vtable 0x80382380 (fn_801970D4), 0x128 bytes
+#define UI_FONT_KIND_1          1      // class of vtable 0x80382380 (UIRfFont_Init), 0x128 bytes
 #define UI_FONT_OBJ_SIZE_KIND0  0x0C
 #define UI_FONT_OBJ_SIZE_KIND1  0x128
 #define UI_FONT_PAGES           64     // page pointers at +0x24..+0x123

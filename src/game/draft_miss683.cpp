@@ -45,7 +45,7 @@ void fn_801F38E8(s32 a);                         // disc_error.cpp
 u32 fn_801F38F8(u8* a3);                         // src/leaf
 void fn_801F5724(u32 button);                    // matchup.cpp
 void* fn_80209814(void* v);                      // small_801Dc.cpp
-s32 fn_80198014(u8* arg0, u8* font, const char* name);
+s32 UIRfFont_LoadAlbum(u8* arg0, u8* font, const char* name);
 s32 OSInitMutex(u8* p);
 void OSLockMutex(u8* p);                         // small_8013.cpp
 void OSUnlockMutex(u8* p);                         // small_8013.cpp
@@ -182,7 +182,7 @@ void fn_801F903C(u8* arg0, f32* arg1, f32 farg0) {
 // Copies the text range arg1[arg2 .. arg3) and measures it with fn_8018979C; writes the width and
 // the height (both scaled by farg0 and divided by the byte at +2 of the font at arg0+8) to
 // arg4 and arg5 when they are not NULL.
-void fn_80197D98(u8* arg0, const char* arg1, s32 arg2, s32 arg3, f32* arg4, f32* arg5, f32 farg0) {
+void UIRfFont_Measure(u8* arg0, const char* arg1, s32 arg2, s32 arg3, f32* arg4, f32* arg5, f32 farg0) {
     char buf[0x1000];   // stack copy of the text range (size from the frame layout)
     s32 spC;
     s32 sp8;
@@ -204,7 +204,7 @@ void fn_80197D98(u8* arg0, const char* arg1, s32 arg2, s32 arg3, f32* arg4, f32*
 
 // 0x80197EC4
 // Loads the font "fonts\<name>.rf" into arg0+0x8 (NULL on failure). The file is read into a new
-// UIFont block; the block is freed again when fn_80198014 reports fewer entries than it holds.
+// UIFont block; the block is freed again when UIRfFont_LoadAlbum reports fewer entries than it holds.
 void UIFont_Load(u8* arg0, const char* arg1) {
     char path[0x100];   // stack path buffer (size from the frame layout)
     u8 handle[0x10];    // stack file handle (size from the frame layout)
@@ -224,7 +224,7 @@ void UIFont_Load(u8* arg0, const char* arg1) {
     }
     fn_801894F4(font);
     fn_801894B8(font);
-    if (fn_80198014(arg0, font, arg1) < (s32)*(u8*)(font + 0x3)) {
+    if (UIRfFont_LoadAlbum(arg0, font, arg1) < (s32)*(u8*)(font + 0x3)) {
         fn_8018D4CC(font);
         *(u8**)(arg0 + 0x8) = NULL;
         return;

@@ -16,8 +16,8 @@ s32   fn_80146930(u8* file, void* buf, s32 size);                // 0x80146930
 s32   fn_80146A58(u8* file);                                     // 0x80146A58
 void  fn_8018430C(u8* a3, u8* a4);                               // 0x8018430C
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line); // 0x8018D428 (alloc)
-void  fn_8019B2F4(void* obj);                                    // 0x8019B2F4 (UI element base init)
-u8*   fn_80196C9C(u8* a3);                                       // 0x80196C9C
+void  UIElement_InitBase(void* obj);                                    // 0x8019B2F4 (UI element base init)
+u8*   UIRenderModule_TopColor(u8* a3);                                       // 0x80196C9C
 s32   fn_801A1238(u8* obj, f32* colors);                         // 0x801A1238 (4 vertex colours)
 s32   fn_801DA780(u8* a3);                                       // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
@@ -79,7 +79,7 @@ u8* UIImage_Create(s32 x, s32 y, u32 color) {
     if (o != NULL) {
         *(u8**)(o + 0x138) = lbl_80382E2C;
     }
-    fn_8019B2F4(o);
+    UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;
     *(s32*)(o + 0x13C) = 0;
     *(f32*)(o + 0x148) = (f32)x;
@@ -111,7 +111,7 @@ u8* UIImage_Create(s32 x, s32 y, u32 color) {
     *(f32*)(o + 0x194) = 1.0f;
     *(f32*)(o + 0x198) = 1.0f;
     *(f32*)(o + 0x19C) = 1.0f;
-    u8* m = fn_80196C9C((u8*)lbl_805FB658);
+    u8* m = UIRenderModule_TopColor((u8*)lbl_805FB658);
     if (m != NULL) {
         *(f32*)(o + 0x270) = *(f32*)(o + 0x80) * *(f32*)(m + 0x0);
         *(f32*)(o + 0x274) = *(f32*)(o + 0x84) * *(f32*)(m + 0x4);

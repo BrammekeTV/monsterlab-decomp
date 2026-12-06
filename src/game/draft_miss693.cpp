@@ -23,7 +23,7 @@ s32   fn_80109A0C(s32 id);
 u8*    fn_8019552C(u8* a3, s32 a4);          // 0x8019552C; asm dereferences the result as a pointer
 u32   fn_801F38F8(u8* a3);
 s32   fn_801A3798(u8* p, f32 dt);
-s32   fn_8019B6CC(u8* p, f32 dt);
+s32   UIElement_Update(u8* p, f32 dt);
 void  fn_8019C348(u8* p);
 void  fn_8019CBEC(u8* p);
 s32   fn_801A9174(u8* p, f32* pos, f32* out);
@@ -403,7 +403,7 @@ s32 fn_801A89A4(u8* arg0, f32 farg0) {
     if (*(u8**)(arg0 + 0x178) == NULL && ((*(s32*)(arg0 + 0x64) >> 1) & 1) == 0) {
         return 0;
     }
-    fn_8019B6CC(arg0, farg0);
+    UIElement_Update(arg0, farg0);
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         vt = *(u8**)(arg0 + 0x138);
         ((void (*)(u8*, s32))*(void**)(vt + 0x30))(arg0, 0x10);
