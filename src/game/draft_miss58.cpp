@@ -10,7 +10,7 @@ void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E
 
 void  UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1C
 
-void  fn_8019CAD4(void* widget, u8* obj);                           // 0x8019CAD4
+void  UIElement_AttachToParent(void* widget, u8* obj);                           // 0x8019CAD4
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0 (4th arg is really the owner slot pointer)
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
@@ -157,7 +157,7 @@ s32 PuzzlePiecePlaced(void) {
     s32 aligned = PuzzlePieceAligned(piece);
     *(s32*)(g + 0x98) = -1;
     if (aligned != 0) {
-        fn_8019CAD4(*(void**)((u8*)lbl_805FAFB8 + 0xc8), *(u8**)piece);
+        UIElement_AttachToParent(*(void**)((u8*)lbl_805FAFB8 + 0xc8), *(u8**)piece);
         *(f32*)(*(u8**)piece + 0x68) = *(f32*)(piece + 0x4);
         *(f32*)(*(u8**)piece + 0x6c) = *(f32*)(piece + 0x8);
         *(f32*)(*(u8**)piece + 0x70) = *(f32*)(piece + 0xc);

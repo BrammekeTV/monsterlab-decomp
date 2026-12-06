@@ -14,12 +14,12 @@ const char* FormatHashString(u32 hash);                         // 0x801EB708 (h
 s32         UISetTexture(u8* el, s32 tex);                 // 0x801A11FC
 void        UISetProgress(void* obj, f32 t);               // 0x801A....
 ScriptValue fn_801A1208(u8* el);                           // 0x801A1208
-void        fn_801A1ABC(u8* el, u32 v);                    // 0x801A1ABC
-void        fn_801A1DC8(u8* el, void* list);               // 0x801A1DC8
-void        fn_801A23E4(u8* el);                           // 0x801A23E4
-void        fn_801A23F8(u8* el);                           // 0x801A23F8
-void        fn_801A2510(u8* el);                           // 0x801A2510
-void        fn_801A2524(u8* el);                           // 0x801A2524
+void        UIImage_SetAlphaHitTest(u8* el, u32 v);                    // 0x801A1ABC
+void        UISlideshow_SetImageList(u8* el, void* list);               // 0x801A1DC8
+void        UISlideshow_ClearPaused(u8* el);                           // 0x801A23E4
+void        UISlideshow_Rewind(u8* el);                           // 0x801A23F8
+void        UISlideshow_SetPaused(u8* el);                           // 0x801A2510
+void        UISlideshow_Unpause(u8* el);                           // 0x801A2524
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 extern const char lbl_80381868[];          // 0x80381868 (string block)
@@ -108,31 +108,31 @@ ScriptValue UIImage_GetTexture(u32 a0) {
 // 0x80191DA0
 void UIImage_SetIgnoreAlphaPixels(u32 a0, u32 /*0x06*/ a1) {
     u8* el = FindImage(a0);
-    if (el != NULL) fn_801A1ABC(el, a1);
+    if (el != NULL) UIImage_SetAlphaHitTest(el, a1);
 }
 
 // 0x80191E94
 void UISlideshow_Start(u32 a0) {
     u8* el = FindSlideshow(a0);
-    if (el != NULL) fn_801A23E4(el);
+    if (el != NULL) UISlideshow_ClearPaused(el);
 }
 
 // 0x80191F78
 void UISlideshow_Stop(u32 a0) {
     u8* el = FindSlideshow(a0);
-    if (el != NULL) fn_801A23F8(el);
+    if (el != NULL) UISlideshow_Rewind(el);
 }
 
 // 0x8019205C
 void UISlideshow_Pause(u32 a0) {
     u8* el = FindSlideshow(a0);
-    if (el != NULL) fn_801A2510(el);
+    if (el != NULL) UISlideshow_SetPaused(el);
 }
 
 // 0x80192140
 void UISlideshow_Resume(u32 a0) {
     u8* el = FindSlideshow(a0);
-    if (el != NULL) fn_801A2524(el);
+    if (el != NULL) UISlideshow_Unpause(el);
 }
 
 // 0x80192224
@@ -145,7 +145,7 @@ void UISlideshow_SetUITextureList(u32 a0, u32 a1) {
         fn_8018D370(lbl_80381868 + 0x500, a1);
         return;
     }
-    fn_801A1DC8(el, list);
+    UISlideshow_SetImageList(el, list);
 }
 
 // 0x80192358

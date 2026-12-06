@@ -37,7 +37,7 @@ void   fn_8018D370(const char* fmt, ...);                                 // 0x8
 u8*    fn_8018E808(u8* table, u32 hash);                                  // 0x8018E808
 s32    UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                                  // 0x8019BD18
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
-void   fn_8019C348(void* obj);                                            // 0x8019C348
+void   UIElement_UpdateTransform(void* obj);                                            // 0x8019C348
 s32 fn_801AB748(u8* p, f32 v);                                       // 0x801AB748
 s32    fn_801AB56C(void* h, f32 t);                                       // 0x801AB56C
 s32    fn_801AB7D4(void* h);                                              // 0x801AB7D4
@@ -488,7 +488,7 @@ s32 UIElement_Update(u8* arg0, f32 farg0) {
         (*(UIFlagFn*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x28);
     }
     if (*(u32*)(arg0 + 0x64) & 8) {
-        fn_8019C348(arg0);
+        UIElement_UpdateTransform(arg0);
         (*(UIFlagFn*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 8);
         (*(UIFlagFn*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x10);
     }
@@ -497,7 +497,7 @@ s32 UIElement_Update(u8* arg0, f32 farg0) {
 
 // 0x8019CC7C
 // Tail-calls the element's vtable +0x2C (flag set) or +0x30 (flag clear) with 0x200.
-s32 fn_8019CC7C(void* el, u32 flag) {
+s32 UIElement_SetHitTestFlag(void* el, u32 flag) {
     if (flag != 0) {
         return (*(UIFlagFn*)(*(u8**)((u8*)el + 0x138) + 0x2C))(el, 0x200);
     }

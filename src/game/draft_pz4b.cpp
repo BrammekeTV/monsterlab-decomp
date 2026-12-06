@@ -15,7 +15,7 @@ u8    SCGetAspectRatio(void);                                       // 0x8026A9D
 void  fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E74C
 u8*   fn_8018C9DC(void* sets, s32 idx);                             // 0x8018C9DC
 s32   fn_801ABD84(u8* rec, s32 key);                                // 0x801ABD84
-void  fn_8019F4C8(u8* el);                                          // 0x8019F4C8
+void  UIText_SplitPages(u8* el);                                          // 0x8019F4C8
 s32   fn_801FB254(u32 type, f32* out);                              // 0x801FB254
 s32   fn_80244950(void);                                            // 0x80244950
 void  PSMTXIdentity(f32* mtx);                                        // 0x80248050
@@ -383,7 +383,7 @@ void fn_801FB3F8(void) {
 // Word-wraps the text at +0x170 of a text element in place: for each line (split at '\n') whose
 // measured width (times the scale at +0x74) exceeds the limit at +0x160, replaces the last
 // space that fits by a newline. Returns 0.
-s32 fn_8019F5A8(u8* el) {
+s32 UIText_WordWrap(u8* el) {
     u8* cur = *(u8**)(el + 0x170);
     f32 w, h;
     while (cur != NULL && *(s8*)cur != 0) {
@@ -426,7 +426,7 @@ s32 fn_8019F5A8(u8* el) {
             w = w * scale;
         }
     }
-    fn_8019F4C8(el);
+    UIText_SplitPages(el);
     return 0;
 }
 

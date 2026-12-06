@@ -384,7 +384,7 @@ void fn_801D6E4C(u8* unused, f32* m, f32* cam) {
 // 0x8019EE40
 // Sets a UI text element to string id `id` (high bit: second table; 0xFFFFFFFF: "Not found").
 // Resets the cached string pointer state at +0x140..+0x148 when it changes, remembers id at +0x16C.
-s32 fn_8019EE40(u8* el, u32 id, s32 mode) {
+s32 UIText_SetTextId(u8* el, u32 id, s32 mode) {
     u32 cached;
     if (id == 0xFFFFFFFFu) {
         cached = 0;

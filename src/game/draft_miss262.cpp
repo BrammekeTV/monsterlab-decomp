@@ -39,7 +39,7 @@ extern "C" {
 // Copies four colours (16 floats) from arg1 into the entity at +0x1A0..+0x1DC, then fills the
 // four vertices (stride 0x18 from +0x1E8): packed colour, u/v and the screen xy copied from
 // +0x180..+0x19C. Returns 0.
-s32 fn_801A1238(u8* arg0, f32* arg1) {
+s32 UIImage_SetVertexColours(u8* arg0, f32* arg1) {
     *(f32*)(arg0 + 0x1A0) = arg1[0];
     *(f32*)(arg0 + 0x1A4) = arg1[1];
     *(f32*)(arg0 + 0x1A8) = arg1[2];

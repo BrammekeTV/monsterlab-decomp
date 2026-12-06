@@ -124,7 +124,7 @@ s32 fn_800E3040(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 }
 
 // 0x8019E838
-void fn_8019E838(u8* arg0, f32 farg0) {
+void UIText_ParseColourTags(u8* arg0, f32 farg0) {
     // Per-entry alpha for the color table at +0x178 from the progress value at +0x14C.
     s32 idx = 0;
     s32 off = 0;

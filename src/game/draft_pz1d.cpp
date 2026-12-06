@@ -21,7 +21,7 @@ void  fn_80170044(void*);                                     // 0x80170044
 void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
 s32   UIText_SubstituteText(void* el);                                  // 0x8019EB94
-s32   fn_8019F5A8(void* el);                                  // 0x8019F5A8
+s32   UIText_WordWrap(void* el);                                  // 0x8019F5A8
 void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
 u8*   fn_80196D04(void* obj, const char* name, const char* arg); // 0x80196D04
 u8*   fn_80196D0C(void* obj, const char* name, s32 flag);     // 0x80196D0C
@@ -119,8 +119,8 @@ void fn_801B6AD4(u8* arg0) {
 // 0x8019F3B4
 // Sets the line count at +0x160 and replaces every CR/LF in the text at +0x170 by a space; when
 // the flag 0x20000 at +0x64 is set, calls UIText_SubstituteText. If the count is positive it then returns
-// fn_8019F5A8(el), else 0.
-s32 fn_8019F3B4(u8* arg0, s32 arg1) {
+// UIText_WordWrap(el), else 0.
+s32 UIText_SetWrapWidth(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x160) = arg1;
     char* p = *(char**)(arg0 + 0x170);
     if (arg1 > 0) {
@@ -131,7 +131,7 @@ s32 fn_8019F3B4(u8* arg0, s32 arg1) {
             }
             if (*(u32*)(arg0 + 0x64) & 0x20000) UIText_SubstituteText(arg0);
         }
-        return fn_8019F5A8(arg0);
+        return UIText_WordWrap(arg0);
     }
     if (p == NULL || strlen(p) == 0) return 0;
     while (*p != 0) {

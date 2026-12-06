@@ -130,7 +130,7 @@ u8* fn_8006D34C(u8* arg0, s32 arg1) {
 
 // 0x8019CEDC
 // Clears the pointer and flag fields of the record at arg0 and releases the three owned sub-objects.
-s32 fn_8019CEDC(u8* arg0) {
+s32 UIText_Destroy(u8* arg0) {
     *(s32*)(arg0 + 0x15C) = 0;
     fn_8018D4CC(*(u8**)(arg0 + 0x170));
     fn_8018D4CC(*(u8**)(arg0 + 0x178));

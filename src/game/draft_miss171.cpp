@@ -9,7 +9,7 @@ typedef void (*VFnObjList)(void* self, void* list);
 extern "C" {
 void* memcpy(void* d, const void* s, size_t n);
 void StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
-void fn_8019C348(void* obj);                                       // 0x8019C348
+void UIElement_UpdateTransform(void* obj);                                       // 0x8019C348
 void fn_8018D370(const char* fmt, ...);                            // 0x8018D370
 void HudSendEvent(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (returns r3)
@@ -192,9 +192,9 @@ void fn_8017387C(f32* out, u8* arg1) {
 }
 
 // 0x8018D534
-// Callback: forwards its first argument to fn_8019C348 and returns 0.
+// Callback: forwards its first argument to UIElement_UpdateTransform and returns 0.
 s32 fn_8018D534(void* obj) {
-    fn_8019C348(obj);
+    UIElement_UpdateTransform(obj);
     return 0;
 }
 

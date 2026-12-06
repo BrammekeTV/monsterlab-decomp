@@ -18,12 +18,12 @@ u8*    fn_801483BC(s32 idx);                                                // 0
 
 s32    UIElement_Update(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
 s32    UIText_SubstituteText(void* el);                                               // 0x8019EB94
-s32    fn_8019F5A8(void* el);                                               // 0x8019F5A8
-void   fn_8019E27C(void* el);                                               // 0x8019E27C
-void   fn_8019E838(u8* el, f32 dt);                                         // 0x8019E838
+s32    UIText_WordWrap(void* el);                                               // 0x8019F5A8
+void   UIText_BuildCharColours(void* el);                                               // 0x8019E27C
+void   UIText_ParseColourTags(u8* el, f32 dt);                                         // 0x8019E838
 u8*    UIRenderModule_TopMatrix(u8* obj);                                                // 0x80196B24 (top of the transform stack)
 u8*    UIRenderModule_TopColor(void* p);                                                // 0x80196C9C (current tint record)
-s32    fn_801A1238(u8* obj, f32* colors);                                   // 0x801A1238 (4 vertex colours)
+s32    UIImage_SetVertexColours(u8* obj, f32* colors);                                   // 0x801A1238 (4 vertex colours)
 void   fn_801F76D4(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
 void*  MemAllocDefault(u32 size);                                           // 0x801D4650
 
@@ -297,7 +297,7 @@ s32 fn_800E59C0(u8* p, f32* outPos, f32* outDir, f32 dt) {
 // UIText element update: refreshes the cached string for the text id at +0x16C (calling
 // UISetText when it changed), flattens CR/LF in the text, rebuilds the 3x4 matrix at +0x17C from
 // the element matrix and the render stack top when flag 0x10 is set, then runs the layout steps.
-s32 fn_8019CF58(u8* p, f32 dt) {
+s32 UIText_Update(u8* p, f32 dt) {
     gStringTable2 = *(void**)(p + 0x13C);
     UIElement_Update(p, dt);
     if (*(u8*)(p + 0x1F0) == 0) {
@@ -322,7 +322,7 @@ s32 fn_8019CF58(u8* p, f32 dt) {
             if ((*(u32*)(p + 0x64) & 0x20000) != 0) UIText_SubstituteText(p);
         }
         UIText_SubstituteText(p);
-        fn_8019F5A8(p);
+        UIText_WordWrap(p);
     }
     if ((*(u32*)(p + 0x64) & 0x10) != 0) {
         u8* m = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
@@ -338,14 +338,14 @@ s32 fn_8019CF58(u8* p, f32 dt) {
             FlattenText(s);
             if ((*(u32*)(p + 0x64) & 0x20000) != 0) UIText_SubstituteText(p);
         }
-        fn_8019F5A8(p);
+        UIText_WordWrap(p);
     }
     if (*(u8*)(p + 0x148) == 0 || (*(u32*)(p + 0x64) & 0x20) != 0) {
-        fn_8019E27C(p);
+        UIText_BuildCharColours(p);
     }
     if ((*(u32*)(p + 0x64) & 0x10000) != 0) {
         *(f32*)(p + 0x14C) = *(f32*)(p + 0x14C) + dt;
-        fn_8019E838(p, dt);
+        UIText_ParseColourTags(p, dt);
     }
     return 0;
 }
@@ -359,9 +359,9 @@ static s32 ClampByteCh(s32 v) {
 
 // 0x801A05E4
 // UI element update: when flag 0x20 is set, tints the element colour (+0x80) by the current tint
-// record, converts it to four identical RGBA vertex colours and hands them to fn_801A1238; when
-// flag 0x10 is set, rebuilds the 3x4 matrix at +0x240 like fn_8019CF58. Returns 0.
-s32 fn_801A05E4(u8* p, f32 dt) {
+// record, converts it to four identical RGBA vertex colours and hands them to UIImage_SetVertexColours; when
+// flag 0x10 is set, rebuilds the 3x4 matrix at +0x240 like UIText_Update. Returns 0.
+s32 UIImage_Update(u8* p, f32 dt) {
     UIElement_Update(p, dt);
     if ((*(u32*)(p + 0x64) & 0x20) != 0) {
         u8* tint = UIRenderModule_TopColor(lbl_805FB658);
@@ -395,7 +395,7 @@ s32 fn_801A05E4(u8* p, f32 dt) {
             colors[i * 4 + 2] = inv * (f32)((packed >> 16) & 0xFF);
             colors[i * 4 + 3] = inv * (f32)(packed >> 24);
         }
-        fn_801A1238(p, colors);
+        UIImage_SetVertexColours(p, colors);
         (*(UIVirtFn*)(*(u8**)(p + 0x138) + 0x30))(p, 0x20);
     }
     if ((*(u32*)(p + 0x64) & 0x10) != 0) {

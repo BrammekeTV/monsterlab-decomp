@@ -4,7 +4,7 @@
 
 extern "C" {
 void fn_8018D4CC(void* p);                                      // 0x8018D4CC (free)
-s32  fn_801A3798(u8* arg0, f32 farg0);                          // 0x801A3798
+s32  UISlider_Update(u8* arg0, f32 farg0);                          // 0x801A3798
 }
 
 // Vec3 globals written by the functions below (x = 0, y = 1, z = 0).
@@ -33,16 +33,16 @@ extern "C" {
 
 // 0x801A2E60
 // Frees the pointer passed in (r3) and returns 0.
-s32 fn_801A2E60(u8* arg0) {
+s32 UIEntity_Destroy(u8* arg0) {
     fn_8018D4CC(arg0);
     return 0;
 }
 
 // 0x801A46B4
-// A method (vtable lbl_80383278 +0x10): passes its object (r3) and float (f1) through to fn_801A3798
+// A method (vtable lbl_80383278 +0x10): passes its object (r3) and float (f1) through to UISlider_Update
 // untouched, then returns 0.
 s32 fn_801A46B4(u8* self, f32 f) {
-    fn_801A3798(self, f);
+    UISlider_Update(self, f);
     return 0;
 }
 

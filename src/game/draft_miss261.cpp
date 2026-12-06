@@ -31,7 +31,7 @@ void UIModel_SetModel(u32 a0, BOOL a1) {
 
 // 0x8019E024
 // Converts the RGB triple at c[0..2] to HSV in place (H in degrees at [0], S at [1], V at [2]).
-void fn_8019E024(f32* c) {
+void ColorRgbToHsv(f32* c) {
     f32 r = c[0];
     f32 g = c[1];
     f32 b = c[2];
@@ -78,7 +78,7 @@ void fn_8019E024(f32* c) {
 
 // 0x8019E140
 // Converts the HSV triple at c[0..2] to RGB in place.
-void fn_8019E140(f32* c) {
+void ColorHsvToRgb(f32* c) {
     f32 s = c[1];
     f32 v = c[2];
     if (s == 0.0f) {

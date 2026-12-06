@@ -39,7 +39,7 @@ void   fn_801514F0(void);
 void   fn_801542DC(void);
 void   fn_80154318(void);
 
-s32    fn_801A3010(void* obj, void* data);
+s32    UIEntity_SwapEntity(void* obj, void* data);
 void   fn_801BF398(u8* list, u8* item);
 void*  fn_801D40E0(s32 n);
 void   fn_801D66C4(f32 a, f32 b);
@@ -476,7 +476,7 @@ void fn_8013DE7C(void) {
         lbl_805FB034 = 0;
         lbl_805FB038 = 0;
         if (lbl_805FB3C8 != NULL) {
-            fn_801A3010(lbl_805FB3C8, lbl_805FB3CC);
+            UIEntity_SwapEntity(lbl_805FB3C8, lbl_805FB3CC);
             (*(VSlotFn*)(*(u8**)(lbl_805FB3C8 + 0x138) + 0x2C))(lbl_805FB3C8, 0x18);
             lbl_805FB3E4 = 5;
         }
@@ -503,7 +503,7 @@ void fn_8013E0EC(void) {
         if (set != NULL) {
             lbl_805FB3C8 = (u8*)ScreenSetFindElement(set, 0x6530D136u);
             if (lbl_805FB3C8 != NULL) {
-                fn_801A3010(lbl_805FB3C8, NULL);
+                UIEntity_SwapEntity(lbl_805FB3C8, NULL);
                 (*(VSlotFn*)(*(u8**)(lbl_805FB3C8 + 0x138) + 0x30))(lbl_805FB3C8, 0x1A);
             }
             if (lbl_805FB3CC != NULL) {

@@ -119,7 +119,7 @@ void fn_801455E0(f32* out, u8* q) {
 // 0x8019CAD4
 // Attaches widget `w` as the last child of `parent` (or of the current screen set's root when
 // parent is NULL), detaching it from its old parent first, then calls vtable slot 0x2C.
-void fn_8019CAD4(u8* w, u8* parent) {
+void UIElement_AttachToParent(u8* w, u8* parent) {
     u8* oldParent = *(u8**)(w + 0x128);
     if (oldParent != NULL) UIElement_CreateBaseRefused(oldParent, w);
     if (parent == NULL) {

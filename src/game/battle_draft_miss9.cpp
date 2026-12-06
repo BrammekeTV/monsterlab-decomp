@@ -44,7 +44,7 @@ void   fn_8018D370(const char* fmt, ...);                                 // 0x8
 u8*    fn_8018E808(u8* table, u32 hash);                                  // 0x8018E808
 s32    UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                                  // 0x8019BD18
 u8*    Session_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
-void   fn_8019C348(void* obj);                                            // 0x8019C348
+void   UIElement_UpdateTransform(void* obj);                                            // 0x8019C348
 s32 Session_801AB748(u8* p, f32 v);                                       // 0x801AB748
 s32    Session_801AB56C(void* h, f32 t);                                       // 0x801AB56C
 s32    fn_801AB7D4(void* h);                                              // 0x801AB7D4

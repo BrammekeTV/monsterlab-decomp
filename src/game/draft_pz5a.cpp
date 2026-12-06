@@ -25,9 +25,9 @@ extern "C++" void fn_80154358(void);                                          //
 s32    fn_8015BA30(void* dl);                                      // 0x8015BA30
 s32    fn_8018BDE0(u8* p, s32 key);                                // 0x8018BDE0
 u8*    UIRenderModule_TopColor(u8* a3);                                        // 0x80196C9C
-void   fn_8019DB40(void* el);                                      // 0x8019DB40
-void   fn_8019E024(f32* c);                                        // 0x8019E024 (RGBA -> HSVA in place)
-void   fn_8019E140(f32* c);                                        // 0x8019E140 (HSVA -> RGBA in place)
+void   UIText_CacheCurrentPage(void* el);                                      // 0x8019DB40
+void   ColorRgbToHsv(f32* c);                                        // 0x8019E024 (RGBA -> HSVA in place)
+void   ColorHsvToRgb(f32* c);                                        // 0x8019E140 (HSVA -> RGBA in place)
 void*  fn_801B7198(void* anim, s32 a);                             // 0x801B7198
 void   fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* d, f32* e);  // 0x801B7484
 void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
@@ -104,8 +104,8 @@ s32 fn_801B8474(u8* arg0) {
 // 0x8019F4C8
 // Text element line wrap: walks the string at +0x170, counting lines in +0x1EC. A 0x0A (soft break)
 // becomes 0x0D once the current line holds the per-line limit (+0x164 / float +0x78, at least 1).
-// Then calls fn_8019DB40(el).
-void fn_8019F4C8(u8* el) {
+// Then calls UIText_CacheCurrentPage(el).
+void UIText_SplitPages(u8* el) {
     s32 col = 1;
     u8* s = *(u8**)(el + 0x170);
     *(s32*)(el + 0x1EC) = 1;
@@ -130,7 +130,7 @@ void fn_8019F4C8(u8* el) {
         }
         s += 1;
     }
-    fn_8019DB40(el);
+    UIText_CacheCurrentPage(el);
 }
 
 // Packs four 0..1 floats into 0xAABBGGRR (each *255, truncated and clamped to 0..255).
@@ -153,7 +153,7 @@ static u32 PackColor(f32 r, f32 g, f32 b, f32 a) {
 // +8 value) switch the colour: 0x1010101 resets to the base colour, 0x1010102 rotates the hue by
 // 180 degrees and brightens, any other value is a literal colour. Finally sets byte +0x148 and
 // calls the function stored at (*(el+0x138) + 0x30)(el, 0x20).
-void fn_8019E27C(u8* el) {
+void UIText_BuildCharColours(u8* el) {
     u8* cur = *(u8**)(el + 0x170);
     u32* out = *(u32**)(el + 0x178);
     u8* run = *(u8**)(el + 0x140);
@@ -187,7 +187,7 @@ void fn_8019E27C(u8* el) {
                         hsv[1] = 0.003921569f * (f32)((color >> 8) & 0xFF);
                         hsv[2] = 0.003921569f * (f32)((color >> 16) & 0xFF);
                         hsv[3] = 0.003921569f * (f32)(color >> 24);
-                        fn_8019E024(hsv);
+                        ColorRgbToHsv(hsv);
                         hsv[0] = hsv[0] + 180.0f;
                         if (hsv[0] >= 360.0f) {
                             hsv[0] = hsv[0] - 360.0f;
@@ -196,7 +196,7 @@ void fn_8019E27C(u8* el) {
                         if (hsv[2] > 1.0f) {
                             hsv[2] = 1.0f;
                         }
-                        fn_8019E140(hsv);
+                        ColorHsvToRgb(hsv);
                         color = PackColor(hsv[0], hsv[1], hsv[2], hsv[3]);
                     } else {
                         color = tag;

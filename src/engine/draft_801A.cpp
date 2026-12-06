@@ -30,12 +30,12 @@ s32    UIElement_ApplyBlendMode(void* obj);                                  // 
 u8*    UIGraphic_Create(s32 kind);                                   // 0x8019F9B8 (UI element factory)
 void*  fn_801B7198(void* anim, s32 a);                          // 0x801B7198
 void   fn_801B72A0(void* anim, s32 a);                          // 0x801B72A0
-void   fn_801A21CC(u8* o);                                      // 0x801A21CC
+void   UISlideshow_NextImage(u8* o);                                      // 0x801A21CC
 s32    UIEntity_UpdateBones(u8* o);                                      // 0x801A31BC
 u8*     fn_8019552C(u8* list, s32 index);                         // 0x8019552C
 s32    fn_8019555C(u8* list);                                    // 0x8019555C
 u8*    UIGridItem_FindGroupType(u8* element, s32 type);                       // 0x801A9EFC
-void   fn_801A1ABC(u8* element, u32 value);                      // 0x801A1ABC
+void   UIImage_SetAlphaHitTest(u8* element, u32 value);                      // 0x801A1ABC
 void   UISetText(void* element, const char* text, s32 mode);      // 0x8019EFC8
 void   UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);   // 0x8019BB1C
 void   fn_8019C9F4(u8* el, u32 hash, s32* value);                 // 0x8019C9F4
@@ -60,7 +60,7 @@ char lbl_805F94A8[8]; ORIG(0x805F94A8)
 // 0x801A0D04
 // Draws the element's model through UIRenderModule_DrawQuad with GX flag bit 3 cleared, bracketed by BP
 // register writes. Returns 0.
-s32 fn_801A0D04(u8* arg0) {
+s32 UIImage_Draw(u8* arg0) {
     lbl_805FB50C = (u8)(lbl_805FB50C & ~8);
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
@@ -142,7 +142,7 @@ void* UISlideshow_Create(void) {
 // 0x801A1DC8
 // Slideshow: sets the image list at +0x140; if it changed, restarts at image 0 with the fade
 // timer reset and shows the first image on the current child.
-void fn_801A1DC8(u8* arg0, void* arg1) {
+void UISlideshow_SetImageList(u8* arg0, void* arg1) {
     if (*(void**)(arg0 + 0x140) == arg1) {
         return;
     }
@@ -165,13 +165,13 @@ void fn_801A1DC8(u8* arg0, void* arg1) {
 // Slideshow update: advances the hold timer (next image after +0x154 seconds), runs the
 // crossfade alpha on the two children, then the base update, virtual notifications and the
 // children's own updates. Returns 0.
-s32 fn_801A1F40(u8* arg0, f32 farg0) {
+s32 UISlideshow_Update(u8* arg0, f32 farg0) {
     s32 flags = 0;
     if (*(void**)(arg0 + 0x140) != NULL && !(*(u32*)(arg0 + 0x64) & 4)) {
         f32 t = *(f32*)(arg0 + 0x15C) + farg0;
         *(f32*)(arg0 + 0x15C) = t;
         if (t >= *(f32*)(arg0 + 0x154)) {
-            fn_801A21CC(arg0);
+            UISlideshow_NextImage(arg0);
         }
         f32 fade = *(f32*)(arg0 + 0x160);
         if (fade >= 0.0f) {
@@ -229,7 +229,7 @@ s32 fn_801A1F40(u8* arg0, f32 farg0) {
 // 0x801A21CC
 // Slideshow: advances to the next image (wrapping at the list size), swaps the front/back
 // children, starts the fade timer and shows the new image on the new front child.
-void fn_801A21CC(u8* arg0) {
+void UISlideshow_NextImage(u8* arg0) {
     *(f32*)(arg0 + 0x15C) = 0.0f;
     *(f32*)(arg0 + 0x160) = *(f32*)(arg0 + 0x158);
     u8* list = *(u8**)(arg0 + 0x140);
@@ -264,7 +264,7 @@ void fn_801A21CC(u8* arg0) {
 // 0x801A23F8
 // Slideshow: restarts at image 0 (shows it on the current child, clears the other), then
 // runs the element's own slot 0x2C notification with 4.
-void fn_801A23F8(u8* arg0) {
+void UISlideshow_Rewind(u8* arg0) {
     void* list = *(void**)(arg0 + 0x140);
     *(s32*)(arg0 + 0x148) = 0;
     *(f32*)(arg0 + 0x15C) = 0.0f;
@@ -315,7 +315,7 @@ void* UIModel_Create(void) {
 // 0x801A2D10
 // UIModel pre-draw: after the base step, if the model record (+0x140 -> first word) exists,
 // copies the colour at +0x178..+0x184 into it (+0x3C..+0x48) and calls fn_801719DC on it.
-s32 fn_801A2D10(u8* arg0) {
+s32 UIModel_Draw(u8* arg0) {
     UIElement_ApplyBlendMode(arg0);
     u8** rec = *(u8***)(arg0 + 0x140);
     if (rec != NULL) {
@@ -545,7 +545,7 @@ void fn_801A67C8(u8* grid, u32 value) {
             u8* cell = UIGridCell(grid, col + row * height);
             if (cell != NULL) {
                 u8* image = UIGridItem_FindGroupType(cell, 2);
-                if (image != NULL) fn_801A1ABC(image, value);
+                if (image != NULL) UIImage_SetAlphaHitTest(image, value);
             }
         }
     }

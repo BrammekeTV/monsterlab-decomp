@@ -234,11 +234,11 @@ s32 fn_80139140(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s32 arg5) 
 // returns 0 to descend into the node's children, -7 to skip them, anything else (-6, ...) to
 // stop walking this list; post(node, ctx) runs after each visited node (not after a stop).
 // The original is the same recursion unrolled four levels deep.
-void fn_8019C174(u8* obj, s32 (*pre)(u8*, void*), s32 (*post)(u8*, void*), void* ctx) {
+void UIElement_WalkChildren(u8* obj, s32 (*pre)(u8*, void*), s32 (*post)(u8*, void*), void* ctx) {
     for (u8* node = *(u8**)(obj + 0x120); node != NULL; node = *(u8**)(node + 0x124)) {
         s32 r = pre(node, ctx);
         if (r == 0) {
-            fn_8019C174(node, pre, post, ctx);
+            UIElement_WalkChildren(node, pre, post, ctx);
         } else if (r != -7) {
             return;
         }

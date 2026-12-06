@@ -20,8 +20,8 @@ void   fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (d
 void   fn_8018D370(const char* fmt, ...);                       // 0x8018D370 (debug log)
 u8*     fn_8019552C(u8* list, s32 index);                        // 0x8019552C (returns slot address)
 s32    fn_8019555C(u8* list);                                   // 0x8019555C (element count)
-void   fn_8019E27C(void* el);                                   // 0x8019E27C
-void   fn_801A1B2C(u8* node);                                   // 0x801A1B2C
+void   UIText_BuildCharColours(void* el);                                   // 0x8019E27C
+void   UISlideshow_FixupVtables(u8* node);                                   // 0x801A1B2C
 void*  fn_801B7198(void* anim, s32 a);                          // 0x801B7198
 u8*    fn_801C6BCC(u8* key);                                    // 0x801C6BCC
 s32    fn_801C71EC(u8* key);                                    // 0x801C71EC
@@ -261,7 +261,7 @@ s32 UIText_SubstituteText(u8* el) {
         dst[cap2] = 0;
     } while (again != 0);
 
-    if (changed != 0) fn_8019E27C(el);
+    if (changed != 0) UIText_BuildCharColours(el);
     MemFreeSmall(tmp);
     return changed;
 }
@@ -576,7 +576,7 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         case 1: *(u8**)(node + 0x138) = lbl_803830B4; break;
         case 2: *(u8**)(node + 0x138) = lbl_80382F1C; break;
         case 3: *(u8**)(node + 0x138) = lbl_803836EC; break;
-        case 4: fn_801A1B2C(node); break;
+        case 4: UISlideshow_FixupVtables(node); break;
         default: fn_8018D370("UIScreenSet - Fixup unknown UIGraphic type ...\n"); break;
         }
         break;
@@ -628,7 +628,7 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
 // 0x8019C71C
 // Composes two 3x4 matrices (rows of 3 floats + translation row): this = other * this.
 // Layout: floats 0..8 rotation rows, 9..11 translation.
-void fn_8019C71C(u8* arg0, u8* arg1) {
+void Mtx34Concat(u8* arg0, u8* arg1) {
     f32 a0 = *(f32*)(arg0 + 0x00), a1 = *(f32*)(arg0 + 0x04), a2 = *(f32*)(arg0 + 0x08);
     f32 a3 = *(f32*)(arg0 + 0x0C), a4 = *(f32*)(arg0 + 0x10), a5 = *(f32*)(arg0 + 0x14);
     f32 a6 = *(f32*)(arg0 + 0x18), a7 = *(f32*)(arg0 + 0x1C), a8 = *(f32*)(arg0 + 0x20);

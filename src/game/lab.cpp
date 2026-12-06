@@ -217,7 +217,7 @@ u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
 
 void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
 
-s32   fn_801A3010(void* obj, void* data);                   // 0x801A3010
+s32   UIEntity_SwapEntity(void* obj, void* data);                   // 0x801A3010
 
 void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
 
@@ -2015,7 +2015,7 @@ void Troublescope_Update(void) {
             }
             u8* obj = *(u8**)(lbl_805FAF80 + 8);
             if (obj != NULL) {
-                fn_801A3010(obj, *(u8**)(lbl_805FAF80 + 0xC));
+                UIEntity_SwapEntity(obj, *(u8**)(lbl_805FAF80 + 0xC));
                 obj = *(u8**)(lbl_805FAF80 + 8);
                 (*(UIElemNotifyFn*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x1A);
             }
@@ -2120,7 +2120,7 @@ void fn_8001F6A4(u8* arg0) {
             }
             sub = *(u8**)(arg0 + 0x8);
             if (sub != NULL) {
-                fn_801A3010(sub, *(void**)(arg0 + 0xC));
+                UIEntity_SwapEntity(sub, *(void**)(arg0 + 0xC));
                 sub = *(u8**)(arg0 + 0x8);
                 ((void (*)(void*, s32))(*(void**)(*(u8**)(sub + 0x138) + 0x2C)))(sub, 0x1A);
             }
@@ -7505,7 +7505,7 @@ void fn_80117430(u8* self) {
         if (ok != 0) {
             u8* ui = *(u8**)(self + 0x24);
             if (ui != NULL) {
-                fn_801A3010(ui, NULL);
+                UIEntity_SwapEntity(ui, NULL);
                 ui = *(u8**)(self + 0x24);
                 (*(VCall213*)(*(u8**)(ui + 0x138) + 0x30))(ui, 0x1A);
             }
@@ -7551,7 +7551,7 @@ void fn_80117430(u8* self) {
     if (*(s32*)(self + 0x38) == 0) {
         u8* ui = *(u8**)(self + 0x24);
         if (ui != NULL) {
-            fn_801A3010(ui, *(u8**)(self + 0x28));
+            UIEntity_SwapEntity(ui, *(u8**)(self + 0x28));
             ui = *(u8**)(self + 0x24);
             (*(VCall213*)(*(u8**)(ui + 0x138) + 0x2C))(ui, 0x18);
             *(s32*)(self + 0x50) = 3;
@@ -7601,7 +7601,7 @@ void fn_80117844(u8* self) {
             }
             u8* el = *(u8**)(self + 0x24);
             if (el != NULL) {
-                fn_801A3010(el, NULL);
+                UIEntity_SwapEntity(el, NULL);
                 el = *(u8**)(self + 0x24);
                 (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 0x1A);
             }

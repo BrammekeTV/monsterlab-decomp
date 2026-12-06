@@ -149,7 +149,7 @@ void fn_8019CA2C(u8* p, u32 key) {
 // 0x8019DC10
 // Returns 1 when the counter at +0x1E8 has reached (+0x1EC - 1) and the float at
 // +0x14C is >= lbl_805FF95C, else 0.
-u32 fn_8019DC10(u8* p) {
+u32 UIText_IsLastPageShown(u8* p) {
     u32 result = 0;
     if ((u32)*(s32*)(p + 0x1E8) >= (u32)(*(s32*)(p + 0x1EC) - 1)) {
         if (*(f32*)(p + 0x14C) >= lbl_805FF95C) {
@@ -175,7 +175,7 @@ void fn_8019EA7C(u8* p) {
 // Counts the output width of a format-like string: plain chars count 1, each '$'
 // token counts 0x30 (0x80 when it is "userString") plus the length of the name
 // that follows, using the character class table at lbl_803B4DD0 +0x38.
-s32 fn_8019EAA4(char* text) {
+s32 UITextMeasureFormatLength(char* text) {
     s32 count = 0;
     u8* table = *(u8**)(lbl_803B4DD0 + 0x38);
     char* p = text;
@@ -204,7 +204,7 @@ s32 fn_8019EAA4(char* text) {
 
 // 0x8019F340
 // Formats value with digits decimal places and sets it as the text of element p.
-void fn_8019F340(u8* p, s32 digits, f32 value) {
+void UIText_SetFloat(u8* p, s32 digits, f32 value) {
     char fmtBuf[0x20];
     char textBuf[0x20];
 

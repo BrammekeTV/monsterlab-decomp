@@ -378,7 +378,7 @@ extern "C" {
 // 0x801A17B4
 // Hit-test: maps (farg0, farg1) through the 2x3 matrix at +0xC0..+0xEC to image UV in [0,1),
 // converts to a pixel and, when flag 0x20000 is set, asks the image whether that pixel is opaque.
-s32 fn_801A17B4(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
+s32 UIImage_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     if (arg1 == 0 && !(*(u32*)(arg0 + 0x64) & 1)) return 0;
     f32 u = *(f32*)(arg0 + 0xE4) + ((*(f32*)(arg0 + 0xD8) * 0.0f) + ((*(f32*)(arg0 + 0xC0) * farg0) + (*(f32*)(arg0 + 0xCC) * farg1)));
     f32 v = *(f32*)(arg0 + 0xE8) + ((*(f32*)(arg0 + 0xDC) * 0.0f) + ((*(f32*)(arg0 + 0xC4) * farg0) + (*(f32*)(arg0 + 0xD0) * farg1)));

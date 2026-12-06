@@ -91,7 +91,7 @@ extern "C" {
 // UISlider input: polls pad directions and nudges the slider value (+0x140, 0..1 between the
 // min/max at +0x14C/+0x150) by the step at +0x154, then plays the matching arrow animations.
 // Only active when flag 0x40000 is set; the +0x98 test restricts it to one axis.
-s32 fn_801A3A28(u8* arg0) {
+s32 UISlider_HandleInput(u8* arg0) {
     s32 var_r31 = 0;
     s32 var_r30 = 0;
     s32 var_r29 = 0;

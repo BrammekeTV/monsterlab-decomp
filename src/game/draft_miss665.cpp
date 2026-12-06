@@ -27,7 +27,7 @@ extern "C" {
 // UI element update: multiplies the 4-float colour at +0x80 by the current tint into +0x178 (copies it
 // when there is no tint), then concatenates the 3x4 matrix at +0xF0 with the top of the transform stack
 // into +0x148 and pushes both results to the child record behind +0x140.
-s32 fn_801A2764(u8* obj, f32 dt) {
+s32 UIModel_Update(u8* obj, f32 dt) {
     typedef void (*Fn)(u8*, s32);
     UIElement_Update(obj, dt);
     u8* tint = UIRenderModule_TopColor(lbl_805FB658);

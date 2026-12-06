@@ -20,7 +20,7 @@ void*   ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 u8*     fn_80198E20(u8* set);                                   // 0x80198E20 (leaf declares s32; returns a pointer)
 void    UIWidgetWalkTree(void* obj, void* cb, void* arg);            // 0x8019BFF8
 s32 UIElement_PickCallback(u8* self, u8** best);                                      // 0x80199828 (callback; signature unknown)
-s32 fn_8019CCAC(u8* self);                                      // 0x8019CCAC
+s32 UIElement_IsPickable(u8* self);                                      // 0x8019CCAC
 void    UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 s32     fn_8019555C(u8* list);                                  // 0x8019555C (leaf)
 u8*      fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf)
@@ -51,7 +51,7 @@ void UIScreen_StartTransition(u8* arg0) {
     UIWidgetWalkTree(arg0, (void*)UIElement_PickCallback, (u8*)gScreenSets + 0x70);
     if (*(s32*)((u8*)gScreenSets + 0x70) == 0) return;
 
-    if (fn_8019CCAC(*(u8**)((u8*)gScreenSets + 0x70)) == 0) {
+    if (UIElement_IsPickable(*(u8**)((u8*)gScreenSets + 0x70)) == 0) {
         s32 pending = *(s32*)(*(u8**)((u8*)gScreenSets + 0x70) + 0xBC);
         if (pending == 0) return;
         u8* cur = fn_80198E20((u8*)ScreenSetsCurrent(gScreenSets));

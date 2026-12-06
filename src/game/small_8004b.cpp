@@ -31,7 +31,7 @@ void  fn_8000B8FC(u8* p, s32 a2);                               // 0x8000B8FC
 void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 void* CombatHudState_Init(void* p);                                     // 0x80044CDC
-s32 fn_8019CC7C(void* el, u32 flag);                            // 0x8019CC7C
+s32 UIElement_SetHitTestFlag(void* el, u32 flag);                            // 0x8019CC7C
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void  ExplorationHudSetFighter(void* set, void* fighter, int a); // 0x80045138
@@ -224,7 +224,7 @@ void BattleHudLimbLost(s32 limb) {
     if (set == NULL) return;
     if (*(u32*)set != HUD_COMBAT_SCREEN) return;
     void* el = ScreenSetFindElement(set, lbl_803589D8[limb]);
-    if (el != NULL) fn_8019CC7C(el, 0);
+    if (el != NULL) UIElement_SetHitTestFlag(el, 0);
 }
 
 // 0x80049494

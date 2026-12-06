@@ -29,7 +29,7 @@ void ScrubChallenge_AdvanceImage(u8* p);                                        
 
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                  // 0x8019BBA4
-void fn_801A1ABC(u8* el, u32 v);                                // 0x801A1ABC
+void UIImage_SetAlphaHitTest(u8* el, u32 v);                                // 0x801A1ABC
 void fn_801A8654(u8* obj, s32 a1);                              // 0x801A8654
 void fn_801A8E80(u8* obj, s32 flag);                            // 0x801A8E80
 u8* fn_801B3308(void);                                          // 0x801B3308
@@ -418,7 +418,7 @@ void ScrubChallenge_Update(u8* arg0, f32 farg0) {
             (*(VFn2*)(*(u8**)(fx + 0x138) + 0x2C))(fx, 0x1A);
         }
         if (*(u8**)(arg0 + 0x154) != NULL) {
-            fn_801A1ABC(*(u8**)(arg0 + 0x980), 0);
+            UIImage_SetAlphaHitTest(*(u8**)(arg0 + 0x980), 0);
             u8* hit = *(u8**)(arg0 + 0x980);
             u8* target = *(u8**)(arg0 + 0x158);
             if ((*(VFnHit*)(*(u8**)(hit + 0x138) + 0x38))(hit, 0, *(f32*)(target + 0x68),
@@ -428,7 +428,7 @@ void ScrubChallenge_Update(u8* arg0, f32 farg0) {
             } else {
                 fn_801A8654(*(u8**)(arg0 + 0x154), 0);
             }
-            fn_801A1ABC(*(u8**)(arg0 + 0x980), 1);
+            UIImage_SetAlphaHitTest(*(u8**)(arg0 + 0x980), 1);
             u8* hand = *(u8**)(arg0 + 0x154);
             (*(VFn2*)(*(u8**)(hand + 0x138) + 0x2C))(hand, 0x18);
         }

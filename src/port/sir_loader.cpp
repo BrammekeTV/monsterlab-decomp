@@ -750,10 +750,10 @@ static SirError PtrArrayPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 // UI root (gScreenSets). The words at +0x00 (1) and +0x04-+0x0C (pointers to the objects of slots
 // 0xDB8, 0xDB4 and 0xDBC) have no reader in the code and are left as they are.
 static const SirField kUiRootFields[] = {
-    { 0x10, SIR_U32, 1 },     // code: fn_801A0200 and fn_801A270C read a pointer here; the file has the fill word
+    { 0x10, SIR_U32, 1 },     // code: UIImage_LoadAsset and UIModel_LoadAsset read a pointer here; the file has the fill word
     { 0x14, SIR_PTR, UI_ROOT_FONTS },   // code: ScreenSetsInit, fn_8018C9DC (font n is root[0x14 + (n - 1) * 4])
     { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and fn_801A9174 read (+0x20..+0x68)
-    { 0x6C, SIR_U32, 5 },     // code: fn_8019CF58 (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
+    { 0x6C, SIR_U32, 5 },     // code: UIText_Update (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
     // 0x80: u8 (ScreenSetsActivate, fn_8018CA38)
     { 0x84, SIR_U32, 4 },     // code: ScreenSetsCurrent (+0x84), fn_8018CF1C (+0x84..+0x90), UiInit clears them
     // 0x94: u8 (UIScreen_Update)
@@ -2509,7 +2509,7 @@ static const SirField kUiTreeNodeFields[] = {
 #define UI_DEPTH_MAX   256
 
 // The part every widget has, up to the vtable slot at +0x138 that the game fills in. The bytes at
-// +0xB8 / +0xB9 (a cell of the grid, fn_8019CBEC) need no conversion. No reader yet, left alone:
+// +0xB8 / +0xB9 (a cell of the grid, UIElement_UpdateFlagged) need no conversion. No reader yet, left alone:
 // the words at +0xAC and +0xB4 (UIElement_InitBase sets them like the action words), +0x12C, +0x134.
 static const SirField kUiWidgetFields[] = {
     { 0x000, SIR_U32, 1 },    // code: type, the hash of its name (fn_80199534, fn_80198C78)
@@ -2520,12 +2520,12 @@ static const SirField kUiWidgetFields[] = {
     { 0x058, SIR_U32, 1 },    // code: handed to fn_8019645C before the widget draws (UIElement_ApplyBlendMode)
     { 0x05C, SIR_F32, 1 },    // code: draw order (UIElement_CompareDepth)
     { 0x060, SIR_U32, 2 },    // code: kind (UIScreen_FixupNode), flags (UIElement_Update)
-    { 0x068, SIR_F32, 16 },   // code: position, scale (fn_8019C348), colour (fn_801A05E4), rotation, pivot (fn_8019C348)
+    { 0x068, SIR_F32, 16 },   // code: position, scale (UIElement_UpdateTransform), colour (UIImage_Update), rotation, pivot (UIElement_UpdateTransform)
     { 0x0A8, SIR_U32, 1 },    // code: action word (UIElement_PushActionCallback)
     { 0x0B0, SIR_U32, 1 },    // code: action word (UIElement_Update)
-    { 0x0BC, SIR_PTR, 1 },    // code: activation grid (fn_8019CBEC)
-    { 0x0C0, SIR_F32, 24 },   // code: two 3x4 matrices (fn_8019C348 reads the parent's +0xC0, fn_8019DC58 +0xF0)
-    { 0x120, SIR_PTR, 3 },    // code: first child, next sibling (UIWidgetWalkTree), parent (fn_8019C348)
+    { 0x0BC, SIR_PTR, 1 },    // code: activation grid (UIElement_UpdateFlagged)
+    { 0x0C0, SIR_F32, 24 },   // code: two 3x4 matrices (UIElement_UpdateTransform reads the parent's +0xC0, UIText_UpdateMatrix +0xF0)
+    { 0x120, SIR_PTR, 3 },    // code: first child, next sibling (UIWidgetWalkTree), parent (UIElement_UpdateTransform)
     { 0x130, SIR_PTR, 1 },    // code: a widget drawn before this one (ScreenSet_Draw)
 };
 // A node of the three event lists: next, event, and an action word, animation hash or sound hash
@@ -2567,26 +2567,26 @@ static const SirField kUiScreenFields[] = {
 #define UI_SCREEN_SIZE 0x14
 enum { UI_LIST_PLAIN, UI_LIST_FIXUP, UI_LIST_LISTS, UI_LIST_WIDGETS };
 // What a picture (kind 2, sub-kind 0, vtable lbl_80382E2C) has from +0x140 on that is read before
-// the game writes it: +0x140 a pointer to the word that holds its texture (fn_801A0D04,
-// fn_801A1208), +0x144 a texture set by a script, which wins (fn_801A0D04), +0x148 its size
-// (fn_801A0DF0, fn_801A0DF8) and +0x180 the texture coordinates of its four corners
-// (fn_801A1238). The corner colours (+0x1A0), the quad (+0x1E0), the matrix (+0x240) and the
-// tinted colour (+0x270) are written first (fn_801A1238, fn_801A05E4).
+// the game writes it: +0x140 a pointer to the word that holds its texture (UIImage_Draw,
+// fn_801A1208), +0x144 a texture set by a script, which wins (UIImage_Draw), +0x148 its size
+// (UIImage_GetWidth, UIImage_GetScaledWidth) and +0x180 the texture coordinates of its four corners
+// (UIImage_SetVertexColours). The corner colours (+0x1A0), the quad (+0x1E0), the matrix (+0x240) and the
+// tinted colour (+0x270) are written first (UIImage_SetVertexColours, UIImage_Update).
 static const SirField kUiGraphicFields[] = {
     { 0x00, SIR_PTR, 2 }, { 0x08, SIR_F32, 2 }, { 0x40, SIR_F32, 8 },
 };
 #define UI_GRAPHIC_AT   0x140
 #define UI_GRAPHIC_SIZE 0x60
 // What a text (kind 1, vtable lbl_80382DA4) has from +0x13C on, offsets from +0x13C:
-//   +0x13C string table (fn_8019CF58), +0x140 markers of the text (fn_8019EB94), +0x144 the
-//   current one (fn_8019E838); +0x148 a byte; +0x14C a time (fn_8019E838);
-//   +0x150 length (fn_8019EB94), +0x154 / +0x158 (fn_8019D5E8), +0x15C / +0x160 (fn_8019F5A8),
-//   +0x164, +0x168 capacity (UISetText), +0x16C text id (fn_8019CF58);
+//   +0x13C string table (UIText_Update), +0x140 markers of the text (fn_8019EB94), +0x144 the
+//   current one (UIText_ParseColourTags); +0x148 a byte; +0x14C a time (UIText_ParseColourTags);
+//   +0x150 length (fn_8019EB94), +0x154 / +0x158 (UIText_Draw), +0x15C / +0x160 (UIText_WordWrap),
+//   +0x164, +0x168 capacity (UISetText), +0x16C text id (UIText_Update);
 //   +0x170 the text, +0x174 the string it was set from (UISetText, fn_8019EB94), +0x178 a word
-//   per character (fn_8019E27C; all bits set in the file, so the words themselves are left);
-//   +0x1B0, +0x1B4, +0x1D4 floats (fn_8019F810); +0x1E0 a second buffer (fn_8019D5E8),
-//   +0x1E4, +0x1E8, +0x1EC words (fn_8019D5E8, UISetText). +0x1F0 is a byte.
-// The matrix at +0x17C is written before it is read (fn_8019CF58).
+//   per character (UIText_BuildCharColours; all bits set in the file, so the words themselves are left);
+//   +0x1B0, +0x1B4, +0x1D4 floats (UIText_HitTest); +0x1E0 a second buffer (UIText_Draw),
+//   +0x1E4, +0x1E8, +0x1EC words (UIText_Draw, UISetText). +0x1F0 is a byte.
+// The matrix at +0x17C is written before it is read (UIText_Update).
 static const SirField kUiTextFields[] = {
     { 0x00, SIR_PTR, 3 }, { 0x10, SIR_F32, 1 }, { 0x14, SIR_U32, 8 }, { 0x34, SIR_PTR, 3 },
     { 0x74, SIR_F32, 2 }, { 0x98, SIR_F32, 1 }, { 0xA4, SIR_PTR, 1 }, { 0xA8, SIR_U32, 3 },
@@ -2670,14 +2670,14 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         // The word the picture's +0x140 points at: its texture, shared by the pictures that show it.
         if (LevelSpan(Be32(image + o + 0x140), 4, imageSize, &t) && !PlanHas(plan, t, REGION_PTR_ARRAY) &&
             !PlanAdd(plan, t, 4, REGION_PTR_ARRAY)) return SIR_ERR_SCREENS;
-        // The texture records behind it (fn_801A0D04 draws with the one at +0x144, or with the one in the word at +0x140;
+        // The texture records behind it (UIImage_Draw draws with the one at +0x144, or with the one in the word at +0x140;
         // UIRenderModule_DrawQuad reads the header). A word that holds no texture record is left alone.
         if (LevelSpan(Be32(image + o + 0x140), 4, imageSize, &t)) (void)MaterialTexturePlan(plan, image, imageSize, Be32(image + t));
         (void)MaterialTexturePlan(plan, image, imageSize, Be32(image + o + 0x144));
     }
     // A model (kind 2, sub-kind 2; vtable lbl_80382F1C): +0x140 points at the word of a model asset of the set
     // (UIAssetMgr_GetModel: the asset's +0xCC) that holds the model, a scene item with its matrix, mesh and materials.
-    // fn_801A2764 gives the item the widget's colour (+0x3C) and matrix, fn_801A2D10 draws it (fn_801719DC).
+    // UIModel_Update gives the item the widget's colour (+0x3C) and matrix, UIModel_Draw draws it (fn_801719DC).
     // The widget's own matrix (+0x148) and colour (+0x178) are written before they are read.
     if (Be32(image + o + 0x60) == 2 && (u64)o + 0x144 <= imageSize && Be32(image + o + 0x13C) == 2) {
         u32 t, item;
@@ -2700,10 +2700,10 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
 }
 
 // A slideshow (kind 2, sub-kind 4; vtable lbl_80382EA0, its name "UISlideshow"): +0x140 a holder
-// {+0x00 a hash, +0x04 a list of texture pointers} (fn_801A21CC hands the element at the index
+// {+0x00 a hash, +0x04 a list of texture pointers} (UISlideshow_NextImage hands the element at the index
 // +0x148 to UISetTexture of the widget at +0x164, fn_8019AC00 reads the list), +0x148 / +0x14C /
-// +0x150 indices and a flag, +0x154..+0x160 floats (fn_801A1F40, fn_801A21CC; +0x15C and +0x160
-// are written first), and the two picture widgets at +0x164 and +0x168 (fn_801A2330).
+// +0x150 indices and a flag, +0x154..+0x160 floats (UISlideshow_Update, UISlideshow_NextImage; +0x15C and +0x160
+// are written first), and the two picture widgets at +0x164 and +0x168 (UISlideshow_CollectChildren).
 static SirError UiSlideshowPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 o) {
     u32 h, l, d;
     SirError e;
@@ -2790,7 +2790,7 @@ static SirError UiWidgetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
     // The children, once per widget.
     if (PlanHas(plan, o, REGION_RUNTIME)) return SIR_OK;                        // an empty marker at the widget
     if (!PlanAdd(plan, o, 0, REGION_RUNTIME)) return SIR_ERR_SCREENS;
-    // A kind 2, sub-kind 4 widget: two widgets at +0x164 and +0x168, whose vtables fn_801A1B2C installs
+    // A kind 2, sub-kind 4 widget: two widgets at +0x164 and +0x168, whose vtables UISlideshow_FixupVtables installs
     // (UIScreen_FixupNode installs this one's, by the sub-kind at +0x13C).
     if (Be32(image + o + 0x60) == 2 && Be32(image + o + 0x13C) == 4 && (u64)o + 0x16C <= imageSize) {
         if (!PlanAdd(plan, o + 0x164, 8, REGION_PTR_ARRAY)) return SIR_ERR_SCREENS;

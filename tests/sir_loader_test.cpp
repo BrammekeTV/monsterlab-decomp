@@ -2741,11 +2741,11 @@ static void LevelSelfTest(void) {
         CHECK(*(const u8**)(root + 0x10) == NULL && root[8] == 0x7F && *(const u32*)(sh + NODE_B) == 0x10);
         const u8* child = *(const u8**)(sh + WIDGET + 0x120);
         CHECK(child == sh + CHILD && *(const u32*)child == 7 && *(const u8**)(child + 0x124) == sh + PIC);
-        // The picture, as fn_801A0D04 / fn_801A1208 read its texture and fn_801A1238 its corners;
+        // The picture, as UIImage_Draw / fn_801A1208 read its texture and UIImage_SetVertexColours its corners;
         // +0x150 has no reader and stays as it is.
         const u8* pic = sh + PIC;
         CHECK(*(const u32*)(pic + 0x60) == 2 && *(const u32*)(pic + 0x13C) == 0 && *(const u8**)(pic + 0x124) == sh + TEXT);
-        // The text, as fn_8019CF58 and UISetText read it; its matrix at +0x17C is written first and stays.
+        // The text, as UIText_Update and UISetText read it; its matrix at +0x17C is written first and stays.
         const u8* text = sh + TEXT;
         CHECK(*(const u32*)(text + 0x60) == 1 && text[0x148] == 1 && *(const f32*)(text + 0x14C) > 4.33f && *(const f32*)(text + 0x14C) < 4.34f);
         CHECK(*(const s32*)(text + 0x150) == 0x8F && *(const s32*)(text + 0x168) == 0x97 && *(const s32*)(text + 0x16C) == 0x1029);
@@ -2754,7 +2754,7 @@ static void LevelSelfTest(void) {
         CHECK(*(const u8**)(pic + 0x140) == sh + TEXW && **(const u8***)(pic + 0x140) == sh + NAMED && *(const u8**)(pic + 0x144) == NULL);
         CHECK(*(const f32*)(pic + 0x148) == 640.0f && *(const f32*)(pic + 0x14C) == 480.0f && pic[0x150] == 0x3F && pic[0x153] == 0x00);
         CHECK(*(const f32*)(pic + 0x180) == 0.0f && *(const f32*)(pic + 0x188) == 1.0f && *(const f32*)(pic + 0x19C) == 1.0f);
-        // The part every widget has: UIElement_RestoreDefaults copies the start values, fn_8019C348 reads scale and
+        // The part every widget has: UIElement_RestoreDefaults copies the start values, UIElement_UpdateTransform reads scale and
         // parent, fn_8019BD18 walks the event lists; +0xAC has no reader and stays as it is.
         CHECK(*(const u32*)(sh + WIDGET) == 0x11223344 && *(const f32*)(sh + WIDGET + 0x148) > 0.0166f && *(const f32*)(sh + WIDGET + 0x148) < 0.0168f);
         CHECK(*(const f32*)(child + 0x20) == 640.0f && *(const f32*)(child + 0x74) == 640.0f && *(const u32*)(child + 0x54) == 0x20003);

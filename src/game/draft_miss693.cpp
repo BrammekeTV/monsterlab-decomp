@@ -21,10 +21,10 @@ void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);   
 
 u8*    fn_8019552C(u8* a3, s32 a4);          // 0x8019552C; asm dereferences the result as a pointer
 u32   fn_801F38F8(u8* a3);
-s32   fn_801A3798(u8* p, f32 dt);
+s32   UISlider_Update(u8* p, f32 dt);
 s32   UIElement_Update(u8* p, f32 dt);
-void  fn_8019C348(u8* p);
-void  fn_8019CBEC(u8* p);
+void  UIElement_UpdateTransform(u8* p);
+void  UIElement_UpdateFlagged(u8* p);
 s32   fn_801A9174(u8* p, f32* pos, f32* out);
 void  fn_801CA624(u8* e, f32* v);
 void  fn_801B72A0(void* out, u8* a1);
@@ -201,7 +201,7 @@ s32 fn_801A4558(u8* arg0, f32 farg0) {
     f32 v;
     u8* r3;
 
-    fn_801A3798(arg0, farg0);
+    UISlider_Update(arg0, farg0);
     cur = *(f32*)(arg0 + 0x144);
     target = *(f32*)(arg0 + 0x140);
     if (cur == target) {
@@ -244,7 +244,7 @@ s32 fn_801A4558(u8* arg0, f32 farg0) {
             u = u - v;
             *(f32*)(r3 + 0x6C) = u;
         }
-        fn_8019C348(r3);
+        UIElement_UpdateTransform(r3);
     }
     {
         u8* vt = *(u8**)(arg0 + 0x138);
@@ -296,7 +296,7 @@ void fn_801A8318(u8* arg0) {
     if (var30 != NULL) {
         *(u8*)(arg0 + 0x16C) = 1;
     }
-    fn_8019CBEC(arg0);
+    UIElement_UpdateFlagged(arg0);
 }
 
 // 0x801A89A4

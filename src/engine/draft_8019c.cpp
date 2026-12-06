@@ -11,12 +11,12 @@ void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug 
 void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 void        UISetNumber(void* el, s32 n);                  // 0x8019EF..
-u32         fn_8019DC10(void* el);                         // 0x8019DC10
-void        fn_8019DC58(void* el);                         // 0x8019DC58
-void        fn_8019F340(void* el, s32 a, f32 v);           // 0x8019F340
-s32 fn_8019F3B4(u8* arg0, s32 arg1);                  // 0x8019F3B4
-s32         fn_801A3010(void* obj, void* data);            // 0x801A3010
-s32         fn_801A30C0(void* el, u32 bone);               // 0x801A30C0
+u32         UIText_IsLastPageShown(void* el);                         // 0x8019DC10
+void        UIText_UpdateMatrix(void* el);                         // 0x8019DC58
+void        UIText_SetFloat(void* el, s32 a, f32 v);           // 0x8019F340
+s32 UIText_SetWrapWidth(u8* arg0, s32 arg1);                  // 0x8019F3B4
+s32         UIEntity_SwapEntity(void* obj, void* data);            // 0x801A3010
+s32         UIEntity_SetBone(void* el, u32 bone);               // 0x801A30C0
 void        fn_801A8654(u8* obj, s32 a1);                  // 0x801A8654
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
@@ -64,7 +64,7 @@ void UIText_SetString_Float(u32 a0, f32 a1, BOOL a2) {
         fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return;
     }
-    fn_8019F340(el, a2, a1);
+    UIText_SetFloat(el, a2, a1);
 }
 
 // 0x80191370
@@ -99,7 +99,7 @@ u32 /*0x06*/ UIText_IsOnLastPage(u32 a0) {
         fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return 1;
     }
-    return fn_8019DC10(el);
+    return UIText_IsLastPageShown(el);
 }
 
 // 0x8019162C
@@ -111,7 +111,7 @@ void UIText_SetWrapLength(u32 a0, s32 a1) {
         fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return;
     }
-    fn_8019F3B4(el, a1);
+    UIText_SetWrapWidth(el, a1);
 }
 
 // 0x801916F8
@@ -124,7 +124,7 @@ f32 UIText_GetRightXPos(u32 a0) {
         fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return lbl_805FF8A0;
     }
-    fn_8019DC58(el);
+    UIText_UpdateMatrix(el);
     f32 x = *(f32*)(el + 0x1D4);
     f32 y = *(f32*)(el + 0x1D8);
     f32 z = *(f32*)(el + 0x1DC);
@@ -146,7 +146,7 @@ void UIEntity_SetEntity(u32 a0, BOOL a1) {
         fn_8018D370(lbl_80381868 + 0x400, FormatHashString(a0));
         return;
     }
-    fn_801A3010(el, (void*)(uintptr_t)a1);
+    UIEntity_SwapEntity(el, (void*)(uintptr_t)a1);
 }
 
 // 0x80191968
@@ -162,7 +162,7 @@ void UIEntity_SetOffsetBone(u32 a0, u32 a1) {
         fn_8018D370(lbl_80381868 + 0x400, FormatHashString(a0));
         return;
     }
-    fn_801A30C0(el, a1);
+    UIEntity_SetBone(el, a1);
 }
 
 // 0x80191A6C

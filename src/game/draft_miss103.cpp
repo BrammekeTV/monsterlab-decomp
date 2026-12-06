@@ -65,9 +65,9 @@ void fn_8016F778(Scalar* out, const Vec3* v);
 void fn_8016F848(Vec3* out, const Scalar* s);
 void fn_800676D4(Vec3* out, const Scalar* s);
 s32 fn_800677A0(const f32* v);
-void fn_8019C6DC(u8* mtx, const Vec3* v);
+void Mtx33ScaleRows(u8* mtx, const Vec3* v);
 void fn_8019C710(Vec3* out, const Scalar* s);
-void fn_8019C71C(u8* out, const u8* src);
+void Mtx34Concat(u8* out, const u8* src);
 void fn_8018DEF4(void* sets);
 void fn_801D65C0(void);
 void UIScreen_StopLoopingSfx(void* obj);
@@ -597,7 +597,7 @@ s32 fn_80198C78(u8* set) {
 // the inverse transform (built from reciprocal scales; chained with the parent's +0xC0 when the
 // parent at +0x128 exists). Then tells every child (list at +0x120, next at +0x124) and the
 // object itself, through vtable slots 0x2C / 0x30 of the vtable at +0x138, to update.
-void fn_8019C348(u8* self) {
+void UIElement_UpdateTransform(u8* self) {
     Mtx34 mA, mB, mC, mD, t;
     Mtx34 m1E0, m210, m240, m180, m90, mC0, mF0;
     Vec3 v84, v78, v6C, v60, v54, v48, v3C;
@@ -610,7 +610,7 @@ void fn_8019C348(u8* self) {
     fn_80052638();
     fn_800557B4(MP(t));
     Mtx34Copy(MP(mA), MP(t));
-    fn_8019C6DC(MP(mA), (const Vec3*)(self + 0x74));
+    Mtx33ScaleRows(MP(mA), (const Vec3*)(self + 0x74));
     Vec3Copy(&v84, (const Vec3*)(self + 0x9C));
     fn_800557B4(MP(t));
     Mtx34Copy(MP(mB), MP(t));
@@ -661,7 +661,7 @@ void fn_8019C348(u8* self) {
         fn_80058BD4(&s18, &s14);
         fn_800676D4(&v78, &s18);
     }
-    fn_8019C6DC(MP(mA), &v78);
+    Mtx33ScaleRows(MP(mA), &v78);
     fn_800557B4(MP(t));
     Mtx34Copy(MP(mB), MP(t));
     Mtx34SetTranslation(MP(mB), (const Vec3*)(self + 0x9C));
@@ -676,7 +676,7 @@ void fn_8019C348(u8* self) {
     fn_800554DC(MP(m90), MP(mD), MP(mC));
     fn_800554DC(MP(mC0), MP(m90), MP(mA));
     fn_800554DC(MP(mF0), MP(mC0), MP(mB));
-    fn_8019C71C(self + 0xC0, MP(mF0));
+    Mtx34Concat(self + 0xC0, MP(mF0));
 
     for (u8* child = *(u8**)(self + 0x120); child != NULL; child = *(u8**)(child + 0x124)) {
         (*(ObjCmdFn*)(*(u8**)(child + 0x138) + 0x2C))(child, 0x28);
@@ -689,7 +689,7 @@ void fn_8019C348(u8* self) {
 // UIRenderModule_TopMatrix (render object lbl_805FB658) into +0x17C..+0x1A8, or copies it unchanged when there
 // is none. Mirrors the last element (+0x1A8) to +0x5C, then calls vtable slots 0x30 (with 0x10)
 // and 0x1C of the vtable at +0x138.
-void fn_8019DC58(u8* self) {
+void UIText_UpdateMatrix(u8* self) {
     u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
     if (a != NULL) {
         f32 a0 = *(f32*)(a + 0x0), a1 = *(f32*)(a + 0x4), a2 = *(f32*)(a + 0x8);

@@ -26,7 +26,7 @@ void    SessionBegin(void* session);
 u32     StringHash(const char* s);
 void*   ScreenSetsCurrent(void* sets);
 void*   ScreenSetFindElement(void* set, u32 hash);
-void    fn_801A2524(u8* el);
+void    UISlideshow_Unpause(u8* el);
 void    fn_801A8654(u8* obj, s32 a1);
 BOOL    PropIncrementState(void* prop);
 s32     RaySceneTest(void* ray);
@@ -71,7 +71,7 @@ extern "C" {
 
 // 0x8019CBEC
 // Per-frame update of a flagged UI element: plays the pending anim, else sends the event.
-void fn_8019CBEC(u8* arg0) {
+void UIElement_UpdateFlagged(u8* arg0) {
     if (*(s32*)(arg0 + 0x64) & 1) {
         u8* obj = *(u8**)(arg0 + 0xBC);
         if (obj != NULL) {
@@ -133,7 +133,7 @@ void ScrubChallenge_StopBackground(u8* arg0) {
     u32 hash = StringHash("AnimatedBackground");
     u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(sets), hash);
     if (el != NULL) {
-        fn_801A2524(el);
+        UISlideshow_Unpause(el);
     }
     u8* obj = *(u8**)(arg0 + 0x154);
     (*(VFnVoidS32*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 2);
