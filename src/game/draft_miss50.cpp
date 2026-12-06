@@ -9,7 +9,7 @@ extern "C" {
 extern "C" {
 void* ScreenSetsCurrent(void* sets);                    // 0x8018D1E4
 void  fn_8018D2B8(const char* fmt, ...);                // 0x8018D2B8 (debug log)
-void  fn_8018D370(const char* fmt, ...);                // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                      // 0x801EB708 (hash -> name for logs)
 void* UIScreenSet_FindSoundList(void* set, u32 hash);                 // 0x80198FCC
 s32   UISoundList_FindSound(void* obj, u32 hash);                 // 0x8019ADFC
@@ -169,17 +169,17 @@ static void UISoundList_Play(u32 listHash, u32 entryHash, int flag) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* list = UIScreenSet_FindSoundList(set, listHash);
     if (list == NULL) {
-        fn_8018D370(lbl_80381868 + 0x674, listHash);
+        UIDebugLog(lbl_80381868 + 0x674, listHash);
         return;
     }
     s32 idx = UISoundList_FindSound(list, entryHash);
     if (idx == -1) {
-        fn_8018D370(lbl_80381868 + 0x6d8, FormatHashString(entryHash));
+        UIDebugLog(lbl_80381868 + 0x6d8, FormatHashString(entryHash));
         return;
     }
     u32 sound = UISoundList_GetSoundByIndex(list, idx);
     if (sound == 0) {
-        fn_8018D370(lbl_80381868 + 0x708, idx);
+        UIDebugLog(lbl_80381868 + 0x708, idx);
         return;
     }
     if (lbl_805FBBAC == NULL) {
@@ -209,17 +209,17 @@ void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* list = UIScreenSet_FindSoundList(set, a0);
     if (list == NULL) {
-        fn_8018D370(lbl_80381868 + 0x674, a0);
+        UIDebugLog(lbl_80381868 + 0x674, a0);
         return;
     }
     s32 idx = UISoundList_FindSound(list, a1);
     if (idx == -1) {
-        fn_8018D370(lbl_80381868 + 0x6d8, FormatHashString(a1));
+        UIDebugLog(lbl_80381868 + 0x6d8, FormatHashString(a1));
         return;
     }
     u32 sound = UISoundList_GetSoundByIndex(list, idx);
     if (sound == 0) {
-        fn_8018D370(lbl_80381868 + 0x708, idx);
+        UIDebugLog(lbl_80381868 + 0x708, idx);
         return;
     }
     u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -234,7 +234,7 @@ void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
             top = NULL;
         } else {
             top = *(u8**)(cur + 0x3c + n * 4);
-            if (top == NULL) fn_8018D370(lbl_80381868 + 0x170);
+            if (top == NULL) UIDebugLog(lbl_80381868 + 0x170);
         }
     }
     if (top != NULL) UIScreen_PlayLoopingSoundFX(top, (void*)(intptr_t)sound);

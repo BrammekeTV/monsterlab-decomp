@@ -26,7 +26,7 @@ void  fn_800B33CC(u8* p);                                           // 0x800B33C
 void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A0
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                   // 0x8020B1C8
 u8*   fn_801B3308(void);                                            // 0x801B3308
-void  fn_801B3310(u8* p, u8* q);                                    // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                    // 0x801B3310
 int   SysSprintf(char* buf, const char* fmt, ...);
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 void  fn_800B8180(u8* p);                                           // 0x800B8180
@@ -685,11 +685,11 @@ void fn_800B2740(u8* arg0) {
     *(s32*)(arg0 + 0x5AC) = 1;
     fn_801FA0A0(arg0 + 0x360, 0.2f);
     fn_801FA0A0(arg0 + 0x514, 0.2f);
-    fn_801B3310(fn_801B3308(), arg0 + 0x1F0);
-    fn_801B3310(fn_801B3308(), arg0 + 0x2AC);
-    fn_801B3310(fn_801B3308(), arg0 + 0x360);
-    fn_801B3310(fn_801B3308(), arg0 + 0x460);
-    fn_801B3310(fn_801B3308(), arg0 + 0x514);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x1F0);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x2AC);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x360);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x460);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x514);
     SysSprintf((char*)(arg0 + 0x684), "");
     SysSprintf((char*)(arg0 + 0x708), "");
     SysSprintf((char*)(arg0 + 0x78C), "");

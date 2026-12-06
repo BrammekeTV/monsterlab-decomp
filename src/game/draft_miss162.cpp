@@ -36,7 +36,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);                  // 0x80199AEC
 u8*   fn_8019BF64(u8* widget, u32 hash);                          // 0x8019BF64
 s32   fn_8019BC80(u8* w, u32 a);                                  // 0x8019BC80
 u8*   fn_801B3308(void);                                          // 0x801B3308
-void  fn_801B3310(u8* p, u8* q);                                  // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
 u8* fn_801F61AC(u8* arg0, s32 arg1);                                  // 0x801F61AC
 void  fn_8018D2B8(const char* fmt, ...);                          // 0x8018D2B8 (debug log)
@@ -50,7 +50,7 @@ void fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 valu
 void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 void  FriendListHideFloaty(s32 a);
-void  fn_8013AFF0(void);                                          // 0x8013AFF0
+void  FriendList_RefreshSlots(void);                                          // 0x8013AFF0
 s32   fn_802E64A0(u8* p, s32 n);                                  // 0x802E64A0
 void  OSLockMutex(u8* p);                                         // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                         // 0x8023A68C
@@ -593,7 +593,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
                 *(f32*)(o + 0xb0) = 1.0f;
                 *(f32*)(o + 0xb4) = 1.25f;
             }
-            fn_801B3310(fn_801B3308(), *(u8**)(a + 0x78));
+            PtrListAddUnique(fn_801B3308(), *(u8**)(a + 0x78));
         }
     } else {
         fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");
@@ -820,7 +820,7 @@ void FriendListSort(BOOL a0) {
     lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 1]] |= 1;
     lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 2]] |= 1;
     lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 3]] |= 1;
-    fn_8013AFF0();
+    FriendList_RefreshSlots();
 }
 
 typedef s32 (*LinkQueryFn)(void* obj);

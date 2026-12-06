@@ -7,7 +7,7 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 void  fn_801B1778(void* p, s32 a);                               // 0x801B1778
 void  fn_801B737C(void* a, void* b, void* c, s32 d);             // 0x801B737C
 void* fn_801DA798(void* p);                                      // 0x801DA798
@@ -96,7 +96,7 @@ void fn_801B30C4(void) {
 
 // 0x801B3310
 // Appends a pointer to the pointer list (count at +0, array at +4, capacity 0x20) unless it is already there.
-extern "C" void fn_801B3310(u8* p, u8* q) {
+extern "C" void PtrListAddUnique(u8* p, u8* q) {
     s32 count = *(s32*)(p + 0x0);
     if (count >= 0x20) return;
     u8* arr = *(u8**)(p + 0x4);

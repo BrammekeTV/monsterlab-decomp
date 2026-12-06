@@ -39,7 +39,7 @@ void   fn_8016A3F8(u8* p);                                       // 0x8016A3F8
 void   fn_8016A43C(u8* p);                                       // 0x8016A43C
 void   fn_8016A788(u8* p);                                       // 0x8016A788
 void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
-void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (debug log)
+void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                       // 0x8019BD18 (routes event to widget)
 BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
@@ -171,7 +171,7 @@ void UIEvent_SendToAllScreens(u32 a0) {
     for (s32 i = 0; i < count; i++) {
         void* w = *(void**)(p + 0x40);
         if (w == NULL) {
-            fn_8018D370(lbl_80381FC8);
+            UIDebugLog(lbl_80381FC8);
         } else {
             UIWidgetPlayAnim(w, a0);
         }
@@ -190,7 +190,7 @@ void UIEvent_SendToScreen(u32 a0, u32 a1) {
     } else {
         w = ScreenSetFindWidget(set, a1);
         if (w == NULL) {
-            fn_8018D370(lbl_803818D0, FormatHashString(a1));
+            UIDebugLog(lbl_803818D0, FormatHashString(a1));
             w = NULL;
         }
     }

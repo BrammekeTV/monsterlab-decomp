@@ -21,7 +21,7 @@ void StopExperimentSound(void* owner, u32 id);
 
 void fn_8018A948(u8* obj, f32 t);
 f32  fn_8018BE30(void* obj, f32 a);
-void fn_8018C3D0(void* p);
+void AnimPlayerRestart(void* p);
 
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (operator new)
 s32  fn_801DA780(u8* a3);
@@ -191,7 +191,7 @@ void Projectile_UpdateNode(u8* arg0, f32 dt) {
         *(f32*)(n + 0x0) = *(f32*)(arg0 + 0xC8);
         *(f32*)(n + 0x4) = *(f32*)(arg0 + 0xCC);
         *(f32*)(n + 0x8) = *(f32*)(arg0 + 0xD0);
-        fn_8018C3D0(*(void**)(arg0 + 0xA0));
+        AnimPlayerRestart(*(void**)(arg0 + 0xA0));
     } else {
         MoveNodeByActorVelocity(arg0, *(u8**)(arg0 + 0x4), actor);
     }
@@ -241,7 +241,7 @@ void Prop_UpdateNode(u8* arg0, f32 dt) {
             *(f32*)(n + 0x4) = *(f32*)(arg0 + 0xCC);
             *(f32*)(n + 0x8) = *(f32*)(arg0 + 0xD0);
         }
-        fn_8018C3D0(*(void**)(arg0 + 0xA0));
+        AnimPlayerRestart(*(void**)(arg0 + 0xA0));
     } else {
         MoveNodeByActorVelocity(arg0, *(u8**)(arg0 + 0x4), actor);
     }

@@ -84,7 +84,7 @@ extern "C" void fn_80188EDC(u8* a3, u8* a4, u8* a5) {
 }
 
 // 0x8018D4CC
-extern "C" void fn_8018D4CC(u8* a3) {
+extern "C" void UIFree(u8* a3) {
     if (lbl_805F95F8 <= 0) {
         fn_801EF070(lbl_80412BF8, (s32)a3);
         return;

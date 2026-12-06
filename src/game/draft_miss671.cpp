@@ -33,7 +33,7 @@ void UIImage_SetAlphaHitTest(u8* el, u32 v);                                // 0
 void UIParticleEffect_SetVisible(u8* obj, s32 a1);                              // 0x801A8654
 void UIParticleEffect_Restart(u8* obj, s32 flag);                            // 0x801A8E80
 u8* fn_801B3308(void);                                          // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 const char* FormatHashString(u32 hash);                              // 0x801EB708
 u8* fn_801F61AC(u8* arg0, s32 arg1);                            // 0x801F61AC
@@ -129,7 +129,7 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
     *(s32*)(arg0 + 0x5B0) = 0;
     *(s32*)(arg0 + 0x5B4) = 0;
     *(f32*)(arg0 + 0x5B8) = lbl_805FCB40;
-    fn_801B3310(fn_801B3308(), arg0 + 0x4D8);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x4D8);
 
     // Direction (0,-1,0) built from integer constants, then normalised.
     f32 vx = (f32)0;
@@ -151,7 +151,7 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
         dir[2] = vz * r;
     }
     fn_801F903C(arg0 + 0x54, dir, lbl_805FCB58);
-    fn_801B3310(fn_801B3308(), arg0 + 0x54);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x54);
 
     set = (u8*)ScreenSetsCurrent(gScreenSets);
     *(void**)(arg0 + 0x48) = ScreenSetFindElement(set, StringHash("hand"));

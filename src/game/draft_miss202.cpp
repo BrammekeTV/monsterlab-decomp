@@ -25,7 +25,7 @@ u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800
 void CharacterAttachSpawnedLimbs(u8* p);                                          // 0x8004DD30
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 u8* fn_801B3308(void);                                            // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                                   // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 void* fn_801D40E0(s32 n);                                         // 0x801D40E0
 const char* FormatHashString(u32 hash);                                // 0x801EB708
 u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
@@ -279,10 +279,10 @@ u8* FieldRepair_Init(u8* p) {
     *(s32*)(p + 0xE8) = 4;
     *(f32*)(p + 0xEC) = 0.008333334f;
     *(s32*)(p + 0x2B4) = 0;
-    fn_801B3310(fn_801B3308(), p + 0x21C);
+    PtrListAddUnique(fn_801B3308(), p + 0x21C);
     *(s32*)(p + 0x3B4) = 1;
     *(f32*)(p + 0x3B0) = 0.1f;
-    fn_801B3310(fn_801B3308(), p + 0x31C);
+    PtrListAddUnique(fn_801B3308(), p + 0x31C);
     fn_80075264(p, 0x3CD);
     *(s32*)(p + 8) = 0x3DF;
     *(s32*)(p + 0xC) = 0x3E0;
@@ -450,7 +450,7 @@ u8* ScrubChallenge_Construct(u8* p) {
     *(f32*)(p + 0xA70) = 0.0f;
     *(f32*)(p + 0xA74) = 0.0f;
     lbl_805FAFA0 = 0x6E59E316;
-    fn_801B3310(fn_801B3308(), p + 0x90);
+    PtrListAddUnique(fn_801B3308(), p + 0x90);
     fn_80075264(p, 0x3DA);
     *(s32*)(p + 8) = 0x101C;
     *(s32*)(p + 0xC) = 0x101D;
@@ -532,7 +532,7 @@ u8* ChestSmash_Construct(u8* p) {
     lbl_805FAFA0 = 0xDA5AD4E1;
     // The asm normalises the constant vector (0,-1,0); the result is the unit vector itself.
     f32 dir[3] = {0.0f, -1.0f, 0.0f};
-    fn_801B3310(fn_801B3308(), p + 0xA4);
+    PtrListAddUnique(fn_801B3308(), p + 0xA4);
     *(s32*)(p + 0x1F8) = 1;
     fn_801F85E4(p + 0x160, (const u8*)dir, 1);
     *(f32*)(p + 0x1FC) = 0.0f;
@@ -541,7 +541,7 @@ u8* ChestSmash_Construct(u8* p) {
     *(f32*)(p + 0x1F4) = 0.00001f;
     fn_801F8FA0(p + 0x160, 1e-7f);
     fn_801F8F34(p + 0x160, 0.000001f);
-    fn_801B3310(fn_801B3308(), p + 0x160);
+    PtrListAddUnique(fn_801B3308(), p + 0x160);
     *(s32*)(p + 0x98) = 0;
     *(s32*)(p + 0x9C) = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -636,12 +636,12 @@ u8* TomatoSlap_Construct(u8* p) {
     *(f32*)(p + 0x9C4) = 0.0f;
     lbl_805FAFA0 = 0x68BAEC35;
     lbl_805FAFA4 = 0x2E7C2F6E;
-    fn_801B3310(fn_801B3308(), p + 0x868);
+    PtrListAddUnique(fn_801B3308(), p + 0x868);
     *(s32*)(p + 0x47C) = 1;
     *(f32*)(p + 0x480) = 0.0f;
     *(f32*)(p + 0x484) = -1.0f;
     *(f32*)(p + 0x488) = 0.0f;
-    fn_801B3310(fn_801B3308(), p + 0x3E4);
+    PtrListAddUnique(fn_801B3308(), p + 0x3E4);
     *(s32*)(p + 0x344) = -1;
     *(s32*)(p + 0x340) = -1;
     *(s32*)(p + 0x33C) = -1;

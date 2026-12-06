@@ -11,7 +11,7 @@ void fn_800D28B8(u8* p);                                    // 0x800D28B8
 void fn_801F9164(u8* p, f32 v);                             // 0x801F9164
 void fn_801F6B78(u8* p, f32* v);                            // 0x801F6B78
 u8*  fn_801B3308(void);                                     // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                             // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                             // 0x801B3310
 
 f32  sinf(f32 x);                                           // 0x8033F0A4 (MSL)
 f64  fn_8033F20C(f64 x, f64 y);                             // 0x8033F20C (pow)
@@ -480,29 +480,29 @@ void fn_800D0DC0(u8* p) {
 
     RingAdvanceAndFeed(p);
 
-    fn_801B3310(fn_801B3308(), p + 0x1D0);
-    fn_801B3310(fn_801B3308(), p + 0x2D0);
-    fn_801B3310(fn_801B3308(), p + 0x384);
-    fn_801B3310(fn_801B3308(), p + 0x444);
-    fn_801B3310(fn_801B3308(), p + 0x8C8);
-    fn_801B3310(fn_801B3308(), p + 0xD4C);
-    fn_801B3310(fn_801B3308(), p + 0x11D0);
-    fn_801B3310(fn_801B3308(), p + 0x12F4);
-    fn_801B3310(fn_801B3308(), p + 0x13A8);
-    fn_801B3310(fn_801B3308(), p + 0x1464);
-    fn_801B3310(fn_801B3308(), p + 0x150C);
-    fn_801B3310(fn_801B3308(), p + 0x15CC);
-    fn_801B3310(fn_801B3308(), p + 0x16CC);
-    fn_801B3310(fn_801B3308(), p + 0x1780);
-    fn_801B3310(fn_801B3308(), p + 0x1840);
-    fn_801B3310(fn_801B3308(), p + 0x1CC4);
-    fn_801B3310(fn_801B3308(), p + 0x2148);
-    fn_801B3310(fn_801B3308(), p + 0x25CC);
-    fn_801B3310(fn_801B3308(), p + 0x26F0);
-    fn_801B3310(fn_801B3308(), p + 0x27A4);
-    fn_801B3310(fn_801B3308(), p + 0x2860);
-    fn_801B3310(fn_801B3308(), p + 0x2908);
-    fn_801B3310(fn_801B3308(), p + 0x29C8);
+    PtrListAddUnique(fn_801B3308(), p + 0x1D0);
+    PtrListAddUnique(fn_801B3308(), p + 0x2D0);
+    PtrListAddUnique(fn_801B3308(), p + 0x384);
+    PtrListAddUnique(fn_801B3308(), p + 0x444);
+    PtrListAddUnique(fn_801B3308(), p + 0x8C8);
+    PtrListAddUnique(fn_801B3308(), p + 0xD4C);
+    PtrListAddUnique(fn_801B3308(), p + 0x11D0);
+    PtrListAddUnique(fn_801B3308(), p + 0x12F4);
+    PtrListAddUnique(fn_801B3308(), p + 0x13A8);
+    PtrListAddUnique(fn_801B3308(), p + 0x1464);
+    PtrListAddUnique(fn_801B3308(), p + 0x150C);
+    PtrListAddUnique(fn_801B3308(), p + 0x15CC);
+    PtrListAddUnique(fn_801B3308(), p + 0x16CC);
+    PtrListAddUnique(fn_801B3308(), p + 0x1780);
+    PtrListAddUnique(fn_801B3308(), p + 0x1840);
+    PtrListAddUnique(fn_801B3308(), p + 0x1CC4);
+    PtrListAddUnique(fn_801B3308(), p + 0x2148);
+    PtrListAddUnique(fn_801B3308(), p + 0x25CC);
+    PtrListAddUnique(fn_801B3308(), p + 0x26F0);
+    PtrListAddUnique(fn_801B3308(), p + 0x27A4);
+    PtrListAddUnique(fn_801B3308(), p + 0x2860);
+    PtrListAddUnique(fn_801B3308(), p + 0x2908);
+    PtrListAddUnique(fn_801B3308(), p + 0x29C8);
 }
 
 

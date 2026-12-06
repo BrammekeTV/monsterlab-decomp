@@ -29,7 +29,7 @@ u64 fn_802FB094(u8* rec);                                    // own friend code
 s32 fn_802E63E4(u8* rec, void* code, u32* state);            // 0x802E63E4
 s32 fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
 void fn_8013A780(s32 a, s32 b);                              // matchup callback
-void fn_8013AFF0(void);
+void FriendList_RefreshSlots(void);
 void OSLockMutex(u8* p);
 void OSUnlockMutex(u8* p);
 s32 fn_801F525C(void);
@@ -346,7 +346,7 @@ void GetFriendStatusString(s32 a, s32 b) {
         FriendListSort(1);
     } else {
         lbl_803F0F30[slot] = lbl_803F0F30[slot] | 1;
-        fn_8013AFF0();
+        FriendList_RefreshSlots();
     }
     OSUnlockMutex(lbl_80556AC8);
 }

@@ -36,7 +36,7 @@ void   fn_80154294(void);                                        // 0x80154294
 void   fn_80154318(void);                                        // 0x80154318
 u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                       // 0x8015EC9C
 
-void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370
+void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370
 void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
 
@@ -143,7 +143,7 @@ void LimbPlayReaction(void* limb, const char* name, BOOL special) {
 void UIWidgetPlayAnimLoop(void* arg0, u32 arg1, s32 arg2) {
     void* anim = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), arg1);
     if (anim == NULL) {
-        fn_8018D370(lbl_80382AB4, arg1);
+        UIDebugLog(lbl_80382AB4, arg1);
     }
     UIElement_AttachAnimPlayer((u8*)arg0, (u8*)anim, (s32)(s8)arg2);
 }

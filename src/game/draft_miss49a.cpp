@@ -9,7 +9,7 @@ void*       ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
 
 void*       UIScreenSet_FindTextureList(void* set, u32 hash);                    // 0x80198F74
 void*       UIScreenSet_FindSoundList(void* set, u32 hash);                    // 0x80198FCC
-void        fn_8018D370(const char* fmt, ...);                   // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);                   // 0x8018D370 (debug log)
 
 u32         UISoundList_GetSoundByIndex(void* obj, s32 index);                   // 0x8019AD84
 s32         UISoundList_GetCount(u8* a3);                                 // 0x8019AE94 (leaf)
@@ -54,12 +54,12 @@ ScriptValue UISoundList_GetSound(u32 a0, s32 a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindSoundList(set, a0);
     if (elem == NULL) {
-        fn_8018D370(lbl_80381EDC, a0);
+        UIDebugLog(lbl_80381EDC, a0);
         return 0;
     }
     u32 snd = UISoundList_GetSoundByIndex(elem, a1);
     if (snd != 0) return (ScriptValue)snd;
-    fn_8018D370(lbl_80381F0C, a1);
+    UIDebugLog(lbl_80381F0C, a1);
     return 0;
 }
 
@@ -69,18 +69,18 @@ void UISoundList_PlayRandomSfx(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindSoundList(set, a0);
     if (elem == NULL) {
-        fn_8018D370(lbl_80381868 + 0x674, a0);
+        UIDebugLog(lbl_80381868 + 0x674, a0);
         return;
     }
     s32 count = UISoundList_GetCount((u8*)elem);
     if (count == 0) {
-        fn_8018D370(lbl_80381868 + 0x73c);
+        UIDebugLog(lbl_80381868 + 0x73c);
         return;
     }
     s32 idx = IntervalRandomInt(0, count - 1);
     void* snd = (void*)(uintptr_t)UISoundList_GetSoundByIndex(elem, idx);
     if (snd == NULL) {
-        fn_8018D370(lbl_80381868 + 0x708, idx);
+        UIDebugLog(lbl_80381868 + 0x708, idx);
         return;
     }
     if (lbl_805FBBAC == NULL) {
@@ -97,18 +97,18 @@ void UISoundList_PlayRandomVoiceSfx(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindSoundList(set, a0);
     if (elem == NULL) {
-        fn_8018D370(lbl_80381868 + 0x674, a0);
+        UIDebugLog(lbl_80381868 + 0x674, a0);
         return;
     }
     s32 count = UISoundList_GetCount((u8*)elem);
     if (count == 0) {
-        fn_8018D370(lbl_80381868 + 0x73c);
+        UIDebugLog(lbl_80381868 + 0x73c);
         return;
     }
     s32 idx = IntervalRandomInt(0, count - 1);
     void* snd = (void*)(uintptr_t)UISoundList_GetSoundByIndex(elem, idx);
     if (snd == NULL) {
-        fn_8018D370(lbl_80381868 + 0x708, idx);
+        UIDebugLog(lbl_80381868 + 0x708, idx);
         return;
     }
     if (lbl_805FBBAC == NULL) {
@@ -125,12 +125,12 @@ ScriptValue UITextureList_GetNextTexture(u32 a0, BOOL a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindTextureList(set, a0);
     if (elem == NULL) {
-        fn_8018D370(lbl_80381D68, a0);
+        UIDebugLog(lbl_80381D68, a0);
         return 0;
     }
     ScriptValue r = (ScriptValue)(intptr_t)UITextureList_NextEntry(elem, a1);
     if (r != 0) return r;
-    fn_8018D370(lbl_80381EA0, a1);
+    UIDebugLog(lbl_80381EA0, a1);
     return 0;
 }
 

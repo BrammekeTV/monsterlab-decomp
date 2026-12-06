@@ -13,7 +13,7 @@ typedef void (*VFnU)(void*, u32);
 extern "C" {
 void    operator_delete(void* p);                                // 0x801D426C
 void    fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (debug log)
-void    fn_8018D4CC(void* p);                                    // 0x8018D4CC (free)
+void    UIFree(void* p);                                    // 0x8018D4CC (free)
 s32     fn_801954E4(void* p);                                    // 0x801954E4 (frees child at +0x10, then obj)
 void*   UIAssetMgr_GetModel(void* obj, char* name, u32 arg);                                   // 0x8019B008
 u32     UIGrid_CountValidCols(void* obj);                                  // 0x801A65A0
@@ -38,7 +38,7 @@ s32 UIImage_Destroy(void* obj) {
     if (rec != NULL && *(s32*)rec != 0) {
         (*(VFn*)(*(u8**)(o + 0x138) + 0x48))(obj);
     }
-    fn_8018D4CC(obj);
+    UIFree(obj);
     return 0;
 }
 
@@ -104,7 +104,7 @@ s32 UISlideshow_Destroy(void* obj) {
             (*(VFn*)(*(u8**)((u8*)child + 0x138) + 0x14))(child);
         }
     }
-    fn_8018D4CC(obj);
+    UIFree(obj);
     return 0;
 }
 
@@ -168,7 +168,7 @@ s32 UIModel_Destroy(void* obj) {
     if (*(void**)(o + 0x140) != NULL) {
         (*(VFn*)(*(u8**)(o + 0x138) + 0x48))(obj);
     }
-    fn_8018D4CC(obj);
+    UIFree(obj);
     return 0;
 }
 
@@ -207,7 +207,7 @@ s32 UISlider_Destroy(void* obj) {
     if (child != NULL) {
         fn_801954E4(child);
     }
-    fn_8018D4CC(obj);
+    UIFree(obj);
     return 0;
 }
 

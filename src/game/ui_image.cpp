@@ -15,7 +15,7 @@ void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
 void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 
@@ -92,7 +92,7 @@ s32 UIImage_SetVertexColours(u8* arg0, f32* arg1);  // 0x801A1238
 static u8* FindElementD(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -108,11 +108,11 @@ static u8* FindImage(u32 hash) {
     u8* el = FindElementD(hash);
     if (el == NULL) return NULL;
     if (*(s32*)(el + 0x60) != 2) {
-        fn_8018D370(lbl_80381868 + 0x3d0, FormatHashString(hash));
+        UIDebugLog(lbl_80381868 + 0x3d0, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x13c) != 0) {
-        fn_8018D370(lbl_80381868 + 0x498, FormatHashString(hash));
+        UIDebugLog(lbl_80381868 + 0x498, FormatHashString(hash));
         return NULL;
     }
     return el;

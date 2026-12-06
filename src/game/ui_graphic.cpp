@@ -7,7 +7,7 @@ extern "C" {
 }
 
 extern "C" {
-void        fn_8018D370(const char* fmt, ...);                                  // 0x8018D370
+void        UIDebugLog(const char* fmt, ...);                                  // 0x8018D370
 
 u8*         UIImage_Create(s32 a, s32 b, s32 c);                                   // 0x8019FA78
 
@@ -27,14 +27,14 @@ s32 fn_8019CE58(u8* p, void* arg);                          // 0x8019CE58 (alarm
 
 void operator_delete(void* p);
 
-void fn_8018D4CC(void* p);                                  // 0x8018D4CC (free)
+void UIFree(void* p);                                  // 0x8018D4CC (free)
 }
 
 extern "C" {
 // 0x8019CD68
-// Frees p via fn_8018D4CC and returns 0.
+// Frees p via UIFree and returns 0.
 s32 UIGraphic_Destroy(u8* p) {
-    fn_8018D4CC(p);
+    UIFree(p);
     return 0;
 }
 
@@ -88,7 +88,7 @@ u8* UIGraphic_Create(s32 type) {
         g = UISlideshow_Create();
         break;
     default:
-        fn_8018D370("UIGraphic : invalid type %d ...\n");
+        UIDebugLog("UIGraphic : invalid type %d ...\n");
         break;
     }
     *(s32*)(g + 0x13c) = type;

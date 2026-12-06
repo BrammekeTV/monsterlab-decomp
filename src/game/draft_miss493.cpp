@@ -18,11 +18,11 @@ void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800
 s32   fn_80109600(u8* p);                                               // 0x80109600
 s32   fn_80109A0C(s32 id);                                              // 0x80109A0C
 void  fn_801719DC(void* p);                                             // 0x801719DC
-void  fn_8018D4CC(void* p);                                             // 0x8018D4CC
+void  UIFree(void* p);                                             // 0x8018D4CC
 u8*   fn_801B3308(void);                                                // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
 
-void  fn_801B2E10(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
+void  RumbleAlarmHandler(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
 s32   fn_801DA780(u8* a3);                                              // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                       // 0x801DA788
 u8*   fn_801F6238(u8* p, s32 del);                                      // 0x801F6238
@@ -134,7 +134,7 @@ void BadgesBook_Update(u8* arg0) {
 
 // 0x8019957C
 // Shuts the object down: calls virtual slot 0x14 (through the sub-object at +0x138) on each child in the
-// list at +0x140 (count at +0x13C), releases the handle at +0x14C, then calls fn_8018D4CC on the object.
+// list at +0x140 (count at +0x13C), releases the handle at +0x14C, then calls UIFree on the object.
 s32 UIScreen_Shutdown(u8* arg0) {
     s32 i;
 
@@ -148,20 +148,20 @@ s32 UIScreen_Shutdown(u8* arg0) {
         fn_8020A398(*(s32*)(arg0 + 0x14C));
         *(s32*)(arg0 + 0x14C) = -1;
     }
-    fn_8018D4CC(arg0);
+    UIFree(arg0);
     return 0;
 }
 
 // 0x801B2F10
 // Rumble: when rumble is enabled, arms an alarm from the time at +0xC (seconds, scaled by the clock at 0x800000F8),
 // sets the rumble-active byte at +0x48 and turns the motor on for the channel at +0x4.
-void fn_801B2F10(u8* arg0) {
+void RumbleChannel_Start(u8* arg0) {
     if (GetOptionsRumble() != 0) {
         f32 secs = *(f32*)(arg0 + 0xC);
         if (secs > lbl_805FFAF4) {
             u32 clk = *(u32*)0x800000F8;
             u64 tick = fn_8032FB38(clk, secs * (f32)(clk >> 2));
-            OSSetAlarm(arg0 + 0x18, tick, (void (*)(void))fn_801B2E10);
+            OSSetAlarm(arg0 + 0x18, tick, (void (*)(void))RumbleAlarmHandler);
         }
         *(u8*)(arg0 + 0x48) = 1;
         WPADControlMotor(*(s32*)(arg0 + 0x4), 1);

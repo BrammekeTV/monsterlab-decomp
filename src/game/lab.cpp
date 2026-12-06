@@ -259,7 +259,7 @@ void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
 u8* fn_801B3308(void);                                            // 0x801B3308
 
-void fn_801B3310(u8* p, u8* q);                                   // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
 u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
 
@@ -430,7 +430,7 @@ u8       fn_8021EE94(u8* p);                                             // 0x80
 
 extern char  lbl_803C7120[];   // 0x803C7120 (monster name buffer)
 
-u8*   fn_801B161C(u8* p, u32 key);                                         // 0x801B161C
+u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                         // 0x801B161C
 
 u8*   fn_801B1724(u8* p, u32 key);                                         // 0x801B1724
 
@@ -2309,12 +2309,12 @@ u8* DiggingChallenge_Init(u8* p) {
     *(void**)(p + 0xADC) = fn_8032F028(MemAllocSmall(4 * 0xC + 0x10), (void*)Vec2Array_Init, (void*)Vec2Array_Delete, 0xC, 4);
     *(s32*)(p + 0xE8) = 4;
     *(s32*)(p + 0xF8) = 0x17 / 4 + 1;
-    fn_801B3310(fn_801B3308(), p + 0xA1C);
+    PtrListAddUnique(fn_801B3308(), p + 0xA1C);
     *(s32*)(p + 0x1AC) = 1;
     *(f32*)(p + 0x1B0) = 0.0f;
     *(f32*)(p + 0x1B4) = -1.0f;
     *(f32*)(p + 0x1B8) = 0.0f;
-    fn_801B3310(fn_801B3308(), p + 0x114);
+    PtrListAddUnique(fn_801B3308(), p + 0x114);
     *(s32*)(p + 0x630) = 0;
     *(f32*)(p + 0x634) = 0.0f;
     *(f32*)(p + 0x638) = -1.0f;
@@ -2322,7 +2322,7 @@ u8* DiggingChallenge_Init(u8* p) {
     *(f32*)(p + 0x62C) = 0.00001f;
     fn_801F8FA0(p + 0x598, 1e-7f);
     fn_801F8F34(p + 0x598, 0.000001f);
-    fn_801B3310(fn_801B3308(), p + 0x598);
+    PtrListAddUnique(fn_801B3308(), p + 0x598);
     u8* g = (u8*)lbl_805FAFB0;
     *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
     *(s32*)(g + 0xF0) = (*(s32*)(g + 0xEC) * *(s32*)(g + 0xE8)) / 2;
@@ -4877,7 +4877,7 @@ void fn_80098CA8(u8* arg0) {
     fn_801F8628(arg0 + 0x268, buf, 1);
     *(s32*)(arg0 + 0x300) = 0;
     *(f32*)(arg0 + 0x2FC) = lbl_805FDC18;
-    fn_801B3310(fn_801B3308(), arg0 + 0x268);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x268);
 }
 
 // 0x80098D60
@@ -5641,7 +5641,7 @@ void fn_800ADA70(u8* self) {
         if (model != NULL) {
             u8* b = fn_801B1724(model, kHashBAse);
             if (b != NULL) {
-                *(u8**)(self + 0x35C) = fn_801B161C(b, kHashHead);
+                *(u8**)(self + 0x35C) = PhysicsBody_FindShapeByKey(b, kHashHead);
             }
         }
     }
@@ -5649,15 +5649,15 @@ void fn_800ADA70(u8* self) {
     if (base != NULL) {
         u8* b = fn_801B1724(base, kHashBAse);
         if (b != NULL) {
-            *(u8**)(self + 0x334) = fn_801B161C(b, 0x3ED2F7AEu);
-            *(u8**)(self + 0x338) = fn_801B161C(b, kHashNode1);
-            *(u8**)(self + 0x33C) = fn_801B161C(b, 0xD0DC9682u);
-            *(u8**)(self + 0x340) = fn_801B161C(b, 0xA7DBA614u);
-            *(u8**)(self + 0x344) = fn_801B161C(b, 0x39BF33B7u);
-            *(u8**)(self + 0x348) = fn_801B161C(b, 0x4EB80321u);
-            *(u8**)(self + 0x34C) = fn_801B161C(b, 0xD7B1529Bu);
-            *(u8**)(self + 0x350) = fn_801B161C(b, 0xA0B6620Du);
-            *(u8**)(self + 0x354) = fn_801B161C(b, 0x30097F9Cu);
+            *(u8**)(self + 0x334) = PhysicsBody_FindShapeByKey(b, 0x3ED2F7AEu);
+            *(u8**)(self + 0x338) = PhysicsBody_FindShapeByKey(b, kHashNode1);
+            *(u8**)(self + 0x33C) = PhysicsBody_FindShapeByKey(b, 0xD0DC9682u);
+            *(u8**)(self + 0x340) = PhysicsBody_FindShapeByKey(b, 0xA7DBA614u);
+            *(u8**)(self + 0x344) = PhysicsBody_FindShapeByKey(b, 0x39BF33B7u);
+            *(u8**)(self + 0x348) = PhysicsBody_FindShapeByKey(b, 0x4EB80321u);
+            *(u8**)(self + 0x34C) = PhysicsBody_FindShapeByKey(b, 0xD7B1529Bu);
+            *(u8**)(self + 0x350) = PhysicsBody_FindShapeByKey(b, 0xA0B6620Du);
+            *(u8**)(self + 0x354) = PhysicsBody_FindShapeByKey(b, 0x30097F9Cu);
         }
     }
 }

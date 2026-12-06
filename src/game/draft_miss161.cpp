@@ -11,9 +11,9 @@ extern "C" {
 u32     PadGetHeld(s32 chan);                                   // 0x801B9B98
 u32     fn_801B9B6C(s32 chan);                                  // 0x801B9B6C
 void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
-void    fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
+void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void*   UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);  // 0x8018D428
-s32 fn_8018D534(void* obj);                                      // 0x8018D534 (callback, address only)
+s32 UIElement_UpdateTransformCallback(void* obj);                                      // 0x8018D534 (callback, address only)
 s32 UIScreen_AddDeferredRender(u8* obj, u8* list);                                      // 0x80199CE8 (callback, address only)
 s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                  // 0x80196678
 s32     UIRenderModule_PopMatrix(u8* a3);                                    // 0x80196B10
@@ -125,7 +125,7 @@ void UIEngine_SetCursorPos(u8* arg0, f32 x, f32 y, f32 z) {
     obj = *(u8**)(arg0 + 0x7C);
     if (*(s32*)(obj + 0x60) == 0) {
         UIRenderModule_PushMatrix(lbl_805FB658, obj + 0xF0, t);
-        UIWidgetWalkTree(*(void**)(arg0 + 0x7C), (void*)fn_8018D534, NULL);
+        UIWidgetWalkTree(*(void**)(arg0 + 0x7C), (void*)UIElement_UpdateTransformCallback, NULL);
         UIRenderModule_PopMatrix((u8*)lbl_805FB658);
     }
     UIElement_UpdateTransform(*(void**)(arg0 + 0x7C));
@@ -138,12 +138,12 @@ s32 fn_8018E208(u8* arg0, u32 arg1, u8* arg2) {
     u8* node;
 
     if (arg0 == NULL) {
-        fn_8018D370(lbl_80381410 + 0x90, arg1);
+        UIDebugLog(lbl_80381410 + 0x90, arg1);
         return -2;
     }
     node = (u8*)UIEngineAlloc(0x14, lbl_80381410, &lbl_805F9370, 0x93);
     if (node == NULL) {
-        fn_8018D370(lbl_80381410 + 0xC0);
+        UIDebugLog(lbl_80381410 + 0xC0);
     } else {
         *(u32*)(node + 0x0) = 0xDEADBEEFu;
         *(u32*)(node + 0x4) = 0;
@@ -152,7 +152,7 @@ s32 fn_8018E208(u8* arg0, u32 arg1, u8* arg2) {
         *(u32*)(node + 0x10) = 0;
     }
     if (node == NULL) {
-        fn_8018D370(lbl_80381410 + 0xEC);
+        UIDebugLog(lbl_80381410 + 0xEC);
         return -3;
     }
     *(u32*)(node + 0x0) = arg1;

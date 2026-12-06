@@ -25,7 +25,7 @@ extern f32 lbl_805FD8D0;           // 0x805FD8D0 (float constant)
 
 extern "C" {
 void  fn_80083770(u8* a3, s32 a4);                                // 0x80083770
-u8*   fn_801B161C(u8* p, u32 key);                                // 0x801B161C
+u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                // 0x801B161C
 void  operator_delete(void* p);                                   // 0x801D426C
 u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
@@ -184,7 +184,7 @@ void fn_80083B18(u8* p, s32 value) {
 
     u8* holder = *(u8**)(p + 0x8C);
     u8* first = *(u32*)(holder + 0x10) == 0 ? NULL : **(u8***)(holder + 0xC);
-    u8* child = fn_801B161C(first, 0x17C7F120u);
+    u8* child = PhysicsBody_FindShapeByKey(first, 0x17C7F120u);
     s32 idx = RaySceneTest(0);  // the original passes the child on; RaySceneTest ignores it
     *(f32*)(*(u8**)(child + 8) + 0x24) *= ((f32*)lbl_803464C8)[idx];
     p[0x28C] = 0;

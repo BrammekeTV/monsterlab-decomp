@@ -23,7 +23,7 @@ void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
 void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 
@@ -97,7 +97,7 @@ extern const char lbl_80381D68[];      // 0x80381D68 (textureList not found)
 
 extern const char lbl_80381E68[];      // 0x80381E68 (textureList index not found)
 
-void  fn_8018D4CC(void* p);                                     // 0x8018D4CC
+void  UIFree(void* p);                                     // 0x8018D4CC
 
 void operator_delete(void* p);
 }
@@ -188,7 +188,7 @@ void UIText_CacheCurrentPage(u8* p);  // 0x8019DB40
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -295,7 +295,7 @@ void UIText_SetStringCommon(u32 a0, const char* a1, s32 a2) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 1) {
-            fn_8018D370(lbl_80381868 + 0x3a8, FormatHashString(a0));
+            UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
             return;
         }
         if (a1 != NULL && strcmp(a1, lbl_805F9378) != 0) {
@@ -314,7 +314,7 @@ void UIText_SetString_TextID(u32 a0, u32 /*0x11*/ a1) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 1) {
-            fn_8018D370(lbl_80381868 + 0x3a8, FormatHashString(a0));
+            UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
             return;
         }
         *(void**)(el + 0x13c) = gStringTable2;
@@ -355,7 +355,7 @@ ScriptValue UIText_GetString(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return 0;
     if (*(s32*)(el + 0x60) != 1) {
-        fn_8018D370(lbl_80381868 + 0x3a8, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
         return 0;
     }
     return (ScriptValue)UITextGetString(el);
@@ -367,7 +367,7 @@ void UIText_RefreshText(u32 a0) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 1) {
-            fn_8018D370(lbl_80381868 + 0x3a8, FormatHashString(a0));
+            UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
             return;
         }
         UIText_UpdateMatrix(el);
@@ -380,7 +380,7 @@ void UIText_SetString_Int(u32 a0, s32 a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 1) {
-        fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return;
     }
     UISetNumber(el, a1);
@@ -392,7 +392,7 @@ void UIText_SetString_Float(u32 a0, f32 a1, BOOL a2) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 1) {
-        fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return;
     }
     UIText_SetFloat(el, a2, a1);
@@ -415,7 +415,7 @@ u32 /*0x06*/ UIText_IsTypeoutDone(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return 1;
     if (*(s32*)(el + 0x60) != 1) {
-        fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return 1;
     }
     return (*(f32*)(el + 0x14C) * lbl_805F9408 - (f32)*(s32*)(el + 0x150)) >= lbl_805FF8A4;
@@ -427,7 +427,7 @@ u32 /*0x06*/ UIText_IsOnLastPage(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return 1;
     if (*(s32*)(el + 0x60) != 1) {
-        fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return 1;
     }
     return UIText_IsLastPageShown(el);
@@ -439,7 +439,7 @@ void UIText_SetWrapLength(u32 a0, s32 a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 1) {
-        fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return;
     }
     UIText_SetWrapWidth(el, a1);
@@ -452,7 +452,7 @@ f32 UIText_GetRightXPos(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return lbl_805FF8A0;
     if (*(s32*)(el + 0x60) != 1) {
-        fn_8018D370(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
         return lbl_805FF8A0;
     }
     UIText_UpdateMatrix(el);
@@ -470,12 +470,12 @@ f32 UIText_GetRightXPos(u32 a0) {
 ScriptValue UITextureList_GetTexture(u32 hash, s32 index) {
     void* list = UIScreenSet_FindTextureList(ScreenSetsCurrent(gScreenSets), hash);
     if (list == NULL) {
-        fn_8018D370(lbl_80381D68, hash);
+        UIDebugLog(lbl_80381D68, hash);
         return 0;
     }
     u32 tex = UITextureList_GetTextureByIndex(list, index);
     if (tex == 0) {
-        fn_8018D370(lbl_80381E68, index);
+        UIDebugLog(lbl_80381E68, index);
         return 0;
     }
     return (ScriptValue)tex;
@@ -514,9 +514,9 @@ void* UITextureList_NextEntry(u8* arg0, u8* arg1) {
 // Clears the pointer and flag fields of the record at arg0 and releases the three owned sub-objects.
 s32 UIText_Destroy(u8* arg0) {
     *(s32*)(arg0 + 0x15C) = 0;
-    fn_8018D4CC(*(u8**)(arg0 + 0x170));
-    fn_8018D4CC(*(u8**)(arg0 + 0x178));
-    fn_8018D4CC(*(u8**)(arg0 + 0x1E0));
+    UIFree(*(u8**)(arg0 + 0x170));
+    UIFree(*(u8**)(arg0 + 0x178));
+    UIFree(*(u8**)(arg0 + 0x1E0));
     *(void**)(arg0 + 0x1E0) = NULL;
     *(s32*)(arg0 + 0x150) = 0;
     *(s32*)(arg0 + 0x168) = 0;
@@ -524,7 +524,7 @@ s32 UIText_Destroy(u8* arg0) {
     *(s32*)(arg0 + 0x164) = 0;
     *(s32*)(arg0 + 0x1E8) = 0;
     *(s32*)(arg0 + 0x1EC) = 1;
-    fn_8018D4CC(arg0);
+    UIFree(arg0);
     return 0;
 }
 

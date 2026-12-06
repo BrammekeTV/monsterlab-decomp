@@ -24,14 +24,14 @@ char* fn_801D8ADC(char* s);                      // 0x801D8ADC
 void  TextureRelease(void* tex);                 // 0x80184028
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
 u8*   fn_800DE5E4(u8* p, s32 del);               // 0x800DE5E4
-void  fn_8018D4CC(void* p);                      // 0x8018D4CC
+void  UIFree(void* p);                      // 0x8018D4CC
 void* UIHashTree_Find(void* table, u32 hash);        // 0x8018E8D8
 void  fn_80169704(void* a, void* b);             // 0x80169704
 
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_8020415C(u8* a3);                       // 0x8020415C
 void  fn_8020418C(u8* a3);                       // 0x8020418C
-void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);  // 0x801ACD08
+void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);  // 0x801ACD08
 
 s32   NANDInit(void);                            // 0x802675BC
 s32   fn_802078E8(void);                         // 0x802078E8
@@ -162,7 +162,7 @@ void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2) {
 
 // 0x801AFBBC
 // Updates the transform block at arg0: copies the current position (+0x14..+0x1C) to +0x20..+0x28,
-// computes the new vector through fn_801ACD08, and scales the vector from the owner at +0x8 by
+// computes the new vector through CollisionShape_BuildWorldTransform, and scales the vector from the owner at +0x8 by
 // the average of the three values at +0x8..+0x10 of the record at +0x10. When arg1 != 0 it also
 // stores the new position to +0x20..+0x28.
 void fn_801AFBBC(u8* arg0, s32 arg1) {
@@ -174,7 +174,7 @@ void fn_801AFBBC(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x14);
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x18);
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x1C);
-    fn_801ACD08(arg0, *(u8**)(arg0 + 0x8) + 0xC, frame + 0x18,
+    CollisionShape_BuildWorldTransform(arg0, *(u8**)(arg0 + 0x8) + 0xC, frame + 0x18,
                 *(f32*)(arg0 + 0x18), *(f32*)(arg0 + 0x14));
     f8 = *(f32*)(frame + 0x3C);
     f7 = *(f32*)(frame + 0x40);
@@ -233,7 +233,7 @@ void* UIRfFont_Delete(u8* arg0, s32 arg1) {
         s32 i;
 
         *(void**)arg0 = (void*)lbl_80382380;
-        fn_8018D4CC(*(u8**)(arg0 + 0x8));
+        UIFree(*(u8**)(arg0 + 0x8));
         slot = arg0;
         for (i = 0; i < *(s32*)(arg0 + 0x124); i++, slot += 4) {
             u8* obj = *(u8**)(slot + 0x24);

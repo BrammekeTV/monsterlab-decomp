@@ -37,7 +37,7 @@ f32 fn_800B7388(u8* p);                                                 // 0x800
 void fn_801458B0(f32* quat, f32* a, f32* b);                            // 0x801458B0
 void fn_8018BF60(u8** arg0, f32 farg0);                                 // 0x8018BF60
 u8* fn_801B3308(void);                                                  // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                                         // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                         // 0x801B3310
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 color);     // 0x801C4B90
 void fn_801C5CC0(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
 void* fn_801D40E0(s32 n);                                               // 0x801D40E0
@@ -332,8 +332,8 @@ void fn_800A9800(u8* arg0) {
     src[2] = 0;
     fn_801F8628(arg0 + 0x21C, src, 1);
     *(s32*)(arg0 + 0x2B4) = 1;
-    fn_801B3310(fn_801B3308(), arg0 + 0x160);
-    fn_801B3310(fn_801B3308(), arg0 + 0x21C);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
     if (lbl_805FBBAC == NULL) {
         void* h = fn_801D40E0(1);
         if (h != NULL) h = fn_80209814(h);

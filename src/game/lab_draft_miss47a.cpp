@@ -27,7 +27,7 @@ void CharacterSetLimb(u8* p, s32 idx, void* elem);                     // 0x8004
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
 void UI_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
-void fn_8018D370(const char* fmt, ...);                           // 0x8018D370
+void UIDebugLog(const char* fmt, ...);                           // 0x8018D370
 s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
 s32 UI_80198C78(u8* set);                                      // 0x80198C78
 void* fn_801D40E0(s32 n);                                         // 0x801D40E0

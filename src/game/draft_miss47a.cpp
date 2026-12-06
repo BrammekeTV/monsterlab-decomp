@@ -23,7 +23,7 @@ void TextureRelease(void* tex);                                   // 0x80184028
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
 void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
-void fn_8018D370(const char* fmt, ...);                           // 0x8018D370
+void UIDebugLog(const char* fmt, ...);                           // 0x8018D370
 s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
 s32 fn_80198C78(u8* set);                                      // 0x80198C78
 void* fn_801D40E0(s32 n);                                         // 0x801D40E0
@@ -131,7 +131,7 @@ void UIScreen_Pop(void) {
 void UIScreen_ClearStack(void) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return;
     }
     GameLogDebug(lbl_80381994);
@@ -149,11 +149,11 @@ void UIScreen_SetVisibleFlag(u32 a0, u32 a1) {
     } else {
         w = ScreenSetFindWidget(set, a0);
         if (w == NULL) {
-            fn_8018D370(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
+            UIDebugLog(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
         }
     }
     if (w == NULL) {
-        fn_8018D370(lbl_803818D0, FormatHashString(a0));
+        UIDebugLog(lbl_803818D0, FormatHashString(a0));
         return;
     }
     u8* vt = *(u8**)((u8*)w + 0x138);
@@ -176,11 +176,11 @@ void UIScreen_SetEnableFlag(u32 a0, u32 a1) {
     } else {
         w = ScreenSetFindWidget(set, a0);
         if (w == NULL) {
-            fn_8018D370(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
+            UIDebugLog(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
         }
     }
     if (w == NULL) {
-        fn_8018D370(lbl_803818D0, FormatHashString(a0));
+        UIDebugLog(lbl_803818D0, FormatHashString(a0));
         return;
     }
     u8* vt = *(u8**)((u8*)w + 0x138);

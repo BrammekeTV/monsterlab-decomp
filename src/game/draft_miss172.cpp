@@ -198,7 +198,7 @@ static void GxXfWrite(u16 addr, u32 value) {
 // 0x8013AFF0
 // Refreshes the four lab-select slot widgets: for each slot whose dirty flag is set, clears it
 // and shows/hides the child widgets and texts according to the slot's save state.
-void fn_8013AFF0(void) {
+void FriendList_RefreshSlots(void) {
     typedef void (*WidgetFn)(void*, s32);
     u8* set = *(u8**)((u8*)gScreenSets + 0x88);
     if (set == NULL) return;

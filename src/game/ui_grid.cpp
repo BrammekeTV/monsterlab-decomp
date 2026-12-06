@@ -40,7 +40,7 @@ void   GameLogDebug(const char* fmt, ...);                                    //
 
 void   fn_8018D2B8(const char* fmt, ...);                                    // 0x8018D2B8 (debug log)
 
-void   fn_8018D370(const char* fmt, ...);                                    // 0x8018D370 (debug log)
+void   UIDebugLog(const char* fmt, ...);                                    // 0x8018D370 (debug log)
 
 s32    UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                              // 0x80196678
 
@@ -92,7 +92,7 @@ typedef void (*ElemFloatFn)(void* el, f32 v);
 typedef void (*VFnVoid)(u8*);
 
 extern "C" {
-void    fn_8018D4CC(void* p);
+void    UIFree(void* p);
 
 extern f32 lbl_805FFA74;   // 0x805FFA74 (float constant, threshold)
 
@@ -219,7 +219,7 @@ static inline f32 absf(f32 v) { return v < 0.0f ? -v : v; }
 static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -228,7 +228,7 @@ static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
-        fn_8018D370(typeMsg, FormatHashString(hash));
+        UIDebugLog(typeMsg, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -245,7 +245,7 @@ static s32 UIGridCellCount(u8* el) {
 static u8* FindElement48(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -261,7 +261,7 @@ static u8* FindGrid48(u32 hash) {
     u8* el = FindElement48(hash);
     if (el == NULL) return NULL;
     if (*(s32*)(el + 0x60) != 4) {
-        fn_8018D370(lbl_80381868 + 0x558, FormatHashString(hash));
+        UIDebugLog(lbl_80381868 + 0x558, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -443,12 +443,12 @@ s32 UIGrid_GetCurrentText(u32 a0) {
     if (g == NULL) return 0;
     u8* cur = UIGrid_GetCurrentTextImpl(g);
     if (cur == NULL) {
-        fn_8018D370(lbl_80381868 + 0x580);
+        UIDebugLog(lbl_80381868 + 0x580);
         return 0;
     }
     u8* cell = UIGridItem_FindGroupType(cur, 1);
     if (cell == NULL) {
-        fn_8018D370(lbl_80381868 + 0x5A8);
+        UIDebugLog(lbl_80381868 + 0x5A8);
         return 0;
     }
     if (*UITextGetString(cell) == 0) return 0;
@@ -588,7 +588,7 @@ s32 UIGrid_Destroy(u8* arg0) {
             (*(VFnVoid*)(*(u8**)(obj + 0x138) + 0x14))(obj);
         }
     }
-    fn_8018D4CC(arg0);
+    UIFree(arg0);
     return 0;
 }
 
@@ -618,14 +618,14 @@ s32 UIGrid_Update(u8* arg0, f32 dt) {
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
         (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x10000);
         if (*(s32*)(arg0 + 0x148) % 2 != 1) {
-            fn_8018D370(lbl_80383448 + 0xC8);
+            UIDebugLog(lbl_80383448 + 0xC8);
             return -1;
         }
     }
     if (*(s32*)(arg0 + 0x64) & 0x200000) {
         (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x80000);
         if (*(s32*)(arg0 + 0x144) % 2 != 1) {
-            fn_8018D370(lbl_80383448 + 0x104);
+            UIDebugLog(lbl_80383448 + 0x104);
             return -1;
         }
     }
@@ -1779,7 +1779,7 @@ s32 UIGridItem_Destroy(u8* arg0) {
         (*(VFnVoid*)(*(u8**)(el + 0x138) + 0x14))(el);
         el = *(u8**)(arg0 + 0x120);
     }
-    fn_8018D4CC(arg0);
+    UIFree(arg0);
     return 0;
 }
 

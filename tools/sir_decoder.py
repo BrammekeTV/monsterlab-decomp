@@ -885,7 +885,7 @@ def shared_zone_dump(L, zn, sec, slot_size, zone0, zbase0):
         while inz(c, 0x138):
             widget(c, True)
             c = u(c - base + 0x124)
-    # A tree as fn_8018E2F4 walks it: left subtree, right subtree, then the node.
+    # A tree as UIHashTree_ForEach walks it: left subtree, right subtree, then the node.
     anims, tracks = set(), set()
     def anim_list(a, keys):
         if not inz(a, 0x14) or a in lists: return

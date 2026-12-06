@@ -654,7 +654,7 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 |---|---|---|
 | `0x000` | vtable slot (build-time address; the constructor for the type stores the real one) | `fn_801B4334`, `fn_8006F61C`, `fn_800690D4`, ... |
 | `0x004` | record (below) | `fn_8012F8B8`, `fn_801B4334` |
-| `0x08C` | part container: `{+0x08 entity, +0x0C items, +0x10 count}`; an item (group) has `{+0x04 container, +0x08 key, +0x20 flags, +0x24 parts, +0x28 count}`; a part is a collision shape of 0x40 bytes and gets its vtable by kind: `{vtable slot, word, +0x08 definition, +0x0C kind, +0x10 entity, +0x14 / +0x20 position now and before, +0x2C key, +0x30 bone hash, +0x34 bone index, +0x3C radius}`; its definition (often in zone 0) is `{kind, key, bone hash, +0x0C offset (3 floats), +0x24 radius}`. What a kind adds after +0x40 is not converted (only kind 0, the sphere, is used in the first levels) | `fn_8012F6B0`, `fn_801B1778`, `fn_801AD050`, `fn_801ACD08` |
+| `0x08C` | part container: `{+0x08 entity, +0x0C items, +0x10 count}`; an item (group) has `{+0x04 container, +0x08 key, +0x20 flags, +0x24 parts, +0x28 count}`; a part is a collision shape of 0x40 bytes and gets its vtable by kind: `{vtable slot, word, +0x08 definition, +0x0C kind, +0x10 entity, +0x14 / +0x20 position now and before, +0x2C key, +0x30 bone hash, +0x34 bone index, +0x3C radius}`; its definition (often in zone 0) is `{kind, key, bone hash, +0x0C offset (3 floats), +0x24 radius}`. What a kind adds after +0x40 is not converted (only kind 0, the sphere, is used in the first levels) | `fn_8012F6B0`, `fn_801B1778`, `fn_801AD050`, `CollisionShape_BuildWorldTransform` |
 | `0x090` | scene object (below) | `fn_8012F8B8` |
 | `0x094`, `0x098` | words the base constructor clears | `fn_801B4334` |
 | `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `fn_8012F8B8` |
@@ -940,10 +940,10 @@ converted:
 | Object | Fields | Reader |
 |---|---|---|
 | screen set | `+0x04` its zone | `ScreenSet_Update` |
-| | `+0x08` capacity and `+0x0C` count of the draw list, `+0x10` its entries (the game writes them) | `fn_80199CE8`, `ScreenSet_Draw`, `fn_8019B860` |
-| | `+0x20` table of animations, `+0x28` table of screens, `+0x34` and `+0x3C` two more tables | `fn_80198F1C`, `fn_80199024`, `fn_80198F74`, `fn_80198FCC` |
-| table | `+0x00` root of a binary tree, `+0x04` / `+0x08` the nodes with the lowest and the highest key | `fn_8018E2F4`, `fn_8018E808` |
-| tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `fn_8018E2F4` (the walk), `fn_8018E808` (search by key), `fn_8018E8D8` |
+| | `+0x08` capacity and `+0x0C` count of the draw list, `+0x10` its entries (the game writes them) | `fn_80199CE8`, `ScreenSet_Draw`, `UIElement_CollectSelf` |
+| | `+0x20` table of animations, `+0x28` table of screens, `+0x34` and `+0x3C` two more tables | `fn_80198F1C`, `UIScreen_FixupAllNodes`, `fn_80198F74`, `fn_80198FCC` |
+| table | `+0x00` root of a binary tree, `+0x04` / `+0x08` the nodes with the lowest and the highest key | `UIHashTree_ForEach`, `UIHashTree_FindNode` |
+| tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `UIHashTree_ForEach` (the walk), `UIHashTree_FindNode` (search by key), `fn_8018E8D8` |
 | screen (the widget of a node) | `+0x13C` how many widgets it names, `+0x140` pointers to them | `UIWidgetFindChild` |
 | | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `UIScreen_UpdateGrid`, `fn_801987BC`, `UIScreen_StopLoopingSfx` |
 | every widget | `+0x00` type (hash of its name) | `fn_80199534`, `fn_80198C78` |

@@ -32,7 +32,7 @@ void   fn_8016A788(u8* p);                                                // 0x8
 u8*    fn_801842C8(u8* a);                                                // 0x801842C8
 void   fn_80184590(u8* a, u8* b);                                         // 0x80184590
 
-u8*    fn_8018E808(u8* table, u32 hash);                                  // 0x8018E808
+u8*    UIHashTree_FindNode(u8* table, u32 hash);                                  // 0x8018E808
 
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 
@@ -302,7 +302,7 @@ void fn_80173164(void* p) {
 // Restarts the animation referenced by *(p) +0x14: sets its time to 0 (wrapped into the clip
 // length at clip +0x20), clears +0x1C and runs the three follow-up updates (the first one only
 // when the new time went backwards).
-void fn_8018C3D0(void* p) {
+void AnimPlayerRestart(void* p) {
     u8* anim = *(u8**)(*(u8**)p + 0x14);
     if (anim != NULL) {
         f32 t = 0.0f;
@@ -377,13 +377,13 @@ void fn_8018DEF4(u8* arg0) {
 }
 
 // 0x8018E8D8
-// Table lookup by hash: returns the +4 field of the entry found by fn_8018E808, or NULL (also
+// Table lookup by hash: returns the +4 field of the entry found by UIHashTree_FindNode, or NULL (also
 // when the table is empty or NULL).
 void* UIHashTree_Find(void* table, u32 hash) {
     if (table == NULL || *(s32*)table == 0) {
         return NULL;
     }
-    u8* entry = fn_8018E808((u8*)table, hash);
+    u8* entry = UIHashTree_FindNode((u8*)table, hash);
     if (entry != NULL) {
         return *(void**)(entry + 0x4);
     }

@@ -63,7 +63,7 @@ void ExperimentBase_Delete(u8* p, s32 a);
 void fn_80081E84(u8* self);
 
 u8* fn_801B3308(void);
-s32 fn_801B33F4(u8* mgr, u8* key);
+s32 PtrListContains(u8* mgr, u8* key);
 void fn_801B3378(u8* p, u8* key);
 u32 fn_801EC880(u8* p, u32 hash);
 void fn_801EC8C4(u8* p, u32 a, u32 b);
@@ -261,7 +261,7 @@ u8* fn_8007D620(u8* p, s32 del) {
     s32 i;
     if (p == NULL) return p;
     *(void**)(p + 0x4) = lbl_8035AFD0;
-    if (fn_801B33F4(fn_801B3308(), p + 0xC8)) {
+    if (PtrListContains(fn_801B3308(), p + 0xC8)) {
         fn_801B3378(fn_801B3308(), p + 0xC8);
     }
     if (*(void**)(p + 0x2A8) != NULL) {

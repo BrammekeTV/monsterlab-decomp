@@ -33,7 +33,7 @@ void fn_801894B8(u8* p);                         // small_8018.cpp
 void fn_801894F4(u8* p);
 void fn_8018979C(u8*, s8*, s32*, s32*);          // src/leaf
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);
-void fn_8018D4CC(void* p);                       // small_8019.cpp
+void UIFree(void* p);                       // small_8019.cpp
 
 void* fn_801D40E0(s32 n);                        // small_801Dc.cpp
 s32 fn_801EE46C(u8* handle, const char* path);
@@ -225,7 +225,7 @@ void UIFont_Load(u8* arg0, const char* arg1) {
     fn_801894F4(font);
     fn_801894B8(font);
     if (UIRfFont_LoadAlbum(arg0, font, arg1) < (s32)*(u8*)(font + 0x3)) {
-        fn_8018D4CC(font);
+        UIFree(font);
         *(u8**)(arg0 + 0x8) = NULL;
         return;
     }

@@ -65,9 +65,9 @@ void fn_800BA2E8(u8* p);
 void fn_800BFAC0(u8* arg0, f32* arg1);
 s32 fn_800C0AE8(u8* p);
 
-s32 fn_801B1DD4(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
+s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
 u8* fn_801B3308(void);
-void fn_801B3310(u8* p, u8* q);
+void PtrListAddUnique(u8* p, u8* q);
 void fn_801B3378(u8* p, u8* key);
 s32 fn_801B52AC(u8* p);
 
@@ -159,7 +159,7 @@ void fn_8006BDF4(u8* arg0, u8* arg1) {
     *(s32*)(recA + 0x54) = 7;
     *(s32*)(recB + 0x54) = 7;
 
-    if (fn_801B1DD4(*(u8**)(arg0 + 0x8C), 0xF62113D5u, *(u8**)(arg1 + 0x8C), 0xF62113D5u,
+    if (PhysicsBodiesCollide(*(u8**)(arg0 + 0x8C), 0xF62113D5u, *(u8**)(arg1 + 0x8C), 0xF62113D5u,
                     recA, recB, *(f32*)(arg0 + 0x28)) == 0) {
         return;
     }
@@ -390,7 +390,7 @@ void fn_800BA51C(u8* arg0) {
     u32 span = (u32)(lbl_80346EB0[hit] - cur + 1);
     *(s32*)(arg0 + 0x12C) = cur + (s32)(rnd % span);
 
-    fn_801B3310(fn_801B3308(), arg0 + 0x3BC);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x3BC);
 }
 
 }  // extern "C"

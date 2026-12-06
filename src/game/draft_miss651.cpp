@@ -52,8 +52,8 @@ u8    Prop_IsHighlighted(u8* obj);                                   // 0x8006C6
 void  fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);              // 0x8019BBA4
-s32   fn_801B19C4(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, u8* d, u8 e);   // 0x801B19C4
-s32   fn_801B1DD4(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);   // 0x801B1DD4
+s32   PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, u8* d, u8 e);   // 0x801B19C4
+s32   PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);   // 0x801B1DD4
 s32   fn_801B52AC(u8* p);                                     // 0x801B52AC
 s32   fn_801B7A4C(u8* p, u8* obj);                            // 0x801B7A4C
 void* fn_801D40E0(s32 n);                                     // 0x801D40E0
@@ -389,7 +389,7 @@ s32 fn_8003E560(s32 idx) {
 // 0x8005628C
 // Collision response between two characters, dispatched on the type of the second (fn_801B52AC):
 // type 4 (solid), 6 (swept) and 8 (trigger). Types 4 / 6 run the part-vs-part hit test
-// (fn_801B19C4) and notify both objects (virtual 0x5C / 0x60), then call virtual 0xBC (arg0, arg1).
+// (PhysicsBodyListsCollide) and notify both objects (virtual 0x5C / 0x60), then call virtual 0xBC (arg0, arg1).
 void CharacterBase_Collide(u8* arg0, u8* arg1) {
     u8 hitA[0x6C], hitB[0x6C];
     RayHitInit(hitA);
@@ -404,14 +404,14 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
         u8* extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
         s32 airborne = 0;
         if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
-        if (fn_801B19C4(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0x7F20C9C6u, h0, h1, airborne, extra, 0) != 0) {
+        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0x7F20C9C6u, h0, h1, airborne, extra, 0) != 0) {
             (*(ObjFn*)(*(u8**)arg0 + 0x5C))(arg0, h0);
             (*(ObjFn*)(*(u8**)arg1 + 0x5C))(arg1, h1);
         } else {
             extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
             airborne = 0;
             if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
-            if (fn_801B19C4(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, extra, 0) != 0) {
+            if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, extra, 0) != 0) {
                 CharacterFireSlotTriggers(arg0, 6, arg1);
                 CharacterFireSlotTriggers(arg1, 6, arg0);
             }
@@ -460,7 +460,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
         u8* extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
         s32 airborne = 0;
         if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
-        if (fn_801B19C4(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, extra, 0) != 0) {
+        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, extra, 0) != 0) {
             (*(ObjFn*)(*(u8**)arg0 + 0x60))(arg0, h0);
             fn_80053AE8(arg0 + 0x838, 0x10);
             if (blocked == 0) {
@@ -484,7 +484,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
         if (PhysicsBodyGet(*(void**)fn_80053410(arg0)) == NULL) filter = 0xF62113D5u;
         // f1 (limit) is the f32 return value of fn_8005334C, passed straight through
         f32 limit = fn_8005334C(arg0);
-        if (fn_801B1DD4(*(u8**)(arg0 + 0x8C), filter, *(u8**)(arg1 + 0x8C), 0x4C7ED036u, h0, h1, limit) != 0) {
+        if (PhysicsBodiesCollide(*(u8**)(arg0 + 0x8C), filter, *(u8**)(arg1 + 0x8C), 0x4C7ED036u, h0, h1, limit) != 0) {
             (*(ObjFn*)(*(u8**)arg1 + 0xBC))(arg1, h1);
         }
     }

@@ -77,7 +77,7 @@ void* fn_801AC460(u8* anim, s32 a);                                     // 0x801
 void  fn_8018B2CC(u8* h, void* a, s32 b, s32 c, f32 d, f32 e);          // 0x8018B2CC
 void  fn_8018A948(u8* h, f32 t);                                        // 0x8018A948
 s32   fn_801AC51C(u8* p, u8* obj, u8* target);                              // 0x801AC51C
-void  fn_8018C3D0(u8* h);                                               // 0x8018C3D0                                               // 0x8020A398
+void  AnimPlayerRestart(u8* h);                                               // 0x8018C3D0                                               // 0x8020A398
 void  fn_801E839C(u8* p);                                               // 0x801E839C
 void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
 s32   fn_8012E7B0(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
@@ -552,7 +552,7 @@ void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
 // 0x800653F4
 // Starts animation `idx` of the projectile's anim def table on its render object (creating the
 // render handle at +0xA0 on first use). `playing` selects the running/stopped flag state; `restart`
-// additionally clears bit 0x10 of the handle flags and kicks fn_8018C3D0.
+// additionally clears bit 0x10 of the handle flags and kicks AnimPlayerRestart.
 void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
     u8* defs = *(u8**)(*(u8**)(p + 0x9c) + 0x48);
     void* hasRender = (*(void*(**)(u8*))(*(u8**)p + 0xc))(p);
@@ -598,7 +598,7 @@ void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
     if (restart != 0) {
         u8* h = *(u8**)(p + 0xa0);
         *(u32*)(h + 0xf0) &= ~0x10u;
-        fn_8018C3D0(*(u8**)(p + 0xa0));
+        AnimPlayerRestart(*(u8**)(p + 0xa0));
     }
 }
 

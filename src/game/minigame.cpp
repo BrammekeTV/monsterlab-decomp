@@ -195,9 +195,9 @@ f32   fn_8018BE30(u8* p, f32 t);                                     // 0x8018BE
 
 f32 AnimGetTime(void* anim);  // 0x8018BE78
 
-u8*   fn_801B161C(u8* p, u32 key);                          // 0x801B161C
+u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                          // 0x801B161C
 
-void* fn_801B18E4(u8* list);                                // 0x801B18E4
+void* PhysicsBodyGetBase(u8* list);                                // 0x801B18E4
 
 void   UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1C
 
@@ -317,7 +317,7 @@ void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
 u8* fn_801B3308(void);                                            // 0x801B3308
 
-void fn_801B3310(u8* p, u8* q);                                   // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
 u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
 
@@ -2142,10 +2142,10 @@ u8* CatchMinigame_Init(u8* p) {
     }
     lbl_805FAFE0 = p;
     lbl_805FAFA0 = 0x48012811;
-    fn_801B3310(fn_801B3308(), p + 0x100);
+    PtrListAddUnique(fn_801B3308(), p + 0x100);
     *(s32*)(p + 0x254) = 1;
     *(f32*)(p + 0x270) = 1.0f;
-    fn_801B3310(fn_801B3308(), p + 0x1BC);
+    PtrListAddUnique(fn_801B3308(), p + 0x1BC);
     f32 hiA = lbl_805FC5E8[1];
     *(f32*)(p + 0xF58) = lbl_805FC5E8[0] + (hiA - lbl_805FC5E8[0]) * (2.3283064e-10f * (f32)RandomU32());
     f32 hiB = lbl_805FC5F0[1];
@@ -2871,8 +2871,8 @@ void fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t) {
     // The "Bucket" shape in the lab's shape list (NULL list if empty), and the chunk's own shape.
     u8* shapes = *(u8**)(*(u8**)(mgr + 0x29C) + 0x8C);
     u8* list = (*(s32*)(shapes + 0x10) == 0) ? NULL : **(u8***)(shapes + 0xC);
-    u8* bucket = fn_801B161C(list, kHashBucket);
-    u8* own = (u8*)fn_801B18E4(*(u8**)(chunk + 0x8C));
+    u8* bucket = PhysicsBody_FindShapeByKey(list, kHashBucket);
+    u8* own = (u8*)PhysicsBodyGetBase(*(u8**)(chunk + 0x8C));
     u8* ctl = *(u8**)(mgr + 0x29C);
     s32 caught = 0;
 
@@ -2920,7 +2920,7 @@ void fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t) {
     // Second catch object (mgr+0x2A0): only when the bucket did not catch it.
     u8* ctl2 = *(u8**)(mgr + 0x2A0);
     if (*(u8*)(ctl2 + 0x270) != 0 && caught == 0) {
-        u8* o = (u8*)fn_801B18E4(*(u8**)(ctl2 + 0x8C));
+        u8* o = (u8*)PhysicsBodyGetBase(*(u8**)(ctl2 + 0x8C));
         f32 ddx = *(f32*)(o + 0x14) - hx;
         f32 ddy = *(f32*)(o + 0x18) - hy;
         f32 dist = SqrtGuard(ddx * ddx + ddy * ddy);
@@ -3565,8 +3565,8 @@ s32 fn_80082F9C(u8* self, u8* other) {
     u8* r5 = *(u8**)(other + 0x8C);
     u8* first = NULL;
     if (*(s32*)(r5 + 0x10) != 0) first = *(u8**)(*(u8**)(r5 + 0xC));
-    u8* a = fn_801B161C(first, kHashBucket);
-    u8* b = (u8*)fn_801B18E4(*(u8**)(self + 0x8C));
+    u8* a = PhysicsBody_FindShapeByKey(first, kHashBucket);
+    u8* b = (u8*)PhysicsBodyGetBase(*(u8**)(self + 0x8C));
     f32 dx = *(f32*)(a + 0x14) - *(f32*)(b + 0x14);
     f32 dy = *(f32*)(a + 0x18) - *(f32*)(b + 0x18);
     f32 dz = *(f32*)(a + 0x1C) - *(f32*)(b + 0x1C);
@@ -3618,8 +3618,8 @@ s32 fn_80082F9C(u8* self, u8* other) {
 // entries is below the sum of their radii (+0x3C), latches the contact on both objects.
 s32 fn_80083314(u8* self, u8* other) {
     if (*(u8*)(other + 0x270) == 0) return 0;
-    u8* a = (u8*)fn_801B18E4(*(u8**)(self + 0x8C));
-    u8* b = (u8*)fn_801B18E4(*(u8**)(other + 0x8C));
+    u8* a = (u8*)PhysicsBodyGetBase(*(u8**)(self + 0x8C));
+    u8* b = (u8*)PhysicsBodyGetBase(*(u8**)(other + 0x8C));
     f32 dx = *(f32*)(b + 0x14) - *(f32*)(a + 0x14);
     f32 dy = *(f32*)(b + 0x18) - *(f32*)(a + 0x18);
     f32 dz = *(f32*)(b + 0x1C) - *(f32*)(a + 0x1C);
@@ -3730,7 +3730,7 @@ void fn_80083A4C(void) {
 
 // 0x80083BD4
 // Per-frame update: clears the byte at +0x284, copies the float at +0x288 into the child returned by virtual slot +0x10,
-// then divides the float at +0x24 of the record found via fn_801B161C by the table entry picked by RaySceneTest.
+// then divides the float at +0x24 of the record found via PhysicsBody_FindShapeByKey by the table entry picked by RaySceneTest.
 void fn_80083BD4(u8* arg0) {
     fn_8008378C(arg0);
     *(u8*)(arg0 + 0x284) = 0;
@@ -3748,7 +3748,7 @@ void fn_80083BD4(u8* arg0) {
         base = *(u8**)(*(u8**)(w + 0xC));
     }
 
-    u8* rec = fn_801B161C(base, 0x17C7F120u);
+    u8* rec = PhysicsBody_FindShapeByKey(base, 0x17C7F120u);
     s32 idx = RaySceneTest(rec);
     u8* body = *(u8**)(rec + 0x8);
     *(f32*)(body + 0x24) = *(f32*)(body + 0x24) / lbl_803464C8[idx];
@@ -4222,11 +4222,11 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
 // the two radii (+0x3C of each).
 u32 /*0x06*/ BrainPowerUpIsTouchingHead(u32 /*0x59*/ a0) {
     u8* self = (u8*)(uintptr_t)a0;
-    u8* mine = (u8*)fn_801B18E4(*(u8**)(self + 0x8C));
+    u8* mine = (u8*)PhysicsBodyGetBase(*(u8**)(self + 0x8C));
     u8* head = *(u8**)(self + 0x264);
     u8* list = *(u8**)(*(u8**)(head + 0x29C) + 0x8C);
     u8* first = (*(s32*)(list + 0x10) == 0) ? NULL : **(u8***)(list + 0xC);
-    u8* legs = fn_801B161C(first, 0xCB8DAE3Eu);  // "legs"
+    u8* legs = PhysicsBody_FindShapeByKey(first, 0xCB8DAE3Eu);  // "legs"
     f32 dx = *(f32*)(legs + 0x14) - *(f32*)(mine + 0x14);
     f32 dy = *(f32*)(legs + 0x18) - *(f32*)(mine + 0x18);
     f32 dz = 0.0f;

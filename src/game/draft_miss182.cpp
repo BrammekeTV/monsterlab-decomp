@@ -61,11 +61,11 @@ s32 fn_8010A49C(u8* p, s32 kind);                                            // 
 s32    SaveFindPartsOfDef(u8* p, s32 a);                                     // 0x8011BC40
 void   fn_8013A4A0(s32 a, s32 b);                                     // 0x8013A4A0
 void   fn_8013C06C(u8* p);                                            // 0x8013C06C
-char* fn_8013E3BC(const char* src);                                            // 0x8013E3BC
-void   fn_8013E3D0(f32 v);                                            // 0x8013E3D0
-void   fn_8013E3D8(f32 v);                                            // 0x8013E3D8
-void   fn_8013E3E0(f32 v);                                            // 0x8013E3E0
-void   fn_8013E3E8(f32 v);                                            // 0x8013E3E8
+char* Matchup_SetOpponentName(const char* src);                                            // 0x8013E3BC
+void   Matchup_SetOpponentFloat0(f32 v);                                            // 0x8013E3D0
+void   Matchup_SetOpponentFloat1(f32 v);                                            // 0x8013E3D8
+void   Matchup_SetOpponentFloat2(f32 v);                                            // 0x8013E3E0
+void   Matchup_SetOpponentFloat3(f32 v);                                            // 0x8013E3E8
 void   fn_8013E41C(s32 v);                                            // 0x8013E41C
 void   fn_8013E424(s32 v);                                            // 0x8013E424
 void   fn_8013E42C(s32 v);                                            // 0x8013E42C
@@ -721,11 +721,11 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         }
         return 1;
     case 63: {
-        fn_8013E3BC((const char*)(msg + 0x14));
-        fn_8013E3D0(*(f32*)(msg + 4));
-        fn_8013E3D8(*(f32*)(msg + 8));
-        fn_8013E3E0(*(f32*)(msg + 0xC));
-        fn_8013E3E8(*(f32*)(msg + 0x10));
+        Matchup_SetOpponentName((const char*)(msg + 0x14));
+        Matchup_SetOpponentFloat0(*(f32*)(msg + 4));
+        Matchup_SetOpponentFloat1(*(f32*)(msg + 8));
+        Matchup_SetOpponentFloat2(*(f32*)(msg + 0xC));
+        Matchup_SetOpponentFloat3(*(f32*)(msg + 0x10));
         u8* q = msg;
         u8* dst = lbl_803E69D8;
         for (s32 i = 0; i < 5; i++) {

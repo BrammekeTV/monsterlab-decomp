@@ -28,7 +28,7 @@ void* UIAnim_FindByName(void* set, u32 hash);                          // 0x8019
 s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                 // 0x8019BBA4
 s32   fn_8019BC80(u8* arg0, u32 arg1);                           // 0x8019BC80
 u8*   fn_801B3308(void);                                         // 0x801B3308
-void  fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 u8*   fn_801F61AC(u8* arg0, s32 arg1);                           // 0x801F61AC
 void  fn_801F85E4(u8* p, const u8* src, s32 count);              // 0x801F85E4
@@ -221,8 +221,8 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(f32*)(arg0 + 0x19C) = 0.00001f;
     fn_801F8FA0(arg0 + 0x108, 0.0000001f);
     fn_801F8F34(arg0 + 0x108, 0.000001f);
-    fn_801B3310(fn_801B3308(), arg0 + 0x4C);
-    fn_801B3310(fn_801B3308(), arg0 + 0x108);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x4C);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x108);
     *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x20) + 2.0f;
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x24) + 2.0f;
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) - 2.0f;

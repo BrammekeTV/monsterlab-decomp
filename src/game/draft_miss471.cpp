@@ -6,7 +6,7 @@ extern "C" {
 void  OSReport(const char* fmt, ...);
 u32   OSGetBusClock(void);                                                     // reads 0x800000F8
 void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));
-void  fn_801B2E10(u8* alarm, void* context);                                                       // alarm handler (0x801B2E10)
+void  RumbleAlarmHandler(u8* alarm, void* context);                                                       // alarm handler (0x801B2E10)
 u64   fn_8032FB38(u32 clk, f32 secs);                                          // 0x8032FB38
 u32   RandomU32(void);
 s32   TriggerDoAction(void* action, void* a1, void* a2);
@@ -25,7 +25,7 @@ void  fn_800CD018(u8* p, f32 v);
 void  fn_800CDCC4(u8* p, u8* a, u8* b);
 
 void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);
-void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);
+void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
 u8*   fn_801B3308(void);
 void  fn_801B3378(u8* p, u8* key);
 
@@ -190,15 +190,15 @@ void fn_800CFCFC(u8* p, f32 a, f32 b) {
 
 // 0x801AFA0C
 // Saves the current point at +0x14/+0x18/+0x1C into +0x20..+0x28, computes a new point from
-// the record at +8 through fn_801ACD08, and updates +0x3C..+0x48. When del != 0 the new point is
+// the record at +8 through CollisionShape_BuildWorldTransform, and updates +0x3C..+0x48. When del != 0 the new point is
 // also written back to +0x20..+0x28.
 void fn_801AFA0C(u8* p, s32 del) {
-    u8 out[0x30];  // fn_801ACD08 writes its point at out+0x24..+0x2C
+    u8 out[0x30];  // CollisionShape_BuildWorldTransform writes its point at out+0x24..+0x2C
 
     *(f32*)(p + 0x20) = *(f32*)(p + 0x14);
     *(f32*)(p + 0x24) = *(f32*)(p + 0x18);
     *(f32*)(p + 0x28) = *(f32*)(p + 0x1C);
-    fn_801ACD08(p, *(u8**)(p + 0x8) + 0xC, out, *(f32*)(p + 0x18), *(f32*)(p + 0x14));
+    CollisionShape_BuildWorldTransform(p, *(u8**)(p + 0x8) + 0xC, out, *(f32*)(p + 0x18), *(f32*)(p + 0x14));
 
     u8* q = *(u8**)(p + 0x8);
     u8* t = *(u8**)(p + 0x10);
@@ -219,7 +219,7 @@ void fn_801AFA0C(u8* p, s32 del) {
 // 0x801B2FF0
 // Sets the rumble/motor level at +0xC to a. When it changes on an active device (+0x10), starts
 // the motor with a timed alarm at +0x18 (level 0) or stops it (level 1).
-void fn_801B2FF0(u8* p, f32 a) {
+void RumbleChannel_SetLevel(u8* p, f32 a) {
     f32 cur = *(f32*)(p + 0xC);
     if (cur != a) {
         if (*(u8*)(p + 0x10) != 0) {
@@ -227,7 +227,7 @@ void fn_801B2FF0(u8* p, f32 a) {
                 WPADControlMotor(*(s32*)(p + 0x4), 0);
                 u32 clk = OSGetBusClock();
                 u64 tick = fn_8032FB38(clk, a * (f32)(clk >> 2));
-                OSSetAlarm(p + 0x18, tick, (void (*)(void))fn_801B2E10);
+                OSSetAlarm(p + 0x18, tick, (void (*)(void))RumbleAlarmHandler);
             } else if (a == lbl_805FFAF4) {
                 fn_80234418(p + 0x18);
                 WPADControlMotor(*(s32*)(p + 0x4), 1);

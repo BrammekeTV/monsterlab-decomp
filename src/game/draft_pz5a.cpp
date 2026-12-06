@@ -316,7 +316,7 @@ void fn_801B3C20(u8* arg0, u8* arg1) {
 // +0..+0x18 seven f32 (+0x18 = distance), +0x1C..+0x3C nine f32, +0x50 s32, +0x54 s32 = 7,
 // +0x58 part, +0x5C owner id, +0x60 owner, +0x64 list record, +0x68 other part.
 // Returns 1 on the first pair that collides (results written to outA/outB), else 0.
-s32 fn_801B19C4(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e) {
+s32 PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e) {
     u8* ra = NULL;
     for (u32 i = 0; i < *(u32*)(a + 0x10); i++) {
         u8* rec = *(u8**)(*(u8**)(a + 0xC) + i * 4);

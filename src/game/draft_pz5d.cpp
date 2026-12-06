@@ -71,7 +71,7 @@ s32  BattleListActions(u8* stats, void* out);  // 0x8021415C
 s32  FighterStatsGet(u8* stats, s32 i);     // 0x80214950
 s32  PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
 s32  fn_80220974(f32 r);                    // 0x80220974
-void fn_8018D370(const char* fmt, ...);     // 0x8018D370 (debug log)
+void UIDebugLog(const char* fmt, ...);     // 0x8018D370 (debug log)
 void NoticePosted(u8* p, s32 idx);          // 0x8022DF3C
 u64  __shl2i(s32, s32, s32);                // 0x8032F9A0
 u64  __shr2u(s32, s32, s32);                // 0x8032F9C4
@@ -596,12 +596,12 @@ typedef void (*TreeCb)(void* a, void* b);
 static void TreeWalk(u8* node, TreeCb cb) {
     u8* left = *(u8**)(node + 0xC);
     if (left != NULL) {
-        if (cb == NULL) fn_8018D370(lbl_803816F8);
+        if (cb == NULL) UIDebugLog(lbl_803816F8);
         else TreeWalk(left, cb);
     }
     u8* right = *(u8**)(node + 0x10);
     if (right != NULL) {
-        if (cb == NULL) fn_8018D370(lbl_803816F8);
+        if (cb == NULL) UIDebugLog(lbl_803816F8);
         else TreeWalk(right, cb);
     }
     cb(*(void**)(node + 0), *(void**)(node + 4));
@@ -610,10 +610,10 @@ static void TreeWalk(u8* node, TreeCb cb) {
 // 0x8018E2F4
 // Runs cb over every node of the tree whose root pointer is at table+0 (children first). Returns -2
 // (and logs) if the table, its root or the callback is NULL, else 0.
-s32 fn_8018E2F4(void* table, void* cb) {
+s32 UIHashTree_ForEach(void* table, void* cb) {
     u8* root = *(u8**)table;
     if (cb == NULL || root == NULL) {
-        fn_8018D370(lbl_803816F8);
+        UIDebugLog(lbl_803816F8);
         return -2;
     }
     TreeWalk(root, (TreeCb)cb);

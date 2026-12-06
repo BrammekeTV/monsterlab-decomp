@@ -45,7 +45,7 @@ void  fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2
 void  fn_8018A948(u8* obj, f32 t);                             // 0x8018A948
 f32   fn_8018AF28(u8* obj, f32* a, f32* b);                    // 0x8018AF28
 f32   fn_8018BE30(u8* p, f32 t);                               // 0x8018BE30
-void  fn_8018C3D0(void* p);                                    // 0x8018C3D0
+void  AnimPlayerRestart(void* p);                                    // 0x8018C3D0
 u8*   fn_8018C47C(u8* obj);                                    // 0x8018C47C
 void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
 s32   UIRenderModule_BeginFrame(void* gx);                                   // 0x8019600C
@@ -398,7 +398,7 @@ void Prop_SetState(u8* prop, u32 state, f32 t) {
                 fn_8018B2CC(*(u8**)(prop + 0xA0), clip, (s32)(fl | 0x10000), 0, lbl_805FD500, lbl_805FD500);
                 *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) = fl;
                 *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) &= 0xFFFFFFEFu;
-                fn_8018C3D0(*(u8**)(prop + 0xA0));
+                AnimPlayerRestart(*(u8**)(prop + 0xA0));
                 u8* ro = *(u8**)(prop + 0xA0);
                 f32 saved = *(f32*)(ro + 0xB0);
                 *(f32*)(ro + 0xB0) = t * *(f32*)(clip + 0x20);

@@ -20,7 +20,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x80145
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                   // 0x80145F9C
 
 u8*   fn_801B3308(void);                                              // 0x801B3308
-void  fn_801B3310(u8* p, u8* q);                                      // 0x801B3310
+void  PtrListAddUnique(u8* p, u8* q);                                      // 0x801B3310
 void* fn_801B50FC(u8* p);                                             // 0x801B50FC
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 void  fn_801C5C74(u8* obj, f32* a, f32* b);                           // 0x801C5C74
@@ -500,7 +500,7 @@ void fn_8007D860(u8* self) {
     *(f32*)(self + 0x174) = 0.2f;
     *(f32*)(self + 0x178) = 1.0f;
     *(u8*)(self + 0x17C) = 0;
-    fn_801B3310(fn_801B3308(), self + 0xC8);
+    PtrListAddUnique(fn_801B3308(), self + 0xC8);
     if (lbl_805FBBAC == NULL) {
         void* v = fn_801D40E0(1);
         if (v != NULL) v = fn_80209814(v);

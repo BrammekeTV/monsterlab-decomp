@@ -27,7 +27,7 @@ void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 
 void* fn_80083710(void* obj, s32 del);                            // 0x80083710 (base dtor call + delete)
 void  fn_80083770(u8* a3, s32 a4);                                // 0x80083770
 void  fn_8008378C(u8* a3);                                        // 0x8008378C
-u8*   fn_801B161C(u8* p, u32 key);                                // 0x801B161C
+u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                // 0x801B161C
 
 // 0x80081A04
 // Script callback: the brain toss freebie duration for the entry RaySceneTest selects.
@@ -135,7 +135,7 @@ void fn_80084D3C(f32* out, u8* ctx) {
     if (*(s32*)(sub + 0x10) != 0) {
         arg = *(u8**)(*(u8**)(sub + 0xC));
     }
-    u8* v = fn_801B161C(arg, 0x17C7F120u);
+    u8* v = PhysicsBody_FindShapeByKey(arg, 0x17C7F120u);
     out[0] = *(f32*)(v + 0x14);
     out[1] = *(f32*)(v + 0x18);
     out[2] = *(f32*)(v + 0x1C);

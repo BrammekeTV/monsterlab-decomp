@@ -1,0 +1,50 @@
+# naming_16: names from reading the code/asm (old new  # evidence)
+fn_8018C3D0 AnimPlayerRestart  # sets the animation time back to 0 and runs the follow-up updates; called by PropPlayAnim, ProjectileAnimate, Prop_SetState
+fn_8018CA38 UIEngine_Update  # per-frame UI update; logs "UIEngine : not initialized": pad events to the top screen, cursor, current screen set
+fn_8018D370 UIDebugLog  # printf-style log into the shared UI message buffer then GameLog(4, 1, "%s", buf); 150 UI callers
+fn_8018D4CC UIFree  # frees a UI object through the UI heap; called by the UI*_Destroy functions
+fn_8018D534 UIElement_UpdateTransformCallback  # tree-walk callback that forwards the node to UIElement_UpdateTransform
+fn_8018D68C UIEngine_GetCursorPosImpl  # copies the cursor widget position; logs "UIEngine::GetCursorPos : cursor not defined"
+fn_8018E2F4 UIHashTree_ForEach  # runs a callback over every node of the tree; logs "UIHashTree : null pointer param on call"
+fn_8018E808 UIHashTree_FindNode  # binary-tree lookup called by UIHashTree_Find; logs "UIHashTree : empty tree no nodes"
+fn_8018E928 UIHashTree_WalkPostOrder  # recursive post-order walk used by UIHashTree_ForEach
+fn_80199024 UIScreen_FixupAllNodes  # runs UIHashTree_ForEach over the screen's node table (+0x28) with UIScreen_FixupCallback
+fn_801994A0 UISlider_Delete  # slider vtable lbl_803833E0 slot 0x8, deleting destructor
+fn_8019956C UIElement_GetMatrix  # UI element vtables slot 0x34: returns the element matrix at +0xF0
+fn_8019B860 UIElement_CollectSelf  # UI element vtables slot 0x20 (CollectChildren slot): appends the element to the growable draw list
+fn_80138250 ZoneSlot_Acquire  # body of AcquireZoneSlot: slot state 0 -> 5 in the world's 0x30-byte slot table
+fn_80138380 ZoneSlot_Release  # body of ReleaseZoneSlot: slot state 5 -> 0
+fn_80138964 ZoneSlot_GetZone  # returns the zone word (+8) of a slot record, -2 when out of range; called by WorldResetLateSlots
+fn_80139140 WorldSweepGroundRay  # sweeps a 200-unit ray against the shape of every live world object, keeps the nearest hit; called by CharacterBase_TrackGround and CharacterBase_PhysicsStep
+fn_8013ADD8 FriendList_Scroll  # body of FriendListScrollUp/FriendListScrollDown: steps the list index and marks the four visible entries dirty
+fn_8013AFF0 FriendList_RefreshSlots  # refreshes the four visible friend slot widgets ("Match Friend"); called by FriendListSort and GetFriendStatusString
+fn_8013E2DC Matchup_FreeMonsterEntries  # body of CleanupMonsters: frees the five entries of both entry tables
+fn_8013E3BC Matchup_SetOpponentName  # copies up to 15 characters into the shared name buffer; called by GameNetDistributeChunkCallback
+fn_8013E3D0 Matchup_SetOpponentFloat0  # stores lbl_805FB398 from a received chunk (GameNetDistributeChunkCallback); read back by InspectOpponentUpdate
+fn_8013E3D8 Matchup_SetOpponentFloat1  # stores lbl_805FB39C from a received chunk
+fn_8013E3E0 Matchup_SetOpponentFloat2  # stores lbl_805FB3A0 from a received chunk
+fn_8013E3E8 Matchup_SetOpponentFloat3  # stores lbl_805FB3A4 from a received chunk
+fn_8013E3FC Matchup_GetOpponentFloat0  # returns lbl_805FB398; called by InspectOpponentUpdate
+fn_8013E404 Matchup_GetOpponentFloat1  # returns lbl_805FB39C; called by InspectOpponentUpdate
+fn_8013E40C Matchup_GetOpponentFloat2  # returns lbl_805FB3A0; called by InspectOpponentUpdate
+fn_8013E414 Matchup_GetOpponentFloat3  # returns lbl_805FB3A4; called by InspectOpponentUpdate
+fn_8013F160 Matchup_UpdateTimers  # per-frame: the matchup cleanup countdown (MatchupCleanup at zero) and the matchup timeout countdown
+fn_8013F45C AlertScreen_UpdateButtons  # called by AlertShowScreen: enables the four buttons, shows the icons by flag bits, swaps the Alert_icon pair
+fn_801ACD08 CollisionShape_BuildWorldTransform  # builds the shape's world transform from the owner's bone matrix or position; called by the shape update slots
+fn_801AD6AC BoxBoxPenetration  # box-vs-box test on the box axes; writes hit point, normal and depth
+fn_801AE9AC SegmentVsAabb  # slab test of a segment against an axis-aligned box grown by a margin
+fn_801AEE84 SegmentVsObb  # segment against an oriented box (3x3 orientation, half extents)
+fn_801B161C PhysicsBody_FindShapeByKey  # linear search of the shape pointer array (+0x24, count +0x28) by the key at +0x2C
+fn_801B18E4 PhysicsBodyGetBase  # PhysicsBodyGet for the body with id 0xF62113D5 ("Base")
+fn_801B19C4 PhysicsBodyListsCollide  # tests each enabled shape of one named body list against another through shape slot 0x14; called by CharacterAttackCollide and CharacterBase_Collide
+fn_801B1DD4 PhysicsBodiesCollide  # tests body idA against body idB shape by shape through slot 0x1C, fills the contact records
+fn_801B27F4 RumbleInit  # creates the four rumble channel objects and registers the per-frame callback
+fn_801B28C4 RumbleShutdown  # unregisters the callback and deletes the four rumble channels
+fn_801B29B0 RumbleUpdate  # the per-frame callback RumbleInit registers: ticks the remaining time and stops the channel at zero
+fn_801B2E10 RumbleAlarmHandler  # OSAlarm handler: toggles the motor through WPADControlMotor and re-arms the alarm
+fn_801B2ED0 RumbleChannel_Delete  # vtable lbl_80383BAC slot 0x8, deleting destructor
+fn_801B2F10 RumbleChannel_Start  # vtable lbl_80383BAC slot 0x10: arms the alarm and turns the motor on
+fn_801B2FAC RumbleChannel_Stop  # vtable lbl_80383BAC slot 0x14: stops the motor and cancels the alarm
+fn_801B2FF0 RumbleChannel_SetLevel  # vtable lbl_80383BAC slot 0xC: stores the level and starts or stops the motor
+fn_801B3310 PtrListAddUnique  # appends a pointer to a 0x20-capacity list unless already present
+fn_801B33F4 PtrListContains  # returns TRUE when the key is in the list

@@ -14,7 +14,7 @@ void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
 void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 
@@ -74,7 +74,7 @@ void  fn_801C7E0C(u8* p, s32 del);                                              
 
 u32   StringHash(const char* s);                                // 0x801EB704
 
-void fn_8018D4CC(void* p);                                        // 0x8018D4CC
+void UIFree(void* p);                                        // 0x8018D4CC
 
 void operator_delete(void* p);                                   // 0x801D426C
 
@@ -99,7 +99,7 @@ s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out);  // 0x801A9174
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -117,11 +117,11 @@ void UIParticleEffect_SetActive(u32 a0, u32 /*0x06*/ a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 2) {
-        fn_8018D370(lbl_80381868 + 0x3D0, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3D0, FormatHashString(a0));
         return;
     }
     if (*(s32*)(el + 0x13C) != 3) {
-        fn_8018D370(lbl_80381868 + 0x460, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x460, FormatHashString(a0));
         return;
     }
     UIParticleEffect_SetVisible(el, (s32)a1 > 0);
@@ -132,7 +132,7 @@ void UIParticleEffect_SetActive(u32 a0, u32 /*0x06*/ a1) {
 u8* UIParticleEffect_Create(void) {
     u8* p = (u8*)UIEngineAlloc(0x18C, lbl_803836A8, lbl_805F94D0, 0x2C);
     if (p == NULL) {
-        fn_8018D370(lbl_803836C0);
+        UIDebugLog(lbl_803836C0);
         return NULL;
     }
     *(void**)(p + 0x138) = lbl_803836EC;
@@ -149,7 +149,7 @@ u8* UIParticleEffect_Create(void) {
 
 // 0x801A85C0
 // Clears the per-item back pointer (+0x74) of every entry in the list at +0x178, frees the list
-// through fn_801C83AC, then calls fn_8018D4CC on the object itself.
+// through fn_801C83AC, then calls UIFree on the object itself.
 s32 UIParticleEffect_Destroy(u8* arg0) {
     UIParticleEffect_FindActive(arg0);
     if (*(u8**)(arg0 + 0x178) != NULL) {
@@ -162,7 +162,7 @@ s32 UIParticleEffect_Destroy(u8* arg0) {
     }
     fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
     *(void**)(arg0 + 0x178) = NULL;
-    fn_8018D4CC(arg0);
+    UIFree(arg0);
     return 0;
 }
 

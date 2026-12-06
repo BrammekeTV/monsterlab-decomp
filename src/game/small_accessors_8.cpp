@@ -14,7 +14,7 @@ extern "C" u8* fn_8016EB4C(u8* a3) {
 }
 
 // 0x8019956C
-extern "C" u8* fn_8019956C(u8* a3) {
+extern "C" u8* UIElement_GetMatrix(u8* a3) {
     return a3 + 0xF0;
 }
 

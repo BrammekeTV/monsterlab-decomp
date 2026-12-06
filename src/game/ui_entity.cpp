@@ -13,7 +13,7 @@ void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
 void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 
@@ -87,7 +87,7 @@ extern const char lbl_80383084[];   // 0x80383084 ("UIEntity : unable to locate 
 typedef u8* (*GetModelFn)(u8* self);
 
 extern "C" {
-void fn_8018D4CC(void* p);                                      // 0x8018D4CC (free)
+void UIFree(void* p);                                      // 0x8018D4CC (free)
 
 s32 UIEntity_SetBone(void* obj, u32 arg1);  // 0x801A30C0
 
@@ -98,7 +98,7 @@ s32 UIEntity_UpdateBones(u8* arg0);  // 0x801A31BC
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -116,11 +116,11 @@ void UIEntity_SetEntity(u32 a0, BOOL a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 2) {
-        fn_8018D370(lbl_80381868 + 0x3D0, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3D0, FormatHashString(a0));
         return;
     }
     if (*(s32*)(el + 0x13C) != 1) {
-        fn_8018D370(lbl_80381868 + 0x400, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x400, FormatHashString(a0));
         return;
     }
     UIEntity_SwapEntity(el, (void*)(uintptr_t)a1);
@@ -132,11 +132,11 @@ void UIEntity_SetOffsetBone(u32 a0, u32 a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 2) {
-        fn_8018D370(lbl_80381868 + 0x3D0, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x3D0, FormatHashString(a0));
         return;
     }
     if (*(s32*)(el + 0x13C) != 1) {
-        fn_8018D370(lbl_80381868 + 0x400, FormatHashString(a0));
+        UIDebugLog(lbl_80381868 + 0x400, FormatHashString(a0));
         return;
     }
     UIEntity_SetBone(el, a1);
@@ -160,7 +160,7 @@ void* UIEntity_Create(void) {
 // 0x801A2E60
 // Frees the pointer passed in (r3) and returns 0.
 s32 UIEntity_Destroy(u8* arg0) {
-    fn_8018D4CC(arg0);
+    UIFree(arg0);
     return 0;
 }
 
@@ -215,13 +215,13 @@ s32 UIEntity_SetBone(void* obj, u32 arg1) {
     if (child == NULL) {
         fn_8018D2B8(lbl_80382F80 + 0x48);
     } else if ((*(VFnP*)(*(u8**)child + 0x10))(child) == NULL) {
-        fn_8018D370(lbl_80382F80 + 0x88);
+        UIDebugLog(lbl_80382F80 + 0x88);
         return -1;
     }
     child = fn_801B7198(arg0 + 0x140, 0);
     u8* model = (*(VFnP*)(*(u8**)child + 0x10))(child);
     if (fn_8018BDE0(model, (s32)arg1) <= -1) {
-        fn_8018D370(lbl_80382F80 + 0xAC, FormatHashString(arg1));
+        UIDebugLog(lbl_80382F80 + 0xAC, FormatHashString(arg1));
         return -1;
     }
     *(u32*)(arg0 + 0x144) = arg1;

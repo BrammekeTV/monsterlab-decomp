@@ -754,7 +754,7 @@ static const SirField kUiRootFields[] = {
     { 0x14, SIR_PTR, UI_ROOT_FONTS },   // code: ScreenSetsInit, fn_8018C9DC (font n is root[0x14 + (n - 1) * 4])
     { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and UIParticleEffect_Unproject read (+0x20..+0x68)
     { 0x6C, SIR_U32, 5 },     // code: UIText_Update (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
-    // 0x80: u8 (ScreenSetsActivate, fn_8018CA38)
+    // 0x80: u8 (ScreenSetsActivate, UIEngine_Update)
     { 0x84, SIR_U32, 4 },     // code: ScreenSetsCurrent (+0x84), fn_8018CF1C (+0x84..+0x90), UiInit clears them
     // 0x94: u8 (UIScreen_Update)
 };
@@ -1767,7 +1767,7 @@ static const SirField kPtrCountFields[] = {
 // A part (fn_8012F6B0) is a collision shape: vtable slot, a word the function clears, +0x08 its
 // definition, +0x0C the kind that picks the vtable, +0x10 the entity, +0x14 and +0x20 its position
 // now and before (fn_801AD050), +0x2C the group key, +0x30 a bone's name hash and +0x34 the bone's
-// index (-1: not looked up yet, fn_801ACD08), +0x3C the radius. The fields a kind adds after
+// index (-1: not looked up yet, CollisionShape_BuildWorldTransform), +0x3C the radius. The fields a kind adds after
 // +0x40 are not converted yet (only kind 0, the sphere, is in the first levels).
 // The definition: +0x00 kind, +0x04 key, +0x08 bone hash, +0x0C offset on the bone (3 floats),
 // +0x24 radius. Some kinds read more floats (their update, vtable slot +0x10): kind 3 +0x40..+0x48
@@ -2496,9 +2496,9 @@ static const SirField kZoneEffectFields[] = {
 
 // ---- screen set of a shared zone (zone slot +0x100)
 //
-// fn_80135BC0 hands the slot's +0x100 to fn_80199024, which walks the binary tree behind the
-// table at +0x28 (fn_8018E2F4: table +0 is the root, +4 and +8 the nodes with the lowest and the
-// highest key, which fn_8018E808 compares a searched key with; a node is {+0x00 key, +0x04 widget,
+// fn_80135BC0 hands the slot's +0x100 to UIScreen_FixupAllNodes, which walks the binary tree behind the
+// table at +0x28 (UIHashTree_ForEach: table +0 is the root, +4 and +8 the nodes with the lowest and the
+// highest key, which UIHashTree_FindNode compares a searched key with; a node is {+0x00 key, +0x04 widget,
 // +0x0C left, +0x10 right}) and for each node's widget its children (UIWidgetWalkTree: first child at
 // +0x120, next sibling at +0x124; fn_80199534 reads a child's first word). Of the set itself that
 // is all that is typed so far; of the widgets, the part every kind has (kUiWidgetFields).
@@ -2549,9 +2549,9 @@ static const SirField kUiSetFields[] = {
                               //       GameSessionUpdate with "UI_MSA_Loading")
     { 0x04, SIR_U32, 1 },     // code: the set's zone (ScreenSet_Update)
     { 0x08, SIR_U32, 2 },     // code: draw list: capacity and count (fn_80199CE8, ScreenSet_Draw),
-    { 0x10, SIR_PTR, 1 },     //       and its entries, which the game writes (fn_8019B860)
+    { 0x10, SIR_PTR, 1 },     //       and its entries, which the game writes (UIElement_CollectSelf)
     { 0x20, SIR_PTR, 1 },     // code: table of animations (fn_80198F1C)
-    { 0x28, SIR_PTR, 1 },     // code: table of screens (fn_80199024, ScreenSetFindWidget)
+    { 0x28, SIR_PTR, 1 },     // code: table of screens (UIScreen_FixupAllNodes, ScreenSetFindWidget)
     { 0x34, SIR_PTR, 1 },     // code: a table (fn_80198F74)
     { 0x3C, SIR_PTR, 1 },     // code: a table (fn_80198FCC)
 };
@@ -2925,7 +2925,7 @@ static SirError ScreenSetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u
     SirError e;
     if (!LevelSpan(addr, UI_SET_USED, imageSize, &off)) return SIR_OK;
     if (!PlanAdd(plan, off, UI_SET_USED, REGION_UI_SET)) return SIR_ERR_SCREENS;
-    // A table: the root, and the nodes with the lowest and the highest key (fn_8018E808).
+    // A table: the root, and the nodes with the lowest and the highest key (UIHashTree_FindNode).
     for (u32 i = 0; i < COUNTOF(kTables); i++) {
         if (!LevelSpan(Be32(image + off + kTables[i]), 0xC, imageSize, &t)) continue;
         if (!PlanAdd(plan, t, 0xC, REGION_PTR_ARRAY)) return SIR_ERR_SCREENS;

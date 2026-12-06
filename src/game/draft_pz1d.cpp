@@ -19,7 +19,7 @@ void  fn_8016E304(void* cam);                                 // 0x8016E304
 void  fn_8016FB20(void*);                                     // 0x8016FB20
 void  fn_80170044(void*);                                     // 0x80170044
 void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
-void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 
 void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
 u8*   fn_80196D04(void* obj, const char* name, const char* arg); // 0x80196D04
@@ -206,13 +206,13 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
             SysSprintf(buf, "%s", name);   // r5 still holds name
         }
         fn_8018D2B8(lbl_803828C8 + 0xCC, buf);
-        fn_8018D370(lbl_803828C8 + 0xF4);
+        UIDebugLog(lbl_803828C8 + 0xF4);
         break;
     case 4:
         result = fn_80196D04(lbl_805FB658, name, arg);
         break;
     default:
-        fn_8018D370(lbl_803828C8 + 0xA8, kind);
+        UIDebugLog(lbl_803828C8 + 0xA8, kind);
         break;
     }
     return result;

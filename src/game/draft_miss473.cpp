@@ -184,7 +184,7 @@ void fn_800B1F94(u8* arg0, f32 farg0) {
 // 0x801B2E10
 // Controller rumble alarm: toggles the motor state byte at +0x48, drives WPADControlMotor and
 // re-arms its alarm (at +0x18) with a period from the bus clock.
-void fn_801B2E10(u8* alarm, void* context) {   // r3 = the alarm (OSAlarmHandler)
+void RumbleAlarmHandler(u8* alarm, void* context) {   // r3 = the alarm (OSAlarmHandler)
     u8* p = fn_80234848(alarm);
     f32 scale;
     if (*(u8*)(p + 0x48) != 0) {
@@ -198,7 +198,7 @@ void fn_801B2E10(u8* alarm, void* context) {   // r3 = the alarm (OSAlarmHandler
     }
     u32 clock = *(u32*)0x800000F8;
     u64 tick = fn_8032FB38(clock, scale * (f32)(clock >> 2));
-    OSSetAlarm(p + 0x18, tick, (void (*)(void))fn_801B2E10);   // r4 is only EABI padding for the 64-bit tick
+    OSSetAlarm(p + 0x18, tick, (void (*)(void))RumbleAlarmHandler);   // r4 is only EABI padding for the 64-bit tick
 }
 
 // 0x801D90A0

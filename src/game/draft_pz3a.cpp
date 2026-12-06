@@ -278,7 +278,7 @@ void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
 // Copies three floats from the source object (sets->+0x7C) into out. When the source is
 // missing, logs the debug string instead (no float args).
 // 0x8018D68C
-void fn_8018D68C(f32* out, void* sets) {
+void UIEngine_GetCursorPosImpl(f32* out, void* sets) {
     u8* src = *(u8**)((u8*)sets + 0x7C);
 
     if (src != NULL) {

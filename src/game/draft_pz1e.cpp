@@ -14,7 +14,7 @@ void  fn_80144C60(f32* m);                                    // 0x80144C60
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 u8*   fn_801725C8(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
-void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void  UIScreen_StartTransition(u8* screen);                                // 0x80199738
 s32   EventTargetAccepts(u8* sender, u32 id);                        // 0x801B9F14
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
@@ -51,7 +51,7 @@ s32 UIHashTree_InsertNode(u8* tree, u8* node) {
     s32 wentRight = 0;
     s32 placed = 0;
     if (tree == NULL) {
-        fn_8018D370(lbl_80381530, node);  // r4 left over (node)
+        UIDebugLog(lbl_80381530, node);  // r4 left over (node)
         return -2;
     }
     u8* cur = *(u8**)(tree + 0x0);
@@ -88,7 +88,7 @@ s32 UIHashTree_InsertNode(u8* tree, u8* node) {
                 *(u8**)(node + 0x8) = cur;
             }
         } else {
-            fn_8018D370(lbl_80381560, node);  // r4 left over (node)
+            UIDebugLog(lbl_80381560, node);  // r4 left over (node)
             return -1;
         }
     }

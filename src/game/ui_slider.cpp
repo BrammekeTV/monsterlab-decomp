@@ -12,7 +12,7 @@ void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
 void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 
@@ -123,7 +123,7 @@ s32 UISlider_LayoutGraphics(u8* arg0);  // 0x801A413C
 static u8* FindElementD(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -139,7 +139,7 @@ static u8* FindSlider(u32 hash) {
     u8* el = FindElementD(hash);
     if (el == NULL) return NULL;
     if (*(s32*)(el + 0x60) != 3) {
-        fn_8018D370(lbl_80381868 + 0x530, FormatHashString(hash));
+        UIDebugLog(lbl_80381868 + 0x530, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -151,7 +151,7 @@ static u8* FindSlider(u32 hash) {
 static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -160,7 +160,7 @@ static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
-        fn_8018D370(typeMsg, FormatHashString(hash));
+        UIDebugLog(typeMsg, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -171,7 +171,7 @@ extern "C" {
 static u8* UISlider_FindElement(u32 hash) {
     void* scr = ScreenSetsCurrent(gScreenSets);
     if (scr == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* e = (u8*)ScreenSetFindElement(scr, hash);
@@ -183,7 +183,7 @@ static u8* UISlider_FindElement(u32 hash) {
 
 // Logs a slider element whose type (+0x60) is not 3.
 static void UISlider_LogBadType(u32 hash) {
-    fn_8018D370(lbl_80381868 + 0x530, FormatHashString(hash));
+    UIDebugLog(lbl_80381868 + 0x530, FormatHashString(hash));
 }
 }
 
@@ -550,7 +550,7 @@ s32 UISlider_HandleInput(u8* arg0) {
 s32 UISlider_CreateGraphic(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8* sp8;
     if (arg1 < 0 || arg1 >= 6) {
-        fn_8018D370(lbl_803831B8, arg1);
+        UIDebugLog(lbl_803831B8, arg1);
         return -1;
     }
     sp8 = UIGraphic_Create(0);
@@ -558,12 +558,12 @@ s32 UISlider_CreateGraphic(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(s32*)sp8 = arg1;
     if (arg1 >= 3) {
         if (arg1 >= 6) {
-            fn_8018D370(lbl_803831F0, arg1);
+            UIDebugLog(lbl_803831F0, arg1);
             return -1;
         }
         *(u8**)(arg0 + 0x160) = sp8;
     } else if (arg1 < 0) {
-        fn_8018D370(lbl_803831F0, arg1);
+        UIDebugLog(lbl_803831F0, arg1);
         return -1;
     }
     fn_80195564(*(u8**)(arg0 + 0x15C), &sp8);
@@ -578,7 +578,7 @@ s32 UISlider_CreateGraphic(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
 // Returns -1 on a bad type, else 0 (logging when no such graphic is loaded).
 s32 UISlider_UnloadGraphic(u8* arg0, s32 arg1) {
     if (arg1 < 0 || arg1 >= 6) {
-        fn_8018D370(lbl_803831B8, arg1);
+        UIDebugLog(lbl_803831B8, arg1);
         return -1;
     }
     s32 count = fn_8019555C(*(u8**)(arg0 + 0x15C));
@@ -783,7 +783,7 @@ s32 UISlider_LayoutGraphics(u8* arg0) {
             break;
         }
         default:
-            fn_8018D370(lbl_803831F0, type);
+            UIDebugLog(lbl_803831F0, type);
             return -1;
         }
     }

@@ -85,7 +85,7 @@ void* fn_80199460(void* obj, s32 del) {
 
 // 0x801994A0
 // Deleting-destructor stub: frees obj when the delete flag is positive. Returns obj.
-void* fn_801994A0(void* obj, s32 del) {
+void* UISlider_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }

@@ -34,7 +34,7 @@ void   fn_800988F0(u8* p, s32 b);                                     // 0x80098
 void   fn_800C2180(u8* self, u8* tbl, s32 n);                         // 0x800C2180
 void   fn_8018BEA4(u8* p, f32 t);                                     // 0x8018BEA4
 u8*    fn_801B3308(void);                                             // 0x801B3308
-void   fn_801B3310(u8* p, u8* q);                                     // 0x801B3310
+void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
 void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
 const char* FormatHashString(u32 hash);                                    // 0x801EB708
 void   fn_801F6CC4(u8* p, const f32* fwd, const f32* up);             // 0x801F6CC4
@@ -181,7 +181,7 @@ void fn_8007B20C(u8* self) {
     }
     *(s32*)(self + 0x338) = 1;
     *(u32*)(self + 0x15C) |= 0x200000;
-    fn_801B3310(fn_801B3308(), self + 0x2A0);
+    PtrListAddUnique(fn_801B3308(), self + 0x2A0);
 }
 
 // 0x8007DDEC
@@ -267,8 +267,8 @@ void fn_80086F84(u8* self) {
     *(f32*)(self + 0x480) = 0.0f;
     *(s32*)(self + 0x90) = 0;
     *(s32*)(self + 0x7C8) = 1;
-    fn_801B3310(fn_801B3308(), self + 0x730);
-    fn_801B3310(fn_801B3308(), self + 0x3C0);
+    PtrListAddUnique(fn_801B3308(), self + 0x730);
+    PtrListAddUnique(fn_801B3308(), self + 0x3C0);
     s32 d = RaySceneTest(NULL);
     if (d < 0) d = 0;
     else if (d > 3) d = 3;
@@ -303,11 +303,11 @@ void fn_800943CC(u8* self) {
     *(f32*)(self + 0x374) = -1.0f;
     *(s32*)(self + 0x278) = 1;
     *(f32*)(self + 0x274) = 0.25f;
-    fn_801B3310(fn_801B3308(), self + 0x1E0);
+    PtrListAddUnique(fn_801B3308(), self + 0x1E0);
     Vec3 fwd = Vec3Normalized(Vec3{ 0.0f, 0.0f, -1.0f });
     Vec3 up = Vec3Normalized(Vec3{ 0.0f, -1.0f, 0.0f });
     fn_801F6CC4(self + 0x294, &fwd.x, &up.x);
-    fn_801B3310(fn_801B3308(), self + 0x294);
+    PtrListAddUnique(fn_801B3308(), self + 0x294);
     EnsureVoiceHandle();
     AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
     *(s32*)(self + 0x380) = -1;

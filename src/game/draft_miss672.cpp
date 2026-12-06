@@ -39,9 +39,9 @@ s32    fn_800893C4(u8* arg0, s32 arg1, s32 arg2);                               
 
 f32    UISlider_GetShownValue(u8* a3);                                                                // 0x801A4084
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                               // 0x801B154C
-u8*    fn_801B161C(u8* p, u32 key);                                                        // 0x801B161C
+u8*    PhysicsBody_FindShapeByKey(u8* p, u32 key);                                                        // 0x801B161C
 void   fn_801B1778(void* p, s32 a);                                                        // 0x801B1778
-void*  fn_801B18E4(u8* list);                                                              // 0x801B18E4
+void*  PhysicsBodyGetBase(u8* list);                                                              // 0x801B18E4
 void   fn_801B5D94(u8* obj, u8* event);                                                    // 0x801B5D94
 u8*    fn_801BE620(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5);          // 0x801BE620
 void   fn_801BF398(u8* list, u8* item);                                                    // 0x801BF398
@@ -423,7 +423,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
 // table indexed by +0x284.
 void fn_80085CF8(u8* arg0) {
     f32 minDist2 = lbl_803466F0[RaySceneTest(arg0)];
-    u8* a28 = (u8*)fn_801B18E4(*(u8**)(arg0 + 0x8C));
+    u8* a28 = (u8*)PhysicsBodyGetBase(*(u8**)(arg0 + 0x8C));
     u8* sub = *(u8**)(*(u8**)(*(u8**)(arg0 + 0x264) + 0x29C) + 0x8C);
     u8* list;
     if (*(s32*)(sub + 0x10) == 0) {
@@ -431,7 +431,7 @@ void fn_80085CF8(u8* arg0) {
     } else {
         list = *(u8**)(*(u8**)(sub + 0xC));
     }
-    u8* a29 = fn_801B161C(list, kHashLegs);
+    u8* a29 = PhysicsBody_FindShapeByKey(list, kHashLegs);
     f32 zero = lbl_805FD8C8;
     f32 zz = lbl_805FD8C8 * lbl_805FD8C8;
     f32 out[4];

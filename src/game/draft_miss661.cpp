@@ -47,7 +47,7 @@ void* UIAnim_FindByName(void* set, u32 hash);                              // 0x
 ScriptValue fn_801A1208(u8* el);                                        // 0x801A1208 (ScriptValue: image element -> texture)
 void UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 u8*  fn_801B3308(void);                                              // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                                      // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                      // 0x801B3310
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
 void* fn_80209814(void* v);                                          // 0x80209814
 u32  fn_8020A9A8(s32 handle);                                        // 0x8020A9A8
@@ -616,7 +616,7 @@ void TomatoSlap_SetupScreen(u8* arg0) {
         *(void**)(slot + 0x27C) = ScreenSetFindElement(set, StringHash(buf));
     }
 
-    fn_801B3310(fn_801B3308(), arg0 + 0x3E4);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x3E4);
     u8* hand = (u8*)ScreenSetFindElement(set, StringHash("MonsterHand"));
     *(u8**)(arg0 + 0x924) = hand;
     *(void**)(arg0 + 0x3C8) = (void*)fn_801A1208(hand);

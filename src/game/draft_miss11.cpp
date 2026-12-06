@@ -54,8 +54,8 @@ void*  UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 void   UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
 void   ZoneLog(void* loader, const char* fmt, ...);              // 0x801D7340
 void   fn_801384B0(u8* world, s32 slot, s32 a);                  // 0x801384B0
-s32    fn_80138250(u8* world, s32 slot);                         // 0x80138250
-void   fn_8013F45C(void* widget, s32 a);                         // 0x8013F45C
+s32    ZoneSlot_Acquire(u8* world, s32 slot);                         // 0x80138250
+void   AlertScreen_UpdateButtons(void* widget, s32 a);                         // 0x8013F45C
 BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*    fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
 u8*    fn_801B8040(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
@@ -254,7 +254,7 @@ s32 AcquireZoneSlot(u8* world) {
     else if (free3 != -1) slot = free3;
     if (slot != -1) {
         fn_801384B0(world, slot, 0);
-        fn_80138250(world, slot);
+        ZoneSlot_Acquire(world, slot);
     }
     return slot;
 }
@@ -277,7 +277,7 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
     if (titleEl == NULL || textEl == NULL) return;
     UISetText(titleEl, title, 1);
     UISetText(textEl, text, 1);
-    fn_8013F45C(screen, a2);
+    AlertScreen_UpdateButtons(screen, a2);
     SetHitBoxes(0);
     if (lbl_805FBBAC == NULL) {
         void* v = fn_801D40E0(1);

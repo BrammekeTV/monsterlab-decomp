@@ -65,7 +65,7 @@ u32 UIText_IsLastPageShown(void* el);                                      // 0x
 s32 fn_8019DC48(void* el);                                      // 0x8019DC48
 s32 fn_8019DC50(void* el);                                      // 0x8019DC50
 u8* fn_801B3308(void);                                          // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 u8* fn_8020EAD4(u8* arg0);                                      // 0x8020EAD4
 void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
@@ -364,7 +364,7 @@ void DropCatch_Setup(u8* p) {
     *(f32*)(p + 0x144) = 1.0f;
     *(s32*)(p + 0x128) = 0;
     if (*(u8*)(p + 0x644) == 0) {
-        fn_801B3310(fn_801B3308(), p + 0x90);
+        PtrListAddUnique(fn_801B3308(), p + 0x90);
         *(u8*)(p + 0x644) = 1;
     }
     *(u8*)(p + 0x168) = 0;

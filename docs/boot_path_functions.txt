@@ -256,8 +256,8 @@
 - ?4U32 src/engine/draft_801A.cpp
 - ?4U8 src/engine/draft_801A.cpp
 0x801A0D04 UIImage_Draw src/engine/draft_801A.cpp
-0x801B27F4 fn_801B27F4 src/engine/draft_801Bc.cpp
-0x801B29B0 fn_801B29B0 src/engine/draft_801Bc.cpp
+0x801B27F4 RumbleInit src/engine/draft_801Bc.cpp
+0x801B29B0 RumbleUpdate src/engine/draft_801Bc.cpp
 0x801C065C fn_801C065C src/engine/draft_801C.cpp
 0x801C0830 fn_801C0830 src/engine/draft_801C.cpp
 0x801C34CC fn_801C34CC src/engine/draft_801C.cpp
@@ -396,7 +396,7 @@
 0x80198C34 ScreenSet_HasScreen src/engine/small_8019.cpp
 0x80198DE4 fn_80198DE4 src/engine/small_8019.cpp
 0x80198E34 ScreenSetFindWidget src/engine/small_8019.cpp
-0x80199024 fn_80199024 src/engine/small_8019.cpp
+0x80199024 UIScreen_FixupAllNodes src/engine/small_8019.cpp
 0x80199054 fn_80199054 src/engine/small_8019.cpp
 - UIWidgetFindChild src/engine/small_8019c.cpp
 0x801994E0 UIScreen_FixupCallback src/engine/small_8019c.cpp
@@ -539,7 +539,7 @@
 0x8015A144 fn_8015A144 src/game/draft_miss101.cpp
 0x8017A56C fn_8017A56C src/game/draft_miss101.cpp
 0x80182A1C fn_80182A1C src/game/draft_miss101.cpp
-0x8018E808 fn_8018E808 src/game/draft_miss101.cpp
+0x8018E808 UIHashTree_FindNode src/game/draft_miss101.cpp
 - EulerToQuat src/game/draft_miss102.cpp
 - WrapEuler src/game/draft_miss102.cpp
 0x80170044 fn_80170044 src/game/draft_miss102.cpp
@@ -578,7 +578,7 @@
 - ?4U16 src/game/draft_miss143.cpp
 - GS src/game/draft_miss143.cpp
 0x80133840 fn_80133840 src/game/draft_miss143.cpp
-0x8013F160 fn_8013F160 src/game/draft_miss143.cpp
+0x8013F160 Matchup_UpdateTimers src/game/draft_miss143.cpp
 0x80140D3C fn_80140D3C src/game/draft_miss143.cpp
 0x80144C60 fn_80144C60 src/game/draft_miss143.cpp
 0x80149B4C fn_80149B4C src/game/draft_miss143.cpp
@@ -599,7 +599,7 @@
 0x801785A8 fn_801785A8 src/game/draft_miss153.cpp
 0x8017ABB8 fn_8017ABB8 src/game/draft_miss153.cpp
 0x80187B68 fn_80187B68 src/game/draft_miss153.cpp
-0x8018CA38 fn_8018CA38 src/game/draft_miss153.cpp
+0x8018CA38 UIEngine_Update src/game/draft_miss153.cpp
 0x801960E4 UIRenderModule_EndFrame src/game/draft_miss153.cpp
 0x801985BC ScreenSet_Draw src/game/draft_miss153.cpp
 0x80158C94 fn_80158C94 src/game/draft_miss161.cpp
@@ -1183,7 +1183,7 @@
 0x8013F014 fn_8013F014 src/game/draft_miss592.cpp
 0x801420CC fn_801420CC src/game/draft_miss592.cpp
 0x80142498 fn_80142498 src/game/draft_miss592.cpp
-0x8019B860 fn_8019B860 src/game/draft_miss592.cpp
+0x8019B860 UIElement_CollectSelf src/game/draft_miss592.cpp
 0x801D6694 fn_801D6694 src/game/draft_miss593.cpp
 0x801E5488 fn_801E5488 src/game/draft_miss593.cpp
 0x801E73C8 fn_801E73C8 src/game/draft_miss593.cpp
@@ -1346,7 +1346,7 @@
 0x801F00DC fn_801F00DC src/game/draft_pz5b.cpp
 0x801F020C fn_801F020C src/game/draft_pz5c.cpp
 - TreeWalk src/game/draft_pz5d.cpp
-0x8018E2F4 fn_8018E2F4 src/game/draft_pz5d.cpp
+0x8018E2F4 UIHashTree_ForEach src/game/draft_pz5d.cpp
 0x801CB414 fn_801CB414 src/game/draft_pz5d.cpp
 0x8006B9F4 fn_8006B9F4 src/game/entity_child_step.cpp
 0x801B512C fn_801B512C src/game/entity_child_step.cpp
