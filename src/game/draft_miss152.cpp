@@ -4,25 +4,11 @@
 #include "revolution.h"
 #include "engine/math.h"
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
-typedef void (*VCallFn)(void* obj, s32 arg);  // vtable +0x18: per-object init call
-typedef s32 (*VQueryFn)(void* obj);           // vtable +0xBC
-
 extern "C" {
 
 void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);         // 0x80145EE8
-u32 RandomU32(void);
-void ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
-void ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
-u32 fn_80044C0C(void);
 
-void ReactorShell_Init(u8* dst, u8* nameBytes, u8* owner, s32 index);         // 0x800975D0
-void ReactorFastener_Init(u8* obj, u8* owner, s32 a, s32 b);                     // 0x80097A18
-void fn_800980C8(u8* obj, s32 mode);                                    // 0x800980C8
-void ReactorFastener_SetLeakLevel(u8* p, s32 b);                                         // 0x800980F8
-f32 fn_80098700(u8* p);                                                 // 0x80098700
-void ReactorHeart_Init(u8* p);                                                // 0x80098E74
+u32 fn_80044C0C(void);
 
 void fn_8014950C(s32 a, s32 b);                                         // 0x8014950C
 void fn_80149594(void);                                                 // 0x80149594
@@ -54,13 +40,11 @@ void fn_801578D8(u8* p, u32 a, s32 mode);                               // 0x801
 void fn_80157B28(u8* p, u32 a, s32 mode);                               // 0x80157B28
 void fn_8015EB3C(u8* p);                                                // 0x8015EB3C
 
-extern u8 gWorldState[];                // 0x803E6D00
-
 extern s32 lbl_80348938[6];             // 0x80348938
 extern u8 lbl_80348950[];               // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8 lbl_80348A10[];               // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 lbl_80348AD0;                // 0x80348AD0
-extern u8 lbl_8035C1D0[];               // 0x8035C1D0 (27 byte pairs)
+
 extern u8 lbl_80401C30[];               // 0x80401C30
 extern u8 lbl_80401C40[];               // 0x80401C40
 extern u8 lbl_80403740[];               // 0x80403740
@@ -79,16 +63,6 @@ extern f32 lbl_805FF250;                // 0x805FF250
 extern f32 lbl_805FF5E8;                // 0x805FF5E8 (0.0f)
 extern f32 lbl_805FF604;                // 0x805FF604 (rotation angle)
 }
-extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
-
-static const u32 kHashReactorHeart     = 0xC0DE24D7u;  // "reactor_heartA"
-static const u32 kHashReactorHammer    = 0xE1BE67D3u;  // "reactor_hammerA"
-static const u32 kHashReactorScrewdrv  = 0x95E820FDu;  // "reactor_screwdriverA"
-static const u32 kHashReactorBolts     = 0x92532DB8u;  // "reactor_boltsA"
-static const u32 kHashReactorScrews    = 0xE812600Fu;  // "reactor_screwsA"
-static const u32 kHashReactorLightning = 0x6BE98B20u;  // "reactor_lightningA"
-static const u32 kHashReactorLights    = 0x8033D138u;  // "reactor_lightsA"
-static const u32 kHashReactorLightsAlt = 0x193A8082u;  // unresolved; handled like the lights hash
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
 static void GxBpWrite(u32 value) {
@@ -163,144 +137,6 @@ static void RenderCaptureLayers(void) {
 }
 
 extern "C" {
-
-// 0x800946E0
-// For each of the 27 slots: builds a record from the two name bytes, then picks (by random roll) which of
-// the matching reactor objects (per team, 0x38D/0x38C counts) become the flagged one and links them up.
-void ReactorLeak_SetupShells(u8* p) {
-    u8* slot = p;
-    u8* rec = p + 0x384;
-    const u8* names = lbl_8035C1D0;
-    for (s32 s = 0; s < 0x1B; s++) {
-        u8 pair[2];
-        pair[0] = names[0];
-        pair[1] = names[1];
-        ReactorShell_Init(rec, pair, *(u8**)(p + 0x90), s);
-        u32 total = (u32)*(u8*)(slot + 0x38C) + (u32)*(u8*)(slot + 0x38D);
-        s32 roll = (s32)(RandomU32() % total);
-        for (s32 team = 0; team < 2; team++) {
-            u8* dst = slot;
-            for (s32 n = 0;; n++) {
-                s32 limit;
-                if (team == 1)      limit = *(u8*)(slot + 0x38C);
-                else if (team == 0) limit = *(u8*)(slot + 0x38D);
-                else                limit = -1;
-                if (n >= limit) break;
-                u8* found = 0;
-                s32 cnt = *(s32*)(p + 0x1B4);
-                for (s32 k = 0; k < cnt; k++) {
-                    u8* cand = *(u8**)(p + 0x9C + k * 4);
-                    if (team == (*(VQueryFn*)(*(u8**)cand + 0xBC))(cand) &&
-                        *(s32*)(*(u8**)(p + 0x9C + k * 4) + 0x268) < 0) {
-                        found = *(u8**)(p + 0x9C + k * 4);
-                        break;
-                    }
-                }
-                if (team == 1)      *(u8**)(dst + 0x398) = found;
-                else if (team == 0) *(u8**)(dst + 0x390) = found;
-                ReactorFastener_Init(found, *(u8**)(p + 0x90), s, n);
-                *(u8*)(found + 0x26E) = (u8)(roll == 0);
-                roll--;
-                dst += 4;
-            }
-        }
-        rec += 0x20;
-        slot += 0x20;
-        names += 2;
-    }
-}
-
-// 0x8009487C
-// Scans the zone's flagged objects and registers the reactor parts: heart, hammer, screwdriver, bolts
-// (<= 0x22), screws (<= 0x1C), lightning, and the light objects; then initialises the collected objects.
-void ReactorLeak_FindZoneObjects(u8* p) {
-    u8* lightning = 0;
-    *(s32*)(p + 0x1B4) = 0;
-    u8* lightSlot = p;
-    s32 nBolts = 0;
-    s32 nScrews = 0;
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    s32 total = *(s32*)(zone + 0x94) + *(s32*)(zone + 0x98);
-    s32 recOff = 0;
-    s32 ptrOff = 0;
-    for (s32 i = 0; i < total; i++) {
-        zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-        s32 nFirst = *(s32*)(zone + 0x94);
-        u8* obj;
-        u8* rec;
-        if (i < nFirst) {
-            obj = *(u8**)(*(u8**)(zone + 0x120) + ptrOff);
-            rec = *(u8**)(zone + 0x8C) + recOff;
-        } else {
-            s32 j = i - nFirst;
-            obj = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
-            rec = *(u8**)(zone + 0x90) + (j << 6);
-        }
-        if ((*(u32*)(rec + 0x1C) & 0x40) && obj != 0) {
-            u8* info = *(u8**)(obj + 0x9C);
-            u32 hash = info ? *(u32*)(info + 0x8) : 0;
-            if (hash == kHashReactorHeart) {
-                *(u8**)(p + 0x90) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                ReactorHeart_Init(*(u8**)(p + 0x90));
-            } else if (hash == kHashReactorHammer) {
-                *(u8**)(p + 0x94) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                *(u32*)(*(u8**)(p + 0x94) + 0x15C) |= 0x200000;
-                u8* h = *(u8**)(p + 0x94);
-                (*(VQueryFn*)(*(u8**)h + 0xBC))(h);
-            } else if (hash == kHashReactorScrewdrv) {
-                *(u8**)(p + 0x98) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                u8* sd = *(u8**)(p + 0x98);
-                ScopedLock lock;
-                ScopedLockCtor(&lock);
-                (*(VCallFn*)(*(u8**)sd + 0x18))(sd, 1);
-                ScopedLockDtor(&lock, -1);
-            } else if (hash == kHashReactorBolts) {
-                ScopedLock lock;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                ScopedLockCtor(&lock);
-                (*(VCallFn*)(*(u8**)obj + 0x18))(obj, 1);
-                ScopedLockDtor(&lock, -1);
-                if (nBolts < 0x22) {
-                    nBolts++;
-                    *(u8**)(p + 0x9C + *(s32*)(p + 0x1B4) * 4) = obj;
-                    *(s32*)(p + 0x1B4) = *(s32*)(p + 0x1B4) + 1;
-                }
-            } else if (hash == kHashReactorScrews) {
-                ScopedLock lock;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                ScopedLockCtor(&lock);
-                (*(VCallFn*)(*(u8**)obj + 0x18))(obj, 1);
-                ScopedLockDtor(&lock, -1);
-                if (nScrews < 0x1C) {
-                    nScrews++;
-                    *(u8**)(p + 0x9C + *(s32*)(p + 0x1B4) * 4) = obj;
-                    *(s32*)(p + 0x1B4) = *(s32*)(p + 0x1B4) + 1;
-                }
-            } else if (hash == kHashReactorLights || hash == kHashReactorLightsAlt) {
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                *(u8**)(lightSlot + 0x194) = obj;
-                fn_80098700(obj);
-                lightSlot += 4;
-            } else if (hash == kHashReactorLightning) {
-                ScopedLock lock;
-                lightning = obj;
-                ScopedLockCtor(&lock);
-                (*(VCallFn*)(*(u8**)obj + 0x18))(obj, 1);
-                ScopedLockDtor(&lock, -1);
-            }
-        }
-        recOff += 0x40;
-        ptrOff += 4;
-    }
-    *(u8**)(*(u8**)(p + 0x90) + 0x264) = lightning;
-    for (s32 k = 0; k < *(s32*)(p + 0x1B4); k++) {
-        ReactorFastener_SetLeakLevel(*(u8**)(p + 0x9C + k * 4), 0);
-        fn_800980C8(*(u8**)(p + 0x9C + k * 4), 0);
-    }
-}
 
 // 0x801588D8
 // Sets up the GX state for the screen-capture pass (BP register writes), copies the capture regions

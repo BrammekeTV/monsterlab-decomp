@@ -8,9 +8,6 @@ struct ScopedLock { u8 pad[4]; };
 // Helper types for the vtable and dispatch calls in this file.
 typedef void (*ObjMethod14Fn)(void* obj, s32 arg);
 
-typedef f32 (*GetFloatFn)(void* self);
-typedef void (*VecOutFn)(void* out, void* self, f32 t);
-
 extern "C++" u8 gWorldState[];
 extern "C++" s32 gZoneResourceSize;
 extern "C++" void* gEventMgr;
@@ -24,43 +21,26 @@ s32     RaySceneTest(void* ray);                                                
 
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                          // 0x80209E70
 u32     RandomU32(void);                                                                 // 0x80143460
-void    MemFreeSmall(void* p);                                                           // 0x801D4340
+
 void    operator_delete(void* p);                                                        // 0x801D426C
 u8*     GameEntity_Delete(u8* p, s32 del);                                                     // 0x80062CE0
-void    ExperimentBase_Reset(u8* p);                                                              // 0x80070460
-
-void    ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                                // 0x800712BC
 
 void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
 void*   fn_80209814(void* v);                                                            // 0x80209814
-void*   AstralRift_FindFollowCamera(u8* p);                                                              // 0x8009A47C
-u8*     fn_8009EC0C(u8* a3);                                                             // 0x8009EC0C
-void    fn_801C83AC(u8* mgr, u8* item);                                                  // 0x801C83AC
-u8*     fn_801B3308(void);                                                               // 0x801B3308
-void    fn_801B3378(u8* p, u8* key);                                                     // 0x801B3378
-void    fn_80162990(u8* p, s32 h);                                                       // 0x80162990
 
 BOOL    fn_80147554(s32 button);                                                         // 0x80147554
-f32     fn_800C3E84(u8* a);                                                              // 0x800C3E84
-void    fn_800C324C(u8* a, u8* b, f32 c);                                                // 0x800C324C
+
 void    fn_800AD29C(s32 a, u8* b);                                                       // 0x800AD29C
 
-void    AstralAvatar_Reset(u8* arg0);                                                           // 0x8009C4EC
-
 extern u8  lbl_803C4298[];   // 0x803C4298
-extern u8  lbl_8040E5F0[];   // 0x8040E5F0 (frame effects object)
-extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
+
 extern u8  lbl_8035E378[];   // 0x8035E378 (vtable)
 
 extern f32 lbl_80346208[];   // 0x80346208
 extern f32 lbl_80346218[];   // 0x80346218
 
 extern f32 lbl_805FDB28;     // 0x805FDB28
-extern f32 lbl_805FDB68;     // 0x805FDB68
-extern f32 lbl_805FDC50;     // 0x805FDC50
-extern f32 lbl_805FDD18;     // 0x805FDD18
-extern f32 lbl_805FDD1C;     // 0x805FDD1C
-extern f32 lbl_805FDD24;     // 0x805FDD24
+
 extern f32 lbl_805FDF98;     // 0x805FDF98
 extern f32 lbl_805FDFB4;     // 0x805FDFB4
 
@@ -174,15 +154,6 @@ void fn_8008FEAC(void) {
     PlaySound(0x58D10FEFU, 0, 0, 0, 0, 0);
 }
 
-// 0x80094FB8
-// Broadcasts event 0xCA90298E to the slot objects, then sets the value at +0x358 as the state word.
-void ReactorLeak_Reset(u8* arg0) {
-    ExperimentBase_Reset(arg0);
-    BroadcastSlotEvents(arg0, 0xCA90298EU);
-    f32 f2 = *(f32*)(arg0 + 0x358);
-    ExperimentHudSetCountdown(arg0, (s32)f2, (s32)(f2 <= lbl_805FDB68));
-}
-
 // 0x8009588C
 // Broadcasts event 0xC608C842 to the slot objects and clears the float at +0x8C.
 void fn_8009588C(u8* arg0) {
@@ -195,104 +166,6 @@ void fn_8009588C(u8* arg0) {
 void fn_80095A3C(u8* arg0) {
     BroadcastSlotEvents(arg0, 0x117741C3U);
     *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
-}
-
-// 0x8009A354
-// Resets the state of an object: clears two floats, runs two notify callbacks, frees the item list,
-// and clears the three pending item slots.
-void AstralRift_Clear(u8* arg0) {
-    f32 z = lbl_805FDC50;
-    *(f32*)(arg0 + 0x1C0) = z;
-    *(f32*)(arg0 + 0x90) = z;
-    *(f32*)(arg0 + 0x94) = z;
-    ((void (*)(void*))*(void**)(*(u8**)(arg0 + 0x170) + 0x10))(arg0 + 0x9C);
-    ((void (*)(void*))*(void**)(*(u8**)(arg0 + 0x18C) + 0x10))(arg0 + 0x180);
-    AstralAvatar_Reset(*(u8**)(arg0 + 0x198));
-    *(void**)(arg0 + 0x198) = NULL;
-    u8* arr = *(u8**)(arg0 + 0x19C);
-    if (arr != NULL) {
-        for (s32 i = 0; i < *(s32*)(arg0 + 0x1A0); i++) {
-            u8* e = *(u8**)(arr + i * 4);
-            *(u8*)(e + 0x270) = 0;
-        }
-        MemFreeSmall(*(void**)(arg0 + 0x19C));
-        *(void**)(arg0 + 0x19C) = NULL;
-        *(s32*)(arg0 + 0x1A0) = 0;
-    }
-    *(u8*)(*(u8**)(lbl_803C4298 + 4) + 0xFC) = 0;
-    fn_8009EC0C((u8*)AstralRift_FindFollowCamera(arg0));
-    for (s32 i = 0; i < 3; i++) {
-        *(s32*)(arg0 + 0x1A4 + i * 4) = 0;
-        u8* item = *(u8**)(arg0 + 0x1B0 + i * 4);
-        if (item != NULL) {
-            fn_801C83AC(lbl_8047C760, item);
-            *(void**)(arg0 + 0x1B0 + i * 4) = NULL;
-        }
-    }
-}
-
-// 0x8009BBCC
-// Picks one free entry of the list at +0x10 (count at +0x14), at random, and gives it a new
-// position from arg1's method 0xD0 (float) and 0xD8 (vector); then sets its flag bits.
-void AstralObstacleList_PlaceRandomFree(u8* arg0, u8* arg1, u8* arg2) {
-    s32 count = *(s32*)(arg0 + 0x14);
-    s32 freeCount = 0;
-    for (s32 i = 0; i < count; i++) {
-        u8* e = *(u8**)(*(u8**)(arg0 + 0x10) + i * 4);
-        if (*(u8*)(e + 0x270) == 0) freeCount++;
-    }
-    u32 rnd = RandomU32();
-    s32 pick = (freeCount > 0) ? (s32)(rnd % (u32)freeCount) : (s32)rnd;
-    for (s32 k = 0; k < count; k++) {
-        u8* e = *(u8**)(*(u8**)(arg0 + 0x10) + k * 4);
-        if (*(u8*)(e + 0x270) != 0) continue;
-        if (pick > 0) {
-            pick--;
-            continue;
-        }
-        f32 t = (*(GetFloatFn*)(*(u8**)arg1 + 0xD0))(arg1);
-        f32 c = fn_800C3E84(arg2);
-        fn_800C324C(arg2, e, t + (c - t));
-        f32 tmp[4];
-        (*(VecOutFn*)(*(u8**)arg1 + 0xD8))(tmp, arg1, t);
-        u8* sub = *(u8**)(e + 0x4);
-        *(f32*)(sub + 0xC) = tmp[0];
-        *(f32*)(sub + 0x10) = tmp[1];
-        *(f32*)(sub + 0x14) = tmp[2];
-        *(f32*)(sub + 0x18) = tmp[3];
-        SetSubFlags(*(u8**)(e + 0x4));
-        return;
-    }
-}
-
-// 0x8009C4EC
-// Resets the sub-object transform and flags, rebuilds two matrices, and releases three handles.
-void AstralAvatar_Reset(u8* arg0) {
-    *(s32*)(arg0 + 0x264) = 0;
-    fn_801B3378(fn_801B3308(), arg0 + 0x268);
-    fn_801B3378(fn_801B3308(), arg0 + 0x324);
-    *(f32*)(arg0 + 0x3E8) = lbl_805FDD18;
-    *(f32*)(arg0 + 0x3EC) = lbl_805FDD24;
-    *(u8*)(arg0 + 0x3F0) = 0;
-    *(f32*)(arg0 + 0x3F4) = lbl_805FDD1C;
-    u8* sub = *(u8**)(arg0 + 0x4);
-    *(f32*)(sub + 0xC) = *(f32*)(arg0 + 0x3D8);
-    *(f32*)(sub + 0x10) = *(f32*)(arg0 + 0x3DC);
-    *(f32*)(sub + 0x14) = *(f32*)(arg0 + 0x3E0);
-    *(f32*)(sub + 0x18) = *(f32*)(arg0 + 0x3E4);
-    SetSubFlags(*(u8**)(arg0 + 0x4));
-    if (*(s32*)(arg0 + 0x3F8) != 0) {
-        fn_80162990(lbl_8040E5F0, *(s32*)(arg0 + 0x3F8));
-        *(s32*)(arg0 + 0x3F8) = 0;
-    }
-    if (*(s32*)(arg0 + 0x3FC) != 0) {
-        fn_80162990(lbl_8040E5F0, *(s32*)(arg0 + 0x3FC));
-        *(s32*)(arg0 + 0x3FC) = 0;
-    }
-    if (*(s32*)(arg0 + 0x400) != 0) {
-        fn_80162990(lbl_8040E5F0, *(s32*)(arg0 + 0x400));
-        *(s32*)(arg0 + 0x400) = 0;
-    }
 }
 
 // 0x800AA8C0

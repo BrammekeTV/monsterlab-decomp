@@ -4,18 +4,10 @@
 
 extern "C" {
 s32  RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
-s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
+
 s32  RaySceneTest(void* ray);
 
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
-void* fn_80209814(void* v);                                      // 0x80209814
-u32  fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
-void fn_801EC8C4(u8* p, u32 a, u32 b);                           // 0x801EC8C4
-void fn_801ECD1C(u8* p, s32 idx, s32 immediate);                 // 0x801ECD1C
-
-void SawBlade_UpdatePower(u8* a, u8* b, u8* c, f32 d);                    // 0x800A68F8
-void SawBlade_CheckObstacles(u8* a, u8* b);                                  // 0x800A71F0
 
 s32  CheckBugSound(void);
 void ResetCounter(void);
@@ -29,10 +21,8 @@ extern u8  lbl_8035D950[];       // object vtable
 
 extern u8  lbl_8035DC48[];       // object vtable
 
-extern f32 lbl_80346AB8[];       // f32 table indexed by RaySceneTest
 extern f32 lbl_80346CB0[];       // f32 table indexed by RaySceneTest
 extern f32 lbl_805FB168;         // mutable float global
-extern void* lbl_805FBBAC;       // voice SFX handle
 
 extern "C" {
 
@@ -96,62 +86,6 @@ void fn_800A50B4(u8** out, u8* head, s32* keyPtr) {
     }
     out[0] = first;
     out[1] = after;
-}
-
-// 0x800A6694
-// Creates the voice SFX handle lbl_805FBBAC once, then plays the cue and stores its
-// handle at +0x28C.
-s32 SawBlade_StartSound(u8* arg0) {
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) {
-            v = fn_80209814(v);
-        }
-        lbl_805FBBAC = v;
-    }
-    s32 handle = PlaySound(0xF03E563E, 0, 0, 0, 0, 0);
-    *(s32*)(arg0 + 0x28C) = handle;
-    return handle;
-}
-
-// 0x800A7020
-void SawBlade_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    SawBlade_UpdatePower(arg0, arg1, arg2, farg0);
-    SawBlade_CheckObstacles(arg0, arg1);
-}
-
-// 0x800A7828
-// When the requested state at +0x288 differs from the current one at +0x284, sends the
-// matching cue for the new state to the sub-object at +0x94, then adopts the new state.
-void SawBlade_UpdateStateCue(u8* arg0) {
-    if (*(s32*)(arg0 + 0x288) == *(s32*)(arg0 + 0x284)) {
-        return;
-    }
-    u8* sub = arg0 + 0x94;
-    u32 hash = fn_801EC880(sub, 0xAEB44737u);
-    fn_801ECD1C(sub, (s32)hash, 0);
-    switch (*(s32*)(arg0 + 0x288)) {
-    case 0:
-        fn_801EC8C4(sub, hash, 0x49D0C130u);
-        break;
-    case 1:
-        fn_801EC8C4(sub, hash, 0x074B1D43u);
-        break;
-    case 2:
-        fn_801EC8C4(sub, hash, 0xA42B7C2Cu);
-        break;
-    default:
-        break;
-    }
-    *(s32*)(arg0 + 0x284) = *(s32*)(arg0 + 0x288);
-}
-
-// 0x800A791C
-// Returns the value at +0x264 divided by the table entry selected by RaySceneTest.
-f32 SawBlade_GetPowerRatio(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
-    f32 value = *(f32*)(arg0 + 0x264);
-    return value / lbl_80346AB8[idx];
 }
 
 // 0x800AA5A0

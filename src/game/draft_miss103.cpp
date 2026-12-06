@@ -119,42 +119,6 @@ static s32 RingContains(s32 head, s32 tail, s32 cap, s32 idx) {
     return 1;
 }
 
-// Red-black tree node used by CastleSaw_TreeInsertFixup: left at +0, right at +4, parent pointer with the colour
-// in bit 0 (1 = red) at +8.
-static inline u8*& NodeLeft(u8* n) { return *(u8**)(n + 0x0); }
-static inline u8*& NodeRight(u8* n) { return *(u8**)(n + 0x4); }
-static inline uintptr_t& NodeWord(u8* n) { return *(uintptr_t*)(n + 0x8); }
-static inline u8* NodeParent(u8* n) { return (u8*)(NodeWord(n) & ~(uintptr_t)1); }
-static inline BOOL NodeIsRed(u8* n) { return (NodeWord(n) & 1) == 1; }
-static inline void NodeSetBlack(u8* n) { NodeWord(n) &= ~(uintptr_t)1; }
-static inline void NodeSetRed(u8* n) { NodeWord(n) |= 1; }
-
-// Left rotation of x around its right child y.
-static void NodeRotateLeft(u8* x, u8* y) {
-    NodeRight(x) = NodeLeft(y);
-    u8* c = NodeLeft(y);
-    if (c != NULL) NodeWord(c) = (uintptr_t)x | (NodeWord(c) & 1);
-    NodeWord(y) = (NodeWord(y) & 1) | (NodeWord(x) & ~(uintptr_t)1);
-    u8* pp = NodeParent(x);
-    if (x == NodeLeft(pp)) NodeLeft(pp) = y;
-    else NodeRight(pp) = y;
-    NodeLeft(y) = x;
-    NodeWord(x) = (uintptr_t)y | (NodeWord(x) & 1);
-}
-
-// Right rotation of x around its left child y.
-static void NodeRotateRight(u8* x, u8* y) {
-    NodeLeft(x) = NodeRight(y);
-    u8* c = NodeRight(y);
-    if (c != NULL) NodeWord(c) = (uintptr_t)x | (NodeWord(c) & 1);
-    NodeWord(y) = (NodeWord(y) & 1) | (NodeWord(x) & ~(uintptr_t)1);
-    u8* pp = NodeParent(x);
-    if (x == NodeLeft(pp)) NodeLeft(pp) = y;
-    else NodeRight(pp) = y;
-    NodeRight(y) = x;
-    NodeWord(x) = (uintptr_t)y | (NodeWord(x) & 1);
-}
-
 // Input-source value helpers (dead zone 0.005): positive-only, negative-only, and dead-zoned.
 static f32 InputPositive(f32 v) { return v > 0.005f ? v : 0.0f; }
 static f32 InputNegative(f32 v) { return v >= -0.005f ? 0.0f : -v; }
@@ -339,61 +303,6 @@ void GetFriendStatusString(s32 a, s32 b) {
         FriendList_RefreshSlots();
     }
     OSUnlockMutex(lbl_80556AC8);
-}
-
-// 0x800A2AEC
-// Red-black insert fixup: colours node red, then recolours/rotates up the tree until the parent is
-// black or the root is reached, and finally paints the (possibly new) root black.
-void CastleSaw_TreeInsertFixup(u8* node, u8* root) {
-    NodeSetRed(node);
-    while (node != root && NodeIsRed(NodeParent(node))) {
-        u8* p = NodeParent(node);
-        u8* g = NodeParent(p);
-        u8* uncle = NodeLeft(g);
-        if (p == uncle) {
-            uncle = NodeRight(g);
-            if (uncle != NULL && NodeIsRed(uncle)) {
-                NodeSetBlack(p);
-                NodeSetBlack(uncle);
-                node = NodeParent(NodeParent(node));
-                NodeSetRed(node);
-                continue;
-            }
-            u8* sib = NodeRight(p);
-            if (node == sib) {
-                node = p;
-                if (root == p) root = sib;
-                NodeRotateLeft(p, sib);
-            }
-            NodeSetBlack(NodeParent(node));
-            u8* g2 = NodeParent(NodeParent(node));
-            NodeSetRed(g2);
-            u8* l = NodeLeft(g2);
-            if (root == g2) root = l;
-            NodeRotateRight(g2, l);
-        } else {
-            if (uncle != NULL && NodeIsRed(uncle)) {
-                NodeSetBlack(p);
-                NodeSetBlack(uncle);
-                node = NodeParent(NodeParent(node));
-                NodeSetRed(node);
-                continue;
-            }
-            u8* sib = NodeLeft(p);
-            if (node == sib) {
-                node = p;
-                if (root == p) root = sib;
-                NodeRotateRight(p, sib);
-            }
-            NodeSetBlack(NodeParent(node));
-            u8* g2 = NodeParent(NodeParent(node));
-            NodeSetRed(g2);
-            u8* r = NodeRight(g2);
-            if (root == g2) root = r;
-            NodeRotateLeft(g2, r);
-        }
-    }
-    NodeSetBlack(root);
 }
 
 // 0x800E5684

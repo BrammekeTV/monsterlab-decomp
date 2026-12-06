@@ -9,8 +9,6 @@ extern "C" {
 
 extern "C" {
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-u32 RandomU32(void);                                       // 0x80143460
-s32 RaySceneTest(void* ray);                               // 0x80070458 (asm takes no argument)
 
 void StickRead(s32 channel, f32* x, f32* y);               // 0x80147704
 
@@ -22,7 +20,6 @@ void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x80
 void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            // 0x800715B8
 void fn_80071838(u8* arg0, u32 arg1);                      // 0x80071838
 
-void AstralPickUp_SetKind(u8* arg0, s32 arg1);                      // 0x8009E2AC
 void fn_800A9B9C(u8* self, f32 dt);                        // 0x800A9B9C
 void fn_800AA094(u8* self, f32 dt);                        // 0x800AA094
 void fn_800AA2D0(u8* self, f32 dt, f32 v);                 // 0x800AA2D0
@@ -32,21 +29,11 @@ u8* fn_800ABD80(u8* arg0);                                 // 0x800ABD80
 s32 fn_800B0530(u8* p);                                    // 0x800B0530
 s32 fn_800B058C(u8* p, void** out, s32 max);               // 0x800B058C
 s32 fn_800B13B8(u8* p);                                    // 0x800B13B8
-void fn_800C324C(u8* a, u8* b, f32 c);                     // 0x800C324C
-f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
-void fn_800C597C(u8* outQuat, u8* pos, f32 t);             // 0x800C597C
 
 s32 fn_8019BC80(u8* arg0, u32 arg1);                       // 0x8019BC80
 
-extern f32 lbl_80346378[];     // 0x80346378 (float table indexed by RaySceneTest)
-extern f32 lbl_80346388[];     // 0x80346388 (float table indexed by RaySceneTest)
-
 extern u8 lbl_803C4298[];      // 0x803C4298
 
-extern f32 lbl_805FDC50;       // 0x805FDC50 (0.0)
-extern f32 lbl_805FDC5C;       // 0x805FDC5C (0.5)
-extern f32 lbl_805FDC7C;       // 0x805FDC7C (1 / 2^32)
-extern f32 lbl_805FDC80;       // 0x805FDC80
 extern f32 lbl_805FDF18;       // 0x805FDF18 (0.0)
 extern f32 lbl_805FDF48;       // 0x805FDF48 (10.0)
 extern f32 lbl_805FDF54;       // 0x805FDF54
@@ -58,76 +45,6 @@ extern f32 lbl_805FDF5C;       // 0x805FDF5C (100.0)
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 
 extern "C" {
-
-// 0x8009AC44
-// Spawn timer: counts down the timer at +0x94 (unless the value at [+0x198]+0x3EC is >= 0); when
-// it expires, picks the first free slot of the array at +0x19C, rolls its kind against a table
-// and, if a position along the path at +0x9C fits, places the slot (position + orientation).
-void AstralRift_UpdatePickupSpawn(u8* arg0, f32 dt) {
-    f32 pos[3];
-    f32 quat[4];
-
-    if (!(*(f32*)(*(u8**)(arg0 + 0x198) + 0x3EC) >= lbl_805FDC50)) {
-        *(f32*)(arg0 + 0x94) = *(f32*)(arg0 + 0x94) - dt;
-    }
-    if (!(*(f32*)(arg0 + 0x94) < lbl_805FDC50)) return;
-
-    u8* slot = NULL;
-    s32 i = 0;
-    s32 off = 0;
-    while (i < *(s32*)(arg0 + 0x1A0) && slot == NULL) {
-        u8* cand = *(u8**)(*(u8**)(arg0 + 0x19C) + off);
-        if (*(u8*)(cand + 0x270) == 0) {
-            slot = cand;
-            u32 rnd = RandomU32();
-            f32 roll = lbl_805FDC7C * (f32)rnd;
-            // the asm calls RaySceneTest with no argument (r3 is leftover)
-            f32 limit = lbl_80346378[RaySceneTest(0)];
-            AstralPickUp_SetKind(cand, roll < limit ? 0 : 1);
-        }
-        off += 4;
-        i += 1;
-    }
-    if (slot != NULL) {
-        u8* path = arg0 + 0x9C;
-        f32 len = fn_800C3E84(path);
-        u8* tbl = *(u8**)(arg0 + 0x170);
-        f32 step = lbl_805FDC80 * len;
-        f32 t = (*(f32(**)(u8*))(tbl + 0x20))(path) + step;
-
-        s32 count = *(s32*)(arg0 + 0xF8);
-        if (count > 1) {
-            u8* q = arg0 + 4;
-            u8* cur = NULL;
-            s32 k = 1;
-            for (s32 left = count - 1; left != 0; left--) {
-                if (k == 1) cur = *(u8**)(q + 0xA4);
-                f32 a = *(f32*)(cur + 0x264);
-                cur = *(u8**)(q + 0xA8);
-                if (t < a) {
-                    t = lbl_805FDC5C * (a + *(f32*)(cur + 0x264));
-                    break;
-                }
-                q += 4;
-                k += 1;
-            }
-        }
-        if (t + step < len) {
-            (*(void (**)(f32*, u8*, f32))(tbl + 0x24))(pos, path, t);
-            *(f32*)(slot + 0x274) = pos[0];
-            *(f32*)(slot + 0x278) = pos[1];
-            *(f32*)(slot + 0x27C) = pos[2];
-            fn_800C597C((u8*)quat, path, t);
-            *(f32*)(slot + 0x280) = quat[0];
-            *(f32*)(slot + 0x284) = quat[1];
-            *(f32*)(slot + 0x288) = quat[2];
-            *(f32*)(slot + 0x28C) = quat[3];
-            fn_800C324C(path, slot, t);
-        }
-    }
-    // the asm calls RaySceneTest with no argument (r3 is leftover)
-    *(f32*)(arg0 + 0x94) = lbl_80346388[RaySceneTest(0)];
-}
 
 // 0x800A90EC
 // Per-frame update of the stick-driven actor: ticks the timers at +0x6A0/+0x150, signals the

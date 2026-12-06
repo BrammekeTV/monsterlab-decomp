@@ -48,14 +48,9 @@ void* UIWidgetFindChild(void* widget, u32 hash);                       // 0x8019
 BOOL  WorldLoadLevelZones(s32 level);                                  // 0x80126AB0
 
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
-u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
-void  ReactorLeak_SetCurrentLeak(u8* obj, s32 a);                                     // 0x800974AC
 
 void  fn_80133698(u8* world, s32 zone);                                // 0x80133698
 void  fn_80133840(u8* world, s32 zone);                                // 0x80133840
-
-void  fn_80146180(void* quat, const Vec3* axis, f32 angle);            // 0x80146180 (rotate quat about axis)
-void  fn_8018A948(u8* obj, f32 t);                                     // 0x8018A948
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 BOOL  fn_801C6634(u8* col);                                            // 0x801C6634
@@ -88,7 +83,6 @@ extern u8*  lbl_805FB8D8;          // 0x805FB8D8 (effect pool: 0xFF entries of 0
 extern void* lbl_805FBBAC;         // 0x805FBBAC
 
 extern f32  lbl_80600020;          // 0x80600020 (0.0f)
-extern f32  lbl_805FDC48;          // 0x805FDC48 (0.16f)
 
 }
 
@@ -357,58 +351,6 @@ u32 /*0x4D*/ GetExperimentTypeFromStation(u32 /*0x32*/ a0) {
         if (kTypes[i].hash == hash) return (u32)kTypes[i].type;
     }
     return (u32)-1;
-}
-
-// 0x80099274
-// Script callback ReactorHeartUpdateRotation: advances the heart's rotation about its axis
-// (+0x288) by t = elapsed/duration, clamped to 0..1; at t == 1 the pending effect is finished and
-// the particle emitter at +0x26C is removed. Then writes the quaternion to the object and flags it dirty.
-void ReactorHeartUpdateRotation(void* a0) {
-    u8* p = (u8*)a0;
-    typedef u8* (*VFn)(u8*);
-    if (*(s32*)(p + 0x268) == 0) return;
-    f32 t = 0.0f;
-    f32 ratio = *(f32*)(p + 0x270) / *(f32*)(p + 0x274);
-    if (ratio < 0.0f) {
-    } else {
-        t = 1.0f;
-        if (ratio > 1.0f) {
-        } else {
-            t = ratio;
-        }
-    }
-    f32 q[4];
-    q[0] = *(f32*)(p + 0x278);
-    q[1] = *(f32*)(p + 0x27C);
-    q[2] = *(f32*)(p + 0x280);
-    q[3] = *(f32*)(p + 0x284);
-    f32 neg = -*(f32*)(p + 0x294);
-    fn_80146180(q, (const Vec3*)(p + 0x288), neg * t);
-    if (t >= 1.0f) {
-        ReactorLeak_SetCurrentLeak(fn_8006FBDC(), *(s32*)(p + 0x268));
-        *(s32*)(p + 0x268) = 0;
-        u8* emitter = *(u8**)(p + 0x26C);
-        *(f32*)(p + 0x270) = 0.0f;
-        if (emitter != NULL) {
-            RemoveAttachedParticleEffectAtEmitterImmediate(emitter, 0x60D49509u);
-            *(u8**)(p + 0x26C) = NULL;
-        }
-        *(f32*)(p + 0x274) = lbl_805FDC48;
-    }
-    u8* o = *(u8**)(p + 4);
-    *(f32*)(o + 0xC) = q[0];
-    *(f32*)(o + 0x10) = q[1];
-    *(f32*)(o + 0x14) = q[2];
-    *(f32*)(o + 0x18) = q[3];
-    o = *(u8**)(p + 4);
-    *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x8000u;
-    o = *(u8**)(p + 4);
-    *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x10000000u;
-    o = *(u8**)(p + 4);
-    *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x4000u;
-    o = *(u8**)(p + 4);
-    *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x10000000u;
-    fn_8018A948((*(VFn*)(*(u8**)p + 0x10))(p), 0.0f);
 }
 
 // 0x80107580

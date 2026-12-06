@@ -7,7 +7,7 @@ extern "C" {
 
 extern "C" {
 s32   RaySceneTest(void* ray);                                   // 0x80070458 (ignores its argument)
-void  StickRead(s32 channel, f32* x, f32* y);                    // 0x80147704
+
 void  UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
@@ -25,22 +25,15 @@ extern f32 lbl_805FDB78;   // 0x805FDB78
 extern f32 lbl_805FDB84;   // 0x805FDB84
 
 extern f32 lbl_805FDD18;   // 0x805FDD18
-extern f32 lbl_805FDD1C;   // 0x805FDD1C
+
 extern f32 lbl_805FDD24;   // 0x805FDD24
 extern f32 lbl_805FDD50;   // 0x805FDD50
 extern f32 lbl_805FDD54;   // 0x805FDD54
 
-extern f32 lbl_80346338[];  // 0x80346338
-extern f32 lbl_80346358[];  // 0x80346358
-extern f32 lbl_80346438[];  // 0x80346438
-extern f32 lbl_80346448[];  // 0x80346448
-extern f32 lbl_80346458[];  // 0x80346458
-extern f32 lbl_80346468[];  // 0x80346468
-extern s32 lbl_803463B8[];  // 0x803463B8
 extern f32 lbl_803462D8[];  // 0x803462D8
 extern f32 lbl_803462E8[];  // 0x803462E8
 extern f32 lbl_80346308[];  // 0x80346308
-extern u8  lbl_803C4298[];  // 0x803C4298
+
 extern u8  lbl_8040E5F0[];  // 0x8040E5F0 (frame effects object)
 }
 
@@ -94,49 +87,6 @@ u8* ReactorLeak_FindTopFastener(u8* p, s32 mode) {
         }
     }
     return found;
-}
-
-// 0x8009CBE8
-// Eases the level at +0x3F4 toward 1 (down with a stop/play sound pair when it reaches 1, up otherwise) and
-// pushes a stick-driven value to the owner's (+0x264) callback at slot +0x1C of the table at (+0x9C)+0xD4.
-void AstralAvatar_UpdateEaseLevel(u8* p, f32 dt) {
-    f32 stick[2];  // stick[0] = x (sp 0xC), stick[1] = y (sp 0x8)
-    f32 cur = *(f32*)(p + 0x3F4);
-    f32 one = lbl_805FDD1C;
-    if (cur > one) {
-        f32 v = *(f32*)(p + 0x3F4) - dt * lbl_80346338[RaySceneTest(p)];
-        f32 out = lbl_805FDD1C;
-        if (!(out > v)) out = v;
-        *(f32*)(p + 0x3F4) = out;
-        if (lbl_805FDD1C == (f32)out) {
-            StopExperimentSound(NULL, 0x27B8449Du);
-            PlayExperimentSound(NULL, 0xC265C05Fu, 0);
-        }
-    } else if (cur < one) {
-        f32 v = *(f32*)(p + 0x3F4) + dt * lbl_80346358[RaySceneTest(p)];
-        f32 out = lbl_805FDD1C;
-        if (out >= v) out = v;
-        *(f32*)(p + 0x3F4) = out;
-    }
-    stick[1] = lbl_805FDD18;
-    stick[0] = lbl_805FDD18;
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xE, &stick[0], &stick[1]);
-    f32 a = lbl_80346438[RaySceneTest(NULL)];  // r3 leftover from StickRead
-    f32 b = lbl_80346438[RaySceneTest(NULL)];  // r3 leftover
-    f32 c = lbl_80346448[RaySceneTest(NULL)];  // r3 leftover
-    s32 lvl = *(s32*)(*(u8**)(p + 0x264) + 0x17C);
-    b = c - b;
-    s32 div = lbl_803463B8[RaySceneTest(NULL)];  // r3 leftover
-    f32 y = stick[1];
-    f32 total = a + b * ((f32)lvl / (f32)div);
-    if (y > lbl_805FDD18) {
-        y = y * lbl_80346458[RaySceneTest(NULL)];  // r3 leftover
-    } else {
-        y = y * lbl_80346468[RaySceneTest(NULL)];  // r3 leftover
-    }
-    u8* obj = *(u8**)(p + 0x264) + 0x9C;
-    total = (total + y) * *(f32*)(p + 0x3F4);
-    (*(void (**)(u8*, f32))(*(u8**)(obj + 0xD4) + 0x1C))(obj, total * dt);
 }
 
 // 0x8009CE40

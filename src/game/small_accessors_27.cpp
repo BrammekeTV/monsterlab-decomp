@@ -28,7 +28,7 @@ extern u8 lbl_805FD630[];
 
 extern u8 lbl_805FD958[];
 extern f32 lbl_805FDB38;
-extern f32 lbl_805FDB60;
+
 extern u8 lbl_805FDC64[];
 extern f32 lbl_805FDE08;
 extern f32 lbl_805FDF18;
@@ -199,11 +199,6 @@ extern "C" f32 InputStageRotateA_GetRate(u8* a3) {
     f32 div = *(f32*)(a3 + 0x58);
     if (zero == div) return zero;
     return (*(f32*)lbl_805FC8D4 * *(f32*)(a3 + 0x5C)) / div;
-}
-
-// 0x80094F88
-extern "C" f32 ReactorLeak_GetMeter(u8* a3) {
-    return lbl_805FDB60 * *(f32*)(a3 + 0x35C);
 }
 
 // 0x800C8A64

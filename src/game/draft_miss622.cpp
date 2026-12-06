@@ -4,10 +4,7 @@
 
 extern "C" {
 
-void QuatGetForward(Vec3* out, const Quat* q);                              // 0x801454CC
 s32 RaySceneTest(void* ray);                                                // 0x80070458
-f32 cosf(f32 x);
-f32 sinf(f32 x);
 
 void fn_800AB0D4(u8* p);                      // 0x800AB0D4
 void fn_800AC06C(u8* p);                      // 0x800AC06C
@@ -17,7 +14,7 @@ void fn_800AF960(u8* p);                      // 0x800AF960
 void fn_800B0B88(u8* p);                      // 0x800B0B88
 void fn_800B1564(u8* p);                      // 0x800B1564
 void fn_800B1F88(u8* p);                      // 0x800B1F88
-void fn_800C597C(u8* outQuat, u8* pos, f32 t);  // 0x800C597C
+
 void fn_801455E0(f32* out, u8* quat);         // 0x801455E0
 void fn_80146180(u8* quat, const f32* axis, f32 angle);  // 0x80146180
 u8* fn_801B3308(void);                        // 0x801B3308
@@ -36,13 +33,6 @@ extern void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
 extern f32 lbl_80346CF0[];    // 0x80346CF0
 extern u8 lbl_8047C7AC[];     // 0x8047C7AC
 
-extern f32 lbl_805FDC50;  // 0.0
-extern f32 lbl_805FDC68;  // 10.0
-extern f32 lbl_805FDC90;  // 45.0
-extern f32 lbl_805FDC94;  // 1/90
-extern f32 lbl_805FDC98;  // pi/2
-extern f32 lbl_805FDC9C;  // 2.0
-extern f32 lbl_805FDCA0;  // 120.0
 extern f32 lbl_805FDF18;  // 0.0
 extern f32 lbl_805FDF1C;  // 1.0
 extern f32 lbl_805FDF28;  // 70.0
@@ -57,9 +47,6 @@ extern f32 lbl_805FDFD0;
 extern f32 lbl_805FDFD4;  // 10.0
 extern f32 lbl_805FDFD8;  // 35.0
 
-typedef f32 (*FnF32Obj)(u8*);
-typedef void (*FnVecOut)(f32*, u8*, f32);
-
 // Creates the voice SFX handle once, then switches it off.
 static void ResetVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
@@ -68,65 +55,6 @@ static void ResetVoiceHandle(void) {
         lbl_805FBBAC = v;
     }
     fn_8020B1D4(lbl_805FBBAC, 0);
-}
-
-// 0x8009AEA0
-// Spins three orbiting effect rings: each ring's transform point is moved around the axis of the
-// base orientation and its position copied to every sub-entry.
-void AstralRift_SpinRings(u8* arg0, f32 dt) {
-    f32 pos[3];     // sp68
-    f32 axis[3];    // sp48
-    u8 quat[16];    // sp58
-    Vec3 fwd;       // sp3C
-    u8* base = arg0;
-
-    f32 t = lbl_805FDC68 + (*(FnF32Obj*)(*(u8**)(arg0 + 0x170) + 0x20))(arg0 + 0x9C);
-    (*(FnVecOut*)(*(u8**)(arg0 + 0x170) + 0x24))(pos, arg0 + 0x9C, t);
-    fn_800C597C(quat, arg0 + 0x9C, t);
-    fn_801455E0(axis, quat);
-    QuatGetForward(&fwd, (const Quat*)quat);
-
-    f32 angle = *(f32*)(arg0 + 0x1BC) + lbl_805FDC90 * dt;
-    *(f32*)(arg0 + 0x1BC) = angle;
-    for (s32 i = 0; i < 3; i++) {
-        if (*(s32*)(base + 0x1B0) != 0) {
-            u8* tr = *(u8**)(base + 0x1A4);
-            f32 a = lbl_805FDC94 * angle;
-            *(f32*)(tr + 0x8) = pos[0];
-            *(f32*)(tr + 0xC) = pos[1];
-            *(f32*)(tr + 0x10) = pos[2];
-            f32 c = cosf(lbl_805FDC98 * a);
-            f32 cx = axis[0] * c;
-            f32 cy = axis[1] * c;
-            f32 cz = axis[2] * c;
-            f32 s = sinf(lbl_805FDC98 * a);
-            f32 sx = fwd.x * s;
-            f32 sy = fwd.y * s;
-            f32 sz = fwd.z * s;
-            tr = *(u8**)(base + 0x1A4);
-            *(f32*)(tr + 0x8) = *(f32*)(tr + 0x8) + (sx + cx) * lbl_805FDC9C;
-            *(f32*)(tr + 0xC) = *(f32*)(tr + 0xC) + (sy + cy) * lbl_805FDC9C;
-            *(f32*)(tr + 0x10) = *(f32*)(tr + 0x10) + (sz + cz) * lbl_805FDC9C;
-            tr = *(u8**)(base + 0x1A4);
-            u8* list = *(u8**)(base + 0x1B0);
-            f32 px = *(f32*)(tr + 0x8);
-            f32 py = *(f32*)(tr + 0xC);
-            f32 pz = *(f32*)(tr + 0x10);
-            u8* slot = list;
-            for (s32 k = 0; k < *(s32*)(list + 0xC); k++) {
-                u8* e = *(u8**)(slot + 0x14);
-                if (e != NULL) {
-                    *(f32*)(e + 0x10) = px;
-                    *(f32*)(e + 0x14) = py;
-                    *(f32*)(e + 0x18) = pz;
-                    *(f32*)(e + 0x1C) = lbl_805FDC50;
-                }
-                slot += 4;
-            }
-        }
-        angle += lbl_805FDCA0;
-        base += 4;
-    }
 }
 
 // 0x800A8810

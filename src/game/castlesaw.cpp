@@ -1,0 +1,1582 @@
+#include "game/clip_ring.h"
+#include "types.h"
+#include <math.h>
+#include <string.h>
+#include "game/part.h"
+#include "engine/math.h"
+#include <stdint.h>
+#include <stddef.h>
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+typedef u8*  (*VFnRetPtr)(u8* self);            // virtual slot returning a pointer
+
+extern "C" {
+s32   AnimSetFindClip(void* set, s32 anim);                      // 0x801AC2FC
+
+void  PropPlayAnim(void* prop, int a, int b, BOOL once);         // 0x80069350
+
+void  fn_800A43C0(u8* p, s32 hash);                              // 0x800A43C0
+
+void  fn_800A660C(u8* p);                                        // 0x800A660C
+
+void  operator_delete(void* p);                                  // 0x801D426C
+
+extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world block; +0xC frame delta)
+
+extern "C++" s32  gZoneResourceSize;      // 0x805FB94C
+
+extern f32  lbl_805FDE78;           // 0x805FDE78 (x offset)
+
+static const u32 kHashSawBlade      = 0xF543EFD5u;  // "saw_bladeA"
+
+static const u32 kHashSawTrack01    = 0x05C5F486u;  // "saw_track_01A"
+
+static const u32 kHashSawTrackStart = 0xEEA13AE2u;  // "saw_track_startA"
+
+static const u32 kHashSawTrackEnd   = 0xA93CF6ECu;  // "saw_track_endA"
+
+static const u32 kHashSawRollers    = 0xC2B3381Eu;  // "saw_rollersA"
+
+static const u32 kHashSawArm01      = 0x124C6C9Bu;  // "saw_arm_01A"
+}
+
+typedef void (*VFnSelf)(u8* self);              // virtual slot taking only the object
+
+typedef void (*VFnDelta)(u8* self, f32 dt);     // virtual slot taking a time delta
+
+static const u32 kHashSawObstacle01A = 0xAB868DB8u;  // "saw_obstacle_01A"
+
+static const u32 kHashSawSlow01A = 0x8D6957B0u;      // "saw_slow_01A"
+
+static const u32 kHashSawGate01A = 0x677E3F1Bu;      // "saw_gate_01A"
+
+extern "C" {
+void  EntitySyncTransform(void* entity, int a);                               // 0x801B4F4C
+
+void  Prop_Update(u8* p, f32 delta);                                          // 0x8006AADC
+
+u8*   fn_8006FBDC(void);                                                      // 0x8006FBDC
+
+u8*   fn_800A5B4C(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll); // 0x800A5B4C
+
+u8*   fn_800A59BC(u8* tree, u8* hint, u8 left, u8 all, void* val);            // 0x800A59BC
+
+void  fn_800C1B78(u8* p);                                                     // 0x800C1B78
+
+void  fn_800C1D44(u8* p);                                                     // 0x800C1D44
+
+BOOL  fn_801B50B0(void* unused, u8* obj);                                     // 0x801B50B0
+
+s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);          // 0x801B5338
+
+void  fn_801EC080(u8* a, u8* b);                                              // 0x801EC080
+
+void  fn_800A3638(u8** out, u8* tree, u32* key);                              // 0x800A3638
+
+extern u32  lbl_805F8B38;     // 0x805F8B38 (lookup key)
+
+extern u8*  lbl_805FB160;     // 0x805FB160 (tree)
+
+extern u8*  lbl_805FB164;     // 0x805FB164 (tree)
+
+extern f32  lbl_805FDE90;     // 0x805FDE90
+}
+
+typedef void (*VFnSelfFloat)(u8* self, f32 v);        // virtual slot with one float argument
+
+typedef void (*VFnGetVecF)(f32* out, u8* self, f32 a, f32 b);  // same, with two float arguments
+
+typedef void (*VFnVec2)(u8* self, f32* a, f32* b);    // virtual slot taking two vec3 pointers
+
+typedef void (*VFnVec1)(u8* self, f32* a);            // virtual slot taking one vec3 pointer
+
+extern "C" {
+f64 fn_8033F1F4(f64 x);                                          // 0x8033F1F4
+
+extern u8 lbl_803C4298[];    // 0x803C4298
+}
+
+typedef void (*VFnF32)(void* self, f32 a);             // virtual slot (self, float)
+
+typedef void (*VFnOutSelf)(f32* out, void* self);      // virtual slot (out vec3, self)
+
+extern "C" {
+BOOL  PadButtonHeld(s32 button);                                   // 0x801474EC
+
+s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
+
+s32   RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
+
+void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
+
+void* fn_801D40E0(s32 n);                                          // 0x801D40E0
+
+void* fn_80209814(void* v);                                        // 0x80209814
+
+extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by RaySceneTest)
+
+extern f32 lbl_80346AB8[];         // 0x80346AB8
+
+extern f32 lbl_80346AC8[];         // 0x80346AC8
+
+extern f32 lbl_80346AD8[];         // 0x80346AD8
+
+extern f32 lbl_80346AE8[];         // 0x80346AE8
+
+extern f32 lbl_805FB168;           // 0x805FB168
+
+extern void* lbl_805FBBAC;         // 0x805FBBAC (voice SFX handle)
+
+u8*   fn_801483BC(s32 idx);                                      // 0x801483BC
+
+extern f32 lbl_80346B68[];     // 0x80346B68 (thresholds)
+
+extern f32 lbl_80346B8C[];     // 0x80346B8C (values matching the thresholds)
+
+void  TreeNodeFreeSubtree(u8* self, u8* node);                            // 0x8006F794
+
+void  ExperimentBase_Delete(u8* p, s32 a);                                  // 0x8006FAF4
+
+void  fn_800A23FC(u8* self, u8* node);                            // 0x800A23FC
+
+u8*   fn_800C210C(u8* p, s32 del);                                // 0x800C210C
+
+u8*   fn_800C42FC(u8* p, s32 del);                                // 0x800C42FC
+
+void  fn_8020A398(s32 handle);                                    // 0x8020A398
+
+extern u8  lbl_8035CF88[];          // 0x8035CF88 (vtable)
+
+extern u8* lbl_805FB158;            // 0x805FB158
+}
+
+typedef void (*FreeFieldFn)(u8*, u8*);
+
+extern f32 lbl_805FDEB0;                // float constant
+
+extern f32 lbl_805FDEB4;                // float constant
+
+extern "C" {
+u32   fn_801EC880(u8* p, u32 hash);                        // 0x801EC880
+
+void  fn_801ECD1C(u8* p, s32 idx, s32 immediate);          // 0x801ECD1C
+
+void  KPADSetHoriParam(s32 chan, f32 a, f32 b);                 // 0x8027D28C
+}
+
+// Virtual slot signatures used by the objects below.
+typedef s32 (*VFnS32)(u8* self);
+
+typedef u8* (*VFnPtr)(u8* self);
+
+extern "C" {
+u8*  GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0 (base dtor)
+
+typedef u8* (*PtrRetFn)(u8*);
+
+typedef void (*VoidFn)(u8*);
+
+u32 RandomU32(void);                    // 0x80143460
+
+void fn_800A50B4(u8** out, u8* tree, s32* key);   // 0x800A50B4
+
+void fn_801EC8C4(u8* p, u32 a, u32 b);                           // 0x801EC8C4
+
+void SawBlade_CheckObstacles(u8* a, u8* b);                                  // 0x800A71F0
+
+void  fn_8018BEA4(u8* p, f32 t);                                    // 0x8018BEA4
+}
+
+extern s32   lbl_80346A78[];         // 3 weights per difficulty
+
+extern s32   lbl_80346A84[];
+
+extern s32   lbl_80346A90[];
+
+extern s32   lbl_80346A9C[];
+
+extern "C" {
+typedef void (*VCallOut)(f32* out, u8* self);
+
+typedef u8* (*VCallRetPtr)(u8* self);
+
+extern f32 lbl_805FDE40;     // 0.0f
+
+extern f32 lbl_805FDE48;     // -11.0f
+
+extern f32 lbl_805FDE4C;     // 8.0f
+
+extern f32 lbl_805FDE50;     // 1.0f
+
+extern f32 lbl_805FDE68;     // -1.0f
+
+extern f32 lbl_805FDE6C;     // 2/pi
+
+extern f32 lbl_805FDE70;     // pi/2
+}
+
+typedef void (*SlotFn_i)(u8*, s32);
+
+typedef void (*SlotFn_vv)(u8*, f32*, f32*);
+
+typedef void (*SlotFn_vp)(u8*, f32*);
+
+typedef void (*SlotFn_f)(u8*, f32);
+
+typedef void (*QueryFn)(f32*, u8*, f32, f32);
+
+extern "C" void ExperimentBase_UpdateHints(u8*, f32);
+
+extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
+
+extern "C" void app_PlayMusic(u32, f32);
+
+extern void* gEventMgr;
+
+extern "C" {
+void CastleSaw_TreeFreeAll(void* unused, u8* tree);  // 0x800A2E70
+
+void CastleSaw_TreeFreeSubtree(u8* self, u8* node);  // 0x800A3188
+
+void SawBlade_Shutdown(u8* arg0);  // 0x800A6630
+
+void SawPath_Register(u8* arg0, u8* arg1, s32 arg2);  // 0x800A3CAC
+
+void SawPath_PlaceAt(u8* arg0, u8* arg1);  // 0x800A3E08
+
+u8* CastleSaw_PickRandomPath(u8* arg0, u32 arg1);  // 0x800A4EE4
+
+void SawPath_ReleaseObstacles(u8* arg0);  // 0x800A424C
+
+void SawPath_AssignObstacles(u8* arg0, u8* arg1);  // 0x800A3F2C
+
+s32 CastleSaw_RollPathDifficulty(void);  // 0x800A5164
+
+f32 SawBlade_ReadTilt(void);  // 0x800A6F00
+
+// Sets the "position written / dirty" flag bits on a transform block (0x20 word), one load/store each.
+static void SetMoveFlags(u8* t) {
+    *(u32*)(*(u8**)(t + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(t + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(t + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(t + 0x4) + 0x20) |= 0x10000000;
+}
+}
+
+// Red-black tree node used by CastleSaw_TreeInsertFixup: left at +0, right at +4, parent pointer with the colour
+// in bit 0 (1 = red) at +8.
+static inline u8*& NodeLeft(u8* n) { return *(u8**)(n + 0x0); }
+
+static inline u8*& NodeRight(u8* n) { return *(u8**)(n + 0x4); }
+
+static inline uintptr_t& NodeWord(u8* n) { return *(uintptr_t*)(n + 0x8); }
+
+static inline u8* NodeParent(u8* n) { return (u8*)(NodeWord(n) & ~(uintptr_t)1); }
+
+static inline BOOL NodeIsRed(u8* n) { return (NodeWord(n) & 1) == 1; }
+
+static inline void NodeSetBlack(u8* n) { NodeWord(n) &= ~(uintptr_t)1; }
+
+static inline void NodeSetRed(u8* n) { NodeWord(n) |= 1; }
+
+// Left rotation of x around its right child y.
+static void NodeRotateLeft(u8* x, u8* y) {
+    NodeRight(x) = NodeLeft(y);
+    u8* c = NodeLeft(y);
+    if (c != NULL) NodeWord(c) = (uintptr_t)x | (NodeWord(c) & 1);
+    NodeWord(y) = (NodeWord(y) & 1) | (NodeWord(x) & ~(uintptr_t)1);
+    u8* pp = NodeParent(x);
+    if (x == NodeLeft(pp)) NodeLeft(pp) = y;
+    else NodeRight(pp) = y;
+    NodeLeft(y) = x;
+    NodeWord(x) = (uintptr_t)y | (NodeWord(x) & 1);
+}
+
+// Right rotation of x around its left child y.
+static void NodeRotateRight(u8* x, u8* y) {
+    NodeLeft(x) = NodeRight(y);
+    u8* c = NodeRight(y);
+    if (c != NULL) NodeWord(c) = (uintptr_t)x | (NodeWord(c) & 1);
+    NodeWord(y) = (NodeWord(y) & 1) | (NodeWord(x) & ~(uintptr_t)1);
+    u8* pp = NodeParent(x);
+    if (x == NodeLeft(pp)) NodeLeft(pp) = y;
+    else NodeRight(pp) = y;
+    NodeRight(y) = x;
+    NodeWord(x) = (uintptr_t)y | (NodeWord(x) & 1);
+}
+
+// Frees a fixed-depth binary tree (children at +0 and +4): at depth 0 the two fields are
+// handed to freeField, then the node is deleted (children first).
+static void FreeTreeNode(u8* cont, u8* n, s32 depth, FreeFieldFn freeField) {
+    if (depth == 0) {
+        u8* a = *(u8**)(n + 0x0);
+        if (a != NULL) freeField(cont, a);
+        u8* b = *(u8**)(n + 0x4);
+        if (b != NULL) freeField(cont, b);
+    } else {
+        u8* l = *(u8**)(n + 0x0);
+        if (l != NULL) FreeTreeNode(cont, l, depth - 1, freeField);
+        u8* r = *(u8**)(n + 0x4);
+        if (r != NULL) FreeTreeNode(cont, r, depth - 1, freeField);
+    }
+    operator_delete(n);
+}
+
+// Same shape, but every node (leaf too) also runs CastleSaw_TreeFreeAll on its sub-tree at +0xC first.
+static void FreeTreeNodeSub(u8* cont, u8* n, s32 depth) {
+    if (depth == 0) {
+        u8* a = *(u8**)(n + 0x0);
+        if (a != NULL) fn_800A23FC(cont, a);
+        u8* b = *(u8**)(n + 0x4);
+        if (b != NULL) fn_800A23FC(cont, b);
+    } else {
+        u8* l = *(u8**)(n + 0x0);
+        if (l != NULL) FreeTreeNodeSub(cont, l, depth - 1);
+        u8* r = *(u8**)(n + 0x4);
+        if (r != NULL) FreeTreeNodeSub(cont, r, depth - 1);
+    }
+    CastleSaw_TreeFreeAll(cont, n + 0xc);
+    operator_delete(n);
+}
+
+// In-order successor in a tree whose nodes hold left +0, right +4 and parent +8 (low bit = colour).
+static u8* TreeNext(u8* n) {
+    if (*(u8**)(n + 4) != NULL) {
+        n = *(u8**)(n + 4);
+        while (*(u8**)n != NULL) n = *(u8**)n;
+        return n;
+    }
+    for (;;) {
+        u8* parent = (u8*)((uintptr_t) * (u8**)(n + 8) & ~(uintptr_t)1);
+        bool done = (n == *(u8**)parent);
+        n = parent;
+        if (done) return n;
+    }
+}
+
+extern "C" {
+// 0x8009FE24
+// Deleting destructor of the zone object: restores the vtable, releases the two audio
+// handles, drops the zone-slot flags, frees the three owned tree containers (+0xCE8, +0xCD8
+// with its inner tree at +0x10), destroys the members at +0xC74 and +0x8C, and frees the
+// object when del > 0.
+u8* CastleSaw_Delete(u8* arg0, s32 arg1) {
+    typedef void (*VFn)(u8*);
+    if (arg0 != NULL) {
+        *(u8**)(arg0 + 0x4) = lbl_8035CF88;
+        lbl_805FB158 = NULL;
+        fn_8020A398(*(s32*)(arg0 + 0xcf8));
+        fn_8020A398(*(s32*)(arg0 + 0xcfc));
+        if (*(u8**)(arg0 + 0xc8c) != NULL) {
+            SawBlade_Shutdown(*(u8**)(arg0 + 0xc8c));
+            *(u8**)(arg0 + 0xc8c) = NULL;
+        }
+        (*(VFn*)(*(u8**)(arg0 + 0x160) + 0x10))(arg0 + 0x8c);
+
+        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1a4) + gZoneResourceSize;
+        for (s32 i = 0; i < *(s32*)(zone + 0x98); i++) {
+            u8* obj = (*(u8***)(zone + 0x12c))[i];
+            u8* p = *(u8**)(obj + 0x4);
+            *(u32*)(p + 0x20) = *(u32*)(p + 0x20) | 1;
+        }
+
+        // Tree container at +0xCE8 (root at +0xCEC): 4 levels, leaf fields freed by TreeNodeFreeSubtree.
+        u8* root1 = *(u8**)(arg0 + 0xcec);
+        if (root1 != NULL) FreeTreeNode(arg0 + 0xce8, root1, 3, TreeNodeFreeSubtree);
+
+        // Container at +0xCD8 (root at +0xCDC).
+        u8* root2 = *(u8**)(arg0 + 0xcdc);
+        if (root2 != NULL) {
+            u8* l = *(u8**)(root2 + 0x0);
+            if (l != NULL) FreeTreeNodeSub(arg0 + 0xcd8, l, 2);
+            u8* r = *(u8**)(root2 + 0x4);
+            if (r != NULL) FreeTreeNodeSub(arg0 + 0xcd8, r, 2);
+            // Inner container at root2+0x10 (root at root2+0x14), leaf fields freed by CastleSaw_TreeFreeSubtree.
+            u8* root3 = *(u8**)(root2 + 0x14);
+            if (root3 != NULL) FreeTreeNode(root2 + 0x10, root3, 3, CastleSaw_TreeFreeSubtree);
+            operator_delete(root2);
+        }
+
+        fn_800C210C(arg0 + 0xc74, 0);
+        fn_800C42FC(arg0 + 0x8c, 0);
+        ExperimentBase_Delete(arg0, 0);
+        if (arg1 > 0) operator_delete(arg0);
+    }
+    return arg0;
+}
+
+// 0x800A076C
+// Places the camera/guide pair: queries the ground vector below the actor, turns the offset
+// pair by the angle between the ground vector and the up axis, then publishes both points.
+void CastleSaw_SetupCamera(u8* arg0) {
+    u8* a = *(u8**)(lbl_803C4298 + 4);
+    (*(SlotFn_i*)(*(u8**)a + 0x50))(a, 0);
+    a = *(u8**)(lbl_803C4298 + 4);
+    (*(SlotFn_i*)(*(u8**)a + 0xC))(a, 6);
+
+    f32 p44[3];   // sp44
+    f32 p38[3];   // sp38
+    p44[0] = lbl_805FDE40; p44[1] = lbl_805FDE48; p44[2] = lbl_805FDE4C;
+    p38[0] = lbl_805FDE40; p38[1] = lbl_805FDE4C; p38[2] = lbl_805FDE40;
+
+    // Query slot at +0x28 of the table stored at +0x160: (out, pos, -11.0f, 0.0f); the two
+    // floats are what the original still holds in f1/f2 at the call.
+    f32 v[3];
+    (*(QueryFn*)(*(u8**)(arg0 + 0x160) + 0x28))(v, arg0 + 0x8C, lbl_805FDE48, lbl_805FDE40);
+
+    f32 up[3];
+    f32 right[3];
+    up[0] = lbl_805FDE40; up[1] = lbl_805FDE50; up[2] = lbl_805FDE40;
+    right[0] = lbl_805FDE50; right[1] = lbl_805FDE40; right[2] = lbl_805FDE40;
+
+    f32 len1 = lbl_805FDE40;
+    f32 sq1 = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
+    f32 dotUp = v[2] * up[2] + (v[0] * up[0] + v[1] * up[1]);
+    if (!(sq1 <= lbl_805FDE40)) len1 = sqrtf(sq1);
+
+    f32 len2 = lbl_805FDE40;
+    f32 sq2 = up[2] * up[2] + (up[0] * up[0] + up[1] * up[1]);
+    if (!(sq2 <= lbl_805FDE40)) len2 = sqrtf(sq2);
+
+    f32 ang = lbl_805FDE40;
+    f32 prod = len1 * len2;
+    if (!(prod <= ang)) {
+        f32 c = dotUp / prod;
+        // clamp to [-1, 1]
+        c = (c < lbl_805FDE68) ? lbl_805FDE68 : ((c > lbl_805FDE50) ? lbl_805FDE50 : c);
+        ang = lbl_805FDE6C * (f32)fn_8033F1F4((f64)c);
+    }
+    f32 dotRight = v[2] * right[2] + (v[0] * right[0] + v[1] * right[1]);
+    if (dotRight > lbl_805FDE40) ang = -ang;
+
+    // Rotate the 2D offset pairs (+0x38: x/y at [0],[1]; +0x44: x/y at [0],[1]) by the angle.
+    f32 a1 = lbl_805FDE70 * ang;
+    f32 c1 = cosf(a1);
+    f32 s1 = sinf(a1);
+    f32 n38_0 = p38[0] * c1 + p38[1] * (-s1);
+    f32 n38_1 = p38[1] * c1 + p38[0] * s1;
+    p38[0] = n38_0;
+    p38[1] = n38_1;
+    f32 a2 = lbl_805FDE70 * ang;
+    f32 c2 = cosf(a2);
+    f32 s2 = sinf(a2);
+    f32 n44_1 = p44[1] * c2 + p44[0] * s2;
+    f32 n44_0 = p44[0] * c2 + p44[1] * (-s2);
+    p44[1] = n44_1;
+    p44[0] = n44_0;
+
+    f32 w[3];
+    ClipRingPoint(w, arg0 + 0x8C);
+
+    p38[0] = p38[0] + w[0];
+    p38[1] = p38[1] + w[1];
+    p38[2] = p38[2] + w[2];
+    p44[0] = p44[0] + w[0];
+    p44[1] = p44[1] + w[1];
+    p44[2] = p44[2] + w[2];
+
+    *(f32*)(arg0 + 0xC94) = p44[0];
+    *(f32*)(arg0 + 0xC98) = p44[1];
+    *(f32*)(arg0 + 0xC9C) = p44[2];
+    *(f32*)(arg0 + 0xCA0) = p38[0];
+    *(f32*)(arg0 + 0xCA4) = p38[1];
+    *(f32*)(arg0 + 0xCA8) = p38[2];
+
+    a = *(u8**)(lbl_803C4298 + 4);
+    (*(SlotFn_vv*)(*(u8**)a + 0x2C))(a, p44, p38);
+    a = *(u8**)(lbl_803C4298 + 4);
+    (*(SlotFn_vp*)(*(u8**)a + 0x1C))(a, p44);
+    a = *(u8**)(lbl_803C4298 + 8);
+    (*(SlotFn_f*)(*(u8**)a + 0x98))(a, lbl_805FDE40);
+}
+
+// 0x800A0BAC
+// Aims the boss prop's camera pair: takes the sub-object's direction vector, computes its angle
+// to the +Y axis (signed by the +X dot), rotates two reference offsets by it in the XY plane,
+// translates them by the sub-object position, stores them at +0xC94/+0xCA0 and hands them to the
+// two global objects (slots 0x2C/0x1C on the first, 0x98 on the second).
+void CastleSaw_AimCamera(u8* p) {
+    f32 a[3] = { 0.0f, -11.0f, 8.0f };   // sp44
+    f32 b[3] = { 0.0f, 8.0f, 0.0f };     // sp38
+    f32 v[3];                            // sp2C
+    f32 t[3];                            // sp8
+    f32 up[3] = { 0.0f, 1.0f, 0.0f };
+    f32 fwd[3] = { 1.0f, 0.0f, 0.0f };
+    // f1/f2 still hold -11.0 / 0.0 here
+    (*(VFnGetVecF*)(*(u8**)(p + 0x160) + 0x28))(v, p + 0x8C, -11.0f, 0.0f);
+    f32 lenV2 = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
+    f32 dot = v[2] * 0.0f + (v[0] * 0.0f + v[1] * up[1]);
+    f32 lenV = (lenV2 > 0.0f) ? sqrtf(lenV2) : 0.0f;
+    f32 lenU2 = up[2] * up[2] + (up[0] * up[0] + up[1] * up[1]);
+    f32 lenU = (lenU2 > 0.0f) ? sqrtf(lenU2) : 0.0f;
+    f32 den = lenV * lenU;
+    f32 ang = 0.0f;
+    if (!(den <= 0.0f)) {
+        f32 c = dot / den;
+        c = (c < -1.0f) ? -1.0f : ((c > 1.0f) ? 1.0f : c);
+        ang = 0.63661975f * (f32)fn_8033F1F4((f64)c);
+    }
+    if (v[0] * fwd[0] + v[1] * fwd[1] + v[2] * fwd[2] > 0.0f) ang = -ang;
+    f32 th = 1.5707964f * ang;
+    f32 c1 = cosf(th);
+    f32 s1 = sinf(th);
+    f32 nbx = b[0] * c1 + b[1] * (-s1);
+    f32 nby = b[1] * c1 + b[0] * s1;
+    b[0] = nbx;
+    b[1] = nby;
+    th = 1.5707964f * ang;
+    f32 c2 = cosf(th);
+    f32 s2 = sinf(th);
+    f32 nax = a[0] * c2 + a[1] * (-s2);
+    f32 nay = a[1] * c2 + a[0] * s2;
+    a[1] = nay;
+    a[0] = nax;
+    ClipRingPoint(t, p + 0x8C);
+    b[0] += t[0];
+    b[1] += t[1];
+    b[2] += t[2];
+    a[0] += t[0];
+    a[1] += t[1];
+    a[2] += t[2];
+    *(f32*)(p + 0xC94) = a[0];
+    *(f32*)(p + 0xC98) = a[1];
+    *(f32*)(p + 0xC9C) = a[2];
+    *(f32*)(p + 0xCA0) = b[0];
+    *(f32*)(p + 0xCA4) = b[1];
+    *(f32*)(p + 0xCA8) = b[2];
+    u8* g1 = *(u8**)(lbl_803C4298 + 4);
+    (*(VFnVec2*)(*(u8**)g1 + 0x2C))(g1, a, b);
+    (*(VFnVec1*)(*(u8**)g1 + 0x1C))(g1, a);
+    u8* g2 = *(u8**)(lbl_803C4298 + 8);
+    (*(VFnSelfFloat*)(*(u8**)g2 + 0x98))(g2, 0.0f);
+}
+
+// 0x800A0FB4
+// Scans the zone's entity list and stores the saw-blade, rollers and arm props (and the track
+// pieces' extra data) into the boss object, then calls fn_800A660C on the blade.
+void CastleSaw_FindProps(u8* p) {
+    s32 i = 0;
+    s32 off = 0;
+    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
+    while (i < *(s32*)(zone + 0x98)) {
+        u8* ent = *(u8**)(*(u8**)(zone + 0x12C) + off);
+        u8* def = *(u8**)(ent + 0x9C);
+        u32 hash = def != NULL ? *(u32*)(def + 0x8) : 0;
+        switch (hash) {
+        case kHashSawBlade:
+            *(u8**)(p + 0xC8C) = ent;
+            break;
+        case kHashSawTrack01:
+        case kHashSawTrackStart:
+        case kHashSawTrackEnd: {
+            (*(VFnRetPtr*)(*(u8**)ent + 0xBC))(ent);
+            u8* d = *(u8**)(ent + 0x9C);
+            fn_800A43C0(p + 0xCD8, d != NULL ? *(s32*)(d + 0x8) : 0);
+            break;
+        }
+        case kHashSawRollers: {
+            *(u8**)(p + 0xCAC) = ent;
+            *(u32*)(ent + 0x15C) |= 0x600000;
+            u8* d = *(u8**)(*(u8**)(p + 0xCAC) + 0x9C);
+            if (d != NULL) {
+                u8* set = *(u8**)(d + 0x48);
+                if (set != NULL) {
+                    PropPlayAnim(*(u8**)(p + 0xCAC), AnimSetFindClip(set, (s32)0xE7CC3CFAu), 0, 1);
+                    u8* roller = *(u8**)(p + 0xCAC);
+                    u8* o = (*(VFnRetPtr*)(*(u8**)roller + 0x10))(roller);
+                    *(s32*)(*(u8**)(*(u8**)o + 0x14) + 0x20) = 1;
+                }
+            }
+            break;
+        }
+        case kHashSawArm01: {
+            *(u8**)(p + 0xCD4) = ent;
+            u8* o = (*(VFnRetPtr*)(*(u8**)ent + 0xC))(ent);
+            if (o != NULL) {
+                o = (*(VFnRetPtr*)(*(u8**)ent + 0xC))(ent);
+                *(u32*)(o + 0x8) &= 0xFFFFFFFDu;
+            }
+            *(u32*)(*(u8**)(ent + 0x4) + 0x20) &= 0xFFFFFFFDu;
+            break;
+        }
+        default:
+            break;
+        }
+        off += 4;
+        i += 1;
+    }
+    fn_800A660C(*(u8**)(p + 0xC8C));
+}
+
+// 0x800A11F4
+// Scans the zone's saw-path objects (count +0x98, list +0x12C) and tells SawPath_Register the difficulty
+// of each recognised path name: 0 = easy ("saw_path_NN_eA"), 1 = medium (mA), 2 = hard (hA).
+void CastleSaw_RegisterPaths(u8* arg0) {
+    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
+    for (s32 i = 0; i < *(s32*)(zone + 0x98); i++) {
+        u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
+        u8* info = *(u8**)(obj + 0x9C);
+        if (info != NULL) {
+            u32 hash = *(u32*)(info + 0x8);
+            switch (hash) {
+            case 0x60412C4Bu:  // "saw_path_01_eA"
+            case 0x72F483A5u:  // "saw_path_02_eA"
+            case 0xCA48E4C0u:  // "saw_path_03_eA"
+            case 0x579FDC79u:  // "saw_path_04_eA"
+            case 0xEF23BB1Cu:  // "saw_path_05_eA"
+            case 0xFD9614F2u:  // "saw_path_06_eA"
+            case 0x452A7397u:  // "saw_path_07_eA"
+            case 0x1D4963C1u:  // "saw_path_08_eA"
+            case 0xA5F504A4u:  // "saw_path_09_eA"
+            case 0xE59D629Eu:  // "saw_path_10_eA"
+            case 0x5D2105FBu:  // "saw_path_11_eA"
+            case 0x4F94AA15u:  // "saw_path_12_eA"
+            case 0xF728CD70u:  // "saw_path_13_eA"
+            case 0x6AFFF5C9u:  // "saw_path_14_eA"
+            case 0xD24392ACu:  // "saw_path_15_eA"
+            case 0xC0F63D42u:  // "saw_path_16_eA"
+            case 0x784A5A27u:  // "saw_path_17_eA"
+            case 0x20294A71u:  // "saw_path_18_eA"
+            case 0x98952D14u:  // "saw_path_19_eA"
+            case 0xA23D184Eu:  // "saw_path_20_eA"
+                SawPath_Register(obj, arg0 + 0xCD8, 0);
+                break;
+            case 0xA898A643u:  // "saw_path_01_mA"
+            case 0xBA2D09ADu:  // "saw_path_02_mA"
+            case 0x02916EC8u:  // "saw_path_03_mA"
+            case 0x9F465671u:  // "saw_path_04_mA"
+            case 0x27FA3114u:  // "saw_path_05_mA"
+            case 0x354F9EFAu:  // "saw_path_06_mA"
+            case 0x8DF3F99Fu:  // "saw_path_07_mA"
+            case 0xD590E9C9u:  // "saw_path_08_mA"
+            case 0x6D2C8EACu:  // "saw_path_09_mA"
+            case 0x2D44E896u:  // "saw_path_10_mA"
+            case 0x95F88FF3u:  // "saw_path_11_mA"
+            case 0x874D201Du:  // "saw_path_12_mA"
+            case 0x3FF14778u:  // "saw_path_13_mA"
+            case 0xA2267FC1u:  // "saw_path_14_mA"
+            case 0x1A9A18A4u:  // "saw_path_15_mA"
+            case 0x082FB74Au:  // "saw_path_16_mA"
+            case 0xB093D02Fu:  // "saw_path_17_mA"
+            case 0xE8F0C079u:  // "saw_path_18_mA"
+            case 0x504CA71Cu:  // "saw_path_19_mA"
+            case 0x6AE49246u:  // "saw_path_20_mA"
+                SawPath_Register(obj, arg0 + 0xCD8, 1);
+                break;
+            case 0xD5EF5206u:  // "saw_path_01_hA"
+            case 0xC75AFDE8u:  // "saw_path_02_hA"
+            case 0x7FE69A8Du:  // "saw_path_03_hA"
+            case 0xE231A234u:  // "saw_path_04_hA"
+            case 0x5A8DC551u:  // "saw_path_05_hA"
+            case 0x48386ABFu:  // "saw_path_06_hA"
+            case 0xF0840DDAu:  // "saw_path_07_hA"
+            case 0xA8E71D8Cu:  // "saw_path_08_hA"
+            case 0x105B7AE9u:  // "saw_path_09_hA"
+            case 0x50331CD3u:  // "saw_path_10_hA"
+            case 0xE88F7BB6u:  // "saw_path_11_hA"
+            case 0xFA3AD458u:  // "saw_path_12_hA"
+            case 0x4286B33Du:  // "saw_path_13_hA"
+            case 0xDF518B84u:  // "saw_path_14_hA"
+            case 0x67EDECE1u:  // "saw_path_15_hA"
+            case 0x7558430Fu:  // "saw_path_16_hA"
+            case 0xCDE4246Au:  // "saw_path_17_hA"
+            case 0x9587343Cu:  // "saw_path_18_hA"
+            case 0x2D3B5359u:  // "saw_path_19_hA"
+            case 0x17936603u:  // "saw_path_20_hA"
+                SawPath_Register(obj, arg0 + 0xCD8, 2);
+                break;
+            }
+        }
+    }
+}
+
+// 0x800A1850
+// Moves the arm prop to the target's position shifted by lbl_805FDE78 in x, marks it, and starts its
+// anim clip 0xECFDEE97.
+void CastleSaw_PlaceArm(u8* p, u8* target) {
+    u8* tpos = *(u8**)(target + 0x4);
+    u8* arm = *(u8**)(p + 0xCD4);
+    f32 x = *(f32*)(tpos + 0x0);
+    f32 y = *(f32*)(tpos + 0x4);
+    f32 z = *(f32*)(tpos + 0x8);
+    u8* xf = *(u8**)(arm + 0x4);
+    *(f32*)(xf + 0x0) = lbl_805FDE78 + x;
+    *(f32*)(xf + 0x4) = y;
+    *(f32*)(xf + 0x8) = z;
+    SetMoveFlags(arm);
+    u8* arm2 = *(u8**)(p + 0xCD4);
+    u8* o = (*(VFnRetPtr*)(*(u8**)arm2 + 0xC))(arm2);
+    if (o != NULL) {
+        o = (*(VFnRetPtr*)(*(u8**)arm2 + 0xC))(arm2);
+        *(u32*)(o + 0x8) |= 2;
+    }
+    *(u32*)(*(u8**)(arm2 + 0x4) + 0x20) |= 2;
+    u8* d = *(u8**)(*(u8**)(p + 0xCD4) + 0x9C);
+    if (d != NULL) {
+        u8* set = *(u8**)(d + 0x48);
+        if (set != NULL) {
+            PropPlayAnim(*(u8**)(p + 0xCD4), AnimSetFindClip(set, (s32)0xECFDEE97u), 0, 1);
+        }
+    }
+}
+}
+
+// 0x800A19B0
+extern "C" void CastleSaw_StartMusic(void) {
+    app_PlayMusic(0x8D4B9D04, lbl_805FDE50);
+}
+
+// 0x800A1BE4
+extern "C" void CastleSaw_UpdateHints(u8* a3, f32 f1) {
+    ExperimentBase_UpdateHints(a3, f1);
+}
+
+// 0x800A23E4
+extern "C" f32 CastleSaw_GetMeter(u8* a3) {
+    return *(f32*)(a3 + 0xCF4);
+}
+
+extern "C" {
+// 0x800A2AEC
+// Red-black insert fixup: colours node red, then recolours/rotates up the tree until the parent is
+// black or the root is reached, and finally paints the (possibly new) root black.
+void CastleSaw_TreeInsertFixup(u8* node, u8* root) {
+    NodeSetRed(node);
+    while (node != root && NodeIsRed(NodeParent(node))) {
+        u8* p = NodeParent(node);
+        u8* g = NodeParent(p);
+        u8* uncle = NodeLeft(g);
+        if (p == uncle) {
+            uncle = NodeRight(g);
+            if (uncle != NULL && NodeIsRed(uncle)) {
+                NodeSetBlack(p);
+                NodeSetBlack(uncle);
+                node = NodeParent(NodeParent(node));
+                NodeSetRed(node);
+                continue;
+            }
+            u8* sib = NodeRight(p);
+            if (node == sib) {
+                node = p;
+                if (root == p) root = sib;
+                NodeRotateLeft(p, sib);
+            }
+            NodeSetBlack(NodeParent(node));
+            u8* g2 = NodeParent(NodeParent(node));
+            NodeSetRed(g2);
+            u8* l = NodeLeft(g2);
+            if (root == g2) root = l;
+            NodeRotateRight(g2, l);
+        } else {
+            if (uncle != NULL && NodeIsRed(uncle)) {
+                NodeSetBlack(p);
+                NodeSetBlack(uncle);
+                node = NodeParent(NodeParent(node));
+                NodeSetRed(node);
+                continue;
+            }
+            u8* sib = NodeLeft(p);
+            if (node == sib) {
+                node = p;
+                if (root == p) root = sib;
+                NodeRotateRight(p, sib);
+            }
+            NodeSetBlack(NodeParent(node));
+            u8* g2 = NodeParent(NodeParent(node));
+            NodeSetRed(g2);
+            u8* r = NodeRight(g2);
+            if (root == g2) root = r;
+            NodeRotateLeft(g2, r);
+        }
+    }
+    NodeSetBlack(root);
+}
+
+// 0x800A2E70
+// Frees every node of the tree rooted at tree+8 (post-order, children first).
+void CastleSaw_TreeFreeAll(void* unused, u8* tree) {
+    if (tree != NULL) {
+        u8* root = *(u8**)(tree + 0x8);
+        if (root != NULL) CastleSaw_TreeFreeSubtree(tree + 0x4, root);
+    }
+}
+
+// 0x800A3188
+// Recursively frees the subtree at `node`: left child, right child, then the node itself.
+void CastleSaw_TreeFreeSubtree(u8* self, u8* node) {
+    u8* l = *(u8**)(node + 0x0);
+    if (l != NULL) CastleSaw_TreeFreeSubtree(self, l);
+    u8* r = *(u8**)(node + 0x4);
+    if (r != NULL) CastleSaw_TreeFreeSubtree(self, r);
+    operator_delete(node);
+}
+
+// 0x800A355C
+// Init: base init, picks a linked object from the tree, binds it, resets the anim-state flag.
+void SawTrack_BindPath(u8* arg0) {
+    f32 vec[3];
+    u8* out[2];
+
+    fn_800C1B78(arg0);
+    u8* link = *(u8**)(arg0 + 0x9C);
+    u32 key = link ? *(u32*)(link + 0x8) : 0;
+    u8* obj = CastleSaw_PickRandomPath(lbl_805FB160, key);
+    *(u8**)(arg0 + 0x2A4) = obj;
+    if (obj != NULL) {
+        vec[2] = lbl_805FDE90;
+        vec[1] = lbl_805FDE90;
+        vec[0] = lbl_805FDE90;
+        fn_801B5338(arg0, *(u8**)(arg0 + 0x2A4), 0x206114EFu, vec, 0);
+        SawPath_PlaceAt(*(u8**)(arg0 + 0x2A4), arg0);
+    }
+    fn_800A3638(out, lbl_805FB164, &lbl_805F8B38);
+    u8* r = (*(VFnRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
+    *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 0;
+    if (fn_8006FBDC() != NULL) {
+        CastleSaw_PlaceArm(fn_8006FBDC(), arg0);
+    }
+}
+
+// 0x800A36E8
+// Teardown: plays the clip from the anim set, flags the component, releases the linked object.
+void SawTrack_ReleasePath(u8* arg0) {
+    u8* link = *(u8**)(arg0 + 0x9C);
+    if (link != NULL) {
+        u8* set = *(u8**)(link + 0x48);
+        if (set != NULL) {
+            PropPlayAnim(arg0, AnimSetFindClip(set, (s32)0xECFDEE97u), 0, 1);
+            u8* r = (*(VFnRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
+            *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 1;
+        }
+    }
+    u8* obj = *(u8**)(arg0 + 0x2A4);
+    if (obj != NULL) {
+        fn_801B50B0(arg0, obj);
+        SawPath_ReleaseObstacles(*(u8**)(arg0 + 0x2A4));
+    }
+    fn_800C1D44(arg0);
+}
+
+// 0x800A381C
+// Update: sets flag 1 on each list item's transform, runs base + virtual update, clears the flag.
+void SawTrack_Update(u8* arg0, f32 dt) {
+    for (u8* n = *(u8**)(arg0 + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
+        u8* item = *(u8**)(n + 0x4);
+        if (item != NULL) {
+            u8* t = *(u8**)(item + 0x4);
+            *(u32*)(t + 0x20) |= 1;
+        }
+    }
+    Prop_Update(arg0, dt);
+    (*(VFnDelta*)(*(u8**)arg0 + 0x74))(arg0, dt);
+    for (u8* n = *(u8**)(arg0 + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
+        u8* item = *(u8**)(n + 0x4);
+        if (item != NULL) {
+            u8* t = *(u8**)(item + 0x4);
+            *(u32*)(t + 0x20) &= ~1u;
+        }
+    }
+}
+
+// 0x800A39A4
+// Sorts the entries (0xC8 bytes each) of the table at +0x98 into three index lists by name hash:
+// list at +0x298 (count +0x268), list at +0x270 (count +0x264), list at +0x2C0 (count +0x26C).
+void SawPath_SortEntries(u8* p) {
+    s32 i = 0;
+    s32 off = 0;
+    while (i < *(s32*)(p + 0x94)) {
+        u32 h = *(u32*)(*(u8**)(p + 0x98) + off);
+        switch (h) {
+        case 0x1DF09979:
+        case 0x4638E534:
+        case 0x4F8EA91F:
+        case 0x48E36D06:
+        case 0x313FD5A2:
+        case 0x38899989:
+        case 0xD1EA3CBC:
+        case 0xD687F8A5:
+        case 0xA6ED0C2A:
+        case 0xA180C833:
+            *(s32*)(p + *(s32*)(p + 0x268) * 4 + 0x298) = i;
+            *(s32*)(p + 0x268) = *(s32*)(p + 0x268) + 1;
+            break;
+        case 0x4E0165E5:
+        case 0x47B729CE:
+        case 0x39065573:
+        case 0x40DAEDD7:
+        case 0x30B01958:
+        case 0xD9D3BC6D:
+        case 0xEC2C42BB:
+        case 0xDEBE7874:
+        case 0xAED48CFB:
+        case 0xA9B948E2:
+            *(s32*)(p + *(s32*)(p + 0x264) * 4 + 0x270) = i;
+            *(s32*)(p + 0x264) = *(s32*)(p + 0x264) + 1;
+            break;
+        case 0x56321026:
+        case 0x515FD43F:
+        case 0x2658E4A9:
+        case 0x213520B0:
+        case 0xC1E0C9AE:
+        case 0x14B60A4E:
+        case 0xC8568585:
+        case 0xB83C710A:
+        case 0xBF51B513:
+        case 0xB6E7F938:
+            *(s32*)(p + *(s32*)(p + 0x26C) * 4 + 0x2C0) = i;
+            *(s32*)(p + 0x26C) = *(s32*)(p + 0x26C) + 1;
+            break;
+        }
+        off += 0xC8;
+        i += 1;
+    }
+}
+
+// 0x800A3CAC
+// Looks up each 0xC8-byte record's key in the tree; on the first hit inserts a value there.
+// Then finishes with SawPath_SortEntries and clears flags on the prop.
+void SawPath_Register(u8* arg0, u8* arg1, s32 arg2) {
+    struct { s32 key; u8* obj; } sp10[3];
+    void* spC;
+    u8 sp8, sp9;
+
+    u8* end = arg1 + 4;
+    s32 count = *(s32*)(arg0 + 0x94);
+    for (s32 i = 0, off = 0; i < count; i++, off += 0xC8) {
+        u8* tbl = *(u8**)(arg0 + 0x98);
+        u8* best = end;
+        u8* cur = *(u8**)(arg1 + 4);
+        while (cur != NULL) {
+            if (*(u32*)(cur + 0xC) >= *(u32*)(tbl + off)) {
+                best = cur;
+                cur = *(u8**)(cur + 0x0);
+            } else {
+                cur = *(u8**)(cur + 0x4);
+            }
+        }
+        if (best == end || *(u32*)(tbl + off) < *(u32*)(best + 0xC)) best = end;
+        if (best != end) {
+            sp10[0].key = arg2;
+            sp10[0].obj = arg0;
+            sp10[1].key = arg2;
+            sp10[1].obj = arg0;
+            sp10[2].key = arg2;
+            sp10[2].obj = arg0;
+            u8* node = best + 0x10;
+            u8* hint = fn_800A5B4C(node, &sp10[0].key, &spC, &sp8, &sp9);
+            fn_800A59BC(node, hint, sp8, sp9, sp10);
+            break;
+        }
+    }
+    SawPath_SortEntries(arg0);
+    *(u32*)(arg0 + 0x15C) |= 0x400000;
+    if ((*(VFnRetPtr*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* r = (*(VFnRetPtr*)(*(u8**)arg0 + 0xC))(arg0);
+        *(u32*)(r + 0x8) &= ~2u;
+    }
+    u8* t = *(u8**)(arg0 + 0x4);
+    *(u32*)(t + 0x20) &= ~3u;
+}
+
+// 0x800A3E08
+// Copies position (3 floats) and orientation (4 floats) from arg1's transform into arg0's,
+// marks it dirty, syncs the entity, then runs fn_801EC080 and SawPath_AssignObstacles.
+void SawPath_PlaceAt(u8* arg0, u8* arg1) {
+    u8* src = *(u8**)(arg1 + 0x4);
+    u8* dst = *(u8**)(arg0 + 0x4);
+    *(f32*)(dst + 0x0) = *(f32*)(src + 0x0);
+    *(f32*)(dst + 0x4) = *(f32*)(src + 0x4);
+    *(f32*)(dst + 0x8) = *(f32*)(src + 0x8);
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    src = *(u8**)(arg1 + 0x4);
+    dst = *(u8**)(arg0 + 0x4);
+    *(f32*)(dst + 0xC) = *(f32*)(src + 0xC);
+    *(f32*)(dst + 0x10) = *(f32*)(src + 0x10);
+    *(f32*)(dst + 0x14) = *(f32*)(src + 0x14);
+    *(f32*)(dst + 0x18) = *(f32*)(src + 0x18);
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    *(u8*)(arg0 + 0x364) = 1;
+    EntitySyncTransform(arg0, 0);
+    fn_801EC080(arg0 + 0x94, arg0);
+    SawPath_AssignObstacles(arg0, arg1);
+}
+
+// 0x800A3F2C
+// For each of three groups, looks up the saw-type hash in the tree and assigns the first matching
+// unclaimed entry to every slot (flag byte at +0x264 clear), then sorts the +0x338 entries by x.
+void SawPath_AssignObstacles(u8* arg0, u8* arg1) {
+    (void)arg1;
+    u8* tree = lbl_805FB164;
+    u8* slotBase = arg0;
+    u8* countBase = arg0;
+    for (s32 g = 0; g < 3; g++, countBase += 4, slotBase += 0x28) {
+        u32 key = 0;
+        switch (g) {
+        case 0: key = kHashSawObstacle01A; break;
+        case 1: key = kHashSawSlow01A; break;
+        case 2: key = kHashSawGate01A; break;
+        }
+        u8* slot = slotBase;
+        for (s32 j = 0; j < *(s32*)(countBase + 0x264); j++, slot += 4) {
+            u8* range[2];
+            fn_800A3638(range, tree, &key);
+            u8* node = range[0];
+            u8* endNode = range[1];
+            while (node != endNode) {
+                u8* obj = *(u8**)(node + 0x10);
+                if (*(u8*)(obj + 0x264) == 0) {
+                    *(u8**)(slot + 0x2E8) = obj;
+                    (*(VFnSelf*)(*(u8**)obj + 0xBC))(obj);
+                    break;
+                }
+                // advance to the next node
+                u8* right = *(u8**)(node + 0x4);
+                if (right != NULL) {
+                    u8* n = right;
+                    while (*(u8**)n != NULL) n = *(u8**)n;
+                    node = n;
+                } else {
+                    u8* parent = (u8*)((uintptr_t)*(u8**)(node + 0x8) & ~(uintptr_t)1);
+                    while (node != *(u8**)parent) {
+                        node = parent;
+                        parent = (u8*)((uintptr_t)*(u8**)(node + 0x8) & ~(uintptr_t)1);
+                    }
+                    node = parent;
+                }
+            }
+        }
+    }
+
+    // sort the +0x338 entries (and their +0x2C0 indices) ascending by x of entry->+4
+    u8* pi = arg0;
+    for (s32 i = 0; i < *(s32*)(arg0 + 0x26C); i++, pi += 4) {
+        f32* v = *(f32**)(*(u8**)(pi + 0x338) + 0x4);
+        f32 mx = v[0], my = v[1], mz = v[2];
+        u8* pj = arg0 + (i + 1) * 4;
+        for (s32 j = i + 1; j < *(s32*)(arg0 + 0x26C); j++, pj += 4) {
+            u8* ent = *(u8**)(pj + 0x338);
+            f32* w = *(f32**)(ent + 0x4);
+            f32 x = w[0], y = w[1], z = w[2];
+            if (x < mx) {
+                u8* tmp = *(u8**)(pi + 0x338);
+                mx = x;
+                *(u8**)(pi + 0x338) = ent;
+                *(u8**)(pj + 0x338) = tmp;
+                s32 t = *(s32*)(pi + 0x2C0);
+                my = y;
+                *(s32*)(pi + 0x2C0) = *(s32*)(pj + 0x2C0);
+                mz = z;
+                *(s32*)(pj + 0x2C0) = t;
+            }
+        }
+        (void)my;
+        (void)mz;
+    }
+    *(s32*)(arg0 + 0x360) = 0;
+}
+
+// 0x800A415C
+// Update: base update, then for each slot places its object at the record's position, marks the
+// transform dirty and syncs it.
+void SawPath_Update(u8* arg0, f32 dt) {
+    Prop_Update(arg0, dt);
+    u8* slotBase = arg0;
+    u8* countBase = arg0;
+    for (s32 g = 0; g < 3; g++, countBase += 4, slotBase += 0x28) {
+        u8* slot = slotBase;
+        for (s32 j = 0; j < *(s32*)(countBase + 0x264); j++, slot += 4) {
+            u8* obj = *(u8**)(slot + 0x2E8);
+            u8* t = *(u8**)(obj + 0x4);
+            u8* rec = *(u8**)(arg0 + 0x98) + *(s32*)(slot + 0x270) * 0xC8;
+            *(f32*)(t + 0x0) = *(f32*)(rec + 0x5C);
+            *(f32*)(t + 0x4) = *(f32*)(rec + 0x60);
+            *(f32*)(t + 0x8) = *(f32*)(rec + 0x64);
+            *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;
+            *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+            *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x4000;
+            *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+            EntitySyncTransform(*(u8**)(slot + 0x2E8), 0);
+        }
+    }
+}
+
+// Tears down the three sub-object slots: each slot's object gets its virtual 0xC0 call and is
+// cleared. The vtable at +0x0 is used to fetch the owned child before the flag at +0x8 is cleared.
+// 0x800A424C
+void SawPath_ReleaseObstacles(u8* arg0) {
+    if ((*(PtrRetFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* o = (*(PtrRetFn*)(*(u8**)arg0 + 0xC))(arg0);
+        *(s32*)(o + 0x8) &= ~2;
+    }
+    u8* t4 = *(u8**)(arg0 + 0x4);
+    *(s32*)(t4 + 0x20) &= ~2;
+    *(u8*)(arg0 + 0x364) = 0;
+    for (s32 i = 0; i < 3; i++) {
+        u8* base = arg0 + 0x28 * i;
+        for (s32 j = 0; j < *(s32*)(arg0 + 4 * i + 0x264); j++) {
+            u8* obj = *(u8**)(base + 4 * j + 0x2E8);
+            (*(VoidFn*)(*(u8**)obj + 0xC0))(obj);
+            *(u8**)(base + 4 * j + 0x2E8) = NULL;
+        }
+    }
+}
+
+// 0x800A4EE4
+// Picks a random active object (byte +0x364 == 0) from the inner tree of the entry with key
+// arg1 in the tree arg0 (node: left +0, right +4, parent +8, key +0xC, inner tree +0x10).
+// Returns NULL when there is no such entry or no active object.
+u8* CastleSaw_PickRandomPath(u8* arg0, u32 arg1) {
+    u8* hdr = arg0 + 4;
+    u8* best = hdr;
+    for (u8* n = *(u8**)(arg0 + 4); n != NULL;) {
+        if (*(u32*)(n + 0xC) >= arg1) {
+            best = n;
+            n = *(u8**)(n + 0x0);
+        } else {
+            n = *(u8**)(n + 0x4);
+        }
+    }
+    if (best == hdr || arg1 < *(u32*)(best + 0xC)) best = hdr;
+    s32 count = 0;
+    s32 key = CastleSaw_RollPathDifficulty();
+    u8* range[2];
+    fn_800A50B4(range, best + 0x10, &key);
+    for (u8* n = range[0]; n != range[1]; n = TreeNext(n)) {
+        if (*(u8*)(*(u8**)(n + 0x10) + 0x364) == 0) count++;
+    }
+    if (count == 0) return NULL;
+    u32 pick = RandomU32() % (u32)count;
+    fn_800A50B4(range, best + 0x10, &key);
+    s32 idx = 0;
+    for (u8* n = range[0]; n != range[1]; n = TreeNext(n)) {
+        u8* obj = *(u8**)(n + 0x10);
+        if (*(u8*)(obj + 0x364) == 0) {
+            if (idx == (s32)pick) return obj;
+            idx++;
+        }
+    }
+    return NULL;
+}
+
+// 0x800A5164
+// Weighted random pick of 0, 1 or 2 using three weights chosen by RaySceneTest() (a 0..3
+// selector, argument ignored): roll in [0, w0+w1+w2); below w0 -> 0, else 1 or 2 by w1.
+s32 CastleSaw_RollPathDifficulty(void) {
+    s32 w0 = 0, w1 = 0, w2 = 0;
+    const s32* t = NULL;
+    switch (RaySceneTest(NULL)) {
+        case 0: t = lbl_80346A78; break;
+        case 1: t = lbl_80346A84; break;
+        case 2: t = lbl_80346A90; break;
+        case 3: t = lbl_80346A9C; break;
+    }
+    if (t != NULL) {
+        w0 = t[0];
+        w1 = t[1];
+        w2 = t[2];
+    }
+    s32 roll = (s32)(RandomU32() % (u32)(w2 + (w0 + w1)));
+    if (roll < w0) {
+        return 0;
+    }
+    s32 r4 = roll - w0;
+    u32 ca = (u32)r4 >= (u32)w1;
+    return (s32)(((u32)w1 >> 31) - ((u32)r4 >> 31) - 1 + ca) + 2;
+}
+
+// 0x800A5C2C
+// Sets the two flag bytes at +0x264/+0x265, ORs 2 into the record returned by the slot-0xC virtual (when
+// the slot-0xC check says yes), ORs 2 into +0x20 of the sub-object at +4, and ORs 0x600000 into +0x15C.
+void SawObstacle_Activate(u8* p) {
+    *(u8*)(p + 0x264) = 1;
+    *(u8*)(p + 0x265) = 1;
+    if ((*(VFnS32*)(*(u8**)p + 0xC))(p) != 0) {
+        u8* rec = (*(VFnPtr*)(*(u8**)p + 0xC))(p);
+        *(s32*)(rec + 0x8) |= 2;
+    }
+    u8* sub = *(u8**)(p + 0x4);
+    *(s32*)(sub + 0x20) |= 2;
+    *(s32*)(p + 0x15C) |= 0x600000;
+}
+
+// 0x800A65AC
+// Deleting destructor: base dtor on the object, then free if del > 0.
+u8* SawBlade_Delete(u8* p, s32 del) {
+    if (p != NULL) {
+        GameEntity_Delete(p, 0);
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+
+// 0x800A6630
+// Resets the global float state, stops the handle at +0x28C and clears the widget value at +0x94.
+void SawBlade_Shutdown(u8* arg0) {
+    KPADSetHoriParam(0, lbl_805FDEB0, lbl_805FDEB4);
+    fn_8020A398(*(s32*)(arg0 + 0x28C));
+    u8* p = arg0 + 0x94;
+    fn_801ECD1C(p, (s32)fn_801EC880(p, 0xAEB44737U), 0);
+}
+
+// 0x800A6694
+// Creates the voice SFX handle lbl_805FBBAC once, then plays the cue and stores its
+// handle at +0x28C.
+s32 SawBlade_StartSound(u8* arg0) {
+    if (lbl_805FBBAC == NULL) {
+        void* v = fn_801D40E0(1);
+        if (v != NULL) {
+            v = fn_80209814(v);
+        }
+        lbl_805FBBAC = v;
+    }
+    s32 handle = PlaySound(0xF03E563E, 0, 0, 0, 0, 0);
+    *(s32*)(arg0 + 0x28C) = handle;
+    return handle;
+}
+
+// 0x800A6704
+// Sets up the camera/target object at +4 of arg0 from the entity arg1: position = entity
+// position (+ (0,0,1)), orientation = look-at of the entity's vector (via vtable slots at
+// *(arg1+0xD4) 0x20/0x24/0x28), marks it dirty, copies the position into +0x278 and clears
+// the state fields; finally sets KPADSetHoriParam(0, 0.1, 0.8).
+void SawBlade_Place(u8* arg0, u8* arg1) {
+    f32 off[3] = {0.0f, 0.0f, 1.0f};
+    f32 pos[3], dir[3], quat[4], a[3], b[3];
+    u8* vt = *(u8**)(arg1 + 0xD4);
+    ClipRingPoint(pos, arg1);
+    f32 px = pos[0] + off[0];
+    f32 py = pos[1] + off[1];
+    f32 pz = pos[2] + off[2];
+    u8* p = *(u8**)(arg0 + 4);
+    *(f32*)(p + 0x0) = px;
+    *(f32*)(p + 0x4) = py;
+    *(f32*)(p + 0x8) = pz;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
+    (*(VCallOut*)(*(u8**)(arg1 + 0xD4) + 0x28))(dir, arg1);
+    a[0] = dir[1];
+    a[1] = -dir[0];
+    a[2] = dir[2];
+    b[0] = 0.0f;
+    b[1] = 0.0f;
+    b[2] = 1.0f;
+    fn_801458B0(quat, a, b);
+    p = *(u8**)(arg0 + 4);
+    *(f32*)(p + 0xC) = quat[0];
+    *(f32*)(p + 0x10) = quat[1];
+    *(f32*)(p + 0x14) = quat[2];
+    *(f32*)(p + 0x18) = quat[3];
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
+    *(f32*)(arg0 + 0x26C) = 0.0f;
+    p = *(u8**)(arg0 + 4);
+    *(f32*)(arg0 + 0x278) = *(f32*)(p + 0x0);
+    *(f32*)(arg0 + 0x27C) = *(f32*)(p + 0x4);
+    *(f32*)(arg0 + 0x280) = *(f32*)(p + 0x8);
+    *(f32*)(arg0 + 0x264) = 0.0f;
+    *(u8*)(arg0 + 0x274) = 0;
+    KPADSetHoriParam(0, 0.1f, 0.8f);
+}
+
+// 0x800A68F8
+// Aim-minigame power meter: the value at +0x264 drains over time (or is held up while the button is
+// held or it is below the floor), is clamped to the per-mode tables, then drives the aimed
+// object's transform: a rotation about the axis perpendicular to its direction and a position offset.
+void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+    (void)arg2;
+    f32 floorVal = *(f32*)(arg0 + 0x264);
+    s32 idx = RaySceneTest(arg0);
+    if (floorVal > lbl_80346AC8[idx]) {
+        idx = RaySceneTest(NULL);
+        floorVal = lbl_80346AC8[idx];
+    }
+    if (*(u8*)(arg0 + 0x274) != 0) {
+        idx = RaySceneTest(NULL);
+        *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - farg0 * lbl_80346AE8[idx];
+        idx = RaySceneTest(NULL);
+        if (floorVal > lbl_80346AD8[idx]) {
+            idx = RaySceneTest(NULL);
+            floorVal = lbl_80346AD8[idx];
+        }
+    } else {
+        *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - 10.0f * farg0;
+    }
+    if (*(f32*)(arg0 + 0x264) < floorVal) {
+        *(f32*)(arg0 + 0x264) = floorVal;
+    }
+    BOOL held = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0x108F);
+    s32 charge = 0;
+    if (held != 0) {
+        charge = 1;
+    } else {
+        idx = RaySceneTest(NULL);
+        if (*(f32*)(arg0 + 0x264) < lbl_80346AC8[idx]) charge = 1;
+    }
+    if (charge != 0) {
+        if (0.0f == *(f32*)(arg0 + 0x264)) {
+            if (lbl_805FBBAC == NULL) {
+                void* v = fn_801D40E0(1);
+                if (v != NULL) v = fn_80209814(v);
+                lbl_805FBBAC = v;
+            }
+            PlaySound(0xC34E71F0u, 0, 0, 0, 0, 0);
+        }
+        idx = RaySceneTest(NULL);
+        *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) + farg0 * lbl_80346AA8[idx];
+        idx = RaySceneTest(NULL);
+        if (*(f32*)(arg0 + 0x264) >= lbl_80346AB8[idx]) {
+            idx = RaySceneTest(NULL);
+            *(f32*)(arg0 + 0x264) = lbl_80346AB8[idx];
+        }
+    }
+    u8* vt = *(u8**)(arg1 + 0xD4);
+    f32 step = *(f32*)(arg0 + 0x264) * farg0;
+    f32 dir[3];
+    (*(VFnOutSelf*)(vt + 0x28))(dir, arg1);
+    (*(VFnF32*)(*(u8**)(arg1 + 0xD4) + 0x1C))(arg1, step);
+    f32 from[3];
+    f32 to[3];
+    f32 quat[4];
+    from[0] = dir[1];
+    from[1] = -dir[0];
+    from[2] = dir[2];
+    to[0] = 0.0f;
+    to[1] = 0.0f;
+    to[2] = 1.0f;
+    fn_801458B0(quat, from, to);
+    u8* xf = *(u8**)(arg0 + 0x4);
+    *(f32*)(xf + 0xC) = quat[0];
+    *(f32*)(xf + 0x10) = quat[1];
+    *(f32*)(xf + 0x14) = quat[2];
+    *(f32*)(xf + 0x18) = quat[3];
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    f32 spin = SawBlade_ReadTilt();
+    *(f32*)(arg0 + 0x268) = spin;
+    idx = RaySceneTest(NULL);
+    f32 ratio = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
+    f32 lo = 0.1f;
+    if (ratio >= 0.1f) lo = ratio;
+    f32 hi = 0.8f;
+    if (!(lo > 0.8f)) hi = lo;
+    f32 ang = *(f32*)(arg0 + 0x26C) + farg0 * (*(f32*)(arg0 + 0x268) * ((hi - 0.1f) / 0.7f));
+    *(f32*)(arg0 + 0x26C) = ang;
+    f32 c1 = 7.0f;
+    if (!(ang > 7.0f)) c1 = ang;
+    *(f32*)(arg0 + 0x26C) = c1;
+    f32 c2 = -7.0f;
+    if (c1 >= -7.0f) c2 = c1;
+    *(f32*)(arg0 + 0x26C) = c2;
+    // axis = dir x (0,0,1), normalized
+    f32 ax = dir[1] * 1.0f - dir[2] * 0.0f;
+    f32 ay = dir[2] * 0.0f - dir[0] * 1.0f;
+    f32 az = dir[0] * 0.0f - dir[1] * 0.0f;
+    f32 len2 = az * az + (ax * ax + ay * ay);
+    f32 nx, ny, nz;
+    if (0.0f == len2) {
+        nz = 0.0f;
+        ny = 0.0f;
+        nx = 0.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
+        nx = ax * inv;
+        ny = ay * inv;
+        nz = az * inv;
+    }
+    f32 sx = nx * c2;
+    f32 sy = ny * c2;
+    f32 sz = nz * c2;
+    f32 base[3];
+    ClipRingPoint(base, arg1);
+    xf = *(u8**)(arg0 + 0x4);
+    *(f32*)(arg0 + 0x278) = *(f32*)(xf + 0x0);
+    f32 px = sx + base[0];
+    f32 py = sy + base[1];
+    f32 pz = sz + base[2];
+    *(f32*)(arg0 + 0x27C) = *(f32*)(xf + 0x4);
+    *(f32*)(arg0 + 0x280) = *(f32*)(xf + 0x8);
+    *(f32*)(xf + 0x0) = px + 0.0f;
+    *(f32*)(xf + 0x4) = py + 0.0f;
+    *(f32*)(xf + 0x8) = pz + 1.0f;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    EntitySyncTransform(arg0, 0);
+    fn_801EC080(arg0 + 0x94, arg0);
+    if (*(f32*)(arg0 + 0x264) < 0.2f) {
+        *(s32*)(arg0 + 0x288) = 3;
+    } else if (*(u8*)(arg0 + 0x274) != 0) {
+        *(s32*)(arg0 + 0x288) = 1;
+    } else {
+        *(s32*)(arg0 + 0x288) = 0;
+    }
+    idx = RaySceneTest(NULL);
+    lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
+}
+
+// 0x800A6F00
+// Reads the current history entry (0x84-byte ring at +4) of the controller selected by lbl_803C4298+0x38,
+// takes -value at +0x14 clamped to [-1, 1], and returns the signed table value of the highest threshold
+// in lbl_80346B68 that its magnitude exceeds (0 if none). Returns 0 with no history.
+f32 SawBlade_ReadTilt(void) {
+    f32 sp[6];
+    u8* ctl = fn_801483BC(*(s32*)(lbl_803C4298 + 0x38));
+    if (*(s32*)(ctl + 0x14) == 0) {
+        return 0.0f;
+    }
+    s32 head = *(s32*)(ctl + 0x10);
+    s32 cap = *(s32*)(ctl + 0xC);
+    u8* e = *(u8**)(ctl + 0x4) + (head % cap) * 0x84;
+    f32 y = *(f32*)(e + 0x14);
+    f32 x = *(f32*)(e + 0x10);
+    f32 neg = -y;
+    f32 z = *(f32*)(e + 0xC);
+    sp[0] = z;
+    sp[1] = x;
+    sp[2] = y;
+    sp[3] = z;
+    sp[4] = x;
+    sp[5] = y;
+    f32 c = -1.0f;
+    if (!(neg < -1.0f)) c = neg;
+    f32 v = 1.0f;
+    if (!(c > 1.0f)) v = c;
+    f32 r = 0.0f;
+    for (s32 i = 8; i >= 0; i--) {
+        if ((f32)fabs(v) > lbl_80346B68[i]) {
+            r = lbl_80346B8C[i];
+            break;
+        }
+    }
+    if (v < 0.0f) r = -r;
+    return r;
+}
+
+// 0x800A7020
+void SawBlade_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+    SawBlade_UpdatePower(arg0, arg1, arg2, farg0);
+    SawBlade_CheckObstacles(arg0, arg1);
+}
+
+// 0x800A7064
+// Per-frame update: the timer at +0x264 falls by 100*dt (min 0) and shifts the x position of
+// the object at +4 by timer*dt (old position saved to +0x278..); then syncs the transform and
+// advances the gauge at +0x270 by dt * (timer / table[RaySceneTest()]).
+void SawBlade_UpdateOnArm(u8* arg0, f32 farg0) {
+    *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - 100.0f * farg0;
+    if (*(f32*)(arg0 + 0x264) < 0.0f) {
+        *(f32*)(arg0 + 0x264) = 0.0f;
+    }
+    u8* p = *(u8**)(arg0 + 4);
+    f32 x = *(f32*)(p + 0x0);
+    f32 y = *(f32*)(p + 0x4);
+    f32 z = *(f32*)(p + 0x8);
+    f32 nx = *(f32*)(arg0 + 0x264) * farg0 + x;
+    *(f32*)(arg0 + 0x278) = x;
+    *(f32*)(arg0 + 0x27C) = *(f32*)(p + 0x4);
+    *(f32*)(arg0 + 0x280) = *(f32*)(p + 0x8);
+    *(f32*)(p + 0x0) = nx;
+    *(f32*)(p + 0x4) = y;
+    *(f32*)(p + 0x8) = z;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
+    EntitySyncTransform(arg0, 0);
+    fn_801EC080(arg0 + 0x94, arg0);
+    lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)];
+    f32 dt = *(f32*)(gWorldState + 0xC);
+    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
+    *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
+    u8* r = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
+    fn_8018BEA4(r, *(f32*)(arg0 + 0x270));
+}
+}
+
+// 0x800A71C8
+extern "C" void SawBlade_SendEvent(u8* a3, s32 a4) {
+    EventSend(gEventMgr, a3, (void*)0, a4, 0, 0, 1, 0);
+}
+
+extern "C" {
+// 0x800A76B4
+// Per-frame update: picks one of three animation clips from the animation set at
+// *(arg0+0x9C)+0x48 (hashes 0x3E5CA6BC idle, 0x9A89E014 when +0x268 < 0, 0xD6F786CC otherwise
+// when |+0x268| > 0.1 * table[RaySceneTest()]), restarts the animation if it changed, then
+// advances the gauge at +0x270 by dt * (+0x264 / table[RaySceneTest()]).
+void SawBlade_UpdateAnim(u8* arg0) {
+    u8* info = *(u8**)(arg0 + 0x9C);
+    void* set = *(void**)(info + 0x48);
+    u8 clipA = (u8)AnimSetFindClip(set, (s32)0x3E5CA6BCu);
+    u8 clipB = (u8)AnimSetFindClip(set, (s32)0x9A89E014u);
+    u8 clipC = (u8)AnimSetFindClip(set, (s32)0xD6F786CCu);
+    f32 av = *(f32*)(arg0 + 0x268);
+    f32 mag = av < 0.0f ? -av : av;
+    u8 clip = clipA;
+    if (mag > 0.1f * lbl_80346B8C[RaySceneTest(NULL)]) {
+        if (*(f32*)(arg0 + 0x268) < 0.0f) clip = clipB;
+        else clip = clipC;
+    }
+    if (clip != *(u8*)(*(u8**)(arg0 + 4) + 0x39) && *(void**)(info + 0x48) != NULL) {
+        PropPlayAnim(arg0, clip, 1, 0);
+        u8* r = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
+        *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 1;
+    }
+    f32 dt = *(f32*)(gWorldState + 0xC);
+    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
+    *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
+    u8* r2 = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
+    fn_8018BEA4(r2, *(f32*)(arg0 + 0x270));
+}
+
+// 0x800A7828
+// When the requested state at +0x288 differs from the current one at +0x284, sends the
+// matching cue for the new state to the sub-object at +0x94, then adopts the new state.
+void SawBlade_UpdateStateCue(u8* arg0) {
+    if (*(s32*)(arg0 + 0x288) == *(s32*)(arg0 + 0x284)) {
+        return;
+    }
+    u8* sub = arg0 + 0x94;
+    u32 hash = fn_801EC880(sub, 0xAEB44737u);
+    fn_801ECD1C(sub, (s32)hash, 0);
+    switch (*(s32*)(arg0 + 0x288)) {
+    case 0:
+        fn_801EC8C4(sub, hash, 0x49D0C130u);
+        break;
+    case 1:
+        fn_801EC8C4(sub, hash, 0x074B1D43u);
+        break;
+    case 2:
+        fn_801EC8C4(sub, hash, 0xA42B7C2Cu);
+        break;
+    default:
+        break;
+    }
+    *(s32*)(arg0 + 0x284) = *(s32*)(arg0 + 0x288);
+}
+
+// 0x800A791C
+// Returns the value at +0x264 divided by the table entry selected by RaySceneTest.
+f32 SawBlade_GetPowerRatio(u8* arg0) {
+    s32 idx = RaySceneTest(arg0);
+    f32 value = *(f32*)(arg0 + 0x264);
+    return value / lbl_80346AB8[idx];
+}
+}

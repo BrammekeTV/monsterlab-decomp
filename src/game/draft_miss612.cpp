@@ -22,8 +22,6 @@ extern u8* lbl_805FB120;
 extern u8 lbl_803C4298[];
 extern u8 lbl_8047C760[];
 
-extern f32 lbl_805FDB28;
-
 extern f32 lbl_805FDC50;
 extern f32 lbl_805FDC68;
 extern f32 lbl_805FDC6C;
@@ -54,8 +52,6 @@ extern f32 lbl_80346488[];
 
 extern f32 lbl_803460A8[];
 
-extern u32 lbl_80347DA8[];
-
 // Virtual / slot calls: `(*(Fn*)(*(u8**)obj + OFF))(obj, ...)`, or the object-field form used
 // where the asm loads the slot base straight from a field (no extra dereference).
 typedef f32  (*VFnF32)(u8*);
@@ -71,9 +67,6 @@ static void WidgetCall2(void* w, s32 off) {
     (*(VFnVoidInt*)(*(u8**)((u8*)w + 0x138) + off))((u8*)w, 2);
 }
 
-// ReactorShell_Clear is defined with C++ linkage in small_8009c.cpp, so it is declared outside extern "C".
-void ReactorShell_Clear(u8* p);  // 0x80097750
-
 extern "C" {
 
 f32   fn_800C3E84(u8* arg0);                                                  // 0x800C3E84
@@ -82,7 +75,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                // 0x80209E70
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);              // 0x80145EE8
-u32   RandomU32(void);                                                        // 0x80143460
+
 s32   RaySceneTest(void* ray);                                                // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                                          // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                               // 0x801F53B0
@@ -97,9 +90,7 @@ void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                           
 void  ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                              // 0x800715B8
 void  fn_800716D0(u8* p, u32 a);                                              // 0x800716D0
 u8*   fn_80073454(void);                                                      // 0x80073454
-void  ReactorFastener_Reset(u8* p);                                                     // 0x80097B78
-void  ReactorHeart_Reset(u8* p);                                                     // 0x80099078
-void  fn_800980C8(u8* obj, s32 mode);                                         // 0x800980C8
+
 void* AstralRift_FindFollowCamera(u8* p);                                                     // 0x8009A47C
 void  AstralRift_UpdatePickupSpawn(u8* p, f32 dt);                                             // 0x8009AC44
 void  AstralRift_SpinRings(u8* p, f32 dt);                                             // 0x8009AEA0
@@ -110,11 +101,10 @@ void  fn_8014474C(u8* src, f32* out);                                         //
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                           // 0x80145F9C
 s32 UISlider_SetMinValueImpl(u8* w, f32 t);                                              // 0x801A403C
 s32 UISlider_SetMaxValueImpl(u8* w, f32 t);                                              // 0x801A4050
-u8*   fn_801B3308(void);                                                      // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                                            // 0x801B3378
+
 void* fn_801D40E0(s32 n);                                                     // 0x801D40E0
 void* fn_80209814(void* v);                                                   // 0x80209814
-void  fn_8020B1D4(void* h, s32 on);                                           // 0x8020B1D4
+
 s32 fn_800B66F0(u8* p, s32 mode);                                           // 0x800B66F0
 
 // Sets the three progress-bar fields of a UI widget to their start values.
@@ -122,53 +112,6 @@ static void SetupProgressWidget(void* w) {
     UISlider_SetMinValueImpl((u8*)w, lbl_805FE108);
     UISlider_SetMaxValueImpl((u8*)w, lbl_805FE118);
     UISetProgress(w, lbl_805FE108);
-}
-
-// 0x80094C0C
-// Resets the playing-state record: clears the 27 entries at +0x384, releases the +0x9C slots,
-// resets the sound and random-timer fields, stops the related sounds and gets the voice handle.
-void ReactorLeak_Clear(u8* arg0) {
-    for (s32 k = 0; k < 27; k++) ReactorShell_Clear(arg0 + 0x384 + k * 0x20);
-    for (s32 k = 0; k < *(s32*)(arg0 + 0x1B4); k++) {
-        ReactorFastener_Reset((u8*)*(void**)(arg0 + 0x9C + k * 4));
-        *(void**)(arg0 + 0x9C + k * 4) = NULL;
-    }
-    *(s32*)(arg0 + 0x1B4) = 0;
-    ReactorHeart_Reset((u8*)*(void**)(arg0 + 0x90));
-    *(void**)(arg0 + 0x90) = NULL;
-    u8* o = *(u8**)(arg0 + 0x94);
-    *(s32*)(arg0 + 0x98) = 0;
-    (*(VFnVoid*)(*(u8**)o + 0xC0))(o);
-    *(void**)(arg0 + 0x94) = NULL;
-    *(f32*)(arg0 + 0x35C) = lbl_805FDB28;
-    *(f32*)(arg0 + 0x360) = lbl_805FDB28;
-    *(f32*)(arg0 + 0x364) = lbl_805FDB28;
-    f32 rnd = 2.3283064e-10f * (f32)RandomU32();
-    *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
-    u8* q = *(u8**)(arg0 + 0x1D8);
-    *(f32*)(arg0 + 0x368) = rnd;
-    if (q != NULL) {
-        fn_800980C8(q, 0);
-        *(void**)(arg0 + 0x1DC) = *(void**)(arg0 + 0x1D8);
-    }
-    *(void**)(arg0 + 0x1D8) = NULL;
-    *(void**)(arg0 + 0x1DC) = NULL;
-    *(f32*)(arg0 + 0x36C) = lbl_805FDB28;
-    *(u8*)(arg0 + 0x370) = 0;
-    u8* a = fn_801B3308();
-    fn_801B3378(a, arg0 + 0x294);
-    u8* b = fn_801B3308();
-    fn_801B3378(b, arg0 + 0x1E0);
-    StopExperimentSound(NULL, 0x10461444U);
-    StopExperimentSound(NULL, 0x29CB2881U);
-    StopExperimentSound(NULL, 0x3EB03CC2U);
-    for (s32 k = 0; k < 3; k++) StopExperimentSound(NULL, lbl_80347DA8[k]);
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    fn_8020B1D4(lbl_805FBBAC, 0);
 }
 
 // 0x8009A7C4

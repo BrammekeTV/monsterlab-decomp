@@ -52,7 +52,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180 (rotate quat about axis)
 void  fn_801B6F34(u8* p);                                      // 0x801B6F34
 void  fn_801B7020(u8* p);                                      // 0x801B7020
-f64   fn_8033F1F4(f64 x);                                      // 0x8033F1F4 (MSL acos)
+
 f32   fn_8033F200(f32 a, f32 b);                               // 0x8033F200 (fmod)
 
 extern s32 lbl_803463B8[];   // 0x803463B8
@@ -73,13 +73,7 @@ extern f32 lbl_805FDCE4;     // 2^-32
 extern f32 lbl_805FDCE8;     // 2*pi
 extern f32 lbl_805FDCEC;     // 2/pi
 extern s32 lbl_805FDD04;     // 0x805FDD04
-extern f32 lbl_805FDE40;     // 0.0f
-extern f32 lbl_805FDE48;     // -11.0f
-extern f32 lbl_805FDE4C;     // 8.0f
-extern f32 lbl_805FDE50;     // 1.0f
-extern f32 lbl_805FDE68;     // -1.0f
-extern f32 lbl_805FDE6C;     // 2/pi
-extern f32 lbl_805FDE70;     // pi/2
+
 extern f32 lbl_805FDF18;     // 0.0f
 extern f32 lbl_805FDF1C;     // 1.0f
 extern f32 lbl_805FDF50;     // 6.5f
@@ -96,9 +90,9 @@ typedef u8* (*SpawnFn)(u8*);
 typedef void (*SlotFn_i)(u8*, s32);
 typedef void (*SlotFn_v)(u8*);
 typedef void (*SlotFn_vv)(u8*, f32*, f32*);
-typedef void (*SlotFn_vp)(u8*, f32*);
+
 typedef void (*SlotFn_f)(u8*, f32);
-typedef void (*QueryFn)(f32*, u8*, f32, f32);
+
 typedef void (*QueryFn_p)(u8*);
 typedef void (*QueryFn_pp)(f32*, u8*);
 
@@ -190,91 +184,6 @@ u8* fn_8009B7A8(u8* arg0, u8* arg1) {
     }
     *(f32*)(obj + 0x2B4) = fn_8033F200(yaw + *(f32*)(elem + 0x2B4), (f32)lbl_805FDCD8);
     return obj;
-}
-
-// 0x800A076C
-// Places the camera/guide pair: queries the ground vector below the actor, turns the offset
-// pair by the angle between the ground vector and the up axis, then publishes both points.
-void CastleSaw_SetupCamera(u8* arg0) {
-    u8* a = *(u8**)(lbl_803C4298 + 4);
-    (*(SlotFn_i*)(*(u8**)a + 0x50))(a, 0);
-    a = *(u8**)(lbl_803C4298 + 4);
-    (*(SlotFn_i*)(*(u8**)a + 0xC))(a, 6);
-
-    f32 p44[3];   // sp44
-    f32 p38[3];   // sp38
-    p44[0] = lbl_805FDE40; p44[1] = lbl_805FDE48; p44[2] = lbl_805FDE4C;
-    p38[0] = lbl_805FDE40; p38[1] = lbl_805FDE4C; p38[2] = lbl_805FDE40;
-
-    // Query slot at +0x28 of the table stored at +0x160: (out, pos, -11.0f, 0.0f); the two
-    // floats are what the original still holds in f1/f2 at the call.
-    f32 v[3];
-    (*(QueryFn*)(*(u8**)(arg0 + 0x160) + 0x28))(v, arg0 + 0x8C, lbl_805FDE48, lbl_805FDE40);
-
-    f32 up[3];
-    f32 right[3];
-    up[0] = lbl_805FDE40; up[1] = lbl_805FDE50; up[2] = lbl_805FDE40;
-    right[0] = lbl_805FDE50; right[1] = lbl_805FDE40; right[2] = lbl_805FDE40;
-
-    f32 len1 = lbl_805FDE40;
-    f32 sq1 = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
-    f32 dotUp = v[2] * up[2] + (v[0] * up[0] + v[1] * up[1]);
-    if (!(sq1 <= lbl_805FDE40)) len1 = sqrtf(sq1);
-
-    f32 len2 = lbl_805FDE40;
-    f32 sq2 = up[2] * up[2] + (up[0] * up[0] + up[1] * up[1]);
-    if (!(sq2 <= lbl_805FDE40)) len2 = sqrtf(sq2);
-
-    f32 ang = lbl_805FDE40;
-    f32 prod = len1 * len2;
-    if (!(prod <= ang)) {
-        f32 c = dotUp / prod;
-        // clamp to [-1, 1]
-        c = (c < lbl_805FDE68) ? lbl_805FDE68 : ((c > lbl_805FDE50) ? lbl_805FDE50 : c);
-        ang = lbl_805FDE6C * (f32)fn_8033F1F4((f64)c);
-    }
-    f32 dotRight = v[2] * right[2] + (v[0] * right[0] + v[1] * right[1]);
-    if (dotRight > lbl_805FDE40) ang = -ang;
-
-    // Rotate the 2D offset pairs (+0x38: x/y at [0],[1]; +0x44: x/y at [0],[1]) by the angle.
-    f32 a1 = lbl_805FDE70 * ang;
-    f32 c1 = cosf(a1);
-    f32 s1 = sinf(a1);
-    f32 n38_0 = p38[0] * c1 + p38[1] * (-s1);
-    f32 n38_1 = p38[1] * c1 + p38[0] * s1;
-    p38[0] = n38_0;
-    p38[1] = n38_1;
-    f32 a2 = lbl_805FDE70 * ang;
-    f32 c2 = cosf(a2);
-    f32 s2 = sinf(a2);
-    f32 n44_1 = p44[1] * c2 + p44[0] * s2;
-    f32 n44_0 = p44[0] * c2 + p44[1] * (-s2);
-    p44[1] = n44_1;
-    p44[0] = n44_0;
-
-    f32 w[3];
-    ClipRingPoint(w, arg0 + 0x8C);
-
-    p38[0] = p38[0] + w[0];
-    p38[1] = p38[1] + w[1];
-    p38[2] = p38[2] + w[2];
-    p44[0] = p44[0] + w[0];
-    p44[1] = p44[1] + w[1];
-    p44[2] = p44[2] + w[2];
-
-    *(f32*)(arg0 + 0xC94) = p44[0];
-    *(f32*)(arg0 + 0xC98) = p44[1];
-    *(f32*)(arg0 + 0xC9C) = p44[2];
-    *(f32*)(arg0 + 0xCA0) = p38[0];
-    *(f32*)(arg0 + 0xCA4) = p38[1];
-    *(f32*)(arg0 + 0xCA8) = p38[2];
-
-    a = *(u8**)(lbl_803C4298 + 4);
-    (*(SlotFn_vv*)(*(u8**)a + 0x2C))(a, p44, p38);
-    a = *(u8**)(lbl_803C4298 + 4);
-    (*(SlotFn_vp*)(*(u8**)a + 0x1C))(a, p44);
-    a = *(u8**)(lbl_803C4298 + 8);
-    (*(SlotFn_f*)(*(u8**)a + 0x98))(a, lbl_805FDE40);
 }
 
 // 0x800AA094

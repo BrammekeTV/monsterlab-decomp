@@ -9,8 +9,6 @@ struct StringTable;
 extern u8* gBattle;                       // 0x805FBBB8
 extern "C++" StringTable* gStringTable;   // 0x805FB910
 extern void* gStringTable2;               // 0x805FB90C
-extern u8 gWorldState[];                  // 0x803E6D00 (first word: world block pointer)
-extern "C++" s32 gZoneResourceSize;       // 0x805FB94C
 
 extern "C" {
 
@@ -19,7 +17,6 @@ void FighterStatsSetOwner(u8* stats, u32 v);                  // 0x80213F84
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
-void SawPath_Register(u8* obj, u8* tbl, s32 kind);                 // 0x800A3CAC
 void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
 u8* fn_801B3938(s32 a);                                       // 0x801B3938
@@ -208,88 +205,6 @@ void CombatOMatic_ModItemText(u8* arg0) {
     }
     SysSprintf(text, " %s", name);
     fn_801B4308(arg0, text);
-}
-
-// 0x800A11F4
-// Scans the zone's saw-path objects (count +0x98, list +0x12C) and tells SawPath_Register the difficulty
-// of each recognised path name: 0 = easy ("saw_path_NN_eA"), 1 = medium (mA), 2 = hard (hA).
-void CastleSaw_RegisterPaths(u8* arg0) {
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    for (s32 i = 0; i < *(s32*)(zone + 0x98); i++) {
-        u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
-        u8* info = *(u8**)(obj + 0x9C);
-        if (info != NULL) {
-            u32 hash = *(u32*)(info + 0x8);
-            switch (hash) {
-            case 0x60412C4Bu:  // "saw_path_01_eA"
-            case 0x72F483A5u:  // "saw_path_02_eA"
-            case 0xCA48E4C0u:  // "saw_path_03_eA"
-            case 0x579FDC79u:  // "saw_path_04_eA"
-            case 0xEF23BB1Cu:  // "saw_path_05_eA"
-            case 0xFD9614F2u:  // "saw_path_06_eA"
-            case 0x452A7397u:  // "saw_path_07_eA"
-            case 0x1D4963C1u:  // "saw_path_08_eA"
-            case 0xA5F504A4u:  // "saw_path_09_eA"
-            case 0xE59D629Eu:  // "saw_path_10_eA"
-            case 0x5D2105FBu:  // "saw_path_11_eA"
-            case 0x4F94AA15u:  // "saw_path_12_eA"
-            case 0xF728CD70u:  // "saw_path_13_eA"
-            case 0x6AFFF5C9u:  // "saw_path_14_eA"
-            case 0xD24392ACu:  // "saw_path_15_eA"
-            case 0xC0F63D42u:  // "saw_path_16_eA"
-            case 0x784A5A27u:  // "saw_path_17_eA"
-            case 0x20294A71u:  // "saw_path_18_eA"
-            case 0x98952D14u:  // "saw_path_19_eA"
-            case 0xA23D184Eu:  // "saw_path_20_eA"
-                SawPath_Register(obj, arg0 + 0xCD8, 0);
-                break;
-            case 0xA898A643u:  // "saw_path_01_mA"
-            case 0xBA2D09ADu:  // "saw_path_02_mA"
-            case 0x02916EC8u:  // "saw_path_03_mA"
-            case 0x9F465671u:  // "saw_path_04_mA"
-            case 0x27FA3114u:  // "saw_path_05_mA"
-            case 0x354F9EFAu:  // "saw_path_06_mA"
-            case 0x8DF3F99Fu:  // "saw_path_07_mA"
-            case 0xD590E9C9u:  // "saw_path_08_mA"
-            case 0x6D2C8EACu:  // "saw_path_09_mA"
-            case 0x2D44E896u:  // "saw_path_10_mA"
-            case 0x95F88FF3u:  // "saw_path_11_mA"
-            case 0x874D201Du:  // "saw_path_12_mA"
-            case 0x3FF14778u:  // "saw_path_13_mA"
-            case 0xA2267FC1u:  // "saw_path_14_mA"
-            case 0x1A9A18A4u:  // "saw_path_15_mA"
-            case 0x082FB74Au:  // "saw_path_16_mA"
-            case 0xB093D02Fu:  // "saw_path_17_mA"
-            case 0xE8F0C079u:  // "saw_path_18_mA"
-            case 0x504CA71Cu:  // "saw_path_19_mA"
-            case 0x6AE49246u:  // "saw_path_20_mA"
-                SawPath_Register(obj, arg0 + 0xCD8, 1);
-                break;
-            case 0xD5EF5206u:  // "saw_path_01_hA"
-            case 0xC75AFDE8u:  // "saw_path_02_hA"
-            case 0x7FE69A8Du:  // "saw_path_03_hA"
-            case 0xE231A234u:  // "saw_path_04_hA"
-            case 0x5A8DC551u:  // "saw_path_05_hA"
-            case 0x48386ABFu:  // "saw_path_06_hA"
-            case 0xF0840DDAu:  // "saw_path_07_hA"
-            case 0xA8E71D8Cu:  // "saw_path_08_hA"
-            case 0x105B7AE9u:  // "saw_path_09_hA"
-            case 0x50331CD3u:  // "saw_path_10_hA"
-            case 0xE88F7BB6u:  // "saw_path_11_hA"
-            case 0xFA3AD458u:  // "saw_path_12_hA"
-            case 0x4286B33Du:  // "saw_path_13_hA"
-            case 0xDF518B84u:  // "saw_path_14_hA"
-            case 0x67EDECE1u:  // "saw_path_15_hA"
-            case 0x7558430Fu:  // "saw_path_16_hA"
-            case 0xCDE4246Au:  // "saw_path_17_hA"
-            case 0x9587343Cu:  // "saw_path_18_hA"
-            case 0x2D3B5359u:  // "saw_path_19_hA"
-            case 0x17936603u:  // "saw_path_20_hA"
-                SawPath_Register(obj, arg0 + 0xCD8, 2);
-                break;
-            }
-        }
-    }
 }
 
 // 0x800A5828

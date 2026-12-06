@@ -12,11 +12,9 @@ extern "C" {
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 
 s32   RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
-u32   RandomU32(void);
-void  KPADSetHoriParam(s32 chan, f32 a, f32 b);                          // 0x8027D28C
+
 void  fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0 (look-at quaternion)
-s32   AnimSetFindClip(void* set, s32 anim);                         // 0x801AC2FC
-void  PropPlayAnim(void* prop, int a, int b, BOOL once);            // 0x80069350
+
 void  fn_801C4B90(u8* obj, f32* hi, f32* lo, s32 a, s32 b, u32 color);  // 0x801C4B90
 void  fn_801C5CC0(u8* obj, f32* hi, f32* lo);                       // 0x801C5CC0
 void  fn_801C3E7C(u8* tbl, void* handle);                           // 0x801C3E7C
@@ -58,9 +56,7 @@ f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F
 void  fn_8017493C(void* p);                                         // 0x8017493C
 void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
 void  fn_8018A5F4(void* p);                                         // 0x8018A5F4
-void  EntitySyncTransform(void* entity, int a);                     // 0x801B4F4C
-void  fn_801EC080(u8* a, u8* b);                                    // 0x801EC080
-void  fn_8018BEA4(u8* p, f32 t);                                    // 0x8018BEA4
+
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
@@ -94,15 +90,9 @@ void  WeldingGunHeatDecrease(u8* a3);
 
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 
-extern s32   lbl_80346A78[];         // 3 weights per difficulty
-extern s32   lbl_80346A84[];
-extern s32   lbl_80346A90[];
-extern s32   lbl_80346A9C[];
 extern u8    lbl_8035D6D0[];        // 0x8035D6D0 (vtable)
 extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
-extern f32   lbl_80346AB8[];         // float table
-extern f32   lbl_80346B8C[];        // float table
-extern f32   lbl_805FB168;          // float
+
 extern u8    lbl_8047C7AC[];        // 0x8047C7AC (handle table)
 
 extern f32   lbl_80346268[];         // float table
@@ -151,32 +141,6 @@ s32 fn_8007919C(void) {
 
 typedef u8* (*GetObjFn)(u8* self);
 
-// 0x800A5164
-// Weighted random pick of 0, 1 or 2 using three weights chosen by RaySceneTest() (a 0..3
-// selector, argument ignored): roll in [0, w0+w1+w2); below w0 -> 0, else 1 or 2 by w1.
-s32 CastleSaw_RollPathDifficulty(void) {
-    s32 w0 = 0, w1 = 0, w2 = 0;
-    const s32* t = NULL;
-    switch (RaySceneTest(NULL)) {
-        case 0: t = lbl_80346A78; break;
-        case 1: t = lbl_80346A84; break;
-        case 2: t = lbl_80346A90; break;
-        case 3: t = lbl_80346A9C; break;
-    }
-    if (t != NULL) {
-        w0 = t[0];
-        w1 = t[1];
-        w2 = t[2];
-    }
-    s32 roll = (s32)(RandomU32() % (u32)(w2 + (w0 + w1)));
-    if (roll < w0) {
-        return 0;
-    }
-    s32 r4 = roll - w0;
-    u32 ca = (u32)r4 >= (u32)w1;
-    return (s32)(((u32)w1 >> 31) - ((u32)r4 >> 31) - 1 + ca) + 2;
-}
-
 // 0x800A610C
 // Constructor: base ctor, then runs twice with two successive vtables (lbl_8035D6D0 then
 // lbl_8035D3C0): sets flags |= 0x600000 at +0x15C, hides the vtable-slot-0xC object and clears
@@ -203,121 +167,8 @@ void* fn_800A610C(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 }
 
 typedef void (*VCallSelf)(u8* self);
-typedef void (*VCallOut)(f32* out, u8* self);
-
-// 0x800A6704
-// Sets up the camera/target object at +4 of arg0 from the entity arg1: position = entity
-// position (+ (0,0,1)), orientation = look-at of the entity's vector (via vtable slots at
-// *(arg1+0xD4) 0x20/0x24/0x28), marks it dirty, copies the position into +0x278 and clears
-// the state fields; finally sets KPADSetHoriParam(0, 0.1, 0.8).
-void SawBlade_Place(u8* arg0, u8* arg1) {
-    f32 off[3] = {0.0f, 0.0f, 1.0f};
-    f32 pos[3], dir[3], quat[4], a[3], b[3];
-    u8* vt = *(u8**)(arg1 + 0xD4);
-    ClipRingPoint(pos, arg1);
-    f32 px = pos[0] + off[0];
-    f32 py = pos[1] + off[1];
-    f32 pz = pos[2] + off[2];
-    u8* p = *(u8**)(arg0 + 4);
-    *(f32*)(p + 0x0) = px;
-    *(f32*)(p + 0x4) = py;
-    *(f32*)(p + 0x8) = pz;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    (*(VCallOut*)(*(u8**)(arg1 + 0xD4) + 0x28))(dir, arg1);
-    a[0] = dir[1];
-    a[1] = -dir[0];
-    a[2] = dir[2];
-    b[0] = 0.0f;
-    b[1] = 0.0f;
-    b[2] = 1.0f;
-    fn_801458B0(quat, a, b);
-    p = *(u8**)(arg0 + 4);
-    *(f32*)(p + 0xC) = quat[0];
-    *(f32*)(p + 0x10) = quat[1];
-    *(f32*)(p + 0x14) = quat[2];
-    *(f32*)(p + 0x18) = quat[3];
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(f32*)(arg0 + 0x26C) = 0.0f;
-    p = *(u8**)(arg0 + 4);
-    *(f32*)(arg0 + 0x278) = *(f32*)(p + 0x0);
-    *(f32*)(arg0 + 0x27C) = *(f32*)(p + 0x4);
-    *(f32*)(arg0 + 0x280) = *(f32*)(p + 0x8);
-    *(f32*)(arg0 + 0x264) = 0.0f;
-    *(u8*)(arg0 + 0x274) = 0;
-    KPADSetHoriParam(0, 0.1f, 0.8f);
-}
 
 typedef u8* (*VCallRetPtr)(u8* self);
-
-// 0x800A7064
-// Per-frame update: the timer at +0x264 falls by 100*dt (min 0) and shifts the x position of
-// the object at +4 by timer*dt (old position saved to +0x278..); then syncs the transform and
-// advances the gauge at +0x270 by dt * (timer / table[RaySceneTest()]).
-void SawBlade_UpdateOnArm(u8* arg0, f32 farg0) {
-    *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - 100.0f * farg0;
-    if (*(f32*)(arg0 + 0x264) < 0.0f) {
-        *(f32*)(arg0 + 0x264) = 0.0f;
-    }
-    u8* p = *(u8**)(arg0 + 4);
-    f32 x = *(f32*)(p + 0x0);
-    f32 y = *(f32*)(p + 0x4);
-    f32 z = *(f32*)(p + 0x8);
-    f32 nx = *(f32*)(arg0 + 0x264) * farg0 + x;
-    *(f32*)(arg0 + 0x278) = x;
-    *(f32*)(arg0 + 0x27C) = *(f32*)(p + 0x4);
-    *(f32*)(arg0 + 0x280) = *(f32*)(p + 0x8);
-    *(f32*)(p + 0x0) = nx;
-    *(f32*)(p + 0x4) = y;
-    *(f32*)(p + 0x8) = z;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    EntitySyncTransform(arg0, 0);
-    fn_801EC080(arg0 + 0x94, arg0);
-    lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)];
-    f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
-    *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
-    u8* r = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
-    fn_8018BEA4(r, *(f32*)(arg0 + 0x270));
-}
-
-// 0x800A76B4
-// Per-frame update: picks one of three animation clips from the animation set at
-// *(arg0+0x9C)+0x48 (hashes 0x3E5CA6BC idle, 0x9A89E014 when +0x268 < 0, 0xD6F786CC otherwise
-// when |+0x268| > 0.1 * table[RaySceneTest()]), restarts the animation if it changed, then
-// advances the gauge at +0x270 by dt * (+0x264 / table[RaySceneTest()]).
-void SawBlade_UpdateAnim(u8* arg0) {
-    u8* info = *(u8**)(arg0 + 0x9C);
-    void* set = *(void**)(info + 0x48);
-    u8 clipA = (u8)AnimSetFindClip(set, (s32)0x3E5CA6BCu);
-    u8 clipB = (u8)AnimSetFindClip(set, (s32)0x9A89E014u);
-    u8 clipC = (u8)AnimSetFindClip(set, (s32)0xD6F786CCu);
-    f32 av = *(f32*)(arg0 + 0x268);
-    f32 mag = av < 0.0f ? -av : av;
-    u8 clip = clipA;
-    if (mag > 0.1f * lbl_80346B8C[RaySceneTest(NULL)]) {
-        if (*(f32*)(arg0 + 0x268) < 0.0f) clip = clipB;
-        else clip = clipC;
-    }
-    if (clip != *(u8*)(*(u8**)(arg0 + 4) + 0x39) && *(void**)(info + 0x48) != NULL) {
-        PropPlayAnim(arg0, clip, 1, 0);
-        u8* r = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
-        *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 1;
-    }
-    f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
-    *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
-    u8* r2 = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
-    fn_8018BEA4(r2, *(f32*)(arg0 + 0x270));
-}
 
 // 0x800ABA44
 // Releases the two box-shaped handles at +0x290 / +0x294: sends the box (centre +0x27C..,

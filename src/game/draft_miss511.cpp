@@ -2,9 +2,6 @@
 #include "types.h"
 #include "game/part.h"
 
-// Virtual slot signatures used by the objects below.
-typedef s32 (*VFnS32)(u8* self);
-typedef u8* (*VFnPtr)(u8* self);
 typedef void (*VFnMode)(u8* self, s32 mode);
 
 // Sends mode 2 through the slot-0x30 virtual of the sub-vtable stored at +0x138.
@@ -45,21 +42,6 @@ extern f32 lbl_805FE178;                                                    // 0
 }
 
 extern "C" {
-
-// 0x800A5C2C
-// Sets the two flag bytes at +0x264/+0x265, ORs 2 into the record returned by the slot-0xC virtual (when
-// the slot-0xC check says yes), ORs 2 into +0x20 of the sub-object at +4, and ORs 0x600000 into +0x15C.
-void SawObstacle_Activate(u8* p) {
-    *(u8*)(p + 0x264) = 1;
-    *(u8*)(p + 0x265) = 1;
-    if ((*(VFnS32*)(*(u8**)p + 0xC))(p) != 0) {
-        u8* rec = (*(VFnPtr*)(*(u8**)p + 0xC))(p);
-        *(s32*)(rec + 0x8) |= 2;
-    }
-    u8* sub = *(u8**)(p + 0x4);
-    *(s32*)(sub + 0x20) |= 2;
-    *(s32*)(p + 0x15C) |= 0x600000;
-}
 
 // 0x800B4874
 // Sends mode 2 to the four objects held at +0xA38, +0xA3C, +0xA40 and +0xA44.

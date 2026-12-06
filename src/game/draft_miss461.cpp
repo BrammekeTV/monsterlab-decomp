@@ -7,33 +7,23 @@ struct ScopedLock { u8 pad[4]; };
 extern "C" {
 
 void*   EventPost(s32 id, void* sender);                       // 0x801F3918
-s32     RaySceneTest(void* ray);                                // 0x80070458
+
 void    ScopedLockCtor(ScopedLock* l);                          // 0x801F5384
 void    ScopedLockDtor(ScopedLock* l, s32 flags);               // 0x801F53B0
 void    operator_delete(void* p);                               // 0x801D426C
 
 void    fn_8004BA50(u8* chr);                                   // 0x8004BA50
 s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
-void    AstralRift_SetupZone(u8* self);                                  // 0x80099D08
-void    AstralObstacleList_Collect(u8* self);                                  // 0x8009B320
-void    AstralRift_Clear(u8* p);                                     // 0x8009A354 (signature guessed)
-u8*     fn_800E4BFC(u8* p);                                     // 0x800E4BFC
-void    fn_800E4CB0(u8* arg0);                                  // 0x800E4CB0
-u8*     fn_800E4D7C(u32 a0);                                    // 0x800E4D7C
+
 void    fn_8017493C(void* p);                                   // 0x8017493C
-void    fn_8018A948(u8* obj, f32 t);                            // 0x8018A948
+
 u8*     fn_8018C48C(u8* base, u32 key);                         // 0x8018C48C
 void    fn_8018C4D8(u8* p);                                     // 0x8018C4D8
 
-u8*     AnimDefFindByHandle(u8* defs, s32 idx);                         // 0x801AC184
 u8*     fn_801B3308(void);                                      // 0x801B3308
 void    fn_801B3378(u8* p, u8* key);                            // 0x801B3378
 
-extern f32 lbl_803462C8[];          // 0x803462C8 (f32 table, element 0 is also a scalar)
-
 extern u8  lbl_805FBB34;            // 0x805FBB34 (flag byte)
-
-extern f32 lbl_805FDC50;            // 0x805FDC50 (float, 0.0)
 
 // 0x8007CF54
 // Deleting-destructor tail: frees p when del > 0, returns p.
@@ -126,31 +116,6 @@ void fn_8004CC3C(u8* arg0, s32 arg1) {
         }
     }
     AiCharacter_Deactivate(arg0, arg1);
-}
-
-// 0x8009A548
-// Actor setup: when lbl_803462C8[0] > lbl_805FDC50 stores lbl_803462C8[ray index] at +0x8C; runs
-// AstralRift_SetupZone and AstralObstacleList_Collect, then sets flags on the child object from fn_800E4D7C.
-void AstralRift_ResetGame(u8* arg0) {
-    AstralRift_Clear(arg0);
-    void* ray = NULL;  // RaySceneTest ignores its argument
-    if (lbl_803462C8[0] > lbl_805FDC50) {
-        *(f32*)(arg0 + 0x8C) = lbl_803462C8[RaySceneTest(ray)];
-    }
-    AstralRift_SetupZone(arg0);
-    AstralObstacleList_Collect(arg0 + 0x180);
-    // r3 for this call is not set by the asm (AstralObstacleList_Collect returns void), so it is passed as 0.
-    u8* p = fn_800E4D7C(0);
-    u8* c = fn_800E4BFC(p);
-    u8* child = AnimDefFindByHandle(*(u8**)(*(u8**)(c + 0x9C) + 0x48), *(s32*)(p + 0x5C));
-    *(s32*)(child + 0xC) |= 0x10000;
-    *(u8*)(p + 0x54) = 1;
-    u8* o = fn_800E4BFC(p);
-    u8* ret = ((u8*(*)(u8*))(*(void**)(*(u8**)o + 0x10)))(o);
-    fn_800E4CB0(p);
-    fn_8018A948(ret, lbl_805FDC50);
-    u8* q = fn_800E4BFC(p);
-    *(s32*)(q + 0x15C) |= 1;
 }
 
 }  // extern "C"

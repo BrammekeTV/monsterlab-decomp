@@ -14,12 +14,10 @@ extern "C++" u8* fn_80135300(u8* p, s32 del);
 extern u8 gIdPool[];                             // 0x8048A8F0
 
 extern "C" {
-void  operator_delete(void* p);                  // 0x801D426C
-void  MemFreeSmall(void* p);                     // 0x801D4340
+
 void* IdPoolNext(void* pool);                    // 0x801E6EB0
 
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
-u8*   fn_800DE5E4(u8* p, s32 del);               // 0x800DE5E4
 
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_8020415C(u8* a3);                       // 0x8020415C
@@ -33,9 +31,6 @@ void* fn_80207734(s32 user, s32 arg1, s32 arg2);     // 0x80207734
 void  fn_802E49B8(s32 a, const char* name, s32 b, void* cb0, void* cb1, f32 timeout);  // 0x802E49B8
 void  fn_802E4D98(s32 id);                       // 0x802E4D98
 
-extern u8  lbl_8035CEF8[];                       // 0x8035CEF8 (vtable)
-extern u8  lbl_8035CF68[];                       // 0x8035CF68 (vtable)
-extern u8  lbl_803C4298[];                       // 0x803C4298
 extern u8  lbl_803E9FC8[];                       // 0x803E9FC8
 extern u8  lbl_803EA0B4[];                       // 0x803EA0B4 (three floats)
 
@@ -63,35 +58,6 @@ extern f32 lbl_806003D0;                         // 0x806003D0 (float constant)
 }
 
 extern "C" {
-
-// 0x8009E8E4
-// Deleting destructor: resets the vtables of the object at p, frees the buffers it owns, runs
-// the base destructor on the subobject at +0xC, and frees p when del > 0. Returns p.
-u8* AstralFollowCamera_Delete(u8* p, s32 del) {
-    if (p != 0) {
-        *(void**)(p + 0x0) = (void*)lbl_8035CEF8;
-        *(s32*)(p + 0x58) = 0;
-        *(u8*)(*(u8**)(lbl_803C4298 + 0x4) + 0xFC) = 0;
-        if (p + 0x98 != 0) {
-            u8* q = *(u8**)(p + 0x9C);
-            *(void**)(p + 0x98) = (void*)lbl_8035CF68;
-            if (q != 0) {
-                MemFreeSmall(q - 0x10);
-            }
-            *(void**)(p + 0x9C) = 0;
-            if (*(u8**)(p + 0xA0) != 0) {
-                MemFreeSmall(*(u8**)(p + 0xA0));
-                *(void**)(p + 0xA0) = 0;
-            }
-            *(s32*)(p + 0xA4) = 0;
-        }
-        fn_800DE5E4(p + 0xC, -1);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
 
 // 0x80135224
 // Sets the three floats of lbl_803EA0B4 and registers the global destructors of the objects

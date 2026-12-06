@@ -6,31 +6,28 @@ extern "C" {
 extern "C" {
 
 int SysSprintf(char* buf, const char* fmt, ...);
-void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
+
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void fn_80121494(u8* p, u8* v, f32 f);                    // 0x80121494 (3 args per asm)
 
 void Challenge_PlayChatter2(void);                                   // 0x80023160
 
 u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
-void ExperimentBase_Delete(u8* p, s32 a);                           // 0x8006FAF4
 
 f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 BOOL fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
 
 void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
-u8* fn_801F69B8(u8* p, s32 del);                          // 0x801F69B8
-u8* fn_801F9598(u8* p, s32 del);                          // 0x801F9598
+
 u8*  fn_8019552C(u8* list, s32 index);                     // 0x8019552C
 s32 fn_8022E438(u8* a);                                   // 0x8022E438
-void ReactorLeak_Clear(u8* p);                         // 0x80094C0C
-u8* fn_80097590(u8* p, s32 del);                          // 0x80097590
+
 void* memset(void* p, int c, unsigned long n);
 void operator_delete(void* p);
 
 extern u8 lbl_803C4258[];
 extern u8 lbl_803C2A00[];
-extern u8 lbl_8035C208[];
+
 extern u8 lbl_8035E568[];
 extern u8 lbl_803C53E8[];
 extern u8 lbl_805F874C[];
@@ -209,22 +206,6 @@ s8* fn_80052054(void) {
         SysSprintf((char*)lbl_803C53E8, (const char*)lbl_805F874C, c, v0, v1, v2, v3);
     }
     return (s8*)lbl_803C53E8;
-}
-
-// 0x80094330
-u8* ReactorLeak_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(u8**)(arg0 + 0x4) = lbl_8035C208;
-        ReactorLeak_Clear(arg0);
-        __destroy_arr(arg0 + 0x384, (void (*)(void*, s32))fn_80097590, 0x20, 0x1B);
-        fn_801F69B8(arg0 + 0x294, -1);
-        fn_801F9598(arg0 + 0x1E0, -1);
-        ExperimentBase_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 }  // extern "C"

@@ -2,22 +2,14 @@
 #include "types.h"
 #include "engine/math.h"
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 extern "C" {
 #include "game/script_callbacks.h"
 }
 
 extern "C" {
 
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-
 s32   RaySceneTest(void* ray);                                                                // 0x80070458 (ignores its argument)
-void  ScopedLockCtor(ScopedLock* l);                                                          // 0x801F5384
-void  ScopedLockDtor(ScopedLock* l, s32 flags);                                               // 0x801F53B0
 
-void  ReactorLeak_Init(u8* self);                                                                  // 0x800943CC
-void  ReactorLeak_Clear(u8* p);                                                                     // 0x80094C0C
 void  fn_800B6A88(u8* p, f32 dt);                                                             // 0x800B6A88
 void  fn_800B6E48(u8* p, f32 dt);                                                             // 0x800B6E48
 s32   fn_800B964C(u8* obj);                                                                   // 0x800B964C
@@ -27,51 +19,11 @@ extern f32 lbl_80346098[];      // 0x80346098 (f32 table indexed by RaySceneTest
 extern f32 lbl_80346208[];      // 0x80346208 (f32 table indexed by RaySceneTest)
 
 }
-extern "C++" void* gEventMgr;   // 0x805FB6C8
-
-typedef void (*VirtVoidFn)(u8*, s32);
 
 typedef s32  (*VirtPtrFn)(u8*, u8*);
 typedef s32  (*VirtIntFn)(u8*, s32);
 
-static const u32 kEvt6CCBDF09 = 0x6CCBDF09u;
-
 extern "C" {
-
-// 0x80094E08
-// Teardown: for the objects at +0x90, +0x9C.. (count at +0x1B4) and +0x94, calls virtual slot 0x14 (arg 1) under
-// a scoped lock and then sends event 0x6CCBDF09 to each; finally calls ReactorLeak_Clear and ReactorLeak_Init.
-void ReactorLeak_ResetGame(u8* arg0) {
-    ScopedLock lock;
-    u8* obj = *(u8**)(arg0 + 0x90);
-    if (obj != NULL) {
-        ScopedLockCtor(&lock);
-        (*(VirtVoidFn*)(*(u8**)obj + 0x14))(obj, 1);
-        ScopedLockDtor(&lock, -1);
-        EventSend(gEventMgr, *(u8**)(arg0 + 0x90), NULL, kEvt6CCBDF09, 0, 0, 1, 0);
-    }
-    u8* slot = arg0;
-    s32 i;
-    for (i = 0; i < *(s32*)(arg0 + 0x1B4); i++) {
-        obj = *(u8**)(slot + 0x9C);
-        if (obj != NULL) {
-            ScopedLockCtor(&lock);
-            (*(VirtVoidFn*)(*(u8**)obj + 0x14))(obj, 1);
-            ScopedLockDtor(&lock, -1);
-            EventSend(gEventMgr, *(u8**)(slot + 0x9C), NULL, kEvt6CCBDF09, 0, 0, 1, 0);
-        }
-        slot += 4;
-    }
-    obj = *(u8**)(arg0 + 0x94);
-    if (obj != NULL) {
-        ScopedLockCtor(&lock);
-        (*(VirtVoidFn*)(*(u8**)obj + 0x14))(obj, 1);
-        ScopedLockDtor(&lock, -1);
-        EventSend(gEventMgr, *(u8**)(arg0 + 0x94), NULL, kEvt6CCBDF09, 0, 0, 1, 0);
-    }
-    ReactorLeak_Clear(arg0);
-    ReactorLeak_Init(arg0);
-}
 
 // 0x800A9508
 // Tail call: virtual slot 0x30 of the object at +0x138 of the sub-object at +0x6A4, called with (sub, 2).

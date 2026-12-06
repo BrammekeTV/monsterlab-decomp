@@ -5,11 +5,8 @@ extern "C" {
 
 // Defined in ai_states.cpp with C++ linkage.
 extern "C++" void* gEventMgr;
-// Defined in small_800C.cpp without an extern "C" block, so C++ linkage.
-extern "C++" u8* fn_800C5EE4(u8* p, s32 del);  // 0x800C5EE4
 
 extern "C" {
-extern u32 lbl_805FDDC8[];  // 0x805FDDC8, prop state table indexed by state id
 
 extern f32 lbl_805FE540;    // 0x805FE540, float reset value
 
@@ -28,18 +25,6 @@ u8* fn_800C42FC(u8* p, s32 del);
 }
 
 extern "C" {
-
-// 0x8009E2AC
-// Stores the state index at +0x29C and moves the prop to its table state when it differs.
-void AstralPickUp_SetKind(u8* arg0, s32 arg1) {
-    u32 temp_r31;
-
-    temp_r31 = lbl_805FDDC8[arg1];
-    *(s32*)(arg0 + 0x29C) = arg1;
-    if (temp_r31 != (u32)GetPropCurrentState((u32)(uintptr_t)arg0)) {
-        SetPropState(arg0, temp_r31, 0);
-    }
-}
 
 // 0x8009E888
 // Deleting destructor: base cleanup on arg0 + 0xC, frees arg0 when arg1 > 0.
@@ -70,30 +55,6 @@ u8* fn_8006F71C(u8* arg0, s32 arg1) {
 u8* fn_8009D6B8(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         fn_801ACCA0(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x8009D880
-// Deleting destructor: fn_800C5EE4 on arg0, frees arg0 when arg1 > 0.
-u8* AstralObstacle_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0) {
-        fn_800C5EE4(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x8009E1D4
-// Deleting destructor: fn_800C5EE4 on arg0, frees arg0 when arg1 > 0.
-u8* AstralPickUp_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0) {
-        fn_800C5EE4(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

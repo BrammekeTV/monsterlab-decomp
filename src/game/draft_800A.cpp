@@ -21,8 +21,7 @@ void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
 void CastleSaw_AimCamera(u8* p);                                // 0x800A0BAC
 void CastleSaw_TreeInsertFixup(u8* node, u8* root);                // 0x800A2AEC
-void  fn_800A43C0(u8* p, s32 hash);                              // 0x800A43C0
-void  fn_800A660C(u8* p);                                        // 0x800A660C
+
 s32   SawBlade_StartSound(u8* p);                                        // 0x800A6694 (returns a PlaySound handle)
 void  SawBlade_Update(u8* a, u8* b, u8* c, f32 dt);                  // 0x800A7020
 void  SawBlade_UpdateOnArm(u8* p, f32 dt);                                // 0x800A7064
@@ -44,7 +43,7 @@ void  operator_delete(void* p);                                  // 0x801D426C
 
 extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world block; +0xC frame delta)
 extern u8   __files[];              // 0x803B4978
-extern "C++" s32  gZoneResourceSize;      // 0x805FB94C
+
 extern f32  lbl_80346A58[];         // 0x80346A58 (f32 table indexed by RaySceneTest)
 extern f32  lbl_80346B18[];         // 0x80346B18 (vec3 offset)
 extern f32  lbl_80346B28[];         // 0x80346B28 (f32 table indexed by RaySceneTest)
@@ -52,20 +51,13 @@ extern f32  lbl_803C6C20[];         // 0x803C6C20 (vec3 offset)
 extern f32  lbl_805FDE40;           // 0x805FDE40 (0.0f)
 extern f32  lbl_805FDE44;           // 0x805FDE44 (start value for +0xCF4)
 extern f32  lbl_805FDE50;           // 0x805FDE50 (1.0f)
-extern f32  lbl_805FDE78;           // 0x805FDE78 (x offset)
+
 extern f32  lbl_805FDE7C;           // 0x805FDE7C (scale)
 extern f32  lbl_805FDE80;           // 0x805FDE80 (threshold)
 extern f32  lbl_805FDE84;           // 0x805FDE84 (time limit)
 extern f32  lbl_805FDE88;           // 0x805FDE88 (threshold)
 extern s8   lbl_805FB15C;           // 0x805FB15C
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
-
-static const u32 kHashSawBlade      = 0xF543EFD5u;  // "saw_bladeA"
-static const u32 kHashSawTrack01    = 0x05C5F486u;  // "saw_track_01A"
-static const u32 kHashSawTrackStart = 0xEEA13AE2u;  // "saw_track_startA"
-static const u32 kHashSawTrackEnd   = 0xA93CF6ECu;  // "saw_track_endA"
-static const u32 kHashSawRollers    = 0xC2B3381Eu;  // "saw_rollersA"
-static const u32 kHashSawArm01      = 0x124C6C9Bu;  // "saw_arm_01A"
 
 // Sets the "position written / dirty" flag bits on a transform block (0x20 word), one load/store each.
 static void SetMoveFlags(u8* t) {
@@ -81,93 +73,6 @@ static void EnsureVoiceHandle(void) {
         void* v = fn_801D40E0(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
-    }
-}
-
-// 0x800A0FB4
-// Scans the zone's entity list and stores the saw-blade, rollers and arm props (and the track
-// pieces' extra data) into the boss object, then calls fn_800A660C on the blade.
-void CastleSaw_FindProps(u8* p) {
-    s32 i = 0;
-    s32 off = 0;
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    while (i < *(s32*)(zone + 0x98)) {
-        u8* ent = *(u8**)(*(u8**)(zone + 0x12C) + off);
-        u8* def = *(u8**)(ent + 0x9C);
-        u32 hash = def != NULL ? *(u32*)(def + 0x8) : 0;
-        switch (hash) {
-        case kHashSawBlade:
-            *(u8**)(p + 0xC8C) = ent;
-            break;
-        case kHashSawTrack01:
-        case kHashSawTrackStart:
-        case kHashSawTrackEnd: {
-            (*(VFnRetPtr*)(*(u8**)ent + 0xBC))(ent);
-            u8* d = *(u8**)(ent + 0x9C);
-            fn_800A43C0(p + 0xCD8, d != NULL ? *(s32*)(d + 0x8) : 0);
-            break;
-        }
-        case kHashSawRollers: {
-            *(u8**)(p + 0xCAC) = ent;
-            *(u32*)(ent + 0x15C) |= 0x600000;
-            u8* d = *(u8**)(*(u8**)(p + 0xCAC) + 0x9C);
-            if (d != NULL) {
-                u8* set = *(u8**)(d + 0x48);
-                if (set != NULL) {
-                    PropPlayAnim(*(u8**)(p + 0xCAC), AnimSetFindClip(set, (s32)0xE7CC3CFAu), 0, 1);
-                    u8* roller = *(u8**)(p + 0xCAC);
-                    u8* o = (*(VFnRetPtr*)(*(u8**)roller + 0x10))(roller);
-                    *(s32*)(*(u8**)(*(u8**)o + 0x14) + 0x20) = 1;
-                }
-            }
-            break;
-        }
-        case kHashSawArm01: {
-            *(u8**)(p + 0xCD4) = ent;
-            u8* o = (*(VFnRetPtr*)(*(u8**)ent + 0xC))(ent);
-            if (o != NULL) {
-                o = (*(VFnRetPtr*)(*(u8**)ent + 0xC))(ent);
-                *(u32*)(o + 0x8) &= 0xFFFFFFFDu;
-            }
-            *(u32*)(*(u8**)(ent + 0x4) + 0x20) &= 0xFFFFFFFDu;
-            break;
-        }
-        default:
-            break;
-        }
-        off += 4;
-        i += 1;
-    }
-    fn_800A660C(*(u8**)(p + 0xC8C));
-}
-
-// 0x800A1850
-// Moves the arm prop to the target's position shifted by lbl_805FDE78 in x, marks it, and starts its
-// anim clip 0xECFDEE97.
-void CastleSaw_PlaceArm(u8* p, u8* target) {
-    u8* tpos = *(u8**)(target + 0x4);
-    u8* arm = *(u8**)(p + 0xCD4);
-    f32 x = *(f32*)(tpos + 0x0);
-    f32 y = *(f32*)(tpos + 0x4);
-    f32 z = *(f32*)(tpos + 0x8);
-    u8* xf = *(u8**)(arm + 0x4);
-    *(f32*)(xf + 0x0) = lbl_805FDE78 + x;
-    *(f32*)(xf + 0x4) = y;
-    *(f32*)(xf + 0x8) = z;
-    SetMoveFlags(arm);
-    u8* arm2 = *(u8**)(p + 0xCD4);
-    u8* o = (*(VFnRetPtr*)(*(u8**)arm2 + 0xC))(arm2);
-    if (o != NULL) {
-        o = (*(VFnRetPtr*)(*(u8**)arm2 + 0xC))(arm2);
-        *(u32*)(o + 0x8) |= 2;
-    }
-    *(u32*)(*(u8**)(arm2 + 0x4) + 0x20) |= 2;
-    u8* d = *(u8**)(*(u8**)(p + 0xCD4) + 0x9C);
-    if (d != NULL) {
-        u8* set = *(u8**)(d + 0x48);
-        if (set != NULL) {
-            PropPlayAnim(*(u8**)(p + 0xCD4), AnimSetFindClip(set, (s32)0xECFDEE97u), 0, 1);
-        }
     }
 }
 
@@ -377,27 +282,6 @@ u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value) {
     if (setRoot != 0) *(u8**)(tree + 0x8) = node;
     if (guard != NULL) operator_delete(guard);
     return node;
-}
-
-void CastleSaw_TreeFreeSubtree(u8* self, u8* node);
-
-// 0x800A2E70
-// Frees every node of the tree rooted at tree+8 (post-order, children first).
-void CastleSaw_TreeFreeAll(void* unused, u8* tree) {
-    if (tree != NULL) {
-        u8* root = *(u8**)(tree + 0x8);
-        if (root != NULL) CastleSaw_TreeFreeSubtree(tree + 0x4, root);
-    }
-}
-
-// 0x800A3188
-// Recursively frees the subtree at `node`: left child, right child, then the node itself.
-void CastleSaw_TreeFreeSubtree(u8* self, u8* node) {
-    u8* l = *(u8**)(node + 0x0);
-    if (l != NULL) CastleSaw_TreeFreeSubtree(self, l);
-    u8* r = *(u8**)(node + 0x4);
-    if (r != NULL) CastleSaw_TreeFreeSubtree(self, r);
-    operator_delete(node);
 }
 
 }  // extern "C"
