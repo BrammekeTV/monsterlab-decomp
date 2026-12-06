@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "00:54",
+   "text": "Tidier lab: the reactor leak, astral rift and castle saw experiments' routines now each live in their own place, with the game playing exactly as before."
+  },
+  {
+   "date": "2026-12-07",
    "time": "00:10",
    "text": "The automatic playthrough now fights every patrol on the Neverglades road itself, including the fourth fight, and walks on through the Mayor's return and the Bug Mashing contest: all 126 stages pass from boot. Also 199 more small script routines are decompiled (round 34)."
   },
