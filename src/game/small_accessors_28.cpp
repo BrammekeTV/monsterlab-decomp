@@ -168,16 +168,6 @@ extern "C" void Session_801CCFC4(u8* dst, u8* src) {
     *(f32*)(dst + 0x14) = v2;
 }
 
-// 0x8002C428
-extern "C" void fn_8002C428(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x4);
-    f32 v1 = *(f32*)(src + 0x8);
-    f32 v2 = *(f32*)(src + 0xC);
-    *(f32*)dst = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-}
-
 // 0x800544B8
 extern "C" void Session_800544B8(u8* dst, u8* a, u8* b) {
     *(f32*)dst = *(f32*)a - *(f32*)b;

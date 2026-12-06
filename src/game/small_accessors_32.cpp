@@ -3,14 +3,11 @@
 // names (nothing that reads them names them yet).
 #include "types.h"
 
-extern u8  lbl_805FB0BE;
-extern u8  lbl_805F865D;
 extern u8  lbl_805FB131[];
 extern u8  lbl_805FB130;
-extern u8  lbl_805FB260[];
-extern u8  lbl_805FB2A4[];
+
 extern u8  lbl_805FB2A8;
-extern u8  lbl_805FB2B0[];
+
 extern u8  lbl_805FB444;
 extern s32 lbl_805F9234;
 extern s32 lbl_805F9238;
@@ -35,29 +32,14 @@ extern u8  lbl_805FB480[];
 extern u32 lbl_805F98E0;
 extern u8  lbl_805F90F0[];
 
-// 0x80049364
-extern "C" u8 fn_80049364(void) { return lbl_805FB0BE; }
-
-// 0x8004936C
-extern "C" u8 fn_8004936C(void) { return lbl_805F865D; }
-
 // 0x80074D50
 extern "C" u8 fn_80074D50(void) { return lbl_805FB131[0]; }
 
 // 0x80074D58
 extern "C" u8 fn_80074D58(void) { return lbl_805FB130; }
 
-// 0x80118BD4
-extern "C" u32 fn_80118BD4(void) { return lbl_805FB260[0]; }
-
-// 0x8011AEE0
-extern "C" u8 fn_8011AEE0(void) { return lbl_805FB2A4[0]; }
-
 // 0x8011CD10
 extern "C" u8 fn_8011CD10(void) { return lbl_805FB2A8; }
-
-// 0x80120A84
-extern "C" u8 fn_80120A84(void) { return lbl_805FB2B0[0]; }
 
 // 0x80142468
 extern "C" u32 fn_80142468(void) { return lbl_805FB444; }

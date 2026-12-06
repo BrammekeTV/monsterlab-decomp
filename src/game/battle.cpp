@@ -3463,3 +3463,28 @@ extern "C" s32 fn_8003F8D4(void) { return lbl_805FB030[0]; }
 
 // 0x80220A14
 extern "C" u8 fn_80220A14(void) { return lbl_805FBBD8[0]; }
+
+extern u8  lbl_80600610[];
+
+extern u8  lbl_80600614[];
+
+// 0x8021529C
+extern "C" s32 fn_8021529C(u8* a3, s32 a4, s32 a5) { return *(s32*)(a3 + a4 * 20 + a5 * 4 + 0x80); }
+
+// 1 unless the high nibble of the first byte is 9 and the byte at +2 is zero.
+// 0x8021FAFC
+extern "C" s32 fn_8021FAFC(u8* a3) {
+    if ((a3[0] >> 4) != 9) return 1;
+    if (a3[2] != 0) return 1;
+    return 0;
+}
+
+// 0x8022014C
+extern "C" u8* fn_8022014C(u8* a3, s32 a4) { return a3 + a4 * 4100 + 92; }
+
+// 0x80220974
+extern "C" s32 fn_80220974(f32 f1) {
+    if (!(*(f32*)lbl_80600610 < f1)) return 0;
+    if (!(f1 < *(f32*)lbl_80600614)) return 0;
+    return 1;
+}

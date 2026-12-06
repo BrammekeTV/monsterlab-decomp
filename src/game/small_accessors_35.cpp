@@ -6,7 +6,6 @@
 extern "C" void UIGroup_DisableHitTest(u32);
 extern "C" void UIGroup_EnableHitTest(u32);
 extern "C" void fn_80151264(void);
-extern "C" void fn_80116EF0(u8*, s32);
 
 extern u8  lbl_805FB069;
 extern u8  lbl_805FB524;
@@ -19,10 +18,9 @@ extern s32 lbl_805FB550;
 extern s32 lbl_805FB554;
 extern u32 lbl_805FB854;
 extern u8  lbl_805FB8A8[];
-extern u8  lbl_805FB710[];
+
 extern u8  gScriptSigs[];
-extern u8  lbl_80600610[];
-extern u8  lbl_80600614[];
+
 extern f32 lbl_805FD378;
 extern f32 lbl_805FD37C;
 extern void* lbl_805FB0DC;
@@ -66,16 +64,6 @@ extern "C" u32 fn_80106988(u32 a3) {
     return 1;
 }
 
-// Step the selection in the list at +0x12EC by a4 * 3 entries when it stays inside the list, then refresh.
-// 0x8011CDD4
-extern "C" void fn_8011CDD4(u8* a3, s32 a4) {
-    s32 n = *(s32*)(a3 + 0x12EC) + a4 * 3;
-    if (n < 0) return;
-    if (n >= *(s32*)(a3 + 0x1084)) return;
-    *(s32*)(a3 + 0x12EC) = n;
-    fn_80116EF0(a3 + 0x1318, n);
-}
-
 // 0x8015DE74
 extern "C" s32 fn_8015DE74(s32 a3, u8* a4, u8* a5, u8* a6) {
     *(s32*)a5 = lbl_805FB550;
@@ -103,24 +91,6 @@ extern "C" void fn_80139FD0(s32 a3) {
         return;
     }
     UIGroup_EnableHitTest(0x91198EF5);
-}
-
-// 0x8013C444
-extern "C" void fn_8013C444(s32 a3) {
-    if ((u32)a3 != 1) {
-        UIGroup_DisableHitTest(0xAF03B431);
-        return;
-    }
-    UIGroup_EnableHitTest(0xAF03B431);
-}
-
-// 0x8013EADC
-extern "C" void fn_8013EADC(s32 a3) {
-    if ((u32)a3 != 1) {
-        UIGroup_DisableHitTest(0x0A38E5BD);
-        return;
-    }
-    UIGroup_EnableHitTest(0x0A38E5BD);
 }
 
 // The script signature table has 0x211 entries of 52 bytes; these read one field of an entry.
@@ -157,14 +127,6 @@ extern "C" u8* fn_801E47BC(void) {
     return lbl_805FB8A8;
 }
 
-// 0x801C7244
-extern "C" u8* fn_801C7244(void) {
-    lbl_805FB710[0] = 0;
-    lbl_805FB710[1] = 0;
-    *(u16*)(lbl_805FB710 + 2) = 0xFFFF;
-    return lbl_805FB710;
-}
-
 // The next two flip the same flag in opposite directions and then call the same routine.
 // 0x801514D4
 extern "C" void fn_801514D4(void) {
@@ -197,26 +159,11 @@ extern "C" u32 fn_80208C04(s32 a3, u8* a4, u8* a5) {
     return lbl_805FBB54[0];
 }
 
-// 0x80220974
-extern "C" s32 fn_80220974(f32 f1) {
-    if (!(*(f32*)lbl_80600610 < f1)) return 0;
-    if (!(f1 < *(f32*)lbl_80600614)) return 0;
-    return 1;
-}
-
 // 0x80058C00
 extern "C" s32 fn_80058C00(f32 f1) {
     if (!(f1 > lbl_805FD37C)) return 0;
     if (!(f1 < lbl_805FD378)) return 0;
     return 1;
-}
-
-// 1 unless the high nibble of the first byte is 9 and the byte at +2 is zero.
-// 0x8021FAFC
-extern "C" s32 fn_8021FAFC(u8* a3) {
-    if ((a3[0] >> 4) != 9) return 1;
-    if (a3[2] != 0) return 1;
-    return 0;
 }
 
 // 0x800512D0

@@ -57,8 +57,7 @@ extern s32 lbl_805FBB40;                         // 0x805FBB40
 extern void* lbl_805FBA94;                       // 0x805FBA94
 extern f32 lbl_805F991C;                         // 0x805F991C
 extern f32 lbl_805FBB3C;                         // 0x805FBB3C
-extern f32 lbl_805FCBA0;                         // 0x805FCBA0 (float constant, 1.0)
-extern f32 lbl_805FCBA4;                         // 0x805FCBA4 (float constant, 2.0)
+
 extern f32 lbl_805FEF18;                         // 0x805FEF18 (float constant)
 extern f32 lbl_805FEF40;                         // 0x805FEF40 (float constant)
 extern f32 lbl_805FFAC0;                         // 0x805FFAC0 (float constant, 1/3)
@@ -314,36 +313,6 @@ s32 fn_8020844C(u8* arg0) {
     fn_802E49B8(1, (const char*)lbl_8038743C, lbl_805FBB38, (void*)fn_80207734, (void*)fn_802077B8, lbl_8060047C);
     fn_802E4D98(0x802A);
     return fn_80207DCC() != 0;
-}
-
-// 0x8002C540
-// Advances the parameter at +0x2C of arg1 by farg0, clamps the ratio t = +0x2C / +0x28 to
-// [0, 1] (stored at +0), and evaluates the quadratic Bezier of the control points at +0x4..+0x14
-// and +0x34..+0x38 into +0x1C/+0x20 and arg0 (x, y, z).
-void PathSegment_StepBezier(u8* arg0, u8* arg1, f32 farg0) {
-    f32 acc = *(f32*)(arg1 + 0x2C) + farg0;
-    f32 maxT;
-    f32 t, t2, u, uu, tu2, x, y;
-
-    *(f32*)(arg1 + 0x2C) = acc;
-    maxT = *(f32*)(arg1 + 0x28);
-    if (acc > maxT) {
-        *(f32*)(arg1 + 0x0) = lbl_805FCBA0;
-    } else {
-        *(f32*)(arg1 + 0x0) = acc / maxT;
-    }
-    t = *(f32*)(arg1 + 0x0);
-    t2 = t * t;
-    u = lbl_805FCBA0 - t;
-    uu = u * u;
-    tu2 = (lbl_805FCBA4 * t) * u;
-    x = (t2 * *(f32*)(arg1 + 0x10)) + ((uu * *(f32*)(arg1 + 0x4)) + (tu2 * *(f32*)(arg1 + 0x34)));
-    y = (t2 * *(f32*)(arg1 + 0x14)) + ((uu * *(f32*)(arg1 + 0x8)) + (tu2 * *(f32*)(arg1 + 0x38)));
-    *(f32*)(arg1 + 0x1C) = x;
-    *(f32*)(arg1 + 0x20) = y;
-    *(f32*)(arg0 + 0x0) = x;
-    *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x20);
-    *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x24);
 }
 
 }  // extern "C"

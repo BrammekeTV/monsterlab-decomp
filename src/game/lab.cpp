@@ -9683,3 +9683,176 @@ extern "C" void fn_802188B8(u8* a3, s32 a4) {
 extern "C" void fn_8022DE78(u8* a3) {
     *(s32*)(a3 + 0x9D0) = 0;
 }
+
+typedef u8* (*QueryFn)(u8* obj, u32 hash);
+
+extern "C" {
+void fn_80120534(u8* obj, s32 idx);                                // 0x80120534
+}
+
+extern u8   lbl_805FB8CC[];
+
+extern u8   lbl_805FB8D0[];
+
+extern f32  lbl_805FE0B4;
+
+// Section lookup shared by the QuestLog_* and Recipes_* callbacks:
+// lbl_805FB248 -> table pointer -> +8 sub-object -> vfunc 0x28(hash). NULL when a step is missing.
+static u8* SectionQuery(u32 hash) {
+    u8* top = *(u8**)lbl_805FB248;
+    u8* obj = top ? *(u8**)(top + 0x8) : NULL;
+    if (obj == NULL) {
+        return NULL;
+    }
+    return (*(QueryFn*)(*(u8**)obj + 0x28))(obj, hash);
+}
+
+extern "C" {
+// String for a text hash (or the "Not found" marker strings): the high bit of the id selects the
+// second string table.
+static const char* TextFromHash(u32 hash) {
+    s32 id = TextIdFromHash(hash);
+    if (id == -1) return lbl_80354800;
+    if ((id & 0x80000000) && gStringTable2 != NULL) {
+        if (gStringTable2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < gStringTable2->count) {
+            return gStringTable2->strings[(u32)id & 0x7FFFFFFFu];
+        }
+        return lbl_805F8200;
+    }
+    if (gStringTable->strings != NULL && (u32)id < gStringTable->count) {
+        return gStringTable->strings[id];
+    }
+    if (id == -1) return lbl_8035480C;
+    return lbl_805F8200;
+}
+
+// String 0x43F of the main string table, or empty.
+static const char* TextOther(void) {
+    if (gStringTable->strings != NULL && gStringTable->count > 0x43F) {
+        return gStringTable->strings[0x43F];
+    }
+    return lbl_805F8200;
+}
+}
+
+// 0x8008CAFC
+extern "C" void fn_8008CAFC(u8* a3, s32 a4) {
+    *(u32*)(a3 + 612) = a4;
+    EventSend(gEventMgr, a3, (void*)0, 0xE3AB4F6A, 0, 0, 1, 0);
+}
+
+// 0x800AFBCC
+extern "C" s32 fn_800AFBCC(void) {
+    return PlaySound(0x4486FB2F, 0, 0, 0, 0, 1);
+}
+
+// 0x800B154C
+extern "C" void fn_800B154C(u8* a3, s32 a4) {
+    f32 v = lbl_805FE0B4;
+    *(s32*)(a3 + 0x264) = a4;
+    *(f32*)(a3 + 0x268) = v;
+    *(s32*)(a3 + 0x26C) = 0;
+}
+
+extern "C" {
+// 0x80114D0C
+void Recipes_IncrementBodyPart(s32 a0) {
+    u8* sub = SectionQuery(kHashRecipes);
+    if (sub != NULL) {
+        fn_80120534(sub, a0);
+    }
+}
+}
+
+// Sets the cursor (+0x20) when it is not past the limit (+0x1C), then redraws.
+// 0x80116EF0
+extern "C" void fn_80116EF0(u8* a3, s32 a4) {
+    if (a4 > *(s32*)(a3 + 0x1C)) return;
+    *(s32*)(a3 + 0x20) = a4;
+    fn_80116F08(a3);
+}
+
+// 1 when the save block exists and the count at +0x10E8 is positive.
+// 0x80117948
+extern "C" s32 fn_80117948(void) {
+    u8* p = lbl_805FBBE0;
+    if (p == 0) return 0;
+    if (*(s32*)(p + 0x10E8) <= 0) return 0;
+    return 1;
+}
+
+// 0x80118BD4
+extern "C" u32 fn_80118BD4(void) { return lbl_805FB260[0]; }
+
+// 0x8011AEE0
+extern "C" u8 fn_8011AEE0(void) { return lbl_805FB2A4[0]; }
+
+extern "C" {
+// 0x8011BB28
+// Name text of the current category (+0x2CB0) from the table at data+0xC80 (8-byte rows, hash
+// at +4); category 5 returns string 0x43F of the main table instead.
+const char* fn_8011BB28(u8* self) {
+    s32 cat = *(s32*)(self + 0x2CB0);
+    if (cat != 5) {
+        u8* row = *(u8**)(gGameDb->data + 0xC80) + cat * 8;
+        return TextFromHash(*(u32*)(row + 4));
+    }
+    return TextOther();
+}
+}
+
+// 1 when the word at +0x2CA8 is above (signed) a4 plus four times the word at +0x25A0.
+// 0x8011C1D0
+extern "C" u32 fn_8011C1D0(u8* a3, s32 a4) {
+    s32 cell = *(s32*)(a3 + 0x2CA8);
+    s32 limit = a4 + *(s32*)(a3 + 0x25A0) * 4;
+    return cell > limit;
+}
+
+// Step the selection in the list at +0x12EC by a4 * 3 entries when it stays inside the list, then refresh.
+// 0x8011CDD4
+extern "C" void fn_8011CDD4(u8* a3, s32 a4) {
+    s32 n = *(s32*)(a3 + 0x12EC) + a4 * 3;
+    if (n < 0) return;
+    if (n >= *(s32*)(a3 + 0x1084)) return;
+    *(s32*)(a3 + 0x12EC) = n;
+    fn_80116EF0(a3 + 0x1318, n);
+}
+
+// The next two set the page (+0x20) to 0 or 1 and put the cursor at that page times 10.
+// 0x8011D6F4
+extern "C" void fn_8011D6F4(u8* a3) {
+    *(s32*)(a3 + 0x20) = 0;
+    fn_80116EF0(a3 + 0x24, 0 * 10);
+}
+
+// 0x8011D708
+extern "C" void fn_8011D708(u8* a3) {
+    *(s32*)(a3 + 0x20) = 1;
+    fn_80116EF0(a3 + 0x24, 1 * 10);
+}
+
+// 0x80120A84
+extern "C" u8 fn_80120A84(void) { return lbl_805FB2B0[0]; }
+
+// Returns the old value of the counter and decrements it; the other cell is cleared.
+// 0x801E65A0
+extern "C" s32 fn_801E65A0(void) {
+    s32 old = *(s32*)lbl_805FB8D0;
+    *(s32*)lbl_805FB8CC = 0;
+    *(s32*)lbl_805FB8D0 = old - 1;
+    return old;
+}
+
+// Record addresses: base plus index times the record size, plus a header.
+// 0x80218B8C
+extern "C" u8* fn_80218B8C(u8* a3, s32 a4) { return a3 + a4 * 12 + 12; }
+
+// 0x802280B0
+extern "C" s32 fn_802280B0(u8* a3, s32 a4) {
+    if (a4 == -1) return 0;
+    return *(s32*)(a3 + a4 * 4 + 0x958);
+}
+
+// 0x8022D93C
+extern "C" s32 fn_8022D93C(u8* a3, s32 a4) { return *(s32*)(a3 + a4 * 4 + 0x980); }

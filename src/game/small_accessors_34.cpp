@@ -4,7 +4,6 @@
 // target's result.
 #include "types.h"
 
-extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_8004CB10(u8*);
 extern "C" s32 fn_8004E8CC(u8*);
 extern "C" u8* fn_8004B500(u8*, s32);
@@ -91,11 +90,6 @@ extern "C" void fn_8009ABAC(void) {
     StopExperimentSound((void*)0, 0x8144FA8F);
 }
 
-// 0x800AFBCC
-extern "C" s32 fn_800AFBCC(void) {
-    return PlaySound(0x4486FB2F, 0, 0, 0, 0, 1);
-}
-
 // 0x80087BD4
 extern "C" void fn_80087BD4(void) {
     EventSendTo(gEventMgr, 0x016A38A5, (void*)0, 0xF15918A6, 0, 0);
@@ -109,12 +103,6 @@ extern "C" void fn_800B42EC(void) {
 // 0x800CF2C8
 extern "C" void fn_800CF2C8(void) {
     EventSendTo(gEventMgr, 0x757B006F, (void*)0, 0xF15918A6, 0, 0);
-}
-
-// 0x8008CAFC
-extern "C" void fn_8008CAFC(u8* a3, s32 a4) {
-    *(u32*)(a3 + 612) = a4;
-    EventSend(gEventMgr, a3, (void*)0, 0xE3AB4F6A, 0, 0, 1, 0);
 }
 
 // 0x800BD440

@@ -3,9 +3,7 @@
 #include "types.h"
 #include "game/node_ref.h"
 
-extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 extern u8 gWorldState[];             // 0x803E6D00
-void UpdateAllZoneEntities(void);
 
 extern "C" {
 // Callees
@@ -13,8 +11,6 @@ void    BugCatchTarget_Init(u8* p);                                  // 0x800293
 u8*     BugCatchTarget_Delete(u8* p, s32 flags);                       // 0x80029660
 void    operator_delete(void* p);                            // 0x801D426C
 
-void*   LimbCreateSlot(u32 id, u8* part);                       // 0x8004FFB4
-void    CharacterSetLimb(u8* p, s32 idx, void* elem);             // 0x8004C718
 void    fn_801F8238(u8* p, s32 a4);                          // 0x801F8238
 void    fn_801F8F34(u8* p, f32 v);                           // 0x801F8F34
 void    fn_801F8FA0(u8* p, f32 v);                           // 0x801F8FA0
@@ -143,26 +139,6 @@ u8* Gem_Init(u8* p) {
     *(f32*)(p + 0x50) = lbl_805FCD88;
     *(f32*)(p + 0x2C) = lbl_805FCD8C;
     return p;
-}
-
-// 0x8004DD30
-void CharacterAttachSpawnedLimbs(u8* arg0) {
-    for (s32 i = 0; i < 5; i++) {
-        u8* slot = arg0 + i * 4;
-        u32 zone = *(u32*)(slot + 0xC6C);
-        if (zone != 0) {
-            if (zone < 0x3E8) {
-                u8* world = *(u8**)gWorldState;
-                u8* table = *(u8**)(world + 0x1A4);
-                *(u32*)(slot + 0xC6C) = *(u32*)(table + (zone - 1) * gZoneResourceSize + 0x10C);
-            }
-            void* elem = LimbCreateSlot(*(u32*)(slot + 0xC6C), *(u8**)(slot + 0x89C));
-            if (elem != NULL) {
-                CharacterSetLimb(arg0, i, elem);
-            }
-        }
-    }
-    UpdateAllZoneEntities();
 }
 
 // 0x8009C414

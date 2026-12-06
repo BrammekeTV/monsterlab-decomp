@@ -754,18 +754,6 @@ static const char* TextOther(void) {
     return lbl_805F8200;
 }
 
-// 0x8011BB28
-// Name text of the current category (+0x2CB0) from the table at data+0xC80 (8-byte rows, hash
-// at +4); category 5 returns string 0x43F of the main table instead.
-const char* fn_8011BB28(u8* self) {
-    s32 cat = *(s32*)(self + 0x2CB0);
-    if (cat != 5) {
-        u8* row = *(u8**)(gGameDb->data + 0xC80) + cat * 8;
-        return TextFromHash(*(u32*)(row + 4));
-    }
-    return TextOther();
-}
-
 // 0x8011D038
 // Name text of the current selection (+0x12F4, 0..2) from the table at data+0x14D0 (8-byte
 // rows, hash at +4); larger values return string 0x43F of the main table.

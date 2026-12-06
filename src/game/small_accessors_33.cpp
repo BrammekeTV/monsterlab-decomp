@@ -30,9 +30,6 @@ extern s32  lbl_805FB448;
 extern s32  lbl_805FB44C;
 extern u8   lbl_805FB450[];
 extern u8   lbl_805FB454;
-extern u8   lbl_805FB8CC[];
-extern u8   lbl_805FB8D0[];
-extern f32  lbl_805FE0B4;
 
 extern void* lbl_805FB704;
 extern void* lbl_805FB4A0;
@@ -173,23 +170,6 @@ extern "C" void fn_80142470(void) {
     lbl_805FB454 = 0;
 }
 
-// Returns the old value of the counter and decrements it; the other cell is cleared.
-// 0x801E65A0
-extern "C" s32 fn_801E65A0(void) {
-    s32 old = *(s32*)lbl_805FB8D0;
-    *(s32*)lbl_805FB8CC = 0;
-    *(s32*)lbl_805FB8D0 = old - 1;
-    return old;
-}
-
-// 0x800B154C
-extern "C" void fn_800B154C(u8* a3, s32 a4) {
-    f32 v = lbl_805FE0B4;
-    *(s32*)(a3 + 0x264) = a4;
-    *(f32*)(a3 + 0x268) = v;
-    *(s32*)(a3 + 0x26C) = 0;
-}
-
 // 0x80225C10
 extern "C" void fn_80225C10(u8* a3, s32 a4, s32 a5, s32 a6) {
     *(s32*)(a3 + 0x144) = a6;
@@ -201,30 +181,6 @@ extern "C" void fn_80225C10(u8* a3, s32 a4, s32 a5, s32 a6) {
 extern "C" s32 fn_8022CD34(u8* a3, s32 a4) {
     if (a4 == -1) return 0;
     return *(s32*)(a3 + a4 * 4 + 0x928);
-}
-
-// 0x802280B0
-extern "C" s32 fn_802280B0(u8* a3, s32 a4) {
-    if (a4 == -1) return 0;
-    return *(s32*)(a3 + a4 * 4 + 0x958);
-}
-
-// 0x8022D93C
-extern "C" s32 fn_8022D93C(u8* a3, s32 a4) { return *(s32*)(a3 + a4 * 4 + 0x980); }
-
-// Set and get of word a4 (below 0x20) of a table that starts at +4.
-// 0x801DFF3C
-extern "C" u8* fn_801DFF3C(u8* a3, u32 a4, s32 a5) {
-    if (a4 >= 0x20) return a3;
-    u8* p = a3 + a4 * 4;
-    *(s32*)(p + 4) = a5;
-    return p;
-}
-
-// 0x801DFF54
-extern "C" s32 fn_801DFF54(u8* a3, u32 a4) {
-    if (a4 >= 0x20) return 0;
-    return *(s32*)(a3 + a4 * 4 + 4);
 }
 
 // Bit 2 of the flag word clear, for a non-null object.
@@ -244,16 +200,6 @@ extern "C" u32 fn_801E239C(u32 a3) {
 
 // 0x800D3930
 extern "C" s32 fn_800D3930(u8* a3) { return *(s32*)(a3 + 0x30000 - 9000); }
-
-// Record addresses: base plus index times the record size, plus a header.
-// 0x80218B8C
-extern "C" u8* fn_80218B8C(u8* a3, s32 a4) { return a3 + a4 * 12 + 12; }
-
-// 0x8022014C
-extern "C" u8* fn_8022014C(u8* a3, s32 a4) { return a3 + a4 * 4100 + 92; }
-
-// 0x8021529C
-extern "C" s32 fn_8021529C(u8* a3, s32 a4, s32 a5) { return *(s32*)(a3 + a4 * 20 + a5 * 4 + 0x80); }
 
 // 0x802152E4
 extern "C" s32 fn_802152E4(u8* a3, s32 a4, s32 a5) { return *(s32*)(a3 + a4 * 20 + a5 * 4 + 0xA8); }

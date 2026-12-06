@@ -46,7 +46,7 @@ extern s32 lbl_805FBB70;         // 0x805FBB70
 extern u8  lbl_805FBBE0[];       // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FCB18;         // 0x805FCB18 (float threshold)
 extern f32 lbl_805FCB24;         // 0x805FCB24 (float offset)
-extern f32 lbl_805FCB80;         // 0x805FCB80 (float constant, zero-length value)
+
 extern f32 lbl_805FDCCC;         // 0x805FDCCC (float argument)
 extern f64 lbl_805FDCD0;         // 0x805FDCD0 (double argument)
 extern f64 lbl_805FDCD8;         // 0x805FDCD8 (double argument, 2*pi)
@@ -277,31 +277,6 @@ s32 fn_801AFADC(u8* arg0, u8* arg1) {
     if (d2 - rs * rs > lbl_805FFAB8) return 0;
     f32 dot = dz * *(f32*)(arg0 + 0x48) + (dx * *(f32*)(arg0 + 0x40) + dy * *(f32*)(arg0 + 0x44));
     return (dot <= *(f32*)(arg1 + 0x3C)) ? 1 : 0;
-}
-
-// 0x8002C080
-// Builds a segment record: copies the start point (arg1) and end point (arg2) into arg0, then the
-// direction vector between them, its length (0 when the squared length is not above the
-// constant) and the start point again as a copy at +0x1C..+0x24.
-void PathSegment_SetLine(u8* arg0, u8* arg1, u8* arg2) {
-    f32 k = lbl_805FCB80;
-    *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0xC) = *(f32*)(arg1 + 0x8);
-    *(f32*)(arg0 + 0x10) = *(f32*)(arg2 + 0x0);
-    f32 dx = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x14) = *(f32*)(arg2 + 0x4);
-    f32 dy = *(f32*)(arg2 + 0x4) - *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x18) = *(f32*)(arg2 + 0x8);
-    f32 dz = *(f32*)(arg2 + 0x8) - *(f32*)(arg1 + 0x8);
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    f32 len = k;
-    if (len2 > k) len = sqrtf(len2);  // asm: frsqrte + two Newton steps, i.e. sqrt
-    *(f32*)(arg0 + 0x28) = len;
-    *(f32*)(arg0 + 0x2C) = k;
-    *(f32*)(arg0 + 0x1C) = *(f32*)(arg0 + 0x4);
-    *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x8);
-    *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0xC);
 }
 
 }  // extern "C"
