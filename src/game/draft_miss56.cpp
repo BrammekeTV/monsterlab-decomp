@@ -20,7 +20,7 @@ void  PropPlayAnim(void* prop, int a, int b, BOOL once);            // 0x8006935
 void  fn_801C4B90(u8* obj, f32* hi, f32* lo, s32 a, s32 b, u32 color);  // 0x801C4B90
 void  fn_801C5CC0(u8* obj, f32* hi, f32* lo);                       // 0x801C5CC0
 void  fn_801C3E7C(u8* tbl, void* handle);                           // 0x801C3E7C
-s32   fn_801C3E88(u8* tbl, void* handle);                           // 0x801C3E88
+void   fn_801C3E88(u8* tbl, void* handle);                           // 0x801C3E88
 void  fn_800B28E0(u8* p);                                           // 0x800B28E0
 void  fn_800B33CC(u8* p);                                           // 0x800B33CC
 void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A0
