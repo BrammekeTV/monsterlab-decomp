@@ -3,7 +3,7 @@
 #include "types.h"
 #include "engine/math.h"
 
-void fn_8009803C(u8* p, f32 dt);   // 0x8009803C (C++ linkage, defined in small_8009c.cpp)
+void ReactorFastener_UpdateTimer(u8* p, f32 dt);   // 0x8009803C (C++ linkage, defined in small_8009c.cpp)
 
 extern "C" {
 void  operator_delete(void* p);                                      // 0x801D426C
@@ -19,19 +19,19 @@ void  fn_800712B4(void);                                             // 0x800712
 void  fn_800712B8(void);                                             // 0x800712B8
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                              // 0x800712BC
 void  fn_8016F854(f32* out, u8* camera, f32* pos);                   // 0x8016F854
-void  fn_800977BC(u8* p, f32 dt);                                    // 0x800977BC
+void  ReactorShell_UpdateShake(u8* p, f32 dt);                                    // 0x800977BC
 void  fn_800980C8(u8* p, s32 mode);                                  // 0x800980C8
-void  fn_80095BEC(u8* p, f32 dt);                                    // 0x80095BEC
-void  fn_80096038(u8* p, f32 dt);                                    // 0x80096038
+void  ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt);                                    // 0x80095BEC
+void  ReactorLeak_UpdateRingLights(u8* p, f32 dt);                                    // 0x80096038
 void  fn_8009677C(u8* p, f32 dt);                                    // 0x8009677C
 void  fn_80096BDC(u8* p);                                            // 0x80096BDC
-u8*   fn_800964AC(u8* p, s32 mode);                                 // 0x800964AC
-void  fn_80096D60(u8* p, f32 dt);                                    // 0x80096D60
-s32   fn_80097064(f32* pos);                                         // 0x80097064
-void  fn_800998E4(u8* obj, f32 angle);                               // 0x800998E4
-void  fn_80099874(u8* p, u8* effect);                                // 0x80099874
-void  fn_800995AC(u8* p, s32 b);                                     // 0x800995AC
-f32   fn_800999B4(u8* obj, f32 v);                                   // 0x800999B4
+u8*   ReactorLeak_FindTopFastener(u8* p, s32 mode);                                 // 0x800964AC
+void  ReactorLeak_UpdateMeterSounds(u8* p, f32 dt);                                    // 0x80096D60
+s32   ReactorLeakDirectionOctant(f32* pos);                                         // 0x80097064
+void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                               // 0x800998E4
+void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                                // 0x80099874
+void  ReactorHeart_SetTargetLeak(u8* p, s32 b);                                     // 0x800995AC
+f32   ReactorHeart_AddPressure(u8* obj, f32 v);                                   // 0x800999B4
 void  fn_801EC080(u8* a, u8* b);                                     // 0x801EC080
 void  fn_800A2E70(u8* self, u8* payload);                            // 0x800A2E70
 void  fn_800A3188(u8* self, u8* node);                               // 0x800A3188
@@ -229,7 +229,7 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
 // percentage), raises the game-flow signals when it runs out or the timer at +0x358 expires,
 // ticks the 27 sub-records at +0x384 and the objects in the list at +0x9C, and drives the
 // effect state at +0x36C / +0x374 and the per-effect-level counters.
-void fn_800952D0(u8* p, f32 dt) {
+void ReactorLeak_UpdateGame(u8* p, f32 dt) {
     s32 counts[4];
 
     f32 v = (*(f32 (**)(u8*))(*(u8**)(p + 4) + 0x64))(p);
@@ -249,16 +249,16 @@ void fn_800952D0(u8* p, f32 dt) {
 
     u8* rec = p + 0x384;
     for (s32 i = 0; i < 0x1B; i++) {
-        fn_800977BC(rec, dt);
+        ReactorShell_UpdateShake(rec, dt);
         rec += 0x20;
     }
     u8* blk = *(u8**)(p + 0x90);
     fn_801EC080(blk + 0x94, blk);
-    fn_80095BEC(p, dt);
+    ReactorLeak_UpdateLeakSpawner(p, dt);
     for (s32 i = 0; i < *(s32*)(p + 0x1B4); i++) {
-        fn_8009803C(*(u8**)(p + 0x9C + i * 4), dt);
+        ReactorFastener_UpdateTimer(*(u8**)(p + 0x9C + i * 4), dt);
     }
-    fn_80096038(p, dt);
+    ReactorLeak_UpdateRingLights(p, dt);
     fn_8009677C(p, dt);
 
     f32 fx = *(f32*)(p + 0x36C);
@@ -301,22 +301,22 @@ void fn_800952D0(u8* p, f32 dt) {
             *(f32*)(p + 0x35C) = clamped;
         }
         s32 k = (s32)(RandomU32() & 7);
-        u8* found = fn_800964AC(p, 1);
+        u8* found = ReactorLeak_FindTopFastener(p, 1);
         if (found != NULL) {
             f32 pos[3];
             u8* src = *(u8**)(found + 4);
             pos[0] = *(f32*)(src + 0);
             pos[1] = *(f32*)(src + 4);
             pos[2] = *(f32*)(src + 8);
-            k = fn_80097064(pos);
+            k = ReactorLeakDirectionOctant(pos);
         }
         s32 slot = *(s32*)(p + 0x1B8 + k * 4);
         f32 fk = (f32)k;
         f32 ang = lbl_805FDB6C + (lbl_805FDB70 * fk) * lbl_805FDB74;
-        fn_800998E4(*(u8**)(p + 0x90), ang);
+        ReactorHeart_SetRollAngle(*(u8**)(p + 0x90), ang);
         s32 nk = (k + 4) % 8;
-        fn_80099874(*(u8**)(p + 0x90), *(u8**)(p + 0x194 + nk * 4));
-        fn_800995AC(*(u8**)(p + 0x90), slot);
+        ReactorHeart_SetMagnetLight(*(u8**)(p + 0x90), *(u8**)(p + 0x194 + nk * 4));
+        ReactorHeart_SetTargetLeak(*(u8**)(p + 0x90), slot);
         if (*(u8**)(p + 0x1D8) != NULL) {
             fn_800980C8(*(u8**)(p + 0x1D8), 0);
             *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
@@ -325,7 +325,7 @@ void fn_800952D0(u8* p, f32 dt) {
         *(f32*)(p + 0x374) = lbl_805FDB78;
     }
 
-    fn_800999B4(*(u8**)(p + 0x90), lbl_805FDB7C * dt);
+    ReactorHeart_AddPressure(*(u8**)(p + 0x90), lbl_805FDB7C * dt);
 
     counts[0] = counts[1] = counts[2] = counts[3] = 0;
     for (s32 i = 0; i < *(s32*)(p + 0x1B4); i++) {
@@ -337,10 +337,10 @@ void fn_800952D0(u8* p, f32 dt) {
         else idx = (lvl != 0);
         counts[idx]++;
     }
-    fn_800999B4(*(u8**)(p + 0x90), dt * ((f32)counts[1] * lbl_80346FE0[RaySceneTest(NULL)]));
-    fn_800999B4(*(u8**)(p + 0x90), dt * ((f32)counts[2] * lbl_80346FF0[RaySceneTest(NULL)]));
-    fn_800999B4(*(u8**)(p + 0x90), dt * ((f32)counts[3] * lbl_80347000[RaySceneTest(NULL)]));
-    fn_80096D60(p, dt);
+    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[1] * lbl_80346FE0[RaySceneTest(NULL)]));
+    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[2] * lbl_80346FF0[RaySceneTest(NULL)]));
+    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[3] * lbl_80347000[RaySceneTest(NULL)]));
+    ReactorLeak_UpdateMeterSounds(p, dt);
 }
 
 // 0x8009C618

@@ -41,7 +41,7 @@ extern "C" void fn_80079F64(void) {
 }
 
 // 0x80095158
-extern "C" void fn_80095158(u8* a3, f32 f1) {
+extern "C" void ReactorLeak_UpdateHints(u8* a3, f32 f1) {
     ExperimentBase_UpdateHints(a3, f1);
 }
 

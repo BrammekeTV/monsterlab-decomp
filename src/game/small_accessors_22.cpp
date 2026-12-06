@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x800C176C
-// Like fn_80097BCC, with the table at +0x98 of a4 itself (no pointer at +0x264).
+// Like ReactorFastener_GetLocatorPos, with the table at +0x98 of a4 itself (no pointer at +0x264).
 extern "C" void fn_800C176C(u8* a3, u8* a4) {
     s32 index = *(s32*)(a4 + 0x268);
     u8* record = *(u8**)(a4 + 0x98) + index * 0xC8;

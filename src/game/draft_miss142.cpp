@@ -1,4 +1,4 @@
-// Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, fn_800943CC,
+// Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, ReactorLeak_Init,
 // fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
@@ -23,11 +23,11 @@ void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F5
 
 void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
 
-void   fn_8009487C(u8* p);                                            // 0x8009487C
-void   fn_800946E0(u8* p);                                            // 0x800946E0
-void   fn_80096F6C(u8* p);                                            // 0x80096F6C
+void   ReactorLeak_FindZoneObjects(u8* p);                                            // 0x8009487C
+void   ReactorLeak_SetupShells(u8* p);                                            // 0x800946E0
+void   ReactorLeak_SortRingSlots(u8* p);                                            // 0x80096F6C
 void   fn_800980C8(u8* obj, s32 mode);                                // 0x800980C8
-void   fn_800988F0(u8* p, s32 b);                                     // 0x800988F0
+void   ReactorLightSetLevelColour(u8* p, s32 b);                                     // 0x800988F0
 void   fn_800C2180(u8* self, u8* tbl, s32 n);                         // 0x800C2180
 void   fn_8018BEA4(u8* p, f32 t);                                     // 0x8018BEA4
 u8*    fn_801B3308(void);                                             // 0x801B3308
@@ -223,7 +223,7 @@ void BrainToss_FindZoneObjects(u8* self, f32 unused) {
 // 0x800943CC
 // Init: releases the object at +0x1D8, sets the difficulty value at +0x35C, clears the eight
 // slots at +0x194, sets defaults and the two fixed orientation vectors for fn_801F6CC4.
-void fn_800943CC(u8* self) {
+void ReactorLeak_Init(u8* self) {
     u8* old = *(u8**)(self + 0x1D8);
     if (old != NULL) {
         fn_800980C8(old, 0);
@@ -234,10 +234,10 @@ void fn_800943CC(u8* self) {
     f32 diff = lbl_80347010[RaySceneTest(NULL)];
     *(f32*)(self + 0x360) = -1.0f;
     *(f32*)(self + 0x35C) = diff;
-    fn_8009487C(self);
-    fn_800946E0(self);
-    fn_80096F6C(self);
-    for (s32 i = 0; i < 8; i++) fn_800988F0(((u8**)(self + 0x194))[i], 0);
+    ReactorLeak_FindZoneObjects(self);
+    ReactorLeak_SetupShells(self);
+    ReactorLeak_SortRingSlots(self);
+    for (s32 i = 0; i < 8; i++) ReactorLightSetLevelColour(((u8**)(self + 0x194))[i], 0);
     *(f32*)(self + 0x358) = 50.0f;
     *(f32*)(self + 0x36C) = 0.0f;
     *(u8*)(self + 0x370) = 0;

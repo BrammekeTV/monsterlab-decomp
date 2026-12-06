@@ -17,12 +17,12 @@ void ScopedLockCtor(ScopedLock* l);                                     // 0x801
 void ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 u32 fn_80044C0C(void);
 
-void fn_800975D0(u8* dst, u8* nameBytes, u8* owner, s32 index);         // 0x800975D0
-void fn_80097A18(u8* obj, u8* owner, s32 a, s32 b);                     // 0x80097A18
+void ReactorShell_Init(u8* dst, u8* nameBytes, u8* owner, s32 index);         // 0x800975D0
+void ReactorFastener_Init(u8* obj, u8* owner, s32 a, s32 b);                     // 0x80097A18
 void fn_800980C8(u8* obj, s32 mode);                                    // 0x800980C8
-void fn_800980F8(u8* p, s32 b);                                         // 0x800980F8
+void ReactorFastener_SetLeakLevel(u8* p, s32 b);                                         // 0x800980F8
 f32 fn_80098700(u8* p);                                                 // 0x80098700
-void fn_80098E74(u8* p);                                                // 0x80098E74
+void ReactorHeart_Init(u8* p);                                                // 0x80098E74
 
 void fn_8014950C(s32 a, s32 b);                                         // 0x8014950C
 void fn_80149594(void);                                                 // 0x80149594
@@ -167,7 +167,7 @@ extern "C" {
 // 0x800946E0
 // For each of the 27 slots: builds a record from the two name bytes, then picks (by random roll) which of
 // the matching reactor objects (per team, 0x38D/0x38C counts) become the flagged one and links them up.
-void fn_800946E0(u8* p) {
+void ReactorLeak_SetupShells(u8* p) {
     u8* slot = p;
     u8* rec = p + 0x384;
     const u8* names = lbl_8035C1D0;
@@ -175,7 +175,7 @@ void fn_800946E0(u8* p) {
         u8 pair[2];
         pair[0] = names[0];
         pair[1] = names[1];
-        fn_800975D0(rec, pair, *(u8**)(p + 0x90), s);
+        ReactorShell_Init(rec, pair, *(u8**)(p + 0x90), s);
         u32 total = (u32)*(u8*)(slot + 0x38C) + (u32)*(u8*)(slot + 0x38D);
         s32 roll = (s32)(RandomU32() % total);
         for (s32 team = 0; team < 2; team++) {
@@ -198,7 +198,7 @@ void fn_800946E0(u8* p) {
                 }
                 if (team == 1)      *(u8**)(dst + 0x398) = found;
                 else if (team == 0) *(u8**)(dst + 0x390) = found;
-                fn_80097A18(found, *(u8**)(p + 0x90), s, n);
+                ReactorFastener_Init(found, *(u8**)(p + 0x90), s, n);
                 *(u8*)(found + 0x26E) = (u8)(roll == 0);
                 roll--;
                 dst += 4;
@@ -213,7 +213,7 @@ void fn_800946E0(u8* p) {
 // 0x8009487C
 // Scans the zone's flagged objects and registers the reactor parts: heart, hammer, screwdriver, bolts
 // (<= 0x22), screws (<= 0x1C), lightning, and the light objects; then initialises the collected objects.
-void fn_8009487C(u8* p) {
+void ReactorLeak_FindZoneObjects(u8* p) {
     u8* lightning = 0;
     *(s32*)(p + 0x1B4) = 0;
     u8* lightSlot = p;
@@ -242,7 +242,7 @@ void fn_8009487C(u8* p) {
             if (hash == kHashReactorHeart) {
                 *(u8**)(p + 0x90) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_80098E74(*(u8**)(p + 0x90));
+                ReactorHeart_Init(*(u8**)(p + 0x90));
             } else if (hash == kHashReactorHammer) {
                 *(u8**)(p + 0x94) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
@@ -297,7 +297,7 @@ void fn_8009487C(u8* p) {
     }
     *(u8**)(*(u8**)(p + 0x90) + 0x264) = lightning;
     for (s32 k = 0; k < *(s32*)(p + 0x1B4); k++) {
-        fn_800980F8(*(u8**)(p + 0x9C + k * 4), 0);
+        ReactorFastener_SetLeakLevel(*(u8**)(p + 0x9C + k * 4), 0);
         fn_800980C8(*(u8**)(p + 0x9C + k * 4), 0);
     }
 }

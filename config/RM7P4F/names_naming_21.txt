@@ -1,0 +1,38 @@
+# naming_21: names from reading the code/asm (old new  # evidence)
+fn_80094330 ReactorLeak_Delete  # vtable lbl_8035C208 slot 0x8; the experiment built by Session_800940BC that the ReactorLeak* script functions use
+fn_800943CC ReactorLeak_Init  # called by the constructor and ResetGame: difficulty value at +0x35C, clears the eight ring slots, finds the zone objects
+fn_800946E0 ReactorLeak_SetupShells  # called from Init: builds the 27 shell records and picks which fasteners per shell are the flagged ones
+fn_8009487C ReactorLeak_FindZoneObjects  # called from Init: registers the heart, hammer, screwdriver, bolts, screws, lightning and light objects
+fn_80094C0C ReactorLeak_Clear  # called from Delete and ResetGame: clears the 27 shell records, resets the fasteners, stops the sounds
+fn_80094E08 ReactorLeak_ResetGame  # vtable slot 0x5C (ResetGame slot): resets every object, then ReactorLeak_Clear and ReactorLeak_Init
+fn_80094F88 ReactorLeak_GetMeter  # vtable slot 0x64 (GetMeter slot): the meter at +0x35C scaled to a percentage
+fn_80094FA8 ReactorLeak_StartMusic  # vtable slot 0x60 (StartMusic slot): app_PlayMusic
+fn_80094FB8 ReactorLeak_Reset  # vtable slot 0xC (Reset slot): event 0xCA90298E to the objects, shows the countdown from +0x358
+fn_80095158 ReactorLeak_UpdateHints  # vtable slot 0x14: forwards to ExperimentBase_UpdateHints
+fn_800952D0 ReactorLeak_UpdateGame  # vtable slot 0x58 (UpdateGame slot): meter and timer signals, ticks the 27 shells and the fasteners, effects
+fn_80095BEC ReactorLeak_UpdateLeakSpawner  # called from UpdateGame: on a difficulty timer starts a random eligible fastener leaking, rattle loop
+fn_80096038 ReactorLeak_UpdateRingLights  # called from UpdateGame: highest leak level per direction octant lights the 8 ring entries
+fn_800964AC ReactorLeak_FindTopFastener  # returns the live fastener whose direction is closest to straight up
+fn_800968C4 ReactorLeak_ManipulateFastener  # body of ReactorLeakManipulateFastener: drives the meter, advances the selected fastener, rattle sound
+fn_80096D60 ReactorLeak_UpdateMeterSounds  # called from UpdateGame: drains the meter at +0x35C and plays one of three zone sounds by its range
+fn_80096F6C ReactorLeak_SortRingSlots  # called from Init: puts the eight entries at +0x194 back at the octant index of their position
+fn_80097064 ReactorLeakDirectionOctant  # classifies the xz direction of a vector into one of 8 octants
+fn_800972CC ReactorLeak_PickLeakLevel  # called from the leak spawner: weighted random pick 0..2 over the difficulty tables
+fn_800974AC ReactorLeak_SetCurrentLeak  # called by ReactorHeartUpdateRotation: swaps the fastener stored at +0x1D8 (the one ReactorLeakGetCurrentLeak returns)
+fn_800975D0 ReactorShell_Init  # sets up a shell record; looks its position up by name "shell_%d"
+fn_80097750 ReactorShell_Clear  # clears the shell record's counters and its two fastener lists
+fn_800977BC ReactorShell_UpdateShake  # called from UpdateGame: nudges the shell by a sine shake scaled by the highest leak level of its fasteners
+fn_80097A18 ReactorFastener_Init  # binds the fastener to its "shell_%d_%cLoc%d" locator ('b' bolt or 's' screw), orients it
+fn_80097B78 ReactorFastener_Reset  # called from ReactorLeak_Clear: leak level 0 and the fields at +0x264..+0x278
+fn_80097BCC ReactorFastener_GetLocatorPos  # copies the position of the fastener's locator record (index +0x268) on the reactor model
+fn_80097BFC ReactorFastener_UpdatePose  # poses the fastener node from its locator matrix, pushed out or in by the flag at +0x26C
+fn_8009803C ReactorFastener_UpdateTimer  # called from UpdateGame: counts +0x270 down and applies the pending pressure delta at zero
+fn_800980F8 ReactorFastener_SetLeakLevel  # sets the leak level, clamps it per difficulty, colour blend; plays "reactor_leak_leak_seal_off_01" when sealed
+fn_800988F0 ReactorLightSetLevelColour  # fades the light part toward red/orange/yellow/grey by the level; called by ReactorHeartUpdateRotation
+fn_80098E14 ReactorHeart_Delete  # vtable lbl_8035C790 slot 0x8; the entity the ReactorHeart* script functions act on (next to its constructor Entity_80098DA8)
+fn_80098E74 ReactorHeart_Init  # called from FindZoneObjects: timer state and the difficulty value at +0x298
+fn_80099078 ReactorHeart_Reset  # called from ReactorLeak_Clear: resets the counters and the +0x298 value
+fn_800995AC ReactorHeart_SetTargetLeak  # stores the target fastener at +0x268 (the one ReactorHeartGetTargetLeak returns) and caches the rotation toward it
+fn_80099874 ReactorHeart_SetMagnetLight  # stores the light at +0x26C (the one ReactorHeartGetMagnetLight returns), fading the old and new one
+fn_800998E4 ReactorHeart_SetRollAngle  # builds a quaternion about a fixed axis for an angle and applies it to the heart node
+fn_800999B4 ReactorHeart_AddPressure  # adds a delta to the value at +0x298, clamped to the difficulty range; fed by the fastener leak changes

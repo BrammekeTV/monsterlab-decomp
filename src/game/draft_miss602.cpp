@@ -208,7 +208,7 @@ void fn_8008FEAC(void) {
 
 // 0x80094FB8
 // Broadcasts event 0xCA90298E to the slot objects, then sets the value at +0x358 as the state word.
-void fn_80094FB8(u8* arg0) {
+void ReactorLeak_Reset(u8* arg0) {
     ExperimentBase_Reset(arg0);
     BroadcastSlotEvents(arg0, 0xCA90298EU);
     f32 f2 = *(f32*)(arg0 + 0x358);
