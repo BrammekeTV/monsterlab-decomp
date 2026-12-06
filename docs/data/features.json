@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "16:46",
+   "text": "Naming batch 5: 64 map, travel, world and UI functions named (#422). 52 more functions decompiled, small wrappers that pass a call on, each checked against the original; 7291 functions hand-written (#421)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "16:41",
    "text": "Code tidy-up begins: 26 battle functions moved into one battle source file, with a tool to move functions between files without changing them (#420)"
   },
