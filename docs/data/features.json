@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "14:19",
+   "text": "Audit round 5 read the last 24 save and I.G.O.R. functions against the original: a new save now starts with the same castle rooms open as on the Wii, and one buffer has its original size again (#411)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "14:18",
    "text": "63 more functions decompiled: small float getters, clamps, wrappers and setters, each checked against the original; 7129 functions hand-written (#410)"
   },
