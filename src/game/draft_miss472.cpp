@@ -10,7 +10,6 @@ extern "C++" s32 gZoneResourceSize;          // 0x805FB94C
 
 extern "C" {
 
-void fn_800D9044(u8* p, f32 delta);                                                        // 0x800D9044
 void  fn_8008F7D4(u8* p);                                                       // 0x8008F7D4
 u8*   fn_801F94EC(u8* p, s32 del);                                              // 0x801F94EC
 u8*   fn_80216B94(u8* p, s32 del);                                              // 0x80216B94
@@ -40,28 +39,6 @@ extern f32 lbl_805FE238;                     // 0x805FE238
 }
 
 extern "C" {
-
-// 0x8007A1D0
-// Transforms the point at +0x24 (plus a scaled offset from a table entry) into the output vec3 at +0x4.
-void WeldingCamera_UpdatePosition(u8* arg0, f32 dt) {
-    u8* e;
-    u8* dst;
-    f32 t;
-    f32 x;
-    f32 y;
-    f32 z;
-
-    fn_800D9044(arg0, dt);  // f1 passes through untouched (vtable slot 0x98 callers load it)
-    e = *(u8**)(arg0 + 0x8) + *(s32*)(arg0 + 0x10) * 0x1C;
-    t = *(f32*)(arg0 + 0x14) / *(f32*)(e + 0x18);
-    x = *(f32*)(e + 0x0) + *(f32*)(e + 0xC) * t + *(f32*)(arg0 + 0x24);
-    y = *(f32*)(e + 0x4) + *(f32*)(e + 0x10) * t + *(f32*)(arg0 + 0x28);
-    z = *(f32*)(e + 0x8) + *(f32*)(e + 0x14) * t + *(f32*)(arg0 + 0x2C);
-    dst = *(u8**)(arg0 + 0x4);
-    *(f32*)(dst + 0x0) = x;
-    *(f32*)(dst + 0x4) = y;
-    *(f32*)(dst + 0x8) = z;
-}
 
 // 0x8008EF14
 // Destructor for the big object: releases sub-objects and arrays, then frees if del > 0.

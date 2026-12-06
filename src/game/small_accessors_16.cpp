@@ -53,11 +53,6 @@ extern "C" f32 fn_8009F5A8(u8* a3) {
     return *(f32*)(a3 + 0x44);
 }
 
-// 0x8007CFA4
-extern "C" f32 WeldingMeter_GetValue(u8* a3) {
-    return *(f32*)(a3 + 0x14);
-}
-
 // 0x8008C104
 // Copies the four floats at +0x26C of a4 to the start of a3.
 extern "C" void fn_8008C104(u8* a3, u8* a4) {

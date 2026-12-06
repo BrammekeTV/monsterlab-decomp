@@ -9,8 +9,6 @@ extern u8* lbl_805FB010;
 
 extern u8 lbl_805FB128[];
 
-extern u8 lbl_805FB140[];
-
 extern s32 lbl_805FB438;
 extern u8 lbl_805FB650[];
 extern u8* lbl_805FB800;
@@ -320,11 +318,6 @@ extern "C" u8* Session_8003E39C(void) {
 // 0x80070448
 extern "C" s32 ExperimentMgr_GetDifficulty(void) {
     return *(s32*)lbl_805FB128;
-}
-
-// 0x80078BB0
-extern "C" u8* WeldingGet(void) {
-    return *(u8**)lbl_805FB140;
 }
 
 // 0x80140CE0

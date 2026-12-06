@@ -2,8 +2,6 @@
 // Functions: script registration, base-class constructors, tree lookup, small helpers.
 #include "types.h"
 
-void fn_8015A2E8(u8* p, u32 unused4, u32 flush);                 // 0x8015A2E8 (small_8015.cpp)
-
 extern "C" {
 s32  RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -15,11 +13,9 @@ void* fn_80209814(void* v);                                      // 0x80209814
 u32  fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
 void fn_801EC8C4(u8* p, u32 a, u32 b);                           // 0x801EC8C4
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);                 // 0x801ECD1C
-u8*  fn_8015A210(u8* p, s32 a, s32* out, s32 b);                 // 0x8015A210
+
 void fn_800A68F8(u8* a, u8* b, u8* c, f32 d);                    // 0x800A68F8
 void fn_800A71F0(u8* a, u8* b);                                  // 0x800A71F0
-
-f32  fn_80147800(s32 a);                                         // 0x80147800
 
 s32  CheckBugSound(void);
 void ResetCounter(void);
@@ -32,13 +28,11 @@ extern u8  lbl_80357514[];       // script name "ResetCounter"
 extern u8  lbl_8035D950[];       // object vtable
 
 extern u8  lbl_8035DC48[];       // object vtable
-extern u8  lbl_803C4298[];       // level info block
+
 extern f32 lbl_80346AB8[];       // f32 table indexed by RaySceneTest
 extern f32 lbl_80346CB0[];       // f32 table indexed by RaySceneTest
 extern f32 lbl_805FB168;         // mutable float global
 extern void* lbl_805FBBAC;       // voice SFX handle
-
-extern "C" f32 PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
 
 extern "C" {
 
@@ -51,47 +45,6 @@ u8* fn_801DA788(u8* arg0, s32 arg1) {
 s32 RegisterBugCatchingScriptFuncs(void) {
     RegisterScriptFunc((const char*)lbl_80357504, 0x1D, (void*)CheckBugSound);
     return RegisterScriptFunc((const char*)lbl_80357514, 0x4E, (void*)ResetCounter);
-}
-
-// 0x8007B9E4
-// Writes the three-float aim vector from the two aim axes (player slot 0x38 of the level
-// info block), each clamped to +-0.7 and scaled. arg1/arg2 are not read by the body (kept to
-// match the declaration in draft_miss54.cpp).
-void WeldingGun_GetAimOffset(f32* arg0, u8* arg1, u8* arg2) {
-    f32 x = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1093);
-    f32 y = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1094);
-    x *= PortPointer3DScale();   // PC port: the pointer's x as on the 3D picture (widescreen narrows only the 2D layer)
-    if (x < -0.7f) {
-        x = -0.7f;
-    }
-    if (x > 0.7f) {
-        x = 0.7f;
-    }
-    if (y < -0.7f) {
-        y = -0.7f;
-    }
-    if (y > 0.7f) {
-        y = 0.7f;
-    }
-    arg0[0] = x * -(3.2f / 0.7f);
-    arg0[1] = 0.0f;
-    arg0[2] = y * -(2.4f / 0.7f);
-}
-
-// 0x8007C50C
-// Clears bits 0xDD of every byte of the cell table at +0x24 (table base from fn_8015A210),
-// then flags the table dirty through fn_8015A2E8.
-void WeldingPlate_ClearMask(u8* arg0) {
-    s32 stride;
-    u8* base = fn_8015A210(*(u8**)(arg0 + 0x24) + 4, 0, &stride, 0);
-    for (s32 row = 0; row < (s32)*(u16*)(*(u8**)(arg0 + 0x24) + 6); ++row) {
-        u8* p = base + row * stride;
-        for (s32 col = 0; col < (s32)(*(u16*)(*(u8**)(arg0 + 0x24) + 4) >> 1); ++col) {
-            *p &= 0xDD;
-            ++p;
-        }
-    }
-    fn_8015A2E8(*(u8**)(arg0 + 0x24) + 4, 0, 1);
 }
 
 // 0x800A50B4

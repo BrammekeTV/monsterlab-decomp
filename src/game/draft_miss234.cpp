@@ -25,8 +25,6 @@ void  UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
 
 void  FighterStatsGetChoice(u8* dst, u8* src);                            // copy a choice (action, limb flag, limb)
 
-u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
-u8*   fn_8015A340(u8* p, s32 a);                                // 0x8015A340
 s32   fn_80214F50(u8* p);                                       // 0x80214F50
 s32   fn_80215274(u8* round, s32 side, s32 i);                  // 0x80215274
 s32   fn_8021529C(u8* round, s32 side, s32 i);                  // 0x8021529C
@@ -46,9 +44,6 @@ void  fn_800B1F80(u8* p, u8* value);                            // 0x800B1F80
 extern u32 lbl_805F8628[];      // 0x805F8628 (HUD element hashes, one per side)
 
 }
-
-void  fn_8015A2E8(u8* p, u32 unused4, u32 flush);               // 0x8015A2E8 (C++ linkage)
-void  fn_8015A368(u8* p, u32 flush);                            // 0x8015A368 (C++ linkage)
 
 extern u8 gWorldState[];                   // 0x803E6D00 (first word: pointer to the world block)
 extern u8* gBattle;                        // 0x805FBBB8
@@ -240,110 +235,7 @@ void fn_800A81A8(u8* p) {
 
 }  // extern "C"
 
-// One of the 16-bit palette entries is either RGB5 (bit 15 set) or RGB4A3. Sets / clears one color
-// channel group of an entry: mask5 applies in RGB5 form, mask4 in RGB4A3 form.
-// The palette is the console's own data (the graphics chip reads it): its entries stay big-endian
-// in memory on every machine, so they are read and written a byte at a time.
-static inline u16 PalGet(const u16* e) {
-    const u8* b = (const u8*)e;
-    return (u16)((b[0] << 8) | b[1]);
-}
-static inline void PalPut(u16* e, u16 v) {
-    u8* b = (u8*)e;
-    b[0] = (u8)(v >> 8);
-    b[1] = (u8)v;
-}
-static inline void PalSet(u16* e, u16 mask5, u16 mask4) {
-    u16 v = PalGet(e);
-    if (((v >> 15) & 1) == 1) PalPut(e, (u16)(v | mask5));
-    else PalPut(e, (u16)(v | mask4));
-}
-static inline void PalClear(u16* e, u16 mask5, u16 mask4) {
-    u16 v = PalGet(e);
-    if (((v >> 15) & 1) == 1) PalPut(e, (u16)(v & ~mask5));
-    else PalPut(e, (u16)(v & ~mask4));
-}
-// Entry k of the corner palette: 'on' bits select which of R, G, B are saturated.
-static inline void PalCorner(u16* e, bool r, bool g, bool b) {
-    if (r) PalSet(e, 0x7C00, 0xF00); else PalClear(e, 0x7C00, 0xF00);
-    if (g) PalSet(e, 0x03E0, 0x00F0); else PalClear(e, 0x03E0, 0x00F0);
-    if (b) PalSet(e, 0x001F, 0x000F); else PalClear(e, 0x001F, 0x000F);
-}
-
 extern "C" {
-
-// 0x80079440
-// Classifies the colors of a 4-bit palette texture (0 = transparent/dark, 1 / 4 = red- or
-// blue-dominant, 2 / 3 = green-dominant), overwrites the palette with the eight RGB cube corners,
-// remaps every pixel's two nibbles through the class table and returns how many nibbles were class 0
-// or 4.
-s32 WeldingPlate_ClassifyTexture(u8* p) {
-    u8 table[256];
-    u16* pal = (u16*)fn_8015A340(p, 0);
-    u32 v = (u32)*(u16*)p ^ 0x80;
-    u32 neg = (u32)(((s32)v >> 1) - (s32)(v & 0x80)) >> 31;
-    s32 n = *(u8*)(p + 0xD) * 8;
-    for (s32 i = 0; i < n; i++) {
-        u8 cls;
-        bool done = false;
-        u16 e = pal != NULL ? PalGet(&pal[i]) : 0;
-        if (pal != NULL) {
-            u8 alpha = ((e >> 15) & 1) ? 7 : (u8)((e >> 12) & 7);
-            if (alpha == 0) {
-                table[i] = 0;
-                continue;
-            }
-            u8 g = ((e >> 15) & 1) == 1 ? (u8)((e >> 5) & 0x1F) : (u8)((e >> 4) & 0xF);
-            if (g > 4) {
-                u8 r = ((e >> 15) & 1) == 1 ? (u8)((e >> 10) & 0x1F) : (u8)((e >> 8) & 0xF);
-                cls = r > 4 ? 3 : 2;
-                done = true;
-            }
-        }
-        if (!done) {
-            // The original reads these from a NULL base (low memory) when there is no palette;
-            // use 0 there.
-            u8 r = 0;
-            u8 b = 0;
-            if (pal != NULL) {
-                r = ((e >> 15) & 1) == 1 ? (u8)((e >> 10) & 0x1F) : (u8)((e >> 8) & 0xF);
-                b = ((e >> 15) & 1) == 1 ? (u8)(e & 0x1F) : (u8)(e & 0xF);
-            }
-            if (r > 4 || b > 4) cls = r > b ? 1 : 4;
-            else cls = 0;
-        }
-        table[i] = cls;
-    }
-    if (pal != NULL) {
-        if (neg == 0) PalPut(&pal[0], (u16)(PalGet(&pal[0]) | 0x8000));
-        else PalPut(&pal[0], (u16)(PalGet(&pal[0]) & 0x0FFF));
-        PalClear(&pal[0], 0x7C00, 0xF00);
-        PalClear(&pal[0], 0x03E0, 0x00F0);
-        PalClear(&pal[0], 0x001F, 0x000F);
-        for (s32 k = 1; k < 8; k++) {
-            PalPut(&pal[k], (u16)(PalGet(&pal[k]) | 0x8000));
-            PalCorner(&pal[k], (k & 1) != 0, (k & 2) != 0, (k & 4) != 0);
-        }
-    }
-    fn_8015A368(p, 1);
-    s32 count = 0;
-    s32 stride;
-    u8* pix = fn_8015A210(p, 0, &stride, 0);
-    for (s32 y = 0; y < (s32)*(u16*)(p + 2); y++) {
-        u8* row = pix + y * stride;
-        for (s32 x = 0; x < (s32)(*(u16*)p >> 1); x++) {
-            u8 b = *row;
-            u8 hi = table[b >> 4];
-            u8 lo = table[b & 0xF];
-            if (hi == 0 || hi == 4) count++;
-            if (lo == 0 || lo == 4) count++;
-            *row = (u8)(((hi & 0xFF) << 4) | lo);
-            row++;
-        }
-    }
-    fn_8015A2E8(p, 0, 1);
-    return count;
-}
 
 }  // extern "C"
 

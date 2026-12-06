@@ -22,9 +22,6 @@ struct StringTable {
 extern "C++" void*        gScreenSets;     // 0x805FB654
 extern "C++" StringTable* gStringTable;    // 0x805FB910
 
-// C++ linkage, as in small_8015.cpp.
-void   fn_8015A2E8(u8* p, u32 unused4, u32 flush);                     // 0x8015A2E8
-
 extern "C" {
 
 void*  MemAllocDefault(u32 size);                                      // 0x801D4650
@@ -50,8 +47,6 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                            // 0x8012
 BOOL   EntityRefreshLinks(void* entity);                               // 0x8012CDFC
 void   SpawnEntity(void* a0);
 
-void   fn_8007A42C(u8* obj, f32* outA, f32* outB);                     // 0x8007A42C
-s32    fn_8007C5D8(u8* obj);                                           // 0x8007C5D8
 f32    fn_800C7408(u8* obj, f32* pos);                                 // 0x800C7408
 void   fn_800C719C(u8* entry);                                         // 0x800C719C
 
@@ -61,7 +56,6 @@ void   fn_800E6CD0(u8* self);                                          // 0x800E
 s32    fn_80109A0C(s32 id);                                            // 0x80109A0C
 
 s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
-u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 
@@ -107,89 +101,6 @@ void fn_801455E0(f32* out, u8* q) {
     out[1] = z2 * y - x2 * w;
     out[0] = z2 * x + y2 * w;
     out[2] = 1.0f - (x2 * x + y2 * y);
-}
-
-// 0x8007A68C
-// Copies a rectangle of a scaled 4-bit bitmap into a packed 4-bit mask: for each cell, the source
-// nibble's bit 1 (or bit 1 derived from bit 0 for odd columns) is OR-ed into the destination, and
-// a source nibble with bit 0 set updates *flag (set to 1) and *state (0, or 2 when it was already
-// non-zero and the destination nibble has bit 2).
-void WeldingPlate_StampMask(u8* self, u8* rect, u8* flag, s32* state) {
-    f32 sx, sy;
-    s32 srcStride, dstStride;
-    u8* srcObj = *(u8**)(self + 4);
-    u8* srcImg = *(u8**)(srcObj + 4) + 4;
-    u8* dstImg = *(u8**)(*(u8**)self + 0x24) + 4;
-    fn_8007A42C(srcObj, &sx, &sy);
-    u8* src = fn_8015A210(srcImg, 0, &srcStride, 1);
-    u8* dst = fn_8015A210(dstImg, 0, &dstStride, 0);
-    s32 rx = *(s32*)(rect + 0x0);
-    s32 ry = *(s32*)(rect + 0x4);
-    s32 dx = *(s32*)(rect + 0x8);
-    s32 dy = *(s32*)(rect + 0xC);
-    s32 w = *(s32*)(rect + 0x10);
-    s32 h = *(s32*)(rect + 0x14);
-    for (s32 y = 0; y < h; y++) {
-        u8* srcRow = src + srcStride * (s32)(sy * (f32)(ry + y)) + ((s32)(sx * (f32)rx) >> 1);
-        u8* dstRow = dst + dstStride * (dy + y) + (dx >> 1);
-        for (s32 x = 0; x < w; x++) {
-            s32 odd = ((x + dx) & 1) ^ 1;
-            u8 sb = srcRow[(s32)(sx * (f32)(x + rx)) >> 1];
-            s32 sn = sb & 0xF;
-            s32 bits = sb & 2;
-            if (odd != 0) bits = (sn * 0x10) & 0x20;
-            s32 i = x >> 1;
-            dstRow[i] |= (u8)bits;
-            if (sn & 1) {
-                u8 db = dstRow[i];
-                s32 dn = db & 0xF;
-                if (odd != 0) dn = (db >> 4) & 0xF;
-                if (dn & 1) {
-                    *state = 0;
-                    *flag = 1;
-                } else if ((dn & 4) && *state != 0) {
-                    *state = 2;
-                    *flag = 1;
-                } else {
-                    *flag = 1;
-                }
-            }
-        }
-    }
-    fn_8015A2E8(srcImg, 0, 0);
-    fn_8015A2E8(dstImg, 0, 1);
-}
-
-// 0x8007AC80
-// Offsets rect corners A,B by the object's position, clamps them to the bounds C (max of the
-// lower) / D (min of the upper) given limits E / F, and returns 1 (with the offset removed and
-// the corners rewritten as A = (-B.x, ..), B = (-A.x, ..)) when the clipped rect is non-empty.
-s32 WeldingPlate_ClipRect(u8* self, f32* a, f32* b, f32* c, f32* d, f32* e, f32* f) {
-    u8* sub = *(u8**)(*(u8**)(*(u8**)(self + 4)) + 4);
-    f32 px = *(f32*)(sub + 0x0);
-    f32 pz = *(f32*)(sub + 0x8);
-    fn_8007C5D8(*(u8**)self);
-    a[0] = a[0] + px;
-    b[0] = b[0] + px;
-    a[1] = a[1] + pz;
-    b[1] = b[1] + pz;
-    f32 v;
-    v = c[0]; if (!(v > e[0])) v = e[0]; c[0] = v;
-    v = d[0]; if (!(v < f[0])) v = f[0]; d[0] = v;
-    v = a[0]; if (!(v > c[0])) v = c[0]; c[0] = v; a[0] = v;
-    v = b[0]; if (!(v < d[0])) v = d[0]; d[0] = v; b[0] = v;
-    v = a[1]; if (!(v > c[1])) v = c[1]; c[1] = v; a[1] = v;
-    v = b[1]; if (!(v < d[1])) v = d[1]; d[1] = v; b[1] = v;
-    if (!(d[0] - c[0] > 0.0f) || !(d[1] - c[1] > 0.0f)) return 0;
-    a[0] = a[0] - px;
-    b[0] = b[0] - px;
-    a[1] = a[1] - pz;
-    b[1] = b[1] - pz;
-    f32 nbx = -b[0];
-    f32 nax = -a[0];
-    a[0] = nbx;
-    b[0] = nax;
-    return 1;
 }
 
 // Returns the entry (0x14 bytes each, state word at +0x10 in {2,3,5}) closest to pos according to

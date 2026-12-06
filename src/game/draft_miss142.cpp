@@ -21,10 +21,10 @@ s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209
 s32    RaySceneTest(void* ray);                                       // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                 // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53B0
-u32    StringHash(const char* s);                                     // 0x801EB704
+
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
 void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
-void fn_8007A4B4(u8* obj, u8* src);                                            // 0x8007A4B4
+
 void   fn_80087144(u8* p);                                            // 0x80087144
 void   fn_8009487C(u8* p);                                            // 0x8009487C
 void   fn_800946E0(u8* p);                                            // 0x800946E0
@@ -49,11 +49,10 @@ s32    fn_8021FAA8(u8* p);                                           // 0x8021FA
 s32    fn_8021FAFC(u8* p);                                           // 0x8021FAFC
 void   fn_8021FB28(void);                                             // 0x8021FB28
 u8*    fn_8021FFA4(u8* p, u8* seq, s32 idx, void* cbA, void* cbB, f32 f);  // 0x8021FFA4
-void   KPADSetPosParam(s32 a, f32 b, f32 c);                              // 0x8027D270
 
 extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)
 extern void* gLab;
-extern const char* lbl_805F8958;
+
 extern f32 lbl_80347010[];               // table indexed by RaySceneTest
 extern f32 lbl_80347230[];
 extern f32 lbl_80347240[];
@@ -159,29 +158,6 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     *(f32*)(self + 0xC) = *(f32*)(self + 0xC) * (1.0f / (f32)fn_8021F7C0(*(u8**)(self + 0x14)));
     memset(self + 0x1028, 0xFF, 0x200);
     return self;
-}
-
-// 0x8007B20C
-// Looks the object named by lbl_805F8958 up in the zone lists, registers it via fn_8007A4B4 and
-// flags the brain as active.
-void Welding_FindGun(u8* self) {
-    u32 hash = StringHash(lbl_805F8958);
-    KPADSetPosParam(0, 0.0f, 0.45f);
-    s32 found = 0;
-    for (s32 z = 0; z < *(s32*)(*(u8**)gWorldState + 0x4) + 1; z++) {
-        for (s32 j = 0; j < *(s32*)(ZoneRes(z) + 0x98); j++) {
-            u8* obj = ((u8**)*(u8**)(ZoneRes(z) + 0x12C))[j];
-            if (hash == *(u32*)(obj + 0x2C)) {
-                fn_8007A4B4(self + 0x264, obj);  // lwzx r4: r4 is the matched object at the bl
-                found = 1;
-                break;
-            }
-        }
-        if (found) break;
-    }
-    *(s32*)(self + 0x338) = 1;
-    *(u32*)(self + 0x15C) |= 0x200000;
-    PtrListAddUnique(fn_801B3308(), self + 0x2A0);
 }
 
 // 0x8007DDEC

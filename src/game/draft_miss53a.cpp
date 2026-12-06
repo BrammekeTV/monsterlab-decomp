@@ -6,13 +6,11 @@ struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in scrip
 extern ScriptFunc gScriptFuncs[];
 extern u8 gWorldState[];          // first word is a pointer to the world object (zone table at +0x1A4)
 extern "C++" s32 gZoneResourceSize;
-extern u8 lbl_805FB140[];         // first word is a pointer to the global block (+0x758, +0x75C, +0x8C, ...)
-extern u8 lbl_8040D500[];         // record used by the transform helpers
 
 extern "C" {
 void* ObjAlloc(u32 size);
 BOOL ZoneIsLoaded(void* world, s32 zone);
-s32 RaySceneTest(void* ray);
+
 void fn_801EBA20(void* list, void* item);
 s32 fn_8018BDE0(u8* p, s32 key);
 u8* fn_8018A3EC(u8* p);
@@ -21,15 +19,14 @@ s32 fn_801B5BD8(u8* self, s32 a, s32 b, u8* c);
 void fn_801B468C(u8* self, s32 arg1);
 void fn_80122A10(u8* p, u32 handle);
 void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
-s32 WeldingGun_WeldPlates(u8* a, u8** list, s32 n, u8* b);
+
 s32 fn_8007919C(void);
 s32 RobotEvolutionExperiment_RegisterScripts(void);
 
 extern u8* lbl_803C4000[16];      // per-slot record pointers
 extern s32 lbl_803C4040[16];      // per-slot "in use" flags
 extern s32 lbl_803C4E28[];        // per-slot flags set by fn_8003DB60
-extern f32 lbl_803474D8[];        // per-index float table (ray hit)
-extern f32 lbl_803474E8[];        // per-index float table (ray hit)
+
 }
 
 extern "C" {
@@ -146,21 +143,6 @@ s32 fn_8006FBB8(void) {
     return RobotEvolutionExperiment_RegisterScripts();
 }
 
-// arg0 is never read by the asm; kept to match the prototype in small_8007b.cpp.
-// 0x80079CBC
-void Welding_UpdateGunWeld(u8* arg0) {
-    u8* blk = *(u8**)lbl_805FB140;
-    s32 n = *(s32*)(blk + 0x8C);
-    u8* sp[24];   // original frame holds about 21 words; n is small in practice
-    u8** table = (u8**)(blk + 0x90);
-    sp[0] = blk + 0x1D0;
-    sp[n + 1] = blk + 0x210;
-    for (s32 k = 0; k < n; k++) {
-        sp[k + 1] = table[k];
-    }
-    WeldingGun_WeldPlates(*(u8**)(blk + 0x75C), sp, n + 2, *(u8**)(blk + 0x758));
-}
-
 // 0x8007A598
 void fn_8007A598(u8* arg0) {
     *(f32*)(arg0 + 0x1C) = 80.0f;
@@ -179,27 +161,6 @@ void fn_8007A598(u8* arg0) {
     *(f32*)(arg0 + 0x24) = (f32)*(u16*)(tex + 0x6) / h;
 }
 
-// fn_8015EC9C is a bare blr (returns its first argument, the record table), so the record
-// is taken directly. The float arguments of the original are never read.
-// 0x8007C3B0
-void WeldLightingStop(u8* arg0) {
-    u8* rec = lbl_8040D500;
-    *(f32*)(rec + 0x60) = *(f32*)(arg0 + 0x358);
-    *(f32*)(rec + 0x64) = *(f32*)(arg0 + 0x35C);
-    *(f32*)(rec + 0x68) = *(f32*)(arg0 + 0x360);
-    *(f32*)(rec + 0x6C) = *(f32*)(arg0 + 0x364);
-    *(f32*)(rec + 0x70) = *(f32*)(arg0 + 0x368);
-    *(f32*)(rec + 0x74) = *(f32*)(arg0 + 0x36C);
-    *(f32*)(rec + 0x78) = *(f32*)(arg0 + 0x370);
-    *(f32*)(rec + 0x7C) = *(f32*)(arg0 + 0x374);
-    *(f32*)(rec + 0x80) = *(f32*)(arg0 + 0x378);
-    *(f32*)(rec + 0x84) = *(f32*)(arg0 + 0x37C);
-    *(f32*)(rec + 0x88) = *(f32*)(arg0 + 0x380);
-    *(f32*)(rec + 0x8C) = *(f32*)(arg0 + 0x384);
-    *(f32*)(rec + 0x24) = *(f32*)(arg0 + 0x388);
-    *(f32*)(rec + 0x1C) = *(f32*)(arg0 + 0x38C);
-}
-
 // 0x8007CFAC
 f32 fn_8007CFAC(u8* arg0) {
     return (f32)*(s32*)(arg0 + 0x10);
@@ -208,19 +169,6 @@ f32 fn_8007CFAC(u8* arg0) {
 // 0x8007CFD8
 f32 fn_8007CFD8(u8* arg0) {
     return (f32)*(s32*)(arg0 + 0xC);
-}
-
-// 0x8007D24C
-void WeldingMeter_Reset(u8* arg0) {
-    *(s32*)(arg0 + 0x4) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = 0;
-    *(s32*)(arg0 + 0x10) = 0;
-    *(s32*)(arg0 + 0x20) = 0;
-    *(f32*)(arg0 + 0x14) = 50.0f;
-    s32 idx = RaySceneTest(arg0);
-    *(f32*)(arg0 + 0x18) = lbl_803474D8[idx];
-    *(f32*)(arg0 + 0x1C) = lbl_803474E8[idx];
 }
 
 // 0x80083C80

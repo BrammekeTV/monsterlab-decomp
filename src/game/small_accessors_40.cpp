@@ -9,13 +9,9 @@ extern "C" s32  PartGetCurrentHealth(u8*);
 extern "C" s32  PartGetMaxHealth(u8*);
 extern "C" void UIText_SetString_TextID(u32, u32);
 extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
-extern "C" void WeldingGun_DecreaseHeat(u8*);
-extern "C" void WeldingGun_UpdateShake(u8*);
-extern "C" void WeldingGun_ResetShakeCount(u8*);
-extern "C" void WeldingGun_ResetOverheat(u8*);
-extern "C" void WeldLightingSetWeldPreset(u8*);
+
 extern "C" void WeldLightingSetBrokenGunPreset(u8*);
-extern "C" void WeldLightingStop(u8*);
+
 extern u8* lbl_805FAF78;
 
 extern u8 lbl_805FAF98;
@@ -228,30 +224,8 @@ extern "C" void RayQuerySetStart(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x44) = *(f32*)(a4 + 8);
 }
 
-// Welding.
-// 0x80077BC0
-extern "C" void WeldingGunHeatDecrease(u8* a3) { WeldingGun_DecreaseHeat(*(u8**)(a3 + 0x10)); }
-
-// 0x80077C48
-extern "C" s32 WeldingOverDangerZone(void) { return 0; }
-
-// 0x80077CC8
-extern "C" void WeldingUpdateShake(u8* a3) { WeldingGun_UpdateShake(*(u8**)(a3 + 0x10)); }
-
-// 0x80077CD0
-extern "C" void WeldingResetShakeCount(u8* a3) { WeldingGun_ResetShakeCount(*(u8**)(a3 + 0x10)); }
-
-// 0x80077CDC
-extern "C" void WeldingResetOverheatCounter(u8* a3) { WeldingGun_ResetOverheat(*(u8**)(a3 + 0x10)); }
-
-// 0x80077CE4
-extern "C" void StartWeldLightingEffect(u8* a3) { WeldLightingSetWeldPreset(*(u8**)(a3 + 0x10)); }
-
 // 0x80077CEC
 extern "C" void StartBrokenGunLightingEffect(u8* a3) { WeldLightingSetBrokenGunPreset(*(u8**)(a3 + 0x10)); }
-
-// 0x80077CF4
-extern "C" void StopWeldLightingEffect(u8* a3) { WeldLightingStop(*(u8**)(a3 + 0x10)); }
 
 // Path.
 // 0x800D56E0

@@ -10,10 +10,10 @@ s32   RaySceneTest(void* ray);                                        // 0x80070
 u32   StringHash(const char* s);                                      // 0x801EB704
 struct Locator;
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
-void* fn_80070400(u8* obj);                                           // 0x80070400
+
 void  fn_80070FAC(u8* p, f32 v);                                      // 0x80070FAC
 void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006FB68
-s32   WeldingPlate_ClassifyTexture(u8* p);                                             // 0x80079440 (returns a count; old decls take 3 extra floats)
+
 void  BrainChunk_Park(u8* obj, u8* owner);                                // 0x80081CB0 (second arg is stored at +0x2C0, a pointer slot)
 
 u8*   fn_801B3308(void);                                              // 0x801B3308
@@ -24,7 +24,6 @@ void* fn_801D40E0(s32 n);                                             // 0x801D4
 void* fn_80209814(void* v);                                           // 0x80209814
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                     // 0x8020B1C8
 f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
-s32   rand(void);                                                     // 0x80337150
 
 extern u8 gWorldState[];                  // 0x803E6D00
 
@@ -32,10 +31,7 @@ extern s32 lbl_803467AC[];                // 0x803467AC
 extern s32 lbl_803467B8[];                // 0x803467B8
 extern f32 lbl_803467A0[];                // 0x803467A0
 extern f32 lbl_803467C4[];                // 0x803467C4
-extern s32 lbl_803474F8[];                // 0x803474F8
-extern s32 lbl_80347504[];                // 0x80347504
-extern s32 lbl_80347510[];                // 0x80347510
-extern s32 lbl_8034751C[];                // 0x8034751C
+
 extern u8 lbl_80347D78[];                 // 0x80347D78 (locator name template)
 extern f32 lbl_80346570[];                // 0x80346570
 extern f32 lbl_80346590[];                // 0x80346590
@@ -43,15 +39,12 @@ extern s32 lbl_803465D0[];                // 0x803465D0
 extern f32 lbl_803465B0[];                // 0x803465B0
 extern f32 lbl_80346620[];                // 0x80346620
 extern f32 lbl_80346630[];                // 0x80346630
-extern s32 lbl_805FB124;                  // 0x805FB124 (difficulty index)
 
 extern void* lbl_805FBBAC;                // 0x805FBBAC (voice SFX handle)
 
 }
 
 extern "C++" s32 gZoneResourceSize;       // 0x805FB94C
-
-typedef u8*  (*GetSubFn)(u8* self);
 
 typedef void (*SetFlagFn)(u8* self, s32 v);
 
@@ -95,31 +88,6 @@ static inline f32 AngleScaled(f32 vx, f32 vy, f32 wx, f32 wy) {
     return angle;
 }
 
-// Sets (on) or clears bit 1 of the node flags (+0x20) and of the sub-object flags (+8) for a chunk.
-static inline void SetChunkBit(u8* o, bool on) {
-    if (o) {
-        if ((*(GetSubFn*)(*(u8**)o + 0xC))(o) != NULL) {
-            u8* sub = (*(GetSubFn*)(*(u8**)o + 0xC))(o);
-            if (on) *(u32*)(sub + 0x8) |= 2;
-            else *(u32*)(sub + 0x8) &= ~2u;
-        }
-        u8* node = *(u8**)(o + 0x4);
-        if (on) *(u32*)(node + 0x20) |= 2;
-        else *(u32*)(node + 0x20) &= ~2u;
-    }
-}
-
-static inline void SetChunkBitNoNull(u8* o, bool on) {
-    if ((*(GetSubFn*)(*(u8**)o + 0xC))(o) != NULL) {
-        u8* sub = (*(GetSubFn*)(*(u8**)o + 0xC))(o);
-        if (on) *(u32*)(sub + 0x8) |= 2;
-        else *(u32*)(sub + 0x8) &= ~2u;
-    }
-    u8* node = *(u8**)(o + 0x4);
-    if (on) *(u32*)(node + 0x20) |= 2;
-    else *(u32*)(node + 0x20) &= ~2u;
-}
-
 extern "C" {
 
 // 0x800612B8
@@ -157,103 +125,6 @@ s32 AiCharacterWithinAngleOfNav(u8* obj, f32 farg0) {
         return angle < (0.017453292f * farg0);
     }
     return 0;
-}
-
-// 0x800782AC
-// Picks, per row (3 rows of 20 candidates at +0xFD4, stride 0x50, modulus at +0x1110+4*row), random
-// distinct-neighbour entries, then interleaves the rows randomly into out1 (value) / out2 (row index).
-void Welding_PickRandomPlates(u8* self, s32* out1, s32* out2) {
-    s32 rows[3][20];
-    s32 cnt[3];
-    s32 a0[4] = { lbl_803474F8[0], lbl_80347504[0], lbl_80347510[0], lbl_8034751C[0] };
-    s32 a1[4] = { lbl_803474F8[1], lbl_80347504[1], lbl_80347510[1], lbl_8034751C[1] };
-    s32 a2[4] = { lbl_803474F8[2], lbl_80347504[2], lbl_80347510[2], lbl_8034751C[2] };
-    cnt[0] = a0[lbl_805FB124];
-    cnt[1] = a1[lbl_805FB124];
-    cnt[2] = a2[lbl_805FB124];
-
-    for (s32 i = 0; i < 3; i++) {
-        s32 n = cnt[i];
-        s32* row = rows[i];
-        for (s32 j = 0; j < n; j++) {
-            s32 ok;
-            do {
-                s32 mod = *(s32*)(self + 0x1110 + i * 4);
-                s32 r = rand() % mod;
-                row[j] = *(s32*)(self + i * 0x50 + r * 4 + 0xFD4);
-                s32 lo = (j - 3) & ~((j - 3) >> 31);
-                s32 hi = j + 3;
-                ok = 1;
-                if (hi > n) hi = n;
-                for (s32 k = lo; k < hi; k++) {
-                    if (k != j && row[j] == row[k]) {
-                        ok = 0;
-                        break;
-                    }
-                }
-            } while (ok == 0);
-        }
-    }
-
-    s32 left = *(s32*)(self + 0x8C);
-    while (left > 0) {
-        s32 r;
-        s32 v;
-        do {
-            r = rand() % 3;
-            v = cnt[r];
-        } while (v == 0);
-        cnt[r] = v - 1;
-        left--;
-        *out1 = rows[r][v - 1];
-        out1++;
-        *out2 = r;
-        out2++;
-    }
-}
-
-// 0x8007C5FC
-// Initializes a pair record: owner objects (a2 at +0, a1 at +4), mode a3 (+8) and two 3-float vectors
-// (+0xC, +0x18); builds the sub-object at +0x24 and flips the visibility bit 2 on the pair
-// depending on whether a2 is NULL. Returns the result of WeldingPlate_ClassifyTexture on the new sub-object.
-s32 WeldingPlate_Init(u8* self, u8* a1, u8* a2, s32 a3, f32* v1, f32* v2) {
-    *(s32*)(self + 0x8) = a3;
-    *(u8**)(self + 0x4) = a1;
-    *(u8**)(self + 0x0) = a2;
-    *(f32*)(self + 0xC) = v1[0];
-    *(f32*)(self + 0x10) = v1[1];
-    *(f32*)(self + 0x14) = v1[2];
-    *(f32*)(self + 0x18) = v2[0];
-    *(f32*)(self + 0x1C) = v2[1];
-    *(f32*)(self + 0x20) = v2[2];
-    s32 mode = (a2 == NULL) ? 1 : 0;
-    u8* sub = (u8*)fn_80070400(*(u8**)(self + 0x4));
-    *(u8**)(self + 0x24) = sub;
-    s32 ret = WeldingPlate_ClassifyTexture(sub + 4);
-    switch (mode) {
-    case 0: {
-        u8* first = *(u8**)(self + 0x0);
-        SetChunkBit(first, true);
-        u8* second = *(u8**)(self + 0x4);
-        SetChunkBitNoNull(second, false);
-        break;
-    }
-    case 1: {
-        u8* first = *(u8**)(self + 0x0);
-        SetChunkBit(first, false);
-        u8* second = *(u8**)(self + 0x4);
-        SetChunkBitNoNull(second, true);
-        break;
-    }
-    case 2: {
-        u8* first = *(u8**)(self + 0x0);
-        SetChunkBit(first, false);
-        u8* second = *(u8**)(self + 0x4);
-        SetChunkBitNoNull(second, false);
-        break;
-    }
-    }
-    return ret;
 }
 
 // 0x8007D860
