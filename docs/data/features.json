@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "21:17",
+   "text": "Code tidy-up: about 240 named UI functions now live in one file per UI class (#460). 67 more functions decompiled: script flags, the catch minigame, conversations, paths, welding and book layouts; 7646 functions hand-written (#457)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "21:14",
    "text": "The playthrough gets a battle driver that reads each round and picks the counter: it beats Eric VonCreepy's patrol and the next one, and the run is re-recorded through Pumpkin Panic and the castle to the Troublescope (#459)"
   },
