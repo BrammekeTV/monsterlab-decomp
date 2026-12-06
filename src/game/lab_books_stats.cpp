@@ -9,17 +9,17 @@ extern "C" {
 extern "C" {
 extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
 
-s32  fn_8011D71C(u8* p);                  // 0x8011D71C
+s32  fn_8011D71C(void);                  // 0x8011D71C
 s32  fn_8011D728(u8* p);                  // 0x8011D728
 const char* fn_8011D79C(void);                  // 0x8011D79C
 s32  fn_8011D894(u8* p);                  // 0x8011D894
 s32  fn_8011D930(u8* p);                  // 0x8011D930
-s32  fn_8011D97C(u8* p);                  // 0x8011D97C
-s32  fn_8011D988(u8* p);                  // 0x8011D988
-s32  fn_8011D994(u8* p);                  // 0x8011D994
+s32  fn_8011D97C(void);                  // 0x8011D97C
+s32  fn_8011D988(void);                  // 0x8011D988
+s32  fn_8011D994(void);                  // 0x8011D994
 s32  fn_8011D9A0(u8* p);                  // 0x8011D9A0
-s32  fn_8011D9A8(u8* p);                  // 0x8011D9A8
-s32  fn_8011D9B4(u8* p);                  // 0x8011D9B4
+s32  fn_8011D9A8(void);                  // 0x8011D9A8
+s32  fn_8011D9B4(void);                  // 0x8011D9B4
 void fn_8011D9C0(u8* p);                  // 0x8011D9C0
 void fn_8011DF20(u8* p);                  // 0x8011DF20
 void fn_8011E440(u8* p);                  // 0x8011E440
@@ -76,7 +76,7 @@ ScriptValue Statistics_GetPlayerRank(void) {
 BOOL Statistics_GetPlayerMSP(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D71C(s);
+    return fn_8011D71C();
 }
 
 // 0x80113B6C
@@ -104,21 +104,21 @@ BOOL Statistics_GetMonsterMadness(void) {
 BOOL Statistics_GetMonstersBuilt(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D97C(s);
+    return fn_8011D97C();
 }
 
 // 0x80113D5C
 BOOL Statistics_GetBattlesWon(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D988(s);
+    return fn_8011D988();
 }
 
 // 0x80113DD8
 BOOL Statistics_GetBattlesLost(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D994(s);
+    return fn_8011D994();
 }
 
 // 0x80113E54
@@ -132,14 +132,14 @@ BOOL Statistics_GetMonstersGoneMad(void) {
 BOOL Statistics_GetExperimentSuccess(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D9A8(s);
+    return fn_8011D9A8();
 }
 
 // 0x80113F4C
 BOOL Statistics_GetExperimentFailure(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D9B4(s);
+    return fn_8011D9B4();
 }
 
 // 0x80113FC8

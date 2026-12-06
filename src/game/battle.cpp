@@ -3640,3 +3640,9 @@ void fn_802209F4(u8* data, s32 len) {
 extern "C" void fn_80220A0C(s32 a3) {
     *(u8*)lbl_805FBBD8 = (u8)a3;
 }
+
+// 0x8003F8D4
+extern "C" s32 fn_8003F8D4(void) { return lbl_805FB030[0]; }
+
+// 0x80220A14
+extern "C" u8 fn_80220A14(void) { return lbl_805FBBD8[0]; }

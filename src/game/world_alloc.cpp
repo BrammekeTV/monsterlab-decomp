@@ -267,3 +267,6 @@ extern "C" BOOL WorldLoadLevelZones(s32 level) {
     }
     return TRUE;
 }
+
+// 0x801F06FC
+extern "C" u8* fn_801F06FC(void) { return sWorldParams; }
