@@ -30,7 +30,7 @@ void  fn_80029F30(u8* p, void* vec);                            // 0x80029F30
 u8*   fn_800216B8(u8* p, s32 del);                              // 0x800216B8 (deleting dtor)
 void  fn_802E93CC(void);                                        // 0x802E93CC
 u8*   fn_8010B5A0(u8* p, u8* src);                                // 0x8010B5A0
-void  fn_8011B060(u8* a, u8* b);                                // 0x8011B060
+void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
@@ -270,8 +270,8 @@ s32 fn_800CD59C(u8* arg0) {
 
 // 0x8011A9E0
 // Resets the list header, copies the record count from the save block (+0x10EC), and for each
-// record calls fn_8011B060 with the block entry at +0xA58 and the record slot; then clears flags.
-void fn_8011A9E0(u8* arg0, s32 arg_sp0) {
+// record calls PartsBook_FillRecord with the block entry at +0xA58 and the record slot; then clears flags.
+void PartsBook_Open(u8* arg0, s32 arg_sp0) {
     *(s32*)(arg0 + 0x4) = 5;
     *(s32*)(arg0 + 0x2CB0) = 5;
     *(s32*)(arg0 + 0x2CAC) = 3;
@@ -285,7 +285,7 @@ void fn_8011A9E0(u8* arg0, s32 arg_sp0) {
     *(s32*)(arg0 + 0x2DE0) = 0;
     while (i < *(s32*)(arg0 + 0x25A4)) {
         u8* blk = *(u8**)(*(u8**)lbl_805FBBE0 + off + 0xA58);
-        fn_8011B060(blk, dst);
+        PartsBook_FillRecord(blk, dst);
         *(s32*)(rec + 0x70) = i;
         off += 4;
         dst += 0x60;

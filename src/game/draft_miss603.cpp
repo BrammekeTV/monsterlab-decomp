@@ -318,7 +318,7 @@ void fn_800DF630(u8* arg0, u8* arg1, u8* quat) {
 
 // 0x8011AAC0
 // Releases the texture and handle references held by each 0x60-byte record (count at +0x25A4).
-void fn_8011AAC0(u8* arg0) {
+void PartsBook_Close(u8* arg0) {
     s32 i;
     u8* rec = arg0;
     lbl_805FB298 = NULL;

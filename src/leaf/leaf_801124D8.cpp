@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_8011A03C(s32);
+extern "C" void IngredientSelection_SetStoredText(s32);
 
 // 0x801124D8
 void SetStoredTextForIngredientSelection(u32 a3) {
-    fn_8011A03C((s32)((u32)(uintptr_t)(a3)));
+    IngredientSelection_SetStoredText((s32)((u32)(uintptr_t)(a3)));
 }

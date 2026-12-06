@@ -47,7 +47,7 @@ extern "C" {
 
 // 0x8011CB0C
 // Walks the entry table (stride 0x1C, count at +0x12F0): releases the texture at +0x30 and the handle at +0x34.
-void fn_8011CB0C(u8* arg0) {
+void BadgesBook_Close(u8* arg0) {
     s32 i;
     u8* e = arg0;
 
@@ -176,7 +176,7 @@ void fn_800D90D4(u8* arg0, f32 dt) {
 // 0x8011A474
 // Deleting destructor: sets the vtable to lbl_8036D158, calls virtual slot +0x8 (arg 1) on each of the four children at +0x8..+0x14 and clears them,
 // base-destroys with fn_8010FD2C, frees if del > 0. Returns p. (Slots are 4-byte in the original layout.)
-u8* fn_8011A474(u8* arg0, s32 del) {
+u8* LabBookSetA_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x0) = lbl_8036D158;
         for (s32 i = 0; i < 4; i++) {
@@ -195,8 +195,8 @@ u8* fn_8011A474(u8* arg0, s32 del) {
 }
 
 // 0x8011D280
-// Same as fn_8011A474 with the vtable lbl_8036D258.
-u8* fn_8011D280(u8* arg0, s32 del) {
+// Same as LabBookSetA_Delete with the vtable lbl_8036D258.
+u8* LabBookSetB_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x0) = lbl_8036D258;
         for (s32 i = 0; i < 4; i++) {

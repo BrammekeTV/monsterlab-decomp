@@ -52,7 +52,7 @@ static const char* TextLookupById(s32 id) {
     return lbl_805F8200;
 }
 
-// List record lookup shared by fn_8011EFFC, fn_8011F080 and fn_8011F104. NULL when index >= count (+0x2C).
+// List record lookup shared by QuestLogBook_IsComplete, QuestLogBook_HasCounter and QuestLogBook_GetCounter. NULL when index >= count (+0x2C).
 static u8* GetListRecord(u8* arg0, s32 arg1) {
     if (arg1 >= *(s32*)(arg0 + 0x2C)) return NULL;
     u8* save = *(u8**)lbl_805FBBE0;
@@ -171,7 +171,7 @@ void fn_8011E9B8(u8* arg0) {
 }
 
 // 0x8011EA20
-u8* fn_8011EA20(u8* arg0) {
+u8* QuestLogBook_Init(u8* arg0) {
     fn_80116BE8(arg0);
     *(u8*)(arg0 + 0x2B) = 0;
     *(u8**)(arg0 + 0x0) = lbl_8036D314;
@@ -198,21 +198,21 @@ s32 fn_8011EFB8(u8* arg0) {
 }
 
 // 0x8011EFFC
-s32 fn_8011EFFC(u8* arg0, s32 arg1) {
+s32 QuestLogBook_IsComplete(u8* arg0, s32 arg1) {
     u8* rec = GetListRecord(arg0, arg1);
     if (rec != NULL && *(s32*)(rec + 0x8) == 2) return 1;
     return 0;
 }
 
 // 0x8011F080
-s32 fn_8011F080(u8* arg0, s32 arg1) {
+s32 QuestLogBook_HasCounter(u8* arg0, s32 arg1) {
     u8* rec = GetListRecord(arg0, arg1);
     if (rec != NULL && *(s32*)(rec + 0x10) > 0) return 1;
     return 0;
 }
 
 // 0x8011F104
-char* fn_8011F104(u8* arg0, s32 arg1) {
+char* QuestLogBook_GetCounter(u8* arg0, s32 arg1) {
     u8* rec = GetListRecord(arg0, arg1);
     if (rec == NULL) return NULL;
     s32 total = *(s32*)(rec + 0x10);

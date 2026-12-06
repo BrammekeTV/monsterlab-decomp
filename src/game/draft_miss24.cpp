@@ -23,9 +23,9 @@ void    fn_8020B078(f32 v);
 void    fn_8020B160(f32 v);                              // 0x8020B160 (asm reads f1 only)
 u32     fn_801EC880(u8* p, u32 hash);
 void    fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);
-void*   fn_8011AEE8(u8* out, s32 idx, u8* end);
-u8* fn_8011A3BC(u8* arg0);
-u8* fn_8011D1C0(u8* arg0);
+void*   PartTextGetString(u8* out, s32 idx, u8* end);
+u8* LabBookSetA_Init(u8* arg0);
+u8* LabBookSetB_Init(u8* arg0);
 void    fn_801DFEA8(u8* p, s32 a, s32 b);                // 0x801DFEA8 (script FSM set bit)
 void    fn_801DFF74(u8* p, u32 idx, f32 v);              // 0x801DFF74 (asm: idx < 0x20, stores f1)
 void    fn_801DFFCC(u8* p, s32 a, s32 b);                // 0x801DFFCC (script FSM add int)
@@ -33,7 +33,7 @@ void    CharacterExplode(u8* obj);
 void*   fn_80069090(u8* obj);
 void    fn_80074D60(s32 a);
 void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: lbl_803C4298, 0x43, 0)
-s32     fn_80119B90(void);                               // 0x80119B90 (return type guessed from tail call)
+s32     IngredientSelection_IsFinished(void);                               // 0x80119B90 (return type guessed from tail call)
 
 extern u8*        lbl_805FAF78;
 extern u8*        lbl_805FB170;
@@ -123,7 +123,7 @@ ScriptValue GetBatteryString(void) {
             PartDbGetDef(&def, gGameDb, *(s32*)slot);
             copy = def;
             // r5 is left over from the part-def copy in the original; the callee ignores it for this call.
-            void* ret = fn_8011AEE8((u8*)&copy, PartGetTier((const PartInstance*)slot), (u8*)&copy + 0x4C);
+            void* ret = PartTextGetString((u8*)&copy, PartGetTier((const PartInstance*)slot), (u8*)&copy + 0x4C);
             SysSprintf((char*)(mgr + 0xAF8), fmt, ret);
             return (ScriptValue)(intptr_t)(mgr + 0xAF8);
         }
@@ -288,12 +288,12 @@ void InitLabBooks(void) {
             *(u8**)(t + 0x8) = NULL;
             u8* a = (u8*)fn_801D40E0(0x1C);
             if (a != NULL) {
-                a = (u8*)fn_8011A3BC(a);
+                a = (u8*)LabBookSetA_Init(a);
             }
             *(u8**)(t + 0x4) = a;
             u8* b = (u8*)fn_801D40E0(0x20);
             if (b != NULL) {
-                b = (u8*)fn_8011D1C0(b);
+                b = (u8*)LabBookSetB_Init(b);
             }
             *(u8**)(t + 0x8) = b;
         }
@@ -341,7 +341,7 @@ void FSM_AddToInt(ScriptCtx* a0, u32 a1, s32 a2) {
 
 // 0x801124B0
 s32 IngredientsSelectionFinished(void) {
-    return fn_80119B90();
+    return IngredientSelection_IsFinished();
 }
 
 }  // extern "C"

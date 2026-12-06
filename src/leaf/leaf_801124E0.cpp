@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" u32 fn_8011A034(void);
+extern "C" u32 IngredientSelection_IsErrorTransition(void);
 
 // 0x801124E0
 s32 IngredientSelectionIsErrorTransition(void) {
-    return (s32)(fn_8011A034());
+    return (s32)(IngredientSelection_IsErrorTransition());
 }

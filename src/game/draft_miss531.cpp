@@ -126,7 +126,7 @@ void fn_800BDC14(u8* arg0, f32 dt) {
 
 // 0x8011EA6C
 // Deleting destructor: releases the sub-object via fn_80116C04, frees arg0 if del > 0. Returns arg0.
-u8* fn_8011EA6C(u8* arg0, s32 arg1) {
+u8* QuestLogBook_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         fn_80116C04(arg0, 0);
         if (arg1 > 0) {
@@ -138,7 +138,7 @@ u8* fn_8011EA6C(u8* arg0, s32 arg1) {
 
 // 0x8011EC6C
 // Drops one reference on the texture at +0x30 (releasing it at zero) and clears the pointer.
-void fn_8011EC6C(u8* arg0) {
+void QuestLogBook_Close(u8* arg0) {
     u8* tex = *(u8**)(arg0 + 0x30);
     if (tex != NULL) {
         s32 refs = *(s32*)(tex + 0x24) - 1;

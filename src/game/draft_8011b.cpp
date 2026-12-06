@@ -14,8 +14,8 @@ extern u8  lbl_805FBBE0[];                // 0x805FBBE0 (save block pointer)
 void fn_80118ED4(u8* p, s32 val);         // 0x80118ED4
 void fn_8011BAB8(u8* p, s32 a);           // 0x8011BAB8
 void fn_801208F8(u8* obj, s32 hash);      // 0x801208F8
-s32  fn_80119FF4(void);                   // 0x80119FF4 (selected entry index)
-void fn_80119AE0(void);                   // 0x80119AE0 (tail calls fn_8011A04C)
+s32  IngredientSelection_GetRecipe(void);                   // 0x80119FF4 (selected entry index)
+void IngredientSelection_ClearPicks(void);                   // 0x80119AE0 (tail calls fn_8011A04C)
 s32  fn_8011BB20(u8* p);                  // 0x8011BB20 (reads +0x2CAC)
 s32  fn_8012096C(u8* p);                  // 0x8012096C (reads +0x1A650)
 s32  fn_801206A0(u8* p, s32 a);           // 0x801206A0
@@ -126,7 +126,7 @@ void LabBooks_UpdateLabBooks(void) {
 // Recipe validity check for the selected entry on the recipes page.
 s32 HasValidRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
-    if (recipes != 0) return fn_801206A0(recipes, fn_80119FF4());
+    if (recipes != 0) return fn_801206A0(recipes, IngredientSelection_GetRecipe());
     return 0;
 }
 
@@ -134,8 +134,8 @@ s32 HasValidRecipe(void) {
 // Selects the highlighted recipe and resets the list entry records.
 void SelectRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
-    if (recipes != 0) fn_801207DC(recipes, fn_80119FF4());
-    fn_80119AE0();
+    if (recipes != 0) fn_801207DC(recipes, IngredientSelection_GetRecipe());
+    IngredientSelection_ClearPicks();
 }
 
 // 0x80111B98

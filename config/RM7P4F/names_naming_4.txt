@@ -1,0 +1,90 @@
+# naming_4: names from reading the code/asm (old new  # evidence)
+fn_80118068 IngredientsBook_Update  # vtable lbl_8036D0C8+0x14: releases finished icon loads, swaps in the first live one, tracks the last live index
+fn_80118858 IngredientRecordLoadIcon  # icon texture under "ui/msa_ingredients/" for a (kind, index) record; placeholder fallback
+fn_801189C4 IngredientLoadInventoryIcon  # "%sinventory_icon_%03d" for key ingredient idx (db+0x4F00), placeholder fallback
+fn_80118B1C SecondaryIngredientLoadInventoryIcon  # "%sinventory_icon_sec_%03d" for secondary ingredient idx (db+0x5328)
+fn_80118C24 IngredientsBook_GetSelectedCount  # UpdateSelectedIngredients: entry [selected index +0x2C] of the count table at +0xD5C
+fn_80118C54 IngredientsBook_HasValidIngredient  # HasValidKeyIngredient (mode 0) / HasValidSecondaryIngredient (mode 1): an owned ingredient fits recipe idx
+fn_80118E88 IngredientsBook_SelectIngredient  # SelectKeyIngredient / SelectSecondaryIngredient: stores index and count, loads the recipe row into +0x20
+fn_801195F0 IngredientsBook_ReadSliderLayout  # Slider_SetTopAndBottom: SliderReadTopAndBottom on the slider at +0x14AC
+fn_801196F4 IngredientSelection_Init  # ctor of the third lab-book child (vtable lbl_8036D118), the page StartIngredientsSelection opens
+fn_80119730 IngredientSelection_Delete  # vtable lbl_8036D118+8: deleting dtor
+fn_80119798 IngredientSelection_Start  # StartIngredientsSelection: records the recipe in lbl_805F8F20, resets both picks, refreshes
+fn_80119810 IngredientSelection_SetKeyIngredient  # UpdateSelectedIngredients: stores the pick in the key record lbl_803E6B28, notifies the lab
+fn_80119858 IngredientSelection_SetSecondaryIngredient  # UpdateSelectedIngredients: same for the secondary record lbl_803E6B34
+fn_801198A0 IngredientSelection_SetFromRecipe  # UpdateSelectedRecipe: picks the owned key and secondary ingredient that make part / tier
+fn_80119AE0 IngredientSelection_ClearPicks  # SelectRecipe: both pick indices to -1, refresh
+fn_80119B00 IngredientSelection_IsValid  # SelectedIngredientsValid: both records hold a pick
+fn_80119B38 IngredientSelection_MadnessTooHigh  # SelectedIngredientsMadnessTooHigh: EntryAllowedAtRank rejects the result
+fn_80119B78 IngredientSelection_IsActive  # DoingIngredientsSelection: lbl_805F8F20 != -1
+fn_80119B90 IngredientSelection_IsFinished  # IngredientsSelectionFinished: flag byte lbl_805FB290 != 1
+fn_80119BA8 IngredientSelection_Cancel  # CancelIngredientSelection: clears the recipe and both picks, notifies the lab
+fn_80119BFC IngredientSelection_Confirm  # ConfirmIngredientSelection: takes one of each picked ingredient from the save inventory
+fn_80119C58 IngredientSelection_End  # EndIngredientsSelection: lbl_805F8F20 = -1, flag byte 0
+fn_80119FF4 IngredientSelection_GetRecipe  # Has*/Select* callers: the recipe index lbl_805F8F20
+fn_80119FFC IngredientSelection_GetKeyIngredient  # GetSelectedKeyIngredient
+fn_8011A004 IngredientSelection_GetSecondaryIngredient  # GetSelectedSecondaryIngredient
+fn_8011A00C IngredientSelection_GetPart  # GetSelectedPartForIngredients
+fn_8011A014 IngredientSelection_GetEnhancementDefect  # GetEnhancementDefectForIngredients
+fn_8011A01C IngredientSelection_SetErrorTransition  # IngredientSelectionSetErrorTransition: byte lbl_805FB291 = 1
+fn_8011A028 IngredientSelection_ClearErrorTransition  # IngredientSelectionClearErrorTransition
+fn_8011A034 IngredientSelection_IsErrorTransition  # IngredientSelectionIsErrorTransition
+fn_8011A03C IngredientSelection_SetStoredText  # SetStoredTextForIngredientSelection
+fn_8011A044 IngredientSelection_GetStoredText  # GetStoredTextForIngredientSelection
+fn_8011A3BC LabBookSetA_Init  # InitLabBooks: ctor (vtable lbl_8036D158), creates the four pages (creatures, ingredients, selection, parts)
+fn_8011A474 LabBookSetA_Delete  # vtable lbl_8036D158+8: deletes the four pages, base dtor
+fn_8011A524 LabBookSetA_CloseCurrent  # vtable +0x10: closes the open page (index +0x18) and clears the index
+fn_8011A584 LabBookSetA_PageIndexFromHash  # vtable +0x1C: Creatures 0, Ingredients 1, 0xEBD0DA39 2, Parts 3, else -1
+fn_8011A5FC LabBookSetA_OpenPage  # vtable +0x20: closes the current page and opens the one named by hash
+fn_8011A6BC LabBookSetA_IsPageOpen  # vtable +0x24: the page named by hash is the open one
+fn_8011A704 LabBookSetA_GetPage  # vtable +0x28: the page object named by hash, NULL when unknown
+fn_8011A778 PartsBook_Init  # ctor of the fourth lab-book child (vtable lbl_8036D1BC): 100 part records of 0x60 bytes, slider at +0x2CB4
+fn_8011A978 PartsBook_Delete  # vtable lbl_8036D1BC+8: deleting dtor
+fn_8011A9E0 PartsBook_Open  # vtable +0xC: one record per part in the save (count +0x10EC) through PartsBook_FillRecord
+fn_8011AAC0 PartsBook_Close  # vtable +0x10: releases the textures and handles of every record
+fn_8011AC34 PartsBook_Update  # vtable +0x14: moves pending icon handles into the active fields once loaded
+fn_8011AE30 PartLoadIconModel  # "ui/msa_parts/<animkey>[_h]", fallback "ui/msa_parts/placeholder"
+fn_8011AEE8 PartTextGetString  # GetBatteryString / InventoryGetPartName: resolves text hash idx of a part-text record ("Not found" fallback)
+fn_8011B060 PartsBook_FillRecord  # fills a part info record from a PartInstance: icon, tier name, health/quality/madness, actions, defect/enhancement
+fn_8011BA6C PartsBook_ReadSliderLayout  # Slider_SetTopAndBottom: SliderReadTopAndBottom on the slider at +0x2CB4
+fn_8011BC40 SaveFindPartsOfDef  # InitializeOperatingTable: indices of the save's part slots whose PartDef (+0x18) equals target
+fn_8011BE4C PartsBook_CurrentHasSecondaryIngredient  # Recipes_HasSecondaryIngredient: flag +0x5C of the current record
+fn_8011BE84 PartsBook_CurrentKeyIngredientImage  # Recipes_GetKeyIngredientImage: +0x10 of the current record
+fn_8011BEB0 PartsBook_CurrentKeyIngredientName  # Recipes_GetKeyIngredientName: +0x18
+fn_8011BEDC PartsBook_CurrentSecondaryIngredientImage  # Recipes_GetSecondaryIngredientImage: +0x1C
+fn_8011BF08 PartsBook_CurrentSecondaryIngredientName  # Recipes_GetSecondaryIngredientName: +0x24
+fn_8011C460 BadgesBook_Init  # ctor of the badges page (vtable lbl_8036D230): 150 badge rows of 0x1C bytes, slider at +0x1318
+fn_8011C738 BadgesBook_Delete  # vtable lbl_8036D230+8: deleting dtor
+fn_8011C7A0 BadgesBook_Open  # vtable +0xC: one row per owned badge (name, description, category, "%sinventory_badge_%03d" icon), per-category counts
+fn_8011CB0C BadgesBook_Close  # vtable +0x10: releases each row's texture and handle
+fn_8011CBBC BadgesBook_Update  # vtable +0x14: moves loaded icon handles into the active field
+fn_8011CE04 BadgesBook_StepType  # Badges_IncType: steps the 4-way badge category at +0x12F4 with wrap
+fn_8011D028 BadgesBook_ReadSliderLayout  # Slider_SetTopAndBottom: SliderReadTopAndBottom on the slider at +0x1318
+fn_8011D1C0 LabBookSetB_Init  # InitLabBooks: ctor (vtable lbl_8036D258), creates the four pages (badges, statistics, quest log, recipes)
+fn_8011D280 LabBookSetB_Delete  # vtable lbl_8036D258+8: deletes the four pages, base dtor
+fn_8011D32C LabBookSetB_Enable  # vtable +0xC: sets the enabled byte +0x1C
+fn_8011D338 LabBookSetB_CloseCurrent  # vtable +0x10: closes the open page, clears +0x1C, index -1
+fn_8011D3A0 LabBookSetB_OpenPage  # vtable +0x20: closes the current page and opens the one named by hash
+fn_8011D490 LabBookSetB_PageIndexFromHash  # vtable +0x1C: badges 0, Statistics 1, QuestLog 2, Recipes 3, else -1
+fn_8011D508 LabBookSetB_GetPage  # vtable +0x28: the page object named by hash
+fn_8011D55C LabBookSetB_IsPageOpen  # vtable +0x24: the page named by hash is the open one
+fn_8011D5C4 StatisticsBook_Init  # ctor of the statistics page (vtable lbl_8036D29C), slider at +0x24
+fn_8011D608 StatisticsBook_Delete  # vtable lbl_8036D29C+8: deleting dtor
+fn_8011D670 StatisticsBook_Open  # vtable +0xC: display index 0, 4 displays, shown number 1
+fn_8011D69C StatisticsBook_StepDisplay  # Statistics_IncDisplay: steps the display index +0x1C with wrap 0..3
+fn_8011E9A8 StatisticsBook_ReadSliderLayout  # Slider_SetTopAndBottom: SliderReadTopAndBottom on the slider at +0x24
+fn_8011EA20 QuestLogBook_Init  # ctor of the quest log page (vtable lbl_8036D314)
+fn_8011EA6C QuestLogBook_Delete  # vtable lbl_8036D314+8: deleting dtor
+fn_8011EAC4 QuestLogBook_Open  # vtable +0xC: loads the current quest's icon ("%squest_icon_%03d") and counts the journal entries
+fn_8011EC6C QuestLogBook_Close  # vtable +0x10: releases the quest icon texture at +0x30
+fn_8011ED38 QuestLoadIcon  # "%squest_icon_%03d" texture for quest n, placeholder fallback
+fn_8011EFE0 QuestLogBook_HasSubQuest  # QuestLog_HasSubQuest: idx below the entry count +0x2C
+fn_8011EFFC QuestLogBook_IsComplete  # QuestLog_IsComplete: journal entry state (+8) == 2
+fn_8011F080 QuestLogBook_HasCounter  # QuestLog_HasCounter: entry total (+0x10) > 0
+fn_8011F104 QuestLogBook_GetCounter  # QuestLog_GetCounter: "%d/%d" of the entry's count and total
+fn_8011F1E0 QuestLogBook_GetSubQuestDescription  # QuestLog_GetSubQuestDescription: text of the journal message
+fn_8011F410 RecipesBook_Init  # ctor of the recipes page (vtable lbl_8036D348): 624 rows of 0x3C bytes, slider at +0xA658
+fn_8011F570 RecipesBook_Delete  # vtable lbl_8036D348+8: deleting dtor
+fn_8011F5DC RecipesBook_Open  # vtable +0xC: one row per seen part / tier passing the two category filters, with icons and names
+fn_8011FC60 RecipesBook_Close  # vtable +0x10: releases the textures and handles of every row
+fn_8011FDC8 RecipesBook_Update  # vtable +0x14: moves loaded icon handles into the active fields

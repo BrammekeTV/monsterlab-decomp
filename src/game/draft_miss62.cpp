@@ -95,7 +95,7 @@ u8* ObjRefDtor(u8* ref, s32 flags);        // 0x800D50D0
 void* ScreenSetsCurrent(void* sets);       // 0x8018D1E4
 void* fn_80198E68(void* set, u32 hash);    // 0x80198E68
 u8* SaveFindCountedJournalEntry(u8* save);                 // 0x8022E2F0
-u8* fn_8011ED38(s32 a);                    // 0x8011ED38
+u8* QuestLoadIcon(s32 a);                    // 0x8011ED38
 s32 fn_80109A0C(s32 id);                   // 0x80109A0C
 s32 TextIdFromHash(u32 hash);              // 0x80120D34: -1 if unknown
 s32 fn_80222994(u8* s);                    // 0x80222994
@@ -235,7 +235,7 @@ void fn_800E6684(u8* arg0) {
             if (k != 0 && arg0[0x1C] != 0 && *(s32*)(arg0 + 0xC) == 0) {
                 u8* rec = *(u8**)(gGameDb->data + 0x8930) + k * 8;
                 u8 b = rec[4];   // the byte column at +4 (asm: first byte of the copied word)
-                *(u8**)(arg0 + 0xC) = fn_8011ED38((s8)b);
+                *(u8**)(arg0 + 0xC) = QuestLoadIcon((s8)b);
                 if (fn_80109A0C(*(s32*)(arg0 + 0xC)) != 0) {
                     *(s32*)(arg0 + 0x8) = *(s32*)(arg0 + 0xC);
                     *(s32*)(arg0 + 0xC) = 0;
@@ -251,7 +251,7 @@ void fn_800E6684(u8* arg0) {
 // 0x8011A778
 // Constructor of a UI page: 100 rows of 0x60 bytes at +0x1C (all zero except -1 at +0x3C, +0x40
 // and +0x58), then counters, a sub-object at +0x2CB4 and four 7x16-word tables cleared.
-u8* fn_8011A778(u8* p) {
+u8* PartsBook_Init(u8* p) {
     fn_80116BE8(p);
     *(void**)p = (void*)lbl_8036D1BC;
     for (u8* row = p + 0x1C; row < p + 0x259C; row += 0x60) {
@@ -282,7 +282,7 @@ u8* fn_8011A778(u8* p) {
 // 0x8011C460
 // Constructor of a UI page: 150 rows of 0x1C bytes at +0x1C (all zero except -1 at +0x10), then
 // a word table at +0x1084..+0x12F0 cleared and a sub-object at +0x1318.
-u8* fn_8011C460(u8* p) {
+u8* BadgesBook_Init(u8* p) {
     fn_80116BE8(p);
     *(void**)p = (void*)lbl_8036D230;
     for (u8* row = p + 0x1C; row < p + 0x1084; row += 0x1C) {
@@ -326,7 +326,7 @@ const char* fn_8011EDE0(u8* arg0) {
 // 0x8011F1E0
 // Text of the entry found by SaveGetJournalMessage: counted from the front (+1) when the flag byte at
 // +0x2B is set, otherwise counted from the back of the +0x2C entries. NULL when out of range.
-const char* fn_8011F1E0(u8* arg0, s32 arg1) {
+const char* QuestLogBook_GetSubQuestDescription(u8* arg0, s32 arg1) {
     u8* e = NULL;
     if (arg0[0x2B] != 0) {
         e = SaveGetJournalMessage(lbl_805FBBE0, arg1 + 1, 0);
@@ -341,7 +341,7 @@ const char* fn_8011F1E0(u8* arg0, s32 arg1) {
 // 0x8011F410
 // Constructor of a UI page: 624 rows of 0x3C bytes at +0x1C, counters, a word table at
 // +0x9264 cleared and a sub-object at +0xA658.
-u8* fn_8011F410(u8* p) {
+u8* RecipesBook_Init(u8* p) {
     fn_80116BE8(p);
     *(void**)p = (void*)lbl_8036D348;
     for (u8* row = p + 0x1C; row < p + 0x925C; row += 0x3C) {

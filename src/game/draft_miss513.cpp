@@ -100,7 +100,7 @@ void fn_8002CEC0(u8* arg0, f32 farg0) {
 
 // 0x8011F570
 // Deleting destructor for the object at +0xA658 (fn_80116D00 -1), base cleanup, frees if del > 0.
-u8* fn_8011F570(u8* arg0, s32 arg1) {
+u8* RecipesBook_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         fn_80116D00(arg0 + 0xA658, -1);
         fn_80116C04(arg0, 0);

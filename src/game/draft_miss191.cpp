@@ -79,7 +79,7 @@ s32 fn_8010A49C(u8* p, s32 kind) {
 // 0x8011BC40
 // Scans the save block's list of part slots and writes the index of every slot whose
 // PartDef field at +0x18 equals target into out (s32 array). Returns the number written.
-s32 fn_8011BC40(u8* out, s32 target) {
+s32 SaveFindPartsOfDef(u8* out, s32 target) {
     u8 def[0x50];
     u8* save;
     s32 count = 0;

@@ -44,7 +44,7 @@ extern "C++" void SessionSetTimer(u8* session, f32 seconds, u8 flag);   // 0x800
 void        ControlsLock(void* player, int a);                    // 0x8004CD28
 void        ExplorationPromptClear(BOOL animate);                 // 0x80016EA0
 void        fn_8020A474(s32 handle);                              // 0x8020A474
-void        fn_8011D69C(void* obj, s32 a);                        // 0x8011D69C
+void        StatisticsBook_StepDisplay(void* obj, s32 a);                        // 0x8011D69C
 void        fn_801FF2A8(u8* audio, s32 handle);                   // 0x801FF2A8
 void        fn_801FF47C(u8* audio);                               // 0x801FF47C
 s32         fn_801C3E88(u8* tbl, void* handle);                                   // 0x801C3E88

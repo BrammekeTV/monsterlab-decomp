@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_8011A028(void);
+extern "C" void IngredientSelection_ClearErrorTransition(void);
 
 // 0x801124D4
 void IngredientSelectionClearErrorTransition(void) {
-    fn_8011A028();
+    IngredientSelection_ClearErrorTransition();
 }

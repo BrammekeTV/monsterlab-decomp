@@ -1047,7 +1047,7 @@ void fn_80117844(u8* self) {
 // entry's key (+8) at +0xC. mode 0: collects the 0x24-byte rows of table data+0x6C18 whose +0xC
 // is idx and true if an owned kind-0 slot's row (data+0x4F00, 0x10 bytes) starts with one of
 // their +0x10 values. The first argument is unused.
-s32 fn_80118C54(u8* unused, s32 idx, s32 mode) {
+s32 IngredientsBook_HasValidIngredient(u8* unused, s32 idx, s32 mode) {
     (void)unused;
     u8* data = gGameDb->data;
     u8* entry = *(u8**)(data + 0x3E60) + idx * 0xC;
@@ -1128,7 +1128,7 @@ void fn_80118FC0(u8* self, s32 delta) {
 // lab. If that part tier is then owned, finds the matching row (same tier byte, +0xC, +8 vs the
 // part's +8/+0x14) among the first 0x3C rows at data+0x5328 and does the same for the kind-1
 // slot with that row index in lbl_803E6B34. Finally calls fn_8011A04C.
-void fn_801198A0(s32 part, s32 tier) {
+void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
     u8* row = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
     s32 key = *(s32*)(row + 0x10);
     s32 i = 0;
@@ -1292,7 +1292,7 @@ void fn_8011C318(u8* self) {
 // 0x8011CE04
 // Steps the 4-way selection at +0x12F4 by `delta`, wrapping into 0..3 (the original unrolls
 // "add 4 until non-negative"), stores it also at +4 (as 1 when it is 3, else value + 2).
-void fn_8011CE04(u8* self, s32 delta) {
+void BadgesBook_StepType(u8* self, s32 delta) {
     s32 x = *(s32*)(self + 0x12F4) + delta;
     if (x < 0) x &= 3;
     else if (x >= 4) x %= 4;

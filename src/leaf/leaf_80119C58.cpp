@@ -9,7 +9,7 @@ extern u8 lbl_805F8F20[];
 extern u8 lbl_805FB290[];
 
 // 0x80119C58
-extern "C" s32 fn_80119C58(void) {
+extern "C" s32 IngredientSelection_End(void) {
     *(u32*)((u8*)&lbl_805F8F20) = (u32)((u32)(-1));
     *(u8*)((u8*)&lbl_805FB290) = (u8)((u32)(0));
     return (s32)(-1);

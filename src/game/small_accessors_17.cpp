@@ -61,7 +61,7 @@ extern "C" void fn_8011BA48(u8* a3, s32 a4) {
 }
 
 // 0x8011D670
-extern "C" void fn_8011D670(u8* a3) {
+extern "C" void StatisticsBook_Open(u8* a3) {
     *(u32*)(a3 + 0x1C) = 0;
     *(u32*)(a3 + 0x20) = 0;
     *(u32*)(a3 + 0x8) = 4;

@@ -97,13 +97,13 @@ s32 fn_80272B64(s32 chan, u8* out);                              // 0x80272B64
 char* fn_80338A9C(char* s, const char* delim);                   // 0x80338A9C (strtok)
 
 // lab books: ingredient / part / recipe / statistics / badge sections
-void fn_801195F0(u8* sub, s32 a, s32 b);                         // 0x801195F0
+void IngredientsBook_ReadSliderLayout(u8* sub, s32 a, s32 b);                         // 0x801195F0
 void fn_801195F8(u8* sub, s32 a);                                // 0x801195F8
-void fn_8011BA6C(u8* sub, s32 a, s32 b);                         // 0x8011BA6C
+void PartsBook_ReadSliderLayout(u8* sub, s32 a, s32 b);                         // 0x8011BA6C
 void fn_8011BA74(u8* sub, s32 a);                                // 0x8011BA74
-void fn_8011D028(u8* sub, s32 a, s32 b);                         // 0x8011D028
+void BadgesBook_ReadSliderLayout(u8* sub, s32 a, s32 b);                         // 0x8011D028
 void fn_8011D030(u8* sub, s32 a);                                // 0x8011D030
-void fn_8011E9A8(u8* sub, s32 a, s32 b);                         // 0x8011E9A8
+void StatisticsBook_ReadSliderLayout(u8* sub, s32 a, s32 b);                         // 0x8011E9A8
 void fn_8011E9B0(u8* sub, s32 a);                                // 0x8011E9B0
 void fn_80120978(u8* sub, s32 a, s32 b);                         // 0x80120978
 void fn_80120984(u8* sub, s32 a);                                // 0x80120984
@@ -714,19 +714,19 @@ void Wii_PlayConversationOutro(BOOL a0) {
 void Slider_SetTopAndBottom(u32 a0, u32 a1) {
     if (LabScreenIs(0, kHashIngredients)) {
         u8* sub = LabSubQuery(4, kHashIngredients);
-        if (sub != 0) fn_801195F0(sub, (s32)a0, (s32)a1);
+        if (sub != 0) IngredientsBook_ReadSliderLayout(sub, (s32)a0, (s32)a1);
     } else if (LabScreenIs(0, kHashParts)) {
         u8* sub = LabSubQuery(4, kHashParts);
-        if (sub != 0) fn_8011BA6C(sub, (s32)a0, (s32)a1);
+        if (sub != 0) PartsBook_ReadSliderLayout(sub, (s32)a0, (s32)a1);
     } else if (LabScreenIs(1, kHashRecipes)) {
         u8* sub = LabSubQuery(8, kHashRecipes);
         if (sub != 0) fn_80120978(sub, (s32)a0, (s32)a1);
     } else if (LabScreenIs(1, kHashStatistics)) {
         u8* sub = LabSubQuery(8, kHashStatistics);
-        if (sub != 0) fn_8011E9A8(sub, (s32)a0, (s32)a1);
+        if (sub != 0) StatisticsBook_ReadSliderLayout(sub, (s32)a0, (s32)a1);
     } else if (LabScreenIs(1, kHashBadges)) {
         u8* sub = LabSubQuery(8, kHashBadges);
-        if (sub != 0) fn_8011D028(sub, (s32)a0, (s32)a1);
+        if (sub != 0) BadgesBook_ReadSliderLayout(sub, (s32)a0, (s32)a1);
     }
 }
 

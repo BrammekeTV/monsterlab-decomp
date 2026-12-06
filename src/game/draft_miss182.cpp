@@ -58,7 +58,7 @@ s32    fn_800D5800(u8* p);                                            // 0x800D5
 void   fn_800D83B8(u8* a3, s32 a4);                                   // 0x800D83B8
 s32    fn_801088F0(u8* p, s32 a, s32* out);                           // 0x801088F0
 s32 fn_8010A49C(u8* p, s32 kind);                                            // 0x8010A49C
-s32    fn_8011BC40(u8* p, s32 a);                                     // 0x8011BC40
+s32    SaveFindPartsOfDef(u8* p, s32 a);                                     // 0x8011BC40
 void   fn_8013A4A0(s32 a, s32 b);                                     // 0x8013A4A0
 void   fn_8013C06C(u8* p);                                            // 0x8013C06C
 char* fn_8013E3BC(const char* src);                                            // 0x8013E3BC
@@ -392,11 +392,11 @@ void InitializeOperatingTable(void) {
     for (s32 j = 0; j < 5; j++) {
         u8* s = sl + j * 0x1A4;
         if ((u32)(j - 2) <= 1u) {
-            s32 v = fn_8011BC40(s + 8, 2);
+            s32 v = SaveFindPartsOfDef(s + 8, 2);
             *(s32*)(s + 0x1A0) = v;
-            *(s32*)(s + 0x1A0) = *(s32*)(s + 0x1A0) + fn_8011BC40(s + 8 + v * 4, 3);
+            *(s32*)(s + 0x1A0) = *(s32*)(s + 0x1A0) + SaveFindPartsOfDef(s + 8 + v * 4, 3);
         } else {
-            *(s32*)(s + 0x1A0) = fn_8011BC40(s + 8, j);
+            *(s32*)(s + 0x1A0) = SaveFindPartsOfDef(s + 8, j);
         }
         s32 n = *(s32*)(s + 0x1A0);
         *(s32*)(s + n * 4 + 8) = -1;

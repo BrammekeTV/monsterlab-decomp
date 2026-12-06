@@ -146,7 +146,7 @@ void fn_80118BDC(u8* s) {
 // 0x80118E88
 // Sets the selected key-ingredient index and its count, then loads the matching
 // 12-byte row of the game database table into +0x20.
-void fn_80118E88(u8* p, s32 a, s32 b) {
+void IngredientsBook_SelectIngredient(u8* p, s32 a, s32 b) {
     *(s32*)(p + 0x1c) = a;
     *(s32*)(p + 0x28) = b;
     *(s32*)(p + 0x4)  = b + 1;
@@ -186,7 +186,7 @@ u8* fn_8011966C(u8* p) {
 
 // 0x801196F4
 // Constructor: base init, then installs the derived vtable.
-u8* fn_801196F4(u8* p) {
+u8* IngredientSelection_Init(u8* p) {
     fn_80116BE8(p);
     *(u8**)p = lbl_8036D118;
     return p;
@@ -194,7 +194,7 @@ u8* fn_801196F4(u8* p) {
 
 // 0x80119730
 // Deleting destructor: base dtor (no free), then frees the record when del > 0.
-u8* fn_80119730(u8* p, s32 del) {
+u8* IngredientSelection_Delete(u8* p, s32 del) {
     if (p) {
         fn_80116C04(p, 0);
         if (del > 0) operator_delete(p);
@@ -205,15 +205,15 @@ u8* fn_80119730(u8* p, s32 del) {
 // 0x80119810
 // Stores the entry's id at +8 into the first list record (lbl_803E6B28), notifies the lab
 // object when it exists, then runs fn_8011A04C.
-void fn_80119810(u8* s) {
+void IngredientSelection_SetKeyIngredient(u8* s) {
     *(s32*)(lbl_803E6B28 + 0x4) = *(s32*)(s + 0x8);
     if (gLab) fn_80218588((u8*)gLab, *(s32*)(s + 0x8));
     fn_8011A04C();
 }
 
 // 0x80119858
-// Same as fn_80119810, but for the second list record (lbl_803E6B34) and fn_802186D0.
-void fn_80119858(u8* s) {
+// Same as IngredientSelection_SetKeyIngredient, but for the second list record (lbl_803E6B34) and fn_802186D0.
+void IngredientSelection_SetSecondaryIngredient(u8* s) {
     *(s32*)(lbl_803E6B34 + 0x4) = *(s32*)(s + 0x8);
     if (gLab) fn_802186D0((u8*)gLab, *(s32*)(s + 0x8));
     fn_8011A04C();
@@ -221,7 +221,7 @@ void fn_80119858(u8* s) {
 
 // 0x80119B00
 // Returns 1 when both list records hold a valid entry (id at +4 is not -1), else 0.
-BOOL fn_80119B00(void) {
+BOOL IngredientSelection_IsValid(void) {
     if (*(s32*)(lbl_803E6B28 + 0x4) == -1) return 0;
     if (*(s32*)(lbl_803E6B34 + 0x4) == -1) return 0;
     return 1;
@@ -229,7 +229,7 @@ BOOL fn_80119B00(void) {
 
 // 0x80119B38
 // Returns 0 when the lab object exists and EntryAllowedAtRank accepts it, else 1.
-BOOL fn_80119B38(void) {
+BOOL IngredientSelection_MadnessTooHigh(void) {
     if (gLab && EntryAllowedAtRank((u8*)gLab)) return 0;
     return 1;
 }

@@ -31,7 +31,7 @@ extern "C" {
 // 0x8011A6BC
 // True when the section named by `hash` (slot 0x1C maps the name to an index) is the open one (+0x18).
 // The hash stays in r4 from the caller through to slot 0x1C.
-s32 fn_8011A6BC(u8* p, u32 hash) {
+s32 LabBookSetA_IsPageOpen(u8* p, u32 hash) {
     s32 cur = (*(SelIndexFn*)(*(u8**)p + 0x1C))(p, hash);
     return *(s32*)(p + 0x18) == cur;
 }
@@ -39,7 +39,7 @@ s32 fn_8011A6BC(u8* p, u32 hash) {
 // 0x8011A704
 // Returns the book's section named by `hash` (slot 0x1C maps the name to an index), or NULL for an
 // unknown name. The hash stays in r4 from the caller through to slot 0x1C.
-u8* fn_8011A704(u8* p, u32 hash) {
+u8* LabBookSetA_GetPage(u8* p, u32 hash) {
     s32 idx = (*(SelIndexFn*)(*(u8**)p + 0x1C))(p, hash);
     if (idx < 0) return NULL;
     return *(u8**)(p + idx * 4 + 8);
@@ -47,7 +47,7 @@ u8* fn_8011A704(u8* p, u32 hash) {
 
 // 0x8011A978
 // Deleting destructor for the sub-object at +0x2CB4; frees p when del > 0. Returns p.
-u8* fn_8011A978(u8* p, s32 del) {
+u8* PartsBook_Delete(u8* p, s32 del) {
     if (p != NULL) {
         fn_80116D00(p + 0x2CB4, -1);
         fn_80116C04(p, 0);
@@ -86,7 +86,7 @@ void fn_8011BAB8(u8* p, s32 a) {
 
 // 0x8011BE4C
 // True when the current item (index +0x259C) exists and its flag at +0x5C is set.
-s32 fn_8011BE4C(u8* p) {
+s32 PartsBook_CurrentHasSecondaryIngredient(u8* p) {
     s32 i = *(s32*)(p + 0x259C);
     if (i < *(s32*)(p + 0x2CA8)) {
         u8* entry = *(u8**)(p + i * 4 + 0x25A8);
@@ -136,7 +136,7 @@ s32 fn_8011C2B4(u8* p) {
 
 // 0x8011C738
 // Deleting destructor for the sub-object at +0x1318; frees p when del > 0. Returns p.
-u8* fn_8011C738(u8* p, s32 del) {
+u8* BadgesBook_Delete(u8* p, s32 del) {
     if (p != NULL) {
         fn_80116D00(p + 0x1318, -1);
         fn_80116C04(p, 0);
@@ -191,7 +191,7 @@ char* fn_8011D150(u8* p) {
 // 0x8011D338
 // Deactivates the current selection (slot 0x10 on the child), clears the pending flag at
 // +0x1C and sets the selection index at +0x18 to -1.
-void fn_8011D338(u8* p) {
+void LabBookSetB_CloseCurrent(u8* p) {
     s32 idx = *(s32*)(p + 0x18);
     *(u8*)(p + 0x1C) = 0;
     if (idx != -1) {
@@ -204,7 +204,7 @@ void fn_8011D338(u8* p) {
 // 0x8011D490
 // Maps a page-name StringHash to an index: Statistics 1, QuestLog 2, Recipes 3, badges 0;
 // any other hash gives -1. (r3 is not read; the hash is the second argument.)
-s32 fn_8011D490(u8* p, s32 key) {
+s32 LabBookSetB_PageIndexFromHash(u8* p, s32 key) {
     (void)p;
     if (key == (s32)0xE94C961Du) return 1;   // "Statistics"
     if (key >= (s32)0xE94C961Du) {
@@ -219,7 +219,7 @@ s32 fn_8011D490(u8* p, s32 key) {
 // 0x8011D508
 // Returns the book's section named by `hash` (slot 0x1C maps the name to an index), or NULL for an
 // unknown name. The hash stays in r4 from the caller through to slot 0x1C.
-u8* fn_8011D508(u8* p, u32 hash) {
+u8* LabBookSetB_GetPage(u8* p, u32 hash) {
     s32 idx = (*(SelIndexFn*)(*(u8**)p + 0x1C))(p, hash);
     if (idx < 0) return NULL;
     return *(u8**)(p + idx * 4 + 8);
@@ -228,7 +228,7 @@ u8* fn_8011D508(u8* p, u32 hash) {
 // 0x8011D55C
 // True when the section named by `hash` (slot 0x1C maps the name to an index) is the open one (+0x18).
 // The hash stays in r4 from the caller through to slot 0x1C.
-s32 fn_8011D55C(u8* p, u32 hash) {
+s32 LabBookSetB_IsPageOpen(u8* p, u32 hash) {
     s32 cur = (*(SelIndexFn*)(*(u8**)p + 0x1C))(p, hash);
     return *(s32*)(p + 0x18) == cur;
 }
@@ -236,7 +236,7 @@ s32 fn_8011D55C(u8* p, u32 hash) {
 // 0x8011D5C4
 // Constructor: base init, installs the page vtable (lbl_8036D29C) and initialises the
 // sub-object at +0x24. Returns p.
-u8* fn_8011D5C4(u8* p) {
+u8* StatisticsBook_Init(u8* p) {
     fn_80116BE8(p);
     *(void**)p = (void*)lbl_8036D29C;
     fn_80116CA8(p + 0x24);
@@ -245,7 +245,7 @@ u8* fn_8011D5C4(u8* p) {
 
 // 0x8011D608
 // Deleting destructor for the sub-object at +0x24; frees p when del > 0. Returns p.
-u8* fn_8011D608(u8* p, s32 del) {
+u8* StatisticsBook_Delete(u8* p, s32 del) {
     if (p != NULL) {
         fn_80116D00(p + 0x24, -1);
         fn_80116C04(p, 0);

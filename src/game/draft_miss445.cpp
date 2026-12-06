@@ -1,6 +1,6 @@
 // Camera look-at setup from a track object, part info panel fill, UI grid frame update, OBB
 // segment test, OBB-vs-shape collision dispatcher, and the font glyph quad emitter.
-// fn_800E43BC, fn_8011B060, fn_801A4994, fn_801AEE84, fn_801B0644, fn_80187798.
+// fn_800E43BC, PartsBook_FillRecord, fn_801A4994, fn_801AEE84, fn_801B0644, fn_80187798.
 #include <math.h>
 #include <string.h>
 #include "types.h"
@@ -23,8 +23,8 @@ BOOL   SavePartTierOwned(u8* s, u32 part, s32 tier);                         // 
 BOOL   SavePartTierSeen(u8* s, u32 part, s32 tier);                          // progress.cpp
 u8*    fn_801094F4(char* name, s32 flags);                                   // 0x801094F4
 s32    fn_80109A0C(s32 id);                                                  // 0x80109A0C
-u8*    fn_801189C4(s32 idx);                                                 // 0x801189C4 (only r3 is read; caller also passes a record copy)
-u8*    fn_80118B1C(s32 idx);                                                 // 0x80118B1C (only r3 is read)
+u8*    IngredientLoadInventoryIcon(s32 idx);                                                 // 0x801189C4 (only r3 is read; caller also passes a record copy)
+u8*    SecondaryIngredientLoadInventoryIcon(s32 idx);                                                 // 0x80118B1C (only r3 is read)
 s32    fn_80120990(s32 a, s32 b, s32 tier);                                  // 0x80120990
 void   fn_8018A948(u8* obj, f32 t);                                          // 0x8018A948
 void   fn_8018C3D0(void* p);                                                 // 0x8018C3D0
@@ -237,7 +237,7 @@ s32 fn_800E43BC(u8* arg0, f32* outPos, f32* outDir) {
 // 0x8011B060
 // Fills the part info record out for a PartInstance: icon model, tier name, health/quality/madness,
 // both action names, and the first matching lab-book entry (defect and enhancement icons and text).
-void fn_8011B060(PartInstance* arg0, u8* out) {
+void PartsBook_FillRecord(PartInstance* arg0, u8* out) {
     PartDef d;
     PartDbGetDef(&d, gGameDb, arg0->defIndex);
     u8* db = gGameDb->data;
@@ -308,7 +308,7 @@ void fn_8011B060(PartInstance* arg0, u8* out) {
         u8* dbd = gGameDb->data;
         u8* rec = *(u8**)(dbd + 0x6C18) + entry * 0x24;
         u8* defect = *(u8**)(dbd + 0x4F00) + *(s32*)(rec + 0x10) * 0x10;   // defect record (0x10 bytes)
-        u8* defIcon = fn_801189C4(*(s32*)(rec + 0x10));
+        u8* defIcon = IngredientLoadInventoryIcon(*(s32*)(rec + 0x10));
         *(u8**)(out + 0x14) = defIcon;
         if (fn_80109A0C((s32)(intptr_t)defIcon) != 0) {
             *(s32*)(out + 0x10) = *(s32*)(out + 0x14);
@@ -321,7 +321,7 @@ void fn_8011B060(PartInstance* arg0, u8* out) {
             if (r != -1) {
                 u8* enh = *(u8**)(gGameDb->data + 0x5328) + r * 0x18;   // enhancement record (0x18 bytes)
                 *(s32*)(out + 0x5C) = 1;
-                u8* enhIcon = fn_80118B1C(r);
+                u8* enhIcon = SecondaryIngredientLoadInventoryIcon(r);
                 *(u8**)(out + 0x20) = enhIcon;
                 if (fn_80109A0C((s32)(intptr_t)enhIcon) != 0) {
                     *(s32*)(out + 0x1C) = *(s32*)(out + 0x20);

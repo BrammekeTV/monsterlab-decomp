@@ -41,7 +41,7 @@ void*  AiCharacterFindNearestTarget(u8* p);                                     
 void   fn_800D83B8(u8* a3, s32 a4);                                  // 0x800D83B8
 void*  TextureLoadShared(const char* name);                                // 0x80109330 (texture lookup by name)
 s32    fn_801138F8(void);                                            // 0x801138F8
-s32    fn_80119B78(void);                                            // 0x80119B78
+s32    IngredientSelection_IsActive(void);                                            // 0x80119B78
 s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
 BOOL   fn_80142358(void);                                            // 0x80142358
 u64    fn_801425DC(u8* timer);                                       // 0x801425DC
@@ -495,9 +495,9 @@ void EnemyFireLightningAtActiveTarget(u32 /*0x2F*/ a0, u32 /*0x30*/ a1, u32 a2, 
 }
 
 // 0x801124AC
-// Script callback: returns fn_80119B78() (tail call).
+// Script callback: returns IngredientSelection_IsActive() (tail call).
 s32 DoingIngredientsSelection(void) {
-    return fn_80119B78();
+    return IngredientSelection_IsActive();
 }
 
 // 0x80142F90

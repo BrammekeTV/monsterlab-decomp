@@ -132,7 +132,7 @@ void fn_800D5B1C(u8* arg0, s32 arg1, f32* arg2) {
 
 // 0x8011ED38
 // Builds "quest_icon_<n>" (falls back to the placeholder name) and looks it up.
-u8* fn_8011ED38(s32 arg0) {
+u8* QuestLoadIcon(s32 arg0) {
     char name[0x100];
     SysSprintf(name, lbl_8036D2E4, lbl_805F8F90, (s32)(s8)arg0);
     u8* r = fn_801094F4(name, 0);
