@@ -20,17 +20,13 @@ typedef u8* (*StateSubFn)(void*);                           // UI state machine 
 
 extern "C" {
 
-void   ExplorationPromptClear(BOOL animate);                              // 0x80016EA0
 void   GameLog(int level, int category, const char* fmt, ...);            // 0x8000B2F0
 
-void*  ScreenSetFindWidget(void* set, u32 hash);                          // 0x80198E34
 int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
-s32    WorldGetPhase(void* world);                                        // 0x800D83A8
-u8*    GameEntity_Delete(u8* p, s32 del);                                       // 0x80062CE0
-void   fn_80126808(void);                                                 // 0x80126808
+
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
-void   fn_8015EA40(void* p);                                              // 0x8015EA40
+
 void   fn_8016A3F8(u8* p);                                                // 0x8016A3F8
 void   fn_8016A43C(u8* p);                                                // 0x8016A43C
 void   fn_8016A788(u8* p);                                                // 0x8016A788
@@ -59,9 +55,6 @@ void   fn_801BC098(u8* state, u8* hud);                                   // 0x8
 void*  fn_801D5584(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
 void*  fn_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
 
-void   operator_delete(void* p);                                          // 0x801D426C
-
-extern u8   gGame[];                 // 0x803B53A0
 extern u8   lbl_80412BF8[];          // 0x80412BF8 (heap)
 extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
 extern u8*  lbl_805FB608;            // 0x805FB608 (global object pointer)
@@ -79,12 +72,11 @@ extern s32  lbl_805FB4DC;            // 0x805FB4DC (defer queue count)
 extern s32  lbl_805FB4E0;            // 0x805FB4E0 (keep-display-lists flag)
 extern s32  lbl_805FB4E8;            // 0x805FB4E8 (kept display-list count)
 extern s32  lbl_805FB4EC;            // 0x805FB4EC (display-list balance)
-extern s32  lbl_805FB594;            // 0x805FB594 (render-thread object)
+
 extern "C++" s32  gRendTexelsInMEM2;       // 0x805F95F8
 extern f32  lbl_80376BD8[];          // 0x80376BD8 (vec3)
 }
 extern "C++" void* gEventMgr;        // 0x805FB6C8
-extern "C++" void* gScreenSets;      // 0x805FB654
 
 static const u32 kHashUpdate = 0x68DDF2FEu;   // "update"
 
@@ -136,26 +128,6 @@ s32 fn_8019BC80(u8* arg0, u32 arg1) {
         (*(UIVisFn*)(*(u8**)(arg0 + 0x138) + 0x10))(arg0);
     }
     return 0;
-}
-
-// 0x8005150C
-// Hides the HUD info panel of the current conversation phase: phase 2 clears the exploration
-// prompt; phase 1 hides the widget 0xE7667FBE of the HUD screen set.
-void ConversationHideHUDInfo(void) {
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        ExplorationPromptClear(1);
-        return;
-    }
-    if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-        fn_80126808();
-        u8* set = *(u8**)((u8*)gScreenSets + 0x88);
-        if (set != NULL) {
-            u8* w = (u8*)ScreenSetFindWidget(set, 0xE7667FBEu);
-            if (w != NULL) {
-                (*(UIFlagFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-            }
-        }
-    }
 }
 
 // 0x801BB5BC
@@ -238,19 +210,6 @@ void HudUpdateScreens(u8* arg0, f32 farg0) {
     *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x200u & ~0x2u;
 }
 
-// 0x8005CAE8
-// Destructor wrapper: runs the base destructor (GameEntity_Delete, no delete), then frees p when
-// del > 0. Returns p.
-u8* fn_8005CAE8(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
 // 0x80122E88
 // Maps a button id (0..16) to its input bit mask; other ids give 0.
 u32 fn_80122E88(u32 button) {
@@ -331,59 +290,6 @@ void fn_8014DE68(void) {
     lbl_805FB4CC = 0;
     lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     lbl_805FB4EC -= 1;
-}
-
-// 0x80151014
-// Same display-list flush as fn_8014DE68 (skipped when nothing is being recorded), then always
-// runs fn_8015EA40 on the render-thread object.
-void fn_80151014(void) {
-    if (gViewportCount != 0) {
-        RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
-        s32 unflushed = 0x24000 - gFrameBudget;
-        if (unflushed != 0) {
-            fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
-        }
-        if (lbl_805FB4D4 != 0) {
-            lbl_805FB4DC += 1;
-        } else {
-            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), lbl_805FB4E0 == 0);
-        }
-        gViewportCount = 0;
-        lbl_805FB4D0 = NULL;
-        lbl_805FB4C4 = 0;
-        gFrameBudget = 0;
-        lbl_805FB4CC = 0;
-        if (lbl_805FB4E0 != 0) {
-            lbl_805FB4E8 += 1;
-        }
-        gViewportIndex = gViewportIndex + 1;
-        if (gViewportIndex >= 0x11) {
-            gViewportIndex = 0;
-        }
-        if (lbl_805FB4D4 != 0 && !RendHasFreeDL() && lbl_805FB4D4 != 0) {
-            RendThreadSync();
-            while (lbl_805FB4DC > 0) {
-                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + lbl_805FB4D8 * 0x14), lbl_805FB4E0 == 0);
-                lbl_805FB4D8 = lbl_805FB4D8 + 1;
-                if (lbl_805FB4D8 >= 0x11) {
-                    lbl_805FB4D8 = 0;
-                }
-                lbl_805FB4DC = lbl_805FB4DC - 1;
-            }
-            lbl_805FB4D4 = 0;
-            lbl_805FB4D8 = 0;
-            lbl_805FB4DC = 0;
-        }
-        RendWaitFreeDL();
-        RendDLBegin((RendDL*)(sRendDLs + gViewportIndex * 0x94), (RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14));
-        gViewportCount = 1;
-        lbl_805FB4C4 = 0x24000;
-        gFrameBudget = 0x24000;
-        lbl_805FB4CC = 0;
-        lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
-        lbl_805FB4EC -= 1;
-    }
-    fn_8015EA40(&lbl_805FB594);
 }
 
 // 0x80172E84

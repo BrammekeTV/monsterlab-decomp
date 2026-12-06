@@ -18,14 +18,11 @@ extern f32 lbl_805FE704;                // float constant (2 pi)
 extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
-s32   TriggerDoAction(void* action, void* a1, void* a2);  // 0x801E0054
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 void  fn_800BF180(u8* a3);                                 // 0x800BF180
 f32   fn_800C54A0(u8* p);                                  // 0x800C54A0
 u8*   fn_800C2FF0(u8* p);                                  // 0x800C2FF0
 u8*   fn_8018A41C(u8* p, s32 a);                           // 0x8018A41C
-u8*   fn_801ABF0C(u8* table, u32 hash, s32 key);           // 0x801ABF0C
-u8*   fn_801AC024(u8* table, u32 hash, s32 key, u8* prev); // 0x801AC024
+
 u32   fn_801EC880(u8* p, u32 hash);                        // 0x801EC880
 void  fn_801ECD1C(u8* p, s32 idx, s32 immediate);          // 0x801ECD1C
 void  fn_8020A398(s32 handle);                             // 0x8020A398
@@ -92,40 +89,10 @@ void fn_80007CD4(u8* arg0) {
     }
 }
 
-// 0x8005379C
-// Fires the action triggers for slot arg1 (if arg1 != -1): the list at +0x9C and the inline
-// list at +0x34, each when its 4-bit field at bits 1..4 is set.
-void CharacterFireSlotTriggers(u8* arg0, s32 arg1, void* arg2) {
-    if (arg1 != -1) {
-        u8* list = *(u8**)(arg0 + 0x9C);
-        if (list != NULL) {
-            u8* entry = list + (arg1 * 4);
-            if (((u32)*(s32*)(entry + 0x64) >> 0x1BU) & 0xF) {
-                TriggerDoAction(entry + 0x64, arg0, arg2);
-            }
-        }
-        u8* inl = arg0 + (arg1 * 4);
-        if (((u32)*(s32*)(inl + 0x34) >> 0x1BU) & 0xF) {
-            TriggerDoAction(inl + 0x34, arg0, arg2);
-        }
-    }
-}
-
 // 0x80054B38
 // Clears the bits in arg1 from the word at arg0.
 void fn_80054B38(u8* arg0, s32 arg1) {
     *(s32*)arg0 &= ~arg1;
-}
-
-// 0x8005A178
-// Plays a sound for every entry in the list found under hash 0xB3FD94BD, walking the list
-// with fn_801AC024.
-void CharacterPlayListedSounds(u8* arg0) {
-    u8* node = fn_801ABF0C(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0));
-    while (node != NULL) {
-        PlaySoundAt(*(u8**)(node + 0x18), (int)(intptr_t)arg0, *(u8**)(arg0 + 0x4), 0);
-        node = fn_801AC024(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0), node);
-    }
 }
 
 // 0x8009C1E8

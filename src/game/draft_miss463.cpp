@@ -12,7 +12,7 @@ extern "C" void fn_802041B0(u8* p);
 extern "C++" u8* fn_80135380(u8* p, s32 del);
 extern "C++" u8* fn_80135340(u8* p, s32 del);
 extern "C++" u8* fn_80135300(u8* p, s32 del);
-extern u8 gWorldState[];                         // 0x803E6D00 (holds a pointer at offset 0)
+
 extern u8 gIdPool[];                             // 0x8048A8F0
 
 extern "C" {
@@ -77,72 +77,6 @@ static void CallSubObjSlot20(u8* obj, s32 arg) {
 }
 
 extern "C" {
-
-// 0x80030F28
-// Advances the 4-frame cycle counter at +0x24 and swaps the image at +0x4 to the texture for
-// the new frame. The texture list depends on the kind at +0x38.
-void CatchObject1_NextFrame(u8* p) {
-    u32 v = *(u32*)(p + 0x24) + 1u;
-    u32 hi = v >> 31;
-    u32 t = (v << 30) - hi;
-    u32 frame = ((t << 2) | (t >> 30)) + hi;
-    ScriptValue tex = 0;
-    s32 kind;
-
-    *(u32*)(p + 0x24) = frame;
-    kind = *(s32*)(p + 0x38);
-    if (kind == 0) {
-        tex = UITextureList_GetTexture(0x4A95BAA7u, (s32)frame);
-    } else if (kind == 2) {
-        tex = UITextureList_GetTexture(0x33C872C9u, 0);
-    } else if (kind == 3) {
-        tex = UITextureList_GetTexture(0x20800DC8u, (s32)frame);
-    } else if (kind == 5) {
-        tex = UITextureList_GetTexture(0x20800DC8u, 1);
-    }
-    if (tex != 0) {
-        UIImage_SetTexture(*(u32*)(*(u8**)(p + 0x4)), (BOOL)tex);
-    }
-}
-
-// 0x8005BD80
-// Picks the nearer of the two candidates in the world state (+0x10 and +0x14) to the point at
-// p+0x4 (squared distance) and stores it at p+0x6BC. Falls back to whichever one exists.
-void CharacterBase_PickNearestTarget(u8* p) {
-    u8* ws = *(u8**)gWorldState;
-    u8* c = *(u8**)(ws + 0x14);
-    u8* b;
-    u8* pa;
-    u8* pb;
-    u8* pc;
-    f32 bx, by, bz, cx, cy, cz, db, dc;
-
-    if (c == 0) {
-        *(void**)(p + 0x6BC) = *(void**)(ws + 0x10);
-        return;
-    }
-    b = *(u8**)(ws + 0x10);
-    if (b == 0) {
-        *(u8**)(p + 0x6BC) = c;
-        return;
-    }
-    pa = *(u8**)(p + 0x4);
-    pb = *(u8**)(b + 0x4);
-    pc = *(u8**)(c + 0x4);
-    bx = *(f32*)(pb + 0x0) - *(f32*)(pa + 0x0);
-    by = *(f32*)(pb + 0x4) - *(f32*)(pa + 0x4);
-    bz = *(f32*)(pb + 0x8) - *(f32*)(pa + 0x8);
-    cx = *(f32*)(pc + 0x0) - *(f32*)(pa + 0x0);
-    cy = *(f32*)(pc + 0x4) - *(f32*)(pa + 0x4);
-    cz = *(f32*)(pc + 0x8) - *(f32*)(pa + 0x8);
-    db = (bz * bz) + ((bx * bx) + (by * by));
-    dc = (cz * cz) + ((cx * cx) + (cy * cy));
-    if (db < dc) {
-        *(u8**)(p + 0x6BC) = b;
-    } else {
-        *(u8**)(p + 0x6BC) = c;
-    }
-}
 
 // 0x8009E8E4
 // Deleting destructor: resets the vtables of the object at p, frees the buffers it owns, runs

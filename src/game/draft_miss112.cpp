@@ -19,8 +19,7 @@ extern "C++" {
 void  PredictTargetPos(u8* self, Seeker* seeker, Mover* target, Vec3* out, f32 dt);   // 0x8000C604 (game_spawn.cpp)
 u8*   fn_801B55A8(u8* ent);                                           // 0x801B55A8 (locator count, returned as an integer value)
 BOOL  SaveFileExists(const char* dir, const char* file);              // 0x80011960
-s32   SaveGameRead(const char* name, void* data, u32 size);           // 0x800113CC
-s32   SaveGameWrite(const char* name, const void* data, u32 size);    // 0x80011024
+
 }
 
 extern "C" {
@@ -47,7 +46,7 @@ void  UIPlayAnim(void* el, u32 anim);                                  // 0x8019
 void  UISetText(void* el, const char* text, s32 a);
 void* UIWidgetFindChild(void* widget, u32 hash);                       // 0x80199AEC
 BOOL  WorldLoadLevelZones(s32 level);                                  // 0x80126AB0
-void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);   // 0x8032F2E0
+
 void  fn_8001D4FC(u8* mgr);
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);
 s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
@@ -56,7 +55,7 @@ u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
 void  fn_800974AC(u8* obj, s32 a);                                     // 0x800974AC
-void  fn_80123954(s32 v, u8* save);                                    // 0x80123954
+
 void  fn_80133698(u8* world, s32 zone);                                // 0x80133698
 void  fn_80133840(u8* world, s32 zone);                                // 0x80133840
 
@@ -73,12 +72,9 @@ s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E
 s32   fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
 
 void* fn_80209814(void* v);                                            // 0x80209814
-void* SaveSnapshot_Init(void* p);                                            // 0x8022ED60
-u8*   SaveSnapshot_Delete(u8* p, s32 del);                                     // 0x8022ED98
-void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);   // 0x8032F1E8
-void* memcpy(void* d, const void* s, size_t n);
+
 void* memset(void* p, int c, unsigned long n);
-void  operator_delete(void* p);                                        // 0x801D426C
+
 char* strcpy(char* d, const char* s);
 
 extern "C++" u8    gIgcMode;       // 0x805FAF64
@@ -93,10 +89,6 @@ extern const char lbl_8036A5F0[];  // 0x8036A5F0 (string)
 extern const char lbl_805F8200[];  // 0x805F8200 (empty string)
 
 extern u8*  lbl_805FAF78;          // 0x805FAF78 (lightning manager)
-extern s32  lbl_805FB2C8;          // 0x805FB2C8
-extern s32  lbl_805FB2CC;          // 0x805FB2CC
-extern u8*  lbl_805FB2D0;          // 0x805FB2D0
-extern u8   lbl_805FB2D5;          // 0x805FB2D5
 
 extern u8   lbl_805FB710[];        // 0x805FB710 (3-byte default key)
 extern u8*  lbl_805FB8D8;          // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
@@ -496,48 +488,6 @@ void ReactorHeartUpdateRotation(void* a0) {
     o = *(u8**)(p + 4);
     *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x10000000u;
     fn_8018A948((*(VFn*)(*(u8**)p + 0x10))(p), 0.0f);
-}
-
-// 0x80123D9C
-// Script callback SaveManager_EraseData: removes save slot a0 (-1 = the current one): fixes up the
-// current/last slot indices, loads the save file, shifts the later slots down, resets the last
-// slot to a fresh one, rewrites the file (twice when the save block has no completed flag).
-void SaveManager_EraseData(s32 a0) {
-    s32 slot = a0;
-    if (lbl_805FB2D5 != 0) return;
-    if (a0 == -1) slot = lbl_805FB2C8;
-    if (lbl_805FB2C8 == slot) lbl_805FB2C8 = 0;
-    else if (slot < lbl_805FB2C8) lbl_805FB2C8 = lbl_805FB2C8 - 1;
-    if (lbl_805FB2CC == slot) lbl_805FB2CC = -1;
-    else if (slot < lbl_805FB2CC) lbl_805FB2CC = lbl_805FB2CC - 1;
-    u8* save = lbl_805FB2D0;
-    if (save == NULL) {
-        save = (u8*)fn_801D40E0(0x31C0);
-        if (save != NULL) {
-            fn_8032F1E8(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-        }
-        SaveGameRead("save", save, 0x31C0);
-    }
-    if (slot < 3) {
-        for (; slot < 3; slot++) {
-            memcpy(save + 0xB98 + slot * 0x988, save + 0xB98 + (slot + 1) * 0x988, 0x988);
-        }
-    }
-    u8 fresh[0x988];
-    SaveSnapshot_Init(fresh);
-    memcpy(save + 0x2830, fresh, 0x988);
-    SaveSnapshot_Delete(fresh, -1);
-    s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-    fn_80123954(lbl_805FB2CC, save);
-    SaveGameWrite("save", save, 0x31C0);
-    if (complete == 0) {
-        fn_80123954(lbl_805FB2CC, save);
-        SaveGameWrite("save", save, 0x31C0);
-    }
-    if (lbl_805FB2D0 == NULL && save != NULL) {
-        __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
-        operator_delete(save);
-    }
 }
 
 // 0x80107580

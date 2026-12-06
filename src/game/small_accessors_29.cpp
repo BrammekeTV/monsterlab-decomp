@@ -12,7 +12,6 @@ extern s32 lbl_805FB9D0;
 extern u8 lbl_805F91E0[];
 extern u8 lbl_805F98B8[];
 extern u8 lbl_805FB130;
-extern u8 lbl_805FB131[];
 
 extern u8 lbl_805FB470[];
 extern u8 lbl_805FB638[];
@@ -210,11 +209,6 @@ extern "C" void fn_801D65B4(void) {
 // 0x801D65C0
 extern "C" void fn_801D65C0(void) {
     lbl_805FB7FC = 0;
-}
-
-// 0x80074D74
-extern "C" void fn_80074D74(void) {
-    *(u8*)lbl_805FB131 = 0;
 }
 
 // 0x801F5528

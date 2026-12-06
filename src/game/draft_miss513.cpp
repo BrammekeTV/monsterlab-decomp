@@ -19,8 +19,6 @@ void*  fn_800C0BA4(void* p, s32 del);                                 // 0x800C0
 void   fn_800C5F50(u8* p);                                            // 0x800C5F50
 
 u8*    fn_801B37C4(u8* p, s32 del);                                   // 0x801B37C4
-void   OwnedMonster_Delete(u8* p, s32 del);                                   // 0x8020EB44
-u8*    fn_8005CAE8(u8* arg0, s32 arg1);                               // 0x8005CAE8
 
 void   operator_delete(void* p);                                      // 0x801D426C
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
@@ -99,19 +97,6 @@ u8* DebugActionMenu_Delete(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x8005C9E4
-// Deleting destructor: releases the object at +0x898 (OwnedMonster_Delete -1), base cleanup, frees if del > 0.
-u8* CharacterBase_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        OwnedMonster_Delete(arg0 + 0x898, -1);
-        fn_8005CAE8(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
 // 0x800BFA58
 // Deleting destructor: destroys the 4-element array at +0x14 (0x48-byte elements), frees if del > 0.
 u8* fn_800BFA58(u8* arg0, s32 arg1) {
@@ -135,23 +120,6 @@ u8* fn_800DBC64(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x8007FDCC
-// Copies a 12-float block (0x30 bytes) from arg1 to arg0.
-void fn_8007FDCC(u8* arg0, u8* arg1) {
-    *(f32*)(arg0 + 0x0) = *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x8);
-    *(f32*)(arg0 + 0xC) = *(f32*)(arg1 + 0xC);
-    *(f32*)(arg0 + 0x10) = *(f32*)(arg1 + 0x10);
-    *(f32*)(arg0 + 0x14) = *(f32*)(arg1 + 0x14);
-    *(f32*)(arg0 + 0x18) = *(f32*)(arg1 + 0x18);
-    *(f32*)(arg0 + 0x1C) = *(f32*)(arg1 + 0x1C);
-    *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x20);
-    *(f32*)(arg0 + 0x24) = *(f32*)(arg1 + 0x24);
-    *(f32*)(arg0 + 0x28) = *(f32*)(arg1 + 0x28);
-    *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0x2C);
 }
 
 // 0x8008BA14

@@ -42,12 +42,11 @@ f32   fn_8007DD7C(Vec3* v);                                      // 0x8007DD7C
 u8*   fn_8007DD0C(u8* table, s32 idx);                           // 0x8007DD0C
 s32   fn_8007DD38(u8* table, u32 key);                           // 0x8007DD38
 u8*   fn_8007E0B8(u8* base, s32 idx);                            // 0x8007E0B8
-void  fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t);           // 0x8007EF04
+
 u8*   fn_8007F900(u8* mgr, s32 type);                            // 0x8007F900
 void  fn_8007FD98(u8* mtx, u8* node);                            // 0x8007FD98
 void  fn_8007FDCC(u8* out, u8* mtx);                             // 0x8007FDCC
-void  fn_80081004(u8* out, u8* obj, s32 idx, f32 t);             // 0x80081004
-f32   fn_80081210(u8* obj, u8* p);                               // 0x80081210
+
 void  fn_80081404(u8* obj, f32 dt);                              // 0x80081404
 u8*   fn_80081A34(void);                                         // 0x80081A34
 void  fn_80082120(u8* obj, f32* v);                              // 0x80082120
@@ -56,7 +55,6 @@ s32   fn_80083930(u8* self, f32* pos);                           // 0x80083930
 void  fn_80084D3C(f32* out, u8* ctx);                            // 0x80084D3C
 void* fn_801B50FC(u8* p);                                        // 0x801B50FC (object transform matrix)
 void  fn_801B6F34(u8* p);                                        // 0x801B6F34
-f64   fn_8033F1F4(f64 x);                                        // 0x8033F1F4 (MSL acos)
 
 void  fn_80081674(u8* arg0, f32 dt);                             // 0x80081674
 void  fn_8007EB58(u8* arg0, f32 dt);                             // 0x8007EB58
@@ -64,10 +62,9 @@ void  fn_8007EB58(u8* arg0, f32 dt);                             // 0x8007EB58
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 extern u8   gWorldState[];        // 0x803E6D00 (first word: world block pointer)
 extern u8   lbl_803C4298[];       // 0x803C4298 (+0x4: object, +0x38: pad channel)
-extern f32  lbl_803464E4[];       // 0x803464E4
+
 extern f32  lbl_803464F0[];       // 0x803464F0
-extern f32  lbl_80346500[];       // 0x80346500
-extern f32  lbl_80346510[];       // 0x80346510
+
 extern f32  lbl_80346580[];       // 0x80346580
 extern f32  lbl_80346590[];       // 0x80346590
 extern f32  lbl_803465A0[];       // 0x803465A0
@@ -75,8 +72,7 @@ extern f32  lbl_803465B0[];       // 0x803465B0
 extern s32  lbl_803465C0[];       // 0x803465C0
 extern s32  lbl_803465E0[];       // 0x803465E0
 extern f32  lbl_803465F0[];       // 0x803465F0
-extern f32  lbl_80346600[];       // 0x80346600
-extern f32  lbl_80346610[];       // 0x80346610
+
 }
 
 typedef u8*  (*GetSubFn)(u8*);
@@ -87,7 +83,7 @@ typedef void (*VoidFn)(u8*);
 typedef f32  (*ScoreFn)(u8*);
 
 static const f32 kHalfPi = 1.5707964f;
-static const f32 kTwoOverPi = 0.63661975f;
+
 static const f32 kU32ToUnit = 2.3283064e-10f;  // 1 / 2^32
 
 extern "C" {
@@ -422,105 +418,6 @@ void fn_80081674(u8* arg0, f32 dt) {
     kick[1] = pos[1] + ky;
     kick[2] = 0.0f;
     fn_80082120(o, kick);
-}
-
-// 0x80083D68
-// Rolls the aim target for a throw: picks slot 0/1/2 from a random number, solves the angle
-// (law of cosines, range from the +0x264 object) for the nearest and farthest edge of the slot,
-// picks a random angle between them with a random sign, clamps it to the angle limits and stores
-// the resulting aim vector at +0x274 and whether it hit the current slot at +0x28C.
-void fn_80083D68(u8* arg0) {
-    f32 aim[3];
-    f32 r0 = lbl_80346600[RaySceneTest(arg0)];
-    f32 r1 = lbl_80346610[RaySceneTest(NULL)];
-    s32 cur = fn_80083930(arg0, *(f32**)(arg0 + 0x4));
-    u8* pad = *(u8**)(arg0 + 0x264);
-    f32 range = *(f32*)(pad + 0xB4);
-    f32 r1sq = r1 * r1;
-    f32 r0sq = r0 * r0;
-    f32 d = lbl_803464E4[cur] * range;
-    f32 dsq = d * d;
-    f32 base = fn_80081210(pad, *(u8**)(arg0 + 0x4));
-    u32 rv = RandomU32();
-    f32 roll = kU32ToUnit * (f32)rv;
-    roll = roll - lbl_80346500[RaySceneTest(NULL)];
-    s32 slot = 0;
-    if (roll > 0.0f) slot = 1;
-    roll = roll - lbl_80346510[RaySceneTest(NULL)];
-    if (roll > 0.0f) slot = 2;
-    f32 e = lbl_803464E4[slot] * *(f32*)(*(u8**)(arg0 + 0x264) + 0xB4);
-    f32 esq = e * e;
-    f32 den = (-2.0f * d) * e;
-    f32 c0 = (r0sq - (dsq + esq)) / den;
-    f32 cl;
-    if (c0 < -1.0f) cl = -1.0f;
-    else if (c0 > 1.0f) cl = 1.0f;
-    else cl = c0;
-    f32 c1 = (r1sq - (dsq + esq)) / den;
-    f32 a0 = kHalfPi * (kTwoOverPi * (f32)fn_8033F1F4((f64)cl));
-    if (c1 < -1.0f) cl = -1.0f;
-    else if (c1 > 1.0f) cl = 1.0f;
-    else cl = c1;
-    f32 a1 = kHalfPi * (kTwoOverPi * (f32)fn_8033F1F4((f64)cl));
-    f32 ang = a0 + (a1 - a0) * (kU32ToUnit * (f32)RandomU32());
-    f32 sgn;
-    if (RandomU32() & 1) sgn = -1.0f;
-    else sgn = 1.0f;
-    f32 delta = ang * sgn;
-    u8* obj = *(u8**)(arg0 + 0x264);
-    f32 res = base + delta;
-    if (res > *(f32*)(obj + 0xB0) || res < -*(f32*)(obj + 0xAC)) {
-        res = base + -delta;
-    }
-    f32 hi = *(f32*)(obj + 0xB0);
-    f32 lo = -*(f32*)(obj + 0xAC);
-    f32 clampedRes;
-    if (lo < hi) {
-        if (res < lo) clampedRes = lo;
-        else if (res > hi) clampedRes = hi;
-        else clampedRes = res;
-    } else {
-        if (res < hi) clampedRes = hi;
-        else if (res > lo) clampedRes = lo;
-        else clampedRes = res;
-    }
-    f32 scaled = clampedRes * 0.9f;
-    if (slot == 0) scaled *= 0.8f;
-    fn_80081004((u8*)aim, obj, slot, scaled);
-    *(f32*)(arg0 + 0x274) = aim[0];
-    *(f32*)(arg0 + 0x278) = aim[1];
-    *(f32*)(arg0 + 0x27C) = aim[2];
-    *(u8*)(arg0 + 0x28C) = (u8)(cur == slot);
-}
-
-// 0x800857A8
-// Hand-off: remembers the current slot (+0x14) and, when the held prop (+0x10) has been dropped
-// (no object at +0x264 of the experiment), activates two fresh props at its position and sends
-// them off in opposite directions (+/- pi/8), then resets the timer at +0xC.
-void fn_800857A8(u8* arg0) {
-    f32 pos[3];
-    u8* exp = *(u8**)(*(u8**)(arg0 + 0x4) + 0x1F4);
-    s32 state = *(s32*)(exp + 0x268);
-    u8* held = *(u8**)(exp + 0x264);
-    if (state > 0) *(s32*)(arg0 + 0x14) = state;
-    u8* prev = *(u8**)(arg0 + 0x10);
-    if (prev != NULL && held == NULL) {
-        pos[0] = *(f32*)(prev + 0x280);
-        pos[1] = *(f32*)(prev + 0x284);
-        pos[2] = *(f32*)(prev + 0x288);
-        u8* o = fn_8007F900(*(u8**)(arg0 + 0x4), *(s32*)(prev + 0x264));
-        PlaceProp(o, pos[0], pos[1], pos[2]);
-        ActivateProp(o);
-        fn_8007EF04(*(u8**)(arg0 + 0x4), o, *(s32*)(arg0 + 0x14), 0.3926991f);
-        EventSend(gEventMgr, o, NULL, 0x49C2D2C1u, 0, 0, 1, 0);
-        o = fn_8007F900(*(u8**)(arg0 + 0x4), *(s32*)(*(u8**)(arg0 + 0x10) + 0x264));
-        PlaceProp(o, pos[0], pos[1], pos[2]);
-        ActivateProp(o);
-        fn_8007EF04(*(u8**)(arg0 + 0x4), o, *(s32*)(arg0 + 0x14), -0.3926991f);
-        EventSend(gEventMgr, o, NULL, 0x49C2D2C1u, 0, 0, 1, 0);
-        *(f32*)(arg0 + 0xC) = -1.0f;
-    }
-    *(u8**)(arg0 + 0x10) = held;
 }
 
 }  // extern "C"

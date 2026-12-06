@@ -6,7 +6,7 @@ extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" void* lbl_805FAFB8;    // 0x805FAFB8: global object (+0x6C / +0x78 floats, +0xB4 cursor element)
 extern "C++" void* lbl_805FBBAC;    // 0x805FBBAC: voice SFX handle
 extern "C++" u32 lbl_805FAFA4;      // 0x805FAFA4: current cursor element hash
-extern "C++" f32 lbl_805FC990;      // 0x805FC990: float 0.0f
+
 extern "C++" f32 lbl_805FC99C;      // 0x805FC99C: float (cursor height)
 extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
 extern "C++" u8* lbl_805FAFB0;      // 0x805FAFB0: global template object pointer
@@ -244,11 +244,6 @@ void PuzzleSetCursor(s32 unused, u32 hash) {
     u8* nw = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
     *(f32*)(nw + 0x70) = lbl_805FC99C;
     (*(void (**)(void*, s32))(*(u8**)(nw + 0x138) + 0x2C))(nw, 0x18);
-}
-
-// 0x80025D98
-s32 PuzzleTimeout(void) {
-    return *(f32*)((u8*)lbl_805FAFB8 + 0x6C) < lbl_805FC990;
 }
 
 }  // extern "C"

@@ -15,33 +15,19 @@ extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (
 extern "C++" u8* fn_801330E4(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
 
 typedef void (*VFn_ps)(void*, s32);
-typedef void (*VFn_pss)(void*, s32, s32);
 
 extern "C" {
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
-u8* fn_80208CE8(void);                                          // 0x80208CE8
-s32 fn_802099B8(u8* a, s32 b, u8* c, s32 d);                    // 0x802099B8
-s32 fn_801FF154(u8* audio, void* desc);                         // 0x801FF154
-s32 fn_801FF090(u8* audio, void* desc);                         // 0x801FF090
-s32 fn_801FE52C(u8* audio, void* desc, s32 c);                  // 0x801FE52C
-u32 RandomU32(void);                                            // 0x80143460
 void ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
-void fn_8004BA50(u8* chr);                                      // 0x8004BA50
-void fn_8004B938(u8* chr);                                      // 0x8004B938
-s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2);                             // 0x8004EA38
-void FighterDeleteSlotLink(u8* tbl, s32 a, s32 b);                        // 0x8020E668
-s32 fn_8020E7C8(s32 i);                                         // 0x8020E7C8
-void FighterSetSlot(u8* tbl, s32 a, u8* b);                        // 0x8020E610
-void FighterSlotSetLink(u8* tbl, u8* a, void* b, u8* c, void* d);      // 0x8020E650
+
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
-u8* LimbLink_Init(u8* p, s32 a2);                            // 0x80049628
 
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
-void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
+
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(void* el, void* aux, s32 n);                    // 0x8019BBA4
@@ -128,209 +114,8 @@ extern u32 lbl_805FB1EC;                                        // 0x805FB1EC (S
 extern u8 lbl_805FB1F0;                                         // 0x805FB1F0 (cache valid flag)
 extern u8 gIdPool[];                                            // 0x8048A8F0
 extern "C++" s32 gZoneResourceSize;                             // 0x805FB94C
-extern u8 gAudio[];
-extern u8 lbl_805FBBB2[];
 
 extern "C" {
-void PortSoundLogPlay(const void* snd, s32 result);     // PC port (port_sound_log.cpp)
-
-struct SoundDesc {
-    s32 id;
-    void* obj;
-    s32 handle;
-    f32 pitch;
-    f32 vol;
-    s32 arg3;
-    s32 flags;
-    f32 f24;
-    u8 b28;
-    u8 b29;
-    f32 minDist;
-    f32 maxDist;
-};
-
-static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3);
-
-// 0x80209ABC
-// Picks a random variant from a sound table (entries of 0x30 bytes), randomizes volume
-// and submits it to the audio manager (positional by handle, by object, or global).
-s32 PlaySoundAt(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
-    s32 r = PlaySoundAtBody(arg0, arg1, arg2, arg3);
-    PortSoundLogPlay(arg0, r);   // PC port: PORT_SOUND_LOG
-    return r;
-}
-static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
-    if (arg0 == NULL || *(u8**)arg0 == NULL || *(s32*)fn_80208CE8() == 0) return -1;
-    u8* hdr = *(u8**)arg0;
-    if (hdr != NULL && *(u16*)(hdr + 0xC) != 0) return fn_802099B8(arg0, arg1, arg2, arg3);
-    if (lbl_805FBBB2[0] != 0) return -1;
-    f32 jitter = (f32)*(u8*)(arg0 + 7);
-    s32 count = *(u8*)(arg0 + 4);
-    u32 idx;
-    if (count > 0) {
-        if ((s32)*(u8*)(arg0 + 0x17) <= count) {
-            f32 hi = ((f32)count + *(f32*)(fn_80208CE8() + 4)) - 1.0f;
-            f32 f = 0.0f + ((hi - 0.0f) * (2.3283064e-10f * (f32)RandomU32()));
-            if (f > (f32)(count - 1)) idx = *(u8*)(arg0 + 0x17);
-            else if (f < (f32)*(u8*)(arg0 + 0x17)) idx = FloatToU32(f);
-            else idx = FloatToU32(f) + 1;
-            *(u8*)(arg0 + 0x17) = (u8)idx;
-        } else {
-            idx = FloatToU32(0.0f + (((f32)count - 0.0f) * (2.3283064e-10f * (f32)RandomU32())));
-        }
-    } else {
-        idx = 0;
-    }
-    u8* ent = arg0 + idx * 0x30;
-    f32 vol = 0.0f;
-    f32 base = 1.2f * ((f32)*(u8*)(ent + 6) / 255.0f);
-    if (!(base < 0.0f)) {
-        f32 v = 1.2f;
-        if (!(base > 1.2f)) v = 1.2f * ((f32)*(u8*)(ent + 6) / 255.0f);
-        vol = v;
-    }
-    jitter = jitter / 255.0f;
-    f32 nj = -jitter;
-    f32 finalVol = vol + (nj + ((jitter - nj) * (2.3283064e-10f * (f32)RandomU32())));
-    if (*(s32*)ent == 0) return -1;
-    SoundDesc d;
-    d.id = 0;
-    d.obj = NULL;
-    d.handle = 0;
-    d.pitch = 1.0f;
-    d.vol = 1.0f;
-    d.arg3 = 0;
-    d.flags = 0;
-    d.f24 = 0.0f;
-    d.b28 = 0;
-    d.b29 = 0;
-    d.minDist = 5.0f;
-    d.maxDist = 30.0f;
-    d.id = *(s32*)ent;
-    d.handle = arg1;
-    d.obj = arg2;
-    d.minDist = (f32)*(u8*)(ent + 0x15);
-    d.maxDist = (f32)*(u8*)(ent + 0x16);
-    d.pitch = *(f32*)(ent + 8);
-    d.vol = finalVol;
-    d.arg3 = arg3;
-    d.b28 = *(u8*)(ent + 0x2D);
-    d.flags = (s32)*(u8*)(ent + 0x14);
-    d.f24 = *(f32*)(ent + 0x10);
-    d.b29 = *(u8*)(ent + 0x2E);
-    if (arg1 != 0) return fn_801FF154(gAudio, &d);
-    if (arg2 != NULL) return fn_801FF090(gAudio, &d);
-    return fn_801FE52C(gAudio, &d, 0);
-}
-
-// 0x8004C718
-// Re-targets slot idx of the character controller table to the object in arg2: tears
-// down the old one, rebinds the five linked slots and re-registers the pairs.
-void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
-    u8 flags[5];
-    flags[0] = 0;
-    flags[1] = 0;
-    u8* var_r29 = NULL;
-    flags[2] = 0;
-    flags[3] = 0;
-    flags[4] = 0;
-    u8* tbl = *(u8**)(arg0 + 0xC4C);
-    if (tbl != NULL) var_r29 = *(u8**)(tbl + arg1 * 4);
-    s32 var_r28 = -1;
-    s32 cf = *(s32*)(*(u8**)(arg0 + 4) + 0x20);
-    if ((cf & 1) || (cf & 2)) {
-        fn_8004BA50(arg0);
-        u8* slot = arg0 + arg1 * 4;
-        u8* old = *(u8**)(slot + 0xC50);
-        if (old != NULL) {
-            ScopedLock lock;
-            ScopedLockCtor(&lock);
-            (*(VFn_ps*)(*(u8**)old + 0x18))(old, 0);
-            ScopedLockDtor(&lock, -1);
-            fn_8004EA38(*(u8**)(slot + 0xC50), 1, NULL);  // r5 leftover in asm
-        }
-    }
-    u8* newObj;
-    if (arg2 != NULL) {
-        newObj = *(u8**)(arg2 + 0x20);
-        if (newObj != NULL) newObj -= 0x264;
-    } else {
-        newObj = NULL;
-    }
-    s32 off = arg1 * 4;
-    u8* slotp = arg0 + off;
-    *(u8**)(slotp + 0xC50) = newObj;
-    if (var_r29 != NULL) {
-        u8* p8 = *(u8**)(var_r29 + 8);
-        if (p8 != NULL) {
-            var_r28 = *(s32*)(*(u8**)(p8 + 4) + 4);
-            FighterDeleteSlotLink(*(u8**)(arg0 + 0xC4C), var_r28, arg1);
-        }
-        for (s32 i = 0; i < 5; i++) {
-            if (*(s32*)(var_r29 + 0xC) != 0) {
-                flags[i] = 1;
-                FighterDeleteSlotLink(*(u8**)(arg0 + 0xC4C), arg1, i);
-            }
-            var_r29 += 4;
-        }
-    } else {
-        for (s32 i = 0; i < 5; i++) {
-            if (arg1 == fn_8020E7C8(i)) flags[i] = 1;
-        }
-    }
-    FighterSetSlot(*(u8**)(arg0 + 0xC4C), arg1, arg2);
-    if (var_r28 == -1) var_r28 = fn_8020E7C8(arg1);
-    if (var_r28 != -1) {
-        u8* t = *(u8**)(arg0 + 0xC4C);
-        u8* a = *(u8**)(t + var_r28 * 4);
-        u8* b = *(u8**)(t + off);
-        if (a != NULL && b != NULL) {
-            void* m = fn_801D40E0(8);
-            void* v27 = m;
-            if (m != NULL) v27 = LimbLink_Init((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
-            void* m2 = fn_801D40E0(8);
-            void* v5 = m2;
-            if (m2 != NULL) v5 = LimbLink_Init((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
-            FighterSlotSetLink(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
-        }
-    }
-    s32 wi = 0;
-    for (s32 i = 0; i < 5; i++) {
-        if (flags[i] != 0) {
-            u8* t = *(u8**)(arg0 + 0xC4C);
-            u8* a = *(u8**)(t + off);
-            u8* b = *(u8**)(t + wi);
-            if (a != NULL && b != NULL) {
-                void* m = fn_801D40E0(8);
-                void* v27 = m;
-                if (m != NULL) v27 = LimbLink_Init((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
-                void* m2 = fn_801D40E0(8);
-                void* v5 = m2;
-                if (m2 != NULL) v5 = LimbLink_Init((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
-                FighterSlotSetLink(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
-            }
-        }
-        wi += 4;
-    }
-    u8* cur = *(u8**)(slotp + 0xC50);
-    if (cur != NULL) {
-        s32 cf2 = *(s32*)(*(u8**)(arg0 + 4) + 0x20);
-        if ((cf2 & 1) || (cf2 & 2)) {
-            if (!(*(s32*)(*(u8**)(cur + 4) + 0x20) & 0x200000) && !(*(s32*)(cur + 0xB8) & 1)) {
-                (*(VFn_pss*)(*(u8**)cur + 0x30))(cur, 0, 0);
-            }
-            u8* o2 = *(u8**)(slotp + 0xC50);
-            ScopedLock lock2;
-            ScopedLockCtor(&lock2);
-            (*(VFn_ps*)(*(u8**)o2 + 0x14))(o2, 1);
-            ScopedLockDtor(&lock2, -1);
-        }
-        u8* st = *(u8**)(*(u8**)(slotp + 0xC50) + 4);
-        *(u32*)(st + 0x20) = *(u32*)(st + 0x20) & ~1u;
-    }
-    s32 cf3 = *(s32*)(*(u8**)(arg0 + 4) + 0x20);
-    if ((cf3 & 1) || (cf3 & 2)) fn_8004B938(arg0);
-}
 
 // Shows string table entry strIdx on the hint element, speaks the voice line and plays sfx.
 static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
@@ -380,37 +165,6 @@ void fn_800704AC(u8* arg0, f32 dt) {
         GameFlowSignal(0xF15918A6u, 0, 0);
     }
     *(f32*)(arg0 + 0x6C) = tn;
-}
-
-// 0x80021F2C
-// Same hint sequencer for the dig challenge (timer at +0x70, hint element looked up directly).
-void Challenge_UpdateHints(u8* arg0, f32 dt) {
-    f32 t = *(f32*)(arg0 + 0x70);
-    f32 tn = t + dt;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    u8* el = NULL;
-    void* aux = NULL;
-    if (set != NULL) {
-        el = (u8*)ScreenSetFindElement(set, 0xD07D25AEu);
-        aux = UIAnim_FindByName(set, 0x89F1B913u);
-    }
-    f32 cur = *(f32*)(arg0 + 0x70);
-    if (0.0f == cur) {
-        if (el != NULL) {
-            (*(VFn_ps*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-            HintShowText(el, aux, 0x583, 0xB3BFC7C1u);
-        }
-    } else if (cur <= 1.0f && tn >= 1.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x582, 0xB3BFC7C1u);
-    } else if (*(f32*)(arg0 + 0x70) <= 2.0f && tn >= 2.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x581, 0xB3BFC7C1u);
-    } else if (*(f32*)(arg0 + 0x70) <= 3.0f && tn >= 3.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x584, 0x8EF2260Cu);
-    } else if (*(f32*)(arg0 + 0x70) <= 4.0f && tn >= 4.0f) {
-        if (el != NULL) (*(VFn_ps*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        GameFlowSignal(0xF15918A6u, 0, 0);
-    }
-    *(f32*)(arg0 + 0x70) = tn;
 }
 
 // 0x80170044

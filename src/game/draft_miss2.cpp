@@ -16,22 +16,20 @@ typedef s32 (*VFnII)(void*, s32);
 extern "C" {
 // script_callbacks.h is not included: its SetPropState / PlayCharacterAnimation take u32 for pointers.
 void  BufferFree(void* p);                                       // 0x801D4980
-void  CharacterStartReaction(void* ch);                          // 0x8004E3D0
+
 void* EventPost(s32 id, void* sender);                           // 0x801F3918
 void  GameLog(int level, int category, const char* fmt, ...);
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
+
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 void  PropPlayFx(void* prop, void* fx);                          // 0x801254F8
-u32   RandomU32(void);                                           // 0x80143460
 
 void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
-u32   StringHash(const char* s);                                 // 0x801EB704
+
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
-s32  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);      // 0x8004D3F8
-void  LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);            // 0x8004F310
+
 void  fn_800699E4(u8* prop, u32 state, f32 t);                   // 0x800699E4
 void  fn_80069EEC(u8* prop);                                     // 0x80069EEC
 void  fn_801225F4(u8* prop, u8* data, s32 a, s32 b);             // 0x801225F4
@@ -71,7 +69,7 @@ void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
 void  fn_801EF070(u8* pool, void* p);                            // 0x801EF070
 void  fn_801ED130(void* p);                                      // 0x801ED130
 void  fn_8020A398(s32 handle);                                   // 0x8020A398
-u32   fn_8020A9A8(s32 handle);                                   // 0x8020A9A8
+
 void* fn_80209814(void* v);                                      // 0x80209814
 BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
 
@@ -79,9 +77,7 @@ extern "C++" void* gScreenSets;        // 0x805FB654
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 extern "C++" View* gMainView;          // 0x805FB75C
 extern u8   gWorldState[];             // 0x803E6D00
-extern u8   lbl_80355940[];            // 0x80355940 (4 sound handles)
-extern const u32 lbl_80387F68[];       // 0x80387F68 (0x92 animation name hashes)
-extern const char* const lbl_80359008[];   // 0x80359008 (null-terminated animation name table)
+
 extern const char lbl_80381868[];      // 0x80381868 (UI script message strings)
 extern const char lbl_8038191C[];      // 0x8038191C (UIScreen_Pop: no active screen set)
 extern const char lbl_80381974[];      // 0x80381974 (UIScreen_Pop trace)
@@ -90,13 +86,12 @@ extern const char lbl_80381E68[];      // 0x80381E68 (textureList index not foun
 extern u8   lbl_8047C760[];            // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];            // 0x8047CAC0 (small-block pool)
 extern u8   lbl_8047D318[];            // 0x8047D318 (camera matrix copy, 12 floats)
-extern u8   lbl_8051E6A8[];            // 0x8051E6A8 (sound voices, 0x114 each)
-extern u8   lbl_80524E28[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
+
 extern u8   lbl_805F9212;              // 0x805F9212 (copy filter value)
 extern u32  lbl_805F9614;              // 0x805F9614
 extern f32  lbl_805F9408;              // 0x805F9408 (45.0f)
 extern u8   lbl_805F940C;              // 0x805F940C (allocation tag)
-extern u8*  lbl_805FB134;              // 0x805FB134 (experiment object)
+
 extern u8   lbl_805FB50C;              // 0x805FB50C (GX shadow flags byte)
 extern void* lbl_805FB5F8;             // 0x805FB5F8
 extern s32  lbl_805FB7B0;              // 0x805FB7B0 (alloc count, high word)
@@ -106,75 +101,14 @@ extern s32  lbl_805FB7BC;              // 0x805FB7BC (free count, low word)
 extern s32  lbl_805FB7C0;              // 0x805FB7C0 (allocated bytes, high word)
 extern s32  lbl_805FB7C4;              // 0x805FB7C4 (allocated bytes, low word)
 extern u8   lbl_805FB7A8[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
-extern s32  lbl_805FBABC;              // 0x805FBABC (count of unpaused looping voices)
-extern s32  lbl_805FBAE0;              // 0x805FBAE0 (audio busy flag)
+
 extern void* lbl_805FBBAC;             // 0x805FBBAC (voice SFX handle)
 extern void* lbl_805FB964;             // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;              // 0x805FB970 (movie player active flag)
 extern u8   lbl_80412F90[];            // 0x80412F90 (log message buffer)
 }
 
-// Sound hashes of the two ambient chatter sounds (names unresolved).
-static const u32 kHashChatterA = 0x06112941u;
-static const u32 kHashChatterB = 0x488AF532u;
-
 extern "C" {
-
-// 0x801FF708
-// Pauses (arg1 != 0) or resumes every active voice in the sound table. Pausing bumps the pause
-// counter at +0x2B0 and stamps it into each voice's +0x110; resuming drops the counter and releases
-// voices stamped with a higher value. Looping voices (+0xFC and +0xFD) adjust lbl_805FBABC, and
-// the voice state at +8 is remapped (4->3, 5->2, 0->1 when pausing; 1->0, 2->5, 3->4 on resume).
-void AudioSetPaused(u8* arg0, s32 arg1) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
-    *(u8*)(arg0 + 0x2B8) = (u8)arg1;
-    if (arg1 != 0) {
-        *(s32*)(arg0 + 0x2B0) = *(s32*)(arg0 + 0x2B0) + 1;
-        u8* entry = lbl_80524E28;
-        s32 loops = lbl_805FBABC;
-        for (s32 i = 0; i < 0x60; i++, entry += 0x58) {
-            if (*(s32*)(entry + 0x0) == -1) continue;
-            u8* v = lbl_8051E6A8 + *(s32*)(entry + 0x8) * 0x114;
-            if (*(s32*)(v + 0x110) != 0) continue;
-            *(s32*)(v + 0x110) = *(s32*)(arg0 + 0x2B0);
-            if (*(u8*)(v + 0xFC) != 0 && *(u8*)(v + 0xFD) != 0) {
-                loops -= 1;
-                *(u8*)(v + 0xFD) = 0;
-                lbl_805FBABC = loops;
-                if (loops < 0) {
-                    lbl_805FBABC = 0;
-                    loops = 0;
-                }
-            }
-            s32 state = *(s32*)(v + 0x8);
-            if (state == 4)      *(s32*)(v + 0x8) = 3;
-            else if (state == 5) *(s32*)(v + 0x8) = 2;
-            else if (state == 0) *(s32*)(v + 0x8) = 1;
-        }
-    } else {
-        s32 count = *(s32*)(arg0 + 0x2B0);
-        if (count > 0) *(s32*)(arg0 + 0x2B0) = count - 1;
-        u8* entry = lbl_80524E28;
-        s32 loops = lbl_805FBABC;
-        for (s32 i = 0; i < 0x60; i++, entry += 0x58) {
-            if (*(s32*)(entry + 0x0) == -1) continue;
-            u8* v = lbl_8051E6A8 + *(s32*)(entry + 0x8) * 0x114;
-            if (!((u32)*(s32*)(arg0 + 0x2B0) < *(u32*)(v + 0x110))) continue;
-            *(s32*)(v + 0x110) = 0;
-            if (*(u8*)(v + 0xFC) != 0 && *(u8*)(v + 0xFD) == 0) {
-                loops += 1;
-                *(u8*)(v + 0xFD) = 1;
-                lbl_805FBABC = loops;
-            }
-            s32 state = *(s32*)(v + 0x8);
-            if (state == 1)      *(s32*)(v + 0x8) = 0;
-            else if (state == 2) *(s32*)(v + 0x8) = 5;
-            else if (state == 3) *(s32*)(v + 0x8) = 4;
-        }
-    }
-    lbl_805FBAE0 = saved;
-}
 
 // 0x80069350
 // Starts anim `anim` (clamped to >= 0) of the prop's anim def table. a2 != 0 sets prop flag 0x80
@@ -330,31 +264,6 @@ void MemFreeSmall(void* p) {
     if (*(s32*)(lbl_805FB7A8 + 4) == 0) return;
     if (a >= *(u8**)(lbl_8047CAC0 + 0x710) - 0x10 && a < *(u8**)(lbl_8047CAC0 + 0x718)) {
         fn_801EF070(lbl_8047CAC0 + 0x394, p);
-    }
-}
-
-// 0x8004D604
-// Script callback: plays the animation whose name hash is `anim` on the fighter. A hash found in
-// the table lbl_80387F68 (0x92 entries) is started on each of the five limb slots at +0xC50 that
-// are set (LimbPlayReactionNamed gets the table index) and then the reaction is started; otherwise the
-// string table lbl_80359008 is searched by StringHash and the match is played via CharacterPlayLimbAnim.
-void PlayCharacterAnimation(Character* c, int a, u32 anim, int loop) {
-    u8* ch = (u8*)c;
-    for (s32 idx = 0; idx < 0x92; idx++) {
-        if (anim == lbl_80387F68[idx]) {
-            for (s32 i = 0; i < 5; i++) {
-                void* slot = *(void**)(ch + 0xC50 + i * 4);
-                if (slot != NULL) LimbPlayReactionNamed(slot, idx, a, loop);
-            }
-            CharacterStartReaction(ch);
-            return;
-        }
-    }
-    for (s32 i = 0; lbl_80359008[i] != NULL; i++) {
-        if (anim == StringHash(lbl_80359008[i])) {
-            CharacterPlayLimbAnim(ch, lbl_80359008[i], a, loop);
-            return;
-        }
     }
 }
 
@@ -564,41 +473,6 @@ ScriptValue UITextureList_GetTexture(u32 hash, s32 index) {
         return 0;
     }
     return (ScriptValue)tex;
-}
-
-// Shared test of Challenge_PlayChatter0 / Challenge_PlayChatter1: the experiment object (only if its tag at +0 is 0)
-// must have the float at +0x6C >= 2.0 and none of the four sound handles may still be playing.
-// (The original reads +0x6C even through a NULL object; NULL is treated as "not ready" here.)
-static BOOL ChatterReady(void) {
-    u8* obj = lbl_805FB134;
-    if (obj != NULL && *(s32*)obj != 0) obj = NULL;
-    if (obj == NULL || !(*(f32*)(obj + 0x6C) >= 2.0f)) return 0;   // lbl_805FC908
-    for (s32 i = 0; i < 4; i++) {
-        if (fn_8020A9A8(*(s32*)(lbl_80355940 + i * 4)) != 0) return 0;
-    }
-    return 1;
-}
-
-// 0x80022E10
-// Occasionally (67% chance per call) starts ambient chatter sound A into handle slot 0.
-void Challenge_PlayChatter0(void) {
-    if (ChatterReady()) {
-        u32 r = RandomU32();
-        if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x0) = PlaySound(kHashChatterA, 0, 0, 0, 0, 0);
-        }
-    }
-}
-
-// 0x80022F28
-// Same as Challenge_PlayChatter0 with chatter sound B into handle slot 1.
-void Challenge_PlayChatter1(void) {
-    if (ChatterReady()) {
-        u32 r = RandomU32();
-        if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x4) = PlaySound(kHashChatterB, 0, 0, 0, 0, 0);
-        }
-    }
 }
 
 // 0x801B4520

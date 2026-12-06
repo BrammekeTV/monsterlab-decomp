@@ -21,13 +21,9 @@ void  fn_800C7620(u8* p);                                       // 0x800C7620
 u8*   fn_800C6CA4(u8* p, s32 del);                              // 0x800C6CA4
 u8*   fn_800C82C0(u8* p, s32 del);                              // 0x800C82C0
 void  __destroy_arr(void* arr, DestroyFn dtor, u32 size, u32 count); // 0x8032F2E0
-void  LimbRelease(u8* p);                                       // 0x8003DCE0
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
-void  CharacterBase_Die(u8* p);                                       // 0x8005C480 (no repo prototype; result unused)
-void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 
 void  Challenge_PlayChatter2(void);                                        // 0x80023160
-void* AiCharacterFindNearestTarget(u8* p);                                       // 0x80060A28
+
 void  fn_800C2174(u8* a3, void* a4, s32 a5);                    // 0x800C2174
 
 extern u8  gWorldState[];                                       // 0x803E6D00
@@ -89,26 +85,6 @@ s32 UIElement_ReleaseAnimPlayer(u8* p) {
     return 0;
 }
 
-// 0x8004D1A0
-// Releases the five sub-objects at +0xC50..+0xC60, the one at +0xC4C, clears the flag at +0xC84,
-// then calls CharacterBase_Die on the object.
-void Character_ReleaseLimbs(u8* p) {
-    for (s32 i = 0; i < 5; i++) {
-        u8* sub = *(u8**)(p + 0xC50 + i * 4);
-        if (sub != NULL) {
-            CharacterSetLimb(p, i, NULL);
-            LimbRelease(sub);
-        }
-    }
-    u8* obj = *(u8**)(p + 0xC4C);
-    if (obj != NULL) {
-        Fighter_Delete(obj, 1);
-        *(void**)(p + 0xC4C) = NULL;
-    }
-    *(u8*)(p + 0xC84) = 0;
-    CharacterBase_Die(p);
-}
-
 // 0x8009BD6C
 // Resets the float triple at lbl_803C6B90 and registers six entries in the table at lbl_803C6B60.
 void fn_8009BD6C(void) {
@@ -152,23 +128,6 @@ void DropCatch_PlayChatter2(u8* p) {
     if (v > lbl_805FCDBC && v < *(f32*)(p + 0x78) * lbl_805FCDE0 && *(u8*)(p + 0x634) == 0 && sum < half) {
         Challenge_PlayChatter2();
         *(u8*)(p + 0x634) = 1;
-    }
-}
-
-// 0x80062944
-// Lazily creates the target at +0xA14. If the target's vtable slot 0x4C returns 0, fires a projectile
-// at it, with the value read from *arg1 as the payload.
-void AiCharacter_FireAtTarget(u8* p, s32* arg1, u32 arg2, f32 farg0) {
-    if (*(void**)(p + 0xA14) == NULL) {
-        *(void**)(p + 0xA14) = AiCharacterFindNearestTarget(p);
-    }
-    u8* obj = *(u8**)(p + 0xA14);
-    if (obj != NULL) {
-        s32 (*vf)(void*) = *(s32 (**)(void*))(*(u8**)obj + 0x4C);
-        if (vf(obj) == 0) {
-            s32 sp8 = *arg1;
-            FireProjectileAtEntity(p, arg2, *(void**)(p + 0xA14), (u32)(uintptr_t)&sp8, farg0);  // header prototype takes u32 for the pointer; truncates on x64
-        }
     }
 }
 

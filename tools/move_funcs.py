@@ -560,6 +560,7 @@ def verify(base, accept=()):
     uses must still be there in the new file (or in a header), unchanged. Prints FLAG / EXCLUDE lines."""
     import subprocess, tempfile
     names = subprocess.run(['git', 'diff', '--name-only', base, '--', 'src'], capture_output=True, text=True, cwd=ROOT).stdout.split()
+    names += subprocess.run(['git', 'ls-files', '-o', '--exclude-standard', 'src'], capture_output=True, text=True, cwd=ROOT).stdout.split()
     old_fn = {}
     old_static = {}
     old_units = {}

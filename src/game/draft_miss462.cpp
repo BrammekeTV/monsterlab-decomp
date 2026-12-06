@@ -9,9 +9,7 @@ extern "C++" void* gEventMgr;              // 0x805FB6C8
 extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void  EntitySyncTransform(void* entity, int a);                 // 0x801B4F4C
-void  MemFreeSmall(void* p);                                    // 0x801D4340
-void  TextureRelease(void* tex);                                // 0x80184028
-void  operator_delete(void* p);                                 // 0x801D426C
+
 u32   OSGetBusClock(void);                                      // *(u32*)0x800000F8
 u32   fn_800C2618(u8* a3, s32 a4);                              // 0x800C2618
 u8*   fn_800C2028(u8* a0);                                       // 0x800C2028
@@ -20,14 +18,12 @@ u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
 void  fn_80070460(u8* p);                                       // 0x80070460
 
-u8*   fn_801B3308(void);                                        // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 void  fn_801EC080(u8* a, u8* b);                                // 0x801EC080
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
+
 void  fn_8002A814(u8* p);                                       // 0x8002A814
 void  PathSegment_StepBezier(void* out, u8* src, f32 scale);               // 0x8002C540
 void  BugCatchTarget_SetXY(u8* p, void* vec);                            // 0x80029F30
-u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8 (deleting dtor)
+
 void  fn_802E93CC(void);                                        // 0x802E93CC
 u8*   fn_8010B5A0(u8* p, u8* src);                                // 0x8010B5A0
 void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
@@ -36,11 +32,10 @@ void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
 f32   fn_8033F200(f32 a, f32 b);                                // 0x8033F200
 
-extern u8  lbl_80357408[];       // 0x80357408 (vtable)
 extern u8  lbl_80556AB0[];       // 0x80556AB0 (connection lock object)
 extern u32 lbl_805F8C78[];       // 0x805F8C78 (two tags: [0] at 805F8C78, [1] at 805F8C7C)
 extern u32 lbl_805F8C80[];       // 0x805F8C80 (two tags: [0] at 805F8C80, [1] at 805F8C84)
-extern void* lbl_805FAFB8;       // 0x805FAFB8
+
 extern u8  lbl_805FB2A4[];       // 0x805FB2A4 (byte flag)
 extern s32 lbl_805FB380;         // 0x805FB380
 extern s32 lbl_805FBB48;         // 0x805FBB48 (connection nesting counter)
@@ -282,33 +277,6 @@ s32 fn_801AFADC(u8* arg0, u8* arg1) {
     if (d2 - rs * rs > lbl_805FFAB8) return 0;
     f32 dot = dz * *(f32*)(arg0 + 0x48) + (dx * *(f32*)(arg0 + 0x40) + dy * *(f32*)(arg0 + 0x44));
     return (dot <= *(f32*)(arg1 + 0x3C)) ? 1 : 0;
-}
-
-// 0x80025C04
-// Teardown: stores the vtable at +0x4, detaches the 15 texture slots at +0x1F4 (releasing each
-// when its refcount reaches 0), frees the buffer at +0xB0, runs the sub-object teardown and
-// deletes the object when del > 0. Returns the object.
-u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0) {
-        *(void**)(arg0 + 0x4) = lbl_80357408;
-        fn_801B3378(fn_801B3308(), arg0 + 0xCC);
-        lbl_805FAFB8 = 0;
-        for (s32 i = 0; i < 0xF; i++) {
-            u8* tex = *(u8**)(arg0 + 0x1F4 + i * 4);
-            if (tex != 0) {
-                s32 rc = *(s32*)(tex + 0x24) - 1;
-                *(s32*)(tex + 0x24) = rc;
-                if (rc == 0) TextureRelease(tex);
-                *(u8**)(arg0 + 0x1F4 + i * 4) = 0;
-            }
-        }
-        u8* buf = *(u8**)(arg0 + 0xB0);
-        if (buf != 0) MemFreeSmall(buf - 0x10);
-        fn_801F6238(arg0 + 0xCC, -1);
-        Challenge_Delete(arg0, 0);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 // 0x8002C080

@@ -72,7 +72,7 @@ u8*   fn_801F9544(u8* p, s32 a4);                                     // 0x801F9
 void  fn_801FAAE0(u8* p, s32 a);                                      // 0x801FAAE0
 u8*   fn_802168DC(u8* p);                                             // 0x802168DC
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
-f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
+
 void* memset(void* p, int c, unsigned long n);
 
 extern u8  gIdPool[];             // 0x8048A8F0
@@ -108,110 +108,6 @@ static const u32 kHashScrewPhilA       = 0x9DCA0651u;  // "screw_philA"
 typedef u8*  (*GetObjFn)(u8* self);
 
 extern "C" {
-
-// 0x8005B4A4
-// Angle between two vectors, scaled to 0..2 (acos(dot / (|a| |b|)) * 2/pi). Returns 0 when a length is 0.
-f32 Vec3AngleBetween(const Vec3* a, const Vec3* b) {
-    f32 ax = a->x, ay = a->y, az = a->z;
-    f32 la2 = az * az + (ax * ax + ay * ay);
-    f32 la = 0.0f;
-    if (la2 > 0.0f) la = sqrtf(la2);  // original: frsqrte with two Newton steps
-    f32 bx = b->x, by = b->y, bz = b->z;
-    f32 lb2 = bz * bz + (bx * bx + by * by);
-    f32 lb = 0.0f;
-    if (lb2 > 0.0f) lb = sqrtf(lb2);
-    f32 denom = la * lb;
-    if (denom <= 0.0f) return 0.0f;
-    f32 c = (az * bz + (ax * bx + ay * by)) / denom;
-    f32 v = c;
-    if (c < -1.0f) v = -1.0f;
-    else if (c > 1.0f) v = 1.0f;
-    f32 w = v;
-    if (v < -1.0f) w = -1.0f;
-    else if (v > 1.0f) w = 1.0f;
-    return 0.63661975f * (f32)fn_8033F1F4((f64)w);
-}
-
-// 0x8005C020
-// Builds a 3x4 matrix (rotation from the quaternion at +0xC..+0x18, translation from +0..+8) of
-// the idx-th bone record of the skeleton data and writes it to outMtx.
-void SkeletonGetBoneMtx(u8* skel, s32 idx, u8* outMtx) {
-    u8* data = *(u8**)(skel + 0x14);
-    u8* rec = data + *(s32*)(data + 0x8) + idx * *(s32*)(data + 0x18);
-    f32 qx = *(f32*)(rec + 0xC);
-    f32 qy = *(f32*)(rec + 0x10);
-    f32 qz = *(f32*)(rec + 0x14);
-    f32 qw = *(f32*)(rec + 0x18);
-    f32 x2 = 2.0f * qx;
-    f32 z2 = 2.0f * qz;
-    f32 y2 = 2.0f * qy;
-    f32 xx = x2 * qx;
-    f32 zz = z2 * qz;
-    f32 yy = y2 * qy;
-    f32 xw = x2 * qw;
-    f32 zy = z2 * qy;
-    *(f32*)(outMtx + 0x14) = zy + xw;
-    *(f32*)(outMtx + 0x0)  = 1.0f - (yy + zz);
-    *(f32*)(outMtx + 0x10) = 1.0f - (xx + zz);
-    *(f32*)(outMtx + 0x1C) = zy - xw;
-    f32 yw = y2 * qw;
-    f32 zx = z2 * qx;
-    *(f32*)(outMtx + 0x20) = 1.0f - (xx + yy);
-    f32 zw = z2 * qw;
-    *(f32*)(outMtx + 0x8)  = zx - yw;
-    *(f32*)(outMtx + 0x18) = zx + yw;
-    f32 yx = y2 * qx;
-    *(f32*)(outMtx + 0x4)  = yx + zw;
-    *(f32*)(outMtx + 0xC)  = yx - zw;
-    *(f32*)(outMtx + 0x24) = *(f32*)(rec + 0x0);
-    *(f32*)(outMtx + 0x28) = *(f32*)(rec + 0x4);
-    *(f32*)(outMtx + 0x2C) = *(f32*)(rec + 0x8);
-}
-
-// 0x8005C204
-// Inverts a 3x4 matrix made of a (possibly scaled) rotation: transposes the 3x3 part, divides each
-// row by its squared length and rotates the negated translation into the new frame.
-void Mtx34Invert(u8* out, u8* in) {
-    f32 m0 = *(f32*)(in + 0x0);
-    f32 m1 = *(f32*)(in + 0x4);
-    f32 m3 = *(f32*)(in + 0xC);
-    f32 m4 = *(f32*)(in + 0x10);
-    f32 m5 = *(f32*)(in + 0x14);
-    f32 m6 = *(f32*)(in + 0x18);
-    f32 m7 = *(f32*)(in + 0x1C);
-    f32 m2 = *(f32*)(in + 0x8);
-    f32 m8 = *(f32*)(in + 0x20);
-    f32 n1 = m5 * m5 + (m3 * m3 + m4 * m4);
-    f32 inv1 = 1.0f / n1;
-    f32 n0 = m2 * m2 + (m0 * m0 + m1 * m1);
-    f32 inv0 = 1.0f / n0;
-    f32 o3 = m1 * inv1;
-    f32 o4 = m4 * inv1;
-    f32 o0 = m0 * inv0;
-    f32 o1 = m3 * inv0;
-    f32 o5 = m7 * inv1;
-    f32 o2 = m6 * inv0;
-    f32 n2 = m8 * m8 + (m6 * m6 + m7 * m7);
-    f32 inv2 = 1.0f / n2;
-    f32 o7 = m5 * inv2;
-    f32 o6 = m2 * inv2;
-    f32 o8 = m8 * inv2;
-    *(f32*)(out + 0x00) = o0;
-    *(f32*)(out + 0x04) = o1;
-    *(f32*)(out + 0x08) = o2;
-    *(f32*)(out + 0x0C) = o3;
-    *(f32*)(out + 0x10) = o4;
-    *(f32*)(out + 0x14) = o5;
-    *(f32*)(out + 0x18) = o6;
-    *(f32*)(out + 0x1C) = o7;
-    *(f32*)(out + 0x20) = o8;
-    f32 t0 = -*(f32*)(in + 0x24);
-    f32 t1 = -*(f32*)(in + 0x28);
-    f32 t2 = -*(f32*)(in + 0x2C);
-    *(f32*)(out + 0x24) = o6 * t2 + (o0 * t0 + o3 * t1);
-    *(f32*)(out + 0x28) = o7 * t2 + (o1 * t0 + o4 * t1);
-    *(f32*)(out + 0x2C) = o8 * t2 + (o2 * t0 + o5 * t1);
-}
 
 // 0x800756E0
 // Instrument-object constructor: base setup, two controller-bound sub-objects, an array of four,

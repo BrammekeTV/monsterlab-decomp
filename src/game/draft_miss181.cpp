@@ -25,9 +25,9 @@ extern u8 lbl_80348F38[];
 
 extern u8 lbl_8035A3C8[];
 extern u8 lbl_8035A588[];
-extern f32 lbl_803C6990[];
+
 extern f32 lbl_805FD770;
-extern f32 lbl_805FD808;
+
 extern u8 lbl_8047C640[];
 extern u8 lbl_8047C7AC[];
 extern u8* lbl_805FB75C;
@@ -91,16 +91,6 @@ f32 fn_8007DD7C(f32* v) {
     f32 sum = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
     if (sum <= lbl_805FD770) return lbl_805FD770;
     return sqrtf(sum);
-}
-
-// 0x80082954
-// Evaluates a cubic-style point at parameter t from the object's coefficient block (+0x280..+0x2B0)
-// and the three-float table lbl_803C6990, writing the xyz result to out.
-void fn_80082954(f32* out, u8* obj, f32 t) {
-    f32 s = lbl_805FD808 * *(f32*)(obj + 0x2B0) * t * t;
-    out[0] = lbl_803C6990[0] * s + *(f32*)(obj + 0x298) * t + *(f32*)(obj + 0x280);
-    out[1] = lbl_803C6990[1] * s + *(f32*)(obj + 0x29C) * t + *(f32*)(obj + 0x284);
-    out[2] = lbl_803C6990[2] * s + *(f32*)(obj + 0x2A0) * t + *(f32*)(obj + 0x288);
 }
 
 // 0x8016A324

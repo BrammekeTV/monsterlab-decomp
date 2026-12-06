@@ -20,18 +20,17 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                 // 0x801F53B0
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
-void  UISetNumber(void* el, s32 n);                             // 0x8019F2A8
+
 void  UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
-s32   UISetTexture(u8* el, void* tex);                          // 0x801A11FC
+
 void  FighterStatsGetChoice(u8* dst, u8* src);                            // copy a choice (action, limb flag, limb)
-u8*   fn_801186FC(u8* rec);                                     // 0x801186FC
-void* fn_8011AD88(void* def, s32 flag);                         // 0x8011AD88
+
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
 u8*   fn_8015A340(u8* p, s32 a);                                // 0x8015A340
 s32   fn_80214F50(u8* p);                                       // 0x80214F50
 s32   fn_80215274(u8* round, s32 side, s32 i);                  // 0x80215274
 s32   fn_8021529C(u8* round, s32 side, s32 i);                  // 0x8021529C
-u8*   fn_80218B8C(void* lab, s32 a);                            // 0x80218B8C
+
 void  fn_800AB028(u8* obj);                                     // 0x800AB028
 void  fn_800ABFA8(u8* a, u8* b);                                // 0x800ABFA8
 void  fn_800ACDE0(u8* obj, u32 h0, u32 h1, u32 h2, s32 idx);    // 0x800ACDE0
@@ -45,7 +44,7 @@ void  fn_800B154C(u8* p, u8* value);                            // 0x800B154C
 void  fn_800B1F80(u8* p, u8* value);                            // 0x800B1F80
 
 extern u32 lbl_805F8628[];      // 0x805F8628 (HUD element hashes, one per side)
-extern u8* lbl_805FB134;        // 0x805FB134 (experiment object)
+
 }
 
 void  fn_8015A2E8(u8* p, u32 unused4, u32 flush);               // 0x8015A2E8 (C++ linkage)
@@ -53,7 +52,7 @@ void  fn_8015A368(u8* p, u32 flush);                            // 0x8015A368 (C
 
 extern u8 gWorldState[];                   // 0x803E6D00 (first word: pointer to the world block)
 extern u8* gBattle;                        // 0x805FBBB8
-extern void* gLab;                         // 0x805FBBC8
+
 extern "C++" void* gScreenSets;            // 0x805FB654
 extern "C++" StringTable* gStringTable;    // 0x805FB910
 extern "C++" void* gStringTable2;          // 0x805FB90C
@@ -77,70 +76,7 @@ static const char* TextFromHash(u32 hash) {
     return "";
 }
 
-struct Rec4C { u32 w[19]; };   // 0x4C-byte db record, copied by value
-
 extern "C" {
-
-// 0x800226F0
-// Refreshes the experiment/lab info screen: money, the name and amount of the selected item (an
-// item record, or a part when no item is selected) and its icon texture.
-void ChallengeRefreshRewardScreen(void) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    u8* exp = lbl_805FB134;
-    if (exp != NULL && *(s32*)exp != 0) exp = NULL;
-    Rec4C rec = *(Rec4C*)(*(u8**)(gGameDb->data + 0x80E0) + *(s32*)(exp + 0x7C) * 0x4C);
-    if (set == NULL) return;
-    u8* elMoney = (u8*)ScreenSetFindElement(set, 0xD74249AFu);
-    u8* elTitle = (u8*)ScreenSetFindElement(set, 0x7D652CB9u);
-    u8* elCount = (u8*)ScreenSetFindElement(set, 0x52D7C1EFu);
-    if (elMoney != NULL) UISetNumber(elMoney, *(s32*)((u8*)gLab + 0x78));
-    if (elTitle != NULL) UISetText(elTitle, TextFromHash(rec.w[1]), 1);
-    u8* elName = (u8*)ScreenSetFindElement(set, 0xA25EA537u);
-    u8* elIcon = (u8*)ScreenSetFindElement(set, 0x99E9F2EAu);
-    if (*(s32*)((u8*)gLab + 0x8) != 0) {
-        u8* sel = fn_80218B8C(gLab, 0);
-        u8 amount = *(u8*)(sel + 0x8);
-        if (elName != NULL) {
-            const char* text;
-            switch (*(s32*)sel) {
-            case 0: {
-                u8* e = *(u8**)(gGameDb->data + 0x4F00) + *(s32*)(sel + 0x4) * 0x10;
-                text = TextFromHash(*(u32*)(e + 0x4));
-                break;
-            }
-            case 1: {
-                u8* e = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(sel + 0x4) * 0x18;
-                text = TextFromHash(*(u32*)(e + 0x4));
-                break;
-            }
-            default:
-                text = NULL;
-                break;
-            }
-            if (text != NULL) UISetText(elName, text, 1);
-            if (elCount != NULL) UISetNumber(elCount, amount);
-        }
-        if (elIcon != NULL) {
-            u8* tex = fn_801186FC(sel);
-            *(u8**)(exp + 0x84) = tex;
-            if (tex != NULL) UISetTexture(elIcon, tex);
-        }
-    } else {
-        s32 idx = *(s32*)((u8*)gLab + 0x58);
-        if (idx != -1) {
-            u8* e = *(u8**)(gGameDb->data + 0x6C18) + idx * 0x24;
-            PartDef tmp;
-            PartDbGetDef(&tmp, gGameDb, *(s32*)(e + 0x20));
-            PartDef def = tmp;
-            if (elName != NULL) UISetText(elName, TextFromHash(def.tierName[0]), 1);
-            if (elIcon != NULL) {
-                void* tex = fn_8011AD88(&def, 0);
-                *(void**)(exp + 0x84) = tex;
-                if (tex != NULL) UISetTexture(elIcon, tex);
-            }
-        }
-    }
-}
 
 // 0x800A81A8
 // Sorts the world object's loaded props into the controller's slots by the hash at +0x9C->+8

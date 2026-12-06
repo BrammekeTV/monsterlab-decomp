@@ -9,15 +9,10 @@ extern "C" {
 extern "C" {
 
 void CatchMinigame_UpdateBase(void* g, f32 dt);                        // 0x800224C4
-void CharacterResetGroundState(u8* c, s32 a, s32 b);                   // 0x8005BAD4
 
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-
-void* PhysicsBodyGet(void* handle);                                    // 0x801B1840
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);            // 0x80209E70
 u32 RandomU32(void);                                                   // 0x80143460
 
-s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 s32 UISetTexture(u8* el, s32 tex);                                     // 0x801A11FC
 void PathSegment_SetBezier(u8* a, u8* b, u8* c, u8* d);                          // 0x8002C15C
 s32 fn_80031114(u8* list, f32* v);                                     // 0x80031114
@@ -34,20 +29,15 @@ u8 fn_8003CB08(u8* p);                                                 // 0x8003
 void fn_8003CBB0(u8* p, f32 dt);                                       // 0x8003CBB0
 u8* fn_8003CF14(u8* p);                                                // 0x8003CF14
 
-s32 fn_80139140(void* world, f32* p0, f32* p1, u8* hit, s32 a, s32 b); // 0x80139140
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                         // 0x8019BBA4
-void* fn_801B7198(void* anim, s32 a);                                  // 0x801B7198
+
 void* fn_801D40E0(s32 n);                                              // 0x801D40E0
 void* fn_80209814(void* v);                                            // 0x80209814
 void fn_8020A398(s32 handle);                                          // 0x8020A398
 
-extern u8 gWorldState[];                                               // 0x803E6D00
 extern u8 lbl_803C4298[];                                              // 0x803C4298
 }
 
-extern "C++" void* gEventMgr;           // 0x805FB6C8
-
-extern "C++" s32 lbl_805FB6B8;          // 0x805FB6B8
 extern "C++" void* lbl_805FBBAC;        // 0x805FBBAC (voice SFX handle)
 
 // Value of the unsigned-int to float scale used by RandomU32 callers (1 / 2^32).
@@ -253,144 +243,6 @@ void TomatoSlap_LaunchTomato(u8* arg0, s32 arg1) {
             sp = sprites[i];
             (*(void (**)(u8*, s32))(*(u8**)(sp + 0x138) + 0x2C))(sp, 0x18);
             return;
-        }
-    }
-}
-
-// 0x800571D4
-// Applies the push vector (direction at arg1+0xC.. scaled by arg1+0x18) to the object's position and
-// physics body, flags it as moved, removes the velocity component (at +0x844) heading against the
-// push, and sends a hit event to the other object (arg1+0x5C) when it has a listener. Returns 1.
-s32 CharacterBase_OnPush(u8* arg0, u8* arg1) {
-    f32 s = *(f32*)(arg1 + 0x18);
-    f32 vx = *(f32*)(arg1 + 0xC) * s;
-    f32 vy = *(f32*)(arg1 + 0x10) * s;
-    u8* other = *(u8**)(arg1 + 0x5C);
-    f32 vz = *(f32*)(arg1 + 0x14) * s;
-    u8* pos = *(u8**)(arg0 + 0x4);
-    *(f32*)(pos + 0x0) = *(f32*)(pos + 0x0) + vx;
-    *(f32*)(pos + 0x4) = *(f32*)(pos + 0x4) + vy;
-    *(f32*)(pos + 0x8) = *(f32*)(pos + 0x8) + vz;
-    void* handle = *(void**)(arg0 + 0x8C);
-    if (handle != NULL && PhysicsBodyGet(handle) != NULL) {
-        u8* body = (u8*)PhysicsBodyGet(*(void**)(arg0 + 0x8C));
-        *(f32*)(body + 0x14) = *(f32*)(body + 0x14) + vx;
-        *(f32*)(body + 0x18) = *(f32*)(body + 0x18) + vy;
-        *(f32*)(body + 0x1C) = *(f32*)(body + 0x1C) + vz;
-    }
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    f32 len2 = (vz * vz) + ((vx * vx) + (vy * vy));
-    f32 nx, ny, nz;
-    if (len2 == 0.0f) {
-        nx = 0.0f;
-        ny = 0.0f;
-        nz = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        nx = vx * inv;
-        ny = vy * inv;
-        nz = vz * inv;
-    }
-    f32 dot = (nz * *(f32*)(arg0 + 0x84C)) + ((nx * *(f32*)(arg0 + 0x844)) + (ny * *(f32*)(arg0 + 0x848)));
-    if (dot < 0.0f) {
-        *(f32*)(arg0 + 0x844) = *(f32*)(arg0 + 0x844) - (nx * dot);
-        *(f32*)(arg0 + 0x848) = *(f32*)(arg0 + 0x848) - (ny * dot);
-        *(f32*)(arg0 + 0x84C) = *(f32*)(arg0 + 0x84C) - (0.0f * dot);
-    }
-    if (*(u32*)(other + 0x838) & 0x4000) {
-        // The planar direction away from `other` and its 16x scaling are computed here in the
-        // original but never used.
-        s32* listener = *(s32**)(other + 0xA4);
-        if (listener == NULL) {
-            return 1;
-        }
-        if (*listener == 0) {
-            return 1;
-        }
-        EventSend(gEventMgr, other, other, 0x666DD44FU, 0, 0, 1, 0);
-    }
-    return 1;
-}
-
-// 0x8005AD90
-// Character physics step: runs the trigger actions of the current ground object (flagging the
-// character when the object has no owner), decays the velocity at +0x844 by the drag factor
-// (+0x85C * +0x24), resets the ground contact, raycasts down from the position to refresh the
-// ground height (+0x7D4), and when airborne-ish (no flag 0x400000, low z, no jump timer) cancels
-// the velocity component along the ground normal (+0x7A4) and resets the ground state.
-void CharacterBase_PhysicsStep(u8* arg0) {
-    s32 groundId = *(s32*)(arg0 + 0x7B0);
-    u8* ground = (u8*)fn_801B7198(&groundId, 0);
-    if (ground != NULL) {
-        if (*(s32*)(ground + 0x8C) == 0) {
-            *(s32*)(arg0 + 0x790) = 1;
-            *(u32*)(arg0 + 0x838) |= 0x02000000;
-        }
-        u8* owner = *(u8**)(ground + 0x9C);
-        if (owner != NULL && ((*(u32*)(owner + 0xA4) >> 27) & 0xF)) {
-            TriggerDoAction(owner + 0xA4, arg0, ground);
-        }
-        if ((*(u32*)(ground + 0x74) >> 27) & 0xF) {
-            TriggerDoAction(ground + 0x74, arg0, ground);
-        }
-    }
-    f32 drag = *(f32*)(arg0 + 0x85C) * *(f32*)(arg0 + 0x24);
-    f32 dx = *(f32*)(arg0 + 0x844) * drag;
-    f32 dy = *(f32*)(arg0 + 0x848) * drag;
-    f32 dz = *(f32*)(arg0 + 0x84C) * drag;
-    *(s32*)(arg0 + 0x7B4) = 0;
-    *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
-    *(f32*)(arg0 + 0x7B8) = 0.0f;
-    *(f32*)(arg0 + 0x7BC) = 0.0f;
-    *(f32*)(arg0 + 0x7C0) = 0.0f;
-    *(f32*)(arg0 + 0x7C4) = 0.0f;
-    *(f32*)(arg0 + 0x7C8) = 0.0f;
-    *(f32*)(arg0 + 0x7CC) = 0.0f;
-    *(f32*)(arg0 + 0x7D0) = 1.0f;
-    *(f32*)(arg0 + 0x844) = *(f32*)(arg0 + 0x844) - dx;
-    *(f32*)(arg0 + 0x848) = *(f32*)(arg0 + 0x848) - dy;
-    *(f32*)(arg0 + 0x84C) = *(f32*)(arg0 + 0x84C) - dz;
-
-    // Ray query: start = position, direction (-0, -0, -1), result record cleared.
-    f32 dir[3] = {-0.0f, -0.0f, -1.0f};
-    f32 from[6];
-    s32 hitBuf[0x1E];
-    u8* hit = (u8*)hitBuf;
-    u8* pos = *(u8**)(arg0 + 0x4);
-    from[0] = *(f32*)(pos + 0x0);
-    from[1] = *(f32*)(pos + 0x4);
-    from[2] = *(f32*)(pos + 0x8);
-    from[3] = dx;
-    from[4] = dy;
-    from[5] = dz;
-    for (s32 i = 0; i < 0x1E; i++) {
-        hitBuf[i] = 0;
-    }
-    hitBuf[(0xE8 - 0x94) / 4] = 7;
-    fn_80139140(gWorldState, from, dir, hit, 0, 0);
-    *(f32*)(arg0 + 0x7D4) = *(f32*)(hit + 0x18);
-    if (!(*(u32*)(arg0 + 0x838) & 0x400000)) {
-        f32 vz = *(f32*)(arg0 + 0x858) + *(f32*)(arg0 + 0x84C);
-        f32 timer = (-6.0f * *(f32*)(arg0 + 0x7EC)) + *(f32*)(arg0 + 0x760);
-        f32 vx = *(f32*)(arg0 + 0x850) + *(f32*)(arg0 + 0x844);
-        *(f32*)(arg0 + 0x760) = timer;
-        f32 vy = *(f32*)(arg0 + 0x854) + *(f32*)(arg0 + 0x848);
-        if (vz < 0.5f) {
-            if (*(f32*)(arg0 + 0x7D8) >= 0.0f) {
-                if (timer <= 0.0f) {
-                    f32 nx = *(f32*)(arg0 + 0x7A4);
-                    f32 ny = *(f32*)(arg0 + 0x7A8);
-                    f32 nz = *(f32*)(arg0 + 0x7AC);
-                    f32 dot = (nz * vz) + ((nx * vx) + (ny * vy));
-                    *(f32*)(arg0 + 0x844) = *(f32*)(arg0 + 0x844) - (nx * dot);
-                    *(f32*)(arg0 + 0x848) = *(f32*)(arg0 + 0x848) - (ny * dot);
-                    *(f32*)(arg0 + 0x84C) = *(f32*)(arg0 + 0x84C) - (nz * dot);
-                    CharacterResetGroundState(arg0, 0, 0);
-                }
-            }
         }
     }
 }

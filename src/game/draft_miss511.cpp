@@ -14,14 +14,13 @@ static void SetObjMode2(u8* obj) {
 
 extern "C" {
 void operator_delete(void* p);                                              // 0x801D426C
-s32 PartGetCurrentHealth(const PartInstance* p);                            // 0x8021EF68
-void PartSetHealth(PartInstance* p, s32 hp);                                // 0x8021D8EC
+
 void* ScreenSetsCurrent(void* sets);                                        // 0x8018D1E4
 void* ScreenSetFindElement(void* set, u32 hash);                            // 0x80198F18
 u32 StringHash(const char* s);                                              // 0x801EB704
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
-void Challenge_PlayChatter2(void);                                                     // 0x80023160
+
 void fn_8006FAF4(u8* p, s32 a);                                             // 0x8006FAF4
 u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
 void fn_80146FB8(u8* p);                                                    // 0x80146FB8
@@ -34,7 +33,7 @@ u8* fn_801F5DE4(u8* p, s32 del);                                            // 0
 u8* fn_801F6238(u8* p, s32 del);                                            // 0x801F6238
 u8* fn_801F9598(u8* p, s32 del);                                            // 0x801F9598
 void fn_80087720(u8* p);                                        // 0x80087720
-void FighterSlotStoreToPart(u8* p);                                                    // 0x8020E950
+
 void OSLockMutex(u8* p);                                                    // 0x8023A5B0
 void OSUnlockMutex(u8* p);                                                    // 0x8023A68C
 s32 fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);                     // 0x802E6528
@@ -51,25 +50,10 @@ extern u32 lbl_805FB9F0;                                                    // 0
 extern f32 lbl_805FBB3C;                                                    // 0x805FBB3C
 extern f32 lbl_80600480;                                                    // 0x80600480 (float constant)
 extern f32 lbl_805FE178;                                                    // 0x805FE178 (float constant, 0.0)
-extern f32 lbl_805FCC20;                                                    // 0x805FCC20 (float constant)
-extern f32 lbl_805FCC3C;                                                    // 0x805FCC3C (float constant)
+
 }
 
 extern "C" {
-
-// 0x80030184
-// Sets the flag at +0xF7C and calls Challenge_PlayChatter2 once, when the value at +0x6C is inside
-// (0, +0x78 * k) and the bits of (+0xF60 ^ 5) give a negative test.
-void CatchMinigame_PlayChatter2(u8* p) {
-    f32 pos = *(f32*)(p + 0x6C);
-    s32 x = *(s32*)(p + 0xF60) ^ 5;
-    s32 bits = (x >> 1) - (x & 5);
-    if (pos > lbl_805FCC20 && pos < *(f32*)(p + 0x78) * lbl_805FCC3C &&
-        *(u8*)(p + 0xF7C) == 0 && bits < 0) {
-        Challenge_PlayChatter2();
-        *(u8*)(p + 0xF7C) = 1;
-    }
-}
 
 // 0x80037EA0
 // Clears the "AnimatedBackground" element if it is in the current screen set, zeroes +0x14C, and sends
@@ -81,23 +65,6 @@ void ScrubChallenge_ClearBackground(u8* p) {
     u8* obj = *(u8**)(p + 0x154);
     *(s32*)(p + 0x14C) = 0;
     SetObjMode2(obj);
-}
-
-// 0x8004DDEC
-// For each of the five part slots at +0xC4C that is set: runs FighterSlotStoreToPart on it and sets the matching
-// part at +0x89C + 4*i to the part's current health.
-void CharacterStorePartHealth(u8* p) {
-    if (*(u8**)(p + 0xC4C) != NULL) {
-        s32 i;
-        for (i = 0; i < 5; i++) {
-            u8* el = *(u8**)(*(u8**)(p + 0xC4C) + i * 4);
-            if (el != NULL) {
-                FighterSlotStoreToPart(el);
-                PartSetHealth((PartInstance*)*(u8**)(p + 0x89C + i * 4),
-                              PartGetCurrentHealth((const PartInstance*)*(u8**)el));
-            }
-        }
-    }
 }
 
 // 0x800A5C2C

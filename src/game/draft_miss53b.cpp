@@ -9,10 +9,6 @@ extern "C++" u8    gWorldState[];              // 0x803E6D00
 
 extern "C++" u8    lbl_803C4298[];             // object table (+0x38 used)
 
-extern "C++" u8    lbl_80346700[];             // s32 table indexed by RaySceneTest
-
-extern "C++" u8    lbl_8035B6C0[];             // vtable
-
 extern "C++" u8    lbl_8035CBA8[];             // vtable
 extern "C++" u8    lbl_8035CCA0[];             // vtable
 extern "C++" u8    lbl_8035CDE8[];             // vtable
@@ -27,7 +23,7 @@ void  fn_8008D278(u8* a, u8* b);                                 // 0x8008D278
 void  fn_8008D698(u8* a, s32 b);                                 // 0x8008D698
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
-s32   RaySceneTest(void* ray);                                   // 0x80070458
+
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 
 u8* fn_801F61AC(u8* arg0, s32 arg1);                                 // 0x801F61AC
@@ -36,29 +32,6 @@ u8*   fn_801F9544(u8* p, s32 a4);                                // 0x801F9544
 }
 
 extern "C" {
-
-// 0x80085C34
-void fn_80085C34(u8* arg0, s32 arg1) {
-    s32 t = *(s32*)(arg0 + 0x288) - arg1;
-    *(s32*)(arg0 + 0x288) = t;
-    if (t > 0) {
-        return;
-    }
-    if (*(u8*)(arg0 + 0x270) == 0) {
-        *(f32*)(arg0 + 0x268) = *(f32*)(arg0 + 0x26C);
-    }
-    *(s32*)(arg0 + 0x288) = *(s32*)(lbl_80346700 + RaySceneTest(arg0) * 4);
-}
-
-// 0x80086780
-void* fn_80086780(void* obj, s32 a, void* params, s32 b) {
-    u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
-    *(void**)p = lbl_8035B6C0;
-    *(s32*)(p + 0x264) = 0;
-    *(s32*)(p + 0x268) = -1;
-    return obj;
-}
 
 // Ends a 3-stage sequence: each object in the table at +0x294 gets an event and a flag, then
 // the state fields are cleared. Returns the element count it had on entry.
