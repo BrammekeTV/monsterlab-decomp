@@ -1,5 +1,5 @@
 // Missing functions batch 234: experiment/lab UI refresh (ChallengeRefreshRewardScreen), world object slot setup
-// (fn_800A81A8), palette classification (WeldingPlate_ClassifyTexture), axis name lookup (fn_800D2D38) and the
+// (GrowJuice_SetupZone), palette classification (WeldingPlate_ClassifyTexture), axis name lookup (fn_800D2D38) and the
 // combat HUD action name label (fn_80048CB4).
 #include "types.h"
 #include "game/part.h"
@@ -29,15 +29,15 @@ s32   fn_80214F50(u8* p);                                       // 0x80214F50
 s32   fn_80215274(u8* round, s32 side, s32 i);                  // 0x80215274
 s32   fn_8021529C(u8* round, s32 side, s32 i);                  // 0x8021529C
 
-void  fn_800AB028(u8* obj);                                     // 0x800AB028
-void  fn_800ABFA8(u8* a, u8* b);                                // 0x800ABFA8
-void  fn_800ACDE0(u8* obj, u32 h0, u32 h1, u32 h2, s32 idx);    // 0x800ACDE0
+void  GrowJuiceProjectile_Hide(u8* obj);                                     // 0x800AB028
+void  GrowJuiceSeed_Init(u8* a, u8* b);                                // 0x800ABFA8
+void  GrowJuiceLauncher_Init(u8* obj, u32 h0, u32 h1, u32 h2, s32 idx);    // 0x800ACDE0
 s32   fn_800AD130(u8* a, u8* b);                                // 0x800AD130
-void  fn_800AD9C4(u8* a, u8* b);                                // 0x800AD9C4
-void  fn_800AF6A0(u8* obj, f32* pos);                           // 0x800AF6A0
-s32   fn_800AFA54(u8* a, u8* b);                                // 0x800AFA54
-void  fn_800B07F0(u8* obj, f32* pos);                           // 0x800B07F0
-s32   fn_800B0CB4(u8* p, u8* value);                            // 0x800B0CB4
+void  GrowJuiceTentacle_Init(u8* a, u8* b);                                // 0x800AD9C4
+void  GrowJuiceWeapon_Place(u8* obj, f32* pos);                           // 0x800AF6A0
+s32   GrowJuiceWeapon_AddRound(u8* a, u8* b);                                // 0x800AFA54
+void  GrowJuiceWeaponBase_Place(u8* obj, f32* pos);                           // 0x800B07F0
+s32   GrowJuiceWeaponBase_AddRound(u8* p, u8* value);                            // 0x800B0CB4
 void  fn_800B154C(u8* p, u8* value);                            // 0x800B154C
 void  fn_800B1F80(u8* p, u8* value);                            // 0x800B1F80
 
@@ -76,7 +76,7 @@ extern "C" {
 // 0x800A81A8
 // Sorts the world object's loaded props into the controller's slots by the hash at +0x9C->+8
 // (each one is flagged 0x400000 and sent through its setup call), then wires the groups together.
-void fn_800A81A8(u8* p) {
+void GrowJuice_SetupZone(u8* p) {
     u8* sub = p;      // +0xB8.. group
     u8* grp2 = p;     // +0xE0.. group
     u8* grp3 = p;     // +0x118.. group
@@ -113,32 +113,32 @@ void fn_800A81A8(u8* p) {
             case 0x0C46F507:
                 *(u8**)(p + 0x98) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_800ACDE0(*(u8**)(p + 0x98), 0x6EA76A13u, 0x18DB6703u, 0x429F3B83u, 1);
+                GrowJuiceLauncher_Init(*(u8**)(p + 0x98), 0x6EA76A13u, 0x18DB6703u, 0x429F3B83u, 1);
                 break;
             case 0x276BA6C4:
                 *(u8**)(p + 0x9C) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_800ACDE0(*(u8**)(p + 0x9C), 0xE83318BDu, 0x29337D9Eu, 0xDB966A39u, 2);
+                GrowJuiceLauncher_Init(*(u8**)(p + 0x9C), 0xE83318BDu, 0x29337D9Eu, 0xDB966A39u, 2);
                 break;
             case 0x3E709785:
                 *(u8**)(p + 0xA0) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_800ACDE0(*(u8**)(p + 0xA0), 0x236FCB18u, 0x8F44762Au, 0xAC915AAFu, 3);
+                GrowJuiceLauncher_Init(*(u8**)(p + 0xA0), 0x236FCB18u, 0x8F44762Au, 0xAC915AAFu, 3);
                 break;
             case 0x71310142:
                 *(u8**)(p + 0xA4) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_800ACDE0(*(u8**)(p + 0xA4), 0x3E6AFBA0u, 0x4AE348A4u, 0x32F5CF0Cu, 4);
+                GrowJuiceLauncher_Init(*(u8**)(p + 0xA4), 0x3E6AFBA0u, 0x4AE348A4u, 0x32F5CF0Cu, 4);
                 break;
             case 0x682A3003:
                 *(u8**)(p + 0xA8) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_800ACDE0(*(u8**)(p + 0xA8), 0xF5362805u, 0xEC944310u, 0x45F2FF9Au, 5);
+                GrowJuiceLauncher_Init(*(u8**)(p + 0xA8), 0xF5362805u, 0xEC944310u, 0x45F2FF9Au, 5);
                 break;
             case 0x430763C0:
                 *(u8**)(p + 0xAC) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_800ACDE0(*(u8**)(p + 0xAC), 0x73A25AABu, 0xDD7C598Du, 0xDCFBAE20u, 6);
+                GrowJuiceLauncher_Init(*(u8**)(p + 0xAC), 0x73A25AABu, 0xDD7C598Du, 0xDCFBAE20u, 6);
                 break;
             case 0x6D3BDFAA: {
                 f32 v[3];
@@ -147,7 +147,7 @@ void fn_800A81A8(u8* p) {
                 v[0] = *(f32*)(p + 0x6D0);
                 v[1] = *(f32*)(p + 0x6D4);
                 v[2] = *(f32*)(p + 0x6D8);
-                fn_800AF6A0(*(u8**)(p + 0xB0), v);
+                GrowJuiceWeapon_Place(*(u8**)(p + 0xB0), v);
                 break;
             }
             case (s32)0xBAC5C3F2: {
@@ -157,13 +157,13 @@ void fn_800A81A8(u8* p) {
                 v[0] = *(f32*)(p + 0x6D0);
                 v[1] = *(f32*)(p + 0x6D4);
                 v[2] = *(f32*)(p + 0x6D8);
-                fn_800B07F0(*(u8**)(p + 0xB4), v);
+                GrowJuiceWeaponBase_Place(*(u8**)(p + 0xB4), v);
                 break;
             }
             case (s32)0x861FD133:
                 *(u8**)(sub + 0xB8) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
-                fn_800AB028(*(u8**)(sub + 0xB8));
+                GrowJuiceProjectile_Hide(*(u8**)(sub + 0xB8));
                 sub += 4;
                 break;
             case (s32)0xBA7D0996:
@@ -200,14 +200,14 @@ void fn_800A81A8(u8* p) {
         fn_800AD130(*(u8**)(p + 0x98 + k * 4), *(u8**)(p + 0x94));
     }
     for (s32 k = 0; k < 5; k++) {
-        fn_800B0CB4(*(u8**)(p + 0xB4), *(u8**)(p + 0xB8 + k * 4));
+        GrowJuiceWeaponBase_AddRound(*(u8**)(p + 0xB4), *(u8**)(p + 0xB8 + k * 4));
     }
     for (s32 k = 5; k < 10; k++) {
-        fn_800AFA54(*(u8**)(p + 0xB0), *(u8**)(p + 0x14 + 0xB8 + (k - 5) * 4));
+        GrowJuiceWeapon_AddRound(*(u8**)(p + 0xB0), *(u8**)(p + 0x14 + 0xB8 + (k - 5) * 4));
     }
     u8* tmp[7];
     for (s32 k = 0; k < 7; k++) {
-        fn_800AD9C4(*(u8**)(p + 0x118 + k * 4), *(u8**)(p + 0x134 + k * 4));
+        GrowJuiceTentacle_Init(*(u8**)(p + 0x118 + k * 4), *(u8**)(p + 0x134 + k * 4));
         tmp[k] = *(u8**)(p + 0x118 + k * 4);
     }
     for (s32 k = 0; k < 7; k++) {
@@ -225,9 +225,9 @@ void fn_800A81A8(u8* p) {
     u8* q = p;
     for (s32 k = 0; k < 14; k++) {
         if (k < 7) {
-            fn_800ABFA8(*(u8**)(q + 0xE0), *(u8**)(q + 0x118));
+            GrowJuiceSeed_Init(*(u8**)(q + 0xE0), *(u8**)(q + 0x118));
         } else {
-            fn_800ABFA8(*(u8**)(q + 0xE0), NULL);
+            GrowJuiceSeed_Init(*(u8**)(q + 0xE0), NULL);
         }
         q += 4;
     }

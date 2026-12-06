@@ -10,7 +10,7 @@ extern "C" {
 void  operator_delete(void* p);                                         // 0x801D426C
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0 (base dtor)
-void  fn_800B0B88(u8* p);                                               // 0x800B0B88
+void  GrowJuiceWeaponBase_Reset(u8* p);                                               // 0x800B0B88
 void ExperimentBase_UpdateHints(u8* arg0, f32 dt);                                               // 0x800704AC
 void  fn_800B82E0(u8* child, f32 delta);                                // 0x800B82E0
 void  fn_800B8180(u8* p);                                               // 0x800B8180
@@ -40,11 +40,11 @@ extern f32 lbl_80346078[];          // 0x80346078 (f32 table indexed by RayScene
 extern "C" {
 
 // 0x800B0778
-// Deleting destructor: sets vtable lbl_8035DE40, runs fn_800B0B88 and base dtor GameEntity_Delete, frees if del > 0.
-u8* fn_800B0778(u8* p, s32 del) {
+// Deleting destructor: sets vtable lbl_8035DE40, runs GrowJuiceWeaponBase_Reset and base dtor GameEntity_Delete, frees if del > 0.
+u8* GrowJuiceWeaponBase_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)(p + 0x0) = lbl_8035DE40;
-        fn_800B0B88(p);
+        GrowJuiceWeaponBase_Reset(p);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }

@@ -54,7 +54,7 @@ extern "C" {
 // 0x800B1AD0
 // Sweeps the sphere of arg1 (moved from +0x20 to +0x14, radius +0x3C) against the enabled spheres
 // in the lists hanging off arg0+0x8C. Returns 1 and the hit sphere centre in out, else 0 and zeros.
-s32 fn_800B1AD0(u8* arg0, u8* arg1, f32* out) {
+s32 GrowJuiceHeart_TestHitPoint(u8* arg0, u8* arg1, f32* out) {
     f32 mx = *(f32*)(arg1 + 0x14) - *(f32*)(arg1 + 0x20);
     f32 my = *(f32*)(arg1 + 0x18) - *(f32*)(arg1 + 0x24);
     f32 mz = *(f32*)(arg1 + 0x1C) - *(f32*)(arg1 + 0x28);

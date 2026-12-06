@@ -17,8 +17,8 @@ void  operator_delete(void* p);
 void  ExperimentBase_Reset(u8* p);
 void  ExperimentBase_UpdateHints(u8* p, f32 dt);
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);
-void  fn_800AA8C0(u8* p);
-void  fn_800AC0F0(u8* p, f32 dt);                                           // arg0 read as a pointer slot
+void  GrowJuice_TriggerRandomLauncher(u8* p);
+void  GrowJuiceSeed_Update(u8* p, f32 dt);                                           // arg0 read as a pointer slot
 
 void  fn_800B2F98(u8* p);
 u8*   fn_800C6CA4(u8* p, s32 del);
@@ -115,7 +115,7 @@ void * fn_801EE160(u8 * p, s32 del) {
 
 // 0x800A8E3C
 // Ticks the float at +0x158 down by dt (reset to lbl_805FDF50 when it reaches lbl_805FDF18), then updates 14 pointer slots from +0xE0.
-void fn_800A8E3C(u8 * p, f32 dt) {
+void GrowJuice_UpdateHints(u8 * p, f32 dt) {
     f32 v;
     s32 i;
 
@@ -124,11 +124,11 @@ void fn_800A8E3C(u8 * p, f32 dt) {
     *(f32*)(p + 0x158) = v;
     if (v <= lbl_805FDF18) {
         *(f32*)(p + 0x158) = lbl_805FDF50;
-        fn_800AA8C0(p);
+        GrowJuice_TriggerRandomLauncher(p);
     }
     i = 0;
     do {
-        fn_800AC0F0(*(u8**)(p + 0xE0 + i * 4), dt);
+        GrowJuiceSeed_Update(*(u8**)(p + 0xE0 + i * 4), dt);
         i += 1;
     } while (i < 0xE);
 }

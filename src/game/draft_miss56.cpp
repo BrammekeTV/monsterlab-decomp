@@ -322,7 +322,7 @@ void SawBlade_UpdateAnim(u8* arg0) {
 // 0x800ABA44
 // Releases the two box-shaped handles at +0x290 / +0x294: sends the box (centre +0x27C..,
 // half extents +0x298..) to the handle with fn_801C4B90 / fn_801C5CC0, and frees it.
-void fn_800ABA44(u8* arg0) {
+void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
     f32 hi[3], lo[3];
     if (*(u8**)(arg0 + 0x290) != NULL) {
         hi[0] = *(f32*)(arg0 + 0x27C) + *(f32*)(arg0 + 0x298);

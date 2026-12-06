@@ -54,7 +54,7 @@ void GameFlowQuitGame(void) {
 
 // 0x800A7D88
 // Sends event `hash` to obj once, guarded by bit 0 of obj->sub+0x20 (bit set while the event runs).
-void fn_800A7D88(void* obj, u32 hash) {
+void GrowJuice_SendEventOnce(void* obj, u32 hash) {
     u8* o = (u8*)obj;
     u8* sub = *(u8**)(o + 0x4);
     s32 flags = *(s32*)(sub + 0x20);

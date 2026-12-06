@@ -43,7 +43,7 @@ void    fn_80162990(u8* p, s32 h);                                              
 BOOL    fn_80147554(s32 button);                                                         // 0x80147554
 f32     fn_800C3E84(u8* a);                                                              // 0x800C3E84
 void    fn_800C324C(u8* a, u8* b, f32 c);                                                // 0x800C324C
-void    fn_800AD29C(s32 a, u8* b);                                                       // 0x800AD29C
+void    GrowJuiceLauncher_Trigger(s32 a, u8* b);                                                       // 0x800AD29C
 
 void    AstralAvatar_Reset(u8* arg0);                                                           // 0x8009C4EC
 
@@ -296,8 +296,8 @@ void AstralAvatar_Reset(u8* arg0) {
 }
 
 // 0x800AA8C0
-// Picks one of six slot objects at random among those whose flag at +0x264 is clear, and calls fn_800AD29C on it.
-void fn_800AA8C0(u8* arg0) {
+// Picks one of six slot objects at random among those whose flag at +0x264 is clear, and calls GrowJuiceLauncher_Trigger on it.
+void GrowJuice_TriggerRandomLauncher(u8* arg0) {
     s32 freeCount = 0;
     for (s32 k = 0; k < 6; k++) {
         if (*(s32*)(*(u8**)(arg0 + 0xFC + k * 4) + 0x264) == 0) freeCount++;
@@ -307,7 +307,7 @@ void fn_800AA8C0(u8* arg0) {
         for (s32 k = 0; k < 6; k++) {
             if (*(s32*)(*(u8**)(arg0 + 0xFC + k * 4) + 0x264) == 0) {
                 if (pick == 0) {
-                    fn_800AD29C(*(s32*)(arg0 + 0x98 + k * 4), *(u8**)(arg0 + 0xFC + k * 4));
+                    GrowJuiceLauncher_Trigger(*(s32*)(arg0 + 0x98 + k * 4), *(u8**)(arg0 + 0xFC + k * 4));
                     return;
                 }
                 pick--;
@@ -319,7 +319,7 @@ void fn_800AA8C0(u8* arg0) {
 // 0x800AB468
 // Moves the sub-object by arg1 times a constant along the direction from the reference point at +0x270..+0x278
 // (normalized), keeping the old position in +0x27C..+0x284, and sets the sub-object flags.
-void fn_800AB468(u8* arg0, f32 arg1) {
+void GrowJuiceProjectile_Advance(u8* arg0, f32 arg1) {
     f32 dx = *(f32*)(arg0 + 0x264) - *(f32*)(arg0 + 0x270);
     f32 dy = *(f32*)(arg0 + 0x268) - *(f32*)(arg0 + 0x274);
     f32 dz = *(f32*)(arg0 + 0x26C) - *(f32*)(arg0 + 0x278);

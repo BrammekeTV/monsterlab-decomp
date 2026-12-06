@@ -19,15 +19,15 @@ s32   RaySceneTest(void* ray);                                 // 0x80070458 (ig
 int   SysSprintf(char* buf, const char* fmt, ...);             // 0x80142EF8
 s32   fn_80099AD8(void);                                       // 0x80099AD8
 void  fn_800AA7A8(u8* p);                                      // 0x800AA7A8
-void  fn_800AA8C0(u8* p);                                      // 0x800AA8C0
-void  fn_800AC0F0(u8* p, f32 dt);                              // 0x800AC0F0
+void  GrowJuice_TriggerRandomLauncher(u8* p);                                      // 0x800AA8C0
+void  GrowJuiceSeed_Update(u8* p, f32 dt);                              // 0x800AC0F0
 void  fn_800AE3A8(f32 dt);                                     // 0x800AE3A8
-void  fn_800AFBEC(u8* p, f32 dt);                              // 0x800AFBEC
-void  fn_800AFF8C(u8* arg0, u8* arg1);                         // 0x800AFF8C
-void  fn_800B0118(u8* p, f32 angle);                           // 0x800B0118
-void  fn_800B0D08(u8* p);                              // 0x800B0D08
-void  fn_800B10BC(u8* p, f32 angle);                           // 0x800B10BC
-void  fn_800B1674(u8* p, f32 dt);                              // 0x800B1674
+void  GrowJuiceWeapon_UpdateRounds(u8* p, f32 dt);                              // 0x800AFBEC
+void  GrowJuiceWeapon_AimAt(u8* arg0, u8* arg1);                         // 0x800AFF8C
+void  GrowJuiceWeapon_UpdateAim(u8* p, f32 angle);                           // 0x800B0118
+void  GrowJuiceWeaponBase_UpdateReload(u8* p);                              // 0x800B0D08
+void  GrowJuiceWeaponBase_UpdateAim(u8* p, f32 angle);                           // 0x800B10BC
+void  GrowJuiceHeart_UpdateLevel(u8* p, f32 dt);                              // 0x800B1674
 void  fn_800B4664(u8* p, f32 dt);                              // 0x800B4664
 void  fn_800B63F4(u8* p, f32 dt);                              // 0x800B63F4
 s32   fn_800B6848(u8* p);                                      // 0x800B6848
@@ -280,21 +280,21 @@ void CastleSaw_SetupCamera(u8* arg0) {
 // 0x800AA094
 // Per-frame update of a guide object: ticks the 14 + 10 child parts, updates the two sub
 // objects and counts down the two timers (+0x154 reroll timer, +0x158 blink timer).
-void fn_800AA094(u8* arg0, f32 dt) {
+void GrowJuice_UpdateObjects(u8* arg0, f32 dt) {
     for (s32 i = 0; i < 0xE; i++) {
-        fn_800AC0F0(*(u8**)(arg0 + 0xE0 + i * 4), dt);
+        GrowJuiceSeed_Update(*(u8**)(arg0 + 0xE0 + i * 4), dt);
         fn_801B7020(*(u8**)(arg0 + 0xE0 + i * 4));
     }
-    fn_800B1674(*(u8**)(arg0 + 0x94), dt);
-    fn_800B0118(*(u8**)(arg0 + 0xB0), *(f32*)(arg0 + 0x71C));
+    GrowJuiceHeart_UpdateLevel(*(u8**)(arg0 + 0x94), dt);
+    GrowJuiceWeapon_UpdateAim(*(u8**)(arg0 + 0xB0), *(f32*)(arg0 + 0x71C));
     f32 pos[3];
     pos[0] = *(f32*)(arg0 + 0x6AC);
     pos[1] = *(f32*)(arg0 + 0x6B0);
     pos[2] = *(f32*)(arg0 + 0x6B4);
-    fn_800AFF8C(*(u8**)(arg0 + 0xB0), (u8*)pos);
-    fn_800AFBEC(*(u8**)(arg0 + 0xB0), dt);
-    fn_800B10BC(*(u8**)(arg0 + 0xB4), *(f32*)(arg0 + 0x71C));
-    fn_800B0D08(*(u8**)(arg0 + 0xB4));
+    GrowJuiceWeapon_AimAt(*(u8**)(arg0 + 0xB0), (u8*)pos);
+    GrowJuiceWeapon_UpdateRounds(*(u8**)(arg0 + 0xB0), dt);
+    GrowJuiceWeaponBase_UpdateAim(*(u8**)(arg0 + 0xB4), *(f32*)(arg0 + 0x71C));
+    GrowJuiceWeaponBase_UpdateReload(*(u8**)(arg0 + 0xB4));
     for (s32 i = 0; i < 0xA; i++) {
         fn_801B7020(*(u8**)(arg0 + 0xB8 + i * 4));
     }
@@ -320,14 +320,14 @@ void fn_800AA094(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x158) = t2;
     if (t2 <= lbl_805FDF18) {
         *(f32*)(arg0 + 0x158) = lbl_805FDF50;
-        fn_800AA8C0(arg0);
+        GrowJuice_TriggerRandomLauncher(arg0);
     }
 }
 
 // 0x800AA2D0
 // Rotates the two aim quats (+0x6F4, +0x704) about Z by the angle change (arg 3, f1 unused),
 // recomputes both end points from their Y axes and moves the tracked actor towards them.
-void fn_800AA2D0(u8* arg0, f32 dt, f32 angle) {
+void GrowJuice_RotateAim(u8* arg0, f32 dt, f32 angle) {
     f32 p98[3];
     f32 p8c[3];
     p98[0] = *(f32*)(arg0 + 0x6D0) + lbl_805FDF18;

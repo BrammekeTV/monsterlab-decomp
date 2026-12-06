@@ -7,7 +7,7 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8
 void  AstralRift_Clear(u8* p);                                       // 0x8009A354
 u8*   AstralObstacleList_Delete(u8* p, s32 del);                              // 0x8009B2AC
 u8* fn_8009BE68(u8* arg0, s32 arg1);                              // 0x8009BE68
-void  fn_800A8810(u8* p);                                       // 0x800A8810
+void  GrowJuice_Clear(u8* p);                                       // 0x800A8810
 void  fn_800BA2E8(u8* p);                                       // 0x800BA2E8
 
 u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
@@ -56,10 +56,10 @@ u8* AstralRift_Delete(u8* arg0, s32 arg1) {
 
 // 0x800A7D04
 // Deleting destructor: sets vtable, tears down sub-objects at +0x21C and +0x160, then frees if del > 0.
-u8* fn_800A7D04(u8* arg0, s32 arg1) {
+u8* GrowJuice_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035D8B8;
-        fn_800A8810(arg0);
+        GrowJuice_Clear(arg0);
         fn_801F94EC(arg0 + 0x21C, -1);
         fn_801F6238(arg0 + 0x160, -1);
         ExperimentBase_Delete(arg0, 0);

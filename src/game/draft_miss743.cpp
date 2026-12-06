@@ -25,9 +25,9 @@ void* fn_80070F4C(void);                                                // 0x800
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                  // 0x800712BC
 void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                         // 0x800715B8
 void fn_80071838(u8* arg0, u32 arg1);                                   // 0x80071838
-void fn_800A81A8(u8* p);                                                // 0x800A81A8
-void fn_800A8810(u8* p);                                                // 0x800A8810
-void fn_800AA2D0(u8* self, f32 dt, f32 v);                              // 0x800AA2D0
+void GrowJuice_SetupZone(u8* p);                                                // 0x800A81A8
+void GrowJuice_Clear(u8* p);                                                // 0x800A8810
+void GrowJuice_RotateAim(u8* self, f32 dt, f32 v);                              // 0x800AA2D0
 void WiiMoteCheckSpike(u8* p, f32 dt);                                        // 0x800B49B8
 void fn_800B5478(u8* p, f32 dt);                                        // 0x800B5478
 s32 fn_800B66D0(u8* p);                                                 // 0x800B66D0
@@ -105,7 +105,7 @@ extern "C" {
 // 0x800A7E20
 // Sets up the two locator-defined axes (start/end points, direction quaternions, lengths) and
 // then runs the common update with zero deltas.
-void fn_800A7E20(u8* arg0) {
+void GrowJuice_SetupCamera(u8* arg0) {
     u8* locA = (u8*)WorldFindLocator(gWorldState, 0x834C7963u);
     u8* locB = (u8*)WorldFindLocator(gWorldState, 0xAAE1A370u);
     if (locA != NULL && locB != NULL) {
@@ -182,13 +182,13 @@ void fn_800A7E20(u8* arg0) {
         *(f32*)(arg0 + 0x714) = lenB;
         *(f32*)(arg0 + 0x720) = zero;
     }
-    fn_800AA2D0(arg0, 0.0f, 0.0f);
+    GrowJuice_RotateAim(arg0, 0.0f, 0.0f);
 }
 
 // 0x800A8AFC
 // Enter state: refreshes the common state, notifies the two children and every tube-type entity
 // of the zone, and sets the +0x158 timer to 0.4.
-void fn_800A8AFC(u8* arg0) {
+void GrowJuice_Reset(u8* arg0) {
     ExperimentBase_Reset(arg0);
     f32 t = *(f32*)(arg0 + 0x6A0);
     ExperimentHudSetCountdown(arg0, (s32)t, t < 10.0f);
@@ -226,7 +226,7 @@ void fn_800A8AFC(u8* arg0) {
 // 0x800A9800
 // Enter state: pings every weapon/tube/tentacle entity of the zone, then resets the common state,
 // sets the +0x6A0 timer to 70, starts the voice SFX and registers the two effect handles.
-void fn_800A9800(u8* arg0) {
+void GrowJuice_ResetGame(u8* arg0) {
     u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
     s32 count = *(s32*)(zone + 0x94) + *(s32*)(zone + 0x98);
     for (s32 i = 0; i < count; i++) {
@@ -257,9 +257,9 @@ void fn_800A9800(u8* arg0) {
             }
         }
     }
-    fn_800A8810(arg0);
+    GrowJuice_Clear(arg0);
     (*(FnVoidObj*)(*(u8**)(arg0 + 4) + 0x54))(arg0);
-    fn_800A81A8(arg0);
+    GrowJuice_SetupZone(arg0);
     *(f32*)(arg0 + 0x6A0) = 70.0f;
     *(f32*)(arg0 + 0x150) = lbl_80346CF0[RaySceneTest(NULL)];
     fn_801F8F34(arg0 + 0x21C, 0.1f);
@@ -284,7 +284,7 @@ void fn_800A9800(u8* arg0) {
 // Per-frame update of a two-sided beam: computes the half-width vector perpendicular to the
 // beam (towards the camera object when the +0x28C flag is set, else around the vertical axis)
 // and feeds the two edge points to the attached trail (+0x290) and strip (+0x294).
-void fn_800AB128(u8* arg0, f32 farg0) {
+void GrowJuiceProjectile_Update(u8* arg0, f32 farg0) {
     Prop_Update(arg0, farg0);
     if (*(u8**)(arg0 + 0x290) == NULL && *(u8**)(arg0 + 0x294) == NULL) return;
     f32 dx = *(f32*)(arg0 + 0x264) - *(f32*)(arg0 + 0x270);

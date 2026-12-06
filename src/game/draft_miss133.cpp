@@ -24,7 +24,7 @@ void fn_8006FC04(void);                             // 0x8006FC04
 void   fn_80075264(u8* p, s32 v);                      // 0x80075264
 s32    fn_800A4320(u8* obj, f32* pos);                // 0x800A4320
 u8*    fn_800A43A8(u8* p, s32 group, s32 idx);         // 0x800A43A8 (returns the entry pointer)
-void   fn_800A81A8(u8* p);                             // 0x800A81A8
+void   GrowJuice_SetupZone(u8* p);                             // 0x800A81A8
 void   fn_800B2740(u8* p);                             // 0x800B2740
 void   fn_800B5990(u8* p);                             // 0x800B5990
 void   fn_800B8830(u8* p, f32 v);                      // 0x800B8830
@@ -276,7 +276,7 @@ u8* fn_800A79A0(u8* arg0) {
     *(f32*)(arg0 + 0x734) = 1.0f;
     // (the original also fills a dead stack matrix here)
     (*(SetupVFn*)(*(u8**)(arg0 + 0x4) + 0x54))(arg0, 320.0f, 1.0f, 0.0f);
-    fn_800A81A8(arg0);
+    GrowJuice_SetupZone(arg0);
     *(f32*)(arg0 + 0x6A0) = 70.0f;
     *(f32*)(arg0 + 0x150) = lbl_80346CF0[RaySceneTest(NULL)];
     fn_801F8F34(arg0 + 0x21C, 0.1f);

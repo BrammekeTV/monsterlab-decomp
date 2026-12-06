@@ -182,7 +182,7 @@ extern "C" {
 // Registers a script move's keyframe/segment list for a given move hash: stores the move hash and
 // state 1 (0 for one move, 2 for another), then chains fn_800AEF98/fn_800AEF48 entries over the
 // handle slots at +0x334..+0x35C with the move's two segment hashes.
-void fn_800ADDB8(u8* p, u32 hash) {
+void GrowJuiceTentacle_SetVisibleComponentsImpl(u8* p, u32 hash) {
     *(u32*)(p + 0x268) = hash;
     *(s32*)(p + 0x264) = 1;
     u8* t = p + 0x27C;

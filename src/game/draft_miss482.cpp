@@ -47,9 +47,9 @@ f64   fn_8033E8EC(f64 x);                                              // atan
 void  ExperimentBase_Delete(u8* p, s32 a);                                       // 0x8006FAF4
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
 void  fn_800A17A0(u8* p);                                              // 0x800A17A0
-void  fn_800A7D88(u8* obj, u32 hash);                                  // 0x800A7D88
-void  fn_800B1D98(u8* p);                                              // 0x800B1D98
-s32   fn_800B1AD0(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
+void  GrowJuice_SendEventOnce(u8* obj, u32 hash);                                  // 0x800A7D88
+void  GrowJuiceHeart_UpdateStage(u8* p);                                              // 0x800B1D98
+s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
 void  fn_800B3180(u8* p);                                              // 0x800B3180
 u8*   fn_800B59A8(u8* p, s32 del);                                     // 0x800B59A8
 
@@ -266,7 +266,7 @@ s32 fn_800B1A20(u8* arg0, u8* sphere) {
     u8* t;
     f32 v;
 
-    t = (u8*)(intptr_t)fn_800B1AD0(arg0, sphere, NULL); // lint:ok (returns 0/1)
+    t = (u8*)(intptr_t)GrowJuiceHeart_TestHitPoint(arg0, sphere, NULL); // lint:ok (returns 0/1)
     if (t != NULL) {
         v = *(f32*)(arg0 + 0x268) + (lbl_80346BD0[RaySceneTest(t)] / lbl_805FE0B8);
         if (v < lbl_805FE0B0) {
@@ -275,8 +275,8 @@ s32 fn_800B1A20(u8* arg0, u8* sphere) {
             v = lbl_805FE0BC;
         }
         *(f32*)(arg0 + 0x268) = v;
-        fn_800A7D88(arg0, 0xC8F251D4U);
-        fn_800B1D98(arg0);
+        GrowJuice_SendEventOnce(arg0, 0xC8F251D4U);
+        GrowJuiceHeart_UpdateStage(arg0);
         return (s32)0xDC2ED9B5U;
     }
     return -1;

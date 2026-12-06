@@ -51,7 +51,7 @@ void* fn_801D40E0(s32 n);
 void* fn_80209814(void* v);
 void RobotEvolution_ResetHud(u8* p);
 
-void fn_800B0CFC(u8* p);
+void GrowJuiceWeaponBase_StartReload(u8* p);
 s32 fn_800C180C(s32 a, s32 b);
 
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
@@ -242,7 +242,7 @@ void fn_800A8ED4(u8* p) {
             EventSend(gEventMgr, obj, NULL, 0xF15918A6u, 0, 0, 1, 0);
         }
     }
-    fn_800B0CFC(*(u8**)(p + 0xB4));
+    GrowJuiceWeaponBase_StartReload(*(u8**)(p + 0xB4));
 }
 
 // 0x800C3668

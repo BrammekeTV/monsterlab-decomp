@@ -39,7 +39,7 @@ extern "C" void CastleSaw_StartMusic(void) {
 }
 
 // 0x800A8AEC
-extern "C" void fn_800A8AEC(void) {
+extern "C" void GrowJuice_StartMusic(void) {
     app_PlayMusic(0x02DFC379, lbl_805FDF1C);
 }
 

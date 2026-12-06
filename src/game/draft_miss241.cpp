@@ -1,4 +1,4 @@
-// Missing functions batch 241: projectile/camera-follow object setup (fn_800AB028 ... fn_800B07F0),
+// Missing functions batch 241: projectile/camera-follow object setup (GrowJuiceProjectile_Hide ... GrowJuiceWeaponBase_Place),
 // slot registration, controller lookup (SawBlade_ReadTilt) and the path database helpers (ObjDbAddNodeToGroup, NodeRecordCopy).
 #include <math.h>
 #include "types.h"
@@ -6,7 +6,7 @@
 
 extern "C" {
 
-void  fn_800ABA44(u8* obj);                                      // 0x800ABA44
+void  GrowJuiceProjectile_ReleaseTrails(u8* obj);                                      // 0x800ABA44
 
 u8*   fn_801483BC(s32 idx);                                      // 0x801483BC
 
@@ -34,9 +34,9 @@ void fn_800D8100(u8* rec) {
 }
 
 // 0x800AB028
-// Hides the object: runs fn_800ABA44, parks its scene record at (-0, -0, -1) and flags it dirty.
-void fn_800AB028(u8* obj) {
-    fn_800ABA44(obj);
+// Hides the object: runs GrowJuiceProjectile_ReleaseTrails, parks its scene record at (-0, -0, -1) and flags it dirty.
+void GrowJuiceProjectile_Hide(u8* obj) {
+    GrowJuiceProjectile_ReleaseTrails(obj);
     u8* rec = *(u8**)(obj + 0x4);
     *(f32*)(rec + 0x0) = -0.0f;
     *(f32*)(rec + 0x4) = -0.0f;

@@ -23,15 +23,15 @@ void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            /
 void fn_80071838(u8* arg0, u32 arg1);                      // 0x80071838
 
 void AstralPickUp_SetKind(u8* arg0, s32 arg1);                      // 0x8009E2AC
-void fn_800A9B9C(u8* self, f32 dt);                        // 0x800A9B9C
-void fn_800AA094(u8* self, f32 dt);                        // 0x800AA094
-void fn_800AA2D0(u8* self, f32 dt, f32 v);                 // 0x800AA2D0
-u32 fn_800AA9D4(u8* self, u8* obj);                        // 0x800AA9D4
+void GrowJuice_UpdateWeaponInput(u8* self, f32 dt);                        // 0x800A9B9C
+void GrowJuice_UpdateObjects(u8* self, f32 dt);                        // 0x800AA094
+void GrowJuice_RotateAim(u8* self, f32 dt, f32 v);                 // 0x800AA2D0
+u32 GrowJuice_TestRoundHit(u8* self, u8* obj);                        // 0x800AA9D4
 
 u8* fn_800ABD80(u8* arg0);                                 // 0x800ABD80
-s32 fn_800B0530(u8* p);                                    // 0x800B0530
-s32 fn_800B058C(u8* p, void** out, s32 max);               // 0x800B058C
-s32 fn_800B13B8(u8* p);                                    // 0x800B13B8
+s32 GrowJuiceWeapon_CountFlyingRounds(u8* p);                                    // 0x800B0530
+s32 GrowJuiceWeapon_GetFlyingRounds(u8* p, void** out, s32 max);               // 0x800B058C
+s32 GrowJuiceWeaponBase_CountRounds(u8* p);                                    // 0x800B13B8
 void fn_800C324C(u8* a, u8* b, f32 c);                     // 0x800C324C
 f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 void fn_800C597C(u8* outQuat, u8* pos, f32 t);             // 0x800C597C
@@ -133,7 +133,7 @@ void AstralRift_UpdatePickupSpawn(u8* arg0, f32 dt) {
 // Per-frame update of the stick-driven actor: ticks the timers at +0x6A0/+0x150, signals the
 // game flow when the owner's value at vtable +0x64 runs out, applies stick input to +0x71C,
 // sends contact events for the touched list, and refreshes the HUD widget at +0x6A4.
-void fn_800A90EC(u8* arg0, f32 dt) {
+void GrowJuice_UpdateGame(u8* arg0, f32 dt) {
     f32 stickX = lbl_805FDF18;
     f32 stickY = lbl_805FDF18;
     void* list[5] = {0, 0, 0, 0, 0};
@@ -162,13 +162,13 @@ void fn_800A90EC(u8* arg0, f32 dt) {
     }
     f32 newVal = *(f32*)(arg0 + 0x71C) + dt * *(f32*)(arg0 + 0x724);
     *(f32*)(arg0 + 0x71C) = newVal;
-    fn_800AA2D0(arg0, dt, newVal);
-    fn_800A9B9C(arg0, dt);
-    fn_800AA094(arg0, dt);
-    fn_800AA2D0(arg0, dt, oldVal);
+    GrowJuice_RotateAim(arg0, dt, newVal);
+    GrowJuice_UpdateWeaponInput(arg0, dt);
+    GrowJuice_UpdateObjects(arg0, dt);
+    GrowJuice_RotateAim(arg0, dt, oldVal);
 
-    s32 count = fn_800B0530(*(u8**)(arg0 + 0xB0));
-    if (count > 0 && fn_800B058C(*(u8**)(arg0 + 0xB0), list, 5) != 0) {
+    s32 count = GrowJuiceWeapon_CountFlyingRounds(*(u8**)(arg0 + 0xB0));
+    if (count > 0 && GrowJuiceWeapon_GetFlyingRounds(*(u8**)(arg0 + 0xB0), list, 5) != 0) {
         for (s32 i = 0; i < count; i++) {
             u8* item = (u8*)list[i];
             u8* obj = fn_800ABD80(item);
@@ -181,7 +181,7 @@ void fn_800A90EC(u8* arg0, f32 dt) {
             *(f32*)(obj + 0x24) = *(f32*)(item + 0x280);
             *(f32*)(obj + 0x28) = *(f32*)(item + 0x284);
             // asm passes only (self, obj); r5 and f1/f2 are leftovers
-            u32 ev = fn_800AA9D4(arg0, obj);
+            u32 ev = GrowJuice_TestRoundHit(arg0, obj);
             if (ev != 0xFFFFFFFFu) {
                 u8* target = (u8*)list[i];
                 u8* data = *(u8**)(target + 0x4);
@@ -201,7 +201,7 @@ void fn_800A90EC(u8* arg0, f32 dt) {
     f32 timer = *(f32*)(arg0 + 0x6A0);
     ExperimentHudSetCountdown(arg0, (s32)lrintf(timer), timer < lbl_805FDF48);  // fctiw: round to nearest
     fn_80070FAC(arg0, (*(f32(**)(u8*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / lbl_805FDF5C);
-    s32 flag = fn_800B13B8(*(u8**)(arg0 + 0xB4));
+    s32 flag = GrowJuiceWeaponBase_CountRounds(*(u8**)(arg0 + 0xB4));
     ExperimentHudSetTwoDigitCounter(arg0, flag);
     fn_80071838(arg0, flag == 0);
     if (flag == 0 && var_r31 == 1) {

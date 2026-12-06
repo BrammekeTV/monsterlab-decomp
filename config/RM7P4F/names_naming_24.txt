@@ -1,0 +1,78 @@
+# naming_24: names from reading the code/asm (old new  # evidence)
+fn_800A7D04 GrowJuice_Delete  # vtable lbl_8035D8B8 slot 0x8; experiment built by Session_800A79A0 that owns the GrowJuice* entities
+fn_800A7D88 GrowJuice_SendEventOnce  # sends an event hash to an object once, guarded by bit 0 of its flags; 15 callers, all GrowJuice* functions
+fn_800A7E20 GrowJuice_SetupCamera  # vtable slot 0x54 (SetupCamera in ExperimentBase): sets up the two locator axes, runs the aim update with zero deltas
+fn_800A81A8 GrowJuice_SetupZone  # called by the constructor and ResetGame: sorts the zone props into the slots by hash and wires the groups together
+fn_800A8810 GrowJuice_Clear  # called by the destructor and ResetGame: resets every slot table (6, 10, 14, 7 entries) and the single handles
+fn_800A8AEC GrowJuice_StartMusic  # vtable slot 0x60 (StartMusic): app_PlayMusic(0x02DFC379)
+fn_800A8AFC GrowJuice_Reset  # vtable slot 0xC (Reset): refreshes the state, notifies the children and the tube entities
+fn_800A8E3C GrowJuice_UpdateHints  # vtable slot 0x14 (UpdateHints slot): ticks the +0x158 timer and updates the 14 seed slots
+fn_800A90EC GrowJuice_UpdateGame  # vtable slot 0x58 (UpdateGame): timers, stick input, hit events, HUD widget
+fn_800A9800 GrowJuice_ResetGame  # vtable slot 0x5C (ResetGame): pings the zone entities, clears and sets the zone up again
+fn_800A9B40 GrowJuice_GetMeter  # vtable slot 0x64 (GetMeter): heart level (+0x268 of the heart at +0x94) times a constant
+fn_800A9B9C GrowJuice_UpdateWeaponInput  # called from UpdateGame: cooldown, aim offset +0x724, reticle tint, fire and reload input
+fn_800AA094 GrowJuice_UpdateObjects  # called from UpdateGame: ticks the 14 + 10 child parts, weapon, base, heart and the two timers
+fn_800AA2D0 GrowJuice_RotateAim  # rotates the two aim quats (+0x6F4, +0x704) about Z and recomputes both end points
+fn_800AA5A0 GrowJuice_KnockAim  # called by GrowJuiceTentacle_HitPlayer: moves the aim offset +0x724 by a table value, clamped to +-50
+fn_800AA684 GrowJuice_DamageHeart  # called by GrowJuiceTentacle_HitHeart: forwards to the heart's level adder
+fn_800AA8C0 GrowJuice_TriggerRandomLauncher  # picks one of the six launcher slots with flag +0x264 clear at random and starts it
+fn_800AA9D4 GrowJuice_TestRoundHit  # called from UpdateGame: tries each child list's hit test, returns the first hit hash or -1
+fn_800AAAF8 GrowJuice_FindHitPoint  # closest hit point of the round on the 7 + 1 + 1 + 6 + 14 pieces via their point tests
+fn_800AAF7C GrowJuiceProjectile_Delete  # vtable lbl_8035D950 slot 0x8; entity built by Entity_800AAEE8, before GrowJuiceProjectile_PositionToHide
+fn_800AB028 GrowJuiceProjectile_Hide  # called by SetupZone: releases the trails, parks the scene record at (-0, -0, -1)
+fn_800AB0D4 GrowJuiceProjectile_Reset  # called by GrowJuice_Clear: zeroes the six cached vector components, releases the trails
+fn_800AB128 GrowJuiceProjectile_Update  # vtable slot 0x20: feeds the two edge points of the beam to the trail (+0x290) and strip (+0x294)
+fn_800AB468 GrowJuiceProjectile_Advance  # moves the sub-object along the direction from the reference point, keeps the old position
+fn_800AB5F8 GrowJuiceProjectile_Launch  # copies the start vectors and transform, sets the flag bits, then sets up the sweep box
+fn_800AB6A0 GrowJuiceProjectile_SetupSweepBox  # builds the sweep box from the endpoints +0x264/+0x270 and pushes it into the collision shape
+fn_800ABA44 GrowJuiceProjectile_ReleaseTrails  # releases the two handles at +0x290/+0x294; called by PositionToHide, Hide, Reset and the destructor
+fn_800ABEC4 GrowJuiceSeed_Delete  # vtable lbl_8035DA50 slot 0x8; entity built by Entity_800ABE10, before the GrowJuiceSeed_* script functions
+fn_800ABFA8 GrowJuiceSeed_Init  # called by SetupZone: stores the tentacle at +0x2A0 (the one ConvertToTentacle signals), parks the seed
+fn_800AC06C GrowJuiceSeed_Reset  # called by GrowJuice_Clear: state block +0x264..+0x2A0 back to defaults
+fn_800AC0F0 GrowJuiceSeed_Update  # per-frame flight of the seed: state 1 lifts and spins it, state 3 pushes it along its axis
+fn_800AC850 GrowJuiceSeed_TestRoundHit  # sphere test of the round against the seed; on a hit notifies it and returns the hit hash
+fn_800ACAAC GrowJuiceSeed_TestHitPoint  # hit test used by GrowJuice_FindHitPoint; copies the object position on a hit
+fn_800ACD80 GrowJuiceLauncher_Delete  # vtable lbl_8035DB48 slot 0x8; entity built by Entity_800ACD24, before GrowJuiceLauncher_FireSeed
+fn_800ACDE0 GrowJuiceLauncher_Init  # called by SetupZone: stores the looked-up key and three parameters
+fn_800ACE48 GrowJuiceLauncher_Reset  # called by GrowJuice_Clear
+fn_800ACEEC GrowJuiceLauncher_Update  # vtable slot 0x20: flags the list nodes, base update, virtual update
+fn_800AD29C GrowJuiceLauncher_Trigger  # called by TriggerRandomLauncher: marks the seed (state 2) and sends the launcher its event
+fn_800AD340 GrowJuiceLauncher_TestRoundHit  # same sphere test as the seed's; on a hit returns hash 0xDC2ED9B5
+fn_800AD5A8 GrowJuiceLauncher_TestHitPoint  # sphere test used by GrowJuice_FindHitPoint
+fn_800AD8D0 GrowJuiceTentacle_Delete  # vtable lbl_8035DC48 slot 0x8; entity built by Entity_800AD844, before the GrowJuiceTentacle_* script functions
+fn_800AD9C4 GrowJuiceTentacle_Init  # called by SetupZone: target at +0x26C, unit scale, raycast, then the node lookup
+fn_800ADA70 GrowJuiceTentacle_FindNodes  # fills the nine node slots +0x334..+0x35C from the "head" and "BAse" model nodes
+fn_800ADBE0 GrowJuiceTentacle_Reset  # called by GrowJuice_Clear: clears handles, releases +0x26C, resets scale and timers
+fn_800ADC7C GrowJuiceTentacle_Update  # vtable slot 0x20: Prop_Update plus the per-node work
+fn_800ADDB8 GrowJuiceTentacle_SetVisibleComponentsImpl  # body of script function GrowJuiceTentacle_SetVisibleComponents (its only caller)
+fn_800AE200 GrowJuiceTentacle_SetStageTimeoutImpl  # body of script function GrowJuiceTentacle_SetStageTimeout (its only caller)
+fn_800AEE74 GrowJuiceTentacle_Sprout  # called by GrowJuiceSeed_ConvertToTentacle: sends the tentacle the event and sets its flag +0x264
+fn_800AEEA8 GrowJuiceTentacle_TestRoundHit  # sweep test of the round against the tentacle parts; notifies on a hit
+fn_800AEF04 GrowJuiceTentacle_TestHitPoint  # returns 1 when the sweep test finds a part; used by GrowJuice_FindHitPoint
+fn_800AEFEC GrowJuiceTentacle_SweepParts  # sweep of the moving sphere against the tentacle's sphere/capsule parts
+fn_800AF3E0 GrowJuiceTentacle_NearestPartId  # id of the part nearest to the contact point; called by SweepParts
+fn_800AF628 GrowJuiceWeapon_Delete  # vtable lbl_8035DD48 slot 0x8; entity built by Entity_800AF568, before the GrowJuiceWeapon_* script functions
+fn_800AF6A0 GrowJuiceWeapon_Place  # called by SetupZone: records the pivot, look-at quat +0x270, distance +0x280, places the scene record
+fn_800AF960 GrowJuiceWeapon_Reset  # called by GrowJuice_Clear and the destructor: resets +0x264..+0x2BC and the placement
+fn_800AFA54 GrowJuiceWeapon_AddRound  # registers a round in the first free slot of +0x2AC, the slots LoadIntoChamber takes from
+fn_800AFBEC GrowJuiceWeapon_UpdateRounds  # keeps the attached rounds on the weapon, spawns the queued one, ticks the active slots
+fn_800AFF8C GrowJuiceWeapon_AimAt  # builds the rotation quat from the direction and up vector, stores it at +0xC..+0x18
+fn_800B0118 GrowJuiceWeapon_UpdateAim  # rotates the aim quat +0x270 by the angle change and places the render object
+fn_800B0530 GrowJuiceWeapon_CountFlyingRounds  # counts the non-zero slots +0x298..+0x2A8, the slots UpdateRounds spawns into
+fn_800B058C GrowJuiceWeapon_GetFlyingRounds  # copies the non-null slots +0x298..+0x2A8 into the out array
+fn_800B0778 GrowJuiceWeaponBase_Delete  # vtable lbl_8035DE40 slot 0x8; entity built by Entity_800B068C, before GrowJuiceWeaponBase_AttemptReload
+fn_800B07F0 GrowJuiceWeaponBase_Place  # called by SetupZone: two-quat variant of GrowJuiceWeapon_Place
+fn_800B0B88 GrowJuiceWeaponBase_Reset  # called by GrowJuice_Clear and the destructor: resets aim state and the slot arrays
+fn_800B0CB4 GrowJuiceWeaponBase_AddRound  # stores a round in the first free slot of the +0x2C8 table AttemptReload refills
+fn_800B0CFC GrowJuiceWeaponBase_StartReload  # sets the loader state +0x298 to 1; called on the reload input
+fn_800B0D08 GrowJuiceWeaponBase_UpdateReload  # while the loader state is 1 pulls rounds into the slots, clears it when all five are filled
+fn_800B10BC GrowJuiceWeaponBase_UpdateAim  # two-quat variant of GrowJuiceWeapon_UpdateAim
+fn_800B13B8 GrowJuiceWeaponBase_CountRounds  # counts the non-null slots among the ten loaded/queued round slots
+fn_800B14EC GrowJuiceHeart_Delete  # vtable lbl_8035DF40 slot 0x8; entity built by Entity_800B1498, before the GrowJuiceHeart_* script functions
+fn_800B1564 GrowJuiceHeart_Reset  # called by GrowJuice_Clear: resets +0x264..+0x26C and stops the shared sound handle
+fn_800B15B4 GrowJuiceHeart_Update  # vtable slot 0x20: flags the child transforms, base update, virtual update
+fn_800B1674 GrowJuiceHeart_UpdateLevel  # advances the level +0x268 by dt from a table, clamped, then updates the stage
+fn_800B170C GrowJuiceHeart_AddTentacleHit  # via GrowJuice_DamageHeart from GrowJuiceTentacle_HitHeart: adds a table value to the level, event 0x3C15A048
+fn_800B1D90 GrowJuiceHeart_GetLevel  # returns the float +0x268; used by GrowJuice_GetMeter
+fn_800B1D98 GrowJuiceHeart_UpdateStage  # three-state hysteresis on the level (0.6/0.9 up, 0.5/0.7 down), sends an event on each change
+fn_800B1AD0 GrowJuiceHeart_TestHitPoint  # sweep of the round against the heart's enabled spheres; used by GrowJuice_FindHitPoint

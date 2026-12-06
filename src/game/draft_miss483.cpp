@@ -11,7 +11,7 @@ void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (6
 
 u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
 
-void  fn_800ABA44(void* p);                                     // 0x800ABA44
+void  GrowJuiceProjectile_ReleaseTrails(void* p);                                     // 0x800ABA44
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
 void fn_800D9044(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
 s32   fn_801098DC(s32 a0);                                      // 0x801098DC
@@ -80,8 +80,8 @@ u8* fn_80007A8C(u8* arg0, s32 arg1) {
 }
 
 // 0x800AAF7C
-// Deleting destructor: sets the vtable, zeroes six floats at +0x264..+0x278, runs fn_800ABA44, base-destroys with GameEntity_Delete, frees if del > 0. Returns p.
-u8* fn_800AAF7C(u8* arg0, s32 arg1) {
+// Deleting destructor: sets the vtable, zeroes six floats at +0x264..+0x278, runs GrowJuiceProjectile_ReleaseTrails, base-destroys with GameEntity_Delete, frees if del > 0. Returns p.
+u8* GrowJuiceProjectile_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         f32 zero = lbl_805FDF98;
         *(void**)(arg0 + 0x0) = lbl_8035D950;
@@ -91,7 +91,7 @@ u8* fn_800AAF7C(u8* arg0, s32 arg1) {
         *(f32*)(arg0 + 0x270) = zero;
         *(f32*)(arg0 + 0x274) = zero;
         *(f32*)(arg0 + 0x278) = zero;
-        fn_800ABA44(arg0);
+        GrowJuiceProjectile_ReleaseTrails(arg0);
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
