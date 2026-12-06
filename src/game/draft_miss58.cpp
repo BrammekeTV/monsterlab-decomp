@@ -21,8 +21,8 @@ void* fn_801D40E0(s32 n);                                           // 0x801D40E
 void* fn_80209814(void* v);                                         // 0x80209814
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 void  fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3);       // 0x800D8CB0
-f32   fn_8007C5B4(u8* a3, u8* a4, u8* a5);                          // 0x8007C5B4 (leaf)
-f32   fn_8007A3F4(u8* a3, u8* a4, u8* a5);                          // 0x8007A3F4 (leaf)
+void   fn_8007C5B4(u8* a3, u8* a4, u8* a5);                          // 0x8007C5B4 (leaf)
+void   fn_8007A3F4(u8* a3, u8* a4, u8* a5);                          // 0x8007A3F4 (leaf)
 s32   fn_8007AC80(u8* a, f32* b, f32* c, f32* d, f32* e, f32* f, f32* g); // 0x8007AC80
 void  fn_8007A8D0(u8* a, u8* out, f32* b, f32* c, f32* d, f32* e);  // 0x8007A8D0
 void  fn_8007A68C(u8* a, u8* st, u8* b, u8* c);                     // 0x8007A68C

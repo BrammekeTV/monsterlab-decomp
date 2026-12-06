@@ -17,14 +17,14 @@ void  fn_800526D0(u8* out);                                    // 0x800526D0 (ma
 void  fn_8005535C(u8* dst, const u8* src);                     // 0x8005535C
 void  fn_800554DC(u8* out, const u8* a, const u8* b);          // 0x800554DC (matrix multiply)
 void  fn_8005C158(Vec3* out, const Vec3* v);                   // 0x8005C158
-f32   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
+void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
 void  fn_8015F224(u8* p, f32 dt);                              // 0x8015F224
 void  fn_80160808(u8* p);                                      // 0x80160808
 void  fn_8016120C(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  // 0x8016120C (jump table)
 void  fn_80161464(u8* p);                                      // 0x80161464
 void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
 void  fn_8016C28C(u8* p, s32 v);                               // 0x8016C28C (empty leaf; leaf file declares void)
-f32   fn_8016C290(u8* dst, u8* src);                           // 0x8016C290 (copy vec3)
+void   fn_8016C290(u8* dst, u8* src);                           // 0x8016C290 (copy vec3)
 void  fn_8016D814(u8* p);                                      // 0x8016D814 (empty leaf; leaf file declares void)
 s32   fn_8016CBC4(u8* ray, u8* a, u8* b);                      // 0x8016CBC4
 s32   fn_8016CD60(u8* ray, u8* a, u8* b, u8* c, f32* t, u8* normal);  // 0x8016CD60

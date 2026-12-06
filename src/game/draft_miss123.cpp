@@ -28,11 +28,11 @@ void StopExperimentSound(void* owner, u32 id);
 void fn_8005263C(f32* q);                                             // 0x8005263C (quat identity)
 void fn_800526D0(u8* out);                                            // 0x800526D0 (matrix identity)
 u8*  fn_800526D4(u8* mtx);                                            // 0x800526D4 (matrix translation)
-f32  fn_800531E4(u8* dst, u8* src);                                   // 0x800531E4 (copy quat)
-f32  fn_80053208(u8* q);                                              // 0x80053208 (identity quat)
+void  fn_800531E4(u8* dst, u8* src);                                   // 0x800531E4 (copy quat)
+void  fn_80053208(u8* q);                                              // 0x80053208 (identity quat)
 f32  fn_800549F4(u8* obj);                                            // 0x800549F4
 void fn_8005535C(u8* dst, const u8* src);
-f32  fn_800553C0(u8* mtx, const Vec3* v);
+void  fn_800553C0(u8* mtx, const Vec3* v);
 void fn_800553DC(f32* q, u8* mtx);                                    // 0x800553DC (quat to matrix)
 u8*  fn_800554D4(u8* mtx);                                            // 0x800554D4
 void fn_800554DC(u8* out, const u8* a, const u8* b);                  // 0x800554DC (matrix multiply)
@@ -69,8 +69,8 @@ f64  floor(f64 x);                                              // 0x8033ED6C (f
 f64  fn_8033F1F4(f64 x);                                              // 0x8033F1F4 (acos)
 f64  fn_8033F1F8(f64 x);                                              // 0x8033F1F8 (asin)
 
-f32 fn_8007C5B4(u8* obj, u8* a, u8* b);
-f32 fn_8007A3F4(u8* obj, u8* a, u8* b);
+void fn_8007C5B4(u8* obj, u8* a, u8* b);
+void fn_8007A3F4(u8* obj, u8* a, u8* b);
 void fn_8007C5E4(u8* obj, s32* w, s32* h);
 void fn_8007A418(u8* obj, u8* a, u8* b);
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)

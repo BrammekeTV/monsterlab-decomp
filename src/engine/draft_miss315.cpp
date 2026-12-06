@@ -51,7 +51,7 @@ void  fn_80174A24(u8* p, u32 color);                            // 0x80174A24
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 u8*   fn_801D6790(u8* cam);                                     // 0x801D6790 (returns the camera's matrix block)
 u8*   fn_801D6D78(void);                                        // 0x801D6D78 (camera record)
-f32   fn_801D7900(u8* a3, u8* a4);                              // 0x801D7900
+void   fn_801D7900(u8* a3, u8* a4);                              // 0x801D7900
 void  fn_801D7E9C(f32* m, f32* v);                              // 0x801D7E9C
 void  fn_801D8090(void);                                        // 0x801D8090
 s32   fn_801CB938(void);                                        // 0x801CB938

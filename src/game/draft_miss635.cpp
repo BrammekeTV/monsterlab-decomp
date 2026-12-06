@@ -17,7 +17,7 @@ void Vec3Rotate(Vec3* out, const f32 m[9], const Vec3* v);          // 0x8005844
 void fn_800526D0(u8* out);                                          // 0x800526D0 (matrix identity)
 u8*  fn_800526D4(u8* mtx);                                          // 0x800526D4 (matrix translation)
 void fn_8005535C(u8* dst, const u8* src);                           // 0x8005535C
-f32  fn_800553C0(u8* mtx, const Vec3* v);                           // 0x800553C0
+void  fn_800553C0(u8* mtx, const Vec3* v);                           // 0x800553C0
 void fn_800553DC(f32* q, u8* mtx);                                  // 0x800553DC (quat to matrix)
 void fn_800554DC(u8* out, const u8* a, const u8* b);                // 0x800554DC
 void fn_800557B4(u8* out);                                          // 0x800557B4

@@ -6,16 +6,16 @@
 extern "C" {
 void fn_80054840(u8* out, u8* in);                       // 0x80054840 (copy float)
 void fn_800544CC(u8* out);                               // 0x800544CC (out = 1.0f)
-f32  fn_800544B8(f32* out, f32* a, f32* b);              // 0x800544B8 (out = a - b)
+void  fn_800544B8(f32* out, f32* a, f32* b);              // 0x800544B8 (out = a - b)
 void fn_800636A0(void);                                  // 0x800636A0 (no-op scalar ctor)
 void ScalarMul(f32* out, const f32* a, const f32* b);    // 0x80058214
 void ScalarSet(f32* out, f32 v);                         // 0x80053250
 void fn_801467D4(void);                                  // 0x801467D4 (no-op vec4 ctor)
 u32* fn_80156F70(s32 table, s32 enable);                 // 0x80156F70 (returns the colour table)
 void fn_80157320(void);                                  // 0x80157320 (empty)
-f32  fn_8015EC78(u8* out, u8* in);                       // 0x8015EC78 (copy vec4)
+void  fn_8015EC78(u8* out, u8* in);                       // 0x8015EC78 (copy vec4)
 void fn_8015EF64(u8* p);                                 // 0x8015EF64
-f32  fn_8015FD0C(u8* out, u8* in);                       // 0x8015FD0C (copy vec4)
+void  fn_8015FD0C(u8* out, u8* in);                       // 0x8015FD0C (copy vec4)
 void fn_8015FD30(u8* out, u8* in);                       // 0x8015FD30 (splat float)
 void fn_8015FD48(f32* out, s32 v);                       // 0x8015FD48 (int to float)
 f32  fn_8015FD74(u8* out, u8* in);                       // 0x8015FD74 (clamp to 0..1)
@@ -27,7 +27,7 @@ void fn_8015FED8(u8* out, u8* a, u8* b);                 // 0x8015FED8 (vec4 sub
 void fn_8015FF1C(u8* out, u8* a, u8* b);                 // 0x8015FF1C (vec4 max)
 void fn_8015FF90(u8* in, s32* out);                      // 0x8015FF90 (vec4 to 4 ints, truncating)
 void fn_8015FFEC(u8* a, u8* b);                          // 0x8015FFEC (a += b, vec4)
-f32  fn_80160030(u8* out, u8* in);                       // 0x80160030 (out = sum of the 4 lanes)
+void  fn_80160030(u8* out, u8* in);                       // 0x80160030 (out = sum of the 4 lanes)
 void fn_80160054(u8* p);                                 // 0x80160054
 f64  fn_8033F20C(f64 x, f64 y);                          // 0x8033F20C (pow)
 

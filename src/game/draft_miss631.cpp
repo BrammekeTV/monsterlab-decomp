@@ -19,7 +19,7 @@ void  UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);      // 0x8019BB1
 void  fn_80009840(u8* p);                                           // 0x80009840
 void  fn_80029F30(u8* p, void* vec);                                // 0x80029F30
 void  fn_8002C15C(u8* a, u8* b, u8* c, u8* d);                      // 0x8002C15C (signature from asm)
-f32   fn_8002C428(u8* out, u8* in);                                 // 0x8002C428
+void   fn_8002C428(u8* out, u8* in);                                 // 0x8002C428
 s32   fn_80031114(void* list, f32* v);                              // 0x80031114
 s32   fn_800D3C60(void* db, void* path, f32 a, f32 b);             // 0x800D3C60
 void  fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (signature from asm)

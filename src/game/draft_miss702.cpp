@@ -49,7 +49,7 @@ u8* fn_800526DC(u8* a3);
 u32 fn_80053ACC(u8* c, s32 mask);
 void fn_8005CB40(u8* p, f32 t, s32 flag);
 u8* fn_800633D4(u8* attachment);
-f32 fn_800645AC(u8* a3, u8* a4);
+void fn_800645AC(u8* a3, u8* a4);
 void fn_800655D8(u8* arg0, f32 dt);
 void fn_80065974(u8* p);
 void fn_80065EC8(u8* p, f32 t);

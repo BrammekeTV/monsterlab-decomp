@@ -52,13 +52,13 @@ void fn_800C9CF0(u8** arr, u32 n);                                              
 f32 fn_800C9FB8(u8* v);                                                                     // 0x800C9FB8
 void fn_800C9FC0(u8** arr, u32 n);                                                          // 0x800C9FC0
 void fn_800CA8F0(u8* p);                                                                    // 0x800CA8F0
-f32 fn_800CA900(u8* a, u8* b);                                                              // 0x800CA900
+void fn_800CA900(u8* a, u8* b);                                                              // 0x800CA900
 void fn_800CA91C(u8* p, f32 v);                                                             // 0x800CA91C
 void fn_800CA924(u8* p, f32 v);                                                             // 0x800CA924
 void fn_800CA92C(u8* p, f32 v);                                                             // 0x800CA92C
 s32 fn_800CA934(s32 v);                                                                     // 0x800CA934 (abs)
 void fn_800CA938(u8* out, u8* a, u8* b);                                                    // 0x800CA938
-f32 fn_800CA98C(u8* a, u8* b);                                                              // 0x800CA98C
+void fn_800CA98C(u8* a, u8* b);                                                              // 0x800CA98C
 void fn_800CA9B0(u8* out, u8* v, u8* div);                                                  // 0x800CA9B0
 f32 fn_800CAA00(u8* v);                                                                     // 0x800CAA00
 void fn_800CAA70(u8* out, u8* a, u8* b);                                                    // 0x800CAA70

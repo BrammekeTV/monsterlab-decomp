@@ -48,8 +48,8 @@ void  fn_80053AE8(u8* a3, s32 a4);                            // 0x80053AE8
 u32   fn_80054A30(u8* c);                                     // 0x80054A30
 void  fn_8005678C(u8* a3);                                    // 0x8005678C
 u8*   fn_800567A4(u8* p, s32 del);                            // 0x800567A4
-f32   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
-f32   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
+void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
+void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
 BOOL  fn_80056834(u8* obj);                                   // 0x80056834
 u8    fn_8006C65C(u8* obj);                                   // 0x8006C65C
 void  fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);   // 0x80121508

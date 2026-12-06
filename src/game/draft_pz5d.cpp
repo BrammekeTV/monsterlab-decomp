@@ -27,11 +27,11 @@ void Vec3Dot(f32* out, const Vec3* a, const Vec3* b);      // 0x800549C0
 void Vec3Length(f32* out, const Vec3* v);   // 0x80057128
 void Vec3NormalizeTo(Vec3* out, const Vec3* v);            // 0x80055D9C
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);     // 0x80053370
-f32  fn_800544B8(u8* out, u8* a, u8* b);    // 0x800544B8 (leaf: out = a - b)
+void  fn_800544B8(u8* out, u8* a, u8* b);    // 0x800544B8 (leaf: out = a - b)
 f32  fn_800548EC(u8* p);                    // 0x800548EC (leaf)
 BOOL fn_80058BE8(const f32* a, const f32* b);              // 0x80058BE8 (a < b)
 u8*  fn_80067844(u8* p);                    // 0x80067844 (leaf: pointer at +0x5C)
-f32  fn_80082F20(u8* a3, u8* a4);           // 0x80082F20 (copies a Vec3)
+void  fn_80082F20(u8* a3, u8* a4);           // 0x80082F20 (copies a Vec3)
 u32  fn_8010A9F4(u8* p, s32 mask);          // 0x8010A9F4 (leaf: p[0] & mask != 0)
 void fn_8010AB3C(void);                     // 0x8010AB3C
 void fn_8010AB70(void);                     // 0x8010AB70

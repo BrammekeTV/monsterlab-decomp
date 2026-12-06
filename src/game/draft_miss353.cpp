@@ -26,7 +26,7 @@ void  fn_80052638(void);                                         // 0x80052638 (
 void  fn_8005263C(f32* q);                                          // 0x8005263C (quat identity)
 void  fn_800526D0(u8* out);                                         // 0x800526D0 (matrix identity)
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);         // 0x80054484
-f32   fn_800544B8(f32* out, f32* a, f32* b);                        // 0x800544B8 (out = a - b)
+void   fn_800544B8(f32* out, f32* a, f32* b);                        // 0x800544B8 (out = a - b)
 void  fn_800544CC(f32* out);                                        // 0x800544CC (out = 1.0f)
 void  fn_80054650(u8* out, u8* q, u8* v);                           // 0x80054650
 void  fn_80054840(u8* out, u8* in);                                 // 0x80054840 (copy float)
@@ -36,9 +36,9 @@ s32   fn_80058C00(f32 x);                                           // 0x80058C0
 void  fn_800636A0(void);                                            // 0x800636A0 (no-op scalar ctor)
 f32   fn_800677D0(f32 lo, f32 hi);                                  // 0x800677D0 (random in range)
 u8*   fn_80067844(u8* e);                                           // 0x80067844 (leaf: pointer at +0x5C)
-f32   fn_80082BE0(u8* out, u8* v);                                  // 0x80082BE0
+void   fn_80082BE0(u8* out, u8* v);                                  // 0x80082BE0
 void  fn_80082F0C(u8* a3, f32 f1);                                  // 0x80082F0C
-f32   fn_80082F20(u8* out, u8* v);                                  // 0x80082F20 (copy Vec3)
+void   fn_80082F20(u8* out, u8* v);                                  // 0x80082F20 (copy Vec3)
 void  fn_80082F68(f32* out, f32* in);                               // 0x80082F68
 void  fn_8008CE28(u8* vec, f32 v);                                  // 0x8008CE28
 void  fn_80139684(u8* world, f32* pos, f32* out, f32 t);            // 0x80139684
@@ -46,7 +46,7 @@ s32   fn_801449A4(f32* mat, f32* out);                              // 0x801449A
 void  fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
 void  fn_801467D4(void);                                            // 0x801467D4 (empty leaf)
 void  fn_8014879C(u8* out);                                         // 0x8014879C
-f32   fn_8015EC78(u8* out, u8* in);                                 // 0x8015EC78 (copy vec4)
+void   fn_8015EC78(u8* out, u8* in);                                 // 0x8015EC78 (copy vec4)
 void  fn_8015FD30(u8* out, u8* in);                                 // 0x8015FD30
 void  fn_8015FDA4(u8* out, u8* a, u8* b);                           // 0x8015FDA4 (vec4 add)
 void  fn_8015FDE8(u8* out, u8* v, f32* s);                          // 0x8015FDE8 (vec4 * scalar)
@@ -55,11 +55,11 @@ void  fn_8015FFEC(u8* a, u8* b);                                    // 0x8015FFE
 void  fn_8016EB0C(u8* a3, f32 f1, f32 f2);                          // 0x8016EB0C
 void  fn_8016EB60(u8* v, u8* w);                                    // 0x8016EB60 (v.w = *w)
 void  fn_8016F6F0(u8* out, u8* v);                                  // 0x8016F6F0 (out = v.w)
-f32   fn_8016F784(u8* a3, u8* a4, u8* a5);                          // 0x8016F784
+void   fn_8016F784(u8* a3, u8* a4, u8* a5);                          // 0x8016F784
 u8* fn_801C3EA4(u8* table, s32 key);                              // 0x801C3EA4
 void  fn_801C42A8(u8* obj);                                         // 0x801C42A8
 void  fn_801C9000(u8* a, u8* b, f32 t);                             // 0x801C9000
-f32   fn_801C911C(u8* a, u8* b, f32 t);                             // 0x801C911C
+void   fn_801C911C(u8* a, u8* b, f32 t);                             // 0x801C911C
 void  fn_801C9DF0(u8* obj, const f32* v, f32* out, f32 s);          // 0x801C9DF0
 void  fn_801BD278(u8* bolt, f32* a, f32* b);                        // 0x801BD278
 u8*   fn_801CBD28(u8* e);                                           // 0x801CBD28
@@ -68,7 +68,7 @@ u8*   fn_801CC8E0(u8* node);                                        // 0x801CC8E
 u8*   fn_801CC8E4(u8* node);                                        // 0x801CC8E4
 u8*   fn_801CC8EC(u8* node);                                        // 0x801CC8EC
 s32   fn_801CC8F4(u8* obj, s32 bit);                                // 0x801CC8F4
-f32   fn_801CD680(f32* a, f32* b);                                  // 0x801CD680 (a += b)
+void   fn_801CD680(f32* a, f32* b);                                  // 0x801CD680 (a += b)
 void  fn_801CEC30(u8* v, u8* s);                                    // 0x801CEC30 (vec4 *= *s)
 f32   fn_801CE318(u8* proto);                                       // 0x801CE318
 f32   fn_801CE320(u8* node);                                        // 0x801CE320
@@ -91,12 +91,12 @@ void  fn_801CFEF4(u8* out, u8* a, u8* b);                           // 0x801CFEF
 s32   fn_801D0040(u8* a);                                           // 0x801D0040
 u8*   fn_801D0048(u8* a);                                           // 0x801D0048
 f32   fn_801D0050(u8* a);                                           // 0x801D0050
-f32   fn_801D0058(u8* a, u8* b);                                    // 0x801D0058
+void   fn_801D0058(u8* a, u8* b);                                    // 0x801D0058
 u8*   fn_801D007C(u8* a);                                           // 0x801D007C
 s32   fn_801D0084(u8* v);                                           // 0x801D0084
 u8*   fn_801D010C(u8* a);                                           // 0x801D010C
 void  fn_801D0114(u8* v, f32 lo, f32 hi);                           // 0x801D0114
-f32   fn_801D0200(u8* a, u8* b);                                    // 0x801D0200
+void   fn_801D0200(u8* a, u8* b);                                    // 0x801D0200
 u8*   fn_801D0224(u8* a);                                           // 0x801D0224
 void  fn_801D022C(u8* v, f32 lo, f32 hi);                           // 0x801D022C
 f32   fn_801D0338(u8* a);                                           // 0x801D0338
@@ -118,11 +118,11 @@ void  fn_801D050C(u8* a, u8* b);                                    // 0x801D050
 void  fn_801D0518(u8* a, u8* b);                                    // 0x801D0518
 void  fn_801D0524(u8* a, u8* b);                                    // 0x801D0524
 f32   fn_801D0530(u8* a);                                           // 0x801D0530
-f32   fn_801D0538(u8* a, u8* b);                                    // 0x801D0538
-f32   fn_801D055C(u8* a, u8* b);                                    // 0x801D055C
+void   fn_801D0538(u8* a, u8* b);                                    // 0x801D0538
+void   fn_801D055C(u8* a, u8* b);                                    // 0x801D055C
 void  fn_801D0580(u8* out, u8* a, u8* b, f32 lo, f32 hi);           // 0x801D0580
 u8*   fn_801D089C(u8* a);                                           // 0x801D089C
-f32   fn_801D08A4(u8* a, u8* b);                                    // 0x801D08A4
+void   fn_801D08A4(u8* a, u8* b);                                    // 0x801D08A4
 u8*   fn_801D08C8(u8* a);                                           // 0x801D08C8
 void  fn_801D08D0(u8* a, u8* b);                                    // 0x801D08D0
 f32   fn_801D08DC(u8* p, f32 r);                                    // 0x801D08DC
@@ -130,7 +130,7 @@ f32   fn_801D0954(u8* a);                                           // 0x801D095
 f32   fn_801D095C(u8* a);                                           // 0x801D095C
 void  fn_801D0964(u8* a, f32 v);                                    // 0x801D0964
 void  fn_801D096C(u8* a, s32 v);                                    // 0x801D096C
-f32   fn_801D0974(u8* a, u8* b);                                    // 0x801D0974
+void   fn_801D0974(u8* a, u8* b);                                    // 0x801D0974
 s32   fn_801D0998(u8* a);                                           // 0x801D0998
 void  fn_801D09A0(u8* a, s32 v);                                    // 0x801D09A0
 s32   fn_801D09A8(u8* a);                                           // 0x801D09A8

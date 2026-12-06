@@ -131,7 +131,7 @@ s32   fn_80332EE0(s32 x);                                       // 0x80332EE0 (a
 f64   floor(f64 x);                                       // 0x8033ED6C (MSL floor)
 void  fn_800C176C(f32* out, u8* obj);                           // 0x800C176C
 void  fn_800C694C(u8* arg0, u8* arg1);                          // 0x800C694C
-f32   fn_800C6A0C(u8* a3, u8* a4);                              // 0x800C6A0C
+void   fn_800C6A0C(u8* a3, u8* a4);                              // 0x800C6A0C
 s32   fn_800C73B4(u8* p);                                       // 0x800C73B4 (returns a pointer; the generated leaf declares s32)
 u8*   fn_800C7928(u8* p);                                       // 0x800C7928
 void  fn_800CABD0(u8* center, u8* arr, u32 count);              // 0x800CABD0

@@ -66,13 +66,13 @@ void  fn_8005265C(u8* obj);                                           // 0x80052
 void  fn_800526D0(u8* out);                                           // 0x800526D0
 u8*   fn_800526D4(u8* mtx);                                           // 0x800526D4
 void  fn_800531BC(u8* c, s32 a);                                      // 0x800531BC
-f32   fn_800531E4(u8* dst, u8* src);                                  // 0x800531E4
+void   fn_800531E4(u8* dst, u8* src);                                  // 0x800531E4
 s32   fn_80053258(u8* obj);                                           // 0x80053258
 u8*   fn_80053410(u8* c);                                             // 0x80053410
 void* fn_80053BF0(u8* p);                                             // 0x80053BF0
 u32   fn_80053ACC(u8* c, s32 mask);                                   // 0x80053ACC
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80054484
-f32   fn_800544B8(f32* out, f32* a, f32* b);                          // 0x800544B8
+void   fn_800544B8(f32* out, f32* a, f32* b);                          // 0x800544B8
 void  fn_800544CC(f32* out);                                          // 0x800544CC
 u32   fn_800544D8(u8* c, s32 bit);                                    // 0x800544D8
 void  fn_80054530(f32* out, f32* a, f32* b);                          // 0x80054530
