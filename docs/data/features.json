@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "15:21",
+   "text": "Naming batch 3: 38 more functions named: the quest journal, save snapshots, merchants, Field Repair and the lab books (#416)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "15:13",
    "text": "Naming batch 2: 134 more functions now have real names: battle AI, audio, conversations and characters (#415)"
   },
