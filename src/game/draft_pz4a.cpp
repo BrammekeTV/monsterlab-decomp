@@ -39,15 +39,6 @@ void fn_8015D578(void) {
     fn_8015BBC0(0);
 }
 
-// 0x801A9EC8
-// Stores a 3-float vector at +0x14C/+0x150/+0x154; returns 0.
-s32 UIGridItem_SetTargetPos(u8* obj, f32 x, f32 y, f32 z) {
-    *(f32*)(obj + 0x14C) = x;
-    *(f32*)(obj + 0x150) = y;
-    *(f32*)(obj + 0x154) = z;
-    return 0;
-}
-
 // 0x80174A24
 // Writes v to *p, then writes the byte-swapped v (asm stores both, in that order).
 void fn_80174A24(u8* p, u32 v) {

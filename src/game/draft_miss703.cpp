@@ -13,7 +13,6 @@ typedef void (*Fn_PP)(void* out, void* in);              // slot 0x24: (out, in)
 typedef void (*Fn_OPP)(u8* self, void* a, void* b);      // slot 0x2C: (self, a, b)
 typedef void (*Fn_OP)(u8* self, void* a);                // slot 0x1C: (self, a)
 typedef void (*Fn_Of)(u8* self, f32 f);                  // slot 0x98: (self, f)
-typedef s32 (*Fn_Obj38)(u8* self, s32 zero, f32 a, f32 b); // slot 0x38: (self, 0, x, y)
 
 extern "C" {
 s32  RaySceneTest(void* ray);
@@ -52,9 +51,7 @@ extern f32 lbl_805FE558;
 extern f32 lbl_805FE594;
 extern f32 lbl_805FE598;
 extern f32 lbl_805FE5A8;
-extern f32 lbl_805FF95C;
-extern f32 lbl_805FFA70;
-extern f32 lbl_805FFA74;
+
 extern f32 lbl_805FFAC0;
 extern f32 lbl_80600130;
 extern f32 lbl_80600150;
@@ -217,68 +214,6 @@ void RecipesBook_Close(u8* arg0) {
             *(void**)(p + 0x48) = NULL;
         }
     }
-}
-
-// 0x8019F810
-// Returns 1 when the transformed point (sum of the matrix at +0xC0..+0xE8) lies in the
-// x range [+0x1B0, +0x1D4), z >= +0x1B4 and z < +0x1D8; arg1 == 0 also needs flag bit 0.
-s32 UIText_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
-    if (arg1 == 0 && !(*(s32*)(arg0 + 0x64) & 1)) {
-        return 0;
-    }
-    f32 lo = *(f32*)(arg0 + 0x1B0);
-    f32 hi = *(f32*)(arg0 + 0x1D4);
-    if (lo == hi) {
-        return 0;
-    }
-    f32 x = farg0;
-    f32 y = farg1;
-    f32 w = lbl_805FF95C;
-    f32 px = *(f32*)(arg0 + 0xE4) + ((*(f32*)(arg0 + 0xD8) * w) + ((*(f32*)(arg0 + 0xC0) * x) + (*(f32*)(arg0 + 0xCC) * y)));
-    f32 pz = *(f32*)(arg0 + 0xE8) + ((*(f32*)(arg0 + 0xDC) * w) + ((*(f32*)(arg0 + 0xC4) * x) + (*(f32*)(arg0 + 0xD0) * y)));
-    if (px < lo || px >= hi) {
-        return 0;
-    }
-    f32 lo2 = *(f32*)(arg0 + 0x1B4);
-    if (pz < lo2) {
-        return 0;
-    }
-    if (pz >= *(f32*)(arg0 + 0x1D8)) {
-        return 0;
-    }
-    return 1;
-}
-
-// 0x801AA028
-// Hit test of a grid cell (slot 0x44, called by the grid's own hit test UIGrid_HitTest with the pointer
-// position). When the grid it sits in (+0x128) has flag 0x02000000, the point is taken into the
-// cell's own space (matrix +0xC0) and hits inside the unit square: 0 <= X < 1 and 0 <= Y <= 1.
-// Otherwise any visible child (flag 2, +0x8C > 0) that is hit through its slot 0x38 counts.
-// The callers pass single floats.
-s32 UIGridItem_HitTest(u8* arg0, f32 farg0, f32 farg1) {
-    u8* t = *(u8**)(arg0 + 0x128);
-    u8* cur = *(u8**)(arg0 + 0x120);
-    if (t != NULL && (*(s32*)(t + 0x64) & 0x02000000)) {
-        f32 x = farg0;
-        f32 y = farg1;
-        f32 X = *(f32*)(arg0 + 0xE4) + ((*(f32*)(arg0 + 0xD8) * lbl_805FFA74) + ((*(f32*)(arg0 + 0xC0) * x) + (*(f32*)(arg0 + 0xCC) * y)));
-        f32 Y = *(f32*)(arg0 + 0xE8) + ((*(f32*)(arg0 + 0xDC) * lbl_805FFA74) + ((*(f32*)(arg0 + 0xC4) * x) + (*(f32*)(arg0 + 0xD0) * y)));
-        if (!(X >= lbl_805FFA74)) return 0;   // 0.0f
-        if (X >= lbl_805FFA70) return 0;      // 1.0f
-        if (!(Y >= lbl_805FFA74)) return 0;
-        if (!(Y <= lbl_805FFA70)) return 0;
-        return 1;
-    }
-    while (cur != NULL) {
-        if ((*(s32*)(cur + 0x64) & 2) && (*(f32*)(cur + 0x8C) > lbl_805FFA74)) {
-            u8* vt = *(u8**)(cur + 0x138);
-            if ((*(Fn_Obj38*)(vt + 0x38))(cur, 0, farg0, farg1) != 0) {
-                return 1;
-            }
-        }
-        cur = *(u8**)(cur + 0x124);
-    }
-    return 0;
 }
 
 // 0x801AD050

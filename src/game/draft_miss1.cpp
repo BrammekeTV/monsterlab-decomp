@@ -9,21 +9,19 @@ extern "C" {
 
 struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
 
-extern "C++" void* gScreenSets;        // 0x805FB654
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 
 extern "C" {
 void   GameLog(int level, int category, const char* fmt, ...);   // 0x8000B2F0
 u8*    GetGlobalSettings(void);                                  // 0x801D2BF8
 s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);              // 0x801EF8DC
-void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
+
 void   SysInit(void);
 void*  SysAllocMEM2Block(u32 size);                              // 0x801FAEB0
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8006F61C
 void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
-void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
-void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (debug log)
+
 s32    fn_801B5A60(u8* p);                                       // 0x801B5A60
 s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
 ScriptValue fn_801E1BD4(u8* a, u8* b, u32* code);               // 0x801E1BD4
@@ -42,13 +40,11 @@ s32    fn_801D4790(void* p);                                     // 0x801D4790
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
 void*  ScreenSet_FindScreen(void* set, u32 hash);                         // 0x80198E68
 u32    fn_80143A5C(const char* s);                               // 0x80143A5C
-void*  ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
+
 u32    StringHash(const char* s);                                // 0x801EB704
 void   operator_delete(void* p);                                 // 0x801D426C
 void*  fn_801D40E0(s32 size);                                    // 0x801D40E0
 
-extern const char lbl_803818A8[];    // 0x803818A8 (string)
-extern const char lbl_80381AA0[];    // 0x80381AA0 (string)
 extern const char lbl_80360278[];    // 0x80360278 (character-not-found log format)
 extern u8   gAudio[];
 extern u8   gWorldState[];           // 0x803E6D00 (first word: pointer to the world block)
@@ -247,31 +243,6 @@ s32 RegisterScriptFunc(const char* name, s32 type, void* fn) {
         f->fn = fn;
     }
     return idx;
-}
-
-// 0x8018F618
-// Shows (on != 0) or hides the UI element with the given hash in the current screen set, by
-// calling virtual slot 0x2C / 0x30 of the element's object at +0x138 with arg 2.
-void UIElement_SetVisibleFlag(u32 a0, u32 a1) {
-    u8* el;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
-        el = NULL;
-    } else {
-        el = (u8*)ScreenSetFindElement(set, a0);
-        if (el == NULL) {
-            fn_8018D2B8(lbl_80381AA0, FormatHashString(a0));
-            el = NULL;
-        }
-    }
-    if (el != NULL) {
-        if (a1 != 0) {
-            (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-        } else {
-            (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        }
-    }
 }
 
 // 0x801F3918

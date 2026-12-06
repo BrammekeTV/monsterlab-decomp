@@ -8,12 +8,11 @@
 
 extern "C" {
 u8*   fn_801483BC(s32 idx);                                          // 0x801483BC
-u8*    fn_8019552C(u8* list, s32 index);                              // 0x8019552C (leaf; really returns the element pointer)
-s32   UIGridItem_SetTargetPos(u8* obj, f32 x, f32 y, f32 z);                     // 0x801A9EC8
+
 void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);              // 0x801ACD08
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);          // 0x80143CA8
 void  fn_801443B0(f32* m);                                           // 0x801443B0
-f64   fn_8033F20C(f64 x, f64 y);                                     // 0x8033F20C (pow)
+
 u8*   fn_801F59F0(u8* p);                                            // 0x801F59F0
 u8*   fn_801F5A14(u8* p, u8* q);                                     // 0x801F5A14
 void  fn_801F5E48(void* a, s32 b);                                   // 0x801F5E48
@@ -21,8 +20,6 @@ void  fn_801F5E4C(void* a, s32 b);                                   // 0x801F5E
 s32   fn_801F8764(u8* list, s32 mode, f32* normal, s32 index, f32* outT, u32* outU, f32* start, f32 f1);  // 0x801F8764
 s32   fn_801FA0A8(u8* list, s32 mode, f32* plane, s32 index, f32* outT, f32* start, f32 f1);               // 0x801FA0A8
 
-extern f32 lbl_805FFA08;  // 0x805FFA08 (1.0)
-extern f32 lbl_805FFA0C;  // 0x805FFA0C (0.0)
 extern f32 lbl_805FFAB8;  // 0x805FFAB8 (0.0)
 extern f32 lbl_805FFABC;  // 0x805FFABC (1.0)
 extern f32 lbl_805FFAC0;  // 0x805FFAC0 (1/3)
@@ -60,7 +57,6 @@ extern s32 lbl_805FB998;    // 0x805FB998
 
 extern "C" {
 
-typedef void (*GridWidgetFn)(u8* obj, s32 arg);
 typedef s32 (*PlayerReadFn)(void* player, u8* buf, s32* size);
 
 // Slot of the ring buffer at index i if it is inside the live range [head, tail] (wrapping),
@@ -88,120 +84,6 @@ static void LoadPathPoint(const u8* e, s32 alt, f32* out) {
     out[2] = s[2];
     out[3] = s[3];
     out[4] = s[4];
-}
-
-// 0x801A6D7C
-// Lays out the grid of child objects of a container: places each cell's object at its
-// (column, row) position, and when the container is scaled rescales the object's children.
-s32 UIGrid_LayoutCells(u8* obj, s32 force) {
-    f32 z = *(f32*)(obj + 0x70);
-    f32 cellW = *(f32*)(obj + 0x180);
-    f32 cellH = *(f32*)(obj + 0x184);
-    // Divide the cell size by the scale of every container up the chain.
-    for (u8* p = obj; p != NULL; p = *(u8**)(p + 0x128)) {
-        cellW /= *(f32*)(p + 0x74);
-        cellH /= *(f32*)(p + 0x78);
-    }
-    s32 rowLo = 0;
-    s32 colLo = 0;
-    s32 rowHi = *(s32*)(obj + 0x144);
-    s32 colHi = *(s32*)(obj + 0x148);
-    s32 rowEdge = 0;
-    s32 colEdge = 0;
-    s32 scaled = 0;
-    if (*(f32*)(obj + 0x1A8) != lbl_805FFA08 || *(f32*)(obj + 0x1AC) != lbl_805FFA08 ||
-        *(f32*)(obj + 0x1B0) != lbl_805FFA08) {
-        scaled = 1;
-    }
-    if (*(u32*)(obj + 0x64) & 0x800000) {
-        s32 rows = *(s32*)(obj + 0x13C);
-        if (rowHi < rows && rows - rowHi >= 1) {
-            rowEdge = 1;
-            if (*(u8*)(obj + 0x17B) != 0) {
-                rowLo = -1;
-            } else if (*(u8*)(obj + 0x17A) != 0) {
-                rowHi += 1;
-            }
-        }
-        s32 cols = *(s32*)(obj + 0x140);
-        if (colHi < cols && cols - colHi >= 1) {
-            colHi += 1;
-            colEdge = 1;
-            colLo = -1;
-        }
-    } else {
-        force = 1;
-    }
-    for (s32 row = rowLo; row < rowHi; row++) {
-        for (s32 col = colLo; col < colHi; col++) {
-            s32 edgeMoved = 0;
-            s32 rows = *(s32*)(obj + 0x13C);
-            s32 gr = row + *(s32*)(obj + 0x15C);
-            s32 gc = col + *(s32*)(obj + 0x160);
-            if (gr >= rows) {
-                gr -= rows;
-            } else if (gr < 0) {
-                gr += rows;
-            }
-            s32 cols = *(s32*)(obj + 0x140);
-            if (gc >= cols) {
-                gc -= cols;
-            } else if (gc < 0) {
-                gc += cols;
-            }
-            u8** slot = (u8**)fn_8019552C(*(u8**)(obj + 0x1BC), gc + gr * cols);
-            u8* o = (slot != NULL) ? *slot : NULL;
-            if (o == NULL) continue;
-            // virtual call, slot 0x2C of the vtable at +0x138 (arg 0x18; float regs are leftovers)
-            (*(GridWidgetFn*)(*(u8**)(o + 0x138) + 0x2C))(o, 0x18);
-            f32 baseX = *(f32*)fn_8019552C(*(u8**)(obj + 0x1B8), gr);
-            f32 x = baseX + cellW * (f32)col;
-            if (colEdge != 0) {
-                if (*(u8*)(obj + 0x178) != 0 && col == colLo) {
-                    if (*(s32*)(obj + 0x140) - *(s32*)(obj + 0x148) >= 2) edgeMoved = 1;
-                    x = baseX - cellW;
-                } else if (*(u8*)(obj + 0x179) != 0 && col == colHi - 1) {
-                    s32 n = *(s32*)(obj + 0x148);
-                    if (*(s32*)(obj + 0x140) - n >= 2) edgeMoved = 1;
-                    x = baseX + (f32)n * cellW;
-                }
-            }
-            f32 y = lbl_805FFA0C + cellH * (f32)row;
-            if (rowEdge != 0) {
-                if (*(u8*)(obj + 0x17A) != 0 && row == rowLo) {
-                    if (*(s32*)(obj + 0x13C) - *(s32*)(obj + 0x144) >= 2) edgeMoved = 1;
-                    y = -cellH;
-                } else if (*(u8*)(obj + 0x17B) != 0 && row == rowHi - 1) {
-                    s32 n = *(s32*)(obj + 0x144);
-                    if (*(s32*)(obj + 0x13C) - n >= 2) edgeMoved = 1;
-                    y = (f32)n * cellH;
-                }
-            }
-            UIGridItem_SetTargetPos(o, x, y, z);
-            if (force != 0 || edgeMoved != 0) {
-                *(f32*)(o + 0x68) = x;
-                *(f32*)(o + 0x6C) = y;
-                *(f32*)(o + 0x70) = z;
-            }
-            if (scaled != 0) {
-                s32 dr = *(s32*)(obj + 0x150) - col;
-                s32 dc = *(s32*)(obj + 0x14C) - row;
-                s32 dist = (dc < 0 ? -dc : dc) + (dr < 0 ? -dr : dr);
-                f32 scaleX = (f32)fn_8033F20C((f64) * (f32*)(obj + 0x1A8), (f64)(f32)dist);
-                f32 scaleY = (f32)fn_8033F20C((f64) * (f32*)(obj + 0x1AC), (f64)(f32)dist);
-                for (u8* c = *(u8**)(o + 0x120); c != NULL; c = *(u8**)(c + 0x124)) {
-                    f32 sx = scaleX * *(f32*)(c + 0x20);
-                    f32 sy = scaleY * *(f32*)(c + 0x24);
-                    f32 sz = *(f32*)(c + 0x28);
-                    *(f32*)(c + 0x74) = sx;
-                    *(f32*)(c + 0x78) = sy;
-                    *(f32*)(c + 0x7C) = sz;
-                    (*(GridWidgetFn*)(*(u8**)(c + 0x138) + 0x2C))(c, 0x18);
-                }
-            }
-        }
-    }
-    return 0;
 }
 
 // 0x801AE9AC

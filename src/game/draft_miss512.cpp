@@ -20,7 +20,7 @@ u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
 u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
 u8*   fn_800BFA58(u8* p, s32 del);                             // 0x800BFA58
 u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
-void  fn_8018D4CC(void* p);                                     // 0x8018D4CC
+
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_800526D0(u8* p);                                       // 0x800526D0
 void  fn_801467D4(void);                                        // 0x801467D4
@@ -126,24 +126,6 @@ u8* fn_8006D34C(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x8019CEDC
-// Clears the pointer and flag fields of the record at arg0 and releases the three owned sub-objects.
-s32 UIText_Destroy(u8* arg0) {
-    *(s32*)(arg0 + 0x15C) = 0;
-    fn_8018D4CC(*(u8**)(arg0 + 0x170));
-    fn_8018D4CC(*(u8**)(arg0 + 0x178));
-    fn_8018D4CC(*(u8**)(arg0 + 0x1E0));
-    *(void**)(arg0 + 0x1E0) = NULL;
-    *(s32*)(arg0 + 0x150) = 0;
-    *(s32*)(arg0 + 0x168) = 0;
-    *(s32*)(arg0 + 0x160) = 0;
-    *(s32*)(arg0 + 0x164) = 0;
-    *(s32*)(arg0 + 0x1E8) = 0;
-    *(s32*)(arg0 + 0x1EC) = 1;
-    fn_8018D4CC(arg0);
-    return 0;
 }
 
 // 0x801EE50C

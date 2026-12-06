@@ -5,25 +5,16 @@
 #include "types.h"
 #include "engine/math.h"
 
-typedef void (*VCallFn)(void*, s32);
-
 extern "C" {
 void BufferFree(void* p);
 void* MemAllocDefault(u32 size);
-void* ScreenSetsCurrent(void* sets);
-void fn_8018D370(const char* fmt, ...);
-void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);
-void UIElement_InitBase(void* obj);
+
 u8* fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
-void fn_801EBA20(void* list, void* item);
+
 s32 fn_801AB7E8(u8* a3);
 s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1);
 void UIAnimPlayer_SeekTracks(void* a0, void* a1);
 
-extern const char lbl_803836A8[];  // 0x803836A8 ("UIParticleEffect.cpp")
-extern const char lbl_803836C0[];  // 0x803836C0 (allocation failed message)
-extern u8 lbl_803836EC[];          // 0x803836EC (UIParticleEffect vtable)
-extern u8 lbl_805F94D0[];          // 0x805F94D0 (alloc tag)
 extern u8 lbl_805FB7F0;            // 0x805FB7F0 (fader initialized)
 extern f32 lbl_805FB7F4;           // 0x805FB7F4 (fader elapsed)
 extern f32 lbl_805F960C;           // 0x805F960C (fader duration)
@@ -32,8 +23,6 @@ extern u8* lbl_805FB690;           // 0x805FB690 (UI pool B)
 extern u8* lbl_805FB694;           // 0x805FB694 (UI pool C)
 extern u8* lbl_805FB698;           // 0x805FB698 (anim set table)
 }
-
-extern "C++" void* gScreenSets;    // 0x805FB654
 
 extern "C" {
 
@@ -82,48 +71,6 @@ void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v) {
     out[2] = m[11] + (m[8] * vz + (m[2] * vx + m[5] * vy));
 }
 
-// 0x801A84F8
-// Allocates and initializes a UIParticleEffect object; returns NULL on allocation failure.
-u8* UIParticleEffect_Create(void) {
-    u8* p = (u8*)UIEngineAlloc(0x18C, lbl_803836A8, lbl_805F94D0, 0x2C);
-    if (p == NULL) {
-        fn_8018D370(lbl_803836C0);
-        return NULL;
-    }
-    *(void**)(p + 0x138) = lbl_803836EC;
-    UIElement_InitBase(p);
-    *(s32*)(p + 0x60) = 2;
-    *(s32*)(p + 0x13C) = 3;
-    *(s32*)(p + 0x140) = -1;
-    *(s32*)(p + 0x178) = 0;
-    (*(VCallFn*)(*(u8**)(p + 0x138) + 0x2C))(p, 0x20000);
-    *(s32*)(p + 0x144) = 0;
-    *(u8*)(p + 0x188) = 1;
-    return p;
-}
-
-// 0x801A904C
-// Scans the current screen set's effect lists for an active effect bound to arg0's group.
-void UIParticleEffect_FindActive(u8* arg0) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        return;
-    }
-    s32 count = *(s32*)(set + 0x60);
-    for (s32 i = 0; i < count; i++) {
-        u8* owner = *(u8**)(set + 0x40 + i * 4);
-        s32 n = *(s32*)(owner + 0x13C);
-        for (s32 j = 0; j < n; j++) {
-            u8* el = *(u8**)(*(u8**)(owner + 0x140) + j * 4);
-            if (*(s32*)(el + 0x60) == 2 && *(s32*)(el + 0x13C) == 3 &&
-                *(s32*)(el + 0x140) == *(s32*)(arg0 + 0x140) && *(s32*)(el + 0x178) != 0 &&
-                (*(s32*)(el + 0x64) & 2)) {
-                return;
-            }
-        }
-    }
-}
-
 // 0x801ABA2C
 // Lazily creates the three UI element pools.
 void fn_801ABA2C(void) {
@@ -148,30 +95,6 @@ void fn_801ABA2C(void) {
             fn_801EB7A4(p, 0x14, 0x10, 0x40, 0);
         }
     }
-}
-
-// 0x801ABC50
-// Returns the element's five child slots (+0x4..+0x18) and its own slot to the UI pools.
-void UIAnimPlayer_Free(void* h) {
-    u8* arg0 = (u8*)h;
-    u8* cur = arg0;
-
-    for (s32 i = 0; i < 5; i++) {
-        u8* item = *(u8**)(cur + 0x4);
-        if (item != NULL) {
-            fn_801EBA20(lbl_805FB690, item);
-        }
-        cur += 4;
-        *(void**)cur = NULL;
-    }
-    {
-        u8* item = *(u8**)(arg0 + 0x18);
-        if (item != NULL) {
-            fn_801EBA20(lbl_805FB694, item);
-        }
-    }
-    *(void**)(arg0 + 0x18) = NULL;
-    fn_801EBA20(lbl_805FB68C, arg0);
 }
 
 // 0x801ABCEC

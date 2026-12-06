@@ -3,10 +3,9 @@
 
 extern "C" {
 void*  MemAllocDefault(u32 size);                              // 0x801D4650
-u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0);                                     // 0x801AA898
-s32    fn_801AA730(u8* dst, u8* src);                          // 0x801AA730
+
 s32    fn_8019555C(u8* list);                                  // 0x8019555C
-void   fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
+
 u8*    fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
 void*  fn_801EB94C(void* p);                                   // 0x801EB94C
 void   fn_801EBDF0(u8* list, u8* node);                        // 0x801EBDF0
@@ -24,66 +23,8 @@ char*  strcat(char* d, const char* s);
 }
 
 extern u8 lbl_805F9548;   // 0x805F9548 (byte default for the record's short field)
-extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to UIAnimTrack_FindKeyFrame)
 
 extern "C" {
-
-// 0x801A23E4
-// UI element: calls slot 0x30 of the second vtable (at +0x138) with argument 4 (hide).
-void UISlideshow_ClearPaused(u8* el) {
-    u8* vt = *(u8**)(el + 0x138);
-    ((void (*)(u8*, s32))(*(void**)(vt + 0x30)))(el, 4);
-}
-
-// 0x801A2510
-// UI element: calls slot 0x2C of the second vtable (at +0x138) with argument 4 (show).
-void UISlideshow_SetPaused(u8* el) {
-    u8* vt = *(u8**)(el + 0x138);
-    ((void (*)(u8*, s32))(*(void**)(vt + 0x2C)))(el, 4);
-}
-
-// 0x801A2524
-// UI element: calls slot 0x30 of the second vtable (at +0x138) with argument 4 (hide).
-void UISlideshow_Unpause(u8* el) {
-    u8* vt = *(u8**)(el + 0x138);
-    ((void (*)(u8*, s32))(*(void**)(vt + 0x30)))(el, 4);
-}
-
-// 0x801AB950
-// Five UI animation slots: for each slot with a non-zero word, look up the matching
-// animation track (offsets 0x68/0x74/0x80/0x90/0x9C of arg1) and feed it to fn_801AA730.
-void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
-    for (s32 i = 0; i < 5; i++) {
-        if (*(s32*)(arg0 + i * 4 + 4) != 0) {
-            u8* temp = UIAnimTrack_FindKeyFrame(*(u8**)(arg0 + i * 4 + 4), 0, lbl_805FFA98);
-            u8* dst;
-            switch (i) {
-            case 0:
-                dst = arg1 + 0x68;
-                break;
-            case 1:
-                dst = arg1 + 0x74;
-                break;
-            case 2:
-                dst = arg1 + 0x80;
-                break;
-            case 3:
-                dst = arg1 + 0x90;
-                break;
-            case 4:
-                dst = arg1 + 0x9C;
-                break;
-            default:
-                fn_8018D370("UIAnim : how did you get here ...\n");
-                dst = NULL;
-                break;
-            }
-            if (temp != NULL) {
-                fn_801AA730(temp, dst);
-            }
-        }
-    }
-}
 
 // 0x801B373C
 // Constructor for the 0x60-byte record: allocates a 0x2C-byte sub-object at +0x60 (set up

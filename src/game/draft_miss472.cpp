@@ -28,7 +28,6 @@ void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    /
 void  MemFreeSmall(void* p);                                                   // 0x801D4340
 
 u8* fn_8021F3F0(u8* p, s32 del);                                              // 0x8021F3F0
-void  fn_801C7E0C(u8* p, s32 del);                                              // 0x801C7E0C
 
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: world block pointer)
 extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
@@ -105,66 +104,6 @@ void* fn_800CF71C(void) {
         i += 1;
     }
     return result;
-}
-
-// 0x801A8DB4
-// Clears the given flag bits in +0x64. If bit 2 is set, clears bit 1 in each entry of the
-// table at +0x178 and calls fn_801C7E0C on every non-null entry.
-void UIParticleEffect_ClearFlags(u8* arg0, s32 arg1) {
-    u8* tbl;
-    u8* cur;
-    s32 i;
-
-    *(s32*)(arg0 + 0x64) = *(s32*)(arg0 + 0x64) & ~arg1;
-    if (arg1 & 0x2) {
-        tbl = *(u8**)(arg0 + 0x178);
-        if (tbl != NULL) {
-            cur = tbl;
-            for (i = 0; i < *(s32*)(tbl + 0xC); i++) {
-                s32* e = *(s32**)(cur + 0x14);
-                if (e != NULL) *e &= ~0x2;
-                cur += 4;
-            }
-            for (i = 0; i < *(s32*)(*(u8**)(arg0 + 0x178) + 0xC); i++) {
-                u8* e = *(u8**)(tbl + i * 4 + 0x14);
-                if (e != NULL) fn_801C7E0C(e, 0);
-            }
-        }
-    }
-}
-
-// 0x801A9F5C
-// Clamps the move from the current position (+0x140/+0x144/+0x148) toward the target
-// (+0x14C/+0x150/+0x154) to at most farg0 per axis, stores the result at +0x68..+0x70,
-// then calls the virtual at +0x138 + 0x2C with the new y and x.
-void UIGridItem_StepToTarget(u8* arg0, f32 farg0) {
-    s32 flag = 0;
-    f32 x0 = *(f32*)(arg0 + 0x140);
-    f32 y0 = *(f32*)(arg0 + 0x144);
-    f32 z0 = *(f32*)(arg0 + 0x148);
-    f32 x = *(f32*)(arg0 + 0x14C);
-    f32 y = *(f32*)(arg0 + 0x150);
-    f32 z = *(f32*)(arg0 + 0x154);
-    f32 dx = x - x0;
-    f32 dy = y - y0;
-    f32 dz = z - z0;
-
-    if (absf(dx) > farg0) {
-        flag = 0x10;
-        x = x0 + dx * farg0;
-    }
-    if (absf(dy) > farg0) {
-        flag = 0x10;
-        y = y0 + dy * farg0;
-    }
-    if (absf(dz) > farg0) {
-        flag = 0x10;
-        z = z0 + dz * farg0;
-    }
-    *(f32*)(arg0 + 0x68) = x;
-    *(f32*)(arg0 + 0x6C) = y;
-    *(f32*)(arg0 + 0x70) = z;
-    ((void (*)(u8*, s32, f32, f32))(*(void**)(*(u8**)(arg0 + 0x138) + 0x2C)))(arg0, flag, y, x);
 }
 
 // 0x801D957C

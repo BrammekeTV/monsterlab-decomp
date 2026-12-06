@@ -43,13 +43,6 @@ extern "C" s32 fn_801A8AF4(void) {
     return 0;
 }
 
-// 0x801AB80C
-// Stores f1 at +0x28; returns 0.
-extern "C" s32 UIAnimPlayer_SetRate(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x28) = f1;
-    return 0;
-}
-
 // 0x801CB95C
 // Returns the address of entry [a4] of the 0x10-byte records that start at a3 + 0xC0.
 extern "C" u32 fn_801CB95C(s32 a3, s32 a4) {

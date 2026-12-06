@@ -15,7 +15,7 @@ extern "C" {
 struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 
 typedef u8*  (*GetCCFn)(void*);                                  // object vtable +0xCC
-typedef void (*UIVFn)(void*);                                    // element vtable (+0x138) slot
+
 typedef void (*UIVisFn)(void*, s32);                             // element vtable (+0x138): 0x2C show, 0x30 hide
 typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);       // element vtable (+0x138) +0x2C with a mode and floats
 typedef s32  (*ShapeFn)(u8*, u8*);
@@ -143,8 +143,7 @@ extern "C++" void* gScreenSets;          // 0x805FB654
 extern u8   gWorldState[];               // 0x803E6D00 (first word points to the world block)
 extern const char lbl_80381318[];        // 0x80381318 (log: cursor not defined)
 extern const char lbl_80381868[];        // 0x80381868 (UI script log strings)
-extern const char lbl_803818A8[];        // 0x803818A8 (log: no active screen set)
-extern const char lbl_80381AA0[];        // 0x80381AA0 (log: element not found)
+
 extern const u32  lbl_80358A08[];        // 0x80358A08 (HUD animation hashes)
 extern const u32  lbl_805F85E8[];        // 0x805F85E8 (UI events sent while an action is not ready)
 extern const u32  lbl_805F8630[];        // 0x805F8630 (HUD element hashes)
@@ -642,24 +641,6 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
         }
         UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
     }
-}
-
-// 0x8018F580
-// Script callback: calls the reset slot (vtable +0xC) of an element of the current screen set.
-void UIElement_Reset(u32 a0) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    void* el;
-    if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
-        el = NULL;
-    } else {
-        el = ScreenSetFindElement(set, a0);
-        if (el == NULL) {
-            fn_8018D2B8(lbl_80381AA0, FormatHashString(a0));
-            el = NULL;
-        }
-    }
-    if (el != NULL) (*(UIVFn*)(*(u8**)((u8*)el + 0x138) + 0xC))(el);
 }
 
 // 0x801C81D8

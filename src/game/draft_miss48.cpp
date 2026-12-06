@@ -14,18 +14,6 @@ extern "C" {
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
 extern "C" {
-void*       ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
-void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
-void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
-const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
-const char* UITextGetString(void* text);                   // 0x8019F3AC
-u32         UIGrid_CountValidCols(void* obj);                        // 0x801A65A0
-u32         UIGrid_CountValidRows(void* obj);                        // 0x801A665C
-u8*         UIGrid_GetCurrentTextImpl(u8* grid);                         // 0x801A7250
-u8*         UIGridItem_FindGroupType(u8* a, s32 idx);                   // 0x801A9EFC
-s32 UIGrid_LayoutCellTargets(u8* grid, s32 a);                  // 0x801A6B9C
-
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
@@ -71,9 +59,7 @@ extern f32 lbl_805FE510;                   // 0.0f
 extern f32 lbl_805FEB0C;                   // 0.0f
 extern f32 lbl_805FEB80;                   // 0.8f
 extern f32 lbl_805FEB48;                   // 2.0f
-extern const char lbl_80381868[];          // 0x80381868 (string block)
-extern f32 lbl_805FF8A0;                   // 0x805FF8A0 (0.0f)
-extern f32 lbl_805FF8A4;                   // 0x805FF8A4 (1.0f)
+
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
 s32   WorldGetPhase(void* world);                           // 0x800D83A8
@@ -207,35 +193,6 @@ extern "C++" void* gObjDb;
 extern "C++" s32   gZoneResourceSize;      // 0x805FB94C
 extern "C++" void* gLab;                   // 0x805FBBC8
 
-typedef void (*ElemVecFn)(void* el, s32 code, const f32* v);
-typedef void (*ElemFloatFn)(void* el, f32 v);
-
-// Element lookup in the current screen set, logging with the strings at lbl_80381868.
-static u8* FindElement48(u32 hash) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
-        return NULL;
-    }
-    u8* el = (u8*)ScreenSetFindElement(set, hash);
-    if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
-        return NULL;
-    }
-    return el;
-}
-
-// Returns the grid element for hash, or NULL (logs) if it is not a grid (type 4).
-static u8* FindGrid48(u32 hash) {
-    u8* el = FindElement48(hash);
-    if (el == NULL) return NULL;
-    if (*(s32*)(el + 0x60) != 4) {
-        fn_8018D370(lbl_80381868 + 0x558, FormatHashString(hash));
-        return NULL;
-    }
-    return el;
-}
-
 // Resolves the child locator selected by spec (u16 flags at +0: bit 0 = bone index in byte +2,
 // bit 1 = locator-table index in byte +2) into out (0x30 bytes; position at +0x24). False if
 // the index is out of range / unset.
@@ -280,193 +237,6 @@ static void ConversationHideWidget48(void) {
 }
 
 extern "C" {
-
-// 0x8018F92C
-// Sets the element position (+0x68..) and notifies it through vtable slot 0x2C (code 0x18).
-void UIElement_SetPos_Floats(u32 a0, f32 a1, f32 a2, f32 a3) {
-    u8* el = FindElement48(a0);
-    if (el != NULL) {
-        f32 v[3] = {a1, a2, a3};
-        *(f32*)(el + 0x68) = v[0];
-        *(f32*)(el + 0x6C) = v[1];
-        *(f32*)(el + 0x70) = v[2];
-        (*(ElemVecFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18, v);
-    }
-}
-
-// 0x8018FD54
-// Sets the element size (+0x74..) and notifies it through vtable slot 0x2C (code 0x18).
-void UIElement_SetSize_Floats(u32 a0, f32 a1, f32 a2, f32 a3) {
-    u8* el = FindElement48(a0);
-    if (el != NULL) {
-        f32 v[3] = {a1, a2, a3};
-        *(f32*)(el + 0x74) = v[0];
-        *(f32*)(el + 0x78) = v[1];
-        *(f32*)(el + 0x7C) = v[2];
-        (*(ElemVecFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18, v);
-    }
-}
-
-// 0x80193398
-// Moves the grid cursor to a flat index (row = idx / cols, col = idx % cols), keeping the
-// highlight centred / clamped depending on the scroll flags, and records the previous cell.
-void UIGrid_SetCurrentIndex(u32 a0, s32 a1) {
-    u8* g = FindGrid48(a0);
-    if (g == NULL) return;
-
-    s32 cols = *(s32*)(g + 0x140);
-    s32 row = a1 / cols;
-    s32 col = a1 % cols;
-    s32 c = *(s32*)(g + 0x148) / 2;
-    s32 colCur;                 // new value for +0x150
-    s32 limC = (s32)UIGrid_CountValidCols(g);
-    s32 flags = *(s32*)(g + 0x64);
-    if (flags & 0x40000) {
-        c = *(s32*)(g + 0x148) / 2;
-        colCur = c;
-    } else if (flags & 0x10000) {
-        colCur = c;
-    } else {
-        s32 n = *(s32*)(g + 0x148);
-        if (n < *(s32*)(g + 0x140)) {
-            if (col - c < 0) {
-                colCur = col;
-                c = col;
-            } else if (col + c > limC) {
-                if (limC <= n) {
-                    colCur = col;
-                    c = col;
-                } else {
-                    c = n - 1;
-                    colCur = c;
-                }
-            } else {
-                colCur = c;
-            }
-        } else {
-            c = 0;
-            colCur = col;
-        }
-    }
-
-    s32 r = *(s32*)(g + 0x144) / 2;
-    s32 rowCur;                 // new value for +0x14C
-    s32 limR = (s32)UIGrid_CountValidRows(g);
-    flags = *(s32*)(g + 0x64);
-    if (flags & 0x200000) {
-        r = *(s32*)(g + 0x144) / 2;
-        rowCur = r;
-    } else if (flags & 0x80000) {
-        rowCur = r;
-    } else {
-        s32 n = *(s32*)(g + 0x144);
-        if (n < *(s32*)(g + 0x13C)) {
-            if (row - r < 0) {
-                rowCur = row;
-                r = row;
-            } else if (row + r > limR) {
-                if (limR <= n) {
-                    rowCur = row;
-                    r = row;
-                } else {
-                    r = n - 1;
-                    rowCur = r;
-                }
-            } else {
-                rowCur = r;
-            }
-        } else {
-            r = 0;
-            rowCur = row;
-        }
-    }
-
-    if ((flags & 0x50000) || *(s32*)(g + 0x148) < *(s32*)(g + 0x140)) {
-        s32 v = col - c;
-        *(s32*)(g + 0x160) = v;
-        if (v < 0) *(s32*)(g + 0x160) = v + *(s32*)(g + 0x140);
-    }
-    if ((*(s32*)(g + 0x64) & 0x280000) || *(s32*)(g + 0x144) < *(s32*)(g + 0x13C)) {
-        s32 v = row - r;
-        *(s32*)(g + 0x15C) = v;
-        if (v < 0) *(s32*)(g + 0x15C) = v + *(s32*)(g + 0x13C);
-    }
-    *(s32*)(g + 0x154) = *(s32*)(g + 0x14C);
-    *(s32*)(g + 0x14C) = rowCur;
-    *(s32*)(g + 0x158) = *(s32*)(g + 0x150);
-    *(s32*)(g + 0x150) = colCur;
-    *(u8*)(g + 0x17C) = 0;
-    if (*(s32*)(g + 0x64) & 0x800000) *(f32*)(g + 0x174) = lbl_805FF8A4;
-    UIGrid_LayoutCellTargets(g, 1);
-    (*(ElemFloatFn*)(*(u8**)(g + 0x138) + 0x18))(g, lbl_805FF8A0);
-}
-
-// 0x80193688
-// Current grid cell as a flat index (row * cols + col), with the scroll offsets applied.
-s32 UIGrid_GetCurrentIndex_ToScript(u32 a0) {
-    u8* g = FindGrid48(a0);
-    if (g == NULL) return 0;
-    s32 rows = *(s32*)(g + 0x13C);
-    s32 row = *(s32*)(g + 0x14C) + *(s32*)(g + 0x15C);
-    s32 col = *(s32*)(g + 0x150) + *(s32*)(g + 0x160);
-    if (row >= rows) row -= rows;
-    s32 cols = *(s32*)(g + 0x140);
-    if (col >= cols) col -= cols;
-    return col + row * cols;
-}
-
-// 0x8019378C
-// Previous grid cell as a flat index; -1 when the grid has no previous cell (byte +0x16C == 0).
-s32 UIGrid_GetPreviousIndex_ToScript(u32 a0) {
-    u8* g = FindGrid48(a0);
-    if (g == NULL) return 0;
-    if (*(u8*)(g + 0x16C) == 0) return -1;
-    s32 rows = *(s32*)(g + 0x13C);
-    s32 row = *(s32*)(g + 0x154) + *(s32*)(g + 0x15C);
-    s32 col = *(s32*)(g + 0x158) + *(s32*)(g + 0x160);
-    if (row >= rows) row -= rows;
-    s32 cols = *(s32*)(g + 0x140);
-    if (col >= cols) col -= cols;
-    return col + row * cols;
-}
-
-// 0x801938A4
-// Text of the grid current cell, or 0 when empty / unavailable. (Registered with an int
-// return type; the value is really a string pointer.)
-s32 UIGrid_GetCurrentText(u32 a0) {
-    u8* g = FindGrid48(a0);
-    if (g == NULL) return 0;
-    u8* cur = UIGrid_GetCurrentTextImpl(g);
-    if (cur == NULL) {
-        fn_8018D370(lbl_80381868 + 0x580);
-        return 0;
-    }
-    u8* cell = UIGridItem_FindGroupType(cur, 1);
-    if (cell == NULL) {
-        fn_8018D370(lbl_80381868 + 0x5A8);
-        return 0;
-    }
-    if (*UITextGetString(cell) == 0) return 0;
-    return (s32)(intptr_t)UITextGetString(cell);
-}
-
-// 0x80194628
-// Sets the grid highlight colour (RGBA floats at +0x13C..+0x148 of the highlight object).
-void UIGrid_SetHighlightColor(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
-    u8* g = FindGrid48(a0);
-    if (g == NULL) return;
-    u8* h = *(u8**)(g + 0x1B4);     // fn_801A7DB8(g): leaf returning the word at +0x1B4
-    if (h == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x5DC);
-        return;
-    }
-    f32 v[8] = {a1, a2, a3, a4, a1, a2, a3, a4};
-    *(f32*)(h + 0x13C) = a1;
-    *(f32*)(h + 0x140) = a2;
-    *(f32*)(h + 0x144) = a3;
-    *(f32*)(h + 0x148) = a4;
-    (*(ElemVecFn*)(*(u8**)(h + 0x138) + 0x2c))(h, 0x20, v);
-}
 
 // 0x800F695C
 // Starts a cutscene (NIS) state machine: flushes the screen sets, optionally switches the world

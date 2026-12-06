@@ -24,10 +24,7 @@ void   fn_80154318(void);                                          // 0x80154318
 extern "C++" void fn_80154358(void);                                          // 0x80154358
 s32    fn_8015BA30(void* dl);                                      // 0x8015BA30
 s32    fn_8018BDE0(u8* p, s32 key);                                // 0x8018BDE0
-u8*    UIRenderModule_TopColor(u8* a3);                                        // 0x80196C9C
-void   UIText_CacheCurrentPage(void* el);                                      // 0x8019DB40
-void   ColorRgbToHsv(f32* c);                                        // 0x8019E024 (RGBA -> HSVA in place)
-void   ColorHsvToRgb(f32* c);                                        // 0x8019E140 (HSVA -> RGBA in place)
+
 void*  fn_801B7198(void* anim, s32 a);                             // 0x801B7198
 void   fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* d, f32* e);  // 0x801B7484
 void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
@@ -58,7 +55,7 @@ extern s32  lbl_805FB4BC;           // 0x805FB4BC (current display list)
 extern s32  lbl_805FB4C0;           // 0x805FB4C0
 extern s32  lbl_805FB4C8;           // 0x805FB4C8
 extern u8   lbl_805FB50C;           // 0x805FB50C (GX shadow flags byte)
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+
 extern u32  lbl_805FB7D0;           // 0x805FB7D0
 extern u32  lbl_805FB7D4;           // 0x805FB7D4
 extern u32  lbl_805FB7D8;           // 0x805FB7D8
@@ -99,119 +96,6 @@ s32 fn_801B8474(u8* arg0) {
         fn_801E9678(anim + 0xFC, &handle);
     }
     return 3;
-}
-
-// 0x8019F4C8
-// Text element line wrap: walks the string at +0x170, counting lines in +0x1EC. A 0x0A (soft break)
-// becomes 0x0D once the current line holds the per-line limit (+0x164 / float +0x78, at least 1).
-// Then calls UIText_CacheCurrentPage(el).
-void UIText_SplitPages(u8* el) {
-    s32 col = 1;
-    u8* s = *(u8**)(el + 0x170);
-    *(s32*)(el + 0x1EC) = 1;
-    s32 limit = (s32)((f32)*(s32*)(el + 0x164) / *(f32*)(el + 0x78));
-    if (limit <= 0) {
-        limit = 1;
-    }
-    while (s != NULL && *(s8*)s != 0) {
-        s8 c = *(s8*)s;
-        if (c == 0xA) {
-            if (col >= limit) {
-                *s = 0xD;
-                col = 1;
-                *(s32*)(el + 0x1EC) = *(s32*)(el + 0x1EC) + 1;
-            } else {
-                col += 1;
-                s += 1;
-            }
-        } else if (c == 0xD) {
-            col = 1;
-            *(s32*)(el + 0x1EC) = *(s32*)(el + 0x1EC) + 1;
-        }
-        s += 1;
-    }
-    UIText_CacheCurrentPage(el);
-}
-
-// Packs four 0..1 floats into 0xAABBGGRR (each *255, truncated and clamped to 0..255).
-static u32 PackColor(f32 r, f32 g, f32 b, f32 a) {
-    s32 c0 = (s32)(255.0f * r);
-    s32 c1 = (s32)(255.0f * g);
-    s32 c2 = (s32)(255.0f * b);
-    s32 c3 = (s32)(255.0f * a);
-    u32 v0 = c0 < 0 ? 0 : (c0 > 0xFF ? 0xFF : (u32)c0);
-    u32 v1 = c1 < 0 ? 0 : (c1 > 0xFF ? 0xFF : (u32)c1);
-    u32 v2 = c2 < 0 ? 0 : (c2 > 0xFF ? 0xFF : (u32)c2);
-    u32 v3 = c3 < 0 ? 0 : (c3 > 0xFF ? 0xFF : (u32)c3);
-    return v0 | (v1 << 8) | (v2 << 16) | (v3 << 24);
-}
-
-// 0x8019E27C
-// Text element colour pass: builds the per-character colour array (u32* at +0x178) for the string
-// at +0x170. Base colour is the float RGBA at +0x80..+0x8C (scaled by the global tint from
-// UIRenderModule_TopColor when present). Colour runs at +0x140 (0xC bytes each: +0 skip flag, +4 start offset,
-// +8 value) switch the colour: 0x1010101 resets to the base colour, 0x1010102 rotates the hue by
-// 180 degrees and brightens, any other value is a literal colour. Finally sets byte +0x148 and
-// calls the function stored at (*(el+0x138) + 0x30)(el, 0x20).
-void UIText_BuildCharColours(u8* el) {
-    u8* cur = *(u8**)(el + 0x170);
-    u32* out = *(u32**)(el + 0x178);
-    u8* run = *(u8**)(el + 0x140);
-    f32 base[4];
-    u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
-    if (tint != NULL) {
-        base[0] = *(f32*)(el + 0x80) * *(f32*)(tint + 0);
-        base[1] = *(f32*)(el + 0x84) * *(f32*)(tint + 4);
-        base[2] = *(f32*)(el + 0x88) * *(f32*)(tint + 8);
-        base[3] = *(f32*)(el + 0x8C) * *(f32*)(tint + 0xC);
-    } else {
-        base[0] = *(f32*)(el + 0x80);
-        base[1] = *(f32*)(el + 0x84);
-        base[2] = *(f32*)(el + 0x88);
-        base[3] = *(f32*)(el + 0x8C);
-    }
-    u32 color = PackColor(base[0], base[1], base[2], base[3]);
-    while (*(s8*)cur != 0) {
-        if (run != NULL) {
-            s32 off = (s32)(cur - *(u8**)(el + 0x170));
-            if (off >= *(s32*)(run + 4)) {
-                if (*(s32*)(run + 0) == 0) {
-                    u32 tag = *(u32*)(run + 8);
-                    if (tag == 0x1010101u) {
-                        // reset to the (untinted) base colour
-                        color = PackColor(*(f32*)(el + 0x80), *(f32*)(el + 0x84),
-                                          *(f32*)(el + 0x88), *(f32*)(el + 0x8C));
-                    } else if (tag == 0x1010102u) {
-                        f32 hsv[4];
-                        hsv[0] = 0.003921569f * (f32)(color & 0xFF);
-                        hsv[1] = 0.003921569f * (f32)((color >> 8) & 0xFF);
-                        hsv[2] = 0.003921569f * (f32)((color >> 16) & 0xFF);
-                        hsv[3] = 0.003921569f * (f32)(color >> 24);
-                        ColorRgbToHsv(hsv);
-                        hsv[0] = hsv[0] + 180.0f;
-                        if (hsv[0] >= 360.0f) {
-                            hsv[0] = hsv[0] - 360.0f;
-                        }
-                        hsv[2] = (f32)((f64)hsv[2] + 0.25);
-                        if (hsv[2] > 1.0f) {
-                            hsv[2] = 1.0f;
-                        }
-                        ColorHsvToRgb(hsv);
-                        color = PackColor(hsv[0], hsv[1], hsv[2], hsv[3]);
-                    } else {
-                        color = tag;
-                    }
-                }
-                run += 0xC;
-            }
-        }
-        *out = color;
-        out += 1;
-        cur += 1;
-    }
-    *(u8*)(el + 0x148) = 1;
-    typedef void (*ElFn)(u8*, s32);
-    (*(ElFn*)(*(u8**)(el + 0x138) + 0x30))(el, 0x20);
 }
 
 // 0x801B5420

@@ -23,8 +23,6 @@ void     fn_80088004(u8* p, f32 dt);                    // 0x80088004
 extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
 extern f32 lbl_805FCBB0;   // 0x805FCBB0 (float constant, update step)
 
-extern f32 lbl_805FFA74;   // 0x805FFA74 (float constant, threshold)
-
 extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
 }
 
@@ -65,25 +63,6 @@ s32 fn_800CD6E0(u8* arg0) {
     }
     if (lbl_805F8C78[1] == tag) {
         return 1;
-    }
-    return 0;
-}
-
-// 0x801A9E30
-// If the object is flagged (bit 2 of +0x64), appends every flagged child with a size above the
-// threshold (linked list at +0x120, next at +0x124) to the list in arg1 (count at +0x4, array at +0x8).
-s32 UIGridItem_CollectChildren(u8* arg0, u8* arg1) {
-    if (!(*(s32*)(arg0 + 0x64) & 2)) {
-        return 0;
-    }
-    u8* child = *(u8**)(arg0 + 0x120);
-    while (child != NULL) {
-        if ((*(s32*)(child + 0x64) & 2) && (*(f32*)(child + 0x8C) > lbl_805FFA74)) {
-            s32 count = *(s32*)(arg1 + 0x4);
-            *(u8**)(*(u8**)(arg1 + 0x8) + count * 4) = child;
-            *(s32*)(arg1 + 0x4) = count + 1;
-        }
-        child = *(u8**)(child + 0x124);
     }
     return 0;
 }

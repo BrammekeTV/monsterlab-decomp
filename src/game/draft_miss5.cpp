@@ -21,18 +21,11 @@ static const u32 kHashFollowWaypointPath = 0x80B4120Fu;  // "FollowWaypointPath"
 extern "C" {
 
 s32   GetRegion(void);                                            // 0x8001425C
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
-
-void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
 
 u32   StringHash(const char* s);                                  // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
-s32 TriggerDoAction(void* action, void* a1, void* a2);          // 0x801E0054
 
 void* TextureLoadShared(const char* name);                              // 0x80109330 (texture lookup by name)
-void  fn_8018D370(const char* fmt, ...);                          // 0x8018D370 (debug log)
-void* UIAnim_FindByName(void* set, u32 hash);                           // 0x80198F1C
-s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);               // 0x8019BBA4
 
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                  // 0x801B3310
@@ -52,8 +45,6 @@ void  fn_801EF070(u8* heap, void* p);                             // 0x801EF070
 u8*   fn_801F8110(u8* p, s32 a4);                                 // 0x801F8110
 
 }
-
-extern "C++" void* gScreenSets;            // 0x805FB654
 
 extern StringTable* gStringTable;          // 0x805FB910
 extern StringTable* gStringTable2;         // 0x805FB90C
@@ -83,38 +74,6 @@ static const char* StringTableEntry(StringTable* t, u32 idx, const char* fallbac
 }
 
 extern "C" {
-
-// 0x8019BD18
-// UI element event router: runs the action, anim or sound registered for event id *arg1.
-// Each list is a chain of nodes {next, id, data...}; only the first match of each list fires.
-s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1) {
-    u32 ev = *arg1;
-
-    for (u8* n = *(u8**)(arg0 + 0x4); n != NULL; n = *(u8**)n) {
-        if (*(u32*)(n + 4) == ev) {
-            TriggerDoAction(n + 8, NULL, NULL);
-            break;
-        }
-    }
-    for (u8* n = *(u8**)(arg0 + 0x8); n != NULL; n = *(u8**)n) {
-        if (*(u32*)(n + 4) == ev) {
-            u32 hash = *(u32*)(n + 8);
-            void* anim = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), hash);
-            if (anim == NULL) {
-                fn_8018D370("UIElement : unable to find anim hash 0x%x descriptor ... \n", hash);
-            }
-            UIElement_AttachAnimPlayer(arg0, (u8*)anim, 10);
-            break;
-        }
-    }
-    for (u8* n = *(u8**)(arg0 + 0xC); n != NULL; n = *(u8**)n) {
-        if (*(u32*)(n + 4) == ev) {
-            PlaySound(*(u32*)(n + 8), 0, 0, 0, 0, 0);
-            break;
-        }
-    }
-    return 0;
-}
 
 // 0x8004CD28
 // Creates the two per-player control objects of a character (slots at +0xC64) if missing.

@@ -4,7 +4,7 @@
 extern "C" {
 
 u8*   SaveDtor(u8* s, s32 del);                                 // defined in player_api.cpp
-u32   StringHash(const char* s);                                // 0x801EB704
+
 void  TextureRelease(void* tex);                                // 0x80184028
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
@@ -17,9 +17,6 @@ void fn_800D9044(u8* p, f32 delta);                            // 0x800D9044 (de
 s32   fn_801098DC(s32 a0);                                      // 0x801098DC
 s32   fn_80109A0C(s32 id);                                      // 0x80109A0C
 
-void  UIParticleEffect_FindActive(u8* p);                                       // 0x801A904C
-
-void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 u8*   fn_8021824C(u8* lab, s32 del);                            // 0x8021824C
 void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
 s32   fn_80338A2C(const char* a, const char* b, u32 n);        // 0x80338A2C (strncmp)
@@ -28,7 +25,6 @@ void  operator_delete(void* p);                                 // 0x801D426C
 
 extern u8  lbl_8035D950[];   // 0x8035D950 (vtable)
 
-extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
 extern f32 lbl_805FDF98;     // 0x805FDF98
 
 extern f32 lbl_805FCF74;     // 0x805FCF74
@@ -64,27 +60,6 @@ void BadgesBook_Close(u8* arg0) {
             *(s32*)(e + 0x34) = 0;
         }
     }
-}
-
-// 0x801A8860
-// Clears the flag at +0 of every element in the list at +0x178 and drops the list; stores the string hash of arg1 at +0x140.
-s32 UIParticleEffect_LoadAsset(u8* arg0, const char* arg1) {
-    if (*(u8**)(arg0 + 0x178) != NULL) {
-        UIParticleEffect_FindActive(arg0);
-        u8* list = *(u8**)(arg0 + 0x178);
-        if (list != NULL) {
-            for (s32 i = 0; i < *(s32*)(list + 0xC); i++) {
-                u8* elem = *(u8**)(list + 0x14 + i * 4);
-                if (elem != NULL) {
-                    *(s32*)(elem + 0x74) = 0;
-                }
-            }
-        }
-        fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
-        *(u8**)(arg0 + 0x178) = NULL;
-    }
-    *(u32*)(arg0 + 0x140) = StringHash(arg1);
-    return 0;
 }
 
 // 0x80007A8C

@@ -1,0 +1,224 @@
+#include <math.h>
+#include "types.h"
+#include "engine/math.h"
+#include <stdint.h>
+#include <string.h>
+#include "revolution.h"
+#include "engine/rend.h"
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+void fn_801EBA20(void* list, void* item);
+
+extern u8* lbl_805FB68C;           // 0x805FB68C (UI pool A)
+
+extern u8* lbl_805FB690;           // 0x805FB690 (UI pool B)
+
+extern u8* lbl_805FB694;           // 0x805FB694 (UI pool C)
+
+void  fn_8018D370(const char* fmt, ...);                              // 0x8018D370 (debug log)
+
+s32   fn_801AB748(u8* p, f32 v);                                      // 0x801AB748
+
+f32   fn_801AB7F0(u8* a);                                             // 0x801AB7F0
+
+f32   fn_801AB818(u8* a);                                             // 0x801AB818
+
+void* fn_801EB94C(void* p);                                           // 0x801EB94C
+
+extern const char lbl_803838A0[];   // 0x803838A0 (string)
+
+extern const char lbl_803838D0[];   // 0x803838D0 (string)
+
+s32   fn_801AAEE4(u8* a3, u8* a4);                      // 0x801AAEE4
+
+s32 fn_801AA79C(u8* dst, u8* src);                    // 0x801AA79C
+
+u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0);                                     // 0x801AA898
+
+s32    fn_801AA730(u8* dst, u8* src);                          // 0x801AA730
+}
+
+extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to UIAnimTrack_FindKeyFrame)
+
+extern "C" {
+s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2);              // 0x801AA85C
+
+void  fn_801AB3CC(u8* arg, u8* owner, s32 flag);              // 0x801AB3CC
+
+void UIAnimPlayer_Free(void* h);  // 0x801ABC50
+}
+
+extern "C" {
+// 0x801AB4C4
+// Copies the header fields of src into dst, then re-links the five child slots and the tail slot.
+s32 UIAnimPlayer_CopyFrom(u8* dst, u8* src) {
+    s32 i;
+    *(s32*)(dst + 0x1C) = *(s32*)(src + 0x1C);
+    *(f32*)(dst + 0x24) = *(f32*)(src + 0x24);
+    *(f32*)(dst + 0x20) = *(f32*)(src + 0x20);
+    *(f32*)(dst + 0x28) = *(f32*)(src + 0x28);
+    *(s32*)(dst + 0x2C) = *(s32*)(src + 0x2C);
+    for (i = 0; i < 5; i++) {
+        u8* s = *(u8**)(src + 0x4 + i * 4);
+        if (s != NULL) fn_801AA79C(*(u8**)(dst + 0x4 + i * 4), s);
+    }
+    if (*(u8**)(src + 0x18) != NULL) fn_801AAEE4(*(u8**)(dst + 0x18), *(u8**)(src + 0x18));
+    return 0;
+}
+}
+
+// 0x801AB7F8
+// Stores f1 at +0x24; returns 0.
+extern "C" s32 UIAnimPlayer_SetTime(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x24) = f1;
+    return 0;
+}
+
+// 0x801AB804
+// Returns the float at +0x24.
+extern "C" f32 UIAnimPlayer_GetTime(u8* a3) {
+    return *(f32*)(a3 + 0x24);
+}
+
+// 0x801AB80C
+// Stores f1 at +0x28; returns 0.
+extern "C" s32 UIAnimPlayer_SetRate(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x28) = f1;
+    return 0;
+}
+
+extern "C" {
+// 0x801AB820
+// For each of the 5 slot objects at +4..+0x14: copies bit 3 of the flags at +0x1C into the slot
+// object's byte +0x1C and runs fn_801AA85C on the matching sub-record of arg1 (+0x68, +0x74, +0x80
+// (count 4), +0x90, +0x9C). If +0x18 is set, calls fn_801AB3CC(*(+0x18), arg1, 0). Returns 0.
+s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
+    for (s32 i = 0; i < 5; i++) {
+        u8* slot = *(u8**)(arg0 + 4 + i * 4);
+        if (slot != NULL) {
+            *(u8*)(slot + 0x1C) = (u8)((*(u32*)(arg0 + 0x1C) >> 3) & 1);
+            switch (i) {
+            case 0: fn_801AA85C(slot, arg1 + 0x68, 3); break;
+            case 1: fn_801AA85C(slot, arg1 + 0x74, 3); break;
+            case 2: fn_801AA85C(slot, arg1 + 0x80, 4); break;
+            case 3: fn_801AA85C(slot, arg1 + 0x90, 3); break;
+            case 4: fn_801AA85C(slot, arg1 + 0x9C, 3); break;
+            default: fn_8018D370("UIAnim : how did you get here ...\n"); break;
+            }
+        }
+    }
+    u8* p = *(u8**)(arg0 + 0x18);
+    if (p != NULL) {
+        fn_801AB3CC(p, arg1, 0);
+    }
+    return 0;
+}
+
+// 0x801AB950
+// Five UI animation slots: for each slot with a non-zero word, look up the matching
+// animation track (offsets 0x68/0x74/0x80/0x90/0x9C of arg1) and feed it to fn_801AA730.
+void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
+    for (s32 i = 0; i < 5; i++) {
+        if (*(s32*)(arg0 + i * 4 + 4) != 0) {
+            u8* temp = UIAnimTrack_FindKeyFrame(*(u8**)(arg0 + i * 4 + 4), 0, lbl_805FFA98);
+            u8* dst;
+            switch (i) {
+            case 0:
+                dst = arg1 + 0x68;
+                break;
+            case 1:
+                dst = arg1 + 0x74;
+                break;
+            case 2:
+                dst = arg1 + 0x80;
+                break;
+            case 3:
+                dst = arg1 + 0x90;
+                break;
+            case 4:
+                dst = arg1 + 0x9C;
+                break;
+            default:
+                fn_8018D370("UIAnim : how did you get here ...\n");
+                dst = NULL;
+                break;
+            }
+            if (temp != NULL) {
+                fn_801AA730(temp, dst);
+            }
+        }
+    }
+}
+
+// 0x801ABAF4
+// Creates a UI anim player as a copy of the description: allocates the player from pool A, a track from
+// pool B for each used slot (five at +0x4) and one from pool C for the optional listener (+0x18),
+// releasing the player again if a pool is exhausted. Starts it at the end when its length is
+// non-negative, otherwise at the description's start time.
+void* UIAnimPlayer_Alloc(void* anim) {
+    u8* src = (u8*)anim;
+    u8* dst = (u8*)fn_801EB94C(lbl_805FB68C);
+    if (dst == NULL) {
+        fn_8018D370(lbl_803838A0);
+        return NULL;
+    }
+    for (s32 i = 0; i < 5; i++) {
+        if (*(s32*)(src + 4 + i * 4) != 0) {
+            u8* track = (u8*)fn_801EB94C(lbl_805FB690);
+            if (track == NULL) {
+                fn_8018D370(lbl_803838D0);
+                UIAnimPlayer_Free(dst);
+                return NULL;
+            }
+            *(u8**)(dst + 4 + i * 4) = track;
+        } else {
+            *(u8**)(dst + 4 + i * 4) = NULL;
+        }
+    }
+    if (*(s32*)(src + 0x18) != 0) {
+        u8* listener = (u8*)fn_801EB94C(lbl_805FB694);
+        if (listener == NULL) {
+            fn_8018D370(lbl_803838D0);
+            UIAnimPlayer_Free(dst);
+            return NULL;
+        }
+        *(u8**)(dst + 0x18) = listener;
+    } else {
+        *(u8**)(dst + 0x18) = NULL;
+    }
+    UIAnimPlayer_CopyFrom(dst, src);
+    if (fn_801AB818(src) >= 0.0f) {
+        fn_801AB748(dst, 0.0f);
+    } else {
+        fn_801AB748(dst, fn_801AB7F0(src));
+    }
+    return dst;
+}
+
+// 0x801ABC50
+// Returns the element's five child slots (+0x4..+0x18) and its own slot to the UI pools.
+void UIAnimPlayer_Free(void* h) {
+    u8* arg0 = (u8*)h;
+    u8* cur = arg0;
+
+    for (s32 i = 0; i < 5; i++) {
+        u8* item = *(u8**)(cur + 0x4);
+        if (item != NULL) {
+            fn_801EBA20(lbl_805FB690, item);
+        }
+        cur += 4;
+        *(void**)cur = NULL;
+    }
+    {
+        u8* item = *(u8**)(arg0 + 0x18);
+        if (item != NULL) {
+            fn_801EBA20(lbl_805FB694, item);
+        }
+    }
+    *(void**)(arg0 + 0x18) = NULL;
+    fn_801EBA20(lbl_805FB68C, arg0);
+}
+}

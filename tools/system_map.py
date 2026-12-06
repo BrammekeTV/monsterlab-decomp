@@ -31,13 +31,21 @@ RULES = [   # (system, regex on the function name), first match wins
     ('minigame', r'^(minigame|Minigame|CatchMinigame|CatchObject|DiggingChallenge|SkullPuzzle|Challenge|ChallengeGame|StartChallenge|StopChallenge|ShowChallenge|SetChallenge|SetupChallenge|SetFinalChallenge|ShowCompletePuzzle|RegisterPuzzle|Puzzle|Brain|Pumpkin|Aim)'),
     ('lab', r'^(Lab|Igor|IGOR|Recipes|Ingredient|Brazier|Reactor|Inventory|Grow|Robot|Welding|Weld|Digging|Troublescope)'),
     ('map', r'^(World|Zone|Path|Level|Teleport|Travel|Map|Waypoint)'),
+    ('ui_element', r'^UIElement'), ('ui_grid', r'^UIGrid'), ('ui_slider', r'^UISlider'), ('ui_text', r'^UIText'),
+    ('ui_image', r'^UIImage'), ('ui_slideshow', r'^UISlideshow'), ('ui_particle', r'^UIParticleEffect'),
+    ('ui_animplayer', r'^UIAnimPlayer'), ('ui_entity', r'^UIEntity'), ('ui_model', r'^UIModel'), ('ui_graphic', r'^UIGraphic'),
     ('ui', r'^(UI|U[A-Z]|Hud|Screen|Font|Menu|Widget|Popup)'),
 ]
+NAME_ONLY = {s for s, _ in RULES if s.startswith('ui_')}   # per-class UI files: by name only, no neighbour inheritance
 FILES = {   # system -> destination file (existing system files are reused)
     'battle': 'src/game/battle.cpp', 'battle_ai': 'src/game/battle_ai.cpp', 'combat_hud': 'src/game/combat_hud.cpp',
     'matchup': 'src/game/matchup.cpp', 'save': 'src/game/save.cpp', 'session': 'src/game/session.cpp',
     'audio': 'src/game/audio.cpp', 'conversation': 'src/game/conversation.cpp', 'character': 'src/game/character.cpp',
-    'lab': 'src/game/lab.cpp', 'minigame': 'src/game/minigame.cpp', 'map': 'src/game/map.cpp', 'ui': 'src/game/ui.cpp', 'quest': 'src/game/quest.cpp',
+    'lab': 'src/game/lab.cpp', 'minigame': 'src/game/minigame.cpp', 'map': 'src/game/map.cpp', 'ui': 'src/game/ui.cpp',
+    'ui_element': 'src/game/ui_element.cpp', 'ui_grid': 'src/game/ui_grid.cpp', 'ui_slider': 'src/game/ui_slider.cpp',
+    'ui_text': 'src/game/ui_text.cpp', 'ui_image': 'src/game/ui_image.cpp', 'ui_slideshow': 'src/game/ui_slideshow.cpp',
+    'ui_particle': 'src/game/ui_particle.cpp', 'ui_animplayer': 'src/game/ui_animplayer.cpp', 'ui_entity': 'src/game/ui_entity.cpp',
+    'ui_model': 'src/game/ui_model.cpp', 'ui_graphic': 'src/game/ui_graphic.cpp', 'quest': 'src/game/quest.cpp',
 }
 
 
@@ -76,7 +84,7 @@ def plan(max_gap):
             res[name] = (own, 'name', f)
             continue
         i = bisect.bisect_left(addrs, a)
-        if 0 < i < len(anchors) and anchors[i - 1][1] == anchors[i][1] and addrs[i] - addrs[i - 1] <= max_gap:
+        if 0 < i < len(anchors) and anchors[i - 1][1] not in NAME_ONLY and anchors[i - 1][1] == anchors[i][1] and addrs[i] - addrs[i - 1] <= max_gap:
             res[name] = (anchors[i - 1][1], 'near', f)
         else:
             res[name] = (None, '', f)

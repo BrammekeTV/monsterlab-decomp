@@ -24,8 +24,7 @@ void   fn_8016A64C(u8* p, f32 dt);                                        // 0x8
 void   fn_8016A788(u8* p);                                                // 0x8016A788
 s32    fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls fn_8016ACB8)
 void   fn_80173944(u8* obj);                                              // 0x80173944
-u8*    UIRenderModule_TopColor(void* p);                                              // 0x80196C9C
-s32    UIImage_SetVertexColours(u8* obj, f32* colors);                                 // 0x801A1238
+
 void   fn_801FCD9C(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
 void   fn_801FCDCC(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
 void   fn_801FD730(u8* audio);                                            // 0x801FD730
@@ -52,7 +51,6 @@ extern u8   lbl_804FB5C4[];          // 0x804FB5C4
 extern char lbl_80559CF8[];          // 0x80559CF8 (0x80-byte music name buffer)
 extern char lbl_803875D0[];          // 0x803875D0 (log strings)
 extern s32  lbl_80386064[];          // 0x80386064
-extern void* lbl_805FB658;           // 0x805FB658
 
 extern void* lbl_805FB968;           // 0x805FB968
 extern u32  lbl_805FB9B4;            // 0x805FB9B4
@@ -335,54 +333,6 @@ void fn_801F4E8C(u8* p) {
         break;
     }
     }
-}
-
-// 0x801A0E10
-// Sets the fill box of a UI element: stores the rect corners (x0,y0,x1,y1 from box) at +0x180,
-// scales the color at +0x80 by the render object's current tint, converts it to RGBA bytes and
-// back (clamped to 0..255), sets all four corner colors and hides the element's child (0x20).
-s32 UIImage_SetRect(u8* obj, f32* box) {
-    f32 x0 = box[0], y0 = box[1], z = box[2], w = box[3];
-    *(f32*)(obj + 0x180) = y0;
-    *(f32*)(obj + 0x184) = x0;
-    *(f32*)(obj + 0x188) = w;
-    *(f32*)(obj + 0x18c) = x0;
-    *(f32*)(obj + 0x190) = y0;
-    *(f32*)(obj + 0x194) = z;
-    *(f32*)(obj + 0x198) = w;
-    *(f32*)(obj + 0x19c) = z;
-    f32* tint = (f32*)UIRenderModule_TopColor(lbl_805FB658);
-    if (tint != NULL) {
-        *(f32*)(obj + 0x270) = *(f32*)(obj + 0x80) * tint[0];
-        *(f32*)(obj + 0x274) = *(f32*)(obj + 0x84) * tint[1];
-        *(f32*)(obj + 0x278) = *(f32*)(obj + 0x88) * tint[2];
-        *(f32*)(obj + 0x27c) = *(f32*)(obj + 0x8c) * tint[3];
-    } else {
-        *(f32*)(obj + 0x270) = *(f32*)(obj + 0x80);
-        *(f32*)(obj + 0x274) = *(f32*)(obj + 0x84);
-        *(f32*)(obj + 0x278) = *(f32*)(obj + 0x88);
-        *(f32*)(obj + 0x27c) = *(f32*)(obj + 0x8c);
-    }
-    s32 c[4];
-    for (s32 i = 0; i < 4; i++) {
-        s32 v = (s32)(255.0f * *(f32*)(obj + 0x270 + i * 4));
-        if (v < 0) v = 0;
-        else if (v > 0xff) v = 0xff;
-        c[i] = v;
-    }
-    u32 packed = (u32)c[0] | ((u32)c[1] << 8) | ((u32)c[2] << 16) | ((u32)c[3] << 24);
-    f32 k = 0.003921569f;   // 1/255
-    f32 rgba[4];
-    rgba[0] = k * (f32)(s32)(packed & 0xff);
-    rgba[1] = k * (f32)(s32)((packed >> 8) & 0xff);
-    rgba[2] = k * (f32)(s32)((packed >> 16) & 0xff);
-    rgba[3] = k * (f32)(s32)(packed >> 24);
-    f32 colors[16];
-    for (s32 i = 0; i < 16; i++) colors[i] = rgba[i & 3];
-    UIImage_SetVertexColours(obj, colors);
-    typedef void (*Fn)(u8*, s32);
-    (*(Fn*)(*(u8**)(obj + 0x138) + 0x30))(obj, 0x20);
-    return 0;
 }
 
 // 0x8018C508

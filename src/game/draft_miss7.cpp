@@ -13,7 +13,6 @@ extern "C" {
 struct View;
 extern "C++" void* gScreenSets;     // 0x805FB654
 
-typedef void (*VFnI)(void*, s32);
 typedef void (*VFnP)(void*, void*);
 
 typedef u8   (*SlotFn)(void*, s32, f32);                          // animation slot callback (entry +0x6C)
@@ -24,7 +23,6 @@ void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 void   PadConsumeButtons(s32 chan, u32 mask);                    // 0x801B9BC4
 u32    PadGetButtons(s32 chan);                                  // 0x801B9B40
 
-void*  ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32    StringHash(const char* s);                                // 0x80143A5C
 s32    fn_8000C30C(u8* ctx);                                     // 0x8000C30C
@@ -37,7 +35,7 @@ void   fn_801514D4(void);                                  // 0x801514D4
 void   fn_80154294(void);                                        // 0x80154294
 void   fn_80154318(void);                                        // 0x80154318
 u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                       // 0x8015EC9C
-void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8
+
 void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370
 void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
@@ -45,7 +43,7 @@ s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8
 u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 void   fn_801D6780(void);                                        // 0x801D6780
 void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
-const char* FormatHashString(u32 hash);                               // 0x801EB708
+
 u32 fn_801F2C10(u32 key);                                    // 0x801F2C10
 void   fn_801F357C(void);                                        // 0x801F357C
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
@@ -56,7 +54,7 @@ void   fn_8020B024(f32 v);                                       // 0x8020B024
 void   fn_8020B078(f32 v);                                       // 0x8020B078
 
 extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the world tuning record)
-extern const char lbl_80381868[];     // 0x80381868 (UI script log strings)
+
 extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
 
 extern u8   lbl_803C4298[];           // 0x803C4298 (+4: camera object with vtable)
@@ -138,61 +136,6 @@ f32 AnimGetLength(void* anim) {
 // Plays the named reaction on the limb.
 void LimbPlayReaction(void* limb, const char* name, BOOL special) {
     LimbPlayAnimHash((u8*)limb, StringHash(name), special);
-}
-
-// 0x8018FE5C
-// Sets the tint (4 floats at a1) of the UI element with hash a0 in the current screen set and
-// notifies it through its vtable. (a1 is a pointer to the color; the header types it BOOL.)
-void UIElement_SetColor(u32 a0, BOOL a1) {
-    const f32* col = (const f32*)(intptr_t)a1;
-    u8* el;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
-        el = NULL;
-    } else {
-        el = (u8*)ScreenSetFindElement(set, a0);
-        if (el == NULL) {
-            fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(a0));
-            el = NULL;
-        }
-    }
-    if (el != NULL) {
-        if (col == NULL) {
-            fn_8018D370(lbl_80381868 + 0x2BC);
-            return;
-        }
-        f32 r = col[0], g = col[1], b = col[2], a = col[3];
-        *(f32*)(el + 0x80) = r;
-        *(f32*)(el + 0x84) = g;
-        *(f32*)(el + 0x88) = b;
-        *(f32*)(el + 0x8C) = a;
-        (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x20);
-    }
-}
-
-// 0x8018FF54
-// Same as UIElement_SetColor with the four components passed directly.
-void UIElement_SetColor_Floats(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
-    u8* el;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
-        el = NULL;
-    } else {
-        el = (u8*)ScreenSetFindElement(set, a0);
-        if (el == NULL) {
-            fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(a0));
-            el = NULL;
-        }
-    }
-    if (el != NULL) {
-        *(f32*)(el + 0x80) = a1;
-        *(f32*)(el + 0x84) = a2;
-        *(f32*)(el + 0x88) = a3;
-        *(f32*)(el + 0x8C) = a4;
-        (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x20);
-    }
 }
 
 // 0x8019BB1C

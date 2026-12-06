@@ -38,12 +38,7 @@ s32 UIElement_CompareDepth(u8** a, u8** b);                                     
 void UIScreen_StopLoopingSfx(void* obj);                                                // 0x80199C30
 void UIWidgetWalkTree(void* obj, void* cb, void* arg);                           // 0x8019BFF8
 void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg);              // 0x8019B1C8
-s32 fn_801AB56C(void* h, f32 t);                                            // 0x801AB56C
-s32 fn_801AB7D4(void* h);                                                   // 0x801AB7D4
-f32 fn_801AB7F0(void* h);                                                   // 0x801AB7F0
-s32 UIAnimPlayer_SetTime(u8* a3, f32 f1);                                            // 0x801AB7F8
-void* UIAnimPlayer_Alloc(void* anim);                                              // 0x801ABAF4
-void UIAnimPlayer_Start(void* h, void* owner);                                     // 0x801ABCEC
+
 void fn_801D65B4(void);                                                     // 0x801D65B4
 void fn_801D65C0(void);                                                     // 0x801D65C0
 char* fn_801D8ADC(char* s);                                                 // 0x801D8ADC
@@ -53,7 +48,7 @@ extern const char lbl_803812F8[];   // 0x803812F8 ("UIEngine : not initialized .
 extern const char lbl_80382010[];   // 0x80382010 ("UIList : reallocation attempt with streaming ...\n")
 extern const char lbl_803828C8[];   // 0x803828C8 (source file name for the allocator)
 extern const char lbl_80382970[];   // 0x80382970 (bad entry kind message)
-extern const char lbl_80382AF0[];   // 0x80382AF0 (animation not found message)
+
 extern char lbl_805F93F0[];         // 0x805F93F0 (empty string / allocation tag)
 }
 
@@ -534,34 +529,6 @@ void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
     fn_8018E208(*(void**)(obj + 0x18 + kind * 4), StringHash(fn_801D8ADC(name)), e);
     lbl_805F95F8 = savedPool;
     return e;
-}
-
-// 0x8019BA18
-// Starts the animation desc on the object (current handle at +0x10, vtable slot 0x10 stops it)
-// unless the running one has a higher priority (byte +0x30 greater than prio). Returns 0 when
-// blocked, -2 when the animation is missing, else the result of fn_801AB7D4.
-s32 UIElement_AllocAnimPlayer(u8* obj, void* desc, s8 prio, f32 speed) {
-    u8* cur = *(u8**)(obj + 0x10);
-    if (cur != NULL) {
-        if ((s8)*(u8*)(cur + 0x30) < prio) {
-            return 0;
-        }
-        (*(VFnVoid*)(*(u8**)(obj + 0x138) + 0x10))(obj);
-    }
-    u8* h = (u8*)UIAnimPlayer_Alloc(desc);
-    if (h == NULL) {
-        fn_8018D370(lbl_80382AF0);
-        return -2;
-    }
-    UIAnimPlayer_Start(h, obj);
-    *(u8**)(obj + 0x10) = h;
-    *(s8*)(h + 0x30) = prio;
-    s32 r = fn_801AB7D4(*(u8**)(obj + 0x10));
-    if (r == 0) {
-        UIAnimPlayer_SetTime(*(u8**)(obj + 0x10), speed * fn_801AB7F0(*(u8**)(obj + 0x10)));
-        fn_801AB56C(*(u8**)(obj + 0x10), 0.0f);
-    }
-    return r;
 }
 
 }  // extern "C"

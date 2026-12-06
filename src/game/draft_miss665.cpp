@@ -4,11 +4,7 @@
 #include "types.h"
 
 extern "C" {
-s32   UIElement_Update(u8* obj, f32 dt);                      // 0x8019B6CC (UI element base update)
-u8*   UIRenderModule_TopMatrix(u8* obj);                              // 0x80196B24 (top of the transform stack)
-u8*   UIRenderModule_TopColor(void* p);                              // 0x80196C9C (current tint record)
 
-extern void* lbl_805FB658;  // 0x805FB658 (global render object)
 extern f32 lbl_805FFAB8;    // 0x805FFAB8 (0.0)
 extern f32 lbl_805FFABC;    // 0x805FFABC (1.0)
 extern f32 lbl_805FFAC4;    // 0x805FFAC4 (-1.0)
@@ -22,80 +18,6 @@ extern const char lbl_805F9930[];  // 0x805F9930
 }
 
 extern "C" {
-
-// 0x801A2764
-// UI element update: multiplies the 4-float colour at +0x80 by the current tint into +0x178 (copies it
-// when there is no tint), then concatenates the 3x4 matrix at +0xF0 with the top of the transform stack
-// into +0x148 and pushes both results to the child record behind +0x140.
-s32 UIModel_Update(u8* obj, f32 dt) {
-    typedef void (*Fn)(u8*, s32);
-    UIElement_Update(obj, dt);
-    u8* tint = UIRenderModule_TopColor(lbl_805FB658);
-    if (tint != NULL) {
-        *(f32*)(obj + 0x178) = *(f32*)(obj + 0x80) * *(f32*)(tint + 0x0);
-        *(f32*)(obj + 0x17c) = *(f32*)(obj + 0x84) * *(f32*)(tint + 0x4);
-        *(f32*)(obj + 0x180) = *(f32*)(obj + 0x88) * *(f32*)(tint + 0x8);
-        *(f32*)(obj + 0x184) = *(f32*)(obj + 0x8c) * *(f32*)(tint + 0xc);
-    } else {
-        *(f32*)(obj + 0x178) = *(f32*)(obj + 0x80);
-        *(f32*)(obj + 0x17c) = *(f32*)(obj + 0x84);
-        *(f32*)(obj + 0x180) = *(f32*)(obj + 0x88);
-        *(f32*)(obj + 0x184) = *(f32*)(obj + 0x8c);
-    }
-    (*(Fn*)(*(u8**)(obj + 0x138) + 0x30))(obj, 0x20);
-    u8** child = *(u8***)(obj + 0x140);
-    f32 c0 = *(f32*)(obj + 0x178);
-    f32 c1 = *(f32*)(obj + 0x17c);
-    f32 c2 = *(f32*)(obj + 0x180);
-    f32 c3 = *(f32*)(obj + 0x184);
-    if (child != NULL) {
-        u8* rec = *child;
-        if (rec != NULL) {
-            *(f32*)(rec + 0x3c) = c0;
-            *(f32*)(rec + 0x40) = c1;
-            *(f32*)(rec + 0x44) = c2;
-            *(f32*)(rec + 0x48) = c3;
-        }
-    }
-    u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
-    f32 m[12];
-    if (a != NULL) {
-        f32 A0 = *(f32*)(a + 0x0),  A1 = *(f32*)(a + 0x4),  A2 = *(f32*)(a + 0x8),  A3 = *(f32*)(a + 0xc);
-        f32 A4 = *(f32*)(a + 0x10), A5 = *(f32*)(a + 0x14), A6 = *(f32*)(a + 0x18), A7 = *(f32*)(a + 0x1c);
-        f32 A8 = *(f32*)(a + 0x20), A9 = *(f32*)(a + 0x24), A10 = *(f32*)(a + 0x28), A11 = *(f32*)(a + 0x2c);
-        f32 B0 = *(f32*)(obj + 0xf0),  B1 = *(f32*)(obj + 0xf4),  B2 = *(f32*)(obj + 0xf8),  B3 = *(f32*)(obj + 0xfc);
-        f32 B4 = *(f32*)(obj + 0x100), B5 = *(f32*)(obj + 0x104), B6 = *(f32*)(obj + 0x108), B7 = *(f32*)(obj + 0x10c);
-        f32 B8 = *(f32*)(obj + 0x110), B9 = *(f32*)(obj + 0x114), B10 = *(f32*)(obj + 0x118), B11 = *(f32*)(obj + 0x11c);
-        m[0]  = A6 * B2 + (A0 * B0 + A3 * B1);
-        m[1]  = A7 * B2 + (A1 * B0 + A4 * B1);
-        m[2]  = A8 * B2 + (A2 * B0 + A5 * B1);
-        m[3]  = A6 * B5 + (A0 * B3 + A3 * B4);
-        m[4]  = A7 * B5 + (A1 * B3 + A4 * B4);
-        m[5]  = A8 * B5 + (A2 * B3 + A5 * B4);
-        m[6]  = A6 * B8 + (A0 * B6 + A3 * B7);
-        m[7]  = A7 * B8 + (A1 * B6 + A4 * B7);
-        m[8]  = A8 * B8 + (A2 * B6 + A5 * B7);
-        m[9]  = A9 + (A6 * B11 + (A0 * B9 + A3 * B10));
-        m[10] = A10 + (A7 * B11 + (A1 * B9 + A4 * B10));
-        m[11] = A11 + (A8 * B11 + (A2 * B9 + A5 * B10));
-    } else {
-        for (s32 i = 0; i < 12; i++) m[i] = *(f32*)(obj + 0xf0 + i * 4);
-    }
-    for (s32 i = 0; i < 12; i++) *(f32*)(obj + 0x148 + i * 4) = m[i];
-    *(f32*)(obj + 0x5c) = m[11];
-    (*(Fn*)(*(u8**)(obj + 0x138) + 0x30))(obj, 0x10);
-    child = *(u8***)(obj + 0x140);
-    f32 s[12];
-    for (s32 i = 0; i < 12; i++) s[i] = *(f32*)(obj + 0x148 + i * 4);
-    if (child != NULL) {
-        u8* rec = *child;
-        if (rec != NULL) {
-            u8* dst = *(u8**)(rec + 0x4);
-            for (s32 i = 0; i < 12; i++) *(f32*)(dst + i * 4) = s[i];
-        }
-    }
-    return 0;
-}
 
 // 0x801AD6AC
 // Box-vs-box penetration test: offset b-a is projected on the axes in rot (three rows of 3 floats at

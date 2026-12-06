@@ -18,9 +18,7 @@ s32   fn_800C73B4(u8* p);                         // 0x800C73B4 (matches src/lea
 void  fn_800C7FB0(u8* p);                         // 0x800C7FB0
 void  fn_800C8900(u8* p, f32 dt);                 // 0x800C8900
 void  fn_80172708(void* p);
-s32   UIElement_Update(u8* p, f32 dt);
-void  UIWidgetWalkTree(void* obj, void* cb, void* arg);
-s32 fn_8019CE58(u8* p, void* arg);                          // 0x8019CE58 (alarm/callback target)
+
 void  fn_801B5D94(u8* obj, u8* event);
 void  fn_801B7020(u8* p);
 void* fn_801B7198(void* anim, s32 a);
@@ -83,26 +81,6 @@ void fn_800C7EEC(u8* arg0, f32 farg0) {
         rec += 0x14;
         slot += 0x14;
     }
-}
-
-// 0x8019CD8C
-// Base UI update, then sends the flagged events (bits 0x10 / 0x20 of +0x64) through the
-// object's virtual handler at +0x138 and, if any were set, queues them with UIWidgetWalkTree.
-s32 UIGraphic_Update(u8* arg0, f32 farg0) {
-    s32 flags = 0;
-    s32 ret = UIElement_Update(arg0, farg0);
-    if (*(s32*)(arg0 + 0x64) & 0x10) {
-        flags |= 0x10;
-        ((void (*)(u8*, s32))(*(void**)(*(u8**)(arg0 + 0x138) + 0x30)))(arg0, 0x10);
-    }
-    if (*(s32*)(arg0 + 0x64) & 0x20) {
-        flags |= 0x20;
-        ((void (*)(u8*, s32))(*(void**)(*(u8**)(arg0 + 0x138) + 0x30)))(arg0, 0x20);
-    }
-    if (flags != 0) {
-        UIWidgetWalkTree(arg0, (void*)fn_8019CE58, &flags);
-    }
-    return ret;
 }
 
 // 0x801AE544

@@ -5,21 +5,14 @@
 
 extern "C" {
 void*       EventPost(s32 id, void* sender);                                    // 0x801F3918
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
+
 int         SysSprintf(char* buf, const char* fmt, ...);
 void        fn_801609CC(u8* p, s32 h);                                          // 0x801609CC
 void        fn_8016E304(void* cam);                                             // 0x8016E304
 void        fn_8016FB20(void*);                                                 // 0x8016FB20
 void        fn_80170044(void*);                                                 // 0x80170044
 void        fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);       // 0x8018B2CC
-void        fn_8018D370(const char* fmt, ...);                                  // 0x8018D370
-u8*         UIImage_Create(s32 a, s32 b, s32 c);                                   // 0x8019FA78
-u8*         UISlideshow_Create(void);                                                  // 0x801A1B64
-u8*         UIModel_Create(void);                                                  // 0x801A2588
-u8*         UIEntity_Create(void);                                                  // 0x801A2DDC
-u8*         UIParticleEffect_Create(void);                                                  // 0x801A84F8
-void        UIParticleEffect_FindActive(u8* p);                                                 // 0x801A904C
-s32         UIParticleEffect_Unproject(u8* p, f32* pos, f32* out);                             // 0x801A9174
+
 s32         fn_801B5A60(u8* p);                                                 // 0x801B5A60
 void*       fn_801B7198(void* anim, s32 a);                                     // 0x801B7198
 void        fn_801B75AC(void* p);                                               // 0x801B75AC
@@ -61,144 +54,6 @@ extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
 extern s32 lbl_805FB9A8;            // 0x805FB9A8
 extern u32 lbl_805FB9F0;            // 0x805FB9F0
 extern s32 lbl_805FBAE0;            // 0x805FBAE0 (audio busy flag)
-
-typedef void* (*SpawnFn)(void*, u32, const f32*, void*);
-typedef s32 (*VFn)(u8*, s32);
-
-// 0x8019DB40
-// Copies the text line number *(p+0x1E8) of the CR-separated buffer at +0x170 into the line cache at +0x1E0.
-void UIText_CacheCurrentPage(u8* p) {
-    if (*(u32*)(p + 0x1ec) > 1u) {
-        u8* dst = *(u8**)(p + 0x1e0);
-        if (dst == NULL) return;
-        memset(dst, 0, 0x200);
-        char* base = *(char**)(p + 0x170);
-        u32 n = *(u32*)(p + 0x1e8);
-        char* cur = base;
-        for (u32 i = 0; i < n; i++) {
-            cur = strchr(cur, 0xd) + 1;
-        }
-        char* end = strchr(cur, 0xd);
-        u32 len;
-        if (end != NULL) {
-            len = (u32)(end - cur);
-        } else {
-            len = (u32)strlen(cur);
-        }
-        *(s32*)(p + 0x1e4) = *(s32*)(p + 0x178) + (s32)((cur - base) * 4);
-        memcpy(*(void**)(p + 0x1e0), cur, len);
-    }
-}
-
-// 0x8019F9B8
-// UIGraphic factory: builds the graphic of the given type (0..4) and stores the type at +0x13C.
-u8* UIGraphic_Create(s32 type) {
-    u8* g = NULL;
-    switch (type) {
-    case 0:
-        g = UIImage_Create(0x20, 0x20, -0xf01);
-        break;
-    case 1:
-        g = UIEntity_Create();
-        break;
-    case 2:
-        g = UIModel_Create();
-        break;
-    case 3:
-        g = UIParticleEffect_Create();
-        break;
-    case 4:
-        g = UISlideshow_Create();
-        break;
-    default:
-        fn_8018D370("UIGraphic : invalid type %d ...\n");
-        break;
-    }
-    *(s32*)(g + 0x13c) = type;
-    return g;
-}
-
-// 0x801A8654
-// Shows/hides the graphic: on first show spawns the effect item, then toggles the visible flag on every part.
-void UIParticleEffect_SetVisible(u8* p, s32 on) {
-    f32 pos[3];
-    f32 out[3];
-    f32 args[4];
-
-    *(u8*)(p + 0x188) = (u8)on;
-    if (on != 0 && *(s32*)(p + 0x178) == 0) {
-        UIParticleEffect_Unproject(p, pos, out);
-        args[0] = pos[0];
-        args[1] = pos[1];
-        args[2] = pos[2];
-        args[3] = 0.0f;
-        ((SpawnFn)SpawnEffectAt)(lbl_8047C760, *(u32*)(p + 0x140), args, p + 0x178);
-        u8* item = *(u8**)(p + 0x178);
-        if (item != NULL) {
-            *(u8*)(item + 8) = 0;
-            u8* e = item;
-            for (s32 i = 0; i < *(s32*)(item + 0xc); i++) {
-                u32* part = *(u32**)(e + 0x14);
-                if (part != NULL) {
-                    *part &= 0xfffffffb;
-                }
-                e += 4;
-            }
-            s32 off = 0;
-            for (s32 i = 0; i < *(s32*)(*(u8**)(p + 0x178) + 0xc); i++) {
-                u8* part = *(u8**)(*(u8**)(p + 0x178) + off + 0x14);
-                if (part != NULL) {
-                    *(u8**)(part + 0x74) = p;
-                    *(s32*)(*(u8**)(*(u8**)(p + 0x178) + off + 0x14) + 0x7c) = *(s32*)(lbl_8047C760 + 0x24);
-                }
-                off += 4;
-            }
-        }
-        (*(VFn*)(*(u8**)(p + 0x138) + 0x2c))(p, 0x10);
-        (*(VFn*)(*(u8**)(p + 0x138) + 0x2c))(p, 2);
-    }
-    u8* item = *(u8**)(p + 0x178);
-    if (item != NULL) {
-        u8* e = item;
-        for (s32 i = 0; i < *(s32*)(item + 0xc); i++) {
-            u8* part = *(u8**)(e + 0x14);
-            if (part != NULL) {
-                if (on != 0) {
-                    *(u32*)part |= 2;
-                } else {
-                    *(u32*)part &= 0xfffffffd;
-                }
-                if (on != 0) {
-                    part = *(u8**)(e + 0x14);
-                    *(f32*)(part + 0x20) = *(f32*)(part + 0x10);
-                    *(f32*)(part + 0x24) = *(f32*)(part + 0x14);
-                    *(f32*)(part + 0x28) = *(f32*)(part + 0x18);
-                    *(f32*)(part + 0x2c) = *(f32*)(part + 0x1c);
-                }
-            }
-            e += 4;
-        }
-    }
-}
-
-// 0x801A8AFC
-// Releases the graphic's effect item: clears the owner back-pointer on each part and frees the item.
-s32 UIParticleEffect_Release(u8* p) {
-    UIParticleEffect_FindActive(p);
-    if (*(u8**)(p + 0x178) != NULL) {
-        s32 off = 0;
-        for (s32 i = 0; i < *(s32*)(*(u8**)(p + 0x178) + 0xc); i++) {
-            u8* part = *(u8**)(*(u8**)(p + 0x178) + off + 0x14);
-            if (part != NULL) {
-                *(s32*)(part + 0x74) = 0;
-            }
-            off += 4;
-        }
-    }
-    fn_801C83AC(lbl_8047C760, *(u8**)(p + 0x178));
-    *(u8**)(p + 0x178) = NULL;
-    return 0;
-}
 
 // 0x801AB748
 // Stores a float at +0x24, clears two counters on each of five child records, and sets +8 of the one at +0x18 to -1.

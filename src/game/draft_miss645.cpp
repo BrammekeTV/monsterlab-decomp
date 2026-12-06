@@ -19,9 +19,7 @@ void* fn_800CF71C(void);                                            // 0x800CF71
 void  fn_800D0174(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
 void  fn_800CFDCC(u8* p, f32 x);                                    // 0x800CFDCC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
-void* UIAssetMgr_GetTexture(void* obj, char* name, u32 arg);                  // 0x8019AF88
-u8*   UIRenderModule_TopColor(void* p);                                         // 0x80196C9C
-s32   UIImage_SetVertexColours(u8* obj, f32* colors);                            // 0x801A1238
+
 s32   fn_801C08CC(u8* a, u8* b, u8* c, u8* d);                      // 0x801C08CC
 s32   fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1);   // 0x801C098C
 s32   fn_801C19F4(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C19F4
@@ -30,7 +28,6 @@ s32   fn_801C1E04(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   //
 extern u8   gGame[];              // 0x803B53A0
 extern u8   lbl_803C2A20[];       // 0x803C2A20 (3D text queue)
 extern u8   lbl_803C4298[];       // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel, +0x3C: flags)
-extern void* lbl_805FB658;        // 0x805FB658 (global render object)
 
 extern f32 lbl_80347290[];        // 0x80347290
 extern s32 lbl_803472A0[];        // 0x803472A0
@@ -70,14 +67,12 @@ extern f32 lbl_805FE880;          // 0x805FE880
 extern f32 lbl_805FED90;          // 0x805FED90
 extern f32 lbl_805FED94;          // 0x805FED94
 extern f32 lbl_805FED98;          // 0x805FED98
-extern f32 lbl_805FF998;          // 0x805FF998
-extern f32 lbl_805FF99C;          // 0x805FF99C
+
 extern f32 lbl_805FFAB8;          // 0x805FFAB8
 extern f32 lbl_805FFABC;          // 0x805FFABC
 extern f32 lbl_805FFAC4;          // 0x805FFAC4
 }
 
-extern "C++" void* gScreenSets;                 // 0x805FB654
 extern "C++" f32 GetSign10(u8* p);              // 0x80013F70
 extern "C++" f32 GetSignFlip11(u8* p);          // 0x80013F54
 
@@ -434,53 +429,6 @@ void fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e) {
     *(s32*)(node + 0x14) = a;
     *(s32*)(node + 0x18) = b;
     *(s32*)(node + 0x1C) = c;
-}
-
-// 0x801A0200
-// Refreshes a UI element: caches the screen-set entry (+0x140) and its size (+0x148/+0x14C),
-// multiplies the base colour at +0x80 by the render object's tint into +0x270, quantises it to
-// 8 bits per channel and applies the same colour to all four vertices, then hides slot 0x20 via
-// the second vtable.
-s32 UIImage_LoadAsset(u8* arg0, char* name, u32 arg) {
-    u8** entry = (u8**)UIAssetMgr_GetTexture(*(void**)((u8*)gScreenSets + 0x10), name, arg);
-    *(u8***)(arg0 + 0x140) = entry;
-    u8* tex = *entry;
-    if (tex != NULL) {
-        *(f32*)(arg0 + 0x148) = (f32)(s32)*(u16*)(tex + 0x4);
-        *(f32*)(arg0 + 0x14C) = (f32)(s32)*(u16*)(*entry + 0x6);
-    }
-
-    u8* tint = UIRenderModule_TopColor(lbl_805FB658);
-    if (tint != NULL) {
-        *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x80) * *(f32*)(tint + 0x0);
-        *(f32*)(arg0 + 0x274) = *(f32*)(arg0 + 0x84) * *(f32*)(tint + 0x4);
-        *(f32*)(arg0 + 0x278) = *(f32*)(arg0 + 0x88) * *(f32*)(tint + 0x8);
-        *(f32*)(arg0 + 0x27C) = *(f32*)(arg0 + 0x8C) * *(f32*)(tint + 0xC);
-    } else {
-        *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x80);
-        *(f32*)(arg0 + 0x274) = *(f32*)(arg0 + 0x84);
-        *(f32*)(arg0 + 0x278) = *(f32*)(arg0 + 0x88);
-        *(f32*)(arg0 + 0x27C) = *(f32*)(arg0 + 0x8C);
-    }
-
-    // Quantise the four channels to 0..255 and back to floats.
-    u32 packed = 0;
-    for (s32 i = 0; i < 4; i++) {
-        s32 v = (s32)(lbl_805FF99C * *(f32*)(arg0 + 0x270 + i * 4));
-        if (v < 0) v = 0;
-        else if (v > 0xFF) v = 0xFF;
-        packed |= (u32)v << (i * 8);
-    }
-    f32 colors[16];
-    for (s32 vtx = 0; vtx < 4; vtx++) {
-        for (s32 i = 0; i < 4; i++) {
-            colors[vtx * 4 + i] = lbl_805FF998 * (f32)(s32)((packed >> (i * 8)) & 0xFFu);
-        }
-    }
-    UIImage_SetVertexColours(arg0, colors);
-
-    (*(VFnObjInt*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
-    return 0;
 }
 
 // 0x801AFC98

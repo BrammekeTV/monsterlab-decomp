@@ -17,7 +17,7 @@ s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 
 void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
-void* ScreenSetFindElement(void* set, u32 hash);                  // 0x80198F18
+
 void TextureRelease(void* tex);                                   // 0x80184028
 
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
@@ -41,7 +41,7 @@ extern "C++" u32 lbl_80347E68[];                 // CRC-32 table, 256 entries
 extern "C++" const char lbl_803818A8[];
 extern "C++" const char lbl_803818D0[];
 extern "C++" const char lbl_80381994[];
-extern "C++" const char lbl_80381AA0[];
+
 extern "C++" const char lbl_8038191C[];
 extern "C++" const char lbl_8038195C[];
 
@@ -191,26 +191,6 @@ void UIScreen_SetEnableFlag(u32 a0, u32 a1) {
         void (*fn)(void*, s32) = (void (*)(void*, s32))(*(void**)(vt + 0x30));
         fn(w, 1);
     }
-}
-
-// 0x8018FAD8
-// Sets the X position (f32 at +0x68) of element a0 in the current screen set and calls its
-// vtable command 0x18 (slot +0x2C).
-void UIElement_SetX(u32 a0, f32 a1) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
-        return;
-    }
-    void* el = ScreenSetFindElement(set, a0);
-    if (el == NULL) {
-        fn_8018D2B8(lbl_80381AA0, FormatHashString(a0));
-        return;
-    }
-    *(f32*)((u8*)el + 0x68) = a1;
-    u8* vt = *(u8**)((u8*)el + 0x138);
-    void (*fn)(void*, s32) = (void (*)(void*, s32))(*(void**)(vt + 0x2C));
-    fn(el, 0x18);
 }
 
 }  // extern "C"

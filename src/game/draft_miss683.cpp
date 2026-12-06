@@ -34,7 +34,7 @@ void fn_801894F4(u8* p);
 void fn_8018979C(u8*, s8*, s32*, s32*);          // src/leaf
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);
 void fn_8018D4CC(void* p);                       // small_8019.cpp
-u8*  fn_8019552C(u8* a3, s32 a4);                 // small_8019c.cpp (returns a pointer, declared u32)
+
 void* fn_801D40E0(s32 n);                        // small_801Dc.cpp
 s32 fn_801EE46C(u8* handle, const char* path);
 void fn_801EE4B8(u8* handle);
@@ -230,28 +230,6 @@ void UIFont_Load(u8* arg0, const char* arg1) {
         return;
     }
     *(u8**)(arg0 + 0x8) = font;
-}
-
-// 0x801A820C
-// Searches the grid (rows at +0x13C, columns at +0x140) of entries at +0x1BC for the first entry
-// whose vtable slot 0x44 accepts (farg0, farg1). Stores the column in +0x1F0 and the row in +0x1F4
-// (both -1 when nothing matches). An entry is only tried when arg1 != 0 or its flag bit 0 (+0x64) is set.
-s32 UIGrid_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
-    *(s32*)(arg0 + 0x1F0) = -1;
-    *(s32*)(arg0 + 0x1F4) = -1;
-    for (s32 row = 0; row < *(s32*)(arg0 + 0x13C); row++) {
-        for (s32 col = 0; col < *(s32*)(arg0 + 0x140); col++) {
-            u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), col + row * *(s32*)(arg0 + 0x140));
-            u8* ent = (slot != NULL) ? *slot : NULL;
-            if (ent != NULL && (arg1 != 0 || (*(s32*)(ent + 0x64) & 1)) &&
-                (*(s32 (**)(u8*, f32, f32))(*(u8**)(ent + 0x138) + 0x44))(ent, farg0, farg1) != 0) {
-                *(s32*)(arg0 + 0x1F0) = col;
-                *(s32*)(arg0 + 0x1F4) = row;
-                return 1;
-            }
-        }
-    }
-    return 0;
 }
 
 // 0x801ACB7C

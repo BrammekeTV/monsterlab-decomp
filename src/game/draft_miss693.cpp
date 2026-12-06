@@ -15,18 +15,11 @@ static void chain_apply_pos(u8* p, f32 x, f32 y, f32 z) {
 
 extern "C" {
 void* EventPost(s32 id, void* sender);                                           // 0x801F3918
-u32   StringHash(const char* s);                                                 // 0x801EB704
-void  UIPlayAnim(void* el, u32 anim);                                            // 0x8019BE40
+
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);    // 0x8032EFC8
 
-u8*    fn_8019552C(u8* a3, s32 a4);          // 0x8019552C; asm dereferences the result as a pointer
 u32   fn_801F38F8(u8* a3);
-s32   UISlider_Update(u8* p, f32 dt);
-s32   UIElement_Update(u8* p, f32 dt);
-void  UIElement_UpdateTransform(u8* p);
-void  UIElement_UpdateFlagged(u8* p);
-s32   UIParticleEffect_Unproject(u8* p, f32* pos, f32* out);
-void  fn_801CA624(u8* e, f32* v);
+
 void  fn_801B72A0(void* out, u8* a1);
 void  fn_801B4028(u8* p);                   // asm passes one pointer (leaf decl says void(void))
 void  fn_801BF36C(u8* p);
@@ -41,16 +34,13 @@ u8*   fn_801D57FC(u8* p, s32 del);
 u8*   fn_80204430(u8* p, s32 del);
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
 
-extern "C++" void* gScreenSets;             // 0x805FB654
 extern u8  lbl_8047C630[];                  // global object block
 
 extern u8  lbl_805FB7E8[];
 extern s32 lbl_805FB6B8;
-extern const char lbl_805F94B0[];           // StringHash key
+
 extern f32 lbl_805FE540;                    // float constant (accumulator seed)
-extern f32 lbl_805FF9F0;
-extern f32 lbl_805FFA04;
-extern f32 lbl_805FFA38;
+
 extern f32 lbl_805FFB28;
 extern f32 lbl_805FFE90;
 extern f32 lbl_805FFE94;
@@ -187,164 +177,6 @@ void fn_800CE258(u8* arg0) {
             }
         }
     }
-}
-
-// 0x801A4558
-// Moves the current value (+0x144) toward the target (+0x140) at rate +0x158 scaled by dt,
-// then pushes the result into the linked object (+0x160) and fires the vtable slot at +0x138.
-s32 UISliderEased_Update(u8* arg0, f32 farg0) {
-    f32 cur;
-    f32 target;
-    f32 f0;
-    f32 t;
-    f32 u;
-    f32 v;
-    u8* r3;
-
-    UISlider_Update(arg0, farg0);
-    cur = *(f32*)(arg0 + 0x144);
-    target = *(f32*)(arg0 + 0x140);
-    if (cur == target) {
-        *(f32*)(arg0 + 0x148) = target;
-        return 0;
-    }
-    if (*(s32*)(arg0 + 0x64) & 0x80000) {
-        if (cur < target) {
-            f0 = cur + farg0 * *(f32*)(arg0 + 0x158);
-            *(f32*)(arg0 + 0x144) = f0;
-            if (f0 > target) {
-                *(f32*)(arg0 + 0x144) = target;
-            }
-        } else if (cur > target) {
-            f0 = cur - farg0 * *(f32*)(arg0 + 0x158);
-            *(f32*)(arg0 + 0x144) = f0;
-            if (f0 < target) {
-                *(f32*)(arg0 + 0x144) = target;
-            }
-        }
-    } else {
-        *(f32*)(arg0 + 0x144) = target;
-    }
-    r3 = *(u8**)(arg0 + 0x160);
-    if (r3 != NULL) {
-        if (*(f32*)(arg0 + 0x98) != lbl_805FF9F0) {
-            t = *(f32*)(arg0 + 0x68) + *(f32*)(arg0 + 0x74);
-            t = t - *(f32*)(arg0 + 0x68);
-            u = *(f32*)(arg0 + 0x144) * t;
-            u = *(f32*)(arg0 + 0x68) + u;
-            v = lbl_805FFA04 * *(f32*)(r3 + 0x74);
-            u = u - v;
-            *(f32*)(r3 + 0x68) = u;
-        } else {
-            t = *(f32*)(arg0 + 0x6C) + *(f32*)(arg0 + 0x78);
-            t = t - *(f32*)(arg0 + 0x6C);
-            u = *(f32*)(arg0 + 0x144) * t;
-            u = *(f32*)(arg0 + 0x6C) + u;
-            v = lbl_805FFA04 * *(f32*)(r3 + 0x78);
-            u = u - v;
-            *(f32*)(r3 + 0x6C) = u;
-        }
-        UIElement_UpdateTransform(r3);
-    }
-    {
-        u8* vt = *(u8**)(arg0 + 0x138);
-        ((void (*)(u8*, s32))*(void**)(vt + 0x2C))(arg0, 0x10);
-    }
-    return 0;
-}
-
-// 0x801A8318
-// When the selection index (+0x150/+0x14C) or the active screen changed, swaps the
-// current/previous indices, plays the change animations and refreshes the entry.
-void UIGrid_UpdateSelection(u8* arg0) {
-    u8* ent;
-    u8* var3;
-    u8* var30;
-    s32 r6;
-    s32 r7;
-
-    if (!(*(s32*)(arg0 + 0x64) & 1)) {
-        return;
-    }
-    if (*(s32*)(arg0 + 0x1F0) == *(s32*)(arg0 + 0x150) &&
-        *(s32*)(arg0 + 0x1F4) == *(s32*)(arg0 + 0x14C) &&
-        *(u8**)((u8*)gScreenSets + 0x74) == arg0) {
-        return;
-    }
-    ent = fn_8019552C(*(u8**)(arg0 + 0x1BC),
-                                      *(s32*)(arg0 + 0x150) + *(s32*)(arg0 + 0x14C) * *(s32*)(arg0 + 0x140));
-    var3 = (ent != NULL) ? *(u8**)ent : NULL;
-    if (var3 != NULL && *(u8*)(arg0 + 0x16C) != 0) {
-        UIPlayAnim(var3, 0xF5A9CE6Cu);
-        UIPlayAnim(arg0, 0xF5A9CE6Cu);
-        *(u8*)(arg0 + 0x16C) = 0;
-    }
-    r7 = *(s32*)(arg0 + 0x1F4);
-    r6 = *(s32*)(arg0 + 0x1F0);
-    *(s32*)(arg0 + 0x154) = *(s32*)(arg0 + 0x14C);
-    *(s32*)(arg0 + 0x158) = *(s32*)(arg0 + 0x150);
-    *(s32*)(arg0 + 0x150) = r6;
-    *(s32*)(arg0 + 0x14C) = r7;
-    *(u8*)(arg0 + 0x17C) = 0;
-    ent = fn_8019552C(*(u8**)(arg0 + 0x1BC),
-                                      r6 + r7 * *(s32*)(arg0 + 0x140));
-    var30 = (ent != NULL) ? *(u8**)ent : NULL;
-    if (var30 != NULL) {
-        UIPlayAnim(var30, 0x705598E1u);
-    }
-    UIPlayAnim(arg0, StringHash(lbl_805F94B0));
-    if (var30 != NULL) {
-        *(u8*)(arg0 + 0x16C) = 1;
-    }
-    UIElement_UpdateFlagged(arg0);
-}
-
-// 0x801A89A4
-// Refreshes the child list at +0x178: runs the update hook (+0x138 slot 0x30) when flag 0x10 is set,
-// then writes the computed position into each entry and feeds the list to fn_801CA624.
-s32 UIParticleEffect_Update(u8* arg0, f32 farg0) {
-    f32 pos[3];
-    f32 out[3];
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 c;
-    u8* list;
-    u8* vt;
-    u32 k;
-
-    if (*(u8**)(arg0 + 0x178) == NULL && ((*(s32*)(arg0 + 0x64) >> 1) & 1) == 0) {
-        return 0;
-    }
-    UIElement_Update(arg0, farg0);
-    if (*(s32*)(arg0 + 0x64) & 0x10) {
-        vt = *(u8**)(arg0 + 0x138);
-        ((void (*)(u8*, s32))*(void**)(vt + 0x30))(arg0, 0x10);
-        if (*(u8**)(arg0 + 0x178) != NULL) {
-            UIParticleEffect_Unproject(arg0, pos, out);
-            x = pos[0];
-            y = pos[1];
-            z = pos[2];
-            c = lbl_805FFA38;
-            list = *(u8**)(arg0 + 0x178);
-            for (k = 0; k < (u32)*(s32*)(list + 0xC); k++) {
-                u8* e = *(u8**)(list + 0x14 + k * 4);
-                if (e != NULL) {
-                    *(f32*)(e + 0x10) = x;
-                    *(f32*)(e + 0x14) = y;
-                    *(f32*)(e + 0x18) = z;
-                    *(f32*)(e + 0x1C) = c;
-                }
-            }
-            for (k = 0; k < (u32)*(s32*)(list + 0xC); k++) {
-                u8* e = *(u8**)(list + 0x14 + k * 4);
-                if (e != NULL) {
-                    fn_801CA624(e, out);
-                }
-            }
-        }
-    }
-    return 0;
 }
 
 // 0x801B62D8

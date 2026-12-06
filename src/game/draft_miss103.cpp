@@ -5,8 +5,6 @@
 #include "game/part.h"
 #include "engine/math.h"
 
-typedef f32 Scalar;
-
 extern "C" {
 #include "game/script_callbacks.h"
 }
@@ -42,32 +40,7 @@ void fn_801F57AC(void);
 void StickRead(s32 channel, f32* x, f32* y);   // 0x80147704
 f32 fn_80147800(s32 id);                      // 0x80147800: analogue value of input id
 void* fn_801DA798(void* p);
-u8* UIRenderModule_TopMatrix(u8* obj);   // returns the transform at the top of the stack (leaf wrongly says u32)
-void Vec3Copy(Vec3* out, const Vec3* v);
-void Vec3MulScalar(Vec3* out, const Vec3* v, const Scalar* s);
-void Vec3Negate(Vec3* out, const Vec3* v);
-void Vec3SetX(Vec3* v, f32 x);
-void Vec3SetY(Vec3* v, f32 y);
-void Vec3SetZ(Vec3* v, f32 z);
-void Vec3SetZero(Vec3* out);
-void ScalarSet(Scalar* out, f32 v);
-void MtxFromLocatorRotation(f32 out[12], const void* rot);
-void fn_80052638(void);   // 0x80052638 (empty leaf; the caller passes the vector)
-void fn_800526D0(u8* out);
-void Mtx34Copy(u8* dst, const u8* src);
-void Mtx34SetTranslation(u8* mtx, const Vec3* v);
-void fn_800554DC(u8* out, const u8* a, const u8* b);
-void fn_800557B4(u8* out);
-void fn_80058BD4(Scalar* out, const Scalar* in);
-void fn_8016EB34(Scalar* out, const Vec3* v);
-void fn_8016EB40(Scalar* out, const Vec3* v);
-void fn_8016F778(Scalar* out, const Vec3* v);
-void fn_8016F848(Vec3* out, const Scalar* s);
-void fn_800676D4(Vec3* out, const Scalar* s);
-s32 fn_800677A0(const f32* v);
-void Mtx33ScaleRows(u8* mtx, const Vec3* v);
-void fn_8019C710(Vec3* out, const Scalar* s);
-void Mtx34Concat(u8* out, const u8* src);
+
 void fn_8018DEF4(void* sets);
 void fn_801D65C0(void);
 void UIScreen_StopLoopingSfx(void* obj);
@@ -110,7 +83,7 @@ extern u8 lbl_804FB5E0[];
 extern f32 lbl_804FDA40[];   // quad corners (4 x,y pairs)
 extern f32 lbl_804FDA60[];   // 3x4 transform
 extern u8 lbl_805F98B8[];
-extern void* lbl_805FB658;
+
 extern void* lbl_805FB670;
 extern f32 lbl_805FB91C;
 extern u8* lbl_805FB95C;
@@ -131,11 +104,6 @@ extern u8 lbl_805FBA7C;
 typedef s32 (*MovieFn0)(void*);
 typedef s32 (*MovieFnSend)(void*, void*, s32);
 typedef void (*CamFloatFn)(void*, f32);
-typedef s32 (*ObjCmdFn)(void*, s32);
-typedef s32 (*VtblFn0)(void*);
-
-struct Mtx34 { f32 m[12]; };
-static inline u8* MP(Mtx34& m) { return (u8*)&m; }
 
 static u8* CamObj(void) { return *(u8**)(lbl_803C4298 + 0x4); }
 
@@ -589,137 +557,6 @@ s32 fn_80198C78(u8* set) {
         *(s32*)((u8*)gScreenSets + 0x74) = 0;
     }
     return 0;
-}
-
-// 0x8019C348
-// Rebuilds the object's transforms: +0xF0 = T(-pos...) * R * S matrices built from the scale
-// (+0x74), rotation (+0x90), and position (+0x68) vectors and the offset at +0x9C; +0xC0 is
-// the inverse transform (built from reciprocal scales; chained with the parent's +0xC0 when the
-// parent at +0x128 exists). Then tells every child (list at +0x120, next at +0x124) and the
-// object itself, through vtable slots 0x2C / 0x30 of the vtable at +0x138, to update.
-void UIElement_UpdateTransform(u8* self) {
-    Mtx34 mA, mB, mC, mD, t;
-    Mtx34 m1E0, m210, m240, m180, m90, mC0, mF0;
-    Vec3 v84, v78, v6C, v60, v54, v48, v3C;
-    Scalar s38, s34, s30, s2C, s28, s24, s20, s1C, s18, s14, s10, sC, s8;
-
-    fn_800526D0(MP(mA));
-    fn_800526D0(MP(mB));
-    fn_800526D0(MP(mC));
-    fn_800526D0(MP(mD));
-    fn_80052638();
-    fn_800557B4(MP(t));
-    Mtx34Copy(MP(mA), MP(t));
-    Mtx33ScaleRows(MP(mA), (const Vec3*)(self + 0x74));
-    Vec3Copy(&v84, (const Vec3*)(self + 0x9C));
-    fn_800557B4(MP(t));
-    Mtx34Copy(MP(mB), MP(t));
-    Vec3Negate(&v6C, (const Vec3*)(self + 0x9C));
-    Mtx34SetTranslation(MP(mB), &v6C);
-    ScalarSet(&s38, 0.63661975f);
-    Vec3MulScalar(&v60, (const Vec3*)(self + 0x90), &s38);
-    MtxFromLocatorRotation(mC.m, &v60);
-    fn_800557B4(MP(t));
-    Mtx34Copy(MP(mD), MP(t));
-    Mtx34SetTranslation(MP(mD), (const Vec3*)(self + 0x68));
-    fn_800554DC(MP(m1E0), MP(mB), MP(mA));
-    fn_800554DC(MP(m210), MP(m1E0), MP(mC));
-    fn_800554DC(MP(m240), MP(m210), MP(mD));
-    Mtx34Copy(self + 0xF0, MP(m240));
-    fn_800557B4(MP(t));
-    Mtx34Copy(self + 0xC0, MP(t));
-    u8* parent = *(u8**)(self + 0x128);
-    if (parent != NULL) {
-        fn_800554DC(MP(m180), parent + 0xC0, self + 0xC0);
-        Mtx34Copy(self + 0xC0, MP(m180));
-    }
-    fn_800557B4(MP(t));
-    Mtx34Copy(MP(mA), MP(t));
-    Vec3SetZero(&v78);
-
-    fn_8016EB34(&s34, (const Vec3*)(self + 0x74));
-    if (fn_800677A0((const f32*)&s34) != 0) {
-        Vec3SetX(&v78, 10000.0f);
-    } else {
-        fn_8016EB34(&s2C, (const Vec3*)(self + 0x74));
-        fn_80058BD4(&s30, &s2C);
-        fn_8019C710(&v78, &s30);
-    }
-    fn_8016EB40(&s28, (const Vec3*)(self + 0x74));
-    if (fn_800677A0((const f32*)&s28) != 0) {
-        Vec3SetY(&v78, 10000.0f);
-    } else {
-        fn_8016EB40(&s20, (const Vec3*)(self + 0x74));
-        fn_80058BD4(&s24, &s20);
-        fn_8016F848(&v78, &s24);
-    }
-    fn_8016F778(&s1C, (const Vec3*)(self + 0x74));
-    if (fn_800677A0((const f32*)&s1C) != 0) {
-        Vec3SetZ(&v78, 10000.0f);
-    } else {
-        fn_8016F778(&s14, (const Vec3*)(self + 0x74));
-        fn_80058BD4(&s18, &s14);
-        fn_800676D4(&v78, &s18);
-    }
-    Mtx33ScaleRows(MP(mA), &v78);
-    fn_800557B4(MP(t));
-    Mtx34Copy(MP(mB), MP(t));
-    Mtx34SetTranslation(MP(mB), (const Vec3*)(self + 0x9C));
-    ScalarSet(&sC, -1.0f);
-    ScalarSet(&s10, 0.63661975f);
-    Vec3MulScalar(&v48, (const Vec3*)(self + 0x90), &s10);
-    Vec3MulScalar(&v54, &v48, &sC);
-    MtxFromLocatorRotation(mC.m, &v54);
-    ScalarSet(&s8, -1.0f);
-    Vec3MulScalar(&v3C, (const Vec3*)(self + 0x68), &s8);
-    Mtx34SetTranslation(MP(mD), &v3C);
-    fn_800554DC(MP(m90), MP(mD), MP(mC));
-    fn_800554DC(MP(mC0), MP(m90), MP(mA));
-    fn_800554DC(MP(mF0), MP(mC0), MP(mB));
-    Mtx34Concat(self + 0xC0, MP(mF0));
-
-    for (u8* child = *(u8**)(self + 0x120); child != NULL; child = *(u8**)(child + 0x124)) {
-        (*(ObjCmdFn*)(*(u8**)(child + 0x138) + 0x2C))(child, 0x28);
-    }
-    (*(ObjCmdFn*)(*(u8**)(self + 0x138) + 0x30))(self, 8);
-}
-
-// 0x8019DC58
-// Composes the object's local 3x4 transform (+0xF0..+0x11C) with the matrix returned by
-// UIRenderModule_TopMatrix (render object lbl_805FB658) into +0x17C..+0x1A8, or copies it unchanged when there
-// is none. Mirrors the last element (+0x1A8) to +0x5C, then calls vtable slots 0x30 (with 0x10)
-// and 0x1C of the vtable at +0x138.
-void UIText_UpdateMatrix(u8* self) {
-    u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
-    if (a != NULL) {
-        f32 a0 = *(f32*)(a + 0x0), a1 = *(f32*)(a + 0x4), a2 = *(f32*)(a + 0x8);
-        f32 a3 = *(f32*)(a + 0xC), a4 = *(f32*)(a + 0x10), a5 = *(f32*)(a + 0x14);
-        f32 a6 = *(f32*)(a + 0x18), a7 = *(f32*)(a + 0x1C), a8 = *(f32*)(a + 0x20);
-        f32 a9 = *(f32*)(a + 0x24), a10 = *(f32*)(a + 0x28), a11 = *(f32*)(a + 0x2C);
-        f32 b0 = *(f32*)(self + 0xF0), b1 = *(f32*)(self + 0xF4), b2 = *(f32*)(self + 0xF8);
-        f32 b3 = *(f32*)(self + 0xFC), b4 = *(f32*)(self + 0x100), b5 = *(f32*)(self + 0x104);
-        f32 b6 = *(f32*)(self + 0x108), b7 = *(f32*)(self + 0x10C), b8 = *(f32*)(self + 0x110);
-        f32 b9 = *(f32*)(self + 0x114), b10 = *(f32*)(self + 0x118), b11 = *(f32*)(self + 0x11C);
-        *(f32*)(self + 0x17C) = (a6 * b2) + ((a0 * b0) + (a3 * b1));
-        *(f32*)(self + 0x180) = (a7 * b2) + ((a1 * b0) + (a4 * b1));
-        *(f32*)(self + 0x184) = (a8 * b2) + ((a2 * b0) + (a5 * b1));
-        *(f32*)(self + 0x188) = (a6 * b5) + ((a0 * b3) + (a3 * b4));
-        *(f32*)(self + 0x18C) = (a7 * b5) + ((a1 * b3) + (a4 * b4));
-        *(f32*)(self + 0x190) = (a8 * b5) + ((a2 * b3) + (a5 * b4));
-        *(f32*)(self + 0x194) = (a6 * b8) + ((a0 * b6) + (a3 * b7));
-        *(f32*)(self + 0x198) = (a7 * b8) + ((a1 * b6) + (a4 * b7));
-        *(f32*)(self + 0x19C) = (a8 * b8) + ((a2 * b6) + (a5 * b7));
-        *(f32*)(self + 0x1A0) = a9 + ((a6 * b11) + ((a0 * b9) + (a3 * b10)));
-        *(f32*)(self + 0x1A4) = a10 + ((a7 * b11) + ((a1 * b9) + (a4 * b10)));
-        *(f32*)(self + 0x1A8) = a11 + ((a8 * b11) + ((a2 * b9) + (a5 * b10)));
-    } else {
-        for (s32 off = 0; off < 0x30; off += 4) {
-            *(f32*)(self + 0x17C + off) = *(f32*)(self + 0xF0 + off);
-        }
-    }
-    *(f32*)(self + 0x5C) = *(f32*)(self + 0x1A8);
-    (*(ObjCmdFn*)(*(u8**)(self + 0x138) + 0x30))(self, 0x10);
-    (*(VtblFn0*)(*(u8**)(self + 0x138) + 0x1C))(self);
 }
 
 // 0x801D9164

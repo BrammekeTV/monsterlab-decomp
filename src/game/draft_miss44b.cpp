@@ -5,10 +5,10 @@
 
 extern "C" {
 void*       ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
-void*       ScreenSetFindElement(void* set, u32 hash);      // 0x80198F18
+
 void        fn_8018D2B8(const char* fmt, ...);              // 0x8018D2B8 (debug log)
 void        fn_8018D370(const char* fmt, ...);              // 0x8018D370 (debug log)
-const char* FormatHashString(u32 hash);                          // 0x801EB708 (hash -> name for logs)
+
 u32         UIActivationGrid_GetIndex(u8* a3);                            // 0x8019A9D4
 void        UIActivationGrid_SetIndex(u8* sub, s32 index);                // 0x8019A9EC
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);    // 0x8016195C
@@ -23,35 +23,18 @@ void        fn_801FF47C(u8* audio);                         // 0x801FF47C
 
 extern "C++" void* gScreenSets;                             // 0x805FB654
 extern const char lbl_80381868[];                           // 0x80381868 (string block)
-extern const char lbl_803818A8[];                           // 0x803818A8 (string)
-extern const char lbl_80381AA0[];                           // 0x80381AA0 (string)
+
 extern u8   lbl_805FB248[];                                 // 0x805FB248 (table pointer word)
 extern u8   lbl_8040E5F0[];                                 // 0x8040E5F0 (frame effects object)
 extern u8   lbl_80559D78[];                                 // 0x80559D78 (0x28-byte audio voice records)
 extern s32  lbl_805FB6B8;                                   // 0x805FB6B8
 extern f32  lbl_806004F0;                                   // 0x806004F0 (zero constant)
-extern f32  lbl_805FF8A4;                                   // 0x805FF8A4 (1.0f)
+
 extern u8   gAudio[];
 
-typedef void  (*ElemVoidFn)(void* self, s32 arg);           // vtable slot taking (element, arg)
 typedef void* (*HashGetFn)(void* self, u32 hash);           // vtable slot taking (object, hash)
 
 static const u32 kHashStatistics = 0xE94C961Du;             // "Statistics"
-
-// Looks up the element `hash` in the current screen set. Logs like the originals and returns NULL on failure.
-static u8* UIFindScreenElement(u32 hash) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    u8* el = NULL;
-    if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
-    } else {
-        el = (u8*)ScreenSetFindElement(set, hash);
-        if (el == NULL) {
-            fn_8018D2B8(lbl_80381AA0, FormatHashString(hash));
-        }
-    }
-    return el;
-}
 
 extern "C" {
 
@@ -123,60 +106,6 @@ void UIActivationGrid_SetCurrentIndex(s32 a0) {
             return;
         }
         UIActivationGrid_SetIndex(sub, a0);
-    }
-}
-
-// 0x8018F6E0
-s32 UIElement_GetVisibleFlag(u32 a0) {
-    u8* el = UIFindScreenElement(a0);
-    if (el == NULL) {
-        return 0;
-    }
-    return (s32)((*(u32*)(el + 0x64) >> 1) & 1);
-}
-
-// 0x8018FB84
-f32 UIElement_GetXAtPercent(u32 a0, f32 a1) {
-    u8* el = UIFindScreenElement(a0);
-    f32 t;
-    f32 base;
-    f32 scale;
-    f32 span;
-    if (el == NULL) {
-        return 0.0f;
-    }
-    base = *(f32*)(el + 0x68);
-    scale = *(f32*)(el + 0x74);
-    span = *(f32*)(el + 0x9C);
-    // Clamp the 0..1 fraction.
-    if (a1 < 0.0f) {
-        t = 0.0f;
-    } else if (a1 > lbl_805FF8A4) {
-        t = lbl_805FF8A4;
-    } else {
-        t = a1;
-    }
-    return (base - scale * span) + scale * t;
-}
-
-// 0x8018FA34
-void UIElement_RestoreZ(u32 a0) {
-    u8* el = UIFindScreenElement(a0);
-    if (el != NULL) {
-        *(f32*)(el + 0x70) = *(f32*)(el + 0x1C);
-        ((ElemVoidFn)(*(void**)(*(u8**)(el + 0x138) + 0x2C)))(el, 0x18);
-    }
-}
-
-// 0x8018F778
-void UIElement_SetEnableFlag(u32 a0, u32 a1) {
-    u8* el = UIFindScreenElement(a0);
-    if (el != NULL) {
-        if (a1 != 0) {
-            ((ElemVoidFn)(*(void**)(*(u8**)(el + 0x138) + 0x2C)))(el, 1);
-            return;
-        }
-        ((ElemVoidFn)(*(void**)(*(u8**)(el + 0x138) + 0x30)))(el, 1);
     }
 }
 

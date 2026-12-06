@@ -49,8 +49,7 @@ void  fn_8018D370(const char* fmt, ...);                         // 0x8018D370 (
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
 s32 fn_801987BC(u8* arg0, u8* arg1);                      // 0x801987BC
 s32   fn_80198A8C(void* set, void* widget);                      // 0x80198A8C
-void* UIScreenSet_FindTextureList(void* set, u32 hash);                          // 0x80198F74
-u32   UITextureList_GetTextureByIndex(void* obj, s32 index);                         // 0x8019AC00
+
 void  UIText_CacheCurrentPage(void* el);                                     // 0x8019DB40
 void  UIText_BuildCharColours(void* el);                                     // 0x8019E27C
 s32   UITextMeasureFormatLength(const char* text);                             // 0x8019EAA4
@@ -81,8 +80,7 @@ extern u8   gWorldState[];             // 0x803E6D00
 extern const char lbl_80381868[];      // 0x80381868 (UI script message strings)
 extern const char lbl_8038191C[];      // 0x8038191C (UIScreen_Pop: no active screen set)
 extern const char lbl_80381974[];      // 0x80381974 (UIScreen_Pop trace)
-extern const char lbl_80381D68[];      // 0x80381D68 (textureList not found)
-extern const char lbl_80381E68[];      // 0x80381E68 (textureList index not found)
+
 extern u8   lbl_8047C760[];            // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];            // 0x8047CAC0 (small-block pool)
 extern u8   lbl_8047D318[];            // 0x8047D318 (camera matrix copy, 12 floats)
@@ -456,23 +454,6 @@ void UISetText(void* elp, const char* text, s32 a) {
     }
     *(s32*)((u8*)gScreenSets + 0x6C) = 1;
     UIText_WordWrap(el);
-}
-
-// 0x80194944
-// Script callback: texture `index` of the textureList widget `hash` in the current screen set.
-// Logs and returns 0 when the list or the texture does not exist.
-ScriptValue UITextureList_GetTexture(u32 hash, s32 index) {
-    void* list = UIScreenSet_FindTextureList(ScreenSetsCurrent(gScreenSets), hash);
-    if (list == NULL) {
-        fn_8018D370(lbl_80381D68, hash);
-        return 0;
-    }
-    u32 tex = UITextureList_GetTextureByIndex(list, index);
-    if (tex == 0) {
-        fn_8018D370(lbl_80381E68, index);
-        return 0;
-    }
-    return (ScriptValue)tex;
 }
 
 // 0x801B4520

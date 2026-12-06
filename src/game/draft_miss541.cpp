@@ -22,36 +22,9 @@ extern f32 lbl_805FE238;     // 0x805FE238 (float constant)
 
 extern "C" {
 
-// 0x801A8478
-// Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* UIGrid_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0 && arg1 > 0) {
-        operator_delete(arg0);
-    }
-    return arg0;
-}
-
 // 0x801A84B8
 // Free the block if it exists and the delete flag asks for it; returns the pointer.
 u8* fn_801A84B8(u8* arg0, s32 arg1) {
-    if (arg0 != 0 && arg1 > 0) {
-        operator_delete(arg0);
-    }
-    return arg0;
-}
-
-// 0x801A9C14
-// Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* UIParticleEffect_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0 && arg1 > 0) {
-        operator_delete(arg0);
-    }
-    return arg0;
-}
-
-// 0x801AA1D8
-// Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* UIGridItem_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0 && arg1 > 0) {
         operator_delete(arg0);
     }

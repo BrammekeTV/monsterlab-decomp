@@ -3,61 +3,19 @@
 // Skipped (see report): none.
 #include "types.h"
 
-extern "C++" void* lbl_805FB670;    // 0x805FB670 (pad state)
-
-BOOL UIInput_Pressed(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
-BOOL UIInput_Repeated(void* obj, u32 mask);   // 0x801982E4 (C++ linkage)
-
 typedef void (*VFnI)(void*, s32);
 typedef void (*VFnF)(void*, f32);
 
 extern "C" {
-void  UIPlayAnim(void* el, u32 anim);                     // 0x8019BE40
+
 u8*   fn_801483BC(s32 idx);                               // 0x801483BC
 f32   fn_801F6610(u8* arg0, s32 arg1);                    // 0x801F6610
-void  fn_8018D2B8(const char* fmt, ...);                  // 0x8018D2B8 (debug log)
-u8*    fn_8019552C(u8* list, s32 index);                   // 0x8019552C (leaf; returns a slot pointer)
+
 s32   UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);            // 0x80196678
 s32   UIRenderModule_PopMatrix(u8* a3);                                // 0x80196B10 (leaf)
 s32   UIElement_Update(u8* arg0, f32 farg0);                   // 0x8019B6CC (UI element base update)
-s32   UIGrid_MoveRowForward(u8* arg0);                              // 0x801A5608
-s32   UIGrid_MoveRowBack(u8* arg0);                              // 0x801A5830
-s32   UIGrid_MoveColForward(u8* arg0);                              // 0x801A5A6C
-s32   UIGrid_MoveColBack(u8* arg0);                              // 0x801A5C94
-s32   fn_801A72EC(u8* grid);                              // 0x801A72EC
 
-extern f32 lbl_805FF9F0;    // 0x805FF9F0
-extern f32 lbl_805FFA0C;    // 0x805FFA0C (0.0)
 extern void* lbl_805FB658;  // 0x805FB658 (global render object)
-}
-
-// Pad-direction flags polled by the slider and grid: bit 0 = up/left-ish pair, etc.
-// Reads the four direction booleans (0x1/0x4000, 0x2/0x8000, 0x4/0x10000, 0x8/0x20000).
-// useRelease selects UIInput_Repeated (element flag 0x100) instead of UIInput_Pressed.
-static inline void ReadDirs(bool useRelease, s32* d0, s32* d1, s32* d2, s32* d3) {
-    if (useRelease) {
-        if (UIInput_Repeated(lbl_805FB670, 1) != 0 || UIInput_Repeated(lbl_805FB670, 0x4000) != 0) {
-            *d0 = 1;
-        } else if (UIInput_Repeated(lbl_805FB670, 2) != 0 || UIInput_Repeated(lbl_805FB670, 0x8000) != 0) {
-            *d1 = 1;
-        }
-        if (UIInput_Repeated(lbl_805FB670, 4) != 0 || UIInput_Repeated(lbl_805FB670, 0x10000) != 0) {
-            *d2 = 1;
-        } else if (UIInput_Repeated(lbl_805FB670, 8) != 0 || UIInput_Repeated(lbl_805FB670, 0x20000) != 0) {
-            *d3 = 1;
-        }
-    } else {
-        if (UIInput_Pressed(lbl_805FB670, 1) != 0 || UIInput_Pressed(lbl_805FB670, 0x4000) != 0) {
-            *d0 = 1;
-        } else if (UIInput_Pressed(lbl_805FB670, 2) != 0 || UIInput_Pressed(lbl_805FB670, 0x8000) != 0) {
-            *d1 = 1;
-        }
-        if (UIInput_Pressed(lbl_805FB670, 4) != 0 || UIInput_Pressed(lbl_805FB670, 0x10000) != 0) {
-            *d2 = 1;
-        } else if (UIInput_Pressed(lbl_805FB670, 8) != 0 || UIInput_Pressed(lbl_805FB670, 0x20000) != 0) {
-            *d3 = 1;
-        }
-    }
 }
 
 // Clamp x between the two bounds a and b; if a >= b the roles are swapped (as in the asm).
@@ -86,137 +44,6 @@ static inline u32 PackColor(const u8* p) {
 }
 
 extern "C" {
-
-// 0x801A3A28
-// UISlider input: polls pad directions and nudges the slider value (+0x140, 0..1 between the
-// min/max at +0x14C/+0x150) by the step at +0x154, then plays the matching arrow animations.
-// Only active when flag 0x40000 is set; the +0x98 test restricts it to one axis.
-s32 UISlider_HandleInput(u8* arg0) {
-    s32 var_r31 = 0;
-    s32 var_r30 = 0;
-    s32 var_r29 = 0;
-    s32 var_r28 = 0;
-    if (!(*(s32*)(arg0 + 0x64) & 0x40000)) {
-        return 0;
-    }
-    ReadDirs((*(s32*)(arg0 + 0x64) & 0x100) != 0, &var_r31, &var_r30, &var_r29, &var_r28);
-    if (*(f32*)(arg0 + 0x98) != lbl_805FF9F0) {
-        var_r31 = 0;
-        var_r30 = 0;
-    } else {
-        var_r29 = 0;
-        var_r28 = 0;
-    }
-    f32 minV = *(f32*)(arg0 + 0x14C);
-    f32 cur = minV + *(f32*)(arg0 + 0x140) * (*(f32*)(arg0 + 0x150) - minV);
-    if (var_r29 != 0 || var_r30 != 0) {
-        cur -= *(f32*)(arg0 + 0x154);
-        if (cur < *(f32*)(arg0 + 0x14C)) {
-            cur = *(f32*)(arg0 + 0x14C);
-        }
-        f32 lo = *(f32*)(arg0 + 0x14C);
-        if (cur < lo) {
-            cur = lo;
-        } else {
-            f32 hi = *(f32*)(arg0 + 0x150);
-            if (cur > hi) {
-                cur = hi;
-            }
-        }
-        f32 hi2 = *(f32*)(arg0 + 0x150);
-        f32 lo2 = *(f32*)(arg0 + 0x14C);
-        if (hi2 != lo2) {
-            *(f32*)(arg0 + 0x140) = (cur - lo2) / (hi2 - lo2);
-        } else {
-            fn_8018D2B8("UISlider : min/max range = 0.0f ...\n");
-        }
-        UIPlayAnim(arg0, 0x3AB57627U);  // "xDEc"
-        UIPlayAnim(arg0, 0x82091142U);  // "yDEc"
-    } else if (var_r28 != 0 || var_r31 != 0) {
-        f32 hi = *(f32*)(arg0 + 0x150);
-        cur += *(f32*)(arg0 + 0x154);
-        if (cur > hi) {
-            cur = hi;
-        }
-        f32 lo = *(f32*)(arg0 + 0x14C);
-        if (cur < lo) {
-            cur = lo;
-        } else {
-            f32 hi3 = *(f32*)(arg0 + 0x150);
-            if (cur > hi3) {
-                cur = hi3;
-            }
-        }
-        f32 hi2 = *(f32*)(arg0 + 0x150);
-        f32 lo2 = *(f32*)(arg0 + 0x14C);
-        if (hi2 != lo2) {
-            *(f32*)(arg0 + 0x140) = (cur - lo2) / (hi2 - lo2);
-        } else {
-            fn_8018D2B8("UISlider : min/max range = 0.0f ...\n");
-        }
-        UIPlayAnim(arg0, 0xD1993CBFU);  // "XINC"
-        UIPlayAnim(arg0, 0x69255BDAU);
-    }
-    return 0;
-}
-
-// 0x801A52A0
-// UIGrid input: polls pad directions and scrolls the grid, redraws it, and plays the matching
-// animations on the grid and on the cell at the (wrapped) cursor when the accept bit (0x40) is down.
-// Does nothing when the value at +0x174 is >= 0.0.
-s32 UIGrid_HandleInput(u8* arg0) {
-    s32 var_r31 = 0;
-    s32 var_r30 = 0;
-    s32 var_r29 = 0;
-    s32 var_r28 = 0;
-    if (*(f32*)(arg0 + 0x174) >= lbl_805FFA0C) {
-        return 0;
-    }
-    ReadDirs((*(s32*)(arg0 + 0x64) & 0x100) != 0, &var_r31, &var_r30, &var_r29, &var_r28);
-    if (var_r31 != 0) {
-        UIGrid_MoveRowBack(arg0);
-    } else if (var_r30 != 0) {
-        UIGrid_MoveRowForward(arg0);
-    }
-    if (var_r29 != 0) {
-        UIGrid_MoveColBack(arg0);
-    } else if (var_r28 != 0) {
-        UIGrid_MoveColForward(arg0);
-    }
-    if (var_r31 != 0 || var_r30 != 0 || var_r29 != 0 || var_r28 != 0) {
-        fn_801A72EC(arg0);
-    }
-    if (UIInput_Pressed(lbl_805FB670, 0x40) != 0) {
-        s32 row = *(s32*)(arg0 + 0x14C) + *(s32*)(arg0 + 0x15C);
-        s32 col = *(s32*)(arg0 + 0x150) + *(s32*)(arg0 + 0x160);
-        if (row < 0) {
-            row += *(s32*)(arg0 + 0x13C);
-        } else if (row >= *(s32*)(arg0 + 0x13C)) {
-            row -= *(s32*)(arg0 + 0x13C);
-        }
-        if (col < 0) {
-            col += *(s32*)(arg0 + 0x140);
-        } else if (col >= *(s32*)(arg0 + 0x140)) {
-            col -= *(s32*)(arg0 + 0x140);
-        }
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), col + row * *(s32*)(arg0 + 0x140));
-        u8* cell = (slot != NULL) ? *slot : NULL;
-        if (cell != NULL) {
-            UIPlayAnim(cell, 0x43D82AB2U);  // "accept"
-        }
-    }
-    if (var_r31 != 0) {
-        UIPlayAnim(arg0, 0x69255BDAU);
-    } else if (var_r30 != 0) {
-        UIPlayAnim(arg0, 0x82091142U);  // "yDEc"
-    }
-    if (var_r29 != 0) {
-        UIPlayAnim(arg0, 0x3AB57627U);  // "xDEc"
-    } else if (var_r28 != 0) {
-        UIPlayAnim(arg0, 0xD1993CBFU);  // "XINC"
-    }
-    return 0;
-}
 
 // 0x801A7EA0
 // UI model element update: base update, then (flag 0x20) copies its colour to the child at +0x190

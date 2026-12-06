@@ -7,12 +7,9 @@
 #include "engine/math.h"
 #include "system/sys.h"
 
-extern "C++" void* gScreenSets;        // 0x805FB654
-extern "C++" void* lbl_805FB670;
 // Defined in C++ files (no extern "C" there).
 void fn_8015D530(void);                 // 0x8015D530
 void fn_8015DDEC(void);                 // 0x8015DDEC
-BOOL UIInput_Pressed(void* obj, u32 mask);  // 0x801982A8       // 0x805FB670 (screen set id table, see game_ui.cpp)
 
 extern "C" {
 
@@ -39,11 +36,9 @@ void*  fn_8018B78C(u8* b, u8* entry, s32 a, f32 x, f32 y, s32 c, s32 d);  // 0x8
 f32    fn_8018C044(u8* anim, f32 fps);                            // 0x8018C044
 u8* fn_8018C48C(u8* base, u32 key);                                        // 0x8018C48C
 u32    fn_8018C8CC(u8* anim);                                     // 0x8018C8CC
-void   fn_8018D68C(f32* out, void* sets);                         // 0x8018D68C
-u8*     fn_8019552C(u8* list, s32 index);                          // 0x8019552C (leaf; returns an element pointer)
+
 void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
-s32 UIGridItem_SetTargetPos(u8* obj, f32 x, f32 y, f32 z);                        // 0x801A9EC8
-s32 UIElement_IsPickable(u8* self);                                      // 0x8019CCAC
+
 u8*    fn_801B35C8(u8* p, s32 a);                                 // 0x801B35C8
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
@@ -278,45 +273,6 @@ s32 fn_801ABD84(u8* rec, u8* anim) {
     return 0;
 }
 
-typedef s32 (*PickFn)(u8* self, BOOL mask, f32 x, f32 y);
-
-// 0x80199828
-// Screen-set candidate callback: keeps in *best the element (self or the earlier pick) that is
-// nearest/topmost for the point from fn_8018D68C, subject to flag checks on self and its +0x128 chain.
-// Returns 0.
-s32 UIElement_PickCallback(u8* self, u8** best) {
-    f32 pt[3];   // fn_8018D68C writes x, y, z (12 bytes)
-    u8* cur = *best;
-    fn_8018D68C(pt, gScreenSets);
-    if (cur == NULL || *(f32*)(cur + 0x70) > *(f32*)(self + 0x70)) {
-        if (*(s32*)(self + 0xbc) != 0 || UIElement_IsPickable(self) != 0) {
-            u32 fl = *(u32*)(self + 0x64);
-            bool go;
-            if ((fl & 2) != 0 && *(f32*)(self + 0x8c) > 0.0f) go = true;
-            else go = (fl & 0x400) == 0;
-            if (go) {
-                u8* n = *(u8**)(self + 0x128);
-                s32 all = 1;
-                while (n != NULL) {
-                    u32 nf = *(u32*)(n + 0x64);
-                    if ((nf & 2) != 2) { all = 0; break; }
-                    if ((nf & 1) != 1) { all = 0; break; }
-                    f32 w = *(f32*)(n + 0x8c);
-                    s32 tiny = (w > -0.0001f && w < 0.0001f) ? 1 : 0;
-                    if (tiny != 0 || *(f32*)(n + 0x8c) < 0.0f) { all = 0; break; }
-                    n = *(u8**)(n + 0x128);
-                }
-                if (all != 0 || (fl & 0x400) == 0) {
-                    BOOL mask = UIInput_Pressed(lbl_805FB670, 0x40);
-                    if ((*(PickFn*)(*(u8**)(self + 0x138) + 0x38))(self, mask, pt[0], pt[1]) != 0) cur = self;
-                }
-            }
-        }
-    }
-    *best = cur;
-    return 0;
-}
-
 // 0x801B82A8
 // Sets the target's position (a4->+4 transform at +0/+4/+8) from the anim state: while the timer at
 // +0x70 is still running (or +0x30 is set) it counts down by 4*+0x24 and offsets +0..+8 by the +0x18..
@@ -420,41 +376,6 @@ void fn_801F31A8(void) {
             lbl_805FB9EC = 1;
         }
     }
-}
-
-// 0x801A6B9C
-// Lays out the grid cells: divides the +0x180/+0x184 cell steps by the scale (+0x74/+0x78) of the
-// grid and each parent in its +0x128 chain, then for every row/column cell (rows +0x13C, cols +0x140;
-// cells list +0x1BC, per-row x offsets +0x1B8) calls the cell's vtable +0x2C(0x18) and positions it with
-// UIGridItem_SetTargetPos; if a is set it also stores the position at +0x68/+0x6C and the depth +0x70 on the cell.
-s32 UIGrid_LayoutCellTargets(u8* grid, s32 a) {
-    f32 depth = *(f32*)(grid + 0x70);
-    f32 stepX = *(f32*)(grid + 0x180);
-    f32 stepY = *(f32*)(grid + 0x184);
-    for (u8* n = grid; n != NULL; n = *(u8**)(n + 0x128)) {
-        f32 sx = *(f32*)(n + 0x74);
-        f32 sy = *(f32*)(n + 0x78);
-        stepX = stepX / sx;
-        stepY = stepY / sy;
-    }
-    for (s32 i = 0; i < *(s32*)(grid + 0x13c); i++) {
-        for (s32 j = 0; j < *(s32*)(grid + 0x140); j++) {
-            u8* slot = fn_8019552C(*(u8**)(grid + 0x1bc), i * *(s32*)(grid + 0x140) + j);
-            u8* cell = slot != NULL ? *(u8**)slot : NULL;
-            if (cell == NULL) continue;
-            (*(void (**)(u8*, s32))(*(u8**)(cell + 0x138) + 0x2c))(cell, 0x18);
-            f32* rowX = (f32*)fn_8019552C(*(u8**)(grid + 0x1b8), i);
-            f32 x = *rowX + stepX * (f32)(*(s32*)(grid + 0x160) - 1);
-            f32 y = 0.0f + stepY * (f32)(*(s32*)(grid + 0x15c) - 1);
-            UIGridItem_SetTargetPos(cell, x, y, depth);
-            if (a != 0) {
-                *(f32*)(cell + 0x68) = x;
-                *(f32*)(cell + 0x6c) = y;
-                *(f32*)(cell + 0x70) = depth;
-            }
-        }
-    }
-    return 0;
 }
 
 // 0x801AC944

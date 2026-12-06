@@ -16,13 +16,13 @@ u8*   fn_800C73EC(u8* h);                                       // 0x800C73EC (l
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 u8*   fn_801094F4(char* name, s32 flags);                       // 0x801094F4
-void  fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8
+
 u8*   fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
 
 extern const char* lbl_805F8F90;    // string prefix pointer
 extern const char  lbl_8036D2E4[];  // format string
 extern const char  lbl_8036D2F8[];  // format string
-extern const char  lbl_80383760[];  // debug log string
+
 extern f32 lbl_805FB168;
 extern f32 lbl_805FDEB4;
 extern f32 lbl_805FDEB8;
@@ -131,21 +131,6 @@ void* ScreenSet_FindScreen(void* set, u32 hash) {
         }
     }
     return found;
-}
-
-// 0x801A9EFC
-// Walks the linked list at +0x120 (next at +0x124, type at +0x60) for the given type; logs and returns NULL if not found.
-u8* UIGridItem_FindGroupType(u8* arg0, s32 arg1) {
-    u8* p = *(u8**)(arg0 + 0x120);
-    u8* next;
-    while ((next = *(u8**)(p + 0x124)) != NULL && arg1 != *(s32*)(p + 0x60)) {
-        p = next;
-    }
-    if (arg1 != *(s32*)(p + 0x60)) {
-        fn_8018D2B8(lbl_80383760, arg1);
-        return NULL;
-    }
-    return p;
 }
 
 }  // extern "C"

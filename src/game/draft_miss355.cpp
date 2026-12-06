@@ -2,20 +2,12 @@
 // position / size setters.
 #include "types.h"
 
-typedef void (*ElemVecFn)(void* el, s32 code, const f32* v);
-
 extern "C" {
-void*       ScreenSetFindElement(void* set, u32 hash);   // 0x80198F18
-void*       ScreenSetsCurrent(void* sets);               // 0x8018D1E4
-void        fn_8018D2B8(const char* fmt, ...);           // 0x8018D2B8 (debug log)
-void        fn_8018D370(const char* fmt, ...);           // 0x8018D370 (debug log)
-const char* FormatHashString(u32 hash);                       // 0x801EB708 (hash -> name for logs)
-extern const char lbl_80381868[];                        // 0x80381868 (string block)
+
 extern f32 lbl_803483C0[];                               // 0x803483C0 (spline weights, 4 per row)
 extern f32 lbl_80348650[];                               // 0x80348650 (cubic weights, 4 per row)
 extern f32 lbl_803487E0[];                               // 0x803487E0 (quadratic weights, 4 per row, 3 used)
 }
-extern "C++" void* gScreenSets;                          // 0x805FB654
 
 // Control vertex as stored in the source strip (stride 0x30):
 // +0 pos xyz, +0xC packed color, +0x10 uv.
@@ -147,62 +139,6 @@ void fn_8014D834(u8* arg0, u8* arg1) {
         LoadCtrl(&c, arg1 + i * 0x30);
         EmitVert(arg0, &c, &kOne, 1);
         arg0 += 0x30;
-    }
-}
-
-// 0x8018F840
-// Sets the element position (+0x68..) from a vec3 and notifies it via vtable slot 0x2C (code 0x18).
-void UIElement_SetPos(u32 a0, f32* a1) {
-    f32 v[3];
-    u8* el = NULL;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
-    } else {
-        el = (u8*)ScreenSetFindElement(set, a0);
-        if (el == NULL) fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(a0));
-    }
-    if (el != NULL) {
-        if (a1 == NULL) {
-            fn_8018D370(lbl_80381868 + 0x268);
-            return;
-        }
-        f32 x = a1[0], y = a1[1], z = a1[2];
-        v[0] = x;
-        *(f32*)(el + 0x68) = x;
-        *(f32*)(el + 0x6c) = y;
-        *(f32*)(el + 0x70) = z;
-        v[1] = y;
-        v[2] = z;
-        (*(ElemVecFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18, v);
-    }
-}
-
-// 0x8018FC68
-// Sets the element size (+0x74..) from a vec3 and notifies it via vtable slot 0x2C (code 0x18).
-void UIElement_SetSize(u32 a0, f32* a1) {
-    f32 v[3];
-    u8* el = NULL;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
-    } else {
-        el = (u8*)ScreenSetFindElement(set, a0);
-        if (el == NULL) fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(a0));
-    }
-    if (el != NULL) {
-        if (a1 == NULL) {
-            fn_8018D370(lbl_80381868 + 0x290);
-            return;
-        }
-        f32 x = a1[0], y = a1[1], z = a1[2];
-        v[0] = x;
-        *(f32*)(el + 0x74) = x;
-        *(f32*)(el + 0x78) = y;
-        *(f32*)(el + 0x7c) = z;
-        v[1] = y;
-        v[2] = z;
-        (*(ElemVecFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18, v);
     }
 }
 

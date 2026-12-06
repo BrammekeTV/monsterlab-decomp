@@ -29,8 +29,7 @@ void fn_800E2E48(u8* p, f32 a, f32 b);                               // 0x800E2E
 u8*  fn_801094F4(char* name, s32 flags);                             // 0x801094F4
 s32  fn_80109A0C(s32 id);                                            // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
-void fn_80149828(u8* arg0, u32* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5);   // 0x80149828
-u32  fn_8015B82C(u8* hdr, s32 x, s32 y);                             // 0x8015B82C
+
 void fn_801ED788(f32* out, u8* a1);                                  // 0x801ED788
 f32  fn_801F60F8(f32 farg0, f32 farg1);                              // 0x801F60F8
 
@@ -363,50 +362,6 @@ void BadgesBook_Open(u8* arg0) {
 
 }  // extern "C"
 
-// Width/height (u16 at +4/+6) of the image header: the direct header at +0x144, else the one
-// the +0x140 pointer points at, else 0.
-static u16 ImageDim(u8* p, s32 off) {
-    u8* hdr = *(u8**)(p + 0x144);
-    if (hdr != NULL) return *(u16*)(hdr + off);
-    u8** ref = *(u8***)(p + 0x140);
-    if (ref != NULL) return *(u16*)(*ref + off);
-    return 0;
-}
-
 extern "C" {
-
-// 0x801A17B4
-// Hit-test: maps (farg0, farg1) through the 2x3 matrix at +0xC0..+0xEC to image UV in [0,1),
-// converts to a pixel and, when flag 0x20000 is set, asks the image whether that pixel is opaque.
-s32 UIImage_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
-    if (arg1 == 0 && !(*(u32*)(arg0 + 0x64) & 1)) return 0;
-    f32 u = *(f32*)(arg0 + 0xE4) + ((*(f32*)(arg0 + 0xD8) * 0.0f) + ((*(f32*)(arg0 + 0xC0) * farg0) + (*(f32*)(arg0 + 0xCC) * farg1)));
-    f32 v = *(f32*)(arg0 + 0xE8) + ((*(f32*)(arg0 + 0xDC) * 0.0f) + ((*(f32*)(arg0 + 0xC4) * farg0) + (*(f32*)(arg0 + 0xD0) * farg1)));
-    if (u < 0.0f || u >= 1.0f || v < 0.0f || v >= 1.0f) return 0;
-    u8* direct = *(u8**)(arg0 + 0x144);
-    s32 px = (s32)(u * (f32)(s32)ImageDim(arg0, 4));
-    s32 py = (s32)(v * (f32)(s32)ImageDim(arg0, 6));
-    if (px < 0 || px >= (s32)ImageDim(arg0, 4)) return 0;
-    if (py < 0 || py >= (s32)ImageDim(arg0, 6)) return 0;
-    if (!(*(u32*)(arg0 + 0x64) & 0x20000)) return 1;
-    u32 pix;
-    if (direct != NULL) {
-        pix = fn_8015B82C(direct + 4, px, py);
-    } else {
-        u8** ref = *(u8***)(arg0 + 0x140);
-        pix = ref != NULL ? fn_8015B82C(*ref + 4, px, py) : 0;
-    }
-    u8 opaque, b, c, d;
-    u8** ref = *(u8***)(arg0 + 0x140);
-    u8* hdr;
-    if (ref != NULL && *ref != NULL) {
-        hdr = *ref;
-    } else {
-        hdr = *(u8**)(arg0 + 0x144);
-        if (hdr == NULL) hdr = ref != NULL ? *ref : NULL;
-    }
-    fn_80149828(hdr + 4, &pix, &opaque, &b, &c, &d);
-    return opaque != 0;
-}
 
 }  // extern "C"

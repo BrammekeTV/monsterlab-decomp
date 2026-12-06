@@ -5,14 +5,12 @@
 #include "game/node_ref.h"
 #include "engine/math.h"
 
-typedef char* (*SubstFn)(void* arg);
 typedef void* (*AllocFn)(u32 size, const char* tag, void* self);
 
 extern "C" {
 void   EulerToQuat(Quat* out, const Vec3* euler);               // 0x80145B00
 u8*    GetGlobalSettings(void);                                 // 0x801D2BF8
-void*  MemAllocSmall(u32 size);                                 // 0x801D41CC
-void   MemFreeSmall(void* p);                                   // 0x801D4234
+
 s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 s32    TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
@@ -20,7 +18,7 @@ void   fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (d
 void   fn_8018D370(const char* fmt, ...);                       // 0x8018D370 (debug log)
 u8*     fn_8019552C(u8* list, s32 index);                        // 0x8019552C (returns slot address)
 s32    fn_8019555C(u8* list);                                   // 0x8019555C (element count)
-void   UIText_BuildCharColours(void* el);                                   // 0x8019E27C
+
 void   UISlideshow_FixupVtables(u8* node);                                   // 0x801A1B2C
 void*  fn_801B7198(void* anim, s32 a);                          // 0x801B7198
 u8*    fn_801C6BCC(u8* key);                                    // 0x801C6BCC
@@ -33,13 +31,12 @@ void   fn_801EC080(u8* a, u8* b);                               // 0x801EC080
 void   fn_801F00DC(u8* self, u8* line, u8* table);              // 0x801F00DC
 void   fn_801F020C(u8* self, u8* line);                         // 0x801F020C
 s32    fn_8033861C(const char* s, const char* fmt, ...);        // 0x8033861C (sscanf)
-s32    fn_8033B1B8(const char* a, const char* b, s32 n);        // 0x8033B1B8 (strncmp thunk)
 
 extern u8   gWorldState[];         // 0x803E6D00
 extern u8   lbl_8047C640[];        // 0x8047C640 (counters)
 
 extern u8*  lbl_805F96D8;          // 0x805F96D8 (default string slot)
-extern u8*  lbl_805FB678;          // 0x805FB678 (substitution table)
+
 extern s32  lbl_805FB6B8;          // 0x805FB6B8
 extern u8   lbl_805FB710[];        // 0x805FB710 (3-byte default key)
 extern u8*  lbl_805FB914;          // 0x805FB914 (allocator object, first word = alloc fn)
@@ -176,94 +173,6 @@ s32 fn_801DA34C(u8* a, u8* b) {
     if (dist > lbl_805FFF58) fn_801D6780();
     *(u32*)(b + 8) |= 0x10;
     return 1;
-}
-
-// 0x8019EB94
-// UIText: expands "$NAME" substitutions in the element's text (+0x170, capacity +0x150) from the
-// table at lbl_805FB678 (entries of 0x14 bytes: name, callback, arg) and shifts the per-text
-// marker offsets (12-byte entries at +0x140). Repeats until nothing is substituted.
-// Returns 1 if anything changed (and refreshes the element), else 0.
-s32 UIText_SubstituteText(u8* el) {
-    if (*(char**)(el + 0x174) == NULL) return 0;
-    char* tmp = (char*)MemAllocSmall(0x1000);
-    u32 cap = *(u32*)(el + 0x150);
-    char* text = *(char**)(el + 0x170);
-    strncpy(text, *(char**)(el + 0x174), cap);
-    text[cap] = 0;
-
-    u8* m = *(u8**)(el + 0x140);
-    char* c = *(char**)(el + 0x170);
-    while ((s8)*c != 0 && m != NULL) {
-        if ((s8)*c == 1 && m != NULL) {
-            *(s32*)(m + 4) = (s32)(c - *(char**)(el + 0x170));
-            m += 0xC;
-        }
-        c++;
-    }
-
-    s32 changed = 0;
-    s32 again;
-    do {
-        char* src = *(char**)(el + 0x170);
-        char* out = tmp;
-        u8* ent = *(u8**)(el + 0x140);
-        s32 shift = 0;
-        again = 0;
-        do {
-            s32 pos = (s32)(src - *(char**)(el + 0x170)) + shift;
-            while (ent != NULL && *(s32*)(ent + 4) < pos && *(s32*)ent != -1) ent += 0xC;
-            u8 ch = (u8)*src;
-            if (ch == 0x24) {   // '$'
-                u8* sub = lbl_805FB678;
-                src++;
-                if (sub != NULL) {
-                    for (;;) {
-                        char* name = *(char**)sub;
-                        if ((s8)*name == 0) { sub = NULL; break; }
-                        if (fn_8033B1B8(name, src, (s32)strlen(name)) == 0) break;
-                        sub += 0x14;
-                    }
-                }
-                if (sub != NULL) {
-                    again = 1;
-                    char* val = (*(SubstFn*)(sub + 4))(*(void**)(sub + 8));
-                    if (val != NULL) {
-                        strcpy(out, val);
-                        u32 vlen = (u32)strlen(val);
-                        out += vlen;
-                        s32 delta = (s32)(strlen(*(char**)sub) - vlen) + 1;
-                        shift += delta;
-                        u8* e2 = ent;
-                        while (e2 != NULL && *(s32*)e2 != -1) {
-                            *(s32*)(e2 + 4) -= delta;
-                            e2 += 0xC;
-                        }
-                    }
-                    changed = 1;
-                    src += strlen(*(char**)sub);
-                } else {
-                    *out++ = 0x24;
-                }
-            } else {
-                *out++ = (char)ch;
-                src++;
-            }
-        } while ((s8)src[-1] != 0);
-
-        u32 limit = *(u32*)(el + 0x150);
-        if (strlen(tmp) > limit) {
-            fn_8018D2B8("UIText : substituted text \"%s\" exceeded maximum length %d by %d characters... \n", tmp, limit,
-                        strlen(tmp) - limit);
-        }
-        u32 cap2 = *(u32*)(el + 0x150);
-        char* dst = *(char**)(el + 0x170);
-        strncpy(dst, tmp, cap2);
-        dst[cap2] = 0;
-    } while (again != 0);
-
-    if (changed != 0) UIText_BuildCharColours(el);
-    MemFreeSmall(tmp);
-    return changed;
 }
 
 // Record kind: 1 when the high bit of byte 0 is set, else its low nibble.

@@ -11,20 +11,7 @@ void   CameraSetFov(void* camera, f32 fov);                                  // 
 
 void   fn_8018A948(u8* obj, f32 t);                                          // 0x8018A948
 void   fn_8018C3D0(void* p);                                                 // 0x8018C3D0
-void   GameLogDebug(const char* fmt, ...);                                    // 0x8018D1FC (debug log)
-void   fn_8018D2B8(const char* fmt, ...);                                    // 0x8018D2B8 (debug log)
-void   fn_8018D370(const char* fmt, ...);                                    // 0x8018D370 (debug log)
-u8*     fn_8019552C(u8* list, s32 index);                                     // 0x8019552C (leaf; returns a slot pointer)
-s32    fn_8019555C(u8* list);                                                // 0x8019555C (leaf; element count)
-s32    UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                              // 0x80196678
-s32    UIRenderModule_PopMatrix(u8* a3);                                                  // 0x80196B10 (leaf)
-u8*    UIRenderModule_TopMatrix(u8* obj);                                                 // 0x80196B24
-s32    UIElement_Update(u8* arg0, f32 farg0);                                     // 0x8019B6CC (UI element base update)
-s32    UIGrid_UpdateHighlight(u8* arg0);                                                // 0x801A6880
-s32    UIGrid_LayoutCells(u8* arg0, s32 mode);                                      // 0x801A6D7C
-s32    fn_801A72EC(u8* grid);                                                // 0x801A72EC
-s32    UIGridItem_Update(u8* obj, f32 dt, f32 t);                                  // 0x801A9CE0
-s32    UIGridItem_SetStartPos(u8* obj, f32 a, f32 b, f32 c);                            // 0x801A9E94
+
 u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                       // 0x801AC184
 void*  fn_801B7198(void* anim, s32 a);                                       // 0x801B7198
 s32    fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1); // 0x801C098C
@@ -35,7 +22,6 @@ s32    fn_801ED538(u8* a3);                                                  // 
 s32    fn_80187704(u8* table, s32 idx);                                            // 0x80187704
 f64    fn_8033E8EC(f64 x);                                                   // 0x8033E8EC (atan)
 
-extern const char lbl_80383448[];   // 0x80383448 (debug message block)
 extern s32  lbl_80347DE0[];         // 0x80347DE0 (5 name hashes)
 extern u8   lbl_803C4298[];         // 0x803C4298 (level info block; +4 = object)
 extern u8   lbl_8047C640[];         // 0x8047C640 (camera)
@@ -44,7 +30,7 @@ extern u8   lbl_805FB1A4[];         // 0x805FB1A4
 extern u8   lbl_805FB1C0;           // 0x805FB1C0 (mirror Y)
 extern u8   lbl_805FB1C1;           // 0x805FB1C1 (mirror X)
 extern u8*  lbl_805FB1C4;           // 0x805FB1C4 (optional look-at target object, +4 = position)
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+
 }
 
 typedef u8*  (*VFnPtr)(u8* self, u8* arg);
@@ -202,130 +188,6 @@ s32 fn_800E43BC(u8* arg0, f32* outPos, f32* outDir) {
         CameraSetFov(lbl_8047C640, 1.5707964f * (2.0f * (0.63661975f * at)));
     }
     return 1;
-}
-
-// 0x801A4994
-// Per-frame update of a UI grid: pushes the flag-driven show/hide calls, composes the element
-// transform with the render object's top matrix, drives the 0..1 fade timer (cosine ease) and
-// updates every cell. Returns 0, -1 on a bad cell count, -2 when the cell list is empty.
-s32 UIGrid_Update(u8* arg0, f32 dt) {
-    f32 fade = -1.0f;
-    s32 firstFrame = 0;
-    u8* cells = *(u8**)(arg0 + 0x1BC);
-    if (cells == NULL || fn_8019555C(cells) < 1) {
-        fn_8018D2B8(lbl_80383448 + 0x98);
-        return -2;
-    }
-    if ((*(s32*)(arg0 + 0x64) & 1) == 0) {
-        u8* sub = *(u8**)(arg0 + 0x1B4);
-        if (sub != NULL) {
-            *(f32*)(sub + 0x80) = *(f32*)(sub + 0x14C);
-            *(f32*)(sub + 0x84) = *(f32*)(sub + 0x150);
-            *(f32*)(sub + 0x88) = *(f32*)(sub + 0x154);
-            *(f32*)(sub + 0x8C) = *(f32*)(sub + 0x158);
-            sub = *(u8**)(arg0 + 0x1B4);
-            (*(VFnInt*)(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x20);
-        }
-    }
-    if (*(s32*)(arg0 + 0x64) & 0x40000) {
-        (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x10000);
-        if (*(s32*)(arg0 + 0x148) % 2 != 1) {
-            fn_8018D370(lbl_80383448 + 0xC8);
-            return -1;
-        }
-    }
-    if (*(s32*)(arg0 + 0x64) & 0x200000) {
-        (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x80000);
-        if (*(s32*)(arg0 + 0x144) % 2 != 1) {
-            fn_8018D370(lbl_80383448 + 0x104);
-            return -1;
-        }
-    }
-    if (*(u8*)(arg0 + 0x17C) == 0) {
-        fn_801A72EC(arg0);
-        if (*(s32*)(arg0 + 0x64) & 0x40000) *(s32*)(arg0 + 0x150) = *(s32*)(arg0 + 0x148) / 2;
-        if (*(s32*)(arg0 + 0x64) & 0x200000) *(s32*)(arg0 + 0x14C) = *(s32*)(arg0 + 0x144) / 2;
-        UIGrid_LayoutCells(arg0, 1);
-        (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x18);
-    }
-    UIElement_Update(arg0, dt);
-    if (*(s32*)(arg0 + 0x64) & 0x10) {
-        // Local matrix (+0xF0, 12 floats) composed with the render object's top matrix into +0x1C0.
-        u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
-        if (a != NULL) {
-            f32 a0 = *(f32*)(a + 0x0), a1 = *(f32*)(a + 0x4), a2 = *(f32*)(a + 0x8), a3 = *(f32*)(a + 0xC);
-            f32 a4 = *(f32*)(a + 0x10), a5 = *(f32*)(a + 0x14), a6 = *(f32*)(a + 0x18), a7 = *(f32*)(a + 0x1C);
-            f32 a8 = *(f32*)(a + 0x20), a9 = *(f32*)(a + 0x24), a10 = *(f32*)(a + 0x28), a11 = *(f32*)(a + 0x2C);
-            f32 b0 = *(f32*)(arg0 + 0xF0), b1 = *(f32*)(arg0 + 0xF4), b2 = *(f32*)(arg0 + 0xF8);
-            f32 b3 = *(f32*)(arg0 + 0xFC), b4 = *(f32*)(arg0 + 0x100), b5 = *(f32*)(arg0 + 0x104);
-            f32 b6 = *(f32*)(arg0 + 0x108), b7 = *(f32*)(arg0 + 0x10C), b8 = *(f32*)(arg0 + 0x110);
-            f32 b9 = *(f32*)(arg0 + 0x114), b10 = *(f32*)(arg0 + 0x118), b11 = *(f32*)(arg0 + 0x11C);
-            *(f32*)(arg0 + 0x1C0) = (a6 * b2) + ((a0 * b0) + (a3 * b1));
-            *(f32*)(arg0 + 0x1C4) = (a7 * b2) + ((a1 * b0) + (a4 * b1));
-            *(f32*)(arg0 + 0x1C8) = (a8 * b2) + ((a2 * b0) + (a5 * b1));
-            *(f32*)(arg0 + 0x1CC) = (a6 * b5) + ((a0 * b3) + (a3 * b4));
-            *(f32*)(arg0 + 0x1D0) = (a7 * b5) + ((a1 * b3) + (a4 * b4));
-            *(f32*)(arg0 + 0x1D4) = (a8 * b5) + ((a2 * b3) + (a5 * b4));
-            *(f32*)(arg0 + 0x1D8) = (a6 * b8) + ((a0 * b6) + (a3 * b7));
-            *(f32*)(arg0 + 0x1DC) = (a7 * b8) + ((a1 * b6) + (a4 * b7));
-            *(f32*)(arg0 + 0x1E0) = (a8 * b8) + ((a2 * b6) + (a5 * b7));
-            *(f32*)(arg0 + 0x1E4) = a9 + ((a6 * b11) + ((a0 * b9) + (a3 * b10)));
-            *(f32*)(arg0 + 0x1E8) = a10 + ((a7 * b11) + ((a1 * b9) + (a4 * b10)));
-            *(f32*)(arg0 + 0x1EC) = a11 + ((a8 * b11) + ((a2 * b9) + (a5 * b10)));
-        } else {
-            for (s32 k = 0; k < 12; k++) *(f32*)(arg0 + 0x1C0 + k * 4) = *(f32*)(arg0 + 0xF0 + k * 4);
-        }
-        *(f32*)(arg0 + 0x5C) = *(f32*)(arg0 + 0x1EC);
-        (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
-        (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
-    }
-    if (*(s32*)(arg0 + 0x64) & 0x20) (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
-    UIGrid_LayoutCells(arg0, 0);
-    u8* sub = *(u8**)(arg0 + 0x1B4);
-    if (sub != NULL) {
-        *(f32*)(sub + 0x80) = *(f32*)(sub + 0x13C);
-        *(f32*)(sub + 0x84) = *(f32*)(sub + 0x140);
-        *(f32*)(sub + 0x88) = *(f32*)(sub + 0x144);
-        *(f32*)(sub + 0x8C) = *(f32*)(sub + 0x148);
-        sub = *(u8**)(arg0 + 0x1B4);
-        (*(VFnInt*)(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x20);
-        UIGrid_UpdateHighlight(arg0);
-    }
-    UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, 0.0f);   // the original passes a leftover f1 (unused by the callee)
-
-    // Fade timer: runs while >= 0 (-1 = idle), cosine ease from 1 to 0.
-    f32 timer = *(f32*)(arg0 + 0x174);
-    if (timer >= 0.0f) {
-        if (timer == 0.0f) firstFrame = 1;
-        f32 t = *(f32*)(arg0 + 0x174) + (dt / *(f32*)(arg0 + 0x170));
-        *(f32*)(arg0 + 0x174) = t;
-        if (t > 1.0f) {
-            t = 1.0f;
-            *(u8*)(arg0 + 0x17B) = 0;
-            *(f32*)(arg0 + 0x174) = -1.0f;
-            *(u8*)(arg0 + 0x17A) = 0;
-            *(u8*)(arg0 + 0x179) = 0;
-            *(u8*)(arg0 + 0x178) = 0;
-        }
-        f32 c = cosf(1.5707964f * (0.011111111f * (180.0f * t)));
-        fade = 1.0f - (0.5f * (1.0f + c));
-        GameLogDebug(lbl_80383448 + 0x140, (f64)fade);
-    }
-    s32 count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
-    for (s32 i = 0; i < count; i++) {
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
-        u8* cell = slot != NULL ? *slot : NULL;
-        if (cell != NULL) {
-            if (firstFrame != 0) UIGridItem_SetStartPos(cell, *(f32*)(cell + 0x68), *(f32*)(cell + 0x6C), *(f32*)(cell + 0x70));
-            UIGridItem_Update(cell, dt, fade);
-        }
-    }
-    if (count > 0) {
-        u8* s = *(u8**)(arg0 + 0x1B4);
-        if (s != NULL) (*(VFnF32*)(*(u8**)(s + 0x138) + 0x18))(s, dt);
-    }
-    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
-    return 0;
 }
 
 // 0x801AEE84

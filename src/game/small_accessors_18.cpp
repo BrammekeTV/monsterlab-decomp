@@ -121,18 +121,6 @@ extern "C" void fn_80175C10(u8* a3, f32 f1, f32 f2, f32 f3, f32 f4) {
     *(f32*)(a3 + 0xC) = f4;
 }
 
-// 0x8019EA5C
-// Sets the id at +0x140 to a4; a new id also clears the counter at +0x144 and the flag at +0x148.
-extern "C" void UIText_SetStringId(u8* a3, s32 a4) {
-    u32 current = *(u32*)(a3 + 0x140);
-    if (current == (u32)a4) {
-        return;
-    }
-    *(s32*)(a3 + 0x140) = a4;
-    *(u32*)(a3 + 0x144) = 0;
-    *(u8*)(a3 + 0x148) = 0;
-}
-
 // 0x80142EE0
 extern "C" s32 fn_80142EE0(void) {
     return 0x4000;
@@ -213,15 +201,4 @@ extern "C" u8* fn_8018C47C(u8* a3) {
     u8* outer = *(u8**)a3;
     u8* inner = *(u8**)(outer + 0x14);
     return *(u8**)(inner + 0x14);
-}
-
-// 0x801A05C8
-// Clears the word that the pointer at +0x140 points at; 0 when there is no pointer.
-extern "C" s32 UIImage_UnloadAsset(u8* a3) {
-    u8* block = *(u8**)(a3 + 0x140);
-    if (block == 0) {
-        return 0;
-    }
-    *(u32*)block = 0;
-    return 0;
 }

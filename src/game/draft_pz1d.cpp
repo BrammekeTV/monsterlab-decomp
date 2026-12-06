@@ -20,13 +20,11 @@ void  fn_8016FB20(void*);                                     // 0x8016FB20
 void  fn_80170044(void*);                                     // 0x80170044
 void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
-s32   UIText_SubstituteText(void* el);                                  // 0x8019EB94
-s32   UIText_WordWrap(void* el);                                  // 0x8019F5A8
+
 void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
 u8*   fn_80196D04(void* obj, const char* name, const char* arg); // 0x80196D04
 u8*   fn_80196D0C(void* obj, const char* name, s32 flag);     // 0x80196D0C
-s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2);              // 0x801AA85C
-void  fn_801AB3CC(u8* arg, u8* owner, s32 flag);              // 0x801AB3CC
+
 u8*   fn_801ABF0C(u8* table, u32 hash, s32 key);              // 0x801ABF0C
 s32 fn_801B7E7C(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
 
@@ -114,32 +112,6 @@ void fn_801B6AD4(u8* arg0) {
     u8* st = *(u8**)(arg0 + 4);
     *(u32*)(st + 0x20) &= ~0x10u;
     (*(VFnII*)(*(u8**)arg0 + 0x78))(arg0, 0);
-}
-
-// 0x8019F3B4
-// Sets the line count at +0x160 and replaces every CR/LF in the text at +0x170 by a space; when
-// the flag 0x20000 at +0x64 is set, calls UIText_SubstituteText. If the count is positive it then returns
-// UIText_WordWrap(el), else 0.
-s32 UIText_SetWrapWidth(u8* arg0, s32 arg1) {
-    *(s32*)(arg0 + 0x160) = arg1;
-    char* p = *(char**)(arg0 + 0x170);
-    if (arg1 > 0) {
-        if (p != NULL && strlen(p) != 0) {
-            while (*p != 0) {
-                if (*p == 10 || *p == 13) *p = 0x20;
-                p++;
-            }
-            if (*(u32*)(arg0 + 0x64) & 0x20000) UIText_SubstituteText(arg0);
-        }
-        return UIText_WordWrap(arg0);
-    }
-    if (p == NULL || strlen(p) == 0) return 0;
-    while (*p != 0) {
-        if (*p == 10 || *p == 13) *p = 0x20;
-        p++;
-    }
-    if (*(u32*)(arg0 + 0x64) & 0x20000) UIText_SubstituteText(arg0);
-    return 0;
 }
 
 // 0x801B7D5C
@@ -244,32 +216,6 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
         break;
     }
     return result;
-}
-
-// 0x801AB820
-// For each of the 5 slot objects at +4..+0x14: copies bit 3 of the flags at +0x1C into the slot
-// object's byte +0x1C and runs fn_801AA85C on the matching sub-record of arg1 (+0x68, +0x74, +0x80
-// (count 4), +0x90, +0x9C). If +0x18 is set, calls fn_801AB3CC(*(+0x18), arg1, 0). Returns 0.
-s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
-    for (s32 i = 0; i < 5; i++) {
-        u8* slot = *(u8**)(arg0 + 4 + i * 4);
-        if (slot != NULL) {
-            *(u8*)(slot + 0x1C) = (u8)((*(u32*)(arg0 + 0x1C) >> 3) & 1);
-            switch (i) {
-            case 0: fn_801AA85C(slot, arg1 + 0x68, 3); break;
-            case 1: fn_801AA85C(slot, arg1 + 0x74, 3); break;
-            case 2: fn_801AA85C(slot, arg1 + 0x80, 4); break;
-            case 3: fn_801AA85C(slot, arg1 + 0x90, 3); break;
-            case 4: fn_801AA85C(slot, arg1 + 0x9C, 3); break;
-            default: fn_8018D370("UIAnim : how did you get here ...\n"); break;
-            }
-        }
-    }
-    u8* p = *(u8**)(arg0 + 0x18);
-    if (p != NULL) {
-        fn_801AB3CC(p, arg1, 0);
-    }
-    return 0;
 }
 
 // 0x801EB5B0

@@ -9,7 +9,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef void (*VFnObjS32)(u8*, s32);
 typedef u8* (*VFnObjRetPtr)(u8*);
 typedef void (*TreeCallback)(void*, void*);
 
@@ -47,12 +46,9 @@ BOOL   fn_80147554(s32 button);                                   // 0x80147554
 s32    fn_80156A80(void);                                         // 0x80156A80 (screen width)
 s32    fn_80156A88(void);                                         // 0x80156A88 (screen height)
 void   fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
-u8*    fn_8018C9DC(void* sets, s32 idx);                          // 0x8018C9DC
+
 void   fn_8018D370(const char* fmt, ...);                         // 0x8018D370 (debug log)
-u8*    UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e);  // 0x8019578C
-u8*    UIRenderModule_TopMatrix(u8* obj);                                      // 0x80196B24
-s32    fn_80196E7C(u8* list, u8* font);                           // 0x80196E7C
-s32    UIElement_ApplyBlendMode(void* obj);                                    // 0x8019B7D8
+
 void   fn_801EC080(u8* a, u8* b);                                 // 0x801EC080
 
 extern const char lbl_803816F8[];   // 0x803816F8 (log message)
@@ -78,14 +74,10 @@ extern f32 lbl_805FE578;            // 0x805FE578
 extern f32 lbl_805FE57C;            // 0x805FE57C (-1.0f)
 extern f32 lbl_805FE580;            // 0x805FE580 (500.0f)
 extern f32 lbl_805FE5AC;            // 0x805FE5AC (200.0f)
-extern f32 lbl_805FF958;            // 0x805FF958 (0.0f)
-extern u8  lbl_805F9212;            // 0x805F9212 (copy filter value)
-extern u8  lbl_805FB50C;            // 0x805FB50C (GX shadow flags byte)
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
-extern void* lbl_805FB660;          // 0x805FB660 (font list object)
+
 }
 extern "C++" void* gEventMgr;       // 0x805FB6C8
-extern "C++" void* gScreenSets;     // 0x805FB654
+
 extern "C++" s32   gScreenWidth;    // 0x805F9388
 extern "C++" s32   gScreenHeight;   // 0x805F938C
 
@@ -512,83 +504,6 @@ s32 fn_8018E928(u8* node, TreeCallback cb) {
         fn_8018E928(right, cb);
     }
     cb(*(void**)(node + 0x0), *(void**)(node + 0x4));
-    return 0;
-}
-
-// 0x8019D5E8
-// Text element draw: composes the element's 4x3 matrix (+0xF0) with the render object's current
-// transform into +0x17C when flag 0x10 is set, then draws the string through UIRenderModule_DrawString and
-// stores the returned 0x30-byte record at +0x1B0 (zeros if none). GX FIFO bracketed by BP writes.
-s32 UIText_Draw(u8* arg0) {
-    const char* str;
-    u32 len;
-    s32 extra;
-    u8* rec;
-
-    lbl_805FB50C = (u8)(lbl_805FB50C & ~8);
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE00C000u;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0;
-    UIElement_ApplyBlendMode(arg0);
-    fn_80196E7C((u8*)lbl_805FB660, fn_8018C9DC(gScreenSets, *(s32*)(arg0 + 0x15C)));
-    if (*(s32*)(arg0 + 0x64) & 0x10) {
-        u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
-#define A(r, c) (*(f32*)(a + (r) * 0xC + (c) * 4))
-#define B(r, c) (*(f32*)(arg0 + 0xF0 + (r) * 0xC + (c) * 4))
-#define OUT(r, c) (*(f32*)(arg0 + 0x17C + (r) * 0xC + (c) * 4))
-        if (a != NULL) {
-            // out = B * A (rotation rows), translation row also gets A's translation
-            OUT(0, 0) = A(2, 0) * B(0, 2) + (A(0, 0) * B(0, 0) + A(1, 0) * B(0, 1));
-            OUT(0, 1) = A(2, 1) * B(0, 2) + (A(0, 1) * B(0, 0) + A(1, 1) * B(0, 1));
-            OUT(0, 2) = A(2, 2) * B(0, 2) + (A(0, 2) * B(0, 0) + A(1, 2) * B(0, 1));
-            OUT(1, 0) = A(2, 0) * B(1, 2) + (A(0, 0) * B(1, 0) + A(1, 0) * B(1, 1));
-            OUT(1, 1) = A(2, 1) * B(1, 2) + (A(0, 1) * B(1, 0) + A(1, 1) * B(1, 1));
-            OUT(1, 2) = A(2, 2) * B(1, 2) + (A(0, 2) * B(1, 0) + A(1, 2) * B(1, 1));
-            OUT(2, 0) = A(2, 0) * B(2, 2) + (A(0, 0) * B(2, 0) + A(1, 0) * B(2, 1));
-            OUT(2, 1) = A(2, 1) * B(2, 2) + (A(0, 1) * B(2, 0) + A(1, 1) * B(2, 1));
-            OUT(2, 2) = A(2, 2) * B(2, 2) + (A(0, 2) * B(2, 0) + A(1, 2) * B(2, 1));
-            OUT(3, 0) = A(3, 0) + (A(2, 0) * B(3, 2) + (A(0, 0) * B(3, 0) + A(1, 0) * B(3, 1)));
-            OUT(3, 1) = A(3, 1) + (A(2, 1) * B(3, 2) + (A(0, 1) * B(3, 0) + A(1, 1) * B(3, 1)));
-            OUT(3, 2) = A(3, 2) + (A(2, 2) * B(3, 2) + (A(0, 2) * B(3, 0) + A(1, 2) * B(3, 1)));
-        } else {
-            s32 i;
-            for (i = 0; i < 12; i++) {
-                *(f32*)(arg0 + 0x17C + i * 4) = *(f32*)(arg0 + 0xF0 + i * 4);
-            }
-        }
-#undef A
-#undef B
-#undef OUT
-        *(f32*)(arg0 + 0x5C) = *(f32*)(arg0 + 0x1A8);
-        (*(VFnObjS32*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
-    }
-    str = *(const char**)(arg0 + 0x170);
-    len = *(u32*)(arg0 + 0x150);
-    extra = *(s32*)(arg0 + 0x178);
-    if (*(u32*)(arg0 + 0x1EC) > 1U) {
-        const char* alt = *(const char**)(arg0 + 0x1E0);
-        if (alt != NULL) {
-            str = alt;
-            len = (u32)strlen(alt);
-            extra = *(s32*)(arg0 + 0x1E4);
-        }
-    }
-    rec = UIRenderModule_DrawString(lbl_805FB658, str, (const f32*)(arg0 + 0x17C), 100000, extra, len,
-                      *(s32*)(arg0 + 0x154), *(s32*)(arg0 + 0x158), 0);
-    if (rec != NULL) {
-        memcpy(arg0 + 0x1B0, rec, 0x30);
-    } else {
-        s32 i;
-        for (i = 0; i < 12; i++) {
-            *(f32*)(arg0 + 0x1B0 + i * 4) = lbl_805FF958;
-        }
-    }
-    lbl_805FB50C |= 8;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE00C000u;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
     return 0;
 }
 
