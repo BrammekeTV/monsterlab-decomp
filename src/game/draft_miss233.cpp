@@ -18,9 +18,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
 s32   RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
 
 void  EntitySyncTransform(void* entity, int a);                    // 0x801B4F4C
-void  RobotEvolution_SetRoundState(u8*, s32);                                       // 0x8009133C
-void  RobotEvolution_EndGame(u8* p, s32 unused);                              // 0x800917FC
-void  RobotEvolutionRobot_HideCountdown(u8* p);                                          // 0x800928F4
+
 void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 
 void* fn_801D40E0(s32 n);                                          // 0x801D40E0
@@ -33,7 +31,7 @@ extern f32 lbl_80346AB8[];         // 0x80346AB8
 extern f32 lbl_80346AC8[];         // 0x80346AC8
 extern f32 lbl_80346AD8[];         // 0x80346AD8
 extern f32 lbl_80346AE8[];         // 0x80346AE8
-extern s32 lbl_803471F0[];         // 0x803471F0
+
 extern u8  lbl_803C4298[];         // 0x803C4298
 extern f32 lbl_805FB168;           // 0x805FB168
 extern void* lbl_805FBBAC;         // 0x805FBBAC (voice SFX handle)
@@ -178,136 +176,6 @@ void fn_800A68F8(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     }
     idx = RaySceneTest(NULL);
     lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
-}
-
-// Returns 1 when each of the three slot states (+0xB0/+0xF8/+0x140, stride 0x48) is "2" exactly
-// when it is not the selected index (+0x324 is the selected slot).
-static s32 SlotStatesMatchSelection(u8* p) {
-    static const s32 kOff[3] = {0xB0, 0xF8, 0x140};
-    for (s32 i = 0; i < 3; i++) {
-        s32 st = *(s32*)(p + kOff[i]);
-        if (st != 2 && *(s32*)(p + 0x324) != i) return 0;
-        if (st == 2 && *(s32*)(p + 0x324) == i) return 0;
-    }
-    return 1;
-}
-
-// 0x80090D24
-// Per-frame state machine (state at +0x7FC) for the three-slot pick sequence: 0 waits for all
-// slots idle, 1 waits for all ready, 2 counts down the timers and detects the chosen slot,
-// 3 waits for the pick animation to finish, 4 counts rounds. Transitions via RobotEvolution_SetRoundState.
-void RobotEvolution_UpdateRound(u8* arg0, f32 farg0) {
-    switch (*(s32*)(arg0 + 0x7FC)) {
-    case 0: {
-        s32 ok = 1;
-        if (*(s32*)(arg0 + 0xB0) != 0) ok = 0;
-        if (*(s32*)(arg0 + 0x1FC) != 1) ok = 0;
-        if (*(s32*)(arg0 + 0xF8) != 0) ok = 0;
-        if (*(s32*)(arg0 + 0x210) != 1) ok = 0;
-        if (*(s32*)(arg0 + 0x140) != 0) ok = 0;
-        if (*(s32*)(arg0 + 0x224) != 1) ok = 0;
-        if (ok != 0) RobotEvolution_SetRoundState(arg0, 1);
-        break;
-    }
-    case 1: {
-        s32 ok = 1;
-        if (*(s32*)(arg0 + 0xB0) != 1) ok = 0;
-        if (*(s32*)(arg0 + 0xF8) != 1) ok = 0;
-        if (*(s32*)(arg0 + 0x140) != 1) ok = 0;
-        if (ok != 0) RobotEvolution_SetRoundState(arg0, 2);
-        break;
-    }
-    case 2: {
-        *(f32*)(arg0 + 0x7EC) = *(f32*)(arg0 + 0x7EC) - farg0;
-        *(f32*)(arg0 + 0x7F0) = *(f32*)(arg0 + 0x7F0) - farg0;
-        s32 expired;
-        if (lbl_803471F0[RaySceneTest(arg0)] == 0) {
-            expired = (*(f32*)(arg0 + 0x7EC) <= 0.0f) || (*(f32*)(arg0 + 0x7E8) <= 0.0f);
-        } else {
-            expired = *(f32*)(arg0 + 0x7EC) <= 0.0f;
-        }
-        if (expired != 0) {
-            if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
-                if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
-            }
-            PlaySound(0xF48CB226u, 0, 0, 0, 0, 0);
-            *(u8*)(arg0 + 0x7E4) = 0;
-            s32 none;
-            if (*(s32*)(arg0 + 0x188) == 1) none = 0;
-            else if (*(s32*)(arg0 + 0x1B0) == 1) none = 0;
-            else if (*(s32*)(arg0 + 0x1D8) == 1) none = 0;
-            else none = 1;
-            if ((u32)none == 1u) {
-                *(u8*)(arg0 + 0x808) = 0;
-                RobotEvolution_SetRoundState(arg0, 4);
-            } else {
-                RobotEvolution_SetRoundState(arg0, 3);
-            }
-            break;
-        }
-        if (*(f32*)(arg0 + 0x7F0) <= 0.0f) {
-            u8* slot = arg0 + 0xA8;
-            for (s32 i = 0; i < 3; i++, slot += 0x48) {
-                RobotEvolutionRobot_HideCountdown(slot);
-            }
-        }
-        *(f32*)(arg0 + 0x804) = *(f32*)(arg0 + 0x804) + *(f32*)(arg0 + 0x800) * farg0;
-        s32 found = 1;
-        u8* a = arg0;
-        u8* b = arg0;
-        for (s32 i = 0; i < 3; i++, a += 0x48, b += 0x28) {
-            s32 st = *(s32*)(a + 0xB0);
-            s32 cur = *(s32*)(b + 0x188);
-            s32 pending = (cur == 1 || cur == 2);
-            if (st != 2 && pending == 0 && *(s32*)(arg0 + 0x324) != i) {
-                found = 0;
-                continue;
-            }
-            if (st == 2 || pending == 1) {
-                if (*(s32*)(arg0 + 0x324) == i) {
-                    found = 1;
-                    break;
-                }
-            }
-        }
-        if (found != 0) {
-            *(u8*)(arg0 + 0x7E4) = 0;
-            *(u8*)(arg0 + 0x808) = (u8)SlotStatesMatchSelection(arg0);
-            RobotEvolution_SetRoundState(arg0, 3);
-        }
-        break;
-    }
-    case 3: {
-        s32 none;
-        if (*(s32*)(arg0 + 0x188) == 1) none = 0;
-        else if (*(s32*)(arg0 + 0x1B0) == 1) none = 0;
-        else if (*(s32*)(arg0 + 0x1D8) == 1) none = 0;
-        else none = 1;
-        if ((u32)none == 1u) {
-            *(u8*)(arg0 + 0x808) = (u8)SlotStatesMatchSelection(arg0);
-            RobotEvolution_SetRoundState(arg0, 4);
-        }
-        break;
-    }
-    case 4: {
-        s32 ok = 1;
-        if (*(s32*)(arg0 + 0xB0) == 3) ok = 0;
-        if (*(s32*)(arg0 + 0xF8) == 3) ok = 0;
-        if (*(s32*)(arg0 + 0x140) == 3) ok = 0;
-        if (ok != 0) {
-            s32 rounds = *(s32*)(arg0 + 0x354) + 1;
-            *(s32*)(arg0 + 0x354) = rounds;
-            if (rounds > *(s32*)(arg0 + 0x2A8) || *(f32*)(arg0 + 0x7E8) <= 0.0f) {
-                RobotEvolution_EndGame(arg0, *(f32*)(arg0 + 0x7E8) <= 0.0f);
-            } else {
-                RobotEvolution_SetRoundState(arg0, 0);
-            }
-        }
-        break;
-    }
-    }
 }
 
 }  // extern "C"

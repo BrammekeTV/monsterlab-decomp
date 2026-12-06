@@ -12,7 +12,7 @@ extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
 
 extern "C" {
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-u32 RandomU32(void);                                                    // 0x80143460
+
 s32 RaySceneTest(void* ray);                                            // 0x80070458
 void UISetProgress(void* obj, f32 t);
 void UISetText(void* el, const char* text, s32 a);                      // 0x8019EFC8
@@ -20,7 +20,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);                        // 0x801
 Locator* WorldFindLocator(void* world, u32 hash);                       // 0x8012AA50
 void Prop_Update(u8* p, f32 delta);                                     // 0x8006AADC
 void ExperimentBase_Reset(u8* p);                                                // 0x80070460
-void ExperimentBase_UpdateHints(u8* p, f32 dt);                                        // 0x800704AC
+
 void* fn_80070F4C(void);                                                // 0x80070F4C
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                  // 0x800712BC
 void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                         // 0x800715B8
@@ -35,14 +35,13 @@ f32 fn_800B71A8(u8* p);                                                 // 0x800
 f32 fn_800B7380(u8* p);                                                 // 0x800B7380
 f32 fn_800B7388(u8* p);                                                 // 0x800B7388
 void fn_801458B0(f32* quat, f32* a, f32* b);                            // 0x801458B0
-void fn_8018BF60(u8** arg0, f32 farg0);                                 // 0x8018BF60
+
 u8* fn_801B3308(void);                                                  // 0x801B3308
 void PtrListAddUnique(u8* p, u8* q);                                         // 0x801B3310
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 color);     // 0x801C4B90
 void fn_801C5CC0(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
 void* fn_801D40E0(s32 n);                                               // 0x801D40E0
-s32 fn_801EC880(u8* p, u32 hash);                                       // 0x801EC880
-void fn_801ECD1C(u8* p, s32 idx, s32 immediate);                        // 0x801ECD1C
+
 void fn_801F8628(u8* obj, s8* src, s32 n);                              // 0x801F8628
 void fn_801F8F34(u8* p, f32 v);                                         // 0x801F8F34
 void fn_801F8FA0(u8* p, f32 v);                                         // 0x801F8FA0
@@ -60,7 +59,6 @@ extern void* lbl_805FBBAC;              // 0x805FBBAC (voice SFX handle)
 
 typedef f32 (*FnF32Obj)(u8*);
 typedef void (*FnVoidObj)(u8*);
-typedef u8** (*FnPtrObj)(u8**);
 
 static const u32 kHashTube1A = 0x0C46F507u;        // "grow_juice_tube1A"
 static const u32 kHashTube2A = 0x276BA6C4u;        // "grow_juice_tube2A"
@@ -103,66 +101,6 @@ static void SendEventGuarded(u8* obj, u32 event) {
 }
 
 extern "C" {
-
-// 0x8008FB64
-// Timer-driven cue: when the timer passes 0 restarts the three emitters with shuffled values,
-// and at the 0/1/2 thresholds fires the next queued event at an emitter slot.
-void RobotEvolution_UpdateHints(u8* arg0, f32 farg0) {
-    f32 sp[3];
-    f32 f31 = *(f32*)(arg0 + 0x6C);
-    f32 f2 = *(f32*)(arg0 + 0x8C) + farg0;
-    f32 f30 = f31 + farg0;
-    *(f32*)(arg0 + 0x8C) = f2;
-    if (f2 <= 1.0f) return;
-    ExperimentBase_UpdateHints(arg0, farg0);
-    if (f31 == 0.0f) {
-        sp[0] = 0.5f + (0.0f + (0.25f * (2.3283064e-10f * (f32)RandomU32())));
-        sp[1] = 0.5f + (0.375f + (0.25f * (2.3283064e-10f * (f32)RandomU32())));
-        sp[2] = 0.5f + (0.75f + (0.25f * (2.3283064e-10f * (f32)RandomU32())));
-        for (s32 n = 0; n < 5; n++) {
-            u32 a = RandomU32() % 3;
-            u32 b = RandomU32() % 3;
-            if ((s32)a != (s32)b) {
-                f32 t = sp[a];
-                sp[a] = sp[b];
-                sp[b] = t;
-            }
-        }
-        u8* slot = arg0;
-        for (s32 i = 0; i < 3; i++) {
-            u8* obj = *(u8**)(slot + 0xAC);
-            u8** r = (*(FnPtrObj*)(*(u8**)obj + 0x10))((u8**)obj);
-            if (r != NULL) fn_8018BF60(r, sp[i]);
-            slot += 0x48;
-        }
-    }
-    if (f31 <= 0.0f && f30 >= 0.0f) {
-        s32 idx = *(s32*)(arg0 + 0x814);
-        if (idx < 3) {
-            EventSend(gEventMgr, *(void**)(arg0 + idx * 0x28 + 0x184), NULL, 0xD7A63AA2u, 0, 0, 1, 0);
-            *(s32*)(arg0 + 0x814) = *(s32*)(arg0 + 0x814) + 1;
-        }
-    }
-    if (f31 <= 1.0f && f30 >= 1.0f) {
-        s32 idx = *(s32*)(arg0 + 0x814);
-        if (idx < 3) {
-            EventSend(gEventMgr, *(void**)(arg0 + idx * 0x28 + 0x184), NULL, 0xD7A63AA2u, 0, 0, 1, 0);
-            *(s32*)(arg0 + 0x814) = *(s32*)(arg0 + 0x814) + 1;
-        }
-    }
-    if (f31 <= 2.0f && f30 >= 2.0f) {
-        s32 idx = *(s32*)(arg0 + 0x814);
-        if (idx < 3) {
-            EventSend(gEventMgr, *(void**)(arg0 + idx * 0x28 + 0x184), NULL, 0xD7A63AA2u, 0, 0, 1, 0);
-            *(s32*)(arg0 + 0x814) = *(s32*)(arg0 + 0x814) + 1;
-        }
-    }
-    u8* r4 = *(u8**)(arg0 + 0xA4);
-    if (*(u32*)(*(u8**)(r4 + 0xA0) + 0xF0) & 0x10) {
-        u8* tbl = r4 + 0x94;
-        fn_801ECD1C(tbl, fn_801EC880(tbl, 0xF3C07FC1u), 0);
-    }
-}
 
 // 0x800A7E20
 // Sets up the two locator-defined axes (start/end points, direction quaternions, lengths) and

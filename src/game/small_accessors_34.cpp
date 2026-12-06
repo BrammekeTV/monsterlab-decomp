@@ -15,7 +15,6 @@ extern "C" void PlayExperimentSound(void*, u32, s32);
 extern "C" void StopExperimentSound(void*, u32);
 extern "C" void app_PlayMusic(u32, f32);
 
-extern f32 lbl_805FDAA0;
 extern f32 lbl_805FDB64;
 extern f32 lbl_805FDC58;
 extern f32 lbl_805FDE50;
@@ -23,11 +22,6 @@ extern f32 lbl_805FDF1C;
 extern f32 lbl_805FE238;
 extern f32 lbl_805FE598;
 extern void* gEventMgr;
-
-// 0x8008F908
-extern "C" void RobotEvolution_StartMusic(void) {
-    app_PlayMusic(0x74B93DC2, lbl_805FDAA0);
-}
 
 // 0x80094FA8
 extern "C" void ReactorLeak_StartMusic(void) {

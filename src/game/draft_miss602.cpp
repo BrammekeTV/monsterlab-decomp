@@ -21,22 +21,16 @@ void    ScopedLockCtor(ScopedLock* l);                                          
 void    ScopedLockDtor(ScopedLock* l, s32 flags);                                        // 0x801F53B0
 void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 s32     RaySceneTest(void* ray);                                                         // 0x80070458
-void    UISetNumber(void* el, s32 n);                                                    // 0x8019F2A8
-void    UISetText(void* el, const char* text, s32 a);                                    // 0x8019EFC8
-void    UISetProgress(void* obj, f32 t);                                                 // 0x801A3FA0
-void*   UIWidgetFindChild(void* widget, u32 hash);                                      // 0x80199AEC
-void    UIElement_PlayUIAnim(u32 element, u32 anim);                                     // 0x801903CC
+
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                          // 0x80209E70
 u32     RandomU32(void);                                                                 // 0x80143460
 void    MemFreeSmall(void* p);                                                           // 0x801D4340
 void    operator_delete(void* p);                                                        // 0x801D426C
 u8*     GameEntity_Delete(u8* p, s32 del);                                                     // 0x80062CE0
 void    ExperimentBase_Reset(u8* p);                                                              // 0x80070460
-void*   fn_80070F4C(void);                                                               // 0x80070F4C
-void    fn_80070FAC(u8* p, f32 v);                                                       // 0x80070FAC
+
 void    ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                                // 0x800712BC
-s32     UISlider_SetMinValueImpl(u8* a3, f32 f1);                                                     // 0x801A403C
-s32     UISlider_SetMaxValueImpl(u8* a3, f32 f1);                                                     // 0x801A4050
+
 void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
 void*   fn_80209814(void* v);                                                            // 0x80209814
 void*   AstralRift_FindFollowCamera(u8* p);                                                              // 0x8009A47C
@@ -57,13 +51,10 @@ extern u8  lbl_803C4298[];   // 0x803C4298
 extern u8  lbl_8040E5F0[];   // 0x8040E5F0 (frame effects object)
 extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
 extern u8  lbl_8035E378[];   // 0x8035E378 (vtable)
-extern const char lbl_805F8A28[];  // 0x805F8A28 (text)
 
 extern f32 lbl_80346208[];   // 0x80346208
 extern f32 lbl_80346218[];   // 0x80346218
-extern f32 lbl_80347200[];   // 0x80347200
-extern f32 lbl_805FDA90;     // 0x805FDA90
-extern f32 lbl_805FDAA8;     // 0x805FDAA8
+
 extern f32 lbl_805FDB28;     // 0x805FDB28
 extern f32 lbl_805FDB68;     // 0x805FDB68
 extern f32 lbl_805FDC50;     // 0x805FDC50
@@ -146,29 +137,6 @@ static void BroadcastSlotEvents(u8* self, u32 event) {
         ScopedLockDtor(&lk3, -1);
         EventSend(gEventMgr, b, NULL, event, 0, 0, 1, 0);
     }
-}
-
-// 0x8008F660
-// Resets the HUD widgets and plays the four UI animations; the bar progress comes from two ray lookups.
-void RobotEvolution_ResetHud(u8* arg0) {
-    ExperimentHudSetCountdown(arg0, (s32)*(f32*)(arg0 + 0x7E8), 0);
-    fn_80070FAC(arg0, lbl_805FDAA8);
-    u8* w = (u8*)fn_80070F4C();
-    if (w != NULL) {
-        UISetNumber(UIWidgetFindChild(w, 0x57EFBC28U), 0);
-        UISetText(UIWidgetFindChild(w, 0xCEE6ED92U), lbl_805F8A28, 1);
-        UISetNumber(UIWidgetFindChild(w, 0xB9E1DD04U), 0);
-        u8* bar = (u8*)UIWidgetFindChild(w, 0x5A8F51E9U);
-        s32 r1 = RaySceneTest((void*)(uintptr_t)UISlider_SetMinValueImpl(bar, lbl_805FDA90));
-        f32 f1v = (r1 <= 3 && r1 >= 0) ? lbl_80347200[r1] : lbl_80347200[0];
-        s32 r2 = RaySceneTest((void*)(uintptr_t)UISlider_SetMaxValueImpl(bar, f1v));
-        f32 f2v = (r2 <= 3 && r2 >= 0) ? lbl_80347200[r2] : lbl_80347200[0];
-        UISetProgress(bar, f2v);
-    }
-    UIElement_PlayUIAnim(0x7DBA57FFU, 0x3D242667U);
-    UIElement_PlayUIAnim(0x90252014U, 0x3D242667U);
-    UIElement_PlayUIAnim(0xA1CD3A89U, 0x3D242667U);
-    UIElement_PlayUIAnim(0x07BA313DU, 0x3D242667U);
 }
 
 // 0x8008FEAC

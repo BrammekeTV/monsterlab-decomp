@@ -12,65 +12,26 @@ extern "C" {
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
-typedef u8*  (*VGetPtrFn)(void* obj);                 // vtable +0x10
 typedef void (*VCallIntFn)(void* obj, s32 a);         // vtable +0x14 / +0x18
 typedef s32  (*VGetIntFn)(void* obj);                 // vtable +0x34 / +0xBC
-typedef f32  (*VGetScoreFn)(void* obj);               // vtable +0x64
 
 extern "C" {
 
 void* MemAllocSmall(u32 size);                                                  // 0x801D41CC
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                  // 0x80209E70
+
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);               // 0x80145EE8
 
-u32   RandomU32(void);                                                          // 0x80143460
-s32   RaySceneTest(void* ray);                                                  // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                                            // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                                 // 0x801F53B0
 
-void  TextureRelease(void* tex);                                                // 0x80184028
-
-void  fn_80070FAC(u8* p, f32 v);                                                // 0x80070FAC
-void  fn_800712B4(void);                                                        // 0x800712B4
-void  fn_800712B8(void);                                                        // 0x800712B8
-void  RobotEvolution_StartRound(u8* p);                                                       // 0x80091950
-void  RobotEvolutionDoor_Register(u8* slot, s32 lane, u8* obj);                                 // 0x80091E28
-void  fn_80091EE8(u8* p);                                                       // 0x80091EE8
-void  RobotEvolutionDoor_StartTimer(u8* p, f32 v);                                                // 0x80091F18
-void  RobotEvolutionRobot_Register(u8* slot, s32 lane, u8* obj, u32 hash, s32 a, s32 b, s32 c);  // 0x8009231C
-void  fn_800925A4(u8* p);                                                       // 0x800925A4
-void  RobotEvolutionRobot_StartTimer(u8* p, f32 v);                                                // 0x800925B0
-void  RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects);                                    // 0x80092A30
-void  RobotEvolutionRobotsAssignScores(void);                                                        // 0x80092D10
-void  RobotEvolutionSmasher_Register(u8* slot, s32 lane, u8* obj, s32 a, s32 b);                   // 0x800939EC
-void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                                               // 0x80093C20
-
 void AstralAvatar_SetParams(u8* p, u8* arg1);                                    // 0x8009C414
 
-void* fn_801D40E0(s32 n);                                                       // 0x801D40E0
-
-void* fn_80209814(void* v);                                                     // 0x80209814
-
-BOOL  fn_80217094(u8* lab, s32 level);                                          // 0x80217094
-BOOL  fn_80217134(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
-
 extern u8  gWorldState[];          // 0x803E6D00
-
-extern f32 lbl_80347200[4];        // 0x80347200
-extern f32 lbl_80347210[4];        // 0x80347210
-extern s32 lbl_803471C0[];         // 0x803471C0 (score table indexed by RaySceneTest)
 
 }
 
 extern "C++" s32   gZoneResourceSize;      // 0x805FB94C
-extern "C++" void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
 
-static const u32 kHashLightBeam     = 0x041ED221u;  // "light_beamA"
-static const u32 kHashRobotCurtains = 0xEFA3FBB0u;  // "robot_evolution_curtinsA"
-static const u32 kHashRobotGears    = 0xCFFA4661u;  // "robot_evolution_gearsA"
-static const u32 kHashRobotKid      = 0x0C898A89u;  // "robotkidA"
-static const u32 kHashEvolutionDoor = 0xB4CA5278u;  // "robot_evolution_door1A"
-static const u32 kHashSmasher       = 0x5DB90DD2u;  // "robot_evolution_smasherA"
 static const u32 kHashAstralAvatar  = 0x64073331u;  // "astral_avatar"
 static const u32 kHashAstralPickup  = 0xEAE9C331u;  // "astral_pickupA"
 static const u32 kHashAstralCurved  = 0x05B0C2D7u;  // "astral_curvedA"
@@ -123,178 +84,6 @@ static inline u32 ObjTypeHash(u8* obj) {
 }
 
 extern "C" {
-
-// 0x8008F1F8
-// Registers the robot-evolution lab objects of the zone: every flagged object is classified by
-// its type hash and bound to the matching lane slot (left / middle / right by its x sign).
-void RobotEvolution_FindZoneObjects(u8* arg0) {
-    s32 total = ZoneEntryCount();
-    for (s32 i = 0; i < total; i++) {
-        u8* obj;
-        u8* rec;
-        ZoneEntry(i, &obj, &rec);
-        if (!(*(u32*)(rec + 0x1C) & 0x40) || obj == NULL) continue;
-        u32 type = ObjTypeHash(obj);
-        if (type == kHashLightBeam) {
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            ScopedLock sl;
-            ScopedLockCtor(&sl);
-            (*(VCallIntFn*)(*(u8**)obj + 0x18))(obj, 1);
-            ScopedLockDtor(&sl, -1);
-            f32 s = **(f32**)(obj + 4);
-            if (s >= 1.0f)       *(u8**)(arg0 + 0x98) = obj;
-            else if (s <= -1.0f) *(u8**)(arg0 + 0xA0) = obj;
-            else                 *(u8**)(arg0 + 0x9C) = obj;
-        } else if (type == kHashRobotCurtains) {
-            *(u8**)(arg0 + 0xA4) = obj;
-            *(u32*)(obj + 0x15C) |= 0x400000;
-        } else if (type == kHashRobotGears) {
-            *(u8**)(arg0 + 0x90) = obj;
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            u8* g = *(u8**)(arg0 + 0x90);
-            u8* r = (*(VGetPtrFn*)(*(u8**)g + 0x10))(g);
-            if (r != NULL) *(f32*)(arg0 + 0x94) = *(f32*)(r + 0xB0);
-        } else if (type == kHashRobotKid) {
-            *(u32*)(obj + 0x15C) |= 0x600000;
-            f32 s = **(f32**)(obj + 4);
-            if (s >= 1.0f) {
-                RobotEvolutionRobot_Register(arg0 + 0xA8, 0, obj, 0x90252014u, *(s32*)(arg0 + 0x290), *(s32*)(arg0 + 0x29C), *(s32*)(arg0 + 0x284));
-            } else if (s <= -1.0f) {
-                RobotEvolutionRobot_Register(arg0 + 0x138, 2, obj, 0x07BA313Du, *(s32*)(arg0 + 0x298), *(s32*)(arg0 + 0x2A4), *(s32*)(arg0 + 0x28C));
-            } else {
-                RobotEvolutionRobot_Register(arg0 + 0xF0, 1, obj, 0xA1CD3A89u, *(s32*)(arg0 + 0x294), *(s32*)(arg0 + 0x2A0), *(s32*)(arg0 + 0x288));
-            }
-        } else if (type == kHashEvolutionDoor) {
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            f32 s = **(f32**)(obj + 4);
-            if (s >= 1.0f)       RobotEvolutionDoor_Register(arg0 + 0x1F8, 0, obj);
-            else if (s <= -1.0f) RobotEvolutionDoor_Register(arg0 + 0x220, 2, obj);
-            else                 RobotEvolutionDoor_Register(arg0 + 0x20C, 1, obj);
-        } else if (type == kHashSmasher) {
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            f32 s = **(f32**)(obj + 4);
-            if (s >= 1.0f) {
-                RobotEvolutionSmasher_Register(arg0 + 0x180, 0, obj, *(s32*)(arg0 + 0x290), *(s32*)(arg0 + 0x284));
-            } else if (s <= -1.0f) {
-                RobotEvolutionSmasher_Register(arg0 + 0x1D0, 2, obj, *(s32*)(arg0 + 0x298), *(s32*)(arg0 + 0x28C));
-            } else {
-                RobotEvolutionSmasher_Register(arg0 + 0x1A8, 1, obj, *(s32*)(arg0 + 0x294), *(s32*)(arg0 + 0x288));
-            }
-        } else {
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            ScopedLock sl;
-            ScopedLockCtor(&sl);
-            (*(VCallIntFn*)(*(u8**)obj + 0x18))(obj, 1);
-            ScopedLockDtor(&sl, -1);
-        }
-    }
-    for (s32 i = 0; i < 5; i++) {
-        f32 a, b, c, d;
-        fn_80217134(arg0 + 0x2A8, i, &a, &b, &c, &d);
-        *(f32*)(arg0 + i * 0x10 + 0x234) = 0.1f;
-        *(f32*)(arg0 + i * 0x10 + 0x238) = 0.1f;
-        *(f32*)(arg0 + i * 0x10 + 0x23C) = 0.1f;
-        *(f32*)(arg0 + i * 0x10 + 0x240) = 0.0f;
-    }
-}
-
-// 0x8009133C
-// Lab state change (state 0 reset, 1 start round with shuffled slot scores, 2 win, 3 plain,
-// 4 end: hide the selected slot, release the texture, score and refresh the slots).
-void RobotEvolution_SetRoundState(u8* p, s32 state) {
-    if (state == 0) {
-        *(s32*)(p + 0x7FC) = state;
-        for (s32 i = 0; i < 3; i++) {
-            fn_800925A4(p + 0xA8 + i * 0x48);
-            fn_80091EE8(p + 0x1F8 + i * 0x14);
-        }
-    } else if (state == 1) {
-        s32 r = RaySceneTest(NULL);
-        *(f32*)(p + 0x7EC) = lbl_80347200[(r >= 0 && r <= 3) ? r : 0];
-        if (fn_80217094(p + 0x2A8, *(s32*)(p + 0x354))) {
-            r = RaySceneTest(NULL);
-            *(f32*)(p + 0x7F0) = lbl_80347210[(r >= 0 && r <= 3) ? r : 0];
-        } else {
-            *(f32*)(p + 0x7F0) = 1.0f + *(f32*)(p + 0x7EC);
-        }
-        if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
-            if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
-        }
-        PlaySound(0xD05A9099u, 0, 0, 0, 0, 0);
-        RobotEvolution_StartRound(p);
-        *(s32*)(p + 0x7FC) = state;
-        f32 v[3];
-        v[0] = 0.5f + (0.0f + (0.0625f * (2.3283064e-10f * (f32)RandomU32())));
-        v[1] = 0.5f + (0.09375f + (0.0625f * (2.3283064e-10f * (f32)RandomU32())));
-        v[2] = 0.5f + (0.1875f + (0.0625f * (2.3283064e-10f * (f32)RandomU32())));
-        for (s32 k = 0; k < 5; k++) {
-            u32 a = RandomU32() % 3;
-            u32 b = RandomU32() % 3;
-            if (a != b) {
-                f32 t = v[a];
-                v[a] = v[b];
-                v[b] = t;
-            }
-        }
-        for (s32 i = 0; i < 3; i++) {
-            RobotEvolutionRobot_StartTimer(p + 0xA8 + i * 0x48, v[i]);
-            RobotEvolutionDoor_StartTimer(p + 0x1F8 + i * 0x14, v[i]);
-        }
-    } else if (state == 2) {
-        *(s32*)(p + 0x7FC) = state;
-        *(u8*)(p + 0x7E4) = 1;
-        if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
-            if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
-        }
-        PlaySound(0x876455A2u, 0, 0, 0, 0, 0);
-        if (*(u8**)(p + 0x358) != NULL) UIElement_PlayUIAnim(0x7DBA57FFu, 0x15726E29u);
-    } else if (state == 3) {
-        *(s32*)(p + 0x7FC) = state;
-    } else if (state == 4) {
-        s32 sel = *(s32*)(p + 0x7E0);
-        if (sel != -1) {
-            RobotEvolutionSmasher_SetHighlight(p + sel * 0x28 + 0x180, 0);
-            u8* obj = *(u8**)(p + *(s32*)(p + 0x7E0) * 4 + 0x98);
-            ScopedLock sl;
-            ScopedLockCtor(&sl);
-            (*(VCallIntFn*)(*(u8**)obj + 0x18))(obj, 1);
-            ScopedLockDtor(&sl, -1);
-        }
-        u8* tex = *(u8**)(p + 0x358);
-        *(s32*)(p + 0x7E0) = -1;
-        if (tex != NULL) {
-            UIElement_PlayUIAnim(0x7DBA57FFu, 0xB729E3E6u);
-            tex = *(u8**)(p + 0x358);
-            s32 rc = *(s32*)(tex + 0x24) - 1;
-            *(s32*)(tex + 0x24) = rc;
-            if (rc == 0) TextureRelease(tex);
-            *(u8**)(p + 0x358) = NULL;
-        }
-        u8 won = *(u8*)(p + 0x808);
-        *(s32*)(p + 0x7FC) = state;
-        if (won == 0) {
-            fn_800712B4();
-            for (s32 i = 0; i < 3; i++) {
-                if (*(s32*)(p + i * 0x48 + 0xB0) != 2) {
-                    s32 pts = lbl_803471C0[RaySceneTest(NULL)];
-                    *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
-                    fn_80070FAC(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
-                }
-            }
-        } else {
-            fn_800712B8();
-            *(s32*)(p + 0x7F8) = *(s32*)(p + 0x7F8) + 1;
-        }
-        RobotEvolutionRobotsAssignScores();
-        RobotEvolutionRobot_ShowAnswer(p + 0xA8, *(u8*)(p + 0x808));
-        RobotEvolutionRobot_ShowAnswer(p + 0xF0, *(u8*)(p + 0x808));
-        RobotEvolutionRobot_ShowAnswer(p + 0x138, *(u8*)(p + 0x808));
-    }
-}
 
 // 0x80099D08
 // Astral zone setup: counts the pickup objects, allocates the pickup list, then binds the avatar

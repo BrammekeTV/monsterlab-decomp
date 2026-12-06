@@ -8,22 +8,12 @@ extern "C++" s32 gZoneResourceSize;          // 0x805FB94C
 
 extern "C" {
 
-void  RobotEvolution_Clear(u8* p);                                                       // 0x8008F7D4
-u8*   fn_801F94EC(u8* p, s32 del);                                              // 0x801F94EC
-u8*   fn_80216B94(u8* p, s32 del);                                              // 0x80216B94
-u8*   RobotEvolutionDoor_Delete(u8* p, s32 del);                                              // 0x80091D28
-u8*   RobotEvolutionSmasher_Delete(u8* p, s32 del);                                              // 0x800938E0
-u8*   RobotEvolutionRobot_Delete(u8* p, s32 del);                                              // 0x8009215C
-void  ExperimentBase_Delete(u8* p, s32 a);                                                // 0x8006FAF4
-void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
-void  operator_delete(void* p);                                                 // 0x801D426C
 BOOL  ZoneIsLoaded(void* world, s32 zone);                                      // 0x8012F408
 
 void  fn_800C0660(u8* p, f32* pos);                                             // 0x800C0660
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
 
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: world block pointer)
-extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
 
 extern f32 lbl_80384460[4];                  // 0x80384460 (vec4 constant)
 
@@ -33,23 +23,6 @@ extern f32 lbl_805FE238;                     // 0x805FE238
 }
 
 extern "C" {
-
-// 0x8008EF14
-// Destructor for the big object: releases sub-objects and arrays, then frees if del > 0.
-u8* RobotEvolution_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
-        RobotEvolution_Clear(arg0);
-        fn_801F94EC(arg0 + 0x35C, -1);
-        fn_80216B94(arg0 + 0x2A8, -1);
-        __destroy_arr(arg0 + 0x1F8, (void (*)(void*, s32))RobotEvolutionDoor_Delete, 0x14, 3);
-        __destroy_arr(arg0 + 0x180, (void (*)(void*, s32))RobotEvolutionSmasher_Delete, 0x28, 3);
-        __destroy_arr(arg0 + 0xA8, (void (*)(void*, s32))RobotEvolutionRobot_Delete, 0x48, 3);
-        ExperimentBase_Delete(arg0, 0);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
-}
 
 // 0x800CF71C
 // Scans the loaded zones for the first resource entry whose type word is 0x12; returns it or NULL.
