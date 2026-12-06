@@ -4,8 +4,8 @@
 extern "C" {
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
-void  fn_8009A354(u8* p);                                       // 0x8009A354
-u8*   fn_8009B2AC(u8* p, s32 del);                              // 0x8009B2AC
+void  AstralRift_Clear(u8* p);                                       // 0x8009A354
+u8*   AstralObstacleList_Delete(u8* p, s32 del);                              // 0x8009B2AC
 u8* fn_8009BE68(u8* arg0, s32 arg1);                              // 0x8009BE68
 void  fn_800A8810(u8* p);                                       // 0x800A8810
 void  fn_800BA2E8(u8* p);                                       // 0x800BA2E8
@@ -40,11 +40,11 @@ extern "C" {
 
 // 0x80099C84
 // Deleting destructor: sets vtable, tears down sub-objects at +0x180 and +0x9C, then frees if del > 0.
-u8* fn_80099C84(u8* arg0, s32 arg1) {
+u8* AstralRift_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035C890;
-        fn_8009A354(arg0);
-        fn_8009B2AC(arg0 + 0x180, -1);
+        AstralRift_Clear(arg0);
+        AstralObstacleList_Delete(arg0 + 0x180, -1);
         fn_8009BE68(arg0 + 0x9C, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {

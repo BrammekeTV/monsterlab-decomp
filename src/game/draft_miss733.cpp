@@ -19,7 +19,7 @@ extern "C" {
 // 0x8009E308
 // Bobbing/spinning motion of the attached transform while the manager's value at +0x3EC is negative;
 // otherwise clears the active flag (bit 0 of +0x15C).
-void fn_8009E308(u8* p, f32 dt) {
+void AstralPickUp_UpdateMotion(u8* p, f32 dt) {
     u8* mgr = fn_8006FBDC();
     f32 gate = *(f32*)(*(u8**)(mgr + 0x198) + 0x3EC);
     if (!(gate >= 0.0f)) {

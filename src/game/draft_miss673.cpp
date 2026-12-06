@@ -99,7 +99,7 @@ u8* ReactorLeak_FindTopFastener(u8* p, s32 mode) {
 // 0x8009CBE8
 // Eases the level at +0x3F4 toward 1 (down with a stop/play sound pair when it reaches 1, up otherwise) and
 // pushes a stick-driven value to the owner's (+0x264) callback at slot +0x1C of the table at (+0x9C)+0xD4.
-void fn_8009CBE8(u8* p, f32 dt) {
+void AstralAvatar_UpdateEaseLevel(u8* p, f32 dt) {
     f32 stick[2];  // stick[0] = x (sp 0xC), stick[1] = y (sp 0x8)
     f32 cur = *(f32*)(p + 0x3F4);
     f32 one = lbl_805FDD1C;
@@ -144,7 +144,7 @@ void fn_8009CBE8(u8* p, f32 dt) {
 // While the countdown is running the meter drains and the effect handle (+0x400) is released at the end;
 // otherwise a held button (+0x3B4) with a non-empty meter starts the countdown, sound and screen effect.
 // The meter is shown on the astral_rift_meter widget.
-void fn_8009CE40(u8* p, f32 dt) {
+void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
     f32 zero = lbl_805FDD18;
     if (*(f32*)(p + 0x3EC) >= zero) {
         s32 held = 0;

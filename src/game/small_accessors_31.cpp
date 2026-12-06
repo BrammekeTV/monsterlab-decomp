@@ -46,7 +46,7 @@ extern "C" void ReactorLeak_UpdateHints(u8* a3, f32 f1) {
 }
 
 // 0x8009A7C0
-extern "C" void fn_8009A7C0(u8* a3, f32 f1) {
+extern "C" void AstralRift_UpdateHints(u8* a3, f32 f1) {
     ExperimentBase_UpdateHints(a3, f1);
 }
 

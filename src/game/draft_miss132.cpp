@@ -42,9 +42,9 @@ void  ReactorLeak_Init(u8* self);                                          // 0x
 void  fn_80097574(u8* p);                                             // 0x80097574
 u8*   fn_80097590(u8* p, s32 del);                                    // 0x80097590
 
-void  fn_80099D08(u8* self);                                          // 0x80099D08
-u8*   fn_8009B264(u8* p);                                             // 0x8009B264
-void fn_8009B320(u8* self);                                             // 0x8009B320
+void  AstralRift_SetupZone(u8* self);                                          // 0x80099D08
+u8*   AstralObstacleList_Construct(u8* p);                                             // 0x8009B264
+void AstralObstacleList_Collect(u8* self);                                             // 0x8009B320
 u8*   fn_8009BE14(u8* p);                                             // 0x8009BE14
 void  fn_8010B16C(u8* p);                                             // 0x8010B16C
 void* fn_8010B184(void* p, s32 del);                                  // 0x8010B184
@@ -405,7 +405,7 @@ u8* fn_80099AF4(u8* arg0) {
     *(f32*)(arg0 + 0x94) = 0.0f;
     *(s32*)(arg0 + 0x98) = -1;
     fn_8009BE14(arg0 + 0x9C);
-    fn_8009B264(arg0 + 0x180);
+    AstralObstacleList_Construct(arg0 + 0x180);
     *(s32*)(arg0 + 0x198) = 0;
     *(s32*)(arg0 + 0x19C) = 0;
     *(s32*)(arg0 + 0x1A0) = 0;
@@ -420,9 +420,9 @@ u8* fn_80099AF4(u8* arg0) {
     if (lbl_803462C8[0] > 0.0f) {
         *(f32*)(arg0 + 0x8C) = lbl_803462C8[RaySceneTest(NULL)];
     }
-    fn_80099D08(arg0);
-    fn_8009B320(arg0 + 0x180);
-    u8* prop = fn_800E4D7C(0);  // TODO: asm passes whatever fn_8009B320 leaves in r3 (unknown)
+    AstralRift_SetupZone(arg0);
+    AstralObstacleList_Collect(arg0 + 0x180);
+    u8* prop = fn_800E4D7C(0);  // TODO: asm passes whatever AstralObstacleList_Collect leaves in r3 (unknown)
     u8* anim = AnimDefFindByHandle(*(u8**)(*(u8**)(fn_800E4BFC(prop) + 0x9C) + 0x48), *(s32*)(prop + 0x5C));
     *(u32*)(anim + 0xC) |= 0x10000;
     *(u8*)(prop + 0x54) = 1;

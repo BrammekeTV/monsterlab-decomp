@@ -45,7 +45,7 @@ void  RobotEvolutionRobotsAssignScores(void);                                   
 void  RobotEvolutionSmasher_Register(u8* slot, s32 lane, u8* obj, s32 a, s32 b);                   // 0x800939EC
 void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                                               // 0x80093C20
 
-void fn_8009C414(u8* p, u8* arg1);                                    // 0x8009C414
+void AstralAvatar_SetParams(u8* p, u8* arg1);                                    // 0x8009C414
 
 void* fn_801D40E0(s32 n);                                                       // 0x801D40E0
 
@@ -298,9 +298,9 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
 
 // 0x80099D08
 // Astral zone setup: counts the pickup objects, allocates the pickup list, then binds the avatar
-// (scaled 5x, handed to fn_8009C414), collects the pickups (hidden) and turns the curved
+// (scaled 5x, handed to AstralAvatar_SetParams), collects the pickups (hidden) and turns the curved
 // objects; finally sends flagged helper objects far away.
-void fn_80099D08(u8* arg0) {
+void AstralRift_SetupZone(u8* arg0) {
     *(s32*)(arg0 + 0x1A0) = 0;
     s32 total = ZoneEntryCount();
     for (s32 i = 0; i < total; i++) {
@@ -333,7 +333,7 @@ void fn_80099D08(u8* arg0) {
             *(f32*)(av + 0xC) = 5.0f;
             *(f32*)(av + 0x10) = 5.0f;
             NodeMarkDirty(av);
-            fn_8009C414(*(u8**)(arg0 + 0x198), arg0);
+            AstralAvatar_SetParams(*(u8**)(arg0 + 0x198), arg0);
         } else if (type == kHashAstralPickup) {
             u8** list = *(u8***)(arg0 + 0x19C);
             list[np] = obj;

@@ -26,7 +26,7 @@ void  fn_800980C8(u8* obj, s32 mode);                          // 0x800980C8
 void  ReactorHeart_SetTargetLeak(u8* p, u8* b);                               // 0x800995AC (asm passes a pointer)
 void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                          // 0x80099874 (asm passes a pointer)
 void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                         // 0x800998E4
-void* fn_8009A47C(u8* p);                                      // 0x8009A47C
+void* AstralRift_FindFollowCamera(u8* p);                                      // 0x8009A47C
 
 s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
 void  fn_800C5F44(u8* p);                                      // 0x800C5F44
@@ -342,7 +342,7 @@ void* fn_800B5B54(u8* p) {
 
 // Refreshes the HUD widget, then resets the child block at +0x54 and the character state.
 // 0x8009A65C
-void fn_8009A65C(u8* p) {
+void AstralRift_Reset(u8* p) {
     f32 f;
     void* hud;
     u8* w;
@@ -359,7 +359,7 @@ void fn_8009A65C(u8* p) {
         w = (u8*)UIWidgetFindChild(hud, kHashAstralRiftMeter);
         UISlider_SetMaxValueImpl(w, lbl_803462E8[RaySceneTest((void*)(intptr_t)UISlider_SetMinValueImpl(w, lbl_805FDC50))]);
     }
-    o = (u8*)fn_8009A47C(p);
+    o = (u8*)AstralRift_FindFollowCamera(p);
     *(u8*)(o + 0x54) = 0;
     q = fn_800E4D7C(o);
     *(u8*)(q + 0x54) = 1;

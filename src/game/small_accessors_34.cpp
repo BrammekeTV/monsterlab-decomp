@@ -35,7 +35,7 @@ extern "C" void ReactorLeak_StartMusic(void) {
 }
 
 // 0x8009A64C
-extern "C" void fn_8009A64C(void) {
+extern "C" void AstralRift_StartMusic(void) {
     app_PlayMusic(0xADA72C85, lbl_805FDC58);
 }
 
@@ -70,12 +70,12 @@ extern "C" void fn_8007628C(void) {
 }
 
 // 0x8009A9B0
-extern "C" void fn_8009A9B0(void) {
+extern "C" void AstralRift_PlayLoopSound(void) {
     PlayExperimentSound((void*)0, 0x8144FA8F, 0);
 }
 
 // 0x8009ABAC
-extern "C" void fn_8009ABAC(void) {
+extern "C" void AstralRift_StopLoopSound(void) {
     StopExperimentSound((void*)0, 0x8144FA8F);
 }
 

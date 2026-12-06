@@ -31,7 +31,7 @@ extern "C" {
 
 // 0x8009E2AC
 // Stores the state index at +0x29C and moves the prop to its table state when it differs.
-void fn_8009E2AC(u8* arg0, s32 arg1) {
+void AstralPickUp_SetKind(u8* arg0, s32 arg1) {
     u32 temp_r31;
 
     temp_r31 = lbl_805FDDC8[arg1];
@@ -79,7 +79,7 @@ u8* fn_8009D6B8(u8* arg0, s32 arg1) {
 
 // 0x8009D880
 // Deleting destructor: fn_800C5EE4 on arg0, frees arg0 when arg1 > 0.
-u8* fn_8009D880(u8* arg0, s32 arg1) {
+u8* AstralObstacle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         fn_800C5EE4(arg0, 0);
         if (arg1 > 0) {
@@ -91,7 +91,7 @@ u8* fn_8009D880(u8* arg0, s32 arg1) {
 
 // 0x8009E1D4
 // Deleting destructor: fn_800C5EE4 on arg0, frees arg0 when arg1 > 0.
-u8* fn_8009E1D4(u8* arg0, s32 arg1) {
+u8* AstralPickUp_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         fn_800C5EE4(arg0, 0);
         if (arg1 > 0) {

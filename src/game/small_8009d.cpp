@@ -22,8 +22,8 @@ void  fn_800C2388(u8* p);                                         // 0x800C2388 
 u8*   fn_801F94EC(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
 u32   fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
 void  ReactorLightSetLevelColour(u8* p, s32 b);                                  // 0x800988F0
-void* fn_8009A47C(u8* p);                                         // 0x8009A47C
-void  fn_8009E9C0(void* a, u8* p);                                // 0x8009E9C0
+void* AstralRift_FindFollowCamera(u8* p);                                         // 0x8009A47C
+void  AstralFollowCamera_AttachTarget(void* a, u8* p);                                // 0x8009E9C0
 u8*   fn_801B3308(void);                                          // 0x801B3308 (global list)
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378 (list remove)
 extern u8  lbl_803C4298[];                                        // 0x803C4298 (level info block)
@@ -151,11 +151,11 @@ void ReactorHeart_SetMagnetLight(u8* p, u8* b) {
 }
 
 // 0x8009A304
-// Calls fn_8009A47C on p, then fn_8009E9C0 with that result and p, then the virtual
+// Calls AstralRift_FindFollowCamera on p, then AstralFollowCamera_AttachTarget with that result and p, then the virtual
 // slot 0x10 of the object at +4 of the level info block.
-void fn_8009A304(u8* p) {
-    void* r = fn_8009A47C(p);
-    fn_8009E9C0(r, p);
+void AstralRift_SetupCamera(u8* p) {
+    void* r = AstralRift_FindFollowCamera(p);
+    AstralFollowCamera_AttachTarget(r, p);
     u8* obj = *(u8**)(lbl_803C4298 + 4);
     void (*vfn)(u8*) = *(void (**)(u8*))(*(u8**)obj + 0x10);
     vfn(obj);
@@ -210,7 +210,7 @@ u8* fn_8009B1D8(u8* p, s32 del) {
 
 // 0x8009B264
 // Constructor: base init (fn_800C20FC), clears +0x10 and +0x14, sets the vtable at +0xC.
-u8* fn_8009B264(u8* p) {
+u8* AstralObstacleList_Construct(u8* p) {
     fn_800C20FC(p);
     *(void**)(p + 0x10) = NULL;
     *(void**)(p + 0xC) = lbl_8035CAC0;
@@ -221,7 +221,7 @@ u8* fn_8009B264(u8* p) {
 // 0x8009B2AC
 // Deleting destructor: sets the vtable at +0xC, calls its slot 0x10 on p, then the base
 // cleanup (fn_800C210C), then frees p if del > 0.
-u8* fn_8009B2AC(u8* p, s32 del) {
+u8* AstralObstacleList_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)(p + 0xC) = lbl_8035CAC0;
         void (*vfn)(u8*) = *(void (**)(u8*))(lbl_8035CAC0 + 0x10);
@@ -235,7 +235,7 @@ u8* fn_8009B2AC(u8* p, s32 del) {
 // 0x8009B654
 // Frees the buffer at +0x10 (if any) after the base cleanup fn_800C2388, then clears it
 // together with the count at +0x14.
-void fn_8009B654(u8* p) {
+void AstralObstacleList_Free(u8* p) {
     fn_800C2388(p);
     void* buf = *(void**)(p + 0x10);
     if (buf != NULL) {

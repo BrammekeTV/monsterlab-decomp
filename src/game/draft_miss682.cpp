@@ -47,7 +47,7 @@ extern "C" {
 
 // 0x8009D710
 // Sets the flag at 0x3F0 and builds two effect parameter blocks from a ray-scene lookup.
-void fn_8009D710(u8* arg0) {
+void AstralAvatar_BeginEffectWait(u8* arg0) {
     f32 vecA[7];  // stack 0x30..0x48
     f32 vecB[6];  // stack 0x18..0x2C (last slot is an integer 1)
     f32 t;

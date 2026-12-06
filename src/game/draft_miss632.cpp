@@ -22,7 +22,7 @@ void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x80
 void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            // 0x800715B8
 void fn_80071838(u8* arg0, u32 arg1);                      // 0x80071838
 
-void fn_8009E2AC(u8* arg0, s32 arg1);                      // 0x8009E2AC
+void AstralPickUp_SetKind(u8* arg0, s32 arg1);                      // 0x8009E2AC
 void fn_800A9B9C(u8* self, f32 dt);                        // 0x800A9B9C
 void fn_800AA094(u8* self, f32 dt);                        // 0x800AA094
 void fn_800AA2D0(u8* self, f32 dt, f32 v);                 // 0x800AA2D0
@@ -63,7 +63,7 @@ extern "C" {
 // Spawn timer: counts down the timer at +0x94 (unless the value at [+0x198]+0x3EC is >= 0); when
 // it expires, picks the first free slot of the array at +0x19C, rolls its kind against a table
 // and, if a position along the path at +0x9C fits, places the slot (position + orientation).
-void fn_8009AC44(u8* arg0, f32 dt) {
+void AstralRift_UpdatePickupSpawn(u8* arg0, f32 dt) {
     f32 pos[3];
     f32 quat[4];
 
@@ -83,7 +83,7 @@ void fn_8009AC44(u8* arg0, f32 dt) {
             f32 roll = lbl_805FDC7C * (f32)rnd;
             // the asm calls RaySceneTest with no argument (r3 is leftover)
             f32 limit = lbl_80346378[RaySceneTest(0)];
-            fn_8009E2AC(cand, roll < limit ? 0 : 1);
+            AstralPickUp_SetKind(cand, roll < limit ? 0 : 1);
         }
         off += 4;
         i += 1;

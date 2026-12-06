@@ -127,7 +127,7 @@ extern "C" {
 // Camera-follow tracker: samples the followed object's position, stores the heading in a ring
 // buffer, and (per flag bytes 0x5C/0x5D/0x5E) derives eye position, look direction and the
 // smoothed orientation quaternion. Returns 0 when inactive.
-s32 fn_8009EC30(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
+s32 AstralFollowCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     typedef void (*VFnA)(u8*);
     typedef void (*VFnB)(f32*, u8*);
 

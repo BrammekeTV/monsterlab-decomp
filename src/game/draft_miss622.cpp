@@ -73,7 +73,7 @@ static void ResetVoiceHandle(void) {
 // 0x8009AEA0
 // Spins three orbiting effect rings: each ring's transform point is moved around the axis of the
 // base orientation and its position copied to every sub-entry.
-void fn_8009AEA0(u8* arg0, f32 dt) {
+void AstralRift_SpinRings(u8* arg0, f32 dt) {
     f32 pos[3];     // sp68
     f32 axis[3];    // sp48
     u8 quat[16];    // sp58

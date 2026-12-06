@@ -28,7 +28,7 @@ extern "C" {
 
 // Finds the first object of type 0x11 in the loaded zones (the argument is not read).
 // 0x8009A47C
-void* fn_8009A47C(u8* p) {
+void* AstralRift_FindFollowCamera(u8* p) {
     (void)p;
     u8* found = NULL;
     s32 zone = 0;
