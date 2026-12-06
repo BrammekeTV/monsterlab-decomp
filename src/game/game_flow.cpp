@@ -197,11 +197,6 @@ BOOL GameCancelMode1(void) {
 
 // ---------------------------------------------------------------- loading screen
 
-// 0x8000E248
-void fn_8000E248(void) {
-    lbl_805FAECA = 1;
-}
-
 // 0x8000E254
 // Draws one frame of the loading screen, at most every 20 ms. dt < 0 skips the progress bar.
 extern "C" s32 LoadingScreenTick(int unused, f32 dt) {

@@ -90,11 +90,6 @@ extern void* gResourceDb;                       ORIG(0x805FB218)
 
 static const f32 kZero = 0.0f;                  ORIG(0x805FC690)
 
-// 0x8000C7C8
-void fn_8000C7C8(void) {
-    fn_80074D60(1);
-}
-
 extern "C" void GameFlowDelayedSignal(s32 id, s32 arg1, s32 arg2, f32 delay);
 // 0x8000C7D0
 // Queue a screen to show after `delay` seconds.
@@ -259,10 +254,6 @@ void UIEngine_LoadUIScreenSet(s32 id, u32 name) {
     ZoneLoadAsync(gWorldState, zone, 1, OnZoneScreensLoaded, id);
 }
 
-// 0x8000CD8C
-void fn_8000CD8C(void) {
-}
-
 extern "C" BOOL IsUISlotActive(s32 id);
 // 0x8000CD90
 BOOL IsUISlotActive(s32 id) {
@@ -270,21 +261,6 @@ BOOL IsUISlotActive(s32 id) {
     u8* set = (u8*)ScreenSetsFind(gScreenSets, id);
     if (set != NULL) loaded = ZoneIsLoaded(gWorldState, *(s32*)(set + 4));
     return loaded;
-}
-
-// 0x8000CDE8
-void fn_8000CDE8(void) {
-    gUiFlag8C = 1;
-}
-
-// 0x8000CDF4
-BOOL fn_8000CDF4(void) {
-    return gUiFlag8C != 0;
-}
-
-// 0x8000CE0C
-void fn_8000CE0C(void) {
-    ScriptCall(gScriptCtx, 0x43, 0);
 }
 
 extern "C" BOOL GameFlowQuitGameDone(void);
