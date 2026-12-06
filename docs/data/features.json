@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "16:11",
+   "text": "Naming batch 4: 89 I.G.O.R. lab book functions now have real names (#417)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "15:42",
    "text": "47 more functions decompiled: small setters and constant stores, each checked against the original; 7239 functions hand-written (#418)"
   },
