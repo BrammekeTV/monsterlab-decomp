@@ -142,7 +142,7 @@ load messages, never from pictures.
 | patrol6 | a patrol, beaten in round 4; results |
 | pumpkin2 | a pumpkin walks into the monster: smashed, 2/8 |
 | pumpkin3, pumpkin4 | pumpkins walk into the monster waiting on its node: shaken, 3/8 and 4/8 |
-| patrol7, repair7 | a patrol beaten in round 9; the wrench on Combat Awards: Field Repair, then back on the map |
+| patrol7, repair7 | a patrol (Eric VonCreepy) beaten by the battle driver (below); the wrench on Combat Awards: Field Repair, then back on the map |
 | pumpkin5 .. pumpkin7 | the walk through the town to three more pumpkins: 5/8 to 7/8 |
 | pumpkin8 | the eighth pumpkin: `AddJournalEntry`, `QuestCounterCleanUp` ("Speak with Mayor Neidervoten") |
 | mayor6 | the Mayor at the town gate: A, his confession, `EndQuest` (Pumpkin Panic) |
@@ -168,6 +168,19 @@ load messages, never from pictures.
 | bugmash | Bug Mashing, the Neverglades' moving challenge: the monster's event (`+0x6B4`, converted by the loader) starts it, the instructions, the hand swats the bugs while the Nunchuk is swung (`tools/playthrough_neverglades_bug_path.txt`), the Success screen's A (`DeinitChallenge`), back on the map |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
+
+### The battle driver
+
+A fight a fixed script can not win (the monster is hurt, the enemy picks its moves at random) is played by a driver in the
+exe: a stage with `driver=("d@FROM-TO",)` writes `driver FROM-TO` into the input file, and in those frames
+`PortBattleDriver` (port_runtime.cpp) plays the player's side. Each round, a frame into the choice (phase 1), it reads the enemy's
+choice (a limb 0 to 3 is an attack) and our energy, and commits at once: a block with the first block action when an attack comes
+and the energy is 2 or more, an attack with 4 or more, else a recharge (action kinds 1, 0 and 3/2 of the action table; legs and
+jaw before the arms). It writes the action and limb into the fighter's choice (+0x38 / +0x40) and sets the player owner's done flag
+(owner +4) the way the card UI does, so no stick or pointer input is needed (the UI picks its limb from where it was left,
+which a script can not see). It prints `[state] frame N: battle result: victory` (or `defeat`) when the battle is over, which the
+stage's marker waits for. `PORT_BATTLE_LOG=1` prints each round's numbers (the sides' action, limb, energy and limb hit points, our
+usable cards) and the driver's decision. Any change to the driver changes the rounds, so the frames of every later stage move.
 
 ## Reading a failure
 

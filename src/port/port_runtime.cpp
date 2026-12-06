@@ -29,6 +29,9 @@ extern u8* lbl_805FBBE0;
 extern "C++" void* gScreenSets;
 extern "C" void fn_8022E3D8(void* save, const unsigned char* name);   // src/game/draft_miss37.cpp, draft_miss46.cpp
 extern "C" { void SaveReset(u8* s); u32 SaveCheckFlag2(u8* s, u8 flag); }   // src/game/draft_miss172.cpp, progress.cpp
+struct PortActionOption { u8* limb; s32 action; };
+extern "C" u8* gGameDb;
+extern "C" { s32 BattleListActions(u8* stats, PortActionOption* out); s32 FighterStatsGet(u8* stats, s32 i); u8** FighterStatsGetPart(u8* stats, s32 slot); }   // src/game/battle.cpp (the PORT_BATTLE_LOG line)
 
 // This file's start-up object must be built before every other static object: game code may
 // touch globals that live in the mapped address space from its own static initialisers.
@@ -371,6 +374,38 @@ static void PortStateLog(void) {
         if (memcmp(bat, lastBat, sizeof(bat))) {
             memcpy(lastBat, bat, sizeof(bat));
             fprintf(stderr, "[state] frame %d: battle phase %d round %d listeners %d done %08X choices %X %X%c", (int)sFrames, bat[0], bat[1], bat[2], (u32)bat[3], bat[4], bat[5], 10);
+            if (getenv("PORT_BATTLE_LOG") != NULL) {
+                // The round in numbers: who attacks (+0xA08), the block / dodge flags (+0x9F2 / +0x9F0 per side), and per side the chosen
+                // action (stats +0x18) and limb (+0x20), the energy stat and the five limbs' hit points.
+                fprintf(stderr, "[battle] frame %d: phase %d round %d attacker %d block %d %d dodge %d %d", (int)sFrames, bat[0], bat[1],
+                        *(s32*)(b + 0xA08), b[0x9F2], b[0x9F3], b[0x9F0], b[0x9F1]);
+                for (s32 sd = 0; sd < 2; sd++) {
+                    u8* fgt = *(u8**)(b + 0xA00 + sd * 4);
+                    if (fgt == NULL) continue;
+                    u8* st = fgt + 0x20;
+                    fprintf(stderr, " | side %d act %X limb %d en %d hp", sd, *(u32*)(st + 0x18), *(s32*)(st + 0x20), FighterStatsGet(st, 3));
+                    for (s32 l = 0; l < 5; l++) {
+                        u8** pf = FighterStatsGetPart(st, l);
+                        if (pf == NULL) fprintf(stderr, " -");
+                        else fprintf(stderr, " %d", **(s32**)pf);
+                    }
+                }
+                if (bat[0] == 1) {
+                    u8* f0 = *(u8**)(b + 0xA00);
+                    PortActionOption opts[12];
+                    s32 n = f0 != NULL ? BattleListActions(f0 + 0x20, opts) : 0;
+                    fprintf(stderr, "[battle] options:");
+                    for (s32 k = 0; k < n; k++) {
+                        s32 li = -1;
+                        for (s32 l = 0; l < 5; l++) if (((u8**)f0)[l] == opts[k].limb) li = l;
+                        const u8* gdb = *(const u8**)((u8*)gGameDb + 0xC);
+                    const u8* arow = *(const u8**)(gdb + 0x430) + opts[k].action * 0x14;
+                    fprintf(stderr, " %d:%X(kind %d, row %d %d %d)", li, opts[k].action, *(const s32*)(*(const u8**)(gdb + 0x08) + *(const s32*)(arow + 4) * 0x24 + 8), *(const s32*)(arow + 8), *(const s32*)(arow + 0xC), *(const s32*)(arow + 0x10));
+                    }
+                    fputc(10, stderr);
+                }
+                fputc(10, stderr);
+            }
         }
     }
     // The player on the map (Character +0xA00 path follower), only while exploring: node id, node type, usable exits (bit 0 up, 1 right,
@@ -433,6 +468,68 @@ static void PortCursorTrueScale(void) {
     }
 }
 
+// The battle driver ("driver FROM-TO" in the input file): in those frames it plays the player's side of a battle from the
+// game's own numbers instead of a fixed script. Each round, a few frames into the choice (phase 1) the enemy's choice is known
+// (its stats +0x18 action, +0x20 limb): an attack on a limb (0..3) is blocked with the leg's second action (x21 / x41), anything
+// else is answered with the first action of a leg (x20 / x40, the Uppercut) when the energy allows, otherwise with the head's
+// recharge (4E). The choice is committed as the player's controller does when its card is taken: the action and limb go into
+// the fighter's stats (+0x18, +0x20) and the owner's done flag (owner +4, owner = stats +0x00) is set, so that BattleTickFighters moves the battle on at once. The card UI (stick = limb, pointer = card) is not driven: its selection depends on
+// where it was left, which a script can not see.
+static __declspec(noinline) void PortBattleDriver(void) {
+    if (!PortInputDriverActive(sFrames) || gBattle == NULL) return;
+    u8* b = gBattle;
+    s32 phase = *(s32*)(b + 0xA18);
+    static s32 lastPhase = -1;
+    if (phase == 8 && lastPhase != 8) {
+        // The battle is over: it is won when the player's body still stands (the log line is a marker of the playthrough).
+        u8** body = *(u8**)(b + 0xA00) ? FighterStatsGetPart(*(u8**)(b + 0xA00) + 0x20, 4) : NULL;
+        fprintf(stderr, "[state] frame %d: battle result: %s%c", (int)sFrames, body != NULL && **(s32**)body > 0 ? "victory" : "defeat", 10);
+    }
+    lastPhase = phase;
+    if (phase != 1) return;
+    u8* f0 = *(u8**)(b + 0xA00);
+    u8* f1 = *(u8**)(b + 0xA04);
+    if (f0 == NULL || f1 == NULL || *(u8**)(f0 + 0x20) == NULL) return;
+    if ((*(u8**)(f0 + 0x20))[4] != 0) return;      // our choice is made
+    if (*(s32*)(f1 + 0x38) == -1) return;          // the enemy's is not: it is known a frame into the phase
+    s32 elimb = *(s32*)(f1 + 0x20 + 0x20);
+    s32 en = FighterStatsGet(f0 + 0x20, 3);
+    PortActionOption opts[12];
+    s32 n = BattleListActions(f0 + 0x20, opts);
+    s32 wantLimb = -1, wantKey = 0;
+    bool threat = elimb >= 0 && elimb <= 3;
+    // The action kinds (action row type -> kind): 0 attack, 1 block, 3 and 2 the recharges. Block an attack while the energy
+    // is 2 or more, attack with 4 or more (the legs' and head's limbs first), else recharge.
+    const u8* gdb = *(const u8**)((u8*)gGameDb + 0xC);
+    s32 kinds[12], limbs[12];
+    for (s32 k = 0; k < n; k++) {
+        const u8* arow = *(const u8**)(gdb + 0x430) + opts[k].action * 0x14;
+        kinds[k] = *(const s32*)(*(const u8**)(gdb + 0x08) + *(const s32*)(arow + 4) * 0x24 + 8);
+        limbs[k] = -1;
+        for (s32 l = 0; l < 5; l++) if (((u8**)f0)[l] == opts[k].limb) limbs[k] = l;
+    }
+    static const s32 kLimbOrder[] = { 3, 2, 0, 1, 4 };
+    s32 wantKind = threat && en >= 2 ? 1 : en >= 4 ? 0 : 3;
+    s32 tryKinds[4] = { wantKind, wantKind == 1 ? 0 : 1, 3, 2 };
+    if (wantKind == 3) { tryKinds[1] = 2; tryKinds[2] = 0; tryKinds[3] = 1; }
+    for (s32 t = 0; t < 4 && wantLimb < 0; t++) {
+        if (tryKinds[t] == 1 && (!threat || en < 2)) continue;
+        if (tryKinds[t] == 0 && en < 4 && wantKind != 0) continue;
+        for (s32 lo = 0; lo < 5 && wantLimb < 0; lo++)
+            for (s32 k = 0; k < n; k++)
+                if (kinds[k] == tryKinds[t] && limbs[k] == kLimbOrder[lo]) { wantLimb = limbs[k]; wantKey = opts[k].action; break; }
+    }
+    if (wantLimb < 0 && n > 0) {
+        for (s32 l = 0; l < 5; l++) if (((u8**)f0)[l] == opts[0].limb) wantLimb = l;
+        wantKey = opts[0].action;
+    }
+    if (wantLimb < 0) return;
+    *(u32*)(f0 + 0x20 + 0x18) = (u32)wantKey;
+    *(s32*)(f0 + 0x20 + 0x20) = wantLimb;
+    (*(u8**)(f0 + 0x20))[4] = 1;   // the player owner is done (BattleTickFighters waits for this)
+    if (getenv("PORT_BATTLE_LOG")) fprintf(stderr, "[driver] frame %d: enemy act %X limb %d, energy %d -> action %X with limb %d%c", (int)sFrames, *(u32*)(f1 + 0x20 + 0x18), elimb, en, wantKey, wantLimb, 10);
+}
+
 // What the port does at the end of every frame. A function of its own so that PortFrameDone, which a state is
 // saved in (its thread goes on there after a load: the code must not have changed), stays as it is when
 // something is added here.
@@ -446,6 +543,7 @@ static __declspec(noinline) void FrameWork(void) {
     if (sFrames == 1 && getenv("PORT_SCRIPT_TRACE")) InstallScriptTrace();
     sFrames++;
     PortStateLog();
+    PortBattleDriver();
     // PORT_SAVE_AT=<frame>: saves the running game into its profile slot at that frame, as the game's own
     // save does (SaveManager_SaveData). A test aid: Join Now picks the slot but asks for no name, and the
     // first save of the story (after the scientist's name entry) comes after the village map the port
