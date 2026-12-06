@@ -23,7 +23,7 @@ ScriptValue fn_801A1208(u8* el);                                  // 0x801A1208
 void        fn_801FBE38(ScriptValue a0, s32 n, void* a, void* b, s32 c, void* d); // 0x801FBE38 (r3: what fn_801A1208 returned)
 void        fn_80042B0C(void);                                    // 0x80042B0C
 void        VictoryShot_FlashAndRestoreUI(void);                                    // 0x80042B30
-void        fn_80042BE8(void);                                    // 0x80042BE8
+s32         fn_80042BE8(void);                                    // 0x80042BE8
 void        VictoryShot_HideUI(void);                                    // 0x800429C0
 BOOL        fn_801F56FC(s32 flags);                               // 0x801F56FC
 BOOL        fn_80142358(void);                                    // 0x80142358

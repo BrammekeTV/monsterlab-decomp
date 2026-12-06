@@ -63,7 +63,7 @@ u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
 u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
 void* fn_800E60BC(void);                                        // 0x800E60BC
 void* QuestFormatIconName(s8 arg0);                                          // 0x8011ECCC
-void fn_801265F4(void);                                         // 0x801265F4
+u8*  fn_801265F4(void);                                         // 0x801265F4
 void fn_80126808(void);                                         // 0x80126808
 void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 s32 fn_80146A7C(u8* p, const char* path);                       // 0x80146A7C
