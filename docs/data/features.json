@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "18:41",
+   "text": "Fixed a crash in the first battle that a code tidy-up had introduced (three values read through the wrong pointer type); the playthrough passes the Eric VonCreepy patrol again (#438). Naming batch 9: 61 sewer catch minigame functions named (#436). 32 more small functions decompiled for music, events and game flow; 7435 functions hand-written (#437)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "18:19",
    "text": "Naming batch 8: 66 minigame functions named: bug catching, its targets and hand, path segments, Field Repair (#432). 41 more small functions decompiled, each checked against the original; 7403 functions hand-written (#433)"
   },
