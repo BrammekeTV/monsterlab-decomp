@@ -20,7 +20,7 @@ void   WaypointParamsInit(void* params, int a);                     // 0x801ED31
 void   fn_8012CDF8(u8* p);                                          // 0x8012CDF8
 void   fn_80154318(void);                                           // 0x80154318
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
-void   fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c, s32 d);   // 0x8015DE74
+s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
 void   fn_8015DE90(RendVideo* v, u8* a, s32 b);                     // 0x8015DE90
 void   fn_8015DF1C(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF1C
 void   fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
@@ -518,7 +518,7 @@ void fn_801FBE68(void) {
         u8 fmt = *(u8*)(tex + 0x9);
         lbl_805FBA60 = fmt;
         s32 sp8 = 0;
-        fn_8015DE74(&gVideo, &sp8, &lbl_805FBA64, &lbl_805FBA68, fmt);
+        fn_8015DE74(&gVideo, &sp8, &lbl_805FBA64, &lbl_805FBA68);
         lbl_805FBA58 = fn_8015A210(tex, 0, &lbl_805FBA5C, 0);
         fn_8015DE90(&gVideo, lbl_805FBA58, (u16)lbl_805FBA5C);
         if (lbl_805FBA44 != NULL && lbl_805FBA44() == 0) {
