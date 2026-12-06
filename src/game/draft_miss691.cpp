@@ -13,7 +13,7 @@ u32      fn_80220890(u8* data, s32 len);
 u8*      fn_801ABF0C(u8* table, u32 hash, u8* key);
 u8*      fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);
 void     ScreenNormToPixels(void* cam, const f32* pos, f32* outX, f32* outY);
-s32      fn_8008C1BC(u8* cam, s32 x, s32 y);
+s32      BrazierWand_IsNearScreenPoint(u8* cam, s32 x, s32 y);
 
 extern f32 lbl_805FD194;     // 0x805FD194 (0.0f)
 
@@ -115,9 +115,9 @@ void CharacterBase_UpdateAnimSpeed(u8* arg0) {
 
 // 0x8008928C
 // Scans 150 pointer slots at +0xF8 for entries of type 3, projects each one through
-// ScreenNormToPixels and fn_8008C1BC, and keeps in *arg1 the candidate with the larger +8 value.
+// ScreenNormToPixels and BrazierWand_IsNearScreenPoint, and keeps in *arg1 the candidate with the larger +8 value.
 // Returns 1 when *arg1 is set.
-s32 fn_8008928C(u8* arg0, u8** arg1) {
+s32 Brazier_FindSymbolAtWand(u8* arg0, u8** arg1) {
     if (arg1 == NULL) {
         return 0;
     }
@@ -132,7 +132,7 @@ s32 fn_8008928C(u8* arg0, u8** arg1) {
             pos[1] = *(f32*)(temp7 + 0x4);
             pos[2] = *(f32*)(temp7 + 0x8);
             ScreenNormToPixels(NULL, pos, &spC, &sp8);
-            if (fn_8008C1BC(*(u8**)(arg0 + 0x354), (s32)spC, (s32)sp8) != 0) {
+            if (BrazierWand_IsNearScreenPoint(*(u8**)(arg0 + 0x354), (s32)spC, (s32)sp8) != 0) {
                 u8* cur = *arg1;
                 if (cur == NULL) {
                     *arg1 = temp3;

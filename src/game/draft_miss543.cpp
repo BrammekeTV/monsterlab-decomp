@@ -1,8 +1,8 @@
 #include "types.h"
 
 extern "C" {
-void fn_80086F84(u8* self);                    // 0x80086F84
-void fn_80087720(u8* p);           // 0x80087720
+void Brazier_Init(u8* self);                    // 0x80086F84
+void Brazier_Clear(u8* p);           // 0x80087720
 void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
 extern "C++" void fn_800C537C(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
 void fn_800C5F44(u8* p);                       // 0x800C5F44
@@ -15,10 +15,10 @@ extern f32 lbl_805FDDD0;                       // 0x805FDDD0
 extern "C" {
 
 // 0x80087F34
-// Calls fn_80087720 with both arguments, then fn_80086F84 on the first.
-void fn_80087F34(u8* arg0, u8* arg1) {
-    fn_80087720(arg0);
-    fn_80086F84(arg0);
+// Calls Brazier_Clear with both arguments, then Brazier_Init on the first.
+void Brazier_ResetGame(u8* arg0, u8* arg1) {
+    Brazier_Clear(arg0);
+    Brazier_Init(arg0);
 }
 
 // 0x8009BFB0

@@ -26,7 +26,7 @@ extern f32 lbl_805FE598;
 extern void* gEventMgr;
 
 // 0x80087ADC
-extern "C" void fn_80087ADC(void) {
+extern "C" void Brazier_StartMusic(void) {
     app_PlayMusic(0x82C91C02, lbl_805FD934);
 }
 

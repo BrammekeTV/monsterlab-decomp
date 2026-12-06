@@ -11,9 +11,9 @@ extern "C" {
 u32   RandomU32(void);                                            // 0x80143460
 s32   RaySceneTest(void* ray);                                    // 0x80070458
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-s32   fn_8008A58C(u8* p);                                         // 0x8008A58C
-void  fn_8008A768(u8* p, s32* a, s32* b, s32* c);                 // 0x8008A768
-s32   fn_8008B264(u8* p, s32 a);                                  // 0x8008B264
+s32   Brazier_PickSpawnPoint(u8* p);                                         // 0x8008A58C
+void  Brazier_PickSymbolKind(u8* p, s32* a, s32* b, s32* c);                 // 0x8008A768
+s32   Brazier_IsKindBlocked(u8* p, s32 a);                                  // 0x8008B264
 void  fn_8008CE38(u8* p);                                         // 0x8008CE38 (leaf: sets +0x264 = 2, r3 unchanged)
 void  fn_8008D25C(u8* p, u8* a);                                  // 0x8008D25C
 void  fn_8008D294(u8* p, s32 a);                                  // 0x8008D294
@@ -153,16 +153,16 @@ extern "C" {
 // 0x800893C4
 // Picks an aim-ray spark from the object's slot list (0x96 or 0x19 entries), sets its target,
 // speed and direction, and sends it the spawn event. Returns 0 only when no ray is ready.
-s32 fn_800893C4(u8* arg0, s32 arg1, s32 arg2) {
-    s32 slot = fn_8008A58C(arg0);
+s32 Brazier_SpawnSymbol(u8* arg0, s32 arg1, s32 arg2) {
+    s32 slot = Brazier_PickSpawnPoint(arg0);
     if (slot == -1) return 0;
     s32 sp10 = 0;
     s32 spC = 0;
     s32 sp8 = 1;
     f32 dir[3] = { 0.0f, 0.0f, 0.0f };   // 0x20..0x28
-    if (arg1 == 0) fn_8008A768(arg0, &sp10, &spC, &sp8);
+    if (arg1 == 0) Brazier_PickSymbolKind(arg0, &sp10, &spC, &sp8);
     if (arg1 == 1) {
-        if (fn_8008B264(arg0, arg2) == 0) return 1;
+        if (Brazier_IsKindBlocked(arg0, arg2) == 0) return 1;
         slot = 4;
         // Sweeping angle in degrees, bounces between 60 and 120.
         if (lbl_805F8A04 == 1) *(f32*)(arg0 + 0x3bc) = *(f32*)(arg0 + 0x3bc) + 20.0f;
@@ -182,7 +182,7 @@ s32 fn_800893C4(u8* arg0, s32 arg1, s32 arg2) {
         // Poll until a matching event comes up.
         s32 done = 0;
         do {
-            fn_8008A768(arg0, &sp10, &spC, &sp8);
+            Brazier_PickSymbolKind(arg0, &sp10, &spC, &sp8);
             if (sp10 == 0) {
                 switch (spC) {
                 case 2: case 3: case 4:

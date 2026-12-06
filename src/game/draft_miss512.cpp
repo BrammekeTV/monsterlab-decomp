@@ -6,7 +6,7 @@ extern "C++" void* gEventMgr;   // 0x805FB6C8 (defined in game_ui.cpp)
 extern "C" {
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);  // 0x801BA2FC
 void  ExperimentBase_Reset(u8* p);                                       // 0x80070460
-void  fn_8008751C(u8* p);                                       // 0x8008751C
+void  Brazier_FindHudWidgets(u8* p);                                       // 0x8008751C
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                         // 0x800712BC
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
@@ -49,7 +49,7 @@ extern "C" {
 // 0x80087AEC
 // Refreshes the record's state: sends an event, then updates with the truncated float at +0x47C
 // and the comparison result against lbl_805FD954.
-void fn_80087AEC(u8* arg0) {
+void Brazier_Reset(u8* arg0) {
     f32 f;
     s32 r;
 
@@ -58,7 +58,7 @@ void fn_80087AEC(u8* arg0) {
     f = *(f32*)(arg0 + 0x47C);
     r = (s32)f;   // fctiw rounds to nearest; (s32) truncates. Verify if this matters.
     ExperimentHudSetCountdown(arg0, r, (s32)(f < lbl_805FD954));
-    fn_8008751C(arg0);
+    Brazier_FindHudWidgets(arg0);
 }
 
 // 0x80099C84

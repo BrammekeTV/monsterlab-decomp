@@ -128,7 +128,7 @@ static void SetupProgressWidget(void* w) {
 // 0x8008A58C
 // Picks one of the ten flagged slots at +0x380 at random (clearing it), or runs the 0x3B8 counter
 // when +0x90 == 1. Returns the picked index, or -1.
-s32 fn_8008A58C(u8* arg0) {
+s32 Brazier_PickSpawnPoint(u8* arg0) {
     if (*(s32*)(arg0 + 0x90) == 1) {
         if (lbl_805F8A00 == 1) {
             s32 v = *(s32*)(arg0 + 0x3B8) + 1;

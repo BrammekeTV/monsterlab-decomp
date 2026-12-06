@@ -74,7 +74,7 @@ extern "C" void fn_800C15D8(u8* a3) {
 }
 
 // 0x8008B9EC
-extern "C" void fn_8008B9EC(u8* a3) {
+extern "C" void BrazierWand_Reset(u8* a3) {
     *(s32*)(a3 + 0x264) = -1;
     *(u32*)(a3 + 0x370) = 0;
     *(u32*)(a3 + 0x374) = 0;

@@ -18,10 +18,10 @@ void BrainToss_BroadcastEvent(u8* p, u32 hash);
 void AimMinigame_Update(u8* g);
 s32 RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
 void fn_8008C8E4(u8* a, s32 b);
-void fn_80089B30(u8* p);
-void fn_80088004(u8* p, f32 dt);
-void fn_8008853C(u8* p, f32 dt);
-void fn_80088BC0(u8* p, f32 dt);
+void Brazier_ScoreSymbols(u8* p);
+void Brazier_UpdateWandAim(u8* p, f32 dt);
+void Brazier_UpdateSymbols(u8* p, f32 dt);
+void Brazier_UpdateHud(u8* p, f32 dt);
 extern f32 lbl_803464E4[];                                        // 0x803464E4
 extern f32 lbl_803469A8[];                                        // 0x803469A8
 extern f32 lbl_803469B8[];                                        // 0x803469B8
@@ -84,13 +84,13 @@ void BrainToss_Reset(u8* arg0) {
 // Per-frame update of the countdown at +0x47C: at 0.5s left stops the sound, at 0 signals the
 // game flow (win/lose compared against the ray-scene difficulty table), eases the drift value
 // at +0x484 toward its per-difficulty limit, then runs the sub-updates.
-void fn_80087BFC(u8* arg0, f32 dt) {
+void Brazier_UpdateGame(u8* arg0, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x47C) - dt;
     *(f32*)(arg0 + 0x47C) = t;
     *(f32*)(arg0 + 0x480) = *(f32*)(arg0 + 0x480) + dt;
     if (t <= 0.5f && *(s32*)(*(u8**)(arg0 + 0x354) + 0x35C) != 0) {
         fn_8008C8E4(*(u8**)(arg0 + 0x354), 0);
-        fn_80089B30(arg0);
+        Brazier_ScoreSymbols(arg0);
     }
     if (*(f32*)(arg0 + 0x47C) <= 0.0f) {
         s32 r = RaySceneTest(0);
@@ -123,9 +123,9 @@ void fn_80087BFC(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0x484) = res;
     }
     *(s32*)(arg0 + 0x90) = 0;
-    fn_80088004(arg0, dt);
-    fn_8008853C(arg0, dt);
-    fn_80088BC0(arg0, dt);
+    Brazier_UpdateWandAim(arg0, dt);
+    Brazier_UpdateSymbols(arg0, dt);
+    Brazier_UpdateHud(arg0, dt);
     f32 left = *(f32*)(arg0 + 0x47C);
     ExperimentHudSetCountdown(arg0, (s32)lrintf(left), left < 10.0f);
 }

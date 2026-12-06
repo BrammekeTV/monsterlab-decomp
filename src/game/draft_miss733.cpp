@@ -14,7 +14,7 @@ s32 RaySceneTest(void* ray);                                                    
 int SysSprintf(char* buf, const char* fmt, ...);
 u8* fn_8006FBDC(void);                                                                        // 0x8006FBDC
 void fn_800712B8(void);                                                                       // 0x800712B8
-f32 fn_8008AC08(s32 unused, s32 n, s32 mode);                                                 // 0x8008AC08
+f32 Brazier_PointsForSymbols(s32 unused, s32 n, s32 mode);                                                 // 0x8008AC08
 void fn_8008CAFC(u8* a, s32 b);                                                               // 0x8008CAFC
 
 f32 fn_8033F200(f32 a, f32 b);                                                                // 0x8033F200 (fmod)
@@ -79,13 +79,13 @@ extern "C" {
 // 0x80089B30
 // Per-tick castle score update: adds the points for the current kill to the score, advances the
 // three stage meters, fires the combo bonus when all stages are full and reports the score event.
-void fn_80089B30(u8* p) {
+void Brazier_ScoreSymbols(u8* p) {
     u8* t = *(u8**)(p + 0x354);
     if (*(s32*)(t + 0x264) == 1) return;
     s32 amt = *(s32*)(t + 0x35C);
     if (amt == 0) return;
 
-    f32 d = fn_8008AC08(0, amt, *(s32*)(t + 0x370));
+    f32 d = Brazier_PointsForSymbols(0, amt, *(s32*)(t + 0x370));
     *(f32*)(p + 0x484) = *(f32*)(p + 0x484) + d;
     *(f32*)(p + 0x484) = ClampToLimit(*(f32*)(p + 0x484), lbl_803469A8[DiffIdx()]);
     *(f32*)(p + 0x4AC) = 2.0f;

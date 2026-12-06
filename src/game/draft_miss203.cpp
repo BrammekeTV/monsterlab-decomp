@@ -132,7 +132,7 @@ extern "C" {
 // 0x8008B850
 // Sets up the nine preset Euler orientations (+0x454) and their quaternions (+0x37C), and resets
 // the blend state.
-void fn_8008B850(u8* arg0) {
+void BrazierWand_InitPresets(u8* arg0) {
     static const f32 kEuler[27] = {
         -0.33333334f, 0.0f,  0.7777778f,
         -0.22222222f, 0.0f,  0.0f,
@@ -165,7 +165,7 @@ void fn_8008B850(u8* arg0) {
 // Blends the preset orientations: weights the four nearest of the nine presets to the point
 // (+0x364, +0x368) by inverse distance, slerps them into the quaternion at +0x280, advances the
 // time at +0x27C and pushes the result to the node.
-void fn_8008BA80(u8* arg0, f32 dt) {
+void BrazierWand_UpdateOrientation(u8* arg0, f32 dt) {
     f32 w[4]   = { -1.0f, -1.0f, -1.0f, -1.0f };   // squared distances of the chosen presets
     s32 idx[4] = { -1, -1, -1, -1 };               // preset index per slot
     f32 inv[4] = { 0.0f, 0.0f, 0.0f, 0.0f };

@@ -22,10 +22,10 @@ void*  fn_80070F4C(void);                                                       
 void   BrainToss_GetRingPoint(u8* out, u8* obj, s32 idx, f32 t);                                      // 0x80081004
 void   fn_8008BA14(u8* p);                                                                 // 0x8008BA14 (caller also sets f1 = dt, unused)
 void   fn_8008CABC(void);                                                                  // 0x8008CABC (leaf, ignores r3)
-void   fn_8008CAC0(u8* p, f32 v);                                                          // 0x8008CAC0
+void   BrazierBowl_SetFireLevel(u8* p, f32 v);                                                          // 0x8008CAC0
 void    fn_8008CDFC(u8* a3, u8* a4);                                                // 0x8008CDFC (a4 is a pointer, old decl s32)
-void   fn_8008E5E8(u8* a, u8* b);                                                          // 0x8008E5E8 (signature from the call sites)
-s32    fn_800893C4(u8* arg0, s32 arg1, s32 arg2);                                          // 0x800893C4
+void   BrazierSymbol_PushApart(u8* a, u8* b);                                                          // 0x8008E5E8 (signature from the call sites)
+s32    Brazier_SpawnSymbol(u8* arg0, s32 arg1, s32 arg2);                                          // 0x800893C4
 
 f32    UISlider_GetShownValue(u8* a3);                                                                // 0x801A4084
 
@@ -159,15 +159,15 @@ void BrainPowerUp_GenerateDestination(u8* arg0) {
 // 0x8008853C
 // Per-frame update of the minigame object arg0 (dt = f1): ticks the sub-objects (0x350 / 0x354 /
 // the two handle tables at +0xF8 and +0x94), adds dt to the ten timers at +0x380..+0x3A4, runs
-// fn_8008E5E8 on every pair of handles, then drives the spawn timers: in mode 0 re-arms +0x3A8
+// BrazierSymbol_PushApart on every pair of handles, then drives the spawn timers: in mode 0 re-arms +0x3A8
 // and spawns +0x3AC items, in mode 1 re-arms +0x3A8 and adds to the burst counter +0x3B0 (voice
 // SFX), and fires queued items (+0x3B0) every 0.05 s. Sets state +0x4A8 = 5 when idle.
-void fn_8008853C(u8* arg0, f32 dt) {
+void Brazier_UpdateSymbols(u8* arg0, f32 dt) {
     typedef f32 (*Fn64)(u8*);
 
     fn_8008CABC();   // the asm passes arg0[0x350] in r3, the callee ignores it
     f32 level = (*(Fn64*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
-    fn_8008CAC0(*(u8**)(arg0 + 0x350), level);  // f1 = the virtual call's result, not reloaded
+    BrazierBowl_SetFireLevel(*(u8**)(arg0 + 0x350), level);  // f1 = the virtual call's result, not reloaded
     fn_8008BA14(*(u8**)(arg0 + 0x354));
     for (s32 i = 0; i < 0x96; i++) {
         u8* h = *(u8**)(arg0 + 0xF8 + i * 4);
@@ -192,7 +192,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
             u8* a = *(u8**)(arg0 + 0xF8 + i * 4);
             if (a != NULL) {
                 u8* b = *(u8**)(arg0 + 0xF8 + j * 4);
-                if (b != NULL) fn_8008E5E8(a, b);
+                if (b != NULL) BrazierSymbol_PushApart(a, b);
             }
         }
     }
@@ -201,7 +201,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
             u8* a = *(u8**)(arg0 + 0xF8 + i * 4);
             if (a != NULL) {
                 u8* b = *(u8**)(arg0 + 0x94 + j * 4);
-                if (b != NULL) fn_8008E5E8(a, b);
+                if (b != NULL) BrazierSymbol_PushApart(a, b);
             }
         }
     }
@@ -210,7 +210,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
             u8* a = *(u8**)(arg0 + 0x94 + i * 4);
             if (a != NULL) {
                 u8* b = *(u8**)(arg0 + 0xF8 + j * 4);
-                if (b != NULL) fn_8008E5E8(a, b);
+                if (b != NULL) BrazierSymbol_PushApart(a, b);
             }
         }
     }
@@ -219,7 +219,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
             u8* a = *(u8**)(arg0 + 0x94 + i * 4);
             if (a != NULL) {
                 u8* b = *(u8**)(arg0 + 0x94 + j * 4);
-                if (b != NULL) fn_8008E5E8(a, b);
+                if (b != NULL) BrazierSymbol_PushApart(a, b);
             }
         }
     }
@@ -243,7 +243,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
         f32 gLo = (f32)iLo;
         *(s32*)(arg0 + 0x3AC) = (s32)(gLo + ((gHi - gLo) * (lbl_805FD968 * (f32)RandomU32())));
         for (s32 n = 0; n < *(s32*)(arg0 + 0x3AC); n++) {
-            fn_800893C4(arg0, *(s32*)(arg0 + 0x90), *(s32*)(arg0 + 0x4A8));
+            Brazier_SpawnSymbol(arg0, *(s32*)(arg0 + 0x90), *(s32*)(arg0 + 0x4A8));
         }
     } else if (mode == 1) {
         if (*(f32*)(arg0 + 0x3A8) <= lbl_805FD928) {
@@ -275,7 +275,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
 
     s32 n;
     while ((n = *(s32*)(arg0 + 0x3B0)) > 0 && *(f32*)(arg0 + 0x3B4) <= lbl_805FD928) {
-        if (fn_800893C4(arg0, 1, *(s32*)(arg0 + 0x4A8)) != 0) {
+        if (Brazier_SpawnSymbol(arg0, 1, *(s32*)(arg0 + 0x4A8)) != 0) {
             s32 c = *(s32*)(arg0 + 0x3B0);
             *(f32*)(arg0 + 0x3B4) = lbl_805FD938;
             *(s32*)(arg0 + 0x3B0) = c - 1;
@@ -292,7 +292,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
 // the per-tier maximums, alpha from UISlider_GetShownValue, colours green-blue / yellow / green), turns
 // them white while a flash is pending, and refreshes the text fields (+0x7FC..+0x804 "%i/%i",
 // +0x808 "%i").
-void fn_80088BC0(u8* arg0, f32 dt) {
+void Brazier_UpdateHud(u8* arg0, f32 dt) {
     if (fn_80070F4C() == NULL) return;
 
     s32 flash = 0;

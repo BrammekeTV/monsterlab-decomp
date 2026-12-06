@@ -1,0 +1,48 @@
+# naming_19: names from reading the code/asm (old new  # evidence)
+fn_80086F00 Brazier_Delete  # vtable lbl_8035B830 slot 0x8; the experiment built by Session_80086BE8 whose objects are the castle brazier bowl, wand and symbols
+fn_80086F84 Brazier_Init  # called by the constructor and ResetGame: resolves the ten locators at +0x358, resets state, difficulty value at +0x484
+fn_80087144 Brazier_FindZoneObjects  # called from Brazier_Init: picks out the brazier bowl, the wand and up to 150 symbols / 25 balls and links them
+fn_8008751C Brazier_FindHudWidgets  # finds the three progress bars (+0x7F0..+0x7F8) and four text children (+0x7FC..+0x808)
+fn_80087720 Brazier_Clear  # called from Delete and ResetGame: frees the handles, sends the eight events, clears the slot tables and counters
+fn_80087ADC Brazier_StartMusic  # vtable slot 0x60 (StartMusic slot): app_PlayMusic
+fn_80087AEC Brazier_Reset  # vtable slot 0xC (Reset slot): sends the reset event and shows the countdown from +0x47C
+fn_80087B70 Brazier_UpdateHints  # vtable slot 0x14 (UpdateHints slot): base update plus the wand aim and HUD updates
+fn_80087BF8 Brazier_RefreshHud  # vtable slot 0x18: forwards to Brazier_FindHudWidgets
+fn_80087BFC Brazier_UpdateGame  # vtable slot 0x58 (UpdateGame slot): countdown, win/lose signal, drift value, sub-updates
+fn_80087F34 Brazier_ResetGame  # vtable slot 0x5C (ResetGame slot): Brazier_Clear then Brazier_Init
+fn_80087F68 Brazier_GetMeter  # vtable slot 0x64 (GetMeter slot): the value at +0x484 as a 0..100 percentage of the difficulty limit
+fn_80088004 Brazier_UpdateWandAim  # called from UpdateHints and UpdateGame: projects the stick to the screen, picks the symbol under the wand, select/deselect events
+fn_8008853C Brazier_UpdateSymbols  # called from UpdateGame: ticks the symbols, the ten spawn-point timers, pair separation and the spawn timers
+fn_80088BC0 Brazier_UpdateHud  # called from UpdateHints and UpdateGame: the three bars from the counters at +0x488..+0x490 and the "%i/%i" texts
+fn_8008928C Brazier_FindSymbolAtWand  # scans the 150 symbol slots for a type-3 symbol within reach of the wand point
+fn_800893C4 Brazier_SpawnSymbol  # called from UpdateSymbols: picks a free symbol, sets its target, speed and direction and sends the spawn event
+fn_80089B30 Brazier_ScoreSymbols  # logs "Got %d symbols for %f points": adds the points, advances the three stage meters, combo bonus
+fn_8008A58C Brazier_PickSpawnPoint  # called from SpawnSymbol: picks one of the ten ready spawn points at +0x380 at random
+fn_8008A768 Brazier_PickSymbolKind  # called from SpawnSymbol: weighted random pick of the kind from seven difficulty-indexed weights
+fn_8008AC08 Brazier_PointsForSymbols  # called from ScoreSymbols: arithmetic series sum for n symbols by kind
+fn_8008B264 Brazier_IsKindBlocked  # called from SpawnSymbol: checks the difficulty chain against the flag tables
+fn_8008B7C0 BrazierWand_Delete  # vtable lbl_8035B8F0 slot 0x8; the entity the BrazierWand* script functions act on
+fn_8008B850 BrazierWand_InitPresets  # called from FindZoneObjects: the nine preset orientations (+0x454) and their quaternions (+0x37C)
+fn_8008B9EC BrazierWand_Reset  # called from Brazier_Clear: clears the wand state fields
+fn_8008BA80 BrazierWand_UpdateOrientation  # body of BrazierWandUpdateMoving: blends the four nearest of the nine preset orientations for the wand point
+fn_8008BEE8 BrazierWand_IsFull  # true when the symbol count at +0x35C is 50, the list capacity
+fn_8008BF04 BrazierWand_AddSymbol  # body of BrazierSymbolAddSymbolToWand: appends the symbol to the list at +0x294 (up to 50)
+fn_8008C0B4 BrazierWand_PopSymbol  # pops the last entry off the symbol list at +0x294
+fn_8008C148 BrazierWand_SetScreenPoint  # stores the wand screen point at +0x364/+0x368 and places the wand there
+fn_8008C1BC BrazierWand_IsNearScreenPoint  # 1 when a screen point is within 0x1F of the wand point
+fn_8008C204 BrazierWand_FlickSymbols  # body of BrazierWandFlickSymbols: sends each collected symbol off and clears the list; returns the count
+fn_8008C2EC BrazierWand_ReleaseSymbols  # sends event 0xEEC129BF to each collected symbol and clears the list
+fn_8008C380 BrazierWand_DropSymbols  # sends event 0x13161A1E to each collected symbol and clears the list
+fn_8008C41C BrazierWand_PlaceAtScreenPoint  # places the wand where the camera ray through the screen point crosses y = 0
+fn_8008CA44 BrazierBowl_Delete  # vtable lbl_8035B9E8 slot 0x8; the entity the BrazierBowl* script functions act on
+fn_8008CAC0 BrazierBowl_SetFireLevel  # stores the level at +0x268 and sends event 0xFCEB7453 when it changed; called from UpdateSymbols
+fn_8008CC64 BrazierSymbol_Delete  # vtable lbl_8035BAE0 slot 0x8; the entity the BrazierSymbol* script functions act on
+fn_8008CCC4 BrazierSymbol_ResetDisplay  # called per symbol from FindZoneObjects: scale 1, node parked at (0, -5, -5)
+fn_8008CE44 BrazierSymbol_StartRising  # body of BrazierSymbolStartRising: kind, start scale and position, random side, state 3
+fn_8008D29C BrazierSymbol_RerollAnimMode  # called from UpdateRising: re-rolls the mode at +0x268 (2/3/4) and its colour
+fn_8008D6BC BrazierSymbol_SetKind  # stores the kind selector at +0x304 and the matching state pair; called from FindZoneObjects
+fn_8008D7C8 BrazierSymbol_UpdateRising  # body of BrazierSymbolUpdateRising: moves by its speeds, bounce timers, out-of-range event past z = 25
+fn_8008DF44 BrazierSymbol_UpdateOrbiting  # body of BrazierSymbolUpdateOrbiting: eases toward its orbit point around the wand
+fn_8008E290 BrazierSymbol_GetStatus  # body of BrazierSymbolGetSymbolStatus
+fn_8008E340 BrazierSymbol_UpdateMovingBack  # body of BrazierSymbolUpdateMovingBack: steers toward the goal at +0x2C4, event when within 0.5
+fn_8008E5E8 BrazierSymbol_PushApart  # called for every symbol pair from UpdateSymbols: separation velocity for two nearby rising symbols

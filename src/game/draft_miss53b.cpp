@@ -36,7 +36,7 @@ extern "C" {
 // Ends a 3-stage sequence: each object in the table at +0x294 gets an event and a flag, then
 // the state fields are cleared. Returns the element count it had on entry.
 // 0x8008C204
-s32 fn_8008C204(u8* arg0) {
+s32 BrazierWand_FlickSymbols(u8* arg0) {
     s32 count = *(s32*)(arg0 + 0x35C);
     u8* slot = arg0;
     s32 i = 0;

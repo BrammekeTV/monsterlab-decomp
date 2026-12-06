@@ -123,7 +123,7 @@ void fn_8006BA90(u8* arg0) {
 
 // 0x80087F68
 // Ray-scene distance ratio for the record at +0x484, as a percentage clamped to 0..100.
-f32 fn_80087F68(u8* arg0) {
+f32 Brazier_GetMeter(u8* arg0) {
     s32 idx = RaySceneTest(arg0);
     if (idx < 0) {
         idx = 0;
@@ -159,7 +159,7 @@ void fn_8009F66C(u8* arg0) {
 }
 
 // 0x800B58B8
-// Same as fn_80087F68 but for the record at +0x67C with the second ratio table.
+// Same as Brazier_GetMeter but for the record at +0x67C with the second ratio table.
 f32 fn_800B58B8(u8* arg0) {
     s32 idx = RaySceneTest(arg0);
     if (idx < 0) {

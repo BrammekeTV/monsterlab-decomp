@@ -62,7 +62,7 @@ extern "C" {
 // Arithmetic series sum of (b + a*i) for i in [0,n) with (a,b) picked by mode (2,3: 2.5/0.3; 4: 2.5/0.1).
 // r3 is unused by the function. n == 1 returns a fixed constant. The asm's type-2/3 series branches are
 // unreachable (type is only ever 0 or 1).
-f32 fn_8008AC08(s32 unused, s32 n, s32 mode) {
+f32 Brazier_PointsForSymbols(s32 unused, s32 n, s32 mode) {
     f32 a = lbl_805FD928;
     f32 b = lbl_805FD928;
     f32 sum = lbl_805FD928;

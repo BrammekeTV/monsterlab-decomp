@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* gWorldState;
-extern "C" void fn_8008D7C8(u8*, f32);
+extern "C" void BrazierSymbol_UpdateRising(u8*, f32);
 
 // 0x8008E880
 void BrazierSymbolUpdateRising(void* a3) {
     f32 t0 = *(f32*)((u8*)&gWorldState + 12);
-    fn_8008D7C8(((u8*)(uintptr_t)(a3)), (f32)(t0));
+    BrazierSymbol_UpdateRising(((u8*)(uintptr_t)(a3)), (f32)(t0));
 }

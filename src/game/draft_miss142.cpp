@@ -1,4 +1,4 @@
-// Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, fn_80086F84, fn_800943CC,
+// Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, fn_800943CC,
 // fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
@@ -25,7 +25,7 @@ void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F5
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
 void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
 
-void   fn_80087144(u8* p);                                            // 0x80087144
+void   Brazier_FindZoneObjects(u8* p);                                            // 0x80087144
 void   fn_8009487C(u8* p);                                            // 0x8009487C
 void   fn_800946E0(u8* p);                                            // 0x800946E0
 void   fn_80096F6C(u8* p);                                            // 0x80096F6C
@@ -226,7 +226,7 @@ void BrainToss_FindZoneObjects(u8* self, f32 unused) {
 // 0x80086F84
 // Init: runs the virtual setup, resolves the ten locators at +0x358.., resets the state and
 // sets the difficulty-scaled value at +0x484.
-void fn_80086F84(u8* self) {
+void Brazier_Init(u8* self) {
     (*(ObjVFn*)(*(u8**)(self + 0x4) + 0x54))(self);
     *(Locator**)(self + 0x358) = WorldFindLocator(gWorldState, 0x6991059Bu);
     *(Locator**)(self + 0x35C) = WorldFindLocator(gWorldState, 0x8944EC85u);
@@ -238,7 +238,7 @@ void fn_80086F84(u8* self) {
     *(Locator**)(self + 0x374) = WorldFindLocator(gWorldState, 0xB842572Bu);
     *(Locator**)(self + 0x378) = WorldFindLocator(gWorldState, 0xF0985421u);
     *(Locator**)(self + 0x37C) = WorldFindLocator(gWorldState, 0x80F2A0AEu);
-    fn_80087144(self);
+    Brazier_FindZoneObjects(self);
     *(f32*)(self + 0x47C) = 70.0f;
     *(f32*)(self + 0x480) = 0.0f;
     *(s32*)(self + 0x90) = 0;

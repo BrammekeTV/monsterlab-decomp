@@ -154,7 +154,7 @@ static void BroadcastSlotEvents(u8* self, u32 event) {
 
 // 0x8008B264
 // Checks the ray-scene chain of up to five hits against the flag tables; returns 1 if blocked.
-s32 fn_8008B264(u8* arg0, s32 arg1) {
+s32 Brazier_IsKindBlocked(u8* arg0, s32 arg1) {
     s32 c0 = ClampIdx3(RaySceneTest(arg0));
     if (lbl_80346908[c0] > 0 && arg1 != 2) return 1;
     s32 c1 = ClampIdx3(RaySceneTest((void*)(uintptr_t)c0));

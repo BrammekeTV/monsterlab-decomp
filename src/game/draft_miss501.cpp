@@ -115,7 +115,7 @@ void * fn_801EE160(u8 * p, s32 del) {
 
 // 0x8008C2EC
 // Sends event 0xEEC129BF to each target in the list at +0x294 (count at +0x35C), then clears the list state.
-s32 fn_8008C2EC(u8* p) {
+s32 BrazierWand_ReleaseSymbols(u8* p) {
     s32 count;
     s32 i;
 
@@ -133,8 +133,8 @@ s32 fn_8008C2EC(u8* p) {
 }
 
 // 0x8008C380
-// Same as fn_8008C2EC but sends event 0x13161A1E.
-s32 fn_8008C380(u8* p) {
+// Same as BrazierWand_ReleaseSymbols but sends event 0x13161A1E.
+s32 BrazierWand_DropSymbols(u8* p) {
     s32 count;
     s32 i;
 

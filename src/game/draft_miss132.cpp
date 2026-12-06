@@ -21,7 +21,7 @@ void  SpiritDrums_SetupObjects(u8* self);                                       
 void  Welding_FindZoneObjects(u8* self);                                          // 0x800784EC
 void  Welding_BuildPlates(u8* p);                                             // 0x80078BB8
 void  Welding_LayoutPlates(u8* p);                                             // 0x80079004
-void  fn_80086F84(u8* self);                                          // 0x80086F84
+void  Brazier_Init(u8* self);                                          // 0x80086F84
 void  Welding_FindGun(u8* obj);                                           // 0x8007B20C
 void  fn_8007C4AC(u8* p);                                             // 0x8007C4AC
 u8*   fn_8007C4CC(u8* p, s32 del);                                    // 0x8007C4CC
@@ -303,7 +303,7 @@ u8* fn_80086BE8(u8* arg0) {
         *(s32*)(arg0 + 0x358 + o * 4) = 0;
         *(f32*)(arg0 + 0x380 + o * 4) = 0.05f;
     }
-    fn_80086F84(arg0);
+    Brazier_Init(arg0);
     fn_80075264(arg0, 0x378);
     *(s32*)(arg0 + 0x8) = 0x29D;
     *(s32*)(arg0 + 0xC) = 0x29E;

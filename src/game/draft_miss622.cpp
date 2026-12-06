@@ -10,7 +10,7 @@ void QuatGetForward(Vec3* out, const Quat* q);                              // 0
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 f32 cosf(f32 x);
 f32 sinf(f32 x);
-void fn_8008B9EC(u8* p);                      // 0x8008B9EC
+void BrazierWand_Reset(u8* p);                      // 0x8008B9EC
 void fn_8008CAB8(s32 p);                      // 0x8008CAB8
 void fn_800AB0D4(u8* p);                      // 0x800AB0D4
 void fn_800AC06C(u8* p);                      // 0x800AC06C
@@ -88,14 +88,14 @@ static void ResetVoiceHandle(void) {
 // 0x80087720
 // Resets the castle object: frees the two handles, sends the eight castle events, clears the
 // slot tables and counters, and registers the two sub-records with the list at fn_801B3308.
-void fn_80087720(u8* arg0) {
+void Brazier_Clear(u8* arg0) {
     s32 h = *(s32*)(arg0 + 0x350);
     if (h != 0) {
         fn_8008CAB8(h);
         *(s32*)(arg0 + 0x350) = 0;
     }
     if (*(u8**)(arg0 + 0x354) != NULL) {
-        fn_8008B9EC(*(u8**)(arg0 + 0x354));
+        BrazierWand_Reset(*(u8**)(arg0 + 0x354));
         *(s32*)(arg0 + 0x354) = 0;
     }
     EventSendTo(gEventMgr, kHashCastleWaterBallA, NULL, kEventArg, 0, 0);
