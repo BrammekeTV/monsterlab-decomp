@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "21:44",
+   "text": "59 more functions decompiled: render and video values, battle listeners, the catch minigame, save and round records; 7705 functions hand-written (#461)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "21:43",
    "text": "Code tidy-up: the minigames and feature classes (bug catching, tomato slap, spirit drums, gem mining, chest smash, Field Repair, arm wrestling, options, friends and more) now each live in their own file (#463)"
   },
