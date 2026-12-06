@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "15:01",
+   "text": "The playthrough reaches the Neverglades: six new stages up to the Electro-Trace at the first forcefield (123 stages, #414)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "14:42",
    "text": "Naming batch 1: 186 battle functions and values now have real names instead of addresses, each chosen from what the code does (#412)"
   },
