@@ -50,6 +50,7 @@ BOOL PortInputAddPointer(const char* spec);     // --pointer X,Y@FRAME (output p
 BOOL PortInputAddPointerPath(const char* file); // --pointer-path FILE (lines "FRAME X Y" in 1920x1080 pixels, straight lines between them)
 BOOL PortInputAddDriver(const char* spec);     // "driver FROM-TO" in an --input-file: the battle driver plays the player's side then
 BOOL PortInputDriverActive(s32 frame);
+s32  PortInputDriverPolicy(s32 frame);               // the driver policy (1 or 2) in force at that frame, 0 when none
 void PortInputDriverStick(f32 x, f32 y);
 BOOL PortInputAddFile(const char* file);        // --input-file FILE (lines "press SPEC", "pointer SPEC"...)
 void PortInputAddConsolePointer(f32 px, f32 py, s32 frame);   // the same in console pointer values (--bench)

@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "types.h"
+#include "port/port.h"
 #include "game/part.h"
 #include "engine/engine.h"
 #include "engine/rend.h"
@@ -650,6 +651,7 @@ void SpawnDatabaseMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
     if (WorldGetPhase(gGame + 0xD5F0) != 2) return;
     if (!(*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10)) return;
     if (*(s32*)(gGame + 0xFE0) != 0) return;
+    PortLog("monster spawn: node %d monster 0x%X frame %d", (s32)a2, a1, PortFrameCount());
     u8* src = ObjDbLookup(gObjDb, (s32)a2);
     memcpy(ref, src, 0x404);
     Vec3* pos = PathGetPosition((PathFollower*)ref);

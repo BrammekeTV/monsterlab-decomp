@@ -321,17 +321,22 @@ BOOL PortInputAddPointerPath(const char* file) {
 // of the line is the file name). Lines starting with # and empty lines are skipped. A line that is refused is printed the
 // way the option itself would be.
 // --input-file "driver FROM-TO": the battle driver (port_runtime.cpp) plays the player's side of any battle in those frames.
-static s32 sDriverFrom[32], sDriverTo[32], sDriverCount;
+static s32 sDriverFrom[32], sDriverTo[32], sDriverVer[32], sDriverCount;
 BOOL PortInputAddDriver(const char* spec) {
     char* end;
     if (sDriverCount >= 32) return FALSE;
     sDriverFrom[sDriverCount] = strtol(spec, &end, 10);
     if (*end != '-') return FALSE;
-    sDriverTo[sDriverCount++] = strtol(end + 1, NULL, 10);
+    sDriverTo[sDriverCount] = strtol(end + 1, &end, 10);
+    sDriverVer[sDriverCount++] = (*end == ':') ? strtol(end + 1, NULL, 10) : 1;   // FROM-TO[:POLICY]
     return TRUE;
 }
 static f32 sDriverSx, sDriverSy;
 void PortInputDriverStick(f32 x, f32 y) { sDriverSx = x; sDriverSy = y; }   // the stick the driver holds (while its window lasts)
+s32 PortInputDriverPolicy(s32 frame) {
+    for (s32 i = 0; i < sDriverCount; i++) if (frame >= sDriverFrom[i] && frame <= sDriverTo[i]) return sDriverVer[i];
+    return 0;
+}
 BOOL PortInputDriverActive(s32 frame) {
     for (s32 i = 0; i < sDriverCount; i++) if (frame >= sDriverFrom[i] && frame <= sDriverTo[i]) return TRUE;
     return FALSE;

@@ -497,6 +497,38 @@ static __declspec(noinline) void PortBattleDriver(void) {
     PortActionOption opts[12];
     s32 n = BattleListActions(f0 + 0x20, opts);
     s32 wantLimb = -1, wantKey = 0;
+    if (PortInputDriverPolicy(sFrames) == 2) {
+        // Policy 2: block an attack (with the sturdiest limb that has a block), attack when the enemy blocks nothing and
+        // only recharges (arms first: 2 energy for 10), do not attack into a block (return damage), else recharge.
+        const u8* gdb2 = *(const u8**)((u8*)gGameDb + 0xC);
+        s32 ekey = *(s32*)(f1 + 0x38);
+        s32 ekind = *(const s32*)(*(const u8**)(gdb2 + 0x08) + *(const s32*)(*(const u8**)(gdb2 + 0x430) + ekey * 0x14 + 4) * 0x24 + 8);
+        s32 kd[12], lb[12], hp[12];
+        for (s32 k = 0; k < n; k++) {
+            const u8* arow = *(const u8**)(gdb2 + 0x430) + opts[k].action * 0x14;
+            kd[k] = *(const s32*)(*(const u8**)(gdb2 + 0x08) + *(const s32*)(arow + 4) * 0x24 + 8);
+            lb[k] = -1; hp[k] = 0;
+            for (s32 l = 0; l < 5; l++) if (((u8**)f0)[l] == opts[k].limb) lb[k] = l;
+            if (lb[k] >= 0) { u8** pf = FighterStatsGetPart(f0 + 0x20, lb[k]); if (pf) hp[k] = **(s32**)pf; }
+        }
+        bool attacked = ekind == 0 && elimb >= 0 && elimb <= 3;
+        bool blocking = ekind == 1;
+        s32 want = attacked ? 1 : blocking ? 3 : 0;
+        for (s32 pass = 0; pass < 4 && wantLimb < 0; pass++) {
+            s32 kind = pass == 0 ? want : pass == 1 ? (want == 1 ? 3 : 1) : pass == 2 ? 3 : 2;
+            if (kind == 1 && !attacked) continue;
+            if (kind == 0 && (blocking || en < 3)) continue;
+            s32 bestK = -1;
+            for (s32 k = 0; k < n; k++) {
+                if (kd[k] != kind || lb[k] < 0) continue;
+                if (kind == 1 && en < 1) continue;
+                // block: the highest hit points; attack: the arms first
+                if (bestK < 0) bestK = k;
+                else if (kind == 1 ? hp[k] > hp[bestK] : ((lb[k] <= 1) && lb[bestK] > 1)) bestK = k;
+            }
+            if (bestK >= 0) { wantLimb = lb[bestK]; wantKey = opts[bestK].action; }
+        }
+    } else {
     bool threat = elimb >= 0 && elimb <= 3;
     // The action kinds (action row type -> kind): 0 attack, 1 block, 3 and 2 the recharges. Block an attack while the energy
     // is 2 or more, attack with 4 or more (the legs' and head's limbs first), else recharge.
@@ -518,6 +550,7 @@ static __declspec(noinline) void PortBattleDriver(void) {
         for (s32 lo = 0; lo < 5 && wantLimb < 0; lo++)
             for (s32 k = 0; k < n; k++)
                 if (kinds[k] == tryKinds[t] && limbs[k] == kLimbOrder[lo]) { wantLimb = limbs[k]; wantKey = opts[k].action; break; }
+    }
     }
     if (wantLimb < 0 && n > 0) {
         for (s32 l = 0; l < 5; l++) if (((u8**)f0)[l] == opts[0].limb) wantLimb = l;
