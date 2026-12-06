@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "22:41",
+   "text": "22 more of the lab's routines are decompiled (round 27), mostly the small graphics-chip setup steps and thin helpers."
+  },
+  {
+   "date": "2026-12-06",
    "time": "22:28",
    "text": "Tidier lab: all the welding machine's routines now live together in one place, with the game playing exactly as before."
   },
