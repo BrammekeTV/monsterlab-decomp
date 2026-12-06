@@ -36,7 +36,6 @@ void   fn_8016A43C(u8* p);                                       // 0x8016A43C
 void   fn_8016A788(u8* p);                                       // 0x8016A788
 
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
-s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                       // 0x8019BD18 (routes event to widget)
 
 void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 
@@ -145,13 +144,6 @@ void StartConversationID(u32 a0) {
         }
     }
     WasButtonPressed(1);
-}
-
-// 0x8019BE40
-// Sends a play-animation event (the animation hash) to the widget.
-void UIPlayAnim(void* w, u32 anim) {
-    u32 ev = anim;
-    UIElement_PlayUIAnimByHash((u8*)w, &ev);
 }
 
 // 0x80147554

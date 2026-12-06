@@ -18,7 +18,6 @@ extern "C++" void UpdateAllZoneEntities(void);  // 0x80010228 (C++ linkage, defi
 typedef void (*CamModeFn)(void*, s32);            // camera vtable + 0xC
 typedef void (*CamLookFn)(void*, f32*, f32*);     // camera vtable + 0x2C
 typedef void (*CamBlendFn)(void*, f32);           // camera vtable + 0x30
-typedef s32 (*TreeVisitFn)(void*, void*);         // widget tree callback
 
 // Limb list filled by TargetListDecode: count sits at +0x14 (same layout as part_instance.cpp).
 struct TargetListBuf {
@@ -259,23 +258,6 @@ void fn_8001D4FC(u8* mgr) {
             p += 0x1A4;
         }
         UpdateAllZoneEntities();
-    }
-}
-
-// 0x8019BFF8
-// Walks the child tree of a widget (children at +0x120, siblings at +0x124): cb(child, arg) returns
-// 0 to descend into the child, -7 to skip it, anything else (-6) to stop this level.
-void UIWidgetWalkTree(void* obj, void* cb, void* arg) {
-    u8* c;
-    s32 r;
-
-    for (c = *(u8**)((u8*)obj + 0x120); c != NULL; c = *(u8**)(c + 0x124)) {
-        r = ((TreeVisitFn)cb)(c, arg);
-        if (r == 0) {
-            UIWidgetWalkTree(c, cb, arg);
-        } else if (r != -7) {
-            break;
-        }
     }
 }
 

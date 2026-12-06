@@ -1,0 +1,2603 @@
+#include "types.h"
+#include "engine/engine.h"
+#include "engine/math.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#include "revolution.h"
+#include <math.h>
+#include "game/part.h"
+#include "engine/rend.h"
+#include "game/fp_convert.h"
+#include "engine/view.h"
+#include "game/character.h"
+#include "game/node_ref.h"
+#include <stddef.h>
+#include "revolution.h"   // MEMAllocator, OSTime, GXWGFifo
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
+
+extern "C++" void* gScreenSets;                  // 0x805FB654
+
+extern const char lbl_80381868[];          // 0x80381868 (string block)
+
+void  fn_801AA760(u8* out, u8* key);                     // 0x801AA760 (leaf)
+
+extern const char lbl_80383850[];                        // 0x80383850 (string)
+
+extern f32 lbl_805FFBB0;                                 // 0x805FFBB0
+
+extern f32 lbl_805FFBB4;                                 // 0x805FFBB4
+
+typedef s32  (*NodeFn)(u8* node, u8* entry);
+
+void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // signature from draft
+
+void  fn_80009840(u8* p);                                           // 0x80009840
+
+void  fn_8016F854(f32* out, void* a, s32 b);                        // 0x8016F854 (signature guessed)
+
+extern s32 gScreenHeight;         // 0x805F938C
+
+extern s32 gScreenWidth;          // 0x805F9388
+
+extern u8 lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
+
+extern u8 lbl_8047C640[];         // 0x8047C640
+
+extern void* lbl_805FB5F8;        // 0x805FB5F8
+
+void   GameLog(int level, int category, const char* fmt, ...);   // 0x8000B2F0
+
+void*  ScreenSet_FindScreen(void* set, u32 hash);                         // 0x80198E68
+
+extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
+
+void*       FontDrawText(u8* a0, s32 a1, u8* a2, u32 a3, u32 a4, u32* a5, u32 a6, s32 a7,
+                        f32 f1, f32 f2, f32 f3, f32 f4, s32 a8);                // 0x801BA9C4
+
+void fn_8018DEF4(void* sets);
+
+void fn_801D65C0(void);
+
+void UIScreen_StopLoopingSfx(void* obj);
+
+void* UIWidgetFindChild(void* widget, u32 hash);
+
+s32 fn_80199094(void* obj);   // src/engine/small_8019c.cpp
+
+s32 fn_80199100(void* obj);   // src/engine/small_8019c.cpp
+
+extern void* lbl_805FB670;
+
+s32   fn_801E6FAC(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
+
+extern u8   gIdPool[];                                          // 0x8048A8F0
+
+int   SysSprintf(char* buf, const char* fmt, ...);
+
+void  ZoneLog(void* loader, const char* fmt, ...);
+
+s32   UIScreen_OnPush(void* obj);                                         // 0x80199618
+
+void  UIActivationGrid_Reset(void* p);                                           // 0x8019A994
+
+}
+
+extern "C++" s32   fn_80199054(void* obj);  // 0x80199054 (C++ linkage in this repo)
+
+extern "C" {
+u8*   GetGlobalSettings(void);
+
+void  fn_801384B0(u8* world, s32 slot, s32 a);                        // 0x801384B0
+
+s32   fn_801D3A60(s32 zone);                                          // 0x801D3A60
+}
+
+typedef void (*VFnVoid)(void*);
+
+extern "C" {
+void RendClear(int flags, int a, int b, f32 depth);                         // 0x801534F0
+
+s32 UIScreen_CollectDrawList(u8* arg0, s32 arg1, u8* arg2);                        // 0x801999D4
+
+s32 UIElement_CompareDepth(u8** a, u8** b);                                            // 0x80199540 (sort compare)
+
+void fn_801D65B4(void);                                                     // 0x801D65B4
+
+void fn_80336FE0(void* base, s32 n, s32 size, void* cmp);                   // 0x80336FE0 (sort)
+
+extern const char lbl_80382010[];   // 0x80382010 ("UIList : reallocation attempt with streaming ...\n")
+}
+
+// Widget type hashes in a screen set's widget stack.
+static const u32 kHashLoading = 0x6825C6AEu;      // "Loading"
+
+static const u32 kHashTypeBlockable = 0x1B6732BBu;
+
+static const u32 kHashBlockFlagChild = 0x8DC6BEC1u;
+
+extern "C" {
+u32     PadGetHeld(s32 chan);                                   // 0x801B9B98
+
+extern f32   lbl_805FF918;              // 0x805FF918 zero constant
+
+void* fn_801D40E0(s32 n);                                         // 0x801D40E0
+
+u32   StringHash(const char* s);                                  // 0x801EB704
+
+void* UIFindElement(u32 hash);                                    // 0x80195464
+
+u8*   fn_8019BF64(u8* widget, u32 hash);                          // 0x8019BF64
+
+s32   fn_8019BC80(u8* w, u32 a);                                  // 0x8019BC80
+
+u8*   fn_801B3308(void);                                          // 0x801B3308
+
+void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
+
+void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
+
+u8* fn_801F61AC(u8* arg0, s32 arg1);                                  // 0x801F61AC
+}
+
+extern "C++" void* fn_801953E4(u32 hash);                      // 0x801953E4
+
+typedef s32 (*WidgetVFn)(u8* w, s32 a);
+
+extern "C" {
+void StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
+
+extern f32   lbl_805FF91C;                                         // 0x805FF91C (stick low dead-zone edge)
+
+extern f32   lbl_805FF920;                                         // 0x805FF920 (stick high dead-zone edge)
+
+BOOL     fn_801E4B2C(u8* obj, u32* handle);                  // 0x801E4B2C
+
+extern u8   lbl_8048A8B4[];
+
+extern u8   lbl_805FB8C8[];
+}
+
+typedef s32 (*VFnII)(void*, s32);
+
+extern "C" {
+void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
+
+void  UIText_CacheCurrentPage(void* el);                                     // 0x8019DB40
+
+void  UIText_BuildCharColours(void* el);                                     // 0x8019E27C
+
+s32   UITextMeasureFormatLength(const char* text);                             // 0x8019EAA4
+
+s32   UIText_SubstituteText(void* el);                                     // 0x8019EB94
+
+s32   UIText_WordWrap(void* el);                         // 0x8019F5A8
+
+extern f32  lbl_805F9408;              // 0x805F9408 (45.0f)
+
+extern u8   lbl_805F940C;              // 0x805F940C (allocation tag)
+
+extern void* lbl_805FB1C8;
+
+extern u8*   lbl_805FBBE0;
+
+typedef struct ScopedLock { u8 pad[4]; } ScopedLock;
+
+void ScopedLockCtor(ScopedLock* l);                                                 // 0x801F5384
+
+void ScopedLockDtor(ScopedLock* l, s32 flags);                                      // 0x801F53B0
+
+void* EventPost(s32 id, void* sender);                                              // 0x801F3918
+
+s32 PlaySoundAt(void* sound, int a, const void* pos, int b);                        // 0x80209ABC
+
+s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
+
+s32 WorldGetEntityZone(void* world, void* entity);                                  // 0x80132458
+
+BOOL ZoneIsLoaded(void* world, s32 zone);                                           // 0x8012F408
+
+void fn_80137684(u8* world, s32 slot);                                              // 0x80137684
+
+s32 fn_8018CF1C(void* sets, void* widget);                                         // 0x8018CF1C
+
+void fn_801C83AC(u8* mgr, u8* item);                                                // 0x801C83AC
+
+BOOL fn_801F5220(void);                                                             // 0x801F5220
+
+void fn_8020A68C(s32 zone);                                                         // 0x8020A68C
+
+extern u8 gWorldState[];                                                            // 0x803E6D00
+
+extern u8 lbl_8047C760[];                                                           // effect manager
+}
+
+extern "C++" s32 gZoneResourceSize;                                                 // 0x805FB94C
+
+typedef void (*VoidIntFn)(u8*, s32);
+
+typedef u8*  (*GetPtrFn)(u8*);
+
+typedef void (*RespawnFn)(u8*, u8*, s32, s32, s32, f32);
+
+typedef u8*  (*GetObjFn)(u8* self);
+
+typedef void (*VSetFn)(u8* obj, s32 v);
+
+typedef s32 (*TreeVisitFn)(void*, void*);         // widget tree callback
+
+extern "C" {
+void    fn_801EBAB8(u8* pool);                                                                     // 0x801EBAB8
+
+void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
+
+extern "C++" void* gEventMgr;
+}
+
+extern void* lbl_805FB658;        // 0x805FB658 (game_ui.cpp), global render object
+
+extern "C" {
+s32    UIRenderModule_BeginFrame(void* gx);                         // 0x8019600C
+
+s32 UIRenderModule_EndFrame(void* gx);                         // 0x801960E4, result unused by caller
+
+s32    fn_8018CD34(void* obj);                        // 0x8018CD34, draw callback
+
+s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                       // 0x8019BD18 (routes event to widget)
+
+void BufferFree(void* p);                            // 0x801D4980
+
+void operator_delete(void* p);                       // 0x801D426C
+
+extern f32 lbl_805FD0F8;                     // 0x805FD0F8 (0.0f)
+
+extern f32 lbl_805FD100;                     // 0x805FD100 (stick low threshold)
+
+extern f32 lbl_805FD104;                     // 0x805FD104 (stick high threshold)
+
+s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
+
+void* fn_80209814(void* v);                                       // 0x80209814
+}
+
+extern "C++" void* lbl_805FBBAC;                 // voice SFX handle
+
+extern "C" {
+extern const char lbl_80382314[];  // 0x80382314 (debug string)
+
+typedef void (*VFn8)(u8*, s32, s32, s32, s32, s32, s32, f32);
+
+u8*   fn_801BC1C0(u8* node, s32 id);                                    // 0x801BC1C0
+
+u8*   fn_801BC6F0(u8* base, s32 sub, s32 id);                           // 0x801BC6F0
+
+BOOL  fn_801BC41C(u8* node, u8* mgr);                                   // 0x801BC41C
+
+void fn_801BC350(u8* a, u8* b);         // 0x801BC350
+
+void fn_801BB478(u8* p, s32 a1);        // 0x801BB478
+
+extern u8  lbl_8048A8A8[];           // 0x8048A8A8 (__register_global_object handle)
+
+void       __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
+
+u8*        fn_801E54A4(u8* p, s32 del);  // 0x801E54A4
+
+f32 CameraPointDepthFraction(u8* camera, f32* vec);                                                       // 0x800734B4
+
+extern f32 lbl_805FD5F0;  // 1.0f
+
+void fn_801894B8(u8* p);                         // small_8018.cpp
+
+void fn_801894F4(u8* p);
+
+s32 fn_801EE46C(u8* handle, const char* path);
+
+void fn_801EE4B8(u8* handle);
+
+s32 fn_801EE504(u8* handle);                     // src/leaf
+
+s32 fn_801EE50C(u8* handle, u8* buf, s32 size, s32 flag);
+
+s32 UIRfFont_LoadAlbum(u8* arg0, u8* font, const char* name);
+
+extern s32 lbl_805F93BC;
+
+s32     CombatHud_GetSelectedPart(void);                       // 0x8004935C
+}
+
+typedef void (*StateFn)(void*, void*);                      // UI state vtable +0x10 / +0x14: (state, machine)
+
+typedef u8* (*StateSubFn)(void*);                           // UI state machine sub-object vtable +0x18
+
+extern "C" {
+void   EventMgrDispatchTo(void* mgr, void* obj, void* cb, void* ctx);            // 0x801B9FA4
+
+s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4);                                                 // 0x801BB3D4 (event callback)
+
+s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                                                 // 0x801BB434 (event callback)
+
+void   HudCheckEventTriggers(u8* hud);                                              // 0x801BB8A0
+
+void   fn_801BC098(u8* state, u8* hud);                                   // 0x801BC098
+
+void  UIScreen_StartTransition(u8* screen);                                // 0x80199738
+}
+
+extern const char lbl_80383820[];   // 0x80383820 (debug string)
+
+extern "C" {
+s32     fn_8019555C(u8* list);                                  // 0x8019555C (leaf)
+
+u8*      fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf)
+
+f32     fn_801AA728(u8* entry);                                 // 0x801AA728 (leaf)
+
+extern u32 lbl_805F9690;            // 0x805F9690 (invalid-handle sentinel)
+
+s32    fn_80204210(u8* e);                                       // 0x80204210
+
+s32  TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
+
+extern void* gStringTable2;                                     // 0x805FB90C
+}
+
+extern u8 lbl_80375E24[];
+
+extern u8 lbl_80375E4C[];
+
+extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
+
+extern "C" void fn_801EF070(u8*, s32);
+
+extern s32 lbl_805F95F8;
+
+extern u8 lbl_80412BF8[];
+
+extern u8 lbl_803C2A20[];
+
+extern s32 lbl_805FB218;
+
+extern "C" u8* ScreenSetsCurrent(u8* a3);  // 0x8018D1E4
+
+extern "C" {
+void fn_8018D2B8(const char* fmt, ...);  // 0x8018D2B8
+
+void UIDebugLog(const char* fmt, ...);  // 0x8018D370
+
+void* ScreenSetFindElement(void* set, u32 hash);  // 0x80198F18
+
+s32 ScreenSet_Draw(u8* set, s32 pass);  // 0x801985BC
+
+void UIWidgetWalkTree(void* obj, void* cb, void* arg);  // 0x8019BFF8
+
+void UIInput_StickToDirection(s32 pad, u32 held, u8* out);  // 0x80198350
+
+void UIPlayAnim(void* w, u32 anim);  // 0x8019BE40
+
+void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2);  // 0x801BBC9C
+}
+
+// Element lookup using the log strings at lbl_80381868 +0x40 / +0x238.
+static u8* FindElementA(u32 hash) {
+    void* set = ScreenSetsCurrent((u8*)gScreenSets);
+    if (set == NULL) {
+        UIDebugLog(lbl_80381868 + 0x40);
+        return NULL;
+    }
+    u8* el = (u8*)ScreenSetFindElement(set, hash);
+    if (el == NULL) {
+        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        return NULL;
+    }
+    return el;
+}
+
+// Entry `i` of the ring buffer at p (head +0x10, tail +0x14, capacity +0x18, items +0x1C, stride
+// 0x88), or NULL when the index is not inside the live range.
+static u8* RingEntry(u8* p, s32 i) {
+    s32 head = *(s32*)(p + 0x10);
+    s32 cap = *(s32*)(p + 0x18);
+    if (i < 0 || i >= cap) return NULL;
+    s32 lo = i;
+    s32 hi = i;
+    if (i < head) {
+        lo = i + cap;
+        hi = i + cap;
+    }
+    if (head <= lo && lo <= hi) return *(u8**)(p + 0x1C) + i * 0x88;
+    return NULL;
+}
+
+// Moves the tail index of the ring buffer back by one (or empties it when head == tail).
+static void RingPopTail(u8* p) {
+    s32 tail = *(s32*)(p + 0x14);
+    if (tail == *(s32*)(p + 0x10)) {
+        *(s32*)(p + 0x14) = -1;
+        *(s32*)(p + 0x10) = -1;
+    } else {
+        s32 n = tail - 1;
+        if (n < 0) n = *(s32*)(p + 0x18) - 1;
+        *(s32*)(p + 0x14) = n;
+    }
+}
+
+static inline s32 GS(s32 off) { return *(s32*)(GetGlobalSettings() + off); }
+
+// True when the widget is a blocking one: type "Loading", or 0x1B6732BB whose child 0x8DC6BEC1
+// has flag 2 set.
+static inline s32 WidgetBlocks(u8* w) {
+    if (w == NULL) return 0;
+    u32 type = *(u32*)w;
+    if (type == kHashLoading) return 1;
+    if (type == kHashTypeBlockable) {
+        u8* child = (u8*)UIWidgetFindChild(w, kHashBlockFlagChild);
+        if (*(u32*)(child + 0x64) & 2) return 1;
+    }
+    return 0;
+}
+
+// Slot i of a list (count +0, capacity +4, element size +8, data +0x10); NULL when out of range.
+static inline u8* ListSlot(u8* list, s32 i) {
+    if (i < 0 || i >= *(s32*)(list + 0x4)) return NULL;
+    return *(u8**)(list + 0x10) + i * *(s32*)(list + 0x8);
+}
+
+extern "C" {
+// Clears the widget's tint (zero colour at +0x80) and calls its vtable slot 0x2C with 0x20.
+static void ScreenSetsClearTint(u8* w) {
+    fn_8019BC80(w, 0);
+    *(f32*)(w + 0x80) = 0.0f;
+    *(f32*)(w + 0x84) = 0.0f;
+    *(f32*)(w + 0x88) = 0.0f;
+    *(f32*)(w + 0x8c) = 0.0f;
+    (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x2c))(w, 0x20);
+}
+}
+
+// Sum of the global-settings counters at +lo .. +hi (step 4).
+static inline s32 SettingsSum(u32 lo, u32 hi) {
+    s32 n = 0;
+    for (u32 off = lo; off <= hi; off += 4) n += *(s32*)(GetGlobalSettings() + off);
+    return n;
+}
+
+// Number of zone slots (13 per-category counters at +0x34 .. +0x64).
+static inline s32 SlotCount(void) { return SettingsSum(0x34, 0x64); }
+
+// Number of zones: counters at +0x68 .. +0x98 plus zone 0.
+static inline s32 ZoneCount(void) { return 1 + SettingsSum(0x68, 0x98); }
+
+// Slot record (0x30 bytes each, list at world+0xB0), or NULL when the index is out of range.
+static inline u8* SlotAt(u8* w, s32 idx) {
+    if (idx >= 0 && idx < SlotCount()) return *(u8**)(w + 0xB0) + idx * 0x30;
+    return NULL;
+}
+
+// Zone number stored in a slot (+0x8), -2 when the index is out of range.
+static inline s32 SlotZoneOf(u8* w, s32 idx) {
+    if (idx >= 0 && idx < SlotCount()) return *(s32*)(*(u8**)(w + 0xB0) + idx * 0x30 + 8);
+    return -2;
+}
+
+// Zone resource block, or NULL when the zone number is out of range.
+static inline u8* ZoneRes(u8* w, s32 zone) {
+    if (zone >= 0 && zone < ZoneCount()) return *(u8**)(*(u8**)w + 0x1A4) + zone * gZoneResourceSize;
+    return NULL;
+}
+
+// Zone resource block of the global world.
+static inline u8* ZoneResG(s32 zone) {
+    return *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+}
+
+// Entity i of a zone (statics first, then dynamics); *rec = its 0x40-byte record.
+static inline u8* ZoneEnt(u8* z, s32 i, u8** rec) {
+    s32 statics = *(s32*)(z + 0x94);
+    if (i < statics) {
+        *rec = *(u8**)(z + 0x8C) + i * 0x40;
+        return (*(u8***)(z + 0x120))[i];
+    }
+    *rec = *(u8**)(z + 0x90) + (i - statics) * 0x40;
+    return (*(u8***)(z + 0x12C))[i - statics];
+}
+
+// Effect + sound at an entity's position (model block at entity +0x9C).
+static inline void DespawnEffect(u8* e) {
+    u8* model = *(u8**)(e + 0x9C);
+    if (model == NULL) return;
+    f32 p[4] = { *(f32*)(e + 0x18), *(f32*)(e + 0x1C), *(f32*)(e + 0x20), 0.0f };
+    SpawnEffectAt(lbl_8047C760, *(u32*)(model + 0x1E4), p, NULL);
+    PlaySoundAt(*(void**)(model + 0x1F4), 0, e + 0x18, 0);
+}
+
+// Clears bit 1 of the object returned by virtual slot 0xC (when there is one).
+static inline void ClearBit1(u8* e) {
+    if ((*(GetPtrFn*)(*(u8**)e + 0xC))(e) != NULL) {
+        u8* v = (*(GetPtrFn*)(*(u8**)e + 0xC))(e);
+        *(u32*)(v + 8) &= 0xFFFFFFFDu;
+    }
+}
+
+extern "C" {
+// Frees a counted buffer {ptr, count, kind}: kinds 1 and 2 are released with BufferFree.
+static inline void SirFreeBuf(u8* ptr, s32 kind) {
+    if (ptr != NULL) {
+        if (kind == 2) BufferFree(ptr);
+        else if (kind == 1) BufferFree(ptr);
+    }
+}
+}
+
+static inline f32 absf(f32 v) { return v < 0.0f ? -v : v; }
+
+extern "C" {
+// Start of the cumulative zone ranges: sum of the first n 32-bit counts at global settings +0x68.
+static s32 SettingPrefix(s32 n) {
+    s32 sum = 0;
+    for (s32 i = 0; i < n; i++) sum += *(s32*)(GetGlobalSettings() + 0x68 + i * 4);
+    return sum;
+}
+
+// True when zone id x lies in the ranges of the 7th, 8th or 9th zone counts (checked in the
+// order 8th, 7th, 9th).
+static BOOL InLateZoneRanges(s32 x) {
+    return (SettingPrefix(7) + 1 <= x && x <= SettingPrefix(8)) ||
+           (SettingPrefix(6) + 1 <= x && x <= SettingPrefix(7)) ||
+           (SettingPrefix(8) + 1 <= x && x <= SettingPrefix(9));
+}
+
+// Makes sure a camera is current: with no camera, pulls the matrix from the level object (virtual
+// slot 0x38), applies it to the main camera and returns the current camera global.
+static u8* ResolveCamera(u8* cam) {
+    if (cam == NULL) {
+        f32 mtx[3][4];
+        u8* obj = *(u8**)(lbl_803C4298 + 0x4);
+        (*(void (**)(u8*, f32(*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
+        CameraSetMatrix(lbl_8047C640, mtx);
+        fn_80009840(lbl_803C4298);
+        cam = (u8*)lbl_805FB5F8;
+    }
+    return cam;
+}
+
+// Bilinear blend of the camera's two view-plane rectangles (+0x120 near, +0x150 far; four corners
+// of 3 floats each) at the screen position (x, y); gives the ray's near and far points.
+static void ScreenRay(u8* cam, f32 x, f32 y, f32* nr, f32* fr) {
+    f32 W = (f32)gScreenWidth;
+    f32 H = (f32)gScreenHeight;
+    f32 one = lbl_805FD5F0;
+    f32 u = x / W;
+    f32 v = one - (y / H);
+    f32 a = (one - u) * v;
+    f32 b = u * v;
+    f32 w = one - v;
+    f32 c = u * w;
+    f32 d = (one - u) * w;
+#define M(off) (*(f32*)(cam + (off)))
+    nr[0] = ((M(0x12C) * b + M(0x120) * a) + M(0x138) * c) + M(0x144) * d;
+    nr[1] = ((M(0x130) * b + M(0x124) * a) + M(0x13C) * c) + M(0x148) * d;
+    nr[2] = ((M(0x134) * b + M(0x128) * a) + M(0x140) * c) + M(0x14C) * d;
+    fr[0] = ((M(0x15C) * b + M(0x150) * a) + M(0x168) * c) + M(0x174) * d;
+    fr[1] = ((M(0x160) * b + M(0x154) * a) + M(0x16C) * c) + M(0x178) * d;
+    fr[2] = ((M(0x164) * b + M(0x158) * a) + M(0x170) * c) + M(0x17C) * d;
+#undef M
+}
+}
+
+// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if that
+// returned something).
+static void EnsureVoiceSfxHandle(void) {
+    if (lbl_805FBBAC == NULL) {
+        void* v = fn_801D40E0(1);
+        if (v != NULL) v = fn_80209814(v);
+        lbl_805FBBAC = v;
+    }
+}
+
+// Part-select feedback: select sound, then the two UI events (the second one is per part).
+static void PartSelectFeedback(u32 partEvent) {
+    EnsureVoiceSfxHandle();
+    PlaySound(0x46712111u, 0, 0, 0, 0, 0);
+    UIEvent_SendToAllScreens(0xD521D574u);
+    UIEvent_SendToAllScreens(partEvent);
+}
+
+extern "C" {
+// Queue slot allocation shared by fn_801E4E20 / fn_801E4FE0: pops the previous slot of the ring
+// (head +0x10, tail +0x14, capacity +0x18, slots of 0x28 bytes at the pointer +0x1C), or NULL
+// when the ring is full.
+static u8* QueueTakeSlot(void) {
+    u8* t = lbl_8048A8B4;
+    s32 head = *(s32*)(t + 0x10);
+    s32 tail = *(s32*)(t + 0x14);
+    s32 cap = *(s32*)(t + 0x18);
+    if (head == (tail + 1) % cap) {
+        return NULL;
+    }
+    head -= 1;
+    if (head < 0) {
+        head = cap - 1;
+    }
+    tail = *(s32*)(t + 0x14);
+    *(s32*)(t + 0x10) = head;
+    if (tail < 0) {
+        *(s32*)(t + 0x14) = head;
+        *(s32*)(t + 0x8) = 0;
+    }
+    s32 ok = 0;
+    if (head >= 0 && head < *(s32*)(t + 0x18)) {
+        cap = *(s32*)(t + 0x18);
+        s32 mid = head;
+        s32 end = *(s32*)(t + 0x14);
+        if (end < head) {
+            if (head <= end) {
+                mid = head + cap;
+            }
+            end += cap;
+        }
+        if (head <= mid && mid <= end) {
+            ok = 1;
+        }
+    }
+    if (ok == 0) {
+        return NULL;
+    }
+    return *(u8**)(t + 0x1C) + head * 0x28;
+}
+
+// Initializes a taken slot (state 1, fresh generation) and returns its handle
+// (generation << 7 | slot index); with no slot returns the invalid-handle sentinel.
+static u32 QueueMakeHandle(u8* slot) {
+    u8* t = lbl_8048A8B4;
+    u32 handle = lbl_805F9690;
+    if (slot != NULL) {
+        *(s32*)(slot + 0x4) = 1;
+        *(s32*)(slot + 0x20) = 0;
+        *(s32*)(slot + 0x8) = 0;
+        u32 gen = *(u32*)(t + 0x20);
+        *(u32*)(slot + 0x24) = gen;
+        *(u32*)(t + 0x20) = gen + 1;
+        if (gen + 1 >= 0x01FFFFFFu) {
+            *(u32*)(t + 0x20) = 0;
+        }
+        handle = (*(u32*)(slot + 0x24) << 7) | (u32)((s32)(slot - *(u8**)(t + 0x1C)) / 40);
+    }
+    return handle;
+}
+
+// Finds the slot of a handle in owner's table (+4), NULL when invalid or the generation differs.
+static u8* QueueFindSlot(u8* owner, u32 handle) {
+    if (handle + 0x10000 == 0xFFFF) {
+        return NULL;
+    }
+    u8* slot = *(u8**)(owner + 0x4) + (handle & 0x7F) * 0x28;
+    if ((handle >> 7) != *(u32*)(slot + 0x24)) {
+        return NULL;
+    }
+    return slot;
+}
+}
+
+// Ring-buffer record at the tail index of q (0x28-byte records), or NULL when the index is
+// outside the buffer.
+static inline u8* RingTail(u8* q) {
+    s32 head = *(s32*)(q + 0x10);
+    s32 idx  = *(s32*)(q + 0x14);
+    s32 cap  = *(s32*)(q + 0x18);
+    s32 ok = 0;
+    if (idx >= 0 && idx < cap) {
+        s32 v = idx, hi = idx;
+        if (idx < head) { v = idx + cap; hi = idx + cap; }
+        if (head <= v && v <= hi) ok = 1;
+    }
+    return ok ? *(u8**)(q + 0x1C) + idx * 0x28 : NULL;
+}
+
+// Pops the tail index of a ring buffer (empties it when head == tail).
+static inline void RingPop(u8* q) {
+    s32 tail = *(s32*)(q + 0x14);
+    if (tail == *(s32*)(q + 0x10)) {
+        *(s32*)(q + 0x14) = -1;
+        *(s32*)(q + 0x10) = -1;
+    } else {
+        s32 t = tail - 1;
+        if (t < 0) t = *(s32*)(q + 0x18) - 1;
+        *(s32*)(q + 0x14) = t;
+    }
+}
+
+// 0x8000B880
+extern "C" void fn_8000B880(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x18) = a4;
+}
+
+// 0x8000B888
+extern "C" u32 fn_8000B888(u8* a3) {
+    // Bit 0 of the flags word at +0x148.
+    return *(u32*)(a3 + 0x148) & 1;
+}
+
+// 0x8000B894
+extern "C" u32 fn_8000B894(u8* a3) {
+    // Bit 1 of the flags word at +0x148.
+    return (*(u32*)(a3 + 0x148) >> 1) & 1;
+}
+
+// Script object flags.
+// 0x8000B8A0
+extern "C" u32 ScriptIsPaused(u8* a3) { return (*(u32*)(a3 + 0x148) >> 5) & 1; }
+
+// 0x8000B8AC
+extern "C" u32 ScriptIsStopped(u8* a3) { return (*(u32*)(a3 + 0x148) >> 6) & 1; }
+
+// 0x8000B8B8
+extern "C" u32 fn_8000B8B8(u8* a3) {
+    // True when bits 2..4 of the flags word at +0x148 are all clear.
+    return (*(u32*)(a3 + 0x148) & 0x1C) == 0;
+}
+
+// 0x8000B8CC
+extern "C" s32 fn_8000B8CC(u8* a3) {
+    return *(s32*)(a3 + 0x150);
+}
+
+// 0x8000B8D4
+extern "C" void fn_8000B8D4(u8* a3, s32 a4) {
+    u32 flags = *(u32*)(a3 + 0x148);
+    if (a4 != 0) {
+        flags |= 0x20;
+    } else {
+        flags &= ~0x20u;
+    }
+    *(u32*)(a3 + 0x148) = flags;
+}
+
+// 0x8000B8FC
+extern "C" void fn_8000B8FC(u8* a3, s32 a4) {
+    u32 flags = *(u32*)(a3 + 0x148);
+    if (a4 != 0) {
+        flags |= 0x40;
+    } else {
+        flags &= ~0x40u;
+    }
+    *(u32*)(a3 + 0x148) = flags;
+}
+
+// 0x8000B924
+extern "C" void fn_8000B924(u8* a3, s32 a4, s32 a5) {
+    u32 flags = (*(u32*)(a3 + 0x148) | 1u) & ~2u;
+    u32 mask = *(u32*)(a3 + 0x14c);
+    *(s32*)(a3 + 0x150) = a5;
+    *(u32*)(a3 + 0x14c) = mask | (u32)a4;
+    *(u32*)(a3 + 0x148) = flags;
+}
+
+// 0x8000B948
+extern "C" void fn_8000B948(u8* a3) {
+    u32 flags = *(u32*)(a3 + 0x148);
+    *(s32*)(a3 + 0x150) = 0;
+    flags &= ~1u;
+    *(u32*)(a3 + 0x14c) = 0;
+    *(u32*)(a3 + 0x148) = flags;
+}
+
+extern "C" {
+// 0x8000B964
+// Clears the bits of arg1 in the flags at +0x148, sets bit 1 and clears bit 0.
+void fn_8000B964(u8* arg0, s32 arg1) {
+    *(s32*)(arg0 + 0x148) = ((*(s32*)(arg0 + 0x148) & ~arg1) | 2) & ~1;
+}
+
+// 0x8004012C
+// Part-select input: when a direction bit of flags is held and that part is not the one
+// already selected, selects it (SetPartSelected) and plays the feedback. flags == 0 with
+// part 4 not selected selects part 4.
+void HudSelection_HandleInput(s32 flags) {
+    if ((flags & 1) && CombatHud_GetSelectedPart() != 0) {
+        if (SetPartSelected(0) != 0) PartSelectFeedback(0x91661B28u);
+    } else if ((flags & 8) && CombatHud_GetSelectedPart() != 3) {
+        if (SetPartSelected(3) != 0) PartSelectFeedback(0x6CBB4FDDu);
+    } else if ((flags & 4) && CombatHud_GetSelectedPart() != 2) {
+        if (SetPartSelected(2) != 0) PartSelectFeedback(0x23368BBCu);
+    } else if ((flags & 2) && CombatHud_GetSelectedPart() != 1) {
+        if (SetPartSelected(1) != 0) PartSelectFeedback(0xCB8DAE3Eu);
+    } else if (flags == 0 && CombatHud_GetSelectedPart() != 4 && SetPartSelected(4) != 0) {
+        PartSelectFeedback(0xD00B7E35u);
+    }
+}
+
+// 0x80040550
+// Reads stick channel (table value * 16 + 14) and returns a direction bitmask:
+// 4 left, 8 right, 2 down, 1 up, using the dominant axis and +/-0.1 dead zones.
+s32 HudSelection_ReadStickDir(void) {
+    f32 x = lbl_805FD0F8;
+    f32 y = lbl_805FD0F8;
+    s32 result = 0;
+    s32 chan = *(s32*)(lbl_803C4298 + 0x38);
+
+    StickRead(chan * 16 + 14, &x, &y);
+    if (absf(x) >= absf(y)) {
+        if (x < lbl_805FD100) {
+            result |= 4;
+        } else if (x > lbl_805FD104) {
+            result |= 8;
+        }
+    } else {
+        if (y < lbl_805FD100) {
+            result |= 2;
+        } else if (y > lbl_805FD104) {
+            result |= 1;
+        }
+    }
+    return result;
+}
+
+// 0x80073A7C
+// Converts a normalised screen position to pixels: *arg2 = width * x, *arg3 = height * y.
+// With arg0 == NULL it first refreshes the camera matrix from the camera object (vtable slot 0x38).
+void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
+    f32 pos[3];                                      // fn_8016F854 writes three ratios
+    f32 mtx[3][4];
+    if (arg0 == NULL) {
+        u8* cam = *(u8**)(lbl_803C4298 + 4);
+        typedef void (*Fn)(void* self, void* out);
+        (*(Fn*)(*(u8**)cam + 0x38))(cam, mtx);
+        CameraSetMatrix(lbl_8047C640, mtx);
+        fn_80009840(lbl_803C4298);
+        arg0 = lbl_805FB5F8;
+    }
+    fn_8016F854(pos, arg0, arg1);
+    *arg2 = (f32)gScreenWidth * pos[0];
+    *arg3 = (f32)gScreenHeight * pos[1];
+}
+
+// 0x80073B68
+// Screen point (x, y) to world: writes the near and far ray points (when the pointers are given)
+// and the point at fraction t along the ray to out.
+void ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut) {
+    f32 nr[3];
+    f32 fr[3];
+    cam = ResolveCamera(cam);
+    ScreenRay(cam, x, y, nr, fr);
+    if (nearOut != NULL) {
+        nearOut[0] = nr[0];
+        nearOut[1] = nr[1];
+        nearOut[2] = nr[2];
+    }
+    if (farOut != NULL) {
+        farOut[0] = fr[0];
+        farOut[1] = fr[1];
+        farOut[2] = fr[2];
+    }
+    f32 tt = (f32)t;
+    f32 dx = fr[0] - nr[0];
+    f32 dy = fr[1] - nr[1];
+    f32 dz = fr[2] - nr[2];
+    f32 sx = dx * tt;
+    f32 sy = dy * tt;
+    f32 sz = dz * tt;
+    out[0] = nr[0] + sx;
+    out[1] = nr[1] + sy;
+    out[2] = nr[2] + sz;
+}
+
+// 0x80073F58
+// Like ScreenPointToWorld, but the fraction t is derived from the world point `pos` by CameraPointDepthFraction.
+void ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pos, f32* nearOut, f32* farOut, f32 x, f32 y) {
+    f32 nr[3];
+    f32 fr[3];
+    f32 vec[3];
+    cam = ResolveCamera(cam);
+    vec[0] = pos[0];
+    vec[1] = pos[1];
+    vec[2] = pos[2];
+    f64 t = CameraPointDepthFraction(cam, vec);
+    cam = ResolveCamera(cam);
+    ScreenRay(cam, x, y, nr, fr);
+    if (nearOut != NULL) {
+        nearOut[0] = nr[0];
+        nearOut[1] = nr[1];
+        nearOut[2] = nr[2];
+    }
+    if (farOut != NULL) {
+        farOut[0] = fr[0];
+        farOut[1] = fr[1];
+        farOut[2] = fr[2];
+    }
+    f32 tt = (f32)t;
+    f32 dx = fr[0] - nr[0];
+    f32 dy = fr[1] - nr[1];
+    f32 dz = fr[2] - nr[2];
+    f32 sx = dx * tt;
+    f32 sy = dy * tt;
+    f32 sz = dz * tt;
+    out[0] = nr[0] + sx;
+    out[1] = nr[1] + sy;
+    out[2] = nr[2] + sz;
+}
+
+// 0x800E748C
+// Returns 1 if the last matched level-up record (by id at +0x75C of the save records, 0x1C each,
+// count at +0x8E8) has state 1 at +0x744, else 0.
+u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
+    u8* save = lbl_805FBBE0;
+    s32 count = *(s32*)(save + 0x8E8);
+    s32 found = -1;
+    for (s32 i = 0; i < count; i++) {
+        u32 id = *(u32*)(save + i * 0x1C + 0x75C);
+        if (*(u32*)((u8*)lbl_805FB1C8 + 0x24) == id) found = i;
+    }
+    if (found > -1) {
+        s32 state = *(s32*)(save + found * 0x1C + 0x744);
+        return state == 1;
+    }
+    return 0;
+}
+
+// 0x800EFFB4
+// Plays a global sound group entry; creates the voice SFX handle lbl_805FBBAC on first use.
+void UIPlayGlobalGroupSound(u32 a0) {
+    if (lbl_805FBBAC == NULL) {
+        void* v = fn_801D40E0(1);
+        if (v != NULL) v = fn_80209814(v);
+        lbl_805FBBAC = v;
+    }
+    PlaySound(a0, 0, 0, 0, 0, 0);
+}
+}
+
+// Lab books and alerts.
+// 0x801091B4
+extern "C" void ScreenSetsLoadCsv(const char*) { lbl_805FB218 = *(s32*)(lbl_803C2A20 + 0xDC0); }
+
+extern "C" {
+// 0x80128348
+// Entity zone switch: when zone differs from the entity's current zone, calls vtable slot 0x18
+// (arg 1 when the entity is locked in, else 0); in the locked case also clears bit 1 of the
+// object returned by slot 0xC and resets the flags at +0x20/+0x35. Always returns 1.
+s32 fn_80128348(void* entp, s32 zone, s32 arg2) {
+    u8* ent = (u8*)entp;
+    if (zone == arg2) return 1;
+    u8* info = *(u8**)(ent + 0x4);
+    if (info == NULL) return 1;
+    u16 cur = *(u16*)(info + 0x32);
+    if (zone == (s32)cur) return 1;
+    if (cur != 0 && (*(u32*)(info + 0x20) & 3) != 0) {
+        ScopedLock l1;
+        ScopedLockCtor(&l1);
+        (*(VSetFn*)(*(u8**)ent + 0x18))(ent, 1);
+        ScopedLockDtor(&l1, -1);
+        if ((*(GetObjFn*)(*(u8**)ent + 0xC))(ent) != NULL) {
+            u8* o = (*(GetObjFn*)(*(u8**)ent + 0xC))(ent);
+            *(u32*)(o + 0x8) &= ~2u;
+        }
+        u8* a = *(u8**)(ent + 0x4);
+        *(u32*)(a + 0x20) &= 0xFFFDFCFCu;
+        u8* b = *(u8**)(ent + 0x4);
+        *(u32*)(b + 0x20) |= 0x400;
+        *(u8*)(*(u8**)(ent + 0x4) + 0x35) = 0;
+    } else {
+        ScopedLock l2;
+        ScopedLockCtor(&l2);
+        (*(VSetFn*)(*(u8**)ent + 0x18))(ent, 0);
+        ScopedLockDtor(&l2, -1);
+    }
+    return 1;
+}
+
+// 0x80133134
+// True when zone id arg1 lies in the late zone ranges (arg0 is unused).
+BOOL fn_80133134(u8* arg0, s32 arg1) {
+    return InLateZoneRanges(arg1);
+}
+
+// 0x801333B0
+// True when arg1 is in the late zone ranges and equals the id (+0x18) of one of the three
+// objects at arg0 +0x14/+0x18/+0x1C (the first non-null one that matches).
+BOOL fn_801333B0(u8* arg0, s32 arg1) {
+    if (!InLateZoneRanges(arg1)) return 0;
+    u8* p = *(u8**)(arg0 + 0x14);
+    if (p != NULL && arg1 == *(s32*)(p + 0x18)) return 1;
+    p = *(u8**)(arg0 + 0x18);
+    if (p != NULL && arg1 == *(s32*)(p + 0x18)) return 1;
+    p = *(u8**)(arg0 + 0x1C);
+    if (p != NULL && arg1 == *(s32*)(p + 0x18)) return 1;
+    return 0;
+}
+
+// 0x80133698
+// When zone arg1 maps (fn_801D3A60) to the same value as one of the first five zone-count
+// boundaries (+1), runs fn_801384B0 for the mapped id of the end of the first eight counts (+1).
+void fn_80133698(u8* arg0, s32 arg1) {
+    s32 z = fn_801D3A60(arg1);
+    if (z == fn_801D3A60(SettingPrefix(1) + 1) || z == fn_801D3A60(SettingPrefix(2) + 1) ||
+        z == fn_801D3A60(SettingPrefix(3) + 1) || z == fn_801D3A60(SettingPrefix(4) + 1) ||
+        z == fn_801D3A60(SettingPrefix(5) + 1)) {
+        fn_801384B0(arg0, fn_801D3A60(SettingPrefix(8) + 1), 1);
+    }
+}
+
+// 0x80133840
+// If the slot index lies in the last settings range (after the first eight zone groups and up to
+// the ninth), refreshes the five zone slots starting at zone group 1.
+void fn_80133840(u8* world, s32 index) {
+    s32 sum = GS(0x6C);
+    sum = GS(0x68) + sum;
+    sum = sum + GS(0x70);
+    sum = sum + GS(0x74);
+    sum = sum + GS(0x78);
+    sum = sum + GS(0x7C);
+    sum = sum + GS(0x80);
+    sum = sum + GS(0x84);
+    if (sum + 1 > index) return;
+
+    s32 a = GS(0x68);
+    s32 b = GS(0x88);
+    s32 c = GS(0x6C);
+    b = b + a;
+    s32 d = GS(0x70);
+    b = c + b;
+    s32 e = GS(0x74);
+    b = d + b;
+    s32 f = GS(0x78);
+    e = e + b;
+    s32 g = GS(0x7C);
+    f = f + e;
+    s32 h = GS(0x80);
+    f = g + f;
+    s32 i = GS(0x84);
+    if (index > i + (h + f)) return;
+
+    fn_801384B0(world, fn_801D3A60(GS(0x68) + 1), 1);
+    s32 t = GS(0x6C);
+    fn_801384B0(world, fn_801D3A60(GS(0x68) + t + 1), 1);
+    t = GS(0x6C);
+    t = GS(0x68) + t;
+    fn_801384B0(world, fn_801D3A60(t + GS(0x70) + 1), 1);
+    t = GS(0x6C);
+    t = GS(0x68) + t;
+    t = t + GS(0x70);
+    fn_801384B0(world, fn_801D3A60(t + GS(0x74) + 1), 1);
+    t = GS(0x6C);
+    t = GS(0x68) + t;
+    t = t + GS(0x70);
+    t = t + GS(0x74);
+    fn_801384B0(world, fn_801D3A60(t + GS(0x78) + 1), 1);
+}
+
+// 0x8013786C
+// Finishes loading the zone of slot `idx` (slot type 6 -> 3): entities whose home zone changed
+// are moved (or despawned; the player is respawned), placed effects of the zone are stopped,
+// and the zone's screen-set widget is released.
+void fn_8013786C(u8* self, s32 idx) {
+    u8* slot = SlotAt(self, idx);
+    if (slot == NULL || *(s32*)(slot + 4) != 6) return;
+    s32 zone = SlotZoneOf(self, idx);
+    if (!(zone >= 0 && zone < ZoneCount())) return;
+    u8* z = ZoneRes(self, SlotZoneOf(self, idx));
+    if (z == NULL || *(s32*)(z + 0x18) != zone) return;
+
+    ScopedLock lockA;
+    ScopedLockCtor(&lockA);
+    fn_80137684(self, idx);
+    *(s32*)(slot + 4) = 3;
+
+    if (zone >= 0) {
+        u8* zr = ZoneResG(zone);
+        s32 count = *(s32*)(zr + 0x94) + *(s32*)(zr + 0x98);
+        for (s32 i = 0; i < count; i++) {
+            u8* rec;
+            u8* ent = ZoneEnt(ZoneResG(zone), i, &rec);
+            if (!(*(u32*)(rec + 0x20) & 1) || ent == NULL) continue;
+            u8* def = *(u8**)(ent + 4);
+            if (def == NULL) continue;
+            if (!(*(u32*)(def + 0x20) & 3) || *(u16*)(def + 0x30) == 0 || (*(u32*)(def + 0x1C) & 0x400)) continue;
+
+            s32 ez = WorldGetEntityZone(gWorldState, ent);
+            if (ez > 0 && ez <= *(s32*)(*(u8**)gWorldState + 4) && *(void**)(ent + 0x90) != NULL) {
+                if (*(u16*)(def + 0x30) == ez && ZoneIsLoaded(gWorldState, *(u16*)(def + 0x32))) continue;
+                ScopedLock lockB;
+                ScopedLockCtor(&lockB);
+                if (ZoneIsLoaded(gWorldState, ez) && ZoneIsLoaded(gWorldState, *(u16*)(*(u8**)(ent + 4) + 0x32))) {
+                    (*(VoidIntFn*)(*(u8**)ent + 0x18))(ent, 0);
+                    *(u16*)(*(u8**)(ent + 4) + 0x30) = (u16)ez;
+                    (*(VoidIntFn*)(*(u8**)ent + 0x14))(ent, 1);
+                } else if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20) {
+                    DespawnEffect(ent);
+                    (*(VoidIntFn*)(*(u8**)ent + 0x18))(ent, 1);
+                    if (!(*(u32*)(*(u8**)(ent + 4) + 0x20) & 0x04000000)) {
+                        s32* ev = (s32*)EventPost(0x64, ent);
+                        if (ev != NULL) ev[1] = 1;
+                    }
+                    ClearBit1(ent);
+                    u8* d = *(u8**)(ent + 4);
+                    *(u32*)(d + 0x20) &= 0xFFFDF8FCu;
+                    *(u32*)(*(u8**)(ent + 4) + 0x20) |= 0x20000;
+                    *(u8*)(*(u8**)(ent + 4) + 0x35) = 0;
+                    (*(s32*)(*(u8**)(ent + 4) + 0x28))++;
+                }
+                ScopedLockDtor(&lockB, -1);
+            } else if (ez == -1) {
+                u8* player = *(u8**)(*(u8**)gWorldState + 8);
+                if (ent == player) {
+                    (*(RespawnFn*)(*(u8**)ent + 0x50))(ent, player, 7, 0, 0, 10.0f * *(f32*)(*(u8**)(player + 4) + 0x24));
+                } else if (fn_801F5220() && (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20)) {
+                    DespawnEffect(ent);
+                    ScopedLock lockC;
+                    ScopedLockCtor(&lockC);
+                    (*(VoidIntFn*)(*(u8**)ent + 0x18))(ent, 2);
+                    ScopedLockDtor(&lockC, -1);
+                    if (!(*(u32*)(*(u8**)(ent + 4) + 0x20) & 0x04000000)) {
+                        s32* ev = (s32*)EventPost(0x64, ent);
+                        if (ev != NULL) ev[1] = 0;
+                    }
+                    ClearBit1(ent);
+                    u8* d = *(u8**)(ent + 4);
+                    *(u32*)(d + 0x20) &= 0xFFFDF8FCu;
+                    *(u32*)(*(u8**)(ent + 4) + 0x20) |= 0x20000;
+                    *(u8*)(*(u8**)(ent + 4) + 0x35) = 0;
+                    s32 n = *(s32*)(*(u8**)(ent + 4) + 0x28);
+                    if (n > 1000) {
+                        *(s32*)(*(u8**)(ent + 4) + 0x28) = n + 1;
+                        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x10) (*(s32*)(gWorldState + 0xE4))++;
+                    }
+                }
+            }
+        }
+    }
+
+    // Stop the zone's placed effects.
+    for (u32 j = 0; j < *(u32*)(z + 0x9C); j++) {
+        u8* fx = (*(u8***)(z + 0x80))[j];
+        if (fx != NULL && *(u8**)(fx + 0x1C) != NULL) fn_801C83AC(lbl_8047C760, *(u8**)(fx + 0x1C));
+    }
+    fn_8020A68C(zone);
+    if (*(u8**)(z + 0x100) != NULL) {
+        fn_8018CF1C(gScreenSets, *(u8**)(z + 0x100));
+        *(u8**)(z + 0x100) = NULL;
+    }
+    ScopedLockDtor(&lockA, -1);
+}
+}
+
+// The text of a name slot, or a default string when its first byte is zero.
+// 0x80143310
+extern "C" u8* fn_80143310(u8* a3) {
+    if ((s8)a3[4] == 0) return lbl_80375E24;
+    return a3 + 4;
+}
+
+// 0x80143330
+extern "C" u8* fn_80143330(u8* a3) {
+    if ((s8)a3[0x104] == 0) return lbl_80375E4C;
+    return a3 + 0x104;
+}
+
+extern "C" {
+// 0x8018CD70
+// Draws the screen sets for one pass. Pass 2 also runs the object's draw slot 0x1C and the
+// UIWidgetWalkTree callback, then finishes with two GX pipe command pairs.
+// Returns -1 when there is nothing to draw, else 0.
+s32 ScreenSetsDraw(void* sets, s32 pass) {
+    u8* s = (u8*)sets;
+    if (gScreenSets == NULL) return -1;
+    if (*(s32*)(s + 0x84) == 0) return -1;
+    UIRenderModule_BeginFrame(lbl_805FB658);
+    UIRenderModule_EndFrame(lbl_805FB658);
+    ScreenSet_Draw(*(u8**)(s + 0x84), pass);
+    if (pass == 2) {
+        u8* obj = *(u8**)(s + 0x7C);
+        if (obj != NULL && (*(s32*)(obj + 0x64) & 2)) {
+            u8* sub = *(u8**)(obj + 0x138);
+            s32 (*slot)(void*) = (s32 (*)(void*))(*(void**)(sub + 0x1C));
+            slot(obj);
+            obj = *(u8**)(s + 0x7C);
+            if (*(s32*)(obj + 0x60) == 0) UIWidgetWalkTree(obj, (void*)fn_8018CD34, NULL);
+        }
+    }
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = 0xFE00000F;
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = 0x80000005;
+    return 0;
+}
+}
+
+// UI cells.
+// 0x8018D1E4
+extern "C" u8* ScreenSetsCurrent(u8* a3) { return *(u8**)(a3 + 0x84); }
+
+// 0x8018D1EC
+extern "C" u8* ScreenSetsFind(u8* a3, s32 a4) { return *(u8**)(a3 + a4 * 4 + 0x88); }
+
+extern "C" {
+// 0x8018D1FC
+// Debug log (printf style): formats into the shared message buffer lbl_80412F90, then logs it
+// with GameLog(1, 1, "DEBUG - %s"). The original builds its va_list from the register save area.
+void GameLogDebug(const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    vsprintf((char*)lbl_80412F90, fmt, ap);
+    va_end(ap);
+    GameLog(1, 1, "DEBUG - %s", (const char*)lbl_80412F90);
+}
+
+// 0x8018D2B8
+// printf-style debug log: formats into the shared buffer and logs it as "%s" (level 3, category 1).
+void fn_8018D2B8(const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    vsprintf((char*)lbl_80412F90, fmt, ap);
+    va_end(ap);
+    GameLog(3, 1, "%s", (const char*)lbl_80412F90);
+}
+
+// 0x8018D370
+// Debug log (printf style): formats into the shared message buffer lbl_80412F90, then logs it
+// with GameLog(4, 1, "%s", buf). The original builds its va_list from the register save area.
+void UIDebugLog(const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    vsprintf((char*)lbl_80412F90, fmt, ap);
+    va_end(ap);
+    GameLog(4, 1, "%s", (const char*)lbl_80412F90);   // lbl_805F9350
+}
+}
+
+// 0x8018D4CC
+extern "C" void UIFree(u8* a3) {
+    if (lbl_805F95F8 <= 0) {
+        fn_801EF070(lbl_80412BF8, (s32)a3);
+        return;
+    }
+    BufferFree(a3);
+}
+
+extern "C" {
+// 0x8018D70C
+// Switches the UI cursor widget of a screen set to element `hash`: hides the old cursor, looks up
+// the new one (falling back to the "Cursor" child widget), then shows it and registers the
+// cursor controller object (+0x78).
+void ScreenSetsActivate(u8* a, u32 hash) {
+    u8* w;
+    u8* cur = *(u8**)(a + 0x7c);
+    if (cur != NULL) {
+        w = fn_8019BF64(cur, 0x0517EA02u);
+        if (w != NULL) ScreenSetsClearTint(w);
+        w = fn_8019BF64(*(u8**)(a + 0x7c), 0x9C1EBBB8u);
+        if (w != NULL) ScreenSetsClearTint(w);
+        w = fn_8019BF64(*(u8**)(a + 0x7c), 0x382C6918u);
+        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
+        if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u8**)(a + 0x78));
+        cur = *(u8**)(a + 0x7c);
+        if (cur != NULL) {
+            (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
+            if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u8**)(a + 0x78));
+        } else {
+            fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");
+        }
+        *(u8**)(a + 0x7c) = NULL;
+    }
+    *(u8*)(a + 0x80) = 0;
+    cur = (u8*)UIFindElement(hash);
+    *(u8**)(a + 0x7c) = cur;
+    if (cur == NULL) {
+        u8* g = (u8*)fn_801953E4(StringHash("Cursor"));
+        if (g != NULL) {
+            *(u8**)(a + 0x7c) = (u8*)UIWidgetFindChild(g, hash);
+            *(u8*)(a + 0x80) = 1;
+        }
+    }
+    u8* sets = (u8*)gScreenSets;
+    if (*(u8**)(sets + 0x7c) != NULL) {
+        w = fn_8019BF64(*(u8**)(sets + 0x7c), 0x0517EA02u);
+        if (w != NULL) ScreenSetsClearTint(w);
+        w = fn_8019BF64(*(u8**)(sets + 0x7c), 0x9C1EBBB8u);
+        if (w != NULL) ScreenSetsClearTint(w);
+        w = fn_8019BF64(*(u8**)(sets + 0x7c), 0x382C6918u);
+        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
+    }
+    cur = *(u8**)(a + 0x7c);
+    if (cur != NULL) {
+        (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x2c))(cur, 2);
+        if (fn_801B3308() != NULL) {
+            if (*(u8**)(a + 0x78) == NULL) {
+                u8* o = (u8*)fn_801D40E0(0xbc);
+                if (o != NULL) o = fn_801F61AC(o, 0);
+                *(u8**)(a + 0x78) = o;
+                *(f32*)(o + 0xb0) = 1.0f;
+                *(f32*)(o + 0xb4) = 1.25f;
+            }
+            PtrListAddUnique(fn_801B3308(), *(u8**)(a + 0x78));
+        }
+    } else {
+        fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");
+    }
+}
+
+// 0x80190AFC
+// Group element only (type +0x60 == 0): calls handler slot 0x2C with id 0x1000.
+void UIGroup_DisableHitTest(u32 a0) {
+    u8* el = FindElementA(a0);
+    if (el != NULL) {
+        if (*(s32*)(el + 0x60) != 0) {
+            fn_8018D2B8(lbl_80381868 + 0x378, FormatHashString(a0));
+            return;
+        }
+        (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2c))(el, 0x1000);
+    }
+}
+
+// 0x80190BC8
+// Group element only (type +0x60 == 0): calls handler slot 0x30 with id 0x1000.
+void UIGroup_EnableHitTest(u32 a0) {
+    u8* el = FindElementA(a0);
+    if (el != NULL) {
+        if (*(s32*)(el + 0x60) != 0) {
+            fn_8018D2B8(lbl_80381868 + 0x378, FormatHashString(a0));
+            return;
+        }
+        (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 0x1000);
+    }
+}
+
+// 0x80195570
+// Remove entry arg1 from the array at arg0 (count +0, capacity +4, stride +8, base +0x10) by shifting the tail down.
+void UIList_RemoveAt(u8* arg0, s32 arg1) {
+    s32 count = *(s32*)(arg0 + 0x0);
+    s32 stride;
+    u8* dst;
+
+    if (arg1 == count) {
+        *(s32*)(arg0 + 0x0) = count - 1;
+        return;
+    }
+    if (arg1 < 0 || arg1 >= *(s32*)(arg0 + 0x4)) {
+        dst = NULL;
+    } else {
+        dst = *(u8**)(arg0 + 0x10) + arg1 * *(s32*)(arg0 + 0x8);
+    }
+    stride = *(s32*)(arg0 + 0x8);
+    memcpy(dst, dst + stride, stride * (count - arg1));
+    *(s32*)(arg0 + 0x0) = *(s32*)(arg0 + 0x0) - 1;
+}
+
+// 0x80195608
+// Inserts a copy of elem at index idx + 1 of the list (count +0, capacity +4, element size +8,
+// data +0x10), shifting later elements up. Out-of-range slots resolve to NULL. Returns 0.
+s32 UIList_Realloc(u8* list, void* elem, s32 idx) {
+    if (*(s32*)(list + 0x0) + 1 > *(s32*)(list + 0x4)) {
+        UIDebugLog(lbl_80382010);
+    }
+    s32 n = *(s32*)(list + 0x0);
+    if (idx == n - 1) {
+        memcpy(ListSlot(list, n), elem, *(s32*)(list + 0x8));
+        *(s32*)(list + 0x0) = *(s32*)(list + 0x0) + 1;
+        return 0;
+    }
+    s32 size = *(s32*)(list + 0x8);
+    u8* dst = ListSlot(list, n);
+    idx += 1;
+    while (n > idx && n > 0) {
+        u8* to = ListSlot(list, n);
+        dst = ListSlot(list, n - 1);
+        memcpy(to, dst, size);
+        n -= 1;
+    }
+    memcpy(dst, elem, *(s32*)(list + 0x8));
+    *(s32*)(list + 0x0) = *(s32*)(list + 0x0) + 1;
+    return 0;
+}
+
+// 0x80197D04
+// Prints a debug string, then calls virtual slot 0x8 of arg0 with the clip-less argument set
+// (0x7FFFFFFF in the r5 slot, the other arguments forwarded from the caller).
+void UIFont_DrawClippedString(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 farg0) {
+    (void)arg2;  // r5 is overwritten with 0x7FFFFFFF before the virtual call
+    fn_8018D2B8(lbl_80382314);
+    (*(VFn8*)(*(u8**)arg0 + 0x8))(arg0, arg1, 0x7FFFFFFF, arg3, arg4, arg5, arg6, farg0);
+}
+
+// 0x80197EC4
+// Loads the font "fonts\<name>.rf" into arg0+0x8 (NULL on failure). The file is read into a new
+// UIFont block; the block is freed again when UIRfFont_LoadAlbum reports fewer entries than it holds.
+void UIFont_Load(u8* arg0, const char* arg1) {
+    char path[0x100];   // stack path buffer (size from the frame layout)
+    u8 handle[0x10];    // stack file handle (size from the frame layout)
+    s32 size;
+    u8* font = NULL;
+
+    SysSprintf(path, "fonts\\%s.rf", arg1);
+    if (fn_801EE46C(handle, path) != 0) {
+        size = fn_801EE504(handle);
+        font = (u8*)UIEngineAlloc(size, "UIFont.h", &lbl_805F93BC, 0x43);
+        fn_801EE50C(handle, font, size, 1);
+        fn_801EE4B8(handle);
+    }
+    if (font == NULL) {
+        *(u8**)(arg0 + 0x8) = NULL;
+        return;
+    }
+    fn_801894F4(font);
+    fn_801894B8(font);
+    if (UIRfFont_LoadAlbum(arg0, font, arg1) < (s32)*(u8*)(font + 0x3)) {
+        UIFree(font);
+        *(u8**)(arg0 + 0x8) = NULL;
+        return;
+    }
+    *(u8**)(arg0 + 0x8) = font;
+}
+
+// 0x801981FC
+// Advances the timer at +0x18 by arg1 while the limit at +0x1C is positive. When the timer reaches
+// the limit, or +0xC is zero, the timer and +0x14 are reset. Then polls the pad (channel 0) into the
+// input block at +0xC. Returns 0.
+s32 UIInput_Update(u8* arg0, f32 arg1) {
+    f32 limit;
+    f32 t;
+
+    *(s32*)(arg0 + 0x10) = *(s32*)(arg0 + 0xC);
+    *(s32*)(arg0 + 0x14) = *(s32*)(arg0 + 0xC);
+    limit = *(f32*)(arg0 + 0x1C);
+    if (limit > lbl_805FF918) {
+        t = *(f32*)(arg0 + 0x18) + arg1;
+        *(f32*)(arg0 + 0x18) = t;
+        if (t >= limit || *(s32*)(arg0 + 0xC) == 0) {
+            *(f32*)(arg0 + 0x18) = lbl_805FF918;
+            *(s32*)(arg0 + 0x14) = 0;
+        }
+    }
+    UIInput_StickToDirection(0, PadGetHeld(0), arg0 + 0xC);
+    return 0;
+}
+}
+
+// 0x80198290
+extern "C" s32 fn_80198290(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x8) = a4;
+    return 0;
+}
+
+// 0x8019829C
+extern "C" s32 fn_8019829C(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x1C) = f1;
+    return 0;
+}
+
+extern "C" {
+// 0x80198350
+// Stick-to-direction flags: writes the held-buttons word to out, then, if the pad object
+// (lbl_805FB670) has flag 2, ORs in a direction bit (0x10000/0x20000 for X, 0x8000/0x4000 for Y)
+// for the dominant stick axis when it is past the dead zone.
+void UIInput_StickToDirection(s32 pad, u32 held, u8* out) {
+    if (out == NULL) {
+        return;
+    }
+    *(u32*)out = held;
+    if ((*(s32*)((u8*)lbl_805FB670 + 0x4) & 2) == 0) {
+        return;
+    }
+    f32 x;
+    f32 y;
+    StickRead(pad * 0x10 + 0xE, &x, &y);
+    f32 ax = x < 0.0f ? -x : x;
+    f32 ay = y < 0.0f ? -y : y;
+    u32* flags = (u32*)out;
+    if (ax >= ay) {
+        if (x < lbl_805FF91C) {
+            *flags |= 0x10000u;
+            return;
+        }
+        if (x > lbl_805FF920) {
+            *flags |= 0x20000u;
+        }
+    } else {
+        if (y < lbl_805FF91C) {
+            *flags |= 0x8000u;
+            return;
+        }
+        if (y > lbl_805FF920) {
+            *flags |= 0x4000u;
+        }
+    }
+}
+
+// 0x80198438
+// Per-frame update of the UI screen stack (count at +0x60, screens at +0x40+i*4): updates the top
+// screen via vslot 0x28, then every screen via vslot 0x18 + UIScreen_StartTransition from top to bottom, and
+// swaps the active screen (gScreenSets +0x70 new, +0x74 previous), playing the hide anim on the old one.
+s32 ScreenSet_Update(u8* p, f32 dt) {
+    if (ZoneIsLoaded(gWorldState, *(s32*)(p + 0x4)) != 0) {
+        s32 n = *(s32*)(p + 0x60);
+        if (n >= 1) {
+            u8* top = *(u8**)(p + n * 4 + 0x3c);
+            (*(void (**)(u8*, f32))(*(u8**)(top + 0x138) + 0x28))(top, dt);
+        }
+        u8* gs = (u8*)gScreenSets;
+        *(u8**)(gs + 0x70) = NULL;
+        for (s32 i = *(s32*)(p + 0x60) - 1; i >= 0; i--) {
+            u8* scr = *(u8**)(p + 0x40 + i * 4);
+            (*(void (**)(u8*, f32))(*(u8**)(scr + 0x138) + 0x18))(scr, dt);
+            UIScreen_StartTransition(*(u8**)(p + 0x40 + i * 4));
+        }
+        gs = (u8*)gScreenSets;
+        u8* prev = *(u8**)(gs + 0x74);
+        if (prev != NULL && *(s32*)(prev + 0xbc) == 0 && prev != *(u8**)(gs + 0x70)) {
+            if (*(s32*)(prev + 0x60) == 4) {
+                if (*(u8*)(prev + 0x16c) != 0) {
+                    *(u8*)(prev + 0x16c) = 0;
+                    UIPlayAnim(*(u8**)((u8*)gScreenSets + 0x74), 0xF5A9CE6Cu);
+                }
+            } else {
+                UIPlayAnim(prev, 0xF5A9CE6Cu);
+            }
+        }
+        gs = (u8*)gScreenSets;
+        u8* cur = *(u8**)(gs + 0x70);
+        if (cur != NULL && (*(u8**)(gs + 0x74) != cur || *(s32*)(cur + 0x60) == 4)) {
+            (*(void (**)(u8*))(*(u8**)(cur + 0x138) + 0x3c))(cur);
+        }
+        gs = (u8*)gScreenSets;
+        *(u8**)(gs + 0x74) = *(u8**)(gs + 0x70);
+    }
+    return 0;
+}
+
+// 0x801985BC
+// Draws one screen set: for each widget on the stack (count +0x60, array +0x40) clears the
+// depth buffer, collects the draw list (+0xC count, +0x10 array) through UIScreen_CollectDrawList, sorts it,
+// and draws every non-hidden entry through its slot 0x1C (with the optional second object at
+// +0x130 first), switching the BP mode between 3 and 7 by flag 0x80. Returns 0.
+s32 ScreenSet_Draw(u8* set, s32 pass) {
+    for (s32 w = 0; w < *(s32*)(set + 0x60); w++) {
+        u8* widget = *(u8**)(set + 0x40 + w * 4);
+        RendClear(4, 0, 0, 1.0f);
+        *(s32*)(set + 0xC) = 0;
+        UIScreen_CollectDrawList(widget, pass, set + 0x8);
+        if (WidgetBlocks(*(u8**)(set + 0x40 + w * 4)) == 1) {
+            fn_801D65B4();
+        }
+        s32 mode = 3;
+        if (*(s32*)(set + 0xC) != 0) {
+            fn_80336FE0(*(void**)(set + 0x10), *(s32*)(set + 0xC), 4, (void*)UIElement_CompareDepth);
+            for (s32 i = 0; i < *(s32*)(set + 0xC); i++) {
+                u8* obj = *(u8**)(*(u8**)(set + 0x10) + i * 4);
+                u32 flags = *(u32*)(obj + 0x64);
+                if (!(flags & 0x40)) {
+                    s32 newMode = (flags & 0x80) ? 7 : 3;
+                    if (newMode != mode) {
+                        GXWGFifo._u8 = 0x61;
+                        mode = newMode;
+                        GXWGFifo._u32 = 0xFE00000Eu;
+                        GXWGFifo._u8 = 0x61;
+                        GXWGFifo._u32 = (u32)(newMode * 2) | 0x40000000u;
+                    }
+                    if (*(u8**)(obj + 0x130) != NULL) {
+                        GXWGFifo._u8 = 0x61;
+                        GXWGFifo._u32 = 0xFE000018u;
+                        GXWGFifo._u8 = 0x61;
+                        GXWGFifo._u32 = 0x41000000u;
+                        u8* sub = *(u8**)(obj + 0x130);
+                        (*(VFnVoid*)(*(u8**)(sub + 0x138) + 0x1C))(sub);
+                        GXWGFifo._u8 = 0x61;
+                        GXWGFifo._u32 = 0xFE000018u;
+                        GXWGFifo._u8 = 0x61;
+                        GXWGFifo._u32 = 0x41000018u;
+                    }
+                    (*(VFnVoid*)(*(u8**)(obj + 0x138) + 0x1C))(obj);
+                }
+            }
+        }
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = 0xFE00000Eu;
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = 0x40000006u;
+    }
+    return 0;
+}
+
+// 0x801987BC
+// Pushes a screen onto the screen set's stack (up to the count at +0x60, entries from +0x40).
+// Logs the push, refuses with -1 if the screen is already on the stack, otherwise activates it
+// (virtual slot 0x2C of the vtable at +0x138), registers its callback, and refreshes the set.
+s32 fn_801987BC(u8* arg0, u8* arg1) {
+    char buf[64];
+    memset(buf, 0, sizeof(buf));
+    SysSprintf(buf, "PushScreen, Screen: %d", *(s32*)(arg1 + 0x0));
+    ZoneLog(gIdPool, buf);
+    s32 n = *(s32*)(arg0 + 0x60);
+    for (s32 i = 0; i < n; i++) {
+        if (*(u8**)(arg0 + 0x40 + i * 4) == arg1) {
+            fn_8018D2B8("ScreenSet - Screen duplicate already on stack ...\n");
+            return -1;
+        }
+    }
+    typedef void (*ActivateFn)(u8* self, s32 a);
+    (*(ActivateFn*)(*(u8**)(arg1 + 0x138) + 0x2C))(arg1, 1);
+    UIWidgetWalkTree(arg1, (void*)fn_80199054, NULL);
+    s32 cnt = *(s32*)(arg0 + 0x60);
+    *(u8**)(arg0 + 0x40 + cnt * 4) = arg1;
+    *(s32*)(arg0 + 0x60) = cnt + 1;
+    if (*(s32*)(arg1 + 0x144) != 0) UIActivationGrid_Reset(*(void**)(arg1 + 0x144));
+    UIScreen_OnPush(arg1);
+    fn_80198290((u8*)lbl_805FB670, 2);
+    fn_8019829C((u8*)lbl_805FB670, *(f32*)(arg1 + 0x148));
+    fn_8018DEF4(gScreenSets);
+    *(s32*)((u8*)gScreenSets + 0x74) = 0;
+    return 0;
+}
+
+// 0x8019892C
+// Pops the top widget of the screen set's stack: runs the UI-engine notification, calls
+// fn_801D65C0 when no remaining widget is a blocking one, clears the popped widget's callbacks,
+// and hands the new top widget's value at +0x148 to lbl_805FB670. Returns 0.
+s32 ScreenSet_PopScreen(u8* set) {
+    if (*(s32*)(set + 0x60) > 0) {
+        fn_8018DEF4(gScreenSets);
+        s32 top = *(s32*)(set + 0x60) - 1;
+        *(s32*)(set + 0x60) = top;
+        u8* closing = *(u8**)(set + 0x40 + top * 4);
+        s32 blocking = 0;
+        for (s32 i = 0; i < *(s32*)(set + 0x60); i++) {
+            if (WidgetBlocks(*(u8**)(set + 0x40 + i * 4))) {
+                blocking = 1;
+                break;
+            }
+        }
+        if (blocking == 0) {
+            fn_801D65C0();
+        }
+        UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
+        UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+        UIScreen_StopLoopingSfx(closing);
+        s32 left = *(s32*)(set + 0x60);
+        if (left > 0) {
+            u8* next = *(u8**)(set + 0x3C + left * 4);
+            fn_80198290((u8*)lbl_805FB670, 2);
+            fn_8019829C((u8*)lbl_805FB670, *(f32*)(next + 0x148));
+        }
+    }
+    *(s32*)((u8*)gScreenSets + 0x74) = 0;
+    return 0;
+}
+
+// 0x80198C78
+// Closes every widget of the screen set (widget list at +0x40, count at +0x60), topmost first:
+// pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
+// when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
+// child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to lbl_805FB670. Returns 0.
+s32 fn_80198C78(u8* set) {
+    while (*(s32*)(set + 0x60) != 0) {
+        if (*(s32*)(set + 0x60) > 0) {
+            fn_8018DEF4(gScreenSets);
+            s32 top = *(s32*)(set + 0x60) - 1;
+            *(s32*)(set + 0x60) = top;
+            u8* closing = *(u8**)(set + 0x40 + top * 4);
+            s32 blocking = 0;
+            for (s32 i = 0; i < *(s32*)(set + 0x60); i++) {
+                u8* w = *(u8**)(set + 0x40 + i * 4);
+                if (w != NULL) {
+                    u32 type = *(u32*)w;
+                    if (type == 0x6825C6AEu) {  // "loading"
+                        blocking = 1;
+                    } else if (type == 0x1B6732BBu) {
+                        u8* child = (u8*)UIWidgetFindChild(w, 0x8DC6BEC1u);
+                        if (*(u32*)(child + 0x64) & 2) blocking = 1;
+                    }
+                }
+                if (blocking) break;
+            }
+            if (blocking == 0) fn_801D65C0();
+            UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
+            UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+            UIScreen_StopLoopingSfx(closing);
+            s32 left = *(s32*)(set + 0x60);
+            if (left > 0) {
+                u8* next = *(u8**)(set + 0x3C + left * 4);
+                fn_80198290((u8*)lbl_805FB670, 2);
+                fn_8019829C((u8*)lbl_805FB670, *(f32*)(next + 0x148));
+            }
+        }
+        *(s32*)((u8*)gScreenSets + 0x74) = 0;
+    }
+    return 0;
+}
+}
+
+// 0x80198E20
+extern "C" u8* fn_80198E20(u8* a3) {
+    u32 index = *(u32*)(a3 + 0x60);
+    return *(u8**)(a3 + (index << 2) + 0x3C);
+}
+
+extern "C" {
+// 0x80198F18
+// Tail call to the screen set element lookup.
+void* ScreenSetFindElement(void* set, u32 hash) {
+    return ScreenSet_FindScreen(set, hash);
+}
+
+// 0x8019BE40
+// Sends a play-animation event (the animation hash) to the widget.
+void UIPlayAnim(void* w, u32 anim) {
+    u32 ev = anim;
+    UIElement_PlayUIAnimByHash((u8*)w, &ev);
+}
+
+// 0x8019BFF8
+// Walks the child tree of a widget (children at +0x120, siblings at +0x124): cb(child, arg) returns
+// 0 to descend into the child, -7 to skip it, anything else (-6) to stop this level.
+void UIWidgetWalkTree(void* obj, void* cb, void* arg) {
+    u8* c;
+    s32 r;
+
+    for (c = *(u8**)((u8*)obj + 0x120); c != NULL; c = *(u8**)(c + 0x124)) {
+        r = ((TreeVisitFn)cb)(c, arg);
+        if (r == 0) {
+            UIWidgetWalkTree(c, cb, arg);
+        } else if (r != -7) {
+            break;
+        }
+    }
+}
+
+// 0x8019EFC8
+// Sets the text of a UIText element (el + 0x170 buffer, length at +0x150, capacity at +0x168).
+// Skips work when the same string is set again on an element with flag 0x10000 and a == 0.
+// Allocates the buffers on first use (capacity = length + 1, max 0x1000; 0x1E for NULL text),
+// chops over-long strings with a log, copies the text, then sends the layout message (vtable
+// slot 0x2C or 0x30 of the object at +0x138) and refreshes the screen set. (The asm leaves 0 in
+// r3 on both exits; every caller treats it as void.)
+void UISetText(void* elp, const char* text, s32 a) {
+    u8* el = (u8*)elp;
+    *(s32*)(el + 0x1E8) = 0;
+    if (*(u32*)(el + 0x64) & 0x10000) {
+        *(f32*)(el + 0x14C) = 0.0f;   // lbl_805FF958
+    } else {
+        *(f32*)(el + 0x14C) = 1.0f + ((f32)*(s32*)(el + 0x150) / lbl_805F9408);   // lbl_805FF95C
+    }
+    if (a == 0 && *(const char**)(el + 0x174) == text && (*(u32*)(el + 0x64) & 0x10000)) {
+        if (*(u32*)(el + 0x1EC) > 1) UIText_CacheCurrentPage(el);
+        return;
+    }
+    char* buf = *(char**)(el + 0x170);
+    *(const char**)(el + 0x174) = text;
+    if (buf == NULL) {
+        if (text != NULL) {
+            s32 len = UITextMeasureFormatLength(text);
+            *(s32*)(el + 0x150) = len;
+            if (len >= 0x1000) *(s32*)(el + 0x150) = 0xFFF;
+            *(s32*)(el + 0x168) = *(s32*)(el + 0x150) + 1;
+            char* b = (char*)UIEngineAlloc(*(s32*)(el + 0x150) + 1, "UIText.cpp", &lbl_805F940C, 0x4E7);
+            *(char**)(el + 0x170) = b;
+            memset(b, 0, *(s32*)(el + 0x168));
+            *(void**)(el + 0x178) = UIEngineAlloc(*(s32*)(el + 0x168) * 4, "UIText.cpp", &lbl_805F940C, 0x4E9);
+        } else {
+            *(s32*)(el + 0x150) = 0x1D;
+            *(s32*)(el + 0x168) = 0x1E;
+            char* b = (char*)UIEngineAlloc(0x1E, "UIText.cpp", &lbl_805F940C, 0x4F0);
+            *(char**)(el + 0x170) = b;
+            memset(b, 0, *(s32*)(el + 0x168));
+            *(void**)(el + 0x178) = UIEngineAlloc(*(s32*)(el + 0x168) * 4, "UIText.cpp", &lbl_805F940C, 0x4F2);
+        }
+        if (*(void**)(el + 0x1E0) == NULL) {
+            *(void**)(el + 0x1E0) = UIEngineAlloc(0x200, "UIText.cpp", &lbl_805F940C, 0x4F7);
+        }
+    } else if (text == NULL) {
+        *buf = 0;
+        *(s32*)(el + 0x150) = 0;
+        *(s32*)(el + 0x1EC) = 1;
+    } else {
+        s32 len = UITextMeasureFormatLength(text);
+        if (len > *(s32*)(el + 0x168) - 1) {
+            fn_8018D2B8("UIText : set string chopped \"%s\" to %d chars due to buffer overflow ...\n", text);
+            *(s32*)(el + 0x150) = *(s32*)(el + 0x168) - 1;
+        } else {
+            *(s32*)(el + 0x150) = len;
+        }
+    }
+    if (text != NULL) {
+        s32 cap = *(s32*)(el + 0x168);
+        char* b = *(char**)(el + 0x170);
+        strncpy(b, text, cap - 1);
+        b[cap - 1] = 0;
+        *(u8*)(el + 0x1F0) = 1;
+        UIText_BuildCharColours(el);
+    } else {
+        **(char**)(el + 0x170) = 0;
+    }
+    if (UIText_SubstituteText(el) != 0) {
+        (*(VFnII*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x20000);
+    } else {
+        (*(VFnII*)(*(u8**)(el + 0x138) + 0x30))(el, 0x20000);
+    }
+    *(s32*)((u8*)gScreenSets + 0x6C) = 1;
+    UIText_WordWrap(el);
+}
+
+// 0x8019F2A8
+// Sets a UI element's text to the decimal number n.
+void UISetNumber(void* el, s32 n) {
+    char buf[0x28];
+    SysSprintf(buf, "%d", n);
+    UISetText(el, buf, 1);
+}
+
+// 0x8019F2F4
+// Shows n on the element as text, with an explicit sign ("%+d").
+void UISetNegativeNumber(void* el, s32 n) {
+    char buf[16];
+    SysSprintf(buf, "%+d", n);
+    UISetText(el, buf, 1);
+}
+}
+
+// 0x801A11FC
+extern "C" s32 UISetTexture(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x144) = a4;
+    return 0;
+}
+
+extern "C" {
+// 0x801AA218
+// UI key frame interpolation: evaluates the 4-float value between key frames `k0` and `k1` at
+// time `pos` into `out` (via `buf`, or a local when null). The mode at k0+0x20 picks the curve:
+// 0 linear, 1 cosine ease, 2 hold, 3 quadratic, 4 ease-out; others log an error.
+void UIKeyFrame_Interpolate(u8* out, u8* k0, u8* k1, f32* buf, f32 pos) {
+    f32 local[4];
+    if (buf == NULL) buf = local;
+
+    f32 t0 = *(f32*)(k0 + 0x0);
+    f32 span = *(f32*)(k1 + 0x0) - t0;
+    f32 t;
+    if (span != 0.0f) {
+        t = (pos - t0) / span;
+    } else {
+        t = 1.0f;
+    }
+
+    s32 mode = *(s32*)(k0 + 0x20);
+    switch (mode) {
+    case 0:
+        for (int i = 0; i < 4; i++) {
+            f32 a = *(f32*)(k0 + 0x10 + i * 4);
+            f32 b = *(f32*)(k1 + 0x10 + i * 4);
+            buf[i] = (b - a) * t + a;
+        }
+        break;
+    case 1: {
+        f32 w = 0.5f * (1.0f + cosf(1.5707964f * (0.011111111f * (180.0f * t))));
+        f32 iw = 1.0f - w;
+        for (int i = 0; i < 4; i++) {
+            f32 a = *(f32*)(k0 + 0x10 + i * 4);
+            f32 b = *(f32*)(k1 + 0x10 + i * 4);
+            buf[i] = a * w + b * iw;
+        }
+        break;
+    }
+    case 2:
+        for (int i = 0; i < 4; i++) buf[i] = *(f32*)(k0 + 0x10 + i * 4);
+        break;
+    case 3: {
+        f32 u = t * t;
+        f32 iu = 1.0f - u;
+        for (int i = 0; i < 4; i++) {
+            f32 a = *(f32*)(k0 + 0x10 + i * 4);
+            f32 b = *(f32*)(k1 + 0x10 + i * 4);
+            buf[i] = a * iu + b * u;
+        }
+        break;
+    }
+    case 4: {
+        f32 u = 2.0f * t + -(t * t);
+        f32 iu = 1.0f - u;
+        for (int i = 0; i < 4; i++) {
+            f32 a = *(f32*)(k0 + 0x10 + i * 4);
+            f32 b = *(f32*)(k1 + 0x10 + i * 4);
+            buf[i] = a * iu + b * u;
+        }
+        break;
+    }
+    default:
+        UIDebugLog("UIKeyFrame : invalid iterp. type %d ...\n", mode);
+        break;
+    }
+    *(f32*)(out + 0x0) = buf[0];
+    *(f32*)(out + 0x4) = buf[1];
+    *(f32*)(out + 0x8) = buf[2];
+    *(f32*)(out + 0xC) = buf[3];
+}
+
+// 0x801AA898
+// Finds the first key frame in the track's list whose value equals farg0. Returns NULL
+// after logging when the list is empty; returns NULL when a key is past farg0 first.
+u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0) {
+    u8* list = *(u8**)(arg0 + 0x4);
+    if (list == NULL) {
+        fn_8018D2B8(lbl_80383820, a4);
+        return NULL;
+    }
+    s32 count = fn_8019555C(list);
+    u8* entry = NULL;
+    s32 i = 0;
+    while (i < count) {
+        entry = fn_8019552C(*(u8**)(arg0 + 0x4), i);
+        if (farg0 == fn_801AA728(entry)) break;
+        if (fn_801AA728(entry) > farg0) {
+            entry = NULL;
+            break;
+        }
+        i++;
+    }
+    if (i < count) return entry;
+    return NULL;
+}
+
+// 0x801AAC08
+// UIAnimTrack apply: reads the current key value (4 floats) and writes 1..4 components
+// (or an int for type 0) to the target at +0x18, optionally adding the base values at +0x20.
+s32 UIAnimTrack_Evaluate(u8* p, f32 pos) {
+    f32 v[4];
+    if (*(u8**)(p + 0x10) != NULL) {
+        UIKeyFrame_Interpolate((u8*)v, *(u8**)(p + 0xC), *(u8**)(p + 0x10), NULL, pos);
+    } else {
+        fn_801AA760((u8*)v, *(u8**)(p + 0xC));
+    }
+    u8* dst = *(u8**)(p + 0x18);
+    switch (*(s32*)(p + 0x14)) {
+    case 0:
+        if (*(u8*)(p + 0x1C) != 0) {
+            *(s32*)dst = *(s32*)(p + 0x20) + (s32)v[0];
+        } else {
+            *(s32*)dst = (s32)v[0];
+        }
+        break;
+    case 1:
+        if (*(u8*)(p + 0x1C) != 0) {
+            *(f32*)dst = *(f32*)(p + 0x20) + v[0];
+        } else {
+            *(f32*)dst = v[0];
+        }
+        break;
+    case 2:
+        if (*(u8*)(p + 0x1C) != 0) {
+            *(f32*)(dst + 0x0) = *(f32*)(p + 0x20) + v[0];
+            *(f32*)(dst + 0x4) = *(f32*)(p + 0x24) + v[1];
+        } else {
+            *(f32*)(dst + 0x0) = v[0];
+            *(f32*)(dst + 0x4) = v[1];
+        }
+        break;
+    case 3:
+        if (*(u8*)(p + 0x1C) != 0) {
+            *(f32*)(dst + 0x0) = *(f32*)(p + 0x20) + v[0];
+            *(f32*)(dst + 0x4) = *(f32*)(p + 0x24) + v[1];
+            *(f32*)(dst + 0x8) = *(f32*)(p + 0x28) + v[2];
+        } else {
+            *(f32*)(dst + 0x0) = v[0];
+            *(f32*)(dst + 0x4) = v[1];
+            *(f32*)(dst + 0x8) = v[2];
+        }
+        break;
+    case 4:
+        if (*(u8*)(p + 0x1C) != 0) {
+            *(f32*)(dst + 0x0) = *(f32*)(p + 0x20) + v[0];
+            *(f32*)(dst + 0x4) = *(f32*)(p + 0x24) + v[1];
+            *(f32*)(dst + 0x8) = *(f32*)(p + 0x28) + v[2];
+            *(f32*)(dst + 0xC) = *(f32*)(p + 0x2C) + v[3];
+        } else {
+            *(f32*)(dst + 0x0) = v[0];
+            *(f32*)(dst + 0x4) = v[1];
+            *(f32*)(dst + 0x8) = v[2];
+            *(f32*)(dst + 0xC) = v[3];
+        }
+        break;
+    default:
+        UIDebugLog(lbl_80383850);
+        break;
+    }
+    return 0;
+}
+
+// Decodes a byte string into 16-bit characters: 0xFF starts a two-byte char whose
+// second byte is the low byte, the rest are single bytes. Terminated with a 0 char.
+// 0x801BA6F4
+void fn_801BA6F4(void* font, u16* out, const u8* str) {
+    u32 hi = 0;
+    s32 pending = 0;
+
+    (void)font;
+    while (*str != 0) {
+        u8 c = *str;
+        if (pending != 0) {
+            hi = ((u32)c << 8) & 0xFF00;
+            pending = 0;
+        } else if (c == 0xFF) {
+            pending = 1;
+        } else {
+            *out = (u16)(hi | c);
+            out++;
+        }
+        str++;
+    }
+    *out = 0;
+}
+
+// 0x801BA74C
+// Measures text (u16 chars start..end, stops at 0) with the font glyph table (+8 map, +0xC glyphs of 0xC
+// bytes, width at +8). Outputs width to *outW and height to *outH; with the setting on it handles
+// multi-line text (widest line).
+void FontMeasureText(u8* font, u16* text, s32 start, u32 end, f32* outW, f32* outH) {
+    if (EngineGetGameSettings()->skipDebugOverlay != 0) {
+        f32 maxW = lbl_805FFBB4;
+        u16* c = text + start;
+        *outW = lbl_805FFBB4;
+        while ((u32)start <= end && *c != 0) {
+            u16 g = (*(u16**)(font + 0x8))[*c];
+            *outW = *outW + *(f32*)(*(u8**)(font + 0xC) + g * 0xC + 0x8);
+            if (*c == 0xA || *c == 0xD) {
+                if (*outW > maxW) maxW = *outW;
+                *outW = lbl_805FFBB4;
+            }
+            c++;
+            start++;
+        }
+        if (maxW > *outW) *outW = maxW;
+        *outW = *outW * (*(f32*)(font + 0x18) / *(f32*)(font + 0x10));
+        *outH = lbl_805FFBB0;
+    } else {
+        u16* c = text + start;
+        *outW = lbl_805FFBB4;
+        while ((u32)start <= end && *c != 0) {
+            u16 g = (*(u16**)(font + 0x8))[*c];
+            c++;
+            start++;
+            *outW = *outW + *(f32*)(*(u8**)(font + 0xC) + g * 0xC + 0x8);
+        }
+        *outW = *outW * *(f32*)(font + 0x18);
+        *outH = *(f32*)(font + 0x10);
+    }
+}
+
+// 0x801BA930
+// Wrapper: forwards the string (with its length) and fixed defaults (0,0,0,1.0) to FontDrawText.
+void* FontDrawString(u8* a0, u8* str, u32 a2, u32 a3, u32 a4, u32 a5) {
+    u32 len = (u32)strlen((const char*)str);
+    return FontDrawText(a0, 1, str, 0, len, (u32*)(uintptr_t)a2, a3, (s32)a4, 0.0f, 0.0f, 0.0f, 1.0f, (s32)a5);
+}
+}
+
+// 0x801BA9BC
+extern "C" s32 fn_801BA9BC(void) {
+    return 0;
+}
+
+extern "C" {
+// 0x801BB530
+// Writes a byte index into out: 0 when the entry is empty, else the entry's index plus 1
+// (taken from +0xC when that is set, else +0x4).
+void fn_801BB530(u8* arg0, u8* arg1) {
+    u8* obj = *(u8**)arg0;
+    if (*(u8*)(obj + 0x44) == 0 || arg1 == NULL) {
+        return;
+    }
+    s32 idx = *(s32*)(arg0 + 0x4);
+    if (idx == -1) {
+        *arg1 = 0;
+        return;
+    }
+    s32 alt = *(s32*)(arg0 + 0xC);
+    if (alt != -1) {
+        idx = alt;
+    }
+    *arg1 = (u8)(idx + 1);
+}
+
+// Pops the next entry off the queue at arg0: when the queue is non-empty, sets the
+// cursor to -1 and to (first byte of arg1 - 1) and restarts from the first step (1);
+// otherwise restarts with 0. The callee fn_801BB478 does the actual work.
+// 0x801BB57C
+void fn_801BB57C(u8* arg0, u8* arg1) {
+    u8* sub = *(u8**)arg0;
+
+    if (*(u8*)(sub + 0x44) == 0) {
+        return;
+    }
+    if (arg1 != NULL) {
+        *(s32*)(arg0 + 0x4) = -1;
+        *(s32*)(arg0 + 0xC) = (s32)*arg1 - 1;
+        fn_801BB478(arg0, 1);
+    } else {
+        fn_801BB478(arg0, 0);
+    }
+}
+
+// 0x801BB5BC
+// Per-frame step of a UI state machine (hud): counts down the timer at +0x4C, then (unless the
+// pause bits are set) moves from the current state (+0x4) to the pending one (+0xC), running the
+// old state's exit (vtable +0x14) and the new state's enter (+0x10), pumps the event queue and
+// updates the current state. Flags are at +0x28.
+void HudUpdateScreens(u8* arg0, f32 farg0) {
+    if (!(*(u32*)(arg0 + 0x28) & 0x800)) {
+        *(f32*)(arg0 + 0x4C) = *(f32*)(arg0 + 0x4C) - farg0;
+    }
+    if (*(f32*)(arg0 + 0x4C) < 0.0f) {
+        *(f32*)(arg0 + 0x4C) = 0.0f;
+    }
+    u32 flags = *(u32*)(arg0 + 0x28);
+    if (flags & 0x400) {
+        return;
+    }
+    u32 cleared = flags & ~0x100u;
+    *(u32*)(arg0 + 0x28) = cleared;
+    if (!(flags & 1)) {
+        if (cleared & 0x80) {
+            u8* m = *(u8**)arg0;
+            s32 next = *(s32*)(arg0 + 0xC);
+            bool nextOk = (m != NULL) && (next > -1) && (next < *(s32*)(m + 4));
+            if (nextOk) {
+                s32 cur = *(s32*)(arg0 + 0x4);
+                bool curOk = (m != NULL) && (cur > -1) && (cur < *(s32*)(m + 4));
+                if (curOk) {
+                    u8* st = *(u8**)m + cur * 0x30;
+                    (*(StateFn*)(*(u8**)st + 0x14))(st, arg0);
+                }
+                s32 n = *(s32*)(arg0 + 0xC);
+                *(s32*)(arg0 + 0x4) = n;
+                *(s32*)(arg0 + 0xC) = -1;
+                u8* ns = **(u8***)arg0 + n * 0x30;
+                if (*(u32*)(ns + 0x1C) & 1) {
+                    *(s32*)(arg0 + 0xC) = n;
+                }
+                u8* st = **(u8***)arg0 + *(s32*)(arg0 + 0x4) * 0x30;
+                (*(StateFn*)(*(u8**)st + 0x10))(st, arg0);
+                *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) | 0x30;
+            } else {
+                u8* sub = m + 0x34;
+                u8* state = (*(StateSubFn*)(*(u8**)sub + 0x18))(sub);
+                HudFollowTransition(arg0, sub, state);
+            }
+            *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x80u;
+        } else {
+            u8* sub = *(u8**)arg0 + 0x34;
+            u8* state = (*(StateSubFn*)(*(u8**)sub + 0x18))(sub);
+            HudFollowTransition(arg0, sub, state);
+        }
+        *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) | 1;
+    }
+    *(u32*)(arg0 + 0x28) = (*(u32*)(arg0 + 0x28) | 2) & ~0x3Cu;
+    void* queued = *(void**)(arg0 + 0x10);
+    EventMgrDispatchTo(gEventMgr, queued, (void*)(queued != NULL ? (void*)fn_801BB3D4 : (void*)fn_801BB434), arg0);
+    s32 count = 0;
+    u32 f = *(u32*)(arg0 + 0x28);
+    bool again = (f & 0x200) == 0;
+    while (again && count < 0x20) {
+        *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x14u;
+        HudCheckEventTriggers(arg0);
+        f = *(u32*)(arg0 + 0x28);
+        again = false;
+        if ((f & 4) && !(f & 0x200)) {
+            again = true;
+        }
+        count++;
+    }
+    if (!(f & 0x20)) {
+        s32 idx = *(s32*)(arg0 + 0x4);
+        u8* st = NULL;
+        if (idx > -1) {
+            st = **(u8***)arg0 + idx * 0x30;
+        }
+        fn_801BC098(st, arg0);
+    }
+    *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x200u & ~0x2u;
+}
+}
+
+// 0x801BBAC0
+extern "C" void fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6) {
+    void* o = *(void**)(a3 + 0x10);
+    EventSend(gEventMgr, o, o, a4, a5, a6, 1, 0);
+}
+
+// Events and catch minigame.
+// 0x801BBAEC
+extern "C" void RequestSend(u8* a3, s32 a4, s32 a5) {
+    u8* o = *(u8**)(a3 + 0x10);
+    EventSendTo(gEventMgr, a4, o, 0x04D27185u, *(s32*)(o + 0xF0), a5);
+}
+
+extern "C" {
+// 0x801BBB0C
+// Fires the pending event stored at +0x24 (if any) to the event manager, then clears it.
+void RequestComplete(void* ctx, u32 request, u32 arg) {
+    u8* p = (u8*)ctx;
+    s32 ev = *(s32*)(p + 0x24);
+    if (ev != 0) {
+        EventSendTo(gEventMgr, (u32)ev, *(void**)(p + 0x10), 0x41618D7Bu, (int)request, (int)arg);
+        *(s32*)(p + 0x24) = 0;
+    }
+}
+
+// 0x801BBB68
+// Sends event `id` (a,b = its two arguments; for the special 0x04D27185 event the arguments are
+// (a -> +0x24, b becomes the id)) to the current node of the manager's table: looks up a handler
+// in the node, then among the table's entries, and if found and accepted notifies HudFollowTransition.
+void HudSendEvent(void* mgr, s32 id, int a, int b) {
+    u8* m = (u8*)mgr;
+    if ((u32)id == 0x04D27185u) {
+        *(s32*)(m + 0x24) = a;
+        id = b;
+        *(s32*)(m + 0x14) = 0;
+        *(s32*)(m + 0x18) = 0;
+    } else {
+        *(s32*)(m + 0x14) = a;
+        *(s32*)(m + 0x18) = b;
+    }
+    s32 idx = *(s32*)(m + 4);
+    u8* cur = NULL;
+    if (idx > -1) cur = **(u8***)m + idx * 0x30;
+    u8* found = fn_801BC1C0(cur, id);
+    if (found == NULL) {
+        idx = *(s32*)(m + 4);
+        u8* node = NULL;
+        if (idx > -1) node = **(u8***)m + idx * 0x30;
+        s32 sub = 0;
+        if (node != NULL) sub = *(s32*)(node + 4);
+        found = fn_801BC6F0(*(u8**)m, sub, id);
+    }
+    if (found != NULL && fn_801BC41C(found, m) != 0) {
+        idx = *(s32*)(m + 4);
+        u8* node = NULL;
+        if (idx > -1) node = **(u8***)m + idx * 0x30;
+        HudFollowTransition(m, node, found);
+    }
+}
+
+// 0x801BBC9C
+// Walks a chain of linked nodes (arg2), notifying the owner (arg1) through its vtable and
+// updating the cursor (+0x4 index / +0xC last flagged index / +0x8 previous index) in arg0.
+void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2) {
+    typedef void (*VFn)(u8*, u8*);
+    typedef u8* (*VNext)(u8*);
+    u8* owner = arg1;
+    u8* node = arg2;
+    *(s32*)(arg0 + 0x28) |= 0xC;
+    if (*(s32*)(arg2 + 0x10) != 0) {
+        fn_801BC350(node, arg0);
+    } else {
+        s32 prev = *(s32*)(arg0 + 0x4);
+        while (node != NULL) {
+            fn_801BC350(node, arg0);
+            (*(VFn*)(*(u8**)owner + 0x14))(owner, arg0);
+            owner = *(u8**)(node + 0x4);
+            if (*(s32*)(owner + 0x8) == 1) {
+                if (owner == NULL) {
+                    *(s32*)(arg0 + 0x4) = -1;
+                } else {
+                    u8* tbl = *(u8**)arg0;
+                    u8* base = tbl ? *(u8**)tbl : NULL;
+                    s32 idx = (s32)((owner - base) / 0x30);
+                    *(s32*)(arg0 + 0x4) = idx;
+                    if (tbl != NULL && idx > -1 && idx < *(s32*)(tbl + 0x4)) {
+                        if (*(u32*)(*(u8**)tbl + idx * 0x30 + 0x1C) & 1) *(s32*)(arg0 + 0xC) = idx;
+                    } else {
+                        *(s32*)(arg0 + 0x4) = -1;
+                    }
+                }
+            } else {
+                *(s32*)(arg0 + 0x4) = -1;
+            }
+            *(s32*)(arg0 + 0x8) = prev;
+            (*(VFn*)(*(u8**)owner + 0x10))(owner, arg0);
+            node = (*(VNext*)(*(u8**)owner + 0x18))(owner);
+        }
+        *(s32*)(arg0 + 0x28) |= 0x30;
+    }
+    if (*(s32*)(arg0 + 0x4) == -1) fn_801BB478(arg0, 0);
+}
+
+// 0x801BBE40
+// Evaluates a packed trigger word (type in bits 27..30, 0 = none): type 3 looks the value up in
+// the table at hud+0x54 (0x3FFFF when out of range); then runs TriggerDoAction on it.
+s32 HudEvalTrigger(u32* cond, u8* hud, s32 a) {
+    if (((*cond >> 27) & 0xF) == 0) return 0;
+    gStringTable2 = *(void**)(*(u8**)(hud + 0x0) + 0xC);
+    u32 v = *cond;
+    if (((v >> 27) & 0xF) == 3) {
+        u32 idx = v & 0x3FFFF;
+        u32* table = *(u32**)(hud + 0x54);
+        if (table != NULL && idx < table[0]) v = table[idx + 1];
+        else v = 0x3FFFF;
+    }
+    u32 sp8 = v;
+    return TriggerDoAction(&sp8, *(void**)(hud + 0x10), NULL);
+}
+
+// 0x801E4E20
+// Queues a kind-3 entry (value arg1 at +0xC) in the ring at lbl_8048A8B4 and returns its handle.
+s32 fn_801E4E20(u8* arg0, s32 arg1) {
+    u8* taken = QueueTakeSlot();
+    u32 handle = QueueMakeHandle(taken);
+    u8* slot = QueueFindSlot(arg0, handle);
+    if (slot != NULL) {
+        *(s32*)(slot + 0xC) = arg1;
+        *(s32*)(slot + 0x0) = 3;
+    }
+    return (s32)handle;
+}
+
+// 0x801E4FE0
+// Queues a kind-1 entry (value arg1 at +0xC, buffer arg2/size arg3/flag arg4 at +0x10/0x14/0x18)
+// in the ring at lbl_8048A8B4 and returns its handle.
+s32 fn_801E4FE0(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
+    u8* taken = QueueTakeSlot();
+    u32 handle = QueueMakeHandle(taken);
+    u8* slot = QueueFindSlot(arg0, handle);
+    if (slot != NULL) {
+        *(s32*)(slot + 0xC) = arg1;
+        *(s32*)(slot + 0x0) = 1;
+        *(u8**)(slot + 0x10) = arg2;
+        *(u32*)(slot + 0x14) = arg3;
+        *(s32*)(slot + 0x18) = arg4;
+    }
+    return (s32)handle;
+}
+
+// 0x801E5220
+// Drains the finished head of a request queue: resolves the handle (slot = id & 0x7F,
+// generation = id >> 7) and, while its slot is still busy (+4 != 0), pops ring-buffer entries
+// that are done (fn_80204210 == 1 clears the slot and pops the global queue lbl_8048A8B4).
+void fn_801E5220(u8* q, s32* handle) {
+    u32 h = (u32)*handle;
+    u8* slot;
+    if (h == 0xFFFFFFFFu) {
+        slot = NULL;
+    } else {
+        slot = *(u8**)(q + 0x4) + (h & 0x7F) * 0x28;
+        if ((h >> 7) != *(u32*)(slot + 0x24)) slot = NULL;
+    }
+    while (slot != NULL && *(s32*)(slot + 0x4) != 0) {
+        s32 head = *(s32*)(q + 0x10);
+        s32 tail = *(s32*)(q + 0x14);
+        if (head >= 0 && tail >= 0) {
+            u8* rec = RingTail(q);
+            while (rec != NULL && *(s32*)(rec + 0x20) != 0) {
+                RingPop(q);
+                rec = RingTail(q);
+            }
+            if (rec != NULL) {
+                // the original also passes (1, 0.01f); fn_80204210 ignores both
+                if (fn_80204210(rec) == 1) {
+                    *(s32*)(rec + 0x4) = 0;
+                    RingPop(lbl_8048A8B4);
+                }
+            }
+        }
+    }
+}
+}
+
+// 0x801E5478
+extern "C" void fn_801E5478(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x24) = a4;
+}
+
+// 0x801E5480
+extern "C" void fn_801E5480(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x28) = a4;
+}
+
+extern "C" {
+// 0x801E5488
+// Registers the global object at lbl_8048A8B4 with its destructor fn_801E54A4 (tail call).
+void fn_801E5488(void) {
+    __register_global_object(lbl_8048A8B4, (void (*)(void*))fn_801E54A4, lbl_8048A8A8);
+}
+
+// 0x801E5AE0
+// Shuts down a SIR loader: frees the two buffers of the record at +0x7B4 and the record itself,
+// releases each loaded entry (+0x7A8, count +0x7AC) through lbl_8048A8B4, then frees the list.
+void SirLoaderShutdown(u8* a0) {
+    s32 sp8;
+    u8* rec = *(u8**)(a0 + 0x7B4);
+    if (rec != NULL) {
+        SirFreeBuf(*(u8**)(rec + 0x0), *(s32*)(rec + 0x8));
+        *(void**)(rec + 0x0) = NULL;
+        *(s32*)(rec + 0x4) = 0;
+        *(s32*)(rec + 0x8) = 0;
+        SirFreeBuf(*(u8**)(rec + 0xC), *(s32*)(rec + 0x14));
+        *(void**)(rec + 0xC) = NULL;
+        *(s32*)(rec + 0x10) = 0;
+        *(s32*)(rec + 0x14) = 0;
+        operator_delete(rec);
+    }
+    *(void**)(a0 + 0x7B4) = NULL;
+    for (s32 i = 0; i < *(s32*)(a0 + 0x7AC); i++) {
+        if (*(s32*)(*(u8**)(a0 + 0x7A8) + i * 4) != 0) {
+            sp8 = fn_801E4E20(lbl_8048A8B4, *(s32*)(*(u8**)(a0 + 0x7A8) + i * 4));  // lwzx r4: the entry just tested
+            fn_801E5220(lbl_8048A8B4, &sp8);
+        }
+    }
+    SirFreeBuf(*(u8**)(a0 + 0x7A8), *(s32*)(a0 + 0x7B0));
+    *(void**)(a0 + 0x7A8) = NULL;
+    *(s32*)(a0 + 0x7AC) = 0;
+    *(s32*)(a0 + 0x7B0) = 0;
+}
+
+// 0x801E5C3C
+// Pops finished entries off the id pool's ring buffer (tail first); when the first unfinished
+// entry accepts the update it is cleared and one more slot is popped from the global pool.
+void fn_801E5C3C(u8* pool, s32 flag, f32 t) {
+    s32 empty = 1;
+    s32 head = *(s32*)(pool + 0x10);
+    if (head >= 0 && *(s32*)(pool + 0x14) >= 0) empty = 0;
+    if (empty != 0) return;
+    u8* e = RingEntry(pool, *(s32*)(pool + 0x14));
+    while (e != NULL && *(s32*)(e + 0x70) != 0) {
+        RingPopTail(pool);
+        e = RingEntry(pool, *(s32*)(pool + 0x14));
+    }
+    if (e != NULL && fn_801E6FAC(e, flag, t) == 1) {
+        *(s32*)(e + 0x4) = 0;
+        RingPopTail(gIdPool);
+    }
+}
+
+// 0x801E5E90
+// Looks up the table entry addressed by the handle at arg1 and marks it as loaded.
+s32 fn_801E5E90(u8* arg0, u32* arg1) {
+    u32 h = *arg1;
+    u8* e = NULL;
+    u32 sp8;
+
+    if (h != 0xFFFFFFFFu) {
+        e = *(u8**)(arg0 + 0x4) + (h & 0x7F) * 0x88;
+        if ((h >> 7) != *(u32*)(e + 0x74)) {
+            e = NULL;
+        }
+    }
+    if (e != NULL) {
+        if (*(s32*)(e + 0x4) == 2) {
+            return 0;
+        }
+        if (*(s32*)(e + 0x78) != 0) {
+            lbl_805FB8C8[0] = 0;
+        }
+        sp8 = *(u32*)(e + 0x50);
+        fn_801E4B2C(lbl_8048A8B4, &sp8);
+        *(s32*)(e + 0x70) = 1;
+    }
+    return 1;
+}
+
+// 0x801EBC74
+// Walks the linked list hanging off +0x10 (of the object at +0x18, or the object itself),
+// calling fn(node, entry) until it returns 0. Each link is a pointer stored 4 bytes before the node.
+void fn_801EBC74(u8* arg0, void* fn, u8* entry) {
+    u8* owner = *(u8**)(arg0 + 0x18);
+    if (owner == NULL) {
+        owner = arg0;
+    }
+    u8* first = *(u8**)(owner + 0x10);
+    u8* node = first != NULL ? first + 8 : NULL;
+    while (node != NULL) {
+        u8* nextRaw = *(u8**)(node - 4);
+        u8* next = nextRaw != NULL ? nextRaw + 8 : NULL;
+        if (((NodeFn)fn)(node, entry) == 0) {
+            break;
+        }
+        node = next;
+    }
+}
+}
+
+// 0x801EBD1C
+// Stores a4 at +0x4 and clears the word at +0x0.
+extern "C" void fn_801EBD1C(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x4) = a4;
+    *(s32*)(a3 + 0x0) = 0;
+}
+
+extern "C" {
+// 0x801EBD2C
+// Pops the head node of the free list at n + 0x10 (n = arg0 +0x4), links it in front of *arg0
+// and returns its payload (node + 8), or NULL.
+void* fn_801EBD2C(void* node) {
+    u8* arg0 = (u8*)node;
+    u8* n = *(u8**)(arg0 + 0x4);
+    if (*(void**)(n + 0x10) == NULL) {
+        if (*(u8*)(n + 0x20) == 0) return NULL;
+        fn_801EBAB8(n);
+    }
+    // the fields are read again after each store, as the original does
+    if (*(u8**)arg0 != NULL) {
+        u8* x = *(u8**)arg0;
+        *(void**)x = *(void**)(*(u8**)(arg0 + 0x4) + 0x10);
+    }
+    n = *(u8**)(arg0 + 0x4);
+    u8* x = *(u8**)arg0;
+    u8* nx = *(u8**)(n + 0x10);
+    u8* old = *(u8**)(nx + 0x4);
+    *(void**)(nx + 0x4) = x;
+    n = *(u8**)(arg0 + 0x4);
+    *(void**)arg0 = *(void**)(n + 0x10);
+    *(void**)(n + 0x10) = old;
+    void* head = *(void**)(*(u8**)(arg0 + 0x4) + 0x10);
+    if (head != NULL) {
+        *(void**)head = NULL;
+    }
+    u8* first = *(u8**)arg0;
+    return first != NULL ? first + 8 : NULL;
+}
+
+// Unlinks a node (arg1 - 8) from the list in arg0 and re-links it at the tail.
+// 0x801EBDF0
+void fn_801EBDF0(u8* arg0, u8* arg1) {
+    u8* node = arg1 - 8;
+    u8* prev = *(u8**)(node + 0);
+    u8* next;
+    u8* head;
+    u8* x;
+
+    if (prev != NULL) {
+        *(u8**)(prev + 4) = *(u8**)(node + 4);
+    }
+    next = *(u8**)(node + 4);
+    if (next != NULL) {
+        *(u8**)(next + 0) = *(u8**)(node + 0);
+    }
+    head = *(u8**)(arg0 + 0);
+    if (node == head) {
+        u8* newHead = *(u8**)(head + 4);
+        *(u8**)(arg0 + 0) = newHead;
+        if (newHead != NULL) {
+            *(u8**)(newHead + 0) = NULL;
+        }
+    }
+    x = *(u8**)(arg0 + 4);
+    *(u8**)(node + 4) = *(u8**)(x + 0x10);
+    *(u8**)(node + 0) = NULL;
+    if (*(u8**)(x + 0x10) != NULL) {
+        *(u8**)(*(u8**)(x + 0x10) + 0) = node;
+    }
+    *(u8**)(x + 0x10) = node;
+}
+
+// 0x801EBE74
+// Binary search over the table at *(p+0): count at +4, 8-byte entries of (u32 key, s32 value).
+// Returns the value stored for key, or def when the key is not in the table.
+s32 fn_801EBE74(u8* p, u32 key, s32 def) {
+    s32 count = *(s32*)(p + 0x4);
+    if (count != 0) {
+        u8* entries = *(u8**)p;
+        s32 lo = 0;
+        s32 hi = count - 1;
+        s32 idx = -1;
+        for (;;) {
+            s32 mid = (lo + hi) / 2;
+            u32 k = *(u32*)(entries + mid * 8);
+            if (key == k) {
+                idx = mid;
+                break;
+            }
+            if (key < k) {
+                hi = mid - 1;
+            } else {
+                lo = mid + 1;
+            }
+            if (lo > hi) break;
+        }
+        if (idx >= 0) {
+            return *(s32*)(entries + idx * 8 + 4);
+        }
+    }
+    return def;
+}
+}

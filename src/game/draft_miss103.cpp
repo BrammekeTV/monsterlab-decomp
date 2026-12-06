@@ -11,7 +11,7 @@ extern "C" {
 
 extern "C++" s32 gScreenWidth;         // 0x805F9388
 extern "C++" s32 gScreenHeight;        // 0x805F938C
-extern "C++" void* gScreenSets;        // 0x805FB654
+
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 
 extern "C" {
@@ -41,15 +41,6 @@ void StickRead(s32 channel, f32* x, f32* y);   // 0x80147704
 f32 fn_80147800(s32 id);                      // 0x80147800: analogue value of input id
 void* fn_801DA798(void* p);
 
-void fn_8018DEF4(void* sets);
-void fn_801D65C0(void);
-void UIScreen_StopLoopingSfx(void* obj);
-void UIWidgetWalkTree(void* obj, void* cb, void* arg);
-void* UIWidgetFindChild(void* widget, u32 hash);
-s32 fn_80199094(void* obj);   // src/engine/small_8019c.cpp
-s32 fn_80199100(void* obj);   // src/engine/small_8019c.cpp
-s32 fn_80198290(u8* a3, s32 a4);
-s32 fn_8019829C(u8* a3, f32 f1);
 s32 fn_801223C0(u8* self, s32 unused, u8** info);   // 0x801223C0
 u8* fn_801ED684(u8* handle);
 f64 fn_8033F1F8(f64 x);   // 0x8033F1F8, takes the ratio in f1, returns an angle in f1
@@ -84,7 +75,6 @@ extern f32 lbl_804FDA40[];   // quad corners (4 x,y pairs)
 extern f32 lbl_804FDA60[];   // 3x4 transform
 extern u8 lbl_805F98B8[];
 
-extern void* lbl_805FB670;
 extern f32 lbl_805FB91C;
 extern u8* lbl_805FB95C;
 extern void* lbl_805FB964;
@@ -515,48 +505,6 @@ void fn_801225F4(u8* self, u8* pos, s32 effect, s8 power) {
     (*(CamFloatFn*)(*(u8**)CamObj() + 0xA0))(CamObj(), 0.25f * (f32)power);
     (*(CamFloatFn*)(*(u8**)CamObj() + 0xA4))(CamObj(), 0.025f);
     (*(CamFloatFn*)(*(u8**)CamObj() + 0xA8))(CamObj(), 1.0f);
-}
-
-// 0x80198C78
-// Closes every widget of the screen set (widget list at +0x40, count at +0x60), topmost first:
-// pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
-// when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
-// child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to lbl_805FB670. Returns 0.
-s32 fn_80198C78(u8* set) {
-    while (*(s32*)(set + 0x60) != 0) {
-        if (*(s32*)(set + 0x60) > 0) {
-            fn_8018DEF4(gScreenSets);
-            s32 top = *(s32*)(set + 0x60) - 1;
-            *(s32*)(set + 0x60) = top;
-            u8* closing = *(u8**)(set + 0x40 + top * 4);
-            s32 blocking = 0;
-            for (s32 i = 0; i < *(s32*)(set + 0x60); i++) {
-                u8* w = *(u8**)(set + 0x40 + i * 4);
-                if (w != NULL) {
-                    u32 type = *(u32*)w;
-                    if (type == 0x6825C6AEu) {  // "loading"
-                        blocking = 1;
-                    } else if (type == 0x1B6732BBu) {
-                        u8* child = (u8*)UIWidgetFindChild(w, 0x8DC6BEC1u);
-                        if (*(u32*)(child + 0x64) & 2) blocking = 1;
-                    }
-                }
-                if (blocking) break;
-            }
-            if (blocking == 0) fn_801D65C0();
-            UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
-            UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
-            UIScreen_StopLoopingSfx(closing);
-            s32 left = *(s32*)(set + 0x60);
-            if (left > 0) {
-                u8* next = *(u8**)(set + 0x3C + left * 4);
-                fn_80198290((u8*)lbl_805FB670, 2);
-                fn_8019829C((u8*)lbl_805FB670, *(f32*)(next + 0x148));
-            }
-        }
-        *(s32*)((u8*)gScreenSets + 0x74) = 0;
-    }
-    return 0;
 }
 
 // 0x801D9164

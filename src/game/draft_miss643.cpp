@@ -6,16 +6,12 @@ extern "C" {
 
 extern "C" {
 
-void CameraSetMatrix(void* camera, const f32 mtx[3][4]);                                      // 0x801D6814
-
 void* PhysicsBodyGet(void* handle);                                                          // 0x801B1840
 u32 RandomU32(void);                                                                         // 0x80143460
 s32 RaySceneTest(void* ray);                                                                 // 0x80070458
 
 BOOL ZoneIsLoaded(void* world, s32 zone);                                                    // 0x8012F408
-void fn_80009840(u8* p);                                                                     // 0x80009840
 
-f32 CameraPointDepthFraction(u8* camera, f32* vec);                                                       // 0x800734B4
 s32 fn_80097064(f32* dir);                                                                   // 0x80097064
 void fn_80097BCC(u8* out, u8* obj);                                                          // 0x80097BCC
 s32 fn_800972CC(u8* p);                                                                      // 0x800972CC
@@ -27,18 +23,12 @@ u8* fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);                        
 f64 floor(f64 x);                                                                      // 0x8033ED6C (floor)
 f64 fn_8033F1F4(f64 x);                                                                      // 0x8033F1F4 (acos)
 
-extern s32 gScreenHeight;      // 0x805F938C
-extern s32 gScreenWidth;       // 0x805F9388
 extern u8 gWorldState[];       // 0x803E6D00
-extern u8 lbl_803C4298[];      // 0x803C4298 (+4: object with the camera-matrix getter)
-extern u8 lbl_8047C640[];      // 0x8047C640 (camera)
-extern void* lbl_805FB5F8;     // 0x805FB5F8 (current camera)
 
 extern f32 lbl_805FD300;  // 0.0f
 extern f32 lbl_805FD304;  // 1.0f
 extern f32 lbl_805FD348;  // 0.8f
 
-extern f32 lbl_805FD5F0;  // 1.0f
 extern f32 lbl_805FDB28;  // 0.0f
 extern f32 lbl_805FDB2C;  // 2.3283064e-10f (1 / 2^32)
 extern f32 lbl_805FDB38;  // -1.0f
@@ -182,108 +172,6 @@ void CharacterUpdateTargetRange(u8* p) {
         }
     }
     *(f32*)(*(u8**)(p + 0xA0) + 0xE8) = scale;
-}
-
-// Makes sure a camera is current: with no camera, pulls the matrix from the level object (virtual
-// slot 0x38), applies it to the main camera and returns the current camera global.
-static u8* ResolveCamera(u8* cam) {
-    if (cam == NULL) {
-        f32 mtx[3][4];
-        u8* obj = *(u8**)(lbl_803C4298 + 0x4);
-        (*(void (**)(u8*, f32(*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
-        CameraSetMatrix(lbl_8047C640, mtx);
-        fn_80009840(lbl_803C4298);
-        cam = (u8*)lbl_805FB5F8;
-    }
-    return cam;
-}
-
-// Bilinear blend of the camera's two view-plane rectangles (+0x120 near, +0x150 far; four corners
-// of 3 floats each) at the screen position (x, y); gives the ray's near and far points.
-static void ScreenRay(u8* cam, f32 x, f32 y, f32* nr, f32* fr) {
-    f32 W = (f32)gScreenWidth;
-    f32 H = (f32)gScreenHeight;
-    f32 one = lbl_805FD5F0;
-    f32 u = x / W;
-    f32 v = one - (y / H);
-    f32 a = (one - u) * v;
-    f32 b = u * v;
-    f32 w = one - v;
-    f32 c = u * w;
-    f32 d = (one - u) * w;
-#define M(off) (*(f32*)(cam + (off)))
-    nr[0] = ((M(0x12C) * b + M(0x120) * a) + M(0x138) * c) + M(0x144) * d;
-    nr[1] = ((M(0x130) * b + M(0x124) * a) + M(0x13C) * c) + M(0x148) * d;
-    nr[2] = ((M(0x134) * b + M(0x128) * a) + M(0x140) * c) + M(0x14C) * d;
-    fr[0] = ((M(0x15C) * b + M(0x150) * a) + M(0x168) * c) + M(0x174) * d;
-    fr[1] = ((M(0x160) * b + M(0x154) * a) + M(0x16C) * c) + M(0x178) * d;
-    fr[2] = ((M(0x164) * b + M(0x158) * a) + M(0x170) * c) + M(0x17C) * d;
-#undef M
-}
-
-// 0x80073B68
-// Screen point (x, y) to world: writes the near and far ray points (when the pointers are given)
-// and the point at fraction t along the ray to out.
-void ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut) {
-    f32 nr[3];
-    f32 fr[3];
-    cam = ResolveCamera(cam);
-    ScreenRay(cam, x, y, nr, fr);
-    if (nearOut != NULL) {
-        nearOut[0] = nr[0];
-        nearOut[1] = nr[1];
-        nearOut[2] = nr[2];
-    }
-    if (farOut != NULL) {
-        farOut[0] = fr[0];
-        farOut[1] = fr[1];
-        farOut[2] = fr[2];
-    }
-    f32 tt = (f32)t;
-    f32 dx = fr[0] - nr[0];
-    f32 dy = fr[1] - nr[1];
-    f32 dz = fr[2] - nr[2];
-    f32 sx = dx * tt;
-    f32 sy = dy * tt;
-    f32 sz = dz * tt;
-    out[0] = nr[0] + sx;
-    out[1] = nr[1] + sy;
-    out[2] = nr[2] + sz;
-}
-
-// 0x80073F58
-// Like ScreenPointToWorld, but the fraction t is derived from the world point `pos` by CameraPointDepthFraction.
-void ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pos, f32* nearOut, f32* farOut, f32 x, f32 y) {
-    f32 nr[3];
-    f32 fr[3];
-    f32 vec[3];
-    cam = ResolveCamera(cam);
-    vec[0] = pos[0];
-    vec[1] = pos[1];
-    vec[2] = pos[2];
-    f64 t = CameraPointDepthFraction(cam, vec);
-    cam = ResolveCamera(cam);
-    ScreenRay(cam, x, y, nr, fr);
-    if (nearOut != NULL) {
-        nearOut[0] = nr[0];
-        nearOut[1] = nr[1];
-        nearOut[2] = nr[2];
-    }
-    if (farOut != NULL) {
-        farOut[0] = fr[0];
-        farOut[1] = fr[1];
-        farOut[2] = fr[2];
-    }
-    f32 tt = (f32)t;
-    f32 dx = fr[0] - nr[0];
-    f32 dy = fr[1] - nr[1];
-    f32 dz = fr[2] - nr[2];
-    f32 sx = dx * tt;
-    f32 sy = dy * tt;
-    f32 sz = dz * tt;
-    out[0] = nr[0] + sx;
-    out[1] = nr[1] + sy;
-    out[2] = nr[2] + sz;
 }
 
 // Number of slots (pointer array at +0x9C, count at +0x1B4) whose object has a leak level > 0.

@@ -2,10 +2,8 @@
 #include "types.h"
 #include "revolution.h"
 
-extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
-extern "C" void BufferFree(void*);
 extern "C" void fn_801EF980(s32);
-extern "C" void fn_801EF070(u8*, s32);
+
 extern "C" void fn_80184314(void*, void*, s32);
 extern "C" void fn_80184490(void*, void*, s32);
 extern "C" void fn_8018979C(u8*, s8*, s32*, s32*);
@@ -15,25 +13,17 @@ extern "C" void fn_8020A348(s32, u8*);
 extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
 extern "C" void fn_8015EA90(void);
 extern "C" void UIElement_GetParentScale(u8*, u8*);
-extern void* gEventMgr;
 
-extern s32 lbl_805F95F8;
 extern f32 lbl_805FFA3C;
 extern OSSemaphore gVideoDrawDone;
 extern MEMAllocator lbl_803F2880;
 extern u8 lbl_80412BC0[];
-extern u8 lbl_80412BF8[];
+
 extern u8 lbl_80388DB0[];
 extern u8 lbl_803F2088[];
 extern u8 lbl_803F2210[];
 extern u8 lbl_8047D2E8[];
 extern u8 lbl_8047D318[];
-
-// 0x801BBAC0
-extern "C" void fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6) {
-    void* o = *(void**)(a3 + 0x10);
-    EventSend(gEventMgr, o, o, a4, a5, a6, 1, 0);
-}
 
 // 0x800A660C
 extern "C" void fn_800A660C(u8* a3) {
@@ -66,15 +56,6 @@ extern "C" void fn_80184488(u8* a3, u8* a4) { fn_80184490(a3, a4, 0); }
 // 0x80188EDC
 extern "C" void fn_80188EDC(u8* a3, u8* a4, u8* a5) {
     fn_8018979C(*(u8**)(lbl_80412BC0 + 0x10), (s8*)a3, (s32*)a4, (s32*)a5);
-}
-
-// 0x8018D4CC
-extern "C" void UIFree(u8* a3) {
-    if (lbl_805F95F8 <= 0) {
-        fn_801EF070(lbl_80412BF8, (s32)a3);
-        return;
-    }
-    BufferFree(a3);
 }
 
 // 0x801BA4A0

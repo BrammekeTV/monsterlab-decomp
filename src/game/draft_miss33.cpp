@@ -22,10 +22,8 @@ void    GameLog(int level, int category, const char* fmt, ...);             // 0
 extern u8    gGame[];
 extern u8*   gBattle;
 
-extern void* lbl_805FB1C8;
-
 extern void* lbl_805FBBAC;
-extern u8*   lbl_805FBBE0;
+
 extern const char lbl_805F9648[];
 }
 
@@ -132,24 +130,6 @@ void PlaySwitchBackAnimation(void* a0) {
         if (p != NULL) p -= 0xC48;
         *(u8*)(p + 0xC85) = 1;
     }
-}
-
-// 0x800E748C
-// Returns 1 if the last matched level-up record (by id at +0x75C of the save records, 0x1C each,
-// count at +0x8E8) has state 1 at +0x744, else 0.
-u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
-    u8* save = lbl_805FBBE0;
-    s32 count = *(s32*)(save + 0x8E8);
-    s32 found = -1;
-    for (s32 i = 0; i < count; i++) {
-        u32 id = *(u32*)(save + i * 0x1C + 0x75C);
-        if (*(u32*)((u8*)lbl_805FB1C8 + 0x24) == id) found = i;
-    }
-    if (found > -1) {
-        s32 state = *(s32*)(save + found * 0x1C + 0x744);
-        return state == 1;
-    }
-    return 0;
 }
 
 // 0x801DB498

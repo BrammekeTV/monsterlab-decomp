@@ -240,25 +240,4 @@ void fn_8018D648(u8* arg0, s32 arg1) {
     *(void**)(slot + 0x88) = NULL;
 }
 
-// 0x80195570
-// Remove entry arg1 from the array at arg0 (count +0, capacity +4, stride +8, base +0x10) by shifting the tail down.
-void UIList_RemoveAt(u8* arg0, s32 arg1) {
-    s32 count = *(s32*)(arg0 + 0x0);
-    s32 stride;
-    u8* dst;
-
-    if (arg1 == count) {
-        *(s32*)(arg0 + 0x0) = count - 1;
-        return;
-    }
-    if (arg1 < 0 || arg1 >= *(s32*)(arg0 + 0x4)) {
-        dst = NULL;
-    } else {
-        dst = *(u8**)(arg0 + 0x10) + arg1 * *(s32*)(arg0 + 0x8);
-    }
-    stride = *(s32*)(arg0 + 0x8);
-    memcpy(dst, dst + stride, stride * (count - arg1));
-    *(s32*)(arg0 + 0x0) = *(s32*)(arg0 + 0x0) - 1;
-}
-
 }  // extern "C"

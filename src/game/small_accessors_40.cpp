@@ -21,20 +21,13 @@ extern u8 lbl_805F8740[];
 extern u8 lbl_805F8744[];
 extern u8* gGameDb;
 extern u8 lbl_803C2A20[];
-extern s32 lbl_805FB218;
+
 extern s32 lbl_805F8F20;
 extern u8 lbl_805FB290;
 extern u8 lbl_805FB291;
 
 extern u8 lbl_805FB41C;
 extern s32 lbl_805F90D8;
-
-// Script object flags.
-// 0x8000B8A0
-extern "C" u32 ScriptIsPaused(u8* a3) { return (*(u32*)(a3 + 0x148) >> 5) & 1; }
-
-// 0x8000B8AC
-extern "C" u32 ScriptIsStopped(u8* a3) { return (*(u32*)(a3 + 0x148) >> 6) & 1; }
 
 // 0x80020068
 extern "C" f32 RemoteInputShake(u8* a3) { return *(f32*)(a3 + 0xC); }
@@ -157,10 +150,6 @@ extern "C" void PathSetSpeed(u8* a3, f32 f1) { **(f32**)a3 = f1; }
 // World.
 // 0x800D83A8
 extern "C" s32 WorldGetPhase(u8* a3) { return *(s32*)(a3 + 0x28); }
-
-// Lab books and alerts.
-// 0x801091B4
-extern "C" void ScreenSetsLoadCsv(const char*) { lbl_805FB218 = *(s32*)(lbl_803C2A20 + 0xDC0); }
 
 // 0x80119C58
 extern "C" s32 IngredientSelection_End(void) {

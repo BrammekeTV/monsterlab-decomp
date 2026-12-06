@@ -11,14 +11,12 @@
 #include "game/character.h"
 
 typedef void (*VFn)(void*);
-typedef s32 (*VFnII)(void*, s32);
 
 extern "C" {
 // script_callbacks.h is not included: its SetPropState / PlayCharacterAnimation take u32 for pointers.
 void  BufferFree(void* p);                                       // 0x801D4980
 
 void* EventPost(s32 id, void* sender);                           // 0x801F3918
-void  GameLog(int level, int category, const char* fmt, ...);
 
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 void  PropPlayFx(void* prop, void* fx);                          // 0x801254F8
@@ -41,15 +39,6 @@ void  fn_8018A78C(void* p);                                      // 0x8018A78C
 void  fn_8018A948(u8* obj, f32 t);                               // 0x8018A948
 void  AnimPlayerRestart(void* p);                                      // 0x8018C3D0
 
-void  fn_8018D2B8(const char* fmt, ...);                         // 0x8018D2B8 (debug log)
-
-void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
-
-void  UIText_CacheCurrentPage(void* el);                                     // 0x8019DB40
-void  UIText_BuildCharColours(void* el);                                     // 0x8019E27C
-s32   UITextMeasureFormatLength(const char* text);                             // 0x8019EAA4
-s32   UIText_SubstituteText(void* el);                                     // 0x8019EB94
-s32   UIText_WordWrap(void* el);                         // 0x8019F5A8
 s32 fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void  fn_801ACB98(void* p);                                      // 0x801ACB98
 void  fn_801B1668(void* p);                                      // 0x801B1668
@@ -67,7 +56,6 @@ void  fn_8020A398(s32 handle);                                   // 0x8020A398
 void* fn_80209814(void* v);                                      // 0x80209814
 BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
 
-extern "C++" void* gScreenSets;        // 0x805FB654
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 extern "C++" View* gMainView;          // 0x805FB75C
 extern u8   gWorldState[];             // 0x803E6D00
@@ -78,8 +66,6 @@ extern u8   lbl_8047D318[];            // 0x8047D318 (camera matrix copy, 12 flo
 
 extern u8   lbl_805F9212;              // 0x805F9212 (copy filter value)
 extern u32  lbl_805F9614;              // 0x805F9614
-extern f32  lbl_805F9408;              // 0x805F9408 (45.0f)
-extern u8   lbl_805F940C;              // 0x805F940C (allocation tag)
 
 extern u8   lbl_805FB50C;              // 0x805FB50C (GX shadow flags byte)
 extern void* lbl_805FB5F8;             // 0x805FB5F8
@@ -94,7 +80,7 @@ extern u8   lbl_805FB7A8[];            // 0x805FB7A8 (flags, second word at +4: 
 extern void* lbl_805FBBAC;             // 0x805FBBAC (voice SFX handle)
 extern void* lbl_805FB964;             // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;              // 0x805FB970 (movie player active flag)
-extern u8   lbl_80412F90[];            // 0x80412F90 (log message buffer)
+
 }
 
 extern "C" {
@@ -157,17 +143,6 @@ Vec3 QuatGetAxisY(const Quat* q) {
     r.y = 1.0f - (xx + zz);
     r.x = yx - zw;
     return r;
-}
-
-// 0x8018D370
-// Debug log (printf style): formats into the shared message buffer lbl_80412F90, then logs it
-// with GameLog(4, 1, "%s", buf). The original builds its va_list from the register save area.
-void UIDebugLog(const char* fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    vsprintf((char*)lbl_80412F90, fmt, ap);
-    va_end(ap);
-    GameLog(4, 1, "%s", (const char*)lbl_80412F90);   // lbl_805F9350
 }
 
 // 0x801D6814
@@ -330,80 +305,6 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
     }
     Prop_Kill(prop);
     return (ScriptValue)old;
-}
-
-// 0x8019EFC8
-// Sets the text of a UIText element (el + 0x170 buffer, length at +0x150, capacity at +0x168).
-// Skips work when the same string is set again on an element with flag 0x10000 and a == 0.
-// Allocates the buffers on first use (capacity = length + 1, max 0x1000; 0x1E for NULL text),
-// chops over-long strings with a log, copies the text, then sends the layout message (vtable
-// slot 0x2C or 0x30 of the object at +0x138) and refreshes the screen set. (The asm leaves 0 in
-// r3 on both exits; every caller treats it as void.)
-void UISetText(void* elp, const char* text, s32 a) {
-    u8* el = (u8*)elp;
-    *(s32*)(el + 0x1E8) = 0;
-    if (*(u32*)(el + 0x64) & 0x10000) {
-        *(f32*)(el + 0x14C) = 0.0f;   // lbl_805FF958
-    } else {
-        *(f32*)(el + 0x14C) = 1.0f + ((f32)*(s32*)(el + 0x150) / lbl_805F9408);   // lbl_805FF95C
-    }
-    if (a == 0 && *(const char**)(el + 0x174) == text && (*(u32*)(el + 0x64) & 0x10000)) {
-        if (*(u32*)(el + 0x1EC) > 1) UIText_CacheCurrentPage(el);
-        return;
-    }
-    char* buf = *(char**)(el + 0x170);
-    *(const char**)(el + 0x174) = text;
-    if (buf == NULL) {
-        if (text != NULL) {
-            s32 len = UITextMeasureFormatLength(text);
-            *(s32*)(el + 0x150) = len;
-            if (len >= 0x1000) *(s32*)(el + 0x150) = 0xFFF;
-            *(s32*)(el + 0x168) = *(s32*)(el + 0x150) + 1;
-            char* b = (char*)UIEngineAlloc(*(s32*)(el + 0x150) + 1, "UIText.cpp", &lbl_805F940C, 0x4E7);
-            *(char**)(el + 0x170) = b;
-            memset(b, 0, *(s32*)(el + 0x168));
-            *(void**)(el + 0x178) = UIEngineAlloc(*(s32*)(el + 0x168) * 4, "UIText.cpp", &lbl_805F940C, 0x4E9);
-        } else {
-            *(s32*)(el + 0x150) = 0x1D;
-            *(s32*)(el + 0x168) = 0x1E;
-            char* b = (char*)UIEngineAlloc(0x1E, "UIText.cpp", &lbl_805F940C, 0x4F0);
-            *(char**)(el + 0x170) = b;
-            memset(b, 0, *(s32*)(el + 0x168));
-            *(void**)(el + 0x178) = UIEngineAlloc(*(s32*)(el + 0x168) * 4, "UIText.cpp", &lbl_805F940C, 0x4F2);
-        }
-        if (*(void**)(el + 0x1E0) == NULL) {
-            *(void**)(el + 0x1E0) = UIEngineAlloc(0x200, "UIText.cpp", &lbl_805F940C, 0x4F7);
-        }
-    } else if (text == NULL) {
-        *buf = 0;
-        *(s32*)(el + 0x150) = 0;
-        *(s32*)(el + 0x1EC) = 1;
-    } else {
-        s32 len = UITextMeasureFormatLength(text);
-        if (len > *(s32*)(el + 0x168) - 1) {
-            fn_8018D2B8("UIText : set string chopped \"%s\" to %d chars due to buffer overflow ...\n", text);
-            *(s32*)(el + 0x150) = *(s32*)(el + 0x168) - 1;
-        } else {
-            *(s32*)(el + 0x150) = len;
-        }
-    }
-    if (text != NULL) {
-        s32 cap = *(s32*)(el + 0x168);
-        char* b = *(char**)(el + 0x170);
-        strncpy(b, text, cap - 1);
-        b[cap - 1] = 0;
-        *(u8*)(el + 0x1F0) = 1;
-        UIText_BuildCharColours(el);
-    } else {
-        **(char**)(el + 0x170) = 0;
-    }
-    if (UIText_SubstituteText(el) != 0) {
-        (*(VFnII*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x20000);
-    } else {
-        (*(VFnII*)(*(u8**)(el + 0x138) + 0x30))(el, 0x20000);
-    }
-    *(s32*)((u8*)gScreenSets + 0x6C) = 1;
-    UIText_WordWrap(el);
 }
 
 // 0x801B4520

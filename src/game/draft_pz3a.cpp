@@ -26,7 +26,7 @@ void fn_80174AC4(u8* p);                                         // 0x80174AC4
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8018D428 (alloc)
 
 void TextureSlot_Init(void* p);                                              // 0x801BA638
-void fn_801BB478(u8* p, s32 a1);                                        // 0x801BB478
+
 void fn_80234418(void* p);                                              // 0x80234418
 s32 WPADControlSpeaker(s32 a, s32 b, s32 c);                                   // 0x802737A8 (args assumed)
 
@@ -272,25 +272,6 @@ void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
         if (refs == 0) {
             TextureRelease(ent);
         }
-    }
-}
-
-// Pops the next entry off the queue at arg0: when the queue is non-empty, sets the
-// cursor to -1 and to (first byte of arg1 - 1) and restarts from the first step (1);
-// otherwise restarts with 0. The callee fn_801BB478 does the actual work.
-// 0x801BB57C
-void fn_801BB57C(u8* arg0, u8* arg1) {
-    u8* sub = *(u8**)arg0;
-
-    if (*(u8*)(sub + 0x44) == 0) {
-        return;
-    }
-    if (arg1 != NULL) {
-        *(s32*)(arg0 + 0x4) = -1;
-        *(s32*)(arg0 + 0xC) = (s32)*arg1 - 1;
-        fn_801BB478(arg0, 1);
-    } else {
-        fn_801BB478(arg0, 0);
     }
 }
 

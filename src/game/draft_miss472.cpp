@@ -3,8 +3,6 @@
 // Small functions batch (miss472): catch minigame, world/zone lookup, event sends,
 // stick read, and object destructors. Written from the asm; not yet matched.
 
-static inline f32 absf(f32 v) { return v < 0.0f ? -v : v; }
-
 extern "C++" void* gEventMgr;                // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;          // 0x805FB94C
 
@@ -20,19 +18,15 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                      
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
 void  operator_delete(void* p);                                                 // 0x801D426C
 BOOL  ZoneIsLoaded(void* world, s32 zone);                                      // 0x8012F408
-void  StickRead(s32 channel, f32* x, f32* y);                                   // 0x80147704
 
 void  fn_800C0660(u8* p, f32* pos);                                             // 0x800C0660
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
 
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: world block pointer)
 extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
-extern u8 lbl_803C4298[];                    // 0x803C4298
 
 extern f32 lbl_80384460[4];                  // 0x80384460 (vec4 constant)
-extern f32 lbl_805FD0F8;                     // 0x805FD0F8 (0.0f)
-extern f32 lbl_805FD100;                     // 0x805FD100 (stick low threshold)
-extern f32 lbl_805FD104;                     // 0x805FD104 (stick high threshold)
+
 extern f32 lbl_805FD800;                     // 0x805FD800
 extern f32 lbl_805FE230;                     // 0x805FE230
 extern f32 lbl_805FE238;                     // 0x805FE238
@@ -107,32 +101,6 @@ void fn_801D957C(u8* arg0) {
     *(f32*)(arg0 + 0x50) = *(f32*)(arg0 + 0x60);
     *(f32*)(arg0 + 0x54) = *(f32*)(arg0 + 0x64);
     *(u8*)(arg0 + 0x74) = (u8)(*(u8*)(arg0 + 0x74) & 0x1F);
-}
-
-// 0x80040550
-// Reads stick channel (table value * 16 + 14) and returns a direction bitmask:
-// 4 left, 8 right, 2 down, 1 up, using the dominant axis and +/-0.1 dead zones.
-s32 HudSelection_ReadStickDir(void) {
-    f32 x = lbl_805FD0F8;
-    f32 y = lbl_805FD0F8;
-    s32 result = 0;
-    s32 chan = *(s32*)(lbl_803C4298 + 0x38);
-
-    StickRead(chan * 16 + 14, &x, &y);
-    if (absf(x) >= absf(y)) {
-        if (x < lbl_805FD100) {
-            result |= 4;
-        } else if (x > lbl_805FD104) {
-            result |= 8;
-        }
-    } else {
-        if (y < lbl_805FD100) {
-            result |= 2;
-        } else if (y > lbl_805FD104) {
-            result |= 1;
-        }
-    }
-    return result;
 }
 
 // 0x800BB420

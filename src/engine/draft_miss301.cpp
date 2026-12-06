@@ -31,30 +31,6 @@ u16 fn_801BA6E4(u8* font, u16 ch) {
     return *(u16*)(table + (((u32)ch << 1) & 0x1FFFE));
 }
 
-// Decodes a byte string into 16-bit characters: 0xFF starts a two-byte char whose
-// second byte is the low byte, the rest are single bytes. Terminated with a 0 char.
-// 0x801BA6F4
-void fn_801BA6F4(void* font, u16* out, const u8* str) {
-    u32 hi = 0;
-    s32 pending = 0;
-
-    (void)font;
-    while (*str != 0) {
-        u8 c = *str;
-        if (pending != 0) {
-            hi = ((u32)c << 8) & 0xFF00;
-            pending = 0;
-        } else if (c == 0xFF) {
-            pending = 1;
-        } else {
-            *out = (u16)(hi | c);
-            out++;
-        }
-        str++;
-    }
-    *out = 0;
-}
-
 // Reserves a 32-byte aligned block of the temp buffer (growing it if needed) and returns it.
 // 0x801BB2F8
 u8* fn_801BB2F8(s32 size) {

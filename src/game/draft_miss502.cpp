@@ -11,12 +11,9 @@ void fn_8009C4EC(u8* p);                                // 0x8009C4EC
 u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
 u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
 
-void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 
 extern u8 lbl_8035B8F0[];          // 0x8035B8F0 (vtable)
-
-extern const char lbl_80382314[];  // 0x80382314 (debug string)
 
 extern f32 lbl_805FD5F0;           // 0x805FD5F0
 
@@ -30,16 +27,6 @@ extern "C" {
 typedef void (*VoidFn1)(u8*);
 typedef u8* (*PtrFn1)(u8*);
 typedef f32 (*F32Fn1)(u8*);
-typedef void (*VFn8)(u8*, s32, s32, s32, s32, s32, s32, f32);
-
-// 0x80197D04
-// Prints a debug string, then calls virtual slot 0x8 of arg0 with the clip-less argument set
-// (0x7FFFFFFF in the r5 slot, the other arguments forwarded from the caller).
-void UIFont_DrawClippedString(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 farg0) {
-    (void)arg2;  // r5 is overwritten with 0x7FFFFFFF before the virtual call
-    fn_8018D2B8(lbl_80382314);
-    (*(VFn8*)(*(u8**)arg0 + 0x8))(arg0, arg1, 0x7FFFFFFF, arg3, arg4, arg5, arg6, farg0);
-}
 
 // 0x8006FC88
 // Advances the two animation timers at +0x74 and +0x78 through the vtable at +4, runs fn_80070FD8,

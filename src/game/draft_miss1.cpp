@@ -38,7 +38,7 @@ BOOL   fn_801F5220(void);                                        // 0x801F5220
 void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 s32    fn_801D4790(void* p);                                     // 0x801D4790
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
-void*  ScreenSet_FindScreen(void* set, u32 hash);                         // 0x80198E68
+
 u32    fn_80143A5C(const char* s);                               // 0x80143A5C
 
 u32    StringHash(const char* s);                                // 0x801EB704
@@ -51,7 +51,7 @@ extern u8   gWorldState[];           // 0x803E6D00 (first word: pointer to the w
 extern ScriptFunc gScriptFuncs[];    // 0x80484230
 extern s32  lbl_8055C578[];          // 0x8055C578 (256-entry identity table)
 extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
-extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
+
 extern u8   lbl_8047CAC0[];          // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8   lbl_80559D78[];          // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
@@ -341,16 +341,6 @@ u8* fn_80209814(u8* p) {
     return p;
 }
 
-// 0x8018D2B8
-// printf-style debug log: formats into the shared buffer and logs it as "%s" (level 3, category 1).
-void fn_8018D2B8(const char* fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    vsprintf((char*)lbl_80412F90, fmt, ap);
-    va_end(ap);
-    GameLog(3, 1, "%s", (const char*)lbl_80412F90);
-}
-
 // 0x80142EF8
 // sprintf (formats into buf, returns the length).
 int SysSprintf(char* buf, const char* fmt, ...) {
@@ -490,12 +480,6 @@ s32 fn_801EC880(u8* tbl, u32 key) {
         idx++;
     }
     return -1;
-}
-
-// 0x80198F18
-// Tail call to the screen set element lookup.
-void* ScreenSetFindElement(void* set, u32 hash) {
-    return ScreenSet_FindScreen(set, hash);
 }
 
 // 0x801D426C

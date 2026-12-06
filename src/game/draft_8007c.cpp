@@ -4,7 +4,6 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // signature from draft
 void  LabShowBattleResult(void* lab, const void* result);           // 0x802186D8
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);      // 0x80209ABC
 void  SaveRewardExperiment(u8* s, u32 experiment, BOOL a);
@@ -15,30 +14,30 @@ void  UIPlayAnim(void* el, u32 anim);                               // 0x8019BE4
 void  UISetNumber(void* el, s32 n);                                 // 0x8019F2A8
 void  UISetText(void* el, const char* text, s32 a);                 // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);
-void  fn_80009840(u8* p);                                           // 0x80009840
+
 void* fn_800701A4(void);                                            // 0x800701A4 (jump table; per-lab-state HUD config or NULL)
-void  fn_8016F854(f32* out, void* a, s32 b);                        // 0x8016F854 (signature guessed)
+
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
 void  fn_8020A398(s32 handle);                                      // 0x8020A398
 
 extern void* gLab;                // 0x805FBBC8
-extern s32 gScreenHeight;         // 0x805F938C
+
 extern "C++" void* gScreenSets;         // 0x805FB654
-extern s32 gScreenWidth;          // 0x805F9388
+
 extern u8 gWorldState[];          // 0x803E6D00 (+0xC frame delta)
-extern u8 lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
+
 extern u8 lbl_803C5740[];         // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
 extern u8 lbl_80345FCC[];         // 0x80345FCC (3 floats: bar colour)
 extern u8 lbl_80345FD8[];         // 0x80345FD8
 extern u8 lbl_80345FE4[];         // 0x80345FE4
 extern u8 lbl_80345FF0[];         // 0x80345FF0
-extern u8 lbl_8047C640[];         // 0x8047C640
+
 extern s32 lbl_805F88C8;          // 0x805F88C8 (last shown timer seconds)
 extern const char lbl_805F88CC[]; // 0x805F88CC (":")
 extern s32 lbl_805FB12C;          // 0x805FB12C (sound table entry count)
 extern u8* lbl_805FB134;          // 0x805FB134 (object, tag at +0 == 1)
-extern void* lbl_805FB5F8;        // 0x805FB5F8
+
 extern void* lbl_805FBBAC;        // 0x805FBBAC (voice SFX handle)
 extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FD5DC;          // 0x805FD5DC
@@ -252,25 +251,6 @@ void SetFinalExperimentScore(s32 a0) {
     if (r.ok != 0) {
         SaveRewardExperiment(lbl_805FBBE0, *(u32*)((u8*)gLab + 0x48), r.score);
     }
-}
-
-// 0x80073A7C
-// Converts a normalised screen position to pixels: *arg2 = width * x, *arg3 = height * y.
-// With arg0 == NULL it first refreshes the camera matrix from the camera object (vtable slot 0x38).
-void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
-    f32 pos[3];                                      // fn_8016F854 writes three ratios
-    f32 mtx[3][4];
-    if (arg0 == NULL) {
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
-        typedef void (*Fn)(void* self, void* out);
-        (*(Fn*)(*(u8**)cam + 0x38))(cam, mtx);
-        CameraSetMatrix(lbl_8047C640, mtx);
-        fn_80009840(lbl_803C4298);
-        arg0 = lbl_805FB5F8;
-    }
-    fn_8016F854(pos, arg0, arg1);
-    *arg2 = (f32)gScreenWidth * pos[0];
-    *arg3 = (f32)gScreenHeight * pos[1];
 }
 
 }  // extern "C"

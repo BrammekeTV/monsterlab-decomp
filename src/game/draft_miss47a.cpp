@@ -13,35 +13,18 @@ extern "C" {
 
 extern "C" {
 
-s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
-
 void TextureRelease(void* tex);                                   // 0x80184028
 
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
-
-void* fn_801D40E0(s32 n);                                         // 0x801D40E0
-void* fn_80209814(void* v);                                       // 0x80209814
 
 }
 
 extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
 extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
 
-extern "C++" void* lbl_805FBBAC;                 // voice SFX handle
 extern "C++" u32 lbl_80347E68[];                 // CRC-32 table, 256 entries
 
 extern "C" {
-
-// 0x800EFFB4
-// Plays a global sound group entry; creates the voice SFX handle lbl_805FBBAC on first use.
-void UIPlayGlobalGroupSound(u32 a0) {
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    PlaySound(a0, 0, 0, 0, 0, 0);
-}
 
 // 0x800D3C60
 // Searches 20 in-use slots (flag byte at +0x5748, slot k at +(k+1)*0x428) in ascending order for

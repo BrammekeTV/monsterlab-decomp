@@ -29,7 +29,7 @@ void  fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);           // 0x8005A
 BOOL  fn_80058BE8(const f32* a, const f32* b);                        // 0x80058BE8 (a < b)
 void  fn_800636A0(void);                                              // 0x800636A0 (no-op scalar ctor)
 void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);                // 0x800676E0 (normalize, length out)
-void  fn_801384B0(u8* world, s32 slot, s32 a);                        // 0x801384B0
+
 s32   fn_80138A88(u8* hit, u8* query);                                // 0x80138A88 (query callback)
 
 BOOL  fn_80142358(void);                                              // 0x80142358
@@ -45,7 +45,6 @@ s32   fn_8015BA30(void* p);                                           // 0x8015B
 void  fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016BB04
 void  fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
 BOOL  ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
-s32   fn_801D3A60(s32 zone);                                          // 0x801D3A60
 
 BOOL  fn_801F56FC(s32 flags);                                         // 0x801F56FC
 void  fn_801F5714(s32 flags);                                         // 0x801F5714
@@ -106,54 +105,6 @@ static inline BOOL MatchupCancelPressed(void) {
 }
 
 extern "C" {
-
-// 0x80133840
-// If the slot index lies in the last settings range (after the first eight zone groups and up to
-// the ninth), refreshes the five zone slots starting at zone group 1.
-void fn_80133840(u8* world, s32 index) {
-    s32 sum = GS(0x6C);
-    sum = GS(0x68) + sum;
-    sum = sum + GS(0x70);
-    sum = sum + GS(0x74);
-    sum = sum + GS(0x78);
-    sum = sum + GS(0x7C);
-    sum = sum + GS(0x80);
-    sum = sum + GS(0x84);
-    if (sum + 1 > index) return;
-
-    s32 a = GS(0x68);
-    s32 b = GS(0x88);
-    s32 c = GS(0x6C);
-    b = b + a;
-    s32 d = GS(0x70);
-    b = c + b;
-    s32 e = GS(0x74);
-    b = d + b;
-    s32 f = GS(0x78);
-    e = e + b;
-    s32 g = GS(0x7C);
-    f = f + e;
-    s32 h = GS(0x80);
-    f = g + f;
-    s32 i = GS(0x84);
-    if (index > i + (h + f)) return;
-
-    fn_801384B0(world, fn_801D3A60(GS(0x68) + 1), 1);
-    s32 t = GS(0x6C);
-    fn_801384B0(world, fn_801D3A60(GS(0x68) + t + 1), 1);
-    t = GS(0x6C);
-    t = GS(0x68) + t;
-    fn_801384B0(world, fn_801D3A60(t + GS(0x70) + 1), 1);
-    t = GS(0x6C);
-    t = GS(0x68) + t;
-    t = t + GS(0x70);
-    fn_801384B0(world, fn_801D3A60(t + GS(0x74) + 1), 1);
-    t = GS(0x6C);
-    t = GS(0x68) + t;
-    t = t + GS(0x70);
-    t = t + GS(0x74);
-    fn_801384B0(world, fn_801D3A60(t + GS(0x78) + 1), 1);
-}
 
 // 0x80138C40
 // Segment query from p0 to p1 against the collision shapes of the active world objects (type 6

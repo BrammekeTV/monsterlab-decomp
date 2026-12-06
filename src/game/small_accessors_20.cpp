@@ -54,18 +54,6 @@ extern "C" s32 fn_801999CC(void) {
     return -1;
 }
 
-// 0x80198290
-extern "C" s32 fn_80198290(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x8) = a4;
-    return 0;
-}
-
-// 0x8019829C
-extern "C" s32 fn_8019829C(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x1C) = f1;
-    return 0;
-}
-
 // 0x8018D524
 // Stores a5 at +0x88 of entry a4 of the table at a3 (four bytes per entry); returns that entry.
 extern "C" u32 fn_8018D524(s32 a3, s32 a4, s32 a5) {

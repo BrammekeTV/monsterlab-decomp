@@ -227,12 +227,6 @@ void fn_8000B6A0(u8* arg0, s32 arg1) {
     }
 }
 
-// 0x8000B964
-// Clears the bits of arg1 in the flags at +0x148, sets bit 1 and clears bit 0.
-void fn_8000B964(u8* arg0, s32 arg1) {
-    *(s32*)(arg0 + 0x148) = ((*(s32*)(arg0 + 0x148) & ~arg1) | 2) & ~1;
-}
-
 // 0x80013F8C
 // Maps three 0..10 settings from the record onto the audio/shadow tuning: the first two go to
 // fn_8020B024 / fn_8020B078 (as 0..1), the third (+0xC) drives a two-segment curve through the

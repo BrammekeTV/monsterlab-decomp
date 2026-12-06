@@ -92,37 +92,6 @@ void fn_800B6510(u8* p, f32 farg0, f32 farg1) {
     }
 }
 
-// 0x801EBE74
-// Binary search over the table at *(p+0): count at +4, 8-byte entries of (u32 key, s32 value).
-// Returns the value stored for key, or def when the key is not in the table.
-s32 fn_801EBE74(u8* p, u32 key, s32 def) {
-    s32 count = *(s32*)(p + 0x4);
-    if (count != 0) {
-        u8* entries = *(u8**)p;
-        s32 lo = 0;
-        s32 hi = count - 1;
-        s32 idx = -1;
-        for (;;) {
-            s32 mid = (lo + hi) / 2;
-            u32 k = *(u32*)(entries + mid * 8);
-            if (key == k) {
-                idx = mid;
-                break;
-            }
-            if (key < k) {
-                hi = mid - 1;
-            } else {
-                lo = mid + 1;
-            }
-            if (lo > hi) break;
-        }
-        if (idx >= 0) {
-            return *(s32*)(entries + idx * 8 + 4);
-        }
-    }
-    return def;
-}
-
 // 0x801F5CAC
 // Sets the shared handle to -1, initializes the three global objects inside lbl_804FB718 and registers
 // their destructors.

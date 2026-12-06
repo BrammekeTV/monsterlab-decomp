@@ -14,8 +14,6 @@ extern "C" {
 u32   RandomU32(void);                                                // 0x80143460
 s32   RaySceneTest(void* ray);                                        // 0x80070458
 
-int   SysSprintf(char* buf, const char* fmt, ...);
-void  ZoneLog(void* loader, const char* fmt, ...);
 u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
 void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
 u8*   SpiritDrumsMidi_Construct(u8* self, s32 a);                                   // 0x80076D38
@@ -54,13 +52,7 @@ u8*   fn_800E4BFC(u8* p);                                             // 0x800E4
 void fn_800E4CB0(u8* arg0);                                      // 0x800E4CB0
 u8*   fn_800E4D7C(u32 a0);                                            // 0x800E4D7C
 void  fn_8018A948(u8* obj, f32 t);                                    // 0x8018A948
-void  fn_8018D2B8(const char* fmt, ...);                              // 0x8018D2B8
-void  fn_8018DEF4(void* sets);                                        // 0x8018DEF4
-s32   fn_80198290(u8* a3, s32 a4);                                    // 0x80198290
-s32   fn_8019829C(u8* a3, f32 f1);                                    // 0x8019829C
-s32   UIScreen_OnPush(void* obj);                                         // 0x80199618
-void  UIActivationGrid_Reset(void* p);                                           // 0x8019A994
-void  UIWidgetWalkTree(void* obj, void* cb, void* arg);                    // 0x8019BFF8
+
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                 // 0x801AC184
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
 
@@ -75,7 +67,6 @@ void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s
 
 void* memset(void* p, int c, unsigned long n);
 
-extern u8  gIdPool[];             // 0x8048A8F0
 extern u8  gWorldState[];         // 0x803E6D00 (first word = world block pointer)
 
 extern f32 lbl_803462C8[];        // 0x803462C8
@@ -96,9 +87,6 @@ extern u8  lbl_805FB140[];        // 0x805FB140 (welding object pointer slot)
 }
 
 extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
-extern "C++" void* gScreenSets;         // 0x805FB654
-extern "C++" void* lbl_805FB670;        // 0x805FB670
-extern "C++" s32   fn_80199054(void* obj);  // 0x80199054 (C++ linkage in this repo)
 
 static const u32 kHashCastleArcWelderA = 0x832EC9EBu;  // "castle_arc_welderA"
 static const u32 kHashScrewBoltA       = 0x9EEDA0B8u;  // "screw_boltA"
@@ -450,37 +438,6 @@ u8* fn_80099AF4(u8* arg0) {
     *(u32*)(arg0 + 0x30) = 0x62455C26u;
     *(u32*)(arg0 + 0x34) = 0xFB4C0D9Cu;
     return arg0;
-}
-
-// 0x801987BC
-// Pushes a screen onto the screen set's stack (up to the count at +0x60, entries from +0x40).
-// Logs the push, refuses with -1 if the screen is already on the stack, otherwise activates it
-// (virtual slot 0x2C of the vtable at +0x138), registers its callback, and refreshes the set.
-s32 fn_801987BC(u8* arg0, u8* arg1) {
-    char buf[64];
-    memset(buf, 0, sizeof(buf));
-    SysSprintf(buf, "PushScreen, Screen: %d", *(s32*)(arg1 + 0x0));
-    ZoneLog(gIdPool, buf);
-    s32 n = *(s32*)(arg0 + 0x60);
-    for (s32 i = 0; i < n; i++) {
-        if (*(u8**)(arg0 + 0x40 + i * 4) == arg1) {
-            fn_8018D2B8("ScreenSet - Screen duplicate already on stack ...\n");
-            return -1;
-        }
-    }
-    typedef void (*ActivateFn)(u8* self, s32 a);
-    (*(ActivateFn*)(*(u8**)(arg1 + 0x138) + 0x2C))(arg1, 1);
-    UIWidgetWalkTree(arg1, (void*)fn_80199054, NULL);
-    s32 cnt = *(s32*)(arg0 + 0x60);
-    *(u8**)(arg0 + 0x40 + cnt * 4) = arg1;
-    *(s32*)(arg0 + 0x60) = cnt + 1;
-    if (*(s32*)(arg1 + 0x144) != 0) UIActivationGrid_Reset(*(void**)(arg1 + 0x144));
-    UIScreen_OnPush(arg1);
-    fn_80198290((u8*)lbl_805FB670, 2);
-    fn_8019829C((u8*)lbl_805FB670, *(f32*)(arg1 + 0x148));
-    fn_8018DEF4(gScreenSets);
-    *(s32*)((u8*)gScreenSets + 0x74) = 0;
-    return 0;
 }
 
 }  // extern "C"

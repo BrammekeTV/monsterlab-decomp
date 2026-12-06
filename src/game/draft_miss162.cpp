@@ -30,16 +30,7 @@ void  fn_8017387C(f32* out, u8* obj);                             // 0x8017387C
 void  fn_80173944(u8* obj);                                       // 0x80173944
 void  fn_8018C508(u8* p, f32 dt);                                 // 0x8018C508
 extern u8  lbl_8047C640[];          // 0x8047C640 (camera)
-u32   StringHash(const char* s);                                  // 0x801EB704
-void* UIFindElement(u32 hash);                                    // 0x80195464
-void* UIWidgetFindChild(void* widget, u32 hash);                  // 0x80199AEC
-u8*   fn_8019BF64(u8* widget, u32 hash);                          // 0x8019BF64
-s32   fn_8019BC80(u8* w, u32 a);                                  // 0x8019BC80
-u8*   fn_801B3308(void);                                          // 0x801B3308
-void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
-void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
-u8* fn_801F61AC(u8* arg0, s32 arg1);                                  // 0x801F61AC
-void  fn_8018D2B8(const char* fmt, ...);                          // 0x8018D2B8 (debug log)
+
 void* fn_801DA798(void* p);                                       // 0x801DA798
 u8*   fn_8018C39C(u8* p, s32 idx);                                // 0x8018C39C
 extern u8  lbl_805FB64C;            // 0x805FB64C
@@ -108,12 +99,9 @@ extern u8   lbl_805FBBB4[];         // 0x805FBBB4
 
 }
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-extern "C++" void* gScreenSets;      // 0x805FB654
 
 extern "C++" void  fn_8015E654(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7);   // 0x8015E654
-extern "C++" void* fn_801953E4(u32 hash);                      // 0x801953E4
 
-typedef s32 (*WidgetVFn)(u8* w, s32 a);
 typedef void* (*ObjGetFn)(u8* obj);
 
 extern "C" {
@@ -513,77 +501,6 @@ void fn_8018A948(u8* a, f32 dt) {
         }
     }
     *(s32*)(lbl_8047C640 + 0x88) = *(s32*)(lbl_8047C640 + 0x88) + n;
-}
-
-// Clears the widget's tint (zero colour at +0x80) and calls its vtable slot 0x2C with 0x20.
-static void ScreenSetsClearTint(u8* w) {
-    fn_8019BC80(w, 0);
-    *(f32*)(w + 0x80) = 0.0f;
-    *(f32*)(w + 0x84) = 0.0f;
-    *(f32*)(w + 0x88) = 0.0f;
-    *(f32*)(w + 0x8c) = 0.0f;
-    (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x2c))(w, 0x20);
-}
-
-// 0x8018D70C
-// Switches the UI cursor widget of a screen set to element `hash`: hides the old cursor, looks up
-// the new one (falling back to the "Cursor" child widget), then shows it and registers the
-// cursor controller object (+0x78).
-void ScreenSetsActivate(u8* a, u32 hash) {
-    u8* w;
-    u8* cur = *(u8**)(a + 0x7c);
-    if (cur != NULL) {
-        w = fn_8019BF64(cur, 0x0517EA02u);
-        if (w != NULL) ScreenSetsClearTint(w);
-        w = fn_8019BF64(*(u8**)(a + 0x7c), 0x9C1EBBB8u);
-        if (w != NULL) ScreenSetsClearTint(w);
-        w = fn_8019BF64(*(u8**)(a + 0x7c), 0x382C6918u);
-        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-        if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u8**)(a + 0x78));
-        cur = *(u8**)(a + 0x7c);
-        if (cur != NULL) {
-            (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
-            if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u8**)(a + 0x78));
-        } else {
-            fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");
-        }
-        *(u8**)(a + 0x7c) = NULL;
-    }
-    *(u8*)(a + 0x80) = 0;
-    cur = (u8*)UIFindElement(hash);
-    *(u8**)(a + 0x7c) = cur;
-    if (cur == NULL) {
-        u8* g = (u8*)fn_801953E4(StringHash("Cursor"));
-        if (g != NULL) {
-            *(u8**)(a + 0x7c) = (u8*)UIWidgetFindChild(g, hash);
-            *(u8*)(a + 0x80) = 1;
-        }
-    }
-    u8* sets = (u8*)gScreenSets;
-    if (*(u8**)(sets + 0x7c) != NULL) {
-        w = fn_8019BF64(*(u8**)(sets + 0x7c), 0x0517EA02u);
-        if (w != NULL) ScreenSetsClearTint(w);
-        w = fn_8019BF64(*(u8**)(sets + 0x7c), 0x9C1EBBB8u);
-        if (w != NULL) ScreenSetsClearTint(w);
-        w = fn_8019BF64(*(u8**)(sets + 0x7c), 0x382C6918u);
-        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-    }
-    cur = *(u8**)(a + 0x7c);
-    if (cur != NULL) {
-        (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x2c))(cur, 2);
-        if (fn_801B3308() != NULL) {
-            if (*(u8**)(a + 0x78) == NULL) {
-                u8* o = (u8*)fn_801D40E0(0xbc);
-                if (o != NULL) o = fn_801F61AC(o, 0);
-                *(u8**)(a + 0x78) = o;
-                *(f32*)(o + 0xb0) = 1.0f;
-                *(f32*)(o + 0xb4) = 1.25f;
-            }
-            PtrListAddUnique(fn_801B3308(), *(u8**)(a + 0x78));
-        }
-    } else {
-        fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");
-    }
 }
 
 // 0x801B55F4

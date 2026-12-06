@@ -183,12 +183,6 @@ extern "C" u32 fn_80174A60(s32 a3, s32 a4) {
     return (u32)(base + (u32)a4 * 0xC + 0x120);
 }
 
-// 0x80198E20
-extern "C" u8* fn_80198E20(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x60);
-    return *(u8**)(a3 + (index << 2) + 0x3C);
-}
-
 // 0x8018C47C
 extern "C" u8* fn_8018C47C(u8* a3) {
     u8* outer = *(u8**)a3;

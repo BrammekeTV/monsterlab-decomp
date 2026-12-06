@@ -16,8 +16,7 @@ void        fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);       /
 s32         fn_801B5A60(u8* p);                                                 // 0x801B5A60
 void*       fn_801B7198(void* anim, s32 a);                                     // 0x801B7198
 void        fn_801B75AC(void* p);                                               // 0x801B75AC
-void*       FontDrawText(u8* a0, s32 a1, u8* a2, u32 a3, u32 a4, u32* a5, u32 a6, s32 a7,
-                        f32 f1, f32 f2, f32 f3, f32 f4, s32 a8);                // 0x801BA9C4
+
 void        fn_801C83AC(u8* mgr, u8* item);                                     // 0x801C83AC
 void        fn_801C9178(u8* a, u8* b);                                          // 0x801C9178
 void        fn_801D0B48(u8* a, u8* b, u8* c);                                   // 0x801D0B48
@@ -204,13 +203,6 @@ void fn_801B737C(u8* node, u8* parent, u8* obj, s32 init) {
     if (init != 0) {
         fn_801B75AC(node);
     }
-}
-
-// 0x801BA930
-// Wrapper: forwards the string (with its length) and fixed defaults (0,0,0,1.0) to FontDrawText.
-void* FontDrawString(u8* a0, u8* str, u32 a2, u32 a3, u32 a4, u32 a5) {
-    u32 len = (u32)strlen((const char*)str);
-    return FontDrawText(a0, 1, str, 0, len, (u32*)(uintptr_t)a2, a3, (s32)a4, 0.0f, 0.0f, 0.0f, 1.0f, (s32)a5);
 }
 
 // 0x801C7E9C

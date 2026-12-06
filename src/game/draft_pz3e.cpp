@@ -71,7 +71,7 @@ void   fn_80201F38(void);                                        // 0x80201F38 (
 void   fn_80202CAC(void);                                        // 0x80202CAC (alarm callback)
 void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
 void   fn_802041F4(s32 a3);                                      // 0x802041F4 (read-done callback)
-s32    fn_80204210(u8* e);                                       // 0x80204210
+
 void   fn_80203E8C(void);                                        // 0x80203E8C
 void   OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
 s32    DVDOpen(char* path, u8* p);                           // 0x8024F1E8
@@ -122,34 +122,6 @@ static inline void NodeRun(u8* n) {
         *(u8*)(n + 0x7E) = (u8)(*(NodeFn*)(n + 0x6C))(n, *(s32*)(n + 0x68), 0.0f);
     }
     *(u8*)(n + 0x7F) = 0x80;
-}
-
-// Ring-buffer record at the tail index of q (0x28-byte records), or NULL when the index is
-// outside the buffer.
-static inline u8* RingTail(u8* q) {
-    s32 head = *(s32*)(q + 0x10);
-    s32 idx  = *(s32*)(q + 0x14);
-    s32 cap  = *(s32*)(q + 0x18);
-    s32 ok = 0;
-    if (idx >= 0 && idx < cap) {
-        s32 v = idx, hi = idx;
-        if (idx < head) { v = idx + cap; hi = idx + cap; }
-        if (head <= v && v <= hi) ok = 1;
-    }
-    return ok ? *(u8**)(q + 0x1C) + idx * 0x28 : NULL;
-}
-
-// Pops the tail index of a ring buffer (empties it when head == tail).
-static inline void RingPop(u8* q) {
-    s32 tail = *(s32*)(q + 0x14);
-    if (tail == *(s32*)(q + 0x10)) {
-        *(s32*)(q + 0x14) = -1;
-        *(s32*)(q + 0x10) = -1;
-    } else {
-        s32 t = tail - 1;
-        if (t < 0) t = *(s32*)(q + 0x18) - 1;
-        *(s32*)(q + 0x14) = t;
-    }
 }
 
 extern "C" {
@@ -341,39 +313,6 @@ void fn_801C9DF0(u8* /*unused*/ obj, const f32* v, f32* out, f32 /*unused*/ s) {
     out[9] = 0.0f;
     out[10] = 0.0f;
     out[11] = 0.0f;
-}
-
-// 0x801E5220
-// Drains the finished head of a request queue: resolves the handle (slot = id & 0x7F,
-// generation = id >> 7) and, while its slot is still busy (+4 != 0), pops ring-buffer entries
-// that are done (fn_80204210 == 1 clears the slot and pops the global queue lbl_8048A8B4).
-void fn_801E5220(u8* q, s32* handle) {
-    u32 h = (u32)*handle;
-    u8* slot;
-    if (h == 0xFFFFFFFFu) {
-        slot = NULL;
-    } else {
-        slot = *(u8**)(q + 0x4) + (h & 0x7F) * 0x28;
-        if ((h >> 7) != *(u32*)(slot + 0x24)) slot = NULL;
-    }
-    while (slot != NULL && *(s32*)(slot + 0x4) != 0) {
-        s32 head = *(s32*)(q + 0x10);
-        s32 tail = *(s32*)(q + 0x14);
-        if (head >= 0 && tail >= 0) {
-            u8* rec = RingTail(q);
-            while (rec != NULL && *(s32*)(rec + 0x20) != 0) {
-                RingPop(q);
-                rec = RingTail(q);
-            }
-            if (rec != NULL) {
-                // the original also passes (1, 0.01f); fn_80204210 ignores both
-                if (fn_80204210(rec) == 1) {
-                    *(s32*)(rec + 0x4) = 0;
-                    RingPop(lbl_8048A8B4);
-                }
-            }
-        }
-    }
 }
 
 // 0x801E7BC4

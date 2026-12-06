@@ -19,8 +19,6 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void* MemAllocDefault(u32 size);                                  // 0x801D4650
 BOOL  PathAtWaypoint(void* p);                                    // 0x800D56E0
 
-int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
-void  UISetText(void* el, const char* text, s32 a);
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                        // 0x8012F408
 
@@ -276,14 +274,6 @@ s32 fn_8016195C(u8* mgr, s32 a, s32 b, void* c) {
         return 0;
     }
     return *(s32*)(item + 0xC0);
-}
-
-// 0x8019F2A8
-// Sets a UI element's text to the decimal number n.
-void UISetNumber(void* el, s32 n) {
-    char buf[0x28];
-    SysSprintf(buf, "%d", n);
-    UISetText(el, buf, 1);
 }
 
 // 0x801B4F4C

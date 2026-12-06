@@ -118,16 +118,6 @@ extern "C" u8* fn_801CFEEC(u8* a3) {
     return a3 + 0xAC;
 }
 
-// 0x801E5478
-extern "C" void fn_801E5478(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x24) = a4;
-}
-
-// 0x801E5480
-extern "C" void fn_801E5480(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x28) = a4;
-}
-
 // 0x801EE38C
 extern "C" s32 fn_801EE38C(u8* a3) {
     return *(s32*)(a3 + 0x8);

@@ -29,11 +29,8 @@ void fn_8032F358(void* obj, void* cb);           // 0x8032F358
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
 s32 ZoneSlot_Release(u8* world, s32 slot);                        // 0x80138380
 
-void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
-
 s32 SaveCurrentScoreSlot(u8* s);                 // 0x802255FC
 
-extern "C++" void* gEventMgr;
 extern u8 gGame[];
 
 extern u8* lbl_805FB2D0;
@@ -44,17 +41,6 @@ extern s32 lbl_805FB2C8;
 
 extern const char lbl_805F8FD4[];
 extern const char lbl_805F8FD8[];
-
-// 0x801BBB0C
-// Fires the pending event stored at +0x24 (if any) to the event manager, then clears it.
-void RequestComplete(void* ctx, u32 request, u32 arg) {
-    u8* p = (u8*)ctx;
-    s32 ev = *(s32*)(p + 0x24);
-    if (ev != 0) {
-        EventSendTo(gEventMgr, (u32)ev, *(void**)(p + 0x10), 0x41618D7Bu, (int)request, (int)arg);
-        *(s32*)(p + 0x24) = 0;
-    }
-}
 
 // 0x801B8D34
 // Looks up the waypoint-path record at +0xFC, finds the matching entry and resumes it.

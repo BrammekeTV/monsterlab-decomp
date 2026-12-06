@@ -103,39 +103,6 @@ void fn_801C5C74(u8* obj, f32* a, f32* b) {
     *(f32*)(obj + 0x34) = b[2];
 }
 
-// Unlinks a node (arg1 - 8) from the list in arg0 and re-links it at the tail.
-// 0x801EBDF0
-void fn_801EBDF0(u8* arg0, u8* arg1) {
-    u8* node = arg1 - 8;
-    u8* prev = *(u8**)(node + 0);
-    u8* next;
-    u8* head;
-    u8* x;
-
-    if (prev != NULL) {
-        *(u8**)(prev + 4) = *(u8**)(node + 4);
-    }
-    next = *(u8**)(node + 4);
-    if (next != NULL) {
-        *(u8**)(next + 0) = *(u8**)(node + 0);
-    }
-    head = *(u8**)(arg0 + 0);
-    if (node == head) {
-        u8* newHead = *(u8**)(head + 4);
-        *(u8**)(arg0 + 0) = newHead;
-        if (newHead != NULL) {
-            *(u8**)(newHead + 0) = NULL;
-        }
-    }
-    x = *(u8**)(arg0 + 4);
-    *(u8**)(node + 4) = *(u8**)(x + 0x10);
-    *(u8**)(node + 0) = NULL;
-    if (*(u8**)(x + 0x10) != NULL) {
-        *(u8**)(*(u8**)(x + 0x10) + 0) = node;
-    }
-    *(u8**)(x + 0x10) = node;
-}
-
 // Replaces the array in arg0 with a copy of arg1's entries (0xC8 bytes each).
 // 0x801EBFBC
 void fn_801EBFBC(u8* arg0, u8* arg1) {

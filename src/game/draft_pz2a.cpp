@@ -4,16 +4,12 @@
 
 extern void* lbl_805FBA18;          // 0x805FBA18 (callback pointer)
 extern u8 lbl_803864E0[];           // 0x803864E0 (table, stored as an object's first word)
-extern const char lbl_80383820[];   // 0x80383820 (debug string)
+
 extern f32 lbl_80600290;            // 0x80600290 (float default)
 extern f32 lbl_805FFB68;            // 0x805FFB68 (float zero)
 
 extern "C" {
-void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 
-s32     fn_8019555C(u8* list);                                  // 0x8019555C (leaf)
-u8*      fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf)
-f32     fn_801AA728(u8* entry);                                 // 0x801AA728 (leaf)
 s32 fn_801B7F40(u8* arg0, u8* arg1, f32 farg0);                        // 0x801B7F40 (return type unknown)
 void    fn_801C9260(u8* node, u8* owner, f32 dt);               // 0x801C9260
 s32 fn_801EE394(u8* arg0, const char* name);                                  // 0x801EE394 (return type unknown)
@@ -41,31 +37,6 @@ s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
         *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0xC);
     }
     return 0;
-}
-
-// 0x801AA898
-// Finds the first key frame in the track's list whose value equals farg0. Returns NULL
-// after logging when the list is empty; returns NULL when a key is past farg0 first.
-u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0) {
-    u8* list = *(u8**)(arg0 + 0x4);
-    if (list == NULL) {
-        fn_8018D2B8(lbl_80383820, a4);
-        return NULL;
-    }
-    s32 count = fn_8019555C(list);
-    u8* entry = NULL;
-    s32 i = 0;
-    while (i < count) {
-        entry = fn_8019552C(*(u8**)(arg0 + 0x4), i);
-        if (farg0 == fn_801AA728(entry)) break;
-        if (fn_801AA728(entry) > farg0) {
-            entry = NULL;
-            break;
-        }
-        i++;
-    }
-    if (i < count) return entry;
-    return NULL;
 }
 
 // 0x801B7E7C

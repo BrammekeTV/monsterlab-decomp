@@ -1,21 +1,15 @@
 // Assorted mid-sized functions: UI hash tree, move task init, list helpers, effect pool, UI text, ...
 #include "types.h"
 
-extern "C++" void*        gScreenSets;     // 0x805FB654
-
 extern "C" {
 u32   StringHash(const char* s);                              // 0x801EB704
 void* MemAllocDefault(u32 size);                              // 0x801D4650
 void* ObjAlloc(u32 size);                                     // 0x801D4414
-BOOL  ZoneIsLoaded(void* world, s32 zone);                    // 0x8012F408
-void  UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 
 void  fn_80144C60(f32* m);                                    // 0x80144C60
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 u8*   fn_801725C8(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
-
-void  UIScreen_StartTransition(u8* screen);                                // 0x80199738
 
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
@@ -28,8 +22,6 @@ s32 fn_801DA34C(u8* a, u8* b);                                      // 0x801DA34
 void  fn_801EBA20(void* list, void* item);                    // 0x801EBA20
 u32   strlen(const char* s);
 void* memset(void* p, int c, unsigned long n);
-
-extern u8    gWorldState[];                                   // 0x803E6D00
 
 extern u32 lbl_805F9614;                                      // 0x805F9614
 extern u8  lbl_805FB6C0;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
@@ -191,47 +183,6 @@ s32 fn_80173568(u8* p) {
     u8* blk = *(u8**)(p + 0x68);
     if (blk != NULL) size += (s32)fn_80184278(blk);
     return size;
-}
-
-// 0x80198438
-// Per-frame update of the UI screen stack (count at +0x60, screens at +0x40+i*4): updates the top
-// screen via vslot 0x28, then every screen via vslot 0x18 + UIScreen_StartTransition from top to bottom, and
-// swaps the active screen (gScreenSets +0x70 new, +0x74 previous), playing the hide anim on the old one.
-s32 ScreenSet_Update(u8* p, f32 dt) {
-    if (ZoneIsLoaded(gWorldState, *(s32*)(p + 0x4)) != 0) {
-        s32 n = *(s32*)(p + 0x60);
-        if (n >= 1) {
-            u8* top = *(u8**)(p + n * 4 + 0x3c);
-            (*(void (**)(u8*, f32))(*(u8**)(top + 0x138) + 0x28))(top, dt);
-        }
-        u8* gs = (u8*)gScreenSets;
-        *(u8**)(gs + 0x70) = NULL;
-        for (s32 i = *(s32*)(p + 0x60) - 1; i >= 0; i--) {
-            u8* scr = *(u8**)(p + 0x40 + i * 4);
-            (*(void (**)(u8*, f32))(*(u8**)(scr + 0x138) + 0x18))(scr, dt);
-            UIScreen_StartTransition(*(u8**)(p + 0x40 + i * 4));
-        }
-        gs = (u8*)gScreenSets;
-        u8* prev = *(u8**)(gs + 0x74);
-        if (prev != NULL && *(s32*)(prev + 0xbc) == 0 && prev != *(u8**)(gs + 0x70)) {
-            if (*(s32*)(prev + 0x60) == 4) {
-                if (*(u8*)(prev + 0x16c) != 0) {
-                    *(u8*)(prev + 0x16c) = 0;
-                    UIPlayAnim(*(u8**)((u8*)gScreenSets + 0x74), 0xF5A9CE6Cu);
-                }
-            } else {
-                UIPlayAnim(prev, 0xF5A9CE6Cu);
-            }
-        }
-        gs = (u8*)gScreenSets;
-        u8* cur = *(u8**)(gs + 0x70);
-        if (cur != NULL && (*(u8**)(gs + 0x74) != cur || *(s32*)(cur + 0x60) == 4)) {
-            (*(void (**)(u8*))(*(u8**)(cur + 0x138) + 0x3c))(cur);
-        }
-        gs = (u8*)gScreenSets;
-        *(u8**)(gs + 0x74) = *(u8**)(gs + 0x70);
-    }
-    return 0;
 }
 
 // 0x801D6E4C
