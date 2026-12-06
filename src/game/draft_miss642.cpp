@@ -13,28 +13,20 @@ typedef void (*OverlaySetFn)(void*, s32, u32);   // lbl_80348F38 + type*4 + 0x24
 typedef s32 (*OverlayGetFn)(void*, s32);         // lbl_80348F38 + type*4 + 0x30
 
 extern "C" {
-void* AbilityEffect(void* db, s32 ability);                      // 0x8021679C
-void* ChoiceDestroy(void* c, s32 del);                           // 0x8020F394
-u32   EffectEmitter(void* db, s32 effect, s32 limb);             // 0x800523B8
+
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 u32   RandomU32(void);                                           // 0x80143460
-s32   RoundGetAttacker(void* round);                             // 0x80214F48
+
 void* ScreenSetFindElement(void* set, u32 hash);                 // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
-int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EF8
+
 void  fn_800223DC(u8* p);                                        // 0x800223DC
 s32   fn_80031114(void* list, f32* v);                           // 0x80031114
 u8*   fn_8003CF14(u8* p);                                        // 0x8003CF14 (returns *(p+8) + 0x68)
-void* fn_8003F7DC(void);                                         // 0x8003F7DC (returns an id)
-s32   fn_8003F8D4(void);                                         // 0x8003F8D4
-void  FighterStatsGetChoice(u8* dst, u8* src);                             // 0x80041810
+
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void* fn_80209814(void* v);                                      // 0x80209814
 
-extern const u32 kAbilityEffects[];   // 0x80388258
-extern char lbl_803C5358[];           // 0x803C5358 (debug text buffer)
-extern const char lbl_80358C68[];     // 0x80358C68 (debug format strings)
-extern const char lbl_805F8698[];     // 0x805F8698 (debug format string)
 extern u8 lbl_80348F38[];             // 0x80348F38 (overlay dispatch table)
 extern u8 lbl_803C4298[];             // 0x803C4298
 extern void* lbl_805FBBAC;            // 0x805FBBAC (voice SFX handle)
@@ -55,14 +47,10 @@ extern f32 lbl_805FD014;   // 0.2
 extern f64 lbl_805FD028;   // 0.01
 extern f32 lbl_805FD030;   // 0.1
 extern f32 lbl_805FD034;
-extern f32 lbl_805FD228;   // 0.0
-extern f32 lbl_805FD22C;   // 0.25
-extern f32 lbl_805FD230;   // 2.0
+
 extern f32 lbl_805FD274;   // 1.0
 }
 
-extern u8* gBattle;          // 0x805FBBB8
-extern u8* gGameDb;          // 0x805FBBC0
 extern "C++" void* gScreenSets;   // 0x805FB654
 
 static const u32 kHashMallet = 0x2EDD7464u;  // "Mallet"
@@ -423,74 +411,6 @@ void fn_8003C048(u8* arg0) {
             }
         }
     }
-}
-
-// 0x8004AD24
-// Attack start: sets the camera animation (boss or normal), records the attacker and, for each
-// of the two fighters, looks up the chosen action/limb, flags which side reacts and spawns the
-// ability particle effect on the limb. Most of the body is debug text output (SysSprintf).
-void BattlePresenter_BeginRound(u8* arg0, s32* arg1) {
-    SysSprintf(lbl_803C5358, lbl_80358C68);
-    *(f32*)(arg0 + 0x8) = lbl_805FD22C;
-    if (fn_8003F8D4() != 0) {
-        PlayBossCameraAnimation((u32)(uintptr_t)fn_8003F7DC());  // lint:ok id, not a pointer
-    } else {
-        PlayCameraAnimation((u32)(uintptr_t)fn_8003F7DC());  // lint:ok id, not a pointer
-    }
-    *(s32*)(arg0 + 0x10) = RoundGetAttacker(arg1);
-    *(u8*)(arg0 + 0x14) = 1;
-    if (*arg1 != 6) {
-        for (s32 i = 0; i < 2; i++) {
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x10);
-            u8* fighter = ((u8**)(gBattle + 0xA00))[i];
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x20, fighter);
-            u8* choiceSrc = fighter + 0x20;
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x38, choiceSrc);
-            s32 choice[3];
-            FighterStatsGetChoice((u8*)choice, choiceSrc);
-            s32 limbIdx = choice[2];
-            ChoiceDestroy(choice, -1);
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x38, choiceSrc);
-            u8* limb = ((u8**)fighter)[limbIdx];
-            if (limb == NULL) continue;
-            s32 choice2[3];
-            FighterStatsGetChoice((u8*)choice2, choiceSrc);
-            s32 actionIdx = choice2[0];
-            ChoiceDestroy(choice2, -1);
-            u8* db = *(u8**)(gGameDb + 0xC);
-            s32 ability = *(s32*)(*(u8**)(limb + 0x28) + 0x20);
-            u8* action = *(u8**)(db + 0x430) + actionIdx * 0x14;
-            u8* type = *(u8**)(db + 0x8) + *(s32*)(action + 0x4) * 0x24;
-            s32 statKey = *(s32*)(type + 0x8);
-            if (statKey == 0 && *(u8*)(arg0 + 0x6) == 0 && ability == 0xF && *(s32*)(arg0 + 0x10) == i) {
-                *(u8*)(arg0 + i + 0x4) = 1;
-                *(u8*)(arg0 + 0x6) = 1;
-            }
-            if ((statKey == 1 || i == *(s32*)(arg0 + 0x10)) && ability == 0xA) {
-                *(u8*)(arg0 + i + 0x4) = 1;
-            }
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x50);
-            if (*(u8*)(arg0 + i + 0x4) == 0) continue;
-            if (*(f32*)(arg0 + 0x8) < lbl_805FD230) *(f32*)(arg0 + 0x8) = lbl_805FD230;
-            if (ability == -1 || ability >= 0x10) continue;
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x60);
-            u8* rec = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x3610) + ability * 0x24;
-            s32 effect = *(s32*)(rec + 0x10);
-            if (effect == -1 || effect >= 0x2A9) continue;
-            s32 effectId = *(s32*)((u8*)AbilityEffect(gGameDb, ability) + 0xC);
-            s32 limbSlot = *(s32*)((u8*)AbilityEffect(gGameDb, ability) + 0x8);
-            u32 emitter = EffectEmitter(gGameDb, effectId, limbSlot);
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x70);
-            u8* fx = ((u8**)((u8**)(gBattle + 0xA00))[i])[limbSlot];
-            if (fx != NULL) {
-                u8* target = *(u8**)(fx + 0x20);
-                if (target != NULL) target -= 0x264;
-                PlayAttachedParticleEffectAtEmitter(target, kAbilityEffects[effect], emitter);
-            }
-        }
-    }
-    *(f32*)(arg0 + 0xC) = lbl_805FD228;
-    SysSprintf(lbl_803C5358, lbl_805F8698);
 }
 
 // 0x80050164

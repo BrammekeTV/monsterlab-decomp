@@ -203,12 +203,6 @@ extern "C" u32 fn_8022015C(u8* a3) {
     return *(u8*)(obj + 0x1C);
 }
 
-// 0x80212E10
-// Returns 1 when the word at +0xA00 equals the word at +0xA4C, else 0.
-extern "C" u32 BattleFirstFighterWon(u8* a3) {
-    return *(s32*)(a3 + 0xA00) == *(s32*)(a3 + 0xA4C) ? 1u : 0u;
-}
-
 // 0x8022E3DC
 // Returns its argument unchanged (the original leaves it in r3).
 extern "C" u8* fn_8022E3DC(u8* a3) {

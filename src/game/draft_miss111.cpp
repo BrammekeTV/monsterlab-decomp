@@ -18,8 +18,6 @@ extern const char lbl_80382B2C[];        // 0x80382B2C (lbl_803829F8 + 0x134)
 extern const char lbl_80382B40[];        // 0x80382B40 (lbl_803829F8 + 0x148)
 extern const char lbl_80382B90[];        // 0x80382B90 (lbl_803829F8 + 0x198)
 
-typedef void (*VFlagFn)(void* self, s32 flag);
-
 extern "C" {
 s32 PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 void* ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
@@ -51,30 +49,6 @@ void* fn_801DA798(void* p) {
         return NULL;
     }
     return *(void**)(tbl + *(s32*)(obj + 0x50) * 4);
-}
-
-// 0x8020E668
-void FighterDeleteSlotLink(u8* arg0, s32 arg1, s32 arg2) {
-    u8* a = *(u8**)(arg0 + arg2 * 4);
-    u8* b = *(u8**)(arg0 + arg1 * 4);
-    u8* slot;
-    u8* cb;
-    u8* cc;
-
-    if (a == NULL || b == NULL) {
-        return;
-    }
-    slot = b + arg2 * 4;
-    cb = *(u8**)(a + 0x8);
-    cc = *(u8**)(slot + 0xC);
-    if (cc != NULL) {
-        (*(VFlagFn*)(*(u8**)cc + 0x8))(cc, 1);
-    }
-    if (cb != NULL) {
-        (*(VFlagFn*)(*(u8**)cb + 0x8))(cb, 1);
-    }
-    *(u8**)(a + 0x8) = NULL;
-    *(u8**)(slot + 0xC) = NULL;
 }
 
 // 0x8004EA38

@@ -6,28 +6,20 @@
 #include "types.h"
 #include "game/character.h"
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 extern "C" {
 #include "game/script_callbacks.h"
 
 typedef void (*ObjVFn)(void* obj, s32 arg);         // virtual call taking one int argument
 typedef void (*ObjVFn0)(void* obj);                 // virtual call without arguments
-typedef void (*ObjVFnF)(void* obj, s32 a, f32 b);   // virtual call (int, float)
+
 typedef void (*ObjVFnD)(void* obj, f32 a);          // virtual call taking a float
-typedef void (*ObjVFnU)(void* obj, u32 arg);        // virtual call taking a hash
+
 typedef u8* (*GetFn)(void* obj);                    // virtual getter returning a pointer
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
 int   SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EF8
 u32   StringHash(const char* s);                                      // 0x801EB704
-void  ScopedLockCtor(ScopedLock* l);                                  // 0x801F5384
-void  ScopedLockDtor(ScopedLock* l, s32 flags);                       // 0x801F53B0
-void* ChoiceDestroy(void* c, s32 del);                                // 0x8020F394
-void  BattleAiPickAction(void* choice, u8* stats);                    // 0x802147E0
-void  ReactionBuildRecover(u8* out, void* fighter);                   // 0x802159C4
-void  LimbPlayReaction(void* limb, u8* reaction, BOOL special);       // 0x8004F398
-void  CharacterStartReaction(void* ch);                               // 0x8004E3D0
+
 void  CatchMinigame_UpdateBase(void* g, f32 dt);                      // 0x800224C4
 void  EntitySyncTransform(void* entity, int a);                       // 0x801B4F4C
 void  CharacterSetMoved(u8* c);                                       // 0x800533C8
@@ -56,11 +48,7 @@ void  fn_8001B164(u8* hud);                                           // 0x8001B
 void  fn_80022E10(void);                                              // 0x80022E10
 s32   fn_80031114(void* list, f32* v);                                // 0x80031114
 void  fn_80039268(u8* c, f32 dt);                                     // 0x80039268
-u32   fn_8003F858(void);                                              // 0x8003F858
-void  FighterPlayActionReactions(u8* c, void* choice, u8* fighter, s32 flag);        // 0x80042364
-void  FighterPlayReaction(u8* c, const s32* kind, s32 reaction, u8* fighter, s32 flag);   // 0x80042408
-void  fn_8004504C(void);                                              // 0x8004504C
-void  CombatHud_DisableBrokenLimbWidgets(void);                                              // 0x8004784C
+
 void  fn_80052638(void);                                           // 0x80052638
 void  fn_8005265C(u8* obj);                                           // 0x8005265C
 void  fn_800526D0(u8* out);                                           // 0x800526D0
@@ -96,11 +84,9 @@ void  CharacterUpdateTargetRange(u8* c);                                        
 void  CharacterUpdateEffectTimer(u8* c);                                             // 0x80059EB0
 void  CharacterPlayListedSounds(u8* c);                                             // 0x8005A178
 void  fn_8005CB40(u8* p, f32 t, s32 flag);                            // 0x8005CB40
-void  fn_800E75E8(s32 a);                                             // 0x800E75E8
-s32   fn_80147554(s32 button);                                        // 0x80147554
-s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                    // 0x8016195C
+
 void  fn_8018A948(u8* obj, f32 t);                                    // 0x8018A948
-f32   fn_8018BE30(void* obj, f32 a);                                  // 0x8018BE30
+
 void  fn_801A8654(u8* obj, s32 a1);                                   // 0x801A8654
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 void  fn_801B6F34(u8* p);                                             // 0x801B6F34
@@ -113,21 +99,15 @@ s32   fn_80222994(u8* s);                                             // 0x80222
 
 extern const char lbl_80358000[];   // 0x80358000 ("Chest_%d_Region%d_TextureList")
 extern u8 lbl_803C4298[];           // 0x803C4298
-extern u8 lbl_8040E5F0[];           // 0x8040E5F0 (frame effects object)
+
 extern u8 lbl_8047C7AC[];           // 0x8047C7AC
-extern s32 lbl_805F8560;            // 0x805F8560
-extern s32 lbl_805F8564;            // 0x805F8564
-extern s32 lbl_805F8568;            // 0x805F8568
-extern s32 lbl_805F856C;            // 0x805F856C
-extern s32 lbl_805F8570;            // 0x805F8570
-extern s32 lbl_805F8574;            // 0x805F8574
+
 extern u8* lbl_805FB008;            // 0x805FB008
-extern u8* gBattleScene;            // 0x805FB014 (battle camera object)
-extern u8 lbl_805FB068;             // 0x805FB068
+
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
-extern u8 gGame[];                  // 0x803B53A0
+
 }
-extern "C++" u8* gBattle;           // 0x805FBBB8
+
 extern "C++" void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
 
 extern "C" {
@@ -907,208 +887,6 @@ void CharacterBase_Update(u8* c, f32 dt) {
         fn_80054AC0(*(u8**)(c + 0x15C), &off);
     }
     fn_80054B38(c + 0x838, 0x10);
-}
-
-// Subobject at +0x1C of a fighter back to its character base (the subobject sits 0xC48 into it).
-static u8* FighterBase(u8* fighter) {
-    u8* sub = *(u8**)(fighter + 0x1C);
-    if (sub != NULL) sub -= 0xC48;
-    return sub;
-}
-
-// Calls virtual `slot` of obj with argument 1 while holding a scoped lock.
-static void LockedVirtual1(u8* obj, s32 slot) {
-    ScopedLock lock;
-    ScopedLockCtor(&lock);
-    (*(ObjVFn*)(*(u8**)obj + slot))(obj, 1);
-    ScopedLockDtor(&lock, -1);
-}
-
-// 0x80041B74
-// Per-frame update of the battle intro: both fighters play their recover reaction, the intro
-// camera animation (+0x18) runs, then a sequence of AI-chosen intro actions and camera cuts plays
-// for each side (state at +0x10). Pressing the skip button during the intro jumps both fighters
-// straight to their final pose. Returns 1 when the intro is finished.
-s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
-    s32 choiceA[3];
-    s32 choiceB[3];
-    s32 result = 0;
-
-    CombatHud_DisableBrokenLimbWidgets();
-    lbl_805FB068 = 0;
-
-    if (UIScreen_Is_Pushed(0x3AB51700u) != 0 &&
-        fn_80147554(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1089) != 0) {
-        // Skip button: finish both fighters' intro immediately.
-        GameFlowSignal((s32)0xF15918A6u, 0, 0);
-        SendNISSignal(0xF15918A6u);
-        *(s32*)(gBattleScene + 0x4F4) = 1;
-        *(u8*)(gGame + 0x24) = 0;
-
-        u8* fighter = *(u8**)(gBattle + 0xA00);
-        u8* base = FighterBase(fighter);
-        LockedVirtual1(base, 0x14);
-        base = FighterBase(fighter);
-        (*(ObjVFnF*)(*(u8**)base + 0x20))(base, 0, 0.0f);
-        FighterPlayReaction(c, &lbl_805F8560, 0x30, fighter, 1);
-
-        fighter = *(u8**)(gBattle + 0xA04);
-        base = FighterBase(fighter);
-        LockedVirtual1(base, 0x14);
-        base = FighterBase(fighter);
-        (*(ObjVFnF*)(*(u8**)base + 0x20))(base, 0, 0.0f);
-        FighterPlayReaction(c, &lbl_805F8564, 0x30, fighter, 1);
-
-        u32 camAnim = fn_8003F858();
-        u8* cam = *(u8**)(c + 0x1C);
-        (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, camAnim);
-        fn_8004504C();
-        return 1;
-    }
-
-    f32 t = *(f32*)(c + 4) + dt;
-    *(f32*)(c + 4) = t;
-    if (*(u8*)(c + 0xB) == 0 && t >= 0.0) {
-        // Start of the intro: both fighters play the recover reaction on all five limbs.
-        for (s32 side = 0; side < 2; side++) {
-            u8 recover[5 * 0x100];
-            u8* fighter = *(u8**)(gBattle + 0xA00 + side * 4);
-            ReactionBuildRecover(recover, fighter);
-            for (s32 i = 0; i < 5; i++) {
-                u8* limb = *(u8**)(fighter + i * 4);
-                if (limb != NULL) {
-                    u8* part = *(u8**)(limb + 0x20);
-                    if (part != NULL) part -= 0x264;
-                    LimbPlayReaction(part, recover + i * 0x100, 1);
-                }
-            }
-            CharacterStartReaction(FighterBase(fighter));
-        }
-        u8* cam = *(u8**)(gBattleScene + 0x4D4);
-        *(u8**)(c + 0x1C) = cam;
-        *(u8**)(c + 0x18) = (*(GetFn*)(*(u8**)cam + 0x10))(cam);
-        CIAnimatedPropEnableByID(*(u32*)(*(u8**)(c + 0x1C) + 0x2C), 0x36013FB2u);
-        u8* hud = *(u8**)(lbl_803C4298 + 4);
-        (*(ObjVFnD*)(*(u8**)hud + 0x98))(hud, 0.0f);
-        PlaySound(0xB9B09F83u, 0, 0, 0, 0, 0);
-        *(u8*)(c + 0xB) = 1;
-    }
-
-    if (*(u8*)(c + 0xB) != 0) {
-        if (fn_8018BE30(*(u8**)(c + 0x18), 0.0f) >= 1.0f) *(u8*)(c + 0xC) = 1;
-    }
-
-    if (!(*(f32*)(c + 4) >= 0.0f)) return 0;
-    if (*(u8*)(c + 0xC) == 0) return 0;
-
-    u8* fighterA = *(u8**)(gBattle + 0xA00);
-    u8* fighterB = *(u8**)(gBattle + 0xA04);
-    BattleAiPickAction(choiceA, fighterA + 0x20);
-    BattleAiPickAction(choiceB, fighterB + 0x20);
-
-    // Part (limb object) each side's AI picked.
-    u8* pickA = *(u8**)(fighterA + choiceA[2] * 4);
-    u8* partA = (pickA != NULL) ? *(u8**)(pickA + 0x20) : NULL;
-    if (partA != NULL) partA -= 0x264;
-    u8* pickB = *(u8**)(fighterB + choiceB[2] * 4);
-    u8* partB = (pickB != NULL) ? *(u8**)(pickB + 0x20) : NULL;
-    if (partB != NULL) partB -= 0x264;
-
-    if (*(s32*)(c + 0x10) == 0) *(u8**)(c + 0x14) = (*(GetFn*)(*(u8**)partA + 0x10))(partA);
-    if (*(u8*)(c + 0xA) == 0) {
-        *(u8*)(gGame + 0x24) = 1;
-        *(u8*)(c + 0xA) = 1;
-    }
-
-    s32 state = *(s32*)(c + 0x10);
-    if (state == 3 || state == 7 || fn_8018BE30(*(u8**)(c + 0x14), 0.1f) >= 1.0f) {
-        *(s32*)(c + 0x10) = state + 1;
-    } else if (*(u8*)(c + 9) != 0 && state < 8) {
-        ChoiceDestroy(choiceB, -1);
-        ChoiceDestroy(choiceA, -1);
-        return 0;
-    }
-
-    switch (*(u32*)(c + 0x10)) {
-    case 0: {
-        *(s32*)(gBattleScene + 0x4F4) = 0;
-        fn_8016195C(lbl_8040E5F0, 3, 0, NULL);
-        fn_8004504C();
-        u32 h = StringHash("combat3_monster2");
-        u8* cam = *(u8**)(c + 0x1C);
-        (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, h);
-        FighterPlayActionReactions(c, choiceA, fighterA, 0);
-        u8* base = FighterBase(fighterB);
-        ScopedLock lock;
-        ScopedLockCtor(&lock);
-        (*(ObjVFn*)(*(u8**)base + 0x18))(base, 1);
-        ScopedLockDtor(&lock, -1);
-        *(u8*)(c + 9) = 1;
-        fn_800E75E8(0);
-        break;
-    }
-    case 1:
-        FighterPlayReaction(c, &lbl_805F8568, 0x1D, fighterA, 0);
-        break;
-    case 2:
-        break;
-    case 3: {
-        fn_8016195C(lbl_8040E5F0, 3, 0, NULL);
-        u32 h = StringHash("combat2_monster1");
-        u8* cam = *(u8**)(c + 0x1C);
-        (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, h);
-        FighterPlayReaction(c, &lbl_805F856C, 0x30, fighterA, 1);
-        break;
-    }
-    case 4: {
-        LockedVirtual1(FighterBase(fighterB), 0x14);
-        {
-            u8* base = FighterBase(fighterA);
-            ScopedLock lock;
-            ScopedLockCtor(&lock);
-            (*(ObjVFn*)(*(u8**)base + 0x18))(base, 1);
-            ScopedLockDtor(&lock, -1);
-        }
-        *(u8**)(c + 0x14) = (*(GetFn*)(*(u8**)partB + 0x10))(partB);
-        FighterPlayActionReactions(c, choiceB, fighterB, 0);
-        break;
-    }
-    case 5:
-        FighterPlayReaction(c, &lbl_805F8570, 0x1D, fighterB, 0);
-        break;
-    case 6: {
-        LockedVirtual1(FighterBase(fighterA), 0x14);
-        u32 camAnim = fn_8003F858();
-        u8* cam = *(u8**)(c + 0x1C);
-        (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, camAnim);
-        f32 shake[3];
-        shake[0] = 3.0f;
-        shake[1] = 0.02f;
-        shake[2] = 0.2f;
-        fn_8016195C(lbl_8040E5F0, 3, 0, shake);
-        *(f32*)(c + 4) = 0.0f;
-        break;
-    }
-    case 7:
-        FighterPlayReaction(c, &lbl_805F8574, 0x30, fighterB, 1);
-        // falls through to the end-of-intro check
-    default:
-        if (*(f32*)(c + 4) < 1.7f) {
-            ChoiceDestroy(choiceB, -1);
-            ChoiceDestroy(choiceA, -1);
-            return 0;
-        }
-        GameFlowSignal((s32)0xF15918A6u, 0, 0);
-        SendNISSignal(0xF15918A6u);
-        result = 1;
-        *(s32*)(gBattleScene + 0x4F4) = 1;
-        *(u8*)(gGame + 0x24) = 0;
-        break;
-    }
-
-    ChoiceDestroy(choiceB, -1);
-    ChoiceDestroy(choiceA, -1);
-    return result;
 }
 
 }  // extern "C"

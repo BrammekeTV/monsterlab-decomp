@@ -10,31 +10,23 @@ extern "C" {
 
 typedef void (*VFn2)(u8* obj, s32 a);                       // vtable slot: (obj, mask)
 typedef s32 (*VFnHit)(u8* obj, s32 a, f32 x, f32 y);        // vtable slot 0x38 of a UI element
-typedef u8* (*VFnPtr)(u8* obj);                             // vtable slot returning a pointer
 
-extern "C++" u8* gBattle;           // 0x805FBBB8
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" s32 gZoneResourceSize; // 0x805FB94C
 
 extern "C" {
-void BattleReset(u8* b);                                        // 0x80025AE4 (battle_core)
+
 void CatchMinigame_UpdateBase(void* g, f32 dt);                 // 0x800224C4
-u32 PadGetButtons(s32 chan);                                    // 0x801B9B40
+
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
 u32 RandomU32(void);                                            // 0x80143460
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32 StringHash(const char* s);                                  // 0x801EB704
-void fn_8003D7A8(void);                                         // 0x8003D7A8
-void* fn_8003E39C(void);                                        // 0x8003E39C
-s32 fn_8003F8D4(void);                                          // 0x8003F8D4
+
 void fn_80036998(u8* a, u8* b, f32 dt);                         // 0x80036998
 void fn_800383A0(u8* p);                                        // 0x800383A0
-void fn_8004183C(void);                                         // 0x8004183C
-void FighterPlayReaction(u8* c, const s32* kind, s32 reaction, u8* fighter, s32 flag);  // 0x80042408
-u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
-void fn_800E75E8(s32 a);                                        // 0x800E75E8
-f32 fn_8018BE30(void* obj, f32 a);                              // 0x8018BE30
+
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);                  // 0x8019BBA4
 void fn_801A1ABC(u8* el, u32 v);                                // 0x801A1ABC
@@ -66,12 +58,9 @@ extern f32 lbl_80347648[];          // 0x80347648
 extern f32 lbl_8034765C[];          // 0x8034765C
 extern f32 lbl_80347670[];          // 0x80347670
 extern s32 lbl_803C4DC0[];          // 0x803C4DC0 (per-kind texture cycle counters)
-extern s32 lbl_805F8580;            // 0x805F8580
-extern s32 lbl_805F8584;            // 0x805F8584
-extern u8 lbl_805FB1C0;             // 0x805FB1C0
-extern u8 lbl_805FB1C1;             // 0x805FB1C1
+
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
-extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
+
 extern f32 lbl_805FCB40;            // 0x805FCB40 (0.0f)
 extern f32 lbl_805FCB44;            // 0x805FCB44 (-1.0f)
 extern f64 lbl_805FCB48;            // 0x805FCB48 (0.5)
@@ -83,8 +72,7 @@ extern f32 lbl_805FCDA4;            // 0x805FCDA4 (2.3283064e-10f, 1/2^32)
 extern f32 lbl_805FCDBC;            // 0x805FCDBC (0.0f)
 extern f32 lbl_805FCDE0;            // 0x805FCDE0 (0.5f)
 extern f32 lbl_805FCEBC;            // 0x805FCEBC (0.0f)
-extern f32 lbl_805FD150;            // 0x805FD150 (0.0f)
-extern f32 lbl_805FD160;            // 0x805FD160 (threshold)
+
 }
 
 // Reciprocal square root, refined like the frsqrte + two Newton steps in the original.
@@ -520,96 +508,6 @@ void fn_80037850(u8* arg0, f32 farg0) {
         u8* hand = *(u8**)(arg0 + 0x154);
         (*(VFn2*)(*(u8**)(hand + 0x138) + 0x30))(hand, 2);
     }
-}
-
-// 0x800424DC
-// Battle intro state step. State at +0x10: 0 = first-fighter intro (sound / voice cue), 1 = second
-// fighter reaction setup, 2 = idle, otherwise finish: pick the result flag for the save block,
-// signal the game flow and call the owner's virtual slot 0x18. Returns 1 when done.
-s32 BattleIntroOutro_TickOutro(u8* arg0) {
-    if (lbl_803C4298[0x1C] == 0x1D) {
-        if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0) {
-            *(f32*)(arg0 + 0x4) = lbl_805FD150;
-            fn_8004183C();
-            BattleReset(gBattle);
-            return 1;
-        }
-        return 0;
-    }
-    if (arg0[0xD] != 0) {
-        *(s32*)(arg0 + 0x10) = 3;
-    }
-    u8* fighterB = *(u8**)(gBattle + 0xA4C);
-    u8* other = *(u8**)(gBattle + 0xA00);
-    if (other == fighterB) {
-        other = *(u8**)(gBattle + 0xA04);
-    }
-    u8* anim = *(u8**)(arg0 + 0x14);
-    u8* fighterA = *(u8**)(gBattle + 0xA00);
-    bool advanced = false;
-    if (anim != NULL) {
-        if (fn_8018BE30(anim, lbl_805FD150) >= lbl_805FD160) {
-            *(s32*)(arg0 + 0x10) = *(s32*)(arg0 + 0x10) + 1;
-            advanced = true;
-        }
-    }
-    if (!advanced) {
-        if (arg0[0x9] != 0 && *(s32*)(arg0 + 0x10) < 3) {
-            return 0;
-        }
-    }
-    s32 state = *(s32*)(arg0 + 0x10);
-    if (state >= 0 && state < 3) {
-        if (state == 0) {
-            u8* inner = *(u8**)(other + 0x10);
-            u8* subject = (inner != NULL) ? *(u8**)(inner + 0x20) : NULL;
-            if (subject != NULL) subject -= 0x264;
-            if (gBattle[0xA5C] != 0) {
-                fn_8004EDD0(subject, 0, 0);
-                PlaySound(0xA34660C4u, 0, 0, 0, 0, 0);
-            } else if (other == fighterA) {
-                u8* hud = *(u8**)(arg0 + 0x1C);
-                (*(VFn2*)(*(u8**)hud + 0x84))(hud, 0x0B8025EF);
-                PlaySound(0xA34660C4u, 0, 0, 0, 0, 0);
-            }
-            arg0[0x9] = 1;
-            *(s32*)(arg0 + 0x10) = *(s32*)(arg0 + 0x10) + 1;
-            state = 1;
-        }
-        if (state == 1) {
-            u8* inner = *(u8**)(fighterB + 0x10);
-            u8* subject = (inner != NULL) ? *(u8**)(inner + 0x20) : NULL;
-            if (subject != NULL) subject -= 0x264;
-            *(u8**)(arg0 + 0x14) = (*(VFnPtr*)(*(u8**)subject + 0x10))(subject);
-            if (fn_8003F8D4() != 0 && fighterB == *(u8**)(gBattle + 0xA04)) {
-                FighterPlayReaction(arg0, &lbl_805F8580, 0x24, fighterB, 0);
-            } else {
-                lbl_805FB1C1 = 0;
-                FighterPlayReaction(arg0, &lbl_805F8584, 0x34, fighterB, 0);
-            }
-            lbl_805FB1C0 = (fighterB != *(u8**)(gBattle + 0xA00));
-            if (fighterB == fighterA) {
-                PlaySound(0xA71D3E8Eu, 0, 0, 0, 0, 0);
-            }
-            *(f32*)(arg0 + 0x4) = lbl_805FD150;
-        }
-        return 0;
-    }
-    arg0[0x8] = (fighterB == *(u8**)(gBattle + 0xA00));
-    u8 final = gBattle[0xA5C];
-    if (fn_8003E39C() != NULL) {
-        fn_8003E39C();
-        fn_8003D7A8();
-    }
-    if (arg0[0x8] != 0) {
-        *(s32*)(lbl_805FBBE0 + 0x138) = (final == 0) ? 0 : 3;
-    } else {
-        *(s32*)(lbl_805FBBE0 + 0x138) = (final == 0) ? 1 : 2;
-    }
-    fn_800E75E8(1);
-    GameFlowSignal(0xBB234A92, 0, 0);
-    (*(VFn2*)(*(u8**)arg0 + 0x18))(arg0, 0);
-    return 1;
 }
 
 }  // extern "C"

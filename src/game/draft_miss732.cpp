@@ -7,22 +7,9 @@ extern "C" {
 }
 
 extern "C" {
-void* AbilityEffect(void* db, s32 ability);                       // 0x8021679C
-void* AbilityEffectForLimb(void* db, s32 ability, s32 limb);      // 0x802167E4
-u32 EffectEmitter(void* db, s32 effect, s32 limb);                // 0x800523B8
-void BattleHudSetTurn(s32 side, BOOL on);                         // 0x80048BF4
-void RoundNoteAbility(void* round, s32 side, s32 limb, s32 ability);
-s32 fn_802152E4(void* round, s32 side, s32 limb);                 // 0x802152E4
-void fn_8004504C(void);                                           // 0x8004504C
-int SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF8
-extern const u32 kAbilityEffects[];                               // 0x80388258
-extern const char lbl_80358C68[];
-extern const char lbl_805F8698[];
+
 extern f32 lbl_803475C0[];                                        // 0x803475C0 (RGBA, 4 floats)
 }
-extern "C++" u8* gBattle;                                         // 0x805FBBB8
-extern "C++" u8* gGameDb;                                         // 0x805FBBC0
-extern "C++" char lbl_803C5358[];                                 // 0x803C5358 (gSysBuildInfo)
 
 struct ScopedLock { u8 pad[4]; };                                 // as in props.cpp
 
@@ -96,60 +83,6 @@ void fn_8003C478(u8* arg0) {
             (*(VCallFn*)(*(u8**)(o + 0x138) + 0x2C))(o, 0x20);
         }
     }
-}
-
-// 0x8004B0E4
-// End-of-battle-turn ability cleanup for both sides: removes the per-limb ability particle
-// effects, and when a limb's counter is positive (and no turn lock) notes ability 7 and
-// plays its effect.
-void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
-    SysSprintf(lbl_803C5358, lbl_80358C68 + 0x80);
-    *(u8*)(arg0 + 0x14) = 0;
-    for (s32 side = 0; side < 2; side++) {
-        s32 noted = 0;
-        s32* cnt = arg1 + side * 5;
-        void* round = 0;
-        for (s32 limb = 0; limb < 5; limb++) {
-            round = *(void**)(gBattle + 0xA0C);
-            u8* obj = (*(u8***)(gBattle + 0xA00 + side * 4))[limb];
-            if (obj != 0) {
-                SysSprintf(lbl_803C5358, lbl_80358C68 + 0x8C);
-                u8* emitterObj = *(u8**)(obj + 0x20);
-                if (emitterObj != 0) emitterObj -= 0x264;
-                s32 ab = fn_802152E4(round, side, limb);
-                if (ab != -1 && ab < 0x10) {
-                    u8* rec = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x3610) + ab * 0x24;
-                    u32 eff = kAbilityEffects[*(s32*)(rec + 0x10)];
-                    u8* e = (u8*)AbilityEffectForLimb(gGameDb, ab, limb);
-                    RemoveSpecificAttachedParticleEffectAtEmitter(
-                        emitterObj, eff, EffectEmitter(gGameDb, *(s32*)(e + 0xC), limb));
-                }
-            }
-            if (cnt[limb] > 0 && *(s32*)(gBattle + 0xA4C) == 0) {
-                SysSprintf(lbl_803C5358, lbl_80358C68 + 0x98);
-                noted = 1;
-                RoundNoteAbility(round, side, limb, 7);
-                BattleHudSetTurn(side, 0);
-                if (*(f32*)(arg0 + 0x8) < 1.0f) *(f32*)(arg0 + 0x8) = 1.0f;
-            }
-        }
-        if (noted != 0) {
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0xA4);
-            s32 effect = *(s32*)((u8*)AbilityEffect(gGameDb, 7) + 0xC);
-            s32 limb = *(s32*)((u8*)AbilityEffect(gGameDb, 7) + 0x8);
-            u32 em = EffectEmitter(gGameDb, effect, limb);
-            u8* tbl = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x3610);
-            u8* obj = (*(u8***)(gBattle + 0xA00 + side * 4))[limb];
-            if (obj != 0) {
-                u8* emitterObj = *(u8**)(obj + 0x20);
-                if (emitterObj != 0) emitterObj -= 0x264;
-                PlayAttachedParticleEffectAtEmitter(emitterObj, kAbilityEffects[*(s32*)(tbl + 0x10C)], em);
-            }
-        }
-    }
-    fn_8004504C();
-    *(u8*)(arg0 + 0x6) = 0;
-    SysSprintf(lbl_803C5358, lbl_805F8698);
 }
 
 // 0x80058CEC

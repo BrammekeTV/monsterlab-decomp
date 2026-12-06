@@ -7,24 +7,24 @@ struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
 extern "C" {
 u32   RandomU32(void);                                              // 0x80143460
-void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);           // 0x801D6814
+
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);                    // 0x801BA2FC
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);      // 0x80209ABC
 void  ScopedLockCtor(ScopedLock* l);                                // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                     // 0x801F53B0
 s32   SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
-int   SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF8
+
 void  UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);      // 0x8019BB1C
-void  fn_80009840(u8* p);                                           // 0x80009840
+
 void  fn_80029F30(u8* p, void* vec);                                // 0x80029F30
 void  fn_8002C15C(u8* a, u8* b, u8* c, u8* d);                      // 0x8002C15C (signature from asm)
 void   fn_8002C428(u8* out, u8* in);                                 // 0x8002C428
 s32   fn_80031114(void* list, f32* v);                              // 0x80031114
 s32   fn_800D3C60(void* db, void* path, f32 a, f32 b);             // 0x800D3C60
-void  fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (signature from asm)
+
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                 // 0x80145F9C
-void  fn_8016F854(f32* out, u8* view, const f32* pos);              // 0x8016F854
+
 s32   fn_8019BC80(u8* arg0, u32 arg1);                              // 0x8019BC80
 void  fn_801B1778(void* p, s32 a);                                  // 0x801B1778
 void  fn_801F916C(f32* out, u8* p, s32 a);                          // 0x801F916C
@@ -35,12 +35,8 @@ extern void* gObjDb;                // 0x805FB180
 extern s32   gScreenHeight;         // 0x805F938C
 extern s32   gScreenWidth;          // 0x805F9388
 extern f32   lbl_80347684[];        // 0x80347684 (float table)
-extern u8    lbl_803C2A20[];        // 0x803C2A20
-extern u8    lbl_803C4298[];        // 0x803C4298
-extern u8    lbl_8047C640[];        // 0x8047C640 (camera)
+
 extern u8    lbl_8047C760[];        // 0x8047C760 (effect manager)
-extern void* lbl_805FB5F8;          // 0x805FB5F8 (current camera)
-extern const char lbl_805F853C[];   // 0x805F853C ("%d")
 
 extern f32 lbl_805FCB04;            // 2.3283064e-10 (1 / 2^32)
 extern f32 lbl_805FCB08;            // 10000.0
@@ -56,10 +52,7 @@ extern f32 lbl_805FCF00;            // 0.0
 extern f32 lbl_805FCF74;            // 0.5
 extern f32 lbl_805FCF78;            // -67.0
 extern f32 lbl_805FCF7C;            // 50.0
-extern f32 lbl_805FD118;            // 0.0
-extern f32 lbl_805FD120;            // 3.0
-extern f32 lbl_805FD124;            // 15.0
-extern f32 lbl_805FD128;            // 40.0
+
 extern f32 lbl_805FD300;            // 0.0
 extern f32 lbl_805FD304;            // 1.0
 extern f32 lbl_805FD308;            // -1.0
@@ -270,37 +263,6 @@ void fn_80039268(u8* arg0, f32 farg0) {
             UIWidgetPlayAnimLoop(*(u8**)(arg0 + 0x90), 0x0AA2B0FDu, 10);
         }
     }
-}
-
-// 0x800410AC
-// Draws the floating score numbers: 2 groups x 5 slots, each with a timer (+0x4AC) and a value
-// (+0x484); shown at the projected screen position, rising as the timer (3..0) runs down.
-void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
-    u8 savedFlag = lbl_803C2A20[0x820];
-    lbl_803C2A20[0x820] = 1;
-    for (s32 i = 0; i < 2; i++) {
-        for (s32 j = 0; j < 5; j++) {
-            f32 timer = *(f32*)(arg0 + i * 0x14 + j * 4 + 0x4AC);
-            if (timer > lbl_805FD118) {
-                f32 rise = lbl_805FD120 - timer;
-                f32 mtx[12];
-                u8* obj = *(u8**)(lbl_803C4298 + 4);
-                typedef void* (*MtxFn)(void*, f32*);
-                (*(MtxFn*)(*(u8**)obj + 0x38))(obj, mtx);
-                CameraSetMatrix(lbl_8047C640, (const f32(*)[4])mtx);
-                fn_80009840(lbl_803C4298);
-                f32 pos[3];                         // fn_8016F854 writes three ratios
-                fn_8016F854(pos, (u8*)lbl_805FB5F8, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
-                s32 sx = (s32)((f32)gScreenWidth * pos[0]);
-                s32 sy = (s32)((f32)gScreenHeight * pos[1]) - (s32)(lbl_805FD124 * rise);
-                char buf[64];
-                SysSprintf(buf, lbl_805F853C, *(s32*)(arg0 + i * 0x14 + j * 4 + 0x484));
-                fn_80121508(buf, sx, sy, -1, 1, 0, lbl_805FD128, lbl_805FD118);
-                *(f32*)(arg0 + i * 0x14 + j * 4 + 0x4AC) = *(f32*)(arg0 + i * 0x14 + j * 4 + 0x4AC) - farg0;
-            }
-        }
-    }
-    lbl_803C2A20[0x820] = savedFlag;
 }
 
 // 0x8005B0B8

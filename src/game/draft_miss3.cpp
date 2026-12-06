@@ -18,7 +18,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 u8*   GetGlobalSettings(void);                                    // 0x801D2BF8
 void* MemAllocDefault(u32 size);                                  // 0x801D4650
 BOOL  PathAtWaypoint(void* p);                                    // 0x800D56E0
-char* StrCopy(char* dst, const char* src);
+
 int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 void  UISetText(void* el, const char* text, s32 a);
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
@@ -569,18 +569,6 @@ void fn_801EF070(u8* heap, void* p) {
     if (size < 0x20000) return;
     if ((*(u32*)heap & 2) == 0) return;
     fn_801EF1A8(heap, heap);
-}
-
-// 0x802207A0
-// Appends a copy of text to a fixed-capacity string list (capacity +4, count +8, strings +0xC).
-// Returns FALSE when the list is full.
-BOOL BattleLogAdd(void* log, const char* text) {
-    u8* l = (u8*)log;
-    s32 count = *(s32*)(l + 0x8);
-    if (count == *(s32*)(l + 0x4)) return 0;
-    StrCopy(((char**)*(u8**)(l + 0xC))[count], text);
-    *(s32*)(l + 0x8) = *(s32*)(l + 0x8) + 1;
-    return 1;
 }
 
 }  // extern "C"

@@ -18,10 +18,9 @@ typedef s32  (*VGetIntFn)(void* obj);                 // vtable +0x34 / +0xBC
 typedef f32  (*VGetScoreFn)(void* obj);               // vtable +0x64
 
 extern "C" {
-void  BattleSetFighter(u8* b, s32 side, u8* f, u32 owner);                      // 0x80212E84
-void* CharacterFind(s32 id);                                                    // 0x800E876C
+
 void  EulerToQuat(Quat* out, const Vec3* euler);                                // 0x80145B00
-void  FighterStatsSetOwner(u8* stats, u32 v);                                   // 0x80213F84
+
 void* MemAllocSmall(u32 size);                                                  // 0x801D41CC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                  // 0x80209E70
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);               // 0x80145EE8
@@ -33,22 +32,7 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                                 
 u32   StringHash(const char* s);                                                // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);
 void  TextureRelease(void* tex);                                                // 0x80184028
-void  app_PlayMusic(u32 hash, f32 vol);
-s32   fn_8003F8D4(void);                                                        // 0x8003F8D4
-void BattleScene_NextMode(u8* p);                                                     // 0x80040F44
-void  fn_80041874(u8* p);                                                       // 0x80041874
-u8*   StepListener_Init(u8* p, s32 a2);                                               // 0x800418E0
-void  BattleIntroOutro_Init(u8* p);                                                       // 0x80041AB4
-u8* CombatOMatic_Init(u8* p);                                                     // 0x80042C38
-void DebugCombatOMaticOptionsMenu(u8* p);                                                        // 0x80042E04
-void* CombatOMatic_GetChargeCallback(void* a0, s32 idx, s32 kind);                                 // 0x80043910
-void  fn_800445E4(u8* p);                                                       // 0x800445E4
-u8*   fn_800445F4(u8* p, s32 del);                                              // 0x800445F4
-void  fn_80044C58(u8* p);                                                       // 0x80044C58
-u8*   fn_80044C7C(u8* p, s32 del);                                              // 0x80044C7C
-void* CombatHudState_AddRef(void);                                                        // 0x80044F54
-u8*   AttackSequence_Init(u8* p);                                                       // 0x800497F4
-void  BattlePresenter_Init(u8* p);                                                       // 0x8004AC68
+
 void  fn_80070FAC(u8* p, f32 v);                                                // 0x80070FAC
 void  fn_800712B4(void);                                                        // 0x800712B4
 void  fn_800712B8(void);                                                        // 0x800712B8
@@ -70,16 +54,13 @@ void  fn_801455E0(f32* out, u8* quat);                                          
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                             // 0x80145F9C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);                     // 0x80146180
 s32   fn_8018BDE0(u8* p, s32 key);                                              // 0x8018BDE0
-void  fn_801B4160(u8* p);                                                       // 0x801B4160
+
 void* fn_801D40E0(s32 n);                                                       // 0x801D40E0
 u32   fn_801EC880(u8* p, u32 hash);                                             // 0x801EC880
 void* fn_80209814(void* v);                                                     // 0x80209814
-s32   BattleAddListener(u8* battle, u8* x);                                           // 0x80213130
-void  BattleSetIntroOutro(u8* battle, u8* x);                                           // 0x80213150
-void  BattleSetPresenter(u8* battle, u8* x);                                           // 0x80213810
+
 BOOL  fn_80217094(u8* lab, s32 level);                                          // 0x80217094
 BOOL  fn_80217134(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
-void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
 
 extern u8  gWorldState[];          // 0x803E6D00
 extern f32 lbl_80346FC0[];         // 0x80346FC0 (float table)
@@ -88,18 +69,9 @@ extern f32 lbl_80347190[];         // 0x80347190
 extern f32 lbl_80347200[4];        // 0x80347200
 extern f32 lbl_80347210[4];        // 0x80347210
 extern s32 lbl_803471C0[];         // 0x803471C0 (score table indexed by RaySceneTest)
-extern u8  lbl_803C4298[];         // 0x803C4298
-extern s32 lbl_803C51D8[];         // 0x803C51D8
-extern u8  lbl_8047C7D8[];         // 0x8047C7D8
-extern s32 gBattleSceneMode;           // 0x805F8538
-extern s32 lbl_805FB028;           // 0x805FB028
-extern void* gCombatOMatic;         // 0x805FB058
-extern u8  lbl_805FB070[];         // 0x805FB070
-extern u8* lbl_805FB964;           // 0x805FB964
-extern s32 lbl_805FB970;           // 0x805FB970
-extern s32 lbl_805FB974;           // 0x805FB974
+
 }
-extern "C++" u8*   gBattle;                // 0x805FBBB8
+
 extern "C++" s32   gZoneResourceSize;      // 0x805FB94C
 extern "C++" void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
 
@@ -161,112 +133,6 @@ static inline u32 ObjTypeHash(u8* obj) {
 }
 
 extern "C" {
-
-// 0x80040824
-// Battle scene constructor: two element arrays, then the camera/target slot tables cleared.
-u8* BattleScene_Init(u8* arg0) {
-    fn_8032F1E8(arg0, (void (*)(void))fn_80044C58, (void (*)(void))fn_80044C7C, 0x148, 2);
-    fn_8032F1E8(arg0 + 0x290, (void (*)(void))fn_800445E4, (void (*)(void))fn_800445F4, 0xBC, 2);
-    *(s32*)(arg0 + 0x4EC) = 2;
-    *(s32*)(arg0 + 0x408) = 0;
-    *(s32*)(arg0 + 0x4D4) = 0;
-    *(s32*)(arg0 + 0x4D8) = 4;
-    *(s32*)(arg0 + 0x4DC) = 0;
-    *(u8*)(arg0 + 0x4E0) = 0;
-    *(f32*)(arg0 + 0x4E4) = 0.0f;
-    *(u8*)(arg0 + 0x4E8) = 0;
-    *(s32*)(arg0 + 0x4F0) = 0;
-    *(s32*)(arg0 + 0x4F4) = -1;
-    // Ten slots: a position (3 floats), a count and a timer each.
-    for (s32 k = 0; k < 10; k++) {
-        *(f32*)(arg0 + 0x40C + k * 12) = 0.0f;
-        *(f32*)(arg0 + 0x410 + k * 12) = 0.0f;
-        *(f32*)(arg0 + 0x414 + k * 12) = 0.0f;
-        *(s32*)(arg0 + 0x484 + k * 4) = 0;
-        *(f32*)(arg0 + 0x4AC + k * 4) = 0.0f;
-    }
-    return arg0;
-}
-
-// 0x80040ACC
-// Starts the battle scene: registers both fighters, builds the battle helper objects, binds the
-// stats owners and HUD records, picks the music.
-void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
-    gBattleSceneMode = 8;
-    *(s32*)(gBattle + 0xAD0) = lbl_805FB028;
-    BattleSetFighter(gBattle, 0, arg1, 0);
-    BattleSetFighter(gBattle, 1, arg2, 0);
-
-    u8* n = (u8*)fn_801D40E0(0x10);
-    if (n != NULL) n = StepListener_Init(n, 1);
-    BattleAddListener(gBattle, n);
-
-    n = (u8*)fn_801D40E0(0x24);
-    if (n != NULL) BattleIntroOutro_Init(n);
-    BattleSetIntroOutro(gBattle, n);
-
-    n = (u8*)fn_801D40E0(0x48);
-    if (n != NULL) n = AttackSequence_Init(n);
-    BattleAddListener(gBattle, n);
-
-    n = (u8*)fn_801D40E0(0x18);
-    if (n != NULL) BattlePresenter_Init(n);
-    BattleSetPresenter(gBattle, n);
-
-    n = (u8*)fn_801D40E0(1);
-    if (n != NULL) fn_80041874(n);
-    *(u8**)(arg0 + 0x408) = n;
-
-    n = (u8*)fn_801D40E0(0x264);
-    if (n != NULL) CombatOMatic_Init(n);
-    gCombatOMatic = n;
-    DebugCombatOMaticOptionsMenu(n);  // r3 = the new 0x264 object
-
-    for (s32 i = 0; i < 2; i++) {
-        FighterStatsSetOwner(((u8**)(gBattle + 0xA00))[i] + 0x20,
-                             lbl_805FB070[i] == 0 ? lbl_803C51D8[i * 2] : lbl_803C51D8[i * 2 + 1]);
-        ((void**)(gBattle + 0xA54))[i] = NULL;
-        ((void**)(gBattle + 0xA54))[i] = CombatOMatic_GetChargeCallback(gCombatOMatic, i, lbl_805FB070[i] != 0);
-    }
-
-    u8* ch = (u8*)CharacterFind(0x01AE9B07);
-    *(u8**)(arg0 + 0x4D4) = ch;
-    *(u32*)(ch + 0x15C) |= 0x400000;
-    fn_801B4160(lbl_8047C7D8);
-
-    u8* f0 = ((u8**)(gBattle + 0xA00))[0];
-    ((void**)(gBattle + 0xA54))[0] = NULL;
-    if (lbl_803C4298[0x1C] == 1) {
-        FighterStatsSetOwner(f0 + 0x20, lbl_803C51D8[1]);
-        ((void**)(gBattle + 0xA54))[0] = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 1);
-    } else {
-        FighterStatsSetOwner(f0 + 0x20, lbl_803C51D8[4]);
-        ((void**)(gBattle + 0xA54))[0] = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 0);
-    }
-
-    u8* f1 = ((u8**)(gBattle + 0xA00))[1];
-    ((void**)(gBattle + 0xA54))[1] = NULL;
-    BOOL alt = FALSE;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        (*(VGetIntFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) {
-        alt = TRUE;
-    }
-    if (alt) {
-        FighterStatsSetOwner(f1 + 0x20, lbl_803C51D8[5]);
-        ((void**)(gBattle + 0xA54))[1] = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 2);
-    } else {
-        FighterStatsSetOwner(f1 + 0x20, lbl_803C51D8[3]);
-        ((void**)(gBattle + 0xA54))[1] = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 1);
-    }
-
-    *(void**)(arg0 + 0x4F0) = CombatHudState_AddRef();
-    if (lbl_803C4298[0x1C] == 0x1D) BattleScene_NextMode(arg0);
-    if (fn_8003F8D4() != 0) {
-        app_PlayMusic(0x06BE5C73u, 1.0f);
-    } else {
-        app_PlayMusic(0x98A15A88u, 1.0f);
-    }
-}
 
 // 0x8008B850
 // Sets up the nine preset Euler orientations (+0x454) and their quaternions (+0x37C), and resets

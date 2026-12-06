@@ -17,11 +17,7 @@ extern f32 lbl_805FE704;                // float constant (2 pi)
 
 extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-void  LimbPlayReaction(void* limb, u8* reaction, BOOL special);   // 0x8004F398
-void  CharacterStartReaction(void* ch);                    // 0x8004E3D0
-void  ReactionBuild(u8* out, s32 a, void* fighter, const char* anim);   // 0x80215648
-void  ReactionBuildForAction(char* out, s32 limb, void** fighter, s32 action);   // 0x802157A0
-const char* ReactionName(s32 id);                          // 0x8020E310
+
 s32   TriggerDoAction(void* action, void* a1, void* a2);  // 0x801E0054
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 void  fn_800BF180(u8* a3);                                 // 0x800BF180
@@ -34,12 +30,10 @@ u32   fn_801EC880(u8* p, u32 hash);                        // 0x801EC880
 void  fn_801ECD1C(u8* p, s32 idx, s32 immediate);          // 0x801ECD1C
 void  fn_8020A398(s32 handle);                             // 0x8020A398
 void  KPADSetHoriParam(s32 chan, f32 a, f32 b);                 // 0x8027D28C
-char* fn_80338BC0(char* s, const char* sub);               // 0x80338BC0
-char* strcpy(char* d, const char* s);
+
 extern u8* lbl_803C4000[16];            // 0x803C4000 (pointer table)
 extern s32 lbl_803C4040[16];            // 0x803C4040 (flag table)
-extern const char lbl_805F8578[];       // 0x805F8578 (string)
-extern const char lbl_80358778[];       // 0x80358778 (string)
+
 }
 
 extern "C" {
@@ -96,55 +90,6 @@ void fn_80007CD4(u8* arg0) {
             return;
         }
     }
-}
-
-// 0x80042364
-// Plays the hit reaction on each of the five limbs of the fighter (arg2 holds the five limb
-// pointers, the character pointer sits at +0x1C), then starts the character's reaction.
-void FighterPlayActionReactions(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
-    u8 sp8[0x500];
-    ReactionBuildForAction((char*)sp8, *(s32*)(arg1 + 0x8), (void**)arg2, *(s32*)(arg1 + 0x0));
-    for (s32 i = 0; i < 5; i++) {
-        u8* limb = ((u8**)arg2)[i];
-        if (limb != NULL) {
-            u8* obj = *(u8**)(limb + 0x20);
-            if (obj != NULL) {
-                obj -= 0x264;
-            }
-            LimbPlayReaction(obj, sp8 + i * 0x100, arg3);
-        }
-    }
-    u8* ch = *(u8**)(arg2 + 0x1C);
-    if (ch != NULL) {
-        ch -= 0xC48;
-    }
-    CharacterStartReaction(ch);
-}
-
-// 0x80042408
-// Like FighterPlayActionReactions, but the reaction name comes from the id at *arg1 and action 0x30 uses the
-// "idleintro" name. The name buffer lives inside the reaction buffer at +0x100 (element 1).
-void FighterPlayReaction(u8* arg0, s32* arg1, s32 arg2, u8* arg3, s32 arg4) {
-    u8 sp8[0x500];
-    ReactionBuild(sp8, *arg1, arg3, ReactionName(arg2));
-    if (arg2 == 0x30) {
-        strcpy(fn_80338BC0((char*)(sp8 + 0x100), lbl_805F8578), lbl_80358778);
-    }
-    for (s32 i = 0; i < 5; i++) {
-        u8* limb = ((u8**)arg3)[i];
-        if (limb != NULL) {
-            u8* obj = *(u8**)(limb + 0x20);
-            if (obj != NULL) {
-                obj -= 0x264;
-            }
-            LimbPlayReaction(obj, sp8 + i * 0x100, arg4);
-        }
-    }
-    u8* ch = *(u8**)(arg3 + 0x1C);
-    if (ch != NULL) {
-        ch -= 0xC48;
-    }
-    CharacterStartReaction(ch);
 }
 
 // 0x8005379C

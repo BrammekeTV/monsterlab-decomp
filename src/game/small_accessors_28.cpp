@@ -5,7 +5,6 @@
 // the Win32 build. The int cells keep their lbl_ names: nothing in the code that touches them names them yet.
 #include "types.h"
 
-extern s32 gBattleSceneMode;
 extern u8 lbl_805F8F20[];
 extern s32 lbl_805FAF90;
 extern u8* lbl_805FB010;
@@ -437,11 +436,6 @@ extern "C" s32 fn_80022608(void) {
 // 0x8003E39C
 extern "C" u8* Session_8003E39C(void) {
     return *(u8**)&lbl_805FB010;
-}
-
-// 0x80041A8C
-extern "C" s32 BattleScene_GetMode(void) {
-    return gBattleSceneMode;
 }
 
 // 0x800508D0

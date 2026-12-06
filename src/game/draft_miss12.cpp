@@ -19,11 +19,9 @@ s32   RaySceneTest(void* ray);                                       // 0x800704
 s32   RoundGetAttacker(void* round);                                 // 0x80214F48
 void  ScopedLockCtor(ScopedLock* l);                                 // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53B0
-void* ScreenSetFindElement(void* set, u32 hash);                     // 0x80198F18
-void* ScreenSetsCurrent(void* sets);                                 // 0x8018D1E4
-void  UIPlayAnim(void* el, u32 anim);                                // 0x8019BE40
+
 f32   fn_8002D524(s32 slot);                                         // 0x8002D524
-s32   fn_80048CB4(s32 side);                                         // 0x80048CB4
+
 void  fn_8004B938(u8* chr);                                          // 0x8004B938
 void  fn_8004BA50(u8* chr);                                          // 0x8004BA50
 void  fn_8004C710(u8* chr, s32 a, s32 b);                            // 0x8004C710
@@ -46,11 +44,10 @@ void  SaveCountFullFieldRepairs(u8* save, s32 n);                               
 
 extern u8  gGame[];                  // 0x803B53A0
 extern u8  gWorldState[];            // 0x803E6D00 (+0xC frame delta)
-extern s32 lbl_805FB0B0[];           // 0x805FB0B0
+
 extern u8  lbl_805FB248[];           // 0x805FB248 (lab books section table pointer)
 extern u8* lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
-extern const u32 lbl_805F8630[];     // 0x805F8630 (HUD element hashes)
-extern const u32 lbl_80358A08[];     // 0x80358A08 (HUD animation hashes)
+
 extern const s32 lbl_80347A60[];     // 0x80347A60 (limb index -> emitter id)
 extern const u32 lbl_803881B4[];     // 0x803881B4 (emitter id -> emitter)
 extern const u32 lbl_805FDDC0[];     // 0x805FDDC0 (pickup sound ids)
@@ -64,11 +61,10 @@ extern u8  lbl_8055C9A8[];           // 0x8055C9A8 (Vec3 listener forward vector
 extern u8  lbl_8055C9D8[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
 }
 
-extern void* gScreenSets;            // 0x805FB654
 extern const u32 kAbilityEffects[];  // 0x80388258
 
 static const u32 kHashBadges = 0x880E941Cu;          // "badges"
-static const u32 kHashHudScreen = 0x1B66AC94u;       // "UI_MSA_Combat_HUD"
+
 static const u32 kHashAstralAvatar = 0x64073331u;    // "astral_avatar"
 
 // Defined in progress.cpp with C++ linkage.
@@ -434,19 +430,6 @@ void Badges_IncType(s32 a0) {
     u8* badges = NULL;
     if (obj != NULL) badges = (*(u8* (**)(u8*, u32))(*(u8**)obj + 0x28))(obj, kHashBadges);
     if (badges != NULL) BadgesBook_StepType(badges, a0);
-}
-
-// 0x80048BF4
-// Starts the HUD turn-marker animation for the side when its state changes (only on the combat HUD).
-void BattleHudSetTurn(s32 side, BOOL on) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    if (*(u32*)set != kHashHudScreen) return;
-    void* el = ScreenSetFindElement(set, lbl_805F8630[side]);
-    if (el != NULL && on != lbl_805FB0B0[side] && (on == 1 || fn_80048CB4(side) != 0)) {
-        lbl_805FB0B0[side] = on;
-        UIPlayAnim(el, lbl_80358A08[side * 2 + on]);
-    }
 }
 
 // 0x80082384

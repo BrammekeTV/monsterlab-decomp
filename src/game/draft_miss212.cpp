@@ -24,9 +24,7 @@ extern "C++" u8* fn_800C42B8(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
 extern "C" {
 // Callees
 s32 fn_800381B8(u8* p, s32 a, s32 b);                          // 0x800381B8
-void FighterStatsSetOwner(u8* stats, void* owner);               // 0x8020E7B4-area helper (owner is a pointer here)
-void* CombatOMatic_GetChargeCallback(void* a0, s32 idx, s32 kind);                  // 0x80043910
-void fn_801B4160(u8* p);                                         // 0x801B4160
+
 u8* fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* fn_8006FA74(u8* p, s32 n);                                   // 0x8006FA74
 void fn_800C20FC(u8* p);                                         // 0x800C20FC
@@ -105,9 +103,7 @@ void CombatOMatic_ModItemApply(u8* p);   // 0x80043CF8
 // Data
 extern s32 lbl_8034760C[];   // 0x8034760C
 extern s32 lbl_80347698[];   // 0x80347698
-extern s32 gBattleSceneMode;     // 0x805F8538
-extern void* gCombatOMatic;   // 0x805FB058
-extern u8 lbl_8047C7D8[];    // 0x8047C7D8
+
 extern u8* lbl_803C51D8[];   // 0x803C51D8 (table of object pointers)
 extern u8* gBattle;
 extern u8 gWorldState[];     // 0x803E6D00
@@ -224,38 +220,6 @@ void fn_80037FB4(u8* p) {
             s32 v = lbl_80347698[k];
             if (v < count) fn_800381B8(p, v, v);  // mr r5, r4
         }
-    }
-}
-
-// 0x80040F44
-// Battle HUD owner refresh: finds the lowest set bit (1, 2, 4) in gBattleSceneMode and clears it; for
-// bit 2 it rebuilds both fighters' owner/HUD slots. With no bit set it marks all three bits and
-// rebinds both fighters to the default owners.
-void BattleScene_NextMode(u8* p) {
-    s32 flags = gBattleSceneMode;
-    u32 bit = 1;
-    while (bit < 7) {
-        if (flags & bit) {
-            gBattleSceneMode = gBattleSceneMode & ~bit;
-            if (bit == 2) {
-                *(u8**)(gBattle + 0xA54) = NULL;
-                *(u8**)(gBattle + 0xA58) = NULL;
-                fn_801B4160(lbl_8047C7D8);
-                FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, lbl_803C51D8[4]);
-                *(void**)(gBattle + 0xA54) = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 0);
-                FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, lbl_803C51D8[3]);
-                *(void**)(gBattle + 0xA58) = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 1);
-            }
-            return;
-        }
-        bit <<= 1;
-    }
-    gBattleSceneMode = 7;
-    FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, lbl_803C51D8[0]);
-    FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, lbl_803C51D8[2]);
-    for (s32 i = 0; i < 2; i++) {
-        *(u8**)(gBattle + 0xA54 + i * 4) = NULL;
-        *(void**)(gBattle + 0xA54 + i * 4) = CombatOMatic_GetChargeCallback(gCombatOMatic, i, 0);
     }
 }
 

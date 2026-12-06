@@ -86,16 +86,6 @@ extern "C" u32 fn_801F5248(u8* a3) {
     return *(s32*)(a3 + 0x4) == 6 ? 1u : 0u;
 }
 
-// 0x80213130
-// Stores a4 in slot [count] of the list at +0xA1C, where count is the word at +0xA30, then counts up by one. The
-// store can land on the counter itself (slot 5 is the word at +0xA30), and the original then counts up from that
-// word as it now stands, so the count is read again after the store.
-extern "C" void BattleAddListener(u8* a3, s32 a4) {
-    s32 count = *(s32*)(a3 + 0xA30);
-    *(s32*)(a3 + 0xA1C + count * 4) = a4;
-    *(s32*)(a3 + 0xA30) = *(s32*)(a3 + 0xA30) + 1;
-}
-
 // 0x8021FA80
 // Returns 1 when the first byte is 0xFF and the second byte is 3, else 0.
 extern "C" s32 fn_8021FA80(u8* a3) {

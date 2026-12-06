@@ -29,18 +29,14 @@ s32   TriggerDoAction(void* action, void* a1, void* a2);                       /
 void  fn_800C0660(u8* p, f32* pos);                                             // 0x800C0660
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
 void  MemFreeSmall(void* p);                                                   // 0x801D4340
-u8*   fn_80041880(u8* p, s32 del);                                              // 0x80041880
-void  CombatOMatic_Delete(u8* p, s32 del);                                              // 0x80042CC0
-void  CombatHudState_Release(void);                                                        // 0x80044FA4
-u8*   fn_800445F4(u8* p, s32 del);                                              // 0x800445F4
-u8*   fn_80044C7C(u8* p, s32 del);                                              // 0x80044C7C
+
 u8* fn_8021F3F0(u8* p, s32 del);                                              // 0x8021F3F0
 void  fn_801C7E0C(u8* p, s32 del);                                              // 0x801C7E0C
 
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: world block pointer)
 extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
 extern u8 lbl_803C4298[];                    // 0x803C4298
-extern void* gCombatOMatic;                   // 0x805FB058
+
 extern f32 lbl_80384460[4];                  // 0x80384460 (vec4 constant)
 extern f32 lbl_805FD0F8;                     // 0x805FD0F8 (0.0f)
 extern f32 lbl_805FD100;                     // 0x805FD100 (stick low threshold)
@@ -310,28 +306,6 @@ void fn_800BB520(u8* arg0) {
     pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
     fn_800C0660(arg0 + 0x240, pos);
     *(f32*)(arg0 + 0x8C) = lbl_805FE230;
-}
-
-// 0x80040A08
-// Destructor for the object at arg0: releases the two held pointers, tears down two arrays,
-// then frees arg0 if arg1 > 0.
-void* BattleScene_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        if (*(void**)(arg0 + 0x408) != NULL) {
-            fn_80041880(*(u8**)(arg0 + 0x408), 1);
-            *(void**)(arg0 + 0x408) = NULL;
-        }
-        if (gCombatOMatic != NULL) {
-            CombatOMatic_Delete((u8*)gCombatOMatic, 1);
-            gCombatOMatic = NULL;
-        }
-        CombatHudState_Release();
-        *(s32*)(arg0 + 0x4D4) = 0;
-        __destroy_arr(arg0 + 0x290, (void (*)(void*, s32))fn_800445F4, 0xBC, 2);
-        __destroy_arr(arg0, (void (*)(void*, s32))fn_80044C7C, 0x148, 2);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 // 0x80076FCC
