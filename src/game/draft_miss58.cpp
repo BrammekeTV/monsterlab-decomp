@@ -19,9 +19,9 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 void  fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3);       // 0x800D8CB0
 void   fn_8007C5B4(u8* a3, u8* a4, u8* a5);                          // 0x8007C5B4 (leaf)
 void   fn_8007A3F4(u8* a3, u8* a4, u8* a5);                          // 0x8007A3F4 (leaf)
-s32   fn_8007AC80(u8* a, f32* b, f32* c, f32* d, f32* e, f32* f, f32* g); // 0x8007AC80
-void  fn_8007A8D0(u8* a, u8* out, f32* b, f32* c, f32* d, f32* e);  // 0x8007A8D0
-void  fn_8007A68C(u8* a, u8* st, u8* b, u8* c);                     // 0x8007A68C
+s32   WeldingPlate_ClipRect(u8* a, f32* b, f32* c, f32* d, f32* e, f32* f, f32* g); // 0x8007AC80
+void  WeldingPlate_WorldRectsToPixels(u8* a, u8* out, f32* b, f32* c, f32* d, f32* e);  // 0x8007A8D0
+void  WeldingPlate_StampMask(u8* a, u8* st, u8* b, u8* c);                     // 0x8007A68C
 void  fn_801B4EA4(u8* obj, s32 flag);                               // 0x801B4EA4
 void* fn_801DA758(void* v);                                         // 0x801DA758
 void  QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
@@ -223,9 +223,9 @@ void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
 }
 
 // 0x8007AE90
-// Computes the bounds of arg3 and the two arg0 objects, tests them with fn_8007AC80 and, if hit,
+// Computes the bounds of arg3 and the two arg0 objects, tests them with WeldingPlate_ClipRect and, if hit,
 // builds and applies the result. Returns whether it hit.
-s32 fn_8007AE90(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
+s32 WeldingGun_WeldPlate(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     f32 s28, s2c, s30, s34;
     f32 s40[2], s38[2], s50[2], s48[2];
     f32 s20[2], s18[2], s10[2], s8[2];
@@ -241,16 +241,16 @@ s32 fn_8007AE90(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     s10[1] = s40[1];
     s8[0] = s38[0];
     s8[1] = s38[1];
-    if (fn_8007AC80(arg0, s20, s18, s10, s8, &s30, &s28) == 0) return 0;
-    fn_8007A8D0(arg0, s58, s20, s18, s10, s8);
-    fn_8007A68C(arg0, s58, arg1, arg2);
+    if (WeldingPlate_ClipRect(arg0, s20, s18, s10, s8, &s30, &s28) == 0) return 0;
+    WeldingPlate_WorldRectsToPixels(arg0, s58, s20, s18, s10, s8);
+    WeldingPlate_StampMask(arg0, s58, arg1, arg2);
     return 1;
 }
 
 // 0x8007C958
 // Places the two attached objects at arg1 plus their offsets (flagging them dirty), then rebuilds
 // the box at +0x28..+0x34 from the second object's bounds shifted by its position.
-void fn_8007C958(u8* arg0, f32* arg1) {
+void WeldingPlate_Place(u8* arg0, f32* arg1) {
     u8* a = *(u8**)arg0;
     if (a != NULL) {
         f32 x = arg1[0] + *(f32*)(arg0 + 0xc);

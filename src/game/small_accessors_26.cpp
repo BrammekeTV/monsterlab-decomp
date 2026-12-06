@@ -134,7 +134,7 @@ extern "C" void fn_8007BED8(u8* a3) {
 }
 
 // 0x8007C12C
-extern "C" void fn_8007C12C(u8* a3) {
+extern "C" void WeldingGun_ResetOverheat(u8* a3) {
     f32 t0 = lbl_805FD6F0;
     *(f32*)(a3 + 0x298) = t0;
 }

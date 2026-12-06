@@ -27,7 +27,7 @@ void   DebugActionMenu_Open(u8* inner);
 u32    DebugActionMenu_TakeChoice(u8* inner, u8* choice);
 s32    DebugActionMenu_SelectedValue(u8* inner);
 void   DebugActionMenu_Close(u8* inner);
-void   fn_8007D004(s32 dst, u8* src, s32 cur, s32 delta);
+void   WeldingMeter_TallyCells(s32 dst, u8* src, s32 cur, s32 delta);
 void   SelectionCallback_SetChoice(u8* p, u8* choice);
 f64    fn_8033ED6C(f64 x);
 u8*    fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
@@ -223,7 +223,7 @@ void DebugMenuSelection_Update(u8* obj) {
 // Streams the sound/anim data block at self+0x24 into dst. t is the current time: before the
 // start time (+0x30) returns 0; after the end time (+0x28) copies the whole block once and
 // returns 1; in between copies the fraction of it that the time reaches and returns 0.
-s32 fn_8007CDBC(u8* self, s32 dst, f32 t) {
+s32 WeldingPlate_TallyIntoMeter(u8* self, s32 dst, f32 t) {
     f32 start = *(f32*)(self + 0x30);
     if (start < t) return 0;
     f32 end = *(f32*)(self + 0x28);
@@ -233,7 +233,7 @@ s32 fn_8007CDBC(u8* self, s32 dst, f32 t) {
     if (end > t) {
         s32 cur = *(s32*)(self + 0x38);
         if (cur < (s32)total) {
-            fn_8007D004(dst, bytes, cur, (s32)total - cur);
+            WeldingMeter_TallyCells(dst, bytes, cur, (s32)total - cur);
             *(s32*)(self + 0x38) = (s32)total;
             return 1;
         }
@@ -242,7 +242,7 @@ s32 fn_8007CDBC(u8* self, s32 dst, f32 t) {
     s32 cur = *(s32*)(self + 0x38);
     f32 frac = (t - start) / (end - start);
     s32 newCount = (s32)(f32)fn_8033ED6C((f64)(frac * (f32)total));
-    fn_8007D004(dst, bytes, cur, newCount - cur);
+    WeldingMeter_TallyCells(dst, bytes, cur, newCount - cur);
     *(s32*)(self + 0x38) = newCount;
     return 0;
 }

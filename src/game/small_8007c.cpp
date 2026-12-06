@@ -15,9 +15,9 @@ s32   RaySceneTest(void* ray);                                          // 0x800
 u8*   fn_800D8F70(u8* a3, u8* a4);                                      // 0x800D8F70
 void  fn_800D9180(u8* a3, f32 f1);                                      // 0x800D9180
 void  fn_800D8A40(u8* p, s32 a);                                        // 0x800D8A40
-void  fn_800792B8(u8* p);                                               // 0x800792B8
+void  Welding_ResetPlates(u8* p);                                               // 0x800792B8
 void  fn_801C9D74(u8* p);                                               // 0x801C9D74
-void  fn_8007D24C(u8* p);                                               // 0x8007D24C
+void  WeldingMeter_Reset(u8* p);                                               // 0x8007D24C
 f32   fn_8033F200(f32 a, f32 b);                                        // 0x8033F200
 void  fn_8018BEA4(u8* p, f32 t);                                        // 0x8018BEA4
 u8*   fn_801B3308(void);                                                // 0x801B3308
@@ -27,12 +27,12 @@ u8*   fn_801F9598(u8* p, s32 del);                                      // 0x801
 u8*   GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);      // 0x8006FA44
 void  fn_8007A598(u8* p);                                               // 0x8007A598
-void  fn_8007B560(u8* p, u8* pos);                                      // 0x8007B560
-void  fn_8007B690(u8* p, u8* pos);                                      // 0x8007B690
-void  fn_8007BABC(u8* p, u8* pos, f32 t);                               // 0x8007BABC
-void  fn_8007BCCC(u8* p, u8* pos, f32 t);                               // 0x8007BCCC
+void  WeldingGun_PlaceAtIntroPos(u8* p, u8* pos);                                      // 0x8007B560
+void  WeldingGun_PlaceAtOutroPos(u8* p, u8* pos);                                      // 0x8007B690
+void  WeldingGun_BlendFromIntroPos(u8* p, u8* pos, f32 t);                               // 0x8007BABC
+void  WeldingGun_BlendToOutroPos(u8* p, u8* pos, f32 t);                               // 0x8007BCCC
 void  fn_8007BED8(u8* p);                                               // 0x8007BED8
-void  fn_8007C0CC(u8* p);                                               // 0x8007C0CC
+void  WeldingGun_Reset(u8* p);                                               // 0x8007C0CC
 void  fn_8007A440(u8* p);                                               // 0x8007A440
 u8*   fn_8007A3B4(u8* p, s32 del);                                      // 0x8007A3B4
 }
@@ -101,19 +101,19 @@ void fn_80079F2C(u8* p, f32 dt) {
 
 // 0x80079F68
 // Clears the counter at +0x250 and resets the effect manager, the object at +0x75C (via
-// fn_8007C0CC), the object at +0x760 (via fn_8007D24C) and the shared state fn_800792B8.
-void fn_80079F68(u8* p) {
+// WeldingGun_Reset), the object at +0x760 (via WeldingMeter_Reset) and the shared state Welding_ResetPlates.
+void Welding_ResetGame(u8* p) {
     *(s32*)(p + 0x250) = 0;
     fn_801C9D74(lbl_8047C760);
-    fn_800792B8(p);
-    fn_8007C0CC(*(u8**)(p + 0x75C));
-    fn_8007D24C(*(u8**)(p + 0x760));
+    Welding_ResetPlates(p);
+    WeldingGun_Reset(*(u8**)(p + 0x75C));
+    WeldingMeter_Reset(*(u8**)(p + 0x760));
 }
 
 // 0x80079FD4
 // Starts the welding music cue: prepares the sub-object at +0x264 of the gun object, sends
 // event 0x79F48AF7 to it, then plays the music track with a 0x7CFB34EF id.
-void fn_80079FD4(u8* p) {
+void Welding_StartMusic(u8* p) {
     fn_8007A440(*(u8**)(p + 0x75C) + 0x264);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0x79F48AF7u, 0, 0, 1, 0);
     app_PlayMusic(0x7CFB34EFu, lbl_805FD6B8);
@@ -127,7 +127,7 @@ void UpdateWeldingGunIntroPos(void) {
     if (g != NULL) {
         u8 pos[0x10];
         fn_800D8F70(*(u8**)(g + 0x758), pos);
-        fn_8007B560(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
+        WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
     }
 }
 
@@ -138,7 +138,7 @@ void UpdateWeldingGunOutroPos(void) {
     if (g != NULL) {
         u8 pos[0x10];
         fn_800D8F70(*(u8**)(g + 0x758), pos);
-        fn_8007B690(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
+        WeldingGun_PlaceAtOutroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
     }
 }
 
@@ -148,7 +148,7 @@ void UpdateWeldingGunOutroPos(void) {
 void InterpolateGunFromIntroPosition(void) {
     u8 pos[0x10];
     fn_800D8F70(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
-    fn_8007BABC(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
+    WeldingGun_BlendFromIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
 }
 
 // 0x8007A110
@@ -156,13 +156,13 @@ void InterpolateGunFromIntroPosition(void) {
 void InterpolateGunToOutroPosition(void) {
     u8 pos[0x10];
     fn_800D8F70(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
-    fn_8007BCCC(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
+    WeldingGun_BlendToOutroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
 }
 
 // 0x8007A158
 // Deleting destructor for the gun camera object: restores the camera FOV from +0x3C, runs the
 // base destructor (del 0), and frees the object when del > 0.
-u8* fn_8007A158(u8* p, s32 del) {
+u8* WeldingCamera_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)p = (void*)lbl_8035ADA0;
         CameraSetFov(lbl_8047C640, *(f32*)(p + 0x3C));
@@ -206,7 +206,7 @@ void fn_8007A440(u8* p) {
 // 0x8007B0D0
 // Destructor for the welding object: base-destroys the sub-objects at +0x2A0 and +0x264, then
 // the object itself (base dtor with 0), and frees it when del > 0.
-u8* fn_8007B0D0(u8* p, s32 del) {
+u8* WeldingGun_Delete(u8* p, s32 del) {
     if (p) {
         fn_801F9598(p + 0x2a0, -1);
         fn_8007A3B4(p + 0x264, -1);
@@ -218,7 +218,7 @@ u8* fn_8007B0D0(u8* p, s32 del) {
 
 // 0x8007B150
 // Resets the welding sub-object at +0x2A0 and sets the two float parameters with KPADSetPosParam.
-void fn_8007B150(u8* p) {
+void WeldingGun_ResetPointer(u8* p) {
     fn_801B3378(fn_801B3308(), p + 0x2a0);
     KPADSetPosParam(0, lbl_805FD6F0, lbl_805FD6F4);
 }
@@ -226,7 +226,7 @@ void fn_8007B150(u8* p) {
 // 0x8007B194
 // Drains the welding value at +0x298 by the frame delta times a per-ray-result rate from
 // lbl_803474A8, clamped at the floor lbl_805FD6F0.
-void fn_8007B194(u8* p) {
+void WeldingGun_DecreaseHeat(u8* p) {
     f32 dt = *(f32*)(gWorldState + 0xC);
     s32 idx = RaySceneTest(p);
     f32 v = *(f32*)(p + 0x298) - dt * lbl_803474A8[idx];
@@ -237,7 +237,7 @@ void fn_8007B194(u8* p) {
 // 0x8007C080
 // Per-frame welding update: copies the value at +0x334 into +0x2A8 when it is above the floor
 // (only when the flag at +0x330 is set); when the flag is set, bumps the counter at +0x29C.
-void fn_8007C080(u8* p) {
+void WeldingGun_UpdateShake(u8* p) {
     u8 flag = *(u8*)(p + 0x330);
     *(u8*)(p + 0x354) = 0;
     if (flag != 0) {
@@ -253,7 +253,7 @@ void fn_8007C080(u8* p) {
 // 0x8007C0CC
 // Resets the welding sub-object at +0x264, clears the value at +0x298 to the floor and calls
 // KPADSetPosParam with the second constant.
-void fn_8007C0CC(u8* p) {
+void WeldingGun_Reset(u8* p) {
     fn_8007A598(p + 0x264);
     *(f32*)(p + 0x298) = lbl_805FD6F0;
     KPADSetPosParam(0, lbl_805FD6F0, lbl_805FD6F8);

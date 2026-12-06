@@ -328,7 +328,7 @@ extern "C" s32 InstructionsGetCurrent(void) {
 }
 
 // 0x80078BB0
-extern "C" u8* fn_80078BB0(void) {
+extern "C" u8* WeldingGet(void) {
     return *(u8**)lbl_805FB140;
 }
 

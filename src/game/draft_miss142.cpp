@@ -1,4 +1,4 @@
-// Decompiled from drafts: SpiritDrumsMidi_Construct, fn_8007B20C, fn_8007DDEC, fn_80086F84, fn_800943CC,
+// Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, fn_8007DDEC, fn_80086F84, fn_800943CC,
 // fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
@@ -164,7 +164,7 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
 // 0x8007B20C
 // Looks the object named by lbl_805F8958 up in the zone lists, registers it via fn_8007A4B4 and
 // flags the brain as active.
-void fn_8007B20C(u8* self) {
+void Welding_FindGun(u8* self) {
     u32 hash = StringHash(lbl_805F8958);
     KPADSetPosParam(0, 0.0f, 0.45f);
     s32 found = 0;

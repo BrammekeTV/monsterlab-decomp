@@ -18,7 +18,7 @@ void  ScopedLockCtor(ScopedLock* l);                                            
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                                               // 0x801F53B0
 s32   TriggerDoAction(void* action, void* a1, void* a2);                                     // 0x801E0054
 void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
-void  fn_8007B560(u8* p, u8* pos);                                                            // 0x8007B560
+void  WeldingGun_PlaceAtIntroPos(u8* p, u8* pos);                                                            // 0x8007B560
 void  fn_800943CC(u8* self);                                                                  // 0x800943CC
 void  fn_80094C0C(u8* p);                                                                     // 0x80094C0C
 void  fn_800B6A88(u8* p, f32 dt);                                                             // 0x800B6A88
@@ -103,7 +103,7 @@ void TriggerZone_Despawn(u8* arg0, s32 arg1) {
 // Builds the follow camera: collects +0x1D8, the +0x90 array entries' field 8 and +0x218 into a list, allocates
 // the 0x40-byte camera object into +0x758, sets its vtable, defaults, FOV and a derived constant, registers it
 // in lbl_803C4298+4 and runs its virtual slot 0x98; if a global object exists, copies its position over.
-void fn_8007810C(u8* arg0) {
+void Welding_SetupCamera(u8* arg0) {
     u8* sp18[16];  // slots as in the asm frame at sp+0x18
     u8 sp8[16];
     s32 i;
@@ -129,7 +129,7 @@ void fn_8007810C(u8* arg0) {
     (*(VirtFloatFn*)(*(u8**)c2 + 0x98))(c2, 0.0f);
     if (*(u8**)lbl_805FB140 != NULL) {
         fn_800D8F70(*(u8**)(*(u8**)lbl_805FB140 + 0x758), sp8);
-        fn_8007B560(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), sp8);
+        WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), sp8);
     }
 }
 

@@ -20,14 +20,14 @@ u8*   ExperimentBase_Construct(u8* self, s32 n);                                
 void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
 u8*   SpiritDrumsMidi_Construct(u8* self, s32 a);                                   // 0x80076D38
 void  SpiritDrums_SetupObjects(u8* self);                                          // 0x800759E8
-void  fn_800784EC(u8* self);                                          // 0x800784EC
-void  fn_80078BB8(u8* p);                                             // 0x80078BB8
-void  fn_80079004(u8* p);                                             // 0x80079004
+void  Welding_FindZoneObjects(u8* self);                                          // 0x800784EC
+void  Welding_BuildPlates(u8* p);                                             // 0x80078BB8
+void  Welding_LayoutPlates(u8* p);                                             // 0x80079004
 void  fn_80086F84(u8* self);                                          // 0x80086F84
-void  fn_8007B20C(u8* obj);                                           // 0x8007B20C
+void  Welding_FindGun(u8* obj);                                           // 0x8007B20C
 void  fn_8007C4AC(u8* p);                                             // 0x8007C4AC
 u8*   fn_8007C4CC(u8* p, s32 del);                                    // 0x8007C4CC
-u8*   fn_8007CED8(u8* self);                                          // 0x8007CED8
+u8*   WeldingMeter_Construct(u8* self);                                          // 0x8007CED8
 void  fn_8007D860(u8* self);                                          // 0x8007D860
 void  fn_8007DDEC(u8* self, f32 a);                                   // 0x8007DDEC
 void  fn_8008F068(u8* p);                                             // 0x8008F068
@@ -184,10 +184,10 @@ u8* fn_80077D1C(u8* arg0) {
         }
     }
     u8* helper = (u8*)fn_801D40E0(0x24);
-    if (helper != NULL) helper = fn_8007CED8(helper);
+    if (helper != NULL) helper = WeldingMeter_Construct(helper);
     *(u8**)(arg0 + 0x760) = helper;
-    fn_800784EC(arg0);
-    fn_80078BB8(arg0);
+    Welding_FindZoneObjects(arg0);
+    Welding_BuildPlates(arg0);
     u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + (gZoneResourceSize * 2 - gZoneResourceSize);
     for (s32 i = 0; i < *(s32*)(*(u8**)gWorldState + 0x4); i++) {
         for (s32 k = 0; k < *(s32*)(zone + 0x98); k++) {
@@ -197,7 +197,7 @@ u8* fn_80077D1C(u8* arg0) {
             switch (type) {
             case kHashCastleArcWelderA:
                 *(u8**)(arg0 + 0x75C) = obj;
-                fn_8007B20C(obj);
+                Welding_FindGun(obj);
                 break;
             case kHashScrewBoltA:
             case kHashScrewFlatA:
@@ -214,7 +214,7 @@ u8* fn_80077D1C(u8* arg0) {
             }
         }
     }
-    fn_80079004(arg0);
+    Welding_LayoutPlates(arg0);
     fn_80075264(arg0, 0x3A0);
     *(s32*)(arg0 + 0x8) = 0x1091;
     *(s32*)(arg0 + 0xC) = 0x1092;

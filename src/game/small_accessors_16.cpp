@@ -54,7 +54,7 @@ extern "C" f32 fn_8009F5A8(u8* a3) {
 }
 
 // 0x8007CFA4
-extern "C" f32 fn_8007CFA4(u8* a3) {
+extern "C" f32 WeldingMeter_GetValue(u8* a3) {
     return *(f32*)(a3 + 0x14);
 }
 

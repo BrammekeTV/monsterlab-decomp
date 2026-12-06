@@ -73,9 +73,9 @@ u8*   fn_80075964(u8* a, s32 b);                                    // 0x8007596
 void  Token_StartMove(u8* p, void* a, f32 f);                           // 0x80076B5C
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                 // 0x80145F9C (quaternion slerp)
-s32   fn_8007AE90(u8* pair, u8* flag, u8* state, u8* b);              // 0x8007AE90
+s32   WeldingGun_WeldPlate(u8* pair, u8* flag, u8* state, u8* b);              // 0x8007AE90
 void  fn_8007C8CC(f32* out, u8* obj, f32* pt);                      // 0x8007C8CC
-void  fn_8007C958(u8* obj, f32* pt);                                // 0x8007C958
+void  WeldingPlate_Place(u8* obj, f32* pt);                                // 0x8007C958
 
 u32   MachineIsOn(void);
 s32   IsFull(void);
@@ -218,8 +218,8 @@ void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
 // Recomputes the cached point arrays of the object: arg0+0xE0 / +0xEC hold fn_8007C8CC results
 // for the source point and each of the n (at +0x8C) child objects (pointers at +0x90, stride 4),
 // the last child's result goes to a local that is then pushed to the +0x210 object; then each
-// distinct child (first occurrence only) is updated with fn_8007C958.
-void fn_80079004(u8* arg0) {
+// distinct child (first occurrence only) is updated with WeldingPlate_Place.
+void Welding_LayoutPlates(u8* arg0) {
     f32 pt[3], r0[3], rl[3], tmp[3], last[3];
     u8* src = **(u8***)(arg0 + 0x1D8);
     pt[0] = *(f32*)(src + 0xC);
@@ -229,7 +229,7 @@ void fn_80079004(u8* arg0) {
     *(f32*)(arg0 + 0xE0) = r0[0];
     *(f32*)(arg0 + 0xE4) = r0[1];
     *(f32*)(arg0 + 0xE8) = r0[2];
-    fn_8007C958(arg0 + 0x1D0, pt);
+    WeldingPlate_Place(arg0 + 0x1D0, pt);
     for (s32 i = 0; i < *(s32*)(arg0 + 0x8C); i++) {
         u8* child = *(u8**)(arg0 + 0x90 + i * 4);
         f32* in = (f32*)(arg0 + 0xE0 + i * 0xC);
@@ -245,14 +245,14 @@ void fn_80079004(u8* arg0) {
             *(f32*)(arg0 + 0xF4 + i * 0xC) = tmp[2];
         }
     }
-    fn_8007C958(arg0 + 0x210, last);
+    WeldingPlate_Place(arg0 + 0x210, last);
     for (s32 i = 0; i < *(s32*)(arg0 + 0x8C); i++) {
         s32 j = 0;
         for (; j < i; j++) {
             if (*(u8**)(arg0 + 0x90 + i * 4) == *(u8**)(arg0 + 0x90 + j * 4)) break;
         }
         if (j == i) {
-            fn_8007C958(*(u8**)(arg0 + 0x90 + i * 4), (f32*)(arg0 + 0xE0 + i * 0xC));
+            WeldingPlate_Place(*(u8**)(arg0 + 0x90 + i * 4), (f32*)(arg0 + 0xE0 + i * 0xC));
         }
     }
 }
@@ -261,7 +261,7 @@ void fn_80079004(u8* arg0) {
 // Builds the orientation quaternion *arg0 from a normalised 2D input: x in [-3.2, 3.2] and
 // y in [-2.4, 2.4] are clamped to 0..1, each selects a slerp between two fixed rotations
 // (about Z for x, about X for y), and the two results are multiplied.
-void fn_8007B7BC(f32* arg0, u8* arg1, f32 farg0, f32 farg1) {
+void WeldingGun_AimToQuat(f32* arg0, u8* arg1, f32 farg0, f32 farg1) {
     f32 tx, ty;
     if (farg0 <= -3.2f) {
         tx = 0.0f;
@@ -304,10 +304,10 @@ void fn_8007B7BC(f32* arg0, u8* arg1, f32 farg0, f32 farg1) {
 }
 
 // 0x8007BEE4
-// Tests every distinct object in list (n entries) with fn_8007AE90 (pair = {object, arg0+0x264}),
+// Tests every distinct object in list (n entries) with WeldingGun_WeldPlate (pair = {object, arg0+0x264}),
 // sets the state flag at +0x290 to 1 if any test succeeded (0 otherwise), then moves the gauge
 // at +0x298 up (state 0, clamped to 1.0) or down (state 1, clamped to 0.0) by delta * table[RaySceneTest].
-s32 fn_8007BEE4(u8* arg0, u8** arg1, s32 arg2, u8* arg3) {
+s32 WeldingGun_WeldPlates(u8* arg0, u8** arg1, s32 arg2, u8* arg3) {
     s32 done[14];
     u8 flag = 0;
     s32 cnt = 0;
@@ -321,7 +321,7 @@ s32 fn_8007BEE4(u8* arg0, u8** arg1, s32 arg2, u8* arg3) {
             u8* pair[2];   // fn_8007A680(pair, arg1[i], arg0 + 0x264) stores these two words
             pair[0] = arg1[i];
             pair[1] = arg0 + 0x264;
-            if (fn_8007AE90((u8*)pair, &flag, arg0 + 0x290, arg3) != 0) {
+            if (WeldingGun_WeldPlate((u8*)pair, &flag, arg0 + 0x290, arg3) != 0) {
                 done[cnt++] = i;
             }
         }
@@ -364,7 +364,7 @@ static void SetObjHidden(u8* o, BOOL set) {
 // 0x8007CB68
 // Swaps which of the two linked objects (at +0 optional, at +4) is hidden: mode 0 hides the
 // first and shows the second, mode 1 the opposite, mode 2 shows both; other modes do nothing.
-void fn_8007CB68(u8* arg0, s32 arg1) {
+void WeldingPlate_SetVisibleMode(u8* arg0, s32 arg1) {
     if (arg1 == 1) {
         u8* a = *(u8**)arg0;
         if (a != NULL) SetObjHidden(a, FALSE);

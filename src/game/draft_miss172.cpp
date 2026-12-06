@@ -55,8 +55,8 @@ void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x80035
 s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
 s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 
-void fn_800782AC(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
-s32 fn_8007C5FC(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC
+void Welding_PickRandomPlates(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
+s32 WeldingPlate_Init(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC
 void fn_8007D2BC(u8* a3, f32 f1);                                     // 0x8007D2BC
 f32 fn_8007DD7C(Vec3* v);                                             // 0x8007DD7C
 u8* fn_80081A34(void);                                                // 0x80081A34
@@ -364,15 +364,15 @@ void fn_800446BC(u8* arg0, u8* arg1) {
 // 0x80078BB8
 // Builds the per-slot table of a 0x258-based record array: for each of arg0[0x8c] requested
 // (a, b) pairs, finds b in the owner's list at +0xFD4 (stride 0x50 per a), sets up its record
-// through fn_8007C5FC (once per pair), then points arg0[0x90+i] at the record and passes a
+// through WeldingPlate_Init (once per pair), then points arg0[0x90+i] at the record and passes a
 // 50.0 / total-count value to fn_8007D2BC.
-void fn_80078BB8(u8* arg0) {
+void Welding_BuildPlates(u8* arg0) {
     s32 spE8[0x14];   // per-request b index
     s32 sp98[0x14];   // per-request a index
     s32 sp138[0x3C];  // record slot per (a, b), -1 = unset
     s32 sp48[0x14];   // per-record counts
     char sp8[0x40];
-    fn_800782AC(arg0, spE8, sp98);
+    Welding_PickRandomPlates(arg0, spE8, sp98);
     memset(sp138, 0xFF, 0xF0);
     s32 count = *(s32*)(arg0 + 0x8C);
     *(s32*)(arg0 + 0x254) = 0;
@@ -391,7 +391,7 @@ void fn_80078BB8(u8* arg0) {
         if (found < 0) SysSprintf(sp8, lbl_8035ABC0, b, a);
         u8* base = arg0 + a * 0x50 + found * 4;
         u8* rec = arg0 + a * 0xF0 + found * 0xC;
-        s32 n = fn_8007C5FC(arg0 + (*(s32*)(arg0 + 0x254) << 6) + 0x258,
+        s32 n = WeldingPlate_Init(arg0 + (*(s32*)(arg0 + 0x254) << 6) + 0x258,
                             *(s32*)(base + 0x854), *(s32*)(base + 0x764), *(s32*)(base + 0x944),
                             rec + 0xA34, rec + 0xD04);
         s32 slot = *(s32*)(arg0 + 0x254);
@@ -405,9 +405,9 @@ void fn_80078BB8(u8* arg0) {
         *(u8**)(arg0 + 0x90 + i * 4) = arg0 + (slot << 6) + 0x258;
         total += sp48[sp138[sp98[i] * 0x14 + spE8[i]]];
     }
-    total += fn_8007C5FC(arg0 + 0x1D0, *(s32*)(arg0 + 0x10C8), *(s32*)(arg0 + 0x10C4),
+    total += WeldingPlate_Init(arg0 + 0x1D0, *(s32*)(arg0 + 0x10C8), *(s32*)(arg0 + 0x10C4),
                          *(s32*)(arg0 + 0x10CC), arg0 + 0x10D0, arg0 + 0x10DC);
-    total += fn_8007C5FC(arg0 + 0x210, *(s32*)(arg0 + 0x10EC), *(s32*)(arg0 + 0x10E8),
+    total += WeldingPlate_Init(arg0 + 0x210, *(s32*)(arg0 + 0x10EC), *(s32*)(arg0 + 0x10E8),
                          *(s32*)(arg0 + 0x10F0), arg0 + 0x10F4, arg0 + 0x1100);
     fn_8007D2BC(*(u8**)(arg0 + 0x760), lbl_805FD6A8 / (f32)total);
 }

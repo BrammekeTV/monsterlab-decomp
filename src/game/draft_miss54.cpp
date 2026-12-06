@@ -31,11 +31,11 @@ void fn_802200EC(s32 h);                // 0x802200EC
 void fn_8021F35C(u8* p);                // 0x8021F35C
 f64 fn_8033ED6C(f64 x);   // 0x8033ED6C
 u32 RandomU32(void);                    // 0x80143460
-void fn_8007C50C(u8* p);                 // 0x8007C50C
-void fn_8007CB68(u8* p, s32 mode);       // 0x8007CB68
+void WeldingPlate_ClearMask(u8* p);                 // 0x8007C50C
+void WeldingPlate_SetVisibleMode(u8* p, s32 mode);       // 0x8007CB68
 s32 fn_8000849C(u8* p);                 // 0x8000849C
-void fn_80078BB8(u8* p);                // 0x80078BB8
-void fn_80079004(u8* p);                // 0x80079004
+void Welding_BuildPlates(u8* p);                // 0x80078BB8
+void Welding_LayoutPlates(u8* p);                // 0x80079004
 f64 fn_8033E8EC(f64 x);                 // 0x8033E8EC
 void CameraSetFov(void* camera, f32 fov);   // 0x801D8ACC
 s32 fn_800D8FC4(u8* arg0, void* arg1, s32 arg2);   // 0x800D8FC4
@@ -48,8 +48,8 @@ u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);   // 0x8015EC9C (stub, returns tbl)
 u8* fn_801F9544(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
 extern u8 lbl_8040D500[];               // 0x8040D500
-void fn_8007B9E4(f32* out, u8* obj, u8* offs);          // 0x8007B9E4
-void fn_8007B7BC(f32* out, u8* obj, f32 x, f32 z);      // 0x8007B7BC
+void WeldingGun_GetAimOffset(f32* out, u8* obj, u8* offs);          // 0x8007B9E4
+void WeldingGun_AimToQuat(f32* out, u8* obj, f32 x, f32 z);      // 0x8007B7BC
 u32 fn_801EC880(u8* p, u32 hash);       // 0x801EC880
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);   // 0x80145F9C
 extern f32 lbl_806010E0[2];             // 0x806010E0 (x, z)
@@ -269,18 +269,18 @@ void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
 // Resets and re-registers the view list: clears the 0x8C entries, the two extra items, then
 // collects their +0x8 words and recomputes the camera/viewport field of view from the sizes of
 // the layout node (+0x758).
-void fn_800792B8(u8* arg0) {
+void Welding_ResetPlates(u8* arg0) {
     s32 list[22];
     for (s32 i = 0; i < *(s32*)(arg0 + 0x8C); i++) {
-        fn_8007C50C(*(u8**)(arg0 + 0x90 + i * 4));
-        fn_8007CB68(*(u8**)(arg0 + 0x90 + i * 4), 2);
+        WeldingPlate_ClearMask(*(u8**)(arg0 + 0x90 + i * 4));
+        WeldingPlate_SetVisibleMode(*(u8**)(arg0 + 0x90 + i * 4), 2);
     }
-    fn_8007C50C(arg0 + 0x1D0);
-    fn_8007C50C(arg0 + 0x210);
+    WeldingPlate_ClearMask(arg0 + 0x1D0);
+    WeldingPlate_ClearMask(arg0 + 0x210);
     fn_8000849C(lbl_803C4298);
     *(s32*)(arg0 + 0x8C) = 0xF;
-    fn_80078BB8(arg0);
-    fn_80079004(arg0);
+    Welding_BuildPlates(arg0);
+    Welding_LayoutPlates(arg0);
     list[0] = *(s32*)(arg0 + 0x1D8);
     for (s32 i = 0; i < *(s32*)(arg0 + 0x8C); i++) list[i + 1] = *(s32*)(*(u8**)(arg0 + 0x90 + i * 4) + 0x8);
     list[*(s32*)(arg0 + 0x8C) + 1] = *(s32*)(arg0 + 0x218);
@@ -327,14 +327,14 @@ void* fn_8007AFC4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 }
 
 // 0x8007B320
-// Places the linked object (+0x4) at the offset computed by fn_8007B9E4 plus arg1, sets its
-// orientation block (+0xC..) from fn_8007B7BC, then moves the secondary object (+0x264->+0x4)
+// Places the linked object (+0x4) at the offset computed by WeldingGun_GetAimOffset plus arg1, sets its
+// orientation block (+0xC..) from WeldingGun_AimToQuat, then moves the secondary object (+0x264->+0x4)
 // by the part-table delta (record hash 0x1EB241CB, +0x5C/+0x64 minus the primary's old position).
-void fn_8007B320(u8* arg0, u8* arg1) {
+void WeldingGun_PlaceAtAim(u8* arg0, u8* arg1) {
     f32 off[3] = {0.0f, 0.0f, 0.0f};
     f32 q[4];
-    fn_8007B9E4(off, arg0, arg1);
-    fn_8007B7BC(q, arg0, off[0], off[2]);
+    WeldingGun_GetAimOffset(off, arg0, arg1);
+    WeldingGun_AimToQuat(q, arg0, off[0], off[2]);
     u8* o = *(u8**)(arg0 + 0x4);
     *(f32*)(o + 0xC) = q[0];
     *(f32*)(o + 0x10) = q[1];
@@ -362,8 +362,8 @@ void fn_8007B320(u8* arg0, u8* arg1) {
 
 // 0x8007B560
 // Places the linked object (+0x4) at the fixed point lbl_806010E0 plus arg1 (y = 0) and
-// refreshes its orientation block from fn_8007B7BC(0, 0).
-void fn_8007B560(u8* arg0, u8* arg1) {
+// refreshes its orientation block from WeldingGun_AimToQuat(0, 0).
+void WeldingGun_PlaceAtIntroPos(u8* arg0, u8* arg1) {
     f32 q[4];
     u8* o = *(u8**)(arg0 + 0x4);
     f32 x = lbl_806010E0[0] + *(f32*)(arg1 + 0x0);
@@ -372,7 +372,7 @@ void fn_8007B560(u8* arg0, u8* arg1) {
     *(f32*)(o + 0x4) = 0.0f;
     *(f32*)(o + 0x8) = z;
     MarkMoved(*(u8**)(arg0 + 0x4));
-    fn_8007B7BC(q, arg0, 0.0f, 0.0f);
+    WeldingGun_AimToQuat(q, arg0, 0.0f, 0.0f);
     o = *(u8**)(arg0 + 0x4);
     *(f32*)(o + 0xC) = q[0];
     *(f32*)(o + 0x10) = q[1];
@@ -382,8 +382,8 @@ void fn_8007B560(u8* arg0, u8* arg1) {
 }
 
 // 0x8007B690
-// Same as fn_8007B560 but the base point is the origin.
-void fn_8007B690(u8* arg0, u8* arg1) {
+// Same as WeldingGun_PlaceAtIntroPos but the base point is the origin.
+void WeldingGun_PlaceAtOutroPos(u8* arg0, u8* arg1) {
     f32 q[4];
     f32 x = 0.0f + *(f32*)(arg1 + 0x0);
     f32 z = 0.0f + *(f32*)(arg1 + 0x8);
@@ -392,7 +392,7 @@ void fn_8007B690(u8* arg0, u8* arg1) {
     *(f32*)(o + 0x4) = 0.0f;
     *(f32*)(o + 0x8) = z;
     MarkMoved(*(u8**)(arg0 + 0x4));
-    fn_8007B7BC(q, arg0, 0.0f, 0.0f);
+    WeldingGun_AimToQuat(q, arg0, 0.0f, 0.0f);
     o = *(u8**)(arg0 + 0x4);
     *(f32*)(o + 0xC) = q[0];
     *(f32*)(o + 0x10) = q[1];
@@ -403,16 +403,16 @@ void fn_8007B690(u8* arg0, u8* arg1) {
 
 // 0x8007BABC
 // Advances the blend timer (+0x390) and moves the linked object (+0x4) from the fixed point
-// lbl_806010E0 toward the offset from fn_8007B9E4 (plus arg1), interpolating the orientation
+// lbl_806010E0 toward the offset from WeldingGun_GetAimOffset (plus arg1), interpolating the orientation
 // with fn_80145F9C. Sends event 0x20B1A890 once the timer reaches 1.
-void fn_8007BABC(u8* arg0, u8* arg1, f32 dt) {
+void WeldingGun_BlendFromIntroPos(u8* arg0, u8* arg1, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x390) + dt;
     f32 off[3];
     f32 qa[4], qb[4], qr[4];
     *(f32*)(arg0 + 0x390) = t;
-    fn_8007B9E4(off, arg0, arg1);
-    fn_8007B7BC(qa, arg0, 0.0f, 0.0f);
-    fn_8007B7BC(qb, arg0, off[0], off[2]);
+    WeldingGun_GetAimOffset(off, arg0, arg1);
+    WeldingGun_AimToQuat(qa, arg0, 0.0f, 0.0f);
+    WeldingGun_AimToQuat(qb, arg0, off[0], off[2]);
     fn_80145F9C(qr, qa, qb, t);
     u8* o = *(u8**)(arg0 + 0x4);
     *(f32*)(o + 0xC) = qr[0];
@@ -433,16 +433,16 @@ void fn_8007BABC(u8* arg0, u8* arg1, f32 dt) {
 }
 
 // 0x8007BCCC
-// Reverse of fn_8007BABC: moves from the fn_8007B9E4 offset toward the fixed point
+// Reverse of WeldingGun_BlendFromIntroPos: moves from the WeldingGun_GetAimOffset offset toward the fixed point
 // lbl_806010E8, then sends event 0x20B1A890 once the timer reaches 1.
-void fn_8007BCCC(u8* arg0, u8* arg1, f32 dt) {
+void WeldingGun_BlendToOutroPos(u8* arg0, u8* arg1, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x390) + dt;
     f32 off[3];
     f32 qa[4], qb[4], qr[4];
     *(f32*)(arg0 + 0x390) = t;
-    fn_8007B9E4(off, arg0, arg1);
-    fn_8007B7BC(qa, arg0, 0.0f, 0.0f);
-    fn_8007B7BC(qb, arg0, off[0], off[2]);
+    WeldingGun_GetAimOffset(off, arg0, arg1);
+    WeldingGun_AimToQuat(qa, arg0, 0.0f, 0.0f);
+    WeldingGun_AimToQuat(qb, arg0, off[0], off[2]);
     fn_80145F9C(qr, qb, qa, t);
     u8* o = *(u8**)(arg0 + 0x4);
     *(f32*)(o + 0xC) = qr[0];
@@ -467,7 +467,7 @@ void fn_8007BCCC(u8* arg0, u8* arg1, f32 dt) {
 // 0x8007C140
 // Fills the shared parameter table lbl_8040D500 (three 4-float rows at +0x60/+0x70/+0x80 and
 // two scalars) with preset A.
-void fn_8007C140(u8*) {
+void WeldLightingSetWeldPreset(u8*) {
     u8* t;
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347450[0];
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347450[1];
@@ -486,8 +486,8 @@ void fn_8007C140(u8*) {
 }
 
 // 0x8007C278
-// Same as fn_8007C140 with preset B.
-void fn_8007C278(u8*) {
+// Same as WeldLightingSetWeldPreset with preset B.
+void WeldLightingSetBrokenGunPreset(u8*) {
     u8* t;
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347474[0];
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347474[1];

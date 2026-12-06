@@ -1927,7 +1927,7 @@ static const SirField kCountPtrFields[] = {
 //   +0xA4 three floats (buf +0x68): the direction of the light a type 1 material puts in light 4
 //   (fn_80181DE0: normalised, times 1e19, as the light's position)
 // and of the mesh: +0x20 centre and radius, +0x30 the bounding box (lowest and highest corner; the Weld-O-Tron's seam tiles take
-// their place on the table from it, fn_8007C958), +0x48 three floats, +0x54 scale, +0x60 the kind (3 = a particle mesh, fn_801CBD40), +0x64 a pointer,
+// their place on the table from it, WeldingPlate_Place), +0x48 three floats, +0x54 scale, +0x60 the kind (3 = a particle mesh, fn_801CBD40), +0x64 a pointer,
 // +0x6C the number of parts, +0x70 the parts {material, batch}; of a batch the flags at +0x0C.
 static SirError SkeletonPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr);
 
@@ -3684,7 +3684,7 @@ static SirError SlotEffectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
 
 // A zone slot's particle systems (slot +0xA0, count in the byte at +0xA4), 0x4C bytes each: chains of points held
 // together by links, which the game steps every frame (fn_800098F4 -> fn_8010A76C -> fn_801D0C04, fn_801D0DDC)
-// and finds by name (fn_800784EC: the Weld-O-Tron's "tile_start_cm", "tile%d%d_%s_cm"; fn_800C4118, fn_8006FC04).
+// and finds by name (Welding_FindZoneObjects: the Weld-O-Tron's "tile_start_cm", "tile%d%d_%s_cm"; fn_800C4118, fn_8006FC04).
 //   +0x00 the points and +0x04 how many: 0x28 bytes each, nine floats (position before, position now, push) and at
 //         +0x24 the "held in place" byte with three more bytes, left as they are
 //   +0x08 the links and +0x0C how many: 0x24 bytes, nine words (two point numbers, the kind, then floats)

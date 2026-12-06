@@ -36,7 +36,7 @@ extern "C" void SpiritDrums_UpdateHints(u8* a3, f32 f1) {
 }
 
 // 0x80079E18
-extern "C" void fn_80079E18(u8* a3, f32 f1) {
+extern "C" void Welding_UpdateHints(u8* a3, f32 f1) {
     ExperimentBase_UpdateHints(a3, f1);
 }
 

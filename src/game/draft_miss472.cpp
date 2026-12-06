@@ -46,7 +46,7 @@ extern "C" {
 
 // 0x8007A1D0
 // Transforms the point at +0x24 (plus a scaled offset from a table entry) into the output vec3 at +0x4.
-void fn_8007A1D0(u8* arg0, f32 dt) {
+void WeldingCamera_UpdatePosition(u8* arg0, f32 dt) {
     u8* e;
     u8* dst;
     f32 t;

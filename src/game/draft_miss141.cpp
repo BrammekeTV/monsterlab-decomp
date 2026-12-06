@@ -129,7 +129,7 @@ void SpiritDrums_SetupObjects(u8* arg0) {
 
 // 0x8007CED8
 // Resets the ray-probe block and stores the two per-hit-type float values looked up from RaySceneTest.
-u8* fn_8007CED8(u8* arg0) {
+u8* WeldingMeter_Construct(u8* arg0) {
     s32 hit;
     *(f32*)(arg0 + 0x0) = lbl_805FD748;
     *(s32*)(arg0 + 0x4) = 0;

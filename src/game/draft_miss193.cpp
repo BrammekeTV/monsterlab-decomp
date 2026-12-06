@@ -13,7 +13,7 @@ Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012A
 void* fn_80070400(u8* obj);                                           // 0x80070400
 void  fn_80070FAC(u8* p, f32 v);                                      // 0x80070FAC
 void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006FB68
-s32   fn_80079440(u8* p);                                             // 0x80079440 (returns a count; old decls take 3 extra floats)
+s32   WeldingPlate_ClassifyTexture(u8* p);                                             // 0x80079440 (returns a count; old decls take 3 extra floats)
 void  fn_80081CB0(u8* obj, u8* owner);                                // 0x80081CB0 (second arg is stored at +0x2C0, a pointer slot)
 s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
@@ -382,7 +382,7 @@ void Prop_SetHighlightColours(u8* self, u32 mode) {
 // 0x800782AC
 // Picks, per row (3 rows of 20 candidates at +0xFD4, stride 0x50, modulus at +0x1110+4*row), random
 // distinct-neighbour entries, then interleaves the rows randomly into out1 (value) / out2 (row index).
-void fn_800782AC(u8* self, s32* out1, s32* out2) {
+void Welding_PickRandomPlates(u8* self, s32* out1, s32* out2) {
     s32 rows[3][20];
     s32 cnt[3];
     s32 a0[4] = { lbl_803474F8[0], lbl_80347504[0], lbl_80347510[0], lbl_8034751C[0] };
@@ -435,8 +435,8 @@ void fn_800782AC(u8* self, s32* out1, s32* out2) {
 // 0x8007C5FC
 // Initializes a pair record: owner objects (a2 at +0, a1 at +4), mode a3 (+8) and two 3-float vectors
 // (+0xC, +0x18); builds the sub-object at +0x24 and flips the visibility bit 2 on the pair
-// depending on whether a2 is NULL. Returns the result of fn_80079440 on the new sub-object.
-s32 fn_8007C5FC(u8* self, u8* a1, u8* a2, s32 a3, f32* v1, f32* v2) {
+// depending on whether a2 is NULL. Returns the result of WeldingPlate_ClassifyTexture on the new sub-object.
+s32 WeldingPlate_Init(u8* self, u8* a1, u8* a2, s32 a3, f32* v1, f32* v2) {
     *(s32*)(self + 0x8) = a3;
     *(u8**)(self + 0x4) = a1;
     *(u8**)(self + 0x0) = a2;
@@ -449,7 +449,7 @@ s32 fn_8007C5FC(u8* self, u8* a1, u8* a2, s32 a3, f32* v1, f32* v2) {
     s32 mode = (a2 == NULL) ? 1 : 0;
     u8* sub = (u8*)fn_80070400(*(u8**)(self + 0x4));
     *(u8**)(self + 0x24) = sub;
-    s32 ret = fn_80079440(sub + 4);
+    s32 ret = WeldingPlate_ClassifyTexture(sub + 4);
     switch (mode) {
     case 0: {
         u8* first = *(u8**)(self + 0x0);

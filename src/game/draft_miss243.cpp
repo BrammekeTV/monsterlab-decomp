@@ -243,7 +243,7 @@ void BugCatching_UpdateTargets(u8* p, f32 dt) {
 // 0x800784EC
 // Looks up the zone records and objects named by the two name-pairs (and the 3 x 100 numbered
 // "slot" names) and stores the pointers plus the object-to-record offset vectors.
-void fn_800784EC(u8* p) {
+void Welding_FindZoneObjects(u8* p) {
     u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
     u8* rec;
     s32 i, j, k;
