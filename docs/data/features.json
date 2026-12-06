@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "18:19",
+   "text": "Naming batch 8: 66 minigame functions named: bug catching, its targets and hand, path segments, Field Repair (#432). 41 more small functions decompiled, each checked against the original; 7403 functions hand-written (#433)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "18:09",
    "text": "The game's 143 menu particle effects now appear on the PC; the playthrough is re-recorded through Pumpkin Panic for that and for the village patrols now moving as on the Wii (patrol 7 onward still to redo, #431). Naming batch 7: 87 minigame functions named (#427)"
   },
