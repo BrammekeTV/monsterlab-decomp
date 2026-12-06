@@ -35,8 +35,8 @@ void    ExperimentBase_Reset(u8* p);                                            
 void*   fn_80070F4C(void);                                                               // 0x80070F4C
 void    fn_80070FAC(u8* p, f32 v);                                                       // 0x80070FAC
 void    ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                                // 0x800712BC
-s32     fn_801A403C(u8* a3, f32 f1);                                                     // 0x801A403C
-s32     fn_801A4050(u8* a3, f32 f1);                                                     // 0x801A4050
+s32     UISlider_SetMinValueImpl(u8* a3, f32 f1);                                                     // 0x801A403C
+s32     UISlider_SetMaxValueImpl(u8* a3, f32 f1);                                                     // 0x801A4050
 void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
 void*   fn_80209814(void* v);                                                            // 0x80209814
 void*   fn_8009A47C(u8* p);                                                              // 0x8009A47C
@@ -178,9 +178,9 @@ void fn_8008F660(u8* arg0) {
         UISetText(UIWidgetFindChild(w, 0xCEE6ED92U), lbl_805F8A28, 1);
         UISetNumber(UIWidgetFindChild(w, 0xB9E1DD04U), 0);
         u8* bar = (u8*)UIWidgetFindChild(w, 0x5A8F51E9U);
-        s32 r1 = RaySceneTest((void*)(uintptr_t)fn_801A403C(bar, lbl_805FDA90));
+        s32 r1 = RaySceneTest((void*)(uintptr_t)UISlider_SetMinValueImpl(bar, lbl_805FDA90));
         f32 f1v = (r1 <= 3 && r1 >= 0) ? lbl_80347200[r1] : lbl_80347200[0];
-        s32 r2 = RaySceneTest((void*)(uintptr_t)fn_801A4050(bar, f1v));
+        s32 r2 = RaySceneTest((void*)(uintptr_t)UISlider_SetMaxValueImpl(bar, f1v));
         f32 f2v = (r2 <= 3 && r2 >= 0) ? lbl_80347200[r2] : lbl_80347200[0];
         UISetProgress(bar, f2v);
     }

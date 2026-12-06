@@ -7,7 +7,7 @@ typedef void (*VFnF32)(void*, f32);
 typedef s32  (*VFnF32Ret)(void*, f32);
 
 extern "C" {
-s32 fn_801A8AFC(u8* p);                                 // 0x801A8AFC
+s32 UIParticleEffect_Release(u8* p);                                 // 0x801A8AFC
 void    fn_8020A398(s32 handle);                                // 0x8020A398
 s32     UIActivationGrid_Update(void* p, f32 dt);                           // 0x80199E80
 s32     UIElement_PushActionCallback(void* obj);                                 // 0x80199DD4
@@ -38,7 +38,7 @@ extern const char lbl_80382868[];                               // string (index
 extern "C" {
 
 // 0x80199094
-// Calls the slot 0x10 virtual of the second vtable, then runs fn_801A8AFC when the object is
+// Calls the slot 0x10 virtual of the second vtable, then runs UIParticleEffect_Release when the object is
 // in state 2 with sub-state 3. Returns -2 for NULL, else 0.
 s32 fn_80199094(void* obj) {
     if (obj == NULL) {
@@ -47,20 +47,20 @@ s32 fn_80199094(void* obj) {
     u8* o = (u8*)obj;
     (*(VFnVoid*)(*(u8**)(o + 0x138) + 0x10))(obj);
     if (*(s32*)(o + 0x60) == 2 && *(s32*)(o + 0x13C) == 3) {
-        fn_801A8AFC((u8*)obj);
+        UIParticleEffect_Release((u8*)obj);
     }
     return 0;
 }
 
 // 0x80199100
-// Runs fn_801A8AFC when the object is in state 2 with sub-state 3. Returns -2 for NULL, else 0.
+// Runs UIParticleEffect_Release when the object is in state 2 with sub-state 3. Returns -2 for NULL, else 0.
 s32 fn_80199100(void* obj) {
     if (obj == NULL) {
         return -2;
     }
     u8* o = (u8*)obj;
     if (*(s32*)(o + 0x60) == 2 && *(s32*)(o + 0x13C) == 3) {
-        fn_801A8AFC((u8*)obj);
+        UIParticleEffect_Release((u8*)obj);
     }
     return 0;
 }

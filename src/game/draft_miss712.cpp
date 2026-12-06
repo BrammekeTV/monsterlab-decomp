@@ -1,6 +1,6 @@
 // Small functions from draft_miss712 (verified against tools/dump.sh asm).
-// Skipped (see report): fn_801A5830, fn_801A5C94 (leftover r4 passed to a 1-arg helper),
-// fn_801A8B88 (4-byte-stride pointer list), fn_801AD248 (leftover r4 from Vec3Assign return).
+// Skipped (see report): UIGrid_MoveRowBack, UIGrid_MoveColBack (leftover r4 passed to a 1-arg helper),
+// UIParticleEffect_SetFlags (4-byte-stride pointer list), fn_801AD248 (leftover r4 from Vec3Assign return).
 #include "types.h"
 #include <math.h>
 
@@ -12,10 +12,10 @@ void  fn_8020A398(s32 handle);                                           // 0x80
 void  GameLogDebug(const char* fmt, ...);                                 // 0x8018D1FC
 void  fn_8018D2B8(const char* fmt, ...);                                 // 0x8018D2B8 (debug log)
 u8*    fn_8019552C(u8* list, s32 index);                                  // 0x8019552C
-s32   fn_801A6384(u8* grid);                                             // grid helper
-s32   fn_801A6060(u8* grid);                                             // grid helper
-u32   fn_801A665C(void* obj);                                            // 0x801A665C
-u32   fn_801A65A0(void* obj);                                            // 0x801A65A0
+s32   UIGrid_ScrollRowForward(u8* grid);                                             // grid helper
+s32   UIGrid_ScrollColForward(u8* grid);                                             // grid helper
+u32   UIGrid_CountValidRows(void* obj);                                            // 0x801A665C
+u32   UIGrid_CountValidCols(void* obj);                                            // 0x801A65A0
 void  fn_801F5724(u32 button);                                           // 0x801F5724
 BOOL  fn_801F56FC(s32 flags);                                            // 0x801F56FC
 s32   fn_801F43B0(void);                                       // 0x801F43B0 (result unused by callers here)
@@ -183,12 +183,12 @@ void UIText_ParseColourTags(u8* arg0, f32 farg0) {
 }
 
 // 0x801A5608
-s32 fn_801A5608(u8* arg0) {
+s32 UIGrid_MoveRowForward(u8* arg0) {
     s32 var_r30 = 0;
     *(s32*)(arg0 + 0x154) = *(s32*)(arg0 + 0x14C);
     *(s32*)(arg0 + 0x158) = *(s32*)(arg0 + 0x150);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
-        if (fn_801A6384(arg0) == 0) {
+        if (UIGrid_ScrollRowForward(arg0) == 0) {
             fn_8018D2B8("UIGrid : unable to scroll grid to valid item ...\n");
             return -1;
         }
@@ -202,15 +202,15 @@ s32 fn_801A5608(u8* arg0) {
         if (temp_r0 >= temp_r4) {
             *(s32*)(arg0 + 0x14C) = *(s32*)(arg0 + 0x154);
             if ((*(s32*)(arg0 + 0x64) & 0x80000) || (temp_r4 < *(s32*)(arg0 + 0x13C))) {
-                if (fn_801A6384(arg0) == 0) {
+                if (UIGrid_ScrollRowForward(arg0) == 0) {
                     u8* b = *(u8**)(arg0 + 0x1B4);
                     if (b != NULL && !(*(s32*)(b + 0x64) & 0x100000)) {
                         *(s32*)(arg0 + 0x14C) = *(s32*)(arg0 + 0x154);
                     } else {
                         *(s32*)(arg0 + 0x14C) = 0;
-                        if ((s32)fn_801A665C(arg0) > *(s32*)(arg0 + 0x144)) {
+                        if ((s32)UIGrid_CountValidRows(arg0) > *(s32*)(arg0 + 0x144)) {
                             *(s32*)(arg0 + 0x15C) = -1;
-                            fn_801A6384(arg0);
+                            UIGrid_ScrollRowForward(arg0);
                         }
                     }
                 }
@@ -257,12 +257,12 @@ s32 fn_801A5608(u8* arg0) {
 }
 
 // 0x801A5A6C
-s32 fn_801A5A6C(u8* arg0) {
+s32 UIGrid_MoveColForward(u8* arg0) {
     s32 var_r30 = 0;
     *(s32*)(arg0 + 0x158) = *(s32*)(arg0 + 0x150);
     *(s32*)(arg0 + 0x154) = *(s32*)(arg0 + 0x14C);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
-        if (fn_801A6060(arg0) == 0) {
+        if (UIGrid_ScrollColForward(arg0) == 0) {
             fn_8018D2B8("UIGrid : unable to scroll grid to valid item ...\n");
             return -1;
         }
@@ -276,15 +276,15 @@ s32 fn_801A5A6C(u8* arg0) {
         if (temp_r0 >= temp_r4) {
             *(s32*)(arg0 + 0x150) = *(s32*)(arg0 + 0x158);
             if ((*(s32*)(arg0 + 0x64) & 0x10000) || (temp_r4 < *(s32*)(arg0 + 0x140))) {
-                if (fn_801A6060(arg0) == 0) {
+                if (UIGrid_ScrollColForward(arg0) == 0) {
                     u8* b = *(u8**)(arg0 + 0x1B4);
                     if (b != NULL && !(*(s32*)(b + 0x64) & 0x20000)) {
                         *(s32*)(arg0 + 0x150) = *(s32*)(arg0 + 0x158);
                     } else {
                         *(s32*)(arg0 + 0x150) = 0;
-                        if ((s32)fn_801A65A0(arg0) > *(s32*)(arg0 + 0x148)) {
+                        if ((s32)UIGrid_CountValidCols(arg0) > *(s32*)(arg0 + 0x148)) {
                             *(s32*)(arg0 + 0x160) = -1;
-                            fn_801A6060(arg0);
+                            UIGrid_ScrollColForward(arg0);
                         }
                     }
                 }

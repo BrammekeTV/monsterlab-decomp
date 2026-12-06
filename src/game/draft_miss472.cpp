@@ -110,7 +110,7 @@ void* fn_800CF71C(void) {
 // 0x801A8DB4
 // Clears the given flag bits in +0x64. If bit 2 is set, clears bit 1 in each entry of the
 // table at +0x178 and calls fn_801C7E0C on every non-null entry.
-void fn_801A8DB4(u8* arg0, s32 arg1) {
+void UIParticleEffect_ClearFlags(u8* arg0, s32 arg1) {
     u8* tbl;
     u8* cur;
     s32 i;
@@ -137,7 +137,7 @@ void fn_801A8DB4(u8* arg0, s32 arg1) {
 // Clamps the move from the current position (+0x140/+0x144/+0x148) toward the target
 // (+0x14C/+0x150/+0x154) to at most farg0 per axis, stores the result at +0x68..+0x70,
 // then calls the virtual at +0x138 + 0x2C with the new y and x.
-void fn_801A9F5C(u8* arg0, f32 farg0) {
+void UIGridItem_StepToTarget(u8* arg0, f32 farg0) {
     s32 flag = 0;
     f32 x0 = *(f32*)(arg0 + 0x140);
     f32 y0 = *(f32*)(arg0 + 0x144);

@@ -41,9 +41,9 @@ f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 void fn_800C597C(u8* outQuat, u8* pos, f32 t);             // 0x800C597C
 u8* fn_8015A210(u8* p, s32 a, s32* out, s32 b);            // 0x8015A210
 s32 fn_8019BC80(u8* arg0, u32 arg1);                       // 0x8019BC80
-s32 fn_801A403C(u8* a3, f32 f1);                           // 0x801A403C
-s32 fn_801A4050(u8* a3, f32 f1);                           // 0x801A4050
-s32 fn_801A4078(u8* a3, f32 f1);                           // 0x801A4078
+s32 UISlider_SetMinValueImpl(u8* a3, f32 f1);                           // 0x801A403C
+s32 UISlider_SetMaxValueImpl(u8* a3, f32 f1);                           // 0x801A4050
+s32 UISlider_SetEaseSpeed(u8* a3, f32 f1);                           // 0x801A4078
 
 extern f32 lbl_80346378[];     // 0x80346378 (float table indexed by RaySceneTest)
 extern f32 lbl_80346388[];     // 0x80346388 (float table indexed by RaySceneTest)
@@ -195,41 +195,41 @@ void fn_8008751C(u8* arg0) {
         u8* w = (u8*)UIWidgetFindChild(hud, 0x57EFBC28u);
         *(u8**)(arg0 + 0x7F0) = w;
         if (w != NULL) {
-            fn_801A403C(w, lbl_805FD928);
-            fn_801A4050(*(u8**)(arg0 + 0x7F0), lbl_805FD944);
+            UISlider_SetMinValueImpl(w, lbl_805FD928);
+            UISlider_SetMaxValueImpl(*(u8**)(arg0 + 0x7F0), lbl_805FD944);
             UISetProgress(*(u8**)(arg0 + 0x7F0), lbl_805FD928);
             u8* w2 = *(u8**)(arg0 + 0x7F0);
             *(f32*)(w2 + 0x80) = lbl_805FD928;
             *(f32*)(w2 + 0x84) = lbl_805FD948;
             *(f32*)(w2 + 0x88) = lbl_805FD934;
             *(f32*)(w2 + 0x8C) = lbl_805FD934;
-            fn_801A4078(*(u8**)(arg0 + 0x7F0), lbl_805FD94C);
+            UISlider_SetEaseSpeed(*(u8**)(arg0 + 0x7F0), lbl_805FD94C);
         }
         w = (u8*)UIWidgetFindChild(hud, 0xCEE6ED92u);
         *(u8**)(arg0 + 0x7F4) = w;
         if (w != NULL) {
-            fn_801A403C(w, lbl_805FD928);
-            fn_801A4050(*(u8**)(arg0 + 0x7F4), lbl_805FD944);
+            UISlider_SetMinValueImpl(w, lbl_805FD928);
+            UISlider_SetMaxValueImpl(*(u8**)(arg0 + 0x7F4), lbl_805FD944);
             UISetProgress(*(u8**)(arg0 + 0x7F4), lbl_805FD928);
             u8* w2 = *(u8**)(arg0 + 0x7F4);
             *(f32*)(w2 + 0x80) = lbl_805FD934;
             *(f32*)(w2 + 0x84) = lbl_805FD934;
             *(f32*)(w2 + 0x88) = lbl_805FD940;
             *(f32*)(w2 + 0x8C) = lbl_805FD934;
-            fn_801A4078(*(u8**)(arg0 + 0x7F4), lbl_805FD94C);
+            UISlider_SetEaseSpeed(*(u8**)(arg0 + 0x7F4), lbl_805FD94C);
         }
         w = (u8*)UIWidgetFindChild(hud, 0xB9E1DD04u);
         *(u8**)(arg0 + 0x7F8) = w;
         if (w != NULL) {
-            fn_801A403C(w, lbl_805FD928);
-            fn_801A4050(*(u8**)(arg0 + 0x7F8), lbl_805FD944);
+            UISlider_SetMinValueImpl(w, lbl_805FD928);
+            UISlider_SetMaxValueImpl(*(u8**)(arg0 + 0x7F8), lbl_805FD944);
             UISetProgress(*(u8**)(arg0 + 0x7F8), lbl_805FD928);
             u8* w2 = *(u8**)(arg0 + 0x7F8);
             *(f32*)(w2 + 0x80) = lbl_805FD950;
             *(f32*)(w2 + 0x84) = lbl_805FD934;
             *(f32*)(w2 + 0x88) = lbl_805FD950;
             *(f32*)(w2 + 0x8C) = lbl_805FD934;
-            fn_801A4078(*(u8**)(arg0 + 0x7F8), lbl_805FD94C);
+            UISlider_SetEaseSpeed(*(u8**)(arg0 + 0x7F8), lbl_805FD94C);
         }
         *(void**)(arg0 + 0x7FC) = UIWidgetFindChild(hud, 0x62119E68u);
         *(void**)(arg0 + 0x800) = UIWidgetFindChild(hud, 0xFB18CFD2u);

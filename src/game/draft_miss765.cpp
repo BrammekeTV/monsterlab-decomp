@@ -7,14 +7,14 @@
 typedef s32 (*VFnII)(u8*, s32);
 
 extern "C" {
-s32 fn_801A61F4(u8* grid);                                                // 0x801A61F4
-s32 fn_801A5ED0(u8* grid);                                                // 0x801A5ED0
-u32 fn_801A665C(void* obj);                                               // 0x801A665C
-u32 fn_801A65A0(void* obj);                                               // 0x801A65A0
+s32 UIGrid_ScrollRowBack(u8* grid);                                                // 0x801A61F4
+s32 UIGrid_ScrollColBack(u8* grid);                                                // 0x801A5ED0
+u32 UIGrid_CountValidRows(void* obj);                                               // 0x801A665C
+u32 UIGrid_CountValidCols(void* obj);                                               // 0x801A65A0
 u8*  fn_8019552C(u8* list, s32 index);                                     // 0x8019552C
 void fn_8018D2B8(const char* fmt, ...);                                   // 0x8018D2B8 (debug log)
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
-s32 fn_801A9174(u8* p, f32* pos, f32* out);                               // 0x801A9174
+s32 UIParticleEffect_Unproject(u8* p, f32* pos, f32* out);                               // 0x801A9174
 void fn_801C7E0C(u8* p, s32 del);                                         // 0x801C7E0C
 void Vec3Assign(Vec3* out, const Vec3* v);                                // 0x80053354
 void Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x80052640
@@ -59,12 +59,12 @@ static inline u8* UIGridCellAt(u8* arg0, s32 index) {
 // 0x801A5830
 // UIGrid: step the cursor row backwards (+0x14C) until an enabled cell (flag 1 in +0x64) is
 // found, wrapping or scrolling as the grid flags allow. Returns -1 if it cannot scroll at all.
-s32 fn_801A5830(u8* arg0) {
+s32 UIGrid_MoveRowBack(u8* arg0) {
     s32 count = 0;
     *(s32*)(arg0 + 0x154) = *(s32*)(arg0 + 0x14C);
     *(s32*)(arg0 + 0x158) = *(s32*)(arg0 + 0x150);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
-        if (fn_801A61F4(arg0) == 0) {
+        if (UIGrid_ScrollRowBack(arg0) == 0) {
             fn_8018D2B8(kScrollFail);
             return -1;
         }
@@ -77,16 +77,16 @@ s32 fn_801A5830(u8* arg0) {
         if (row < 0) {
             *(s32*)(arg0 + 0x14C) = *(s32*)(arg0 + 0x154);
             if ((*(s32*)(arg0 + 0x64) & 0x80000) || *(s32*)(arg0 + 0x144) < *(s32*)(arg0 + 0x13C)) {
-                if (fn_801A61F4(arg0) == 0) {
+                if (UIGrid_ScrollRowBack(arg0) == 0) {
                     u8* b = *(u8**)(arg0 + 0x1B4);
                     if (b != NULL && !(*(s32*)(b + 0x64) & 0x100000)) {
                         *(s32*)(arg0 + 0x14C) = *(s32*)(arg0 + 0x154);
                     } else {
                         *(s32*)(arg0 + 0x14C) = *(s32*)(arg0 + 0x144) - 1;
                         s32 r4 = *(s32*)(arg0 + 0x144);
-                        if ((s32)fn_801A665C(arg0) > r4) {
+                        if ((s32)UIGrid_CountValidRows(arg0) > r4) {
                             *(s32*)(arg0 + 0x15C) = (*(s32*)(arg0 + 0x13C) - r4) + 1;
-                            fn_801A61F4(arg0);
+                            UIGrid_ScrollRowBack(arg0);
                         }
                     }
                 }
@@ -132,13 +132,13 @@ s32 fn_801A5830(u8* arg0) {
 }
 
 // 0x801A5C94
-// Same as fn_801A5830 for the column axis (+0x150, size +0x140, flags 0x10000/0x20000).
-s32 fn_801A5C94(u8* arg0) {
+// Same as UIGrid_MoveRowBack for the column axis (+0x150, size +0x140, flags 0x10000/0x20000).
+s32 UIGrid_MoveColBack(u8* arg0) {
     s32 count = 0;
     *(s32*)(arg0 + 0x158) = *(s32*)(arg0 + 0x150);
     *(s32*)(arg0 + 0x154) = *(s32*)(arg0 + 0x14C);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
-        if (fn_801A5ED0(arg0) == 0) {
+        if (UIGrid_ScrollColBack(arg0) == 0) {
             fn_8018D2B8(kScrollFail);
             return -1;
         }
@@ -151,16 +151,16 @@ s32 fn_801A5C94(u8* arg0) {
         if (col < 0) {
             *(s32*)(arg0 + 0x150) = *(s32*)(arg0 + 0x158);
             if ((*(s32*)(arg0 + 0x64) & 0x10000) || *(s32*)(arg0 + 0x148) < *(s32*)(arg0 + 0x140)) {
-                if (fn_801A5ED0(arg0) == 0) {
+                if (UIGrid_ScrollColBack(arg0) == 0) {
                     u8* b = *(u8**)(arg0 + 0x1B4);
                     if (b != NULL && !(*(s32*)(b + 0x64) & 0x20000)) {
                         *(s32*)(arg0 + 0x150) = *(s32*)(arg0 + 0x158);
                     } else {
                         *(s32*)(arg0 + 0x150) = *(s32*)(arg0 + 0x148) - 1;
                         s32 r4 = *(s32*)(arg0 + 0x148);
-                        if ((s32)fn_801A65A0(arg0) > r4) {
+                        if ((s32)UIGrid_CountValidCols(arg0) > r4) {
                             *(s32*)(arg0 + 0x160) = (*(s32*)(arg0 + 0x140) - r4) + 1;
-                            fn_801A5ED0(arg0);
+                            UIGrid_ScrollColBack(arg0);
                         }
                     }
                 }
@@ -209,7 +209,7 @@ s32 fn_801A5C94(u8* arg0) {
 // Sets flag bits in +0x64. If bit 2 is set: spawns the highlight effect (once) at the screen
 // position and links its entries back to this object, then sets/clears bit 2 on every entry
 // (copying +0x10..0x1C to +0x20..0x2C when the byte at +0x188 is set) and calls fn_801C7E0C on each.
-void fn_801A8B88(u8* arg0, s32 arg1) {
+void UIParticleEffect_SetFlags(u8* arg0, s32 arg1) {
     f32 args[4];
     f32 out[3];
     f32 pos[3];
@@ -217,7 +217,7 @@ void fn_801A8B88(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x64) = *(s32*)(arg0 + 0x64) | arg1;
     if (arg1 & 2) {
         if (*(s32*)(arg0 + 0x178) == 0 && *(s32*)(arg0 + 0x140) != -1) {
-            fn_801A9174(arg0, pos, out);
+            UIParticleEffect_Unproject(arg0, pos, out);
             args[0] = pos[0];
             args[1] = pos[1];
             args[2] = pos[2];

@@ -250,7 +250,7 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
 // For each of the 5 slot objects at +4..+0x14: copies bit 3 of the flags at +0x1C into the slot
 // object's byte +0x1C and runs fn_801AA85C on the matching sub-record of arg1 (+0x68, +0x74, +0x80
 // (count 4), +0x90, +0x9C). If +0x18 is set, calls fn_801AB3CC(*(+0x18), arg1, 0). Returns 0.
-s32 fn_801AB820(u8* arg0, u8* arg1) {
+s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 5; i++) {
         u8* slot = *(u8**)(arg0 + 4 + i * 4);
         if (slot != NULL) {

@@ -20,10 +20,10 @@ u8*    fn_8019552C(u8* list, s32 index);                   // 0x8019552C (leaf; 
 s32   UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);            // 0x80196678
 s32   UIRenderModule_PopMatrix(u8* a3);                                // 0x80196B10 (leaf)
 s32   UIElement_Update(u8* arg0, f32 farg0);                   // 0x8019B6CC (UI element base update)
-s32   fn_801A5608(u8* arg0);                              // 0x801A5608
-s32   fn_801A5830(u8* arg0);                              // 0x801A5830
-s32   fn_801A5A6C(u8* arg0);                              // 0x801A5A6C
-s32   fn_801A5C94(u8* arg0);                              // 0x801A5C94
+s32   UIGrid_MoveRowForward(u8* arg0);                              // 0x801A5608
+s32   UIGrid_MoveRowBack(u8* arg0);                              // 0x801A5830
+s32   UIGrid_MoveColForward(u8* arg0);                              // 0x801A5A6C
+s32   UIGrid_MoveColBack(u8* arg0);                              // 0x801A5C94
 s32   fn_801A72EC(u8* grid);                              // 0x801A72EC
 
 extern f32 lbl_805FF9F0;    // 0x805FF9F0
@@ -164,7 +164,7 @@ s32 UISlider_HandleInput(u8* arg0) {
 // UIGrid input: polls pad directions and scrolls the grid, redraws it, and plays the matching
 // animations on the grid and on the cell at the (wrapped) cursor when the accept bit (0x40) is down.
 // Does nothing when the value at +0x174 is >= 0.0.
-s32 fn_801A52A0(u8* arg0) {
+s32 UIGrid_HandleInput(u8* arg0) {
     s32 var_r31 = 0;
     s32 var_r30 = 0;
     s32 var_r29 = 0;
@@ -174,14 +174,14 @@ s32 fn_801A52A0(u8* arg0) {
     }
     ReadDirs((*(s32*)(arg0 + 0x64) & 0x100) != 0, &var_r31, &var_r30, &var_r29, &var_r28);
     if (var_r31 != 0) {
-        fn_801A5830(arg0);
+        UIGrid_MoveRowBack(arg0);
     } else if (var_r30 != 0) {
-        fn_801A5608(arg0);
+        UIGrid_MoveRowForward(arg0);
     }
     if (var_r29 != 0) {
-        fn_801A5C94(arg0);
+        UIGrid_MoveColBack(arg0);
     } else if (var_r28 != 0) {
-        fn_801A5A6C(arg0);
+        UIGrid_MoveColForward(arg0);
     }
     if (var_r31 != 0 || var_r30 != 0 || var_r29 != 0 || var_r28 != 0) {
         fn_801A72EC(arg0);

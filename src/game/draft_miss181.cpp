@@ -133,7 +133,7 @@ s32 fn_80175088(u8* p) {
 
 // 0x801AB4C4
 // Copies the header fields of src into dst, then re-links the five child slots and the tail slot.
-s32 fn_801AB4C4(u8* dst, u8* src) {
+s32 UIAnimPlayer_CopyFrom(u8* dst, u8* src) {
     s32 i;
     *(s32*)(dst + 0x1C) = *(s32*)(src + 0x1C);
     *(f32*)(dst + 0x24) = *(f32*)(src + 0x24);

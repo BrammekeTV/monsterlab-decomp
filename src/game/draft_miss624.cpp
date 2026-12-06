@@ -200,7 +200,7 @@ void fn_800C6F18(u8* arg0) {
 // Grid-cell update: positions the cell's widget (+0x1B4) at its grid cell's scroll offset
 // (x,y,z), adds the cell image's offset when flag 0x01000000 is set, and copies a second offset
 // (0x400000 flag) into the widget; then calls the widget's virtual slot 0x2C with 8. Returns 0.
-s32 fn_801A6880(u8* arg0) {
+s32 UIGrid_UpdateHighlight(u8* arg0) {
     s32 col = *(s32*)(arg0 + 0x14C) + *(s32*)(arg0 + 0x15C);
     u8* widget = *(u8**)(arg0 + 0x1B4);
     u8* nodeA = *(u8**)(widget + 0x190);

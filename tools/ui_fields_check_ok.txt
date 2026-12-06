@@ -46,9 +46,9 @@ lbl_80382F1C +0x17C  model: converted in UiBasePlan (sub-kind 2)
 lbl_80382F1C +0x180  model: converted in UiBasePlan (sub-kind 2)
 lbl_80382F1C +0x184  model: converted in UiBasePlan (sub-kind 2)
 lbl_803836EC +0x140  effect hash: converted in UiBasePlan (sub-kind 3)
-lbl_803836EC +0x17C  rotation: fn_801A9174 writes it (fn_801449A4) before reading it
-lbl_803836EC +0x180  rotation: fn_801A9174 writes it (fn_801449A4) before reading it
-lbl_803836EC +0x184  rotation: fn_801A9174 writes it (fn_801449A4) before reading it
+lbl_803836EC +0x17C  rotation: UIParticleEffect_Unproject writes it (fn_801449A4) before reading it
+lbl_803836EC +0x180  rotation: UIParticleEffect_Unproject writes it (fn_801449A4) before reading it
+lbl_803836EC +0x184  rotation: UIParticleEffect_Unproject writes it (fn_801449A4) before reading it
 lbl_80382EA0 +0x140  slideshow: UiSlideshowPlan
 lbl_80382EA0 +0x150  slideshow: UiSlideshowPlan
 lbl_80382EA0 +0x154  slideshow: UiSlideshowPlan

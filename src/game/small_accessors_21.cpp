@@ -63,58 +63,58 @@ extern "C" f32 UIImage_GetHeight(u8* a3) {
 
 // 0x801A4034
 // Returns the float at +0x140.
-extern "C" f32 fn_801A4034(u8* a3) {
+extern "C" f32 UISlider_GetNormalizedValueImpl(u8* a3) {
     return *(f32*)(a3 + 0x140);
 }
 
 // 0x801A4048
 // Returns the float at +0x14C.
-extern "C" f32 fn_801A4048(u8* a3) {
+extern "C" f32 UISlider_GetMinValueImpl(u8* a3) {
     return *(f32*)(a3 + 0x14C);
 }
 
 // 0x801A405C
 // Returns the float at +0x150.
-extern "C" f32 fn_801A405C(u8* a3) {
+extern "C" f32 UISlider_GetMaxValueImpl(u8* a3) {
     return *(f32*)(a3 + 0x150);
 }
 
 // 0x801A4070
 // Returns the float at +0x154.
-extern "C" f32 fn_801A4070(u8* a3) {
+extern "C" f32 UISlider_GetIncValueImpl(u8* a3) {
     return *(f32*)(a3 + 0x154);
 }
 
 // 0x801A4084
 // Returns the float at +0x144.
-extern "C" f32 fn_801A4084(u8* a3) {
+extern "C" f32 UISlider_GetShownValue(u8* a3) {
     return *(f32*)(a3 + 0x144);
 }
 
 // 0x801A403C
 // Stores f1 at +0x14C; returns 0.
-extern "C" s32 fn_801A403C(u8* a3, f32 f1) {
+extern "C" s32 UISlider_SetMinValueImpl(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x14C) = f1;
     return 0;
 }
 
 // 0x801A4050
 // Stores f1 at +0x150; returns 0.
-extern "C" s32 fn_801A4050(u8* a3, f32 f1) {
+extern "C" s32 UISlider_SetMaxValueImpl(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x150) = f1;
     return 0;
 }
 
 // 0x801A4064
 // Stores f1 at +0x154; returns 0.
-extern "C" s32 fn_801A4064(u8* a3, f32 f1) {
+extern "C" s32 UISlider_SetIncValueImpl(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x154) = f1;
     return 0;
 }
 
 // 0x801A4078
 // Stores f1 at +0x158; returns 0.
-extern "C" s32 fn_801A4078(u8* a3, f32 f1) {
+extern "C" s32 UISlider_SetEaseSpeed(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x158) = f1;
     return 0;
 }
@@ -155,14 +155,14 @@ extern "C" f32 fn_801AB7F0(u8* a3) {
 
 // 0x801AB7F8
 // Stores f1 at +0x24; returns 0.
-extern "C" s32 fn_801AB7F8(u8* a3, f32 f1) {
+extern "C" s32 UIAnimPlayer_SetTime(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x24) = f1;
     return 0;
 }
 
 // 0x801AB804
 // Returns the float at +0x24.
-extern "C" f32 fn_801AB804(u8* a3) {
+extern "C" f32 UIAnimPlayer_GetTime(u8* a3) {
     return *(f32*)(a3 + 0x24);
 }
 

@@ -37,7 +37,7 @@ void    fn_8008CDFC(u8* a3, u8* a4);                                            
 void   fn_8008E5E8(u8* a, u8* b);                                                          // 0x8008E5E8 (signature from the call sites)
 s32    fn_800893C4(u8* arg0, s32 arg1, s32 arg2);                                          // 0x800893C4
 
-f32    fn_801A4084(u8* a3);                                                                // 0x801A4084
+f32    UISlider_GetShownValue(u8* a3);                                                                // 0x801A4084
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                               // 0x801B154C
 u8*    fn_801B161C(u8* p, u32 key);                                                        // 0x801B161C
 void   fn_801B1778(void* p, s32 a);                                                        // 0x801B1778
@@ -133,14 +133,14 @@ static s32 TierClamped(void) {
     return i;
 }
 
-// HUD bar alpha: 0.1 + 0.9 * fn_801A4084(el), clamped to 0.1..1.0 (the inlined clamp calls
-// fn_801A4084 again for each test).
+// HUD bar alpha: 0.1 + 0.9 * UISlider_GetShownValue(el), clamped to 0.1..1.0 (the inlined clamp calls
+// UISlider_GetShownValue again for each test).
 static f32 BarAlpha(u8* el) {
     f32 lo = lbl_805FD950;
-    if (lbl_805FD950 + lbl_805FD980 * fn_801A4084(el) < lo) return lo;
+    if (lbl_805FD950 + lbl_805FD980 * UISlider_GetShownValue(el) < lo) return lo;
     f32 hi = lbl_805FD934;
-    if (lbl_805FD950 + lbl_805FD980 * fn_801A4084(el) > hi) return hi;
-    return lbl_805FD950 + lbl_805FD980 * fn_801A4084(el);
+    if (lbl_805FD950 + lbl_805FD980 * UISlider_GetShownValue(el) > hi) return hi;
+    return lbl_805FD950 + lbl_805FD980 * UISlider_GetShownValue(el);
 }
 
 extern "C" {
@@ -611,7 +611,7 @@ void fn_8008853C(u8* arg0, f32 dt) {
 // 0x80088BC0
 // HUD update (dt = f1): ticks the flash timer at +0x7E8 / counter +0x7EC, then updates three
 // bars (+0x7F0 / +0x7F4 / +0x7F8: progress from the counters at +0x488 / +0x48C / +0x490 over
-// the per-tier maximums, alpha from fn_801A4084, colours green-blue / yellow / green), turns
+// the per-tier maximums, alpha from UISlider_GetShownValue, colours green-blue / yellow / green), turns
 // them white while a flash is pending, and refreshes the text fields (+0x7FC..+0x804 "%i/%i",
 // +0x808 "%i").
 void fn_80088BC0(u8* arg0, f32 dt) {

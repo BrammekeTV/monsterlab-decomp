@@ -371,13 +371,13 @@ void  PartComputeRequiredRank(void* lab, s32 defIndex, s32 tierIndex);
 
 void  UISetProgress(void* obj, f32 t);
 
-s32   fn_801A403C(u8* a3, f32 f1);                                 // 0x801A403C (leaf)
+s32   UISlider_SetMinValueImpl(u8* a3, f32 f1);                                 // 0x801A403C (leaf)
 
-s32   fn_801A4050(u8* a3, f32 f1);                                 // 0x801A4050 (leaf)
+s32   UISlider_SetMaxValueImpl(u8* a3, f32 f1);                                 // 0x801A4050 (leaf)
 
-s32   fn_801A4078(u8*, f32);                                       // 0x801A4078
+s32   UISlider_SetEaseSpeed(u8*, f32);                                       // 0x801A4078
 
-f32   fn_801A4084(u8* a3);                                         // 0x801A4084
+f32   UISlider_GetShownValue(u8* a3);                                         // 0x801A4084
 
 extern u32 lbl_803476C8[10];       // 0x803476C8 (5 element hashes per action slot, 2 slots)
 
@@ -670,7 +670,7 @@ void UIElement_PlayUIAnim(u32 element, u32 anim);
 
 void CatchObject_Tick(u8* p);
 
-s32 fn_801AB80C(u8* a3, f32 rate);
+s32 UIAnimPlayer_SetRate(u8* a3, f32 rate);
 
 void  fn_80081004(u8* out, u8* obj, s32 idx, f32 t);             // 0x80081004
 
@@ -958,12 +958,12 @@ void minigame_gameflow_control_result_animate_quality_enter(void) {
     SysSprintf(buf, "%d%%", quality);
     UIText_SetString(0xA03393A2u, (BOOL)(intptr_t)buf);  // lint:ok header takes BOOL
     u8* gauge = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), kHashQualityGauge);
-    fn_801A403C(gauge, 0.0f);
-    fn_801A4050(gauge, 100.0f);
+    UISlider_SetMinValueImpl(gauge, 0.0f);
+    UISlider_SetMaxValueImpl(gauge, 100.0f);
     (*(VFnS32*)(*(u8**)(gauge + 0x138) + 0x30))(gauge, 0x80000);
     UISetProgress(gauge, (f32)quality);
     (*(VFnF32*)(*(u8**)(gauge + 0x138) + 0x18))(gauge, 0.0f);
-    fn_801A4078(gauge, 0.33333334f);
+    UISlider_SetEaseSpeed(gauge, 0.33333334f);
     if (PartQuery_GetDefectName() != 0) {
         UIText_SetString_TextID(0xA83D90D0u, PartQuery_GetDefectName());
         UIImage_SetTexture(0xA98E73C6u, (BOOL)(intptr_t)PartQuery_GetDefectTexture());
@@ -1069,7 +1069,7 @@ void minigame_gameflow_control_result_animate_quality_update(void) {
     u8* gauge = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), kHashQualityGauge);
     (*(VFnS32*)(*(u8**)(gauge + 0x138) + 0x2C))(gauge, 0x80000);
     UISetProgress(gauge, 0.0f);
-    f32 k = 1.0f - (fn_801A4084(gauge) / ((f32)quality / 100.0f));
+    f32 k = 1.0f - (UISlider_GetShownValue(gauge) / ((f32)quality / 100.0f));
     UIText_SetString_Int(0x4B75FCD1u, (s32)(k * (f32)PartQuery_GetHealth()));
     dmgHash[0] = lbl_805FC870[0];
     dmgHash[1] = lbl_805FC870[1];
@@ -2773,7 +2773,7 @@ void CatchObject1_Tick(u8* p) {
         void* sets = ScreenSetsCurrent(gScreenSets);
         u8* e = (u8*)UIAnim_FindByName(sets, 0x1FC61193u);
         if (e != NULL) {
-            fn_801AB80C(e, lbl_805FCCE8);
+            UIAnimPlayer_SetRate(e, lbl_805FCCE8);
             UIElement_AttachAnimPlayer(*(u8**)(p + 0x4), e, 10);
         }
         if (*(s32*)(p + 0x40) > 0) fn_8020A398(*(s32*)(p + 0x40));

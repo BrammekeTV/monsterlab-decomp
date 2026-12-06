@@ -1,0 +1,83 @@
+# naming_15: names from reading the code/asm (old new  # evidence)
+fn_801A4018 UISlider_GetValueImpl  # body of UISlider_GetValue: min + fraction * (max - min)
+fn_801A4034 UISlider_GetNormalizedValueImpl  # body of UISlider_GetNormalizedValue: the fraction at +0x140
+fn_801A403C UISlider_SetMinValueImpl  # body of UISlider_SetMinValue: stores +0x14C
+fn_801A4048 UISlider_GetMinValueImpl  # body of UISlider_GetMinValue: reads +0x14C
+fn_801A4050 UISlider_SetMaxValueImpl  # body of UISlider_SetMaxValue: stores +0x150
+fn_801A405C UISlider_GetMaxValueImpl  # body of UISlider_GetMaxValue: reads +0x150
+fn_801A4064 UISlider_SetIncValueImpl  # body of UISlider_SetIncValue: stores the step at +0x154
+fn_801A4070 UISlider_GetIncValueImpl  # body of UISlider_GetIncValue: reads +0x154
+fn_801A4078 UISlider_SetEaseSpeed  # stores +0x158, the rate the shown value moves toward the target in the slider updates
+fn_801A4084 UISlider_GetShownValue  # body of UISlider_GetNormalizedCurrentValue: the eased fraction at +0x144
+fn_801A408C UISlider_StepValue  # body of UISlider_IncValue/UISlider_DecValue: adds or subtracts the step, clamps, maps back to 0..1
+fn_801A413C UISlider_LayoutGraphics  # called by UISlider_CreateGraphic: scale/offset of each graphic by type; logs "UISlider : unknown graphic type"
+fn_801A4414 UISliderFill_Update  # slider vtable lbl_8038336C slot 0x18: eases the shown value and pushes it to the fill element's scale and rect
+fn_801A4558 UISliderEased_Update  # slider vtable lbl_803832F4 slot 0x18: moves the shown value toward the target at rate * dt and pushes it to the fill element
+fn_801A46B4 UISliderPlain_Update  # slider vtable lbl_80383278 slot 0x18: forwards to UISlider_Update
+fn_801A46D8 UISliderFill_Delete  # slider vtable lbl_8038336C slot 0x8, deleting destructor
+fn_801A4718 UISliderEased_Delete  # slider vtable lbl_803832F4 slot 0x8, deleting destructor
+fn_801A4758 UISliderPlain_Delete  # slider vtable lbl_80383278 slot 0x8, deleting destructor
+fn_801A4798 UIGrid_Destroy  # vtable lbl_803835E8 (UIGrid; "UIGrid.cpp") slot 0x14: destroys every cell and frees the cell list
+fn_801A4994 UIGrid_Update  # vtable lbl_803835E8 slot 0x18; uses "UIGrid.cpp": fade timer, transform, updates every cell
+fn_801A5124 UIGrid_CollectChildren  # vtable lbl_803835E8 slot 0x20: forwards the list to every cell and the highlight
+fn_801A52A0 UIGrid_HandleInput  # vtable lbl_803835E8 slot 0x28: pad directions scroll the grid, accept plays the cell anim
+fn_801A5608 UIGrid_MoveRowForward  # called from HandleInput: steps the cursor row (+0x14C) forward to an enabled cell; logs "UIGrid : unable to scroll grid to valid item"
+fn_801A5830 UIGrid_MoveRowBack  # called from HandleInput: steps the cursor row backwards to an enabled cell
+fn_801A5A6C UIGrid_MoveColForward  # called from HandleInput: same for the column cursor (+0x150), forward
+fn_801A5C94 UIGrid_MoveColBack  # called from HandleInput: same for the column cursor, backwards
+fn_801A5ED0 UIGrid_ScrollColBack  # called from MoveColBack: scrolls the column offset (+0x160) until an enabled cell is found
+fn_801A6060 UIGrid_ScrollColForward  # called from MoveColForward: scrolls the column offset (+0x160)
+fn_801A61F4 UIGrid_ScrollRowBack  # called from MoveRowBack: scrolls the row offset (+0x15C)
+fn_801A6384 UIGrid_ScrollRowForward  # called from MoveRowForward: scrolls the row offset (+0x15C)
+fn_801A6518 UIGrid_IsHScrollingImpl  # body of UIGrid_IsHScrolling: valid columns exceed the visible count at +0x148
+fn_801A655C UIGrid_IsVScrollingImpl  # body of UIGrid_IsVScrolling: valid rows exceed the visible count at +0x144
+fn_801A65A0 UIGrid_CountValidCols  # body of UIGrid_GetNumValidCols: columns holding an enabled cell
+fn_801A665C UIGrid_CountValidRows  # body of UIGrid_GetNumValidRows: rows holding an enabled cell
+fn_801A6714 UIGrid_CountValidItems  # body of UIGrid_GetNumValidItems
+fn_801A67C8 UIGrid_SetAlphaHitTest  # body of UIGrid_SetIgnoreAlphaPixels: UIImage_SetAlphaHitTest on each cell image
+fn_801A6880 UIGrid_UpdateHighlight  # called from UIGrid_Update: positions the highlight widget (+0x1B4) on the cursor cell
+fn_801A6B9C UIGrid_LayoutCellTargets  # called by UIGrid_SetCurrentIndex: sets every cell's target position (UIGridItem_SetTargetPos) from the cell steps
+fn_801A6D7C UIGrid_LayoutCells  # called from UIGrid_Update: places each cell at its (column, row) position
+fn_801A7250 UIGrid_GetCurrentTextImpl  # body of UIGrid_GetCurrentText: the text of the cell at cursor + scroll offset
+fn_801A7490 UIGrid_SetTextListImpl  # body of UIGrid_SetTextList: UISetText on each cell's text element
+fn_801A75E8 UIGrid_SetImageListImpl  # body of UIGrid_SetImageList: UISetTexture on each cell's image element
+fn_801A7780 UIGrid_SetEventListImpl  # body of UIGrid_SetEventList
+fn_801A7838 UIGrid_SetTextColorListImpl  # body of UIGrid_SetTextColorList
+fn_801A79AC UIGrid_SetActiveListImpl  # body of UIGrid_SetActiveList
+fn_801A7B14 UIGrid_PlayCellAnim  # body of UIGrid_PlayUIAnim: UIWidgetPlayAnimLoop on one cell's group element
+fn_801A7B8C UIGrid_PlayCellAnimAll  # body of UIGrid_PlayUIAnimAll
+fn_801A7C38 UIGrid_PlayCellAnimOnType  # body of UIGrid_PlayUIAnimOnType
+fn_801A7CC4 UIGrid_GetCellPos  # body of UIGrid_GetElementPos
+fn_801A7DC0 UIGrid_SetHighlightVisible  # body of UIGrid_SetHighlightVisibleFlag: shows or hides the highlight widget at +0x1B4
+fn_801A820C UIGrid_HitTest  # vtable lbl_803835E8 slot 0x38: finds the cell under the pointer through each cell's slot 0x44, stores column/row at +0x1F0/+0x1F4
+fn_801A8318 UIGrid_UpdateSelection  # vtable lbl_803835E8 slot 0x3C: on a cursor change swaps current/previous and plays the "changed" anims
+fn_801A8478 UIGrid_Delete  # vtable lbl_803835E8 slot 0x8, deleting destructor
+fn_801A85C0 UIParticleEffect_Destroy  # vtable lbl_803836EC (set by UIParticleEffect_Create) slot 0x14: unlinks the effect parts and frees
+fn_801A8654 UIParticleEffect_SetVisible  # spawns the effect item on first show, then toggles the visible flag on every part; called by the challenge code to show dust/splat effects
+fn_801A8860 UIParticleEffect_LoadAsset  # vtable lbl_803836EC slot 0x44: drops the parts and stores the effect name hash at +0x140
+fn_801A8910 UIParticleEffect_UnloadAsset  # vtable lbl_803836EC slot 0x48: frees the parts and sets +0x140 to -1
+fn_801A89A4 UIParticleEffect_Update  # vtable lbl_803836EC slot 0x18: writes the unprojected position into each part
+fn_801A8AFC UIParticleEffect_Release  # clears the owner back-pointer on each part and frees the effect item
+fn_801A8B88 UIParticleEffect_SetFlags  # vtable lbl_803836EC slot 0x2C: sets flag bits; bit 2 spawns the effect and shows the parts
+fn_801A8DB4 UIParticleEffect_ClearFlags  # vtable lbl_803836EC slot 0x30: clears flag bits; bit 2 hides the parts
+fn_801A8E80 UIParticleEffect_Restart  # called by ScrubChallenge: releases the running effect and spawns it again at the unprojected position
+fn_801A904C UIParticleEffect_FindActive  # scans the screen set's effect lists for an active effect bound to this element
+fn_801A9174 UIParticleEffect_Unproject  # unprojects the widget's screen position through the camera to a world position and rotation
+fn_801A9C14 UIParticleEffect_Delete  # vtable lbl_803836EC slot 0x8, deleting destructor
+fn_801A9C54 UIGridItem_Destroy  # vtable lbl_80383790 (grid cell; neighbour UIGridItem_FindGroupType) slot 0x14
+fn_801A9CE0 UIGridItem_Update  # called per cell from UIGrid_Update: slides toward the target, fade, forwards dirty bits to the children
+fn_801A9E30 UIGridItem_CollectChildren  # vtable lbl_80383790 slot 0x20: appends the visible children to the list
+fn_801A9E94 UIGridItem_SetStartPos  # stores the vector at +0x140 (the position UIGridItem_StepToTarget moves from)
+fn_801A9EC8 UIGridItem_SetTargetPos  # stores the vector at +0x14C (the position UIGridItem_StepToTarget moves to)
+fn_801A9F5C UIGridItem_StepToTarget  # moves from +0x140 toward +0x14C by at most a step per axis and stores the element position
+fn_801AA028 UIGridItem_HitTest  # vtable lbl_80383790 slot 0x44: the cell hit test called by UIGrid_HitTest
+fn_801AA1D8 UIGridItem_Delete  # vtable lbl_80383790 slot 0x8, deleting destructor
+fn_801AA898 UIAnimTrack_FindKeyFrame  # finds the key frame for a time; logs "UIAnimTrack : null list no key frames"
+fn_801AB4C4 UIAnimPlayer_CopyFrom  # called by UIAnimPlayer_Alloc: copies the header and re-links the five track slots
+fn_801AB804 UIAnimPlayer_GetTime  # returns +0x24; called by UIElement_GetUIAnimCurrentTime
+fn_801AB7F8 UIAnimPlayer_SetTime  # stores +0x24 (the field UIAnimPlayer_GetTime reads); called by UIElement_AllocAnimPlayer
+fn_801AB80C UIAnimPlayer_SetRate  # stores +0x28; called by UIElement_SetUIAnimPlaybackRate and UIElement_PlayUIAnimAtRate
+fn_801AB820 UIAnimPlayer_BindTracks  # binds the five track slots to the anim's track records; logs "UIAnim : how did you get here"
+fn_801AB950 UIAnimPlayer_SeekTracks  # for each of the five track slots feeds the matching anim track to the slot
+fn_801ABC50 UIAnimPlayer_Free  # returns the five track slots and the player to the UI pools; called by UIElement_ReleaseAnimPlayer
+fn_801ABCEC UIAnimPlayer_Start  # called by UIElement_AllocAnimPlayer/AttachAnimPlayer: binds and seeks the tracks, then the owner hook

@@ -21,7 +21,7 @@ void  FieldRepair_UpdateIndicators(u8* p, f32 dt);                              
 void  FieldRepair_ReadStick(u8* p);                                                              // 0x8002DC04
 s32   fn_80031114(void* list, f32* v);                                                 // 0x80031114
 
-void  fn_801A8654(u8* obj, s32 a1);                                                    // 0x801A8654
+void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                                                    // 0x801A8654
 
 void* fn_801D40E0(s32 n);                                                              // 0x801D40E0
 
@@ -188,12 +188,12 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
         for (s32 i = 0; i < 3; i++) {
             u8* el = *(u8**)(arg0 + 0x1C0 + i * 4);
             (*(VFnInt*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-            fn_801A8654(*(u8**)(arg0 + 0x1C0 + i * 4), 0);
+            UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x1C0 + i * 4), 0);
         }
         for (s32 i = 0; i < 5; i++) {
             u8* el = *(u8**)(arg0 + 0x1CC + i * 4);
             (*(VFnInt*)(*(u8**)(el + 0x138) + 0x30))(el, 0x1A);
-            fn_801A8654(*(u8**)(arg0 + 0x1CC + i * 4), 0);
+            UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x1CC + i * 4), 0);
         }
         return;
     }

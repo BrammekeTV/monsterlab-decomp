@@ -1,6 +1,6 @@
 // Camera look-at setup from a track object, part info panel fill, UI grid frame update, OBB
 // segment test, OBB-vs-shape collision dispatcher, and the font glyph quad emitter.
-// fn_800E43BC, PartsBook_FillRecord, fn_801A4994, fn_801AEE84, fn_801B0644, fn_80187798.
+// fn_800E43BC, PartsBook_FillRecord, UIGrid_Update, fn_801AEE84, fn_801B0644, fn_80187798.
 #include <math.h>
 #include <string.h>
 #include "types.h"
@@ -20,11 +20,11 @@ s32    UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                   
 s32    UIRenderModule_PopMatrix(u8* a3);                                                  // 0x80196B10 (leaf)
 u8*    UIRenderModule_TopMatrix(u8* obj);                                                 // 0x80196B24
 s32    UIElement_Update(u8* arg0, f32 farg0);                                     // 0x8019B6CC (UI element base update)
-s32    fn_801A6880(u8* arg0);                                                // 0x801A6880
-s32    fn_801A6D7C(u8* arg0, s32 mode);                                      // 0x801A6D7C
+s32    UIGrid_UpdateHighlight(u8* arg0);                                                // 0x801A6880
+s32    UIGrid_LayoutCells(u8* arg0, s32 mode);                                      // 0x801A6D7C
 s32    fn_801A72EC(u8* grid);                                                // 0x801A72EC
-s32    fn_801A9CE0(u8* obj, f32 dt, f32 t);                                  // 0x801A9CE0
-s32    fn_801A9E94(u8* obj, f32 a, f32 b, f32 c);                            // 0x801A9E94
+s32    UIGridItem_Update(u8* obj, f32 dt, f32 t);                                  // 0x801A9CE0
+s32    UIGridItem_SetStartPos(u8* obj, f32 a, f32 b, f32 c);                            // 0x801A9E94
 u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                       // 0x801AC184
 void*  fn_801B7198(void* anim, s32 a);                                       // 0x801B7198
 s32    fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1); // 0x801C098C
@@ -208,7 +208,7 @@ s32 fn_800E43BC(u8* arg0, f32* outPos, f32* outDir) {
 // Per-frame update of a UI grid: pushes the flag-driven show/hide calls, composes the element
 // transform with the render object's top matrix, drives the 0..1 fade timer (cosine ease) and
 // updates every cell. Returns 0, -1 on a bad cell count, -2 when the cell list is empty.
-s32 fn_801A4994(u8* arg0, f32 dt) {
+s32 UIGrid_Update(u8* arg0, f32 dt) {
     f32 fade = -1.0f;
     s32 firstFrame = 0;
     u8* cells = *(u8**)(arg0 + 0x1BC);
@@ -245,7 +245,7 @@ s32 fn_801A4994(u8* arg0, f32 dt) {
         fn_801A72EC(arg0);
         if (*(s32*)(arg0 + 0x64) & 0x40000) *(s32*)(arg0 + 0x150) = *(s32*)(arg0 + 0x148) / 2;
         if (*(s32*)(arg0 + 0x64) & 0x200000) *(s32*)(arg0 + 0x14C) = *(s32*)(arg0 + 0x144) / 2;
-        fn_801A6D7C(arg0, 1);
+        UIGrid_LayoutCells(arg0, 1);
         (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x18);
     }
     UIElement_Update(arg0, dt);
@@ -280,7 +280,7 @@ s32 fn_801A4994(u8* arg0, f32 dt) {
         (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
     }
     if (*(s32*)(arg0 + 0x64) & 0x20) (*(VFnInt*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
-    fn_801A6D7C(arg0, 0);
+    UIGrid_LayoutCells(arg0, 0);
     u8* sub = *(u8**)(arg0 + 0x1B4);
     if (sub != NULL) {
         *(f32*)(sub + 0x80) = *(f32*)(sub + 0x13C);
@@ -289,7 +289,7 @@ s32 fn_801A4994(u8* arg0, f32 dt) {
         *(f32*)(sub + 0x8C) = *(f32*)(sub + 0x148);
         sub = *(u8**)(arg0 + 0x1B4);
         (*(VFnInt*)(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x20);
-        fn_801A6880(arg0);
+        UIGrid_UpdateHighlight(arg0);
     }
     UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, 0.0f);   // the original passes a leftover f1 (unused by the callee)
 
@@ -316,8 +316,8 @@ s32 fn_801A4994(u8* arg0, f32 dt) {
         u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
         u8* cell = slot != NULL ? *slot : NULL;
         if (cell != NULL) {
-            if (firstFrame != 0) fn_801A9E94(cell, *(f32*)(cell + 0x68), *(f32*)(cell + 0x6C), *(f32*)(cell + 0x70));
-            fn_801A9CE0(cell, dt, fade);
+            if (firstFrame != 0) UIGridItem_SetStartPos(cell, *(f32*)(cell + 0x68), *(f32*)(cell + 0x6C), *(f32*)(cell + 0x70));
+            UIGridItem_Update(cell, dt, fade);
         }
     }
     if (count > 0) {

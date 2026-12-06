@@ -28,8 +28,8 @@ void   ShowSelectionHUD(void);
 void   Challenge_PlayStartVoice(void);                                        // 0x80021ECC
 void   Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
 
-void   fn_801A8654(u8* obj, s32 a1);                             // 0x801A8654
-void   fn_801A8E80(u8* obj, s32 flag);
+void   UIParticleEffect_SetVisible(u8* obj, s32 a1);                             // 0x801A8654
+void   UIParticleEffect_Restart(u8* obj, s32 flag);
 
 s32    UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);
 void   ScrubChallenge_PickImage(u8* p);
@@ -79,13 +79,13 @@ void FieldRepair_UpdateIndicators(u8* arg0, f32 farg0) {
         for (s32 i = 0; i < 3; i++) {
             u8* obj = *(u8**)(arg0 + 0x1C0 + i * 4);
             ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A);
-            fn_801A8654(obj, 1);
+            UIParticleEffect_SetVisible(obj, 1);
         }
     } else {
         for (s32 i = 0; i < 3; i++) {
             u8* obj = *(u8**)(arg0 + 0x1C0 + i * 4);
             ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x30)))(obj, 2);
-            fn_801A8654(obj, 0);
+            UIParticleEffect_SetVisible(obj, 0);
         }
     }
     f32 t = *(f32*)(arg0 + 0xC0);
@@ -94,13 +94,13 @@ void FieldRepair_UpdateIndicators(u8* arg0, f32 farg0) {
         for (s32 i = 0; i < 5; i++) {
             u8* obj = *(u8**)(arg0 + 0x1CC + i * 4);
             ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A);
-            fn_801A8654(obj, 1);
+            UIParticleEffect_SetVisible(obj, 1);
         }
     } else {
         for (s32 i = 0; i < 5; i++) {
             u8* obj = *(u8**)(arg0 + 0x1CC + i * 4);
             ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x30)))(obj, 0x1A);
-            fn_801A8654(obj, 0);
+            UIParticleEffect_SetVisible(obj, 0);
         }
     }
 }
@@ -152,7 +152,7 @@ void ScrubChallenge_AdvanceImage(u8* p) {
     ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A);
 
     u8* o154 = *(u8**)(p + 0x154);
-    fn_801A8E80(o154, 0);
+    UIParticleEffect_Restart(o154, 0);
     o154 = *(u8**)(p + 0x154);
     ((FnObjS32)(*(void**)(*(u8**)(o154 + 0x138) + 0x30)))(o154, 2);
 

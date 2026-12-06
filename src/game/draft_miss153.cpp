@@ -41,9 +41,9 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg);         
 s32 fn_801AB56C(void* h, f32 t);                                            // 0x801AB56C
 s32 fn_801AB7D4(void* h);                                                   // 0x801AB7D4
 f32 fn_801AB7F0(void* h);                                                   // 0x801AB7F0
-s32 fn_801AB7F8(u8* a3, f32 f1);                                            // 0x801AB7F8
+s32 UIAnimPlayer_SetTime(u8* a3, f32 f1);                                            // 0x801AB7F8
 void* UIAnimPlayer_Alloc(void* anim);                                              // 0x801ABAF4
-void fn_801ABCEC(void* h, void* owner);                                     // 0x801ABCEC
+void UIAnimPlayer_Start(void* h, void* owner);                                     // 0x801ABCEC
 void fn_801D65B4(void);                                                     // 0x801D65B4
 void fn_801D65C0(void);                                                     // 0x801D65C0
 char* fn_801D8ADC(char* s);                                                 // 0x801D8ADC
@@ -553,12 +553,12 @@ s32 UIElement_AllocAnimPlayer(u8* obj, void* desc, s8 prio, f32 speed) {
         fn_8018D370(lbl_80382AF0);
         return -2;
     }
-    fn_801ABCEC(h, obj);
+    UIAnimPlayer_Start(h, obj);
     *(u8**)(obj + 0x10) = h;
     *(s8*)(h + 0x30) = prio;
     s32 r = fn_801AB7D4(*(u8**)(obj + 0x10));
     if (r == 0) {
-        fn_801AB7F8(*(u8**)(obj + 0x10), speed * fn_801AB7F0(*(u8**)(obj + 0x10)));
+        UIAnimPlayer_SetTime(*(u8**)(obj + 0x10), speed * fn_801AB7F0(*(u8**)(obj + 0x10)));
         fn_801AB56C(*(u8**)(obj + 0x10), 0.0f);
     }
     return r;

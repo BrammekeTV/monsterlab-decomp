@@ -18,8 +18,8 @@ u8*         UISlideshow_Create(void);                                           
 u8*         UIModel_Create(void);                                                  // 0x801A2588
 u8*         UIEntity_Create(void);                                                  // 0x801A2DDC
 u8*         UIParticleEffect_Create(void);                                                  // 0x801A84F8
-void        fn_801A904C(u8* p);                                                 // 0x801A904C
-s32         fn_801A9174(u8* p, f32* pos, f32* out);                             // 0x801A9174
+void        UIParticleEffect_FindActive(u8* p);                                                 // 0x801A904C
+s32         UIParticleEffect_Unproject(u8* p, f32* pos, f32* out);                             // 0x801A9174
 s32         fn_801B5A60(u8* p);                                                 // 0x801B5A60
 void*       fn_801B7198(void* anim, s32 a);                                     // 0x801B7198
 void        fn_801B75AC(void* p);                                               // 0x801B75AC
@@ -120,14 +120,14 @@ u8* UIGraphic_Create(s32 type) {
 
 // 0x801A8654
 // Shows/hides the graphic: on first show spawns the effect item, then toggles the visible flag on every part.
-void fn_801A8654(u8* p, s32 on) {
+void UIParticleEffect_SetVisible(u8* p, s32 on) {
     f32 pos[3];
     f32 out[3];
     f32 args[4];
 
     *(u8*)(p + 0x188) = (u8)on;
     if (on != 0 && *(s32*)(p + 0x178) == 0) {
-        fn_801A9174(p, pos, out);
+        UIParticleEffect_Unproject(p, pos, out);
         args[0] = pos[0];
         args[1] = pos[1];
         args[2] = pos[2];
@@ -183,8 +183,8 @@ void fn_801A8654(u8* p, s32 on) {
 
 // 0x801A8AFC
 // Releases the graphic's effect item: clears the owner back-pointer on each part and frees the item.
-s32 fn_801A8AFC(u8* p) {
-    fn_801A904C(p);
+s32 UIParticleEffect_Release(u8* p) {
+    UIParticleEffect_FindActive(p);
     if (*(u8**)(p + 0x178) != NULL) {
         s32 off = 0;
         for (s32 i = 0; i < *(s32*)(*(u8**)(p + 0x178) + 0xc); i++) {

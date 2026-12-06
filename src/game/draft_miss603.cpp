@@ -45,7 +45,7 @@ s32 fn_80323644(void* tbl, void* a, void* b);                // 0x80323644
 s32 fn_80323908(void);                                       // 0x80323908
 f32 fn_8033F1FC(f32 y, f32 x);                               // 0x8033F1FC (MSL atan2)
 f64 fn_8033F1F8(f64 x);                                      // 0x8033F1F8 (MSL asin)
-void fn_801A9F5C(u8* obj, f32 t);                        // 0x801A9F5C
+void UIGridItem_StepToTarget(u8* obj, f32 t);                        // 0x801A9F5C
 
 extern void* lbl_805FB658;      // 0x805FB658 (global object pointer)
 extern u8 lbl_805FB1A1;         // 0x805FB1A1
@@ -461,9 +461,9 @@ s32 UIElement_RestoreDefaults(u8* arg0) {
 }
 
 // 0x801A9CE0
-// If flag bit 0 is set: optionally resets via fn_801A9F5C, computes the fade from UIElement_Update,
+// If flag bit 0 is set: optionally resets via UIGridItem_StepToTarget, computes the fade from UIElement_Update,
 // applies bits 0x10 / 0x20 to the child list at +0x120, and returns 0.
-s32 fn_801A9CE0(u8* arg0, f32 farg0, f32 farg1) {
+s32 UIGridItem_Update(u8* arg0, f32 farg0, f32 farg1) {
     s32 mask = 0;
     f32 t;
     u8* c;
@@ -472,7 +472,7 @@ s32 fn_801A9CE0(u8* arg0, f32 farg0, f32 farg1) {
         return 0;
     }
     if (farg1 >= lbl_805FFA74) {
-        fn_801A9F5C(arg0, farg1);
+        UIGridItem_StepToTarget(arg0, farg1);
     }
     UIElement_Update(arg0, farg0);
     t = 0.0f; // original passes f1 left over from UIElement_Update (not a defined value)

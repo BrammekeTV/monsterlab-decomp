@@ -16,8 +16,8 @@ void    fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (
 void    fn_8018D4CC(void* p);                                    // 0x8018D4CC (free)
 s32     fn_801954E4(void* p);                                    // 0x801954E4 (frees child at +0x10, then obj)
 void*   UIAssetMgr_GetModel(void* obj, char* name, u32 arg);                                   // 0x8019B008
-u32     fn_801A65A0(void* obj);                                  // 0x801A65A0
-u32     fn_801A665C(void* obj);                                  // 0x801A665C
+u32     UIGrid_CountValidCols(void* obj);                                  // 0x801A65A0
+u32     UIGrid_CountValidRows(void* obj);                                  // 0x801A665C
 }
 
 extern "C++" void* gScreenSets;                       // 0x805FB654
@@ -232,7 +232,7 @@ void UISetProgress(void* obj, f32 t) {
 
 // 0x801A46D8
 // Deleting-destructor tail: frees obj when del > 0. Returns obj.
-void* fn_801A46D8(void* obj, s32 del) {
+void* UISliderFill_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -241,7 +241,7 @@ void* fn_801A46D8(void* obj, s32 del) {
 
 // 0x801A4718
 // Deleting-destructor tail: frees obj when del > 0. Returns obj.
-void* fn_801A4718(void* obj, s32 del) {
+void* UISliderEased_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -250,7 +250,7 @@ void* fn_801A4718(void* obj, s32 del) {
 
 // 0x801A4758
 // Deleting-destructor tail: frees obj when del > 0. Returns obj.
-void* fn_801A4758(void* obj, s32 del) {
+void* UISliderPlain_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -258,10 +258,10 @@ void* fn_801A4758(void* obj, s32 del) {
 }
 
 // 0x801A6518
-// Returns the sign bit of (fn_801A65A0(obj) - word at +0x148), computed with the original's
+// Returns the sign bit of (UIGrid_CountValidCols(obj) - word at +0x148), computed with the original's
 // xor/shift sequence (a signed-compare idiom). Returns 0 or 1.
-BOOL fn_801A6518(void* obj) {
-    u32 a = fn_801A65A0(obj);
+BOOL UIGrid_IsHScrollingImpl(void* obj) {
+    u32 a = UIGrid_CountValidCols(obj);
     u32 x = a ^ *(u32*)((u8*)obj + 0x148);
     s32 r4 = (s32)x >> 1;
     s32 r0 = r4 - (s32)(x & a);
@@ -269,9 +269,9 @@ BOOL fn_801A6518(void* obj) {
 }
 
 // 0x801A655C
-// Same as fn_801A6518 with fn_801A665C and the word at +0x144.
-BOOL fn_801A655C(void* obj) {
-    u32 a = fn_801A665C(obj);
+// Same as UIGrid_IsHScrollingImpl with UIGrid_CountValidRows and the word at +0x144.
+BOOL UIGrid_IsVScrollingImpl(void* obj) {
+    u32 a = UIGrid_CountValidRows(obj);
     u32 x = a ^ *(u32*)((u8*)obj + 0x144);
     s32 r4 = (s32)x >> 1;
     s32 r0 = r4 - (s32)(x & a);

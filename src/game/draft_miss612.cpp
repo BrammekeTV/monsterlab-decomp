@@ -109,8 +109,8 @@ void  fn_800C176C(f32* out, u8* obj);                                         //
 u8*   fn_800E4D7C(u32 a0);                                                    // 0x800E4D7C
 void  fn_8014474C(u8* src, f32* out);                                         // 0x8014474C
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                           // 0x80145F9C
-s32 fn_801A403C(u8* w, f32 t);                                              // 0x801A403C
-s32 fn_801A4050(u8* w, f32 t);                                              // 0x801A4050
+s32 UISlider_SetMinValueImpl(u8* w, f32 t);                                              // 0x801A403C
+s32 UISlider_SetMaxValueImpl(u8* w, f32 t);                                              // 0x801A4050
 u8*   fn_801B3308(void);                                                      // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                            // 0x801B3378
 void* fn_801D40E0(s32 n);                                                     // 0x801D40E0
@@ -120,8 +120,8 @@ s32 fn_800B66F0(u8* p, s32 mode);                                           // 0
 
 // Sets the three progress-bar fields of a UI widget to their start values.
 static void SetupProgressWidget(void* w) {
-    fn_801A403C((u8*)w, lbl_805FE108);
-    fn_801A4050((u8*)w, lbl_805FE118);
+    UISlider_SetMinValueImpl((u8*)w, lbl_805FE108);
+    UISlider_SetMaxValueImpl((u8*)w, lbl_805FE118);
     UISetProgress(w, lbl_805FE108);
 }
 

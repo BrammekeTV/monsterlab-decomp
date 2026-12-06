@@ -11,8 +11,8 @@ void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug 
 void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 s32 fn_801AB748(u8* p, f32 v);                          // 0x801AB748
-f32         fn_801AB804(void* h);                          // 0x801AB804 (current anim time)
-s32         fn_801AB80C(u8* a3, f32 rate);                         // 0x801AB80C
+f32         UIAnimPlayer_GetTime(void* h);                          // 0x801AB804 (current anim time)
+s32         UIAnimPlayer_SetRate(u8* a3, f32 rate);                         // 0x801AB80C
 s32 UIElement_SetHitTestFlag(void* el, u32 flag);               // 0x8019CC7C
 s32         UIElement_HitTestCursor(void* el);                         // 0x8019CD14
 void        UIText_UpdateMatrix(void* el);                         // 0x8019DC58
@@ -86,8 +86,8 @@ void UIElement_SetUIAnimPlaybackRate(u32 a0, f32 a1) {
             fn_8018D2B8(lbl_80381868 + 0x340, FormatHashString(a0));
             return;
         }
-        fn_801AB80C((u8*)*(void**)(el + 0x10), a1);
-        f32 t = fn_801AB804(*(void**)(el + 0x10));
+        UIAnimPlayer_SetRate((u8*)*(void**)(el + 0x10), a1);
+        f32 t = UIAnimPlayer_GetTime(*(void**)(el + 0x10));
         fn_801AB748(*(u8**)(el + 0x10), t);  // f1 = current time returned by 801AB804 (no fmr back to a1)
     }
 }
@@ -102,7 +102,7 @@ f32 UIElement_GetUIAnimCurrentTime(u32 a0) {
         fn_8018D2B8(lbl_80381868 + 0x340, FormatHashString(a0));
         return lbl_805FF8A0;
     }
-    return fn_801AB804(h);
+    return UIAnimPlayer_GetTime(h);
 }
 
 // 0x80190A60

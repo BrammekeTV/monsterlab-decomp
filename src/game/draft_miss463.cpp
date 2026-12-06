@@ -267,7 +267,7 @@ void* UIRfFont_Delete(u8* arg0, s32 arg1) {
 // 0x801A5124
 // Forwards arg1 to the sub-object call (slot 0x20 of the table at +0x138) of every entry of the
 // list at +0x1BC (count = +0x13C * +0x140), then of the object at +0x1B4 when its flag 2 is set.
-s32 fn_801A5124(u8* arg0, s32 arg1) {
+s32 UIGrid_CollectChildren(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
     s32 i;
 

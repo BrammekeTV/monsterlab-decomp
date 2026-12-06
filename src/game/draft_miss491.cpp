@@ -16,7 +16,7 @@ u8*   fn_801F81E0(u8* p, s32 del);                              // 0x801F81E0
 u8*   fn_801F9598(u8* p, s32 del);                              // 0x801F9598
 u8*   fn_801FA048(u8* p, s32 del);                              // 0x801FA048
 u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8
-void  fn_801ABC50(void* h);                                     // 0x801ABC50
+void  UIAnimPlayer_Free(void* h);                                     // 0x801ABC50
 void  fn_800C7620(u8* p);                                       // 0x800C7620
 u8*   fn_800C6CA4(u8* p, s32 del);                              // 0x800C6CA4
 u8*   fn_800C82C0(u8* p, s32 del);                              // 0x800C82C0
@@ -75,11 +75,11 @@ u8* fn_8010FD2C(u8* p, s32 del) {
 }
 
 // 0x8019B684
-// Releases the handle at +0x10 through fn_801ABC50 and clears it. Returns 0.
+// Releases the handle at +0x10 through UIAnimPlayer_Free and clears it. Returns 0.
 s32 UIElement_ReleaseAnimPlayer(u8* p) {
     void* h = *(void**)(p + 0x10);
     if (h != NULL) {
-        fn_801ABC50(h);
+        UIAnimPlayer_Free(h);
         *(void**)(p + 0x10) = NULL;
     }
     return 0;

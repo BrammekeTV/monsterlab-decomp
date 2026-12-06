@@ -30,7 +30,7 @@ f32    UIImage_GetScaledWidth(u8* a3);                                  // 0x801
 f32    UIImage_GetHeight(u8* a3);                                  // 0x801A0E08 (leaf)
 s32 UIImage_SetRect(u8* obj, f32* box);                     // 0x801A0E10
 s32    UIImage_GetRect(void* obj, f32* out);                     // 0x801A11C4
-s32    fn_801A413C(u8* arg0);                                // 0x801A413C
+s32    UISlider_LayoutGraphics(u8* arg0);                                // 0x801A413C
 u8*    fn_801B70F8(u8* a3, s32 a4);                          // 0x801B70F8
 void*  fn_801B7198(void* anim, s32 a);                       // 0x801B7198
 void   fn_801B72A0(void* anim, void* child);                 // 0x801B72A0
@@ -196,7 +196,7 @@ s32 UISlider_CreateGraphic(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
         return -1;
     }
     fn_80195564(*(u8**)(arg0 + 0x15C), &sp8);
-    fn_801A413C(arg0);
+    UISlider_LayoutGraphics(arg0);
     (*(VFnI*)(*(u8**)(sp8 + 0x138) + 0x2C))(sp8, 0x28);
     return 0;
 }
@@ -230,7 +230,7 @@ s32 UISlider_UnloadGraphic(u8* arg0, s32 arg1) {
 // Recomputes the progress fraction at +0x140 from itself: value = lo + frac * (hi - lo) plus the
 // step at +0x154 (negated when flag is 0), clamped to [lo, hi] (+0x14C, +0x150), then mapped back
 // to 0..1. Logs when the range is empty.
-void fn_801A408C(u8* arg0, s32 arg1) {
+void UISlider_StepValue(u8* arg0, s32 arg1) {
     f32 lo = *(f32*)(arg0 + 0x14C);
     f32 hi = *(f32*)(arg0 + 0x150);
     f32 step = *(f32*)(arg0 + 0x154);
@@ -263,7 +263,7 @@ void fn_801A408C(u8* arg0, s32 arg1) {
 // offset (+0x68..0x6C) and mode (+0x70). Types 1/2 scale from the fill element at +0x160, type 3
 // and 4 also store a scale factor at +0x164, type 5 is unsupported (logged). Returns -1 on an
 // unknown type, else 0 (also 0 when there is no fill element).
-s32 fn_801A413C(u8* arg0) {
+s32 UISlider_LayoutGraphics(u8* arg0) {
     u8* fill = *(u8**)(arg0 + 0x160);
     if (fill == NULL) {
         return 0;
@@ -355,7 +355,7 @@ s32 fn_801A413C(u8* arg0) {
 // Per-frame slider update: eases the shown value at +0x144 toward the target at +0x140 (speed +0x158,
 // instant unless flag 0x80000), pushes it to the fill element at +0x160 (scale and rect), shows the
 // element (second-vtable slot 0x2C, 0x10) and runs the container update. Returns 0.
-s32 fn_801A4414(u8* arg0, f32 farg0) {
+s32 UISliderFill_Update(u8* arg0, f32 farg0) {
     f32 cur = *(f32*)(arg0 + 0x144);
     f32 tgt = *(f32*)(arg0 + 0x140);
     if (cur == tgt) {

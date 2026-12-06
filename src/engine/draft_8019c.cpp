@@ -17,7 +17,7 @@ void        UIText_SetFloat(void* el, s32 a, f32 v);           // 0x8019F340
 s32 UIText_SetWrapWidth(u8* arg0, s32 arg1);                  // 0x8019F3B4
 s32         UIEntity_SwapEntity(void* obj, void* data);            // 0x801A3010
 s32         UIEntity_SetBone(void* el, u32 bone);               // 0x801A30C0
-void        fn_801A8654(u8* obj, s32 a1);                  // 0x801A8654
+void        UIParticleEffect_SetVisible(u8* obj, s32 a1);                  // 0x801A8654
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 extern const char lbl_80381868[];          // 0x80381868 (string block)
@@ -178,7 +178,7 @@ void UIParticleEffect_SetActive(u32 a0, u32 /*0x06*/ a1) {
         fn_8018D370(lbl_80381868 + 0x460, FormatHashString(a0));
         return;
     }
-    fn_801A8654(el, (s32)a1 > 0);
+    UIParticleEffect_SetVisible(el, (s32)a1 > 0);
 }
 
 }  // extern "C"

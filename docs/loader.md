@@ -962,7 +962,7 @@ converted:
 | model (kind 2, sub-kind 2; vtable `lbl_80382F1C`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `UIModel_Update`, `UIModel_Draw` |
 | | `+0x148` width and height | `UIImage_GetWidth`, `UIImage_GetScaledWidth` |
 | | `+0x180` texture coordinates of the four corners | `UIImage_SetVertexColours` |
-| animation (value of a node of the table at `+0x20`) | `+0x04` five tracks (position, scale, colour, rotation, pivot), `+0x18` its events, `+0x1C` flags, `+0x20` length, `+0x24` start position, `+0x28` speed, `+0x2C` a word | `fn_801ABAF4`, `fn_801AB4C4`, `fn_801AB820` |
+| animation (value of a node of the table at `+0x20`) | `+0x04` five tracks (position, scale, colour, rotation, pivot), `+0x18` its events, `+0x1C` flags, `+0x20` length, `+0x24` start position, `+0x28` speed, `+0x2C` a word | `fn_801ABAF4`, `UIAnimPlayer_CopyFrom`, `UIAnimPlayer_BindTracks` |
 | track | `+0x04` a list of keys, `+0x08`..`+0x14` the cursor | `fn_801AA79C` |
 | events | `+0x04` a list of entries, `+0x08`..`+0x10` three words | `fn_801AAEE4` |
 | key (0x30 bytes, in place in its list) | `+0x00` time, `+0x10` four floats, `+0x20` the curve to the next key | `fn_801AA728`, `fn_801AA760`, `fn_801AA218` |

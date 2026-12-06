@@ -45,7 +45,7 @@ extern "C" s32 fn_801A8AF4(void) {
 
 // 0x801AB80C
 // Stores f1 at +0x28; returns 0.
-extern "C" s32 fn_801AB80C(u8* a3, f32 f1) {
+extern "C" s32 UIAnimPlayer_SetRate(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x28) = f1;
     return 0;
 }
