@@ -37,7 +37,7 @@ s32   fn_801ED538(u8* a3);                                      // 0x801ED538
 u8*   fn_801ED6E4(u32 a0);                                      // 0x801ED6E4
 void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
 u32   fn_801B94F8(void* obj, u32 flags);                        // 0x801B94F8
-u8*   fn_8022E2F0(u8* save);                                    // 0x8022E2F0
+u8*   SaveFindCountedJournalEntry(u8* save);                                    // 0x8022E2F0
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
 void  fn_801E839C(u8* p);                                       // 0x801E839C
 void  ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
@@ -196,7 +196,7 @@ void DisablePlayerInput(u32 a0) {
 void QuestCounterUpdateNumber(void) {
     char buf[0x88];
     u8* save = *(u8**)lbl_805FBBE0;
-    u8* rec = fn_8022E2F0(save);
+    u8* rec = SaveFindCountedJournalEntry(save);
     if (rec) {
         SysSprintf(buf, lbl_805F8D90, *(s32*)(rec + 0xc), *(s32*)(rec + 0x10));
     } else {

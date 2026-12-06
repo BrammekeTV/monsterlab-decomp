@@ -143,7 +143,7 @@ extern "C" void fn_80220178(u8* a3) {
 
 // 0x8022299C
 // Stores a4 at +0x6A8 and a5 at +0x6AC.
-extern "C" void fn_8022299C(u8* a3, s32 a4, s32 a5) {
+extern "C" void SaveRestoreActiveQuest(u8* a3, s32 a4, s32 a5) {
     *(s32*)(a3 + 0x6A8) = a4;
     *(s32*)(a3 + 0x6AC) = a5;
 }

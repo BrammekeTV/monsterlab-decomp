@@ -566,7 +566,7 @@ extern "C" {
 // db+0x6C18) carries that id is given. With no match, a random material (of 45) whose
 // threshold (s16 at +8 of 0x10-byte rows at db+0x4F00) is within the save's value at +0x118 is
 // drawn instead. Amount is uniform in the spec's s16 range at +0xE..+0x10.
-void fn_8022667C(u8* s, const u8* spec, void** parts) {
+void SaveRollRewardKind0(u8* s, const u8* spec, void** parts) {
     s32 id = -1, mat = -1;
     if (parts != NULL) {
         s32 start = RandomUpTo(4);
@@ -602,7 +602,7 @@ void fn_8022667C(u8* s, const u8* spec, void** parts) {
 // 0x18-byte table at db+0x5328 whose level (low byte of +0x10) equals the level and whose
 // threshold (s16 at +0x10) is below gSaveSystem+0x118 are candidates; if none, the level drops
 // by one and it retries. A candidate of the rolled category (next category if none) is picked.
-void fn_802268BC(u8* s, const u8* spec) {
+void SaveRollRewardKind1(u8* s, const u8* spec) {
     s32 a = *(const s16*)(spec + 0x16), b = *(const s16*)(spec + 0x1A), c = *(const s16*)(spec + 0x18);
     s32 r = RandomUpTo(a + b + c - 1);
     s32 cat = (r < a) ? 1 : (r < a + b ? 2 : 0);

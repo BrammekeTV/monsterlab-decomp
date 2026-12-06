@@ -551,7 +551,7 @@ static inline void PostNotice(u8* p, s32 type, s32 id) {
 // type 4, bonus added to the capped total at lbl_805FBBE0+0x12C) each of the two milestone entries
 // whose threshold the total now reaches; then raises the level (+0x128, max 0x31) through the
 // level table while its thresholds are below the new total, posting a type-1 notice.
-void fn_80229030(u8* p, s32 amount) {
+void SaveCountFullFieldRepairs(u8* p, s32 amount) {
     s32 total = *(s32*)(p + 0x9D8) + amount;
     *(s32*)(p + 0x9D8) = total;
     s32 ids[2] = {lbl_80600628, lbl_8060062C};

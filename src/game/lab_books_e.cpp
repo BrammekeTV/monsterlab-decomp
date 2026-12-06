@@ -113,7 +113,7 @@ s32 Badges_IsTextureAsyncLoaded(void) {
 // Selects entry idx (reset to 0 when past the count at +0x34), loads its value from the save
 // block table (lbl_805FBBE0 + 0xA30 + idx*4) into +0x20, sets +0x4 to idx + 1 and, when the
 // lightning tower is on the operating table, moves the monster inventory to that entry.
-void fn_80117320(u8* p, s32 idx) {
+void CreaturesBook_Select(u8* p, s32 idx) {
     *(s32*)(p + 0x2c) = idx;
     if (idx >= *(s32*)(p + 0x34)) *(s32*)(p + 0x2c) = 0;
     s32 cur = *(s32*)(p + 0x2c);
@@ -127,7 +127,7 @@ void fn_80117320(u8* p, s32 idx) {
 
 // 0x80117ECC
 // Deleting destructor: destroys the sub-object at +0x14AC, then frees p when del > 0.
-u8* fn_80117ECC(u8* p, s32 del) {
+u8* IngredientsBook_Delete(u8* p, s32 del) {
     if (p != 0) {
         fn_80116D00(p + 0x14ac, -1);
         fn_80116C04(p, 0);

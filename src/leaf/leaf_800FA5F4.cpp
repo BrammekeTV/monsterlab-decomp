@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FBBE0;
-extern "C" void fn_8022E658(u8*);
+extern "C" void SaveDoMerchantTrade(u8*);
 
 // 0x800FA5F4
 void DoTradeWithMerchant(void) {
     u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    fn_8022E658(t0);
+    SaveDoMerchantTrade(t0);
 }

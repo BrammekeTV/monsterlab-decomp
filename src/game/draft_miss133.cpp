@@ -1,5 +1,5 @@
 // Decompiled from drafts: fn_800A39A4, fn_800A71F0, fn_800A79A0, fn_800B2384, fn_800B82E0,
-// fn_800B9AA0, fn_800C8468, fn_800CE480, fn_801088F0, fn_80117AE4, fn_801186FC, fn_801191C8.
+// fn_800B9AA0, fn_800C8468, fn_800CE480, fn_801088F0, IngredientsBook_Init, fn_801186FC, fn_801191C8.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -671,7 +671,7 @@ s32 fn_801088F0(u8* addrp, s32 idx, s32* out) {
 // Constructor: base init, vtable lbl_8036D0C8, clears the header, resets the 96 records of 0x20 bytes
 // at +0x58 (fields: 0, -1, 0 x5), inits the sub-object at +0x14AC, and zeroes four 117-word tables
 // at +0xD5C, +0xF30, +0x1104, +0x12D8.
-u8* fn_80117AE4(u8* arg0) {
+u8* IngredientsBook_Init(u8* arg0) {
     u8* r;
     s32 i;
     fn_80116BE8(arg0);

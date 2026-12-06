@@ -48,25 +48,25 @@ void fn_80227C20(u8* s, s32 idx, s32 amount);                   // 0x80227C20
 void fn_802280D0(u8* s, s32 amount);                            // 0x802280D0
 s32  fn_802280B0(u8* s, s32 idx);                               // 0x802280B0
 s32  fn_802285FC(u8* s);                                        // 0x802285FC
-void fn_80228AFC(u8* s, s32 a1);                                // 0x80228AFC
+void SaveCountFieldRepairs(u8* s, s32 a1);                                // 0x80228AFC
 s32  fn_80229028(u8* s);                                        // 0x80229028
-void fn_80229030(u8* s, s32 n);                                 // 0x80229030
+void SaveCountFullFieldRepairs(u8* s, s32 n);                                 // 0x80229030
 s32  fn_80229544(u8* s);                                        // 0x80229544
 s32  fn_802239C8(u8* s);                                        // 0x802239C8
 s32  fn_80222994(u8* s);                                        // 0x80222994
-void fn_8022299C(u8* s, s32 a, s32 b);                          // 0x8022299C
-u8*  fn_80222704(u8* s, s32 a, s32 b);                          // 0x80222704
-void fn_80222744(u8* s, s32 a, s32 b, const u8* rec);           // 0x80222744
+void SaveRestoreActiveQuest(u8* s, s32 a, s32 b);                          // 0x8022299C
+u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);                          // 0x80222704
+void SaveSetJournalMessage(u8* s, s32 a, s32 b, const u8* rec);           // 0x80222744
 s32  fn_80226C2C(u8* s);                                        // 0x80226C2C
 s32  fn_80226C24(u8* s);                                        // 0x80226C24
-u64  fn_80225664(u8* s);                                        // 0x80225664
+u64  SaveGetPlayTime(u8* s);                                        // 0x80225664
 s32  fn_8022A904(u8* s);                                        // 0x8022A904
 s32  fn_8022AE68(u8* s);                                        // 0x8022AE68
 s32  fn_8022B384(u8* s);                                        // 0x8022B384
 s32  fn_8022B8A0(u8* s);                                        // 0x8022B8A0
 s32  fn_8022BDD4(u8* s);                                        // 0x8022BDD4
 s32  fn_8022C7E8(u8* s);                                        // 0x8022C7E8
-void fn_8022C7F0(u8* s, s32 n);                                 // 0x8022C7F0
+void SaveCountMerchantTrades(u8* s, s32 n);                                 // 0x8022C7F0
 s32  fn_8022CD2C(u8* s);                                        // 0x8022CD2C
 u32  fn_8022CD34(u8* s, s32 idx);                               // 0x8022CD34
 void fn_8022CD54(u8* s, s32 idx, u32 value);                    // 0x8022CD54
@@ -109,7 +109,7 @@ void fn_8022C2BC(u8* s, s32 amount) {
 // 0x8022E658
 // Consume the item picked at +0x73C (give back the one at +0x740), bump the counter at +0x9FC
 // and unlock any of the four badges (0x83-0x86) it now reaches.
-void fn_8022E658(u8* s) {
+void SaveDoMerchantTrade(u8* s) {
     static const s32 tuning[4] = { 0x8C, 0x8D, 0x8E, 0x8F };
     static const s32 ids[4]    = { 0x83, 0x84, 0x85, 0x86 };
     if (*(s32*)(s + 0x740) == -1) return;
@@ -126,7 +126,7 @@ void fn_8022E658(u8* s) {
 // 0x8022EDD8
 // Rebuild the live save from a flat snapshot record: header ints, part-seen bytes, records,
 // quest state, counters, then the part inventory, the monsters, and the ingredient counts.
-void fn_8022EDD8(u8* snap) {
+void SaveRestoreFromSnapshot(u8* snap) {
     u8* g = lbl_805FBBE0;
     SaveEndQuest(g, TRUE);
     SaveReset(g);
@@ -172,20 +172,20 @@ void fn_8022EDD8(u8* snap) {
     SaveSetNextQuestLocation(lbl_805FBBE0, *(u32*)(snap + 0xF0));
     SaveSetQuestDescription(lbl_805FBBE0, *(u32*)(snap + 0xF4));
     for (s32 i = 0; i < 4; i++) {
-        for (s32 j = 0; j < 3; j++) fn_80222744(lbl_805FBBE0, i, j, snap + 0x178 + i * 0x3C + j * 0x14);
+        for (s32 j = 0; j < 3; j++) SaveSetJournalMessage(lbl_805FBBE0, i, j, snap + 0x178 + i * 0x3C + j * 0x14);
     }
     SaveSetQuestRewards(lbl_805FBBE0, snap + 0xF8);
     fn_8022E3D8(lbl_805FBBE0, snap + 0x268);
     fn_8022D94C(lbl_805FBBE0, snap[0x3BA]);
-    fn_80228AFC(lbl_805FBBE0, snap[0x3BB]);
-    fn_80229030(lbl_805FBBE0, snap[0x3BC]);
+    SaveCountFieldRepairs(lbl_805FBBE0, snap[0x3BB]);
+    SaveCountFullFieldRepairs(lbl_805FBBE0, snap[0x3BC]);
     SaveCountLimbsLost(lbl_805FBBE0, snap[0x3BD]);
     SaveCountLimbsBroken(lbl_805FBBE0, snap[0x3BE]);
     SaveCountBlocks(lbl_805FBBE0, snap[0x3BF]);
     SaveCountDodges(lbl_805FBBE0, snap[0x3C0]);
     SaveCountBattleResult(lbl_805FBBE0, snap[0x3C1]);
     fn_8022C2BC(lbl_805FBBE0, snap[0x3C2]);
-    fn_8022C7F0(lbl_805FBBE0, snap[0x3C3]);
+    SaveCountMerchantTrades(lbl_805FBBE0, snap[0x3C3]);
     fn_802280D0(lbl_805FBBE0, snap[0x3C4]);
 
     // Lab part/monster section of the snapshot starts at +0x400.
@@ -241,12 +241,12 @@ void fn_8022EDD8(u8* snap) {
         else          LabAddMaterial(lbl_805FBBE0 + 0xA30, i - 0x2D, 1, b[0x51C + i], FALSE);
     }
     *(s32*)(lbl_805FBBE0 + 0x10F0) = *(s32*)(b + 0x18);
-    fn_8022299C(lbl_805FBBE0, *(s32*)(snap + 0x80), *(s32*)(snap + 0x88));
+    SaveRestoreActiveQuest(lbl_805FBBE0, *(s32*)(snap + 0x80), *(s32*)(snap + 0x88));
 }
 
 // 0x8022F50C
-// Capture the live save into a flat snapshot record (inverse of fn_8022EDD8).
-void fn_8022F50C(u8* snap) {
+// Capture the live save into a flat snapshot record (inverse of SaveRestoreFromSnapshot).
+void SaveCaptureSnapshot(u8* snap) {
     u8* g = lbl_805FBBE0;
     *(s32*)(snap + 0x20) = *(s32*)(g + 0x10);
     *(s32*)(snap + 0x24) = *(s32*)(g + 0x14);
@@ -287,7 +287,7 @@ void fn_8022F50C(u8* snap) {
     *(s32*)(snap + 0x74) = *(s32*)(lbl_805FBBE0 + 0x8F8);
     *(s32*)(snap + 0x78) = *(s32*)(lbl_805FBBE0 + 0x908);
     *(s32*)(snap + 0x7C) = *(s32*)(lbl_805FBBE0 + 0x90C);
-    u64 v50 = fn_80225664(lbl_805FBBE0);   // r3:r4 = high:low, stored high word first (fn_8022EDD8 reads them back that way)
+    u64 v50 = SaveGetPlayTime(lbl_805FBBE0);   // r3:r4 = high:low, stored high word first (SaveRestoreFromSnapshot reads them back that way)
     *(u32*)(snap + 0x50) = (u32)(v50 >> 32);
     *(u32*)(snap + 0x54) = (u32)v50;
     *(s32*)(snap + 0x88) = fn_80222994(lbl_805FBBE0);
@@ -306,7 +306,7 @@ void fn_8022F50C(u8* snap) {
     *(s32*)(snap + 0xF4) = fn_80226C24(lbl_805FBBE0);
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 3; j++) {
-            memcpy(snap + 0x178 + i * 0x3C + j * 0x14, fn_80222704(lbl_805FBBE0, i, j), 0x14);
+            memcpy(snap + 0x178 + i * 0x3C + j * 0x14, SaveGetJournalMessage(lbl_805FBBE0, i, j), 0x14);
         }
     }
     SaveCopyQuestRewards(lbl_805FBBE0, snap + 0xF8);
@@ -362,7 +362,7 @@ void fn_8022F50C(u8* snap) {
 
 // 0x80225664
 // The 64-bit value at save +0x900 (high word) / +0x904 (low word).
-u64 fn_80225664(u8* s) {
+u64 SaveGetPlayTime(u8* s) {
     return ((u64)*(u32*)(s + 0x900) << 32) | *(u32*)(s + 0x904);
 }
 

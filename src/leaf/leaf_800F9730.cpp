@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FBBE0;
-extern "C" void fn_8022E354(u8*, s32);
+extern "C" void SaveCompleteJournalEntryStep(u8*, s32);
 
 // 0x800F9730
 void CompleteJournalEntryStep(u32 a3) {
     u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    fn_8022E354(t0, (s32)((u32)(uintptr_t)(a3)));
+    SaveCompleteJournalEntryStep(t0, (s32)((u32)(uintptr_t)(a3)));
 }

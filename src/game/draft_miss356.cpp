@@ -536,7 +536,7 @@ s32 AiSelection_PickTargetSlot(u8* obj, s32 mode) {
 // record table at +0x10A8 into the save's money (capped at 99999999) and advances the save's
 // level (+0x128) through the table at +0x63C8 while the money exceeds each entry's threshold,
 // posting a type-1 notice if it rose.
-void fn_8022C7F0(u8* obj, s32 delta) {
+void SaveCountMerchantTrades(u8* obj, s32 delta) {
     s32 idsA[4];
     s32 idsB[4];
     s32 total = *(s32*)(obj + 0x9FC) + delta;

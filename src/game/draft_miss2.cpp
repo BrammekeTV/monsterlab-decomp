@@ -606,7 +606,7 @@ void fn_80022F28(void) {
 // record at arg0: first element's x/y/z at +0/+4/+8 (y moved to the element's lower edge
 // y + h * (1 - anchor)), second element's at +0xC/+0x10/+0x14 (y at y - h * anchor), and the
 // vertical distance between the two y values at +0x28.
-void fn_80116D40(u8* arg0, u32 arg1, u32 arg2) {
+void SliderReadTopAndBottom(u8* arg0, u32 arg1, u32 arg2) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     u8* e1 = (u8*)ScreenSetFindElement(set, arg1);

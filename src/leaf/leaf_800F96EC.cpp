@@ -7,15 +7,15 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FBBE0;
-extern "C" void fn_8022E2A4(u8*, s32, s32, s32);
+extern "C" void SaveUpdateJournalEntryCount(u8*, s32, s32, s32);
 
 // 0x800F96EC
 void UpdateJournalEntryCount(u32 a3, s32 a4, u32 a5) {
     if (a5 == 0) {
         u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-        fn_8022E2A4(t0, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(0)));
+        SaveUpdateJournalEntryCount(t0, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(0)));
         return;
     }
     u8* t1 = *(u8**)((u8*)&lbl_805FBBE0);
-    fn_8022E2A4(t1, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(1)));
+    SaveUpdateJournalEntryCount(t1, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(1)));
 }

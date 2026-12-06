@@ -18,7 +18,7 @@ void* ScreenSetsCurrent(void* sets);                                 // 0x8018D1
 int   SysSprintf(char* buf, const char* fmt, ...);                   // 0x80142EFC
 void  UISetText(void* el, const char* text, s32 a);                  // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);                     // 0x80199AEC
-void  fn_80116D40(u8* p, u32 a, u32 b);                              // 0x80116D40
+void  SliderReadTopAndBottom(u8* p, u32 a, u32 b);                              // 0x80116D40
 void  fn_80116E54(u8* p, s32 a, s32 b);                              // 0x80116E54 (return value unused here)
 void  fn_80116EF0(u8* p, s32 a);                                     // 0x80116EF0
 void fn_8012F818(u8* p);                                     // 0x8012F818
@@ -426,7 +426,7 @@ void FriendListInit(void) {
         fn_8013F394(1);
         MatchupSetReady(FALSE);
         *(u32*)(lbl_803F103C + 0x18) = 0xC792EC44u;
-        fn_80116D40(lbl_803F103C, 0x0B0260DEu, 0x8891E387u);
+        SliderReadTopAndBottom(lbl_803F103C, 0x0B0260DEu, 0x8891E387u);
         fn_80116E54(lbl_803F103C, 4, 0x40);
         fn_80116EF0(lbl_803F103C, lbl_805FB35C);
         FriendListSort(lbl_805F9028);

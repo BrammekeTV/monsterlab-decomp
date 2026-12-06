@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FBBE0;
-extern "C" void fn_8022DE8C(u8*, s32, s32);
+extern "C" void SaveQueueNotice(u8*, s32, s32);
 
 // 0x800F49AC
 void ShowQuestCompleteEvent(u32 a3) {
     u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    fn_8022DE8C(t0, (s32)((u32)(3)), (s32)((u32)(uintptr_t)(a3)));
+    SaveQueueNotice(t0, (s32)((u32)(3)), (s32)((u32)(uintptr_t)(a3)));
 }

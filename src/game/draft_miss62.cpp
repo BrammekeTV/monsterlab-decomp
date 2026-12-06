@@ -94,12 +94,12 @@ u8* fn_800E4D7C(u32 a0);                   // 0x800E4D7C
 u8* ObjRefDtor(u8* ref, s32 flags);        // 0x800D50D0
 void* ScreenSetsCurrent(void* sets);       // 0x8018D1E4
 void* fn_80198E68(void* set, u32 hash);    // 0x80198E68
-u8* fn_8022E2F0(u8* save);                 // 0x8022E2F0
+u8* SaveFindCountedJournalEntry(u8* save);                 // 0x8022E2F0
 u8* fn_8011ED38(s32 a);                    // 0x8011ED38
 s32 fn_80109A0C(s32 id);                   // 0x80109A0C
 s32 TextIdFromHash(u32 hash);              // 0x80120D34: -1 if unknown
 s32 fn_80222994(u8* s);                    // 0x80222994
-u8* fn_80222704(u8* s, s32 a, s32 b);      // 0x80222704
+u8* SaveGetJournalMessage(u8* s, s32 a, s32 b);      // 0x80222704
 void UIImage_SetTexture(u32 hash, BOOL tex);            // 0x80191B68
 void UIEvent_SendToScreen(u32 event, u32 screen);
 void UIText_SetString(u32 hash, const char* text);       // 0x80190E48
@@ -204,14 +204,14 @@ void fn_800E6684(u8* arg0) {
     if (set == NULL) return;
     u8* el = (u8*)fn_80198E68(set, 0xC8E7B245u);
     if (el == NULL) return;
-    u8* sv = fn_8022E2F0(lbl_805FBBE0);
+    u8* sv = SaveFindCountedJournalEntry(lbl_805FBBE0);
     if (arg0[0x1C] != 0 && *(s32*)(arg0 + 0x8) != 0) {
         UIImage_SetTexture(0xC796E203u, *(s32*)(arg0 + 0x8));
         UIEvent_SendToScreen(0x61E5B532u, 0xDB1E4D0Cu);   // "exploration_screen"
         arg0[0x1C] = 0;
         (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 2);
         char buf[0x80];
-        u8* sv2 = fn_8022E2F0(lbl_805FBBE0);
+        u8* sv2 = SaveFindCountedJournalEntry(lbl_805FBBE0);
         if (sv2 != NULL) {
             SysSprintf(buf, "%d/%d", *(s32*)(sv2 + 0xC), *(s32*)(sv2 + 0x10));
         } else {
@@ -324,15 +324,15 @@ const char* fn_8011EDE0(u8* arg0) {
 }
 
 // 0x8011F1E0
-// Text of the entry found by fn_80222704: counted from the front (+1) when the flag byte at
+// Text of the entry found by SaveGetJournalMessage: counted from the front (+1) when the flag byte at
 // +0x2B is set, otherwise counted from the back of the +0x2C entries. NULL when out of range.
 const char* fn_8011F1E0(u8* arg0, s32 arg1) {
     u8* e = NULL;
     if (arg0[0x2B] != 0) {
-        e = fn_80222704(lbl_805FBBE0, arg1 + 1, 0);
+        e = SaveGetJournalMessage(lbl_805FBBE0, arg1 + 1, 0);
     } else {
         s32 n = *(s32*)(arg0 + 0x2C);
-        if (arg1 < n) e = fn_80222704(lbl_805FBBE0, 0, n - arg1 - 1);
+        if (arg1 < n) e = SaveGetJournalMessage(lbl_805FBBE0, 0, n - arg1 - 1);
     }
     if (e == NULL) return NULL;
     return TextLookup(TextIdFromHash(*(u32*)e));

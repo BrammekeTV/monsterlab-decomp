@@ -8,8 +8,8 @@ void     fn_8010FD14(u8* a3);                       // 0x8010FD14 (base construc
 void     fn_80116F08(u8* self);                         // 0x80116F08
 void     fn_80116EF0(u8* p, s32 a);                 // 0x80116EF0
 void*    fn_801D40E0(s32 n);                        // 0x801D40E0 (allocator)
-u8*      fn_80117090(u8* p);                        // 0x80117090
-u8*      fn_80117AE4(u8* p);                        // 0x80117AE4
+u8*      CreaturesBook_Init(u8* p);                        // 0x80117090
+u8*      IngredientsBook_Init(u8* p);                        // 0x80117AE4
 u8*      fn_801196F4(u8* p);                        // 0x801196F4
 u8*      fn_8011A778(u8* p);                        // 0x8011A778
 u8*      fn_8011C460(u8* p);                        // 0x8011C460
@@ -55,7 +55,7 @@ void fn_80116E54(u8* arg0, s32 arg1, s32 arg2) {
 // Advances the selected slot by arg1, wrapping it into [0, +0x34) and, when the
 // slot changed, loads its value from the save block table and resets +0x38/+0x3C.
 // 0x8011726C
-void fn_8011726C(u8* arg0, s32 arg1) {
+void CreaturesBook_Step(u8* arg0, s32 arg1) {
     s32 old = *(s32*)(arg0 + 0x2C);
     s32 limit = *(s32*)(arg0 + 0x34);
     s32 cur = old + arg1;
@@ -186,10 +186,10 @@ u8* fn_8011A3BC(u8* arg0) {
     *(u8**)(arg0 + 0x10) = NULL;
     *(u8**)(arg0 + 0x14) = NULL;
     u8* p = (u8*)fn_801D40E0(0x54);
-    if (p != NULL) p = fn_80117090(p);
+    if (p != NULL) p = CreaturesBook_Init(p);
     *(u8**)(arg0 + 0x8) = p;
     p = (u8*)fn_801D40E0(0x14E0);
-    if (p != NULL) p = fn_80117AE4(p);
+    if (p != NULL) p = IngredientsBook_Init(p);
     *(u8**)(arg0 + 0xC) = p;
     p = (u8*)fn_801D40E0(0x1C);
     if (p != NULL) p = fn_801196F4(p);

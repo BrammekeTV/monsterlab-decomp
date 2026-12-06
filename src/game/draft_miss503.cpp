@@ -72,7 +72,7 @@ extern "C" {
 
 // 0x801171D4
 // Releases the five slot objects at +0x28 (each detached and freed) and clears the list pointer.
-void fn_801171D4(u8* arg0) {
+void CreaturesBook_Close(u8* arg0) {
     if (*(u8**)(arg0 + 0x28) != NULL) {
         s32 i = 0;
         s32 off = 0;

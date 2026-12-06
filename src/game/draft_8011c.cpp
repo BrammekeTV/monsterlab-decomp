@@ -9,7 +9,7 @@ extern "C" {
 extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
 extern u8  lbl_805FBBE0[];                // 0x805FBBE0 (save block pointer)
 
-void fn_8011726C(u8* arg0, s32 arg1);   // 0x8011726C
+void CreaturesBook_Step(u8* arg0, s32 arg1);   // 0x8011726C
 u8*  fn_80118C24(u8* ingredients);        // 0x80118C24 (selected ingredient entry or NULL)
 s32  fn_80118C54(u8* p, s32 a, s32 b);    // 0x80118C54
 void fn_80118E88(u8* p, s32 a, s32 b);    // 0x80118E88
@@ -171,7 +171,7 @@ u8 fn_80112FFC(void) {
 // Forwards the argument to the creatures list when that section exists.
 void Creatures_IncCreature(s32 a0) {
     u8* creatures = SubQuery(4, kHashCreatures);
-    if (creatures != 0) fn_8011726C(creatures, a0);
+    if (creatures != 0) CreaturesBook_Step(creatures, a0);
 }
 
 }  // extern "C"

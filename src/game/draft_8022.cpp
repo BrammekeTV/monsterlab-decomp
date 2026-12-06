@@ -212,7 +212,7 @@ void NoticePosted(u8* p, s32 idx) {
 
 // 0x8022E0B0
 // Removes the queued notice whose id (+0x75C) equals `id`, shifting the rest down.
-void fn_8022E0B0(u8* p, u32 id) {
+void SaveRemoveNotice(u8* p, u32 id) {
     s32 n = *(s32*)(p + 0x8E8);
     s32 i;
     u8* cur = p;
@@ -236,7 +236,7 @@ void fn_8022E0B0(u8* p, u32 id) {
 // 0x8022E178
 // Pushes a new message into slot `slot` (0..3) of the 0x3C-byte table at +0x5B8 (old one is kept
 // as previous at +0x5CC) and optionally queues a type-2 notice.
-void fn_8022E178(u8* p, s32 slot, s32 a, s32 b, s32 c, s32 queue) {
+void SaveAddJournalEntry(u8* p, s32 slot, s32 a, s32 b, s32 c, s32 queue) {
     if (slot >= 0) {
         u8* e;
         u8 tmp[0x28];
@@ -274,7 +274,7 @@ void fn_8022E178(u8* p, s32 slot, s32 a, s32 b, s32 c, s32 queue) {
 
 // 0x8022E354
 // Re-queues the current message of slot `slot` as a type-2 notice (owner -1); tail-calls NoticePosted.
-void fn_8022E354(u8* p, s32 slot) {
+void SaveCompleteJournalEntryStep(u8* p, s32 slot) {
     u8* e;
     s32 n, a, b, c, id;
     u8* q;
@@ -305,7 +305,7 @@ void fn_8022E354(u8* p, s32 slot) {
 // Picks one random entry from each of two filtered subsets of the 0x2D 16-byte records at
 // db+0x4F00 (matching arg1/-1 and level <= +0x118, or matching the per-entry counter at +0xBF0);
 // stores the picks at +0x73C / +0x740. Returns 1 on success, 0 (picks -1) if either set is empty.
-s32 fn_8022E440(u8* p, s32 arg1) {
+s32 SaveInitMerchantIngredients(u8* p, s32 arg1) {
     s32 cntA = 0, cntB = 0;
     u64 maskA = 0, maskB = 0;
     u8 i;

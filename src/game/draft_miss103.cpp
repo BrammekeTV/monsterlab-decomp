@@ -20,8 +20,8 @@ extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 extern "C" {
 u8* GetGlobalSettings(void);
 void LabQuestFinished(void* lab, s32 id);
-void fn_8022667C(u8* s, const u8* spec, void** parts);   // progress.cpp
-void fn_802268BC(u8* s, const u8* spec);                 // progress.cpp
+void SaveRollRewardKind0(u8* s, const u8* spec, void** parts);   // progress.cpp
+void SaveRollRewardKind1(u8* s, const u8* spec);                 // progress.cpp
 s32 RandomUpTo(s32 max);
 s32 SaveUnlockReward(u8* s, const u8* reward, BOOL notify);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
@@ -911,7 +911,7 @@ s32 fn_801FCA38(f32 x, f32 y) {
 // db+0x7468). When a monster is given and the save has a pending unlock reward whose id (word at
 // +0x10 of its 0x3C-byte row at db+0x8D58) equals the save's word at +0x130, that reward is
 // given instead (and removed from the pending list). Otherwise rolls a random number of rewards
-// (s16 range at +4..+6): kind 0 material (needs the monster), else kind 1/2 via fn_802268BC.
+// (s16 range at +4..+6): kind 0 material (needs the monster), else kind 1/2 via SaveRollRewardKind1.
 // Returns the MSP given by the unlock reward (0 otherwise).
 s32 SaveRollChallengeReward(u8* s, s32 table, u8* monster) {
     s32 result = 0;
@@ -953,8 +953,8 @@ s32 SaveRollChallengeReward(u8* s, s32 table, u8* monster) {
     s32 total = *(s16*)(rec + 0xC) + w01;
     for (s32 n = 0; n < count; n++) {
         s32 r = RandomUpTo(total - 1);
-        if (r < w0) fn_8022667C(s, rec, (void**)monster);
-        else fn_802268BC(s, rec);   // both the r < w01 and the remaining branch call this
+        if (r < w0) SaveRollRewardKind0(s, rec, (void**)monster);
+        else SaveRollRewardKind1(s, rec);   // both the r < w01 and the remaining branch call this
     }
     return result;
 }

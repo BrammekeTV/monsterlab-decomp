@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FBBE0;
-extern "C" s32 fn_8022E440(u8*, s32);
+extern "C" s32 SaveInitMerchantIngredients(u8*, s32);
 
 // 0x800FA5E8
 u32 InitializeMerchantIngredients(s32 a3) {
     u8* t0 = *(u8**)((u8*)&lbl_805FBBE0);
-    return (u32)(fn_8022E440(t0, (s32)((u32)(uintptr_t)(a3))));
+    return (u32)(SaveInitMerchantIngredients(t0, (s32)((u32)(uintptr_t)(a3))));
 }

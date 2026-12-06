@@ -42,7 +42,7 @@ void fn_802209F4(u8* data, s32 len) {
 // 0x8022DE8C
 // Appends a 0x1C-byte record to the queue at +0x744 (max 15 entries) and posts it.
 // Record: a, b, three zeros, -1, then the running sequence number (+0x910) at +0x75C.
-void fn_8022DE8C(u8* p, s32 a, s32 b) {
+void SaveQueueNotice(u8* p, s32 a, s32 b) {
     s32 count = *(s32*)(p + 0x8E8);
     if (count >= 0xF) {
         return;
@@ -64,7 +64,7 @@ void fn_8022DE8C(u8* p, s32 a, s32 b) {
 // 0x8022E2A4
 // Sets (or, when accumulate is nonzero, adds to) the value at +0x5C4 of entry `idx` (stride 0x3C,
 // 4 entries) and marks the record dirty at +0xA20. Out-of-range indices are ignored.
-void fn_8022E2A4(u8* p, s32 idx, s32 value, s32 accumulate) {
+void SaveUpdateJournalEntryCount(u8* p, s32 idx, s32 value, s32 accumulate) {
     if (idx < 0 || idx >= 4) {
         return;
     }
@@ -80,7 +80,7 @@ void fn_8022E2A4(u8* p, s32 idx, s32 value, s32 accumulate) {
 // 0x8022E3E0
 // Stores the level index at +0x128 and the rank limit (f32 at +8 of 0x10-byte entry `index` of the
 // game-DB table at +0x63C8) truncated to u32 plus one at +0x12C.
-void fn_8022E3E0(u8* p, s32 index) {
+void SaveDebugSetRank(u8* p, s32 index) {
     *(s32*)(p + 0x128) = index;
     u8* table = *(u8**)(gGameDb->data + 0x63C8);
     f32 limit = *(f32*)(table + index * 0x10 + 8);

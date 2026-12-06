@@ -105,7 +105,7 @@ void*  fn_80209814(void* v);                                           // 0x8020
 void   fn_80218588(u8* lab, s32 id);
 void   fn_802186D0(u8* lab, s32 id);
 u8     fn_8021EE94(u8* p);
-void   fn_8022E0B0(u8* p, u32 id);
+void   SaveRemoveNotice(u8* p, u32 id);
 }
 
 extern u8*          gBattle;
@@ -660,7 +660,7 @@ void fn_800E6468(u8* self, f32 dt) {
                     UIElement_PlayUIAnim(0x24542991u, 0x9C543022u);
                     *(u8*)(self + 0x11) = 0;
                     *(f32*)(self + 0x14) = 0.0f;
-                    fn_8022E0B0(lbl_805FBBE0, *(u32*)(self + 0x24));
+                    SaveRemoveNotice(lbl_805FBBE0, *(u32*)(self + 0x24));
                 } else {
                     fn_800E6CD0(self);
                 }

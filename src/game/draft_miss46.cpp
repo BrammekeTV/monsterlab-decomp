@@ -56,9 +56,9 @@ void ScopedLockDtor(ScopedLock* l, s32 flags);
 void EulerToQuat(Quat* out, const Vec3* euler);
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
 void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
-void* fn_8022ED60(void* p);                // 0x8022ED60
-u8* fn_8022ED98(u8* p, s32 del);           // 0x8022ED98
-void fn_8022F50C(u8* slot);                 // 0x8022F50C
+void* SaveSnapshot_Init(void* p);                // 0x8022ED60
+u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
+void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C
 void fn_80123954(s32 v, u8* save);          // 0x80123954
 void fn_80142870(s32 a3);                  // 0x80142870
 s32 fn_80206DA4(void);                     // 0x80206DA4
@@ -551,17 +551,17 @@ u32 SaveManager_DoesProfileNameExist(BOOL a0) {
     alignas(32) u8 save[0x31C0];
     if (lbl_805FB2D5 != 0) return 0;
     u8* slots = save + 0xB98;
-    fn_8032F1E8(slots, (void (*)(void))fn_8022ED60, (void (*)(void))fn_8022ED98, 0x988, 4);
+    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     SaveGameRead("save", save, 0x31C0);
     s32 count = lbl_805FB2C8;
     u8* slot = slots;
     for (s32 i = 0; i < 4; i++, slot += 0x988) {
         if (i != count && strcmp((const char*)(intptr_t)a0, (const char*)(slot + 0x268)) == 0) {
-            __destroy_arr(slots, (void (*)(void*, s32))fn_8022ED98, 0x988, 4);
+            __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
             return 1;
         }
     }
-    __destroy_arr(slots, (void (*)(void*, s32))fn_8022ED98, 0x988, 4);
+    __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
     return 0;
 }
 
@@ -575,7 +575,7 @@ void SaveManager_Init(void) {
     SaveResetBanner();
     if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0 && SaveManager_IsSaveDataCorrupted() == 0) {
         u8* slots = save + 0xB98;
-        fn_8032F1E8(slots, (void (*)(void))fn_8022ED60, (void (*)(void))fn_8022ED98, 0x988, 4);
+        fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
         SaveGameRead("save", save, 0x31C0);
         lbl_805FB2CC = *(s16*)(save + 0xB80);
         SetOptionsMusicVolume(*(u16*)(save + 0xB84));
@@ -603,7 +603,7 @@ void SaveManager_Init(void) {
             dst += 0xC;
         }
         memcpy(lbl_80556E80 + 0xB40, save + 0xB60, 0x10);
-        __destroy_arr(slots, (void (*)(void*, s32))fn_8022ED98, 0x988, 4);
+        __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
     } else {
         lbl_805FB2CC = -1;
         SetOptionsMusicVolume(4);
@@ -627,11 +627,11 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
     if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) == 0) return 0;
     u8* slots = save + 0xB98;
     s32 bad = 0;
-    fn_8032F1E8(slots, (void (*)(void))fn_8022ED60, (void (*)(void))fn_8022ED98, 0x988, 4);
+    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     s32 r = SaveGameRead("save", save, 0x31C0);
     if (r == -4 || r == -1 || r == -0xF || r == -5 || r == -8) {
         lbl_805FB2D5 = 1;
-        __destroy_arr(slots, (void (*)(void*, s32))fn_8022ED98, 0x988, 4);
+        __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
         return 1;
     }
     if (fn_80206DA4() == 0) bad = 1;
@@ -653,7 +653,7 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
         NANDDelete((void*)lbl_805F8FD0);
         SaveSetupBanner();
     }
-    __destroy_arr(slots, (void (*)(void*, s32))fn_8022ED98, 0x988, 4);
+    __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
     return 0;
 }
 
@@ -668,11 +668,11 @@ void SaveManager_SaveData(void) {
     if (lbl_805FB2D5 != 0) return;
     u8* slots = save + 0xB98;
     fn_80142870(0);
-    fn_8032F1E8(slots, (void (*)(void))fn_8022ED60, (void (*)(void))fn_8022ED98, 0x988, 4);
+    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0) SaveGameRead("save", save, 0x31C0);
     s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
     fn_80123954(lbl_805FB2C8, save);
-    fn_8022F50C(slots + lbl_805FB2C8 * 0x988);
+    SaveCaptureSnapshot(slots + lbl_805FB2C8 * 0x988);
     SaveGameWrite("save", save, 0x31C0);
     if (complete == 0) {
         fn_80123954(lbl_805FB2CC, save);
@@ -681,7 +681,7 @@ void SaveManager_SaveData(void) {
     PortModGrantSaved();   // PC port: record the mod parts this save holds
     lbl_805FB2CC = lbl_805FB2C8;
     fn_80142870(1);
-    __destroy_arr(slots, (void (*)(void*, s32))fn_8022ED98, 0x988, 4);
+    __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
 }
 // 0x8001E03C
 // Commits the monster being built in the lab UI (lbl_805FAF78) into the save: a new monster

@@ -251,7 +251,7 @@ void Wii_PlayConversationIntro(BOOL a0) {
 // 0x8001B20C
 // Constructor for the lab character record: clears fields, builds the 5 parts, resets the
 // zone-object pointers (+0x1A8, +0x34C, +0x4F0, +0x694, +0x838) and slot ids.
-u8* fn_8001B20C(u8* p) {
+u8* OperatingTable_Init(u8* p) {
     *(s32*)(p + 0x0) = 0;
     *(u8*)(p + 0x4) = 0;
     fn_8032F1E8(p + 0x83C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
@@ -299,7 +299,7 @@ u8* fn_8001B20C(u8* p) {
 // 0x8001BA70
 // Finds the lab character, then scans the zone's object list for flagged objects (bit 0x40)
 // whose name matches one of five known names and stores them in the record.
-void* fn_8001BA70(u8* p) {
+void* OperatingTable_FindZoneObjects(u8* p) {
     void* ch = CharacterFind(0x4CF9FE5B);
     s32 off = 0;
     for (s32 i = 0;; i++) {

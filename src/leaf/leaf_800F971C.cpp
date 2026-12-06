@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FBBE0;
-extern "C" u32 fn_8022E330(s32, s32, s32);
+extern "C" u32 SaveSetJournalEntryIcon(s32, s32, s32);
 
 // 0x800F971C
 void UpdateJournalEntryIcon(u32 a3, u32 a4) {
     s32 t0 = *(s32*)((u8*)&lbl_805FBBE0);
-    fn_8022E330((s32)((u32)(t0)), (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)));
+    SaveSetJournalEntryIcon((s32)((u32)(t0)), (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)));
 }

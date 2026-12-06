@@ -300,7 +300,7 @@ void fn_80204080(void) {
 // 0x80117F90
 // Releases the two resource handles of each of the arg0->+0x34 records (stride 0x20):
 // the texture at +0x44 and the handle at +0x48. Clears both slots afterwards.
-void fn_80117F90(u8* arg0) {
+void IngredientsBook_Close(u8* arg0) {
     s32 i;
     u8* p = arg0;
 
