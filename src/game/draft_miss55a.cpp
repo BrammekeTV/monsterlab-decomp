@@ -91,7 +91,7 @@ void fn_800A50B4(u8** out, u8* head, s32* keyPtr) {
 // 0x800AA5A0
 // Moves the value at +0x724 by the table entry selected by RaySceneTest (sign from arg1),
 // clamped to +-50. Also sets the field at +0x15C to 2.
-void fn_800AA5A0(u8* arg0, s32 arg1) {
+void GrowJuice_KnockAim(u8* arg0, s32 arg1) {
     const f32 limit = 50.0f;
     *(f32*)(arg0 + 0x15C) = 2.0f;
     f32 sign = (arg1 != 0) ? -1.0f : 1.0f;

@@ -196,7 +196,7 @@ void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
 // 0x800B2F98
 // Clears the UI widget slots at +0xA2C..+0xA44 and, when the HUD root exists, looks up the
 // widgets, sets the progress bars and the per-widget states.
-void fn_800B2F98(u8* arg0) {
+void ArmWrestle_SetupHud(u8* arg0) {
     *(void**)(arg0 + 0xA2C) = NULL;
     *(void**)(arg0 + 0xA30) = NULL;
     *(void**)(arg0 + 0xA34) = NULL;
@@ -282,7 +282,7 @@ void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
 // 0x800B8A68
 // Sets the state byte at +0x2E8 and picks an event hash from the arguments, then sends that event
 // to the object list at +0xB0 and to the object at +0x28C.
-void fn_800B8A68(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
+void ArmWrestleMechArm_SetState(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     u32 ev;
     if (arg1 != 0) {
         *(u8*)(arg0 + 0x2E8) = (u8)arg1;
@@ -334,7 +334,7 @@ void fn_800B8A68(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
 // 0x800BA690
 // Re-seeds the transform at the object's +0x4 slot from the global pose record, offsetting it
 // along the pose's Y axis, and resets the scale/flags of the object.
-void fn_800BA690(u8* arg0) {
+void MysticBrew_Reset(u8* arg0) {
     ExperimentBase_Reset(arg0);
     EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0xCA90298EU, 0, 0);
     if (lbl_805FB120 != NULL) {
@@ -366,7 +366,7 @@ void fn_800BA690(u8* arg0) {
 // 0x800BF044
 // Returns 1 when the target at +0x4 is within the range for the current +0x290 type: type 4 =
 // sphere (squared distance to arg1 >= 255), type 5 = box (point beyond the +0x270..+0x284 range).
-s32 fn_800BF044(u8* arg0, f32* arg1) {
+s32 MysticBrewProjectile_IsOutOfRange(u8* arg0, f32* arg1) {
     s32 type = *(s32*)(arg0 + 0x290);
     if (type == 4) {
         u8* p = *(u8**)(arg0 + 0x4);

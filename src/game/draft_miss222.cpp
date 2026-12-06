@@ -107,7 +107,7 @@ void fn_800B999C(u8* arg0, s32 arg1, s32 arg2) {
 // 0x800BD948
 // Stores the state id at +0x268, clears the flag at +0x270, and sets it to 1 when
 // the state's entry in the lbl_80346D40 table equals 2.
-void fn_800BD948(u8* arg0, s32 arg1) {
+void MysticBrewPowerUp_SetKind(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x268) = arg1;
     *(s32*)(arg0 + 0x270) = 0;
     if (*(s32*)(lbl_80346D40 + arg1 * 4) != 2) return;

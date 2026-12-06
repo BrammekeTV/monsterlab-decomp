@@ -1,5 +1,5 @@
 // Camera/path helpers and the pickup-throw setup, hand-verified against the asm:
-// fn_800AAAF8 (closest point on a character's collision shapes), fn_800BE9E0 (move an object by its
+// GrowJuice_FindHitPoint (closest point on a character's collision shapes), MysticBrewProjectile_UpdateMove (move an object by its
 // velocity, with a collision query), fn_800C2C80 (pop a queued object and age the active list),
 // fn_800CA290 (build the smoothed path node list), fn_800CABD0 (sort Vec3s by distance),
 // fn_800CE7E8 (reset the throw state and place the camera target).
@@ -37,12 +37,12 @@ void Vec3ScaleBy(Vec3* v, const f32* s);                                        
 void Vec3SetY(Vec3* v, f32 y);
 void fn_80052638(void);                                                                  // 0x80052638
 void fn_8006FC04(void);                                                                     // 0x8006FC04
-s32 fn_800ACAAC(u8* p, u8* a, f32* out);                                                    // 0x800ACAAC
-s32 fn_800AD5A8(u8* p, u8* a, f32* out);                                                    // 0x800AD5A8
-s32 fn_800AEF04(u8* p, u8* a, f32* out);                                                    // 0x800AEF04
-s32 fn_800B1AD0(u8* p, u8* a, f32* out);                                                    // 0x800B1AD0
+s32 GrowJuiceSeed_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800ACAAC
+s32 GrowJuiceLauncher_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800AD5A8
+s32 GrowJuiceTentacle_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800AEF04
+s32 GrowJuiceHeart_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800B1AD0
 s32 fn_800B20A4(u8* p, u8* a, f32* out);                                                    // 0x800B20A4
-s32 fn_800BF370(u8* p, f32* pos, f32 a, f32 b);                                            // 0x800BF370
+s32 MysticBrewProjectile_SpawnChild(u8* p, f32* pos, f32 a, f32 b);                                            // 0x800BF370
 s32 fn_800C0168(u8* a, u8* node, f32* move, f32* hit, f32* push, u8* flag);                // 0x800C0168
 void fn_800C1798(void* out, void* arg);                                                     // 0x800C1798
 void fn_800C7620(u8* p);                                                                    // 0x800C7620
@@ -164,7 +164,7 @@ extern "C" {
 // Finds the point on the character's collision shapes (7 + 1 + 1 + 6 + 14 pieces) closest to the
 // query's previous position (+0x20). Writes it to out if given; returns 1 when it differs from the
 // query's current position (+0x14).
-s32 fn_800AAAF8(u8* p, u8* q, f32* out) {
+s32 GrowJuice_FindHitPoint(u8* p, u8* q, f32* out) {
     f32 hit[3];
     f32 best[3];
     f32 bestDist;
@@ -185,16 +185,16 @@ s32 fn_800AAAF8(u8* p, u8* q, f32* out) {
     bestDist = dz * dz + (dx * dx + dy * dy);
 
     for (i = 0; i < 7; i++) {
-        if (fn_800AEF04(*(u8**)(p + 0x118 + i * 4), q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
+        if (GrowJuiceTentacle_TestHitPoint(*(u8**)(p + 0x118 + i * 4), q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
     }
     if (fn_800B20A4(*(u8**)(p + 0x90), q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
-    if (fn_800B1AD0(*(u8**)(p + 0x94), q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
+    if (GrowJuiceHeart_TestHitPoint(*(u8**)(p + 0x94), q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
     for (i = 0; i < 6; i++) {
-        if (fn_800AD5A8(*(u8**)(p + 0x98 + i * 4), q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
+        if (GrowJuiceLauncher_TestHitPoint(*(u8**)(p + 0x98 + i * 4), q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
     }
     for (i = 0; i < 14; i++) {
         u8* slot = *(u8**)(p + 0xE0 + i * 4);
-        if (*(s32*)(slot + 0x264) == 1 && fn_800ACAAC(slot, q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
+        if (*(s32*)(slot + 0x264) == 1 && GrowJuiceSeed_TestHitPoint(slot, q, hit) != 0) KeepCloser(hit, q, &bestDist, best);
     }
     if (out != NULL) {
         out[0] = best[0];
@@ -209,7 +209,7 @@ s32 fn_800AAAF8(u8* p, u8* q, f32* out) {
 // Moves the object by velocity (+0x264..+0x26C) * dt through the collision query. With state 3 it
 // first updates the position pair in the linked record chain. On a hit it switches to state 4,
 // turns the push-out into a new velocity and reorients; otherwise it just advances the position.
-void fn_800BE9E0(u8* p, u8* a, u8* out, f32 dt) {
+void MysticBrewProjectile_UpdateMove(u8* p, u8* a, u8* out, f32 dt) {
     f32 hit[3];
     f32 push[3];
     f32 move[3];
@@ -328,11 +328,11 @@ void fn_800BE9E0(u8* p, u8* a, u8* out, f32 dt) {
             tmp[0] = hit[0];
             tmp[1] = hit[1];
             tmp[2] = hit[2];
-            fn_800BF370(p, tmp, c, f31);
+            MysticBrewProjectile_SpawnChild(p, tmp, c, f31);
             tmp[0] = hit[0];
             tmp[1] = hit[1];
             tmp[2] = hit[2];
-            fn_800BF370(p, tmp, -c, f31);
+            MysticBrewProjectile_SpawnChild(p, tmp, -c, f31);
         }
     } else {
         pos = *(u8**)(p + 0x4);

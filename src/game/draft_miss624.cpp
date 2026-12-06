@@ -35,7 +35,7 @@ static inline f32 RandSigned(void) {
 // Drifting point: advances the object's position by dir*speed*dt; if it ends up farther than
 // the allowed radius from its anchor (+0x280), it is clamped onto the sphere and a new random
 // unit direction is picked. Then writes the position into the scene node and flags it dirty.
-void fn_800BDC68(u8* arg0, f32 dt) {
+void MysticBrewPowerUp_UpdateDrift(u8* arg0, f32 dt) {
     if (*(u8*)(arg0 + 0x264) != 0 && *(s32*)(arg0 + 0x270) == 1) {
         f32 step = dt * *(f32*)(arg0 + 0x28C);
         u8* node = *(u8**)(arg0 + 0x4);

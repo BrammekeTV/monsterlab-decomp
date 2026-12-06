@@ -17,7 +17,7 @@ void*  ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
 void*  UIWidgetFindChild(void* widget, u32 hash);
 void   UIWidgetPlayAnim(void* w, u32 anim);                 // 0x80199B38
 
-void   fn_800AEE74(void* obj, u32 hash);                    // 0x800AEE74
+void   GrowJuiceTentacle_Sprout(void* obj, u32 hash);                    // 0x800AEE74
 BOOL   fn_80142358(void);                                   // 0x80142358
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);
@@ -187,9 +187,9 @@ void GrowJuiceSeed_ConvertToTentacle(void* a0_) {
     if (a0 == NULL) return;
     s32 state = *(s32*)(a0 + 0x268);
     if (state == 0) {
-        fn_800AEE74(*(void**)(a0 + 0x2A0), 0x8EAA2203u);
+        GrowJuiceTentacle_Sprout(*(void**)(a0 + 0x2A0), 0x8EAA2203u);
     } else if (state == 1) {
-        fn_800AEE74(*(void**)(a0 + 0x2A0), 0x77F143B4u);
+        GrowJuiceTentacle_Sprout(*(void**)(a0 + 0x2A0), 0x77F143B4u);
     }
     *(s32*)(a0 + 0x264) = 0;
     u8* pos = *(u8**)(a0 + 0x4);

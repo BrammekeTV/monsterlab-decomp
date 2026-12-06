@@ -17,8 +17,8 @@ u32   fn_801EC880(u8* p, u32 hash);                                     // 0x801
 void  fn_801EC8C4(u8* p, u32 a, u32 b);                                 // 0x801EC8C4
 s32   fn_800B20A4(u8* p, u8* a, f32* out);                                 // 0x800B20A4
 void  fn_800B179C(s32 a);                                               // 0x800B179C
-void  fn_800B3180(u8* p);                                               // 0x800B3180
-void  fn_800B2740(u8* p);                                               // 0x800B2740
+void  ArmWrestle_Shutdown(u8* p);                                               // 0x800B3180
+void  ArmWrestle_Init(u8* p);                                               // 0x800B2740
 }
 
 extern s32 lbl_805F8BB8;            // 0x805F8BB8 (heartbeat sound handle, -1 when stopped)
@@ -49,7 +49,7 @@ void GrowJuiceWeapon_PlayStruckEffect(void* a0) {
 
 // 0x800B0530
 // Counts how many of the five slots at +0x298..+0x2A8 are non-zero.
-s32 fn_800B0530(u8* p) {
+s32 GrowJuiceWeapon_CountFlyingRounds(u8* p) {
     s32 n = 0;
     for (s32 off = 0x298; off <= 0x2a8; off += 4) {
         if (*(s32*)(p + off) != 0) n++;
@@ -59,7 +59,7 @@ s32 fn_800B0530(u8* p) {
 
 // 0x800B0CB4
 // Stores value into the first free slot of the five-entry table at +0x2C8. Returns 1 if stored, else 0.
-s32 fn_800B0CB4(u8* p, s32 value) {
+s32 GrowJuiceWeaponBase_AddRound(u8* p, s32 value) {
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(p + 0x2c8 + i * 4) == 0) {
             *(s32*)(p + 0x2c8 + i * 4) = value;
@@ -83,7 +83,7 @@ void* fn_800B1498(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800B14EC
 // Deleting destructor: base dtor GameEntity_Delete (with del 0) on the object, then free if del > 0.
-u8* fn_800B14EC(u8* p, s32 del) {
+u8* GrowJuiceHeart_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -93,7 +93,7 @@ u8* fn_800B14EC(u8* p, s32 del) {
 
 // 0x800B1564
 // Resets the per-object sound state (+0x264..+0x26C), then stops the shared handle lbl_805F8BBC if one is playing.
-void fn_800B1564(u8* p) {
+void GrowJuiceHeart_Reset(u8* p) {
     *(s32*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = lbl_805FE0B4;
     *(s32*)(p + 0x26c) = -1;
@@ -177,10 +177,10 @@ void fn_800B494C(u8* p, f32 delta) {
 }
 
 // 0x800B4984
-// Runs the two update helpers fn_800B3180 and fn_800B2740 on the object.
-void fn_800B4984(u8* p) {
-    fn_800B3180(p);
-    fn_800B2740(p);
+// Runs the two update helpers ArmWrestle_Shutdown and ArmWrestle_Init on the object.
+void ArmWrestle_ResetGame(u8* p) {
+    ArmWrestle_Shutdown(p);
+    ArmWrestle_Init(p);
 }
 
 // 0x800B5944

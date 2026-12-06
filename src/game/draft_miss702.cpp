@@ -51,8 +51,8 @@ void fn_8006680C(u8* list, const f32* vec);
 void fn_8006697C(u8* p);
 void Prop_Update(u8* p, f32 delta);
 
-void fn_800B9D94(u8* p);
-void fn_800BA2E8(u8* p);
+void MysticBrew_SetupZone(u8* p);
+void MysticBrew_Clear(u8* p);
 void fn_800BFAC0(u8* arg0, f32* arg1);
 s32 fn_800C0AE8(u8* p);
 
@@ -226,11 +226,11 @@ void fn_80095160(u8* arg0) {
 // 0x800BA51C
 // Reset/roll of the target: notifies two events, copies a position into the object,
 // raycasts, and picks one of the table entries (with a random offset inside its range).
-void fn_800BA51C(u8* arg0) {
-    fn_800BA2E8(arg0);
+void MysticBrew_ResetGame(u8* arg0) {
+    MysticBrew_Clear(arg0);
     EventSendTo(gEventMgr, 0x83B4950Au, NULL, 0x9B51AA64u, 0, 0);
     EventSendTo(gEventMgr, 0x2A75F102u, NULL, 0x9B51AA64u, 0, 0);
-    fn_800B9D94(arg0);
+    MysticBrew_SetupZone(arg0);
 
     f32* src = *(f32**)(*(u8**)(arg0 + 0x238) + 4);
     f32 pos[3] = {src[0], src[1], src[2]};

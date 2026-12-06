@@ -20,12 +20,12 @@ extern f32 lbl_805FE598;
 extern void* gEventMgr;
 
 // 0x800A8AEC
-extern "C" void fn_800A8AEC(void) {
+extern "C" void GrowJuice_StartMusic(void) {
     app_PlayMusic(0x02DFC379, lbl_805FDF1C);
 }
 
 // 0x800BA680
-extern "C" void fn_800BA680(void) {
+extern "C" void MysticBrew_StartMusic(void) {
     app_PlayMusic(0x05F60DC3, lbl_805FE238);
 }
 

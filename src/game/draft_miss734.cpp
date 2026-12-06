@@ -13,7 +13,7 @@ void QuatFromMtx(Quat* out, const f32 m[12]);                                   
 void fn_801455E0(f32* out, u8* quat);                                                           // 0x801455E0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);                                      // 0x80146180 (rotate quat about axis)
 u8*  fn_8006FBDC(void);                                                                         // 0x8006FBDC
-u8*  fn_800BC6BC(u8* mgr);                                                                      // 0x800BC6BC
+u8*  MysticBrew_FindFreeProjectile(u8* mgr);                                                                      // 0x800BC6BC
 void fn_800C176C(f32* out, u8* obj);                                                            // 0x800C176C
 u8*  fn_800C2FF0(u8* p);                                                                        // 0x800C2FF0
 void fn_801B6F34(u8* p);                                                                        // 0x801B6F34
@@ -97,9 +97,9 @@ extern "C" {
 // Spawns a projectile object: copies the owner's aim quat rotated about +Y by farg0, copies
 // owner fields, sets its direction (owner vec at +0x264 length * aim axis) and position
 // (arg1 + axis * farg1), then sends the spawn event. Returns 1 if spawned, 0 if no slot.
-s32 fn_800BF370(u8* arg0, f32* arg1, f32 farg0, f32 farg1) {
+s32 MysticBrewProjectile_SpawnChild(u8* arg0, f32* arg1, f32 farg0, f32 farg1) {
     u8* mgr = fn_8006FBDC();
-    u8* obj = fn_800BC6BC(mgr);
+    u8* obj = MysticBrew_FindFreeProjectile(mgr);
     if (obj == NULL) return 0;
 
     f32 q[4];

@@ -27,14 +27,14 @@ void  ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            
 void  fn_800716D0(u8* p, u32 a);                                  // 0x800716D0
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                           // 0x800712BC
 void  fn_80070FAC(u8* p, f32 v);                                  // 0x80070FAC
-void  fn_800BB658(u8* p, f32 dt);                                 // 0x800BB658
-s32   fn_800BC050(u8* p);                                         // 0x800BC050
-void  fn_800BC388(u8* p);                                         // 0x800BC388
-s32   fn_800BC704(u8* p, f32* out);                               // 0x800BC704
+void  MysticBrew_UpdateObjects(u8* p, f32 dt);                                 // 0x800BB658
+s32   MysticBrew_SpawnGhost(u8* p);                                         // 0x800BC050
+void  MysticBrew_SpawnPowerUp(u8* p);                                         // 0x800BC388
+s32   MysticBrew_IsSpawnPointClear(u8* p, f32* out);                               // 0x800BC704
 void  fn_800BD3D4(u8* self, u8* other);                           // 0x800BD3D4
-void  fn_800BD984(u8* obj, f32* pos, f32 v);                      // 0x800BD984
+void  MysticBrewPowerUp_Launch(u8* obj, f32* pos, f32 v);                      // 0x800BD984
 void  fn_800BE148(f32* out, u8* a);                               // 0x800BE148
-void  fn_800BE5EC(u8* obj, f32* a, f32* b);                       // 0x800BE5EC
+void  MysticBrewProjectile_LaunchAimed(u8* obj, f32* a, f32* b);                       // 0x800BE5EC
 void  fn_800BF878(u8* p, f32 a);                                  // 0x800BF878
 void  fn_800C0660(u8* p, f32* pos);                               // 0x800C0660
 
@@ -174,7 +174,7 @@ static u8* FindIdleSlot(u8* arg0) {
 // down, signals win / out-of-time when the main timer runs out, projects the aim point to the
 // screen, reads the stick to nudge the target, fires a shot on the buttons, places the crosshair
 // widget at +0x478, and re-arms the three spawn timers when they expire.
-void fn_800BAA84(u8* arg0, f32 dt) {
+void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
     typedef f32  (*VFnTimer)(u8*);
     typedef void (*VFnNotify)(u8*, s32);
 
@@ -230,7 +230,7 @@ void fn_800BAA84(u8* arg0, f32 dt) {
             if (idle != NULL) {
                 f32 b[3] = { ray[0], ray[1], ray[2] };   // 0xd4 (copy of 0x130..)
                 f32 a[3] = { ray[3], ray[4], ray[5] };   // 0xc8
-                fn_800BE5EC(idle, a, b);
+                MysticBrewProjectile_LaunchAimed(idle, a, b);
                 s32 left = *(s32*)(arg0 + 0x488) - 1;
                 *(s32*)(arg0 + 0x488) = left;
                 ExperimentHudSetTwoDigitCounter(arg0, left);
@@ -263,7 +263,7 @@ void fn_800BAA84(u8* arg0, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x90);
     ExperimentHudSetCountdown(arg0, (s32)lrintf(t), t < 10.0f);
     fn_80070FAC(arg0, (*(VFnTimer*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / 100.0f);
-    fn_800BB658(arg0, dt);
+    MysticBrew_UpdateObjects(arg0, dt);
 
     if (*(f32*)(arg0 + 0x3b0) <= 0.0f) {
         // Best (largest +0x268) of the 18 candidate objects at +0x94 whose state byte (+0x298) is 1.
@@ -285,8 +285,8 @@ void fn_800BAA84(u8* arg0, f32 dt) {
             *(f32*)(arg0 + 0x3b0) = 5.0f * lbl_80346ED0[RaySceneTest(NULL)];
         }
     }
-    if (*(f32*)(arg0 + 0x3ac) <= 0.0f) fn_800BC050(arg0);
-    if (*(f32*)(arg0 + 0x3b4) <= 0.0f) fn_800BC388(arg0);
+    if (*(f32*)(arg0 + 0x3ac) <= 0.0f) MysticBrew_SpawnGhost(arg0);
+    if (*(f32*)(arg0 + 0x3b4) <= 0.0f) MysticBrew_SpawnPowerUp(arg0);
     if (*(f32*)(arg0 + 0x3b8) <= 0.0f) {
         s32 lvl = RaySceneTest(NULL);
         for (s32 k = 0; k < 2; k++) {
@@ -301,8 +301,8 @@ void fn_800BAA84(u8* arg0, f32 dt) {
                     pos[0] = cand[0];
                     pos[1] = cand[1];
                     pos[2] = cand[2];
-                    if (fn_800BC704(arg0, pos) != 0) {
-                        fn_800BD984(obj, pos, v);
+                    if (MysticBrew_IsSpawnPointClear(arg0, pos) != 0) {
+                        MysticBrewPowerUp_Launch(obj, pos, v);
                         ok = 1;
                         break;
                     }

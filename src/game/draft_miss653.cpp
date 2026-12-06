@@ -9,14 +9,14 @@ s32   RaySceneTest(void* ray);                                     // 0x80070458
 u8*   fn_8006FBDC(void);                                           // 0x8006FBDC
 u8*   fn_80073454(void);                                           // 0x80073454
 void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58
-void  fn_800A7D88(void* obj, u32 hash);                            // 0x800A7D88 (send event hash to obj)
+void  GrowJuice_SendEventOnce(void* obj, u32 hash);                            // 0x800A7D88 (send event hash to obj)
 void  fn_800AA68C(u8* out, u8* cam, u8* entry);                    // 0x800AA68C
-void  fn_800AB468(u8* p, f32 dt);                                  // 0x800AB468
-void  fn_800AB5F8(u8* arg0, u8* arg1, u8* arg2);                   // 0x800AB5F8
+void  GrowJuiceProjectile_Advance(u8* p, f32 dt);                                  // 0x800AB468
+void  GrowJuiceProjectile_Launch(u8* arg0, u8* arg1, u8* arg2);                   // 0x800AB5F8
 void  fn_800AFB64(u8* p);                                          // 0x800AFB64
 s32   fn_800AFBCC(void);                                           // 0x800AFBCC (plays a sound, ignores args)
 u32   fn_800B0104(u8* p);                                          // 0x800B0104
-void  fn_800B0CFC(u8* p);                                          // 0x800B0CFC
+void  GrowJuiceWeaponBase_StartReload(u8* p);                                          // 0x800B0CFC
 u32   fn_800B1464(u8* p);                                          // 0x800B1464
 void  fn_800B387C(u8* p, s32 idx);                                 // 0x800B387C
 void  fn_800B665C(u8* p, s32 v);                                   // 0x800B665C
@@ -24,7 +24,7 @@ void  fn_800B66D8(u8* p, s32 v);                                   // 0x800B66D8
 u32   fn_800B66E0(u8* p, u8* slot, s32 idx);                       // 0x800B66E0
 f32   fn_800B68B8(u8* p);                                          // 0x800B68B8
 void  fn_800B7428(u8* p, s32 idx, s32 value);                      // 0x800B7428
-void  fn_800B9138(u8* obj, f32 dt);                                // 0x800B9138
+void  ArmWrestleLightBase_UpdateTurn(u8* obj, f32 dt);                                // 0x800B9138
 s32   fn_800B964C(u8* obj);                                        // 0x800B964C
 f32   fn_800B9914(u8* obj);                                        // 0x800B9914
 u8    fn_800B998C(u8* obj);                                        // 0x800B998C
@@ -179,7 +179,7 @@ void fn_8009DA98(u8* arg0, f32 dt) {
 // 0x800A9B9C
 // Per-frame update of the aimed weapon: ticks the cooldown, eases the aim offset (+0x724) toward
 // its target, projects the aim point to the screen, tints the reticle and handles fire/reload input.
-void fn_800A9B9C(u8* arg0, f32 dt) {
+void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x15C) = *(f32*)(arg0 + 0x15C) - dt;
     if (*(u8*)(arg0 + 0x2AC) != 0) {
         f32 v = *(f32*)(arg0 + 0x2B0);
@@ -261,7 +261,7 @@ void fn_800A9B9C(u8* arg0, f32 dt) {
         pad = *(s32*)(lbl_803C4298 + 0x38);
         f32 go = lbl_805FDF18;
         if (fn_80147554(pad * 16 + 0x103A) != 0 || aimLocked != 0) go = lbl_805FDF1C;
-        if (go > lbl_805FDF18) fn_800B0CFC(*(u8**)(arg0 + 0xB4));
+        if (go > lbl_805FDF18) GrowJuiceWeaponBase_StartReload(*(u8**)(arg0 + 0xB4));
     }
     u8* t = *(u8**)(arg0 + 0x6A8);
     (*(SetFn*)(*(u8**)(t + 0x138) + 0x2C))(t, 0x38);
@@ -270,7 +270,7 @@ void fn_800A9B9C(u8* arg0, f32 dt) {
 // 0x800AFBEC
 // Keeps the three attached effect objects (+0x288/+0x28C/+0x290) on the owner, spawns the queued
 // effect (+0x294) into a free slot (+0x298..) and ticks the active slots.
-void fn_800AFBEC(u8* arg0, f32 dt) {
+void GrowJuiceWeapon_UpdateRounds(u8* arg0, f32 dt) {
     u8* o = *(u8**)(arg0 + 0x288);
     if (o != NULL) CopyPlacement(arg0, o);
     o = *(u8**)(arg0 + 0x28C);
@@ -292,13 +292,13 @@ void fn_800AFBEC(u8* arg0, f32 dt) {
             pt[1] = *(f32*)(entry + 0x60);
             pt[2] = *(f32*)(entry + 0x64);
             fn_800AA68C((u8*)out, cam, entry);
-            fn_800AB5F8(*(u8**)(arg0 + 0x294), (u8*)pt, (u8*)out);
+            GrowJuiceProjectile_Launch(*(u8**)(arg0 + 0x294), (u8*)pt, (u8*)out);
             *(void**)(arg0 + 0x294) = NULL;
         }
     }
     for (s32 i = 0; i < 5; i++) {
         u8* eff = *(u8**)(arg0 + i * 4 + 0x298);
-        if (eff != NULL) fn_800AB468(eff, dt);
+        if (eff != NULL) GrowJuiceProjectile_Advance(eff, dt);
     }
 }
 
@@ -306,7 +306,7 @@ void fn_800AFBEC(u8* arg0, f32 dt) {
 // Round-slot bookkeeping while the loader state (+0x298) is 1: pulls a ready round into the
 // current slot, shifts the loaded rounds along, clears the state once all five are filled, then
 // keeps every loaded/queued round object on the owner's transform.  (Takes no float argument.)
-void fn_800B0D08(u8* arg0) {
+void GrowJuiceWeaponBase_UpdateReload(u8* arg0) {
     if (*(s32*)(arg0 + 0x298) == 1) {
         if (*(s32*)(arg0 + 0x2A0) == 0 && *(s32*)(arg0 + 0x2B4) == 0) {
             s32 first;
@@ -319,13 +319,13 @@ void fn_800B0D08(u8* arg0) {
             u8* src = arg0 + first * 4;
             *(void**)(arg0 + 0x2B4) = *(void**)(src + 0x2C8);
             *(void**)(src + 0x2C8) = NULL;
-            fn_800A7D88(*(void**)(arg0 + 0x2B4), 0xA61CF023u);
+            GrowJuice_SendEventOnce(*(void**)(arg0 + 0x2B4), 0xA61CF023u);
         }
         for (s32 s = 3; s >= 0; s--) {
             u8* q = arg0 + s * 4;
             if (*(s32*)(q + 0x2A0) != 0 && *(s32*)(q + 0x2A4) == 0 && *(s32*)(q + 0x2B8) == 0) {
-                if (s + 1 == 4) fn_800A7D88(arg0, 0xA61CF023u);
-                fn_800A7D88(*(void**)(q + 0x2A0), 0xA61CF023u);
+                if (s + 1 == 4) GrowJuice_SendEventOnce(arg0, 0xA61CF023u);
+                GrowJuice_SendEventOnce(*(void**)(q + 0x2A0), 0xA61CF023u);
                 *(void**)(q + 0x2B8) = *(void**)(q + 0x2A0);
                 *(void**)(q + 0x2A0) = NULL;
             }
@@ -376,7 +376,7 @@ void fn_800B4664(u8* arg0, f32 dt) {
         u8* s = arg0 + j * 0x14;
         u8* obj = *(u8**)(s + 0xA8);
         if (obj != NULL) {
-            fn_800B9138(obj, dt);
+            ArmWrestleLightBase_UpdateTurn(obj, dt);
             if (fn_800B9A78(*(u8**)(s + 0xA8)) != 0) {
                 f32 d = (f32)fabs(fn_800B9914(*(u8**)(s + 0xA8)) - target);
                 if (d < best) {

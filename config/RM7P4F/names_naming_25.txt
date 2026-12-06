@@ -1,0 +1,36 @@
+# naming_25: names from reading the code/asm (old new  # evidence)
+fn_800B268C ArmWrestle_Delete  # vtable lbl_8035E2B8 slot 0x8; experiment built by Session_800B2384 for level castle_arm_wrestle
+fn_800B2740 ArmWrestle_Init  # called by the constructor and ResetGame: camera slot, rig setup, gauges, registers five sub-objects, start sound
+fn_800B28E0 ArmWrestle_SetupRig  # sorts the zone objects by hash (wrestling_armA, wrestling_arm_handA, goo arm, lights) into the rig slots and wires them up
+fn_800B2F98 ArmWrestle_SetupHud  # called from Reset: clears the widget slots +0xA2C..+0xA44, looks the widgets up, sets the progress bars
+fn_800B3180 ArmWrestle_Shutdown  # called by the destructor and ResetGame: sends six events, releases the slot handles, unregisters the sub-objects
+fn_800B41EC ArmWrestle_Reset  # vtable slot 0xC (Reset): starts the music, sends the two events, sets the HUD up
+fn_800B4284 ArmWrestle_UpdateHints  # vtable slot 0x14: ExperimentBase_UpdateHints, then updates the two mech arms at +0x98/+0x9C
+fn_800B4314 ArmWrestle_UpdateGame  # vtable slot 0x58 (UpdateGame): timers, win/lose signals, +0x67C meter, progress bars
+fn_800B4984 ArmWrestle_ResetGame  # vtable slot 0x5C (ResetGame): Shutdown then Init
+fn_800B58B8 ArmWrestle_GetMeter  # vtable slot 0x64 (GetMeter): ratio of the record at +0x67C
+fn_800B5F20 ArmWrestleArm_Delete  # vtable lbl_8035E378 slot 0x8; entity built by Entity_800B5E64 (the goo arm), before the ArmWrestleArm* script functions
+fn_800B60A0 ArmWrestleArm_Reset  # called by ArmWrestle_Shutdown: copies the saved position back into the node, clears the motion fields
+fn_800B61C0 ArmWrestleArm_Init  # called by SetupRig for the goo arm: saves the position at +0x264, clears state, moves it back by the scale
+fn_800B6338 ArmWrestleArm_Update  # vtable slot 0x20: flags the list objects, virtual update, clears the flags
+fn_800B63F4 ArmWrestleArm_UpdateState  # per-frame: the two timers +0x2D4/+0x2D8 and state 3, then lean and tilt updates
+fn_800B6A88 ArmWrestleArm_UpdateTilt  # eases the tilt angle +0x2C4 toward +0x29C + +0x2A0, rebuilds the quat, places the arm
+fn_800B6E48 ArmWrestleArm_UpdateLean  # lean state machine (idle, roll new target, ease toward it) plus the direction latch
+fn_800B7A64 ArmWrestleHand_Delete  # vtable lbl_8035E568 slot 0x8; entity built by Entity_800B7A08, set up by SetupRig for wrestling_arm_handA
+fn_800B7B08 ArmWrestleHand_Init  # called by SetupRig for the hand: looks up the handle for node "BAse", stores it at +0x26C
+fn_800B7B50 ArmWrestleHand_Release  # called by ArmWrestle_Shutdown: releases the handle at +0x268
+fn_800B7BA8 ArmWrestleHand_Update  # vtable slot 0x20: list flag marking around the virtual update
+fn_800B7C74 ArmWrestleHand_LockOnto  # called by SetupRig: stores the target at +0x268, seeds the aim point, tests the path
+fn_800B7F14 ArmWrestleMechArm_Delete  # vtable lbl_8035E678 slot 0x8; entity built by Entity_800B7E34 (wrestling_armA), class of ArmWrestleMechArmIsWhichArm
+fn_800B8180 ArmWrestleMechArm_Reset  # called by ArmWrestle_Shutdown and the destructor: clears the pending item +0x28C, flags the list items
+fn_800B8224 ArmWrestleMechArm_Update  # vtable slot 0x20: list flag marking around the virtual update
+fn_800B82E0 ArmWrestleMechArm_UpdateMotion  # per-frame: tracks the range of movement, fires the stop/start event pair with the loop sound
+fn_800B8830 ArmWrestleMechArm_UpdateGauge  # eases the gauge +0x2B4 toward +0x2B0, clamps to 0..1, pushes it to the UI element
+fn_800B8A68 ArmWrestleMechArm_SetState  # sets the state byte +0x2E8 and sends the matching event to the list objects and +0x28C
+fn_800B8CFC ArmWrestleLightBase_Delete  # vtable lbl_8035E778 slot 0x8; entity built by Entity_800B8C54, set up by SetupRig for the light base prop
+fn_800B8D5C ArmWrestleLightBase_Init  # called by SetupRig for the light base: resets the follow state, caches the locator distance at +0x274
+fn_800B8E8C ArmWrestleLightBase_AttachLight  # attaches an object to a slot of the +0x264 table at the bone entry position
+fn_800B9008 ArmWrestleLightBase_ReleaseLights  # called by ArmWrestle_Shutdown: releases every item of the list at +0xB0
+fn_800B907C ArmWrestleLightBase_Update  # vtable slot 0x20: list flag marking around the virtual update
+fn_800B9138 ArmWrestleLightBase_UpdateTurn  # moves +0x29C toward the target +0x2A0, rebuilds the quat, fades the active light
+fn_800B9548 ArmWrestleLightBase_SetActiveLight  # switches the active slot +0x278: hides the old slot's object, shows the new one

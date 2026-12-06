@@ -14,14 +14,14 @@ void  ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
 s32   WorldGetEntityZone(void* world, void* entity);              // 0x80132458
 s32   fn_800130E8(u8* obj, s32 zone, s32 flag);                   // 0x800130E8
-void  fn_800B61C0(u8* e);                                         // 0x800B61C0
-void  fn_800B7B08(u8* e, u32 a, u32 b);                             // 0x800B7B08
-s32   fn_800B7C74(u8* e, u8* src, u32 hash);                      // 0x800B7C74
+void  ArmWrestleArm_Init(u8* e);                                         // 0x800B61C0
+void  ArmWrestleHand_Init(u8* e, u32 a, u32 b);                             // 0x800B7B08
+s32   ArmWrestleHand_LockOnto(u8* e, u8* src, u32 hash);                      // 0x800B7C74
 void  fn_800B7F8C(u8* e, u32 a, u32 b, u32 c);                    // 0x800B7F8C
 s32   fn_800B8624(u8* a, u8* b);                                  // 0x800B8624
 s32   fn_800B8708(u8* a, u8* b, u32 hash);                        // 0x800B8708
 void  fn_800B8A3C(u8* e, s32 idx);                                // 0x800B8A3C
-void  fn_800B8D5C(u8* e);                                         // 0x800B8D5C
+void  ArmWrestleLightBase_Init(u8* e);                                         // 0x800B8D5C
 BOOL  fn_800E6BD4(void);                                          // 0x800E6BD4
 void  WorldReset(u8* w, s32 arg);                                // 0x80128500
 void  WorldPickFocusEntity(u8* w);                                         // 0x80130A38
@@ -64,7 +64,7 @@ typedef u8*  (*FnP1)(void* self);
 typedef s32  (*FnI3)(void* self, s32 a, s32 b);
 typedef void (*OverlayFn)(void* h, s32 mode, u32 bits);
 
-// Hashes of the part names that SessionBegin / fn_800B28E0 sort the arm and light objects by.
+// Hashes of the part names that SessionBegin / ArmWrestle_SetupRig sort the arm and light objects by.
 static const u32 kHashWrestlingArmA     = 0xB90A07A0u;  // "wrestling_armA"
 static const u32 kHashWrestlingArmHandA = 0x8E7FD4E3u;  // "wrestling_arm_handA"
 static const u32 kHashGooArmA           = 0xB8E87466u;  // "goo_armA"
@@ -386,7 +386,7 @@ void fn_80128C20(u8* arg0) {
 // 0x800B28E0
 // Sorts a freshly loaded zone-1 model's objects by part-name hash into the arm / light /
 // bolt slots of the wrestling-arm rig (flagging each as claimed), then wires the rig up.
-void fn_800B28E0(u8* a) {
+void ArmWrestle_SetupRig(u8* a) {
     u8* arm = a;
     u8* hand = a + 8;
     u8* lightBase = a;
@@ -419,14 +419,14 @@ void fn_800B28E0(u8* a) {
             *(u32*)(obj + 0x15C) |= 0x400000;
             *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
             *(u32*)(obj + 0xF4) = 0x016A38A5;
-            fn_800B7B08(obj, kHashBAse, 0x07F0CBA7u);
+            ArmWrestleHand_Init(obj, kHashBAse, 0x07F0CBA7u);
             break;
         case kHashGooArmA:
             *(u8**)(a + 0x94) = obj;
             *(u32*)(obj + 0x15C) |= 0x400000;
             *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
             *(u32*)(obj + 0xF4) = 0x016A38A5;
-            fn_800B61C0(obj);
+            ArmWrestleArm_Init(obj);
             break;
         case kHashLightBaseA:
             if (nBase < 5) {
@@ -434,7 +434,7 @@ void fn_800B28E0(u8* a) {
                 *(u32*)(obj + 0x15C) |= 0x400000;
                 *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
                 *(u32*)(obj + 0xF4) = 0x016A38A5;
-                fn_800B8D5C(obj);
+                ArmWrestleLightBase_Init(obj);
                 lightBase += 0x14;
                 nBase++;
             } else {
@@ -509,8 +509,8 @@ void fn_800B28E0(u8* a) {
     *(u32*)(a + 0x1E8) = fn_801EC880(*(u8**)(a + 0x98) + 0x94, 0xE6A2C82Au);
     *(u32*)(a + 0x1EC) = fn_801EC880(*(u8**)(a + 0x9C) + 0x94, 0xE6A2C82Au);
     for (s32 k = 0; k < 2; k++) fn_800B8A3C(*(u8**)(a + 0x98 + k * 4), k);
-    fn_800B7C74(*(u8**)(a + 0xA0), *(u8**)(a + 0x94), 0xE3D96AECu);
-    fn_800B7C74(*(u8**)(a + 0xA4), *(u8**)(a + 0x94), 0x58115C13u);
+    ArmWrestleHand_LockOnto(*(u8**)(a + 0xA0), *(u8**)(a + 0x94), 0xE3D96AECu);
+    ArmWrestleHand_LockOnto(*(u8**)(a + 0xA4), *(u8**)(a + 0x94), 0x58115C13u);
     fn_800B8624(*(u8**)(a + 0x98), *(u8**)(a + 0xA0));
     fn_800B8624(*(u8**)(a + 0x9C), *(u8**)(a + 0xA4));
     fn_800B8708(*(u8**)(a + 0x98), *(u8**)(a + 0x148), 0x1C928056u);

@@ -18,7 +18,7 @@ extern "C" {
 
 // 0x800BC9E4
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800BC9E4(u8* p, s32 del) {
+u8* MysticBrewGhost_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -30,7 +30,7 @@ u8* fn_800BC9E4(u8* p, s32 del) {
 
 // 0x800BD8E8
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800BD8E8(u8* p, s32 del) {
+u8* MysticBrewPowerUp_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -42,7 +42,7 @@ u8* fn_800BD8E8(u8* p, s32 del) {
 
 // 0x800BE344
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800BE344(u8* p, s32 del) {
+u8* MysticBrewProjectile_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {

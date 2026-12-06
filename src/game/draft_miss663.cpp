@@ -467,7 +467,7 @@ void fn_800A23FC(u8* self, u8* node) {
 // +-0.5555556, step capped at 10), rebuilds the quaternion at p+0x27C from it about the axis
 // of p+0x28C, writes it to the object at p+4 and places that object p[0x2F4] behind the pivot
 // p[0x264..0x26C] along the quaternion's axis. Skipped while the mode at +0x2B4 is 3.
-void fn_800B6A88(u8* p, f32 dt) {
+void ArmWrestleArm_UpdateTilt(u8* p, f32 dt) {
     if (*(s32*)(p + 0x2B4) != 3) {
         f32 a = *(f32*)(p + 0x29C);
         f32 b = *(f32*)(p + 0x2A0);

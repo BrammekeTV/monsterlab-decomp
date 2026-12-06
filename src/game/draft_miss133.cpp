@@ -1,4 +1,4 @@
-// Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, fn_800A79A0, fn_800B2384, fn_800B82E0,
+// Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, fn_800A79A0, fn_800B2384, ArmWrestleMechArm_UpdateMotion,
 // fn_800B9AA0, fn_800C8468, fn_800CE480, fn_801088F0, IngredientsBook_Init, fn_801186FC, fn_801191C8.
 #include <math.h>
 #include <stdint.h>
@@ -24,11 +24,11 @@ void fn_8006FC04(void);                             // 0x8006FC04
 void   fn_80075264(u8* p, s32 v);                      // 0x80075264
 s32    fn_800A4320(u8* obj, f32* pos);                // 0x800A4320
 u8*    fn_800A43A8(u8* p, s32 group, s32 idx);         // 0x800A43A8 (returns the entry pointer)
-void   fn_800A81A8(u8* p);                             // 0x800A81A8
-void   fn_800B2740(u8* p);                             // 0x800B2740
+void   GrowJuice_SetupZone(u8* p);                             // 0x800A81A8
+void   ArmWrestle_Init(u8* p);                             // 0x800B2740
 void   fn_800B5990(u8* p);                             // 0x800B5990
-void   fn_800B8830(u8* p, f32 v);                      // 0x800B8830
-void   fn_800B9D94(u8* p);                             // 0x800B9D94
+void   ArmWrestleMechArm_UpdateGauge(u8* p, f32 v);                      // 0x800B8830
+void   MysticBrew_SetupZone(u8* p);                             // 0x800B9D94
 void fn_800BF97C(u8* arg0);               // 0x800BF97C
 void fn_800BFAC0(u8* arg0, f32* arg1);       // 0x800BFAC0
 s32    fn_800C0AE8(u8* p);                             // 0x800C0AE8
@@ -222,7 +222,7 @@ u8* fn_800A79A0(u8* arg0) {
     *(f32*)(arg0 + 0x734) = 1.0f;
     // (the original also fills a dead stack matrix here)
     (*(SetupVFn*)(*(u8**)(arg0 + 0x4) + 0x54))(arg0, 320.0f, 1.0f, 0.0f);
-    fn_800A81A8(arg0);
+    GrowJuice_SetupZone(arg0);
     *(f32*)(arg0 + 0x6A0) = 70.0f;
     *(f32*)(arg0 + 0x150) = lbl_80346CF0[RaySceneTest(NULL)];
     fn_801F8F34(arg0 + 0x21C, 0.1f);
@@ -246,7 +246,7 @@ u8* fn_800A79A0(u8* arg0) {
 
 // 0x800B2384
 // Constructor: base init (type 10), clears the 4 records of 0x14 bytes at +0xBC, builds sub-objects
-// at +0x1F0/+0x2AC/+0x360/+0x460/+0x514 and +0x620, clears the float slots, then fn_800B2740.
+// at +0x1F0/+0x2AC/+0x360/+0x460/+0x514 and +0x620, clears the float slots, then ArmWrestle_Init.
 u8* fn_800B2384(u8* arg0) {
     u8* e;
     ExperimentBase_Construct(arg0, 0xA);
@@ -289,7 +289,7 @@ u8* fn_800B2384(u8* arg0) {
     *(s32*)(arg0 + 0x154) = 0;
     *(s32*)(arg0 + 0x158) = 0;
     *(s32*)(arg0 + 0x15C) = 0;
-    fn_800B2740(arg0);
+    ArmWrestle_Init(arg0);
     fn_80075264(arg0, 0x37A);
     *(s32*)(arg0 + 0x8) = 0x157;
     *(s32*)(arg0 + 0xC) = 0x158;
@@ -318,7 +318,7 @@ static void SendEventFlagged(u8* arg0, u32 hash) {
 // of the distance between the current and previous entry (0xC8 bytes each, table at +0x98, field
 // +0x5C), and fires a stop/start event pair (with the loop sound at +0x2C0) when the current entry's
 // value stops/starts changing against the last-seen value at +0x2C8.
-void fn_800B82E0(u8* arg0, f32 dt) {
+void ArmWrestleMechArm_UpdateMotion(u8* arg0, f32 dt) {
     f32 len = 0.0f;
     u8* tbl;
     u8* cur;
@@ -338,7 +338,7 @@ void fn_800B82E0(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x2A4) = *(f32*)(arg0 + 0x2A0) - *(f32*)(arg0 + 0x29C);
     cur = *(u8**)(arg0 + 0x98) + *(s32*)(arg0 + 0x294) * 0xC8;
     delta = *(f32*)(cur + 0x5C) - *(f32*)(arg0 + 0x2C8);
-    if (*(u8*)(arg0 + 0x264) != 0) fn_800B8830(arg0, delta);
+    if (*(u8*)(arg0 + 0x264) != 0) ArmWrestleMechArm_UpdateGauge(arg0, delta);
     if (delta > -0.0001f && delta < 0.0001f) {
         if (*(u8*)(arg0 + 0x2C4) != 0) {
             EnsureVoiceHandle();
@@ -379,7 +379,7 @@ u8* fn_800B9AA0(u8* arg0) {
     for (i = 0x130; i <= 0x14C; i += 4) *(s32*)(arg0 + i) = 0;
     *(s32*)(arg0 + 0x238) = 0;
     *(s32*)(arg0 + 0x23C) = 0;
-    fn_800B9D94(arg0);
+    MysticBrew_SetupZone(arg0);
     target = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
     pos[0] = *(f32*)(target + 0x0);
     pos[1] = *(f32*)(target + 0x4);

@@ -183,7 +183,7 @@ extern "C" void fn_800B5B30(u8* a3) {
 }
 
 // 0x800BCC10
-extern "C" void fn_800BCC10(u8* a3) {
+extern "C" void MysticBrewGhost_Reset(u8* a3) {
     f32 t0 = lbl_805FE280;
     *(s32*)(a3 + 0x264) = 0;
     *(f32*)(a3 + 0x268) = t0;

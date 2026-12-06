@@ -6,13 +6,13 @@ extern "C" {
 
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 
-void fn_800AB0D4(u8* p);                      // 0x800AB0D4
-void fn_800AC06C(u8* p);                      // 0x800AC06C
-void fn_800ACE48(u8* p);                      // 0x800ACE48
-void fn_800ADBE0(u8* p);                      // 0x800ADBE0
-void fn_800AF960(u8* p);                      // 0x800AF960
-void fn_800B0B88(u8* p);                      // 0x800B0B88
-void fn_800B1564(u8* p);                      // 0x800B1564
+void GrowJuiceProjectile_Reset(u8* p);                      // 0x800AB0D4
+void GrowJuiceSeed_Reset(u8* p);                      // 0x800AC06C
+void GrowJuiceLauncher_Reset(u8* p);                      // 0x800ACE48
+void GrowJuiceTentacle_Reset(u8* p);                      // 0x800ADBE0
+void GrowJuiceWeapon_Reset(u8* p);                      // 0x800AF960
+void GrowJuiceWeaponBase_Reset(u8* p);                      // 0x800B0B88
+void GrowJuiceHeart_Reset(u8* p);                      // 0x800B1564
 void fn_800B1F88(u8* p);                      // 0x800B1F88
 
 void fn_801455E0(f32* out, u8* quat);         // 0x801455E0
@@ -60,16 +60,16 @@ static void ResetVoiceHandle(void) {
 // 0x800A8810
 // Resets the effect manager: releases every slot table (6, 10, 14 and 7 entries plus single
 // handles), restores defaults and re-registers its sub-records.
-void fn_800A8810(u8* arg0) {
+void GrowJuice_Clear(u8* arg0) {
     u8* p = arg0;
     for (s32 i = 0; i < 6; i++, p += 4) {
         if (*(u8**)(p + 0x98) != NULL) {
-            fn_800ACE48(*(u8**)(p + 0x98));
+            GrowJuiceLauncher_Reset(*(u8**)(p + 0x98));
             *(s32*)(p + 0x98) = 0;
         }
     }
     if (*(u8**)(arg0 + 0x94) != NULL) {
-        fn_800B1564(*(u8**)(arg0 + 0x94));
+        GrowJuiceHeart_Reset(*(u8**)(arg0 + 0x94));
         *(s32*)(arg0 + 0x94) = 0;
     }
     if (*(u8**)(arg0 + 0x90) != NULL) {
@@ -77,24 +77,24 @@ void fn_800A8810(u8* arg0) {
         *(s32*)(arg0 + 0x90) = 0;
     }
     if (*(u8**)(arg0 + 0xB0) != NULL) {
-        fn_800AF960(*(u8**)(arg0 + 0xB0));
+        GrowJuiceWeapon_Reset(*(u8**)(arg0 + 0xB0));
         *(s32*)(arg0 + 0xB0) = 0;
     }
     if (*(u8**)(arg0 + 0xB4) != NULL) {
-        fn_800B0B88(*(u8**)(arg0 + 0xB4));
+        GrowJuiceWeaponBase_Reset(*(u8**)(arg0 + 0xB4));
         *(s32*)(arg0 + 0xB4) = 0;
     }
     p = arg0;
     for (s32 i = 0; i < 10; i++, p += 4) {
         if (*(u8**)(p + 0xB8) != NULL) {
-            fn_800AB0D4(*(u8**)(p + 0xB8));
+            GrowJuiceProjectile_Reset(*(u8**)(p + 0xB8));
             *(s32*)(p + 0xB8) = 0;
         }
     }
     p = arg0;
     for (s32 i = 0; i < 14; i++, p += 4) {
         if (*(u8**)(p + 0xE0) != NULL) {
-            fn_800AC06C(*(u8**)(p + 0xE0));
+            GrowJuiceSeed_Reset(*(u8**)(p + 0xE0));
             *(s32*)(p + 0xE0) = 0;
         }
     }
@@ -102,13 +102,13 @@ void fn_800A8810(u8* arg0) {
     for (s32 i = 0; i < 7; i++, p += 4) {
         if (*(s32*)(p + 0x134) != 0) *(s32*)(p + 0x134) = 0;
         if (*(u8**)(p + 0x118) != NULL) {
-            fn_800ADBE0(*(u8**)(p + 0x118));
+            GrowJuiceTentacle_Reset(*(u8**)(p + 0x118));
             *(s32*)(p + 0x118) = 0;
         }
     }
     *(s32*)(arg0 + 0x6A4) = 0;
     *(f32*)(arg0 + 0x6A0) = lbl_805FDF28;
-    // The asm passes the leftover r3 (the last fn_800ADBE0 slot or 0) as the ray argument.
+    // The asm passes the leftover r3 (the last GrowJuiceTentacle_Reset slot or 0) as the ray argument.
     s32 idx = RaySceneTest(NULL);
     f32 zero = lbl_805FDF18;
     f32 one = lbl_805FDF1C;
@@ -136,7 +136,7 @@ void fn_800A8810(u8* arg0) {
 // extent (normalized cross with the up vector scaled by half the length), then looks up the
 // scene entry for arg1 and pushes the box corners into its collision shape.
 // (The original has an unreachable first path, skipped by a branch; omitted.)
-void fn_800AB6A0(u8* arg0, u32 arg1) {
+void GrowJuiceProjectile_SetupSweepBox(u8* arg0, u32 arg1) {
     f32 zero = lbl_805FDF98;
     f32 one = lbl_805FDF9C;
     f32 dx = *(f32*)(arg0 + 0x264) - *(f32*)(arg0 + 0x270);
@@ -215,7 +215,7 @@ static void MarkMoved(u8* arg0) {
 // 0x800AC0F0
 // Per-frame update of the flying object: state 1 lifts it with gravity-like drag and spins it,
 // raising by the clamped height fraction; state 3 pushes it along its rotation axis.
-void fn_800AC0F0(u8* arg0, f32 dt) {
+void GrowJuiceSeed_Update(u8* arg0, f32 dt) {
     s32 state = *(s32*)(arg0 + 0x264);
     if (state == 1) {
         u8* pos = *(u8**)(arg0 + 0x4);

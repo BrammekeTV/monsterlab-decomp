@@ -11,8 +11,8 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 s32   RaySceneTest(void* ray);                                      // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                                // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);
-void  fn_800BCC10(u8* p);                                           // 0x800BCC10
-void  fn_800BD978(u8* p);                                           // 0x800BD978
+void  MysticBrewGhost_Reset(u8* p);                                           // 0x800BCC10
+void  MysticBrewPowerUp_Reset(u8* p);                                           // 0x800BD978
 void  fn_800BF700(u8* p);                                           // 0x800BF700
 void  fn_801455E0(f32* out, u8* quat);                              // 0x801455E0
 void  fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
@@ -59,7 +59,7 @@ extern "C" {
 // quaternion at +0x27C from the owner's Euler angles and the axis, positions the object's
 // transform from it, and aligns the orientation. Then fades +0x2AC up or down by +0x2A9 and
 // writes it into the +0x44 float of the sub-block at +0x90 of the object in slot +0x278.
-void fn_800B9138(u8* arg0, f32 dt) {
+void ArmWrestleLightBase_UpdateTurn(u8* arg0, f32 dt) {
     s32 settled = 0;
     f32 diff = *(f32*)(arg0 + 0x29C) - *(f32*)(arg0 + 0x2A0);
     if (diff > lbl_805FE220 && diff < lbl_805FE224) {
@@ -149,27 +149,27 @@ void fn_800B9138(u8* arg0, f32 dt) {
 // 0x800BA2E8
 // Releases and clears every slot of the object table: three groups of six, two groups of two,
 // the plain pointer ranges, the single block at +0x238, and the key at +0x3BC in the global list.
-void fn_800BA2E8(u8* arg0) {
+void MysticBrew_Clear(u8* arg0) {
     s32 i;
     for (i = 0; i < 6; i++) {
-        fn_800BCC10(((u8**)(arg0 + 0xDC))[i]);
+        MysticBrewGhost_Reset(((u8**)(arg0 + 0xDC))[i]);
         ((u8**)(arg0 + 0xDC))[i] = NULL;
-        fn_800BCC10(((u8**)(arg0 + 0x10C))[i]);
+        MysticBrewGhost_Reset(((u8**)(arg0 + 0x10C))[i]);
         ((u8**)(arg0 + 0x10C))[i] = NULL;
-        fn_800BCC10(((u8**)(arg0 + 0xF4))[i]);
+        MysticBrewGhost_Reset(((u8**)(arg0 + 0xF4))[i]);
         ((u8**)(arg0 + 0xF4))[i] = NULL;
     }
     for (i = 0; i < 18; i++) {
         ((u8**)(arg0 + 0x94))[i] = NULL;
     }
     for (i = 0; i < 2; i++) {
-        fn_800BD978(((u8**)(arg0 + 0x160))[i]);
+        MysticBrewPowerUp_Reset(((u8**)(arg0 + 0x160))[i]);
         ((u8**)(arg0 + 0x160))[i] = NULL;
-        fn_800BD978(((u8**)(arg0 + 0x158))[i]);
+        MysticBrewPowerUp_Reset(((u8**)(arg0 + 0x158))[i]);
         ((u8**)(arg0 + 0x158))[i] = NULL;
-        fn_800BD978(((u8**)(arg0 + 0x150))[i]);
+        MysticBrewPowerUp_Reset(((u8**)(arg0 + 0x150))[i]);
         ((u8**)(arg0 + 0x150))[i] = NULL;
-        fn_800BD978(((u8**)(arg0 + 0x168))[i]);
+        MysticBrewPowerUp_Reset(((u8**)(arg0 + 0x168))[i]);
         ((u8**)(arg0 + 0x168))[i] = NULL;
     }
     for (i = 0; i < 8; i++) {
@@ -191,7 +191,7 @@ void fn_800BA2E8(u8* arg0) {
 // 0x800BC704
 // Returns 0 when any live object in the 18-slot list (+0x94) or any of the eight slots at
 // +0x130 lies within the RaySceneTest-scaled radius of point pos, else 1.
-s32 fn_800BC704(u8* arg0, f32* pos) {
+s32 MysticBrew_IsSpawnPointClear(u8* arg0, f32* pos) {
     f32 r = lbl_80346D60[RaySceneTest(arg0)];
     f32 r2 = r * r;
     u8** list = (u8**)(arg0 + 0x94);
@@ -256,7 +256,7 @@ static inline void RotateTrail(u8* arg0) {
 // Sets mode 5, stores from/to at +0x270/+0x27C and a table value at +0x288, places the
 // transform at from, aims the orientation along to - from (scaled by 18, kept at +0x264),
 // sends event 0x221E3DE2 to itself, and rotates the position trail of the linked object (twice).
-void fn_800BE5EC(u8* arg0, f32* from, f32* to) {
+void MysticBrewProjectile_LaunchAimed(u8* arg0, f32* from, f32* to) {
     *(s32*)(arg0 + 0x290) = 5;
     f32 tbl = lbl_80346E30[RaySceneTest(arg0)];
     *(f32*)(arg0 + 0x270) = from[0];
