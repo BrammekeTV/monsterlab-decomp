@@ -31,18 +31,18 @@ u8* Entity_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
 void fn_800C20FC(u8* p);                                         // 0x800C20FC
 void fn_800C2180(u8* p, u8* tbl, s32 n);                         // 0x800C2180
-void fn_800A0FB4(u8* p);                                         // 0x800A0FB4
+void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
 u8* fn_800A3128(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
 u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
-void fn_800A11F4(u8* p);                                         // 0x800A11F4
-void fn_800A71C8(u8* p, u32 a);                                  // 0x800A71C8
+void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
+void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 f64 Thunk___ieee754_acos_8033F1F4(f64 x);                                          // 0x8033F1F4
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void operator_delete(void* p);                                   // 0x801D426C
 s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
 void fn_8033B09C(void);                                          // 0x8033B09C
-void fn_800A3188(u8* tree, u8* node);                            // 0x800A3188
+void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            // 0x800A3188
 void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 s32 fn_800AEF38(u8* t);                                          // 0x800AEF38
 s32 fn_800AEF98(u8* t, s32 a, u32 hash);                         // 0x800AEF98
@@ -157,7 +157,7 @@ static inline u8* PathTarget(u8* s) {
 }
 
 // Post-order delete of the top four levels of a std::map tree (root = depth 0); children of the
-// depth-3 nodes go through fn_800A3188.
+// depth-3 nodes go through CastleSaw_TreeFreeSubtree.
 static void EraseSlice(u8* tree, u8* n, s32 depth) {
     if (n == NULL) return;
     for (s32 k = 0; k < 2; k++) {
@@ -165,7 +165,7 @@ static void EraseSlice(u8* tree, u8* n, s32 depth) {
         if (depth < 3) {
             EraseSlice(tree, c, depth + 1);
         } else if (c != NULL) {
-            fn_800A3188(tree, c);
+            CastleSaw_TreeFreeSubtree(tree, c);
         }
     }
     operator_delete(n);

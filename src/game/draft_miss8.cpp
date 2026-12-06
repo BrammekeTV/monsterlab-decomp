@@ -177,7 +177,7 @@ void* fn_800701A4(void) {
 // 0x800A75C8
 // Swings the HUD needle widget: maps the ratio at +0x264 (over the table entry) to an angle between
 // -62.68 and 108.04 degrees (via 26.4 at the midpoint), stores it in radians and refreshes the widget.
-void fn_800A75C8(u8* arg0) {
+void SawBlade_UpdateNeedle(u8* arg0) {
     u8* hud = (u8*)fn_80070F4C();
     if (hud != NULL) {
         u8* needle = (u8*)UIWidgetFindChild(hud, kHashBuzzsawNeedle);

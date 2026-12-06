@@ -40,7 +40,7 @@ extern "C" void AstralRift_StartMusic(void) {
 }
 
 // 0x800A19B0
-extern "C" void fn_800A19B0(void) {
+extern "C" void CastleSaw_StartMusic(void) {
     app_PlayMusic(0x8D4B9D04, lbl_805FDE50);
 }
 
@@ -127,7 +127,7 @@ extern "C" void fn_800C6A28(u8* a3) {
 }
 
 // 0x800A71C8
-extern "C" void fn_800A71C8(u8* a3, s32 a4) {
+extern "C" void SawBlade_SendEvent(u8* a3, s32 a4) {
     EventSend(gEventMgr, a3, (void*)0, a4, 0, 0, 1, 0);
 }
 

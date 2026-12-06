@@ -21,10 +21,10 @@ void  PropPlayAnim(void* prop, int a, int b, BOOL once);                      //
 void  Prop_Update(u8* p, f32 delta);                                          // 0x8006AADC
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);            // 0x8006FA44
 u8*   fn_8006FBDC(void);                                                      // 0x8006FBDC
-void  fn_800A1850(u8* p, u8* target);                                         // 0x800A1850
-void  fn_800A39A4(u8* p);                                                     // 0x800A39A4
-void  fn_800A424C(u8* p);                                                     // 0x800A424C
-u8*   fn_800A4EE4(u8* tree, u32 key);                                         // 0x800A4EE4
+void  CastleSaw_PlaceArm(u8* p, u8* target);                                         // 0x800A1850
+void  SawPath_SortEntries(u8* p);                                                     // 0x800A39A4
+void  SawPath_ReleaseObstacles(u8* p);                                                     // 0x800A424C
+u8*   CastleSaw_PickRandomPath(u8* tree, u32 key);                                         // 0x800A4EE4
 u8*   fn_800A5B4C(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll); // 0x800A5B4C
 u8*   fn_800A59BC(u8* tree, u8* hint, u8 left, u8 all, void* val);            // 0x800A59BC
 void  fn_800C1B78(u8* p);                                                     // 0x800C1B78
@@ -36,8 +36,8 @@ s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);          //
 void  fn_801EC080(u8* a, u8* b);                                              // 0x801EC080
 
 void  fn_800A3638(u8** out, u8* tree, u32* key);                              // 0x800A3638
-void  fn_800A3E08(u8* arg0, u8* arg1);                                        // 0x800A3E08
-void  fn_800A3F2C(u8* arg0, u8* arg1);                                        // 0x800A3F2C
+void  SawPath_PlaceAt(u8* arg0, u8* arg1);                                        // 0x800A3E08
+void  SawPath_AssignObstacles(u8* arg0, u8* arg1);                                        // 0x800A3F2C
 
 extern u8   lbl_803C6BF0[];   // 0x803C6BF0 (block passed to fn_8006FA44)
 extern u8   lbl_803C6C08[];   // 0x803C6C08 (three 8-byte pairs)
@@ -67,27 +67,27 @@ void fn_800A3418(void) {
 
 // 0x800A355C
 // Init: base init, picks a linked object from the tree, binds it, resets the anim-state flag.
-void fn_800A355C(u8* arg0) {
+void SawTrack_BindPath(u8* arg0) {
     f32 vec[3];
     u8* out[2];
 
     fn_800C1B78(arg0);
     u8* link = *(u8**)(arg0 + 0x9C);
     u32 key = link ? *(u32*)(link + 0x8) : 0;
-    u8* obj = fn_800A4EE4(lbl_805FB160, key);
+    u8* obj = CastleSaw_PickRandomPath(lbl_805FB160, key);
     *(u8**)(arg0 + 0x2A4) = obj;
     if (obj != NULL) {
         vec[2] = lbl_805FDE90;
         vec[1] = lbl_805FDE90;
         vec[0] = lbl_805FDE90;
         fn_801B5338(arg0, *(u8**)(arg0 + 0x2A4), 0x206114EFu, vec, 0);
-        fn_800A3E08(*(u8**)(arg0 + 0x2A4), arg0);
+        SawPath_PlaceAt(*(u8**)(arg0 + 0x2A4), arg0);
     }
     fn_800A3638(out, lbl_805FB164, &lbl_805F8B38);
     u8* r = (*(VFnRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
     *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 0;
     if (fn_8006FBDC() != NULL) {
-        fn_800A1850(fn_8006FBDC(), arg0);
+        CastleSaw_PlaceArm(fn_8006FBDC(), arg0);
     }
 }
 
@@ -135,7 +135,7 @@ void fn_800A3638(u8** out, u8* tree, u32* key) {
 
 // 0x800A36E8
 // Teardown: plays the clip from the anim set, flags the component, releases the linked object.
-void fn_800A36E8(u8* arg0) {
+void SawTrack_ReleasePath(u8* arg0) {
     u8* link = *(u8**)(arg0 + 0x9C);
     if (link != NULL) {
         u8* set = *(u8**)(link + 0x48);
@@ -148,7 +148,7 @@ void fn_800A36E8(u8* arg0) {
     u8* obj = *(u8**)(arg0 + 0x2A4);
     if (obj != NULL) {
         fn_801B50B0(arg0, obj);
-        fn_800A424C(*(u8**)(arg0 + 0x2A4));
+        SawPath_ReleaseObstacles(*(u8**)(arg0 + 0x2A4));
     }
     fn_800C1D44(arg0);
 }
@@ -170,7 +170,7 @@ void fn_800A3790(u8* arg0) {
 
 // 0x800A381C
 // Update: sets flag 1 on each list item's transform, runs base + virtual update, clears the flag.
-void fn_800A381C(u8* arg0, f32 dt) {
+void SawTrack_Update(u8* arg0, f32 dt) {
     for (u8* n = *(u8**)(arg0 + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
         u8* item = *(u8**)(n + 0x4);
         if (item != NULL) {
@@ -191,8 +191,8 @@ void fn_800A381C(u8* arg0, f32 dt) {
 
 // 0x800A3CAC
 // Looks up each 0xC8-byte record's key in the tree; on the first hit inserts a value there.
-// Then finishes with fn_800A39A4 and clears flags on the prop.
-void fn_800A3CAC(u8* arg0, u8* arg1, s32 arg2) {
+// Then finishes with SawPath_SortEntries and clears flags on the prop.
+void SawPath_Register(u8* arg0, u8* arg1, s32 arg2) {
     struct { s32 key; u8* obj; } sp10[3];
     void* spC;
     u8 sp8, sp9;
@@ -225,7 +225,7 @@ void fn_800A3CAC(u8* arg0, u8* arg1, s32 arg2) {
             break;
         }
     }
-    fn_800A39A4(arg0);
+    SawPath_SortEntries(arg0);
     *(u32*)(arg0 + 0x15C) |= 0x400000;
     if ((*(VFnRetPtr*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
         u8* r = (*(VFnRetPtr*)(*(u8**)arg0 + 0xC))(arg0);
@@ -237,8 +237,8 @@ void fn_800A3CAC(u8* arg0, u8* arg1, s32 arg2) {
 
 // 0x800A3E08
 // Copies position (3 floats) and orientation (4 floats) from arg1's transform into arg0's,
-// marks it dirty, syncs the entity, then runs fn_801EC080 and fn_800A3F2C.
-void fn_800A3E08(u8* arg0, u8* arg1) {
+// marks it dirty, syncs the entity, then runs fn_801EC080 and SawPath_AssignObstacles.
+void SawPath_PlaceAt(u8* arg0, u8* arg1) {
     u8* src = *(u8**)(arg1 + 0x4);
     u8* dst = *(u8**)(arg0 + 0x4);
     *(f32*)(dst + 0x0) = *(f32*)(src + 0x0);
@@ -261,13 +261,13 @@ void fn_800A3E08(u8* arg0, u8* arg1) {
     *(u8*)(arg0 + 0x364) = 1;
     EntitySyncTransform(arg0, 0);
     fn_801EC080(arg0 + 0x94, arg0);
-    fn_800A3F2C(arg0, arg1);
+    SawPath_AssignObstacles(arg0, arg1);
 }
 
 // 0x800A3F2C
 // For each of three groups, looks up the saw-type hash in the tree and assigns the first matching
 // unclaimed entry to every slot (flag byte at +0x264 clear), then sorts the +0x338 entries by x.
-void fn_800A3F2C(u8* arg0, u8* arg1) {
+void SawPath_AssignObstacles(u8* arg0, u8* arg1) {
     (void)arg1;
     u8* tree = lbl_805FB164;
     u8* slotBase = arg0;
@@ -341,7 +341,7 @@ void fn_800A3F2C(u8* arg0, u8* arg1) {
 // 0x800A415C
 // Update: base update, then for each slot places its object at the record's position, marks the
 // transform dirty and syncs it.
-void fn_800A415C(u8* arg0, f32 dt) {
+void SawPath_Update(u8* arg0, f32 dt) {
     Prop_Update(arg0, dt);
     u8* slotBase = arg0;
     u8* countBase = arg0;

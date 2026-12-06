@@ -119,7 +119,7 @@ static s32 RingContains(s32 head, s32 tail, s32 cap, s32 idx) {
     return 1;
 }
 
-// Red-black tree node used by fn_800A2AEC: left at +0, right at +4, parent pointer with the colour
+// Red-black tree node used by CastleSaw_TreeInsertFixup: left at +0, right at +4, parent pointer with the colour
 // in bit 0 (1 = red) at +8.
 static inline u8*& NodeLeft(u8* n) { return *(u8**)(n + 0x0); }
 static inline u8*& NodeRight(u8* n) { return *(u8**)(n + 0x4); }
@@ -344,7 +344,7 @@ void GetFriendStatusString(s32 a, s32 b) {
 // 0x800A2AEC
 // Red-black insert fixup: colours node red, then recolours/rotates up the tree until the parent is
 // black or the root is reached, and finally paints the (possibly new) root black.
-void fn_800A2AEC(u8* node, u8* root) {
+void CastleSaw_TreeInsertFixup(u8* node, u8* root) {
     NodeSetRed(node);
     while (node != root && NodeIsRed(NodeParent(node))) {
         u8* p = NodeParent(node);

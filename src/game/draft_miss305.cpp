@@ -5,7 +5,7 @@
 extern "C" {
 u8*   fn_800DEC78(u8* arg0, s32 arg1);                          // 0x800DEC78
 
-void  fn_800A2AEC(u8* node, u8* root);                          // 0x800A2AEC
+void  CastleSaw_TreeInsertFixup(u8* node, u8* root);                          // 0x800A2AEC
 void  fn_800A53B8(u8* dst, u8* src);                            // 0x800A53B8
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 s32   fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
@@ -98,7 +98,7 @@ u8* fn_800A526C(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
     if (isLeft != 0) *(u8**)(parent + 0x0) = node;
     else             *(u8**)(parent + 0x4) = node;
     *(s32*)tree = *(s32*)tree + 1;
-    fn_800A2AEC(node, *(u8**)(tree + 4));
+    CastleSaw_TreeInsertFixup(node, *(u8**)(tree + 4));
     if (setHead != 0) *(u8**)(tree + 0xC) = node;
     if (guard != NULL) operator_delete(guard);
     return node;

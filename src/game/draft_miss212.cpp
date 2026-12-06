@@ -27,18 +27,18 @@ u8* fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
 void fn_800C20FC(u8* p);                                         // 0x800C20FC
 void fn_800C2180(u8* p, u8* tbl, s32 n);                         // 0x800C2180
-void fn_800A0FB4(u8* p);                                         // 0x800A0FB4
+void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
 u8* fn_800A3128(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
 u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
-void fn_800A11F4(u8* p);                                         // 0x800A11F4
-void fn_800A71C8(u8* p, u32 a);                                  // 0x800A71C8
+void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
+void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 f64 fn_8033F1F4(f64 x);                                          // 0x8033F1F4
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void operator_delete(void* p);                                   // 0x801D426C
 s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
 void fn_8033B09C(void);                                          // 0x8033B09C
-void fn_800A3188(u8* tree, u8* node);                            // 0x800A3188
+void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            // 0x800A3188
 void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 
 void fn_800B8E8C(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
@@ -134,7 +134,7 @@ static inline s32 ClampedRayScene(void) {
 }
 
 // Post-order delete of the top four levels of a std::map tree (root = depth 0); children of the
-// depth-3 nodes go through fn_800A3188.
+// depth-3 nodes go through CastleSaw_TreeFreeSubtree.
 static void EraseSlice(u8* tree, u8* n, s32 depth) {
     if (n == NULL) return;
     for (s32 k = 0; k < 2; k++) {
@@ -142,7 +142,7 @@ static void EraseSlice(u8* tree, u8* n, s32 depth) {
         if (depth < 3) {
             EraseSlice(tree, c, depth + 1);
         } else if (c != NULL) {
-            fn_800A3188(tree, c);
+            CastleSaw_TreeFreeSubtree(tree, c);
         }
     }
     operator_delete(n);
@@ -313,7 +313,7 @@ u8* fn_8009F8E8(u8* p) {
     lbl_805FB158 = p;
     lbl_805FB160 = p + 0xCD8;
     lbl_805FB164 = p + 0xCE8;
-    fn_800A0FB4(p);
+    CastleSaw_FindProps(p);
     u8* world = *(u8**)gWorldState;
     u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
     for (s32 j = 0; j < *(s32*)(zone + 0x98); j++) {
@@ -371,8 +371,8 @@ u8* fn_8009F8E8(u8* p) {
             *(u32*)(ent + 0x30) = *(u32*)(ent + 0x30) & ~1u;
         }
     }
-    fn_800A71C8(*(u8**)(p + 0xC8C), 0x2397C385u);
-    fn_800A11F4(p);
+    SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x2397C385u);
+    CastleSaw_RegisterPaths(p);
     *(s32*)(p + 0xC84) = 1;
     fn_800C2180(p + 0xC74, lbl_803C6C08, 3);
     (*(VFnSelfArg*)(*(u8**)(p + 0x160) + 0xC))(p + 0x8C, p + 0xC74);
@@ -397,7 +397,7 @@ u8* fn_8009F8E8(u8* p) {
 // to the +Y axis (signed by the +X dot), rotates two reference offsets by it in the XY plane,
 // translates them by the sub-object position, stores them at +0xC94/+0xCA0 and hands them to the
 // two global objects (slots 0x2C/0x1C on the first, 0x98 on the second).
-void fn_800A0BAC(u8* p) {
+void CastleSaw_AimCamera(u8* p) {
     f32 a[3] = { 0.0f, -11.0f, 8.0f };   // sp44
     f32 b[3] = { 0.0f, 8.0f, 0.0f };     // sp38
     f32 v[3];                            // sp2C
@@ -456,7 +456,7 @@ void fn_800A0BAC(u8* p) {
 // 0x800A53B8
 // std::map assignment from another map: copies the source root node and its subtrees into a
 // temporary tree (fn_800A5828), swaps it into *dst, then erases the old contents. The erase is
-// unrolled three levels deep in the original; deeper subtrees go through fn_800A3188.
+// unrolled three levels deep in the original; deeper subtrees go through CastleSaw_TreeFreeSubtree.
 void fn_800A53B8(u8* dst, u8* src) {
     if (*(u8**)(src + 4) == NULL) return;
     u8* node = (u8*)fn_801D40E0(0x14);

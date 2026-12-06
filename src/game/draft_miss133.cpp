@@ -1,4 +1,4 @@
-// Decompiled from drafts: fn_800A39A4, fn_800A71F0, fn_800A79A0, fn_800B2384, fn_800B82E0,
+// Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, fn_800A79A0, fn_800B2384, fn_800B82E0,
 // fn_800B9AA0, fn_800C8468, fn_800CE480, fn_801088F0, IngredientsBook_Init, fn_801186FC, fn_801191C8.
 #include <math.h>
 #include <stdint.h>
@@ -107,7 +107,7 @@ static inline void EnsureVoiceHandle(void) {
 // 0x800A39A4
 // Sorts the entries (0xC8 bytes each) of the table at +0x98 into three index lists by name hash:
 // list at +0x298 (count +0x268), list at +0x270 (count +0x264), list at +0x2C0 (count +0x26C).
-void fn_800A39A4(u8* p) {
+void SawPath_SortEntries(u8* p) {
     s32 i = 0;
     s32 off = 0;
     while (i < *(s32*)(p + 0x94)) {
@@ -163,7 +163,7 @@ void fn_800A39A4(u8* p) {
 // fn_800C2FF0(arg1)) whose collision query hits arg0, then releases it and applies the penalty
 // (group 0/1: adjust the float meters at +0x264/+0x26C, group 2: bump counter +0x360).
 // Plays the loop sound at +0x298 when the active flag at +0x274 turns on, stops it when it turns off.
-void fn_800A71F0(u8* arg0, u8* arg1) {
+void SawBlade_CheckObstacles(u8* arg0, u8* arg1) {
     u8* hit = NULL;
     s32 group = -1;
     u8* obj = *(u8**)(fn_800C2FF0(arg1) + 0x2A4);

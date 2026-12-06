@@ -56,9 +56,9 @@ f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
 void* MemAllocSmall(u32 size);          // 0x801D41CC
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count);   // 0x8032F028
 void* memcpy(void* d, const void* s, size_t n);   // 0x80004338
-s32 fn_800A5164(void);                  // 0x800A5164
+s32 CastleSaw_RollPathDifficulty(void);                  // 0x800A5164
 void fn_800A50B4(u8** out, u8* tree, s32* key);   // 0x800A50B4
-void fn_800A2AEC(u8* node, u8* root);  // 0x800A2AEC
+void CastleSaw_TreeInsertFixup(u8* node, u8* root);  // 0x800A2AEC
 s32 fn_80336BF8(u8* file, const char* fmt, ...);  // 0x80336BF8
 void fn_8033B09C(void);                 // 0x8033B09C
 void operator_delete(void* p);          // 0x801D426C
@@ -325,7 +325,7 @@ void AstralFollowCamera_AttachTarget(u8* arg0, u8* arg1) {
 // Picks a random active object (byte +0x364 == 0) from the inner tree of the entry with key
 // arg1 in the tree arg0 (node: left +0, right +4, parent +8, key +0xC, inner tree +0x10).
 // Returns NULL when there is no such entry or no active object.
-u8* fn_800A4EE4(u8* arg0, u32 arg1) {
+u8* CastleSaw_PickRandomPath(u8* arg0, u32 arg1) {
     u8* hdr = arg0 + 4;
     u8* best = hdr;
     for (u8* n = *(u8**)(arg0 + 4); n != NULL;) {
@@ -338,7 +338,7 @@ u8* fn_800A4EE4(u8* arg0, u32 arg1) {
     }
     if (best == hdr || arg1 < *(u32*)(best + 0xC)) best = hdr;
     s32 count = 0;
-    s32 key = fn_800A5164();
+    s32 key = CastleSaw_RollPathDifficulty();
     u8* range[2];
     fn_800A50B4(range, best + 0x10, &key);
     for (u8* n = range[0]; n != range[1]; n = TreeNext(n)) {
@@ -361,7 +361,7 @@ u8* fn_800A4EE4(u8* arg0, u32 arg1) {
 // 0x800A59BC
 // std::map-style node insert (as fn_800A29BC for another tree type): allocates a 0x14-byte
 // node under `parent` (left if `left` else right), copies the 8-byte value, bumps the count,
-// rebalances via fn_800A2AEC and optionally records it as root.
+// rebalances via CastleSaw_TreeInsertFixup and optionally records it as root.
 u8* fn_800A59BC(u8* tree, u8* parent, u8 left, u8 setRoot, void* value) {
     if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
         fn_80336BF8(__files + 0xA0, "tree::insert length error");
@@ -386,7 +386,7 @@ u8* fn_800A59BC(u8* tree, u8* parent, u8 left, u8 setRoot, void* value) {
     }
     s32 count = *(s32*)tree;
     *(s32*)tree = count + 1;
-    fn_800A2AEC(node, *(u8**)(tree + 0x4));
+    CastleSaw_TreeInsertFixup(node, *(u8**)(tree + 0x4));
     if (setRoot != 0) *(u8**)(tree + 0x8) = node;
     if (guard != NULL) operator_delete(guard);
     return node;

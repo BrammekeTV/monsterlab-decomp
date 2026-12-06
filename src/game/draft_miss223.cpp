@@ -19,7 +19,7 @@ void FighterStatsSetOwner(u8* stats, u32 v);                  // 0x80213F84
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
-void fn_800A3CAC(u8* obj, u8* tbl, s32 kind);                 // 0x800A3CAC
+void SawPath_Register(u8* obj, u8* tbl, s32 kind);                 // 0x800A3CAC
 void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
 u8* fn_801B3938(s32 a);                                       // 0x801B3938
@@ -211,9 +211,9 @@ void CombatOMatic_ModItemText(u8* arg0) {
 }
 
 // 0x800A11F4
-// Scans the zone's saw-path objects (count +0x98, list +0x12C) and tells fn_800A3CAC the difficulty
+// Scans the zone's saw-path objects (count +0x98, list +0x12C) and tells SawPath_Register the difficulty
 // of each recognised path name: 0 = easy ("saw_path_NN_eA"), 1 = medium (mA), 2 = hard (hA).
-void fn_800A11F4(u8* arg0) {
+void CastleSaw_RegisterPaths(u8* arg0) {
     u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
     for (s32 i = 0; i < *(s32*)(zone + 0x98); i++) {
         u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
@@ -241,7 +241,7 @@ void fn_800A11F4(u8* arg0) {
             case 0x20294A71u:  // "saw_path_18_eA"
             case 0x98952D14u:  // "saw_path_19_eA"
             case 0xA23D184Eu:  // "saw_path_20_eA"
-                fn_800A3CAC(obj, arg0 + 0xCD8, 0);
+                SawPath_Register(obj, arg0 + 0xCD8, 0);
                 break;
             case 0xA898A643u:  // "saw_path_01_mA"
             case 0xBA2D09ADu:  // "saw_path_02_mA"
@@ -263,7 +263,7 @@ void fn_800A11F4(u8* arg0) {
             case 0xE8F0C079u:  // "saw_path_18_mA"
             case 0x504CA71Cu:  // "saw_path_19_mA"
             case 0x6AE49246u:  // "saw_path_20_mA"
-                fn_800A3CAC(obj, arg0 + 0xCD8, 1);
+                SawPath_Register(obj, arg0 + 0xCD8, 1);
                 break;
             case 0xD5EF5206u:  // "saw_path_01_hA"
             case 0xC75AFDE8u:  // "saw_path_02_hA"
@@ -285,7 +285,7 @@ void fn_800A11F4(u8* arg0) {
             case 0x9587343Cu:  // "saw_path_18_hA"
             case 0x2D3B5359u:  // "saw_path_19_hA"
             case 0x17936603u:  // "saw_path_20_hA"
-                fn_800A3CAC(obj, arg0 + 0xCD8, 2);
+                SawPath_Register(obj, arg0 + 0xCD8, 2);
                 break;
             }
         }

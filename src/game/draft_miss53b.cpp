@@ -105,7 +105,7 @@ typedef void (*VoidFn)(u8*);
 // Tears down the three sub-object slots: each slot's object gets its virtual 0xC0 call and is
 // cleared. The vtable at +0x0 is used to fetch the owned child before the flag at +0x8 is cleared.
 // 0x800A424C
-void fn_800A424C(u8* arg0) {
+void SawPath_ReleaseObstacles(u8* arg0) {
     if ((*(PtrRetFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
         u8* o = (*(PtrRetFn*)(*(u8**)arg0 + 0xC))(arg0);
         *(s32*)(o + 0x8) &= ~2;

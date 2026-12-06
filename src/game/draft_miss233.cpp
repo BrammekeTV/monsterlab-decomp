@@ -1,5 +1,5 @@
 // Drafts miss233: lab part-result quality screen (enter/update/exit), the aim-minigame power meter
-// update (fn_800A68F8) and the 3-slot selection state machine (RobotEvolution_UpdateRound).
+// update (SawBlade_UpdatePower) and the 3-slot selection state machine (RobotEvolution_UpdateRound).
 #include "game/clip_ring.h"
 #include "types.h"
 #include <math.h>
@@ -26,7 +26,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 void* fn_801D40E0(s32 n);                                          // 0x801D40E0
 void  fn_801EC080(u8* a, u8* b);                                   // 0x801EC080
 void* fn_80209814(void* v);                                        // 0x80209814
-f32   fn_800A6F00(void);                                           // 0x800A6F00
+f32   SawBlade_ReadTilt(void);                                           // 0x800A6F00
 
 extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by RaySceneTest)
 extern f32 lbl_80346AB8[];         // 0x80346AB8
@@ -45,7 +45,7 @@ extern "C" {
 // Aim-minigame power meter: the value at +0x264 drains over time (or is held up while the button is
 // held or it is below the floor), is clamped to the per-mode tables, then drives the aimed
 // object's transform: a rotation about the axis perpendicular to its direction and a position offset.
-void fn_800A68F8(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     (void)arg2;
     f32 floorVal = *(f32*)(arg0 + 0x264);
     s32 idx = RaySceneTest(arg0);
@@ -116,7 +116,7 @@ void fn_800A68F8(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-    f32 spin = fn_800A6F00();
+    f32 spin = SawBlade_ReadTilt();
     *(f32*)(arg0 + 0x268) = spin;
     idx = RaySceneTest(NULL);
     f32 ratio = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
