@@ -15,7 +15,7 @@ extern "C++" void fn_8015DDEC(void);   // 0x8015DDEC (C++ linkage, small_8015.cp
 extern "C" {
 void   DCFlushRange(void* addr, u32 size);
 void   GameLog(int level, int category, const char* fmt, ...);
-void*  MEMAllocFromAllocator(MEMAllocator* allocator, u32 size);
+
 s32    OSDisableInterrupts(void);                              // 0x802393C4
 s32    OSRestoreInterrupts(s32 level);                         // 0x802393EC
 s32    DVDGetDriveStatus(void);                                // 0x8025394C
@@ -31,7 +31,7 @@ void   fn_80142ED0(u8* base, s32 size);                        // 0x80142ED0
 s32    fn_80146808(u8* file, const char* name, const char* mode);
 s32    fn_80146930(u8* file, void* buf, s32 size);
 void   fn_801469FC(u8* file);
-s32    fn_80146A58(u8* file);
+
 s32    fn_8014698C(u8* p, s32 a, s32 b);                       // 0x8014698C
 BOOL   fn_80147554(s32 button);
 void   fn_80150148(void);
@@ -68,7 +68,7 @@ void   fn_802062F0(u8* state);                                 // 0x802062F0
 void   fn_8020506C(u8* p);
 void   fn_80206308(u8* p);
 void   GXSetCopyClear(u8* color, u32 z);
-s32    DVDOpen(char* path, u8* p);
+
 void   DVDClose(u8* p);
 void   fn_80253A48(u8* p, s32 a);                              // 0x80253A48
 void   AXFreeVoice(u8* voice);                                 // 0x80257FA8
@@ -108,10 +108,7 @@ f64    fn_8033F20C(f64 x, f64 y);                              // 0x8033F20C (po
 void*  memset(void* p, int c, unsigned long n);
 char*  strcat(char* dst, const char* src);
 char*  strcpy(char* d, const char* s);
-u32    strlen(const char* s);
-char*  strncpy(char* dst, const char* src, size_t n);
 
-extern MEMAllocator lbl_803F2870;   // 0x803F2870
 extern u8   gAudio[];               // 0x8047C7F0
 extern u8   gIdPool[];              // 0x8048A8F0
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
@@ -145,9 +142,7 @@ extern s32  lbl_805FBAE0;           // 0x805FBAE0 (audio busy flag)
 extern s8   lbl_805FBB00;           // 0x805FBB00
 extern u8   lbl_805FBB08[];         // 0x805FBB08 (timer)
 extern u8*  lbl_805FBB18;           // 0x805FBB18 (current Bink handle)
-extern u8*  lbl_805FBB80[2];        // 0x805FBB80 (aligned DSP data per slot)
-extern u8*  lbl_805FBB88[2];        // 0x805FBB88 (raw DSP allocation per slot)
-extern s32  lbl_805FBB90;           // 0x805FBB90
+
 }
 
 extern "C" {
@@ -604,73 +599,6 @@ void fn_80203340(u8* hdr, u8* voice, s32 streamed) {
     // The original copies 24 halfwords from the voice (+0x3C..) and then clears them before the call.
     memset(zeroBlk, 0, 0x30);
     AXSetVoiceMix(voice, zeroBlk);
-}
-
-// 0x80203664
-// Loads "<name>.dsp" for music stream 'slot' (0/1) into an aligned buffer. With lbl_805F98C1 set the file
-// is opened through DVDOpen instead. Returns 0 on success, -1 on failure.
-s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
-    char buf[0x80];
-    s32 room = 0x7F - (s32)strlen(".dsp");
-    strncpy(buf, name, room - 1);
-    buf[room - 1] = 0;
-    strcat(buf, ".dsp");
-    if (*(s32*)(lbl_8051DAD0 + 0xB4) != 0) {
-        fn_80203DE8(audio, lbl_8051DAD0);
-    }
-    GameLog(1, 2, "SOUNDDEBUG: LoadMusicAsync %s\n", buf);
-    GameLog(1, 2, "SOUNDDEBUG: Trying to stream %s\n", buf);
-    u8* file = NULL;
-    if (lbl_805F98C1 != 0) {
-        if (slot == 0) {
-            if (DVDOpen(buf, lbl_8051DAD0) == 0) return -1;
-        } else if (slot == 1) {
-            if (DVDOpen(buf, lbl_8051DAD0 + 0x3C) == 0) return -1;
-        } else {
-            return -1;
-        }
-    } else {
-        file = (slot != 0) ? audio + 0x20 : audio + 0x1C8;
-        fn_80146808(file + 0x1C, buf, "rb");
-        s32 size = fn_80146A58(file + 0x1C);
-        *(s32*)(file + 0x7C) = size;
-        *(s32*)(file + 0x14) = 0;
-        *(s32*)(file + 0x10) = 0;
-        *(s32*)(file + 0x18) = 0;
-        if (size == 0) return -1;
-        *(u8*)(file + 0x8) = 1;
-    }
-    lbl_805FBB90 = 0x10020;
-    u8* mem = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x10020);
-    lbl_805FBB88[slot] = mem;
-    if (mem == NULL) return -1;
-    memset(mem, 0, lbl_805FBB90);
-    u8* aligned = (u8*)(((uintptr_t)lbl_805FBB88[slot] + 0x1F) & ~(uintptr_t)0x1F);
-    *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94) = aligned;
-    lbl_805FBB80[slot] = aligned;
-    *(u16*)(lbl_8051DAD0 + 0x78) = 0;
-    *(s32*)(lbl_8051DAD0 + 0x7C) = 0;
-    if (lbl_805F98C1 != 0) {
-        *(s32*)(lbl_8051DAD0 + 0x80) = *(s32*)(lbl_8051DAD0 + 0x34);
-    } else {
-        *(s32*)(lbl_8051DAD0 + 0x80) = *(s32*)(file + 0x7C);
-    }
-    *(s32*)(lbl_8051DAD0 + 0x84) = 0;
-    s32 length = *(s32*)(lbl_8051DAD0 + 0x80);
-    if (length > 0x10000) length = 0x10000;
-    u32 head = (u32)length & 0xFFFFFFE0u;          // bytes read into the buffer, 32-byte aligned
-    u32 rest = 0x10000 - head;
-    u8* dst = *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94);
-    memset(dst + head, 0, rest);
-    DCFlushRange(dst + head, rest);
-    if (lbl_805F98C1 != 0) {
-        if (slot == 1) {
-            *(s32*)(lbl_8051DAD0 + 0xB4) = 7;
-        }
-    } else {
-        fn_80146930(file + 0x1C, *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94), (s32)head);
-    }
-    return 0;
 }
 
 // 0x802049E0

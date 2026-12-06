@@ -7,34 +7,23 @@ extern "C" {
 
 extern "C++" u8 gWorldState[];          // 0x803E6D00
 extern "C++" void* gEventMgr;           // 0x805FB6C8
-extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
-extern "C++" u8 lbl_8047C7AC[];         // 0x8047C7AC
+
 extern "C++" u8 lbl_8047C640[];         // 0x8047C640 (camera)
 extern "C++" u8 lbl_8035A760[];         // 0x8035A760 (0x70-byte static block)
 extern "C++" s32 lbl_805FB120;          // 0x805FB120
 
 extern "C" {
-void* memset(void* p, int c, unsigned long n);
+
 void operator_delete(void* p);
 void CameraSetFov(void* camera, f32 fov);                                    // 0x801D8ACC
-void CharacterResetGroundState(u8* c, s32 a, s32 b);                         // 0x8005BAD4
+
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                      // 0x801E0054
-void  fn_8001AFB4(u8* p, s32 a);                                              // 0x8001AFB4
-void fn_801C3E94(u8* mgr, u8* obj);                                                      // 0x801C3E94
-void fn_8020A398(s32 handle);                                                // 0x8020A398
-void fn_801B4520(u8* p);                                                     // 0x801B4520
+
 void fn_801B4C6C(u8* obj, f32 dt);                                             // 0x801B4C6C
 u32 fn_801EC880(u8* p, u32 hash);                                            // 0x801EC880
 void fn_801ECFA0(u8* p, s32 idx);                                            // 0x801ECFA0
-void fn_801EC080(u8* a, u8* b);                                              // 0x801EC080
-s32 fn_801ED538(u8* p);                                                      // 0x801ED538
-void* fn_801B7198(void* anim, s32 a);                                        // 0x801B7198
-u8* fn_801C668C(u8* key);                                                    // 0x801C668C
-void fn_801ED554(u8* out, u8* color);                                        // 0x801ED554
-void* fn_801B50FC(u8* p);                                                    // 0x801B50FC
-void* AiCharacterFindNearestTarget(u8* p);                                                     // 0x80060A28
-void AiCharacterInsertGoal(u8* p, void* entry);                                        // 0x8005FD4C
+
 s32 GameEntity_Activate(u8* obj, s32 a);                                             // 0x80062EA8
 s32 fn_8006FBB8(void);                                                       // 0x8006FBB8
 s32 fn_80021770(void);                                                       // 0x80021770
@@ -48,28 +37,6 @@ typedef u8* (*VFnB8)(u8* self);
 
 extern "C" {
 
-// 0x80053558
-void CharacterBase_Release(u8* arg0) {
-    u8* list = *(u8**)(arg0 + 0x9C);
-    u8* p = arg0;
-    s32 i = 0;
-    while (i < *(s32*)(list + 0x114)) {
-        if (*(s32*)(p + 0x81C) != 0) {
-            fn_801C3E94(lbl_8047C7AC, *(u8**)(p + 0x81C));
-            *(s32*)(p + 0x81C) = 0;
-        }
-        p += 4;
-        i += 1;
-    }
-    fn_8001AFB4(arg0 + 0x170, 0);
-    s32 h = *(s32*)(arg0 + 0x830);
-    if (h != -1) {
-        fn_8020A398(h);
-        *(s32*)(arg0 + 0x830) = -1;
-    }
-    fn_801B4520(arg0);
-}
-
 // 0x800596F0
 void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
     s32 idx = (s32)fn_801EC880(arg0 + 0x94, 0xCC70BCDEu);
@@ -82,130 +49,6 @@ void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
     if (arg1 != 0) {
         *(s32*)(arg0 + 0x9FC) = 1;
     }
-}
-
-// 0x8005CB40
-void fn_8005CB40(u8* arg0, f32 farg0, s32 arg1) {
-    if (*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 1) {
-        fn_801EC080(arg0 + 0x94, arg0);
-        GameEntity_Update(arg0, farg0);  // fmr f1, f31
-    }
-}
-
-// 0x80060198
-void AiCharacterSetGoal(u8* arg0, s32 arg1, f32 farg0) {
-    u8 entry[0x20];
-    memset(entry, 0, 0x20);
-    *(u8*)(entry + 0x8) = 0xFF;
-    *(s32*)(entry + 0x0) = arg1;
-    *(s32*)(entry + 0x10) = 0;
-    *(f32*)(entry + 0x1C) = farg0;
-    AiCharacterInsertGoal(arg0, entry);
-}
-
-// 0x8006023C
-void AiCharacterSetGoalWithTarget(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
-    u8 entry[0x20];
-    memset(entry, 0, 0x20);
-    *(u8*)(entry + 0x8) = 0xFF;
-    *(s32*)(entry + 0x0) = arg2;
-    *(s32*)(entry + 0x10) = arg1;
-    *(s32*)(entry + 0x14) = arg1;
-    *(f32*)(entry + 0x1C) = farg0;
-    AiCharacterInsertGoal(arg0, entry);
-}
-
-// 0x800602E8
-void AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0) {
-    u8 entry[0x20];
-    u8 tmp[4];
-    memset(entry, 0, 0x20);
-    *(u8*)(entry + 0x8) = 0xFF;
-    *(s32*)(entry + 0x0) = 0x7A6B66E7;
-    *(f32*)(entry + 0x1C) = farg0;
-    fn_801ED554(tmp, color);
-    *(u8*)(entry + 0xC) = tmp[0];
-    *(u8*)(entry + 0xD) = tmp[1];
-    *(u16*)(entry + 0xE) = *(u16*)(tmp + 2);
-    AiCharacterInsertGoal(arg0, entry);
-}
-
-// 0x80060920
-void AiCharacterSetFleeGoal(u8* arg0, f32 farg0, f32 farg1) {
-    u8 entry[0x20];
-    memset(entry, 0, 0x20);
-    *(u8*)(entry + 0x8) = 0xFF;
-    *(s32*)(entry + 0x0) = (s32)0xCF423616u;
-    *(f32*)(entry + 0x18) = farg0;
-    *(f32*)(entry + 0x1C) = farg1;
-    *(void**)(entry + 0x10) = *(void**)(arg0 + 0xA14);
-    if (*(void**)(entry + 0x10) == NULL) {
-        *(void**)(entry + 0x10) = AiCharacterFindNearestTarget(arg0);
-    }
-    AiCharacterInsertGoal(arg0, entry);
-}
-
-// 0x80061770
-s32 AiCharacterWithinJumpRange(u8* arg0) {
-    s32 handle = fn_801ED538(arg0 + 0xBD0);
-    u8* anim = (u8*)fn_801B7198(&handle, 0);
-    u8* pt = fn_801C668C(arg0 + (*(s32*)(arg0 + 0xBCC)) * 4 + 0xBBC);
-    if (anim != NULL && pt != NULL) {
-        f32 dx = *(f32*)(anim + 0x18) - *(f32*)(pt + 0x4);
-        f32 dy = *(f32*)(anim + 0x1C) - *(f32*)(pt + 0x8);
-        f32 dz = *(f32*)(anim + 0x20) - *(f32*)(pt + 0xC);
-        f32 distSq = (dx * dx + dy * dy) + dz * dz;
-        if (distSq > 9.0f) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-// 0x800619A4
-void AiCharacterSetVelocity(u8* arg0, f32 farg0, f32 farg1) {
-    f32 oldScale = *(f32*)(arg0 + 0x84C);
-    u8* src = (u8*)fn_801B50FC(arg0);
-    *(f32*)(arg0 + 0x844) = *(f32*)(src + 0xC) * farg0;
-    *(f32*)(arg0 + 0x848) = *(f32*)(src + 0x10) * farg0;
-    *(f32*)(arg0 + 0x84C) = *(f32*)(src + 0x14) * farg0;
-    if (farg1 > 0.0f) {
-        *(f32*)(arg0 + 0x84C) = farg1;
-        CharacterResetGroundState(arg0, 1, 0);
-    } else {
-        *(f32*)(arg0 + 0x84C) = oldScale;
-    }
-}
-
-// 0x800623D4
-s32 AiCharacterTargetIsFarBelow(u8* arg0) {
-    u32 flags = *(u32*)(arg0 + 0xA08);
-    if (flags & 8) {
-        u8* ent = *(u8**)(arg0 + 0x4);
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4)
-                   + (u32)(*(u16*)(ent + 0x30)) * gZoneResourceSize;
-        if (zone[0xC0] == 0 || (flags & 4) || (flags & 1)) {
-            return (3.0f + *(f32*)(arg0 + 0xB90)) < *(f32*)(ent + 0x8) ? 1 : 0;
-        }
-    }
-    if (flags & 0x10) {
-        return (3.0f + *(f32*)(arg0 + 0xB9C)) < *(f32*)(*(u8**)(arg0 + 0x4) + 0x8) ? 1 : 0;
-    }
-    return 0;
-}
-
-// 0x800629E8
-s32 AiCharacterTargetIsLeft(u8* arg0) {
-    if (!(*(u32*)(arg0 + 0xA08) & 8)) {
-        return 0;
-    }
-    u8* ent = *(u8**)(arg0 + 0x4);
-    f32 dx = *(f32*)(arg0 + 0xB88) - *(f32*)(ent + 0x0);
-    f32 dz = *(f32*)(arg0 + 0xB8C) - *(f32*)(ent + 0x4);
-    f32 dy = 0.0f;
-    u8* n = (u8*)fn_801B50FC(arg0);
-    f32 dot = ((*(f32*)(n + 0x0) * dx) + (*(f32*)(n + 0x4) * dz)) + (*(f32*)(n + 0x8) * dy);
-    return !(dot > 0.0f) ? 1 : 0;
 }
 
 // 0x8006F67C

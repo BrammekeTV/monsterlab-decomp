@@ -7,14 +7,13 @@
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
-extern "C++" void* gEventMgr;            // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;      // 0x805FB94C
 
 typedef s32 (*ShapeFn)(u8*, u8*);
 
 extern "C" {
 void*  EventPost(s32 id, void* sender);                                                    // 0x801F3918
-void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
+
 u8*    GetGlobalSettings(void);                                                            // 0x801D2BF8
 BOOL   GetPropCurrentState(u8* prop);                                                      // 0x8006BB24 (asm reads a pointer; old decl takes u32)
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                              // 0x80209E70
@@ -37,8 +36,7 @@ void   fn_8008CAC0(u8* p, f32 v);                                               
 void    fn_8008CDFC(u8* a3, u8* a4);                                                // 0x8008CDFC (a4 is a pointer, old decl s32)
 void   fn_8008E5E8(u8* a, u8* b);                                                          // 0x8008E5E8 (signature from the call sites)
 s32    fn_800893C4(u8* arg0, s32 arg1, s32 arg2);                                          // 0x800893C4
-void   fn_80121EC0(u8* a, u8* b, f32* v);                                                  // 0x80121EC0 (signature from the call site)
-void   fn_801458B0(f32* quat, f32* a, f32* b);                                             // 0x801458B0
+
 f32    fn_801A4084(u8* a3);                                                                // 0x801A4084
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                               // 0x801B154C
 u8*    fn_801B161C(u8* p, u32 key);                                                        // 0x801B161C
@@ -71,11 +69,6 @@ extern f32  lbl_803469D8[];           // 0x803469D8
 extern f32  lbl_803469E8[];           // 0x803469E8
 extern u32  lbl_80347D98[];           // 0x80347D98
 
-extern f32 lbl_805FD300;              // 0x805FD300 (0.0)
-extern f32 lbl_805FD304;              // 0x805FD304 (1.0)
-extern f32 lbl_805FD368;              // 0x805FD368 (0.5)
-extern f32 lbl_805FD378;              // 0x805FD378 (0.0001)
-extern f32 lbl_805FD37C;              // 0x805FD37C (-0.0001)
 extern f32 lbl_805FD468;              // 0x805FD468 (0.0)
 extern f32 lbl_805FD480;              // 0x805FD480 (0.5)
 extern f32 lbl_805FD498;              // 0x805FD498 (-1.0)
@@ -151,163 +144,6 @@ static f32 BarAlpha(u8* el) {
 }
 
 extern "C" {
-
-// 0x800584D0
-// Impact response: spawns the hit effect midway between the two contact points (arg1+0x58 and
-// +0x68), orients it along the contact direction, rotates the reference vector by the
-// contact-normal quaternion (or fn_80121EC0), cancels the component of the velocity at
-// arg0+0x844 pointing into the contact, sends event 0xC8B44BEE and calls two virtuals.
-// Always returns 1.
-s32 CharacterBase_OnImpact(u8* arg0, u8* arg1) {
-    typedef void (*Fn54)(u8*, u8*, f32*);
-    typedef void (*Fn50)(u8*, u8*, s32, s32, f32*, f32);
-
-    f32 v[3];
-    v[0] = lbl_805FD300;
-    v[1] = lbl_805FD304;
-    v[2] = lbl_805FD300;
-    u8* tgt = *(u8**)(arg1 + 0x5C);
-    if (tgt == NULL) return 1;
-    u8* info = *(u8**)(tgt + 0x88);
-    if (info == NULL) return 1;
-
-    u8* ptB = *(u8**)(arg1 + 0x68);
-    u8* ptA = *(u8**)(arg1 + 0x58);
-    s32 isZero = 0;
-    f32 sx = *(f32*)(ptA + 0x14) + *(f32*)(ptB + 0x14);
-    f32 sy = *(f32*)(ptA + 0x18) + *(f32*)(ptB + 0x18);
-    f32 sz = *(f32*)(ptA + 0x1C) + *(f32*)(ptB + 0x1C);
-    u8* fx = NULL;
-    f32 mx = sx * lbl_805FD368;
-    f32 my = sy * lbl_805FD368;
-    f32 mz = sz * lbl_805FD368;
-    f32 pos[4];
-    pos[0] = mx;
-    pos[1] = my;
-    pos[2] = mz;
-    pos[3] = lbl_805FD300;
-    SpawnEffectAt(lbl_8047C760, *(u32*)(info + 0x58), pos, &fx);
-    if (fx != NULL) {
-        u8* c = *(u8**)(arg1 + 0x68);
-        f32 d[4];
-        d[0] = mx - *(f32*)(c + 0x14);
-        d[1] = my - *(f32*)(c + 0x18);
-        d[2] = mz - *(f32*)(c + 0x1C);
-        d[3] = lbl_805FD300;
-        if (d[0] <= lbl_805FD378 && d[0] >= lbl_805FD37C &&
-            d[1] <= lbl_805FD378 && d[1] >= lbl_805FD37C &&
-            d[2] <= lbl_805FD378 && d[2] >= lbl_805FD37C &&
-            d[3] <= lbl_805FD378 && d[3] >= lbl_805FD37C) {
-            isZero = 1;
-        }
-        s32 n = *(s32*)(fx + 0xC);
-        if (isZero != 0) {
-            // Direction is ~0: orient the effect nodes along +Z.
-            for (s32 i = 0; i < n; i++) {
-                u8* node = *(u8**)(fx + i * 4 + 0x14);
-                if (node != NULL) {
-                    *(f32*)(node + 0x30) = lbl_805FD300;
-                    *(f32*)(node + 0x34) = lbl_805FD300;
-                    *(f32*)(node + 0x38) = lbl_805FD304;
-                    *(f32*)(node + 0x3C) = lbl_805FD300;
-                }
-            }
-        } else {
-            for (s32 i = 0; i < n; i++) {
-                u8* node = *(u8**)(fx + i * 4 + 0x14);
-                if (node != NULL) {
-                    *(f32*)(node + 0x30) = d[0];
-                    *(f32*)(node + 0x34) = d[1];
-                    *(f32*)(node + 0x38) = d[2];
-                    *(f32*)(node + 0x3C) = d[3];
-                }
-            }
-        }
-        u8** owner = *(u8***)fx;
-        if (owner != NULL) {
-            *owner = NULL;
-            *(u8**)fx = NULL;
-        }
-    }
-
-    s32 slot = *(s32*)(*(u8**)(arg0 + 0x9C) + 0x1EC);
-    if (slot != -1) {
-        u8* e = info + slot * 0xC;
-        v[0] = *(f32*)(info + slot * 0xC);
-        v[1] = *(f32*)(e + 0x4);
-        v[2] = *(f32*)(e + 0x8);
-    }
-    if (*(s32*)(*(u8**)(tgt + 0x4) + 0x1C) & 0x40) {
-        // Rotate v by the quaternion that takes +Z to the contact direction.
-        f32 x = *(f32*)(arg1 + 0xC);
-        f32 y = *(f32*)(arg1 + 0x10);
-        f32 z = *(f32*)(arg1 + 0x14);
-        f32 dir[3];
-        f32 len2 = z * z + (x * x + y * y);
-        if (lbl_805FD300 == len2) {
-            dir[0] = lbl_805FD300;
-            dir[1] = lbl_805FD300;
-            dir[2] = lbl_805FD300;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);
-            dir[0] = x * inv;
-            dir[1] = y * inv;
-            dir[2] = z * inv;
-        }
-        f32 up[3];
-        up[0] = lbl_805FD300;
-        up[1] = lbl_805FD300;
-        up[2] = lbl_805FD304;
-        f32 q[4];
-        fn_801458B0(q, dir, up);
-        f32 qx = q[0];
-        f32 qy = q[1];
-        f32 qz = q[2];
-        f32 qw = q[3];
-        f32 nqx = -qx;
-        f32 nqz = -qz;
-        f32 nqy = -qy;
-        f32 vx = v[0];
-        f32 vy = v[1];
-        f32 vz = v[2];
-        f32 zero = lbl_805FD300;
-        // P = q * (v, 0)
-        f32 p0 = (qy * vz + (qw * vx + qx * zero)) - qz * vy;
-        f32 p1 = qz * vx + (qy * zero + (qw * vy - qx * vz));
-        f32 p2 = qz * zero + ((qw * vz + qx * vy) - qy * vx);
-        f32 p3 = ((qw * zero - qx * vx) - qy * vy) - qz * vz;
-        // v = P * conj(q)
-        v[0] = (p1 * nqz + (p3 * nqx + p0 * qw)) - p2 * nqy;
-        v[1] = p2 * nqx + (p1 * qw + (p3 * nqy - p0 * nqz));
-        v[2] = p2 * qw + ((p3 * nqz + p0 * nqy) - p1 * nqx);
-    } else {
-        fn_80121EC0(tgt, arg0, v);
-    }
-
-    // Remove the part of the velocity at arg0+0x844 that points along the contact direction.
-    f32 nx = *(f32*)(arg1 + 0xC);
-    f32 ny = *(f32*)(arg1 + 0x10);
-    f32 nz = *(f32*)(arg1 + 0x14);
-    f32 dot = *(f32*)(arg0 + 0x84C) * nz +
-              (*(f32*)(arg0 + 0x844) * nx + *(f32*)(arg0 + 0x848) * ny);
-    if (dot < lbl_805FD300) {
-        f32 ax = nx * dot;
-        f32 ay = ny * dot;
-        f32 az = nz * dot;
-        *(f32*)(arg0 + 0x844) = *(f32*)(arg0 + 0x844) - ax;
-        *(f32*)(arg0 + 0x848) = *(f32*)(arg0 + 0x848) - ay;
-        *(f32*)(arg0 + 0x84C) = *(f32*)(arg0 + 0x84C) - az;
-    }
-    EventSend(gEventMgr, tgt, arg0, 0xC8B44BEEu, 0, 0, 1, 0);
-    f32 hitPos[3];
-    hitPos[0] = mx;
-    hitPos[1] = my;
-    hitPos[2] = mz;
-    (*(Fn54*)(*(u8**)tgt + 0x54))(tgt, arg0, hitPos);
-    (*(Fn50*)(*(u8**)arg0 + 0x50))(arg0, tgt, *(s32*)(info + 0x4C), *(s16*)(info + 0x54), v,
-                                   *(f32*)(info + 0x48));
-    return 1;
-}
 
 // 0x80068450
 // Sweeps the thrown prop's path (previous position at +0x1A0, current at def +0) against every

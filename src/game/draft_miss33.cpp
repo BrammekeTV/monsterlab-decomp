@@ -29,8 +29,6 @@ extern u8*   lbl_805FBBE0;
 extern const char lbl_805F9648[];
 }
 
-// Virtual call signatures used by the sound dispatchers below (vtable slot at 0xA4 / 0xA8 / 0xAC).
-typedef void (*SoundFn3)(void* self, u32 a1, s32 a2);
 typedef void (*SoundGroupFn4)(void* self, u32 a1, s32 a2, s32 a3);
 typedef void (*SoundGroupFn5)(void* self, u32 a1, s32 a2, s32 a3, s32 a4);
 typedef u8* (*GetPtrFn)(void* self);
@@ -179,32 +177,6 @@ void PlayLoopingSoundGroupFX(void* a0, u32 a1, s32 a2) {
 void PlayLoopingSoundGroupFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
     if (a0 == NULL) return;
     (*(SoundGroupFn5*)(*(u8**)a0 + 0xAC))(a0, a1, 1, a2, a3);
-}
-
-// 0x801DDE3C
-void PlaySoundFX(void* a0, u32 a1, s32 a2) {
-    (void)a2;
-    if (a0 == NULL) return;
-    (*(SoundFn3*)(*(u8**)a0 + 0xA4))(a0, a1, 0);
-}
-
-// 0x801DDE5C
-void PlaySoundFXWithEffect(void* a0, u32 a1, s32 a2) {
-    if (a0 == NULL) return;
-    *(u8*)((u8*)(uintptr_t)a1 + 0x2E) = (u8)a2;
-    (*(SoundFn3*)(*(u8**)a0 + 0xA4))(a0, a1, 0);
-}
-
-// 0x801DDE80
-void PlaySoundGroupFX(void* a0, u32 a1, s32 a2) {
-    if (a0 == NULL) return;
-    (*(SoundGroupFn4*)(*(u8**)a0 + 0xA8))(a0, a1, 0, a2);
-}
-
-// 0x801DDEA4
-void PlaySoundGroupFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
-    if (a0 == NULL) return;
-    (*(SoundGroupFn5*)(*(u8**)a0 + 0xAC))(a0, a1, 0, a2, a3);
 }
 
 // 0x800E959C

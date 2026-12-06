@@ -82,48 +82,6 @@ void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v) {
     out[2] = m[11] + (m[8] * vz + (m[2] * vx + m[5] * vy));
 }
 
-// 0x8005A244
-// Normalized cross product out = normalize(a x b); zero vector when a x b has zero length.
-void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b) {
-    f32 cx = (a->y * b->z) - (a->z * b->y);
-    f32 cy = (a->z * b->x) - (a->x * b->z);
-    f32 cz = (a->x * b->y) - (a->y * b->x);
-    f32 len2 = (cz * cz) + ((cx * cx) + (cy * cy));
-
-    if (len2 == 0.0f) {
-        out->z = 0.0f;
-        out->y = 0.0f;
-        out->x = 0.0f;
-        return;
-    }
-    f32 inv = 1.0f / sqrtf(len2);
-    out->x = cx * inv;
-    out->y = cy * inv;
-    out->z = cz * inv;
-}
-
-// 0x8005C158
-// Normalizes vector v into out.
-void fn_8005C158(Vec3* out, const Vec3* v) {
-    f32 x = v->x;
-    f32 y = v->y;
-    f32 z = v->z;
-    f32 inv = 1.0f / sqrtf((z * z) + ((x * x) + (y * y)));
-
-    out->x = x * inv;
-    out->y = y * inv;
-    out->z = z * inv;
-}
-
-// 0x8005C1CC
-// Scales the four floats of q by s into out.
-void QuatScale(f32* out, f32* q, f32 s) {
-    out[0] = q[0] * s;
-    out[1] = q[1] * s;
-    out[2] = q[2] * s;
-    out[3] = q[3] * s;
-}
-
 // 0x801A84F8
 // Allocates and initializes a UIParticleEffect object; returns NULL on allocation failure.
 u8* UIParticleEffect_Create(void) {

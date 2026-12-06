@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern "C" {
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
+
 u32   RandomU32(void);                                       // 0x80143460
 void* ScreenSetFindElement(void* set, u32 hash);             // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                         // 0x8018D1E4
@@ -21,8 +21,7 @@ void  fn_80031F84(s32 arg0);                                 // 0x80031F84
 void  fn_80032A98(u8* arg0);                                 // 0x80032A98
 void  fn_80032CFC(u8* arg0, u8* arg1);                       // 0x80032CFC
 void* BattleScene_Delete(u8* arg0, s32 arg1);                       // 0x80040A08
-u8*   fn_8007F900(u8* mgr, s32 type);                        // 0x8007F900
-void  fn_800822A8(u8* arg0, u8* arg1);                       // 0x800822A8
+
 u32   fn_8015B82C(u8* hdr, s32 x, s32 y);                    // 0x8015B82C
 void* UIAnim_FindByName(void* set, u32 hash);                      // 0x80198F1C
 s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
@@ -52,13 +51,12 @@ extern u8   lbl_805FB1C1;           // 0x805FB1C1
 }
 
 extern "C++" u8*   gBattle;         // 0x805FBBB8
-extern "C++" void* gEventMgr;       // 0x805FB6C8
+
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" s32   gScreenWidth;    // 0x805F9388
 extern "C++" s32   gScreenHeight;   // 0x805F938C
 
 typedef void (*SlotFn)(void* self, s32 a);   // virtual slot taking one int argument
-typedef u8* (*GetFn)(void* self);            // virtual slot returning an object pointer
 
 extern "C" {
 
@@ -375,65 +373,6 @@ u8* fn_8003E3A4(u8* p, s32 del) {
     lbl_805FB034 = 0;
     if (del > 0) operator_delete(p);
     return p;
-}
-
-// 0x800548F4
-// Speed factor from the state in bits 12..15 of the flags at +0x748: 0.8 for 1, 0.9 for 3,
-// else 1.0 (always 1.0 when the mode at +0x78C is 1).
-f32 CharacterSpeedFactor(u8* p) {
-    if (*(s32*)(p + 0x78C) == 1) return 1.0f;
-    switch ((*(u32*)(p + 0x748) >> 12) & 0xF) {
-    case 1: return 0.8f;
-    case 3: return 0.9f;
-    default: return 1.0f;
-    }
-}
-
-// 0x8005BE5C
-// Tail call of virtual slot 0x98 with (obj, 0); the return type is not known (vtable entry only).
-s32 CharacterBase_PlayAnimDefault(u8* p) {
-    return (*(s32 (**)(void*, s32))(*(u8**)p + 0x98))(p, 0);
-}
-
-// 0x8008517C
-// Timed spawner: lazily takes the target (+0x18) from the owner's (+4) record (+0x1F4 -> +0x264);
-// when that record has no pending target and the timer (+0x20) runs out, counts a spawn (+0x14),
-// activates the spawned object (flag +0x268, +8 bits 2) with the target and sends event
-// 0x49C2D2C1; re-arms the timer (+0x1C) while count < limit (+0x10), else sets +0xC to -1.
-// The countdown at +0xC always advances by dt.
-void fn_8008517C(u8* p, f32 dt) {
-    if (*(u8**)(p + 0x18) == NULL) {
-        *(u8**)(p + 0x18) = *(u8**)(*(u8**)(*(u8**)(p + 0x4) + 0x1F4) + 0x264);
-    }
-    u8* target = *(u8**)(p + 0x18);
-    if (target == NULL) return;
-    u8* owner = *(u8**)(p + 0x4);
-    if (*(u8**)(*(u8**)(owner + 0x1F4) + 0x264) == NULL) {
-        f32 t = *(f32*)(p + 0x20) - dt;
-        *(f32*)(p + 0x20) = t;
-        if (t <= 0.0f) {
-            *(s32*)(p + 0x14) = *(s32*)(p + 0x14) + 1;
-            u8* o = fn_8007F900(owner, *(s32*)(target + 0x264));
-            if (*(u8*)(o + 0x268) != 1) {
-                *(u8*)(o + 0x268) = 1;
-                if ((*(GetFn*)(*(u8**)o + 0xC))(o) != NULL) {
-                    u8* r = (*(GetFn*)(*(u8**)o + 0xC))(o);
-                    *(u32*)(r + 0x8) |= 2;
-                }
-                u8* q = *(u8**)(o + 0x4);
-                *(u32*)(q + 0x20) |= 2;
-                *(s32*)(o + 0x2B4) = 0;
-            }
-            fn_800822A8(o, *(u8**)(p + 0x18));
-            EventSend(gEventMgr, o, NULL, 0x49C2D2C1u, 0, 0, 1, 0);
-            if (*(s32*)(p + 0x14) < *(s32*)(p + 0x10)) {
-                *(f32*)(p + 0x20) = *(f32*)(p + 0x1C);
-            } else {
-                *(f32*)(p + 0xC) = -1.0f;
-            }
-        }
-    }
-    *(f32*)(p + 0xC) = *(f32*)(p + 0xC) - dt;
 }
 
 }  // extern "C"

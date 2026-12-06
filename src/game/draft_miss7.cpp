@@ -23,16 +23,13 @@ void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);       // 0x801D6814
 void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 void   PadConsumeButtons(s32 chan, u32 mask);                    // 0x801B9BC4
 u32    PadGetButtons(s32 chan);                                  // 0x801B9B40
-s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
-u32    RandomU32(void);                                          // 0x80143460
+
 void*  ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32    StringHash(const char* s);                                // 0x80143A5C
 s32    fn_8000C30C(u8* ctx);                                     // 0x8000C30C
 
-void   CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
 s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);              // 0x8004EED0
-u8* fn_8005CAE8(u8* arg0, s32 arg1);                              // 0x8005CAE8
 
 void*  fn_800E6228(void);                                        // 0x800E6228
 u32    fn_80122E88(u32 button);                                  // 0x80122E88
@@ -44,7 +41,7 @@ void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8
 void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370
 void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
-s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
+
 u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 void   fn_801D6780(void);                                        // 0x801D6780
 void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
@@ -54,19 +51,14 @@ void   fn_801F357C(void);                                        // 0x801F357C
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
 BOOL   fn_801F5220(void);                                        // 0x801F5220
 s32    fn_801F525C(void);                                        // 0x801F525C
-u32    fn_8020A9A8(s32 handle);                                  // 0x8020A9A8
+
 void   fn_8020B024(f32 v);                                       // 0x8020B024
 void   fn_8020B078(f32 v);                                       // 0x8020B078
-void   Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
-u8*    fn_8020EA44(u8* p, s32 del);                              // 0x8020EA44
-void   OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
-void   operator_delete(void* p);                                 // 0x801D426C
 
 extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the world tuning record)
 extern const char lbl_80381868[];     // 0x80381868 (UI script log strings)
 extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
-extern u8   lbl_80355940[];           // 0x80355940 (4 chatter sound handles)
-extern u8   lbl_80359038[];           // 0x80359038 (vtable)
+
 extern u8   lbl_803C4298[];           // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_8040D500[];           // 0x8040D500 (shadow tuning curve)
 extern u8   lbl_8047C640[];           // 0x8047C640 (camera)
@@ -74,7 +66,6 @@ extern u8   lbl_8047C7D8[];           // 0x8047C7D8 (input lock byte)
 extern u8   lbl_805F9212;             // 0x805F9212 (copy filter value)
 extern u32  lbl_805F9614;             // 0x805F9614
 
-extern u8*  lbl_805FB134;             // 0x805FB134 (experiment object)
 extern u8   lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
 extern void* lbl_805FB538[];          // 0x805FB538 (frame buffer pointers)
 extern u8   lbl_805FB89C[];           // 0x805FB89C (float result register)
@@ -92,8 +83,6 @@ static inline u8* SlotFromHandle(u16 h) {
     if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return lbl_805FB8D8 + (idx << 7);
     return NULL;
 }
-
-static const u32 kHashChatterC = 0x0FE1E172u;   // chatter sound C (no name known)
 
 extern "C" {
 
@@ -353,73 +342,6 @@ void fn_80013F8C(u8* arg0) {
     k = (t - 0.5f) / 0.5f;
     v = lo + k * (0.15f - lo);
     *(f32*)(fn_8015EC9C(lbl_8040D500, k, 0.5f) + 8) = v;
-}
-
-// 0x80023160
-// Ambient chatter: when the experiment object's float at +0x6C is >= 2.0 and none of the four
-// chatter sounds is still playing, starts chatter sound C into handle slot 2 with 67% chance.
-// (The original reads +0x6C even through a NULL object.)
-void Challenge_PlayChatter2(void) {
-    BOOL ready;
-    u8* obj = lbl_805FB134;
-    if (obj != NULL && *(s32*)obj != 0) obj = NULL;
-    if (*(f32*)(obj + 0x6C) < 2.0f) {
-        ready = FALSE;
-    } else {
-        ready = TRUE;
-        for (s32 i = 0; i < 4; i++) {
-            if (fn_8020A9A8(*(s32*)(lbl_80355940 + i * 4)) != 0) {
-                ready = FALSE;
-                break;
-            }
-        }
-    }
-    if (ready) {
-        u32 r = RandomU32();
-        if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x8) = PlaySound(kHashChatterC, 0, 0, 0, 0, 0);
-        }
-    }
-}
-
-// 0x80030368
-// Unlinks the UI list entry from its doubly linked list (next at +8, prev at +0xC), then resets
-// its element (+4): anim 0, y at 690.0, vtable slot 0x2C(0x18), hidden. Returns the old prev.
-u8* CatchObject_Remove(u8* arg0) {
-    u8* prev = *(u8**)(arg0 + 0xC);
-    if (prev != NULL) *(void**)(prev + 0x8) = *(void**)(arg0 + 0x8);
-    u8* next = *(u8**)(arg0 + 0x8);
-    if (next != NULL) *(void**)(next + 0xC) = *(void**)(arg0 + 0xC);
-    *(void**)(arg0 + 0x8) = NULL;
-    *(void**)(arg0 + 0xC) = NULL;
-    *(u8*)(arg0 + 0x20) = 0;
-    fn_8019BC80(*(u8**)(arg0 + 0x4), 0);
-    *(f32*)(*(u8**)(arg0 + 0x4) + 0x68) = 690.0f;
-    u8* el = *(u8**)(arg0 + 0x4);
-    (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
-    UIElement_SetVisibleFlag(**(u32**)(arg0 + 0x4), 0);
-    return prev;
-}
-
-// 0x8004B754
-// Deleting destructor: restores the vtables, clears the 5 slot entries, frees the object at +0xC4C,
-// runs the embedded destructors and frees the record if del > 0. Returns p.
-u8* Character_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(u8**)arg0 = lbl_80359038;
-        *(u8**)(arg0 + 0xC48) = lbl_80359038 + 0xDC;
-        for (s32 i = 0; i < 5; i++) CharacterSetLimb(arg0, i, NULL);
-        u8* obj = *(u8**)(arg0 + 0xC4C);
-        if (obj != NULL) {
-            Fighter_Delete(obj, 1);
-            *(void**)(arg0 + 0xC4C) = NULL;
-        }
-        fn_8020EA44(arg0 + 0xC48, 0);
-        OwnedMonster_Delete(arg0 + 0x898, -1);
-        fn_8005CAE8(arg0, 0);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 }  // extern "C"

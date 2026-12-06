@@ -17,10 +17,6 @@ extern const char lbl_805F83F8[];
 extern const char lbl_805F8400[];
 extern const char lbl_805F8408[];
 
-extern f32 lbl_805FCCDC;
-extern f32 lbl_805FCCE0;
-extern f32 lbl_805FCCE4;
-extern f32 lbl_805FCCE8;
 extern f32 lbl_805FCD08;
 extern f32 lbl_805FD770;
 extern f32 lbl_805FDA90;
@@ -33,9 +29,9 @@ extern f32 lbl_805FE7E0;
 
 extern "C" {
 void operator_delete(void* p);
-void TimedRumble(s32 chan, f32 strength, u32 a2);
+
 void StopRumble(s32 chan);
-void UIElement_PlayUIAnim(u32 element, u32 anim);
+
 void UIText_SetString_Int(u32 a0, s32 a1);
 void UIElement_SetVisibleFlag(u32 a0, u32 a1);
 void CatchMinigame_UpdateBase(void* g, f32 dt);
@@ -46,7 +42,7 @@ void PropPlayAnim(void* prop, int a, int b, BOOL once);
 s32 AnimSetFindClip(void* set, s32 anim);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
-u32 RandomU32(void);
+
 u32 StringHash(const char* s);
 int SysSprintf(char* buf, const char* fmt, ...);
 void* UIWidgetFindChild(void* widget, u32 hash);
@@ -58,18 +54,14 @@ void Challenge_ResetHintTimer(u8* p);
 void PathSegment_StepLine(f32* out, u8* p, f32 v);
 void CatchMinigame_CountResult(u8* g, s32 kind);
 void CatchObject_Setup(u8* elem, void* found);
-void CatchObject_Tick(u8* p);
+
 void fn_800328A0(u8* obj, f32 t);
 void fn_800330E0(u8* elem, f32 dt);
 void fn_80031AA4(u8* p);
 void fn_80032A48(u8* p);
 void fn_8006FAF4(u8* p, s32 a);
 void fn_80081E84(u8* self);
-void* UIAnim_FindByName(void* set, u32 hash);
-s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);
-s32 fn_801AB80C(u8* a3, f32 rate);
-void fn_8020A398(s32 handle);
-u32 fn_8020A9A8(s32 handle);
+
 u8* fn_801B3308(void);
 s32 fn_801B33F4(u8* mgr, u8* key);
 void fn_801B3378(u8* p, u8* key);
@@ -206,60 +198,6 @@ void CatchMinigame_FindElements(u8* p) {
     *(void**)(p + 0x298) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x64));
     *(void**)(p + 0x29C) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x70));
     *(void**)(p + 0x2A0) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x7C));
-}
-
-// 0x80030CC8
-// Per-state tick for the rumble/sound/UI-anim sequence; state 0 is idle.
-void CatchObject1_Tick(u8* p) {
-    CatchObject_Tick(p);
-    s32 st = *(s32*)(p + 0x38);
-    if (st == 0) return;
-
-    if (st == 3) {
-        if (*(s32*)(p + 0x3C) != 0) {
-            TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FCCDC, 4);
-        }
-        if (*(s32*)(p + 0x40) > 0 && fn_8020A9A8(*(s32*)(p + 0x40)) != 0) return;
-        *(s32*)(p + 0x40) = PlaySound(0xBE77A95Eu, 0, 0, 0, 0, 0);
-        return;
-    }
-    if (st == 1) {
-        *(s32*)(p + 0x38) = 2;
-        u8* q = *(u8**)(p + 0x4);
-        *(f32*)(q + 0x70) = lbl_805FCCE0;
-        (*(void (**)(void*, s32))(*(u8**)(q + 0x138) + 0x2C))(q, 0x18);
-        UIElement_PlayUIAnim(*(u32*)q, 0xD3601402u);
-        PlaySound(0x741322E8u, 0, 0, 0, 0, 0);
-        return;
-    }
-    if (st == 2) {
-        u8* q = *(u8**)(p + 0x4);
-        if (*(s32*)(q + 0x10) == 0) {
-            *(s32*)(p + 0x38) = 3;
-            *(f32*)(p + 0x18) = lbl_805FCCE4;
-            *(s32*)(p + 0x40) = PlaySound(0xBE77A95Eu, 0, 0, 0, 0, 0);
-        }
-        return;
-    }
-    if (st == 4) {
-        *(s32*)(p + 0x38) = 5;
-        u32 r = RandomU32();
-        *(f32*)(p + 0x18) = (f32)(r % 5u + 8u);
-        void* sets = ScreenSetsCurrent(gScreenSets);
-        u8* e = (u8*)UIAnim_FindByName(sets, 0x1FC61193u);
-        if (e != NULL) {
-            fn_801AB80C(e, lbl_805FCCE8);
-            UIElement_AttachAnimPlayer(*(u8**)(p + 0x4), e, 10);
-        }
-        if (*(s32*)(p + 0x40) > 0) fn_8020A398(*(s32*)(p + 0x40));
-        return;
-    }
-    if (st == 5) {
-        u8* q = *(u8**)(p + 0x4);
-        if (*(s32*)(q + 0x10) == 0) {
-            (*(void (**)(void*))(*(u8**)p + 0x14))(p);
-        }
-    }
 }
 
 // 0x80031C68

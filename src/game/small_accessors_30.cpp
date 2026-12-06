@@ -3,7 +3,6 @@
 // return the target's result.
 #include "types.h"
 
-extern "C" u8* CatchObject_Remove(u8*);
 extern "C" void Challenge_UpdateHints(u8*, f32);
 extern "C" void fn_800222F0(void);
 extern "C" void Challenge_StopTimer(u8*);
@@ -14,23 +13,6 @@ extern "C" void fn_800223D4(void);
 extern "C" void fn_800223D8(void);
 extern "C" void Challenge_ResetHintTimer(u8*);
 extern "C" void fn_800223EC(void);
-extern "C" void CatchObject_PlayAnim(u8*, f32);
-extern "C" void CatchObject_Tick(u8*);
-
-// 0x80027954
-extern "C" void SkullPuzzle_UpdateHints(u8* a3, f32 f1) {
-    Challenge_UpdateHints(a3, f1);
-}
-
-// 0x80027C6C
-extern "C" void SkullPuzzle_StopTimer(u8* a3) {
-    Challenge_StopTimer(a3);
-}
-
-// 0x80027CD8
-extern "C" void fn_80027CD8(void) {
-    fn_80022390();
-}
 
 // 0x8002896C
 extern "C" void fn_8002896C(void) {
@@ -75,76 +57,6 @@ extern "C" void fn_80029174(void) {
 // 0x80029178
 extern "C" void fn_80029178(void) {
     fn_800223D8();
-}
-
-// 0x8002FA64
-extern "C" void fn_8002FA64(void) {
-    fn_800222F0();
-}
-
-// 0x8002FCCC
-extern "C" void CatchMinigame_StopTimer(u8* a3) {
-    Challenge_StopTimer(a3);
-}
-
-// 0x8002FCD0
-extern "C" void CatchMinigame_ClearResult(void) {
-    Challenge_ClearResult();
-}
-
-// 0x800306DC
-extern "C" void CatchObject4_Tick(u8* a3) {
-    CatchObject_Tick(a3);
-}
-
-// 0x8003074C
-extern "C" void CatchObject4_PlayAnim(u8* a3, f32 f1) {
-    CatchObject_PlayAnim(a3, f1);
-}
-
-// 0x80030750
-extern "C" u8* CatchObject4_Remove(u8* a3) {
-    return CatchObject_Remove(a3);
-}
-
-// 0x8003082C
-extern "C" void CatchObject2_Tick(u8* a3) {
-    CatchObject_Tick(a3);
-}
-
-// 0x8003089C
-extern "C" void CatchObject2_PlayAnim(u8* a3, f32 f1) {
-    CatchObject_PlayAnim(a3, f1);
-}
-
-// 0x800308A0
-extern "C" u8* CatchObject2_Remove(u8* a3) {
-    return CatchObject_Remove(a3);
-}
-
-// 0x8003097C
-extern "C" void CatchObject3_Tick(u8* a3) {
-    CatchObject_Tick(a3);
-}
-
-// 0x800309EC
-extern "C" void CatchObject3_PlayAnim(u8* a3, f32 f1) {
-    CatchObject_PlayAnim(a3, f1);
-}
-
-// 0x800309F0
-extern "C" u8* CatchObject3_Remove(u8* a3) {
-    return CatchObject_Remove(a3);
-}
-
-// 0x80030AA8
-extern "C" void CatchObject5_Tick(u8* a3) {
-    CatchObject_Tick(a3);
-}
-
-// 0x80030B68
-extern "C" u8* CatchObject5_Remove(u8* a3) {
-    return CatchObject_Remove(a3);
 }
 
 // 0x800317A0

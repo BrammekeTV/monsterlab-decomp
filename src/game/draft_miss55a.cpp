@@ -21,19 +21,11 @@ void fn_800A71F0(u8* a, u8* b);                                  // 0x800A71F0
 
 f32  fn_80147800(s32 a);                                         // 0x80147800
 
-s32 PuzzleTimeout(void);
-s32  PuzzleSelectPiece(void);
-void PuzzleRepositionCursor(void);
-void PuzzleMovePiece(void);
-s32  PuzzlePiecePlaced(void);
-void ShowCompletePuzzle(void);
-void PuzzleSetCursor(s32 unused, u32 hash);
 s32  CheckBugSound(void);
 void ResetCounter(void);
 
 }
 
-extern u8  lbl_80355D58[];       // puzzle script name table
 extern u8  lbl_80357504[];       // script name "CheckBugSound"
 extern u8  lbl_80357514[];       // script name "ResetCounter"
 
@@ -53,17 +45,6 @@ extern "C" {
 // 0x801DA788
 u8* fn_801DA788(u8* arg0, s32 arg1) {
     return *(u8**)(*(u8**)(arg0 + 0x58) + arg1 * 4);
-}
-
-// 0x80025CE0
-s32 fn_80025CE0(void) {
-    RegisterScriptFunc((const char*)(lbl_80355D58 + 0x1588), 0x1D, (void*)PuzzleTimeout);
-    RegisterScriptFunc((const char*)(lbl_80355D58 + 0x1598), 0x1D, (void*)PuzzleSelectPiece);
-    RegisterScriptFunc((const char*)(lbl_80355D58 + 0x15AC), 0x4E, (void*)PuzzleRepositionCursor);
-    RegisterScriptFunc((const char*)(lbl_80355D58 + 0x15C8), 0x4E, (void*)PuzzleMovePiece);
-    RegisterScriptFunc((const char*)(lbl_80355D58 + 0x15D8), 0x1D, (void*)PuzzlePiecePlaced);
-    RegisterScriptFunc((const char*)(lbl_80355D58 + 0x15EC), 0x4E, (void*)ShowCompletePuzzle);
-    return RegisterScriptFunc((const char*)(lbl_80355D58 + 0x1600), 0x51, (void*)PuzzleSetCursor);
 }
 
 // 0x8002917C

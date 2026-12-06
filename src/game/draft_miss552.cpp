@@ -16,7 +16,7 @@ extern f32 lbl_803C4B88[3];   // 0x803C4B88
 extern f32 lbl_803C4B98[3];   // 0x803C4B98
 extern f32 lbl_803C4BA8[3];   // 0x803C4BA8
 extern f32 lbl_803C4BB8[3];   // 0x803C4BB8
-extern f32 lbl_803C4BC8[3];   // 0x803C4BC8
+
 extern f32 lbl_803C4BD8[3];   // 0x803C4BD8
 extern f32 lbl_803C4BE8[3];   // 0x803C4BE8
 extern f32 lbl_803C4BF8[3];   // 0x803C4BF8
@@ -100,14 +100,6 @@ void fn_80014330(void) {
     lbl_803C4BB8[0] = 0.0f;
     lbl_803C4BB8[1] = 1.0f;
     lbl_803C4BB8[2] = 0.0f;
-}
-
-// 0x800163E0
-// Resets the Vec3 global at 0x803C4BC8 to (0, 1, 0).
-void fn_800163E0(void) {
-    lbl_803C4BC8[0] = 0.0f;
-    lbl_803C4BC8[1] = 1.0f;
-    lbl_803C4BC8[2] = 0.0f;
 }
 
 // 0x80018BE4

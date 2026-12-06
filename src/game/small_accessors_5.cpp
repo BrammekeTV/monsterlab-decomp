@@ -36,11 +36,6 @@ extern "C" s32 fn_8001B094(u8* a3) {
     return *(s32*)(a3 + 0x42C);
 }
 
-// 0x800217A8
-extern "C" s32 fn_800217A8(u8* a3) {
-    return *(s32*)(a3 + 0x7C);
-}
-
 // 0x8002C614
 extern "C" u8* PathSegment_GetPoint(u8* a3) {
     return a3 + 0x1C;
@@ -72,11 +67,6 @@ extern "C" u8* fn_800526DC(u8* a3) {
     return *(u8**)(a3 + 4);
 }
 
-// 0x80053410
-extern "C" u8* fn_80053410(u8* a3) {
-    return a3 + 0x8C;
-}
-
 // 0x800554D4
 extern "C" u8* fn_800554D4(u8* a3) {
     return a3 + 0xC;
@@ -85,16 +75,6 @@ extern "C" u8* fn_800554D4(u8* a3) {
 // 0x80054A88
 extern "C" u8 fn_80054A88(u8* a3) {
     return *(u8*)(a3 + 0x430);
-}
-
-// 0x80058228
-extern "C" s32 fn_80058228(u8* a3) {
-    return *(s32*)(a3 + 0xC);
-}
-
-// 0x8005E120
-extern "C" u8* fn_8005E120(u8* a3) {
-    return a3 + 0x18;
 }
 
 // 0x80062C38
@@ -137,19 +117,4 @@ extern "C" s32 fn_8007C5D8(u8* a3) {
     // Two hops: the pointer at +4 names a block whose +4 word is the value.
     u8* block = *(u8**)(a3 + 4);
     return *(s32*)(block + 4);
-}
-
-// 0x8008294C
-extern "C" s32 fn_8008294C(u8* a3) {
-    return *(s32*)(a3 + 0x29C);
-}
-
-// 0x80082B88
-extern "C" s32 fn_80082B88(u8* a3) {
-    return *(s32*)(a3 + 0x2A0);
-}
-
-// 0x80082F3C
-extern "C" u8* fn_80082F3C(u8* a3) {
-    return a3 + 0x1BC;
 }
