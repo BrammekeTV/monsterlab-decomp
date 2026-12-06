@@ -38,10 +38,9 @@ extern u8 lbl_80383B60[];
 extern s32 lbl_805F95F8;
 extern f32 lbl_805FFAB8;
 extern f32 lbl_80600480;
-extern f32 lbl_803469A8[];
+
 extern f32 lbl_80346268[];
-extern f32 lbl_805FD928;
-extern f32 lbl_805FD944;
+
 extern f32 lbl_805FE108;
 extern f32 lbl_805FE118;
 extern f32 lbl_805FDE40;
@@ -119,25 +118,6 @@ void fn_8006BA90(u8* arg0) {
             }
         }
     }
-}
-
-// 0x80087F68
-// Ray-scene distance ratio for the record at +0x484, as a percentage clamped to 0..100.
-f32 Brazier_GetMeter(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
-    if (idx < 0) {
-        idx = 0;
-    } else if (idx > 3) {
-        idx = 3;
-    }
-    f32 v = lbl_805FD944 * (*(f32*)(arg0 + 0x484) / lbl_803469A8[idx]);
-    if (v < lbl_805FD928) {
-        return lbl_805FD928;
-    }
-    if (v > lbl_805FD944) {
-        return lbl_805FD944;
-    }
-    return v;
 }
 
 // 0x8009F66C

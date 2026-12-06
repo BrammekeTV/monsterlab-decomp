@@ -10,17 +10,7 @@
 extern "C" {
 u32   RandomU32(void);                                            // 0x80143460
 s32   RaySceneTest(void* ray);                                    // 0x80070458
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-s32   Brazier_PickSpawnPoint(u8* p);                                         // 0x8008A58C
-void  Brazier_PickSymbolKind(u8* p, s32* a, s32* b, s32* c);                 // 0x8008A768
-s32   Brazier_IsKindBlocked(u8* p, s32 a);                                  // 0x8008B264
-void  fn_8008CE38(u8* p);                                         // 0x8008CE38 (leaf: sets +0x264 = 2, r3 unchanged)
-void  fn_8008D25C(u8* p, u8* a);                                  // 0x8008D25C
-void  fn_8008D294(u8* p, s32 a);                                  // 0x8008D294
-void  fn_8008D6A0(u8* p, f32* a);                                 // 0x8008D6A0
-void  fn_8008D7B0(u8* p, s32 a);                                  // 0x8008D7B0
-void  fn_8008D7B8(u8* p, f32 a);                                  // 0x8008D7B8
-void  fn_8008D7C0(u8* p, f32 a);                                  // 0x8008D7C0
+
 void  TreeNodeFreeSubtree(u8* self, u8* node);                            // 0x8006F794
 void  ExperimentBase_Delete(u8* p, s32 a);                                  // 0x8006FAF4
 void  fn_8009C1E8(f32* out, u8* p);                               // 0x8009C1E8
@@ -87,18 +77,13 @@ extern f32 lbl_80346F00[];          // 0x80346F00
 extern f32 lbl_80346F10[];          // 0x80346F10
 extern s32 gScreenWidth;            // 0x805F9388
 extern s32 gScreenHeight;           // 0x805F938C
-extern s32 lbl_805F8A04;           // 0x805F8A04
-extern f32 lbl_803467D0[];          // 0x803467D0
-extern f32 lbl_803467E4[];          // 0x803467E4
-extern f32 lbl_8034680C[];          // 0x8034680C
-extern f32 lbl_80346820[];          // 0x80346820
+
 extern u8  lbl_803C4298[];          // 0x803C4298
 extern u8  lbl_8035CF88[];          // 0x8035CF88 (vtable)
 extern u8* lbl_805FB158;            // 0x805FB158
 extern u8  gWorldState[];           // 0x803E6D00 (first word: world block pointer)
 extern "C++" s32 gZoneResourceSize;       // 0x805FB94C
 }
-extern "C++" void* gEventMgr;       // 0x805FB6C8
 
 typedef void (*FreeFieldFn)(u8*, u8*);
 
@@ -136,106 +121,7 @@ static void FreeTreeNodeSub(u8* cont, u8* n, s32 depth) {
     operator_delete(n);
 }
 
-// Table index for an aim-ray state: 2/3/4 -> 0/1/2, 0 -> 3, other -> 0; 4 when the flag is set.
-static s32 AimTableIndex(s32 flag, s32 state) {
-    if (flag != 0) return 4;
-    switch (state) {
-    case 2: return 0;
-    case 3: return 1;
-    case 4: return 2;
-    case 0: return 3;
-    default: return 0;
-    }
-}
-
 extern "C" {
-
-// 0x800893C4
-// Picks an aim-ray spark from the object's slot list (0x96 or 0x19 entries), sets its target,
-// speed and direction, and sends it the spawn event. Returns 0 only when no ray is ready.
-s32 Brazier_SpawnSymbol(u8* arg0, s32 arg1, s32 arg2) {
-    s32 slot = Brazier_PickSpawnPoint(arg0);
-    if (slot == -1) return 0;
-    s32 sp10 = 0;
-    s32 spC = 0;
-    s32 sp8 = 1;
-    f32 dir[3] = { 0.0f, 0.0f, 0.0f };   // 0x20..0x28
-    if (arg1 == 0) Brazier_PickSymbolKind(arg0, &sp10, &spC, &sp8);
-    if (arg1 == 1) {
-        if (Brazier_IsKindBlocked(arg0, arg2) == 0) return 1;
-        slot = 4;
-        // Sweeping angle in degrees, bounces between 60 and 120.
-        if (lbl_805F8A04 == 1) *(f32*)(arg0 + 0x3bc) = *(f32*)(arg0 + 0x3bc) + 20.0f;
-        else                   *(f32*)(arg0 + 0x3bc) = *(f32*)(arg0 + 0x3bc) - 20.0f;
-        f32 ang = *(f32*)(arg0 + 0x3bc);
-        if (ang < 60.0f) {
-            *(f32*)(arg0 + 0x3bc) = 60.0f;
-            lbl_805F8A04 = 1;
-        } else if (ang > 120.0f) {
-            *(f32*)(arg0 + 0x3bc) = 120.0f;
-            lbl_805F8A04 = -1;
-        }
-        f32 c = 4.0f * cosf(1.5707964f * (0.011111111f * *(f32*)(arg0 + 0x3bc)));
-        f32 s = 4.0f * sinf(1.5707964f * (0.011111111f * *(f32*)(arg0 + 0x3bc)));
-        dir[0] = c;
-        dir[2] = s;
-        // Poll until a matching event comes up.
-        s32 done = 0;
-        do {
-            Brazier_PickSymbolKind(arg0, &sp10, &spC, &sp8);
-            if (sp10 == 0) {
-                switch (spC) {
-                case 2: case 3: case 4:
-                    if (spC != arg2) done = 1;
-                    break;
-                default: break;
-                }
-            } else {
-                switch (sp8) {
-                case 1: case 2: done = 1; break;
-                default: break;
-                }
-            }
-        } while (done == 0);
-        sp8 = 3;
-    }
-
-    f32 speed = 0.0f;
-    f32 spread = 0.0f;
-    if (arg1 == 0) {
-        s32 i = AimTableIndex(sp10, spC);
-        speed = lbl_803467D0[i];
-        spread = lbl_8034680C[i];
-    } else if (arg1 == 1) {
-        speed = 0.5f + (0.5f * (2.3283064e-10f * (f32)RandomU32()));
-    }
-    if (arg1 == 0) {
-        f32 t = 1.0f - (*(f32*)(arg0 + 0x47c) / 70.0f);
-        speed += t * (lbl_803467E4[AimTableIndex(sp10, spC)] - lbl_803467D0[AimTableIndex(sp10, spC)]);
-        spread += t * (lbl_80346820[AimTableIndex(sp10, spC)] - lbl_8034680C[AimTableIndex(sp10, spC)]);
-    }
-
-    s32 base = (sp10 == 0) ? 0xf8 : 0x94;
-    s32 count = (sp10 == 0) ? 0x96 : 0x19;
-    for (s32 i = 0; i < count; i++) {
-        u8* e = *(u8**)(arg0 + base + i * 4);
-        if (e != NULL && *(s32*)(e + 0x264) == 1 && spC == *(s32*)(e + 0x268)) {
-            fn_8008D25C(e, *(u8**)(arg0 + slot * 4 + 0x358) + 8);
-            fn_8008D7B0(e, sp8);
-            fn_8008D7B8(e, speed);
-            fn_8008D7C0(e, spread);
-            fn_8008D6A0(e, dir);
-            fn_8008CE38(e);
-            s32 r = RaySceneTest(e);
-            if (r < 0) r = 0;
-            else if (r > 3) r = 3;
-            fn_8008D294(e, r);
-            EventSend(gEventMgr, e, NULL, 0xA3B1D107u, 0, 0, 1, 0);
-            return 1;
-        }
-    }
-    return 1;
-}
 
 // 0x8009EC30
 // Camera-follow tracker: samples the followed object's position, stores the heading in a ring

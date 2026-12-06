@@ -19,8 +19,6 @@ typedef f32  (*VGetScoreFn)(void* obj);               // vtable +0x64
 
 extern "C" {
 
-void  EulerToQuat(Quat* out, const Vec3* euler);                                // 0x80145B00
-
 void* MemAllocSmall(u32 size);                                                  // 0x801D41CC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                  // 0x80209E70
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);               // 0x80145EE8
@@ -48,9 +46,6 @@ void  RobotEvolutionSmasher_Register(u8* slot, s32 lane, u8* obj, s32 a, s32 b);
 void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                                               // 0x80093C20
 
 void fn_8009C414(u8* p, u8* arg1);                                    // 0x8009C414
-void  fn_801455E0(f32* out, u8* quat);                                          // 0x801455E0
-void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                             // 0x80145F9C
-void  fn_80146180(void* quat, const Vec3* axis, f32 angle);                     // 0x80146180
 
 void* fn_801D40E0(s32 n);                                                       // 0x801D40E0
 
@@ -128,135 +123,6 @@ static inline u32 ObjTypeHash(u8* obj) {
 }
 
 extern "C" {
-
-// 0x8008B850
-// Sets up the nine preset Euler orientations (+0x454) and their quaternions (+0x37C), and resets
-// the blend state.
-void BrazierWand_InitPresets(u8* arg0) {
-    static const f32 kEuler[27] = {
-        -0.33333334f, 0.0f,  0.7777778f,
-        -0.22222222f, 0.0f,  0.0f,
-        -0.33333334f, 0.0f, -0.7777778f,
-        -0.8888889f,  0.0f,  0.8888889f,
-        -0.8888889f,  0.0f,  0.0f,
-        -0.8888889f,  0.0f, -0.8888889f,
-        -0.6666667f,  0.0f,  0.5f,
-        -0.6666667f,  0.0f,  0.0f,
-        -0.6666667f,  0.0f, -0.5f,
-    };
-    for (s32 i = 0; i < 9; i++) {
-        f32* e = (f32*)(arg0 + 0x454 + i * 12);
-        e[0] = kEuler[i * 3];
-        e[1] = kEuler[i * 3 + 1];
-        e[2] = kEuler[i * 3 + 2];
-    }
-    for (s32 i = 0; i < 9; i++) {
-        EulerToQuat((Quat*)(arg0 + 0x37C + i * 0x18), (const Vec3*)(arg0 + 0x454 + i * 12));
-    }
-    *(s32*)(arg0 + 0x264) = 0;
-    *(u8*)(arg0 + 0x290) = 0;
-    *(f32*)(arg0 + 0x8) = 1.0f;
-    *(f32*)(arg0 + 0xC) = 1.0f;
-    *(f32*)(arg0 + 0x10) = 1.0f;
-    *(u8*)(arg0 + 0x268) = 1;
-}
-
-// 0x8008BA80
-// Blends the preset orientations: weights the four nearest of the nine presets to the point
-// (+0x364, +0x368) by inverse distance, slerps them into the quaternion at +0x280, advances the
-// time at +0x27C and pushes the result to the node.
-void BrazierWand_UpdateOrientation(u8* arg0, f32 dt) {
-    f32 w[4]   = { -1.0f, -1.0f, -1.0f, -1.0f };   // squared distances of the chosen presets
-    s32 idx[4] = { -1, -1, -1, -1 };               // preset index per slot
-    f32 inv[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-    f32 sum = 0.0f;
-    s32 iMax = -1;   // slot holding the largest distance (next to replace), -1 = unknown
-    s32 iMin = 0;    // slot holding the smallest distance
-
-    for (s32 i = 0; i < 9; i++) {
-        u8* e = arg0 + i * 0x18;
-        f32 fy = (f32)*(s32*)(arg0 + 0x368) - *(f32*)(e + 0x390);
-        f32 fx = (f32)*(s32*)(arg0 + 0x364) - *(f32*)(e + 0x38C);
-        f32 fz = 0.0f;
-        f32 d = (fz * fz) + ((fx * fx) + (fy * fy));
-        if (i < 4 && w[i] < 0.0f) {
-            sum += d;
-            w[i] = d;
-            idx[i] = i;
-        } else {
-            if (iMax == -1) {
-                iMax = 0;
-                iMin = 0;
-                for (s32 k = 0; k < 4; k++) {
-                    if (w[k] < w[iMin]) iMin = k;
-                    if (w[k] > w[iMax]) iMax = k;
-                }
-            }
-            if (iMax >= 0) {
-                f32 old = w[iMax];
-                if (d < old) {
-                    w[iMax] = d;
-                    sum = (sum - old) + d;
-                    idx[iMax] = i;
-                    if (d < w[iMin]) iMin = iMax;
-                    iMax = -1;
-                }
-            }
-        }
-    }
-
-    f32 acc = 0.0f;
-    BOOL blend = TRUE;
-    *(f32*)(arg0 + 0x280) = 0.0f;
-    *(f32*)(arg0 + 0x284) = 0.0f;
-    *(f32*)(arg0 + 0x288) = 0.0f;
-    *(f32*)(arg0 + 0x28C) = 1.0f;
-    for (s32 j = 0; j < 4; j++) {
-        if (w[j] > 0.0f) {
-            f32 t = w[j] / sum;
-            if (t < 0.0f) t = 0.0f;
-            else if (t > 1.0f) t = 1.0f;
-            f32 r = 1.0f / t;
-            acc += r;
-            inv[j] = r;
-        } else {
-            // Exact hit: take that preset directly.
-            blend = FALSE;
-            u8* q = arg0 + idx[j] * 0x18;
-            *(f32*)(arg0 + 0x280) = *(f32*)(q + 0x37C);
-            *(f32*)(arg0 + 0x284) = *(f32*)(q + 0x380);
-            *(f32*)(arg0 + 0x288) = *(f32*)(q + 0x384);
-            *(f32*)(arg0 + 0x28C) = *(f32*)(q + 0x388);
-            break;
-        }
-    }
-    if (blend) {
-        for (s32 k = 0; k < 4; k++) {
-            f32 out[4];
-            fn_80145F9C(out, (f32*)(arg0 + 0x280), (f32*)(arg0 + idx[k] * 0x18 + 0x37C), inv[k] / acc);
-            *(f32*)(arg0 + 0x280) = out[0];
-            *(f32*)(arg0 + 0x284) = out[1];
-            *(f32*)(arg0 + 0x288) = out[2];
-            *(f32*)(arg0 + 0x28C) = out[3];
-        }
-    }
-
-    *(f32*)(arg0 + 0x27C) = *(f32*)(arg0 + 0x27C) + dt;
-    *(f32*)(arg0 + 0x26C) = *(f32*)(arg0 + 0x280);
-    *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x284);
-    *(f32*)(arg0 + 0x274) = *(f32*)(arg0 + 0x288);
-    *(f32*)(arg0 + 0x278) = *(f32*)(arg0 + 0x28C);
-    f32 axis[4];
-    fn_801455E0(axis, arg0 + 0x280);
-    fn_80146180(arg0 + 0x26C, (const Vec3*)axis, 4.0f * *(f32*)(arg0 + 0x27C));
-
-    u8* node = *(u8**)(arg0 + 0x4);
-    *(f32*)(node + 0xC)  = *(f32*)(arg0 + 0x280);
-    *(f32*)(node + 0x10) = *(f32*)(arg0 + 0x284);
-    *(f32*)(node + 0x14) = *(f32*)(arg0 + 0x288);
-    *(f32*)(node + 0x18) = *(f32*)(arg0 + 0x28C);
-    NodeMarkDirty(arg0);
-}
 
 // 0x8008F1F8
 // Registers the robot-evolution lab objects of the zone: every flagged object is classified by

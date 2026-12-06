@@ -8,7 +8,7 @@ extern "C++" void* gEventMgr;              // 0x805FB6C8
 extern "C" {
 void  BufferFree(void* p);                                                  // 0x801D4980
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
+
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 void  MemFreeSmall(void* p);
 
@@ -111,44 +111,6 @@ void * fn_801EE160(u8 * p, s32 del) {
         }
     }
     return p;
-}
-
-// 0x8008C2EC
-// Sends event 0xEEC129BF to each target in the list at +0x294 (count at +0x35C), then clears the list state.
-s32 BrazierWand_ReleaseSymbols(u8* p) {
-    s32 count;
-    s32 i;
-
-    count = *(s32*)(p + 0x35C);
-    i = 0;
-    while (i < *(s32*)(p + 0x35C)) {
-        EventSend(gEventMgr, *(u8**)(p + 0x294 + i * 4), NULL, 0xEEC129BFU, 0, 0, 1, 0);
-        i += 1;
-    }
-    *(s32*)(p + 0x264) = 0;
-    *(s32*)(p + 0x35C) = 0;
-    *(s32*)(p + 0x370) = 0;
-    *(s32*)(p + 0x374) = 0;
-    return count;
-}
-
-// 0x8008C380
-// Same as BrazierWand_ReleaseSymbols but sends event 0x13161A1E.
-s32 BrazierWand_DropSymbols(u8* p) {
-    s32 count;
-    s32 i;
-
-    count = *(s32*)(p + 0x35C);
-    i = 0;
-    while (i < *(s32*)(p + 0x35C)) {
-        EventSend(gEventMgr, *(u8**)(p + 0x294 + i * 4), NULL, 0x13161A1EU, 0, 0, 1, 0);
-        i += 1;
-    }
-    *(s32*)(p + 0x264) = 0;
-    *(s32*)(p + 0x35C) = 0;
-    *(s32*)(p + 0x370) = 0;
-    *(s32*)(p + 0x374) = 0;
-    return count;
 }
 
 // 0x800A8E3C

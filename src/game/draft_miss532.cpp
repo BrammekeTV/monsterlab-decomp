@@ -43,30 +43,6 @@ s32 fn_801A7E4C(u8* arg0) {
     return 0;
 }
 
-// 0x8008C0B4
-// Pops the last entry off the 4-byte list at +0x294 (count at +0x35C); when the list
-// empties, moves the value at +0x370 into +0x374 and clears it.
-s32 BrazierWand_PopSymbol(u8* arg0) {
-    s32 count;
-    u8* slot;
-    s32 value;
-
-    count = *(s32*)(arg0 + 0x35C);
-    if (count <= 0) {
-        return 0;
-    }
-    count -= 1;
-    *(s32*)(arg0 + 0x35C) = count;
-    slot = arg0 + count * 4;
-    value = *(s32*)(slot + 0x294);
-    *(s32*)(slot + 0x294) = 0;
-    if (*(s32*)(arg0 + 0x35C) == 0) {
-        *(s32*)(arg0 + 0x374) = *(s32*)(arg0 + 0x370);
-        *(s32*)(arg0 + 0x370) = 0;
-    }
-    return value;
-}
-
 // 0x80126878
 void fn_80126878(void) {
     u8* var;
@@ -116,28 +92,6 @@ void fn_8009E260(u8* arg0) {
     if (GetPropCurrentState((u32)(uintptr_t)arg0) != 0) {
         SetPropState(arg0, 0U, 0);
     }
-}
-
-// 0x8008C1BC
-// Returns 1 when both (arg1, arg2) are within 0x1F of the stored point at +0x364 / +0x368.
-s32 BrazierWand_IsNearScreenPoint(u8* arg0, s32 arg1, s32 arg2) {
-    s32 dx;
-    s32 dy;
-
-    dx = arg1 - *(s32*)(arg0 + 0x364);
-    if (dx < 0) {
-        dx = -dx;
-    }
-    if (dx < 0x20) {
-        dy = arg2 - *(s32*)(arg0 + 0x368);
-        if (dy < 0) {
-            dy = -dy;
-        }
-        if (dy < 0x20) {
-            return 1;
-        }
-    }
-    return 0;
 }
 
 // 0x800BC6BC

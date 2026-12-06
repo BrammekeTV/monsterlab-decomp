@@ -13,10 +13,9 @@ u32 RandomU32(void);                                       // 0x80143460
 s32 RaySceneTest(void* ray);                               // 0x80070458 (asm takes no argument)
 
 void StickRead(s32 channel, f32* x, f32* y);               // 0x80147704
-void UISetProgress(void* obj, f32 t);
-void* UIWidgetFindChild(void* widget, u32 hash);           // 0x80199AEC
+
 void UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);  // 0x8019BB1C
-void* fn_80070F4C(void);                                   // 0x80070F4C
+
 void fn_80070FAC(u8* p, f32 v);                            // 0x80070FAC
 
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x800712BC
@@ -38,22 +37,12 @@ f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 void fn_800C597C(u8* outQuat, u8* pos, f32 t);             // 0x800C597C
 
 s32 fn_8019BC80(u8* arg0, u32 arg1);                       // 0x8019BC80
-s32 UISlider_SetMinValueImpl(u8* a3, f32 f1);                           // 0x801A403C
-s32 UISlider_SetMaxValueImpl(u8* a3, f32 f1);                           // 0x801A4050
-s32 UISlider_SetEaseSpeed(u8* a3, f32 f1);                           // 0x801A4078
 
 extern f32 lbl_80346378[];     // 0x80346378 (float table indexed by RaySceneTest)
 extern f32 lbl_80346388[];     // 0x80346388 (float table indexed by RaySceneTest)
 
 extern u8 lbl_803C4298[];      // 0x803C4298
 
-extern f32 lbl_805FD928;       // 0x805FD928 (0.0)
-extern f32 lbl_805FD934;       // 0x805FD934 (1.0)
-extern f32 lbl_805FD940;       // 0x805FD940
-extern f32 lbl_805FD944;       // 0x805FD944 (100.0)
-extern f32 lbl_805FD948;       // 0x805FD948
-extern f32 lbl_805FD94C;       // 0x805FD94C
-extern f32 lbl_805FD950;       // 0x805FD950
 extern f32 lbl_805FDC50;       // 0x805FDC50 (0.0)
 extern f32 lbl_805FDC5C;       // 0x805FDC5C (0.5)
 extern f32 lbl_805FDC7C;       // 0x805FDC7C (1 / 2^32)
@@ -69,60 +58,6 @@ extern f32 lbl_805FDF5C;       // 0x805FDF5C (100.0)
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 
 extern "C" {
-
-// 0x8008751C
-// Finds the HUD child widgets: three progress bars (+0x7F0/+0x7F4/+0x7F8, each reset to 0..100
-// with its own colour) and four plain children (+0x7FC..+0x808), then clears +0x7EC.
-void Brazier_FindHudWidgets(u8* arg0) {
-    u8* hud = (u8*)fn_80070F4C();
-    if (hud != NULL) {
-        u8* w = (u8*)UIWidgetFindChild(hud, 0x57EFBC28u);
-        *(u8**)(arg0 + 0x7F0) = w;
-        if (w != NULL) {
-            UISlider_SetMinValueImpl(w, lbl_805FD928);
-            UISlider_SetMaxValueImpl(*(u8**)(arg0 + 0x7F0), lbl_805FD944);
-            UISetProgress(*(u8**)(arg0 + 0x7F0), lbl_805FD928);
-            u8* w2 = *(u8**)(arg0 + 0x7F0);
-            *(f32*)(w2 + 0x80) = lbl_805FD928;
-            *(f32*)(w2 + 0x84) = lbl_805FD948;
-            *(f32*)(w2 + 0x88) = lbl_805FD934;
-            *(f32*)(w2 + 0x8C) = lbl_805FD934;
-            UISlider_SetEaseSpeed(*(u8**)(arg0 + 0x7F0), lbl_805FD94C);
-        }
-        w = (u8*)UIWidgetFindChild(hud, 0xCEE6ED92u);
-        *(u8**)(arg0 + 0x7F4) = w;
-        if (w != NULL) {
-            UISlider_SetMinValueImpl(w, lbl_805FD928);
-            UISlider_SetMaxValueImpl(*(u8**)(arg0 + 0x7F4), lbl_805FD944);
-            UISetProgress(*(u8**)(arg0 + 0x7F4), lbl_805FD928);
-            u8* w2 = *(u8**)(arg0 + 0x7F4);
-            *(f32*)(w2 + 0x80) = lbl_805FD934;
-            *(f32*)(w2 + 0x84) = lbl_805FD934;
-            *(f32*)(w2 + 0x88) = lbl_805FD940;
-            *(f32*)(w2 + 0x8C) = lbl_805FD934;
-            UISlider_SetEaseSpeed(*(u8**)(arg0 + 0x7F4), lbl_805FD94C);
-        }
-        w = (u8*)UIWidgetFindChild(hud, 0xB9E1DD04u);
-        *(u8**)(arg0 + 0x7F8) = w;
-        if (w != NULL) {
-            UISlider_SetMinValueImpl(w, lbl_805FD928);
-            UISlider_SetMaxValueImpl(*(u8**)(arg0 + 0x7F8), lbl_805FD944);
-            UISetProgress(*(u8**)(arg0 + 0x7F8), lbl_805FD928);
-            u8* w2 = *(u8**)(arg0 + 0x7F8);
-            *(f32*)(w2 + 0x80) = lbl_805FD950;
-            *(f32*)(w2 + 0x84) = lbl_805FD934;
-            *(f32*)(w2 + 0x88) = lbl_805FD950;
-            *(f32*)(w2 + 0x8C) = lbl_805FD934;
-            UISlider_SetEaseSpeed(*(u8**)(arg0 + 0x7F8), lbl_805FD94C);
-        }
-        *(void**)(arg0 + 0x7FC) = UIWidgetFindChild(hud, 0x62119E68u);
-        *(void**)(arg0 + 0x800) = UIWidgetFindChild(hud, 0xFB18CFD2u);
-        *(void**)(arg0 + 0x804) = UIWidgetFindChild(hud, 0x8C1FFF44u);
-        UIWidgetFindChild(hud, 0xA30F7B81u);  // result unused
-        *(void**)(arg0 + 0x808) = UIWidgetFindChild(hud, 0x08A85674u);
-    }
-    *(s32*)(arg0 + 0x7EC) = 0;
-}
 
 // 0x8009AC44
 // Spawn timer: counts down the timer at +0x94 (unless the value at [+0x198]+0x3EC is >= 0); when

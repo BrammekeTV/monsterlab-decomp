@@ -9,8 +9,6 @@ extern "C" {
 s32    RaySceneTest(void* ray);                                       // 0x80070458
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 
-void   BrazierWand_PlaceAtScreenPoint(u8* p, f32 fa, f32 fb); // 0x8008C41C
-
 void*  fn_800C0BA4(void* p, s32 del);                                 // 0x800C0BA4 (element dtor, returns this)
 void   fn_800C5F50(u8* p);                                            // 0x800C5F50
 
@@ -27,18 +25,6 @@ extern "C" {
 
 typedef u8* (*GetFn)(u8*);
 typedef void (*DtorFn)(u8*, s32);
-
-// 0x8008C148
-// Stores two float args (as ints) at +0x364/+0x368 and forwards them to BrazierWand_PlaceAtScreenPoint.
-s32 BrazierWand_SetScreenPoint(u8* arg0, f32 farg0, f32 farg1) {
-    s32 x = (s32)farg0;
-    s32 y = (s32)farg1;
-    *(s32*)(arg0 + 0x364) = x;
-    *(s32*)(arg0 + 0x368) = y;
-    // r4 carries the 0x43300000 float-convert high word left over from the conversion.
-    BrazierWand_PlaceAtScreenPoint(arg0, (f32)x, (f32)y);
-    return 1;
-}
 
 // 0x8009DA24
 // Divides the float at +0xB0 of the sub-object returned by virtual slot 0x10 by a table entry.

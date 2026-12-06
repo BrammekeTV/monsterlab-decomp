@@ -2,16 +2,13 @@
 #include "types.h"
 #include "engine/math.h"
 
-extern "C++" void* gEventMgr;  // 0x805FB6C8
-
 extern "C" {
-void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);  // 0x801BA2FC
+
 void QuatGetForward(Vec3* out, const Quat* q);                              // 0x801454CC
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 f32 cosf(f32 x);
 f32 sinf(f32 x);
-void BrazierWand_Reset(u8* p);                      // 0x8008B9EC
-void fn_8008CAB8(s32 p);                      // 0x8008CAB8
+
 void fn_800AB0D4(u8* p);                      // 0x800AB0D4
 void fn_800AC06C(u8* p);                      // 0x800AC06C
 void fn_800ACE48(u8* p);                      // 0x800ACE48
@@ -39,8 +36,6 @@ extern void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
 extern f32 lbl_80346CF0[];    // 0x80346CF0
 extern u8 lbl_8047C7AC[];     // 0x8047C7AC
 
-extern f32 lbl_805FD928;  // 0.0
-extern f32 lbl_805FD93C;  // 70.0
 extern f32 lbl_805FDC50;  // 0.0
 extern f32 lbl_805FDC68;  // 10.0
 extern f32 lbl_805FDC90;  // 45.0
@@ -65,16 +60,6 @@ extern f32 lbl_805FDFD8;  // 35.0
 typedef f32 (*FnF32Obj)(u8*);
 typedef void (*FnVecOut)(f32*, u8*, f32);
 
-static const u32 kHashCastleWaterBallA = 0x8F25BB8Au;      // "castle_water_ballA"
-static const u32 kHashCastleFireBallA = 0xBAA6441Fu;       // "castle_fire_ballA"
-static const u32 kHashCastleGoodBallA = 0x67B779E5u;       // "castle_good_ballA"
-static const u32 kHashCastleBadSymbolA = 0xF3B2D25Eu;      // "castle_bad_symbolA"
-static const u32 kHashCastleAirSymbolA = 0xA65DCF50u;      // "castle_air_symbolA"
-static const u32 kHashCastleEarthSymbolA = 0xB57069FEu;    // "castle_earth_symbolA"
-static const u32 kHashCastleBrazierBowlA = 0x7279AE1Eu;    // "castle_brazier_bowlA"
-static const u32 kHashCastleBrazierWandA = 0xE188D328u;    // "castle_brazier_wandA"
-static const u32 kEventArg = 0x0C561960u;
-
 // Creates the voice SFX handle once, then switches it off.
 static void ResetVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
@@ -83,53 +68,6 @@ static void ResetVoiceHandle(void) {
         lbl_805FBBAC = v;
     }
     fn_8020B1D4(lbl_805FBBAC, 0);
-}
-
-// 0x80087720
-// Resets the castle object: frees the two handles, sends the eight castle events, clears the
-// slot tables and counters, and registers the two sub-records with the list at fn_801B3308.
-void Brazier_Clear(u8* arg0) {
-    s32 h = *(s32*)(arg0 + 0x350);
-    if (h != 0) {
-        fn_8008CAB8(h);
-        *(s32*)(arg0 + 0x350) = 0;
-    }
-    if (*(u8**)(arg0 + 0x354) != NULL) {
-        BrazierWand_Reset(*(u8**)(arg0 + 0x354));
-        *(s32*)(arg0 + 0x354) = 0;
-    }
-    EventSendTo(gEventMgr, kHashCastleWaterBallA, NULL, kEventArg, 0, 0);
-    EventSendTo(gEventMgr, kHashCastleFireBallA, NULL, kEventArg, 0, 0);
-    EventSendTo(gEventMgr, kHashCastleGoodBallA, NULL, kEventArg, 0, 0);
-    EventSendTo(gEventMgr, kHashCastleBadSymbolA, NULL, kEventArg, 0, 0);
-    EventSendTo(gEventMgr, kHashCastleAirSymbolA, NULL, kEventArg, 0, 0);
-    EventSendTo(gEventMgr, kHashCastleEarthSymbolA, NULL, kEventArg, 0, 0);
-    EventSendTo(gEventMgr, kHashCastleBrazierBowlA, NULL, kEventArg, 0, 0);
-    EventSendTo(gEventMgr, kHashCastleBrazierWandA, NULL, kEventArg, 0, 0);
-
-    // Clears 0x94..0xF4, then three blocks of 0xF8..0x1B4 (stride 0xC0), then 0x338..0x34C.
-    for (s32 off = 0x94; off <= 0xF4; off += 4) *(s32*)(arg0 + off) = 0;
-    u8* blk = arg0;
-    for (s32 i = 0; i < 3; i++) {
-        for (s32 off = 0xF8; off <= 0x1B4; off += 4) *(s32*)(blk + off) = 0;
-        blk += 0xC0;
-    }
-    for (s32 off = 0x338; off <= 0x34C; off += 4) *(s32*)(arg0 + off) = 0;
-
-    for (s32 off = 0x358; off <= 0x37C; off += 4) *(s32*)(arg0 + off) = 0;
-    for (s32 off = 0x380; off <= 0x3A8; off += 4) *(f32*)(arg0 + off) = lbl_805FD928;
-    *(s32*)(arg0 + 0x3AC) = 0;
-    *(s32*)(arg0 + 0x3B0) = 0;
-    *(f32*)(arg0 + 0x3B4) = lbl_805FD928;
-    *(s32*)(arg0 + 0x3B8) = 0;
-    *(f32*)(arg0 + 0x3BC) = lbl_805FD928;
-    *(f32*)(arg0 + 0x47C) = lbl_805FD93C;
-    for (s32 off = 0x480; off <= 0x490; off += 4) *(f32*)(arg0 + off) = lbl_805FD928;
-    for (s32 off = 0x494; off <= 0x4A4; off += 4) *(s32*)(arg0 + off) = 0;
-    *(f32*)(arg0 + 0x4AC) = lbl_805FD928;
-    fn_801B3378(fn_801B3308(), arg0 + 0x730);
-    fn_801B3378(fn_801B3308(), arg0 + 0x3C0);
-    ResetVoiceHandle();
 }
 
 // 0x8009AEA0

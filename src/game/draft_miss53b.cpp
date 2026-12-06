@@ -2,8 +2,6 @@
 // Verified against the asm with tools/dump.sh.
 #include "types.h"
 
-// Game globals defined in other files (C++ linkage, defining types).
-extern "C++" void* gEventMgr;                  // 0x805FB6C8
 extern "C++" s32   gZoneResourceSize;          // 0x805FB94C
 extern "C++" u8    gWorldState[];              // 0x803E6D00
 
@@ -18,11 +16,6 @@ u8*   fn_800C5E90(u8* p, s32 a, void* params, s32 b);            // 0x800C5E90 (
 
 extern "C" {
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
-void  fn_8008E878(u8* a, s32 b);                                 // 0x8008E878
-void  fn_8008D278(u8* a, u8* b);                                 // 0x8008D278
-void  fn_8008D698(u8* a, s32 b);                                 // 0x8008D698
-
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 
@@ -32,31 +25,6 @@ u8*   fn_801F9544(u8* p, s32 a4);                                // 0x801F9544
 }
 
 extern "C" {
-
-// Ends a 3-stage sequence: each object in the table at +0x294 gets an event and a flag, then
-// the state fields are cleared. Returns the element count it had on entry.
-// 0x8008C204
-s32 BrazierWand_FlickSymbols(u8* arg0) {
-    s32 count = *(s32*)(arg0 + 0x35C);
-    u8* slot = arg0;
-    s32 i = 0;
-    s32 mode = 0;
-    while (i < *(s32*)(arg0 + 0x35C)) {
-        u8* obj = *(u8**)(slot + 0x294);
-        fn_8008E878(obj, mode);
-        fn_8008D278(obj, arg0 + 0x4C0);
-        fn_8008D698(obj, (i & 1) ? 0 : 1);
-        EventSend(gEventMgr, obj, NULL, 0xA97843C1u, 0, 0, 1, 0);
-        mode += 2;
-        slot += 4;
-        i += 1;
-    }
-    *(s32*)(arg0 + 0x264) = 1;
-    *(s32*)(arg0 + 0x35C) = 0;
-    *(s32*)(arg0 + 0x370) = 0;
-    *(s32*)(arg0 + 0x374) = 0;
-    return count;
-}
 
 // Finds the first object of type 0x11 in the loaded zones (the argument is not read).
 // 0x8009A47C

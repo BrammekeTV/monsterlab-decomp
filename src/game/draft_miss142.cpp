@@ -11,7 +11,6 @@ extern "C" {
 }
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-struct Locator;
 
 extern "C" {
 BOOL   EntryAllowedAtRank(u8* e);                                     // rank gate for a lab entry
@@ -22,10 +21,8 @@ s32    RaySceneTest(void* ray);                                       // 0x80070
 void   ScopedLockCtor(ScopedLock* l);                                 // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53B0
 
-Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
 void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
 
-void   Brazier_FindZoneObjects(u8* p);                                            // 0x80087144
 void   fn_8009487C(u8* p);                                            // 0x8009487C
 void   fn_800946E0(u8* p);                                            // 0x800946E0
 void   fn_80096F6C(u8* p);                                            // 0x80096F6C
@@ -57,7 +54,7 @@ extern f32 lbl_80347010[];               // table indexed by RaySceneTest
 extern f32 lbl_80347230[];
 extern f32 lbl_80347240[];
 extern f32 lbl_80347250[];
-extern f32 lbl_803469A8[];               // table indexed by RaySceneTest (clamped 0..3)
+
 extern u8 lbl_803C6B60[];
 extern s32 lbl_805F8F24;
 extern s32 lbl_805FB27C;
@@ -221,36 +218,6 @@ void BrainToss_FindZoneObjects(u8* self, f32 unused) {
             if (*(u32*)(rec + 0x2C) == 0x31E1E0B1u) *(u8**)(self + 0x31C) = rec;
         }
     }
-}
-
-// 0x80086F84
-// Init: runs the virtual setup, resolves the ten locators at +0x358.., resets the state and
-// sets the difficulty-scaled value at +0x484.
-void Brazier_Init(u8* self) {
-    (*(ObjVFn*)(*(u8**)(self + 0x4) + 0x54))(self);
-    *(Locator**)(self + 0x358) = WorldFindLocator(gWorldState, 0x6991059Bu);
-    *(Locator**)(self + 0x35C) = WorldFindLocator(gWorldState, 0x8944EC85u);
-    *(Locator**)(self + 0x360) = WorldFindLocator(gWorldState, 0x19FBF114u);
-    *(Locator**)(self + 0x364) = WorldFindLocator(gWorldState, 0x6EFCC182u);
-    *(Locator**)(self + 0x368) = WorldFindLocator(gWorldState, 0xFE43DC13u);
-    *(Locator**)(self + 0x36C) = WorldFindLocator(gWorldState, 0x1E96350Du);
-    *(Locator**)(self + 0x370) = WorldFindLocator(gWorldState, 0xF7F59038u);
-    *(Locator**)(self + 0x374) = WorldFindLocator(gWorldState, 0xB842572Bu);
-    *(Locator**)(self + 0x378) = WorldFindLocator(gWorldState, 0xF0985421u);
-    *(Locator**)(self + 0x37C) = WorldFindLocator(gWorldState, 0x80F2A0AEu);
-    Brazier_FindZoneObjects(self);
-    *(f32*)(self + 0x47C) = 70.0f;
-    *(f32*)(self + 0x480) = 0.0f;
-    *(s32*)(self + 0x90) = 0;
-    *(s32*)(self + 0x7C8) = 1;
-    PtrListAddUnique(fn_801B3308(), self + 0x730);
-    PtrListAddUnique(fn_801B3308(), self + 0x3C0);
-    s32 d = RaySceneTest(NULL);
-    if (d < 0) d = 0;
-    else if (d > 3) d = 3;
-    *(f32*)(self + 0x484) = 0.5f * lbl_803469A8[d];
-    EnsureVoiceHandle();
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
 }
 
 // 0x800943CC
