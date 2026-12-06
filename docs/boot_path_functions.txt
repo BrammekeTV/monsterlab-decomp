@@ -255,7 +255,7 @@
 0x80191B68 UIImage_SetTexture src/engine/draft_8019d.cpp
 - ?4U32 src/engine/draft_801A.cpp
 - ?4U8 src/engine/draft_801A.cpp
-0x801A0D04 fn_801A0D04 src/engine/draft_801A.cpp
+0x801A0D04 UIImage_Draw src/engine/draft_801A.cpp
 0x801B27F4 fn_801B27F4 src/engine/draft_801Bc.cpp
 0x801B29B0 fn_801B29B0 src/engine/draft_801Bc.cpp
 0x801C065C fn_801C065C src/engine/draft_801C.cpp
@@ -545,13 +545,13 @@
 0x80170044 fn_80170044 src/game/draft_miss102.cpp
 0x801F357C fn_801F357C src/game/draft_miss102.cpp
 - MP src/game/draft_miss103.cpp
-0x8019C348 fn_8019C348 src/game/draft_miss103.cpp
+0x8019C348 UIElement_UpdateTransform src/game/draft_miss103.cpp
 0x801D9164 fn_801D9164 src/game/draft_miss103.cpp
 0x801F401C fn_801F401C src/game/draft_miss103.cpp
 0x801FFC04 fn_801FFC04 src/game/draft_miss11.cpp
 0x80199DD4 UIElement_PushActionCallback src/game/draft_miss111.cpp
 0x8019B7D8 UIElement_ApplyBlendMode src/game/draft_miss111.cpp
-0x8019C6DC fn_8019C6DC src/game/draft_miss111.cpp
+0x8019C6DC Mtx33ScaleRows src/game/draft_miss111.cpp
 0x801DA798 fn_801DA798 src/game/draft_miss111.cpp
 - SaveOpen src/game/draft_miss113.cpp
 0x8000B9CC fn_8000B9CC src/game/draft_miss113.cpp
@@ -735,7 +735,7 @@
 0x801479D0 fn_801479D0 src/game/draft_miss254.cpp
 - ClampByte src/game/draft_miss262.cpp
 - PackColorSwapped src/game/draft_miss262.cpp
-0x801A1238 fn_801A1238 src/game/draft_miss262.cpp
+0x801A1238 UIImage_SetVertexColours src/game/draft_miss262.cpp
 - RingTail src/game/draft_miss27.cpp
 0x80143A5C fn_80143A5C src/game/draft_miss27.cpp
 0x801E4918 fn_801E4918 src/game/draft_miss27.cpp
@@ -1213,10 +1213,10 @@
 0x80129334 fn_80129334 src/game/draft_miss62.cpp
 0x80133134 fn_80133134 src/game/draft_miss62.cpp
 0x801333B0 fn_801333B0 src/game/draft_miss62.cpp
-0x8019C174 fn_8019C174 src/game/draft_miss635.cpp
+0x8019C174 UIElement_WalkChildren src/game/draft_miss635.cpp
 - ClampByteCh src/game/draft_miss675.cpp
 - CopyMatrix src/game/draft_miss675.cpp
-0x801A05E4 fn_801A05E4 src/game/draft_miss675.cpp
+0x801A05E4 UIImage_Update src/game/draft_miss675.cpp
 0x801ACB7C fn_801ACB7C src/game/draft_miss683.cpp
 0x801D56A4 fn_801D56A4 src/game/draft_miss693.cpp
 - WasButtonPressed src/game/draft_miss7.cpp
@@ -1331,7 +1331,7 @@
 0x801BBE40 HudEvalTrigger src/game/draft_pz4a.cpp
 0x80203E8C fn_80203E8C src/game/draft_pz4b.cpp
 0x8019914C UIScreen_FixupNode src/game/draft_pz4c.cpp
-0x8019C71C fn_8019C71C src/game/draft_pz4c.cpp
+0x8019C71C Mtx34Concat src/game/draft_pz4c.cpp
 0x801B468C fn_801B468C src/game/draft_pz4c.cpp
 0x801E6934 fn_801E6934 src/game/draft_pz4c.cpp
 0x801EFC9C fn_801EFC9C src/game/draft_pz4c.cpp

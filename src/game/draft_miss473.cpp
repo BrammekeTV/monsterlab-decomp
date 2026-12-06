@@ -88,7 +88,7 @@ void fn_800C7EEC(u8* arg0, f32 farg0) {
 // 0x8019CD8C
 // Base UI update, then sends the flagged events (bits 0x10 / 0x20 of +0x64) through the
 // object's virtual handler at +0x138 and, if any were set, queues them with UIWidgetWalkTree.
-s32 fn_8019CD8C(u8* arg0, f32 farg0) {
+s32 UIGraphic_Update(u8* arg0, f32 farg0) {
     s32 flags = 0;
     s32 ret = UIElement_Update(arg0, farg0);
     if (*(s32*)(arg0 + 0x64) & 0x10) {

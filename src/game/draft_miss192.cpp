@@ -60,8 +60,8 @@ void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 s32 fn_80146A7C(u8* p, const char* path);                       // 0x80146A7C
 s32 fn_80146DD8(u8* p, s32 mode, s32 val);                      // 0x80146DD8
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-void fn_8019DB14(void* el);                                      // 0x8019DB14
-u32 fn_8019DC10(void* el);                                      // 0x8019DC10
+void UIText_NextPage(void* el);                                      // 0x8019DB14
+u32 UIText_IsLastPageShown(void* el);                                      // 0x8019DC10
 s32 fn_8019DC48(void* el);                                      // 0x8019DC48
 s32 fn_8019DC50(void* el);                                      // 0x8019DC50
 u8* fn_801B3308(void);                                          // 0x801B3308
@@ -710,7 +710,7 @@ void ConversationUpdate(f32 dt) {
                 s32 n = fn_8019DC48(lbl_805FB0F8);
                 s32 last = fn_8019DC50(lbl_805FB0F8) / n;
                 if (pos >= (f32)last) {
-                    fn_8019DB14(lbl_805FB0F8);
+                    UIText_NextPage(lbl_805FB0F8);
                     goto sendEvent;
                 }
             }
@@ -753,14 +753,14 @@ void ConversationUpdate(f32 dt) {
             if (*(u32*)(lbl_805FB0FC + 0x64) & 0x10000) {
                 pos *= lbl_805F9408;
             }
-            if (fn_8019DC10(lbl_805FB0FC) != 0) {
+            if (UIText_IsLastPageShown(lbl_805FB0FC) != 0) {
                 lbl_805FB0E3[0] = 0;
             } else {
                 if (fn_8019DC48(lbl_805FB0FC) > 1) {
                     s32 n = fn_8019DC48(lbl_805FB0FC);
                     s32 last = fn_8019DC50(lbl_805FB0FC) / n;
                     if (pos >= (f32)last) {
-                        fn_8019DB14(lbl_805FB0FC);
+                        UIText_NextPage(lbl_805FB0FC);
                         goto doneInput;
                     }
                 }

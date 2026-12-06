@@ -25,12 +25,12 @@ u8*    SecondaryIngredientLoadInventoryIcon(s32 idx);                           
 s32    LabBooks_80109A0C(s32 id);                                                 // 0x80109A0C
 s32    UIElement_Update(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
 s32    UIText_SubstituteText(void* el);                                               // 0x8019EB94
-s32    fn_8019F5A8(void* el);                                               // 0x8019F5A8
-void   fn_8019E27C(void* el);                                               // 0x8019E27C
-void   fn_8019E838(u8* el, f32 dt);                                         // 0x8019E838
+s32    UIText_WordWrap(void* el);                                               // 0x8019F5A8
+void   UIText_BuildCharColours(void* el);                                               // 0x8019E27C
+void   UIText_ParseColourTags(u8* el, f32 dt);                                         // 0x8019E838
 u8*    UIRenderModule_TopMatrix(u8* obj);                                                // 0x80196B24 (top of the transform stack)
 u8*    UIRenderModule_TopColor(void* p);                                                // 0x80196C9C (current tint record)
-s32    fn_801A1238(u8* obj, f32* colors);                                   // 0x801A1238 (4 vertex colours)
+s32    UIImage_SetVertexColours(u8* obj, f32* colors);                                   // 0x801A1238 (4 vertex colours)
 void   fn_801F76D4(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
 void*  MemAllocDefault(u32 size);                                           // 0x801D4650
 

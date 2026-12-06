@@ -30,21 +30,21 @@ extern "C" {
 
 // 0x801A23E4
 // UI element: calls slot 0x30 of the second vtable (at +0x138) with argument 4 (hide).
-void fn_801A23E4(u8* el) {
+void UISlideshow_ClearPaused(u8* el) {
     u8* vt = *(u8**)(el + 0x138);
     ((void (*)(u8*, s32))(*(void**)(vt + 0x30)))(el, 4);
 }
 
 // 0x801A2510
 // UI element: calls slot 0x2C of the second vtable (at +0x138) with argument 4 (show).
-void fn_801A2510(u8* el) {
+void UISlideshow_SetPaused(u8* el) {
     u8* vt = *(u8**)(el + 0x138);
     ((void (*)(u8*, s32))(*(void**)(vt + 0x2C)))(el, 4);
 }
 
 // 0x801A2524
 // UI element: calls slot 0x30 of the second vtable (at +0x138) with argument 4 (hide).
-void fn_801A2524(u8* el) {
+void UISlideshow_Unpause(u8* el) {
     u8* vt = *(u8**)(el + 0x138);
     ((void (*)(u8*, s32))(*(void**)(vt + 0x30)))(el, 4);
 }

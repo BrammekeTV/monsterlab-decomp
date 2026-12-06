@@ -116,7 +116,7 @@ u8* fn_800DBC24(u8* arg0, s32 arg1) {
 
 // 0x8019CE9C
 // Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
-u8* fn_8019CE9C(u8* arg0, s32 arg1) {
+u8* UIGraphic_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL && arg1 > 0) {
         operator_delete(arg0);
     }
@@ -125,7 +125,7 @@ u8* fn_8019CE9C(u8* arg0, s32 arg1) {
 
 // 0x8019F978
 // Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
-u8* fn_8019F978(u8* arg0, s32 arg1) {
+u8* UIText_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL && arg1 > 0) {
         operator_delete(arg0);
     }

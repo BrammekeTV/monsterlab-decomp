@@ -74,7 +74,7 @@ s32 UIElement_ReleaseAnimPlayer(u8* p);                                         
 u8*    fn_8019552C(u8* list, s32 index);                                // 0x8019552C (returns a slot pointer; declared u32 in small_8019c.cpp)
 s32   UIRenderModule_ResetMatrixStack(u8* p);                                              // 0x80196668
 u8*   fn_80198E20(u8* set);                                         // 0x80198E20 (returns a pointer; declared s32 in its leaf file)
-void  fn_8019C174(u8* obj, s32 (*cbA)(void*, f32*), s32 (*cbB)(void), f32* t); // 0x8019C174
+void  UIElement_WalkChildren(u8* obj, s32 (*cbA)(void*, f32*), s32 (*cbB)(void), f32* t); // 0x8019C174
 s32   UIElement_UpdateCallback(void* obj, f32* t);                                  // 0x80199C74
 s32   UIElement_UpdatePostCallback(void);                                               // 0x80199DA4
 
@@ -227,7 +227,7 @@ void fn_8018BF60(u8** arg0, f32 farg0) {
 }
 
 // 0x80199684
-// Calls fn_8019C174 with the object and the time callbacks; the time value is farg0 when the
+// Calls UIElement_WalkChildren with the object and the time callbacks; the time value is farg0 when the
 // screen set is inactive or the object is the current one, otherwise lbl_805FF930.
 s32 UIScreen_Update(u8* arg0, f32 farg0) {
     f32 sp8;
@@ -239,10 +239,10 @@ s32 UIScreen_Update(u8* arg0, f32 farg0) {
         if (*(u8*)((u8*)gScreenSets + 0x94) == 0 ||
             arg0 == (u8*)(uintptr_t)fn_80198E20((u8*)ScreenSetsCurrent(gScreenSets)) ||
             *(u8*)(arg0 + 0x150) != 0) {
-            fn_8019C174(arg0, UIElement_UpdateCallback, UIElement_UpdatePostCallback, &sp8);
+            UIElement_WalkChildren(arg0, UIElement_UpdateCallback, UIElement_UpdatePostCallback, &sp8);
         } else {
             spC = lbl_805FF930;
-            fn_8019C174(arg0, UIElement_UpdateCallback, UIElement_UpdatePostCallback, &spC);
+            UIElement_WalkChildren(arg0, UIElement_UpdateCallback, UIElement_UpdatePostCallback, &spC);
         }
     }
     return 0;

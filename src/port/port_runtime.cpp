@@ -400,8 +400,8 @@ static void PortStateLog(void) {
 // The game's pointer (the "Cursor" widget, ScreenSets +0x7C) is drawn at the true size of its texture, 64 x 64 output
 // pixels, at every resolution: its scale (+0x74) is the game's own scale divided by the picture's output pixels per
 // console line. Every cursor widget keeps its own record of the game's scale and of the value written here, so
-// switching cursors and back never shrinks one twice; fn_8019C348 rebuilds the widget's transforms.
-extern "C" void fn_8019C348(u8* widget);
+// switching cursors and back never shrinks one twice; UIElement_UpdateTransform rebuilds the widget's transforms.
+extern "C" void UIElement_UpdateTransform(u8* widget);
 struct CursorRec { u8* w; f32 base[3], mine[3]; };
 PORT_SAVED_BEGIN
 static CursorRec sCursorRec[16];
@@ -429,7 +429,7 @@ static void PortCursorTrueScale(void) {
     memcpy(r->mine, want, sizeof(want));
     if (memcmp(s, want, sizeof(want))) {
         memcpy(s, want, sizeof(want));
-        fn_8019C348(cur);
+        UIElement_UpdateTransform(cur);
     }
 }
 

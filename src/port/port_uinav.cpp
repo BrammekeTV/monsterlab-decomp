@@ -1,7 +1,7 @@
 // Keyboard / D-pad navigation for screens the console drives only with the pointer (the main menu,
 // Options): the arrow keys move the emulated pointer to the next item. The items are the widgets
 // UIElement_PickCallback would pick: the top screen's tree (children +0x120, siblings +0x124) with a hit
-// rectangle (+0x1B0..+0x1D8 in the widget's local space, matrix +0xC0..+0xE8, as fn_8019F810 reads it).
+// rectangle (+0x1B0..+0x1D8 in the widget's local space, matrix +0xC0..+0xE8, as UIText_HitTest reads it).
 #include <math.h>
 #include "types.h"
 
@@ -10,7 +10,7 @@ extern "C++" s32   gScreenWidth;
 extern "C++" s32   gScreenHeight;
 extern f32 lbl_805FF95C;
 
-extern "C" s32 fn_8019CCAC(u8* self);
+extern "C" s32 UIElement_IsPickable(u8* self);
 
 typedef s32 (*PickFn)(u8* self, s32 mask, f32 x, f32 y);
 
@@ -24,7 +24,7 @@ static void Collect(u8* parent) {
         u32 fl = *(u32*)(c + 0x64);
         f32 lo = *(f32*)(c + 0x1B0), hi = *(f32*)(c + 0x1D4), lo2 = *(f32*)(c + 0x1B4), hi2 = *(f32*)(c + 0x1D8);
         bool visible = (((fl & 2) && *(f32*)(c + 0x8C) > 0.0f) || !(fl & 0x400));
-        bool eligible = (fl & 1) && lo != hi && (*(s32*)(c + 0xBC) != 0 || fn_8019CCAC(c) != 0) &&
+        bool eligible = (fl & 1) && lo != hi && (*(s32*)(c + 0xBC) != 0 || UIElement_IsPickable(c) != 0) &&
                         (((fl & 2) && *(f32*)(c + 0x8C) > 0.0f) || !(fl & 0x400));
         if (eligible) {
             f32 w = lbl_805FF95C;
@@ -42,7 +42,7 @@ static void Collect(u8* parent) {
                 }
             }
         }
-        else if ((fl & 1) && lo == hi && visible && (*(s32*)(c + 0xBC) != 0 || fn_8019CCAC(c) != 0)) {
+        else if ((fl & 1) && lo == hi && visible && (*(s32*)(c + 0xBC) != 0 || UIElement_IsPickable(c) != 0)) {
             // No usable hit rectangle (the Options buttons): probe the widget's own hit test on a grid
             // and take the middle of the hits.
             f32 sx = 0, sy = 0; int n = 0;

@@ -23,7 +23,7 @@ BOOL   fn_80142358(void);                                   // 0x80142358
 u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                  // 0x8015EC9C
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);
-s32    fn_8019CC7C(void* el, u32 flag);
+s32    UIElement_SetHitTestFlag(void* el, u32 flag);
 
 void   fn_801E4918(u8* obj, s32 a, f32 t);                  // 0x801E4918
 
@@ -237,7 +237,7 @@ static bool FriendsOnlineCheck() {
 // Hides one child widget of w if it exists.
 static inline void HideChildWidget(void* w, u32 hash) {
     void* c = UIWidgetFindChild(w, hash);
-    if (c != NULL) fn_8019CC7C(c, 0);
+    if (c != NULL) UIElement_SetHitTestFlag(c, 0);
 }
 
 extern "C" {

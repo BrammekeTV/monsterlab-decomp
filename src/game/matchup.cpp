@@ -13,7 +13,7 @@ BOOL   MatchupIsActive(void);                              // 0x801409FC
 void*  fn_801B7198(void* anim, s32 a);
 s32    fn_8004E300(void* a, s32 b);
 void*  MatchupGetRemoteData(void);                         // 0x80113974
-s32    fn_801A3010(void* obj, void* data);
+s32    UIEntity_SwapEntity(void* obj, void* data);
 void   fn_8013E0EC(void);  void fn_8013DE7C(void);
 void   MatchupShowStatus(BOOL waiting);                    // 0x8013DC54
 void   MatchupSetReady(BOOL ready);                        // 0x8013F2A4
@@ -184,7 +184,7 @@ void MatchupUpdate(void) {
         if (Creatures_GetCreatureLoaded() && !(*(u32*)(sLocalPreview + 0x64) & 2) && sLocalDelay == 0) {
             sRemoteData = (u8*)MatchupGetRemoteData();
             if (sRemoteData != NULL) {
-                fn_801A3010(sLocalPreview, sRemoteData);
+                UIEntity_SwapEntity(sLocalPreview, sRemoteData);
                 sLocalDelay = 3;
             }
         }
@@ -416,7 +416,7 @@ static inline BOOL MatchupCancelPressed(void) {
 }
 
 extern "C" {
-s32    fn_8019CD14(void* el);                                                                  // 0x8019CD14
+s32    UIElement_HitTestCursor(void* el);                                                                  // 0x8019CD14
 
 extern u8          lbl_80375C48[];        // 0x80375C48 (friend list hash tables at +0xE8/+0xF8/+0x108)
 
@@ -515,7 +515,7 @@ extern f32  lbl_805FEFE8;               // 0x805FEFE8 float constant (countdown 
 extern u32  gAlertPlayerWord;           // 0x805F9030
 
 extern "C" {
-s32    fn_8019CC7C(void* el, u32 flag);                              // 0x8019CC7C
+s32    UIElement_SetHitTestFlag(void* el, u32 flag);                              // 0x8019CC7C
 
 s32    fn_801F57C4(void);                                            // 0x801F57C4
 
@@ -757,7 +757,7 @@ void FriendListHideFloaty(BOOL force) {
         u8* a = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xE8 + i * 4));
         u8* b = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xF8 + i * 4));
         u8* c = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0x108 + i * 4));
-        if (a != NULL && ((u32)force == 1 || fn_8019CD14(a) == 0)) {
+        if (a != NULL && ((u32)force == 1 || UIElement_HitTestCursor(a) == 0)) {
             (*(ObjIntFn*)(*(u8**)(a + 0x138) + 0x30))(a, 2);
             if (b != NULL) {
                 (*(ObjFn*)(*(u8**)(b + 0x138) + 0xC))(b);
@@ -856,7 +856,7 @@ void InspectOpponentUpdate(void) {
                 lbl_805F9074 = *(f32*)(el + 0x6C);
                 lbl_805F9078 = *(f32*)(el + 0x70);
             }
-            fn_801A3010(el, (void*)(intptr_t)fn_8013E44C());
+            UIEntity_SwapEntity(el, (void*)(intptr_t)fn_8013E44C());
             f32 pos[3];
             pos[1] = lbl_805F9074;
             pos[0] = lbl_805F9070;
@@ -1032,7 +1032,7 @@ void MatchupShowMyMonster(void) {
             u8* remote = (u8*)MatchupGetRemoteData();
             lbl_805FB3C0 = remote;
             if (remote != NULL) {
-                fn_801A3010(lbl_805FB3BC, remote);
+                UIEntity_SwapEntity(lbl_805FB3BC, remote);
                 lbl_805FB3E8 = 3;
             }
         }
@@ -1239,7 +1239,7 @@ void MonsterSelectUpdate(void) {
         lbl_805F90A8 = *(f32*)(preview + 0x6C);
         lbl_805F90AC = *(f32*)(preview + 0x70);
     }
-    fn_801A3010(preview, CharacterFind((s32)0xA9638202u));
+    UIEntity_SwapEntity(preview, CharacterFind((s32)0xA9638202u));
     f32 pos[3] = { lbl_805F90A4, lbl_805F90A8, lbl_805F90AC };
     void* anim = fn_801B7198(preview + 0x140, 0);
     if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
@@ -1519,19 +1519,19 @@ void fn_8013F45C(u8* arg0, s32 arg1) {
     void* w;
     if (arg0 != NULL) {
         w = UIWidgetFindChild(arg0, 0x123437AAu);
-        if (w != NULL) fn_8019CC7C(w, 1);
+        if (w != NULL) UIElement_SetHitTestFlag(w, 1);
     }
     if (arg0 != NULL) {
         w = UIWidgetFindChild(arg0, 0x2C9F854Eu);
-        if (w != NULL) fn_8019CC7C(w, 1);
+        if (w != NULL) UIElement_SetHitTestFlag(w, 1);
     }
     if (arg0 != NULL) {
         w = UIWidgetFindChild(arg0, 0xA992CF63u);
-        if (w != NULL) fn_8019CC7C(w, 1);
+        if (w != NULL) UIElement_SetHitTestFlag(w, 1);
     }
     if (arg0 != NULL) {
         w = UIWidgetFindChild(arg0, 0x0980A68Du);
-        if (w != NULL) fn_8019CC7C(w, 1);
+        if (w != NULL) UIElement_SetHitTestFlag(w, 1);
     }
     w = UIWidgetFindChild(arg0, 0xDBC1241Fu);
     if (w != NULL) {
@@ -1676,7 +1676,7 @@ void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
     if (panel != NULL) {
         void* child = UIWidgetFindChild(panel, hash);
         if (child != NULL) {
-            fn_8019CC7C(child, (u32)on);
+            UIElement_SetHitTestFlag(child, (u32)on);
         }
     }
 }

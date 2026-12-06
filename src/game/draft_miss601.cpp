@@ -33,7 +33,7 @@ void GameFlowSignal(s32 id, s32 arg1, s32 arg2);
 u32 UIScreen_Is_Pushed(u32 hash);
 void UIImage_SetTexture(u32 hash, BOOL tex);
 ScriptValue UITextureList_GetTexture(u32 hash, s32 index);
-s32 fn_8019CC7C(void* el, u32 flag);
+s32 UIElement_SetHitTestFlag(void* el, u32 flag);
 void operator_delete(void* p);
 
 f32 cosf(f32 x);
@@ -347,7 +347,7 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
             if (scr != NULL && *(u32*)scr == 0x1B66AC94U) {
                 void* el = ScreenSetFindElement(scr, *(u32*)(lbl_803589D8 + i * 4));
                 if (el != NULL) {
-                    fn_8019CC7C(el, 0U);
+                    UIElement_SetHitTestFlag(el, 0U);
                 }
             }
         }

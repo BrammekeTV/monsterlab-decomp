@@ -132,7 +132,7 @@ u8* fn_80196E98(u8* obj, const char* name, void* tag) {
 // starting at self+0x128: returns 0 when an entry has +0x60 == 0 and bit 0x1000 set in
 // +0x64, and 1 when the walk finishes without finding one.
 // 0x8019CCAC
-s32 fn_8019CCAC(u8* self) {
+s32 UIElement_IsPickable(u8* self) {
     u8* p;
 
     if ((*(u32*)(self + 0x64) & 0x200) != 0x200) {

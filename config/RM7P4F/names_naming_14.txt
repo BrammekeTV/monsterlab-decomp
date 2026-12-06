@@ -1,0 +1,75 @@
+# naming_14: names from reading the code/asm (old new  # evidence)
+fn_8019C174 UIElement_WalkChildren  # walks the child list (+0x120, sibling +0x124) with pre/post callbacks, recursing into itself; called by UIScreen_Update
+fn_8019C348 UIElement_UpdateTransform  # rebuilds the element matrix (+0xF0) and inverse (+0xC0) from scale/rotation/position, then notifies the children; called by UIElement_Update
+fn_8019C6DC Mtx33ScaleRows  # scales the three vector slots of a matrix by a float triple; used by UIElement_UpdateTransform
+fn_8019C71C Mtx34Concat  # composes two 3x4 matrices (this = other * this); used by UIElement_UpdateTransform
+fn_8019CAD4 UIElement_AttachToParent  # detaches the widget from its old parent and appends it as the last child of a parent or the screen-set root
+fn_8019CBEC UIElement_UpdateFlagged  # slot 0x3C of the UI element vtables: plays the pending anim, else sends the event
+fn_8019CC7C UIElement_SetHitTestFlag  # sets or clears flag 0x200 through vtable slots 0x2C/0x30; body of UIElement_SetDoHitTest
+fn_8019CCAC UIElement_IsPickable  # flag 0x200 set and no hidden ancestor; called by UIElement_PickCallback
+fn_8019CD14 UIElement_HitTestCursor  # forwards the screen-set cursor position to the hit-test slot 0x38; body of UIElement_IsCursorOverItem
+fn_8019CD68 UIGraphic_Destroy  # vtable lbl_80382C78 (UIGraphic, set by UIGraphic_Create) slot 0x14: frees the element
+fn_8019CD8C UIGraphic_Update  # vtable lbl_80382C78 slot 0x18: base update, forwards the dirty bits 0x10/0x20
+fn_8019CE9C UIGraphic_Delete  # vtable lbl_80382C78 slot 0x8, deleting destructor
+fn_8019CEDC UIText_Destroy  # vtable lbl_80382DA4 (UIText) slot 0x14: clears the record and releases its three owned objects
+fn_8019CF58 UIText_Update  # vtable lbl_80382DA4 slot 0x18: refreshes the string for the text id, rebuilds the matrix, runs the layout
+fn_8019D5E8 UIText_Draw  # vtable lbl_80382DA4 slot 0x1C: draws the string through UIRenderModule_DrawString
+fn_8019DB14 UIText_NextPage  # advances the page cursor (+0x1E8) while pages remain and re-caches the line; called by ConversationUpdate
+fn_8019DB40 UIText_CacheCurrentPage  # copies page number +0x1E8 of the CR-separated text into the line cache
+fn_8019DC10 UIText_IsLastPageShown  # body of UIText_IsOnLastPage: cursor at the last page and the reveal float complete
+fn_8019DC58 UIText_UpdateMatrix  # composes the element matrix with the render stack top into +0x17C; called by UIText_RefreshText
+fn_8019E024 ColorRgbToHsv  # converts an RGB float triple to HSV in place
+fn_8019E140 ColorHsvToRgb  # converts an HSV float triple to RGB in place
+fn_8019E27C UIText_BuildCharColours  # builds the per-character colour array from the base colour and the colour runs
+fn_8019E838 UIText_ParseColourTags  # called from UIText_Update; logs "color tag at index %d"
+fn_8019EA5C UIText_SetStringId  # stores the string id at +0x140 and resets the cache when it changed; called by UIText_SetStringCommon
+fn_8019EAA4 UITextMeasureFormatLength  # counts the output length of a '$' token format string ("userString"); called by UISetText
+fn_8019EE40 UIText_SetTextId  # sets the element to a string id ("Not found" for -1) and remembers it at +0x16C
+fn_8019F340 UIText_SetFloat  # body of UIText_SetString_Float: formats with "%%.%df" and sets the text
+fn_8019F3B4 UIText_SetWrapWidth  # body of UIText_SetWrapLength: stores the limit at +0x160, removes old breaks, re-wraps
+fn_8019F4C8 UIText_SplitPages  # counts lines into +0x1EC, turning soft breaks into page breaks at the per-page limit
+fn_8019F5A8 UIText_WordWrap  # replaces the last fitting space of each over-long line by a newline
+fn_8019F810 UIText_HitTest  # vtable lbl_80382DA4 slot 0x38: point inside the drawn text rect
+fn_8019F978 UIText_Delete  # vtable lbl_80382DA4 slot 0x8, deleting destructor
+fn_801A01A4 UIImage_Destroy  # vtable lbl_80382E2C (UIImage, used by UIImage_Create) slot 0x14: unloads the texture and frees
+fn_801A0200 UIImage_LoadAsset  # vtable lbl_80382E2C slot 0x44: caches the texture entry and size, sets the vertex colours
+fn_801A05C8 UIImage_UnloadAsset  # vtable lbl_80382E2C slot 0x48: clears the texture entry
+fn_801A05E4 UIImage_Update  # vtable lbl_80382E2C slot 0x18: tint to vertex colours, matrix rebuild
+fn_801A0D04 UIImage_Draw  # vtable lbl_80382E2C slot 0x1C: draws through UIRenderModule_DrawQuad
+fn_801A0DF0 UIImage_GetWidth  # returns the cached texture width at +0x148
+fn_801A0DF8 UIImage_GetScaledWidth  # returns the x scale (+0x74) times the width (+0x148)
+fn_801A0E08 UIImage_GetHeight  # returns the cached texture height at +0x14C
+fn_801A0E10 UIImage_SetRect  # stores the rect corners at +0x180 and refreshes the four corner colours
+fn_801A11C4 UIImage_GetRect  # copies the four rect floats out
+fn_801A1238 UIImage_SetVertexColours  # copies four colours and fills the four vertices; called by UIImage_Create
+fn_801A17B4 UIImage_HitTest  # vtable lbl_80382E2C slot 0x38: maps the point to image UV and tests pixel opacity
+fn_801A1ABC UIImage_SetAlphaHitTest  # sets or clears flag 0x20000; body of UIImage_SetIgnoreAlphaPixels
+fn_801A1AEC UIImage_Delete  # vtable lbl_80382E2C slot 0x8, deleting destructor
+fn_801A1B2C UISlideshow_FixupVtables  # sets the slideshow vtable lbl_80382EA0 and the image vtable of its two children; called by UIScreen_FixupNode
+fn_801A1DC8 UISlideshow_SetImageList  # body of UISlideshow_SetUITextureList
+fn_801A1EC8 UISlideshow_Destroy  # vtable lbl_80382EA0 slot 0x14: destroys the two child images and frees
+fn_801A1F40 UISlideshow_Update  # vtable lbl_80382EA0 slot 0x18: hold timer, crossfade, children updates
+fn_801A21CC UISlideshow_NextImage  # called from Update: advances to the next image and swaps front/back children
+fn_801A2330 UISlideshow_CollectChildren  # vtable lbl_80382EA0 slot 0x20: appends the two children to the list
+fn_801A2388 UISlideshow_Draw  # vtable lbl_80382EA0 slot 0x1C: GX BP writes only
+fn_801A23E4 UISlideshow_ClearPaused  # body of UISlideshow_Start: clears flag 4
+fn_801A23F8 UISlideshow_Rewind  # body of UISlideshow_Stop: back to image 0 and sets flag 4
+fn_801A2510 UISlideshow_SetPaused  # body of UISlideshow_Pause: sets flag 4
+fn_801A2524 UISlideshow_Unpause  # body of UISlideshow_Resume: clears flag 4
+fn_801A2548 UISlideshow_Delete  # vtable lbl_80382EA0 slot 0x8, deleting destructor
+fn_801A26BC UIModel_Destroy  # vtable lbl_80382F1C (UIModel) slot 0x14
+fn_801A270C UIModel_LoadAsset  # vtable lbl_80382F1C slot 0x44: stores UIAssetMgr_GetModel's result at +0x140
+fn_801A2748 UIModel_UnloadAsset  # vtable lbl_80382F1C slot 0x48: clears +0x140
+fn_801A2764 UIModel_Update  # vtable lbl_80382F1C slot 0x18: tint and matrix pushed to the model record
+fn_801A2D10 UIModel_Draw  # vtable lbl_80382F1C slot 0x1C: copies the colour into the model and draws it
+fn_801A2D9C UIModel_Delete  # vtable lbl_80382F1C slot 0x8, deleting destructor
+fn_801A2E60 UIEntity_Destroy  # vtable lbl_803830B4 (UIEntity) slot 0x14: frees the element
+fn_801A2F78 UIEntity_Draw  # vtable lbl_803830B4 slot 0x1C: draws the entity at +0x140 with the screen-set camera
+fn_801A3010 UIEntity_SwapEntity  # body of UIEntity_SetEntity: releases the old entity and readies the new one
+fn_801A30C0 UIEntity_SetBone  # body of UIEntity_SetOffsetBone; logs with "UIEntity.cpp"
+fn_801A3710 UIEntity_Delete  # vtable lbl_803830B4 slot 0x8, deleting destructor
+fn_801A3750 UISlider_Destroy  # UISlider vtables (lbl_80383278 and three more) slot 0x14: frees the graphics list and the object
+fn_801A3798 UISlider_Update  # slider vtable lbl_803833E0 slot 0x18: base update, then each graphic in the list at +0x15C
+fn_801A3910 UISlider_CollectChildren  # slider vtables slot 0x20: appends the graphics to the list
+fn_801A3A28 UISlider_HandleInput  # slider vtables slot 0x28; logs "UISlider : min/max range"
+fn_801A3E9C UISlider_UnloadGraphic  # slider vtables slot 0x48; logs "UISlider : graphic type (%d) not found"

@@ -25,7 +25,7 @@ void fn_8006FAF4(u8* p, s32 a);                                             // 0
 u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
 void fn_80146FB8(u8* p);                                                    // 0x80146FB8
 void fn_80147130(u8* p);                                                    // 0x80147130
-void fn_801A2510(u8* el);                                                   // 0x801A2510
+void UISlideshow_SetPaused(u8* el);                                                   // 0x801A2510
 void fn_801F5540(void);                                                     // 0x801F5540
 u8* fn_801F5D34(u8* p, s32 del);                                            // 0x801F5D34
 u8* fn_801F5D8C(u8* p, s32 del);                                            // 0x801F5D8C
@@ -61,7 +61,7 @@ extern "C" {
 void ScrubChallenge_ClearBackground(u8* p) {
     u32 hash = StringHash("AnimatedBackground");
     void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
-    if (el != NULL) fn_801A2510((u8*)el);
+    if (el != NULL) UISlideshow_SetPaused((u8*)el);
     u8* obj = *(u8**)(p + 0x154);
     *(s32*)(p + 0x14C) = 0;
     SetObjMode2(obj);

@@ -25,7 +25,7 @@ void   fn_8016A788(u8* p);                                                // 0x8
 s32    fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls fn_8016ACB8)
 void   fn_80173944(u8* obj);                                              // 0x80173944
 u8*    UIRenderModule_TopColor(void* p);                                              // 0x80196C9C
-s32    fn_801A1238(u8* obj, f32* colors);                                 // 0x801A1238
+s32    UIImage_SetVertexColours(u8* obj, f32* colors);                                 // 0x801A1238
 void   fn_801FCD9C(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
 void   fn_801FCDCC(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
 void   fn_801FD730(u8* audio);                                            // 0x801FD730
@@ -341,7 +341,7 @@ void fn_801F4E8C(u8* p) {
 // Sets the fill box of a UI element: stores the rect corners (x0,y0,x1,y1 from box) at +0x180,
 // scales the color at +0x80 by the render object's current tint, converts it to RGBA bytes and
 // back (clamped to 0..255), sets all four corner colors and hides the element's child (0x20).
-s32 fn_801A0E10(u8* obj, f32* box) {
+s32 UIImage_SetRect(u8* obj, f32* box) {
     f32 x0 = box[0], y0 = box[1], z = box[2], w = box[3];
     *(f32*)(obj + 0x180) = y0;
     *(f32*)(obj + 0x184) = x0;
@@ -379,7 +379,7 @@ s32 fn_801A0E10(u8* obj, f32* box) {
     rgba[3] = k * (f32)(s32)(packed >> 24);
     f32 colors[16];
     for (s32 i = 0; i < 16; i++) colors[i] = rgba[i & 3];
-    fn_801A1238(obj, colors);
+    UIImage_SetVertexColours(obj, colors);
     typedef void (*Fn)(u8*, s32);
     (*(Fn*)(*(u8**)(obj + 0x138) + 0x30))(obj, 0x20);
     return 0;

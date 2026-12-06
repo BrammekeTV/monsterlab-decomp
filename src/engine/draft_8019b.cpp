@@ -13,10 +13,10 @@ const char* FormatHashString(u32 hash);                         // 0x801EB708 (h
 s32 fn_801AB748(u8* p, f32 v);                          // 0x801AB748
 f32         fn_801AB804(void* h);                          // 0x801AB804 (current anim time)
 s32         fn_801AB80C(u8* a3, f32 rate);                         // 0x801AB80C
-s32 fn_8019CC7C(void* el, u32 flag);               // 0x8019CC7C
-s32         fn_8019CD14(void* el);                         // 0x8019CD14
-void        fn_8019DC58(void* el);                         // 0x8019DC58
-void        fn_8019EA5C(void* el, s32 v);                  // 0x8019EA5C
+s32 UIElement_SetHitTestFlag(void* el, u32 flag);               // 0x8019CC7C
+s32         UIElement_HitTestCursor(void* el);                         // 0x8019CD14
+void        UIText_UpdateMatrix(void* el);                         // 0x8019DC58
+void        UIText_SetStringId(void* el, s32 v);                  // 0x8019EA5C
 void        UISetText(void* el, const char* text, s32 a);  // 0x8019EFC8
 const char* UITextGetString(void* text);                   // 0x8019F3AC
 int         strcmp(const char* a, const char* b);
@@ -110,7 +110,7 @@ f32 UIElement_GetUIAnimCurrentTime(u32 a0) {
 void UIElement_SetDoHitTest(u32 a0, u32 /*0x06*/ a1) {
     u8* el = FindElementB(a0);
     if (el != NULL) {
-        fn_8019CC7C(el, a1);
+        UIElement_SetHitTestFlag(el, a1);
     }
 }
 
@@ -145,7 +145,7 @@ void UIGroup_EnableHitTest(u32 a0) {
 s32 UIElement_IsCursorOverItem(u32 a0) {
     u8* el = FindElementB(a0);
     if (el != NULL) {
-        return fn_8019CD14(el);
+        return UIElement_HitTestCursor(el);
     }
     return 0;
 }
@@ -160,11 +160,11 @@ void UIText_SetStringCommon(u32 a0, const char* a1, s32 a2) {
             return;
         }
         if (a1 != NULL && strcmp(a1, lbl_805F9378) != 0) {
-            fn_8019EA5C(el, a2);
+            UIText_SetStringId(el, a2);
             UISetText(el, a1, 1);
             return;
         }
-        fn_8019EA5C(el, 0);
+        UIText_SetStringId(el, 0);
         UISetText(el, lbl_805F9380, 0);
     }
 }
@@ -231,7 +231,7 @@ void UIText_RefreshText(u32 a0) {
             fn_8018D370(lbl_80381868 + 0x3a8, FormatHashString(a0));
             return;
         }
-        fn_8019DC58(el);
+        UIText_UpdateMatrix(el);
     }
 }
 

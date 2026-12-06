@@ -51,11 +51,11 @@ s32 fn_801987BC(u8* arg0, u8* arg1);                      // 0x801987BC
 s32   fn_80198A8C(void* set, void* widget);                      // 0x80198A8C
 void* UIScreenSet_FindTextureList(void* set, u32 hash);                          // 0x80198F74
 u32   UITextureList_GetTextureByIndex(void* obj, s32 index);                         // 0x8019AC00
-void  fn_8019DB40(void* el);                                     // 0x8019DB40
-void  fn_8019E27C(void* el);                                     // 0x8019E27C
-s32   fn_8019EAA4(const char* text);                             // 0x8019EAA4
+void  UIText_CacheCurrentPage(void* el);                                     // 0x8019DB40
+void  UIText_BuildCharColours(void* el);                                     // 0x8019E27C
+s32   UITextMeasureFormatLength(const char* text);                             // 0x8019EAA4
 s32   UIText_SubstituteText(void* el);                                     // 0x8019EB94
-s32   fn_8019F5A8(void* el);                         // 0x8019F5A8
+s32   UIText_WordWrap(void* el);                         // 0x8019F5A8
 s32 fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void  fn_801ACB98(void* p);                                      // 0x801ACB98
 void  fn_801B1668(void* p);                                      // 0x801B1668
@@ -400,14 +400,14 @@ void UISetText(void* elp, const char* text, s32 a) {
         *(f32*)(el + 0x14C) = 1.0f + ((f32)*(s32*)(el + 0x150) / lbl_805F9408);   // lbl_805FF95C
     }
     if (a == 0 && *(const char**)(el + 0x174) == text && (*(u32*)(el + 0x64) & 0x10000)) {
-        if (*(u32*)(el + 0x1EC) > 1) fn_8019DB40(el);
+        if (*(u32*)(el + 0x1EC) > 1) UIText_CacheCurrentPage(el);
         return;
     }
     char* buf = *(char**)(el + 0x170);
     *(const char**)(el + 0x174) = text;
     if (buf == NULL) {
         if (text != NULL) {
-            s32 len = fn_8019EAA4(text);
+            s32 len = UITextMeasureFormatLength(text);
             *(s32*)(el + 0x150) = len;
             if (len >= 0x1000) *(s32*)(el + 0x150) = 0xFFF;
             *(s32*)(el + 0x168) = *(s32*)(el + 0x150) + 1;
@@ -431,7 +431,7 @@ void UISetText(void* elp, const char* text, s32 a) {
         *(s32*)(el + 0x150) = 0;
         *(s32*)(el + 0x1EC) = 1;
     } else {
-        s32 len = fn_8019EAA4(text);
+        s32 len = UITextMeasureFormatLength(text);
         if (len > *(s32*)(el + 0x168) - 1) {
             fn_8018D2B8("UIText : set string chopped \"%s\" to %d chars due to buffer overflow ...\n", text);
             *(s32*)(el + 0x150) = *(s32*)(el + 0x168) - 1;
@@ -445,7 +445,7 @@ void UISetText(void* elp, const char* text, s32 a) {
         strncpy(b, text, cap - 1);
         b[cap - 1] = 0;
         *(u8*)(el + 0x1F0) = 1;
-        fn_8019E27C(el);
+        UIText_BuildCharColours(el);
     } else {
         **(char**)(el + 0x170) = 0;
     }
@@ -455,7 +455,7 @@ void UISetText(void* elp, const char* text, s32 a) {
         (*(VFnII*)(*(u8**)(el + 0x138) + 0x30))(el, 0x20000);
     }
     *(s32*)((u8*)gScreenSets + 0x6C) = 1;
-    fn_8019F5A8(el);
+    UIText_WordWrap(el);
 }
 
 // 0x80194944

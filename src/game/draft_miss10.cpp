@@ -67,7 +67,7 @@ typedef s32 (*VFn)(u8*, s32);
 
 // 0x8019DB40
 // Copies the text line number *(p+0x1E8) of the CR-separated buffer at +0x170 into the line cache at +0x1E0.
-void fn_8019DB40(u8* p) {
+void UIText_CacheCurrentPage(u8* p) {
     if (*(u32*)(p + 0x1ec) > 1u) {
         u8* dst = *(u8**)(p + 0x1e0);
         if (dst == NULL) return;

@@ -45,19 +45,19 @@ extern "C" u32 UIRenderModule_TopColor(u8* a3) {
 
 // 0x801A0DF0
 // Returns the float at +0x148.
-extern "C" f32 fn_801A0DF0(u8* a3) {
+extern "C" f32 UIImage_GetWidth(u8* a3) {
     return *(f32*)(a3 + 0x148);
 }
 
 // 0x801A0DF8
 // Returns the float at +0x74 times the float at +0x148.
-extern "C" f32 fn_801A0DF8(u8* a3) {
+extern "C" f32 UIImage_GetScaledWidth(u8* a3) {
     return *(f32*)(a3 + 0x74) * *(f32*)(a3 + 0x148);
 }
 
 // 0x801A0E08
 // Returns the float at +0x14C.
-extern "C" f32 fn_801A0E08(u8* a3) {
+extern "C" f32 UIImage_GetHeight(u8* a3) {
     return *(f32*)(a3 + 0x14C);
 }
 
@@ -121,7 +121,7 @@ extern "C" s32 fn_801A4078(u8* a3, f32 f1) {
 
 // 0x801A2748
 // Clears the value at +0x140 when it is set; always returns -1.
-extern "C" s32 fn_801A2748(u8* a3) {
+extern "C" s32 UIModel_UnloadAsset(u8* a3) {
     if (*(s32*)(a3 + 0x140) != 0) {
         *(s32*)(a3 + 0x140) = 0;
     }

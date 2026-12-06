@@ -332,7 +332,7 @@ extern u8   lbl_805FB09C[];                                     // 0x805FB09C (p
 
 extern u8*  lbl_805FBBE0;                                       // 0x805FBBE0 (save block pointer)
 
-s32    fn_8019CC7C(void* el, u32 flag);                                                        // 0x8019CC7C
+s32    UIElement_SetHitTestFlag(void* el, u32 flag);                                                        // 0x8019CC7C
 
 extern const u32   lbl_803589D8[];        // 0x803589D8 (HUD element hashes per limb)
 
@@ -519,7 +519,7 @@ extern u8   lbl_805FB0BE;                  // 0x805FB0BE (selection HUD visible)
 static void HudDisableElements(void* set, const u32* hashes, s32 count) {
     for (s32 i = 0; i < count; i++) {
         void* el = ScreenSetFindElement(set, hashes[i]);
-        if (el != NULL) fn_8019CC7C(el, 0);
+        if (el != NULL) UIElement_SetHitTestFlag(el, 0);
     }
 }
 
@@ -1247,13 +1247,13 @@ void CombatHUDDisableInput(u32 a0) {
     case 0x3F401183u:
     case 0x6A3C953Du: {
         void* el = ScreenSetFindElement(set, a0);
-        if (el != NULL) fn_8019CC7C(el, 0);
+        if (el != NULL) UIElement_SetHitTestFlag(el, 0);
         break;
     }
     case 0x7B3219A5u: {
         HudDisableElements(set, lbl_803589D8, 5);
         void* el = ScreenSetFindElement(set, lbl_803589D8[4]);
-        if (el != NULL) fn_8019CC7C(el, 1);
+        if (el != NULL) UIElement_SetHitTestFlag(el, 1);
         SetPartSelected(4);
         break;
     }
@@ -1275,11 +1275,11 @@ void CombatHUDEnableInput(void) {
     }
     for (s32 i = 0; i < 3; i++) {
         void* el = ScreenSetFindElement(set, lbl_80358AD8[i]);
-        if (el != NULL) fn_8019CC7C(el, 1);
+        if (el != NULL) UIElement_SetHitTestFlag(el, 1);
     }
     for (s32 i = 0; i < 2; i++) {
         void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
-        if (el != NULL) fn_8019CC7C(el, 1);
+        if (el != NULL) UIElement_SetHitTestFlag(el, 1);
     }
 }
 
@@ -1298,11 +1298,11 @@ void CombatHud_SetLimbWidgetsFlag(s32 on) {
     if (*(u32*)set != kHudSetTag) return;
     for (s32 i = 0; i < 5; i++) {
         void* el = ScreenSetFindElement(set, lbl_803589D8[i]);
-        if (el != NULL) fn_8019CC7C(el, (u32)on);
+        if (el != NULL) UIElement_SetHitTestFlag(el, (u32)on);
     }
     for (s32 i = 0; i < 2; i++) {
         void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
-        if (el != NULL) fn_8019CC7C(el, (u32)on);
+        if (el != NULL) UIElement_SetHitTestFlag(el, (u32)on);
     }
 }
 

@@ -12,7 +12,7 @@ extern "C" {
 void BufferFree(void* p);                                  // 0x801D4980
 void operator_delete(void* p);                             // 0x801D426C
 
-void fn_8019CAD4(void* a, void* b);                        // 0x8019CAD4
+void UIElement_AttachToParent(void* a, void* b);                        // 0x8019CAD4
 void UIElement_SetVisibleFlag(u32 hash, BOOL on);
 void UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);       // 0x8019BB1C
 u32 StringHash(const char* s);                             // 0x801EB704
@@ -62,7 +62,7 @@ void ShowCompletePuzzle(void) {
     s32 i;
     u32 off;
 
-    fn_8019CAD4(*(void**)(obj + 0xC8), *(void**)(obj + 0xC0));
+    UIElement_AttachToParent(*(void**)(obj + 0xC8), *(void**)(obj + 0xC0));
     *(f32*)(*(u8**)(obj + 0xC8) + 0x70) = lbl_805FC9C0;
     off = 0;
     for (i = 0; i < 8; i++) {

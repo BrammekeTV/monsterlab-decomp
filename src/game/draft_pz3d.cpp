@@ -43,7 +43,7 @@ void   fn_8018D68C(f32* out, void* sets);                         // 0x8018D68C
 u8*     fn_8019552C(u8* list, s32 index);                          // 0x8019552C (leaf; returns an element pointer)
 void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
 s32 fn_801A9EC8(u8* obj, f32 x, f32 y, f32 z);                        // 0x801A9EC8
-s32 fn_8019CCAC(u8* self);                                      // 0x8019CCAC
+s32 UIElement_IsPickable(u8* self);                                      // 0x8019CCAC
 u8*    fn_801B35C8(u8* p, s32 a);                                 // 0x801B35C8
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
@@ -289,7 +289,7 @@ s32 UIElement_PickCallback(u8* self, u8** best) {
     u8* cur = *best;
     fn_8018D68C(pt, gScreenSets);
     if (cur == NULL || *(f32*)(cur + 0x70) > *(f32*)(self + 0x70)) {
-        if (*(s32*)(self + 0xbc) != 0 || fn_8019CCAC(self) != 0) {
+        if (*(s32*)(self + 0xbc) != 0 || UIElement_IsPickable(self) != 0) {
             u32 fl = *(u32*)(self + 0x64);
             bool go;
             if ((fl & 2) != 0 && *(f32*)(self + 0x8c) > 0.0f) go = true;

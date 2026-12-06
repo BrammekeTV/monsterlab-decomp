@@ -21,7 +21,7 @@ void  fn_800CFDCC(u8* p, f32 x);                                    // 0x800CFDC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
 void* UIAssetMgr_GetTexture(void* obj, char* name, u32 arg);                  // 0x8019AF88
 u8*   UIRenderModule_TopColor(void* p);                                         // 0x80196C9C
-s32   fn_801A1238(u8* obj, f32* colors);                            // 0x801A1238
+s32   UIImage_SetVertexColours(u8* obj, f32* colors);                            // 0x801A1238
 s32   fn_801C08CC(u8* a, u8* b, u8* c, u8* d);                      // 0x801C08CC
 s32   fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1);   // 0x801C098C
 s32   fn_801C19F4(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C19F4
@@ -441,7 +441,7 @@ void fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e) {
 // multiplies the base colour at +0x80 by the render object's tint into +0x270, quantises it to
 // 8 bits per channel and applies the same colour to all four vertices, then hides slot 0x20 via
 // the second vtable.
-s32 fn_801A0200(u8* arg0, char* name, u32 arg) {
+s32 UIImage_LoadAsset(u8* arg0, char* name, u32 arg) {
     u8** entry = (u8**)UIAssetMgr_GetTexture(*(void**)((u8*)gScreenSets + 0x10), name, arg);
     *(u8***)(arg0 + 0x140) = entry;
     u8* tex = *entry;
@@ -477,7 +477,7 @@ s32 fn_801A0200(u8* arg0, char* name, u32 arg) {
             colors[vtx * 4 + i] = lbl_805FF998 * (f32)(s32)((packed >> (i * 8)) & 0xFFu);
         }
     }
-    fn_801A1238(arg0, colors);
+    UIImage_SetVertexColours(arg0, colors);
 
     (*(VFnObjInt*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
     return 0;

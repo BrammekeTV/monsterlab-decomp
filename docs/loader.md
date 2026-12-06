@@ -952,25 +952,25 @@ converted:
 | | `+0x14` 16 floats: the start values of `+0x68`..`+0xA4`; `+0x54` start flags | `UIElement_RestoreDefaults` |
 | | `+0x58` a word handed to `fn_8019645C` before the widget draws; `+0x5C` draw order | `UIElement_ApplyBlendMode`, `UIElement_CompareDepth` |
 | | `+0x60` kind, `+0x64` flags | `UIScreen_FixupNode`, `UIElement_Update` |
-| | `+0x68` position, `+0x74` scale, `+0x80` colour (4), `+0x90` rotation, `+0x9C` pivot | `fn_8019C348`, `fn_801A05E4` |
+| | `+0x68` position, `+0x74` scale, `+0x80` colour (4), `+0x90` rotation, `+0x9C` pivot | `UIElement_UpdateTransform`, `UIImage_Update` |
 | | `+0xA8`, `+0xB0` action words | `UIElement_PushActionCallback`, `UIElement_Update` |
-| | `+0xBC` activation grid (the bytes at `+0xB8` / `+0xB9` are a cell of it) | `fn_8019CBEC` |
-| | `+0xC0`, `+0xF0` two 3x4 matrices | `fn_8019C348` (the parent's `+0xC0`), `fn_8019DC58` |
-| | `+0x120` first child, `+0x124` next sibling, `+0x128` parent | `UIWidgetWalkTree`, `fn_8019C348` |
+| | `+0xBC` activation grid (the bytes at `+0xB8` / `+0xB9` are a cell of it) | `UIElement_UpdateFlagged` |
+| | `+0xC0`, `+0xF0` two 3x4 matrices | `UIElement_UpdateTransform` (the parent's `+0xC0`), `UIText_UpdateMatrix` |
+| | `+0x120` first child, `+0x124` next sibling, `+0x128` parent | `UIWidgetWalkTree`, `UIElement_UpdateTransform` |
 | | `+0x130` a widget drawn before this one | `ScreenSet_Draw` |
-| picture (kind 2, sub-kind 0) | `+0x140` pointer to the word that holds its texture, `+0x144` a texture set by a script (it wins) | `fn_801A0D04`, `fn_801A1208` |
-| model (kind 2, sub-kind 2; vtable `lbl_80382F1C`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `fn_801A2764`, `fn_801A2D10` |
-| | `+0x148` width and height | `fn_801A0DF0`, `fn_801A0DF8` |
-| | `+0x180` texture coordinates of the four corners | `fn_801A1238` |
+| picture (kind 2, sub-kind 0) | `+0x140` pointer to the word that holds its texture, `+0x144` a texture set by a script (it wins) | `UIImage_Draw`, `fn_801A1208` |
+| model (kind 2, sub-kind 2; vtable `lbl_80382F1C`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `UIModel_Update`, `UIModel_Draw` |
+| | `+0x148` width and height | `UIImage_GetWidth`, `UIImage_GetScaledWidth` |
+| | `+0x180` texture coordinates of the four corners | `UIImage_SetVertexColours` |
 | animation (value of a node of the table at `+0x20`) | `+0x04` five tracks (position, scale, colour, rotation, pivot), `+0x18` its events, `+0x1C` flags, `+0x20` length, `+0x24` start position, `+0x28` speed, `+0x2C` a word | `fn_801ABAF4`, `fn_801AB4C4`, `fn_801AB820` |
 | track | `+0x04` a list of keys, `+0x08`..`+0x14` the cursor | `fn_801AA79C` |
 | events | `+0x04` a list of entries, `+0x08`..`+0x10` three words | `fn_801AAEE4` |
 | key (0x30 bytes, in place in its list) | `+0x00` time, `+0x10` four floats, `+0x20` the curve to the next key | `fn_801AA728`, `fn_801AA760`, `fn_801AA218` |
 | entry (0x30 bytes) | `+0x00` time, `+0x24` kind, `+0x10` an action word (kind 1), an event (2) or a sound (3, a pointer) | `fn_801AAF14`, `fn_801AA784` |
-| text (kind 1) | `+0x13C` string table, `+0x140` markers of the text, `+0x144` the current one, `+0x14C` a time | `fn_8019CF58`, `fn_8019EB94`, `fn_8019E838` |
-| | `+0x150` length, `+0x154`..`+0x164` five words, `+0x168` capacity, `+0x16C` text id | `UISetText`, `fn_8019D5E8`, `fn_8019F5A8`, `fn_8019CF58` |
-| | `+0x170` the text, `+0x174` the string it was set from, `+0x178` a word per character | `UISetText`, `fn_8019EB94`, `fn_8019E27C` |
-| | `+0x1B0`, `+0x1B4`, `+0x1D4` floats; `+0x1E0` a second buffer, `+0x1E4`..`+0x1EC` three words | `fn_8019F810`, `fn_8019D5E8` |
+| text (kind 1) | `+0x13C` string table, `+0x140` markers of the text, `+0x144` the current one, `+0x14C` a time | `UIText_Update`, `fn_8019EB94`, `UIText_ParseColourTags` |
+| | `+0x150` length, `+0x154`..`+0x164` five words, `+0x168` capacity, `+0x16C` text id | `UISetText`, `UIText_Draw`, `UIText_WordWrap`, `UIText_Update` |
+| | `+0x170` the text, `+0x174` the string it was set from, `+0x178` a word per character | `UISetText`, `fn_8019EB94`, `UIText_BuildCharColours` |
+| | `+0x1B0`, `+0x1B4`, `+0x1D4` floats; `+0x1E0` a second buffer, `+0x1E4`..`+0x1EC` three words | `UIText_HitTest`, `UIText_Draw` |
 | event node | `+0x00` next, `+0x04` event, `+0x08` action word, animation hash or sound hash | `fn_8019BD18` |
 | activation grid | `+0x00` flags, `+0x04` a list of columns (each a list of pointers to widgets), `+0x0C`..`+0x18` current and previous cell | `UIActivationGrid_Update`, `UIActivationGrid_Select` |
 | child widget, and the widgets it names | `+0x60` kind (0-6); kinds 2 and 3: sub-kind at `+0x13C`; kind 3: a list at `+0x15C`; kind 4: a widget at `+0x1B4` and a list of widgets at `+0x1BC`; kind 5: a widget at `+0x190`; kind 6: its children | `UIScreen_FixupNode` installs the vtable for the kind at `+0x138` |

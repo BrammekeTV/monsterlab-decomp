@@ -32,7 +32,7 @@ extern "C" {
 // 0x801A01A4
 // Destroys a UI element: if +0x140 points at a record with a nonzero first word, runs the
 // second-vtable slot 0x48 on it, then frees the object. Returns 0.
-s32 fn_801A01A4(void* obj) {
+s32 UIImage_Destroy(void* obj) {
     u8* o = (u8*)obj;
     u8* rec = *(u8**)(o + 0x140);
     if (rec != NULL && *(s32*)rec != 0) {
@@ -44,7 +44,7 @@ s32 fn_801A01A4(void* obj) {
 
 // 0x801A11C4
 // Copies four floats (+0x184, +0x180, +0x19C, +0x198) into out[0..3]. Returns 0, or -2 when out is NULL.
-s32 fn_801A11C4(void* obj, f32* out) {
+s32 UIImage_GetRect(void* obj, f32* out) {
     u8* o = (u8*)obj;
     if (out == NULL) {
         return -2;
@@ -59,7 +59,7 @@ s32 fn_801A11C4(void* obj, f32* out) {
 // 0x801A1ABC
 // Shows the element (second-vtable slot 0x2C) when flag is nonzero, hides it (slot 0x30) when flag is 0.
 // Both calls pass 0x20000 as the second argument.
-void fn_801A1ABC(void* obj, s32 flag) {
+void UIImage_SetAlphaHitTest(void* obj, s32 flag) {
     u8* o = (u8*)obj;
     if (flag != 0) {
         (*(VFnU*)(*(u8**)(o + 0x138) + 0x2C))(obj, 0x20000);
@@ -70,7 +70,7 @@ void fn_801A1ABC(void* obj, s32 flag) {
 
 // 0x801A1AEC
 // Deleting-destructor tail: frees obj when del > 0. Returns obj.
-void* fn_801A1AEC(void* obj, s32 del) {
+void* UIImage_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -80,7 +80,7 @@ void* fn_801A1AEC(void* obj, s32 del) {
 // 0x801A1B2C
 // Sets the element's vtable to lbl_80382EA0, and the vtable of the children at +0x164 and +0x168
 // (when present) to lbl_80382E2C.
-void fn_801A1B2C(void* obj) {
+void UISlideshow_FixupVtables(void* obj) {
     u8* o = (u8*)obj;
     *(void**)(o + 0x138) = lbl_80382EA0;
     u8* c0 = *(u8**)(o + 0x164);
@@ -96,7 +96,7 @@ void fn_801A1B2C(void* obj) {
 // 0x801A1EC8
 // Destroys the two child elements at +0x164 and +0x168 (second-vtable slot 0x14 each, when present),
 // then frees the object. Returns 0.
-s32 fn_801A1EC8(void* obj) {
+s32 UISlideshow_Destroy(void* obj) {
     u8* o = (u8*)obj;
     for (s32 i = 0; i < 2; i++) {
         void* child = *(void**)(o + 0x164 + i * 4);
@@ -111,7 +111,7 @@ s32 fn_801A1EC8(void* obj) {
 // 0x801A2330
 // Appends the children at +0x164 and +0x168 (when present) to the list at r4
 // (count at +4, pointer array at +8). Returns 0.
-s32 fn_801A2330(void* obj, void* list) {
+s32 UISlideshow_CollectChildren(void* obj, void* list) {
     u8* o = (u8*)obj;
     u8* l = (u8*)list;
     void* c0 = *(void**)(o + 0x164);
@@ -134,7 +134,7 @@ s32 fn_801A2330(void* obj, void* list) {
 // 0x801A2388
 // Two-phase GX BP register write: clears then sets bit 0x08 of the shadow byte lbl_805FB50C, sending a
 // BP word (0xFE00C000, then 0 or lbl_805F9212 << 14) after each phase. Returns 0.
-s32 fn_801A2388(void) {
+s32 UISlideshow_Draw(void) {
     u8 flags = lbl_805FB50C & ~0x08;
     lbl_805FB50C = flags;
     GXWGFifo._u8 = 0x61;
@@ -153,7 +153,7 @@ s32 fn_801A2388(void) {
 
 // 0x801A2548
 // Deleting-destructor tail: frees obj when del > 0. Returns obj.
-void* fn_801A2548(void* obj, s32 del) {
+void* UISlideshow_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -163,7 +163,7 @@ void* fn_801A2548(void* obj, s32 del) {
 // 0x801A26BC
 // Destroys a UI element: if +0x140 is set, runs the second-vtable slot 0x48 on it, then frees the object.
 // Returns 0.
-s32 fn_801A26BC(void* obj) {
+s32 UIModel_Destroy(void* obj) {
     u8* o = (u8*)obj;
     if (*(void**)(o + 0x140) != NULL) {
         (*(VFn*)(*(u8**)(o + 0x138) + 0x48))(obj);
@@ -174,7 +174,7 @@ s32 fn_801A26BC(void* obj) {
 
 // 0x801A270C
 // Stores the result of UIAssetMgr_GetModel (looked up from the current screen set's +0x10 entry) at +0x140. Returns 0.
-s32 fn_801A270C(void* obj, char* name, u32 arg) {
+s32 UIModel_LoadAsset(void* obj, char* name, u32 arg) {
     u8* sets = (u8*)gScreenSets;
     void* sub = *(void**)(sets + 0x10);
     *(void**)((u8*)obj + 0x140) = UIAssetMgr_GetModel(sub, name, arg);
@@ -183,7 +183,7 @@ s32 fn_801A270C(void* obj, char* name, u32 arg) {
 
 // 0x801A2D9C
 // Deleting-destructor tail: frees obj when del > 0. Returns obj.
-void* fn_801A2D9C(void* obj, s32 del) {
+void* UIModel_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -192,7 +192,7 @@ void* fn_801A2D9C(void* obj, s32 del) {
 
 // 0x801A3710
 // Deleting-destructor tail: frees obj when del > 0. Returns obj.
-void* fn_801A3710(void* obj, s32 del) {
+void* UIEntity_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -201,7 +201,7 @@ void* fn_801A3710(void* obj, s32 del) {
 
 // 0x801A3750
 // Frees the child at +0x15C (via fn_801954E4, when present), then the object. Returns 0.
-s32 fn_801A3750(void* obj) {
+s32 UISlider_Destroy(void* obj) {
     u8* o = (u8*)obj;
     void* child = *(void**)(o + 0x15C);
     if (child != NULL) {

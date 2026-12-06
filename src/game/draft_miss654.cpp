@@ -519,7 +519,7 @@ s32 fn_8018E928(u8* node, TreeCallback cb) {
 // Text element draw: composes the element's 4x3 matrix (+0xF0) with the render object's current
 // transform into +0x17C when flag 0x10 is set, then draws the string through UIRenderModule_DrawString and
 // stores the returned 0x30-byte record at +0x1B0 (zeros if none). GX FIFO bracketed by BP writes.
-s32 fn_8019D5E8(u8* arg0) {
+s32 UIText_Draw(u8* arg0) {
     const char* str;
     u32 len;
     s32 extra;

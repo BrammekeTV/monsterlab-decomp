@@ -18,7 +18,7 @@ s32 UIScreen_AddDeferredRender(u8* obj, u8* list);                              
 s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                  // 0x80196678
 s32     UIRenderModule_PopMatrix(u8* a3);                                    // 0x80196B10
 void    UIWidgetWalkTree(void* obj, void* cb, void* arg);            // 0x8019BFF8
-void    fn_8019C348(void* obj);                                 // 0x8019C348
+void    UIElement_UpdateTransform(void* obj);                                 // 0x8019C348
 s32     UIHashTree_InsertNode(u8* list, u8* node);                        // 0x8018E0CC
 void    UIInput_StickToDirection(s32 a, u32 held, u8* p);                    // 0x80198350
 void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
@@ -128,7 +128,7 @@ void UIEngine_SetCursorPos(u8* arg0, f32 x, f32 y, f32 z) {
         UIWidgetWalkTree(*(void**)(arg0 + 0x7C), (void*)fn_8018D534, NULL);
         UIRenderModule_PopMatrix((u8*)lbl_805FB658);
     }
-    fn_8019C348(*(void**)(arg0 + 0x7C));
+    UIElement_UpdateTransform(*(void**)(arg0 + 0x7C));
 }
 
 // 0x8018E208

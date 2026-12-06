@@ -106,7 +106,7 @@ void UIEngine_LogActivateScreen(u8* obj, s32 idx) {
 
 // 0x8019CD68
 // Frees p via fn_8018D4CC and returns 0.
-s32 fn_8019CD68(u8* p) {
+s32 UIGraphic_Destroy(u8* p) {
     fn_8018D4CC(p);
     return 0;
 }

@@ -30,7 +30,7 @@ s32   fn_80198A8C(void* set, void* widget);                     // 0x80198A8C
 BOOL  ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*   fn_80198E20(u8* set);                                     // 0x80198E20
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-s32   fn_8019EE40(u8* widget, u32 id, s32 flag);                // 0x8019EE40
+s32   UIText_SetTextId(u8* widget, u32 id, s32 flag);                // 0x8019EE40
 s32   fn_801AA730(u8* dst, u8* src);                      // 0x801AA730
 void  fn_801AA760(f32* out, u32 id);                            // 0x801AA760
 
@@ -221,7 +221,7 @@ void fn_8000BD88(u8* self) {
         WidgetSlot(root, 0x73660FB9u, 0x30);
     }
     if (target != 0 && *(u32*)(self + 0x15C) != target) {
-        fn_8019EE40(label, target, 1);
+        UIText_SetTextId(label, target, 1);
         *(u32*)(self + 0x15C) = target;
         switch (target) {
         case 0x1029:
