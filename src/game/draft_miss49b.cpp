@@ -59,7 +59,7 @@ u8* fn_800D85CC(u8* arg0, s32 arg1);
 void fn_800E69EC(s32 flag);
 void fn_801214E4(void* p);
 s32 fn_801B9E7C(u8* a3);
-void fn_801BA4A0(u8* a3);
+s32 fn_801BA4A0(u8* a3);
 void fn_801BDA0C(void* a0);
 void fn_801E839C(u8* p);
 void fn_800E6A84(s32);

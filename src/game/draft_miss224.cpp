@@ -14,7 +14,7 @@ void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
 s32   RaySceneTest(void* ray);                                  // 0x80070458
 void  fn_8003DA7C(void);                                        // 0x8003DA7C
 void  fn_800CD020(u8* obj);                                     // 0x800CD020
-void  fn_800D3D50(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
+u32   fn_800D3D50(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
 void  PathCheckFullyConnected(void* db);                                    // 0x800D3D6C
 void  ObjDbAddPath(void* db, u8* p);                             // 0x800D41F4
 void  ObjDbAddNode(void* db, u8* p);                             // 0x800D424C

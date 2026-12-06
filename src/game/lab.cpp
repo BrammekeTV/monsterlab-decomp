@@ -504,13 +504,13 @@ extern "C" {
 void fn_800968C4(u8* p);                                           // 0x800968C4
 
 // Callee prototypes. Definitions live in other files; types follow those definitions.
-u32 fn_8012006C(s32 a3, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
+u32 fn_8012006C(u8* p, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
 
 u32 fn_8012078C(u8* p, s32 a4);                  // 0x8012078C
 
 u32 fn_801207B8(u8* p, s32 a4);                  // 0x801207B8
 
-u32 fn_801207D0(s32 a3, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
+u32 fn_801207D0(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
 
 void PropPlayAnim(void* prop, int a, int b, BOOL once);  // 0x80069350
 
@@ -9252,6 +9252,30 @@ s32 fn_8012096C(u8* p) { return *(s32*)(p + 0xA650); }
 
 // 0x8012A748
 u8* fn_8012A748(u8* p) { return p + 0xD5F0; }
+
+// 0x8012006C
+u32 fn_8012006C(u8* p, s32 a4) {
+    u8* b = p + 0x10000;
+    *(s32*)(b - 28068) = a4 + *(s32*)(b - 22968) * 4;
+    return (u32)b;
+}
+
+// 0x801207D0
+u32 fn_801207D0(u8* p, s32 a4) {
+    u8* b = p + 0x10000;
+    *(s32*)(b - 22904) = a4;
+    return (u32)b;
+}
+
+// 0x80120978
+void fn_80120978(u8* p, u32 a4, u32 a5) { SliderReadTopAndBottom(p + 0x10000 - 0x59A8, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+
+// 0x80120984
+u32 fn_80120984(u8* p, s32 a4) {
+    u8* b = p + 0x10000;
+    *(s32*)(b - 22928) = a4;
+    return (u32)b;
+}
 
 // 0x80120098
 // Name of the current filter at +0xA654: entry of the table at data + 0xC80 (8 bytes each,
