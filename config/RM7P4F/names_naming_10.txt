@@ -1,0 +1,54 @@
+# naming_10: names from reading the code/asm (old new  # evidence)
+fn_800314F8 GemMining_Init  # ChallengeStart: ctor of the gem-mining controller (vtable lbl_80357C60), array of 0x60-byte gem records (count +0xA8)
+fn_800316BC GemMining_Delete  # vtable lbl_80357C60+8
+fn_8003174C GemMining_Start  # vtable +0xC: start voice, Challenge_StartTimer with the time at +0x98
+fn_800317A0 GemMining_UpdateHints  # vtable +0x14: Challenge_UpdateHints
+fn_800317A8 GemMining_FindElements  # vtable +0x18: "rock", "pickaxe", "spray", "gem%02d" / "gemshatterB%02d" elements, builds the pickaxe, sends the start event
+fn_80031AA4 GemMining_ScatterGems  # picks a random count of gem records to spawn and sets the spawn timers +0xD4 / +0xD8
+fn_80031C68 GemMining_Update  # vtable +0x20: base and pointer update, pickaxe, gems, spawn timer
+fn_80031E98 GemMining_SendFinished  # vtable +0x1C: event 0x117741C3 when a finish flag (+0x80 / +0x81) is set
+fn_80031F04 GemMining_StopTimer  # vtable +0x2C: Challenge_StopTimer
+fn_80031F08 GemMining_ClearResult  # vtable +0x38: Challenge_ClearResult
+fn_80031F1C RegisterGemMiningScriptFuncs  # registers CheckResult, GainCrystal and MonsterFeelSuccess
+fn_80031F84 GemMiningAddProgress  # adds to the progress counter (+0xD0), moves the progress-meter element, plays the chime
+fn_80032124 GemMining_PlayChatter0  # vtable +0x60: Challenge_PlayChatter0 when the counter +0xE4 is set
+fn_80032160 GemMining_PlayChatter1  # vtable +0x64: Challenge_PlayChatter1 when the counter +0xE0 reaches 6
+fn_8003219C GemMining_PlayChatter2  # vtable +0x6C: Challenge_PlayChatter2 when the pickaxe's idle value (+0x5BC) passes the limit
+fn_80032208 Pickaxe_Init  # ctor of the 0x5C0-byte pickaxe object: element, bounds, two sub-objects facing down, hit / miss effect elements
+fn_800324DC Pickaxe_Delete  # deleting dtor (GemMining_Delete)
+fn_80032574 Pickaxe_UpdateSwingState  # swing state into +0x44 (5 = strike) from the global and the flag at +0x198
+fn_800325D8 Pickaxe_UpdateSwing  # on a strike: "axe_updown" anim, hit effect at the target gem or miss effect at the cursor, sound and rumble
+fn_800328A0 Pickaxe_Update  # projects the cursor to the screen, re-clamps when it moved 5+ pixels, target and swing updates
+fn_80032A48 Pickaxe_ClassifyHit  # +0x48 from the struck gem's kind (+8): 2, 1 or 0
+fn_80032A98 Pickaxe_FindTarget  # nearest gem record to the cursor into +0x10, cleared when out of reach
+fn_80032CFC Pickaxe_ClampPosition  # clamps the position to the bounds (2 margin) and writes it to the element
+fn_80032E44 Pickaxe_SetSprayElement  # stores the "spray" element at +0xC, hides it and resets its position
+fn_80032EB0 Pickaxe_SetGems  # gem array (+0x18) and count (+0x1C)
+fn_80032EDC Gem_Init  # ctor of a 0x60-byte gem record (state 7)
+fn_80032F7C Gem_Delete  # deleting dtor
+fn_80032FBC Gem_Shake  # advances the hit counter (+4), plays "gem_shakeA" on the first hit and "gem_shakeB" after
+fn_800330E0 Gem_Update  # state machine (+8, 0..7): grow along the path, "gem_falling", shatter, adds its value (+0x10) to the progress
+fn_800336DC Gem_SetElements  # the gem / shatter element pairs and their positions
+fn_80033870 Gem_Spawn  # resets the counters, rolls the kind (Gem_RollKind) and places the element
+fn_80033958 Gem_Hide  # state 7, hides the element at +0x18
+fn_800339A8 Gem_RollKind  # kind 0 / 1 / 2 from the weights table, sets the gem and shatter textures
+fn_80034048 Gem_GetShatterElement  # pointer at +0x20 while the state is 1, else NULL
+fn_80034084 DropCatch_Init  # ChallengeStart: ctor of the falling-item catch controller (vtable lbl_80357E80), layout constants
+fn_80034B04 DropCatch_Delete  # vtable lbl_80357E80+8
+fn_80034394 DropCatch_Start  # vtable +0xC: start voice, Challenge_StartTimer, shows element 0x0CAF9C6F
+fn_8003447C DropCatch_Reset  # vtable +0x10: base stub, then DropCatch_Setup
+fn_8003451C DropCatch_Setup  # clears state, tuning constants, finds the item / catcher / background elements ("Honeycomb_%d")
+fn_80034390 DropCatch_UpdateHints  # vtable +0x14: Challenge_UpdateHints
+fn_8003438C DropCatch_ResetHintTimer  # vtable +0x18: Challenge_ResetHintTimer
+fn_80034ABC DropCatch_SendFinished  # vtable +0x1C: removes its entry (+0x90) from the global list when flagged
+fn_80034B98 DropCatch_Update  # vtable +0x20: timers, loop sound, power meter, the four lanes, progress bar, end-of-game checks
+fn_800344B4 DropCatch_StopTimer  # vtable +0x2C: Challenge_StopTimer, sets the flag +0x624
+fn_800344E8 DropCatch_ClearResult  # vtable +0x38: Challenge_ClearResult, sets the flag +0x624
+fn_80035164 DropCatch_UpdateLane  # falling items of one lane (bit 1 / 2 / 4 / 8): fall, floor line, caught near the catcher (+0x59C) or lost
+fn_80035A04 DropCatch_SpawnBonusItem  # n percent chance: spawns a bonus item of one of four kinds at a random x above the screen
+fn_80035DB8 DropCatch_MoveCatcher  # catcher (+0x59C) from the stick: speed ramp and decay, x kept in 114..526, hop arc, tilt
+fn_8003639C DropCatch_PickLaneMask  # lane bit mask from the three lane counters, random when several are set
+fn_800364D0 DropCatch_PlayChatter0  # vtable +0x60: every third call Challenge_PlayChatter0
+fn_8003651C DropCatch_PlayChatter1  # vtable +0x64: every second call Challenge_PlayChatter1
+fn_80036574 DropCatch_PlayChatter2  # vtable +0x6C: Challenge_PlayChatter2 once when under half time with under half the items caught
+fn_80036618 DropCatch_UpdateFaceImage  # timers at +0x640 / +0x258, swaps textures for the state at +0x280

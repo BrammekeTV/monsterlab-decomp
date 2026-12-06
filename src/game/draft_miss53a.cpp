@@ -30,7 +30,7 @@ s32 RegisterBugCatchingScriptFuncs(void);
 s32 fn_8002D400(void);
 s32 RegisterCatchMinigameScriptFuncs(void);
 s32 fn_80038A8C(void);
-void fn_80031F1C(void);
+void RegisterGemMiningScriptFuncs(void);
 extern u8* lbl_803C4000[16];      // per-slot record pointers
 extern s32 lbl_803C4040[16];      // per-slot "in use" flags
 extern s32 lbl_803C4E28[];        // per-slot flags set by fn_8003DB60
@@ -111,7 +111,7 @@ s32 fn_80021770(void) {
     fn_80024BDC();
     fn_80025CE0();
     RegisterBugCatchingScriptFuncs();
-    fn_80031F1C();
+    RegisterGemMiningScriptFuncs();
     fn_80038A8C();
     fn_8002D400();
     return RegisterCatchMinigameScriptFuncs();

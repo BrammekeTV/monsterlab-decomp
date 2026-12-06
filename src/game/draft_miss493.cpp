@@ -227,7 +227,7 @@ void CatchObject_Setup(u8* arg0, u8* arg1) {
 // 0x800324DC
 // Deleting destructor: releases the two sub-objects at +0x4C and +0x108 through fn_801B3378 and
 // fn_801F6238/fn_801F94EC, clears the state words, and frees the object when del > 0. Returns the object.
-void* fn_800324DC(u8* arg0, s32 del) {
+void* Pickaxe_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
         fn_801B3378(fn_801B3308(), arg0 + 0x4C);
         fn_801B3378(fn_801B3308(), arg0 + 0x108);

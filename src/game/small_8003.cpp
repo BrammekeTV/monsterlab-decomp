@@ -217,7 +217,7 @@ void CatchObject1_PlayAnim(u8* p, f32 f1) {
 
 // 0x8003174C
 // Calls Challenge_PlayStartVoice, then Challenge_StartTimer with the signed integer at +0x98 converted to float.
-void fn_8003174C(u8* p) {
+void GemMining_Start(u8* p) {
     Challenge_PlayStartVoice();
     f32 v = (f32)*(s32*)(p + 0x98);
     Challenge_StartTimer(p, v);

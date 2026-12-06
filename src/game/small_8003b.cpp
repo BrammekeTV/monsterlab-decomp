@@ -24,7 +24,7 @@ void  Challenge_PlayChatter1(void);                                        // 0x
 void  Challenge_PlayChatter2(void);                                        // 0x80023160
 void  Challenge_PlayStartVoice(void);                                       // 0x80021ECC
 void  Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
-void  fn_8003451C(u8* p);                                       // 0x8003451C
+void  DropCatch_Setup(u8* p);                                       // 0x8003451C
 s32   CatchObject_HitTest(u8* p, const f32* v);                         // 0x800304DC
 s32   CheckResult(void);                                        // 0x800320A4
 s32   GainCrystal(void);                                        // 0x800320B4
@@ -88,7 +88,7 @@ void CatchObject3_NextFrame(u8* p) {
 
 // 0x80031E98
 // Sends event 0x117741C3 to the target at +0x90 when either flag byte +0x80 or +0x81 is set.
-void fn_80031E98(u8* p) {
+void GemMining_SendFinished(u8* p) {
     fn_800223EC();
     if (*(u8*)(p + 0x80) != 0 || *(u8*)(p + 0x81) != 0) {
         EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0x117741C3, 0, 0, 1, 0);
@@ -97,7 +97,7 @@ void fn_80031E98(u8* p) {
 
 // 0x80031F1C
 // Registers the CheckResult, GainCrystal and MonsterFeelSuccess script callbacks.
-void fn_80031F1C(void) {
+void RegisterGemMiningScriptFuncs(void) {
     RegisterScriptFunc((const char*)(lbl_80357C10 + 0x20), 0x1d, (void*)CheckResult);
     RegisterScriptFunc((const char*)(lbl_80357C10 + 0x2c), 0x1d, (void*)GainCrystal);
     RegisterScriptFunc((const char*)(lbl_80357C10 + 0x38), 0x1d, (void*)MonsterFeelSuccess);
@@ -119,7 +119,7 @@ s32 GainCrystal(void) {
 
 // 0x80032124
 // If the counter at +0xE4 is 1 or more, runs Challenge_PlayChatter0 and clears it.
-void fn_80032124(void) {
+void GemMining_PlayChatter0(void) {
     s32 c = *(s32*)(*(u8**)lbl_805FAFE8 + 0xe4);
     if (c >= 1) {
         Challenge_PlayChatter0();
@@ -129,7 +129,7 @@ void fn_80032124(void) {
 
 // 0x80032160
 // If the counter at +0xE0 is 6 or more, runs Challenge_PlayChatter1 and clears it.
-void fn_80032160(void) {
+void GemMining_PlayChatter1(void) {
     s32 c = *(s32*)(*(u8**)lbl_805FAFE8 + 0xe0);
     if (c >= 6) {
         Challenge_PlayChatter1();
@@ -140,7 +140,7 @@ void fn_80032160(void) {
 // 0x8003219C
 // If the value at +0x5BC of the global sub-object +0xCC is at least lbl_805FCD30, runs Challenge_PlayChatter2
 // and sets that value to lbl_805FCD08.
-void fn_8003219C(void) {
+void GemMining_PlayChatter2(void) {
     u8* o = *(u8**)(*(u8**)lbl_805FAFE8 + 0xcc);
     if (*(f32*)(o + 0x5bc) >= lbl_805FCD30) {
         Challenge_PlayChatter2();
@@ -153,7 +153,7 @@ void fn_8003219C(void) {
 // Copies the global value to +0x44. If the flag at +0x41 is set, clears the global first. When the
 // flag at +0x198 is set, raises +0x110 to +0x19C (if larger) and sets +0x44 to 5. Writes the result
 // back to the global and returns it.
-s32 fn_80032574(u8* p) {
+s32 Pickaxe_UpdateSwingState(u8* p) {
     if (*(u8*)(p + 0x41) != 0) {
         lbl_805FAFF0 = 0;
         *(u8*)(p + 0x41) = 0;
@@ -172,7 +172,7 @@ s32 fn_80032574(u8* p) {
 // 0x80032A48
 // When +0x10 holds an object and +0x44 is 5, sets +0x48 from that object's type at +0x8:
 // 2 -> 2, 1 -> 1, anything else -> 0.
-void fn_80032A48(u8* p) {
+void Pickaxe_ClassifyHit(u8* p) {
     u8* q = *(u8**)(p + 0x10);
     if (q == NULL) return;
     if (*(s32*)(p + 0x44) != 5) return;
@@ -189,7 +189,7 @@ void fn_80032A48(u8* p) {
 // 0x80032E44
 // Stores obj at +0xC, hides it through its second vtable (slot 0x30, arg 2), then sets its
 // position vector at +0x68 to (C, C, 0).
-void fn_80032E44(u8* p, u8* obj) {
+void Pickaxe_SetSprayElement(u8* p, u8* obj) {
     *(u8**)(p + 0xc) = obj;
     (*(void (**)(u8*, s32))(*(u8**)(obj + 0x138) + 0x30))(obj, 2);
     u8* o = *(u8**)(p + 0xc);
@@ -200,7 +200,7 @@ void fn_80032E44(u8* p, u8* obj) {
 
 // 0x80032F7C
 // Deleting destructor: frees p when del > 0; returns p.
-u8* fn_80032F7C(u8* p, s32 del) {
+u8* Gem_Delete(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }
@@ -208,7 +208,7 @@ u8* fn_80032F7C(u8* p, s32 del) {
 // 0x80033958
 // Sets the state at +0x8 to 7, hides the object at +0x18 through its second vtable (slot 0x30, arg 0x1A),
 // and clears +0x14.
-void fn_80033958(u8* p) {
+void Gem_Hide(u8* p) {
     *(s32*)(p + 0x8) = 7;
     u8* o = *(u8**)(p + 0x18);
     (*(void (**)(u8*, s32))(*(u8**)(o + 0x138) + 0x30))(o, 0x1a);
@@ -217,7 +217,7 @@ void fn_80033958(u8* p) {
 
 // 0x80034394
 // Runs Challenge_PlayStartVoice, sets the value with Challenge_StartTimer to lbl_805FCE24, then shows UI element 0x0CAF9C6F.
-void fn_80034394(u8* p) {
+void DropCatch_Start(u8* p) {
     Challenge_PlayStartVoice();
     Challenge_StartTimer(p, lbl_805FCE24);
     UIElement_SetVisibleFlag(0x0CAF9C6F, 1);
@@ -238,10 +238,10 @@ void fn_8003442C(u8* p, f32 f) {
 }
 
 // 0x8003447C
-// Runs fn_800222F0, then fn_8003451C on p. (The original passes fn_8003451C's r3 through as the
+// Runs fn_800222F0, then DropCatch_Setup on p. (The original passes DropCatch_Setup's r3 through as the
 // return value; its type is not known yet, so this returns nothing.)
-void fn_8003447C(u8* p) {
+void DropCatch_Reset(u8* p) {
     fn_800222F0();
-    fn_8003451C(p);
+    DropCatch_Setup(p);
 }
 }

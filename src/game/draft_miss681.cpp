@@ -97,7 +97,7 @@ void BugCatching_Update(u8* arg0, f32 farg0) {
 // Adds delta to the global progress counter (+0xD0), recomputes the clamped fraction (+0xB0 scaled
 // by progress over +0x9C) into the object at +0xAC, pushes its position (+0xB4..+0xBC) there,
 // calls its show slot, bumps the event counter and plays the chime.
-void fn_80031F84(s32 arg0) {
+void GemMiningAddProgress(s32 arg0) {
     u8* g = *(u8**)lbl_805FAFE8;
     *(s32*)(g + 0xD0) += arg0;
     f32 b0 = *(f32*)(g + 0xB0);
@@ -121,7 +121,7 @@ void fn_80031F84(s32 arg0) {
 // 0x80032FBC
 // Advances the sequence counter at +4. While the mode at +8 is 1, re-triggers the gem shake
 // animation on the object at +0x18: the first step uses clip A, later steps clip B.
-void fn_80032FBC(u8* arg0) {
+void Gem_Shake(u8* arg0) {
     s32 count = *(s32*)(arg0 + 0x4) + 1;
     *(s32*)(arg0 + 0x4) = count;
     if (*(s32*)(arg0 + 0x8) == 1) {

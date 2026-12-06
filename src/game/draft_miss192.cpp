@@ -47,8 +47,8 @@ u8* SkullPuzzle_Init(u8* p);                                         // 0x80025A
 u8* BugCatching_Init(u8* p);                                         // 0x80028038
 u8* FieldRepair_Init(u8* p);                                         // 0x8002C83C
 u8* CatchMinigame_Init(u8* p);                                         // 0x8002DE9C
-u8* fn_800314F8(u8* p);                                         // 0x800314F8
-u8* fn_80034084(u8* p);                                         // 0x80034084
+u8* GemMining_Init(u8* p);                                         // 0x800314F8
+u8* DropCatch_Init(u8* p);                                         // 0x80034084
 u8* fn_80037324(u8* p);                                         // 0x80037324
 u8* fn_80038618(u8* p);                                         // 0x80038618
 u8* fn_80039CF8(u8* p);                                         // 0x80039CF8
@@ -366,11 +366,11 @@ void ChallengeStart(u32 hash) {
             break;
         case 0x6D0FCFD5:
             idx = 3;
-            LabStartExperiment(0xE8, fn_800314F8, 0x16);
+            LabStartExperiment(0xE8, GemMining_Init, 0x16);
             break;
         case (s32)0x92AE284A:
             idx = 7;
-            LabStartExperiment(0x648, fn_80034084, 0x1A);
+            LabStartExperiment(0x648, DropCatch_Init, 0x1A);
             break;
         case (s32)0xDA5AD4E1:
             idx = 4;
@@ -494,7 +494,7 @@ void SkullPuzzle_LayoutPieces(u8* p) {
 // 0x8003451C
 // Sets up the Gem-catch minigame screen: clears state, writes the tuning constants, looks up
 // the gem/basket/background UI elements by name hash and stores them in the record.
-void fn_8003451C(u8* p) {
+void DropCatch_Setup(u8* p) {
     char buf[0x20];
     memset(p + 0x1CC, 0, 0x78);
     memset(p + 0x2DC, 0, 0x78);

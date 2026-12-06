@@ -12,7 +12,7 @@ void  TimedRumble(s32 a0, f32 a1, u32 a2);                          // script_ca
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
 void  fn_8020A398(s32 handle);                                      // 0x8020A398
-void  fn_80033870(u8* p);                                           // 0x80033870 (return value unused)
+void  Gem_Spawn(u8* p);                                           // 0x80033870 (return value unused)
 void  fn_80036EE0(u8* self, u8* p);                                 // 0x80036EE0 (signature guessed from call site)
 void  fn_80077210(u8* a3, u8* a4);                                  // 0x80077210 (matches leaf/auto_03_80076D38_text.cpp)
 void  UIElement_SetVisibleFlag(void* el, u32 on);                   // conflicts with ai_states.cpp decl (u32 hash)
@@ -44,7 +44,7 @@ extern "C" {
 // 0x80031AA4
 // Scatters entries of the table at +0xC0 (types 6/7 preferred): picks a random count and
 // random start indices, then sets the timers at +0xD4/+0xD8.
-void fn_80031AA4(u8* arg0) {
+void GemMining_ScatterGems(u8* arg0) {
     s32 var_r29 = 0;
     s32 count = (s32)(lbl_805FCD24 + (lbl_805FCD08 * (lbl_805FCD20 * (f32)RandomU32())));
     while (var_r29 < count) {
@@ -60,7 +60,7 @@ void fn_80031AA4(u8* arg0) {
             idx = (idx + 1) % *(s32*)(arg0 + 0xA8);
         }
         if (var_r7 < 0x1B) {
-            fn_80033870(base + idx * 0x60);
+            Gem_Spawn(base + idx * 0x60);
         }
         var_r29 += 1;
     }

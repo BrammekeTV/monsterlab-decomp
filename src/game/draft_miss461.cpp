@@ -29,7 +29,7 @@ void    fn_8018A948(u8* obj, f32 t);                            // 0x8018A948
 u8*     fn_8018C48C(u8* base, u32 key);                         // 0x8018C48C
 void    fn_8018C4D8(u8* p);                                     // 0x8018C4D8
 s32     fn_8019BC80(u8* arg0, u32 arg1);                        // 0x8019BC80
-s32     fn_800339A8(u8* arg0);                                  // 0x800339A8 (signature guessed)
+s32     Gem_RollKind(u8* arg0);                                  // 0x800339A8 (signature guessed)
 u8*     AnimDefFindByHandle(u8* defs, s32 idx);                         // 0x801AC184
 u8*     fn_801B3308(void);                                      // 0x801B3308
 void    fn_801B3378(u8* p, u8* key);                            // 0x801B3378
@@ -236,7 +236,7 @@ void fn_8009A548(u8* arg0) {
 // 0x80033870
 // Per-frame update: clears +0x4/+0x8 and sets +0x24; if the object at +0x18 exists, sets its
 // fields, calls vfunc 0x2C of its sub-object, then copies the scaled extents to +0x74..+0x7C.
-void fn_80033870(u8* arg0) {
+void Gem_Spawn(u8* arg0) {
     *(s32*)(arg0 + 0x8) = 0;
     *(f32*)(arg0 + 0x24) = lbl_805FCD88;
     *(s32*)(arg0 + 0x4) = 0;
@@ -253,7 +253,7 @@ void fn_80033870(u8* arg0) {
     if (*(s32*)(obj + 0x10) != 0) {
         fn_8019BC80(obj, 1);
     }
-    s32 w = fn_800339A8(arg0);
+    s32 w = Gem_RollKind(arg0);
     *(s32*)(arg0 + 0xC) = w;
     f32 c = lbl_805FCD90;
     f32 fx = *(f32*)(arg0 + 0x3C) * c;

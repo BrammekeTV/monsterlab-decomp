@@ -65,7 +65,7 @@ extern "C" void Vec2Array_Init(u8* a3) {
 }
 
 // 0x80032EB0
-extern "C" void fn_80032EB0(u8* a3, s32 a4, s32 a5) {
+extern "C" void Pickaxe_SetGems(u8* a3, s32 a4, s32 a5) {
     *(s32*)(a3 + 0x18) = a5;
     *(s32*)(a3 + 0x1C) = a4;
 }

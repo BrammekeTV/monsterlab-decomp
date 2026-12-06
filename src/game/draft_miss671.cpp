@@ -227,7 +227,7 @@ extern "C" {
 // 0x800339A8
 // Spawns a gem: rolls its kind from the weights table (0, 1 or 2), initialises the record for that
 // kind and sets the gem / shatter textures on the two attached images. Returns the kind.
-s32 fn_800339A8(u8* arg0) {
+s32 Gem_RollKind(u8* arg0) {
     s32 kind;
     f32 roll = lbl_805FCD88 + lbl_805FCD8C * (lbl_805FCDA4 * (f32)RandomU32());
     if (roll < lbl_8034756C[2]) {
@@ -268,7 +268,7 @@ s32 fn_800339A8(u8* arg0) {
 // With a chance of n percent spawns a falling bonus item of one of four kinds (weighted by the free
 // slots left in each kind's table), places it at a random x above the screen and registers it.
 // Returns 1 if an item was spawned.
-s32 fn_80035A04(u8* arg0, s32 arg1) {
+s32 DropCatch_SpawnBonusItem(u8* arg0, s32 arg1) {
     f32 scale = *(f32*)(arg0 + 0x5EC);
     u32 rnd = RandomU32();
     if (rnd % 100 >= (u32)arg1) return 0;

@@ -1,5 +1,5 @@
 // Catch minigame: fly/bug lane setup (BugCatching_Start), tomato-throw minigame update and setup
-// (fn_80034B98, fn_80035DB8, fn_8003A2B4), and the lane marker wobble (SkullPuzzle_Update).
+// (DropCatch_Update, DropCatch_MoveCatcher, fn_8003A2B4), and the lane marker wobble (SkullPuzzle_Update).
 #include "types.h"
 
 typedef void (*ElemFn)(void*, s32);
@@ -39,11 +39,11 @@ u8*  BugCatchHand_Init(u8* obj, void* el, s32 v, u8* p1, u8* p2, u8* box); // 0x
 void BugCatchHand_Reset(u8* obj);                                           // 0x8002BD60
 void Vec2Array_PushBack(u8* box, f32* pt);                                  // 0x800311E8
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                    // 0x800359F4
-void fn_80035164(u8* c, s32 team, f32 dt);                           // 0x80035164
-s32 fn_80035A04(u8* c, s32 n);                                      // 0x80035A04
-void fn_80035DB8(u8* c, f32 dt);                                     // 0x80035DB8
-void fn_80036618(u8* arg0, f32 farg0);                               // 0x80036618
-s32  fn_8003639C(u8* c);                                             // 0x8003639C
+void DropCatch_UpdateLane(u8* c, s32 team, f32 dt);                           // 0x80035164
+s32 DropCatch_SpawnBonusItem(u8* c, s32 n);                                      // 0x80035A04
+void DropCatch_MoveCatcher(u8* c, f32 dt);                                     // 0x80035DB8
+void DropCatch_UpdateFaceImage(u8* arg0, f32 farg0);                               // 0x80036618
+s32  DropCatch_PickLaneMask(u8* c);                                             // 0x8003639C
 void fn_8003CE20(u8* arg0, s32 arg1, s32 arg2);                      // 0x8003CE20
 void* UIAnim_FindByName(void* set, u32 hash);                              // 0x80198F1C
 ScriptValue fn_801A1208(u8* el);                                        // 0x801A1208 (ScriptValue: image element -> texture)
@@ -304,10 +304,10 @@ void BugCatching_Start(u8* arg0) {
 // 0x80034B98
 // Per-frame update of the tomato-throw minigame: timers, the loop sound, the 5-state sprite
 // selector (+0x17C, ping-pongs 0..4 while active), power meter (+0x16C), the four lanes
-// (fn_80035164 with team bits 1/2/4/8), the progress bar (+0x160), the "out of time" sound, and the
+// (DropCatch_UpdateLane with team bits 1/2/4/8), the progress bar (+0x160), the "out of time" sound, and the
 // end-of-game checks that signal GameFlow.
-void fn_80034B98(u8* arg0, f32 farg0) {
-    fn_80036618(arg0, farg0);
+void DropCatch_Update(u8* arg0, f32 farg0) {
+    DropCatch_UpdateFaceImage(arg0, farg0);
 
     s32 wrapped = 0;
     f32 t = *(f32*)(arg0 + 0x180) + farg0;
@@ -371,7 +371,7 @@ void fn_80034B98(u8* arg0, f32 farg0) {
             (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
         }
     }
-    fn_80035DB8(arg0, farg0);
+    DropCatch_MoveCatcher(arg0, farg0);
 
     if (*(u8*)(arg0 + 0x168) != 0) {
         f32 cur = *(f32*)(arg0 + 0x16C);
@@ -385,7 +385,7 @@ void fn_80034B98(u8* arg0, f32 farg0) {
         while (lbl_805FAFF8 > lbl_805FCDBC) {
             s32 n = (s32)*(f32*)(arg0 + 0x16C);
             lbl_805FAFF8 = lbl_805FAFF8 - lbl_805FCE5C;
-            fn_80035A04(arg0, n);
+            DropCatch_SpawnBonusItem(arg0, n);
         }
     } else {
         f32 cur = *(f32*)(arg0 + 0x16C);
@@ -396,10 +396,10 @@ void fn_80034B98(u8* arg0, f32 farg0) {
         }
     }
 
-    fn_80035164(arg0, 1, farg0);
-    fn_80035164(arg0, 2, farg0);
-    fn_80035164(arg0, 4, farg0);
-    fn_80035164(arg0, 8, farg0);
+    DropCatch_UpdateLane(arg0, 1, farg0);
+    DropCatch_UpdateLane(arg0, 2, farg0);
+    DropCatch_UpdateLane(arg0, 4, farg0);
+    DropCatch_UpdateLane(arg0, 8, farg0);
 
     if (*(s32*)(arg0 + 0x624) == 0) {
         s32 sum = *(s32*)(arg0 + 0x424) + *(s32*)(arg0 + 0x254) + *(s32*)(arg0 + 0x364);
@@ -426,7 +426,7 @@ void fn_80034B98(u8* arg0, f32 farg0) {
     }
 
     s32 result = 0;
-    if (*(s32*)(arg0 + 0x624) == 0 && fn_8003639C(arg0) != 0) result = 1;
+    if (*(s32*)(arg0 + 0x624) == 0 && DropCatch_PickLaneMask(arg0) != 0) result = 1;
     // The asm has a switch on result (1 -> 2, 2 -> 1, 4 -> 0, otherwise 2), but result is only 0 or 1
     // here, so only "result != 0 -> 2" is reachable.
     if (result != 0) {
@@ -450,7 +450,7 @@ void fn_80034B98(u8* arg0, f32 farg0) {
 // active), x is kept in 114..526, y follows an arc over the hit-state timer (+0x5B4/+0x5B0), the
 // z rotation (+0x98) is eased towards the target tilt, and the "hit the ground" element (+0x608) is
 // placed and a sound played the first time the marker reaches the ground line.
-void fn_80035DB8(u8* arg0, f32 farg0) {
+void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
     char text[36];
     f32 stickX = lbl_805FCDBC;
     f32 stickY = lbl_805FCDBC;

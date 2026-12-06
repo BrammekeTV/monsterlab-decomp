@@ -1447,7 +1447,7 @@
 0x80021240 InputStageAnyPress_Init src/game/small_8002.cpp
 0x80021354 InputStageToggle_Init src/game/small_8002.cpp
 0x800214D4 InputStages_ConstructAll src/game/small_8002b.cpp
-0x80031F1C fn_80031F1C src/game/small_8003b.cpp
+0x80031F1C RegisterGemMiningScriptFuncs src/game/small_8003b.cpp
 0x80054484 fn_80054484 src/game/small_8005c.cpp
 0x8005535C Mtx34Copy src/game/small_8005c.cpp
 0x800557B4 fn_800557B4 src/game/small_8005c.cpp

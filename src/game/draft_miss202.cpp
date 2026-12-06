@@ -55,8 +55,8 @@ u8* CatchObject2_Init(u8* p);
 u8* CatchObject2_Delete(u8* p, s32 del);
 u8* CatchObject5_Init(u8* p);
 u8* CatchObject5_Delete(u8* p, s32 del);
-u8* fn_80032EDC(u8* p);
-u8* fn_80032F7C(u8* p, s32 del);
+u8* Gem_Init(u8* p);
+u8* Gem_Delete(u8* p, s32 del);
 }
 
 // defined in small_8003c.cpp (C++ linkage)
@@ -387,7 +387,7 @@ u8* CatchMinigame_Init(u8* p) {
 // 0x800314F8
 // Constructor of a controller object (hash 0x2FEE64A3): clears state, finds the zone object with
 // name hash 0xBABF4579 and allocates an array of 0x60-byte elements (count at +0xA8).
-u8* fn_800314F8(u8* p) {
+u8* GemMining_Init(u8* p) {
     Challenge_Init(p, 3, 0x2FEE64A3);
     *(s32*)(p + 0x90) = 0;
     *(void**)(p + 4) = lbl_80357C60;
@@ -416,7 +416,7 @@ u8* fn_800314F8(u8* p) {
     *(s32*)(p + 0xA8) = 0x1B;
     FindZoneObj((u8**)(p + 0x90), 0xBABF4579u);
     s32 n = *(s32*)(p + 0xA8);
-    *(void**)(p + 0xC0) = fn_8032F028(MemAllocSmall(n * 0x60 + 0x10), (void*)fn_80032EDC, (void*)fn_80032F7C, 0x60, n);
+    *(void**)(p + 0xC0) = fn_8032F028(MemAllocSmall(n * 0x60 + 0x10), (void*)Gem_Init, (void*)Gem_Delete, 0x60, n);
     fn_80075264(p, 0x3D1);
     *(s32*)(p + 8) = 0x692;
     *(s32*)(p + 0xC) = 0x693;
@@ -428,7 +428,7 @@ u8* fn_800314F8(u8* p) {
 // 0x80034084
 // Constructor of a UI controller object (hash 0x8FA001CA): sets the layout constants (screen
 // positions/sizes as floats) and clears state.
-u8* fn_80034084(u8* p) {
+u8* DropCatch_Init(u8* p) {
     Challenge_Init(p, 7, 0x8FA001CA);
     *(void**)(p + 4) = lbl_80357E80;
     fn_801F9C2C(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));

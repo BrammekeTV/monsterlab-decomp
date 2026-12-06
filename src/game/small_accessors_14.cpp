@@ -106,7 +106,7 @@ extern "C" s32 fn_8003CAE0(u8* a3) {
 
 // 0x80034048
 // The pointer at +0x20 when the word at +0x8 is 1, else null.
-extern "C" u8* fn_80034048(u8* a3) {
+extern "C" u8* Gem_GetShatterElement(u8* a3) {
     u8* r = 0;
     if (*(s32*)(a3 + 0x8) == 1) {
         r = *(u8**)(a3 + 0x20);
