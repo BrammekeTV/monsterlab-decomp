@@ -57,7 +57,7 @@ extern f32   lbl_805FF0FC;                                       // 0x805FF0FC (
 
 // 0x8013E2DC
 // Frees the five entries of both entry tables (table pointers at +0xC50), then resets the tables.
-void fn_8013E2DC(void) {
+void Matchup_FreeMonsterEntries(void) {
     s32 i;
 
     if (lbl_805FB3C0 != NULL) {

@@ -6,7 +6,7 @@
 
 extern "C" {
 
-void  fn_8018D370(const char* fmt, ...);              // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);              // 0x8018D370 (debug log)
 
 f32   FloatAbs(f32 v);                                // 0x80058240
 void  Vec3Assign(Vec3* out, const Vec3* v);           // 0x80053354
@@ -107,7 +107,7 @@ void UIKeyFrame_Interpolate(u8* out, u8* k0, u8* k1, f32* buf, f32 pos) {
         break;
     }
     default:
-        fn_8018D370("UIKeyFrame : invalid iterp. type %d ...\n", mode);
+        UIDebugLog("UIKeyFrame : invalid iterp. type %d ...\n", mode);
         break;
     }
     *(f32*)(out + 0x0) = buf[0];

@@ -13,10 +13,10 @@ void*   ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 void*   ScreenSetFindWidget(void* set, u32 hash);               // 0x80198E34
 void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18 (tail-calls ScreenSet_FindScreen)
 void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
-void    fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
-void    fn_8018D4CC(void* p);                                   // 0x8018D4CC (free)
+void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
+void    UIFree(void* p);                                   // 0x8018D4CC (free)
 void*   UIHashTree_Find(void* table, u32 hash);                     // 0x8018E8D8 (table lookup by hash)
-s32 fn_8018E2F4(void* table, void* cb);                     // 0x8018E2F4 (walk table with callback)
+s32 UIHashTree_ForEach(void* table, void* cb);                     // 0x8018E2F4 (walk table with callback)
 const char* FormatHashString(u32 hash);                              // 0x801EB708 (hash -> name for logs)
 u32     StringHash(const char* s);                              // 0x801EB704
 void*   TextureLoad(const char* name);                          // 0x801D8E80
@@ -42,7 +42,7 @@ extern u8    lbl_80382380[];                    // 0x80382380 (vtable)
 void UIEvent_SendToTopScreen(u32 a0) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return;
     }
     s32 count = *(s32*)(set + 0x60);
@@ -66,7 +66,7 @@ void* fn_801953E4(u32 hash) {
     if (w != NULL) {
         return w;
     }
-    fn_8018D370(lbl_803818D0, FormatHashString(hash));
+    UIDebugLog(lbl_803818D0, FormatHashString(hash));
     return NULL;
 }
 
@@ -75,9 +75,9 @@ void* fn_801953E4(u32 hash) {
 extern "C" s32 fn_801954E4(void* p) {
     void* child = *(void**)((u8*)p + 0x10);
     if (child != NULL) {
-        fn_8018D4CC(child);
+        UIFree(child);
     }
-    fn_8018D4CC(p);
+    UIFree(p);
     return 0;
 }
 
@@ -86,7 +86,7 @@ extern "C" s32 fn_801954E4(void* p) {
 extern "C" void* UIFindElement(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return NULL;
     }
     void* el = ScreenSetFindElement(set, hash);
@@ -268,10 +268,10 @@ extern "C" void* UIScreenSet_FindSoundList(void* set, u32 hash) {
 }
 
 // 0x80199024
-// Runs fn_8018E2F4 over the table at obj+0x28 with the object setup callback UIScreen_FixupCallback.
-void* fn_80199024(void* obj) {
+// Runs UIHashTree_ForEach over the table at obj+0x28 with the object setup callback UIScreen_FixupCallback.
+void* UIScreen_FixupAllNodes(void* obj) {
     void* table = *(void**)((u8*)obj + 0x28);
-    fn_8018E2F4(table, reinterpret_cast<void*>(UIScreen_FixupCallback));
+    UIHashTree_ForEach(table, reinterpret_cast<void*>(UIScreen_FixupCallback));
     return NULL;
 }
 

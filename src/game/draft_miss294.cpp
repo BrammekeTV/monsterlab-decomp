@@ -1,5 +1,5 @@
 // Missing functions batch 294: world draw pass (fn_8000A6AC), boot-time world/settings setup
-// (fn_8000E488), brain-lab chunk throw target (fn_8007EF04).
+// (fn_8000E488), brain-lab chunk throw target (BrainToss_ThrowChunk).
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>

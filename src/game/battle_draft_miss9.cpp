@@ -40,8 +40,8 @@ void   fn_8016A788(u8* p);                                                // 0x8
 u8*    Spawn_801842C8(u8* a);                                                // 0x801842C8
 void   Spawn_80184590(u8* a, u8* b);                                         // 0x80184590
 void   fn_8018BEA4(u8* p, f32 t);                                         // 0x8018BEA4
-void   fn_8018D370(const char* fmt, ...);                                 // 0x8018D370 (debug log)
-u8*    fn_8018E808(u8* table, u32 hash);                                  // 0x8018E808
+void   UIDebugLog(const char* fmt, ...);                                 // 0x8018D370 (debug log)
+u8*    UIHashTree_FindNode(u8* table, u32 hash);                                  // 0x8018E808
 s32    UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                                  // 0x8019BD18
 u8*    Session_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 void   UIElement_UpdateTransform(void* obj);                                            // 0x8019C348

@@ -38,7 +38,7 @@ void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                    // 0x8012F8B8
 s32   AnimSetFindClip(void* set, s32 anim);                  // 0x801AC2FC
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);     // 0x80069350
 void  fn_8018BEA4(void* p, f32 t);                           // 0x8018BEA4
-void  fn_8018C3D0(void* p);                                  // 0x8018C3D0
+void  AnimPlayerRestart(void* p);                                  // 0x8018C3D0
 void  fn_801B5D94(u8* obj, u8* ev);                          // 0x801B5D94
 void  Prop_ApplyHighlight(u8* p);                                    // 0x8006C3FC
 void Prop_SetHighlightColours(u8* self, u32 mode);                                    // 0x8006C6C0
@@ -198,13 +198,13 @@ void Prop_RemoveAttachedProjectile(u8* obj) {
 
 // 0x8006BFF8
 // Event handler. When the event word's 7-bit field at bits 5..11 is 0x5F and obj+0xA0 is set,
-// calls fn_8018C3D0 on that pointer. Then calls fn_801B5D94(obj, ev).
+// calls AnimPlayerRestart on that pointer. Then calls fn_801B5D94(obj, ev).
 void Prop_HandleEvent(u8* obj, u8* ev) {
     u32 w = *(u32*)ev;
     u32 kind = (w >> 20) & 0x7f;
     if (kind == 0x5f) {
         u8* p = *(u8**)(obj + 0xa0);
-        if (p != 0) fn_8018C3D0(p);
+        if (p != 0) AnimPlayerRestart(p);
     }
     fn_801B5D94(obj, ev);
 }

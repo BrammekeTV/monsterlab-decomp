@@ -18,7 +18,7 @@ extern u8* lbl_805FB690;           // 0x805FB690 (UI pool B)
 
 extern u8* lbl_805FB694;           // 0x805FB694 (UI pool C)
 
-void  fn_8018D370(const char* fmt, ...);                              // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                              // 0x8018D370 (debug log)
 
 s32   fn_801AB748(u8* p, f32 v);                                      // 0x801AB748
 
@@ -106,7 +106,7 @@ s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
             case 2: fn_801AA85C(slot, arg1 + 0x80, 4); break;
             case 3: fn_801AA85C(slot, arg1 + 0x90, 3); break;
             case 4: fn_801AA85C(slot, arg1 + 0x9C, 3); break;
-            default: fn_8018D370("UIAnim : how did you get here ...\n"); break;
+            default: UIDebugLog("UIAnim : how did you get here ...\n"); break;
             }
         }
     }
@@ -142,7 +142,7 @@ void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
                 dst = arg1 + 0x9C;
                 break;
             default:
-                fn_8018D370("UIAnim : how did you get here ...\n");
+                UIDebugLog("UIAnim : how did you get here ...\n");
                 dst = NULL;
                 break;
             }
@@ -162,14 +162,14 @@ void* UIAnimPlayer_Alloc(void* anim) {
     u8* src = (u8*)anim;
     u8* dst = (u8*)fn_801EB94C(lbl_805FB68C);
     if (dst == NULL) {
-        fn_8018D370(lbl_803838A0);
+        UIDebugLog(lbl_803838A0);
         return NULL;
     }
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(src + 4 + i * 4) != 0) {
             u8* track = (u8*)fn_801EB94C(lbl_805FB690);
             if (track == NULL) {
-                fn_8018D370(lbl_803838D0);
+                UIDebugLog(lbl_803838D0);
                 UIAnimPlayer_Free(dst);
                 return NULL;
             }
@@ -181,7 +181,7 @@ void* UIAnimPlayer_Alloc(void* anim) {
     if (*(s32*)(src + 0x18) != 0) {
         u8* listener = (u8*)fn_801EB94C(lbl_805FB694);
         if (listener == NULL) {
-            fn_8018D370(lbl_803838D0);
+            UIDebugLog(lbl_803838D0);
             UIAnimPlayer_Free(dst);
             return NULL;
         }

@@ -35,8 +35,8 @@ void  LimbStartFall(u8* limb, s32 on);                                 // 0x8004
 u8*   fn_8006FBDC(void);                                             // 0x8006FBDC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
-void  fn_80082474(u8* chunk, s32 a, f32 dt);                         // 0x80082474
-void  fn_8008684C(f32* out, u8* obj);                                // 0x8008684C
+void  BrainChunk_UpdateFlight(u8* chunk, s32 a, f32 dt);                         // 0x80082474
+void  BrainHand_GetHoldPos(f32* out, u8* obj);                                // 0x8008684C
 void  BadgesBook_StepType(u8* badges, s32 type);                             // 0x8011CE04
 void  Session_80146180(Quat* out, const Vec3* axis, f32 angle);           // 0x80146180
 f32   Battle_8018BE30(u8* p, f32 t);                                     // 0x8018BE30

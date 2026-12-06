@@ -24,7 +24,7 @@ void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
 void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 
@@ -156,7 +156,7 @@ extern const char lbl_80382AF0[];   // 0x80382AF0 (animation not found message)
 typedef s32  (*WidgetPosFn)(void* el, s32 a, f32 x, f32 y);
 
 extern "C" {
-void   fn_8018D68C(f32* out, void* sets);                                                       // 0x8018D68C
+void   UIEngine_GetCursorPosImpl(f32* out, void* sets);                                                       // 0x8018D68C
 }
 
 typedef void (*ElemVecFn)(void* el, s32 code, const f32* v);
@@ -217,7 +217,7 @@ s32 UIElement_AllocAnimPlayer(u8* obj, void* desc, s8 prio, f32 speed);  // 0x80
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -232,7 +232,7 @@ static u8* FindElementA(u32 hash) {
 static u8* FindElementB(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -248,7 +248,7 @@ extern "C" {
 static u8* FindUIElement(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -267,7 +267,7 @@ static u8* UIFindScreenElement(u32 hash) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* el = NULL;
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
     } else {
         el = (u8*)ScreenSetFindElement(set, hash);
         if (el == NULL) {
@@ -281,7 +281,7 @@ static u8* UIFindScreenElement(u32 hash) {
 static u8* FindElement48(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -306,7 +306,7 @@ void UIElement_Reset(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* el;
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         el = NULL;
     } else {
         el = ScreenSetFindElement(set, a0);
@@ -325,7 +325,7 @@ void UIElement_SetVisibleFlag(u32 a0, u32 a1) {
     u8* el;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         el = NULL;
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
@@ -371,14 +371,14 @@ void UIElement_SetPos(u32 a0, f32* a1) {
     u8* el = NULL;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
         if (el == NULL) fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(a0));
     }
     if (el != NULL) {
         if (a1 == NULL) {
-            fn_8018D370(lbl_80381868 + 0x268);
+            UIDebugLog(lbl_80381868 + 0x268);
             return;
         }
         f32 x = a1[0], y = a1[1], z = a1[2];
@@ -420,7 +420,7 @@ void UIElement_RestoreZ(u32 a0) {
 void UIElement_SetX(u32 a0, f32 a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return;
     }
     void* el = ScreenSetFindElement(set, a0);
@@ -465,14 +465,14 @@ void UIElement_SetSize(u32 a0, f32* a1) {
     u8* el = NULL;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
         if (el == NULL) fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(a0));
     }
     if (el != NULL) {
         if (a1 == NULL) {
-            fn_8018D370(lbl_80381868 + 0x290);
+            UIDebugLog(lbl_80381868 + 0x290);
             return;
         }
         f32 x = a1[0], y = a1[1], z = a1[2];
@@ -507,7 +507,7 @@ void UIElement_SetColor(u32 a0, BOOL a1) {
     u8* el;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         el = NULL;
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
@@ -518,7 +518,7 @@ void UIElement_SetColor(u32 a0, BOOL a1) {
     }
     if (el != NULL) {
         if (col == NULL) {
-            fn_8018D370(lbl_80381868 + 0x2BC);
+            UIDebugLog(lbl_80381868 + 0x2BC);
             return;
         }
         f32 r = col[0], g = col[1], b = col[2], a = col[3];
@@ -536,7 +536,7 @@ void UIElement_SetColor_Floats(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
     u8* el;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         el = NULL;
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
@@ -577,7 +577,7 @@ void UIElement_SetRot(u32 a0, void* a1) {
     u8* el = FindUIElement(a0);
     if (el != NULL) {
         if (a1 == NULL) {
-            fn_8018D370(lbl_80381868 + 0x2e8);
+            UIDebugLog(lbl_80381868 + 0x2e8);
             return;
         }
         f32 x = *(f32*)((u8*)a1 + 0x0);
@@ -646,7 +646,7 @@ void UIElement_PlayUIAnimAtRate(u32 a0, u32 a1, f32 a2) {
         UIWidgetPlayAnimLoop(el, a1, 0xA);
         void* h = *(void**)(el + 0x10);
         if (h == NULL) {
-            fn_8018D370(lbl_80381868 + 0x310);
+            UIDebugLog(lbl_80381868 + 0x310);
             return;
         }
         UIAnimPlayer_SetRate((u8*)h, a2);
@@ -740,12 +740,12 @@ s32 UIElement_CompareDepth(u8** arg0, u8** arg1) {
 
 // 0x80199828
 // Screen-set candidate callback: keeps in *best the element (self or the earlier pick) that is
-// nearest/topmost for the point from fn_8018D68C, subject to flag checks on self and its +0x128 chain.
+// nearest/topmost for the point from UIEngine_GetCursorPosImpl, subject to flag checks on self and its +0x128 chain.
 // Returns 0.
 s32 UIElement_PickCallback(u8* self, u8** best) {
-    f32 pt[3];   // fn_8018D68C writes x, y, z (12 bytes)
+    f32 pt[3];   // UIEngine_GetCursorPosImpl writes x, y, z (12 bytes)
     u8* cur = *best;
-    fn_8018D68C(pt, gScreenSets);
+    UIEngine_GetCursorPosImpl(pt, gScreenSets);
     if (cur == NULL || *(f32*)(cur + 0x70) > *(f32*)(self + 0x70)) {
         if (*(s32*)(self + 0xbc) != 0 || UIElement_IsPickable(self) != 0) {
             u32 fl = *(u32*)(self + 0x64);
@@ -963,7 +963,7 @@ void UIElement_PlayUIAnimFromSamePositionImpl(u8* arg0, u32 arg1, s32 arg2) {
     }
     desc = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), arg1);
     if (desc == NULL) {
-        fn_8018D370(lbl_80382AB4, arg1);
+        UIDebugLog(lbl_80382AB4, arg1);
     }
     UIElement_AllocAnimPlayer(arg0, desc, (s8)arg2, var);
 }
@@ -980,7 +980,7 @@ void UIElement_PlayUIAnimFromReversePositionImpl(u8* arg0, u32 arg1, s32 arg2) {
     }
     desc = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), arg1);
     if (desc == NULL) {
-        fn_8018D370(lbl_80382AB4, arg1);
+        UIDebugLog(lbl_80382AB4, arg1);
     }
     UIElement_AllocAnimPlayer(arg0, desc, (s8)arg2, var);
 }
@@ -999,7 +999,7 @@ s32 UIElement_AllocAnimPlayer(u8* obj, void* desc, s8 prio, f32 speed) {
     }
     u8* h = (u8*)UIAnimPlayer_Alloc(desc);
     if (h == NULL) {
-        fn_8018D370(lbl_80382AF0);
+        UIDebugLog(lbl_80382AF0);
         return -2;
     }
     UIAnimPlayer_Start(h, obj);
@@ -1027,7 +1027,7 @@ s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2) {
     }
     u8* player = (u8*)UIAnimPlayer_Alloc(arg1);
     if (player == NULL) {
-        fn_8018D370("UIElement : anim player failed alloc ...\n");
+        UIDebugLog("UIElement : anim player failed alloc ...\n");
         return -2;
     }
     UIAnimPlayer_Start(player, arg0);
@@ -1057,7 +1057,7 @@ s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1) {
             u32 hash = *(u32*)(n + 8);
             void* anim = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), hash);
             if (anim == NULL) {
-                fn_8018D370("UIElement : unable to find anim hash 0x%x descriptor ... \n", hash);
+                UIDebugLog("UIElement : unable to find anim hash 0x%x descriptor ... \n", hash);
             }
             UIElement_AttachAnimPlayer(arg0, (u8*)anim, 10);
             break;
@@ -1089,20 +1089,20 @@ void UIElement_CreateBaseRefused(u8* arg0, u8* arg1) {
         if (cur != NULL) {
             if (prev != NULL) {
                 if (*(u8**)(prev + 0x124) != cur) {
-                    fn_8018D370(lbl_80382B1C);
+                    UIDebugLog(lbl_80382B1C);
                 }
                 *(u8**)(prev + 0x124) = *(u8**)(cur + 0x124);
             } else {
                 if (cur != head) {
-                    fn_8018D370(lbl_80382B2C);
+                    UIDebugLog(lbl_80382B2C);
                 }
                 *(u8**)(arg0 + 0x120) = *(u8**)(head + 0x124);
             }
         } else {
-            fn_8018D370(lbl_80382B40);
+            UIDebugLog(lbl_80382B40);
         }
     } else {
-        fn_8018D370(lbl_80382B90);
+        UIDebugLog(lbl_80382B90);
     }
     *(u8**)(arg1 + 0x124) = NULL;
     *(u8**)(arg1 + 0x128) = NULL;
@@ -1291,8 +1291,8 @@ s32 UIElement_IsPickable(u8* self) {
 // Gets the current screen-set size and forwards it to slot 0x38 of the element's secondary
 // vtable (+0x138), returning its result.
 s32 UIElement_HitTestCursor(void* el) {
-    f32 pos[3];   // fn_8018D68C writes x, y, z
-    fn_8018D68C(pos, gScreenSets);
+    f32 pos[3];   // UIEngine_GetCursorPosImpl writes x, y, z
+    UIEngine_GetCursorPosImpl(pos, gScreenSets);
     return (*(WidgetPosFn*)(*(u8**)((u8*)el + 0x138) + 0x38))(el, 0, pos[0], pos[1]);
 }
 }

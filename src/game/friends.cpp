@@ -15,7 +15,7 @@ void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 
 void  FriendListHideFloaty(s32 a);
 
-void  fn_8013AFF0(void);                                          // 0x8013AFF0
+void  FriendList_RefreshSlots(void);                                          // 0x8013AFF0
 
 s32   fn_802E64A0(u8* p, s32 n);                                  // 0x802E64A0
 
@@ -427,6 +427,6 @@ void FriendListSort(BOOL a0) {
     lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 1]] |= 1;
     lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 2]] |= 1;
     lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 3]] |= 1;
-    fn_8013AFF0();
+    FriendList_RefreshSlots();
 }
 }

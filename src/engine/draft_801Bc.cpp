@@ -15,7 +15,7 @@ extern u8 lbl_80383B98[];      // 0x80383B98 (rumble table base)
 extern u8 lbl_80383BAC[];      // 0x80383BAC (rumble channel vtable)
 extern u8 lbl_804133D8[];      // 0x804133D8 (rumble channel slots, 4 entries)
 
-void fn_801B29B0(void);
+void RumbleUpdate(void);
 }
 
 typedef void (*VFn0)(u8*);
@@ -66,14 +66,14 @@ void* PhysicsBodyGet(void* handle) {
 
 // 0x801B18E4
 // Same as PhysicsBodyGet for the entry with id 0xF62113D5 ("Base").
-void* fn_801B18E4(u8* list) {
+void* PhysicsBodyGetBase(u8* list) {
     return FirstShapeIfFree(ListFindById(list, 0xF62113D5u));
 }
 
 // 0x801B1DD4
 // Tests body idA (in listA) against body idB (in listB) shape by shape through the shape vtable
 // (slot 0x1C). On a hit fills the contact records outA/outB (when the body has flag 2) and returns 1.
-s32 fn_801B1DD4(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit) {
+s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit) {
     s32 res = 0;
     u8* a = ListFindById(listA, idA);
     if (a == NULL || *(u8*)(a + 0x1C) == 0) return 0;
@@ -153,8 +153,8 @@ void fn_801B25C4(u8* req, f32 duration) {
 
 // 0x801B27F4
 // Creates the four rumble channel objects (0x50 bytes each, with an alarm at +0x18) and registers
-// fn_801B29B0 as per-frame callback.
-void fn_801B27F4(void) {
+// RumbleUpdate as per-frame callback.
+void RumbleInit(void) {
     for (s32 i = 0; i < 4; i++) {
         u8* p = (u8*)fn_801D40E0(0x50);
         if (p != NULL) {
@@ -170,13 +170,13 @@ void fn_801B27F4(void) {
         }
         *(u8**)(lbl_804133D8 + i * 4) = p;
     }
-    fn_80142878((u8*)(uintptr_t)&fn_801B29B0);
+    fn_80142878((u8*)(uintptr_t)&RumbleUpdate);
 }
 
 // 0x801B28C4
 // Unregisters the per-frame callback and stops/deletes the four rumble channel objects.
-void fn_801B28C4(void) {
-    fn_80142898((u8*)(uintptr_t)&fn_801B29B0);
+void RumbleShutdown(void) {
+    fn_80142898((u8*)(uintptr_t)&RumbleUpdate);
     for (s32 i = 0; i < 4; i++) {
         u8* ch = *(u8**)(lbl_804133D8 + i * 4);
         if (ch == NULL) continue;
@@ -197,7 +197,7 @@ void fn_801B28C4(void) {
 // 0x801B29B0
 // Per-frame rumble update: ticks the remaining time down by the frame delta (gWorldState+0xC)
 // and stops the channel when it runs out.
-void fn_801B29B0(void) {
+void RumbleUpdate(void) {
     for (s32 i = 0; i < 4; i++) {
         u8* ch = *(u8**)(lbl_804133D8 + i * 4);
         if (ch == NULL || *(u8*)(ch + 0x11) != 0) continue;

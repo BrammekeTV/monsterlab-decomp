@@ -9,7 +9,7 @@ f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> fl
 u64    fn_801425DC(u8* timer);                          // 0x801425DC (64-bit timer read)
 void   fn_8018D2B8(const char* fmt, ...);               // 0x8018D2B8 (debug log)
 u8*    fn_801B3308(void);                               // 0x801B3308
-void   fn_801B3310(u8* p, u8* q);                       // 0x801B3310
+void   PtrListAddUnique(u8* p, u8* q);                       // 0x801B3310
 void   fn_801B3378(u8* p, u8* key);                     // 0x801B3378
 void   fn_801C83AC(u8* mgr, u8* item);                  // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
@@ -94,7 +94,7 @@ void UIEngine_ShowCursor(u8* p, s32 show) {
                 *(f32*)(obj + 0xB0) = lbl_805FF87C;
                 *(f32*)(obj + 0xB4) = lbl_805FF89C;
             }
-            fn_801B3310(fn_801B3308(), *(u8**)(p + 0x78));
+            PtrListAddUnique(fn_801B3308(), *(u8**)(p + 0x78));
         }
     } else {
         ((void (*)(u8*, s32)) * (void**)(vt + 0x30))(cursor, 2);

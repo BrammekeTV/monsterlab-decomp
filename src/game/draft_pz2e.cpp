@@ -25,7 +25,7 @@ void   fn_8015DE90(RendVideo* v, u8* a, s32 b);                     // 0x8015DE9
 void   fn_8015DF1C(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF1C
 void   fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
-void   fn_8018D4CC(void* p);                                        // 0x8018D4CC (free)
+void   UIFree(void* p);                                        // 0x8018D4CC (free)
 u8*    fn_80196E98(void* obj, const char* name, void* tag);         // 0x80196E98
 void   fn_801BB57C(u8* a, u8* b);                                   // 0x801BB57C
 void   fn_801BDB6C(u8* node, f32 dt);                               // 0x801BDB6C
@@ -206,7 +206,7 @@ u8* fn_80196D0C(u8* arg0, const char* name, s32 kind) {
         }
     }
     if (obj != NULL && (*(VirtS32Fn*)(*(u8**)obj + 0x18))(obj) == 0) {
-        fn_8018D4CC(obj);
+        UIFree(obj);
         return NULL;
     }
     StringHash(name);

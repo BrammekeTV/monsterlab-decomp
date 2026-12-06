@@ -7,7 +7,7 @@ struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
 extern "C++" u32* gZoneBase;          // 0x803C7434 (world_alloc.cpp)
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
-extern "C++" void* fn_80199024(void* obj);   // 0x80199024 (small_8019.cpp)
+extern "C++" void* UIScreen_FixupAllNodes(void* obj);   // 0x80199024 (small_8019.cpp)
 
 extern "C" {
 u8*   GetGlobalSettings(void);                                                              // 0x801D2BF8
@@ -278,7 +278,7 @@ void fn_80135BC0(u8* world, s32 index) {
         *(void**)(slot + 0x2C) = ((void**)*(u8**)(world + 0xC8))[index];
         void* extra = *(void**)(*(u8**)(slot + 0x28) + 0x100);
         if (extra != NULL) {
-            fn_80199024(extra);
+            UIScreen_FixupAllNodes(extra);
         }
         ScopedLockDtor(&lock, -1);
     }

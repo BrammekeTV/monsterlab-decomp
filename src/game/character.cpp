@@ -68,7 +68,7 @@ typedef u8* (*VFnP)(u8*);
 typedef void (*VFnPP)(u8*, u8*);
 
 extern "C" {
-s32 fn_801B19C4(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e);  // 0x801B19C4
+s32 PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e);  // 0x801B19C4
 }
 
 extern "C++" f32 ComputeLobSpeed(const Vec3* from, const Vec3* to, f32 angle, f32 gravity);   // 0x80019FB0 (projectile_math.cpp)
@@ -374,7 +374,7 @@ void   RayQuerySetStart(u8* q, const Vec3* p);                   // 0x80055D64
 
 void   RayQuerySetDir(u8* q, const Vec3* d);                     // 0x80055D80
 
-s32    fn_80139140(void* world, f32* p0, f32* p1, u8* hit, s32 a, s32 b);           // 0x80139140
+s32    WorldSweepGroundRay(void* world, f32* p0, f32* p1, u8* hit, s32 a, s32 b);           // 0x80139140
 
 void*  fn_801ACCA0(u8* q, s32 arg1);                             // 0x801ACCA0
 }
@@ -2080,7 +2080,7 @@ void CharacterAttackCollide(u8* a, u8* b, s32 flip) {
     u8 hitB[0x70];
     HitInit(hitA);
     HitInit(hitB);
-    if (fn_801B19C4(*(u8**)(a + 0x8C), 0xB738EABDu, *(u8**)(b + 0x8C), 0xF62113D5u, hitA, hitB, 0, 0, 0 /* leftover stack arg */) == 0) return;
+    if (PhysicsBodyListsCollide(*(u8**)(a + 0x8C), 0xB738EABDu, *(u8**)(b + 0x8C), 0xF62113D5u, hitA, hitB, 0, 0, 0 /* leftover stack arg */) == 0) return;
 
     if (flip != 0) {
         u8* obj = *(u8**)(hitB + 0x68);
@@ -2995,7 +2995,7 @@ void CharacterBase_TrackGround(u8* arg0) {
             from.x = *(f32*)(arg0 + 0x74C);
             from.y = *(f32*)(arg0 + 0x750);
             from.z = *(f32*)(arg0 + 0x754);
-            fn_80139140(gWorldState, (f32*)&from, (f32*)&dir, hitWorld, 0, 0);
+            WorldSweepGroundRay(gWorldState, (f32*)&from, (f32*)&dir, hitWorld, 0, 0);
             *(f32*)(arg0 + 0x7D8) = *(f32*)(hitWorld + 0x18);
         } else {
             u8* col = *(u8**)(arg0 + 0x7B4);
@@ -3097,7 +3097,7 @@ void CharacterBase_PhysicsStep(u8* arg0) {
         hitBuf[i] = 0;
     }
     hitBuf[(0xE8 - 0x94) / 4] = 7;
-    fn_80139140(gWorldState, from, dir, hit, 0, 0);
+    WorldSweepGroundRay(gWorldState, from, dir, hit, 0, 0);
     *(f32*)(arg0 + 0x7D4) = *(f32*)(hit + 0x18);
     if (!(*(u32*)(arg0 + 0x838) & 0x400000)) {
         f32 vz = *(f32*)(arg0 + 0x858) + *(f32*)(arg0 + 0x84C);

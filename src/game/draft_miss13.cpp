@@ -14,8 +14,8 @@ void  CombatHud_SetLimbWidgetsFlag(s32 on);                                  // 
 void  fn_8004947C(void);                                    // 0x8004947C
 void  fn_80049494(void);                                    // 0x80049494
 
-u8*   fn_80080C5C(u8* self);                                // 0x80080C5C
-s32   fn_80083930(u8* self, u8* pos);                       // 0x80083930
+u8*   BrainToss_FindNearestMeatChunk(u8* self);                                // 0x80080C5C
+s32   BrainTarget_ClassifyRing(u8* self, u8* pos);                       // 0x80083930
 void  fn_80139FD0(s32 on);                                  // 0x80139FD0
 void  fn_8013C444(s32 on);                                  // 0x8013C444
 void  fn_8013E264(s32 on);                                  // 0x8013E264
@@ -96,18 +96,18 @@ u32 /*0x06*/ BrainTargetDestinationReached(u32 /*0x57*/ a0) {
 
 // 0x80084650
 // Head follows the meat: copies the tracked chunk position to +0x274 and sets the flag byte at +0x28C
-// when fn_80083930 gives the same result for that position and for the head's own position.
+// when BrainTarget_ClassifyRing gives the same result for that position and for the head's own position.
 void BrainHeadFollowMeat(u32 /*0x58*/ a0) {
     u8* self = (u8*)(uintptr_t)a0;
     u8* tracked = *(u8**)(self + 0x264);
-    u8* chunk = tracked ? fn_80080C5C(tracked) : NULL;
+    u8* chunk = tracked ? BrainToss_FindNearestMeatChunk(tracked) : NULL;
     u8* src = *(u8**)(chunk + 0x4);
     u8* myPos = *(u8**)(self + 0x4);
     *(f32*)(self + 0x274) = *(f32*)(src + 0x0);
     *(f32*)(self + 0x278) = *(f32*)(src + 0x4);
     *(f32*)(self + 0x27C) = *(f32*)(src + 0x8);
-    s32 a = fn_80083930(self, self + 0x274);
-    s32 b = fn_80083930(self, myPos);
+    s32 a = BrainTarget_ClassifyRing(self, self + 0x274);
+    s32 b = BrainTarget_ClassifyRing(self, myPos);
     *(u8*)(self + 0x28C) = (a == b);
 }
 

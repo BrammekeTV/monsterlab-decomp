@@ -42,10 +42,10 @@ void  fn_8016FB20(void* cam);                                    // 0x8016FB20
 void  fn_80170044(void* cam);                                    // 0x80170044
 void  fn_8018A78C(void* p);                                      // 0x8018A78C
 void  fn_8018A948(u8* obj, f32 t);                               // 0x8018A948
-void  fn_8018C3D0(void* p);                                      // 0x8018C3D0
+void  AnimPlayerRestart(void* p);                                      // 0x8018C3D0
 void  GameLogDebug(const char* fmt, ...);                         // 0x8018D1FC (debug log)
 void  fn_8018D2B8(const char* fmt, ...);                         // 0x8018D2B8 (debug log)
-void  fn_8018D370(const char* fmt, ...);                         // 0x8018D370 (debug log)
+void  UIDebugLog(const char* fmt, ...);                         // 0x8018D370 (debug log)
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
 s32 fn_801987BC(u8* arg0, u8* arg1);                      // 0x801987BC
 s32   fn_80198A8C(void* set, void* widget);                      // 0x80198A8C
@@ -111,7 +111,7 @@ extern "C" {
 // 0x80069350
 // Starts anim `anim` (clamped to >= 0) of the prop's anim def table. a2 != 0 sets prop flag 0x80
 // and clears bit 2 of the sub-object flags, otherwise the reverse; a3 != 0 also clears bit 4 of the
-// animation object's +0xF0 and calls fn_8018C3D0. Logs (into a stack buffer) when the table or
+// animation object's +0xF0 and calls AnimPlayerRestart. Logs (into a stack buffer) when the table or
 // the anim is missing.
 void PropPlayAnim(u8* prop, s32 anim, s32 a2, s32 a3) {
     char buf[0x58];
@@ -142,7 +142,7 @@ void PropPlayAnim(u8* prop, s32 anim, s32 a2, s32 a3) {
     if (a3 != 0) {
         u8* a = *(u8**)(prop + 0xA0);
         *(u32*)(a + 0xF0) &= ~0x10u;
-        fn_8018C3D0(*(void**)(prop + 0xA0));
+        AnimPlayerRestart(*(void**)(prop + 0xA0));
     }
     fn_8018A948(*(u8**)(prop + 0xA0), 0.0f);   // lbl_805FD4E8
 }
@@ -171,7 +171,7 @@ Vec3 QuatGetAxisY(const Quat* q) {
 // 0x8018D370
 // Debug log (printf style): formats into the shared message buffer lbl_80412F90, then logs it
 // with GameLog(4, 1, "%s", buf). The original builds its va_list from the register save area.
-void fn_8018D370(const char* fmt, ...) {
+void UIDebugLog(const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     vsprintf((char*)lbl_80412F90, fmt, ap);
@@ -372,7 +372,7 @@ void UIScreen_Push(u32 a0) {
     } else {
         w = ScreenSetFindWidget(set2, a0);
         if (w == NULL) {
-            fn_8018D370(lbl_80381868 + 0x68, FormatHashString(a0));
+            UIDebugLog(lbl_80381868 + 0x68, FormatHashString(a0));
             w = NULL;
         }
     }

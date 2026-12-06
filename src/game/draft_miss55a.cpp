@@ -57,7 +57,7 @@ s32 RegisterBugCatchingScriptFuncs(void) {
 // Writes the three-float aim vector from the two aim axes (player slot 0x38 of the level
 // info block), each clamped to +-0.7 and scaled. arg1/arg2 are not read by the body (kept to
 // match the declaration in draft_miss54.cpp).
-void fn_8007B9E4(f32* arg0, u8* arg1, u8* arg2) {
+void WeldingGun_GetAimOffset(f32* arg0, u8* arg1, u8* arg2) {
     f32 x = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1093);
     f32 y = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1094);
     x *= PortPointer3DScale();   // PC port: the pointer's x as on the 3D picture (widescreen narrows only the 2D layer)
@@ -81,7 +81,7 @@ void fn_8007B9E4(f32* arg0, u8* arg1, u8* arg2) {
 // 0x8007C50C
 // Clears bits 0xDD of every byte of the cell table at +0x24 (table base from fn_8015A210),
 // then flags the table dirty through fn_8015A2E8.
-void fn_8007C50C(u8* arg0) {
+void WeldingPlate_ClearMask(u8* arg0) {
     s32 stride;
     u8* base = fn_8015A210(*(u8**)(arg0 + 0x24) + 4, 0, &stride, 0);
     for (s32 row = 0; row < (s32)*(u16*)(*(u8**)(arg0 + 0x24) + 6); ++row) {

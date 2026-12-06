@@ -48,12 +48,12 @@ u8* fn_800E5684(u8* p);                                          // 0x800E5684
 void* fn_800E60BC(void);                                         // 0x800E60BC
 void fn_8012649C(void);                                          // 0x8012649C
 void fn_80126808(void);                                          // 0x80126808
-void fn_8013F160(void);                                          // 0x8013F160
+void Matchup_UpdateTimers(void);                                          // 0x8013F160
 void fn_80140D3C(void);                                          // 0x80140D3C
 s32 fn_801481FC(s32 chan);                                       // 0x801481FC
 void fn_8014DE68(void);                                          // 0x8014DE68
 s32 fn_8015BA30(void* p);                                        // 0x8015BA30
-s32 fn_8018CA38(u8* sets, f32 dt);                            // 0x8018CA38
+s32 UIEngine_Update(u8* sets, f32 dt);                            // 0x8018CA38
 void UIEngine_ShowCursor(void* sets, s32 a);                             // 0x8018DBB8
 s32 fn_80198A8C(void* set, void* widget);                       // 0x80198A8C
 BOOL ScreenSet_HasScreen(void* set, void* w);                            // 0x80198C34
@@ -344,7 +344,7 @@ void fn_8000F298(void) {
     }
     fn_801E4918(lbl_8048A8B4, 0, gFrameTime);
     fn_801E5C3C(gIdPool, 0, gFrameTime);
-    fn_8013F160();
+    Matchup_UpdateTimers();
     fn_80140D3C();
     u8* world = *(u8**)(gGame + 0xD614);
     u8* arg = 0;
@@ -387,7 +387,7 @@ void fn_8000F298(void) {
     }
     fn_8000D3AC();
     if (fn_801F525C() == 0) fn_801F357C();
-    fn_8018CA38((u8*)gScreenSets, gFrameTime);
+    UIEngine_Update((u8*)gScreenSets, gFrameTime);
     UiUpdate(gFrameTime);
     fn_801F3BB8();
     fn_801F401C();

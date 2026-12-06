@@ -15,7 +15,7 @@ void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
 u8* fn_801B3308(void);                                            // 0x801B3308
 
-void fn_801B3310(u8* p, u8* q);                                   // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
 u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
 
@@ -324,12 +324,12 @@ u8* TomatoSlap_Construct(u8* p) {
     *(f32*)(p + 0x9C4) = 0.0f;
     lbl_805FAFA0 = 0x68BAEC35;
     lbl_805FAFA4 = 0x2E7C2F6E;
-    fn_801B3310(fn_801B3308(), p + 0x868);
+    PtrListAddUnique(fn_801B3308(), p + 0x868);
     *(s32*)(p + 0x47C) = 1;
     *(f32*)(p + 0x480) = 0.0f;
     *(f32*)(p + 0x484) = -1.0f;
     *(f32*)(p + 0x488) = 0.0f;
-    fn_801B3310(fn_801B3308(), p + 0x3E4);
+    PtrListAddUnique(fn_801B3308(), p + 0x3E4);
     *(s32*)(p + 0x344) = -1;
     *(s32*)(p + 0x340) = -1;
     *(s32*)(p + 0x33C) = -1;
@@ -495,7 +495,7 @@ void TomatoSlap_SetupScreen(u8* arg0) {
         *(void**)(slot + 0x27C) = ScreenSetFindElement(set, StringHash(buf));
     }
 
-    fn_801B3310(fn_801B3308(), arg0 + 0x3E4);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x3E4);
     u8* hand = (u8*)ScreenSetFindElement(set, StringHash("MonsterHand"));
     *(u8**)(arg0 + 0x924) = hand;
     *(void**)(arg0 + 0x3C8) = (void*)fn_801A1208(hand);

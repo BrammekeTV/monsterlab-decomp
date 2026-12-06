@@ -8,7 +8,7 @@ extern "C" {
 void*       ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
 void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
-void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
+void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
@@ -21,7 +21,7 @@ extern const char lbl_80381868[];          // 0x80381868 (string block)
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);

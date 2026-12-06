@@ -20,7 +20,7 @@ void   fn_8003F1B8(s32 a);                                   // 0x8003F1B8
 s32    ZoneLightAppend(u8* zone, s32 a);                         // 0x80133A84
 s32    fn_80133D74(u8* world, u8* ent);                      // 0x80133D74
 void   fn_801384B0(u8* world, s32 slot, s32 a);              // 0x801384B0
-s32    fn_80138964(u8* world, s32 slot);                     // 0x80138964
+s32    ZoneSlot_GetZone(u8* world, s32 slot);                     // 0x80138964
 s32    fn_8016EC2C(u8* view, u8* a, u8* b, u8* c);           // 0x8016EC2C
 void   fn_8016FB20(void* view);                              // 0x8016FB20
 void   fn_80170044(void* view);                              // 0x80170044
@@ -78,7 +78,7 @@ extern "C" {
 // 0x80131C2C
 void WorldResetLateSlots(u8* arg0) {
     for (s32 slot = 0; slot < SettingsTotal(); slot++) {
-        s32 v = fn_80138964(arg0, slot);
+        s32 v = ZoneSlot_GetZone(arg0, slot);
         BOOL inRange = 0;
         BOOL found = 0;
 

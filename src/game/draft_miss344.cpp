@@ -389,7 +389,7 @@ void fn_80137684(u8* world, s32 slot) {
 // 0x80138964
 // Returns the zone assigned to a slot (word at +8 of the 0x30-byte slot record), or -2 when the
 // slot index is out of range.
-s32 fn_80138964(u8* world, s32 slot) {
+s32 ZoneSlot_GetZone(u8* world, s32 slot) {
     if (SlotInRange(slot)) {
         return *(s32*)(*(u8**)(world + 0xB0) + slot * 0x30 + 0x8);
     }

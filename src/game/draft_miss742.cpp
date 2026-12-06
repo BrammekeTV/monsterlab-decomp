@@ -38,26 +38,26 @@ u32   fn_80070D88(void* owner, u32 id);                          // 0x80070D88
 void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
 void  fn_800712B4(void);                                         // 0x800712B4
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
-f32   fn_8007DD7C(Vec3* v);                                      // 0x8007DD7C
+f32   Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 u8*   fn_8007DD0C(u8* table, s32 idx);                           // 0x8007DD0C
 s32   fn_8007DD38(u8* table, u32 key);                           // 0x8007DD38
 u8*   fn_8007E0B8(u8* base, s32 idx);                            // 0x8007E0B8
 
-u8*   fn_8007F900(u8* mgr, s32 type);                            // 0x8007F900
+u8*   BrainToss_ActivateFreeChunk(u8* mgr, s32 type);                            // 0x8007F900
 void  fn_8007FD98(u8* mtx, u8* node);                            // 0x8007FD98
 void  fn_8007FDCC(u8* out, u8* mtx);                             // 0x8007FDCC
 
-void  fn_80081404(u8* obj, f32 dt);                              // 0x80081404
-u8*   fn_80081A34(void);                                         // 0x80081A34
-void  fn_80082120(u8* obj, f32* v);                              // 0x80082120
+void  BrainToss_UpdateGasSpouts(u8* obj, f32 dt);                              // 0x80081404
+u8*   BrainTossFindTurntableLocator(void);                                         // 0x80081A34
+void  BrainChunk_SetupTossTo(u8* obj, f32* v);                              // 0x80082120
 void  fn_8008236C(u8* p, f32 dt);                                // 0x8008236C
-s32   fn_80083930(u8* self, f32* pos);                           // 0x80083930
-void  fn_80084D3C(f32* out, u8* ctx);                            // 0x80084D3C
+s32   BrainTarget_ClassifyRing(u8* self, f32* pos);                           // 0x80083930
+void  BrainTargetGetMouthPos(f32* out, u8* ctx);                            // 0x80084D3C
 void* fn_801B50FC(u8* p);                                        // 0x801B50FC (object transform matrix)
 void  fn_801B6F34(u8* p);                                        // 0x801B6F34
 
-void  fn_80081674(u8* arg0, f32 dt);                             // 0x80081674
-void  fn_8007EB58(u8* arg0, f32 dt);                             // 0x8007EB58
+void  BrainToss_UpdateChunkSpawner(u8* arg0, f32 dt);                             // 0x80081674
+void  BrainToss_UpdateTurntable(u8* arg0, f32 dt);                             // 0x8007EB58
 
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 extern u8   gWorldState[];        // 0x803E6D00 (first word: world block pointer)
@@ -123,7 +123,7 @@ static void PlaceProp(u8* o, f32 x, f32 y, f32 z) {
 // 0x8007E57C
 // Per-frame update: counts the timer down, advances the meter, signals win/lose, ticks the
 // sub-objects and the slot spawner, then the aim minigame.
-void fn_8007E57C(u8* arg0, f32 dt) {
+void BrainToss_UpdateGame(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x324) = *(f32*)(arg0 + 0x324) - dt;
     f32 rate = dt * lbl_80346590[RaySceneTest(arg0)];
     f32 meter = *(f32*)(arg0 + 0x32C) + rate;
@@ -161,11 +161,11 @@ void fn_8007E57C(u8* arg0, f32 dt) {
             *(void**)(arg0 + 0x2A8) = NULL;
         }
     }
-    fn_80081404(arg0, dt);
-    fn_80081674(arg0, dt);
+    BrainToss_UpdateGasSpouts(arg0, dt);
+    BrainToss_UpdateChunkSpawner(arg0, dt);
     f32 t = *(f32*)(arg0 + 0x324);
     ExperimentHudSetCountdown(arg0, (s32)t, t <= 10.0f);
-    fn_8007EB58(arg0, dt);
+    BrainToss_UpdateTurntable(arg0, dt);
     fn_801B6F34(*(u8**)(arg0 + 0x29C));
     u8* slot = arg0;
     for (s32 i = 0; i < *(s32*)(arg0 + 0x298); i++) {
@@ -192,7 +192,7 @@ void fn_8007E57C(u8* arg0, f32 dt) {
 // Reads the stick (squared, keeping sign), eases the value at +0xB8 toward it by at most 1 per
 // call, plays/stops the turning sounds, turns the angle at +0xA8 within its limits and hands the
 // selected slot index over to the experiment object (+0x1F4). The second argument is unused.
-void fn_8007EB58(u8* arg0, f32 /*unused dt*/) {
+void BrainToss_UpdateTurntable(u8* arg0, f32 /*unused dt*/) {
     f32 sy = 0.0f;
     f32 sx = 0.0f;
     StickRead(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0xE, &sx, &sy);
@@ -263,7 +263,7 @@ void fn_8007EB58(u8* arg0, f32 /*unused dt*/) {
             s32 idx;
             if (*(u8*)(arg0 + 0xC0) != 0) {
                 u8* sub = *(u8**)(arg0 + 0x29C);
-                idx = fn_80083930(sub, *(f32**)(sub + 0x4));
+                idx = BrainTarget_ClassifyRing(sub, *(f32**)(sub + 0x4));
             } else {
                 idx = *(s32*)(arg0 + 0x170);
             }
@@ -285,7 +285,7 @@ void fn_8007EB58(u8* arg0, f32 /*unused dt*/) {
 // Finds the target-zone record (key 0x38425456) in the loaded zones, then builds the aim frame:
 // axes at +0x90/+0x9C, angle limits at +0xAC/+0xB0, range at +0xB4, and the two locator
 // matrices at +0x2BC/+0x2EC, then runs the aim minigame update.
-void fn_8007FA1C(u8* arg0) {
+void BrainToss_SetupCamera(u8* arg0) {
     f32 mA[12];
     f32 mB[12];
     f32 mC[12];
@@ -311,7 +311,7 @@ void fn_8007FA1C(u8* arg0) {
         }
         i++;
     }
-    u8* ref = fn_80081A34();
+    u8* ref = BrainTossFindTurntableLocator();
     u8* world = *(u8**)gWorldState;
     u8* lo = fn_8007DD0C(world, fn_8007DD38(world, 0x064FA84Bu));
     world = *(u8**)gWorldState;
@@ -336,7 +336,7 @@ void fn_8007FA1C(u8* arg0) {
     Vec3Copy(&sp74, &sp38);
     Vec3Negate(&sp2C, (Vec3*)(arg0 + 0x9C));
     *(f32*)(arg0 + 0xB0) = kHalfPi * Vec3AngleBetween(&sp2C, &sp74);
-    *(f32*)(arg0 + 0xB4) = 3.0f * fn_8007DD7C((Vec3*)(arg0 + 0x90));
+    *(f32*)(arg0 + 0xB4) = 3.0f * Vec3LengthSafe((Vec3*)(arg0 + 0x90));
     Vec3NormalizeTo(&sp20, (Vec3*)(arg0 + 0x90));
     Vec3Copy((Vec3*)(arg0 + 0x90), &sp20);
     Vec3NormalizeTo(&sp14, (Vec3*)(arg0 + 0x9C));
@@ -365,7 +365,7 @@ void fn_8007FA1C(u8* arg0) {
 // When the spawn timer (+0x38C) runs out, re-arms it and launches a prop: activates it at the
 // spawn point, sends it the launch event and gives it a random kick direction (unit vector in
 // the XY plane, scaled by 10).
-void fn_80081674(u8* arg0, f32 dt) {
+void BrainToss_UpdateChunkSpawner(u8* arg0, f32 dt) {
     f32 pos[3];
     f32 rnd[3];
     f32 dir[3];
@@ -377,10 +377,10 @@ void fn_80081674(u8* arg0, f32 dt) {
     if (!(t <= 0.0f)) return;
     f32 div = lbl_80346590[RaySceneTest(arg0)];
     *(f32*)(arg0 + 0x38C) = lbl_803465B0[RaySceneTest(NULL)] / div;
-    u8* o = fn_8007F900(arg0, 0);
+    u8* o = BrainToss_ActivateFreeChunk(arg0, 0);
     if (o == NULL) return;
     ActivateProp(o);
-    fn_80084D3C(pos, *(u8**)(arg0 + 0x29C));
+    BrainTargetGetMouthPos(pos, *(u8**)(arg0 + 0x29C));
     PlaceProp(o, pos[0], pos[1], pos[2]);
     *(f32*)(o + 0x280) = pos[0];
     *(f32*)(o + 0x284) = pos[1];
@@ -417,7 +417,7 @@ void fn_80081674(u8* arg0, f32 dt) {
     kick[0] = pos[0] + kx;
     kick[1] = pos[1] + ky;
     kick[2] = 0.0f;
-    fn_80082120(o, kick);
+    BrainChunk_SetupTossTo(o, kick);
 }
 
 }  // extern "C"

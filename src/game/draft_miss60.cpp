@@ -114,7 +114,7 @@ void fn_801455E0(f32* out, u8* q) {
 // nibble's bit 1 (or bit 1 derived from bit 0 for odd columns) is OR-ed into the destination, and
 // a source nibble with bit 0 set updates *flag (set to 1) and *state (0, or 2 when it was already
 // non-zero and the destination nibble has bit 2).
-void fn_8007A68C(u8* self, u8* rect, u8* flag, s32* state) {
+void WeldingPlate_StampMask(u8* self, u8* rect, u8* flag, s32* state) {
     f32 sx, sy;
     s32 srcStride, dstStride;
     u8* srcObj = *(u8**)(self + 4);
@@ -164,7 +164,7 @@ void fn_8007A68C(u8* self, u8* rect, u8* flag, s32* state) {
 // Offsets rect corners A,B by the object's position, clamps them to the bounds C (max of the
 // lower) / D (min of the upper) given limits E / F, and returns 1 (with the offset removed and
 // the corners rewritten as A = (-B.x, ..), B = (-A.x, ..)) when the clipped rect is non-empty.
-s32 fn_8007AC80(u8* self, f32* a, f32* b, f32* c, f32* d, f32* e, f32* f) {
+s32 WeldingPlate_ClipRect(u8* self, f32* a, f32* b, f32* c, f32* d, f32* e, f32* f) {
     u8* sub = *(u8**)(*(u8**)(*(u8**)(self + 4)) + 4);
     f32 px = *(f32*)(sub + 0x0);
     f32 pz = *(f32*)(sub + 0x8);

@@ -1193,7 +1193,7 @@ struct ZoneDump {
         }
     }
 
-    // The first layer of a shared zone's screen set (zone slot +0x100): the tree fn_8018E2F4 walks
+    // The first layer of a shared zone's screen set (zone slot +0x100): the tree UIHashTree_ForEach walks
     // and the widgets UIWidgetWalkTree reaches from it.
     std::vector<const u8*> widgets, fixedWidgets, uiLists, basedWidgets, uiEvents, uiGrids, uiTexs;
     static bool Seen(std::vector<const u8*>& v, const u8* p) {
@@ -1390,7 +1390,7 @@ struct ZoneDump {
         printf("uianimevents "); Val(t); printf(" list "); Ptr(t + 4); printf(" words "); Words(t + 8, 3); printf("\n");
         AnimList(*(const u8**)(t + 4), false);
     }
-    // A tree as fn_8018E2F4 walks it: left subtree, right subtree, then the node.
+    // A tree as UIHashTree_ForEach walks it: left subtree, right subtree, then the node.
     void Tree(const u8* rootNode, bool screens, bool animsToo = false) {
         std::vector<const u8*> seen;
         std::vector<std::pair<const u8*, bool> > stack;
@@ -2731,7 +2731,7 @@ static void LevelSelfTest(void) {
         Put32(sh + NODE_B + 0x0C, 0);
         CHECK(memcmp(shCopy, sh, SH_SIZE) == 0);
         CHECK(LevelZoneConvert(&rs, sh, SH_SIZE, SH, &sroots, NULL, &other) == SIR_OK);
-        // The slot copy, as fn_80135BC0 copies it and fn_80199024 / fn_8018E808 read the set.
+        // The slot copy, as fn_80135BC0 copies it and UIScreen_FixupAllNodes / UIHashTree_FindNode read the set.
         CHECK(*(const f32*)(sh + 0x0C) == 50.0f && *(const s32*)(sh + 0x18) == 480 && *(const u8**)(sh + 0xFC) == zone + 0x40);
         CHECK(*(const u32*)(sh + 0x100) == SH + SET);                                  // a word in the slot's field table
         const u8* table = *(const u8**)(sh + SET + 0x28);

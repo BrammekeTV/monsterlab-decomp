@@ -9,7 +9,7 @@
 extern "C" {
 u8*   fn_801483BC(s32 idx);                                          // 0x801483BC
 
-void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);              // 0x801ACD08
+void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);              // 0x801ACD08
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);          // 0x80143CA8
 void  fn_801443B0(f32* m);                                           // 0x801443B0
 
@@ -89,7 +89,7 @@ static void LoadPathPoint(const u8* e, s32 alt, f32* out) {
 // 0x801AE9AC
 // Slab test of the segment p0 -> p1 against the box (center +/- half) grown by margin. On a hit
 // fills out: +0 hit point, +0xC reversed direction, +0x18 remaining distance. Returns 1 on a hit.
-s32 fn_801AE9AC(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin) {
+s32 SegmentVsAabb(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin) {
     f32 o[3], d[3], mn[3], mx[3], dir[3];
     for (s32 i = 0; i < 3; i++) {
         o[i] = *(f32*)(p0 + i * 4);
@@ -150,7 +150,7 @@ s32 fn_801AE9AC(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin) {
 
 // 0x801B01A8
 // Recomputes the object's matrix (+0x3C, 4x3): the locator rotation of its definition (obj+8)
-// concatenated with the matrix from fn_801ACD08, new position at +0x14, scale at +0x6C.
+// concatenated with the matrix from CollisionShape_BuildWorldTransform, new position at +0x14, scale at +0x6C.
 // If snap is set the previous position (+0x20) is also set to the new one.
 void fn_801B01A8(u8* obj, s32 snap) {
     *(f32*)(obj + 0x20) = *(f32*)(obj + 0x14);
@@ -158,7 +158,7 @@ void fn_801B01A8(u8* obj, s32 snap) {
     *(f32*)(obj + 0x28) = *(f32*)(obj + 0x1C);
     f32 B[12];
     // f1/f2 are the +0x18/+0x14 values loaded for the copy above and still live at the call
-    fn_801ACD08(obj, *(u8**)(obj + 0x8) + 0xC, (u8*)B, *(f32*)(obj + 0x18), *(f32*)(obj + 0x14));
+    CollisionShape_BuildWorldTransform(obj, *(u8**)(obj + 0x8) + 0xC, (u8*)B, *(f32*)(obj + 0x18), *(f32*)(obj + 0x14));
     u8* def = *(u8**)(obj + 0x8);
     *(f32*)(obj + 0x14) = B[9];
     *(f32*)(obj + 0x18) = B[10];

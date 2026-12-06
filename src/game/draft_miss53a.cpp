@@ -21,7 +21,7 @@ s32 fn_801B5BD8(u8* self, s32 a, s32 b, u8* c);
 void fn_801B468C(u8* self, s32 arg1);
 void fn_80122A10(u8* p, u32 handle);
 void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
-s32 fn_8007BEE4(u8* a, u8** list, s32 n, u8* b);
+s32 WeldingGun_WeldPlates(u8* a, u8** list, s32 n, u8* b);
 s32 fn_8007919C(void);
 s32 RobotEvolutionExperiment_RegisterScripts(void);
 
@@ -148,7 +148,7 @@ s32 fn_8006FBB8(void) {
 
 // arg0 is never read by the asm; kept to match the prototype in small_8007b.cpp.
 // 0x80079CBC
-void fn_80079CBC(u8* arg0) {
+void Welding_UpdateGunWeld(u8* arg0) {
     u8* blk = *(u8**)lbl_805FB140;
     s32 n = *(s32*)(blk + 0x8C);
     u8* sp[24];   // original frame holds about 21 words; n is small in practice
@@ -158,7 +158,7 @@ void fn_80079CBC(u8* arg0) {
     for (s32 k = 0; k < n; k++) {
         sp[k + 1] = table[k];
     }
-    fn_8007BEE4(*(u8**)(blk + 0x75C), sp, n + 2, *(u8**)(blk + 0x758));
+    WeldingGun_WeldPlates(*(u8**)(blk + 0x75C), sp, n + 2, *(u8**)(blk + 0x758));
 }
 
 // 0x8007A598
@@ -182,7 +182,7 @@ void fn_8007A598(u8* arg0) {
 // fn_8015EC9C is a bare blr (returns its first argument, the record table), so the record
 // is taken directly. The float arguments of the original are never read.
 // 0x8007C3B0
-void fn_8007C3B0(u8* arg0) {
+void WeldLightingStop(u8* arg0) {
     u8* rec = lbl_8040D500;
     *(f32*)(rec + 0x60) = *(f32*)(arg0 + 0x358);
     *(f32*)(rec + 0x64) = *(f32*)(arg0 + 0x35C);
@@ -211,7 +211,7 @@ f32 fn_8007CFD8(u8* arg0) {
 }
 
 // 0x8007D24C
-void fn_8007D24C(u8* arg0) {
+void WeldingMeter_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x4) = 0;
     *(s32*)(arg0 + 0x8) = 0;
     *(s32*)(arg0 + 0xC) = 0;
@@ -224,7 +224,7 @@ void fn_8007D24C(u8* arg0) {
 }
 
 // 0x80083C80
-void fn_80083C80(u8* arg0) {
+void BrainHead_GoToTrapDoorImpl(u8* arg0) {
     u8* world = *(u8**)gWorldState;
     s32 total = *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x94)
               + *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x98);

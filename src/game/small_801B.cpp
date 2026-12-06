@@ -28,7 +28,7 @@ extern s32 lbl_805FB7CC;        // 0x805FB7CC
 
 // 0x801B161C
 // Linear search of the pointer array at +0x24 (count at +0x28) for an element whose key at +0x2C matches.
-u8* fn_801B161C(u8* p, u32 key) {
+u8* PhysicsBody_FindShapeByKey(u8* p, u32 key) {
     s32 count = *(s32*)(p + 0x28);
     for (s32 i = 0; i < count; i++) {
         u8* arr = *(u8**)(p + 0x24);
@@ -102,7 +102,7 @@ u8* fn_801B2584(u8* p, s32 del) {
 
 // 0x801B2ED0
 // Deleting destructor with no vtable store: frees if del > 0.
-u8* fn_801B2ED0(u8* p, s32 del) {
+u8* RumbleChannel_Delete(u8* p, s32 del) {
     if (p) {
         if (del > 0) operator_delete(p);
     }
@@ -111,7 +111,7 @@ u8* fn_801B2ED0(u8* p, s32 del) {
 
 // 0x801B2FAC
 // Stops the controller motor of the channel at +4, clears the flag byte at +0x48, and calls fn_80234418 on +0x18.
-void fn_801B2FAC(u8* p) {
+void RumbleChannel_Stop(u8* p) {
     WPADControlMotor(*(s32*)(p + 0x4), 0);
     *(u8*)(p + 0x48) = 0;
     fn_80234418(p + 0x18);
@@ -119,7 +119,7 @@ void fn_801B2FAC(u8* p) {
 
 // 0x801B33F4
 // Returns TRUE if the key is present in the u32 array at +4 (count at +0).
-BOOL fn_801B33F4(u8* p, u32 key) {
+BOOL PtrListContains(u8* p, u32 key) {
     s32 count = *(s32*)(p + 0x0);
     for (s32 i = 0; i < count; i++) {
         if (*(u32*)(*(u8**)(p + 0x4) + i * 4) == key) return 1;

@@ -16,7 +16,7 @@ void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
 u8* fn_801B3308(void);                                            // 0x801B3308
 
-void fn_801B3310(u8* p, u8* q);                                   // 0x801B3310
+void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
 u8* fn_801F9544(u8* p, s32 a4);                                   // 0x801F9544
 
@@ -311,10 +311,10 @@ u8* FieldRepair_Init(u8* p) {
     *(s32*)(p + 0xE8) = 4;
     *(f32*)(p + 0xEC) = 0.008333334f;
     *(s32*)(p + 0x2B4) = 0;
-    fn_801B3310(fn_801B3308(), p + 0x21C);
+    PtrListAddUnique(fn_801B3308(), p + 0x21C);
     *(s32*)(p + 0x3B4) = 1;
     *(f32*)(p + 0x3B0) = 0.1f;
-    fn_801B3310(fn_801B3308(), p + 0x31C);
+    PtrListAddUnique(fn_801B3308(), p + 0x31C);
     fn_80075264(p, 0x3CD);
     *(s32*)(p + 8) = 0x3DF;
     *(s32*)(p + 0xC) = 0x3E0;

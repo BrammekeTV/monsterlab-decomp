@@ -1,5 +1,5 @@
 // Missing functions batch 234: experiment/lab UI refresh (ChallengeRefreshRewardScreen), world object slot setup
-// (fn_800A81A8), palette classification (fn_80079440), axis name lookup (fn_800D2D38) and the
+// (fn_800A81A8), palette classification (WeldingPlate_ClassifyTexture), axis name lookup (fn_800D2D38) and the
 // combat HUD action name label (fn_80048CB4).
 #include "types.h"
 #include "game/part.h"
@@ -277,7 +277,7 @@ extern "C" {
 // blue-dominant, 2 / 3 = green-dominant), overwrites the palette with the eight RGB cube corners,
 // remaps every pixel's two nibbles through the class table and returns how many nibbles were class 0
 // or 4.
-s32 fn_80079440(u8* p) {
+s32 WeldingPlate_ClassifyTexture(u8* p) {
     u8 table[256];
     u16* pal = (u16*)fn_8015A340(p, 0);
     u32 v = (u32)*(u16*)p ^ 0x80;

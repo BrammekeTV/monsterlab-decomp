@@ -32,7 +32,7 @@ f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005
 u8*    fn_80073454(void);                                         // 0x80073454 (camera/frustum block)
 f32    CameraPointDepthFraction(u8* camera, f32* vec);                         // 0x800734B4
 void   ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
-f32    fn_8007DD7C(Vec3* v);                                      // 0x8007DD7C
+f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
 s32    fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
 void   fn_800C11A4(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
@@ -47,7 +47,7 @@ s32    fn_80156A80(void);                                         // 0x80156A80 
 s32    fn_80156A88(void);                                         // 0x80156A88 (screen height)
 void   fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
 
-void   fn_8018D370(const char* fmt, ...);                         // 0x8018D370 (debug log)
+void   UIDebugLog(const char* fmt, ...);                         // 0x8018D370 (debug log)
 
 void   fn_801EC080(u8* a, u8* b);                                 // 0x801EC080
 
@@ -160,7 +160,7 @@ s32 fn_800C0C30(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
                 Vec3Sub(&rel, &relA, &relB);
                 Vec3Sub(&diff, &relA, &relB);
                 {
-                    f32 dist = fn_8007DD7C(&diff);
+                    f32 dist = Vec3LengthSafe(&diff);
                     f32 d1 = fn_800C11F0(Vec3AngleBetween(&cross, &dir));
                     f32 d2 = fn_800C11F0(Vec3AngleBetween(&rel, &cross));
                     ScalarSet(&sc2, (dist * d2) / d1);
@@ -487,21 +487,21 @@ void fn_800CFDCC(u8* arg0, f32 farg0) {
 // 0x8018E928
 // Post-order walk of a binary tree (children at +0xC and +0x10): calls cb(node[0], node[4]) for
 // each node after its children. Returns -2 (after logging) if node or cb is NULL, else 0.
-s32 fn_8018E928(u8* node, TreeCallback cb) {
+s32 UIHashTree_WalkPostOrder(u8* node, TreeCallback cb) {
     u8* left;
     u8* right;
 
     if (cb == NULL || node == NULL) {
-        fn_8018D370(lbl_803816F8);
+        UIDebugLog(lbl_803816F8);
         return -2;
     }
     left = *(u8**)(node + 0xC);
     if (left != NULL) {
-        fn_8018E928(left, cb);
+        UIHashTree_WalkPostOrder(left, cb);
     }
     right = *(u8**)(node + 0x10);
     if (right != NULL) {
-        fn_8018E928(right, cb);
+        UIHashTree_WalkPostOrder(right, cb);
     }
     cb(*(void**)(node + 0x0), *(void**)(node + 0x4));
     return 0;

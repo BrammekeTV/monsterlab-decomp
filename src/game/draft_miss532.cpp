@@ -22,7 +22,7 @@ void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
 void fn_800C5F50(u8* p);
 void fn_80126718(u8* arg0);
-void fn_8018D4CC(void* p);
+void UIFree(void* p);
 void* fn_801D40E0(s32 n);
 
 void fn_801EE144(u8* p);
@@ -39,7 +39,7 @@ s32 fn_801A7E4C(u8* arg0) {
     if (temp != NULL) {
         (*(VFnObj*)(*(u8**)(temp + 0x138) + 0x14))(temp);
     }
-    fn_8018D4CC(arg0);
+    UIFree(arg0);
     return 0;
 }
 

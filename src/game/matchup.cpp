@@ -456,7 +456,7 @@ extern s32         lbl_805FB408;             // 0x805FB408
 
 extern s32         lbl_805FB40C;             // 0x805FB40C
 
-void     fn_8013AFF0(void);                                  // 0x8013AFF0
+void     FriendList_RefreshSlots(void);                                  // 0x8013AFF0
 
 char*    strcpy(char* d, const char* s);
 
@@ -660,13 +660,13 @@ extern u8 lbl_805FB3A4[];
 
 extern u8 lbl_805FB3C4[];
 
-extern "C" f32 fn_8013E3FC(void);  // 0x8013E3FC
+extern "C" f32 Matchup_GetOpponentFloat0(void);  // 0x8013E3FC
 
-extern "C" f32 fn_8013E404(void);  // 0x8013E404
+extern "C" f32 Matchup_GetOpponentFloat1(void);  // 0x8013E404
 
-extern "C" f32 fn_8013E40C(void);  // 0x8013E40C
+extern "C" f32 Matchup_GetOpponentFloat2(void);  // 0x8013E40C
 
-extern "C" f32 fn_8013E414(void);  // 0x8013E414
+extern "C" f32 Matchup_GetOpponentFloat3(void);  // 0x8013E414
 
 extern "C" {
 void fn_8013F394(s32 arg0);  // 0x8013F394
@@ -712,7 +712,7 @@ void fn_8013C06C(u8* name) {
             u32 slot = lbl_803F0E30[lbl_805FB35C + k];
             lbl_803F0F30[slot] |= 1;
         }
-        fn_8013AFF0();
+        FriendList_RefreshSlots();
     }
 }
 
@@ -839,13 +839,13 @@ void InspectOpponentUpdate(void) {
         if (lbl_805FB390 == 0) {
             lbl_805FB390 = 1;
             u8* bar = (u8*)UIWidgetFindChild(widget, kHashHealth);
-            if (bar != NULL) UISetProgress(bar, fn_8013E3FC());
+            if (bar != NULL) UISetProgress(bar, Matchup_GetOpponentFloat0());
             bar = (u8*)UIWidgetFindChild(widget, kHashEnergy);
-            if (bar != NULL) UISetProgress(bar, fn_8013E404());
+            if (bar != NULL) UISetProgress(bar, Matchup_GetOpponentFloat1());
             bar = (u8*)UIWidgetFindChild(widget, kHashAttack);
-            if (bar != NULL) UISetProgress(bar, fn_8013E40C());
+            if (bar != NULL) UISetProgress(bar, Matchup_GetOpponentFloat2());
             bar = (u8*)UIWidgetFindChild(widget, kHashDefense);
-            if (bar != NULL) UISetProgress(bar, fn_8013E414());
+            if (bar != NULL) UISetProgress(bar, Matchup_GetOpponentFloat3());
             bar = (u8*)UIWidgetFindChild(widget, 0x2EADCD52u);
             if (bar != NULL) UISetText(bar, fn_8013E3F0(), 1);
         }
@@ -1066,42 +1066,42 @@ void fn_8013E264(s32 arg0) {
 }
 
 // 0x8013E3D0
-extern "C" void fn_8013E3D0(f32 f1) {
+extern "C" void Matchup_SetOpponentFloat0(f32 f1) {
     *(f32*)lbl_805FB398 = f1;
 }
 
 // 0x8013E3D8
-extern "C" void fn_8013E3D8(f32 f1) {
+extern "C" void Matchup_SetOpponentFloat1(f32 f1) {
     *(f32*)lbl_805FB39C = f1;
 }
 
 // 0x8013E3E0
-extern "C" void fn_8013E3E0(f32 f1) {
+extern "C" void Matchup_SetOpponentFloat2(f32 f1) {
     *(f32*)lbl_805FB3A0 = f1;
 }
 
 // 0x8013E3E8
-extern "C" void fn_8013E3E8(f32 f1) {
+extern "C" void Matchup_SetOpponentFloat3(f32 f1) {
     *(f32*)lbl_805FB3A4 = f1;
 }
 
 // 0x8013E3FC
-extern "C" f32 fn_8013E3FC(void) {
+extern "C" f32 Matchup_GetOpponentFloat0(void) {
     return *(f32*)lbl_805FB398;
 }
 
 // 0x8013E404
-extern "C" f32 fn_8013E404(void) {
+extern "C" f32 Matchup_GetOpponentFloat1(void) {
     return *(f32*)lbl_805FB39C;
 }
 
 // 0x8013E40C
-extern "C" f32 fn_8013E40C(void) {
+extern "C" f32 Matchup_GetOpponentFloat2(void) {
     return *(f32*)lbl_805FB3A0;
 }
 
 // 0x8013E414
-extern "C" f32 fn_8013E414(void) {
+extern "C" f32 Matchup_GetOpponentFloat3(void) {
     return *(f32*)lbl_805FB3A4;
 }
 
@@ -1439,7 +1439,7 @@ void MultiPlayerInit(void) {
 // 0x8013F160
 // Per-frame timers: the matchup cleanup countdown (runs MatchupCleanup at zero) and the second
 // countdown that raises the matchup timeout event unless an error or the cancel input is active.
-void fn_8013F160(void) {
+void Matchup_UpdateTimers(void) {
     fn_801F33C8(lbl_805FB918, lbl_805FB91C);
     fn_8014210C();
     if (lbl_805FB424 > 0.0f) {
@@ -1514,7 +1514,7 @@ void fn_8013F394(s32 arg0) {
 // 0x8013F45C
 // Updates a widget group: enables four child buttons (if the group exists), then shows/hides
 // four icon children from bits 0/1/3/2 of arg1 and swaps the Alert_icon pair from bit 4.
-void fn_8013F45C(u8* arg0, s32 arg1) {
+void AlertScreen_UpdateButtons(u8* arg0, s32 arg1) {
     if (ScreenSetsCurrent(gScreenSets) == NULL) return;
     void* w;
     if (arg0 != NULL) {

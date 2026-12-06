@@ -18,7 +18,7 @@ void  fn_801F51DC(s32 flag);                                     // 0x801F51DC
 void* EventPost(s32 id, s32 flags);                              // 0x801F3918
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
 void  fn_801399E8(void);                                         // 0x801399E8
-void  fn_8013ADD8(s32 step);                                     // 0x8013ADD8 (friends list scroll step)
+void  FriendList_Scroll(s32 step);                                     // 0x8013ADD8 (friends list scroll step)
 s32   fn_8018CF1C(void* sets, void* widget);                     // 0x8018CF1C
 void  fn_8018D648(void* sets, s32 idx);                          // 0x8018D648
 s32   fn_802E64A0(u8* p, s32 n);                                 // 0x802E64A0
@@ -139,7 +139,7 @@ void fn_8013A03C(void) {
 // 0x8013B434
 // While the friends list is held (lbl_805FB350), counts the repeat timer down by frame
 // time. When the button is released the hold ends; when the timer runs out, it steps the
-// list again (fn_8013ADD8 with lbl_805FB354) and restarts the timer.
+// list again (FriendList_Scroll with lbl_805FB354) and restarts the timer.
 void FriendListUpdate(void) {
     if (lbl_805FB350 == 0) return;
     if (!IsButtonDown(1)) {
@@ -149,7 +149,7 @@ void FriendListUpdate(void) {
     f32 t = lbl_805FB358 - gFrameTime;
     lbl_805FB358 = t;
     if (t <= lbl_805FEF90) {
-        fn_8013ADD8(lbl_805FB354);
+        FriendList_Scroll(lbl_805FB354);
         lbl_805FB358 = lbl_805FEF94;
     }
 }
@@ -235,7 +235,7 @@ u32 IsListFull(void) {
 // 0x8013BF20
 // Starts a continuous scroll of the friends list upward (step +1).
 void FriendListScrollUp(void) {
-    fn_8013ADD8(1);
+    FriendList_Scroll(1);
     lbl_805FB350 = 1;
     lbl_805FB354 = 1;
     lbl_805FB358 = lbl_805FEF98;
@@ -244,7 +244,7 @@ void FriendListScrollUp(void) {
 // 0x8013BF58
 // Starts a continuous scroll of the friends list downward (step -1).
 void FriendListScrollDown(void) {
-    fn_8013ADD8(-1);
+    FriendList_Scroll(-1);
     lbl_805FB350 = 1;
     lbl_805FB354 = -1;
     lbl_805FB358 = lbl_805FEF98;

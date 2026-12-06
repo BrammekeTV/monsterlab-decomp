@@ -41,7 +41,7 @@ u8* BattleCtor(u8* b);
 void* WorldFindLocator(void* world, u32 hash);
 s32 WorldGetPhase(u8* world);
 void fn_8018D2B8(const char* fmt, ...);               // 0x8018D2B8 (debug log)
-void fn_8018D370(const char* fmt, ...);               // 0x8018D370 (debug log)
+void UIDebugLog(const char* fmt, ...);               // 0x8018D370 (debug log)
 void UIScreen_StopLoopingSfx(void* obj);
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
 void fn_801ED788(f32* out, u8* a1);
@@ -93,7 +93,7 @@ void UITopScreen_StopLoopingSfx(void) {
         } else {
             screen = *(u8**)(sets + idx * 4 + 0x3C);
             if (screen == NULL) {
-                fn_8018D370(lbl_80381868 + 0x170);
+                UIDebugLog(lbl_80381868 + 0x170);
             }
         }
     }

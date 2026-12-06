@@ -22,7 +22,7 @@ void    fn_801EFC28(void);                                   // 0x801EFC28
 u64     fn_801425DC(u8* timer);                              // 0x801425DC
 void    KPADSetPosParam(s32 a, f32 b, f32 c);                    // 0x8027D270
 u8*     fn_801B3308(void);                                   // 0x801B3308
-void    fn_801B3310(u8* p, u8* q);                           // 0x801B3310
+void    PtrListAddUnique(u8* p, u8* q);                           // 0x801B3310
 s32     RaySceneTest(void* ray);                             // 0x80070458
 
 void    BufferFree(void* p);
@@ -69,10 +69,10 @@ u8* fn_801F8110(u8* p, s32 a4) {
 void fn_8009C414(u8* p, u8* arg1) {
     KPADSetPosParam(*(s32*)(lbl_803C4298 + 0x38), lbl_805FDD18, lbl_805FDD1C);
     *(void**)(p + 0x264) = arg1;
-    fn_801B3310(fn_801B3308(), p + 0x268);
+    PtrListAddUnique(fn_801B3308(), p + 0x268);
     *(s32*)(p + 0x3BC) = 1;
     *(f32*)(p + 0x3B8) = lbl_805FDD20;
-    fn_801B3310(fn_801B3308(), p + 0x324);
+    PtrListAddUnique(fn_801B3308(), p + 0x324);
     u8* ray = *(u8**)(p + 0x4);
     *(f32*)(p + 0x3D8) = *(f32*)(ray + 0xC);
     *(f32*)(p + 0x3DC) = *(f32*)(ray + 0x10);

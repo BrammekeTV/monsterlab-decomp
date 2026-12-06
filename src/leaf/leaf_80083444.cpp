@@ -7,10 +7,10 @@
 #include "game/script_callbacks.h"
 
 extern u8* gWorldState;
-extern "C" void fn_80082474(u8*, s32, f32);
+extern "C" void BrainChunk_UpdateFlight(u8*, s32, f32);
 
 // 0x80083444
 void BrainChunkUpdateThrow(u32 a3) {
     f32 t0 = *(f32*)((u8*)&gWorldState + 12);
-    fn_80082474(((u8*)(uintptr_t)(a3)), (s32)((u32)(0)), (f32)(t0));
+    BrainChunk_UpdateFlight(((u8*)(uintptr_t)(a3)), (s32)((u32)(0)), (f32)(t0));
 }

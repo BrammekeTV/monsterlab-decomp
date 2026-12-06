@@ -13,7 +13,7 @@ extern "C" {
 void*   ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18
 void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
-void    fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
+void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                              // 0x801EB708 (hash -> name for logs)
 int     SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
 void    UISetText(void* el, const char* text, s32 a);           // 0x8019EFC8
@@ -41,7 +41,7 @@ extern const char lbl_80381FC8[];                               // 0x80381FC8 (s
 static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_80381868 + 0x40);
+        UIDebugLog(lbl_80381868 + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -50,7 +50,7 @@ static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
-        fn_8018D370(typeMsg, FormatHashString(hash));
+        UIDebugLog(typeMsg, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -110,14 +110,14 @@ void UIGrid_SetActiveList(u32 a0, u32 a1, BOOL a2) {
 void UIEvent_SendToTopScreenAndChildren(u32 a0) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return;
     }
     s32 count = *(s32*)(set + 0x60);
     if (count > 0) {
         void* top = *(void**)(set + 0x3C + count * 4);
         if (top == NULL) {
-            fn_8018D370(lbl_80381FC8);
+            UIDebugLog(lbl_80381FC8);
         } else {
             UIWidgetPlayAnim(top, a0);
         }
@@ -129,7 +129,7 @@ void UIEvent_SendToTopScreenAndChildren(u32 a0) {
 void UIEvent_SendToElement(u32 a0, u32 a1) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D370(lbl_803818A8);
+        UIDebugLog(lbl_803818A8);
         return;
     }
     u8* el = (u8*)ScreenSetFindElement(set, a1);
