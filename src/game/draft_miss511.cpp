@@ -74,7 +74,7 @@ void CatchMinigame_PlayChatter2(u8* p) {
 // 0x80037EA0
 // Clears the "AnimatedBackground" element if it is in the current screen set, zeroes +0x14C, and sends
 // mode 2 to the object at +0x154.
-void fn_80037EA0(u8* p) {
+void ScrubChallenge_ClearBackground(u8* p) {
     u32 hash = StringHash("AnimatedBackground");
     void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
     if (el != NULL) fn_801A2510((u8*)el);

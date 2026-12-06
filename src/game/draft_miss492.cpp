@@ -15,7 +15,7 @@ void fn_80121494(u8* p, u8* v, f32 f);                    // 0x80121494 (3 args 
 void Challenge_PlayStartVoice(void);                                   // 0x80021ECC
 void Challenge_StartTimer(u8* p, f32 v);                           // 0x800223F0
 void Challenge_PlayChatter2(void);                                   // 0x80023160
-void fn_8003A2B4(u8* p);                                  // 0x8003A2B4 (r3 = arg0 passed through)
+void TomatoSlap_SetupScreen(u8* p);                                  // 0x8003A2B4 (r3 = arg0 passed through)
 u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
 void fn_8006FAF4(u8* p, s32 a);                           // 0x8006FAF4
 void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
@@ -272,10 +272,10 @@ void CatchObject5_NextFrame(u8* arg0) {
 }
 
 // 0x8003A1CC
-void fn_8003A1CC(u8* arg0) {
+void TomatoSlap_Start(u8* arg0) {
     u8* w;
 
-    fn_8003A2B4(arg0);
+    TomatoSlap_SetupScreen(arg0);
     Challenge_PlayStartVoice();
     Challenge_StartTimer(arg0, lbl_805FCFC4);
     UIElement_SetVisibleFlag(0x0CAF9C6FU, 1U);

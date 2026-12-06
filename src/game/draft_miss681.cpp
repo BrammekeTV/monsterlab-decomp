@@ -139,7 +139,7 @@ void Gem_Shake(u8* arg0) {
 // 0x8003A0A0
 // Picks and plays the hit sound for the current value at +0x3B8 against the thresholds at
 // +0x3BC (high) and +0x3C0 (mid), storing the sound handle at +0x3C4.
-void fn_8003A0A0(u8* arg0) {
+void TomatoSlap_PlayScoreSound(u8* arg0) {
     Challenge_ResetHintTimer(arg0);
     s32 v = *(s32*)(arg0 + 0x3B8);
     if (v > *(s32*)(arg0 + 0x3BC)) {

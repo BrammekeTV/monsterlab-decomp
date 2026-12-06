@@ -1574,7 +1574,7 @@
 0x800202FC InputStage_Init src/leaf/auto_03_8001FCA8_text.cpp
 0x8002E370 RegisterCatchMinigameScriptFuncs src/leaf/auto_03_8002DE9C_text.cpp
 0x800359F4 fn_800359F4 src/leaf/auto_03_80034084_text.cpp
-0x80038A8C fn_80038A8C src/leaf/auto_03_80038578_text.cpp
+0x80038A8C ChestSmash_RegisterScriptFuncs src/leaf/auto_03_80038578_text.cpp
 0x80044C0C fn_80044C0C src/leaf/auto_03_800445E4_text.cpp
 0x800505A8 fn_800505A8 src/leaf/auto_03_8004E58C_text.cpp
 0x800512D0 fn_800512D0 src/leaf/auto_03_800505E0_text.cpp

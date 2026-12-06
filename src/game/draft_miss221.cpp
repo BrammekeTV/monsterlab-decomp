@@ -140,7 +140,7 @@ u8* BugCatchTarget_Delete(u8* arg0, s32 arg1) {
 // Removes the entry matching (arg1, arg2) from the array at +0x9B4 / +0x9F0 (count at +0xA3C),
 // shifting the rest down. Returns 1 when an entry was removed, 0 otherwise.
 // 0x800381B8
-s32 fn_800381B8(u8* arg0, s32 arg1, s32 arg2) {
+s32 ScrubChallenge_RemoveImageEntry(u8* arg0, s32 arg1, s32 arg2) {
     s32 count = *(s32*)(arg0 + 0xA3C);
     s32 i;
     for (i = 0; i < count; i++) {

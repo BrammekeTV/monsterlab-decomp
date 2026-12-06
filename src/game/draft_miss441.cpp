@@ -47,7 +47,7 @@ void  fn_8001B128(void* hud);                                         // 0x8001B
 void  fn_8001B164(u8* hud);                                           // 0x8001B164
 void  Challenge_PlayChatter0(void);                                              // 0x80022E10
 s32   fn_80031114(void* list, f32* v);                                // 0x80031114
-void  fn_80039268(u8* c, f32 dt);                                     // 0x80039268
+void  ChestSmash_PlaceHitMarker(u8* c, f32 dt);                                     // 0x80039268
 
 void  fn_80052638(void);                                           // 0x80052638
 void  fn_8005265C(u8* obj);                                           // 0x8005265C
@@ -318,7 +318,7 @@ void DropCatch_UpdateLane(u8* c, s32 team, f32 dt) {
 // Per-frame update of the chest-smash mini-game: hit-test the tap position (+0x690) against the
 // four chest regions, pick the damage texture from the remaining-hit ratio, play the hit/miss
 // sounds, place the hit marker (+0x98/+0xA0 UI objects) and finish via the base update.
-void fn_80038B0C(u8* c, f32 dt) {
+void ChestSmash_Update(u8* c, f32 dt) {
     f32 markerTimer = *(f32*)(c + 0x6E0);
     if (markerTimer > 0.0f) {
         *(f32*)(c + 0x6E0) = markerTimer - dt;
@@ -353,7 +353,7 @@ void fn_80038B0C(u8* c, f32 dt) {
         return;
     }
 
-    fn_80039268(c, dt);
+    ChestSmash_PlaceHitMarker(c, dt);
     CatchMinigame_UpdateBase(c, dt);
 
     if (*(u8*)(c + 0x68C) != 0) {

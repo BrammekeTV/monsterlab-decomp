@@ -22,7 +22,7 @@ s32     CombatHud_GetSelectedPart(void);                       // 0x8004935C
 void*   fn_801D40E0(s32 n);                      // 0x801D40E0
 void*   fn_80209814(void* v);                    // 0x80209814
 void*   UIAnim_FindByName(void* set, u32 hash);        // 0x80198F1C
-void    fn_80038248(u8* p);                      // 0x80038248
+void    ScrubChallenge_PickImage(u8* p);                      // 0x80038248
 s32     UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);        // 0x8019BBA4
 void    Challenge_StartTimer(u8* p, f32 v);               // 0x800223F0
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
@@ -118,13 +118,13 @@ void HudSelection_HandleInput(s32 flags) {
 // Refresh of the HUD element set: when the refresh flag at +0x9A4 is set, re-finds the UI
 // elements in the current screen set, updates the stored peak values and the "n/m" text,
 // sets the scale/position of the marker element and clears the flag.
-void fn_800375F0(u8* a) {
+void ScrubChallenge_Start(u8* a) {
     u8* obj;
     u8* el;
     char buf[16];
 
     if (*(s32*)(a + 0x9A4) != 0) {
-        fn_80038248(a);
+        ScrubChallenge_PickImage(a);
         obj = *(u8**)(a + 0x980);
         (*(VFnI*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 2);
 

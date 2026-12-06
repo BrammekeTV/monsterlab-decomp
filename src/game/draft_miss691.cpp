@@ -32,9 +32,9 @@ void     fn_8020A398(s32 handle);
 u8*      fn_801F9C78(u8* p, s32 del);
 u8*      fn_801F6238(u8* p, s32 del);
 void     fn_801F916C(f32* out, u8* p, s32 a);
-void     fn_800367CC(u8* p, s32 a, s32 b, s32 c);
-void     fn_8003B994(u8* p, s32 mode);
-void     fn_8003BC78(u8* p);
+void     ScrubImage_Init(u8* p, s32 a, s32 b, s32 c);
+void     TomatoSlap_OnHit(u8* p, s32 mode);
+void     TomatoSlap_PickTarget(u8* p);
 f32      fn_801AB7F0(u8* a3);
 s32      UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);
 void*    fn_802209D8(s32 kind);
@@ -261,9 +261,9 @@ s32 DropCatch_PickLaneMask(u8* arg0) {
 
 // 0x80038248
 // Picks one free slot (flag byte at +0xA2C) at random, avoiding the last pick, resets the
-// flags when none is free, and initialises the picked entry via fn_800367CC.
-// NOTE: fn_800367CC argument types are guessed from the lwz loads.
-void fn_80038248(u8* arg0) {
+// flags when none is free, and initialises the picked entry via ScrubImage_Init.
+// NOTE: ScrubImage_Init argument types are guessed from the lwz loads.
+void ScrubChallenge_PickImage(u8* arg0) {
     s32 freeCount = 0;
     s32 total = *(s32*)(arg0 + 0xA3C);
     for (s32 i = 0; i < total; i++) {
@@ -290,7 +290,7 @@ void fn_80038248(u8* arg0) {
     for (s32 i = 0; i < n; i++) {
         if (*(u8*)(arg0 + 0xA2C + i) == 0) {
             if (pick == 0) {
-                fn_800367CC(arg0 + 0x170, *(s32*)(arg0 + 0x164),
+                ScrubImage_Init(arg0 + 0x170, *(s32*)(arg0 + 0x164),
                             *(s32*)(arg0 + i * 4 + 0x9B4), *(s32*)(arg0 + i * 4 + 0x9F0));
                 *(u8*)(arg0 + 0xA2C + i) = 1;
                 *(s32*)(arg0 + 0xA40) = i;
@@ -304,7 +304,7 @@ void fn_80038248(u8* arg0) {
 // 0x8003B834
 // Updates the highlight: a timer at +0x478 feeds +0x3EC, a 2D direction from fn_801F916C
 // selects one of four textures (plus the matching UIElement_AttachAnimPlayer / fn_801AB7F0 calls).
-void fn_8003B834(u8* arg0) {
+void TomatoSlap_UpdateDirection(u8* arg0) {
     if (*(u8*)(arg0 + 0x474) != 0) {
         f32 t = *(f32*)(arg0 + 0x478);
         if (t > lbl_805FCFAC) {
@@ -330,7 +330,7 @@ void fn_8003B834(u8* arg0) {
         v = 0;
     }
     if (v & 0xC) {
-        fn_8003B994(arg0, v);
+        TomatoSlap_OnHit(arg0, v);
         if (v & 4) {
             UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3D4));
             UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x934), 0xA);
@@ -343,7 +343,7 @@ void fn_8003B834(u8* arg0) {
         return;
     }
     if (v & 3) {
-        fn_8003BC78(arg0);
+        TomatoSlap_PickTarget(arg0);
         UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3CC));
         UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x93C), 0xA);
         *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));

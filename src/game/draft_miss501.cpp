@@ -146,7 +146,7 @@ u8 * DropCatch_Delete(u8 * p, s32 del) {
 
 // 0x8003755C
 // Deleting destructor for the variant that also clears the global lab's +0x64 field.
-u8 * fn_8003755C(u8 * p, s32 del) {
+u8 * ScrubChallenge_Delete(u8 * p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80357F58;
         fn_801B3378(fn_801B3308(), p + 0x90);

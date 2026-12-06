@@ -13,7 +13,7 @@ void* fn_801D40E0(s32 n);                                           // 0x801D40E
 void* fn_80209814(void* v);                                         // 0x80209814
 void  fn_8020A398(s32 handle);                                      // 0x8020A398
 void  Gem_Spawn(u8* p);                                           // 0x80033870 (return value unused)
-void  fn_80036EE0(u8* self, u8* p);                                 // 0x80036EE0 (signature guessed from call site)
+void  ScrubImage_MoveBrush(u8* self, u8* p);                                 // 0x80036EE0 (signature guessed from call site)
 void  fn_80077210(u8* a3, u8* a4);                                  // 0x80077210 (matches leaf/auto_03_80076D38_text.cpp)
 void  UIElement_SetVisibleFlag(void* el, u32 on);                   // conflicts with ai_states.cpp decl (u32 hash)
 
@@ -133,7 +133,7 @@ void fn_8003CBB0(u8* arg0, f32 farg0) {
 // Per-frame update of the target probe at +0x810 (called with the owner in arg1): accumulates
 // the timers at +0x824/+0x82C, and on a hit releases the lock and plays the select sound;
 // otherwise plays the lock sounds and the pad rumble.
-void fn_80036998(u8* arg0, u8* arg1, f32 farg0) {
+void ScrubImage_Update(u8* arg0, u8* arg1, f32 farg0) {
     if (*(s32*)(arg0 + 0x830) != 0) {
         *(f32*)(arg0 + 0x82C) = farg0 + *(f32*)(arg0 + 0x82C);
     }
@@ -160,7 +160,7 @@ void fn_80036998(u8* arg0, u8* arg1, f32 farg0) {
             EnsureVoiceSfx();
             *(s32*)(arg1 + 0xA5C) = PlaySound(0xCE6B0ACFu, 0, 0, 0, 1, 0);
         }
-        fn_80036EE0(arg0, *(u8**)(arg1 + 0x158) + 0x68);
+        ScrubImage_MoveBrush(arg0, *(u8**)(arg1 + 0x158) + 0x68);
         return;
     }
     *(s32*)(arg0 + 0x830) = 1;

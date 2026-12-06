@@ -269,7 +269,7 @@ void Gem_Update(u8* p, f32 dt) {
 // the screen-set element "Image_<arg2>" (+0x810), reads its pixel header and sets one bit per
 // transparent pixel (row (0x7F - a) * 4, column word (b / 32) * 0x200, bit 0x80000000 >> (b & 31));
 // opaque pixels are counted in the float at +0x818. Finally selects "Image_<arg3>" as the element.
-void fn_800367CC(u8* p, s32 arg1, s32 arg2, s32 arg3) {
+void ScrubImage_Init(u8* p, s32 arg1, s32 arg2, s32 arg3) {
     char name[32];
     *(s32*)(p + 0x820) = arg1;
     *(u8**)(p + 0x810) = NULL;

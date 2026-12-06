@@ -164,7 +164,7 @@ void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
 // counts down: at zero it retires its result entry (fn_8003CB1C, sound, counters) and hides.
 // An unflagged slot counts up, moves along its velocity and lerps its scale (+0x380..+0x384);
 // when the timer reaches the target it completes (counter changes, sound, rumble).
-void fn_8003B2DC(u8* arg0, f32 dt) {
+void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt) {
     f32 zero = lbl_805FCFAC;
     f32 hidden = lbl_805FCFF4;
     f32 three = lbl_805FD018;

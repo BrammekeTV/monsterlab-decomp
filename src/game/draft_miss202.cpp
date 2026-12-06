@@ -20,7 +20,7 @@ u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x800215
 void CatchObject_Init(u8* p);                                          // 0x80030228
 void Vec2Array_Init(u8* p);                                          // 0x8003107C
 
-void fn_80037FB4(u8* p);                       // 0x80037FB4
+void ScrubChallenge_BuildImageList(u8* p);                       // 0x80037FB4
 u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800496DC (constructor, returns p)
 void CharacterAttachSpawnedLimbs(u8* p);                                          // 0x8004DD30
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
@@ -509,8 +509,8 @@ u8* DropCatch_Init(u8* p) {
 // 0x80037324
 // Constructor of a variant-selecting controller object (hash 0x8F13FF01): picks a variant index
 // (from gLab+0x64, or from the state at lbl_805FBBE0+0x108, random for -1/43), sets the matching
-// global hash lbl_805FAF9C, and finishes via fn_80037FB4.
-u8* fn_80037324(u8* p) {
+// global hash lbl_805FAF9C, and finishes via ScrubChallenge_BuildImageList.
+u8* ScrubChallenge_Construct(u8* p) {
     Challenge_Init(p, 9, 0x8F13FF01);
     *(void**)(p + 4) = lbl_80357F58;
     fn_801F61AC(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
@@ -578,7 +578,7 @@ u8* fn_80037324(u8* p) {
     idx = *(s32*)(p + 0x9A8);
     *(s32*)(p + 0x164) = idx;
     *(s32*)(p + 0x168) = lbl_80347620[idx];
-    fn_80037FB4(p);  // r4/r5 unused in callee
+    ScrubChallenge_BuildImageList(p);  // r4/r5 unused in callee
     return p;
 }
 
@@ -586,7 +586,7 @@ u8* fn_80037324(u8* p) {
 // Constructor of a controller object (hash 0x14AB0F17): replaces the global instance, sets up a
 // downward direction vector (0,-1,0), four 0x28-byte slots each with a 0x10-byte buffer, and
 // two squared-radius floats (35^2, 25^2).
-u8* fn_80038618(u8* p) {
+u8* ChestSmash_Construct(u8* p) {
     Challenge_Init(p, 4, 0x14AB0F17);
     *(void**)(p + 4) = lbl_80358050;
     *(s32*)(p + 0x90) = 0;
@@ -662,7 +662,7 @@ u8* fn_80038618(u8* p) {
 // 0x80039CF8
 // Constructor of a controller object (hash 0xB8221B4C): allocates a 7-element array of 0x34-byte
 // entries, sets layout floats, clears state and registers two sub-objects.
-u8* fn_80039CF8(u8* p) {
+u8* TomatoSlap_Construct(u8* p) {
     Challenge_Init(p, 5, 0xB8221B4C);
     *(void**)(p + 4) = lbl_80358218;
     fn_8032F1E8(p + 0x90, (void*)fn_8003CD7C, (void*)fn_8003CDE0, 0x34, 7);
