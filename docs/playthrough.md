@@ -155,8 +155,8 @@ load messages, never from pictures.
 | tscope | out of the castle through the Trouble-Scope (`Troublescope_Init`), the Cobbleshire map (`ExplorationInit`) |
 | patrol1 | the first patrol battle, the walk to the Mayor: he sends you to the house on the hill (`StartQuest`, `AddJournalEntry`) |
 | patrols | three more patrol battles (blocks, Recharge) and the walk up to the house on the hill, Residentula placed (`SpawnDatabaseMonsterAtNode`) |
-| residentula | Residentula (boss): odd rounds the left arm blocks (`STICK_LEFT`, card 2; the block returns damage), even rounds the legs' Side Kick (`STICK_DOWN`, card 1); won in round 32 (`AddBadge`). The 62 generated round inputs came from a driver that read the battle phase; nothing in the Port reads them |
-| mayorback | the Mayor's thanks (`StartConversationID`, `AddJournalEntry`), down the map to the castle landing node |
+| residentula | the fight at the foot of the hill, won by the battle driver (policy 2) in round 13; the monster then stands on the node below the junction (the Residentula quest is closed by the Mayor's talk in `mayorback`) |
+| mayorback | the Mayor at node 954463866 (DOWN, RIGHT, DOWN, DOWN; `StartConversationID`, `AddJournalEntry`), then DOWN, DOWN, LEFT, DOWN, DOWN, RIGHT to the castle landing node |
 | castle6 | A on the landing node, the Grand Hall, the orange door, a click on Fuseless: he talks of the Neverglades (`StartConversationID`) |
 | neverglades | Yes: `StartQuest` (find Dr. Sonderbar), the talk ends (`StopConversation`) |
 | swamp | the Command Room's left monitor, the Neverglades on the region map (`SetNextRegion`), the launch button: `swamp_level`, `ExplorationInit` |
@@ -165,6 +165,7 @@ load messages, never from pictures.
 | zig2 | Zig's thanks, UP to the first forcefield node (`map node 387135989`): he talks of the forcefields, then the Electro-Trace instructions and start (`StartChallenge`, `minigame_gameflow_control_gameplay_entry`) |
 | swtrace | Electro-Trace: the picture is picked at random, this run's is a spiral under three waves; `tools/playthrough_neverglades_trace_path.txt` (from the screen's white pixels, thinned and followed from the top left end to the spiral's centre, 3.5 px a frame) wins it first try (`SetFinalChallengeScore`) |
 | swportal | the Success screen's A (`DeinitChallenge`): the forcefield is gone, the node is an Enter node and A walks to the pad beyond (`map node 1172547493`) |
+| bugpatrol | UP onto the Bug Mashing node meets a patrol (Soulcrusher) first: the battle driver wins it (round 21), results, Field Repair |
 | bugmash | Bug Mashing, the Neverglades' moving challenge: the monster's event (`+0x6B4`, converted by the loader) starts it, the instructions, the hand swats the bugs while the Nunchuk is swung (`tools/playthrough_neverglades_bug_path.txt`), the Success screen's A (`DeinitChallenge`), back on the map |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
