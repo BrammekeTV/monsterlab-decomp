@@ -136,7 +136,7 @@ void fn_80029B28(u8* obj, u8* arg1) {
 // 0x8002A180
 // Refreshes the sub-object positions, advances the random offset at +0x8, and returns 1.
 s32 fn_8002A180(u8* arg0) {
-    f32 out[2];
+    f32 out[3];  // the callee (fn_8002C444) fills three floats
     (*(void (**)(void*))(*(u8**)arg0 + 0x18))(arg0);
     fn_8002C444(out, arg0 + 0xB8, lbl_805FCAA8);
     *(f32*)(arg0 + 0x2C) = out[0];
