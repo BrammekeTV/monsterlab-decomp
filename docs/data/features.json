@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "23:11",
+   "text": "47 routines of the castle brazier experiment (the wand, the bowl and its symbols) now have proper names, and 80 more empty routines are decompiled (round 28)."
+  },
+  {
+   "date": "2026-12-06",
    "time": "23:10",
    "text": "Tidier lab: the shared menu routines now live together in one place, with the game playing exactly as before."
   },
