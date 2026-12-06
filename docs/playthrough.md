@@ -165,6 +165,7 @@ load messages, never from pictures.
 | zig2 | Zig's thanks, UP to the first forcefield node (`map node 387135989`): he talks of the forcefields, then the Electro-Trace instructions and start (`StartChallenge`, `minigame_gameflow_control_gameplay_entry`) |
 | swtrace | Electro-Trace: the picture is picked at random, this run's is a spiral under three waves; `tools/playthrough_neverglades_trace_path.txt` (from the screen's white pixels, thinned and followed from the top left end to the spiral's centre, 3.5 px a frame) wins it first try (`SetFinalChallengeScore`) |
 | swportal | the Success screen's A (`DeinitChallenge`): the forcefield is gone, the node is an Enter node and A walks to the pad beyond (`map node 1172547493`) |
+| bugmash | Bug Mashing, the Neverglades' moving challenge: the monster's event (`+0x6B4`, converted by the loader) starts it, the instructions, the hand swats the bugs while the Nunchuk is swung (`tools/playthrough_neverglades_bug_path.txt`), the Success screen's A (`DeinitChallenge`), back on the map |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 

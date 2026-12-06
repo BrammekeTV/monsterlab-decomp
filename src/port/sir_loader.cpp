@@ -1697,6 +1697,7 @@ static const SirField kAnimEventFields[] = {
 // Every field is a 32-bit word. Told from the other objects an entity can point at by the default hash at +0x60.
 #define CHAR_DEF_SIZE 0x250
 #define CHAR_PATH_SPEED 0x9F4   // in the entity object itself
+#define CHAR_EVENT_TARGET 0x6B4 // in the entity object itself: the event a moving challenge's monster sends (c->eventTarget)
 
 // Type 14: the monsters that patrol a level (the village's walk between its nodes). Their definitions were left
 // unconverted, so the animation speed at +0xB8 read as 4.6e-41: no animation step and no turn towards the walk.
@@ -2184,6 +2185,11 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     // A character's walking speed (+0x9F4: 3.5, 6 or 7 in the files), which PathSetSpeed is given. Unconverted a pumpkin
     // that got away crawled at 8e-41 and never reached its node: PumpkinEscape did not end and the map stayed paused.
     if (CharDefKind(kind) && LevelSpan(addr + CHAR_PATH_SPEED, 4, imageSize, &o) && !PlanHas(plan, o, REGION_U32_ARRAY) &&
+        !PlanAdd(plan, o, 4, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
+    // A moving challenge's monster (Neverglades) sends the challenge's event, the word at +0x6B4 (MovingChallengeGameEntry,
+    // GameFlowSignal(c->eventTarget)). Unconverted the event was 0x7D751A71 for 0x711A757D: no screen state answered it, the
+    // challenge never started and the map stayed paused.
+    if (CharDefKind(kind) && LevelSpan(addr + CHAR_EVENT_TARGET, 4, imageSize, &o) && !PlanHas(plan, o, REGION_U32_ARRAY) &&
         !PlanAdd(plan, o, 4, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
     if ((e = EntityContainerPlan(plan, image, imageSize, Be32(ent + 0x8C))) != SIR_OK) return e;
     // Scene object (+0x90). Object at +0x9C: fn_8012F8B8 reads the id at +8 for a type 6 entity.

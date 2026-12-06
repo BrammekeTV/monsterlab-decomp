@@ -133,7 +133,7 @@ void fn_80029D08(u8* p, f32 dt) {
         sub = *(u8**)(p + 0x104 + idx * 4);
         (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 2);
 
-        f32 out[2];
+        f32 out[3];  // the callee (fn_8002C444) fills three floats
         fn_8002C444(out, p + 0xB8, dt * (*(f32*)(p + 0x4) * (f32)(*(s32*)(p + 0x8))));
         *(f32*)(p + 0x2C) = out[0];
         *(f32*)(p + 0x30) = out[1];
