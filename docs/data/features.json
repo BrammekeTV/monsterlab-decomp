@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "22:54",
+   "text": "Tidier lab: the Lightning Tower's routines, ten menu and font systems, and the newest-named battle, save, audio and map routines now each live in their own place. The game plays exactly as before."
+  },
+  {
+   "date": "2026-12-06",
    "time": "22:41",
    "text": "22 more of the lab's routines are decompiled (round 27), mostly the small graphics-chip setup steps and thin helpers."
   },
