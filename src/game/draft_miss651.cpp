@@ -16,29 +16,25 @@ extern "C" {
 u8*   CharacterGetGround(u8* c);                              // 0x8005A520
 void  CharacterSetMoved(u8* c);                               // 0x800533C8
 void  CharacterSetRotated(u8* c);                             // 0x800533EC
-void* ChoiceDestroy(void* c, s32 del);                        // 0x8020F394
-u8*   FighterFromStats(u8* stats);                            // 0x80213F8C
-s32   FighterStatsGet(u8* stats, s32 i);                      // 0x80213FB8
-u8**  FighterStatsGetPart(u8* stats, s32 slot);               // 0x80213FE0
+
 BOOL  PadButtonHeld(s32 button);                              // 0x801474EC
-s32   PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
+
 void* PhysicsBodyGet(void* handle);                           // 0x801B1840
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
 void  RayHitInit(u8* hit);                                    // 0x80055CD8
 BOOL  RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2);   // 0x801B203C
-const char* ReactionName(s32 id);                             // reaction_names.cpp
+
 void  ScalarSet(f32* out, f32 v);                             // 0x80053250
 void* ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 u32   StringHash(const char* s);                              // 0x801EB704
-int   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
-char* strcpy(char* d, const char* s);
+
 void  Vec3AddTo(Vec3* v, const Vec3* d);                      // 0x800544FC
 void  Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);  // 0x80053224
 void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80053370
 void  fn_8003CB1C(u8* p);                                     // 0x8003CB1C
 u8*   fn_8003CF14(u8* p);                                     // 0x8003CF14
-void  FighterStatsGetChoice(u8* dst, u8* src);                          // 0x80041810 (copy a choice)
+
 u8*   fn_800526DC(u8* c);                                     // 0x800526DC
 f32   fn_8005334C(u8* a3);                                    // 0x8005334C
 u8*   fn_80053410(u8* c);                                     // 0x80053410
@@ -52,7 +48,7 @@ void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
 void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
 BOOL  fn_80056834(u8* obj);                                   // 0x80056834
 u8    fn_8006C65C(u8* obj);                                   // 0x8006C65C
-void  fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);   // 0x80121508
+
 void  fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 s32   fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);              // 0x8019BBA4
@@ -69,23 +65,19 @@ void  fn_8020A398(s32 handle);                                // 0x8020A398
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gWorldState[];          // 0x803E6D00 (first word: world block pointer)
 extern u8   lbl_80348F38[];         // 0x80348F38 (dispatch table: +0x24 set property, indexed by type byte * 4)
-extern u8   lbl_803C2A20[];         // 0x803C2A20
+
 extern u8   lbl_803C4298[];         // 0x803C4298 (level info block)
 extern f32  lbl_803C4D48[];         // 0x803C4D48 (wheel center, 3 floats)
 extern s32  lbl_803C4E50[];         // 0x803C4E50 (debug angle table, degrees)
 extern f32  lbl_80357858[];         // 0x80357858 (wheel marker angle offsets)
-extern const char lbl_80354800[];   // 0x80354800 "Not found"
-extern const char lbl_8035480C[];   // 0x8035480C "NOT FOUND"
-extern const char lbl_805F8200[];   // 0x805F8200 (empty string)
+
 extern u8   lbl_805FAFDC;           // 0x805FAFDC
 extern u8   lbl_805FB044;           // 0x805FB044
 extern s32  lbl_805FB048;           // 0x805FB048
 extern s32  lbl_805FB04C;           // 0x805FB04C
 extern u8   lbl_805FB050;           // 0x805FB050
 extern u8   lbl_805FB051;           // 0x805FB051
-extern f32  lbl_805FB05C;           // 0x805FB05C
-extern f32  lbl_805FB060;           // 0x805FB060
-extern f32  lbl_805FB064;           // 0x805FB064
+
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 extern f32  lbl_805FC958;           // 0x805FC958
 extern f32  lbl_805FCBB0;           // 0x805FCBB0
@@ -103,17 +95,11 @@ extern f32  lbl_805FD018;           // 0x805FD018
 extern f32  lbl_805FD098;           // 0x805FD098
 extern f32  lbl_805FD0B4;           // 0x805FD0B4
 extern f32  lbl_805FD0B8;           // 0x805FD0B8
-extern f32  lbl_805FD118;           // 0x805FD118
-extern f32  lbl_805FD128;           // 0x805FD128
-extern f32  lbl_805FD138;           // 0x805FD138
-extern f32  lbl_805FD13C;           // 0x805FD13C
+
 extern f32  lbl_805FD358;           // 0x805FD358
 }
 
 extern "C++" void* gScreenSets;          // 0x805FB654
-struct StringTable;
-extern "C++" StringTable* gStringTable;   // 0x805FB910
-extern "C++" StringTable* gStringTable2;  // 0x805FB90C
 
 extern "C" {
 
@@ -461,113 +447,6 @@ s32 fn_8003E560(s32 idx) {
         }
     }
     return 0;
-}
-
-// 0x800412DC
-// Battle debug overlay: for both fighters prints the chosen action, energy / stat numbers and
-// for each of the five part slots the part name with tier, defIndex / defect and a damage value;
-// then three timers (round, total combat, total animation, last combat).
-void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
-    char buf[0x100];
-    u8 saved = lbl_803C2A20[0x820];
-    lbl_803C2A20[0x820] = 1;
-
-    SysSprintf(buf, "ROUND: %d", *(s32*)(gBattle + 0xA10));
-    fn_80121508(buf, 0x140, 0x32, (s32)0xFF00FFFF, 1, 0, lbl_805FD138, lbl_805FD118);
-
-    for (s32 f = 0; f < 2; f++) {
-        s32 yRow = f * 0x1E;
-        s32 xCol = f * 0x10E;
-        s32 dmgOff = f * 0x38;
-        s32 xBlk = f * 0x12C;
-
-        u8* stats = *(u8**)(gBattle + f * 4 + 0xA00) + 0x20;
-        s32 choice[3];
-        FighterStatsGetChoice((u8*)choice, stats);
-        s32 id = choice[0];
-        ChoiceDestroy(choice, -1);
-        if (id == -1) continue;
-
-        // The action table entry (0x14 bytes) is also copied twice onto the stack here
-        // (dead struct temporaries); only its +4 field (action type) is used.
-        u8* act = *(u8**)(gGameDb->data + 0x430) + id * 0x14;
-        strcpy(buf, ReactionName(*(s32*)(act + 4)));
-        fn_80121508(buf, 0x12C, yRow + 0x64, -1, 1, 0, lbl_805FD13C, lbl_805FD118);
-
-        u8* torso = *(u8**)*(u8**)(FighterFromStats(stats) + 0x10);
-        s32 energy = PartGetBattleEnergy((const PartInstance*)torso, (u8**)FighterFromStats(stats));
-        SysSprintf(buf, "%d / %d", FighterStatsGet(stats, 3), energy);
-        fn_80121508(buf, xCol + 0xB9, 0x3C, -1, 1, 1, lbl_805FD128, lbl_805FD118);
-        SysSprintf(buf, "%d", FighterStatsGet(stats, 1));
-        fn_80121508(buf, xCol + 0x87, 0x3C, -1, 1, 1, lbl_805FD128, lbl_805FD118);
-
-        for (s32 j = 0; j < 5; j++) {
-            s32 yPart = j * 0x14;
-            u8** slotp = *(u8***)(FighterFromStats(stats) + j * 4);
-            if (slotp != NULL) {
-                u8* inst = *slotp;
-                u8** gp = FighterStatsGetPart(stats, j);
-                PartDef def;
-                PartDbGetDef(&def, gGameDb, *(s32*)inst);
-                // (the 0x50-byte definition is copied once more on the stack; only +4 is read)
-                s32 tid = TextIdFromHash(def.tierName[0]);
-                const char* name;
-                if ((u32)(tid + 0x10000) == 0xFFFF) {
-                    name = lbl_80354800;
-                } else if ((tid & 0x80000000) && gStringTable2 != NULL) {
-                    u8* t2 = (u8*)gStringTable2;
-                    u8* arr = *(u8**)t2;
-                    if (arr != NULL && (u32)(tid & 0x7FFFFFFF) < *(u32*)(t2 + 0xC)) {
-                        name = *(const char**)(arr + ((u32)tid << 2));
-                    } else if ((u32)((tid & 0x7FFFFFFF) + 0x10000) == 0xFFFF) {
-                        name = lbl_8035480C;
-                    } else {
-                        name = lbl_805F8200;
-                    }
-                } else {
-                    u8* t1 = (u8*)gStringTable;
-                    u8* arr = *(u8**)t1;
-                    if (arr != NULL && (u32)tid < *(u32*)(t1 + 0xC)) {
-                        name = *(const char**)(arr + ((u32)tid << 2));
-                    } else if ((u32)(tid + 0x10000) == 0xFFFF) {
-                        name = lbl_8035480C;
-                    } else {
-                        name = lbl_805F8200;
-                    }
-                }
-                SysSprintf(buf, "%s (%d)", name, (s32)PartGetTier((const PartInstance*)inst));
-                fn_80121508(buf, xBlk + 0x78, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
-                u8* cur = *gp;
-                SysSprintf(buf, "%d / %d", *(s32*)cur, *(s32*)(cur + 4));
-                fn_80121508(buf, xBlk + 0xC8, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
-            }
-
-            // Damage dealt to this slot (negated), 0 when the hit record chain is missing.
-            s32 dmg = 0;
-            u8* hits = *(u8**)(gBattle + 0xA0C);
-            if (hits != NULL) {
-                u8* h = *(u8**)(hits + dmgOff + j * 4 + 4);
-                if (h != NULL) {
-                    u8** q = *(u8***)(h + 4);
-                    if (q != NULL) {
-                        dmg = -**(s32**)q;
-                    }
-                }
-            }
-            SysSprintf(buf, "%d", dmg);
-            fn_80121508(buf, xBlk + 0xF0, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
-        }
-    }
-
-    lbl_805FB05C = lbl_805FB05C + dt;
-    SysSprintf(buf, "Total combat time: %.0f", (f64)lbl_805FB05C);
-    fn_80121508(buf, 0x1A4, 0x64, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
-    SysSprintf(buf, "Total animation time: %.0f", (f64)lbl_805FB060);
-    fn_80121508(buf, 0x1A4, 0x78, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
-    SysSprintf(buf, "Last combat time: %.0f", (f64)lbl_805FB064);
-    fn_80121508(buf, 0x1A4, 0x8C, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
-
-    lbl_803C2A20[0x820] = saved;
 }
 
 // 0x8005628C

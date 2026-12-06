@@ -20,16 +20,6 @@ extern "C" u8* fn_8002A7F8(u8* a3, s32 a4) {
     return slot;
 }
 
-// 0x80041810
-extern "C" void FighterStatsGetChoice(u8* a3, u8* a4) {
-    u32 first = *(u32*)(a4 + 0x18);
-    u8 second = *(u8*)(a4 + 0x1c);
-    u32 third = *(u32*)(a4 + 0x20);
-    *(u32*)(a3 + 0x0) = first;
-    *(u8*)(a3 + 0x4) = second;
-    *(u32*)(a3 + 0x8) = third;
-}
-
 // 0x8004E2E4
 // True when the word at 0x89C of the entry a4 of the table at a3 is not zero.
 extern "C" u32 CharacterHasPart(s32 a3, s32 a4) {

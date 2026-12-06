@@ -56,7 +56,7 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
 u8*   fn_8005CC30(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
 void  AiCharacter_Reset(u8* c, s32 a, s32 b);             // 0x8005D3C4
 void  fn_8020EA34(u8* a3);                          // 0x8020EA34
-u8*   LimbStatusDestroy(u8* obj, s32 del);                // 0x802149AC
+
 u8*   fn_8020EA94(u8* p, s32 del);                  // 0x8020EA94
 u8*   GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0
 BOOL  fn_801B50B0(void* unused, u8* obj);           // 0x801B50B0
@@ -67,6 +67,10 @@ void  ReactionBuildForActionRow(char* out, s32 limb, void* fighter, s32 action);
 }
 
 extern "C" {
+
+extern "C" {
+void FighterSlot_Delete(u8* arg0, s32 arg1);  // 0x8020E864
+}
 
 // 0x800D8114
 void fn_800D8114(u8* arg0) {
@@ -201,34 +205,6 @@ void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
         if (*(s32*)(rec + 0x68) != 0) {
             *(s32*)(rec + 0x68) = 0;
             *(s32*)(*(u8**)(arg0 + 0x4) + off + 0xA8) = 0;
-        }
-    }
-}
-
-// 0x8020E864
-// Releases the object at +0x8 (vtable slot 0x8 with arg 1, then clears it), releases the five objects in
-// the +0xC slot array the same way, calls LimbStatusDestroy on the sub-block at +0x28 and deletes the object when arg1 > 0.
-void FighterSlot_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        u8* p = *(u8**)(arg0 + 0x8);
-        if (p != NULL) {
-            (*(void (**)(u8*, s32))(*(u8**)p + 0x8))(p, 1);
-            *(void**)(arg0 + 0x8) = NULL;
-        }
-        p = *(u8**)(arg0 + 0x8);
-        if (p != NULL) {
-            (*(void (**)(u8*, s32))(*(u8**)p + 0x8))(p, 1);
-        }
-        for (s32 i = 0; i < 5; i++) {
-            u8* obj = *(u8**)(arg0 + 0xC + i * 4);
-            if (obj != NULL) {
-                (*(void (**)(u8*, s32))(*(u8**)obj + 0x8))(obj, 1);
-                *(void**)(arg0 + 0xC + i * 4) = NULL;
-            }
-        }
-        LimbStatusDestroy(arg0 + 0x28, -1);
-        if (arg1 > 0) {
-            operator_delete(arg0);
         }
     }
 }

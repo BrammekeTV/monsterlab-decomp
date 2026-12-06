@@ -110,15 +110,6 @@ typedef s32 (*VIntFn)(void* self);
 
 extern "C" {
 
-// 0x8003CF40
-// Script callback: true when every combat part zone slot (lbl_805FB038 of them) is loaded.
-u32 /*0x06*/ CombatPartZonesAreLoaded(void) {
-    for (s32 i = 0; i < lbl_805FB038; i++) {
-        if (lbl_803C4E28[i] == 0) return 0;
-    }
-    return 1;
-}
-
 // 0x8001C968
 // Script callback: gives the current fighter object (first word of the manager) an empty monster:
 // builds preset 0 at +0x898, allocates its 0x68-byte record and resets the five per-slot counters.

@@ -7,7 +7,7 @@ extern "C" {
 extern "C++" f32 GetOne(void);  // 0x80014208 (session.cpp defines it with C++ linkage)
 
 extern "C" {
-void  BattleHudSetTurn(s32 side, BOOL on);                              // 0x80048BF4
+
 void* ChoiceDestroy(void* c, s32 del);                                  // 0x8020F394
 void  MemFreeSmall(void* p);                                            // 0x801D4340
 void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));         // SDK alarm setter
@@ -54,7 +54,7 @@ extern u8   lbl_805F8C88[];             // 0x805F8C88
 extern u8   lbl_805FB2A8[];             // 0x805FB2A8 (flag byte)
 extern u8   lbl_80559CF8[];             // 0x80559CF8 (pool block)
 extern u8   lbl_8055CAB0[];             // 0x8055CAB0 (choice table)
-extern f32  lbl_805FD228;               // 0x805FD228
+
 extern f32  lbl_805FFAF4;               // 0x805FFAF4
 extern f32  lbl_805FFB2C;               // 0x805FFB2C
 extern f32  lbl_805FE038;               // 0x805FE038
@@ -65,27 +65,6 @@ extern f32  lbl_805FE550;               // 0x805FE550
 
 // Virtual slot calls below use the repo form (*(void (**)(u8*))(*(u8**)obj + OFF))(obj).
 extern "C" {
-
-// 0x8004B3E0
-// Advances the timer at +0xC by farg0 while it is below the limit at +0x8; returns 0 while running.
-// Once the timer is done, clears the flag bytes at +4/+5 and returns 1. The turn flag (+0x14) ends the turn.
-s32 BattlePresenter_Tick(u8* arg0, f32 farg0) {
-    f32 cur = *(f32*)(arg0 + 0xC);
-    if (*(f32*)(arg0 + 0x8) > cur) {
-        f32 next = cur + farg0;
-        *(f32*)(arg0 + 0xC) = next;
-        if (next >= lbl_805FD228 && *(u8*)(arg0 + 0x14) != 0) {
-            BattleHudSetTurn(*(s32*)(arg0 + 0x10), 0);
-        }
-        return 0;
-    }
-    if (*(u8*)(arg0 + 0x14) != 0) {
-        BattleHudSetTurn(*(s32*)(arg0 + 0x10), 0);
-    }
-    *(u8*)(arg0 + 0x4) = 0;
-    *(u8*)(arg0 + 0x5) = 0;
-    return 1;
-}
 
 // 0x8005F460
 // Scales farg0 by GetOne() unless the global flag is set and lbl_805FB9A4 is nonzero, then calls CharacterBase_TakeDamage.

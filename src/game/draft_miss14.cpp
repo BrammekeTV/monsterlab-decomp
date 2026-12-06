@@ -29,8 +29,7 @@ void*  fn_801B7198(void* anim, s32 a);                               // 0x801B71
 s32    fn_801ED538(u8* a3);                                          // 0x801ED538
 u8*    fn_801ED6E4(u32 a0);                                          // 0x801ED6E4
 BOOL   fn_801F5220(void);                                            // 0x801F5220
-void   fn_801F5714(s32 flags);                                       // 0x801F5714
-void   fn_801F5814(s32 a);                                           // 0x801F5814
+
 u8     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
 u32    RandomU32(void);
 
@@ -479,14 +478,6 @@ u32 CharacterGetGroundMatBelow(u32 /*0x2E*/ a0) {
     case 9:  return 0x1A811CBEu;
     default: return 0xDC1BFEC5u;  // "default"
     }
-}
-
-// 0x8013FE28
-// Cancels the current battle: fn_801F5714(1), posts event 0x4E, then fn_801F5814(1).
-void CancelBattle(void) {
-    fn_801F5714(1);
-    EventPost(0x4E, NULL);
-    fn_801F5814(1);
 }
 
 // 0x801D8C04
