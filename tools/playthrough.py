@@ -852,9 +852,69 @@ STAGES = [
     # Yes: Fuseless sends you to the Neverglades to find Dr. Sonderbar; the quest starts.
     Stage("neverglades", "Yes: the Neverglades quest (find Dr. Sonderbar) starts, the talk ends", 434000,
           [call("StartQuest", 431900), call("AddJournalEntry", 431900), call("StopConversation", 432500)],
-          press=("A@432000", "A@433000-439000/250"),
+          press=("A@432000", "A@433000-433900/250"),
           pointer=("1050,594@431900",)),
-    # Later stages go here (a deadline after 434000, frames counted from the run's start).
+    # The Command Room's left monitor, the region map: the Neverglades (the swamp island), the launch button. Zig, a scientist,
+    # meets the monster, a patrol on the first walk, Zig's thanks; the first forcefield on the way to Dr. Sonderbar is an
+    # Electro-Trace (the picture is picked at random: this run's is a spiral and three waves).
+    Stage("swamp", "Fuseless's quest: the Command Room's Trouble-Scope, the Neverglades picked on the region map, the launch button: the swamp level", 436500,
+          [call("SetNextRegion", 434000), level("swamp_level", 434500), call("ExplorationInit", 435000)],
+          press=(
+         "A@433200", "A@434400", "A@435100",
+),
+          pointer=(
+         "300,450@433100", "450,645@434300", "1434,954@435000",
+)),
+    Stage("zig", "the monster lands in the Neverglades: Zig talks (StartConversationID), A carries his lines", 441500,
+          [call("StartConversationID", 435500), call("StopConversation", 438000)],
+          press=(
+         "A@437500", "A@437800", "A@438100",
+),
+          pointer=(
+         "1434,954@439245", "1434,954@439745", "1434,954@440495", "1434,954@441495",
+)),
+    Stage("swamppatrol", "UP meets a patrol (Ambisagrus): won in round 8, results, Combat Awards, Field Repair", 451000,
+          [state("battle phase 8 (patrol beaten)", r"battle phase 8 ", 442000), call("SetUpCombatRewardsScreen", 445000), call("AssignFieldRepairHealthPointsToPlayer", 449000)],
+          press=(
+         "UP@441530-441630", "A@442647-445843/150", "STICK_UP@442597-443497", "STICK_UP@443797-444697",
+         "STICK_UP@444997-445843", "A@446643", "A@446993", "A@447993", "A@448243", "STICK_UP@448643-448943",
+         "SWING@448693-449593", "STICK_LEFT@449143-449293", "STICK_RIGHT@449343-449493",
+),
+          pointer=(
+         "1434,954@442592", "1380,720@442597", "1431,939@446443", "570,849@446943", "1395,786@447963",
+         "1389,936@448143", "1350,855@450043",
+)),
+    Stage("zig2", "Zig's thanks, UP to the first forcefield node: Zig talks of the forcefields, the Electro-Trace instructions and start", 456700,
+          [call("StopConversation", 452000), state("map node 387135989 (the forcefield)", r"map node 387135989 ", 453000), call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000)],
+          press=(
+         "A@450143", "UP@450673-450773", "UP@451173-451273", "UP@451673-451773", "A@452163", "A@452463", "A@452763",
+         "UP@453073-453173", "UP@453573-453673", "UP@454073-454173", "A@454563", "A@454863", "A@455163", "A@455463",
+         "A@455863", "A@456263",
+),
+          pointer=(
+         "1350,855@450638", "1350,855@451138", "1350,855@451638", "1350,855@452138", "1350,855@452438",
+         "1350,855@452738", "1350,855@453038", "1350,855@453538", "1350,855@454038", "1350,855@454538",
+         "1350,855@454838", "1350,855@455138", "1350,855@455438", "1350,855@455738", "1401,786@455763",
+         "1401,786@455838", "1401,786@456138", "1401,930@456163", "1401,930@456238", "1401,930@456638",
+)),
+    Stage("swtrace", "Electro-Trace on the forcefield (a spiral and three waves, tools/playthrough_neverglades_trace_path.txt): the challenge won", 457500,
+          [call("minigame_gameflow_control_success_outro_entry", 457000), call("SetFinalChallengeScore", 457000)],
+          press=(
+         "A@456760-457450",
+),
+          pointer=(
+         "1401,930@456640",
+),
+          path="playthrough_neverglades_trace_path.txt"),
+    Stage("swportal", "the Success screen, the forcefield is gone: A on the Enter node walks to the pad beyond (map node 1172547493)", 458400,
+          [call("DeinitChallenge", 457500), state("the pad beyond the forcefield", r"map node 1172547493 ", 457800)],
+          press=(
+         "A@457530", "A@457763",
+),
+          pointer=(
+         "1320,855@457480", "1320,855@457738", "1320,855@458338",
+)),
+    # Later stages go here (a deadline after 458400, frames counted from the run's start).
 ]
 
 
