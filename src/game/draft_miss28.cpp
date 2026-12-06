@@ -128,22 +128,6 @@ void fn_801DFEA8(u8* arg0, s32 arg1, s32 arg2) {
     *(s32*)(p + 0x4) = *(s32*)(p + 0x4) & (s32)~((u32)1 << bit);
 }
 
-// 0x801DFF74
-// Stores float farg0 into slot arg1 (of 0x20 floats at +4) when arg1 < 0x20.
-void fn_801DFF74(u8* arg0, u32 arg1, f32 farg0) {
-    if (arg1 < 0x20U) {
-        *(f32*)(arg0 + arg1 * 4 + 0x4) = farg0;
-    }
-}
-
-// 0x801DFFCC
-// Adds arg2 to slot arg1 (of 0x20 ints at +4) when arg1 < 0x20.
-void fn_801DFFCC(u8* arg0, s32 arg1, s32 arg2) {
-    if ((u32)arg1 < 0x20U) {
-        *(s32*)(arg0 + arg1 * 4 + 0x4) = arg2 + *(s32*)(arg0 + arg1 * 4 + 0x4);
-    }
-}
-
 // 0x801ED554
 // Builds a 4-byte key from the default record (lbl_805FB710) or from arg1 (mode 2), looks it up,
 // and copies the found or default record into arg0.
@@ -305,20 +289,6 @@ ScriptValue LeaveInterlabLink(void) {
         r31 = 1;
     }
     return (r31 == 0) ? 1 : 0;
-}
-
-// 0x800AEBDC
-// Tail call: if a0 and a0->+0x26C are non-NULL, calls slot 0x84 of the sub-object with a1.
-void GrowJuiceTentacle_HeadPlayAnimation(void* a0, u32 a1) {
-    u8* sub;
-    if (a0 == NULL) {
-        return;
-    }
-    sub = *(u8**)((u8*)a0 + 0x26C);
-    if (sub == NULL) {
-        return;
-    }
-    (*(FnVoidObjU32*)(*(u8**)sub + 0x84))(sub, a1);
 }
 
 // 0x800EBE2C

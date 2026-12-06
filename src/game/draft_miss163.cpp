@@ -17,7 +17,7 @@ extern "C++" void* gEventMgr;   // 0x805FB6C8
 extern "C" {
 void  EntitySyncTransform(void* entity, int a);                // 0x801B4F4C
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
-u32   RandomU32(void);
+
 u32   StringHash(const char* s);
 int   SysSprintf(char* buf, const char* fmt, ...);
 s32 TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
@@ -56,7 +56,7 @@ void  fn_801B1778(void* p, s32 a);                             // 0x801B1778
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
 void  fn_801DA344(u8* obj, u8* prop);                          // 0x801DA344
 void  fn_801DA750(u8* obj, s32 state);                         // 0x801DA750
-void  fn_801E93EC(u8* list, u8* entry);                        // 0x801E93EC
+
 void  fn_801ED130(void* p);                                    // 0x801ED130
 
 extern const char lbl_80355530[];   // 0x80355530
@@ -82,7 +82,7 @@ extern s32 lbl_805FB4E8;            // 0x805FB4E8
 extern s32 lbl_805FB4EC;            // 0x805FB4EC
 extern f32 lbl_805FB510;            // 0x805FB510
 extern void* lbl_805FB658;          // 0x805FB658
-extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool)
+
 extern u8* lbl_805FBA78;            // 0x805FBA78
 extern u8  lbl_805FBA7C;            // 0x805FBA7C
 extern u8* lbl_805FBBE0;            // 0x805FBBE0
@@ -308,95 +308,6 @@ void CharacterFaceDirection(Character* c, const Vec3* dirIn, BOOL now) {
     } else {
         *(u32*)(p + 0x838) |= 0x10000000u;
     }
-}
-
-typedef s32 (*ZonePoolCb)(u8* self, void* arg, f32 dt);
-
-// Resolves a pool handle (low byte = slot, high byte = generation) to its entry, or NULL.
-static u8* ZonePoolEntry(u16 h) {
-    u8* pool = lbl_805FB8D8;
-    u32 idx = h & 0xFF;
-    if (idx < 0xFF && (h & 0xFF00) != 0) return pool + (idx << 7);
-    return NULL;
-}
-
-// Calls the entry's callback with dt (adds dt to its timer first, stores the result byte at
-// +0x7E). Returns 3 (finished) when the entry has no callback.
-static s32 ZonePoolCall(u8* e, f32 dt) {
-    s32 r = 3;
-    if (*(ZonePoolCb*)(e + 0x6C) != NULL) {
-        *(f32*)(e + 0x70) = *(f32*)(e + 0x70) + dt;
-        r = (*(ZonePoolCb*)(e + 0x6C))(e, *(void**)(e + 0x68), dt);
-        e[0x7E] = (u8)r;
-    }
-    return r;
-}
-
-// Runs an entry's callback once with dt = 0 (state 0x40 while running, 0x80 when done).
-static void ZonePoolRun(u8* e) {
-    e[0x7F] = 0x40;
-    ZonePoolCall(e, 0.0f);
-    e[0x7F] = 0x80;
-}
-
-// Walks the entry chain starting at the list head: entries in state 0x40 are run, entries that
-// were already finished (0x80) are handed to fn_801E93EC. Clears the dirty flag (bit 1).
-static void ZoneFlush(u8* z) {
-    u8* e = ZonePoolEntry(*(u16*)(z + 0));
-    while (e != NULL) {
-        u8* next = ZonePoolEntry(*(u16*)(e + 0x78));
-        u8 st = e[0x7F];
-        if (st == 0x40 && st != 0x80) ZonePoolRun(e);
-        if (st == 0x80) fn_801E93EC(z, e);
-        e = next;
-    }
-    *(u16*)(z + 6) = *(u16*)(z + 6) & 0xFFFD;
-}
-
-// 0x801E97FC
-// Per-frame update of a zone effect list (head handle +0, tail handle +2, flags +6: bit0 =
-// updating, bit1 = needs flush). Steps every entry in state 0x10 (start) / 0x20 (running) with dt;
-// a callback returning 3 finishes the entry (state 0x80) and flags a flush, other results stop
-// the walk. A pending flush runs ZoneFlush before and after.
-void ZoneEffectsUpdate(void* effects, f32 dt) {
-    u8* z = (u8*)effects;
-    if (*(u16*)(z + 6) & 2) ZoneFlush(z);
-    if (*(u16*)(z + 6) & 1) return;
-    u16 head = *(u16*)(z + 0);
-    if (!((head & 0xFF) < 0xFF && (head & 0xFF00) != 0)) return;
-    u8* e = ZonePoolEntry(head);
-    u8* tail = ZonePoolEntry(*(u16*)(z + 2));
-    *(u16*)(z + 6) = *(u16*)(z + 6) | 1;
-    while (e != NULL) {
-        s32 r;
-        if (e[0x7F] == 0x10) {
-            if (*(u16*)(z + 6) & 1) {
-                r = ZonePoolCall(e, 0.0f);
-                if (r == 3) {
-                    if (e[0x7F] != 0x80) ZonePoolRun(e);
-                    *(u16*)(z + 6) = *(u16*)(z + 6) | 2;
-                } else {
-                    e[0x7F] = 0x20;
-                }
-            }
-            if (!(*(u16*)(z + 6) & 1)) return;
-        }
-        if (e[0x7F] == 0x20) {
-            r = ZonePoolCall(e, dt);
-            if (!(*(u16*)(z + 6) & 1)) return;
-            if (r != 2) {
-                if (r < 2 || r >= 4) break;
-                if (e[0x7F] != 0x80) ZonePoolRun(e);
-                if (!(*(u16*)(z + 6) & 1)) return;
-                *(u16*)(z + 6) = *(u16*)(z + 6) | 2;
-            }
-        }
-        if (e == tail) break;
-        e = ZonePoolEntry(*(u16*)(e + 0x78));
-    }
-    u16 fl = *(u16*)(z + 6);
-    *(u16*)(z + 6) = fl & 0xFFFE;
-    if (fl & 2) ZoneFlush(z);
 }
 
 typedef void* (*MgrVFn0)(void*);
@@ -651,62 +562,6 @@ void fn_800699E4(u8* prop, u32 state, f32 t) {
             }
         }
     }
-}
-
-// Bounds-checked access to the entry table at db+0x2DCDC (0x88 bytes each, count at +0x36454);
-// an out-of-range index yields entry 0.
-static u8* DbGroup(u8* db, s32 i) {
-    s32 c = *(s32*)(db + 0x36454);
-    s32 r = i < 0 ? 0 : (i > c ? c : i);
-    return (i == r) ? db + 0x2DCDC + i * 0x88 : db + 0x2DCDC;
-}
-
-// Same for the table at db+0x13284 (0x1AC bytes each, count at +0x2DCD8).
-static u8* DbNode(u8* db, s32 i) {
-    s32 c = *(s32*)(db + 0x2DCD8);
-    s32 r = i < 0 ? 0 : (i > c ? c : i);
-    return (i == r) ? db + 0x13284 + i * 0x1AC : db + 0x13284;
-}
-
-// Finds the last node whose id equals `id`; the result may be -1 (then DbNode yields node 0).
-static s32 DbFindNode(u8* db, u32 id) {
-    s32 j = *(s32*)(db + 0x2DCD8) - 1;
-    for (s32 n = j + 1; j > -1 && n != 0; n--) {
-        if (id == *(u32*)DbNode(db, j)) break;
-        j--;
-    }
-    return j;
-}
-
-// 0x800D4730
-// Picks a random node id from group `id` (group entry: id +0, count +0x84, node ids from +4)
-// whose node is free (node word +0x54 == 0). Tries the random pick first, then up to `count`
-// further picks stepping by 1 % count. Returns the node id, or 0 when none is free / the group
-// does not exist.
-s32 ObjDbPickFreeNodeInGroup(void* dbp, s32 id) {
-    u8* db = (u8*)dbp;
-    u32 val = 0;
-    s32 gi = *(s32*)(db + 0x36454) - 1;
-    for (s32 n = gi + 1; gi > -1 && n != 0; n--, gi--) {
-        if (id != *(s32*)DbGroup(db, gi)) continue;
-        u8* grp = DbGroup(db, gi);
-        s32 k = (s32)((f32)RandomU32() * 2.3283064e-10f) % *(s32*)(grp + 0x84);
-        val = *(u32*)(DbGroup(db, gi) + 4 + k * 4);
-        s32 j = DbFindNode(db, val);
-        if (*(s32*)(DbNode(db, j) + 0x54) != 0) {
-            val = 0;
-            for (s32 tries = 0; tries < *(s32*)(DbGroup(db, gi) + 0x84); tries++) {
-                s32 m = *(s32*)(DbGroup(db, gi) + 0x84);
-                k += 1 - ((1 / m) * m);
-                val = *(u32*)(DbGroup(db, gi) + 4 + k * 4);
-                j = DbFindNode(db, val);
-                if (*(s32*)(DbNode(db, j) + 0x54) == 0) return (s32)val;
-                val = 0;
-            }
-        }
-        return (s32)val;
-    }
-    return (s32)val;
 }
 
 // 0x80155D70

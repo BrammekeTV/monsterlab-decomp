@@ -250,54 +250,6 @@ s32 fn_80067C30(u8* arg0, u8* arg1) {
     return 1;
 }
 
-// 0x800D5DE4
-// Depth-first search through a node graph: each node has up to 4 edges (+0x4..+0x10, with
-// edge-blocked flags at +0x24..+0x30). `arg0` is the visited list (count at +0x400, nodes from
-// +0x4). Returns the first reachable node id (+0x0) whose flag byte +0x64 is set or whose
-// type (+0x40) is 0x10, or 0.
-s32 NodeGraphFindStop(u8* arg0, u8* arg1, s32 arg2) {
-    if (arg1 == NULL) return 0;
-    if (*(u8*)(arg1 + 0x64) != 0) return 0;
-
-    s32 result = 0;
-    u32 mask = 0;
-    for (s32 i = 0; i < 4; i++) {
-        if (*(s32*)(arg1 + 0x4 + i * 4) != 0 &&
-            (*(s32*)(arg1 + 0x24 + i * 4) == 0 || arg2 != 0)) {
-            mask |= 1u << i;
-        }
-    }
-
-    u8* edge = arg1;
-    for (s32 i = 0; i < 4; i++, edge += 4) {
-        if (!(mask & (1u << i))) continue;
-        u8* next = NULL;
-        u8* e = *(u8**)(edge + 0x4);
-        if (e != NULL) {
-            next = *(u8**)(e + 0x4);
-            if (arg1 == next) next = *(u8**)(e + 0x8);
-        }
-        if (next == NULL) continue;
-        if (*(u8*)(next + 0x64) != 0 || *(s32*)(next + 0x40) == 0x10) {
-            return *(s32*)(next + 0x0);
-        }
-        s32 count = *(s32*)(arg0 + 0x400);
-        BOOL seen = FALSE;
-        for (s32 k = 0; k < count; k++) {
-            if (*(u8**)(arg0 + 0x4 + k * 4) == next) {
-                seen = TRUE;
-                break;
-            }
-        }
-        if (seen) continue;
-        *(u8**)(arg0 + 0x4 + count * 4) = next;
-        *(s32*)(arg0 + 0x400) = *(s32*)(arg0 + 0x400) + 1;
-        result = NodeGraphFindStop(arg0, next, arg2);
-        if (result != 0) return result;
-    }
-    return result;
-}
-
 // 0x801AA218
 // UI key frame interpolation: evaluates the 4-float value between key frames `k0` and `k1` at
 // time `pos` into `out` (via `buf`, or a local when null). The mode at k0+0x20 picks the curve:

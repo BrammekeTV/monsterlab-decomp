@@ -9,9 +9,7 @@ extern "C++" u8 gIdPool[];
 extern "C++" MEMAllocator gSysAllocator;
 extern "C++" u8* gWorldState;
 extern "C++" s32 gZoneResourceSize;
-struct StringTable;
-extern "C++" StringTable* gStringTable;  // 0x805FB910
-extern "C++" StringTable* gStringTable2;  // 0x805FB90C
+
 extern "C++" u8* lbl_805FBBE0;
 
 typedef void (*VFn)(void* self, ...);
@@ -47,7 +45,7 @@ extern u8  lbl_805FB228;
 extern u8* lbl_805FB220;
 extern u8* lbl_805FB224;
 extern s32 lbl_805FBB38;
-extern const char lbl_805F8200[];
+
 extern const char lbl_805F8EB8[];
 extern const char lbl_805F8EC0[];
 extern const char lbl_805F8EC8[];
@@ -60,7 +58,7 @@ extern const char lbl_805F9178[];
 extern const char lbl_8036C8B8[];
 extern const char lbl_8036C8C8[];
 extern const char lbl_80375E18[];
-extern const char lbl_80354800[];
+
 extern const char lbl_8035480C[];
 
 // Fills the 0x7D0-entry id table (0x40 bytes each) and resets the table flags.
@@ -82,32 +80,6 @@ static void ResetIdTable(s32 arg5) {
         *(s32*)(rec + 0x3C) = 0;
         rec += 0x40;
     } while (i < 0x7D0);
-}
-
-// Shared tail of the lab text getters: id -1 is "not found"; ids with bit 31 come from the second table.
-static const char* LabTextFromId(s32 id) {
-    u32 uid = (u32)id;
-    u8* strs;
-    u32 idx;
-
-    if (id == -1) {
-        return lbl_80354800;
-    }
-    if ((uid & 0x80000000u) != 0 && gStringTable2 != NULL) {
-        strs = *(u8**)((u8*)gStringTable2 + 0x0);
-        if (strs != NULL) {
-            idx = uid & 0x7FFFFFFFu;
-            if (idx < (u32)*(s32*)((u8*)gStringTable2 + 0xC)) {
-                return *(const char**)(strs + idx * 4);
-            }
-        }
-        return lbl_805F8200;
-    }
-    strs = *(u8**)((u8*)gStringTable + 0x0);
-    if (strs != NULL && uid < (u32)*(s32*)((u8*)gStringTable + 0xC)) {
-        return *(const char**)(strs + uid * 4);
-    }
-    return lbl_805F8200;
 }
 
 // 0x801091EC
@@ -241,28 +213,6 @@ u32 fn_8010F7F8(s32 func, u32 sig, u32* args, s32 flag) {
     return result;
 }
 
-// 0x8011BF34
-// Returns the text for the current lab entry (table at +0x25A8) or the "Not found" string.
-const char* fn_8011BF34(u8* arg0) {
-    s32 idx = *(s32*)(arg0 + 0x259C);
-
-    if (idx < *(s32*)(arg0 + 0x2CA8)) {
-        return *(const char**)(*(u8**)(arg0 + idx * 4 + 0x25A8) + 0x2C);
-    }
-    return LabTextFromId(TextIdFromHash(0x557U));
-}
-
-// 0x8011C018
-// Same as fn_8011BF34 but for the entry at (arg1 + base index at +0x25A0).
-const char* fn_8011C018(u8* arg0, s32 arg1) {
-    s32 idx = arg1 + *(s32*)(arg0 + 0x25A0) * 4;
-
-    if (idx >= 0 && idx < *(s32*)(arg0 + 0x2CA8)) {
-        return *(const char**)(*(u8**)(arg0 + idx * 4 + 0x25A8) + 0x2C);
-    }
-    return LabTextFromId(TextIdFromHash(0x557U));
-}
-
 // 0x8011C22C
 // Releases the current lab part and calls the object's vtable slots 0x10 and 0xC when the index is valid.
 u8* fn_8011C22C(u8* arg0) {
@@ -279,18 +229,6 @@ u8* fn_8011C22C(u8* arg0) {
         ret = (*(VFnPtr*)(*(u8**)arg0 + 0xC))(arg0);
     }
     return ret;
-}
-
-// 0x8011D79C
-// Returns the text for the record selected by the save block index (0x128) in the game db table.
-const char* fn_8011D79C(void) {
-    u8* data = *(u8**)((u8*)gGameDb + 0xC);
-    u8* table = *(u8**)(data + 0x63C8);
-    s32 idx = *(s32*)(lbl_805FBBE0 + 0x128);
-    u8* rec = table + idx * 16;
-    u32 hash = *(u32*)(rec + 0x4);
-
-    return LabTextFromId(TextIdFromHash(hash));
 }
 
 // 0x801214E0

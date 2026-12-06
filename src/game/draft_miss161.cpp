@@ -33,45 +33,10 @@ extern f32   lbl_805FF918;              // 0x805FF918 zero constant
 extern u32   lbl_80413430[];            // 0x80413430 pad button mask table
 }
 
-// Hashes of the 0x8008D6BC state-selector switch.
-static const u32 kHashCastleGoodBallA   = 0x67B779E5u;  // "castle_good_ballA"
-static const u32 kHashCastleFireBallA   = 0xBAA6441Fu;  // "castle_fire_ballA"
-static const u32 kHashCastleWaterBallA  = 0x8F25BB8Au;  // "castle_water_ballA"
-static const u32 kHashCastleEarthSymbol = 0xB57069FEu;  // "castle_earth_symbolA"
-static const u32 kHashCastleAirSymbol   = 0xA65DCF50u;  // "castle_air_symbolA"
-static const u32 kHashCastleBadSymbol   = 0xF3B2D25Eu;  // "castle_bad_symbolA"
-
 // Vtable slot 0x2C of the object at +0x138: (self, mode, a, b, c) -> f32.
 typedef f32 (*VFnPos)(u8* self, s32 mode, f32 a, f32 b, f32 c);
 
 extern "C" {
-
-// 0x8008D6BC
-// Stores the state selector at +0x304 and sets the state pair at +0x268/+0x270 (and the byte
-// flag at +0x274 for one selector). Unknown selectors only store the selector.
-void fn_8008D6BC(u8* arg0, u32 arg1) {
-    *(u32*)(arg0 + 0x304) = arg1;
-    if (arg1 == kHashCastleGoodBallA) {
-        *(s32*)(arg0 + 0x268) = 2;
-        *(s32*)(arg0 + 0x270) = 0;
-    } else if (arg1 == kHashCastleFireBallA) {
-        *(s32*)(arg0 + 0x268) = 3;
-        *(s32*)(arg0 + 0x270) = 0;
-    } else if (arg1 == kHashCastleWaterBallA) {
-        *(s32*)(arg0 + 0x268) = 4;
-        *(s32*)(arg0 + 0x270) = 0;
-    } else if (arg1 == kHashCastleEarthSymbol) {
-        *(s32*)(arg0 + 0x268) = 0;
-        *(s32*)(arg0 + 0x270) = 0;
-    } else if (arg1 == kHashCastleAirSymbol) {
-        *(s32*)(arg0 + 0x268) = 1;
-        *(s32*)(arg0 + 0x270) = 0;
-        *(u8*)(arg0 + 0x274) = 1;
-    } else if (arg1 == kHashCastleBadSymbol) {
-        *(s32*)(arg0 + 0x268) = 0;
-        *(s32*)(arg0 + 0x270) = 1;
-    }
-}
 
 // 0x80158C94
 // Packs one 32-bit GX FIFO word from the eleven inputs and writes it with a 0x61 command byte.

@@ -17,20 +17,6 @@ extern f32 lbl_805FEB0C;  // 0.0f
 void QuatGetAxisXY(const Quat* q, Vec3* out);  // 0x801453BC
 Vec3 fn_80124610(u8* a, f32* b);               // 0x80124610
 
-void CharacterSetInCombat(Character* c, BOOL on);  // 0x8004D2B8
-void WorldPreUpdate(void* world);
-void LimbRelease(u8* p);
-void CharacterSetLimb(u8* p, s32 idx, void* elem);
-void CharacterSetMonster(u8* c, u8* monster);
-void* CharacterBuildFighter(void* c, s32 a, s32 b);
-void CharacterResolveLimbHandle(u8* p, s32 idx);
-u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);
-void* LimbCreateSlot(void* id, void* part);
-s32 fn_801A3010(void* obj, void* data);  // 0x801A3010
-extern u8 gWorldState[];
-extern s32 lbl_803C4E28[];
-extern s32 lbl_805FB034;
-extern s32 lbl_805FB038;
 extern u8* lbl_805FBBE0;
 
 s32 TextIdFromHash(u32 hash);  // 0x80120D34
@@ -125,17 +111,6 @@ extern "C++" u32 sLoadFrames;      // 0x805FB2F8 (static in world_update.cpp)
 extern const char lbl_805F8FEC[];
 extern const char lbl_805F8FF4[];
 static const u32 kHashMechanist213 = 0xA2C2A850u;  // "mechanist"
-
-s32 fn_801C0830(u8* zone, u8* box, u8* pos);
-void RayQueryInit(u8* q);  // 0x801B11DC
-extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-extern u8 lbl_80383A88[];  // vtable
-extern u8 lbl_80383A38[];  // vtable
-extern u8 lbl_80383B18[];  // vtable
-extern u8 lbl_803839F0[];  // vtable
-extern u8 lbl_80383AD0[];  // vtable
-
-typedef void (*VCall213)(u8* self, s32 arg);
 
 static f32 Sqrt213(f32 v) { return v <= 0.0f ? 0.0f : sqrtf(v); }
 
@@ -410,96 +385,6 @@ void fn_800E9E54(f32* out, u8* ent, u8* loc, u32 hash) {
     }
     default:
         break;
-    }
-}
-
-// 0x80117430
-// Per-frame step of the character-swap sequence (owner at +0x28 holds up to 5 limb slots). Once
-// all swap flags are set and no slot is mid-load (ids at +0xC6C.. are 0 or >= 1000), detaches the
-// limbs, picks the new monster record and sends the owner event 0x1A. When every flag is set the
-// limbs are re-created from the loaded ids, combat mode is entered and the flags are cleared.
-void fn_80117430(u8* self) {
-    if (*(s32*)(self + 0x38) == 0 && *(s32*)(self + 0x3C) == 0) {
-        s32 ok = 1;
-        for (s32 i = 0; i < lbl_805FB034; i++) {
-            if (lbl_803C4E28[i] == 0) ok = 0;
-        }
-        if (ok != 0) {
-            u8* ch = *(u8**)(self + 0x28);
-            for (s32 i = 0; i < 5; i++) {
-                u32 v = *(u32*)(ch + 0xC6C + i * 4);
-                if (v != 0 && v < 0x3E8u) ok = 0;
-            }
-        }
-        if (ok != 0) {
-            u8* ui = *(u8**)(self + 0x24);
-            if (ui != NULL) {
-                fn_801A3010(ui, NULL);
-                ui = *(u8**)(self + 0x24);
-                (*(VCall213*)(*(u8**)(ui + 0x138) + 0x30))(ui, 0x1A);
-            }
-            for (s32 i = 0; i < 5; i++) {
-                u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
-                CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
-                LimbRelease(limb);
-            }
-            u8* mon = *(u8**)(lbl_805FBBE0 + *(s32*)(self + 0x2C) * 4 + 0xA30);
-            *(u8**)(self + 0x20) = mon;
-            if (mon != NULL) {
-                CharacterSetMonster(*(u8**)(self + 0x28), mon);
-                CharacterBuildFighter(*(u8**)(self + 0x28), 1, 0);
-                lbl_805FB038 = 5;
-            }
-            *(s32*)(self + 0x30) = *(s32*)(self + 0x2C);
-        }
-    }
-    if (*(u8**)(self + 0x24) == NULL) return;
-    WorldPreUpdate(gWorldState);
-    for (s32 i = 0; i < lbl_805FB034; i++) {
-        if (lbl_803C4E28[i] == 0) return;
-    }
-    for (s32 i = 0; i < 5; i++) {
-        CharacterResolveLimbHandle(*(u8**)(self + 0x28), i);
-        u8* ch = *(u8**)(self + 0x28);
-        void* id = *(void**)(ch + i * 4 + 0xC6C);
-        if (id != NULL) {
-            u8* part = (u8*)LimbCreateSlot(id, *(void**)(*(u8**)(self + 0x20) + i * 4 + 4));
-            if (part != NULL) {
-                CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
-                CharacterSetLimb(*(u8**)(self + 0x28), i, part);
-                u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
-                if (limb != NULL) {
-                    fn_8004EDD0(limb, 0, 0);
-                    limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
-                    *(u32*)(limb + 0x15C) |= 0x400000;
-                }
-            }
-            *(void**)(*(u8**)(self + 0x28) + i * 4 + 0xC6C) = NULL;
-        }
-    }
-    if (*(s32*)(self + 0x38) == 0) {
-        u8* ui = *(u8**)(self + 0x24);
-        if (ui != NULL) {
-            fn_801A3010(ui, *(u8**)(self + 0x28));
-            ui = *(u8**)(self + 0x24);
-            (*(VCall213*)(*(u8**)(ui + 0x138) + 0x2C))(ui, 0x18);
-            *(s32*)(self + 0x50) = 3;
-        }
-        CharacterSetInCombat(*(Character**)(self + 0x28), 1);
-    }
-    if (*(s32*)(self + 0x50) > 0) {
-        s32 n = *(s32*)(self + 0x50) - 1;
-        *(s32*)(self + 0x50) = n;
-        if (n == 0) {
-            u8* ui = *(u8**)(self + 0x24);
-            (*(VCall213*)(*(u8**)(ui + 0x138) + 0x2C))(ui, 2);
-        }
-    }
-    for (s32 i = 0; i < lbl_805FB034; i++) lbl_803C4E28[i] = 0;
-    lbl_805FB034 = 0;
-    if (*(s32*)(self + 0x2C) == *(s32*)(self + 0x30)) {
-        *(s32*)(self + 0x38) = 1;
-        lbl_805FB038 = 0;
     }
 }
 
@@ -944,106 +829,5 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
     *(u8*)(self + 0x120) = 1;
 }
 
-
-// Number of world slots: the sum of the 13 counters in the global settings block (0x34..0x64).
-static s32 SlotCount213(void) {
-    u8* gs = GetGlobalSettings();
-    return *(s32*)(gs + 0x4C) + *(s32*)(gs + 0x34) + *(s32*)(gs + 0x50) + *(s32*)(gs + 0x54) +
-           *(s32*)(gs + 0x58) + *(s32*)(gs + 0x5C) + *(s32*)(gs + 0x60) + *(s32*)(gs + 0x64) +
-           *(s32*)(gs + 0x38) + *(s32*)(gs + 0x3C) + *(s32*)(gs + 0x40) + *(s32*)(gs + 0x44) +
-           *(s32*)(gs + 0x48);
-}
-
-// Zone record for zone id z, or NULL: ids 1..count come from the world's zone table; ids above
-// the first counter (+0x68) up to the last category range map into the same table
-// (the original tests four consecutive id ranges, which together form one range).
-static u8* ZoneRecord213(s32 z) {
-    u8* world = *(u8**)gWorldState;
-    if (z > 0 && z <= *(s32*)(world + 4)) return *(u8**)(world + 0x1A4) + z * gZoneResourceSize;
-    u8* gs = GetGlobalSettings();
-    s32 s68 = *(s32*)(gs + 0x68);
-    s32 s6c = *(s32*)(gs + 0x6C);
-    s32 s70 = *(s32*)(gs + 0x70);
-    s32 s74 = *(s32*)(gs + 0x74);
-    s32 s78 = *(s32*)(gs + 0x78);
-    s32 s7c = *(s32*)(gs + 0x7C);
-    s32 s80 = *(s32*)(gs + 0x80);
-    s32 s84 = *(s32*)(gs + 0x84);
-    s32 s88 = *(s32*)(gs + 0x88);
-    s32 s1 = s68 + s6c + s70 + s74 + s78 + s7c;
-    // [s68+1, s1], [s1+1, s1+s80], [s1+s80+1, +s84], [.., +s88]
-    if (s68 + 1 <= z && z <= s1 + s80 + s84 + s88) {
-        return *(u8**)(world + 0x1A4) + z * gZoneResourceSize;
-    }
-    return NULL;
-}
-
-// 0x8012EE30
-// Finds the zone slot (type 6 entries of the world slot table, 0x30 bytes each) whose zone
-// record contains the point pos (fn_801C0830 box test at record+0xC). Returns that slot's zone id
-// (+8 of the slot) or -1.
-s32 fn_8012EE30(u8* world, f32* pos) {
-    s32 i = 0;
-    for (;;) {
-        if (i >= SlotCount213()) {
-            i = -1;
-            break;
-        }
-        u8* slot = *(u8**)(gWorldState + 0xB0) + i * 0x30;
-        if (*(s32*)(slot + 4) == 6) {
-            s32 z = *(s32*)(slot + 8);
-            u8* rec = ZoneRecord213(z);
-            if (rec != NULL && fn_801C0830(rec, rec + 0xC, (u8*)pos) != 0) break;
-        }
-        i++;
-    }
-    if (i == -1) return -1;
-    return *(s32*)(*(u8**)(gWorldState + 0xB0) + i * 0x30 + 8);
-}
-
-// 0x8012F6B0
-// Walks a container of entities (vector at +0xC, count at +0x10), and each entity's child vector
-// (+0x24, count +0x28), and resets every child by its kind (+0xC): kinds 0, 3, 4, 5 and 7 clear the
-// word at +4 and install their vtable; kind 6 runs RayQueryInit; kinds 1 and 2 are untouched.
-void fn_8012F6B0(u8* c) {
-    if (c == NULL) return;
-    u32 n = *(u32*)(c + 0x10);
-    for (u32 i = 0; i < n; i++) {
-        u8* e = (i < *(u32*)(c + 0x10)) ? *(u8**)(*(u8**)(c + 0xC) + i * 4) : NULL;
-        if (e == NULL) continue;
-        u32 m = *(u32*)(e + 0x28);
-        for (u32 j = 0; j < m; j++) {
-            u8* o = (j < *(u32*)(e + 0x28)) ? *(u8**)(*(u8**)(e + 0x24) + j * 4) : NULL;
-            if (o == NULL) continue;
-            switch (*(u32*)(o + 0xC)) {
-            case 0:
-                *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383A88;
-                break;
-            case 3:
-                *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383A38;
-                break;
-            case 4:
-                *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383B18;
-                break;
-            case 5:
-                *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_803839F0;
-                break;
-            case 6:
-                RayQueryInit(o);
-                break;
-            case 7:
-                *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383AD0;
-                break;
-            default:
-                break;
-            }
-        }
-    }
-}
 
 }  // extern "C"

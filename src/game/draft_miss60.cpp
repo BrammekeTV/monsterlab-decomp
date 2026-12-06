@@ -22,28 +22,20 @@ struct StringTable {
 extern "C++" void*        gScreenSets;     // 0x805FB654
 extern "C++" StringTable* gStringTable;    // 0x805FB910
 
-static const u32 kHashEnhancement = 0xDCAEC94Cu;  // "Enhancement"
-static const u32 kHashDefect      = 0xCA64FF01u;  // "defect"
-static const u32 kHashInstalled   = 0x1C6314F7u;  // "installed"
-static const u32 kHashProjection  = 0x8B9BD519u;  // "Projection"
-
 // C++ linkage, as in small_8015.cpp.
 void   fn_8015A2E8(u8* p, u32 unused4, u32 flush);                     // 0x8015A2E8
 
 extern "C" {
-void*  IdPoolNext(void* pool);                                         // 0x801E6EB0
+
 void*  MemAllocDefault(u32 size);                                      // 0x801D4650
-s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);         // 0x80209E70
+
 s32    RaySceneTest(void* ray);                                        // 0x80070458
-BOOL   SavePartTierOwned(u8* s, u32 part, s32 tier);
+
 void   ScopedLockCtor(ScopedLock* l);                                  // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                       // 0x801F53B0
-void*  ScreenSetFindElement(void* set, u32 hash);                      // 0x80198F18
+
 void*  ScreenSetFindWidget(void* set, u32 hash);                       // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                                  // 0x8018D1E4
-void   SirFinishLoad(void* loader, void** handle);                     // 0x801E6C44
-void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
-int    SysSprintf(char* buf, const char* fmt, ...);
 
 s32    TextIdFromHash(u32 hash);                                       // 0x80120D34
 void   TextureRelease(void* tex);                                      // 0x80184028
@@ -58,11 +50,8 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                            // 0x8012
 BOOL   EntityRefreshLinks(void* entity);                               // 0x8012CDFC
 void   SpawnEntity(void* a0);
 
-void*  CharacterFind(s32 id);                                          // 0x800E876C
-
 BOOL   fn_8004D170(void* chr);
-void   CharacterSetMonster(u8* c, u8* monster);
-void*  CharacterBuildFighter(void* c, s32 a, s32 b);
+
 void   fn_8007A42C(u8* obj, f32* outA, f32* outB);                     // 0x8007A42C
 s32    fn_8007C5D8(u8* obj);                                           // 0x8007C5D8
 f32    fn_800C7408(u8* obj, f32* pos);                                 // 0x800C7408
@@ -73,39 +62,25 @@ s32    fn_800DE780(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa
 void   fn_800E6684(u8* self);                                          // 0x800E6684
 void   fn_800E6CD0(u8* self);                                          // 0x800E6CD0
 s32    fn_80109A0C(s32 id);                                            // 0x80109A0C
-void   fn_80116E54(u8* p, s32 a, s32 b);
-void   fn_80116EF0(u8* p, s32 a);
-void   fn_8011813C(u8* p);
-void   fn_8011A04C(void);
+
 s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
-void   fn_8016964C(u8* mgr, u8* tex);                                  // 0x8016964C
-u8*    fn_8016A08C(const char* name);                                  // 0x8016A08C
-s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                       // 0x8016B5E0
-u8*    fn_8016B724(u8* obj, s32 a, const char* name);                  // 0x8016B724
+
 void   UIElement_CreateBaseRefused(u8* parent, u8* w);                                 // 0x8019BE68
 u8*    fn_80198E20(u8* set);                                           // 0x80198E20
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
-ScriptValue fn_801A1208(u8* el);                                       // 0x801A1208
-s32    fn_801A3010(void* obj, void* data);
+
 void   fn_801B4EA4(u8* obj, s32 flag);                                 // 0x801B4EA4
 s32    fn_801D0C04(u8* obj, f64 dt);                                   // 0x801D0C04
-void*  fn_801D40E0(s32 n);                                             // 0x801D40E0
+
 u8*    fn_801DB2E4(u8* p, u32 key);                                    // 0x801DB2E4
 void*  fn_801DB194(u8* tmpl);                                          // 0x801DB194
-s32    fn_801E6BD0(void* pool, u32* key);                              // 0x801E6BD0
-u32    fn_801EC880(u8* p, u32 hash);                                   // 0x801EC880
-void   fn_801EC8C4(u8* p, u32 a, u32 b);                               // 0x801EC8C4
-void*  fn_80209814(void* v);                                           // 0x80209814
-void   fn_80218588(u8* lab, s32 id);
-void   fn_802186D0(u8* lab, s32 id);
-u8     fn_8021EE94(u8* p);
+
 void   SaveRemoveNotice(u8* p, u32 id);
 }
 
 extern u8           gGame[];
-extern u8           gIdPool[];                // 0x8048A8F0
-extern void*        gLab;                     // 0x805FBBC8
+
 extern StringTable* gStringTable2;            // 0x805FB90C
 extern u8           gWorldState[];            // 0x803E6D00
 extern f32          lbl_803473A0[];
@@ -113,70 +88,17 @@ extern f32          lbl_803473B0[];
 extern f32          lbl_803473C0[];
 extern const char   lbl_80354800[];           // "Not found"
 extern const char   lbl_8035480C[];           // "NOT FOUND"
-extern const char   lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
 
-extern s32          lbl_803C4E28[];
-extern u8*          lbl_803C6A70[3];
-extern u8           lbl_803C75C8[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 extern char         lbl_803C7130[];           // 0x803C7130 (asset name buffer)
-extern u8           lbl_803E6B28[];
-extern u8           lbl_803E6B34[];
-extern const char   lbl_805F8200[];           // empty string
-extern const char   lbl_805F8EB8[];           // ".sir" file name format
-extern const char   lbl_805F8EDC[];           // id-name buffer format
-extern s32          lbl_805FB034;
-extern s32          lbl_805FB038;
-extern u8*          lbl_805FB220;             // texture load buffer
-extern u8           lbl_805FB228;
-extern s32          lbl_805FB22C;
-extern s32          lbl_805FB234;
-extern u8*          lbl_805FB298;
-extern u8*          lbl_805FB29C;
-extern u8*          lbl_805FB2A0;
-extern u8*          lbl_805FB5A8;             // texture manager
-extern void*        lbl_805FBBAC;             // voice SFX handle
-extern u8*          lbl_805FBBE0;             // save block pointer
 
-// Creates the voice SFX handle lbl_805FBBAC once (see small_801Dc.cpp).
-static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-}
+extern const char   lbl_805F8200[];           // empty string
+
+extern u8*          lbl_805FBBE0;             // save block pointer
 
 extern "C" {
 
-// 0x801098DC
-// Resets slot `id` (1..0x7D0) of the id-name record table: frees a pending load if the slot's
-// handle is stale, then clears the record. Always returns 0.
-s32 fn_801098DC(s32 id) {
-    if (id != 0 && (u32)id <= 0x7D0u) {
-        u8* rec = lbl_803C75C8 + (id << 6);
-        if (*(void**)rec == IdPoolNext(gIdPool)) {
-            *(void**)rec = IdPoolNext(gIdPool);
-            *(s32*)(rec + 0x4) = 0;
-            *(s32*)(rec + 0x38) = 0;
-            SysSprintf((char*)(rec + 8), lbl_805F8EDC);
-            *(s32*)(rec + 0x3C) = 0;
-            lbl_805FB234 = lbl_805FB234 - 1;
-        } else {
-            u32 key = *(u32*)rec;
-            if (fn_801E6BD0(gIdPool, &key) == 0) {
-                void* handle = *(void**)rec;
-                SirFinishLoad(gIdPool, &handle);
-            }
-            *(void**)rec = IdPoolNext(gIdPool);
-            *(s32*)(rec + 0x4) = 0;
-            *(s32*)(rec + 0x38) = 0;
-            SysSprintf((char*)(rec + 8), lbl_805F8EDC);
-            *(s32*)(rec + 0x3C) = 0;
-            lbl_805FB234 = lbl_805FB234 - 1;
-            lbl_805FB228 = 0;
-        }
-    }
-    return 0;
+extern "C" {
+s32 fn_80109600(void* slot);  // 0x80109600
 }
 
 // 0x801455E0
@@ -215,32 +137,6 @@ void fn_8019CAD4(u8* w, u8* parent) {
     *(u8**)(w + 0x124) = NULL;
     (*(void (**)(u8*, s32))(*(u8**)(w + 0x138) + 0x2C))(w, 0x28);
     *(u8**)(w + 0x128) = parent;
-}
-
-// 0x80092FD4
-// Reveals the robot evolution answer: finds the entry whose +4 matches this element's handle,
-// plays the show-answer UI animation and sounds, and resets three animation channels.
-void RobotEvolutionExperiment_RobotShowAnswer(u8* self) {
-    u8* entry = NULL;
-    for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 4) == *(u32*)(self + 0x10)) {
-            entry = lbl_803C6A70[i];
-            break;
-        }
-    }
-    if (entry == NULL) return;
-    UIElement_PlayUIAnim(*(u32*)(entry + 0x10), 0x15726E29u);
-    EnsureVoiceSfxHandle();
-    PlaySound(0xF6127B57u, 0, 0, 0, 0, 0);
-    EnsureVoiceSfxHandle();
-    *(s32*)(entry + 0x24) = PlaySound(0x7E9A2u, 0, 0, 0, 0, 0);
-    u8* obj = *(u8**)(entry + 0x4);
-    if (obj != NULL) {
-        u8* list = obj + 0x94;
-        fn_801EC8C4(list, fn_801EC880(list, 0x53B643B8u), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, 0x37B4DA5Bu), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, kHashProjection), 0xA80D43C2u);
-    }
 }
 
 // 0x8007A68C
@@ -547,77 +443,6 @@ s32 fn_800DE678(u8* self, void* arg1, f32* best, f32 dt) {
     return found;
 }
 
-// Clears an id-name record: fresh pool marker, zeroed fields, name buffer reset.
-static void ResetIdRecord(u8* rec) {
-    *(void**)rec = IdPoolNext(gIdPool);
-    *(s32*)(rec + 0x4) = 0;
-    *(s32*)(rec + 0x38) = 0;
-    SysSprintf((char*)(rec + 8), lbl_805F8EDC);
-    *(s32*)(rec + 0x3C) = 0;
-}
-
-// Moves the current id-record index forward, wrapping 0x7D0 back to 1.
-static void AdvanceIdRecord(void) {
-    u32 next = (u32)lbl_805FB22C + 1;
-    lbl_805FB22C = (s32)next;
-    if (next >= 0x7D0u) lbl_805FB22C = 1;
-}
-
-// 0x80109600
-// Polls the texture load queue for the request held in *slot. Looks for the next pending record
-// (skipping idle ones), starts its load (or takes an already cached texture, storing it in *slot
-// and returning 1), and when *slot holds this record's id and its load has finished, builds the
-// texture, stores it in *slot and returns 1. Returns 0 while still waiting.
-s32 fn_80109600(void* slot) {
-    u8* rec = NULL;
-    if (lbl_805FB234 != 0) {
-        for (;;) {
-            rec = lbl_803C75C8 + ((u32)lbl_805FB22C << 6);
-            BOOL idle = FALSE;
-            if (*(s32*)(rec + 0x38) == 0) {
-                if (*(void**)rec == IdPoolNext(gIdPool)) idle = TRUE;
-            }
-            if (!idle) break;
-            AdvanceIdRecord();
-        }
-        if (lbl_805FB228 == 0) {
-            u8* tex = fn_8016A08C((const char*)(rec + 8));
-            if (tex != NULL) {
-                *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
-                *(u8**)slot = tex;
-                ResetIdRecord(lbl_803C75C8 + ((u32)lbl_805FB22C << 6));
-                AdvanceIdRecord();
-                lbl_805FB228 = 0;
-                lbl_805FB234 = lbl_805FB234 - 1;
-                return 1;
-            }
-            u8* buf = lbl_805FB220;
-            s32 mode = *(s32*)(lbl_803C75C8 + ((u32)lbl_805FB22C << 6) + 0x38);
-            char path[0x40];
-            SysSprintf(path, lbl_805F8EB8, lbl_8036C8DC);
-            void* handle = SirLoad(gIdPool, path, buf, 0xC0000, mode);
-            lbl_805FB228 = 1;
-            *(void**)(lbl_803C75C8 + ((u32)lbl_805FB22C << 6)) = handle;
-        }
-    }
-    uintptr_t id = (uintptr_t)*(void**)slot;
-    if (id > 0x7D0) return 1;
-    if ((u32)lbl_805FB22C != (u32)id) return 0;
-    u32 key = *(u32*)(lbl_803C75C8 + ((u32)lbl_805FB22C << 6));
-    if (fn_801E6BD0(gIdPool, &key) == 0) return 0;
-    u8 obj[12];
-    u8* r = lbl_803C75C8 + ((u32)lbl_805FB22C << 6);
-    CheckWiiFileVersion(obj, lbl_805FB220, *(s32*)(r + 4));
-    u8* tex = fn_8016B724(obj, 0, (const char*)(r + 8));
-    *(u8**)slot = tex;
-    if (tex != NULL) fn_8016964C(lbl_805FB5A8, tex);
-    ResetIdRecord(lbl_803C75C8 + ((u32)lbl_805FB22C << 6));
-    AdvanceIdRecord();
-    lbl_805FB228 = 0;
-    lbl_805FB234 = lbl_805FB234 - 1;
-    return 1;
-}
-
 // 0x800E6468
 // Per-frame update of the on-screen texture/photo widget 0x353388F2: pops it when nothing is
 // queued (count at lbl_805FBBE0+0x8E8 <= 0 and +0x11 clear, releasing the held texture), else
@@ -903,255 +728,6 @@ void* fn_8010C90C(u32 key, f32* pos, s32 flag) {
     return ent;
 }
 
-// 0x80116F08
-// Animates a screen element (hash at +0x18) over `total` (+0x1C) steps of progress `step`
-// (+0x20): while running, its value at +0x6C is start (+4) + (end (+0x28) - base (+0x24)) * step
-// / total (or final (+0x10) - base once done); with no steps it just takes start. Writes the
-// element's +0x78 (base or end) and calls its vtable slot 0x2C with 0x18 to refresh it.
-void fn_80116F08(u8* self) {
-    if (*(u32*)(self + 0x18) == 0) return;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    u8* el = (u8*)ScreenSetFindElement(set, *(u32*)(self + 0x18));
-    if (el == NULL) return;
-    s32 total = *(s32*)(self + 0x1C);
-    if (total > 0) {
-        s32 step = *(s32*)(self + 0x20);
-        f32 base = *(f32*)(self + 0x24);
-        f32 a = *(f32*)(el + 0x74);
-        f32 b = *(f32*)(el + 0x7C);
-        f32 delta = (*(f32*)(self + 0x28) - base) * ((f32)step / (f32)total);
-        if (step < total) {
-            *(f32*)(el + 0x6C) = delta + *(f32*)(self + 0x4);
-        } else {
-            *(f32*)(el + 0x6C) = *(f32*)(self + 0x10) - base;
-        }
-        *(f32*)(el + 0x74) = a;
-        *(f32*)(el + 0x78) = base;
-        *(f32*)(el + 0x7C) = b;
-    } else {
-        f32 b = *(f32*)(el + 0x7C);
-        f32 end = *(f32*)(self + 0x28);
-        f32 a = *(f32*)(el + 0x74);
-        *(f32*)(el + 0x6C) = *(f32*)(self + 0x4);
-        *(f32*)(el + 0x74) = a;
-        *(f32*)(el + 0x78) = end;
-        *(f32*)(el + 0x7C) = b;
-    }
-    (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
-}
-
-// 0x80117844
-// Sets up the lab monster-inventory scene: looks up the UI element 0x60B15D91 (+0x24), clears
-// the five-word table lbl_803C4E28, and on first run finds the character 0xA9638202 (+0x28),
-// readies it (CharacterSetMonster / CharacterBuildFighter with the monster at +0x20) and refreshes the element.
-// Then, while the lightning tower reports a monster on the operating table, repositions the
-// monster inventory (+0x2C).
-void fn_80117844(u8* self) {
-    *(void**)(self + 0x24) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0x60B15D91u);
-    lbl_803C4E28[0] = 0;
-    lbl_803C4E28[1] = 0;
-    lbl_803C4E28[2] = 0;
-    lbl_803C4E28[3] = 0;
-    lbl_803C4E28[4] = 0;
-    lbl_805FB038 = 5;
-    lbl_805FB034 = 0;
-    if (*(void**)(self + 0x28) == NULL) {
-        void* chr = CharacterFind((s32)0xA9638202);
-        *(void**)(self + 0x28) = chr;
-        if (chr != NULL) {
-            u8* monster = *(u8**)(self + 0x20);
-            if (monster != NULL) {
-                CharacterSetMonster((u8*)chr, monster);
-                CharacterBuildFighter(*(void**)(self + 0x28), 1, 0);
-                lbl_805FB038 = 5;
-            }
-            u8* el = *(u8**)(self + 0x24);
-            if (el != NULL) {
-                fn_801A3010(el, NULL);
-                el = *(u8**)(self + 0x24);
-                (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 0x1A);
-            }
-        }
-        *(s32*)(self + 0x3C) = 1;
-    }
-    if (LightningTowerGetOnOperatingTable() > 0) {
-        SetMonsterInventoryPos(*(s32*)(self + 0x2C));
-    }
-}
-
-// 0x80118C54
-// Checks the save block's 0x69 owned-item slots (0xC bytes each at lbl_805FBBE0+0xBE8: kind at
-// +0, index at +4, flag byte at +8) against database entry `idx` of the 0xC-byte table at
-// data+0x3E60. mode 1: true if an owned kind-1 slot's row (data+0x5328, 0x18 bytes) has the
-// entry's key (+8) at +0xC. mode 0: collects the 0x24-byte rows of table data+0x6C18 whose +0xC
-// is idx and true if an owned kind-0 slot's row (data+0x4F00, 0x10 bytes) starts with one of
-// their +0x10 values. The first argument is unused.
-s32 IngredientsBook_HasValidIngredient(u8* unused, s32 idx, s32 mode) {
-    (void)unused;
-    u8* data = gGameDb->data;
-    u8* entry = *(u8**)(data + 0x3E60) + idx * 0xC;
-    s32 key = *(s32*)(entry + 8);
-    if (mode == 1) {
-        u8* slot = lbl_805FBBE0 + 0xBE8;
-        for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
-            if (*(u8*)(slot + 8) != 0 && *(s32*)slot == 1) {
-                u8* row = *(u8**)(data + 0x5328) + *(s32*)(slot + 4) * 0x18;
-                if (*(s32*)(row + 0xC) == key) return 1;
-            }
-        }
-        return 0;
-    }
-    if (mode != 0) return 0;
-    s32 keys[0x9C];
-    s32 count = 0;
-    for (s32 i = 0; i < 0x9C; i++) {
-        u8* row = *(u8**)(data + 0x6C18) + i * 0x24;
-        keys[count] = *(s32*)(row + 0x10);
-        if (idx == *(s32*)(row + 0xC)) count++;
-    }
-    u8* slot = lbl_805FBBE0 + 0xBE8;
-    for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
-        if (*(u8*)(slot + 8) != 0 && *(s32*)slot == 0) {
-            u8* row = *(u8**)(data + 0x4F00) + *(s32*)(slot + 4) * 0x10;
-            s32 v = *(s32*)row;
-            for (s32 j = 0; j < count; j++) {
-                if (v == keys[j]) return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// 0x80118FC0
-// Steps the page by `delta`: releases the two texture slots (+0x44 texture, +0x48 texture or
-// pending load id) of each of the `count` (+0x34) 0x20-byte entries, then wraps the page number
-// at +0x28 into 0/1, records at +0x14D8 whether it was page 1, resets +0x30, sets +4 to
-// page + 1 and rebuilds with fn_8011813C.
-void fn_80118FC0(u8* self, s32 delta) {
-    u8* e = self;
-    for (s32 i = 0; i < *(s32*)(self + 0x34); i++, e += 0x20) {
-        u8* tex = *(u8**)(e + 0x44);
-        if (tex != NULL) {
-            s32 rc = *(s32*)(tex + 0x24) - 1;
-            *(s32*)(tex + 0x24) = rc;
-            if (rc == 0) TextureRelease(tex);
-            *(u8**)(e + 0x44) = NULL;
-        }
-        u8* slot = *(u8**)(e + 0x48);
-        if (slot != NULL) {
-            if (fn_80109A0C(*(s32*)(e + 0x48)) == 0) {
-                fn_801098DC(*(s32*)(e + 0x48));
-            } else {
-                s32 rc = *(s32*)(slot + 0x24) - 1;
-                *(s32*)(slot + 0x24) = rc;
-                if (rc == 0) TextureRelease(slot);
-            }
-            *(u8**)(e + 0x48) = NULL;
-        }
-    }
-    s32 page = *(s32*)(self + 0x28);
-    *(s32*)(self + 0x28) = page + delta;
-    *(u8*)(self + 0x14D8) = (page - 1) == 0;
-    while (*(s32*)(self + 0x28) < 0) *(s32*)(self + 0x28) = *(s32*)(self + 0x28) + 2;
-    s32 wrapped = *(s32*)(self + 0x28) & 1;
-    *(s32*)(self + 0x30) = 0;
-    *(s32*)(self + 0x28) = wrapped;
-    *(s32*)(self + 4) = wrapped + 1;
-    fn_8011813C(self);
-}
-
-// 0x801198A0
-// Part `part` at tier `tier` was acquired: finds the first save slot (0x69 of 0xC bytes at
-// lbl_805FBBE0+0xBE8) of kind 0 whose index equals the part row's key (+0x10 of the 0x24-byte
-// row at data+0x6C18), marks it in lbl_803E6B28 (+4) when its flag byte is set and notifies the
-// lab. If that part tier is then owned, finds the matching row (same tier byte, +0xC, +8 vs the
-// part's +8/+0x14) among the first 0x3C rows at data+0x5328 and does the same for the kind-1
-// slot with that row index in lbl_803E6B34. Finally calls fn_8011A04C.
-void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
-    u8* row = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
-    s32 key = *(s32*)(row + 0x10);
-    s32 i = 0;
-    while (i < 0x69 && *(s32*)(lbl_803E6B28 + 4) == -1) {
-        u8* slot = lbl_805FBBE0 + i * 0xC;
-        if (*(s32*)(slot + 0xBEC) == key && *(s32*)(slot + 0xBE8) == 0) {
-            if (*(u8*)(slot + 0xBF0) != 0) {
-                *(s32*)(lbl_803E6B28 + 4) = i;
-                if ((u8*)gLab != NULL) fn_80218588((u8*)gLab, i);
-            }
-            i = 0x69;
-        }
-        i++;
-    }
-    if (*(s32*)(lbl_803E6B28 + 4) != -1 && SavePartTierOwned(lbl_805FBBE0, (u32)part, (u8)tier) != 0) {
-        s32 found = 0x3C;
-        for (s32 j = 0; j < 0x3C; j++) {
-            u8* r = *(u8**)(gGameDb->data + 0x5328) + j * 0x18;
-            if (*(s8*)(r + 0x13) == tier && *(s32*)(r + 0xC) == *(s32*)(row + 8) &&
-                *(s32*)(r + 0x8) == *(s32*)(row + 0x14)) {
-                found = j;
-                j = 0x3C;
-            }
-        }
-        i = 0;
-        while (i < 0x69 && *(s32*)(lbl_803E6B34 + 4) == -1) {
-            u8* slot = lbl_805FBBE0 + i * 0xC;
-            if (*(s32*)(slot + 0xBEC) == found && *(s32*)(slot + 0xBE8) == 1) {
-                if (*(u8*)(slot + 0xBF0) != 0) {
-                    *(s32*)(lbl_803E6B34 + 4) = found;
-                    if ((u8*)gLab != NULL) fn_802186D0((u8*)gLab, found);
-                }
-                i = 0x69;
-            }
-            i++;
-        }
-    }
-    fn_8011A04C();
-}
-
-// 0x8011B898
-// Rebuilds the filtered list of 0x60-byte records (count at +0x25A4, from +0x1C): keeps those
-// whose +0x3C matches filter A (+0x2CAC, 3 = any) and +0x40 matches filter B (+0x2CB0, 5 = any),
-// storing the record pointer (+0x25A8) and its +0, +8 and +0xC values (+0x2768/+0x2928/+0x2AE8)
-// per kept record, count at +0x2CA8. Then sets up the pager (+0x2CB4) for 4 records per page and
-// clamps the current page (+0x25A0) to the page count.
-void fn_8011B898(u8* self) {
-    memset(self + 0x2768, 0, 0x1C0);
-    memset(self + 0x2928, 0, 0x1C0);
-    memset(self + 0x2AE8, 0, 0x1C0);
-    *(s32*)(self + 0x2CA8) = 0;
-    u8* rec = self + 0x1C;
-    for (s32 i = 0; i < *(s32*)(self + 0x25A4); i++, rec += 0x60) {
-        s32 fa = *(s32*)(self + 0x2CAC);
-        if (!(*(s32*)(rec + 0x3C) == fa || fa == 3)) continue;
-        s32 fb = *(s32*)(self + 0x2CB0);
-        if (!(*(s32*)(rec + 0x40) == fb || fb == 5)) continue;
-        s32 n = *(s32*)(self + 0x2CA8);
-        *(u8**)(self + 0x25A8 + n * 4) = rec;
-        *(s32*)(self + 0x2768 + *(s32*)(self + 0x2CA8) * 4) = *(s32*)rec;
-        if (*(s32*)rec != 0) {
-            *(s32*)(self + 0x2928 + *(s32*)(self + 0x2CA8) * 4) = *(s32*)(rec + 8);
-            *(s32*)(self + 0x2AE8 + *(s32*)(self + 0x2CA8) * 4) = *(s32*)(rec + 0xC);
-        }
-        *(s32*)(self + 0x2CA8) = *(s32*)(self + 0x2CA8) + 1;
-    }
-    s32 count = *(s32*)(self + 0x2CA8);
-    s32 pages = count / 4;
-    if (count % 4 > 0) pages++;
-    fn_80116E54(self + 0x2CB4, 3, pages);
-    s32 cur = *(s32*)(self + 0x25A0);
-    if (pages > 0) {
-        if (cur < 0) cur = 0;
-        else if (cur > pages) cur = pages;
-    } else if (cur < pages) {
-        cur = pages;
-    } else if (cur > 0) {
-        cur = 0;
-    }
-    *(s32*)(self + 0x25A0) = cur;
-    fn_80116EF0(self + 0x2CB4, cur);
-}
-
 // String for a text hash (or the "Not found" marker strings): the high bit of the id selects the
 // second string table.
 static const char* TextFromHash(u32 hash) {
@@ -1200,33 +776,6 @@ const char* fn_8011D038(u8* self) {
         return TextFromHash(*(u32*)(row + 4));
     }
     return TextOther();
-}
-
-// 0x8011C318
-// Caches the three status icon textures (elements "Enhancement", "defect", "installed") and
-// fills the list rows (0x60 bytes each, count copied from the save block's +0x10EC) with the
-// icon matching each owned part: +0x24 = enhancement icon if the part has an enhancement
-// (+8), else defect icon if it has a defect (+4); +0x28 = installed icon when fn_8021EE94
-// says the part is installed.
-void fn_8011C318(u8* self) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    void* el = ScreenSetFindElement(set, kHashEnhancement);
-    if (el != NULL) lbl_805FB298 = (u8*)fn_801A1208((u8*)el);
-    el = ScreenSetFindElement(set, kHashDefect);
-    if (el != NULL) lbl_805FB29C = (u8*)fn_801A1208((u8*)el);
-    el = ScreenSetFindElement(set, kHashInstalled);
-    if (el != NULL) lbl_805FB2A0 = (u8*)fn_801A1208((u8*)el);
-    *(s32*)(self + 0x25A4) = *(s32*)(lbl_805FBBE0 + 0x10EC);
-    u8* row = self;
-    for (s32 i = 0; i < *(s32*)(self + 0x25A4); i++, row += 0x60) {
-        u8* part = *(u8**)(lbl_805FBBE0 + 0xA58 + i * 4);
-        if (*(s32*)(part + 8) != -1) {
-            *(u8**)(row + 0x24) = lbl_805FB298;
-        } else if (*(s32*)(part + 4) != -1) {
-            *(u8**)(row + 0x24) = lbl_805FB29C;
-        }
-        if (fn_8021EE94(part) != 0) *(u8**)(row + 0x28) = lbl_805FB2A0;
-    }
 }
 
 // 0x8011CE04

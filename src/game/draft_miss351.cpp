@@ -8,8 +8,7 @@ extern "C++" void* gEventMgr;   // 0x805FB6C8
 extern "C" {
 void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 s32     TriggerDoAction(void* action, void* a1, void* a2);                                         // 0x801E0054
-void    fn_801DA81C(u8* p);                                                                        // 0x801DA81C
-void    fn_801DB160(u8* p);                                                                        // 0x801DB160
+
 void    fn_801B3494(s32 word, f32 t);                                                              // 0x801B3494
 void    fn_801EBAB8(u8* pool);                                                                     // 0x801EBAB8
 
@@ -42,16 +41,6 @@ void fn_8006D774(u8* p) {
             TriggerDoAction(p + 0x74, entry, p);
         }
         EventSend(gEventMgr, p, p, 0xA29C69BAu, 0, 0, 1, 0);
-    }
-}
-
-// 0x8012FF5C
-// Releases the object in r4 through both helpers when it is non-null.
-void fn_8012FF5C(u8* self, void* obj) {
-    (void)self;
-    if (obj != NULL) {
-        fn_801DA81C((u8*)obj);   // asm also passes r4 = 0; the 1-arg callee ignores it
-        fn_801DB160((u8*)obj);
     }
 }
 

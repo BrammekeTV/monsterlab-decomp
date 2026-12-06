@@ -12,15 +12,13 @@ typedef void (*VoidVFn)(void* self);
 typedef void (*SetupVFn)(void* self, f32 a, f32 b, f32 c);
 typedef s32 (*QueryVFn)(void* self, f32* a, void* b, f32* c, s32 d, s32* e, s32 f);
 
-void*  ScreenSetFindElement(void* set, u32 hash);      // 0x80198F18
-void*  ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
 void   CameraSetFov(void* camera, f32 fov);            // 0x801D8ACC
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 u8*    GetGlobalSettings(void);                        // 0x801D2BF8
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 u32    RandomU32(void);
 s32    RaySceneTest(void* ray);                        // 0x80070458 (actually returns the global at 0x805FB124)
-int    SysSprintf(char* buf, const char* fmt, ...);
+
 u8*    fn_8006FA74(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
 void fn_8006FC04(void);                             // 0x8006FC04
 void   fn_80075264(u8* p, s32 v);                      // 0x80075264
@@ -43,13 +41,9 @@ void   fn_800C749C(u8* p);                             // 0x800C749C
 u8*    fn_800CD43C(u8* p);                             // 0x800CD43C
 void   fn_800CD9A4(u8* p);                             // 0x800CD9A4
 void   fn_800CF7E8(u8* p);                             // 0x800CF7E8
-void*  TextureLoadShared(const char* name);                  // 0x80109330
-void   fn_80116BE8(u8* p);                             // 0x80116BE8
-void   fn_80116CA8(u8* p);                             // 0x80116CA8
-void   fn_80116E54(u8* p, s32 a, s32 b);               // 0x80116E54
-void   fn_80116EF0(u8* p, s32 a);                      // 0x80116EF0
+
 void   fn_801455E0(f32* out, u8* quat);                // 0x801455E0
-ScriptValue fn_801A1208(u8* el);                       // 0x801A1208
+
 u8*    fn_801B3308(void);                              // 0x801B3308
 void   fn_801B3310(u8* p, u8* q);                      // 0x801B3310
 void*  fn_801D40E0(s32 n);                             // 0x801D40E0
@@ -92,15 +86,14 @@ extern u8 lbl_8035D8B8[];            // 0x8035D8B8 (vtable)
 extern u8 lbl_8035E2B8[];            // 0x8035E2B8 (vtable)
 extern u8 lbl_8035E870[];            // 0x8035E870 (vtable)
 extern u8 lbl_8035F7B8[];            // 0x8035F7B8 (vtable)
-extern u8 lbl_8036D0C8[];            // 0x8036D0C8 (vtable)
+
 extern u8 lbl_803C4298[];            // 0x803C4298 (+0x38 = controller)
 extern u8 lbl_803C7390[];            // 0x803C7390 (+0x74 ranges, +0xA4 loaded flags, +0xBC valid flags)
 extern u8 lbl_8047C640[];            // 0x8047C640 (camera)
-extern const char* lbl_805F8F10;     // 0x805F8F10 ("ui/msa_ingredients/")
+
 extern u8 lbl_805FB211;              // 0x805FB211
 extern void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
 extern "C++" void* gEventMgr;        // 0x805FB6C8
-extern "C++" void* gScreenSets;      // 0x805FB654
 
 // Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
@@ -665,151 +658,6 @@ s32 fn_801088F0(u8* addrp, s32 idx, s32* out) {
         }
     }
     return 0;
-}
-
-// 0x80117AE4
-// Constructor: base init, vtable lbl_8036D0C8, clears the header, resets the 96 records of 0x20 bytes
-// at +0x58 (fields: 0, -1, 0 x5), inits the sub-object at +0x14AC, and zeroes four 117-word tables
-// at +0xD5C, +0xF30, +0x1104, +0x12D8.
-u8* IngredientsBook_Init(u8* arg0) {
-    u8* r;
-    s32 i;
-    fn_80116BE8(arg0);
-    *(void**)(arg0 + 0x0) = lbl_8036D0C8;
-    *(s32*)(arg0 + 0x1C) = -1;
-    *(s32*)(arg0 + 0x28) = 0;
-    *(s32*)(arg0 + 0x38) = 0;
-    *(s32*)(arg0 + 0x3C) = -1;
-    *(s32*)(arg0 + 0x40) = 0;
-    *(s32*)(arg0 + 0x44) = 0;
-    *(s32*)(arg0 + 0x48) = 0;
-    *(s32*)(arg0 + 0x4C) = 0;
-    *(s32*)(arg0 + 0x50) = 0;
-    for (r = arg0 + 0x58; r < arg0 + 0xD58; r += 0x20) {
-        *(s32*)(r + 0x0) = 0;
-        *(s32*)(r + 0x4) = -1;
-        *(s32*)(r + 0x8) = 0;
-        *(s32*)(r + 0xC) = 0;
-        *(s32*)(r + 0x10) = 0;
-        *(s32*)(r + 0x14) = 0;
-        *(s32*)(r + 0x18) = 0;
-    }
-    fn_80116CA8(arg0 + 0x14AC);
-    *(s32*)(arg0 + 0x2C) = 0;
-    *(s32*)(arg0 + 0x34) = 0;
-    *(s32*)(arg0 + 0x14DC) = 0;
-    for (i = 0; i < 117; i++) {
-        *(s32*)(arg0 + 0xD5C + i * 4) = 0;
-        *(s32*)(arg0 + 0xF30 + i * 4) = 0;
-        *(s32*)(arg0 + 0x1104 + i * 4) = 0;
-        *(s32*)(arg0 + 0x12D8 + i * 4) = 0;
-    }
-    return arg0;
-}
-
-// 0x801186FC
-// Looks up the inventory icon texture for a record: kind 0 uses the table at db+0x4F00 (0x10-byte
-// entries), kind 1 the table at db+0x5328 (0x18-byte entries). Tries "<prefix>inventory_icon_%03d"
-// (kind 0) / "<prefix>inventory_icon_sec_%03d" (kind 1) and falls back to the placeholder icon.
-void* fn_801186FC(u8* arg0) {
-    char buf[0x100];
-    u8* rec;
-    void* tex;
-    s32 kind = *(s32*)(arg0 + 0x0);
-    if (kind == 0) {
-        rec = *(u8**)(gGameDb->data + 0x4F00) + (*(s32*)(arg0 + 0x4) << 4);
-        SysSprintf(buf, "%sinventory_icon_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0xA));
-        tex = TextureLoadShared(buf);
-        if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
-            return TextureLoadShared(buf);
-        }
-        return tex;
-    }
-    if (kind == 1) {
-        rec = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(arg0 + 0x4) * 0x18;
-        SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0x12));
-        tex = TextureLoadShared(buf);
-        if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
-            return TextureLoadShared(buf);
-        }
-        return tex;
-    }
-    return NULL;
-}
-
-// Appends record 'rec' (and, if it has an icon id at +0xC, its name data at +0x1C and the icon
-// element) to the parallel lists at +0xD5C / +0xF30 / +0x1104 / +0x12D8 (count at +0xD58).
-static void AddListEntry(u8* arg0, u8* rec, u8* el) {
-    s32 n = *(s32*)(arg0 + 0xD58);
-    *(u8**)(arg0 + n * 4 + 0xD5C) = rec;
-    n = *(s32*)(arg0 + 0xD58);
-    *(s32*)(arg0 + n * 4 + 0xF30) = *(s32*)(rec + 0xC);
-    if (*(s32*)(rec + 0xC) != 0) {
-        n = *(s32*)(arg0 + 0xD58);
-        *(u8**)(arg0 + n * 4 + 0x1104) = rec + 0x1C;
-        n = *(s32*)(arg0 + 0xD58);
-        *(u8**)(arg0 + n * 4 + 0x12D8) = el;
-    }
-    *(s32*)(arg0 + 0xD58) = *(s32*)(arg0 + 0xD58) + 1;
-}
-
-// 0x801191C8
-// Rebuilds the visible item list: clears the four parallel lists, then collects the records
-// (0x20 bytes each from +0x38, count at +0x34) that match the current filter (+0x1C / +0x20 / +0x28),
-// and updates the scroll sub-object at +0x14AC with the page count (4 per page).
-void fn_801191C8(u8* arg0) {
-    s32 vals[0x9C];
-    s32 nvals = 0;
-    s32 i;
-    s32 n;
-    s32 pages;
-    u8* rec;
-    u8* el;
-    *(s32*)(arg0 + 0x2C) = -1;
-    el = (u8*)fn_801A1208((u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0x40703B82u));
-    memset(arg0 + 0xF30, 0, 0x1D4);
-    memset(arg0 + 0xD5C, 0, 0x1D4);
-    memset(arg0 + 0x1104, 0, 0x1D4);
-    memset(arg0 + 0x12D8, 0, 0x1D4);
-    *(s32*)(arg0 + 0xD58) = 0;
-    if (*(s32*)(arg0 + 0x1C) == -1 || *(s32*)(arg0 + 0x28) == 1) {
-        rec = arg0 + 0x38;
-        for (i = 0; i < *(s32*)(arg0 + 0x34); i++, rec += 0x20) {
-            if (*(s32*)(rec + 0x4) == *(s32*)(arg0 + 0x28) &&
-                (*(s32*)(arg0 + 0x20) == 3 || *(s32*)(rec + 0x0) == *(s32*)(arg0 + 0x20) ||
-                 *(s32*)(rec + 0x0) == -1)) {
-                AddListEntry(arg0, rec, el);
-            }
-        }
-    } else if (*(s32*)(arg0 + 0x28) == 0) {
-        // entries (0x24 bytes) of the table at db+0x6C18 whose +0xC matches the filter at +0x1C
-        for (i = 0; i < 0x9C; i++) {
-            u8* ent = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
-            if (*(s32*)(arg0 + 0x1C) == *(s32*)(ent + 0xC)) {
-                vals[nvals] = *(s32*)(ent + 0x10);
-                nvals++;
-            }
-        }
-        rec = arg0 + 0x38;
-        for (i = 0; i < *(s32*)(arg0 + 0x34); i++, rec += 0x20) {
-            if (*(s32*)(rec + 0x4) == *(s32*)(arg0 + 0x28)) {
-                s32 k;
-                for (k = 0; k < nvals; k++) {
-                    if (*(s32*)(rec + 0x8) == vals[k]) {
-                        AddListEntry(arg0, rec, el);
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    n = *(s32*)(arg0 + 0xD58);
-    pages = n / 4;
-    if (n % 4 > 0) pages += 1;
-    fn_80116E54(arg0 + 0x14AC, 3, pages);
-    fn_80116EF0(arg0 + 0x14AC, *(s32*)(arg0 + 0x30));
 }
 
 }  // extern "C"

@@ -12,7 +12,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 void  MemFreeSmall(void* p);
-s32   RaySceneTest(void* ray);
+
 void  operator_delete(void* p);
 u8*   fn_800216B8(u8* p, s32 del);
 void  fn_80023160(void);
@@ -21,7 +21,7 @@ void  fn_800704AC(u8* p, f32 dt);
 void  fn_800712BC(u8* p, s32 a, s32 b);
 void  fn_800AA8C0(u8* p);
 void  fn_800AC0F0(u8* p, f32 dt);                                           // arg0 read as a pointer slot
-void  fn_800B1D98(u8* p);
+
 void  fn_800B2F98(u8* p);
 u8*   fn_800C6CA4(u8* p, s32 del);
 void  fn_800C7620(u8* p);
@@ -35,14 +35,12 @@ u8*   fn_801F9C78(u8* p, s32 del);
 extern f32 lbl_805FCFAC;
 extern f32 lbl_805FCFB8;
 extern f32 lbl_805FD070;
-extern f32 lbl_805FE0B0;
-extern f32 lbl_805FE0B8;
-extern f32 lbl_805FE0BC;
+
 extern f32 lbl_805FE11C;
 extern f32 lbl_805FE15C;
 extern f32 lbl_805FDF18;
 extern f32 lbl_805FDF50;
-extern f32 lbl_80346BB0[];
+
 extern u8  lbl_80357E80[];
 extern u8  lbl_80357F58[];
 extern u8  lbl_8037617C[];
@@ -64,25 +62,6 @@ u8 * fn_800C7540(u8 * p, s32 del) {
         }
     }
     return p;
-}
-
-// 0x800B1674
-// Advances the float at +0x268 by dt scaled from a table lookup, clamped to [lbl_805FE0B0, lbl_805FE0BC].
-void fn_800B1674(u8 * p, f32 dt) {
-    f32 v;
-    f32 clamped;
-
-    v = *(f32*)(p + 0x268) + (dt * (lbl_80346BB0[RaySceneTest(p)] / lbl_805FE0B8));
-    *(f32*)(p + 0x268) = v;
-    if (v < lbl_805FE0B0) {
-        clamped = lbl_805FE0B0;
-    } else if (v > lbl_805FE0BC) {
-        clamped = lbl_805FE0BC;
-    } else {
-        clamped = v;
-    }
-    *(f32*)(p + 0x268) = clamped;
-    fn_800B1D98(p);
 }
 
 // 0x800B41EC

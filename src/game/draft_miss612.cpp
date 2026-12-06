@@ -24,9 +24,7 @@ extern u8 lbl_8047C760[];
 extern f32 lbl_805FD8C8;
 extern f32 lbl_805FD928;
 extern f32 lbl_805FDB28;
-extern f32 lbl_805FDB3C;
-extern f32 lbl_805FDB64;
-extern f32 lbl_805FDC28;
+
 extern f32 lbl_805FDC50;
 extern f32 lbl_805FDC68;
 extern f32 lbl_805FDC6C;
@@ -56,15 +54,9 @@ extern f32 lbl_80346478[];
 extern f32 lbl_80346488[];
 extern f32 lbl_80346730[];
 extern f32 lbl_80346740[];
-extern f32 lbl_80346FC0[];
+
 extern f32 lbl_803460A8[];
-extern f32 lbl_803470F0[];
-extern f32 lbl_80347100[];
-extern f32 lbl_80347110[];
-extern f32 lbl_80347120[];
-extern f32 lbl_80347130[];
-extern f32 lbl_80347140[];
-extern s32 lbl_803470A0[];
+
 extern u32 lbl_80347DA8[];
 
 // Virtual / slot calls: `(*(Fn*)(*(u8**)obj + OFF))(obj, ...)`, or the object-field form used
@@ -263,49 +255,6 @@ void fn_80094C0C(u8* arg0) {
         lbl_805FBBAC = v;
     }
     fn_8020B1D4(lbl_805FBBAC, 0);
-}
-
-// 0x800972CC
-// Weighted random pick over the four-stage table set; returns 0..2, or -1 for none.
-s32 fn_800972CC(u8* arg0) {
-    f32 f29 = lbl_805FDB64 - (lbl_805FDB64 - (*(f32*)(arg0 + 0x358) / lbl_805FDB3C));
-    s32 i0 = RaySceneTest(arg0);
-    if (lbl_803470A0[i0] == 2) f29 *= f29;
-    s32 i1 = RaySceneTest(NULL);
-    f32 f30 = lbl_803470F0[i1];
-    s32 i2 = RaySceneTest(NULL);
-    f30 = f29 * (lbl_80347120[i2] - f30);
-    s32 i3 = RaySceneTest(NULL);
-    f32 f31 = lbl_803470F0[i3] + f30;
-    s32 i4 = RaySceneTest(NULL);
-    f30 = lbl_80347100[i4];
-    s32 i5 = RaySceneTest(NULL);
-    f30 = f29 * (lbl_80347130[i5] - f30);
-    s32 i6 = RaySceneTest(NULL);
-    f32 f28 = lbl_80347100[i6] + f30;
-    s32 i7 = RaySceneTest(NULL);
-    f30 = lbl_80347110[i7];
-    s32 i8 = RaySceneTest(NULL);
-    f30 = f29 * (lbl_80347140[i8] - f30);
-    s32 i9 = RaySceneTest(NULL);
-    f29 = lbl_80347110[i9] + f30;
-    f32 f1 = f31 + f28;
-    f32 total = f29 + f1;
-    f32 r = total * (2.3283064e-10f * (f32)RandomU32());
-    if (r < f31) return 0;
-    if (r < f1) return 1;
-    if (r < total) return 2;
-    return -1;
-}
-
-// 0x80099078
-// Resets the per-object counters and picks the 0x298 target from the RaySceneTest index.
-// The original also contains a block after its early branch that nothing jumps to; not reproduced.
-void fn_80099078(u8* arg0) {
-    s32 i = RaySceneTest(arg0);
-    *(s32*)(arg0 + 0x268) = 0;
-    *(f32*)(arg0 + 0x298) = lbl_80346FC0[i];
-    *(f32*)(arg0 + 0x270) = lbl_805FDC28;
 }
 
 // 0x8009A7C4

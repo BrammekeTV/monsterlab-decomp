@@ -30,8 +30,6 @@ extern const char lbl_8035480C[];   // 0x8035480C ("NOT FOUND")
 extern const char lbl_805F8200[];   // 0x805F8200 (empty string)
 }
 
-#define TEXT_UNKNOWN_PART 0x475
-
 // Resolve a text id from TextIdFromHash; bit 31 selects the secondary table.
 static inline ScriptValue LookupText(s32 id) {
     if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)lbl_80354800;
@@ -47,97 +45,7 @@ static inline ScriptValue LookupText(s32 id) {
     return (ScriptValue)lbl_805F8200;
 }
 
-// Action record `index` and its type record, from the game database.
-static inline const PartAction* DbAction(s32 index) {
-    return &(*(PartAction**)(gGameDb->data + 0x430))[index];
-}
-static inline const PartActionType* DbActionType(s32 index) {
-    return &(*(PartActionType**)(gGameDb->data + 0x8))[index];
-}
-
 extern "C" {
-
-// 0x800F255C
-// Display name of the part's first action; "unknown part" text for an invalid part index.
-ScriptValue PartGetPartAction1(s32 a0) {
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a0);
-        PartAction act = *DbAction(def.action1);
-        PartActionType type = *DbActionType(act.type);
-        return LookupText(TextIdFromHash(type.nameHash));
-    }
-    if (gStringTable->strings != NULL && gStringTable->count > TEXT_UNKNOWN_PART)
-        return (ScriptValue)gStringTable->strings[TEXT_UNKNOWN_PART];
-    return (ScriptValue)lbl_805F8200;
-}
-
-// 0x800F2734
-// Is the part's first action an attack (action type kind 0)?
-s32 PartIsAction1Attack(s32 a0) {
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a0);
-        PartAction act = *DbAction(def.action1);
-        PartActionType type = *DbActionType(act.type);
-        if ((s32)type.unk00[2] == 0) return 1;
-    }
-    return 0;
-}
-
-// 0x800F2854
-// Is the part's first action a defense (action type kind 1)?
-s32 PartIsAction1Defense(s32 a0) {
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a0);
-        PartAction act = *DbAction(def.action1);
-        PartActionType type = *DbActionType(act.type);
-        if ((s32)type.unk00[2] == 1) return 1;
-    }
-    return 0;
-}
-
-// 0x800F31AC
-// Display name of the part's second action; "unknown part" text for an invalid part index.
-ScriptValue PartGetPartAction2(s32 a0) {
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a0);
-        PartAction act = *DbAction(def.action2);
-        PartActionType type = *DbActionType(act.type);
-        return LookupText(TextIdFromHash(type.nameHash));
-    }
-    if (gStringTable->strings != NULL && gStringTable->count > TEXT_UNKNOWN_PART)
-        return (ScriptValue)gStringTable->strings[TEXT_UNKNOWN_PART];
-    return (ScriptValue)lbl_805F8200;
-}
-
-// 0x800F3384
-// Is the part's second action an attack (action type kind 0)?
-s32 PartIsAction2Attack(s32 a0) {
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a0);
-        PartAction act = *DbAction(def.action2);
-        PartActionType type = *DbActionType(act.type);
-        if ((s32)type.unk00[2] == 0) return 1;
-    }
-    return 0;
-}
-
-// 0x800F34A4
-// Is the part's second action a defense (action type kind 1)?
-s32 PartIsAction2Defense(s32 a0) {
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a0);
-        PartAction act = *DbAction(def.action2);
-        PartActionType type = *DbActionType(act.type);
-        if ((s32)type.unk00[2] == 1) return 1;
-    }
-    return 0;
-}
 
 // 0x800F3E04
 // Does the part have an enhancement? On the recipe/parts screens the matching enhancement

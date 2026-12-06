@@ -25,7 +25,7 @@ void  LimbRelease(u8* p);                                       // 0x8003DCE0
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
 void  CharacterBase_Die(u8* p);                                       // 0x8005C480 (no repo prototype; result unused)
 void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
-u8*   SaveGetCurrentMonster(u8* s);                             // 0x8022E170
+
 void  fn_80023160(void);                                        // 0x80023160
 void* AiCharacterFindNearestTarget(u8* p);                                       // 0x80060A28
 void  fn_800C2174(u8* a3, void* a4, s32 a5);                    // 0x800C2174
@@ -35,7 +35,7 @@ extern u8  lbl_80357880[];                                      // 0x80357880
 extern u8  lbl_803C6B60[];                                      // 0x803C6B60
 extern u8  lbl_803C6B90[];                                      // 0x803C6B90
 extern u8* lbl_805FAFD8;                                        // 0x805FAFD8
-extern u8* lbl_805FBBE0;                                        // 0x805FBBE0
+
 extern s32 lbl_805FDCB0;                                        // 0x805FDCB0
 extern s32 lbl_805FDCB4;                                        // 0x805FDCB4
 extern s32 lbl_805FDCB8;                                        // 0x805FDCB8
@@ -181,35 +181,6 @@ s32 fn_80065F40(u8* p) {
     u8* world = *(u8**)gWorldState;
     u32 flags = *(u32*)(*(u8**)(world + 0x8) + 0x838);
     return (s32)((flags >> 12) & 1);
-}
-
-// 0x8011712C
-// Fills the monster-index block at arg0 from the current save: clears four words and +0x50, stores the
-// current monster, finds its slot in the list at lbl_805FBBE0+0xA30 (count at +0x6B8, -1 if absent),
-// and stores the save word at +0x10E8 plus slot+1.
-void CreaturesBook_Open(u8* p) {
-    *(s32*)(p + 0x24) = 0;
-    *(s32*)(p + 0x28) = 0;
-    *(s32*)(p + 0x38) = 0;
-    *(s32*)(p + 0x3C) = 0;
-    *(s32*)(p + 0x50) = 0;
-    u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
-    *(u8**)(p + 0x20) = cur;
-    u8* list = lbl_805FBBE0 + 0xA30;
-    s32 count = *(s32*)(list + 0x6B8);
-    s32 slot = -1;
-    for (s32 i = 0; i < count; i++) {
-        if (*(u8**)(list + i * 4) == cur) {
-            slot = i;
-            break;
-        }
-    }
-    *(s32*)(p + 0x2C) = slot;
-    *(s32*)(p + 0x30) = slot;
-    s32 saved = *(s32*)(lbl_805FBBE0 + 0x10E8);
-    *(s32*)(p + 0x34) = saved;
-    *(s32*)(p + 0x8) = saved;
-    *(s32*)(p + 0x4) = slot + 1;
 }
 
 }  // extern "C"

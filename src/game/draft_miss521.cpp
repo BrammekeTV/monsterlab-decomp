@@ -4,7 +4,6 @@
 
 // C++ linkage, as defined in game_ui.cpp and engine.cpp.
 extern void* gEventMgr;     // 0x805FB6C8
-extern u8    gWorldState[]; // 0x803E6D00
 
 // fn_800C52F0 is defined with C linkage in small_800C.cpp.
 extern "C" u8* fn_800C52F0(u8* p, s32 del);                   // 0x800C52F0 (deleting dtor)
@@ -14,26 +13,19 @@ void     operator_delete(void* p);
 void     CatchMinigame_UpdateBase(void* g, f32 dt);     // 0x800224C4
 void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32      RaySceneTest(void* ray);                       // 0x80070458
-void     __register_global_object(void* obj, void (*dtor)(void*), void* handle);
+
 void     fn_800223DC(u8* p);                            // 0x800223DC
 u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
 void     fn_800704AC(u8* p, f32 dt);                    // 0x800704AC
 void     fn_80088BC0(u8* p, f32 dt);                    // 0x80088BC0
 void     fn_8008BA80(u8* p, f32 dt);                    // 0x8008BA80
 void     fn_80088004(u8* p, f32 dt);                    // 0x80088004
-void     fn_801268C8(u8* world, u8* data, f32 v);       // 0x801268C8
-u8*      fn_801292D4(u8* p, s32 del);                   // 0x801292D4 (deleting dtor)
-
-extern f32 lbl_805FEEC8;   // 0x805FEEC8 (float constant)
-extern f32 lbl_805FEEE0;   // 0x805FEEE0 (float constant)
 
 extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
 extern f32 lbl_805FCBB0;   // 0x805FCBB0 (float constant, update step)
 extern f32 lbl_805FD8CC;   // 0x805FD8CC (float constant, default value)
 extern f32 lbl_805FFA74;   // 0x805FFA74 (float constant, threshold)
 extern f32 lbl_803466E0[]; // 0x803466E0 (float table indexed by RaySceneTest)
-extern u8  lbl_803E9F98[]; // 0x803E9F98 (three-float block)
-extern u8  lbl_803E6CF0[]; // 0x803E6CF0 (global object handle)
 
 extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
 }
@@ -77,18 +69,6 @@ s32 fn_800CD6E0(u8* arg0) {
         return 1;
     }
     return 0;
-}
-
-// 0x8012F64C
-// Sets up the world's three-float block (0, 1, 0 style defaults from the constant pool), then
-// registers the world with the global-object list.
-void fn_8012F64C(void) {
-    u8* st = lbl_803E9F98;
-    *(f32*)(st + 0x0) = lbl_805FEEC8;
-    *(f32*)(st + 0x4) = lbl_805FEEE0;
-    *(f32*)(st + 0x8) = lbl_805FEEC8;
-    fn_801268C8(gWorldState, st, lbl_805FEEC8);
-    __register_global_object(gWorldState, (void (*)(void*))fn_801292D4, lbl_803E6CF0);
 }
 
 // 0x801A9E30

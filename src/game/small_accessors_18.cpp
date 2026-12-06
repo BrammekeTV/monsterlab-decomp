@@ -10,13 +10,6 @@ extern "C" void fn_8013244C(u8* a3) {
     *(u32*)(a3 + 0x290) = 0;
 }
 
-// 0x80132BC4
-extern "C" void fn_80132BC4(u8* a3) {
-    *(u32*)(a3 + 0x14) = 0;
-    *(u32*)(a3 + 0x18) = 0;
-    *(u32*)(a3 + 0x1C) = 0;
-}
-
 // 0x80142E94
 // Pushes a 16-bit value onto the write cursor at +0x0 of a3 (the cursor moves two bytes on).
 extern "C" void fn_80142E94(u8* a3, s32 a4) {

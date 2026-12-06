@@ -27,9 +27,7 @@ u8*    fn_801C6BCC(u8* key);                                    // 0x801C6BCC
 s32    fn_801C71EC(u8* key);                                    // 0x801C71EC
 void   fn_801D6780(void);                                       // 0x801D6780
 void   fn_801DA91C(u8* slot, u8* obj);                          // 0x801DA91C
-s32    fn_801E4FE0(u8* obj, void* a, void* buf, u32 size, s32 b);  // 0x801E4FE0
-u8*    fn_801E6570(s32 a, s32 b, s32 c);                        // 0x801E6570
-s32    fn_801E65A0(void);                                       // 0x801E65A0
+
 u8*    fn_801EBEFC(const char* path, s32* outSize, void* alloc);  // 0x801EBEFC (load file)
 void   fn_801EC080(u8* a, u8* b);                               // 0x801EC080
 void   fn_801F00DC(u8* self, u8* line, u8* table);              // 0x801F00DC
@@ -37,11 +35,9 @@ void   fn_801F020C(u8* self, u8* line);                         // 0x801F020C
 s32    fn_8033861C(const char* s, const char* fmt, ...);        // 0x8033861C (sscanf)
 s32    fn_8033B1B8(const char* a, const char* b, s32 n);        // 0x8033B1B8 (strncmp thunk)
 
-extern u8   gIdPool[];             // 0x8048A8F0
 extern u8   gWorldState[];         // 0x803E6D00
 extern u8   lbl_8047C640[];        // 0x8047C640 (counters)
-extern u8   lbl_8048A8B4[];        // 0x8048A8B4
-extern u32  lbl_805F969C;          // 0x805F969C
+
 extern u8*  lbl_805F96D8;          // 0x805F96D8 (default string slot)
 extern u8*  lbl_805FB678;          // 0x805FB678 (substitution table)
 extern s32  lbl_805FB6B8;          // 0x805FB6B8
@@ -121,92 +117,6 @@ void* fn_801F4B6C(s32 id) {
         i++;
     }
     return found;
-}
-
-// 0x801E6934
-// Takes a free slot from the 0x88-byte id pool (gIdPool), returns its handle
-// ((generation << 7) | index) and fills it with a load request: source a, destination dst,
-// sizes b/c, completion callbacks fn_801E6570/fn_801E65A0 and, unless d is 0, e as the
-// immediate size, else starts the read (fn_801E4FE0).
-u32 fn_801E6934(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags) {
-    u8* slot;
-    s32 cap = *(s32*)(gIdPool + 0x18);
-    s32 head = *(s32*)(gIdPool + 0x10);
-    if (head == (*(s32*)(gIdPool + 0x14) + 1) % cap) {
-        slot = NULL;
-    } else {
-        s32 nh = head - 1;
-        if (nh < 0) nh = cap - 1;
-        *(s32*)(gIdPool + 0x10) = nh;
-        if (*(s32*)(gIdPool + 0x14) < 0) {
-            *(s32*)(gIdPool + 0x14) = nh;
-            *(s32*)(gIdPool + 0x8) = 0;
-        }
-        s32 lo = *(s32*)(gIdPool + 0x10);
-        s32 lo2 = lo;
-        s32 ok;
-        if (lo < 0 || lo >= *(s32*)(gIdPool + 0x18)) {
-            ok = 0;
-        } else {
-            s32 tail = *(s32*)(gIdPool + 0x14);
-            if (tail < lo) {
-                if (lo <= tail) lo2 = lo + *(s32*)(gIdPool + 0x18);
-                tail += *(s32*)(gIdPool + 0x18);
-            }
-            ok = 0;
-            if (lo <= lo2 && lo2 <= tail) ok = 1;
-        }
-        slot = ok ? *(u8**)(gIdPool + 0x1C) + lo * 0x88 : NULL;
-    }
-    u32 handle = lbl_805F969C;
-    if (slot != NULL) {
-        *(s32*)(slot + 0x4) = 1;
-        *(s32*)(slot + 0x70) = 0;
-        *(s32*)(slot + 0x8) = 0;
-        *(u32*)(slot + 0x74) = *(u32*)(gIdPool + 0x28);
-        *(u32*)(gIdPool + 0x28) = *(u32*)(gIdPool + 0x28) + 1;
-        *(s32*)(slot + 0x84) = 0;
-        if (*(u32*)(gIdPool + 0x28) >= 0x01FFFFFFu) *(u32*)(gIdPool + 0x28) = 0;
-        handle = (*(u32*)(slot + 0x74) << 7) | (u32)((s32)(slot - *(u8**)(gIdPool + 0x1C)) / 0x88);
-    }
-    u8* p;
-    if (handle == 0xFFFFFFFFu) {
-        p = NULL;
-    } else {
-        p = *(u8**)(loader + 4) + (handle & 0x7F) * 0x88;
-        if ((handle >> 7) != *(u32*)(p + 0x74)) p = NULL;
-    }
-    if (d == 0) e = 0;
-    if (p != NULL) {
-        *(s32*)(p + 0x58) = flags;
-        *(s32*)(p + 0x0) = 0;
-        *(void**)(p + 0x5C) = dst;
-        *(u32*)(p + 0x60) = b;
-        *(u32*)(p + 0x64) = b;
-        *(void**)(p + 0x54) = a;
-        *(u32*)(p + 0x80) = *(u32*)(loader + 0x24);
-        *(u32*)(p + 0x68) = c;
-        *(void**)(p + 0x18) = dst;
-        *(s32*)(p + 0x10) = 0;
-        *(s32*)(p + 0x1C) = 0;
-        *(s32*)(p + 0x20) = 0;
-        *(s32*)(p + 0x14) = 0;
-        *(void**)(p + 0x2C) = (void*)fn_801E6570;
-        *(void**)(p + 0x30) = (void*)fn_801E65A0;
-        *(s32*)(p + 0x44) = e;
-        *(s32*)(p + 0x48) = f;
-        *(s32*)(p + 0x4C) = 0;
-        *(s32*)(p + 0x78) = 0;
-        if (e == 0) {
-            *(s32*)(p + 0x50) = fn_801E4FE0(lbl_8048A8B4, a, dst, (*(u32*)(p + 0x60) + 0x1F) & 0xFFFFFFE0u,
-                                            *(s32*)(p + 0x68));
-        } else {
-            *(u32*)(p + 0x7C) = *(u32*)(loader + 0x20);
-            *(s32*)(p + 0x60) = e;
-            *(s32*)(p + 0x78) = 0;
-        }
-    }
-    return handle;
 }
 
 // 0x801DA34C

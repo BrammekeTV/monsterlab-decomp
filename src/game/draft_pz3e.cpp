@@ -5,11 +5,6 @@
 #include "game/node_ref.h"
 #include "revolution.h"   // MEMAllocator, OSTime, GXWGFifo
 
-// Script function table entry (0xC bytes, as in small_801F.cpp).
-struct ScriptFunc { u32 type; void* fn; u32 hash; };
-
-// Globals (C++ linkage).
-extern ScriptFunc gScriptFuncs[];       // 0x80484230
 extern u8  gIdPool[];                   // id pool object
 extern u8  gWorldState[];               // 0x803E6D00 (first word points at the world data)
 extern u8  sRendDLs[];                  // 0x80401108 (display-list records, 0x94 bytes each)
@@ -25,7 +20,7 @@ extern u8* lbl_805FB608;                // 0x805FB608 (heap object: slot +0 = al
 extern s32 lbl_805FB6B8;                // 0x805FB6B8
 extern u8  lbl_805FB710[];              // 0x805FB710 (default 4-byte key)
 extern u8* lbl_805FB8D8;                // 0x805FB8D8 (table of 0x80-byte nodes)
-extern s32 lbl_805FB8E8;                // 0x805FB8E8 (script func id)
+
 extern s32 lbl_805FBA8C;                // 0x805FBA8C
 extern void* lbl_805FBA90;              // 0x805FBA90
 extern void* lbl_805FBA94;              // 0x805FBA94 (id from gIdPool)
@@ -65,7 +60,7 @@ s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE4
 s32    fn_801BC4C4(u8* a, s32 b);                                // 0x801BC4C4
 u8*    fn_801C668C(u8* key);                                     // 0x801C668C
 u8*    fn_801C6BCC(u8* key);                                     // 0x801C6BCC
-void   fn_801C6C80(u8* out, u8* rec, u8* color, s32 a);          // 0x801C6C80
+
 s32    fn_801C71EC(u8* key);                                     // 0x801C71EC
 void   fn_801D949C(void* p, f32 dt);                             // 0x801D949C
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
@@ -443,60 +438,6 @@ u8* fn_801E7BC4(u8* p, s32 del) {
         if (del > 0) operator_delete(p);
     }
     return p;
-}
-
-// 0x801EAAEC
-// Builds an effect record: chains four 4-byte color keys through fn_801C6BCC / fn_801C6C80
-// (each key's successor comes from the table record of the previous), then fills the scalar
-// fields. Script function id `id` is kept only when its type is 0x66, else the default id.
-void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2,
-                 s32 s8, s32 sC, u8* s10, s32 s14, s32 id, s32 s1C) {
-    *(s32*)(e + 0x38) = 0;
-    Key4 prev = { 0, 0, 0xFFFF };
-    Key4 cur  = { col[0], col[1], *(u16*)(col + 2) };
-    Key4 nxt  = { 0, 0, 0xFFFF };
-    u8* rec = fn_801C6BCC((u8*)&cur);
-    if (rec == NULL) { cur.c = 0xFFFF; cur.a = 0; }
-    for (u32 i = 0; i < 4; i++) {
-        if (rec != NULL) {
-            Key4 out;
-            fn_801C6C80((u8*)&out, rec, (u8*)&prev, 0);
-            nxt = out;
-        }
-        u8* e4 = e + i * 4;
-        *(u16*)(e4 + 6) = cur.c;
-        prev.c = cur.c;
-        prev.b = cur.b;
-        prev.a = cur.a;
-        *(u8*)(e4 + 5) = cur.b;
-        cur.b = nxt.b;
-        cur.c = nxt.c;
-        *(u8*)(e4 + 4) = cur.a;
-        cur.a = nxt.a;
-        Key4 look = { nxt.a, nxt.b, nxt.c };
-        rec = fn_801C6BCC((u8*)&look);
-        if (rec == NULL) { cur.c = 0xFFFF; cur.a = 0; }
-    }
-    *(s32*)(e + 0x18) = a4;
-    *(s32*)(e + 0x1C) = a5;
-    *(f32*)(e + 0x14) = f1;
-    *(s32*)(e + 0x20) = a6;
-    *(f32*)(e + 0x0)  = f2;
-    *(s32*)(e + 0x28) = a7;
-    *(s32*)(e + 0x2C) = s8;
-    *(s32*)(e + 0x30) = sC;
-    *(u16*)(e + 0x46) = *(u16*)(s10 + 2);
-    *(u8*)(e + 0x45) = *(u8*)(s10 + 1);
-    *(u8*)(e + 0x44) = *(u8*)(s10 + 0);
-    *(u16*)(e + 0x24) = 0xFFFF;
-    *(s32*)(e + 0x4C) = s1C;
-    *(u16*)(e + 0x34) = 0xFFFF;
-    u32 type = (id == -1) ? 0 : gScriptFuncs[id].type;
-    if (type != 0x66) id = lbl_805FB8E8;
-    *(s32*)(e + 0x48) = id;
-    *(s32*)(e + 0x3C) = a1;
-    *(s32*)(e + 0x40) = a2;
-    if (s14 != 0) *(u32*)(e + 0x38) |= 2;
 }
 
 // 0x801EDD00

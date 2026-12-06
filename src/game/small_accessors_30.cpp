@@ -17,41 +17,6 @@ extern "C" void fn_800223EC(void);
 extern "C" void fn_80030554(u8*, f32);
 extern "C" void fn_8003056C(u8*);
 
-// 0x80023D70
-extern "C" void fn_80023D70(u8* a3, f32 f1) {
-    fn_80021F2C(a3, f1);
-}
-
-// 0x80024BC4
-extern "C" void fn_80024BC4(u8* a3) {
-    fn_800222F4(a3);
-}
-
-// 0x80024BC8
-extern "C" void fn_80024BC8(void) {
-    fn_80022394();
-}
-
-// 0x80024BCC
-extern "C" void fn_80024BCC(void) {
-    fn_80022390();
-}
-
-// 0x80024BD0
-extern "C" void fn_80024BD0(void) {
-    fn_800223D8();
-}
-
-// 0x80024BD4
-extern "C" void fn_80024BD4(void) {
-    fn_8002238C();
-}
-
-// 0x80024BD8
-extern "C" void fn_80024BD8(void) {
-    fn_800223D4();
-}
-
 // 0x80027954
 extern "C" void fn_80027954(u8* a3, f32 f1) {
     fn_80021F2C(a3, f1);

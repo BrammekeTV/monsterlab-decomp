@@ -77,26 +77,6 @@ s32   fn_8007AE90(u8* pair, u8* flag, u8* state, u8* b);              // 0x8007A
 void  fn_8007C8CC(f32* out, u8* obj, f32* pt);                      // 0x8007C8CC
 void  fn_8007C958(u8* obj, f32* pt);                                // 0x8007C958
 
-s32   DiggingRockAbsent(void);                                      // 0x800232A4
-s32   DiggingRockPresent(void);                                     // 0x800232D0
-s32   DiggingRockIntact(void);
-s32   DiggingRockCrushed(void);
-s32   DiggingCheckChallengeFinished(void);
-s32   ShovelDirection(void);
-void  DiggingDecrementScoop(void);
-void  DiggingDecrementRock(void);
-void  DiggingClearRockGraphic(void);
-void  DiggingPlayThrustAnim(void);
-void  DiggingPlayLiftAnim(void);
-void  DiggingPlayHitAnim(void);
-void  DiggingPlayClangAnim(void);
-void  DiggingPlayDirtAnim(void);
-u8*   DiggingOutputTest(void);
-void  PrintIdle(void);
-void  SetDirtPile(void);
-void  ResetDirtPile(void);
-void  DiggingSetDustCloud(void);
-void  DiggingPlayDirtFallingAnim(void);
 u32   MachineIsOn(void);
 s32   IsFull(void);
 s32   IsNewlyFull(void);
@@ -136,15 +116,7 @@ extern f32   lbl_80346AB8[];         // float table
 extern f32   lbl_80346B8C[];        // float table
 extern f32   lbl_805FB168;          // float
 extern u8    lbl_8047C7AC[];        // 0x8047C7AC (handle table)
-extern u8*   lbl_805FB170;           // 0x805FB170 (tentacle in berserk state)
-extern f32   lbl_80346BE0[];
-extern f32   lbl_80346BF0[];
-extern f32   lbl_80346C20[];
-extern f32   lbl_80346C10[];
-extern f32   lbl_80346C00[];
-extern f32   lbl_80346C30[];
-extern f32   lbl_80346C40[];
-extern f32   lbl_80346C50[];
+
 extern f32   lbl_80346268[];         // float table
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
@@ -155,31 +127,6 @@ extern u8*   lbl_805FB608;           // 0x805FB608 (heap-like object, free funct
 extern u8    gWorldState[];         // 0x803E6D00 (+0xC = frame delta)
 
 extern "C" {
-
-// 0x80024BDC
-// Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
-s32 fn_80024BDC(void) {
-    RegisterScriptFunc("DiggingRockAbsent", 0x1d, (void*)DiggingRockAbsent);
-    RegisterScriptFunc("DiggingRockPresent", 0x1d, (void*)DiggingRockPresent);
-    RegisterScriptFunc("DiggingRockIntact", 0x1d, (void*)DiggingRockIntact);
-    RegisterScriptFunc("DiggingRockCrushed", 0x1d, (void*)DiggingRockCrushed);
-    RegisterScriptFunc("DiggingCheckChallengeFinished", 0x1d, (void*)DiggingCheckChallengeFinished);
-    RegisterScriptFunc("ShovelDirection", 0x1d, (void*)ShovelDirection);
-    RegisterScriptFunc("DiggingDecrementScoop", 0x4e, (void*)DiggingDecrementScoop);
-    RegisterScriptFunc("DiggingDecrementRock", 0x4e, (void*)DiggingDecrementRock);
-    RegisterScriptFunc("DiggingClearRockGraphic", 0x4e, (void*)DiggingClearRockGraphic);
-    RegisterScriptFunc("DiggingPlayThrustAnim", 0x4e, (void*)DiggingPlayThrustAnim);
-    RegisterScriptFunc("DiggingPlayLiftAnim", 0x4e, (void*)DiggingPlayLiftAnim);
-    RegisterScriptFunc("DiggingPlayHitAnim", 0x4e, (void*)DiggingPlayHitAnim);
-    RegisterScriptFunc("DiggingPlayClangAnim", 0x4e, (void*)DiggingPlayClangAnim);
-    RegisterScriptFunc("DiggingPlayDirtAnim", 0x4e, (void*)DiggingPlayDirtAnim);
-    RegisterScriptFunc("DiggingOutputTest", 0x4e, (void*)DiggingOutputTest);
-    RegisterScriptFunc("PrintIdle", 0x4e, (void*)PrintIdle);
-    RegisterScriptFunc("SetDirtPile", 0x4e, (void*)SetDirtPile);
-    RegisterScriptFunc("ResetDirtPile", 0x4e, (void*)ResetDirtPile);
-    RegisterScriptFunc("DiggingSetDustCloud", 0x4e, (void*)DiggingSetDustCloud);
-    return RegisterScriptFunc("DiggingPlayDirtFallingAnim", 0x4e, (void*)DiggingPlayDirtFallingAnim);
-}
 
 // 0x8002D400
 // Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
@@ -644,39 +591,6 @@ void fn_800ABA44(u8* arg0) {
         fn_801C3E88(lbl_8047C7AC, *(void**)(arg0 + 0x294));
         *(void**)(arg0 + 0x294) = NULL;
     }
-}
-
-// 0x800AE200
-// Sets the active flag (+0x364) and the gauge rate (+0x368) from a per-difficulty table
-// chosen by the event hash arg1 (unresolved hashes); hash 0xC2FDDCDC clears the flag instead.
-// A rate of 0 becomes 0.01; +0x36C gets a copy of the rate.
-void fn_800AE200(u8* arg0, u32 arg1) {
-    *(u8*)(arg0 + 0x364) = 1;
-    if (arg1 == 0xC2FDDCDCu) {
-        *(u8*)(arg0 + 0x364) = 0;
-    } else if (arg1 == 0xB5FAEC4Au) {
-        *(f32*)(arg0 + 0x368) = lbl_80346BE0[RaySceneTest(NULL)];
-    } else if (arg1 == 0x2CF3BDF0u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346BF0[RaySceneTest(NULL)];
-    } else if (arg1 == 0x39214CD8u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C20[RaySceneTest(NULL)];
-    } else if (arg1 == 0x5BF48D66u) {
-        if (lbl_805FB170 == arg0) {
-            *(f32*)(arg0 + 0x368) = lbl_80346C10[RaySceneTest(NULL)];
-        } else {
-            *(f32*)(arg0 + 0x368) = lbl_80346C00[RaySceneTest(NULL)];
-        }
-    } else if (arg1 == 0xF27D9F7Du) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C30[RaySceneTest(NULL)];
-    } else if (arg1 == 0x6B74CEC7u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C40[RaySceneTest(NULL)];
-    } else if (arg1 == 0xF8963B63u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C50[RaySceneTest(NULL)];
-    }
-    if (*(f32*)(arg0 + 0x368) <= 0.0f) {
-        *(f32*)(arg0 + 0x368) = 0.01f;
-    }
-    *(f32*)(arg0 + 0x36C) = *(f32*)(arg0 + 0x368);
 }
 
 // 0x800B20A4
@@ -1266,61 +1180,6 @@ void fn_800CC3E8(u8* arg0) {
         }
         *(s32*)(arg0 + 0x268) = 0;
     }
-}
-
-// 0x800D4588
-// Finds the entry (0x1AC bytes each, from arg0+0x13284, count at arg0+0x2DCD8) whose position
-// (+0x34) is nearest to the point arg1 (initial limit 100000 squared-distance) and returns its
-// first word, or NULL if none is closer.
-u8* ObjDbFindNearestNode(u8* arg0, u8* arg1) {
-    f32 best = 100000.0f;
-    u8* sel = NULL;
-    s32 n = *(s32*)(arg0 + 0x2DCD8);
-    for (s32 i = n - 1; i > -1; i--) {
-        u8* e = arg0 + 0x13284 + i * 0x1AC;   // i is always inside 0..n-1 here
-        f32 dx = *(f32*)(e + 0x34) - *(f32*)(arg1 + 0);
-        f32 dy = *(f32*)(e + 0x38) - *(f32*)(arg1 + 4);
-        f32 dz = *(f32*)(e + 0x3C) - *(f32*)(arg1 + 8);
-        f32 d2 = (dz * dz) + ((dx * dx) + (dy * dy));
-        if (d2 < best) {
-            sel = e;
-            best = d2;
-        }
-    }
-    return sel != NULL ? *(u8**)sel : NULL;
-}
-
-// 0x800D4C64
-// Clears a 0x1AC-byte record: zero words at +0..+0x30 and +0x50..+0x5C, floats +0x34..+0x3C = 0,
-// flag words +0x40 and +0x60 = 1, bytes +0x64 = 0 and +0x9C = 1, and memsets at +0x44 (12 bytes)
-// and +0x68 (0x28 bytes); +0x90..+0xA0 and +0xA4..+0x1A8 are zeroed. Returns p.
-u8* NodeRecord_Init(u8* arg0) {
-    for (s32 off = 0; off <= 0x30; off += 4) {
-        *(s32*)(arg0 + off) = 0;
-    }
-    *(f32*)(arg0 + 0x34) = 0.0f;
-    *(f32*)(arg0 + 0x38) = 0.0f;
-    *(f32*)(arg0 + 0x3C) = 0.0f;
-    *(s32*)(arg0 + 0x40) = 1;
-    memset(arg0 + 0x44, 0, 0xC);
-    *(s32*)(arg0 + 0x50) = 0;
-    *(s32*)(arg0 + 0x54) = 0;
-    *(s32*)(arg0 + 0x58) = 0;
-    *(s32*)(arg0 + 0x5C) = 0;
-    *(s32*)(arg0 + 0x60) = 1;
-    *(u8*)(arg0 + 0x64) = 0;
-    memset(arg0 + 0x68, 0, 0x28);
-    *(s32*)(arg0 + 0x90) = 0;
-    *(s32*)(arg0 + 0x94) = 0;
-    *(s32*)(arg0 + 0x98) = 0;
-    *(u8*)(arg0 + 0x9C) = 1;
-    *(s32*)(arg0 + 0xA0) = 0;
-    for (s32 off = 0xA4; off <= 0x1A0; off += 4) {
-        *(s32*)(arg0 + off) = 0;
-    }
-    *(s32*)(arg0 + 0x1A4) = 0;
-    *(s32*)(arg0 + 0x1A8) = 0;
-    return arg0;
 }
 
 // 0x80145F9C

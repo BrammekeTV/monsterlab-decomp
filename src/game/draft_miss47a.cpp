@@ -12,16 +12,14 @@ extern "C" {
 }
 
 extern "C" {
-s32 MonsterGetName(u8* m, char* out, s32 size);                  // 0x8021C968
+
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
-int SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF8
-void operator_delete(void* p);                                    // 0x801D426C
+
 void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 void* ScreenSetFindElement(void* set, u32 hash);                  // 0x80198F18
 void TextureRelease(void* tex);                                   // 0x80184028
-void LimbRelease(u8* p);                                          // 0x8003DCE0
-void CharacterSetLimb(u8* p, s32 idx, void* elem);                     // 0x8004C718
+
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
 void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
@@ -34,11 +32,10 @@ const char* FormatHashString(u32 hash);                                // 0x801E
 }
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
-extern "C++" u8* lbl_805FAF80;                   // Troublescope state (struct pointer, NULL when closed)
-extern "C++" s32 lbl_805FAF84;                   // selected slot index in the save-block table
+
 extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
 extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
-extern "C++" u8 lbl_805FBBE0[];                  // save block pointer (*(u8**)lbl_805FBBE0)
+
 extern "C++" void* lbl_805FBBAC;                 // voice SFX handle
 extern "C++" u32 lbl_80347E68[];                 // CRC-32 table, 256 entries
 extern "C++" const char lbl_803818A8[];
@@ -47,8 +44,6 @@ extern "C++" const char lbl_80381994[];
 extern "C++" const char lbl_80381AA0[];
 extern "C++" const char lbl_8038191C[];
 extern "C++" const char lbl_8038195C[];
-
-static inline u8* TsHandle(u32 h) { return (u8*)(uintptr_t)h; }
 
 extern "C" {
 
@@ -103,58 +98,6 @@ u32 fn_80143974(s32 seed, void* data, u32 len) {
     return c ^ 0xFFFFFFFFu;
 }
 
-// 0x8001EF50
-void Troublescope_Deinit(void) {
-    u8* st = lbl_805FAF80;
-    if (st == NULL) return;
-    if (*(u32*)(st + 0xC) != 0) {
-        for (s32 i = 0; i < 5; i++) {
-            u8* p = TsHandle(*(u32*)(st + 0xC));
-            u8* obj = TsHandle(*(u32*)(p + 0xC50 + i * 4));
-            CharacterSetLimb(p, i, NULL);
-            LimbRelease(obj);
-        }
-    }
-    *(s32*)(st + 0x4) = 0;
-    *(u32*)(st + 0xC) = 0;
-    operator_delete(st);
-    lbl_805FAF80 = NULL;
-}
-
-// 0x8001F7BC
-ScriptValue Troublescope_GetMonsterName(void) {
-    u8* st = lbl_805FAF80;
-    if (st != NULL && *(u32*)(st + 0x4) != 0) {
-        MonsterGetName(TsHandle(*(u32*)(st + 0x4)), (char*)(st + 0x24), 0x10);
-        return (ScriptValue)(st + 0x24);
-    }
-    return 0;
-}
-
-// 0x8001F4FC
-// Moves the selection by a0 (wrapping over the part count at +0x18) and refreshes the "n/m" label.
-void Troublescope_IncCreature(s32 a0) {
-    u8* st = lbl_805FAF80;
-    if (st == NULL) return;
-    *(s32*)(st + 0x14) = *(s32*)(st + 0x10);
-    s32 idx = *(s32*)(st + 0x10) + a0;
-    *(s32*)(st + 0x10) = idx;
-    s32 count = *(s32*)(st + 0x18);
-    if (idx >= count) {
-        idx = idx % count;
-        *(s32*)(st + 0x10) = idx;
-    }
-    while (idx < 0) {
-        idx += *(s32*)(st + 0x18);
-        *(s32*)(st + 0x10) = idx;
-    }
-    u8* save = *(u8**)lbl_805FBBE0;
-    *(u32*)(st + 0x4) = *(u32*)(save + 0xA30 + idx * 4);
-    SysSprintf((char*)(st + 0x34), "%d/%d", *(s32*)(st + 0x10) + 1, *(s32*)(st + 0x18));
-    *(s32*)(st + 0x1C) = 0;
-    *(s32*)(st + 0x20) = 0;
-}
-
 // 0x8001FB88
 // Releases the previous part image (refcount at +0x24, freed at zero), then loads the image for
 // the current part def into lbl_805FAF88.
@@ -171,70 +114,6 @@ void Troublescope_LoadPartImage(void) {
         PartDef copy = def;
         lbl_805FAF88 = (u8*)fn_8011AD88(&copy, 1);
     }
-}
-
-// Shared body of the Troublescope_Set* selectors: st+0x4 names a record whose field at `off` is a
-// part handle. lbl_805F8288 gets that handle's def index (-1 when missing) and lbl_805FAF84 the
-// position of the handle in the save-block table (+0xA58, count at +0x10EC).
-static void TroublescopeSetSlot(s32 off) {
-    u8* st = lbl_805FAF80;
-    if (st == NULL) return;
-    u32 p = *(u32*)(st + 0x4);
-    if (p == 0) {
-        lbl_805F8288 = -1;
-        lbl_805FAF84 = 0;
-        return;
-    }
-    u32 q = *(u32*)(TsHandle(p) + off);
-    if (q == 0) {
-        lbl_805F8288 = -1;
-        lbl_805FAF84 = 0;
-        return;
-    }
-    s32 idx = *(s32*)TsHandle(q);
-    lbl_805F8288 = idx;
-    lbl_805FAF84 = 0;
-    if (idx == -1) return;
-    u8* save = *(u8**)lbl_805FBBE0;
-    s32 count = *(s32*)(save + 0x10EC);
-    for (s32 i = 0; i < count; i++) {
-        if (*(u32*)(save + 0xA58 + i * 4) == q) lbl_805FAF84 = i;
-    }
-}
-
-// 0x8001F9A4
-void Troublescope_SetHead(void) {
-    TroublescopeSetSlot(0x4);
-}
-
-// 0x8001FA40
-void Troublescope_SetLeftArm(void) {
-    TroublescopeSetSlot(0xC);
-}
-
-// 0x8001F86C
-void Troublescope_SetLegs(void) {
-    TroublescopeSetSlot(0x8);
-}
-
-// 0x8001F908
-void Troublescope_SetTorso(void) {
-    TroublescopeSetSlot(0x14);
-}
-
-// 0x8001FADC
-void Troublescope_SetRightArm(void) {
-    TroublescopeSetSlot(0x10);
-}
-
-// 0x8001FC20
-void Troublescope_UnLoadPartImage(void) {
-    u8* img = lbl_805FAF88;
-    if (img == NULL) return;
-    s32 refs = *(s32*)(img + 0x24) - 1;
-    *(s32*)(img + 0x24) = refs;
-    if (refs == 0) TextureRelease(img);
-    lbl_805FAF88 = NULL;
 }
 
 // 0x8018EF9C

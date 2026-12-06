@@ -24,22 +24,20 @@ u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
 s32   fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
 s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
 void  fn_80202E24(s32 chan, s32 result);                         // 0x80202E24
-s32   InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg); // 0x801EA7F8
-s32   InterpolateVector3Task_Update_LERP(u8* task, void* arg);     // 0x801EA134
 
 extern u8     sRendThread[];            // 0x8040AEA8
-extern u8     gScriptFuncs[];           // 0x80484230 (0xC-byte entries: type, fn, hash)
+
 extern u8     lbl_80382E2C[];           // 0x80382E2C (vtable)
 extern const char lbl_80382E20[];       // 0x80382E20 ("UIImage.cpp")
 extern u8     lbl_80385F58[];           // 0x80385F58 (text tag table, 0x10-byte entries)
 extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
-extern u8     lbl_804DD0D4[];           // 0x804DD0D4 (interpolate script ids)
+
 extern u8     lbl_805F9438;             // 0x805F9438 (alloc tag)
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
 extern s32    lbl_805F9738;             // 0x805F9738 (text tag table count)
 extern s32    lbl_805FB560;             // 0x805FB560 (render ring write index)
 extern void*  lbl_805FB658;             // 0x805FB658 (global render object)
-extern s32    lbl_805FB8E4;             // 0x805FB8E4
+
 extern s32    lbl_805FBAC8;             // 0x805FBAC8
 extern void*  lbl_805FBACC;             // 0x805FBACC
 extern s32    lbl_805FBAD0;             // 0x805FBAD0
@@ -158,47 +156,6 @@ void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 v
         lbl_805FB560 = 0;
     }
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
-}
-
-// 0x801EA59C
-// Initialises an interpolate task for quaternions (SLERP update callback at +0x6C).
-u8* fn_801EA59C(u8* task) {
-    *(u16*)(task + 0x78) = 0xFFFF;
-    *(u16*)(task + 0x7A) = 0xFFFF;
-    *(u16*)(task + 0x7C) = 0xFFFF;
-    memset(task, 0, 0x64);
-    *(s32*)(task + 0x64) = 0;
-    *(s32*)(task + 0x68) = 0;
-    *(f32*)(task + 0x70) = 0.0f;
-    *(u16*)(task + 0x78) = 0xFFFF;
-    *(u16*)(task + 0x7A) = 0xFFFF;
-    *(u16*)(task + 0x7C) = 0xFFFF;
-    *(s32*)(task + 0x74) = 0;
-    *(u8*)(task + 0x7E) = 0;
-    *(u8*)(task + 0x7F) = 0;
-    *(void**)(task + 0x6C) = (void*)InterpolateQuaternionTask_Update_SLERP;
-    return task;
-}
-
-// 0x801E9E50
-// Initialises an interpolate task for vector3 (LERP update callback at +0x6C), clears +0x3C.
-u8* fn_801E9E50(u8* task) {
-    *(u16*)(task + 0x78) = 0xFFFF;
-    *(u16*)(task + 0x7A) = 0xFFFF;
-    *(u16*)(task + 0x7C) = 0xFFFF;
-    memset(task, 0, 0x64);
-    *(s32*)(task + 0x64) = 0;
-    *(s32*)(task + 0x68) = 0;
-    *(f32*)(task + 0x70) = 0.0f;
-    *(u16*)(task + 0x78) = 0xFFFF;
-    *(u16*)(task + 0x7A) = 0xFFFF;
-    *(u16*)(task + 0x7C) = 0xFFFF;
-    *(s32*)(task + 0x74) = 0;
-    *(u8*)(task + 0x7E) = 0;
-    *(u8*)(task + 0x7F) = 0;
-    *(void**)(task + 0x6C) = (void*)InterpolateVector3Task_Update_LERP;
-    *(s32*)(task + 0x3C) = 0;
-    return task;
 }
 
 // 0x8016056C
@@ -327,65 +284,6 @@ void fn_801F00DC(u8* self, u8* line, u8* table) {
     *(s32*)(rec + 0x4) = (s32)(wr - line);
     *(s32*)(rec + 0x0) = -1;
     *wr = 0;
-}
-
-// 0x801EA62C
-// Sets up a 2-keyframe interpolation task: copies 2 pairs of 4-float values (NULL -> 0,0,0,1) to
-// +0x0..0x3F, mode (0 or 3 -> 2) at +0x44, 1/t at +0x40, update fn from the script table at +0x6C,
-// ids at +0x48 / +0x50 (validated by script type 0x8A / 0xF), and t1/(1/t) at +0x70.
-void fn_801EA62C(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1) {
-    u8* dst = task;
-    *(s32*)(task + 0x4C) = 5;
-    for (s32 k = 0; k < 2; k++) {
-        u8* a = pts[k * 2 + 0];
-        if (a != NULL) {
-            *(f32*)(dst + 0x0) = *(f32*)(a + 0x0);
-            *(f32*)(dst + 0x4) = *(f32*)(a + 0x4);
-            *(f32*)(dst + 0x8) = *(f32*)(a + 0x8);
-            *(f32*)(dst + 0xC) = *(f32*)(a + 0xC);
-        } else {
-            *(f32*)(dst + 0x0) = 0.0f;
-            *(f32*)(dst + 0x4) = 0.0f;
-            *(f32*)(dst + 0x8) = 0.0f;
-            *(f32*)(dst + 0xC) = 1.0f;
-        }
-        u8* b = pts[k * 2 + 1];
-        if (b != NULL) {
-            *(f32*)(dst + 0x10) = *(f32*)(b + 0x0);
-            *(f32*)(dst + 0x14) = *(f32*)(b + 0x4);
-            *(f32*)(dst + 0x18) = *(f32*)(b + 0x8);
-            *(f32*)(dst + 0x1C) = *(f32*)(b + 0xC);
-        } else {
-            *(f32*)(dst + 0x10) = 0.0f;
-            *(f32*)(dst + 0x14) = 0.0f;
-            *(f32*)(dst + 0x18) = 0.0f;
-            *(f32*)(dst + 0x1C) = 1.0f;
-        }
-        dst += 0x20;
-    }
-    if (mode == 0 || mode == 3) {
-        mode = 2;
-    }
-    *(s32*)(task + 0x44) = mode;
-    if (t > -0.0001f && t < 0.0001f) {
-        t = 0.0001f;
-    }
-    *(f32*)(task + 0x40) = 1.0f / t;
-    s32 fnIdx = *(s32*)(lbl_804DD0D4 + mode * 4);
-    *(void**)(task + 0x6C) = *(void**)(gScriptFuncs + fnIdx * 0xC + 0x4);
-    u32 typeA = (idA == -1) ? 0u : *(u32*)(gScriptFuncs + idA * 0xC);
-    if (typeA != 0x8A) {
-        idA = lbl_805FB8E4;
-    }
-    *(s32*)(task + 0x48) = idA;
-    if (idB != -1) {
-        u32 typeB = *(u32*)(gScriptFuncs + idB * 0xC);
-        if (typeB != 0xF) {
-            idB = -1;
-        }
-    }
-    *(s32*)(task + 0x50) = idB;
-    *(f32*)(task + 0x70) = t1 / *(f32*)(task + 0x40);
 }
 
 }  // extern "C"

@@ -11,16 +11,13 @@ extern u8  lbl_805FBBE0[];                // 0x805FBBE0 (save block pointer)
 
 void CreaturesBook_Step(u8* arg0, s32 arg1);   // 0x8011726C
 u8*  IngredientsBook_GetSelectedCount(u8* ingredients);        // 0x80118C24 (selected ingredient entry or NULL)
-s32  IngredientsBook_HasValidIngredient(u8* p, s32 a, s32 b);    // 0x80118C54
-void IngredientsBook_SelectIngredient(u8* p, s32 a, s32 b);    // 0x80118E88
+
 void IngredientSelection_SetKeyIngredient(u8* entry);              // 0x80119810
 void IngredientSelection_SetSecondaryIngredient(u8* entry);              // 0x80119858
-void IngredientSelection_SetFromRecipe(s32 a, u32 b);           // 0x801198A0
-s32  IngredientSelection_GetRecipe(void);                   // 0x80119FF4 (selected entry index)
+
 BOOL fn_8011C214(u8* p);                  // 0x8011C214
 s32  fn_80120390(u8* recipes);            // 0x80120390
-u32  fn_801203C0(u8* p);                  // 0x801203C0
-s32  fn_80120504(u8* p);                  // 0x80120504
+
 }
 
 extern "C" {
@@ -61,36 +58,6 @@ static bool ScreenIs(s32 screen, u32 hash) {
     return CallVirt(*(u8**)(top + screen * 4 + 4), 0x24, hash) != 0;
 }
 
-// 0x801120EC
-// True when the ingredients list has a valid key ingredient entry.
-s32 HasValidKeyIngredient(void) {
-    u8* ing = SubQuery(4, kHashIngredients);
-    if (ing != 0) return IngredientsBook_HasValidIngredient(ing, IngredientSelection_GetRecipe(), 0);
-    return 0;
-}
-
-// 0x80112178
-// Selects the current entry as the key ingredient.
-void SelectKeyIngredient(void) {
-    u8* ing = SubQuery(4, kHashIngredients);
-    if (ing != 0) IngredientsBook_SelectIngredient(ing, IngredientSelection_GetRecipe(), 0);
-}
-
-// 0x801121FC
-// True when the ingredients list has a valid secondary ingredient entry.
-s32 HasValidSecondaryIngredient(void) {
-    u8* ing = SubQuery(4, kHashIngredients);
-    if (ing != 0) return IngredientsBook_HasValidIngredient(ing, IngredientSelection_GetRecipe(), 1);
-    return 0;
-}
-
-// 0x80112288
-// Selects the current entry as the secondary ingredient.
-void SelectSecondaryIngredient(void) {
-    u8* ing = SubQuery(4, kHashIngredients);
-    if (ing != 0) IngredientsBook_SelectIngredient(ing, IngredientSelection_GetRecipe(), 1);
-}
-
 // 0x8011230C
 // Applies the selected ingredient entry to list 0 or list 1 depending on its kind (+4).
 void UpdateSelectedIngredients(void) {
@@ -105,17 +72,6 @@ void UpdateSelectedIngredients(void) {
                 IngredientSelection_SetSecondaryIngredient(entry);
             }
         }
-    }
-}
-
-// 0x8011239C
-// Pushes the selected recipe's tier into the lab (IngredientSelection_SetFromRecipe).
-void UpdateSelectedRecipe(void) {
-    u8* recipes = SubQuery(8, kHashRecipes);
-    if (recipes != 0) {
-        u32 tier = fn_801203C0(recipes);
-        s32 part = fn_80120504(recipes);
-        IngredientSelection_SetFromRecipe(part, tier);
     }
 }
 

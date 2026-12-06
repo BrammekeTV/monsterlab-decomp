@@ -125,28 +125,6 @@ void fn_801AC8A0(u8* arg0, s32 arg1, u8* arg2) {
     }
 }
 
-// 0x8011D3A0
-// State update: if vfunc 0x24 on arg0 returns 0, switches the active child (slots at +0x8, index at
-// +0x18, enabled byte at +0x1C) to the index returned by vfunc 0x1C(arg1), with enter/exit calls.
-void LabBookSetB_OpenPage(u8* arg0, s32 arg1) {
-    if (((s32(*)(u8*, s32))(*(void**)(*(u8**)arg0 + 0x24)))(arg0, arg1) != 0) {   // the name stays in r4
-        return;
-    }
-    s32 cur = *(s32*)(arg0 + 0x18);
-    *(s32*)(arg0 + 0x4) = 0;
-    if (cur != 4 && cur != -1 && *(u8*)(arg0 + 0x1C) != 0) {
-        u8* child = *(u8**)(arg0 + 0x8 + cur * 4);
-        ((void (*)(u8*))(*(void**)(*(u8**)child + 0x10)))(child);
-    }
-    s32 next = ((s32(*)(u8*, s32))(*(void**)(*(u8**)arg0 + 0x1C)))(arg0, arg1);
-    *(s32*)(arg0 + 0x18) = next;
-    if (next != -1 && *(u8*)(arg0 + 0x1C) != 0) {
-        u8* child = *(u8**)(arg0 + 0x8 + next * 4);
-        ((void (*)(u8*))(*(void**)(*(u8**)child + 0xC)))(child);
-        *(void**)(arg0 + 0x4) = *(void**)(arg0 + 0x8 + *(s32*)(arg0 + 0x18) * 4);
-    }
-}
-
 // 0x80126718
 // Resets the state block: a few counters, the 0x100-byte table at +0x0 and the words at +0x118..+0x13C.
 void fn_80126718(u8* arg0) {

@@ -53,102 +53,9 @@ extern "C" void fn_8010BB54(u8* a3) {
     *(s32*)(a3 + 0xB00) = -1;
 }
 
-// 0x8011BA48
-// Sets the pointer at +0x259C to a4 plus four bytes per entry of the count at +0x25A0.
-extern "C" void fn_8011BA48(u8* a3, s32 a4) {
-    u32 count = *(u32*)(a3 + 0x25A0);
-    *(u32*)(a3 + 0x259C) = (u32)a4 + (count << 2);
-}
-
-// 0x8011D670
-extern "C" void StatisticsBook_Open(u8* a3) {
-    *(u32*)(a3 + 0x1C) = 0;
-    *(u32*)(a3 + 0x20) = 0;
-    *(u32*)(a3 + 0x8) = 4;
-    *(u32*)(a3 + 0x4) = 1;
-}
-
 // 0x8007D2BC
 extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x0) = f1;
-}
-
-// 0x801191AC
-extern "C" u32 fn_801191AC(u8* a3) {
-    return *(u32*)(a3 + 0x28) == 1;
-}
-
-// 0x80119538
-extern "C" u32 fn_80119538(u8* a3) {
-    u32 count = *(u32*)(a3 + 0x30);
-    return *(u32*)(a3 + 0x2C) - (count << 2);
-}
-
-// 0x80119630
-extern "C" u32 fn_80119630(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x30);
-    return (u32)(a3 + (index << 4) + 0xF30);
-}
-
-// 0x80119644
-extern "C" u32 fn_80119644(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x30);
-    return (u32)(a3 + (index << 4) + 0x1104);
-}
-
-// 0x80119658
-extern "C" u32 fn_80119658(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x30);
-    return (u32)(a3 + (index << 4) + 0x12D8);
-}
-
-// 0x8011BA5C
-extern "C" u32 fn_8011BA5C(u8* a3) {
-    u32 count = *(u32*)(a3 + 0x259C);
-    return count - (count << 2);
-}
-
-// 0x8011BA7C
-extern "C" u32 fn_8011BA7C(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x25A0);
-    return (u32)(a3 + (index << 4) + 0x2768);
-}
-
-// 0x8011BA90
-extern "C" u32 fn_8011BA90(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x25A0);
-    return (u32)(a3 + (index << 4) + 0x2928);
-}
-
-// 0x8011BAA4
-extern "C" u32 fn_8011BAA4(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x25A0);
-    return (u32)(a3 + (index << 4) + 0x2AE8);
-}
-
-// 0x8011E94C
-extern "C" u32 fn_8011E94C(u8* a3) {
-    return *(u32*)(a3 + 0x1C) == 0;
-}
-
-// 0x8011E95C
-extern "C" u32 fn_8011E95C(u8* a3) {
-    return *(u32*)(a3 + 0x1C) == 1;
-}
-
-// 0x8011E970
-extern "C" u32 fn_8011E970(u8* a3) {
-    return *(u32*)(a3 + 0x1C) == 2;
-}
-
-// 0x8011E984
-extern "C" u32 fn_8011E984(u8* a3) {
-    return *(u32*)(a3 + 0x1C) == 3;
-}
-
-// 0x8011E998
-extern "C" u32 fn_8011E998(u8* a3) {
-    return *(u32*)(a3 + 0x20) == 0;
 }
 
 // 0x8011F1C4
@@ -249,16 +156,6 @@ extern "C" s32 fn_8007A340(void) {
     return 0;
 }
 
-// 0x80098560
-extern "C" s32 fn_80098560(void) {
-    return 0;
-}
-
-// 0x8009863C
-extern "C" s32 fn_8009863C(void) {
-    return 1;
-}
-
 // 0x8009F594
 extern "C" s32 fn_8009F594(void) {
     return 0;
@@ -296,11 +193,5 @@ extern "C" s32 fn_8010A3B8(void) {
 
 // 0x8010A42C
 extern "C" s32 fn_8010A42C(void) {
-    return 0;
-}
-
-// 0x8011D9A0
-extern "C" s32 fn_8011D9A0(u8* a3) {
-    (void)a3;
     return 0;
 }

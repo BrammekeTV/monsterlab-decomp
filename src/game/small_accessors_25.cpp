@@ -40,16 +40,6 @@ extern "C" void fn_801DFAC0(u8* a3, s32 a4, s32 a5) {
     *(s32*)(a3 + 0x14) = 0;
 }
 
-// 0x80119600
-// Returns 1 when a4 plus four times the word at +0x30 lies in [0, the word at +0xD58), else 0.
-extern "C" s32 fn_80119600(u8* a3, s32 a4) {
-    s32 slot = a4 + *(s32*)(a3 + 0x30) * 4;
-    if (slot < *(s32*)(a3 + 0xD58) && slot >= 0) {
-        return 1;
-    }
-    return 0;
-}
-
 // 0x801B41F0
 // Returns the word that the pointer at +0x4 refers to, or 0 when that pointer is NULL.
 extern "C" s32 fn_801B41F0(u8* a3) {

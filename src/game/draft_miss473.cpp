@@ -9,7 +9,7 @@ extern "C" {
 
 extern "C" {
 void  BufferFree(void* p);
-void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);
+
 s32   RaySceneTest(void* ray);
 void  WPADControlMotor(s32 chan, u32 command);
 void  fn_8006AADC(u8* p, f32 delta);
@@ -34,9 +34,7 @@ extern u8  lbl_80348FF0[];
 extern f32 lbl_805FD8C8;
 extern f32 lbl_805FD8D0;
 extern f32 lbl_805FD8F0;
-extern f32 lbl_805FDC28;
-extern f32 lbl_805FDC2C;
-extern f32 lbl_805FDC44;
+
 extern f32 lbl_805FE178;
 extern f32 lbl_805FFAB8;
 extern f32 lbl_805FFAFC;
@@ -206,30 +204,6 @@ void fn_80068E28(u8* arg0, u8* arg1) {
     fn_801B5D94(arg0, arg1);
 }
 
-// 0x800998E4
-// Builds a quaternion about a fixed axis (constants lbl_805FDC28/2C) with angle farg0 * lbl_805FDC44,
-// copies it into the sub-record at +0x264 -> +0x4 and sets the flag bits 0x8000/0x10000000/0x4000.
-void fn_800998E4(u8* arg0, f32 farg0) {
-    Quat q;
-    Vec3 axis;
-    axis.x = lbl_805FDC28;
-    axis.y = lbl_805FDC2C;
-    axis.z = lbl_805FDC28;
-    QuatFromAxisAngle(&q, &axis, lbl_805FDC44 * farg0);
-    u8* rec = *(u8**)(arg0 + 0x264);
-    if (rec != NULL) {
-        u8* sub = *(u8**)(rec + 0x4);
-        *(f32*)(sub + 0xC) = q.x;
-        *(f32*)(sub + 0x10) = q.y;
-        *(f32*)(sub + 0x14) = q.z;
-        *(f32*)(sub + 0x18) = q.w;
-        *(s32*)(sub + 0x20) = *(s32*)(sub + 0x20) | 0x8000;
-        *(s32*)(sub + 0x20) = *(s32*)(sub + 0x20) | 0x10000000;
-        *(s32*)(sub + 0x20) = *(s32*)(sub + 0x20) | 0x4000;
-        *(s32*)(sub + 0x20) = *(s32*)(sub + 0x20) | 0x10000000;
-    }
-}
-
 // 0x800B1F94
 // Sets flag bit 0 on every entry of the list at +0xB0 (entry+4 -> +0x20), runs fn_8006AADC and
 // the virtual update at vtable +0x74, clears the bit again and then calls fn_801B7020.
@@ -255,27 +229,6 @@ void fn_800B1F94(u8* arg0, f32 farg0) {
         node = *(u8**)(node + 0x8);
     }
     fn_801B7020(arg0);
-}
-
-// 0x8011A5FC
-// Switches the active child: if the virtual test at vtable +0x24 returns 0, releases the
-// current child (vtable +0x10), picks a new index from vtable +0x1C and enters that child (+0xC).
-void LabBookSetA_OpenPage(u8* arg0, s32 arg1) {
-    if (((s32 (*)(u8*, s32))(*(void**)(*(u8**)arg0 + 0x24)))(arg0, arg1) == 0) {   // the name stays in r4
-        s32 cur = *(s32*)(arg0 + 0x18);
-        *(u8**)(arg0 + 0x4) = NULL;
-        if (cur != -1) {
-            u8* old = *(u8**)(arg0 + 0x8 + cur * 4);
-            ((void (*)(u8*))(*(void**)(*(u8**)old + 0x10)))(old);
-        }
-        s32 nxt = ((s32 (*)(u8*, s32))(*(void**)(*(u8**)arg0 + 0x1C)))(arg0, arg1);
-        *(s32*)(arg0 + 0x18) = nxt;
-        if (nxt != -1) {
-            u8* ent = *(u8**)(arg0 + 0x8 + nxt * 4);
-            *(u8**)(arg0 + 0x4) = ent;
-            ((void (*)(u8*))(*(void**)(*(u8**)ent + 0xC)))(ent);
-        }
-    }
 }
 
 // 0x801B2E10

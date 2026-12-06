@@ -19,7 +19,7 @@ f32    __cvt_ull_flt(u64 v);                                         // 0x8032FA
 void   CatchObject_Release(void* obj, s32 a);                        // 0x80030A98
 void   fn_80021CAC(f32 farg0);                                       // 0x80021CAC
 void   fn_8002FE14(u8* g, s32 kind);                                 // 0x8002FE14
-s32    fn_8008D254(u8* a3);                                          // 0x8008D254
+
 void   fn_800E4E80(u8* p, s32 clip);                                 // 0x800E4E80
 void   fn_800E4F84(u8* p);                                           // 0x800E4F84
 u64    fn_801425DC(u8* timer);                                       // 0x801425DC
@@ -390,23 +390,6 @@ u32 /*0x4F*/ CastleAccessFromExperimentType(u32 /*0x4D*/ a0) {
     case 11: return 0xA;
     default: return (u32)-1;
     }
-}
-
-// 0x8008C900
-// Status of the brazier wand: -1 without a wand object (+0x378), 0 when it is busy (state 1),
-// 3 when the owner state (+0x35C) is 0x32, 2 when the wand's target (+0x268) or the other
-// target (+0x374) differs from the owner (+0x370), else 1.
-s32 BrazierWandGetWandStatus(void* a0) {
-    u8* p = (u8*)a0;
-    if (*(u8**)(p + 0x378) == NULL) return -1;
-    if (fn_8008D254(*(u8**)(p + 0x378)) == 1) return 0;
-    if (fn_8008D254(*(u8**)(p + 0x378)) != 0) return -1;
-    if (*(s32*)(p + 0x35C) == 0x32) return 3;
-    s32 target = *(s32*)(*(u8**)(p + 0x378) + 0x268);
-    if (target != 0 && target != *(s32*)(p + 0x370)) return 2;
-    s32 other = *(s32*)(p + 0x374);
-    if (other != 0 && other != *(s32*)(p + 0x370)) return 2;
-    return 1;
 }
 
 // 0x800E5154

@@ -112,6 +112,11 @@ def merge_proto(a, b):
     return t
 
 
+def def_vs_proto(a, b):
+    """A static helper's definition and its forward declaration."""
+    return (a.kind == 'fn' and is_proto(b)) or (b.kind == 'fn' and is_proto(a))
+
+
 def fwd_ok(a, b):
     """`struct X;` against the full definition of X (or the same #define up to a `u` suffix)."""
     ta, tb = dnorm(a)[1], dnorm(b)[1]
@@ -434,10 +439,23 @@ def decl_names(u):
         if m:
             names.add(m.group(1))
         return names
-    head = re.sub(r'\[[^\]]*\]', '', head).rstrip('; \n')
-    m = re.search(r'([A-Za-z_]\w*)\s*$', head)
-    if m:
-        names.add(m.group(1))
+    segs, cur, d = [], '', 0
+    for c in code.rstrip('; ' + chr(10)):
+        if c in '([{':
+            d += 1
+        elif c in ')]}':
+            d -= 1
+        if c == ',' and d == 0:
+            segs.append(cur)
+            cur = ''
+        else:
+            cur += c
+    segs.append(cur)
+    for sg in segs:
+        sg = re.sub(r'\[[^\]]*\]', '', sg.split('=')[0]).strip()
+        m = re.search(r'([A-Za-z_]\w*)\s*$', sg)
+        if m:
+            names.add(m.group(1))
     return names
 
 
@@ -637,6 +655,18 @@ def main():
     for p, us in moved_by_src.items():
         P = parsed[p]
         need = need_closure(p, P, us)
+        # non-static functions defined in the source that the moved code calls but nothing declares: prototype them
+        used_ids = set().union(*[idents(u.text) for u in us])
+        declared_ids = set().union(*[x.names for x in P['units'] if x.kind == 'decl'], set())
+        moved_ids = {m.name for m in moved_fns}
+        for r in P['units']:
+            if r.kind == 'fn' and not r.static and r.name in used_ids and r.name not in declared_ids \
+                    and r.name not in moved_ids and r.name not in dest_fn:
+                hdr = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/|//.*', ' ', r.header)).strip()
+                sy = Unit('decl', r.start, r.end, f'{hdr};' + (f'  // 0x{r.addr:08X}' if r.addr else ''), r.linkage)
+                sy.names = {r.name}
+                sy.synthetic = True
+                need.append(sy)
         need.sort(key=lambda x: x.start)
         drop.setdefault(p, set()).update(us)
         for du in need:
@@ -670,7 +700,8 @@ def main():
                     new_keys.add(k)
                     appended_decls.append((du, p))
                 # a helper copy from a second source with the same name but different text
-            drop[p].add(du)
+            if not getattr(du, 'synthetic', False):
+                drop[p].add(du)
     # prototypes of one function that differ only in pointer types: widen (params void*)
     merged_notes = []
     kept = []
@@ -694,11 +725,30 @@ def main():
         print(n)
     # same name from two sources with different text
     seen_nm = {}
+    hard_excl = set()
     for du, p in appended_decls:
         for nm in du.names:
-            if nm in seen_nm and dnorm(seen_nm[nm]) != dnorm(du) and not var_same(seen_nm[nm], du) and not fwd_ok(seen_nm[nm], du):
+            if nm in seen_nm and dnorm(seen_nm[nm]) != dnorm(du) and not var_same(seen_nm[nm], du) and not fwd_ok(seen_nm[nm], du) and not def_vs_proto(seen_nm[nm], du):
                 errors.append(f'{nm}: {dnorm(seen_nm[nm])!r} vs {dnorm(du)!r} ({rel(p)})')
+                hard = du.kind == 'fn' or (du.kind == 'decl' and '=' in strip_code(du.text).split('{')[0])
+                if hard:      # two different bodies/values under one name: keeping the first would change behaviour
+                    hit = {nm}
+                    grow = True
+                    while grow:
+                        grow = False
+                        for hu, hp in appended_decls:
+                            if hp == p and hu.kind == 'fn' and idents(hu.text) & hit and not hu.names <= hit:
+                                hit |= hu.names
+                                grow = True
+                    for mu in moved_by_src[p]:
+                        if idents(mu.text) & hit:
+                            hard_excl.add(mu.name)
             seen_nm[nm] = du
+    if hard_excl:
+        print(chr(10).join(errors))
+        for n_ in sorted(hard_excl):
+            print('EXCLUDE', n_)
+        raise SystemExit(3)
     if errors:
         print('\n'.join(errors))
         if not a.force:
@@ -706,7 +756,7 @@ def main():
         seen = set()
         keep = []
         for du, p in appended_decls:
-            if du.names & seen and not any(var_same(du, k) or fwd_ok(du, k) for k, _ in keep if du.names & k.names):
+            if du.names & seen and not any(var_same(du, k) or fwd_ok(du, k) or def_vs_proto(du, k) for k, _ in keep if du.names & k.names):
                 continue
             seen |= du.names
             keep.append((du, p))
@@ -736,8 +786,8 @@ def main():
             changed = False
             used = set()
             for u in keep_units:
-                if u.kind in ('fn', 'decl', 'pp') and not (u.kind == 'pp'):
-                    used |= idents(u.text) - (u.names if u.kind == 'fn' else set())
+                if u.kind in ('fn', 'pp'):
+                    used |= idents(u.text) - (u.names if u.kind in ('fn', 'pp') else set())
                 if u.kind == 'decl':
                     used |= idents(u.text) - u.names
             for u in list(removed):
@@ -752,6 +802,14 @@ def main():
     # prototypes needed in dest: moved function calls a later moved/dest-defined function without declaration
     declared_in_dest = set(dest_names) | {nm for du, _ in appended_decls for nm in du.names}
     protos = []
+    for hu, _ in appended_decls:        # static helpers come before the moved functions
+        if hu.kind == 'fn':
+            hids = idents(hu.text) - hu.names
+            for v in moved_fns:
+                if v.name in hids and v.name not in declared_in_dest and not v.static:
+                    hdr = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/|//.*', ' ', v.header)).strip()
+                    protos.append((v, hdr + ';'))
+                    declared_in_dest.add(v.name)
     for i, u in enumerate(moved_fns):
         ids = idents(u.text) - u.names
         for v in moved_fns[i + 1:]:
@@ -787,13 +845,20 @@ def main():
     if inc_c:
         inc_txt = (inc_txt + '\n' if inc_txt else '') + 'extern "C" {\n' + '\n'.join(inc_c) + '\n}'
     decl_items = []
+    appended_decls.sort(key=lambda t: 1 if t[0].kind == 'fn' else 0)   # stable: helpers after the declarations
+    proto_items = [(v.linkage, f'{pr}  // 0x{v.addr:08X}' if v.addr else pr) for v, pr in protos]
     for du, p in appended_decls:
+        if du.kind == 'fn' and proto_items:      # prototypes of moved functions go before the first helper body
+            decl_items.extend(proto_items)
+            proto_items = []
+        txt = du.text
+        if (du.kind == 'fn' and du not in drop.get(p, ())) or du.kind == 'decl':   # a copy never carries a second marker
+            txt = chr(10).join(l for l in txt.split(chr(10)) if not MARK.match(l))
         if du.kind == 'pp':
-            decl_items.append((None, du.text))
+            decl_items.append((None, txt))
         else:
-            decl_items.append((du.linkage if du.linkage else None, du.text))
-    for v, pr in protos:
-        decl_items.append((v.linkage, f'{pr}  // 0x{v.addr:08X}' if v.addr else pr))
+            decl_items.append((du.linkage if du.linkage else None, txt))
+    decl_items.extend(proto_items)
     fn_items = [(u.linkage, u.text) for u in moved_fns]
     add = ''
     if inc_txt:

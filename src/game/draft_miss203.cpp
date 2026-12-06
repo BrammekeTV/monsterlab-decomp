@@ -24,13 +24,12 @@ void  EulerToQuat(Quat* out, const Vec3* euler);                                
 void* MemAllocSmall(u32 size);                                                  // 0x801D41CC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                  // 0x80209E70
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);               // 0x80145EE8
-void  QuatFromMtx(Quat* out, const f32 m[12]);                                  // 0x801456E4
+
 u32   RandomU32(void);                                                          // 0x80143460
 s32   RaySceneTest(void* ray);                                                  // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                                            // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                                 // 0x801F53B0
-u32   StringHash(const char* s);                                                // 0x801EB704
-int   SysSprintf(char* buf, const char* fmt, ...);
+
 void  TextureRelease(void* tex);                                                // 0x80184028
 
 void  fn_80070FAC(u8* p, f32 v);                                                // 0x80070FAC
@@ -47,25 +46,21 @@ void  fn_80092A30(u8* obj, s32 playEffects);                                    
 void  fn_80092D10(void);                                                        // 0x80092D10
 void  fn_800939EC(u8* slot, s32 lane, u8* obj, s32 a, s32 b);                   // 0x800939EC
 void  fn_80093C20(u8* p, s32 on);                                               // 0x80093C20
-void  fn_80097BFC(u8* p);                                                       // 0x80097BFC
-void  fn_800980F8(u8* p, s32 b);                                                // 0x800980F8
+
 void fn_8009C414(u8* p, u8* arg1);                                    // 0x8009C414
 void  fn_801455E0(f32* out, u8* quat);                                          // 0x801455E0
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                             // 0x80145F9C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);                     // 0x80146180
-s32   fn_8018BDE0(u8* p, s32 key);                                              // 0x8018BDE0
 
 void* fn_801D40E0(s32 n);                                                       // 0x801D40E0
-u32   fn_801EC880(u8* p, u32 hash);                                             // 0x801EC880
+
 void* fn_80209814(void* v);                                                     // 0x80209814
 
 BOOL  fn_80217094(u8* lab, s32 level);                                          // 0x80217094
 BOOL  fn_80217134(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
 
 extern u8  gWorldState[];          // 0x803E6D00
-extern f32 lbl_80346FC0[];         // 0x80346FC0 (float table)
-extern s32 lbl_80347170[];         // 0x80347170
-extern f32 lbl_80347190[];         // 0x80347190
+
 extern f32 lbl_80347200[4];        // 0x80347200
 extern f32 lbl_80347210[4];        // 0x80347210
 extern s32 lbl_803471C0[];         // 0x803471C0 (score table indexed by RaySceneTest)
@@ -263,41 +258,6 @@ void fn_8008BA80(u8* arg0, f32 dt) {
     NodeMarkDirty(arg0);
 }
 
-// 0x8008CCC4
-// Resets the display state: scale 1 on the object, node moved to (0, -5, -5), vectors cleared.
-void fn_8008CCC4(u8* arg0) {
-    f32 s = 1.0f;
-    *(s32*)(arg0 + 0x264) = 1;
-    *(u8*)(arg0 + 0x2D0) = 0;
-    if (s < 0.0f) s = 0.0f;
-    if (s > 1.0f) s = 1.0f;
-    *(f32*)(arg0 + 0x2D4) = s;
-    u8* node = *(u8**)(arg0 + 0x4);
-    *(f32*)(arg0 + 0x8) = s;
-    *(f32*)(arg0 + 0xC) = s;
-    *(f32*)(arg0 + 0x10) = s;
-    *(f32*)(node + 0x0) = 0.0f;
-    *(f32*)(node + 0x4) = -5.0f;
-    *(f32*)(node + 0x8) = -5.0f;
-    NodeMarkDirty(arg0);
-    *(f32*)(arg0 + 0x2E0) = 0.0f;
-    *(f32*)(arg0 + 0x2E4) = 0.0f;
-    *(f32*)(arg0 + 0x2E8) = 0.0f;
-    *(f32*)(arg0 + 0x2EC) = 0.0f;
-    *(f32*)(arg0 + 0x2F0) = 0.0f;
-    *(f32*)(arg0 + 0x2F4) = 0.0f;
-    *(f32*)(arg0 + 0x2F8) = -1.0f;
-    *(f32*)(arg0 + 0x2FC) = -1.0f;
-    *(f32*)(arg0 + 0x300) = -1.0f;
-    *(f32*)(arg0 + 0x2B4) = 0.0f;
-    *(f32*)(arg0 + 0x2A4) = 0.0f;
-    *(u8*)(arg0 + 0x310) = 0;
-    if (*(u8*)(arg0 + 0x274) != 0) {
-        *(f32*)(arg0 + 0x278) = 0.0f;
-        *(s32*)(arg0 + 0x268) = 1;
-    }
-}
-
 // 0x8008F1F8
 // Registers the robot-evolution lab objects of the zone: every flagged object is classified by
 // its type hash and bound to the matching lane slot (left / middle / right by its x sign).
@@ -468,122 +428,6 @@ void fn_8009133C(u8* p, s32 state) {
         fn_80092A30(p + 0xF0, *(u8*)(p + 0x808));
         fn_80092A30(p + 0x138, *(u8*)(p + 0x808));
     }
-}
-
-// 0x800975D0
-// Shell record setup: owner object, the two bytes of the definition, then the shell's position
-// index looked up by name ("shell_%d"); the record's last position is nudged halfway toward the
-// previous flagged one.
-void fn_800975D0(u8* p, u8* def, u8* owner, s32 idx) {
-    u8 b0 = def[0];
-    u8 b1 = def[1];
-    *(u8**)p = owner;
-    *(u8*)(p + 8) = b0;
-    *(u8*)(p + 9) = b1;
-    char name[16];
-    SysSprintf(name, "shell_%d", idx + 1);
-    u32 hash = StringHash(name);
-    u8* obj = *(u8**)p;
-    *(s32*)(p + 4) = fn_8018BDE0((*(VGetPtrFn*)(*(u8**)obj + 0x10))(obj), (s32)hash);
-    obj = *(u8**)p;
-    s32 n = *(s32*)(p + 4);
-    u8* tab = *(u8**)(*(VGetPtrFn*)(*(u8**)obj + 0x10))(obj);
-    s32 sel = 0;
-    for (s32 i = n - 1; i > 0; i--) {
-        if (*(u32*)(*(u8**)(tab + 0xC) + i * 8 + 4) & 1) {
-            sel = i;
-            break;
-        }
-    }
-    u8* base = *(u8**)(tab + 0x4);
-    u8* a = base + sel * 0x30;
-    u8* b = base + n * 0x30;
-    f32 dx = *(f32*)(b + 0x24) - *(f32*)(a + 0x24);
-    f32 dy = *(f32*)(b + 0x28) - *(f32*)(a + 0x28);
-    f32 dz = *(f32*)(b + 0x2C) - *(f32*)(a + 0x2C);
-    *(f32*)(b + 0x24) = *(f32*)(b + 0x24) + dx * 0.5f;
-    *(f32*)(b + 0x28) = *(f32*)(b + 0x28) + dy * 0.5f;
-    *(f32*)(b + 0x2C) = *(f32*)(b + 0x2C) + dz * 0.5f;
-}
-
-// 0x80097A18
-// Shell instance setup: binds the owner, picks the "shell_%d_%cLoc%d" location by name ('b' or
-// 's' by the virtual query at +0xBC), orients it and rolls the initial direction flag.
-void fn_80097A18(u8* p, u8* owner, s32 a, s32 b) {
-    ScopedLock sl;
-    ScopedLockCtor(&sl);
-    (*(VCallIntFn*)(*(u8**)p + 0x14))(p, 1);
-    ScopedLockDtor(&sl, -1);
-    *(u8**)(p + 0x264) = owner;
-    s32 kind = (*(VGetIntFn*)(*(u8**)p + 0xBC))(p);
-    s32 c = 0x62;
-    if (kind == 0) c = 0x73;
-    char name[16];
-    SysSprintf(name, "shell_%d_%cLoc%d", a + 1, c, b + 1);
-    *(u32*)(p + 0x268) = fn_801EC880(owner + 0x94, StringHash(name));
-    fn_800980F8(p, 0);
-    fn_80097BFC(p);
-    f32 r = 2.3283064e-10f * (f32)RandomU32();
-    *(u8*)(p + 0x26D) = r < lbl_80347190[RaySceneTest(NULL)] ? 1 : 0;
-    *(f32*)(p + 0x270) = 0.0f;
-    *(f32*)(p + 0x274) = 0.0f;
-    *(f32*)(p + 0x278) = -1.0f;
-    *(u8*)(p + 0x26E) = 1;
-}
-
-// 0x80097BFC
-// Poses the shell node: its orientation is the entry's matrix quaternion turned -1 rad about X,
-// its position the entry's position pushed along the facing (forward when +0x26C is set, back
-// by a small step otherwise).
-void fn_80097BFC(u8* p) {
-    u8* owner = *(u8**)(p + 0x264);
-    Quat q;
-    QuatFromMtx(&q, (const f32*)(*(u8**)(owner + 0x98) + *(s32*)(p + 0x268) * 0xC8 + 0x38));
-    Vec3 axis = { 1.0f, 0.0f, 0.0f };
-    Quat r;
-    QuatFromAxisAngle(&r, &axis, -1.0f);
-    q = QuatMulRaw(q, r);
-    u8* node = *(u8**)(p + 0x4);
-    *(f32*)(node + 0xC)  = q.x;
-    *(f32*)(node + 0x10) = q.y;
-    *(f32*)(node + 0x14) = q.z;
-    *(f32*)(node + 0x18) = q.w;
-    NodeMarkDirty(p);
-
-    u8* ent = *(u8**)(owner + 0x98) + *(s32*)(p + 0x268) * 0xC8;
-    Vec3 pos = { *(f32*)(ent + 0x5C), *(f32*)(ent + 0x60), *(f32*)(ent + 0x64) };
-    Vec3 fwd;
-    if (*(u8*)(p + 0x26C) != 0) {
-        f32 t = (f32)*(u8*)(p + 0x26C) / (f32)lbl_80347170[RaySceneTest(NULL)];
-        fn_801455E0(&fwd.x, (u8*)&q);
-        Vec3 n = Vec3Normalized(fwd);
-        f32 s = 0.2f * t;
-        pos.x = pos.x + n.x * s;
-        pos.y = pos.y + n.y * s;
-        pos.z = pos.z + n.z * s;
-    } else {
-        fn_801455E0(&fwd.x, (u8*)&q);
-        Vec3 n = Vec3Normalized(fwd);
-        pos.x = pos.x - n.x * 0.05f;
-        pos.y = pos.y - n.y * 0.05f;
-        pos.z = pos.z - n.z * 0.05f;
-    }
-    node = *(u8**)(p + 0x4);
-    *(f32*)(node + 0x0) = pos.x;
-    *(f32*)(node + 0x4) = pos.y;
-    *(f32*)(node + 0x8) = pos.z;
-    NodeMarkDirty(p);
-}
-
-// 0x80098E74
-// Resets the shell timer state: index 0, a table value by difficulty at +0x298, +0x270 = 0 and
-// +0x274 = 0.16.
-void fn_80098E74(u8* arg0) {
-    s32 d = RaySceneTest(NULL);
-    *(s32*)(arg0 + 0x268) = 0;
-    *(f32*)(arg0 + 0x298) = lbl_80346FC0[d];
-    *(f32*)(arg0 + 0x270) = 0.0f;
-    *(f32*)(arg0 + 0x274) = 0.16f;
 }
 
 // 0x80099D08

@@ -42,9 +42,7 @@ s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
 void fn_8033B09C(void);                                          // 0x8033B09C
 void fn_800A3188(u8* tree, u8* node);                            // 0x800A3188
 void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
-s32 fn_800AEF38(u8* t);                                          // 0x800AEF38
-s32 fn_800AEF98(u8* t, s32 a, u32 hash);                         // 0x800AEF98
-s32 fn_800AEF48(u8* t, s32 a, s32 b, u32 hash);                  // 0x800AEF48
+
 void fn_800B8E8C(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
 void fn_800B9548(u8* obj, s32 v);                                // 0x800B9548
 s32 fn_800B964C(u8* obj);                                        // 0x800B964C
@@ -67,7 +65,7 @@ void fn_800CDC9C(u8* list, u8* obj);                             // 0x800CDC9C (
 void fn_800C75E8(u8* a, u8* b);                                  // 0x800C75E8
 void fn_800CD9F0(u8* a, f32* b);                                 // 0x800CD9F0
 s32 fn_800CC854(u8* obj, u8* b);                                 // 0x800CC854
-void PathAdvanceWaypoint(u8** p);                                        // 0x800D6A24
+
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
 void fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
@@ -139,19 +137,6 @@ static inline s32 ClampedRayScene(void) {
     if (v < 0) return 0;
     if (v > 3) return 3;
     return v;
-}
-
-// Pointer to the target point of a path follower state (idx -4/-3 pick the end/start node).
-static inline u8* PathTarget(u8* s) {
-    s32 idx = *(s32*)(s + 0xC);
-    if (idx == -4) return *(u8**)(*(u8**)(s + 0x10) + 8) + 0x34;
-    if (idx == -3) return *(u8**)(*(u8**)(s + 0x10) + 4) + 0x34;
-    u8* base = *(u8**)(s + 0x10);
-    u8* tgt = base + 0x18;
-    s32 n = *(s32*)(base + 0xD8);
-    s32 c = (idx < 0) ? 0 : ((idx > n) ? n : idx);
-    if (idx == c) tgt += idx * 0x10;
-    return tgt;
 }
 
 // Post-order delete of the top four levels of a std::map tree (root = depth 0); children of the
@@ -586,86 +571,6 @@ void fn_800A53B8(u8* dst, u8* src) {
     EraseSlice(tmp, *(u8**)(tmp + 4), 0);
 }
 
-// 0x800ADDB8
-// Registers a script move's keyframe/segment list for a given move hash: stores the move hash and
-// state 1 (0 for one move, 2 for another), then chains fn_800AEF98/fn_800AEF48 entries over the
-// handle slots at +0x334..+0x35C with the move's two segment hashes.
-void fn_800ADDB8(u8* p, u32 hash) {
-    *(u32*)(p + 0x268) = hash;
-    *(s32*)(p + 0x264) = 1;
-    u8* t = p + 0x27C;
-    fn_800AEF38(t);
-    if (hash == 0xC2FDDCDCu) {
-        *(s32*)(p + 0x264) = 0;
-        return;
-    }
-    if (hash == 0xB5FAEC4Au) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x338), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
-        return;
-    }
-    if (hash == 0x2CF3BDF0u) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0xE4BE349Fu);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        return;
-    }
-    if (hash == 0x39214CD8u) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
-        return;
-    }
-    if (hash == 0x5BF48D66u) {
-        *(s32*)(p + 0x264) = 2;
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0x78BD9EA9u);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x334), 0xA59B7005u);
-        return;
-    }
-    if (hash == 0xF27D9F7Du) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0x5AFD6859u);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0x5AFD6859u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x334), 0xA59B7005u);
-        return;
-    }
-    if (hash == 0x6B74CEC7u) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x334), 0xF33A3517u);
-    }
-}
-
 // 0x800B33CC
 // Assigns the five slot objects at +0xA8 (stride 0x14) to difficulty-limited kinds 0/1/2 (counts
 // capped by per-level tables), sets each object's mode and pose from its kind, forces at least one
@@ -956,56 +861,6 @@ void fn_800CF7E8(u8* p) {
     (*(VFnGetVec*)(*(u8**)(p + 0x30F4) + 0x24))(vec, p + 0x3020);
     fn_800CD9F0(p + 0xA8, vec);
     fn_800CC854(*(u8**)(p + 0xA4), p + 0xF4);
-}
-
-// 0x800D5174
-// Path follower step: moves the point at s+0x18 toward the current waypoint by speed*dt. When the
-// step overshoots the waypoint it snaps to it, advances to the next waypoint (PathAdvanceWaypoint) and
-// continues with the remaining distance; if the path ends (+0x14 set) it snaps to that end point.
-void PathFollowStep(u8** self, f32 dt) {
-    u8* s = *self;
-    if (*(u8**)(s + 0x14) != NULL) return;
-    if (*(s32*)(s + 0x8) != 0) return;
-    f32 dist = *(f32*)(s + 0x0) * dt;
-    f32 dist2 = dist * dist;
-    u8* tgt = PathTarget(s);
-    Vec3 d = { ((f32*)tgt)[0] - *(f32*)(s + 0x18), ((f32*)tgt)[1] - *(f32*)(s + 0x1C),
-               ((f32*)tgt)[2] - *(f32*)(s + 0x20) };
-    f32 len2 = d.z * d.z + (d.x * d.x + d.y * d.y);
-    Vec3 dir = Vec3Normalized(d);
-    *(f32*)(s + 0x18) = *(f32*)(s + 0x18) + dir.x * dist;
-    *(f32*)(s + 0x1C) = *(f32*)(s + 0x1C) + dir.y * dist;
-    *(f32*)(s + 0x20) = *(f32*)(s + 0x20) + dir.z * dist;
-    if (dist2 <= len2) return;
-    while (dist2 > len2) {
-        s = *self;
-        tgt = PathTarget(s);
-        *(f32*)(s + 0x18) = ((f32*)tgt)[0];
-        *(f32*)(s + 0x1C) = ((f32*)tgt)[1];
-        *(f32*)(s + 0x20) = ((f32*)tgt)[2];
-        f32 len = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);
-        dist -= len;
-        dist2 = dist * dist;
-        PathAdvanceWaypoint(self);
-        s = *self;
-        u8* end = *(u8**)(s + 0x14);
-        if (end != NULL) {
-            *(f32*)(s + 0x18) = *(f32*)(end + 0x34);
-            *(f32*)(s + 0x1C) = *(f32*)(end + 0x38);
-            *(f32*)(s + 0x20) = *(f32*)(end + 0x3C);
-            return;
-        }
-        tgt = PathTarget(s);
-        d.x = ((f32*)tgt)[0] - *(f32*)(s + 0x18);
-        d.y = ((f32*)tgt)[1] - *(f32*)(s + 0x1C);
-        d.z = ((f32*)tgt)[2] - *(f32*)(s + 0x20);
-        len2 = d.z * d.z + (d.x * d.x + d.y * d.y);
-    }
-    dir = Vec3Normalized(d);
-    s = *self;
-    *(f32*)(s + 0x18) = *(f32*)(s + 0x18) + dir.x * dist;
-    *(f32*)(s + 0x1C) = *(f32*)(s + 0x1C) + dir.y * dist;
-    *(f32*)(s + 0x20) = *(f32*)(s + 0x20) + dir.z * dist;
 }
 
 // 0x801F9D3C

@@ -4,7 +4,7 @@
 
 extern "C" {
 u8*   fn_800DEC78(u8* arg0, s32 arg1);                          // 0x800DEC78
-s32   NodeGraphFindStop(u8* arg0, u8* arg1, s32 arg2);                // 0x800D5DE4
+
 void  fn_800A2AEC(u8* node, u8* root);                          // 0x800A2AEC
 void  fn_800A53B8(u8* dst, u8* src);                            // 0x800A53B8
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
@@ -14,17 +14,14 @@ f64   fn_8033E8EC(f64 x);                                       // 0x8033E8EC
 f64   fn_8033F1F8(f64 x);                                       // 0x8033F1F8
 void  operator_delete(void* p);                                 // 0x801D426C
 void* fn_801094F4(char* name, s32 flags);                       // 0x801094F4
-void  PartAnimKey(char* out, s32 limb, s32 defId);              // 0x802152FC
+
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
-void* memset(void* p, int c, unsigned long n);
-char* strcat(char* dst, const char* src);
-char* strcpy(char* d, const char* s);
 
 extern u8 __files[];                // 0x803B4978
 extern u8 lbl_8035CEF8[];           // 0x8035CEF8 (vtable)
 extern u8 lbl_8035CF68[];           // 0x8035CF68 (vtable of the subobject at +0x98)
 extern u8 lbl_80360200[];           // 0x80360200 (vtable)
-extern const char* lbl_805F8F10;    // 0x805F8F10 ("ui/msa_ingredients/")
+
 extern const char* lbl_805F8F50;    // 0x805F8F50
 
 // 0x8009E818
@@ -107,57 +104,6 @@ u8* fn_800A526C(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
     return node;
 }
 
-// 0x80118858
-// Looks up the ingredient icon texture for a record: kind 0 uses the table at db+0x4F00 (0x10-byte
-// entries), kind 1 the table at db+0x5328 (0x18-byte entries). Falls back to the placeholder icon.
-void* IngredientRecordLoadIcon(s32* arg0) {
-    char buf[0x100];
-    u8* rec;
-    void* tex;
-    s32 kind = arg0[0];
-    if (kind == 0) {
-        rec = *(u8**)(gGameDb->data + 0x4F00) + (arg0[1] << 4);
-        SysSprintf(buf, "%sinventory_icon_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0xA));
-        tex = fn_801094F4(buf, 0);
-        if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
-            return fn_801094F4(buf, 0);
-        }
-        return tex;
-    }
-    if (kind == 1) {
-        rec = *(u8**)(gGameDb->data + 0x5328) + arg0[1] * 0x18;
-        SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0x12));
-        tex = fn_801094F4(buf, 0);
-        if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
-            return fn_801094F4(buf, 0);
-        }
-        return tex;
-    }
-    return NULL;
-}
-
-// 0x8011AE30
-// Looks up the part model "ui/msa_parts/<animkey>[_h]" (highlight variant when arg1 != 0),
-// falling back to "ui/msa_parts/placeholder".
-void* PartLoadIconModel(PartDef* arg0, s32 arg1) {
-    char key[0x100];
-    char path[0x100];
-    void* r;
-    PartAnimKey(key, arg0->slot, arg0->index);
-    strcpy(path, "ui/msa_parts/");
-    strcat(path, key);
-    if (arg1 != 0) strcat(path, "_h");
-    r = fn_801094F4(path, 0);
-    if (r == NULL) {
-        strcpy(path, "ui/msa_parts/");
-        strcat(path, "placeholder");
-        r = fn_801094F4(path, 0);
-    }
-    return r;
-}
-
 // 0x8011CC5C
 // Looks up the badge texture "<prefix>inventory_badge_%03d" for entry idx (0x18-byte records at
 // db+0x10A8, id at +0x14), falling back to the placeholder badge.
@@ -214,28 +160,6 @@ s32 fn_801449A4(f32* m, f32* out) {
     out[1] = -1.0f;
     out[2] = a;
     return 0;
-}
-
-// 0x800D63CC
-// Picks a target record from the owner at *arg0 (+0x14, else +0x10's +4/+8 chosen by flag +4),
-// clears the 0x3FC-byte work area, installs it and runs NodeGraphFindStop; 0 if none or flagged (+0x64).
-s32 PathFindNextStop(u8* arg0, s32 arg1) {
-    u8* owner = *(u8**)arg0;
-    u8* t = *(u8**)(owner + 0x14);
-    u8* alt;
-    if (t == NULL) {
-        alt = *(u8**)(owner + 0x10);
-        if (alt != NULL) {
-            if (*(u8*)(owner + 0x4) != 0) t = *(u8**)(alt + 4);
-            else                           t = *(u8**)(alt + 8);
-        }
-    }
-    if (t == NULL) return 0;
-    if (*(u8*)(t + 0x64) != 0) return 0;
-    memset(arg0 + 4, 0, 0x3FC);
-    *(u8**)(arg0 + 4) = t;
-    *(s32*)(arg0 + 0x400) = 1;
-    return NodeGraphFindStop(arg0, t, arg1);
 }
 
 }  // extern "C"

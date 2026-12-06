@@ -10,19 +10,17 @@ u32   fn_8016A768(u8* a3);                              // 0x8016A768
 s32   fn_8019555C(u8* a3);                              // 0x8019555C
 s32   fn_801AAEE4(u8* a3, u8* a4);                      // 0x801AAEE4
 s32 fn_801AA79C(u8* dst, u8* src);                    // 0x801AA79C
-void  fn_801C7264(u8* p, u8* a, s32 b);                 // 0x801C7264
+
 void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
 void  fn_801C3E7C(u8* tbl, u8* obj);                    // 0x801C3E7C
 void  fn_801EBDF0(u8* a, u8* b);                        // 0x801EBDF0
-BOOL  ZoneIsLoaded(void* world, s32 zone);              // 0x8012F408
+
 f32   fn_801D8AD4(u8* p);                               // 0x801D8AD4
 void  fn_801D89C8(f32 fov);                             // 0x801D89C8
 u8*   fn_801D6808(u8* cam);                             // 0x801D6808
 void  fn_801D6E4C(u8* cam, f32* m, u8* extra);          // 0x801D6E4C
 }
 
-extern "C++" s32 gZoneResourceSize;
-extern u8 gWorldState[];
 extern u8 lbl_80348F38[];
 
 extern u8 lbl_8035A3C8[];
@@ -184,19 +182,6 @@ s32 fn_801BC4C4(u8* p, s32 id) {
         if (id == *(s32*)(arr + i * 4)) return 1;
     }
     return 0;
-}
-
-// 0x801C7570
-// For each loaded zone up to the zone count, calls fn_801C7264 on that zone's record.
-void fn_801C7570(u8* arg0, s32 arg1) {
-    s32 zone;
-    if (arg1 != 0) {
-        for (zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4); zone++) {
-            if (ZoneIsLoaded(gWorldState, zone) != 0) {
-                fn_801C7264(*(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize + 0xDC, arg0, arg1);
-            }
-        }
-    }
 }
 
 // 0x801C79A4

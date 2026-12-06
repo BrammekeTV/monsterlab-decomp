@@ -19,7 +19,7 @@ void  fn_800C2760(u8* p, u8* owner);                            // 0x800C2760
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
 void  fn_80070460(u8* p);                                       // 0x80070460
-u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (base dtor)
+
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 void  fn_801EC080(u8* a, u8* b);                                // 0x801EC080
@@ -36,7 +36,6 @@ void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
 f32   fn_8033F200(f32 a, f32 b);                                // 0x8033F200
 
-extern u8  lbl_8035DA50[];       // 0x8035DA50 (vtable)
 extern u8  lbl_80357408[];       // 0x80357408 (vtable)
 extern u8  lbl_80556AB0[];       // 0x80556AB0 (connection lock object)
 extern u32 lbl_805F8C78[];       // 0x805F8C78 (two tags: [0] at 805F8C78, [1] at 805F8C7C)
@@ -56,8 +55,7 @@ extern f32 lbl_805FCB80;         // 0x805FCB80 (float constant, zero-length valu
 extern f32 lbl_805FDCCC;         // 0x805FDCCC (float argument)
 extern f64 lbl_805FDCD0;         // 0x805FDCD0 (double argument)
 extern f64 lbl_805FDCD8;         // 0x805FDCD8 (double argument, 2*pi)
-extern f32 lbl_805FDFC0;         // 0x805FDFC0 (float default)
-extern f32 lbl_805FDFC4;         // 0x805FDFC4 (float default, 1.0)
+
 extern f32 lbl_805FFAB8;         // 0x805FFAB8 (float threshold)
 }
 
@@ -199,34 +197,6 @@ u8* fn_8009B69C(u8* self) {
     fn_801EC080(obj + 0x94, obj);
     *(f32*)(obj + 0x2B4) = fn_8033F200((f32)lbl_805FDCD0, (f32)lbl_805FDCD8);
     return obj;
-}
-
-// 0x800ABEC4
-// Resets a 0x2A8-byte object to its base vtable and default fields, runs the base cleanup
-// (GameEntity_Delete) and frees the block when del > 0. Returns the object.
-u8* fn_800ABEC4(u8* arg0, s32 arg1) {
-    if (arg0 != 0) {
-        *(void**)(arg0 + 0x0) = lbl_8035DA50;
-        *(s32*)(arg0 + 0x264) = -1;
-        *(s32*)(arg0 + 0x268) = -1;
-        *(f32*)(arg0 + 0x26C) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x270) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x274) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x278) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x27C) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x280) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x284) = lbl_805FDFC4;
-        *(f32*)(arg0 + 0x288) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x28C) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x290) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x294) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x298) = lbl_805FDFC0;
-        *(f32*)(arg0 + 0x29C) = lbl_805FDFC0;
-        *(s32*)(arg0 + 0x2A0) = 0;
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 // 0x80207C5C

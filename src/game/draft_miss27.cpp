@@ -8,12 +8,10 @@
 #include "game/part.h"
 
 struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
-struct StringTable;
 
 // Callback stored in gScriptFuncs[i].fn used by the interpolation tasks: (value, user data, task).
 typedef void (*TaskValueFn)(void* value, void* arg, void* task);
-// Easing callback: called with its own table entry and an f32, returns the eased factor.
-typedef f32 (*EaseFn)(void* self, f32 x);
+
 // Virtual call on the manager's first object.
 typedef s32 (*VLoadFn)(void* self, void* slot, s32 a);
 
@@ -22,8 +20,7 @@ extern "C" {
 
 s32 MonsterGetName(u8* m, char* out, s32 size);                       // 0x8021C968
 s32    MonsterGetEnergy(u8* m);                                          // 0x8021CB78
-s32    PartActionStat0(PartInstance* p, u32 actionKey);                  // 0x8021DBE8
-s32    PartActionStat1(PartInstance* p, u32 actionKey);                  // 0x8021DE10
+
 s32    PartComputeActionCost(PartInstance* p, u32 actionKey, void* monster); // 0x8021E6EC
 void*  ScreenSetFindWidget(void* set, u32 hash);                         // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                                    // 0x8018D1E4
@@ -36,7 +33,7 @@ s32    fn_8001D104(u8* mgr);                                             // 0x80
 void   fn_8001D718(u8* mgr, s32 index, u8* slot);                        // 0x8001D718
 void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
-void   fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                     // 0x80145F9C (quaternion slerp)
+
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
 s32    fn_80198A8C(void* set, void* widget);                             // 0x80198A8C
 void   fn_801B8DDC(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
@@ -61,10 +58,9 @@ extern u8   lbl_803C4298[];                // 0x803C4298
 extern s32  lbl_803C4E28[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_80413400[];                // 0x80413400
 extern u8   lbl_8048A8B4[];                // 0x8048A8B4 (ring buffer of 0x28-byte records)
-extern const char lbl_80354800[];          // 0x80354800 ("Not found")
-extern const char lbl_8035480C[];          // 0x8035480C ("NOT FOUND")
+
 extern const char lbl_8036045C[];          // 0x8036045C
-extern const char lbl_805F8200[];          // 0x805F8200 (empty string)
+
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
 extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
@@ -80,8 +76,6 @@ extern f32  lbl_80600034;                  // 0x80600034 (1.0)
 }
 
 extern "C++" void* gScreenSets;            // 0x805FB654
-extern "C++" StringTable* gStringTable;    // 0x805FB910
-extern "C++" void* gStringTable2;          // 0x805FB90C
 
 // Selected item of a lightning manager slot entry (0x1A4 bytes): the list lives at +8, the selected
 // index at +0x198 and the item count at +0x1A0. Returns the item id, or -1 when the index is invalid.
@@ -106,49 +100,6 @@ static void EntryStepIndex(u8* entry, s32 delta) {
             *(s32*)(entry + 0x198) = *(s32*)(entry + 0x198) + *(s32*)(entry + 0x1A0);
         }
     }
-}
-
-// Localized string for a text hash (as inlined in the inventory text callbacks): "Not found" when
-// the hash is unknown, otherwise the entry of the matching string table (empty string when out of range).
-static const char* TextFromHash(u32 hash) {
-    s32 id = TextIdFromHash(hash);
-    if (id == -1) return lbl_80354800;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        const char** arr = *(const char***)((u8*)gStringTable2 + 0x0);
-        if (arr != NULL && ((u32)id & 0x7FFFFFFFu) < *(u32*)((u8*)gStringTable2 + 0xC)) {
-            return arr[(u32)id & 0x7FFFFFFFu];
-        }
-        return lbl_805F8200;
-    }
-    const char** arr = *(const char***)((u8*)gStringTable + 0x0);
-    if (arr != NULL && (u32)id < *(u32*)((u8*)gStringTable + 0xC)) return arr[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
-}
-
-// Value of action 1 (second == 0) or action 2 (second != 0) of inventory part a0, as shown in the
-// part list: stat type 0 uses PartActionStat0, type 1 PartActionStat1, anything else gives 0.
-static ScriptValue InventoryPartActionValue(s32 a0, s32 second) {
-    if (a0 >= 0 && a0 < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + a0 * 4 + 0xA58);
-        PartDef tmp;
-        PartDef def;
-        PartDbGetDef(&tmp, gGameDb, p->defIndex);
-        def = tmp;
-        u8* data = gGameDb->data;
-        u8* act = *(u8**)(data + 0x430) + (second ? def.action2 : def.action1) * 0x14;
-        s32 type = *(s32*)(act + 0x4);
-        s32 statKey = *(s32*)(*(u8**)(data + 0x8) + type * 0x24 + 0x8);
-        if (p != NULL) {
-            PartDbGetDef(&tmp, gGameDb, p->defIndex);
-            def = tmp;
-            u32 key = (u32)(second ? def.action2 : def.action1);
-            // The original converts the float left in f1 by the callee; the integer result is the same value.
-            if (statKey == 0) return PartActionStat0(p, key);
-            if (statKey == 1) return PartActionStat1(p, key);
-        }
-    }
-    return 0;
 }
 
 extern "C" {
@@ -332,48 +283,6 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
     return r;
 }
 
-// 0x800F2138
-// Script callback: localized name of the enhancement on inventory part a0 (default string when none).
-ScriptValue InventoryGetPartEnhancement(s32 a0) {
-    if (a0 >= 0 && a0 < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + a0 * 4 + 0xA58);
-        if (p != NULL && p->enhancement != -1) {
-            u8* e = *(u8**)(gGameDb->data + 0x3610) + p->enhancement * 0x24;
-            return (ScriptValue)TextFromHash(*(u32*)(e + 0x4));
-        }
-    }
-    u8* arr = *(u8**)gStringTable;
-    if (arr != NULL && *(u32*)((u8*)gStringTable + 0xC) > 0x471u) return *(ScriptValue*)(arr + 0x11C4);
-    return (ScriptValue)lbl_805F8200;
-}
-
-// 0x800F22B4
-// Script callback: localized name of the defect on inventory part a0 (default string when none).
-ScriptValue InventoryGetPartDefect(s32 a0) {
-    if (a0 >= 0 && a0 < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + a0 * 4 + 0xA58);
-        if (p != NULL && p->defect != -1) {
-            u8* e = *(u8**)(gGameDb->data + 0x31E8) + (p->defect << 5);
-            return (ScriptValue)TextFromHash(*(u32*)(e + 0x4));
-        }
-    }
-    u8* arr = *(u8**)gStringTable;
-    if (arr != NULL && *(u32*)((u8*)gStringTable + 0xC) > 0x470u) return *(ScriptValue*)(arr + 0x11C0);
-    return (ScriptValue)lbl_805F8200;
-}
-
-// 0x800F2D14
-// Script callback: value of part action 1 of inventory part a0.
-ScriptValue InventoryPartAction1GetValue(s32 a0) {
-    return InventoryPartActionValue(a0, 0);
-}
-
-// 0x800F3798
-// Script callback: value of part action 2 of inventory part a0.
-ScriptValue InventoryPartAction2GetValue(s32 a0) {
-    return InventoryPartActionValue(a0, 1);
-}
-
 // 0x801073DC
 // Script callback: switches to the default level (forest, or the quit entry) unless it is already
 // loaded; stops rumble, hides the open screen widget first.
@@ -513,87 +422,6 @@ void InterpolateTo(void* a0, u32 /*0x17*/ a1, f32 a2, u32 /*0x06*/ a3) {
     col[1] = c1;
     col[0] = c0;
     fn_801B8DDC(a0, pos, NULL, 1, col, id, a2);
-}
-
-// 0x801EA134
-// Vector3 interpolation task update: linear blend between the start (+4) and end (+0x10) vectors
-// by the (optionally eased) progress; returns 3 when finished, 1 or 2 otherwise (flag +0x3C bit 1).
-s32 InterpolateVector3Task_Update_LERP(u8* task, void* arg) {
-    u8 mode = task[0x7F];
-    f32 t = *(f32*)task * *(f32*)(task + 0x70);
-    if (mode != 0x20) return 2;
-    f32 end[3];
-    end[0] = *(f32*)(task + 0x10);
-    end[1] = *(f32*)(task + 0x14);
-    end[2] = *(f32*)(task + 0x18);
-    if (t >= lbl_80600034 || mode == 0x40) {
-        f32 out[3];
-        out[0] = end[0];
-        out[1] = end[1];
-        out[2] = end[2];
-        ((TaskValueFn)gScriptFuncs[*(s32*)(task + 0x38)].fn)(out, arg, task);
-        return 3;
-    }
-    s32 ease = *(s32*)(task + 0x40);
-    if (ease != -1) {
-        t = ((EaseFn)gScriptFuncs[ease].fn)(&gScriptFuncs[ease], lbl_80600028);
-    }
-    f32 s = t;
-    f32 sx = *(f32*)(task + 0x4);
-    f32 sy = *(f32*)(task + 0x8);
-    f32 sz = *(f32*)(task + 0xC);
-    f32 dx = end[0] - sx;
-    f32 dy = end[1] - sy;
-    f32 dz = end[2] - sz;
-    f32 out[3];
-    out[0] = sx + dx * s;
-    out[1] = sy + dy * s;
-    out[2] = sz + dz * s;
-    ((TaskValueFn)gScriptFuncs[*(s32*)(task + 0x38)].fn)(out, arg, task);
-    if (*(u32*)(task + 0x3C) & 2) return 1;
-    return 2;
-}
-
-// 0x801EA7F8
-// Quaternion interpolation task update: slerps from the start (+0) to the end (+0x10) quaternion
-// by the (optionally eased) progress; returns 3 when finished, 1 or 2 otherwise (flag +0x4C bit 1).
-s32 InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg) {
-    u8 mode = task[0x7F];
-    f32 t = *(f32*)(task + 0x70) * *(f32*)(task + 0x40);
-    if (mode != 0x20 && mode != 8) return 2;
-    f32 end[4];
-    end[0] = *(f32*)(task + 0x10);
-    end[1] = *(f32*)(task + 0x14);
-    end[2] = *(f32*)(task + 0x18);
-    end[3] = *(f32*)(task + 0x1C);
-    if (t >= lbl_80600034 || task[0x7F] == 0x40) {
-        f32 out[4];
-        out[0] = end[0];
-        out[1] = end[1];
-        out[2] = end[2];
-        out[3] = end[3];
-        ((TaskValueFn)gScriptFuncs[*(s32*)(task + 0x48)].fn)(out, arg, task);
-        return 3;
-    }
-    s32 ease = *(s32*)(task + 0x50);
-    if (ease != -1) {
-        t = ((EaseFn)gScriptFuncs[ease].fn)(&gScriptFuncs[ease], lbl_80600028);
-    }
-    f32 start[4];
-    start[0] = *(f32*)(task + 0x0);
-    start[1] = *(f32*)(task + 0x4);
-    start[2] = *(f32*)(task + 0x8);
-    start[3] = *(f32*)(task + 0xC);
-    f32 res[4];
-    fn_80145F9C(res, start, end, t);
-    f32 out[4];
-    out[0] = res[0];
-    out[1] = res[1];
-    out[2] = res[2];
-    out[3] = res[3];
-    ((TaskValueFn)gScriptFuncs[*(s32*)(task + 0x48)].fn)(out, arg, task);
-    if (*(u32*)(task + 0x4C) & 2) return 1;
-    return 2;
 }
 
 // 0x801EB330

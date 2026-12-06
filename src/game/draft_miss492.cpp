@@ -23,11 +23,10 @@ void fn_800773CC(u8* p, f32 v);                           // 0x800773CC
 s32 fn_80077A90(u8* p);                                   // 0x80077A90
 void fn_80077AEC(u8* p);                                  // 0x80077AEC
 void fn_8007617C(u8* p);                                  // 0x8007617C
-void fn_800A7D88(void* obj, u32 hash);                    // 0x800A7D88
-void fn_800AC5EC(u8* p);                                  // 0x800AC5EC
+
 f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 BOOL fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
-s32 fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);  // 0x801B5338
+
 void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
 u8* fn_801F69B8(u8* p, s32 del);                          // 0x801F69B8
 u8* fn_801F9598(u8* p, s32 del);                          // 0x801F9598
@@ -56,7 +55,7 @@ extern f32 lbl_805FD318;
 extern f32 lbl_805FD374;
 extern f32 lbl_805FD650;
 extern f32 lbl_805FD660;
-extern f32 lbl_805FE018;
+
 extern f32 lbl_805FE3E0;
 extern f32 lbl_805FE820;
 
@@ -68,49 +67,6 @@ extern "C++" void* gScreenSets;
 extern "C++" void* fn_8000C41C(void* self, s32 flags);  // 0x8000C41C (C++ linkage in game_spawn.cpp)
 
 extern "C" {
-
-// 0x800ACE48
-void fn_800ACE48(u8* arg0) {
-    u8* h;
-    u8* o;
-
-    h = *(u8**)(arg0 + 0x274);
-    *(s32*)(arg0 + 0x264) = -1;
-    *(s32*)(arg0 + 0x268) = -1;
-    *(s32*)(arg0 + 0x26C) = -1;
-    *(s32*)(arg0 + 0x270) = 0;
-    if (h != NULL) {
-        fn_801B50B0(h, arg0);
-        o = *(u8**)(arg0 + 0x4);
-        *(s32*)(o + 0x20) |= 1;
-        *(void**)(arg0 + 0x274) = NULL;
-    }
-    h = *(u8**)(arg0 + 0x278);
-    if (h != NULL) {
-        fn_801B50B0(arg0, h);
-        o = *(u8**)(h + 0x4);
-        *(s32*)(o + 0x20) |= 1;
-        *(void**)(arg0 + 0x278) = NULL;
-    }
-}
-
-// 0x800AD29C
-void fn_800AD29C(u8* arg0, u8* arg1) {
-    f32 vec[3];
-    u8* o;
-
-    fn_800AC5EC(arg1);
-    *(void**)(arg0 + 0x278) = arg1;
-    vec[0] = lbl_805FE018;
-    vec[1] = lbl_805FE018;
-    vec[2] = lbl_805FE018;
-    if (fn_801B5338(arg0, *(u8**)(arg0 + 0x278), 0xF5343D32U, vec, 0U) == 1) {
-        o = *(u8**)(*(u8**)(arg0 + 0x278) + 0x4);
-        *(s32*)(o + 0x20) &= 0xFFFFFFFE;
-    }
-    fn_800A7D88(arg0, 0xA61CF023U);
-    fn_800A7D88(*(u8**)(arg0 + 0x278), 0xA61CF023U);
-}
 
 // 0x800B7A64
 u8* fn_800B7A64(u8* arg0, s32 arg1) {

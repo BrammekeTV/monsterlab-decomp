@@ -25,8 +25,7 @@ void  fn_800C831C(u8* p);
 void  fn_800CCAF4(u8* p, f32 v);
 void  fn_800CD018(u8* p, f32 v);
 void  fn_800CDCC4(u8* p, u8* a, u8* b);
-s32   fn_80109600(u8* p);
-s32   fn_80109A0C(s32 id);
+
 void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);
 void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);
 u8*   fn_801B3308(void);
@@ -46,7 +45,7 @@ extern u8 lbl_80556AE0[];
 extern u8 lbl_805FAFC8[];   // s32 word
 extern u8 lbl_805FB118[];   // pointer slot
 extern u8 lbl_805FB138[];   // pointer slot
-extern u8 lbl_805FB260[];   // byte flag
+
 extern f32 lbl_805FFAC0;    // float constant, the 1/3 factor of the average at +0x3C
 extern f32 lbl_805FFAF4;    // float constant compared against the alarm period
 }
@@ -234,38 +233,6 @@ void fn_800CFCFC(u8* p, f32 a, f32 b) {
     fn_800CDCC4(p + 0xA8, (u8*)&sp14, (u8*)&sp8);
     fn_800C7EEC(p + 0xF4, a);
     fn_800CCAF4(*(u8**)(p + 0xA4), a);
-}
-
-// 0x80118068
-// Walks the 0x20-byte records at +0x48 (count at +0x34): releases the ones fn_80109A0C reports
-// done, moves the first one that is live into +0x44, and tracks the last live index at +0x14DC.
-void IngredientsBook_Update(u8* p) {
-    u32 i;
-    s32 done = 0;
-
-    lbl_805FB260[0] = 0;
-    *(s32*)(p + 0x14DC) = 0;
-    for (i = 0; i < *(u32*)(p + 0x34); i++) {
-        u8* e = p + i * 0x20;
-        u8* slot = p + 0x48 + i * 0x20;
-        s32 h = *(s32*)(e + 0x48);
-        if (h != 0) {
-            if (fn_80109A0C(h) == 0) {
-                fn_80109600(slot);
-            } else if (i <= *(u32*)(p + 0x14DC)) {
-                *(s32*)(e + 0x44) = h;
-                *(s32*)(e + 0x48) = 0;
-                lbl_805FB260[0] = 1;
-            }
-        }
-        if (done == 0) {
-            if (*(s32*)(e + 0x44) != 0) {
-                *(s32*)(p + 0x14DC) = (s32)(i + 1);
-            } else {
-                done = 1;
-            }
-        }
-    }
 }
 
 // 0x801AFA0C

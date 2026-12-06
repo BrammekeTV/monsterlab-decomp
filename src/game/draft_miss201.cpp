@@ -8,37 +8,28 @@ void    BufferFree(void* p);                                            // 0x801
 void    CameraSetFov(void* camera, f32 fov);                            // 0x801D8ACC
 void*   MemAllocDefault(u32 size);                                      // 0x801D4650
 u8*     MonsterCtor(u8* m);
-s32     RegisterScriptFunc(const char* name, s32 type, void* fn);      // 0x801DC91C
+
 int     SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EF8
 void*   TextureLoadShared(const char* name);
 
 s32     DVDOpen(char* path, u8* p);
 void    fn_8032F1E8(void* obj, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 f64     fn_8033E8EC(f64 x);
-s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t);
+
 void    PartInit(PartInstance* p);                                      // 0x8021D320
 void    PartDestroy(PartInstance* p, s32 del);                          // 0x8021D374
-s32     InterpolateVector3Task_Update_LERP(u8* a, void* b);
-s32     InterpolateVector3Task_Update_SLERP(u8* a, void* b);
-void    InterpolateVector3Task_DefaultSetVector3Callback(void);
-s32     InterpolateQuaternionTask_Update_LERP(u8* a, void* b);
-s32     InterpolateQuaternionTask_Update_SLERP(u8* a, void* b);
-void    InterpolateQuaternionTask_DefaultSetQuaternionCallback(void);
 
 extern u8  lbl_80388DC0[];      // 0x80388DC0 (vtable)
-extern u8  lbl_80385CE8[];      // 0x80385CE8 (script callback name table)
+
 extern u8  lbl_8047C640[];      // 0x8047C640 (camera)
-extern u8  lbl_804DD0C8[];      // 0x804DD0C8 (vector3 interpolate ids)
-extern u8  lbl_804DD0D4[];      // 0x804DD0D4 (quaternion interpolate ids)
+
 extern const char* lbl_805F8F90;// 0x805F8F90
-extern s32 lbl_805FB8E0;        // 0x805FB8E0
-extern s32 lbl_805FB8E4;        // 0x805FB8E4
 
 extern f32 lbl_805FD5E0;        // 0x805FD5E0
 extern f32 lbl_805FD5E4;        // 0x805FD5E4
 extern f32 lbl_805FD5E8;        // 0x805FD5E8
 extern f32 lbl_805FD5EC;        // 0x805FD5EC
-extern f32 lbl_80600028;        // 0x80600028
+
 }
 
 extern "C" {
@@ -110,52 +101,6 @@ void fn_801C5C74(u8* obj, f32* a, f32* b) {
     *(f32*)(obj + 0x30) = b[1];
     *(f32*)(obj + 0x64) = b[2];
     *(f32*)(obj + 0x34) = b[2];
-}
-
-// Registers the vector3 interpolate script callbacks and stores their ids.
-// 0x801E9DB8
-void RegisterInterpolateVector3TaskScripts(void) {
-    *(s32*)(lbl_804DD0C8 + 4) = RegisterScriptFunc((const char*)lbl_80385CE8, 0xB,
-                                                   (void*)InterpolateVector3Task_Update_LERP);
-    *(s32*)(lbl_804DD0C8 + 8) = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x24), 0xB,
-                                                   (void*)InterpolateVector3Task_Update_SLERP);
-    *(s32*)(lbl_804DD0C8 + 0) = *(s32*)(lbl_804DD0C8 + 4);
-    lbl_805FB8E0 = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x4C), 0x90,
-                                      (void*)InterpolateVector3Task_DefaultSetVector3Callback);
-}
-
-// Registers the quaternion interpolate script callbacks and stores their ids.
-// 0x801EA508
-void RegisterInterpolateQuaternionTaskScripts(void) {
-    s32 slerp;
-
-    *(s32*)(lbl_804DD0D4 + 4) = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x80), 0xB,
-                                                   (void*)InterpolateQuaternionTask_Update_LERP);
-    slerp = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0xA8), 0xB,
-                               (void*)InterpolateQuaternionTask_Update_SLERP);
-    *(s32*)(lbl_804DD0D4 + 8) = slerp;
-    *(s32*)(lbl_804DD0D4 + 0) = slerp;
-    lbl_805FB8E4 = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0xD0), 0x8A,
-                                      (void*)InterpolateQuaternionTask_DefaultSetQuaternionCallback);
-}
-
-// Clears the object to defaults and installs its update callback.
-// 0x801EAA5C
-void fn_801EAA5C(u8* arg0) {
-    *(u16*)(arg0 + 0x78) = 0xFFFF;
-    *(u16*)(arg0 + 0x7A) = 0xFFFF;
-    *(u16*)(arg0 + 0x7C) = 0xFFFF;
-    memset(arg0, 0, 0x64);
-    *(s32*)(arg0 + 0x64) = 0;
-    *(s32*)(arg0 + 0x68) = 0;
-    *(f32*)(arg0 + 0x70) = lbl_80600028;
-    *(u16*)(arg0 + 0x78) = 0xFFFF;
-    *(u16*)(arg0 + 0x7A) = 0xFFFF;
-    *(u16*)(arg0 + 0x7C) = 0xFFFF;
-    *(s32*)(arg0 + 0x74) = 0;
-    *(u8*)(arg0 + 0x7E) = 0;
-    *(u8*)(arg0 + 0x7F) = 0;
-    *(void**)(arg0 + 0x6C) = (void*)fn_801EACF4;
 }
 
 // Unlinks a node (arg1 - 8) from the list in arg0 and re-links it at the tail.

@@ -8,7 +8,7 @@ extern u8* lbl_805FB830;                // 0x805FB830 (list of queued beam recor
 extern s32 lbl_805FBAE0;                // 0x805FBAE0 (audio busy flag)
 extern u8 lbl_80524E28[];               // 0x80524E28 (sound table, 0x60 entries of 0x58 bytes)
 extern u8 lbl_8047C7D8[];               // 0x8047C7D8
-extern const char* lbl_805F8F10;        // 0x805F8F10 (name prefix string pointer)
+
 extern f32 lbl_805FCB80;                // 0.0f
 extern f32 lbl_805FE2C8;                // float constant (zero)
 extern f32 lbl_805FE308;                // float constant
@@ -20,8 +20,7 @@ void*  ChoiceDestroy(void* c, s32 del);
 void   ChoiceInit(u8* c);
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 void*  MemAllocDefault(u32 size);
-int    SysSprintf(char* buf, const char* fmt, ...);
-u8*    fn_801094F4(char* name, s32 flags);
+
 s32    fn_801B41F0(u8* a, u8* b);
 void   DebugActionSelectionMenu(u8* inner);
 void   DebugActionMenu_Build(u8* inner, s32 v);
@@ -119,49 +118,6 @@ u8* fn_800BF7F0(u8* p) {
     *(f32*)(rec + 0x24) = lbl_805FE33C;
     *(f32*)(rec + 0x18) = lbl_805FE33C;
     return rec;
-}
-
-// 0x801189C4
-// Inventory icon texture for table entry idx (0x10-byte rows at db+0x4F00). Falls back to the
-// placeholder icon when the named one does not exist.
-u8* IngredientLoadInventoryIcon(s32 idx) {
-    char buf[0x100];
-    u8* rec = *(u8**)(gGameDb->data + 0x4F00) + idx * 0x10;
-    SysSprintf(buf, "%sinventory_icon_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0xA));
-    u8* tex = fn_801094F4(buf, 0);
-    if (tex == NULL) {
-        SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
-        tex = fn_801094F4(buf, 0);
-    }
-    return tex;
-}
-
-// 0x80118B1C
-// Secondary inventory icon texture for table entry idx (0x18-byte rows at db+0x5328).
-u8* SecondaryIngredientLoadInventoryIcon(s32 idx) {
-    char buf[0x100];
-    u8* rec = *(u8**)(gGameDb->data + 0x5328) + idx * 0x18;
-    SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0x12));
-    u8* tex = fn_801094F4(buf, 0);
-    if (tex == NULL) {
-        SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
-        tex = fn_801094F4(buf, 0);
-    }
-    return tex;
-}
-
-// 0x80120990
-// Index of the first entry in the 0x18-byte table at db+0x5328 whose word +0xC == a, word +0x8 == b
-// and signed byte +0x13 == c. Returns -1 when none matches.
-s32 fn_80120990(s32 a, s32 b, s32 c) {
-    s32 count = *(s32*)(gGameDb->data + 0x532C);
-    for (s32 i = 0; i < count; i++) {
-        u8* e = *(u8**)(gGameDb->data + 0x5328) + i * 0x18;
-        if (*(s32*)(e + 0xC) == a && *(s32*)(e + 0x8) == b && *(s8*)(e + 0x13) == c) {
-            return i;
-        }
-    }
-    return -1;
 }
 
 // 0x80187704

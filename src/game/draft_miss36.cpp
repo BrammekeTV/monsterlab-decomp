@@ -7,15 +7,13 @@ extern "C" {
 }
 
 typedef u8* (*QueryFn)(u8* obj, u32 hash);
-typedef u8 (*ObjFn)(void* obj);  // the one override (fn_80098D60) returns a byte
 
 // Section hashes passed to the lab-book section objects (vfunc 0x28).
 static const u32 kHashQuestLog = 0x0FD3AF4D;  // "QuestLog"
 static const u32 kHashRecipes = 0x9C2C1CAF;   // "Recipes"
 
 extern "C" {
-u8*  fn_8006FBDC(void);
-void fn_800968C4(u8* p);                                           // 0x800968C4
+
 s32 fn_800EF70C(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
 void    fn_801B6878(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
 void fn_801B72A0(void* anim, void* child);                         // 0x801B72A0
@@ -73,25 +71,6 @@ void RayHitInit(u8* arg0) {
     *(s32*)(arg0 + 0x68) = 0;
     *(s32*)(arg0 + 0x50) = 0;
     *(s32*)(arg0 + 0x54) = 7;
-}
-
-// 0x80097488
-// Current leak object of the reactor-leak manager (manager +0x1D8).
-void* ReactorLeakGetCurrentLeak(void) {
-    return *(void**)(fn_8006FBDC() + 0x1D8);
-}
-
-// 0x80096D3C
-// Passes the manager (fn_8006FBDC result, still in r3) to fn_800968C4.
-void ReactorLeakManipulateFastener(void) {
-    fn_800968C4(fn_8006FBDC());
-}
-
-// 0x80098BC0
-// Whether the hammer saw a swing: tail call through its vtable slot +0xC4 (fn_80098D60). The callee returns a byte:
-// read as a word on the PC its upper bytes were left over and every frame counted as a swing.
-u32 ReactorLeakManipulationDetected(void* a0) {
-    return (*(ObjFn*)(*(u8**)a0 + 0xC4))(a0);
 }
 
 // 0x800EF648

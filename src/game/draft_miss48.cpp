@@ -100,10 +100,7 @@ s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
 void  SpawnRecord_Init(s32* rec);                                // 0x800D6B0C (resets a spawn record)
 void  SpawnTableUpsert(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
 s32   ObjDbPickFreeNodeInGroup(void* db, s32 id);                        // 0x800D4730
-u8*   fn_801D40E0(s32 n);                                   // 0x801D40E0 (alloc)
-u8*   SaveGetCurrentMonster(u8* s);
-s32   SysSprintf(char* buf, const char* fmt, ...);          // 0x80142EFC
-void  fn_8001F6A4(u8* t);                                   // 0x8001F6A4
+
 s32   fn_801138F8(void);                                    // 0x801138F8
 void  fn_8013E454(u8* mon);                                  // 0x8013E454
 u8    PartGetTier(const PartInstance* p);
@@ -123,12 +120,11 @@ extern f32 lbl_805FE510;                   // 0.0f
 extern f32 lbl_805FEB0C;                   // 0.0f
 extern f32 lbl_805FEB80;                   // 0.8f
 extern f32 lbl_805FEB48;                   // 2.0f
-extern u8* lbl_805FAF80;
-extern s32 lbl_805FAF84;
+
 extern u8* lbl_805FBBE0;                   // save block pointer
 extern s32 lbl_805F90A0;
 extern char lbl_803F2210[];
-extern const char lbl_805F828C[];          // "%d/%d"
+
 extern f32 lbl_805FB3F0;
 extern f32 lbl_805FB3F4;
 extern f32 lbl_805FB3F8;
@@ -155,7 +151,7 @@ s32   fn_801ED538(u8* ref);                                 // 0x801ED538
 void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
 void  fn_801ED788(f32* out, u8* a1);                        // 0x801ED788
 s32   fn_8012EE30(u8* world, f32* pos);                     // 0x8012EE30
-void  fn_801B1778(void* p, s32 a);                          // 0x801B1778
+
 void  fn_801E8D74(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   fn_801C5C60(s32 a);                                   // 0x801C5C60
@@ -690,36 +686,6 @@ void TransmitMonster(void) {
     }
 }
 
-// 0x8001EE48
-// Creates the troublescope state (0x3C bytes) once: current monster, its index in the save's
-// monster list (-1 if absent), the monster count and the "%d/%d" counter text.
-void Troublescope_Init(void) {
-    if (lbl_805FAF80 != NULL) return;
-    u8* t = (u8*)fn_801D40E0(0x3C);
-    if (t != NULL) *(s32*)(t + 0x4) = 0;
-    lbl_805FAF80 = t;
-    *(s32*)(t + 0x8) = 0;
-    *(s32*)(lbl_805FAF80 + 0xC) = 0;
-    *(s32*)(lbl_805FAF80 + 0x1C) = 0;
-    *(s32*)(lbl_805FAF80 + 0x20) = 0;
-    u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
-    *(u8**)(lbl_805FAF80 + 0x4) = cur;
-    u8* st = lbl_805FAF80;
-    s32 count = *(s32*)(lbl_805FBBE0 + 0x10E8);
-    s32 found = -1;
-    cur = *(u8**)(st + 0x4);
-    for (s32 i = 0; i < count; i++) {
-        if (*(u8**)(lbl_805FBBE0 + 0xA30 + i * 4) == cur) { found = i; break; }
-    }
-    *(s32*)(st + 0x10) = found;
-    *(s32*)(lbl_805FAF80 + 0x14) = *(s32*)(lbl_805FAF80 + 0x10);
-    lbl_805FAF84 = 0;
-    *(s32*)(lbl_805FAF80 + 0x18) = *(s32*)(lbl_805FBBE0 + 0x10E8);
-    u8* s = lbl_805FAF80;
-    SysSprintf((char*)(s + 0x34), lbl_805F828C, *(s32*)(s + 0x10) + 1, *(s32*)(s + 0x18));
-    fn_8001F6A4(lbl_805FAF80);
-}
-
 // 0x8006ED68
 // Shows a proximity text effect (hash a1) on entity a0: posts event 0xB (unless the entity is
 // flagged 0x4000000), spawns the effect at the entity's anchor (+0x194) once, and copies the
@@ -976,49 +942,6 @@ s32 fn_801EDF58(u8* ref) {
     f32 pos[3];
     fn_801ED788(pos, ref);
     return fn_8012EE30(gWorldState, pos);
-}
-
-// 0x800EC89C
-// Teleports entity a0 to node a1 (event 0xF with the node and the delay a2 posted first). When
-// a2 >= 0 the entity is moved immediately: state position set, update flags raised, child object
-// notified, and for flagged (0x10) entities the saved position / velocity fields are reset.
-void TeleportTo(void* a0, u32 a1, f32 a2) {
-    u8* e = (u8*)a0;
-    u8* node = (u8*)(uintptr_t)a1;
-    u8* ev = (u8*)EventPost(0xF, e);
-    if (ev != NULL) {
-        *(s32*)(ev + 0x4) = *(s32*)node;
-        *(f32*)(ev + 0x8) = a2;
-    }
-    if (a2 >= lbl_805FEB0C) {
-        f32 pos[3];
-        fn_801ED788(pos, node);
-        u8* st = *(u8**)(e + 0x4);
-        *(f32*)(st + 0x0) = pos[0];
-        *(f32*)(st + 0x4) = pos[1];
-        *(f32*)(st + 0x8) = pos[2];
-        // The original ORs these flag bits in repeatedly (0x8000, 0x10000000, 0x4000, 0x10000000, ...).
-        for (s32 i = 0; i < 2; i++) {
-            *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x8000;
-            *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x10000000;
-            *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x4000;
-            *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x10000000;
-        }
-        u8* child = *(u8**)(e + 0x8C);
-        if (child != NULL) fn_801B1778(child, 1);
-        if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) {
-            *(f32*)(e + 0x74C) = pos[0];
-            *(f32*)(e + 0x750) = pos[1];
-            *(f32*)(e + 0x754) = pos[2];
-            *(f32*)(e + 0x16C) = a2;
-            *(f32*)(e + 0x844) = lbl_805FEB0C;
-            *(f32*)(e + 0x848) = lbl_805FEB0C;
-            *(f32*)(e + 0x84C) = lbl_805FEB0C;
-            *(f32*)(e + 0x850) = lbl_805FEB0C;
-            *(f32*)(e + 0x854) = lbl_805FEB0C;
-            *(f32*)(e + 0x858) = lbl_805FEB0C;
-        }
-    }
 }
 
 // 0x800EC45C

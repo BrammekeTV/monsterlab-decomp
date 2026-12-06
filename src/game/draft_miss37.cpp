@@ -13,12 +13,6 @@ s32 SaveGameRead(const char* name, void* data, u32 size);  // asm also passes r6
 
 extern "C" {
 
-// Callee prototypes. Definitions live in other files; types follow those definitions.
-u32 fn_8012006C(s32 a3, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
-void fn_801205EC(u8* p, s32 arg1);                 // 0x801205EC
-u32 fn_8012078C(s32 a3, s32 a4);                 // 0x8012078C (leaf/auto_03_8011F410_text.cpp)
-u32 fn_801207B8(s32 a3, s32 a4);                 // 0x801207B8 (leaf/auto_03_8011F410_text.cpp)
-u32 fn_801207D0(s32 a3, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
 void fn_80142870(s32 a3);                        // 0x80142870
 void fn_800D81AC(void* w);                       // 0x800D81AC
 void* fn_801D40E0(s32 n);                        // 0x801D40E0
@@ -36,9 +30,7 @@ void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  /
 s32 fn_80138380(u8* world, s32 slot);                        // 0x80138380
 void OSReturnToDataManager(void);
 void operator_delete(void* p);                   // 0x801D426C
-u32 RandomU32(void);                             // 0x80143460
-s32 AnimSetFindClip(void* set, s32 anim);        // 0x801AC2FC
-void PropPlayAnim(void* prop, int a, int b, BOOL once);  // 0x80069350
+
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 void SaveEndQuest(u8* s, BOOL abandon);          // 0x802229D8
 void SaveReset(u8* s);                           // 0x80222300
@@ -47,63 +39,15 @@ s32 SaveCurrentScoreSlot(u8* s);                 // 0x802255FC
 
 extern "C++" void* gEventMgr;
 extern u8 gGame[];
-extern u8* lbl_803C6A70[3];
-extern u8* lbl_805FB248;
+
 extern u8* lbl_805FB2D0;
 extern u8* lbl_805FB8D8;
 extern u8* lbl_805FBBE0;
 extern u8 lbl_805FB2D5;
 extern s32 lbl_805FB2C8;
-extern s32 lbl_805F8A38;
+
 extern const char lbl_805F8FD4[];
 extern const char lbl_805F8FD8[];
-
-// Shared recipe-popup check: vtable slot 0x28 of the object at lbl_805FB248+8, asked with hash 0x9C2C1CAF.
-// Returns 0 when the table or the object is missing (the asm's null-check chain).
-static s32 RecipePopupQuery(void) {
-    u8* tbl = lbl_805FB248;
-    u8* obj;
-    if (tbl == NULL) return 0;
-    obj = *(u8**)(tbl + 0x8);
-    if (obj == NULL) return 0;
-    return (*(s32 (**)(u8*, u32))(*(u8**)obj + 0x28))(obj, 0x9C2C1CAF);
-}
-
-// 0x80114D90
-void Recipes_IncrementRow(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) fn_801205EC((u8*)(uintptr_t)r, a0);
-}
-
-// 0x801158F4
-// Returns the recipe-popup query result for a0 via fn_801207B8 (0 when the popup is off).
-s32 Recipes_IsRecipePopupOn(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) return (s32)fn_801207B8(r, a0);
-    return 0;
-}
-
-// 0x80115868
-// Returns the recipe validity result for a0 via fn_8012078C (0 when the popup query is off).
-s32 Recipes_IsValidRecipe(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) return (s32)fn_8012078C(r, a0);
-    return 0;
-}
-
-// 0x801157E4
-// Forwards a0 to fn_8012006C as the selected list item when the popup query is on.
-void Recipes_RenderList_SetSelectedItem(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) fn_8012006C(r, a0);
-}
-
-// 0x80115980
-// Forwards a0 to fn_801207D0 to set the recipe popup when the popup query is on.
-void Recipes_SetRecipePopup(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) fn_801207D0(r, a0);
-}
 
 // 0x801BBB0C
 // Fires the pending event stored at +0x24 (if any) to the event manager, then clears it.
@@ -147,53 +91,6 @@ void ResumeFollowingWaypointPath(void* a0) {
 // Empty function body: returns its first argument unchanged (blr).
 s32 Return(s32 a0) {
     return a0;
-}
-
-// 0x800931C8
-// Picks a random index in 0..a0 that differs from the three robot-slot entries; -1 when a0 < 0.
-void RobotEvolutionExperiment_RobotGetUniqueRandomZeroToMax(s32 a0) {
-    u32 n;
-    u32 again;
-    if (a0 < 0) {
-        lbl_805F8A38 = -1;
-        return;
-    }
-    n = (u32)a0 + 1u;
-    do {
-        s32 r = (s32)(RandomU32() % n);
-        lbl_805F8A38 = r;
-        again = 0;
-        if (r == *(s32*)(lbl_803C6A70[0] + 0x44)) again = 1;
-        if (r == *(s32*)(lbl_803C6A70[1] + 0x44)) again = 1;
-        if (r == *(s32*)(lbl_803C6A70[2] + 0x44)) again = 1;
-    } while (again != 0);
-}
-
-// 0x800937C0
-// Finds the robot-slot entry whose id matches a0->chr and plays its looping animation clip.
-void RobotEvolutionExperiment_RobotPlayLoopingAnimSound(ScriptCtx* a0) {
-    u8* found = NULL;
-    s32 i;
-    for (i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 0x4) == *(u32*)((u8*)a0 + 0x10)) {
-            found = lbl_803C6A70[i];
-            break;
-        }
-    }
-    if (found != NULL) {
-        s32 anim = *(s32*)(found + 0x30);
-        if (anim != 0 && (u32)anim + 0x606D0000u != 0x0000FF74u) {
-            u8* prop = *(u8**)(found + 0x4);
-            u8* set = *(u8**)(prop + 0x9C);
-            if (set != NULL) {
-                u8* clips = *(u8**)(set + 0x48);
-                if (clips != NULL) {
-                    s32 clip = AnimSetFindClip(clips, anim);
-                    PropPlayAnim(*(void**)(found + 0x4), clip, 0, 1);
-                }
-            }
-        }
-    }
 }
 
 // 0x8012375C

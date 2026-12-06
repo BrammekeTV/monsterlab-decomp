@@ -32,10 +32,7 @@ void    KPADSetPosParam(s32 a, f32 b, f32 c);                    // 0x8027D270
 u8*     fn_801B3308(void);                                   // 0x801B3308
 void    fn_801B3310(u8* p, u8* q);                           // 0x801B3310
 s32     RaySceneTest(void* ray);                             // 0x80070458
-void    UIElement_PlayUIAnim(u32 element, u32 anim);
-void    TextureRelease(void* tex);
-s32     AnimSetFindClip(void* set, s32 anim);
-u8*     AnimSetGetClip(void* set, s32 index);
+
 void    BufferFree(void* p);
 
 // Globals
@@ -48,7 +45,7 @@ extern f32  lbl_805FCB00;       // 0x805FCB00 (float constant)
 extern f32  lbl_805FCB30;       // 0x805FCB30 (float constant)
 extern f32  lbl_805FCD88;       // 0x805FCD88 (float constant)
 extern f32  lbl_805FCD8C;       // 0x805FCD8C (float constant)
-extern f32  lbl_805FDB08;       // 0x805FDB08 (float constant)
+
 extern f32  lbl_805FDD18;       // 0x805FDD18 (float constant)
 extern f32  lbl_805FDD1C;       // 0x805FDD1C (float constant)
 extern f32  lbl_805FDD20;       // 0x805FDD20 (float constant)
@@ -56,9 +53,6 @@ extern f32  lbl_805FDD24;       // 0x805FDD24 (float constant)
 extern f32  lbl_803462F8[];     // 0x803462F8 (f32 table)
 extern u8   lbl_803C4298[];     // 0x803C4298 (level info block)
 
-extern u8*  lbl_803C6A58[3];    // 0x803C6A58 (door table)
-extern u8*  lbl_803C6A70[3];    // 0x803C6A70 (robot table)
-extern u8*  lbl_803C6A88[3];    // 0x803C6A88 (smasher table)
 extern u8   lbl_804DD0F0[];     // 0x804DD0F0
 extern u8   lbl_805FB768[];     // 0x805FB768 (static object)
 extern s32  lbl_805FB928;       // 0x805FB928
@@ -169,61 +163,6 @@ void CharacterAttachSpawnedLimbs(u8* arg0) {
         }
     }
     UpdateAllZoneEntities();
-}
-
-// 0x80091E28
-// Registers arg0 in the door table at idx and initialises its fields.
-void fn_80091E28(u8* arg0, s32 arg1, u8* arg2) {
-    lbl_803C6A58[arg1] = arg0;
-    *(void**)(arg0 + 0x0) = arg2;
-    *(s32*)(arg0 + 0x8) = arg1;
-}
-
-// 0x8009231C
-// Registers arg0 in the robot table at idx, plays the UI anim and releases its texture.
-void fn_8009231C(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    lbl_803C6A70[arg1] = arg0;
-    *(s32*)(arg0 + 0x0) = arg1;
-    *(void**)(arg0 + 0x4) = arg2;
-    *(s32*)(arg0 + 0x8) = 0;
-    if (*(void**)(arg0 + 0xC) != NULL) {
-        UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0xB729E3E6u);
-        u8* tex = *(u8**)(arg0 + 0xC);
-        s32 refs = *(s32*)(tex + 0x24) - 1;
-        *(s32*)(tex + 0x24) = refs;
-        if (refs == 0) {
-            TextureRelease(tex);
-        }
-        *(void**)(arg0 + 0xC) = NULL;
-    }
-    *(s32*)(arg0 + 0x10) = arg3;
-    *(s32*)(arg0 + 0x18) = arg4;
-    *(s32*)(arg0 + 0x1C) = arg5;
-    *(s32*)(arg0 + 0x20) = arg6;
-    *(u8*)(arg0 + 0x34) = 0;
-    *(f32*)(arg0 + 0x38) = lbl_805FDB08;
-}
-
-// 0x800939EC
-// Registers arg0 in the smasher table at idx and looks up the clip length of the model in arg2.
-void fn_800939EC(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4) {
-    lbl_803C6A88[arg1] = arg0;
-    *(s32*)(arg0 + 0x0) = arg1;
-    *(void**)(arg0 + 0x4) = arg2;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = arg3;
-    *(s32*)(arg0 + 0x10) = arg4;
-    *(u8*)(arg0 + 0x24) = 0;
-    u8* model = *(u8**)(arg2 + 0x9C);
-    if (model != NULL) {
-        u8* set = *(u8**)(model + 0x48);
-        if (set != NULL) {
-            s32 clip = AnimSetFindClip(set, 0x51E28E95);  // hash, unresolved
-            if (clip >= 0) {
-                *(s32*)(arg0 + 0x20) = *(s32*)(AnimSetGetClip(*(void**)(model + 0x48), clip) + 0x28);
-            }
-        }
-    }
 }
 
 // 0x8009C414

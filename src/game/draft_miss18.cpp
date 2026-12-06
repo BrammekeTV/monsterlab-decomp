@@ -41,8 +41,6 @@ void*  AiCharacterFindNearestTarget(u8* p);                                     
 void   fn_800D83B8(u8* a3, s32 a4);                                  // 0x800D83B8
 void*  TextureLoadShared(const char* name);                                // 0x80109330 (texture lookup by name)
 
-s32    IngredientSelection_IsActive(void);                                            // 0x80119B78
-
 BOOL   fn_80142358(void);                                            // 0x80142358
 u64    fn_801425DC(u8* timer);                                       // 0x801425DC
 void   fn_8015EB28(u8* a, f32* outA, f32* outB);                     // 0x8015EB28
@@ -445,12 +443,6 @@ void EnemyFireLightningAtActiveTarget(u32 /*0x2F*/ a0, u32 /*0x30*/ a1, u32 a2, 
         s32 spC = *(s32*)(uintptr_t)a1;
         FireLightningAtTarget(enemy, (u32)(uintptr_t)&spC, a2, a3, a4, a5, (u32)(uintptr_t)&sp8);  // lint:ok header takes u32 for these pointer args
     }
-}
-
-// 0x801124AC
-// Script callback: returns IngredientSelection_IsActive() (tail call).
-s32 DoingIngredientsSelection(void) {
-    return IngredientSelection_IsActive();
 }
 
 // 0x80142F90

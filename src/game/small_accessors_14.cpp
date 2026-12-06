@@ -36,11 +36,6 @@ extern "C" void fn_800531BC(u8* a3, s32 a4) {
     *(u32*)(a3 + 0x838) = flags;
 }
 
-// 0x80024D98
-extern "C" void fn_80024D98(u8* a3) {
-    *(u8*)(a3 + 0xFD) = 1;
-}
-
 // 0x8003CB08
 // Reads the byte at the object's start and clears it.
 extern "C" u8 fn_8003CB08(u8* a3) {

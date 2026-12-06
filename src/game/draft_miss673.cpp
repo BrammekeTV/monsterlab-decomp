@@ -10,7 +10,7 @@ s32   RaySceneTest(void* ray);                                   // 0x80070458 (
 void  StickRead(s32 channel, f32* x, f32* y);                    // 0x80147704
 void  UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
-void  fn_80070E30(void* owner, u32 id, f32 v);                   // 0x80070E30
+
 void* fn_80070F4C(void);                                         // 0x80070F4C
 void  fn_80097BCC(f32* out, u8* obj);                            // 0x80097BCC
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);              // 0x8016195C
@@ -26,23 +26,15 @@ extern f32 lbl_805FDB28;   // 0x805FDB28
 extern f32 lbl_805FDB38;   // 0x805FDB38
 extern f32 lbl_805FDB64;   // 0x805FDB64
 extern f32 lbl_805FDB78;   // 0x805FDB78
-extern f32 lbl_805FDB80;   // 0x805FDB80
+
 extern f32 lbl_805FDB84;   // 0x805FDB84
-extern f32 lbl_805FDBA8;   // 0x805FDBA8
-extern f32 lbl_805FDBAC;   // 0x805FDBAC
-extern f32 lbl_805FDBB0;   // 0x805FDBB0
-extern f32 lbl_805FDBB4;   // 0x805FDBB4
-extern f32 lbl_805FDBB8;   // 0x805FDBB8
-extern f32 lbl_805FDBBC;   // 0x805FDBBC
+
 extern f32 lbl_805FDD18;   // 0x805FDD18
 extern f32 lbl_805FDD1C;   // 0x805FDD1C
 extern f32 lbl_805FDD24;   // 0x805FDD24
 extern f32 lbl_805FDD50;   // 0x805FDD50
 extern f32 lbl_805FDD54;   // 0x805FDD54
-extern f32 lbl_805FC5E0[]; // 0x805FC5E0 (two floats)
 
-extern f32 lbl_80347080[];  // 0x80347080
-extern u32 lbl_80347DA8[];  // 0x80347DA8 (3 sound ids)
 extern f32 lbl_80346338[];  // 0x80346338
 extern f32 lbl_80346358[];  // 0x80346358
 extern f32 lbl_80346438[];  // 0x80346438
@@ -139,142 +131,6 @@ u8* fn_800964AC(u8* p, s32 mode) {
         }
     }
     return found;
-}
-
-// 0x80096D60
-// Drains the meter at +0x35C (clamped 0..1), then plays/updates/stops three zone sounds depending on which
-// of three ranges the meter value is in; finally remembers the value at +0x360.
-void fn_80096D60(u8* p, f32 dt) {
-    f32 r[6];
-    f32 zero;
-    f32 one;
-    f32 half;
-    f32 v;
-    f32 lo;
-    f32 hi;
-    f32 mid;
-    f32 d;
-    s32 i;
-
-    v = *(f32*)(p + 0x35C) - dt * lbl_80347080[RaySceneTest(p)];
-    *(f32*)(p + 0x35C) = v;
-    if (v < lbl_805FDB28) {
-        v = lbl_805FDB28;
-    } else if (v > lbl_805FDB64) {
-        v = lbl_805FDB64;
-    }
-    zero = lbl_805FDB28;
-    one = lbl_805FDB64;
-    half = lbl_805FDB80;
-    *(f32*)(p + 0x35C) = v;
-    lo = lbl_805FC5E0[0];
-    hi = lbl_805FC5E0[1];
-    f32 h = half * (hi - lo);
-    r[0] = zero;
-    r[5] = one;
-    r[1] = lo + h;
-    r[2] = lo - h;
-    r[3] = hi + h;
-    r[4] = hi - h;
-    for (i = 0; i < 3; i++) {
-        f32 cur = *(f32*)(p + 0x35C);
-        lo = r[i * 2];
-        hi = r[i * 2 + 1];
-        if (cur >= lo && cur <= hi) {
-            f32 prev = *(f32*)(p + 0x360);
-            if (prev < lo || prev > hi) {
-                PlayExperimentSound(NULL, lbl_80347DA8[i], 1);
-            }
-            hi = r[i * 2 + 1];
-            lo = r[i * 2];
-            f32 hw = half * (hi - lo);
-            mid = hw + lo;
-            d = *(f32*)(p + 0x35C) - mid;
-            if ((i == 0 && d < zero) || (i == 2 && d > zero)) d = lbl_805FDB28;
-            fn_80070E30(NULL, lbl_80347DA8[i], one - (f32)fabs(d) / hw);
-        } else {
-            f32 prev = *(f32*)(p + 0x360);
-            if (prev >= r[i * 2] && prev <= r[i * 2 + 1]) {
-                StopExperimentSound(NULL, lbl_80347DA8[i]);
-            }
-        }
-    }
-    *(f32*)(p + 0x360) = *(f32*)(p + 0x35C);
-}
-
-// 0x800977BC
-// Shake effect: advances the timer at +0x1C, finds the last active entry of the owner's track list, takes the
-// direction between that point and the end point, scales it by a sine mix and the highest level among the
-// attached slots (+0x14 list of +8 entries, +0xC list of +9 entries), and nudges the end point by it.
-void fn_800977BC(u8* p, f32 dt) {
-    f32 dir[3];
-    s32 n;
-    s32 idx;
-    s32 off;
-    s32 maxLvl;
-    u8* owner;
-    u8* track;
-    u8* base;
-    u8* a;
-    u8* b;
-    u8* tgt;
-    s32 cnt;
-    s32 k;
-
-    *(f32*)(p + 0x1C) = *(f32*)(p + 0x1C) + dt;
-    owner = *(u8**)p;
-    track = *(u8**)((*(u8*(**)(u8*))(*(u8**)owner + 0x10))(owner));
-    n = *(s32*)(p + 0x4);
-    idx = n - 1;
-    off = idx * 8;
-    if (idx > 0) {
-        s32 c = idx;
-        s32 hit = 0;
-        for (; c > 0; c--) {
-            if (*(u32*)(*(u8**)(track + 0xC) + off + 4) & 1) {
-                hit = 1;
-                break;
-            }
-            off -= 8;
-            idx--;
-        }
-        if (!hit) idx = 0;
-    } else {
-        idx = 0;
-    }
-    base = *(u8**)(track + 0x4);
-    cnt = *(u8*)(p + 0x8);
-    maxLvl = 0;
-    a = base + idx * 0x30;
-    b = base + n * 0x30;
-    dir[0] = *(f32*)(b + 0x24) - *(f32*)(a + 0x24);
-    dir[1] = *(f32*)(b + 0x28) - *(f32*)(a + 0x28);
-    dir[2] = *(f32*)(b + 0x2C) - *(f32*)(a + 0x2C);
-    for (k = 0; k < cnt; k++) {
-        s32 lvl = *(u8*)(*(u8**)(p + 0x14 + k * 4) + 0x26C);
-        if (lvl > maxLvl) maxLvl = lvl;
-    }
-    cnt = *(u8*)(p + 0x9);
-    for (k = 0; k < cnt; k++) {
-        s32 lvl = *(u8*)(*(u8**)(p + 0xC + k * 4) + 0x26C);
-        if (lvl > maxLvl) maxLvl = lvl;
-    }
-    if (maxLvl > 0) {
-        f32 t;
-        f32 s1;
-        f32 s2;
-        f32 s3;
-        f32 scale;
-        tgt = *(u8**)(track + 0x4) + n * 0x30;
-        t = *(f32*)(p + 0x1C) * lbl_805FDBA8;
-        s1 = sinf(lbl_805FDBAC * t);
-        s2 = sinf(lbl_805FDBAC * (lbl_805FDBB0 * (*(f32*)(p + 0x1C) * lbl_805FDBA8)));
-        s3 = sinf(lbl_805FDBAC * (lbl_805FDBB4 * (*(f32*)(p + 0x1C) * lbl_805FDBA8)));
-        scale = ((f32)maxLvl * (lbl_805FDBB8 * (s3 + (s1 + s2)))) * lbl_805FDBBC;
-        *(f32*)(tgt + 0x24) = *(f32*)(tgt + 0x24) + dir[0] * scale;
-        *(f32*)(tgt + 0x28) = *(f32*)(tgt + 0x28) + dir[1] * scale;
-        *(f32*)(tgt + 0x2C) = *(f32*)(tgt + 0x2C) + dir[2] * scale;
-    }
 }
 
 // 0x8009CBE8

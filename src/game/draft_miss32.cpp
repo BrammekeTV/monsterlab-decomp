@@ -11,7 +11,7 @@
 // Globals with C++ linkage (same declarations as their defining files).
 extern "C++" void* gScreenSets;               // 0x805FB654
 extern void*       gLab;                      // 0x805FBBC8
-extern u8          gWorldState[];             // 0x803E6D00
+
 extern u8          lbl_805FB248[];            // 0x805FB248 (book table pointer)
 extern void*       lbl_805FB964;              // 0x805FB964 (movie player)
 extern void*       lbl_805FBBAC;              // 0x805FBBAC (voice SFX handle)
@@ -19,7 +19,6 @@ extern s32         lbl_805F9028;              // 0x805F9028 (friend list flag)
 extern u8          lbl_80556AC8[];            // 0x80556AC8 (lock object)
 extern u8          lbl_80556E80[];            // 0x80556E80 (player data block)
 
-extern f32         lbl_803C6F80[];            // 0x803C6F80 (default direction, 3 floats)
 extern u8          lbl_80348F38[];            // 0x80348F38 (particle dispatch table)
 
 extern "C" {
@@ -42,7 +41,7 @@ void*  ScreenSetFindElement(void* set, u32 hash);
 
 s32    UISetTexture(void* el, void* tex);
 void   TextureRelease(void* tex);
-BOOL   ZoneIsLoaded(void* world, s32 zone);
+
 s32    PlaySoundAt(void* sound, int a, const void* pos, int b);
 void*  fn_801D40E0(s32 n);
 void*  fn_80209814(void* v);
@@ -117,16 +116,6 @@ void fn_8013A6F4(s32 arg0, s32 arg1) {
     OSUnlockMutex(lbl_80556AC8);
 }
 
-// 0x801C71EC
-// 1 when the record's zone (u8 at +1) is loaded and its id (u16 at +2) is not 0xFFFF.
-s32 fn_801C71EC(u8* arg0) {
-    s32 r = 0;
-    if (*(u16*)(arg0 + 2) != 0xFFFF && ZoneIsLoaded(gWorldState, *(u8*)(arg0 + 1)) != 0) {
-        r = 1;
-    }
-    return r;
-}
-
 // 0x800F1E3C
 // Sets the UI element for hash a0 to the texture of part a1 (0..0xB9); releases the element's
 // previous texture (refcount at +0x24) when it drops to zero.
@@ -178,44 +167,6 @@ s32 PathFindNode(PathFollower* p, s32 node, int a) {
         return NodeGraphFindExitToNode(p, cur, node, a);
     }
     return -1;
-}
-
-// 0x800D5724
-// Direction from the path's current position to its target point. Uses the default vector
-// lbl_803C6F80 when the state flag at +0x14 is set; otherwise the point is picked by the
-// index at +0xC (-4 and -3 select the special points, others index the point list).
-Vec3 PathGetDirection(PathFollower* p) {
-    u8* st = *(u8**)p;
-    Vec3 out;
-    if (*(s32*)(st + 0x14) != 0) {
-        out.x = lbl_803C6F80[0];
-        out.y = lbl_803C6F80[1];
-        out.z = lbl_803C6F80[2];
-        return out;
-    }
-    s32 kind = *(s32*)(st + 0xC);
-    u8* pt;
-    if (kind == -4) {
-        pt = *(u8**)(*(u8**)(st + 0x10) + 0x8) + 0x34;
-    } else if (kind == -3) {
-        pt = *(u8**)(*(u8**)(st + 0x10) + 0x4) + 0x34;
-    } else {
-        u8* g = *(u8**)(st + 0x10);
-        pt = g + 0x18;
-        s32 count = *(s32*)(g + 0xD8);
-        s32 idx;
-        if (kind < 0) {
-            idx = 0;
-        } else {
-            idx = kind;
-            if (kind > count) idx = count;
-        }
-        if (kind == idx) pt += kind * 0x10;
-    }
-    out.x = *(f32*)(pt + 0x0) - *(f32*)(st + 0x18);
-    out.y = *(f32*)(pt + 0x4) - *(f32*)(st + 0x1C);
-    out.z = *(f32*)(pt + 0x8) - *(f32*)(st + 0x20);
-    return out;
 }
 
 // 0x8010FB48

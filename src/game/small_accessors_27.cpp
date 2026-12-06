@@ -13,12 +13,7 @@ f32 fn_800B1D90(u8* p);   // 0x800B1D90
 f32 fn_800BF870(u8* p);   // 0x800BF870
 f32 fn_800C8A5C(u8* p);   // 0x800C8A5C
 f32 fn_8010C194(u8* p);   // 0x8010C194
-f32 MonsterRateAttack(u8* m);
-f32 MonsterRateDefence(u8* m);
-f32 MonsterRateEnergy(u8* m);
-f32 MonsterRateHealth(u8* m);
-f32 MonsterRateMadness(u8* m);
-f32 PlayerRankFraction(void);
+
 }
 
 extern f32 lbl_805F97F0;
@@ -26,7 +21,6 @@ extern f32 lbl_805F98C4;
 extern f32 lbl_805F98C8;
 
 extern u8 lbl_805FB140[];
-extern f32 lbl_805FB174;
 
 extern f32 lbl_805FC8BC;
 extern f32 lbl_805FC8C8;
@@ -57,7 +51,7 @@ extern f32 lbl_805FE9D8;
 extern f32 lbl_805FE9E0;
 extern f32 lbl_805FEA54;
 extern f32 lbl_805FEA88;
-extern f32 lbl_805FECE0;
+
 extern f32 lbl_805FF228;
 extern f32 lbl_805FF22C;
 
@@ -264,11 +258,6 @@ extern "C" f32 fn_801CE76C(u8* a3, u8* a4, u8* a5) {
     return r;
 }
 
-// 0x800AE3A8
-extern "C" void fn_800AE3A8(f32 f1) {
-    lbl_805FB174 = lbl_805FB174 - f1;
-}
-
 // 0x801F0658
 extern "C" void fn_801F0658(f32 f1) {
     lbl_805F97F0 = fabsf(f1);
@@ -325,50 +314,6 @@ extern "C" f32 fn_800C4488(u8* a3) {
 // 0x800CF714
 extern "C" f32 fn_800CF714(u8* a3) {
     return fn_800C8A5C(a3 + 0xF4);
-}
-
-// The next six read the monster (or player) record at +0x20 and rate it; with no record they give one constant.
-// 0x801173A0
-extern "C" f32 fn_801173A0(u8* a3) {
-    u8* m = *(u8**)(a3 + 0x20);
-    if (m == 0) return lbl_805FECE0;
-    return MonsterRateAttack(m);
-}
-
-// 0x801173B8
-extern "C" f32 fn_801173B8(u8* a3) {
-    u8* m = *(u8**)(a3 + 0x20);
-    if (m == 0) return lbl_805FECE0;
-    return MonsterRateDefence(m);
-}
-
-// 0x801173D0
-extern "C" f32 fn_801173D0(u8* a3) {
-    u8* m = *(u8**)(a3 + 0x20);
-    if (m == 0) return lbl_805FECE0;
-    return MonsterRateEnergy(m);
-}
-
-// 0x801173E8
-extern "C" f32 fn_801173E8(u8* a3) {
-    u8* m = *(u8**)(a3 + 0x20);
-    if (m == 0) return lbl_805FECE0;
-    return MonsterRateHealth(m);
-}
-
-// 0x80117400
-extern "C" f32 fn_80117400(u8* a3) {
-    u8* m = *(u8**)(a3 + 0x20);
-    if (m == 0) return lbl_805FECE0;
-    return MonsterRateMadness(m);
-}
-
-// The original passes the record on in r3 but PlayerRankFraction takes no argument.
-// 0x80117418
-extern "C" f32 fn_80117418(u8* a3) {
-    u8* m = *(u8**)(a3 + 0x20);
-    if (m == 0) return lbl_805FECE0;
-    return PlayerRankFraction();
 }
 
 // 0x8020B05C

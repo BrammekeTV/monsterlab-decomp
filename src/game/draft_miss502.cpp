@@ -8,8 +8,7 @@ u8*  fn_800216B8(u8* p, s32 del);                                 // 0x800216B8
 u8*  fn_80032F7C(u8* p, s32 del);                                 // 0x80032F7C
 void* fn_800324DC(u8* p, s32 del);                                // 0x800324DC
 void fn_8032F358(void* obj, void* cb);                            // 0x8032F358
-void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
-u8*  ObjRefDtor(u8* ref, s32 flags);                              // (prototype from src/game/draft_800F.cpp)
+
 u8*  AnimSetGetClip(void* set, s32 index);                        // 0x801AC164
 s32  fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void fn_80070FD8(u8* obj);                                        // 0x80070FD8
@@ -18,8 +17,7 @@ u8*  GameEntity_Delete(u8* p, s32 del);                                 // 0x800
 void fn_8009C4EC(u8* p);                                // 0x8009C4EC
 u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
 u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
-u8*  fn_800D4B74(u8* p, s32 del);                                 // 0x800D4B74
-u8*  fn_800D4BE8(u8* p, s32 del);                                 // 0x800D4BE8
+
 void TextureRelease(void* tex);                                   // 0x80184028
 void fn_801A904C(u8* p);                                          // 0x801A904C
 void fn_801C83AC(u8* mgr, u8* item);                              // 0x801C83AC
@@ -47,26 +45,6 @@ typedef void (*VoidFn1)(u8*);
 typedef u8* (*PtrFn1)(u8*);
 typedef f32 (*F32Fn1)(u8*);
 typedef void (*VFn8)(u8*, s32, s32, s32, s32, s32, s32, f32);
-
-// 0x800D44F4
-// Deleting destructor: destroys the two embedded arrays, base dtor ObjRefDtor(-1), frees if del > 0.
-u8* ObjDb_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        u8* p = arg0 + 0x575C;
-        if (p != NULL) {
-            __destroy_arr(p, (void (*)(void*, s32))fn_800D4B74, 0xDC, 0xFF);
-        }
-        p = arg0 + 0x428;
-        if (p != NULL) {
-            __destroy_arr(p, (void (*)(void*, s32))fn_800D4BE8, 0x428, 0x14);
-        }
-        ObjRefDtor(arg0, -1);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
 
 // 0x80196F1C
 // Deleting destructor: sets the font vtable, drops the texture reference held at +0x8, frees if del > 0.

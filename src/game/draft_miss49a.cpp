@@ -16,7 +16,7 @@ u8*          fn_8019552C(u8* a3, s32 a4);                         // 0x8019552C 
 u32         UISoundList_GetSoundByIndex(void* obj, s32 index);                   // 0x8019AD84
 s32         UISoundList_GetCount(u8* a3);                                 // 0x8019AE94 (leaf)
 void*       UITextureList_NextEntry(void* set, BOOL a1);                     // 0x8019AC78
-void*       TextureLoadShared(const char* name);                       // 0x80109330
+
 f32         fn_801A4018(u8* a3);                                 // 0x801A4018 (leaf)
 f32         fn_801A4034(u8* a3);                                 // 0x801A4034 (leaf)
 s32         fn_801A403C(u8* a3, f32 f1);                         // 0x801A403C (leaf)
@@ -59,8 +59,6 @@ static void UISlider_LogBadType(u32 hash) {
     fn_8018D370(lbl_80381868 + 0x530, FormatHashString(hash));
 }
 }
-
-extern "C" void PartAnimKey(char* out, s32 limb, s32 defId);  // 0x802152FC
 
 extern "C" {
 
@@ -115,27 +113,6 @@ void SpawnRecord_Init(u8* p) {
     *(s32*)(p + 0x1C) = -1;
     *(u8*)(p + 0x20) = 0;
     *(s32*)(p + 0x24) = 0;
-}
-
-// 0x8011AD88
-// UI texture for the part in obj: "ui/msa_parts/<part key>" (+"_h" when flag is set), falling back
-// to "ui/msa_parts/placeholder" when that texture is not loaded.
-void* fn_8011AD88(u8* obj, s32 flag) {
-    char name[0x100];
-    char key[0x100];
-    PartAnimKey(key, *(s32*)(obj + 0x18), *(s32*)(obj + 0x0));
-    strcpy(name, "ui/msa_parts/");
-    strcat(name, key);
-    if (flag != 0) {
-        strcat(name, "_h");
-    }
-    void* tex = TextureLoadShared(name);
-    if (tex == NULL) {
-        strcpy(name, "ui/msa_parts/");
-        strcat(name, "placeholder");
-        tex = TextureLoadShared(name);
-    }
-    return tex;
 }
 
 // 0x80192508

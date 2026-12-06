@@ -32,8 +32,7 @@ void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E
 void  fn_8020415C(u8* a3);                       // 0x8020415C
 void  fn_8020418C(u8* a3);                       // 0x8020418C
 void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);  // 0x801ACD08
-s32   fn_80109A0C(s32 id);                       // 0x80109A0C
-s32   fn_801098DC(s32 id);                       // 0x801098DC
+
 s32   NANDInit(void);                            // 0x802675BC
 s32   fn_802078E8(void);                         // 0x802078E8
 s32   fn_80207DCC(void);                         // 0x80207DCC
@@ -295,42 +294,6 @@ void fn_80204080(void) {
     fn_8032F1E8(r31 + 0x30, (void (*)(void))fn_8020415C, 0, 0xC0, 2);
     fn_8032F1E8(base + 0x20C08, (void (*)(void))fn_8020418C, 0, 0x114, 0x60);
     fn_8032F1E8(base + 0x27388, (void (*)(void))fn_802041B0, 0, 0x58, 0x60);
-}
-
-// 0x80117F90
-// Releases the two resource handles of each of the arg0->+0x34 records (stride 0x20):
-// the texture at +0x44 and the handle at +0x48. Clears both slots afterwards.
-void IngredientsBook_Close(u8* arg0) {
-    s32 i;
-    u8* p = arg0;
-
-    *(s32*)(arg0 + 0x1C) = -1;
-    for (i = 0; i < *(s32*)(arg0 + 0x34); i++, p += 0x20) {
-        u8* t = *(u8**)(p + 0x44);
-        s32 hid;
-        if (t != 0) {
-            s32 rc = *(s32*)(t + 0x24) - 1;
-            *(s32*)(t + 0x24) = rc;
-            if (rc == 0) {
-                TextureRelease(t);
-            }
-            *(void**)(p + 0x44) = 0;
-        }
-        hid = *(s32*)(p + 0x48);
-        if (hid != 0) {
-            if (fn_80109A0C(hid) == 0) {
-                fn_801098DC(hid);
-            } else {
-                u8* h = (u8*)(intptr_t)hid;
-                s32 rc2 = *(s32*)(h + 0x24) - 1;
-                *(s32*)(h + 0x24) = rc2;
-                if (rc2 == 0) {
-                    TextureRelease(h);
-                }
-            }
-            *(s32*)(p + 0x48) = 0;
-        }
-    }
 }
 
 // 0x80197118

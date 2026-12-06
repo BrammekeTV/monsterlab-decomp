@@ -16,8 +16,6 @@ extern const char lbl_80357950[];
 extern const char lbl_805F83F8[];
 extern const char lbl_805F8400[];
 extern const char lbl_805F8408[];
-extern s32 lbl_80346CE0[];
-extern s32 lbl_80346CD0[];
 
 extern f32 lbl_805FCCDC;
 extern f32 lbl_805FCCE0;
@@ -26,17 +24,7 @@ extern f32 lbl_805FCCE8;
 extern f32 lbl_805FCD08;
 extern f32 lbl_805FD770;
 extern f32 lbl_805FDA90;
-extern f32 lbl_805FDFC0;
-extern f32 lbl_805FDFC4;
-extern f32 lbl_805FDFC8;
-extern f32 lbl_805FDFCC;
-extern f32 lbl_805FDFD4;
-extern f32 lbl_805FDFDC;
-extern f32 lbl_805FDFE0;
-extern f32 lbl_805FDFE4;
-extern f32 lbl_805FDFE8;
-extern f32 lbl_805FDFEC;
-extern f32 lbl_805FDFF0;
+
 extern f32 lbl_805FE7D0;
 extern f32 lbl_805FE7D4;
 extern f32 lbl_805FE7D8;
@@ -56,7 +44,7 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void PropPlayAnim(void* prop, int a, int b, BOOL once);
 s32 AnimSetFindClip(void* set, s32 anim);
-s32 RaySceneTest(void* ray);
+
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 u32 RandomU32(void);
 u32 StringHash(const char* s);
@@ -93,13 +81,11 @@ void fn_801C849C(u8* mgr, u8* item);
 void* fn_801D40E0(s32 n);
 void* fn_80209814(void* v);
 void fn_8008F660(u8* p);
-void fn_800A7D88(void* obj, u32 hash);
+
 void fn_800B0CFC(u8* p);
 s32 fn_800C180C(s32 a, s32 b);
-void fn_801458B0(f32* quat, f32* a, f32* b);
+
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
-void fn_80146180(void* quat, const Vec3* axis, f32 angle);
-f32 fn_801BFE38(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);
 
 // Voice handle for the sound effect: created on first use (see fn_801D40E0 / fn_80209814).
 static void EnsureVoiceHandle(void) {
@@ -501,134 +487,6 @@ void fn_800A8ED4(u8* p) {
         }
     }
     fn_800B0CFC(*(u8**)(p + 0xB4));
-}
-
-// 0x800AC390
-// Picks a random pose from the two weight tables for the hit object, updates the timing
-// fields and the orientation quaternion, and reseeds the 0x288..0x2A0 vectors.
-void fn_800AC390(u8* p, f32* a, f32 dt) {
-    s32 idx = RaySceneTest(p);
-    s32 w1 = lbl_80346CE0[idx];
-    s32 w2 = lbl_80346CD0[idx];
-    *(s32*)(p + 0x268) = 0;
-    s32 sum = w2 + w1;
-    if (sum != 0) {
-        u32 rnd = RandomU32();
-        if ((s32)(rnd % (u32)sum) < w1) {
-            *(s32*)(p + 0x268) = 1;
-            u8* o = *(u8**)(p + 0x90);
-            *(f32*)(o + 0x38) = lbl_805FDFC4;
-            *(f32*)(o + 0x3C) = lbl_805FDFC0;
-            *(f32*)(o + 0x40) = lbl_805FDFC0;
-            *(f32*)(o + 0x44) = lbl_805FDFC4;
-        }
-    }
-
-    if (*(s32*)(p + 0x268) == 0) {
-        f32 c = lbl_805FDFDC;
-        *(f32*)(p + 0x26C) = c + c * dt;
-    } else if (*(s32*)(p + 0x268) == 1) {
-        *(f32*)(p + 0x26C) = lbl_805FDFE0 + dt;
-    }
-
-    f32 c0 = lbl_805FDFC0;
-    f32 c1 = lbl_805FDFC4;
-    *(f32*)(p + 0x270) = c0;
-    *(f32*)(p + 0x274) = c1 + lbl_805FDFE4 * dt;
-    if (RandomU32() & 1) {
-        *(f32*)(p + 0x274) = *(f32*)(p + 0x274) * lbl_805FDFE8;
-    }
-
-    f32 va[3] = { c1, c0, c0 };
-    f32 vb[3] = { c0, c0, c1 };
-    fn_801458B0((f32*)(p + 0x278), va, vb);
-
-    u32 rnd2 = RandomU32();
-    f32 angle = c0 + lbl_805FDFF0 * (lbl_805FDFEC * (f32)rnd2);
-    Vec3 axis = { c0, c0, c1 };
-    fn_80146180(p + 0x278, &axis, angle);
-
-    f32 a0 = a[0];
-    f32 a1 = a[1];
-    f32 a2 = a[2];
-    *(f32*)(p + 0x288) = a0;
-    *(f32*)(p + 0x28C) = a1;
-    *(f32*)(p + 0x290) = a2;
-    *(s32*)(p + 0x264) = 1;
-    u8* q = *(u8**)(p + 0x4);
-    *(f32*)(q + 0x0) = a0;
-    *(f32*)(q + 0x4) = a1;
-    *(f32*)(q + 0x8) = lbl_805FDFC8;
-    *(u32*)(q + 0x20) |= 0x1000C000u;
-    *(f32*)(p + 0x294) = a0;
-    *(f32*)(p + 0x298) = a1;
-    *(f32*)(p + 0x29C) = lbl_805FDFC8;
-    fn_800A7D88(p, 0x027B184Eu);
-}
-
-// 0x800ACAAC
-// Hit test of the ray against the node chain at +0x8C. Returns 1 and copies the object
-// position into out when the hit lies inside the radius, else 0 and zeroes out.
-s32 fn_800ACAAC(u8* p, f32* a, f32* out) {
-    // Node chain: p+0x8C -> type-1 node -> sub-node -> child at +0x24 (must have +0xC == 0).
-    u8* node = NULL;
-    u8* r6 = *(u8**)(p + 0x8C);
-    if (r6 != NULL && *(s32*)(r6 + 0x10) == 1) {
-        u8* x = *(u8**)(*(u8**)(r6 + 0xC));
-        if (x != NULL && *(s32*)(x + 0x28) == 1) {
-            node = *(u8**)(*(u8**)(x + 0x24));
-            if (node == NULL || *(s32*)(node + 0xC) != 0) node = NULL;
-        }
-    }
-
-    u8* q = *(u8**)(p + 0x4);
-    f32 d[3];
-    d[0] = a[5] - a[8];
-    d[1] = a[6] - a[9];
-    d[2] = a[7] - a[10];
-
-    f32 q2 = *(f32*)(q + 0x8);
-    f32 tt = q2 / lbl_805FDFD4;
-    if (tt < lbl_805FDFC0) {
-        tt = lbl_805FDFC0;
-    } else if (tt > lbl_805FDFC4) {
-        tt = lbl_805FDFC4;
-    }
-
-    // The asm reads the node radius unconditionally; a NULL node is read as 0 here.
-    f32 nodeR = (node != NULL) ? *(f32*)(node + 0x3C) : 0.0f;
-    f32 f30 = nodeR + tt;
-    f32 f31 = a[15];
-
-    f32 vA[3];
-    vA[0] = *(f32*)(p + 0x288);
-    vA[1] = *(f32*)(p + 0x28C);
-    vA[2] = q2;
-
-    f32 vB[3];
-    vB[0] = (*(f32*)(p + 0x288) + lbl_805FDFC0) - *(f32*)(p + 0x288);
-    vB[1] = (*(f32*)(p + 0x28C) + lbl_805FDFC0) - *(f32*)(p + 0x28C);
-    f32 k26C = *(f32*)(p + 0x26C) * lbl_805FDFCC;
-    f32 k270 = (lbl_805FDFCC * *(f32*)(p + 0x270)) * lbl_805FDFCC;
-    f32 w4 = k26C - k270;
-    vB[2] = (q2 + w4) - q2;
-
-    f32 ret = fn_801BFE38((u8*)vA, vB, (u8*)(a + 8), (u8*)d, NULL, NULL);
-    f32 sum = f31 + f30;
-    if (ret <= sum * sum) {
-        if (out != NULL) {
-            out[0] = *(f32*)(q + 0x0);
-            out[1] = *(f32*)(q + 0x4);
-            out[2] = *(f32*)(q + 0x8);
-        }
-        return 1;
-    }
-    if (out != NULL) {
-        out[0] = lbl_805FDFC0;
-        out[1] = lbl_805FDFC0;
-        out[2] = lbl_805FDFC0;
-    }
-    return 0;
 }
 
 // 0x800C3668

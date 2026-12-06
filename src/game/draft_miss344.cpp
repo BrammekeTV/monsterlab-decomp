@@ -15,7 +15,7 @@ u8*    GetGlobalSettings(void);                                     // 0x801D2BF
 void*  MemAllocDefault(u32 size);                                   // 0x801D4650
 void   ScopedLockCtor(ScopedLock* l);                               // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                    // 0x801F53B0
-f32    cosf(f32 x);                                                 // 0x8033EC98 (MSL)
+
 void   fn_80009840(u8* p);                                          // 0x80009840
 void   fn_8003EA7C(u8* p);                                          // 0x8003EA7C
 f32    fn_800DE2AC(u8* zone);                                       // 0x800DE2AC
@@ -32,11 +32,10 @@ extern u8   lbl_80348F38[];        // 0x80348F38 (per-type dispatch table)
 extern s32  lbl_803C4E60[];        // 0x803C4E60 (saved per-object values, float bits)
 extern u8   lbl_803C4298[];        // 0x803C4298 (level info block)
 extern u8   lbl_803E6C20[];        // 0x803E6C20 (4 records of 0x1C bytes)
-extern u8   lbl_803E9FC8[];        // 0x803E9FC8 (light table: array pointers)
+
 extern u8   lbl_8047C640[];        // 0x8047C640 (camera)
 extern s32  lbl_805FB054;          // 0x805FB054 (index into lbl_803C4E60)
-extern f32  lbl_805FB320;          // 0x805FB320
-extern u32  lbl_805FB324;          // 0x805FB324
+
 extern s32  lbl_805FB4BC;          // 0x805FB4BC (current viewport index)
 extern s32  lbl_805FB4C0;          // 0x805FB4C0 (display-list recording flag)
 extern s32  lbl_805FB4C8;          // 0x805FB4C8 (render budget)
@@ -347,64 +346,6 @@ s32 fn_80128348(void* entp, s32 zone, s32 arg2) {
         ScopedLockCtor(&l2);
         (*(VSetFn*)(*(u8**)ent + 0x18))(ent, 0);
         ScopedLockDtor(&l2, -1);
-    }
-    return 1;
-}
-
-// 0x80133A84
-// Appends one light record for the zone object to the lbl_803E9FC8 tables at index
-// lbl_805FB324 (colours, directions, weights from the object) and computes a blend weight from
-// the distance to the player: 0 beyond 1.05 * the object's own extent, cosine falloff inside.
-// The weight is stored and added to the running total lbl_805FB320. Returns 1.
-s32 ZoneLightAppend(u8* o, s32 arg1) {
-    if (*(s32*)(o + 0x18) != 0) {
-        f32 x = *(f32*)(o + 0xC);
-        f32 y = *(f32*)(o + 0x10);
-        f32 z = *(f32*)(o + 0x14);
-        f32 len2 = z * z + (x * x + y * y);
-        f32 radius = 0.0f;
-        if (!(len2 <= 0.0f)) radius = sqrtf(len2);   // original: frsqrte with two Newton steps
-        u8* t;
-        t = *(u8**)(lbl_803E9FC8 + 0xC) + lbl_805FB324 * 0x10;
-        *(f32*)(t + 0x0) = *(f32*)(o + 0x54);
-        *(f32*)(t + 0x4) = *(f32*)(o + 0x58);
-        *(f32*)(t + 0x8) = *(f32*)(o + 0x5C);
-        *(f32*)(t + 0xC) = *(f32*)(o + 0x60);
-        t = *(u8**)(lbl_803E9FC8 + 0x3C) + lbl_805FB324 * 0x10;
-        *(f32*)(t + 0x0) = *(f32*)(o + 0x64);
-        *(f32*)(t + 0x4) = *(f32*)(o + 0x68);
-        *(f32*)(t + 0x8) = *(f32*)(o + 0x6C);
-        *(f32*)(t + 0xC) = *(f32*)(o + 0x70);
-        t = *(u8**)(lbl_803E9FC8 + 0x54) + lbl_805FB324 * 0xC;
-        *(f32*)(t + 0x0) = *(f32*)(o + 0x74);
-        *(f32*)(t + 0x4) = *(f32*)(o + 0x78);
-        *(f32*)(t + 0x8) = *(f32*)(o + 0x7C);
-        t = *(u8**)(lbl_803E9FC8 + 0x24) + lbl_805FB324 * 0x10;
-        *(f32*)(t + 0x0) = *(f32*)(o + 0x30);
-        *(f32*)(t + 0x4) = *(f32*)(o + 0x34);
-        *(f32*)(t + 0x8) = *(f32*)(o + 0x38);
-        *(f32*)(t + 0xC) = *(f32*)(o + 0x3C);
-        ((f32*)*(u8**)(lbl_803E9FC8 + 0x6C))[lbl_805FB324] = *(f32*)(o + 0x40);
-        ((f32*)*(u8**)(lbl_803E9FC8 + 0x84))[lbl_805FB324] = *(f32*)(o + 0x44);
-        ((f32*)*(u8**)(lbl_803E9FC8 + 0x9C))[lbl_805FB324] = *(f32*)(o + 0x48);
-        u8* pl = *(u8**)(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0) + 0x4);
-        f32 dx = *(f32*)(o + 0x0) - *(f32*)(pl + 0x0);
-        f32 dy = *(f32*)(o + 0x4) - *(f32*)(pl + 0x4);
-        f32 dz = *(f32*)(o + 0x8) - *(f32*)(pl + 0x8);
-        f32 d2 = dz * dz + (dx * dx + dy * dy);
-        f32 dist = 0.0f;
-        if (!(d2 <= 0.0f)) dist = sqrtf(d2);   // original: frsqrte with two Newton steps
-        f32 lim = 1.05f * radius;
-        if (dist > lim) {
-            ((f32*)*(u8**)(lbl_803E9FC8 + 0xB4))[lbl_805FB324] = 0.0f;
-        } else {
-            f32 t2 = 0.5f * (1.0f + cosf(1.5707964f * (2.0f * (dist / lim))));
-            ((f32*)*(u8**)(lbl_803E9FC8 + 0xB4))[lbl_805FB324] = 0.0f * (1.0f - t2) + 1.0f * t2;
-        }
-        u32 k = lbl_805FB324;
-        f32 sum = lbl_805FB320 + ((f32*)*(u8**)(lbl_803E9FC8 + 0xB4))[k];
-        lbl_805FB324 = k + 1;
-        lbl_805FB320 = sum;
     }
     return 1;
 }

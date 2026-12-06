@@ -10,7 +10,7 @@ extern StringTable* gStringTable;   // C++ linkage
 extern "C" {
 void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 int     SysSprintf(char* buf, const char* fmt, ...);
-s32     RaySceneTest(void* ray);
+
 void*   ScreenSetsCurrent(void* sets);
 void*   ScreenSetFindWidget(void* set, u32 hash);
 
@@ -21,8 +21,7 @@ void*   fn_80209814(void* v);
 void    fn_8020B024(f32 v);
 void    fn_8020B078(f32 v);
 void    fn_8020B160(f32 v);                              // 0x8020B160 (asm reads f1 only)
-u32     fn_801EC880(u8* p, u32 hash);
-void    fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);
+
 void*   PartTextGetString(u8* out, s32 idx, u8* end);
 u8* LabBookSetA_Init(u8* arg0);
 u8* LabBookSetB_Init(u8* arg0);
@@ -33,12 +32,9 @@ void    CharacterExplode(u8* obj);
 void*   fn_80069090(u8* obj);
 void    fn_80074D60(s32 a);
 void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: lbl_803C4298, 0x43, 0)
-s32     IngredientSelection_IsFinished(void);                               // 0x80119B90 (return type guessed from tail call)
 
 extern u8*        lbl_805FAF78;
-extern u8*        lbl_805FB170;
-extern f32        lbl_805FB174;
-extern f32        lbl_80346C70[];
+
 extern u8*        lbl_805FB248;
 extern u8         lbl_805FB24C;
 extern void*      lbl_805FBBAC;
@@ -129,32 +125,6 @@ ScriptValue GetBatteryString(void) {
         }
     }
     return 0;
-}
-
-// 0x800AEB10
-// Ends the berserk state of the grow-juice tentacle: resets the scale of the tentacle and its
-// child, retargets the child, then clears the berserk pointer and stores the ray-test value.
-void GrowJuiceTentacle_RecoverFromBerserk(void* a0) {
-    if (lbl_805FB170 != NULL) {
-        u8* t = *(u8**)(lbl_805FB170 + 0x90);
-        *(f32*)(t + 0x38) = 1.0f;
-        *(f32*)(t + 0x3C) = 1.0f;
-        *(f32*)(t + 0x40) = 1.0f;
-        *(f32*)(t + 0x44) = 1.0f;
-        u8* c = *(u8**)(lbl_805FB170 + 0x26C);
-        if (c != NULL) {
-            u8* t2 = *(u8**)(c + 0x90);
-            *(f32*)(t2 + 0x38) = 1.0f;
-            *(f32*)(t2 + 0x3C) = 1.0f;
-            *(f32*)(t2 + 0x40) = 1.0f;
-            *(f32*)(t2 + 0x44) = 1.0f;
-            u32 h = fn_801EC880(c + 0x94, 0xE2E205E8u);
-            fn_801ECDE8(c + 0x94, (s32)h, 0xBA5145F9u, 0);
-        }
-    }
-    lbl_805FB170 = NULL;
-    // UNCERTAIN: r3 (ray argument) is not set on every path in the asm; NULL used here.
-    lbl_805FB174 = lbl_80346C70[RaySceneTest(NULL)];
 }
 
 // 0x8014029C
@@ -314,11 +284,6 @@ void FSM_AddToInt(ScriptCtx* a0, u32 a1, s32 a2) {
     u8* t = (a0 != NULL) ? *(u8**)((u8*)a0 + 0x58) : NULL;
     if (t == NULL) t = lbl_803C7270;
     fn_801DFFCC(t, (s32)a1, a2);
-}
-
-// 0x801124B0
-s32 IngredientsSelectionFinished(void) {
-    return IngredientSelection_IsFinished();
 }
 
 }  // extern "C"

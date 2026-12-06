@@ -9,15 +9,14 @@ extern "C" {
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // event dispatch
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);                              // 0x80145EE8
-u32 RandomU32(void);
+
 s32 RaySceneTest(void* ray);                                                                  // 0x80070458 (difficulty index)
 int SysSprintf(char* buf, const char* fmt, ...);
 u8* fn_8006FBDC(void);                                                                        // 0x8006FBDC
 void fn_800712B8(void);                                                                       // 0x800712B8
 f32 fn_8008AC08(s32 unused, s32 n, s32 mode);                                                 // 0x8008AC08
 void fn_8008CAFC(u8* a, s32 b);                                                               // 0x8008CAFC
-void fn_800A7D88(void* obj, u32 hash);                                                        // 0x800A7D88
-void fn_800B179C(u8* a);                                                                      // 0x800B179C
+
 f32 fn_8033F200(f32 a, f32 b);                                                                // 0x8033F200 (fmod)
 f32 sinf(f32 x);
 
@@ -35,7 +34,6 @@ extern f32 lbl_80346A18[];   // 0x80346A18 (combo scale per difficulty)
 static const u32 kHashCombo = 0x9A547EC8u;
 static const u32 kHashStage = 0x15DCC5AEu;
 static const u32 kEventScore = 0xA97843C1u;
-static const u32 kHashSphereHitA = 0xE01EAA97u;
 
 // Difficulty index (RaySceneTest result, original reads no argument) clamped to 0..3.
 static inline s32 DiffIdx() {
@@ -74,49 +72,6 @@ static s32 StageStep(u8* p, s32 amt, s32 offVal, const f32* tbl, s32 offCnt) {
     *(f32*)(p + 0x4AC) = 3.0f;
     SysSprintf((char*)(p + 0x530), lbl_8035B7B8 + 0x20, (double)lbl_803469F8[DiffIdx()]);
     return 1;
-}
-
-// Cast a ray (arg1: velocity = +0x14 - +0x20) against the sphere target tgt (radius +0x3C summed with
-// ray radius +0x3C). Returns 1 and the entry time in *t on a hit (t = 0 if already inside).
-static s32 SphereRayTime(u8* ray, u8* tgt, f32* t) {
-    f32 vx = *(f32*)(ray + 0x14) - *(f32*)(ray + 0x20);
-    f32 vy = *(f32*)(ray + 0x18) - *(f32*)(ray + 0x24);
-    f32 vz = *(f32*)(ray + 0x1C) - *(f32*)(ray + 0x28);
-    f32 dx = *(f32*)(tgt + 0x14) - *(f32*)(ray + 0x20);
-    f32 dy = *(f32*)(tgt + 0x18) - *(f32*)(ray + 0x24);
-    f32 dz = *(f32*)(tgt + 0x1C) - *(f32*)(ray + 0x28);
-    f32 r = *(f32*)(tgt + 0x3C) + *(f32*)(ray + 0x3C);
-    f32 nx = 0.0f - vx;
-    f32 ny = 0.0f - vy;
-    f32 nz = 0.0f - vz;
-    f32 c = ((dz * dz) + ((dx * dx) + (dy * dy))) - (r * r);
-    if (c < 0.0f) {
-        *t = 0.0f;
-        return 1;
-    }
-    f32 a = (nz * nz) + ((nx * nx) + (ny * ny));
-    if (a < 0.0001f) return 0;
-    f32 b = (nz * dz) + ((nx * dx) + (ny * dy));
-    if (b >= 0.0f) return 0;
-    f32 disc = (b * b) - (a * c);
-    if (disc < 0.0f) return 0;
-    f32 s = 0.0f;
-    if (!(disc <= 0.0f)) s = (1.0f / sqrtf(disc)) * disc;  // sqrt(disc)
-    *t = (-b - s) / a;
-    return 1;
-}
-
-// Walks the +0x8C reference chain (two nested single-slot links) to the target object; null if broken.
-static u8* SphereTarget(u8* self) {
-    u8* a = *(u8**)(self + 0x8C);
-    if (a && *(u32*)(a + 0x10) == 1) {
-        u8* b = **(u8***)(a + 0xC);
-        if (b && *(u32*)(b + 0x28) == 1) {
-            u8* c = **(u8***)(b + 0x24);
-            if (*(s32*)(c + 0xC) == 0) return c;
-        }
-    }
-    return 0;
 }
 
 extern "C" {
@@ -181,53 +136,6 @@ void fn_80089B30(u8* p) {
     }
 
     EventSend(gEventMgr, *(void**)(p + 0x354), 0, kEventScore, 0, 0, 1, 0);
-}
-
-// 0x8008E5E8
-// Pushes two nearby living creatures (state 3) apart: when within range in the XZ plane, adds a
-// normalized separation vector (scaled by 1/distance) to a's velocity at +0x2E0..+0x2E8, floor-clamped.
-void fn_8008E5E8(u8* a, u8* b) {
-    if (*(s32*)(a + 0x264) != 3) return;
-    if (*(s32*)(b + 0x264) != 3) return;
-    if (a == b) return;
-    if (fabsf(*(f32*)(a + 0x2F8) - *(f32*)(b + 0x2F8)) > 1.0f) return;
-    if (fabsf(*(f32*)(a + 0x300) - *(f32*)(b + 0x300)) > 1.0f) return;
-
-    u8* pa = *(u8**)(a + 4);
-    u8* pb = *(u8**)(b + 4);
-    f32 dx = *(f32*)(pa + 0) - *(f32*)(pb + 0);
-    f32 dz = *(f32*)(pa + 8) - *(f32*)(pb + 8);
-    f32 vx = dx;
-    f32 vy = 0.0f;
-    f32 vz = dz;
-    f32 d2 = (dz * dz) + ((dx * dx) + (0.0f * 0.0f));
-    if (d2 <= 0.05f) {
-        // practically on top of each other: pick a random direction
-        vx = -1.0f + (2.0f * (2.3283064e-10f * (f32)RandomU32()));
-        vz = 0.0f + (1.0f * (2.3283064e-10f * (f32)RandomU32()));
-        d2 = (vz * vz) + ((vx * vx) + (vy * vy));
-    }
-    if (*(s32*)(a + 0x26C) != 3) return;
-    if (!(d2 < 3.5f)) return;
-
-    f32 n2 = (vz * vz) + ((vx * vx) + (vy * vy));
-    f32 nx, ny, nz;
-    if (n2 == 0.0f) {
-        nx = ny = nz = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(n2);
-        nx = vx * inv;
-        ny = vy * inv;
-        nz = vz * inv;
-    }
-    vz = nz / d2;
-    vx = nx / d2;
-    vy = ny / d2;
-    f32 z = *(f32*)(a + 0x2E8) + vz;
-    *(f32*)(a + 0x2E8) = z;
-    *(f32*)(a + 0x2E0) = *(f32*)(a + 0x2E0) + vx;
-    *(f32*)(a + 0x2E4) = *(f32*)(a + 0x2E4) + vy;
-    if (z < 0.0f) *(f32*)(a + 0x2E8) = 0.0f;
 }
 
 // 0x8009E308
@@ -297,56 +205,6 @@ void fn_8009E308(u8* p, f32 dt) {
         return;
     }
     *(u32*)(p + 0x15C) = *(u32*)(p + 0x15C) & ~1u;
-}
-
-// 0x800AC850
-// Sphere test of the ray arg1 against the target object of arg0. On a hit within the ray length
-// (t <= 1) notifies arg0 and returns the hit hash, else -1.
-s32 fn_800AC850(u8* arg0, u8* arg1) {
-    f32 t = 0.0f;
-    u8* tgt = SphereTarget(arg0);
-    if (SphereRayTime(arg1, tgt, &t) != 0 && t <= 1.0f) {
-        fn_800A7D88(arg0, kHashSphereHitA);
-        return (s32)kHashSphereHitA;
-    }
-    return -1;
-}
-
-// 0x800AD340
-// Same sphere test as fn_800AC850; on a hit (t <= 1) releases the object at +0x274 via fn_800B179C
-// and returns the hit hash 0xDC2ED9B5, else -1.
-s32 fn_800AD340(u8* arg0, u8* arg1) {
-    f32 t = 0.0f;
-    u8* tgt = SphereTarget(arg0);
-    s32 hit = 0;
-    if (SphereRayTime(arg1, tgt, &t) != 0 && t <= 1.0f) hit = 1;
-    if (hit != 0) {
-        fn_800B179C(*(u8**)(arg0 + 0x274));
-        return (s32)0xDC2ED9B5u;
-    }
-    return -1;
-}
-
-// 0x800AD5A8
-// Sphere test as above; returns 1 on a hit (t <= 1) and 0 otherwise. If out is given it receives the
-// target position (+0x14) on a hit and zeros on a miss.
-s32 fn_800AD5A8(u8* arg0, u8* arg1, f32* out) {
-    f32 t = 0.0f;
-    u8* tgt = SphereTarget(arg0);
-    if (SphereRayTime(arg1, tgt, &t) != 0 && t <= 1.0f) {
-        if (out != 0) {
-            out[0] = *(f32*)(tgt + 0x14);
-            out[1] = *(f32*)(tgt + 0x18);
-            out[2] = *(f32*)(tgt + 0x1C);
-        }
-        return 1;
-    }
-    if (out != 0) {
-        out[0] = 0.0f;
-        out[1] = 0.0f;
-        out[2] = 0.0f;
-    }
-    return 0;
 }
 
 }  // extern "C"

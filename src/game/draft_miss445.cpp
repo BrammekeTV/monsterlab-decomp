@@ -6,26 +6,9 @@
 #include "types.h"
 #include "game/part.h"
 
-struct StringTable {
-    const char** strings;   // 0x00
-    u8           pad[8];
-    u32          count;     // 0x0C
-};
-
-extern u8*          gSaveSystem;     // 0x805FBBE0
-extern StringTable* gStringTable;    // 0x805FB910
-extern StringTable* gStringTable2;   // 0x805FB90C
-
 extern "C" {
 void   CameraSetFov(void* camera, f32 fov);                                  // 0x801D8ACC
-void   PartAnimKey(char* out, s32 limb, s32 defId);                          // 0x80103E04 (builds the part model key)
-BOOL   SavePartTierOwned(u8* s, u32 part, s32 tier);                         // 0x802241F0
-BOOL   SavePartTierSeen(u8* s, u32 part, s32 tier);                          // progress.cpp
-u8*    fn_801094F4(char* name, s32 flags);                                   // 0x801094F4
-s32    fn_80109A0C(s32 id);                                                  // 0x80109A0C
-u8*    IngredientLoadInventoryIcon(s32 idx);                                                 // 0x801189C4 (only r3 is read; caller also passes a record copy)
-u8*    SecondaryIngredientLoadInventoryIcon(s32 idx);                                                 // 0x80118B1C (only r3 is read)
-s32    fn_80120990(s32 a, s32 b, s32 tier);                                  // 0x80120990
+
 void   fn_8018A948(u8* obj, f32 t);                                          // 0x8018A948
 void   fn_8018C3D0(void* p);                                                 // 0x8018C3D0
 void   GameLogDebug(const char* fmt, ...);                                    // 0x8018D1FC (debug log)
@@ -68,19 +51,6 @@ typedef u8*  (*VFnPtr)(u8* self, u8* arg);
 typedef void (*VFn0)(u8* self);
 typedef void (*VFnInt)(u8* self, s32 arg);
 typedef void (*VFnF32)(u8* self, f32 arg);
-
-// Resolve a text hash to its string; bit 31 of the id selects the secondary table.
-static const char* PartText(u32 hash) {
-    s32 id = TextIdFromHash(hash);
-    if (id == -1) return "Not found";
-    if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u32 index = (u32)id & 0x7FFFFFFFu;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count) return gStringTable2->strings[index];
-        return "";
-    }
-    if (gStringTable->strings != NULL && (u32)id < gStringTable->count) return gStringTable->strings[id];
-    return "";
-}
 
 extern "C" {
 
@@ -232,107 +202,6 @@ s32 fn_800E43BC(u8* arg0, f32* outPos, f32* outDir) {
         CameraSetFov(lbl_8047C640, 1.5707964f * (2.0f * (0.63661975f * at)));
     }
     return 1;
-}
-
-// 0x8011B060
-// Fills the part info record out for a PartInstance: icon model, tier name, health/quality/madness,
-// both action names, and the first matching lab-book entry (defect and enhancement icons and text).
-void PartsBook_FillRecord(PartInstance* arg0, u8* out) {
-    PartDef d;
-    PartDbGetDef(&d, gGameDb, arg0->defIndex);
-    u8* db = gGameDb->data;
-    *(u32*)(out + 0x28) = d.tierName[0];
-    u32 nameHash = d.tierName[0];
-    switch (PartGetTier(arg0)) {
-    case 2: nameHash = d.tierName[1]; break;
-    case 3: nameHash = d.tierName[2]; break;
-    case 4: nameHash = d.tierName[3]; break;
-    default: break;
-    }
-    *(const char**)(out + 0x2C) = PartText(nameHash);
-    *(s32*)(out + 0x3C) = *(s32*)(*(u8**)(db + 0x7890) + d.discipline * 8);   // discipline table entry
-    *(s32*)(out + 0x40) = d.slot;
-    *(s32*)(out + 0x30) = PartGetMaxHealth(arg0);
-    *(s32*)(out + 0x34) = PartGetQuality(arg0);
-    *(s32*)(out + 0x38) = PartGetMadness(arg0);
-
-    // Action 1 name.
-    {
-        u8* data = gGameDb->data;
-        u8* act = *(u8**)(data + 0x430) + d.action1 * 0x14;
-        s32 type = *(s32*)(act + 0x4);
-        u32 hash = *(u32*)(*(u8**)(data + 0x8) + type * 0x24 + 0x10);
-        *(u32*)(out + 0x44) = hash;
-        *(const char**)(out + 0x48) = PartText(hash);
-    }
-    // Action 2 name.
-    {
-        u8* data = gGameDb->data;
-        u8* act = *(u8**)(data + 0x430) + d.action2 * 0x14;
-        s32 type = *(s32*)(act + 0x4);
-        u32 hash = *(u32*)(*(u8**)(data + 0x8) + type * 0x24 + 0x10);
-        *(u32*)(out + 0x4C) = hash;
-        *(const char**)(out + 0x50) = PartText(hash);
-    }
-
-    // Model: "ui/msa_parts/<animkey>", falling back to the placeholder.
-    char key[0x100];
-    char path[0x100];
-    PartAnimKey(key, d.slot, d.index);
-    strcpy(path, "ui/msa_parts/");
-    strcat(path, key);
-    u8* icon = fn_801094F4(path, 0);
-    if (icon == NULL) {
-        strcpy(path, "ui/msa_parts/");
-        strcat(path, "placeholder");
-        icon = fn_801094F4(path, 0);
-    }
-    *(u8**)(out + 0x4) = icon;
-
-    // Find the first lab-book entry (0x24 bytes each, 0x9C of them) for this part that was seen.
-    s32 i = 0;
-    s32 off = 0;
-    *(s32*)(out + 0x58) = -1;
-    while (i < 0x9C && *(s32*)(out + 0x58) == -1) {
-        u8* rec = *(u8**)(gGameDb->data + 0x6C18) + off;
-        if (*(s32*)(rec + 0x20) == arg0->defIndex && SavePartTierSeen(gSaveSystem, *(u32*)rec, PartGetTier(arg0)) != 0) {
-            *(s32*)(out + 0x58) = i;
-        }
-        off += 0x24;
-        i++;
-    }
-    s32 entry = *(s32*)(out + 0x58);
-    *(s32*)(out + 0x1C) = 0;
-    *(s32*)(out + 0x10) = 0;
-    if (entry != -1) {
-        u8* dbd = gGameDb->data;
-        u8* rec = *(u8**)(dbd + 0x6C18) + entry * 0x24;
-        u8* defect = *(u8**)(dbd + 0x4F00) + *(s32*)(rec + 0x10) * 0x10;   // defect record (0x10 bytes)
-        u8* defIcon = IngredientLoadInventoryIcon(*(s32*)(rec + 0x10));
-        *(u8**)(out + 0x14) = defIcon;
-        if (fn_80109A0C((s32)(intptr_t)defIcon) != 0) {
-            *(s32*)(out + 0x10) = *(s32*)(out + 0x14);
-            *(s32*)(out + 0x14) = 0;
-        }
-        *(const char**)(out + 0x18) = PartText(*(u32*)(defect + 0x4));
-        *(s32*)(out + 0x5C) = 0;
-        if (SavePartTierOwned(gSaveSystem, *(u32*)rec, PartGetTier(arg0)) != 0) {
-            s32 r = fn_80120990(*(s32*)(rec + 0x8), *(s32*)(rec + 0x14), PartGetTier(arg0));
-            if (r != -1) {
-                u8* enh = *(u8**)(gGameDb->data + 0x5328) + r * 0x18;   // enhancement record (0x18 bytes)
-                *(s32*)(out + 0x5C) = 1;
-                u8* enhIcon = SecondaryIngredientLoadInventoryIcon(r);
-                *(u8**)(out + 0x20) = enhIcon;
-                if (fn_80109A0C((s32)(intptr_t)enhIcon) != 0) {
-                    *(s32*)(out + 0x1C) = *(s32*)(out + 0x20);
-                    *(s32*)(out + 0x20) = 0;
-                }
-                *(const char**)(out + 0x24) = PartText(*(u32*)(enh + 0x4));
-            }
-        }
-    }
-    *(s32*)(out + 0x8) = 0;
-    *(s32*)(out + 0xC) = 0;
 }
 
 // 0x801A4994

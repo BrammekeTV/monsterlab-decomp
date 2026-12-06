@@ -25,11 +25,6 @@ extern "C" void fn_80063058(u8* a3) {
     fn_801B4520(a3);
 }
 
-// 0x80063620
-extern "C" void fn_80063620(u8* a3) {
-    fn_801B4520(a3);
-}
-
 // 0x8006CD6C
 extern "C" void fn_8006CD6C(u8* a3, f32 f1) {
     fn_8006AADC(a3, f1);

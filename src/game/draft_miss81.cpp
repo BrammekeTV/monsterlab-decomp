@@ -6,7 +6,7 @@
 
 extern "C" {
 void*  MemAllocSmall(u32 size);                                                 // 0x801D41CC
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
+
 s32    RaySceneTest(void* ray);                                                 // 0x80070458
 void   TextureRelease(void* tex);                                               // 0x80184028
 void   fn_80173164(void* p);                                                    // 0x80173164
@@ -19,9 +19,7 @@ void   fn_80188E14(void);                                                       
 void   fn_801483CC(u8* a3);                                                     // 0x801483CC
 u8*    fn_801483FC(u8* obj, s32 del);                                                      // 0x801483FC (address only)
 void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        // 0x8032F028
-extern u8*  lbl_803C6A88[3];       // smasher record table (key at +4)
-extern u8   lbl_8047C760[];        // effect manager
-extern f32  lbl_805FDB20;          // float constant (w component of the effect position)
+
 extern f32  lbl_805FD650;          // float constant (lower clamp)
 extern f32  lbl_80347280[];        // float table indexed by RaySceneTest
 extern void* lbl_805FB4A0;         // particle pool block pointer
@@ -45,44 +43,6 @@ extern u8   lbl_804128D8[];
 }
 
 extern "C" {
-
-// Finds the smasher record whose key (+4) matches key in the 3-entry table, or NULL.
-static u8* RobotEvolutionExperiment_FindSmasher(s32 key) {
-    s32 i;
-    for (i = 0; i < 3; i++) {
-        u8* rec = lbl_803C6A88[i];
-        if (*(s32*)(rec + 0x4) == key) {
-            return rec;
-        }
-    }
-    return NULL;
-}
-
-// Spawns a smasher effect at the record's position (record +0xC holds the position block).
-static void RobotEvolutionExperiment_SpawnSmasherEffect(u8* arg0, u32 effect) {
-    u8* rec = RobotEvolutionExperiment_FindSmasher(*(s32*)(arg0 + 0x10));
-    if (rec != NULL) {
-        u8* posBlock = *(u8**)(rec + 0xC);
-        f32 pos[4];
-        pos[0] = *(f32*)(posBlock + 0x8);
-        pos[1] = *(f32*)(posBlock + 0xC);
-        pos[2] = *(f32*)(posBlock + 0x10);
-        pos[3] = lbl_805FDB20;
-        SpawnEffectAt(lbl_8047C760, effect, pos, 0);
-    }
-}
-
-// 0x80093E5C
-// Smasher hit: spawns the hit effect at the smasher's position.
-void RobotEvolutionExperiment_SmasherHit(u8* arg0) {
-    RobotEvolutionExperiment_SpawnSmasherEffect(arg0, 0xF7A1EDD6u);
-}
-
-// 0x80093F0C
-// Smasher miss: spawns the miss effect at the smasher's position.
-void RobotEvolutionExperiment_SmasherMiss(u8* arg0) {
-    RobotEvolutionExperiment_SpawnSmasherEffect(arg0, 0x1166D3AFu);
-}
 
 // 0x800765D0
 // Advances the ring index of slot arg1 (stride 0x38) and, when its entry is clear, adds a

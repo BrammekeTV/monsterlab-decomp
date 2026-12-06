@@ -21,7 +21,7 @@ void  fn_801719DC(void* p);                                             // 0x801
 void  fn_8018D4CC(void* p);                                             // 0x8018D4CC
 u8*   fn_801B3308(void);                                                // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
-BOOL  fn_801B50B0(void* unused, u8* obj);                               // 0x801B50B0
+
 void  fn_801B2E10(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
 s32   fn_801DA780(u8* a3);                                              // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                       // 0x801DA788
@@ -54,8 +54,7 @@ extern u8   lbl_80559CF8[];             // 0x80559CF8 (pool block)
 
 extern f32  lbl_805FFAF4;               // 0x805FFAF4
 extern f32  lbl_805FFB2C;               // 0x805FFB2C
-extern f32  lbl_805FE038;               // 0x805FE038
-extern f32  lbl_805FE03C;               // 0x805FE03C
+
 extern f32  lbl_805FE540;               // 0x805FE540
 extern f32  lbl_805FE550;               // 0x805FE550
 }
@@ -96,27 +95,6 @@ void* fn_8009F5B0(u8* arg0, s32 del) {
         }
     }
     return arg0;
-}
-
-// 0x800ADBE0
-// Resets the per-object state: clears the handles at +0x264 and +0x330, releases the object at +0x26C
-// (sets bit 1 in the flags of the record it links to), then sets the scale floats and clears the timers.
-void fn_800ADBE0(u8* arg0) {
-    *(s32*)(arg0 + 0x264) = -1;
-    *(s32*)(arg0 + 0x330) = 0;
-    if (*(u8**)(arg0 + 0x26C) != NULL) {
-        fn_801B50B0(arg0, *(u8**)(arg0 + 0x26C));
-        u8* rec = *(u8**)(*(u8**)(arg0 + 0x26C) + 0x4);
-        *(u32*)(rec + 0x20) = *(u32*)(rec + 0x20) | 1;
-        *(void**)(arg0 + 0x26C) = NULL;
-    }
-    *(f32*)(arg0 + 0x270) = lbl_805FE038;
-    *(f32*)(arg0 + 0x274) = lbl_805FE038;
-    *(f32*)(arg0 + 0x278) = lbl_805FE038;
-    *(f32*)(arg0 + 0x360) = lbl_805FE03C;
-    *(u8*)(arg0 + 0x364) = 0;
-    *(f32*)(arg0 + 0x368) = lbl_805FE03C;
-    *(f32*)(arg0 + 0x36C) = lbl_805FE03C;
 }
 
 // 0x800CE3E4

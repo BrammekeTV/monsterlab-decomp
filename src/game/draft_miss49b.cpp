@@ -6,7 +6,7 @@ extern "C" {
 extern "C++" {
 extern u8 gGame[];
 extern u8 gWorldState[];
-extern u8 gIdPool[];
+
 extern void* gScreenSets;
 extern void* gEventMgr;
 extern u8* gBattle;
@@ -19,9 +19,7 @@ extern u8 lbl_805FB1A4[];
 extern u8 lbl_805FB030[];
 extern u8 lbl_805FB89C[];
 extern u8* lbl_805FB2E8;
-extern s32 lbl_805FB034;
-extern s32 lbl_805FB038;
-extern s32 lbl_803C4E28[];
+
 extern void* lbl_805FB010;
 extern void* lbl_805FB6D0;
 extern u8 lbl_803584A0[];
@@ -36,9 +34,9 @@ extern const char lbl_80381868[];
 
 extern "C" {
 void* ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
-void* ScreenSetFindElement(void* set, u32 hash);      // 0x80198F18
+
 void* EventPost(s32 id, void* sender);
-void* CharacterFind(s32 id);
+
 void* fn_801D40E0(s32 n);
 u8* BattleCtor(u8* b);
 void* WorldFindLocator(void* world, u32 hash);
@@ -54,9 +52,7 @@ u8* fn_800E5684(u8* p);
 void* fn_800E60BC(void);
 void fn_8012649C(void);
 s32 fn_8016195C(void* p, s32 a, s32 b, void* c);
-void CharacterSetMonster(u8* c, u8* monster);
-void* CharacterBuildFighter(void* c, s32 a, s32 b);
-s32 fn_801A3010(void* obj, void* data);
+
 void fn_8004CEE8(void*);
 void fn_800D8114(u8* world);
 u8* fn_800D85CC(u8* arg0, s32 arg1);
@@ -79,7 +75,6 @@ s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 void StickRead(s32 channel, f32* x, f32* y);
 s32 TriggerDoAction(void* action, void* a1, void* a2);
-void* IdPoolNext(void* pool);
 
 // 0x80195064
 void UITopScreen_StopLoopingSfx(void) {
@@ -215,26 +210,6 @@ s32 WithinRangeOf(void* a0, u32 a1, f32 a2) {
     return ((dx * dx + dy * dy) + dz * dz) <= (a2 * a2);
 }
 
-// 0x801F2B40
-void ZoneSlotInit(void* arg0) {
-    u8* p = (u8*)arg0;
-    u8* owner = *(u8**)p;
-
-    if (owner == NULL || !(*(u32*)(owner + 0x4) & 1)) {
-        *(s32*)(p + 0x4) = 0;
-        *(s32*)(p + 0x8) = -2;
-        *(s32*)(p + 0x10) = -2;
-        *(s32*)(p + 0x28) = 0;
-        *(s32*)(p + 0x2C) = 0;
-        *(f32*)(p + 0x14) = 0.0f;
-        *(u16*)(p + 0x18) = 0;
-        *(s32*)(p + 0x1C) = 0;
-        *(void**)(p + 0x20) = IdPoolNext(gIdPool);
-        *(s32*)(p + 0x24) = -1;
-    }
-    *(s32*)(p + 0xC) = 0x10;
-}
-
 // 0x801E1BBC
 void fSetResultRegister(f32 a0) {
     *(f32*)lbl_805FB89C = a0;
@@ -320,39 +295,6 @@ s32 LT_ReadStickDirection(void) {
         result = 1;
     }
     return result;
-}
-
-// 0x8001F6A4
-void fn_8001F6A4(u8* arg0) {
-    u8* temp;
-    u8* sub;
-
-    *(void**)(arg0 + 0x8) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0x2C7D4AEAu);
-    lbl_803C4E28[0] = 0;
-    lbl_803C4E28[1] = 0;
-    lbl_803C4E28[2] = 0;
-    lbl_803C4E28[3] = 0;
-    lbl_803C4E28[4] = 0;
-    lbl_805FB038 = 5;
-    lbl_805FB034 = 0;
-    if (*(void**)(arg0 + 0xC) == NULL) {
-        temp = (u8*)CharacterFind((s32)0x4CF9FE5B);
-        *(u8**)(arg0 + 0xC) = temp;
-        if (temp != NULL) {
-            if (*(u8**)(arg0 + 0x4) != NULL) {
-                CharacterSetMonster(temp, *(u8**)(arg0 + 0x4));
-                CharacterBuildFighter(*(void**)(arg0 + 0xC), 1, 0);
-                lbl_805FB038 = 5;
-            }
-            sub = *(u8**)(arg0 + 0x8);
-            if (sub != NULL) {
-                fn_801A3010(sub, *(void**)(arg0 + 0xC));
-                sub = *(u8**)(arg0 + 0x8);
-                ((void (*)(void*, s32))(*(void**)(*(u8**)(sub + 0x138) + 0x2C)))(sub, 0x1A);
-            }
-        }
-        *(s32*)(arg0 + 0x20) = 1;
-    }
 }
 
 // 0x8002D508

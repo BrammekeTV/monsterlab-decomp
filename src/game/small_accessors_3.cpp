@@ -9,7 +9,6 @@ extern "C" {
 }
 
 extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
-extern u8  lbl_805FB25C[];        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
 
 // 0x800FAB38
 BOOL GetOptionsMusicVolume(void) {
@@ -65,9 +64,4 @@ s32 StringHashValid(u32 a3) {
     // 1 when a3 is non-zero, 0 when it is zero: the top bit of (-a3 | a3) is set exactly then
     u32 x = (0u - a3) | a3;
     return (s32)(x >> 31);
-}
-
-// 0x80111704
-s32 CanProcessInput(void) {
-    return *(s32*)lbl_805FB25C == 0;
 }

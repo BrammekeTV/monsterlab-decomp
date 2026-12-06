@@ -7,11 +7,11 @@ extern f32 lbl_805FD300;
 extern f32 lbl_805FD304;
 extern f32 lbl_805FD934;
 extern f32 lbl_805FD940;
-extern f32 lbl_805FDC1C;
+
 extern f32 lbl_805FDF1C;
 extern f32 lbl_805FDF60;
 extern f32 lbl_805FE258;
-extern "C++" void* gEventMgr;
+
 extern "C" u8* fn_800C52F0(u8* p, s32 del);  // 0x800C52F0 (C++ linkage in small_800C.cpp)
 
 extern "C" {
@@ -28,7 +28,7 @@ void fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void fn_80052638(void);                                   // 0x80052638
 void StopExperimentSound(void* obj, u32 id);                // (see src/leaf/auto_03_80099AD8_text.cpp)
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);            // 0x8000C7F4
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
 u32 fn_800C2618(u8* a3, s32 a4);                            // 0x800C2618
 u8* fn_800C2028(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
 void operator_delete(void* p);                              // 0x801D426C
@@ -80,24 +80,6 @@ void fn_80087EFC(u8* p, f32 dt) {
     f32 v = *(f32*)(p + 0x8c) + dt;
     *(f32*)(p + 0x8c) = v;
     if (v >= lbl_805FD940) GameFlowSignal((s32)0x88C6E941u, 0, 0);
-}
-
-// 0x8008CAC0
-// If v differs from the stored value at +0x268, stores it and sends event 0xFCEB7453 to the event manager.
-void fn_8008CAC0(u8* p, f32 v) {
-    if (v == *(f32*)(p + 0x268)) return;
-    *(f32*)(p + 0x268) = v;
-    EventSend(gEventMgr, p, NULL, 0xFCEB7453u, 0, 0, 1, 0);
-}
-
-// 0x80098D60
-// Returns the flag byte at +0x2f8; when set and the value at +0x2fc is above lbl_805FDC1C, copies it to +0x270.
-u8 fn_80098D60(u8* p) {
-    if (*(u8*)(p + 0x2f8) != 0) {
-        f32 t = *(f32*)(p + 0x2fc);
-        if (t > lbl_805FDC1C) *(f32*)(p + 0x270) = t;
-    }
-    return *(u8*)(p + 0x2f8);
 }
 
 // 0x8009B780

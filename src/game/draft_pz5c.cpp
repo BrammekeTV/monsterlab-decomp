@@ -16,7 +16,7 @@ void   fn_801F4DFC(u8* entry);                                            // 0x8
 void   fn_801DFAC0(u8* a3, s32 a4, s32 a5);                               // 0x801DFAC0 (r6-r8 are ignored by the callee)
 void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x801DFB58
 void   fn_801DFE7C(s32 a);                                                // 0x801DFE7C (tail-jumps through a hook pointer)
-void   fn_801EA3C8(u8* entry, f32 v);                                     // 0x801EA3C8
+
 s32    fn_801F0448(char* text, const char* pattern, const char* replacement);  // 0x801F0448
 void   fn_8016A3F8(u8* p);                                                // 0x8016A3F8
 void   fn_8016A43C(u8* p);                                                // 0x8016A43C
@@ -45,7 +45,7 @@ void   fn_8025F0CC(u8* p);                                                // 0x8
 void   fn_8025F1F4(u8* p);                                                // 0x8025F1F4
 
 extern u8   gAudio[];                // audio manager object
-extern u8   lbl_804DD0C8[];          // 0x804DD0C8 (s32 table of script function indices)
+
 extern u8   lbl_804FDAA0[];          // 0x804FDAA0
 extern u8   lbl_804FB5A8[];          // 0x804FB5A8
 extern u8   lbl_804FB5C4[];          // 0x804FB5C4
@@ -53,7 +53,7 @@ extern char lbl_80559CF8[];          // 0x80559CF8 (0x80-byte music name buffer)
 extern char lbl_803875D0[];          // 0x803875D0 (log strings)
 extern s32  lbl_80386064[];          // 0x80386064
 extern void* lbl_805FB658;           // 0x805FB658
-extern s32  lbl_805FB8E0;            // 0x805FB8E0
+
 extern void* lbl_805FB968;           // 0x805FB968
 extern u32  lbl_805FB9B4;            // 0x805FB9B4
 extern u32  lbl_805FB9BC;            // 0x805FB9BC
@@ -120,46 +120,6 @@ void fn_801F020C(u8* self, char* line) {
     while (fn_801F0448(line, "[NBSP]", "\xA0") != 0) {}
     while (fn_801F0448(line, "$nonbreakingspace", "\xA0") != 0) {}
     while (fn_801F0448(line, "\\n", "\n") != 0) {}
-}
-
-// 0x801E9EE4
-// Sets up an interpolation task: copies up to four vec3 control points (null = zero) into
-// +4..+0x30, picks the mode (a, 1 if not 1..2), the script function indices at +0x38/+0x40, the
-// rate at +0 (1/t0, or whatever fn_801EA3C8 computes when c is set) and the end rate at +0x70.
-void fn_801E9EE4(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1) {
-    *(s32*)(task + 0x3c) = 5;
-    for (s32 i = 0; i < 4; i++) {
-        f32* dst = (f32*)(task + (i < 2 ? 0x4 + i * 0xc : 0x1c + (i - 2) * 0xc));
-        f32* src = (f32*)pts[i];
-        if (src != NULL) {
-            dst[0] = src[0];
-            dst[1] = src[1];
-            dst[2] = src[2];
-        } else {
-            dst[0] = 0.0f;
-            dst[1] = 0.0f;
-            dst[2] = 0.0f;
-        }
-    }
-    if (a <= 0 || a >= 3) a = 1;
-    u32 type = (b == -1) ? 0 : gScriptFuncs[b].type;
-    if (type != 0x90) b = lbl_805FB8E0;
-    *(s32*)(task + 0x38) = b;
-    *(s32*)(task + 0x34) = a;
-    if (c != 0) {
-        fn_801EA3C8(task, t0);
-    } else {
-        if (t0 > -0.0001f && t0 < 0.0001f) t0 = 0.0001f;
-        *(f32*)(task + 0x0) = 1.0f / t0;
-    }
-    s32 idx = *(s32*)(lbl_804DD0C8 + a * 4);
-    *(void**)(task + 0x6c) = gScriptFuncs[idx].fn;
-    if (e != -1) {
-        if (gScriptFuncs[e].type != 0xF) e = -1;
-    }
-    *(s32*)(task + 0x40) = e;
-    *(f32*)(task + 0x70) = t1 / *(f32*)(task + 0x0);
-    if (d != 0) *(u32*)(task + 0x3c) |= 2;
 }
 
 // 0x801F1A48

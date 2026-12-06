@@ -8,9 +8,9 @@
 extern "C++" void* gScreenSets;        // 0x805FB654
 extern void* gObjDb;                   // 0x805FB180
 extern u8 gWorldState[];               // 0x803E6D00
-extern u8 lbl_8036D1BC[];              // 0x8036D1BC (UI page vtable)
+
 extern u8 lbl_8036D230[];              // 0x8036D230 (UI page vtable)
-extern u8 lbl_8036D348[];              // 0x8036D348 (UI page vtable)
+
 extern const char lbl_80354800[];      // 0x80354800 (string)
 extern const char lbl_8035480C[];      // 0x8035480C (string)
 extern const char lbl_805F8200[];      // 0x805F8200 (empty string)
@@ -51,9 +51,7 @@ s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);         // 0x800D4730
 u8* ObjDbLookup(void* db, s32 id);         // 0x800D39BC
 void fn_80116BE8(u8* p);                   // 0x80116BE8 (base ctor, sets vtable)
 void fn_80116CA8(u8* p);                   // 0x80116CA8
-void fn_80116E54(u8* p, s32 a, s32 b);     // 0x80116E54
-void fn_80116EF0(u8* p, s32 a);            // 0x80116EF0
-void PartDbGetDef(PartDef* out, GameDb* db, s32 index);   // 0x80216838
+
 void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
 void fn_8015B7D4(void);                    // 0x8015B7D4
 void fn_8016FB20(void* cam);               // 0x8016FB20
@@ -95,7 +93,7 @@ u8* SaveFindCountedJournalEntry(u8* save);                 // 0x8022E2F0
 u8* QuestLoadIcon(s32 a);                    // 0x8011ED38
 s32 fn_80109A0C(s32 id);                   // 0x80109A0C
 s32 TextIdFromHash(u32 hash);              // 0x80120D34: -1 if unknown
-s32 fn_80222994(u8* s);                    // 0x80222994
+
 u8* SaveGetJournalMessage(u8* s, s32 a, s32 b);      // 0x80222704
 void UIImage_SetTexture(u32 hash, BOOL tex);            // 0x80191B68
 void UIEvent_SendToScreen(u32 event, u32 screen);
@@ -225,37 +223,6 @@ void fn_800E6684(u8* arg0) {
     }
 }
 
-// 0x8011A778
-// Constructor of a UI page: 100 rows of 0x60 bytes at +0x1C (all zero except -1 at +0x3C, +0x40
-// and +0x58), then counters, a sub-object at +0x2CB4 and four 7x16-word tables cleared.
-u8* PartsBook_Init(u8* p) {
-    fn_80116BE8(p);
-    *(void**)p = (void*)lbl_8036D1BC;
-    for (u8* row = p + 0x1C; row < p + 0x259C; row += 0x60) {
-        for (s32 i = 0; i < 0x60; i += 4) *(s32*)(row + i) = 0;
-        *(s32*)(row + 0x3C) = -1;
-        *(s32*)(row + 0x40) = -1;
-        *(s32*)(row + 0x58) = -1;
-    }
-    *(s32*)(p + 0x259C) = 0;
-    *(s32*)(p + 0x25A0) = 0;
-    *(s32*)(p + 0x25A4) = 0;
-    *(s32*)(p + 0x2CAC) = 3;
-    *(s32*)(p + 0x2CB0) = 5;
-    fn_80116CA8(p + 0x2CB4);
-    *(s32*)(p + 0x2DE0) = 0;
-    for (s32 k = 0; k < 7; k++) {
-        u8* q = p + k * 0x40;
-        for (s32 i = 0; i < 0x40; i += 4) {
-            *(s32*)(q + 0x25A8 + i) = 0;
-            *(s32*)(q + 0x2768 + i) = 0;
-            *(s32*)(q + 0x2928 + i) = 0;
-            *(s32*)(q + 0x2AE8 + i) = 0;
-        }
-    }
-    return p;
-}
-
 // 0x8011C460
 // Constructor of a UI page: 150 rows of 0x1C bytes at +0x1C (all zero except -1 at +0x10), then
 // a word table at +0x1084..+0x12F0 cleared and a sub-object at +0x1318.
@@ -293,13 +260,6 @@ static const char* TextLookup(s32 id) {
     return lbl_805F8200;
 }
 
-// 0x8011EDE0
-// Text of the entry (0x1C bytes each, table at data + 0x8508) selected by fn_80222994(save).
-const char* fn_8011EDE0(u8* arg0) {
-    u8* rec = *(u8**)(gGameDb->data + 0x8508) + fn_80222994(lbl_805FBBE0) * 0x1C;
-    return TextLookup(TextIdFromHash(*(u32*)(rec + 0x4)));
-}
-
 // 0x8011F1E0
 // Text of the entry found by SaveGetJournalMessage: counted from the front (+1) when the flag byte at
 // +0x2B is set, otherwise counted from the back of the +0x2C entries. NULL when out of range.
@@ -313,86 +273,6 @@ const char* QuestLogBook_GetSubQuestDescription(u8* arg0, s32 arg1) {
     }
     if (e == NULL) return NULL;
     return TextLookup(TextIdFromHash(*(u32*)e));
-}
-
-// 0x8011F410
-// Constructor of a UI page: 624 rows of 0x3C bytes at +0x1C, counters, a word table at
-// +0x9264 cleared and a sub-object at +0xA658.
-u8* RecipesBook_Init(u8* p) {
-    fn_80116BE8(p);
-    *(void**)p = (void*)lbl_8036D348;
-    for (u8* row = p + 0x1C; row < p + 0x925C; row += 0x3C) {
-        for (s32 i = 0; i < 0x38; i += 4) *(s32*)(row + i) = 0;
-        *(s32*)(row + 0xC) = -1;
-        *(s32*)(row + 0x10) = -1;
-        *(s32*)(row + 0x18) = -1;
-        *(f32*)(row + 0x38) = 0.0f;
-    }
-    *(s32*)(p + 0x925C) = 0;
-    *(s32*)(p + 0x9260) = 0;
-    *(s32*)(p + 0xA64C) = -1;
-    *(s32*)(p + 0xA650) = 3;
-    *(s32*)(p + 0xA654) = 5;
-    fn_80116CA8(p + 0xA658);
-    for (u8* w = p + 0x9264; w < p + 0xA644; w += 4) *(s32*)w = 0;
-    return p;
-}
-
-// 0x8011FF28
-// Rebuilds the visible-row list of a UI page: rows (0x3C bytes at +0x1C, count at +0x9260) whose
-// +0xC / +0x10 match the filters at +0xA650 / +0xA654 (3 and 5 mean "any") are collected into
-// the pointer table at +0x9264 and their first word into the table at +0x9C54, then the sub-object
-// at +0xA658 is told the page count (4 per page).
-void fn_8011FF28(u8* arg0) {
-    memset(arg0 + 0x9C54, 0, 0x9F0);
-    *(s32*)(arg0 + 0xA644) = 0;
-    u8* row = arg0 + 0x1C;
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x9260); i++, row += 0x3C) {
-        s32 f1 = *(s32*)(arg0 + 0xA650);
-        if (*(s32*)(row + 0xC) != f1 && f1 != 3) continue;
-        s32 f2 = *(s32*)(arg0 + 0xA654);
-        if (*(s32*)(row + 0x10) != f2 && f2 != 5) continue;
-        s32 n = *(s32*)(arg0 + 0xA644);
-        ((u8**)(arg0 + 0x9264))[n] = row;
-        ((s32*)(arg0 + 0x9C54))[*(s32*)(arg0 + 0xA644)] = *(s32*)row;
-        *(s32*)(arg0 + 0xA644) = *(s32*)(arg0 + 0xA644) + 1;
-    }
-    s32 n = *(s32*)(arg0 + 0xA644);
-    s32 pages = 0;
-    if (n > 0) pages = (n + 3) / 4;
-    fn_80116E54(arg0 + 0xA658, 3, pages);
-    fn_80116EF0(arg0 + 0xA658, *(s32*)(arg0 + 0xA648));
-}
-
-// 0x80120098
-// Name of the current filter at +0xA654: entry of the table at data + 0xC80 (8 bytes each,
-// text hash at +4), or string 0x43F when the filter is 5 ("all").
-const char* fn_80120098(u8* arg0) {
-    s32 f = *(s32*)(arg0 + 0xA654);
-    if (f != 5) {
-        u8* rec = *(u8**)(gGameDb->data + 0xC80) + f * 8;
-        return TextLookup(TextIdFromHash(*(u32*)(rec + 0x4)));
-    }
-    StringTable* t = gStringTable;
-    if (t->strings != NULL && t->count > 0x43F) return t->strings[0x43F];
-    return lbl_805F8200;
-}
-
-// 0x801207DC
-// Selects entry a1 of the table at data + 0x3E60 (12 bytes each): stores it at +0xA64C and its
-// word +8 at +0xA650, then finds the row of the table at data + 0x6C18 (0x24 bytes, 156 rows)
-// whose +0xC equals a1 and stores that part's slot at +0xA654.
-void fn_801207DC(u8* arg0, s32 a1) {
-    *(s32*)(arg0 + 0xA64C) = a1;
-    *(s32*)(arg0 + 0xA650) = *(s32*)(*(u8**)(gGameDb->data + 0x3E60) + a1 * 0xC + 0x8);
-    for (s32 i = 0; i < 0x9C; i++) {
-        u8* row = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
-        if (*(s32*)(row + 0xC) == a1) {
-            PartDef def;
-            PartDbGetDef(&def, gGameDb, *(s32*)(row + 0x20));
-            *(s32*)(arg0 + 0xA654) = def.slot;
-        }
-    }
 }
 
 // 0x80121254

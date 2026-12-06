@@ -5,8 +5,6 @@
 #include "types.h"
 #include "engine/math.h"
 
-static const f32 kTwoOverPi = 0.63661975f;  // 0x80600048
-
 // sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
 static inline f32 SqrtGuard(f32 v) {
     return v <= 0.0f ? 0.0f : sqrtf(v);
@@ -14,11 +12,10 @@ static inline f32 SqrtGuard(f32 v) {
 
 extern "C" {
 
-void  EulerToQuat(Quat* out, const Vec3* euler);                                  // 0x80145B00
 void  SleepMicroseconds(int unused, u32 us);                                      // 0x80142818
 u32   StringHash(const char* s);
 void  fn_80142ED0(u8* base, s32 size);                                            // 0x80142ED0
-u32   fn_80143A5C(const char* s);                                                 // 0x80143A5C
+
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                               // 0x80145F9C
 void  fn_8016A3F8(u8* p);                                                         // 0x8016A3F8
 void  fn_8016A43C(u8* p);                                                         // 0x8016A43C
@@ -27,7 +24,7 @@ void  fn_80173944(u8* obj);                                                     
 s32 fn_801B8474(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
 void  fn_801B72A0(u8* p, u8* target);                                             // 0x801B72A0
 s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
-u8*   fn_801C6BCC(u8* key);                                                       // 0x801C6BCC
+
 s32   fn_800E2F10(u8* p, f32 dt);                                                 // 0x800E2F10
 BOOL  fn_801E7460(u8* base, u16* id);                                             // 0x801E7460
 void  fn_801E86FC(u8* out, u8* slot, u8* obj, u8* anim);                          // 0x801E86FC
@@ -39,10 +36,7 @@ void  fn_801E9EE4(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0,
 f32   fn_801EA350(const u8* task);                                                // 0x801EA350
 u8* fn_801EA59C(u8* task);                                                      // 0x801EA59C
 void  fn_801EA62C(u8* task, u8** pts, s32 a, s32 b, s32 c, f32 t0, f32 t1);       // 0x801EA62C
-s32   InterpolateVector3Task_Update_LERP(u8* task, void* arg);                    // 0x801EA134
-s32   InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg);                // 0x801EA7F8
-u8*   fn_801E6570(s32 a3, s32 a4, s32 a5);                                        // 0x801E6570
-s32   fn_801E65A0(void);                                                          // 0x801E65A0
+
 void  fn_801FF2A8(u8* audio, s32 handle);                                         // 0x801FF2A8
 void  fn_801FF910(f32 v);                                                         // 0x801FF910
 void  fn_801FFC58(f32 v);                                                         // 0x801FFC58
@@ -52,18 +46,17 @@ void  fn_80201190(void* p, s32 a, s32 idx);                                     
 void  fn_802044B8(u8* p, f32 v);                                                  // 0x802044B8
 void  fn_80209810(void);                                                          // 0x80209810
 
-extern u8   gIdPool[];                 // 0x8048A8F0
 extern u8   lbl_80413400[];            // 0x80413400
 extern s32  lbl_8051E5F0[];            // 0x8051E5F0 (s32 table)
 extern u8   lbl_8051E6A8[];            // 0x8051E6A8 (sound voices, 0x228 each)
 extern u8   lbl_80524E28[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
-extern u32  lbl_805F969C;              // 0x805F969C (invalid-handle sentinel)
+
 extern f32  lbl_805F98D4;              // 0x805F98D4
 extern u8   lbl_805FB1B8;              // 0x805FB1B8 (CompoundTask hash cached)
 extern s32  lbl_805FB6B8;              // 0x805FB6B8
 extern u8   lbl_805FB7E8[];            // 0x805FB7E8
 extern u8*  lbl_805FB8D8;              // 0x805FB8D8 (effect pool: 0x80-byte entries)
-extern s32  lbl_805FB8EC;              // 0x805FB8EC
+
 extern s32  lbl_805FBA88;              // 0x805FBA88
 extern s32  lbl_805FBAE0;              // 0x805FBAE0 (audio busy flag)
 extern s32  lbl_805FBAE4;              // 0x805FBAE4
@@ -341,227 +334,6 @@ s32 fn_801C1E04(u8* a, u8* e, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
         dist[0] = tmax;
     }
     return hit;
-}
-
-// Looks up the keyframe/waypoint record for the 4-byte key at p (two bytes + a halfword).
-static u8* LookupKey(const u8* p) {
-    u8 key[4];
-    key[0] = p[0];
-    key[1] = p[1];
-    *(u16*)(key + 2) = *(const u16*)(p + 2);
-    return fn_801C6BCC(key);
-}
-
-// Sets up the vector (and, if +0x2C is not -1, rotation) interpolation tasks of a waypoint-path
-// follower: looks up the 4 spline points (keys at +4, +8, +0xC, ... of obj, the first/last point
-// repeated at the ends), starts a position task with fn_801E9EE4 and a quaternion task with
-// fn_801EA62C, giving both the elapsed time t, and stores the task handles at +0x24 and +0x34.
-// Returns 0 if either start point is missing or both keys are equal, else 1.
-// 0x801EAFA4
-s32 fn_801EAFA4(u8* obj, f32 t) {
-    u8 A[0x80];
-    u8 B[0x80];
-    u8* pts[4];
-    u8* qpts[4];
-    Quat q[4];
-    u8 res[4];
-
-    memset(A, 0, 0x64);
-    *(s32*)(A + 0x64) = 0;
-    *(s32*)(A + 0x68) = 0;
-    *(void**)(A + 0x6C) = (void*)InterpolateVector3Task_Update_LERP;
-    *(f32*)(A + 0x70) = 0.0f;
-    *(u16*)(A + 0x78) = 0xFFFF;
-    *(u16*)(A + 0x7A) = 0xFFFF;
-    *(u16*)(A + 0x7C) = 0xFFFF;
-    *(s32*)(A + 0x74) = 0;
-    A[0x7E] = 0;
-    A[0x7F] = 0;
-    *(s32*)(A + 0x3C) = 0;
-
-    u32 flag = (*(u32*)(obj + 0x38) >> 1) & 1;
-    u8* cur = LookupKey(obj + 4);
-    u8* next = LookupKey(obj + 8);
-    if (cur == NULL || next == NULL) {
-        return 0;
-    }
-    if (*(u16*)(obj + 0x46) == *(u16*)(obj + 6) && obj[0x45] == obj[5]) {
-        return 0;
-    }
-
-    u8* keyp = obj + 4;
-    for (u32 i = 0; i < 4; i++) {
-        pts[i] = cur + 0x18;
-        if (*(s32*)(obj + 0x2C) != -1) {
-            Vec3 e;
-            e.x = *(f32*)(cur + 0x24) * kTwoOverPi;
-            e.y = *(f32*)(cur + 0x28) * kTwoOverPi;
-            e.z = *(f32*)(cur + 0x2C) * kTwoOverPi;
-            EulerToQuat(&q[i], &e);
-            qpts[i] = (u8*)&q[i];
-        }
-        if (next != NULL) {
-            cur = next;
-            next = LookupKey(keyp + 4);
-            keyp += 4;
-        }
-    }
-    fn_801E9EE4(A, pts, *(s32*)(obj + 0x18), lbl_805FB8EC, (s32)flag, 1, *(s32*)(obj + 0x20),
-                *(f32*)(obj + 0x14), 0.0f);
-    *(f32*)(A + 0x70) = t;
-    fn_801E86FC(res, *(u8**)(obj + 0x3C), obj, A);
-    *(u16*)(obj + 0x24) = *(u16*)res;
-    if (*(s32*)(obj + 0x2C) != -1) {
-        memset(B, 0, 0x64);
-        *(s32*)(B + 0x64) = 0;
-        *(s32*)(B + 0x68) = 0;
-        *(void**)(B + 0x6C) = (void*)InterpolateQuaternionTask_Update_SLERP;
-        *(f32*)(B + 0x70) = 0.0f;
-        *(u16*)(B + 0x78) = 0xFFFF;
-        *(u16*)(B + 0x7A) = 0xFFFF;
-        *(u16*)(B + 0x7C) = 0xFFFF;
-        *(s32*)(B + 0x74) = 0;
-        B[0x7E] = 0;
-        B[0x7F] = 0;
-        // First float of the position task (duration set by fn_801E9EE4) decides the speed scale.
-        f32 dur = *(f32*)A;
-        f32 scale;
-        if (dur > -0.0001f && dur < 0.0001f) {
-            scale = 0.0f;
-        } else {
-            scale = 1.0f / dur;
-        }
-        fn_801EA62C(B, qpts, *(s32*)(obj + 0x28), *(s32*)(obj + 0x2C), *(s32*)(obj + 0x30), scale, 0.0f);
-        *(f32*)(B + 0x70) = t;
-        fn_801E86FC(res, *(u8**)(obj + 0x3C), *(u8**)(obj + 0x40), B);
-        *(u16*)(obj + 0x34) = *(u16*)res;
-    }
-    return 1;
-}
-
-// Finds a table entry (in obj+0x7B4: entries of 0x18 bytes) whose key is `key` and whose hash
-// (+0xC) equals the hash of `name`, allocates a handle from the gIdPool slots (0x88 bytes each),
-// fills it from the entry (state 1, or state 2 with the two callbacks fn_801E6570/fn_801E65A0 when
-// the entry has a +0x10 value) and returns the handle (lbl_805F969C if no slot was free).
-// As in the original, an entry that is not found is dereferenced (never happens in practice).
-// 0x801E65B8
-u32 fn_801E65B8(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 val) {
-    u8* tbl = *(u8**)(obj + 0x7B4);
-    char buf[0x38];
-    memset(buf, 0, sizeof(buf));
-    u32 i = 0;
-    while (*name != 0 && i < 0x38) {
-        buf[i] = *name;
-        i++;
-        name++;
-    }
-    buf[0x37] = 0;
-    u32 hash = fn_80143A5C(buf);
-
-    u8* ent = NULL;
-    s32 idx = 0;
-    u32 count = *(u32*)(tbl + 4);
-    for (u32 k = 0; k < count; k++) {
-        u8* e = *(u8**)tbl + k * 0x18;
-        if ((u32)key == *(u32*)e && hash == *(u32*)(e + 0xC)) {
-            u32 n2 = *(u32*)(tbl + 0x10);
-            idx = (s32)(n2 + 1);
-            for (u32 j = 0; j < n2; j++) {
-                if (hash == *(u32*)(*(u8**)(tbl + 0xC) + j * 0x40)) {
-                    idx = (s32)j;
-                    break;
-                }
-            }
-            ent = *(u8**)tbl + k * 0x18;
-            break;
-        }
-    }
-
-    // Inlined pool allocation from the ring in gIdPool (head +0x10, tail +0x14, capacity +0x18,
-    // slots +0x1C, generation counter +0x28).
-    u8* slot;
-    s32 cap = *(s32*)(gIdPool + 0x18);
-    if (*(s32*)(gIdPool + 0x10) == (*(s32*)(gIdPool + 0x14) + 1) % cap) {
-        slot = NULL;
-    } else {
-        s32 head = *(s32*)(gIdPool + 0x10) - 1;
-        if (head < 0) {
-            head = cap - 1;
-        }
-        *(s32*)(gIdPool + 0x10) = head;
-        if (*(s32*)(gIdPool + 0x14) < 0) {
-            *(s32*)(gIdPool + 0x14) = head;
-            *(s32*)(gIdPool + 0x8) = 0;
-        }
-        s32 h2 = *(s32*)(gIdPool + 0x10);
-        s32 h3 = h2;
-        s32 inRange;
-        if (h2 < 0 || h2 >= *(s32*)(gIdPool + 0x18)) {
-            inRange = 0;
-        } else {
-            s32 tail = *(s32*)(gIdPool + 0x14);
-            if (tail < h2) {
-                if (!(h2 > tail)) {
-                    h3 = h2 + *(s32*)(gIdPool + 0x18);
-                }
-                tail += *(s32*)(gIdPool + 0x18);
-            }
-            inRange = 0;
-            if (!(h2 > h3) && !(h3 > tail)) {
-                inRange = 1;
-            }
-        }
-        if (inRange) {
-            slot = *(u8**)(gIdPool + 0x1C) + h2 * 0x88;
-        } else {
-            slot = NULL;
-        }
-    }
-    u32 handle = lbl_805F969C;
-    if (slot != NULL) {
-        *(s32*)(slot + 0x4) = 1;
-        *(s32*)(slot + 0x70) = 0;
-        *(s32*)(slot + 0x8) = 0;
-        *(u32*)(slot + 0x74) = *(u32*)(gIdPool + 0x28);
-        *(u32*)(gIdPool + 0x28) = *(u32*)(gIdPool + 0x28) + 1;
-        *(s32*)(slot + 0x84) = 0;
-        if (*(u32*)(gIdPool + 0x28) >= 0x1FFFFFFu) {
-            *(u32*)(gIdPool + 0x28) = 0;
-        }
-        handle = (*(u32*)(slot + 0x74) << 7) | (u32)((s32)(slot - *(u8**)(gIdPool + 0x1C)) / 0x88);
-    }
-
-    // Handle -> record in the owner's table (obj+4), checking the generation.
-    u8* rec;
-    if (handle == 0xFFFFFFFFu) {
-        rec = NULL;
-    } else {
-        rec = *(u8**)(obj + 0x4) + (handle & 0x7F) * 0x88;
-        if ((handle >> 7) != *(u32*)(rec + 0x74)) {
-            rec = NULL;
-        }
-    }
-    *(s32*)(rec + 0x54) = *(s32*)(*(u8**)(obj + 0x7A8) + idx * 4);
-    *(s32*)(rec + 0x58) = key;
-    *(s32*)(rec + 0x5C) = user;
-    *(s32*)(rec + 0x60) = *(s32*)(ent + 0x8);
-    if (*(s32*)(ent + 0x10) == 0) {
-        *(s32*)(rec + 0x0) = 1;
-        *(s32*)(rec + 0xC) = val;
-        return handle;
-    }
-    *(s32*)(rec + 0x0) = 2;
-    *(s32*)(rec + 0x44) = *(s32*)(ent + 0x10);
-    *(s32*)(rec + 0xC) = val;
-    *(s32*)(rec + 0x10) = *(s32*)(ent + 0x10);
-    *(s32*)(rec + 0x14) = 0;
-    *(s32*)(rec + 0x18) = user;
-    *(s32*)(rec + 0x1C) = *(s32*)(ent + 0x8);
-    *(s32*)(rec + 0x20) = 0;
-    *(void**)(rec + 0x2C) = (void*)fn_801E6570;
-    *(void**)(rec + 0x30) = (void*)fn_801E65A0;
-    *(s32*)(rec + 0x48) = *(s32*)(ent + 0x14);
-    return handle;
 }
 
 // Spawns the "CompoundTask" effect on obj: builds a position task (obj+4 position -> from, or the

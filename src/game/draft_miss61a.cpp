@@ -2,26 +2,20 @@
 #include "game/fp_convert.h"
 #include "game/part.h"  // GameDb, gGameDb, TextIdFromHash
 
-struct StringTable;
-
 // Save block pointer: the global holds a pointer to the save block (read as *(u8**)lbl_805FBBE0).
 extern "C++" u8 lbl_805FBBE0[];
 extern "C++" u8 lbl_8036D314[];           // 0x8036D314, address stored into object vtable slot
-extern "C++" const char lbl_805F8200[];   // 0x805F8200, empty fallback string
-extern "C++" const char lbl_80354800[];   // 0x80354800, text for TextId -1
+
 extern "C++" const char lbl_805F8F94[];   // 0x805F8F94, "%d/%d" format
 extern "C++" const char lbl_80376980[];   // 0x80376980, file version error format
-extern "C++" StringTable* gStringTable;   // 0x805FB910
-extern "C++" StringTable* gStringTable2;  // 0x805FB90C
 
 extern "C" {
 s32  fn_80222994(u8* s);     // 0x80222994
-s32  fn_80226C24(u8* s);     // 0x80226C24
+
 s32  fn_80226C2C(u8* s);     // 0x80226C2C
 u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);  // 0x80222704
 void fn_80116BE8(u8* p);     // 0x80116BE8
-void fn_80116E54(u8* p, s32 a, s32 b);  // 0x80116E54
-void fn_80116EF0(u8* p, s32 a);         // 0x80116EF0
+
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 void fn_8015B19C(u8* tex, s32 skip);      // 0x8015B19C
 void fn_8016964C(u8* mgr, u8* tex);     // 0x8016964C
@@ -32,25 +26,6 @@ s32  SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EFC
 
 typedef u8* (*VGetObjFn)(u8* self);
 typedef void (*VSetupFn)(u8* self, u8* a, u8* b, u8* c);
-
-// Text lookup for a TextIdFromHash result (shared by fn_8011EEF4 and fn_8011F32C).
-// -1 gives lbl_80354800; an id with bit 31 set indexes gStringTable2 (bit cleared), else gStringTable.
-static const char* TextLookupById(s32 id) {
-    if (id == -1) return lbl_80354800;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        u8* st = (u8*)gStringTable2;
-        const char** strings = *(const char***)st;
-        if (strings != NULL) {
-            u32 idx = (u32)id & 0x7FFFFFFF;
-            if (idx < *(u32*)(st + 0xC)) return strings[idx];
-        }
-        return lbl_805F8200;
-    }
-    u8* st = (u8*)gStringTable;
-    const char** strings = *(const char***)st;
-    if (strings != NULL && (u32)id < *(u32*)(st + 0xC)) return strings[id];
-    return lbl_805F8200;
-}
 
 // List record lookup shared by QuestLogBook_IsComplete, QuestLogBook_HasCounter and QuestLogBook_GetCounter. NULL when index >= count (+0x2C).
 static u8* GetListRecord(u8* arg0, s32 arg1) {
@@ -143,33 +118,6 @@ void fn_801B4EA4(u8* arg0, u8* arg1) {
     }
 }
 
-// 0x8011D894
-s32 fn_8011D894(u8* arg0) {
-    u8* db = gGameDb->data;
-    u8* save = *(u8**)lbl_805FBBE0;
-    u8* table = *(u8**)(db + 0x63C8);
-    u8* ent = table + *(s32*)(save + 0x128) * 0x10;
-    u8* extra = *(u8**)(db + 0x99D0);
-    f32 scale = *(f32*)(extra + 0x194);
-    f32 v = (f32)*(s16*)(ent + 0xC) * scale;
-    return (s32)FloatToU32(v);
-}
-
-// 0x8011D930
-s32 fn_8011D930(u8* arg0) {
-    u8* db = gGameDb->data;
-    u8* save = *(u8**)lbl_805FBBE0;
-    u8* table = *(u8**)(db + 0x63C8);
-    u8* ent = table + *(s32*)(save + 0x128) * 0x10;
-    return (s32)*(s16*)(ent + 0xC);
-}
-
-// 0x8011E9B8
-void fn_8011E9B8(u8* arg0) {
-    fn_80116E54(arg0 + 0x24, 0xA, 0xC);
-    fn_80116EF0(arg0 + 0x24, *(s32*)(arg0 + 0x20) * 0xA);
-}
-
 // 0x8011EA20
 u8* QuestLogBook_Init(u8* arg0) {
     fn_80116BE8(arg0);
@@ -184,17 +132,6 @@ u8* QuestLogBook_Init(u8* arg0) {
 s32 fn_8011EDAC(u8* arg0) {
     s32 id = fn_80222994(*(u8**)lbl_805FBBE0);
     return id != -1;
-}
-
-// 0x8011EEF4
-const char* fn_8011EEF4(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C24(*(u8**)lbl_805FBBE0)));
-}
-
-// 0x8011EFB8
-s32 fn_8011EFB8(u8* arg0) {
-    fn_80222994(*(u8**)lbl_805FBBE0);
-    return 0;
 }
 
 // 0x8011EFFC
@@ -225,11 +162,6 @@ char* QuestLogBook_GetCounter(u8* arg0, s32 arg1) {
 // 0x8011F2FC
 s32 fn_8011F2FC(u8* arg0) {
     return fn_80226C2C(*(u8**)lbl_805FBBE0) != 0;
-}
-
-// 0x8011F32C
-const char* fn_8011F32C(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C2C(*(u8**)lbl_805FBBE0)));
 }
 
 }  // extern "C"

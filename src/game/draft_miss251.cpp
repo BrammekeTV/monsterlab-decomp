@@ -9,7 +9,7 @@ void*    ScreenSetFindElement(void* set, u32 hash);       // 0x8018D2B0
 void*    ScreenSetsCurrent(void* sets);                   // 0x8018D1E4
 u32      StringHash(const char* s);                       // 0x801EB704
 Locator* WorldFindLocator(void* world, u32 hash);         // 0x8012AA50
-s32      WorldGetEntityZone(void* world, void* entity);
+
 u8*      fn_80138864(u8* p, s32 idx);
 void*    UIAnim_FindByName(void* set, u32 hash);                // 0x80198F1C
 s32      UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);
@@ -20,7 +20,7 @@ s32      fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d); // 0x801B5510
 void     fn_8002BE88(u8* obj, f32* v, u8* el);            // 0x8002BE88
 s32      fn_801D3A60(s32 zone);
 u32      fn_801EC880(u8* p, u32 hash);
-BOOL     fn_801F5220(void);
+
 extern s32 gScreenHeight;
 extern s32 gScreenWidth;
 extern u8  gWorldState[];
@@ -147,47 +147,6 @@ void fn_8002A8D8(u8* arg0) {
     *(f32*)(el + 0x6C) = y;
     *(f32*)(el + 0x70) = z;
     UIElement_AttachAnimPlayer(el, anim, 10);
-}
-
-// 0x80130A38
-// Picks the current target at +0xC of the object at +0x0: the one at +0x8 in a flag mode, else the first of
-// the two candidates (+0x10/+0x14) in the zone at +0x1A8, falling back to +0x8.
-void WorldPickFocusEntity(u8* arg0) {
-    if (fn_801F5220() == 0) {
-        u8* o = *(u8**)arg0;
-        *(u8**)(o + 0xC) = NULL;
-        if (*(u8*)(arg0 + 0xF4) != 0) {
-            o = *(u8**)arg0;
-            *(u8**)(o + 0xC) = *(u8**)(o + 0x8);
-            return;
-        }
-        s32 zone = *(s32*)(arg0 + 0x1A8);
-        if (zone > 0) {
-            u8* o2 = *(u8**)arg0;
-            u8* cur = *(u8**)(o2 + 0x8);
-            u8* inner;
-            if (cur != NULL && (inner = *(u8**)(cur + 0x4)) != NULL && *(u16*)(inner + 0x30) == zone) {
-                *(u8**)(o2 + 0xC) = cur;
-            } else {
-                s32 i = 0;
-                s32 off = 0;
-                do {
-                    u8* c = *(u8**)(*(u8**)arg0 + off + 0x10);
-                    if (c != NULL && WorldGetEntityZone(arg0, c) == *(s32*)(arg0 + 0x1A8)) {
-                        u8* oo = *(u8**)arg0;
-                        *(u8**)(oo + 0xC) = *(u8**)(oo + i * 4 + 0x10);
-                        break;
-                    }
-                    i++;
-                    off += 4;
-                } while (i < 2);
-            }
-            u8* o3 = *(u8**)arg0;
-            if (*(u8**)(o3 + 0xC) == NULL) {
-                *(u8**)(o3 + 0xC) = *(u8**)(o3 + 0x8);
-            }
-        }
-    }
 }
 
 // 0x800B8708
