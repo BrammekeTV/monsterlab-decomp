@@ -192,7 +192,7 @@ extern "C" s32 fn_80146A58(u8* a3) {
 
 // 0x801A4018
 // Returns the float at +0x14C plus the float at +0x140 times (the float at +0x150 minus the float at +0x14C).
-extern "C" f32 fn_801A4018(u8* a3) {
+extern "C" f32 UISlider_GetValueImpl(u8* a3) {
     f32 lo = *(f32*)(a3 + 0x14C);
     f32 hi = *(f32*)(a3 + 0x150);
     return lo + *(f32*)(a3 + 0x140) * (hi - lo);

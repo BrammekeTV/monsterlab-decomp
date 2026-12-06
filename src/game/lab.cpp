@@ -1022,9 +1022,9 @@ void  CatchMinigame_UpdateBase(void* g, f32 dt);                                
 
 void* UIAnim_FindByName(void* set, u32 hash);                                                // 0x80198F1C
 
-void  fn_801A8654(u8* obj, s32 a1);                                                    // 0x801A8654
+void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                                                    // 0x801A8654
 
-s32   fn_801AB80C(u8* obj, f32 rate);                                                  // 0x801AB80C
+s32   UIAnimPlayer_SetRate(u8* obj, f32 rate);                                                  // 0x801AB80C
 
 void  fn_801F916C(f32* out, u8* p, s32 a);                                             // 0x801F916C
 
@@ -2593,7 +2593,7 @@ void DiggingChallenge_Update(u8* arg0, f32 dt) {
             for (s32 i = 0; i < 3; i++) {
                 u8* el = *(u8**)(arg0 + 0xAC + i * 4);
                 (*(VFnInt*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x1A);
-                fn_801A8654(*(u8**)(arg0 + 0xAC + i * 4), 1);
+                UIParticleEffect_SetVisible(*(u8**)(arg0 + 0xAC + i * 4), 1);
             }
             EventSend(gEventMgr, *(void**)(arg0 + 0xB8), NULL, 0xC608C842u, 0, 0, 1, 0);
         }
@@ -2646,7 +2646,7 @@ void DiggingChallenge_Update(u8* arg0, f32 dt) {
     }
     if (*(s32*)(arg0 + 0xC0) <= 0) {
         void* el = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), 0xBC4F008Fu);
-        if (el != NULL) fn_801AB80C((u8*)el, lbl_805FC954);
+        if (el != NULL) UIAnimPlayer_SetRate((u8*)el, lbl_805FC954);
         if (*(s32*)(*(u8**)(arg0 + 0x90) + 0x10) == 0) {
             *(u8*)(arg0 + 0xBC) = 0;
             *(u8*)(arg0 + 0xBD) = 1;

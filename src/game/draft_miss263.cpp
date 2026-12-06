@@ -1,4 +1,4 @@
-// UIActivationGrid update (UIActivationGrid_Update) and the screen-position-to-world ray helper (fn_801A9174).
+// UIActivationGrid update (UIActivationGrid_Update) and the screen-position-to-world ray helper (UIParticleEffect_Unproject).
 #include <math.h>
 #include "types.h"
 #include "engine/math.h"
@@ -253,7 +253,7 @@ s32 UIActivationGrid_Update(u8* grid, f32 dt) {
 // With widget flag 0x20000 the screen point is mapped through the camera's four frustum corner
 // rows (offset by the parent chain, flag 0x40000 uses the parent's matrix); otherwise the
 // position comes from the screen-set basis vectors. Returns 0.
-s32 fn_801A9174(u8* e, f32* pos, f32* out) {
+s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out) {
     u8* gs = (u8*)gScreenSets;
     f32 rotYaw = *(f32*)(e + 0x90);     // f31
     f32 rotPitch = *(f32*)(e + 0x94);   // f30

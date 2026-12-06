@@ -40,11 +40,11 @@ s32   fn_801AA730(u8* dst, u8* src);                                  // 0x801AA
 void  fn_801AA760(u8* dst, u8* src);                                  // 0x801AA760
 void  fn_801AA7D8(void* track, s32 loop, s32 rev, f32 pos);           // 0x801AA7D8
 s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev);   // 0x801AAF14
-s32 fn_801AB4C4(u8* dst, u8* src);                              // 0x801AB4C4
+s32 UIAnimPlayer_CopyFrom(u8* dst, u8* src);                              // 0x801AB4C4
 s32   fn_801AB748(u8* p, f32 v);                                      // 0x801AB748
 f32   fn_801AB7F0(u8* a);                                             // 0x801AB7F0
 f32   fn_801AB818(u8* a);                                             // 0x801AB818
-void  fn_801ABC50(void* h);                                           // 0x801ABC50
+void  UIAnimPlayer_Free(void* h);                                           // 0x801ABC50
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 u8*   fn_801D6D78(void);                                              // 0x801D6D78 (camera record: 3x3 matrix at +0, translation at +0x24)
 s32   fn_801E4FE0(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
@@ -438,7 +438,7 @@ void* UIAnimPlayer_Alloc(void* anim) {
             u8* track = (u8*)fn_801EB94C(lbl_805FB690);
             if (track == NULL) {
                 fn_8018D370(lbl_803838D0);
-                fn_801ABC50(dst);
+                UIAnimPlayer_Free(dst);
                 return NULL;
             }
             *(u8**)(dst + 4 + i * 4) = track;
@@ -450,14 +450,14 @@ void* UIAnimPlayer_Alloc(void* anim) {
         u8* listener = (u8*)fn_801EB94C(lbl_805FB694);
         if (listener == NULL) {
             fn_8018D370(lbl_803838D0);
-            fn_801ABC50(dst);
+            UIAnimPlayer_Free(dst);
             return NULL;
         }
         *(u8**)(dst + 0x18) = listener;
     } else {
         *(u8**)(dst + 0x18) = NULL;
     }
-    fn_801AB4C4(dst, src);
+    UIAnimPlayer_CopyFrom(dst, src);
     if (fn_801AB818(src) >= 0.0f) {
         fn_801AB748(dst, 0.0f);
     } else {

@@ -45,7 +45,7 @@ s32  DropCatch_PickLaneMask(u8* c);                                             
 void TomatoSlapMob_FindElements(u8* arg0, s32 arg1, s32 arg2);                      // 0x8003CE20
 void* UIAnim_FindByName(void* set, u32 hash);                              // 0x80198F1C
 ScriptValue fn_801A1208(u8* el);                                        // 0x801A1208 (ScriptValue: image element -> texture)
-void fn_801A8654(u8* obj, s32 a1);                                   // 0x801A8654
+void UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 u8*  fn_801B3308(void);                                              // 0x801B3308
 void fn_801B3310(u8* p, u8* q);                                      // 0x801B3310
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
@@ -508,7 +508,7 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
         f32 gy = *(f32*)(arg0 + 0x5C8);
         f32 gx = *(f32*)(m2 + 0x68);
         f32 gz = *(f32*)(fx + 0x70);
-        fn_801A8654(fx, 1);
+        UIParticleEffect_SetVisible(fx, 1);
         fx = *(u8**)(arg0 + 0x608);
         *(f32*)(fx + 0x68) = gx;
         *(f32*)(fx + 0x6C) = gy;

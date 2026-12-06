@@ -85,7 +85,7 @@ s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
 // 0x801AA898
 // Finds the first key frame in the track's list whose value equals farg0. Returns NULL
 // after logging when the list is empty; returns NULL when a key is past farg0 first.
-u8* fn_801AA898(u8* arg0, s32 a4, f32 farg0) {
+u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0) {
     u8* list = *(u8**)(arg0 + 0x4);
     if (list == NULL) {
         fn_8018D2B8(lbl_80383820, a4);

@@ -42,7 +42,7 @@ u32    fn_8018C8CC(u8* anim);                                     // 0x8018C8CC
 void   fn_8018D68C(f32* out, void* sets);                         // 0x8018D68C
 u8*     fn_8019552C(u8* list, s32 index);                          // 0x8019552C (leaf; returns an element pointer)
 void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
-s32 fn_801A9EC8(u8* obj, f32 x, f32 y, f32 z);                        // 0x801A9EC8
+s32 UIGridItem_SetTargetPos(u8* obj, f32 x, f32 y, f32 z);                        // 0x801A9EC8
 s32 UIElement_IsPickable(u8* self);                                      // 0x8019CCAC
 u8*    fn_801B35C8(u8* p, s32 a);                                 // 0x801B35C8
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
@@ -426,8 +426,8 @@ void fn_801F31A8(void) {
 // Lays out the grid cells: divides the +0x180/+0x184 cell steps by the scale (+0x74/+0x78) of the
 // grid and each parent in its +0x128 chain, then for every row/column cell (rows +0x13C, cols +0x140;
 // cells list +0x1BC, per-row x offsets +0x1B8) calls the cell's vtable +0x2C(0x18) and positions it with
-// fn_801A9EC8; if a is set it also stores the position at +0x68/+0x6C and the depth +0x70 on the cell.
-s32 fn_801A6B9C(u8* grid, s32 a) {
+// UIGridItem_SetTargetPos; if a is set it also stores the position at +0x68/+0x6C and the depth +0x70 on the cell.
+s32 UIGrid_LayoutCellTargets(u8* grid, s32 a) {
     f32 depth = *(f32*)(grid + 0x70);
     f32 stepX = *(f32*)(grid + 0x180);
     f32 stepY = *(f32*)(grid + 0x184);
@@ -446,7 +446,7 @@ s32 fn_801A6B9C(u8* grid, s32 a) {
             f32* rowX = (f32*)fn_8019552C(*(u8**)(grid + 0x1b8), i);
             f32 x = *rowX + stepX * (f32)(*(s32*)(grid + 0x160) - 1);
             f32 y = 0.0f + stepY * (f32)(*(s32*)(grid + 0x15c) - 1);
-            fn_801A9EC8(cell, x, y, depth);
+            UIGridItem_SetTargetPos(cell, x, y, depth);
             if (a != 0) {
                 *(f32*)(cell + 0x68) = x;
                 *(f32*)(cell + 0x6c) = y;

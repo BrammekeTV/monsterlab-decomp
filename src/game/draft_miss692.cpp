@@ -33,8 +33,8 @@ void  fn_800C5F44(u8* p);                                      // 0x800C5F44
 u8*   fn_800E4BFC(u8* p);                                      // 0x800E4BFC
 void  fn_800E4CB0(u8* p);                                      // 0x800E4CB0
 u8*   fn_800E4D7C(u8* p);                                      // 0x800E4D7C (asm passes a pointer; decl in small_800Ec.cpp says u32)
-s32   fn_801A403C(u8* a3, f32 f1);                             // 0x801A403C
-s32   fn_801A4050(u8* a3, f32 f1);                             // 0x801A4050
+s32   UISlider_SetMinValueImpl(u8* a3, f32 f1);                             // 0x801A403C
+s32   UISlider_SetMaxValueImpl(u8* a3, f32 f1);                             // 0x801A4050
 
 void  fn_800B5CB0(u8* p);                                      // 0x800B5CB0
 
@@ -357,7 +357,7 @@ void fn_8009A65C(u8* p) {
     hud = fn_80070F4C();
     if (hud != NULL) {
         w = (u8*)UIWidgetFindChild(hud, kHashAstralRiftMeter);
-        fn_801A4050(w, lbl_803462E8[RaySceneTest((void*)(intptr_t)fn_801A403C(w, lbl_805FDC50))]);
+        UISlider_SetMaxValueImpl(w, lbl_803462E8[RaySceneTest((void*)(intptr_t)UISlider_SetMinValueImpl(w, lbl_805FDC50))]);
     }
     o = (u8*)fn_8009A47C(p);
     *(u8*)(o + 0x54) = 0;

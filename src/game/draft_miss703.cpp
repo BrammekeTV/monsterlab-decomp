@@ -250,12 +250,12 @@ s32 UIText_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
 }
 
 // 0x801AA028
-// Hit test of a grid cell (slot 0x44, called by the grid's own hit test fn_801A820C with the pointer
+// Hit test of a grid cell (slot 0x44, called by the grid's own hit test UIGrid_HitTest with the pointer
 // position). When the grid it sits in (+0x128) has flag 0x02000000, the point is taken into the
 // cell's own space (matrix +0xC0) and hits inside the unit square: 0 <= X < 1 and 0 <= Y <= 1.
 // Otherwise any visible child (flag 2, +0x8C > 0) that is hit through its slot 0x38 counts.
 // The callers pass single floats.
-s32 fn_801AA028(u8* arg0, f32 farg0, f32 farg1) {
+s32 UIGridItem_HitTest(u8* arg0, f32 farg0, f32 farg1) {
     u8* t = *(u8**)(arg0 + 0x128);
     u8* cur = *(u8**)(arg0 + 0x120);
     if (t != NULL && (*(s32*)(t + 0x64) & 0x02000000)) {

@@ -29,7 +29,7 @@ u8*  fn_8019552C(u8* a3, s32 a4);                              // 0x8019552C (le
 s32 fn_8019555C(u8* a3);                                      // 0x8019555C (leaf)
 void* UIAnim_FindByName(void* set, u32 hash);                       // 0x80198F1C
 f32 fn_801AB7F0(void* h);                                     // 0x801AB7F0
-f32 fn_801AB804(void* h);                                     // 0x801AB804
+f32 UIAnimPlayer_GetTime(void* h);                                     // 0x801AB804
 void* fn_801D40E0(s32 n);                                     // 0x801D40E0
 const char* FormatHashString(u32 hash);                            // 0x801EB708
 
@@ -182,7 +182,7 @@ void UIElement_PlayUIAnimFromSamePositionImpl(u8* arg0, u32 arg1, s32 arg2) {
 
     if (p != NULL) {
         f32 d = fn_801AB7F0(p);
-        var = fn_801AB804(p) / d;
+        var = UIAnimPlayer_GetTime(p) / d;
     }
     desc = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), arg1);
     if (desc == NULL) {
@@ -199,7 +199,7 @@ void UIElement_PlayUIAnimFromReversePositionImpl(u8* arg0, u32 arg1, s32 arg2) {
 
     if (p != NULL) {
         f32 d = fn_801AB7F0(p);
-        var = lbl_805FF944 - (fn_801AB804(p) / d);
+        var = lbl_805FF944 - (UIAnimPlayer_GetTime(p) / d);
     }
     desc = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), arg1);
     if (desc == NULL) {

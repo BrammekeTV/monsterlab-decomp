@@ -14,7 +14,7 @@ u8*      fn_80138864(u8* p, s32 idx);
 void*    UIAnim_FindByName(void* set, u32 hash);                // 0x80198F1C
 s32      UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);
 s32      fn_8019BC80(u8* arg0, u32 arg1);
-void     fn_801A8654(u8* obj, s32 a1);                    // 0x801A8654
+void     UIParticleEffect_SetVisible(u8* obj, s32 a1);                    // 0x801A8654
 u32      fn_801B5420(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
 s32      fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d); // 0x801B5510
 void     BugCatchHand_SetMarker(u8* obj, f32* v, u8* el);            // 0x8002BE88
@@ -57,7 +57,7 @@ void BugCatchTarget_ShowSplat(u8* arg0) {
     *(f32*)(el + 0x68) = x;
     *(f32*)(el + 0x6C) = y;
     *(f32*)(el + 0x70) = 20.0f;
-    fn_801A8654(*(u8**)(arg0 + 0x118), 1);
+    UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x118), 1);
 }
 
 // 0x8002BDD4
@@ -73,7 +73,7 @@ void BugCatchHand_ShowSmashDust(u8* arg0) {
     *(f32*)(el + 0x68) = x;
     *(f32*)(el + 0x6C) = y;
     *(f32*)(el + 0x70) = 0.05f;
-    fn_801A8654(el, 1);
+    UIParticleEffect_SetVisible(el, 1);
 }
 
 // 0x80132F04

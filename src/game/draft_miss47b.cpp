@@ -19,24 +19,24 @@ int     SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
 void    UISetText(void* el, const char* text, s32 a);           // 0x8019EFC8
 void    UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 void    UIWidgetPlayAnim(void* w, u32 anim);                    // 0x80199B38
-void    fn_801A408C(u8* el, s32 arg);                           // 0x801A408C
-f32     fn_801A4070(u8* el);                                    // 0x801A4070
-u32     fn_801A65A0(void* obj);                                 // 0x801A65A0
-u32     fn_801A665C(void* obj);                                 // 0x801A665C
-BOOL    fn_801A6518(void* obj);                                 // 0x801A6518
-BOOL    fn_801A655C(void* obj);                                 // 0x801A655C
-s32     fn_801A6714(u8* el);                                    // 0x801A6714
-void    fn_801A67C8(u8* el, u32 a1);                            // 0x801A67C8
-s32     fn_801A75E8(u8* el, BOOL a1, s32 count);                // 0x801A75E8
-s32     fn_801A7490(u8* el, BOOL a1, s32 count);                // 0x801A7490
-s32     fn_801A7780(u8* el, u32 a1, BOOL a2, s32 count);        // 0x801A7780
-s32     fn_801A7838(u8* el, BOOL a1, s32 count);                // 0x801A7838
-s32     fn_801A79AC(u8* el, BOOL a2, s32 count, u32 a1);        // 0x801A79AC
-s32     fn_801A7B14(u8* el, s32 a1, s32 a2, u32 a3);            // 0x801A7B14
-void    fn_801A7B8C(u8* el, u32 a1);                            // 0x801A7B8C
-void    fn_801A7C38(u8* el, s32 a1, u32 a2);                    // 0x801A7C38
-s32     fn_801A7DC0(u8* el, u32 a1);                            // 0x801A7DC0
-ScriptValue fn_801A7CC4(u8* el, s32 a1);                        // 0x801A7CC4
+void    UISlider_StepValue(u8* el, s32 arg);                           // 0x801A408C
+f32     UISlider_GetIncValueImpl(u8* el);                                    // 0x801A4070
+u32     UIGrid_CountValidCols(void* obj);                                 // 0x801A65A0
+u32     UIGrid_CountValidRows(void* obj);                                 // 0x801A665C
+BOOL    UIGrid_IsHScrollingImpl(void* obj);                                 // 0x801A6518
+BOOL    UIGrid_IsVScrollingImpl(void* obj);                                 // 0x801A655C
+s32     UIGrid_CountValidItems(u8* el);                                    // 0x801A6714
+void    UIGrid_SetAlphaHitTest(u8* el, u32 a1);                            // 0x801A67C8
+s32     UIGrid_SetImageListImpl(u8* el, BOOL a1, s32 count);                // 0x801A75E8
+s32     UIGrid_SetTextListImpl(u8* el, BOOL a1, s32 count);                // 0x801A7490
+s32     UIGrid_SetEventListImpl(u8* el, u32 a1, BOOL a2, s32 count);        // 0x801A7780
+s32     UIGrid_SetTextColorListImpl(u8* el, BOOL a1, s32 count);                // 0x801A7838
+s32     UIGrid_SetActiveListImpl(u8* el, BOOL a2, s32 count, u32 a1);        // 0x801A79AC
+s32     UIGrid_PlayCellAnim(u8* el, s32 a1, s32 a2, u32 a3);            // 0x801A7B14
+void    UIGrid_PlayCellAnimAll(u8* el, u32 a1);                            // 0x801A7B8C
+void    UIGrid_PlayCellAnimOnType(u8* el, s32 a1, u32 a2);                    // 0x801A7C38
+s32     UIGrid_SetHighlightVisible(u8* el, u32 a1);                            // 0x801A7DC0
+ScriptValue UIGrid_GetCellPos(u8* el, s32 a1);                        // 0x801A7CC4
 }
 
 extern "C++" void* gScreenSets;                                 // 0x805FB654
@@ -77,22 +77,22 @@ static s32 UIGridCellCount(u8* el) {
 extern "C" {
 
 // 0x80192764
-// Steps a slider down (fn_801A408C with 0). Slider type 3 only.
+// Steps a slider down (UISlider_StepValue with 0). Slider type 3 only.
 void UISlider_DecValue(u32 a0) {
     u8* el = UIFindTypedElement(a0, 3, lbl_80381868 + 0x530);
     if (el != NULL) {
-        fn_801A408C(el, 0);
+        UISlider_StepValue(el, 0);
     }
 }
 
 // 0x801931FC
-// Returns the slider's increment step (fn_801A4070), or the constant lbl_805FF8A0 on a miss.
+// Returns the slider's increment step (UISlider_GetIncValueImpl), or the constant lbl_805FF8A0 on a miss.
 f32 UISlider_GetIncValue(u32 a0) {
     u8* el = UIFindTypedElement(a0, 3, lbl_80381868 + 0x530);
     if (el == NULL) {
         return lbl_805FF8A0;
     }
-    return fn_801A4070(el);
+    return UISlider_GetIncValueImpl(el);
 }
 
 // 0x801939D0
@@ -111,7 +111,7 @@ u32 UIGrid_IsHScrolling(u32 a0) {
     if (el == NULL) {
         return 0;
     }
-    return (u32)fn_801A6518(el);
+    return (u32)UIGrid_IsHScrollingImpl(el);
 }
 
 // 0x80193B68
@@ -120,7 +120,7 @@ u32 UIGrid_IsVScrolling(u32 a0) {
     if (el == NULL) {
         return 0;
     }
-    return (u32)fn_801A655C(el);
+    return (u32)UIGrid_IsVScrollingImpl(el);
 }
 
 // 0x80193C30
@@ -129,7 +129,7 @@ s32 UIGrid_GetNumValidCols(u32 a0) {
     if (el == NULL) {
         return 0;
     }
-    return (s32)fn_801A65A0(el);
+    return (s32)UIGrid_CountValidCols(el);
 }
 
 // 0x80193CF8
@@ -138,7 +138,7 @@ s32 UIGrid_GetNumValidRows(u32 a0) {
     if (el == NULL) {
         return 0;
     }
-    return (s32)fn_801A665C(el);
+    return (s32)UIGrid_CountValidRows(el);
 }
 
 // 0x80193DC0
@@ -147,14 +147,14 @@ s32 UIGrid_GetNumValidItems(u32 a0) {
     if (el == NULL) {
         return 0;
     }
-    return fn_801A6714(el);
+    return UIGrid_CountValidItems(el);
 }
 
 // 0x80193E88
 void UIGrid_SetTextList(u32 a0, BOOL a1) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A7490(el, a1, UIGridCellCount(el));
+        UIGrid_SetTextListImpl(el, a1, UIGridCellCount(el));
     }
 }
 
@@ -162,7 +162,7 @@ void UIGrid_SetTextList(u32 a0, BOOL a1) {
 void UIGrid_SetImageList(u32 a0, BOOL a1) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A75E8(el, a1, UIGridCellCount(el));
+        UIGrid_SetImageListImpl(el, a1, UIGridCellCount(el));
     }
 }
 
@@ -170,7 +170,7 @@ void UIGrid_SetImageList(u32 a0, BOOL a1) {
 void UIGrid_SetEventList(u32 a0, u32 a1, BOOL a2) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A7780(el, a1, a2, UIGridCellCount(el));
+        UIGrid_SetEventListImpl(el, a1, a2, UIGridCellCount(el));
     }
 }
 
@@ -178,7 +178,7 @@ void UIGrid_SetEventList(u32 a0, u32 a1, BOOL a2) {
 void UIGrid_SetTextColorList(u32 a0, BOOL a1) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A7838(el, a1, UIGridCellCount(el));
+        UIGrid_SetTextColorListImpl(el, a1, UIGridCellCount(el));
     }
 }
 
@@ -186,7 +186,7 @@ void UIGrid_SetTextColorList(u32 a0, BOOL a1) {
 void UIGrid_SetActiveList(u32 a0, u32 a1, BOOL a2) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A79AC(el, a2, UIGridCellCount(el), a1);
+        UIGrid_SetActiveListImpl(el, a2, UIGridCellCount(el), a1);
     }
 }
 
@@ -194,7 +194,7 @@ void UIGrid_SetActiveList(u32 a0, u32 a1, BOOL a2) {
 void UIGrid_PlayUIAnim(u32 a0, s32 a1, s32 a2, u32 a3) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A7B14(el, a1, a2, a3);
+        UIGrid_PlayCellAnim(el, a1, a2, a3);
     }
 }
 
@@ -202,7 +202,7 @@ void UIGrid_PlayUIAnim(u32 a0, s32 a1, s32 a2, u32 a3) {
 void UIGrid_PlayUIAnimOnType(u32 a0, s32 a1, u32 a2) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A7C38(el, a1, a2);
+        UIGrid_PlayCellAnimOnType(el, a1, a2);
     }
 }
 
@@ -210,7 +210,7 @@ void UIGrid_PlayUIAnimOnType(u32 a0, s32 a1, u32 a2) {
 void UIGrid_PlayUIAnimAll(u32 a0, u32 a1) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A7B8C(el, a1);
+        UIGrid_PlayCellAnimAll(el, a1);
     }
 }
 
@@ -218,7 +218,7 @@ void UIGrid_PlayUIAnimAll(u32 a0, u32 a1) {
 void UIGrid_SetHighlightVisibleFlag(u32 a0, u32 a1) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A7DC0(el, a1);
+        UIGrid_SetHighlightVisible(el, a1);
     }
 }
 
@@ -228,14 +228,14 @@ ScriptValue UIGrid_GetElementPos(u32 a0, s32 a1) {
     if (el == NULL) {
         return 0;
     }
-    return fn_801A7CC4(el, a1);
+    return UIGrid_GetCellPos(el, a1);
 }
 
 // 0x80194878
 void UIGrid_SetIgnoreAlphaPixels(u32 a0, u32 a1) {
     u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
     if (el != NULL) {
-        fn_801A67C8(el, a1);
+        UIGrid_SetAlphaHitTest(el, a1);
     }
 }
 

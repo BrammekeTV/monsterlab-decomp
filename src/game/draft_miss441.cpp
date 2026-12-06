@@ -24,7 +24,7 @@ void  Challenge_PlayChatter0(void);                                             
 s32   fn_80031114(void* list, f32* v);                                // 0x80031114
 void  ChestSmash_PlaceHitMarker(u8* c, f32 dt);                                     // 0x80039268
 
-void  fn_801A8654(u8* obj, s32 a1);                                   // 0x801A8654
+void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
 
@@ -199,7 +199,7 @@ void DropCatch_UpdateLane(u8* c, s32 team, f32 dt) {
                     f32 px = *(f32*)(cp + 0x68);
                     f32 py = *(f32*)(cp + 0x6C);
                     f32 pz = *(f32*)(fx + 0x70);
-                    fn_801A8654(fx, 1);
+                    UIParticleEffect_SetVisible(fx, 1);
                     fx = *(u8**)(c + 0x604);
                     *(f32*)(fx + 0x68) = px;
                     *(f32*)(fx + 0x6C) = py;
@@ -406,7 +406,7 @@ void ChestSmash_Update(u8* c, f32 dt) {
                 *(f32*)(other + 0x6C) = *(f32*)(*(u8**)(c + 0x98) + 0x6C);
                 other = *(u8**)(c + 0xA0);
                 (*(ObjVFn*)(*(u8**)(other + 0x138) + 0x2C))(other, 0x1A);
-                fn_801A8654(*(u8**)(c + 0xA0), 1);
+                UIParticleEffect_SetVisible(*(u8**)(c + 0xA0), 1);
             }
         }
     }

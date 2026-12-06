@@ -13,8 +13,8 @@ void fn_800CE124(u8* obj);     // 0x800CE124
 void fn_800CE258(u8* obj);     // 0x800CE258
 void fn_800D8D00(u8* obj, void* a1, s32 a2);   // 0x800D8D00
 void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
-void fn_801A904C(u8* p);                       // 0x801A904C
-s32 fn_801A9174(u8* p, f32* pos, f32* out);    // 0x801A9174
+void UIParticleEffect_FindActive(u8* p);                       // 0x801A904C
+s32 UIParticleEffect_Unproject(u8* p, f32* pos, f32* out);    // 0x801A9174
 void fn_801C83AC(u8* mgr, u8* item);           // 0x801C83AC
 u8* fn_801483BC(s32 idx);                      // 0x801483BC
 u8* fn_80169770(u8* arg0, const char* name);    // 0x80169770
@@ -508,13 +508,13 @@ void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x801A8E80
-void fn_801A8E80(u8* arg0, s32 arg1) {
+void UIParticleEffect_Restart(u8* arg0, s32 arg1) {
     f32 p8[3];
     f32 p14[3];
     f32 fx[4];
 
     if (arg1 == 0 && *(u8**)(arg0 + 0x178) != NULL) {
-        fn_801A904C(arg0);
+        UIParticleEffect_FindActive(arg0);
         {
             u8* L = *(u8**)(arg0 + 0x178);
             if (L != NULL) {
@@ -532,7 +532,7 @@ void fn_801A8E80(u8* arg0, s32 arg1) {
         *(u8**)(arg0 + 0x178) = NULL;
     }
     if (*(u8**)(arg0 + 0x178) == NULL && arg1 != 0 && (u32)(*(s32*)(arg0 + 0x140) + 0x10000) != 0xFFFFu) {
-        fn_801A9174(arg0, p8, p14);
+        UIParticleEffect_Unproject(arg0, p8, p14);
         fx[0] = p8[0];
         fx[1] = p8[1];
         fx[2] = p8[2];

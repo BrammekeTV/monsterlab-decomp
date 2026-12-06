@@ -72,7 +72,7 @@ s32 fn_800CD6E0(u8* arg0) {
 // 0x801A9E30
 // If the object is flagged (bit 2 of +0x64), appends every flagged child with a size above the
 // threshold (linked list at +0x120, next at +0x124) to the list in arg1 (count at +0x4, array at +0x8).
-s32 fn_801A9E30(u8* arg0, u8* arg1) {
+s32 UIGridItem_CollectChildren(u8* arg0, u8* arg1) {
     if (!(*(s32*)(arg0 + 0x64) & 2)) {
         return 0;
     }

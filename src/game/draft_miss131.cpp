@@ -17,8 +17,8 @@ void UIElement_InitBase(void* obj);
 u8* fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 void fn_801EBA20(void* list, void* item);
 s32 fn_801AB7E8(u8* a3);
-s32 fn_801AB820(u8* arg0, u8* arg1);
-void fn_801AB950(void* a0, void* a1);
+s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1);
+void UIAnimPlayer_SeekTracks(void* a0, void* a1);
 
 extern const char lbl_803836A8[];  // 0x803836A8 ("UIParticleEffect.cpp")
 extern const char lbl_803836C0[];  // 0x803836C0 (allocation failed message)
@@ -104,7 +104,7 @@ u8* UIParticleEffect_Create(void) {
 
 // 0x801A904C
 // Scans the current screen set's effect lists for an active effect bound to arg0's group.
-void fn_801A904C(u8* arg0) {
+void UIParticleEffect_FindActive(u8* arg0) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
         return;
@@ -152,7 +152,7 @@ void fn_801ABA2C(void) {
 
 // 0x801ABC50
 // Returns the element's five child slots (+0x4..+0x18) and its own slot to the UI pools.
-void fn_801ABC50(void* h) {
+void UIAnimPlayer_Free(void* h) {
     u8* arg0 = (u8*)h;
     u8* cur = arg0;
 
@@ -176,10 +176,10 @@ void fn_801ABC50(void* h) {
 
 // 0x801ABCEC
 // Runs the UI element update, then the owner hook when flag 4 is set.
-void fn_801ABCEC(void* h, void* owner) {
-    fn_801AB820((u8*)h, (u8*)owner);
+void UIAnimPlayer_Start(void* h, void* owner) {
+    UIAnimPlayer_BindTracks((u8*)h, (u8*)owner);
     if (fn_801AB7E8((u8*)h) & 4) {
-        fn_801AB950(h, owner);
+        UIAnimPlayer_SeekTracks(h, owner);
     }
 }
 

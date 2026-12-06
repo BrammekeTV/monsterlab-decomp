@@ -148,7 +148,7 @@ s32 fn_80187704(u8* table, s32 idx) {
 
 // 0x801A9E94
 // Stores three floats as the vector at obj+0x140.
-s32 fn_801A9E94(u8* obj, f32 a, f32 b, f32 c) {
+s32 UIGridItem_SetStartPos(u8* obj, f32 a, f32 b, f32 c) {
     *(f32*)(obj + 0x140) = a;
     *(f32*)(obj + 0x144) = b;
     *(f32*)(obj + 0x148) = c;

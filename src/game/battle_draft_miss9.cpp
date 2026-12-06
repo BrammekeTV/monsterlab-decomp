@@ -51,8 +51,8 @@ s32    fn_801AB7D4(void* h);                                              // 0x8
 f32    Session_801AB7F0(void* h);                                              // 0x801AB7F0
 f32    Session_801AB818(void* h);                                              // 0x801AB818
 void*  UIAnimPlayer_Alloc(void* anim);                                           // 0x801ABAF4
-void   fn_801ABC50(void* h);                                              // 0x801ABC50
-void   fn_801ABCEC(void* h, void* owner);                                 // 0x801ABCEC
+void   UIAnimPlayer_Free(void* h);                                              // 0x801ABC50
+void   UIAnimPlayer_Start(void* h, void* owner);                                 // 0x801ABCEC
 void   EventMgrDispatchTo(void* mgr, void* obj, void* cb, void* ctx);            // 0x801B9FA4
 s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4);                                                 // 0x801BB3D4 (event callback)
 s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                                                 // 0x801BB434 (event callback)

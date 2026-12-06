@@ -236,7 +236,7 @@ void UIFont_Load(u8* arg0, const char* arg1) {
 // Searches the grid (rows at +0x13C, columns at +0x140) of entries at +0x1BC for the first entry
 // whose vtable slot 0x44 accepts (farg0, farg1). Stores the column in +0x1F0 and the row in +0x1F4
 // (both -1 when nothing matches). An entry is only tried when arg1 != 0 or its flag bit 0 (+0x64) is set.
-s32 fn_801A820C(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
+s32 UIGrid_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     *(s32*)(arg0 + 0x1F0) = -1;
     *(s32*)(arg0 + 0x1F4) = -1;
     for (s32 row = 0; row < *(s32*)(arg0 + 0x13C); row++) {

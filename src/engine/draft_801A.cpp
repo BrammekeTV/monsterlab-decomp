@@ -383,7 +383,7 @@ static u8* UIGridCell(u8* grid, s32 index) {
 }
 
 // 0x801A5ED0
-s32 fn_801A5ED0(u8* grid) {
+s32 UIGrid_ScrollColBack(u8* grid) {
     s32 saved = *(s32*)(grid + 0x160);
     for (s32 tries = 0;; tries++) {
         s32 offset = *(s32*)(grid + 0x160) - 1;
@@ -420,7 +420,7 @@ s32 fn_801A5ED0(u8* grid) {
 }
 
 // 0x801A6060
-s32 fn_801A6060(u8* grid) {
+s32 UIGrid_ScrollColForward(u8* grid) {
     s32 saved = *(s32*)(grid + 0x160);
     for (s32 tries = 0;; tries++) {
         s32 offset = *(s32*)(grid + 0x160) + 1;
@@ -455,7 +455,7 @@ s32 fn_801A6060(u8* grid) {
 }
 
 // 0x801A61F4
-s32 fn_801A61F4(u8* grid) {
+s32 UIGrid_ScrollRowBack(u8* grid) {
     s32 saved = *(s32*)(grid + 0x15C);
     for (s32 tries = 0;; tries++) {
         s32 offset = *(s32*)(grid + 0x15C) - 1;
@@ -490,7 +490,7 @@ s32 fn_801A61F4(u8* grid) {
 }
 
 // 0x801A6384
-s32 fn_801A6384(u8* grid) {
+s32 UIGrid_ScrollRowForward(u8* grid) {
     s32 saved = *(s32*)(grid + 0x15C);
     for (s32 tries = 0;; tries++) {
         s32 offset = *(s32*)(grid + 0x15C) + 1;
@@ -525,7 +525,7 @@ s32 fn_801A6384(u8* grid) {
 }
 
 // 0x801A6714
-s32 fn_801A6714(u8* grid) {
+s32 UIGrid_CountValidItems(u8* grid) {
     s32 valid = 0;
     for (s32 row = 0; row < *(s32*)(grid + 0x13C); row++) {
         s32 height = *(s32*)(grid + 0x140);
@@ -538,7 +538,7 @@ s32 fn_801A6714(u8* grid) {
 }
 
 // 0x801A67C8
-void fn_801A67C8(u8* grid, u32 value) {
+void UIGrid_SetAlphaHitTest(u8* grid, u32 value) {
     for (s32 row = 0; row < *(s32*)(grid + 0x13C); row++) {
         s32 height = *(s32*)(grid + 0x140);
         for (s32 col = 0; col < height; col++) {
@@ -552,7 +552,7 @@ void fn_801A67C8(u8* grid, u32 value) {
 }
 
 // 0x801A7250
-u8* fn_801A7250(u8* grid) {
+u8* UIGrid_GetCurrentTextImpl(u8* grid) {
     s32 row = *(s32*)(grid + 0x14C) + *(s32*)(grid + 0x15C);
     s32 col = *(s32*)(grid + 0x150) + *(s32*)(grid + 0x160);
     s32 width = *(s32*)(grid + 0x13C);
@@ -592,7 +592,7 @@ s32 fn_801A72EC(u8* grid) {
 }
 
 // 0x801A7490
-s32 fn_801A7490(u8* grid, const char* const* strings, s32 limit) {
+s32 UIGrid_SetTextListImpl(u8* grid, const char* const* strings, s32 limit) {
     if (strings == NULL) return -2;
     (*(VFnF*)(*(u8**)(grid + 0x138) + 0x18))(grid, 0.0f);
     s32 count = fn_8019555C(*(u8**)(grid + 0x1BC));
@@ -621,7 +621,7 @@ s32 fn_801A7490(u8* grid, const char* const* strings, s32 limit) {
 }
 
 // 0x801A75E8
-s32 fn_801A75E8(u8* grid, const u32* textures, s32 limit) {
+s32 UIGrid_SetImageListImpl(u8* grid, const u32* textures, s32 limit) {
     (*(VFnF*)(*(u8**)(grid + 0x138) + 0x18))(grid, 0.0f);
     s32 count = fn_8019555C(*(u8**)(grid + 0x1BC));
     s32 used = 0;
@@ -652,7 +652,7 @@ s32 fn_801A75E8(u8* grid, const u32* textures, s32 limit) {
 }
 
 // 0x801A7780
-s32 fn_801A7780(u8* grid, u32 hash, const s32* const* values, s32 limit) {
+s32 UIGrid_SetEventListImpl(u8* grid, u32 hash, const s32* const* values, s32 limit) {
     s32 count = fn_8019555C(*(u8**)(grid + 0x1BC));
     s32 used = 0;
     s32 valueIndex = 0;
@@ -673,7 +673,7 @@ s32 fn_801A7780(u8* grid, u32 hash, const s32* const* values, s32 limit) {
 }
 
 // 0x801A7838
-s32 fn_801A7838(u8* grid, const u32* colors, s32 limit) {
+s32 UIGrid_SetTextColorListImpl(u8* grid, const u32* colors, s32 limit) {
     if (colors == NULL) return -2;
     s32 count = fn_8019555C(*(u8**)(grid + 0x1BC));
     s32 used = 0;
@@ -696,7 +696,7 @@ s32 fn_801A7838(u8* grid, const u32* colors, s32 limit) {
 }
 
 // 0x801A79AC
-s32 fn_801A79AC(u8* grid, const u8* active, s32 limit, u32 highlightHash) {
+s32 UIGrid_SetActiveListImpl(u8* grid, const u8* active, s32 limit, u32 highlightHash) {
     (*(VFnF*)(*(u8**)(grid + 0x138) + 0x18))(grid, 0.0f);
     if (active == NULL) return -2;
     *(u32*)(grid + 0x164) = highlightHash;
@@ -720,7 +720,7 @@ s32 fn_801A79AC(u8* grid, const u8* active, s32 limit, u32 highlightHash) {
 }
 
 // 0x801A7B14
-s32 fn_801A7B14(u8* grid, s32 index, s32 type, u32 anim) {
+s32 UIGrid_PlayCellAnim(u8* grid, s32 index, s32 type, u32 anim) {
     u8* cell = UIGridCell(grid, index);
     if (cell != NULL) {
         u8* widget = UIGridItem_FindGroupType(cell, type);
@@ -730,7 +730,7 @@ s32 fn_801A7B14(u8* grid, s32 index, s32 type, u32 anim) {
 }
 
 // 0x801A7B8C
-void fn_801A7B8C(u8* grid, u32 anim) {
+void UIGrid_PlayCellAnimAll(u8* grid, u32 anim) {
     s32 count = fn_8019555C(*(u8**)(grid + 0x1BC));
     for (s32 i = 0; i < count; i++) {
         u8* cell = UIGridCell(grid, i);
@@ -743,7 +743,7 @@ void fn_801A7B8C(u8* grid, u32 anim) {
 }
 
 // 0x801A7C38
-void fn_801A7C38(u8* grid, s32 type, u32 anim) {
+void UIGrid_PlayCellAnimOnType(u8* grid, s32 type, u32 anim) {
     s32 count = fn_8019555C(*(u8**)(grid + 0x1BC));
     for (s32 i = 0; i < count; i++) {
         u8* cell = UIGridCell(grid, i);
@@ -755,7 +755,7 @@ void fn_801A7C38(u8* grid, s32 type, u32 anim) {
 }
 
 // 0x801A7CC4
-ScriptValue fn_801A7CC4(u8* grid, s32 index) {
+ScriptValue UIGrid_GetCellPos(u8* grid, s32 index) {
     u8* cell = UIGridCell(grid, index);
     if (cell == NULL) return 0;
     f32 x = *(f32*)(grid + 0x1E4) + (*(f32*)(grid + 0x1D8) * *(f32*)(cell + 0x70)
@@ -774,7 +774,7 @@ ScriptValue fn_801A7CC4(u8* grid, s32 index) {
 }
 
 // 0x801A7DC0
-s32 fn_801A7DC0(u8* grid, u32 visible) {
+s32 UIGrid_SetHighlightVisible(u8* grid, u32 visible) {
     u8* highlight = *(u8**)(grid + 0x1B4);
     if (highlight != NULL) {
         (*(VFnI*)(*(u8**)(highlight + 0x138) + (visible != 0 ? 0x2C : 0x30)))(highlight, 2);

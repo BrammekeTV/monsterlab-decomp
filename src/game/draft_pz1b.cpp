@@ -3,7 +3,7 @@
 
 extern "C" {
 void*  MemAllocDefault(u32 size);                              // 0x801D4650
-u8* fn_801AA898(u8* arg0, s32 a4, f32 farg0);                                     // 0x801AA898
+u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0);                                     // 0x801AA898
 s32    fn_801AA730(u8* dst, u8* src);                          // 0x801AA730
 s32    fn_8019555C(u8* list);                                  // 0x8019555C
 void   fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
@@ -24,7 +24,7 @@ char*  strcat(char* d, const char* s);
 }
 
 extern u8 lbl_805F9548;   // 0x805F9548 (byte default for the record's short field)
-extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to fn_801AA898)
+extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to UIAnimTrack_FindKeyFrame)
 
 extern "C" {
 
@@ -52,10 +52,10 @@ void UISlideshow_Unpause(u8* el) {
 // 0x801AB950
 // Five UI animation slots: for each slot with a non-zero word, look up the matching
 // animation track (offsets 0x68/0x74/0x80/0x90/0x9C of arg1) and feed it to fn_801AA730.
-void fn_801AB950(u8* arg0, u8* arg1) {
+void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(arg0 + i * 4 + 4) != 0) {
-            u8* temp = fn_801AA898(*(u8**)(arg0 + i * 4 + 4), 0, lbl_805FFA98);
+            u8* temp = UIAnimTrack_FindKeyFrame(*(u8**)(arg0 + i * 4 + 4), 0, lbl_805FFA98);
             u8* dst;
             switch (i) {
             case 0:

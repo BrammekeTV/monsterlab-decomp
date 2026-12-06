@@ -27,7 +27,7 @@ u32     StringHash(const char* s);
 void*   ScreenSetsCurrent(void* sets);
 void*   ScreenSetFindElement(void* set, u32 hash);
 void    UISlideshow_Unpause(u8* el);
-void    fn_801A8654(u8* obj, s32 a1);
+void    UIParticleEffect_SetVisible(u8* obj, s32 a1);
 BOOL    PropIncrementState(void* prop);
 s32     RaySceneTest(void* ray);
 u8*     fn_8006FBDC(void);
@@ -137,7 +137,7 @@ void ScrubChallenge_StopBackground(u8* arg0) {
     }
     u8* obj = *(u8**)(arg0 + 0x154);
     (*(VFnVoidS32*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 2);
-    fn_801A8654(*(u8**)(arg0 + 0x154), 0);
+    UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x154), 0);
 }
 
 // 0x8006BA90
@@ -244,7 +244,7 @@ void fn_800D7F24(u8* arg0) {
 
 // 0x801A4798
 // Runs the virtual update (slot 0x14) on every element of the grid at +0x1BC, then frees the grid.
-s32 fn_801A4798(u8* arg0) {
+s32 UIGrid_Destroy(u8* arg0) {
     s32 n = *(s32*)(arg0 + 0x140) * *(s32*)(arg0 + 0x13C);
     for (s32 i = 0; i < n; i++) {
         u8* elem = (u8*)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
@@ -259,7 +259,7 @@ s32 fn_801A4798(u8* arg0) {
 
 // 0x801A9C54
 // Walks the linked list at +0x120: unlinks each node, clears its texture if needed, runs its update, then frees the list.
-s32 fn_801A9C54(u8* arg0) {
+s32 UIGridItem_Destroy(u8* arg0) {
     u8* el = *(u8**)(arg0 + 0x120);
     while (el != NULL) {
         *(void**)(arg0 + 0x120) = *(u8**)(el + 0x124);

@@ -25,7 +25,7 @@ s32   UISlider_Update(u8* p, f32 dt);
 s32   UIElement_Update(u8* p, f32 dt);
 void  UIElement_UpdateTransform(u8* p);
 void  UIElement_UpdateFlagged(u8* p);
-s32   fn_801A9174(u8* p, f32* pos, f32* out);
+s32   UIParticleEffect_Unproject(u8* p, f32* pos, f32* out);
 void  fn_801CA624(u8* e, f32* v);
 void  fn_801B72A0(void* out, u8* a1);
 void  fn_801B4028(u8* p);                   // asm passes one pointer (leaf decl says void(void))
@@ -192,7 +192,7 @@ void fn_800CE258(u8* arg0) {
 // 0x801A4558
 // Moves the current value (+0x144) toward the target (+0x140) at rate +0x158 scaled by dt,
 // then pushes the result into the linked object (+0x160) and fires the vtable slot at +0x138.
-s32 fn_801A4558(u8* arg0, f32 farg0) {
+s32 UISliderEased_Update(u8* arg0, f32 farg0) {
     f32 cur;
     f32 target;
     f32 f0;
@@ -256,7 +256,7 @@ s32 fn_801A4558(u8* arg0, f32 farg0) {
 // 0x801A8318
 // When the selection index (+0x150/+0x14C) or the active screen changed, swaps the
 // current/previous indices, plays the change animations and refreshes the entry.
-void fn_801A8318(u8* arg0) {
+void UIGrid_UpdateSelection(u8* arg0) {
     u8* ent;
     u8* var3;
     u8* var30;
@@ -302,7 +302,7 @@ void fn_801A8318(u8* arg0) {
 // 0x801A89A4
 // Refreshes the child list at +0x178: runs the update hook (+0x138 slot 0x30) when flag 0x10 is set,
 // then writes the computed position into each entry and feeds the list to fn_801CA624.
-s32 fn_801A89A4(u8* arg0, f32 farg0) {
+s32 UIParticleEffect_Update(u8* arg0, f32 farg0) {
     f32 pos[3];
     f32 out[3];
     f32 x;
@@ -321,7 +321,7 @@ s32 fn_801A89A4(u8* arg0, f32 farg0) {
         vt = *(u8**)(arg0 + 0x138);
         ((void (*)(u8*, s32))*(void**)(vt + 0x30))(arg0, 0x10);
         if (*(u8**)(arg0 + 0x178) != NULL) {
-            fn_801A9174(arg0, pos, out);
+            UIParticleEffect_Unproject(arg0, pos, out);
             x = pos[0];
             y = pos[1];
             z = pos[2];

@@ -17,16 +17,16 @@ u32         UISoundList_GetSoundByIndex(void* obj, s32 index);                  
 s32         UISoundList_GetCount(u8* a3);                                 // 0x8019AE94 (leaf)
 void*       UITextureList_NextEntry(void* set, BOOL a1);                     // 0x8019AC78
 
-f32         fn_801A4018(u8* a3);                                 // 0x801A4018 (leaf)
-f32         fn_801A4034(u8* a3);                                 // 0x801A4034 (leaf)
-s32         fn_801A403C(u8* a3, f32 f1);                         // 0x801A403C (leaf)
-f32         fn_801A4048(u8* a3);                                 // 0x801A4048 (leaf)
-s32         fn_801A4050(u8* a3, f32 f1);                         // 0x801A4050 (leaf)
-f32         fn_801A405C(u8* a3);                                 // 0x801A405C (leaf)
-s32         fn_801A4064(u8* a3, f32 f1);                         // 0x801A4064 (leaf)
-f32         fn_801A4070(u8* a3);                                 // 0x801A4070 (leaf)
-f32         fn_801A4084(u8* a3);                                 // 0x801A4084 (leaf)
-void        fn_801A408C(u8* a3, s32 a4);                         // 0x801A408C
+f32         UISlider_GetValueImpl(u8* a3);                                 // 0x801A4018 (leaf)
+f32         UISlider_GetNormalizedValueImpl(u8* a3);                                 // 0x801A4034 (leaf)
+s32         UISlider_SetMinValueImpl(u8* a3, f32 f1);                         // 0x801A403C (leaf)
+f32         UISlider_GetMinValueImpl(u8* a3);                                 // 0x801A4048 (leaf)
+s32         UISlider_SetMaxValueImpl(u8* a3, f32 f1);                         // 0x801A4050 (leaf)
+f32         UISlider_GetMaxValueImpl(u8* a3);                                 // 0x801A405C (leaf)
+s32         UISlider_SetIncValueImpl(u8* a3, f32 f1);                         // 0x801A4064 (leaf)
+f32         UISlider_GetIncValueImpl(u8* a3);                                 // 0x801A4070 (leaf)
+f32         UISlider_GetShownValue(u8* a3);                                 // 0x801A4084 (leaf)
+void        UISlider_StepValue(u8* a3, s32 a4);                         // 0x801A408C
 void*       fn_801D40E0(s32 n);                                  // 0x801D40E0
 void*       fn_80209814(void* v);                                // 0x80209814
 s32         PlaySoundAt(void* sound, int a, const void* pos, int b); // 0x80209ABC
@@ -65,7 +65,7 @@ extern "C" {
 // 0x801A65A0
 // Counts the rows (outer index over +0x140) in which some entry of the list at +0x1BC has flag
 // bit 0 set at +0x64; stops at the first such entry per row.
-u32 fn_801A65A0(void* obj) {
+u32 UIGrid_CountValidCols(void* obj) {
     u8* o = (u8*)obj;
     u32 count = 0;
     for (s32 i = 0; i < *(s32*)(o + 0x140); i++) {
@@ -82,8 +82,8 @@ u32 fn_801A65A0(void* obj) {
 }
 
 // 0x801A665C
-// Same count as fn_801A65A0 with the loops swapped (outer over +0x13C, inner over +0x140).
-u32 fn_801A665C(void* obj) {
+// Same count as UIGrid_CountValidCols with the loops swapped (outer over +0x13C, inner over +0x140).
+u32 UIGrid_CountValidRows(void* obj) {
     u8* o = (u8*)obj;
     u32 count = 0;
     for (s32 i = 0; i < *(s32*)(o + 0x13C); i++) {
@@ -119,7 +119,7 @@ void SpawnRecord_Init(u8* p) {
 f32 UISlider_GetValue(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0.0f;
-    if (*(s32*)(e + 0x60) == 3) return fn_801A4018(e);
+    if (*(s32*)(e + 0x60) == 3) return UISlider_GetValueImpl(e);
     UISlider_LogBadType(a0);
     return 0.0f;
 }
@@ -128,7 +128,7 @@ f32 UISlider_GetValue(u32 a0) {
 s32 UISlider_GetValue_Int(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0;
-    if (*(s32*)(e + 0x60) == 3) return (s32)fn_801A4018(e);
+    if (*(s32*)(e + 0x60) == 3) return (s32)UISlider_GetValueImpl(e);
     UISlider_LogBadType(a0);
     return 0;
 }
@@ -138,7 +138,7 @@ void UISlider_IncValue(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return;
     if (*(s32*)(e + 0x60) == 3) {
-        fn_801A408C(e, 1);
+        UISlider_StepValue(e, 1);
     } else {
         UISlider_LogBadType(a0);
     }
@@ -149,7 +149,7 @@ void UISlider_SetIncValue(u32 a0, f32 a1) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return;
     if (*(s32*)(e + 0x60) == 3) {
-        fn_801A4064(e, a1);
+        UISlider_SetIncValueImpl(e, a1);
     } else {
         UISlider_LogBadType(a0);
     }
@@ -160,7 +160,7 @@ void UISlider_SetIncValue_Int(u32 a0, s32 a1) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return;
     if (*(s32*)(e + 0x60) == 3) {
-        fn_801A4064(e, (f32)a1);
+        UISlider_SetIncValueImpl(e, (f32)a1);
     } else {
         UISlider_LogBadType(a0);
     }
@@ -171,7 +171,7 @@ void UISlider_SetMaxValue(u32 a0, f32 a1) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return;
     if (*(s32*)(e + 0x60) == 3) {
-        fn_801A4050(e, a1);
+        UISlider_SetMaxValueImpl(e, a1);
     } else {
         UISlider_LogBadType(a0);
     }
@@ -182,7 +182,7 @@ void UISlider_SetMaxValue_Int(u32 a0, s32 a1) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return;
     if (*(s32*)(e + 0x60) == 3) {
-        fn_801A4050(e, (f32)a1);
+        UISlider_SetMaxValueImpl(e, (f32)a1);
     } else {
         UISlider_LogBadType(a0);
     }
@@ -192,7 +192,7 @@ void UISlider_SetMaxValue_Int(u32 a0, s32 a1) {
 f32 UISlider_GetMaxValue(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0.0f;
-    if (*(s32*)(e + 0x60) == 3) return fn_801A405C(e);
+    if (*(s32*)(e + 0x60) == 3) return UISlider_GetMaxValueImpl(e);
     UISlider_LogBadType(a0);
     return 0.0f;
 }
@@ -201,7 +201,7 @@ f32 UISlider_GetMaxValue(u32 a0) {
 s32 UISlider_GetMaxValue_Int(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0;
-    if (*(s32*)(e + 0x60) == 3) return (s32)fn_801A405C(e);
+    if (*(s32*)(e + 0x60) == 3) return (s32)UISlider_GetMaxValueImpl(e);
     UISlider_LogBadType(a0);
     return 0;
 }
@@ -211,7 +211,7 @@ void UISlider_SetMinValue(u32 a0, f32 a1) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return;
     if (*(s32*)(e + 0x60) == 3) {
-        fn_801A403C(e, a1);
+        UISlider_SetMinValueImpl(e, a1);
     } else {
         UISlider_LogBadType(a0);
     }
@@ -222,7 +222,7 @@ void UISlider_SetMinValue_Int(u32 a0, s32 a1) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return;
     if (*(s32*)(e + 0x60) == 3) {
-        fn_801A403C(e, (f32)a1);
+        UISlider_SetMinValueImpl(e, (f32)a1);
     } else {
         UISlider_LogBadType(a0);
     }
@@ -232,7 +232,7 @@ void UISlider_SetMinValue_Int(u32 a0, s32 a1) {
 f32 UISlider_GetMinValue(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0.0f;
-    if (*(s32*)(e + 0x60) == 3) return fn_801A4048(e);
+    if (*(s32*)(e + 0x60) == 3) return UISlider_GetMinValueImpl(e);
     UISlider_LogBadType(a0);
     return 0.0f;
 }
@@ -241,7 +241,7 @@ f32 UISlider_GetMinValue(u32 a0) {
 s32 UISlider_GetMinValue_Int(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0;
-    if (*(s32*)(e + 0x60) == 3) return (s32)fn_801A4048(e);
+    if (*(s32*)(e + 0x60) == 3) return (s32)UISlider_GetMinValueImpl(e);
     UISlider_LogBadType(a0);
     return 0;
 }
@@ -250,7 +250,7 @@ s32 UISlider_GetMinValue_Int(u32 a0) {
 f32 UISlider_GetNormalizedCurrentValue(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0.0f;
-    if (*(s32*)(e + 0x60) == 3) return fn_801A4084(e);
+    if (*(s32*)(e + 0x60) == 3) return UISlider_GetShownValue(e);
     UISlider_LogBadType(a0);
     return 0.0f;
 }
@@ -259,7 +259,7 @@ f32 UISlider_GetNormalizedCurrentValue(u32 a0) {
 f32 UISlider_GetNormalizedValue(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0.0f;
-    if (*(s32*)(e + 0x60) == 3) return fn_801A4034(e);
+    if (*(s32*)(e + 0x60) == 3) return UISlider_GetNormalizedValueImpl(e);
     UISlider_LogBadType(a0);
     return 0.0f;
 }
@@ -268,7 +268,7 @@ f32 UISlider_GetNormalizedValue(u32 a0) {
 s32 UISlider_GetIncValue_Int(u32 a0) {
     u8* e = UISlider_FindElement(a0);
     if (e == NULL) return 0;
-    if (*(s32*)(e + 0x60) == 3) return (s32)fn_801A4070(e);
+    if (*(s32*)(e + 0x60) == 3) return (s32)UISlider_GetIncValueImpl(e);
     UISlider_LogBadType(a0);
     return 0;
 }

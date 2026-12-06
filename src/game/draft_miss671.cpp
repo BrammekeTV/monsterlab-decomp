@@ -30,8 +30,8 @@ void ScrubChallenge_AdvanceImage(u8* p);                                        
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                  // 0x8019BBA4
 void UIImage_SetAlphaHitTest(u8* el, u32 v);                                // 0x801A1ABC
-void fn_801A8654(u8* obj, s32 a1);                              // 0x801A8654
-void fn_801A8E80(u8* obj, s32 flag);                            // 0x801A8E80
+void UIParticleEffect_SetVisible(u8* obj, s32 a1);                              // 0x801A8654
+void UIParticleEffect_Restart(u8* obj, s32 flag);                            // 0x801A8E80
 u8* fn_801B3308(void);                                          // 0x801B3308
 void fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
@@ -374,7 +374,7 @@ s32 DropCatch_SpawnBonusItem(u8* arg0, s32 arg1) {
 void ScrubChallenge_Update(u8* arg0, f32 farg0) {
     CatchMinigame_UpdateBase(arg0, farg0);
     if (*(s32*)(arg0 + 0x14C) != 0 && *(u8**)(arg0 + 0x154) != NULL) {
-        fn_801A8654(*(u8**)(arg0 + 0x154), 1);
+        UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x154), 1);
         u8* hand = *(u8**)(arg0 + 0x154);
         (*(VFn2*)(*(u8**)(hand + 0x138) + 0x2C))(hand, 2);
     }
@@ -426,7 +426,7 @@ void ScrubChallenge_Update(u8* arg0, f32 farg0) {
                 *(f32*)(*(u8**)(arg0 + 0x154) + 0x68) = *(f32*)(*(u8**)(arg0 + 0x158) + 0x68);
                 *(f32*)(*(u8**)(arg0 + 0x154) + 0x6C) = *(f32*)(*(u8**)(arg0 + 0x158) + 0x6C);
             } else {
-                fn_801A8654(*(u8**)(arg0 + 0x154), 0);
+                UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x154), 0);
             }
             UIImage_SetAlphaHitTest(*(u8**)(arg0 + 0x980), 1);
             u8* hand = *(u8**)(arg0 + 0x154);
@@ -436,7 +436,7 @@ void ScrubChallenge_Update(u8* arg0, f32 farg0) {
         if (*(s32*)(arg0 + 0x9B0) != 0) {
             *(f32*)(arg0 + 0x9AC) = *(f32*)(arg0 + 0x9AC) + farg0;
         }
-        fn_801A8654(*(u8**)(arg0 + 0x154), 0);
+        UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x154), 0);
         f32 base = *(f32*)(arg0 + 0x170);
         *(f32*)(arg0 + 0x974) = base;
         *(f32*)(arg0 + 0x978) = base;
@@ -504,7 +504,7 @@ void ScrubChallenge_Update(u8* arg0, f32 farg0) {
             EnsureVoiceHandle();
             PlaySound(0x742575F9u, 0, 0, 0, 0, 0);
         }
-        fn_801A8E80(*(u8**)(arg0 + 0x154), 0);
+        UIParticleEffect_Restart(*(u8**)(arg0 + 0x154), 0);
         u8* hand = *(u8**)(arg0 + 0x154);
         (*(VFn2*)(*(u8**)(hand + 0x138) + 0x30))(hand, 2);
     }

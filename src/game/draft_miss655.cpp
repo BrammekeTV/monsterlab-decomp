@@ -9,7 +9,7 @@
 extern "C" {
 u8*   fn_801483BC(s32 idx);                                          // 0x801483BC
 u8*    fn_8019552C(u8* list, s32 index);                              // 0x8019552C (leaf; really returns the element pointer)
-s32   fn_801A9EC8(u8* obj, f32 x, f32 y, f32 z);                     // 0x801A9EC8
+s32   UIGridItem_SetTargetPos(u8* obj, f32 x, f32 y, f32 z);                     // 0x801A9EC8
 void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);              // 0x801ACD08
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);          // 0x80143CA8
 void  fn_801443B0(f32* m);                                           // 0x801443B0
@@ -93,7 +93,7 @@ static void LoadPathPoint(const u8* e, s32 alt, f32* out) {
 // 0x801A6D7C
 // Lays out the grid of child objects of a container: places each cell's object at its
 // (column, row) position, and when the container is scaled rescales the object's children.
-s32 fn_801A6D7C(u8* obj, s32 force) {
+s32 UIGrid_LayoutCells(u8* obj, s32 force) {
     f32 z = *(f32*)(obj + 0x70);
     f32 cellW = *(f32*)(obj + 0x180);
     f32 cellH = *(f32*)(obj + 0x184);
@@ -177,7 +177,7 @@ s32 fn_801A6D7C(u8* obj, s32 force) {
                     y = (f32)n * cellH;
                 }
             }
-            fn_801A9EC8(o, x, y, z);
+            UIGridItem_SetTargetPos(o, x, y, z);
             if (force != 0 || edgeMoved != 0) {
                 *(f32*)(o + 0x68) = x;
                 *(f32*)(o + 0x6C) = y;

@@ -752,7 +752,7 @@ static SirError PtrArrayPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 static const SirField kUiRootFields[] = {
     { 0x10, SIR_U32, 1 },     // code: UIImage_LoadAsset and UIModel_LoadAsset read a pointer here; the file has the fill word
     { 0x14, SIR_PTR, UI_ROOT_FONTS },   // code: ScreenSetsInit, fn_8018C9DC (font n is root[0x14 + (n - 1) * 4])
-    { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and fn_801A9174 read (+0x20..+0x68)
+    { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and UIParticleEffect_Unproject read (+0x20..+0x68)
     { 0x6C, SIR_U32, 5 },     // code: UIText_Update (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
     // 0x80: u8 (ScreenSetsActivate, fn_8018CA38)
     { 0x84, SIR_U32, 4 },     // code: ScreenSetsCurrent (+0x84), fn_8018CF1C (+0x84..+0x90), UiInit clears them
@@ -2595,7 +2595,7 @@ static const SirField kUiTextFields[] = {
 #define UI_TEXT_SIZE 0xB4
 
 // What a slider (kind 3, sub-kind 0-2 at +0x13C) has from +0x13C on, offsets from +0x13C: the target
-// value (+0x140), the shown one and the speed it moves at (fn_801A4414: +0x144, +0x158), floats
+// value (+0x140), the shown one and the speed it moves at (UISliderFill_Update: +0x144, +0x158), floats
 // (+0x148 to +0x154), the list of its picture widgets (+0x15C, fixed up by UIScreen_FixupNode), the fill
 // picture among them (+0x160), its scale (+0x164) and two floats that hold the "not set" NaN
 // (+0x168, +0x16C). The widget ends at +0x170, where its list begins.
@@ -2688,10 +2688,10 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         }
     }
     // A particle effect (kind 2, sub-kind 3; vtable lbl_803836EC, 0x190 bytes): +0x140 the hash of the effect that
-    // fn_801A8B88 spawns when the widget is shown (SpawnEffectAt looks it up in the effect table; fn_801A904C and
-    // fn_801A8910 compare it). Left big-endian, the hash matched no effect, so none of the 143 effects of
+    // UIParticleEffect_SetFlags spawns when the widget is shown (SpawnEffectAt looks it up in the effect table; UIParticleEffect_FindActive and
+    // UIParticleEffect_UnloadAsset compare it). Left big-endian, the hash matched no effect, so none of the 143 effects of
     // shared_ui.sir (100 of them in zone 482) was ever spawned. The spawned effect at +0x178 is null in the file,
-    // the three floats at +0x17C are written before they are read (fn_801A9174) and the flag at +0x188 is a byte.
+    // the three floats at +0x17C are written before they are read (UIParticleEffect_Unproject) and the flag at +0x188 is a byte.
     if (Be32(image + o + 0x60) == 2 && (u64)o + 0x144 <= imageSize && Be32(image + o + 0x13C) == 3 &&
         !PlanAdd(plan, o + 0x140, 4, REGION_U32_ARRAY)) return SIR_ERR_SCREENS;
     if (Be32(image + o + 0x60) == 1 && (u64)o + UI_TEXT_AT + UI_TEXT_SIZE <= imageSize &&
@@ -2721,11 +2721,11 @@ static SirError UiSlideshowPlan(ImagePlan* plan, const u8* image, u32 imageSize,
     return SIR_OK;
 }
 
-// A grid (kind 4, update fn_801A4994): what it has from +0x13C on besides the two widget pointers.
+// A grid (kind 4, update UIGrid_Update): what it has from +0x13C on besides the two widget pointers.
 //   +0x13C rows, +0x140 columns, +0x144 / +0x148 the rows and columns shown (fn_801A72EC), +0x14C / +0x150 the
 //   selected cell, +0x154 / +0x158 floats, +0x15C / +0x160 the scroll offset, +0x164 a flag (11 words);
-//   +0x170 / +0x174 floats (the fade timer, fn_801A4994); +0x180 / +0x184 the cell size and the floats up to
-//   +0x1B0 (fn_801A6D7C); +0x1B8 a list with one record of floats per row (0x34 bytes; fn_801A6D7C reads
+//   +0x170 / +0x174 floats (the fade timer, UIGrid_Update); +0x180 / +0x184 the cell size and the floats up to
+//   +0x1B0 (UIGrid_LayoutCells); +0x1B8 a list with one record of floats per row (0x34 bytes; UIGrid_LayoutCells reads
 //   the first through fn_8019552C).
 // +0x168 and +0x16C hold stray bytes in the file, +0x178..+0x17C are bytes: those are left alone.
 static SirError UiGridFieldsPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 o) {
@@ -2808,8 +2808,8 @@ static SirError UiWidgetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 }
 
 // An animation (the value of a node of the set's table at +0x20). fn_801ABAF4 makes a player from
-// it and fn_801AB4C4 copies it there:
-//   animation: +0x04 five tracks (position, scale, colour, rotation, pivot: fn_801AB820), +0x18 its
+// it and UIAnimPlayer_CopyFrom copies it there:
+//   animation: +0x04 five tracks (position, scale, colour, rotation, pivot: UIAnimPlayer_BindTracks), +0x18 its
 //              events, +0x1C flags, +0x20 length, +0x24 start position, +0x28 speed, +0x2C a word
 //   track:     +0x04 a list of keys, +0x08..+0x14 the cursor, copied as words (fn_801AA79C)
 //   events:    +0x04 a list of entries, +0x08..+0x10 copied as words (fn_801AAEE4)

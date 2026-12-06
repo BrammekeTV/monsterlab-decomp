@@ -1353,7 +1353,7 @@ struct ZoneDump {
             Tree(*(const u8* const*)tb, false, kTables[i] == 0x20);
         }
     }
-    // An animation: the description fn_801AB4C4 copies, its tracks with their keys and its events.
+    // An animation: the description UIAnimPlayer_CopyFrom copies, its tracks with their keys and its events.
     std::vector<const u8*> uiAnims, uiTracks;
     void AnimList(const u8* a, bool keys) {
         if (!In(a, 0x14) || Seen(uiLists, a)) return;
@@ -2763,7 +2763,7 @@ static void LevelSelfTest(void) {
         // The set (ScreenSet_Update, ScreenSet_Draw) and the screen (UIWidgetFindChild, UIScreen_StopLoopingSfx).
         CHECK(*(const s32*)(sh + SET + 4) == 480 && *(const s32*)(sh + SET + 8) == 0x38 && *(const u8**)(sh + SET + 0x10) == sh + DRAW);
         CHECK(*(const s32*)(sh + WIDGET + 0x13C) == 1 && **(const u8***)(sh + WIDGET + 0x140) == sh + CHILD && *(const s32*)(sh + WIDGET + 0x14C) == -1);
-        // The animation, as fn_80198F1C finds it and fn_801AB4C4 / fn_801AA79C / fn_801AAEE4 copy it;
+        // The animation, as fn_80198F1C finds it and UIAnimPlayer_CopyFrom / fn_801AA79C / fn_801AAEE4 copy it;
         // keys as fn_801AA728 / fn_801AA760 / fn_801AA218 read them, the entry as AnimEntryFire does.
         const u8* anim = *(const u8**)(*(const u8**)*(const u8**)(sh + SET + 0x20) + 4);
         CHECK(anim == sh + ANIM && *(const u8**)(anim + 4) == NULL && *(const u8**)(anim + 0xC) == sh + TRACK && *(const u8**)(anim + 0x18) == sh + EVENTS);

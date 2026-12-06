@@ -19,7 +19,7 @@ u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
 u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
 
 void TextureRelease(void* tex);                                   // 0x80184028
-void fn_801A904C(u8* p);                                          // 0x801A904C
+void UIParticleEffect_FindActive(u8* p);                                          // 0x801A904C
 void fn_801C83AC(u8* mgr, u8* item);                              // 0x801C83AC
 void fn_8018D4CC(void* p);                                        // 0x8018D4CC
 void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
@@ -80,8 +80,8 @@ void UIFont_DrawClippedString(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
 // 0x801A85C0
 // Clears the per-item back pointer (+0x74) of every entry in the list at +0x178, frees the list
 // through fn_801C83AC, then calls fn_8018D4CC on the object itself.
-s32 fn_801A85C0(u8* arg0) {
-    fn_801A904C(arg0);
+s32 UIParticleEffect_Destroy(u8* arg0) {
+    UIParticleEffect_FindActive(arg0);
     if (*(u8**)(arg0 + 0x178) != NULL) {
         for (s32 i = 0; i < *(s32*)(*(u8**)(arg0 + 0x178) + 0xC); i++) {
             u8* item = *(u8**)(*(u8**)(arg0 + 0x178) + i * 4 + 0x14);
@@ -97,9 +97,9 @@ s32 fn_801A85C0(u8* arg0) {
 }
 
 // 0x801A8910
-// Same list walk as fn_801A85C0, then frees the list and sets the status word at +0x140 to -1.
-s32 fn_801A8910(u8* arg0) {
-    fn_801A904C(arg0);
+// Same list walk as UIParticleEffect_Destroy, then frees the list and sets the status word at +0x140 to -1.
+s32 UIParticleEffect_UnloadAsset(u8* arg0) {
+    UIParticleEffect_FindActive(arg0);
     if (*(u8**)(arg0 + 0x178) != NULL) {
         for (s32 i = 0; i < *(s32*)(*(u8**)(arg0 + 0x178) + 0xC); i++) {
             u8* item = *(u8**)(*(u8**)(arg0 + 0x178) + i * 4 + 0x14);

@@ -17,7 +17,7 @@ void fn_800D9044(u8* p, f32 delta);                            // 0x800D9044 (de
 s32   fn_801098DC(s32 a0);                                      // 0x801098DC
 s32   fn_80109A0C(s32 id);                                      // 0x80109A0C
 
-void  fn_801A904C(u8* p);                                       // 0x801A904C
+void  UIParticleEffect_FindActive(u8* p);                                       // 0x801A904C
 
 void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 u8*   fn_8021824C(u8* lab, s32 del);                            // 0x8021824C
@@ -68,9 +68,9 @@ void BadgesBook_Close(u8* arg0) {
 
 // 0x801A8860
 // Clears the flag at +0 of every element in the list at +0x178 and drops the list; stores the string hash of arg1 at +0x140.
-s32 fn_801A8860(u8* arg0, const char* arg1) {
+s32 UIParticleEffect_LoadAsset(u8* arg0, const char* arg1) {
     if (*(u8**)(arg0 + 0x178) != NULL) {
-        fn_801A904C(arg0);
+        UIParticleEffect_FindActive(arg0);
         u8* list = *(u8**)(arg0 + 0x178);
         if (list != NULL) {
             for (s32 i = 0; i < *(s32*)(list + 0xC); i++) {

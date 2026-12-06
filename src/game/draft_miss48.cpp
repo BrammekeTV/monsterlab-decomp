@@ -20,11 +20,11 @@ void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug 
 void        fn_8018D370(const char* fmt, ...);             // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                         // 0x801EB708 (hash -> name for logs)
 const char* UITextGetString(void* text);                   // 0x8019F3AC
-u32         fn_801A65A0(void* obj);                        // 0x801A65A0
-u32         fn_801A665C(void* obj);                        // 0x801A665C
-u8*         fn_801A7250(u8* grid);                         // 0x801A7250
+u32         UIGrid_CountValidCols(void* obj);                        // 0x801A65A0
+u32         UIGrid_CountValidRows(void* obj);                        // 0x801A665C
+u8*         UIGrid_GetCurrentTextImpl(u8* grid);                         // 0x801A7250
 u8*         UIGridItem_FindGroupType(u8* a, s32 idx);                   // 0x801A9EFC
-s32 fn_801A6B9C(u8* grid, s32 a);                  // 0x801A6B9C
+s32 UIGrid_LayoutCellTargets(u8* grid, s32 a);                  // 0x801A6B9C
 
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -319,7 +319,7 @@ void UIGrid_SetCurrentIndex(u32 a0, s32 a1) {
     s32 col = a1 % cols;
     s32 c = *(s32*)(g + 0x148) / 2;
     s32 colCur;                 // new value for +0x150
-    s32 limC = (s32)fn_801A65A0(g);
+    s32 limC = (s32)UIGrid_CountValidCols(g);
     s32 flags = *(s32*)(g + 0x64);
     if (flags & 0x40000) {
         c = *(s32*)(g + 0x148) / 2;
@@ -351,7 +351,7 @@ void UIGrid_SetCurrentIndex(u32 a0, s32 a1) {
 
     s32 r = *(s32*)(g + 0x144) / 2;
     s32 rowCur;                 // new value for +0x14C
-    s32 limR = (s32)fn_801A665C(g);
+    s32 limR = (s32)UIGrid_CountValidRows(g);
     flags = *(s32*)(g + 0x64);
     if (flags & 0x200000) {
         r = *(s32*)(g + 0x144) / 2;
@@ -397,7 +397,7 @@ void UIGrid_SetCurrentIndex(u32 a0, s32 a1) {
     *(s32*)(g + 0x150) = colCur;
     *(u8*)(g + 0x17C) = 0;
     if (*(s32*)(g + 0x64) & 0x800000) *(f32*)(g + 0x174) = lbl_805FF8A4;
-    fn_801A6B9C(g, 1);
+    UIGrid_LayoutCellTargets(g, 1);
     (*(ElemFloatFn*)(*(u8**)(g + 0x138) + 0x18))(g, lbl_805FF8A0);
 }
 
@@ -436,7 +436,7 @@ s32 UIGrid_GetPreviousIndex_ToScript(u32 a0) {
 s32 UIGrid_GetCurrentText(u32 a0) {
     u8* g = FindGrid48(a0);
     if (g == NULL) return 0;
-    u8* cur = fn_801A7250(g);
+    u8* cur = UIGrid_GetCurrentTextImpl(g);
     if (cur == NULL) {
         fn_8018D370(lbl_80381868 + 0x580);
         return 0;

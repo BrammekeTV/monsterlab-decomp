@@ -27,8 +27,8 @@ void  Challenge_PlayStartVoice(void);                                    // 0x80
 void  ChestSmash_PickChestLayout(u8* p);                                   // 0x80039440
 void  Vec2Array_Init(u8* p);                                   // 0x8003107C (clears three words at +0, +4, +8)
 void  Vec2Array_Delete(u8* p, s32 del);                          // 0x80031090 (base destructor)
-void  fn_801A8654(u8* obj, s32 a1);                         // 0x801A8654
-s32 fn_801A8AFC(u8* p);                               // 0x801A8AFC (defined in small_8019c)
+void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                         // 0x801A8654
+s32 UIParticleEffect_Release(u8* p);                               // 0x801A8AFC (defined in small_8019c)
 void  fn_8020A398(s32 handle);                              // 0x8020A398 (defined in small_8019c)
 u8*   fn_801B3308(void);                                    // 0x801B3308 (defined in small_8002b)
 void  fn_801B3378(u8* p, u8* key);                          // 0x801B3378 (defined in small_801Bb)
@@ -156,22 +156,22 @@ void ChestSmash_PlayChatter1(u8* p) {
 }
 
 // 0x80039C48
-// Resets state via Challenge_StopTimer; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
+// Resets state via Challenge_StopTimer; if the object at +0xA0 exists, runs UIParticleEffect_SetVisible(obj, 0) then UIParticleEffect_Release.
 void ChestSmash_StopTimer(u8* p) {
     Challenge_StopTimer(p);
     if (*(u8**)(p + 0xA0) != 0) {
-        fn_801A8654(*(u8**)(p + 0xA0), 0);
-        fn_801A8AFC(*(u8**)(p + 0xA0));
+        UIParticleEffect_SetVisible(*(u8**)(p + 0xA0), 0);
+        UIParticleEffect_Release(*(u8**)(p + 0xA0));
     }
 }
 
 // 0x80039C90
-// Resets state via Challenge_ClearResult; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
+// Resets state via Challenge_ClearResult; if the object at +0xA0 exists, runs UIParticleEffect_SetVisible(obj, 0) then UIParticleEffect_Release.
 void ChestSmash_ClearResult(u8* p) {
     Challenge_ClearResult();
     if (*(u8**)(p + 0xA0) != 0) {
-        fn_801A8654(*(u8**)(p + 0xA0), 0);
-        fn_801A8AFC(*(u8**)(p + 0xA0));
+        UIParticleEffect_SetVisible(*(u8**)(p + 0xA0), 0);
+        UIParticleEffect_Release(*(u8**)(p + 0xA0));
     }
 }
 
