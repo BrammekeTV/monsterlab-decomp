@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "22:10",
+   "text": "Code tidy-up: six game-flow functions that were written twice now exist once, so every original address is defined exactly once (8550 addresses, no duplicates) (#467)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "21:57",
    "text": "Code tidy-up: 16 stray address markers on declarations removed, so each original address is marked once except six functions still defined twice (#466)"
   },
