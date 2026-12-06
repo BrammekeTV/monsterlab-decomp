@@ -16,8 +16,8 @@ s32  RaySceneTest(void* ray);                                           // 0x800
 s32  TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 void fn_80009840(u8* p);                                                // 0x80009840
 
-s32  fn_8006D9A0(u8* p);                                                // 0x8006D9A0
-void fn_8006DA84(u8* p, u8* target);                                    // 0x8006DA84
+s32  TriggerZone_CountContacts(u8* p);                                                // 0x8006D9A0
+void TriggerZone_OnEnter(u8* p, u8* target);                                    // 0x8006DA84
 void fn_80070FAC(u8* p, f32 v);                                         // 0x80070FAC
 void fn_800712B4(void);                                                 // 0x800712B4
 void ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY); // 0x80073A7C
@@ -187,8 +187,8 @@ void fn_8006697C(u8* p) {
 // 0x8006DCAC
 // Handles a touch/hit of object q (target at +0x5C) on p: fires the trigger actions, keeps the
 // five (target, time) slots at +0x1D4 and, once enough distinct targets have been collected,
-// runs the "all hit" actions and notifies each target through fn_8006DA84.
-void fn_8006DCAC(u8* p, u8* q) {
+// runs the "all hit" actions and notifies each target through TriggerZone_OnEnter.
+void TriggerZone_OnTouch(u8* p, u8* q) {
     u8* t = *(u8**)(q + 0x5C);
     s32 i;
 
@@ -275,7 +275,7 @@ void fn_8006DCAC(u8* p, u8* q) {
             *(u32*)(p + emptySlot * 8 + 0x1D8) = *(u32*)(p + 0x20C);
         }
         if (*(u32*)(p + 0x1B0) & 0x800) return;
-        if ((u32)fn_8006D9A0(p) < *(u32*)(p + 0x208)) return;
+        if ((u32)TriggerZone_CountContacts(p) < *(u32*)(p + 0x208)) return;
         f32 f = *(f32*)(p + 0x1BC);
         *(u32*)(p + 0x1B0) = *(u32*)(p + 0x1B0) | 0x800;
         if (f > lbl_805FD598) {
@@ -299,7 +299,7 @@ void fn_8006DCAC(u8* p, u8* q) {
         for (i = 0; i < 5; i++) {
             u8* e = *(u8**)(p + i * 8 + 0x1D4);
             if (e != NULL) {
-                fn_8006DA84(p, e);
+                TriggerZone_OnEnter(p, e);
             }
         }
     } else {
@@ -325,7 +325,7 @@ void fn_8006DCAC(u8* p, u8* q) {
                 (u32)(*(s32*)(p + 0x20C) - *(s32*)(p + i * 8 + 0x1D8)) > 2u) {
                 *(u8**)(p + i * 8 + 0x1D4) = t;
                 *(u32*)(p + i * 8 + 0x1D8) = *(u32*)(p + 0x20C);
-                fn_8006DA84(p, t);
+                TriggerZone_OnEnter(p, t);
                 return;
             }
         }

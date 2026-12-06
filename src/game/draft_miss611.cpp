@@ -71,7 +71,7 @@ void GemMining_ScatterGems(u8* arg0) {
 // 0x8003CBB0
 // Timed UI step: advances the timer at +4 by farg0 and, when it passes the phase limit,
 // toggles the visible widget pair and advances the phase at +0x1C.
-void fn_8003CBB0(u8* arg0, f32 farg0) {
+void TomatoSlapMob_Update(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) + farg0;
     s32 phase = *(s32*)(arg0 + 0x1C);
     f32 limit;

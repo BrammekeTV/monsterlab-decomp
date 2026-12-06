@@ -1586,7 +1586,7 @@ static const SirField kEntityFields[] = {
     { 0x02C, SIR_U32, 2 },    // code: id, which fn_800D8724 compares for every entity of a zone's tables; +0x30 (fn_801B6444)
     { 0x080, SIR_U32, 1 },    // code: fn_801260C8 tests its bits 0x78000000 (0x0003FFFF in the files)
     { 0x084, SIR_PTR, 1 },    // code: a table fn_801B6AD4 searches (the table itself is not converted)
-    { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (fn_8006AADC); for every type the camera's sensor radius (fn_800DECD8
+    { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (Prop_Update); for every type the camera's sensor radius (fn_800DECD8
                               //       passes the camera target's +0x14 to the volume test: unconverted it made every camera volume apply)
     { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (fn_80125970) aims at the Mechanist's +0x18..+0x20.
                               //       Unconverted it read as the origin and his Talk box sat in the middle of the Grand Hall
@@ -1594,13 +1594,13 @@ static const SirField kEntityFields[] = {
     { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (fn_801EC080; fn_801B4334 clears it),
     { 0x098, SIR_PTR, 1 },    //       the attach points (kAttachPointFields)
     { 0x09C, SIR_PTR, 1 },    // code: fn_8012F8B8 reads the id at +8 of it for type 6
-    { 0x0A0, SIR_PTR, 1 },    // code: animation object (fn_801B4520 frees it; a prop's: fn_80069180, fn_8006A764)
+    { 0x0A0, SIR_PTR, 1 },    // code: animation object (fn_801B4520 frees it; a prop's: Prop_Reset, Prop_UpdateNode)
     { 0x0A4, SIR_PTR, 1 },    // code: state machine holder (fn_8012F8B8)
     { 0x0AC, SIR_U32, 1 },    // code: fn_801B6554, fn_801B66EC
     { 0x0B0, SIR_PTR, 1 },    // code: list of child entities (fn_8012F8B8)
     { 0x0B8, SIR_U32, 1 },    // code: flags; UpdateZoneEntities updates an entity without bit 0
     { 0x0C8, SIR_F32, 3 },    // code: a position: EntityRefreshLinks tests it against the loaded zones' boxes before it
-                              //       wakes an entity (vtable slot 0x30); a prop's: fn_8006A764
+                              //       wakes an entity (vtable slot 0x30); a prop's: Prop_UpdateNode
     { 0x0D4, SIR_F32, 3 },    // code: its rotation as Euler angles. Every entity that starts through GameEntity_Reset (characters,
                               //       props, trigger volumes) gets its record's position from +0xC8 and its quaternion from
                               //       these (fn_801B5BD8). Unconverted they read as 0: the enemy of a battle, turned half a
@@ -1636,32 +1636,32 @@ static const SirField kEntityRecordFields[] = {
     { 0x24, SIR_F32, 1 },     // code: fn_800690D4
     { 0x28, SIR_U32, 1 },     // code: s32; EntityRefreshLinks leaves an entity asleep when it is <= 0
     { 0x2C, SIR_U32, 1 },     // code: fn_801B4334
-    { 0x30, SIR_U16, 2 },     // code: fn_801B4334; +0x32 picks the clip list of an animation table (fn_800699E4)
+    { 0x30, SIR_U16, 2 },     // code: fn_801B4334; +0x32 picks the clip list of an animation table (Prop_SetState)
 };
 // What a prop (entity type 6, vtable lbl_8035A0B4) has on top of kEntityFields: the fields the
 // methods of that vtable read. The level's player object is one of these. Action words are the
 // ones TriggerDoAction gets the address of; the words between them have no reader yet.
 static const SirField kPropFields[] = {
     { 0x028, SIR_F32, 1 },    // code: fn_8006BDF4
-    { 0x038, SIR_U32, 3 },    // code: action words (fn_8006A2D0)
-    { 0x048, SIR_U32, 4 },    // code: action words (fn_800696C4, fn_8006BDF4, fn_80069638)
-    { 0x068, SIR_U32, 1 },    // code: action word (fn_80069180)
-    { 0x15C, SIR_U32, 1 },    // code: flags (fn_80069180, fn_8006A764, fn_8006A2D0)
-    { 0x1A0, SIR_PTR, 1 },    // code: the prop's states: +0x1A4 pointers to definitions (fn_800699E4)
+    { 0x038, SIR_U32, 3 },    // code: action words (Prop_TakeDamage)
+    { 0x048, SIR_U32, 4 },    // code: action words (Prop_Despawn, fn_8006BDF4, fn_80069638)
+    { 0x068, SIR_U32, 1 },    // code: action word (Prop_Reset)
+    { 0x15C, SIR_U32, 1 },    // code: flags (Prop_Reset, Prop_UpdateNode, Prop_TakeDamage)
+    { 0x1A0, SIR_PTR, 1 },    // code: the prop's states: +0x1A4 pointers to definitions (Prop_SetState)
 };
 // A prop's definition (entity +0x9C), read through the same methods.
 static const SirField kPropDefFields[] = {
-    { 0x08, SIR_U32, 1 },     // code: id (fn_8012F8B8, fn_80069180, fn_8006AADC)
-    { 0x0C, SIR_U32, 4 },     // code: flags, animation id, two words copied to the prop's +0xF0 / +0xF4 (fn_800699E4)
-    { 0x24, SIR_F32, 1 },     // code: fn_80069180 copies it to the entity's +0x158 and the record's +0x24
-    { 0x2C, SIR_U32, 1 },     // code: fn_8006A2D0
-    { 0x48, SIR_PTR, 1 },     // code: animation table (fn_800699E4 -> fn_801AC184; the table is not converted)
-    { 0x68, SIR_U32, 3 },     // code: action words (fn_8006A2D0)
-    { 0x78, SIR_U32, 4 },     // code: action words (fn_800696C4, fn_8006BDF4, fn_80069638)
-    { 0x98, SIR_U32, 1 },     // code: action word (fn_80069180)
-    { 0xBC, SIR_U32, 1 },     // code: flags, copied to the entity's +0x15C (fn_80069180)
+    { 0x08, SIR_U32, 1 },     // code: id (fn_8012F8B8, Prop_Reset, Prop_Update)
+    { 0x0C, SIR_U32, 4 },     // code: flags, animation id, two words copied to the prop's +0xF0 / +0xF4 (Prop_SetState)
+    { 0x24, SIR_F32, 1 },     // code: Prop_Reset copies it to the entity's +0x158 and the record's +0x24
+    { 0x2C, SIR_U32, 1 },     // code: Prop_TakeDamage
+    { 0x48, SIR_PTR, 1 },     // code: animation table (Prop_SetState -> fn_801AC184; the table is not converted)
+    { 0x68, SIR_U32, 3 },     // code: action words (Prop_TakeDamage)
+    { 0x78, SIR_U32, 4 },     // code: action words (Prop_Despawn, fn_8006BDF4, fn_80069638)
+    { 0x98, SIR_U32, 1 },     // code: action word (Prop_Reset)
+    { 0xBC, SIR_U32, 1 },     // code: flags, copied to the entity's +0x15C (Prop_Reset)
 };
-// A prop definition's animation table (+0x48), as fn_800699E4 uses it:
+// A prop definition's animation table (+0x48), as Prop_SetState uses it:
 //   table:  +0x04 how many entries, one u16 per group (fn_801AC184; there is one group: fn_8000E488
 //           sets the count lbl_805FB698 points at to 1), +0x0C the entries, +0x10 two lists of
 //           clips, picked by the two u16 keys at +0x18, +0x1C how many clips a list has (fn_801AC460)
@@ -2172,7 +2172,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     // A pooled entity has no record in the file (fn_8012E420 gives it one when it is spawned): its
     // type is the one its pool table entry names (+0x1C, which FixUpEntityCallback hands to fn_8012F8B8).
     u32 kind = recordHere ? image[o + 0x34] : recordOther ? sOtherImage[otherRec + 0x34] : sPooledEntityType;
-    // Types 0x0F (fn_8006CCC4; its vtable slot 0x30, fn_8006CD24, is the prop's fn_80069180) and 0x10 (the
+    // Types 0x0F (fn_8006CCC4; its vtable slot 0x30, Hazard_Reset, is the prop's Prop_Reset) and 0x10 (the
     // challenge projector, fn_8006CFA4) derive from the prop: same layout and definition.
     // So does type 0x0C (fn_8004E684 calls the prop's constructor fn_800690D4; arena props).
     bool prop = kind == ENTITY_TYPE_PROP || kind == 0x0C || kind == 0x0F || kind == 0x10;
@@ -2203,7 +2203,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     // For a prop it is the prop's definition.
     if (prop) {
         if ((e = PropDefPlan(plan, image, imageSize, Be32(ent + 0x9C))) != SIR_OK) return e;
-        // The prop's states (fn_800699E4): +0x1A4 pointers to definitions at +0x1A0. Every prop of
+        // The prop's states (Prop_SetState): +0x1A4 pointers to definitions at +0x1A0. Every prop of
         // the shipped levels has one state and names its own field +0x9C as the list: that word
         // is converted with the entity.
         u32 states = Be32(ent + 0x1A4), list, def;
@@ -3190,7 +3190,7 @@ static const SirField kLevelHeaderFields[] = {
     { 0x1F4, SIR_PTR, 1 },    // code: the level's HUD (HudReload, fn_800D8100)
     // 0x1F8: three light records of 0x82C bytes, of which +0x1A7C are in use. EntityUpdate gives an
     // entity the first record that has flag 0x10 or lists its definition's id: +0x00 six floats
-    // (colours: fn_8003E560, fn_8006C3FC, EntityUpdate), +0x18 and +0x1C angles, +0x20 a word
+    // (colours: fn_8003E560, Prop_ApplyHighlight, EntityUpdate), +0x18 and +0x1C angles, +0x20 a word
     // without a reader, +0x24 up to 512 definition ids, +0x824 how many, +0x828 flags.
     { 0x1F8, SIR_F32, 8 },  { 0x218, SIR_U32, 515 },
     { 0xA24, SIR_F32, 8 },  { 0xA44, SIR_U32, 515 },
@@ -3559,12 +3559,12 @@ extern "C" BOOL LevelZoneRootsCollect(const u8* hdr, u32 hdrSize, const u8* zone
 // SpawnHelper compares the type id at +0x00 with 0x37645F52. What the projectile code reads:
 //   +0x08 id, +0x0C four words (+0x10: animation id, fn_80065200)
 //   +0x60 a hash and 20 action words (+0x78: 0x10000005 for the coffin; the others are 0x0003FFFF, none)
-//   +0xB4 a word (fn_80065D1C), +0xB8..+0xEC floats (speed, sizes, timers: fn_80063D6C, fn_800645C8,
-//         fn_80065FF0, fn_80066E54, fn_800637AC), but +0xE8: the hash of its collision entry (fn_800637AC)
-//   +0xF0..+0x100 effect hashes (spawn, trail, three kinds of hit: fn_80063D6C, fn_80066E54)
+//   +0xB4 a word (Projectile_Update), +0xB8..+0xEC floats (speed, sizes, timers: fn_80063D6C, fn_800645C8,
+//         Projectile_Move, Projectile_Destroy, fn_800637AC), but +0xE8: the hash of its collision entry (fn_800637AC)
+//   +0xF0..+0x100 effect hashes (spawn, trail, three kinds of hit: fn_80063D6C, Projectile_Destroy)
 //   +0x104 name hash of the pool its model comes from (fn_80063D6C: HashTableFind in zone 0's pool table)
-//   +0x108..+0x118 five sound objects (fn_80065200, fn_80065FF0, fn_80066E54)
-//   +0x148 flags (fn_80063D6C), +0x14C an object (fn_80066E54 reads its s16 at +0x54; not typed),
+//   +0x108..+0x118 five sound objects (fn_80065200, Projectile_Move, Projectile_Destroy)
+//   +0x148 flags (fn_80063D6C), +0x14C an object (Projectile_Destroy reads its s16 at +0x54; not typed),
 //   +0x150 four floats and a duration (fn_80063D6C)
 // Planned field by field: a definition may also be an entity's +0x9C, whose id at +0x08 is planned there.
 #define PROJECTILE_DEF_SIZE 0x170

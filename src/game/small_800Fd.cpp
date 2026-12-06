@@ -32,8 +32,8 @@ void   CharacterAddParticleEffect(void* obj, u32 a1, f32* vec); // 0x80059810
 void   CharacterRemoveParticleEffect(void* obj, s32 on);           // 0x800598E8
 void   CharacterHideQuestGiverEffect(void* obj, s32 on);           // 0x8005979C
 void   CharacterShowQuestGiverEffect(void* obj, s32 on);           // 0x800596F0
-void   fn_8006CB78(void* obj, u32 a1);           // 0x8006CB78
-void   fn_8006CC14(u8* obj, s32 a1);             // 0x8006CC14
+void   EntitySpawnParticleEffect(void* obj, u32 a1);           // 0x8006CB78
+void   EntityReleaseParticleEffect(u8* obj, s32 a1);             // 0x8006CC14
 void   CharacterDamageAllParts(void* mon, s32 kind);         // 0x8004DE74
 void*  fn_801D40E0(s32 n);                       // 0x801D40E0
 void*  fn_80209814(void* v);                     // 0x80209814
@@ -125,7 +125,7 @@ void AddEntityParticleEffect(void* a0, u32 a1) {
         f32 vec[3] = {zero, zero, zero};
         CharacterAddParticleEffect(a0, a1, vec);
     } else if (flags & 0x40) {
-        fn_8006CB78(a0, a1);
+        EntitySpawnParticleEffect(a0, a1);
     }
 }
 
@@ -137,7 +137,7 @@ void RemoveEntityParticleEffect(void* a0, u32 a1) {
     if (flags & 0x10) {
         CharacterRemoveParticleEffect(a0, (s32)(a1 != 0));
     } else if (flags & 0x40) {
-        fn_8006CC14((u8*)a0, (s32)(a1 != 0));
+        EntityReleaseParticleEffect((u8*)a0, (s32)(a1 != 0));
     }
 }
 

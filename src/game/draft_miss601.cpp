@@ -371,7 +371,7 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
 
 // 0x800698DC
 // Frees the buffer table at +0x194 and the object at +0x8C, then releases the slot at +0x160.
-void fn_800698DC(u8* arg0) {
+void Prop_Teardown(u8* arg0) {
     if (*(u8**)(arg0 + 0x194) != NULL && *(s32*)(arg0 + 0x1A4) > 1) {
         s32 off = 0;
         for (s32 i = 0; i < *(s32*)(arg0 + 0x1A4); i++) {

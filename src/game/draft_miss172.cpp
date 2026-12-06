@@ -52,7 +52,7 @@ void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   //
 void fn_800557B4(u8* out);                                            // 0x800557B4
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
 
-s32 fn_80064568(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
+s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
 s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 
 void fn_800782AC(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
@@ -501,7 +501,7 @@ void fn_80082474(u8* arg0, s32 arg1, f32 farg0) {
             u32 hash = 0x0B478219u;
             u8* entry = *(u8**)(arg0 + 0x98) + idx * 0xC8;
             if (*(s32*)(arg0 + 0x264) == 3) hash = 0xC467864Eu;
-            fn_80064568(lbl_8047C760, hash, (const f32*)fn_800526D4(entry + 0x38), &sp14);
+            SpawnEffectAtVec3(lbl_8047C760, hash, (const f32*)fn_800526D4(entry + 0x38), &sp14);
             fn_80054AC0(sp14, (const Vec3*)fn_800526D4(entry + 0x38));
             fn_800359F4((u8*)sp84, lbl_805FD800, lbl_805FD824, lbl_805FD800);
             fn_80082C04(sp14, sp84);

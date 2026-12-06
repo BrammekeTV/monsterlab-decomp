@@ -54,8 +54,8 @@ void   CombatHud_ResetSelection(void);                                        //
 
 s32    CharacterGetPartHealth(u8* fighter, s32 slot);                       // 0x8004E2A4
 void   LimbPlayReactionNamed(void* limb, s32 idx, s32 a, s32 b);           // 0x8004F310
-void   fn_800699E4(u8* prop, u32 state, f32 t);                  // 0x800699E4
-void   fn_80069EEC(u8* prop);                                    // 0x80069EEC
+void   Prop_SetState(u8* prop, u32 state, f32 t);                  // 0x800699E4
+void   Prop_Kill(u8* prop);                                    // 0x80069EEC
 s32    fn_800D5800(u8* p);                                       // 0x800D5800
 void   fn_8010AAE0(void);                                        // 0x8010AAE0
 void   fn_8010AB0C(s32 a, s32 b);                                // 0x8010AB0C
@@ -282,7 +282,7 @@ BOOL PropIncrementState(void* prop) {
 
     u8* state = *(u8**)(p + 4);
     if ((s32)(*(u8*)(state + 0x35) + 1) >= *(s32*)(p + 0x1A4)) {
-        fn_80069EEC(p);
+        Prop_Kill(p);
         ScopedLockDtor(&lock, -1);
         return 0;
     }
@@ -292,7 +292,7 @@ BOOL PropIncrementState(void* prop) {
     if ((*(u32*)(p + 0x64) >> 27) & 0xF) TriggerDoAction(p + 0x64, p, NULL);
     f32 t = 0.0f;
     if (*(s32*)(p + 0xA0) != 0) t = (f32)*(u8*)(*(u8**)(p + 4) + 0x38) / 255.0f;
-    fn_800699E4(p, *(u8*)(*(u8**)(p + 4) + 0x35) + 1, t);
+    Prop_SetState(p, *(u8*)(*(u8**)(p + 4) + 0x35) + 1, t);
     d = *(u8**)(p + 0x9C);
     if (d != NULL && ((*(u32*)(d + 0x98) >> 27) & 0xF)) TriggerDoAction(d + 0x98, p, NULL);
     if ((*(u32*)(p + 0x68) >> 27) & 0xF) TriggerDoAction(p + 0x68, p, NULL);

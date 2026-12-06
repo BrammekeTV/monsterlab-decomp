@@ -42,22 +42,22 @@ s32    fn_80054988(u8* word, s32 mask);                          // 0x80054988: 
 
 u8*    fn_8005E128(u8* a3);                                      // 0x8005E128
 void   fn_800636A0(void);                                        // 0x800636A0
-s32    fn_80064568(void* fxMgr, u32 effect, const f32* v, u8** out);   // 0x80064568
+s32    SpawnEffectAtVec3(void* fxMgr, u32 effect, const f32* v, u8** out);   // 0x80064568
 void   fn_800651E4(const f32* src, f32* dst);                    // 0x800651E4
 s32    fn_800651C8(u8* obj, s32 mask);                           // 0x800651C8
 s32    fn_800653E8(void* sound);                                 // 0x800653E8
 u8**   fn_800655D0(u8* obj);                                     // 0x800655D0: address of the field at +0x9C
 s32    fn_80066800(u8* c);                                       // 0x80066800
-s32    fn_800676AC(f32 a, f32 b);                                // 0x800676AC
+s32    FloatNearlyEqual(f32 a, f32 b);                                // 0x800676AC
 void   fn_800676D4(Vec3* out, const Scalar* s);                  // 0x800676D4
-void   fn_800676E0(f32* out, const f32* in, f32* outLength);     // 0x800676E0
+void   Vec3NormalizeGetLength(f32* out, const f32* in, f32* outLength);     // 0x800676E0
 s32    fn_800677A0(const f32* v);                                // 0x800677A0
-f32    fn_800677D0(f32 lo, f32 hi);                              // 0x800677D0
+f32    RandomFloatRange(f32 lo, f32 hi);                              // 0x800677D0
 u8*    fn_80067844(u8* e);                                       // 0x80067844 (leaf: pointer at +0x5C)
 void   fn_80067BB0(u8* obj, u8* item, s32 a2, void* a3, f32 t);  // 0x80067BB0
 void   fn_8006680C(u8* list, const f32* vec);                    // 0x8006680C
 void   fn_80066960(u8* list);                                    // 0x80066960
-s32    fn_80068450(u8* c);                                       // 0x80068450
+s32    Projectile_SweepZoneObjects(u8* c);                                       // 0x80068450
 s32    fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);   // 0x80138C40
 
 void   fn_801458B0(f32* quat, f32* a, f32* b);                   // 0x801458B0
@@ -193,11 +193,11 @@ static const u32 kSurfaceHash[16] = {
 // 0x80065FF0
 // Per-frame character movement: applies gravity-like acceleration (+0x1B4), moves the position
 // by the velocity (+0x1AC) (with an ease-in curve while +0x220/+0x224 are active), snaps to a
-// stored point when fn_80068450 says so, then, unless moving is blocked, ray-tests the new
+// stored point when Projectile_SweepZoneObjects says so, then, unless moving is blocked, ray-tests the new
 // position against the world. On a hit the character is pushed out along the surface normal,
 // the surface hash is recorded, and (when bounce bit 0x100 is set) the velocity is reflected
 // off the normal, scaled and a hit effect is spawned.
-void fn_80065FF0(u8* arg0, f32 farg0) {
+void Projectile_Move(u8* arg0, f32 farg0) {
     u8* rec = *(u8**)(arg0 + 0x228);
     f32 gravity = *(f32*)(rec + 0xD4);
     if (gravity != 0.0f && !(*(u32*)(arg0 + 0x244) & 0x04000000)) {
@@ -233,7 +233,7 @@ void fn_80065FF0(u8* arg0, f32 farg0) {
         pos[2] = pos[2] + *(f32*)(arg0 + 0x1B4) * step;
     }
 
-    if (!(*(u32*)(arg0 + 0x244) & 0x8) && fn_80068450(arg0) != 0) {
+    if (!(*(u32*)(arg0 + 0x244) & 0x8) && Projectile_SweepZoneObjects(arg0) != 0) {
         *(f32*)(arg0 + 0x230) = 0.0f;
         f32* pos = *(f32**)(arg0 + 0x4);
         pos[0] = *(f32*)(arg0 + 0x1D0);
@@ -310,7 +310,7 @@ void fn_80065FF0(u8* arg0, f32 farg0) {
         u32 fx = *(u32*)(rec + 0xF4);
         if (fx == 0) return;
         u8* eff;
-        if (fn_80064568(lbl_8047C760, fx, (const f32*)(arg0 + 0x1B8), &eff) == 0) return;
+        if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1B8), &eff) == 0) return;
         fn_8006680C(eff, (const f32*)(arg0 + 0x1C4));
         fn_80066960(eff);
     } else if (fl & 0x10) {
@@ -327,7 +327,7 @@ void fn_80065FF0(u8* arg0, f32 farg0) {
 // event with the final position, plays the despawn effect and sound for the situation the
 // character is in (hit by something, in its death state, attached, or plain), frees the effect
 // list and handles, then calls virtual slot 0x18 (delete).
-void fn_80066E54(u8* arg0) {
+void Projectile_Destroy(u8* arg0) {
     u8* h = *(u8**)(arg0 + 0xA0);
     if (h != NULL) {
         fn_80007CD4(h);
@@ -353,7 +353,7 @@ void fn_80066E54(u8* arg0) {
 
     if (fn_80054988(arg0 + 0x244, 0x10) != 0) {
         u8* rec = *(u8**)(arg0 + 0x228);
-        fn_80064568(lbl_8047C760, *(u32*)(rec + 0xF8), *(const f32**)(arg0 + 0x4), NULL);
+        SpawnEffectAtVec3(lbl_8047C760, *(u32*)(rec + 0xF8), *(const f32**)(arg0 + 0x4), NULL);
         rec = *(u8**)(arg0 + 0x228);
         void* snd = *(void**)(rec + 0x110);
         if (snd != NULL && fn_800653E8(snd) == 0) {
@@ -371,7 +371,7 @@ void fn_80066E54(u8* arg0) {
             Vec3 impulse;                // 0x114
             Vec3SetZero(&impulse);
             u8* rec = *(u8**)(arg0 + 0x228);
-            if (fn_800676AC(*(f32*)(rec + 0xDC), 0.0f) == 0) {
+            if (FloatNearlyEqual(*(f32*)(rec + 0xDC), 0.0f) == 0) {
                 Vec3 v, vn, scaled;
                 Scalar sc;
                 Vec3Assign(&v, (const Vec3*)(arg0 + 0x1AC));
@@ -446,7 +446,7 @@ void fn_80066E54(u8* arg0) {
             Vec3SetZ(&toUs, 0.0f);
             f32 len;
             fn_800636A0();
-            fn_800676E0((f32*)&toUsN, (const f32*)&toUs, &len);
+            Vec3NormalizeGetLength((f32*)&toUsN, (const f32*)&toUs, &len);
             Vec3Copy(&toUs, &toUsN);
             if (fn_800677A0(&len) != 0) {
                 Vec3 unitZ;
@@ -454,7 +454,7 @@ void fn_80066E54(u8* arg0) {
                 Vec3Copy(&toUs, &unitZ);
             } else {
                 Vec3 flat;
-                Vec3SetZ(&toUs, fn_800677D0(0.25f, 0.5f));
+                Vec3SetZ(&toUs, RandomFloatRange(0.25f, 0.5f));
                 Vec3NormalizeTo(&flat, &toUs);
                 Vec3Copy(&toUs, &flat);
             }
@@ -466,7 +466,7 @@ void fn_80066E54(u8* arg0) {
                 u32 fx = *(u32*)(*(u8**)(*(u8**)(arg0 + 0x24C) + 0x9C) + 0x28);
                 if (fx != 0) {
                     u8* eff;
-                    if (fn_80064568(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
+                    if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
                         fn_8006680C(eff, (const f32*)&toUs);
                         fn_80066960(eff);
                     }
@@ -492,7 +492,7 @@ void fn_80066E54(u8* arg0) {
         }
         if (fx != 0) {
             u8* eff;
-            if (fn_80064568(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
+            if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
                 fn_8006680C(eff, (const f32*)&up);
                 fn_80066960(eff);
             }
@@ -503,7 +503,7 @@ void fn_80066E54(u8* arg0) {
         u32 fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0xF4);
         if (fx != 0) {
             u8* eff;
-            if (fn_80064568(lbl_8047C760, fx, (const f32*)&at, &eff) != 0) {
+            if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)&at, &eff) != 0) {
                 fn_8006680C(eff, (const f32*)(arg0 + 0x1C4));
                 fn_80066960(eff);
             }
@@ -519,7 +519,7 @@ void fn_80066E54(u8* arg0) {
     } else if (*(u8**)(arg0 + 0x24C) == NULL) {
         u32 fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0xF8);
         if (fx != 0) {
-            fn_80064568(lbl_8047C760, fx, *(const f32**)(arg0 + 0x4), NULL);
+            SpawnEffectAtVec3(lbl_8047C760, fx, *(const f32**)(arg0 + 0x4), NULL);
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x110);
             if (snd != NULL && fn_800653E8(snd) == 0) {
                 PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 0);

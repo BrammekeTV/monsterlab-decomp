@@ -10,7 +10,7 @@ extern "C" {
 extern f32 lbl_805FD4C8;            // 0x805FD4C8 (float scale for the random value)
 extern f32 lbl_805FD4D8;            // 0x805FD4D8 (threshold for fn_80067BB0)
 extern f32 lbl_805FD4E8;            // 0x805FD4E8 (threshold for fn_80069028)
-extern f32 lbl_805FD4EC;            // 0x805FD4EC (float argument for fn_80069090)
+extern f32 lbl_805FD4EC;            // 0x805FD4EC (float argument for Prop_TriggerExplode)
 extern f32 lbl_805FD568;            // 0x805FD568 (float constant stored into prop fields)
 extern u8  lbl_80383A88[];          // 0x80383A88 (vtable)
 extern u8  lbl_8035A170[];          // 0x8035A170 (vtable)
@@ -40,15 +40,15 @@ void  PropPlayAnim(void* prop, int a, int b, BOOL once);     // 0x80069350
 void  fn_8018BEA4(void* p, f32 t);                           // 0x8018BEA4
 void  fn_8018C3D0(void* p);                                  // 0x8018C3D0
 void  fn_801B5D94(u8* obj, u8* ev);                          // 0x801B5D94
-void  fn_8006C3FC(u8* p);                                    // 0x8006C3FC
-void fn_8006C6C0(u8* self, u32 mode);                                    // 0x8006C6C0
+void  Prop_ApplyHighlight(u8* p);                                    // 0x8006C3FC
+void Prop_SetHighlightColours(u8* self, u32 mode);                                    // 0x8006C6C0
 void  fn_801C83AC(u8* mgr, u8* item);                        // 0x801C83AC (small_800D.cpp)
 void  fn_801C849C(u8* mgr, u8* item);                        // 0x801C849C
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);        // 0x800690D4 (base ctor)
-s32   fn_80069180(u8* p, s32 a1, s32 a2);                                    // 0x80069180
+s32   Prop_Reset(u8* p, s32 a1, s32 a2);                                    // 0x80069180
 void  fn_80069638(u8* p, s32 a1);                            // 0x80069638
 void  fn_801BB478(u8* p, s32 a1);                            // 0x801BB478
-void  fn_800696C4(u8* p, s32 a1);                            // 0x800696C4
+void  Prop_Despawn(u8* p, s32 a1);                            // 0x800696C4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 u8*   GameEntity_Delete(u8* p, s32 del);                           // 0x80062CE0 (base dtor)
 void  operator_delete(void* p);                              // 0x801D426C
@@ -57,7 +57,7 @@ typedef void* (*SpawnFn)(void*, u32, const f32*, void*);
 
 // 0x800677D0
 // Returns a random float between lo and hi: lo + (hi - lo) * scaled RandomU32().
-f32 fn_800677D0(f32 lo, f32 hi) {
+f32 RandomFloatRange(f32 lo, f32 hi) {
     u32 u = RandomU32();
     f32 span = hi - lo;
     f32 scale = lbl_805FD4C8 * (f32)u;
@@ -146,7 +146,7 @@ s32 fn_80069028(u8* obj) {
 // 0x80069090
 // Proceeds only when both low bits of sub+0x20 (sub = obj+4) are set. Then clears obj+0x1A8 and
 // calls the object's virtual slot 0x50 with (obj, 7, 0, 0, lbl_805FD4EC). Otherwise returns obj.
-void* fn_80069090(u8* obj) {
+void* Prop_TriggerExplode(u8* obj) {
     u8* sub = *(u8**)(obj + 4);
     if (((~*(u32*)(sub + 0x20)) & 3) != 0) return obj;
     *(u32*)(obj + 0x1a8) = 0;
@@ -156,7 +156,7 @@ void* fn_80069090(u8* obj) {
 // 0x80069538
 // If obj+0x9C has a set (+0x48) and the set has a clip for anim, plays that clip on the prop
 // (no loop, not once). Otherwise does nothing.
-void fn_80069538(u8* obj, s32 anim) {
+void Prop_PlayClip(u8* obj, s32 anim) {
     u8* c = *(u8**)(obj + 0x9c);
     if (c == 0) return;
     void* set = *(void**)(c + 0x48);
@@ -167,7 +167,7 @@ void fn_80069538(u8* obj, s32 anim) {
 }
 
 // 0x80069598
-// Same lookup as fn_80069538 (obj+0x9C -> set +0x48), then plays the clip on the prop with
+// Same lookup as Prop_PlayClip (obj+0x9C -> set +0x48), then plays the clip on the prop with
 // both flags set, without the negative check.
 void fn_80069598(u8* obj, s32 anim) {
     u8* c = *(u8**)(obj + 0x9c);
@@ -187,7 +187,7 @@ void fn_800695F0(u8* obj, f32 t) {
 
 // 0x8006B974
 // Calls the virtual slot 0x58 of the held child at +0x160 (if any), then clears +0x160 and sets +0x164 to -1.
-void fn_8006B974(u8* obj) {
+void Prop_RemoveAttachedProjectile(u8* obj) {
     u8* h = *(u8**)(obj + 0x160);
     if (h != 0) {
         (*(VFnVoid0*)(*(u8**)h + 0x58))(h);
@@ -199,7 +199,7 @@ void fn_8006B974(u8* obj) {
 // 0x8006BFF8
 // Event handler. When the event word's 7-bit field at bits 5..11 is 0x5F and obj+0xA0 is set,
 // calls fn_8018C3D0 on that pointer. Then calls fn_801B5D94(obj, ev).
-void fn_8006BFF8(u8* obj, u8* ev) {
+void Prop_HandleEvent(u8* obj, u8* ev) {
     u32 w = *(u32*)ev;
     u32 kind = (w >> 20) & 0x7f;
     if (kind == 0x5f) {
@@ -211,18 +211,18 @@ void fn_8006BFF8(u8* obj, u8* ev) {
 
 // 0x8006C66C
 // Sets the byte at +0x220 to 1, stores the state at +0x224, then picks the state's tint colours
-// (fn_8006C6C0: r4 still holds the state) and refreshes the object (fn_8006C3FC).
-void fn_8006C66C(u8* obj, s32 state) {
+// (Prop_SetHighlightColours: r4 still holds the state) and refreshes the object (Prop_ApplyHighlight).
+void Prop_SetHighlight(u8* obj, s32 state) {
     *(s32*)(obj + 0x224) = state;
     *(u8*)(obj + 0x220) = 1;
-    fn_8006C6C0(obj, (u32)state);
-    fn_8006C3FC(obj);
+    Prop_SetHighlightColours(obj, (u32)state);
+    Prop_ApplyHighlight(obj);
 }
 
 // 0x8006CC14
 // If obj+0xA8 holds an item, hands it to the manager lbl_8047C760 (fn_801C83AC when a1 != 0,
 // otherwise fn_801C849C) and clears +0xA8.
-void fn_8006CC14(u8* obj, s32 a1) {
+void EntityReleaseParticleEffect(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item == 0) return;
     if (a1 != 0) {
@@ -248,10 +248,10 @@ u8* fn_8006CCC4(u8* obj, s32 a1, void* a2, s32 a3) {
 }
 
 // 0x8006CD24
-// Calls fn_80069180(obj), sets the float at +0x264 to lbl_805FD568, sets bit 0x02000000 in
+// Calls Prop_Reset(obj), sets the float at +0x264 to lbl_805FD568, sets bit 0x02000000 in
 // sub+0x20 (sub = obj+4) and returns 1.
-s32 fn_8006CD24(u8* obj, s32 a1, s32 a2) {
-    fn_80069180(obj, a1, a2);
+s32 Hazard_Reset(u8* obj, s32 a1, s32 a2) {
+    Prop_Reset(obj, a1, a2);
     *(f32*)(obj + 0x264) = lbl_805FD568;
     u8* sub = *(u8**)(obj + 4);
     *(u32*)(sub + 0x20) |= 0x02000000;
@@ -260,7 +260,7 @@ s32 fn_8006CD24(u8* obj, s32 a1, s32 a2) {
 
 // 0x8006CE08
 // Releases the item at obj+0xA8 through fn_801C849C (manager lbl_8047C760) and clears +0xA8.
-void fn_8006CE08(u8* obj) {
+void Hazard_StopEffect(u8* obj) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item != 0) {
         fn_801C849C(lbl_8047C760, item);
@@ -283,20 +283,20 @@ void fn_8006CE50(u8* obj, s32 a1) {
 
 // 0x8006CEC0
 // Releases the item at obj+0xA8 through fn_801C83AC (manager lbl_8047C760) if set and clears +0xA8,
-// then calls fn_800696C4(obj, a1).
-void fn_8006CEC0(u8* obj, s32 a1) {
+// then calls Prop_Despawn(obj, a1).
+void Hazard_Despawn(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item != 0) {
         fn_801C83AC(lbl_8047C760, item);
         *(void**)(obj + 0xa8) = 0;
     }
-    fn_800696C4(obj, a1);
+    Prop_Despawn(obj, a1);
 }
 
 // 0x8006CB78
 // Releases any held effect, then spawns a replacement at the object's scene
 // position and stores its handle in the object's effect slot.
-void fn_8006CB78(u8* obj, u32 effect) {
+void EntitySpawnParticleEffect(u8* obj, u32 effect) {
     u8* old = *(u8**)(obj + 0xA8);
     if (old != NULL) {
         fn_801C83AC(lbl_8047C760, old);
@@ -312,7 +312,7 @@ void fn_8006CB78(u8* obj, u32 effect) {
 // 0x8006CD70
 // Releases the held effect and immediately spawns a new effect at the object's
 // scene position, using the same handle slot.
-void fn_8006CD70(u8* obj, u32 effect) {
+void Hazard_StartEffect(u8* obj, u32 effect) {
     u8* old = *(u8**)(obj + 0xA8);
     if (old != NULL) {
         fn_801C849C(lbl_8047C760, old);
@@ -325,7 +325,7 @@ void fn_8006CD70(u8* obj, u32 effect) {
 
 // 0x8006CF24
 // Runs the common base destructor and frees the object when requested.
-u8* fn_8006CF24(u8* obj, s32 del) {
+u8* Hazard_Delete(u8* obj, s32 del) {
     if (obj != NULL) {
         GameEntity_Delete(obj, 0);
         if (del > 0) operator_delete(obj);
@@ -350,7 +350,7 @@ u8* fn_8006CFA4(u8* obj, s32 a, void* params, s32 b) {
 // 0x8006D004
 // Starts the effect-bearing entity and enables its scene-node update bit.
 s32 fn_8006D004(u8* obj, s32 a, s32 b) {
-    fn_80069180(obj, a, b);
+    Prop_Reset(obj, a, b);
     *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x02000000;
     return 1;
 }

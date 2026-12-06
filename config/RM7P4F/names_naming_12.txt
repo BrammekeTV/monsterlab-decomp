@@ -1,0 +1,74 @@
+# naming_12: names from reading the code/asm (old new  # evidence)
+fn_8003C048 TomatoSlap_FindNearestTarget  # called from TomatoSlap_Update: keeps the ready slot element nearest to the player marker (+0x924) in +0x3D8/+0x3DC/+0x3E0
+fn_8003C478 TomatoSlap_UpdateHighlights  # called from TomatoSlap_Update: tints the six element pairs when within 128 units of the marker, else white
+fn_8003C744 TomatoSlap_PlayChatter0  # vtable lbl_80358218 slot 0x60 (PlayChatter0 slot): every 2nd call runs Challenge_PlayChatter0
+fn_8003C790 TomatoSlap_PlayChatter1  # vtable lbl_80358218 slot 0x64: counter, then Challenge_PlayChatter1
+fn_8003C7E8 TomatoSlap_PlayChatter3  # vtable lbl_80358218 slot 0x68: clears the counter and tail-calls Challenge_PlayChatter3
+fn_8003C7F4 TomatoSlap_PlayChatter2  # vtable lbl_80358218 slot 0x6C: low-time check, then Challenge_PlayChatter2
+fn_8003C888 TomatoSlap_UpdateShake  # called from TomatoSlap_Update: damped random shake of the object at +0x9AC around its base position
+fn_8003CB1C TomatoSlapMob_Reset  # resets the 0x34-byte lane record ("Mob%d_%d_%d" elements) and shows only its first element
+fn_8003CBB0 TomatoSlapMob_Update  # called per lane from TomatoSlap_Update: advances the lane timer/phase and toggles its elements
+fn_8003CD7C TomatoSlapMob_Construct  # initialises the lane record: clears flags, float defaults, state 1
+fn_8003CDE0 TomatoSlapMob_Delete  # deleting destructor of the lane record (follows its constructor)
+fn_8003CE20 TomatoSlapMob_FindElements  # called from TomatoSlap_SetupScreen: looks up the four "Mob%d_%d_%d" elements and "Flicker"
+fn_8003CF14 TomatoSlapMob_GetPosition  # returns the position (+0x68) of the lane's first element (+0x8)
+fn_80064568 SpawnEffectAtVec3  # builds a 4-float position from a Vec3 and forwards to SpawnEffectAt
+fn_800655D8 Projectile_UpdateNode  # called from Projectile_Update: scene node alpha, draw flags and position from the velocity
+fn_80065974 Projectile_OrientToVelocity  # called from Projectile_Update: orients the entity along the velocity at +0x1AC
+fn_80065CB0 Vec3IsNearZero  # returns 1 when all three components are within +-0.0001
+fn_80065D1C Projectile_Update  # vtable lbl_80359ED8 slot 0x20 (Update); the class is the child PropAttachProjectile spawns (its slot 0x58 is called by the remove path)
+fn_80065FF0 Projectile_Move  # called from Projectile_Update: gravity, velocity step, world ray test, push-out and bounce
+fn_80066E54 Projectile_Destroy  # vtable lbl_80359ED8 slot 0x58: posts the died event, despawn effect and sound, frees effects, deletes
+fn_800676AC FloatNearlyEqual  # returns 1 when a - b is within +-0.0001
+fn_800676E0 Vec3NormalizeGetLength  # normalizes a vector and returns the original length through an out pointer
+fn_800677D0 RandomFloatRange  # lo + (hi - lo) * scaled RandomU32()
+fn_80067AEC Projectile_OnCollide  # vtable lbl_80359ED8 slot 0x54: delivers the collision action and the other object's trigger actions
+fn_80067C30 Projectile_SweepShapeCallback  # shape callback passed by the zone sweep: push-out, reflect, impact effect or closest hit
+fn_80068450 Projectile_SweepZoneObjects  # called from Projectile_Move: sweeps the path against every zone object with the shape callback
+fn_80068E28 Projectile_HandleEvent  # vtable lbl_80359ED8 slot 0x1C (event handler slot, ends in the base handler fn_801B5D94)
+fn_80069090 Prop_TriggerExplode  # called by Explode: when the prop is live, sends itself damage kind 7 through virtual slot 0x50
+fn_80069180 Prop_Reset  # prop vtables slot 0x30: resets runtime fields from the def, fires trigger actions, GameEntity_Reset
+fn_800694A8 Prop_SetAnimState  # prop vtables slot 0x80: sets the animation state byte and updates the current clip
+fn_80069538 Prop_PlayClip  # prop vtables slot 0x84: plays the def's clip for an anim id on the prop
+fn_800696C4 Prop_Despawn  # prop vtables slot 0x18: clears motion, fires the "gone" actions, releases the attachment and effects
+fn_800698DC Prop_Teardown  # prop vtables slot 0x40: frees the buffer table and render object, releases the attachment slot
+fn_800699E4 Prop_SetState  # called by SetPropState and PropIncrementState; error strings "attempt to animate prop (%s) without anim def table"
+fn_80069EEC Prop_Kill  # called by SetPropState/PropIncrementState: sends the death event once and despawns with mode 2
+fn_8006A200 Prop_OnCollide  # prop vtables slot 0x54 (same slot as Projectile_OnCollide): fires the collision actions
+fn_8006A2D0 Prop_TakeDamage  # prop vtables slot 0x50: applies damage from an attacker, subtracts health, hit triggers and flash
+fn_8006A764 Prop_UpdateNode  # same scene node update as Projectile_UpdateNode for the prop type (flags at +0x15C)
+fn_8006AADC Prop_Update  # prop vtables slot 0x20 (Update): anchor snap, state machine, bounding sphere
+fn_8006AD84 Prop_TrackTarget  # called by TurretTrackTarget: steers the facing quaternion toward the locator target
+fn_8006B244 Prop_UpdateLocatorBeams  # called from Prop_Update: ray from each of the two locators, places the beam effect end caps
+fn_8006B6E0 Prop_GetPosition  # prop vtables slot 0x44: returns the locator position selected by +0x17A or the prop's own position
+fn_8006B808 Prop_AttachProjectile  # called by PropAttachProjectile: spawns the child for a slot and stores it at +0x160
+fn_8006B974 Prop_RemoveAttachedProjectile  # called by PropRemoveAttachedProjectile: destroys the child at +0x160
+fn_8006B9CC Prop_HasAttachedProjectile  # called by PropHasAttachedProjectile: tests the child's flag bit
+fn_8006BFF8 Prop_HandleEvent  # prop vtables slot 0x1C (event handler slot, ends in the base handler fn_801B5D94)
+fn_8006C068 Prop_BounceInBox  # called from Prop_Update: bounces the position at +0x210 off the box limits at +0x244..+0x25C
+fn_8006C3FC Prop_ApplyHighlight  # pushes the tint/scale into every overlay entry; called by the highlight set/clear functions
+fn_8006C65C Prop_IsHighlighted  # returns the highlight byte at +0x220 (set by Prop_SetHighlight)
+fn_8006C66C Prop_SetHighlight  # sets +0x220 = 1 and the state at +0x224, picks the colours, applies; callers are the part highlight functions
+fn_8006C6AC Prop_ClearHighlight  # clears +0x220, state -1, applies; called by KillHighlights
+fn_8006C6C0 Prop_SetHighlightColours  # called from Prop_SetHighlight: fills the three colour records for mode 0..8
+fn_8006CB78 EntitySpawnParticleEffect  # called by AddEntityParticleEffect: releases the held effect and spawns a new one into the effect slot
+fn_8006CC14 EntityReleaseParticleEffect  # called by RemoveEntityParticleEffect: hands the effect at +0xA8 back to the manager and clears it
+fn_8006CD24 Hazard_Reset  # vtable lbl_8035A170 slot 0x30: Prop_Reset plus the hazard timer; class owns the StartHazardEffect/StopHazardEffect helpers
+fn_8006CD6C Hazard_Update  # vtable lbl_8035A170 slot 0x20: forwards to Prop_Update
+fn_8006CD70 Hazard_StartEffect  # called by StartHazardEffect: respawns the effect at the object's position
+fn_8006CE08 Hazard_StopEffect  # called by StopHazardEffect: releases the effect at +0xA8
+fn_8006CEC0 Hazard_Despawn  # vtable lbl_8035A170 slot 0x18: releases the effect, then Prop_Despawn
+fn_8006CF24 Hazard_Delete  # vtable lbl_8035A170 slot 0x8, deleting destructor
+fn_8006D574 TriggerZone_Reset  # vtables lbl_8035A3C8/lbl_8035A588 slot 0x30 (Reset slot)
+fn_8006D68C TriggerZone_Teardown  # slot 0x40: removes the two list entries, posts event 0xC, releases the effect
+fn_8006D83C TriggerZone_Despawn  # slot 0x18: fires the actions for the 5 pending contact slots, releases entries and effect
+fn_8006D9A0 TriggerZone_CountContacts  # counts the active entries of the five contact slots
+fn_8006DA84 TriggerZone_OnEnter  # fires the "enter" action slots with the activator and posts the Enter event
+fn_8006DCAC TriggerZone_OnTouch  # slot 0xBC: records the toucher in the five (target, time) slots, fires actions, calls TriggerZone_OnEnter
+fn_8006E1A0 TriggerZone_Update  # slot 0x20 (Update): cooldown timers, expires stale contact slots, release/activation actions
+fn_8006E600 TriggerZone_HandleEvent  # slot 0x1C (event handler slot): effect events 11..14, ends in the base handler
+fn_8006EF78 TriggerZone_BuildJitteredBeam  # called from Update/HandleEvent: writes a randomly nudged start/end point pair into the effect's point array
+fn_8006F794 TreeNodeFreeSubtree  # frees a tree node and its subtree, recursing into itself
+fn_8006FA74 ExperimentBase_Construct  # base constructor called by the 13 experiment constructors that the LabExperimentGrade factory (Session_8006FD18) picks from; installs vtable lbl_8035A760
+fn_8006FAF4 ExperimentBase_Delete  # vtable lbl_8035A760 slot 0x8: restores the camera FOV and frees; called by the 13 experiment destructors
+fn_8006FC88 ExperimentBase_Update  # vtable lbl_8035A760 slot 0x20 (Update), inherited by the experiment vtables

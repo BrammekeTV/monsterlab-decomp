@@ -27,7 +27,7 @@ u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                           
 void     fn_8006F67C(u8* p, f32 t);                                             // 0x8006F67C
 u8*     fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8005CA88
 void     fn_8005CB40(u8* p, f32 t, s32 flag);                                   // 0x8005CB40
-void fn_800655D8(u8* arg0, f32 dt);                                                    // 0x800655D8
+void Projectile_UpdateNode(u8* arg0, f32 dt);                                                    // 0x800655D8
 void     fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);    // 0x8032F1E8
 void     fn_80062C7C(void);                                                     // 0x80062C7C
 void     fn_801B6ACC(u8* obj, s32 value);                                       // 0x801B6ACC
@@ -239,7 +239,7 @@ u8* fn_800636BC(u8* p, s32 type, u8* rec, s32 reset) {
 // Spawns an effect at the position v (x, y, z and the constant lbl_805FD468 as the fourth element).
 // fxMgr and effect are passed through to SpawnEffectAt unchanged; the spawned object goes to *out
 // (may be NULL). Returns SpawnEffectAt's result.
-s32 fn_80064568(void* fxMgr, u32 effect, const f32* v, u8** out) {
+s32 SpawnEffectAtVec3(void* fxMgr, u32 effect, const f32* v, u8** out) {
     f32 pos[4] = { v[0], v[1], v[2], lbl_805FD468 };
     return SpawnEffectAt(fxMgr, effect, pos, out);
 }
@@ -247,7 +247,7 @@ s32 fn_80064568(void* fxMgr, u32 effect, const f32* v, u8** out) {
 // 0x80065CB0
 // Returns 1 if all three components of the vector lie in [lbl_805FD490, lbl_805FD48C] (near zero):
 // each is tested "<= lbl_805FD48C" and then ">= lbl_805FD490" (fcmpo + cror), and a failed test returns 0.
-s32 fn_80065CB0(const f32* v) {
+s32 Vec3IsNearZero(const f32* v) {
     for (s32 i = 0; i < 3; ++i) {
         if (!(v[i] <= lbl_805FD48C) || !(v[i] >= lbl_805FD490)) return 0;
     }
@@ -256,7 +256,7 @@ s32 fn_80065CB0(const f32* v) {
 
 // 0x80065EC8
 // Updates the object's float timer t: if bit 0x04000000 of its child's word at +0x20 is set, does nothing.
-// If bit 0x80000000 of +0x244 is set, calls virtual slot 0x58 with t. Otherwise calls fn_800655D8 and
+// If bit 0x80000000 of +0x244 is set, calls virtual slot 0x58 with t. Otherwise calls Projectile_UpdateNode and
 // fn_8005CB40(p, t, 0).
 void fn_80065EC8(u8* p, f32 t) {
     u8* child = *(u8**)(p + 0x4);
@@ -265,7 +265,7 @@ void fn_80065EC8(u8* p, f32 t) {
         (*(VirtFnSetFloat*)(*(u8**)p + 0x58))(p, t);
         return;
     }
-    fn_800655D8(p, t);
+    Projectile_UpdateNode(p, t);
     fn_8005CB40(p, t, 0);
 }
 
@@ -404,14 +404,14 @@ void fn_8006680C(u8* list, const f32* vec) {
 
 // 0x800676AC
 // Returns 1 if the difference a - b lies strictly between lbl_805FD490 and lbl_805FD48C (+-0.0001).
-s32 fn_800676AC(f32 a, f32 b) {
+s32 FloatNearlyEqual(f32 a, f32 b) {
     f32 d = a - b;
     return d > lbl_805FD490 && d < lbl_805FD48C;
 }
 
 // 0x800676E0
 // Normalizes a vector and returns its original length through outLength.
-void fn_800676E0(f32* out, const f32* in, f32* outLength) {
+void Vec3NormalizeGetLength(f32* out, const f32* in, f32* outLength) {
     f32 lenSq = in[0] * in[0] + in[1] * in[1] + in[2] * in[2];
     if (lenSq == 0.0f) {
         out[0] = out[1] = out[2] = 0.0f;
@@ -429,7 +429,7 @@ void fn_800676E0(f32* out, const f32* in, f32* outLength) {
 // 0x80067AEC
 // Delivers a collision action to the entity's configured action and to any
 // trigger actions carried by the other object.
-void fn_80067AEC(u8* obj, u8* other, const f32* pos) {
+void Projectile_OnCollide(u8* obj, u8* other, const f32* pos) {
     u8* def = *(u8**)(obj + 0x228);
     if (def != NULL && *(s32*)(def + 0x14C) != 0) {
         f32 p[3] = { pos[0], pos[1], pos[2] };

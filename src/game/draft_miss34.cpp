@@ -17,7 +17,7 @@ void  WaypointParamsInit(void* params, int a);                      // 0x801ED31
 void  GameLog(int level, int category, const char* fmt, ...);      // 0x8000B2F0
 f32   cosf(f32 x);                                                  // 0x8033EC98 (MSL)
 f32   sinf(f32 x);                                                  // 0x8033F0A4 (MSL)
-void  fn_8006B808(u8* a0, u32 a1, s32* a2);                         // 0x8006B808
+void  Prop_AttachProjectile(u8* a0, u32 a1, s32* a2);                         // 0x8006B808
 void  fn_800ECCCC(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);  // 0x800ECCCC
 u32   fn_801EC880(u8* p, u32 hash);                                 // 0x801EC880
 void  fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
@@ -40,10 +40,10 @@ void Print_v_E_E_i_f(void* a0, void* a1, s32 a2, f32 a3) {
 }
 
 // 0x800ED1CC
-// Attaches a projectile: copies the s32 at a2 into a local and passes it on to fn_8006B808.
+// Attaches a projectile: copies the s32 at a2 into a local and passes it on to Prop_AttachProjectile.
 void PropAttachProjectile(u32 a0, u32 a1, u32 a2) {
     s32 sp8 = *(s32*)a2;
-    fn_8006B808((u8*)a0, a1, &sp8);
+    Prop_AttachProjectile((u8*)a0, a1, &sp8);
 }
 
 // 0x800EF448

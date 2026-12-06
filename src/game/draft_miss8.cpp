@@ -146,7 +146,7 @@ s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s3
 // 0x80069EEC
 // Prop kill step: if the prop's flags (bits 0..1) are set, invalidates its timer, sends the death
 // event once, then calls vtable +0x18 (state 2), under the lock when it is not already held.
-void fn_80069EEC(u8* arg0) {
+void Prop_Kill(u8* arg0) {
     ScopedLock lock;
 
     u8* rec = *(u8**)(arg0 + 0x4);
@@ -176,7 +176,7 @@ void fn_80069EEC(u8* arg0) {
 // 0x8006C3FC
 // Sets the object's white tint (0x210..0x21C) and unit scale (0x228..0x230), then pushes the world
 // vector at world+0x1F8 into every overlay entry of every group (overlay ids 0x135..0x137).
-void fn_8006C3FC(u8* arg0) {
+void Prop_ApplyHighlight(u8* arg0) {
     f32 c = 0.003921569f * (f32)255;
 
     *(f32*)(arg0 + 0x210) = c;

@@ -1,7 +1,7 @@
 // Player/enemy pathing and hit handling in 0x8005xxxx-0x8006xxxx: waypoint walkers
-// (AiGoal_PickWaypointTarget, AiGoal_SteerToPoint, AiGoal_FollowWaypoints), the damage entry point (fn_8006A2D0), the
-// enter/exit trigger dispatch of a zone object (fn_8006DA84) and a random-beam endpoint
-// generator (fn_8006EF78).
+// (AiGoal_PickWaypointTarget, AiGoal_SteerToPoint, AiGoal_FollowWaypoints), the damage entry point (Prop_TakeDamage), the
+// enter/exit trigger dispatch of a zone object (TriggerZone_OnEnter) and a random-beam endpoint
+// generator (TriggerZone_BuildJitteredBeam).
 #include <math.h>
 #include <string.h>
 #include "types.h"
@@ -58,7 +58,7 @@ extern "C" {
 // Runs the hit triggers, decides whether the hit counts (armour/immunity), subtracts the amount
 // from the health at +4->+0x24, records who hit us (+0x198), fires the hit/sound triggers and
 // sets the hit-flash colour on the object at +0x90.
-void fn_8006A2D0(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
+void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
     f32 dmg = farg0;
     u8* player;
 
@@ -172,7 +172,7 @@ void fn_8006A2D0(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
 // object has pending sub-entries (+0x1D4, 5 slots of 8 bytes) and no disable counter (+0x208),
 // fires the "exit" actions for each of them. Finally, for flagged objects with a valid record
 // key (+0x1FC), picks a follow-up key and hands the colour to AiCharacterSetWaypointGoal on arg1.
-void fn_8006DA84(u8* arg0, u8* arg1) {
+void TriggerZone_OnEnter(u8* arg0, u8* arg1) {
     u8* def = *(u8**)(arg0 + 0x9C);
     if (def != NULL && ((*(u32*)(def + 0x9C) >> 27) & 0xF)) {
         TriggerDoAction(def + 0x9C, arg1, arg0);
@@ -275,7 +275,7 @@ static void RandomPerpOffset(u8* obj, f32* pt, f32 t) {
 // each endpoint is nudged by a random perpendicular offset (scale +0x164), then the two points
 // are written to the first and last 3-float slot of the point array at arg1+0x4C (count at
 // arg1+0x38), in random order.
-void fn_8006EF78(u8* arg0, u8* arg1) {
+void TriggerZone_BuildJitteredBeam(u8* arg0, u8* arg1) {
     f32 len = *(f32*)(arg0 + 0x160);
     f32 t = *(f32*)(arg0 + 0x164);
     f32 a[3];

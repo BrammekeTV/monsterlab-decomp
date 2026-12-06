@@ -59,7 +59,7 @@ void Pickaxe_Update(u8* obj, f32 t);
 void Gem_Update(u8* elem, f32 dt);
 void GemMining_ScatterGems(u8* p);
 void Pickaxe_ClassifyHit(u8* p);
-void fn_8006FAF4(u8* p, s32 a);
+void ExperimentBase_Delete(u8* p, s32 a);
 void fn_80081E84(u8* self);
 
 u8* fn_801B3308(void);
@@ -303,7 +303,7 @@ u8* fn_8007D620(u8* p, s32 del) {
     EnsureVoiceHandle();
     fn_8020B1D4(lbl_805FBBAC, 0);
     fn_801F7920(p + 0xC8, -1);
-    fn_8006FAF4(p, 0);
+    ExperimentBase_Delete(p, 0);
     if (del > 0) operator_delete(p);
     return p;
 }

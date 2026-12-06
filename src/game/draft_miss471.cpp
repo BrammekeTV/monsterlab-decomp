@@ -15,7 +15,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); /
 void  operator_delete(void* p);                                                // 0x801D426C
 void* fn_8010B184(void* p, s32 del);                                          // 0x8010B184
 
-void  fn_8006FAF4(u8* p, s32 a);
+void  ExperimentBase_Delete(u8* p, s32 a);
 u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
 void  fn_800C6EFC(u8* p);
 void  fn_800C7EEC(u8* p, f32 v);
@@ -93,7 +93,7 @@ s32 BugCatchCurvedTarget_Respawn(u8* p) {
 // 0x8006A200
 // Copies the field at +0x60 of arg1's record (at +0x9C) into +0x14C, fires the action at +0x88
 // with a copy of the vector arg2, then triggers the two action slots on arg1 when their bits are set.
-void fn_8006A200(u8* p, u8* arg1, u8* arg2) {
+void Prop_OnCollide(u8* p, u8* arg1, u8* arg2) {
     if (arg1 != NULL) {
         u8* t = *(u8**)(arg1 + 0x9C);
         if (t != NULL) {
@@ -134,7 +134,7 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         __destroy_arr(p + 0x20C, (void (*)(void*, s32))fn_8010B184, 0xC, 4);
         fn_801FAB3C(p + 0x14C, -1);
         fn_801FAB3C(p + 0x8C, -1);
-        fn_8006FAF4(p, 0);
+        ExperimentBase_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }

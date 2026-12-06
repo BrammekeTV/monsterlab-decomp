@@ -27,7 +27,7 @@ void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
 s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
 u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);                  // 0x8004EDD0
-void  fn_8006A764(u8* prop, f32 t);                            // 0x8006A764
+void  Prop_UpdateNode(u8* prop, f32 t);                            // 0x8006A764
 void  fn_80142ED0(u8* base, s32 size);                         // 0x80142ED0
 void  fn_801443B0(f32* m);                                     // 0x801443B0 (matrix op, result unused)
 void  fn_8014474C(u8* src, f32* out);                          // 0x8014474C
@@ -322,7 +322,7 @@ void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
 // moves the def flags over, binds the new state's anim (looked up in the anim def table, with the
 // prop's render object at +0xA0 restarted on it), and when a flagged state is reached runs the
 // enter actions / sends the finished event. Does nothing for an out-of-range state.
-void fn_800699E4(u8* prop, u32 state, f32 t) {
+void Prop_SetState(u8* prop, u32 state, f32 t) {
     typedef u8* (*PropVFn)(void*);
     s32 idx = (s32)state;
     if (idx >= *(s32*)(prop + 0x1A4)) return;
@@ -404,7 +404,7 @@ void fn_800699E4(u8* prop, u32 state, f32 t) {
                 *(f32*)(ro + 0xB0) = t * *(f32*)(clip + 0x20);
                 u32 old15C = *(u32*)(prop + 0x15C);
                 *(u32*)(prop + 0x15C) = old15C & ~1u;
-                fn_8006A764(prop, lbl_805FD504);
+                Prop_UpdateNode(prop, lbl_805FD504);
                 *(f32*)(*(u8**)(prop + 0xA0) + 0xB0) = saved;
                 *(f32*)(*(u8**)(prop + 0xA0) + 0xB8) = fn_8018BE30(*(u8**)(prop + 0xA0), lbl_805FD4E8);
                 if (old15C & 1) *(u32*)(prop + 0x15C) |= 1;

@@ -20,14 +20,14 @@ void TomatoSlap_LaunchTomato(u8* arg0, s32 arg1);                               
 void TomatoSlap_UpdateSlotElements(u8* arg0, f32 dt);                                    // 0x8003AEF4
 void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt);                                    // 0x8003B2DC
 void TomatoSlap_UpdateDirection(u8* arg0);                                            // 0x8003B834
-void fn_8003C048(u8* arg0);                                            // 0x8003C048
-void fn_8003C478(u8* arg0);                                            // 0x8003C478
-void fn_8003C888(u8* arg0, f32 dt);                                    // 0x8003C888
+void TomatoSlap_FindNearestTarget(u8* arg0);                                            // 0x8003C048
+void TomatoSlap_UpdateHighlights(u8* arg0);                                            // 0x8003C478
+void TomatoSlap_UpdateShake(u8* arg0, f32 dt);                                    // 0x8003C888
 void fn_8003CA78(u8* p);                                               // 0x8003CA78
 s32 fn_8003CAE0(u8* p);                                                // 0x8003CAE0
 u8 fn_8003CB08(u8* p);                                                 // 0x8003CB08
-void fn_8003CBB0(u8* p, f32 dt);                                       // 0x8003CBB0
-u8* fn_8003CF14(u8* p);                                                // 0x8003CF14
+void TomatoSlapMob_Update(u8* p, f32 dt);                                       // 0x8003CBB0
+u8* TomatoSlapMob_GetPosition(u8* p);                                                // 0x8003CF14
 
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                         // 0x8019BBA4
 
@@ -111,7 +111,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x3B0) = *(f32*)(arg0 + 0x3B0) + dt;
     for (s32 i = 0; i < 7; i++) {
         u8* slot = slots + i * 0x34;
-        fn_8003CBB0(slot, dt);
+        TomatoSlapMob_Update(slot, dt);
         if (fn_8003CB08(slot) != 0) {
             TomatoSlap_LaunchTomato(arg0, i);
             if (lbl_805FBBAC == NULL) {
@@ -164,14 +164,14 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
     TomatoSlap_UpdateDirection(arg0);
     TomatoSlap_UpdateSlotElements(arg0, dt);
     TomatoSlap_UpdateFlyEffects(arg0, dt);
-    fn_8003C048(arg0);
-    fn_8003C478(arg0);
+    TomatoSlap_FindNearestTarget(arg0);
+    TomatoSlap_UpdateHighlights(arg0);
     if (*(f32*)(arg0 + 0x6C) <= 0.0f) {
         StopRumble(*(s32*)(lbl_803C4298 + 0x38));
         GameFlowSignal(0x117741C3, 0, 0);
     }
     (*(void (**)(u8*))(*(u8**)(arg0 + 4) + 0x6C))(arg0);
-    fn_8003C888(arg0, dt);
+    TomatoSlap_UpdateShake(arg0, dt);
     s32 total = *(s32*)(arg0 + 0x984);
     f32 maxW = *(f32*)(arg0 + 0x9B8);
     f32 w = (maxW * (f32)(total - *(s32*)(arg0 + 0x3B8))) / (f32)total;
@@ -225,7 +225,7 @@ void TomatoSlap_LaunchTomato(u8* arg0, s32 arg1) {
         if (*(f32*)(sprites[i] + 0x68) == -1000.0f && busy[i] == 0 &&
             (side != 0 || !(*(f32*)(other[i] + 0x68) > -1000.0f))) {
             u8* slot = arg0 + (arg1 * 0x34) + 0x90;
-            UIElement_SetPos(*(u32*)sprites[i], (f32*)fn_8003CF14(slot));
+            UIElement_SetPos(*(u32*)sprites[i], (f32*)TomatoSlapMob_GetPosition(slot));
             u8* sp = sprites[i];
             *(f32*)(sp + 0x70) = 45.0f;
             *(f32*)(sp + 0x74) = scale;
@@ -233,8 +233,8 @@ void TomatoSlap_LaunchTomato(u8* arg0, s32 arg1) {
             *(f32*)(sp + 0x7C) = 1.0f;
             s32 targetX = (s32)(RandomU32() % 400u) + 0x78;
             s32 targetY = (s32)(RandomU32() % 290u) + 0x5A;
-            s32 dx = (s32)(((f32)targetX - *(f32*)fn_8003CF14(slot)) / speed);
-            f32 curY = *(f32*)(fn_8003CF14(slot) + 4);
+            s32 dx = (s32)(((f32)targetX - *(f32*)TomatoSlapMob_GetPosition(slot)) / speed);
+            f32 curY = *(f32*)(TomatoSlapMob_GetPosition(slot) + 4);
             speeds[i] = speed;
             *(f32*)(offs + i * 0xC) = (f32)dx;
             s32 dy = (s32)(((f32)targetY - curY) / speed);

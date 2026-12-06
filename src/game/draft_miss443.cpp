@@ -21,8 +21,8 @@ void  fn_8008D6A0(u8* p, f32* a);                                 // 0x8008D6A0
 void  fn_8008D7B0(u8* p, s32 a);                                  // 0x8008D7B0
 void  fn_8008D7B8(u8* p, f32 a);                                  // 0x8008D7B8
 void  fn_8008D7C0(u8* p, f32 a);                                  // 0x8008D7C0
-void  fn_8006F794(u8* self, u8* node);                            // 0x8006F794
-void  fn_8006FAF4(u8* p, s32 a);                                  // 0x8006FAF4
+void  TreeNodeFreeSubtree(u8* self, u8* node);                            // 0x8006F794
+void  ExperimentBase_Delete(u8* p, s32 a);                                  // 0x8006FAF4
 void  fn_8009C1E8(f32* out, u8* p);                               // 0x8009C1E8
 void  fn_800A23FC(u8* self, u8* node);                            // 0x800A23FC
 void  fn_800A2E70(void* unused, u8* tree);                        // 0x800A2E70
@@ -464,9 +464,9 @@ u8* fn_8009FE24(u8* arg0, s32 arg1) {
             *(u32*)(p + 0x20) = *(u32*)(p + 0x20) | 1;
         }
 
-        // Tree container at +0xCE8 (root at +0xCEC): 4 levels, leaf fields freed by fn_8006F794.
+        // Tree container at +0xCE8 (root at +0xCEC): 4 levels, leaf fields freed by TreeNodeFreeSubtree.
         u8* root1 = *(u8**)(arg0 + 0xcec);
-        if (root1 != NULL) FreeTreeNode(arg0 + 0xce8, root1, 3, fn_8006F794);
+        if (root1 != NULL) FreeTreeNode(arg0 + 0xce8, root1, 3, TreeNodeFreeSubtree);
 
         // Container at +0xCD8 (root at +0xCDC).
         u8* root2 = *(u8**)(arg0 + 0xcdc);
@@ -483,7 +483,7 @@ u8* fn_8009FE24(u8* arg0, s32 arg1) {
 
         fn_800C210C(arg0 + 0xc74, 0);
         fn_800C42FC(arg0 + 0x8c, 0);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;

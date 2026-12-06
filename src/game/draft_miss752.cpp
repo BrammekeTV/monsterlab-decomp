@@ -57,7 +57,7 @@ extern "C" {
 // Teardown: fires the trigger actions and an event for each of the 5 pending entries (slots 8 bytes apart
 // from +0x1D4), releases the two list entries at +0x17C, posts event 0xC unless flag 0x04000000 is set on the
 // child at +4, releases the effect at +0x178 under a scoped lock, then calls fn_80062F58.
-void fn_8006D83C(u8* arg0, s32 arg1) {
+void TriggerZone_Despawn(u8* arg0, s32 arg1) {
     u8* slot = arg0;
     s32 i;
     for (i = 0; i < 5; i++) {

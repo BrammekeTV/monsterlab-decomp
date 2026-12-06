@@ -47,7 +47,7 @@ extern "C" u8* fn_800526D4(u8* a3) {
 
 // 0x8006B9CC
 // 1 when the object's sub-record (at +0x160, then +0x4) has bit 2 set in its word at +0x20, else 0.
-extern "C" s32 fn_8006B9CC(u8* a3) {
+extern "C" s32 Prop_HasAttachedProjectile(u8* a3) {
     u8* sub = *(u8**)(a3 + 0x160);
     if (sub == 0) {
         return 0;

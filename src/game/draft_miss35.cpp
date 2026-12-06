@@ -45,8 +45,8 @@ void*  TargetListDestroy(void* t, s32 del);                           // 0x80216
 void   TargetListInit(void* t);                                       // 0x802161DC
 s32    WorldGetPhase(void* world);                                    // 0x800D83A8
 s32    fn_8006C664(u8* obj);                                          // 0x8006C664
-void   fn_8006C66C(u8* obj, s32 state);                               // 0x8006C66C
-void   fn_8006C6AC(u8* obj);                                          // 0x8006C6AC
+void   Prop_SetHighlight(u8* obj, s32 state);                               // 0x8006C66C
+void   Prop_ClearHighlight(u8* obj);                                          // 0x8006C6AC
 void   fn_8006CB54(u8* out, u8* obj);                                 // 0x8006CB54 (writes a vec3)
 void   fn_800DB370(void* cam, f32* a, f32* b, f32* c);                // 0x800DB370
 s32    fn_801088F0(u8* p, s32 a, s32* out);                           // 0x801088F0
@@ -226,24 +226,24 @@ void fn_8001D4FC(u8* mgr) {
             }
             if (*(s32*)(mgr + 0xA80) == i) {
                 if (obj28 != NULL && want != fn_8006C664(obj28)) {
-                    fn_8006C66C(obj28, want);
+                    Prop_SetHighlight(obj28, want);
                 }
                 if (obj27 != NULL && want != fn_8006C664(obj27)) {
-                    fn_8006C66C(obj27, want);
+                    Prop_SetHighlight(obj27, want);
                 }
             } else {
                 if (obj28 != NULL && other != fn_8006C664(obj28)) {
                     if (other != -1) {
-                        fn_8006C66C(obj28, other);
+                        Prop_SetHighlight(obj28, other);
                     } else {
-                        fn_8006C6AC(obj28);
+                        Prop_ClearHighlight(obj28);
                     }
                 }
                 if (obj27 != NULL && other != fn_8006C664(obj27) && fn_8006C664(obj27) != 8) {
                     if (other != -1) {
-                        fn_8006C66C(obj27, other);
+                        Prop_SetHighlight(obj27, other);
                     } else {
-                        fn_8006C6AC(obj27);
+                        Prop_ClearHighlight(obj27);
                     }
                 }
             }

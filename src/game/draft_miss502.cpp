@@ -135,7 +135,7 @@ u8* GemMining_Delete(u8* arg0, s32 arg1) {
 // 0x800694A8
 // Sets the animation state byte, clears bit 0 of the flags at +0x15C, and if the clip at the
 // current index exists, updates it and marks its flag bit 1 when the clip has flag 8.
-void fn_800694A8(u8* arg0, s8 arg1) {
+void Prop_SetAnimState(u8* arg0, s8 arg1) {
     u8* set = *(u8**)(*(u8**)(arg0 + 0x9C) + 0x48);
     if (set != NULL) {
         *(s8*)(*(u8**)(arg0 + 0x4) + 0x39) = arg1;
@@ -156,7 +156,7 @@ void fn_800694A8(u8* arg0, s8 arg1) {
 // then adds the frame delta to the accumulator at +0x88. Slot 0x58 is the experiment's own update: the asm
 // calls it with the frame delta still in f1 (the Robo-Evolver's fn_80090040 counts its round timer with it).
 typedef void (*VoidF32Fn1)(u8*, f32);
-void fn_8006FC88(u8* arg0, f32 farg0) {
+void ExperimentBase_Update(u8* arg0, f32 farg0) {
     (*(VoidF32Fn1*)(*(u8**)(arg0 + 0x4) + 0x58))(arg0, farg0);
     f32 d = (*(F32Fn1*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     *(f32*)(arg0 + 0x74) = *(f32*)(arg0 + 0x74) + d;

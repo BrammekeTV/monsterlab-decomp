@@ -57,7 +57,7 @@ extern "C" {
 // When the owner is a flagged projectile it is pushed out of the surface, reflected (with a
 // little random scatter), plays its impact effect and sound; otherwise the closest hit
 // point along the direction at arg1+0x0 is kept in arg1+0x18 / +0x30. Always returns 1.
-s32 fn_80067C30(u8* arg0, u8* arg1) {
+s32 Projectile_SweepShapeCallback(u8* arg0, u8* arg1) {
     // Stack block 0xEC..0x120 (floats), zeroed; the sweep fills the first part.
     f32 blk[14];
     for (int i = 0; i < 14; i++) blk[i] = 0.0f;

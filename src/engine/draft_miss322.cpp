@@ -33,7 +33,7 @@ void   fn_800544B8(f32* out, f32* a, f32* b);                      // 0x800544B8
 void  fn_800544CC(u8* out);                                       // 0x800544CC (out = 1.0f)
 void  ScalarCopy(u8* out, u8* in);                               // 0x80054840 (copy float)
 void  fn_800636A0(void);                                          // 0x800636A0 (empty leaf)
-void  fn_800676E0(Vec3* out, const Vec3* v, f32* len);            // 0x800676E0 (normalize, length out)
+void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);            // 0x800676E0 (normalize, length out)
 u8*   fn_80067844(u8* e);                                         // 0x80067844 (leaf: pointer at +0x5C)
 void   fn_80082BE0(u8* out, u8* v);                                // 0x80082BE0
 void   fn_80082F20(u8* out, u8* v);                                // 0x80082F20 (copy Vec3)
@@ -830,7 +830,7 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             fn_80082F20((u8*)&sp268, fn_801CE390(node));
             Vec3Assign(&sp25C, &sp268);
             fn_800636A0();
-            fn_800676E0(&spD0, &sp25C, &sp5C);
+            Vec3NormalizeGetLength(&spD0, &sp25C, &sp5C);
             Vec3Copy(&sp25C, &spD0);
             fn_8016F718((u8*)&sp1C, (u8*)&sp268);
             ScalarSet(&sp20, *(f32*)fn_801CE494(node));

@@ -12,8 +12,8 @@ extern "C" {
 s32  LT_ReadStickDirection(void);                       // 0x8001BFC0 (current part index, -1 when none)
 s32  fn_8001E508(s32 idx);                    // 0x8001E508 (result returned to the script)
 s32  fn_8006C664(u8* obj);                    // 0x8006C664
-void fn_8006C66C(u8* obj, s32 state);         // 0x8006C66C
-void fn_8006C6AC(u8* obj);                    // 0x8006C6AC
+void Prop_SetHighlight(u8* obj, s32 state);         // 0x8006C66C
+void Prop_ClearHighlight(u8* obj);                    // 0x8006C6AC
 void fn_8006CB54(u8* out, u8* obj);           // 0x8006CB54 (writes a vec3)
 void PathKillNodeEffect(u8* rec, s32 junction);      // 0x800D5BD4
 void SpawnTableRemove(s32 handle);                 // 0x800D7288
@@ -84,10 +84,10 @@ void KillHighlights(void) {
     *(s32*)(hl + 0xA80) = -1;
     for (s32 i = 0; i < 5; i++) {
         u8* a = *(u8**)(*(u8**)hl + i * 4 + 0xC50);
-        if (a != NULL) fn_8006C6AC(a);
+        if (a != NULL) Prop_ClearHighlight(a);
         u8* b = *(u8**)(hl + i * 0x1A4 + 0x1A8);
         if (b != NULL) {
-            fn_8006C6AC(b);
+            Prop_ClearHighlight(b);
             f32 v[4];
             fn_8006CB54((u8*)v, b);
             v[3] = lbl_805FC894;
@@ -191,7 +191,7 @@ void LT_HighlightAllPartsForStickTutorial(void) {
     if (hl != NULL) {
         for (s32 i = 0; i < 5; i++) {
             u8* p = *(u8**)(hl + i * 0x1A4 + 0x1A8);
-            if (p != NULL) fn_8006C66C(p, 8);
+            if (p != NULL) Prop_SetHighlight(p, 8);
         }
     }
     UpdateAllZoneEntities();

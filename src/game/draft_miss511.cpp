@@ -21,7 +21,7 @@ u32 StringHash(const char* s);                                              // 0
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
 
-void fn_8006FAF4(u8* p, s32 a);                                             // 0x8006FAF4
+void ExperimentBase_Delete(u8* p, s32 a);                                             // 0x8006FAF4
 u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
 void fn_80146FB8(u8* p);                                                    // 0x80146FB8
 void fn_80147130(u8* p);                                                    // 0x80147130
@@ -177,14 +177,14 @@ void fn_80208C1C(u8* p) {
 
 // 0x80086F00
 // Deleting destructor: stores the vtable at +4, runs the base cleanups (fn_80087720, fn_801F9598 on +0x730,
-// fn_801F6238 on +0x3C0, fn_8006FAF4), then frees the object if del > 0. Returns p.
+// fn_801F6238 on +0x3C0, ExperimentBase_Delete), then frees the object if del > 0. Returns p.
 u8* fn_80086F00(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_8035B830;
         fn_80087720(p);
         fn_801F9598(p + 0x730, -1);
         fn_801F6238(p + 0x3C0, -1);
-        fn_8006FAF4(p, 0);
+        ExperimentBase_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }

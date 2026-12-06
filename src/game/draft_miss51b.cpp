@@ -140,7 +140,7 @@ s32 fn_8006F5B8(u8* arg0) {
 }
 
 // 0x8006FAF4
-void fn_8006FAF4(u8* arg0, s32 arg1) {
+void ExperimentBase_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035A760;
         CameraSetFov(lbl_8047C640, *(f32*)(arg0 + 0x70));

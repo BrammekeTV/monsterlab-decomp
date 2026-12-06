@@ -30,7 +30,7 @@ u8     fn_8021EF70(u8* part);   // 0x8021EF70
 s32    DebugActionMenu_OnItemPicked(u8* a3);   // 0x8003FF7C
 void   operator_delete(void* p);   // 0x801D426C
 int    strcmp(const char* a, const char* b);
-void   fn_8006F794(u8* self, u8* node);   // 0x8006F794
+void   TreeNodeFreeSubtree(u8* self, u8* node);   // 0x8006F794
 
 extern u8 gGame[];   // 0x803B53A0
 extern u8 gWorldState[];   // 0x803E6D00
@@ -267,13 +267,13 @@ void CharacterUpdateEffectTimer(u8* p) {
 }
 
 // Helper (inlined in the original): frees the subtree levels below `n`; nodes `depth` levels down
-// are released by recursing into fn_8006F794. Each node is two child pointers at +0 and +4.
+// are released by recursing into TreeNodeFreeSubtree. Each node is two child pointers at +0 and +4.
 static void FreeTree(u8* self, u8* n, int depth) {
     for (int k = 0; k < 8; k += 4) {
         u8* c = *(u8**)(n + k);
         if (c == NULL) continue;
         if (depth == 0) {
-            fn_8006F794(self, c);
+            TreeNodeFreeSubtree(self, c);
         } else {
             FreeTree(self, c, depth - 1);
             operator_delete(c);
@@ -284,7 +284,7 @@ static void FreeTree(u8* self, u8* n, int depth) {
 // 0x8006F794
 // Frees the tree node `node` together with its subtree (three levels freed inline, the fourth
 // level through recursion).
-void fn_8006F794(u8* self, u8* node) {
+void TreeNodeFreeSubtree(u8* self, u8* node) {
     FreeTree(self, node, 3);
     operator_delete(node);
 }

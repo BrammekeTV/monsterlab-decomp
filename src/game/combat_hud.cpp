@@ -530,13 +530,13 @@ void PartDbGetDef(PartDef* out, GameDb* db, s32 index);   // 0x80216838
 extern "C++" void UpdateAllZoneEntities(void);   // 0x80010228
 
 extern "C" {
-u8     fn_8006C65C(u8* obj);                                     // 0x8006C65C
+u8     Prop_IsHighlighted(u8* obj);                                     // 0x8006C65C
 
 s32    fn_8006C664(u8* obj);                                     // 0x8006C664
 
-void   fn_8006C66C(u8* obj, s32 state);                          // 0x8006C66C
+void   Prop_SetHighlight(u8* obj, s32 state);                          // 0x8006C66C
 
-void   fn_8006C6AC(u8* obj);                                     // 0x8006C6AC
+void   Prop_ClearHighlight(u8* obj);                                     // 0x8006C6AC
 
 void CombatHUDDisableInput(u32 a0);  // 0x800486A0
 
@@ -1127,10 +1127,10 @@ void CombatHudRefreshActions(void) {
             u8* obj = NULL;
             if (ent != NULL) obj = *(u8**)(ent + 0x20);
             if (obj != NULL) obj -= 0x264;
-            if (obj != NULL && fn_8006C65C(obj) != 0 && state[i] == -1) {
-                fn_8006C6AC(obj);
+            if (obj != NULL && Prop_IsHighlighted(obj) != 0 && state[i] == -1) {
+                Prop_ClearHighlight(obj);
             } else if (obj != NULL && state[i] != fn_8006C664(obj)) {
-                fn_8006C66C(obj, state[i]);
+                Prop_SetHighlight(obj, state[i]);
             }
         }
         state += 5;

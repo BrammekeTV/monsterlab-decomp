@@ -26,8 +26,8 @@ s32    SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);    
 int    SysSprintf(char* buf, const char* fmt, ...);                                        // 0x80142EF8
 void   UISetProgress(void* obj, f32 t);
 void   UISetText(void* el, const char* text, s32 a);                                       // 0x8019EFC8
-s32    fn_80067C30(u8* obj, u8* ctx);                                                      // 0x80067C30 (shape callback)
-void   fn_8006EF78(u8* p, u8* out);                                                        // 0x8006EF78
+s32    Projectile_SweepShapeCallback(u8* obj, u8* ctx);                                                      // 0x80067C30 (shape callback)
+void   TriggerZone_BuildJitteredBeam(u8* p, u8* out);                                                        // 0x8006EF78
 void*  fn_80070F4C(void);                                                                  // 0x80070F4C
 void   fn_80081004(u8* out, u8* obj, s32 idx, f32 t);                                      // 0x80081004
 void   fn_8008BA14(u8* p);                                                                 // 0x8008BA14 (caller also sets f1 = dt, unused)
@@ -147,11 +147,11 @@ extern "C" {
 
 // 0x80068450
 // Sweeps the thrown prop's path (previous position at +0x1A0, current at def +0) against every
-// zone object with the shape callback fn_80067C30. The context block passed to the callback holds
+// zone object with the shape callback Projectile_SweepShapeCallback. The context block passed to the callback holds
 // the (normalised) velocity direction, the swept sphere centre and radius, the owner (arg0),
 // the object being tested and the best hit. Returns 1 and stores the hit (+0x24C, +0x14C,
 // hit point at +0x1D0) unless the hit is a flagged non-hittable, else 0.
-s32 fn_80068450(u8* arg0) {
+s32 Projectile_SweepZoneObjects(u8* arg0) {
     f32 ctx[16];
     u8* def = *(u8**)(arg0 + 4);
     f32 dx = *(f32*)(def + 0x0) - *(f32*)(arg0 + 0x1A0);
@@ -272,7 +272,7 @@ s32 fn_80068450(u8* arg0) {
                                 fn_801B1778(shape, 0);
                             }
                             *(u8**)((u8*)ctx + 0x2C) = obj;
-                            fn_801B154C(*(u8**)(obj + 0x8C), kHashBase, fn_80067C30, (u8*)ctx);
+                            fn_801B154C(*(u8**)(obj + 0x8C), kHashBase, Projectile_SweepShapeCallback, (u8*)ctx);
                         }
                     }
                 }
@@ -301,7 +301,7 @@ s32 fn_80068450(u8* arg0) {
 // Script event handler for the effect events 11..14 (field 0 bits 20..26 select the event):
 // 11 spawns effect arg1+4 at +0x194 and orients its nodes along +0x1A0, 12 removes it, 13 / 14
 // create / remove the two list entries at +0x17C. Always ends with fn_801B5D94.
-void fn_8006E600(u8* arg0, u8* arg1) {
+void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
     u32 kind = (*(u32*)arg1 >> 20) & 0x7F;
     switch (kind) {
     case 11: {
@@ -389,7 +389,7 @@ void fn_8006E600(u8* arg0, u8* arg1) {
             if (*(u8**)(p + 0x17C) == NULL) {
                 u8* e = fn_801BE620(lbl_8047C790, *(u32*)(arg0 + 0x16C), pos, pos, 0, 0);
                 *(u8**)(p + 0x17C) = e;
-                if (e != NULL) fn_8006EF78(arg0, e);
+                if (e != NULL) TriggerZone_BuildJitteredBeam(arg0, e);
             }
         }
         break;

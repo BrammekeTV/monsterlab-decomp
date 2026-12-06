@@ -61,7 +61,7 @@ u8* Spawn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                        
 u8* Spawn_8005CC30(u8* p, s32 a, void* b, s32 c);                        // 0x8005CC30
 u8* Spawn_8006307C(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8006307C
 u8* Spawn_800636BC(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x800636BC
-s32 fn_80064568(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
+s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
 s32 Spawn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 void Entity_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4
 u8* Spawn_8006CCC4(u8* obj, s32 a1, void* a2, s32 a3);                   // 0x8006CCC4

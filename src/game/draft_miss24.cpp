@@ -29,7 +29,7 @@ void    fn_801DFEA8(u8* p, s32 a, s32 b);                // 0x801DFEA8 (script F
 void    fn_801DFF74(u8* p, u32 idx, f32 v);              // 0x801DFF74 (asm: idx < 0x20, stores f1)
 void    fn_801DFFCC(u8* p, s32 a, s32 b);                // 0x801DFFCC (script FSM add int)
 void    CharacterExplode(u8* obj);
-void*   fn_80069090(u8* obj);
+void*   Prop_TriggerExplode(u8* obj);
 void    fn_80074D60(s32 a);
 void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: lbl_803C4298, 0x43, 0)
 
@@ -254,7 +254,7 @@ void InitLabBooks(void) {
 void Explode(void* a0) {
     u32 flags = *(u32*)(*(u8**)((u8*)a0 + 0x4) + 0x1C);
     if (flags & 0x40) {
-        fn_80069090((u8*)a0);
+        Prop_TriggerExplode((u8*)a0);
         return;
     }
     if (flags & 0x20) {

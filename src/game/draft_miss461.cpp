@@ -245,7 +245,7 @@ void Gem_Spawn(u8* arg0) {
 // Teardown: removes the two entries at +0x17C from lbl_8047C790, posts event 0xC unless the flag
 // 0x04000000 is set on the object at +0x4, releases the entry at +0x178 under a lock, frees the
 // buffer at +0x204, then calls fn_801B4520.
-void fn_8006D68C(u8* arg0) {
+void TriggerZone_Teardown(u8* arg0) {
     ScopedLock lock;
     for (s32 i = 0; i < 2; i++) {
         u8* item = *(u8**)(arg0 + 0x17C + i * 4);

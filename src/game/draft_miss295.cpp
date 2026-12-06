@@ -15,7 +15,7 @@ void  fn_800A4EBC(u8* pair, s32 key, u8* srcTree);                              
 u8*   fn_800A526C(u8* map, u8* parent, u8 isLeft, u8 allGreater, u8* pair);   // 0x800A526C (returns the new node)
 void  fn_800A53B8(u8* dst, u8* src);                                            // 0x800A53B8
 u8*   fn_800A5AEC(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);   // 0x800A5AEC
-s32   fn_80067C30(u8* obj, u8* ctx);                                            // 0x80067C30 (shape callback)
+s32   Projectile_SweepShapeCallback(u8* obj, u8* ctx);                                            // 0x80067C30 (shape callback)
 void  fn_8006784C(u8* self);                                                    // 0x8006784C
 s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d); // 0x80138C40
 void  fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                     // 0x801B154C
@@ -66,7 +66,7 @@ extern "C" {
 // 0x800645C8
 // Starts a movement of the entity self (arg0) along the vector dir (arg1): scales it by the
 // movement params, sweeps a segment from the entity position along it against the world
-// (fn_80138C40) and the nearby zone entities (a sphere test through fn_80067C30), and works
+// (fn_80138C40) and the nearby zone entities (a sphere test through Projectile_SweepShapeCallback), and works
 // out the travel speed (+0x230) and a random side vector (+0x210) for the move.
 void fn_800645C8(u8* arg0, u8* arg1) {
     u8* params = *(u8**)(arg0 + 0x228);
@@ -131,7 +131,7 @@ void fn_800645C8(u8* arg0, u8* arg1) {
         mid[1] = (p1[1] + p0[1]) * 0.5f;
         mid[2] = (p1[2] + p0[2]) * 0.5f;
 
-        // Context for the per-entity callback fn_80067C30.
+        // Context for the per-entity callback Projectile_SweepShapeCallback.
         u8 ctx[0x34];
         *(f32*)(ctx + 0x00) = *(f32*)(arg1 + 0x0);
         *(f32*)(ctx + 0x04) = *(f32*)(arg1 + 0x4);
@@ -201,7 +201,7 @@ void fn_800645C8(u8* arg0, u8* arg1) {
                 if (d2 <= reach * reach) {
                     if (*(u32*)(*(u8**)(cand + 0x4) + 0x20) & 0x4000) fn_801B1778(shape, 0);
                     *(u8**)(ctx + 0x2C) = cand;
-                    fn_801B154C(*(u8**)(cand + 0x8C), kHashBase, fn_80067C30, ctx);
+                    fn_801B154C(*(u8**)(cand + 0x8C), kHashBase, Projectile_SweepShapeCallback, ctx);
                 }
             }
         }

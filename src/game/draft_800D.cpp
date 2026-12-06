@@ -4,7 +4,7 @@
 
 extern "C" {
 int   SysSprintf(char* buf, const char* fmt, ...);                 // 0x80142EF8
-void  fn_8006FAF4(u8* p, s32 a);                                   // 0x8006FAF4
+void  ExperimentBase_Delete(u8* p, s32 a);                                   // 0x8006FAF4
 void  fn_801455E0(f32* out, u8* quat);                    // 0x801455E0
 u8*   fn_801B3308(void);                                           // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                 // 0x801B3378
@@ -131,7 +131,7 @@ u8* fn_800D0C40(u8* arg0, s32 arg1) {
         fn_801FAB3C(arg0 + 0x384, -1);
         fn_801FA8C8(arg0 + 0x2D0, -1);
         fn_801FA048(arg0 + 0x1D0, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

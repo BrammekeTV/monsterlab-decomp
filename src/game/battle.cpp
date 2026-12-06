@@ -1525,15 +1525,15 @@ void  ReactionBuildForActionRow(char* out, s32 limb, void* fighter, s32 action);
 
 extern const char* const lbl_80389058[];   // 0x80389058 (reaction slot name table)
 
-void fn_800698DC(u8* p);
+void Prop_Teardown(u8* p);
 }
 
 typedef void (*VFnObjF32)(u8*, f32);
 
 extern "C" {
-void fn_800696C4(u8* p, s32 a1);
+void Prop_Despawn(u8* p, s32 a1);
 
-void fn_8006AADC(u8* p, f32 delta);
+void Prop_Update(u8* p, f32 delta);
 
 void fn_801ED130(u8* p);
 
@@ -1636,7 +1636,7 @@ extern "C++" u8 gBattleAnims;           // 0x805F8598
 extern "C" {
 void fn_80050164(u8* a0, u8* ctx);                                 // 0x80050164
 
-s32  fn_80069180(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns GameEntity_Reset's result, see fn_801B5BD8: 1)
+s32  Prop_Reset(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns GameEntity_Reset's result, see fn_801B5BD8: 1)
 
 typedef s32 (*VFn_i)(u8*);
 
@@ -2087,7 +2087,7 @@ u8* Limb_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x8004E874
-// Releases the object at +0x268 (if any), runs fn_800698DC and clears the byte at +0x28C.
+// Releases the object at +0x268 (if any), runs Prop_Teardown and clears the byte at +0x28C.
 void fn_8004E874(u8* arg0) {
     u8* temp_r0;
 
@@ -2096,7 +2096,7 @@ void fn_8004E874(u8* arg0) {
         FighterSlot_Delete(temp_r0, 1);
         *(s32*)(arg0 + 0x268) = 0;
     }
-    fn_800698DC(arg0);
+    Prop_Teardown(arg0);
     *(u8*)(arg0 + 0x28C) = 0;
 }
 }
@@ -2137,14 +2137,14 @@ s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2) {
 }
 
 // 0x8004EA70
-// Activates/resets an object: runs the base reset (fn_80069180), then either starts the idle
+// Activates/resets an object: runs the base reset (Prop_Reset), then either starts the idle
 // animation (when virtual 0xCC says so) or runs virtual 0x18 under a scoped lock, clears the
 // motion vectors, and re-arms every type-1 entry of the sub-lists with fn_80050164.
 s32 fn_8004EA70(u8* arg0, s32 arg1, s32 arg2) {
     ScopedLock lock;
     f32 pos[3];
 
-    s32 res = fn_80069180(arg0, arg1, arg2);
+    s32 res = Prop_Reset(arg0, arg1, arg2);
     if ((*(VFn_i*)(*(u8**)arg0 + 0xCC))(arg0) != 0) {
         if (*(u8*)(arg0 + 0x28C) != 0) {
             LimbPlayNamedAnim(arg0, (const char*)(arg0 + 0x28D), *(u8*)(arg0 + 0x38D));
@@ -2187,7 +2187,7 @@ s32 fn_8004EA70(u8* arg0, s32 arg1, s32 arg2) {
 
 // 0x8004ED00
 void fn_8004ED00(u8* arg0, s32 arg1) {
-    fn_800696C4(arg0, arg1);
+    Prop_Despawn(arg0, arg1);
     if (arg1 != 0) {
         fn_801ED130(arg0 + 0x94);
         *(u8*)(arg0 + 0x38E) = 0;
@@ -2196,7 +2196,7 @@ void fn_8004ED00(u8* arg0, s32 arg1) {
 
 // 0x8004ED50
 void fn_8004ED50(u8* arg0, f32 farg0) {
-    fn_8006AADC(arg0, farg0);
+    Prop_Update(arg0, farg0);
     (*(VFnObjF32*)(*(u8**)arg0 + 0x74))(arg0, farg0);
 }
 

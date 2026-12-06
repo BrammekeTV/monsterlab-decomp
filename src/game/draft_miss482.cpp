@@ -36,7 +36,7 @@ typedef f32 (*VFnObjRetF32)(u8*);
 typedef u8* (*VFnObjRetPtr)(u8*);
 
 // C++ linkage: defined in small_8003c.cpp without extern "C".
-void* fn_8003CDE0(void* p, s32 del);                                   // 0x8003CDE0
+void* TomatoSlapMob_Delete(void* p, s32 del);                                   // 0x8003CDE0
 
 extern "C" {
 void  operator_delete(void* p);                                        // 0x801D426C
@@ -49,7 +49,7 @@ u32   RandomU32(void);                                                 // 0x8014
 void* ScreenSetsCurrent(void* sets);                                   // 0x8018D1E4
 f64   fn_8033E8EC(f64 x);                                              // atan
 
-void  fn_8006FAF4(u8* p, s32 a);                                       // 0x8006FAF4
+void  ExperimentBase_Delete(u8* p, s32 a);                                       // 0x8006FAF4
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
 void  fn_800A17A0(u8* p);                                              // 0x800A17A0
 void  fn_800A7D88(u8* obj, u32 hash);                                  // 0x800A7D88
@@ -183,7 +183,7 @@ u8* fn_800B268C(u8* arg0, s32 arg1) {
         fn_801FA048(arg0 + 0x360, -1);
         fn_801F9598(arg0 + 0x2AC, -1);
         fn_801F6238(arg0 + 0x1F0, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -283,7 +283,7 @@ u8* TomatoSlap_Delete(u8* arg0, s32 arg1) {
         fn_801B3378(fn_801B3308(), arg0 + 0x3E4);
         fn_801F6238(arg0 + 0x868, -1);
         fn_801F81E0(arg0 + 0x3E4, -1);
-        __destroy_arr(arg0 + 0x90, (void (*)(void*, s32))fn_8003CDE0, 0x34, 7);
+        __destroy_arr(arg0 + 0x90, (void (*)(void*, s32))TomatoSlapMob_Delete, 0x34, 7);
         Challenge_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

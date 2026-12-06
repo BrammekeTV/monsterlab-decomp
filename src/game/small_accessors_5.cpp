@@ -37,7 +37,7 @@ extern "C" s32 fn_8001B094(u8* a3) {
 }
 
 // 0x8003CF14
-extern "C" u8* fn_8003CF14(u8* a3) {
+extern "C" u8* TomatoSlapMob_GetPosition(u8* a3) {
     // The block pointer at +8, moved to its +0x68 sub-block.
     return *(u8**)(a3 + 8) + 0x68;
 }

@@ -567,7 +567,7 @@
 0x800554DC fn_800554DC src/game/draft_miss122.cpp
 0x801E5C3C fn_801E5C3C src/game/draft_miss122.cpp
 0x80206B6C fn_80206B6C src/game/draft_miss122.cpp
-0x8006A764 fn_8006A764 src/game/draft_miss123.cpp
+0x8006A764 Prop_UpdateNode src/game/draft_miss123.cpp
 0x8005A244 fn_8005A244 src/game/draft_miss131.cpp
 0x8005C158 fn_8005C158 src/game/draft_miss131.cpp
 0x801ABA2C fn_801ABA2C src/game/draft_miss131.cpp
@@ -613,7 +613,7 @@
 - RendEndFrame src/game/draft_miss162.cpp
 0x801F3BB8 fn_801F3BB8 src/game/draft_miss162.cpp
 - ZoneEffectsUpdate src/game/draft_miss163.cpp
-0x800699E4 fn_800699E4 src/game/draft_miss163.cpp
+0x800699E4 Prop_SetState src/game/draft_miss163.cpp
 0x80155D70 fn_80155D70 src/game/draft_miss163.cpp
 0x80196678 UIRenderModule_PushMatrix src/game/draft_miss163.cpp
 0x801FC1EC fn_801FC1EC src/game/draft_miss163.cpp
@@ -855,7 +855,7 @@
 - WorldFindLocator src/game/draft_miss4.cpp
 - snprintf src/game/draft_miss4.cpp
 - vsnprintf src/game/draft_miss4.cpp
-0x8006AADC fn_8006AADC src/game/draft_miss4.cpp
+0x8006AADC Prop_Update src/game/draft_miss4.cpp
 0x80147554 fn_80147554 src/game/draft_miss4.cpp
 0x8019BE40 UIPlayAnim src/game/draft_miss4.cpp
 0x801EB7A4 fn_801EB7A4 src/game/draft_miss4.cpp
@@ -922,7 +922,7 @@
 0x80069638 fn_80069638 src/game/draft_miss51b.cpp
 0x80074D80 fn_80074D80 src/game/draft_miss51b.cpp
 0x80012CB0 GameUpdateCountdownTimer src/game/draft_miss52.cpp
-0x80069180 fn_80069180 src/game/draft_miss52.cpp
+0x80069180 Prop_Reset src/game/draft_miss52.cpp
 0x801BBB68 HudSendEvent src/game/draft_miss52.cpp
 0x8012F64C fn_8012F64C src/game/draft_miss521.cpp
 0x8013E46C fn_8013E46C src/game/draft_miss521.cpp
@@ -1455,7 +1455,7 @@
 0x80062C40 fn_80062C40 src/game/small_8006.cpp
 0x80062C80 fn_80062C80 src/game/small_8006.cpp
 0x800636BC fn_800636BC src/game/small_8006.cpp
-0x800676E0 fn_800676E0 src/game/small_8006.cpp
+0x800676E0 Vec3NormalizeGetLength src/game/small_8006.cpp
 0x800677A0 fn_800677A0 src/game/small_8006.cpp
 - FixUpProjectileEntityCallback src/game/small_8006c.cpp
 0x80069028 fn_80069028 src/game/small_8006c.cpp

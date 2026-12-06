@@ -33,7 +33,7 @@ void fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (
 
 void fn_800A7D88(void*, u32);  // 0x800A7D88 (send event hash to obj)
 
-void fn_8006AADC(u8* p, f32 delta);                              // 0x8006AADC (base update)
+void Prop_Update(u8* p, f32 delta);                              // 0x8006AADC (base update)
 
 void fn_801B7020(u8* p);                                         // 0x801B7020
 
@@ -5399,7 +5399,7 @@ void fn_800ACEEC(u8* arg0, f32 farg0) {
         }
         n = *(u8**)(n + 0x8);
     }
-    fn_8006AADC(arg0, farg0);
+    Prop_Update(arg0, farg0);
     (*(VFnObjF32*)(*(u8**)arg0 + 0x74))(arg0, farg0);
     n = *(u8**)(arg0 + 0xB0);
     while (n != NULL) {
@@ -5697,7 +5697,7 @@ void fn_800ADC7C(u8* p, f32 dt) {
         }
         node = *(u8**)(node + 0x8);
     }
-    fn_8006AADC(p, dt);
+    Prop_Update(p, dt);
     (*(void (**)(void*, f32))(*(u8**)p + 0x74))(p, dt);
     node = *(u8**)(p + 0xB0);
     while (node != NULL) {
@@ -6746,7 +6746,7 @@ void fn_800B15B4(u8* p, f32 delta) {
             *(u32*)(t + 0x20) |= 1;
         }
     }
-    fn_8006AADC(p, delta);
+    Prop_Update(p, delta);
     (*(UpdateFn*)(*(u8**)p + 0x74))(p, delta);
     for (u8* n = *(u8**)(p + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
         u8* child = *(u8**)(n + 0x4);

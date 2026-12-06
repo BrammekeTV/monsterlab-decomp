@@ -22,7 +22,7 @@ void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 
 void  Challenge_ResetHintTimer(u8* p);                                        // 0x800223DC
 s32   fn_80031114(void* list, f32* v);                           // 0x80031114
-u8*   fn_8003CF14(u8* p);                                        // 0x8003CF14 (returns *(p+8) + 0x68)
+u8*   TomatoSlapMob_GetPosition(u8* p);                                        // 0x8003CF14 (returns *(p+8) + 0x68)
 
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void* fn_80209814(void* v);                                      // 0x80209814
@@ -296,7 +296,7 @@ void TomatoSlap_PickTarget(u8* arg0) {
             *(u8*)(slot + 0xBD) = 1;
             f32 speed = *(f32*)(arg0 + 0x390);
             u8* from = *(u8**)(arg0 + *(s32*)(arg0 + 0x3E0) * 4 + 0x244);
-            u8* to = fn_8003CF14(slot + 0x90);
+            u8* to = TomatoSlapMob_GetPosition(slot + 0x90);
             f32 dx = *(f32*)(to + 0x0) - *(f32*)(from + 0x68);
             f32 dy = *(f32*)(to + 0x4) - *(f32*)(from + 0x6C);
             f32 dz = *(f32*)(to + 0x8) - *(f32*)(from + 0x70);
@@ -324,7 +324,7 @@ void TomatoSlap_PickTarget(u8* arg0) {
 // become ready: parks the six element pairs, then for each ready slot copies its position into
 // the companion element and keeps the nearest one within reach (kind 1 = +0x1FC, kind 0 = +0x244)
 // in +0x3D8/+0x3DC/+0x3E0.
-void fn_8003C048(u8* arg0) {
+void TomatoSlap_FindNearestTarget(u8* arg0) {
     f32 zero = lbl_805FCFAC;
     f32 best = zero;
     *(u8**)(arg0 + 0x3D8) = NULL;

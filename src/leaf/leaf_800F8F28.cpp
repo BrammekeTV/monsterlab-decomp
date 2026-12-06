@@ -6,7 +6,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_8006CE08(u8*);
+extern "C" void Hazard_StopEffect(u8*);
 
 // 0x800F8F28
 void StopHazardEffect(void* a3) {
@@ -16,5 +16,5 @@ void StopHazardEffect(void* a3) {
     if (t2 == 0) {
         return;
     }
-    fn_8006CE08(((u8*)(uintptr_t)(a3)));
+    Hazard_StopEffect(((u8*)(uintptr_t)(a3)));
 }

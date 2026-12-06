@@ -103,7 +103,7 @@ void BugCatchCurvedTarget_Update(u8* arg0, f32 farg0) {
 // 0x8006D9A0
 // Counts active sub-entries: five 8-byte slots when the tag at +0x9C -> +8 is 0x6DB80004 (the
 // virtual at 0x4C reports 0), otherwise five fixed pointer/flag fields.
-s32 fn_8006D9A0(u8* arg0) {
+s32 TriggerZone_CountContacts(u8* arg0) {
     s32 count = 0;
     u32 tag = *(u32*)(*(u8**)(arg0 + 0x9C) + 0x8);
     if (tag - 0x6DB80000u == 4u) {
