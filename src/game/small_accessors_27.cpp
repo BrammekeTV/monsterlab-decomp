@@ -315,13 +315,3 @@ extern "C" f32 fn_800C4488(u8* a3) {
 extern "C" f32 fn_800CF714(u8* a3) {
     return fn_800C8A5C(a3 + 0xF4);
 }
-
-// 0x8020B05C
-extern "C" f32 AudioGetMusicVolume(void) {
-    return fn_801FFC48();
-}
-
-// 0x8020B154
-extern "C" f32 fn_8020B154(void) {
-    return fn_801FFF1C();
-}

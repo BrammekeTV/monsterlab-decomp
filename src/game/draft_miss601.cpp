@@ -7,8 +7,7 @@ extern u8* gBattle;                 // 0x805FBBB8
 extern void* gEventMgr;
 extern void* gScreenSets;
 extern s32 gSelectedPart;
-extern u8 gWorldState[];            // 0x803E6D00 (first word points to the world block)
-extern s32 gZoneResourceSize;
+
 extern u8 lbl_805FB0BE;             // 0x805FB0BE
 extern u8* lbl_805FB088;            // 0x805FB088
 extern u8* lbl_805FB078[];          // 0x805FB078
@@ -36,7 +35,7 @@ void UIImage_SetTexture(u32 hash, BOOL tex);
 ScriptValue UITextureList_GetTexture(u32 hash, s32 index);
 s32 fn_8019CC7C(void* el, u32 flag);
 void operator_delete(void* p);
-s32 rand(void);
+
 f32 cosf(f32 x);
 f32 sinf(f32 x);
 void* memset(void* p, int c, unsigned long n);
@@ -48,8 +47,7 @@ u8* fn_801B37C4(u8* p, s32 del);            // 0x801B37C4
 void fn_801B1668(void* p);                  // 0x801B1668
 void fn_801B4520(u8* p);                    // 0x801B4520
 void fn_801B55F4(u8* obj, u8* out, s32 idx); // 0x801B55F4
-BOOL fn_801C6634(u8* col);                  // 0x801C6634
-u8* fn_801C668C(u8* key);                   // 0x801C668C
+
 s32 fn_801DA780(u8* a3);                    // 0x801DA780
 u8* fn_801DA788(u8* a3, s32 i);             // 0x801DA788
 void fn_80050164(u8* a0, u8* ctx);                  // 0x80050164
@@ -369,46 +367,6 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
     }
     gSelectedPart = -1;
     lbl_805FB0BE = 0;
-}
-
-// 0x8005E514
-// Picks a random entry from the table at +0xBA0 into arg1 while the flags at +0xA08 ask for it.
-s32 AiGoal_PickRandomWaypoint(u8* arg0, u8* arg1) {
-    u8* ws = *(u8**)gWorldState;
-    u8* zone = *(u8**)(ws + 0x1A4) + (s32)(*(u16*)(*(u8**)(arg0 + 0x4) + 0x30)) * gZoneResourceSize;
-    if (*(u8*)(zone + 0xC0) != 0 && fn_801C6634(arg0 + 0xBA0)) {
-        s32 a08 = *(s32*)(arg0 + 0xA08);
-        s32 var29 = 0;
-        if (!(a08 & 0x10) || !(a08 & 8) || fn_801C6634(arg1 + 8) == 0 || (*(s32*)(arg0 + 0xA08) & 2)) {
-            var29 = 1;
-        }
-        if (var29 != 0) {
-            for (;;) {
-                if (!(fn_801C6634(arg1 + 8) == 0 || (*(s32*)(arg0 + 0xA08) & 2))) {
-                    break;
-                }
-                u8* e = fn_801C668C(arg0 + 0xBA0);
-                if (e == NULL || *(u8*)(e + 0x14) == 0) {
-                    break;
-                }
-                u8* ent = e + (rand() % *(u8*)(e + 0x14)) * 4;
-                *(u8*)(arg1 + 0x8) = *(u8*)(ent + 0x16);
-                *(u8*)(arg1 + 0x9) = *(u8*)(ent + 0x17);
-                *(u16*)(arg1 + 0xA) = *(u16*)(ent + 0x18);
-                u8* e2 = fn_801C668C(arg0 + 0xBA0);
-                if (e2 != NULL) {
-                    *(f32*)(arg0 + 0xB94) = *(f32*)(e2 + 0x4);
-                    *(f32*)(arg0 + 0xB98) = *(f32*)(e2 + 0x8);
-                    *(f32*)(arg0 + 0xB9C) = *(f32*)(e2 + 0xC);
-                    *(f32*)(arg0 + 0x9E8) = *(f32*)(e2 + 0x4);
-                    *(f32*)(arg0 + 0x9EC) = *(f32*)(e2 + 0x8);
-                    *(f32*)(arg0 + 0x9F0) = *(f32*)(e2 + 0xC);
-                }
-                *(s32*)(arg0 + 0xA08) = (*(s32*)(arg0 + 0xA08) | 8) & ~2;
-            }
-        }
-    }
-    return 1;
 }
 
 // 0x800698DC

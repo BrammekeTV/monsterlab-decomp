@@ -9,11 +9,8 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 typedef void (*FreeFn)(void* p, void* heap);
 typedef s32  (*WidgetPosFn)(void* el, s32 a, f32 x, f32 y);
-typedef void (*LockedVFn)(void* obj, s32 a);
 
 extern "C++" void*        SpawnHelperAttached(void* a, void* owner, void* b);   // 0x8000C508 (C++ linkage, game_spawn.cpp)
 extern "C++" void*        gEventMgr;       // 0x805FB6C8
@@ -22,11 +19,7 @@ extern "C++" void*        gScreenSets;     // 0x805FB654
 extern "C" {
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void*  IdPoolNext(void* pool);                                                                  // 0x801E6EB0
-void   LimbStatusInit(u8** field, PartInstance** part);                                         // 0x80214A58
-s32    PartGetCurrentHealth(const PartInstance* p);                                             // 0x8021EF68
-void   PartSetHealth(PartInstance* p, s32 hp);                                                  // 0x8021D8EC
-void   ScopedLockCtor(ScopedLock* l);                                                           // 0x801F5384
-void   ScopedLockDtor(ScopedLock* l, s32 flags);                                                // 0x801F53B0
+
 void*  ScreenSetFindWidget(void* set, u32 hash);                                                // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                                                           // 0x8018D1E4
 void   SirFinishLoad(void* loader, void** handle);                                              // 0x801E6C44
@@ -34,10 +27,7 @@ void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags); 
 u32    StringHash(const char* s);                                                               // 0x801EB704
 int    SysSprintf(char* buf, const char* fmt, ...);
 
-s32    WorldGetPhase(void* world);                                                              // 0x800D83A8
-void   WorldSendEvent(void* world, s32 id, int a, int b, int c);                                // 0x800D87EC
 BOOL   ZoneIsLoaded(void* world, s32 zone);                                                     // 0x8012F408
-u8*    fn_80062C80(u8* p, s32 type, u8* rec, s32 reset);                                                                      // 0x80062C80 (base ctor, returns this)
 
 BOOL   fn_8013E464(void);                                                                       // 0x8013E464
 void   fn_8016964C(u8* mgr, u8* tex);                                                           // 0x8016964C
@@ -53,10 +43,9 @@ char*  fn_801D8ADC(char* s);                                                    
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
 void   fn_801EBA20(void* list, void* item);                                                     // 0x801EBA20
 
-extern u8          gGame[];                  // 0x803B53A0
 extern u8          gIdPool[];                // 0x8048A8F0
 extern u8          gWorldState[];            // 0x803E6D00
-extern u8          lbl_80359A28[];           // 0x80359A28 (vtable)
+
 extern f32         lbl_80345FC0[];           // 0x80345FC0 (3 floats)
 extern u8          lbl_803C75C8[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 
@@ -77,65 +66,6 @@ extern u8*         lbl_805FB2B8;             // 0x805FB2B8 name entry state (0x1
 
 extern u8*         lbl_805FB5A8;             // 0x805FB5A8 (texture manager)
 extern u8*         lbl_805FB608;             // 0x805FB608 (heap-like object, free function at +4)
-extern u8*         lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
-
-static inline BOOL PartAlive(const PartInstance* p) { return p != NULL && PartGetCurrentHealth(p) > 0; }
-
-// 0x8004DE74
-// Applies damage to the five limb parts of a monster: clamps health at 0 (calling slot 0x18 of
-// the limb's effect object under a lock when a limb other than 1 or 4 dies), then, if it is the
-// player's monster, sends the damage event and ends the fight when all limbs are gone.
-void CharacterDamageAllParts(void* mon, s32 kind) {
-    u8* m = (u8*)mon;
-    if (*(s32*)(m + 0xC4C) == 0) return;
-    for (s32 i = 0; i < 5; i++) {
-        u8* elem = *(u8**)(*(u8**)(m + 0xC4C) + i * 4);
-        if (elem == NULL) continue;
-        PartInstance* part = *(PartInstance**)(m + 0x89C + i * 4);
-        s32 hp = PartGetCurrentHealth(part) - kind;
-        if (hp <= 0) {
-            hp = 0;
-            if (i != 4 && i != 1) {
-                u8* fx = *(u8**)(m + 0xC50 + i * 4);
-                ScopedLock lock;
-                ScopedLockCtor(&lock);
-                (*(LockedVFn*)(*(u8**)fx + 0x18))(fx, 0);
-                ScopedLockDtor(&lock, -1);
-            }
-        }
-        PartSetHealth(*(PartInstance**)(m + 0x89C + i * 4), hp);
-        PartInstance* np = *(PartInstance**)(m + 0x89C + i * 4);
-        *(PartInstance**)elem = np;
-        if (np != NULL) LimbStatusInit((u8**)(elem + 0x28), (PartInstance**)elem);
-    }
-    if (m == *(u8**)(gGame + 0xD614)) {
-        if (kind > 0) WorldSendEvent(gGame + 0xD5F0, 0x520CC75C, 0, 0, 0);
-        BOOL allDead = FALSE;
-        if (!PartAlive(*(PartInstance**)(m + 0x8AC)) ||
-            (!PartAlive(*(PartInstance**)(m + 0x89C)) && !PartAlive(*(PartInstance**)(m + 0x8A4)) &&
-             !PartAlive(*(PartInstance**)(m + 0x8A8)) && !PartAlive(*(PartInstance**)(m + 0x8A0)))) {
-            allDead = TRUE;
-        }
-        if (allDead && WorldGetPhase(gGame + 0xD5F0) == 2) {
-            GameFlowSignal(0x8A9EB7D1, 0, 0);
-            *(s32*)(lbl_805FBBE0 + 0x104) = 9;
-        }
-    }
-}
-
-// 0x8005CA88
-// Constructor: runs the base constructor, installs the vtable and, if the object has a
-// definition at +4, sets flag 8 in its +0x1C and byte 3 at +0x34.
-u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset) {
-    fn_80062C80(p, type, rec, reset);
-    u8* def = *(u8**)(p + 0x4);
-    *(void**)p = lbl_80359A28;
-    if (def != NULL) {
-        *(s32*)(def + 0x1C) = *(s32*)(def + 0x1C) | 8;
-        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 3;
-    }
-    return p;
-}
 
 extern "C" u8* PortModIcon(const char* name);   // PC port
 

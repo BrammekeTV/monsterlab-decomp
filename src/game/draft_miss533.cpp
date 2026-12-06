@@ -5,12 +5,9 @@ extern "C" {
 
 extern "C" {
 void BufferFree(void* p);
-void CatchMinigame_UpdateObjects(void* g, f32 dt);
-void Challenge_UpdateHints(u8* p, f32 v);
-void fn_80022390(void);
-void fn_800223D8(void);
+
 void fn_8018D2B8(const char* fmt, ...);
-void fn_8020A398(s32 handle);
+
 void operator_delete(void* p);
 extern u8 lbl_803C4298[];
 extern u8 lbl_803813DC[];
@@ -19,32 +16,6 @@ extern u8 lbl_805FB1A1;
 }
 
 extern "C" {
-
-// 0x8002F6DC
-void CatchMinigame_UpdateHints(u8* arg0, f32 farg0) {
-    Challenge_UpdateHints(arg0, farg0);
-    CatchMinigame_UpdateObjects(arg0, farg0);
-}
-
-// 0x8002FCD4
-// Releases the handle at +0xF78 (if set), then runs the shared cleanup fn_80022390.
-void CatchMinigame_StopSound(u8* arg0) {
-    s32 handle = *(s32*)(arg0 + 0xF78);
-    if (handle > 0) {
-        fn_8020A398(handle);
-    }
-    fn_80022390();
-}
-
-// 0x8002FD18
-// Releases the handle at +0xF78 (if set), then runs the shared cleanup fn_800223D8.
-void CatchMinigame_StopSoundQuit(u8* arg0) {
-    s32 handle = *(s32*)(arg0 + 0xF78);
-    if (handle > 0) {
-        fn_8020A398(handle);
-    }
-    fn_800223D8();
-}
 
 // 0x8007DD38
 // Searches the table at +0x28 (count at +0x24, 0x20-byte entries) for the u32 key arg1.

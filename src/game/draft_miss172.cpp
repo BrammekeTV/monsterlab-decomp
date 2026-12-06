@@ -21,7 +21,7 @@ extern "C++" u8* fn_801B55A8(u8* ent);        // 0x801B55A8 (C++ linkage; return
 extern "C" {
 void* CharacterFind(s32 id);                                          // 0x800E876C
 void EntitySyncTransform(void* entity, int a);                        // 0x801B4F4C
-void LabInventoryReset(u8* inv);                                      // lab_inventory.cpp
+
 u32 RandomU32(void);                                                  // 0x80143460
 void* ScreenSetFindWidget(void* set, u32 hash);                       // 0x80198E34
 void* SpawnHelper(void* owner, void* target);                         // 0x8000C478
@@ -257,106 +257,6 @@ void fn_8013AFF0(void) {
         (*(WidgetFn*)(*(u8**)(w2 + 0x138) + 0x30))(w2, 2);
         (*(WidgetFn*)(*(u8**)(w3 + 0x138) + 0x2C))(w3, 2);
     }
-}
-
-// 0x80222300
-// Resets a save block to its new-game defaults (counters zeroed, id slots set to -1).
-void SaveReset(u8* s) {
-    *(s32*)(s + 0xFC) = 0;
-    *(s32*)(s + 0xF8) = 0;
-    *(s32*)(s + 0xF4) = 0;
-    *(s32*)(s + 0xF0) = 0;
-    *(s32*)(s + 0xE4) = 0;
-    *(s32*)(s + 0xE0) = 0;
-    // Castle access 0 and 19 are open in a new save: bits 0 and 19 of the 64-bit set at +0xE8 (SaveCheckFlag2).
-    // The original stores 0x80001 at +0xEC, the low word on the Wii; the set is a native u64 here.
-    *(u64*)(s + 0xE8) = 0x80001;
-    *(s32*)(s + 0x104) = -1;
-    *(s32*)(s + 0x108) = -1;
-    *(s32*)(s + 0x10C) = -1;
-    *(s32*)(s + 0x6AC) = -1;
-    *(s32*)(s + 0x6A8) = 0;
-    *(s32*)(s + 0x1C) = 0;
-    *(s32*)(s + 0x18) = 0;
-    *(s32*)(s + 0x14) = 0;
-    *(s32*)(s + 0x10) = 0;
-    *(s32*)(s + 0x120) = 0;
-    *(s32*)(s + 0x11C) = 0;
-    *(u8*)(s + 0x124) = 0;
-    *(s32*)(s + 0x3C) = 0;
-    *(s32*)(s + 0x38) = 0;
-    *(s32*)(s + 0x34) = 0;
-    *(s32*)(s + 0x30) = 0;
-    *(s32*)(s + 0x2C) = 0;
-    *(s32*)(s + 0x28) = 0;
-    *(s32*)(s + 0x24) = 0;
-    *(s32*)(s + 0x20) = 0;
-    *(s32*)(s + 0x128) = 0;
-    *(s32*)(s + 0x12C) = 0;
-    *(s32*)(s + 0x8EC) = 0;
-    *(s32*)(s + 0x8F0) = 0;
-    *(s32*)(s + 0x8F4) = 0;
-    *(s32*)(s + 0x8F8) = 0;
-    *(s32*)(s + 0x908) = 0;
-    *(s32*)(s + 0x90C) = 0;
-    *(s32*)(s + 0x134) = 0;
-    *(s32*)(s + 0x904) = 0;
-    *(s32*)(s + 0x900) = 0;
-    *(s32*)(s + 0x144) = 0;
-    *(s32*)(s + 0x140) = 0;
-    *(s32*)(s + 0x118) = 0;
-    *(s32*)(s + 0x138) = -1;
-    *(s32*)(s + 0x148) = 0;
-    *(u8*)(s + 0xA24) = 0;
-    *(s32*)(s + 0x110) = 0;
-    *(s32*)(s + 0x6B8) = 0;
-    *(s32*)(s + 0x6B4) = 0;
-    *(s32*)(s + 0x114) = 0;
-    *(s32*)(s + 0x910) = 1;
-    *(s32*)(s + 0xA20) = 0;
-    *(s32*)(s + 0x8E8) = 0;
-    // 0x9C bytes of byte flags at +0x40
-    for (s32 i = 0; i < 0x9C; i++) *(u8*)(s + 0x40 + i) = 0;
-    // 47 records of 6 words at +0x150, stride 0x18
-    for (s32 i = 0; i < 0x2F; i++) {
-        u8* r = s + i * 0x18;
-        *(s32*)(r + 0x160) = 0;
-        *(s32*)(r + 0x15C) = 0;
-        *(s32*)(r + 0x158) = 0;
-        *(s32*)(r + 0x154) = 0;
-        *(s32*)(r + 0x150) = 0;
-        *(s32*)(r + 0x164) = 0;
-    }
-    for (s32 o = 0x5B8; o <= 0x6A4; o += 4) *(s32*)(s + o) = 0;
-    for (s32 o = 0x6BC; o <= 0x738; o += 4) *(s32*)(s + o) = -1;
-    LabInventoryReset(s + 0xA30);
-    *(s32*)(s + 0x928) = 0;
-    *(s32*)(s + 0x92C) = 0;
-    *(s32*)(s + 0x930) = 0;
-    *(s32*)(s + 0x934) = 0;
-    *(s32*)(s + 0x938) = 0;
-    *(s32*)(s + 0x93C) = 0;
-    *(s32*)(s + 0x940) = 0;
-    *(s32*)(s + 0x944) = 0;
-    *(s32*)(s + 0x948) = 0;
-    *(s32*)(s + 0x94C) = 0;
-    *(s32*)(s + 0x950) = 0;
-    *(s32*)(s + 0x954) = 0;
-    *(s32*)(s + 0x958) = 0;
-    *(s32*)(s + 0x980) = 0;
-    *(s32*)(s + 0x9A8) = 0;
-    *(s32*)(s + 0x95C) = 0;
-    *(s32*)(s + 0x984) = 0;
-    *(s32*)(s + 0x9AC) = 0;
-    for (s32 o = 0x960; o <= 0x97C; o += 4) {
-        *(s32*)(s + o) = 0;
-        *(s32*)(s + o + 0x28) = 0;
-        *(s32*)(s + o + 0x50) = 0;
-    }
-    for (s32 o = 0xA04; o <= 0xA18; o += 4) *(s32*)(s + o) = 0;
-    for (s32 o = 0x9D0; o <= 0xA00; o += 4) *(s32*)(s + o) = 0;
-    *(s32*)(s + 0xA1C) = 0;
-    *(u8*)(s + 0xA25) = 1;
 }
 
 // 0x800446BC

@@ -18,16 +18,14 @@ void  fn_80081CB0(u8* obj, u8* owner);                                // 0x80081
 s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                   // 0x80145F9C
-u8*   fn_801B161C(u8* p, u32 key);                                    // 0x801B161C
-void* fn_801B18E4(u8* list);                                          // 0x801B18E4
+
 u8*   fn_801B3308(void);                                              // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                      // 0x801B3310
 void* fn_801B50FC(u8* p);                                             // 0x801B50FC
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 void  fn_801C5C74(u8* obj, f32* a, f32* b);                           // 0x801C5C74
 void  fn_801C5CC0(u8* obj, f32* a, f32* b);                           // 0x801C5CC0
-void  fn_801CA004(u8* obj, const f32* v);                             // 0x801CA004
-void  fn_801CA30C(u8* obj, const f32* v);                             // 0x801CA30C
+
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
 void* fn_80209814(void* v);                                           // 0x80209814
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                     // 0x8020B1C8
@@ -36,7 +34,7 @@ s32   rand(void);                                                     // 0x80337
 
 extern u8 gWorldState[];                  // 0x803E6D00
 extern u8 lbl_803C4298[];                 // 0x803C4298
-extern f32 lbl_803C6990[];                // 0x803C6990 (gravity vector)
+
 extern s32 lbl_803467AC[];                // 0x803467AC
 extern s32 lbl_803467B8[];                // 0x803467B8
 extern f32 lbl_803467A0[];                // 0x803467A0
@@ -70,9 +68,7 @@ extern f32 lbl_805FD558;                  // 0x805FD558
 extern f32 lbl_805FD55C;                  // 0x805FD55C
 extern f32 lbl_805FD560;                  // 0x805FD560
 extern f32 lbl_805FD52C;                  // 0x805FD52C
-extern f32 lbl_805FD800;                  // 0x805FD800 (0.0f)
-extern f32 lbl_805FD838;                  // 0x805FD838 (+epsilon)
-extern f32 lbl_805FD83C;                  // 0x805FD83C (-epsilon)
+
 }
 
 extern "C++" s32 gZoneResourceSize;       // 0x805FB94C
@@ -83,8 +79,6 @@ typedef s32  (*IsDoneFn)(u8* self);
 typedef void (*SetFlagFn)(u8* self, s32 v);
 typedef f32* (*GetTargetFn)(u8* self, u8* a, u8* b);
 typedef void* (*AttachFn)(u8* self, u8* owner);
-
-static const u32 kHashBucket = 0x17C7F120u;  // "Bucket"
 
 // sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
 static inline f32 SqrtPos(f32 x) { return x <= 0.0f ? 0.0f : sqrtf(x); }
@@ -562,211 +556,6 @@ void fn_8007D860(u8* self) {
     }
     f32 d = lbl_80346590[RaySceneTest(NULL)];
     *(f32*)(self + 0x38C) = lbl_803465B0[RaySceneTest(NULL)] / d;
-}
-
-// 0x80082120
-// Sets up a toss to the end point p: stores it at +0x28C, derives the launch velocity (+0x298..)
-// from start (+0x280) over duration +0x278 under gravity, and solves for the flight time at +0x27C.
-void fn_80082120(u8* obj, f32* p) {
-    f32 half = 0.5f;
-    f32 zero = lbl_805FD800;
-    f32 speed = *(f32*)(obj + 0x2B0);
-    f32 dur = *(f32*)(obj + 0x278);
-    f32 invDur = 1.0f / dur;
-    f32 ex = p[0];
-    f32 ey = p[1];
-    f32 ez = p[2];
-    *(f32*)(obj + 0x28C) = ex;
-    *(f32*)(obj + 0x290) = ey;
-    *(f32*)(obj + 0x294) = ez;
-    f32 k = dur * ((half * speed) * dur);
-    f32 sx0 = *(f32*)(obj + 0x280);
-    f32 sy1 = *(f32*)(obj + 0x284);
-    f32 sz0 = *(f32*)(obj + 0x288);
-    f32 gx = lbl_803C6990[0] * k;
-    f32 gy = lbl_803C6990[1] * k;
-    f32 gz = lbl_803C6990[2] * k;
-    f32 vx = (ex - (gx + sx0)) * invDur;
-    f32 vy = (ey - (gy + sy1)) * invDur;
-    f32 vz = (ez - (gz + sz0)) * invDur;
-    *(f32*)(obj + 0x298) = vx;
-    *(f32*)(obj + 0x29C) = vy;
-    *(f32*)(obj + 0x2A0) = vz;
-    f32 z0 = sz0 - zero;
-    f32 a = *(f32*)(obj + 0x2B0) * (half * lbl_803C6990[2]);
-    f32 disc = (vz * vz) - ((4.0f * a) * z0);
-    f32 root = zero;
-    if (!(disc <= zero)) root = sqrtf(disc);
-    f32 nb = -vz;
-    f32 den = 2.0f * a;
-    f32 t1 = (nb + root) / den;
-    f32 t2 = (nb - root) / den;
-    if (t1 <= t2) t1 = t2;
-    *(f32*)(obj + 0x27C) = t1;
-}
-
-// 0x80082C04
-// Sets the vector v (+ a 0 w) on every child at +0x14.. (count at +0xC): if v is within epsilon of
-// zero the children get the fixed pair (0,0,1)/(0,0,1), otherwise v itself.
-void fn_80082C04(u8* self, f32* v) {
-    f32 vec[4];
-    f32 zero = lbl_805FD800;
-    f32 x = v[0], y = v[1], z = v[2];
-    vec[0] = x;
-    vec[1] = y;
-    vec[2] = z;
-    vec[3] = zero;
-    s32 small = 0;
-    if (x <= lbl_805FD838 && x >= lbl_805FD83C && y <= lbl_805FD838 && y >= lbl_805FD83C &&
-        z <= lbl_805FD838 && z >= lbl_805FD83C && zero <= lbl_805FD838 && zero >= lbl_805FD83C) {
-        small = 1;
-    }
-    if (small != 0) {
-        f32 one = 1.0f;
-        u8* p = self;
-        for (s32 i = 0; i < *(s32*)(self + 0xC); i++) {
-            if (*(u8**)(p + 0x14) != NULL) {
-                f32 axis[7];
-                axis[0] = zero;
-                axis[1] = zero;
-                axis[2] = one;
-                axis[3] = zero;
-                axis[5] = zero;
-                axis[4] = zero;
-                axis[6] = one;
-                fn_801CA30C(*(u8**)(p + 0x14), axis);
-            }
-            p += 4;
-        }
-    } else {
-        u8* p = self;
-        for (s32 i = 0; i < *(s32*)(self + 0xC); i++) {
-            u8* child = *(u8**)(p + 0x14);
-            if (child != NULL) fn_801CA30C(child, vec);
-            p += 4;
-        }
-    }
-}
-
-// 0x80082D88
-// Same as fn_80082C04 but applies the vector with fn_801CA004.
-void fn_80082D88(u8* self, f32* v) {
-    f32 vec[4];
-    f32 zero = lbl_805FD800;
-    f32 x = v[0], y = v[1], z = v[2];
-    vec[0] = x;
-    vec[1] = y;
-    vec[2] = z;
-    vec[3] = zero;
-    s32 small = 0;
-    if (x <= lbl_805FD838 && x >= lbl_805FD83C && y <= lbl_805FD838 && y >= lbl_805FD83C &&
-        z <= lbl_805FD838 && z >= lbl_805FD83C && zero <= lbl_805FD838 && zero >= lbl_805FD83C) {
-        small = 1;
-    }
-    if (small != 0) {
-        f32 one = 1.0f;
-        u8* p = self;
-        for (s32 i = 0; i < *(s32*)(self + 0xC); i++) {
-            if (*(u8**)(p + 0x14) != NULL) {
-                f32 axis[7];
-                axis[0] = zero;
-                axis[1] = zero;
-                axis[2] = one;
-                axis[3] = zero;
-                axis[5] = zero;
-                axis[4] = zero;
-                axis[6] = one;
-                fn_801CA004(*(u8**)(p + 0x14), axis);
-            }
-            p += 4;
-        }
-    } else {
-        u8* p = self;
-        for (s32 i = 0; i < *(s32*)(self + 0xC); i++) {
-            u8* child = *(u8**)(p + 0x14);
-            if (child != NULL) fn_801CA004(child, vec);
-            p += 4;
-        }
-    }
-}
-
-// 0x80082F9C
-// Collision of the chunk against other's bucket entry: inside the inner radius (+0x3C) it latches
-// the contact (+0x2B4/+0x2B8 = 1); inside inner+outer radius it latches mode 3, records which side
-// the hit came from (+0x2BC) and reflects the velocity (+0x298..) about the contact normal.
-s32 fn_80082F9C(u8* self, u8* other) {
-    u8* r5 = *(u8**)(other + 0x8C);
-    u8* first = NULL;
-    if (*(s32*)(r5 + 0x10) != 0) first = *(u8**)(*(u8**)(r5 + 0xC));
-    u8* a = fn_801B161C(first, kHashBucket);
-    u8* b = (u8*)fn_801B18E4(*(u8**)(self + 0x8C));
-    f32 dx = *(f32*)(a + 0x14) - *(f32*)(b + 0x14);
-    f32 dy = *(f32*)(a + 0x18) - *(f32*)(b + 0x18);
-    f32 dz = *(f32*)(a + 0x1C) - *(f32*)(b + 0x1C);
-    f32 dist = lbl_805FD800;
-    f32 d2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    if (!(d2 <= dist)) dist = sqrtf(d2);
-    f32 inner = *(f32*)(a + 0x3C);
-    if (dist < inner) {
-        *(u8**)(self + 0x2B4) = other;
-        *(s32*)(self + 0x2B8) = 1;
-        u8* owner = *(u8**)(self + 0x2C0);
-        *(u8**)(*(u8**)(owner + 0x29C) + 0x280) = self;
-        *(f32*)(self + 0x274) = lbl_805FD800;
-        return 1;
-    }
-    if (dist < inner + *(f32*)(b + 0x3C)) {
-        *(u8**)(self + 0x2B4) = other;
-        *(s32*)(self + 0x2B8) = 3;
-        u8* owner = *(u8**)(self + 0x2C0);
-        *(u8**)(*(u8**)(owner + 0x29C) + 0x280) = self;
-        *(u8*)(self + 0x2BC) = *(f32*)(a + 0x14) < *(f32*)(b + 0x14);
-        *(f32*)(self + 0x274) = lbl_805FD800;
-        Vec3 n = Vec3Normalized(Vec3{ dx, dy, dz });
-        f32 t = *(f32*)(self + 0x2B0) * *(f32*)(self + 0x274);
-        f32 gx = lbl_803C6990[0] * t;
-        f32 gy = lbl_803C6990[1] * t;
-        f32 gz = lbl_803C6990[2] * t;
-        f32 px = *(f32*)(self + 0x298) + gx;
-        f32 py = *(f32*)(self + 0x29C) + gy;
-        f32 pz = *(f32*)(self + 0x2A0) + gz;
-        f32 dot = (n.z * pz) + ((n.x * px) + (n.y * py));
-        f32 qx = (-n.x * dot) * 2.0f;
-        f32 qy = (-n.y * dot) * 2.0f;
-        f32 qz = (-n.z * dot) * 2.0f;
-        *(f32*)(self + 0x298) = px + qx;
-        *(f32*)(self + 0x29C) = py + qy;
-        *(f32*)(self + 0x2A0) = pz + qz;
-        u8* node = *(u8**)(self + 0x4);
-        *(f32*)(self + 0x280) = *(f32*)(node + 0x0);
-        *(f32*)(self + 0x284) = *(f32*)(node + 0x4);
-        *(f32*)(self + 0x288) = *(f32*)(node + 0x8);
-        return 1;
-    }
-    return 0;
-}
-
-// 0x80083314
-// Contact test against other (if its +0x270 flag is set): if the distance between the two bucket
-// entries is below the sum of their radii (+0x3C), latches the contact on both objects.
-s32 fn_80083314(u8* self, u8* other) {
-    if (*(u8*)(other + 0x270) == 0) return 0;
-    u8* a = (u8*)fn_801B18E4(*(u8**)(self + 0x8C));
-    u8* b = (u8*)fn_801B18E4(*(u8**)(other + 0x8C));
-    f32 dx = *(f32*)(b + 0x14) - *(f32*)(a + 0x14);
-    f32 dy = *(f32*)(b + 0x18) - *(f32*)(a + 0x18);
-    f32 dz = *(f32*)(b + 0x1C) - *(f32*)(a + 0x1C);
-    f32 dist = lbl_805FD800;
-    f32 d2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    if (!(d2 <= dist)) dist = sqrtf(d2);
-    if (dist < *(f32*)(b + 0x3C) + *(f32*)(a + 0x3C)) {
-        *(u8**)(self + 0x2B4) = other;
-        *(s32*)(self + 0x2B8) = 1;
-        *(u8**)(other + 0x280) = self;
-        *(f32*)(self + 0x274) = lbl_805FD800;
-        return 1;
-    }
-    return 0;
 }
 
 }  // extern "C"

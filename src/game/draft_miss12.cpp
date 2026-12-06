@@ -22,10 +22,9 @@ u8*   fn_8006FBDC(void);                                             // 0x8006FB
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
 void  fn_80082474(u8* chunk, s32 a, f32 dt);                         // 0x80082474
-void  fn_8008684C(f32* out, u8* obj);                                // 0x8008684C
+
 void  BadgesBook_StepType(u8* badges, s32 type);                             // 0x8011CE04
 void  fn_80146180(Quat* out, const Vec3* axis, f32 angle);           // 0x80146180
-f32   fn_8018BE30(u8* p, f32 t);                                     // 0x8018BE30
 
 extern u8  gWorldState[];            // 0x803E6D00 (+0xC frame delta)
 
@@ -38,8 +37,7 @@ extern const f32 lbl_803463A8[];     // 0x803463A8
 extern const f32 lbl_803460B8[];     // 0x803460B8
 extern const f32 lbl_803460C8[];     // 0x803460C8
 extern const f32 lbl_803460D8[];     // 0x803460D8
-extern u8  lbl_8055C9A8[];           // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
-extern u8  lbl_8055C9D8[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
+
 }
 
 static const u32 kHashBadges = 0x880E941Cu;          // "badges"
@@ -64,55 +62,6 @@ extern "C" {
 // True when the entity's altitude (+0x7D4) is below the given height.
 s32 AltitudeLessThan(u32 /*0x2F*/ a0, f32 a1) {
     return *(f32*)((u8*)(uintptr_t)a0 + 0x7D4) < a1;
-}
-
-// 0x8005C82C
-// True when one of the two players' entities is playing the given anim def, is closer than 4 units
-// and is facing (positive dot with its Y axis) the vector towards this entity.
-u32 /*0x06*/ AmIThreatenedByPlayersAnimDef(u32 /*0x2E*/ a0, u32 a1) {
-    u8* self = (u8*)(uintptr_t)a0;
-    for (s32 i = 0; i < 2; i++) {
-        u8* other = *(u8**)(*(u8**)gWorldState + i * 4 + 0x10);
-        if (other == NULL || a1 != GetCurAnimDef((u32)(uintptr_t)other)) continue;  // lint:ok header takes u32
-        u8* mine = *(u8**)(self + 4);
-        u8* theirs = *(u8**)(other + 4);
-        f32 dx = *(f32*)(mine + 0) - *(f32*)(theirs + 0);
-        f32 dy = *(f32*)(mine + 4) - *(f32*)(theirs + 4);
-        f32 dz = *(f32*)(mine + 8) - *(f32*)(theirs + 8);
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        f32 len = 0.0f;
-        if (len2 > 0.0f) len = sqrtf(len2);
-        if (len >= 4.0f) continue;
-        Vec3 axis = QuatGetAxisY((const Quat*)(theirs + 0xC));
-        if (dx * axis.x + dy * axis.y + dz * axis.z > 0.0f) return 1;
-    }
-    return 0;
-}
-
-// 0x8005C724
-// Adds a knockback push of the given strength along the entity's current velocity direction
-// (+0x850..0x858), when the velocity is longer than ~0.7 units.
-void AmplifyKnockback(u32 /*0x2E*/ a0, f32 a1) {
-    u8* p = (u8*)(uintptr_t)a0;
-    f32 vx = *(f32*)(p + 0x850);
-    f32 vy = *(f32*)(p + 0x854);
-    f32 vz = *(f32*)(p + 0x858);
-    f32 len2 = vz * vz + (vx * vx + vy * vy);
-    if (len2 > 0.5f) {
-        f32 nx = 0.0f, ny = 0.0f, nz = 0.0f;
-        if (len2 != 0.0f) {
-            f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-            nx = vx * inv;
-            ny = vy * inv;
-            nz = vz * inv;
-        }
-        f32 px = nx * a1;
-        f32 py = ny * a1;
-        f32 pz = nz * a1;
-        *(f32*)(p + 0x850) = *(f32*)(p + 0x850) + px;
-        *(f32*)(p + 0x854) = *(f32*)(p + 0x854) + py;
-        *(f32*)(p + 0x858) = *(f32*)(p + 0x858) + pz;
-    }
 }
 
 // 0x800EC7EC
@@ -285,24 +234,6 @@ void AstralPickUpCollisionCallback(void* a0, void* a1) {
     *(f32*)(player + 0x90) = (k != -1) ? 3.0f : -1.0f;
 }
 
-// 0x8020AA3C
-// Sets listener id's forward vector.
-void AudioSetListenerFwd(s32 id, const Vec3* v) {
-    f32* dst = (f32*)(lbl_8055C9A8 + id * 12);
-    dst[0] = v->x;
-    dst[1] = v->y;
-    dst[2] = v->z;
-}
-
-// 0x8020AA68
-// Sets listener id's up vector.
-void AudioSetListenerUp(s32 id, const Vec3* v) {
-    f32* dst = (f32*)(lbl_8055C9D8 + id * 12);
-    dst[0] = v->x;
-    dst[1] = v->y;
-    dst[2] = v->z;
-}
-
 // 0x80115D60
 // Increments the given badge type if the lab books section table has an object that answers the
 // "badges" query.
@@ -315,70 +246,12 @@ void Badges_IncType(s32 a0) {
     if (badges != NULL) BadgesBook_StepType(badges, a0);
 }
 
-// 0x80082384
-// Marks the brain chunk in use / not in use: sets or clears flag 2 on its collider and scene
-// object, and resets the state timer at +0x2B4.
-void BrainChunkSetInUse(u32 /*0x56*/ a0, u32 /*0x06*/ a1) {
-    u8* chunk = (u8*)(uintptr_t)a0;
-    u8 on = a1 != 0;
-    if (*(u8*)(chunk + 0x268) != on) {
-        *(u8*)(chunk + 0x268) = on;
-        typedef u8* (*GetColliderFn)(u8*);
-        if (on == 0) {
-            if ((*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk) != NULL) {
-                u8* collider = (*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk);
-                *(u32*)(collider + 8) &= ~2u;
-            }
-            *(u32*)(*(u8**)(chunk + 4) + 0x20) &= ~2u;
-        } else {
-            if ((*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk) != NULL) {
-                u8* collider = (*(GetColliderFn*)(*(u8**)chunk + 0xC))(chunk);
-                *(u32*)(collider + 8) |= 2u;
-            }
-            *(u32*)(*(u8**)(chunk + 4) + 0x20) |= 2u;
-        }
-        *(s32*)(chunk + 0x2B4) = 0;
-    }
-}
-
 // 0x8008345C
 // Bounce state update: clears the timer at +0x2B8 and runs the shared brain chunk update with dt.
 void BrainChunkUpdateBounce(u32 /*0x56*/ a0) {
     u8* chunk = (u8*)(uintptr_t)a0;
     *(s32*)(chunk + 0x2B8) = 0;
     fn_80082474(chunk, 1, *(f32*)(gWorldState + 0xC));
-}
-
-// 0x80083478
-// Load state update: follows the anim on the owner at +0x2C0 (position from the owner's anim, a
-// small offset while the anim is still before the timer at +0x274, which resets otherwise) and copies
-// the owner's orientation into the chunk's scene object.
-void BrainChunkUpdateLoad(u32 /*0x56*/ a0) {
-    u8* chunk = (u8*)(uintptr_t)a0;
-    u8* owner = *(u8**)(chunk + 0x2C0);
-    u8* animObj = *(u8**)(owner + 0x1F4);
-    u8* anim = (*(u8* (**)(u8*, u8*))(*(u8**)animObj + 0x10))(animObj, owner);
-    f32 time = AnimGetTime(anim);
-    fn_8018BE30(anim, 0.0f);
-    f32 pos[3];
-    fn_8008684C(pos, *(u8**)(*(u8**)(chunk + 0x2C0) + 0x1F4));
-    if (*(f32*)(chunk + 0x274) < time) {
-        pos[2] += 5.0f * (1.0f - fn_8018BE30(anim, 0.0f));
-    } else {
-        *(f32*)(chunk + 0x274) = 0.0f;
-    }
-    u8* def = *(u8**)(chunk + 4);
-    *(f32*)(def + 0x0) = pos[0];
-    *(f32*)(def + 0x4) = pos[1];
-    *(f32*)(def + 0x8) = pos[2];
-    MarkTransformDirty(*(u8**)(chunk + 4));
-    u8* rot = *(u8**)(*(u8**)(*(u8**)(chunk + 0x2C0) + 0x1F4) + 4);
-    def = *(u8**)(chunk + 4);
-    *(f32*)(def + 0xC) = *(f32*)(rot + 0xC);
-    *(f32*)(def + 0x10) = *(f32*)(rot + 0x10);
-    *(f32*)(def + 0x14) = *(f32*)(rot + 0x14);
-    *(f32*)(def + 0x18) = *(f32*)(rot + 0x18);
-    MarkTransformDirty(*(u8**)(chunk + 4));
 }
 
 }  // extern "C"

@@ -48,19 +48,15 @@ extern u8* gGameDb;
 extern u8 lbl_805FB1A1;
 extern f32 lbl_805FC630;
 extern f32 lbl_805FC660;
-extern f32 lbl_805FCCC8;
+
 extern f32 lbl_805FCFC4;
-extern f32 lbl_805FD304;
-extern f32 lbl_805FD318;
-extern f32 lbl_805FD374;
+
 extern f32 lbl_805FD650;
 extern f32 lbl_805FD660;
 
 extern f32 lbl_805FE3E0;
 extern f32 lbl_805FE820;
 
-typedef s32 (*FnStep57548)(u8*, u8*, s32, s32, s32, f32);
-typedef void (*FnVoidPP)(u8*, u8*);
 }
 
 extern "C++" void* gScreenSets;
@@ -127,34 +123,6 @@ void fn_80025918(u8* arg0) {
         }
         Challenge_PlayChatter2();
     }
-}
-
-// 0x80057548
-s32 fn_80057548(u8* arg0, u8* arg1) {
-    u8* obj6;
-    u8* r9c;
-    u8* r8;
-    f32 f2;
-    f32 f0;
-    f32 fm;
-
-    obj6 = *(u8**)(arg1 + 0x5C);
-    if (obj6 != NULL && (*(s32*)(*(u8**)(obj6 + 0x4) + 0x1C) & 0x40)) {
-        f2 = lbl_805FD304;
-        f0 = lbl_805FD318 + *(f32*)(arg0 + 0x6A0);
-        r9c = *(u8**)(obj6 + 0x9C);
-        *(s32*)(arg0 + 0x14C) = *(s32*)(r9c + 0x60);
-        if (f0 < *(f32*)(arg0 + 0x28)) {
-            f2 = lbl_805FD374;
-        }
-        r8 = *(u8**)(arg0 + 0x88);
-        if (r8 != NULL) {
-            fm = f2 * *(f32*)(r8 + 0x48);
-            (*(FnStep57548*)(*(u8**)obj6 + 0x50))(obj6, arg0, *(s32*)(r8 + 0x4C),
-                                                   (s32)*(s16*)(r8 + 0x54), 0, fm);
-        }
-    }
-    return 1;
 }
 
 // 0x80075FB0
@@ -244,31 +212,6 @@ void fn_8000C380(void) {
     do {
         v4 += 0xC;
     } while (v4 < lbl_803C2A00 + 0x1680 + 0x180);
-}
-
-// 0x80030AAC
-void CatchObject5_NextFrame(u8* arg0) {
-    s32 idx;
-    u8* obj;
-    ScriptValue tex;
-
-    idx = *(s32*)(arg0 + 0x24) + 1;
-    *(s32*)(arg0 + 0x24) = idx;
-    if (idx >= 7) {
-        if (*(s32*)(arg0 + 0x38) != 0) {
-            *(s32*)(arg0 + 0x24) = 0;
-        } else {
-            obj = *(u8**)(arg0 + 0x4);
-            *(f32*)(obj + 0x70) = lbl_805FCCC8;
-            (*(FnVoidPP*)(*(u8**)arg0 + 0x14))(arg0, obj);
-            return;
-        }
-    }
-    tex = UITextureList_GetTexture(0x77A5B362U, *(s32*)(arg0 + 0x24));
-    if (tex != 0) {
-        obj = *(u8**)(arg0 + 0x4);
-        UIImage_SetTexture(*(u32*)obj, (BOOL)tex);
-    }
 }
 
 // 0x8003A1CC

@@ -11,7 +11,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" void* gLab;               // 0x805FBBC8
 extern "C++" s32 gScreenWidth;         // 0x805F9388
 extern "C++" s32 gScreenHeight;        // 0x805F938C
 extern "C++" void* gScreenSets;        // 0x805FB654
@@ -19,11 +18,7 @@ extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 
 extern "C" {
 u8* GetGlobalSettings(void);
-void LabQuestFinished(void* lab, s32 id);
-void SaveRollRewardKind0(u8* s, const u8* spec, void** parts);   // progress.cpp
-void SaveRollRewardKind1(u8* s, const u8* spec);                 // progress.cpp
-s32 RandomUpTo(s32 max);
-s32 SaveUnlockReward(u8* s, const u8* reward, BOOL notify);
+
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 u32 OSGetTick(void);
 int SysSprintf(char* buf, const char* fmt, ...);
@@ -904,59 +899,6 @@ s32 fn_801FCA38(f32 x, f32 y) {
     lbl_804FDA40[6] = left;
     lbl_804FDA40[7] = bottom;
     return 1;
-}
-
-// 0x802262E0
-// Rolls the reward of a finished challenge: `table` is the challenge's row (0x28 bytes at
-// db+0x7468). When a monster is given and the save has a pending unlock reward whose id (word at
-// +0x10 of its 0x3C-byte row at db+0x8D58) equals the save's word at +0x130, that reward is
-// given instead (and removed from the pending list). Otherwise rolls a random number of rewards
-// (s16 range at +4..+6): kind 0 material (needs the monster), else kind 1/2 via SaveRollRewardKind1.
-// Returns the MSP given by the unlock reward (0 otherwise).
-s32 SaveRollChallengeReward(u8* s, s32 table, u8* monster) {
-    s32 result = 0;
-    LabQuestFinished(gLab, table);
-    if (table == -1) return 0;
-
-    u8 rec[0x28];
-    memcpy(rec, *(u8**)(gGameDb->data + 0x7468) + table * 0x28, 0x28);
-
-    if (monster != NULL) {
-        s32 found = 0;
-        for (s32 i = 0; i < (s32)s[0x124]; i++) {
-            u8 row[0x3C];
-            memcpy(row, *(u8**)(gGameDb->data + 0x8D58) + *(s32*)(s + 0x6BC + i * 4) * 0x3C, 0x3C);
-            u32 id = *(u32*)(row + 0x10);
-            if (id != 0 && id == *(u32*)(s + 0x130)) {
-                result = SaveUnlockReward(s, row, 0);
-                if ((u32)i < s[0x124]) {
-                    // Remove from the pending list by moving the last entry into the hole.
-                    *(s32*)(s + 0x6BC + i * 4) = *(s32*)(s + 0x6BC + (s[0x124] - 1) * 4);
-                    *(s32*)(s + 0x6BC + (s[0x124] - 1) * 4) = -1;
-                    s[0x124] = (u8)(s[0x124] - 1);
-                }
-                found = 1;
-                break;
-            }
-        }
-        if (found) return result;
-    }
-
-    if (table > 0x3A) return result;
-
-    s32 count = *(s16*)(rec + 0x6);
-    s32 minCount = *(s16*)(rec + 0x4);
-    if (count - minCount > 0) count = minCount + RandomUpTo(count - minCount);
-
-    s32 w0 = *(s16*)(rec + 0x8);
-    s32 w01 = w0 + *(s16*)(rec + 0xA);
-    s32 total = *(s16*)(rec + 0xC) + w01;
-    for (s32 n = 0; n < count; n++) {
-        s32 r = RandomUpTo(total - 1);
-        if (r < w0) SaveRollRewardKind0(s, rec, (void**)monster);
-        else SaveRollRewardKind1(s, rec);   // both the r < w01 and the remaining branch call this
-    }
-    return result;
 }
 
 }  // extern "C"

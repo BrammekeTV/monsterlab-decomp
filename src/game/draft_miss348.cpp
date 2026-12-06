@@ -8,7 +8,7 @@
 
 extern "C" {
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
-void  GameLog(int level, int category, const char* fmt, ...);
+
 void  OSCreateAlarm(u8* alarm);                                   // 0x802340C4
 s32   fn_80146930(u8* file, void* buf, s32 size);                  // 0x80146930
 s32   fn_80146A58(u8* file);                                       // 0x80146A58
@@ -27,7 +27,7 @@ void  fn_80201BD4(u8* audio, u8* state);                           // 0x80201BD4
 void  fn_80202CAC(void);                                           // 0x80202CAC (alarm callback)
 void  fn_80202EFC(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
 void  fn_80203ABC(u8* audio, u8* state);                           // 0x80203ABC
-void  fn_80203DE8(u8* audio, u8* state);                           // 0x80203DE8
+
 void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1);                                           // 0x802044C0
 s32   fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t);         // 0x802097CC (vcall slot 0x54)
 void  OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
@@ -56,7 +56,7 @@ void  GXSetBlendMode(s32 a, s32 b, s32 c, s32 d);                    // 0x8024DE
 void  GXSetZMode(s32 a, s32 b, s32 c);                            // 0x8024DF80
 void  GXSetProjection(f32* mtx, s32 a);                                // 0x8024E1D0
 void  GXSetCurrentMtx(s32 a);                                          // 0x8024E328
-s32   DVDOpen(char* path, u8* p);                              // 0x8024F1E8
+
 void  AXARTRemoveSound(u8* p);                                          // 0x80264420
 s32   AXARTRemoveArticulator(u8* list, u8* item);                             // 0x80264A24 (unlink item from list)
 s32   WPADProbe(s32 chan, u32* out);                             // 0x802728A4
@@ -67,15 +67,14 @@ f64   fn_8033F20C(f64 x, f64 y);                                   // 0x8033F20C
 extern u8  gAudio[];
 extern s32 gScreenHeight;
 extern s32 gScreenWidth;
-extern u8  lbl_803865F0[];          // 0x803865F0 (string table)
-extern MEMAllocator lbl_803F2870;   // 0x803F2870
+
 extern u8  lbl_80412BE0[];          // 0x80412BE0 (static record)
 extern f32 lbl_804FDA40[];          // 0x804FDA40 (quad vertex data)
 extern u8  lbl_8051DAD0[];          // 0x8051DAD0 (audio stream state)
 extern u8  lbl_8051E600[];          // 0x8051E600 (alarm)
 extern u8  lbl_8051E680[];          // 0x8051E680
 extern u8  lbl_8051E6A8[];          // 0x8051E6A8 (voice slot table, 0x114 bytes each)
-extern const char lbl_805F98E4[];   // 0x805F98E4 (".dsp")
+
 extern const char lbl_805F98F8[];   // 0x805F98F8 ("%s")
 extern u8  lbl_805F98C0;            // 0x805F98C0
 extern u8  lbl_805F98C1;            // 0x805F98C1
@@ -108,9 +107,7 @@ extern f32 lbl_805FBAF4;            // 0x805FBAF4
 extern s32 lbl_805FBAF8;            // 0x805FBAF8
 extern s32 lbl_805FBAFC;            // 0x805FBAFC
 extern u8  lbl_805FBB78;            // 0x805FBB78
-extern u8* lbl_805FBB94;            // 0x805FBB94
-extern u8* lbl_805FBB98;            // 0x805FBB98
-extern u32 lbl_805FBB9C;            // 0x805FBB9C
+
 }
 
 // Voice slot i of the table (stride 0x114): the voice object pointer at +0xC.
@@ -601,46 +598,6 @@ void fn_80203220(void) {
     } else {
         lbl_805FBAC4 = 1;
     }
-}
-
-// 0x8020390C
-// Opens the DSP file "<prefix><name>.dsp" and (re)allocates the 0x10020-byte stream buffer,
-// aligned to 32 bytes, zero-filling the unread tail. Returns 1, or -1 on failure.
-s32 MusicLoad(u8* arg0, u8* arg1) {
-    char buf[0x80];
-    strcpy(buf, (const char*)(lbl_803865F0 + 0x5B8));
-    strcat(buf, (const char*)arg1);
-    strcat(buf, lbl_805F98E4);
-    if (lbl_805FBAA4 != 0 && *(s32*)(lbl_8051DAD0 + 0x174) != 0) {
-        fn_80203DE8(arg0, lbl_8051DAD0 + 0xC0);
-        while (*(volatile s32*)(lbl_8051DAD0 + 0x174) != 0) {
-            WAIT_FOR_INTERRUPT();
-        }
-    }
-    GameLog(1, 2, (const char*)(lbl_803865F0 + 0x5C8), buf);
-    GameLog(1, 2, (const char*)(lbl_803865F0 + 0x594), buf);
-    if (DVDOpen(buf, lbl_8051DAD0 + 0xC0) == 0) return -1;
-    lbl_805FBB9C = 0x10020;
-    lbl_805FBB98 = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x10020u);
-    if (lbl_805FBB98 == NULL) return -1;
-    memset(lbl_805FBB98, 0, lbl_805FBB9C);
-    s32 size = *(s32*)(lbl_8051DAD0 + 0xF4);
-    *(s16*)(lbl_8051DAD0 + 0x138) = 0;
-    u8* aligned = (u8*)(((uintptr_t)lbl_805FBB98 + 0x1F) & ~(uintptr_t)0x1F);
-    lbl_805FBB94 = aligned;
-    *(u8**)(lbl_8051DAD0 + 0x154) = aligned;
-    *(s32*)(lbl_8051DAD0 + 0x13C) = 0;
-    *(s32*)(lbl_8051DAD0 + 0x140) = size;
-    *(s32*)(lbl_8051DAD0 + 0x144) = 0;
-    s32 chunk = 0x10000;
-    if (size <= 0x10000) chunk = size;
-    s32 head = chunk & ~0x1F;
-    u32 rest = (u32)(0x10000 - head);
-    u8* tail = *(u8**)(lbl_8051DAD0 + 0x154) + head;
-    memset(tail, 0, rest);
-    DCFlushRange(*(u8**)(lbl_8051DAD0 + 0x154) + head, rest);
-    *(s32*)(lbl_8051DAD0 + 0x174) = 7;
-    return 1;
 }
 
 // 0x80204838
