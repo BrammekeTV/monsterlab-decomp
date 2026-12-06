@@ -22,7 +22,7 @@ void StopExperimentSound(void* owner, u32 id);
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (operator new)
 
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)
-void fn_800980F8(u8* p, s32 b);                                       // 0x800980F8
+void ReactorFastener_SetLeakLevel(u8* p, s32 b);                                       // 0x800980F8
 void fn_800712B4(void);                                               // 0x800712B4
 void fn_800712B8(void);                                               // 0x800712B8
 void fn_80070FD8(u8* obj);                                            // 0x80070FD8
@@ -238,7 +238,7 @@ u8* fn_8008B430(u8* arg0, s32 a, void* params, s32 b) {
 // Experiment slot meter update: counts occupied slots, then drives the meter at +0x35C from the table
 // entry for the current grade (rising/falling plays the matching tick), advances the selected slot
 // (+0x1D8) and starts/stops the plate rattle sound when the occupied count changes between zero/non-zero.
-void fn_800968C4(u8* arg0) {
+void ReactorLeak_ManipulateFastener(u8* arg0) {
     s32 before = CountActiveSlots(arg0);
     if (*(u8**)(arg0 + 0x1D8) == NULL) return;
 
@@ -256,7 +256,7 @@ void fn_800968C4(u8* arg0) {
         }
         *(f32*)(arg0 + 0x35C) = Clamp01(*(f32*)(arg0 + 0x35C) + d);
         sel = *(u8**)(arg0 + 0x1D8);
-        fn_800980F8(sel, *(u8*)(sel + 0x26C) - 1);
+        ReactorFastener_SetLeakLevel(sel, *(u8*)(sel + 0x26C) - 1);
         sel = *(u8**)(arg0 + 0x1D8);
         if (*(u8*)(sel + 0x26C) == 0) {
             f32 d2 = lbl_80347060[RaySceneTest(NULL)];
@@ -280,7 +280,7 @@ void fn_800968C4(u8* arg0) {
         }
         *(f32*)(arg0 + 0x35C) = Clamp01(*(f32*)(arg0 + 0x35C) + d);
         sel = *(u8**)(arg0 + 0x1D8);
-        if (*(u8*)(sel + 0x26C) == 0) fn_800980F8(sel, 1);
+        if (*(u8*)(sel + 0x26C) == 0) ReactorFastener_SetLeakLevel(sel, 1);
     }
 
     if (before == 0) {

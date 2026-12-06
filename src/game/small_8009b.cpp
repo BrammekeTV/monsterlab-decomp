@@ -9,9 +9,9 @@ void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
 void  RobotEvolutionSmasher_Reset(u8* p);                                         // 0x80093A88 (base dtor)
-void  fn_800980F8(u8* p, s32 b);                                  // 0x800980F8
-void  fn_800995AC(u8* p, s32 b);                                  // 0x800995AC
-void  fn_80099874(u8* p, s32 b);                                  // 0x80099874
+void  ReactorFastener_SetLeakLevel(u8* p, s32 b);                                  // 0x800980F8
+void  ReactorHeart_SetTargetLeak(u8* p, s32 b);                                  // 0x800995AC
+void  ReactorHeart_SetMagnetLight(u8* p, s32 b);                                  // 0x80099874
 void  fn_801F94B0(u8* p, s32 v);                                  // 0x801F94B0
 extern f32 lbl_805FDB28;                                          // 0x805FDB28 (float)
 extern f32 lbl_805FDB64;                                          // 0x805FDB64 (float)
@@ -119,10 +119,10 @@ void RobotEvolutionExperiment_SmasherRaising(u8* obj) {
 }
 
 // 0x8009584C
-// Calls fn_800995AC and fn_80099874 on the pointer at +0x90 (second arg 0).
+// Calls ReactorHeart_SetTargetLeak and ReactorHeart_SetMagnetLight on the pointer at +0x90 (second arg 0).
 void fn_8009584C(u8* p) {
-    fn_800995AC(*(u8**)(p + 0x90), 0);
-    fn_80099874(*(u8**)(p + 0x90), 0);
+    ReactorHeart_SetTargetLeak(*(u8**)(p + 0x90), 0);
+    ReactorHeart_SetMagnetLight(*(u8**)(p + 0x90), 0);
 }
 
 // 0x80095A04
@@ -160,9 +160,9 @@ u8* fn_80097590(u8* p, s32 del) {
 }
 
 // 0x80097B78
-// Calls fn_800980F8(p, 0), then initializes the fields at +0x264..+0x278.
-void fn_80097B78(u8* p) {
-    fn_800980F8(p, 0);
+// Calls ReactorFastener_SetLeakLevel(p, 0), then initializes the fields at +0x264..+0x278.
+void ReactorFastener_Reset(u8* p) {
+    ReactorFastener_SetLeakLevel(p, 0);
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;
     *(f32*)(p + 0x270) = lbl_805FDBA0;

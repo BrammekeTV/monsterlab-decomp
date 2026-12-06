@@ -202,7 +202,7 @@ extern "C" f32 InputStageRotateA_GetRate(u8* a3) {
 }
 
 // 0x80094F88
-extern "C" f32 fn_80094F88(u8* a3) {
+extern "C" f32 ReactorLeak_GetMeter(u8* a3) {
     return lbl_805FDB60 * *(f32*)(a3 + 0x35C);
 }
 

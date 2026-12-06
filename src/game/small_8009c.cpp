@@ -11,8 +11,8 @@ s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 s32   RaySceneTest(void* ray);                                    // 0x80070458
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
-void  fn_80097BFC(u8* p);                                         // 0x80097BFC
-f32 fn_800999B4(u8* obj, f32 v);                                // 0x800999B4
+void  ReactorFastener_UpdatePose(u8* p);                                         // 0x80097BFC
+f32 ReactorHeart_AddPressure(u8* obj, f32 v);                                // 0x800999B4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32   RandomU32(void);                                            // 0x80143460
 void  TextureRelease(void* texture);                               // 0x80194028
@@ -295,7 +295,7 @@ s32 RobotEvolutionExperiment_SmasherHitSomething(u8* obj) {
 // 0x80097750
 // Clears the object's counters: +0x00 = 0, +0x04 = -1, zeroes the +0x14 array (count at +0x08)
 // and the +0x0C array (count at +0x09), then resets both counts to 0.
-void fn_80097750(u8* p) {
+void ReactorShell_Clear(u8* p) {
     *(s32*)(p + 0x0) = 0;
     *(s32*)(p + 0x4) = -1;
     for (s32 i = 0; i < *(u8*)(p + 0x8); i++) *(s32*)(p + 0x14 + i * 4) = 0;
@@ -305,15 +305,15 @@ void fn_80097750(u8* p) {
 }
 
 // 0x8009803C
-// Counts the timer at +0x270 down by dt. When it reaches zero, calls fn_800999B4 on the object
+// Counts the timer at +0x270 down by dt. When it reaches zero, calls ReactorHeart_AddPressure on the object
 // at +0x264 with the negated value at +0x274 and resets the timer to 0.
-void fn_8009803C(u8* p, f32 dt) {
-    fn_80097BFC(p);
+void ReactorFastener_UpdateTimer(u8* p, f32 dt) {
+    ReactorFastener_UpdatePose(p);
     if (!(*(f32*)(p + 0x270) > lbl_805FDBA0)) return;
     f32 t = *(f32*)(p + 0x270) - dt;
     *(f32*)(p + 0x270) = t;
     if (!(t <= lbl_805FDBA0)) return;
-    fn_800999B4(*(u8**)(p + 0x264), -*(f32*)(p + 0x274));
+    ReactorHeart_AddPressure(*(u8**)(p + 0x264), -*(f32*)(p + 0x274));
     *(f32*)(p + 0x270) = lbl_805FDBA0;
 }
 

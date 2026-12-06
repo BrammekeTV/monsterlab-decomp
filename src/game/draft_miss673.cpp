@@ -12,7 +12,7 @@ void  UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
 void* fn_80070F4C(void);                                         // 0x80070F4C
-void  fn_80097BCC(f32* out, u8* obj);                            // 0x80097BCC
+void  ReactorFastener_GetLocatorPos(f32* out, u8* obj);                            // 0x80097BCC
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);              // 0x8016195C
 void  fn_80162990(u8* p, s32 h);                                 // 0x80162990
 f64   fn_8033F1F4(f64 x);                                        // 0x8033F1F4 (MSL acos)
@@ -54,9 +54,9 @@ static inline f32 SqrtGuard(f32 v) {
 extern "C" {
 
 // 0x800964AC
-// Returns the live candidate (slot list at +0x9C, count at +0x1B4) whose direction from fn_80097BCC is
+// Returns the live candidate (slot list at +0x9C, count at +0x1B4) whose direction from ReactorFastener_GetLocatorPos is
 // closest to straight up (smallest angle); skips +0x1D8 and, when mode != 0, +0x1DC.
-u8* fn_800964AC(u8* p, s32 mode) {
+u8* ReactorLeak_FindTopFastener(u8* p, s32 mode) {
     f32 zero = lbl_805FDB28;
     f32 one = lbl_805FDB64;
     f32 upX = zero;
@@ -72,7 +72,7 @@ u8* fn_800964AC(u8* p, s32 mode) {
         if (mode != 0 && cand == *(u8**)(p + 0x1DC)) ok = 0;
         if (ok != 0) {
             f32 v[3];
-            fn_80097BCC(v, cand);
+            ReactorFastener_GetLocatorPos(v, cand);
             f32 dot = v[2] * upX + (v[0] * upX + v[1] * upY);
             f32 lenA = SqrtGuard(v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]));
             f32 sq = upX * upX;

@@ -21,7 +21,7 @@ u8*   fn_800C210C(u8* p, s32 del);                                // 0x800C210C 
 void  fn_800C2388(u8* p);                                         // 0x800C2388 (list cleanup)
 u8*   fn_801F94EC(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
 u32   fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
-void  fn_800988F0(u8* p, s32 b);                                  // 0x800988F0
+void  ReactorLightSetLevelColour(u8* p, s32 b);                                  // 0x800988F0
 void* fn_8009A47C(u8* p);                                         // 0x8009A47C
 void  fn_8009E9C0(void* a, u8* p);                                // 0x8009E9C0
 u8*   fn_801B3308(void);                                          // 0x801B3308 (global list)
@@ -131,7 +131,7 @@ void* fn_80098DA8(void* obj, s32 a, void* params, s32 b) {
 
 // 0x80098E14
 // Deleting destructor: base dtor (GameEntity_Delete) on p, then frees p if del > 0.
-u8* fn_80098E14(u8* p, s32 del) {
+u8* ReactorHeart_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -141,13 +141,13 @@ u8* fn_80098E14(u8* p, s32 del) {
 
 // 0x80099874
 // Sets the attached particle effect at +0x26C to b. If it changes, the old effect is removed
-// first; a new non-null effect is passed to fn_800988F0.
-void fn_80099874(u8* p, u8* b) {
+// first; a new non-null effect is passed to ReactorLightSetLevelColour.
+void ReactorHeart_SetMagnetLight(u8* p, u8* b) {
     u8* old = *(u8**)(p + 0x26C);
     if (b == old) return;
     if (old != NULL) RemoveAttachedParticleEffectAtEmitterImmediate(old, 0x60D49509u);
     *(u8**)(p + 0x26C) = b;
-    if (b != NULL) fn_800988F0(b, 0);
+    if (b != NULL) ReactorLightSetLevelColour(b, 0);
 }
 
 // 0x8009A304

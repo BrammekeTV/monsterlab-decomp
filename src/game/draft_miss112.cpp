@@ -49,7 +49,7 @@ BOOL  WorldLoadLevelZones(s32 level);                                  // 0x8012
 
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
-void  fn_800974AC(u8* obj, s32 a);                                     // 0x800974AC
+void  ReactorLeak_SetCurrentLeak(u8* obj, s32 a);                                     // 0x800974AC
 
 void  fn_80133698(u8* world, s32 zone);                                // 0x80133698
 void  fn_80133840(u8* world, s32 zone);                                // 0x80133840
@@ -385,7 +385,7 @@ void ReactorHeartUpdateRotation(void* a0) {
     f32 neg = -*(f32*)(p + 0x294);
     fn_80146180(q, (const Vec3*)(p + 0x288), neg * t);
     if (t >= 1.0f) {
-        fn_800974AC(fn_8006FBDC(), *(s32*)(p + 0x268));
+        ReactorLeak_SetCurrentLeak(fn_8006FBDC(), *(s32*)(p + 0x268));
         *(s32*)(p + 0x268) = 0;
         u8* emitter = *(u8**)(p + 0x26C);
         *(f32*)(p + 0x270) = 0.0f;

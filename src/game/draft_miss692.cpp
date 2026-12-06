@@ -21,11 +21,11 @@ void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
 void  ExperimentBase_Reset(u8* p);                                      // 0x80070460
 void* fn_80070F4C(void);                                       // 0x80070F4C
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                        // 0x800712BC
-s32   fn_80097064(f32* pos);                                   // 0x80097064
+s32   ReactorLeakDirectionOctant(f32* pos);                                   // 0x80097064
 void  fn_800980C8(u8* obj, s32 mode);                          // 0x800980C8
-void  fn_800995AC(u8* p, u8* b);                               // 0x800995AC (asm passes a pointer)
-void  fn_80099874(u8* p, u8* effect);                          // 0x80099874 (asm passes a pointer)
-void  fn_800998E4(u8* obj, f32 angle);                         // 0x800998E4
+void  ReactorHeart_SetTargetLeak(u8* p, u8* b);                               // 0x800995AC (asm passes a pointer)
+void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                          // 0x80099874 (asm passes a pointer)
+void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                         // 0x800998E4
 void* fn_8009A47C(u8* p);                                      // 0x8009A47C
 
 s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
@@ -400,17 +400,17 @@ void fn_80096BDC(u8* p) {
     pos[0] = *(f32*)(src + 0x0);
     pos[1] = *(f32*)(src + 0x4);
     pos[2] = *(f32*)(src + 0x8);
-    slot = fn_80097064(pos);
-    fn_800998E4(*(u8**)(p + 0x90), lbl_805FDB6C + (lbl_805FDB70 * (f32)slot) * lbl_805FDB74);
+    slot = ReactorLeakDirectionOctant(pos);
+    ReactorHeart_SetRollAngle(*(u8**)(p + 0x90), lbl_805FDB6C + (lbl_805FDB70 * (f32)slot) * lbl_805FDB74);
 
     // Table index (slot + 4) mod 8, computed with the sign fixup the compiler emitted.
     t = (u32)(slot + 4);
     sgn = t >> 31;
     r0 = (t << 29) - sgn;
     bucket = ((r0 << 3) | (r0 >> 29)) + sgn;
-    fn_80099874(*(u8**)(p + 0x90), *(u8**)(p + 0x194 + bucket * 4));
+    ReactorHeart_SetMagnetLight(*(u8**)(p + 0x90), *(u8**)(p + 0x194 + bucket * 4));
 
-    fn_800995AC(*(u8**)(p + 0x90), e);
+    ReactorHeart_SetTargetLeak(*(u8**)(p + 0x90), e);
     cur = *(u8**)(p + 0x1D8);
     if (cur != NULL) {
         fn_800980C8(cur, 0);

@@ -30,7 +30,7 @@ extern "C" void RobotEvolution_StartMusic(void) {
 }
 
 // 0x80094FA8
-extern "C" void fn_80094FA8(void) {
+extern "C" void ReactorLeak_StartMusic(void) {
     app_PlayMusic(0xEC22BE9E, lbl_805FDB64);
 }
 

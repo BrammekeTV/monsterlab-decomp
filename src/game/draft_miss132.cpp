@@ -38,7 +38,7 @@ void  fn_80091D04(u8* p);                                             // 0x80091
 void* RobotEvolutionDoor_Delete(void* p, s32 del);                                  // 0x80091D28
 void  RobotEvolutionDoor_Reset(u8* p);                                             // 0x80091E44
 void  RobotEvolutionSmasher_Reset(u8* p);                                             // 0x80093A88
-void  fn_800943CC(u8* self);                                          // 0x800943CC
+void  ReactorLeak_Init(u8* self);                                          // 0x800943CC
 void  fn_80097574(u8* p);                                             // 0x80097574
 u8*   fn_80097590(u8* p, s32 del);                                    // 0x80097590
 
@@ -385,7 +385,7 @@ u8* fn_800940BC(u8* arg0) {
     *(s32*)(arg0 + 0x37C) = 0;
     fn_8032F1E8(arg0 + 0x384, (void (*)(void))fn_80097574, (void (*)(void))fn_80097590, 0x20, 0x1B);
     for (s32 o = 0x9C; o < 0x1D8; o += 4) *(s32*)(arg0 + o) = 0;
-    fn_800943CC(arg0);
+    ReactorLeak_Init(arg0);
     fn_80075264(arg0, 0x3A3);
     *(s32*)(arg0 + 0x8) = 0xFB9;
     *(s32*)(arg0 + 0xC) = 0xFBA;

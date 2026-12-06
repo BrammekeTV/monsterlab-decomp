@@ -501,7 +501,7 @@ extern u8 lbl_8047C760[];
 typedef u8 (*ObjFn)(void* obj);  // the one override (fn_80098D60) returns a byte
 
 extern "C" {
-void fn_800968C4(u8* p);                                           // 0x800968C4
+void ReactorLeak_ManipulateFastener(u8* p);                                           // 0x800968C4
 
 // Callee prototypes. Definitions live in other files; types follow those definitions.
 u32 fn_8012006C(u8* p, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
@@ -1250,13 +1250,13 @@ void RobotEvolutionExperiment_SmasherHit(u8* arg0);  // 0x80093E5C
 
 void RobotEvolutionExperiment_SmasherMiss(u8* arg0);  // 0x80093F0C
 
-s32 fn_80097064(f32* v);  // 0x80097064
+s32 ReactorLeakDirectionOctant(f32* v);  // 0x80097064
 
-void fn_80097BFC(u8* p);  // 0x80097BFC
+void ReactorFastener_UpdatePose(u8* p);  // 0x80097BFC
 
-void fn_800980F8(u8* arg0, s32 arg1);  // 0x800980F8
+void ReactorFastener_SetLeakLevel(u8* arg0, s32 arg1);  // 0x800980F8
 
-f32 fn_800999B4(u8* obj, f32 v);  // 0x800999B4
+f32 ReactorHeart_AddPressure(u8* obj, f32 v);  // 0x800999B4
 
 void fn_800B179C(u8* arg0);  // 0x800B179C
 
@@ -4295,15 +4295,15 @@ void RobotEvolutionExperiment_SmasherMiss(u8* arg0) {
 }
 
 // 0x80096D3C
-// Passes the manager (fn_8006FBDC result, still in r3) to fn_800968C4.
+// Passes the manager (fn_8006FBDC result, still in r3) to ReactorLeak_ManipulateFastener.
 void ReactorLeakManipulateFastener(void) {
-    fn_800968C4(fn_8006FBDC());
+    ReactorLeak_ManipulateFastener(fn_8006FBDC());
 }
 
 // 0x80096D60
 // Drains the meter at +0x35C (clamped 0..1), then plays/updates/stops three zone sounds depending on which
 // of three ranges the meter value is in; finally remembers the value at +0x360.
-void fn_80096D60(u8* p, f32 dt) {
+void ReactorLeak_UpdateMeterSounds(u8* p, f32 dt) {
     f32 r[6];
     f32 zero;
     f32 one;
@@ -4363,8 +4363,8 @@ void fn_80096D60(u8* p, f32 dt) {
 
 // 0x80096F6C
 // Takes the eight entries at +0x194 out and clears them, then puts each one back at the slot
-// index that fn_80097064 returns for its record position.
-void fn_80096F6C(u8* arg0) {
+// index that ReactorLeakDirectionOctant returns for its record position.
+void ReactorLeak_SortRingSlots(u8* arg0) {
     u8* saved[8];
     s32 i;
 
@@ -4381,7 +4381,7 @@ void fn_80096F6C(u8* arg0) {
         pos[0] = *(f32*)(rec + 0x0);
         pos[1] = *(f32*)(rec + 0x4);
         pos[2] = *(f32*)(rec + 0x8);
-        idx = fn_80097064(pos);
+        idx = ReactorLeakDirectionOctant(pos);
         *(void**)(arg0 + 0x194 + idx * 4) = p;
     }
 }
@@ -4389,7 +4389,7 @@ void fn_80096F6C(u8* arg0) {
 // 0x80097064
 // Classifies the xz direction of a vector (y cleared) against +z into one of 8 octants: the angle
 // to +z in units of pi/2 selects 0..4, mirrored (7..5) when x >= 0.
-s32 fn_80097064(f32* v) {
+s32 ReactorLeakDirectionOctant(f32* v) {
     f32 refLen = 0.0f;
     f32 vLen = 0.0f;
     f32 deg = lbl_805FDB28;
@@ -4436,7 +4436,7 @@ s32 fn_80097064(f32* v) {
 
 // 0x800972CC
 // Weighted random pick over the four-stage table set; returns 0..2, or -1 for none.
-s32 fn_800972CC(u8* arg0) {
+s32 ReactorLeak_PickLeakLevel(u8* arg0) {
     f32 f29 = lbl_805FDB64 - (lbl_805FDB64 - (*(f32*)(arg0 + 0x358) / lbl_805FDB3C));
     s32 i0 = RaySceneTest(arg0);
     if (lbl_803470A0[i0] == 2) f29 *= f29;
@@ -4476,7 +4476,7 @@ void* ReactorLeakGetCurrentLeak(void) {
 // 0x800974AC
 // Swaps the object stored at +0x1D8 (releasing the old one into +0x1DC) and
 // caches a float lookup for the new object at +0x374.
-void fn_800974AC(u8* p, u8* obj) {
+void ReactorLeak_SetCurrentLeak(u8* p, u8* obj) {
     if (*(u8**)(p + 0x1D8) != NULL) {
         fn_800980C8(*(u8**)(p + 0x1D8), 0);
         *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
@@ -4502,7 +4502,7 @@ extern "C" {
 // Shell record setup: owner object, the two bytes of the definition, then the shell's position
 // index looked up by name ("shell_%d"); the record's last position is nudged halfway toward the
 // previous flagged one.
-void fn_800975D0(u8* p, u8* def, u8* owner, s32 idx) {
+void ReactorShell_Init(u8* p, u8* def, u8* owner, s32 idx) {
     u8 b0 = def[0];
     u8 b1 = def[1];
     *(u8**)p = owner;
@@ -4538,7 +4538,7 @@ void fn_800975D0(u8* p, u8* def, u8* owner, s32 idx) {
 // Shake effect: advances the timer at +0x1C, finds the last active entry of the owner's track list, takes the
 // direction between that point and the end point, scales it by a sine mix and the highest level among the
 // attached slots (+0x14 list of +8 entries, +0xC list of +9 entries), and nudges the end point by it.
-void fn_800977BC(u8* p, f32 dt) {
+void ReactorShell_UpdateShake(u8* p, f32 dt) {
     f32 dir[3];
     s32 n;
     s32 idx;
@@ -4612,7 +4612,7 @@ void fn_800977BC(u8* p, f32 dt) {
 // 0x80097A18
 // Shell instance setup: binds the owner, picks the "shell_%d_%cLoc%d" location by name ('b' or
 // 's' by the virtual query at +0xBC), orients it and rolls the initial direction flag.
-void fn_80097A18(u8* p, u8* owner, s32 a, s32 b) {
+void ReactorFastener_Init(u8* p, u8* owner, s32 a, s32 b) {
     ScopedLock sl;
     ScopedLockCtor(&sl);
     (*(VCallIntFn*)(*(u8**)p + 0x14))(p, 1);
@@ -4624,8 +4624,8 @@ void fn_80097A18(u8* p, u8* owner, s32 a, s32 b) {
     char name[16];
     SysSprintf(name, "shell_%d_%cLoc%d", a + 1, c, b + 1);
     *(u32*)(p + 0x268) = fn_801EC880(owner + 0x94, StringHash(name));
-    fn_800980F8(p, 0);
-    fn_80097BFC(p);
+    ReactorFastener_SetLeakLevel(p, 0);
+    ReactorFastener_UpdatePose(p);
     f32 r = 2.3283064e-10f * (f32)RandomU32();
     *(u8*)(p + 0x26D) = r < lbl_80347190[RaySceneTest(NULL)] ? 1 : 0;
     *(f32*)(p + 0x270) = 0.0f;
@@ -4638,7 +4638,7 @@ void fn_80097A18(u8* p, u8* owner, s32 a, s32 b) {
 // 0x80097BCC
 // Copies the three floats at +0x5C, +0x60 and +0x64 of record [index] of the table at +0x98 of the object
 // that the pointer at +0x264 refers to into a3 (index is the value at +0x268, records are 0xC8 bytes).
-extern "C" void fn_80097BCC(u8* a3, u8* a4) {
+extern "C" void ReactorFastener_GetLocatorPos(u8* a3, u8* a4) {
     s32 index = *(s32*)(a4 + 0x268);
     u8* owner = *(u8**)(a4 + 0x264);
     u8* record = *(u8**)(owner + 0x98) + index * 0xC8;
@@ -4652,7 +4652,7 @@ extern "C" {
 // Poses the shell node: its orientation is the entry's matrix quaternion turned -1 rad about X,
 // its position the entry's position pushed along the facing (forward when +0x26C is set, back
 // by a small step otherwise).
-void fn_80097BFC(u8* p) {
+void ReactorFastener_UpdatePose(u8* p) {
     u8* owner = *(u8**)(p + 0x264);
     Quat q;
     QuatFromMtx(&q, (const f32*)(*(u8**)(owner + 0x98) + *(s32*)(p + 0x268) * 0xC8 + 0x38));
@@ -4706,13 +4706,13 @@ s32 ReactorFastenerAdjustmentsRequired(void* a3) {
 extern "C" {
 // 0x800980F8
 // Reactor-leak seal level setter: when the level is non-zero and being set to 0, resets the timers,
-// feeds the delta to fn_800999B4 and plays the seal-off sound. Otherwise clamps the new level to the
+// feeds the delta to ReactorHeart_AddPressure and plays the seal-off sound. Otherwise clamps the new level to the
 // per-difficulty maximum, stores it, and blends the two colour constants by level/max minus the
 // object's current colour (from the shader-dispatch table), writing the colour delta to the target.
-void fn_800980F8(u8* arg0, s32 arg1) {
+void ReactorFastener_SetLeakLevel(u8* arg0, s32 arg1) {
     if (*(u8*)(arg0 + 0x26C) != 0 && arg1 == 0) {
         *(f32*)(arg0 + 0x270) = lbl_80347030[RaySceneTest(NULL)];
-        *(f32*)(arg0 + 0x274) = fn_800999B4(*(u8**)(arg0 + 0x264), lbl_80347020[RaySceneTest(NULL)]);
+        *(f32*)(arg0 + 0x274) = ReactorHeart_AddPressure(*(u8**)(arg0 + 0x264), lbl_80347020[RaySceneTest(NULL)]);
         PlayExperimentSound(NULL, StringHash("reactor_leak_leak_seal_off_01"), 1);
     }
     s32 maxLevel = lbl_80347170[RaySceneTest(NULL)];
@@ -4811,7 +4811,7 @@ void fn_8009875C(u8* arg0, u8* arg1) {
 // (red above the high threshold, orange above the low one, yellow if positive, else the
 // default grey), reads the current colour through the class table lbl_80348F38 (
 // keys 0x135..0x138) and stores the difference at +0x5C..+0x68 of the owner part.
-void fn_800988F0(u8* arg0, s32 arg1) {
+void ReactorLightSetLevelColour(u8* arg0, s32 arg1) {
     typedef u8* (*VGet)(u8*);
     typedef u32 (*Getter)(u8*, s32, u8*);
     if (lbl_805FB150 == 0) {
@@ -4900,7 +4900,7 @@ void fn_80098D88(void) {
 // 0x80098E74
 // Resets the shell timer state: index 0, a table value by difficulty at +0x298, +0x270 = 0 and
 // +0x274 = 0.16.
-void fn_80098E74(u8* arg0) {
+void ReactorHeart_Init(u8* arg0) {
     s32 d = RaySceneTest(NULL);
     *(s32*)(arg0 + 0x268) = 0;
     *(f32*)(arg0 + 0x298) = lbl_80346FC0[d];
@@ -4911,7 +4911,7 @@ void fn_80098E74(u8* arg0) {
 // 0x80099078
 // Resets the per-object counters and picks the 0x298 target from the RaySceneTest index.
 // The original also contains a block after its early branch that nothing jumps to; not reproduced.
-void fn_80099078(u8* arg0) {
+void ReactorHeart_Reset(u8* arg0) {
     s32 i = RaySceneTest(arg0);
     *(s32*)(arg0 + 0x268) = 0;
     *(f32*)(arg0 + 0x298) = lbl_80346FC0[i];
@@ -4921,7 +4921,7 @@ void fn_80099078(u8* arg0) {
 // 0x800998E4
 // Builds a quaternion about a fixed axis (constants lbl_805FDC28/2C) with angle farg0 * lbl_805FDC44,
 // copies it into the sub-record at +0x264 -> +0x4 and sets the flag bits 0x8000/0x10000000/0x4000.
-void fn_800998E4(u8* arg0, f32 farg0) {
+void ReactorHeart_SetRollAngle(u8* arg0, f32 farg0) {
     Quat q;
     Vec3 axis;
     axis.x = lbl_805FDC28;
@@ -4946,7 +4946,7 @@ void fn_800998E4(u8* arg0, f32 farg0) {
 // RaySceneTest selects. The asm also leaves (new - old) in f1 on return; the existing
 // declaration is void and callers ignore it.
 // 0x800999B4
-f32 fn_800999B4(u8* obj, f32 v) {
+f32 ReactorHeart_AddPressure(u8* obj, f32 v) {
     f32 old = *(f32*)(obj + 0x298);
     *(f32*)(obj + 0x298) = old + v;
     s32 i1 = RaySceneTest(obj);

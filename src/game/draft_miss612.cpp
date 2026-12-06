@@ -71,8 +71,8 @@ static void WidgetCall2(void* w, s32 off) {
     (*(VFnVoidInt*)(*(u8**)((u8*)w + 0x138) + off))((u8*)w, 2);
 }
 
-// fn_80097750 is defined with C++ linkage in small_8009c.cpp, so it is declared outside extern "C".
-void fn_80097750(u8* p);  // 0x80097750
+// ReactorShell_Clear is defined with C++ linkage in small_8009c.cpp, so it is declared outside extern "C".
+void ReactorShell_Clear(u8* p);  // 0x80097750
 
 extern "C" {
 
@@ -97,8 +97,8 @@ void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                           
 void  ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                              // 0x800715B8
 void  fn_800716D0(u8* p, u32 a);                                              // 0x800716D0
 u8*   fn_80073454(void);                                                      // 0x80073454
-void  fn_80097B78(u8* p);                                                     // 0x80097B78
-void  fn_80099078(u8* p);                                                     // 0x80099078
+void  ReactorFastener_Reset(u8* p);                                                     // 0x80097B78
+void  ReactorHeart_Reset(u8* p);                                                     // 0x80099078
 void  fn_800980C8(u8* obj, s32 mode);                                         // 0x800980C8
 void* fn_8009A47C(u8* p);                                                     // 0x8009A47C
 void  fn_8009AC44(u8* p, f32 dt);                                             // 0x8009AC44
@@ -127,14 +127,14 @@ static void SetupProgressWidget(void* w) {
 // 0x80094C0C
 // Resets the playing-state record: clears the 27 entries at +0x384, releases the +0x9C slots,
 // resets the sound and random-timer fields, stops the related sounds and gets the voice handle.
-void fn_80094C0C(u8* arg0) {
-    for (s32 k = 0; k < 27; k++) fn_80097750(arg0 + 0x384 + k * 0x20);
+void ReactorLeak_Clear(u8* arg0) {
+    for (s32 k = 0; k < 27; k++) ReactorShell_Clear(arg0 + 0x384 + k * 0x20);
     for (s32 k = 0; k < *(s32*)(arg0 + 0x1B4); k++) {
-        fn_80097B78((u8*)*(void**)(arg0 + 0x9C + k * 4));
+        ReactorFastener_Reset((u8*)*(void**)(arg0 + 0x9C + k * 4));
         *(void**)(arg0 + 0x9C + k * 4) = NULL;
     }
     *(s32*)(arg0 + 0x1B4) = 0;
-    fn_80099078((u8*)*(void**)(arg0 + 0x90));
+    ReactorHeart_Reset((u8*)*(void**)(arg0 + 0x90));
     *(void**)(arg0 + 0x90) = NULL;
     u8* o = *(u8**)(arg0 + 0x94);
     *(s32*)(arg0 + 0x98) = 0;

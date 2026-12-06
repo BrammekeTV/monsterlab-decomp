@@ -50,7 +50,7 @@ void* fn_801D40E0(s32 n);               // 0x801D40E0
 
 extern f32 lbl_80347200[4];             // 0x80347200
 
-void fn_80097BCC(f32* out, u8* obj);    // 0x80097BCC
+void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
 
 void* MemAllocSmall(u32 size);          // 0x801D41CC
@@ -223,7 +223,7 @@ void RobotEvolution_Clear(u8* arg0) {
 // Sets the target object (+0x268) and, if non-null, caches its rotation (+0x278..+0x284), the
 // angle between its up vector and the world Y axis (+0x294, scaled by 2/pi) and the rotation
 // axis (+0x288..+0x290, the normalized cross product). Clears the timer +0x270.
-void fn_800995AC(u8* arg0, u8* arg1) {
+void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
     *(u8**)(arg0 + 0x268) = arg1;
     if (arg1 != NULL) {
         u8* o = *(u8**)(arg0 + 0x4);
@@ -232,7 +232,7 @@ void fn_800995AC(u8* arg0, u8* arg1) {
         *(f32*)(arg0 + 0x280) = *(f32*)(o + 0x14);
         *(f32*)(arg0 + 0x284) = *(f32*)(o + 0x18);
         f32 v[3];
-        fn_80097BCC(v, arg1);
+        ReactorFastener_GetLocatorPos(v, arg1);
         const f32 up[3] = {0.0f, 1.0f, 0.0f};
         f32 refLen2 = 0.0f * 0.0f + (0.0f * 0.0f + (1.0f * 1.0f));
         f32 dot = (0.0f * v[2]) + ((0.0f * v[0]) + (1.0f * v[1]));

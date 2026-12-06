@@ -12,10 +12,10 @@ s32 RaySceneTest(void* ray);                                                    
 
 BOOL ZoneIsLoaded(void* world, s32 zone);                                                    // 0x8012F408
 
-s32 fn_80097064(f32* dir);                                                                   // 0x80097064
-void fn_80097BCC(u8* out, u8* obj);                                                          // 0x80097BCC
-s32 fn_800972CC(u8* p);                                                                      // 0x800972CC
-void fn_800980F8(u8* p, s32 b);                                                              // 0x800980F8
+s32 ReactorLeakDirectionOctant(f32* dir);                                                                   // 0x80097064
+void ReactorFastener_GetLocatorPos(u8* out, u8* obj);                                                          // 0x80097BCC
+s32 ReactorLeak_PickLeakLevel(u8* p);                                                                      // 0x800972CC
+void ReactorFastener_SetLeakLevel(u8* p, s32 b);                                                              // 0x800980F8
 void fn_8009875C(u8* obj, f32* color);                                                       // 0x8009875C
 u8* fn_801ABF0C(u8* table, u32 hash, u8* key);                                               // 0x801ABF0C
 u8* fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);                                     // 0x801AC024
@@ -189,7 +189,7 @@ static s32 CountLeaking(u8* p) {
 // Leak-plate controller: when enough time has passed (interpolated from the difficulty tables) a
 // random eligible slot (can leak, not leaking yet) starts leaking with a level-dependent sound;
 // starts/stops the rattle loop when the first slot starts/the last slot stops leaking.
-void fn_80095BEC(u8* p, f32 dt) {
+void ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt) {
     s32 before = CountLeaking(p);
     *(f32*)(p + 0x364) = *(f32*)(p + 0x364) + dt;
     s32 now = CountLeaking(p);
@@ -225,7 +225,7 @@ void fn_80095BEC(u8* p, f32 dt) {
             if (*(u8*)(slot + 0x26E) != 0 && *(u8*)(slot + 0x26C) == 0) {
                 if (pick == 0) {
                     s32 level = 0;
-                    switch (fn_800972CC(p)) {
+                    switch (ReactorLeak_PickLeakLevel(p)) {
                         case 0:
                             level = lbl_80347150[RaySceneTest(NULL)];
                             PlayExperimentSound(NULL, kSndLeak1, 1);
@@ -241,7 +241,7 @@ void fn_80095BEC(u8* p, f32 dt) {
                         default:
                             break;
                     }
-                    fn_800980F8(*(u8**)(p + i * 4 + 0x9C), level);
+                    ReactorFastener_SetLeakLevel(*(u8**)(p + i * 4 + 0x9C), level);
                     break;
                 }
                 pick--;
@@ -259,10 +259,10 @@ void fn_80095BEC(u8* p, f32 dt) {
 }
 
 // 0x80096038
-// Picks, for each of 8 direction buckets (fn_80097064 on the slot's direction), the slot object
+// Picks, for each of 8 direction buckets (ReactorLeakDirectionOctant on the slot's direction), the slot object
 // whose direction is closest in angle to the reference axis (0, 1, 0) and records the highest
 // level per bucket; then advances a timer and lights up 8 ring entries with a ramped colour.
-void fn_80096038(u8* p, f32 dt) {
+void ReactorLeak_UpdateRingLights(u8* p, f32 dt) {
     f32 zero = lbl_805FDB28;
     f32 one = lbl_805FDB64;
     s32 best[8];
@@ -283,7 +283,7 @@ void fn_80096038(u8* p, f32 dt) {
         if (*(u8*)(slot + 0x26E) != 0 && slot != *(u8**)(p + 0x1D8)) {
             f32 v[3];
             f32 lenV;
-            fn_80097BCC((u8*)v, slot);
+            ReactorFastener_GetLocatorPos((u8*)v, slot);
             f32 l2 = (v[2] * v[2]) + ((v[0] * v[0]) + (v[1] * v[1]));
             if (l2 <= 0.0f) lenV = 0.0f;
             else lenV = sqrtf(l2);
@@ -312,7 +312,7 @@ void fn_80096038(u8* p, f32 dt) {
             dir[0] = v[0];
             dir[1] = v[1];
             dir[2] = v[2];
-            s32 b = fn_80097064(dir);
+            s32 b = ReactorLeakDirectionOctant(dir);
             s32 level = *(u8*)(slot + 0x26C);
             if (level > best[b]) best[b] = level;
             if (a < ang[b]) {
