@@ -47,16 +47,16 @@ u32 fn_80053ACC(u8* c, s32 mask);
 void fn_8005CB40(u8* p, f32 t, s32 flag);
 u8* fn_800633D4(u8* attachment);
 void fn_800645AC(u8* a3, u8* a4);
-void fn_800655D8(u8* arg0, f32 dt);
-void fn_80065974(u8* p);
+void Projectile_UpdateNode(u8* arg0, f32 dt);
+void Projectile_OrientToVelocity(u8* p);
 void fn_80065EC8(u8* p, f32 t);
 s32 fn_80065F40(u8* p);
-void fn_80065FF0(u8* arg0, f32 farg0);
+void Projectile_Move(u8* arg0, f32 farg0);
 u32 fn_80065FE4(u8* a3);
-s32 fn_80065CB0(const f32* v);
+s32 Vec3IsNearZero(const f32* v);
 void fn_8006680C(u8* list, const f32* vec);
 void fn_8006697C(u8* p);
-void fn_8006AADC(u8* p, f32 delta);
+void Prop_Update(u8* p, f32 delta);
 void fn_8007D860(u8* self);
 void fn_8007E354(u8* arg0, u32 arg1);
 void fn_80081E84(u8* self);
@@ -103,7 +103,7 @@ extern const char lbl_805F88D8[];
 // 0x80065D1C
 // Per-frame update of a moving object: steps its timer and position, and sends the
 // junction/move helpers depending on the flags at +0x244 and the timer at +0x230.
-void fn_80065D1C(u8* arg0, f32 dt) {
+void Projectile_Update(u8* arg0, f32 dt) {
     if (fn_80053ACC(arg0, 1) == 0) return;
 
     if (*(f32*)(arg0 + 0x230) <= lbl_805FD468 && !(*(u32*)(arg0 + 0x244) & 0x20000)) {
@@ -117,8 +117,8 @@ void fn_80065D1C(u8* arg0, f32 dt) {
     if (fn_80065FE4(arg0) == 0) {
         *(f32*)(arg0 + 0x230) = *(f32*)(arg0 + 0x230) - dt;
     }
-    fn_80065FF0(arg0, dt);
-    fn_80065974(arg0);
+    Projectile_Move(arg0, dt);
+    Projectile_OrientToVelocity(arg0);
 
     if (*(void**)(arg0 + 0x25C) != NULL) {
         u8* a = fn_800526DC(arg0);
@@ -133,14 +133,14 @@ void fn_80065D1C(u8* arg0, f32 dt) {
     if (*(void**)(arg0 + 0xA8) != NULL && !(*(u32*)(arg0 + 0x244) & 0x1000)) {
         Vec3 tmp;
         Vec3Sub(&tmp, *(Vec3**)(arg0 + 4), (Vec3*)(arg0 + 0x1A0));
-        if (fn_80065CB0((const f32*)&tmp) == 0) {
+        if (Vec3IsNearZero((const f32*)&tmp) == 0) {
             fn_8006680C(*(u8**)(arg0 + 0xA8), (const f32*)&tmp);
         }
     }
 
     Vec3Copy((Vec3*)(arg0 + 0x1A0), *(Vec3**)(arg0 + 4));
     Vec3Copy((Vec3*)(arg0 + 0x18), *(Vec3**)(arg0 + 4));
-    fn_800655D8(arg0, dt);
+    Projectile_UpdateNode(arg0, dt);
     fn_8005CB40(arg0, dt, 0);
 }
 
@@ -184,7 +184,7 @@ void fn_8006BDF4(u8* arg0, u8* arg1) {
 // Follower update: compares the object's position with the target at gGame+0xD614 and,
 // when close enough and on a junction, posts an event (the flag at +0x264 selects which).
 void fn_8006D044(u8* arg0, f32 dt) {
-    fn_8006AADC(arg0, dt);
+    Prop_Update(arg0, dt);
     s32 id = *(s32*)(arg0 + 0x268);
     if (id == 0) return;
 

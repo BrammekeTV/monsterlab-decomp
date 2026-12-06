@@ -26,7 +26,7 @@ extern "C" {
 s32 ScrubChallenge_RemoveImageEntry(u8* p, s32 a, s32 b);                          // 0x800381B8
 
 u8* fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
-u8* fn_8006FA74(u8* p, s32 n);                                   // 0x8006FA74
+u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
 void fn_800C20FC(u8* p);                                         // 0x800C20FC
 void fn_800C2180(u8* p, u8* tbl, s32 n);                         // 0x800C2180
 void fn_800A0FB4(u8* p);                                         // 0x800A0FB4
@@ -339,13 +339,13 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
 }
 
 // 0x8009F8E8
-// Constructor of the saw-blade boss prop: base init (fn_8006FA74), vtables and fields of the
+// Constructor of the saw-blade boss prop: base init (ExperimentBase_Construct), vtables and fields of the
 // embedded sub-objects, then registers the zone objects of kinds A/B in the tree at +0xCE8 and
 // clears per-zone flags before the final camera/offset setup.
 u8* fn_8009F8E8(u8* p) {
     struct KeyNode { u32 key; u8* node; };
     f32 vec[3];
-    fn_8006FA74(p, 2);
+    ExperimentBase_Construct(p, 2);
     u8* sub = p + 0x8C;
     *(void**)(p + 4) = lbl_8035CF88;
     fn_800C42B8(sub);

@@ -195,7 +195,7 @@ void TomatoSlap_ClearResult(u8* p) {
 
 // 0x8003C744
 // Advances the counter at +0x98C; when it reaches 2 it resets to 0 and calls Challenge_PlayChatter0.
-void fn_8003C744(u8* p) {
+void TomatoSlap_PlayChatter0(u8* p) {
     s32 n = *(s32*)(p + 0x98C);
     if (n < 2) {
         *(s32*)(p + 0x98C) = n + 1;
@@ -207,7 +207,7 @@ void fn_8003C744(u8* p) {
 
 // 0x8003C790
 // Clears the counter at +0x98C, then advances the counter at +0x990; at 2 it resets to 0 and calls Challenge_PlayChatter1.
-void fn_8003C790(u8* p) {
+void TomatoSlap_PlayChatter1(u8* p) {
     s32 n = *(s32*)(p + 0x990);
     *(s32*)(p + 0x98C) = 0;
     if (n < 2) {
@@ -236,7 +236,7 @@ extern "C" void fn_8003CA78(u8* p) {
 // Initialises the state block at r3: clears the flags, sets the float fields to their constants and
 // the state word at +0x1C to 1. (Floats at +0x20/+0x24/+0x30 are written twice in the original; the final values are kept:
 // +0x30 first gets lbl_805FD074, then lbl_805FD088.)
-void fn_8003CD7C(u8* p) {
+void TomatoSlapMob_Construct(u8* p) {
     *(f32*)(p + 0x4) = lbl_805FD070;
     *(f32*)(p + 0x20) = lbl_805FD080;
     *(f32*)(p + 0x24) = lbl_805FD084;
@@ -252,7 +252,7 @@ void fn_8003CD7C(u8* p) {
 
 // 0x8003CDE0
 // Deleting-destructor wrapper: frees the object when del > 0 and returns it.
-void* fn_8003CDE0(void* p, s32 del) {
+void* TomatoSlapMob_Delete(void* p, s32 del) {
     if (p != 0 && del > 0) {
         operator_delete(p);
     }

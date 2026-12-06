@@ -42,7 +42,7 @@ s32 DropCatch_SpawnBonusItem(u8* c, s32 n);                                     
 void DropCatch_MoveCatcher(u8* c, f32 dt);                                     // 0x80035DB8
 void DropCatch_UpdateFaceImage(u8* arg0, f32 farg0);                               // 0x80036618
 s32  DropCatch_PickLaneMask(u8* c);                                             // 0x8003639C
-void fn_8003CE20(u8* arg0, s32 arg1, s32 arg2);                      // 0x8003CE20
+void TomatoSlapMob_FindElements(u8* arg0, s32 arg1, s32 arg2);                      // 0x8003CE20
 void* UIAnim_FindByName(void* set, u32 hash);                              // 0x80198F1C
 ScriptValue fn_801A1208(u8* el);                                        // 0x801A1208 (ScriptValue: image element -> texture)
 void fn_801A8654(u8* obj, s32 a1);                                   // 0x801A8654
@@ -544,7 +544,7 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
 
 // 0x8003A2B4
 // Setup of the slap minigame screen: tuning constants (+0x378..+0x3C0, +0x954/958), the seven
-// lane records via fn_8003CE20, per-slot flags (+0xBC/+0xBE, lanes 5 and 6 inactive) and their
+// lane records via TomatoSlapMob_FindElements, per-slot flags (+0xBC/+0xBE, lanes 5 and 6 inactive) and their
 // element visibility, the fixed elements (+0x25C..+0x278 by hash, fx_punch/fx_slap/fx_hit), the
 // six Tomato/TomatoSplat/TomatoHighlight/Pipe/Highlight element sets, the Monster* hand elements and
 // textures, the Impact elements, the cleared 6-byte flags and the "ShowMeter" element (+0x9B4), whose
@@ -566,13 +566,13 @@ void TomatoSlap_SetupScreen(u8* arg0) {
     *(f32*)(arg0 + 0x958) = lbl_805FCFAC;
 
     void* set = ScreenSetsCurrent(gScreenSets);
-    fn_8003CE20(arg0 + 0x90, 0, 0);
-    fn_8003CE20(arg0 + 0xC4, 0, 1);
-    fn_8003CE20(arg0 + 0xF8, 1, 0);
-    fn_8003CE20(arg0 + 0x12C, 2, 0);
-    fn_8003CE20(arg0 + 0x160, 2, 1);
-    fn_8003CE20(arg0 + 0x194, 3, 0);
-    fn_8003CE20(arg0 + 0x1C8, 3, 1);
+    TomatoSlapMob_FindElements(arg0 + 0x90, 0, 0);
+    TomatoSlapMob_FindElements(arg0 + 0xC4, 0, 1);
+    TomatoSlapMob_FindElements(arg0 + 0xF8, 1, 0);
+    TomatoSlapMob_FindElements(arg0 + 0x12C, 2, 0);
+    TomatoSlapMob_FindElements(arg0 + 0x160, 2, 1);
+    TomatoSlapMob_FindElements(arg0 + 0x194, 3, 0);
+    TomatoSlapMob_FindElements(arg0 + 0x1C8, 3, 1);
 
     *(s32*)(arg0 + 0x3B8) = 0;
     for (s32 i = 0; i < 7; i++) {

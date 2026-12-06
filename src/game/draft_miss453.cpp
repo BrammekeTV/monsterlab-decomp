@@ -36,7 +36,7 @@ void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 BOOL   PadButtonHeld(s32 button);
 
 u8*    fn_8007C4CC(u8* p, s32 del);                        // 0x8007C4CC
-void   fn_8006FAF4(u8* p, s32 a);                          // 0x8006FAF4
+void   ExperimentBase_Delete(u8* p, s32 a);                          // 0x8006FAF4
 void   fn_8007B150(u8* p);                                 // 0x8007B150
 u8*    fn_8007CF54(u8* p, s32 del);                       // 0x8007CF54
 void   SpiritDrums_StrikeSlot(u8* p, s32 mode);                       // 0x80076654
@@ -77,7 +77,7 @@ void BugCatchTarget_SetXY(u8* arg0, u8* arg1) {
 // 0x8003CE20
 // Looks up the four "Mob%d_%d_%d" elements of the current screen set (arg1, index, arg2) into
 // +0x8..+0x14, the "Flicker" element into +0x18, and a random phase into +0x4 (scaled by +0x20).
-void fn_8003CE20(u8* arg0, s32 arg1, s32 arg2) {
+void TomatoSlapMob_FindElements(u8* arg0, s32 arg1, s32 arg2) {
     char name[16];
     void* set = ScreenSetsCurrent(gScreenSets);
     s32 i;
@@ -142,7 +142,7 @@ u8* fn_80078014(u8* arg0, s32 arg1) {
         __destroy_arr(arg0 + 0x258, (void (*)(void*, s32))fn_8007C4CC, 0x40, 0x14);
         fn_8007C4CC(arg0 + 0x210, -1);
         fn_8007C4CC(arg0 + 0x1D0, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;

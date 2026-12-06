@@ -216,7 +216,7 @@ s32 AiCharacterWithinAngleOfNav(u8* obj, f32 farg0) {
 // 0x8006AD84
 // Steers the chunk's facing quaternion (+0x17C) toward the locator target over dt, drops the
 // steering object when done, mirrors the facing into the node and posts event 0x29 for the camera.
-void fn_8006AD84(u8* self, f32 dt) {
+void Prop_TrackTarget(u8* self, f32 dt) {
     if (*(u8**)(self + 0x18C) == NULL) return;
     if ((*(IsDoneFn*)(*(u8**)self + 0x4C))(self) != 0) return;
 
@@ -274,7 +274,7 @@ void fn_8006AD84(u8* self, f32 dt) {
 // 0x8006B244
 // For each of the two locator slots: casts a 60 unit ray along the facing axis from the locator
 // position and updates the effect object's end caps (a +/-0.25 wide pair) at the start and the hit.
-void fn_8006B244(u8* self) {
+void Prop_UpdateLocatorBeams(u8* self) {
     for (s32 i = 0; i < 2; i++) {
         f32 e[12];
         if (!LoadLocatorEntry(self, lbl_805FB1D8 + i * 4, e)) continue;
@@ -313,7 +313,7 @@ void fn_8006B244(u8* self) {
 // 0x8006C6C0
 // Sets the three RGBA-style 4-float colour/param records at +0x234, +0x244 and +0x254 for mode 0..8
 // (any other mode uses the default record set).
-void fn_8006C6C0(u8* self, u32 mode) {
+void Prop_SetHighlightColours(u8* self, u32 mode) {
     f32 z = lbl_805FD4E8;
     f32 a[4], b[4], c[4];
     switch (mode) {

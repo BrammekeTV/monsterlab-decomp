@@ -34,7 +34,7 @@ f32   fn_800548EC(u8* p);                                           // 0x800548E
 s32   fn_80058BE8(const f32* a, const f32* b);                      // 0x80058BE8
 s32   fn_80058C00(f32 x);                                           // 0x80058C00
 void  fn_800636A0(void);                                            // 0x800636A0 (no-op scalar ctor)
-f32   fn_800677D0(f32 lo, f32 hi);                                  // 0x800677D0 (random in range)
+f32   RandomFloatRange(f32 lo, f32 hi);                                  // 0x800677D0 (random in range)
 u8*   fn_80067844(u8* e);                                           // 0x80067844 (leaf: pointer at +0x5C)
 void   fn_80082BE0(u8* out, u8* v);                                  // 0x80082BE0
 void  fn_80082F0C(u8* a3, f32 f1);                                  // 0x80082F0C
@@ -408,7 +408,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     switch (fn_801D0040(proto)) {
     case 1: {
         f32 f30 = fn_801D0050(proto);
-        f30 = fn_800677D0(-fn_801D0050(proto), f30);
+        f30 = RandomFloatRange(-fn_801D0050(proto), f30);
         ScalarSet(&sp70, *(f32*)fn_801D0048(proto) + f30);
         ScalarCopy((u8*)&sp90, (u8*)&sp70);
         if (fn_801CC8F4(proto, 0) != 0) {
@@ -440,7 +440,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     }
     case 0: {
         f32 f30 = fn_801D0050(proto);
-        f30 = fn_800677D0(-fn_801D0050(proto), f30);
+        f30 = RandomFloatRange(-fn_801D0050(proto), f30);
         ScalarSet(&sp64, *(f32*)fn_801D0048(proto) + f30);
         ScalarCopy((u8*)&sp90, (u8*)&sp64);
         if (fn_801CC8F4(proto, 0) != 0) {
@@ -482,23 +482,23 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         switch (fn_801D0390(proto)) {
         case 0: {
             fn_801D0398((u8*)sp330, fn_801D04A8(proto));
-            switch ((s32)fn_800677D0(0.0f, 2.9f)) {
+            switch ((s32)RandomFloatRange(0.0f, 2.9f)) {
             case 0: {
                 f32 a = fn_801D0338(fn_801D04A8(proto));
                 f32 b = fn_801D0338(fn_801D04B0(proto));
-                fn_801D0368((u8*)sp330, RebuildBits(fn_800677D0(b, a)));
+                fn_801D0368((u8*)sp330, RebuildBits(RandomFloatRange(b, a)));
                 break;
             }
             case 1: {
                 f32 a = fn_801D0370(fn_801D04A8(proto));
                 f32 b = fn_801D0370(fn_801D04B0(proto));
-                fn_801D0378((u8*)sp330, RebuildBits(fn_800677D0(b, a)));
+                fn_801D0378((u8*)sp330, RebuildBits(RandomFloatRange(b, a)));
                 break;
             }
             case 2: {
                 f32 a = fn_801D0380(fn_801D04A8(proto));
                 f32 b = fn_801D0380(fn_801D04B0(proto));
-                fn_801D0388((u8*)sp330, RebuildBits(fn_800677D0(b, a)));
+                fn_801D0388((u8*)sp330, RebuildBits(RandomFloatRange(b, a)));
                 break;
             }
             }
@@ -543,7 +543,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         fn_8014879C((u8*)sp2B0);
         if (*(f32*)fn_801D0048(proto) != 0.0f) {
             f32 f30 = fn_801D0050(proto);
-            f30 = fn_800677D0(-fn_801D0050(proto), f30);
+            f30 = RandomFloatRange(-fn_801D0050(proto), f30);
             ScalarSet(&sp54, *(f32*)fn_801D0048(proto) + f30);
             ScalarCopy((u8*)&sp90, (u8*)&sp54);
             Vec3Length(&sp80, (Vec3*)fn_801CC8E0(p));
@@ -562,7 +562,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         }
         if (((f32*)fn_801D0048(proto))[1] != 0.0f) {
             f32 f30 = fn_801D0050(proto);
-            f30 = fn_800677D0(-fn_801D0050(proto), f30);
+            f30 = RandomFloatRange(-fn_801D0050(proto), f30);
             ScalarSet(&sp44, ((f32*)fn_801D0048(proto))[1] + f30);
             ScalarCopy((u8*)&sp90, (u8*)&sp44);
             fn_801D022C((u8*)sp2C0, -1.0f, 1.0f);
@@ -574,7 +574,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         }
         if (((f32*)fn_801D0048(proto))[2] != 0.0f) {
             f32 f30 = fn_801D0050(proto);
-            f30 = fn_800677D0(-fn_801D0050(proto), f30);
+            f30 = RandomFloatRange(-fn_801D0050(proto), f30);
             ScalarSet(&sp38, ((f32*)fn_801D0048(proto))[2] + f30);
             ScalarCopy((u8*)&sp90, (u8*)&sp38);
             Vec3Length(&sp30, (Vec3*)fn_801D0224(em));
@@ -601,7 +601,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         fn_801D04B8(fn_801CE390(p), f30);
         fn_801D04B8(fn_801CC8E0(p), 0.0f);
         if (fn_801D0338(defB) > 0.01f) {
-            f32 ang = fn_800677D0(0.0f, 6.2831855f);
+            f32 ang = RandomFloatRange(0.0f, 6.2831855f);
             fn_801D04B8(fn_801CC8E0(p), ang);
         }
     } else {
@@ -671,7 +671,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     f30 = fn_801D095C(proto);
     f30 = fn_801CE318(proto) + f30;
     f32 f31 = fn_801D095C(proto);
-    fn_801CE764(p, fn_800677D0(fn_801CE318(proto) - f31, f30));
+    fn_801CE764(p, RandomFloatRange(fn_801CE318(proto) - f31, f30));
     fn_801D0964(p, fn_801CE320(p));
 
     f31 = fn_801CE3A8(p);

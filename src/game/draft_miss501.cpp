@@ -164,7 +164,7 @@ u8 * ScrubChallenge_Delete(u8 * p, s32 del) {
 
 // 0x8003C7F4
 // Fires Challenge_PlayChatter2 once when the float at +0x6C is inside (0, 0.5 * +0x78) and the half of +0x984 is below +0x3B8.
-void fn_8003C7F4(u8* p) {
+void TomatoSlap_PlayChatter2(u8* p) {
     s32 half;
 
     half = *(s32*)(p + 0x984) / 2;
@@ -179,7 +179,7 @@ void fn_8003C7F4(u8* p) {
 
 // 0x8003CB1C
 // Resets the UI state record and sets the visibility of its four UI elements (first on, others off).
-void fn_8003CB1C(u8* p) {
+void TomatoSlapMob_Reset(u8* p) {
     *(u8*)(p + 0x2C) = 1;
     *(f32*)(p + 0x4) = lbl_805FD070;
     *(s32*)(p + 0x1C) = 1;

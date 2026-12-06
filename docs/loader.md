@@ -597,7 +597,7 @@ which gives the address. Pointers in it go into the block itself or into the zon
 | `0x1A4`, `0x1B0`, `0x1BC`, `0x1C8`, `0x1D4` | five tables `{pointer, capacity, used}`: the zone slots, three tables of one pointer per zone, one of 12-byte entries | `fn_80129CC8` |
 | `0x1E0`-`0x1F0` | words and a byte | `GameSessionUpdate`, `PlayFootStepEffect`, `fn_800D7FF0`, `WorldPostUpdate` |
 | `0x1F4` | the level's HUD, in zone 0 | `HudReload`, `fn_800D8100` |
-| `0x1F8` | three light records of 0x82C bytes (`0x1A7C` of them in use): six colour floats, two angles at `+0x18`, up to 512 definition ids from `+0x24`, their count at `+0x824`, flags at `+0x828` | `EntityUpdate`, `fn_8003E560`, `fn_8006C3FC` |
+| `0x1F8` | three light records of 0x82C bytes (`0x1A7C` of them in use): six colour floats, two angles at `+0x18`, up to 512 definition ids from `+0x24`, their count at `+0x824`, flags at `+0x828` | `EntityUpdate`, `fn_8003E560`, `Prop_ApplyHighlight` |
 | `0x1A80` | the level's picture settings (0xA0 bytes): two flag bytes, then 39 floats at `0x1A84`: brightness, contrast, gamma and the colour rows the colour tables are built from | `fn_8012A79C` copies them to `lbl_8040D500`, `fn_8015F4CC` builds the tables; `SetOptionsBrightness` |
 | `0x21E0` | 493 zone slots | below |
 
@@ -721,19 +721,19 @@ above, the loader converts what the methods of that vtable read:
 
 | Offset | Field | Reader |
 |---|---|---|
-| `0x014` | float: height of the anchor point | `fn_8006AADC` |
+| `0x014` | float: height of the anchor point | `Prop_Update` |
 | `0x028` | float | `fn_8006BDF4` |
-| `0x038`-`0x040`, `0x048`-`0x054`, `0x068` | action words handed to `TriggerDoAction` | `fn_8006A2D0`, `fn_800696C4`, `fn_8006BDF4`, `fn_80069638`, `fn_80069180` |
-| `0x0A0` | pointer to an object with flags at `+0xF0` | `fn_80069180`, `fn_8006A764` |
-| `0x0C8` | three floats (a position) | `fn_8006A764` |
-| `0x0EC` | word | `fn_800696C4` |
-| `0x15C` | flags | `fn_80069180`, `fn_8006A764`, `fn_8006A2D0` |
-| `0x1A0` | state list: `+0x1A4` pointers to definitions, one per state | `fn_800699E4` |
+| `0x038`-`0x040`, `0x048`-`0x054`, `0x068` | action words handed to `TriggerDoAction` | `Prop_TakeDamage`, `Prop_Despawn`, `fn_8006BDF4`, `fn_80069638`, `Prop_Reset` |
+| `0x0A0` | pointer to an object with flags at `+0xF0` | `Prop_Reset`, `Prop_UpdateNode` |
+| `0x0C8` | three floats (a position) | `Prop_UpdateNode` |
+| `0x0EC` | word | `Prop_Despawn` |
+| `0x15C` | flags | `Prop_Reset`, `Prop_UpdateNode`, `Prop_TakeDamage` |
+| `0x1A0` | state list: `+0x1A4` pointers to definitions, one per state | `Prop_SetState` |
 
 The prop's **definition** (entity `+0x9C`, 0xC0 bytes used): id at `+0x08`, a float at `+0x24`
-(`fn_80069180` copies it to the entity's `+0x158` and the record's `+0x24`), a word at `+0x2C`,
+(`Prop_Reset` copies it to the entity's `+0x158` and the record's `+0x24`), a word at `+0x2C`,
 action words at `+0x68`-`+0x70`, `+0x78`-`+0x84` and `+0x98`, flags at `+0xBC` (copied to the
-entity's `+0x15C`). A definition is also a state of the prop: `fn_800699E4` reads its flags at
+entity's `+0x15C`). A definition is also a state of the prop: `Prop_SetState` reads its flags at
 `+0x0C`, the animation id at `+0x10`, two words at `+0x14` / `+0x18` and the animation table
 pointer at `+0x48`. Every prop of the shipped levels has one state and names its own field
 `+0x9C` as the state list; the loader also takes a separate list, and converts each state as a
@@ -772,7 +772,7 @@ converted. Such an object is skipped; the pointer itself is still converted.
 
 ### A prop's animation table
 
-A prop definition's `+0x48` points at its animation table (`fn_800699E4`). The table is in zone
+A prop definition's `+0x48` points at its animation table (`Prop_SetState`). The table is in zone
 0, its clip lists in zone 1.
 
 | Object | Fields | Reader |
@@ -781,14 +781,14 @@ A prop definition's `+0x48` points at its animation table (`fn_800699E4`). The t
 | | `+0x10` two lists of clips, `+0x18` the two `u16` keys that pick a list, `+0x1C` clips per list | `fn_801AC460` |
 | entry (0x44 bytes) | `+0x00` playback speed, `+0x0C` flags, `+0x10` its events and `+0x14` how many, `+0x1C`, `+0x20` blend floats, `+0x2C` handle, `+0x34` its table, `+0x38` the clip's index (all 32-bit words; `+0x00..+0x30` and `+0x3C..+0x40` are converted) | `fn_801AC184`, `fn_801AC460`, `fn_801AC51C` |
 | event (0x1C bytes) | `+0x00` kind (`0xA83AFCFD`: run an action), `+0x04` a condition (action word, `0x0003FFFF` = none), `+0x08`, `+0x0C` the time window in seconds, `+0x18` the action word. While the animation plays, the entity's update runs the action of every event whose window holds the current time: an attack's camera move (`PlayCameraAnimation`), particle effects and sounds in the part files, and other animations' timed actions. Unconverted, no event ever fired | `fn_801ABF0C`, `fn_801AC024`, `fn_801ABD84` |
-| entity record | `+0x32` (`u16`): the key handed to `fn_801AC460` | `fn_800699E4` |
+| entity record | `+0x32` (`u16`): the key handed to `fn_801AC460` | `Prop_SetState` |
 
 The 34 level files have 189 tables. Their clips are converted as described next.
 
 ### Skeleton animation
 
 Every entity has an animation object at `+0xA0` (`fn_801B4520` frees it; a prop's is started by
-`fn_800699E4`). A scene item's `+0xB0` is a skeleton too (`fn_80172708`).
+`Prop_SetState`). A scene item's `+0xB0` is a skeleton too (`fn_80172708`).
 
 | Object | Fields | Reader |
 |---|---|---|

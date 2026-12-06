@@ -169,7 +169,7 @@ extern "C" {
 // Updates a light prop's scene node: alpha from the actor's fade, draw flags, and (unless pinned
 // by flag 4) the node position follows the actor velocity rotated by the node orientation. Ends by
 // placing the attach point (+0x18) half a size above the node.
-void fn_800655D8(u8* arg0, f32 dt) {
+void Projectile_UpdateNode(u8* arg0, f32 dt) {
     u8* actor = *(u8**)(arg0 + 0xA0);
     if (actor == NULL || (*(s32*)(arg0 + 0x244) & 2)) return;
     fn_8018A948(actor, dt);
@@ -205,9 +205,9 @@ void fn_800655D8(u8* arg0, f32 dt) {
 }
 
 // 0x8006A764
-// Same node update as fn_800655D8 for the other prop type: gated by flags at +0x15C (1, 0x04000000,
+// Same node update as Projectile_UpdateNode for the other prop type: gated by flags at +0x15C (1, 0x04000000,
 // 0x00200000, 0x00400000) instead of +0x244.
-void fn_8006A764(u8* arg0, f32 dt) {
+void Prop_UpdateNode(u8* arg0, f32 dt) {
     u8* actor = *(u8**)(arg0 + 0xA0);
     if (actor == NULL) return;
     s32 f = *(s32*)(arg0 + 0x15C);
@@ -251,7 +251,7 @@ void fn_8006A764(u8* arg0, f32 dt) {
 // Bounces the position at +0x210 (velocity * dt-like step from +0x228/+0x234 ...) off the box
 // limits at +0x244/+0x254 (x), +0x248/+0x258 (y), +0x24C/+0x25C (z), then pushes the new position into
 // every attached overlay entry (ids 0x135..0x137).
-void fn_8006C068(u8* arg0, f32 t) {
+void Prop_BounceInBox(u8* arg0, f32 t) {
     f32 x = *(f32*)(arg0 + 0x210) + (*(f32*)(arg0 + 0x234) * *(f32*)(arg0 + 0x228));
     f32 y = *(f32*)(arg0 + 0x214) + (*(f32*)(arg0 + 0x238) * *(f32*)(arg0 + 0x22C));
     f32 z = *(f32*)(arg0 + 0x218) + (*(f32*)(arg0 + 0x23C) * *(f32*)(arg0 + 0x230));

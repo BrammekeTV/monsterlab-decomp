@@ -312,7 +312,7 @@ void ScrubImage_Init(u8* p, s32 arg1, s32 arg2, s32 arg3) {
 // Screen-shake decay: while the timer (+0x99C) is >= 0 it computes an amplitude from the time left
 // (a damped cosine), offsets the object at +0x9AC by a random +-22 / +-16 scaled shake around the
 // base position (+0x9A0/+0x9A4) and refreshes it (slot 0x2C, arg 0x18); once negative it stops.
-void fn_8003C888(u8* p, f32 dt) {
+void TomatoSlap_UpdateShake(u8* p, f32 dt) {
     if (*(s32*)(p + 0x998) == 0) return;
     f32 t = *(f32*)(p + 0x99C);
     if (t >= 0.0f) {

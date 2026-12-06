@@ -437,7 +437,7 @@ STAGES = [
           pointer=("525,939@103410", "240,660@103810", "591,615@104210", "870,480@104460", "900,615@104710",
                    "681,480@104960", "1305,921@105210")),
     # The instructions' arrow, then their exit: three robots come out, each shows a symbol and the screen below shows
-    # one; the round timer (70 s) counts down with the frame delta (fn_8006FC88 passes it to fn_80090040, PR #324).
+    # one; the round timer (70 s) counts down with the frame delta (ExperimentBase_Update passes it to fn_80090040, PR #324).
     Stage("robostart", "the Robo-Evolver's instructions closed, the robots come out", 106910,
           [call("InstructionsExitted", 106210), call("minigame_gameflow_control_gameplay_entry", 106514),
            call("RobotEvolutionExperiment_RobotLanded", 106560), call("RobotEvolutionExperiment_RobotShowAnswer", 106610)],

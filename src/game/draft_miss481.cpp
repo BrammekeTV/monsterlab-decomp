@@ -13,7 +13,7 @@ u8* BugCatchHand_Delete(u8* p, s32 del);                              // 0x8002B
 u8*   BugCatchStraightTarget_Delete(u8* p, s32 del);                              // 0x8002B514 (callback)
 u8*   BugCatchCurvedTarget_Delete(u8* p, s32 del);                              // 0x8002AB4C (callback)
 void  Vec2Array_Delete(u8* p, s32 del);                              // 0x80031090 (base destructor)
-void  fn_8006AADC(u8* p, f32 delta);                            // 0x8006AADC
+void  Prop_Update(u8* p, f32 delta);                            // 0x8006AADC
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
@@ -138,7 +138,7 @@ void fn_801C7E0C(u8* p, s32 on) {
 // Marks the list objects at p+0xB0 with bit 0, runs the vtable update at +0x74 with delta, then clears the bits again.
 void fn_800B6338(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
-    fn_8006AADC(p, delta);
+    Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
     SetListObjBit0(p, 0);
 }
@@ -147,7 +147,7 @@ void fn_800B6338(u8* p, f32 delta) {
 // Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
 void fn_800B7BA8(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
-    fn_8006AADC(p, delta);
+    Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
     SetListObjBit0(p, 0);
 }
@@ -156,7 +156,7 @@ void fn_800B7BA8(u8* p, f32 delta) {
 // Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
 void fn_800B8224(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
-    fn_8006AADC(p, delta);
+    Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
     SetListObjBit0(p, 0);
 }
@@ -165,7 +165,7 @@ void fn_800B8224(u8* p, f32 delta) {
 // Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
 void fn_800B907C(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
-    fn_8006AADC(p, delta);
+    Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
     SetListObjBit0(p, 0);
 }
@@ -174,7 +174,7 @@ void fn_800B907C(u8* p, f32 delta) {
 // Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
 void fn_800CC32C(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
-    fn_8006AADC(p, delta);
+    Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
     SetListObjBit0(p, 0);
 }

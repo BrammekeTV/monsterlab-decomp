@@ -9,7 +9,7 @@ void  ExperimentBase_Reset(u8* p);                                       // 0x80
 void  fn_8008751C(u8* p);                                       // 0x8008751C
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                         // 0x800712BC
 
-void  fn_8006FAF4(u8* p, s32 a);                                // 0x8006FAF4
+void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
 void  fn_8009A354(u8* p);                                       // 0x8009A354
 u8*   fn_8009B2AC(u8* p, s32 del);                              // 0x8009B2AC
 u8* fn_8009BE68(u8* arg0, s32 arg1);                              // 0x8009BE68
@@ -73,7 +73,7 @@ u8* fn_80099C84(u8* arg0, s32 arg1) {
         fn_8009A354(arg0);
         fn_8009B2AC(arg0 + 0x180, -1);
         fn_8009BE68(arg0 + 0x9C, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -89,7 +89,7 @@ u8* fn_800A7D04(u8* arg0, s32 arg1) {
         fn_800A8810(arg0);
         fn_801F94EC(arg0 + 0x21C, -1);
         fn_801F6238(arg0 + 0x160, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -105,7 +105,7 @@ u8* fn_800B9D10(u8* arg0, s32 arg1) {
         fn_800BA2E8(arg0);
         fn_801F6238(arg0 + 0x3BC, -1);
         fn_800BFA58(arg0 + 0x240, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

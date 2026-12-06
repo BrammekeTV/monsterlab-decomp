@@ -17,7 +17,7 @@ void Challenge_StartTimer(u8* p, f32 v);                           // 0x800223F0
 void Challenge_PlayChatter2(void);                                   // 0x80023160
 void TomatoSlap_SetupScreen(u8* p);                                  // 0x8003A2B4 (r3 = arg0 passed through)
 u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
-void fn_8006FAF4(u8* p, s32 a);                           // 0x8006FAF4
+void ExperimentBase_Delete(u8* p, s32 a);                           // 0x8006FAF4
 void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
 void SpiritDrumsMidi_Update(u8* p, f32 v);                           // 0x800773CC
 s32 SpiritDrumsMidi_IsFinished(u8* p);                                   // 0x80077A90
@@ -264,7 +264,7 @@ u8* fn_80094330(u8* arg0, s32 arg1) {
         __destroy_arr(arg0 + 0x384, (void (*)(void*, s32))fn_80097590, 0x20, 0x1B);
         fn_801F69B8(arg0 + 0x294, -1);
         fn_801F9598(arg0 + 0x1E0, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

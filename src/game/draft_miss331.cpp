@@ -7,7 +7,7 @@ u32   RandomU32(void);                                                      // 0
 void* SpawnHelper(void* owner, s32 arg);                                    // 0x8000C478
 int   SysSprintf(char* buf, const char* fmt, ...);                          // 0x80142EF8
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
-u8*   fn_8006FA74(u8* self, s32 n);                                         // 0x8006FA74 (base ctor, returns self)
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                         // 0x8006FA74 (base ctor, returns self)
 void  fn_800D0DC0(u8* p);                                                   // 0x800D0DC0
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
 void* fn_801B7198(void* anim, s32 a);                                       // 0x801B7198
@@ -169,7 +169,7 @@ extern "C" {
 // with a zeroed position/direction and its name written by SysSprintf) and the six axis directions
 // (+0x188..+0x1C4). Returns the object.
 u8* fn_800D02C0(u8* self) {
-    fn_8006FA74(self, 2);
+    ExperimentBase_Construct(self, 2);
 
     u8 b = *(u8*)(self + 0x8E);
     *(u8**)(self + 0x4) = lbl_8035FB30;

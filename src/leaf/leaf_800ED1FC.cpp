@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_8006B9CC(u8*);
+extern "C" s32 Prop_HasAttachedProjectile(u8*);
 
 // 0x800ED1FC
 u32 PropHasAttachedProjectile(u32 a3) {
-    return (u32)(fn_8006B9CC(((u8*)(uintptr_t)(a3))));
+    return (u32)(Prop_HasAttachedProjectile(((u8*)(uintptr_t)(a3))));
 }

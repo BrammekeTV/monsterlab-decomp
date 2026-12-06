@@ -72,7 +72,7 @@ void operator_delete(void* p);
 
 // 0x8006FA74
 // Base init for a world-object block: runs the base ctor, sets the type from arg1 and float defaults.
-u8* fn_8006FA74(u8* arg0, s32 arg1) {
+u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
     Instructions_Construct(arg0, (void*)1);
     *(void**)(arg0 + 0x4) = lbl_8035A760;
     *(s32*)(arg0 + 0x68) = arg1;

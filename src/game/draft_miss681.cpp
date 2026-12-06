@@ -264,7 +264,7 @@ const char* fn_800520F0(void) {
 // (via fn_801B55F4 when the index is in range, or the entry at +0x98 when the second flag is set),
 // or the object own position at +0x18. The selected position is copied into a scratch buffer
 // (the original returns a pointer into its stack frame; the caller reads it immediately).
-f32* fn_8006B6E0(u8* arg0) {
+f32* Prop_GetPosition(u8* arg0) {
     static f32 sBuf[12];
     u16 flags = *(u16*)(arg0 + 0x178);
     s32 idx = (flags & 1) ? *(u8*)(arg0 + 0x17A) : -1;
@@ -297,7 +297,7 @@ f32* fn_8006B6E0(u8* arg0) {
 // 0x8006D574
 // Sets up the camera trigger state of the object at arg0 for the given stage: the timer
 // reset, a per-kind start value, the end-camera trigger and the final update call.
-void fn_8006D574(u8* arg0, s32 arg1, s32 arg2) {
+void TriggerZone_Reset(u8* arg0, s32 arg1, s32 arg2) {
     *(s32*)(arg0 + 0x1AC) = 0;
     *(s32*)(arg0 + 0x20C) = 2;
     s32 kind = *(s32*)(*(u8**)(arg0 + 0x9C) + 0x8);

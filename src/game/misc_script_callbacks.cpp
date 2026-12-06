@@ -12,7 +12,7 @@ extern "C" {
 extern "C" {
 void fn_80083C80(u8* p);         // 0x80083C80  brain head: go to the trap door (draft_miss53a.cpp)
 s32  fn_8008E290(u8* p);         // 0x8008E290  brazier symbol status (draft_miss53b.cpp)
-void fn_8006B974(u8* p);         // 0x8006B974  remove the projectile attached to a prop (small_8006c.cpp)
+void Prop_RemoveAttachedProjectile(u8* p);         // 0x8006B974  remove the projectile attached to a prop (small_8006c.cpp)
 void fn_801B69F8(u8* p);         // 0x801B69F8  stop an entity's looping sound effect (draft_miss10.cpp)
 void fn_8012660C(s32 v);         // 0x8012660C  pause the Wii selector (draft_miss61b.cpp)
 void fn_80126684(s32 v);         // 0x80126684  activate the Wii selector (draft_miss61b.cpp)
@@ -37,7 +37,7 @@ s32 BrazierSymbolGetSymbolStatus(void* a3) {
 
 // 0x800ED1F8
 void PropRemoveAttachedProjectile(u32 a3) {
-    fn_8006B974(ScriptObject(a3));
+    Prop_RemoveAttachedProjectile(ScriptObject(a3));
 }
 
 // 0x800E95BC

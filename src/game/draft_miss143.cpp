@@ -28,7 +28,7 @@ s32   VideoIsPal50(RendVideo* video);                                 // 0x8015D
 void  fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);           // 0x8005A244 (cross)
 BOOL  fn_80058BE8(const f32* a, const f32* b);                        // 0x80058BE8 (a < b)
 void  fn_800636A0(void);                                              // 0x800636A0 (no-op scalar ctor)
-void  fn_800676E0(Vec3* out, const Vec3* v, f32* len);                // 0x800676E0 (normalize, length out)
+void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);                // 0x800676E0 (normalize, length out)
 void  fn_801384B0(u8* world, s32 slot, s32 a);                        // 0x801384B0
 s32   fn_80138A88(u8* hit, u8* query);                                // 0x80138A88 (query callback)
 
@@ -308,9 +308,9 @@ void fn_80144C60(f32* basis) {
     fn_800636A0();
     fn_800636A0();
     fn_800636A0();
-    fn_800676E0(&v0, (Vec3*)basis, &len0);
-    fn_800676E0(&v1, (Vec3*)(basis + 3), &len1);
-    fn_800676E0(&v2, (Vec3*)(basis + 6), &len2);
+    Vec3NormalizeGetLength(&v0, (Vec3*)basis, &len0);
+    Vec3NormalizeGetLength(&v1, (Vec3*)(basis + 3), &len1);
+    Vec3NormalizeGetLength(&v2, (Vec3*)(basis + 6), &len2);
     ScalarZero(&z0);
     if (fn_80058BE8(&len0, &z0) != 0) {
         ScalarZero(&z1);

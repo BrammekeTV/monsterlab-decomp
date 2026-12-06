@@ -32,8 +32,8 @@ u32   StringHash(const char* s);                              // 0x801EB704
 void  Vec3AddTo(Vec3* v, const Vec3* d);                      // 0x800544FC
 void  Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);  // 0x80053224
 void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80053370
-void  fn_8003CB1C(u8* p);                                     // 0x8003CB1C
-u8*   fn_8003CF14(u8* p);                                     // 0x8003CF14
+void  TomatoSlapMob_Reset(u8* p);                                     // 0x8003CB1C
+u8*   TomatoSlapMob_GetPosition(u8* p);                                     // 0x8003CF14
 
 u8*   fn_800526DC(u8* c);                                     // 0x800526DC
 f32   fn_8005334C(u8* a3);                                    // 0x8005334C
@@ -47,7 +47,7 @@ u8*   fn_800567A4(u8* p, s32 del);                            // 0x800567A4
 void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
 void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
 BOOL  fn_80056834(u8* obj);                                   // 0x80056834
-u8    fn_8006C65C(u8* obj);                                   // 0x8006C65C
+u8    Prop_IsHighlighted(u8* obj);                                   // 0x8006C65C
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
@@ -161,7 +161,7 @@ void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
 // Per-frame update of the six pickup/fly-in effect slots. Slot i has an element at +0x244+4i
 // (position at +0x68), an "outgoing" flag byte at +0x29A+i, a timer at +0x2F0+12i (velocity
 // at +0x2E8/+0x2EC), a target time at +0x360+4i and a result index at +0x330+4i. A flagged slot
-// counts down: at zero it retires its result entry (fn_8003CB1C, sound, counters) and hides.
+// counts down: at zero it retires its result entry (TomatoSlapMob_Reset, sound, counters) and hides.
 // An unflagged slot counts up, moves along its velocity and lerps its scale (+0x380..+0x384);
 // when the timer reaches the target it completes (counter changes, sound, rumble).
 void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt) {
@@ -183,11 +183,11 @@ void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt) {
             if (tn <= zero) {
                 s32 res = *(s32*)(arg0 + 0x330 + i * 4);
                 if (res != -1) {
-                    fn_8003CB1C(arg0 + res * 0x34 + 0x90);
+                    TomatoSlapMob_Reset(arg0 + res * 0x34 + 0x90);
                     *(s32*)(arg0 + 0x950) = 2;
-                    f32 py = ((f32*)fn_8003CF14(arg0 + *(s32*)(arg0 + 0x330 + i * 4) * 0x34 + 0x90))[1];
+                    f32 py = ((f32*)TomatoSlapMob_GetPosition(arg0 + *(s32*)(arg0 + 0x330 + i * 4) * 0x34 + 0x90))[1];
                     s32 sel = *(s32*)(arg0 + 0x950);
-                    f32 px = *(f32*)fn_8003CF14(arg0 + *(s32*)(arg0 + 0x330 + i * 4) * 0x34 + 0x90);
+                    f32 px = *(f32*)TomatoSlapMob_GetPosition(arg0 + *(s32*)(arg0 + 0x330 + i * 4) * 0x34 + 0x90);
                     u8* el;
                     switch (sel) {
                     case 0:
@@ -356,7 +356,7 @@ s32 fn_8003E560(s32 idx) {
         u8* slot = table[e];
         u8* fighter = slot != NULL ? *(u8**)(slot + 0x20) : NULL;
         if (fighter != NULL) fighter -= 0x264;
-        if (fighter == NULL || fn_8006C65C(fighter) != 0) continue;
+        if (fighter == NULL || Prop_IsHighlighted(fighter) != 0) continue;
 
         u8* list = (*(ObjGetFn*)(*(u8**)fighter + 0xC))(fighter);
         for (s32 a = 0; a < fn_801DA780(list); a++) {

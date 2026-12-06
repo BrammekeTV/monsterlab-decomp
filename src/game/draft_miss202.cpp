@@ -55,8 +55,8 @@ extern "C++" {
 u8* fn_800389A4(u8* p);
 void* fn_800385A8(u8* p, s32 del);
 void fn_80038578(u8* p);
-void fn_8003CD7C(u8* p);
-void* fn_8003CDE0(void* p, s32 del);
+void TomatoSlapMob_Construct(u8* p);
+void* TomatoSlapMob_Delete(void* p, s32 del);
 }
 
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
@@ -577,7 +577,7 @@ u8* ChestSmash_Construct(u8* p) {
 u8* TomatoSlap_Construct(u8* p) {
     Challenge_Init(p, 5, 0xB8221B4C);
     *(void**)(p + 4) = lbl_80358218;
-    fn_8032F1E8(p + 0x90, (void*)fn_8003CD7C, (void*)fn_8003CDE0, 0x34, 7);
+    fn_8032F1E8(p + 0x90, (void*)TomatoSlapMob_Construct, (void*)TomatoSlapMob_Delete, 0x34, 7);
     *(f32*)(p + 0x378) = 25.0f;
     *(f32*)(p + 0x37C) = 300.0f;
     *(f32*)(p + 0x380) = 35.0f;

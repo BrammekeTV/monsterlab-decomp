@@ -30,8 +30,8 @@ int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 
-void  fn_800699E4(u8* prop, u32 state, f32 t);                   // 0x800699E4
-void  fn_80069EEC(u8* prop);                                     // 0x80069EEC
+void  Prop_SetState(u8* prop, u32 state, f32 t);                   // 0x800699E4
+void  Prop_Kill(u8* prop);                                     // 0x80069EEC
 void  fn_801225F4(u8* prop, u8* data, s32 a, s32 b);             // 0x801225F4
 void  fn_8012F33C(u8* p);                                        // 0x8012F33C
 void  fn_80144C60(f32* m);                                       // 0x80144C60
@@ -271,7 +271,7 @@ void MemFreeSmall(void* p) {
 // Script callback: sets prop state `state` (byte at sub+0x35). Posts event 0x1F unless the sub flag
 // 0x04000000 is set. If the state changes: state 0 with a2 == 0 plays the def's fx and sound,
 // releases the effect and sound handle; otherwise only releases them. A state below the limit at
-// +0x1A4 triggers the enter/leave actions and fn_800699E4 (returns 1); otherwise fn_80069EEC runs.
+// +0x1A4 triggers the enter/leave actions and Prop_SetState (returns 1); otherwise Prop_Kill runs.
 // Returns the old state when unchanged or out of range.
 ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
     u8* sub = *(u8**)(prop + 0x4);
@@ -331,7 +331,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
         u8* def = *(u8**)(prop + 0x9C);
         if (def != NULL && ((*(u32*)(def + 0x94) >> 27) & 0xF)) TriggerDoAction(def + 0x94, prop, NULL);
         if ((*(u32*)(prop + 0x64) >> 27) & 0xF) TriggerDoAction(prop + 0x64, prop, NULL);
-        fn_800699E4(prop, state, t);
+        Prop_SetState(prop, state, t);
         def = *(u8**)(prop + 0x9C);
         if (def != NULL && ((*(u32*)(def + 0x98) >> 27) & 0xF)) TriggerDoAction(def + 0x98, prop, NULL);
         if ((*(u32*)(prop + 0x68) >> 27) & 0xF) TriggerDoAction(prop + 0x68, prop, NULL);
@@ -339,7 +339,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
         *(f32*)(prop + 0x158) = *(f32*)(*(u8**)(prop + 0x9C) + 0x24);
         return 1;
     }
-    fn_80069EEC(prop);
+    Prop_Kill(prop);
     return (ScriptValue)old;
 }
 

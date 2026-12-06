@@ -42,7 +42,7 @@ extern "C" {
 // 0x8003C478
 // Six pairs of objects: each is tinted lbl_803475C0 when within 128 units (xy) of the
 // reference object at +0x924, otherwise white; then its virtual slot 0x2C is called with 0x20.
-void fn_8003C478(u8* arg0) {
+void TomatoSlap_UpdateHighlights(u8* arg0) {
     u8* ref = *(u8**)(arg0 + 0x924);
     f32 rx = *(f32*)(ref + 0x68);
     f32 ry = *(f32*)(ref + 0x6C);
@@ -72,7 +72,7 @@ void fn_8003C478(u8* arg0) {
 // Orients the object (entity at +0x4) along the direction vector at +0x1AC..+0x1B4 projected
 // onto the xy plane, building an up vector as direction x (0,0,1) (or the current forward if the
 // direction is degenerate), then applies it with fn_801458B0 and sets the dirty flags.
-void fn_80065974(u8* arg0) {
+void Projectile_OrientToVelocity(u8* arg0) {
     if (*(s32*)(arg0 + 0x254) == 0) return;
 
     f32 dx = *(f32*)(arg0 + 0x1AC);

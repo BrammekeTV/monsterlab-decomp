@@ -18,7 +18,7 @@ extern "C" {
 s32   AnimSetFindClip(void* set, s32 anim);                                   // 0x801AC2FC
 void  EntitySyncTransform(void* entity, int a);                               // 0x801B4F4C
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);                      // 0x80069350
-void  fn_8006AADC(u8* p, f32 delta);                                          // 0x8006AADC
+void  Prop_Update(u8* p, f32 delta);                                          // 0x8006AADC
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);            // 0x8006FA44
 u8*   fn_8006FBDC(void);                                                      // 0x8006FBDC
 void  fn_800A1850(u8* p, u8* target);                                         // 0x800A1850
@@ -178,7 +178,7 @@ void fn_800A381C(u8* arg0, f32 dt) {
             *(u32*)(t + 0x20) |= 1;
         }
     }
-    fn_8006AADC(arg0, dt);
+    Prop_Update(arg0, dt);
     (*(VFnDelta*)(*(u8**)arg0 + 0x74))(arg0, dt);
     for (u8* n = *(u8**)(arg0 + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
         u8* item = *(u8**)(n + 0x4);
@@ -342,7 +342,7 @@ void fn_800A3F2C(u8* arg0, u8* arg1) {
 // Update: base update, then for each slot places its object at the record's position, marks the
 // transform dirty and syncs it.
 void fn_800A415C(u8* arg0, f32 dt) {
-    fn_8006AADC(arg0, dt);
+    Prop_Update(arg0, dt);
     u8* slotBase = arg0;
     u8* countBase = arg0;
     for (s32 g = 0; g < 3; g++, countBase += 4, slotBase += 0x28) {

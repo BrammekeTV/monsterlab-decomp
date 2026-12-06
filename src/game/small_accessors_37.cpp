@@ -41,7 +41,7 @@ extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4);
 extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
 
 // 0x8003C7E8
-extern "C" void fn_8003C7E8(u8* a3) {  // lint:ok Challenge_PlayChatter3 is fn_80023044 in the asm
+extern "C" void TomatoSlap_PlayChatter3(u8* a3) {  // lint:ok Challenge_PlayChatter3 is fn_80023044 in the asm
     *(s32*)(a3 + 0x98C) = 0;
     Challenge_PlayChatter3();
 }

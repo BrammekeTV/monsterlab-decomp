@@ -62,7 +62,7 @@ void  CharacterSetLimb(u8* p, s32 idx, void* elem);                          // 
 
 u8*   fn_801B6E74(u8* a3);                                              // 0x801B6E74
 
-void  fn_800699E4(u8* prop, u32 state, f32 t);                          // 0x800699E4
+void  Prop_SetState(u8* prop, u32 state, f32 t);                          // 0x800699E4
 void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 0x80062DC4
 void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);        // 0x801C4B90
@@ -675,7 +675,7 @@ void fn_80068B50(u8* p, s32 notify) {
 // 0x80069180
 // Resets the object's runtime fields from its def (+0x9C), applies the def's flags/opacity,
 // fires the def's and the object's trigger actions, then runs GameEntity_Reset(p, 0, a2).
-s32 fn_80069180(u8* p, s32 unused, s32 a2) {
+s32 Prop_Reset(u8* p, s32 unused, s32 a2) {
     u8* def = *(u8**)(p + 0x9c);
     *(s32*)(p + 0x198) = 0;
     *(f32*)(p + 0x168) = 0.0f;
@@ -703,7 +703,7 @@ s32 fn_80069180(u8* p, s32 unused, s32 a2) {
         }
         f32 alpha = 0.0f;
         if (*(s32*)(p + 0xa0) != 0) alpha = (f32)*(u8*)(*(u8**)(p + 4) + 0x38) / 255.0f;
-        fn_800699E4(p, *(u8*)(*(u8**)(p + 4) + 0x35), alpha);
+        Prop_SetState(p, *(u8*)(*(u8**)(p + 4) + 0x35), alpha);
         u8* d2 = *(u8**)(p + 0x9c);
         if (d2 != NULL && ((*(u32*)(d2 + 0x98) >> 27) & 0xF)) TriggerDoAction(d2 + 0x98, p, NULL);
         if ((*(u32*)(p + 0x68) >> 27) & 0xF) TriggerDoAction(p + 0x68, p, NULL);
@@ -722,7 +722,7 @@ s32 fn_80069180(u8* p, s32 unused, s32 a2) {
 // Despawn/disable hook: clears the motion fields, fires the def's and object's trigger actions
 // and, for mode 2, the "gone" actions; for any mode releases the attachment at +0x160 and
 // clears the two cached effect handles of the 0x1AC481C5 object type.
-void fn_800696C4(u8* p, s32 mode) {
+void Prop_Despawn(u8* p, s32 mode) {
     if (*(s32*)(p + 4) == 0) return;
     *(f32*)(p + 0x168) = 0.0f;
     *(f32*)(p + 0x16c) = 0.0f;
@@ -771,7 +771,7 @@ void fn_800696C4(u8* p, s32 mode) {
 // 0x8006B808
 // Spawns the child object for slot `spec` of the 0x37645F52-type object `obj` (default: the
 // current slot's +0xC4), replacing the previous child (+0x160) and aligning its orientation.
-void fn_8006B808(u8* p, u8* obj, u8* spec) {
+void Prop_AttachProjectile(u8* p, u8* obj, u8* spec) {
     u8* slot = *(u8**)(*(u8**)(p + 0x1a0) + *(u8*)(*(u8**)(p + 4) + 0x35) * 4);
     if (obj == NULL) obj = *(u8**)(slot + 0xc4);
     s32 idx;

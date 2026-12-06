@@ -12,7 +12,7 @@ void  BufferFree(void* p);
 
 s32   RaySceneTest(void* ray);
 void  WPADControlMotor(s32 chan, u32 command);
-void  fn_8006AADC(u8* p, f32 delta);
+void  Prop_Update(u8* p, f32 delta);
 void  fn_800C60C0(u8* p, f32 dt);                 // 0x800C60C0
 s32   fn_800C73B4(u8* p);                         // 0x800C73B4 (matches src/leaf definition; asm uses it as a pointer)
 void  fn_800C7FB0(u8* p);                         // 0x800C7FB0
@@ -153,7 +153,7 @@ void fn_801DA280(u8* arg0) {
 // When arg1's header type bits (word >> 20, 7 bits) equal 1, looks up the record for its id,
 // stores the position from arg1 at +0x1D0 and calls the virtual handler at vtable +0x58.
 // Always finishes with fn_801B5D94.
-void fn_80068E28(u8* arg0, u8* arg1) {
+void Projectile_HandleEvent(u8* arg0, u8* arg1) {
     if (((*(u32*)arg1 >> 0x14) & 0x7F) == 1) {
         u32 id = *(u32*)arg1;
         u8* rec = (u8*)fn_801B7198(&id, 1);
@@ -177,7 +177,7 @@ void fn_80068E28(u8* arg0, u8* arg1) {
 }
 
 // 0x800B1F94
-// Sets flag bit 0 on every entry of the list at +0xB0 (entry+4 -> +0x20), runs fn_8006AADC and
+// Sets flag bit 0 on every entry of the list at +0xB0 (entry+4 -> +0x20), runs Prop_Update and
 // the virtual update at vtable +0x74, clears the bit again and then calls fn_801B7020.
 void fn_800B1F94(u8* arg0, f32 farg0) {
     u8* node = *(u8**)(arg0 + 0xB0);
@@ -189,7 +189,7 @@ void fn_800B1F94(u8* arg0, f32 farg0) {
         }
         node = *(u8**)(node + 0x8);
     }
-    fn_8006AADC(arg0, farg0);
+    Prop_Update(arg0, farg0);
     ((void (*)(u8*, f32))(*(void**)(*(u8**)arg0 + 0x74)))(arg0, farg0);
     node = *(u8**)(arg0 + 0xB0);
     while (node != NULL) {

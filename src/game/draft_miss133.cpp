@@ -19,7 +19,7 @@ s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 u32    RandomU32(void);
 s32    RaySceneTest(void* ray);                        // 0x80070458 (actually returns the global at 0x805FB124)
 
-u8*    fn_8006FA74(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
+u8*    ExperimentBase_Construct(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
 void fn_8006FC04(void);                             // 0x8006FC04
 void   fn_80075264(u8* p, s32 v);                      // 0x80075264
 s32    fn_800A4320(u8* obj, f32* pos);                // 0x800A4320
@@ -249,7 +249,7 @@ void fn_800A71F0(u8* arg0, u8* arg1) {
 u8* fn_800A79A0(u8* arg0) {
     s32 i;
     s8 mask[3];
-    fn_8006FA74(arg0, 7);
+    ExperimentBase_Construct(arg0, 7);
     *(s32*)(arg0 + 0x90) = 0;
     *(void**)(arg0 + 0x4) = lbl_8035D8B8;
     for (i = 0x94; i <= 0x15C; i += 4) *(s32*)(arg0 + i) = 0;
@@ -303,7 +303,7 @@ u8* fn_800A79A0(u8* arg0) {
 // at +0x1F0/+0x2AC/+0x360/+0x460/+0x514 and +0x620, clears the float slots, then fn_800B2740.
 u8* fn_800B2384(u8* arg0) {
     u8* e;
-    fn_8006FA74(arg0, 0xA);
+    ExperimentBase_Construct(arg0, 0xA);
     *(void**)(arg0 + 0x4) = lbl_8035E2B8;
     *(f32*)(arg0 + 0x90) = 0.0f;
     *(s32*)(arg0 + 0x94) = 0;
@@ -422,7 +422,7 @@ u8* fn_800B9AA0(u8* arg0) {
     s32 idx;
     s32 lo;
     s32 i;
-    fn_8006FA74(arg0, 0xB);
+    ExperimentBase_Construct(arg0, 0xB);
     *(void**)(arg0 + 0x4) = lbl_8035E870;
     *(f32*)(arg0 + 0x90) = 0.0f;
     fn_800BF97C(arg0 + 0x240);
@@ -529,7 +529,7 @@ s32 fn_800C8468(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
 // drift speed (+0x94, random sign) and a random timer (+0x98); otherwise +0x98 = 500.
 u8* fn_800CE480(u8* arg0) {
     f32 lo, hi;
-    fn_8006FA74(arg0, 9);
+    ExperimentBase_Construct(arg0, 9);
     *(void**)(arg0 + 0x4) = lbl_8035F7B8;
     *(u8*)(arg0 + 0x90) = 0;
     *(f32*)(arg0 + 0x94) = 0.0f;

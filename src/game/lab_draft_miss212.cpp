@@ -28,7 +28,7 @@ extern "C" {
 s32 ScrubChallenge_RemoveImageEntry(u8* p, s32 a, s32 b);                          // 0x800381B8
 
 u8* Entity_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
-u8* fn_8006FA74(u8* p, s32 n);                                   // 0x8006FA74
+u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
 void fn_800C20FC(u8* p);                                         // 0x800C20FC
 void fn_800C2180(u8* p, u8* tbl, s32 n);                         // 0x800C2180
 void fn_800A0FB4(u8* p);                                         // 0x800A0FB4

@@ -3,7 +3,7 @@
 #include "types.h"
 
 extern "C" void app_StopMusic(void);
-extern "C" void fn_8006AADC(u8*, f32);
+extern "C" void Prop_Update(u8*, f32);
 extern "C" void ExperimentBase_Reset(u8*);
 extern "C" void ExperimentBase_UpdateHints(u8*, f32);
 extern "C" void fn_8008751C(u8*);
@@ -21,8 +21,8 @@ extern "C" void fn_80063058(u8* a3) {
 }
 
 // 0x8006CD6C
-extern "C" void fn_8006CD6C(u8* a3, f32 f1) {
-    fn_8006AADC(a3, f1);
+extern "C" void Hazard_Update(u8* a3, f32 f1) {
+    Prop_Update(a3, f1);
 }
 
 // 0x8006F698

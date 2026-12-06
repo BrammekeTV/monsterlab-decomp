@@ -6,7 +6,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_8006AD84(u8*, f32);
+extern "C" void Prop_TrackTarget(u8*, f32);
 
 // 0x800EC344
 void TurretTrackTarget(void* a3, f32 f1) {
@@ -16,5 +16,5 @@ void TurretTrackTarget(void* a3, f32 f1) {
     if (t2 == 0) {
         return;
     }
-    fn_8006AD84(((u8*)(uintptr_t)(a3)), (f32)(f1));
+    Prop_TrackTarget(((u8*)(uintptr_t)(a3)), (f32)(f1));
 }

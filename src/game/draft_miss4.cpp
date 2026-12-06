@@ -28,9 +28,9 @@ void   UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
 s32    WorldGetPhase(void* world);                               // 0x800D83A8
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 BOOL   PropIncrementState(void* prop);                           // 0x80069FDC
-void   fn_8006A764(u8* prop, f32 t);                             // 0x8006A764
-void   fn_8006B244(u8* prop);                                    // 0x8006B244
-void   fn_8006C068(u8* prop, f32 t);                             // 0x8006C068
+void   Prop_UpdateNode(u8* prop, f32 t);                             // 0x8006A764
+void   Prop_UpdateLocatorBeams(u8* prop);                                    // 0x8006B244
+void   Prop_BounceInBox(u8* prop, f32 t);                             // 0x8006C068
 void   fn_8006F67C(u8* p, f32 t);                             // 0x8006F67C
 void PathSetNodeLoopEffect(u8* arg0, s32 arg1);                              // 0x800D5C48
 void   fn_80126808(void);                                        // 0x80126808
@@ -223,17 +223,17 @@ u32 /*0x06*/ UIScreen_Is_Pushed(u32 a0) {
 // 0x8006AADC
 // Per-frame prop update: snaps the prop's anchor point and linked entries to its transform, runs
 // the state machine forward, and refreshes its bounding sphere.
-void fn_8006AADC(u8* arg0, f32 dt) {
+void Prop_Update(u8* arg0, f32 dt) {
     u8* t = *(u8**)(arg0 + 0x4);
     if (!(*(u32*)(t + 0x20) & 1)) {
         return;
     }
     if (*(u32*)(*(u8**)(arg0 + 0x9C) + 0x8) == 0x1AC481C5u) {
-        fn_8006B244(arg0);
+        Prop_UpdateLocatorBeams(arg0);
     }
     t = *(u8**)(arg0 + 0x4);
     if (*(u32*)(t + 0x20) & 0x04000000) {
-        fn_8006A764(arg0, dt);
+        Prop_UpdateNode(arg0, dt);
         f32 half = 0.5f * *(f32*)(arg0 + 0x14);   // lbl_805FD520
         t = *(u8**)(arg0 + 0x4);
         f32 dx = 0.0f * half;                      // lbl_805FD4E8
@@ -264,7 +264,7 @@ void fn_8006AADC(u8* arg0, f32 dt) {
         }
     }
     if (*(u8*)(arg0 + 0x220) != 0) {
-        fn_8006C068(arg0, dt);
+        Prop_BounceInBox(arg0, dt);
     }
     t = *(u8**)(arg0 + 0x4);
     if (*(f32*)(t + 0x24) <= 0.0f && !(*(u32*)(t + 0x20) & 0x20)) {
@@ -283,7 +283,7 @@ void fn_8006AADC(u8* arg0, f32 dt) {
             n++;
         } while (n < 0xA);
     }
-    fn_8006A764(arg0, dt);
+    Prop_UpdateNode(arg0, dt);
     f32 half = 0.5f * *(f32*)(arg0 + 0x14);       // lbl_805FD520
     f32 dz = 0.0f * half;                          // lbl_805FD4E8
     f32 dx = 1.0f * half;                          // lbl_805FD508

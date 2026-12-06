@@ -18,7 +18,7 @@ void operator_delete(void* p);                                             // sm
 void* memcpy(void* d, const void* s, unsigned long n);
 char* strcpy(char* d, const char* s);
 
-void fn_8006FAF4(u8* p, s32 a);
+void ExperimentBase_Delete(u8* p, s32 a);
 u8* fn_800C210C(u8* p, s32 del);                 // small_8009d.cpp
 u8* fn_800C42FC(u8* p, s32 del);                 // small_800Cb.cpp
 u8* fn_800C7540(u8* p, s32 del);                 // return value unused by callers here
@@ -99,7 +99,7 @@ u8* fn_800CE6CC(u8* arg0, s32 arg1) {
         fn_800C210C(arg0 + 0x2FFC, 0);           // arg0 is non-NULL here, so the asm always takes this call
         fn_800C7540(arg0 + 0xF4, -1);
         fn_800CD9B0(arg0 + 0xA8, -1);
-        fn_8006FAF4(arg0, 0);
+        ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

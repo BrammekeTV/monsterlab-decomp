@@ -79,8 +79,8 @@ big-endian bytes, so a constant the port converts wrongly shows up as a mismatch
 A `MISMATCH` line ends with the command that repeats it:
 
 ```
-MISMATCH fn_80065CB0 (0x80065CB0, src/game/small_8006.cpp):
-    fn_80065CB0 case 0 seed ...: r3=buf0+0
+MISMATCH Vec3IsNearZero (0x80065CB0, src/game/small_8006.cpp):
+    Vec3IsNearZero case 0 seed ...: r3=buf0+0
       return: original 0x1, C++ 0x0
     reproduce: python tools/difftest.py --fn 0x80065CB0 --seed 1 --case 0
 ```

@@ -18,7 +18,7 @@ void UISetProgress(void* obj, f32 t);
 void UISetText(void* el, const char* text, s32 a);                      // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);                        // 0x80199AEC
 Locator* WorldFindLocator(void* world, u32 hash);                       // 0x8012AA50
-void fn_8006AADC(u8* p, f32 delta);                                     // 0x8006AADC
+void Prop_Update(u8* p, f32 delta);                                     // 0x8006AADC
 void ExperimentBase_Reset(u8* p);                                                // 0x80070460
 void ExperimentBase_UpdateHints(u8* p, f32 dt);                                        // 0x800704AC
 void* fn_80070F4C(void);                                                // 0x80070F4C
@@ -347,7 +347,7 @@ void fn_800A9800(u8* arg0) {
 // beam (towards the camera object when the +0x28C flag is set, else around the vertical axis)
 // and feeds the two edge points to the attached trail (+0x290) and strip (+0x294).
 void fn_800AB128(u8* arg0, f32 farg0) {
-    fn_8006AADC(arg0, farg0);
+    Prop_Update(arg0, farg0);
     if (*(u8**)(arg0 + 0x290) == NULL && *(u8**)(arg0 + 0x294) == NULL) return;
     f32 dx = *(f32*)(arg0 + 0x264) - *(f32*)(arg0 + 0x270);
     f32 dy = *(f32*)(arg0 + 0x268) - *(f32*)(arg0 + 0x274);

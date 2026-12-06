@@ -16,7 +16,7 @@ s32   RaySceneTest(void* ray);                                        // 0x80070
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 void  ZoneLog(void* loader, const char* fmt, ...);
-u8*   fn_8006FA74(u8* self, s32 n);                                   // 0x8006FA74
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
 void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
 u8*   SpiritDrumsMidi_Construct(u8* self, s32 a);                                   // 0x80076D38
 void  SpiritDrums_SetupObjects(u8* self);                                          // 0x800759E8
@@ -113,7 +113,7 @@ extern "C" {
 // Instrument-object constructor: base setup, two controller-bound sub-objects, an array of four,
 // zeroed slot tables, a 0x4428-byte helper object, and the "E_instr_haunted_organ" ids.
 u8* fn_800756E0(u8* arg0) {
-    fn_8006FA74(arg0, 1);
+    ExperimentBase_Construct(arg0, 1);
     *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
     fn_801FAAE0(arg0 + 0x8C, *(s32*)(lbl_803C4298 + 0x38));
     fn_801FAAE0(arg0 + 0x14C, *(s32*)(lbl_803C4298 + 0x38));
@@ -158,7 +158,7 @@ u8* fn_800756E0(u8* arg0) {
 // "active" bit of every prop in the world's zones, creates the helper, then scans zone 1's objects
 // for the arc welder (stored at +0x75C) and the screws/bolts (their flag bits are cleared).
 u8* fn_80077D1C(u8* arg0) {
-    fn_8006FA74(arg0, 0);
+    ExperimentBase_Construct(arg0, 0);
     *(s32*)(arg0 + 0x8C) = 0;
     *(void**)(arg0 + 0x4) = (void*)lbl_8035AD08;
     fn_8007C4AC(arg0 + 0x1D0);
@@ -227,7 +227,7 @@ u8* fn_80077D1C(u8* arg0) {
 // Constructor for an experiment object (vtable lbl_8035AFD0): base setup, a controller-bound
 // sub-object at +0xC8, zeroed state fields (some are bytes) and two follow-up init calls.
 u8* fn_8007D4DC(u8* arg0) {
-    fn_8006FA74(arg0, 3);
+    ExperimentBase_Construct(arg0, 3);
     *(s32*)(arg0 + 0x8C) = 0;
     *(void**)(arg0 + 0x4) = (void*)lbl_8035AFD0;
     *(f32*)(arg0 + 0xA8) = 0.0f;
@@ -279,7 +279,7 @@ u8* fn_8007D4DC(u8* arg0) {
 // sub-objects (+0x3C0, +0x730), a large zeroed state block (+0x94..+0x34F), default 320x240 / 1.0
 // and 0.05 float fields, then the follow-up init.
 u8* fn_80086BE8(u8* arg0) {
-    fn_8006FA74(arg0, 8);
+    ExperimentBase_Construct(arg0, 8);
     *(s32*)(arg0 + 0x90) = 0;
     *(void**)(arg0 + 0x4) = (void*)lbl_8035B830;
     *(s32*)(arg0 + 0x350) = 0;
@@ -328,7 +328,7 @@ u8* fn_80086BE8(u8* arg0) {
 // Constructor for an experiment object (vtable lbl_8035BC90): base setup, three arrays of three
 // sub-objects (+0xA8, +0x180, +0x1F8), a controller-bound sub-object at +0x35C, zeroed state.
 u8* fn_8008ED38(u8* arg0) {
-    fn_8006FA74(arg0, 4);
+    ExperimentBase_Construct(arg0, 4);
     *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0xA4) = 0;
@@ -374,7 +374,7 @@ u8* fn_8008ED38(u8* arg0) {
 // sub-objects (+0x1E0, +0x294), a random float at +0x368 in [0,1), an array of 27 at +0x384 and a
 // zeroed block (+0x9C..+0x1D7).
 u8* fn_800940BC(u8* arg0) {
-    fn_8006FA74(arg0, 5);
+    ExperimentBase_Construct(arg0, 5);
     *(void**)(arg0 + 0x4) = (void*)lbl_8035C208;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0x94) = 0;
@@ -411,7 +411,7 @@ u8* fn_800940BC(u8* arg0) {
 // +0x180, zeroed state, then looks up the prop of the +0x180 sub-object, sets flag bit 0x10000 on
 // its animation entry and bit 1 of its +0x15C word, and kicks its first object with time 0.
 u8* fn_80099AF4(u8* arg0) {
-    fn_8006FA74(arg0, 0xC);
+    ExperimentBase_Construct(arg0, 0xC);
     *(void**)(arg0 + 0x4) = (void*)lbl_8035C890;
     *(f32*)(arg0 + 0x8C) = 0.0f;
     *(f32*)(arg0 + 0x94) = 0.0f;

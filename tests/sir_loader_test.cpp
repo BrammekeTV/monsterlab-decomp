@@ -875,7 +875,7 @@ struct ZoneDump {
         }
         Skeleton(*(const u8**)a);
     }
-    // A prop definition's animation table, as fn_800699E4 uses it (fn_801AC184, fn_801AC460).
+    // A prop definition's animation table, as Prop_SetState uses it (fn_801AC184, fn_801AC460).
     std::vector<const u8*> animSets;
     void AnimSet(const u8* s) {
         if (!InAny(s, 0x20) || std::find(animSets.begin(), animSets.end(), s) != animSets.end()) return;
@@ -2454,7 +2454,7 @@ static void BuildLevel(u8* hdr, u8* zone) {
     Put32(def + 0x08, 0x325462E8); Put32(def + 0x24, 0x3F800000);
     Put32(def + 0x64, 0x0003FFFF);                             // no reader: stays big-endian
     Put32(def + 0x68, 0x0003FFFF); Put32(def + 0xBC, 0x00100080);
-    Put32(def + 0x0C, 0x20); Put32(def + 0x10, 3);             // flags and animation id, as fn_800699E4 reads them
+    Put32(def + 0x0C, 0x20); Put32(def + 0x10, 3);             // flags and animation id, as Prop_SetState reads them
 
     // The zone records the two slots name (+0xFC): the first has a list of one object, the second none.
     Put32(zone + 0x10, L_ZONE + L_SYS + 0x10);
@@ -2848,7 +2848,7 @@ static void LevelSelfTest(void) {
     const u8* ent = second0[0];
     const u8* rec = *(const u8**)(ent + 4);
     CHECK(*(const u32*)ent == T_VTABLE && rec == zone + L_RECORD && ent[0x37] == 0xFF && ent[0x34] == 0x00);   // +0x34: untouched
-    // The prop's fields and its definition, as fn_800D8724 and fn_80069180 read them.
+    // The prop's fields and its definition, as fn_800D8724 and Prop_Reset read them.
     const u8* def = *(const u8**)(ent + 0x9C);
     CHECK(*(const u32*)(ent + 0x2C) == 0xBA4E36A9 && *(const f32*)(ent + 0x14) == 2.0f && *(const u32*)(ent + 0x68) == 0x0003FFFF);
     CHECK(*(const u32*)(ent + 0xEC) == 0x6C938971 && def == zone + L_DEF && *(const u32*)(def + 8) == 0x325462E8);
@@ -2872,7 +2872,7 @@ static void LevelSelfTest(void) {
     CHECK(sc == zone + L_SCENE && *(const s32*)(sc + 4) == 3 && *(const s32*)(sc + 0x54) == 1);
     CHECK(sc[0] == 0x80 && **(const u8***)(sc + 0x58) == zone + L_ITEM);           // its vtable word: left for the constructor
     // The entry, as fn_80184314 reads it before it links it into a list; the matrix of the current
-    // entry, as fn_801DA798 finds it; the prop's state list and the state's fields (fn_800699E4).
+    // entry, as fn_801DA798 finds it; the prop's state list and the state's fields (Prop_SetState).
     CHECK(*(const s32*)(zone + L_ITEM + 0x0C) == 4 && *(const u8**)(zone + L_ITEM + 0xC0) == NULL && zone[L_ITEM] == 0x7F);
     // The entry and its mesh, as fn_80184C18, fn_80171ABC and fn_80171228 read them.
     const u8* item = zone + L_ITEM;

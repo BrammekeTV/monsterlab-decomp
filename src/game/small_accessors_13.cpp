@@ -50,7 +50,7 @@ extern "C" u32 fn_800653E8(u8* a3) {
 }
 
 // 0x8006C65C
-extern "C" u8 fn_8006C65C(u8* a3) {
+extern "C" u8 Prop_IsHighlighted(u8* a3) {
     return *(u8*)(a3 + 0x220);
 }
 
