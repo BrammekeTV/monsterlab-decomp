@@ -145,7 +145,7 @@ static void ClearRecord(u8* p) {
 }
 
 // 0x80062DC4
-void fn_80062DC4(u8* arg0, s32 arg1, s32 arg2) {
+void GameEntity_Reset(u8* arg0, s32 arg1, s32 arg2) {
     u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
     if (rec != NULL) {
         ClearRecord(rec);
@@ -159,7 +159,7 @@ void fn_80062DC4(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x80062EA8
-s32 fn_80062EA8(u8* arg0, s32 arg1) {
+s32 GameEntity_Activate(u8* arg0, s32 arg1) {
     u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
     if (rec != NULL) {
         ClearRecord(rec);

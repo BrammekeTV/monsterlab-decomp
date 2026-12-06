@@ -64,7 +64,7 @@ void fn_80170044(void* cam);               // 0x80170044
 void fn_8012112C(void);                    // 0x8012112C
 void fn_800526D0(u8* out);                 // 0x800526D0 (leaf, takes an out matrix)
 void fn_800557B4(u8* out);                 // 0x800557B4
-void fn_8005535C(u8* dst, const u8* src);  // 0x8005535C
+void Mtx34Copy(u8* dst, const u8* src);  // 0x8005535C
 void fn_80121490(u8* m, f32 a, f32 b, f32 c);   // 0x80121490 (blr)
 void fn_80155724(u8* m);                   // 0x80155724
 u8* fn_80044634(s32 n);                    // 0x80044634
@@ -434,7 +434,7 @@ void fn_80121254(u8* arg0) {
     u8 m2[0x30];
     fn_800526D0(m1);
     fn_800557B4(m2);
-    fn_8005535C(m1, m2);
+    Mtx34Copy(m1, m2);
     fn_80121490(m1, 0.0f, 0.0f, 0.0f);
     fn_80155724(m1);
     u8* q = fn_80044634(0x60);

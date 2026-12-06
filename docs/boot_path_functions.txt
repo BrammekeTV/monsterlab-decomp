@@ -657,7 +657,7 @@
 0x801DC3AC fn_801DC3AC src/game/draft_miss191.cpp
 0x801DC4D4 fn_801DC4D4 src/game/draft_miss191.cpp
 0x8003CF7C fn_8003CF7C src/game/draft_miss192.cpp
-0x80051940 fn_80051940 src/game/draft_miss192.cpp
+0x80051940 ConversationUpdate src/game/draft_miss192.cpp
 0x80146808 fn_80146808 src/game/draft_miss192.cpp
 - AudioSetPaused src/game/draft_miss2.cpp
 - CameraSetMatrix src/game/draft_miss2.cpp
@@ -762,7 +762,7 @@
 - MemAlloc src/game/draft_miss31.cpp
 - MemFree src/game/draft_miss31.cpp
 0x80007D68 fn_80007D68 src/game/draft_miss312.cpp
-0x8020B5E8 fn_8020B5E8 src/game/draft_miss324.cpp
+0x8020B5E8 AudioUpdate src/game/draft_miss324.cpp
 - BP src/game/draft_miss332.cpp
 - DrawZoneObj src/game/draft_miss332.cpp
 - SettingsSum src/game/draft_miss332.cpp
@@ -895,7 +895,7 @@
 0x8009BD6C fn_8009BD6C src/game/draft_miss491.cpp
 0x8000C380 fn_8000C380 src/game/draft_miss492.cpp
 0x800CE3E4 fn_800CE3E4 src/game/draft_miss493.cpp
-0x8020BC50 fn_8020BC50 src/game/draft_miss493.cpp
+0x8020BC50 AudioPools_StaticInit src/game/draft_miss493.cpp
 0x801F2B40 ZoneSlotInit src/game/draft_miss49b.cpp
 - HeapInit src/game/draft_miss5.cpp
 0x8019BD18 fn_8019BD18 src/game/draft_miss5.cpp
@@ -918,7 +918,7 @@
 0x801CD718 fn_801CD718 src/game/draft_miss512.cpp
 0x801B420C fn_801B420C src/game/draft_miss51a.cpp
 0x801D3A60 fn_801D3A60 src/game/draft_miss51a.cpp
-0x80062D38 fn_80062D38 src/game/draft_miss51b.cpp
+0x80062D38 GameEntity_Update src/game/draft_miss51b.cpp
 0x80069638 fn_80069638 src/game/draft_miss51b.cpp
 0x80074D80 fn_80074D80 src/game/draft_miss51b.cpp
 0x80012CB0 fn_80012CB0 src/game/draft_miss52.cpp
@@ -931,8 +931,8 @@
 0x801EFC2C fn_801EFC2C src/game/draft_miss532.cpp
 - ClearRecord src/game/draft_miss53a.cpp
 0x80021770 fn_80021770 src/game/draft_miss53a.cpp
-0x80062DC4 fn_80062DC4 src/game/draft_miss53a.cpp
-0x80062EA8 fn_80062EA8 src/game/draft_miss53a.cpp
+0x80062DC4 GameEntity_Reset src/game/draft_miss53a.cpp
+0x80062EA8 GameEntity_Activate src/game/draft_miss53a.cpp
 0x8006FBB8 fn_8006FBB8 src/game/draft_miss53a.cpp
 0x801BBC9C fn_801BBC9C src/game/draft_miss54.cpp
 0x8008B3E4 fn_8008B3E4 src/game/draft_miss541.cpp
@@ -1449,7 +1449,7 @@
 0x800214D4 fn_800214D4 src/game/small_8002b.cpp
 0x80031F1C fn_80031F1C src/game/small_8003b.cpp
 0x80054484 fn_80054484 src/game/small_8005c.cpp
-0x8005535C fn_8005535C src/game/small_8005c.cpp
+0x8005535C Mtx34Copy src/game/small_8005c.cpp
 0x800557B4 fn_800557B4 src/game/small_8005c.cpp
 - SetChildStateBits src/game/small_8006.cpp
 0x80062C40 fn_80062C40 src/game/small_8006.cpp
@@ -1579,13 +1579,13 @@
 0x800505A8 fn_800505A8 src/leaf/auto_03_8004E58C_text.cpp
 0x800512D0 fn_800512D0 src/leaf/auto_03_800505E0_text.cpp
 0x800517C0 fn_800517C0 src/leaf/auto_03_800505E0_text.cpp
-0x80052384 fn_80052384 src/leaf/auto_03_8005230C_text.cpp
+0x80052384 GameDbRestorePointer src/leaf/auto_03_8005230C_text.cpp
 0x80052504 fn_80052504 src/leaf/auto_03_80052504_text.cpp
 0x80052638 fn_80052638 src/leaf/auto_03_80052504_text.cpp
 0x800526D0 fn_800526D0 src/leaf/auto_03_80052504_text.cpp
-0x80054840 fn_80054840 src/leaf/auto_03_80052504_text.cpp
+0x80054840 ScalarCopy src/leaf/auto_03_80052504_text.cpp
 0x800548EC fn_800548EC src/leaf/auto_03_80052504_text.cpp
-0x800553C0 fn_800553C0 src/leaf/auto_03_80052504_text.cpp
+0x800553C0 Mtx34SetTranslation src/leaf/auto_03_80052504_text.cpp
 0x80058BD4 fn_80058BD4 src/leaf/auto_03_80052504_text.cpp
 0x80062C7C fn_80062C7C src/leaf/auto_03_80062C7C_text.cpp
 0x800636A0 fn_800636A0 src/leaf/auto_03_800636A0_text.cpp

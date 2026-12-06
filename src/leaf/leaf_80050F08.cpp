@@ -8,7 +8,7 @@
 extern void* lbl_805FB0DC;
 
 // 0x80050F08
-extern "C" void fn_80050F08(s32 a3) {
+extern "C" void ConversationSetEntity(s32 a3) {
     s32 t0 = *(s32*)((u8*)&lbl_805FB0DC);
     if ((u32)(t0) == (u32)(uintptr_t)(a3)) {
         return;

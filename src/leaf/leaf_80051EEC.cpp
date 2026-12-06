@@ -8,6 +8,6 @@
 extern u8 lbl_805F8740[];
 
 // 0x80051EEC
-extern "C" u8* fn_80051EEC(void) {
+extern "C" u8* TextVar_Newline(void) {
     return (u8*)((u8*)&lbl_805F8740);
 }

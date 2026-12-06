@@ -15,7 +15,7 @@ extern s32 lbl_805FB630;     // 0x805FB630
 extern "C" {
 void fn_80187798(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
 void fn_800558BC(u8* p);                                                            // 0x800558BC
-void fn_80061A98(u8* p, s32* a, s32 v);                                             // 0x80061A98
+void AiCharacterJumpTo(u8* p, s32* a, s32 v);                                             // 0x80061A98
 s32  fn_8008CE44(u8* arg0, const f32* pos, s32 kind, f32 a, f32 b);                 // 0x8008CE44
 void fn_8016ACB8(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t); // 0x8016ACB8
 }
@@ -44,11 +44,11 @@ void WarpCamera(void) {
 }
 
 // 0x801036E4
-// Copies the first word of a1 to a local and passes it to fn_80061A98. The asm leaves the third
+// Copies the first word of a1 to a local and passes it to AiCharacterJumpTo. The asm leaves the third
 // argument (r5) as whatever the caller had in it; 0 here.
 void JumpTo(u8* a0, s32* a1) {
     s32 copy = *a1;
-    fn_80061A98(a0, &copy, 0);
+    AiCharacterJumpTo(a0, &copy, 0);
 }
 
 // 0x8016AFE8

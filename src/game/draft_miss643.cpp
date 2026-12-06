@@ -75,7 +75,7 @@ static const u32 kSndRattle = 0x1228CC56u;     // "reactor_leak_plate_rattle_01"
 // Decides whether the target at +0x6BC is out of range of this object (distance versus the two
 // radii plus 0.8). Out of range sets flag 4 and a velocity along the +0xB0 scale; otherwise it
 // clears the flag, zeroes the velocity and stores the product of the table-B multipliers at +0xE8.
-void fn_80059A88(u8* p) {
+void CharacterUpdateTargetRange(u8* p) {
     if (*(u32*)(p + 0x838) & 0x8000) return;
     u8** ref = *(u8***)(p + 0xA4);
     if (ref == NULL) return;

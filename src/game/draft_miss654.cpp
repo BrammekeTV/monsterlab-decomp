@@ -29,7 +29,7 @@ void   Vec3SetY(Vec3* v, f32 y);
 void   Vec3SetZero(Vec3* out);                                    // 0x800531A8
 void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);          // 0x80053370
 void   fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);      // 0x80054484 (a + b)
-f32    fn_8005B4A4(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
+f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
 u8*    fn_80073454(void);                                         // 0x80073454 (camera/frustum block)
 f32    fn_800734B4(u8* camera, f32* vec);                         // 0x800734B4
 void   fn_80073B68(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
@@ -169,8 +169,8 @@ s32 fn_800C0C30(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
                 Vec3Sub(&diff, &relA, &relB);
                 {
                     f32 dist = fn_8007DD7C(&diff);
-                    f32 d1 = fn_800C11F0(fn_8005B4A4(&cross, &dir));
-                    f32 d2 = fn_800C11F0(fn_8005B4A4(&rel, &cross));
+                    f32 d1 = fn_800C11F0(Vec3AngleBetween(&cross, &dir));
+                    f32 d2 = fn_800C11F0(Vec3AngleBetween(&rel, &cross));
                     ScalarSet(&sc2, (dist * d2) / d1);
                     Vec3NormalizeTo(&sweepN, &dir);
                     Vec3MulScalar(&sweepOff, &sweepN, &sc2);

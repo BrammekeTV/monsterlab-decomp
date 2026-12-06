@@ -2,7 +2,7 @@
 // sound group's name hash) or PlaySoundAt (a sound object: scripts, animation events). Each line says
 // whether the sound was found, the sample it names (sound info +0x18), the zone of that sample, and
 // whether the audio manager started it (a slot id) or why it gave up. Voice starts in the mixer are
-// logged by PORT_AUDIO_TRACE (port_audio.cpp). Sounds kept in the voice records (fn_8020B5E8: entity and
+// logged by PORT_AUDIO_TRACE (port_audio.cpp). Sounds kept in the voice records (AudioUpdate: entity and
 // looping sounds, started once a record becomes audible) are logged as "record" when they start.
 #include "port/port.h"
 #include <stdlib.h>

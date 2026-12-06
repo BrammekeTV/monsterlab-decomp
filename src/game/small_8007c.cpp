@@ -24,7 +24,7 @@ u8*   fn_801B3308(void);                                                // 0x801
 void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
 void  KPADSetPosParam(s32 a, f32 b, f32 c);                                 // 0x8027D270
 u8*   fn_801F9598(u8* p, s32 del);                                      // 0x801F9598
-u8*   fn_80062CE0(u8* p, s32 del);                                      // 0x80062CE0
+u8*   GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);      // 0x8006FA44
 void  fn_8007A598(u8* p);                                               // 0x8007A598
 void  fn_8007B560(u8* p, u8* pos);                                      // 0x8007B560
@@ -210,7 +210,7 @@ u8* fn_8007B0D0(u8* p, s32 del) {
     if (p) {
         fn_801F9598(p + 0x2a0, -1);
         fn_8007A3B4(p + 0x264, -1);
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

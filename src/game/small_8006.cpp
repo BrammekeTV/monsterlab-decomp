@@ -18,7 +18,7 @@ static void SetChildStateBits(u8* p, u32 bits, u8 state) {
 extern "C" {
 void     operator_delete(void* p);                                              // 0x801D426C
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
-void     fn_80061A98(u8* p, s32* a, s32 v);                                     // 0x80061A98
+void     AiCharacterJumpTo(u8* p, s32* a, s32 v);                                     // 0x80061A98
 u8*     fn_801B44AC(u8* p, s32 del);                                           // 0x801B44AC (base dtor)
 u8* fn_801B4334(u8* arg0, s32 layer, u8* ent, s32 reset);                                                    // 0x801B4334 (base ctor)
 void fn_801B4944(u8* obj, s32 mode);                                                    // 0x801B4944
@@ -50,7 +50,7 @@ void*    fn_80172F70(s32 a, const void* b);                                     
 void     fn_80172E84(u8* obj);                                                  // 0x80172E84
 u8*      fn_801842C8(u8* a);                                                    // 0x801842C8
 void     fn_80184590(u8* a, u8* b);                                             // 0x80184590
-u8*      fn_80062CE0(u8* p, s32 del);                                           // 0x80062CE0 (deleting dtor)
+u8*      GameEntity_Delete(u8* p, s32 del);                                           // 0x80062CE0 (deleting dtor)
 
 extern f32 lbl_805FD3F0;           // 0x805FD3F0 (float constant)
 extern f32 lbl_805FD3FC;           // 0x805FD3FC (float constant)
@@ -68,7 +68,7 @@ extern u8  gWorldState[];          // 0x803E6D00
 // 0x800609E0
 // Writes (key, flag) into the first slot of the 8-entry table at +0xBE0 (stride 8) that is empty or
 // already holds key. Does nothing when the table is full.
-void fn_800609E0(u8* p, s32 key, s32 flag) {
+void AiCharacterSetRival(u8* p, s32 key, s32 flag) {
     for (s32 i = 0; i < 8; ++i) {
         u8* slot = p + 0xBE0 + i * 8;
         s32 cur = *(s32*)slot;
@@ -83,7 +83,7 @@ void fn_800609E0(u8* p, s32 key, s32 flag) {
 // 0x80060FA8
 // Returns 1 if the distance between this object's position (+4) and the position of the
 // object at +0xA14 is less than radius, 0 otherwise (also 0 when there is no object at +0xA14).
-s32 fn_80060FA8(u8* p, f32 radius) {
+s32 AiCharacterWithinRangeOfTarget(u8* p, f32 radius) {
     u8* target = *(u8**)(p + 0xA14);
     if (target == NULL) return 0;
     const f32* a = *(const f32**)(target + 0x4);
@@ -97,16 +97,16 @@ s32 fn_80060FA8(u8* p, f32 radius) {
 }
 
 // 0x80061A64
-// Stores *b at +0xBD0 and passes a copy of *a together with *b to fn_80061A98.
-void fn_80061A64(u8* p, s32* a, s32* b) {
+// Stores *b at +0xBD0 and passes a copy of *a together with *b to AiCharacterJumpTo.
+void AiCharacterJumpToPlatform(u8* p, s32* a, s32* b) {
     *(s32*)(p + 0xBD0) = *b;
     s32 copy = *a;
-    fn_80061A98(p, &copy, *b);
+    AiCharacterJumpTo(p, &copy, *b);
 }
 
 // 0x80062398
 // Calls virtual slot 0x4C on the object at +0xA14, if there is one. Always returns 0.
-s32 fn_80062398(u8* p) {
+s32 AiCharacterRequestMeleeAttack(u8* p) {
     u8* obj = *(u8**)(p + 0xA14);
     if (obj != NULL) {
         (*(VirtFnSelf*)(*(u8**)obj + 0x4C))(obj);
@@ -135,7 +135,7 @@ u8* fn_80062C80(u8* p, s32 type, u8* rec, s32 reset) {
 // 0x80062CE0
 // Deleting destructor: calls the base dtor fn_801B44AC(p, 0) if p is non-null, then frees p when del > 0.
 // Returns p.
-u8* fn_80062CE0(u8* p, s32 del) {
+u8* GameEntity_Delete(u8* p, s32 del) {
     if (p != NULL) {
         fn_801B44AC(p, 0);
         if (del > 0) operator_delete(p);
@@ -163,10 +163,10 @@ u8* fn_8006307C(u8* p, s32 type, u8* rec, s32 reset) {
 }
 
 // 0x800630E0
-// Deleting destructor: fn_80062CE0(p, 0) if p is non-null, then frees p when del > 0. Returns p.
+// Deleting destructor: GameEntity_Delete(p, 0) if p is non-null, then frees p when del > 0. Returns p.
 u8* fn_800630E0(u8* p, s32 del) {
     if (p != NULL) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -175,7 +175,7 @@ u8* fn_800630E0(u8* p, s32 del) {
 // 0x80063318
 // Per-frame update of the object at +4: when bit 0 of its word at +0x20 is set, calls fn_801D9B34 with the
 // object at +0x90 and the world's float at gWorldState+0xC, then fn_8006F67C(p, t).
-void fn_80063318(u8* p, f32 t) {
+void ZoneEntity_Update(u8* p, f32 t) {
     u8* child = *(u8**)(p + 0x4);
     if (*(u32*)(child + 0x20) & 1) {
         fn_801D9B34(*(void**)(p + 0x90), *(f32*)(gWorldState + 0xC));
@@ -217,10 +217,10 @@ void fn_80063530(u8* a, const f32* v) {
 }
 
 // 0x80063624
-// Deleting destructor: fn_80062CE0(p, 0) if p is non-null, then frees p when del > 0. Returns p.
-u8* fn_80063624(u8* p, s32 del) {
+// Deleting destructor: GameEntity_Delete(p, 0) if p is non-null, then frees p when del > 0. Returns p.
+u8* ZoneEntity_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -280,7 +280,7 @@ s32 fn_800677A0(const f32* v) {
 // 0x80062FA8
 // Clears the currently attached effect data when the object's attachment key changes,
 // then records the new key through the shared effect manager.
-void fn_80062FA8(u8* obj, u32 key) {
+void GameEntity_SetAttachmentKey(u8* obj, u32 key) {
     u32 oldKey = *(u32*)(obj + 0x88);
     u8* attached = (u8*)(*(VirtFnSelfPtr*)(*(u8**)obj + 0xB8))(obj);
     if (attached != NULL && oldKey != key) {
@@ -292,7 +292,7 @@ void fn_80062FA8(u8* obj, u32 key) {
 // 0x80063138
 // Marks an entity as active and, when its zone is resident, refreshes the world's
 // attachment bookkeeping before enabling the entity's scene node.
-void fn_80063138(u8* obj) {
+void ZoneEntity_Activate(u8* obj) {
     u8* node = *(u8**)(obj + 4);
     u8* attach = *(u8**)(obj + 0x90);
     if (attach != NULL && !(*(u32*)(node + 0x20) & 0x40)) {
@@ -314,7 +314,7 @@ void fn_80063138(u8* obj) {
 // 0x8006322C
 // Disables an entity's scene node, clears its attachment bit, and notifies the
 // world when a resident zone is being released.
-void fn_8006322C(u8* obj) {
+void ZoneEntity_Deactivate(u8* obj) {
     u8* node = *(u8**)(obj + 4);
     if (node == NULL) return;
     if ((*(VirtFnSelfPtr*)(*(u8**)obj + 0xC))(obj) != NULL) {

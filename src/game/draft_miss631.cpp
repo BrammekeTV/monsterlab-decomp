@@ -306,7 +306,7 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
 // 0x8005B0B8
 // Turns the object's orientation (quat at obj+0x4 -> +0xC) toward the target quat at +0x738.
 // Snaps when the angle is tiny or near pi; otherwise slerps by dt (slowed for big up-vector turns).
-void fn_8005B0B8(u8* arg0, f32 farg0) {
+void CharacterTurnToTargetQuat(u8* arg0, f32 farg0) {
     f32 dt = farg0;
     u8* q = *(u8**)(arg0 + 0x4);
     f32 dot = *(f32*)(q + 0x18) * *(f32*)(arg0 + 0x744) +
@@ -373,7 +373,7 @@ void fn_8005B0B8(u8* arg0, f32 farg0) {
 // Object death/despawn: frees the linked db entry (+0xA00), releases +0x8C, sends the death event,
 // notifies the owner (+0xF8) once, spawns the death effect, plays the death sound, clears flag bits,
 // and runs the virtual slot 6 (cleanup) under a scoped lock unless flag 0x04000000 is set.
-void fn_8005C480(u8* arg0) {
+void CharacterBase_Die(u8* arg0) {
     if ((*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 3) == 0) return;
     if (gObjDb != NULL) {
         void* entry = *(void**)(arg0 + 0xA00);

@@ -32,7 +32,7 @@ s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                 
 u32     RandomU32(void);                                                                 // 0x80143460
 void    MemFreeSmall(void* p);                                                           // 0x801D4340
 void    operator_delete(void* p);                                                        // 0x801D426C
-u8*     fn_80062CE0(u8* p, s32 del);                                                     // 0x80062CE0
+u8*     GameEntity_Delete(u8* p, s32 del);                                                     // 0x80062CE0
 void    fn_80070460(u8* p);                                                              // 0x80070460
 void*   fn_80070F4C(void);                                                               // 0x80070F4C
 void    fn_80070FAC(u8* p, f32 v);                                                       // 0x80070FAC
@@ -576,7 +576,7 @@ u8* fn_800B5F20(u8* arg0, s32 arg1) {
         *(f32*)(sub2 + 0x14) = *(f32*)(arg0 + 0x284);
         *(f32*)(sub2 + 0x18) = *(f32*)(arg0 + 0x288);
         SetSubFlags(*(u8**)(arg0 + 0x4));
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;

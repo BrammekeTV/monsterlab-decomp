@@ -33,13 +33,13 @@ void* fn_801B7198(void* anim, s32 a);                                        // 
 u8* fn_801C668C(u8* key);                                                    // 0x801C668C
 void fn_801ED554(u8* out, u8* color);                                        // 0x801ED554
 void* fn_801B50FC(u8* p);                                                    // 0x801B50FC
-void* fn_80060A28(u8* p);                                                     // 0x80060A28
-void fn_8005FD4C(u8* p, void* entry);                                        // 0x8005FD4C
-s32 fn_80062EA8(u8* obj, s32 a);                                             // 0x80062EA8
+void* AiCharacterFindNearestTarget(u8* p);                                                     // 0x80060A28
+void AiCharacterInsertGoal(u8* p, void* entry);                                        // 0x8005FD4C
+s32 GameEntity_Activate(u8* obj, s32 a);                                             // 0x80062EA8
 s32 fn_8006FBB8(void);                                                       // 0x8006FBB8
 s32 fn_80021770(void);                                                       // 0x80021770
 s32 fn_8012EB74(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
-void fn_80062D38(u8* obj, f32 dt);                                             // 0x80062D38
+void GameEntity_Update(u8* obj, f32 dt);                                             // 0x80062D38
 void fn_8006F67C(u8* p, f32 dt);                                               // 0x8006F67C
 }
 
@@ -49,7 +49,7 @@ typedef u8* (*VFnB8)(u8* self);
 extern "C" {
 
 // 0x80053558
-void fn_80053558(u8* arg0) {
+void CharacterBase_Release(u8* arg0) {
     u8* list = *(u8**)(arg0 + 0x9C);
     u8* p = arg0;
     s32 i = 0;
@@ -71,7 +71,7 @@ void fn_80053558(u8* arg0) {
 }
 
 // 0x800596F0
-void fn_800596F0(u8* arg0, s32 arg1) {
+void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
     s32 idx = (s32)fn_801EC880(arg0 + 0x94, 0xCC70BCDEu);
     if (idx >= 0) {
         fn_801ECFA0(arg0 + 0x94, idx);
@@ -88,23 +88,23 @@ void fn_800596F0(u8* arg0, s32 arg1) {
 void fn_8005CB40(u8* arg0, f32 farg0, s32 arg1) {
     if (*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 1) {
         fn_801EC080(arg0 + 0x94, arg0);
-        fn_80062D38(arg0, farg0);  // fmr f1, f31
+        GameEntity_Update(arg0, farg0);  // fmr f1, f31
     }
 }
 
 // 0x80060198
-void fn_80060198(u8* arg0, s32 arg1, f32 farg0) {
+void AiCharacterSetGoal(u8* arg0, s32 arg1, f32 farg0) {
     u8 entry[0x20];
     memset(entry, 0, 0x20);
     *(u8*)(entry + 0x8) = 0xFF;
     *(s32*)(entry + 0x0) = arg1;
     *(s32*)(entry + 0x10) = 0;
     *(f32*)(entry + 0x1C) = farg0;
-    fn_8005FD4C(arg0, entry);
+    AiCharacterInsertGoal(arg0, entry);
 }
 
 // 0x8006023C
-void fn_8006023C(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
+void AiCharacterSetGoalWithTarget(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     u8 entry[0x20];
     memset(entry, 0, 0x20);
     *(u8*)(entry + 0x8) = 0xFF;
@@ -112,11 +112,11 @@ void fn_8006023C(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     *(s32*)(entry + 0x10) = arg1;
     *(s32*)(entry + 0x14) = arg1;
     *(f32*)(entry + 0x1C) = farg0;
-    fn_8005FD4C(arg0, entry);
+    AiCharacterInsertGoal(arg0, entry);
 }
 
 // 0x800602E8
-void fn_800602E8(u8* arg0, u8* color, f32 farg0) {
+void AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0) {
     u8 entry[0x20];
     u8 tmp[4];
     memset(entry, 0, 0x20);
@@ -127,11 +127,11 @@ void fn_800602E8(u8* arg0, u8* color, f32 farg0) {
     *(u8*)(entry + 0xC) = tmp[0];
     *(u8*)(entry + 0xD) = tmp[1];
     *(u16*)(entry + 0xE) = *(u16*)(tmp + 2);
-    fn_8005FD4C(arg0, entry);
+    AiCharacterInsertGoal(arg0, entry);
 }
 
 // 0x80060920
-void fn_80060920(u8* arg0, f32 farg0, f32 farg1) {
+void AiCharacterSetFleeGoal(u8* arg0, f32 farg0, f32 farg1) {
     u8 entry[0x20];
     memset(entry, 0, 0x20);
     *(u8*)(entry + 0x8) = 0xFF;
@@ -140,13 +140,13 @@ void fn_80060920(u8* arg0, f32 farg0, f32 farg1) {
     *(f32*)(entry + 0x1C) = farg1;
     *(void**)(entry + 0x10) = *(void**)(arg0 + 0xA14);
     if (*(void**)(entry + 0x10) == NULL) {
-        *(void**)(entry + 0x10) = fn_80060A28(arg0);
+        *(void**)(entry + 0x10) = AiCharacterFindNearestTarget(arg0);
     }
-    fn_8005FD4C(arg0, entry);
+    AiCharacterInsertGoal(arg0, entry);
 }
 
 // 0x80061770
-s32 fn_80061770(u8* arg0) {
+s32 AiCharacterWithinJumpRange(u8* arg0) {
     s32 handle = fn_801ED538(arg0 + 0xBD0);
     u8* anim = (u8*)fn_801B7198(&handle, 0);
     u8* pt = fn_801C668C(arg0 + (*(s32*)(arg0 + 0xBCC)) * 4 + 0xBBC);
@@ -163,7 +163,7 @@ s32 fn_80061770(u8* arg0) {
 }
 
 // 0x800619A4
-void fn_800619A4(u8* arg0, f32 farg0, f32 farg1) {
+void AiCharacterSetVelocity(u8* arg0, f32 farg0, f32 farg1) {
     f32 oldScale = *(f32*)(arg0 + 0x84C);
     u8* src = (u8*)fn_801B50FC(arg0);
     *(f32*)(arg0 + 0x844) = *(f32*)(src + 0xC) * farg0;
@@ -178,7 +178,7 @@ void fn_800619A4(u8* arg0, f32 farg0, f32 farg1) {
 }
 
 // 0x800623D4
-s32 fn_800623D4(u8* arg0) {
+s32 AiCharacterTargetIsFarBelow(u8* arg0) {
     u32 flags = *(u32*)(arg0 + 0xA08);
     if (flags & 8) {
         u8* ent = *(u8**)(arg0 + 0x4);
@@ -195,7 +195,7 @@ s32 fn_800623D4(u8* arg0) {
 }
 
 // 0x800629E8
-s32 fn_800629E8(u8* arg0) {
+s32 AiCharacterTargetIsLeft(u8* arg0) {
     if (!(*(u32*)(arg0 + 0xA08) & 8)) {
         return 0;
     }
@@ -209,15 +209,15 @@ s32 fn_800629E8(u8* arg0) {
 }
 
 // 0x8006F67C
-// Entity update (vtable slot 0x20): runs fn_80062D38 while bit 0 of the node's flags is set.
+// Entity update (vtable slot 0x20): runs GameEntity_Update while bit 0 of the node's flags is set.
 void fn_8006F67C(u8* p, f32 dt) {
     if (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 1) {
-        fn_80062D38(p, dt);  // tail call, f1 untouched
+        GameEntity_Update(p, dt);  // tail call, f1 untouched
     }
 }
 
 // 0x80062D38
-void fn_80062D38(u8* obj, f32 dt) {
+void GameEntity_Update(u8* obj, f32 dt) {
     fn_801B4C6C(obj, dt);  // f1 passes through untouched (li r4, 0 is not an argument)
     u8* t = (*(VFnB8*)(*(u8**)obj + 0xB8))(obj);
     if (t != NULL) {
@@ -234,8 +234,8 @@ void fn_80062D38(u8* obj, f32 dt) {
 
 // 0x80069638
 void fn_80069638(u8* arg0, s32 arg1) {
-    // arg1 (r4) is not read here; it is forwarded to fn_80062EA8 unchanged.
-    fn_80062EA8(arg0, arg1);
+    // arg1 (r4) is not read here; it is forwarded to GameEntity_Activate unchanged.
+    GameEntity_Activate(arg0, arg1);
     u8* p = *(u8**)(arg0 + 0x4);
     *(u32*)(p + 0x20) |= 0x8000;
     p = *(u8**)(arg0 + 0x4);

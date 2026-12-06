@@ -147,7 +147,7 @@ u8* DebugActionMenu_Delete(u8* arg0, s32 arg1) {
 
 // 0x8005C9E4
 // Deleting destructor: releases the object at +0x898 (OwnedMonster_Delete -1), base cleanup, frees if del > 0.
-u8* fn_8005C9E4(u8* arg0, s32 arg1) {
+u8* CharacterBase_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         OwnedMonster_Delete(arg0 + 0x898, -1);
         fn_8005CAE8(arg0, 0);

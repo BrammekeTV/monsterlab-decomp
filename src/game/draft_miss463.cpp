@@ -109,7 +109,7 @@ void fn_80030F28(u8* p) {
 // 0x8005BD80
 // Picks the nearer of the two candidates in the world state (+0x10 and +0x14) to the point at
 // p+0x4 (squared distance) and stores it at p+0x6BC. Falls back to whichever one exists.
-void fn_8005BD80(u8* p) {
+void CharacterBase_PickNearestTarget(u8* p) {
     u8* ws = *(u8**)gWorldState;
     u8* c = *(u8**)(ws + 0x14);
     u8* b;

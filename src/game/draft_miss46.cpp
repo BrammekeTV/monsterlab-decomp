@@ -95,7 +95,7 @@ u8* ObjRefDtor(u8* ref, s32 flags);
 Vec3* PathGetPosition(PathFollower* p);
 s32 fn_800D3C60(void* db, void* path, f32 a, f32 b);  // 0x800D3C60
 void fn_80053550(u8* ent, s32 a);             // 0x80053550
-void fn_80053418(u8* arg0);                  // 0x80053418
+void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);      // 0x8015EC9C
 extern u8 lbl_8040D500[];
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
@@ -784,7 +784,7 @@ void SetEnemyToJunction(void* a0, u32 a1) {
     *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x10000000;
     fn_800D3C60(gObjDb, *(void**)(e + 0xA00), y, x);
     fn_80053550(e, 0);
-    fn_80053418(e);
+    CharacterBindNearestNode(e);
     ObjRefDtor(ref, -1);
 }
 
@@ -1227,7 +1227,7 @@ void SpawnDatabaseMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
     *(f32*)(st + 0x0) = x;
     *(f32*)(st + 0x4) = y;
     *(f32*)(st + 0x8) = z;
-    fn_80053418(e);
+    CharacterBindNearestNode(e);
     if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) {
         if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetPresetMonster(e, (s32)a1, 0);
         for (s32 i = 0; i < 5; i++) {

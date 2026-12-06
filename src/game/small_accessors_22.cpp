@@ -5,7 +5,7 @@
 
 // 0x800570F8
 // Returns the sum of the squares of the four floats at +0x0, +0x4, +0x8 and +0xC, added in that order.
-extern "C" f32 fn_800570F8(u8* a3) {
+extern "C" f32 QuatLengthSq(u8* a3) {
     f32 x = *(f32*)(a3 + 0x0);
     f32 y = *(f32*)(a3 + 0x4);
     f32 z = *(f32*)(a3 + 0x8);

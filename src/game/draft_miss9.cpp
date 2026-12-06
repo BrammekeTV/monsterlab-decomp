@@ -28,7 +28,7 @@ void*  ScreenSetFindWidget(void* set, u32 hash);                          // 0x8
 int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 s32    WorldGetPhase(void* world);                                        // 0x800D83A8
-u8*    fn_80062CE0(u8* p, s32 del);                                       // 0x80062CE0
+u8*    GameEntity_Delete(u8* p, s32 del);                                       // 0x80062CE0
 void   fn_80126808(void);                                                 // 0x80126808
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 void   fn_8015EA40(void* p);                                              // 0x8015EA40
@@ -280,11 +280,11 @@ s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2) {
 }
 
 // 0x8005CAE8
-// Destructor wrapper: runs the base destructor (fn_80062CE0, no delete), then frees p when
+// Destructor wrapper: runs the base destructor (GameEntity_Delete, no delete), then frees p when
 // del > 0. Returns p.
 u8* fn_8005CAE8(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

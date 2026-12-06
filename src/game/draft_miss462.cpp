@@ -19,7 +19,7 @@ void  fn_800C2760(u8* p, u8* owner);                            // 0x800C2760
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
 void  fn_80070460(u8* p);                                       // 0x80070460
-u8*   fn_80062CE0(u8* p, s32 del);                              // 0x80062CE0 (base dtor)
+u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (base dtor)
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 void  fn_801EC080(u8* a, u8* b);                                // 0x801EC080
@@ -203,7 +203,7 @@ u8* fn_8009B69C(u8* self) {
 
 // 0x800ABEC4
 // Resets a 0x2A8-byte object to its base vtable and default fields, runs the base cleanup
-// (fn_80062CE0) and frees the block when del > 0. Returns the object.
+// (GameEntity_Delete) and frees the block when del > 0. Returns the object.
 u8* fn_800ABEC4(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         *(void**)(arg0 + 0x0) = lbl_8035DA50;
@@ -223,7 +223,7 @@ u8* fn_800ABEC4(u8* arg0, s32 arg1) {
         *(f32*)(arg0 + 0x298) = lbl_805FDFC0;
         *(f32*)(arg0 + 0x29C) = lbl_805FDFC0;
         *(s32*)(arg0 + 0x2A0) = 0;
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;

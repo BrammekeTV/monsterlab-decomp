@@ -20,7 +20,7 @@ void   fn_801ECFA0(u8* p, s32 idx);                            // 0x801ECFA0
 void   fn_801C83AC(u8* mgr, u8* item);                         // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
 void* fn_801ACCA0(u8* arg0, s32 arg1);                         // 0x801ACCA0
-void   fn_80055E38(u8* obj, u8* other, s32 flag);              // 0x80055E38
+void   CharacterAttackCollide(u8* obj, u8* other, s32 flag);              // 0x80055E38
 s32 fn_801AC51C(u8* p, u8* obj, u8* target);                  // 0x801AC51C
 s32 fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj);    // 0x801AC944
 void   fn_801B6AD4(u8* obj);                                   // 0x801B6AD4
@@ -50,7 +50,7 @@ extern "C" void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b) {
 
 // 0x800549FC
 // a *= b, componentwise on three floats.
-extern "C" void fn_800549FC(Vec3* a, const Vec3* b) {
+extern "C" void Vec3MulTo(Vec3* a, const Vec3* b) {
     a->x = a->x * b->x;
     a->y = a->y * b->y;
     a->z = a->z * b->z;
@@ -78,7 +78,7 @@ extern "C" void fn_80054AC0(u8* obj, const Vec3* v) {
 
 // 0x8005535C
 // Copies a 0x30-byte block (12 floats, a 4x3 matrix) from src to dst.
-extern "C" void fn_8005535C(u8* dst, const u8* src) {
+extern "C" void Mtx34Copy(u8* dst, const u8* src) {
     for (s32 i = 0; i < 12; i++) {
         ((f32*)dst)[i] = ((const f32*)src)[i];
     }
@@ -118,16 +118,16 @@ extern "C" u8* RayQueryDestroy(u8* q, s32 del) {
 }
 
 // 0x80056210
-// Runs fn_80055E38 on both objects a and b, when their flags at (ptr+4)->+0x20 have bit
+// Runs CharacterAttackCollide on both objects a and b, when their flags at (ptr+4)->+0x20 have bit
 // 0x10 set and bit 0x04000000 clear: a first with flag 0, then b with a as the other object.
-extern "C" void fn_80056210(u8* a, u8* b) {
+extern "C" void CharacterBase_AttackCollidePair(u8* a, u8* b) {
     u32 fa = *(u32*)(*(u8**)(a + 0x4) + 0x20);
     if ((fa & 0x10) != 0 && (fa & 0x04000000) == 0) {
-        fn_80055E38(a, b, 0);
+        CharacterAttackCollide(a, b, 0);
     }
     u32 fb = *(u32*)(*(u8**)(b + 0x4) + 0x20);
     if ((fb & 0x10) != 0 && (fb & 0x04000000) == 0) {
-        fn_80055E38(b, a, 1);
+        CharacterAttackCollide(b, a, 1);
     }
 }
 
@@ -158,7 +158,7 @@ extern "C" BOOL fn_80056834(u8* obj) {
 // 0x80058B5C
 // Fires the trigger actions of entity b: the action at b->0x9C->0x74 and the one at
 // b+0x44, each when its flag bits 1..4 (mask 0x78000000) are set. Passes (b, a) along.
-extern "C" void fn_80058B5C(u8* a, u8* b) {
+extern "C" void GameEntity_FireTouchTriggers(u8* a, u8* b) {
     if (b == 0) return;
     u8* c = *(u8**)(b + 0x9C);
     if (c != 0) {
@@ -174,7 +174,7 @@ extern "C" void fn_80058B5C(u8* a, u8* b) {
 // 0x8005979C
 // Looks up hash 0xCC70BCDE in the table at self+0x94; if found, removes the record with
 // fn_801ECFA0. When clear is nonzero, zeroes the counter at self+0x9FC.
-extern "C" void fn_8005979C(u8* self, s32 clear) {
+extern "C" void CharacterHideQuestGiverEffect(u8* self, s32 clear) {
     u8* table = self + 0x94;
     s32 idx = (s32)fn_801EC880(table, 0xCC70BCDEu);
     if (idx >= 0) {
@@ -188,7 +188,7 @@ extern "C" void fn_8005979C(u8* self, s32 clear) {
 // 0x800598E8
 // If self+0x15C holds an item, hands it to the effect manager lbl_8047C760 (fn_801C83AC
 // when flag != 0, else fn_801C849C) and clears the slot.
-extern "C" void fn_800598E8(u8* self, s32 flag) {
+extern "C" void CharacterRemoveParticleEffect(u8* self, s32 flag) {
     u8* item = *(u8**)(self + 0x15C);
     if (item != 0) {
         if (flag != 0) {
@@ -222,7 +222,7 @@ extern "C" BOOL fn_8005A200(u8* obj) {
 // 0x8005BE70
 // Stops the current animation: when the set at (self+0x9C)+0x48 has a clip for a1,
 // calls fn_801AC51C with it; then clears self+0x5E8. a1 is the caller's r4, passed through.
-extern "C" void fn_8005BE70(u8* self, s32 a1) {
+extern "C" void CharacterBase_StopAnim(u8* self, s32 a1) {
     u8* c = *(u8**)(self + 0x9C);
     void* set = *(void**)(c + 0x48);
     if (set != 0) {
@@ -239,7 +239,7 @@ typedef void (*VirtSlot80)(u8* obj, s32 arg);
 // 0x8005BEC8
 // Finds the clip for a1 in the set at (self+0x9C)+0x48; if found, calls the virtual slot
 // 0x80 of self with the clip index. Then clears self+0x5E8. a1 is the caller's r4, passed through.
-extern "C" void fn_8005BEC8(u8* self, s32 a1) {
+extern "C" void CharacterBase_StopAnimByName(u8* self, s32 a1) {
     u8* c = *(u8**)(self + 0x9C);
     if (c != 0) {
         void* set = *(void**)(c + 0x48);
@@ -256,7 +256,7 @@ extern "C" void fn_8005BEC8(u8* self, s32 a1) {
 // 0x8005BF34
 // Pushes value into a 16-entry ring at self+0x5A8. The write index is at +0x5EC (wraps at
 // 16) and the count at +0x5E8. Does nothing when the ring is full.
-extern "C" void fn_8005BF34(u8* self, s32 value) {
+extern "C" void CharacterBase_QueueAnim(u8* self, s32 value) {
     s32 count = *(s32*)(self + 0x5E8);
     if (count >= 0x10) return;
     s32 head = *(s32*)(self + 0x5EC);
@@ -272,7 +272,7 @@ extern "C" void fn_8005BF34(u8* self, s32 value) {
 // 0x8005BF7C
 // Starts the clip a4 in the set at (self+0x9C)+0x48 with a5 and the object's
 // (self+0xA0) value, via fn_801AC944 with mode -1. a4 is passed through to AnimSetGetClip.
-extern "C" void fn_8005BF7C(u8* self, s32 a4, s32 a5) {
+extern "C" void CharacterPlayAnimUpperBody(u8* self, s32 a4, s32 a5) {
     u8* c = *(u8**)(self + 0x9C);
     void* set = *(void**)(c + 0x48);
     if (set != 0) {
@@ -286,7 +286,7 @@ extern "C" void fn_8005BF7C(u8* self, s32 a4, s32 a5) {
 // 0x8005BFE0
 // Calls fn_801B6AD4 on self, then copies the word at +0x5C of the object at self+0x88
 // (when present) into self+0x82C.
-extern "C" void fn_8005BFE0(u8* self) {
+extern "C" void CharacterBase_RefreshAction(u8* self) {
     fn_801B6AD4(self);
     u8* obj = *(u8**)(self + 0x88);
     if (obj != 0) {

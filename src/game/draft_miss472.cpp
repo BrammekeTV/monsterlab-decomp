@@ -255,7 +255,7 @@ s32 HudSelection_ReadStickDir(void) {
 // 0x80058C24
 // Stores the target's +0x60 into arg0+0x14C, fires the action at arg0+0x88 with arg2 as the
 // position, then triggers the actions stored at arg1+0x9C+0x74 and arg1+0x44 when their flags are set.
-void fn_80058C24(u8* arg0, u8* arg1, u8* arg2) {
+void CharacterBase_OnTouch(u8* arg0, u8* arg1, u8* arg2) {
     f32 pos[3];
     u8* sub;
 

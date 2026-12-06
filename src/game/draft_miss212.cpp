@@ -74,7 +74,7 @@ const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
 void fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
 u8* DebugMenuSelection_Init(u8* p, u8* owner);                               // 0x8003F91C
-u8* fn_8020BCEC(u8* p, u8* owner);                               // 0x8020BCEC
+u8* AiSelectionCallback_Init(u8* p, u8* owner);                               // 0x8020BCEC
 u8* HudSelection_Init(u8* p, u8* owner);                               // 0x80040090
 void QueuedSelection_Init(u8* p, u8* owner);                              // 0x80040638
 u8* PlayerChargeCallback_Init(u8* p, s32 arg1);                                  // 0x8004421C
@@ -361,13 +361,13 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
     if (o != NULL) o = DebugMenuSelection_Init(o, f0);
     lbl_803C51D8[0] = o;
     o = (u8*)fn_801D40E0(0x50);
-    if (o != NULL) o = fn_8020BCEC(o, f0);
+    if (o != NULL) o = AiSelectionCallback_Init(o, f0);
     lbl_803C51D8[1] = o;
     o = (u8*)fn_801D40E0(0x54);
     if (o != NULL) o = DebugMenuSelection_Init(o, f1);
     lbl_803C51D8[2] = o;
     o = (u8*)fn_801D40E0(0x50);
-    if (o != NULL) o = fn_8020BCEC(o, f1);
+    if (o != NULL) o = AiSelectionCallback_Init(o, f1);
     lbl_803C51D8[3] = o;
     o = (u8*)fn_801D40E0(0x50);
     if (o != NULL) o = HudSelection_Init(o, f0);

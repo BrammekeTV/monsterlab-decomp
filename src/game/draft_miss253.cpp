@@ -31,10 +31,10 @@ void* TextureLoadShared(const char* name);                 // 0x80109330 (textur
 const char* fn_80027E50(u8* p, s32 idx, const char* name);   // 0x80027E50
 void* memcpy(void* d, const void* s, unsigned long n);
 u8*  fn_80052530(u8* p, s32 a, u8* b, s32 c);   // 0x80052530
-void fn_800526E4(u8* p, s32 a, s32 b);          // 0x800526E4
-void fn_8005B648(u8* p, f32 v);                 // 0x8005B648
-void fn_8005E1B8(u8* p);                        // 0x8005E1B8
-void fn_8005FD4C(u8* p, u8* entry);             // 0x8005FD4C
+void CharacterBase_Reset(u8* p, s32 a, s32 b);          // 0x800526E4
+void CharacterSetTurningRate(u8* p, f32 v);                 // 0x8005B648
+void AiCharacterTrackWaypointNode(u8* p);                        // 0x8005E1B8
+void AiCharacterInsertGoal(u8* p, u8* entry);             // 0x8005FD4C
 
 extern u8  lbl_80359AE8[];          // 0x80359AE8 (vtable)
 extern f32 lbl_805FD3F0;            // 0x805FD3F0 (float constant)
@@ -125,7 +125,7 @@ static void ClaimSlot(u8* p, u32 key) {
 // 0x8005D3C4
 // Resets the effect state (colours, timers, flags), seeds two default priority entries and slot
 // keys, activates entries with positive priority, then continues in the base init.
-void fn_8005D3C4(u8* p, s32 a, s32 b) {
+void AiCharacter_Reset(u8* p, s32 a, s32 b) {
     f32 zero = lbl_805FD3F0;
     *(f32*)(p + 0xbd8) = zero;
     *(u8*)(p + 0xc20) = 0;
@@ -155,7 +155,7 @@ void fn_8005D3C4(u8* p, s32 a, s32 b) {
     *(u16*)(p + 0xbd2) = 0xffff;
     *(u8*)(p + 0xbd0) = 0;
     *(u8*)(p + 0xbd1) = 0;
-    fn_8005B648(p, lbl_805FD3F8);
+    CharacterSetTurningRate(p, lbl_805FD3F8);
     zero = lbl_805FD3F0;
     *(f32*)(p + 0xb94) = zero;
     *(f32*)(p + 0xb98) = zero;
@@ -174,11 +174,11 @@ void fn_8005D3C4(u8* p, s32 a, s32 b) {
     InsertEntry(p, 0x183384ffu, lbl_805FD400);
     f32 z = lbl_805FD3F0;
     for (int i = 0; i < 4; i++) {
-        if (*(f32*)(p + i * 0x20 + 0xb20) > z) fn_8005FD4C(p, p + 0xb04 + i * 0x20);
+        if (*(f32*)(p + i * 0x20 + 0xb20) > z) AiCharacterInsertGoal(p, p + 0xb04 + i * 0x20);
     }
     if (*(s32*)(p + 0xa04) == 0x14db00b3) *(u8*)(p + 0xbdc) = 1;
-    fn_8005E1B8(p);
-    fn_800526E4(p, a, b);
+    AiCharacterTrackWaypointNode(p);
+    CharacterBase_Reset(p, a, b);
 }
 
 // Flips the x / y scale of a UI element when the puzzle mirror flags are set and refreshes it

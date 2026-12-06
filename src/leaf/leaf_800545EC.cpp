@@ -6,7 +6,7 @@
 #include "types.h"
 
 // 0x800545EC
-extern "C" f64 fn_800545EC(u8* a3, u8* a4) {
+extern "C" f64 QuatConjugate(u8* a3, u8* a4) {
     f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 0);
     f32 t1 = *(f32*)(((u8*)(uintptr_t)(a4)) + 8);
     f64 t2 = -(t0);

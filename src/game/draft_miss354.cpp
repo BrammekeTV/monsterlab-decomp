@@ -591,7 +591,7 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
 // 0x8020B1E0
 // Sets the sound source's volume (+0x18) from its distance to the listener: full inside the
 // near radius (+0x15 of the config), fading to zero at the far radius (+0x16).
-void fn_8020B1E0(u8* arg0, u8* arg1) {
+void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
     f32 pos[3];
     f32 lst[3];
     f32 tgt[3];

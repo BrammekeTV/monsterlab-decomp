@@ -24,7 +24,7 @@ s32   fn_801C3E88(u8* tbl, void* handle);                           // 0x801C3E8
 void  fn_800B28E0(u8* p);                                           // 0x800B28E0
 void  fn_800B33CC(u8* p);                                           // 0x800B33CC
 void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A0
-void  fn_8020B1C8(void* handle, u32 hash, s32 a);                   // 0x8020B1C8
+void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                   // 0x8020B1C8
 u8*   fn_801B3308(void);                                            // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                    // 0x801B3310
 int   SysSprintf(char* buf, const char* fmt, ...);
@@ -792,7 +792,7 @@ void fn_800B2740(u8* arg0) {
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
-    fn_8020B1C8(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
 }
 
 // 0x800B3180

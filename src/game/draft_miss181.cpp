@@ -77,7 +77,7 @@ u8* fn_8004E684(u8* p, s32 a, u8* b, s32 c) {
 
 // 0x80054530
 // Quaternion product: out = a * b (components 0..2 are xyz, 3 is w).
-void fn_80054530(f32* out, f32* a, f32* b) {
+void QuatMultiply(f32* out, f32* a, f32* b) {
     f32 ax = a[0], ay = a[1], az = a[2], aw = a[3];
     f32 bx = b[0], by = b[1], bz = b[2], bw = b[3];
     out[3] = aw * bw - ax * bx - ay * by - az * bz;
@@ -88,7 +88,7 @@ void fn_80054530(f32* out, f32* a, f32* b) {
 
 // 0x8005484C
 // Normalizes a 4-component vector in place.
-void fn_8005484C(f32* q) {
+void QuatNormalize(f32* q) {
     f32 len2 = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
     f32 inv = 1.0f / sqrtf(len2);
     q[0] = q[0] * inv;

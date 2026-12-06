@@ -23,7 +23,7 @@ void  fn_800AF960(u8* p);                                       // 0x800AF960
 u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
 u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
 u8*   fn_800BFA58(u8* p, s32 del);                             // 0x800BFA58
-u8*   fn_80062CE0(u8* p, s32 del);                              // 0x80062CE0
+u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
 void  fn_8018D4CC(void* p);                                     // 0x8018D4CC
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_800526D0(u8* p);                                       // 0x800526D0
@@ -160,12 +160,12 @@ u8* fn_800B9D10(u8* arg0, s32 arg1) {
 
 // 0x8006D34C
 // Deleting destructor: sets vtable, calls the virtual slot at +0x40 of the vtable (this = arg0),
-// then base-dtor fn_80062CE0 on arg0, then frees if del > 0.
+// then base-dtor GameEntity_Delete on arg0, then frees if del > 0.
 u8* fn_8006D34C(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_8035A3C8;
         ((void (*)(u8*))(*(void**)(lbl_8035A3C8 + 0x40)))(arg0);
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -211,12 +211,12 @@ s32 fn_801EE50C(u8* arg0, u8* arg1, s32 arg2, u32 arg3) {
 }
 
 // 0x800AF628
-// Deleting destructor: sets vtable, calls fn_800AF960, then base-dtor fn_80062CE0, frees if del > 0.
+// Deleting destructor: sets vtable, calls fn_800AF960, then base-dtor GameEntity_Delete, frees if del > 0.
 u8* fn_800AF628(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_8035DD48;
         fn_800AF960(arg0);
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

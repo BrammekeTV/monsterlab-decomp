@@ -1,5 +1,5 @@
 // Player/enemy pathing and hit handling in 0x8005xxxx-0x8006xxxx: waypoint walkers
-// (fn_8005E694, fn_8005E96C, fn_8005EED4), the damage entry point (fn_8006A2D0), the
+// (AiGoal_PickWaypointTarget, AiGoal_SteerToPoint, AiGoal_FollowWaypoints), the damage entry point (fn_8006A2D0), the
 // enter/exit trigger dispatch of a zone object (fn_8006DA84) and a random-beam endpoint
 // generator (fn_8006EF78).
 #include <math.h>
@@ -15,8 +15,8 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 s32  PlaySoundAt(void* sound, int a, const void* pos, int b);                                 // 0x80209ABC
 u32  RandomU32(void);                                                                         // 0x80143460
 s32  TriggerDoAction(void* action, void* a1, void* a2);                                       // 0x801E0054
-void fn_800602E8(u8* arg0, u8* color, f32 farg0);                                             // 0x800602E8
-void* fn_80060A28(u8* p);                                                                     // 0x80060A28
+void AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);                                             // 0x800602E8
+void* AiCharacterFindNearestTarget(u8* p);                                                                     // 0x80060A28
 void fn_801B62D8(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0);                // 0x801B62D8
 BOOL fn_801C6634(u8* col);                                                                    // 0x801C6634
 u8*  fn_801C668C(u8* key);                                                                    // 0x801C668C
@@ -78,9 +78,9 @@ extern "C" {
 
 // 0x8005E694
 // Picks the waypoint the walker heads for: takes the object at arg1+0x14 (or looks one up with
-// fn_80060A28), validates it, then chooses the target key into arg1+8 and the aim point into
+// AiCharacterFindNearestTarget), validates it, then chooses the target key into arg1+8 and the aim point into
 // arg0+0xB88. Returns 1 when a target was set, 0 otherwise.
-s32 fn_8005E694(u8* arg0, u8* arg1) {
+s32 AiGoal_PickWaypointTarget(u8* arg0, u8* arg1) {
     u8 tmp[4];
 
     *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~8;
@@ -89,7 +89,7 @@ s32 fn_8005E694(u8* arg0, u8* arg1) {
         *(s32*)(arg1 + 0x0) != (s32)0x4553808C) {
         *(void**)(arg1 + 0x10) = *(void**)(arg1 + 0x14);
     } else {
-        *(void**)(arg1 + 0x10) = fn_80060A28(arg0);
+        *(void**)(arg1 + 0x10) = AiCharacterFindNearestTarget(arg0);
     }
     u8* t = *(u8**)(arg1 + 0x10);
     if (t == NULL || (*(s32(**)(u8*))(*(u8**)t + 0x4C))(t) != 0) {
@@ -153,7 +153,7 @@ s32 fn_8005E694(u8* arg0, u8* arg1) {
 // counts down the timer at arg1+0x18, then (zone with waypoint data) picks the neighbouring
 // waypoint whose direction best matches the heading to the target, or (no data) aims straight
 // past the target. Returns 1 when a heading was set, 0 when it gave up.
-s32 fn_8005E96C(u8* arg0, u8* arg1) {
+s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
     f32 tx, ty, tz;
     u8* e = lbl_803C54F0 + *(u8*)(arg0 + 0xB86) * 0x18;
     if (*(f32*)(e + 0x10) >= *(f32*)(arg1 + 0x1C)) {
@@ -267,7 +267,7 @@ s32 fn_8005E96C(u8* arg0, u8* arg1) {
 // (arg0+0xB88) and the flag bits, and when within reach of the record fires its trigger
 // (record+0x40), advances to the next key and re-validates the chosen waypoint (arg1+8).
 // Returns 1 on success, 0 when the key has no record or the next waypoint is unreachable.
-s32 fn_8005EED4(u8* arg0, u8* arg1) {
+s32 AiGoal_FollowWaypoints(u8* arg0, u8* arg1) {
     u8 key[4];
     u8 out[4];
     u8 col[4];
@@ -460,7 +460,7 @@ void fn_8006A2D0(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
 // definition and on itself) with arg1 as the activator, posts the "Enter" event, and, if the
 // object has pending sub-entries (+0x1D4, 5 slots of 8 bytes) and no disable counter (+0x208),
 // fires the "exit" actions for each of them. Finally, for flagged objects with a valid record
-// key (+0x1FC), picks a follow-up key and hands the colour to fn_800602E8 on arg1.
+// key (+0x1FC), picks a follow-up key and hands the colour to AiCharacterSetWaypointGoal on arg1.
 void fn_8006DA84(u8* arg0, u8* arg1) {
     u8* def = *(u8**)(arg0 + 0x9C);
     if (def != NULL && ((*(u32*)(def + 0x9C) >> 27) & 0xF)) {
@@ -516,7 +516,7 @@ void fn_8006DA84(u8* arg0, u8* arg1) {
                 pick[1] = out[1];
                 *(u16*)(pick + 2) = *(u16*)(out + 2);
                 Key4(color, pick);
-                fn_800602E8(arg1, color, lbl_805FD59C);
+                AiCharacterSetWaypointGoal(arg1, color, lbl_805FD59C);
             }
         }
     }

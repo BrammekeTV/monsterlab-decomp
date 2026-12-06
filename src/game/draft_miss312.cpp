@@ -11,7 +11,7 @@ int   strcmp(const char* a, const char* b);
 
 void  fn_80006F40(void* g);                                   // 0x80006F40
 s32 fn_80007C20(u8* arg0);                                     // 0x80007C20 (event callback)
-void  fn_80052384(void);                                      // 0x80052384
+void  GameDbRestorePointer(void);                                      // 0x80052384
 u8* fn_800DB9A4(u8* p);                                     // 0x800DB9A4
 void fn_80109A20(s32 arg5);                                      // 0x80109A20
 void fn_80109AE0(s32 arg5);                                      // 0x80109AE0
@@ -179,7 +179,7 @@ s32 fn_80007D68(void* p) {
     fn_801E74AC(lbl_805FB8D8);
     fn_801B27F4();
     fn_801B313C();
-    fn_80052384();
+    GameDbRestorePointer();
     return 1;
 }
 

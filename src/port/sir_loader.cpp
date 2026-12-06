@@ -1601,7 +1601,7 @@ static const SirField kEntityFields[] = {
     { 0x0B8, SIR_U32, 1 },    // code: flags; UpdateZoneEntities updates an entity without bit 0
     { 0x0C8, SIR_F32, 3 },    // code: a position: EntityRefreshLinks tests it against the loaded zones' boxes before it
                               //       wakes an entity (vtable slot 0x30); a prop's: fn_8006A764
-    { 0x0D4, SIR_F32, 3 },    // code: its rotation as Euler angles. Every entity that starts through fn_80062DC4 (characters,
+    { 0x0D4, SIR_F32, 3 },    // code: its rotation as Euler angles. Every entity that starts through GameEntity_Reset (characters,
                               //       props, trigger volumes) gets its record's position from +0xC8 and its quaternion from
                               //       these (fn_801B5BD8). Unconverted they read as 0: the enemy of a battle, turned half a
                               //       circle in the arena file, stood with its back to the player
@@ -1693,7 +1693,7 @@ static const SirField kAnimEventFields[] = {
 #define ANIM_EVENT_SIZE 0x1C
 // A character definition (entity +0x9C of types 5, 13 and 14) is 0x250 bytes, laid out one after the other: +0x08 id, +0x1C flags,
 // +0x24 a float, +0x34 and +0x40..+0x4C objects, +0x48 the animation set, +0x60 a hash and 20 action words (0x0003FFFF = none),
-// +0xB8 the animation speed (fn_80053C2C multiplies the tick by it), then floats (0x7F800001 = unset) up to +0x1F8, flags at +0x240.
+// +0xB8 the animation speed (CharacterBase_Update multiplies the tick by it), then floats (0x7F800001 = unset) up to +0x1F8, flags at +0x240.
 // Every field is a 32-bit word. Told from the other objects an entity can point at by the default hash at +0x60.
 #define CHAR_DEF_SIZE 0x250
 #define CHAR_PATH_SPEED 0x9F4   // in the entity object itself
@@ -2209,7 +2209,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         }
     } else if (LevelSpan(Be32(ent + 0x9C), 0xC, imageSize, &o)) {
         if (!PlanAdd(plan, o + 8, 4, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
-        // +0x48: the definition's animation set (fn_8005BEC8 looks a conversation's clip up in it).
+        // +0x48: the definition's animation set (CharacterBase_StopAnimByName looks a conversation's clip up in it).
         if ((u64)o + ENTITY_DEF_USED <= imageSize && !PlanAdd(plan, o + 0x48, 4, REGION_PTR_ARRAY)) return SIR_ERR_ENTITY;
         if (CharDefKind(kind) && CharDefLooksFull(image, imageSize, o) && (!PlanAdd(plan, o + 0x0C, 0x3C, REGION_U32_ARRAY) || !PlanAdd(plan, o + 0x4C, CHAR_DEF_SIZE - 0x4C, REGION_U32_ARRAY))) return SIR_ERR_ENTITY;
     } else if (OtherSpan(Be32(ent + 0x9C), 0xC, &q)) {
@@ -2218,7 +2218,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         if (CharDefKind(kind) && CharDefLooksFull(sOtherImage, sOtherSize, q) && (!OtherAdd(q + 0x0C, 0x3C, REGION_U32_ARRAY) || !OtherAdd(q + 0x4C, CHAR_DEF_SIZE - 0x4C, REGION_U32_ARRAY))) return SIR_ERR_ENTITY;
     }
     if (!prop && Be32(ent + 0x9C) != 0) {
-        // The animation set itself (fn_800526E4 -> fn_801AC6B4 reads its entries when the entity wakes).
+        // The animation set itself (CharacterBase_Reset -> fn_801AC6B4 reads its entries when the entity wakes).
         AnyObj setPtr = AnyFind(plan, imageSize, Be32(ent + 0x9C) + 0x48, 4, REGION_PTR_ARRAY);
         if (setPtr.found && (e = AnimSetPlan(plan, image, imageSize, AnyPtr(image, imageSize, &setPtr, 0))) != SIR_OK) return e;
     }
@@ -3204,7 +3204,7 @@ static const SirField kLevelSlotFields[] = {
     { 0x09C, SIR_U32, 1 },    // code: how many placed effects (WorldOnZoneLoaded)
     { 0x0A0, SIR_PTR, 1 },    // code: the zone's particle systems (0x4C bytes each, SlotRopesPlan), their count in the byte at +0xA4 (fn_800098F4)
     { 0x0A8, SIR_PTR, 1 },    // code: pointers to the zone's objects, their count in the byte at +0xAC (fn_8012FD0C)
-    { 0x0BC, SIR_U32, 1 },    // word: fn_801C668C (u8 at +0xC0: fn_8005E1B8)
+    { 0x0BC, SIR_U32, 1 },    // word: fn_801C668C (u8 at +0xC0: AiCharacterTrackWaypointNode)
     { 0x0CC, SIR_U32, 2 },    // word: fn_801C6BCC, fn_801C6C80
     { 0x0D4, SIR_PTR, 1 },    // code: the zone's action table (TriggerDoAction)
     { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (fn_8012FD0C -> fn_801DB1AC),

@@ -16,7 +16,7 @@ void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b,
 s32      RaySceneTest(void* ray);                       // 0x80070458
 void     __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void     fn_800223DC(u8* p);                            // 0x800223DC
-u8*      fn_80062CE0(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
+u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
 void     fn_800704AC(u8* p, f32 dt);                    // 0x800704AC
 void     fn_80088BC0(u8* p, f32 dt);                    // 0x80088BC0
 void     fn_8008BA80(u8* p, f32 dt);                    // 0x8008BA80
@@ -148,10 +148,10 @@ void fn_8002CF2C(u8* arg0) {
 }
 
 // 0x8006D250
-// Deleting destructor: base dtor (fn_80062CE0) on the object if non-null, then frees it when del > 0. Returns the object.
+// Deleting destructor: base dtor (GameEntity_Delete) on the object if non-null, then frees it when del > 0. Returns the object.
 u8* fn_8006D250(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

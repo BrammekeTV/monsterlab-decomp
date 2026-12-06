@@ -5,9 +5,9 @@
 
 #include "types.h"
 
-extern "C" void fn_800535F8(u8*, s32);
+extern "C" void CharacterBase_Activate(u8*, s32);
 
 // 0x8005DB64
 extern "C" void fn_8005DB64(u8* a3, s32 a4) {
-    fn_800535F8(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)));
+    CharacterBase_Activate(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)));
 }

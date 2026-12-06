@@ -158,7 +158,7 @@ extern "C" {
 // contact-normal quaternion (or fn_80121EC0), cancels the component of the velocity at
 // arg0+0x844 pointing into the contact, sends event 0xC8B44BEE and calls two virtuals.
 // Always returns 1.
-s32 fn_800584D0(u8* arg0, u8* arg1) {
+s32 CharacterBase_OnImpact(u8* arg0, u8* arg1) {
     typedef void (*Fn54)(u8*, u8*, f32*);
     typedef void (*Fn50)(u8*, u8*, s32, s32, f32*, f32);
 

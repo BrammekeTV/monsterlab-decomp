@@ -16,7 +16,7 @@ u8*   fn_80208CE8(void);                                        // 0x80208CE8
 void  fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
 s32   fn_8020AB5C(const char* name, s32 flag);                  // 0x8020AB5C
 void  fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
-void  fn_8020B1E0(u8* voice, u8* arg);                          // 0x8020B1E0
+void  VoiceUpdateDistanceVolume(u8* voice, u8* arg);                          // 0x8020B1E0
 s32 fn_8020B548(u8* pa, u8* pb);                                        // 0x8020B548 (sort comparator)
 void  fn_80336FE0(void* base, s32 n, s32 size, void* cmp);      // 0x80336FE0 (sort)
 f64   fn_8033F20C(f64 x, f64 y);                                // 0x8033F20C (pow)
@@ -274,7 +274,7 @@ ChoicePair AiSelection_PickByMode(u8* arg0, s32 arg1) {
 // bound to an unloaded zone are dropped), sorts the voice order, starts up to 64 of the active
 // voices that have no handle yet (random sound variant, volume and pitch jitter), pushes their
 // volumes, frees every voice past the last active one, then ticks the audio manager.
-void fn_8020B5E8(u8* arg0, f32 farg0, f32 farg1) {
+void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
     s32 i;
     s32 last = 0;
     u8* obj = fn_80208CE8();
@@ -307,7 +307,7 @@ void fn_8020B5E8(u8* arg0, f32 farg0, f32 farg1) {
                     continue;
                 }
             }
-            fn_8020B1E0(v, arg0);
+            VoiceUpdateDistanceVolume(v, arg0);
         }
     }
     fn_80336FE0(lbl_8055C578, 0x100, 4, (void*)fn_8020B548);

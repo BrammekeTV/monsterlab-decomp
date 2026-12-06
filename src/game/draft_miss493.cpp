@@ -14,7 +14,7 @@ void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));         // SDK a
 u32   RandomU32(void);                                                  // 0x80143460
 void  RendClear(int flags, int a, int b, f32 depth);                    // 0x801534F0
 void  WPADControlMotor(s32 chan, u32 command);                          // 0x80272E3C
-void  fn_80058CEC(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC
+void  CharacterBase_TakeDamage(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC
 void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800C2174
 s32   fn_80109600(u8* p);                                               // 0x80109600
 s32   fn_80109A0C(s32 id);                                              // 0x80109A0C
@@ -88,14 +88,14 @@ s32 BattlePresenter_Tick(u8* arg0, f32 farg0) {
 }
 
 // 0x8005F460
-// Scales farg0 by GetOne() unless the global flag is set and lbl_805FB9A4 is nonzero, then calls fn_80058CEC.
+// Scales farg0 by GetOne() unless the global flag is set and lbl_805FB9A4 is nonzero, then calls CharacterBase_TakeDamage.
 // The asm passes (arg1, arg0) to GetOne; session.cpp defines GetOne(void), so the args are not passed.
-void fn_8005F460(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
+void AiCharacter_TakeDamage(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
     f32 scale = farg0;
     if (gFlag805FB948 == 0 || lbl_805FB9A4 == 0) {
         scale *= GetOne();
     }
-    fn_80058CEC(arg0, arg1, arg2, arg3, arg4, scale);
+    CharacterBase_TakeDamage(arg0, arg1, arg2, arg3, arg4, scale);
 }
 
 // 0x8009F5B0
@@ -247,7 +247,7 @@ s32 fn_80208180(u8* arg0, s32 arg1, s32 arg2) {
 
 // 0x8020BC50
 // Sets up the four object pools inside lbl_80559CF8 (element size and count per pool).
-void fn_8020BC50(void) {
+void AudioPools_StaticInit(void) {
     fn_8032F1E8(lbl_80559CF8 + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
     fn_8032F1E8(lbl_80559CF8 + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
     fn_8032F1E8(lbl_80559CF8 + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);

@@ -11,7 +11,7 @@ void  operator_delete(void* p);                                   // 0x801D426C
 void  MemFreeSmall(void* p);                                      // 0x801D4340
 s32   RaySceneTest(void* ray);                                    // 0x80070458
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
-u8*  fn_80062CE0(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
+u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
 u8*   fn_800C4530(u8* p, s32 a, void* params, s32 b);             // 0x800C4530 (ctor)
 u8*   fn_800C456C(u8* p, s32 del);                                // 0x800C456C (deleting dtor)
@@ -49,10 +49,10 @@ extern u8  lbl_8035CB18[];                                        // 0x8035CB18 
 extern "C" {
 
 // 0x800984FC
-// Deleting destructor: base dtor (fn_80062CE0) on p, then frees p if del > 0.
+// Deleting destructor: base dtor (GameEntity_Delete) on p, then frees p if del > 0.
 u8* fn_800984FC(u8* p, s32 del) {
     if (p) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -77,10 +77,10 @@ void* fn_80098568(void* obj, s32 a, void* params, s32 b) {
 }
 
 // 0x800985D8
-// Deleting destructor: base dtor (fn_80062CE0) on p, then frees p if del > 0.
+// Deleting destructor: base dtor (GameEntity_Delete) on p, then frees p if del > 0.
 u8* fn_800985D8(u8* p, s32 del) {
     if (p) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -97,11 +97,11 @@ f32 fn_80098700(u8* p) {
 
 // 0x80098C30
 // Deleting destructor: on a non-null p, destroys the member at +0x268 (fn_801F94EC with -1),
-// then the base dtor (fn_80062CE0), then frees p if del > 0.
+// then the base dtor (GameEntity_Delete), then frees p if del > 0.
 u8* fn_80098C30(u8* p, s32 del) {
     if (p) {
         fn_801F94EC(p + 0x268, -1);
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -130,10 +130,10 @@ void* fn_80098DA8(void* obj, s32 a, void* params, s32 b) {
 }
 
 // 0x80098E14
-// Deleting destructor: base dtor (fn_80062CE0) on p, then frees p if del > 0.
+// Deleting destructor: base dtor (GameEntity_Delete) on p, then frees p if del > 0.
 u8* fn_80098E14(u8* p, s32 del) {
     if (p) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

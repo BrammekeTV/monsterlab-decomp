@@ -28,26 +28,26 @@ void StopExperimentSound(void* owner, u32 id);
 void fn_8005263C(f32* q);                                             // 0x8005263C (quat identity)
 void fn_800526D0(u8* out);                                            // 0x800526D0 (matrix identity)
 u8*  fn_800526D4(u8* mtx);                                            // 0x800526D4 (matrix translation)
-void  fn_800531E4(u8* dst, u8* src);                                   // 0x800531E4 (copy quat)
+void  QuatCopy(u8* dst, u8* src);                                   // 0x800531E4 (copy quat)
 void  fn_80053208(u8* q);                                              // 0x80053208 (identity quat)
 f32  fn_800549F4(u8* obj);                                            // 0x800549F4
-void fn_8005535C(u8* dst, const u8* src);
-void  fn_800553C0(u8* mtx, const Vec3* v);
-void fn_800553DC(f32* q, u8* mtx);                                    // 0x800553DC (quat to matrix)
+void Mtx34Copy(u8* dst, const u8* src);
+void  Mtx34SetTranslation(u8* mtx, const Vec3* v);
+void QuatToMtx34(f32* q, u8* mtx);                                    // 0x800553DC (quat to matrix)
 u8*  fn_800554D4(u8* mtx);                                            // 0x800554D4
 void fn_800554DC(u8* out, const u8* a, const u8* b);                  // 0x800554DC (matrix multiply)
-f32  fn_800570F8(u8* q);                                              // 0x800570F8 (quat length squared)
+f32  QuatLengthSq(u8* q);                                              // 0x800570F8 (quat length squared)
 void fn_800557B4(u8* out);
-void fn_80055828(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
+void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
 s32  fn_80058C00(f32 x);                                              // 0x80058C00
-f32  fn_8005B4A4(const Vec3* a, const Vec3* b);                       // 0x8005B4A4 (dot)
+f32  Vec3AngleBetween(const Vec3* a, const Vec3* b);                       // 0x8005B4A4 (dot)
 void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);            // 0x8005A244 (cross)
-void fn_8005C020(u8* skel, s32 idx, u8* outMtx);                      // 0x8005C020
-u8*  fn_8005C148(u8* skel, s32 idx);                                  // 0x8005C148
+void SkeletonGetBoneMtx(u8* skel, s32 idx, u8* outMtx);                      // 0x8005C020
+u8*  SkeletonGetBone(u8* skel, s32 idx);                                  // 0x8005C148
 void fn_8005C158(Vec3* out, const Vec3* v);                           // 0x8005C158
-void fn_8005C1CC(f32* out, f32* q, f32 s);                            // 0x8005C1CC
-void fn_8005C204(u8* out, u8* in);                                    // 0x8005C204 (matrix inverse)
-s32  fn_8005F444(u8* a3);                                             // 0x8005F444
+void QuatScale(f32* out, f32* q, f32 s);                            // 0x8005C1CC
+void Mtx34Invert(u8* out, u8* in);                                    // 0x8005C204 (matrix inverse)
+s32  BoneRefGetIndex(u8* a3);                                             // 0x8005F444
 u8*  fn_8005E128(u8* a3);                                             // 0x8005E128
 void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
 void fn_80173EB0(u8* skel, s32 idx, u8* mtx);                         // 0x80173EB0
@@ -215,7 +215,7 @@ extern "C" {
 
 // 0x80060C90
 // True when the target is within r, roughly in front (within ~10 degrees in the ground plane) and flag 1 is set.
-s32 fn_80060C90(u8* arg0, f32 r) {
+s32 AiCharacterClearLineToTarget(u8* arg0, f32 r) {
     u8* tgt = *(u8**)(arg0 + 0xA14);
     s32 near;
     if (tgt == NULL) {
@@ -266,7 +266,7 @@ s32 fn_80060C90(u8* arg0, f32 r) {
 // 0x80061CC0
 // Lobs a shot at the looked-up target point (+0.5 up): picks a launch direction (at least 45 degrees up),
 // computes the speed with ComputeLobSpeed and, if reachable, sets the velocity and resets ground state.
-void fn_80061CC0(u8* arg0) {
+void AiCharacterJumpToTarget(u8* arg0) {
     u8* t = fn_801C668C(arg0 + 0xBA8);
     if (t == NULL) return;
 
@@ -306,8 +306,8 @@ void fn_80061CC0(u8* arg0) {
 // Steers one skeleton bone toward the tracked target: builds the aim rotation from the bone to the
 // target (dir at +0xA14), slerps the stored quat lbl_803C5670 toward it by dt * fn_800549F4 and writes
 // the resulting bone matrix back with fn_80173EB0.
-void fn_800625A4(u8* arg0, u8* arg1, f32 dt) {
-    s32 idx = fn_8005F444(arg1);
+void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
+    s32 idx = BoneRefGetIndex(arg1);
     if (idx == -1) return;
     if (*(void**)(arg0 + 0xA14) == NULL) return;
     if ((s8)lbl_805FB11C == 0) {
@@ -326,8 +326,8 @@ void fn_800625A4(u8* arg0, u8* arg1, f32 dt) {
     u8 mNew[0x30];
     u8 mRot[0x30];
     fn_800526D0(mRest);
-    fn_8005C020(skel, idx, mRest);
-    u8* bone = fn_8005C148(skel, idx);
+    SkeletonGetBoneMtx(skel, idx, mRest);
+    u8* bone = SkeletonGetBone(skel, idx);
     fn_800554DC(mBone, bone, (u8*)fn_801DA798(*(void**)(arg0 + 0x90)));
     u8* bpos = fn_800526D4(mBone);
     Vec3 dir;
@@ -343,7 +343,7 @@ void fn_800625A4(u8* arg0, u8* arg1, f32 dt) {
     Vec3Copy(&a, &tmp);
     fn_8005C158(&tmp, &b);
     Vec3Copy(&b, &tmp);
-    f32 dot = fn_8005B4A4(&a, &b);
+    f32 dot = Vec3AngleBetween(&a, &b);
     fn_800557B4(mAim);
     if (dot > 0.001f) {
         Vec3 axis;
@@ -356,47 +356,47 @@ void fn_800625A4(u8* arg0, u8* arg1, f32 dt) {
     f32 q4[4];
     f32 q5[4];
     Vec3 up;
-    fn_80055828(q1, mAim, &dir);
+    Mtx34TransformPoint(q1, mAim, &dir);
     fn_8005263C(q2);
     Vec3SetUnitZ(&up);
     fn_801458B0(q2, q1, &up.x);
     fn_800526D0(mWorld);
-    f32 len2 = fn_800570F8((u8*)q2);
+    f32 len2 = QuatLengthSq((u8*)q2);
     fn_8005263C(q3);
     if (fn_80058C00(len2) != 0) {
         fn_80053208((u8*)q4);
-        fn_800531E4((u8*)q3, (u8*)q4);
+        QuatCopy((u8*)q3, (u8*)q4);
     } else {
-        fn_8005C1CC(q4, q2, 1.0f / len2);
-        fn_800531E4((u8*)q3, (u8*)q4);
+        QuatScale(q4, q2, 1.0f / len2);
+        QuatCopy((u8*)q3, (u8*)q4);
     }
-    fn_800553DC(q3, mWorld);
-    fn_800553C0(mWorld, (const Vec3*)fn_800526D4(mBone));
-    fn_8005C204(mInv1, mRest);
+    QuatToMtx34(q3, mWorld);
+    Mtx34SetTranslation(mWorld, (const Vec3*)fn_800526D4(mBone));
+    Mtx34Invert(mInv1, mRest);
     fn_800554DC(mTmp1, mInv1, bone);
     fn_800554DC(mTmp2, mTmp1, (u8*)fn_801DA798(*(void**)(arg0 + 0x90)));
     fn_800526D0(mNew);
-    fn_8005C204(mInv2, mTmp2);
+    Mtx34Invert(mInv2, mTmp2);
     fn_800554DC(mRot, mWorld, mInv2);
-    fn_8005535C(mNew, mRot);
+    Mtx34Copy(mNew, mRot);
     f32 q6[4];
     fn_8005263C(q6);
     fn_8014474C(mNew, q6);
     f32 step = dt * fn_800549F4(arg0);
     fn_80145F9C(q5, lbl_803C5670, q6, step);
-    fn_800531E4((u8*)lbl_803C5670, (u8*)q5);
+    QuatCopy((u8*)lbl_803C5670, (u8*)q5);
     Vec3 npos;
     Vec3Assign(&npos, (const Vec3*)fn_800526D4(mNew));
-    f32 len2b = fn_800570F8((u8*)lbl_803C5670);
+    f32 len2b = QuatLengthSq((u8*)lbl_803C5670);
     if (fn_80058C00(len2b) != 0) {
         fn_80053208((u8*)q4);
-        fn_800531E4((u8*)q3, (u8*)q4);
+        QuatCopy((u8*)q3, (u8*)q4);
     } else {
-        fn_8005C1CC(q4, lbl_803C5670, 1.0f / len2b);
-        fn_800531E4((u8*)q3, (u8*)q4);
+        QuatScale(q4, lbl_803C5670, 1.0f / len2b);
+        QuatCopy((u8*)q3, (u8*)q4);
     }
-    fn_800553DC(q3, mNew);
-    fn_800553C0(mNew, &npos);
+    QuatToMtx34(q3, mNew);
+    Mtx34SetTranslation(mNew, &npos);
     fn_80173EB0(skel, idx, mNew);
 }
 

@@ -33,7 +33,7 @@ extern f32   lbl_805F8738;            // float global
 extern "C" {
 void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void     fn_8020A474(s32 handle);                                // 0x8020A474
-void     fn_800508EC(void);                                      // 0x800508EC
+void     ConversationAimCamera(void);                                      // 0x800508EC
 void     fn_801B55F4(u8* obj, u8* out, s32 idx);                 // 0x801B55F4
 void     fn_8033B310(s32 value, u8* buf, s32 n);                 // 0x8033B310 (tail-branches to fn_803340F8)
 s32      AnimSetFindClip(void* set, s32 anim);                   // 0x801AC2FC
@@ -108,9 +108,9 @@ void SetNameID(s32 a0) {
 
 // 0x80050EB0
 // Forwards a float (f1) to the conversation's presentation object, if a conversation is active.
-void fn_80050EB0(f32 a0) {
+void ConversationCameraUpdate(f32 a0) {
     if (lbl_805FB0DC != 0) {
-        fn_800508EC();
+        ConversationAimCamera();
         u8* obj = *(u8**)(lbl_803C4298 + 4);
         void (*fn)(void*, f32) = *(void (**)(void*, f32))(*(u8**)obj + 0x30);
         fn(obj, a0);
@@ -184,7 +184,7 @@ void ShowEventPopup(s32 /*r3: overwritten before use*/, u32 a1) {
 
 // 0x80051F04
 // Writes the current monster's name into the scratch buffer and returns it.
-u8* fn_80051F04(void) {
+u8* TextVar_MonsterName(void) {
     u8* m = SaveGetCurrentMonster((u8*)lbl_805FBBE0);
     MonsterGetName(m, (char*)lbl_803C53E8, 0x20);
     return lbl_803C53E8;
@@ -193,7 +193,7 @@ u8* fn_80051F04(void) {
 // 0x80052200
 // Clears the scratch buffer, then fills it via fn_8033B310 with the number of save blocks still
 // needing to be freed. Returns the buffer.
-u8* fn_80052200(void) {
+u8* TextVar_SaveBlocksNeeded(void) {
     memset(lbl_803C53E8, 0, 0x80);
     s32 n = SaveManager_GetNumBlocksNeededToBeFreed();
     fn_8033B310(n, lbl_803C53E8, 10);
@@ -215,7 +215,7 @@ u8* fn_8005224C(void) {
 
 // 0x800522B8
 // Writes the build string into the scratch buffer and returns it.
-u8* fn_800522B8(void) {
+u8* TextVar_BuildString(void) {
     GetBuildString((char*)lbl_803C53E8);
     return lbl_803C53E8;
 }
@@ -223,7 +223,7 @@ u8* fn_800522B8(void) {
 // 0x8005230C
 // Releases the GameDb buffer. The first call while the GameDb object exists only sets a flag;
 // later calls destroy the object (vtable slot 0x8 with -1) and free the buffer. Always clears both.
-void fn_8005230C(void) {
+void GameDbRelease(void) {
     u8* obj = *(u8**)(lbl_803C2A20 + 0xDC8);
     if (obj != 0) {
         if (lbl_805FB100 == 0) {

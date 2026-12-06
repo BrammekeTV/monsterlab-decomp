@@ -123,7 +123,7 @@ void fn_80207A2C(u32 unusedR3, const void* src) {
 // Voice handles tagged 0x0AB (top 12 bits) with index < 0x100 store the volume in their record's
 // object (+0x08) and, unless that voice is paused or muted or has no id, forward it to the audio manager.
 // Any other handle is forwarded to the audio manager directly.
-void fn_8020B0AC(s32 id, f32 v) {
+void SoundSetVolume(s32 id, f32 v) {
     f32 c;
     u32 idx;
     u8* rec;

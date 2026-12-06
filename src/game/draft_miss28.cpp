@@ -81,7 +81,7 @@ void Loading_SetHomeButtonGone(void) {
 // 0x8005F204
 // Object with a sub-record at +4: when the sub-record flags 0x3 are clear, runs the
 // slot-0x50 update and sets flag 0x80; if sub-record flag 1 is set, locks and calls slot 0x18.
-void fn_8005F204(u8* arg0) {
+void CharacterExplode(u8* arg0) {
     s32 flags = *(s32*)(*(u8**)(arg0 + 0x4) + 0x20);
     if (((~flags) & 3) == 0) {
         (*(FnVoidObjSlot50*)(*(u8**)arg0 + 0x50))(arg0, arg0, 0xB, 0, 0, lbl_805FD424);

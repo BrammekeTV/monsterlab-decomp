@@ -48,7 +48,7 @@ s32 fn_801D5F6C(void) {
 
 // 0x800553DC
 // Quaternion (x, y, z, w) to 3x4 rotation matrix.
-void fn_800553DC(f32* arg0, u8* arg1) {
+void QuatToMtx34(f32* arg0, u8* arg1) {
     f32 x = arg0[0];
     f32 y = arg0[1];
     f32 z = arg0[2];
@@ -71,7 +71,7 @@ void fn_800553DC(f32* arg0, u8* arg1) {
 
 // 0x80055828
 // Transforms vector v by the 3x4 matrix mtx (translation in elements 9..11) into out.
-void fn_80055828(f32* out, u8* mtx, const Vec3* v) {
+void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v) {
     f32* m = (f32*)mtx;
     f32 vx = v->x;
     f32 vy = v->y;
@@ -117,7 +117,7 @@ void fn_8005C158(Vec3* out, const Vec3* v) {
 
 // 0x8005C1CC
 // Scales the four floats of q by s into out.
-void fn_8005C1CC(f32* out, f32* q, f32 s) {
+void QuatScale(f32* out, f32* q, f32 s) {
     out[0] = q[0] * s;
     out[1] = q[1] * s;
     out[2] = q[2] * s;

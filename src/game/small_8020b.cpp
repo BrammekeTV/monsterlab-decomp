@@ -16,8 +16,8 @@ u8* SelectionCallback_Init(u8* arg0, s32 arg1);                                /
 u8* SelectionCallback_Delete(u8* arg0, s32 arg1);                               // 0x8020F42C
 void  SelectionCallback_SetChoice(u8* p, u8* choice);                            // 0x8020F46C
 void* ChoiceDestroy(void* c, s32 del);                           // 0x8020F394
-void* fn_8020BE20(void* obj, s32 a2);                            // 0x8020BE20 (return type assumed: the object)
-void  fn_8020BFBC(u8* out, u8* src);                             // 0x8020BFBC (argument types assumed)
+void* AiSelection_Init(void* obj, s32 a2);                            // 0x8020BE20 (return type assumed: the object)
+void  AiSelection_Choose(u8* out, u8* src);                             // 0x8020BFBC (argument types assumed)
 char* StrCopy(char* dst, const char* src);                       // 0x8022127C
 void  fn_801FD8EC(u8* audio);                                    // 0x801FD8EC
 void  fn_801FD904(u8* audio);                                    // 0x801FD904
@@ -150,19 +150,19 @@ void fn_8020B194(f32 v) {
 
 // 0x8020BF7C
 // Deleting helper: frees p when del > 0. Returns p.
-u8* fn_8020BF7C(u8* p, s32 del) {
+u8* AiSelection_Delete(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }
 
 // 0x8020BCEC
-// Constructor: sets the vtable, allocates a 0x134-byte child at +0x4C (initialised through fn_8020BE20
+// Constructor: sets the vtable, allocates a 0x134-byte child at +0x4C (initialised through AiSelection_Init
 // when the allocation succeeds), and copies a name string into +0x0C. Returns p.
-u8* fn_8020BCEC(u8* p, s32 a2) {
+u8* AiSelectionCallback_Init(u8* p, s32 a2) {
     SelectionCallback_Init(p, a2);
     *(void**)p = lbl_80387660;
     void* child = fn_801D40E0(0x134);
-    if (child) child = fn_8020BE20(child, a2);
+    if (child) child = AiSelection_Init(child, a2);
     *(void**)(p + 0x4C) = child;
     StrCopy((char*)(p + 0x0C), lbl_80387640);
     return p;
@@ -171,10 +171,10 @@ u8* fn_8020BCEC(u8* p, s32 a2) {
 // 0x8020BD60
 // Deleting destructor: deletes the child at +0x4C, runs the base destructor, and frees p when del > 0.
 // Returns p.
-u8* fn_8020BD60(u8* p, s32 del) {
+u8* AiSelectionCallback_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)p = lbl_80387660;
-        fn_8020BF7C(*(u8**)(p + 0x4C), 1);
+        AiSelection_Delete(*(u8**)(p + 0x4C), 1);
         SelectionCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
@@ -183,9 +183,9 @@ u8* fn_8020BD60(u8* p, s32 del) {
 
 // 0x8020BDD4
 // Reads the choice held by the child at +0x4C and commits it into p (then releases the temporary).
-void fn_8020BDD4(u8* p) {
+void AiSelectionCallback_Update(u8* p) {
     u8 choice[12];   // size inferred from the ChoiceDestroy use elsewhere
-    fn_8020BFBC(choice, *(u8**)(p + 0x4C));
+    AiSelection_Choose(choice, *(u8**)(p + 0x4C));
     SelectionCallback_SetChoice(p, choice);
     ChoiceDestroy(choice, -1);
 }

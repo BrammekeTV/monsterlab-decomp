@@ -6,7 +6,7 @@ extern "C" {
 void EulerToQuat(Quat* out, const Vec3* euler);                                             // 0x80145B00
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 u32  RandomU32(void);
-void fn_80062DC4(u8* p, s32 a, s32 b);                                                       // 0x80062DC4
+void GameEntity_Reset(u8* p, s32 a, s32 b);                                                       // 0x80062DC4
 s32  fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);              // 0x80138C40
 void fn_801455E0(f32* out, u8* quat);                                                        // 0x801455E0
 s32  fn_8018BDE0(u8* p, s32 key);                                                            // 0x8018BDE0
@@ -71,7 +71,7 @@ extern "C" {
 // 0x800526E4
 // Object (re)initialisation: clears the motion/aim fields, picks the random tint range,
 // resolves the model node ids, snaps the object to the floor below it and runs the common reset.
-void fn_800526E4(u8* p, s32 arg1, s32 arg2) {
+void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
     f32 zero = 0.0f;
     f32 one = 1.0f;
     f32 neg1 = -1.0f;
@@ -367,14 +367,14 @@ void fn_800526E4(u8* p, s32 arg1, s32 arg2) {
     *(s32*)(p + 0x5E8) = 0;
     *(s32*)(p + 0x5EC) = 0;
     *(s32*)(p + 0x5F0) = 0;
-    fn_80062DC4(p, 0, arg2);
+    GameEntity_Reset(p, 0, arg2);
 }
 
 // 0x8005E1B8
 // Tracks the waypoint-zone node nearest the object: refreshes the current (+0xBA0) and next
 // (+0xBA4) node ids, and when the object reaches the current node fires the zone event and
 // advances along the route.
-void fn_8005E1B8(u8* p) {
+void AiCharacterTrackWaypointNode(u8* p) {
     u32 zone = *(u16*)(*(u8**)(p + 0x4) + 0x30);
 
     *(u32*)(p + 0xA08) &= ~0x20u;

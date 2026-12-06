@@ -1,0 +1,135 @@
+# naming_2: names from reading the code/asm (old new  # evidence)
+fn_8020BCEC AiSelectionCallback_Init  # derived SelectionCallback ctor, name "AI action selection callback", owns the 0x134 AiSelection at +0x4C
+fn_8020BD60 AiSelectionCallback_Delete  # deleting dtor, vtable lbl_80387660+8
+fn_8020BDD4 AiSelectionCallback_Update  # vtable +0xC: AiSelection_Choose, then SelectionCallback_SetChoice
+fn_8020BE20 AiSelection_Init  # ctor of the AI's 0x134 work object: owner, strategy tables, zeroed weights
+fn_8020BF7C AiSelection_Delete  # its deleting dtor
+fn_8020BFBC AiSelection_Choose  # credits last round's hit counters, prepares the tables, weighted pick of a mode, AiSelection_PickByMode -> choice
+fn_8020B05C AudioGetMusicVolume  # GetGlobalMusicVolume: returns the audio manager's music volume
+fn_8020B0AC SoundSetVolume  # clamps the volume and sets it on a voice record (handle tag 0x0AB) or forwards the handle to the audio manager
+fn_8020B1C8 AudioPlaySoundByHash  # PlaySoundByHash on gAudio
+fn_8020B1E0 VoiceUpdateDistanceVolume  # sets a positional voice's volume (+0x18) from its distance to the listener (near/far radius)
+fn_8020B5E8 AudioUpdate  # per-frame: music fade, the 256 voice records, starts/frees voices, ticks the audio manager
+fn_8020BC50 AudioPools_StaticInit  # static init of the voice pool (0x100 x 0x28) and three small pools in lbl_80559CF8
+fn_800508EC ConversationAimCamera  # camera shot for the conversation entity lbl_805FB0DC from the per-character offsets table lbl_80347A78
+fn_80050EB0 ConversationCameraUpdate  # Wii_PlayConversationIntro: aims the camera and ticks it when a conversation entity is set
+fn_80050F08 ConversationSetEntity  # Wii_SetConversationEntity: stores lbl_805FB0DC
+fn_80051940 ConversationUpdate  # WorldUpdate: per-frame conversation overlay (text widget, page advance on button, intro/outro animation, pop)
+fn_80051EEC TextVar_Newline  # text variable table lbl_80359420: returns "\n"
+fn_80051EF4 TextVar_CarriageReturn  # text variable table lbl_80359420: returns "\r"
+fn_80051F04 TextVar_MonsterName  # text variable: the current monster's name in the scratch buffer lbl_803C53E8
+fn_80052200 TextVar_SaveBlocksNeeded  # text variable: SaveManager_GetNumBlocksNeededToBeFreed as decimal
+fn_800522B8 TextVar_BuildString  # text variable: GetBuildString
+fn_8005230C GameDbRelease  # DestroyLabBooks: destroys the GameDb object (lbl_803C2A20+0xDC8) and frees its buffer; clears gGameDb
+fn_80052384 GameDbRestorePointer  # gGameDb = lbl_803C2A20+0xDC8
+fn_800526E4 CharacterBase_Reset  # vtable lbl_803598A0+0x30: clears motion/aim fields, tint, node ids, snaps to the floor
+fn_80053418 CharacterBindNearestNode  # binds the nearest free node of gObjDb to the character (+0xA00) and caches its ids; Teleport*/Spawn*AtNode callers
+fn_8005353C CharacterSetMoveInNIS  # SetEntityMoveInNIS: byte +0x895 when a node is bound
+fn_80053558 CharacterBase_Release  # vtable +0x40: frees the per-slot effects (+0x81C), the sound handle +0x830, base release
+fn_800535F8 CharacterBase_Activate  # vtable +0x14: adds it to the 32 active characters at gGame+0x140, spawn effect/sound, spawn triggers
+fn_8005379C CharacterFireSlotTriggers  # TriggerDoAction on trigger slot [idx] of the def (+0x9C) and of the instance (+0x34)
+fn_8005382C CharacterBase_Deactivate  # vtable +0x18: removes it from gGame+0x140, exit actions; mode 2 = death actions and event
+fn_80053AF8 CharacterBase_ApplyStateChange  # vtable +0x1C: script state op 0x7C plays a clip, 0x75/0x76 store the position
+fn_80053C2C CharacterBase_Update  # vtable +0x20: follows moving ground, root-motion movement vector, move/collision virtuals, dust trail
+fn_80054530 QuatMultiply  # out = a * b
+fn_800545EC QuatConjugate  # out = (-x, -y, -z, w)
+fn_80054650 QuatRotateVec3  # out = q * (v, 0) * conj(q)
+fn_8005484C QuatNormalize  # normalizes 4 floats in place
+fn_800570F8 QuatLengthSq  # x*x + y*y + z*z + w*w
+fn_800531E4 QuatCopy  # copies 4 floats
+fn_800549FC Vec3MulTo  # a *= b componentwise
+fn_80054840 ScalarCopy  # *a = *b (one float)
+fn_8005535C Mtx34Copy  # copies 12 floats
+fn_800553C0 Mtx34SetTranslation  # stores a Vec3 at elements 9..11 (+0x24)
+fn_800553DC QuatToMtx34  # quaternion to 3x4 rotation matrix, zero translation
+fn_80055828 Mtx34TransformPoint  # out = M * v + translation
+fn_800548F4 CharacterSpeedFactor  # 0.8 / 0.9 / 1.0 from the state bits 12..15 of +0x748
+fn_80055E38 CharacterAttackCollide  # "attack" shape of a against the base shape of b; marks the hit and notifies both (virtual 0x64 / 0x68)
+fn_80056210 CharacterBase_AttackCollidePair  # vtable +0xBC: CharacterAttackCollide both ways
+fn_8005628C CharacterBase_Collide  # vtable +0x28: collision response against another object by its type (solid, swept, trigger)
+fn_80056864 CharacterBase_Integrate  # vtable +0xCC: clamps the velocity, turns to the ground normal, integrates and moves the position
+fn_800571D4 CharacterBase_OnPush  # vtable +0x5C: applies a push vector to position and body, removes the opposing velocity, hit event
+fn_800584D0 CharacterBase_OnImpact  # vtable lbl_803598A0+0x68: hit effect between the two contact points, cancels the velocity into the contact, event 0xC8B44BEE
+fn_80058B5C GameEntity_FireTouchTriggers  # vtable +0x54 of the plain entity classes: fires the other entity's def (+0x9C->0x74) and instance (+0x44) trigger actions
+fn_80058C24 CharacterBase_OnTouch  # vtable +0x54: stores the toucher's state, fires its own action at +0x88, then the other entity's trigger actions
+fn_80058CEC CharacterBase_TakeDamage  # vtable +0x50: hit actions, scales damage, reduces health, knockback, death event/effects
+fn_800596F0 CharacterShowQuestGiverEffect  # SetEntityAsQuestGiver: (re)starts the attached particle effect 0xCC70BCDE, sets the flag at +0x9FC
+fn_8005979C CharacterHideQuestGiverEffect  # SetEntityAsQuestGiver: removes effect record 0xCC70BCDE, optionally clears +0x9FC
+fn_80059810 CharacterAddParticleEffect  # AddCharacterParticleEffect / AddEntityParticleEffect: stores the offset (+0x160), replaces the effect at +0x15C
+fn_800598E8 CharacterRemoveParticleEffect  # RemoveCharacterParticleEffect / RemoveEntityParticleEffect: releases the effect at +0x15C
+fn_80059950 CharacterBase_UpdateAnimSpeed  # vtable +0xC4: sets the rate (+0xB0) of the anim object at +0xA0 from +0x638 or the keyed table
+fn_80059A88 CharacterUpdateTargetRange  # CharacterBase_Update: target (+0x6BC) out of range sets flag 4 and a velocity, in range clears both
+fn_80059EB0 CharacterUpdateEffectTimer  # CharacterBase_Update: counts +0x6D0 down, re-arms it by the mode nibble of +0x748, restarts via virtual 0x50
+fn_8005A178 CharacterPlayListedSounds  # CharacterBase_Update: plays a sound for every entry of the list under hash 0xB3FD94BD
+fn_8005A65C CharacterBase_TrackGround  # vtable +0xD0: damps velocity, raycasts down to the bound platform, switches between falling / grounded
+fn_8005AD90 CharacterBase_PhysicsStep  # vtable +0xD4: ground-object triggers, drag on the velocity, ground-height raycast, cancels velocity along the ground normal
+fn_8005B0B8 CharacterTurnToTargetQuat  # CharacterBase_Integrate: slerps the orientation toward the target quat at +0x738 (snaps when tiny or near pi)
+fn_8005B4A4 Vec3AngleBetween  # acos(dot / (|a||b|)) * 2/pi, 0 for zero-length input
+fn_8005B648 CharacterSetTurningRate  # SetTurningRate: float at +0x9DC
+fn_8005BD80 CharacterBase_PickNearestTarget  # vtable +0xC0: nearer of the two world-state candidates (+0x10/+0x14) goes to +0x6BC
+fn_8005BE5C CharacterBase_PlayAnimDefault  # vtable +0xA0: tail call of virtual 0x98 with argument 0
+fn_8005BE70 CharacterBase_StopAnim  # vtable +0x80: stops the clip in the anim set (+0x9C)+0x48, clears the queue count +0x5E8
+fn_8005BEC8 CharacterBase_StopAnimByName  # vtable +0x84: looks the clip up, calls virtual 0x80 with its index, clears +0x5E8
+fn_8005BF34 CharacterBase_QueueAnim  # vtable +0x98: pushes a value into the 16-entry ring at +0x5A8 (index +0x5EC, count +0x5E8)
+fn_8005BF7C CharacterPlayAnimUpperBody  # PlayAnimUB: starts the clip on the anim set with mode -1
+fn_8005BFE0 CharacterBase_RefreshAction  # vtable +0x7C: base refresh, then copies +0x5C of the action object (+0x88) into +0x82C
+fn_8005C020 SkeletonGetBoneMtx  # 3x4 matrix of bone idx from its quaternion (+0xC) and translation
+fn_8005C148 SkeletonGetBone  # address of entry idx in the 0x30-byte bone table at +4
+fn_8005C1CC QuatScale  # out = q * s (4 floats)
+fn_8005C204 Mtx34Invert  # inverse of a (possibly scaled) rotation + translation 3x4 matrix
+fn_8005C480 CharacterBase_Die  # vtable +0x58 (Character_ReleaseLimbs): frees the bound node, death event, owner notify, death effect and sound, cleanup virtual
+fn_8005C9E4 CharacterBase_Delete  # vtable lbl_803598A0+8: deleting dtor, releases the owned monster at +0x898
+fn_8005D3C4 AiCharacter_Reset  # vtable lbl_80359AE8+0x30: resets the AI state, seeds two default goals, base reset
+fn_8005DB68 AiCharacter_Deactivate  # vtable +0x18: clears the slots at +0xC2C/+0xC34 and the global current pointer
+fn_8005DC04 AiCharacter_Update  # vtable +0x20: runs the handler of the top goal (+0xA04), drops goals that fail, then CharacterBase_Update
+fn_8005E130 AiCharacter_OnImpact  # vtable +0x68: ignores impacts from entities flagged in the rival table (+0xBE0), else CharacterBase_OnImpact
+fn_8005E1B8 AiCharacterTrackWaypointNode  # refreshes the current / next waypoint node (+0xBA0/+0xBA4), fires the zone event on arrival
+fn_8005E514 AiGoal_PickRandomWaypoint  # goal handler: random entry of the node table at +0xBA0
+fn_8005E694 AiGoal_PickWaypointTarget  # goal handler: validates the goal's target object (or AiCharacterFindNearestTarget), sets target key and aim point +0xB88
+fn_8005E96C AiGoal_SteerToPoint  # goal handler: steers via the neighbouring waypoint that best matches the heading to a fixed point
+fn_8005EED4 AiGoal_FollowWaypoints  # goal handler: steps along the waypoint record, fires its trigger, advances to the next key
+fn_8005F204 CharacterExplode  # Explode / ExplodeIfDead: runs virtual 0x50 and sets flag 0x80, then virtual 0x18 when active
+fn_8005F2AC AiCharacter_UpdateLocatorEffect  # vtable +0x74: moves the emitter at +0xC24 to the locator picked by +0xC2A
+fn_8005F444 BoneRefGetIndex  # byte at +2 when the flag bit at +0 is set, else -1 (OrientBoneToTarget)
+fn_8005F460 AiCharacter_TakeDamage  # vtable +0x50: scales the damage, then CharacterBase_TakeDamage
+fn_8005F4F8 AiCharacterKillPersistentGoal  # KillPersistentGoal: removes id from the 4-slot persistent list (+0xB04) and the 8-slot goal list (+0xA04)
+fn_8005F81C AiCharacterSetPersistentGoal  # SetPersistentGoal
+fn_8005FAAC AiCharacterSetPersistentGoalWithTarget  # SetPersistentGoalWithTarget
+fn_8005FD4C AiCharacterInsertGoal  # inserts a 0x20-byte goal record into the 8-entry list at +0xA04, sorted by priority (+0x1C)
+fn_80060004 AiCharacterKillGoal  # KillGoal: removes id from the list at +0xA04
+fn_80060198 AiCharacterSetGoal  # SetGoal: builds a goal record (id, priority) and inserts it
+fn_8006023C AiCharacterSetGoalWithTarget  # SetGoalWithTarget
+fn_800602E8 AiCharacterSetWaypointGoal  # SetWaypointGoal: goal 0x7A6B66E7 with the waypoint key at +0xC
+fn_800603AC AiCharacterSetPersistentWaypointGoal  # SetPersistentWaypointGoal
+fn_8006066C AiCharacterSetGuardGoal  # SetGuardGoal: goal 0x4553808C with an int at +0x14 and a float at +0x18
+fn_80060920 AiCharacterSetFleeGoal  # SetFleeGoal: goal 0xCF423616 with the current or nearest target
+fn_800609E0 AiCharacterSetRival  # SetRival: (key, flag) into the 8-entry table at +0xBE0
+fn_80060A28 AiCharacterFindNearestTarget  # nearest enabled, flagged entity among the 32 active characters and the 2 world slots
+fn_80060C90 AiCharacterClearLineToTarget  # ClearLineToTarget: target within r and within ~10 degrees in front
+fn_80060FA8 AiCharacterWithinRangeOfTarget  # WithinRangeOfTarget: distance to the target (+0xA14) below radius
+fn_80061024 AiCharacterWithinAngleOfTarget  # WithinAngleOfTarget
+fn_800612B8 AiCharacterWithinAngleOfNav  # WithinAngleOfNav
+fn_80061770 AiCharacterWithinJumpRange  # WithinJumpRange: squared distance to the jump point at most 9
+fn_80061844 AiCharacterFireSimpleProjectile  # SimpleProjectile: spawns toward the target (+0xA14) with facing direction and the target's Z
+fn_800619A4 AiCharacterSetVelocity  # SetVelocity: facing * speed at +0x844, optional upward speed and ground-state reset
+fn_80061A64 AiCharacterJumpToPlatform  # JumpToPlatform: stores the platform at +0xBD0, then AiCharacterJumpTo
+fn_80061A98 AiCharacterJumpTo  # JumpTo: records the jump target and the nearer waypoint node in the 4-entry rings at +0xBBC/+0xBAC
+fn_80061CC0 AiCharacterJumpToTarget  # JumpToTarget: lob toward the target point with ComputeLobSpeed, sets the velocity
+fn_80061FDC AiCharacterMultiCountAction  # MultiCountAction: behaviour mode +0xB84 from an event hash, flag at +0xB85
+fn_80062174 AiCharacterRequestRangedAttack  # RequestRangedAttack: line-of-sight test to the target (world ray and blocker entities)
+fn_80062398 AiCharacterRequestMeleeAttack  # RequestMeleeAttack: calls virtual 0x4C on the target
+fn_800623D4 AiCharacterTargetIsFarBelow  # TargetIsFarBelow: aim point more than 3 below the character
+fn_80062470 AiCharacterChooseGuard  # ChooseGuard: second target (+0xA18) within the guard radius (+0xA1C) of the first
+fn_800625A4 AiCharacterOrientBoneToTarget  # OrientBoneToTarget: slerps a bone toward the target and writes the bone matrix
+fn_80062944 AiCharacter_FireAtTarget  # vtable +0xD8: creates the target if needed, fires a projectile at it when virtual 0x4C returns 0
+fn_800629E8 AiCharacterTargetIsLeft  # TargetIsLeft: dot of the facing side vector with the vector to +0xB88
+fn_80062A98 AiCharacterNavTargetIsLeft  # NavTargetIsLeft
+fn_80062CE0 GameEntity_Delete  # vtable lbl_80359BC8+8: deleting dtor over the engine entity dtor fn_801B44AC (52 callers)
+fn_80062D38 GameEntity_Update  # vtable +0x20: engine update, then copies the current transform record to its previous copy (+0x20)
+fn_80062DC4 GameEntity_Reset  # vtable +0x30: clears the record of virtual 0xB8, default state hash 0xDC1BFEC5, engine reset
+fn_80062EA8 GameEntity_Activate  # vtable +0x14: clears and re-registers the record of virtual 0xB8, engine activate
+fn_80062FA8 GameEntity_SetAttachmentKey  # vtable +0x78: clears the attached effect data when the key changes and records the new key
+fn_80063138 ZoneEntity_Activate  # vtable lbl_80359C94+0x14: marks active, refreshes the world attachment bookkeeping when its zone is resident
+fn_8006322C ZoneEntity_Deactivate  # vtable lbl_80359C94+0x18: disables the scene node, notifies the world when a resident zone is released
+fn_80063318 ZoneEntity_Update  # vtable lbl_80359C94+0x20: per-frame update when active
+fn_80063624 ZoneEntity_Delete  # vtable lbl_80359C94+8: deleting dtor over GameEntity_Delete

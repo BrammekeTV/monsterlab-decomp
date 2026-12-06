@@ -156,7 +156,7 @@ void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
 // Applies `scale` damage and `arg3` hit-strength of kind `arg2` to a character: fires the
 // hit actions, scales the damage, reduces health, applies knockback from the vector `arg4`,
 // and on death triggers the death event/effects. Finishes with the base handler fn_801B62D8.
-void fn_80058CEC(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg4, f32 scale) {
+void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg4, f32 scale) {
     u8* obj = *(u8**)(arg0 + 0x4);
     if (!(*(u32*)(obj + 0x20) & 0x2)) return;
     if (*(u32*)(obj + 0x20) & 0x80000) return;

@@ -35,9 +35,9 @@ void   CharacterSetLimb(u8* p, s32 idx, void* elem);                      // 0x8
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);         // 0x8004D2C8
 void   CharacterClearPendingLimbAnims(u8* p);                                           // 0x8004D39C
 void   fn_8001D718(u8* mgr, s32 idx, u8* slot);                      // 0x8001D718
-void   fn_8005230C(void);                                            // 0x8005230C
+void   GameDbRelease(void);                                            // 0x8005230C
 u8*   fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                           // 0x8005CA88
-void*  fn_80060A28(u8* p);                                            // 0x80060A28
+void*  AiCharacterFindNearestTarget(u8* p);                                            // 0x80060A28
 void   fn_800D83B8(u8* a3, s32 a4);                                  // 0x800D83B8
 void*  TextureLoadShared(const char* name);                                // 0x80109330 (texture lookup by name)
 s32    fn_801138F8(void);                                            // 0x801138F8
@@ -441,7 +441,7 @@ void DestroyLabBooks(void) {
         }
         *(u8**)lbl_805FB248 = NULL;
     }
-    if (lbl_805FB24C != 0) fn_8005230C();
+    if (lbl_805FB24C != 0) GameDbRelease();
 }
 
 // 0x8013FD7C
@@ -480,7 +480,7 @@ void DisableAllCameraInfluenceInZone(void) {
 void EnemyFireLightningAtActiveTarget(u32 /*0x2F*/ a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f32 a4, f32 a5) {
     u8* enemy = (u8*)(uintptr_t)a0;
     if (*(void**)(enemy + 0xA14) == NULL) {
-        *(void**)(enemy + 0xA14) = fn_80060A28(enemy);
+        *(void**)(enemy + 0xA14) = AiCharacterFindNearestTarget(enemy);
     }
     u8* target = *(u8**)(enemy + 0xA14);
     if (target != NULL && (*(VIntFn*)(*(u8**)target + 0x4C))(target) == 0) {

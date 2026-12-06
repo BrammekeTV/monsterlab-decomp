@@ -117,17 +117,17 @@ extern "C" void fn_80052504(u8* a3) {
 }
 
 // 0x80054840
-extern "C" void fn_80054840(u8* a3, u8* a4) {
+extern "C" void ScalarCopy(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
 }
 
 // 0x8005B648
-extern "C" void fn_8005B648(u8* a3, f32 f1) {
+extern "C" void CharacterSetTurningRate(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x9DC) = f1;
 }
 
 // 0x8005353C
-extern "C" void fn_8005353C(u8* a3, s32 a4) {
+extern "C" void CharacterSetMoveInNIS(u8* a3, s32 a4) {
     if (*(s32*)(a3 + 0xA00) != 0) {
         *(u8*)(a3 + 0x895) = (u8)a4;
     }

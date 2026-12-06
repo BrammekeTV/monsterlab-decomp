@@ -22,7 +22,7 @@ typedef void (*VUpdateFn)(u8* obj, f32 dt);
 
 // 0x80054650
 // Quaternion-style product: out = q * (v, 0) * conj(q) (rotates v by q), writes xyz of the result.
-void fn_80054650(u8* out, u8* q, u8* v) {
+void QuatRotateVec3(u8* out, u8* q, u8* v) {
     f32 qx = *(f32*)(q + 0x0);
     f32 qy = *(f32*)(q + 0x4);
     f32 qz = *(f32*)(q + 0x8);

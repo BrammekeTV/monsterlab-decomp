@@ -380,7 +380,7 @@ u8* fn_8003E3A4(u8* p, s32 del) {
 // 0x800548F4
 // Speed factor from the state in bits 12..15 of the flags at +0x748: 0.8 for 1, 0.9 for 3,
 // else 1.0 (always 1.0 when the mode at +0x78C is 1).
-f32 fn_800548F4(u8* p) {
+f32 CharacterSpeedFactor(u8* p) {
     if (*(s32*)(p + 0x78C) == 1) return 1.0f;
     switch ((*(u32*)(p + 0x748) >> 12) & 0xF) {
     case 1: return 0.8f;
@@ -391,7 +391,7 @@ f32 fn_800548F4(u8* p) {
 
 // 0x8005BE5C
 // Tail call of virtual slot 0x98 with (obj, 0); the return type is not known (vtable entry only).
-s32 fn_8005BE5C(u8* p) {
+s32 CharacterBase_PlayAnimDefault(u8* p) {
     return (*(s32 (**)(void*, s32))(*(u8**)p + 0x98))(p, 0);
 }
 

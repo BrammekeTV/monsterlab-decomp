@@ -150,7 +150,7 @@ void FighterPlayReaction(u8* arg0, s32* arg1, s32 arg2, u8* arg3, s32 arg4) {
 // 0x8005379C
 // Fires the action triggers for slot arg1 (if arg1 != -1): the list at +0x9C and the inline
 // list at +0x34, each when its 4-bit field at bits 1..4 is set.
-void fn_8005379C(u8* arg0, s32 arg1, void* arg2) {
+void CharacterFireSlotTriggers(u8* arg0, s32 arg1, void* arg2) {
     if (arg1 != -1) {
         u8* list = *(u8**)(arg0 + 0x9C);
         if (list != NULL) {
@@ -175,7 +175,7 @@ void fn_80054B38(u8* arg0, s32 arg1) {
 // 0x8005A178
 // Plays a sound for every entry in the list found under hash 0xB3FD94BD, walking the list
 // with fn_801AC024.
-void fn_8005A178(u8* arg0) {
+void CharacterPlayListedSounds(u8* arg0) {
     u8* node = fn_801ABF0C(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0));
     while (node != NULL) {
         PlaySoundAt(*(u8**)(node + 0x18), (int)(intptr_t)arg0, *(u8**)(arg0 + 0x4), 0);

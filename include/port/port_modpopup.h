@@ -5,7 +5,7 @@
 //   kPopupOverlay:      the port's own box at the top of the picture (PortNotice), also the fallback when the
 //                       game's boxes cannot be used (no free text number for the line).
 // A page is queued with its text number (strings.json may add numbers of its own) or with a line of text, which
-// is put into a spare entry of the text table. The queue is shown from the game's own update (fn_80051940), one page
+// is put into a spare entry of the text table. The queue is shown from the game's own update (ConversationUpdate), one page
 // at a time: the next waits until the box of the last one is closed.
 #ifndef PORT_MODPOPUP_H
 #define PORT_MODPOPUP_H

@@ -76,7 +76,7 @@ BOOL  fn_801C6634(u8* col);                                             // 0x801
 u8*   fn_801C668C(u8* key);                                             // 0x801C668C
 void  fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
 void  fn_800699E4(u8* prop, u32 state, f32 t);                          // 0x800699E4
-void  fn_80062DC4(u8* p, s32 a, s32 b);                                 // 0x80062DC4
+void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 0x80062DC4
 void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);        // 0x801C4B90
 void  fn_801C3E7C(u8* tbl, u8* obj);                                    // 0x801C3E7C
@@ -102,7 +102,7 @@ s32   fn_80138C40(void* world, u8* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   /
 s32   fn_801C2B40(u8* a, u8* b, f32* c, f32 radius);                    // 0x801C2B40
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 BOOL  fn_801F5220(void);                                                // 0x801F5220
-void* fn_80060A28(u8* p);                                               // 0x80060A28
+void* AiCharacterFindNearestTarget(u8* p);                                               // 0x80060A28
 u8*   fn_801BC1C0(u8* node, s32 id);                                    // 0x801BC1C0
 u8*   fn_801BC6F0(u8* base, s32 sub, s32 id);                           // 0x801BC6F0
 BOOL  fn_801BC41C(u8* node, u8* mgr);                                   // 0x801BC41C
@@ -696,7 +696,7 @@ static void HudListInsert(u8* p, const u8* e) {
 
 // 0x8005F81C
 // Queues an entry with id `id` and priority `prio` (all other fields zero, byte at +8 = 0xFF).
-void fn_8005F81C(u8* p, u32 id, f32 prio) {
+void AiCharacterSetPersistentGoal(u8* p, u32 id, f32 prio) {
     u8 e[0x20];
     memset(e, 0, 0x20);
     *(u32*)(e + 0x0) = id;
@@ -706,8 +706,8 @@ void fn_8005F81C(u8* p, u32 id, f32 prio) {
 }
 
 // 0x8005FAAC
-// Same as fn_8005F81C but also stores `extra` at entry+0x10.
-void fn_8005FAAC(u8* p, s32 extra, u32 id, f32 prio) {
+// Same as AiCharacterSetPersistentGoal but also stores `extra` at entry+0x10.
+void AiCharacterSetPersistentGoalWithTarget(u8* p, s32 extra, u32 id, f32 prio) {
     u8 e[0x20];
     memset(e, 0, 0x20);
     *(u32*)(e + 0x0) = id;
@@ -720,7 +720,7 @@ void fn_8005FAAC(u8* p, s32 extra, u32 id, f32 prio) {
 // 0x80060004
 // Removes the entry with id `id` from the 8-slot list at p+0xA04 (later entries shift up and
 // the last slot's priority is cleared).
-void fn_80060004(u8* p, u32 id) {
+void AiCharacterKillGoal(u8* p, u32 id) {
     for (s32 i = 0; i < 8; i++) {
         if (id == *(u32*)(p + 0xA04 + i * 0x20)) {
             for (s32 k = i; k < 7; k++) memcpy(p + 0xA04 + k * 0x20, p + 0xA04 + (k + 1) * 0x20, 0x20);
@@ -732,7 +732,7 @@ void fn_80060004(u8* p, u32 id) {
 
 // 0x800603AC
 // Queues the fixed-id (hash 0x7A6B66E7) entry; the 4 bytes at +0xC come from fn_801ED554(arg).
-void fn_800603AC(u8* p, u8* arg, f32 prio) {
+void AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio) {
     u8 e[0x20];
     u8 tmp[4];
     memset(e, 0, 0x20);
@@ -748,7 +748,7 @@ void fn_800603AC(u8* p, u8* arg, f32 prio) {
 
 // 0x8006066C
 // Queues the fixed-id (0x4553808C) entry carrying an int at +0x14, a float at +0x18 and priority.
-void fn_8006066C(u8* p, s32 value, f32 extra, f32 prio) {
+void AiCharacterSetGuardGoal(u8* p, s32 value, f32 extra, f32 prio) {
     u8 e[0x20];
     memset(e, 0, 0x20);
     *(u32*)(e + 0x0) = 0x4553808Cu;
@@ -776,7 +776,7 @@ static u8 EntityTableFlag(u8* p, u8* o) {
 // 0x80060A28
 // Finds the entity closest to `p` among the 32 gGame entities and the 2 world slots (+0x10 table)
 // that are enabled and flagged in p's table; returns it (or NULL).
-void* fn_80060A28(u8* p) {
+void* AiCharacterFindNearestTarget(u8* p) {
     f32 best = 1000000.0f;
     u8* bestObj = NULL;
     for (s32 i = 0; i < 0x20; i++) {
@@ -823,7 +823,7 @@ void* fn_80060A28(u8* p) {
 // True when the angle between the vector to the target (the vec at +0xB88 if flag 8 at +0xA08 is
 // set, else the object at +0xA14; flattened to XY) and the facing vector (fn_801B50FC) is below
 // `deg` (the original compares acos(cos) * 2/pi against deg in radians).
-s32 fn_80061024(u8* p, f32 deg) {
+s32 AiCharacterWithinAngleOfTarget(u8* p, f32 deg) {
     f32 vx, vy, vz;
     if (*(u32*)(p + 0xa08) & 8) {
         u8* pos = *(u8**)(p + 4);
@@ -868,7 +868,7 @@ s32 fn_80061024(u8* p, f32 deg) {
 // 0x80061844
 // Fires a spawn at the object's target (+0xA14): direction = facing, but with Z replaced by the
 // normalised Z of the vector to the target; then calls fn_80065200 on the spawned object.
-void fn_80061844(u8* p, u8* owner) {
+void AiCharacterFireSimpleProjectile(u8* p, u8* owner) {
     u8* f = (u8*)fn_801B50FC(p);
     f32 dir[3];
     dir[0] = *(f32*)(f + 0xc);
@@ -905,7 +905,7 @@ void fn_80061844(u8* p, u8* owner) {
 // Records the colour tag (4 bytes: fn_801ED624 of the target, or of the found object at +0x200)
 // in a 4-entry ring at +0xBBC and, with it, the colour of whichever of the two registered
 // objects (+0xBA0 / +0xBA4) is nearer, in the ring at +0xBAC. Ring index at +0xBCC.
-void fn_80061A98(u8* p, u8* target, s32 unused) {
+void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
     u8 col[4];
     col[0] = 0xFF;
     col[1] = 0;
@@ -961,13 +961,13 @@ void fn_80061A98(u8* p, u8* target, s32 unused) {
 
 // 0x80061FDC
 // Sets the object's behaviour mode (+0xB84) from an event hash; the target-pick event also picks
-// a target (fn_80060A28) and caches its position at +0xB88. `flag` goes to +0xB85.
-void fn_80061FDC(u8* p, s32 hash, s32 flag) {
+// a target (AiCharacterFindNearestTarget) and caches its position at +0xB88. `flag` goes to +0xB85.
+void AiCharacterMultiCountAction(u8* p, s32 hash, s32 flag) {
     EventSend(gEventMgr, p, p, 0x9C44ADFDu, 0, 0, 1, 0);
     *(u8*)(p + 0xb85) = (u8)flag;
     switch ((u32)hash) {
     case 0x05147C24u: {
-        u8* t = (u8*)fn_80060A28(p);
+        u8* t = (u8*)AiCharacterFindNearestTarget(p);
         *(u8**)(p + 0xa14) = t;
         if (t != NULL && EntityVirt4C(t) == 0) {
             u8* t2 = *(u8**)(p + 0xa14);
@@ -994,7 +994,7 @@ void fn_80061FDC(u8* p, s32 hash, s32 flag) {
 // 0x80062174
 // Line-of-sight test from the object to its target (+0xA14): fails if the target is disabled,
 // the world ray cast hits something, or any enabled blocker entity (flag 0x20) intersects the ray.
-s32 fn_80062174(u8* p) {
+s32 AiCharacterRequestRangedAttack(u8* p) {
     u8* target = *(u8**)(p + 0xa14);
     if (target != NULL) {
         if (EntityVirt4C(target) != 0) return 0;
@@ -1027,7 +1027,7 @@ s32 fn_80062174(u8* p) {
 // 0x80062470
 // True when the second target (+0xA18) is in range of the first (+0xA14): inside radius
 // (+0xA1C) of target 1, or farther than max(0.5*radius, 0.5 + both body radii) from the owner.
-s32 fn_80062470(u8* p) {
+s32 AiCharacterChooseGuard(u8* p) {
     u8* t = *(u8**)(p + 0xa18);
     if (t == NULL) return 0;
     u8* a = *(u8**)(p + 0xa14);
@@ -1059,7 +1059,7 @@ s32 fn_80062470(u8* p) {
 // True when the facing vector (fn_801B50FC) does not point towards the aim point (dot <= 0).
 // The aim point is the vec at +0xB88, or +0xB94 when only flag 0x10 is set; flag 8 selects the
 // +0xB88 point unless the owner's zone has +0xC0 set and flag 4 set without flag 1.
-s32 fn_80062A98(u8* p) {
+s32 AiCharacterNavTargetIsLeft(u8* p) {
     u32 flags = *(u32*)(p + 0xa08);
     s32 mode = 0;
     u8* pos = *(u8**)(p + 4);
@@ -1209,7 +1209,7 @@ void fn_80068B50(u8* p, s32 notify) {
 
 // 0x80069180
 // Resets the object's runtime fields from its def (+0x9C), applies the def's flags/opacity,
-// fires the def's and the object's trigger actions, then runs fn_80062DC4(p, 0, a2).
+// fires the def's and the object's trigger actions, then runs GameEntity_Reset(p, 0, a2).
 s32 fn_80069180(u8* p, s32 unused, s32 a2) {
     u8* def = *(u8**)(p + 0x9c);
     *(s32*)(p + 0x198) = 0;
@@ -1249,7 +1249,7 @@ s32 fn_80069180(u8* p, s32 unused, s32 a2) {
         lbl_805FB1D8[1] = 0;
         lbl_805FB1E0[1] = 0;
     }
-    fn_80062DC4(p, 0, a2);
+    GameEntity_Reset(p, 0, a2);
     return 1; // asm returns r3 as left by the call chain (ends in fn_801B5BD8, which returns 1)
 }
 

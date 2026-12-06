@@ -442,7 +442,7 @@ void fn_80050014(u8* obj) {
 // 0x80059950
 // Sets the scale at +0xB0 of the object at +0xA0: from the value at +0x638 when flag
 // bit 2 of +0x838 is set, otherwise from the keyed entries of the table at +0x84.
-void fn_80059950(u8* arg0) {
+void CharacterBase_UpdateAnimSpeed(u8* arg0) {
     if (*(s32*)(arg0 + 0x838) & 2) {
         *(f32*)(*(u8**)(arg0 + 0xA0) + 0xB0) = *(f32*)(arg0 + 0x638);
         return;

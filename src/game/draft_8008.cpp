@@ -16,7 +16,7 @@ s32   RaySceneTest(void* ray);                                                  
 void  ScopedLockCtor(ScopedLock* l);                                                          // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                                               // 0x801F53B0
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);                // 0x801C80E0
-u8*   fn_80062CE0(u8* p, s32 del);                                                            // 0x80062CE0 (base dtor)
+u8*   GameEntity_Delete(u8* p, s32 del);                                                            // 0x80062CE0 (base dtor)
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                                         // 0x800690D4 (base ctor)
 u8*   fn_8006FBDC(void);                                                                      // 0x8006FBDC
 void  fn_800712B4(void);                                                                      // 0x800712B4
@@ -376,7 +376,7 @@ u8* fn_80081BD0(u8* obj, s32 del) {
         BrainChunkResetPose(obj);
         *(f32*)(obj + 0x274) = 0.0f;
         *(u8*)(obj + 0x268) = 0;
-        fn_80062CE0(obj, 0);
+        GameEntity_Delete(obj, 0);
         if (del > 0) operator_delete(obj);
     }
     return obj;
