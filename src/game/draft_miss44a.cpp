@@ -47,7 +47,7 @@ void        fn_8020A474(s32 handle);                              // 0x8020A474
 void        StatisticsBook_StepDisplay(void* obj, s32 a);                        // 0x8011D69C
 void        fn_801FF2A8(u8* audio, s32 handle);                   // 0x801FF2A8
 void        fn_801FF47C(u8* audio);                               // 0x801FF47C
-s32         fn_801C3E88(u8* tbl, void* handle);                                   // 0x801C3E88
+void         fn_801C3E88(u8* tbl, void* handle);                                   // 0x801C3E88
 void*       fn_801D40E0(s32 n);                                   // 0x801D40E0
 void*       fn_80209814(void* v);                                 // 0x80209814
 s32         PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70

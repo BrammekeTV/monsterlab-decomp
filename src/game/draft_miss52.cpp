@@ -80,7 +80,7 @@ void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 
 void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);        // 0x801C4B90
 void  fn_801C3E7C(u8* tbl, u8* obj);                                    // 0x801C3E7C
-s32   fn_801C3E88(u8* tbl, void* handle);                                 // 0x801C3E88
+void   fn_801C3E88(u8* tbl, void* handle);                                 // 0x801C3E88
 void  fn_801C5CC0(u8* obj, f32* a, f32* b);                             // 0x801C5CC0
 void  fn_8020A398(s32 h);
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                   // 0x801AC184

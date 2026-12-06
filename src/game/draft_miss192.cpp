@@ -69,7 +69,7 @@ void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 s32 fn_80146A7C(u8* p, const char* path);                       // 0x80146A7C
 s32 fn_80146DD8(u8* p, s32 mode, s32 val);                      // 0x80146DD8
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-s32 fn_8019DB14(void* el);                                      // 0x8019DB14
+void fn_8019DB14(void* el);                                      // 0x8019DB14
 u32 fn_8019DC10(void* el);                                      // 0x8019DC10
 s32 fn_8019DC48(void* el);                                      // 0x8019DC48
 s32 fn_8019DC50(void* el);                                      // 0x8019DC50
