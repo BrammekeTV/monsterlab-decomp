@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "19:42",
+   "text": "Naming batch 11: 44 functions of the scrub image, chest smash and tomato slap challenges named (#443). 32 more small helper functions decompiled; 7494 functions hand-written (#444)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "19:12",
    "text": "The rest of the tidy-up's type mix-ups are undone, and the move tool now checks that moved code keeps its original declarations; the playthrough passes from boot through the Eric VonCreepy patrol (#442). Naming batch 10: 53 gem mining and falling-item catch functions named (#441). 27 more small functions decompiled; 7462 functions hand-written (#440)"
   },
