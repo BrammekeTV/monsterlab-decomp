@@ -60,7 +60,7 @@ void Gem_Update(u8* elem, f32 dt);
 void GemMining_ScatterGems(u8* p);
 void Pickaxe_ClassifyHit(u8* p);
 void ExperimentBase_Delete(u8* p, s32 a);
-void fn_80081E84(u8* self);
+void BrainTossResetEntityPose(u8* self);
 
 u8* fn_801B3308(void);
 s32 fn_801B33F4(u8* mgr, u8* key);
@@ -257,7 +257,7 @@ void GemMining_Update(u8* p, f32 dt) {
 // 0x8007D620
 // Teardown of the effect/animation object: clears the sub-object links, spawns or removes the
 // per-slot effects, then frees the object when del > 0. Returns p.
-u8* fn_8007D620(u8* p, s32 del) {
+u8* BrainToss_Delete(u8* p, s32 del) {
     s32 i;
     if (p == NULL) return p;
     *(void**)(p + 0x4) = lbl_8035AFD0;
@@ -276,7 +276,7 @@ u8* fn_8007D620(u8* p, s32 del) {
         (*(void (**)(void*))(*(u8**)o + 0xC0))(o);
     }
     for (i = 0; i < *(s32*)(p + 0x298); i++) {
-        fn_80081E84(*(u8**)(p + 0x1F8 + i * 4));
+        BrainTossResetEntityPose(*(u8**)(p + 0x1F8 + i * 4));
     }
 
     *(f32*)(p + 0x324) = lbl_805FD770;

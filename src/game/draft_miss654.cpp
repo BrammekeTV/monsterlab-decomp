@@ -32,7 +32,7 @@ f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005
 u8*    fn_80073454(void);                                         // 0x80073454 (camera/frustum block)
 f32    CameraPointDepthFraction(u8* camera, f32* vec);                         // 0x800734B4
 void   ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
-f32    fn_8007DD7C(Vec3* v);                                      // 0x8007DD7C
+f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
 s32    fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
 void   fn_800C11A4(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
@@ -160,7 +160,7 @@ s32 fn_800C0C30(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
                 Vec3Sub(&rel, &relA, &relB);
                 Vec3Sub(&diff, &relA, &relB);
                 {
-                    f32 dist = fn_8007DD7C(&diff);
+                    f32 dist = Vec3LengthSafe(&diff);
                     f32 d1 = fn_800C11F0(Vec3AngleBetween(&cross, &dir));
                     f32 d2 = fn_800C11F0(Vec3AngleBetween(&rel, &cross));
                     ScalarSet(&sc2, (dist * d2) / d1);

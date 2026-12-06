@@ -221,7 +221,7 @@ void* SpiritDrumsMidi_Delete(u8* arg0, s32 arg1) {
 // 0x800822A8
 // Resets arg0's timers (+0x274, +0x2B8), sets +0x270 from the world global, and copies
 // the fifteen floats at +0x278..+0x2B0 from arg1.
-void fn_800822A8(u8* arg0, u8* arg1) {
+void BrainChunk_CopyTossFrom(u8* arg0, u8* arg1) {
     s32 off;
 
     *(f32*)(arg0 + 0x274) = lbl_805FD800;

@@ -1,4 +1,4 @@
-// Decompiled from drafts: SpiritDrumsMidi_Construct, fn_8007B20C, fn_8007DDEC, fn_80086F84, fn_800943CC,
+// Decompiled from drafts: SpiritDrumsMidi_Construct, fn_8007B20C, BrainToss_FindZoneObjects, fn_80086F84, fn_800943CC,
 // fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
@@ -188,7 +188,7 @@ void fn_8007B20C(u8* self) {
 // Scans the second zone's flagged objects and stores the brain parts (hand, chunks, body,
 // powerup, pointer) into the slots at +0x1F4..+0x2A4, then finds the record at +0x31C.
 // The asm never reads its second (float) argument.
-void fn_8007DDEC(u8* self, f32 unused) {
+void BrainToss_FindZoneObjects(u8* self, f32 unused) {
     *(void**)(self + 0x2A4) = NULL;
     u8* res = ZoneRes(1);
     s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);

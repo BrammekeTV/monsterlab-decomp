@@ -57,9 +57,9 @@ s32 Vec3IsNearZero(const f32* v);
 void fn_8006680C(u8* list, const f32* vec);
 void fn_8006697C(u8* p);
 void Prop_Update(u8* p, f32 delta);
-void fn_8007D860(u8* self);
-void fn_8007E354(u8* arg0, u32 arg1);
-void fn_80081E84(u8* self);
+void BrainToss_Init(u8* self);
+void BrainToss_BroadcastEvent(u8* arg0, u32 arg1);
+void BrainTossResetEntityPose(u8* self);
 void fn_800B9D94(u8* p);
 void fn_800BA2E8(u8* p);
 void fn_800BFAC0(u8* arg0, f32* arg1);
@@ -77,7 +77,7 @@ void* fn_801D40E0(s32 n);
 void* fn_80209814(void* v);
 void fn_8020B1D4(void* handle, s32 a);
 
-// Handle of the voice SFX; created on first use (shared by fn_8007E968).
+// Handle of the voice SFX; created on first use (shared by BrainToss_ResetGame).
 static void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
         void* h = fn_801D40E0(1);
@@ -280,8 +280,8 @@ void Instructions_RefreshPage(u8* arg0) {
 // 0x8007E968
 // Tears down the per-frame effect/sound state: clears the two sub-objects, spawns or
 // releases the effects for the six slots by the bit mask at +0x384, then resets the timers.
-void fn_8007E968(u8* arg0) {
-    fn_8007E354(arg0, 0x6CCBDF09u);
+void BrainToss_ResetGame(u8* arg0) {
+    BrainToss_BroadcastEvent(arg0, 0x6CCBDF09u);
 
     u8* o = *(u8**)(arg0 + 0x2A8);
     if (o != NULL) (*(VoidSelfIntFn*)(*(u8**)o + 8))(o, 1);
@@ -294,7 +294,7 @@ void fn_8007E968(u8* arg0) {
 
     s32 count = *(s32*)(arg0 + 0x298);
     for (s32 k = 0; k < count; k++) {
-        fn_80081E84(*(u8**)(arg0 + 4 * k + 0x1F8));
+        BrainTossResetEntityPose(*(u8**)(arg0 + 4 * k + 0x1F8));
     }
 
     f32 f31 = lbl_805FD770;
@@ -321,7 +321,7 @@ void fn_8007E968(u8* arg0) {
     fn_801B3378(fn_801B3308(), arg0 + 0xC8);
     EnsureVoiceHandle();
     fn_8020B1D4(lbl_805FBBAC, 0);
-    fn_8007D860(arg0);
+    BrainToss_Init(arg0);
 }
 
 // 0x80095160

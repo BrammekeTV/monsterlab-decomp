@@ -56,7 +56,7 @@ extern "C" {
 // Computes a target position at the turntable locator, offset backwards along a direction that is
 // blended between the vectors at +0x9C (cos) and +0x90 (sin) of obj by the angle t, scaled by
 // table[idx] * obj[+0xB4]. Writes (x, y, 0) to out.
-void fn_80081004(u8* out, u8* obj, s32 idx, f32 t) {
+void BrainToss_GetRingPoint(u8* out, u8* obj, s32 idx, f32 t) {
     *(f32*)(out + 0x8) = 0.0f;
     f32 dist = lbl_803464E4[idx] * *(f32*)(obj + 0xB4);
     *(f32*)(out + 0x4) = 0.0f;
@@ -85,7 +85,7 @@ void fn_80081004(u8* out, u8* obj, s32 idx, f32 t) {
 // 0x80081210
 // Angle (scaled by 2/pi * pi/2) of the vector from p to the turntable locator, measured with the
 // two axes at +0x90 and +0x9C of obj.
-f32 fn_80081210(u8* obj, u8* p) {
+f32 BrainToss_GetAngleTo(u8* obj, u8* p) {
     u8* loc = FindTurntableLocator();
     f32 dx = *(f32*)(loc + 0x8) - *(f32*)(p + 0x0);
     f32 ax = *(f32*)(obj + 0x90);
@@ -103,7 +103,7 @@ f32 fn_80081210(u8* obj, u8* p) {
 // 0x80081F04
 // Sets up a toss: precomputes the launch velocity (+0x298..) from start (+0x280) to end (+0x28C)
 // over time +0x278 under gravity, solves the quadratic for the flight time stored at +0x27C.
-void fn_80081F04(u8* obj) {
+void BrainChunk_SetupToss(u8* obj) {
     ScopedLock lock;
     ScopedLockCtor(&lock);
     (*(SetFlagFn*)(*(u8**)obj + 0x14))(obj, 1);

@@ -29,7 +29,7 @@ void   UISetText(void* el, const char* text, s32 a);                            
 s32    Projectile_SweepShapeCallback(u8* obj, u8* ctx);                                                      // 0x80067C30 (shape callback)
 void   TriggerZone_BuildJitteredBeam(u8* p, u8* out);                                                        // 0x8006EF78
 void*  fn_80070F4C(void);                                                                  // 0x80070F4C
-void   fn_80081004(u8* out, u8* obj, s32 idx, f32 t);                                      // 0x80081004
+void   BrainToss_GetRingPoint(u8* out, u8* obj, s32 idx, f32 t);                                      // 0x80081004
 void   fn_8008BA14(u8* p);                                                                 // 0x8008BA14 (caller also sets f1 = dt, unused)
 void   fn_8008CABC(void);                                                                  // 0x8008CABC (leaf, ignores r3)
 void   fn_8008CAC0(u8* p, f32 v);                                                          // 0x8008CAC0
@@ -417,11 +417,11 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
 
 // 0x80085CF8
 // Picks a new spawn point for a monster: random point on one of the 3 ring sectors around the
-// controller at +0x264 (fn_80081004), retried until it is farther than the threshold from the
+// controller at +0x264 (BrainToss_GetRingPoint), retried until it is farther than the threshold from the
 // object and farther than the two "Legs" radii from its feet. Stores the point at +0x274, moves
 // the def position to it (z + 10), raises def flags, and switches to the prop state from the
 // table indexed by +0x284.
-void fn_80085CF8(u8* arg0) {
+void BrainPowerUp_GenerateDestination(u8* arg0) {
     f32 minDist2 = lbl_803466F0[RaySceneTest(arg0)];
     u8* a28 = (u8*)fn_801B18E4(*(u8**)(arg0 + 0x8C));
     u8* sub = *(u8**)(*(u8**)(*(u8**)(arg0 + 0x264) + 0x29C) + 0x8C);
@@ -446,7 +446,7 @@ void fn_80085CF8(u8* arg0) {
         f32 lo = -*(f32*)(ctl + 0xAC);
         f32 t = lo + ((hi - lo) * (lbl_805FD8E4 * (f32)RandomU32()));
         if (idx == 0) t = t * lbl_805FD900;
-        fn_80081004((u8*)out, *(u8**)(arg0 + 0x264), idx, t);
+        BrainToss_GetRingPoint((u8*)out, *(u8**)(arg0 + 0x264), idx, t);
         f32 ex = *(f32*)(a29 + 0x14) - out[0];
         f32 ey = *(f32*)(a29 + 0x18) - out[1];
         f32 l2 = zz + (ex * ex + ey * ey);

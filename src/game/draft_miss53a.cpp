@@ -224,7 +224,7 @@ void fn_8007D24C(u8* arg0) {
 }
 
 // 0x80083C80
-void fn_80083C80(u8* arg0) {
+void BrainHead_GoToTrapDoorImpl(u8* arg0) {
     u8* world = *(u8**)gWorldState;
     s32 total = *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x94)
               + *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x98);

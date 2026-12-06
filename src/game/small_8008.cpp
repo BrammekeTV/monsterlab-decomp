@@ -31,7 +31,7 @@ u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 u8*  fn_800836A0(void* obj, s32 a, void* params, s32 b);         // 0x800836A0 (base ctor)
-void  fn_80080DC0(u8* a, u8* b);                                  // 0x80080DC0
+void  BrainToss_AddScore(u8* a, u8* b);                                  // 0x80080DC0
 s32   RaySceneTest(void* ray);                                    // 0x80070458
 
 // 0x80080BEC
@@ -49,9 +49,9 @@ s32 BrainTossGetAvailableChunks(void) {
 }
 
 // 0x80080FD0
-// Forwards the score update to fn_80080DC0 with the brain toss state.
+// Forwards the score update to BrainToss_AddScore with the brain toss state.
 void BrainTossUpdateScore(u32 a0) {
-    fn_80080DC0(fn_8006FBDC(), (u8*)(uintptr_t)a0);
+    BrainToss_AddScore(fn_8006FBDC(), (u8*)(uintptr_t)a0);
 }
 
 // 0x8008133C
@@ -90,7 +90,7 @@ void fn_80081E24(u8* obj, f32* v) {
 
 // 0x80082A74
 // Scales a 4-float vector in place by a scalar.
-void fn_80082A74(f32* v, f32* s) {
+void Vec4Scale(f32* v, f32* s) {
     f32 k = *s;
     v[0] = v[0] * k;
     v[1] = v[1] * k;
@@ -100,7 +100,7 @@ void fn_80082A74(f32* v, f32* s) {
 
 // 0x80082AC4
 // Adds a 4-float vector b into a in place.
-void fn_80082AC4(f32* a, f32* b) {
+void Vec4Add(f32* a, f32* b) {
     a[0] = a[0] + b[0];
     a[1] = a[1] + b[1];
     a[2] = a[2] + b[2];
@@ -109,7 +109,7 @@ void fn_80082AC4(f32* a, f32* b) {
 
 // 0x80082B90
 // Stores the state index at +0x264, applies the matching prop state, and sets flag 0x400000.
-void fn_80082B90(u8* obj, s32 idx) {
+void BrainChunk_SetState(u8* obj, s32 idx) {
     *(s32*)(obj + 0x264) = idx;
     SetPropState((u8*)obj, (BOOL)((s32*)lbl_80347D88)[idx], 0);
     *(u32*)(obj + 0x15C) |= 0x400000;
@@ -140,7 +140,7 @@ void fn_80083668(void) {
 
 // 0x80083710
 // Base destructor call on a non-null object, then operator_delete if del > 0. Returns obj.
-void* fn_80083710(void* obj, s32 del) {
+void* BrainTarget_Delete(void* obj, s32 del) {
     if (obj != 0) {
         GameEntity_Delete((u8*)obj, 0);
         if (del > 0) operator_delete(obj);
@@ -164,9 +164,9 @@ void* fn_80083A6C(void* obj, s32 a, void* params, s32 b) {
 
 // 0x80083AC0
 // Deleting destructor for the 0x80083A6C object type.
-void* fn_80083AC0(void* obj, s32 del) {
+void* BrainHead_Delete(void* obj, s32 del) {
     if (obj != 0) {
-        fn_80083710(obj, 0);
+        BrainTarget_Delete(obj, 0);
         if (del > 0) operator_delete(obj);
     }
     return obj;

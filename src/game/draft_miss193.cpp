@@ -14,7 +14,7 @@ void* fn_80070400(u8* obj);                                           // 0x80070
 void  fn_80070FAC(u8* p, f32 v);                                      // 0x80070FAC
 void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006FB68
 s32   fn_80079440(u8* p);                                             // 0x80079440 (returns a count; old decls take 3 extra floats)
-void  fn_80081CB0(u8* obj, u8* owner);                                // 0x80081CB0 (second arg is stored at +0x2C0, a pointer slot)
+void  BrainChunk_Park(u8* obj, u8* owner);                                // 0x80081CB0 (second arg is stored at +0x2C0, a pointer slot)
 s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                   // 0x80145F9C
@@ -479,8 +479,8 @@ s32 fn_8007C5FC(u8* self, u8* a1, u8* a2, s32 a3, f32* v1, f32* v2) {
 // 0x8007D860
 // Initializes the chunk: copies three parameter triples, sets up the voice SFX handle, difficulty
 // scaled values, looks up the six "locator N" entries and the distance between the two world markers,
-// then parks each owned chunk via fn_80081CB0.
-void fn_8007D860(u8* self) {
+// then parks each owned chunk via BrainChunk_Park.
+void BrainToss_Init(u8* self) {
     *(s32*)(self + 0x190) = lbl_803467B8[0];
     *(f32*)(self + 0x19C) = lbl_803467A0[0];
     *(s32*)(self + 0x1A8) = lbl_803467AC[0];
@@ -552,7 +552,7 @@ void fn_8007D860(u8* self) {
     f32 dz = 0.0f;
     *(f32*)(self + 0x390) = SqrtPos((dz * dz) + ((dx * dx) + (dy * dy)));
     for (s32 i = 0; i < *(s32*)(self + 0x298); i++) {
-        fn_80081CB0(*(u8**)(self + 0x1F8 + i * 4), self);
+        BrainChunk_Park(*(u8**)(self + 0x1F8 + i * 4), self);
     }
     f32 d = lbl_80346590[RaySceneTest(NULL)];
     *(f32*)(self + 0x38C) = lbl_803465B0[RaySceneTest(NULL)] / d;

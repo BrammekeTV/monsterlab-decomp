@@ -1,0 +1,54 @@
+# naming_18: names from reading the code/asm (old new  # evidence)
+fn_8007D620 BrainToss_Delete  # vtable lbl_8035AFD0 slot 0x8; the experiment built by Session_8007D4DC that the BrainToss* script functions use
+fn_8007D860 BrainToss_Init  # called by the constructor and ResetGame: tuning values, the six locators ("gas_spout0"), parks every chunk
+fn_8007DD7C Vec3LengthSafe  # length of a 3-vector, a constant for a non-positive squared length
+fn_8007DDEC BrainToss_FindZoneObjects  # called by the constructor: stores the hand, chunks, head, power-up and pointer objects into +0x1F4..+0x2A4
+fn_8007E0CC BrainToss_StartMusic  # vtable slot 0x60 (same slot as Welding_StartMusic): app_PlayMusic
+fn_8007E0DC BrainToss_Reset  # vtable slot 0xC (Reset slot): places the pointer entity from the aim vector, then AimMinigame_Update
+fn_8007E340 BrainToss_UpdateHints  # vtable slot 0x14: forwards to ExperimentBase_UpdateHints
+fn_8007E354 BrainToss_BroadcastEvent  # sends an event to the hand, head, pointer and every chunk
+fn_8007E57C BrainToss_UpdateGame  # vtable slot 0x58 (UpdateGame slot): timer, meter, win/lose signal, turntable, gas spouts, chunk spawner
+fn_8007E968 BrainToss_ResetGame  # vtable slot 0x5C (ResetGame slot): clears the sub-objects, the six spout effects and the timers
+fn_8007EB58 BrainToss_UpdateTurntable  # called from UpdateGame: eases the stick input, turning sounds, turns the aim angle at +0xA8 within its limits
+fn_8007EF04 BrainToss_ThrowChunk  # body of BrainTossThrowBrainChunk: picks the landing point (pulled onto the "Bucket" shape) and starts the toss
+fn_8007F900 BrainToss_ActivateFreeChunk  # body of BrainTossReloadBrainChunk: picks a free chunk slot and starts it in a state
+fn_8007FA1C BrainToss_SetupCamera  # vtable slot 0x54 (SetupCamera slot): finds the target zone record and builds the aim frame and locator matrices
+fn_80080C5C BrainToss_FindNearestMeatChunk  # body of BrainHeadGetTrackedChunk: the active chunk of type 1 closest to the head
+fn_80080DC0 BrainToss_AddScore  # body of BrainTossUpdateScore: adds a table-driven delta to the meter at +0x328, clamped 0..100
+fn_80080FC0 BrainToss_GetMeter  # vtable slot 0x64 (GetMeter slot): returns +0x328
+fn_80081004 BrainToss_GetRingPoint  # point at the turntable locator offset along the aim axes by an angle and a ring radius
+fn_80081210 BrainToss_GetAngleTo  # angle of the vector from a point to the turntable locator in the aim axes
+fn_8008139C BrainToss_SetActivePowerUp  # called by BrainPowerUpEnact: releases the power-up effect held at +0x2A8 and stores the new one
+fn_80081404 BrainToss_UpdateGasSpouts  # called from UpdateGame: on a timer re-rolls which of the 6 spouts (mask +0x384) are lit, effects and sound
+fn_80081674 BrainToss_UpdateChunkSpawner  # called from UpdateGame: when the spawn timer runs out launches a chunk with a random kick
+fn_80081A34 BrainTossFindTurntableLocator  # finds the world entry with key 0xAAE1A370 used as the reference point by the ring/angle helpers
+fn_80081BD0 BrainChunk_Delete  # vtable lbl_8035B068 slot 0x8; the entity the BrainChunk* script functions act on
+fn_80081CB0 BrainChunk_Park  # called per chunk from BrainToss_Init: resets the pose, hides it and clears its active state
+fn_80081E84 BrainTossResetEntityPose  # zeroes the entity position and sets its dirty flags; called from Delete and ResetGame
+fn_80081F04 BrainChunk_SetupToss  # called from BrainToss_ThrowChunk: launch velocity from start to end under gravity, flight time at +0x27C
+fn_80082120 BrainChunk_SetupTossTo  # same toss setup for a given end point; called by the chunk spawner
+fn_800822A8 BrainChunk_CopyTossFrom  # resets the timers and copies the fifteen toss floats (+0x278..+0x2B0) from another chunk
+fn_80082474 BrainChunk_UpdateFlight  # body of BrainChunkUpdateThrow and BrainChunkUpdateBounce: moves along the toss arc, collisions, pose
+fn_80082954 BrainChunk_EvalArc  # evaluates the toss position at time t from the coefficient block at +0x280..+0x2B0
+fn_80082A74 Vec4Scale  # scales a 4-float vector in place
+fn_80082AC4 Vec4Add  # adds a 4-float vector into another in place
+fn_80082B90 BrainChunk_SetState  # stores the state index at +0x264 and applies the matching prop state
+fn_80082F9C BrainChunk_CollideWithHead  # called from UpdateFlight: inside the inner radius latches the catch, in the outer ring reflects the velocity and records the side
+fn_80083314 BrainChunk_CollideWithChunk  # called from UpdateFlight: latches the contact on both chunks when their radii overlap
+fn_80083710 BrainTarget_Delete  # vtable lbl_8035B160 slot 0x8: base class of the head and power-up entities (BrainTarget* script functions)
+fn_80083930 BrainTarget_ClassifyRing  # which of the three ring distances (0/1/2) a point lies at from the turntable locator
+fn_80083AC0 BrainHead_Delete  # vtable lbl_8035B268 slot 0x8; the entity the BrainHead* script functions act on
+fn_80083C80 BrainHead_GoToTrapDoorImpl  # body of BrainHeadGoToTrapDoor
+fn_80083D68 BrainHead_GenerateDestination  # vtable lbl_8035B268 slot 0xC8, the slot BrainTargetGenerateDestination calls: picks a ring slot and a random angle within the limits, stores the destination at +0x274
+fn_80084D3C BrainTargetGetMouthPos  # copies the position of the shape with hash 0x17C7F120 (the one BrainHead scales) into out
+fn_80084F14 BrainPowerUpEffectState3_Update  # vtable lbl_8035B600 slot 0xC: counts down and puts the linked prop into state 3
+fn_8008517C BrainPowerUpEffectSpawner_Update  # vtable lbl_8035B5D0 slot 0xC: timed spawner of extra chunks up to a limit
+fn_80085464 BrainPowerUpEffectFreeze_Update  # vtable lbl_8035B548 slot 0xC: the "BTPU_Freeze" effect adds its amount to the head's value while flagged
+fn_800856F8 BrainPowerUpEffectState2_Update  # vtable lbl_8035B4E8 slot 0xC: counts down and puts the held chunk into state 2
+fn_800857A8 BrainPowerUpEffectSplit_Update  # vtable lbl_8035B4B8 slot 0xC: when the held chunk is thrown, sends two extra chunks off at +-pi/8
+fn_80085B24 BrainPowerUp_Delete  # vtable lbl_8035B3A0 slot 0x8; the entity the BrainPowerUp* script functions act on
+fn_80085CF8 BrainPowerUp_GenerateDestination  # vtable lbl_8035B3A0 slot 0xC8, the slot BrainTargetGenerateDestination calls: random ring point away from the head, moves there and switches prop state
+fn_800867CC BrainHand_Delete  # vtable lbl_8035B6C0 slot 0x8; the entity the BrainHand* script functions act on
+fn_8008684C BrainHand_GetHoldPos  # called by BrainChunkUpdateLoad: transforms the hand's hold-point record by its matrix
+fn_80084C18 BrainHead_GenerateWaitTime  # vtable lbl_8035B268 slot 0xC4, the slot BrainTargetGenerateWaitTime calls: value for +0x26C from the difficulty tables
+fn_80085C98 BrainPowerUp_GenerateWaitTime  # vtable lbl_8035B3A0 slot 0xC4, the slot BrainTargetGenerateWaitTime calls: value for +0x26C from the difficulty tables

@@ -28,8 +28,8 @@ void  fn_8007B20C(u8* obj);                                           // 0x8007B
 void  fn_8007C4AC(u8* p);                                             // 0x8007C4AC
 u8*   fn_8007C4CC(u8* p, s32 del);                                    // 0x8007C4CC
 u8*   fn_8007CED8(u8* self);                                          // 0x8007CED8
-void  fn_8007D860(u8* self);                                          // 0x8007D860
-void  fn_8007DDEC(u8* self, f32 a);                                   // 0x8007DDEC
+void  BrainToss_Init(u8* self);                                          // 0x8007D860
+void  BrainToss_FindZoneObjects(u8* self, f32 a);                                   // 0x8007DDEC
 void  fn_8008F068(u8* p);                                             // 0x8008F068
 void  fn_8009210C(u8* p);                                             // 0x8009210C
 u8*   fn_8009215C(u8* p, s32 del);                                    // 0x8009215C
@@ -264,8 +264,8 @@ u8* fn_8007D4DC(u8* arg0) {
     *(f32*)(arg0 + 0x98) = 0.0f;
     *(f32*)(arg0 + 0xB0) = 0.0f;
     *(f32*)(arg0 + 0xAC) = 0.0f;
-    fn_8007DDEC(arg0, 0.0f);
-    fn_8007D860(arg0);
+    BrainToss_FindZoneObjects(arg0, 0.0f);
+    BrainToss_Init(arg0);
     fn_80075264(arg0, 0x37B);
     *(s32*)(arg0 + 0x8) = 0x298;
     *(s32*)(arg0 + 0xC) = 0x299;

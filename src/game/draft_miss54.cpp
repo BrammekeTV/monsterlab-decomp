@@ -509,7 +509,7 @@ void fn_8007C278(u8*) {
 // Broadcasts event arg1 to the sub-objects of arg0: the objects at +0x1F4, +0x29C and +0x2A0
 // and the +0x298 entries at +0x1F8. Each is first poked through vtable slot 0x14 under a lock;
 // the +0x2A0 object also has bit 1 cleared (on itself and its +0x4 record) if it was not set.
-void fn_8007E354(u8* arg0, u32 arg1) {
+void BrainToss_BroadcastEvent(u8* arg0, u32 arg1) {
     typedef u8* (*VGet)(u8*);
     u8* o = *(u8**)(arg0 + 0x1F4);
     if (o != NULL) {

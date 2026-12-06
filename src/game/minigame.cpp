@@ -213,7 +213,7 @@ typedef void (*VFn)(void* self, f32 a);
 extern "C" {
 void  CatchObject_SetLane(void* obj, void* lane);                     // 0x80030348
 
-void  fn_8008139C(u8* self, void* val);                               // 0x8008139C
+void  BrainToss_SetActivePowerUp(u8* self, void* val);                               // 0x8008139C
 
 extern f32 lbl_80346710[];          // 0x80346710
 
@@ -431,7 +431,7 @@ typedef s32 (*UIVFn)(u8*, s32);
 
 f32  fn_8033F1FC(f32 a, f32 b);                            // 0x8033F1FC
 
-void fn_80081F04(u8* obj);                                 // 0x80081F04
+void BrainChunk_SetupToss(u8* obj);                                 // 0x80081F04
 
 extern f32 lbl_803464D8[];             // 0x803464D8
 
@@ -532,7 +532,7 @@ extern "C++" u8    lbl_80346700[];             // s32 table indexed by RaySceneT
 extern "C++" u8    lbl_8035B6C0[];             // vtable
 
 extern "C" {
-u8* fn_80081A34(void);                   // 0x80081A34
+u8* BrainTossFindTurntableLocator(void);                   // 0x80081A34
 
 void* fn_801B50FC(u8* p);               // 0x801B50FC
 
@@ -672,9 +672,9 @@ void CatchObject_Tick(u8* p);
 
 s32 UIAnimPlayer_SetRate(u8* a3, f32 rate);
 
-void  fn_80081004(u8* out, u8* obj, s32 idx, f32 t);             // 0x80081004
+void  BrainToss_GetRingPoint(u8* out, u8* obj, s32 idx, f32 t);             // 0x80081004
 
-f32   fn_80081210(u8* obj, u8* p);                               // 0x80081210
+f32   BrainToss_GetAngleTo(u8* obj, u8* p);                               // 0x80081210
 
 f64   fn_8033F1F4(f64 x);                                        // 0x8033F1F4 (MSL acos)
 
@@ -686,7 +686,7 @@ extern f32  lbl_80346600[];       // 0x80346600
 
 extern f32  lbl_80346610[];       // 0x80346610
 
-void  fn_800822A8(u8* arg0, u8* arg1);                       // 0x800822A8
+void  BrainChunk_CopyTossFrom(u8* arg0, u8* arg1);                       // 0x800822A8
 }
 
 typedef u8* (*GetFn)(void* self);            // virtual slot returning an object pointer
@@ -714,11 +714,11 @@ void CatchObject_Launch(void* obj, const f32 target[3], f32 speed);  // 0x800304
 
 void CatchMinigame_UpdateObjects(void* g, f32 dt);  // 0x8002FFBC
 
-void fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t);  // 0x8007EF04
+void BrainToss_ThrowChunk(u8* mgr, u8* chunk, s32 idx, f32 t);  // 0x8007EF04
 
 void fn_80085C34(u8* arg0, s32 arg1);  // 0x80085C34
 
-void fn_8008684C(f32* arg0, u8* arg1);  // 0x8008684C
+void BrainHand_GetHoldPos(f32* arg0, u8* arg1);  // 0x8008684C
 }
 
 // sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
@@ -2822,10 +2822,10 @@ extern "C" void fn_80074D74(void) {
 
 extern "C" {
 // 0x8007EEB8
-// Throws a brain chunk: forwards to fn_8007EF04 with the brain lab object and the index stored in it.
+// Throws a brain chunk: forwards to BrainToss_ThrowChunk with the brain lab object and the index stored in it.
 void BrainTossThrowBrainChunk(u32 /*0x56*/ a0, f32 a1) {
     u8* lab = fn_8006FBDC();
-    fn_8007EF04(lab, (u8*)(uintptr_t)a0, *(s32*)(*(u8**)(lab + 0x1F4) + 0x268), a1);
+    BrainToss_ThrowChunk(lab, (u8*)(uintptr_t)a0, *(s32*)(*(u8**)(lab + 0x1F4) + 0x268), a1);
 }
 
 // 0x8007EF04
@@ -2833,8 +2833,8 @@ void BrainTossThrowBrainChunk(u32 /*0x56*/ a0, f32 a1) {
 // comes from the lab's facing plus `t`; the landing spot is where that ray leaves the circle
 // around the lab centre (radius from the tables times the lab scale), then it is pulled onto the
 // "Bucket" shape, or the other catch shapes, when the throw would land within their reach.
-// Finishes by calling fn_80081F04 (toss setup) and clearing the lab's pending chunk index.
-void fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t) {
+// Finishes by calling BrainChunk_SetupToss (toss setup) and clearing the lab's pending chunk index.
+void BrainToss_ThrowChunk(u8* mgr, u8* chunk, s32 idx, f32 t) {
     f32 flightTime = lbl_803464D8[idx - 1];
     *(f32*)(chunk + 0x274) = 0.0f;
     *(f32*)(chunk + 0x278) = flightTime;
@@ -2932,7 +2932,7 @@ void fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t) {
     *(f32*)(chunk + 0x28C) = hx;
     *(f32*)(chunk + 0x290) = hy;
     *(f32*)(chunk + 0x294) = hz;
-    fn_80081F04(chunk);
+    BrainChunk_SetupToss(chunk);
     *(s32*)(*(u8**)(mgr + 0x1F4) + 0x268) = -1;
 }
 
@@ -2940,7 +2940,7 @@ void fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t) {
 // Picks a free prop slot (byte +0x268 == 0, the last one wins) among the +0x298 entries at
 // +0x1F8, else the entry with a matching key (0xB487463E) and the smallest +0x270 timer, and
 // starts it in state arg1 (state table lbl_80347D88). Returns the slot or NULL.
-u8* fn_8007F900(u8* arg0, s32 arg1) {
+u8* BrainToss_ActivateFreeChunk(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0x298);
     u8* best = NULL;
     for (s32 i = 0; i < count; i++) {
@@ -3003,7 +3003,7 @@ void fn_8007FDCC(u8* arg0, u8* arg1) {
 u32 /*0x06*/ BrainTossReloadBrainChunk(void) {
     u8* mgr = fn_8006FBDC();
     f32 roll = kU32ToUnit * (f32)RandomU32();
-    u8* obj = fn_8007F900(mgr, roll < *(f32*)(mgr + 0xBC));
+    u8* obj = BrainToss_ActivateFreeChunk(mgr, roll < *(f32*)(mgr + 0xBC));
     if (obj == NULL) return 0;
     if (*(u8*)(obj + 0x268) != 1) {
         *(u8*)(obj + 0x268) = 1;
@@ -3043,7 +3043,7 @@ u32 /*0x06*/ BrainTossReloadBrainChunk(void) {
 // 0x80080C5C
 // Returns the active chunk (type 1, flag +0x268 set, model hash 0xB4C6463E) closest to the
 // position stored in the object at +0x29C, or NULL. Chunks are listed at +0x1F8, count at +0x298.
-u8* fn_80080C5C(u8* self) {
+u8* BrainToss_FindNearestMeatChunk(u8* self) {
     u8* best = NULL;
     s32 count = *(s32*)(self + 0x298);
     u8* ref = *(u8**)(*(u8**)(self + 0x29C) + 0x4);
@@ -3077,7 +3077,7 @@ u8* fn_80080C5C(u8* self) {
 // 0x80080DC0
 // Adds a score-like delta to the meter at +0x328 (clamped 0..100): bumps the per-slot counter,
 // rolls four table lookups, picks one by the chunk's slot (+0x2B8) and multiplies by +0x26C.
-void fn_80080DC0(u8* self, u8* chunk) {
+void BrainToss_AddScore(u8* self, u8* chunk) {
     u8* counters = *(s32*)(chunk + 0x264) == 1 ? self + 0x340 : self + 0x330;
     s32 slot = *(s32*)(chunk + 0x2B8);
     s32* counter = (s32*)(counters + slot * 4);
@@ -3133,7 +3133,7 @@ void fn_80080DC0(u8* self, u8* chunk) {
 }
 
 // 0x80080FC0
-extern "C" f32 fn_80080FC0(u8* a3) {
+extern "C" f32 BrainToss_GetMeter(u8* a3) {
     return *(f32*)(a3 + 0x328);
 }
 
@@ -3147,7 +3147,7 @@ extern "C" {
 // Counts down the timer at +0x388; when it expires re-rolls which of the 6 slots (mask byte at
 // +0x384) are lit, resets the timer, then spawns an effect and sound for lit slots and frees the
 // effect handle (+0x36C) of unlit ones.
-void fn_80081404(u8* obj, f32 dt) {
+void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
     f32 timer = *(f32*)(obj + 0x388) - dt;
     *(f32*)(obj + 0x388) = timer;
     if (timer >= 0.0f) return;
@@ -3233,7 +3233,7 @@ u8* fn_80081AF4(u8* obj, s32 a, void* params, s32 b) {
 
 // 0x80081BD0
 // Brain chunk deleting destructor: reset vtable and pose, run the base dtor, free if del > 0.
-u8* fn_80081BD0(u8* obj, s32 del) {
+u8* BrainChunk_Delete(u8* obj, s32 del) {
     if (obj != NULL) {
         *(u8**)(obj + 0x0) = lbl_8035B068;
         *(s32*)(obj + 0x2C0) = 0;
@@ -3249,7 +3249,7 @@ u8* fn_80081BD0(u8* obj, s32 del) {
 // 0x80081CB0
 // Parks the chunk: stores a at +0x2C0, resets the pose, sets flag 0x400000 at +0x15C, calls
 // virtual slot 0x18 (arg 1) under a lock, and if the chunk was active clears its active state.
-void fn_80081CB0(u8* obj, s32 a) {
+void BrainChunk_Park(u8* obj, s32 a) {
     *(s32*)(obj + 0x2C0) = a;
     BrainChunkResetPose(obj);
     u32 flags = *(u32*)(obj + 0x15C);
@@ -3281,7 +3281,7 @@ extern "C" {
 // 0x80082120
 // Sets up a toss to the end point p: stores it at +0x28C, derives the launch velocity (+0x298..)
 // from start (+0x280) over duration +0x278 under gravity, and solves for the flight time at +0x27C.
-void fn_80082120(u8* obj, f32* p) {
+void BrainChunk_SetupTossTo(u8* obj, f32* p) {
     f32 half = 0.5f;
     f32 zero = lbl_805FD800;
     f32 speed = *(f32*)(obj + 0x2B0);
@@ -3367,7 +3367,7 @@ extern "C" {
 // 0x80082954
 // Evaluates a cubic-style point at parameter t from the object's coefficient block (+0x280..+0x2B0)
 // and the three-float table lbl_803C6990, writing the xyz result to out.
-void fn_80082954(f32* out, u8* obj, f32 t) {
+void BrainChunk_EvalArc(f32* out, u8* obj, f32 t) {
     f32 s = lbl_805FD808 * *(f32*)(obj + 0x2B0) * t * t;
     out[0] = lbl_803C6990[0] * s + *(f32*)(obj + 0x298) * t + *(f32*)(obj + 0x280);
     out[1] = lbl_803C6990[1] * s + *(f32*)(obj + 0x29C) * t + *(f32*)(obj + 0x284);
@@ -3561,7 +3561,7 @@ extern "C" {
 // Collision of the chunk against other's bucket entry: inside the inner radius (+0x3C) it latches
 // the contact (+0x2B4/+0x2B8 = 1); inside inner+outer radius it latches mode 3, records which side
 // the hit came from (+0x2BC) and reflects the velocity (+0x298..) about the contact normal.
-s32 fn_80082F9C(u8* self, u8* other) {
+s32 BrainChunk_CollideWithHead(u8* self, u8* other) {
     u8* r5 = *(u8**)(other + 0x8C);
     u8* first = NULL;
     if (*(s32*)(r5 + 0x10) != 0) first = *(u8**)(*(u8**)(r5 + 0xC));
@@ -3616,7 +3616,7 @@ s32 fn_80082F9C(u8* self, u8* other) {
 // 0x80083314
 // Contact test against other (if its +0x270 flag is set): if the distance between the two bucket
 // entries is below the sum of their radii (+0x3C), latches the contact on both objects.
-s32 fn_80083314(u8* self, u8* other) {
+s32 BrainChunk_CollideWithChunk(u8* self, u8* other) {
     if (*(u8*)(other + 0x270) == 0) return 0;
     u8* a = (u8*)fn_801B18E4(*(u8**)(self + 0x8C));
     u8* b = (u8*)fn_801B18E4(*(u8**)(other + 0x8C));
@@ -3648,7 +3648,7 @@ void BrainChunkUpdateLoad(u32 /*0x56*/ a0) {
     f32 time = AnimGetTime(anim);
     fn_8018BE30(anim, 0.0f);
     f32 pos[3];
-    fn_8008684C(pos, *(u8**)(*(u8**)(chunk + 0x2C0) + 0x1F4));
+    BrainHand_GetHoldPos(pos, *(u8**)(*(u8**)(chunk + 0x2C0) + 0x1F4));
     if (*(f32*)(chunk + 0x274) < time) {
         pos[2] += 5.0f * (1.0f - fn_8018BE30(anim, 0.0f));
     } else {
@@ -3705,11 +3705,11 @@ void BrainTargetGenerateDestination(u32 /*0x57*/ a0) {
 }
 
 // 0x80083930
-// Classifies the distance (in the XZ plane) from the reference object (fn_80081A34) to the
+// Classifies the distance (in the XZ plane) from the reference object (BrainTossFindTurntableLocator) to the
 // point arg1, scaled by the range at +0xB4 of the +0x264 object: 0 if within 0.05 of
 // lbl_803464E4[0], 2 if within 0.05 of lbl_803464E4[2], else 1.
-s32 fn_80083930(u8* arg0, f32* arg1) {
-    u8* ref = fn_80081A34();
+s32 BrainTarget_ClassifyRing(u8* arg0, f32* arg1) {
+    u8* ref = BrainTossFindTurntableLocator();
     f32 dx = arg1[0] - *(f32*)(ref + 0x8);
     f32 dz = arg1[1] - *(f32*)(ref + 0xC);
     f32 sq = 0.0f * 0.0f + (dx * dx + dz * dz);
@@ -3759,18 +3759,18 @@ void fn_80083BD4(u8* arg0) {
 // (law of cosines, range from the +0x264 object) for the nearest and farthest edge of the slot,
 // picks a random angle between them with a random sign, clamps it to the angle limits and stores
 // the resulting aim vector at +0x274 and whether it hit the current slot at +0x28C.
-void fn_80083D68(u8* arg0) {
+void BrainHead_GenerateDestination(u8* arg0) {
     f32 aim[3];
     f32 r0 = lbl_80346600[RaySceneTest(arg0)];
     f32 r1 = lbl_80346610[RaySceneTest(NULL)];
-    s32 cur = fn_80083930(arg0, *(f32**)(arg0 + 0x4));
+    s32 cur = BrainTarget_ClassifyRing(arg0, *(f32**)(arg0 + 0x4));
     u8* pad = *(u8**)(arg0 + 0x264);
     f32 range = *(f32*)(pad + 0xB4);
     f32 r1sq = r1 * r1;
     f32 r0sq = r0 * r0;
     f32 d = lbl_803464E4[cur] * range;
     f32 dsq = d * d;
-    f32 base = fn_80081210(pad, *(u8**)(arg0 + 0x4));
+    f32 base = BrainToss_GetAngleTo(pad, *(u8**)(arg0 + 0x4));
     u32 rv = RandomU32();
     f32 roll = kU32ToUnit * (f32)rv;
     roll = roll - lbl_80346500[RaySceneTest(NULL)];
@@ -3816,7 +3816,7 @@ void fn_80083D68(u8* arg0) {
     }
     f32 scaled = clampedRes * 0.9f;
     if (slot == 0) scaled *= 0.8f;
-    fn_80081004((u8*)aim, obj, slot, scaled);
+    BrainToss_GetRingPoint((u8*)aim, obj, slot, scaled);
     *(f32*)(arg0 + 0x274) = aim[0];
     *(f32*)(arg0 + 0x278) = aim[1];
     *(f32*)(arg0 + 0x27C) = aim[2];
@@ -3826,7 +3826,7 @@ void fn_80083D68(u8* arg0) {
 // 0x80084C18
 // Blend value at +0x26C: a table lookup when the byte at +0x285 is set, otherwise the smaller of
 // the table value and (lbl_80346640 - lbl_80346650 * int field) chosen by RaySceneTest indices.
-void fn_80084C18(u8* arg0) {
+void BrainHead_GenerateWaitTime(u8* arg0) {
     f32 v;
     if (arg0[0x285] != 0) {
         v = ((f32*)lbl_803466B0)[RaySceneTest(arg0)];
@@ -3877,7 +3877,7 @@ void fn_80084E74(void) {
 // 0x80084F14
 // Decreases the timer at +0xC by farg0; if the linked prop's state is not already 3, sets it to 3,
 // applies the prop state from the table, flags bit 0x400000 and copies the value at +0x10.
-void fn_80084F14(u8* arg0, f32 farg0) {
+void BrainPowerUpEffectState3_Update(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0xC) = *(f32*)(arg0 + 0xC) - farg0;
     u8* obj = *(u8**)(arg0 + 0x4);
     u8* temp_r31 = *(u8**)(*(u8**)(obj + 0x1F4) + 0x264);
@@ -3920,7 +3920,7 @@ void fn_80085078(u8* arg0) {
 // activates the spawned object (flag +0x268, +8 bits 2) with the target and sends event
 // 0x49C2D2C1; re-arms the timer (+0x1C) while count < limit (+0x10), else sets +0xC to -1.
 // The countdown at +0xC always advances by dt.
-void fn_8008517C(u8* p, f32 dt) {
+void BrainPowerUpEffectSpawner_Update(u8* p, f32 dt) {
     if (*(u8**)(p + 0x18) == NULL) {
         *(u8**)(p + 0x18) = *(u8**)(*(u8**)(*(u8**)(p + 0x4) + 0x1F4) + 0x264);
     }
@@ -3932,7 +3932,7 @@ void fn_8008517C(u8* p, f32 dt) {
         *(f32*)(p + 0x20) = t;
         if (t <= 0.0f) {
             *(s32*)(p + 0x14) = *(s32*)(p + 0x14) + 1;
-            u8* o = fn_8007F900(owner, *(s32*)(target + 0x264));
+            u8* o = BrainToss_ActivateFreeChunk(owner, *(s32*)(target + 0x264));
             if (*(u8*)(o + 0x268) != 1) {
                 *(u8*)(o + 0x268) = 1;
                 if ((*(GetFn*)(*(u8**)o + 0xC))(o) != NULL) {
@@ -3943,7 +3943,7 @@ void fn_8008517C(u8* p, f32 dt) {
                 *(u32*)(q + 0x20) |= 2;
                 *(s32*)(o + 0x2B4) = 0;
             }
-            fn_800822A8(o, *(u8**)(p + 0x18));
+            BrainChunk_CopyTossFrom(o, *(u8**)(p + 0x18));
             EventSend(gEventMgr, o, NULL, 0x49C2D2C1u, 0, 0, 1, 0);
             if (*(s32*)(p + 0x14) < *(s32*)(p + 0x10)) {
                 *(f32*)(p + 0x20) = *(f32*)(p + 0x1C);
@@ -4018,7 +4018,7 @@ void fn_800854D4(u8* arg0, f32 farg0) {
 // Hand-off: remembers the current slot (+0x14) and, when the held prop (+0x10) has been dropped
 // (no object at +0x264 of the experiment), activates two fresh props at its position and sends
 // them off in opposite directions (+/- pi/8), then resets the timer at +0xC.
-void fn_800857A8(u8* arg0) {
+void BrainPowerUpEffectSplit_Update(u8* arg0) {
     f32 pos[3];
     u8* exp = *(u8**)(*(u8**)(arg0 + 0x4) + 0x1F4);
     s32 state = *(s32*)(exp + 0x268);
@@ -4029,15 +4029,15 @@ void fn_800857A8(u8* arg0) {
         pos[0] = *(f32*)(prev + 0x280);
         pos[1] = *(f32*)(prev + 0x284);
         pos[2] = *(f32*)(prev + 0x288);
-        u8* o = fn_8007F900(*(u8**)(arg0 + 0x4), *(s32*)(prev + 0x264));
+        u8* o = BrainToss_ActivateFreeChunk(*(u8**)(arg0 + 0x4), *(s32*)(prev + 0x264));
         PlaceProp(o, pos[0], pos[1], pos[2]);
         ActivateProp(o);
-        fn_8007EF04(*(u8**)(arg0 + 0x4), o, *(s32*)(arg0 + 0x14), 0.3926991f);
+        BrainToss_ThrowChunk(*(u8**)(arg0 + 0x4), o, *(s32*)(arg0 + 0x14), 0.3926991f);
         EventSend(gEventMgr, o, NULL, 0x49C2D2C1u, 0, 0, 1, 0);
-        o = fn_8007F900(*(u8**)(arg0 + 0x4), *(s32*)(*(u8**)(arg0 + 0x10) + 0x264));
+        o = BrainToss_ActivateFreeChunk(*(u8**)(arg0 + 0x4), *(s32*)(*(u8**)(arg0 + 0x10) + 0x264));
         PlaceProp(o, pos[0], pos[1], pos[2]);
         ActivateProp(o);
-        fn_8007EF04(*(u8**)(arg0 + 0x4), o, *(s32*)(arg0 + 0x14), -0.3926991f);
+        BrainToss_ThrowChunk(*(u8**)(arg0 + 0x4), o, *(s32*)(arg0 + 0x14), -0.3926991f);
         EventSend(gEventMgr, o, NULL, 0x49C2D2C1u, 0, 0, 1, 0);
         *(f32*)(arg0 + 0xC) = -1.0f;
     }
@@ -4060,7 +4060,7 @@ void fn_80085C34(u8* arg0, s32 arg1) {
 // 0x80085C98
 // Chooses the object's range value at +0x26C: a table value picked by three RaySceneTest passes
 // when the flag at +0x270 is set, otherwise the default constant.
-void fn_80085C98(u8* arg0) {
+void BrainPowerUp_GenerateWaitTime(u8* arg0) {
     s32 idx = RaySceneTest(arg0);
     // Each pass feeds the previous result back in as the pointer argument.
     idx = RaySceneTest((void*)(uintptr_t)idx);
@@ -4076,7 +4076,7 @@ void fn_80085C98(u8* arg0) {
 // 0x800861A0
 // Script callback BrainPowerUpEnact: builds the effect node for the power-up type at +0x284 (type 10
 // picks 1 or 2 at random; 0..9 each have their own node class and parameters from the difficulty
-// tables), hands it to the owner (+0x264) through fn_8008139C, and advances the type to the next of 3.
+// tables), hands it to the owner (+0x264) through BrainToss_SetActivePowerUp, and advances the type to the next of 3.
 void BrainPowerUpEnact(u32 /*0x59*/ a0) {
     u8* self = (u8*)(uintptr_t)a0;
     s32 type = *(s32*)(self + 0x284);
@@ -4213,7 +4213,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             break;
         }
     }
-    fn_8008139C(*(u8**)(self + 0x264), node);
+    BrainToss_SetActivePowerUp(*(u8**)(self + 0x264), node);
     *(s32*)(self + 0x284) = (*(s32*)(self + 0x284) + 1) % 3;
 }
 
@@ -4253,7 +4253,7 @@ void* fn_80086780(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800867CC
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800867CC(u8* p, s32 del) {
+u8* BrainHand_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -4279,7 +4279,7 @@ extern "C" {
 // Looks up the record with key 0x1DC9D499 in the table of arg1's vtable slot 0x10 result,
 // takes its vector (+0x24..+0x2C) and transforms it by arg1's 3x4 matrix (fn_801B50FC),
 // storing the result in arg0.
-void fn_8008684C(f32* arg0, u8* arg1) {
+void BrainHand_GetHoldPos(f32* arg0, u8* arg1) {
     typedef u8** (*VGet)(u8*);
     u8* tbl = *(*(VGet*)(*(u8**)arg1 + 0x10))(arg1);
     s32 count = *(s32*)(tbl + 0x8);

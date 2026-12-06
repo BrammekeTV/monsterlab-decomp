@@ -31,7 +31,7 @@ extern "C" void InputStage_Restart(u8* stage) {
 // (this, dt); this one reads no dt). While the owner's target (+0x4 -> +0x29C) has its flag at
 // +0x270 set, adds this power-up's amount (+0x10) to the target's value at +0x26C and resets the
 // field at +0xC.
-extern "C" void fn_80085464(u8* self) {
+extern "C" void BrainPowerUpEffectFreeze_Update(u8* self) {
     u8* target = *(u8**)(*(u8**)(self + 0x4) + 0x29C);
     if (*(u8*)(target + 0x270) == 0) return;
     f32 reset = lbl_805FD8D0;

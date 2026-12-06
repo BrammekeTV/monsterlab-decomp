@@ -72,13 +72,13 @@ u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset);                        // 
 void fn_800782AC(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
 s32 fn_8007C5FC(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC
 void fn_8007D2BC(u8* a3, f32 f1);                                     // 0x8007D2BC
-f32 fn_8007DD7C(Vec3* v);                                             // 0x8007DD7C
-u8* fn_80081A34(void);                                                // 0x80081A34
+f32 Vec3LengthSafe(Vec3* v);                                             // 0x8007DD7C
+u8* BrainTossFindTurntableLocator(void);                                                // 0x80081A34
 void fn_80082114(u8* a3);                                              // 0x80082114
-void fn_80082120(u8* obj, f32* v);                                    // 0x80082120
+void BrainChunk_SetupTossTo(u8* obj, f32* v);                                    // 0x80082120
 void fn_80081E24(u8* obj, f32* v);                                    // 0x80081E24
 s32 fn_8008294C(u8* a3);                                              // 0x8008294C
-void fn_80082954(Vec3* out, u8* obj, f32 t);                          // 0x80082954
+void BrainChunk_EvalArc(Vec3* out, u8* obj, f32 t);                          // 0x80082954
 f32 fn_80082A04(u8* a3);                                              // 0x80082A04
 u32 fn_80082A0C(u8* a3, s32 a4);                                      // 0x80082A0C
 void fn_80082A20(u8* a3, f32 f1);                                     // 0x80082A20
@@ -86,11 +86,11 @@ void fn_80082A2C(u8* a3, f32 f1);                                     // 0x80082
 void fn_80082A38(u8* a3, f32 f1);                                     // 0x80082A38
 void fn_80082A44(u8* a3, f32 f1);                                     // 0x80082A44
 void fn_80082A50(u8* a3, u8* a4);                                      // 0x80082A50
-void fn_80082A74(f32* v, f32* s);                                     // 0x80082A74
-void fn_80082AC4(f32* a, f32* b);                                     // 0x80082AC4
+void Vec4Scale(f32* v, f32* s);                                     // 0x80082A74
+void Vec4Add(f32* a, f32* b);                                     // 0x80082AC4
 void fn_80082B20(u8* self, f32* src);                                 // 0x80082B20
 s32 fn_80082B88(u8* a3);                                              // 0x80082B88
-void fn_80082B90(u8* obj, s32 idx);                                   // 0x80082B90
+void BrainChunk_SetState(u8* obj, s32 idx);                                   // 0x80082B90
 void View_80082BE0(u8* a3, u8* a4);                                      // 0x80082BE0
 void fn_80082C04(u8* obj, f32* v);                                    // 0x80082C04
 void fn_80082D88(u8* obj, f32* v);                                    // 0x80082D88
@@ -99,9 +99,9 @@ void View_80082F20(u8* a3, u8* a4);                                      // 0x80
 u8* fn_80082F3C(u8* a3);                                              // 0x80082F3C
 void fn_80082F44(u8* a3, u8* a4);                                      // 0x80082F44
 void View_80082F68(f32* out, f32* in);                                  // 0x80082F68
-s32 fn_80082F9C(u8* obj, u8* arg);                                    // 0x80082F9C
-s32 fn_80083314(u8* obj, s32 arg);                                    // 0x80083314
-void fn_80084D3C(f32* out, u8* ctx);                                  // 0x80084D3C
+s32 BrainChunk_CollideWithHead(u8* obj, u8* arg);                                    // 0x80082F9C
+s32 BrainChunk_CollideWithChunk(u8* obj, s32 arg);                                    // 0x80083314
+void BrainTargetGetMouthPos(f32* out, u8* ctx);                                  // 0x80084D3C
 void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x801088C0
 u8* LabBooks_801094F4(char* name, s32 flags);                               // 0x801094F4
 void fn_80142ED0(u8* base, s32 size);                                 // 0x80142ED0

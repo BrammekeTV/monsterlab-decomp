@@ -85,7 +85,7 @@ u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset) {
 
 // 0x8007DD7C
 // Length of a 3-component vector; returns the constant lbl_805FD770 for non-positive squared length.
-f32 fn_8007DD7C(f32* v) {
+f32 Vec3LengthSafe(f32* v) {
     f32 sum = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
     if (sum <= lbl_805FD770) return lbl_805FD770;
     return sqrtf(sum);
