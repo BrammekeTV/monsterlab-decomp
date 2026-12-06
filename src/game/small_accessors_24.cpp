@@ -109,19 +109,6 @@ extern "C" void fn_80208A28(u8* a3) {
     *(s32*)(a3 + 0x4) = 0;
 }
 
-// 0x8022299C
-// Stores a4 at +0x6A8 and a5 at +0x6AC.
-extern "C" void SaveRestoreActiveQuest(u8* a3, s32 a4, s32 a5) {
-    *(s32*)(a3 + 0x6A8) = a4;
-    *(s32*)(a3 + 0x6AC) = a5;
-}
-
-// 0x80226C3C
-// Adds a4 to the word at +0x8EC.
-extern "C" void fn_80226C3C(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x8EC) = *(s32*)(a3 + 0x8EC) + a4;
-}
-
 // 0x8022DE78
 // Clears the word at +0x9D0.
 extern "C" void fn_8022DE78(u8* a3) {
@@ -148,10 +135,4 @@ extern "C" void fn_802188B8(u8* a3, s32 a4) {
 extern "C" u32 fn_8021EF70(u8* a3) {
     u32 offset = *(u8*)(a3 + 0x11);
     return *(u8*)(a3 + offset + 0x11);
-}
-
-// 0x8022E3DC
-// Returns its argument unchanged (the original leaves it in r3).
-extern "C" u8* fn_8022E3DC(u8* a3) {
-    return a3;
 }

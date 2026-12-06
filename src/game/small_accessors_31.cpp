@@ -15,11 +15,6 @@ extern "C" void fn_800C4118(u8*);
 extern "C" void fn_800C45C4(u8*);
 extern "C" void fn_801B4520(u8*);
 
-// 0x8005CBA0
-extern "C" void fn_8005CBA0(u8* a3) {
-    fn_801B4520(a3);
-}
-
 // 0x80063058
 extern "C" void fn_80063058(u8* a3) {
     fn_801B4520(a3);

@@ -229,11 +229,6 @@ extern "C" u8* fn_800D8F70(u8* a3, u8* a4) {
     return src;
 }
 
-// 0x80056208
-extern "C" s32 fn_80056208(void) {
-    return 0;
-}
-
 // 0x8007A318
 extern "C" s32 fn_8007A318(void) {
     return 0;

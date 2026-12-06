@@ -265,50 +265,6 @@ void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2) {
     if (*(s32*)(arg0 + 0x4) == -1) fn_801BB478(arg0, 0);
 }
 
-// 0x8005FD4C
-// Inserts the 0x20-byte record arg1 into the 8-entry list at arg0+0xA04, kept sorted by the
-// float at +0x1C (descending). A record with an existing key (where it would not rank higher)
-// is dropped. Inserting a record with key 0x14DB00B3 at the head sets the byte at +0xBDC.
-void AiCharacterInsertGoal(u8* arg0, u8* arg1) {
-    for (u32 i = 0; i < 8; i++) {
-        u8* slot = arg0 + i * 0x20;
-        if (*(f32*)(slot + 0xA20) < *(f32*)(arg1 + 0x1C)) {
-            for (s32 j = 7; j > (s32)i; j--) {
-                u8* d = arg0 + 0xA04 + j * 0x20;
-                u8* sr = d - 0x20;
-                *(u32*)(d + 0x0) = *(u32*)(sr + 0x0);
-                *(u32*)(d + 0x4) = *(u32*)(sr + 0x4);
-                *(u8*)(d + 0x8) = *(u8*)(sr + 0x8);
-                *(u8*)(d + 0x9) = *(u8*)(sr + 0x9);
-                *(u16*)(d + 0xA) = *(u16*)(sr + 0xA);
-                *(u8*)(d + 0xC) = *(u8*)(sr + 0xC);
-                *(u8*)(d + 0xD) = *(u8*)(sr + 0xD);
-                *(u16*)(d + 0xE) = *(u16*)(sr + 0xE);
-                *(u32*)(d + 0x10) = *(u32*)(sr + 0x10);
-                *(u32*)(d + 0x14) = *(u32*)(sr + 0x14);
-                *(u32*)(d + 0x18) = *(u32*)(sr + 0x18);
-                *(f32*)(d + 0x1C) = *(f32*)(sr + 0x1C);
-            }
-            u8* d = arg0 + 0xA04 + i * 0x20;
-            *(u32*)(d + 0x0) = *(u32*)(arg1 + 0x0);
-            *(u32*)(d + 0x4) = *(u32*)(arg1 + 0x4);
-            *(u8*)(d + 0x8) = *(u8*)(arg1 + 0x8);
-            *(u8*)(d + 0x9) = *(u8*)(arg1 + 0x9);
-            *(u16*)(d + 0xA) = *(u16*)(arg1 + 0xA);
-            *(u8*)(d + 0xC) = *(u8*)(arg1 + 0xC);
-            *(u8*)(d + 0xD) = *(u8*)(arg1 + 0xD);
-            *(u16*)(d + 0xE) = *(u16*)(arg1 + 0xE);
-            *(u32*)(d + 0x10) = *(u32*)(arg1 + 0x10);
-            *(u32*)(d + 0x14) = *(u32*)(arg1 + 0x14);
-            *(u32*)(d + 0x18) = *(u32*)(arg1 + 0x18);
-            *(f32*)(d + 0x1C) = *(f32*)(arg1 + 0x1C);
-            if (i == 0 && *(s32*)(arg0 + 0xA04) == 0x14DB00B3) *(u8*)(arg0 + 0xBDC) = 1;
-            return;
-        }
-        if (*(u32*)arg1 == *(u32*)(slot + 0xA04)) return;
-    }
-}
-
 // 0x80076BA4
 // Advances a timed position blend (+0x268 elapsed / +0x264 duration, curve at +0x270) and writes
 // the result into the position of the linked object (+0x4). At the end of the blend it clears

@@ -3,16 +3,6 @@
 // build's pointers are 32-bit). Lookups return 0 (or NULL) when the index is out of range, as the PowerPC code does.
 #include "types.h"
 
-// 0x800570F8
-// Returns the sum of the squares of the four floats at +0x0, +0x4, +0x8 and +0xC, added in that order.
-extern "C" f32 QuatLengthSq(u8* a3) {
-    f32 x = *(f32*)(a3 + 0x0);
-    f32 y = *(f32*)(a3 + 0x4);
-    f32 z = *(f32*)(a3 + 0x8);
-    f32 w = *(f32*)(a3 + 0xC);
-    return ((x * x + y * y) + z * z) + w * w;
-}
-
 // 0x8007739C
 // Appends a pair to two parallel arrays: a5 goes to slot [count] of the array at +0x1240, a4 to slot [count]
 // of the array at +0x1290; the count at +0x12E0 then goes up by one. The original reads the count again before

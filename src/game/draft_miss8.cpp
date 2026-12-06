@@ -44,11 +44,7 @@ void   fn_800645C8(u8* self, void* pos);                                  // 0x8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
 void*  fn_80070F4C(void);                                                 // 0x80070F4C
 void   fn_800C148C(u8* p);                                                // 0x800C148C
-u8*    fn_800D3AC4(u8* db, f32* pos);                                     // 0x800D3AC4
-u32    fn_800D5660(u8* a3);                                               // 0x800D5660
-s32    fn_800D5680(u8* a3);                                               // 0x800D5680
-s32    fn_800D56A0(u8* a3);                                               // 0x800D56A0
-s32    fn_800D56C0(u8* a3);                                               // 0x800D56C0
+
 void   fn_800DE5B4(u8* p);                                                // 0x800DE5B4
 void   fn_801C83AC(u8* mgr, u8* item);                                    // 0x801C83AC
 void*  fn_801D40E0(s32 n);                                                // 0x801D40E0
@@ -61,7 +57,7 @@ void   operator_delete(void* p);                                          // 0x8
 extern "C++" void* gEventMgr;                // 0x805FB6C8
 extern "C++" s32   gZoneResourceSize;        // 0x805FB94C
 extern void* gLab;                           // 0x805FBBC8
-extern void* gObjDb;                         // 0x805FB180
+
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: pointer to the world block)
 extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
@@ -92,25 +88,6 @@ extern u8 lbl_803C6F10[];                    // 0x803C6F10
 extern u8 lbl_803C6F40[];                    // 0x803C6F40
 
 static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
-
-// 0x80053418
-// Binds the nearest free slot of the object database to the object (once) and caches its fields.
-void CharacterBindNearestNode(u8* arg0) {
-    if (gObjDb != NULL && *(s32*)(arg0 + 0xA00) == 0 && *(u8*)(arg0 + 0x6B8) != 0) {
-        u8* slot = fn_800D3AC4((u8*)gObjDb, *(f32**)(arg0 + 0x4));
-        *(u8**)(arg0 + 0xA00) = slot;
-        if (slot != NULL) {
-            *(s32*)(arg0 + 0x87C) = fn_800D56C0(slot);
-            *(u32*)(arg0 + 0x884) = fn_800D5660(*(u8**)(arg0 + 0xA00));
-            *(s32*)(arg0 + 0x890) = fn_800D5680(*(u8**)(arg0 + 0xA00));
-            *(s32*)(arg0 + 0x880) = fn_800D56A0(*(u8**)(arg0 + 0xA00));
-            *(s32*)(arg0 + 0x88C) = 0;
-            *(s32*)(arg0 + 0x888) = 0;
-            *(u8*)(arg0 + 0x894) = 1;
-            *(u8*)(arg0 + 0x895) = 0;
-        }
-    }
-}
 
 // 0x80065200
 // Prop hit: runs the hit test under the lock, plays the hit sound, calls the prop's vtable +0x14

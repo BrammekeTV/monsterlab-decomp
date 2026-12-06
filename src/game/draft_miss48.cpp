@@ -171,12 +171,7 @@ extern u32 lbl_805FB1EC;
 extern u8 lbl_805FB1F0;
 extern const char lbl_8036045C[];
 s32 fn_801F1EB0(u8* arg0, f32 dt);                                 // 0x801F1EB0
-s32   fn_800FB444(void);                                    // 0x800FB444
-s32   fn_800FB45C(void);                                    // 0x800FB45C
-void fn_80206F14(u8* p, const char* title, const char* subtitle);   // 0x80206F14
-u32   fn_80143974(s32 seed, void* data, u32 len);           // 0x80143974 (checksum)
-void* MemAllocSmall(u32 size);                              // 0x801D41CC
-void  MemFreeSmall(void* p);                                // 0x801D4340
+
 char* fn_80338BC0(char* s, const char* sub);                // 0x80338BC0 (MSL strstr)
 void  RendBeginFrame(void);                                 // 0x8014F0A0
 void  RendEndFrame(void);                                   // 0x801508AC
@@ -188,11 +183,10 @@ void  fn_80188ED4(s32 a);                                   // 0x80188ED4
 void  fn_80188E5C(u8* p);                                   // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);        // 0x80188EDC (text size)
 void  fn_80188F00(const char* fmt, ...);                    // 0x80188F00
-extern u8 lbl_80556E80[];
+
 extern u8 lbl_80348F38[];                  // dispatch table
 extern u8 lbl_80412BE0[];                  // screen size record
-extern const char lbl_805F8200[];
-extern const char lbl_805F8FD4[];
+
 extern const char lbl_805F96C0[];          // default system message
 extern const char lbl_805F96C8[];          // line separator
 extern const char lbl_805F96CC[];          // line format
@@ -210,8 +204,7 @@ extern "C" void fn_80142970(void);                                    // 0x80142
 u8*   fn_801B55A8(u8* ent);                                  // 0x801B55A8 (locator count, returned as an integer value)
 f32   ComputeLobSpeed(const Vec3* from, const Vec3* to, f32 angle, f32 gravity);   // 0x80019FB0
 }
-struct StringTable;
-extern "C++" StringTable* gStringTable;      // 0x805FB910
+
 extern "C++" void* gScreenSets;            // 0x805FB654
 extern "C++" void* gEventMgr;              // 0x805FB6C8
 extern "C++" void* gObjDb;
@@ -1293,45 +1286,6 @@ void SpawnLightningFromChildToNode(void* a0, u32 a1, u32 a2, f32 a3, u32 a4, u32
     *(s32*)(d + 0x50) = ((a3 < lbl_805FEB0C) ? 1 : 0) | 4;
     *(u32*)(d + 0x64) = LightningHash48();
     fn_801E8D74(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + *(u16*)(*(u8**)(e + 4) + 0x32) * 0xC, e, d);
-}
-
-// 0x80123954
-// Fills a save-file header/body buffer (r4 = buf): the slot id (a0), the five options (brightness,
-// music, voice, sfx volumes, rumble), two words from fn_800FB444 / fn_800FB45C, a copy of the
-// 0xB60-byte settings block, and - when the save has a payload (word +0x924 of the save block) -
-// its checksum (+0xB8C) and size (+0xB90), computed over a 32-byte aligned scratch copy built
-// from the game-name / title strings.
-void fn_80123954(s32 arg0, u8* arg1) {
-    char title[0x100];
-    char name[0x100];
-    *(s16*)(arg1 + 0xB80) = (s16)arg0;
-    *(s16*)(arg1 + 0xB88) = (s16)GetOptionsBrightness();
-    *(s16*)(arg1 + 0xB84) = (s16)GetOptionsMusicVolume();
-    *(s16*)(arg1 + 0xB86) = (s16)GetOptionsVoiceVolume();
-    *(s16*)(arg1 + 0xB82) = (s16)GetOptionsSfxVolume();
-    *(u8*)(arg1 + 0xB8A) = (u8)GetOptionsRumble();
-    *(s32*)(arg1 + 0x0) = fn_800FB444();
-    *(s32*)(arg1 + 0x4) = fn_800FB45C();
-    *(s32*)(arg1 + 0xB8C) = 0;
-    *(s32*)(arg1 + 0xB90) = 0;
-    memcpy(arg1 + 0x20, lbl_80556E80, 0xB60);
-    u8* tbl = (u8*)gStringTable;
-    const char* src;
-    if (*(u8**)tbl != NULL && *(u32*)(tbl + 0xC) > 0x5B5u) {
-        src = *(const char**)(*(u8**)tbl + 0x16D4);
-    } else {
-        src = lbl_805F8200;
-    }
-    strcpy(title, src);
-    strcpy(name, lbl_805F8FD4);
-    if (*(s32*)(lbl_805FBBE0 + 0x924) != 0) {
-        u8* raw = (u8*)MemAllocSmall(0xF0C0);
-        u8* aligned = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
-        fn_80206F14(aligned, title, name);
-        *(u32*)(arg1 + 0xB8C) = fn_80143974(0, aligned, *(u32*)(lbl_805FBBE0 + 0x924));
-        *(s32*)(arg1 + 0xB90) = *(s32*)(lbl_805FBBE0 + 0x924);
-        MemFreeSmall(raw);
-    }
 }
 
 // 0x801F1D64

@@ -14,29 +14,21 @@ extern "C" {
 
 struct StringTable;
 
-typedef u8* (*VGetFn)(u8*);
-typedef void (*VFnI)(void*, s32);
 typedef void (*VFn)(void*);
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;  // "FollowWaypointPath"
 
 extern "C" {
-f32   AnimGetLength(void* anim);                                  // 0x8018C07C
-void* ChoiceDestroy(void* c, s32 del);                            // 0x8020F394
 
 s32   GetRegion(void);                                            // 0x8001425C
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
 
-void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
 
 u32   StringHash(const char* s);                                  // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);          // 0x801E0054
 
-s32   WorldGetPhase(void* world);                                 // 0x800D83A8
-void  fn_80016FD0(Character* c, int animate);                     // 0x80016FD0
-void  FighterStatsGetChoice(u8* dst, u8* src);                              // 0x80041810 (copy a choice)
 void* TextureLoadShared(const char* name);                              // 0x80109330 (texture lookup by name)
 void  fn_8018D370(const char* fmt, ...);                          // 0x8018D370 (debug log)
 void* UIAnim_FindByName(void* set, u32 hash);                           // 0x80198F1C
@@ -44,7 +36,7 @@ s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);               // 0
 
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                  // 0x801B3310
-void* fn_801B7198(void* anim, s32 a);                             // 0x801B7198
+
 void* fn_801D40E0(s32 n);                                         // 0x801D40E0
 s32   fn_800E2F10(u8* p, f32 dt);                                 // 0x800E2F10
 s32   fn_801E7460(u8* table, u16* handle);                        // 0x801E7460 (is the handle live?)
@@ -61,7 +53,6 @@ u8*   fn_801F8110(u8* p, s32 a4);                                 // 0x801F8110
 
 }
 
-extern u8   gGame[];                       // 0x803B53A0
 extern "C++" void* gScreenSets;            // 0x805FB654
 
 extern StringTable* gStringTable;          // 0x805FB910
@@ -77,7 +68,7 @@ extern u8*  lbl_805FAF78;                  // 0x805FAF78 (lightning manager)
 
 extern u8   lbl_805FB1B8;                  // 0x805FB1B8 (CompoundTask hash cached)
 extern const char* lbl_805FB258;           // 0x805FB258 (last enhancement text)
-extern s32  lbl_805FB6B8;                  // 0x805FB6B8
+
 extern u8   lbl_805FB710[];                // 0x805FB710 (color)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern u8*  lbl_805FBBE0;                  // 0x805FBBE0 (save block pointer)
@@ -92,48 +83,6 @@ static const char* StringTableEntry(StringTable* t, u32 idx, const char* fallbac
 }
 
 extern "C" {
-
-// 0x8004E3D0
-// Scales the reaction animations of a character: finds the longest animation among the five
-// slots (or the one the current choice names) and sets the speed ratio of each slot against it.
-void CharacterStartReaction(u8* arg0) {
-    if ((*(VGetFn*)(*(u8**)arg0 + 0xF0))(arg0) == NULL) return;
-    if ((*(VGetFn*)(*(u8**)arg0 + 0xF0))(arg0) + 0x20 == NULL) return;
-
-    u8 choice[12];
-    FighterStatsGetChoice(choice, (*(VGetFn*)(*(u8**)arg0 + 0xF0))(arg0) + 0x20);
-    s32 limb = *(s32*)(choice + 8);
-    ChoiceDestroy(choice, -1);
-
-    f32 longest;
-    if (limb == -1) {
-        longest = 0.0f;
-        for (s32 i = 0; i < 5; i++) {
-            u8* slot = *(u8**)(arg0 + 0xC50 + i * 4);
-            if (slot == NULL) continue;
-            u8* anim = (*(VGetFn*)(*(u8**)slot + 0x10))(slot);
-            if (anim != NULL && longest < AnimGetLength(anim)) {
-                limb = i;
-                longest = AnimGetLength(anim);
-            }
-        }
-    }
-    if (limb == -1) return;
-
-    u8* chosen = *(u8**)(arg0 + 0xC50 + limb * 4);
-    if (chosen == NULL) return;
-    u8* chosenAnim = (*(VGetFn*)(*(u8**)chosen + 0x10))(chosen);
-    f32 base = 0.0f;
-    if (chosenAnim != NULL) base = AnimGetLength(chosenAnim);
-
-    for (s32 i = 0; i < 5; i++) {
-        u8* slot = *(u8**)(arg0 + 0xC50 + i * 4);
-        if (slot == NULL) continue;
-        u8* anim = (*(VGetFn*)(*(u8**)slot + 0x10))(slot);
-        if (anim == NULL) continue;
-        *(f32*)(*(u8**)(arg0 + 0xA0) + 0xB0) = AnimGetLength(anim) / base;
-    }
-}
 
 // 0x8019BD18
 // UI element event router: runs the action, anim or sound registered for event id *arg1.
@@ -167,44 +116,6 @@ s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1) {
     return 0;
 }
 
-// 0x8005A520
-// Resolves the ground the character stands on. If the cached ground still has no pending
-// flag, it is returned; otherwise the ground triggers its enter actions and the cache
-// (+0x7B0 handle, +0x7B4 flag, two float vectors) is reset. Returns NULL after a reset.
-u8* CharacterGetGround(u8* arg0) {
-    s32 h = *(s32*)(arg0 + 0x7B0);
-    u8* g = (u8*)fn_801B7198(&h, 0);
-    if (g != NULL && *(s32*)(arg0 + 0x7B4) != 0 && *(s32*)(g + 0x8C) != 0) {
-        return g;
-    }
-
-    s32 h2 = *(s32*)(arg0 + 0x7B0);
-    u8* g2 = (u8*)fn_801B7198(&h2, 0);
-    if (g2 != NULL) {
-        if (*(s32*)(g2 + 0x8C) == 0) {
-            *(s32*)(arg0 + 0x790) = 1;
-            *(u32*)(arg0 + 0x838) |= 0x02000000u;
-        }
-        u8* t = *(u8**)(g2 + 0x9C);
-        if (t != NULL && ((*(u32*)(t + 0xA4) >> 27) & 0xF) != 0) {
-            TriggerDoAction(t + 0xA4, arg0, g2);
-        }
-        if (((*(u32*)(g2 + 0x74) >> 27) & 0xF) != 0) {
-            TriggerDoAction(g2 + 0x74, arg0, g2);
-        }
-    }
-    *(s32*)(arg0 + 0x7B4) = 0;
-    *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
-    *(f32*)(arg0 + 0x7B8) = 0.0f;
-    *(f32*)(arg0 + 0x7BC) = 0.0f;
-    *(f32*)(arg0 + 0x7C0) = 0.0f;
-    *(f32*)(arg0 + 0x7C4) = 0.0f;
-    *(f32*)(arg0 + 0x7C8) = 0.0f;
-    *(f32*)(arg0 + 0x7CC) = 0.0f;
-    *(f32*)(arg0 + 0x7D0) = 1.0f;
-    return NULL;
-}
-
 // 0x8004CD28
 // Creates the two per-player control objects of a character (slots at +0xC64) if missing.
 // With flag set the new object also gets a lower speed (+0x94) and gain (+0x3EC).
@@ -226,23 +137,6 @@ void ControlsLock(u8* arg0, s32 arg1) {
         *(f32*)(o + 0xA0) = -1.0f;
         *(f32*)(o + 0xA4) = 0.0f;
         fn_801B3310(fn_801B3308(), *(u8**)(slot + 0xC64));
-    }
-}
-
-// 0x800515A8
-// Conversation start: in phase 2 refreshes the player prompt, in phase 1 asks the conversation
-// HUD widget (hash 0xE7667FBE) to run its slot 0x2C with 2.
-void ConversationShowHUDInfo(void) {
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        fn_80016FD0(*(Character**)(gGame + 0xD614), 1);
-    } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-        void* sets = *(void**)((u8*)gScreenSets + 0x88);
-        if (sets != NULL) {
-            u8* w = (u8*)ScreenSetFindWidget(sets, 0xE7667FBEu);
-            if (w != NULL) {
-                (*(VFnI*)(*(u8**)(w + 0x138) + 0x2C))(w, 2);
-            }
-        }
     }
 }
 

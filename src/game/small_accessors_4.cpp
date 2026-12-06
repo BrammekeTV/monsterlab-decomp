@@ -13,29 +13,12 @@ extern u8  lbl_803C4298[];        // 0x803C4298 (level info block: +0x38 the con
 extern u8  lbl_805FB1E8[];        // 0x805FB1E8 (last random roll)
 extern u8  lbl_805FB1F4[];        // 0x805FB1F4 (playtest flag)
 extern u8  lbl_805FB1A1[];        // 0x805FB1A1 (camera moving flag)
-extern u8  lbl_805FB2CC[];        // 0x805FB2CC (continue slot)
-extern u8  lbl_805FB2C8[];        // 0x805FB2C8 (current slot)
-extern u8  lbl_805FB2D4[];        // 0x805FB2D4 (overwrite screen flag)
+
 extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FDC28;          // 0x805FDC28 (float constant: the reset time)
 
 // The script passes object addresses as integers (Win32 build: pointers are 32-bit).
 static inline u8* Obj(u32 a) { return (u8*)(uintptr_t)a; }
-
-// 0x8005C814
-s32 GetLastHitstunTaken(u32 a3) {
-    return *(s32*)(Obj(a3) + 0x600);
-}
-
-// 0x8005C81C
-f32 GetLastDamageAmountTaken(u32 a3) {
-    return *(f32*)(Obj(a3) + 0x604);
-}
-
-// 0x8005C824
-s32 GetLastDamageTypeTaken(u32 a3) {
-    return *(s32*)(Obj(a3) + 0x608);
-}
 
 // 0x8006BB1C
 BOOL GetNumPropStates(u32 a3) {
@@ -109,21 +92,6 @@ u32 IsCameraMoving(void) {
     return (u32)*(u8*)lbl_805FB1A1;
 }
 
-// 0x801038B0
-s32 SaveManager_GetContinueSlot(void) {
-    return *(s32*)lbl_805FB2CC;
-}
-
-// 0x801038B8
-s32 SaveManager_GetCurrentSlot(void) {
-    return *(s32*)lbl_805FB2C8;
-}
-
-// 0x801038C0
-s32 SaveManager_IsInOverwriteScreen(void) {
-    return (s32)*(u8*)lbl_805FB2D4;
-}
-
 // 0x80221E9C
 void SetGameProgressMarker(BOOL a3) {
     // the marker is the word at +0x118 of the save block
@@ -132,23 +100,5 @@ void SetGameProgressMarker(BOOL a3) {
 
 // The save block functions keep C linkage: the callers declare them that way.
 extern "C" {
-// 0x802233CC
-s32 SaveCountBadges(u8* a3) {
-    return *(s32*)(a3 + 0x120);
-}
 
-// 0x80225654
-s32 SaveGetNextRegion(u8* a3) {
-    return *(s32*)(a3 + 0x110);
-}
-
-// 0x80225F60
-u32 SaveIsVerticalSlice(u8* a3) {
-    return (u32)*(u8*)(a3 + 0xA24);
-}
-
-// 0x8022BDDC
-u32 SaveGetBestHit(u8* a3) {
-    return (u32)*(s32*)(a3 + 0x9F4);
-}
 }

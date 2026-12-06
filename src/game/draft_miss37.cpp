@@ -25,7 +25,7 @@ void* fn_801D40E0(s32 n);                        // 0x801D40E0
 void* fn_801E9D18(void* p, u32 hash, s32 size);  // 0x801E9D18
 BOOL fn_801E7460(u8* base, u16* id);             // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
-u8* fn_8022E3DC(u8* s);                          // 0x8022E3DC
+
 u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array ctor)
 u8* SaveSnapshot_Delete(u8* p, s32 del);                 // 0x8022ED98 (slot array dtor)
 void SaveRestoreFromSnapshot(u8* p);                         // 0x8022EDD8
@@ -34,15 +34,12 @@ void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size
 void fn_8032F358(void* obj, void* cb);           // 0x8032F358
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
 s32 fn_80138380(u8* world, s32 slot);                        // 0x80138380
-void OSReturnToDataManager(void);
-void operator_delete(void* p);                   // 0x801D426C
+
 u32 RandomU32(void);                             // 0x80143460
 s32 AnimSetFindClip(void* set, s32 anim);        // 0x801AC2FC
 void PropPlayAnim(void* prop, int a, int b, BOOL once);  // 0x80069350
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
-void SaveEndQuest(u8* s, BOOL abandon);          // 0x802229D8
-void SaveReset(u8* s);                           // 0x80222300
-void LabInventoryReset(u8* inv);                 // lab_inventory.cpp (takes the inventory block)
+
 s32 SaveCurrentScoreSlot(u8* s);                 // 0x802255FC
 
 extern "C++" void* gEventMgr;
@@ -211,27 +208,6 @@ u32 SaveManager_CanLoadGame(void) {
     return (s8)flag != 0;
 }
 
-// 0x80123818
-// Returns 1 when the current save block reports a flag and saving is not blocked (lbl_805FB2D5 clear).
-u32 SaveManager_CanSaveGame(void) {
-    u32 r = 0;
-    if ((s8)*fn_8022E3DC(lbl_805FBBE0) != 0 && lbl_805FB2D5 == 0) {
-        r = 1;
-    }
-    return r;
-}
-
-// 0x80124340
-// Destroys the temporary save data block (slot array and buffer) and clears the pointer.
-void SaveManager_FreeTmpData(void) {
-    u8* tmp = lbl_805FB2D0;
-    if (tmp != NULL) {
-        __destroy_arr(tmp + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
-        operator_delete(tmp);
-    }
-    lbl_805FB2D0 = NULL;
-}
-
 extern "C" void PortModGrantLoaded(void);   // src/port/port_modgrant.cpp
 
 // 0x80123C94
@@ -270,14 +246,6 @@ void SaveManager_LoadDataToTmp(void) {
     SaveGameRead(lbl_805F8FD8, t, 0x31C0);
 }
 
-// 0x80123D60
-// Ends the current quest, resets the save block and resets its inventory.
-void SaveManager_ResetCurrentData(void) {
-    SaveEndQuest(lbl_805FBBE0, 1);
-    SaveReset(lbl_805FBBE0);
-    LabInventoryReset(lbl_805FBBE0 + 0xA30);
-}
-
 // 0x80123868
 // Scans the save file's four slots for the first unused one; stores its index in lbl_805FB2C8.
 s32 SaveManager_SelectFirstEmptySlot(void) {
@@ -303,30 +271,10 @@ s32 SaveManager_SelectFirstEmptySlot(void) {
     return 0;
 }
 
-// 0x801233CC
-// Returns to the data manager (tail call).
-void SaveManager_ReturnToMainMenu(void) {
-    OSReturnToDataManager();
-}
-
 // 0x80131C28
 // Releases the zone slot (tail call).
 s32 ReleaseZoneSlot(u8* world, s32 slot) {
     return fn_80138380(world, slot);
-}
-
-// 0x802255FC
-// Maps the 0..35 score-type code at +0x108 to a save score slot 0..5; -1 when out of range or unmapped.
-s32 SaveCurrentScoreSlot(u8* s) {
-    // Index is the jump-table case; values are the slot each case loads into r3 (-1 for the default).
-    static const s8 kSlotByType[36] = {
-        0, 1, 2, 3, -1, 4, 5,
-        -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-        0, 1, 2, 3, -1, 4, 5,
-    };
-    u32 idx = *(u32*)(s + 0x108);
-    if (idx > 0x23) return -1;
-    return kSlotByType[idx];
 }
 
 }  // extern "C"

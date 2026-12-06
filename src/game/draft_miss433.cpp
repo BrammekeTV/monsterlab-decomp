@@ -14,19 +14,13 @@ extern s32 lbl_805FB630;     // 0x805FB630
 
 extern "C" {
 void fn_80187798(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
-void fn_800558BC(u8* p);                                                            // 0x800558BC
+
 void AiCharacterJumpTo(u8* p, s32* a, s32 v);                                             // 0x80061A98
 s32  fn_8008CE44(u8* arg0, const f32* pos, s32 kind, f32 a, f32 b);                 // 0x8008CE44
 void fn_8016ACB8(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t); // 0x8016ACB8
 }
 
 extern "C" {
-
-// 0x8005E11C
-// Forwards to fn_800558BC (tail call).
-void fn_8005E11C(u8* p) {
-    fn_800558BC(p);
-}
 
 // 0x8008E8A0
 // Starts a brazier symbol rising: tail-calls fn_8008CE44 with the effect kind (+0x268), the

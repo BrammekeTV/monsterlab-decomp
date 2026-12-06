@@ -18,69 +18,9 @@ extern "C" u8 fn_8021EE94(u8* a3) {
     return *(u8*)(a3 + 0x2C);
 }
 
-// 0x80222994
-extern "C" s32 fn_80222994(u8* a3) {
-    return *(s32*)(a3 + 0x6AC);
-}
-
-// 0x802239C8
-extern "C" s32 fn_802239C8(u8* a3) {
-    return *(s32*)(a3 + 0x11C);
-}
-
-// 0x80226C24
-extern "C" s32 fn_80226C24(u8* a3) {
-    return *(s32*)(a3 + 0x6B4);
-}
-
-// 0x80226C2C
-extern "C" s32 fn_80226C2C(u8* a3) {
-    return *(s32*)(a3 + 0x6B8);
-}
-
 // 0x802285FC
 extern "C" s32 fn_802285FC(u8* a3) {
     return *(s32*)(a3 + 0xA00);
-}
-
-// 0x80229028
-extern "C" s32 fn_80229028(u8* a3) {
-    return *(s32*)(a3 + 0x9D4);
-}
-
-// 0x80229544
-extern "C" s32 fn_80229544(u8* a3) {
-    return *(s32*)(a3 + 0x9D8);
-}
-
-// 0x8022A904
-extern "C" s32 fn_8022A904(u8* a3) {
-    return *(s32*)(a3 + 0x9E0);
-}
-
-// 0x8022AE68
-extern "C" s32 fn_8022AE68(u8* a3) {
-    return *(s32*)(a3 + 0x9E4);
-}
-
-// 0x8022B384
-extern "C" s32 fn_8022B384(u8* a3) {
-    return *(s32*)(a3 + 0x9E8);
-}
-
-// 0x8022B8A0
-extern "C" s32 fn_8022B8A0(u8* a3) {
-    return *(s32*)(a3 + 0x9EC);
-}
-
-// 0x8022BDD4
-extern "C" s32 fn_8022BDD4(u8* a3) {
-    return *(s32*)(a3 + 0x9F0);
-}
-
-// 0x8022C7E8
-extern "C" s32 fn_8022C7E8(u8* a3) {
-    return *(s32*)(a3 + 0x9F8);
 }
 
 // 0x8022CD2C
@@ -91,16 +31,6 @@ extern "C" s32 fn_8022CD2C(u8* a3) {
 // 0x8022DE84
 extern "C" s32 fn_8022DE84(u8* a3) {
     return *(s32*)(a3 + 0x9D0);
-}
-
-// 0x8022E430
-extern "C" s32 fn_8022E430(u8* a3) {
-    return *(s32*)(a3 + 0x740);
-}
-
-// 0x8022E438
-extern "C" s32 fn_8022E438(u8* a3) {
-    return *(s32*)(a3 + 0x73C);
 }
 
 // 0x802186D0

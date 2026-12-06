@@ -68,7 +68,7 @@ void   fn_801ED788(f32* out, u32 a1);                            // 0x801ED788
 s32    fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
 void   fn_801FF910(f32 v);                                       // 0x801FF910
 void*  fn_80209814(void* v);                                     // 0x80209814
-void   operator_delete(void* p);                                 // 0x801D426C
+
 BOOL   PathIsAtJunction(void* path);                             // 0x800D5924
 s32    PathGetNodeType(void* path);                              // 0x800D5944
 }
@@ -384,13 +384,6 @@ s32 fn_801B5A60(u8* arg0) {
     u8* zones = *(u8**)(*(u8**)gWorldState + 0x1A4);
     u8* block = *(u8**)(zones + zone * gZoneResourceSize + blockOff);
     return (s32)(((uintptr_t)(*(u8**)(arg0 + 0x4)) - (uintptr_t)block) >> 6);
-}
-
-// 0x8022ED98
-// Deleting-destructor stub: frees p if del > 0; returns p.
-u8* SaveSnapshot_Delete(u8* p, s32 del) {
-    if (p != NULL && del > 0) operator_delete(p);
-    return p;
 }
 
 // 0x801FFC04

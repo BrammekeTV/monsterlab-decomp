@@ -39,11 +39,6 @@ void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 
 BOOL   PadButtonHeld(s32 button);
 
-u8*    AnimSetGetClip(void* set, s32 index);
-s32    fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj);  // 0x801AC944
-void   fn_801AC8A0(u8* a, s32 b, u8* obj);                 // 0x801AC8A0
-void   fn_801AC7F0(u8* a, u8* obj);                        // 0x801AC7F0
-void   fn_801B5D94(u8* obj, u8* event);                    // 0x801B5D94
 BOOL   fn_801B50B0(void* unused, u8* obj);                 // 0x801B50B0
 u8*    GameEntity_Delete(u8* p, s32 del);                        // 0x80062CE0
 u8*    fn_8007C4CC(u8* p, s32 del);                        // 0x8007C4CC
@@ -101,34 +96,6 @@ void fn_8003CE20(u8* arg0, s32 arg1, s32 arg2) {
         u32 m = (u32)(s32)(lbl_805FD08C * *(f32*)(arg0 + 0x20));
         *(f32*)(arg0 + 0x4) = (f32)(RandomU32() % m) / lbl_805FD08C;
     }
-}
-
-// 0x80053AF8
-// Applies one script state change: op = bits 20..26 of arg1[0]. Op 0x7C plays clip arg1[1] (or
-// the -1 / -2 special entries) on the owner's set at +0x9C; ops 0x75..0x76 copy the vector at
-// owner+4 into owner+0x74C. Always finishes with fn_801B5D94.
-void CharacterBase_ApplyStateChange(u8* arg0, u8* arg1) {
-    s32 op = (s32)(((u32)*(s32*)arg1 >> 20) & 0x7F);
-    if (op == 0x7C) {
-        u8* set = *(u8**)(*(u8**)(arg0 + 0x9C) + 0x48);
-        if (set != NULL) {
-            s32 idx = *(s32*)(arg1 + 0x4);
-            if (idx >= 0) {
-                u8* clip = AnimSetGetClip(set, idx);
-                fn_801AC944(clip, *(s32*)(arg1 + 0x8), *(u8**)(arg0 + 0xA0), -1, arg0);
-            } else if (idx == -1) {
-                fn_801AC8A0(*(u8**)(arg0 + 0xA0), *(s32*)(arg1 + 0x8), arg0);
-            } else if (idx == -2) {
-                fn_801AC7F0(*(u8**)(arg0 + 0xA0), arg0);
-            }
-        }
-    } else if (op >= 0x75 && op < 0x77) {
-        u8* src = *(u8**)(arg0 + 0x4);
-        *(f32*)(arg0 + 0x74C) = *(f32*)(src + 0x0);
-        *(f32*)(arg0 + 0x750) = *(f32*)(src + 0x4);
-        *(f32*)(arg0 + 0x754) = *(f32*)(src + 0x8);
-    }
-    fn_801B5D94(arg0, arg1);
 }
 
 // 0x8007617C

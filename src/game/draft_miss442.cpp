@@ -12,20 +12,16 @@ typedef f32 Scalar;
 struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 
 extern "C" {
-void   CharacterResetGroundState(u8* c, s32 a, s32 b);           // 0x8005BAD4
+
 void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 s32    PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 void   QuatFromMtx(Quat* out, const f32 m[12]);                  // 0x801456E4
-BOOL   RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2);   // 0x801B203C
-void   RayQueryInit(u8* q);                                      // 0x801B11DC
-void   RayHitInit(u8* hit);                                      // 0x80055CD8
-void   RayQuerySetStart(u8* q, const Vec3* p);                   // 0x80055D64
-void   RayQuerySetDir(u8* q, const Vec3* d);                     // 0x80055D80
+
 void   ScalarSet(Scalar* out, f32 v);
 void   ScalarZero(Scalar* out);                                  // 0x80055E2C
 void   ScopedLockCtor(ScopedLock* l);                            // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                 // 0x801F53B0
-s32    TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
+
 void   Vec3Assign(Vec3* out, const Vec3* v);                     // 0x80053354
 void   Vec3Copy(Vec3* out, const Vec3* v);                       // 0x80052640
 f32    Vec3LengthSqOf(const Vec3* v);                            // 0x80054A90
@@ -43,7 +39,7 @@ s32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: 
 void   CharacterFireSlotTriggers(u8* obj, s32 slot, s32 arg);                  // 0x8005379C
 void   QuatRotateVec3(u8* out, u8* q, u8* v);                       // 0x80054650
 s32    fn_80054988(u8* word, s32 mask);                          // 0x80054988: *word & mask
-void   CharacterTurnToTargetQuat(u8* c, f32 dt);                               // 0x8005B0B8
+
 u8*    fn_8005E128(u8* a3);                                      // 0x8005E128
 void   fn_800636A0(void);                                        // 0x800636A0
 s32    fn_80064568(void* fxMgr, u32 effect, const f32* v, u8** out);   // 0x80064568
@@ -63,13 +59,12 @@ void   fn_8006680C(u8* list, const f32* vec);                    // 0x8006680C
 void   fn_80066960(u8* list);                                    // 0x80066960
 s32    fn_80068450(u8* c);                                       // 0x80068450
 s32    fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);   // 0x80138C40
-s32    fn_80139140(void* world, f32* p0, f32* p1, u8* hit, s32 a, s32 b);           // 0x80139140
+
 void   fn_801458B0(f32* quat, f32* a, f32* b);                   // 0x801458B0
-void   fn_80145F9C(f32* out, f32* a, f32* b, f32 t);             // 0x80145F9C
-void*  fn_801B7198(void* anim, s32 a);                           // 0x801B7198
+
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 void   fn_801C85E0(u8* mgr, u8* obj);                            // 0x801C85E0
-void*  fn_801ACCA0(u8* q, s32 arg1);                             // 0x801ACCA0
+
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
 
 extern u8  gWorldState[];           // 0x803E6D00
@@ -80,13 +75,9 @@ extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
 extern f32 lbl_805FB108;            // 0x805FB108
 extern f32 lbl_805FB10C;            // 0x805FB10C
 extern u8  lbl_805FB110;            // 0x805FB110
-extern s32 lbl_805FB6B8;            // 0x805FB6B8
+
 }
 
-static const u32 kHashBAse = 0xF62113D5u;     // "BAse"
-
-// Virtual slots used below (self pointer first).
-typedef s32   (*FnVirtQuery)(u8* self);                         // slot 0x4C
 typedef void  (*FnVirtDestroy)(u8* self, s32 flag);             // slot 0x18
 typedef Vec3* (*FnVirtGetPoint)(u8* self, u8* pos, u8* from);   // slot 0x44
 typedef void  (*FnVirtApply)(u8* self, u8* other, Vec3* v);     // slot 0x54
@@ -180,290 +171,9 @@ void fn_80054B48(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
     lbl_805FB10C = farg1;
 }
 
-// 0x80056864
-// Character velocity/orientation step. Clamps the velocity (max speed 50, fall speed -20), turns
-// the character's rotation towards its ground normal while standing, integrates the velocity
-// (plus acceleration), pulls it back towards its anchor point, moves the position and flags the
-// collision state as moved when the step is not tiny.
-void CharacterBase_Integrate(u8* arg0, f32 farg0) {
-    f32* vel = (f32*)(arg0 + 0x844);
-    f32 speedSq = vel[2] * vel[2] + (vel[0] * vel[0] + vel[1] * vel[1]);
-    if (speedSq > 2500.0f) {
-        NormalizeInPlace3(vel);
-        vel[0] = vel[0] * 50.0f;
-        vel[1] = vel[1] * 50.0f;
-        vel[2] = vel[2] * 50.0f;
-    }
-    if (vel[2] < -20.0f) vel[2] = -20.0f;
-
-    u32 flags = *(u32*)(arg0 + 0x838);
-    if (flags & 0x10000000) {
-        CharacterTurnToTargetQuat(arg0, *(f32*)(arg0 + 0x9DC) * farg0);
-    } else {
-        s32 turn = 0;
-        if (flags & 0x08000000) {
-            if ((*(FnVirtQuery*)(*(u8**)arg0 + 0x4C))(arg0) != 0 ||
-                (*(u32*)(*(u8**)(arg0 + 0x4) + 0x1C) & 0x20)) {
-                turn = 1;
-            }
-        }
-        if (turn) {
-            // Target up direction: the ground normal, pushed towards at least 0.5 (1.5 when the
-            // virtual query at +0x4C is zero, 0.5 otherwise) in z.
-            f32 up[3];
-            up[0] = *(f32*)(arg0 + 0x7A4);
-            up[1] = *(f32*)(arg0 + 0x7A8);
-            up[2] = *(f32*)(arg0 + 0x7AC);
-            if (up[2] < 0.5f) {
-                if ((*(FnVirtQuery*)(*(u8**)arg0 + 0x4C))(arg0) == 0) {
-                    up[2] = 1.5f;
-                } else {
-                    up[2] = 0.5f;
-                }
-                NormalizeInPlace3(up);
-            }
-            u8* obj = *(u8**)(arg0 + 0x4);
-            Vec3 axis = QuatGetAxisY((const Quat*)(obj + 0xC));
-            f32 target[4];
-            fn_801458B0(target, (f32*)&axis, up);
-            f32 qLenSq = target[3] * target[3] + (target[2] * target[2] + (target[0] * target[0] + target[1] * target[1]));
-            f32 qInv = 1.0f / sqrtf(qLenSq);
-            target[0] = target[0] * qInv;
-            target[1] = target[1] * qInv;
-            target[2] = target[2] * qInv;
-            target[3] = target[3] * qInv;
-
-            f32 d0 = *(f32*)(obj + 0xC) - target[0];
-            f32 d1 = *(f32*)(obj + 0x10) - target[1];
-            f32 d2 = *(f32*)(obj + 0x14) - target[2];
-            f32 d3 = *(f32*)(obj + 0x18) - target[3];
-            if (d3 * d3 + (d2 * d2 + (d0 * d0 + d1 * d1)) > 0.001f) {
-                *(u32*)(obj + 0x20) |= 0x8000;
-                *(u32*)(obj + 0x20) |= 0x10000000;
-                *(u32*)(obj + 0x20) |= 0x4000;
-                *(u32*)(obj + 0x20) |= 0x10000000;
-            }
-            f32 out[4];
-            fn_80145F9C(out, (f32*)(obj + 0xC), target, 2.0f * farg0);
-            *(f32*)(obj + 0xC) = out[0];
-            *(f32*)(obj + 0x10) = out[1];
-            *(f32*)(obj + 0x14) = out[2];
-            *(f32*)(obj + 0x18) = out[3];
-        }
-    }
-
-    // Step vector: base (+0x810, or the +0x780 direction scaled by the length of +0x810 when
-    // bit 0x04000000 is set) plus (velocity + acceleration) * dt plus 0.5 * a * dt^2.
-    f32 step[3];
-    if (*(u32*)(arg0 + 0x838) & 0x04000000) {
-        f32 g0 = *(f32*)(arg0 + 0x810);
-        f32 g1 = *(f32*)(arg0 + 0x814);
-        f32 g2 = *(f32*)(arg0 + 0x818);
-        f32 gl2 = g2 * g2 + (g0 * g0 + g1 * g1);
-        f32 len = 0.0f;
-        if (gl2 > 0.0f) len = sqrtf(gl2);
-        step[0] = *(f32*)(arg0 + 0x780) * len;
-        step[1] = *(f32*)(arg0 + 0x784) * len;
-        step[2] = *(f32*)(arg0 + 0x788) * len;
-        *(u32*)(arg0 + 0x838) &= 0xFBFFFFFF;
-    } else {
-        step[0] = *(f32*)(arg0 + 0x810);
-        step[1] = *(f32*)(arg0 + 0x814);
-        step[2] = *(f32*)(arg0 + 0x818);
-    }
-    f32 vx = *(f32*)(arg0 + 0x850) + *(f32*)(arg0 + 0x844);
-    f32 vy = *(f32*)(arg0 + 0x854) + *(f32*)(arg0 + 0x848);
-    f32 vz = *(f32*)(arg0 + 0x858) + *(f32*)(arg0 + 0x84C);
-    f32 half = 0.5f * (farg0 * farg0);
-    f32 ax = *(f32*)(arg0 + 0x758) * half;
-    f32 ay = *(f32*)(arg0 + 0x75C) * half;
-    f32 az = *(f32*)(arg0 + 0x760) * half;
-    step[0] += (vx * farg0) + ax;
-    step[1] += (vy * farg0) + ay;
-    step[2] += (vz * farg0) + az;
-
-    if (*(u32*)(arg0 + 0x838) & 0x200) {
-        // Pull towards the anchor point at +0x6C4: remove the part of the step that moves away
-        // from it, then add a spring term (20 * dt * offset).
-        u8* obj = *(u8**)(arg0 + 0x4);
-        f32 off[3];
-        off[0] = *(f32*)(arg0 + 0x6C4) - *(f32*)(obj + 0x0);
-        off[1] = *(f32*)(arg0 + 0x6C8) - *(f32*)(obj + 0x4);
-        off[2] = *(f32*)(arg0 + 0x6CC) - *(f32*)(obj + 0x8);
-        f32 dir[3] = { off[0], off[1], off[2] };
-        f32 ol2 = off[2] * off[2] + (off[0] * off[0] + off[1] * off[1]);
-        if (ol2 == 0.0f) {
-            dir[0] = dir[1] = dir[2] = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(ol2);
-            dir[0] = off[0] * inv;
-            dir[1] = off[1] * inv;
-            dir[2] = off[2] * inv;
-        }
-        f32 dot = dir[2] * step[2] + (dir[0] * step[0] + dir[1] * step[1]);
-        if (dot < 0.0f) {
-            step[0] -= dir[0] * dot;
-            step[1] -= dir[1] * dot;
-            step[2] -= dir[2] * dot;
-        }
-        f32 spring = 20.0f * farg0;
-        step[0] += off[0] * spring;
-        step[1] += off[1] * spring;
-        step[2] += off[2] * spring;
-        *(u32*)(arg0 + 0x838) &= 0xFFFFFDFF;
-    }
-
-    u8* pos = *(u8**)(arg0 + 0x4);
-    *(f32*)(pos + 0x0) = *(f32*)(pos + 0x0) + step[0];
-    *(f32*)(pos + 0x4) = *(f32*)(pos + 0x4) + step[1];
-    *(f32*)(pos + 0x8) = *(f32*)(pos + 0x8) + step[2];
-    s32 tiny = 0;
-    if (step[0] <= 0.0001f && step[0] >= -0.0001f && step[1] <= 0.0001f && step[1] >= -0.0001f &&
-        step[2] <= 0.0001f && step[2] >= -0.0001f) {
-        tiny = 1;
-    }
-    if (tiny == 0) {
-        u8* obj = *(u8**)(arg0 + 0x4);
-        *(u32*)(obj + 0x20) |= 0x8000;
-        *(u32*)(obj + 0x20) |= 0x10000000;
-        *(u32*)(obj + 0x20) |= 0x4000;
-        *(u32*)(obj + 0x20) |= 0x10000000;
-    }
-
-    // Integrate the acceleration into the velocity and clear it.
-    f32 dvx = *(f32*)(arg0 + 0x758) * farg0;
-    f32 dvy = *(f32*)(arg0 + 0x75C) * farg0;
-    f32 dvz = *(f32*)(arg0 + 0x760) * farg0;
-    *(f32*)(arg0 + 0x844) = *(f32*)(arg0 + 0x844) + dvx;
-    *(f32*)(arg0 + 0x758) = 0.0f;
-    *(f32*)(arg0 + 0x848) = *(f32*)(arg0 + 0x848) + dvy;
-    *(f32*)(arg0 + 0x84C) = *(f32*)(arg0 + 0x84C) + dvz;
-    *(f32*)(arg0 + 0x75C) = 0.0f;
-    *(f32*)(arg0 + 0x760) = 0.0f;
-}
-
 }  // extern "C"
 
-// Shared by CharacterBase_TrackGround: lets go of the platform the character stands on (runs the platform's
-// leave actions) and resets the ground-contact fields.
-static void ReleaseGround(u8* a) {
-    s32 key = *(s32*)(a + 0x7B0);
-    u8* plat = (u8*)fn_801B7198(&key, 0);
-    if (plat != NULL) {
-        if (*(void**)(plat + 0x8C) == NULL) {
-            *(s32*)(a + 0x790) = 1;
-            *(u32*)(a + 0x838) |= 0x02000000;
-        }
-        u8* h = *(u8**)(plat + 0x9C);
-        if (h != NULL && ((*(u32*)(h + 0xA4) >> 27) & 0xF)) TriggerDoAction(h + 0xA4, a, plat);
-        if ((*(u32*)(plat + 0x74) >> 27) & 0xF) TriggerDoAction(plat + 0x74, a, plat);
-    }
-    *(u8**)(a + 0x7B4) = NULL;
-    *(s32*)(a + 0x7B0) = lbl_805FB6B8;
-    *(f32*)(a + 0x7B8) = 0.0f;
-    *(f32*)(a + 0x7BC) = 0.0f;
-    *(f32*)(a + 0x7C0) = 0.0f;
-    *(f32*)(a + 0x7C4) = 0.0f;
-    *(f32*)(a + 0x7C8) = 0.0f;
-    *(f32*)(a + 0x7CC) = 0.0f;
-    *(f32*)(a + 0x7D0) = 1.0f;
-}
-
 extern "C" {
-
-// 0x8005A65C
-// Ground tracking: damps the velocity, then (if the character is bound to a platform) casts a
-// ray straight down onto it. A miss or a platform move sends the character falling or re-binds
-// it; without a platform the fall timer (+0x7D8) decides between airborne and grounded.
-void CharacterBase_TrackGround(u8* arg0) {
-    f32 damp = *(f32*)(arg0 + 0x860) * *(f32*)(arg0 + 0x24);
-    f32 dx = *(f32*)(arg0 + 0x844) * damp;
-    f32 dy = *(f32*)(arg0 + 0x848) * damp;
-    f32 dz = *(f32*)(arg0 + 0x84C) * damp;
-    *(f32*)(arg0 + 0x844) = *(f32*)(arg0 + 0x844) - dx;
-    *(f32*)(arg0 + 0x848) = *(f32*)(arg0 + 0x848) - dy;
-    *(f32*)(arg0 + 0x84C) = *(f32*)(arg0 + 0x84C) - dz;
-
-    s32 key = *(s32*)(arg0 + 0x7B0);
-    u8* ground = (u8*)fn_801B7198(&key, 0);
-    if (ground != NULL && *(void**)(arg0 + 0x7B4) != NULL && *(void**)(ground + 0x8C) != NULL) {
-        // keep the current platform
-    } else {
-        ReleaseGround(arg0);
-        ground = NULL;
-    }
-
-    if (ground != NULL) {
-        *(s32*)(arg0 + 0x748) = -1;
-        u8 q[0x6C], hit[0x6C], hit2[0x6C], hitWorld[0x6C];
-        RayQueryInit(q);
-        RayHitInit(hit);
-        RayHitInit(hit2);
-        memset(hitWorld, 0, sizeof(hitWorld));
-        *(s32*)(hitWorld + 0x54) = 1;
-
-        // Ray from the character position straight down.
-        RayQuerySetStart(q, *(const Vec3**)(arg0 + 0x4));
-        Vec3 down = { -0.0f, -0.0f, -1.0f };
-        RayQuerySetDir(q, &down);
-
-        void* world = *(void**)(ground + 0x8C);
-        if (!(*(u32*)(*(u8**)(ground + 0x4) + 0x20) & 2) || world == NULL ||
-            RayQueryCast(q, world, kHashBAse, hit, hit2) == 0) {
-            // No hit on the platform: fall, and look for ground in the world instead.
-            *(s32*)(arg0 + 0x790) = 1;
-            *(u32*)(arg0 + 0x838) |= 0x02000000;
-            Vec3 dir = { -0.0f, -0.0f, -1.0f };
-            Vec3 from;
-            from.x = *(f32*)(arg0 + 0x74C);
-            from.y = *(f32*)(arg0 + 0x750);
-            from.z = *(f32*)(arg0 + 0x754);
-            fn_80139140(gWorldState, (f32*)&from, (f32*)&dir, hitWorld, 0, 0);
-            *(f32*)(arg0 + 0x7D8) = *(f32*)(hitWorld + 0x18);
-        } else {
-            u8* col = *(u8**)(arg0 + 0x7B4);
-            f32 mz = *(f32*)(col + 0x1C) - *(f32*)(arg0 + 0x7C0);
-            f32 mx = *(f32*)(col + 0x14) - *(f32*)(arg0 + 0x7B8);
-            f32 my = *(f32*)(col + 0x18) - *(f32*)(arg0 + 0x7BC);
-            f32 dist = *(f32*)(hit + 0x18);
-            if (mz != 0.0f || mx != 0.0f || my != 0.0f) {
-                // The platform moved since the last frame.
-                if (dist <= 0.1f) {
-                    *(f32*)(arg0 + 0x7D8) = 0.0f;
-                    *(f32*)(arg0 + 0x7A4) = 0.0f;
-                    *(f32*)(arg0 + 0x7A8) = 0.0f;
-                    *(f32*)(arg0 + 0x7AC) = 1.0f;
-                    CharacterResetGroundState(arg0, 0, 0);
-                } else {
-                    ReleaseGround(arg0);
-                    CharacterResetGroundState(arg0, 1, 0);
-                    *(f32*)(arg0 + 0x7A4) = 0.0f;
-                    *(f32*)(arg0 + 0x7A8) = 0.0f;
-                    *(f32*)(arg0 + 0x7AC) = 1.0f;
-                    *(f32*)(arg0 + 0x7D8) = dist;
-                }
-            } else if (dist <= 0.1f) {
-                *(f32*)(arg0 + 0x7D8) = 0.0f;
-                CharacterResetGroundState(arg0, 0, 0);
-            } else {
-                ReleaseGround(arg0);
-                *(s32*)(arg0 + 0x790) = 1;
-                *(u32*)(arg0 + 0x838) |= 0x02000000;
-                *(f32*)(arg0 + 0x7D8) = -1.0f;
-            }
-        }
-        fn_801ACCA0(q, 0);
-        return;
-    }
-
-    if (*(f32*)(arg0 + 0x7D8) < 0.0f) {
-        CharacterResetGroundState(arg0, 1, 0);
-        *(u32*)(arg0 + 0x838) &= 0xF7FFFFFF;
-        return;
-    }
-    CharacterResetGroundState(arg0, 0, 0);
-    *(u32*)(arg0 + 0x838) |= 0x08000000;
-}
 
 // Surface kind (hit +0x48 bits 12..15) to surface hash stored at +0x14C.
 static const u32 kSurfaceHash[16] = {

@@ -31,7 +31,7 @@ void  fn_8006A764(u8* prop, f32 t);                            // 0x8006A764
 void  fn_80142ED0(u8* base, s32 size);                         // 0x80142ED0
 void  fn_801443B0(f32* m);                                     // 0x801443B0 (matrix op, result unused)
 void  fn_8014474C(u8* src, f32* out);                          // 0x8014474C
-void  fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
+
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);            // 0x80145F9C
 void  fn_801542DC(void);                                       // 0x801542DC
 s32   fn_8015BA30(void* p);                                    // 0x8015BA30
@@ -86,10 +86,7 @@ extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool)
 extern u8* lbl_805FBA78;            // 0x805FBA78
 extern u8  lbl_805FBA7C;            // 0x805FBA7C
 extern u8* lbl_805FBBE0;            // 0x805FBBE0
-extern f32 lbl_805FD300;            // 0x805FD300 (0.0)
-extern f32 lbl_805FD304;            // 0x805FD304 (1.0)
-extern f32 lbl_805FD368;            // 0x805FD368 (0.5)
-extern f32 lbl_805FD3D8;            // 0x805FD3D8 (0.01)
+
 extern f32 lbl_805FD4E8;            // 0x805FD4E8 (0.0)
 extern f32 lbl_805FD500;            // 0x805FD500 (0.075)
 extern f32 lbl_805FD504;            // 0x805FD504 (0.99)
@@ -199,115 +196,6 @@ u32 RngNext(void* rng) {
     y ^= (y << 7) & 0x9D2C5680u;
     y ^= (y << 15) & 0xEFC60000u;
     return y ^ (y >> 18);
-}
-
-// 0x8005B650
-// Turns the character to face the (x, y) direction `dir` (z is zeroed and the vector
-// normalized in place). A direction shorter than 0.1 resets the facing quaternion at +0x738 to
-// identity. Otherwise the quaternion is built with fn_801458B0 from dir and an up/look vector
-// (the camera look vector at +0x7A4 when flag bit 0x08000000 and the slot-0x4C virtual or
-// def flag 0x20 say so, else +Z) and renormalized. With `now` the quaternion is copied to the
-// def object (+4, +0xC..0x18) and its update flags set, else the 0x10000000 flag is raised.
-void CharacterFaceDirection(Character* c, const Vec3* dirIn, BOOL now) {
-    u8* p = (u8*)c;
-    Vec3* dir = (Vec3*)dirIn;
-    typedef s32 (*SlotFn)(void*);
-    f32 zero = lbl_805FD300;
-    f32 one = lbl_805FD304;
-    f32 x = dir->x;
-    f32 y = dir->y;
-    dir->z = zero;
-    f32 len2 = zero * zero + (x * x + y * y);
-    if (len2 < lbl_805FD3D8) {
-        *(f32*)(p + 0x738) = zero;
-        *(f32*)(p + 0x73C) = zero;
-        *(f32*)(p + 0x740) = zero;
-        *(f32*)(p + 0x744) = one;
-    } else {
-        f32 nx, ny, nz;
-        if (zero == len2) {
-            nx = zero; ny = zero; nz = zero;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);
-            nx = x * inv; ny = y * inv; nz = zero * inv;
-        }
-        dir->x = nx;
-        dir->y = ny;
-        dir->z = nz;
-        s32 useLook = 0;
-        if (*(u32*)(p + 0x838) & 0x08000000) {
-            if ((*(SlotFn*)(*(u8**)p + 0x4C))(p) != 0 || (*(u32*)(*(u8**)(p + 4) + 0x1C) & 0x20)) useLook = 1;
-        }
-        if (useLook) {
-            f32 half = lbl_805FD368;
-            f32 vx = *(f32*)(p + 0x7A4);
-            f32 vy = *(f32*)(p + 0x7A8);
-            f32 vz = *(f32*)(p + 0x7AC);
-            if (vz < half) {
-                vz = half;
-                f32 l2 = half * half + (vx * vx + vy * vy);
-                if (lbl_805FD300 == l2) {
-                    vx = lbl_805FD300; vy = lbl_805FD300; vz = lbl_805FD300;
-                } else {
-                    f32 inv = 1.0f / sqrtf(l2);
-                    vx = vx * inv; vy = vy * inv; vz = half * inv;
-                }
-            }
-            if ((*(SlotFn*)(*(u8**)p + 0x4C))(p) == 0) {
-                f32 a = vx + lbl_805FD300;
-                f32 b = vy + lbl_805FD300;
-                f32 d = vz + lbl_805FD304;
-                vx = a * lbl_805FD368;
-                vy = b * lbl_805FD368;
-                vz = d * lbl_805FD368;
-            }
-            f32 dx = dir->x;
-            f32 dy = dir->y;
-            f32 dz = dir->z;
-            f32 t0 = dy * vz - dz * vy;
-            f32 t1 = dz * vx - dx * vz;
-            f32 t2 = dx * vy - dy * vx;
-            dir->x = vy * t2 - vz * t1;
-            dir->y = vz * t0 - vx * t2;
-            dir->z = vx * t1 - vy * t0;
-            f32 v[3] = { vx, vy, vz };
-            fn_801458B0((f32*)(p + 0x738), &dir->x, v);
-        } else {
-            f32 v[3];
-            v[0] = lbl_805FD300;
-            v[1] = lbl_805FD300;
-            v[2] = lbl_805FD304;
-            fn_801458B0((f32*)(p + 0x738), &dir->x, v);
-        }
-        f32 qx = *(f32*)(p + 0x738);
-        f32 qy = *(f32*)(p + 0x73C);
-        f32 qz = *(f32*)(p + 0x740);
-        f32 qw = *(f32*)(p + 0x744);
-        f32 q2 = qw * qw + (qz * qz + (qx * qx + qy * qy));
-        f32 inv = 1.0f / sqrtf(q2);
-        *(f32*)(p + 0x738) = qx * inv;
-        *(f32*)(p + 0x73C) = qy * inv;
-        *(f32*)(p + 0x740) = qz * inv;
-        *(f32*)(p + 0x744) = qw * inv;
-    }
-    if (now) {
-        u8* def = *(u8**)(p + 4);
-        *(u32*)(p + 0x838) &= 0xEFFFFFFFu;
-        *(u32*)(def + 0x20) |= 0x8000;
-        def = *(u8**)(p + 4);
-        *(u32*)(def + 0x20) |= 0x10000000;
-        def = *(u8**)(p + 4);
-        *(u32*)(def + 0x20) |= 0x4000;
-        def = *(u8**)(p + 4);
-        *(u32*)(def + 0x20) |= 0x10000000;
-        def = *(u8**)(p + 4);
-        *(f32*)(def + 0xC) = *(f32*)(p + 0x738);
-        *(f32*)(def + 0x10) = *(f32*)(p + 0x73C);
-        *(f32*)(def + 0x14) = *(f32*)(p + 0x740);
-        *(f32*)(def + 0x18) = *(f32*)(p + 0x744);
-    } else {
-        *(u32*)(p + 0x838) |= 0x10000000u;
-    }
 }
 
 typedef s32 (*ZonePoolCb)(u8* self, void* arg, f32 dt);

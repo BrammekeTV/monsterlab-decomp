@@ -62,7 +62,6 @@ extern void* lbl_805FB208[];
 extern u8*   lbl_805FB8D8;
 extern void* lbl_805FBBAC;
 extern u8*   lbl_805FBBE0;
-extern f32   lbl_805FD300;   // 0.0f
 
 static const u32 kHashNormal = 0xD17DAF62u;               // "normal"
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
@@ -104,29 +103,6 @@ void SetFixedCamera(u32 a0, u32 a1, f32 a2) {
         (*(void (**)(u8*, u8*, u8*))(*(u8**)cam + 0x2C))(cam, from + 8, to + 8);
         (*(void (**)(u8*, f32))(*(u8**)cam + 0x30))(cam, a2);
     }
-}
-
-// 0x8005C664
-// Scales the 3D vector at +0x850 (x, y, z) to unit length and multiplies it by a1.
-// The asm uses frsqrte with two Newton steps; this uses 1/sqrtf, equal to float precision.
-void SetKnockbackSpeed(void* a0, f32 a1) {
-    u8* p = (u8*)a0;
-    f32 x = *(f32*)(p + 0x850);
-    f32 y = *(f32*)(p + 0x854);
-    f32 z = *(f32*)(p + 0x858);
-    f32 lenSq = (z * z) + ((x * x) + (y * y));
-    f32 nx = 0.0f;
-    f32 ny = 0.0f;
-    f32 nz = 0.0f;
-    if (lenSq != lbl_805FD300) {
-        f32 inv = 1.0f / sqrtf(lenSq);
-        nx = x * inv;
-        ny = y * inv;
-        nz = z * inv;
-    }
-    *(f32*)(p + 0x850) = nx * a1;
-    *(f32*)(p + 0x854) = ny * a1;
-    *(f32*)(p + 0x858) = nz * a1;
 }
 
 // 0x8003F75C

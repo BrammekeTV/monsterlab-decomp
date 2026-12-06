@@ -1,10 +1,6 @@
 // Tiny functions (<= 0x40 bytes) from the miss551 batch. Written by hand from the asm.
 #include "types.h"
 
-extern f32 lbl_805FC6C4;
-extern f32 lbl_805FC6C8;
-extern f32 lbl_805FD300;
-extern f32 lbl_805FD304;
 extern f32 lbl_805FD934;
 extern f32 lbl_805FD940;
 extern f32 lbl_805FDC1C;
@@ -15,17 +11,10 @@ extern "C++" void* gEventMgr;
 extern "C" u8* fn_800C52F0(u8* p, s32 del);  // 0x800C52F0 (C++ linkage in small_800C.cpp)
 
 extern "C" {
-extern u8 lbl_803C49A8[];
 
-extern u8 lbl_803C54D4[];
-extern u8 lbl_803C5498[];
-extern u8 lbl_805FAEF0[];
 extern u8 lbl_80347440[];
 extern u8 lbl_80381370[];
 
-u8* fn_80142500(void* p);                                    // 0x80142500
-void fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
-void fn_80052638(void);                                   // 0x80052638
 void StopExperimentSound(void* obj, u32 id);                // (see src/leaf/auto_03_80099AD8_text.cpp)
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);            // 0x8000C7F4
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
@@ -35,24 +24,6 @@ void operator_delete(void* p);                              // 0x801D426C
 void fn_8018D4CC(void* p);                                  // 0x8018D4CC (free)
 void GameLogDebug(const char* fmt, ...);                     // 0x8018D1FC
 u8* fn_800CD7D8(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
-
-// 0x80010FF4
-// Sets the 3-float state block lbl_803C49A8 (c1, c2, c1), then tail-calls fn_80142500 on lbl_805FAEF0.
-u8* fn_80010FF4(void) {
-    *(f32*)(lbl_803C49A8 + 0x0) = lbl_805FC6C4;
-    *(f32*)(lbl_803C49A8 + 0x4) = lbl_805FC6C8;
-    *(f32*)(lbl_803C49A8 + 0x8) = lbl_805FC6C4;
-    return fn_80142500(lbl_805FAEF0);
-}
-
-// 0x8005CA4C
-// Sets three floats in lbl_803C54D4, then tail-calls fn_8032F1E8 on lbl_803C5498 with fn_80052638.
-void fn_8005CA4C(void) {
-    *(f32*)(lbl_803C54D4 + 0x0) = lbl_805FD300;
-    *(f32*)(lbl_803C54D4 + 0x4) = lbl_805FD304;
-    *(f32*)(lbl_803C54D4 + 0x8) = lbl_805FD300;
-    fn_8032F1E8(lbl_803C5498, (void (*)(void))fn_80052638, 0, 0xC, 4);
-}
 
 // 0x8007E880
 // Clears the two experiment fields in the sub-object at +0x1f4; if the sound flag at +0x394 was set,

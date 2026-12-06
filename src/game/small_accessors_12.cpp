@@ -116,28 +116,6 @@ extern "C" void ScalarCopy(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
 }
 
-// 0x8005B648
-extern "C" void CharacterSetTurningRate(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x9DC) = f1;
-}
-
-// 0x8005353C
-extern "C" void CharacterSetMoveInNIS(u8* a3, s32 a4) {
-    if (*(s32*)(a3 + 0xA00) != 0) {
-        *(u8*)(a3 + 0x895) = (u8)a4;
-    }
-}
-
-// 0x80053550
-extern "C" void fn_80053550(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0xA00) = a4;
-}
-
-// 0x80053AE8
-extern "C" void fn_80053AE8(u8* a3, s32 a4) {
-    *(u32*)(a3 + 0x0) |= (u32)a4;
-}
-
 // 0x800505B0
 extern "C" void fn_800505B0(u8* a3) {
     *(u32*)(a3 + 0x15C) |= 0x400000u;
