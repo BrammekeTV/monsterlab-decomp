@@ -49,16 +49,6 @@ extern "C" u8 Token_IsMoving(u8* a3) {
     return *(u8*)(a3 + 0x26C);
 }
 
-// 0x8007C124
-extern "C" u32 WeldingGun_ShookThisFrame(u8* a3) {
-    return *(u8*)(a3 + 0x354);
-}
-
-// 0x8007C138
-extern "C" f32 WeldingGun_GetHeat(u8* a3) {
-    return *(f32*)(a3 + 0x298);
-}
-
 // 0x800549F4
 extern "C" f32 fn_800549F4(u8* a3) {
     return *(f32*)(a3 + 0x24);

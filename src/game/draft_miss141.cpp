@@ -6,17 +6,12 @@ extern "C++" u8 lbl_8035A760[];
 extern u8 gWorldState[];
 
 extern u8 lbl_8047C640[];
-extern f32 lbl_803474D8[];
-extern f32 lbl_803474E8[];
 
 extern u8 lbl_80383B60[];
 extern u8 lbl_803C4298[];
 extern u8 lbl_805FB1A1;
 extern f32 lbl_805FD5D8;
 extern f32 lbl_805FD5DC;
-
-extern f32 lbl_805FD748;
-extern f32 lbl_805FD74C;
 
 extern f32 lbl_805FE348;
 extern f32 lbl_805FE34C;
@@ -30,7 +25,6 @@ extern "C" {
 u8* Instructions_Construct(u8* p, void* a);
 f32 fn_801D8AD4(u8* p);
 
-s32 RaySceneTest(void* ray);
 // 0x8032F1E8
 void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 void fn_800C82BC(void);
@@ -75,23 +69,6 @@ void fn_8006FC04(void) {
             *(s32*)(entry + 0x30) &= ~1;
         }
     }
-}
-
-// 0x8007CED8
-// Resets the ray-probe block and stores the two per-hit-type float values looked up from RaySceneTest.
-u8* WeldingMeter_Construct(u8* arg0) {
-    s32 hit;
-    *(f32*)(arg0 + 0x0) = lbl_805FD748;
-    *(s32*)(arg0 + 0x4) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = 0;
-    *(s32*)(arg0 + 0x10) = 0;
-    *(f32*)(arg0 + 0x14) = lbl_805FD74C;
-    *(s32*)(arg0 + 0x20) = 0;
-    hit = RaySceneTest(arg0);
-    *(f32*)(arg0 + 0x18) = lbl_803474D8[hit];
-    *(f32*)(arg0 + 0x1C) = lbl_803474E8[hit];
-    return arg0;
 }
 
 // 0x800BF97C

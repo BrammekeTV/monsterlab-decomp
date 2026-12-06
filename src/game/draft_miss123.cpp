@@ -21,12 +21,6 @@ void StopExperimentSound(void* owner, u32 id);
 
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (operator new)
 
-f64  floor(f64 x);                                              // 0x8033ED6C (floor)
-
-void fn_8007C5B4(u8* obj, u8* a, u8* b);
-void fn_8007A3F4(u8* obj, u8* a, u8* b);
-void fn_8007C5E4(u8* obj, s32* w, s32* h);
-void fn_8007A418(u8* obj, u8* a, u8* b);
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)
 void fn_800980F8(u8* p, s32 b);                                       // 0x800980F8
 void fn_800712B4(void);                                               // 0x800712B4
@@ -76,11 +70,6 @@ static inline f32 Clamp01(f32 v) {
     if (v < 0.0f) return 0.0f;
     if (v > 1.0f) return 1.0f;
     return v;
-}
-
-// floor(n * frac) as an int.
-static inline s32 FloorMul(s32 n, f32 frac) {
-    return (s32)(f32)floor((f64)((f32)n * frac));
 }
 
 // Number of occupied slots (slot + 0x26C > 0) among the *(p + 0x1B4) pointers at p + 0x9C.
@@ -165,52 +154,6 @@ void fn_8006FD18(void) {
     *(f32*)(AsExperiment(lbl_805FB134) + 0x84) = 0.5f;
     fn_80070FD8(AsExperiment(lbl_805FB134));
     *(f32*)(AsExperiment(lbl_805FB134) + 0x88) = 0.0f;
-}
-
-// 0x8007A8D0
-// Converts two world-space rects (a2..a5 are the corner points) into the pixel rects stored in out:
-// out[0..5] from the first viewport pair, out[6]/[7] the viewport size.
-void WeldingPlate_WorldRectsToPixels(u8* arg0, u8* out, f32* a2, f32* a3, f32* a4, f32* a5) {
-    f32 A[2];
-    f32 B[2];
-    f32 C[2];
-    f32 D[2];
-    s32 w;
-    s32 h;
-    f32 fw;
-    f32 fh;
-    fn_8007C5B4(*(u8**)arg0, (u8*)A, (u8*)B);
-    fn_8007A3F4(*(u8**)(arg0 + 4), (u8*)C, (u8*)D);
-    fn_8007C5E4(*(u8**)arg0, &w, &h);
-    fn_8007A418(*(u8**)(arg0 + 4), (u8*)&fw, (u8*)&fh);
-    s32 W = (s32)fw;
-    s32 H = (s32)fh;
-    *(s32*)(out + 0x18) = W;
-    *(s32*)(out + 0x1C) = H;
-
-    f32 dy = D[1] - C[1];
-    f32 dx = D[0] - C[0];
-    s32 v = FloorMul(W, (a2[1] - C[1]) / dy);
-    *(s32*)(out + 0x0) = v;
-    if (v < 0) *(s32*)(out + 0x0) = 0;
-    *(s32*)(out + 0x10) = FloorMul(W, (a3[1] - C[1]) / dy) - *(s32*)(out + 0x0);
-    v = FloorMul(H, (a2[0] - C[0]) / dx);
-    *(s32*)(out + 0x4) = v;
-    if (v < 0) *(s32*)(out + 0x4) = 0;
-    *(s32*)(out + 0x14) = FloorMul(H, (a3[0] - C[0]) / dx) - *(s32*)(out + 0x4);
-
-    f32 dy2 = B[1] - A[1];
-    f32 dx2 = B[0] - A[0];
-    *(s32*)(out + 0x8) = FloorMul(w, (a4[1] - A[1]) / dy2);
-    s32 r5 = FloorMul(w, (a5[1] - A[1]) / dy2) - *(s32*)(out + 0x8);
-    if (r5 + *(s32*)(out + 0x8) > w) r5 = w - *(s32*)(out + 0x8);
-    if (r5 + *(s32*)(out + 0x0) > W) r5 = W - *(s32*)(out + 0x0);
-    *(s32*)(out + 0x10) = r5;
-    *(s32*)(out + 0xC) = h - FloorMul(h, (a5[0] - A[0]) / dx2);
-    s32 r6 = (h - FloorMul(h, (a4[0] - A[0]) / dx2)) - *(s32*)(out + 0xC);
-    if (r6 + *(s32*)(out + 0x4) > H) r6 = H - *(s32*)(out + 0x4);
-    if (r6 + *(s32*)(out + 0xC) > h) r6 = h - *(s32*)(out + 0x8);
-    *(s32*)(out + 0x14) = r6;
 }
 
 // 0x8008B430

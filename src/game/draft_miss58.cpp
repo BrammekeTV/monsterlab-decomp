@@ -22,8 +22,7 @@ void   fn_8007A3F4(u8* a3, u8* a4, u8* a5);                          // 0x8007A3
 s32   WeldingPlate_ClipRect(u8* a, f32* b, f32* c, f32* d, f32* e, f32* f, f32* g); // 0x8007AC80
 void  WeldingPlate_WorldRectsToPixels(u8* a, u8* out, f32* b, f32* c, f32* d, f32* e);  // 0x8007A8D0
 void  WeldingPlate_StampMask(u8* a, u8* st, u8* b, u8* c);                     // 0x8007A68C
-void  fn_801B4EA4(u8* obj, s32 flag);                               // 0x801B4EA4
-void* fn_801DA758(void* v);                                         // 0x801DA758
+
 void  QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
 
 void  fn_800A7D88(void* obj, u32 hash);                             // 0x800A7D88 (send event hash to obj)
@@ -216,56 +215,6 @@ s32 WeldingGun_WeldPlate(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     WeldingPlate_WorldRectsToPixels(arg0, s58, s20, s18, s10, s8);
     WeldingPlate_StampMask(arg0, s58, arg1, arg2);
     return 1;
-}
-
-// 0x8007C958
-// Places the two attached objects at arg1 plus their offsets (flagging them dirty), then rebuilds
-// the box at +0x28..+0x34 from the second object's bounds shifted by its position.
-void WeldingPlate_Place(u8* arg0, f32* arg1) {
-    u8* a = *(u8**)arg0;
-    if (a != NULL) {
-        f32 x = arg1[0] + *(f32*)(arg0 + 0xc);
-        f32 y = arg1[1] + *(f32*)(arg0 + 0x10);
-        f32 z = arg1[2] + *(f32*)(arg0 + 0x14);
-        u8* in = *(u8**)(a + 4);
-        *(f32*)(in + 0x0) = x;
-        *(f32*)(in + 0x4) = y;
-        *(f32*)(in + 0x8) = z;
-        *(u32*)(*(u8**)(a + 4) + 0x20) |= 0x8000;
-        *(u32*)(*(u8**)(a + 4) + 0x20) |= 0x10000000;
-        *(u32*)(*(u8**)(a + 4) + 0x20) |= 0x4000;
-        *(u32*)(*(u8**)(a + 4) + 0x20) |= 0x10000000;
-        fn_801B4EA4(a, 0);
-    }
-    u8* b = *(u8**)(arg0 + 4);
-    {
-        f32 x = arg1[0] + *(f32*)(arg0 + 0x18);
-        f32 y = arg1[1] + *(f32*)(arg0 + 0x1c);
-        f32 z = arg1[2] + *(f32*)(arg0 + 0x20);
-        u8* in = *(u8**)(b + 4);
-        *(f32*)(in + 0x0) = x;
-        *(f32*)(in + 0x4) = y;
-        *(f32*)(in + 0x8) = z;
-        *(u32*)(*(u8**)(b + 4) + 0x20) |= 0x8000;
-        *(u32*)(*(u8**)(b + 4) + 0x20) |= 0x10000000;
-        *(u32*)(*(u8**)(b + 4) + 0x20) |= 0x4000;
-        *(u32*)(*(u8**)(b + 4) + 0x20) |= 0x10000000;
-        fn_801B4EA4(b, 0);
-    }
-    u8* bb = *(u8**)(arg0 + 4);
-    typedef void* (*GetFn)(u8*);
-    u8* bounds = *(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)bb + 0xc))(bb)) + 0x10);
-    f32 b30 = *(f32*)(bounds + 0x30);
-    f32 b38 = *(f32*)(bounds + 0x38);
-    f32 b3c = *(f32*)(bounds + 0x3c);
-    f32 b44 = *(f32*)(bounds + 0x44);
-    u8* pos = *(u8**)(*(u8**)(arg0 + 4) + 4);
-    f32 px = *(f32*)(pos + 0x0);
-    f32 pz = *(f32*)(pos + 0x8);
-    *(f32*)(arg0 + 0x28) = b30 + px;
-    *(f32*)(arg0 + 0x2c) = b38 + pz;
-    *(f32*)(arg0 + 0x30) = b3c + px;
-    *(f32*)(arg0 + 0x34) = b44 + pz;
 }
 
 // 0x800291C8

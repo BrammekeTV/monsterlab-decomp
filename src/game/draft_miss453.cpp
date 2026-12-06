@@ -7,11 +7,6 @@ extern "C" {
 extern "C++" void fn_800C5348(u8* p, u8* owner);   // 0x800C5348 (C++ linkage in small_800C.cpp)
 
 extern "C" {
-extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
-
-extern u8 lbl_8035AD08[];          // vtable
-
-extern u8 lbl_805FB140[];          // pointer slot (welding state)
 
 extern f32 lbl_805FDEA8;           // float constant
 
@@ -23,45 +18,11 @@ void*  fn_80070F4C(void);                                  // 0x80070F4C
 void   ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                          // 0x800715B8
 void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 
-u8*    fn_8007C4CC(u8* p, s32 del);                        // 0x8007C4CC
-void   ExperimentBase_Delete(u8* p, s32 a);                          // 0x8006FAF4
-void   WeldingGun_ResetPointer(u8* p);                                 // 0x8007B150
-u8*    fn_8007CF54(u8* p, s32 del);                       // 0x8007CF54
-
 void   fn_8009BBCC(s32 a, s32 b, u8* obj);                 // 0x8009BBCC
-void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
-void   BufferFree(void* p);
 
-void   operator_delete(void* p);
 }
 
 extern "C" {
-
-// 0x80078014
-// Deleting destructor for the menu object: resets the vtable and globals, releases the
-// sub-objects and arrays, and frees the object itself when arg1 > 0. Returns arg0.
-u8* Welding_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        u8* h = *(u8**)(arg0 + 0x760);
-        *(void**)(arg0 + 0x4) = lbl_8035AD08;
-        if (h != NULL) {
-            fn_8007CF54(h, 1);
-            *(void**)(arg0 + 0x760) = NULL;
-        }
-        *(void**)(lbl_803C4298 + 0x4) = *(void**)(lbl_803C4298 + 0x8);
-        u8* arr = *(u8**)(arg0 + 0x758);
-        (*(void (**)(u8*, s32))(*(u8**)arr + 0x8))(arr, -1);
-        BufferFree(*(void**)(arg0 + 0x758));
-        WeldingGun_ResetPointer(*(u8**)(arg0 + 0x75C));
-        *(void**)lbl_805FB140 = NULL;
-        __destroy_arr(arg0 + 0x258, (void (*)(void*, s32))fn_8007C4CC, 0x40, 0x14);
-        fn_8007C4CC(arg0 + 0x210, -1);
-        fn_8007C4CC(arg0 + 0x1D0, -1);
-        ExperimentBase_Delete(arg0, 0);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
-}
 
 // 0x8009BEC0
 // Looks up the entry of the list at +0x78 for index +0x6C (valid while within the window

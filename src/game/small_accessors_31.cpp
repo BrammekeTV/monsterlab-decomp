@@ -30,11 +30,6 @@ extern "C" void fn_8006F698(u8* a3) {
     fn_801B4520(a3);
 }
 
-// 0x80079E18
-extern "C" void Welding_UpdateHints(u8* a3, f32 f1) {
-    ExperimentBase_UpdateHints(a3, f1);
-}
-
 // 0x80079F60
 extern "C" void fn_80079F60(void) {
     app_StopMusic();

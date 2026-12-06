@@ -11,21 +11,18 @@ extern "C" {
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 u32 RandomU32(void);                                       // 0x80143460
 s32 RaySceneTest(void* ray);                               // 0x80070458 (asm takes no argument)
-void* ScreenSetFindElement(void* set, u32 hash);           // 0x80198F18
-void* ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
+
 void StickRead(s32 channel, f32* x, f32* y);               // 0x80147704
 void UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);           // 0x80199AEC
 void UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);  // 0x8019BB1C
 void* fn_80070F4C(void);                                   // 0x80070F4C
 void fn_80070FAC(u8* p, f32 v);                            // 0x80070FAC
-void fn_800712B4(void);                                    // 0x800712B4
-void fn_800712B8(void);                                    // 0x800712B8
+
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x800712BC
 void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            // 0x800715B8
 void fn_80071838(u8* arg0, u32 arg1);                      // 0x80071838
-u8* WeldingGet(void);                                     // 0x80078BB0 (returns a pointer; leaf has s32)
-f32 WeldingGun_GetHeat(u8* a3);                                   // 0x8007C138
+
 void fn_8009E2AC(u8* arg0, s32 arg1);                      // 0x8009E2AC
 void fn_800A9B9C(u8* self, f32 dt);                        // 0x800A9B9C
 void fn_800AA094(u8* self, f32 dt);                        // 0x800AA094
@@ -39,7 +36,7 @@ s32 fn_800B13B8(u8* p);                                    // 0x800B13B8
 void fn_800C324C(u8* a, u8* b, f32 c);                     // 0x800C324C
 f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 void fn_800C597C(u8* outQuat, u8* pos, f32 t);             // 0x800C597C
-u8* fn_8015A210(u8* p, s32 a, s32* out, s32 b);            // 0x8015A210
+
 s32 fn_8019BC80(u8* arg0, u32 arg1);                       // 0x8019BC80
 s32 UISlider_SetMinValueImpl(u8* a3, f32 f1);                           // 0x801A403C
 s32 UISlider_SetMaxValueImpl(u8* a3, f32 f1);                           // 0x801A4050
@@ -47,15 +44,9 @@ s32 UISlider_SetEaseSpeed(u8* a3, f32 f1);                           // 0x801A40
 
 extern f32 lbl_80346378[];     // 0x80346378 (float table indexed by RaySceneTest)
 extern f32 lbl_80346388[];     // 0x80346388 (float table indexed by RaySceneTest)
-extern u32 lbl_80347D60[];     // 0x80347D60 (5 element hashes, experiment screen)
-extern f32 lbl_803474C8[];     // 0x803474C8 (3 floats: meter colour r,g,b)
+
 extern u8 lbl_803C4298[];      // 0x803C4298
-extern f32 lbl_805FD748;       // 0x805FD748 (0.0)
-extern f32 lbl_805FD750;       // 0x805FD750 (100.0)
-extern f32 lbl_805FD760;       // 0x805FD760 (1.0)
-extern f32 lbl_805FD764;       // 0x805FD764 (score multiplier)
-extern f32 lbl_805FD768;       // 0x805FD768 (score multiplier)
-extern f32 lbl_805FD76C;       // 0x805FD76C (meter scale)
+
 extern f32 lbl_805FD928;       // 0x805FD928 (0.0)
 extern f32 lbl_805FD934;       // 0x805FD934 (1.0)
 extern f32 lbl_805FD940;       // 0x805FD940
@@ -74,117 +65,10 @@ extern f32 lbl_805FDF58;       // 0x805FDF58
 extern f32 lbl_805FDF5C;       // 0x805FDF5C (100.0)
 
 }
-extern "C++" void fn_8015A2E8(u8* p, u32 unused4, u32 flush);  // 0x8015A2E8 (C++ linkage)
+
 extern "C++" void* gEventMgr;     // 0x805FB6C8
-extern "C++" void* gScreenSets;   // 0x805FB654
 
 extern "C" {
-
-// 0x8007D004
-// Tallies the cells of a grid (two flag nibbles per byte, clearing the counted bits with 0xDD),
-// then moves the meter at +0x14 by the weighted counts and clamps it to 0..100.
-void WeldingMeter_TallyCells(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
-    s32 sp8;
-    if (arg3 == 0) return;
-
-    u8* base = fn_8015A210(arg1, 0, &sp8, 0);
-    s32 neg = 0;
-    *(s32*)(arg0 + 0x4) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-    for (s32 row = 0; row < arg3; row++) {
-        u8* p = base + sp8 * arg2 + row * sp8;
-        for (s32 i = 0; i < (s32)(*(u16*)arg1 >> 1); i++) {
-            u8 b = *p;
-            u32 lo = b & 0xF;
-            if (!((b >> 4) & 1)) {
-                *(s32*)(arg0 + 0x4) += 1;
-                if ((b >> 5) & 1) *(s32*)(arg0 + 0x8) += 1;
-                else neg += 1;
-            }
-            if (!(lo & 1)) {
-                *(s32*)(arg0 + 0x4) += 1;
-                if ((lo >> 1) & 1) *(s32*)(arg0 + 0x8) += 1;
-                else neg += 1;
-            }
-            *p = *p & 0xDD;
-            p += 1;
-        }
-    }
-    fn_8015A2E8(arg1, 0, 1);
-
-    s32 total = *(s32*)(arg0 + 0x4);
-    s32 good = *(s32*)(arg0 + 0x8);
-    f32 mulGood = lbl_805FD760;
-    f32 mulBad = mulGood;
-    *(s32*)(arg0 + 0xC) += total;
-    *(s32*)(arg0 + 0x10) += good;
-    if (total > 0) {
-        if (total == good) {
-            mulGood = lbl_805FD764;
-            fn_800712B8();
-        } else if (good == 0) {
-            mulBad = lbl_805FD768;
-            fn_800712B4();
-        }
-    }
-    f32 scale = *(f32*)(arg0 + 0x0);
-    f32 v = (*(f32*)(arg0 + 0x14) + mulGood * (*(f32*)(arg0 + 0x18) * ((f32)good * scale)))
-          - mulBad * (*(f32*)(arg0 + 0x1C) * ((f32)neg * scale));
-    *(f32*)(arg0 + 0x14) = v;
-    if (v > lbl_805FD750) {
-        *(f32*)(arg0 + 0x14) = lbl_805FD750;
-        return;
-    }
-    if (v < lbl_805FD748) {
-        *(f32*)(arg0 + 0x14) = lbl_805FD748;
-    }
-}
-
-// 0x8007D2C8
-// Experiment screen: when the current screen set is UI_MSA_Experiments, lights the first N element
-// widgets (N = 0..5 from the meter value) with the meter colour and hides the rest.
-void Welding_UpdateMeterHud(u8* arg0) {
-    u32 hashes[5];
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    if (*(u32*)sets != 0xF611F736u) return;  // UI_MSA_Experiments
-
-    f32 pct = *(f32*)(arg0 + 0x14) / lbl_805FD750;
-    fn_80070FAC(WeldingGet(), pct);
-    s32 n = (s32)(lbl_805FD76C * WeldingGun_GetHeat(*(u8**)(WeldingGet() + 0x75C)));
-    if (n > 5) n = 5;
-    *(s32*)(arg0 + 0x20) = n;
-
-    f32 r = lbl_805FD748;
-    f32 g = r;
-    f32 b = r;
-    for (s32 i = 0; i < 5; i++) hashes[i] = lbl_80347D60[i];
-    if (n < 6) {
-        if (n >= 1) {
-            r = lbl_803474C8[0];
-            g = lbl_803474C8[1];
-            b = lbl_803474C8[2];
-        }
-    }
-    f32 a = lbl_805FD760;
-
-    s32 i = 0;
-    for (; i < n; i++) {
-        u8* el = (u8*)ScreenSetFindElement(sets, hashes[i]);
-        if (el != NULL) {
-            (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 0x22);
-            *(f32*)(el + 0x80) = r;
-            *(f32*)(el + 0x84) = g;
-            *(f32*)(el + 0x88) = b;
-            *(f32*)(el + 0x8C) = a;
-        }
-    }
-    for (; n < 5; n++) {
-        u8* el = (u8*)ScreenSetFindElement(sets, hashes[n]);
-        if (el != NULL) {
-            (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        }
-    }
-}
 
 // 0x8008751C
 // Finds the HUD child widgets: three progress bars (+0x7F0/+0x7F4/+0x7F8, each reset to 0..100
