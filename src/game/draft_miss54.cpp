@@ -12,7 +12,6 @@ extern "C" {
 extern "C++" void* gEventMgr;           // 0x805FB6C8
 
 extern "C" {
-extern u8 gWorldState[];                // 0x803E6D00
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 
@@ -29,26 +28,7 @@ u8* fn_801F9544(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
 extern u8 lbl_8040D500[];               // 0x8040D500
 
-struct Locator;
-Locator* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
-void RobotEvolution_FindZoneObjects(u8* p);                // 0x8008F1F8
-BOOL fn_80216BF0(u8* p);               // 0x80216BF0
-s32 RaySceneTest(void* ray);            // 0x80070458
-s32 fn_80216C60(u8* p, s32 a);          // 0x80216C60
-void fn_801F8F34(u8* p, f32 v);          // 0x801F8F34
-void fn_801F8FA0(u8* p, f32 v);          // 0x801F8FA0
-void fn_801F8628(u8* obj, s8* src, s32 n);   // 0x801F8628
-u8* fn_801B3308(void);                  // 0x801B3308
-void PtrListAddUnique(u8* p, u8* q);         // 0x801B3310
-void fn_801B3378(u8* p, u8* key);       // 0x801B3378
-void RobotEvolutionDoor_Reset(u8* p);                 // 0x80091E44
-void RobotEvolutionSmasher_Reset(u8* p);                // 0x80093A88
-void RobotEvolutionRobot_Reset(u8* p);                // 0x800923DC
-void TextureRelease(void* tex);         // 0x80184028
-
 void* fn_801D40E0(s32 n);               // 0x801D40E0
-
-extern f32 lbl_80347200[4];             // 0x80347200
 
 void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
@@ -67,13 +47,6 @@ extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
 extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
 extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
 // @@DECLS
-}
-
-// Drops one reference of a texture-like object; releases it when the count (+0x24) hits zero.
-static void ReleaseRef(u8* tex) {
-    s32 n = *(s32*)(tex + 0x24) - 1;
-    *(s32*)(tex + 0x24) = n;
-    if (n == 0) TextureRelease(tex);
 }
 
 // In-order successor in a tree whose nodes hold left +0, right +4 and parent +8 (low bit = colour).
@@ -157,66 +130,6 @@ void* fn_8007AFC4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x38C) = *(f32*)(t + 0x1C);
     return arg0;
-}
-
-// 0x8008F068
-// Setup: calls the owner slot +0x54, looks up nine locators (+0x284..+0x2A4), sets the ray
-// test height (+0x7E8 = 70) and the matching +0x7EC value from lbl_80347200, then configures
-// the +0x35C sub-object and registers it.
-void RobotEvolution_Init(u8* arg0) {
-    (*(void (**)(u8*))(*(u8**)(arg0 + 0x4) + 0x54))(arg0);
-    *(Locator**)(arg0 + 0x284) = WorldFindLocator(gWorldState, 0xB0D82495u);
-    *(Locator**)(arg0 + 0x288) = WorldFindLocator(gWorldState, 0x29D1752Fu);
-    *(Locator**)(arg0 + 0x28C) = WorldFindLocator(gWorldState, 0x5ED645B9u);
-    *(Locator**)(arg0 + 0x290) = WorldFindLocator(gWorldState, 0x2663C0F0u);
-    *(Locator**)(arg0 + 0x294) = WorldFindLocator(gWorldState, 0xBF6A914Au);
-    *(Locator**)(arg0 + 0x298) = WorldFindLocator(gWorldState, 0xC86DA1DCu);
-    *(Locator**)(arg0 + 0x29C) = WorldFindLocator(gWorldState, 0xCF0BE857u);
-    *(Locator**)(arg0 + 0x2A0) = WorldFindLocator(gWorldState, 0x5602B9EDu);
-    *(Locator**)(arg0 + 0x2A4) = WorldFindLocator(gWorldState, 0x2105897Bu);
-    RobotEvolution_FindZoneObjects(arg0);
-    fn_80216BF0(arg0 + 0x2A8);
-    *(f32*)(arg0 + 0x7E8) = 70.0f;
-    s32 r = RaySceneTest(NULL);   // the argument is ignored (returns a global)
-    *(f32*)(arg0 + 0x7EC) = (r <= 3 && r >= 0) ? lbl_80347200[r] : lbl_80347200[0];
-    fn_801F8F34(arg0 + 0x35C, 0.1f);
-    fn_801F8FA0(arg0 + 0x35C, 0.3f);
-    s8 flags[3] = {0, -1, 0};
-    fn_801F8628(arg0 + 0x35C, flags, 1);
-    *(s32*)(arg0 + 0x3F4) = 0;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x35C);
-}
-
-// 0x8008F7D4
-// Teardown counterpart of RobotEvolution_Init: unregisters +0x35C, resets the three sub-records
-// (+0x1F8, +0xA8, +0x180 arrays), restores the owner +0xB0 float, drops the texture at
-// +0x358 and clears the state fields.
-void RobotEvolution_Clear(u8* arg0) {
-    fn_801B3378(fn_801B3308(), arg0 + 0x35C);
-    for (s32 i = 0; i < 3; i++) {
-        *(s32*)(arg0 + 0x98 + i * 4) = 0;
-        RobotEvolutionDoor_Reset(arg0 + 0x1F8 + i * 0x14);
-        RobotEvolutionRobot_Reset(arg0 + 0xA8 + i * 0x48);
-        RobotEvolutionSmasher_Reset(arg0 + 0x180 + i * 0x28);
-    }
-    u8* owner = *(u8**)(arg0 + 0x90);
-    u8* r = (*(u8* (**)(u8*))(*(u8**)owner + 0x10))(owner);
-    if (r != NULL) *(f32*)(r + 0xB0) = *(f32*)(arg0 + 0x94);
-    *(void**)(arg0 + 0x90) = NULL;
-    *(s32*)(arg0 + 0xA4) = 0;
-    *(s32*)(arg0 + 0x7E0) = -1;
-    *(u8*)(arg0 + 0x7E4) = 0;
-    if (*(u8**)(arg0 + 0x358) != NULL) {
-        UIElement_PlayUIAnim(0x7DBA57FFu, 0x3D242667u);
-        ReleaseRef(*(u8**)(arg0 + 0x358));
-        *(void**)(arg0 + 0x358) = NULL;
-    }
-    *(s32*)(arg0 + 0x7F4) = 0;
-    *(s32*)(arg0 + 0x7F8) = 0;
-    *(s32*)(arg0 + 0x354) = 1;
-    *(f32*)(arg0 + 0x800) = 0.0f;
-    *(f32*)(arg0 + 0x804) = 0.0f;
-    fn_80216C60(arg0 + 0x2A8, 0);
 }
 
 // 0x800995AC
