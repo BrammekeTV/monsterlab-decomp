@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "15:13",
+   "text": "Naming batch 2: 134 more functions now have real names: battle AI, audio, conversations and characters (#415)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "15:08",
    "text": "63 more functions decompiled: float stores and copies and small value accessors, each checked against the original; 7192 functions hand-written (#413)"
   },
