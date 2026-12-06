@@ -49,7 +49,7 @@ void fn_801BC868(void* blk);                               // 0x801BC868
 void fn_801BE3A4(u8* p);                                   // 0x801BE3A4
 void fn_801C37EC(void* blk);                               // 0x801C37EC
 void fn_801C3A64(u8* p);                                   // 0x801C3A64
-void fn_801CAD70(void* mgr, void* view);                   // 0x801CAD70
+void fn_801CAD70(void);                   // 0x801CAD70
 void fn_801CB414(void* mgr, int a);                        // 0x801CB414
 void fn_801D2C00(void* blk);  // 0x801D2C00
 u8*  fn_801D66B4(void);                                    // 0x801D66B4
@@ -269,7 +269,7 @@ void fn_8000A6AC(void) {
         fn_801CB414(lbl_8047C760, 1);
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 2);
         *(s32*)((u8*)gMainView + 0x188) = 1;
-        fn_801CAD70(lbl_8047C760, (void*)gMainView);
+        fn_801CAD70();
         fn_80170044((void*)gMainView);
         RendBudgetCheck();
     } else {

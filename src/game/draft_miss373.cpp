@@ -21,13 +21,13 @@ void fn_80163A14(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163A14
 void fn_8016481C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x8016481C
 void fn_80165320(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80165320
 void fn_80165D70(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80165D70
-void fn_80166034(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166034
+void fn_80166034(u8* mgr, u8* dst);   // 0x80166034
 void fn_80166314(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166314
 void fn_801664C4(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801664C4
 void fn_80166B68(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166B68
 void fn_80166EB0(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166EB0
 void fn_80168100(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168100
-void fn_80168350(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168350
+void fn_80168350(u8* mgr, u8* dst);   // 0x80168350
 void fn_801688D4(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801688D4
 void fn_80168D1C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168D1C
 void fn_801691A8(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801691A8
@@ -340,7 +340,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
         fn_801664C4(mgr, item, params, link);
         break;
     case 7:
-        fn_80168350(mgr, item, params, link);
+        fn_80168350(mgr, item);
         break;
     case 8:
         if (params == NULL) {
@@ -361,7 +361,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
         fn_80168100(mgr, item, params, link);
         break;
     case 10:
-        fn_80166034(mgr, item, params, link);
+        fn_80166034(mgr, item);
         break;
     case 11:
         if (params == NULL) {
