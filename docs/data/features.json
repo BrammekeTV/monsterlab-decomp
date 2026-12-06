@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "18:09",
+   "text": "The game's 143 menu particle effects now appear on the PC; the playthrough is re-recorded through Pumpkin Panic for that and for the village patrols now moving as on the Wii (patrol 7 onward still to redo, #431). Naming batch 7: 87 minigame functions named (#427)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "17:44",
    "text": "Code tidy-up: the lab, I.G.O.R., map and travel functions now live in their own system files (#429). 46 more small accessor functions decompiled and placed in their system files, each checked against the original (#428)"
   },
