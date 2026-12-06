@@ -3488,3 +3488,78 @@ extern "C" s32 fn_80220974(f32 f1) {
     if (!(f1 < *(f32*)lbl_80600614)) return 0;
     return 1;
 }
+
+extern "C" void BattleOnListenerDone(u8*, u32);
+
+extern "C" s32  fn_801ED1F8(u8*, u32);
+
+extern u8 lbl_80388D88[];
+
+extern u8 lbl_80388E18[];
+
+extern u8 lbl_80388E30[];
+
+extern u8 lbl_80388E50[];
+
+extern "C" s32 fn_8021FB28(void);
+
+// 0x8005015C
+extern "C" s32 LimbHasEffect(u8* a3, s32 a4) { return fn_801ED1F8(a3 + 0x94, a4); }
+
+// Round, effect, lab reward, part and save records.
+// 0x8020E650
+extern "C" void FighterSlotSetLink(s32 a3, u8* a4, s32 a5, u8* a6, s32 a7) {
+    *(s32*)(a4 + *(s32*)(a6 + 4) * 4 + 0xC) = a5;
+    *(s32*)(a6 + 8) = a7;
+}
+
+// Battle listeners and object bases.
+// 0x8020E9CC
+extern "C" void LimbLink_BaseInit(u8* a3, s32 a4) {
+    *(s32*)(a3 + 4) = a4;
+    *(void**)a3 = lbl_80388D88;
+}
+
+// 0x8020F228
+extern "C" void BattleListener_Init(u8* a3, s32 a4) {
+    *(s32*)(a3 + 8) = a4;
+    *(void**)a3 = lbl_80388E18;
+}
+
+// 0x8020F290
+extern "C" void BattleListener_Done(u8* a3) {
+    *(s32*)(a3 + 4) = 0;
+    BattleOnListenerDone(gBattle, (u32)a3);
+}
+
+// 0x8020F2A4
+extern "C" void BattleIntroOutro_BaseInit(u8* a3) { *(void**)a3 = lbl_80388E30; }
+
+// 0x8020F30C
+extern "C" void BattlePresenter_BaseInit(u8* a3) { *(void**)a3 = lbl_80388E50; }
+
+// 0x802152CC
+extern "C" void RoundNoteEffectEnd(u8* a3, s32 a4, s32 a5, s32 a6) { *(s32*)(a3 + a4 * 0x14 + a5 * 4 + 0xA8) = a6; }
+
+// 0x80216304
+extern "C" u8* EffectInit(u8* a3, s32 a4, s32 a5) {
+    *(s32*)a3 = a4;
+    *(s32*)(a3 + 4) = 0;
+    *(s32*)(a3 + 8) = a5;
+    return a3;
+}
+
+// 0x80216360
+extern "C" void EffectTick(u8* a3) { *(s32*)(a3 + 4) -= 1; }
+
+// 0x8021FA50
+extern "C" void fn_8021FA50(u8* a3) {
+    *(s32*)a3 = 0;
+    *(s32*)(a3 + 4) = 0;
+    *(s32*)(a3 + 8) = 0;
+    *(s32*)(a3 + 12) = 0;
+    *(s32*)(a3 + 16) = 0;
+    *(void**)(a3 + 20) = (void*)fn_8021FB28;
+    *(s32*)(a3 + 24) = 0;
+    a3[28] = 0;
+}

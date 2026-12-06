@@ -1,28 +1,45 @@
-// UIActivationGrid update (UIActivationGrid_Update) and the screen-position-to-world ray helper (UIParticleEffect_Unproject).
-#include <math.h>
 #include "types.h"
+#include <math.h>
 #include "engine/math.h"
 
 extern "C++" void* gScreenSets;     // 0x805FB654
+
 extern "C++" void* lbl_805FB670;    // 0x805FB670 (pad state)
 
 BOOL UIInput_Pressed(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
+
 BOOL UIInput_Repeated(void* obj, u32 mask);   // 0x801982E4 (C++ linkage)
 
 extern "C" {
 u8*    fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf; returns a slot pointer)
+
 s32   fn_8019555C(u8* list);                                  // 0x8019555C (leaf; element count)
+
 void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8
+
 void  UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
-
 }
-
-// Slot pointer returned by fn_8019552C (declared u32 by the other files; pointer-sized here).
-static inline u8** Slot(u8* list, s32 index) { return (u8**)fn_8019552C(list, index); }
 
 typedef void (*VFnF32)(void*, f32);
 
 static const char kBadIndex[] = "UIActivationGrid : index (%d,%d) not valid ...\n";  // 0x803827D8
+
+extern "C" {
+void*       ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
+
+void        UIDebugLog(const char* fmt, ...);              // 0x8018D370 (debug log)
+}
+
+extern const char lbl_80381868[];                           // 0x80381868 (string block)
+
+extern "C" u32 UIActivationGrid_GetIndex(u8* a3);  // 0x8019A9D4
+
+extern "C" {
+void UIActivationGrid_SetIndex(u8* arg0, s32 arg1);  // 0x8019A9EC
+}
+
+// Slot pointer returned by fn_8019552C (declared u32 by the other files; pointer-sized here).
+static inline u8** Slot(u8* list, s32 index) { return (u8**)fn_8019552C(list, index); }
 
 // Looks up grid cell (x,y): the grid is a list of rows, each row a list of cell pointers.
 // Logs and returns NULL when the row or the cell is missing (the second log only passes x).
@@ -48,6 +65,76 @@ static inline u8* GridCell(u8* grid, s32 x, s32 y) {
 }
 
 extern "C" {
+// 0x8018F3A8
+s32 UIActivationGrid_GetCurrentIndex(void) {
+    u8* set;
+    u8* el;
+    if (ScreenSetsCurrent(gScreenSets) == NULL) {
+        UIDebugLog(lbl_80381868 + 0x40);
+        return -1;
+    }
+    set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) {
+        fn_8018D2B8(lbl_80381868 + 0x40);
+        el = NULL;
+    } else {
+        s32 idx = *(s32*)(set + 0x60);
+        if (idx <= 0) {
+            fn_8018D2B8(lbl_80381868 + 0x14C);
+            el = NULL;
+        } else {
+            el = *(u8**)(set + idx * 4 + 0x3C);
+            if (el == NULL) {
+                UIDebugLog(lbl_80381868 + 0x170);
+            }
+        }
+    }
+    if (el == NULL) {
+        return -1;
+    }
+    {
+        u8* sub = *(u8**)(el + 0x144);
+        if (sub == NULL) {
+            fn_8018D2B8(lbl_80381868 + 0x190);
+            return -1;
+        }
+        return (s32)UIActivationGrid_GetIndex(sub);
+    }
+}
+
+// 0x8018F494
+void UIActivationGrid_SetCurrentIndex(s32 a0) {
+    u8* set;
+    u8* el;
+    if (ScreenSetsCurrent(gScreenSets) == NULL) {
+        UIDebugLog(lbl_80381868 + 0x1B8);
+        return;
+    }
+    set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) {
+        fn_8018D2B8(lbl_80381868 + 0x40);
+        el = NULL;
+    } else {
+        s32 idx = *(s32*)(set + 0x60);
+        if (idx <= 0) {
+            fn_8018D2B8(lbl_80381868 + 0x14C);
+            el = NULL;
+        } else {
+            el = *(u8**)(set + idx * 4 + 0x3C);
+            if (el == NULL) {
+                UIDebugLog(lbl_80381868 + 0x170);
+            }
+        }
+    }
+    if (el != NULL) {
+        u8* sub = *(u8**)(el + 0x144);
+        if (sub == NULL) {
+            fn_8018D2B8(lbl_80381868 + 0x1F8);
+            return;
+        }
+        UIActivationGrid_SetIndex(sub, a0);
+    }
+}
 
 // 0x80199E80
 // Per-frame update of a UIActivationGrid: reads the pad (edge or held, flag bit 0), steps the
@@ -237,5 +324,99 @@ s32 UIActivationGrid_Update(u8* grid, f32 dt) {
     }
     return 0;
 }
+}
 
-}  // extern "C"
+// 0x8019A9D4
+extern "C" u32 UIActivationGrid_GetIndex(u8* a3) {
+    u32 size = *(u32*)(a3 + 0xC);
+    u32 stride = *(u32*)(a3 + 0x8);
+    return *(u32*)(a3 + 0x10) + size * stride;
+}
+
+extern "C" {
+// 0x8019A9EC
+void UIActivationGrid_SetIndex(u8* arg0, s32 arg1) {
+    s32 d = *(s32*)(arg0 + 0x8);
+    if (d != 0) {
+        *(s32*)(arg0 + 0xC) = arg1 / d;
+        *(s32*)(arg0 + 0x10) = arg1 % d;
+    }
+}
+}
+
+// 0x8019AA10
+// When a4 is 0 sets bit 0x10 of the flags at +0x0; otherwise clears it. Returns 0.
+extern "C" s32 UIActivationGrid_SetEnabledFlag(u8* a3, s32 a4) {
+    u32 flags = *(u32*)(a3 + 0x0);
+    if (a4 == 0) {
+        flags |= 0x10u;
+    } else {
+        flags &= ~0x10u;
+    }
+    *(u32*)(a3 + 0x0) = flags;
+    return 0;
+}
+
+extern "C" {
+// 0x8019AA3C
+void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
+    s32 cur_y = *(s32*)(arg0 + 0x10);
+    s32 old_x;
+    u8* a3;
+
+    if (cur_y != arg2 || *(s32*)(arg0 + 0xC) != arg1) {
+        u8* cell = NULL;
+        u8* sub = NULL;
+        u8* spr = NULL;
+        old_x = *(s32*)(arg0 + 0xC);
+        if (fn_8019555C(*(u8**)(arg0 + 0x4)) > old_x) {
+            cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), old_x);
+        }
+        if (cell == NULL) {
+            fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, cur_y);
+            spr = NULL;
+        } else {
+            if (fn_8019555C(cell) > cur_y) {
+                sub = fn_8019552C(cell, cur_y);
+            }
+            if (sub == NULL) {
+                fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
+                spr = NULL;
+            } else {
+                spr = *(u8**)sub;
+            }
+        }
+        if (spr != NULL) {
+            UIPlayAnim(spr, 0xF5A9CE6CU);
+        }
+
+        *(s32*)(arg0 + 0x18) = cur_y;
+        *(s32*)(arg0 + 0x14) = old_x;
+        *(s32*)(arg0 + 0xC) = arg1;
+        *(s32*)(arg0 + 0x10) = arg2;
+
+        cell = NULL;
+        sub = NULL;
+        if (fn_8019555C(*(u8**)(arg0 + 0x4)) > arg1) {
+            cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), arg1);
+        }
+        if (cell == NULL) {
+            fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, arg2);
+            a3 = NULL;
+        } else {
+            if (fn_8019555C(cell) > arg2) {
+                sub = fn_8019552C(cell, arg2);
+            }
+            if (sub == NULL) {
+                fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
+                a3 = NULL;
+            } else {
+                a3 = *(u8**)sub;
+            }
+        }
+        if (a3 != NULL) {
+            UIPlayAnim(a3, 0x705598E1U);
+        }
+    }
+}
+}

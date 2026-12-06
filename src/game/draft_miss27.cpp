@@ -19,9 +19,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 
 s32 MonsterGetName(u8* m, char* out, s32 size);                       // 0x8021C968
-s32    MonsterGetEnergy(u8* m);                                          // 0x8021CB78
 
-s32    PartComputeActionCost(PartInstance* p, u32 actionKey, void* monster); // 0x8021E6EC
 void*  ScreenSetFindWidget(void* set, u32 hash);                         // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                                    // 0x8018D1E4
 u32    StringHash(const char* s);                                        // 0x801EB704
@@ -103,58 +101,6 @@ static void EntryStepIndex(u8* entry, s32 delta) {
 }
 
 extern "C" {
-
-// 0x8001C25C
-// Script callback: true when the monster has enough energy for both part actions of every part
-// slot; otherwise stores the first failing slot at +0xA88 and returns false.
-s32 LT_MonsterHasEnoughEnergyForPartActions(void) {
-    u8* mgr = lbl_805FAF78;
-    if (mgr == NULL) return 0;
-    s32 energy = MonsterGetEnergy(mgr + 0x940);
-    *(s32*)(mgr + 0xA88) = -1;
-    for (s32 i = 0;;) {
-        if (i != 4) {
-            PartInstance* p = *(PartInstance**)(mgr + i * 4 + 0x944);
-            if (p != NULL && p->defIndex != -1) {
-                PartDef tmp;
-                PartDef def;
-                PartDbGetDef(&tmp, gGameDb, p->defIndex);
-                def = tmp;
-                s32 c1 = PartComputeActionCost(p, (u32)def.action1, mgr + 0x940);
-                s32 c2 = PartComputeActionCost(p, (u32)def.action2, mgr + 0x940);
-                if (c1 > energy || c2 > energy) {
-                    *(s32*)(mgr + 0xA88) = i;
-                    return 0;
-                }
-            }
-        }
-        i++;
-        if (i >= 5) return 1;
-    }
-}
-
-// 0x8001C808
-// Script callback: false when the currently selected part's action 1 (a0 == 0) or action 2 costs
-// more energy than the monster has.
-s32 LT_GetMonsterHasEnergyForCurrentPartAction(s32 a0) {
-    u8* mgr = lbl_805FAF78;
-    if (mgr == NULL) return 0;
-    s32 cur = *(s32*)(mgr + 0xA80);
-    if (cur == -1) return 0;
-    s32 item = EntrySelectedItem(mgr + cur * 0x1A4);
-    if (item >= 0 && item < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + item * 4 + 0xA58);
-        PartDef tmp;
-        PartDef def;
-        PartDbGetDef(&tmp, gGameDb, p->defIndex);
-        def = tmp;
-        s32 ai = (a0 == 0) ? def.action1 : def.action2;
-        u32 key = *(u32*)(*(u8**)(gGameDb->data + 0x430) + ai * 0x14);
-        s32 cost = PartComputeActionCost(p, key, mgr + 0x940);
-        if (cost > MonsterGetEnergy(mgr + 0x940)) return 0;
-    }
-    return 1;
-}
 
 // 0x8001CAC0
 // Script callback: loads the selected inventory monster into the operating table: builds its

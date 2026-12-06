@@ -202,31 +202,6 @@ void* LoadingAnimCreate(void** lines) {
     return out;
 }
 
-// 0x8001BEF0
-// Looks up the current entry of the list at lbl_805FAF78+0x698 and writes byte a0 to its
-// record's +0x1F (record pointer from gSaveSystem table at +0xA58).
-void LightningTowerChargeMonster(u32 a0) {
-    u8* w = lbl_805FAF78;
-    u8* p;
-    s32 count;
-    s32 idx = -1;
-    if (w == NULL || *(s32*)w == 0) {
-        return;
-    }
-    p = w + 0x698;
-    count = *(s32*)(p + 0x198);
-    if (count > 0) {
-        s32 i = *(s32*)(p + 0x190);
-        if (i < count) {
-            idx = *(s32*)(p + i * 4);
-        }
-    }
-    if (idx < 0) {
-        return;
-    }
-    *(u8*)(*(u8**)(gSaveSystem + idx * 4 + 0xA58) + 0x1F) = (u8)a0;
-}
-
 // 0x8001DCEC
 // Returns 1 if the current entry's record passes fn_8021EFE8, else 0.
 s32 LightningMonsterCharged(void) {

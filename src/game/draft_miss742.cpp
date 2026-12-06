@@ -35,9 +35,7 @@ void  fn_800554DC(u8* out, const u8* a, const u8* b);            // 0x800554DC
 f32   Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
 void  Mtx34Invert(u8* out, u8* in);                              // 0x8005C204 (matrix inverse)
 u32   fn_80070D88(void* owner, u32 id);                          // 0x80070D88
-void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
-void  fn_800712B4(void);                                         // 0x800712B4
-void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
+
 f32   Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 u8*   fn_8007DD0C(u8* table, s32 idx);                           // 0x8007DD0C
 s32   fn_8007DD38(u8* table, u32 key);                           // 0x8007DD38
@@ -47,17 +45,12 @@ u8*   BrainToss_ActivateFreeChunk(u8* mgr, s32 type);                           
 void  fn_8007FD98(u8* mtx, u8* node);                            // 0x8007FD98
 void  fn_8007FDCC(u8* out, u8* mtx);                             // 0x8007FDCC
 
-void  BrainToss_UpdateGasSpouts(u8* obj, f32 dt);                              // 0x80081404
 u8*   BrainTossFindTurntableLocator(void);                                         // 0x80081A34
 void  BrainChunk_SetupTossTo(u8* obj, f32* v);                              // 0x80082120
-void  fn_8008236C(u8* p, f32 dt);                                // 0x8008236C
+
 s32   BrainTarget_ClassifyRing(u8* self, f32* pos);                           // 0x80083930
 void  BrainTargetGetMouthPos(f32* out, u8* ctx);                            // 0x80084D3C
 void* fn_801B50FC(u8* p);                                        // 0x801B50FC (object transform matrix)
-void  fn_801B6F34(u8* p);                                        // 0x801B6F34
-
-void  BrainToss_UpdateChunkSpawner(u8* arg0, f32 dt);                             // 0x80081674
-void  BrainToss_UpdateTurntable(u8* arg0, f32 dt);                             // 0x8007EB58
 
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 extern u8   gWorldState[];        // 0x803E6D00 (first word: world block pointer)
@@ -65,22 +58,16 @@ extern u8   lbl_803C4298[];       // 0x803C4298 (+0x4: object, +0x38: pad channe
 
 extern f32  lbl_803464F0[];       // 0x803464F0
 
-extern f32  lbl_80346580[];       // 0x80346580
 extern f32  lbl_80346590[];       // 0x80346590
-extern f32  lbl_803465A0[];       // 0x803465A0
+
 extern f32  lbl_803465B0[];       // 0x803465B0
-extern s32  lbl_803465C0[];       // 0x803465C0
-extern s32  lbl_803465E0[];       // 0x803465E0
-extern f32  lbl_803465F0[];       // 0x803465F0
 
 }
 
 typedef u8*  (*GetSubFn)(u8*);
 typedef void (*SetFlagFn)(u8*, s32);
-typedef void (*TickFn)(u8*, f32);
-typedef void (*DeleteFn)(u8*, s32);
+
 typedef void (*VoidFn)(u8*);
-typedef f32  (*ScoreFn)(u8*);
 
 static const f32 kHalfPi = 1.5707964f;
 
@@ -118,74 +105,6 @@ static void PlaceProp(u8* o, f32 x, f32 y, f32 z) {
     *(u32*)(p + 0x20) |= 0x4000;
     p = *(u8**)(o + 0x4);
     *(u32*)(p + 0x20) |= 0x10000000;
-}
-
-// 0x8007E57C
-// Per-frame update: counts the timer down, advances the meter, signals win/lose, ticks the
-// sub-objects and the slot spawner, then the aim minigame.
-void BrainToss_UpdateGame(u8* arg0, f32 dt) {
-    *(f32*)(arg0 + 0x324) = *(f32*)(arg0 + 0x324) - dt;
-    f32 rate = dt * lbl_80346590[RaySceneTest(arg0)];
-    f32 meter = *(f32*)(arg0 + 0x32C) + rate;
-    *(f32*)(arg0 + 0x32C) = meter;
-    if (meter > 5.0f) {
-        fn_800712B4();
-        *(f32*)(arg0 + 0x32C) = 0.0f;
-    }
-    f32 v = *(f32*)(arg0 + 0x328) - rate;
-    f32 clamped;
-    if (v < 0.0f) clamped = 0.0f;
-    else if (v > 100.0f) clamped = 100.0f;
-    else clamped = v;
-    *(f32*)(arg0 + 0x328) = clamped;
-    f32 score = (*(ScoreFn*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
-    fn_80070FAC(arg0, score / 100.0f);
-    if (score <= lbl_803465A0[RaySceneTest(NULL)]) {
-        GameFlowSignal(0x117741C3, 0, 0);
-        return;
-    }
-    if (*(f32*)(arg0 + 0x324) <= 0.0f) {
-        if (score >= lbl_80346580[RaySceneTest(NULL)]) {
-            GameFlowSignal((s32)0xC608C842u, 0, 0);
-            return;
-        }
-        GameFlowSignal(0x117741C3, 0, 0);
-        return;
-    }
-    u8* o = *(u8**)(arg0 + 0x2A8);
-    if (o != NULL) {
-        (*(TickFn*)(*(u8**)o + 0xC))(o, dt);
-        o = *(u8**)(arg0 + 0x2A8);
-        if (*(f32*)(o + 0xC) < 0.0f) {
-            if (o != NULL) (*(DeleteFn*)(*(u8**)o + 0x8))(o, 1);
-            *(void**)(arg0 + 0x2A8) = NULL;
-        }
-    }
-    BrainToss_UpdateGasSpouts(arg0, dt);
-    BrainToss_UpdateChunkSpawner(arg0, dt);
-    f32 t = *(f32*)(arg0 + 0x324);
-    ExperimentHudSetCountdown(arg0, (s32)t, t <= 10.0f);
-    BrainToss_UpdateTurntable(arg0, dt);
-    fn_801B6F34(*(u8**)(arg0 + 0x29C));
-    u8* slot = arg0;
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x298); i++) {
-        fn_8008236C(*(u8**)(slot + 0x1F8), dt);
-        slot += 4;
-    }
-    s32 limit = lbl_803465E0[RaySceneTest(NULL)];
-    f32 interval = lbl_803465F0[RaySceneTest(NULL)];
-    if (*(s32*)(arg0 + 0x2AC) < limit) {
-        f32 acc = *(f32*)(arg0 + 0x350) + dt;
-        *(f32*)(arg0 + 0x350) = acc;
-        if (acc > interval) {
-            s32 next = *(s32*)(arg0 + 0x2AC) + 1;
-            s32 cap = lbl_803465C0[RaySceneTest(NULL)];
-            if (next < cap) cap = next;
-            *(s32*)(arg0 + 0x2AC) = cap;
-            *(f32*)(arg0 + 0x350) = 0.0f;
-        }
-    }
-    AimMinigame_Update(arg0);
 }
 
 // 0x8007EB58

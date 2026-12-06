@@ -794,70 +794,6 @@ void SpawnMonsterAtNode(void* a0, u32 a1, s32 a2, s32 a3) {
     ObjRefDtor(ref, -1);
 }
 
-// 0x800EE768
-// Spawns a lightning bolt between two node refs a0 / a1 (both must resolve to the same zone and
-// be valid) with width a2 and effect hash a3 (default 0x62AECFDE). The owner object is the first
-// ref that is a live entity (kind 1).
-void SpawnLightningBetweenNodes(u32 a0, u32 a1, f32 a2, u32 a3) {
-    u8* n0 = (u8*)(uintptr_t)a0;
-    u8* n1 = (u8*)(uintptr_t)a1;
-    u32 hash = a3;
-    s32 z1 = fn_801EDF58(n1);
-    s32 z0 = fn_801EDF58(n0);
-    if (z0 != z1) return;
-    if (hash == 0) hash = 0x62AECFDE;
-    if (fn_801ED368(n0) == 0) return;
-    if (fn_801ED368(n1) == 0) return;
-    s32 idx = fn_801EDF58(n0);
-    u8* owner = NULL;
-    if (fn_801ED2FC(n0) == 1) {
-        s32 id = fn_801ED538(n0);
-        owner = (u8*)fn_801B7198(&id, 0);
-        idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
-    } else if (fn_801ED2FC(n1) == 1) {
-        s32 id = fn_801ED538(n1);
-        owner = (u8*)fn_801B7198(&id, 0);
-        idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
-    }
-    s32 v1 = *(s32*)n1;
-    s32 v0 = *(s32*)n0;
-    u8 d[0x80];
-    u8 out[0x28];
-    memset(d, 0, 0x64);
-    *(f32*)(d + 0x70) = lbl_805FEB0C;
-    *(u16*)(d + 0x78) = 0xFFFF;
-    *(u16*)(d + 0x7A) = 0xFFFF;
-    *(u16*)(d + 0x7C) = 0xFFFF;
-    *(s32*)(d + 0x74) = 0;
-    *(u8*)(d + 0x7E) = 0;
-    *(u8*)(d + 0x7F) = 0;
-    *(s32*)(d + 0x68) = 0;
-    *(void**)(d + 0x6C) = (void*)fn_800ED944;   // callback slot (32-bit on the original)
-    *(u32*)(d + 0x48) = hash;
-    *(s32*)(d + 0x4C) = 0;
-    *(s32*)(d + 0x08) = v0;
-    *(s32*)(d + 0x0C) = v1;
-    *(f32*)(d + 0x10) = lbl_805FEB0C;
-    *(f32*)(d + 0x14) = lbl_805FEB0C;
-    *(f32*)(d + 0x18) = lbl_805FEB04;
-    *(f32*)(d + 0x1C) = lbl_805FEB0C;
-    *(f32*)(d + 0x20) = lbl_805FEB0C;
-    *(f32*)(d + 0x24) = lbl_805FEB0C;
-    *(s32*)(d + 0x40) = 0;
-    *(s32*)(d + 0x44) = 0;
-    *(s32*)(d + 0x00) = 0;
-    *(s32*)(d + 0x04) = 0;
-    *(f32*)(d + 0x3C) = lbl_805FEB0C;
-    *(f32*)(d + 0x28) = (a2 >= lbl_805FEB0C) ? a2 : lbl_805FEB0C;
-    *(f32*)(d + 0x2C) = lbl_805FEB0C;
-    *(f32*)(d + 0x30) = lbl_805FEB0C;
-    *(f32*)(d + 0x34) = lbl_805FEB0C;
-    *(f32*)(d + 0x38) = lbl_805FEB0C;
-    *(s32*)(d + 0x50) = ((a2 < lbl_805FEB0C) ? 1 : 0) | 8;
-    *(u32*)(d + 0x64) = LightningHash48();
-    fn_801E8D74(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + idx * 0xC, owner, d);
-}
-
 // 0x800ED6AC
 // Like SpawnLightningBetweenNodes, with a random-bolt width a2 and two extra parameters a3 / a4
 // stored in the descriptor at +0x34 / +0x38; hash a5 (default 0x62AECFDE).
@@ -921,64 +857,6 @@ void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u3
     *(f32*)(d + 0x34) = a3;
     *(f32*)(d + 0x38) = a4;
     fn_801E8D74(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + idx * 0xC, owner, d);
-}
-
-// 0x800EED80
-// Spawns a lightning bolt from a child locator of entity a0 (spec a1) to node ref a2, with width
-// a3, hash a4 (default 0x62AECFDE) and extra word a5. The entity is the owner.
-void SpawnLightningFromChildToNode(void* a0, u32 a1, u32 a2, f32 a3, u32 a4, u32 a5) {
-    u8* e = (u8*)a0;
-    u8* spec = (u8*)(uintptr_t)a1;
-    u8* node = (u8*)(uintptr_t)a2;
-    u32 hash = a4;
-    u8 loc[0x30];
-    if (e == NULL) return;
-    if (!GetChildLocator48(e, spec, loc)) return;
-    if (fn_801ED368(node) == 0) return;
-    if (hash == 0) hash = 0x62AECFDE;
-    s32 nodeVal = *(s32*)node;
-    s32 specVal = *(s32*)spec;
-    u8 d[0x80];
-    u8 out[0x28];
-    *(u16*)(d + 0x78) = 0xFFFF;
-    *(u16*)(d + 0x7A) = 0xFFFF;
-    *(u16*)(d + 0x7C) = 0xFFFF;
-    memset(d, 0, 0x64);
-    *(s32*)(d + 0x64) = 0;
-    *(s32*)(d + 0x68) = 0;
-    *(f32*)(d + 0x70) = lbl_805FEB0C;
-    *(u16*)(d + 0x78) = 0xFFFF;
-    *(u16*)(d + 0x7A) = 0xFFFF;
-    *(u16*)(d + 0x7C) = 0xFFFF;
-    *(s32*)(d + 0x74) = 0;
-    *(u8*)(d + 0x7E) = 0;
-    *(u8*)(d + 0x7F) = 0;
-    *(void**)(d + 0x6C) = (void*)fn_800ED944;   // callback slot (32-bit on the original)
-    *(u32*)(d + 0x48) = hash;
-    *(u32*)(d + 0x4C) = a5;
-    *(s32*)(d + 0x00) = specVal;
-    *(s32*)(d + 0x0C) = nodeVal;
-    *(f32*)(d + 0x10) = lbl_805FEB0C;
-    *(f32*)(d + 0x14) = lbl_805FEB0C;
-    *(f32*)(d + 0x18) = lbl_805FEB04;
-    *(f32*)(d + 0x1C) = lbl_805FEB0C;
-    *(f32*)(d + 0x20) = lbl_805FEB0C;
-    *(f32*)(d + 0x24) = lbl_805FEB0C;
-    *(s32*)(d + 0x44) = 0;
-    *(f32*)(d + 0x3C) = lbl_805FEB0C;
-    *(s32*)(d + 0x04) = 0;
-    *(u16*)(d + 0x0A) = 0xFFFF;
-    *(u8*)(d + 0x08) = 0;
-    *(u8*)(d + 0x09) = 0;
-    *(f32*)(d + 0x28) = (a3 >= lbl_805FEB0C) ? a3 : lbl_805FEB0C;
-    *(f32*)(d + 0x2C) = lbl_805FEB0C;
-    *(f32*)(d + 0x30) = lbl_805FEB0C;
-    *(f32*)(d + 0x34) = lbl_805FEB0C;
-    *(f32*)(d + 0x38) = lbl_805FEB0C;
-    *(s32*)(d + 0x40) = 0;
-    *(s32*)(d + 0x50) = ((a3 < lbl_805FEB0C) ? 1 : 0) | 4;
-    *(u32*)(d + 0x64) = LightningHash48();
-    fn_801E8D74(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + *(u16*)(*(u8**)(e + 4) + 0x32) * 0xC, e, d);
 }
 
 // 0x801F1D64

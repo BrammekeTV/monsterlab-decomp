@@ -4,7 +4,6 @@
 // are restored here.
 #include "types.h"
 
-extern "C" void AimMinigame_Update(u8*);                         // 0x8007FE30
 extern "C" void AudioSetPaused(void*, int);                      // 0x801FF708
 extern "C" s32  UIScreen_FixupNode(s32, u8*);                    // 0x8019914C
 extern "C" s32  UIList_Realloc(u8*, void*, s32);                 // 0x80195608
@@ -22,7 +21,7 @@ extern "C" void fn_801D9164(u8*, u8*, u8*, u8*);
 extern "C" u8*  fn_8022E3DC(u8*);
 extern "C" u8*  fn_80142500(void*);
 extern "C" void fn_801D66C4(f32, f32);
-extern u8 lbl_805FD790[];
+
 extern u8* lbl_805FBBE0;
 extern u8 lbl_805FB5F0[];
 extern u8* lbl_805FB800;
@@ -37,19 +36,6 @@ extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4);
 
 // 0x8004E58C
 extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
-
-// The same code at two addresses: scale the aim value at +0xA8, then update the aim minigame.
-// 0x8007E92C
-extern "C" void fn_8007E92C(u8* a3) {
-    *(f32*)(a3 + 0xA8) = *(f32*)(a3 + 0xA8) * *(f32*)lbl_805FD790;
-    AimMinigame_Update(a3);
-}
-
-// 0x8007E950
-extern "C" void fn_8007E950(u8* a3) {
-    *(f32*)(a3 + 0xA8) = *(f32*)(a3 + 0xA8) * *(f32*)lbl_805FD790;
-    AimMinigame_Update(a3);
-}
 
 // 0x801FF908
 extern "C" void fn_801FF908(u8* a3, s32 a4) {

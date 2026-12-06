@@ -18,13 +18,11 @@ void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800
 s32   fn_80109600(u8* p);                                               // 0x80109600
 s32   fn_80109A0C(s32 id);                                              // 0x80109A0C
 void  fn_801719DC(void* p);                                             // 0x801719DC
-void  UIFree(void* p);                                             // 0x8018D4CC
 
 void  RumbleAlarmHandler(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
 s32   fn_801DA780(u8* a3);                                              // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                       // 0x801DA788
 
-void  fn_8020A398(s32 handle);                                          // 0x8020A398
 void  fn_8020A958(u8* p);                                               // 0x8020A958
 
 void  fn_80052638(void);                                              // 0x80052638
@@ -127,26 +125,6 @@ void BadgesBook_Update(u8* arg0) {
         slot += 0x1C;
         key += 0x1C;
     }
-}
-
-// 0x8019957C
-// Shuts the object down: calls virtual slot 0x14 (through the sub-object at +0x138) on each child in the
-// list at +0x140 (count at +0x13C), releases the handle at +0x14C, then calls UIFree on the object.
-s32 UIScreen_Shutdown(u8* arg0) {
-    s32 i;
-
-    for (i = 0; i < *(s32*)(arg0 + 0x13C); i++) {
-        u8* child = *(u8**)(*(u8**)(arg0 + 0x140) + i * 4);
-        if (child != NULL) {
-            (*(void (**)(u8*))(*(u8**)(child + 0x138) + 0x14))(child);
-        }
-    }
-    if (*(s32*)(arg0 + 0x14C) != -1) {
-        fn_8020A398(*(s32*)(arg0 + 0x14C));
-        *(s32*)(arg0 + 0x14C) = -1;
-    }
-    UIFree(arg0);
-    return 0;
 }
 
 // 0x801B2F10

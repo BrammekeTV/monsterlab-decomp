@@ -66,16 +66,6 @@ extern "C" void fn_8016B704(u8* a3) {
     *(u8**)(a3 + 0x4) = cur + 4 + size;
 }
 
-// 0x8007DD0C
-// Returns the address of record [index] (0x20 bytes each) of the table at +0x28, where index is a4; 0 when the
-// index is negative or not below the count at +0x24.
-extern "C" u32 fn_8007DD0C(u8* a3, s32 a4) {
-    if (a4 >= 0 && a4 < *(s32*)(a3 + 0x24)) {
-        return (u32)(*(u8**)(a3 + 0x28) + a4 * 0x20);
-    }
-    return 0;
-}
-
 // 0x8019552C
 // Returns the address of entry [index] (stride at +0x8) of the table at +0x10, where index is a4; 0 when the
 // index is negative or not below the count at +0x4.
@@ -83,19 +73,6 @@ extern "C" u32 fn_8019552C(u8* a3, s32 a4) {
     if (a4 >= 0 && a4 < *(s32*)(a3 + 0x4)) {
         return (u32)(*(u8**)(a3 + 0x10) + a4 * *(s32*)(a3 + 0x8));
     }
-    return 0;
-}
-
-// 0x8019AA10
-// When a4 is 0 sets bit 0x10 of the flags at +0x0; otherwise clears it. Returns 0.
-extern "C" s32 UIActivationGrid_SetEnabledFlag(u8* a3, s32 a4) {
-    u32 flags = *(u32*)(a3 + 0x0);
-    if (a4 == 0) {
-        flags |= 0x10u;
-    } else {
-        flags &= ~0x10u;
-    }
-    *(u32*)(a3 + 0x0) = flags;
     return 0;
 }
 

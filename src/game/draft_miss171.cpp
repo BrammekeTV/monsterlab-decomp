@@ -4,13 +4,12 @@
 #include "revolution.h"
 
 typedef void* (*HeapAllocFn)(s32 size, s32 align, s32 flags, s32 a4, s32 a5);
-typedef void (*VFnObjList)(void* self, void* list);
 
 extern "C" {
 void* memcpy(void* d, const void* s, size_t n);
 void StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
 void UIElement_UpdateTransform(void* obj);                                       // 0x8019C348
-void UIDebugLog(const char* fmt, ...);                            // 0x8018D370
+
 void HudSendEvent(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (returns r3)
 s32  fn_801BC4C4(u8* a, s32 b);                                    // 0x801BC4C4
@@ -25,8 +24,7 @@ extern f32   lbl_805FF5AC;                                         // 0x805FF5AC
 extern f32   lbl_805FF5B0;                                         // 0x805FF5B0
 extern f32   lbl_805FF91C;                                         // 0x805FF91C (stick low dead-zone edge)
 extern f32   lbl_805FF920;                                         // 0x805FF920 (stick high dead-zone edge)
-extern f32   lbl_805FF930;                                         // 0x805FF930
-extern u8    lbl_80382748[];                                       // 0x80382748 (overflow log string)
+
 extern u8    lbl_80383EE8[];                                       // 0x80383EE8
 extern u8    lbl_80383F20[];                                       // 0x80383F20
 extern u8    lbl_80383F58[];                                       // 0x80383F58
@@ -233,35 +231,6 @@ void UIInput_StickToDirection(s32 pad, u32 held, u8* out) {
             *flags |= 0x4000u;
         }
     }
-}
-
-// 0x80199CE8
-// Queues an object's render entry into a list if there is room and its state allows it.
-// Returns -2 for bad args, -1 when the list is full, -7 when not eligible, 0 otherwise.
-s32 UIScreen_AddDeferredRender(u8* obj, u8* list) {
-    if (obj == NULL || list == NULL) {
-        return -2;
-    }
-    if (*(s32*)(list + 0x4) + 1 > *(s32*)list) {
-        UIDebugLog((const char*)lbl_80382748);
-        return -1;
-    }
-    s32 flags = *(s32*)(obj + 0x64);
-    if ((flags & 2) == 0) {
-        return -7;
-    }
-    if (!(*(f32*)(obj + 0x8C) > lbl_805FF930)) {
-        return -7;
-    }
-    u8* sub = *(u8**)(obj + 0x128);
-    if (sub != NULL && (*(s32*)(sub + 0x64) & 2) == 0) {
-        return -7;
-    }
-    if ((flags & 0x40) == 0) {
-        VFnObjList fn = *(VFnObjList*)(*(u8**)(obj + 0x138) + 0x20);
-        fn(obj, list);
-    }
-    return 0;
 }
 
 // 0x801BB434

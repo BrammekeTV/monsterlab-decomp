@@ -2,11 +2,9 @@
 #include <math.h>
 
 extern "C" {
-void BufferFree(void* p);
+
 void* MemAllocDefault(u32 size);
 
-int SysSprintf(char* buf, const char* fmt, ...);
-void UIPlayAnim(void* el, u32 anim);
 void fn_800CDEA0(u8* obj);     // 0x800CDEA0
 void fn_800CDFE0(u8* obj);     // 0x800CDFE0
 void fn_800CE124(u8* obj);     // 0x800CE124
@@ -15,18 +13,7 @@ void fn_800D8D00(u8* obj, void* a1, s32 a2);   // 0x800D8D00
 void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
 
 u8* fn_801483BC(s32 idx);                      // 0x801483BC
-u8* fn_80169770(u8* arg0, const char* name);    // 0x80169770
-s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2); // 0x8016B5E0
-s32 fn_8016B6DC(u8* state);                    // 0x8016B6DC
-void fn_8016B704(u8* state);                   // 0x8016B704
-u8* fn_8016B724(u8* obj, u8* list, const char* name);  // 0x8016B724 (list is a pointer in asm)
-s32 fn_801EE46C(u8* handle, const char* path); // 0x801EE46C (two args in asm)
-s32 fn_801EE504(u8* handle);                   // 0x801EE504
-s32 fn_801EE50C(u8* handle, u8* buf, s32 size, s32 flag);  // 0x801EE50C
-void fn_801EE4B8(u8* handle);                 // 0x801EE4B8
-void fn_8018D2B8(const char* fmt, ...);        // 0x8018D2B8
-u8*  fn_8019552C(u8* list, s32 index);          // 0x8019552C
-s32 fn_8019555C(u8* list);                     // 0x8019555C
+
 void fn_801F5B30(u8* slot);                    // 0x801F5B30
 void fn_801F3BB8(void);                        // 0x801F3BB8
 void fn_801F5E3C(void* a, const void* b, s32 c);  // 0x801F5E3C
@@ -41,11 +28,9 @@ extern u8 lbl_804EC590[];
 extern u8 lbl_804FB5A8[];
 extern u8 lbl_804FB5C4[];
 extern u8 lbl_80385FC0[];
-extern const char lbl_8038236C[];
+
 extern const char lbl_803827D8[];
-extern const char lbl_805F93C0[];
-extern const char lbl_805F93C8[];
-extern u8* lbl_805FB5A8;
+
 extern u8* lbl_805FB95C;
 extern s32 lbl_805F97F8;
 extern s32 lbl_805F97FC;
@@ -381,128 +366,6 @@ void fn_80149828(u8* arg0, u32* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
         return;
     }
     *arg2 = 0xF;
-}
-
-// 0x80198014
-s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
-    u8 handle[0x10];
-    u8 state[0x10];
-    char name[0x100];
-    char path[0x100];
-    u8* buf;
-    s32 size = 0;
-    u8* list;
-
-    SysSprintf(path, lbl_8038236C, arg2, lbl_805F93C0);
-    if (fn_801EE46C(handle, path) == 0) {
-        buf = NULL;
-    } else {
-        size = fn_801EE504(handle);
-        buf = (u8*)MemAllocDefault((u32)size);
-        fn_801EE50C(handle, buf, size, 1);
-        fn_801EE4B8(handle);
-    }
-    if (buf == NULL) {
-        return 0;
-    }
-    CheckWiiFileVersion(state, buf, size);
-    list = lbl_805FB5A8;
-    *(s32*)(arg0 + 0x124) = 0;
-    for (;;) {
-        s32 t = fn_8016B6DC(state);
-        if (t == 0) {
-            break;
-        }
-        if (t == 3) {
-            s32 idx;
-            u8* slot;
-            SysSprintf(name, lbl_805F93C8, arg2, *(s32*)(arg0 + 0x124));
-            idx = *(s32*)(arg0 + 0x124);
-            *(u8**)(arg0 + idx * 4 + 0x24) = fn_8016B724(state, list, name);
-            if (*(u8**)(arg0 + idx * 4 + 0x24) == NULL && list != NULL) {
-                u8* r = fn_80169770(list, name);
-                if (r != NULL) {
-                    *(s32*)(r + 0x24) = *(s32*)(r + 0x24) + 1;
-                    *(u8**)(arg0 + idx * 4 + 0x24) = r;
-                }
-            }
-            slot = *(u8**)(arg0 + idx * 4 + 0x24);
-            if (slot != NULL && idx < *(u8*)(arg1 + 0x3)) {
-                *(u8**)(arg1 + idx * 4 + 0x8C) = slot + 4;
-                *(s32*)(slot + 0x24) = *(s32*)(slot + 0x24) + 1;
-                *(s32*)(arg0 + 0x124) = idx + 1;
-                if (idx + 1 == 0x40) {
-                    break;
-                }
-            }
-        } else {
-            fn_8016B704(state);
-        }
-    }
-    BufferFree(buf);
-    return *(s32*)(arg0 + 0x124);
-}
-
-// 0x8019AA3C
-void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
-    s32 cur_y = *(s32*)(arg0 + 0x10);
-    s32 old_x;
-    u8* a3;
-
-    if (cur_y != arg2 || *(s32*)(arg0 + 0xC) != arg1) {
-        u8* cell = NULL;
-        u8* sub = NULL;
-        u8* spr = NULL;
-        old_x = *(s32*)(arg0 + 0xC);
-        if (fn_8019555C(*(u8**)(arg0 + 0x4)) > old_x) {
-            cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), old_x);
-        }
-        if (cell == NULL) {
-            fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, cur_y);
-            spr = NULL;
-        } else {
-            if (fn_8019555C(cell) > cur_y) {
-                sub = fn_8019552C(cell, cur_y);
-            }
-            if (sub == NULL) {
-                fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
-                spr = NULL;
-            } else {
-                spr = *(u8**)sub;
-            }
-        }
-        if (spr != NULL) {
-            UIPlayAnim(spr, 0xF5A9CE6CU);
-        }
-
-        *(s32*)(arg0 + 0x18) = cur_y;
-        *(s32*)(arg0 + 0x14) = old_x;
-        *(s32*)(arg0 + 0xC) = arg1;
-        *(s32*)(arg0 + 0x10) = arg2;
-
-        cell = NULL;
-        sub = NULL;
-        if (fn_8019555C(*(u8**)(arg0 + 0x4)) > arg1) {
-            cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), arg1);
-        }
-        if (cell == NULL) {
-            fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, arg2);
-            a3 = NULL;
-        } else {
-            if (fn_8019555C(cell) > arg2) {
-                sub = fn_8019552C(cell, arg2);
-            }
-            if (sub == NULL) {
-                fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
-                a3 = NULL;
-            } else {
-                a3 = *(u8**)sub;
-            }
-        }
-        if (a3 != NULL) {
-            UIPlayAnim(a3, 0x705598E1U);
-        }
-    }
 }
 
 // 0x801F5540

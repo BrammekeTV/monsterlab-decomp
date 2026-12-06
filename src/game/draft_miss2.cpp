@@ -23,9 +23,6 @@ void  GameLog(int level, int category, const char* fmt, ...);
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 void  PropPlayFx(void* prop, void* fx);                          // 0x801254F8
 
-void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
-void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
-
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
@@ -43,12 +40,10 @@ void  fn_80170044(void* cam);                                    // 0x80170044
 void  fn_8018A78C(void* p);                                      // 0x8018A78C
 void  fn_8018A948(u8* obj, f32 t);                               // 0x8018A948
 void  AnimPlayerRestart(void* p);                                      // 0x8018C3D0
-void  GameLogDebug(const char* fmt, ...);                         // 0x8018D1FC (debug log)
+
 void  fn_8018D2B8(const char* fmt, ...);                         // 0x8018D2B8 (debug log)
-void  UIDebugLog(const char* fmt, ...);                         // 0x8018D370 (debug log)
+
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
-s32 fn_801987BC(u8* arg0, u8* arg1);                      // 0x801987BC
-s32   fn_80198A8C(void* set, void* widget);                      // 0x80198A8C
 
 void  UIText_CacheCurrentPage(void* el);                                     // 0x8019DB40
 void  UIText_BuildCharColours(void* el);                                     // 0x8019E27C
@@ -63,7 +58,7 @@ void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void  fn_801D6A4C(void* cam, const f32* mtx);                    // 0x801D6A4C
 void  fn_801E839C(u8* p);                                        // 0x801E839C
-const char* FormatHashString(u32 hash);                               // 0x801EB708
+
 void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
 void  fn_801EF070(u8* pool, void* p);                            // 0x801EF070
 void  fn_801ED130(void* p);                                      // 0x801ED130
@@ -76,10 +71,6 @@ extern "C++" void* gScreenSets;        // 0x805FB654
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 extern "C++" View* gMainView;          // 0x805FB75C
 extern u8   gWorldState[];             // 0x803E6D00
-
-extern const char lbl_80381868[];      // 0x80381868 (UI script message strings)
-extern const char lbl_8038191C[];      // 0x8038191C (UIScreen_Pop: no active screen set)
-extern const char lbl_80381974[];      // 0x80381974 (UIScreen_Pop trace)
 
 extern u8   lbl_8047C760[];            // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];            // 0x8047CAC0 (small-block pool)
@@ -339,47 +330,6 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
     }
     Prop_Kill(prop);
     return (ScriptValue)old;
-}
-
-// 0x8018F000
-// Script callback: pops the UI screen with hash a0 off the current screen set (logs when there is
-// no active screen set; does nothing when the widget is not found).
-void UIScreen_PopScreen(u32 a0) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_8038191C);
-        return;
-    }
-    GameLogDebug(lbl_80381974);
-    void* w = ScreenSetFindWidget(set, a0);
-    if (w != NULL) fn_80198A8C(set, w);
-}
-
-// 0x8018EEB4
-// Script callback: pushes the UI screen with hash a0 onto the current screen set. Logs when there
-// is no active screen set, or the widget does not exist (with its name).
-void UIScreen_Push(u32 a0) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_80381868);
-        return;
-    }
-    void* w;
-    void* set2 = ScreenSetsCurrent(gScreenSets);
-    if (set2 == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x40);
-        w = NULL;
-    } else {
-        w = ScreenSetFindWidget(set2, a0);
-        if (w == NULL) {
-            UIDebugLog(lbl_80381868 + 0x68, FormatHashString(a0));
-            w = NULL;
-        }
-    }
-    if (w != NULL) {
-        GameLogDebug(lbl_80381868 + 0x94, a0);
-        fn_801987BC((u8*)set, (u8*)w);
-    }
 }
 
 // 0x8019EFC8

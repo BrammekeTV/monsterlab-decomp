@@ -71,7 +71,7 @@ s32  BattleListActions(u8* stats, void* out);  // 0x8021415C
 s32  FighterStatsGet(u8* stats, s32 i);     // 0x80214950
 s32  PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
 s32  fn_80220974(f32 r);                    // 0x80220974
-void UIDebugLog(const char* fmt, ...);     // 0x8018D370 (debug log)
+
 void NoticePosted(u8* p, s32 idx);          // 0x8022DF3C
 u64  __shl2i(s32, s32, s32);                // 0x8032F9A0
 u64  __shr2u(s32, s32, s32);                // 0x8032F9C4
@@ -93,7 +93,7 @@ extern u8  lbl_805FB50C;   // 0x805FB50C (GX shadow flags byte)
 extern s32 lbl_805FB4C4;   // 0x805FB4C4
 extern s32 lbl_805FB4CC;   // 0x805FB4CC
 extern u8* lbl_805FB4D0;   // 0x805FB4D0
-extern const char lbl_803816F8[];  // 0x803816F8 (log string)
+
 extern u8*  gBattle;       // 0x805FBBB8 (+0xA00 fighters[2])
 extern f32 lbl_8060055C;   // 0x8060055C (float constant)
 extern void* lbl_805FBBAC;  // 0x805FBBAC (voice SFX handle)
@@ -587,37 +587,6 @@ void SaveCountFullFieldRepairs(u8* p, s32 amount) {
             if (raised) PostNotice(g, 1, *(s32*)(g + 0x128));
         }
     }
-}
-
-typedef void (*TreeCb)(void* a, void* b);
-
-// Post-order walk of a binary tree (children at +0xC and +0x10, payload words at +0 and +4):
-// left subtree, right subtree, then cb(node[0], node[4]). A NULL callback only logs.
-static void TreeWalk(u8* node, TreeCb cb) {
-    u8* left = *(u8**)(node + 0xC);
-    if (left != NULL) {
-        if (cb == NULL) UIDebugLog(lbl_803816F8);
-        else TreeWalk(left, cb);
-    }
-    u8* right = *(u8**)(node + 0x10);
-    if (right != NULL) {
-        if (cb == NULL) UIDebugLog(lbl_803816F8);
-        else TreeWalk(right, cb);
-    }
-    cb(*(void**)(node + 0), *(void**)(node + 4));
-}
-
-// 0x8018E2F4
-// Runs cb over every node of the tree whose root pointer is at table+0 (children first). Returns -2
-// (and logs) if the table, its root or the callback is NULL, else 0.
-s32 UIHashTree_ForEach(void* table, void* cb) {
-    u8* root = *(u8**)table;
-    if (cb == NULL || root == NULL) {
-        UIDebugLog(lbl_803816F8);
-        return -2;
-    }
-    TreeWalk(root, (TreeCb)cb);
-    return 0;
 }
 
 // Classifies the energy ratio into a band 0..4 (0 if fn_80220974 flags it, else by the thresholds

@@ -77,10 +77,7 @@ extern s32 lbl_8040AE10[8];             // 0x8040AE10
 extern s32 lbl_805FB4B0;                // 0x805FB4B0
 extern s32 lbl_805FB518;                // 0x805FB518
 extern void* lbl_805FB5DC;              // 0x805FB5DC
-extern f32 lbl_805FEF68;                // 0x805FEF68 (1.0f)
-extern f32 lbl_805FEF6C;                // 0x805FEF6C (0.0f)
-extern f32 lbl_805FEF70;                // 0x805FEF70 (+0.0001f)
-extern f32 lbl_805FEF74;                // 0x805FEF74 (-0.0001f)
+
 extern f32 lbl_805FF1BC;                // 0x805FF1BC
 extern f32 lbl_805FF228;                // 0x805FF228
 extern f32 lbl_805FF22C;                // 0x805FF22C
@@ -415,48 +412,6 @@ void fn_8009487C(u8* p) {
         fn_800980F8(*(u8**)(p + 0x9C + k * 4), 0);
         fn_800980C8(*(u8**)(p + 0x9C + k * 4), 0);
     }
-}
-
-// 0x80138A88
-// Advances a path segment: when the interpolation factor is outside [a+0x18, 1], and the mask check passes,
-// normalises the direction vector (falling back to +Z if it is ~zero) and recomputes the position at the
-// segment's t. Always returns 1.
-s32 fn_80138A88(u8* a, u8* b) {
-    f32 t = *(f32*)(b + 0x18);
-    if (t > lbl_805FEF68 || !(*(f32*)(a + 0x18) >= t)) {
-        u32 bits = **(u32**)(a + 0x1C);
-        u32 mask = (bits >> 16) & 0xF;
-        *(u32*)(b + 0x48) = bits;
-        if (!(!(*(u32*)(b + 0x50) & ~mask) && (*(u32*)(b + 0x54) & mask))) {
-            return 1;
-        }
-        f32* v = *(f32**)(a + 0x20);
-        f32 dx = v[0] - lbl_805FEF6C;
-        f32 dy = v[1] - lbl_805FEF6C;
-        f32 dz = v[2] - lbl_805FEF6C;
-        if (dx <= lbl_805FEF70 && dx >= lbl_805FEF74 && dy <= lbl_805FEF70 && dy >= lbl_805FEF74 &&
-            dz <= lbl_805FEF70 && dz >= lbl_805FEF74) {
-            v[0] = lbl_805FEF6C;
-            v[1] = lbl_805FEF6C;
-            v[2] = lbl_805FEF68;
-        }
-        f32* v2 = *(f32**)(a + 0x20);
-        *(f32*)(b + 0xC) = v2[0];
-        *(f32*)(b + 0x10) = v2[1];
-        *(f32*)(b + 0x14) = v2[2];
-        f32 x0 = *(f32*)(a + 0x0);
-        f32 y0 = *(f32*)(a + 0x4);
-        f32 z0 = *(f32*)(a + 0x8);
-        f32 ex = *(f32*)(a + 0xC) - x0;
-        f32 ey = *(f32*)(a + 0x10) - y0;
-        f32 ez = *(f32*)(a + 0x14) - z0;
-        f32 s = *(f32*)(a + 0x18);
-        *(f32*)(b + 0x0) = x0 + ex * s;
-        *(f32*)(b + 0x4) = y0 + ey * s;
-        *(f32*)(b + 0x8) = z0 + ez * s;
-        *(f32*)(b + 0x18) = *(f32*)(a + 0x18);
-    }
-    return 1;
 }
 
 // 0x801588D8

@@ -11,13 +11,10 @@ void fn_8009C4EC(u8* p);                                // 0x8009C4EC
 u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
 u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
 
-void TextureRelease(void* tex);                                   // 0x80184028
-
 void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 
 extern u8 lbl_8035B8F0[];          // 0x8035B8F0 (vtable)
-extern u8 lbl_803821D0[];          // 0x803821D0 (vtable)
 
 extern const char lbl_80382314[];  // 0x80382314 (debug string)
 
@@ -34,28 +31,6 @@ typedef void (*VoidFn1)(u8*);
 typedef u8* (*PtrFn1)(u8*);
 typedef f32 (*F32Fn1)(u8*);
 typedef void (*VFn8)(u8*, s32, s32, s32, s32, s32, s32, f32);
-
-// 0x80196F1C
-// Deleting destructor: sets the font vtable, drops the texture reference held at +0x8, frees if del > 0.
-void* UIReapFont_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        u8* ref = *(u8**)(arg0 + 0x8);
-        *(void**)arg0 = lbl_803821D0;
-        if (ref != NULL) {
-            u8* tex = *(u8**)(ref + 0x4);
-            s32 rc = *(s32*)(tex + 0x24) - 1;
-            *(s32*)(tex + 0x24) = rc;
-            if (rc == 0) {
-                TextureRelease(tex);
-            }
-            *(void**)(ref + 0x4) = NULL;
-        }
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
 
 // 0x80197D04
 // Prints a debug string, then calls virtual slot 0x8 of arg0 with the clip-less argument set

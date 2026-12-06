@@ -376,49 +376,6 @@ void PartsBook_Close(u8* arg0) {
     }
 }
 
-// 0x80138FB8
-// Copies the source point at arg0+0x20 into arg1 (nudging a near-zero vector to z = 1), then
-// computes arg1 = arg0 + t * (arg0.end - arg0.start) and copies the t value; always returns 1.
-s32 fn_80138FB8(u8* arg0, u8* arg1) {
-    if (*(f32*)(arg0 + 0x18) < *(f32*)(arg1 + 0x18)) {
-        u8* v = *(u8**)(arg0 + 0x20);
-        f32 dx;
-        f32 dy;
-        f32 dz;
-        f32 t;
-
-        if (*(f32*)(v + 0x0) <= 0.0001f && *(f32*)(v + 0x0) >= -0.0001f &&
-            *(f32*)(v + 0x4) <= 0.0001f && *(f32*)(v + 0x4) >= -0.0001f &&
-            *(f32*)(v + 0x8) <= 0.0001f && *(f32*)(v + 0x8) >= -0.0001f) {
-            *(f32*)(v + 0x8) = 1.0f;
-        }
-        v = *(u8**)(arg0 + 0x20);
-        *(f32*)(arg1 + 0xC) = *(f32*)(v + 0x0);
-        *(f32*)(arg1 + 0x10) = *(f32*)(v + 0x4);
-        *(f32*)(arg1 + 0x14) = *(f32*)(v + 0x8);
-
-        dx = *(f32*)(arg0 + 0xC) - *(f32*)(arg0 + 0x0);
-        dy = *(f32*)(arg0 + 0x10) - *(f32*)(arg0 + 0x4);
-        t = *(f32*)(arg0 + 0x18);
-        dz = *(f32*)(arg0 + 0x14) - *(f32*)(arg0 + 0x8);
-        *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0x0) + (dx * t);
-        *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x4) + (dy * t);
-        *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x8) + (dz * t);
-        *(f32*)(arg1 + 0x18) = *(f32*)(arg0 + 0x18);
-
-        if (arg1 != NULL) {
-            u8* a = *(u8**)(arg1 + 0x4C);
-            if (a != NULL) {
-                u8* c = *(u8**)(*(u8**)(a + 0x4C) + 0x1C);
-                if (*(s32*)(c + 0xC) > 0) {
-                    *(s32*)(arg1 + 0x48) = *(s32*)*(u8**)(arg0 + 0x1C);
-                }
-            }
-        }
-    }
-    return 1;
-}
-
 // 0x801B6554
 // Plays sound arg1 for the object arg0. When arg2 is set the previous sound handle at +0xAC
 // is stopped first and the new handle is stored there (arg3 selects the 0 position variant).

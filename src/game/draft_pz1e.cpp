@@ -14,7 +14,7 @@ void  fn_80144C60(f32* m);                                    // 0x80144C60
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 u8*   fn_801725C8(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
-void  UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
+
 void  UIScreen_StartTransition(u8* screen);                                // 0x80199738
 
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
@@ -31,9 +31,6 @@ void* memset(void* p, int c, unsigned long n);
 
 extern u8    gWorldState[];                                   // 0x803E6D00
 
-extern const char lbl_80381530[];                             // 0x80381530 (string)
-extern const char lbl_80381560[];                             // 0x80381560 (string)
-
 extern u32 lbl_805F9614;                                      // 0x805F9614
 extern u8  lbl_805FB6C0;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
 extern s32 lbl_805FB750;                                      // 0x805FB750
@@ -42,65 +39,6 @@ extern u32 lbl_80601100;                                      // 0x80601100 (cac
 extern f32 lbl_805FFB68;                                      // 0x805FFB68
 extern f32 lbl_805FFB70;                                      // 0x805FFB70
 extern f32 lbl_805FFE18;                                      // 0x805FFE18
-
-// 0x8018E0CC
-// UIHashTree insert: node (+0 key, +8 parent, +0xC left, +0x10 right); tree has root/min/max at +0/+4/+8.
-// Returns 0 ok, -1 duplicate key, -2 null tree.
-s32 UIHashTree_InsertNode(u8* tree, u8* node) {
-    s32 wentLeft = 0;
-    s32 wentRight = 0;
-    s32 placed = 0;
-    if (tree == NULL) {
-        UIDebugLog(lbl_80381530, node);  // r4 left over (node)
-        return -2;
-    }
-    u8* cur = *(u8**)(tree + 0x0);
-    if (cur == NULL) {
-        *(u8**)(tree + 0x0) = node;
-        *(u8**)(tree + 0x4) = node;
-        *(u8**)(tree + 0x8) = node;
-        *(u8**)(node + 0x8) = NULL;
-        *(u8**)(node + 0xc) = NULL;
-        *(u8**)(node + 0x10) = NULL;
-        return 0;
-    }
-    u32 key = *(u32*)(node + 0x0);
-    while (!placed) {
-        u32 k = *(u32*)(cur + 0x0);
-        if (key < k) {
-            u8* l = *(u8**)(cur + 0xc);
-            wentLeft = 1;
-            if (l != NULL) {
-                cur = l;
-            } else {
-                *(u8**)(cur + 0xc) = node;
-                placed = 1;
-                *(u8**)(node + 0x8) = cur;
-            }
-        } else if (key > k) {
-            u8* r = *(u8**)(cur + 0x10);
-            wentRight = 1;
-            if (r != NULL) {
-                cur = r;
-            } else {
-                *(u8**)(cur + 0x10) = node;
-                placed = 1;
-                *(u8**)(node + 0x8) = cur;
-            }
-        } else {
-            UIDebugLog(lbl_80381560, node);  // r4 left over (node)
-            return -1;
-        }
-    }
-    *(u8**)(node + 0xc) = NULL;
-    *(u8**)(node + 0x10) = NULL;
-    if (wentLeft != 0 && wentRight == 0) {
-        *(u8**)(tree + 0x4) = node;   // new minimum
-    } else if (wentRight != 0 && wentLeft == 0) {
-        *(u8**)(tree + 0x8) = node;   // new maximum
-    }
-    return 0;
-}
 
 // 0x801C79E4
 // Releases the items of slot `slot` from the owner's list, clears the slot at +0x28+slot*4 and, if it

@@ -16,7 +16,6 @@ s32 PlaySoundAt(void* sound, void* owner, const void* pos, int b);         // ow
 int SysSprintf(char* buf, const char* fmt, ...);                           // engine.cpp
 void operator_delete(void* p);                                             // small_800Ec.cpp
 void* memcpy(void* d, const void* s, unsigned long n);
-char* strcpy(char* d, const char* s);
 
 void ExperimentBase_Delete(u8* p, s32 a);
 u8* fn_800C210C(u8* p, s32 del);                 // small_8009d.cpp
@@ -31,7 +30,7 @@ u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
 u32 fn_80143974(s32 seed, void* data, u32 len);  // camera_collision.cpp
 void fn_801894B8(u8* p);                         // small_8018.cpp
 void fn_801894F4(u8* p);
-void fn_8018979C(u8*, s8*, s32*, s32*);          // src/leaf
+
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);
 void UIFree(void* p);                       // small_8019.cpp
 
@@ -175,30 +174,6 @@ void fn_801F903C(u8* arg0, f32* arg1, f32 farg0) {
         if (arg1[0] == ent[0] && arg1[1] == ent[1] && arg1[2] == ent[2]) {
             *(f32*)(arg0 + 0x2B4 + i * 4) = farg0;
         }
-    }
-}
-
-// 0x80197D98
-// Copies the text range arg1[arg2 .. arg3) and measures it with fn_8018979C; writes the width and
-// the height (both scaled by farg0 and divided by the byte at +2 of the font at arg0+8) to
-// arg4 and arg5 when they are not NULL.
-void UIRfFont_Measure(u8* arg0, const char* arg1, s32 arg2, s32 arg3, f32* arg4, f32* arg5, f32 farg0) {
-    char buf[0x1000];   // stack copy of the text range (size from the frame layout)
-    s32 spC;
-    s32 sp8;
-
-    strcpy(buf, arg1 + arg2);
-    buf[arg3 - arg2] = 0;
-    fn_8018979C(*(u8**)(arg0 + 0x8), (s8*)buf, &spC, &sp8);
-    if (arg4 != NULL) {
-        f32 t = (f32)spC * farg0;
-        *arg4 = t;
-        *arg4 = t / (f32)*(s8*)(*(u8**)(arg0 + 0x8) + 0x2);
-    }
-    if (arg5 != NULL) {
-        f32 t = (f32)sp8 * farg0;
-        *arg5 = t;
-        *arg5 = t / (f32)*(s8*)(*(u8**)(arg0 + 0x8) + 0x2);
     }
 }
 

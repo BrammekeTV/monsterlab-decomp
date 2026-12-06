@@ -9963,3 +9963,56 @@ extern "C" s32 fn_802280B0(u8* a3, s32 a4) {
 
 // 0x8022D93C
 extern "C" s32 fn_8022D93C(u8* a3, s32 a4) { return *(s32*)(a3 + a4 * 4 + 0x980); }
+
+extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
+
+// 0x80091EE8
+extern "C" void fn_80091EE8(u8* a3) {
+    *(s32*)(a3 + 4) = 0;
+    EventSend(gEventMgr, *(void**)a3, 0, 0x31F1D9BFu, 0, 0, 1, 0);
+}
+
+// 0x80093BF0
+extern "C" void fn_80093BF0(u8* a3) {
+    a3[0x1E] = 1;
+    EventSend(gEventMgr, *(void**)(a3 + 4), 0, 0xD7A63AA2u, 0, 0, 1, 0);
+}
+
+// 0x800980C8
+extern "C" void fn_800980C8(u8* a3, s32 a4) {
+    u8* o = *(u8**)(a3 + 0x264);
+    s32 v = *(s32*)(a3 + 0x268);
+    if (a4 == 0) {
+        fn_801ECFA0(o + 0x94, v);
+        return;
+    }
+    fn_801EC8C4(o + 0x94, v, 0xC32268C3u);
+}
+
+// 0x801195F0
+extern "C" void IngredientsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x14AC, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+
+// 0x80119AE0
+extern "C" void IngredientSelection_ClearPicks(void) {
+    *(s32*)(lbl_803E6B28 + 4) = -1;
+    *(s32*)(lbl_803E6B34 + 4) = -1;
+    fn_8011A04C();
+}
+
+// 0x8011BA6C
+extern "C" void PartsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x2CB4, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+
+// 0x8011E9A8
+extern "C" void StatisticsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x24, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+
+// 0x80218AF4
+extern "C" void LabOnPartReward(u8* a3, s32 a4) { *(s32*)(a3 + 0x3C) = a4; }
+
+// 0x80218B9C
+extern "C" void LabOnMSPReward(u8* a3, s32 a4) { *(s32*)(a3 + 0x44) = a4; }
+
+// 0x80218BA4
+extern "C" void LabOnDiscoveryReward(u8* a3, s32 a4, s32 a5) {
+    *(s32*)a3 = a4;
+    *(s32*)(a3 + 4) = a5;
+}

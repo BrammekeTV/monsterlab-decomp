@@ -10,7 +10,6 @@ extern "C" {
 struct PathFollower;
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
-typedef void (*VoidSelfFn)(u8* self);
 typedef void (*VoidSelfIntFn)(u8* self, s32 a);
 typedef void (*ObjVisitFn)(u8* self, u8* other);
 
@@ -19,23 +18,18 @@ extern "C++" void* gEventMgr;
 extern void* gObjDb;
 extern u8 gGame[];
 
-extern void* lbl_805FBBAC;
-extern u8 lbl_8047C760[];
-
 extern "C" {
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 u8* ObjDbLookup(void* db, s32 id);
 BOOL PathIsAtJunction(PathFollower* p);
-s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
+
 u32 RandomU32(void);
 s32 RaySceneTest(void* ray);
 
 void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
-
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);
 
@@ -56,9 +50,7 @@ s32 Vec3IsNearZero(const f32* v);
 void fn_8006680C(u8* list, const f32* vec);
 void fn_8006697C(u8* p);
 void Prop_Update(u8* p, f32 delta);
-void BrainToss_Init(u8* self);
-void BrainToss_BroadcastEvent(u8* arg0, u32 arg1);
-void BrainTossResetEntityPose(u8* self);
+
 void fn_800B9D94(u8* p);
 void fn_800BA2E8(u8* p);
 void fn_800BFAC0(u8* arg0, f32* arg1);
@@ -67,28 +59,12 @@ s32 fn_800C0AE8(u8* p);
 s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
 u8* fn_801B3308(void);
 void PtrListAddUnique(u8* p, u8* q);
-void fn_801B3378(u8* p, u8* key);
+
 s32 fn_801B52AC(u8* p);
-
-void fn_801C849C(u8* mgr, u8* item);
-void* fn_801D40E0(s32 n);
-
-void* fn_80209814(void* v);
-void fn_8020B1D4(void* handle, s32 a);
-
-// Handle of the voice SFX; created on first use (shared by BrainToss_ResetGame).
-static void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
-        if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
-    }
-}
 
 extern f32 lbl_805FD468;
 extern f32 lbl_805FD570;
 extern f32 lbl_805FD588;
-extern f32 lbl_805FD770;
 
 extern f32 lbl_805FE234;
 extern s32 lbl_80346EA0[];
@@ -210,53 +186,6 @@ void fn_8006D044(u8* arg0, f32 dt) {
     }
     *(u8*)(arg0 + 0x264) = 0;
     EventSend(gEventMgr, arg0, NULL, 0x0957DD45u, 0, 0, 0, 0);
-}
-
-// 0x8007E968
-// Tears down the per-frame effect/sound state: clears the two sub-objects, spawns or
-// releases the effects for the six slots by the bit mask at +0x384, then resets the timers.
-void BrainToss_ResetGame(u8* arg0) {
-    BrainToss_BroadcastEvent(arg0, 0x6CCBDF09u);
-
-    u8* o = *(u8**)(arg0 + 0x2A8);
-    if (o != NULL) (*(VoidSelfIntFn*)(*(u8**)o + 8))(o, 1);
-    *(u8**)(arg0 + 0x2A8) = NULL;
-
-    u8* o29C = *(u8**)(arg0 + 0x29C);
-    (*(VoidSelfFn*)(*(u8**)o29C + 0xC0))(o29C);
-    u8* o2A0 = *(u8**)(arg0 + 0x2A0);
-    (*(VoidSelfFn*)(*(u8**)o2A0 + 0xC0))(o2A0);
-
-    s32 count = *(s32*)(arg0 + 0x298);
-    for (s32 k = 0; k < count; k++) {
-        BrainTossResetEntityPose(*(u8**)(arg0 + 4 * k + 0x1F8));
-    }
-
-    f32 f31 = lbl_805FD770;
-    *(u8*)(arg0 + 0x384) = 0;
-    *(f32*)(arg0 + 0x324) = f31;
-
-    for (s32 i = 0; i < 6; i++) {
-        u8 mask = *(u8*)(arg0 + 0x384);
-        if ((mask >> i) & 1) {
-            u8* rec = *(u8**)(arg0 + 4 * i + 0x354);
-            f32 pos[4] = {*(f32*)(rec + 0x8), *(f32*)(rec + 0xC), *(f32*)(rec + 0x10), f31};
-            SpawnEffectAt(lbl_8047C760, 0xFDB35BFEu, pos, (u8**)(arg0 + 0x36C + 4 * i));
-            EnsureVoiceHandle();
-            PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
-        } else {
-            u8* item = *(u8**)(arg0 + 0x36C + 4 * i);
-            if (item != NULL) {
-                fn_801C849C(lbl_8047C760, item);
-                *(u8**)(arg0 + 0x36C + 4 * i) = NULL;
-            }
-        }
-    }
-
-    fn_801B3378(fn_801B3308(), arg0 + 0xC8);
-    EnsureVoiceHandle();
-    fn_8020B1D4(lbl_805FBBAC, 0);
-    BrainToss_Init(arg0);
 }
 
 // 0x80095160

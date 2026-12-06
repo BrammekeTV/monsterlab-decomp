@@ -9,15 +9,11 @@ extern u8 gWorldState[];
 extern void* lbl_805FBBAC;
 extern u8 lbl_805FB1A1;
 
-extern u8 lbl_8035AFD0[];
-
-extern u8 lbl_8047C760[];
 extern const char lbl_80357950[];
 extern const char lbl_805F83F8[];
 extern const char lbl_805F8400[];
 extern const char lbl_805F8408[];
 
-extern f32 lbl_805FD770;
 extern f32 lbl_805FDA90;
 
 extern f32 lbl_805FE7D0;
@@ -27,7 +23,6 @@ extern f32 lbl_805FE7DC;
 extern f32 lbl_805FE7E0;
 
 extern "C" {
-void operator_delete(void* p);
 
 void UIText_SetString_Int(u32 a0, s32 a1);
 void UIElement_SetVisibleFlag(u32 a0, u32 a1);
@@ -36,8 +31,6 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void PropPlayAnim(void* prop, int a, int b, BOOL once);
 s32 AnimSetFindClip(void* set, s32 anim);
-
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 
 u32 StringHash(const char* s);
 int SysSprintf(char* buf, const char* fmt, ...);
@@ -51,17 +44,9 @@ void Challenge_ResetHintTimer(u8* p);
 void CatchMinigame_CountResult(u8* g, s32 kind);
 void CatchObject_Setup(u8* elem, void* found);
 
-void ExperimentBase_Delete(u8* p, s32 a);
-void BrainTossResetEntityPose(u8* self);
-
-u8* fn_801B3308(void);
-s32 PtrListContains(u8* mgr, u8* key);
-void fn_801B3378(u8* p, u8* key);
 u32 fn_801EC880(u8* p, u32 hash);
 void fn_801EC8C4(u8* p, u32 a, u32 b);
-void fn_8020B1D4(void* h, s32 on);
-u8* fn_801F7920(u8* p, s32 del);
-void fn_801C849C(u8* mgr, u8* item);
+
 void* fn_801D40E0(s32 n);
 void* fn_80209814(void* v);
 void fn_8008F660(u8* p);
@@ -139,60 +124,6 @@ void CatchMinigame_FindElements(u8* p) {
     *(void**)(p + 0x298) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x64));
     *(void**)(p + 0x29C) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x70));
     *(void**)(p + 0x2A0) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x7C));
-}
-
-// 0x8007D620
-// Teardown of the effect/animation object: clears the sub-object links, spawns or removes the
-// per-slot effects, then frees the object when del > 0. Returns p.
-u8* BrainToss_Delete(u8* p, s32 del) {
-    s32 i;
-    if (p == NULL) return p;
-    *(void**)(p + 0x4) = lbl_8035AFD0;
-    if (PtrListContains(fn_801B3308(), p + 0xC8)) {
-        fn_801B3378(fn_801B3308(), p + 0xC8);
-    }
-    if (*(void**)(p + 0x2A8) != NULL) {
-        u8* o = *(u8**)(p + 0x2A8);
-        (*(void (**)(void*, s32))(*(u8**)o + 0x8))(o, 1);
-    }
-    *(void**)(p + 0x2A8) = NULL;
-    {
-        u8* o = *(u8**)(p + 0x29C);
-        (*(void (**)(void*))(*(u8**)o + 0xC0))(o);
-        o = *(u8**)(p + 0x2A0);
-        (*(void (**)(void*))(*(u8**)o + 0xC0))(o);
-    }
-    for (i = 0; i < *(s32*)(p + 0x298); i++) {
-        BrainTossResetEntityPose(*(u8**)(p + 0x1F8 + i * 4));
-    }
-
-    *(f32*)(p + 0x324) = lbl_805FD770;
-    *(u8*)(p + 0x384) = 0;
-    for (i = 0; i < 6; i++) {
-        u8** slot = (u8**)(p + 0x36C + i * 4);
-        if ((*(u8*)(p + 0x384) >> i) & 1) {
-            u8* obj = *(u8**)(p + 0x354 + i * 4);
-            f32 pos[4];
-            pos[0] = *(f32*)(obj + 0x8);
-            pos[1] = *(f32*)(obj + 0xC);
-            pos[2] = *(f32*)(obj + 0x10);
-            pos[3] = lbl_805FD770;
-            SpawnEffectAt(lbl_8047C760, 0xFDB35BFEu, pos, slot);
-            EnsureVoiceHandle();
-            PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
-        } else if (*slot != NULL) {
-            fn_801C849C(lbl_8047C760, *slot);
-            *slot = NULL;
-        }
-    }
-
-    fn_801B3378(fn_801B3308(), p + 0xC8);
-    EnsureVoiceHandle();
-    fn_8020B1D4(lbl_805FBBAC, 0);
-    fn_801F7920(p + 0xC8, -1);
-    ExperimentBase_Delete(p, 0);
-    if (del > 0) operator_delete(p);
-    return p;
 }
 
 // 0x8008F918

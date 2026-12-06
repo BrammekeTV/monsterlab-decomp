@@ -16,7 +16,7 @@ extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
 extern "C" void fn_8015EA90(void);
 extern "C" void UIElement_GetParentScale(u8*, u8*);
 extern void* gEventMgr;
-extern s32 gZoneResourceSize;
+
 extern s32 lbl_805F95F8;
 extern f32 lbl_805FFA3C;
 extern OSSemaphore gVideoDrawDone;
@@ -28,21 +28,6 @@ extern u8 lbl_803F2088[];
 extern u8 lbl_803F2210[];
 extern u8 lbl_8047D2E8[];
 extern u8 lbl_8047D318[];
-
-// 0x8007E0B8
-extern "C" u8* fn_8007E0B8(u8* a3, s32 a4) { return *(u8**)a3 + a4 * gZoneResourceSize; }
-
-// 0x80091EE8
-extern "C" void fn_80091EE8(u8* a3) {
-    *(s32*)(a3 + 4) = 0;
-    EventSend(gEventMgr, *(void**)a3, 0, 0x31F1D9BFu, 0, 0, 1, 0);
-}
-
-// 0x80093BF0
-extern "C" void fn_80093BF0(u8* a3) {
-    a3[0x1E] = 1;
-    EventSend(gEventMgr, *(void**)(a3 + 4), 0, 0xD7A63AA2u, 0, 0, 1, 0);
-}
 
 // 0x801BBAC0
 extern "C" void fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6) {

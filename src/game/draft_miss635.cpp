@@ -10,7 +10,7 @@
 #include "engine/math.h"
 
 extern "C" {
-u8*  GetGlobalSettings(void);                                       // 0x801D2BB8
+
 void Vec3AddTo(Vec3* v, const Vec3* d);                             // 0x800544FC
 void Vec3Copy(Vec3* out, const Vec3* v);                            // 0x80052640
 void Vec3Rotate(Vec3* out, const f32 m[9], const Vec3* v);          // 0x8005844C
@@ -22,9 +22,7 @@ void QuatToMtx34(f32* q, u8* mtx);                                  // 0x800553D
 void fn_800554DC(u8* out, const u8* a, const u8* b);                // 0x800554DC
 void fn_800557B4(u8* out);                                          // 0x800557B4
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                 // 0x80055828
-void fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016BB04
-void fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016C2AC
-s32  fn_80138FB8(u8* arg0, u8* arg1);                               // 0x80138FB8
+
 s32  fn_8018BDE0(u8* p, s32 key);                                   // 0x8018BDE0
 u8*  fn_8018C39C(u8* p, s32 idx);                                   // 0x8018C39C
 void* fn_801DA798(void* p);                                         // 0x801DA798
@@ -45,8 +43,6 @@ s32  fn_802EA048(void);                                             // 0x802EA04
 s32  fn_802E48B8(s32* a, s32* b);                                   // 0x802E48B8
 void DWC_ClearError(void);                                             // 0x802E4970
 
-extern u8  gWorldState[];           // 0x803E6D00
-extern s32 lbl_805FB30C;            // 0x805FB30C (world object count)
 extern s32 lbl_805FB36C;            // 0x805FB36C
 extern s32 lbl_805FB374;            // 0x805FB374
 extern s32 lbl_805FB380;            // 0x805FB380
@@ -55,11 +51,7 @@ extern u8  lbl_80386ED0[];          // 0x80386ED0 (debug string block)
 extern u8  lbl_805F9950;            // 0x805F9950
 extern f32 lbl_80600478;            // 0x80600478 (timeout, seconds)
 extern f32 lbl_805FEC70;            // 0x805FEC70 (0.0f)
-extern f32 lbl_805FEF6C;            // 0x805FEF6C (0.0f)
-extern f32 lbl_805FEF70;            // 0x805FEF70 (+0.0001f)
-extern f32 lbl_805FEF74;            // 0x805FEF74 (-0.0001f)
-extern f32 lbl_805FEF78;            // 0x805FEF78 (1.1f, initial hit fraction)
-extern f32 lbl_805FEF7C;            // 0x805FEF7C (200.0f, ray length)
+
 extern f32 lbl_805FFAB8;            // 0x805FFAB8 (0.0f)
 extern f32 lbl_805FFAC8;            // 0x805FFAC8 (+epsilon)
 extern f32 lbl_805FFAE0;            // 0x805FFAE0 (-epsilon)
@@ -137,96 +129,6 @@ u8* fn_8010B5A0(u8* arg0, u8* arg1) {
     *(s32*)(arg0 + 0x4) = 0;
     *(f32*)(arg0 + 0x0) = lbl_805FEC70;
     return arg0;
-}
-
-// 0x80139140
-// Sweeps a 200-unit ray (start arg1, direction arg2) against the shape of every live world object
-// whose slot is inside the settings object-count range and whose record state is 6. Keeps the
-// nearest hit (fraction below 1.1) in arg3 and returns 1 when something was hit. arg0 and arg4
-// are not used by the asm; arg5 selects the second shape query.
-s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s32 arg5) {
-    u8 hit[0x50];
-    s32 found = 0;
-    f32 z = lbl_805FEF6C;
-    f32 dx = arg2[0];
-
-    *(f32*)(hit + 0x0) = z;
-    *(f32*)(hit + 0x4) = z;
-    *(f32*)(hit + 0x8) = z;
-    *(f32*)(hit + 0xC) = z;
-    *(f32*)(hit + 0x10) = z;
-    *(f32*)(hit + 0x14) = z;
-    *(f32*)(hit + 0x18) = lbl_805FEF78;
-
-    // Zero-length direction: nothing to sweep.
-    s32 zero = 0;
-    if (dx <= lbl_805FEF70 && dx >= lbl_805FEF74 &&
-        arg2[1] <= lbl_805FEF70 && arg2[1] >= lbl_805FEF74 &&
-        arg2[2] <= lbl_805FEF70 && arg2[2] >= lbl_805FEF74) {
-        zero = 1;
-    }
-    if (zero != 0) {
-        return 0;
-    }
-
-    for (s32 i = 0; i < lbl_805FB30C; i++) {
-        if (*(s32*)(*(u8**)(gWorldState + 0xD4) + i * 4) == 0) continue;
-        s32 inRange = 0;
-        if (i >= 0) {
-            s32 sum = *(s32*)(GetGlobalSettings() + 0x4C);
-            sum = *(s32*)(GetGlobalSettings() + 0x34) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x50) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x54) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x58) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x5C) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x60) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x64) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x38) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x3C) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x40) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x44) + sum;
-            sum = *(s32*)(GetGlobalSettings() + 0x48) + sum;
-            if (i < sum) inRange = 1;
-        }
-        s32 isSix = 0;
-        if (inRange != 0) {
-            isSix = *(s32*)(*(u8**)(gWorldState + 0xB0) + i * 0x30 + 0x4) == 6;
-        }
-        if (isSix == 0) continue;
-
-        u8* obj = *(u8**)(*(u8**)(gWorldState + 0xD4) + i * 4);
-        u8* shape = *(u8**)(*(u8**)(obj + 0x4C) + 0x1C);
-        if (shape == NULL) continue;
-
-        f32 ex = arg2[0] * lbl_805FEF7C;
-        f32 ey = arg2[1] * lbl_805FEF7C;
-        f32 ez = arg2[2] * lbl_805FEF7C;
-        f32 end[3];
-        end[0] = arg1[0] + ex;
-        end[1] = arg1[1] + ey;
-        end[2] = arg1[2] + ez;
-        if (arg5 != 0) {
-            fn_8016C2AC(shape, arg1, end, (void*)fn_80138FB8, hit);
-        } else {
-            fn_8016BB04(shape, arg1, end, (void*)fn_80138FB8, hit);
-        }
-        f32 frac = *(f32*)(hit + 0x18);
-        if (frac < lbl_805FEF78) {
-            found = 1;
-            if (arg3 != NULL) {
-                *(f32*)(arg3 + 0x0) = *(f32*)(hit + 0x0);
-                *(f32*)(arg3 + 0x4) = *(f32*)(hit + 0x4);
-                *(f32*)(arg3 + 0x8) = *(f32*)(hit + 0x8);
-                *(f32*)(arg3 + 0xC) = *(f32*)(hit + 0xC);
-                *(f32*)(arg3 + 0x10) = *(f32*)(hit + 0x10);
-                *(f32*)(arg3 + 0x14) = *(f32*)(hit + 0x14);
-                *(f32*)(arg3 + 0x18) = *(f32*)(hit + 0x18);
-                *(f32*)(arg3 + 0x18) = lbl_805FEF7C * *(f32*)(hit + 0x18);  // fraction -> distance
-                *(s32*)(arg3 + 0x48) = *(s32*)(hit + 0x48);
-            }
-        }
-    }
-    return found;
 }
 
 // 0x801ACD08

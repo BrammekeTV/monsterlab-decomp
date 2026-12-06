@@ -176,7 +176,7 @@ typedef void (*LockedVFn)(void* obj, s32 a);
 extern "C" {
 void   LimbStatusInit(u8** field, PartInstance** part);                                         // 0x80214A58
 
-s32    PartGetCurrentHealth(const PartInstance* p);                                             // 0x8021EF68
+s32 PartGetCurrentHealth(const void*);  // 0x8021EF68
 
 void   PartSetHealth(PartInstance* p, s32 hp);                                                  // 0x8021D8EC
 
@@ -5458,3 +5458,37 @@ void CharacterAttachSpawnedLimbs(u8* arg0) {
 
 // 0x8005DB64
 extern "C" void fn_8005DB64(u8* a3, s32 a4) { CharacterBase_Activate(a3, a4); }  // lint:ok CharacterBase_Activate is fn_800535F8 in the asm
+
+extern u8 lbl_803839F0[];
+
+// 0x8004E2A4
+extern "C" s32 CharacterGetPartHealth(u8* a3, s32 a4) {
+    u8* part = *(u8**)(a3 + a4 * 4 + 0x89C);
+    if (part == 0) return 0;
+    return PartGetCurrentHealth(part);
+}
+
+// 0x800533C8
+extern "C" void CharacterSetMoved(u8* a3) {
+    u8* o = *(u8**)(a3 + 4);
+    *(u32*)(o + 0x20) |= 0x8000;
+    o = *(u8**)(a3 + 4);
+    *(u32*)(o + 0x20) |= 0x10000000;
+}
+
+// 0x800533EC
+extern "C" void CharacterSetRotated(u8* a3) {
+    u8* o = *(u8**)(a3 + 4);
+    *(u32*)(o + 0x20) |= 0x4000;
+    o = *(u8**)(a3 + 4);
+    *(u32*)(o + 0x20) |= 0x10000000;
+}
+
+// 0x8005678C
+extern "C" void fn_8005678C(u8* a3) {
+    *(s32*)(a3 + 4) = 0;
+    *(void**)a3 = lbl_803839F0;
+}
+
+// 0x800584C8
+extern "C" void CharacterSetFallTimer(u8* a3, f32 f1) { *(f32*)(a3 + 0x7D8) = f1; }

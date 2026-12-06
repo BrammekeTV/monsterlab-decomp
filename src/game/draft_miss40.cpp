@@ -21,18 +21,9 @@ s32    fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, s
 void   OSLockMutex(u8* p);                                      // 0x8023A5B0
 void   OSUnlockMutex(u8* p);                                      // 0x8023A68C
 f32    fn_800FB5B8(f32 a, f32 b);                               // 0x800FB5B8
-s32    fn_8015BA30(void* p);                                    // 0x8015BA30
-void   fn_8014DE68(void);                                       // 0x8014DE68
-void   fn_80155D70(void);
-void   fn_80154974(void);
-void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
-void   fn_801D66C4(f32 a, f32 b);                               // 0x801D66C4
 
 // Globals (declared with the type each file loads them as)
 extern u8*  gBattle;
-extern s32  gScreenWidth;
-extern s32  gScreenHeight;
-extern u8   sRendDLs[];
 
 extern u8   lbl_805F902C;
 extern s32  lbl_805F9030;
@@ -44,33 +35,11 @@ extern u8   lbl_805FBBE0[];         // holds the save block pointer
 extern s32  lbl_805FB378;
 extern s32  lbl_805FBB48;
 
-extern s32  lbl_805FB4BC;
-extern s32  lbl_805FB4C8;
-extern u8   lbl_805FB65C;
-extern u8*  lbl_805FB75C;
-extern f32  lbl_805F9390;
-extern f32  lbl_805F9394;
 extern f32  lbl_805FD1E8;
 extern f32  lbl_805FEB0C;
 }
 
 extern "C" {
-
-// 0x8019600C
-// Makes sure the current display-list record has room, then sets up the frame's viewport and
-// ortho projection from the screen size.
-s32 UIRenderModule_BeginFrame(void* gx) {
-    if ((s32)(fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x13E8) > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
-    }
-    fn_801D66C4(lbl_805F9390, lbl_805F9394);
-    *(s32*)(lbl_805FB75C + 0x188) = lbl_805FB65C;
-    fn_80155D70();
-    fn_80154974();
-    fn_801566E8(0.0f, (f32)gScreenWidth, (f32)gScreenHeight, 0.0f, -lbl_805F9390, -lbl_805F9394);
-    return 0;
-}
 
 // 0x8013BB68
 // Starts a matchup request under the connection lock: when the request is accepted, copies the

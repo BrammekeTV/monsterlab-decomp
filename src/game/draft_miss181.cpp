@@ -24,8 +24,6 @@ extern u8 lbl_80348F38[];
 extern u8 lbl_8035A3C8[];
 extern u8 lbl_8035A588[];
 
-extern f32 lbl_805FD770;
-
 extern u8 lbl_8047C640[];
 extern u8 lbl_8047C7AC[];
 extern u8* lbl_805FB75C;
@@ -81,14 +79,6 @@ u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset) {
         *(u8*)(*(u8**)(p + 0x4) + 0x34) = 9;
     }
     return p;
-}
-
-// 0x8007DD7C
-// Length of a 3-component vector; returns the constant lbl_805FD770 for non-positive squared length.
-f32 Vec3LengthSafe(f32* v) {
-    f32 sum = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    if (sum <= lbl_805FD770) return lbl_805FD770;
-    return sqrtf(sum);
 }
 
 // 0x8016A324

@@ -23,7 +23,7 @@ extern "C" {
 void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
 
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
-u32 StringHash(const char* s);                                   // 0x801EB704
+
 s32 SysSprintf(char* buf, const char* fmt, ...);                 // 0x80142EFC
 
 void TextureRelease(void* tex);                                  // 0x80184028
@@ -58,8 +58,6 @@ void UIEngine_ShowCursor(void* sets, s32 a);                             // 0x80
 s32 fn_80198A8C(void* set, void* widget);                       // 0x80198A8C
 BOOL ScreenSet_HasScreen(void* set, void* w);                            // 0x80198C34
 
-s32 fn_800ED944(u8* p, void* owner, f32 dt);                             // 0x800ED944 (lightning callback)
-void fn_801B55F4(u8* obj, u8* out, s32 idx);                     // 0x801B55F4
 void fn_801B9C94(u8* mgr);                                       // 0x801B9C94
 void fn_801B9CA8(u8* mgr);                                       // 0x801B9CA8
 void EventMgrFilterQueue(void* mgr, BOOL (*cb)(void**));                 // 0x801B9CBC
@@ -67,7 +65,7 @@ void EventMgrRestoreQueue(u8* mgr);                                       // 0x8
 u8* fn_801BC1C0(u8* node, s32 id);                               // 0x801BC1C0
 void fn_801E4918(u8* obj, s32 a, f32 t);                         // 0x801E4918
 void fn_801E5C3C(u8* obj, s32 a, f32 t);                         // 0x801E5C3C
-void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+
 void fn_801F0564(void);                                          // 0x801F0564
 void fn_801F357C(void);                                          // 0x801F357C
 void fn_801F3BB8(void);                                          // 0x801F3BB8
@@ -109,8 +107,6 @@ extern u8 lbl_8048A8B4[];                                        // 0x8048A8B4
 extern u8 lbl_80386C10[];                                        // 0x80386C10 (save error messages)
 extern u8 lbl_80527140[];                                        // 0x80527140 (save buffer)
 
-extern u32 lbl_805FB1EC;                                         // 0x805FB1EC (StringHash cache)
-extern u8 lbl_805FB1F0;                                          // 0x805FB1F0 (cache valid flag)
 extern s32 lbl_805FBAB0;                                         // 0x805FBAB0 (1 while the disc drive reports a problem)
 extern f32 lbl_805F95E0;                                         // 0x805F95E0
 extern f32 lbl_805FC698;                                         // 0x805FC698
@@ -124,7 +120,7 @@ extern f32 lbl_805FC658;                                         // 0x805FC658
 extern f32 lbl_805FC660;                                         // 0x805FC660
 extern f32 lbl_805FEB0C;                                         // 0x805FEB0C (0.0f)
 extern f32 lbl_805FEB74;                                         // 0x805FEB74
-extern const char lbl_8036045C[];                                // 0x8036045C (effect name string)
+
 extern const char lbl_80353758[];                                // 0x80353758 ("3_4_TowerDestroy_Village.bik")
 
 extern const char lbl_805F81E0[];                                // 0x805F81E0 ("%s%s")
@@ -138,7 +134,6 @@ extern "C++" BOOL fn_8000F25C(void** screens);                   // 0x8000F25C
 extern "C++" void* gEventMgr;                                    // 0x805FB6C8
 extern "C++" void* gScreenSets;                                  // 0x805FB654
 
-extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 extern "C++" f32 gFrameTime;                                     // 0x805FB918
 
 extern "C++" s32 gViewportIndex;                                 // 0x805FB4BC
@@ -395,120 +390,6 @@ void fn_8000F298(void) {
     if (gViewportCount != 0) {
         if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) fn_8014DE68();
     }
-}
-
-// 0x800EE9D0
-// Spawns a lightning effect between two locators of an object (each given by locator index or
-// by a model-node index); a0 = object, a1/a2 = locator records, a3 = duration (< 0: flag),
-// a4 = effect name hash (0 = default), a5 = extra argument.
-void SpawnLightningBetweenChildren(void* a0, u32 /*0x30*/ a1, u32 /*0x30*/ a2, f32 a3, u32 a4, u32 a5) {
-    u8* obj = (u8*)a0;
-    u8* recA = (u8*)(uintptr_t)a1;
-    u8* recB = (u8*)(uintptr_t)a2;
-    u32 hash = a4;
-    if (obj == NULL) return;
-
-    f32 locA[12];
-    f32 locB[12];
-    u16 flags = *(u16*)recA;
-    s32 idx = (flags & 1) ? *(u8*)(recA + 2) : -1;
-    s32 have;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)locA, idx);
-            have = 1;
-        } else {
-            have = 0;
-        }
-    } else {
-        s32 idx2 = (flags & 2) ? *(u8*)(recA + 2) : -1;
-        if (idx2 != -1) {
-            have = 1;
-            u8* src = *(u8**)(obj + 0x98) + idx2 * 0xC8;
-            for (s32 i = 0; i < 12; i++) locA[i] = *(f32*)(src + 0x38 + i * 4);
-        } else {
-            have = 0;
-        }
-    }
-    if (have == 0) return;
-
-    flags = *(u16*)recB;
-    idx = (flags & 1) ? *(u8*)(recB + 2) : -1;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)locB, idx);
-            have = 1;
-        } else {
-            have = 0;
-        }
-    } else {
-        s32 idx2 = (flags & 2) ? *(u8*)(recB + 2) : -1;
-        if (idx2 != -1) {
-            have = 1;
-            u8* src = *(u8**)(obj + 0x98) + idx2 * 0xC8;
-            for (s32 i = 0; i < 12; i++) locB[i] = *(f32*)(src + 0x38 + i * 4);
-        } else {
-            have = 0;
-        }
-    }
-    if (have == 0) return;
-
-    if (hash == 0) hash = 0xC20F6A80u;
-    s32 idB = *(s32*)recB;
-    s32 idA = *(s32*)recA;
-    u32 entBuf[0x20];
-    u8* ent = (u8*)entBuf;
-    memset(ent, 0, 0x64);
-    *(s32*)(ent + 0x64) = 0;
-    *(s32*)(ent + 0x68) = 0;
-    *(void**)(ent + 0x6C) = (void*)fn_800ED944;
-    *(f32*)(ent + 0x70) = 0.0f;
-    *(u16*)(ent + 0x78) = 0xFFFF;
-    *(u16*)(ent + 0x7A) = 0xFFFF;
-    *(u16*)(ent + 0x7C) = 0xFFFF;
-    *(s32*)(ent + 0x74) = 0;
-    ent[0x7E] = 0;
-    ent[0x7F] = 0;
-    *(u32*)(ent + 0x48) = hash;
-    *(u32*)(ent + 0x4C) = a5;
-    *(s32*)(ent + 0x0) = idA;
-    *(s32*)(ent + 0x4) = idB;
-    *(f32*)(ent + 0x10) = 0.0f;
-    *(f32*)(ent + 0x14) = 0.0f;
-    *(f32*)(ent + 0x18) = 1.0f;
-    *(f32*)(ent + 0x1C) = 0.0f;
-    *(f32*)(ent + 0x20) = 0.0f;
-    *(f32*)(ent + 0x24) = 0.0f;
-    *(f32*)(ent + 0x28) = (a3 >= 0.0f) ? a3 : 0.0f;
-    *(f32*)(ent + 0x2C) = 0.0f;
-    *(f32*)(ent + 0x30) = 0.0f;
-    *(f32*)(ent + 0x34) = 0.0f;
-    *(f32*)(ent + 0x38) = 0.0f;
-    *(f32*)(ent + 0x3C) = 0.0f;
-    *(s32*)(ent + 0x40) = 0;
-    *(s32*)(ent + 0x44) = 0;
-    *(s32*)(ent + 0x50) = (a3 < 0.0f ? 1 : 0) | 2;
-    ent[0x8] = 0;
-    ent[0x9] = 0;
-    *(u16*)(ent + 0xA) = 0xFFFF;
-    ent[0xC] = 0;
-    ent[0xD] = 0;
-    *(u16*)(ent + 0xE) = 0xFFFF;
-    if ((s8)lbl_805FB1F0 == 0) {
-        lbl_805FB1EC = StringHash(lbl_8036045C);
-        lbl_805FB1F0 = 1;
-    }
-    *(u32*)(ent + 0x64) = lbl_805FB1EC;
-    u32 tween[8];
-    f32* tw = (f32*)tween;
-    tw[1] = 0.0f;
-    tw[2] = 0.0f;
-    tw[3] = 1.0f;
-    tw[4] = 0.0f;
-    tw[5] = 0.0f;
-    tw[6] = 0.0f;
-    u8* wl = *(u8**)(*(u8**)gWorldState + 0x1C8);
-    fn_801E8D74(tween, wl + *(u16*)(*(u8**)(obj + 4) + 0x32) * 0xC, obj, ent);
 }
 
 // 0x800F7EB0

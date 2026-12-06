@@ -24,7 +24,7 @@ void fn_80151244(void);                                                 // 0x801
 u8* fn_801736EC(void);                                                  // 0x801736EC (return type assumed)
 void fn_80174AC4(u8* p);                                         // 0x80174AC4
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8018D428 (alloc)
-void fn_8018D2B8(const char* fmt, ...);                                 // 0x8018D2B8 (debug log)
+
 void TextureSlot_Init(void* p);                                              // 0x801BA638
 void fn_801BB478(u8* p, s32 a1);                                        // 0x801BB478
 void fn_80234418(void* p);                                              // 0x80234418
@@ -33,7 +33,7 @@ s32 WPADControlSpeaker(s32 a, s32 b, s32 c);                                   /
 extern u8 gAudio[];                    // audio manager object
 extern u8 lbl_803821D0[];              // vtable of the font object
 extern u8 lbl_803821C0[];              // source-file name string
-extern u8 lbl_803813DC[];              // debug-log format string
+
 extern s32 lbl_805F93A8;               // heap tag for the font allocation
 extern f32 lbl_805F98C8;               // float scale constant
 extern f32 lbl_80600070;               // loading-screen tick delta constant
@@ -273,21 +273,6 @@ void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
             TextureRelease(ent);
         }
     }
-}
-
-// Copies three floats from the source object (sets->+0x7C) into out. When the source is
-// missing, logs the debug string instead (no float args).
-// 0x8018D68C
-void UIEngine_GetCursorPosImpl(f32* out, void* sets) {
-    u8* src = *(u8**)((u8*)sets + 0x7C);
-
-    if (src != NULL) {
-        *(f32*)((u8*)out + 0x0) = *(f32*)(src + 0x68);
-        *(f32*)((u8*)out + 0x4) = *(f32*)(src + 0x6C);
-        *(f32*)((u8*)out + 0x8) = *(f32*)(src + 0x70);
-        return;
-    }
-    fn_8018D2B8((const char*)lbl_803813DC, (void*)src);
 }
 
 // Pops the next entry off the queue at arg0: when the queue is non-empty, sets the

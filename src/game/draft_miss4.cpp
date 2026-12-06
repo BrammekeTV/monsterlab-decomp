@@ -24,7 +24,7 @@ void*  ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void   UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
 void*  UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
-void   UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
+
 s32    WorldGetPhase(void* world);                               // 0x800D83A8
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
@@ -34,14 +34,12 @@ s32    fn_801478C8(u8* table, s32 idx);                          // 0x801478C8
 void   fn_8016A3F8(u8* p);                                       // 0x8016A3F8
 void   fn_8016A43C(u8* p);                                       // 0x8016A43C
 void   fn_8016A788(u8* p);                                       // 0x8016A788
-void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
-void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
+
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                       // 0x8019BD18 (routes event to widget)
-BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 
 void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
-const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
+
 void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
 
 void fn_801FF21C(u8* arg0, u8* arg1);                        // 0x801FF21C
@@ -54,9 +52,7 @@ extern "C++" void* gScreenSets;          // 0x805FB654
 
 extern u8   gWorldState[];               // 0x803E6D00
 extern "C++" s32   gZoneResourceSize;    // 0x805FB94C
-extern const char lbl_803818A8[];        // 0x803818A8 (UI script: no active screen set)
-extern const char lbl_803818D0[];        // 0x803818D0 (UI script: widget not found)
-extern const char lbl_80381FC8[];        // 0x80381FC8 (UI script: null screen entry)
+
 extern u8   lbl_8047C760[];              // 0x8047C760 (effect manager)
 extern u8   lbl_80559D78[];              // 0x80559D78 (0x28-byte audio voice records)
 extern const char lbl_805F9558[];        // 0x805F9558 ("%s: %s")
@@ -151,69 +147,11 @@ void StartConversationID(u32 a0) {
     WasButtonPressed(1);
 }
 
-// 0x80195104
-// Plays the animation on every screen of the current screen set (count at +0x60, screens from +0x40).
-void UIEvent_SendToAllScreens(u32 a0) {
-    if (gScreenSets == NULL) {
-        return;
-    }
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
-        return;
-    }
-    s32 count = *(s32*)(set + 0x60);
-    u8* p = set;
-    for (s32 i = 0; i < count; i++) {
-        void* w = *(void**)(p + 0x40);
-        if (w == NULL) {
-            UIDebugLog(lbl_80381FC8);
-        } else {
-            UIWidgetPlayAnim(w, a0);
-        }
-        p += 4;
-    }
-}
-
-// 0x801952AC
-// Plays the animation on the named widget of the current screen set (logs when missing).
-void UIEvent_SendToScreen(u32 a0, u32 a1) {
-    void* w;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
-        w = NULL;
-    } else {
-        w = ScreenSetFindWidget(set, a1);
-        if (w == NULL) {
-            UIDebugLog(lbl_803818D0, FormatHashString(a1));
-            w = NULL;
-        }
-    }
-    if (w != NULL) {
-        UIWidgetPlayAnim(w, a0);
-    }
-}
-
 // 0x8019BE40
 // Sends a play-animation event (the animation hash) to the widget.
 void UIPlayAnim(void* w, u32 anim) {
     u32 ev = anim;
     UIElement_PlayUIAnimByHash((u8*)w, &ev);
-}
-
-// 0x8018EE3C
-// Whether the named screen is pushed in the current screen set.
-u32 /*0x06*/ UIScreen_Is_Pushed(u32 a0) {
-    void* w = NULL;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        w = ScreenSetFindWidget(set, a0);
-    }
-    if (w == NULL) {
-        return 0;
-    }
-    return (u32)ScreenSet_HasScreen(set, w);
 }
 
 // 0x80147554

@@ -1392,3 +1392,31 @@ extern "C" u8 fn_80049364(void) { return lbl_805FB0BE; }
 
 // 0x8004936C
 extern "C" u8 fn_8004936C(void) { return lbl_805F865D; }
+
+extern "C" void CombatOMatic_ModItemStep(u8*, s32);
+
+// Combat HUD, character, path.
+// 0x800433F8
+extern "C" void CombatOMatic_OnResetBattle(void) { BattleReset(gBattle); }
+
+// Combat HUD.
+// 0x80043CE8
+extern "C" void CombatOMatic_ModItemPrev(u8* a3) { CombatOMatic_ModItemStep(a3, 1); }  // lint:ok CombatOMatic_ModItemStep is fn_80043D84 in the asm
+
+// 0x80043CF0
+extern "C" void CombatOMatic_ModItemNext(u8* a3) { CombatOMatic_ModItemStep(a3, 0); }  // lint:ok CombatOMatic_ModItemStep is fn_80043D84 in the asm
+
+// 0x80044078
+extern "C" u32 CombatOMatic_NumberItemNext(u8* a3) {
+    u8* o = *(u8**)(a3 + 0xD4);
+    s32 n = *(s32*)(o + 4) + 1;
+    if (n < 0x11) {
+        *(s32*)(o + 4) = n;
+        return n;
+    }
+    *(s32*)(o + 4) = 0;
+    return 0;
+}
+
+// 0x8004935C
+extern "C" s32 CombatHud_GetSelectedPart(void) { return gSelectedPart; }

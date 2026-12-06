@@ -2,29 +2,18 @@
 // welding, book slider layouts). The globals keep their lbl_ names.
 #include "types.h"
 
-extern "C" void UIEngine_LoadUIScreenSet(s32, u32);
-extern "C" void app_PlayMusic(u32, f32);
-extern "C" void CombatOMatic_ModItemStep(u8*, s32);
-extern "C" s32  PartGetCurrentHealth(u8*);
 extern "C" s32  PartGetMaxHealth(u8*);
-extern "C" void UIText_SetString_TextID(u32, u32);
+
 extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
 
 extern "C" void WeldLightingSetBrokenGunPreset(u8*);
 
-extern u8* lbl_805FAF78;
-
-extern u8 lbl_805FAF98;
-extern s32 lbl_805FAF9C;
-extern s32 lbl_805FAFA0;
-extern f32 lbl_805FC8F4;
 extern u8* lbl_805FAFC0;
 extern f32 lbl_805FCAAC;
 extern s32 lbl_805FAFD8;
 extern u8* lbl_805FAFE8;
 extern u8 lbl_805FB099;
-extern s32 gSelectedPart;
-extern u8 lbl_805FB0D4[];
+
 extern void* lbl_805FB0DC;
 extern u8 lbl_805FB0E3;
 extern u8 lbl_805FB0E4;
@@ -36,7 +25,7 @@ extern s32 lbl_805FB218;
 extern s32 lbl_805F8F20;
 extern u8 lbl_805FB290;
 extern u8 lbl_805FB291;
-extern void* gScreenSets;
+
 extern u8 lbl_805FB41C;
 extern s32 lbl_805F90D8;
 
@@ -47,10 +36,6 @@ extern "C" u32 ScriptIsPaused(u8* a3) { return (*(u32*)(a3 + 0x148) >> 5) & 1; }
 // 0x8000B8AC
 extern "C" u32 ScriptIsStopped(u8* a3) { return (*(u32*)(a3 + 0x148) >> 6) & 1; }
 
-// Challenge and catch minigame.
-// 0x8001E020
-extern "C" u8* LightningTowerGetMonster(void) { return lbl_805FAF78 ? lbl_805FAF78 + 0x940 : 0; }
-
 // 0x80020068
 extern "C" f32 RemoteInputShake(u8* a3) { return *(f32*)(a3 + 0xC); }
 
@@ -58,22 +43,6 @@ extern "C" f32 RemoteInputShake(u8* a3) { return *(f32*)(a3 + 0xC); }
 extern "C" u8* RemoteInputGet(u8* a3, s32 a4) {
     if (a4 == 0x22) return a3;
     return a3 + *(s32*)(a3 + a4 * 4 + 0x1E60) * 0x48 + 0x240;
-}
-
-// 0x80021DAC
-extern "C" s32 ChallengeTakeCountdownFlag(void) {
-    if (lbl_805FAF98 == 0) return 0;
-    lbl_805FAF98 = 0;
-    return 1;
-}
-
-// 0x80022D10
-extern "C" void ChallengeLoadUI(void) { UIEngine_LoadUIScreenSet(2, lbl_805FAF9C); }
-
-// 0x80022D1C
-extern "C" void ChallengePlayMusic(void) {
-    if (lbl_805FAFA0 == 0) return;
-    app_PlayMusic(lbl_805FAFA0, lbl_805FC8F4);
 }
 
 // 0x8002931C
@@ -115,76 +84,18 @@ extern "C" void CatchObject_Release(u8* a3, s32 a4) { *(s32*)(a3 + 0x38) = a4; }
 // 0x800320A4
 extern "C" s32 CheckResult(void) { return *(s32*)(*(u8**)(lbl_805FAFE8 + 0xCC) + 0x48); }
 
-// Combat HUD.
-// 0x80043CE8
-extern "C" void CombatOMatic_ModItemPrev(u8* a3) { CombatOMatic_ModItemStep(a3, 1); }  // lint:ok CombatOMatic_ModItemStep is fn_80043D84 in the asm
-
-// 0x80044078
-extern "C" u32 CombatOMatic_NumberItemNext(u8* a3) {
-    u8* o = *(u8**)(a3 + 0xD4);
-    s32 n = *(s32*)(o + 4) + 1;
-    if (n < 0x11) {
-        *(s32*)(o + 4) = n;
-        return n;
-    }
-    *(s32*)(o + 4) = 0;
-    return 0;
-}
-
 // 0x80046F54
 extern "C" u8 CombatHud_ChoiceMade(void) { return lbl_805FB099; }
-
-// 0x8004935C
-extern "C" s32 CombatHud_GetSelectedPart(void) { return gSelectedPart; }
 
 // Character.
 // 0x8004CED8
 extern "C" u8* GetGestureDetector(u8* a3, s32 a4) { return *(u8**)(a3 + a4 * 4 + 0xC64); }
-
-// 0x8004E2A4
-extern "C" s32 CharacterGetPartHealth(u8* a3, s32 a4) {
-    u8* part = *(u8**)(a3 + a4 * 4 + 0x89C);
-    if (part == 0) return 0;
-    return PartGetCurrentHealth(part);
-}
 
 // 0x8004E2C4
 extern "C" s32 CharacterGetPartMaxHealth(u8* a3, s32 a4) {
     u8* part = *(u8**)(a3 + a4 * 4 + 0x89C);
     if (part == 0) return 0;
     return PartGetMaxHealth(part);
-}
-
-// 0x800533C8
-extern "C" void CharacterSetMoved(u8* a3) {
-    u8* o = *(u8**)(a3 + 4);
-    *(u32*)(o + 0x20) |= 0x8000;
-    o = *(u8**)(a3 + 4);
-    *(u32*)(o + 0x20) |= 0x10000000;
-}
-
-// 0x800533EC
-extern "C" void CharacterSetRotated(u8* a3) {
-    u8* o = *(u8**)(a3 + 4);
-    *(u32*)(o + 0x20) |= 0x4000;
-    o = *(u8**)(a3 + 4);
-    *(u32*)(o + 0x20) |= 0x10000000;
-}
-
-// 0x800584C8
-extern "C" void CharacterSetFallTimer(u8* a3, f32 f1) { *(f32*)(a3 + 0x7D8) = f1; }
-
-// Conversation.
-// 0x800508D8
-extern "C" void SetPlayerLineID(s32 a3) {
-    *(s32*)lbl_805FB0D4 = a3;
-    UIText_SetString_TextID(0xF8F01FECu, a3);
-}
-
-// 0x80050F08
-extern "C" void ConversationSetEntity(void* a3) {
-    if (lbl_805FB0DC == a3) return;
-    lbl_805FB0DC = a3;
 }
 
 // 0x80050F1C
@@ -231,50 +142,8 @@ extern "C" void StartBrokenGunLightingEffect(u8* a3) { WeldLightingSetBrokenGunP
 // 0x800D56E0
 extern "C" u32 PathAtWaypoint(u8* a3) { return *(s32*)(*(u8**)a3 + 0x14) != 0; }
 
-// 0x800D56F8
-extern "C" s32 PathGetNodeId(u8* a3) {
-    u8* n = *(u8**)(*(u8**)a3 + 0x14);
-    if (n == 0) return 0;
-    return *(s32*)n;
-}
-
 // 0x800D5718
 extern "C" u8* PathGetPosition(u8* a3) { return *(u8**)a3 + 0x18; }
-
-// 0x800D581C
-extern "C" s32 PathGetNodeText(u8* a3) {
-    u8* n = *(u8**)(*(u8**)a3 + 0x14);
-    if (n == 0) return 0;
-    return *(s32*)(n + 0xA0);
-}
-
-// 0x800D5924
-extern "C" s32 PathIsAtJunction(u8* a3) {
-    u8* n = *(u8**)(*(u8**)a3 + 0x14);
-    if (n == 0) return 1;
-    return n[0x9C];
-}
-
-// 0x800D5944
-extern "C" s32 PathGetNodeType(u8* a3) {
-    u8* n = *(u8**)(*(u8**)a3 + 0x14);
-    if (n == 0) return 1;
-    return *(s32*)(n + 0x40);
-}
-
-// 0x800D5964
-extern "C" s32 PathIsInConversation(u8* a3) {
-    u8* n = *(u8**)(*(u8**)a3 + 0x14);
-    if (n == 0) return 0;
-    return *(s32*)(n + 0x98);
-}
-
-// 0x800D5984
-extern "C" s32 PathGetChallengeId(u8* a3) {
-    u8* n = *(u8**)(*(u8**)a3 + 0x14);
-    if (n == 0) return 0;
-    return *(s32*)(n + 0x94);
-}
 
 // 0x800D5DA4
 extern "C" void PathSetPaused(u8* a3, s32 a4) { *(s32*)(*(u8**)a3 + 8) = a4 != 0 ? 2 : 0; }
@@ -288,9 +157,6 @@ extern "C" void PathSetSpeed(u8* a3, f32 f1) { **(f32**)a3 = f1; }
 // World.
 // 0x800D83A8
 extern "C" s32 WorldGetPhase(u8* a3) { return *(s32*)(a3 + 0x28); }
-
-// 0x800D8854
-extern "C" void WorldSetFocus(u8* a3, s32 a4) { *(s32*)(a3 + 0x34) = a4; }
 
 // Lab books and alerts.
 // 0x801091B4
@@ -306,23 +172,11 @@ extern "C" s32 IngredientSelection_End(void) {
 // 0x8011A034
 extern "C" u32 IngredientSelection_IsErrorTransition(void) { return lbl_805FB291; }
 
-// 0x801195F0
-extern "C" void IngredientsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x14AC, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
-
-// 0x8011BA6C
-extern "C" void PartsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x2CB4, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
-
 // 0x8011D028
 extern "C" void BadgesBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x1318, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
 
-// 0x8011E9A8
-extern "C" void StatisticsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x24, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
-
 // 0x8011EFE0
 extern "C" u32 QuestLogBook_HasSubQuest(u8* a3, s32 a4) { return *(s32*)(a3 + 0x2C) > a4; }
-
-// 0x8013F38C
-extern "C" void* AlertGetScreenSets(void) { return gScreenSets; }
 
 // 0x801409FC
 extern "C" u32 MatchupIsActive(void) { return lbl_805FB41C; }

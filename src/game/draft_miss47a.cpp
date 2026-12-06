@@ -15,43 +15,22 @@ extern "C" {
 
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 
-void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
-void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
-
 void TextureRelease(void* tex);                                   // 0x80184028
 
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
-void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
-void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
-void UIDebugLog(const char* fmt, ...);                           // 0x8018D370
-s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
-s32 fn_80198C78(u8* set);                                      // 0x80198C78
+
 void* fn_801D40E0(s32 n);                                         // 0x801D40E0
 void* fn_80209814(void* v);                                       // 0x80209814
-const char* FormatHashString(u32 hash);                                // 0x801EB708
-}
 
-extern "C++" void* gScreenSets;                  // 0x805FB654
+}
 
 extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
 extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
 
 extern "C++" void* lbl_805FBBAC;                 // voice SFX handle
 extern "C++" u32 lbl_80347E68[];                 // CRC-32 table, 256 entries
-extern "C++" const char lbl_803818A8[];
-extern "C++" const char lbl_803818D0[];
-extern "C++" const char lbl_80381994[];
-
-extern "C++" const char lbl_8038191C[];
-extern "C++" const char lbl_8038195C[];
 
 extern "C" {
-
-// 0x8000CD8C
-void UIEngine_UnloadUISlot(s32 a0) {
-    // Empty in the original (blr): nothing to unload.
-    (void)a0;
-}
 
 // 0x800EFFB4
 // Plays a global sound group entry; creates the voice SFX handle lbl_805FBBAC on first use.
@@ -113,83 +92,6 @@ void Troublescope_LoadPartImage(void) {
         PartDbGetDef(&def, gGameDb, lbl_805F8288);
         PartDef copy = def;
         lbl_805FAF88 = (u8*)fn_8011AD88(&copy, 1);
-    }
-}
-
-// 0x8018EF9C
-void UIScreen_Pop(void) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_8038191C);
-        return;
-    }
-    GameLogDebug(lbl_8038195C);
-    ScreenSet_PopScreen((u8*)set);
-}
-
-// 0x8018F088
-void UIScreen_ClearStack(void) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
-        return;
-    }
-    GameLogDebug(lbl_80381994);
-    fn_80198C78((u8*)set);
-}
-
-// 0x8018F0EC
-// Looks up widget a0 in the current screen set and calls its vtable command 2 (slot +0x2C when a1
-// is set, +0x30 when clear). Logs and does nothing when the set or the widget is missing.
-void UIScreen_SetVisibleFlag(u32 a0, u32 a1) {
-    void* w = NULL;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
-    } else {
-        w = ScreenSetFindWidget(set, a0);
-        if (w == NULL) {
-            UIDebugLog(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
-        }
-    }
-    if (w == NULL) {
-        UIDebugLog(lbl_803818D0, FormatHashString(a0));
-        return;
-    }
-    u8* vt = *(u8**)((u8*)w + 0x138);
-    if (a1 != 0) {
-        void (*fn)(void*, s32) = (void (*)(void*, s32))(*(void**)(vt + 0x2C));
-        fn(w, 2);
-    } else {
-        void (*fn)(void*, s32) = (void (*)(void*, s32))(*(void**)(vt + 0x30));
-        fn(w, 2);
-    }
-}
-
-// 0x8018F1D4
-// Same as UIScreen_SetVisibleFlag, with command 1 instead of 2.
-void UIScreen_SetEnableFlag(u32 a0, u32 a1) {
-    void* w = NULL;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
-    } else {
-        w = ScreenSetFindWidget(set, a0);
-        if (w == NULL) {
-            UIDebugLog(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
-        }
-    }
-    if (w == NULL) {
-        UIDebugLog(lbl_803818D0, FormatHashString(a0));
-        return;
-    }
-    u8* vt = *(u8**)((u8*)w + 0x138);
-    if (a1 != 0) {
-        void (*fn)(void*, s32) = (void (*)(void*, s32))(*(void**)(vt + 0x2C));
-        fn(w, 1);
-    } else {
-        void (*fn)(void*, s32) = (void (*)(void*, s32))(*(void**)(vt + 0x30));
-        fn(w, 1);
     }
 }
 
