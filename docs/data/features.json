@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "20:34",
+   "text": "Code tidy-up: the remaining named battle, save, audio, character, lab, map and minigame functions moved into their system files, proven through the first battles (#452). Naming batch 13: 49 functions of the experiment base, instruction pages and the spirit drums with their MIDI player named (#450). 36 more functions decompiled; 7553 functions hand-written (#451)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "20:12",
    "text": "Code tidy-up: the save, audio, conversation, character and minigame functions now live in their own system files, checked to keep every declaration and proven through the first battles (#449). 23 more small helper functions decompiled, and three dropped by an earlier round restored; 7517 functions hand-written (#447)"
   },
