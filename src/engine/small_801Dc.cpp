@@ -26,7 +26,7 @@ void  fn_8020A398(s32 handle);                                      // 0x8020A39
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
 void  fn_8020B024(f32 v);                                           // 0x8020B024
-f32   fn_8020B05C(void);                                            // 0x8020B05C
+f32   AudioGetMusicVolume(void);                                            // 0x8020B05C
 f32   fn_8020B154(void);                                            // 0x8020B154
 s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 f32   cosf(f32 x);                                                  // 0x8033EC98 (MSL)
@@ -185,7 +185,7 @@ void SetGlobalMusicVolume(f32 a0) {
 // 0x801DC320
 f32 GetGlobalMusicVolume(void) {
     EnsureVoiceSfxHandle();
-    return fn_8020B05C();
+    return AudioGetMusicVolume();
 }
 
 // Returns the global SFX volume.

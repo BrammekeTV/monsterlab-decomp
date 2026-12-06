@@ -59,8 +59,8 @@ void ScalarSet(Scalar* out, f32 v);
 void MtxFromLocatorRotation(f32 out[12], const void* rot);
 void fn_80052638(void);   // 0x80052638 (empty leaf; the caller passes the vector)
 void fn_800526D0(u8* out);
-void fn_8005535C(u8* dst, const u8* src);
-void fn_800553C0(u8* mtx, const Vec3* v);
+void Mtx34Copy(u8* dst, const u8* src);
+void Mtx34SetTranslation(u8* mtx, const Vec3* v);
 void fn_800554DC(u8* out, const u8* a, const u8* b);
 void fn_800557B4(u8* out);
 void fn_80058BD4(Scalar* out, const Scalar* in);
@@ -614,32 +614,32 @@ void fn_8019C348(u8* self) {
     fn_800526D0(MP(mD));
     fn_80052638();
     fn_800557B4(MP(t));
-    fn_8005535C(MP(mA), MP(t));
+    Mtx34Copy(MP(mA), MP(t));
     fn_8019C6DC(MP(mA), (const Vec3*)(self + 0x74));
     Vec3Copy(&v84, (const Vec3*)(self + 0x9C));
     fn_800557B4(MP(t));
-    fn_8005535C(MP(mB), MP(t));
+    Mtx34Copy(MP(mB), MP(t));
     Vec3Negate(&v6C, (const Vec3*)(self + 0x9C));
-    fn_800553C0(MP(mB), &v6C);
+    Mtx34SetTranslation(MP(mB), &v6C);
     ScalarSet(&s38, 0.63661975f);
     Vec3MulScalar(&v60, (const Vec3*)(self + 0x90), &s38);
     MtxFromLocatorRotation(mC.m, &v60);
     fn_800557B4(MP(t));
-    fn_8005535C(MP(mD), MP(t));
-    fn_800553C0(MP(mD), (const Vec3*)(self + 0x68));
+    Mtx34Copy(MP(mD), MP(t));
+    Mtx34SetTranslation(MP(mD), (const Vec3*)(self + 0x68));
     fn_800554DC(MP(m1E0), MP(mB), MP(mA));
     fn_800554DC(MP(m210), MP(m1E0), MP(mC));
     fn_800554DC(MP(m240), MP(m210), MP(mD));
-    fn_8005535C(self + 0xF0, MP(m240));
+    Mtx34Copy(self + 0xF0, MP(m240));
     fn_800557B4(MP(t));
-    fn_8005535C(self + 0xC0, MP(t));
+    Mtx34Copy(self + 0xC0, MP(t));
     u8* parent = *(u8**)(self + 0x128);
     if (parent != NULL) {
         fn_800554DC(MP(m180), parent + 0xC0, self + 0xC0);
-        fn_8005535C(self + 0xC0, MP(m180));
+        Mtx34Copy(self + 0xC0, MP(m180));
     }
     fn_800557B4(MP(t));
-    fn_8005535C(MP(mA), MP(t));
+    Mtx34Copy(MP(mA), MP(t));
     Vec3SetZero(&v78);
 
     fn_8016EB34(&s34, (const Vec3*)(self + 0x74));
@@ -668,8 +668,8 @@ void fn_8019C348(u8* self) {
     }
     fn_8019C6DC(MP(mA), &v78);
     fn_800557B4(MP(t));
-    fn_8005535C(MP(mB), MP(t));
-    fn_800553C0(MP(mB), (const Vec3*)(self + 0x9C));
+    Mtx34Copy(MP(mB), MP(t));
+    Mtx34SetTranslation(MP(mB), (const Vec3*)(self + 0x9C));
     ScalarSet(&sC, -1.0f);
     ScalarSet(&s10, 0.63661975f);
     Vec3MulScalar(&v48, (const Vec3*)(self + 0x90), &s10);
@@ -677,7 +677,7 @@ void fn_8019C348(u8* self) {
     MtxFromLocatorRotation(mC.m, &v54);
     ScalarSet(&s8, -1.0f);
     Vec3MulScalar(&v3C, (const Vec3*)(self + 0x68), &s8);
-    fn_800553C0(MP(mD), &v3C);
+    Mtx34SetTranslation(MP(mD), &v3C);
     fn_800554DC(MP(m90), MP(mD), MP(mC));
     fn_800554DC(MP(mC0), MP(m90), MP(mA));
     fn_800554DC(MP(mF0), MP(mC0), MP(mB));

@@ -54,11 +54,11 @@ s32   fn_801D329C(s32 arg0);                        // 0x801D329C
 void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
 void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
 u8*   fn_8005CC30(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
-void  fn_8005D3C4(u8* c, s32 a, s32 b);             // 0x8005D3C4
+void  AiCharacter_Reset(u8* c, s32 a, s32 b);             // 0x8005D3C4
 void  fn_8020EA34(u8* a3);                          // 0x8020EA34
 u8*   LimbStatusDestroy(u8* obj, s32 del);                // 0x802149AC
 u8*   fn_8020EA94(u8* p, s32 del);                  // 0x8020EA94
-u8*   fn_80062CE0(u8* p, s32 del);                  // 0x80062CE0
+u8*   GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0
 BOOL  fn_801B50B0(void* unused, u8* obj);           // 0x801B50B0
 void  fn_8004E8E8(u8* obj);              // 0x8004E8E8
 void fn_801ED050(u8* p, s32 flag);             // 0x801ED050
@@ -311,7 +311,7 @@ void fn_8004B87C(u8* arg0, s32 arg1, s32 arg2) {
     *(u8*)(arg0 + 0xC80) = 0;
     *(f32*)(arg0 + 0xC88) = lbl_805FD240;
     *(u8*)(arg0 + 0xC81) = 0;
-    fn_8005D3C4(arg0, arg1, arg2);
+    AiCharacter_Reset(arg0, arg1, arg2);
 }
 
 // 0x8004BA50
@@ -368,7 +368,7 @@ u8* Limb_Delete(u8* arg0, s32 arg1) {
             FighterSlot_Delete(temp5, 1);
         }
         fn_8020EA94(arg0 + 0x264, 0);
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

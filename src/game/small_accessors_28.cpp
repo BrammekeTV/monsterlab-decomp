@@ -31,7 +31,7 @@ extern f32 lbl_805FE47C;
 extern f32 lbl_805FFD54;
 
 // 0x800531E4
-extern "C" void fn_800531E4(u8* dst, u8* src) {
+extern "C" void QuatCopy(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -163,7 +163,7 @@ extern "C" void fn_801D0974(u8* dst, u8* src) {
 }
 
 // 0x800553C0
-extern "C" void fn_800553C0(u8* dst, u8* src) {
+extern "C" void Mtx34SetTranslation(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);

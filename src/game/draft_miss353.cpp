@@ -28,8 +28,8 @@ void  fn_800526D0(u8* out);                                         // 0x800526D
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);         // 0x80054484
 void   fn_800544B8(f32* out, f32* a, f32* b);                        // 0x800544B8 (out = a - b)
 void  fn_800544CC(f32* out);                                        // 0x800544CC (out = 1.0f)
-void  fn_80054650(u8* out, u8* q, u8* v);                           // 0x80054650
-void  fn_80054840(u8* out, u8* in);                                 // 0x80054840 (copy float)
+void  QuatRotateVec3(u8* out, u8* q, u8* v);                           // 0x80054650
+void  ScalarCopy(u8* out, u8* in);                                 // 0x80054840 (copy float)
 f32   fn_800548EC(u8* p);                                           // 0x800548EC
 s32   fn_80058BE8(const f32* a, const f32* b);                      // 0x80058BE8
 s32   fn_80058C00(f32 x);                                           // 0x80058C00
@@ -410,7 +410,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         f32 f30 = fn_801D0050(proto);
         f30 = fn_800677D0(-fn_801D0050(proto), f30);
         ScalarSet(&sp70, *(f32*)fn_801D0048(proto) + f30);
-        fn_80054840((u8*)&sp90, (u8*)&sp70);
+        ScalarCopy((u8*)&sp90, (u8*)&sp70);
         if (fn_801CC8F4(proto, 0) != 0) {
             fn_801D0058(p, fn_801D007C(*(u8**)(em + 0x5C)));
             if (fn_801D0084(fn_801D010C(*(u8**)(em + 0x5C))) == 0) {
@@ -442,7 +442,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         f32 f30 = fn_801D0050(proto);
         f30 = fn_800677D0(-fn_801D0050(proto), f30);
         ScalarSet(&sp64, *(f32*)fn_801D0048(proto) + f30);
-        fn_80054840((u8*)&sp90, (u8*)&sp64);
+        ScalarCopy((u8*)&sp90, (u8*)&sp64);
         if (fn_801CC8F4(proto, 0) != 0) {
             fn_801D0058(p, fn_801D007C(*(u8**)(em + 0x5C)));
             if (fn_801D0084(fn_801D010C(*(u8**)(em + 0x5C))) == 0) {
@@ -453,7 +453,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             fn_801D0058(p, (u8*)basePos);
         }
         Vec3Length(&sp60, (Vec3*)fn_801D0224(em));
-        fn_80054840((u8*)&sp8C, (u8*)&sp60);
+        ScalarCopy((u8*)&sp8C, (u8*)&sp60);
         fn_801D0200(p, fn_801D0224(em));
         fn_8016F784((u8*)&sp5C, (u8*)&sp90, (u8*)&sp8C);
         fn_801CEC30(fn_801CE390(p), (u8*)&sp5C);
@@ -531,7 +531,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
                 fn_80082F20((u8*)sp1A4, fn_801D0224(em));
                 fn_801458B0(sp2E0, sp1A4, sp198);
                 fn_80082F20((u8*)sp170, fn_801CC8E0(p));
-                fn_80054650((u8*)sp17C, (u8*)sp2E0, (u8*)sp170);
+                QuatRotateVec3((u8*)sp17C, (u8*)sp2E0, (u8*)sp170);
                 fn_80082BE0((u8*)sp188, (u8*)sp17C);
                 fn_801D0058(p, (u8*)sp188);
             }
@@ -545,7 +545,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             f32 f30 = fn_801D0050(proto);
             f30 = fn_800677D0(-fn_801D0050(proto), f30);
             ScalarSet(&sp54, *(f32*)fn_801D0048(proto) + f30);
-            fn_80054840((u8*)&sp90, (u8*)&sp54);
+            ScalarCopy((u8*)&sp90, (u8*)&sp54);
             Vec3Length(&sp80, (Vec3*)fn_801CC8E0(p));
             ScalarSet(&sp50, 0.001f);
             if (fn_80058BE8(&sp80, &sp50) != 0) {
@@ -564,7 +564,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             f32 f30 = fn_801D0050(proto);
             f30 = fn_800677D0(-fn_801D0050(proto), f30);
             ScalarSet(&sp44, ((f32*)fn_801D0048(proto))[1] + f30);
-            fn_80054840((u8*)&sp90, (u8*)&sp44);
+            ScalarCopy((u8*)&sp90, (u8*)&sp44);
             fn_801D022C((u8*)sp2C0, -1.0f, 1.0f);
             fn_801D04B8((u8*)sp2C0, 0.0f);
             fn_80082F20((u8*)sp118, (u8*)sp2C0);
@@ -576,7 +576,7 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             f32 f30 = fn_801D0050(proto);
             f30 = fn_800677D0(-fn_801D0050(proto), f30);
             ScalarSet(&sp38, ((f32*)fn_801D0048(proto))[2] + f30);
-            fn_80054840((u8*)&sp90, (u8*)&sp38);
+            ScalarCopy((u8*)&sp90, (u8*)&sp38);
             Vec3Length(&sp30, (Vec3*)fn_801D0224(em));
             fn_8016F784((u8*)&sp34, (u8*)&sp90, (u8*)&sp30);
             fn_8015FDE8((u8*)sp108, fn_801D0224(em), &sp34);
@@ -690,12 +690,12 @@ void fn_801CEC68(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     Vec3ScaleBy((Vec3*)fn_801CE390(p), &sp74);
     fn_8016EB60(fn_801CE390(p), (u8*)&sp78);
     fn_8016F6F0((u8*)&spC, fn_801CE41C(p));
-    fn_80054840((u8*)&sp78, (u8*)&spC);
+    ScalarCopy((u8*)&sp78, (u8*)&spC);
     Vec3ScaleBy((Vec3*)fn_801CE41C(p), &sp74);
     fn_8016EB60(fn_801CE41C(p), (u8*)&sp78);
     fn_801CE3D0(fn_801CC8E4(p), *(u8**)(em + 0x70) + 4);
     fn_8016F6F0((u8*)&sp8, fn_801CC8EC(p));
-    fn_80054840((u8*)&sp78, (u8*)&sp8);
+    ScalarCopy((u8*)&sp78, (u8*)&sp8);
     Vec3ScaleBy((Vec3*)fn_801CC8EC(p), &sp74);
     fn_8016EB60(fn_801CC8EC(p), (u8*)&sp78);
     fn_801D096C(p, 0);
@@ -782,16 +782,16 @@ void fn_801E361C(u8* obj) {
     fn_800636A0();
     fn_800636A0();
     fn_800636A0();
-    fn_80054650((u8*)&spB8, (u8*)sp140, (u8*)&sp130);
+    QuatRotateVec3((u8*)&spB8, (u8*)sp140, (u8*)&sp130);
     Vec3Copy(&sp130, &spB8);
     Vec3AddTo(&sp130, (Vec3*)(obj + 0xC));
-    fn_80054650((u8*)&spAC, (u8*)sp140, (u8*)&sp124);
+    QuatRotateVec3((u8*)&spAC, (u8*)sp140, (u8*)&sp124);
     Vec3Copy(&sp124, &spAC);
     Vec3AddTo(&sp124, (Vec3*)(obj + 0xC));
-    fn_80054650((u8*)&spA0, (u8*)sp140, (u8*)&sp118);
+    QuatRotateVec3((u8*)&spA0, (u8*)sp140, (u8*)&sp118);
     Vec3Copy(&sp118, &spA0);
     Vec3AddTo(&sp118, (Vec3*)(obj + 0xC));
-    fn_80054650((u8*)&sp94, (u8*)sp140, (u8*)&sp10C);
+    QuatRotateVec3((u8*)&sp94, (u8*)sp140, (u8*)&sp10C);
     Vec3Copy(&sp10C, &sp94);
     Vec3AddTo(&sp10C, (Vec3*)(obj + 0xC));
     u32 color = fn_801E3CE0(*(u32*)(obj + 0x48), 0x7F);
@@ -802,9 +802,9 @@ void fn_801E361C(u8* obj) {
     do {
         u8* rowLast = obj + (row + 3) * 0x18 + 0x50;
         ScalarMul(&sp10, &sp24, &lbl_805FB8B4);
-        fn_80054840((u8*)&sp14, (u8*)&sp10);
+        ScalarCopy((u8*)&sp14, (u8*)&sp10);
         fn_800544B8(&spC, &lbl_805FB8C4, &sp14);
-        fn_80054840((u8*)&sp1C, (u8*)&spC);
+        ScalarCopy((u8*)&sp1C, (u8*)&spC);
         Vec3MulScalar(&sp70, &sp118, &sp14);
         Vec3MulScalar(&sp7C, &sp130, &sp1C);
         fn_80054484(&sp88, &sp7C, &sp70);
@@ -821,13 +821,13 @@ void fn_801E361C(u8* obj) {
         *(f32*)(rowLast + 0x14) = fn_800548EC((u8*)&sp14);
         *(u32*)(rowLast + 0xC) = color;
         Vec3Copy((Vec3*)rowLast, &spF4);
-        fn_80054840((u8*)&sp18, (u8*)&lbl_805FB8BC);
+        ScalarCopy((u8*)&sp18, (u8*)&lbl_805FB8BC);
         s32 k = 1;
         u8* v = obj + rowBytes + 0x18;
         do {
             fn_801CD680(&sp18, &lbl_805FB8BC);
             fn_800544B8(&sp8, &lbl_805FB8C4, &sp18);
-            fn_80054840((u8*)&sp20, (u8*)&sp8);
+            ScalarCopy((u8*)&sp20, (u8*)&sp8);
             Vec3MulScalar(&sp28, &spF4, &sp18);
             Vec3MulScalar(&sp34, &sp100, &sp20);
             fn_80054484(&sp40, &sp34, &sp28);

@@ -324,7 +324,7 @@ s32 fn_8004FCB4(u8* arg0, u8* arg1) {
 // Inserts the 0x20-byte record arg1 into the 8-entry list at arg0+0xA04, kept sorted by the
 // float at +0x1C (descending). A record with an existing key (where it would not rank higher)
 // is dropped. Inserting a record with key 0x14DB00B3 at the head sets the byte at +0xBDC.
-void fn_8005FD4C(u8* arg0, u8* arg1) {
+void AiCharacterInsertGoal(u8* arg0, u8* arg1) {
     for (u32 i = 0; i < 8; i++) {
         u8* slot = arg0 + i * 0x20;
         if (*(f32*)(slot + 0xA20) < *(f32*)(arg1 + 0x1C)) {

@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_8005B648(u8*, f32);
+extern "C" void CharacterSetTurningRate(u8*, f32);
 
 // 0x80103970
 void SetTurningRate(u32 a3, f32 f1) {
-    fn_8005B648(((u8*)(uintptr_t)(a3)), (f32)(f1));
+    CharacterSetTurningRate(((u8*)(uintptr_t)(a3)), (f32)(f1));
 }

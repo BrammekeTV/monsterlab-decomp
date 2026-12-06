@@ -22,8 +22,8 @@ void fn_80028A84(u8* p, f32 v);
 void fn_8002B94C(u8* p, f32 dt);   // 0x8002B94C, result unused here
 void fn_80031090(u8* p, s32 del);
 void fn_8004B938(u8* chr);
-void fn_8005DB64(u8* a0, s32 a1);  // 0x8005DB64, tail-calls fn_800535F8 (not decompiled)
-void fn_80062DC4(u8* p, s32 a, s32 b);
+void fn_8005DB64(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
+void GameEntity_Reset(u8* p, s32 a, s32 b);
 void* UIAnim_FindByName(void* set, u32 hash);
 s32 fn_8019BBA4(u8* obj, void* set, s32 n);  // result unused here
 s32 fn_8019BC80(u8* obj, u32 v);             // result unused here
@@ -355,7 +355,7 @@ void fn_8006D574(u8* arg0, s32 arg1, s32 arg2) {
     } else {
         TriggerEndCamera((Character*)arg0, *(s32*)(arg0 + 0x1B0) & 1);
     }
-    fn_80062DC4(arg0, arg1, arg2);
+    GameEntity_Reset(arg0, arg1, arg2);
 }
 
 }  // extern "C"

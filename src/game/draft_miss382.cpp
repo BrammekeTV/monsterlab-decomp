@@ -4,7 +4,7 @@
 #include "../engine/rend_dl_inline.h"
 
 extern "C" {
-void fn_80054840(u8* out, u8* in);                       // 0x80054840 (copy float)
+void ScalarCopy(u8* out, u8* in);                       // 0x80054840 (copy float)
 void fn_800544CC(u8* out);                               // 0x800544CC (out = 1.0f)
 void  fn_800544B8(f32* out, f32* a, f32* b);              // 0x800544B8 (out = a - b)
 void fn_800636A0(void);                                  // 0x800636A0 (no-op scalar ctor)
@@ -222,7 +222,7 @@ void fn_8015F4CC(u8* p) {
     if (range > 0.0f) {
         ScalarSet(&s38, (*(f32*)(p + 0x14C) - lo) / range);
         fn_8015FD74((u8*)&s1C, (u8*)&s38);
-        fn_80054840((u8*)&s38, (u8*)&s1C);
+        ScalarCopy((u8*)&s38, (u8*)&s1C);
         fn_8015FDE8((u8*)tmp, p + 0xF0, &s38);
         fn_800544CC((u8*)&s14);
         fn_800544B8(&s18, &s14, &s38);
@@ -265,7 +265,7 @@ void fn_8015F4CC(u8* p) {
     s32 n = (s32)scaled;
     if (n > 0) {
         ScalarSet(&s10, 1.0f / scaled);
-        fn_80054840((u8*)&s34, (u8*)&s10);
+        ScalarCopy((u8*)&s34, (u8*)&s10);
         fn_8015FE20((u8*)tmp, p + 0xD0, (u8*)v3E0);
         fn_8015EC78((u8*)v390, (u8*)tmp);
         fn_8015FE20((u8*)tmp, p + 0xD0, (u8*)v3E0);
@@ -310,7 +310,7 @@ void fn_8015F4CC(u8* p) {
         }
     } else {
         fn_800544CC((u8*)&sC);
-        fn_80054840((u8*)&s34, (u8*)&sC);
+        ScalarCopy((u8*)&s34, (u8*)&sC);
     }
 
     fn_8015EC78((u8*)v390, (u8*)v3C0);

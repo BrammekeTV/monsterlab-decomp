@@ -5,9 +5,9 @@
 
 #include "types.h"
 
-extern "C" void fn_80053C2C(u8*, f32);
+extern "C" void CharacterBase_Update(u8*, f32);
 
 // 0x8004CB18
 extern "C" void fn_8004CB18(u8* a3, f32 f1) {
-    fn_80053C2C(((u8*)(uintptr_t)(a3)), (f32)(f1));
+    CharacterBase_Update(((u8*)(uintptr_t)(a3)), (f32)(f1));
 }

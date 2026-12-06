@@ -16,12 +16,12 @@ void Vec3Copy(Vec3* out, const Vec3* v);                            // 0x8005264
 void Vec3Rotate(Vec3* out, const f32 m[9], const Vec3* v);          // 0x8005844C
 void fn_800526D0(u8* out);                                          // 0x800526D0 (matrix identity)
 u8*  fn_800526D4(u8* mtx);                                          // 0x800526D4 (matrix translation)
-void fn_8005535C(u8* dst, const u8* src);                           // 0x8005535C
-void  fn_800553C0(u8* mtx, const Vec3* v);                           // 0x800553C0
-void fn_800553DC(f32* q, u8* mtx);                                  // 0x800553DC (quat to matrix)
+void Mtx34Copy(u8* dst, const u8* src);                           // 0x8005535C
+void  Mtx34SetTranslation(u8* mtx, const Vec3* v);                           // 0x800553C0
+void QuatToMtx34(f32* q, u8* mtx);                                  // 0x800553DC (quat to matrix)
 void fn_800554DC(u8* out, const u8* a, const u8* b);                // 0x800554DC
 void fn_800557B4(u8* out);                                          // 0x800557B4
-void fn_80055828(f32* out, u8* mtx, const Vec3* v);                 // 0x80055828
+void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                 // 0x80055828
 void fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016BB04
 void fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016C2AC
 s32  fn_80138FB8(u8* arg0, u8* arg1);                               // 0x80138FB8
@@ -281,9 +281,9 @@ void fn_801ACD08(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
         fn_800526D0(m1E0);
         if (bone != NULL) {
             const u8* owner;
-            fn_8005535C(m1E0, bone);
-            fn_80055828((f32*)&v20, m1E0, (const Vec3*)arg1);
-            fn_800553C0(m1E0, &v20);
+            Mtx34Copy(m1E0, bone);
+            Mtx34TransformPoint((f32*)&v20, m1E0, (const Vec3*)arg1);
+            Mtx34SetTranslation(m1E0, &v20);
             u8* skin = *(u8**)(*(u8**)(arg0 + 0x10) + 0x90);
             if (skin != NULL) {
                 owner = (const u8*)fn_801DA798(skin);
@@ -292,20 +292,20 @@ void fn_801ACD08(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
                 fn_800526D0(m1B0);
                 fn_800526D0(m180);
                 fn_800557B4(mF0);
-                fn_8005535C(m180, mF0);
+                Mtx34Copy(m180, mF0);
                 fn_801ACF90(m180, *(u8**)(arg0 + 0x10) + 8);
-                fn_800553DC((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m1B0);
+                QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m1B0);
                 fn_800554DC(mC0, m180, m1B0);
-                fn_8005535C(arg2, mC0);
-                fn_800553C0(arg2, *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
+                Mtx34Copy(arg2, mC0);
+                Mtx34SetTranslation(arg2, *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
             }
             fn_800554DC(m90, m1E0, owner);
-            fn_8005535C(arg2, m90);
+            Mtx34Copy(arg2, m90);
         }
     } else {
         u8* skin = *(u8**)(*(u8**)(arg0 + 0x10) + 0x90);
         if (skin != NULL) {
-            fn_8005535C(arg2, (const u8*)fn_801DA798(skin));
+            Mtx34Copy(arg2, (const u8*)fn_801DA798(skin));
             Vec3Rotate(&v14, (const f32*)arg2, (const Vec3*)arg1);
             Vec3AddTo((Vec3*)fn_800526D4(arg2), &v14);
             return;
@@ -313,11 +313,11 @@ void fn_801ACD08(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
         fn_800526D0(m150);
         fn_800526D0(m120);
         fn_800557B4(m60);
-        fn_8005535C(m120, m60);
+        Mtx34Copy(m120, m60);
         fn_801ACF90(m120, *(u8**)(arg0 + 0x10) + 8);
-        fn_800553DC((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m150);
+        QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m150);
         fn_800554DC(m30, m120, m150);
-        fn_8005535C(arg2, m30);
+        Mtx34Copy(arg2, m30);
         Vec3Copy((Vec3*)fn_800526D4(arg2), *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
         Vec3Rotate(&v8, (const f32*)arg2, (const Vec3*)arg1);
         Vec3AddTo((Vec3*)fn_800526D4(arg2), &v8);

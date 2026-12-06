@@ -421,7 +421,7 @@ extern "C" f32 fn_80117418(u8* a3) {
 }
 
 // 0x8020B05C
-extern "C" f32 fn_8020B05C(void) {
+extern "C" f32 AudioGetMusicVolume(void) {
     return fn_801FFC48();
 }
 

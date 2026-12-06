@@ -14,7 +14,7 @@ void Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x8
 s32  VideoIsPal50(RendVideo* video);                                      // 0x8015DE24
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                         // 0x800359F4
 void fn_800526D0(u8* out);                                                // 0x800526D0
-void fn_8005535C(u8* dst, const u8* src);                                 // 0x8005535C
+void Mtx34Copy(u8* dst, const u8* src);                                 // 0x8005535C
 void fn_800554DC(u8* out, const u8* a, const u8* b);                      // 0x800554DC
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 void fn_8014DE68(void);                                                   // 0x8014DE68
@@ -218,12 +218,12 @@ void fn_80154398(void) {
     SetVec3(mProj0 + 0x24, 0.0f, 0.0f, 0.0f);
     fn_800554DC(mT1, lbl_804010A8, mFaceA);
     fn_800554DC(mT0, mT1, mProj0);
-    fn_8005535C(mOut, mT0);
+    Mtx34Copy(mOut, mT0);
     fn_8014EACC(&lbl_805FB598, 0x500, 0xCC, 0xC);
     fn_8015490C(mOut);
     fn_800554DC(mT3, lbl_804010A8, mFaceB);
     fn_800554DC(mT2, mT3, mProj0);
-    fn_8005535C(mOut, mT2);
+    Mtx34Copy(mOut, mT2);
     fn_8014EACC(&lbl_805FB598, 0x500, 0xD8, 0xC);
     fn_8015490C(mOut);
     fn_800526D0(mFaceC);
@@ -237,7 +237,7 @@ void fn_80154398(void) {
     SetVec3(mFaceC + 0x18, 0.0f, 0.0f, 0.0f);
     SetVec3(mFaceC + 0x24, 0.0f, 0.0f, 1.0f);
     fn_800554DC(mT4, mFaceC, mProj1);
-    fn_8005535C(mOut, mT4);
+    Mtx34Copy(mOut, mT4);
     fn_8014EACC(&lbl_805FB598, 0x500, 0xE4, 0xC);
     fn_8015490C(mOut);
     SetVec3(mOut + 0x00, 0.125f, 0.0f, 0.0f);

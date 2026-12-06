@@ -4,7 +4,7 @@
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                                       // 0x800690D4 (base ctor)
-u8*  fn_80062CE0(u8* p, s32 del);                              // 0x80062CE0 (base dtor)
+u8*  GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (base dtor)
 void  fn_800C2670(u8* p);                                       // 0x800C2670
 void  fn_800C2760(u8* p, u8* owner);                            // 0x800C2760
 void  fn_800C28C4(u8* p);                                       // 0x800C28C4
@@ -71,7 +71,7 @@ u8* fn_800C13D8(u8* p, s32 a, void* params, s32 b) {
 // Deleting destructor: base dtor on p, then free if del > 0.
 u8* fn_800C142C(u8* p, s32 del) {
     if (p) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -203,7 +203,7 @@ u8* fn_800C5E90(u8* p, s32 a, void* params, s32 b) {
 // Deleting destructor: base dtor on p, then free if del > 0.
 u8* fn_800C5EE4(u8* p, s32 del) {
     if (p) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

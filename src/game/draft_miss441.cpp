@@ -66,7 +66,7 @@ void  fn_8005265C(u8* obj);                                           // 0x80052
 void  fn_800526D0(u8* out);                                           // 0x800526D0
 u8*   fn_800526D4(u8* mtx);                                           // 0x800526D4
 void  fn_800531BC(u8* c, s32 a);                                      // 0x800531BC
-void   fn_800531E4(u8* dst, u8* src);                                  // 0x800531E4
+void   QuatCopy(u8* dst, u8* src);                                  // 0x800531E4
 s32   fn_80053258(u8* obj);                                           // 0x80053258
 u8*   fn_80053410(u8* c);                                             // 0x80053410
 void* fn_80053BF0(u8* p);                                             // 0x80053BF0
@@ -75,14 +75,14 @@ void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80054
 void   fn_800544B8(f32* out, f32* a, f32* b);                          // 0x800544B8
 void  fn_800544CC(f32* out);                                          // 0x800544CC
 u32   fn_800544D8(u8* c, s32 bit);                                    // 0x800544D8
-void  fn_80054530(f32* out, f32* a, f32* b);                          // 0x80054530
-f64   fn_800545EC(u8* out, u8* src);                                  // 0x800545EC
-void  fn_80054650(u8* out, u8* q, u8* v);                             // 0x80054650
-void  fn_8005484C(f32* q);                                            // 0x8005484C
-f32   fn_800548F4(u8* c);                                             // 0x800548F4
+void  QuatMultiply(f32* out, f32* a, f32* b);                          // 0x80054530
+f64   QuatConjugate(u8* out, u8* src);                                  // 0x800545EC
+void  QuatRotateVec3(u8* out, u8* q, u8* v);                             // 0x80054650
+void  QuatNormalize(f32* q);                                            // 0x8005484C
+f32   CharacterSpeedFactor(u8* c);                                             // 0x800548F4
 u32   fn_80054988(u8* flags, s32 mask);                               // 0x80054988
 f32   fn_800549F4(u8* obj);                                           // 0x800549F4
-void  fn_800549FC(Vec3* a, const Vec3* b);                            // 0x800549FC
+void  Vec3MulTo(Vec3* a, const Vec3* b);                            // 0x800549FC
 u32   fn_80054A30(u8* c);                                             // 0x80054A30
 u32   fn_80054A68(u8* c);                                             // 0x80054A68
 u32   fn_80054A74(u8* c);                                             // 0x80054A74
@@ -90,11 +90,11 @@ u8    fn_80054A88(u8* c);                                             // 0x80054
 void  fn_80054AB4(u8* obj, f32* a, f32* b, s32 c, s32 d);             // 0x80054AB4
 void  fn_80054AC0(u8* obj, const Vec3* v);                            // 0x80054AC0
 void  fn_80054B38(u8* flags, s32 mask);                               // 0x80054B38
-void  fn_800596F0(void* obj, s32 on);                                 // 0x800596F0
-void  fn_8005979C(void* obj, s32 on);                                 // 0x8005979C
-void  fn_80059A88(u8* c);                                             // 0x80059A88
-void  fn_80059EB0(u8* c);                                             // 0x80059EB0
-void  fn_8005A178(u8* c);                                             // 0x8005A178
+void  CharacterShowQuestGiverEffect(void* obj, s32 on);                                 // 0x800596F0
+void  CharacterHideQuestGiverEffect(void* obj, s32 on);                                 // 0x8005979C
+void  CharacterUpdateTargetRange(u8* c);                                             // 0x80059A88
+void  CharacterUpdateEffectTimer(u8* c);                                             // 0x80059EB0
+void  CharacterPlayListedSounds(u8* c);                                             // 0x8005A178
 void  fn_8005CB40(u8* p, f32 t, s32 flag);                            // 0x8005CB40
 void  fn_800E75E8(s32 a);                                             // 0x800E75E8
 s32   fn_80147554(s32 button);                                        // 0x80147554
@@ -572,8 +572,8 @@ void Character_Update(u8* c, s32 team, f32 dt) {
         if (part != NULL) PartSetFlags(part, 1);
     }
 
-    // Base body update, vtable slot 0xF8 (fn_8004B56C / fn_8004CB18, tail calls into fn_8005DC04 /
-    // fn_80053C2C): the PowerPC passes (this, r4 = team, f1 = dt) and the targets read only this and f1.
+    // Base body update, vtable slot 0xF8 (fn_8004B56C / fn_8004CB18, tail calls into AiCharacter_Update /
+    // CharacterBase_Update): the PowerPC passes (this, r4 = team, f1 = dt) and the targets read only this and f1.
     // Arguments are positional here, so the call is made with the targets' (this, dt) signature;
     // with (this, team, dt) they got dt = 0: no turning towards the walk direction, no animation step.
     (void)team;
@@ -707,16 +707,16 @@ void Character_Update(u8* c, s32 team, f32 dt) {
 // ground it stands on (carries position / orientation along with the moving ground), builds the
 // movement vector at +0x810 from the animation root motion, runs the move/collision virtuals,
 // spawns the dust-trail effects when moving fast, and advances the queued-action counter.
-void fn_80053C2C(u8* c, f32 dt) {
+void CharacterBase_Update(u8* c, f32 dt) {
     typedef u8* (*GetFn)(void*);
 
     if (*(s32*)(c + 0x9FC) != 0) {
         s32 flag = 0;
         if (fn_801ED1F8(c + 0x94, 0x9AD02496u) != 0) flag = 1;
         if (fn_80222994(lbl_805FBBE0) != -1 && flag != 0) {
-            fn_8005979C(c, 1);
+            CharacterHideQuestGiverEffect(c, 1);
         } else if (fn_80222994(lbl_805FBBE0) == -1 && flag == 0) {
-            fn_800596F0(c, 0);
+            CharacterShowQuestGiverEffect(c, 0);
         }
     }
 
@@ -752,17 +752,17 @@ void fn_80053C2C(u8* c, f32 dt) {
                 Vec3AddTo(*(Vec3**)(c + 4), &move);
                 void* body = PhysicsBodyGet(*(void**)fn_80053410(c));
                 if (body != NULL) Vec3AddTo((Vec3*)((u8*)body + 0x14), &move);
-                fn_800545EC((u8*)invRot, c + 0x7C4);
+                QuatConjugate((u8*)invRot, c + 0x7C4);
                 // fn_800533A4(ground) = ground node orientation (node + 0xC), fn_800526DC = node
-                fn_80054530(rot, (f32*)(*(u8**)(ground + 4) + 0xC), invRot);
+                QuatMultiply(rot, (f32*)(*(u8**)(ground + 4) + 0xC), invRot);
                 Vec3SubFrom(*(Vec3**)(c + 4), (Vec3*)*(u8**)(ground + 4));
-                fn_80054650((u8*)&newPos, (u8*)rot, *(u8**)(c + 4));
+                QuatRotateVec3((u8*)&newPos, (u8*)rot, *(u8**)(c + 4));
                 Vec3Copy(*(Vec3**)(c + 4), &newPos);
                 Vec3AddTo(*(Vec3**)(c + 4), (Vec3*)*(u8**)(ground + 4));
-                fn_80054530(newRot, (f32*)(*(u8**)(c + 4) + 0xC), rot);
-                fn_800531E4(*(u8**)(c + 4) + 0xC, (u8*)newRot);
-                fn_8005484C((f32*)(*(u8**)(c + 4) + 0xC));
-                fn_800531E4(c + 0x7C4, *(u8**)(ground + 4) + 0xC);
+                QuatMultiply(newRot, (f32*)(*(u8**)(c + 4) + 0xC), rot);
+                QuatCopy(*(u8**)(c + 4) + 0xC, (u8*)newRot);
+                QuatNormalize((f32*)(*(u8**)(c + 4) + 0xC));
+                QuatCopy(c + 0x7C4, *(u8**)(ground + 4) + 0xC);
                 CharacterSetMoved(c);
                 CharacterSetRotated(c);
             }
@@ -770,7 +770,7 @@ void fn_80053C2C(u8* c, f32 dt) {
     }
 
     // Time step scaled by the animation speed factors.
-    f32 step = dt * (*(f32*)(*(u8**)(c + 0x9C) + 0xB8) * fn_800548F4(c));
+    f32 step = dt * (*(f32*)(*(u8**)(c + 0x9C) + 0xB8) * CharacterSpeedFactor(c));
     if (fn_80053258(c) == 0) {
         f32 hold = *(f32*)(c + 0x16C);
         if (hold > 0.0f) {
@@ -809,9 +809,9 @@ void fn_80053C2C(u8* c, f32 dt) {
         }
         Vec3Copy((Vec3*)(c + 0x810), &v);
         Vec3 rotated;
-        fn_80054650((u8*)&rotated, *(u8**)(c + 4) + 0xC, c + 0x810);
+        QuatRotateVec3((u8*)&rotated, *(u8**)(c + 4) + 0xC, c + 0x810);
         Vec3Copy((Vec3*)(c + 0x810), &rotated);
-        fn_800549FC((Vec3*)(c + 0x810), (const Vec3*)(c + 8));
+        Vec3MulTo((Vec3*)(c + 0x810), (const Vec3*)(c + 8));
         if (fn_80054A30(c) != 0) {
             Vec3 adj = fn_80124610((const f32*)(c + 0x7A4), (const f32*)(c + 0x810));
             Vec3Copy((Vec3*)(c + 0x810), &adj);
@@ -820,9 +820,9 @@ void fn_80053C2C(u8* c, f32 dt) {
         ScalarSet(scale, *(f32*)(c + 0x698));
         Vec3ScaleBy((Vec3*)(c + 0x810), scale);
         (*(ObjVFn0*)(*(u8**)c + 0xC4))(c);
-        fn_80059A88(c);
-        fn_8005A178(c);
-        fn_80059EB0(c);
+        CharacterUpdateTargetRange(c);
+        CharacterPlayListedSounds(c);
+        CharacterUpdateEffectTimer(c);
         if (fn_80053ACC(c, 1) != 0) {
             if (fn_80054A68(c) != 0) {
                 CharacterResetGroundState(c, *(s32*)(c + 0x790), 0);

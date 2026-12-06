@@ -50,7 +50,7 @@ void  fn_80069638(u8* p, s32 a1);                            // 0x80069638
 void  fn_801BB478(u8* p, s32 a1);                            // 0x801BB478
 void  fn_800696C4(u8* p, s32 a1);                            // 0x800696C4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
-u8*   fn_80062CE0(u8* p, s32 del);                           // 0x80062CE0 (base dtor)
+u8*   GameEntity_Delete(u8* p, s32 del);                           // 0x80062CE0 (base dtor)
 void  operator_delete(void* p);                              // 0x801D426C
 
 typedef void* (*SpawnFn)(void*, u32, const f32*, void*);
@@ -327,7 +327,7 @@ void fn_8006CD70(u8* obj, u32 effect) {
 // Runs the common base destructor and frees the object when requested.
 u8* fn_8006CF24(u8* obj, s32 del) {
     if (obj != NULL) {
-        fn_80062CE0(obj, 0);
+        GameEntity_Delete(obj, 0);
         if (del > 0) operator_delete(obj);
     }
     return obj;

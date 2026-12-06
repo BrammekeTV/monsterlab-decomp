@@ -48,7 +48,7 @@ void   fn_801AC8A0(u8* a, s32 b, u8* obj);                 // 0x801AC8A0
 void   fn_801AC7F0(u8* a, u8* obj);                        // 0x801AC7F0
 void   fn_801B5D94(u8* obj, u8* event);                    // 0x801B5D94
 BOOL   fn_801B50B0(void* unused, u8* obj);                 // 0x801B50B0
-u8*    fn_80062CE0(u8* p, s32 del);                        // 0x80062CE0
+u8*    GameEntity_Delete(u8* p, s32 del);                        // 0x80062CE0
 u8*    fn_8007C4CC(u8* p, s32 del);                        // 0x8007C4CC
 void   fn_8006FAF4(u8* p, s32 a);                          // 0x8006FAF4
 void   fn_8007B150(u8* p);                                 // 0x8007B150
@@ -134,7 +134,7 @@ void StepListener_Update(u8* arg0) {
 // Applies one script state change: op = bits 20..26 of arg1[0]. Op 0x7C plays clip arg1[1] (or
 // the -1 / -2 special entries) on the owner's set at +0x9C; ops 0x75..0x76 copy the vector at
 // owner+4 into owner+0x74C. Always finishes with fn_801B5D94.
-void fn_80053AF8(u8* arg0, u8* arg1) {
+void CharacterBase_ApplyStateChange(u8* arg0, u8* arg1) {
     s32 op = (s32)(((u32)*(s32*)arg1 >> 20) & 0x7F);
     if (op == 0x7C) {
         u8* set = *(u8**)(*(u8**)(arg0 + 0x9C) + 0x48);
@@ -293,7 +293,7 @@ u8* fn_800AD8D0(u8* arg0, s32 arg1) {
         *(f32*)(arg0 + 0x368) = lbl_805FE03C;
         *(f32*)(arg0 + 0x36C) = lbl_805FE03C;
         *(s32*)(arg0 + 0x330) = 0;
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;

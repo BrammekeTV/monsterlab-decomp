@@ -8,7 +8,7 @@ extern "C" {
 
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-u8*   fn_80062CE0(u8* p, s32 del);                              // 0x80062CE0 (deleting dtor)
+u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (deleting dtor)
 void  fn_8010B4C0(u8* obj, s32 v);                              // 0x8010B4C0
 f32   fn_8010B05C(u8* obj, s32 i);                              // 0x8010B05C
 void  fn_800C76F4(u8* p);                                       // 0x800C76F4
@@ -147,10 +147,10 @@ void Stitching_Bug_StopEatingSound(void* a0) {
 }
 
 // 0x800C6C08
-// Deleting destructor: base dtor fn_80062CE0(p, 0) when p is non-null, then frees p if del > 0.
+// Deleting destructor: base dtor GameEntity_Delete(p, 0) when p is non-null, then frees p if del > 0.
 u8* fn_800C6C08(u8* p, s32 del) {
     if (p) {
-        fn_80062CE0(p, 0);
+        GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

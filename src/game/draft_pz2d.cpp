@@ -397,7 +397,7 @@ s32 fn_8022EC08(u8* lab, PartInstance* part) {
 // 0x8020BE20
 // Initializes the input-mapping table of the child object: owner pointer, default button index table
 // (+0x88..+0x108), ten zeroed floats at +0xC..+0x30 and zeroed ints at +0x10C..+0x130.
-void* fn_8020BE20(u8* obj, u8* owner) {
+void* AiSelection_Init(u8* obj, u8* owner) {
     *(s32*)(obj + 0xD0) = 0xB;
     *(u8**)obj = owner;
     *(s32*)(obj + 0x88) = 0;

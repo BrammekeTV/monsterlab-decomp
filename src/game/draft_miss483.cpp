@@ -12,7 +12,7 @@ void  TextureRelease(void* tex);                                // 0x80184028
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
 void  fn_80023160(void);
-u8*   fn_80062CE0(u8* p, s32 del);                              // 0x80062CE0
+u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
 void  fn_8008378C(u8* a3);                                      // 0x8008378C
 void  fn_800ABA44(void* p);                                     // 0x800ABA44
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
@@ -138,7 +138,7 @@ void fn_80083BD4(u8* arg0) {
 }
 
 // 0x800AAF7C
-// Deleting destructor: sets the vtable, zeroes six floats at +0x264..+0x278, runs fn_800ABA44, base-destroys with fn_80062CE0, frees if del > 0. Returns p.
+// Deleting destructor: sets the vtable, zeroes six floats at +0x264..+0x278, runs fn_800ABA44, base-destroys with GameEntity_Delete, frees if del > 0. Returns p.
 u8* fn_800AAF7C(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         f32 zero = lbl_805FDF98;
@@ -150,7 +150,7 @@ u8* fn_800AAF7C(u8* arg0, s32 arg1) {
         *(f32*)(arg0 + 0x274) = zero;
         *(f32*)(arg0 + 0x278) = zero;
         fn_800ABA44(arg0);
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

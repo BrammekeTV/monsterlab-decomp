@@ -21,8 +21,8 @@ int  SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF8
 s32  TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 s32  LimbPlayNamedAnim(void* slot, const char* name, s32 loop);          // 0x8004F0DC
 void fn_80050164(u8* a0, u8* ctx);                                 // 0x80050164
-s32  fn_80062EA8(u8* obj, s32 a);                                  // 0x80062EA8
-s32  fn_80069180(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns fn_80062DC4's result, see fn_801B5BD8: 1)
+s32  GameEntity_Activate(u8* obj, s32 a);                                  // 0x80062EA8
+s32  fn_80069180(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns GameEntity_Reset's result, see fn_801B5BD8: 1)
 void fn_8014474C(u8* src, f32* out);                               // 0x8014474C
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                       // 0x801B55F4
 s32  fn_801DA780(u8* a3);                                          // 0x801DA780
@@ -128,11 +128,11 @@ s32 fn_8004EA70(u8* arg0, s32 arg1, s32 arg2) {
 // Registers an object in the 32-slot active-character list at gGame+0x140 (once), spawns its
 // def effect + sound at its position when arg1 == 0, and fires the def's and the object's
 // trigger actions if set.
-void fn_800535F8(u8* arg0, s32 arg1) {
+void CharacterBase_Activate(u8* arg0, s32 arg1) {
     char buf[0x100];
     f32 pos[4];
 
-    fn_80062EA8(arg0, arg1);
+    GameEntity_Activate(arg0, arg1);
 
     u8 cnt = gGame[0x13C];
     u8 i;
@@ -189,7 +189,7 @@ void fn_800535F8(u8* arg0, s32 arg1) {
 // Updates the object's locator effect: picks a locator (by index from +0xC2A, either one of the
 // model locators or a record at +0x98 + idx*0xC8), then flags the emitter at *(+0xC24) and
 // calls its virtual slot 0x14 with the locator transform.
-void fn_8005F2AC(u8* arg0) {
+void AiCharacter_UpdateLocatorEffect(u8* arg0) {
     f32 loc[12];     // locator record copy (sp+0x38 .. 0x68)
     f32 sp18[4];
     f32 sp28[3];

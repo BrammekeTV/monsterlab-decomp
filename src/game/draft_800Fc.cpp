@@ -17,8 +17,8 @@ struct ScopedLock { u8 pad[4]; };
 void  ScopedLockCtor(ScopedLock* l);                                  // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 s32   WorldGetPhase(void* world);                                        // 0x800D83A8
-void fn_80053418(u8* arg0);                                              // 0x80053418
-void  fn_8005353C(u8* ent, s32 on);                                      // 0x8005353C
+void CharacterBindNearestNode(u8* arg0);                                              // 0x80053418
+void  CharacterSetMoveInNIS(u8* ent, s32 on);                                      // 0x8005353C
 void  fn_80053550(u8* ent, s32 a);                                       // 0x80053550
 s32   fn_800D3C60(void* db, void* path, f32 a, f32 b);                  // 0x800D3C60
 u8*   fn_800E4D7C(u32 a0);                                               // 0x800E4D7C
@@ -76,7 +76,7 @@ void SetEntityMoveInNIS(void* a0, u32 /*0x06*/ a1) {
     u8* ent = (u8*)a0;
     if (ent != NULL && (*(s32*)(*(u8**)(ent + 0x4) + 0x1C) & 0x10)) {
         if ((s32)a1 != 0) {
-            fn_8005353C(ent, 1);
+            CharacterSetMoveInNIS(ent, 1);
             u8* path = *(u8**)(ent + 0xA00);
             if (lbl_805FB0E1 != 0) {
                 if (path != NULL && PathAtWaypoint((PathFollower*)path) != 0) {
@@ -86,7 +86,7 @@ void SetEntityMoveInNIS(void* a0, u32 /*0x06*/ a1) {
                 EventSend(gEventMgr, ent, NULL, 0xF4D7ABu, 0, 0, 0, 0);
             }
         } else {
-            fn_8005353C(ent, 0);
+            CharacterSetMoveInNIS(ent, 0);
             if (lbl_805FB0E1 != 0) {
                 EventSend(gEventMgr, ent, NULL, 0x4F9213C1u, 0, 0, 0, 0);
             }
@@ -172,7 +172,7 @@ void TeleportPlayerTo(f32 a0, f32 a1, f32 a2) {
         MarkTeleported(player);
         fn_800D3C60(gObjDb, *(void**)(player + 0xA00), a1, a0);
         fn_80053550(player, 0);
-        fn_80053418(player);
+        CharacterBindNearestNode(player);
     }
 }
 
@@ -194,7 +194,7 @@ void TeleportPlayerToJunction(u32 a0) {
             MarkTeleported(player);
             fn_800D3C60(gObjDb, *(void**)(player + 0xA00), y, x);
             fn_80053550(player, 0);
-            fn_80053418(player);
+            CharacterBindNearestNode(player);
             PlayCharacterAnimation((Character*)player, 1u, 0xE3712F44u, 0u);   // "idlereg"
             ObjRefDtor(ref, -1);
         }

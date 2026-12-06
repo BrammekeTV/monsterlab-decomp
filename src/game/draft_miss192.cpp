@@ -57,8 +57,8 @@ u8* BattleScene_Init(u8* p);                                         // 0x800408
 void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
 u8* AttackSequence_Init(u8* p);                                         // 0x800497F4
 s32 fn_800508D0(void);                                          // 0x800508D0
-void fn_800508EC(void);                                         // 0x800508EC
-void fn_80050EB0(f32 a0);                                       // 0x80050EB0
+void ConversationAimCamera(void);                                         // 0x800508EC
+void ConversationCameraUpdate(f32 a0);                                       // 0x80050EB0
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
 u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
 void* fn_800E60BC(void);                                        // 0x800E60BC
@@ -196,19 +196,19 @@ static void ConversationIntroResetFighters(void) {
 
 // 0x800F7938
 // Plays the intro for a conversation type: cases 0/1 reset the fighters and call
-// fn_80050EB0, case 2/4/default call fn_800508EC, case 3 sets the portrait texture of the
+// ConversationCameraUpdate, case 2/4/default call ConversationAimCamera, case 3 sets the portrait texture of the
 // conversation screen from a (key -> row) table, case 5 does nothing.
 void Wii_PlayConversationIntro(BOOL a0) {
     switch (a0) {
     case 0:
     case 1:
         ConversationIntroResetFighters();
-        fn_80050EB0(lbl_805FEB0C);
+        ConversationCameraUpdate(lbl_805FEB0C);
         break;
     case 2:
     case 4:
         ConversationIntroResetFighters();
-        fn_800508EC();
+        ConversationAimCamera();
         break;
     case 3: {
         s32 tbl[22];
@@ -239,7 +239,7 @@ void Wii_PlayConversationIntro(BOOL a0) {
     case 5:
         break;
     default:
-        fn_800508EC();
+        ConversationAimCamera();
         break;
     }
     u8* o = (u8*)fn_800E60BC();
@@ -760,7 +760,7 @@ static void TransformRotateAxisX(u8* t, f32 a, f32* out) {
 // Camera shot for the conversation: looks up the shot offsets (table keyed by the object's
 // record id, 16 entries of key + 5 floats) and aims the camera at the lab object: eye = object
 // position + its Y axis (rotated by the offset) * distance, target = object position shifted.
-void fn_800508EC(void) {
+void ConversationAimCamera(void) {
     struct ShotEntry {
         u32 key;
         f32 v[5];
@@ -836,7 +836,7 @@ extern "C" void PortModPopupTick(void);   // PC port: port_modpopup.cpp
 // Per-frame update of the conversation overlay: creates the text widget when the screen is
 // available, advances/skips the dialogue page on button 1, and runs the intro-animation,
 // outro-animation and pop-screen state machines.
-void fn_80051940(f32 dt) {
+void ConversationUpdate(f32 dt) {
     PortModPopupTick();   // PC port: pages of mods in the game's popup boxes (port_modpopup.cpp)
     if (lbl_805FB0E0 != 0) {
         if (lbl_805FB0F8 == NULL) {

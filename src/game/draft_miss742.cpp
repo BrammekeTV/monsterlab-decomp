@@ -30,10 +30,10 @@ void  fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);               // 0x800359F4
 void  fn_80052638(void);                                      // 0x80052638 (empty leaf)
 void  fn_800526D0(u8* out);                                      // 0x800526D0 (matrix identity)
 u8*   fn_800526DC(u8* c);                                        // 0x800526DC
-void  fn_8005535C(u8* dst, const u8* src);                       // 0x8005535C
+void  Mtx34Copy(u8* dst, const u8* src);                       // 0x8005535C
 void  fn_800554DC(u8* out, const u8* a, const u8* b);            // 0x800554DC
-f32   fn_8005B4A4(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
-void  fn_8005C204(u8* out, u8* in);                              // 0x8005C204 (matrix inverse)
+f32   Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
+void  Mtx34Invert(u8* out, u8* in);                              // 0x8005C204 (matrix inverse)
 u32   fn_80070D88(void* owner, u32 id);                          // 0x80070D88
 void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
 void  fn_800712B4(void);                                         // 0x800712B4
@@ -335,11 +335,11 @@ void fn_8007FA1C(u8* arg0) {
     Vec3Sub(&sp50, (Vec3*)(hi + 8), (Vec3*)(ref + 8));
     Vec3Copy(&sp74, &sp50);
     Vec3Negate(&sp44, (Vec3*)(arg0 + 0x9C));
-    *(f32*)(arg0 + 0xAC) = kHalfPi * fn_8005B4A4(&sp44, &sp74);
+    *(f32*)(arg0 + 0xAC) = kHalfPi * Vec3AngleBetween(&sp44, &sp74);
     Vec3Sub(&sp38, (Vec3*)(lo + 8), (Vec3*)(ref + 8));
     Vec3Copy(&sp74, &sp38);
     Vec3Negate(&sp2C, (Vec3*)(arg0 + 0x9C));
-    *(f32*)(arg0 + 0xB0) = kHalfPi * fn_8005B4A4(&sp2C, &sp74);
+    *(f32*)(arg0 + 0xB0) = kHalfPi * Vec3AngleBetween(&sp2C, &sp74);
     *(f32*)(arg0 + 0xB4) = 3.0f * fn_8007DD7C((Vec3*)(arg0 + 0x90));
     Vec3NormalizeTo(&sp20, (Vec3*)(arg0 + 0x90));
     Vec3Copy((Vec3*)(arg0 + 0x90), &sp20);
@@ -353,15 +353,15 @@ void fn_8007FA1C(u8* arg0) {
     fn_800526D0((u8*)mB);
     MtxFromLocatorRotation(mB, base + 0x14);
     fn_8007FD98((u8*)mB, base + 8);
-    fn_8005C204((u8*)mC, (u8*)mA);
-    fn_8005535C((u8*)mA, (u8*)mC);
+    Mtx34Invert((u8*)mC, (u8*)mA);
+    Mtx34Copy((u8*)mA, (u8*)mC);
     fn_800554DC((u8*)mD, (u8*)mA, (u8*)mB);
-    fn_8005535C(arg0 + 0x2BC, (u8*)mD);
+    Mtx34Copy(arg0 + 0x2BC, (u8*)mD);
     fn_8007FDCC((u8*)mE, (u8*)fn_801B50FC(*(u8**)(arg0 + 0x1F4)));
-    fn_8005C204((u8*)mF, (u8*)mB);
-    fn_8005535C((u8*)mB, (u8*)mF);
+    Mtx34Invert((u8*)mF, (u8*)mB);
+    Mtx34Copy((u8*)mB, (u8*)mF);
     fn_800554DC((u8*)mG, (u8*)mB, (u8*)mE);
-    fn_8005535C(arg0 + 0x2EC, (u8*)mG);
+    Mtx34Copy(arg0 + 0x2EC, (u8*)mG);
     AimMinigame_Update(arg0);
 }
 

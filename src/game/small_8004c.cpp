@@ -15,7 +15,7 @@ void  fn_8004B604(u8* p, s32 type, u8* rec, s32 reset);                         
 u8* Character_Delete(u8* arg0, s32 arg1);                              // 0x8004B754
 void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
 u8* fn_8005CAE8(u8* arg0, s32 arg1);                              // 0x8005CAE8
-void  fn_80053558(u8* p);                                       // 0x80053558
+void  CharacterBase_Release(u8* p);                                       // 0x80053558
 void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 void  fn_8005E11C(u8* p);                                       // 0x8005E11C
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
@@ -115,14 +115,14 @@ u8* fn_8004B6E8(u8* p, s32 del) {
 
 // 0x8004B82C
 // Releases the object at +0xC4C (if any, with Fighter_Delete(obj, 1)) and clears the pointer,
-// then runs fn_80053558 on this record.
+// then runs CharacterBase_Release on this record.
 void fn_8004B82C(u8* p) {
     u8* obj = *(u8**)(p + 0xc4c);
     if (obj) {
         Fighter_Delete(obj, 1);
         *(void**)(p + 0xc4c) = NULL;
     }
-    fn_80053558(p);
+    CharacterBase_Release(p);
 }
 
 // 0x8004BAFC

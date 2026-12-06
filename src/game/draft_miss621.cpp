@@ -145,7 +145,7 @@ void DebugActionMenu_Build(u8* self, u8* arg1) {
 // runs the exit actions, and for mode != 0 clears its slots and handle; mode 2 also fires the
 // death-style actions, the 0x5F9EE3AD event (when the object has no pending state) and sets the
 // finished flag.
-void fn_8005382C(u8* p, s32 mode) {
+void CharacterBase_Deactivate(u8* p, s32 mode) {
     u8** slots = (u8**)(gGame + 0x140);
     for (;;) {
         u8 cnt = *(u8*)(gGame + 0x13C);
@@ -221,7 +221,7 @@ void fn_8005382C(u8* p, s32 mode) {
 // from the sub-mode, mode 7 from +0x5F4). A second nibble scales the vector at +0x810. If the
 // resulting duration, relative to the world's +0x5F4, falls outside the range, virtual slot 0x50
 // (restart) is called.
-void fn_80059EB0(u8* p) {
+void CharacterUpdateEffectTimer(u8* p) {
     f32 cd = *(f32*)(p + 0x6D0);
     if (cd > lbl_805FD300) *(f32*)(p + 0x6D0) = cd - *(f32*)(p + 0x24);
     f32 v = *(f32*)(p + 0x7D8);

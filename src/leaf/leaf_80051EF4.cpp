@@ -8,6 +8,6 @@
 extern u8 lbl_805F8744[];
 
 // 0x80051EF4
-extern "C" u8* fn_80051EF4(void) {
+extern "C" u8* TextVar_CarriageReturn(void) {
     return (u8*)((u8*)&lbl_805F8744);
 }

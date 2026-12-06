@@ -373,7 +373,7 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
 
 // 0x8005E514
 // Picks a random entry from the table at +0xBA0 into arg1 while the flags at +0xA08 ask for it.
-s32 fn_8005E514(u8* arg0, u8* arg1) {
+s32 AiGoal_PickRandomWaypoint(u8* arg0, u8* arg1) {
     u8* ws = *(u8**)gWorldState;
     u8* zone = *(u8**)(ws + 0x1A4) + (s32)(*(u16*)(*(u8**)(arg0 + 0x4) + 0x30)) * gZoneResourceSize;
     if (*(u8*)(zone + 0xC0) != 0 && fn_801C6634(arg0 + 0xBA0)) {

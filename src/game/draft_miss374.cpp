@@ -65,7 +65,7 @@ s32  fn_8016F740(f32* a, f32* b);                               // 0x8016F740 (a
 void fn_8016F778(u8* out, u8* v);                               // 0x8016F778 (*out = v[2])
 void  fn_8016F75C(u8* out, u8* x, u8* y, u8* z);                 // 0x8016F75C (out = {*x, *y, *z})
 void  fn_8016F784(u8* out, u8* a, u8* b);                        // 0x8016F784 (*out = *a / *b)
-void fn_80054840(u8* out, u8* in);                              // 0x80054840 (copy float)
+void ScalarCopy(u8* out, u8* in);                              // 0x80054840 (copy float)
 void fn_8016F798(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8016F798 (component-wise min)
 void fn_8016F7F0(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8016F7F0 (component-wise max)
 void fn_8016F848(Vec3* out, const Scalar* s);                   // 0x8016F848 (out.y = *s)
@@ -585,7 +585,7 @@ static inline void ProjectToZ(Vec3* out, const Vec3* v, const Scalar* negDist) {
     Scalar z, ratio, s;
     fn_8016F778((u8*)&z, (u8*)v);
     fn_8016F784((u8*)&ratio, (u8*)negDist, (u8*)&z);
-    fn_80054840((u8*)&s, (u8*)&ratio);
+    ScalarCopy((u8*)&s, (u8*)&ratio);
     Vec3MulScalar(out, v, &s);
 }
 

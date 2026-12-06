@@ -30,7 +30,7 @@ void  fn_801CA004(u8* obj, const f32* v);                             // 0x801CA
 void  fn_801CA30C(u8* obj, const f32* v);                             // 0x801CA30C
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
 void* fn_80209814(void* v);                                           // 0x80209814
-void  fn_8020B1C8(void* handle, u32 hash, s32 a);                     // 0x8020B1C8
+void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                     // 0x8020B1C8
 f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
 s32   rand(void);                                                     // 0x80337150
 
@@ -185,7 +185,7 @@ extern "C" {
 // 0x800612B8
 // True if the target (locked point at +0xB88 or +0xB94, or the object at +0xA14) lies within
 // farg0 degrees of the facing direction.
-s32 fn_800612B8(u8* obj, f32 farg0) {
+s32 AiCharacterWithinAngleOfNav(u8* obj, f32 farg0) {
     u32 flags = *(u32*)(obj + 0xA08);
     u8* pos = *(u8**)(obj + 0x4);
     bool partA = false;
@@ -512,7 +512,7 @@ void fn_8007D860(u8* self) {
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
-    fn_8020B1C8(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
     u8* o1 = *(u8**)(self + 0x29C);
     (*(AttachFn*)(*(u8**)o1 + 0xBC))(o1, self);
     u8* o2 = *(u8**)(self + 0x2A0);

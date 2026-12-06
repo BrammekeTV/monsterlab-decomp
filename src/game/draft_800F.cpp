@@ -28,7 +28,7 @@ void  fn_80044F20(void);
 s32  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 void  CharacterSetMonster(u8* c, u8* monster);
 void* CharacterBuildFighter(void* c, s32 a, s32 b);
-void fn_80053418(u8* arg0);
+void CharacterBindNearestNode(u8* arg0);
 void  fn_800D3428(void);
 s32   fn_800D3930(void* db);
 u8*   fn_800D393C(void* db, s32 i);
@@ -248,7 +248,7 @@ void ExplorationInit(void) {
                 CharacterSetMonster(chr, m);
                 CharacterBuildFighter(chr, 0, 0);
             }
-            fn_80053418(chr);
+            CharacterBindNearestNode(chr);
             CharacterPlayLimbAnim(chr, lbl_805F8DA8, 1, 1);
         }
     }

@@ -16,7 +16,7 @@ u8*  AnimSetGetClip(void* set, s32 index);                        // 0x801AC164
 s32  fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void fn_80070FD8(u8* obj);                                        // 0x80070FD8
 ScriptValue SetPropState(u8* prop, u32 state, s32 a2);            // include/game/script_callbacks.h:1302
-u8*  fn_80062CE0(u8* p, s32 del);                                 // 0x80062CE0 (base dtor)
+u8*  GameEntity_Delete(u8* p, s32 del);                                 // 0x80062CE0 (base dtor)
 void fn_8009C4EC(u8* p);                                // 0x8009C4EC
 u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
 u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
@@ -230,7 +230,7 @@ void fn_80084F14(u8* arg0, f32 farg0) {
 }
 
 // 0x8008B7C0
-// Deleting destructor: sets its vtable and resets the state fields, then base dtor fn_80062CE0
+// Deleting destructor: sets its vtable and resets the state fields, then base dtor GameEntity_Delete
 // and frees if del > 0.
 u8* fn_8008B7C0(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
@@ -242,7 +242,7 @@ u8* fn_8008B7C0(u8* arg0, s32 arg1) {
         *(s32*)(arg0 + 0x360) = -1;
         *(s32*)(arg0 + 0x36C) = -1;
         *(s32*)(arg0 + 0x4CC) = 0;
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -252,14 +252,14 @@ u8* fn_8008B7C0(u8* arg0, s32 arg1) {
 
 // 0x8009C384
 // Deleting destructor: sets its vtable, runs the helper fn_8009C4EC on it, destroys the two
-// embedded sub-objects at +0x324 and +0x268, base dtor fn_80062CE0 and frees if del > 0.
+// embedded sub-objects at +0x324 and +0x268, base dtor GameEntity_Delete and frees if del > 0.
 u8* fn_8009C384(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_8035CBA8;
         fn_8009C4EC(arg0);
         fn_801F9598(arg0 + 0x324, -1);
         fn_801F6238(arg0 + 0x268, -1);
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

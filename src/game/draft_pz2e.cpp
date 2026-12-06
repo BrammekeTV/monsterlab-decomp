@@ -259,7 +259,7 @@ u8* fn_801F6848(u8* arg0, s32 arg1) {
 // Battle: credits the fighter's pending hit counters (battle +0x9CC/0x9D0/0x9D4) to the object,
 // clears them, resets the object's float block, picks the next choice via AiSelection_PickByMode and
 // registers it with fn_8020E30C.
-void fn_8020BFBC(u8* arg0, u8* arg1) {
+void AiSelection_Choose(u8* arg0, u8* arg1) {
     u8* b = gBattle + *(s32*)(arg1 + 0x4) * 0xC;
     if (*(s32*)(b + 0x9CC) != -1) {
         u8* e = arg1 + *(s32*)(b + 0x9D0) * 8;

@@ -23,11 +23,11 @@ u8*   fn_800C82C0(u8* p, s32 del);                              // 0x800C82C0
 void  __destroy_arr(void* arr, DestroyFn dtor, u32 size, u32 count); // 0x8032F2E0
 void  LimbRelease(u8* p);                                       // 0x8003DCE0
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
-void  fn_8005C480(u8* p);                                       // 0x8005C480 (no repo prototype; result unused)
+void  CharacterBase_Die(u8* p);                                       // 0x8005C480 (no repo prototype; result unused)
 void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 u8*   SaveGetCurrentMonster(u8* s);                             // 0x8022E170
 void  fn_80023160(void);                                        // 0x80023160
-void* fn_80060A28(u8* p);                                       // 0x80060A28
+void* AiCharacterFindNearestTarget(u8* p);                                       // 0x80060A28
 void  fn_800C2174(u8* a3, void* a4, s32 a5);                    // 0x800C2174
 
 extern u8  gWorldState[];                                       // 0x803E6D00
@@ -91,7 +91,7 @@ s32 fn_8019B684(u8* p) {
 
 // 0x8004D1A0
 // Releases the five sub-objects at +0xC50..+0xC60, the one at +0xC4C, clears the flag at +0xC84,
-// then calls fn_8005C480 on the object.
+// then calls CharacterBase_Die on the object.
 void Character_ReleaseLimbs(u8* p) {
     for (s32 i = 0; i < 5; i++) {
         u8* sub = *(u8**)(p + 0xC50 + i * 4);
@@ -106,7 +106,7 @@ void Character_ReleaseLimbs(u8* p) {
         *(void**)(p + 0xC4C) = NULL;
     }
     *(u8*)(p + 0xC84) = 0;
-    fn_8005C480(p);
+    CharacterBase_Die(p);
 }
 
 // 0x8009BD6C
@@ -158,9 +158,9 @@ void fn_80036574(u8* p) {
 // 0x80062944
 // Lazily creates the target at +0xA14. If the target's vtable slot 0x4C returns 0, fires a projectile
 // at it, with the value read from *arg1 as the payload.
-void fn_80062944(u8* p, s32* arg1, u32 arg2, f32 farg0) {
+void AiCharacter_FireAtTarget(u8* p, s32* arg1, u32 arg2, f32 farg0) {
     if (*(void**)(p + 0xA14) == NULL) {
-        *(void**)(p + 0xA14) = fn_80060A28(p);
+        *(void**)(p + 0xA14) = AiCharacterFindNearestTarget(p);
     }
     u8* obj = *(u8**)(p + 0xA14);
     if (obj != NULL) {

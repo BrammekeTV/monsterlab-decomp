@@ -116,7 +116,7 @@ extern "C" {
 
 // 0x8005B4A4
 // Angle between two vectors, scaled to 0..2 (acos(dot / (|a| |b|)) * 2/pi). Returns 0 when a length is 0.
-f32 fn_8005B4A4(const Vec3* a, const Vec3* b) {
+f32 Vec3AngleBetween(const Vec3* a, const Vec3* b) {
     f32 ax = a->x, ay = a->y, az = a->z;
     f32 la2 = az * az + (ax * ax + ay * ay);
     f32 la = 0.0f;
@@ -140,7 +140,7 @@ f32 fn_8005B4A4(const Vec3* a, const Vec3* b) {
 // 0x8005C020
 // Builds a 3x4 matrix (rotation from the quaternion at +0xC..+0x18, translation from +0..+8) of
 // the idx-th bone record of the skeleton data and writes it to outMtx.
-void fn_8005C020(u8* skel, s32 idx, u8* outMtx) {
+void SkeletonGetBoneMtx(u8* skel, s32 idx, u8* outMtx) {
     u8* data = *(u8**)(skel + 0x14);
     u8* rec = data + *(s32*)(data + 0x8) + idx * *(s32*)(data + 0x18);
     f32 qx = *(f32*)(rec + 0xC);
@@ -176,7 +176,7 @@ void fn_8005C020(u8* skel, s32 idx, u8* outMtx) {
 // 0x8005C204
 // Inverts a 3x4 matrix made of a (possibly scaled) rotation: transposes the 3x3 part, divides each
 // row by its squared length and rotates the negated translation into the new frame.
-void fn_8005C204(u8* out, u8* in) {
+void Mtx34Invert(u8* out, u8* in) {
     f32 m0 = *(f32*)(in + 0x0);
     f32 m1 = *(f32*)(in + 0x4);
     f32 m3 = *(f32*)(in + 0xC);

@@ -16,7 +16,7 @@ void fn_80021ECC(void);                                   // 0x80021ECC
 void fn_800223F0(u8* p, f32 v);                           // 0x800223F0
 void fn_80023160(void);                                   // 0x80023160
 void fn_8003A2B4(u8* p);                                  // 0x8003A2B4 (r3 = arg0 passed through)
-u8* fn_80062CE0(u8* p, s32 del);                          // 0x80062CE0
+u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
 void fn_8006FAF4(u8* p, s32 a);                           // 0x8006FAF4
 void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
 void fn_800773CC(u8* p, f32 v);                           // 0x800773CC
@@ -126,7 +126,7 @@ u8* fn_800B7A64(u8* arg0, s32 arg1) {
             *(s32*)(o + 0x20) |= 1;
             *(void**)(arg0 + 0x268) = NULL;
         }
-        fn_80062CE0(arg0, 0);
+        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

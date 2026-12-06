@@ -50,7 +50,7 @@ void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (store
 u8*   ObjDbLookup(void* db, s32 id);
 u8*   ObjRefDtor(u8* ref, s32 flags);
 Vec3* PathGetPosition(PathFollower* p);                     // 0x800D5xxx
-void  fn_80053418(u8* arg0);                                // 0x80053418
+void  CharacterBindNearestNode(u8* arg0);                                // 0x80053418
 void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
 s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
 void  fn_800D6B0C(s32* rec);                                // 0x800D6B0C (resets a spawn record)
@@ -94,7 +94,7 @@ void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (store
 u8*   ObjDbLookup(void* db, s32 id);
 u8*   ObjRefDtor(u8* ref, s32 flags);
 Vec3* PathGetPosition(PathFollower* p);
-void  fn_80053418(u8* arg0);                                // 0x80053418
+void  CharacterBindNearestNode(u8* arg0);                                // 0x80053418
 void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
 s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
 void  fn_800D6B0C(s32* rec);                                // 0x800D6B0C (resets a spawn record)
@@ -802,7 +802,7 @@ void SpawnRandomMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
     *(f32*)(st + 0x0) = x;
     *(f32*)(st + 0x4) = y;
     *(f32*)(st + 0x8) = z;
-    fn_80053418(e);
+    CharacterBindNearestNode(e);
     *(s32*)(e + 0x880) = 3;
     if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetRandomMonster(e, (s32)a1, 0);
     for (s32 i = 0; i < 5; i++) {
@@ -1085,7 +1085,7 @@ void SpawnMonsterAtNode(void* a0, u32 a1, s32 a2, s32 a3) {
     *(f32*)(st + 0x8) = z;
     if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) {
         *(u8*)(e + 0x6B8) = 1;
-        fn_80053418(e);
+        CharacterBindNearestNode(e);
         if (fn_800D59D4(ref) > 0) *(s32*)(e + 0x9D8) = fn_800D59D4(ref);
         if (*(u32*)(e + 0x6B4) == 0x0957DD45u) PathSetPaused(*(PathFollower**)(e + 0xA00), 1);
     }

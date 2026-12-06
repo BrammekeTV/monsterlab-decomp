@@ -22,8 +22,8 @@ void     GameLog(int level, int category, const char* fmt, ...);  // 0x8000B2F0
 void     operator_delete(void* p);                                 // 0x801D426C
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 void*    CreateEntityByType(void* mem, u32 typeHash, void* params); // entity_factory.cpp
-void     fn_8005F204(u8* obj);                                     // 0x8005F204
-void     fn_80061A64(void* a0, void* a1, void* a2);                // 0x80061A64 (signature not confirmed)
+void     CharacterExplode(u8* obj);                                     // 0x8005F204
+void     AiCharacterJumpToPlatform(void* a0, void* a1, void* a2);                // 0x80061A64 (signature not confirmed)
 s32      fn_801DFF00(u8* base, s32 idx);                           // 0x801DFF00 (get bit)
 s32      fn_801DFF54(u8* base, s32 idx);                           // 0x801DFF54 (get int)
 f32      fn_801DFF9C(u8* base, s32 idx);                           // 0x801DFF9C (get float)
@@ -43,19 +43,19 @@ s32      fn_80106A2C(s32 code);                                    // 0x80106A2C
 extern "C" {
 
 // 0x80103624
-// Asks the object whether it is dead (vtable slot 0x4C); if so, calls fn_8005F204 on it.
+// Asks the object whether it is dead (vtable slot 0x4C); if so, calls CharacterExplode on it.
 void ExplodeIfDead(u32 a0) {
     u8* obj = (u8*)(uintptr_t)a0;
     s32 dead = (*(s32 (**)(u8*))(*(u8**)obj + 0x4C))(obj);
-    if (dead) fn_8005F204(obj);
+    if (dead) CharacterExplode(obj);
 }
 
 // 0x80103710
-// Copies the word at a1 and the word at a2, then passes the object a0 and both copies to fn_80061A64.
+// Copies the word at a1 and the word at a2, then passes the object a0 and both copies to AiCharacterJumpToPlatform.
 void JumpToPlatform(u32 a0, u32 a1, u32 a2) {
     u32 fromWord = *(u32*)(uintptr_t)a1;
     u32 toWord = *(u32*)(uintptr_t)a2;
-    fn_80061A64((void*)(uintptr_t)a0, &fromWord, &toWord);
+    AiCharacterJumpToPlatform((void*)(uintptr_t)a0, &fromWord, &toWord);
 }
 
 // 0x80103840

@@ -84,7 +84,7 @@ void fn_801F401C(void);                                          // 0x801F401C
 s32 fn_801F525C(void);                                           // 0x801F525C
 void fn_80204978(const char* s);                                 // 0x80204978
 void fn_80206B6C(s32 code, const u8* msg);                       // 0x80206B6C
-void fn_8020B5E8(u8* p, f32 a, f32 b);                           // 0x8020B5E8
+void AudioUpdate(u8* p, f32 a, f32 b);                           // 0x8020B5E8
 s32 BattleFirstFighterWon(u8* battle);                                     // 0x80212E10
 s32 fn_80265C18(const char* path, s32 mode, s32 a);              // 0x80265C18
 s32 fn_8026631C(const char* path, s32 mode, s32 a);              // 0x8026631C
@@ -367,7 +367,7 @@ void fn_8000F298(void) {
     u8* world = *(u8**)(gGame + 0xD614);
     u8* arg = 0;
     if (world != 0 && *(u8**)(world + 4) != 0) arg = *(u8**)(world + 4);
-    fn_8020B5E8(arg, lbl_805FB924, lbl_805FB920);
+    AudioUpdate(arg, lbl_805FB924, lbl_805FB920);
     fn_801B9C94((u8*)gEventMgr);
 
     if (fn_8000B888(gScriptCtx) != 0) {

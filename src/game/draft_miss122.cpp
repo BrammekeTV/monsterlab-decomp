@@ -544,7 +544,7 @@ void fn_800554DC(u8* out, u8* rhs, u8* lhs) {
 // Collides two bodies ("attack" shape of a against "BAse" shape of b); on a hit, optionally flips
 // b's contact normal, marks the hit bit on a's collision record, and otherwise notifies both
 // bodies of the contact through their vtable slots 0x64 / 0x68.
-void fn_80055E38(u8* a, u8* b, s32 flip) {
+void CharacterAttackCollide(u8* a, u8* b, s32 flip) {
     u8 hitA[0x70];
     u8 hitB[0x70];
     HitInit(hitA);
@@ -581,7 +581,7 @@ void fn_80055E38(u8* a, u8* b, s32 flip) {
 // Removes the entry with id `id` from the 4-slot list at +0xB04 (shifting later slots down and
 // clearing the vacated slot's float at +0xB80), then does the same for the 8-slot list at
 // +0xA04 (clearing +0xB00).
-void fn_8005F4F8(u8* self, u32 id) {
+void AiCharacterKillPersistentGoal(u8* self, u32 id) {
     for (s32 i = 0; i < 4; i++) {
         if (*(u32*)(self + 0xB04 + i * 0x20) != id) continue;
         for (s32 j = i; j < 3; j++) SlotCopy(self + 0xB04 + j * 0x20, self + 0xB24 + j * 0x20);

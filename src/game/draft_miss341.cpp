@@ -204,7 +204,7 @@ BOOL IsEventPopupVisible(void) {
 }
 
 // 0x80059810
-void fn_80059810(u8* arg0, u32 arg1, f32* arg2) {
+void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
     *(f32*)(arg0 + 0x160) = arg2[0];
     *(f32*)(arg0 + 0x164) = arg2[1];
     *(f32*)(arg0 + 0x168) = arg2[2];

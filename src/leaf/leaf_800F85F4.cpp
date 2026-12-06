@@ -6,13 +6,13 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_800598E8(u8*, s32);
+extern "C" void CharacterRemoveParticleEffect(u8*, s32);
 
 // 0x800F85F4
 void RemoveCharacterParticleEffect(u32 a3, u32 a4) {
     if (a4 == 0) {
-        fn_800598E8(((u8*)(uintptr_t)(a3)), (s32)((u32)(0)));
+        CharacterRemoveParticleEffect(((u8*)(uintptr_t)(a3)), (s32)((u32)(0)));
         return;
     }
-    fn_800598E8(((u8*)(uintptr_t)(a3)), (s32)((u32)(1)));
+    CharacterRemoveParticleEffect(((u8*)(uintptr_t)(a3)), (s32)((u32)(1)));
 }

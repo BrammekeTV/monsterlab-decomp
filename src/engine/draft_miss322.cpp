@@ -31,7 +31,7 @@ void  fn_80052638(void);                                       // 0x80052638 (em
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80054484 (a + b)
 void   fn_800544B8(f32* out, f32* a, f32* b);                      // 0x800544B8 (out = a - b)
 void  fn_800544CC(u8* out);                                       // 0x800544CC (out = 1.0f)
-void  fn_80054840(u8* out, u8* in);                               // 0x80054840 (copy float)
+void  ScalarCopy(u8* out, u8* in);                               // 0x80054840 (copy float)
 void  fn_800636A0(void);                                          // 0x800636A0 (empty leaf)
 void  fn_800676E0(Vec3* out, const Vec3* v, f32* len);            // 0x800676E0 (normalize, length out)
 u8*   fn_80067844(u8* e);                                         // 0x80067844 (leaf: pointer at +0x5C)
@@ -766,13 +766,13 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             ScalarSet(&sp64, 0.63661975f * (0.005f * fn_801CE6D0(*(u8**)(obj + 0x5C))));
             fn_801CE6D8(&sp38, &sp64);
             fn_80144F78((u8*)&sp3C, (u8*)&sp38);
-            fn_80054840((u8*)&sp64, (u8*)&sp3C);
+            ScalarCopy((u8*)&sp64, (u8*)&sp3C);
             fn_80052638();
             fn_80052638();
             fn_80052638();
             if (fn_801CE6D0(*(u8**)(obj + 0x5C)) < 0.0f) {
                 fn_8016EB24((u8*)&sp34, (u8*)&sp64);
-                fn_80054840((u8*)&sp64, (u8*)&sp34);
+                ScalarCopy((u8*)&sp64, (u8*)&sp34);
             }
             if (fn_801CC8F4(fn_80067844(obj), 0) != 0) {
                 Vec3 sp1A4;
@@ -837,7 +837,7 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             ScalarMul(&sp24, &sp20, &dtScalar);
             ScalarMul(&sp58, &sp24, &sp1C);
             fn_801CE720(&sp18, &sp58, &sp5C);
-            fn_80054840((u8*)&sp58, (u8*)&sp18);
+            ScalarCopy((u8*)&sp58, (u8*)&sp18);
             Vec3MulScalar(&spB8, &sp25C, &sp58);
             Vec3Sub(&spC4, &sp268, &spB8);
             Vec3Copy(&sp268, &spC4);
@@ -866,7 +866,7 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             }
             fn_8016F718((u8*)&sp54, (u8*)&sp250);
             fn_801CE76C(&sp14, &zero74, &sp54);
-            fn_80054840((u8*)&zero74, (u8*)&sp14);
+            ScalarCopy((u8*)&zero74, (u8*)&sp14);
         }
         node = fn_801CC90C(fn_801CC8A4(obj), node);
         *(s32*)(mgr + 0x8) = *(s32*)(mgr + 0x8) + 1;

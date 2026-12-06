@@ -10,7 +10,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void  fn_800ABA44(u8* p);                                       // 0x800ABA44
 void  fn_800AB6A0(u8* p, u32 id);                               // 0x800AB6A0 (return type unknown)
 void  fn_8009BBCC(s32 a, u8* b, u8* obj);                       // 0x8009BBCC
-s32   fn_800584D0(u8* arg0, u8* arg1);                          // 0x800584D0
+s32   CharacterBase_OnImpact(u8* arg0, u8* arg1);                          // 0x800584D0
 s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
 u8*   fn_800C2FF0(u8* p);                                       // 0x800C2FF0
 u8*   fn_8021F644(u8* p, s32 del);                              // 0x8021F644
@@ -26,8 +26,8 @@ extern "C" {
 
 // 0x8005E130
 // Looks up the current key (object at +0x9C of the record at +0x5C) in the 8-entry table at +0xBE0;
-// returns 1 when the matching entry's flag is 0, otherwise forwards to fn_800584D0.
-s32 fn_8005E130(u8* arg0, u8* arg1) {
+// returns 1 when the matching entry's flag is 0, otherwise forwards to CharacterBase_OnImpact.
+s32 AiCharacter_OnImpact(u8* arg0, u8* arg1) {
     u8* p = *(u8**)(arg1 + 0x5c);
     if (p != NULL && (*(u32*)(*(u8**)(p + 0x4) + 0x1c) & 0x20)) {
         u8* obj = *(u8**)(p + 0x9c);
@@ -43,7 +43,7 @@ s32 fn_8005E130(u8* arg0, u8* arg1) {
             return 1;
         }
     }
-    return fn_800584D0(arg0, arg1);
+    return CharacterBase_OnImpact(arg0, arg1);
 }
 
 // 0x8009C254

@@ -14,7 +14,7 @@ void  Vec3SetZero(Vec3* out);                                  // 0x800531A8
 void  fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);             // 0x800359F4
 void  fn_80052638(void);                                    // 0x80052638 (empty leaf)
 void  fn_800526D0(u8* out);                                    // 0x800526D0 (matrix identity)
-void  fn_8005535C(u8* dst, const u8* src);                     // 0x8005535C
+void  Mtx34Copy(u8* dst, const u8* src);                     // 0x8005535C
 void  fn_800554DC(u8* out, const u8* a, const u8* b);          // 0x800554DC (matrix multiply)
 void  fn_8005C158(Vec3* out, const Vec3* v);                   // 0x8005C158
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
@@ -370,7 +370,7 @@ void fn_80186E1C(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
         Vec3SetZero(&zero);
         Vec3Copy(c3, &zero);
         fn_800554DC(prod, m, fixedM);
-        fn_8005535C(m, prod);
+        Mtx34Copy(m, prod);
         out[0x00 / 4] = Vec3GetX(c0);
         out[0x04 / 4] = Vec3GetX(c1);
         out[0x08 / 4] = Vec3GetX(c2);

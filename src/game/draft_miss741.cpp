@@ -384,7 +384,7 @@ void AttackSequence_Begin(u8* arg0) {
 // Applies the push vector (direction at arg1+0xC.. scaled by arg1+0x18) to the object's position and
 // physics body, flags it as moved, removes the velocity component (at +0x844) heading against the
 // push, and sends a hit event to the other object (arg1+0x5C) when it has a listener. Returns 1.
-s32 fn_800571D4(u8* arg0, u8* arg1) {
+s32 CharacterBase_OnPush(u8* arg0, u8* arg1) {
     f32 s = *(f32*)(arg1 + 0x18);
     f32 vx = *(f32*)(arg1 + 0xC) * s;
     f32 vy = *(f32*)(arg1 + 0x10) * s;
@@ -444,7 +444,7 @@ s32 fn_800571D4(u8* arg0, u8* arg1) {
 // (+0x85C * +0x24), resets the ground contact, raycasts down from the position to refresh the
 // ground height (+0x7D4), and when airborne-ish (no flag 0x400000, low z, no jump timer) cancels
 // the velocity component along the ground normal (+0x7A4) and resets the ground state.
-void fn_8005AD90(u8* arg0) {
+void CharacterBase_PhysicsStep(u8* arg0) {
     s32 groundId = *(s32*)(arg0 + 0x7B0);
     u8* ground = (u8*)fn_801B7198(&groundId, 0);
     if (ground != NULL) {

@@ -105,7 +105,7 @@ void LimbPlayReactionNamed(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 // 0x80053418
 // Binds the nearest free slot of the object database to the object (once) and caches its fields.
-void fn_80053418(u8* arg0) {
+void CharacterBindNearestNode(u8* arg0) {
     if (gObjDb != NULL && *(s32*)(arg0 + 0xA00) == 0 && *(u8*)(arg0 + 0x6B8) != 0) {
         u8* slot = fn_800D3AC4((u8*)gObjDb, *(f32**)(arg0 + 0x4));
         *(u8**)(arg0 + 0xA00) = slot;

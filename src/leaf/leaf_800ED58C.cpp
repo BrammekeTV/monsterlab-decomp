@@ -6,12 +6,12 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_8005BF7C(u8*, s32, s32);
+extern "C" void CharacterPlayAnimUpperBody(u8*, s32, s32);
 
 // 0x800ED58C
 void PlayAnimUB(u32 a3, u32 a4, u32 a5) {
     if (a3 == 0) {
         return;
     }
-    fn_8005BF7C(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(uintptr_t)(a5)));
+    CharacterPlayAnimUpperBody(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(uintptr_t)(a5)));
 }

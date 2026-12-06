@@ -42,7 +42,7 @@ void  FighterStatsGetChoice(u8* dst, u8* src);                          // 0x800
 u8*   fn_800526DC(u8* c);                                     // 0x800526DC
 f32   fn_8005334C(u8* a3);                                    // 0x8005334C
 u8*   fn_80053410(u8* c);                                     // 0x80053410
-void  fn_8005379C(u8* obj, s32 slot, u8* other);              // 0x8005379C
+void  CharacterFireSlotTriggers(u8* obj, s32 slot, u8* other);              // 0x8005379C
 u32   fn_80053ACC(u8* c, s32 mask);                           // 0x80053ACC
 void  fn_80053AE8(u8* a3, s32 a4);                            // 0x80053AE8
 u32   fn_80054A30(u8* c);                                     // 0x80054A30
@@ -574,7 +574,7 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
 // Collision response between two characters, dispatched on the type of the second (fn_801B52AC):
 // type 4 (solid), 6 (swept) and 8 (trigger). Types 4 / 6 run the part-vs-part hit test
 // (fn_801B19C4) and notify both objects (virtual 0x5C / 0x60), then call virtual 0xBC (arg0, arg1).
-void fn_8005628C(u8* arg0, u8* arg1) {
+void CharacterBase_Collide(u8* arg0, u8* arg1) {
     u8 hitA[0x6C], hitB[0x6C];
     RayHitInit(hitA);
     RayHitInit(hitB);
@@ -596,8 +596,8 @@ void fn_8005628C(u8* arg0, u8* arg1) {
             airborne = 0;
             if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
             if (fn_801B19C4(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, extra, 0) != 0) {
-                fn_8005379C(arg0, 6, arg1);
-                fn_8005379C(arg1, 6, arg0);
+                CharacterFireSlotTriggers(arg0, 6, arg1);
+                CharacterFireSlotTriggers(arg1, 6, arg0);
             }
         }
         (*(ObjFn*)(*(u8**)arg0 + 0xBC))(arg0, arg1);
@@ -632,8 +632,8 @@ void fn_8005628C(u8* arg0, u8* arg1) {
                     CharacterSetRotated(arg0);
                 } else {
                     blocked = 1;
-                    fn_8005379C(arg0, 6, arg1);
-                    fn_8005379C(arg1, 6, arg0);
+                    CharacterFireSlotTriggers(arg0, 6, arg1);
+                    CharacterFireSlotTriggers(arg1, 6, arg0);
                 }
             }
             fn_800567A4(query, -1);
@@ -648,8 +648,8 @@ void fn_8005628C(u8* arg0, u8* arg1) {
             (*(ObjFn*)(*(u8**)arg0 + 0x60))(arg0, h0);
             fn_80053AE8(arg0 + 0x838, 0x10);
             if (blocked == 0) {
-                fn_8005379C(arg0, 6, arg1);
-                fn_8005379C(arg1, 6, arg0);
+                CharacterFireSlotTriggers(arg0, 6, arg1);
+                CharacterFireSlotTriggers(arg1, 6, arg0);
             }
         }
         (*(ObjFn*)(*(u8**)arg0 + 0xBC))(arg0, arg1);

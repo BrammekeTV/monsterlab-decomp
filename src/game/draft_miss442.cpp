@@ -40,10 +40,10 @@ void   fn_8005263C(f32* q);                                      // 0x8005263C (
 u8*    fn_800526DC(u8* c);                                       // 0x800526DC: returns the position pointer (+4)
 s32    fn_800544D8(u8* obj, s32 bit);                            // 0x800544D8: bit of the flag word at +4->+0x1C
 s32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
-void   fn_8005379C(u8* obj, s32 slot, s32 arg);                  // 0x8005379C
-void   fn_80054650(u8* out, u8* q, u8* v);                       // 0x80054650
+void   CharacterFireSlotTriggers(u8* obj, s32 slot, s32 arg);                  // 0x8005379C
+void   QuatRotateVec3(u8* out, u8* q, u8* v);                       // 0x80054650
 s32    fn_80054988(u8* word, s32 mask);                          // 0x80054988: *word & mask
-void   fn_8005B0B8(u8* c, f32 dt);                               // 0x8005B0B8
+void   CharacterTurnToTargetQuat(u8* c, f32 dt);                               // 0x8005B0B8
 u8*    fn_8005E128(u8* a3);                                      // 0x8005E128
 void   fn_800636A0(void);                                        // 0x800636A0
 s32    fn_80064568(void* fxMgr, u32 effect, const f32* v, u8** out);   // 0x80064568
@@ -185,7 +185,7 @@ void fn_80054B48(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
 // the character's rotation towards its ground normal while standing, integrates the velocity
 // (plus acceleration), pulls it back towards its anchor point, moves the position and flags the
 // collision state as moved when the step is not tiny.
-void fn_80056864(u8* arg0, f32 farg0) {
+void CharacterBase_Integrate(u8* arg0, f32 farg0) {
     f32* vel = (f32*)(arg0 + 0x844);
     f32 speedSq = vel[2] * vel[2] + (vel[0] * vel[0] + vel[1] * vel[1]);
     if (speedSq > 2500.0f) {
@@ -198,7 +198,7 @@ void fn_80056864(u8* arg0, f32 farg0) {
 
     u32 flags = *(u32*)(arg0 + 0x838);
     if (flags & 0x10000000) {
-        fn_8005B0B8(arg0, *(f32*)(arg0 + 0x9DC) * farg0);
+        CharacterTurnToTargetQuat(arg0, *(f32*)(arg0 + 0x9DC) * farg0);
     } else {
         s32 turn = 0;
         if (flags & 0x08000000) {
@@ -344,7 +344,7 @@ void fn_80056864(u8* arg0, f32 farg0) {
 
 }  // extern "C"
 
-// Shared by fn_8005A65C: lets go of the platform the character stands on (runs the platform's
+// Shared by CharacterBase_TrackGround: lets go of the platform the character stands on (runs the platform's
 // leave actions) and resets the ground-contact fields.
 static void ReleaseGround(u8* a) {
     s32 key = *(s32*)(a + 0x7B0);
@@ -375,7 +375,7 @@ extern "C" {
 // Ground tracking: damps the velocity, then (if the character is bound to a platform) casts a
 // ray straight down onto it. A miss or a platform move sends the character falling or re-binds
 // it; without a platform the fall timer (+0x7D8) decides between airborne and grounded.
-void fn_8005A65C(u8* arg0) {
+void CharacterBase_TrackGround(u8* arg0) {
     f32 damp = *(f32*)(arg0 + 0x860) * *(f32*)(arg0 + 0x24);
     f32 dx = *(f32*)(arg0 + 0x844) * damp;
     f32 dy = *(f32*)(arg0 + 0x848) * damp;
@@ -639,7 +639,7 @@ void fn_80066E54(u8* arg0) {
 
     ScopedLock lock;
     ScopedLockCtor(&lock);
-    fn_8005379C(arg0, 5, 0);
+    CharacterFireSlotTriggers(arg0, 5, 0);
 
     if (fn_80054988(arg0 + 0x244, 0x10) != 0) {
         u8* rec = *(u8**)(arg0 + 0x228);
@@ -714,7 +714,7 @@ void fn_80066E54(u8* arg0) {
                         fn_801458B0(rot, (f32*)&dir, (f32*)&fwd);
                     }
                     Vec3 rotated;
-                    fn_80054650((u8*)&rotated, (u8*)rot, (u8*)&impulse);
+                    QuatRotateVec3((u8*)&rotated, (u8*)rot, (u8*)&impulse);
                     Vec3Copy(&impulse, &rotated);
                 }
             }
@@ -802,7 +802,7 @@ void fn_80066E54(u8* arg0) {
         if (snd != NULL && fn_800653E8(snd) == 0) {
             PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 1);
         }
-        fn_8005379C(arg0, 0x11, 0);
+        CharacterFireSlotTriggers(arg0, 0x11, 0);
         Vec3 at2;
         Vec3Assign(&at2, (const Vec3*)(arg0 + 0x1B8));
         (*(FnVirtApply*)(*(u8**)arg0 + 0x54))(arg0, NULL, &at2);

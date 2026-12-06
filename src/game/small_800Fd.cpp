@@ -26,18 +26,18 @@ s32    WorldGetPhase(void* world);               // 0x800D83A8
 u32    SaveCheckFlag2(u8* s, u8 flag);           // 0x80225DF8
 u8*    fn_800D4588(void* db, void* data);        // 0x800D4588
 void   fn_800D75D0(void* obj);                   // 0x800D75D0
-void   fn_80050F08(void* ch);                    // 0x80050F08
+void   ConversationSetEntity(void* ch);                    // 0x80050F08
 void   fn_801629D0(void* obj, s32 n);            // 0x801629D0
-void   fn_80059810(void* obj, u32 a1, f32* vec); // 0x80059810
-void   fn_800598E8(void* obj, s32 on);           // 0x800598E8
-void   fn_8005979C(void* obj, s32 on);           // 0x8005979C
-void   fn_800596F0(void* obj, s32 on);           // 0x800596F0
+void   CharacterAddParticleEffect(void* obj, u32 a1, f32* vec); // 0x80059810
+void   CharacterRemoveParticleEffect(void* obj, s32 on);           // 0x800598E8
+void   CharacterHideQuestGiverEffect(void* obj, s32 on);           // 0x8005979C
+void   CharacterShowQuestGiverEffect(void* obj, s32 on);           // 0x800596F0
 void   fn_8006CB78(void* obj, u32 a1);           // 0x8006CB78
 void   fn_8006CC14(u8* obj, s32 a1);             // 0x8006CC14
 void   CharacterDamageAllParts(void* mon, s32 kind);         // 0x8004DE74
 void*  fn_801D40E0(s32 n);                       // 0x801D40E0
 void*  fn_80209814(void* v);                     // 0x80209814
-void   fn_8020B1C8(void* h, u32 a1, s32 a2);     // 0x8020B1C8
+void   AudioPlaySoundByHash(void* h, u32 a1, s32 a2);     // 0x8020B1C8
 void   fn_8020B1D4(void* h, s32 on);             // 0x8020B1D4
 }
 
@@ -80,7 +80,7 @@ void SetCoffinLanded(void* a0) {
 void Wii_SetConversationEntity(u32 a0) {
     void* ch = 0;
     if (a0 != 0) ch = CharacterFind((s32)a0);
-    fn_80050F08(ch);
+    ConversationSetEntity(ch);
 }
 
 // 0x800F7E70
@@ -112,7 +112,7 @@ u32 IsCastleAccessBlocked(u32 a0) {
 void AddCharacterParticleEffect(u32 a0, u32 a1) {
     f32 zero = lbl_805FEB0C;
     f32 vec[3] = {zero, zero, zero};
-    fn_80059810((void*)(uintptr_t)a0, a1, vec);
+    CharacterAddParticleEffect((void*)(uintptr_t)a0, a1, vec);
 }
 
 // 0x800F860C
@@ -123,7 +123,7 @@ void AddEntityParticleEffect(void* a0, u32 a1) {
     if (flags & 0x10) {
         f32 zero = lbl_805FEB0C;
         f32 vec[3] = {zero, zero, zero};
-        fn_80059810(a0, a1, vec);
+        CharacterAddParticleEffect(a0, a1, vec);
     } else if (flags & 0x40) {
         fn_8006CB78(a0, a1);
     }
@@ -135,7 +135,7 @@ void RemoveEntityParticleEffect(void* a0, u32 a1) {
     u8* ent = *(u8**)((u8*)a0 + 0x4);
     u32 flags = *(u32*)(ent + 0x1C);
     if (flags & 0x10) {
-        fn_800598E8(a0, (s32)(a1 != 0));
+        CharacterRemoveParticleEffect(a0, (s32)(a1 != 0));
     } else if (flags & 0x40) {
         fn_8006CC14((u8*)a0, (s32)(a1 != 0));
     }
@@ -147,19 +147,19 @@ void RemoveEntityParticleEffect(void* a0, u32 a1) {
 void SetEntityAsQuestGiver(u32 a0, u32 a1) {
     u8* obj = (u8*)(uintptr_t)a0;
     if (a1 == 0) {
-        fn_8005979C(obj, 1);
+        CharacterHideQuestGiverEffect(obj, 1);
         return;
     }
     u32 f = *(u32*)(*(u8**)(obj + 0x4) + 0x20);
     if (((f & 0x200000) | (f & 0xE00)) == 0) return;
-    fn_800596F0(obj, 1);
+    CharacterShowQuestGiverEffect(obj, 1);
 }
 
 // 0x800F86D4
 // Starts the primary aux effect on the given entity id.
 void StartPrimaryAuxEffect(u32 a0) {
     void* h = EnsureAuxHandle();
-    fn_8020B1C8(h, a0, 0);
+    AudioPlaySoundByHash(h, a0, 0);
 }
 
 // 0x800F8730
@@ -173,7 +173,7 @@ void StopPrimaryAuxEffect(void) {
 // Starts the secondary aux effect on the given entity id.
 void StartSecondaryAuxEffect(u32 a0) {
     void* h = EnsureAuxHandle();
-    fn_8020B1C8(h, a0, 1);
+    AudioPlaySoundByHash(h, a0, 1);
 }
 
 // 0x800F87D8

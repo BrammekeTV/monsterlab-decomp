@@ -63,7 +63,7 @@ extern "C" u8* fn_800526D4(u8* a3) {
 
 // 0x8005F444
 // Returns the byte at +2 when the flag bit at +0 is set, else -1.
-extern "C" s32 fn_8005F444(u8* a3) {
+extern "C" s32 BoneRefGetIndex(u8* a3) {
     if ((*(u16*)a3 & 1) != 0) {
         return *(u8*)(a3 + 0x2);
     }
@@ -86,7 +86,7 @@ extern "C" s32 fn_8006B9CC(u8* a3) {
 
 // 0x8005C148
 // Address of entry a4 in the 0x30-byte table at +0x4.
-extern "C" u8* fn_8005C148(u8* a3, s32 a4) {
+extern "C" u8* SkeletonGetBone(u8* a3, s32 a4) {
     u8* table = *(u8**)(a3 + 0x4);
     return table + (u32)a4 * 0x30u;
 }

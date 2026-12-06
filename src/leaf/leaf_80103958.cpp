@@ -6,10 +6,10 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_800609E0(u8*, s32, s32);
+extern "C" void AiCharacterSetRival(u8*, s32, s32);
 
 // 0x80103958
 void SetRival(u32 a3, u32 a4, s32 a5) {
     u32 t0 = (u32)(uintptr_t)(a5) & 0xffu;
-    fn_800609E0(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(t0)));
+    AiCharacterSetRival(((u8*)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)), (s32)((u32)(t0)));
 }

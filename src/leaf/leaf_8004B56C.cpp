@@ -5,9 +5,9 @@
 
 #include "types.h"
 
-extern "C" void fn_8005DC04(u8*, f32);
+extern "C" void AiCharacter_Update(u8*, f32);
 
 // 0x8004B56C
 extern "C" void fn_8004B56C(u8* a3, f32 f1) {
-    fn_8005DC04(((u8*)(uintptr_t)(a3)), (f32)(f1));
+    AiCharacter_Update(((u8*)(uintptr_t)(a3)), (f32)(f1));
 }

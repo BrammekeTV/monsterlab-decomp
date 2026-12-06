@@ -29,7 +29,7 @@ u8*   fn_80044634(s32 n);                                       // 0x80044634
 void  fn_800446BC(void* cam, s32 v);                            // 0x800446BC
 void  fn_80052638(void);                                     // 0x80052638 (empty leaf; the caller passes the vector)
 void  fn_800526D0(u8* out);                                     // 0x800526D0 (matrix identity)
-void  fn_8005535C(u8* dst, const u8* src);                      // 0x8005535C
+void  Mtx34Copy(u8* dst, const u8* src);                      // 0x8005535C
 u8*   fn_800554D4(u8* mtx);                                     // 0x800554D4
 void  fn_800557B4(u8* out);                                     // 0x800557B4
 void  fn_8007FD98(u8* mtx, u8* node);                           // 0x8007FD98
@@ -195,7 +195,7 @@ void fn_801D82AC(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f3
     fn_800359F4(sp98, farg1, farg1, farg0);
     Vec3Copy(&spC8, (Vec3*)sp98);
     fn_800557B4(spD8);
-    fn_8005535C(sp108, spD8);
+    Mtx34Copy(sp108, spD8);
     fn_80052638();
     fn_80052638();
     Vec3Assign(&spA4, (Vec3*)arg2);

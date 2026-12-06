@@ -47,7 +47,7 @@ void fn_801F8628(u8* obj, s8* src, s32 n);                              // 0x801
 void fn_801F8F34(u8* p, f32 v);                                         // 0x801F8F34
 void fn_801F8FA0(u8* p, f32 v);                                         // 0x801F8FA0
 void* fn_80209814(void* v);                                             // 0x80209814
-void fn_8020B1C8(void* handle, u32 hash, s32 a);                        // 0x8020B1C8
+void AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                        // 0x8020B1C8
 extern u8 gWorldState[];                // 0x803E6D00 (first word: world block pointer)
 extern u8 lbl_803C4298[];               // 0x803C4298 (+0x4: object)
 extern f32 lbl_80346258[];              // 0x80346258
@@ -339,7 +339,7 @@ void fn_800A9800(u8* arg0) {
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
-    fn_8020B1C8(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
 }
 
 // 0x800AB128

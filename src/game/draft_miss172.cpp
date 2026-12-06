@@ -49,10 +49,10 @@ u8* fn_800526DC(u8* a3);                                             // 0x800526
 void fn_80053208(u8* a3);                                              // 0x80053208
 u32 fn_800533A4(u8* a3);                                              // 0x800533A4
 void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
-void fn_80054530(f32* out, f32* a, f32* b);                           // 0x80054530
-void fn_8005484C(f32* q);                                             // 0x8005484C
+void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x80054530
+void QuatNormalize(f32* q);                                             // 0x8005484C
 void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054AC0
-void fn_80055828(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
+void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
 void fn_800557B4(u8* out);                                            // 0x800557B4
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
 u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
@@ -583,11 +583,11 @@ void fn_80082474(u8* arg0, s32 arg1, f32 farg0) {
         fn_80082A38((u8*)spD0, Vec3GetZ(&spC0));
         fn_80082A44((u8*)spD0, lbl_805FD800);
         fn_80082A50((u8*)spB0, (u8*)(uintptr_t)fn_800533A4(arg0));
-        fn_80054530(spA0, spD0, spB0);
+        QuatMultiply(spA0, spD0, spB0);
         ScalarSet(&spC, lbl_805FD808);
         fn_80082A74(spA0, &spC);
         fn_80082AC4(spB0, spA0);
-        fn_8005484C(spB0);
+        QuatNormalize(spB0);
         fn_80082B20(arg0, spB0);
     }
     fn_801B6F34(arg0);
@@ -637,7 +637,7 @@ void fn_80082474(u8* arg0, s32 arg1, f32 farg0) {
                     u8* e = *(u8**)(sp14 + 0x14 + i * 4);
                     if (e != NULL) {
                         fn_80082F20((u8*)sp38, fn_80082F3C(*(u8**)(e + 0x5C)));
-                        fn_80055828(sp78, (u8*)sp108, (const Vec3*)sp38);
+                        Mtx34TransformPoint(sp78, (u8*)sp108, (const Vec3*)sp38);
                         fn_80082BE0((u8*)sp18, (u8*)sp78);
                         fn_80082F68(sp28, sp18);
                         fn_80082F44(e, (u8*)sp28);

@@ -17,7 +17,7 @@ void    operator_delete(void* p);                               // 0x801D426C
 char*   strncpy(char* dst, const char* src, size_t n);
 
 void    fn_8004BA50(u8* chr);                                   // 0x8004BA50
-s32     fn_8005DB68(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
+s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
 void    fn_80099D08(u8* self);                                  // 0x80099D08
 void    fn_8009B320(u8* self);                                  // 0x8009B320
 void    fn_8009A354(u8* p);                                     // 0x8009A354 (signature guessed)
@@ -182,7 +182,7 @@ s32 fn_802085C8(u8* arg0, u8* arg1) {
 
 // 0x8004CC3C
 // Per-frame update: fn_8004BA50(arg0); vfunc 0x18(arg1) on each of the 5 objects at +0xC50 under a
-// scoped lock; for the 2 objects at +0xC64 detach, vfunc 0x8(1) and clear the slot; then fn_8005DB68.
+// scoped lock; for the 2 objects at +0xC64 detach, vfunc 0x8(1) and clear the slot; then AiCharacter_Deactivate.
 void fn_8004CC3C(u8* arg0, s32 arg1) {
     ScopedLock lock;
     fn_8004BA50(arg0);
@@ -205,7 +205,7 @@ void fn_8004CC3C(u8* arg0, s32 arg1) {
             *(void**)(arg0 + 0xC64 + i * 4) = NULL;
         }
     }
-    fn_8005DB68(arg0, arg1);
+    AiCharacter_Deactivate(arg0, arg1);
 }
 
 // 0x80084C18
