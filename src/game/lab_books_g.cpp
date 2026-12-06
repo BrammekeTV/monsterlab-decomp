@@ -16,7 +16,7 @@ const char* fn_8011EEF4(u8* page);   // 0x8011EEF4 (current quest description)
 const char* fn_8011F32C(u8* page);   // 0x8011F32C (next quest location string)
 const char* fn_80120098(u8* page);   // 0x80120098 (body part slot name)
 const char* fn_801201B4(u8* page);   // 0x801201B4 (selected recipe name)
-u32         fn_80120054(u8* page);   // 0x80120054 (recipe texture list address)
+u8*         fn_80120054(u8* page);   // 0x80120054 (recipe texture list address)
 s32         fn_8011CF8C(u8* p, s32 a);   // 0x8011CF8C (badge texture)
 s32         fn_8011CFC0(u8* p, s32 a);   // 0x8011CFC0 (badge name)
 s32         fn_8011CFF4(u8* p, s32 a);   // 0x8011CFF4 (badge description)
@@ -79,7 +79,7 @@ ScriptValue Recipes_GetSelectedName(void) {
 // 0x80114F04
 ScriptValue Recipes_GetTextureList(void) {
     u8* p = PageObj(8, kHashRecipes);
-    return p ? (ScriptValue)fn_80120054(p) : 0;
+    return p ? (ScriptValue)(intptr_t)fn_80120054(p) : 0;
 }
 
 // 0x80115B68

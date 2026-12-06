@@ -506,9 +506,9 @@ void fn_800968C4(u8* p);                                           // 0x800968C4
 // Callee prototypes. Definitions live in other files; types follow those definitions.
 u32 fn_8012006C(s32 a3, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
 
-u32 fn_8012078C(s32 a3, s32 a4);                 // 0x8012078C (leaf/auto_03_8011F410_text.cpp)
+u32 fn_8012078C(u8* p, s32 a4);                  // 0x8012078C
 
-u32 fn_801207B8(s32 a3, s32 a4);                 // 0x801207B8 (leaf/auto_03_8011F410_text.cpp)
+u32 fn_801207B8(u8* p, s32 a4);                  // 0x801207B8
 
 u32 fn_801207D0(s32 a3, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
 
@@ -539,15 +539,15 @@ extern f32 lbl_805FE088;           // float constant (2/pi)
 u8*    GameEntity_Delete(u8* p, s32 del);                        // 0x80062CE0
 
 // Generated leaf functions (src/leaf) and lab_books_f.cpp; they receive the page query result.
-s32 fn_80120444(s32 a3);  // 0x80120444
+s32 fn_80120444(u8* p);  // 0x80120444
 
-s32 fn_80120474(s32 a3);  // 0x80120474
+s32 fn_80120474(u8* p);  // 0x80120474
 
-s32 fn_801204A4(s32 a3);  // 0x801204A4
+s32 fn_801204A4(u8* p);  // 0x801204A4
 
-s32 fn_801204D4(s32 a3);  // 0x801204D4
+s32 fn_801204D4(u8* p);  // 0x801204D4
 
-u32 fn_801203F0(s32 a3);  // 0x801203F0
+u32 fn_801203F0(u8* p);  // 0x801203F0
 
 s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
 }
@@ -9169,6 +9169,89 @@ void fn_8011FF28(u8* arg0) {
     fn_80116E54(arg0 + 0xA658, 3, pages);
     fn_80116EF0(arg0 + 0xA658, *(s32*)(arg0 + 0xA648));
 }
+
+// The recipes page object (the same one fn_80120098 and its neighbours work on): +0x925C is the selected
+// entry, +0x9264 the pointer table of entries (+0xA644 of them), +0x9C54 their part ids, +0xA648 the page
+// (four entries per page), +0xA650 the science, +0xA688 a compared id.
+// 0x80120054
+// Start of the current page in the part-id table.
+u8* fn_80120054(u8* p) { return p + 0x9C54 + *(s32*)(p + 0xA648) * 16; }
+
+// 0x80120084
+// Minus three times the selected entry (the value is only ever used as an offset step).
+u32 fn_80120084(u8* p) { return (u32)(*(s32*)(p + 0x925C) * -3); }
+
+// 0x80120390
+// Word +0x18 of the selected entry, 0 past the end.
+s32 fn_80120390(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    if (idx >= *(s32*)(p + 0xA644)) return 0;
+    return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x18);
+}
+
+// 0x801203F0
+// Whether word +0x34 of the selected entry is non-zero (no bounds check).
+u32 fn_801203F0(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x34) != 0;
+}
+
+// 0x80120418
+// Part id of the selected entry, 0 past the end.
+s32 fn_80120418(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    if (idx >= *(s32*)(p + 0xA644)) return 0;
+    return *(s32*)(p + 0x9C54 + idx * 4);
+}
+
+// The next five read one word of the selected entry (+0x1C, +0x24, +0x28, +0x30, +0x14), 0 past the end.
+// 0x80120444
+s32 fn_80120444(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    if (idx >= *(s32*)(p + 0xA644)) return 0;
+    return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x1C);
+}
+
+// 0x80120474
+s32 fn_80120474(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    if (idx >= *(s32*)(p + 0xA644)) return 0;
+    return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x24);
+}
+
+// 0x801204A4
+s32 fn_801204A4(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    if (idx >= *(s32*)(p + 0xA644)) return 0;
+    return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x28);
+}
+
+// 0x801204D4
+s32 fn_801204D4(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    if (idx >= *(s32*)(p + 0xA644)) return 0;
+    return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x30);
+}
+
+// 0x80120504
+s32 fn_80120504(u8* p) {
+    s32 idx = *(s32*)(p + 0x925C);
+    if (idx >= *(s32*)(p + 0xA644)) return 0;
+    return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x14);
+}
+
+// 0x8012078C
+// Whether the entry count is above the first entry of the next page (a4 plus four per page).
+u32 fn_8012078C(u8* p, s32 a4) { return *(s32*)(p + 0xA644) > a4 + *(s32*)(p + 0xA648) * 4; }
+
+// 0x801207B8
+u32 fn_801207B8(u8* p, s32 a4) { return *(s32*)(p + 0xA688) == a4; }
+
+// 0x8012096C
+s32 fn_8012096C(u8* p) { return *(s32*)(p + 0xA650); }
+
+// 0x8012A748
+u8* fn_8012A748(u8* p) { return p + 0xD5F0; }
 
 // 0x80120098
 // Name of the current filter at +0xA654: entry of the table at data + 0xC80 (8 bytes each,
