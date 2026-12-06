@@ -2854,8 +2854,8 @@ void PlayAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
 // object (+0x4D4, vtable slot 0x84) to play the camera animation a0.
 void PlayCameraAnimation(u32 a0) {
     if (gBattle != NULL && *(u8*)(gGame + 0x24) == 0) {
-        if (fn_8003F8D4() != 0 && *(s32*)(*(u8**)gBattleScene + 0x4F4) == 1) return;
-        u8* g = *(u8**)gBattleScene;
+        if (fn_8003F8D4() != 0 && *(s32*)(gBattleScene + 0x4F4) == 1) return;
+        u8* g = gBattleScene;
         u8* cam = NULL;
         if (g != NULL) cam = *(u8**)(g + 0x4D4);
         if (cam != NULL) (*(VFnIdx*)(*(u8**)cam + 0x84))(cam, a0);
