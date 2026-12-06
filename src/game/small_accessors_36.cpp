@@ -6,7 +6,6 @@
 
 extern "C" void fn_8004B87C(u8*, s32, s32);
 
-extern "C" void Prop_ApplyHighlight(u8*);
 extern "C" void SpiritDrumsMidi_Start(u8*);
 extern "C" void fn_8021F338(void*, u8*);
 extern "C" void fn_8007E354(u8*, u32);
@@ -38,13 +37,6 @@ extern "C" void fn_8004B558(u8* a3, s32 a4, s32 a5) {
     u8* inner = *(u8**)(a3 + 4);
     *(u32*)(inner + 0x20) = *(u32*)(inner + 0x20) | 0x40000000u;
     fn_8004B87C(a3, a4, a5);
-}
-
-// 0x8006C6AC
-extern "C" void Prop_ClearHighlight(u8* a3) {
-    a3[0x220] = 0;
-    *(s32*)(a3 + 0x224) = -1;
-    Prop_ApplyHighlight(a3);
 }
 
 // 0x80076388

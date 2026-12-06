@@ -6,8 +6,6 @@ extern "C" {
 
 char* StrCopy(char* dst, const char* src);
 
-u8* PathSegment_Init(u8* p);                // 0x8002BFDC
-u8* PathSegment_Delete(u8* p, s32 v);        // 0x8002C040
 u8* DebugActionMenu_Init(u8* p);              // 0x8003FB24
 
 void* fn_801D40E0(s32 n);
@@ -15,20 +13,11 @@ void fn_801EBA20(void* list, void* item);
 
 u8* SelectionCallback_Init(u8* p, u8* arg1);     // 0x8020F3D4
 
-void operator_delete(void* p);
-
-extern u8 lbl_8035763C[];   // 0x8035763C (vtable)
 extern u8 lbl_803584D4[];   // 0x803584D4 (vtable)
 
 extern const char lbl_803584C0[];  // 0x803584C0 (string)
 
-extern u8 lbl_805FCAA8[];   // 0x805FCAA8 (float constant, read as f32)
-extern u8 lbl_805FCAAC[];   // 0x805FCAAC (float constant, read as f32)
-extern u8 lbl_805FCAB0[];   // 0x805FCAB0 (float constant, read as f32)
-
 }
-
-typedef s32 (*CountFn)(u8* obj);
 
 extern "C" {
 
@@ -84,77 +73,6 @@ void* fn_801AC460(u8* arg0, s32 arg1) {
         return *(void**)((u8*)entries + idx * 4);
     }
     return NULL;
-}
-
-// Initialises a battle object: clears its fields, sets 5.0 / 0.5 timers and
-// clears one s32 per entry in the count reported by the vtable.
-// 0x800293C8
-void BugCatchTarget_Init(u8* arg0) {
-    s32 i;
-    s32 off;
-    *(f32*)(arg0 + 0x4) = *(f32*)lbl_805FCAA8;
-    *(void**)arg0 = lbl_8035763C;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(f32*)(arg0 + 0xC) = *(f32*)lbl_805FCAA8;
-    *(s32*)(arg0 + 0x18) = 0;
-    *(f32*)(arg0 + 0x34) = *(f32*)lbl_805FCAA8;
-    *(s32*)(arg0 + 0xB4) = 0;
-    PathSegment_Init(arg0 + 0xB8);
-    *(s32*)(arg0 + 0x10C) = 0;
-    *(s32*)(arg0 + 0x110) = 0;
-    *(s32*)(arg0 + 0x11C) = 0;
-    *(s32*)(arg0 + 0x124) = 0;
-    *(f32*)(arg0 + 0x10) = *(f32*)lbl_805FCAAC;
-    *(f32*)(arg0 + 0x14) = *(f32*)lbl_805FCAB0;
-    i = 0;
-    off = 0;
-    while (i < (*(CountFn*)(*(u8**)arg0 + 0x14))(arg0)) {
-        *(s32*)(arg0 + off + 0x104) = 0;
-        i += 1;
-        off += 4;
-    }
-    *(f32*)(arg0 + 0x1C) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x20) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x24) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x28) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x2C) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x30) = *(f32*)lbl_805FCAA8;
-}
-
-// Teardown: clears the flag at +0x120, calls the base cleanup on +0xB8 and frees
-// the object when arg1 > 0 (deleting destructor). Returns arg0.
-// 0x80029660
-u8* BugCatchTarget_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(s32*)(arg0 + 0x120) = 0;
-        PathSegment_Delete(arg0 + 0xB8, -1);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// Removes the entry matching (arg1, arg2) from the array at +0x9B4 / +0x9F0 (count at +0xA3C),
-// shifting the rest down. Returns 1 when an entry was removed, 0 otherwise.
-// 0x800381B8
-s32 ScrubChallenge_RemoveImageEntry(u8* arg0, s32 arg1, s32 arg2) {
-    s32 count = *(s32*)(arg0 + 0xA3C);
-    s32 i;
-    for (i = 0; i < count; i++) {
-        if (arg1 == *(s32*)(arg0 + i * 4 + 0x9B4) && arg2 == *(s32*)(arg0 + i * 4 + 0x9F0)) {
-            s32 j = i;
-            while (j < *(s32*)(arg0 + 0xA3C) - 1) {
-                *(s32*)(arg0 + j * 4 + 0x9B4) = *(s32*)(arg0 + j * 4 + 0x9B8);
-                *(s32*)(arg0 + j * 4 + 0x9F0) = *(s32*)(arg0 + j * 4 + 0x9F4);
-                *(u8*)(arg0 + j + 0xA2C) = *(u8*)(arg0 + j + 0xA2D);
-                j += 1;
-            }
-            *(s32*)(arg0 + 0xA3C) = *(s32*)(arg0 + 0xA3C) - 1;
-            return 1;
-        }
-    }
-    return 0;
 }
 
 // Debug menu callback: initialises the object, allocates a 0x9C-byte helper

@@ -15,9 +15,6 @@ static void SetObjMode2(u8* obj) {
 extern "C" {
 void operator_delete(void* p);                                              // 0x801D426C
 
-void* ScreenSetsCurrent(void* sets);                                        // 0x8018D1E4
-void* ScreenSetFindElement(void* set, u32 hash);                            // 0x80198F18
-u32 StringHash(const char* s);                                              // 0x801EB704
 s32 RaySceneTest(void* ray);                                                // 0x80070458
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
 
@@ -25,7 +22,7 @@ void ExperimentBase_Delete(u8* p, s32 a);                                       
 u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
 void fn_80146FB8(u8* p);                                                    // 0x80146FB8
 void fn_80147130(u8* p);                                                    // 0x80147130
-void UISlideshow_SetPaused(u8* el);                                                   // 0x801A2510
+
 void fn_801F5540(void);                                                     // 0x801F5540
 u8* fn_801F5D34(u8* p, s32 del);                                            // 0x801F5D34
 u8* fn_801F5D8C(u8* p, s32 del);                                            // 0x801F5D8C
@@ -40,7 +37,6 @@ s32 fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);                     // 0
 void fn_802E9CBC(s32 counter);                                              // 0x802E9CBC
 s32 fn_802EB534(void);                                                      // 0x802EB534
 
-extern "C++" void* gScreenSets;                                             // 0x805FB654
 extern const f32 lbl_803460B8[];                                            // 0x803460B8
 extern u8 lbl_8035B830[];                                                   // 0x8035B830 (vtable)
 extern u8 lbl_804FB718[];                                                   // 0x804FB718 (global object)
@@ -54,18 +50,6 @@ extern f32 lbl_805FE178;                                                    // 0
 }
 
 extern "C" {
-
-// 0x80037EA0
-// Clears the "AnimatedBackground" element if it is in the current screen set, zeroes +0x14C, and sends
-// mode 2 to the object at +0x154.
-void ScrubChallenge_ClearBackground(u8* p) {
-    u32 hash = StringHash("AnimatedBackground");
-    void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
-    if (el != NULL) UISlideshow_SetPaused((u8*)el);
-    u8* obj = *(u8**)(p + 0x154);
-    *(s32*)(p + 0x14C) = 0;
-    SetObjMode2(obj);
-}
 
 // 0x800A5C2C
 // Sets the two flag bytes at +0x264/+0x265, ORs 2 into the record returned by the slot-0xC virtual (when

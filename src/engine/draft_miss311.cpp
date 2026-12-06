@@ -6,7 +6,7 @@ extern "C++" ScriptFunc gScriptFuncs[];                // 0x80484230
 
 extern "C" {
 void* MemAllocDefault(u32 size);                               // 0x801D4650
-s32   fn_80031114(void* list, f32* v);                         // 0x80031114
+
 void  fn_8025C650(void* a, u8* b);                             // 0x8025C650
 void  fn_8025B780(void* a, u8* b);                             // 0x8025B780
 
@@ -20,8 +20,7 @@ extern f32  lbl_80600098;       // 0x80600098 (0.0f)
 
 typedef s32  (*QueryFn)(void* obj, s32 what);
 typedef void (*StoreFn)(void* obj, s32 what, s32 bits);
-typedef s32  (*VCall18Fn)(void* obj, s32 a, void* b, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
-typedef s32  (*VCall18bFn)(void* obj, s32 a, f32 f1, f32 f2);
+
 typedef s32  (*NodeFn)(u8* node, u8* entry);
 
 // 0x801C5AAC
@@ -176,45 +175,6 @@ void fn_801E47D8(void* pool) {
         off += 0xB20;
     }
     *(s32*)(arg0 + 0x20) = 0;
-}
-
-// 0x8002BE88
-// Updates the screen-space marker: copies v[0..1] into +0x40/+0x44 when the list at +0x2C accepts
-// it, pushes the position into the current element and the objects at +0x0 / +0x48 via their
-// virtual slot 0x2C, then rebuilds the bounds rect (+0x30..+0x3C) from the radius at +0x18.
-void BugCatchHand_SetMarker(u8* arg0, f32* arg1, u8* el) {
-    (void)el;
-    if (fn_80031114(*(void**)(arg0 + 0x2C), arg1) != 0) {
-        *(f32*)(arg0 + 0x40) = arg1[0];
-        *(f32*)(arg0 + 0x44) = arg1[1];
-    }
-    f32 f6 = *(f32*)(arg0 + 0x40);
-    f32 f7 = *(f32*)(arg0 + 0x44);
-    u8* cur = *(u8**)(arg0 + *(s32*)(arg0 + 0x8) * 4);
-    u8* obj = *(u8**)(arg0 + 0x0);
-    f32 f3 = *(f32*)(cur + 0x70);
-    f32 f5 = *(f32*)(cur + 0x68);
-    f32 f4 = *(f32*)(cur + 0x6C);
-    *(f32*)(obj + 0x68) = f6;
-    *(f32*)(obj + 0x6C) = f7;
-    *(f32*)(obj + 0x70) = f3;
-    obj = *(u8**)(arg0 + 0x0);
-    (*(VCall18Fn*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x18, obj, f7, f6, f3, f4, f5, f6, f7);
-
-    u8* o2 = *(u8**)(arg0 + 0x48);
-    f32 z = *(f32*)(o2 + 0x70);
-    *(f32*)(o2 + 0x68) = f6;
-    *(f32*)(o2 + 0x6C) = f7;
-    o2 = *(u8**)(arg0 + 0x48);
-    (*(VCall18bFn*)(*(u8**)(o2 + 0x138) + 0x2C))(o2, 0x18, f6, z);
-
-    f32 x = *(f32*)(arg0 + 0x40);
-    f32 r = *(f32*)(arg0 + 0x18);
-    f32 y = *(f32*)(arg0 + 0x44);
-    *(f32*)(arg0 + 0x30) = x - r;
-    *(f32*)(arg0 + 0x34) = y - r;
-    *(f32*)(arg0 + 0x38) = x + r;
-    *(f32*)(arg0 + 0x3C) = y + r;
 }
 
 }  // extern "C"

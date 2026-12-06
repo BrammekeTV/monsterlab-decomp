@@ -19,7 +19,7 @@ extern "C++" StringTable* gStringTable;       // 0x805FB910
 extern "C++" u8* fn_801B55A8(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 extern "C" {
-void* CharacterFind(s32 id);                                          // 0x800E876C
+
 void EntitySyncTransform(void* entity, int a);                        // 0x801B4F4C
 
 u32 RandomU32(void);                                                  // 0x80143460
@@ -529,43 +529,7 @@ void fn_80082474(u8* arg0, s32 arg1, f32 farg0) {
     }
     fn_80081E24(arg0, (f32*)&spEC);
 }
-// Record accessor with the original's clamp quirk: an index outside [0, count] yields the
-// table itself instead of an entry.
-static u8* SpawnRecord(u8* tbl, s32 idx) {
-    s32 count = *(s32*)(tbl + 0x320);
-    s32 c = idx < 0 ? 0 : (idx > count ? count : idx);
-    return idx != c ? tbl : tbl + idx * 0x28;
-}
 
-// 0x800D795C
-// Spawns the monster described by spawn record arg1 of table arg0 (database, random or plain
-// spawn at its node), re-applies the movement AI for certain monster kinds, then restores the
-// saved word at +8.
-void SpawnTableSpawnMonster(u8* arg0, s32 arg1) {
-    *(u8*)(SpawnRecord(arg0, arg1) + 0x20) = 0;
-    void* ch = CharacterFind(*(s32*)SpawnRecord(arg0, arg1));
-    if (ch == NULL) return;
-    s32 saved = *(s32*)(SpawnRecord(arg0, arg1) + 0x8);
-    u8* r = SpawnRecord(arg0, arg1);
-    if (*(s32*)(r + 0x1C) != -1) {
-        SpawnDatabaseMonsterAtNode(ch, *(u32*)(r + 0x1C), *(u32*)(r + 0x4),
-                                   (s32)*(f32*)(r + 0xC), (s32)*(f32*)(r + 0x10));
-    } else if (*(s32*)(r + 0x18) != -1 && *(s32*)(r + 0x4) != 0) {
-        SpawnRandomMonsterAtNode(ch, *(u32*)(r + 0x18), *(u32*)(r + 0x4),
-                                 (s32)*(f32*)(r + 0xC), (s32)*(f32*)(r + 0x10));
-    } else if (*(s32*)(r + 0x4) != 0) {
-        SpawnMonsterAtNode(ch, *(u32*)(r + 0x4), (s32)*(f32*)(r + 0xC), (s32)*(f32*)(r + 0x10));
-        if (*(u32*)(*(u8**)((u8*)ch + 0x4) + 0x1C) & 0x10) {
-            u32 kind = *(u32*)((u8*)ch + 0x6B4);
-            if (kind == 0x4B9FE6EBu || kind == 0x711A757Du) {
-                SetEntityMovementAI(ch, 0xE6BE4FBEu, 0);
-            }
-        }
-    }
-    if (saved != 0) {
-        *(s32*)(SpawnRecord(arg0, arg1) + 0x8) = saved;
-    }
-}
 // 0x800ECCCC
 // Launches a projectile helper from self towards target: picks the start position from one of
 // the locator records selected by info (or self's own position), jitters the aim direction by a

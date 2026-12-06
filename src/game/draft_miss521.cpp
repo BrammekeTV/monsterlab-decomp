@@ -2,18 +2,12 @@
 // a few record lookups and float table fills, and registration of global objects.
 #include "types.h"
 
-// C++ linkage, as defined in game_ui.cpp and engine.cpp.
-extern void* gEventMgr;     // 0x805FB6C8
-
 // fn_800C52F0 is defined with C linkage in small_800C.cpp.
 extern "C" u8* fn_800C52F0(u8* p, s32 del);                   // 0x800C52F0 (deleting dtor)
 
 extern "C" {
 void     operator_delete(void* p);
-void     CatchMinigame_UpdateBase(void* g, f32 dt);     // 0x800224C4
-void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 
-void     Challenge_ResetHintTimer(u8* p);                            // 0x800223DC
 u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
 void     ExperimentBase_UpdateHints(u8* p, f32 dt);                    // 0x800704AC
 void     fn_80088BC0(u8* p, f32 dt);                    // 0x80088BC0
@@ -21,7 +15,6 @@ void     fn_8008BA80(u8* p, f32 dt);                    // 0x8008BA80
 void     fn_80088004(u8* p, f32 dt);                    // 0x80088004
 
 extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
-extern f32 lbl_805FCBB0;   // 0x805FCBB0 (float constant, update step)
 
 extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
 }
@@ -77,14 +70,6 @@ void BugCatchTarget_SetBounds(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     *(f32*)(arg0 + 0x24) = *(f32*)(arg2 + 0x0) - (*(f32*)(owner + 0x74) * lbl_805FCAB0);
     *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x4) + (*(f32*)(owner + 0x78) * lbl_805FCAB0);
     *(f32*)(arg0 + 0x28) = *(f32*)(arg2 + 0x4) - (*(f32*)(owner + 0x78) * lbl_805FCAB0);
-}
-
-// 0x8002CF2C
-// Runs the base init, a catch-minigame update step, then sends event 0xF15918A6 to the object's target at +0x9C.
-void FieldRepair_ResetHintTimer(u8* arg0) {
-    Challenge_ResetHintTimer(arg0);
-    CatchMinigame_UpdateBase(arg0, lbl_805FCBB0);
-    EventSend(gEventMgr, *(u8**)(arg0 + 0x9C), NULL, 0xF15918A6U, 0, 0, 1, 0);
 }
 
 // 0x8006D250

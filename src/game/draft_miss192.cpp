@@ -28,12 +28,11 @@ void HudShowConversation(void* hud, s32 conversation);
 
 void ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
-void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
+
 void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void ScreenSetsActivate(void* sets, u32 hash);                  // 0x8018CD8C
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
-u32 StringHash(const char* s);                                  // 0x801EB704
-s32 SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
+
 void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 s32 UISetTexture(u8* el, s32 tex);                              // 0x801A11FC
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
@@ -59,13 +58,12 @@ void fn_80126808(void);                                         // 0x80126808
 void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 s32 fn_80146A7C(u8* p, const char* path);                       // 0x80146A7C
 s32 fn_80146DD8(u8* p, s32 mode, s32 val);                      // 0x80146DD8
-void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
+
 void UIText_NextPage(void* el);                                      // 0x8019DB14
 u32 UIText_IsLastPageShown(void* el);                                      // 0x8019DC10
 s32 fn_8019DC48(void* el);                                      // 0x8019DC48
 s32 fn_8019DC50(void* el);                                      // 0x8019DC50
-u8* fn_801B3308(void);                                          // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                                 // 0x801B3310
+
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 u8* fn_8020EAD4(u8* arg0);                                      // 0x8020EAD4
 void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
@@ -83,7 +81,7 @@ extern u8 gWorldState[];
 extern u8 lbl_80347A78[];
 extern u8 lbl_80347E10[];
 extern const char lbl_80355530[];
-extern const char lbl_80357DF8[];
+
 extern s32 lbl_803582E0[];
 extern u8 lbl_803598A0[];
 extern u8 lbl_803C4298[];
@@ -314,118 +312,6 @@ void* OperatingTable_FindZoneObjects(u8* p) {
         off += 4;
     }
     return ch;
-}
-
-// Calls virtual slot 0x2C of the object's controller (the object at +0x138) with the object.
-static void ObjControllerCall(u8* o, s32 arg) {
-    (*(VFnI*)(*(u8**)(o + 0x138) + 0x2C))(o, arg);
-}
-
-// 0x8003451C
-// Sets up the Gem-catch minigame screen: clears state, writes the tuning constants, looks up
-// the gem/basket/background UI elements by name hash and stores them in the record.
-void DropCatch_Setup(u8* p) {
-    char buf[0x20];
-    memset(p + 0x1CC, 0, 0x78);
-    memset(p + 0x2DC, 0, 0x78);
-    memset(p + 0x39C, 0, 0x78);
-    memset(p + 0x45C, 0, 0x78);
-    memset(p + 0x5A0, 0, 0xC);
-    memset(p + 0x18C, 0, 0xC);
-    memset(p + 0x244, 0, 1);
-    memset(p + 0x354, 0, 1);
-    memset(p + 0x414, 0, 1);
-    memset(p + 0x4D4, 0, 1);
-    *(f32*)(p + 0x170) = 10.0f;
-    *(f32*)(p + 0x174) = 0.125f;
-    *(f32*)(p + 0x184) = 0.125f;
-    *(f32*)(p + 0x188) = 150.0f;
-    *(f32*)(p + 0x594) = 300.0f;
-    *(f32*)(p + 0x590) = 600.0f;
-    *(f32*)(p + 0x5B0) = 1.0f;
-    *(f32*)(p + 0x5B8) = 2000.0f;
-    *(f32*)(p + 0x5C0) = 0.5235988f;
-    *(f32*)(p + 0x5C4) = 8.0f;
-    *(f32*)(p + 0x5BC) = 1.3962634f;
-    *(f32*)(p + 0x18C) = 75.0f;
-    *(f32*)(p + 0x190) = -75.0f;
-    *(f32*)(p + 0x194) = 0.0f;
-    *(f32*)(p + 0x178) = 120.0f;
-    *(f32*)(p + 0x5CC) = 300.0f;
-    *(f32*)(p + 0x5D0) = 344.0f;
-    *(f32*)(p + 0x5C8) = 410.0f;
-    *(f32*)(p + 0x5D4) = 40.0f;
-    *(f32*)(p + 0x5D8) = 54.0f;
-    *(f32*)(p + 0x5DC) = 50.0f;
-    *(f32*)(p + 0x5E0) = 128.0f;
-    *(f32*)(p + 0x5E4) = 73.0f;
-    *(f32*)(p + 0x5E8) = 96.0f;
-    *(s32*)(p + 0x5F4) = 9;
-    *(f32*)(p + 0x144) = 1.0f;
-    *(s32*)(p + 0x128) = 0;
-    if (*(u8*)(p + 0x644) == 0) {
-        fn_801B3310(fn_801B3308(), p + 0x90);
-        *(u8*)(p + 0x644) = 1;
-    }
-    *(u8*)(p + 0x168) = 0;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    for (s32 i = 0; i < 10; i++) {
-        SysSprintf(buf, "Gem_%d", i);
-        *(void**)(p + 0x198 + i * 4) = ScreenSetFindElement(set, StringHash(buf));
-        *(u8*)(p + 0x1C0 + i) = 0;
-        SysSprintf(buf, lbl_80357DF8, i);
-        *(void**)(p + 0x2A8 + i * 4) = ScreenSetFindElement(set, StringHash(buf));
-        *(u8*)(p + 0x2D0 + i) = 0;
-        SysSprintf(buf, lbl_80357DF8 + 0x10, i);
-        *(void**)(p + 0x368 + i * 4) = ScreenSetFindElement(set, StringHash(buf));
-        *(u8*)(p + 0x390 + i) = 0;
-        SysSprintf(buf, lbl_80357DF8 + 0x1C, i);
-        *(void**)(p + 0x428 + i * 4) = ScreenSetFindElement(set, StringHash(buf));
-        *(u8*)(p + 0x450 + i) = 0;
-    }
-    for (s32 i = 0; i < 0x28; i++) {
-        SysSprintf(buf, lbl_80357DF8 + 0x28, i);
-        *(void**)(p + 0x4E8 + i * 4) = ScreenSetFindElement(set, StringHash(buf));
-    }
-    *(void**)(p + 0x59C) = ScreenSetFindElement(set, StringHash("Basket"));
-    *(void**)(p + 0x604) = ScreenSetFindElement(set, StringHash(lbl_80357DF8 + 0x34));
-    *(void**)(p + 0x608) = ScreenSetFindElement(set, StringHash(lbl_80357DF8 + 0x44));
-    *(void**)(p + 0x628) = UIAnim_FindByName(set, StringHash(lbl_80357DF8 + 0x54));
-    *(void**)(p + 0x160) = ScreenSetFindElement(set, StringHash(lbl_80357DF8 + 0x60));
-    f32 zero = 0.0f;
-    s32 a = 0, b = 0;
-    if (*(f32*)(p + 0x5F8) == zero && *(f32*)(p + 0x5FC) == zero) {
-        a = 1;
-    }
-    if (a != 0 && *(f32*)(p + 0x600) == zero) {
-        b = 1;
-    }
-    if (b != 0) {
-        u8* bk = *(u8**)(p + 0x160);
-        *(f32*)(p + 0x5F8) = *(f32*)(bk + 0x68);
-        *(f32*)(p + 0x5FC) = *(f32*)(bk + 0x6C);
-        *(f32*)(p + 0x600) = *(f32*)(bk + 0x70);
-        *(f32*)(p + 0x164) = *(f32*)(bk + 0x74);
-    }
-    *(f32*)(*(u8**)(p + 0x160) + 0x74) = 0.0f;
-    *(f32*)(*(u8**)(p + 0x160) + 0x68) = 700.0f;
-    ObjControllerCall(*(u8**)(p + 0x160), 0x18);
-    memset(p + 0x14C, 0, 5);
-    *(void**)(p + 0x14C) = ScreenSetFindElement(set, 0x40E7BCB4u);
-    *(void**)(p + 0x150) = ScreenSetFindElement(set, 0x8D1E0C17u);
-    *(void**)(p + 0x154) = ScreenSetFindElement(set, 0x3F2ED7A1u);
-    *(void**)(p + 0x158) = ScreenSetFindElement(set, 0x4FE9409Au);
-    *(void**)(p + 0x15C) = ScreenSetFindElement(set, 0x00FB4B78u);
-    *(s32*)(p + 0x17C) = 2;
-    ScreenSetsCurrent(gScreenSets);
-    for (s32 i = 0; i < 5; i++) {
-        u8* e = *(u8**)(p + 0x14C + i * 4);
-        if (i == 2) {
-            (*(VFnI*)(*(u8**)(e + 0x138) + 0x2C))(e, 2);
-        } else {
-            (*(VFnI*)(*(u8**)(e + 0x138) + 0x30))(e, 2);
-        }
-    }
 }
 
 // Marks the object's transform (at +4) dirty: ORs the four update flags into +0x20.

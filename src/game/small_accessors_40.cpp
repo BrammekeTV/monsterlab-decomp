@@ -17,7 +17,7 @@ extern "C" void fn_8007C140(u8*);
 extern "C" void fn_8007C278(u8*);
 extern "C" void fn_8007C3B0(u8*);
 extern u8* lbl_805FAF78;
-extern u8 lbl_80355658[];
+
 extern u8 lbl_805FAF98;
 extern s32 lbl_805FAF9C;
 extern s32 lbl_805FAFA0;
@@ -57,9 +57,6 @@ extern "C" u8* LightningTowerGetMonster(void) { return lbl_805FAF78 ? lbl_805FAF
 
 // 0x80020068
 extern "C" f32 RemoteInputShake(u8* a3) { return *(f32*)(a3 + 0xC); }
-
-// 0x800202FC
-extern "C" void InputStage_Init(u8* a3) { *(void**)(a3 + 0x4C) = lbl_80355658; }
 
 // 0x80021550
 extern "C" u8* RemoteInputGet(u8* a3, s32 a4) {

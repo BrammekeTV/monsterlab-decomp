@@ -252,45 +252,4 @@ s32 fn_801EB5B0(u8* arg0, u8* arg1) {
     }
 }
 
-// 0x801B9CBC
-// Event ring buffer filter: stores the callback at +0xC28, resets the output ring (+0x81C head,
-// +0x820 tail, +0x824 count) and walks the input ring (64 slots of 16 bytes at +0x10, read index
-// +4, write index +0xC). Each entry passing cb() is appended to the output ring at +0x828 (the
-// head advances when it is full). Finally +0x824 = output tail and the read index is set to the
-// write index.
-void EventMgrFilterQueue(u8* mgr, BOOL (*cb)(void**)) {
-    *(void**)(mgr + 0xC28) = (void*)cb;   // lint:ok callback slot
-    u32 rd = *(u32*)(mgr + 4);
-    *(u32*)(mgr + 0x824) = 0;
-    *(u32*)(mgr + 0x820) = 0;
-    *(u32*)(mgr + 0x81C) = 0;
-    while (rd != *(u32*)(mgr + 0xC)) {
-        u8* ent = mgr + 0x10 + rd * 16;
-        rd++;
-        if (rd == 0x40) rd = 0;
-        if (cb((void**)ent) != 0) {
-            u32 tail = *(u32*)(mgr + 0x820);
-            u8* dst = mgr + 0x828 + tail * 16;
-            u32 w0 = *(u32*)(ent + 0);
-            u32 w1 = *(u32*)(ent + 4);
-            u32 w2 = *(u32*)(ent + 8);
-            u32 w3 = *(u32*)(ent + 12);
-            tail++;
-            *(u32*)(mgr + 0x820) = tail;
-            if (tail == 0x40) *(u32*)(mgr + 0x820) = 0;
-            if (*(u32*)(mgr + 0x820) == *(u32*)(mgr + 0x81C)) {
-                u32 head = *(u32*)(mgr + 0x81C) + 1;
-                *(u32*)(mgr + 0x81C) = head;
-                if (head == 0x40) *(u32*)(mgr + 0x81C) = 0;
-            }
-            *(u32*)(dst + 0) = w0;
-            *(u32*)(dst + 4) = w1;
-            *(u32*)(dst + 8) = w2;
-            *(u32*)(dst + 12) = w3;
-        }
-    }
-    *(u32*)(mgr + 0x824) = *(u32*)(mgr + 0x820);
-    *(u32*)(mgr + 4) = *(u32*)(mgr + 0xC);
-}
-
 }  // extern "C"

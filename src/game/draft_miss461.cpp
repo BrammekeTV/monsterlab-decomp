@@ -4,17 +4,13 @@
 // Scoped lock record, as in props.cpp.
 struct ScopedLock { u8 pad[4]; };
 
-// 0x801B4090 (C++ linkage in small_801Bb.cpp)
-void fn_801B4090(u8* p, u8* val);
-
 extern "C" {
-void    BufferFree(void* p);                                    // 0x801D4980
+
 void*   EventPost(s32 id, void* sender);                       // 0x801F3918
 s32     RaySceneTest(void* ray);                                // 0x80070458
 void    ScopedLockCtor(ScopedLock* l);                          // 0x801F5384
 void    ScopedLockDtor(ScopedLock* l, s32 flags);               // 0x801F53B0
 void    operator_delete(void* p);                               // 0x801D426C
-char*   strncpy(char* dst, const char* src, size_t n);
 
 void    fn_8004BA50(u8* chr);                                   // 0x8004BA50
 s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
@@ -28,68 +24,16 @@ void    fn_8017493C(void* p);                                   // 0x8017493C
 void    fn_8018A948(u8* obj, f32 t);                            // 0x8018A948
 u8*     fn_8018C48C(u8* base, u32 key);                         // 0x8018C48C
 void    fn_8018C4D8(u8* p);                                     // 0x8018C4D8
-s32     fn_8019BC80(u8* arg0, u32 arg1);                        // 0x8019BC80
-s32     Gem_RollKind(u8* arg0);                                  // 0x800339A8 (signature guessed)
+
 u8*     AnimDefFindByHandle(u8* defs, s32 idx);                         // 0x801AC184
 u8*     fn_801B3308(void);                                      // 0x801B3308
 void    fn_801B3378(u8* p, u8* key);                            // 0x801B3378
-void*   fn_801B373C(void* p);                                   // 0x801B373C
-u8*     fn_801B3938(u8* a3);                                    // 0x801B3938
-void    fn_801B4520(u8* p);                                     // 0x801B4520
-void    fn_801B7A00(void* p);                                   // 0x801B7A00
-void    fn_801BF398(u8* list, u8* item);                        // 0x801BF398
-void    fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
-void*   fn_801D40E0(s32 n);                                     // 0x801D40E0
-
-extern const char lbl_80358538[];   // 0x80358538 (name string)
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
-extern u8  lbl_8047C790[];          // 0x8047C790 (effect entry list)
-extern u8  lbl_8047C7D8[];          // 0x8047C7D8
 
 extern f32 lbl_803462C8[];          // 0x803462C8 (f32 table, element 0 is also a scalar)
 
 extern u8  lbl_805FBB34;            // 0x805FBB34 (flag byte)
-extern f32 lbl_805FCD88;            // 0x805FCD88 (float constant)
-extern f32 lbl_805FCD90;            // 0x805FCD90 (float constant, 0.5)
-extern f32 lbl_805FCD9C;            // 0x805FCD9C (float constant)
+
 extern f32 lbl_805FDC50;            // 0x805FDC50 (float, 0.0)
-
-// 0x8003FC00
-// Allocates the 0x70-byte record (fn_801D40E0, then fn_801B373C), stores it at +0x84 and copies
-// the name string into it (0x5F bytes, NUL at +0x5F).
-void DebugActionSelectionMenu(u8* arg0) {
-    u8* rec = (u8*)fn_801D40E0(0x70);
-    if (rec != NULL) {
-        rec = (u8*)fn_801B373C(rec);
-    }
-    *(void**)(arg0 + 0x84) = rec;
-    strncpy((char*)rec, lbl_80358538, 0x5F);
-    rec[0x5F] = 0;
-}
-
-// 0x8003FF30
-// Once only (while the first byte of lbl_8047C7D8 is 0): registers the record at +0x84 and sets +0x98.
-void DebugActionMenu_Open(u8* arg0) {
-    if (lbl_8047C7D8[0] == 0) {
-        fn_801B4090(lbl_8047C7D8, *(u8**)(arg0 + 0x84));
-        *(u8*)(arg0 + 0x98) = 1;
-    }
-}
-
-// 0x8003FFD0
-// Returns the word at +0x8 of the sub-record at +0xD4, or -1 when the record, that sub-record
-// or the flag word at +0xCC is missing.
-s32 DebugActionMenu_SelectedValue(u8* arg0) {
-    u8* r = fn_801B3938(*(u8**)(arg0 + 0x84));
-    if (r == NULL) {
-        return -1;
-    }
-    u8* sub = *(u8**)(r + 0xD4);
-    if (sub == NULL || *(s32*)(r + 0xCC) == 0) {
-        return -1;
-    }
-    return *(s32*)(sub + 0x8);
-}
 
 // 0x8007CF54
 // Deleting-destructor tail: frees p when del > 0, returns p.
@@ -207,69 +151,6 @@ void fn_8009A548(u8* arg0) {
     fn_8018A948(ret, lbl_805FDC50);
     u8* q = fn_800E4BFC(p);
     *(s32*)(q + 0x15C) |= 1;
-}
-
-// 0x80033870
-// Per-frame update: clears +0x4/+0x8 and sets +0x24; if the object at +0x18 exists, sets its
-// fields, calls vfunc 0x2C of its sub-object, then copies the scaled extents to +0x74..+0x7C.
-void Gem_Spawn(u8* arg0) {
-    *(s32*)(arg0 + 0x8) = 0;
-    *(f32*)(arg0 + 0x24) = lbl_805FCD88;
-    *(s32*)(arg0 + 0x4) = 0;
-    u8* obj = *(u8**)(arg0 + 0x18);
-    if (obj == NULL) {
-        return;
-    }
-    *(f32*)(obj + 0x68) = lbl_805FCD9C;
-    *(f32*)(obj + 0x6C) = lbl_805FCD9C;
-    *(f32*)(obj + 0x70) = lbl_805FCD88;
-    // Call through the function pointer at +0x2C of the object stored at obj+0x138 (f1 is left live).
-    ((void (*)(u8*, s32))(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x38);
-    obj = *(u8**)(arg0 + 0x18);
-    if (*(s32*)(obj + 0x10) != 0) {
-        fn_8019BC80(obj, 1);
-    }
-    s32 w = Gem_RollKind(arg0);
-    *(s32*)(arg0 + 0xC) = w;
-    f32 c = lbl_805FCD90;
-    f32 fx = *(f32*)(arg0 + 0x3C) * c;
-    f32 fy = *(f32*)(arg0 + 0x40) * c;
-    f32 fz = *(f32*)(arg0 + 0x44) * c;
-    u8* o = *(u8**)(arg0 + 0x18);
-    *(f32*)(o + 0x74) = fx;
-    *(f32*)(o + 0x78) = fy;
-    *(f32*)(o + 0x7C) = fz;
-}
-
-// 0x8006D68C
-// Teardown: removes the two entries at +0x17C from lbl_8047C790, posts event 0xC unless the flag
-// 0x04000000 is set on the object at +0x4, releases the entry at +0x178 under a lock, frees the
-// buffer at +0x204, then calls fn_801B4520.
-void TriggerZone_Teardown(u8* arg0) {
-    ScopedLock lock;
-    for (s32 i = 0; i < 2; i++) {
-        u8* item = *(u8**)(arg0 + 0x17C + i * 4);
-        if (item != NULL) {
-            fn_801BF398(lbl_8047C790, item);
-            *(void**)(arg0 + 0x17C + i * 4) = NULL;
-        }
-    }
-    if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-        EventPost(0xC, arg0);
-    }
-    if (*(void**)(arg0 + 0x178) != NULL) {
-        ScopedLockCtor(&lock);
-        fn_801C849C(lbl_8047C760, *(u8**)(arg0 + 0x178));
-        *(void**)(arg0 + 0x178) = NULL;
-        ScopedLockDtor(&lock, -1);
-    }
-    *(s32*)(arg0 + 0x1AC) = 0;
-    if (*(void**)(arg0 + 0x204) != NULL) {
-        fn_801B7A00(*(void**)(arg0 + 0x204));
-        BufferFree(*(void**)(arg0 + 0x204));
-        *(void**)(arg0 + 0x204) = NULL;
-    }
-    fn_801B4520(arg0);
 }
 
 }  // extern "C"

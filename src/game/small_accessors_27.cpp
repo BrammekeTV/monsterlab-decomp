@@ -203,14 +203,6 @@ extern "C" f32 InputStageRotateA_GetRate(u8* a3) {
     return (*(f32*)lbl_805FC8D4 * *(f32*)(a3 + 0x5C)) / div;
 }
 
-// Value in [low +0x40, high +0x44] comes back unchanged, anything else (or NaN) gives the constant.
-// 0x8002030C
-extern "C" f32 InputStage_FilterRange(u8* a3, f32 f1) {
-    if (!(f1 >= *(f32*)(a3 + 0x40))) return lbl_805FC8BC;
-    if (f1 <= *(f32*)(a3 + 0x44)) return f1;
-    return lbl_805FC8BC;
-}
-
 // 0x8007CF94
 extern "C" f32 fn_8007CF94(u8* a3) {
     return *(f32*)(a3 + 0x14) / lbl_805FD750;

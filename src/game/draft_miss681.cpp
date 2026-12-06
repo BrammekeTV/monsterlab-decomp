@@ -1,6 +1,5 @@
 #include "types.h"
 
-struct Character;
 struct StringTable;
 struct GameDb;
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
@@ -11,25 +10,16 @@ void CatchMinigame_UpdateBase(void* g, f32 dt);
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
-void* ScreenSetsCurrent(void* sets);
-u32 StringHash(const char* s);
-s32 TextIdFromHash(u32 hash);
-void TriggerEndCamera(Character* trigger, int a);
 
-void Challenge_ResetHintTimer(u8* p);
+s32 TextIdFromHash(u32 hash);
+
 void fn_800225C8(void* a0);
 void BugCatching_UpdateTargets(u8* p, f32 v);
 void BugCatchHand_Update(u8* p, f32 dt);   // 0x8002B94C, result unused here
 
 void fn_8004B938(u8* chr);
 void fn_8005DB64(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
-void GameEntity_Reset(u8* p, s32 a, s32 b);
-void* UIAnim_FindByName(void* set, u32 hash);
-s32 UIElement_AttachAnimPlayer(u8* obj, void* set, s32 n);  // result unused here
-s32 fn_8019BC80(u8* obj, u32 v);             // result unused here
 
-extern "C++" u8* fn_801B55A8(u8* p);  // 0x801B55A8 (C++ linkage in small_801Bb.cpp); asm compares the result as a signed int
-void fn_801B55F4(u8* obj, u8* out, s32 idx);
 void* fn_801D40E0(s32 n);
 
 void* fn_80209814(void* v);
@@ -37,7 +27,7 @@ s32 fn_8022E430(u8* a3);
 s32 fn_8022E438(u8* a3);
 
 extern "C++" GameDb* gGameDb;
-extern "C++" void* gScreenSets;
+
 extern "C++" StringTable* gStringTable;
 extern "C++" StringTable* gStringTable2;
 
@@ -49,8 +39,7 @@ extern const char lbl_805F8748[];
 extern const char lbl_805F8200[];
 extern const char lbl_80354800[];
 extern const char lbl_8035480C[];
-extern const char lbl_80357D38[];
-extern const char lbl_80357D44[];
+
 extern f32 lbl_805FCA48;
 extern f32 lbl_805FCA58;
 
@@ -116,44 +105,6 @@ void GemMiningAddProgress(s32 arg0) {
     *(s32*)(g + 0xE4) += 1;
     EnsureVoiceSfxHandle();
     PlaySound(0x11550A70u, 0, 0, 0, 0, 0);
-}
-
-// 0x80032FBC
-// Advances the sequence counter at +4. While the mode at +8 is 1, re-triggers the gem shake
-// animation on the object at +0x18: the first step uses clip A, later steps clip B.
-void Gem_Shake(u8* arg0) {
-    s32 count = *(s32*)(arg0 + 0x4) + 1;
-    *(s32*)(arg0 + 0x4) = count;
-    if (*(s32*)(arg0 + 0x8) == 1) {
-        const char* clip = (count < 2) ? lbl_80357D38 : lbl_80357D44;
-        u32 hash = StringHash(clip);
-        u8* obj = *(u8**)(arg0 + 0x18);
-        if (*(s32*)(obj + 0x10) != 0) fn_8019BC80(obj, 1);
-        void* set = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), hash);
-        obj = *(u8**)(arg0 + 0x18);
-        (*(void (**)(void*, s32))(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x1A);
-        UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x18), set, 0xA);
-    }
-}
-
-// 0x8003A0A0
-// Picks and plays the hit sound for the current value at +0x3B8 against the thresholds at
-// +0x3BC (high) and +0x3C0 (mid), storing the sound handle at +0x3C4.
-void TomatoSlap_PlayScoreSound(u8* arg0) {
-    Challenge_ResetHintTimer(arg0);
-    s32 v = *(s32*)(arg0 + 0x3B8);
-    if (v > *(s32*)(arg0 + 0x3BC)) {
-        EnsureVoiceSfxHandle();
-        *(s32*)(arg0 + 0x3C4) = PlaySound(0xC6055425u, 0, 0, 0, 1, 0);
-        return;
-    }
-    if (v > *(s32*)(arg0 + 0x3C0)) {
-        EnsureVoiceSfxHandle();
-        *(s32*)(arg0 + 0x3C4) = PlaySound(0x9A5F41CEu, 0, 0, 0, 1, 0);
-        return;
-    }
-    EnsureVoiceSfxHandle();
-    *(s32*)(arg0 + 0x3C4) = PlaySound(0xEA2B9788u, 0, 0, 0, 1, 0);
 }
 
 // 0x8004CB1C
@@ -257,65 +208,6 @@ const char* fn_800520F0(void) {
         }
     }
     return str;
-}
-
-// 0x8006B6E0
-// Returns the position (Vec3) to use for the object: either the one selected by index at +0x17A
-// (via fn_801B55F4 when the index is in range, or the entry at +0x98 when the second flag is set),
-// or the object own position at +0x18. The selected position is copied into a scratch buffer
-// (the original returns a pointer into its stack frame; the caller reads it immediately).
-f32* Prop_GetPosition(u8* arg0) {
-    static f32 sBuf[12];
-    u16 flags = *(u16*)(arg0 + 0x178);
-    s32 idx = (flags & 1) ? *(u8*)(arg0 + 0x17A) : -1;
-    s32 found;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(arg0)) { // lint:ok (asm compares as signed int)
-            fn_801B55F4(arg0, (u8*)sBuf, idx);
-            found = 1;
-        } else {
-            found = 0;
-        }
-    } else {
-        s32 idx2 = (flags & 2) ? *(u8*)(arg0 + 0x17A) : -1;
-        if (idx2 != -1) {
-            u8* t = *(u8**)(arg0 + 0x98) + idx2 * 0xC8;
-            for (s32 k = 0; k < 12; k++) {
-                sBuf[k] = *(f32*)(t + 0x38 + k * 4);
-            }
-            found = 1;
-        } else {
-            found = 0;
-        }
-    }
-    if (found != 0) {
-        return &sBuf[9];
-    }
-    return (f32*)(arg0 + 0x18);
-}
-
-// 0x8006D574
-// Sets up the camera trigger state of the object at arg0 for the given stage: the timer
-// reset, a per-kind start value, the end-camera trigger and the final update call.
-void TriggerZone_Reset(u8* arg0, s32 arg1, s32 arg2) {
-    *(s32*)(arg0 + 0x1AC) = 0;
-    *(s32*)(arg0 + 0x20C) = 2;
-    s32 kind = *(s32*)(*(u8**)(arg0 + 0x9C) + 0x8);
-    if (kind == (s32)0xBF9D7EB0 || kind == (s32)0xBC2C83D0) {
-        *(f32*)(arg0 + 0x15C) = (f32)*(u8*)(*(u8**)(arg0 + 0x4) + 0x3C);
-    } else if (kind == 0x6DB80004) {
-        *(s32*)(arg0 + 0x158) = 0;
-    }
-    if (arg2 != 0) {
-        if (*(s32*)(*(u8**)(arg0 + 0x4) + 0x2C) & 1) {
-            TriggerEndCamera((Character*)arg0, 0);
-        } else {
-            TriggerEndCamera((Character*)arg0, 1);
-        }
-    } else {
-        TriggerEndCamera((Character*)arg0, *(s32*)(arg0 + 0x1B0) & 1);
-    }
-    GameEntity_Reset(arg0, arg1, arg2);
 }
 
 }  // extern "C"

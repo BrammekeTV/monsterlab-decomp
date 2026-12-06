@@ -26,11 +26,6 @@ BOOL GetNumPropStates(u32 a3) {
     return (BOOL)*(s32*)(Obj(a3) + 0x1A4);
 }
 
-// 0x800B8C2C
-s32 ArmWrestleMechArmIsWhichArm(void* a3) {
-    return *(s32*)((u8*)a3 + 0x2E0);
-}
-
 // 0x800E8424
 void SetEntityHealth(void* a3, f32 f1) {
     // the entity keeps a pointer to its data at +4; the health is the float at +0x24 of that data

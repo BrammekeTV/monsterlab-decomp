@@ -40,9 +40,7 @@ void* fn_800E60BC(void);                                                // 0x800
 void* fn_801F06FC(void);                                                // 0x801F06FC
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
 s32 TriggerDoAction(void* action, void* a1, void* a2);                // 0x801E0054
-void* SpawnHelper(void* owner, void* arg);                              // 0x8000C478 (arg is a pointer here, s32 elsewhere)
 
-void  QuatFromMtx(Quat* out, const f32 m[12]);                          // 0x801456E4
 s32   PartGetCurrentHealth(const PartInstance* p);                      // 0x80214A28
 void  PartSetHealth(PartInstance* p, s32 hp);
 void  LimbStatusInit(u8** field, PartInstance** part);                  // 0x80214A58
@@ -70,23 +68,14 @@ void  fn_801C3E7C(u8* tbl, u8* obj);                                    // 0x801
 void   fn_801C3E88(u8* tbl, void* handle);                                 // 0x801C3E88
 void  fn_801C5CC0(u8* obj, f32* a, f32* b);                             // 0x801C5CC0
 void  fn_8020A398(s32 h);
-u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                   // 0x801AC184
-void* fn_80007C54(void);                                                // 0x80007C54
-void  fn_8018C0A8(u8* h, void* a);                                      // 0x8018C0A8
-void* fn_801AC460(u8* anim, s32 a);                                     // 0x801AC460
-void  fn_8018B2CC(u8* h, void* a, s32 b, s32 c, f32 d, f32 e);          // 0x8018B2CC
-void  fn_8018A948(u8* h, f32 t);                                        // 0x8018A948
-s32   fn_801AC51C(u8* p, u8* obj, u8* target);                              // 0x801AC51C
-void  fn_8018C3D0(u8* h);                                               // 0x8018C3D0                                               // 0x8020A398
+
 void  fn_801E839C(u8* p);                                               // 0x801E839C
 void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
 s32   fn_8012E7B0(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
 void  fn_800634D0(u8* h);                                               // 0x800634D0
 void  fn_80063520(u8* h);                                               // 0x80063520
 void  fn_801ED130(void* p);                                             // 0x801ED130
-u32   fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
 
-s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 BOOL  fn_801F5220(void);                                                // 0x801F5220
 
 u8*   fn_801BC1C0(u8* node, s32 id);                                    // 0x801BC1C0
@@ -549,59 +538,6 @@ void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
     }
 }
 
-// 0x800653F4
-// Starts animation `idx` of the projectile's anim def table on its render object (creating the
-// render handle at +0xA0 on first use). `playing` selects the running/stopped flag state; `restart`
-// additionally clears bit 0x10 of the handle flags and kicks fn_8018C3D0.
-void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
-    u8* defs = *(u8**)(*(u8**)(p + 0x9c) + 0x48);
-    void* hasRender = (*(void*(**)(u8*))(*(u8**)p + 0xc))(p);
-    if (hasRender == NULL) {
-        char buf[0x50];
-        SysSprintf(buf, "ERROR - attempt to animate projectile (%s) without a render obj ...\n", p + 0x108);
-        return;
-    }
-    if (defs == NULL) {
-        char buf[0x50];
-        SysSprintf(buf, "ERROR - attempt to animate projectile (%s) without anim def table ...\n", p + 0x108);
-        return;
-    }
-    u8* anim = (u8*)AnimDefFindByHandle(defs, idx);
-    if (anim == NULL) {
-        char buf[0x50];
-        SysSprintf(buf, "ERROR - unable to find anim [%d] for projectile (%s) ...\n", idx, p + 0x108);
-        return;
-    }
-    if (*(u8**)(p + 0xa0) == NULL) {
-        u8* h = (u8*)fn_80007C54();
-        *(u8**)(p + 0xa0) = h;
-        if (h != NULL) {
-            fn_8018C0A8(*(u8**)(p + 0xa0), (*(void*(**)(u8*))(*(u8**)p + 0xc))(p));
-            void* a = fn_801AC460(anim, *(u16*)(*(u8**)(p + 4) + 0x32));
-            fn_8018B2CC(*(u8**)(p + 0xa0), a, 0, 0, 0.075f, 0.075f);
-            fn_8018A948(*(u8**)(p + 0xa0), 0.0f);
-        }
-    }
-    *(u32*)(p + 0x244) &= ~2u;
-    fn_801AC51C(anim, *(u8**)(p + 0xa0), p);
-    if (playing != 0) {
-        u8* q = *(u8**)(p + 4);
-        *(u32*)(p + 0x244) |= 1;
-        *(u32*)(q + 0x2c) &= ~2u;
-        *(s32*)(*(u8**)(p + 0xa0) + 0xf0) = 0;
-    } else {
-        u8* q = *(u8**)(p + 4);
-        *(u32*)(p + 0x244) &= ~1u;
-        *(u32*)(q + 0x2c) |= 2;
-        *(s32*)(*(u8**)(p + 0xa0) + 0xf0) = 8;
-    }
-    if (restart != 0) {
-        u8* h = *(u8**)(p + 0xa0);
-        *(u32*)(h + 0xf0) &= ~0x10u;
-        fn_8018C3D0(*(u8**)(p + 0xa0));
-    }
-}
-
 // 0x80068B50
 // Tears down a spawned object's attachments: removes its two possible effect handles (+0x234 /
 // +0x238, with the box centred on its position +/- the offset at +0x188), sound, hooks, zone
@@ -766,36 +702,6 @@ void Prop_Despawn(u8* p, s32 mode) {
             lbl_805FB1D8[i] = 0;
         }
     }
-}
-
-// 0x8006B808
-// Spawns the child object for slot `spec` of the 0x37645F52-type object `obj` (default: the
-// current slot's +0xC4), replacing the previous child (+0x160) and aligning its orientation.
-void Prop_AttachProjectile(u8* p, u8* obj, u8* spec) {
-    u8* slot = *(u8**)(*(u8**)(p + 0x1a0) + *(u8*)(*(u8**)(p + 4) + 0x35) * 4);
-    if (obj == NULL) obj = *(u8**)(slot + 0xc4);
-    s32 idx;
-    if (*(u16*)spec & 1) idx = *(u8*)(spec + 2);
-    else idx = -1;
-    if (idx < 0) idx = fn_801EC880(p + 0x94, *(s32*)(slot + 0xcc));
-    if (obj == NULL) return;
-    if (*(u32*)obj != 0x37645F52u) return;
-    if (idx < 0) return;
-    u8* entry = *(u8**)(p + 0x98) + idx * 0xc8 + 0x5c;
-    if (*(u8**)(obj + 0x120) != NULL) obj = *(u8**)(obj + 0x120);
-    u8* child = (u8*)SpawnHelper(obj, 0);
-    if (child == NULL) return;
-    u8* old = *(u8**)(p + 0x160);
-    if (old != NULL) (*(void (**)(u8*))(*(u8**)old + 0x58))(old);
-    *(u8**)(p + 0x160) = child;
-    *(s32*)(p + 0x164) = idx;
-    f32 zero[3];
-    zero[2] = 0.0f;
-    zero[1] = 0.0f;
-    zero[0] = 0.0f;
-    fn_80065200(*(u8**)(p + 0x160), entry, zero, NULL, 0, 0x80, 0x80);
-    QuatFromMtx((Quat*)(*(u8**)(*(u8**)(p + 0x160) + 4) + 0xc),
-                (const f32*)(*(u8**)(p + 0x98) + *(s32*)(p + 0x164) * 0xc8 + 0x38));
 }
 
 // 0x8006E9D8

@@ -24,8 +24,7 @@ u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_800526D0(u8* p);                                       // 0x800526D0
 void  fn_801467D4(void);                                        // 0x801467D4
-void  Challenge_PlayChatter2(void);                                        // 0x80023160
-void  BugCatchHand_SetMarker(u8* obj, f32* v, u8* el);                     // 0x8002BE88
+
 u8*   DebugActionMenu_Delete(u8* p, s32 del);                             // 0x8003FB98 (deleting dtor)
 u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 0x8020F42C
 void* memcpy(void* d, const void* s, unsigned long n);
@@ -38,14 +37,11 @@ extern u8  lbl_8035A3C8[];   // 0x8035A3C8 (vtable)
 
 extern u8  lbl_803584D4[];   // 0x803584D4 (vtable)
 extern u8  lbl_80478570[];   // 0x80478570
-extern u8  lbl_805FAFC4;     // 0x805FAFC4 (flag, byte)
-extern s32 lbl_805FAFD0;     // 0x805FAFD0
+
 extern f32 lbl_805FD954;     // 0x805FD954 (compare threshold)
 
 extern f32 lbl_805FFD98;     // 0x805FFD98
-extern f32 lbl_805FCA38;     // 0x805FCA38
-extern f32 lbl_805FCAA0;     // 0x805FCAA0
-extern f32 lbl_805FCB74;     // 0x805FCB74
+
 }
 
 extern "C" {
@@ -155,43 +151,6 @@ void fn_801CD718(void) {
     *(f32*)(lbl_80478570 + 0x2C) = lbl_805FFD98;
     fn_8032F1E8(lbl_80478570 + 0x48, (void (*)(void))fn_800526D0, 0, 0x30, 0x100);
     fn_8032F1E8(lbl_80478570 + 0x3048, fn_801467D4, 0, 0x10, 0x100);
-}
-
-// 0x80029334
-// If the float at +0x6C is in (0, 0.5 * (+0x78)) and the count at +0xB4 is below half of +0xCC,
-// fires Challenge_PlayChatter2 once (guarded by lbl_805FAFC4).
-void BugCatching_PlayChatter2(u8* arg0) {
-    f32 v;
-    s32 half;
-    s32 cap;
-
-    v = *(f32*)(arg0 + 0x6C);
-    if (v > lbl_805FCA38 && v < *(f32*)(arg0 + 0x78) * lbl_805FCAA0) {
-        cap = *(s32*)(arg0 + 0xCC);
-        half = (s32)(((u32)cap >> 31) + cap) >> 1;
-        if (*(s32*)(arg0 + 0xB4) < half && lbl_805FAFC4 == 0) {
-            Challenge_PlayChatter2();
-            lbl_805FAFC4 = 1;
-        }
-    }
-}
-
-// 0x8002BD60
-// Resets the index at +0x8 to 0, sets lbl_805FAFD0 to 10, and computes a 3-float vector from
-// the bounds at +0x1C..+0x28 and the element's float at +0x70, then calls BugCatchHand_SetMarker.
-void BugCatchHand_Reset(u8* arg0) {
-    f32 v[3];
-    u8* el;
-    s32 idx;
-
-    *(s32*)(arg0 + 0x8) = 0;
-    lbl_805FAFD0 = 0xA;
-    idx = *(s32*)(arg0 + 0x8);
-    el = *(u8**)(arg0 + idx * 4);
-    v[2] = *(f32*)(el + 0x70);
-    v[1] = (*(f32*)(arg0 + 0x20) + *(f32*)(arg0 + 0x28)) * lbl_805FCB74;
-    v[0] = (*(f32*)(arg0 + 0x1C) + *(f32*)(arg0 + 0x24)) * lbl_805FCB74;
-    BugCatchHand_SetMarker(arg0, v, el);
 }
 
 // 0x8003F994

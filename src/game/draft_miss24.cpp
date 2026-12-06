@@ -17,10 +17,6 @@ void*   ScreenSetFindWidget(void* set, u32 hash);
 void    UIWidgetPlayAnim(void* w, u32 anim);
 BOOL    ScreenSet_HasScreen(void* set, void* w);
 void*   fn_801D40E0(s32 n);
-void*   fn_80209814(void* v);
-void    fn_8020B024(f32 v);
-void    fn_8020B078(f32 v);
-void    fn_8020B160(f32 v);                              // 0x8020B160 (asm reads f1 only)
 
 void*   PartTextGetString(u8* out, s32 idx, u8* end);
 u8* LabBookSetA_Init(u8* arg0);
@@ -37,7 +33,7 @@ extern u8*        lbl_805FAF78;
 
 extern u8*        lbl_805FB248;
 extern u8         lbl_805FB24C;
-extern void*      lbl_805FBBAC;
+
 extern u8*        lbl_805FBBE0;
 extern u8         lbl_803C4298[];
 extern u8         lbl_803C7270[];
@@ -159,69 +155,6 @@ void IncMonsterInventoryPos(s32 a0) {
     while (*(s32*)(lbl_805FAF78 + 0xAD8) < 0) {
         *(s32*)(lbl_805FAF78 + 0xAD8) = *(s32*)(lbl_805FAF78 + 0xAD8) + count;
     }
-}
-
-// 0x800FAB44
-// Music volume option: adds a0 to the saved level (clamped 0..10), applies level/10 to the audio
-// bus and stores the new level.
-void IncOptionsMusicVolume(s32 a0) {
-    u8* sb = lbl_805FBBE0;
-    s32 v = (s32)*(u16*)(sb + 0x916) + a0;
-    if (v < 0) {
-        v = 0;
-    } else if (v > 10) {
-        v = 10;
-    }
-    s32 q = ((u32)v < 10u) ? v : 10;
-    f32 f = (f32)q / 10.0f;
-    if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
-        if (h != NULL) {
-            h = fn_80209814(h);
-        }
-        lbl_805FBBAC = h;
-    }
-    fn_8020B024(f);
-    *(u16*)(lbl_805FBBE0 + 0x916) = (u16)v;
-}
-
-// 0x800FACC0
-// Sfx volume option: adds a0 to the saved level (clamped 0..10), applies level/10, stores the level.
-void IncOptionsSfxVolume(s32 a0) {
-    u8* sb = lbl_805FBBE0;
-    s32 v = (s32)*(u16*)(sb + 0x914) + a0;
-    if (v < 0) {
-        v = 0;
-    } else if (v > 10) {
-        v = 10;
-    }
-    s32 q = ((u32)v < 10u) ? v : 10;
-    f32 f = (f32)q / 10.0f;
-    fn_8020B078(f);
-    *(u16*)(lbl_805FBBE0 + 0x914) = (u16)v;
-}
-
-// 0x800FAE74
-// Voice volume option: adds a0 to the saved level (clamped 0..10), applies level/10, stores the level.
-void IncOptionsVoiceVolume(s32 a0) {
-    u8* sb = lbl_805FBBE0;
-    s32 v = (s32)*(u16*)(sb + 0x918) + a0;
-    if (v < 0) {
-        v = 0;
-    } else if (v > 10) {
-        v = 10;
-    }
-    s32 q = ((u32)v < 10u) ? v : 10;
-    f32 f = (f32)q / 10.0f;
-    if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
-        if (h != NULL) {
-            h = fn_80209814(h);
-        }
-        lbl_805FBBAC = h;
-    }
-    fn_8020B160(f);
-    *(u16*)(lbl_805FBBE0 + 0x918) = (u16)v;
 }
 
 // 0x8010FDA4

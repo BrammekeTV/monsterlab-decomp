@@ -45,20 +45,6 @@ extern "C" u8* fn_800526D4(u8* a3) {
     return a3 + 0x24;
 }
 
-// 0x8006B9CC
-// 1 when the object's sub-record (at +0x160, then +0x4) has bit 2 set in its word at +0x20, else 0.
-extern "C" s32 Prop_HasAttachedProjectile(u8* a3) {
-    u8* sub = *(u8**)(a3 + 0x160);
-    if (sub == 0) {
-        return 0;
-    }
-    u8* rec = *(u8**)(sub + 0x4);
-    if ((*(u32*)(rec + 0x20) & 2) == 0) {
-        return 0;
-    }
-    return 1;
-}
-
 // 0x8003CAE0
 // 1 when the flag bits 0xC at +0x1C are set or the byte at +0x2C is nonzero, else 0.
 extern "C" s32 fn_8003CAE0(u8* a3) {
@@ -69,28 +55,6 @@ extern "C" s32 fn_8003CAE0(u8* a3) {
         return 1;
     }
     return 0;
-}
-
-// 0x80034048
-// The pointer at +0x20 when the word at +0x8 is 1, else null.
-extern "C" u8* Gem_GetShatterElement(u8* a3) {
-    u8* r = 0;
-    if (*(s32*)(a3 + 0x8) == 1) {
-        r = *(u8**)(a3 + 0x20);
-    }
-    return r;
-}
-
-// 0x8003FFA4
-// When the byte at +0x88 is 1, copies the sub-record (+0x8C word, +0x90 byte, +0x94 word) into a4;
-// returns the byte at +0x88.
-extern "C" u32 DebugActionMenu_TakeChoice(u8* a3, u8* a4) {
-    if (*(u8*)(a3 + 0x88) == 1) {
-        *(u32*)(a4 + 0x0) = *(u32*)(a3 + 0x8C);
-        *(u8*)(a4 + 0x4) = *(u8*)(a3 + 0x90);
-        *(u32*)(a4 + 0x8) = *(u32*)(a3 + 0x94);
-    }
-    return *(u8*)(a3 + 0x88);
 }
 
 // 0x8000973C

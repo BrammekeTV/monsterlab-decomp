@@ -4,13 +4,6 @@
 extern "C" {
 void operator_delete(void* p);                                    // 0x801D426C
 
-u8*  Challenge_Delete(u8* p, s32 del);                                 // 0x800216B8
-u8*  Gem_Delete(u8* p, s32 del);                                 // 0x80032F7C
-void* Pickaxe_Delete(u8* p, s32 del);                                // 0x800324DC
-void fn_8032F358(void* obj, void* cb);                            // 0x8032F358
-
-u8*  AnimSetGetClip(void* set, s32 index);                        // 0x801AC164
-s32  fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void fn_80070FD8(u8* obj);                                        // 0x80070FD8
 
 u8*  GameEntity_Delete(u8* p, s32 del);                                 // 0x80062CE0 (base dtor)
@@ -23,7 +16,6 @@ void TextureRelease(void* tex);                                   // 0x80184028
 void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 
-extern u8 lbl_80357C60[];          // 0x80357C60 (vtable)
 extern u8 lbl_8035B8F0[];          // 0x8035B8F0 (vtable)
 extern u8 lbl_803821D0[];          // 0x803821D0 (vtable)
 
@@ -72,43 +64,6 @@ void UIFont_DrawClippedString(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
     (void)arg2;  // r5 is overwritten with 0x7FFFFFFF before the virtual call
     fn_8018D2B8(lbl_80382314);
     (*(VFn8*)(*(u8**)arg0 + 0x8))(arg0, arg1, 0x7FFFFFFF, arg3, arg4, arg5, arg6, farg0);
-}
-
-// 0x800316BC
-// Deleting destructor for the sub-object: sets its vtable at +4, clears two counters, detaches
-// the callbacks, then base dtor Challenge_Delete and frees if del > 0.
-u8* GemMining_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_80357C60;
-        *(s32*)(arg0 + 0x90) = 0;
-        *(s32*)(arg0 + 0xAC) = 0;
-        fn_8032F358(*(u8**)(arg0 + 0xC0), (void*)Gem_Delete);
-        Pickaxe_Delete(*(u8**)(arg0 + 0xCC), 1);
-        Challenge_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x800694A8
-// Sets the animation state byte, clears bit 0 of the flags at +0x15C, and if the clip at the
-// current index exists, updates it and marks its flag bit 1 when the clip has flag 8.
-void Prop_SetAnimState(u8* arg0, s8 arg1) {
-    u8* set = *(u8**)(*(u8**)(arg0 + 0x9C) + 0x48);
-    if (set != NULL) {
-        *(s8*)(*(u8**)(arg0 + 0x4) + 0x39) = arg1;
-        *(s32*)(arg0 + 0x15C) = *(s32*)(arg0 + 0x15C) & ~1;
-        u8* clip = AnimSetGetClip(set, (s32)arg1);
-        if (clip != NULL) {
-            fn_801AC51C(clip, *(u8**)(arg0 + 0xA0), arg0);
-            if (*(s32*)(clip + 0xC) & 8) {
-                u8* obj = *(u8**)(arg0 + 0x4);
-                *(s32*)(obj + 0x2C) = *(s32*)(obj + 0x2C) | 2;
-            }
-        }
-    }
 }
 
 // 0x8006FC88

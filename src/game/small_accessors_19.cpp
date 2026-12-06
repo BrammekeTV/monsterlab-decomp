@@ -76,19 +76,6 @@ extern "C" s32 fn_8011CF64(u8* a3, s32 a4) {
     return 1;
 }
 
-// 0x8003FF7C
-// Copies two words of the object at the first word of the block at +0xD4 into its block, sets the flag
-// at +0x88 and returns the word that was last copied.
-extern "C" s32 DebugActionMenu_OnItemPicked(u8* a3) {
-    u8* block = *(u8**)(a3 + 0xD4);
-    u8* owner = *(u8**)(block + 0x0);
-    *(s32*)(owner + 0x8C) = *(s32*)(block + 0x8);
-    s32 last = *(s32*)(*(u8**)(block + 0x4) + 0x4);
-    *(s32*)(owner + 0x94) = last;
-    *(u8*)(owner + 0x88) = 1;
-    return last;
-}
-
 // 0x8007D2C4
 extern "C" s32 fn_8007D2C4(s32 a3, f32 f1) {
     (void)f1;

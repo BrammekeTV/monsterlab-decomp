@@ -6,9 +6,8 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef void (*ElemFn)(u8*, s32);          // UI element virtual (slot 0x2C / 0x30 of the table at +0x138)
 typedef void (*ObjFn)(u8*, u8*);           // object virtual taking one pointer
-typedef void (*ObjFnI)(u8*, s32);          // object virtual taking one int
+
 typedef void (*PropSetFn)(u8*, s32, u32);  // dispatch table entry: set property (object, id, float bits)
 typedef u8* (*ObjGetFn)(u8*);              // object virtual returning a pointer
 
@@ -20,20 +19,15 @@ void  CharacterSetRotated(u8* c);                             // 0x800533EC
 BOOL  PadButtonHeld(s32 button);                              // 0x801474EC
 
 void* PhysicsBodyGet(void* handle);                           // 0x801B1840
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
+
 void  RayHitInit(u8* hit);                                    // 0x80055CD8
 BOOL  RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2);   // 0x801B203C
 
 void  ScalarSet(f32* out, f32 v);                             // 0x80053250
-void* ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18
-void* ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
-u32   StringHash(const char* s);                              // 0x801EB704
 
 void  Vec3AddTo(Vec3* v, const Vec3* d);                      // 0x800544FC
 void  Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);  // 0x80053224
 void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80053370
-void  TomatoSlapMob_Reset(u8* p);                                     // 0x8003CB1C
-u8*   TomatoSlapMob_GetPosition(u8* p);                                     // 0x8003CF14
 
 u8*   fn_800526DC(u8* c);                                     // 0x800526DC
 f32   fn_8005334C(u8* a3);                                    // 0x8005334C
@@ -51,47 +45,27 @@ u8    Prop_IsHighlighted(u8* obj);                                   // 0x8006C6
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
-s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);              // 0x8019BBA4
+
 s32   fn_801B19C4(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, u8* d, u8 e);   // 0x801B19C4
 s32   fn_801B1DD4(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);   // 0x801B1DD4
 s32   fn_801B52AC(u8* p);                                     // 0x801B52AC
 s32   fn_801B7A4C(u8* p, u8* obj);                            // 0x801B7A4C
-void* fn_801D40E0(s32 n);                                     // 0x801D40E0
+
 s32   fn_801DA780(u8* a3);                                    // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                             // 0x801DA788
-void* fn_80209814(void* v);                                   // 0x80209814
-void  fn_8020A398(s32 handle);                                // 0x8020A398
 
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gWorldState[];          // 0x803E6D00 (first word: world block pointer)
 extern u8   lbl_80348F38[];         // 0x80348F38 (dispatch table: +0x24 set property, indexed by type byte * 4)
 
-extern u8   lbl_803C4298[];         // 0x803C4298 (level info block)
-extern f32  lbl_803C4D48[];         // 0x803C4D48 (wheel center, 3 floats)
 extern s32  lbl_803C4E50[];         // 0x803C4E50 (debug angle table, degrees)
-extern f32  lbl_80357858[];         // 0x80357858 (wheel marker angle offsets)
 
-extern u8   lbl_805FAFDC;           // 0x805FAFDC
 extern u8   lbl_805FB044;           // 0x805FB044
 extern s32  lbl_805FB048;           // 0x805FB048
 extern s32  lbl_805FB04C;           // 0x805FB04C
 extern u8   lbl_805FB050;           // 0x805FB050
 extern u8   lbl_805FB051;           // 0x805FB051
 
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
-
-extern f32  lbl_805FCBB0;           // 0x805FCBB0
-extern f32  lbl_805FCBF8;           // 0x805FCBF8
-extern f32  lbl_805FCBFC;           // 0x805FCBFC
-extern f64  lbl_805FCC00;           // 0x805FCC00
-extern f32  lbl_805FCC08;           // 0x805FCC08
-extern f32  lbl_805FCC0C;           // 0x805FCC0C
-extern f32  lbl_805FCFAC;           // 0x805FCFAC
-extern f32  lbl_805FCFD0;           // 0x805FCFD0
-extern f32  lbl_805FCFE4;           // 0x805FCFE4
-extern f32  lbl_805FCFEC;           // 0x805FCFEC
-extern f32  lbl_805FCFF4;           // 0x805FCFF4
-extern f32  lbl_805FD018;           // 0x805FD018
 extern f32  lbl_805FD098;           // 0x805FD098
 extern f32  lbl_805FD0B4;           // 0x805FD0B4
 extern f32  lbl_805FD0B8;           // 0x805FD0B8
@@ -99,198 +73,7 @@ extern f32  lbl_805FD0B8;           // 0x805FD0B8
 extern f32  lbl_805FD358;           // 0x805FD358
 }
 
-extern "C++" void* gScreenSets;          // 0x805FB654
-
 extern "C" {
-
-// Creates the voice SFX bank object on first use (shared by the sound calls below).
-static inline void EnsureVoiceBank(void) {
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-}
-
-// 0x8002D83C
-// Spins the wheel element (+0xF4) by its speed (+0xAC) * scale (+0x3D0) * dt, wrapping at the
-// full-turn constant, then places the three marker elements (+0x1C0..) on a circle around the
-// "fr_wheel_center_marker" element (position cached in lbl_803C4D48 on first use).
-void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
-    u8* wheel = *(u8**)(arg0 + 0xF4);
-    if (wheel == NULL) return;
-
-    f32 ang = *(f32*)(wheel + 0x98) + *(f32*)(arg0 + 0x3D0) * (lbl_805FCBF8 * (*(f32*)(arg0 + 0xAC) * dt));
-    if (!(ang < lbl_805FCBFC)) {
-        ang -= lbl_805FCBFC;
-    }
-    f32 zero = lbl_805FCBB0;
-    *(f32*)(wheel + 0x90) = zero;
-    *(f32*)(wheel + 0x94) = zero;
-    *(f32*)(wheel + 0x98) = ang;
-    wheel = *(u8**)(arg0 + 0xF4);
-    (*(ElemFn*)(*(u8**)(wheel + 0x138) + 0x2C))(wheel, 0x18);
-
-    if (lbl_805FAFDC == 0) {
-        void* sets = gScreenSets;
-        u32 hash = StringHash("fr_wheel_center_marker");
-        u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(sets), hash);
-        lbl_803C4D48[0] = *(f32*)(el + 0x68);
-        lbl_803C4D48[1] = *(f32*)(el + 0x6C);
-        lbl_803C4D48[2] = *(f32*)(el + 0x70);
-        lbl_805FAFDC = 1;
-    }
-
-    f32 radius = (f32)(lbl_805FCC00 * (f64)*(f32*)(*(u8**)(arg0 + 0xF4) + 0x74));
-    for (s32 i = 0; i < 3; i++) {
-        u8* marker = *(u8**)(arg0 + 0x1C0 + i * 4);
-        f32 z = *(f32*)(marker + 0x70);
-        f32 a = lbl_805FCC08 * (lbl_805FCC0C * (ang + lbl_80357858[i]));
-        f32 c = cosf(a);
-        f32 s = sinf(a);
-        marker = *(u8**)(arg0 + 0x1C0 + i * 4);
-        f32 y = radius * c + zero * s;
-        f32 x = zero * c + radius * -s;
-        *(f32*)(marker + 0x68) = lbl_803C4D48[0] + x;
-        *(f32*)(marker + 0x6C) = lbl_803C4D48[1] + y;
-        *(f32*)(marker + 0x70) = lbl_803C4D48[2] + z;
-    }
-}
-
-// 0x8003B2DC
-// Per-frame update of the six pickup/fly-in effect slots. Slot i has an element at +0x244+4i
-// (position at +0x68), an "outgoing" flag byte at +0x29A+i, a timer at +0x2F0+12i (velocity
-// at +0x2E8/+0x2EC), a target time at +0x360+4i and a result index at +0x330+4i. A flagged slot
-// counts down: at zero it retires its result entry (TomatoSlapMob_Reset, sound, counters) and hides.
-// An unflagged slot counts up, moves along its velocity and lerps its scale (+0x380..+0x384);
-// when the timer reaches the target it completes (counter changes, sound, rumble).
-void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt) {
-    f32 zero = lbl_805FCFAC;
-    f32 hidden = lbl_805FCFF4;
-    f32 three = lbl_805FD018;
-    f32 one = lbl_805FCFEC;
-    f32 step = lbl_805FCFE4;
-
-    for (s32 i = 0; i < 6; i++) {
-        u8* slotEl = *(u8**)(arg0 + 0x244 + i * 4);
-        if (!(*(f32*)(slotEl + 0x68) > hidden)) continue;
-
-        u8* fx = arg0 + i * 0xC;
-        f32 t = *(f32*)(fx + 0x2F0);
-        f32 tn;
-        if (*(u8*)(arg0 + 0x29A + i) != 0) {
-            tn = t - dt;
-            if (tn <= zero) {
-                s32 res = *(s32*)(arg0 + 0x330 + i * 4);
-                if (res != -1) {
-                    TomatoSlapMob_Reset(arg0 + res * 0x34 + 0x90);
-                    *(s32*)(arg0 + 0x950) = 2;
-                    f32 py = ((f32*)TomatoSlapMob_GetPosition(arg0 + *(s32*)(arg0 + 0x330 + i * 4) * 0x34 + 0x90))[1];
-                    s32 sel = *(s32*)(arg0 + 0x950);
-                    f32 px = *(f32*)TomatoSlapMob_GetPosition(arg0 + *(s32*)(arg0 + 0x330 + i * 4) * 0x34 + 0x90);
-                    u8* el;
-                    switch (sel) {
-                    case 0:
-                        el = *(u8**)(arg0 + 0x944);
-                        *(f32*)(el + 0x68) = px;
-                        *(f32*)(el + 0x6C) = py;
-                        *(f32*)(el + 0x70) = zero;
-                        el = *(u8**)(arg0 + 0x944);
-                        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x1A);
-                        break;
-                    case 1:
-                        el = *(u8**)(arg0 + 0x948);
-                        *(f32*)(el + 0x68) = px;
-                        *(f32*)(el + 0x6C) = py;
-                        *(f32*)(el + 0x70) = zero;
-                        el = *(u8**)(arg0 + 0x948);
-                        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x1A);
-                        break;
-                    case 2:
-                        el = *(u8**)(arg0 + 0x94C);
-                        *(f32*)(el + 0x68) = px;
-                        *(f32*)(el + 0x6C) = py;
-                        *(f32*)(el + 0x70) = zero;
-                        el = *(u8**)(arg0 + 0x94C);
-                        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x1A);
-                        break;
-                    default:
-                        break;
-                    }
-                    s32 oldCount = *(s32*)(arg0 + 0x3B8);
-                    *(s32*)(arg0 + 0x3B8) = oldCount - 1;
-                    *(s32*)(arg0 + 0x330 + i * 4) = -1;
-                    // virtual slot 0x60 of the object itself; the old count is left in r4 (passed on)
-                    (*(ObjFnI*)(*(u8**)(arg0 + 4) + 0x60))(arg0, oldCount);
-                    EnsureVoiceBank();
-                    PlaySound(0x9825C47Eu, 0, 0, 0, 0, 0);
-                    s32 cnt = *(s32*)(arg0 + 0x3B8);
-                    if (cnt == *(s32*)(arg0 + 0x3BC)) {
-                        fn_8020A398(*(s32*)(arg0 + 0x3C4));
-                        EnsureVoiceBank();
-                        *(s32*)(arg0 + 0x3C4) = PlaySound(0x9A5F41CEu, 0, 0, 0, 1, 0);
-                    } else if (cnt == *(s32*)(arg0 + 0x3C0)) {
-                        fn_8020A398(*(s32*)(arg0 + 0x3C4));
-                        EnsureVoiceBank();
-                        *(s32*)(arg0 + 0x3C4) = PlaySound(0xEA2B9788u, 0, 0, 0, 1, 0);
-                    }
-                }
-                *(f32*)(*(u8**)(arg0 + 0x244 + i * 4) + 0x68) = hidden;
-                *(u8*)(arg0 + 0x29A + i) = 0;
-                *(f32*)(fx + 0x2F0) = zero;
-                u8* el = *(u8**)(arg0 + 0x244 + i * 4);
-                (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 8);
-                *(s32*)(arg0 + 0x3A4) = *(s32*)(arg0 + 0x3A4) - 1;
-                continue;
-            }
-        } else {
-            tn = t + dt;
-        }
-
-        *(f32*)(fx + 0x2F0) = tn;
-        if (tn >= *(f32*)(arg0 + 0x360 + i * 4)) {
-            (*(ObjGetFn*)(*(u8**)(arg0 + 4) + 0x68))(arg0);
-            *(s32*)(arg0 + 0x998) = 1;
-            *(f32*)(arg0 + 0x99C) = three;
-            UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x930), *(u8**)(arg0 + 0x92C), 0xA);
-            *(f32*)(*(u8**)(arg0 + 0x244 + i * 4) + 0x68) = hidden;
-            *(f32*)(fx + 0x2E8) = zero;
-            *(f32*)(fx + 0x2EC) = zero;
-            *(f32*)(fx + 0x2F0) = zero;
-            u8* el = *(u8**)(arg0 + 0x244 + i * 4);
-            (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 8);
-            s32 n = *(s32*)(arg0 + 0x3B4);
-            if (n < 8) {
-                el = *(u8**)(arg0 + 0x25C + n * 4);
-                (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-                *(s32*)(arg0 + 0x3B4) = *(s32*)(arg0 + 0x3B4) + 1;
-            }
-            *(s32*)(arg0 + 0x3A4) = *(s32*)(arg0 + 0x3A4) - 1;
-            EnsureVoiceBank();
-            PlaySound(0xBE4A33CCu, 0, 0, 0, 0, 0);
-            TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FCFD0, 4);
-        } else {
-            u8* el = *(u8**)(arg0 + 0x244 + i * 4);
-            f32 px = *(f32*)(el + 0x68) + dt * *(f32*)(fx + 0x2E8);
-            f32 py = *(f32*)(el + 0x6C) + dt * *(f32*)(fx + 0x2EC);
-            f32 pz = *(f32*)(el + 0x70);
-            *(f32*)(el + 0x68) = px;
-            *(f32*)(el + 0x6C) = py;
-            *(f32*)(el + 0x70) = pz;
-            f32 frac = tn / *(f32*)(arg0 + 0x360 + i * 4);
-            f32 s0 = *(f32*)(arg0 + 0x380);
-            f32 sc = s0 + (*(f32*)(arg0 + 0x384) - s0) * frac;
-            el = *(u8**)(arg0 + 0x244 + i * 4);
-            *(f32*)(el + 0x74) = sc;
-            *(f32*)(el + 0x78) = sc;
-            *(f32*)(el + 0x7C) = one;
-            el = *(u8**)(arg0 + 0x244 + i * 4);
-            *(f32*)(el + 0x98) = *(f32*)(el + 0x98) + step;
-            el = *(u8**)(arg0 + 0x244 + i * 4);
-            (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 8);
-        }
-    }
-}
 
 // 0x8003E560
 // Debug camera/angle tweaking for fighter slot `idx` (pad buttons 0x1086/0x1087/0x1088 cycle and

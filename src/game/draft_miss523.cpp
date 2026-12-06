@@ -10,11 +10,10 @@ extern "C++" u8* fn_800C5EE4(u8* p, s32 del);  // 0x800C5EE4
 
 extern "C" {
 extern u32 lbl_805FDDC8[];  // 0x805FDDC8, prop state table indexed by state id
-extern f32 lbl_805FCBE4;    // 0x805FCBE4, float threshold factor
+
 extern f32 lbl_805FE540;    // 0x805FE540, float reset value
 
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
-void Challenge_PlayChatter2(void);
 
 u8* fn_8006D34C(u8* p, s32 arg1);
 
@@ -52,15 +51,6 @@ u8* fn_8009E888(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x8002DE24
-// Fires Challenge_PlayChatter2 once when the float at +0x6C drops below 0x78 times the threshold.
-void FieldRepair_PlayChatter2(u8* arg0) {
-    if (*(f32*)(arg0 + 0x6C) < *(f32*)(arg0 + 0x78) * lbl_805FCBE4 && *(u8*)(arg0 + 0xF0) == 0) {
-        Challenge_PlayChatter2();
-        *(u8*)(arg0 + 0xF0) = 1;
-    }
 }
 
 // 0x8006F71C

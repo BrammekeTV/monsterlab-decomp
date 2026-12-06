@@ -19,17 +19,7 @@ void fn_801BC350(u8* a, u8* b);         // 0x801BC350
 void fn_801BB478(u8* p, s32 a1);        // 0x801BB478
 
 void fn_8010B200(f32* out, void* a, f32 t);   // 0x8010B200
-void SpiritDrumsMidi_PlayNoteEvents(u8* p);                // 0x800776C8
-void SpiritDrumsMidi_LaunchTokens(u8* p);                // 0x80077820
-void fn_80077948(u8* p);                // 0x80077948
-void fn_800779F4(u8* p);                // 0x800779F4
-s32 fn_8021F6D8(s32 h, s32* v);         // 0x8021F6D8
-s32 fn_80220170(s32 h);                 // 0x80220170
-void fn_802205F0(s32 h, s32 v);         // 0x802205F0
-void fn_80220178(s32 h);                // 0x80220178
-void fn_802200EC(s32 h);                // 0x802200EC
-void fn_8021F35C(u8* p);                // 0x8021F35C
-f64 fn_8033ED6C(f64 x);   // 0x8033ED6C
+
 u32 RandomU32(void);                    // 0x80143460
 void fn_8007C50C(u8* p);                 // 0x8007C50C
 void fn_8007CB68(u8* p, s32 mode);       // 0x8007CB68
@@ -221,47 +211,6 @@ void Token_UpdateMove(u8* arg0, f32 dt) {
         *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
         *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
         *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-    }
-}
-
-// 0x800773CC
-// Per-frame update of the scrolling table (active byte +0x123C): integrates the position
-// (+0x0/+0x8 by velocity +0x4/+0xC times dt, +0x10 decays), then runs the four channel
-// handles (+0x14..) and the follow-up updates.
-void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
-    if (*(u8*)(arg0 + 0x123C) != 0) {
-        f32 dx = dt * *(f32*)(arg0 + 0x4);
-        f32 dz = dt * *(f32*)(arg0 + 0xC);
-        f32 x = *(f32*)(arg0 + 0x0) + dx;
-        f32 z = *(f32*)(arg0 + 0x8) + dz;
-        *(f32*)(arg0 + 0x0) = x;
-        *(f32*)(arg0 + 0x8) = z;
-        *(f32*)(arg0 + 0x10) = *(f32*)(arg0 + 0x10) - dt;
-        s32 n = (s32)(f32)fn_8033ED6C(x);
-        *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) - (f32)(u32)n;
-        for (s32 i = 0; i < 4; i++) {
-            s32 h = *(s32*)(arg0 + 0x14 + i * 4);
-            s32 v = n;
-            s32 r = 0;
-            while (r == 0) {
-                r = fn_8021F6D8(h, &v);
-                if (r == 0) {
-                    u8* slot = arg0 + fn_80220170(h) * 4;
-                    if (*(s32*)(slot + 0x1028) == -1) {
-                        RandomU32();
-                        *(s32*)(slot + 0x1028) = 0;
-                    }
-                    fn_802205F0(h, *(s32*)(slot + 0x1028));
-                    fn_80220178(h);
-                }
-            }
-        }
-        SpiritDrumsMidi_PlayNoteEvents(arg0);
-        SpiritDrumsMidi_LaunchTokens(arg0);
-        fn_80077948(arg0);
-        fn_800779F4(arg0);
-        for (s32 i = 0; i < 4; i++) fn_802200EC(*(s32*)(arg0 + 0x14 + i * 4));
-        fn_8021F35C(arg0 + 0x24);
     }
 }
 

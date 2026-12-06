@@ -8,7 +8,7 @@
 extern u8* lbl_805FB010;
 
 extern u8 lbl_805FB128[];
-extern u8* lbl_805FB134;
+
 extern u8 lbl_805FB140[];
 
 extern s32 lbl_805FB438;
@@ -320,11 +320,6 @@ extern "C" u8* Session_8003E39C(void) {
 // 0x80070448
 extern "C" s32 ExperimentMgr_GetDifficulty(void) {
     return *(s32*)lbl_805FB128;
-}
-
-// 0x80074D48
-extern "C" s32 InstructionsGetCurrent(void) {
-    return *(s32*)&lbl_805FB134;
 }
 
 // 0x80078BB0

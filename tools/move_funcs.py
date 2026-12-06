@@ -1120,8 +1120,11 @@ def main():
         os.remove(p)
     after = count_markers()
     print('markers before', sum(before.values()), 'unique', len(before), '-> after', sum(after.values()), 'unique', len(after))
-    if before != after:
+    collapsed = sorted(k for k in before if after.get(k, 0) != before[k])
+    if set(before) != set(after) or any(after[k] > before[k] for k in after):
         raise SystemExit('MARKER COUNT CHANGED')
+    if collapsed:     # a duplicated marker (on a prototype in a grab-bag file) lost a copy; every address keeps one
+        print('duplicate markers collapsed:', ', '.join(str(k) for k in collapsed))
 
 
 if __name__ == '__main__':

@@ -14,7 +14,7 @@ void  UIElement_AttachToParent(void* widget, u8* obj);                          
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0 (4th arg is really the owner slot pointer)
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
-void* fn_80209814(void* v);                                         // 0x80209814
+
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 void  fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3);       // 0x800D8CB0
 void   fn_8007C5B4(u8* a3, u8* a4, u8* a5);                          // 0x8007C5B4 (leaf)
@@ -67,8 +67,7 @@ extern "C++" void* gScreenSets;   // 0x805FB654
 extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
 
 extern u8 lbl_8047C760[];         // 0x8047C760 (effect manager)
-extern void* lbl_805FBBAC;        // 0x805FBBAC (voice SFX handle)
-extern s32 lbl_80347BF8[];        // 0x80347BF8 (+0: keys[10], +0x78: sound B[10], +0xF0: sound A[10])
+
 extern void* lbl_805FAFC0;        // 0x805FAFC0 (bug-catching object)
 extern f32 lbl_805F95A0;          // 0x805F95A0 (time scale)
 
@@ -192,34 +191,6 @@ s32 PuzzlePiecePlaced(void) {
     *(f32*)(obj + 0x78) = f1;
     *(f32*)(obj + 0x7c) = f0;
     return 0;
-}
-
-// 0x800775A4
-// Looks up the key at arg1+1 in the 10-entry table and plays its two sounds, storing the handles.
-void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
-    s32 soundA = 0;
-    s32 soundB = 0;
-    for (s32 i = 0; i < 10; i++) {
-        if ((s32)*(u8*)(arg1 + 1) == lbl_80347BF8[i]) {
-            soundA = lbl_80347BF8[0x3C + i];
-            soundB = lbl_80347BF8[0x1E + i];
-            break;
-        }
-    }
-    if (soundA != 0 && soundB != 0) {
-        if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
-            if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
-        }
-        *(s32*)(arg0 + 0x12e4) = PlaySound((u32)soundA, 0, 0, 4, 0, 0);
-        if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
-            if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
-        }
-        *(s32*)(arg0 + 0x12e8) = PlaySound((u32)soundB, 0, 0, 5, 0, 0);
-    }
 }
 
 // 0x8007AE90

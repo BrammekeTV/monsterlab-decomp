@@ -4,20 +4,17 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" void* gEventMgr;  // 0x805FB6C8
-
 extern "C" {
 
 void CameraSetMatrix(void* camera, const f32 mtx[3][4]);                                      // 0x801D6814
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
 void* PhysicsBodyGet(void* handle);                                                          // 0x801B1840
 u32 RandomU32(void);                                                                         // 0x80143460
 s32 RaySceneTest(void* ray);                                                                 // 0x80070458
-s32 TriggerDoAction(void* action, void* a1, void* a2);                                       // 0x801E0054
-void ZoneEffectsUpdate(void* effects, f32 dt);                                               // 0x801E97FC
+
 BOOL ZoneIsLoaded(void* world, s32 zone);                                                    // 0x8012F408
 void fn_80009840(u8* p);                                                                     // 0x80009840
-void TriggerZone_BuildJitteredBeam(u8* p, u8* out);                                                                     // 0x8006EF78
+
 f32 CameraPointDepthFraction(u8* camera, f32* vec);                                                       // 0x800734B4
 s32 fn_80097064(f32* dir);                                                                   // 0x80097064
 void fn_80097BCC(u8* out, u8* obj);                                                          // 0x80097BCC
@@ -26,7 +23,7 @@ void fn_800980F8(u8* p, s32 b);                                                 
 void fn_8009875C(u8* obj, f32* color);                                                       // 0x8009875C
 u8* fn_801ABF0C(u8* table, u32 hash, u8* key);                                               // 0x801ABF0C
 u8* fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);                                     // 0x801AC024
-void fn_801ACBEC(void* p, f32 dt);                                                           // 0x801ACBEC
+
 f64 floor(f64 x);                                                                      // 0x8033ED6C (floor)
 f64 fn_8033F1F4(f64 x);                                                                      // 0x8033F1F4 (acos)
 
@@ -40,7 +37,7 @@ extern void* lbl_805FB5F8;     // 0x805FB5F8 (current camera)
 extern f32 lbl_805FD300;  // 0.0f
 extern f32 lbl_805FD304;  // 1.0f
 extern f32 lbl_805FD348;  // 0.8f
-extern f32 lbl_805FD598;  // 0.0f
+
 extern f32 lbl_805FD5F0;  // 1.0f
 extern f32 lbl_805FDB28;  // 0.0f
 extern f32 lbl_805FDB2C;  // 2.3283064e-10f (1 / 2^32)
@@ -64,8 +61,7 @@ extern s32 lbl_80347180[];
 
 static const u32 kHashTableA = 0xFC17C3F3u;
 static const u32 kHashTableB = 0x5AE1E03Eu;
-static const u32 kHashExit = 0xA29C69BAu;      // "Exit"
-static const u32 kHashActivate = 0x705598E1u;  // "Activate"
+
 static const u32 kSndLeak1 = 0x10461444u;      // "reactor_leak_level_1_leak_01"
 static const u32 kSndLeak2 = 0x29CB2881u;      // "reactor_leak_level_2_leak_01"
 static const u32 kSndLeak3 = 0x3EB03CC2u;      // "reactor_leak_level_3_leak_01"
@@ -186,108 +182,6 @@ void CharacterUpdateTargetRange(u8* p) {
         }
     }
     *(f32*)(*(u8**)(p + 0xA0) + 0xE8) = scale;
-}
-
-// Fires the "release" actions for one pending contact slot: the contact's action word at +0xA4,
-// this object's own action word at +0x74, then the Exit event.
-static void ReleaseContact(u8* p, u8* target) {
-    u8* contact = *(u8**)(p + 0x9C);
-    if (contact != NULL && ((*(u32*)(contact + 0xA4) >> 27) & 0xF)) {
-        TriggerDoAction(contact + 0xA4, target, p);
-    }
-    if ((*(u32*)(p + 0x74) >> 27) & 0xF) {
-        TriggerDoAction(p + 0x74, target, p);
-    }
-    EventSend(gEventMgr, p, p, kHashExit, 0, 0, 1, 0);
-}
-
-// 0x8006E1A0
-// Per-frame update of a trigger zone: ticks the cooldown timers, expires stale contact slots
-// (5 slots of {object, frame stamp} from +0x1D4), fires release actions and the activation
-// actions, then updates the zone effects.
-void TriggerZone_Update(u8* p, f32 dt) {
-    if (!(*(u32*)(*(u8**)(p + 0x4) + 0x20) & 1)) return;
-
-    *(u32*)(p + 0x20C) += 1;
-    for (s32 i = 0; i < 2; i++) {
-        if (*(s32*)(p + 0x17C + i * 4) != 0) TriggerZone_BuildJitteredBeam(p, *(u8**)(p + 0x17C + i * 4));  // r4 = the slot just tested
-    }
-    if (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x04000000) return;
-
-    f32 t = *(f32*)(p + 0x1B8);
-    if (t > lbl_805FD598) *(f32*)(p + 0x1B8) = t - dt;
-    t = *(f32*)(p + 0x1C0);
-    if (t > lbl_805FD598) {
-        *(f32*)(p + 0x1C0) = t - dt;
-        return;
-    }
-
-    if (*(s32*)(p + 0x208) != 0 && (*(u32*)(p + 0x1B0) & 0x800)) {
-        s32 live = 0;
-        for (s32 i = 0; i < 5; i++) {
-            if (*(u8**)(p + 0x1D4 + i * 8) != NULL) {
-                if ((u32)(*(u32*)(p + 0x20C) - *(u32*)(p + 0x1D8 + i * 8)) > 1u) {
-                    *(u8**)(p + 0x1D4 + i * 8) = NULL;
-                } else {
-                    live++;
-                }
-            }
-        }
-        if (live == 0) {
-            *(u32*)(p + 0x1B0) &= ~0x800u;
-            TriggerDoAction(p + 0x1C8, p, p);
-            return;
-        }
-    } else {
-        for (s32 i = 0; i < 5; i++) {
-            u8* obj = *(u8**)(p + 0x1D4 + i * 8);
-            if (obj != NULL && (u32)(*(u32*)(p + 0x20C) - *(u32*)(p + 0x1D8 + i * 8)) > 1u) {
-                ReleaseContact(p, obj);
-                *(u8**)(p + 0x1D4 + i * 8) = NULL;
-                return;
-            }
-        }
-    }
-
-    u32 flags = *(u32*)(p + 0x1B0);
-    bool ready = false;
-    if (flags & 0x200) {
-        if (*(f32*)(p + 0x1C0) <= lbl_805FD598) ready = true;
-    }
-    if (!ready) {
-        if (flags & 0x400) {
-            void* fx = *(void**)(p + 0xA4);
-            if (fx != NULL) fn_801ACBEC(fx, dt);
-        }
-        return;
-    }
-
-    if (flags & 0x2) {
-        s32* fx = *(s32**)(p + 0xA4);
-        if (fx != NULL && *fx != 0) {
-            EventSend(gEventMgr, p, p, kHashActivate, 0, 0, 1, 0);
-            *(u32*)(p + 0x1B0) &= ~2u;
-        }
-    }
-    if (*(u32*)(p + 0x1B0) & 0x400) {
-        void* fx = *(void**)(p + 0xA4);
-        if (fx != NULL) fn_801ACBEC(fx, dt);
-    }
-    if (TriggerDoAction(p + 0x1CC, p, NULL) != 0) {
-        TriggerDoAction(p + 0x1D0, p, NULL);
-        f32 cooldown = *(f32*)(p + 0x1BC);
-        if (cooldown > lbl_805FD598) {
-            *(f32*)(p + 0x1C0) = cooldown;
-            for (u32 i = 0; i < 5u; i++) {
-                u8* obj = *(u8**)(p + 0x1D4 + i * 8);
-                if (obj != NULL) {
-                    *(u8**)(p + 0x1D4 + i * 8) = NULL;
-                    ReleaseContact(p, obj);
-                }
-            }
-        }
-    }
-    if (*(u16*)(p + 0x100) != 0) ZoneEffectsUpdate(p + 0xFC, dt);
 }
 
 // Makes sure a camera is current: with no camera, pulls the matrix from the level object (virtual

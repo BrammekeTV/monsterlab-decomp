@@ -4,8 +4,6 @@
 // are restored here.
 #include "types.h"
 
-extern "C" void Challenge_PlayChatter3(void);                    // 0x80023044
-
 extern "C" void AimMinigame_Update(u8*);                         // 0x8007FE30
 extern "C" void AudioSetPaused(void*, int);                      // 0x801FF708
 extern "C" s32  UIScreen_FixupNode(s32, u8*);                    // 0x8019914C
@@ -39,12 +37,6 @@ extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4);
 
 // 0x8004E58C
 extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
-
-// 0x8003C7E8
-extern "C" void TomatoSlap_PlayChatter3(u8* a3) {  // lint:ok Challenge_PlayChatter3 is fn_80023044 in the asm
-    *(s32*)(a3 + 0x98C) = 0;
-    Challenge_PlayChatter3();
-}
 
 // The same code at two addresses: scale the aim value at +0xA8, then update the aim minigame.
 // 0x8007E92C

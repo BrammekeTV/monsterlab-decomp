@@ -6,10 +6,6 @@
 extern u8 gWorldState[];             // 0x803E6D00
 
 extern "C" {
-// Callees
-void    BugCatchTarget_Init(u8* p);                                  // 0x800293C8
-u8*     BugCatchTarget_Delete(u8* p, s32 flags);                       // 0x80029660
-void    operator_delete(void* p);                            // 0x801D426C
 
 void    fn_801F8238(u8* p, s32 a4);                          // 0x801F8238
 void    fn_801F8F34(u8* p, f32 v);                           // 0x801F8F34
@@ -34,13 +30,8 @@ void    BufferFree(void* p);
 // Globals
 extern u8   lbl_80386288[];     // 0x80386288 (vtable)
 extern s32  lbl_80349000[];     // 0x80349000 (4-word block)
-extern u8   lbl_80357680[];     // 0x80357680 (vtable)
-extern u8   lbl_803576D0[];     // 0x803576D0 (vtable)
+
 extern f32  lbl_806001C8;       // 0x806001C8 (float constant)
-extern f32  lbl_805FCB00;       // 0x805FCB00 (float constant)
-extern f32  lbl_805FCB30;       // 0x805FCB30 (float constant)
-extern f32  lbl_805FCD88;       // 0x805FCD88 (float constant)
-extern f32  lbl_805FCD8C;       // 0x805FCD8C (float constant)
 
 extern f32  lbl_805FDD18;       // 0x805FDD18 (float constant)
 extern f32  lbl_805FDD1C;       // 0x805FDD1C (float constant)
@@ -69,75 +60,6 @@ u8* fn_801F8110(u8* p, s32 a4) {
     fn_801F8FA0(p, lbl_806001C8);
     fn_801F8628(p, flags, 4);
     fn_801F900C(p, (const u8*)blk);
-    return p;
-}
-
-// 0x8002AB00
-u8* BugCatchCurvedTarget_Init(u8* p) {
-    BugCatchTarget_Init(p);
-    *(void**)p = lbl_80357680;
-    *(f32*)(p + 0x4) = lbl_805FCB00;
-    *(s32*)(p + 0xB4) = 0;
-    return p;
-}
-
-// 0x8002AB4C
-u8* BugCatchCurvedTarget_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        BugCatchTarget_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x8002B4D0
-u8* BugCatchStraightTarget_Init(u8* p) {
-    BugCatchTarget_Init(p);
-    *(void**)p = lbl_803576D0;
-    *(f32*)(p + 0x4) = lbl_805FCB30;
-    return p;
-}
-
-// 0x8002B514
-u8* BugCatchStraightTarget_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        BugCatchTarget_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x80032EDC
-u8* Gem_Init(u8* p) {
-    *(s32*)(p + 0x0) = 0;
-    *(s32*)(p + 0x4) = 0;
-    *(s32*)(p + 0x8) = 7;
-    *(s32*)(p + 0xC) = 3;
-    *(s32*)(p + 0x10) = 1;
-    *(s32*)(p + 0x14) = 0;
-    *(s32*)(p + 0x18) = 0;
-    *(s32*)(p + 0x1C) = 0;
-    *(s32*)(p + 0x20) = 0;
-    *(f32*)(p + 0x24) = lbl_805FCD88;
-    *(f32*)(p + 0x28) = lbl_805FCD88;
-    *(f32*)(p + 0x30) = lbl_805FCD88;
-    *(f32*)(p + 0x34) = lbl_805FCD88;
-    *(f32*)(p + 0x38) = lbl_805FCD88;
-    *(s32*)(p + 0x54) = 0;
-    *(s32*)(p + 0x58) = 0;
-    *(u8*)(p + 0x5C) = 0;
-    *(u8*)(p + 0x5D) = 0;
-    *(f32*)(p + 0x3C) = lbl_805FCD88;
-    *(f32*)(p + 0x40) = lbl_805FCD88;
-    *(f32*)(p + 0x44) = lbl_805FCD88;
-    *(f32*)(p + 0x48) = lbl_805FCD88;
-    *(f32*)(p + 0x4C) = lbl_805FCD88;
-    *(f32*)(p + 0x50) = lbl_805FCD88;
-    *(f32*)(p + 0x2C) = lbl_805FCD8C;
     return p;
 }
 

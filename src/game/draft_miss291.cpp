@@ -318,14 +318,6 @@ void fn_8000D3AC(void) {
 
 // ---------------------------------------------------------------- 0x8002A158 / 0x8002A31C
 
-// 0x8002A158
-// Stores v at +0x70 of the child element (+0x114) and sends it message 0x18.
-void BugCatchTarget_SetShadowZ(u8* self, f32 v) {
-    *(f32*)(*(u8**)(self + 0x114) + 0x70) = v;
-    u8* el = *(u8**)(self + 0x114);
-    ELEM_CALL2C(el, 0x18);
-}
-
 // True when the circle at (+0x2c, +0x30) with radius +0x34 overlaps the rectangle [c, d].
 static inline BOOL CircleInRect(u8* self, f32* c, f32* d) {
     f32 x = *(f32*)(self + 0x2c);

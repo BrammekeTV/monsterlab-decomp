@@ -22,11 +22,7 @@ u32       StringHash(const char* s);
 int       SysSprintf(char* buf, const char* fmt, ...);
 void*     TextureLoadShared(const char* name);
 void      fn_80219004(void* p, s32 v);
-void      fn_8020B024(f32 v);
-void      fn_8020B078(f32 v);
-void      fn_8020B160(f32 v);
-void*     fn_801D40E0(s32 n);
-void*     fn_80209814(void* v);
+
 void*     fn_801E9D18(void* p, u32 hash, s32 size);
 BOOL      fn_801E7460(u8* base, u16* id);
 s32       fn_801E9678(void* list, void* handle);
@@ -60,7 +56,7 @@ extern s32   lbl_805FB028;
 extern u8*   lbl_805FB134;
 extern void* lbl_805FB208[];
 extern u8*   lbl_805FB8D8;
-extern void* lbl_805FBBAC;
+
 extern u8*   lbl_805FBBE0;
 
 static const u32 kHashNormal = 0xD17DAF62u;               // "normal"
@@ -138,69 +134,6 @@ void SetNormalCamera(void) {
     if (WorldGetPhase(gGame + 0xD5F0) == 1 || WorldGetPhase(gGame + 0xD5F0) == 7) {
         fn_8012649C();
     }
-}
-
-// Volume level 0..10 (values >= 10 clamp to 10) as a 0..1 scale.
-static f32 VolumeLevelScale(BOOL level) {
-    s32 v = 10;
-    if ((u32)level < 10u) {
-        v = level;
-    }
-    return (f32)v / 10.0f;   // divisor lbl_805FEB6C, assumed 10.0f
-}
-
-// Creates the voice SFX handle on first use (lbl_805FBBAC).
-static void EnsureVolumeHandle(void) {
-    if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
-        if (h != NULL) {
-            h = fn_80209814(h);
-        }
-        lbl_805FBBAC = h;
-    }
-}
-
-// 0x800FAA9C
-// Sets the music volume from level a0 (0..10) and stores the level in the save block.
-void SetOptionsMusicVolume(BOOL a0) {
-    EnsureVolumeHandle();
-    fn_8020B024(VolumeLevelScale(a0));
-    *(s16*)(lbl_805FBBE0 + 0x916) = (s16)a0;
-}
-
-// 0x800FAA14
-// Sets the music volume from level a0 (0..10) without saving it.
-void SetOptionsMusicVolumeTmp(BOOL a0) {
-    EnsureVolumeHandle();
-    fn_8020B024(VolumeLevelScale(a0));
-}
-
-// 0x800FAC50
-// Sets the sound effects volume from level a0 (0..10) and stores the level in the save block.
-void SetOptionsSfxVolume(BOOL a0) {
-    fn_8020B078(VolumeLevelScale(a0));
-    *(s16*)(lbl_805FBBE0 + 0x914) = (s16)a0;
-}
-
-// 0x800FAC00
-// Sets the sound effects volume from level a0 (0..10) without saving it.
-void SetOptionsSfxVolumeTmp(BOOL a0) {
-    fn_8020B078(VolumeLevelScale(a0));
-}
-
-// 0x800FADCC
-// Sets the voice volume from level a0 (0..10) and stores the level in the save block.
-void SetOptionsVoiceVolume(BOOL a0) {
-    EnsureVolumeHandle();
-    fn_8020B160(VolumeLevelScale(a0));
-    *(s16*)(lbl_805FBBE0 + 0x918) = (s16)a0;
-}
-
-// 0x800FAD44
-// Sets the voice volume from level a0 (0..10) without saving it.
-void SetOptionsVoiceVolumeTmp(BOOL a0) {
-    EnsureVolumeHandle();
-    fn_8020B160(VolumeLevelScale(a0));
 }
 
 // 0x80103920

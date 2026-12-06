@@ -59,8 +59,7 @@ Vec3* PathGetPosition(PathFollower* p);
 s32 fn_800D3C60(void* db, void* path, f32 a, f32 b);  // 0x800D3C60
 void fn_80053550(u8* ent, s32 a);             // 0x80053550
 void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
-u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);      // 0x8015EC9C
-extern u8 lbl_8040D500[];
+
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
 
 BOOL ZoneIsLoaded(void* world, s32 zone);
@@ -478,56 +477,6 @@ void SetEntityVisibility(void* a0, s32 a1) {
             EntitySetShown(e, 0);
         }
     }
-}
-
-// Maps a brightness level (0..10) onto the colour-curve entries at lbl_8040D500: entry +4 gets a
-// gamma in [1.0, 1.4] and entry +8 a bias in [-0.15, 0.15] taken from the world block (+0x1A84/+0x1A88),
-// interpolated around the middle level.
-static void ApplyBrightness(u32 level) {
-    s32 lv = 10;
-    if (level < 10) lv = (s32)level;
-    f32 t = (f32)lv / 10.0f;
-    u8* world = *(u8**)gWorldState;
-    f32 g = *(f32*)(world + 0x1A84);
-    f32 gamma = 1.0f;
-    if (!(g < 1.0f)) {
-        gamma = 1.4f;
-        if (!(g > 1.4f)) gamma = g;
-    }
-    f32 b = *(f32*)(world + 0x1A88);
-    f32 bias = -0.15f;
-    if (!(b < -0.15f)) {
-        bias = 0.15f;
-        if (!(b > 0.15f)) bias = b;
-    }
-    if (t < 0.5f) {
-        f32 u = t / 0.5f;
-        f32 v = 1.4f + u * (gamma - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, u) + 4) = v;
-        u = t / 0.5f;
-        v = -0.15f + u * (bias - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, u) + 8) = v;
-    } else {
-        f32 u = (t - 0.5f) / 0.5f;
-        f32 v = gamma + u * (1.0f - gamma);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 4) = v;
-        u = (t - 0.5f) / 0.5f;
-        v = bias + u * (0.15f - bias);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 8) = v;
-    }
-}
-
-// 0x800FB0B4
-// Applies the brightness option level and stores it (u16) in the save block at +0x91A.
-void SetOptionsBrightness(BOOL a0) {
-    ApplyBrightness((u32)a0);
-    *(u16*)(lbl_805FBBE0 + 0x91A) = (u16)a0;
-}
-
-// 0x800FAF30
-// Applies the brightness level without saving it.
-void SetOptionsBrightnessTmp(BOOL a0) {
-    ApplyBrightness((u32)a0);
 }
 
 // 0x800F76DC

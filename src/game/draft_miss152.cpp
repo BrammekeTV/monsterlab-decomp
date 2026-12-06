@@ -10,7 +10,7 @@ typedef void (*VCallFn)(void* obj, s32 arg);  // vtable +0x18: per-object init c
 typedef s32 (*VQueryFn)(void* obj);           // vtable +0xBC
 
 extern "C" {
-void* MemAllocSmall(u32 size);                                          // 0x801D41CC
+
 void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);         // 0x80145EE8
 u32 RandomU32(void);
 void ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
@@ -29,10 +29,7 @@ void fn_800980C8(u8* obj, s32 mode);                                    // 0x800
 void fn_800980F8(u8* p, s32 b);                                         // 0x800980F8
 f32 fn_80098700(u8* p);                                                 // 0x80098700
 void fn_80098E74(u8* p);                                                // 0x80098E74
-s32  fn_80146808(u8* file, const char* name, const char* mode);         // 0x80146808
-s32 fn_80146930(u8* file, void* buf, s32 size);                         // 0x80146930
-void fn_801469FC(u8* file);                                             // 0x801469FC
-s32 fn_80146A58(u8* file);                                              // 0x80146A58
+
 void fn_8014950C(s32 a, s32 b);                                         // 0x8014950C
 void fn_80149594(void);                                                 // 0x80149594
 void fn_8015846C(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
@@ -62,15 +59,9 @@ void fn_80159258(void);                                                 // 0x801
 void fn_801578D8(u8* p, u32 a, s32 mode);                               // 0x801578D8
 void fn_80157B28(u8* p, u32 a, s32 mode);                               // 0x80157B28
 void fn_8015EB3C(u8* p);                                                // 0x8015EB3C
-void* memset(void* p, int c, unsigned long n);
-char* strcat(char* dst, const char* src);
-char* strcpy(char* d, const char* s);
 
 extern u8 gWorldState[];                // 0x803E6D00
-extern const char lbl_805F88F0[];       // ".mid"
-extern const char lbl_805F88F8[];       // "rb"
-extern const char lbl_805F88FC[];       // ".wt"
-extern const char lbl_805F8900[];       // ".pcm"
+
 extern s32 lbl_80348938[6];             // 0x80348938
 extern u8 lbl_80348950[];               // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8 lbl_80348A10[];               // 0x80348A10 (0x20-byte records, s32 at +0)
@@ -98,29 +89,6 @@ extern f32 lbl_805FF5E8;                // 0x805FF5E8 (0.0f)
 extern f32 lbl_805FF604;                // 0x805FF604 (rotation angle)
 }
 extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
-
-static const u32 kHashSpiritNote   = 0xA9C19A04u;  // "spirit_noteA"
-static const u32 kHashSpiritNote2  = 0xD00FB13Du;  // "spirit_note2A"
-static const u32 kHashSpiritNote3  = 0xC914807Cu;  // "spirit_note3A"
-static const u32 kHashSpiritNote4  = 0x865516BBu;  // "spirit_note4A"
-static const u32 kHashSpiritNote5  = 0x9F4E27FAu;  // "spirit_note5A"
-static const u32 kHashKeysRow1     = 0xAF178E4Bu;  // "keys_row_01A"
-static const u32 kHashKeysRow2     = 0x843ADD88u;  // "keys_row_02A"
-static const u32 kHashKeysRow3     = 0x9D21ECC9u;  // "keys_row_03A"
-static const u32 kHashKeysRow4     = 0xD2607A0Eu;  // "keys_row_04A"
-static const u32 kHashScoring      = 0x554E7F03u;  // "scoringA"
-static const u32 kHashScoring2     = 0xBCC28EFBu;  // "scoring_02A"
-static const u32 kHashScoring3     = 0xA5D9BFBAu;  // "scoring_03A"
-static const u32 kHashScoring4     = 0xEA98297Du;  // "scoring_04A"
-static const u32 kHashOrganPipe    = 0x1B982E81u;  // "organ_pipeA"
-static const u32 kHashOrganPipe2   = 0x92635AAFu;  // "organ_pipe_02A"
-static const u32 kHashOrganPipe3   = 0x8B786BEEu;  // "organ_pipe_03A"
-static const u32 kHashOrganPipe4   = 0xC439FD29u;  // "organ_pipe_04A"
-static const u32 kHashSpiritGhost  = 0xE934FF98u;  // "spirit_ghostA"
-static const u32 kHashSkullblast1  = 0xF8A1591Bu;  // "skullblast_1A"
-static const u32 kHashSkullblast2  = 0xD38C0AD8u;  // "skullblast_2A"
-static const u32 kHashSkullblast3  = 0xCA973B99u;  // "skullblast_3A"
-static const u32 kHashSkullblast4  = 0x85D6AD5Eu;  // "skullblast_4A"
 
 static const u32 kHashCastleBowl   = 0x7279AE1Eu;  // "castle_brazier_bowlA"
 static const u32 kHashCastleWand   = 0xE188D328u;  // "castle_brazier_wandA"
@@ -213,120 +181,6 @@ static void RenderCaptureLayers(void) {
 }
 
 extern "C" {
-
-// 0x80075ACC
-// Scans the zone's object list and files each object into the level object's lookup slots/arrays by its
-// type hash (spirit notes, keys rows, scoring, organ pipes, ghost, skullblast).
-void SpiritDrums_CollectZoneObjects(u8* p) {
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    s32 nPipe1 = 0;  // organ_pipeA
-    s32 nPipe4 = 0;  // organ_pipe_04A
-    s32 nPipe2 = 0;  // organ_pipe_02A
-    s32 nPipe3 = 0;  // organ_pipe_03A
-    for (s32 w = 0; w < *(s32*)(*(u8**)gWorldState + 0x4); w++) {
-        for (s32 i = 0; i < *(s32*)(zone + 0x98); i++) {
-            u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
-            u8* info = *(u8**)(obj + 0x9C);
-            u32 hash = info ? *(u32*)(info + 0x8) : 0;
-            s32 n;
-            if (hash == kHashSpiritNote2) {
-                n = *(s32*)(p + 0x574);
-                *(u8**)(p + 0x430 + n * 4) = obj;
-                *(s32*)(p + 0x574) = n + 1;
-            } else if (hash == kHashSpiritNote) {
-                n = *(s32*)(p + 0x570);
-                *(u8**)(p + 0x3E0 + n * 4) = obj;
-                *(s32*)(p + 0x570) = n + 1;
-            } else if (hash == kHashSpiritNote3) {
-                n = *(s32*)(p + 0x578);
-                *(u8**)(p + 0x480 + n * 4) = obj;
-                *(s32*)(p + 0x578) = n + 1;
-            } else if (hash == kHashSpiritNote4) {
-                n = *(s32*)(p + 0x57C);
-                *(u8**)(p + 0x4D0 + n * 4) = obj;
-                *(s32*)(p + 0x57C) = n + 1;
-            } else if (hash == kHashSpiritNote5) {
-                n = *(s32*)(p + 0x580);
-                *(u8**)(p + 0x520 + n * 4) = obj;
-                *(s32*)(p + 0x580) = n + 1;
-            } else if (hash == kHashKeysRow1) {
-                *(u8**)(p + 0x5A4) = obj;
-            } else if (hash == kHashKeysRow2) {
-                *(u8**)(p + 0x5AC) = obj;
-            } else if (hash == kHashKeysRow3) {
-                *(u8**)(p + 0x5B0) = obj;
-            } else if (hash == kHashKeysRow4) {
-                *(u8**)(p + 0x5A8) = obj;
-            } else if (hash == kHashScoring) {
-                *(u8**)(p + 0x584) = obj;
-            } else if (hash == kHashScoring2) {
-                *(u8**)(p + 0x58C) = obj;
-            } else if (hash == kHashScoring3) {
-                *(u8**)(p + 0x590) = obj;
-            } else if (hash == kHashScoring4) {
-                *(u8**)(p + 0x588) = obj;
-            } else if (hash == kHashOrganPipe) {
-                *(u8**)(p + 0x5B4 + nPipe1 * 0x10) = obj;
-                nPipe1++;
-            } else if (hash == kHashOrganPipe2) {
-                *(u8**)(p + 0x5BC + nPipe2 * 0x10) = obj;
-                nPipe2++;
-            } else if (hash == kHashOrganPipe3) {
-                *(u8**)(p + 0x5C0 + nPipe3 * 0x10) = obj;
-                nPipe3++;
-            } else if (hash == kHashOrganPipe4) {
-                *(u8**)(p + 0x5B8 + nPipe4 * 0x10) = obj;
-                nPipe4++;
-            } else if (hash == kHashSpiritGhost) {
-                *(u8**)(p + 0x5D4) = obj;
-            } else if (hash == kHashSkullblast1) {
-                *(u8**)(p + 0x594) = obj;
-            } else if (hash == kHashSkullblast2) {
-                *(u8**)(p + 0x59C) = obj;
-            } else if (hash == kHashSkullblast3) {
-                *(u8**)(p + 0x5A0) = obj;
-            } else if (hash == kHashSkullblast4) {
-                *(u8**)(p + 0x598) = obj;
-            }
-        }
-    }
-}
-
-// 0x80077090
-// Loads <name>.mid, <name>.wt and <name>.pcm into freshly allocated buffers (stored at +0x1234,
-// +0x122C, +0x1230) and allocates a zeroed 0x100-byte work buffer at +0x1228.
-void SpiritDrumsMidi_LoadFiles(u8* p, char* name) {
-    char path[0x80];
-    u8 file[0x60];
-
-    strcpy(path, name);
-    strcat(path, lbl_805F88F0);
-    fn_80146808(file, path, lbl_805F88F8);
-    s32 sz = fn_80146A58(file);
-    *(void**)(p + 0x1234) = MemAllocSmall((u32)(sz * 2 - sz));
-    fn_80146930(file, *(void**)(p + 0x1234), fn_80146A58(file));
-    fn_801469FC(file);
-
-    strcpy(path, name);
-    strcat(path, lbl_805F88FC);
-    fn_80146808(file, path, lbl_805F88F8);
-    sz = fn_80146A58(file);
-    *(void**)(p + 0x122C) = MemAllocSmall((u32)(sz * 2 - sz));
-    fn_80146930(file, *(void**)(p + 0x122C), fn_80146A58(file));
-    fn_801469FC(file);
-
-    strcpy(path, name);
-    strcat(path, lbl_805F8900);
-    fn_80146808(file, path, lbl_805F88F8);
-    sz = fn_80146A58(file);
-    *(void**)(p + 0x1230) = MemAllocSmall((u32)(sz * 2 - sz));
-    fn_80146930(file, *(void**)(p + 0x1230), fn_80146A58(file));
-    fn_801469FC(file);
-
-    u8* work = (u8*)MemAllocSmall(0x100);
-    *(u8**)(p + 0x1228) = work;
-    memset(work, 0, 0x100);
-}
 
 // 0x80087144
 // Scans the zone's flagged objects (flag 0x40 in the record): picks out the castle brazier bowl/wand and the

@@ -10,15 +10,13 @@ extern "C" {
 
 struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 
-typedef u8* (*GetFn)(void*);                       // object vtable +0xC / +0xCC: returns a sub-object
 typedef void (*VisFn)(void*, s32);                 // object vtable slot (self, arg)
 typedef void (*UIAngleFn)(void*, s32, f32, f32);   // UI element (+0x138) vtable +0x2C
-typedef void (*OverlayFn)(void*, s32, u32);        // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
 
 extern "C" {
 void   BufferFree(void* p);                                               // 0x801D4980
 void*  EventPost(s32 id, void* sender);                                   // 0x801F3918
-void   EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
+
 void   HudShowConversation(void* hud, s32 conversation);                  // 0x8001B0B8
 void   HudUpdateScreens(void* screens, f32 dt);                           // 0x801BB5BC
 void*  MemAllocSmall(u32 size);                                           // 0x801D41CC
@@ -48,20 +46,18 @@ void   fn_800C148C(u8* p);                                                // 0x8
 void   fn_800DE5B4(u8* p);                                                // 0x800DE5B4
 
 void*  fn_801D40E0(s32 n);                                                // 0x801D40E0
-s32    fn_801DA780(u8* a3);                                               // 0x801DA780
-u8*    fn_801DA788(u8* a3, s32 i);                                        // 0x801DA788
+
 u32    fn_801F38F8(u8* a3);                                               // 0x801F38F8
 void*  fn_80209814(void* v);                                              // 0x80209814
 void   operator_delete(void* p);                                          // 0x801D426C
 
-extern "C++" void* gEventMgr;                // 0x805FB6C8
 extern "C++" s32   gZoneResourceSize;        // 0x805FB94C
 extern void* gLab;                           // 0x805FBBC8
 
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: pointer to the world block)
 extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
-extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
+
 extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
 extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
 extern u8 lbl_803C4298[];                    // 0x803C4298
@@ -69,7 +65,7 @@ extern void* lbl_803F2830[];                 // 0x803F2830 (callback table)
 
 extern void* lbl_805FB1C8;                   // 0x805FB1C8 (state record pointer)
 extern s32 lbl_805FB458;                     // 0x805FB458 (callback table count)
-extern u32 lbl_805FB9A4;                     // 0x805FB9A4 (lock flag)
+
 extern void* lbl_805FBBAC;                   // 0x805FBBAC (voice SFX handle)
 extern f32 lbl_805FE8B0;                     // 0x805FE8B0
 extern f32 lbl_805FEAF8;                     // 0x805FEAF8
@@ -141,71 +137,6 @@ s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s3
         }
     }
     return 1;
-}
-
-// 0x80069EEC
-// Prop kill step: if the prop's flags (bits 0..1) are set, invalidates its timer, sends the death
-// event once, then calls vtable +0x18 (state 2), under the lock when it is not already held.
-void Prop_Kill(u8* arg0) {
-    ScopedLock lock;
-
-    u8* rec = *(u8**)(arg0 + 0x4);
-    if (*(u32*)(rec + 0x20) & 3) {
-        *(f32*)(rec + 0x24) = -1.0f;
-        if (!(*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x40000)) {
-            s32 target = *(s32*)(arg0 + 0xF8);
-            if (target != 0) {
-                EventSendTo(gEventMgr, (u32)target, arg0, 0xEDA76DD2u, 0, 0);
-            }
-            u8* r2 = *(u8**)(arg0 + 0x4);
-            *(u32*)(r2 + 0x20) = *(u32*)(r2 + 0x20) | 0x40000;
-        }
-        if (lbl_805FB9A4 != 0) {
-            (*(VisFn*)(*(u8**)arg0 + 0x18))(arg0, 2);
-            return;
-        }
-        if (!(*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-            lbl_805FB9A4 = 0;
-        }
-        ScopedLockCtor(&lock);
-        (*(VisFn*)(*(u8**)arg0 + 0x18))(arg0, 2);
-        ScopedLockDtor(&lock, -1);
-    }
-}
-
-// 0x8006C3FC
-// Sets the object's white tint (0x210..0x21C) and unit scale (0x228..0x230), then pushes the world
-// vector at world+0x1F8 into every overlay entry of every group (overlay ids 0x135..0x137).
-void Prop_ApplyHighlight(u8* arg0) {
-    f32 c = 0.003921569f * (f32)255;
-
-    *(f32*)(arg0 + 0x210) = c;
-    *(f32*)(arg0 + 0x228) = 1.0f;
-    *(f32*)(arg0 + 0x214) = c;
-    *(f32*)(arg0 + 0x22C) = 1.0f;
-    *(f32*)(arg0 + 0x218) = c;
-    *(f32*)(arg0 + 0x21C) = c;
-    *(f32*)(arg0 + 0x230) = 1.0f;
-    u8* world = *(u8**)gWorldState;
-    f32 vx = *(f32*)(world + 0x1F8);
-    f32 vy = *(f32*)(world + 0x1FC);
-    f32 vz = *(f32*)(world + 0x200);
-
-    for (s32 i = 0; i < fn_801DA780((*(GetFn*)(*(u8**)arg0 + 0xC))(arg0)); i++) {
-        s32 off = 0;
-        for (s32 j = 0; j < *(s32*)(*(u8**)(fn_801DA788((*(GetFn*)(*(u8**)arg0 + 0xC))(arg0), i) + 0x10) + 0x6C); j++) {
-            u8* e = *(u8**)(*(u8**)(fn_801DA788((*(GetFn*)(*(u8**)arg0 + 0xC))(arg0), i) + 0x10) + off + 0x70);
-            if (e != NULL) {
-                f32 t = vx;
-                (*(OverlayFn*)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x135, *(u32*)&t);
-                t = vy;
-                (*(OverlayFn*)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x136, *(u32*)&t);
-                t = vz;
-                (*(OverlayFn*)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x137, *(u32*)&t);
-            }
-            off += 8;
-        }
-    }
 }
 
 // 0x8006F61C

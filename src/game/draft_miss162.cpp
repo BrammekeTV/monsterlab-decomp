@@ -47,21 +47,7 @@ extern u32 lbl_805FB854;            // 0x805FB854 (32-bit frame counter)
 void  fn_80142ED0(u8* base, s32 size);                            // 0x80142ED0
 void fn_8015E6D0(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E6D0
 void fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E74C
-void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
-void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
-void  FriendListHideFloaty(s32 a);
-void  fn_8013AFF0(void);                                          // 0x8013AFF0
-s32   fn_802E64A0(u8* p, s32 n);                                  // 0x802E64A0
-void  OSLockMutex(u8* p);                                         // 0x8023A5B0
-void  OSUnlockMutex(u8* p);                                         // 0x8023A68C
-int   strcmp(const char* a, const char* b);
-extern s32  lbl_803F0E30[];         // 0x803F0E30 (friend display order, 64 entries)
-extern u32  lbl_803F0F30[];         // 0x803F0F30 (per-friend flags/sort keys)
-extern u8   lbl_80556AB0[];         // 0x80556AB0 (lock)
-extern u8   lbl_80556E80[];         // 0x80556E80 (friend records, 0x20 bytes each from +0x340)
-extern s32  lbl_805F9028;           // 0x805F9028 (friend list sort mode)
-extern s32  lbl_805FB35C;           // 0x805FB35C
-extern s32  lbl_805FBB48;           // 0x805FBB48 (lock depth)
+
 void* EventPost(s32 id, void* sender);                            // 0x801F3918
 void  BufferFree(void* p);                                        // 0x801D4980
 u32   fn_80143974(s32 seed, void* data, u32 len);                 // 0x80143974
@@ -735,92 +721,6 @@ void RendEndFrame(void) {
     fn_8015E74C(NULL, lbl_805FB518, 0, 0, 0);  // asm value arg is stale r7
     lbl_805FB51C = 0;
     lbl_805FB518 += 1;
-}
-
-// Number of valid friend records (counted under the friend-list lock).
-static s32 FriendListCount(void) {
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 += 1;
-    s32 n = fn_802E64A0(lbl_80556E80 + 0x40, 0x40);
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
-    return n;
-}
-
-// 0x8013B53C
-// Rebuilds the friend display order (all used records), sorts it by name (mode 0) or by key
-// (mode 1) with a shrinking-gap bubble sort, then updates the sort toggle buttons and marks the
-// four visible entries.
-void FriendListSort(BOOL a0) {
-    s32 i;
-    s32 n = 0;
-    s32 count;
-    s32 gap;
-    s32 swapped;
-    lbl_805F9028 = a0;
-    for (i = 0; i < 0x40; i++) {
-        lbl_803F0E30[i] = -1;
-        if ((s8)lbl_80556E80[i * 0x20 + 0x340] != 0) lbl_803F0E30[n++] = i;
-    }
-    swapped = 1;
-    gap = FriendListCount();
-    if (a0 == 0) {
-        while (swapped != 0 || gap > 1) {
-            s32* lo = lbl_803F0E30;
-            gap = (gap + 1) / 2;
-            s32* hi = lbl_803F0E30 + gap;
-            swapped = 0;
-            for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
-                s32 x = *lo;
-                s32 y = *hi;
-                if (strcmp((const char*)(lbl_80556E80 + y * 0x20 + 0x340),
-                           (const char*)(lbl_80556E80 + x * 0x20 + 0x340)) < 0) {
-                    *hi = x;
-                    swapped = 1;
-                    *lo = y;
-                }
-            }
-        }
-    } else if (a0 == 1) {
-        while (swapped != 0 || gap > 1) {
-            s32* lo = lbl_803F0E30;
-            gap = (gap + 1) / 2;
-            s32* hi = lbl_803F0E30 + gap;
-            swapped = 0;
-            for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
-                s32 y = *hi;
-                s32 x = *lo;
-                if (lbl_803F0F30[y] < lbl_803F0F30[x]) {
-                    *hi = x;
-                    swapped = 1;
-                    *lo = y;
-                }
-            }
-        }
-    }
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        u8* w = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
-        if (w != NULL && UIWidgetFindChild(w, 0xAF03B431u) != NULL) {
-            u8* byName = (u8*)UIWidgetFindChild(w, 0x365A0BEFu);
-            u8* byKey = (u8*)UIWidgetFindChild(w, 0xC2F01FBFu);
-            if (byName != NULL && byKey != NULL) {
-                if (a0 == 0) {
-                    (*(WidgetVFn*)(*(u8**)(byName + 0x138) + 0x2c))(byName, 2);
-                    (*(WidgetVFn*)(*(u8**)(byKey + 0x138) + 0x30))(byKey, 2);
-                } else {
-                    (*(WidgetVFn*)(*(u8**)(byName + 0x138) + 0x30))(byName, 2);
-                    (*(WidgetVFn*)(*(u8**)(byKey + 0x138) + 0x2c))(byKey, 2);
-                }
-            }
-        }
-    }
-    FriendListHideFloaty(1);
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C]] |= 1;
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 1]] |= 1;
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 2]] |= 1;
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 3]] |= 1;
-    fn_8013AFF0();
 }
 
 typedef s32 (*LinkQueryFn)(void* obj);

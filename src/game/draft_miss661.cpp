@@ -6,11 +6,7 @@ typedef void (*ElemFn)(void*, s32);
 typedef void (*ObjFn)(void*);
 
 extern "C" {
-// Script callbacks (declared here, not through script_callbacks.h, because Print takes a string
-// pointer; see the note at its use).
-void StopRumble(s32 chan);                                           // 0x801B2B94
-void UIElement_SetVisibleFlag(u32 a0, u32 a1);                       // src/game/draft_miss1.cpp
-void GameFlowSignal(s32 id, s32 arg1, s32 arg2);                     // 0x8000C7F4
+
 void Print(const char* s);                                           // 0x801DB498
 
 void CatchMinigame_UpdateBase(void* g, f32 dt);                      // 0x800224C4
@@ -22,8 +18,6 @@ void* ScreenSetsCurrent(void* sets);                                 // 0x8018D1
 void StickRead(s32 channel, f32* x, f32* y);                         // 0x80147704
 u32  StringHash(const char* s);                                      // 0x801EB704
 int  SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EF8
-
-void* memset(void* p, int c, unsigned long n);
 
 void Challenge_PlayStartVoice(void);                                              // 0x80021ECC
 void Challenge_StartTimer(u8* p, f32 v);                                      // 0x800223F0
@@ -37,32 +31,19 @@ u8*  BugCatchHand_Init(u8* obj, void* el, s32 v, u8* p1, u8* p2, u8* box); // 0x
 void BugCatchHand_Reset(u8* obj);                                           // 0x8002BD60
 void Vec2Array_PushBack(u8* box, f32* pt);                                  // 0x800311E8
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                    // 0x800359F4
-void DropCatch_UpdateLane(u8* c, s32 team, f32 dt);                           // 0x80035164
-s32 DropCatch_SpawnBonusItem(u8* c, s32 n);                                      // 0x80035A04
-void DropCatch_MoveCatcher(u8* c, f32 dt);                                     // 0x80035DB8
-void DropCatch_UpdateFaceImage(u8* arg0, f32 farg0);                               // 0x80036618
-s32  DropCatch_PickLaneMask(u8* c);                                             // 0x8003639C
-void TomatoSlapMob_FindElements(u8* arg0, s32 arg1, s32 arg2);                      // 0x8003CE20
-void* UIAnim_FindByName(void* set, u32 hash);                              // 0x80198F1C
-ScriptValue fn_801A1208(u8* el);                                        // 0x801A1208 (ScriptValue: image element -> texture)
+
 void UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
-u8*  fn_801B3308(void);                                              // 0x801B3308
-void fn_801B3310(u8* p, u8* q);                                      // 0x801B3310
+
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
 void* fn_80209814(void* v);                                          // 0x80209814
-u32  fn_8020A9A8(s32 handle);                                        // 0x8020A9A8
 
-extern void* gLab;                    // 0x805FBBC8
 extern u8  lbl_803C4298[];            // 0x803C4298
 extern u8  lbl_805FAFC4;              // 0x805FAFC4
-extern f32 lbl_805FAFF8;              // 0x805FAFF8
+
 extern f32 lbl_805FAFFC;              // 0x805FAFFC
 extern s32 lbl_805FB000;              // 0x805FB000 (frame counter)
 extern f32 lbl_805FB004;              // 0x805FB004
 extern void* lbl_805FBBAC;            // 0x805FBBAC (voice SFX handle)
-extern s32 lbl_805F8480;              // 0x805F8480
-extern f32 lbl_805F8484;              // 0x805F8484
-extern s32 lbl_805F8488;              // 0x805F8488
 
 extern f32 lbl_805FCA38;              // 0x805FCA38 (0.0f)
 extern f32 lbl_805FCA44;              // 0x805FCA44 (0.25f)
@@ -72,8 +53,7 @@ extern f32 lbl_805FCDD0;              // 0x805FCDD0 (114.0f)
 extern f32 lbl_805FCDE0;              // 0x805FCDE0 (0.5f)
 extern f32 lbl_805FCE14;              // 0x805FCE14 (1.0f)
 extern f32 lbl_805FCE20;              // 0x805FCE20 (-1.0f)
-extern f32 lbl_805FCE58;              // 0x805FCE58 (0.1f)
-extern f32 lbl_805FCE5C;              // 0x805FCE5C (0.033333335f)
+
 extern f32 lbl_805FCE90;              // 0x805FCE90 (0.25f)
 extern f32 lbl_805FCE9C;              // 0x805FCE9C (0.05f)
 extern f32 lbl_805FCEA0;              // 0x805FCEA0 (-0.05f)
@@ -81,23 +61,13 @@ extern f32 lbl_805FCEA4;              // 0x805FCEA4 (526.0f)
 extern f32 lbl_805FCEA8;              // 0x805FCEA8 (114.5f)
 extern f32 lbl_805FCEAC;              // 0x805FCEAC (525.5f)
 extern f32 lbl_805FCEB0;              // 0x805FCEB0 (0.3f)
-extern f32 lbl_805FCF98;              // 0x805FCF98 (25.0f)
-extern f32 lbl_805FCF9C;              // 0x805FCF9C (300.0f)
-extern f32 lbl_805FCFA0;              // 0x805FCFA0 (35.0f)
-extern f32 lbl_805FCFA4;              // 0x805FCFA4 (330.0f)
-extern f32 lbl_805FCFAC;              // 0x805FCFAC (0.0f)
-extern f32 lbl_805FCFC8;              // 0x805FCFC8 (1.55f)
-extern f32 lbl_805FCFCC;              // 0x805FCFCC (0.6f)
-extern f32 lbl_805FCFD0;              // 0x805FCFD0 (0.4f)
-extern f32 lbl_805FCFD4;              // 0x805FCFD4 (700.0f)
-extern f32 lbl_805FCFB8;              // 0x805FCFB8 (0.5f)
+
 }
 
 extern "C++" void* gEventMgr;         // 0x805FB6C8
 extern "C++" void* gScreenSets;       // 0x805FB654
 
 static const u32 kHashBack = 0x5B5B2C83u;   // "back"
-static const u32 kHashTimer = 0x9D841CAAu;  // "timer"
 
 extern "C" {
 
@@ -210,149 +180,6 @@ void BugCatching_Start(u8* arg0) {
     lbl_805FAFC4 = 0;
     EventSend(gEventMgr, *(void**)(arg0 + 0x90), NULL, 0xF15918A6u, 0, 0, 1, 0);
     *(s32*)(arg0 + 0x11C) = 1;
-}
-
-// 0x80034B98
-// Per-frame update of the tomato-throw minigame: timers, the loop sound, the 5-state sprite
-// selector (+0x17C, ping-pongs 0..4 while active), power meter (+0x16C), the four lanes
-// (DropCatch_UpdateLane with team bits 1/2/4/8), the progress bar (+0x160), the "out of time" sound, and the
-// end-of-game checks that signal GameFlow.
-void DropCatch_Update(u8* arg0, f32 farg0) {
-    DropCatch_UpdateFaceImage(arg0, farg0);
-
-    s32 wrapped = 0;
-    f32 t = *(f32*)(arg0 + 0x180) + farg0;
-    f32 period = *(f32*)(arg0 + 0x184);
-    *(f32*)(arg0 + 0x180) = t;
-    if (t >= period) {
-        wrapped = 1;
-        *(f32*)(arg0 + 0x180) = t - period;
-    }
-    if (*(s32*)(arg0 + 0x630) > -1) {
-        *(f32*)(arg0 + 0x62C) = *(f32*)(arg0 + 0x62C) - farg0;
-    }
-
-    s32 active = (*(s32*)(arg0 + 0x624) == 0);
-    if (active) {
-        if (*(u8*)(arg0 + 0x120) != 0) {
-            f32 v = *(f32*)(arg0 + 0x124);
-            if (v > lbl_805FCDBC) *(f32*)(arg0 + 0x98) = v;
-        }
-        active = *(u8*)(arg0 + 0x120);
-    }
-    if (active != 0) {
-        EnsureVoiceSfx();
-        if (fn_8020A9A8(*(s32*)(arg0 + 0x630)) == 0) {
-            *(f32*)(arg0 + 0x62C) = lbl_805FCDE0;
-            EnsureVoiceSfx();
-            *(s32*)(arg0 + 0x630) = PlaySound(0x4229832Du, 0, 0, 0, 0, 0);
-        }
-    }
-
-    if (*(s32*)(arg0 + 0x17C) == 2) {
-        *(u8*)(arg0 + 0x168) = 0;
-    } else {
-        *(u8*)(arg0 + 0x168) = 1;
-    }
-    if (active != 0 || *(u8*)(arg0 + 0x168) != 0) {
-        if (lbl_805F8484 <= lbl_805FCDBC) {
-            s32 st = *(s32*)(arg0 + 0x17C);
-            lbl_805F8484 = lbl_805FCE58;
-            if (st <= 0) {
-                lbl_805F8480 = 1;
-            } else if (st == 4) {
-                lbl_805F8480 = -1;
-            }
-            *(s32*)(arg0 + 0x17C) = *(s32*)(arg0 + 0x17C) + lbl_805F8480;
-        } else {
-            lbl_805F8484 = lbl_805F8484 - farg0;
-        }
-    } else {
-        *(u8*)(arg0 + 0x168) = 0;
-        if (wrapped == 0) *(s32*)(arg0 + 0x17C) = 2;
-    }
-
-    s32 sel = *(s32*)(arg0 + 0x17C);
-    ScreenSetsCurrent(gScreenSets);
-    for (s32 i = 0; i < 5; i++) {
-        u8* el = *(u8**)(arg0 + 0x14C + i * 4);
-        if (i == sel) {
-            (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-        } else {
-            (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        }
-    }
-    DropCatch_MoveCatcher(arg0, farg0);
-
-    if (*(u8*)(arg0 + 0x168) != 0) {
-        f32 cur = *(f32*)(arg0 + 0x16C);
-        f32 maxv = *(f32*)(arg0 + 0x170);
-        if (cur < maxv) {
-            *(f32*)(arg0 + 0x16C) = cur + *(f32*)(arg0 + 0x174);
-        } else {
-            *(f32*)(arg0 + 0x16C) = maxv;
-        }
-        lbl_805FAFF8 = lbl_805FAFF8 + farg0;
-        while (lbl_805FAFF8 > lbl_805FCDBC) {
-            s32 n = (s32)*(f32*)(arg0 + 0x16C);
-            lbl_805FAFF8 = lbl_805FAFF8 - lbl_805FCE5C;
-            DropCatch_SpawnBonusItem(arg0, n);
-        }
-    } else {
-        f32 cur = *(f32*)(arg0 + 0x16C);
-        if (cur > lbl_805FCDBC) {
-            *(f32*)(arg0 + 0x16C) = cur - *(f32*)(arg0 + 0x174);
-        } else {
-            *(f32*)(arg0 + 0x16C) = lbl_805FCDBC;
-        }
-    }
-
-    DropCatch_UpdateLane(arg0, 1, farg0);
-    DropCatch_UpdateLane(arg0, 2, farg0);
-    DropCatch_UpdateLane(arg0, 4, farg0);
-    DropCatch_UpdateLane(arg0, 8, farg0);
-
-    if (*(s32*)(arg0 + 0x624) == 0) {
-        s32 sum = *(s32*)(arg0 + 0x424) + *(s32*)(arg0 + 0x254) + *(s32*)(arg0 + 0x364);
-        f32 full = *(f32*)(arg0 + 0x164);
-        f32 w = (full * (f32)sum) / (f32)*(s32*)(arg0 + 0x5F4);
-        if (w > full) w = full;
-        f32 px = *(f32*)(arg0 + 0x5F8);
-        f32 py = *(f32*)(arg0 + 0x5FC);
-        f32 pz = *(f32*)(arg0 + 0x600);
-        u8* bar = *(u8**)(arg0 + 0x160);
-        *(f32*)(bar + 0x68) = px;
-        *(f32*)(bar + 0x6C) = py;
-        *(f32*)(bar + 0x70) = pz;
-        *(f32*)(*(u8**)(arg0 + 0x160) + 0x74) = w;
-        bar = *(u8**)(arg0 + 0x160);
-        (*(ElemFn*)(*(u8**)(bar + 0x138) + 0x2C))(bar, 0x1A);
-        CatchMinigame_UpdateBase(arg0, farg0);
-        if (*(f32*)(arg0 + 0x6C) <= (f32)lbl_805F8488) {
-            EnsureVoiceSfx();
-            PlaySound(0xDD51E007u, 0, 0, 0, 0, 0);
-            lbl_805F8488 = lbl_805F8488 - 1;
-            if (lbl_805F8488 < 0) lbl_805F8488 = 4;
-        }
-    }
-
-    s32 result = 0;
-    if (*(s32*)(arg0 + 0x624) == 0 && DropCatch_PickLaneMask(arg0) != 0) result = 1;
-    // The asm has a switch on result (1 -> 2, 2 -> 1, 4 -> 0, otherwise 2), but result is only 0 or 1
-    // here, so only "result != 0 -> 2" is reachable.
-    if (result != 0) {
-        *(s32*)((u8*)gLab + 0x60) = 2;
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
-        UIElement_SetVisibleFlag(kHashTimer, 0);
-        UIElement_SetVisibleFlag(0x0CAF9C6Fu, 0);
-        GameFlowSignal((s32)0xC608C842u, 0, 0);
-    }
-
-    if (*(f32*)(arg0 + 0x6C) <= lbl_805FCDBC) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
-        GameFlowSignal(0x117741C3, 0, 0);
-    }
-    (*(ObjFn*)(*(u8**)(arg0 + 0x4) + 0x6C))(arg0);
 }
 
 // 0x80035DB8
@@ -540,113 +367,6 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
     tm = *(u8**)(arg0 + 0x59C);
     (*(ElemFn*)(*(u8**)(tm + 0x138) + 0x2C))(tm, 0x18);
     lbl_805FAFFC = dirn;
-}
-
-// 0x8003A2B4
-// Setup of the slap minigame screen: tuning constants (+0x378..+0x3C0, +0x954/958), the seven
-// lane records via TomatoSlapMob_FindElements, per-slot flags (+0xBC/+0xBE, lanes 5 and 6 inactive) and their
-// element visibility, the fixed elements (+0x25C..+0x278 by hash, fx_punch/fx_slap/fx_hit), the
-// six Tomato/TomatoSplat/TomatoHighlight/Pipe/Highlight element sets, the Monster* hand elements and
-// textures, the Impact elements, the cleared 6-byte flags and the "ShowMeter" element (+0x9B4), whose
-// original position is saved the first time and which is then moved to x = 700 with width 0.
-void TomatoSlap_SetupScreen(u8* arg0) {
-    char buf[32];
-
-    *(f32*)(arg0 + 0x378) = lbl_805FCF98;
-    *(f32*)(arg0 + 0x37C) = lbl_805FCF9C;
-    *(f32*)(arg0 + 0x380) = lbl_805FCFA0;
-    *(f32*)(arg0 + 0x384) = lbl_805FCFA4;
-    *(f32*)(arg0 + 0x388) = lbl_805FCFC8;
-    *(s32*)(arg0 + 0x3A8) = 6;
-    *(f32*)(arg0 + 0x3AC) = lbl_805FCFCC;
-    *(f32*)(arg0 + 0x394) = lbl_805FCFD0;
-    *(f32*)(arg0 + 0x954) = lbl_805FCFB8;
-    *(s32*)(arg0 + 0x3BC) = 4;
-    *(s32*)(arg0 + 0x3C0) = 2;
-    *(f32*)(arg0 + 0x958) = lbl_805FCFAC;
-
-    void* set = ScreenSetsCurrent(gScreenSets);
-    TomatoSlapMob_FindElements(arg0 + 0x90, 0, 0);
-    TomatoSlapMob_FindElements(arg0 + 0xC4, 0, 1);
-    TomatoSlapMob_FindElements(arg0 + 0xF8, 1, 0);
-    TomatoSlapMob_FindElements(arg0 + 0x12C, 2, 0);
-    TomatoSlapMob_FindElements(arg0 + 0x160, 2, 1);
-    TomatoSlapMob_FindElements(arg0 + 0x194, 3, 0);
-    TomatoSlapMob_FindElements(arg0 + 0x1C8, 3, 1);
-
-    *(s32*)(arg0 + 0x3B8) = 0;
-    for (s32 i = 0; i < 7; i++) {
-        u8* slot = arg0 + i * 0x34;
-        u8 off = (u8)(i >= 5);
-        *(u8*)(slot + 0xBE) = off;
-        *(u8*)(slot + 0xBC) = off;
-        u8* el = *(u8**)(slot + 0x98);
-        if (off == 0) {
-            *(s32*)(arg0 + 0x3B8) = *(s32*)(arg0 + 0x3B8) + 1;
-            (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-        } else {
-            (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        }
-    }
-    *(s32*)(arg0 + 0x984) = *(s32*)(arg0 + 0x3B8);
-
-    *(void**)(arg0 + 0x25C) = ScreenSetFindElement(set, 0x22CE8C5Au);
-    *(void**)(arg0 + 0x260) = ScreenSetFindElement(set, 0x55C9BCCCu);
-    *(void**)(arg0 + 0x264) = ScreenSetFindElement(set, 0xCCC0ED76u);
-    *(void**)(arg0 + 0x268) = ScreenSetFindElement(set, 0xBBC7DDE0u);
-    *(void**)(arg0 + 0x26C) = ScreenSetFindElement(set, 0x25A34843u);
-    *(void**)(arg0 + 0x270) = ScreenSetFindElement(set, 0x52A478D5u);
-    *(void**)(arg0 + 0x274) = ScreenSetFindElement(set, 0xCBAD296Fu);
-    *(void**)(arg0 + 0x278) = ScreenSetFindElement(set, 0xBCAA19F9u);
-    *(void**)(arg0 + 0x944) = ScreenSetFindElement(set, StringHash("fx_punch"));
-    *(void**)(arg0 + 0x948) = ScreenSetFindElement(set, StringHash("fx_slap"));
-    *(void**)(arg0 + 0x94C) = ScreenSetFindElement(set, StringHash("fx_hit"));
-
-    for (s32 i = 0; i < 6; i++) {
-        u8* slot = arg0 + i * 4;
-        SysSprintf(buf, "Tomato_%d", i);
-        *(void**)(slot + 0x1FC) = ScreenSetFindElement(set, StringHash(buf));
-        SysSprintf(buf, "TomatoSplat_%d", i);
-        *(void**)(slot + 0x214) = ScreenSetFindElement(set, StringHash(buf));
-        SysSprintf(buf, "TomatoHighlight_%d", i);
-        *(void**)(slot + 0x22C) = ScreenSetFindElement(set, StringHash(buf));
-        SysSprintf(buf, "Pipe_%d", i);
-        *(void**)(slot + 0x244) = ScreenSetFindElement(set, StringHash(buf));
-        SysSprintf(buf, "Highlight_%d", i);
-        *(void**)(slot + 0x27C) = ScreenSetFindElement(set, StringHash(buf));
-    }
-
-    fn_801B3310(fn_801B3308(), arg0 + 0x3E4);
-    u8* hand = (u8*)ScreenSetFindElement(set, StringHash("MonsterHand"));
-    *(u8**)(arg0 + 0x924) = hand;
-    *(void**)(arg0 + 0x3C8) = (void*)fn_801A1208(hand);
-    *(void**)(arg0 + 0x3CC) = (void*)fn_801A1208((u8*)ScreenSetFindElement(set, StringHash("MonsterPunch")));
-    *(void**)(arg0 + 0x3D0) = (void*)fn_801A1208((u8*)ScreenSetFindElement(set, StringHash("MonsterSlap")));
-    *(void**)(arg0 + 0x3D4) = (void*)fn_801A1208((u8*)ScreenSetFindElement(set, StringHash("MonsterSlapFlip")));
-    *(void**)(arg0 + 0x928) = ScreenSetFindElement(set, StringHash("MonsterHandInvis"));
-    *(void**)(arg0 + 0x92C) = UIAnim_FindByName(set, StringHash("Impact"));
-    *(void**)(arg0 + 0x930) = ScreenSetFindElement(set, StringHash("ImpactScanlines"));
-    *(void**)(arg0 + 0x934) = UIAnim_FindByName(set, StringHash("MonsterHandWaveLeft"));
-    *(void**)(arg0 + 0x938) = UIAnim_FindByName(set, StringHash("MonsterHandWaveRight"));
-    *(void**)(arg0 + 0x93C) = UIAnim_FindByName(set, StringHash("MonsterHandPunch"));
-    *(void**)(arg0 + 0x940) = UIAnim_FindByName(set, StringHash("MonsterHandReset"));
-    memset(arg0 + 0x294, 0, 6);
-    memset(arg0 + 0x29A, 0, 6);
-
-    u8* meter = (u8*)ScreenSetFindElement(set, StringHash("ShowMeter"));
-    *(u8**)(arg0 + 0x9B4) = meter;
-    // Save the meter's original position the first time (while the saved x/y/z are all 0).
-    if (*(f32*)(arg0 + 0x9BC) == lbl_805FCFAC && *(f32*)(arg0 + 0x9C0) == lbl_805FCFAC &&
-        *(f32*)(arg0 + 0x9C4) == lbl_805FCFAC) {
-        *(f32*)(arg0 + 0x9BC) = *(f32*)(meter + 0x68);
-        *(f32*)(arg0 + 0x9C0) = *(f32*)(meter + 0x6C);
-        *(f32*)(arg0 + 0x9C4) = *(f32*)(meter + 0x70);
-        *(f32*)(arg0 + 0x9B8) = *(f32*)(meter + 0x74);
-    }
-    *(f32*)(*(u8**)(arg0 + 0x9B4) + 0x74) = lbl_805FCFAC;
-    *(f32*)(*(u8**)(arg0 + 0x9B4) + 0x68) = lbl_805FCFD4;
-    meter = *(u8**)(arg0 + 0x9B4);
-    (*(ElemFn*)(*(u8**)(meter + 0x138) + 0x2C))(meter, 0x18);
 }
 
 }  // extern "C"

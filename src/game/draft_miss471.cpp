@@ -8,8 +8,7 @@ u32   OSGetBusClock(void);                                                     /
 void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));
 void  fn_801B2E10(u8* alarm, void* context);                                                       // alarm handler (0x801B2E10)
 u64   fn_8032FB38(u32 clk, f32 secs);                                          // 0x8032FB38
-u32   RandomU32(void);
-s32   TriggerDoAction(void* action, void* a1, void* a2);
+
 void  WPADControlMotor(s32 chan, u32 command);                                 // 0x80272E3C
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                                // 0x801D426C
@@ -24,7 +23,6 @@ void  fn_800CCAF4(u8* p, f32 v);
 void  fn_800CD018(u8* p, f32 v);
 void  fn_800CDCC4(u8* p, u8* a, u8* b);
 
-void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);
 void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);
 u8*   fn_801B3308(void);
 void  fn_801B3378(u8* p, u8* key);
@@ -67,55 +65,6 @@ void fn_8002A814(u8* p) {
     *(s32*)(p + 0x110) = idx;
     u8* u = *(u8**)(p + idx * 4 + 0x104);
     (*(void (**)(u8*, s32))(*(u8**)(u + 0x138) + 0x2C))(u, 2);
-}
-
-// 0x8002ABA4
-// Sets the state flag at +0x18, re-rolls the index at +8 with RandomU32, then runs the
-// per-entry virtual at slot 0x2C on each entry of the list at +0x104 (returns 1).
-s32 BugCatchCurvedTarget_Respawn(u8* p) {
-    (*(void (**)(u8*))(*(u8**)p + 0x18))(p);
-    *(s32*)(p + 0x18) = 1;
-
-    u8* o = *(u8**)(p + 0x114);
-    s32 n = (RandomU32() & 3) + *(s32*)(p + 0x8);
-    *(s32*)(p + 0x8) = n - 2;
-    (*(void (**)(u8*, s32))(*(u8**)(o + 0x138) + 0x30))(o, 2);
-
-    s32 i = 0;
-    while (i < (*(s32 (**)(u8*))(*(u8**)p + 0x14))(p)) {
-        u8* e = *(u8**)(p + 0x104 + i * 4);
-        (*(void (**)(u8*, s32))(*(u8**)(e + 0x138) + 0x2C))(e, 0x18);
-        i++;
-    }
-    return 1;
-}
-
-// 0x8006A200
-// Copies the field at +0x60 of arg1's record (at +0x9C) into +0x14C, fires the action at +0x88
-// with a copy of the vector arg2, then triggers the two action slots on arg1 when their bits are set.
-void Prop_OnCollide(u8* p, u8* arg1, u8* arg2) {
-    if (arg1 != NULL) {
-        u8* t = *(u8**)(arg1 + 0x9C);
-        if (t != NULL) {
-            *(s32*)(p + 0x14C) = *(s32*)(t + 0x60);
-        }
-    }
-    if (*(s32*)(p + 0x88) != 0) {
-        f32 pos[3];
-        pos[0] = *(f32*)(arg2 + 0x0);
-        pos[1] = *(f32*)(arg2 + 0x4);
-        pos[2] = *(f32*)(arg2 + 0x8);
-        fn_80121C90(*(s32*)(p + 0x88), p, arg1, pos);
-    }
-    if (arg1 != NULL) {
-        u8* t = *(u8**)(arg1 + 0x9C);
-        if (t != NULL && ((((u32)*(s32*)(t + 0x74)) >> 0x1B) & 0xF)) {
-            TriggerDoAction(t + 0x74, arg1, p);
-        }
-        if ((((u32)*(s32*)(arg1 + 0x44)) >> 0x1B) & 0xF) {
-            TriggerDoAction(arg1 + 0x44, arg1, p);
-        }
-    }
 }
 
 // 0x80075894

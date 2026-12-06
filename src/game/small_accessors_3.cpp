@@ -10,31 +10,6 @@ extern "C" {
 
 extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 
-// 0x800FAB38
-BOOL GetOptionsMusicVolume(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x916);
-}
-
-// 0x800FACB4
-BOOL GetOptionsSfxVolume(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x914);
-}
-
-// 0x800FAE68
-BOOL GetOptionsVoiceVolume(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x918);
-}
-
-// 0x800FB24C
-BOOL GetOptionsBrightness(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x91A);
-}
-
-// 0x800FB42C
-u32 GetOptionsRumble(void) {
-    return (u32)*(u8*)(lbl_805FBBE0 + 0x91C);
-}
-
 // 0x80221E90
 BOOL GetGameProgressMarker(void) {
     return (BOOL)*(s32*)(lbl_805FBBE0 + 0x118);

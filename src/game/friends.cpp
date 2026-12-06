@@ -1,0 +1,432 @@
+#include "types.h"
+#include "game/fp_convert.h"
+#include "engine/rend.h"
+#include <string.h>
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+void* UIWidgetFindChild(void* widget, u32 hash);                  // 0x80199AEC
+
+void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
+
+void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
+
+void  FriendListHideFloaty(s32 a);
+
+void  fn_8013AFF0(void);                                          // 0x8013AFF0
+
+s32   fn_802E64A0(u8* p, s32 n);                                  // 0x802E64A0
+
+void  OSLockMutex(u8* p);                                         // 0x8023A5B0
+
+void  OSUnlockMutex(u8* p);                                         // 0x8023A68C
+
+int   strcmp(const char* a, const char* b);
+
+extern s32  lbl_803F0E30[];         // 0x803F0E30 (friend display order, 64 entries)
+
+extern u32  lbl_803F0F30[];         // 0x803F0F30 (per-friend flags/sort keys)
+
+extern u8   lbl_80556AB0[];         // 0x80556AB0 (lock)
+
+extern u8   lbl_80556E80[];         // 0x80556E80 (friend records, 0x20 bytes each from +0x340)
+
+extern s32  lbl_805F9028;           // 0x805F9028 (friend list sort mode)
+
+extern s32  lbl_805FB35C;           // 0x805FB35C
+
+extern s32  lbl_805FBB48;           // 0x805FBB48 (lock depth)
+}
+
+extern "C++" void* gScreenSets;      // 0x805FB654
+
+typedef s32 (*WidgetVFn)(u8* w, s32 a);
+
+extern "C" {
+u32   AlertGetLastError(void);                                       // 0x80140B58
+
+void  MatchupSetReady(BOOL ready);                                   // 0x8013F2A4
+
+s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
+
+int   SysSprintf(char* buf, const char* fmt, ...);                   // 0x80142EFC
+
+void  UISetText(void* el, const char* text, s32 a);                  // 0x8019EFC8
+
+void  SliderReadTopAndBottom(u8* p, u32 a, u32 b);                              // 0x80116D40
+
+void  fn_80116E54(u8* p, s32 a, s32 b);                              // 0x80116E54 (return value unused here)
+
+void  fn_80116EF0(u8* p, s32 a);                                     // 0x80116EF0
+
+void  fn_8013F394(s32 a);                                            // 0x8013F394
+
+void  fn_80142470(void);                                             // 0x80142470
+
+void* fn_801D40E0(s32 n);                                            // 0x801D40E0
+
+void* fn_80209814(void* v);                                          // 0x80209814
+
+s32   fn_802FA5BC(u8* rec, u64 code);                                // 0x802FA5BC
+
+u64   fn_802FB094(u8* rec);                                          // 0x802FB094 (own friend code)
+
+s32   fn_8033861C(const char* s, const char* fmt, ...);              // 0x8033861C (sscanf)
+
+extern u8   lbl_803F0CE0[];         // 0x803F0CE0 (typed digits, NUL terminated)
+
+extern u8   lbl_803F0CF0[];         // 0x803F0CF0 (typed digits with dashes, NUL terminated)
+
+extern u8   lbl_803F103C[];         // 0x803F103C (global object)
+
+extern u8   lbl_803F2298[];         // 0x803F2298 (own friend code, dashed)
+
+extern s32  lbl_805FAE8C;           // 0x805FAE8C
+
+extern s32  lbl_805FB338;           // 0x805FB338 (typed digit count)
+
+extern s32  lbl_805FB33C;           // 0x805FB33C (typed text length incl. dashes)
+
+extern u8   lbl_805FB340;           // 0x805FB340 (friend code verified)
+
+extern s32  lbl_805FB348;           // 0x805FB348 (verified code, high word)
+
+extern s32  lbl_805FB34C;           // 0x805FB34C (verified code, low word)
+
+extern s32  lbl_805FB350;           // 0x805FB350 (scroll active)
+
+extern s32  lbl_805FB360;           // 0x805FB360 (list scroll offset)
+
+extern s32  lbl_805FB364;           // 0x805FB364
+
+extern s32  lbl_805FB378;           // 0x805FB378
+
+extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+
+extern f32  lbl_805F9010;           // 0x805F9010 (saved cursor position x)
+
+extern f32  lbl_805F9014;           // 0x805F9014 (saved cursor position y)
+
+extern f32  lbl_805F9018;           // 0x805F9018 (saved cursor position z)
+
+extern char lbl_805F901C[];         // 0x805F901C (empty text)
+}
+
+typedef void (*ObjIntFn)(u8*, s32);
+
+static const u32 kWidgetCodeEntry = 0x7D12C9EEu;   // friend code entry screen
+
+static const u32 kWidgetCodeText  = 0x6C2E9B73u;   // typed text element
+
+static const u32 kWidgetCursor    = 0x924D5809u;   // cursor element
+
+extern "C" {
+void FriendListSort(BOOL a0);  // 0x8013B53C
+
+// Number of valid friend records (counted under the friend-list lock).
+static s32 FriendListCount(void) {
+    OSLockMutex(lbl_80556AB0);
+    lbl_805FBB48 += 1;
+    s32 n = fn_802E64A0(lbl_80556E80 + 0x40, 0x40);
+    OSUnlockMutex(lbl_80556AB0);
+    lbl_805FBB48 -= 1;
+    return n;
+}
+}
+
+// Friend record layout inside the player data block: 64 entries of 0xC bytes at +0x40 (codes),
+// 64 entries of 0x20 bytes at +0x340 (name at +0, code hi/lo at +0x10/+0x14, flags at +0x1C).
+static inline u64 ReadCode(const u8* e) {
+    return ((u64)*(const u32*)(e + 0x350 - 0x340) << 32) | *(const u32*)(e + 0x354 - 0x340);
+}
+
+extern "C" {
+// 0x801399EC
+// Friend code entry screen init (skipped when the last alert is the 0x89CE136A one): clears the
+// typed code, remembers the cursor element position once, clears the text.
+void FriendCodeInputInit(void) {
+    if (AlertGetLastError() == 0x89CE136Au) return;
+
+    lbl_805FB338 = 0;
+    lbl_803F0CE0[0] = 0;
+    lbl_805FB33C = 0;
+    lbl_803F0CF0[0] = 0;
+    lbl_805FB340 = 0;
+    lbl_805FB34C = 0;
+    lbl_805FB348 = 0;
+
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        void* w = ScreenSetFindWidget(set, kWidgetCodeEntry);
+        if (w != NULL) {
+            if (lbl_805F9010 == -1.0f && lbl_805F9014 == -1.0f && lbl_805F9018 == -1.0f) {
+                u8* cursor = (u8*)UIWidgetFindChild(w, kWidgetCursor);
+                if (cursor != NULL) {
+                    lbl_805F9010 = *(f32*)(cursor + 0x68);
+                    lbl_805F9014 = *(f32*)(cursor + 0x6C);
+                    lbl_805F9018 = *(f32*)(cursor + 0x70);
+                }
+            }
+            void* text = UIWidgetFindChild(w, kWidgetCodeText);
+            if (text != NULL) {
+                UISetText(text, lbl_805F901C, 1);
+            }
+        }
+    }
+    fn_8013F394(1);
+    MatchupSetReady(FALSE);
+    SetMPSection(0x89CE136Au);
+    SetHitBoxes(TRUE);
+}
+
+// 0x80139B10
+// Friend code entry keypad: key 10 deletes the last digit, keys 0..9 append a digit (max 12,
+// dash after the 4th and 8th). The text element is refreshed afterwards.
+void FriendCodeInputClickedKey(BOOL a0) {
+    if (lbl_805FBBAC == NULL) {
+        void* v = fn_801D40E0(1);
+        if (v != NULL) v = fn_80209814(v);
+        lbl_805FBBAC = v;
+    }
+    PlaySound(0xCA084594u, 0, 0, 0, 0, 0);
+
+    if ((u32)a0 == 10) {
+        // Backspace
+        if (lbl_805FB338 != 0) {
+            s32 pos = lbl_805FB33C;
+            s32 count = lbl_805FB338 - 1;
+            lbl_805FB338 = count;
+            lbl_803F0CE0[count] = 0;
+            if (lbl_803F0CF0[pos - 1] == '-') {
+                pos -= 1;
+                lbl_803F0CF0[pos] = 0;
+            }
+            lbl_805FB33C = pos - 1;
+            lbl_803F0CF0[pos - 1] = 0;
+        }
+    } else if ((u32)a0 <= 9) {
+        if ((u32)lbl_805FB338 < 12u) {
+            u8 digit = (u8)"0123456789"[a0];
+            s32 n = lbl_805FB338;
+            s32 pos = lbl_805FB33C;
+            lbl_803F0CE0[n] = digit;
+            lbl_805FB338 = n + 1;
+            lbl_803F0CE0[n + 1] = 0;
+            lbl_803F0CF0[pos] = digit;
+            pos += 1;
+            lbl_805FB33C = pos;
+            if (n + 1 == 4 || n + 1 == 8) {
+                lbl_803F0CF0[pos] = '-';
+                pos += 1;
+                lbl_805FB33C = pos;
+            }
+            lbl_803F0CF0[pos] = 0;
+        }
+    } else {
+        return;
+    }
+
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        void* w = ScreenSetFindWidget(set, kWidgetCodeEntry);
+        if (w != NULL) {
+            void* text = UIWidgetFindChild(w, kWidgetCodeText);
+            if (text != NULL) {
+                UISetText(text, (const char*)lbl_803F0CF0, 1);
+            }
+        }
+    }
+}
+
+// 0x80139CC4
+// Friend code entry per-frame update: shows the cursor element and, when digits are typed,
+// moves it (x) to the right end of the text element (text world position + 2.0).
+void FriendCodeInputUpdate(void) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    u8* w = (u8*)ScreenSetFindWidget(set, kWidgetCodeEntry);
+    if (w == NULL) return;
+    u8* text = (u8*)UIWidgetFindChild(w, kWidgetCodeText);
+    u8* cursor = (u8*)UIWidgetFindChild(w, kWidgetCursor);
+    if (cursor == NULL) return;
+    if (text == NULL) return;
+
+    (*(ObjIntFn*)(*(u8**)(cursor + 0x138) + 0x2C))(cursor, 2);
+
+    if (strlen((const char*)lbl_803F0CF0) == 0) {
+        *(f32*)(cursor + 0x68) = lbl_805F9010;
+        *(f32*)(cursor + 0x6C) = lbl_805F9014;
+        *(f32*)(cursor + 0x70) = lbl_805F9018;
+        return;
+    }
+
+    // Transform the text element's local point (+0x1D4..) by its matrix (+0x17C..+0x1A8);
+    // only x is used (the y/z results go to unused locals in the original).
+    f32 x = *(f32*)(text + 0x1D4);
+    f32 y = *(f32*)(text + 0x1D8);
+    f32 z = *(f32*)(text + 0x1DC);
+    f32 wx = *(f32*)(text + 0x1A0) + ((*(f32*)(text + 0x194) * z) + ((*(f32*)(text + 0x17C) * x) + (*(f32*)(text + 0x188) * y)));
+    *(f32*)(cursor + 0x68) = 2.0f + wx;
+    *(f32*)(cursor + 0x6C) = lbl_805F9014;
+    *(f32*)(cursor + 0x70) = lbl_805F9018;
+}
+
+// 0x80139E54
+// Friend code entry confirm: needs 12 digits. Own code or a code already rejected by the lib
+// signals 0x94B1685F; a code already in the friends list signals 0xF719853A; otherwise the
+// code is stored as the verified one and 0xD919921E is signalled.
+void FriendCodeInputVerify(void) {
+    if ((u32)lbl_805FB338 != 12u) {
+        GameFlowSignal((s32)0x94B1685Fu, 0, 0);
+        return;
+    }
+    OSLockMutex(lbl_80556AB0);
+    lbl_805FBB48 += 1;
+
+    u64 code;
+    fn_8033861C((const char*)lbl_803F0CE0, "%012llu", &code);
+
+    if (code == fn_802FB094(lbl_80556E80) || fn_802FA5BC(lbl_80556E80, code) == 0) {
+        GameFlowSignal((s32)0x94B1685Fu, 0, 0);
+    } else {
+        for (s32 i = 0; i < 64; i++) {
+            if (ReadCode(lbl_80556E80 + i * 0x20 + 0x340) == code) {
+                GameFlowSignal((s32)0xF719853Au, 0, 0);
+                OSUnlockMutex(lbl_80556AB0);
+                lbl_805FBB48 -= 1;
+                return;
+            }
+        }
+        lbl_805FB340 = 1;
+        lbl_805FB34C = (s32)(u32)code;
+        lbl_805FB348 = (s32)(u32)(code >> 32);
+        GameFlowSignal((s32)0xD919921Eu, 0, 0);
+    }
+    OSUnlockMutex(lbl_80556AB0);
+    lbl_805FBB48 -= 1;
+}
+
+// 0x8013A910
+// Fills the 64-entry flag table (indexed by slot) with 0x10.
+void FriendListPreInit(void) {
+    for (s32 i = 0; i < 64; i++) {
+        lbl_803F0F30[i] = 0x10;
+    }
+}
+
+// 0x8013A9B0
+// Friends list init (skipped when the last alert is 0xF5F0817A): resets list state, builds the
+// player's own friend code as "XXXX-XXXX-XXXX", sets up the list scroller and sorts the list.
+void FriendListInit(void) {
+    OSLockMutex(lbl_80556AB0);
+    lbl_805FBB48 += 1;
+    if (AlertGetLastError() != 0xF5F0817Au) {
+        lbl_805FAE8C = 0;
+        lbl_805FB364 = 1;
+        lbl_805FB378 = 0;
+        lbl_805FB35C = 0;
+        lbl_805FB360 = 0;
+        lbl_805FB350 = 0;
+        fn_80142470();
+
+        char digits[16];
+        SysSprintf(digits, "%012llu", fn_802FB094(lbl_80556E80));
+        u8* out = lbl_803F2298;
+        for (s32 i = 0; i < 12; i++) {
+            if (i % 4 == 0 && i != 0) *out++ = '-';
+            *out++ = (u8)digits[i];
+        }
+        *out = 0;
+
+        fn_8013F394(1);
+        MatchupSetReady(FALSE);
+        *(u32*)(lbl_803F103C + 0x18) = 0xC792EC44u;
+        SliderReadTopAndBottom(lbl_803F103C, 0x0B0260DEu, 0x8891E387u);
+        fn_80116E54(lbl_803F103C, 4, 0x40);
+        fn_80116EF0(lbl_803F103C, lbl_805FB35C);
+        FriendListSort(lbl_805F9028);
+        SetMPSection(0xF5F0817Au);
+        SetHitBoxes(TRUE);
+    }
+    OSUnlockMutex(lbl_80556AB0);
+    lbl_805FBB48 -= 1;
+}
+
+// 0x8013B53C
+// Rebuilds the friend display order (all used records), sorts it by name (mode 0) or by key
+// (mode 1) with a shrinking-gap bubble sort, then updates the sort toggle buttons and marks the
+// four visible entries.
+void FriendListSort(BOOL a0) {
+    s32 i;
+    s32 n = 0;
+    s32 count;
+    s32 gap;
+    s32 swapped;
+    lbl_805F9028 = a0;
+    for (i = 0; i < 0x40; i++) {
+        lbl_803F0E30[i] = -1;
+        if ((s8)lbl_80556E80[i * 0x20 + 0x340] != 0) lbl_803F0E30[n++] = i;
+    }
+    swapped = 1;
+    gap = FriendListCount();
+    if (a0 == 0) {
+        while (swapped != 0 || gap > 1) {
+            s32* lo = lbl_803F0E30;
+            gap = (gap + 1) / 2;
+            s32* hi = lbl_803F0E30 + gap;
+            swapped = 0;
+            for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
+                s32 x = *lo;
+                s32 y = *hi;
+                if (strcmp((const char*)(lbl_80556E80 + y * 0x20 + 0x340),
+                           (const char*)(lbl_80556E80 + x * 0x20 + 0x340)) < 0) {
+                    *hi = x;
+                    swapped = 1;
+                    *lo = y;
+                }
+            }
+        }
+    } else if (a0 == 1) {
+        while (swapped != 0 || gap > 1) {
+            s32* lo = lbl_803F0E30;
+            gap = (gap + 1) / 2;
+            s32* hi = lbl_803F0E30 + gap;
+            swapped = 0;
+            for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
+                s32 y = *hi;
+                s32 x = *lo;
+                if (lbl_803F0F30[y] < lbl_803F0F30[x]) {
+                    *hi = x;
+                    swapped = 1;
+                    *lo = y;
+                }
+            }
+        }
+    }
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        u8* w = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
+        if (w != NULL && UIWidgetFindChild(w, 0xAF03B431u) != NULL) {
+            u8* byName = (u8*)UIWidgetFindChild(w, 0x365A0BEFu);
+            u8* byKey = (u8*)UIWidgetFindChild(w, 0xC2F01FBFu);
+            if (byName != NULL && byKey != NULL) {
+                if (a0 == 0) {
+                    (*(WidgetVFn*)(*(u8**)(byName + 0x138) + 0x2c))(byName, 2);
+                    (*(WidgetVFn*)(*(u8**)(byKey + 0x138) + 0x30))(byKey, 2);
+                } else {
+                    (*(WidgetVFn*)(*(u8**)(byName + 0x138) + 0x30))(byName, 2);
+                    (*(WidgetVFn*)(*(u8**)(byKey + 0x138) + 0x2c))(byKey, 2);
+                }
+            }
+        }
+    }
+    FriendListHideFloaty(1);
+    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C]] |= 1;
+    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 1]] |= 1;
+    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 2]] |= 1;
+    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 3]] |= 1;
+    fn_8013AFF0();
+}
+}

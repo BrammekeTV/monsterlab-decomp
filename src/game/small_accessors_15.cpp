@@ -10,22 +10,6 @@ extern "C" u32 fn_800084A0(u8* a3) {
     return low == 0;
 }
 
-// 0x8002A7F8
-// Appends a word to the list at 0x104 (the count lives at 0x110) and returns the slot it wrote.
-extern "C" u8* BugCatchTarget_AddElement(u8* a3, s32 a4) {
-    s32 count = *(s32*)(a3 + 0x110) + 1;
-    *(s32*)(a3 + 0x110) = count;
-    u8* slot = a3 + ((u32)count << 2);
-    *(s32*)(slot + 0x104) = a4;
-    return slot;
-}
-
-// 0x8007527C
-extern "C" u32 Instructions_IsLastPage(u8* a3) {
-    s32 last = *(s32*)(a3 + 0x60) - 1;
-    return last == *(s32*)(a3 + 0x5C);
-}
-
 // 0x800C2618
 // Address of entry a4 (18 bytes each) of the table that starts at the first word of a3.
 extern "C" u32 fn_800C2618(u8* a3, s32 a4) {

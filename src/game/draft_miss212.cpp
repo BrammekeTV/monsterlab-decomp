@@ -22,8 +22,6 @@ extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 extern "C++" u8* fn_800C42B8(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
 
 extern "C" {
-// Callees
-s32 ScrubChallenge_RemoveImageEntry(u8* p, s32 a, s32 b);                          // 0x800381B8
 
 u8* fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
@@ -98,10 +96,6 @@ void CombatOMatic_ModItemPrev(u8* p);   // 0x80043CE8
 void CombatOMatic_ModItemNext(u8* p);   // 0x80043CF0
 void CombatOMatic_ModItemApply(u8* p);   // 0x80043CF8
 
-// Data
-extern s32 lbl_8034760C[];   // 0x8034760C
-extern s32 lbl_80347698[];   // 0x80347698
-
 extern u8* lbl_803C51D8[];   // 0x803C51D8 (table of object pointers)
 extern u8* gBattle;
 extern u8 gWorldState[];     // 0x803E6D00
@@ -155,58 +149,6 @@ static void EraseSlice(u8* tree, u8* n, s32 depth) {
 }
 
 extern "C" {
-
-// 0x80037FB4
-// Sets up the selection list for a mode: mode 4/2 get one fixed entry, modes 0/1/3 get a count
-// clamped from a per-character table, then mode 3 additionally calls ScrubChallenge_RemoveImageEntry for table entries
-// that fit the count.
-void ScrubChallenge_BuildImageList(u8* p) {
-    s32 mode = *(s32*)(p + 0x9A8);
-    *(s32*)(p + 0xA40) = -1;
-    if (mode == 4) {
-        *(s32*)(p + 0x9B4) = 9;
-        *(s32*)(p + 0x9F0) = 8;
-        *(u8*)(p + 0xA2C) = 0;
-        *(s32*)(p + 0xA3C) = 1;
-        return;
-    }
-    if (mode == 2) {
-        *(s32*)(p + 0x9B4) = 0;
-        *(s32*)(p + 0x9F0) = 0;
-        *(u8*)(p + 0xA2C) = 0;
-        *(s32*)(p + 0xA3C) = 1;
-        return;
-    }
-    s32 n = lbl_8034760C[*(s32*)(p + 0x164)];
-    s32 maxN;
-    switch (mode) {
-    case 0: maxN = 0xC; break;
-    case 1: maxN = 4; break;
-    case 3: maxN = 0xA; break;
-    default: maxN = -1; break;
-    }
-    s32 count;
-    if (maxN < 0) {
-        count = 0;
-    } else if (n < 0) {
-        count = 0;
-    } else {
-        count = (n > maxN) ? maxN : n;
-    }
-    *(s32*)(p + 0xA3C) = count;
-    for (s32 i = 0; i < *(s32*)(p + 0xA3C); i++) {
-        *(s32*)(p + 0x9B4 + i * 4) = i;
-        *(s32*)(p + 0x9F0 + i * 4) = i;
-        *(u8*)(p + 0xA2C + i) = 0;
-    }
-    count = *(s32*)(p + 0xA3C);
-    if (*(s32*)(p + 0x9A8) == 3) {
-        for (s32 k = 0; k < 3; k++) {
-            s32 v = lbl_80347698[k];
-            if (v < count) ScrubChallenge_RemoveImageEntry(p, v, v);  // mr r5, r4
-        }
-    }
-}
 
 // 0x80042E04
 // Builds the battle debug menu: registers the per-fighter option rows (state, pad, mode, part

@@ -27,11 +27,7 @@ void*  UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 void   UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
 s32    WorldGetPhase(void* world);                               // 0x800D83A8
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
-BOOL   PropIncrementState(void* prop);                           // 0x80069FDC
-void   Prop_UpdateNode(u8* prop, f32 t);                             // 0x8006A764
-void   Prop_UpdateLocatorBeams(u8* prop);                                    // 0x8006B244
-void   Prop_BounceInBox(u8* prop, f32 t);                             // 0x8006C068
-void   fn_8006F67C(u8* p, f32 t);                             // 0x8006F67C
+
 void PathSetNodeLoopEffect(u8* arg0, s32 arg1);                              // 0x800D5C48
 void   fn_80126808(void);                                        // 0x80126808
 s32    fn_801478C8(u8* table, s32 idx);                          // 0x801478C8
@@ -47,7 +43,7 @@ BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80
 void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
-void   fn_801EC080(u8* a, u8* b);                                // 0x801EC080
+
 void fn_801FF21C(u8* arg0, u8* arg1);                        // 0x801FF21C
 void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 }
@@ -218,85 +214,6 @@ u32 /*0x06*/ UIScreen_Is_Pushed(u32 a0) {
         return 0;
     }
     return (u32)ScreenSet_HasScreen(set, w);
-}
-
-// 0x8006AADC
-// Per-frame prop update: snaps the prop's anchor point and linked entries to its transform, runs
-// the state machine forward, and refreshes its bounding sphere.
-void Prop_Update(u8* arg0, f32 dt) {
-    u8* t = *(u8**)(arg0 + 0x4);
-    if (!(*(u32*)(t + 0x20) & 1)) {
-        return;
-    }
-    if (*(u32*)(*(u8**)(arg0 + 0x9C) + 0x8) == 0x1AC481C5u) {
-        Prop_UpdateLocatorBeams(arg0);
-    }
-    t = *(u8**)(arg0 + 0x4);
-    if (*(u32*)(t + 0x20) & 0x04000000) {
-        Prop_UpdateNode(arg0, dt);
-        f32 half = 0.5f * *(f32*)(arg0 + 0x14);   // lbl_805FD520
-        t = *(u8**)(arg0 + 0x4);
-        f32 dx = 0.0f * half;                      // lbl_805FD4E8
-        f32 dz = 1.0f * half;                      // lbl_805FD508
-        f32 x = *(f32*)(t + 0x0) + dx;
-        f32 y = *(f32*)(t + 0x4) + dx;
-        f32 z = *(f32*)(t + 0x8) + dz;
-        *(f32*)(arg0 + 0x18) = x;
-        *(f32*)(arg0 + 0x1C) = y;
-        *(f32*)(arg0 + 0x20) = z;
-        fn_8006F67C(arg0, dt);
-        fn_801EC080(arg0 + 0x94, arg0);
-        return;
-    }
-    u8* list = *(u8**)(arg0 + 0xA8);
-    if (list != NULL) {
-        f32 x = *(f32*)(t + 0x0);
-        f32 y = *(f32*)(t + 0x4);
-        f32 z = *(f32*)(t + 0x8);
-        for (s32 i = 0; i < *(s32*)(list + 0xC); i++) {
-            u8* e = *(u8**)(list + 0x14 + i * 4);
-            if (e != NULL) {
-                *(f32*)(e + 0x10) = x;
-                *(f32*)(e + 0x14) = y;
-                *(f32*)(e + 0x18) = z;
-                *(f32*)(e + 0x1C) = 0.0f;          // lbl_805FD4E8
-            }
-        }
-    }
-    if (*(u8*)(arg0 + 0x220) != 0) {
-        Prop_BounceInBox(arg0, dt);
-    }
-    t = *(u8**)(arg0 + 0x4);
-    if (*(f32*)(t + 0x24) <= 0.0f && !(*(u32*)(t + 0x20) & 0x20)) {
-        s32 n = 0;
-        do {
-            if (!PropIncrementState(arg0)) {
-                break;
-            }
-            t = *(u8**)(arg0 + 0x4);
-            if (*(u32*)(t + 0x20) & 0x20) {
-                break;
-            }
-            if (*(f32*)(t + 0x24) > 0.0f) {
-                break;
-            }
-            n++;
-        } while (n < 0xA);
-    }
-    Prop_UpdateNode(arg0, dt);
-    f32 half = 0.5f * *(f32*)(arg0 + 0x14);       // lbl_805FD520
-    f32 dz = 0.0f * half;                          // lbl_805FD4E8
-    f32 dx = 1.0f * half;                          // lbl_805FD508
-    t = *(u8**)(arg0 + 0x4);
-    f32 x = *(f32*)(t + 0x0) + dz;
-    f32 y = *(f32*)(t + 0x4) + dz;
-    f32 z = *(f32*)(t + 0x8) + dx;
-    *(f32*)(arg0 + 0x18) = x;
-    *(f32*)(arg0 + 0x1C) = y;
-    *(f32*)(arg0 + 0x20) = z;
-    fn_801EC080(arg0 + 0x94, arg0);
-    fn_8006F67C(arg0, dt);
-    *(s32*)(arg0 + 0x1A8) = 0;
 }
 
 // 0x80147554

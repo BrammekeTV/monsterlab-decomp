@@ -8,16 +8,15 @@ extern "C++" s32 gZoneResourceSize;
 extern u8 gWorldState[];
 extern void* lbl_805FBBAC;
 extern u8 lbl_805FB1A1;
-extern s32 lbl_805FAFC8;
+
 extern u8 lbl_8035AFD0[];
-extern u8 lbl_803C4298[];
+
 extern u8 lbl_8047C760[];
 extern const char lbl_80357950[];
 extern const char lbl_805F83F8[];
 extern const char lbl_805F8400[];
 extern const char lbl_805F8408[];
 
-extern f32 lbl_805FCD08;
 extern f32 lbl_805FD770;
 extern f32 lbl_805FDA90;
 
@@ -30,12 +29,9 @@ extern f32 lbl_805FE7E0;
 extern "C" {
 void operator_delete(void* p);
 
-void StopRumble(s32 chan);
-
 void UIText_SetString_Int(u32 a0, s32 a1);
 void UIElement_SetVisibleFlag(u32 a0, u32 a1);
-void CatchMinigame_UpdateBase(void* g, f32 dt);
-void CatchMinigame_UpdatePointer(void* g);
+
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void PropPlayAnim(void* prop, int a, int b, BOOL once);
@@ -51,14 +47,10 @@ void* ScreenSetsCurrent(void* sets);
 void* fn_80070F4C(void);
 void ExperimentBase_Reset(u8* p);
 void Challenge_ResetHintTimer(u8* p);
-void PathSegment_StepLine(f32* out, u8* p, f32 v);
+
 void CatchMinigame_CountResult(u8* g, s32 kind);
 void CatchObject_Setup(u8* elem, void* found);
 
-void Pickaxe_Update(u8* obj, f32 t);
-void Gem_Update(u8* elem, f32 dt);
-void GemMining_ScatterGems(u8* p);
-void Pickaxe_ClassifyHit(u8* p);
 void ExperimentBase_Delete(u8* p, s32 a);
 void fn_80081E84(u8* self);
 
@@ -91,57 +83,6 @@ static void EnsureVoiceHandle(void) {
 // Zone record of the current world block: *(world + 0x1A4) + gZoneResourceSize.
 static u8* ZoneRecord(void) {
     return *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-}
-
-// 0x80029D08
-// Advances the timer while in state 3/4, re-seeds the track slots and pushes the position
-// values into each track object.
-void BugCatchTarget_Update(u8* p, f32 dt) {
-    s32 st = *(s32*)(p + 0x18);
-    if (st == 3 || st == 4) {
-        s32 idx = *(s32*)(p + 0x110);
-        u8* sub = *(u8**)(p + 0x104 + idx * 4);
-        (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
-        s32 old = *(s32*)(p + 0x10C);
-        *(s32*)(p + 0x10C) = old + 1;
-        s32 count = (*(s32 (**)(void*, s32))(*(u8**)p + 0x14))(p, old);
-        if (*(s32*)(p + 0x10C) >= lbl_805FAFC8 * count) *(s32*)(p + 0x10C) = 0;
-        idx = *(s32*)(p + 0x10C) / lbl_805FAFC8;
-        *(s32*)(p + 0x110) = idx;
-        sub = *(u8**)(p + 0x104 + idx * 4);
-        (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 2);
-
-        f32 out[3];  // the callee (PathSegment_StepLine) fills three floats
-        PathSegment_StepLine(out, p + 0xB8, dt * (*(f32*)(p + 0x4) * (f32)(*(s32*)(p + 0x8))));
-        *(f32*)(p + 0x2C) = out[0];
-        *(f32*)(p + 0x30) = out[1];
-
-        s32 i = 0;
-        while (i < (*(s32 (**)(void*))(*(u8**)p + 0x14))(p)) {
-            u8* s = *(u8**)(p + 0x104 + i * 4);
-            f32 f1v = *(f32*)(p + 0x30);
-            f32 f2v = *(f32*)(s + 0x70);
-            f32 f0v = *(f32*)(p + 0x2C);
-            *(f32*)(s + 0x68) = f0v;
-            *(f32*)(s + 0x6C) = f1v;
-            *(f32*)(s + 0x70) = f2v;
-            (*(void (**)(void*, s32, f32, f32))(*(u8**)(s + 0x138) + 0x2C))(s, 0x18, f1v, f2v);
-            i++;
-        }
-
-        u8* last = *(u8**)(p + 0x114);
-        f32 f1l = *(f32*)(p + 0x30);
-        f32 f2l = *(f32*)(last + 0x70);
-        f32 f0l = *(f32*)(p + 0x2C);
-        *(f32*)(last + 0x68) = f0l;
-        *(f32*)(last + 0x6C) = f1l;
-        *(f32*)(last + 0x70) = f2l;
-        (*(void (**)(void*, s32, f32, f32))(*(u8**)(last + 0x138) + 0x2C))(last, 0x18, f1l, f2l);
-
-        if (*(f32*)(p + 0xE4) >= *(f32*)(p + 0xE0)) {
-            (*(void (**)(void*))(*(u8**)p + 0x1C))(p);
-        }
-    }
 }
 
 // 0x8002FA68
@@ -198,60 +139,6 @@ void CatchMinigame_FindElements(u8* p) {
     *(void**)(p + 0x298) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x64));
     *(void**)(p + 0x29C) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x70));
     *(void**)(p + 0x2A0) = ScreenSetFindElement(sets, StringHash(lbl_80357950 + 0x7C));
-}
-
-// 0x80031C68
-// Per-frame update of the minigame object: refreshes the base/pointer state, fires the
-// events for the current keyframe entries and advances the timer.
-void GemMining_Update(u8* p, f32 dt) {
-    s32 i;
-    CatchMinigame_UpdatePointer(p);
-    CatchMinigame_UpdateBase(p, dt);
-    Pickaxe_Update(*(u8**)(p + 0xCC), dt);
-    if (*(s32*)(*(u8**)(p + 0xCC) + 0x44) == 5) {
-        EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0x3C98014Au, 0, 0, 1, 0);
-    }
-
-    for (i = 0; i < *(s32*)(p + 0xA8); i++) {
-        u8* elem = *(u8**)(p + 0xC0) + i * 0x60;
-        Gem_Update(elem, dt);
-        s32 t = *(s32*)(elem + 0x8);
-        if (t == 2) {
-            *(s32*)(p + 0xE0) = 0;
-            *(u8*)(p + 0xC4) = 1;
-        } else if (t == 5) {
-            *(s32*)(p + 0xE0) = *(s32*)(p + 0xE0) + 1;
-            if (*(void**)(*(u8**)(p + 0xCC) + 0x14) == elem) {
-                *(s32*)(p + 0xE4) = 0;
-            }
-        }
-    }
-
-    f32 timer = *(f32*)(p + 0xD4) + dt;
-    *(f32*)(p + 0xD4) = timer;
-    if (timer >= *(f32*)(p + 0xD8)) GemMining_ScatterGems(p);
-
-    Pickaxe_ClassifyHit(*(u8**)(p + 0xCC));
-    if (*(s32*)(p + 0xD0) >= *(s32*)(p + 0x9C)) {
-        EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0xC608C842u, 0, 0, 1, 0);
-    }
-    if (*(f32*)(p + 0x6C) < lbl_805FCD08) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
-        EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0x117741C3u, 0, 0, 1, 0);
-    }
-
-    // Three hooks stored directly in the object at +0x64, +0x60, +0x6C (called with p).
-    {
-        u8* q = *(u8**)(p + 0x4);
-        void (*hook)(void*) = (void (*)(void*))(*(void**)(q + 0x64));
-        hook(p);
-        q = *(u8**)(p + 0x4);
-        hook = (void (*)(void*))(*(void**)(q + 0x60));
-        hook(p);
-        q = *(u8**)(p + 0x4);
-        hook = (void (*)(void*))(*(void**)(q + 0x6C));
-        hook(p);
-    }
 }
 
 // 0x8007D620

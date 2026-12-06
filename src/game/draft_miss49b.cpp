@@ -27,8 +27,7 @@ extern s32 lbl_803582E0[];
 extern void* lbl_80358470[];
 extern u32 lbl_80358488[];
 extern void* gVictoryShotHiddenUI[];
-extern f32 lbl_80357748[];
-extern u8 lbl_805F83E0[];
+
 extern const char lbl_80381868[];
 }
 
@@ -295,17 +294,6 @@ s32 LT_ReadStickDirection(void) {
         result = 1;
     }
     return result;
-}
-
-// 0x8002D508
-void FieldRepairSetHealthPoints(s32 arg0, f32 farg0, u32 arg1) {
-    lbl_805F83E0[arg0] = (u8)arg1;
-    lbl_80357748[arg0] = farg0;
-}
-
-// 0x8002D524
-f32 FieldRepairGetHealthPoints(s32 arg0) {
-    return lbl_80357748[arg0];
 }
 
 // 0x8003E354

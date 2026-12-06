@@ -19,9 +19,8 @@ void  fn_800C7FB0(u8* p);                         // 0x800C7FB0
 void  fn_800C8900(u8* p, f32 dt);                 // 0x800C8900
 void  fn_80172708(void* p);
 
-void  fn_801B5D94(u8* obj, u8* event);
 void  fn_801B7020(u8* p);
-void* fn_801B7198(void* anim, s32 a);
+
 u8*   fn_80234848(u8* alarm);                     // 0x80234848 OSGetAlarmUserData
 u64   fn_8032FB38(u32 clock, f32 scale);          // 0x8032FB38
 void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));
@@ -125,33 +124,6 @@ void fn_801DA280(u8* arg0) {
         *(u8**)(arg0 + 0x5C) = NULL;
     }
     *(s32*)(arg0 + 0x48) = 0;
-}
-
-// 0x80068E28
-// When arg1's header type bits (word >> 20, 7 bits) equal 1, looks up the record for its id,
-// stores the position from arg1 at +0x1D0 and calls the virtual handler at vtable +0x58.
-// Always finishes with fn_801B5D94.
-void Projectile_HandleEvent(u8* arg0, u8* arg1) {
-    if (((*(u32*)arg1 >> 0x14) & 0x7F) == 1) {
-        u32 id = *(u32*)arg1;
-        u8* rec = (u8*)fn_801B7198(&id, 1);
-        *(u8**)(arg0 + 0x24C) = rec;
-        if (rec != NULL) {
-            u8* sub = *(u8**)(rec + 0x9C);
-            if (sub != NULL) {
-                *(s32*)(arg0 + 0x14C) = *(s32*)(sub + 0x60);
-            }
-        }
-        f32 fx = *(f32*)(arg1 + 0x4);
-        f32 fy = *(f32*)(arg1 + 0x8);
-        f32 fz = *(f32*)(arg1 + 0xC);
-        *(f32*)(arg0 + 0x1D0) = fx;
-        *(f32*)(arg0 + 0x1D4) = fy;
-        *(f32*)(arg0 + 0x1D8) = fz;
-        // Virtual call at vtable +0x58 with f1 = y, f2 = x (z is spilled to the stack only).
-        ((void (*)(u8*, f32, f32))(*(void**)(*(u8**)arg0 + 0x58)))(arg0, fy, fx);
-    }
-    fn_801B5D94(arg0, arg1);
 }
 
 // 0x800B1F94

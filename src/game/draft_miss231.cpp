@@ -6,7 +6,7 @@ extern "C" {
 }
 
 extern "C" {
-void   ChoiceInit(u8* c);                                         // 0x8020F36C
+
 void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
 u8*    GetGlobalSettings(void);                                   // 0x801D2BF8
 
@@ -59,27 +59,6 @@ void fn_8003DA7C(void) {
 // Builds the part for the given args and registers it (forwarding the caller's own arguments).
 void* LimbSpawnWithSlot(u8* part, s32 slot, s32 def, s32 flag, s32 a) {
     return LimbCreateSlot(LimbSpawnForPart(part, slot, def, flag, a), part);
-}
-
-// 0x8003FB24
-// Constructor: clears the state fields, inits the choice at +0x8C, and points ten link slots
-// (every 0xC bytes from +0) back at the object.
-u8* DebugActionMenu_Init(u8* p) {
-    *(s32*)(p + 0x84) = 0;
-    *(u8*)(p + 0x88) = 0;
-    ChoiceInit(p + 0x8C);
-    *(u8*)(p + 0x98) = 0;
-    *(u8**)(p + 0x0)  = p;
-    *(u8**)(p + 0xC)  = p;
-    *(u8**)(p + 0x18) = p;
-    *(u8**)(p + 0x24) = p;
-    *(u8**)(p + 0x30) = p;
-    *(u8**)(p + 0x3C) = p;
-    *(u8**)(p + 0x48) = p;
-    *(u8**)(p + 0x54) = p;
-    *(u8**)(p + 0x60) = p;
-    *(u8**)(p + 0x6C) = p;
-    return p;
 }
 
 // 0x800CD020

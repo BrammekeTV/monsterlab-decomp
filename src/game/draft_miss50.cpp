@@ -30,17 +30,13 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);
 
 void  MonsterBuildPreset(u8* m, s32 preset);
 
-u32   StringHash(const char* s);                        // 0x801EB704
-int   SysSprintf(char* buf, const char* fmt, ...);      // 0x80142EFC
-
 void* ScreenSetsFind(void* sets, s32 zone);
 
 extern s32 lbl_805FB034;            // 0x805FB034
 extern s32 lbl_803C4E28[];          // 0x803C4E28 (combat part zone-loaded flags)
 extern u8 lbl_805FB030[];           // 0x805FB030
 extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
-void* ScreenSetFindElement(void* set, u32 hash);        // 0x80198F18
-void  Vec2Array_PushBack(u8* box, f32* pt);                    // 0x800311E8
+
 void  fn_800E6360(f32 dt);                              // 0x800E6360
 void  fn_8003CF7C(f32 dt);                              // 0x8003CF7C
 void  fn_8012570C(f32 dt);                              // 0x8012570C
@@ -65,7 +61,6 @@ void  fn_8020B024(f32 v);                               // 0x8020B024
 void  fn_8020B078(f32 v);                               // 0x8020B078
 void  fn_8020B160(f32 v);                               // 0x8020B160
 
-u32   RandomU32(void);                                  // 0x80143460
 BOOL  MonsterHasPart(u8* m, const PartInstance* p);
 u8    fn_8021EE94(u8* p);                               // 0x8021EE94
 void  fn_800126A0(u8* a, void* world, u8* b, s32 n);    // 0x800126A0
@@ -98,17 +93,7 @@ extern u8 lbl_805FB8A8[];           // 0x805FB8A8
 
 extern u8* lbl_805FB134;            // 0x805FB134 (experiment object)
 extern u8* lbl_805FAF78;            // 0x805FAF78
-void* InputStageAnalog_Init(void* a0);                            // 0x80020590
-void* InputStageReleaseAll_Init(void* a0);                            // 0x80020480
-void* InputStagePressAll_Init(void* a0);                            // 0x80020758
-void* InputStageAlternate_Init(void* a0);                            // 0x80020864
-void* InputStageAny_Init(void* a0);                            // 0x8002104C
-void* InputStageAnyRelease_Init(void* a0);                            // 0x8002112C
-void* InputStageAnyPress_Init(void* a0);                            // 0x80021240
-void* InputStageRotateA_Init(void* a0);                            // 0x80020A04
-void* InputStageRotateB_Init(void* a0);                            // 0x80020D28
-void* InputStageToggle_Init(void* a0);                            // 0x80021354
-extern u8* lbl_805FB188;           // 0x805FB188 (spawn record table)
+
 extern u8 lbl_805FB130;            // 0x805FB130
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
 extern s32 lbl_805FB970;            // 0x805FB970
@@ -595,52 +580,6 @@ s32 fn_8001D104(u8* g) {
     return fn_8021EE94(part) == 0;
 }
 
-// 0x80039440
-// Picks a random chest layout (1..3, stored at +0x5E8), then for each of the 4 regions grows the
-// bounding box (+0x604..+0x610 of the 0x28-byte record at +0x5EC+i*0x28 / +i*0x28) over its four
-// "Marker<chest>_<n>" elements (offset by the "Box_<chest>_Group" element), stores the region
-// element at +0x69C+i*4, sets its texture from the "<..>_TextureList" and shows it.
-void ChestSmash_PickChestLayout(u8* obj) {
-    static const s32 kMarkers[4][4] = {{0, 8, 1, 4}, {4, 1, 7, 2}, {3, 4, 2, 6}, {5, 0, 4, 3}};
-    char buf[0x40];
-    *(s32*)(obj + 0x5E8) = (s32)(RandomU32() % 3) + 1;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    SysSprintf(buf, "Box_%d_Group", *(s32*)(obj + 0x5E8));
-    u8* group = (u8*)ScreenSetFindElement(set, StringHash(buf));
-    typedef void (*ElFn)(u8*, s32);
-    (*(ElFn*)(*(u8**)(group + 0x138) + 0x2C))(group, 0x1A);
-    for (s32 i = 0; i < 4; i++) {
-        for (s32 j = 0; j < 4; j++) {
-            SysSprintf(buf, "Marker%d_%d", *(s32*)(obj + 0x5E8), kMarkers[i][j]);
-            u8* el = (u8*)ScreenSetFindElement(set, StringHash(buf));
-            if (el != NULL) {
-                f32 pt[3];
-                pt[0] = *(f32*)(el + 0x68) + *(f32*)(group + 0x68);
-                pt[1] = *(f32*)(el + 0x6C) + *(f32*)(group + 0x6C);
-                pt[2] = *(f32*)(el + 0x70) + *(f32*)(group + 0x70);
-                u8* rec = obj + i * 0x28;
-                f32 cur = *(f32*)(rec + 0x60C);
-                *(f32*)(rec + 0x60C) = (pt[0] <= cur) ? cur : pt[0];
-                cur = *(f32*)(rec + 0x604);
-                *(f32*)(rec + 0x604) = (pt[0] >= cur) ? cur : pt[0];
-                cur = *(f32*)(rec + 0x610);
-                *(f32*)(rec + 0x610) = (pt[1] <= cur) ? cur : pt[1];
-                cur = *(f32*)(rec + 0x608);
-                *(f32*)(rec + 0x608) = (pt[1] >= cur) ? cur : pt[1];
-                Vec2Array_PushBack(obj + 0x5EC + i * 0x28, pt);
-            }
-        }
-        SysSprintf(buf, "Chest_%d_Region%d", *(s32*)(obj + 0x5E8), i);
-        u8* region = (u8*)ScreenSetFindElement(set, StringHash(buf));
-        *(u8**)(obj + 0x69C + i * 4) = region;
-        SysSprintf(buf, "Chest_%d_Region%d_TextureList", *(s32*)(obj + 0x5E8), i);
-        ScriptValue tex = UITextureList_GetTexture(StringHash(buf), 0);
-        UIImage_SetTexture(**(u32**)(obj + 0x69C + i * 4), (BOOL)tex);
-        u8* el = *(u8**)(obj + 0x69C + i * 4);
-        (*(ElFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-    }
-}
-
 // 0x8003D580
 // Resets the combat part-load bookkeeping, then restores every part of the two combatants to
 // full health (the second record only in online battles) and continues in fn_8003E000. When there
@@ -690,69 +629,6 @@ void fn_8003D580(u8* arg) {
     *(s32*)(mon + 0x44) = 6;
     fn_8003E000(arg, SaveGetCurrentMonster(lbl_805FBBE0), mon);
     MonsterDtor(mon, -1);
-}
-
-// 0x80020334
-// Runs the per-type update on every object in the list (count at +0, object pointers at +0x10):
-// the object's type (+0x48, 0..9) selects one of ten handlers.
-void InputStageList_Construct(u8* list) {
-    for (s32 i = 0; i < *(s32*)list; i++) {
-        u8* obj = *(u8**)(list + 0x10 + i * 4);
-        if (obj == NULL) continue;
-        switch (*(u32*)(obj + 0x48)) {
-        case 0: InputStageAnalog_Init(obj); break;
-        case 1: InputStageReleaseAll_Init(obj); break;
-        case 2: InputStagePressAll_Init(obj); break;
-        case 3: InputStageAlternate_Init(obj); break;
-        case 4: InputStageAny_Init(obj); break;
-        case 5: InputStageAnyRelease_Init(obj); break;
-        case 6: InputStageAnyPress_Init(obj); break;
-        case 7: InputStageRotateA_Init(obj); break;
-        case 8: InputStageRotateB_Init(obj); break;
-        case 9: InputStageToggle_Init(obj); break;
-        default: break;
-        }
-    }
-}
-
-// Copies a 0x28-byte spawn record field by field (the byte at +0x20 only, not the padding).
-static void CopySpawnRecord(u8* dst, const u8* src) {
-    *(u32*)(dst + 0x00) = *(const u32*)(src + 0x00);
-    *(u32*)(dst + 0x04) = *(const u32*)(src + 0x04);
-    *(u32*)(dst + 0x08) = *(const u32*)(src + 0x08);
-    *(f32*)(dst + 0x0C) = *(const f32*)(src + 0x0C);
-    *(f32*)(dst + 0x10) = *(const f32*)(src + 0x10);
-    *(f32*)(dst + 0x14) = *(const f32*)(src + 0x14);
-    *(u32*)(dst + 0x18) = *(const u32*)(src + 0x18);
-    *(u32*)(dst + 0x1C) = *(const u32*)(src + 0x1C);
-    *(u8*)(dst + 0x20) = *(const u8*)(src + 0x20);
-    *(u32*)(dst + 0x24) = *(const u32*)(src + 0x24);
-}
-
-// 0x800D70EC
-// Upserts a 0x28-byte record into the table at lbl_805FB188 (count at +0x320, max 20): replaces
-// the entry whose first word matches, else appends. The float argument is not used.
-void SpawnTableUpsert(s32* rec, f32 unused) {
-    u8* tbl = lbl_805FB188;
-    if (tbl == NULL) return;
-    u32 key = *(u32*)rec;
-    s32 count = *(s32*)(tbl + 0x320);
-    s32 found = -1;
-    for (s32 i = 0; i < count; i++) {
-        if (*(u32*)(tbl + i * 0x28) == key) {
-            found = i;
-            break;
-        }
-    }
-    if (found >= 0) {
-        CopySpawnRecord(lbl_805FB188 + found * 0x28, (u8*)rec);
-        return;
-    }
-    u8* t = lbl_805FB188;
-    if (*(s32*)(t + 0x320) >= 0x14) return;
-    s32 n = *(s32*)(t + 0x320);
-    CopySpawnRecord(t + n * 0x28, (u8*)rec);
-    *(s32*)(t + 0x320) = *(s32*)(t + 0x320) + 1;
 }
 
 }  // extern "C"

@@ -3,7 +3,6 @@
 // passed in as an address (the Win32 build's pointers are 32-bit). Stores run in the PowerPC order.
 #include "types.h"
 
-extern f32 lbl_805FC8BC;
 extern f32 lbl_805FC8C8;
 
 extern f32 lbl_805FD304;
@@ -25,13 +24,6 @@ extern f32 lbl_805FF618;
 extern f32 lbl_805FF630;
 extern f32 lbl_806003F0;
 extern f32 lbl_805FFFD0;
-
-// 0x800202EC
-extern "C" void InputStage_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8BC;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-}
 
 // 0x800204BC
 extern "C" void InputStageReleaseAll_ClearOutput(u8* a3) {

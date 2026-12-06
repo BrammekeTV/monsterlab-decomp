@@ -44,20 +44,17 @@ void   UIElement_PlayUIAnim(u32 element, u32 anim);
 void   UIImage_SetTexture(u32 a0, BOOL a1);                            // 0x80191B68
 void   UIScreen_PopScreen(u32 hash);
 void   UIScreen_Push(u32 hash);
-s32    WorldGetPhase(void* world);                                     // 0x800D83A8
+
 BOOL   ZoneIsLoaded(void* world, s32 zone);                            // 0x8012F408
 
 BOOL   EntityRefreshLinks(void* entity);                               // 0x8012CDFC
 void   SpawnEntity(void* a0);
 
-BOOL   fn_8004D170(void* chr);
-
 void   fn_8007A42C(u8* obj, f32* outA, f32* outB);                     // 0x8007A42C
 s32    fn_8007C5D8(u8* obj);                                           // 0x8007C5D8
 f32    fn_800C7408(u8* obj, f32* pos);                                 // 0x800C7408
 void   fn_800C719C(u8* entry);                                         // 0x800C719C
-void   SpawnTableDropCoffin(u8* tbl, s32 idx);                                  // 0x800D76FC
-void   SpawnTableSpawnMonster(u8* tbl, s32 idx);                                  // 0x800D795C
+
 s32    fn_800DE780(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
 void   fn_800E6684(u8* self);                                          // 0x800E6684
 void   fn_800E6CD0(u8* self);                                          // 0x800E6CD0
@@ -76,8 +73,6 @@ void*  fn_801DB194(u8* tmpl);                                          // 0x801D
 
 void   SaveRemoveNotice(u8* p, u32 id);
 }
-
-extern u8           gGame[];
 
 extern StringTable* gStringTable2;            // 0x805FB90C
 extern u8           gWorldState[];            // 0x803E6D00
@@ -324,29 +319,6 @@ u32 fn_800C8334(u8* self, u8* target, f32* pos) {
         return 1;
     }
     return 0;
-}
-
-// 0x800D6E90
-// Per-frame tick of the timed entries (0x28 bytes each, count at +0x320) while the world phase
-// is 2 and the current character is not in the state tested by fn_8004D170: active entries
-// (flag byte +0x20 set, word +0x24 zero) count down the float at +0x14 and, on reaching zero,
-// are handled by SpawnTableSpawnMonster (when +0x1C is -1 and +0x18 is not) or SpawnTableDropCoffin.
-void SpawnTableUpdate(u8* self, f32 dt) {
-    if (fn_8004D170(*(void**)(gGame + 0xD614))) return;
-    if (WorldGetPhase(gGame + 0xD5F0) != 2) return;
-    u8* e = self;
-    for (s32 i = 0; i < *(s32*)(self + 0x320); i++, e += 0x28) {
-        if (*(u8*)(e + 0x20) == 0) continue;
-        if (*(s32*)(e + 0x24) != 0) continue;
-        *(f32*)(e + 0x14) = *(f32*)(e + 0x14) - dt;
-        if (*(f32*)(e + 0x14) <= 0.0f) {
-            if (*(s32*)(e + 0x1C) == -1 && *(s32*)(e + 0x18) != -1) {
-                SpawnTableSpawnMonster(self, i);
-            } else {
-                SpawnTableDropCoffin(self, i);
-            }
-        }
-    }
 }
 
 // 0x800D8D00

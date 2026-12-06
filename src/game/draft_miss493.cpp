@@ -19,14 +19,11 @@ s32   fn_80109600(u8* p);                                               // 0x801
 s32   fn_80109A0C(s32 id);                                              // 0x80109A0C
 void  fn_801719DC(void* p);                                             // 0x801719DC
 void  fn_8018D4CC(void* p);                                             // 0x8018D4CC
-u8*   fn_801B3308(void);                                                // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
 
 void  fn_801B2E10(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
 s32   fn_801DA780(u8* a3);                                              // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                       // 0x801DA788
-u8*   fn_801F6238(u8* p, s32 del);                                      // 0x801F6238
-u8*   fn_801F94EC(u8* p, s32 del);                                      // 0x801F94EC
+
 void  fn_8020A398(s32 handle);                                          // 0x8020A398
 void  fn_8020A958(u8* p);                                               // 0x8020A958
 
@@ -206,27 +203,6 @@ void AudioPools_StaticInit(void) {
     fn_8032F1E8(lbl_80559CF8 + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
     fn_8032F1E8(lbl_80559CF8 + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
     fn_8032F1E8(lbl_80559CF8 + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
-}
-
-// 0x800324DC
-// Deleting destructor: releases the two sub-objects at +0x4C and +0x108 through fn_801B3378 and
-// fn_801F6238/fn_801F94EC, clears the state words, and frees the object when del > 0. Returns the object.
-void* Pickaxe_Delete(u8* arg0, s32 del) {
-    if (arg0 != NULL) {
-        fn_801B3378(fn_801B3308(), arg0 + 0x4C);
-        fn_801B3378(fn_801B3308(), arg0 + 0x108);
-        *(s32*)(arg0 + 0x18) = 0;
-        *(s32*)(arg0 + 0x0) = 0;
-        *(s32*)(arg0 + 0xC) = 0;
-        *(s32*)(arg0 + 0x10) = 0;
-        *(s32*)(arg0 + 0x14) = 0;
-        fn_801F94EC(arg0 + 0x108, -1);
-        fn_801F6238(arg0 + 0x4C, -1);
-        if (del > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 }  // extern "C"

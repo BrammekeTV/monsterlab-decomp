@@ -4,7 +4,7 @@
 // Globals (defined in C++ files).
 extern "C++" {
 extern u8* gBattle;                 // 0x805FBBB8
-extern void* gEventMgr;
+
 extern void* gScreenSets;
 extern s32 gSelectedPart;
 
@@ -13,7 +13,7 @@ extern u8* lbl_805FB088;            // 0x805FB088
 extern u8* lbl_805FB078[];          // 0x805FB078
 extern u8* lbl_805FB080[];          // 0x805FB080
 extern u8* lbl_803C51D8[];          // 0x803C51D8 (table of object pointers)
-extern u8 lbl_803C4298[];           // 0x803C4298
+
 extern u8 lbl_803589D8[];           // 0x803589D8 (screen element hash table)
 }
 
@@ -23,29 +23,23 @@ void* ScreenSetFindElement(void* set, u32 hash);
 void ExplorationHudSetFighter(void* set, void* fighter, s32 a);
 u8** FighterStatsGetPart(u8* stats, s32 slot);
 BOOL FighterPartIsBroken(u8** slot);
-void BufferFree(void* p);
+
 s32 RaySceneTest(void* ray);
 u32 RandomU32(void);
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
-void StickRead(s32 channel, f32* x, f32* y);
+
 void fn_8020A398(s32 handle);
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);
 u32 UIScreen_Is_Pushed(u32 hash);
-void UIImage_SetTexture(u32 hash, BOOL tex);
-ScriptValue UITextureList_GetTexture(u32 hash, s32 index);
+
 s32 UIElement_SetHitTestFlag(void* el, u32 flag);
 void operator_delete(void* p);
 
-f32 cosf(f32 x);
-f32 sinf(f32 x);
 void* memset(void* p, int c, unsigned long n);
 
-void PathSegment_SetLine(u8* p, u8* a, u8* b);       // 0x8002C080
 void PathSegment_StepLine(f32* out, u8* p, f32 v);    // 0x8002C444
-u8* PathSegment_GetPoint(u8* p);                     // 0x8002C614
+
 u8* fn_801B37C4(u8* p, s32 del);            // 0x801B37C4
-void fn_801B1668(void* p);                  // 0x801B1668
-void fn_801B4520(u8* p);                    // 0x801B4520
+
 void fn_801B55F4(u8* obj, u8* out, s32 idx); // 0x801B55F4
 
 s32 fn_801DA780(u8* a3);                    // 0x801DA780
@@ -63,25 +57,12 @@ s32 fn_8007CDBC(u8* p, s32 h, f32 t);       // 0x8007CDBC
 void fn_8007C958(u8* obj, f32* pt);         // 0x8007C958
 s32 fn_8007D2C4(s32 h, f32 t);              // 0x8007D2C4
 void fn_8007D2C8(u8* p);                     // 0x8007D2C8
-s32 fn_800771F8(u8* p);                     // 0x800771F8
-s32 fn_80076928(u8* a, u8* b);              // 0x80076928
-void ScrubImage_MarkStroke(u8* obj, f32* to, f32* from); // 0x80037058
 
 // float constants (asm labels; values not recovered)
 extern f32 lbl_805FCAA8;   // 0x805FCAA8
-extern f32 lbl_805FCBB0;   // 0x805FCBB0
-extern f64 lbl_805FCC10;   // 0x805FCC10 (double, stick threshold low)
-extern f64 lbl_805FCC18;   // 0x805FCC18 (double, stick threshold high)
-extern f32 lbl_805FCD88;   // 0x805FCD88
-extern f32 lbl_805FCD9C;   // 0x805FCD9C
-extern f32 lbl_805FCDBC;   // 0x805FCDBC
-extern f32 lbl_805FCEBC;   // 0x805FCEBC
-extern f32 lbl_805FCED0;   // 0x805FCED0
-extern f32 lbl_805FCEE0;   // 0x805FCEE0
-extern f32 lbl_805FCEE4;   // 0x805FCEE4
+
 extern f32 lbl_805FD3FC;   // 0x805FD3FC
-extern f32 lbl_805FD650;   // 0x805FD650
-extern f32 lbl_805FD664;   // 0x805FD664
+
 extern f32 lbl_805FD670;   // 0x805FD670
 extern f32 lbl_805FD674;   // 0x805FD674
 extern f32 lbl_805FD68C;   // 0x805FD68C
@@ -89,9 +70,7 @@ extern f32 lbl_805FD6B8;   // 0x805FD6B8
 extern f32 lbl_80347230[]; // 0x80347230
 extern f32 lbl_80347240[]; // 0x80347240
 extern f32 lbl_80347250[]; // 0x80347250
-extern f32 lbl_80347260[]; // 0x80347260
-extern f32 lbl_80347270[]; // 0x80347270
-extern f32 lbl_80347670[]; // 0x80347670
+
 }
 
 // Helper: object's vtable slot 0x14 (returns an item count).
@@ -100,36 +79,6 @@ static s32 ObjCount14(u8* obj) {
 }
 
 extern "C" {
-
-// 0x80029B28
-// Copies the position from arg1 into obj+0x48, then reseats the position of every sub-object.
-void BugCatchTarget_SetPosition(u8* obj, u8* arg1) {
-    u8* p = PathSegment_GetPoint(obj + 0xB8);
-    f32 x = *(f32*)(p + 0x0);
-    f32 y = *(f32*)(p + 0x4);
-    f32 z = *(f32*)(p + 0x8);
-    (*(void (**)(void*, f32, f32))(*(u8**)obj + 0x18))(obj, y, x);
-    *(f32*)(obj + 0x3C) = x;
-    *(f32*)(obj + 0x40) = y;
-    *(f32*)(obj + 0x44) = z;
-    *(f32*)(obj + 0x48) = *(f32*)(arg1 + 0x0);
-    *(f32*)(obj + 0x4C) = *(f32*)(arg1 + 0x4);
-    *(f32*)(obj + 0x50) = *(f32*)(arg1 + 0x8);
-    PathSegment_SetLine(obj + 0xB8, obj + 0x3C, obj + 0x48);
-    *(s32*)(obj + 0xB4) = 2;
-    *(f32*)(obj + 0x2C) = *(f32*)(obj + 0x3C);
-    *(f32*)(obj + 0x30) = *(f32*)(obj + 0x40);
-    for (s32 i = 0; i < ObjCount14(obj); i++) {
-        u8* sub = *(u8**)(obj + i * 4 + 0x104);
-        *(f32*)(sub + 0x68) = *(f32*)(obj + 0x2C);
-        *(f32*)(sub + 0x6C) = *(f32*)(obj + 0x30);
-        (*(void (**)(void*, s32, f32, f32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x18, *(f32*)(obj + 0x30), *(f32*)(sub + 0x70));
-    }
-    u8* t = *(u8**)(obj + 0x114);
-    *(f32*)(t + 0x68) = *(f32*)(obj + 0x2C);
-    *(f32*)(t + 0x6C) = *(f32*)(obj + 0x30);
-    (*(void (**)(void*, s32, f32, f32))(*(u8**)(t + 0x138) + 0x2C))(t, 0x18, *(f32*)(obj + 0x30), *(f32*)(t + 0x70));
-}
 
 // 0x8002A180
 // Refreshes the sub-object positions, advances the random offset at +0x8, and returns 1.
@@ -159,138 +108,6 @@ s32 BugCatchTarget_Respawn(u8* arg0) {
         (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x18);
     }
     return 1;
-}
-
-// 0x8002DC04
-// Reads the stick direction into the active slot index at +0xA8 and tells the slot's sub-object.
-void FieldRepair_ReadStick(u8* arg0) {
-    u8* e = arg0 + *(s32*)(arg0 + 0xA8) * 0x28;
-    u8* sub = *(u8**)(e + 0x118);
-    (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
-    f32 sx = lbl_805FCBB0;
-    f32 sy = lbl_805FCBB0;
-    StickRead((*(s32*)(lbl_803C4298 + 0x38) << 4) + 0x109D, &sx, &sy);
-    if (sx < lbl_805FCC10) {
-        *(s32*)(arg0 + 0xA8) = 3;
-    } else if (sx > lbl_805FCC18) {
-        *(s32*)(arg0 + 0xA8) = 2;
-    } else if (sy < lbl_805FCC10) {
-        *(s32*)(arg0 + 0xA8) = 1;
-    } else if (sy > lbl_805FCC18) {
-        *(s32*)(arg0 + 0xA8) = 0;
-    } else {
-        *(s32*)(arg0 + 0xA8) = 4;
-    }
-    u8* e2 = arg0 + *(s32*)(arg0 + 0xA8) * 0x28;
-    if (*(u8*)(e2 + 0x111) != 0) {
-        u8* s2 = *(u8**)(e2 + 0x118);
-        (*(void (**)(void*, s32))(*(u8**)(s2 + 0x138) + 0x2C))(s2, 2);
-    }
-}
-
-// 0x800336DC
-// Sets up the two HUD element pairs from arg1/arg2 and re-sends their positions.
-void Gem_SetElements(u8* arg0, u8* arg1, u8* arg2) {
-    *(u8**)(arg0 + 0x18) = arg1;
-    *(s32*)(arg0 + 0x14) = 0;
-    *(u8**)(arg0 + 0x1C) = arg2;
-    *(void**)(arg0 + 0x58) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0x0A23635FU);
-    if (arg1 != NULL) {
-        *(s32*)(arg0 + 0x8) = 0;
-        *(f32*)(arg0 + 0x3C) = *(f32*)(arg1 + 0x74);
-        *(f32*)(arg0 + 0x40) = *(f32*)(arg1 + 0x78);
-        *(f32*)(arg0 + 0x44) = *(f32*)(arg1 + 0x7C);
-        *(f32*)(arg0 + 0x48) = *(f32*)(arg1 + 0x68);
-        *(f32*)(arg0 + 0x4C) = *(f32*)(arg1 + 0x6C);
-        *(f32*)(arg0 + 0x50) = *(f32*)(arg1 + 0x70);
-        *(f32*)(arg2 + 0x68) = *(f32*)(arg1 + 0x68);
-        *(f32*)(arg2 + 0x6C) = *(f32*)(arg1 + 0x6C);
-        *(f32*)(arg2 + 0x70) = *(f32*)(arg1 + 0x70);
-        (*(void (**)(void*, s32))(*(u8**)(arg1 + 0x138) + 0x30))(arg1, 2);
-        (*(void (**)(void*, s32))(*(u8**)(arg2 + 0x138) + 0x30))(arg2, 2);
-        *(f32*)(arg1 + 0x68) = lbl_805FCD9C;
-        *(f32*)(arg1 + 0x6C) = lbl_805FCD9C;
-        *(f32*)(arg1 + 0x70) = lbl_805FCD88;
-        (*(void (**)(void*, s32))(*(u8**)(arg1 + 0x138) + 0x2C))(arg1, 0x38);
-        if (arg2 != NULL) {
-            *(f32*)(arg2 + 0x68) = lbl_805FCD9C;
-            *(f32*)(arg2 + 0x6C) = lbl_805FCD9C;
-            *(f32*)(arg2 + 0x70) = lbl_805FCD88;
-            (*(void (**)(void*, s32))(*(u8**)(arg2 + 0x138) + 0x2C))(arg2, 0x38);
-        }
-        (*(void (**)(void*, s32))(*(u8**)(arg1 + 0x138) + 0x2C))(arg1, 0x38);
-        (*(void (**)(void*, s32))(*(u8**)(arg2 + 0x138) + 0x2C))(arg2, 0x38);
-    }
-}
-
-// 0x80036618
-// Ticks the timers at +0x640 and +0x258 and swaps textures for the state at +0x280.
-void DropCatch_UpdateFaceImage(u8* arg0, f32 farg0) {
-    if (*(f32*)(arg0 + 0x640) > lbl_805FCDBC) {
-        *(f32*)(arg0 + 0x640) = *(f32*)(arg0 + 0x640) - farg0;
-    } else {
-        ScriptValue tex = UITextureList_GetTexture(0x6C375453U, 0);
-        u8* img = *(u8**)(arg0 + 0x59C);
-        UIImage_SetTexture(*(u32*)img, tex);
-        u8* o = *(u8**)(arg0 + 0x59C);
-        (*(void (**)(void*, s32))(*(u8**)(o + 0x138) + 0x2C))(o, 0x1A);
-    }
-    for (s32 i = 0; i < 10; i++) {
-        u8* p = arg0 + i * 4;
-        if (*(f32*)(p + 0x258) > lbl_805FCDBC) {
-            *(f32*)(p + 0x258) = *(f32*)(p + 0x258) - farg0;
-        } else {
-            s32 k = *(s32*)(p + 0x280);
-            if (k != 0) {
-                u8* sub = NULL;
-                u32 hash = 0;
-                if (k == 1) {
-                    sub = *(u8**)(p + 0x198);
-                    hash = 0xACCED4C1U;
-                } else if (k == 2) {
-                    sub = *(u8**)(p + 0x2A8);
-                    hash = 0xD2D850FCU;
-                } else if (k == 4) {
-                    sub = *(u8**)(p + 0x368);
-                    hash = 0x3095961FU;
-                } else if (k == 8) {
-                    sub = *(u8**)(p + 0x428);
-                    hash = 0x2EFDE767U;
-                }
-                if (sub != NULL) {
-                    UIImage_SetTexture(*(u32*)sub, UITextureList_GetTexture(hash, 0));
-                    (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x1A);
-                    *(s32*)(p + 0x280) = 0;
-                }
-            }
-        }
-    }
-}
-
-// 0x80036EE0
-// Projects the point arg1 into the camera frame at +0x810, fills the 3 vector slots at +0x804 and sets the flag at +0x814.
-void ScrubImage_MoveBrush(u8* arg0, u8* arg1) {
-    u8* cam = *(u8**)(arg0 + 0x810);
-    f32 dx = *(f32*)(arg1 + 0x0) - *(f32*)(cam + 0x68);
-    f32 dy = *(f32*)(arg1 + 0x4) - *(f32*)(cam + 0x6C);
-    f32 dz = *(f32*)(arg1 + 0x8) - lbl_805FCEBC;
-    f32 c = cosf(lbl_805FCEE0);
-    f32 s = sinf(lbl_805FCEE0);
-    f32 ns = -s;
-    f32 dxc = dx * c;
-    f32 dys = dy * ns;
-    f32 A = lbl_805FCED0 + (dy * c + dx * s);   // y component before halving
-    f32 B = lbl_805FCED0 + (dxc + dys);          // x component before halving
-    f32 pt[3];
-    pt[0] = B * lbl_805FCEE4;
-    pt[1] = A * lbl_805FCEE4;
-    pt[2] = dz * lbl_805FCEE4;
-    ScrubImage_MarkStroke(arg0, (f32*)(arg0 + 0x804), pt);
-    *(f32*)(arg0 + 0x804) = pt[0];
-    *(f32*)(arg0 + 0x808) = pt[1];
-    *(f32*)(arg0 + 0x80C) = pt[2];
-    f32 ratio = *(f32*)(arg0 + 0x81C) / *(f32*)(arg0 + 0x818);
-    *(s32*)(arg0 + 0x814) = (ratio > lbl_80347670[*(s32*)(arg0 + 0x820)]) ? 1 : 0;
 }
 
 // 0x80042CC0
@@ -367,72 +184,6 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
     }
     gSelectedPart = -1;
     lbl_805FB0BE = 0;
-}
-
-// 0x800698DC
-// Frees the buffer table at +0x194 and the object at +0x8C, then releases the slot at +0x160.
-void Prop_Teardown(u8* arg0) {
-    if (*(u8**)(arg0 + 0x194) != NULL && *(s32*)(arg0 + 0x1A4) > 1) {
-        s32 off = 0;
-        for (s32 i = 0; i < *(s32*)(arg0 + 0x1A4); i++) {
-            u8* e = *(u8**)(*(u8**)(arg0 + 0x194) + off);
-            if (e != NULL) {
-                fn_801B1668(e);
-                BufferFree(*(void**)(*(u8**)(arg0 + 0x194) + off));
-                *(void**)(*(u8**)(arg0 + 0x194) + off) = NULL;
-            }
-            off += 4;
-        }
-        BufferFree(*(void**)(arg0 + 0x194));
-        *(void**)(arg0 + 0x194) = NULL;
-        *(void**)(arg0 + 0x8C) = NULL;
-    } else {
-        u8* m = *(u8**)(arg0 + 0x8C);
-        if (m != NULL) {
-            fn_801B1668(m);
-            *(void**)(arg0 + 0x8C) = NULL;
-        }
-    }
-    fn_801B4520(arg0);
-    u8* o = *(u8**)(arg0 + 0x160);
-    if (o != NULL) {
-        (*(void (**)(void*))(*(u8**)o + 0x58))(o);
-    }
-    *(void**)(arg0 + 0x160) = NULL;
-    *(s32*)(arg0 + 0x164) = -1;
-}
-
-// 0x80076654
-// Adjusts the meter at +0x6BC by a lookup table and sends three events for slot arg1.
-void SpiritDrums_StrikeSlot(u8* arg0, s32 arg1) {
-    s32 r30 = fn_80076928(arg0 + arg1 * 0x38 + 0x5D8, arg0);
-    if (fn_800771F8(*(u8**)(arg0 + 0x6CC)) != 0) {
-        r30 = 0;
-    }
-    u32 r29 = (r30 != 0) ? 0x633B1840U : 0x4E0DA72DU;
-    if (r30 != 0) {
-        s32 t = *(s32*)(arg0 + 0x6C0);
-        *(s32*)(arg0 + 0x6C0) = t + 1;
-        s32 k = RaySceneTest((void*)(s64)t);
-        f32 v = *(f32*)(arg0 + 0x6BC) + lbl_80347260[k];
-        *(f32*)(arg0 + 0x6BC) = v;
-        if (v > lbl_805FD664) {
-            *(f32*)(arg0 + 0x6BC) = lbl_805FD664;
-        }
-    } else {
-        s32 k = RaySceneTest((void*)0x4E0E0000U);
-        f32 v = *(f32*)(arg0 + 0x6BC) + lbl_80347270[k];
-        *(f32*)(arg0 + 0x6BC) = v;
-        if (v < lbl_805FD650) {
-            *(f32*)(arg0 + 0x6BC) = lbl_805FD650;
-        }
-    }
-    s32 off = arg1 * 4;
-    s32 sel = (*(s32*)(arg0 + 0x6C8) * 0x10) & 0x10;
-    EventSend(gEventMgr, *(void**)(arg0 + sel + off + 0x5B4), NULL, r29, 0, 0, 1, 0);
-    EventSend(gEventMgr, *(void**)(arg0 + off + 0x584), NULL, r29, 0, 0, 1, 0);
-    EventSend(gEventMgr, *(void**)(arg0 + off + 0x5A4), NULL, r29, 0, 0, 1, 0);
-    *(s32*)(arg0 + 0x6C8) = *(s32*)(arg0 + 0x6C8) + 1;
 }
 
 // 0x80077218

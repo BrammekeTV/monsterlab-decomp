@@ -25,9 +25,6 @@ void  StickRead(s32 channel, f32* x, f32* y);                                   
 
 void  fn_800C0660(u8* p, f32* pos);                                             // 0x800C0660
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
-void  MemFreeSmall(void* p);                                                   // 0x801D4340
-
-u8* fn_8021F3F0(u8* p, s32 del);                                              // 0x8021F3F0
 
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: world block pointer)
 extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
@@ -192,30 +189,6 @@ void fn_800BB520(u8* arg0) {
     pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
     fn_800C0660(arg0 + 0x240, pos);
     *(f32*)(arg0 + 0x8C) = lbl_805FE230;
-}
-
-// 0x80076FCC
-// Calls the virtual at +0x1C +0x8 (arg 1) on each of the four pointers at +0x14..+0x20, then
-// frees the four buffers at +0x1228..+0x1234 and the one at +0x1238; deletes arg0 if arg1 > 0.
-void* SpiritDrumsMidi_Delete(u8* arg0, s32 arg1) {
-    s32 i;
-
-    if (arg0 != NULL) {
-        for (i = 0; i < 4; i++) {
-            u8* obj = *(u8**)(arg0 + 0x14 + i * 4);
-            if (obj != NULL) {
-                u8* sub = *(u8**)(obj + 0x1C);
-                ((void (*)(u8*, s32))(*(void**)(sub + 0x8)))(obj, 1);
-            }
-        }
-        fn_8021F3F0(*(u8**)(arg0 + 0x1238), 1);
-        MemFreeSmall(*(void**)(arg0 + 0x1228));
-        MemFreeSmall(*(void**)(arg0 + 0x122C));
-        MemFreeSmall(*(void**)(arg0 + 0x1230));
-        MemFreeSmall(*(void**)(arg0 + 0x1234));
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 // 0x800822A8

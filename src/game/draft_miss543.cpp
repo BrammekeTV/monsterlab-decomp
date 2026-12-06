@@ -8,8 +8,7 @@ extern "C++" void fn_800C537C(u8* p);          // 0x800C537C (small_800C.cpp def
 void fn_800C5F44(u8* p);                       // 0x800C5F44
 void fn_800CD014(void);                        // 0x800CD014
 s32 fn_800AEFEC(u8* p, s32 arg1, s32 arg2);    // 0x800AEFEC
-u32 ExperimentUIScreenHash(s32 flags);                    // 0x80070270
-void UIScreen_PopScreen(u32 hash);
+
 extern f32 lbl_805FDDD0;                       // 0x805FDDD0
 }
 
@@ -55,11 +54,6 @@ void fn_801ACF90(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) * *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x10) = *(f32*)(arg0 + 0x10) * *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x20) * *(f32*)(arg1 + 0x8);
-}
-
-// 0x80076390
-void SpiritDrums_PopScreen(void) {
-    UIScreen_PopScreen(ExperimentUIScreenHash(0x8000));
 }
 
 // 0x80090648

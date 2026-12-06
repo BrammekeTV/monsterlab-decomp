@@ -12,11 +12,11 @@ extern "C" {
 typedef void (*FreeFn)(void* p, void* heap);
 
 extern "C++" void*        SpawnHelperAttached(void* a, void* owner, void* b);   // 0x8000C508 (C++ linkage, game_spawn.cpp)
-extern "C++" void*        gEventMgr;       // 0x805FB6C8
+
 extern "C++" void*        gScreenSets;     // 0x805FB654
 
 extern "C" {
-void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
 void*  IdPoolNext(void* pool);                                                                  // 0x801E6EB0
 
 void*  ScreenSetFindWidget(void* set, u32 hash);                                                // 0x80198E34
@@ -25,8 +25,6 @@ void   SirFinishLoad(void* loader, void** handle);                              
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);                 // 0x801E6138
 u32    StringHash(const char* s);                                                               // 0x801EB704
 int    SysSprintf(char* buf, const char* fmt, ...);
-
-BOOL   ZoneIsLoaded(void* world, s32 zone);                                                     // 0x8012F408
 
 BOOL   fn_8013E464(void);                                                                       // 0x8013E464
 void   fn_8016964C(u8* mgr, u8* tex);                                                           // 0x8016964C
@@ -40,7 +38,6 @@ void   fn_8018A5F4(void* p);                                                    
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                                         // 0x80198C34
 char*  fn_801D8ADC(char* s);                                                                    // 0x801D8ADC
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
-void   fn_801EBA20(void* list, void* item);                                                     // 0x801EBA20
 
 extern u8          gIdPool[];                // 0x8048A8F0
 extern u8          gWorldState[];            // 0x803E6D00
@@ -247,59 +244,6 @@ void EnterName_DelLetter(void) {
     if (*(u8*)(lbl_805FB2B8 + 0x14) == 0) {
         c = 0;
         EnterName_AddLetter(&c);
-    }
-}
-
-// 0x801BA108
-// Checks the pending-event ring buffer (head +0x410, tail +0x418, 0x40 entries of 16 bytes)
-// for an event matching the entity's ids (+0xEC/+0xF0/+0xF4) and flags the entity (+0x4)->0x20
-// with 0x200 on the first match.
-void EventMgrFlushFor(u8* arg0, u8* arg1) {
-    u32 idB = *(u32*)(arg1 + 0xF0);
-    u32 idA = *(u32*)(arg1 + 0xEC);
-    u32 idC = *(u32*)(arg1 + 0xF4);
-    if (idB == 0 && idC == 0) return;
-    u32 head = *(u32*)(arg0 + 0x410);
-    u32 tail = *(u32*)(arg0 + 0x418);
-    while (head != tail) {
-        u8* ent = arg0 + 0x410 + head * 16;
-        head++;
-        if (head == 0x40) head = 0;
-        if ((*(u32*)(ent + 0x10) == idA && *(u32*)(ent + 0xC) == idB) || *(u32*)(ent + 0xC) == idC) {
-            u8* ctl = *(u8**)(arg1 + 0x4);
-            *(s32*)(ctl + 0x20) = *(s32*)(ctl + 0x20) | 0x200;
-            return;
-        }
-    }
-}
-
-// 0x801BA4B4
-// Ticks the delayed-event list: counts each entry's timer (+0x14) down by dt; at zero it sends
-// the event (if the target's zone is still loaded) and either removes the entry or re-arms the
-// timer with its repeat interval (+0x18); entries with a dead target are removed.
-void EventMgrTick(void* mgr, f32 dt) {
-    u8* link = *(u8**)(*(u8**)mgr + 0x14);
-    u8* it = link != NULL ? link + 8 : NULL;
-    while (it != NULL) {
-        u8* nextLink = *(u8**)(it - 4);
-        u8* next = nextLink != NULL ? nextLink + 8 : NULL;
-        f32 t = *(f32*)(it + 0x14) - dt;
-        *(f32*)(it + 0x14) = t;
-        if (t <= 0.0f) {
-            if (*(void**)(it + 0x0) != NULL && ZoneIsLoaded(gWorldState, *(s32*)(it + 0x4))) {
-                EventSend(gEventMgr, *(void**)(it + 0x0), NULL, *(u32*)(it + 0x8), *(s32*)(it + 0xC),
-                          *(s32*)(it + 0x10), 1, 0);
-                f32 repeat = *(f32*)(it + 0x18) - 0.0f;
-                if (repeat > -0.0001f && repeat < 0.0001f) {
-                    fn_801EBA20(*(void**)mgr, it);
-                } else {
-                    *(f32*)(it + 0x14) = *(f32*)(it + 0x18);
-                }
-            } else {
-                fn_801EBA20(*(void**)mgr, it);
-            }
-        }
-        it = next;
     }
 }
 

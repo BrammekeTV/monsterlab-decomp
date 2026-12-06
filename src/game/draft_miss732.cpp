@@ -8,13 +8,10 @@ extern "C" {
 
 extern "C" {
 
-extern f32 lbl_803475C0[];                                        // 0x803475C0 (RGBA, 4 floats)
 }
 
 extern "C" {
 
-void QuatGetForward(Vec3* out, const Quat* q);                    // 0x801454CC
-void fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 void ExperimentBase_Reset(u8* p);                                          // 0x80070460
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                            // 0x800712BC
 void fn_8007E354(u8* p, u32 hash);
@@ -34,98 +31,9 @@ extern f32 lbl_80346A48[];                                        // 0x80346A48
 
 extern "C++" u8 gWorldState[];                                    // 0x803E6D00
 
-typedef void (*VCallFn)(void*, s32);
 typedef f32 (*VCallF)(void*);
 
 extern "C" {
-
-// 0x8003C478
-// Six pairs of objects: each is tinted lbl_803475C0 when within 128 units (xy) of the
-// reference object at +0x924, otherwise white; then its virtual slot 0x2C is called with 0x20.
-void TomatoSlap_UpdateHighlights(u8* arg0) {
-    u8* ref = *(u8**)(arg0 + 0x924);
-    f32 rx = *(f32*)(ref + 0x68);
-    f32 ry = *(f32*)(ref + 0x6C);
-    for (s32 i = 0; i < 6; i++) {
-        for (s32 k = 0; k < 2; k++) {
-            u8* o = *(u8**)(arg0 + (k == 0 ? 0x22C : 0x27C) + i * 4);
-            f32 dx = rx - *(f32*)(o + 0x68);
-            f32 dy = ry - *(f32*)(o + 0x6C);
-            if (0.0f * 0.0f + (dx * dx + dy * dy) <= 16384.0f) {
-                *(f32*)(o + 0x80) = lbl_803475C0[0];
-                *(f32*)(o + 0x84) = lbl_803475C0[1];
-                *(f32*)(o + 0x88) = lbl_803475C0[2];
-                *(f32*)(o + 0x8C) = lbl_803475C0[3];
-            } else {
-                *(f32*)(o + 0x80) = 255.0f;
-                *(f32*)(o + 0x84) = 255.0f;
-                *(f32*)(o + 0x88) = 255.0f;
-                *(f32*)(o + 0x8C) = 255.0f;
-            }
-            o = *(u8**)(arg0 + (k == 0 ? 0x22C : 0x27C) + i * 4);
-            (*(VCallFn*)(*(u8**)(o + 0x138) + 0x2C))(o, 0x20);
-        }
-    }
-}
-
-// 0x80065974
-// Orients the object (entity at +0x4) along the direction vector at +0x1AC..+0x1B4 projected
-// onto the xy plane, building an up vector as direction x (0,0,1) (or the current forward if the
-// direction is degenerate), then applies it with fn_801458B0 and sets the dirty flags.
-void Projectile_OrientToVelocity(u8* arg0) {
-    if (*(s32*)(arg0 + 0x254) == 0) return;
-
-    f32 dx = *(f32*)(arg0 + 0x1AC);
-    f32 dy = *(f32*)(arg0 + 0x1B0);
-    f32 dz = *(f32*)(arg0 + 0x1B4);
-    if (dx <= 0.0001f && dx >= -0.0001f && dy <= 0.0001f && dy >= -0.0001f && dz <= 0.0001f &&
-        dz >= -0.0001f)
-        return;
-
-    f32 n[3];  // normalized direction
-    f32 sum = dz * dz + (dx * dx + dy * dy);
-    if (sum == 0.0f) {
-        n[0] = n[1] = n[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(sum);
-        n[0] = dx * inv;
-        n[1] = dy * inv;
-        n[2] = dz * inv;
-    }
-
-    f32 flat[3] = {n[0], n[1], 0.0f};
-    f32 up[3];
-    if (flat[0] <= 0.0001f && flat[0] >= -0.0001f && flat[1] <= 0.0001f && flat[1] >= -0.0001f &&
-        flat[2] <= 0.0001f && flat[2] >= -0.0001f) {
-        Vec3 fwd;
-        QuatGetForward(&fwd, (const Quat*)(*(u8**)(arg0 + 0x4) + 0xC));
-        up[0] = fwd.x;
-        up[1] = fwd.y;
-        up[2] = fwd.z;
-    } else {
-        f32 s2 = flat[2] * flat[2] + (flat[0] * flat[0] + flat[1] * flat[1]);
-        f32 d[3];
-        if (s2 == 0.0f) {
-            d[0] = d[1] = d[2] = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(s2);
-            d[0] = flat[0] * inv;
-            d[1] = flat[1] * inv;
-            d[2] = flat[2] * inv;
-        }
-        // up = d x (0,0,1)
-        up[0] = d[1] * 1.0f - d[2] * 0.0f;
-        up[1] = d[2] * 0.0f - d[0] * 1.0f;
-        up[2] = d[0] * 0.0f - d[1] * 0.0f;
-    }
-    f32 c[3];  // up x n
-    c[0] = up[1] * n[2] - up[2] * n[1];
-    c[1] = up[2] * n[0] - up[0] * n[2];
-    c[2] = up[0] * n[1] - up[1] * n[0];
-    fn_801458B0((f32*)(*(u8**)(arg0 + 0x4) + 0xC), n, c);
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-}
 
 // 0x8007E0DC
 // Aim-minigame setup: places the target entity (arg0+0x29C) at a world-state record xy
