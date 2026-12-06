@@ -59,10 +59,10 @@ void PathSegment_StepLine(f32* out, u8* p, f32 v);
 void CatchMinigame_CountResult(u8* g, s32 kind);
 void CatchObject_Setup(u8* elem, void* found);
 void CatchObject_Tick(u8* p);
-void fn_800328A0(u8* obj, f32 t);
-void fn_800330E0(u8* elem, f32 dt);
-void fn_80031AA4(u8* p);
-void fn_80032A48(u8* p);
+void Pickaxe_Update(u8* obj, f32 t);
+void Gem_Update(u8* elem, f32 dt);
+void GemMining_ScatterGems(u8* p);
+void Pickaxe_ClassifyHit(u8* p);
 void fn_8006FAF4(u8* p, s32 a);
 void fn_80081E84(u8* self);
 void* UIAnim_FindByName(void* set, u32 hash);
@@ -265,18 +265,18 @@ void CatchObject1_Tick(u8* p) {
 // 0x80031C68
 // Per-frame update of the minigame object: refreshes the base/pointer state, fires the
 // events for the current keyframe entries and advances the timer.
-void fn_80031C68(u8* p, f32 dt) {
+void GemMining_Update(u8* p, f32 dt) {
     s32 i;
     CatchMinigame_UpdatePointer(p);
     CatchMinigame_UpdateBase(p, dt);
-    fn_800328A0(*(u8**)(p + 0xCC), dt);
+    Pickaxe_Update(*(u8**)(p + 0xCC), dt);
     if (*(s32*)(*(u8**)(p + 0xCC) + 0x44) == 5) {
         EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0x3C98014Au, 0, 0, 1, 0);
     }
 
     for (i = 0; i < *(s32*)(p + 0xA8); i++) {
         u8* elem = *(u8**)(p + 0xC0) + i * 0x60;
-        fn_800330E0(elem, dt);
+        Gem_Update(elem, dt);
         s32 t = *(s32*)(elem + 0x8);
         if (t == 2) {
             *(s32*)(p + 0xE0) = 0;
@@ -291,9 +291,9 @@ void fn_80031C68(u8* p, f32 dt) {
 
     f32 timer = *(f32*)(p + 0xD4) + dt;
     *(f32*)(p + 0xD4) = timer;
-    if (timer >= *(f32*)(p + 0xD8)) fn_80031AA4(p);
+    if (timer >= *(f32*)(p + 0xD8)) GemMining_ScatterGems(p);
 
-    fn_80032A48(*(u8**)(p + 0xCC));
+    Pickaxe_ClassifyHit(*(u8**)(p + 0xCC));
     if (*(s32*)(p + 0xD0) >= *(s32*)(p + 0x9C)) {
         EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0xC608C842u, 0, 0, 1, 0);
     }

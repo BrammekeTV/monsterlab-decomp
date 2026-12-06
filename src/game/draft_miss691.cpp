@@ -173,7 +173,7 @@ u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
 // 0x80032CFC
 // Clamps the float rectangle stored in arg0 against the values in arg1, derives the
 // 4 bounds (+/-2 margin) and writes the position of the owner object at +0x68/+0x6C.
-void fn_80032CFC(u8* arg0, u8* arg1) {
+void Pickaxe_ClampPosition(u8* arg0, u8* arg1) {
     u8* obj = *(u8**)(arg0 + 0x0);
     f32 sp8 = *(f32*)(obj + 0x68) - *(f32*)(arg0 + 0x4);
     f32 f3 = *(f32*)(arg1 + 0x0);
@@ -220,7 +220,7 @@ void fn_80032CFC(u8* arg0, u8* arg1) {
 // 0x8003639C
 // Picks a bit mask (1, 2 or 4 for a single side, else the combined mask) from three
 // counters at +0x254, +0x424 and +0x364, using RandomU32 when more than one side is set.
-s32 fn_8003639C(u8* arg0) {
+s32 DropCatch_PickLaneMask(u8* arg0) {
     s32 r30 = 1;
     s32 r7 = *(s32*)(arg0 + 0x254);
     s32 r5 = *(s32*)(arg0 + 0x424);

@@ -192,7 +192,7 @@ void FieldRepair_ReadStick(u8* arg0) {
 
 // 0x800336DC
 // Sets up the two HUD element pairs from arg1/arg2 and re-sends their positions.
-void fn_800336DC(u8* arg0, u8* arg1, u8* arg2) {
+void Gem_SetElements(u8* arg0, u8* arg1, u8* arg2) {
     *(u8**)(arg0 + 0x18) = arg1;
     *(s32*)(arg0 + 0x14) = 0;
     *(u8**)(arg0 + 0x1C) = arg2;
@@ -227,7 +227,7 @@ void fn_800336DC(u8* arg0, u8* arg1, u8* arg2) {
 
 // 0x80036618
 // Ticks the timers at +0x640 and +0x258 and swaps textures for the state at +0x280.
-void fn_80036618(u8* arg0, f32 farg0) {
+void DropCatch_UpdateFaceImage(u8* arg0, f32 farg0) {
     if (*(f32*)(arg0 + 0x640) > lbl_805FCDBC) {
         *(f32*)(arg0 + 0x640) = *(f32*)(arg0 + 0x640) - farg0;
     } else {

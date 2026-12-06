@@ -144,7 +144,7 @@ u8* FieldRepair_Delete(u8* p, s32 del) {
 // 0x80036574
 // Calls Challenge_PlayChatter2 once when the float at +0x6C is in (0, 0.5 * [+0x78]), the sum of the words at
 // +0x424, +0x364 and +0x254 is below half of [+0x5F4] (signed compare), and the flag at +0x634 is clear.
-void fn_80036574(u8* p) {
+void DropCatch_PlayChatter2(u8* p) {
     u32 cap = *(u32*)(p + 0x5F4);
     s32 half = ((s32)((cap >> 31) + cap)) >> 1;
     s32 sum = *(s32*)(p + 0x424) + (*(s32*)(p + 0x364) + *(s32*)(p + 0x254));

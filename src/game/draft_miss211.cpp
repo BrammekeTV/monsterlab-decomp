@@ -116,7 +116,7 @@ u8* BugCatchStraightTarget_Delete(u8* p, s32 del) {
 }
 
 // 0x80032EDC
-u8* fn_80032EDC(u8* p) {
+u8* Gem_Init(u8* p) {
     *(s32*)(p + 0x0) = 0;
     *(s32*)(p + 0x4) = 0;
     *(s32*)(p + 0x8) = 7;

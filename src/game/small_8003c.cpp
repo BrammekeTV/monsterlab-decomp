@@ -38,21 +38,21 @@ void  operator_delete(void* p);                             // 0x801D426C
 
 // 0x800344B4
 // Sets the flag at +0x624 after the shared reset call (Challenge_StopTimer).
-void fn_800344B4(u8* p) {
+void DropCatch_StopTimer(u8* p) {
     Challenge_StopTimer(p);
     *(s32*)(p + 0x624) = 1;
 }
 
 // 0x800344E8
 // Sets the flag at +0x624 after the shared reset call (Challenge_ClearResult).
-void fn_800344E8(u8* p) {
+void DropCatch_ClearResult(u8* p) {
     Challenge_ClearResult();
     *(s32*)(p + 0x624) = 1;
 }
 
 // 0x80034ABC
 // If the flag at +0x644 is set, removes the entry at +0x90 from the global list and clears the flag.
-void fn_80034ABC(u8* p) {
+void DropCatch_SendFinished(u8* p) {
     if (*(u8*)(p + 0x644) != 0) {
         fn_801B3378(fn_801B3308(), p + 0x90);
         *(u8*)(p + 0x644) = 0;
@@ -61,7 +61,7 @@ void fn_80034ABC(u8* p) {
 
 // 0x800364D0
 // Advances the counter at +0x63C; when it reaches 3 it resets to 0 and calls Challenge_PlayChatter0.
-void fn_800364D0(u8* p) {
+void DropCatch_PlayChatter0(u8* p) {
     s32 n = *(s32*)(p + 0x63C);
     if (n < 3) {
         *(s32*)(p + 0x63C) = n + 1;
@@ -73,7 +73,7 @@ void fn_800364D0(u8* p) {
 
 // 0x8003651C
 // Clears the counter at +0x63C, then advances the counter at +0x638; at 2 it resets to 0 and calls Challenge_PlayChatter1.
-void fn_8003651C(u8* p) {
+void DropCatch_PlayChatter1(u8* p) {
     s32 n = *(s32*)(p + 0x638);
     *(s32*)(p + 0x63C) = 0;
     if (n < 2) {

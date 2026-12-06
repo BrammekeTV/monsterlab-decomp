@@ -148,7 +148,7 @@ extern "C" u8* CatchObject5_Remove(u8* a3) {
 }
 
 // 0x800317A0
-extern "C" void fn_800317A0(u8* a3, f32 f1) {
+extern "C" void GemMining_UpdateHints(u8* a3, f32 f1) {
     Challenge_UpdateHints(a3, f1);
 }
 
@@ -158,12 +158,12 @@ extern "C" void fn_800317A4(void) {
 }
 
 // 0x80031F04
-extern "C" void fn_80031F04(u8* a3) {
+extern "C" void GemMining_StopTimer(u8* a3) {
     Challenge_StopTimer(a3);
 }
 
 // 0x80031F08
-extern "C" void fn_80031F08(void) {
+extern "C" void GemMining_ClearResult(void) {
     Challenge_ClearResult();
 }
 
@@ -193,12 +193,12 @@ extern "C" void fn_80034388(void) {
 }
 
 // 0x8003438C
-extern "C" void fn_8003438C(u8* a3) {
+extern "C" void DropCatch_ResetHintTimer(u8* a3) {
     Challenge_ResetHintTimer(a3);
 }
 
 // 0x80034390
-extern "C" void fn_80034390(u8* a3, f32 f1) {
+extern "C" void DropCatch_UpdateHints(u8* a3, f32 f1) {
     Challenge_UpdateHints(a3, f1);
 }
 

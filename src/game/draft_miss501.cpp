@@ -128,7 +128,7 @@ void * fn_801EE160(u8 * p, s32 del) {
 
 // 0x80034B04
 // Deleting destructor: sets the vtable, detaches the flagged sub-object, tears down the sub-object at +0x90 and the base.
-u8 * fn_80034B04(u8 * p, s32 del) {
+u8 * DropCatch_Delete(u8 * p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80357E80;
         if (*(u8*)(p + 0x644) != 0) {

@@ -125,7 +125,7 @@ static void EnsureVoiceSfxHandle(void) {
 // Per-frame update of the falling items of one team (1, 2, 4 or 8; anything else is treated as 8).
 // Each active item accelerates down, drops to the floor line, then either gets caught (near the
 // catcher at +0x59C) or lands and is lost; the catch/miss sounds, rumble and UI images follow.
-void fn_80035164(u8* c, s32 team, f32 dt) {
+void DropCatch_UpdateLane(u8* c, s32 team, f32 dt) {
     f32 reach;       // per-team catch radius
     u8** slots;      // item UI objects
     s32* count;      // items still falling

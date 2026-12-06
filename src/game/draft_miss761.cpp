@@ -16,10 +16,10 @@ void* fn_80209814(void* v);                                  // 0x80209814
 void* memset(void* p, int c, unsigned long n);
 void  operator_delete(void* p);                              // 0x801D426C
 
-void  fn_800325D8(u8* arg0, f32 dt);                         // 0x800325D8
-void  fn_80031F84(s32 arg0);                                 // 0x80031F84
-void  fn_80032A98(u8* arg0);                                 // 0x80032A98
-void  fn_80032CFC(u8* arg0, u8* arg1);                       // 0x80032CFC
+void  Pickaxe_UpdateSwing(u8* arg0, f32 dt);                         // 0x800325D8
+void  GemMiningAddProgress(s32 arg0);                                 // 0x80031F84
+void  Pickaxe_FindTarget(u8* arg0);                                 // 0x80032A98
+void  Pickaxe_ClampPosition(u8* arg0, u8* arg1);                       // 0x80032CFC
 void* BattleScene_Delete(u8* arg0, s32 arg1);                       // 0x80040A08
 u8*   fn_8007F900(u8* mgr, s32 type);                        // 0x8007F900
 void  fn_800822A8(u8* arg0, u8* arg1);                       // 0x800822A8
@@ -64,9 +64,9 @@ extern "C" {
 
 // 0x800328A0
 // Per-frame update: projects the world position (+0xDC..+0xE4) to screen space and, if it moved
-// 5 or more pixels from the cached screen position (+4/+8), pushes it to fn_80032CFC; then runs
+// 5 or more pixels from the cached screen position (+4/+8), pushes it to Pickaxe_ClampPosition; then runs
 // the two sub-updates and sends slot 0x2C (arg 0x1A) to the object at +0.
-void fn_800328A0(u8* p, f32 dt) {
+void Pickaxe_Update(u8* p, f32 dt) {
     f32 sp68[3];
     f32 halfH = 0.5f * (f32)gScreenHeight;
     f32 halfW = 0.5f * (f32)gScreenWidth;
@@ -79,10 +79,10 @@ void fn_800328A0(u8* p, f32 dt) {
         sp68[0] = sx;
         sp68[1] = sy;
         sp68[2] = *(f32*)(*(u8**)p + 0x70);
-        fn_80032CFC(p, (u8*)sp68);
+        Pickaxe_ClampPosition(p, (u8*)sp68);
     }
-    fn_80032A98(p);
-    fn_800325D8(p, dt);
+    Pickaxe_FindTarget(p);
+    Pickaxe_UpdateSwing(p, dt);
     u8* obj = *(u8**)p;
     (*(SlotFn*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x1A);
 }
@@ -98,7 +98,7 @@ void fn_800328A0(u8* p, f32 dt) {
 //  5: copy the gem transform to the object at +0x1C and +0x54, play a sound, go to 6.
 //  6: count down +0x2C, then park the object at +0x1C off screen and go to 7.
 //  7: once the gem fell below 398 or is gone, hide it, add +0x10 to the progress and go to 3.
-void fn_800330E0(u8* p, f32 dt) {
+void Gem_Update(u8* p, f32 dt) {
     u32 state = *(u32*)(p + 0x8);
     if (state > 7) return;
     switch (state) {
@@ -256,7 +256,7 @@ void fn_800330E0(u8* p, f32 dt) {
         if (!(*(f32*)(g + 0x6C) > 398.0f) && *(s32*)(g + 0x10) != 0) return;
         (*(SlotFn*)(*(u8**)(g + 0x138) + 0x30))(g, 0x1A);
         *(u8*)(p + 0x5C) = 0;
-        fn_80031F84(*(s32*)(p + 0x10));
+        GemMiningAddProgress(*(s32*)(p + 0x10));
         *(s32*)(p + 0x8) = 3;
         fn_8019BC80(*(u8**)(p + 0x18), 1);
         return;

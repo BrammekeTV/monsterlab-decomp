@@ -16,14 +16,14 @@ int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EF8
 void  CatchMinigame_UpdateBase(void* g, f32 dt);                 // 0x800224C4
 void  Challenge_ResetHintTimer(u8* p);                                        // 0x800223DC
 void  BugCatchHand_SetMarker(u8* obj, f32* v, u8* el);                      // 0x8002BE88
-void  fn_80032CFC(u8* arg0, u8* arg1);                           // 0x80032CFC
-s32   fn_80032574(u8* p);                                        // 0x80032574
-void  fn_80032E44(u8* p, u8* obj);                               // 0x80032E44
-void  fn_80032EB0(u8* p, s32 a, u8* b);                          // 0x80032EB0
-void  fn_80032FBC(u8* p);                                        // 0x80032FBC
-void  fn_800336DC(u8* a, u8* b, u8* c);                          // 0x800336DC
-void  fn_80033958(u8* p);                                        // 0x80033958
-u8*   fn_80034048(u8* p);                                        // 0x80034048
+void  Pickaxe_ClampPosition(u8* arg0, u8* arg1);                           // 0x80032CFC
+s32   Pickaxe_UpdateSwingState(u8* p);                                        // 0x80032574
+void  Pickaxe_SetSprayElement(u8* p, u8* obj);                               // 0x80032E44
+void  Pickaxe_SetGems(u8* p, s32 a, u8* b);                          // 0x80032EB0
+void  Gem_Shake(u8* p);                                        // 0x80032FBC
+void  Gem_SetElements(u8* a, u8* b, u8* c);                          // 0x800336DC
+void  Gem_Hide(u8* p);                                        // 0x80033958
+u8*   Gem_GetShatterElement(u8* p);                                        // 0x80034048
 void* UIAnim_FindByName(void* set, u32 hash);                          // 0x80198F1C
 s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                 // 0x8019BBA4
 s32   fn_8019BC80(u8* arg0, u32 arg1);                           // 0x8019BC80
@@ -38,7 +38,7 @@ void  fn_801F916C(f32* out, u8* p, s32 a);                       // 0x801F916C
 void  fn_801F94B0(u8* p, s32 v);                                 // 0x801F94B0
 void* fn_80209814(void* v);                                      // 0x80209814
 
-u8*   fn_80032208(u8* arg0, u8* arg1, f32* arg2, f32* arg3);     // 0x80032208
+u8*   Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3);     // 0x80032208
 }
 
 extern "C++" void* gEventMgr;    // 0x805FB6C8
@@ -120,7 +120,7 @@ void BugCatchHand_Update(u8* arg0, f32 dt) {
 // Init of the dig minigame: looks up the "rock", "pickaxe", "spray", gem and progress-meter screen
 // elements, builds the pickaxe object (0x5C0 bytes), pairs each gem with its shatter element and
 // sends the start event.
-void fn_800317A8(u8* arg0) {
+void GemMining_FindElements(u8* arg0) {
     Challenge_ResetHintTimer(arg0);
     void* set = ScreenSetsCurrent(gScreenSets);
     u8* rock = (u8*)ScreenSetFindElement(set, StringHash("rock"));
@@ -136,10 +136,10 @@ void fn_800317A8(u8* arg0) {
     u8* pick = (u8*)ScreenSetFindElement(set, StringHash("pickaxe"));
     (*(ElemVFn*)(*(u8**)(pick + 0x138) + 0x2C))(pick, 0x1A);
     u8* obj = (u8*)fn_801D40E0(0x5C0);
-    if (obj != NULL) obj = fn_80032208(obj, pick, pos, end);
+    if (obj != NULL) obj = Pickaxe_Init(obj, pick, pos, end);
     *(u8**)(arg0 + 0xCC) = obj;
-    fn_80032E44(*(u8**)(arg0 + 0xCC), (u8*)ScreenSetFindElement(set, StringHash("spray")));
-    fn_80032EB0(*(u8**)(arg0 + 0xCC), *(s32*)(arg0 + 0xA8), *(u8**)(arg0 + 0xC0));
+    Pickaxe_SetSprayElement(*(u8**)(arg0 + 0xCC), (u8*)ScreenSetFindElement(set, StringHash("spray")));
+    Pickaxe_SetGems(*(u8**)(arg0 + 0xCC), *(s32*)(arg0 + 0xA8), *(u8**)(arg0 + 0xC0));
     s32 i = 0;
     s32 off = 0;
     char name[32];
@@ -148,8 +148,8 @@ void fn_800317A8(u8* arg0) {
         SysSprintf(name, "gem%02d", i + 1);
         u8* gem = (u8*)ScreenSetFindElement(set, StringHash(name));
         SysSprintf(name, "gemshatterB%02d", i + 1);
-        fn_800336DC(*(u8**)(arg0 + 0xC0) + off, gem, (u8*)ScreenSetFindElement(set, StringHash(name)));
-        fn_80033958(*(u8**)(arg0 + 0xC0) + off);
+        Gem_SetElements(*(u8**)(arg0 + 0xC0) + off, gem, (u8*)ScreenSetFindElement(set, StringHash(name)));
+        Gem_Hide(*(u8**)(arg0 + 0xC0) + off);
         off += 0x60;
         i += 1;
     }
@@ -175,7 +175,7 @@ void fn_800317A8(u8* arg0) {
 // Constructor of the pickaxe object: stores its element and bounds (arg2/arg3 are the two corner
 // points), sets up two sub-objects at +0x4C and +0x108 with an up-axis (0,-1,0), registers them,
 // insets the bounds by 2, clamps the position and looks up the two hit/miss effect elements.
-u8* fn_80032208(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
+u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(u8**)(arg0 + 0x0) = arg1;
     *(void**)(arg0 + 0xC) = NULL;
     *(void**)(arg0 + 0x10) = NULL;
@@ -227,7 +227,7 @@ u8* fn_80032208(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x24) + 2.0f;
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) - 2.0f;
     *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x2C) - 2.0f;
-    fn_80032CFC(arg0, *(u8**)arg0 + 0x68);
+    Pickaxe_ClampPosition(arg0, *(u8**)arg0 + 0x68);
     u8* o = *(u8**)arg0;
     *(f32*)(o + 0x90) = lbl_80347548[0];
     *(f32*)(o + 0x94) = lbl_80347548[1];
@@ -242,16 +242,16 @@ u8* fn_80032208(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
 }
 
 // 0x800325D8
-// Per-frame update of the pickaxe: when fn_80032574 reports state 5 it plays the "axe_updown"
+// Per-frame update of the pickaxe: when Pickaxe_UpdateSwingState reports state 5 it plays the "axe_updown"
 // animation on first entry, spawns the hit effect at the target (or the miss effect at the cursor
 // if there is no hit) with its sound and rumble, and moves the pickaxe element to the cursor.
-void fn_800325D8(u8* arg0, f32 dt) {
+void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x5BC) = *(f32*)(arg0 + 0x5BC) + dt;
     if (*(u8*)(arg0 + 0x41) != 0) {
         lbl_805FAFF4 = 0;
         *(u8*)(arg0 + 0x40) = 0;
     }
-    s32 st = fn_80032574(arg0);
+    s32 st = Pickaxe_UpdateSwingState(arg0);
     *(s32*)(arg0 + 0x44) = st;
     if (st == 5) {
         *(f32*)(arg0 + 0x5BC) = 0.0f;
@@ -272,7 +272,7 @@ void fn_800325D8(u8* arg0, f32 dt) {
             }
             PlaySound(0x7336F883u, 0, 0, 0, 0, 0);
             TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.2f, 4);
-            fn_80032FBC(*(u8**)(arg0 + 0x10));
+            Gem_Shake(*(u8**)(arg0 + 0x10));
             u8* t = *(u8**)(arg0 + 0x10);
             u8* fx = *(u8**)(arg0 + 0x598);
             f32 x = *(f32*)(t + 0x48);
@@ -286,7 +286,7 @@ void fn_800325D8(u8* arg0, f32 dt) {
             (*(ElemVFn*)(*(u8**)(fx + 0x138) + 0x2C))(fx, 0x1A);
         }
         u8* anim = NULL;
-        if (*(u8**)(arg0 + 0x10) != NULL) anim = fn_80034048(*(u8**)(arg0 + 0x10));
+        if (*(u8**)(arg0 + 0x10) != NULL) anim = Gem_GetShatterElement(*(u8**)(arg0 + 0x10));
         if (anim == NULL) {
             anim = (u8*)UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), 0xBB143141u);
             if (lbl_805FBBAC == NULL) {
@@ -324,7 +324,7 @@ void fn_800325D8(u8* arg0, f32 dt) {
 // Picks, among the entries (0x60 bytes each, count at +0x1C, array at +0x18), the one whose
 // ground distance to the cursor (+4/+8) is smallest and stores it at +0x10; clears +0x10 again
 // if that distance is not within 50 * (entry +0x24 / +0x28).
-void fn_80032A98(u8* arg0) {
+void Pickaxe_FindTarget(u8* arg0) {
     *(void**)(arg0 + 0x10) = NULL;
     u8* e = *(u8**)(arg0 + 0x18);
     f32 x = *(f32*)(arg0 + 0x4);
