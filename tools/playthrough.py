@@ -74,6 +74,7 @@ class Stage:
         self.markers = markers                  # all must be seen (in any order; one log line counts once)
         self.press, self.pointer = press, pointer
         self.accel = accel                      # --accel strokes of the remote or Nunchuk (docs/port_runtime.md)
+        self.path_shift = 0                     # frames the path file is moved by SHIFTS
         self.path = path                        # a file in tools/ for --pointer-path: a pointer that moves ("FRAME X Y" lines)
 
 
@@ -632,35 +633,34 @@ STAGES = [
           press=("LEFT@262690-262790", "RSHAKE@262907-263207", "A@263587", "A@263887", "A@264287"),
           pointer=("1350,855@262660",)),
     # RIGHT meets a pumpkin and then a patrol: the battle and its results screens.
-    Stage("patrol6", "a patrol on the way, beaten in round 9", 275500,
+    Stage("patrol6", "a patrol on the way, beaten (a long battle)", 285000,
           [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 271400), call("ExplorationInit",
            273000)],
           press=("RIGHT@264617-264717", "RSHAKE@264908-265208", "A@265588", "A@265888",
-                 "A@265940-271450/150", "A@273000-275000/300") +
-                tuple(f"STICK_UP@{t}-{t + 900}" for t in range(265890, 271500, 1200)),
-          pointer=("1350,855@264587", "1380,720@265890", "1431,939@272500", "1350,855@274000")),
+                 "A@265940-284500/150") +
+                tuple(f"STICK_UP@{t}-{t + 900}" for t in range(265890, 284500, 1200)),
+          pointer=("1350,855@264587", "1380,720@265890", "1431,939@276120", "1350,855@277620")),
     # Back on the map a pumpkin walks into the monster: shaken. A closes the radio message.
     Stage("pumpkin2", "the second pumpkin smashed: 2/8", 271100,
           [call("PumpkinShakeEntry", 269400), call("PumpkinDeathExit", 269700)],
-          press=("RSHAKE@269509-269809", "A@269630", "A@270189", "A@270230", "A@270489", "A@270889")),
+          press=("RSHAKE@269509-270309", "A@269630", "A@270189", "A@270230", "A@270489", "A@270889")),
     # Another pumpkin comes to the monster on its node: shaken again.
     Stage("pumpkin3", "a third pumpkin walks into the monster: 3/8", 271700,
           [call("PumpkinShakeEntry", 270000), call("QuestCounterUpdateNumber", 270300)],
-          press=("RSHAKE@270265-270565", "A@270795", "A@271095", "A@271495"),
+          press=("RSHAKE@270265-271065", "A@270795", "A@271095", "A@271495"),
           pointer=("1350,855@271640",)),
     # Waiting out a patrol on the node, a fourth pumpkin walks in.
-    Stage("pumpkin4", "the fourth pumpkin, after a wait on the node: 4/8", 273000,
-          [call("QuestCounterUpdateNumber", 270900)],
+    Stage("pumpkin4", "the fourth pumpkin smashed; the patrol on the node meets the monster at once", 273000,
+          [call("PumpkinDeathExit", 270700)],
           press=("UP@272325-272425", "RSHAKE@270659-270959"),
           pointer=("1350,855@271890", "1350,855@272290")),
     # UP meets a patrol: A on the attacks with the stick up.
-    Stage("patrol7", "a patrol beaten (round 9), the Victory screen", 278050,
-          [level("village_arena", 272700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
+    Stage("patrol7", "a patrol beaten (a long battle), the Victory screen", 290000,
+          [level("village_arena", 270700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
            274000)],
-          press=("A@273089", "A@273389", "STICK_UP@271791-272691", "A@271841-277277/150", "A@272189",
-                 "STICK_UP@272991-273891", "STICK_UP@274191-275091", "STICK_UP@275391-276291",
-                 "STICK_UP@276591-277277"),
-          pointer=("1350,855@273386", "1380,720@271791", "1431,939@277877")),
+          press=("A@273089", "A@273389", "A@271841-289000/150") +
+                tuple(f"STICK_{('UP', 'LEFT', 'RIGHT', 'DOWN')[k % 4]}@{t}-{t + 500}" for k, t in enumerate(range(271791, 289000, 600))),
+          pointer=("1380,720@271791", "1431,939@282200")),
     # The monster is damaged from the patrols: the wrench, the head and the arms repaired.
     Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 282800,
           [call("StartChallenge", 280000), call("AssignFieldRepairHealthPointsToPlayer", 282000)],
@@ -936,8 +936,10 @@ STAGES = [
 SHIFTS = [
     ("mayor5", 300),     # a pumpkin on the way keeps the walk waiting about 300 frames longer
     ("pumpkin1", 150),   # and the first pumpkin met 150 frames later still
-    ("pumpkin2", 6000),  # the patrol of patrol6 takes nine rounds, not four
-    ("repair7", -1800),  # and the one of patrol7 starts earlier
+    ("pumpkin2", 8500),  # the patrol of patrol6 takes eleven rounds, not four
+    ("pumpkin3", 700),   # and the third pumpkin is met 700 frames later
+    ("pumpkin4", 550),   # the fourth 550 frames later still
+    ("repair7", 4300),   # and the one of patrol7 starts earlier
     ("castle5", 31246),  # pumpkins 6 to 8: a long walk and a third battle
     ("patrols", 1000),   # the first patrol is met at another node: two more steps to the Mayor
 ]
@@ -951,7 +953,7 @@ def _shifted(text, by):
 
 for _first, _by in SHIFTS:
     for _st in STAGES[[st.key for st in STAGES].index(_first):]:
-        assert _st.path is None, "a pointer path has its own frames: shift the file"
+        _st.path_shift += _by
         _st.deadline += _by
         _st.markers = [(what, pattern, after + _by if after else 0) for what, pattern, after in _st.markers]
         _st.press = tuple(_shifted(x, _by) for x in _st.press)
@@ -1140,7 +1142,15 @@ def input_lines(stages):
             x, y = (int(v) for v in xy.split(","))
             lines.append(f"pointer {round(x * WIDTH / 1920)},{round(y * HEIGHT / 1080)}@{at}")
         if st.path:
-            lines.append(f"pointer-path {os.path.relpath(os.path.join(ROOT, 'tools', st.path), ROOT)}")
+            src = os.path.join(ROOT, 'tools', st.path)
+            if st.path_shift:       # a shifted copy of the path file (its frames are moved like the stage's)
+                os.makedirs(os.path.join(ROOT, 'build', 'playthrough'), exist_ok=True)
+                src = os.path.join(ROOT, 'build', 'playthrough', f"shifted_{st.key}_{st.path}")
+                with open(os.path.join(ROOT, 'tools', st.path), encoding="utf-8") as fin, open(src, "w", encoding="utf-8") as fout:
+                    for ln in fin:
+                        t = ln.split()
+                        fout.write(f"{int(t[0]) + st.path_shift} {t[1]} {t[2]}" + chr(10) if len(t) == 3 and t[0].isdigit() else ln)
+            lines.append(f"pointer-path {os.path.relpath(src, ROOT)}")
     return lines
 
 
