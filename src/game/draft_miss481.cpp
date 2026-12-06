@@ -204,7 +204,7 @@ u8* BugCatching_Delete(u8* p, s32 del) {
 // Destructor for the large object at p: resets its vtable, releases the two list sub-objects,
 // destroys the 0x28-byte entry array at +0x5EC, runs the base destructor and frees the object
 // when del > 0. Returns p.
-u8* fn_800389D4(u8* p, s32 del) {
+u8* ChestSmash_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80358050;
         fn_801B3378(fn_801B3308(), p + 0xA4);

@@ -715,7 +715,7 @@ void CatchMinigame_CountResult(u8* obj, s32 kind) {
 // bounding box (+0x604..+0x610 of the 0x28-byte record at +0x5EC+i*0x28 / +i*0x28) over its four
 // "Marker<chest>_<n>" elements (offset by the "Box_<chest>_Group" element), stores the region
 // element at +0x69C+i*4, sets its texture from the "<..>_TextureList" and shows it.
-void fn_80039440(u8* obj) {
+void ChestSmash_PickChestLayout(u8* obj) {
     static const s32 kMarkers[4][4] = {{0, 8, 1, 4}, {4, 1, 7, 2}, {3, 4, 2, 6}, {5, 0, 4, 3}};
     char buf[0x40];
     *(s32*)(obj + 0x5E8) = (s32)(RandomU32() % 3) + 1;

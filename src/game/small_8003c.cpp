@@ -24,7 +24,7 @@ void  Challenge_PlayChatter1(void);                                    // 0x8002
 void  Challenge_ClearResult(void);                                    // 0x80022394 (defined in small_8002)
 void  Challenge_StartTimer(u8* p, f32 v);                            // 0x800223F0
 void  Challenge_PlayStartVoice(void);                                    // 0x80021ECC
-void  fn_80039440(u8* p);                                   // 0x80039440
+void  ChestSmash_PickChestLayout(u8* p);                                   // 0x80039440
 void  Vec2Array_Init(u8* p);                                   // 0x8003107C (clears three words at +0, +4, +8)
 void  Vec2Array_Delete(u8* p, s32 del);                          // 0x80031090 (base destructor)
 void  fn_801A8654(u8* obj, s32 a1);                         // 0x801A8654
@@ -116,11 +116,11 @@ u8* fn_800389A4(u8* p) {
     return p;
 }
 
-extern "C" void fn_80038AA4(void);
+extern "C" void ChestSmash_ScriptChestHitTest(void);
 // 0x80038AA4
 // Script callback (id 143): runs once (guarded by the byte at +0x68C). Copies the source record at +0x90
 // into the global object's +0x690..+0x698, adding the constants lbl_805FCF40 / lbl_805FCF44 to x and y.
-void fn_80038AA4(void) {
+void ChestSmash_ScriptChestHitTest(void) {
     u8* g = lbl_805FB008;
     if (*(u8*)(g + 0x68C) != 0) return;
     *(u8*)(g + 0x68C) = 1;
@@ -136,10 +136,10 @@ void fn_80038AA4(void) {
 // 0x80039710
 // Makes sure the sub-record at +0x6DD is initialised, sets the float at +0 to lbl_805FCF80
 // and shows UI element 0x0CAF9C6F.
-void fn_80039710(u8* p) {
+void ChestSmash_Start(u8* p) {
     Challenge_PlayStartVoice();
     if (*(u8*)(p + 0x6DD) == 0) {
-        fn_80039440(p);
+        ChestSmash_PickChestLayout(p);
         *(u8*)(p + 0x6DD) = 1;
     }
     Challenge_StartTimer(p, lbl_805FCF80);
@@ -148,7 +148,7 @@ void fn_80039710(u8* p) {
 
 // 0x80039B60
 // Counter at +0x6D8: once it reaches 10 or more, calls Challenge_PlayChatter1 and resets the counter to 0.
-void fn_80039B60(u8* p) {
+void ChestSmash_PlayChatter1(u8* p) {
     if (*(s32*)(p + 0x6D8) >= 10) {
         Challenge_PlayChatter1();
         *(s32*)(p + 0x6D8) = 0;
@@ -157,7 +157,7 @@ void fn_80039B60(u8* p) {
 
 // 0x80039C48
 // Resets state via Challenge_StopTimer; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
-void fn_80039C48(u8* p) {
+void ChestSmash_StopTimer(u8* p) {
     Challenge_StopTimer(p);
     if (*(u8**)(p + 0xA0) != 0) {
         fn_801A8654(*(u8**)(p + 0xA0), 0);
@@ -167,7 +167,7 @@ void fn_80039C48(u8* p) {
 
 // 0x80039C90
 // Resets state via Challenge_ClearResult; if the object at +0xA0 exists, runs fn_801A8654(obj, 0) then fn_801A8AFC.
-void fn_80039C90(u8* p) {
+void ChestSmash_ClearResult(u8* p) {
     Challenge_ClearResult();
     if (*(u8**)(p + 0xA0) != 0) {
         fn_801A8654(*(u8**)(p + 0xA0), 0);
@@ -178,7 +178,7 @@ void fn_80039C90(u8* p) {
 // 0x8003A02C
 // Loops over the element pointers at +0x25C (count at +0x3B4) and calls each one's secondary-vtable
 // slot 0x30 with argument 2.
-void fn_8003A02C(u8* p) {
+void TomatoSlap_StopEffects(u8* p) {
     for (s32 i = 0; i < *(s32*)(p + 0x3B4); i++) {
         u8* elem = *(u8**)(p + 0x25C + i * 4);
         u8* vt2 = *(u8**)(elem + 0x138);
@@ -188,7 +188,7 @@ void fn_8003A02C(u8* p) {
 
 // 0x8003A27C
 // Releases the handle at +0x3C4 through fn_8020A398, then runs Challenge_ClearResult.
-void fn_8003A27C(u8* p) {
+void TomatoSlap_ClearResult(u8* p) {
     fn_8020A398(*(s32*)(p + 0x3C4));
     Challenge_ClearResult();
 }

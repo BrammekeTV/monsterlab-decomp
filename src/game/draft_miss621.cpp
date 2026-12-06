@@ -13,7 +13,7 @@ const char* ReactionName(s32 id);
 int    SysSprintf(char* buf, const char* fmt, ...);   // 0x80142EF8
 s32    TriggerDoAction(void* action, void* a1, void* a2);   // 0x801E0054
 char*  BattleSideLabel(s32 idx, u8* buf);
-void   fn_80036B90(u8* self, f32* pos);   // 0x80036B90
+void   ScrubImage_MarkCircle(u8* self, f32* pos);   // 0x80036B90
 void   fn_80062F58(u8* p, s32 mode);   // 0x80062F58
 void   SpawnTableStartRespawnTimer(u8* arg);   // 0x800D7394
 void   fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);   // 0x801B381C
@@ -51,10 +51,10 @@ extern "C" {
 
 // 0x80037058
 // Steps along the segment from `from` to `to` in units of half the object's radius (table
-// lbl_80347684, indexed by obj + 0x820), calling fn_80036B90 on each sample point, far end first.
+// lbl_80347684, indexed by obj + 0x820), calling ScrubImage_MarkCircle on each sample point, far end first.
 // Does nothing unless to.x > obj.x.
-void fn_80037058(u8* obj, f32* to, f32* from) {
-    fn_80036B90(obj, from);
+void ScrubImage_MarkStroke(u8* obj, f32* to, f32* from) {
+    ScrubImage_MarkCircle(obj, from);
     if (to[0] > *(f32*)(obj + 0x0)) {
         f32 dx = to[0] - from[0];
         f32 dy = to[1] - from[1];
@@ -81,7 +81,7 @@ void fn_80037058(u8* obj, f32* to, f32* from) {
             p[0] = p[0] + to[0];
             p[1] = p[1] + to[1];
             p[2] = p[2] + to[2];
-            fn_80036B90(obj, p);
+            ScrubImage_MarkCircle(obj, p);
         }
     }
 }

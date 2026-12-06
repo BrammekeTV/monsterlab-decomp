@@ -1,5 +1,5 @@
 // Catch minigame: fly/bug lane setup (BugCatching_Start), tomato-throw minigame update and setup
-// (DropCatch_Update, DropCatch_MoveCatcher, fn_8003A2B4), and the lane marker wobble (SkullPuzzle_Update).
+// (DropCatch_Update, DropCatch_MoveCatcher, TomatoSlap_SetupScreen), and the lane marker wobble (SkullPuzzle_Update).
 #include "types.h"
 
 typedef void (*ElemFn)(void*, s32);
@@ -638,7 +638,7 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
 // six Tomato/TomatoSplat/TomatoHighlight/Pipe/Highlight element sets, the Monster* hand elements and
 // textures, the Impact elements, the cleared 6-byte flags and the "ShowMeter" element (+0x9B4), whose
 // original position is saved the first time and which is then moved to x = 700 with width 0.
-void fn_8003A2B4(u8* arg0) {
+void TomatoSlap_SetupScreen(u8* arg0) {
     char buf[32];
 
     *(f32*)(arg0 + 0x378) = lbl_805FCF98;

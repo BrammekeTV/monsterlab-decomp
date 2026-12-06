@@ -237,7 +237,7 @@ s32 CatchObject1_HitTest(u8* arg0, u8* arg1) {
 // 0x80039BA0
 // Latches the flag at +0x6DC once the float at +0x6C is below lbl_805FCF74 * (float at +0x78); if two or fewer of the
 // slots +0x600/+0x628/+0x650/+0x678 are filled, calls Challenge_PlayChatter2 first.
-void fn_80039BA0(u8* arg0) {
+void ChestSmash_PlayChatter2(u8* arg0) {
     if (*(u8*)(arg0 + 0x6DC) == 0 && *(f32*)(arg0 + 0x6C) < *(f32*)(arg0 + 0x78) * lbl_805FCF74) {
         s32 n = 0;
         if (*(s32*)(arg0 + 0x600) == 0) n = 1;

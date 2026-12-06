@@ -25,7 +25,7 @@ extern "C++" u8* fn_800C42B8(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
 
 extern "C" {
 // Callees
-s32 fn_800381B8(u8* p, s32 a, s32 b);                          // 0x800381B8
+s32 ScrubChallenge_RemoveImageEntry(u8* p, s32 a, s32 b);                          // 0x800381B8
 
 u8* Entity_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* fn_8006FA74(u8* p, s32 n);                                   // 0x8006FA74

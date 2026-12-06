@@ -1,0 +1,45 @@
+# naming_11: names from reading the code/asm (old new  # evidence)
+fn_800367CC ScrubImage_Init  # clears the 0x800-byte bit mask, reads element "Image_%d" and sets one bit per transparent pixel, counts opaque pixels
+fn_80036998 ScrubImage_Update  # per-frame update of the image called from the challenge update: timers, lock/select sounds, rumble
+fn_80036B90 ScrubImage_MarkCircle  # sets the mask bits within the brush radius of a grid point and counts newly set bits
+fn_80036EE0 ScrubImage_MoveBrush  # projects the pointer into the image frame, stores the brush point and marks the stroke to it
+fn_80037058 ScrubImage_MarkStroke  # steps along the segment between two brush points calling ScrubImage_MarkCircle on each sample
+fn_80037324 ScrubChallenge_Construct  # constructor called from ChallengeStart; installs vtable lbl_80357F58, picks the image variant
+fn_8003755C ScrubChallenge_Delete  # vtable lbl_80357F58 slot 0x8, deleting destructor
+fn_800375F0 ScrubChallenge_Start  # vtable lbl_80357F58 slot 0xC (Start slot of Challenge): finds HUD elements, writes the "%d/%d" text, picks the first image
+fn_80037850 ScrubChallenge_Update  # vtable lbl_80357F58 slot 0x20 (Update slot): input, ScrubImage_Update, timers, exit
+fn_80037EA0 ScrubChallenge_ClearBackground  # vtable slot 0x58: clears the "AnimatedBackground" element
+fn_80037F28 ScrubChallenge_StopBackground  # vtable slot 0x5C: stops the "AnimatedBackground" element
+fn_80037FB4 ScrubChallenge_BuildImageList  # called by the constructor: fills the image entry list (+0x9B4/+0x9F0, count +0xA3C) for the mode
+fn_800381B8 ScrubChallenge_RemoveImageEntry  # removes the matching entry from the list at +0x9B4/+0x9F0 and shifts the rest down
+fn_80038248 ScrubChallenge_PickImage  # picks a free image slot at random (not the last one) and calls ScrubImage_Init on it
+fn_800383A0 ScrubChallenge_AdvanceImage  # called from Update when an image is done: sound, "%d/%d" text, ScrubChallenge_PickImage
+fn_80038618 ChestSmash_Construct  # constructor called from ChallengeStart; installs vtable lbl_80358050 (class uses "ChestHitTest", "Chest_%d_Region%d_TextureList")
+fn_800389D4 ChestSmash_Delete  # vtable lbl_80358050 slot 0x8, deleting destructor
+fn_80038A8C ChestSmash_RegisterScriptFuncs  # registers script function "ChestHitTest" (id 0x8F) with RegisterScriptFunc
+fn_80038AA4 ChestSmash_ScriptChestHitTest  # the callback registered as "ChestHitTest": stores the tap position in the global chest object
+fn_80038B0C ChestSmash_Update  # vtable slot 0x20 (Update): hit-tests the tap against the four chest regions, damage textures, sounds
+fn_80039268 ChestSmash_PlaceHitMarker  # called from Update: places the hit marker widget at the projected tap position
+fn_80039440 ChestSmash_PickChestLayout  # picks a random chest layout 1..3 and builds the four region boxes from the marker elements
+fn_80039710 ChestSmash_Start  # vtable slot 0xC (Start slot): picks the layout, sets the timer, shows the element
+fn_80039774 ChestSmash_FindElements  # vtable slot 0x18: binds the four region elements and scatters the hit points per region
+fn_80039B60 ChestSmash_PlayChatter1  # vtable slot 0x64 (PlayChatter1 slot): every 10th call runs Challenge_PlayChatter1
+fn_80039BA0 ChestSmash_PlayChatter2  # vtable slot 0x6C (PlayChatter2 slot): low-time check, then Challenge_PlayChatter2
+fn_80039C48 ChestSmash_StopTimer  # vtable slot 0x2C: Challenge_StopTimer plus hiding the marker object
+fn_80039C90 ChestSmash_ClearResult  # vtable slot 0x38: Challenge_ClearResult plus hiding the marker object
+fn_80039CF8 TomatoSlap_Construct  # constructor called from ChallengeStart; installs vtable lbl_80358218 (class uses "Tomato_%d", "Pipe_%d", "fx_slap", "MonsterHand")
+fn_80039F7C TomatoSlap_Delete  # vtable lbl_80358218 slot 0x8, deleting destructor
+fn_8003A02C TomatoSlap_StopEffects  # vtable slot 0x1C: sends mode 2 to each of the fx elements at +0x25C
+fn_8003A0A0 TomatoSlap_PlayScoreSound  # vtable slot 0x18: plays one of three sounds for the score at +0x3B8 against the high/mid thresholds
+fn_8003A1C8 TomatoSlap_UpdateHints  # vtable slot 0x14: forwards to Challenge_UpdateHints
+fn_8003A1CC TomatoSlap_Start  # vtable slot 0xC (Start slot): setup, Challenge_PlayStartVoice, Challenge_StartTimer
+fn_8003A278 TomatoSlap_StopTimer  # vtable slot 0x2C: forwards to Challenge_StopTimer
+fn_8003A27C TomatoSlap_ClearResult  # vtable slot 0x38: releases the sound handle, then Challenge_ClearResult
+fn_8003A2B4 TomatoSlap_SetupScreen  # called from Start: tuning constants, lanes, and the Tomato/TomatoSplat/Pipe/MonsterHand/Impact elements
+fn_8003A858 TomatoSlap_Update  # vtable slot 0x20 (Update): ticks the 7 lane slots, spawns, calls the sub-updates
+fn_8003ABDC TomatoSlap_LaunchTomato  # called from Update: launches the tomato of a lane from a random side
+fn_8003AEF4 TomatoSlap_UpdateSlotElements  # called from Update: moves/parks the six slot element pairs at +0x1FC/+0x214
+fn_8003B2DC TomatoSlap_UpdateFlyEffects  # called from Update: the six fly-in effect slots (+0x244), timers, counters
+fn_8003B834 TomatoSlap_UpdateDirection  # called from Update: reads the 2D input direction, picks one of four hand textures, triggers hit/target
+fn_8003B994 TomatoSlap_OnHit  # called from UpdateDirection: moves the impact element, rumble, sends the hit entry flying, hit/miss sound
+fn_8003BC78 TomatoSlap_PickTarget  # called from UpdateDirection: shuffles the free lanes and starts the hit or miss on the chosen one

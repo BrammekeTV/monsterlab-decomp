@@ -24,8 +24,8 @@ void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32 StringHash(const char* s);                                  // 0x801EB704
 
-void fn_80036998(u8* a, u8* b, f32 dt);                         // 0x80036998
-void fn_800383A0(u8* p);                                        // 0x800383A0
+void ScrubImage_Update(u8* a, u8* b, f32 dt);                         // 0x80036998
+void ScrubChallenge_AdvanceImage(u8* p);                                        // 0x800383A0
 
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                  // 0x8019BBA4
@@ -371,7 +371,7 @@ s32 DropCatch_SpawnBonusItem(u8* arg0, s32 arg1) {
 // 0x80037850
 // Catch-minigame per-frame update: grab/release input (buttons 1 and 2) with the hand sound,
 // hand scale and position tracking, success/fail timers and the exit when the level scrolls out.
-void fn_80037850(u8* arg0, f32 farg0) {
+void ScrubChallenge_Update(u8* arg0, f32 farg0) {
     CatchMinigame_UpdateBase(arg0, farg0);
     if (*(s32*)(arg0 + 0x14C) != 0 && *(u8**)(arg0 + 0x154) != NULL) {
         fn_801A8654(*(u8**)(arg0 + 0x154), 1);
@@ -401,7 +401,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
     if (*(s32*)(arg0 + 0x14C) != 0) {
         *(s32*)(arg0 + 0x9B0) = 1;
         *(f32*)(arg0 + 0x9AC) = lbl_805FCEBC;
-        fn_80036998(arg0 + 0x170, arg0, farg0);
+        ScrubImage_Update(arg0 + 0x170, arg0, farg0);
         f32 progress = *(f32*)(arg0 + 0x988);
         if (progress > lbl_805FCEBC) {
             f32 ratio = *(f32*)(arg0 + 0x98C) / progress;
@@ -450,7 +450,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
         u8* el = *(u8**)(arg0 + 0xA44);
         (*(VFn2*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
         PlaySound(0xD813918Fu, 0, 0, 0, 0, 0);
-        fn_800383A0(arg0);
+        ScrubChallenge_AdvanceImage(arg0);
     }
     s32 failed = 0;
     if (*(s32*)(arg0 + 0x9B0) != 0 && *(f32*)(arg0 + 0x9AC) > lbl_80347634[*(s32*)(arg0 + 0x164)]) {
@@ -473,7 +473,7 @@ void fn_80037850(u8* arg0, f32 farg0) {
         u8* el = *(u8**)(arg0 + 0xA48);
         (*(VFn2*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
         PlaySound(0x1E4A1327u, 0, 0, 0, 0, 0);
-        fn_800383A0(arg0);
+        ScrubChallenge_AdvanceImage(arg0);
         ReleaseHandle((s32*)(arg0 + 0xA5C));
         ReleaseHandle((s32*)(arg0 + 0xA60));
     }

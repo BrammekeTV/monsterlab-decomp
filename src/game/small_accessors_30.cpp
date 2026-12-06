@@ -213,7 +213,7 @@ extern "C" void fn_8003A09C(void) {
 }
 
 // 0x8003A1C8
-extern "C" void fn_8003A1C8(u8* a3, f32 f1) {
+extern "C" void TomatoSlap_UpdateHints(u8* a3, f32 f1) {
     Challenge_UpdateHints(a3, f1);
 }
 
@@ -238,6 +238,6 @@ extern "C" void fn_8003A274(void) {
 }
 
 // 0x8003A278
-extern "C" void fn_8003A278(u8* a3) {
+extern "C" void TomatoSlap_StopTimer(u8* a3) {
     Challenge_StopTimer(a3);
 }

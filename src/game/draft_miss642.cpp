@@ -96,7 +96,7 @@ extern "C" {
 // 0x80039774
 // Binds the four screen elements, then scatters random spawn points for each of the four zones
 // (rejection sampling against the points already placed, at most 1000 tries per point).
-void fn_80039774(u8* arg0) {
+void ChestSmash_FindElements(u8* arg0) {
     Challenge_ResetHintTimer(arg0);
     void* set = ScreenSetsCurrent(gScreenSets);
     *(void**)(arg0 + 0x90) = ScreenSetFindElement(set, kHashMallet);
@@ -150,7 +150,7 @@ void fn_80039774(u8* arg0) {
 // Per-frame update of the six slot elements (pairs at +0x1FC and +0x214): the active ones slide
 // along their velocity until their timer runs out and are then parked; the idle ones grow/shrink
 // toward the slot, play the hit sound when the timer completes and rumble the pad.
-void fn_8003AEF4(u8* arg0, f32 dt) {
+void TomatoSlap_UpdateSlotElements(u8* arg0, f32 dt) {
     for (s32 i = 0; i < 6; i++) {
         u8* p4 = arg0 + i * 4;
         u8* p12 = arg0 + i * 12;
@@ -251,7 +251,7 @@ void fn_8003AEF4(u8* arg0, f32 dt) {
 // Picks the next target: lists the free slots (7 entries of 0x34 bytes, flags at +0xBC/+0xBD),
 // shuffles them, then either starts the hit on the chosen slot (mode 0) or the miss (mode 1);
 // plays the failure sound when there is no current target.
-void fn_8003BC78(u8* arg0) {
+void TomatoSlap_PickTarget(u8* arg0) {
     s32 freeSlots[7];
     s32 n = 0;
     for (s32 i = 0; i < 7; i++) freeSlots[i] = 0;

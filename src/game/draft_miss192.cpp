@@ -49,9 +49,9 @@ u8* FieldRepair_Init(u8* p);                                         // 0x8002C8
 u8* CatchMinigame_Init(u8* p);                                         // 0x8002DE9C
 u8* GemMining_Init(u8* p);                                         // 0x800314F8
 u8* DropCatch_Init(u8* p);                                         // 0x80034084
-u8* fn_80037324(u8* p);                                         // 0x80037324
-u8* fn_80038618(u8* p);                                         // 0x80038618
-u8* fn_80039CF8(u8* p);                                         // 0x80039CF8
+u8* ScrubChallenge_Construct(u8* p);                                         // 0x80037324
+u8* ChestSmash_Construct(u8* p);                                         // 0x80038618
+u8* TomatoSlap_Construct(u8* p);                                         // 0x80039CF8
 void fn_8003E0A4(void);                                         // 0x8003E0A4
 u8* BattleScene_Init(u8* p);                                         // 0x80040824
 void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
@@ -374,11 +374,11 @@ void ChallengeStart(u32 hash) {
             break;
         case (s32)0xDA5AD4E1:
             idx = 4;
-            LabStartExperiment(0x6E8, fn_80038618, 0x17);
+            LabStartExperiment(0x6E8, ChestSmash_Construct, 0x17);
             break;
         case 0x68BAEC35:
             idx = 5;
-            LabStartExperiment(0x9C8, fn_80039CF8, 0x1B);
+            LabStartExperiment(0x9C8, TomatoSlap_Construct, 0x1B);
             break;
         case 0x49D29DC3:
             idx = 8;
@@ -391,7 +391,7 @@ void ChallengeStart(u32 hash) {
             break;
         case 0x6E59E316:
             idx = 9;
-            LabStartExperiment(0xA78, fn_80037324, 0x2B);
+            LabStartExperiment(0xA78, ScrubChallenge_Construct, 0x2B);
             break;
         }
     }

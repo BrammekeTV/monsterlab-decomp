@@ -67,7 +67,7 @@ s32 fn_8007D2C4(s32 h, f32 t);              // 0x8007D2C4
 void fn_8007D2C8(u8* p);                     // 0x8007D2C8
 s32 fn_800771F8(u8* p);                     // 0x800771F8
 s32 fn_80076928(u8* a, u8* b);              // 0x80076928
-void fn_80037058(u8* obj, f32* to, f32* from); // 0x80037058
+void ScrubImage_MarkStroke(u8* obj, f32* to, f32* from); // 0x80037058
 
 // float constants (asm labels; values not recovered)
 extern f32 lbl_805FCAA8;   // 0x805FCAA8
@@ -271,7 +271,7 @@ void DropCatch_UpdateFaceImage(u8* arg0, f32 farg0) {
 
 // 0x80036EE0
 // Projects the point arg1 into the camera frame at +0x810, fills the 3 vector slots at +0x804 and sets the flag at +0x814.
-void fn_80036EE0(u8* arg0, u8* arg1) {
+void ScrubImage_MoveBrush(u8* arg0, u8* arg1) {
     u8* cam = *(u8**)(arg0 + 0x810);
     f32 dx = *(f32*)(arg1 + 0x0) - *(f32*)(cam + 0x68);
     f32 dy = *(f32*)(arg1 + 0x4) - *(f32*)(cam + 0x6C);
@@ -287,7 +287,7 @@ void fn_80036EE0(u8* arg0, u8* arg1) {
     pt[0] = B * lbl_805FCEE4;
     pt[1] = A * lbl_805FCEE4;
     pt[2] = dz * lbl_805FCEE4;
-    fn_80037058(arg0, (f32*)(arg0 + 0x804), pt);
+    ScrubImage_MarkStroke(arg0, (f32*)(arg0 + 0x804), pt);
     *(f32*)(arg0 + 0x804) = pt[0];
     *(f32*)(arg0 + 0x808) = pt[1];
     *(f32*)(arg0 + 0x80C) = pt[2];

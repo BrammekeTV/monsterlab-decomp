@@ -23,7 +23,7 @@ extern "C++" u8* fn_800C42B8(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
 
 extern "C" {
 // Callees
-s32 fn_800381B8(u8* p, s32 a, s32 b);                          // 0x800381B8
+s32 ScrubChallenge_RemoveImageEntry(u8* p, s32 a, s32 b);                          // 0x800381B8
 
 u8* fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* fn_8006FA74(u8* p, s32 n);                                   // 0x8006FA74
@@ -158,9 +158,9 @@ extern "C" {
 
 // 0x80037FB4
 // Sets up the selection list for a mode: mode 4/2 get one fixed entry, modes 0/1/3 get a count
-// clamped from a per-character table, then mode 3 additionally calls fn_800381B8 for table entries
+// clamped from a per-character table, then mode 3 additionally calls ScrubChallenge_RemoveImageEntry for table entries
 // that fit the count.
-void fn_80037FB4(u8* p) {
+void ScrubChallenge_BuildImageList(u8* p) {
     s32 mode = *(s32*)(p + 0x9A8);
     *(s32*)(p + 0xA40) = -1;
     if (mode == 4) {
@@ -203,7 +203,7 @@ void fn_80037FB4(u8* p) {
     if (*(s32*)(p + 0x9A8) == 3) {
         for (s32 k = 0; k < 3; k++) {
             s32 v = lbl_80347698[k];
-            if (v < count) fn_800381B8(p, v, v);  // mr r5, r4
+            if (v < count) ScrubChallenge_RemoveImageEntry(p, v, v);  // mr r5, r4
         }
     }
 }

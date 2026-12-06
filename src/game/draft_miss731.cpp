@@ -377,7 +377,7 @@ void Pickaxe_FindTarget(u8* arg0) {
 // rumbles, and for the current kind (+0x3DC) marks entry +0x3E0 as flying off (speed to the
 // off-screen x of 768 or -128 depending on arg1), then plays the hit sound; plays the miss sound
 // when nothing was selected.
-void fn_8003B994(u8* arg0, s32 arg1) {
+void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
     f32 target = 768.0f;
     if (arg1 == 4) target = -128.0f;
     if (*(s32*)(arg0 + 0x3D8) != 0 && *(s32*)(arg0 + 0x3E0) >= 0) {

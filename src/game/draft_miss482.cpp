@@ -276,7 +276,7 @@ f32 fn_801F60F8(f32 farg0, f32 farg1) {
 // 0x80039F7C
 // Deleting destructor: sets the vtable, destroys the two sub-objects and the 7-entry array at +0x90,
 // runs the base destructor, and frees the object when del > 0.
-u8* fn_80039F7C(u8* arg0, s32 arg1) {
+u8* TomatoSlap_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_80358218;
         fn_801B3378(fn_801B3308(), arg0 + 0x868);

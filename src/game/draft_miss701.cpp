@@ -32,7 +32,7 @@ void   fn_801A8654(u8* obj, s32 a1);                             // 0x801A8654
 void   fn_801A8E80(u8* obj, s32 flag);
 
 s32    UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);
-void   fn_80038248(u8* p);
+void   ScrubChallenge_PickImage(u8* p);
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
 void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
 void*  fn_80209814(void* v);                                     // 0x80209814
@@ -143,7 +143,7 @@ void CatchMinigame_Start(u8* arg0) {
 
 // 0x800383A0
 // Resets the battle-screen state and starts the matching sound or the UI text update.
-void fn_800383A0(u8* p) {
+void ScrubChallenge_AdvanceImage(u8* p) {
     *(s32*)(p + 0x9B0) = 0;
     *(f32*)(p + 0x9AC) = lbl_805FCEBC;
     *(s32*)(p + 0x14C) = 0;
@@ -175,7 +175,7 @@ void fn_800383A0(u8* p) {
         }
         PlaySound(0x742575F9, 0, 0, 0, 0, 0);
     } else {
-        fn_80038248(p);
+        ScrubChallenge_PickImage(p);
         u8* o980 = *(u8**)(p + 0x980);
         ((FnObjS32)(*(void**)(*(u8**)(o980 + 0x138) + 0x2C)))(o980, 2);
         UIElement_AttachAnimPlayer(*(u8**)(p + 0x980), *(u8**)(p + 0x160), 10);

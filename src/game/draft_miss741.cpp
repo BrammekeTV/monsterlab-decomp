@@ -21,10 +21,10 @@ s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E
 s32 UISetTexture(u8* el, s32 tex);                                     // 0x801A11FC
 void PathSegment_SetBezier(u8* a, u8* b, u8* c, u8* d);                          // 0x8002C15C
 s32 fn_80031114(u8* list, f32* v);                                     // 0x80031114
-void fn_8003ABDC(u8* arg0, s32 arg1);                                  // 0x8003ABDC
-void fn_8003AEF4(u8* arg0, f32 dt);                                    // 0x8003AEF4
-void fn_8003B2DC(u8* arg0, f32 dt);                                    // 0x8003B2DC
-void fn_8003B834(u8* arg0);                                            // 0x8003B834
+void TomatoSlap_LaunchTomato(u8* arg0, s32 arg1);                                  // 0x8003ABDC
+void TomatoSlap_UpdateSlotElements(u8* arg0, f32 dt);                                    // 0x8003AEF4
+void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt);                                    // 0x8003B2DC
+void TomatoSlap_UpdateDirection(u8* arg0);                                            // 0x8003B834
 void fn_8003C048(u8* arg0);                                            // 0x8003C048
 void fn_8003C478(u8* arg0);                                            // 0x8003C478
 void fn_8003C888(u8* arg0, f32 dt);                                    // 0x8003C888
@@ -114,7 +114,7 @@ void BugCatchCurvedTarget_NextSegment(u8* arg0) {
 // Catch minigame per-frame update: ticks the 7 target slots (0x34 bytes each from +0x90), handles
 // a finished slot (respawn + sfx), ends the game when no slot is alive, counts down the texture
 // timer, spawns a new target when the spawn timer expires, then runs the sub-updates.
-void fn_8003A858(u8* arg0, f32 dt) {
+void TomatoSlap_Update(u8* arg0, f32 dt) {
     CatchMinigame_UpdateBase(arg0, dt);
     u8* slots = arg0 + 0x90;
     s32 anyAlive = 0;
@@ -123,7 +123,7 @@ void fn_8003A858(u8* arg0, f32 dt) {
         u8* slot = slots + i * 0x34;
         fn_8003CBB0(slot, dt);
         if (fn_8003CB08(slot) != 0) {
-            fn_8003ABDC(arg0, i);
+            TomatoSlap_LaunchTomato(arg0, i);
             if (lbl_805FBBAC == NULL) {
                 void* v = fn_801D40E0(1);
                 if (v != NULL) {
@@ -171,9 +171,9 @@ void fn_8003A858(u8* arg0, f32 dt) {
             *(s32*)(arg0 + 0x3A4) = *(s32*)(arg0 + 0x3A4) + 1;
         }
     }
-    fn_8003B834(arg0);
-    fn_8003AEF4(arg0, dt);
-    fn_8003B2DC(arg0, dt);
+    TomatoSlap_UpdateDirection(arg0);
+    TomatoSlap_UpdateSlotElements(arg0, dt);
+    TomatoSlap_UpdateFlyEffects(arg0, dt);
     fn_8003C048(arg0);
     fn_8003C478(arg0);
     if (*(f32*)(arg0 + 0x6C) <= 0.0f) {
@@ -205,7 +205,7 @@ void fn_8003A858(u8* arg0, f32 dt) {
 // Catch minigame: launches target slot `arg1` from a random spawn side. Picks the left/right side
 // (biased, forced to flip after 10 repeats), finds the first free sprite on that side, places it at
 // the slot's position, and sets its speed and fly-in offsets.
-void fn_8003ABDC(u8* arg0, s32 arg1) {
+void TomatoSlap_LaunchTomato(u8* arg0, s32 arg1) {
     f32 scale = *(f32*)(arg0 + 0x380);
     u8** sprites = (u8**)(arg0 + 0x244);
     u8** other = (u8**)(arg0 + 0x214);

@@ -128,7 +128,7 @@ void fn_800084B8(void) {
 
 // 0x80037F28
 // Stops the AnimatedBackground element and tells the object at +0x154 to change to mode 2, then to mode 0.
-void fn_80037F28(u8* arg0) {
+void ScrubChallenge_StopBackground(u8* arg0) {
     void* sets = gScreenSets;
     u32 hash = StringHash("AnimatedBackground");
     u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(sets), hash);

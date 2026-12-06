@@ -165,7 +165,7 @@ void BugCatchCurvedTarget_PickPoints(u8* arg0) {
 // 0x80036B90
 // Marks the bitmap cells within a radius (table lbl_80347684[+0x820], clamped 0..32) of the grid
 // point arg1: 4 blocks of 128 rows x 32 columns (bits), counting each newly set bit in the float at +0x81C.
-void fn_80036B90(u8* arg0, f32* arg1) {
+void ScrubImage_MarkCircle(u8* arg0, f32* arg1) {
     s32 x = (s32)arg1[0];
     s32 y = (s32)arg1[1];
     f32 t = lbl_80347684[*(s32*)(arg0 + 0x820)];
@@ -232,7 +232,7 @@ void fn_80036B90(u8* arg0, f32* arg1) {
 // Places the HUD widget (at +0x90) on screen from the projected position (scaled by +0x154/+0x158),
 // then sends it virtual message 0x18. When the position at +0x160 is behind (z < 0), plays a loop anim.
 // The original also writes the pos into stack temporaries that the call does not take (dead stores).
-void fn_80039268(u8* arg0, f32 farg0) {
+void ChestSmash_PlaceHitMarker(u8* arg0, f32 farg0) {
     if (*(s32*)(arg0 + 0x5E4) > 0) {
         s32 behind = 0;
         if (*(u8*)(arg0 + 0x1F0) != 0) {
