@@ -45,7 +45,7 @@ DRAW_EVERY = 100                                      # draw one frame in this m
 STALL = 90                                            # wall seconds without a new frame number
 STATES = os.path.join(PC, "states")                   # savestates of the last run from boot (never committed)
 INDEX = os.path.join(STATES, "index.json")
-STATE_EVERY = 1000                                    # a run from boot writes a state every this many frames
+STATE_EVERY = 1200                                    # a run from boot writes a state every this many frames
                                                       # (500 pushed the command line past Windows' 32k)
 
 FRAME = re.compile(r"^\[script\] .*frame (\d+)\)|^\[state\] frame (\d+):")
