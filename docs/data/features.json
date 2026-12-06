@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "21:43",
+   "text": "Code tidy-up: the minigames and feature classes (bug catching, tomato slap, spirit drums, gem mining, chest smash, Field Repair, arm wrestling, options, friends and more) now each live in their own file (#463)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "21:17",
    "text": "Code tidy-up: about 240 named UI functions now live in one file per UI class (#460). 67 more functions decompiled: script flags, the catch minigame, conversations, paths, welding and book layouts; 7646 functions hand-written (#457)"
   },
