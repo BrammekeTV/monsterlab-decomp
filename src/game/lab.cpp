@@ -1324,6 +1324,10 @@ u32 fn_801E65B8(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 va
 
 u32 fn_801E6934(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags);  // 0x801E6934
 
+extern "C" {
+void fn_8011813C(u8* arg0);  // 0x8011813C
+}
+
 // Marks the render object's transform dirty (same four flag ors the original does after each write).
 static inline void MarkXformDirty(u8* t) {
     *(u32*)(t + 0x20) |= 0x8000;
@@ -1392,23 +1396,6 @@ static void AddListEntry(u8* arg0, u8* rec, u8* el) {
     *(s32*)(arg0 + 0xD58) = *(s32*)(arg0 + 0xD58) + 1;
 }
 
-// Looks up the display string for a text id (id -1 = "not found"), using the high-bit table
-// gStringTable2 for ids with bit 31 set and gStringTable otherwise.
-static const char* IngredientText(s32 id) {
-    if (id == -1) return lbl_80354800;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        u8* t2 = (u8*)gStringTable2;
-        const char** arr = *(const char***)t2;
-        u32 i = (u32)id & 0x7FFFFFFFu;
-        if (arr != NULL && i < *(u32*)(t2 + 0xC)) return arr[i];
-        return lbl_805F8200;
-    }
-    u8* t = (u8*)gStringTable;
-    const char** arr = *(const char***)t;
-    if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return arr[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
-}
 
 // Finds the icon for ingredient/database entry idx of kind type (0: table 0x4F00, 1: table
 // 0x5328): formats its path, retrying with the fallback format if it is not found.
@@ -1535,27 +1522,6 @@ static void CopyPartDef(u8* dst, const PartDef* src) {
     }
 }
 
-// Shared body of InventoryPartAction1GetCost / InventoryPartAction2GetCost: absolute action cost of
-// the inventory part at index a0, with the action key read from the copied def at keyOff.
-static ScriptValue InventoryPartCostAbs(s32 a0, s32 keyOff) {
-    PartDef def;
-    u8 copy[0x50];
-    PartInstance* part;
-    s32 cost;
-    s32 sign;
-
-    if (a0 >= 0 && a0 < *(s32*)((u8*)lbl_805FBBE0 + 0x10EC)) {
-        part = *(PartInstance**)((u8*)lbl_805FBBE0 + a0 * 4 + 0xA58);
-        if (part != NULL) {
-            PartDbGetDef(&def, gGameDb, part->defIndex);
-            CopyPartDef(copy, &def);
-            cost = PartComputeActionCost(part, *(u32*)(copy + keyOff), PartFindOwner(part));
-            sign = cost >> 31;
-            return (cost ^ sign) - sign;
-        }
-    }
-    return 0;
-}
 
 // Applies the colour set for the given mode (2, 3 or 4) to the record at +0x90.
 static void SetModeColor(u8* self, s32 mode) {
@@ -1578,48 +1544,7 @@ static void SetModeColor(u8* self, s32 mode) {
     }
 }
 
-// Localized string for a text hash (as inlined in the inventory text callbacks): "Not found" when
-// the hash is unknown, otherwise the entry of the matching string table (empty string when out of range).
-static const char* TextFromHash(u32 hash) {
-    s32 id = TextIdFromHash(hash);
-    if (id == -1) return lbl_80354800;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        const char** arr = *(const char***)((u8*)gStringTable2 + 0x0);
-        if (arr != NULL && ((u32)id & 0x7FFFFFFFu) < *(u32*)((u8*)gStringTable2 + 0xC)) {
-            return arr[(u32)id & 0x7FFFFFFFu];
-        }
-        return lbl_805F8200;
-    }
-    const char** arr = *(const char***)((u8*)gStringTable + 0x0);
-    if (arr != NULL && (u32)id < *(u32*)((u8*)gStringTable + 0xC)) return arr[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
-}
 
-// Value of action 1 (second == 0) or action 2 (second != 0) of inventory part a0, as shown in the
-// part list: stat type 0 uses PartActionStat0, type 1 PartActionStat1, anything else gives 0.
-static ScriptValue InventoryPartActionValue(s32 a0, s32 second) {
-    if (a0 >= 0 && a0 < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + a0 * 4 + 0xA58);
-        PartDef tmp;
-        PartDef def;
-        PartDbGetDef(&tmp, gGameDb, p->defIndex);
-        def = tmp;
-        u8* data = gGameDb->data;
-        u8* act = *(u8**)(data + 0x430) + (second ? def.action2 : def.action1) * 0x14;
-        s32 type = *(s32*)(act + 0x4);
-        s32 statKey = *(s32*)(*(u8**)(data + 0x8) + type * 0x24 + 0x8);
-        if (p != NULL) {
-            PartDbGetDef(&tmp, gGameDb, p->defIndex);
-            def = tmp;
-            u32 key = (u32)(second ? def.action2 : def.action1);
-            // The original converts the float left in f1 by the callee; the integer result is the same value.
-            if (statKey == 0) return PartActionStat0(p, key);
-            if (statKey == 1) return PartActionStat1(p, key);
-        }
-    }
-    return 0;
-}
 
 extern "C" {
 // Decodes the limbs hit by a part's action (action1, or action2 when useAction2 != 0).
@@ -1661,16 +1586,6 @@ static const char* LabTextFromId(s32 id) {
     return lbl_805F8200;
 }
 
-// Shared recipe-popup check: vtable slot 0x28 of the object at lbl_805FB248+8, asked with hash 0x9C2C1CAF.
-// Returns 0 when the table or the object is missing (the asm's null-check chain).
-static s32 RecipePopupQuery(void) {
-    u8* tbl = lbl_805FB248;
-    u8* obj;
-    if (tbl == NULL) return 0;
-    obj = *(u8**)(tbl + 0x8);
-    if (obj == NULL) return 0;
-    return (*(s32 (**)(u8*, u32))(*(u8**)obj + 0x28))(obj, 0x9C2C1CAF);
-}
 }
 
 // Resolve a text id from TextIdFromHash; bit 31 selects the secondary table.
@@ -1893,21 +1808,6 @@ static const char* TextLookup(s32 id) {
 }
 }
 
-// Resolves a string id (bit 31 selects the secondary table); -1 gives "Not found".
-static const char* StrLookup(s32 id) {
-    if (id == -1) return lbl_80354800;
-    u32 u = (u32)id;
-    if ((u & 0x80000000u) != 0 && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** arr = *(const char***)(t + 0x0);
-        if (arr != NULL && (u & 0x7FFFFFFFu) < *(u32*)(t + 0xC)) return arr[u & 0x7FFFFFFFu];
-        return lbl_805F8200;
-    }
-    u8* t = (u8*)gStringTable;
-    const char** arr = *(const char***)(t + 0x0);
-    if (arr != NULL && u < *(u32*)(t + 0xC)) return arr[u];
-    return lbl_805F8200;
-}
 
 // Cast a ray (arg1: velocity = +0x14 - +0x20) against the sphere target tgt (radius +0x3C summed with
 // ray radius +0x3C). Returns 1 and the entry time in *t on a hit (t = 0 if already inside).
@@ -1981,35 +1881,6 @@ static void RobotEvolutionExperiment_SpawnSmasherEffect(u8* arg0, u32 effect) {
 }
 
 extern "C" {
-// 0x8001EE48
-// Creates the troublescope state (0x3C bytes) once: current monster, its index in the save's
-// monster list (-1 if absent), the monster count and the "%d/%d" counter text.
-void Troublescope_Init(void) {
-    if (lbl_805FAF80 != NULL) return;
-    u8* t = (u8*)fn_801D40E0(0x3C);
-    if (t != NULL) *(s32*)(t + 0x4) = 0;
-    lbl_805FAF80 = t;
-    *(s32*)(t + 0x8) = 0;
-    *(s32*)(lbl_805FAF80 + 0xC) = 0;
-    *(s32*)(lbl_805FAF80 + 0x1C) = 0;
-    *(s32*)(lbl_805FAF80 + 0x20) = 0;
-    u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
-    *(u8**)(lbl_805FAF80 + 0x4) = cur;
-    u8* st = lbl_805FAF80;
-    s32 count = *(s32*)(lbl_805FBBE0 + 0x10E8);
-    s32 found = -1;
-    cur = *(u8**)(st + 0x4);
-    for (s32 i = 0; i < count; i++) {
-        if (*(u8**)(lbl_805FBBE0 + 0xA30 + i * 4) == cur) { found = i; break; }
-    }
-    *(s32*)(st + 0x10) = found;
-    *(s32*)(lbl_805FAF80 + 0x14) = *(s32*)(lbl_805FAF80 + 0x10);
-    lbl_805FAF84 = 0;
-    *(s32*)(lbl_805FAF80 + 0x18) = *(s32*)(lbl_805FBBE0 + 0x10E8);
-    u8* s = lbl_805FAF80;
-    SysSprintf((char*)(s + 0x34), lbl_805F828C, *(s32*)(s + 0x10) + 1, *(s32*)(s + 0x18));
-    fn_8001F6A4(lbl_805FAF80);
-}
 
 // 0x8001EF50
 void Troublescope_Deinit(void) {
@@ -5807,85 +5678,6 @@ void fn_800ADC7C(u8* p, f32 dt) {
     }
 }
 
-// 0x800ADDB8
-// Registers a script move's keyframe/segment list for a given move hash: stores the move hash and
-// state 1 (0 for one move, 2 for another), then chains fn_800AEF98/fn_800AEF48 entries over the
-// handle slots at +0x334..+0x35C with the move's two segment hashes.
-void fn_800ADDB8(u8* p, u32 hash) {
-    *(u32*)(p + 0x268) = hash;
-    *(s32*)(p + 0x264) = 1;
-    u8* t = p + 0x27C;
-    fn_800AEF38(t);
-    if (hash == 0xC2FDDCDCu) {
-        *(s32*)(p + 0x264) = 0;
-        return;
-    }
-    if (hash == 0xB5FAEC4Au) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x338), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
-        return;
-    }
-    if (hash == 0x2CF3BDF0u) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0xE4BE349Fu);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        return;
-    }
-    if (hash == 0x39214CD8u) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
-        return;
-    }
-    if (hash == 0x5BF48D66u) {
-        *(s32*)(p + 0x264) = 2;
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0x78BD9EA9u);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x334), 0xA59B7005u);
-        return;
-    }
-    if (hash == 0xF27D9F7Du) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0x5AFD6859u);
-        fn_800AEF98(t, *(s32*)(p + 0x348), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0x5AFD6859u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
-        fn_800AEF98(t, *(s32*)(p + 0x334), 0xA59B7005u);
-        return;
-    }
-    if (hash == 0x6B74CEC7u) {
-        fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xF33A3517u);
-        fn_800AEF98(t, *(s32*)(p + 0x334), 0xF33A3517u);
-    }
-}
 
 // 0x800AE200
 // Sets the active flag (+0x364) and the gauge rate (+0x368) from a per-difficulty table
@@ -5927,20 +5719,6 @@ extern "C" void fn_800AE3A8(f32 f1) {
 }
 
 extern "C" {
-// 0x800AE3B8
-// Like CheckHitPlayer, but when aimed it additionally rolls a weighted random choice
-// (tables indexed by RaySceneTest) to decide whether the tentacle reacts.
-s32 GrowJuiceTentacle_ShouldReactToPlayer(void* a0) {
-    if (a0 == NULL) return 0;
-    if (TentacleAimAngle((u8*)a0) < 0.011111111f * 22.5f) {
-        u32 w1 = lbl_80346C90[RaySceneTest(NULL)];
-        u32 w2 = lbl_80346CA0[RaySceneTest(NULL)];
-        u32 sum = w1 + w2;
-        u32 total = lbl_80346C80[RaySceneTest(NULL)] + sum;
-        if (total != 0 && (RandomU32() % total) < sum) return 1;
-    }
-    return 0;
-}
 
 // 0x800AE680
 // Random attack roll: weights w0 = lbl_80346C90[ray] and w1 = lbl_80346CA0[ray]; attack with
@@ -7024,85 +6802,6 @@ void GrowJuiceHeart_PlayEffectNear(void* a0_, void* a1_, u32 a2) {
     if (best != -1) fn_801EC8C4(emitters, (u32)best, a2);
 }
 
-// 0x800F1F04
-// Name of the inventory part at index a0 (fallback text when the index or string table is unusable).
-ScriptValue InventoryGetPartName(s32 a0) {
-    PartDef def;
-    u8 copy[0x50];
-    PartInstance* part;
-    u8* strs;
-
-    if (a0 >= 0 && a0 < *(s32*)((u8*)lbl_805FBBE0 + 0x10EC)) {
-        part = *(PartInstance**)((u8*)lbl_805FBBE0 + a0 * 4 + 0xA58);
-        if (part != NULL) {
-            PartDbGetDef(&def, gGameDb, part->defIndex);
-            CopyPartDef(copy, &def);
-            return (ScriptValue)PartTextGetString(copy, part->tier, copy + 0x4C);
-        }
-    }
-    strs = *(u8**)gStringTable;
-    if (strs != NULL && (u32)*(s32*)((u8*)gStringTable + 0xC) > 0x476U) {
-        return *(s32*)(strs + 0x11D8);
-    }
-    return (ScriptValue)lbl_805F8200;
-}
-
-// 0x800F2138
-// Script callback: localized name of the enhancement on inventory part a0 (default string when none).
-ScriptValue InventoryGetPartEnhancement(s32 a0) {
-    if (a0 >= 0 && a0 < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + a0 * 4 + 0xA58);
-        if (p != NULL && p->enhancement != -1) {
-            u8* e = *(u8**)(gGameDb->data + 0x3610) + p->enhancement * 0x24;
-            return (ScriptValue)TextFromHash(*(u32*)(e + 0x4));
-        }
-    }
-    u8* arr = *(u8**)gStringTable;
-    if (arr != NULL && *(u32*)((u8*)gStringTable + 0xC) > 0x471u) return *(ScriptValue*)(arr + 0x11C4);
-    return (ScriptValue)lbl_805F8200;
-}
-
-// 0x800F22B4
-// Script callback: localized name of the defect on inventory part a0 (default string when none).
-ScriptValue InventoryGetPartDefect(s32 a0) {
-    if (a0 >= 0 && a0 < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + a0 * 4 + 0xA58);
-        if (p != NULL && p->defect != -1) {
-            u8* e = *(u8**)(gGameDb->data + 0x31E8) + (p->defect << 5);
-            return (ScriptValue)TextFromHash(*(u32*)(e + 0x4));
-        }
-    }
-    u8* arr = *(u8**)gStringTable;
-    if (arr != NULL && *(u32*)((u8*)gStringTable + 0xC) > 0x470u) return *(ScriptValue*)(arr + 0x11C0);
-    return (ScriptValue)lbl_805F8200;
-}
-
-// 0x800F2488
-// Name of the first monster (in the monster list) that has the inventory part at index a0.
-ScriptValue InventoryPartGetMonsterName(s32 a0) {
-    PartInstance* part;
-    u8* m;
-    s32 i;
-    s32 off;
-    s32 count;
-
-    if (a0 >= 0 && a0 < *(s32*)((u8*)lbl_805FBBE0 + 0x10EC)) {
-        part = *(PartInstance**)((u8*)lbl_805FBBE0 + a0 * 4 + 0xA58);
-        if (part != NULL && fn_8021EE94((u8*)part) != 0) {
-            count = *(s32*)((u8*)lbl_805FBBE0 + 0x10E8);
-            off = 0;
-            for (i = 0; i < count; i++) {
-                m = *(u8**)((u8*)lbl_805FBBE0 + off + 0xA30);
-                if (m != NULL && MonsterHasPart(m, part)) {
-                    MonsterGetName(m, lbl_803C7120, 0x10);
-                    return (ScriptValue)lbl_803C7120;
-                }
-                off += 4;
-            }
-        }
-    }
-    return 0;
-}
 
 // 0x800F255C
 // Display name of the part's first action; "unknown part" text for an invalid part index.
@@ -7145,16 +6844,6 @@ s32 PartIsAction1Defense(s32 a0) {
     return 0;
 }
 
-// 0x800F2A98
-ScriptValue InventoryPartAction1GetCost(s32 a0) {
-    return InventoryPartCostAbs(a0, 0x14);
-}
-
-// 0x800F2D14
-// Script callback: value of part action 1 of inventory part a0.
-ScriptValue InventoryPartAction1GetValue(s32 a0) {
-    return InventoryPartActionValue(a0, 0);
-}
 
 // 0x800F2EA4
 s32 PartAction1GetTarget1(s32 a0) {
@@ -7227,16 +6916,6 @@ s32 PartIsAction2Defense(s32 a0) {
     return 0;
 }
 
-// 0x800F36E8
-ScriptValue InventoryPartAction2GetCost(s32 a0) {
-    return InventoryPartCostAbs(a0, 0x2C);
-}
-
-// 0x800F3798
-// Script callback: value of part action 2 of inventory part a0.
-ScriptValue InventoryPartAction2GetValue(s32 a0) {
-    return InventoryPartActionValue(a0, 1);
-}
 
 // 0x80109600
 // Polls the texture load queue for the request held in *slot. Looks for the next pending record
@@ -7460,16 +7139,6 @@ void SelectSecondaryIngredient(void) {
     if (ing != 0) IngredientsBook_SelectIngredient(ing, IngredientSelection_GetRecipe(), 1);
 }
 
-// 0x8011239C
-// Pushes the selected recipe's tier into the lab (IngredientSelection_SetFromRecipe).
-void UpdateSelectedRecipe(void) {
-    u8* recipes = SubQuery(8, kHashRecipes);
-    if (recipes != 0) {
-        u32 tier = fn_801203C0(recipes);
-        s32 part = fn_80120504(recipes);
-        IngredientSelection_SetFromRecipe(part, tier);
-    }
-}
 
 // 0x801124AC
 // Script callback: returns IngredientSelection_IsActive() (tail call).
@@ -7482,121 +7151,6 @@ s32 IngredientsSelectionFinished(void) {
     return IngredientSelection_IsFinished();
 }
 
-// 0x80114D90
-void Recipes_IncrementRow(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) fn_801205EC((u8*)(uintptr_t)r, a0);
-}
-
-// 0x80115078
-s32 Recipes_HasSecondaryIngredient(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return fn_801203F0(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return PartsBook_CurrentHasSecondaryIngredient((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x801151F4
-ScriptValue Recipes_GetKeyIngredientImage(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_80120444(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentKeyIngredientImage((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x80115370
-ScriptValue Recipes_GetKeyIngredientName(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_80120474(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentKeyIngredientName((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x801154EC
-ScriptValue Recipes_GetSecondaryIngredientImage(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_801204A4(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentSecondaryIngredientImage((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x80115668
-ScriptValue Recipes_GetSecondaryIngredientName(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_801204D4(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentSecondaryIngredientName((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x801157E4
-// Forwards a0 to fn_8012006C as the selected list item when the popup query is on.
-void Recipes_RenderList_SetSelectedItem(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) fn_8012006C(r, a0);
-}
-
-// 0x80115868
-// Returns the recipe validity result for a0 via fn_8012078C (0 when the popup query is off).
-s32 Recipes_IsValidRecipe(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) return (s32)fn_8012078C(r, a0);
-    return 0;
-}
-
-// 0x801158F4
-// Returns the recipe-popup query result for a0 via fn_801207B8 (0 when the popup is off).
-s32 Recipes_IsRecipePopupOn(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) return (s32)fn_801207B8(r, a0);
-    return 0;
-}
-
-// 0x80115980
-// Forwards a0 to fn_801207D0 to set the recipe popup when the popup query is on.
-void Recipes_SetRecipePopup(s32 a0) {
-    s32 r = RecipePopupQuery();
-    if (r != 0) fn_801207D0(r, a0);
-}
 
 // 0x80116C88
 void fn_80116C88(void) {
@@ -7690,34 +7244,6 @@ void fn_80117070(void) {
     lbl_803E6AF8.z = lbl_805FECD0;
 }
 
-// 0x8011712C
-// Fills the monster-index block at arg0 from the current save: clears four words and +0x50, stores the
-// current monster, finds its slot in the list at lbl_805FBBE0+0xA30 (count at +0x6B8, -1 if absent),
-// and stores the save word at +0x10E8 plus slot+1.
-void CreaturesBook_Open(u8* p) {
-    *(s32*)(p + 0x24) = 0;
-    *(s32*)(p + 0x28) = 0;
-    *(s32*)(p + 0x38) = 0;
-    *(s32*)(p + 0x3C) = 0;
-    *(s32*)(p + 0x50) = 0;
-    u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
-    *(u8**)(p + 0x20) = cur;
-    u8* list = lbl_805FBBE0 + 0xA30;
-    s32 count = *(s32*)(list + 0x6B8);
-    s32 slot = -1;
-    for (s32 i = 0; i < count; i++) {
-        if (*(u8**)(list + i * 4) == cur) {
-            slot = i;
-            break;
-        }
-    }
-    *(s32*)(p + 0x2C) = slot;
-    *(s32*)(p + 0x30) = slot;
-    s32 saved = *(s32*)(lbl_805FBBE0 + 0x10E8);
-    *(s32*)(p + 0x34) = saved;
-    *(s32*)(p + 0x8) = saved;
-    *(s32*)(p + 0x4) = slot + 1;
-}
 
 // 0x801171D4
 // Releases the five slot objects at +0x28 (each detached and freed) and clears the list pointer.
@@ -7810,95 +7336,6 @@ extern "C" f32 fn_80117418(u8* a3) {
 }
 
 extern "C" {
-// 0x80117430
-// Per-frame step of the character-swap sequence (owner at +0x28 holds up to 5 limb slots). Once
-// all swap flags are set and no slot is mid-load (ids at +0xC6C.. are 0 or >= 1000), detaches the
-// limbs, picks the new monster record and sends the owner event 0x1A. When every flag is set the
-// limbs are re-created from the loaded ids, combat mode is entered and the flags are cleared.
-void fn_80117430(u8* self) {
-    if (*(s32*)(self + 0x38) == 0 && *(s32*)(self + 0x3C) == 0) {
-        s32 ok = 1;
-        for (s32 i = 0; i < lbl_805FB034; i++) {
-            if (lbl_803C4E28[i] == 0) ok = 0;
-        }
-        if (ok != 0) {
-            u8* ch = *(u8**)(self + 0x28);
-            for (s32 i = 0; i < 5; i++) {
-                u32 v = *(u32*)(ch + 0xC6C + i * 4);
-                if (v != 0 && v < 0x3E8u) ok = 0;
-            }
-        }
-        if (ok != 0) {
-            u8* ui = *(u8**)(self + 0x24);
-            if (ui != NULL) {
-                fn_801A3010(ui, NULL);
-                ui = *(u8**)(self + 0x24);
-                (*(VCall213*)(*(u8**)(ui + 0x138) + 0x30))(ui, 0x1A);
-            }
-            for (s32 i = 0; i < 5; i++) {
-                u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
-                CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
-                LimbRelease(limb);
-            }
-            u8* mon = *(u8**)(lbl_805FBBE0 + *(s32*)(self + 0x2C) * 4 + 0xA30);
-            *(u8**)(self + 0x20) = mon;
-            if (mon != NULL) {
-                CharacterSetMonster(*(u8**)(self + 0x28), mon);
-                CharacterBuildFighter(*(u8**)(self + 0x28), 1, 0);
-                lbl_805FB038 = 5;
-            }
-            *(s32*)(self + 0x30) = *(s32*)(self + 0x2C);
-        }
-    }
-    if (*(u8**)(self + 0x24) == NULL) return;
-    WorldPreUpdate(gWorldState);
-    for (s32 i = 0; i < lbl_805FB034; i++) {
-        if (lbl_803C4E28[i] == 0) return;
-    }
-    for (s32 i = 0; i < 5; i++) {
-        CharacterResolveLimbHandle(*(u8**)(self + 0x28), i);
-        u8* ch = *(u8**)(self + 0x28);
-        void* id = *(void**)(ch + i * 4 + 0xC6C);
-        if (id != NULL) {
-            u8* part = (u8*)LimbCreateSlot(id, *(void**)(*(u8**)(self + 0x20) + i * 4 + 4));
-            if (part != NULL) {
-                CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
-                CharacterSetLimb(*(u8**)(self + 0x28), i, part);
-                u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
-                if (limb != NULL) {
-                    fn_8004EDD0(limb, 0, 0);
-                    limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
-                    *(u32*)(limb + 0x15C) |= 0x400000;
-                }
-            }
-            *(void**)(*(u8**)(self + 0x28) + i * 4 + 0xC6C) = NULL;
-        }
-    }
-    if (*(s32*)(self + 0x38) == 0) {
-        u8* ui = *(u8**)(self + 0x24);
-        if (ui != NULL) {
-            fn_801A3010(ui, *(u8**)(self + 0x28));
-            ui = *(u8**)(self + 0x24);
-            (*(VCall213*)(*(u8**)(ui + 0x138) + 0x2C))(ui, 0x18);
-            *(s32*)(self + 0x50) = 3;
-        }
-        CharacterSetInCombat(*(Character**)(self + 0x28), 1);
-    }
-    if (*(s32*)(self + 0x50) > 0) {
-        s32 n = *(s32*)(self + 0x50) - 1;
-        *(s32*)(self + 0x50) = n;
-        if (n == 0) {
-            u8* ui = *(u8**)(self + 0x24);
-            (*(VCall213*)(*(u8**)(ui + 0x138) + 0x2C))(ui, 2);
-        }
-    }
-    for (s32 i = 0; i < lbl_805FB034; i++) lbl_803C4E28[i] = 0;
-    lbl_805FB034 = 0;
-    if (*(s32*)(self + 0x2C) == *(s32*)(self + 0x30)) {
-        *(s32*)(self + 0x38) = 1;
-        lbl_805FB038 = 0;
-    }
-}
 
 // 0x80117844
 // Sets up the lab monster-inventory scene: looks up the UI element 0x60B15D91 (+0x24), clears
@@ -8089,45 +7526,6 @@ void IngredientsBook_Update(u8* p) {
     }
 }
 
-// 0x8011813C
-// Builds the ingredient list entries (0x20 bytes each from arg0, count at +0x34) from the 0x69
-// save records that match the list kind arg0[0x28] (and arg0[0x20] where it applies).
-void fn_8011813C(u8* arg0) {
-    char buf[0x100];
-    *(s32*)(arg0 + 0x34) = 0;
-    for (s32 i = 0; i < 0x69; i++) {
-        u8* rec = lbl_805FBBE0 + i * 0xC;
-        s32 type = *(s32*)(rec + 0xBE8);
-        if (type != *(s32*)(arg0 + 0x28)) continue;
-        if (type == 1) {
-            u8* d = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(rec + 0xBEC) * 0x18;
-            s32 want = *(s32*)(arg0 + 0x20);
-            if (*(s32*)(d + 0xC) != want && want != 3) continue;
-        }
-        if (*(u8*)(rec + 0xBF0) == 0) continue;
-        if (type == 0) {
-            u8* e = arg0 + (*(s32*)(arg0 + 0x34) << 5);
-            u8* d = *(u8**)(gGameDb->data + 0x4F00) + *(s32*)(rec + 0xBEC) * 0x10;
-            *(s32*)(e + 0x38) = -1;
-            *(s32*)(e + 0x3C) = *(s32*)(rec + 0xBE8);
-            *(u32*)(e + 0x4C) = *(u32*)(d + 4);
-            *(const char**)(e + 0x50) = IngredientText(TextIdFromHash(*(u32*)(d + 4)));
-            *(u8**)(e + 0x48) = IngredientIcon(*(s32*)(rec + 0xBE8), *(s32*)(rec + 0xBEC), buf);
-        } else if (type == 1) {
-            u8* d = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(rec + 0xBEC) * 0x18;
-            u8* e = arg0 + (*(s32*)(arg0 + 0x34) << 5);
-            *(s32*)(e + 0x38) = *(s32*)(d + 0xC);
-            *(s32*)(e + 0x3C) = *(s32*)(rec + 0xBE8);
-            *(u32*)(e + 0x4C) = *(u32*)(d + 4);
-            *(const char**)(e + 0x50) = IngredientText(TextIdFromHash(*(u32*)(d + 4)));
-            *(u8**)(e + 0x48) = IngredientIcon(*(s32*)(rec + 0xBE8), *(s32*)(rec + 0xBEC), buf);
-        }
-        u8* e = arg0 + (*(s32*)(arg0 + 0x34) << 5);
-        *(s32*)(e + 0x40) = *(s32*)(rec + 0xBEC);
-        SysSprintf((char*)(e + 0x54), lbl_805F8F14, (s32)*(u8*)(rec + 0xBF0));
-        *(s32*)(arg0 + 0x34) = *(s32*)(arg0 + 0x34) + 1;
-    }
-}
 
 // 0x801186FC
 // Looks up the inventory icon texture for a record: kind 0 uses the table at db+0x4F00 (0x10-byte
@@ -8250,48 +7648,6 @@ extern "C" s32 IngredientsBook_GetSelectedCount(u8* a3) {
 }
 
 extern "C" {
-// 0x80118C54
-// Checks the save block's 0x69 owned-item slots (0xC bytes each at lbl_805FBBE0+0xBE8: kind at
-// +0, index at +4, flag byte at +8) against database entry `idx` of the 0xC-byte table at
-// data+0x3E60. mode 1: true if an owned kind-1 slot's row (data+0x5328, 0x18 bytes) has the
-// entry's key (+8) at +0xC. mode 0: collects the 0x24-byte rows of table data+0x6C18 whose +0xC
-// is idx and true if an owned kind-0 slot's row (data+0x4F00, 0x10 bytes) starts with one of
-// their +0x10 values. The first argument is unused.
-s32 IngredientsBook_HasValidIngredient(u8* unused, s32 idx, s32 mode) {
-    (void)unused;
-    u8* data = gGameDb->data;
-    u8* entry = *(u8**)(data + 0x3E60) + idx * 0xC;
-    s32 key = *(s32*)(entry + 8);
-    if (mode == 1) {
-        u8* slot = lbl_805FBBE0 + 0xBE8;
-        for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
-            if (*(u8*)(slot + 8) != 0 && *(s32*)slot == 1) {
-                u8* row = *(u8**)(data + 0x5328) + *(s32*)(slot + 4) * 0x18;
-                if (*(s32*)(row + 0xC) == key) return 1;
-            }
-        }
-        return 0;
-    }
-    if (mode != 0) return 0;
-    s32 keys[0x9C];
-    s32 count = 0;
-    for (s32 i = 0; i < 0x9C; i++) {
-        u8* row = *(u8**)(data + 0x6C18) + i * 0x24;
-        keys[count] = *(s32*)(row + 0x10);
-        if (idx == *(s32*)(row + 0xC)) count++;
-    }
-    u8* slot = lbl_805FBBE0 + 0xBE8;
-    for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
-        if (*(u8*)(slot + 8) != 0 && *(s32*)slot == 0) {
-            u8* row = *(u8**)(data + 0x4F00) + *(s32*)(slot + 4) * 0x10;
-            s32 v = *(s32*)row;
-            for (s32 j = 0; j < count; j++) {
-                if (v == keys[j]) return 1;
-            }
-        }
-    }
-    return 0;
-}
 }
 
 // 0x80118F3C
@@ -8515,53 +7871,6 @@ void fn_801196D4(void) {
     lbl_803E6B18.z = lbl_805FECE8;
 }
 
-// 0x801198A0
-// Part `part` at tier `tier` was acquired: finds the first save slot (0x69 of 0xC bytes at
-// lbl_805FBBE0+0xBE8) of kind 0 whose index equals the part row's key (+0x10 of the 0x24-byte
-// row at data+0x6C18), marks it in lbl_803E6B28 (+4) when its flag byte is set and notifies the
-// lab. If that part tier is then owned, finds the matching row (same tier byte, +0xC, +8 vs the
-// part's +8/+0x14) among the first 0x3C rows at data+0x5328 and does the same for the kind-1
-// slot with that row index in lbl_803E6B34. Finally calls fn_8011A04C.
-void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
-    u8* row = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
-    s32 key = *(s32*)(row + 0x10);
-    s32 i = 0;
-    while (i < 0x69 && *(s32*)(lbl_803E6B28 + 4) == -1) {
-        u8* slot = lbl_805FBBE0 + i * 0xC;
-        if (*(s32*)(slot + 0xBEC) == key && *(s32*)(slot + 0xBE8) == 0) {
-            if (*(u8*)(slot + 0xBF0) != 0) {
-                *(s32*)(lbl_803E6B28 + 4) = i;
-                if ((u8*)gLab != NULL) fn_80218588((u8*)gLab, i);
-            }
-            i = 0x69;
-        }
-        i++;
-    }
-    if (*(s32*)(lbl_803E6B28 + 4) != -1 && SavePartTierOwned(lbl_805FBBE0, (u32)part, (u8)tier) != 0) {
-        s32 found = 0x3C;
-        for (s32 j = 0; j < 0x3C; j++) {
-            u8* r = *(u8**)(gGameDb->data + 0x5328) + j * 0x18;
-            if (*(s8*)(r + 0x13) == tier && *(s32*)(r + 0xC) == *(s32*)(row + 8) &&
-                *(s32*)(r + 0x8) == *(s32*)(row + 0x14)) {
-                found = j;
-                j = 0x3C;
-            }
-        }
-        i = 0;
-        while (i < 0x69 && *(s32*)(lbl_803E6B34 + 4) == -1) {
-            u8* slot = lbl_805FBBE0 + i * 0xC;
-            if (*(s32*)(slot + 0xBEC) == found && *(s32*)(slot + 0xBE8) == 1) {
-                if (*(u8*)(slot + 0xBF0) != 0) {
-                    *(s32*)(lbl_803E6B34 + 4) = found;
-                    if ((u8*)gLab != NULL) fn_802186D0((u8*)gLab, found);
-                }
-                i = 0x69;
-            }
-            i++;
-        }
-    }
-    fn_8011A04C();
-}
 
 // 1 when the selected-entry pointer is not the -1 sentinel.
 // 0x80119B78
@@ -9149,32 +8458,6 @@ extern "C" s32 fn_8011C214(u8* a3) {
 }
 
 extern "C" {
-// 0x8011C318
-// Caches the three status icon textures (elements "Enhancement", "defect", "installed") and
-// fills the list rows (0x60 bytes each, count copied from the save block's +0x10EC) with the
-// icon matching each owned part: +0x24 = enhancement icon if the part has an enhancement
-// (+8), else defect icon if it has a defect (+4); +0x28 = installed icon when fn_8021EE94
-// says the part is installed.
-void fn_8011C318(u8* self) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    void* el = ScreenSetFindElement(set, kHashEnhancement);
-    if (el != NULL) lbl_805FB298 = (u8*)fn_801A1208((u8*)el);
-    el = ScreenSetFindElement(set, kHashDefect);
-    if (el != NULL) lbl_805FB29C = (u8*)fn_801A1208((u8*)el);
-    el = ScreenSetFindElement(set, kHashInstalled);
-    if (el != NULL) lbl_805FB2A0 = (u8*)fn_801A1208((u8*)el);
-    *(s32*)(self + 0x25A4) = *(s32*)(lbl_805FBBE0 + 0x10EC);
-    u8* row = self;
-    for (s32 i = 0; i < *(s32*)(self + 0x25A4); i++, row += 0x60) {
-        u8* part = *(u8**)(lbl_805FBBE0 + 0xA58 + i * 4);
-        if (*(s32*)(part + 8) != -1) {
-            *(u8**)(row + 0x24) = lbl_805FB298;
-        } else if (*(s32*)(part + 4) != -1) {
-            *(u8**)(row + 0x24) = lbl_805FB29C;
-        }
-        if (fn_8021EE94(part) != 0) *(u8**)(row + 0x28) = lbl_805FB2A0;
-    }
-}
 
 // Rebuilds the badge list at +0x1088 from the rows at +0x1C (stride 0x1C) whose kind
 // matches +0x12F4 (or is 3), then re-lays out the view at +0x1318.
@@ -9322,17 +8605,6 @@ s32 fn_8011D728(u8* arg0) {
     return (s32)FloatToU32(*(f32*)(e + 0x8));
 }
 
-// 0x8011D79C
-// Returns the text for the record selected by the save block index (0x128) in the game db table.
-const char* fn_8011D79C(void) {
-    u8* data = *(u8**)((u8*)gGameDb + 0xC);
-    u8* table = *(u8**)(data + 0x63C8);
-    s32 idx = *(s32*)(lbl_805FBBE0 + 0x128);
-    u8* rec = table + idx * 16;
-    u32 hash = *(u32*)(rec + 0x4);
-
-    return LabTextFromId(TextIdFromHash(hash));
-}
 
 // 0x8011D894
 s32 fn_8011D894(u8* arg0) {
@@ -9399,12 +8671,6 @@ void fn_8011E9B8(u8* arg0) {
     fn_80116EF0(arg0 + 0x24, *(s32*)(arg0 + 0x20) * 0xA);
 }
 
-// 0x8011EDE0
-// Text of the entry (0x1C bytes each, table at data + 0x8508) selected by fn_80222994(save).
-const char* fn_8011EDE0(u8* arg0) {
-    u8* rec = *(u8**)(gGameDb->data + 0x8508) + fn_80222994(lbl_805FBBE0) * 0x1C;
-    return TextLookup(TextIdFromHash(*(u32*)(rec + 0x4)));
-}
 
 // 0x8011EEF4
 const char* fn_8011EEF4(u8* arg0) {
@@ -9466,123 +8732,6 @@ u8* RecipesBook_Delete(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x8011F5DC
-// Builds the lab part-list rows (stride 0x3C at the list base, count at +0x9260) from the part
-// catalog: every part/tier the save has seen that passes the two category filters (+0xA650 and
-// +0xA654) gets an icon, names, and (if owned) its enhancement icon and name.
-void RecipesBook_Open(u8* p) {
-    *(s32*)(p + 0x9260) = 0;
-    *(s32*)(p + 0x925C) = 0;
-    *(s32*)(p + 0xA684) = 0;
-    if (*(s32*)(p + 0xA64C) == -1) {
-        *(s32*)(p + 0xA650) = 3;
-        *(s32*)(p + 0xA654) = 5;
-    }
-    *(s32*)(p + 0x8) = 5;
-    *(s32*)(p + 0xA648) = 0;
-    lbl_805FB2B0[0] = 0;
-    s32 filter = *(s32*)(p + 0xA654);
-    *(s32*)(p + 0xA688) = -1;
-    *(s32*)(p + 0x4) = filter;
-    if (filter == 5) {
-        *(s32*)(p + 0x4) = 1;
-    } else if (filter < 3) {
-        *(s32*)(p + 0x4) = filter + 2;
-    } else {
-        *(s32*)(p + 0x4) = filter + 1;
-    }
-
-    for (s32 part = 0; part < 0x9C; part++) {
-        for (u32 tier = 1; tier <= 4; tier++) {
-            if (SavePartTierSeen(lbl_805FBBE0, (u32)part, (s32)(u8)tier) == 0) continue;
-
-            u8* entry = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
-            u32 partKey = *(u32*)(entry + 0x0);
-            s32 entryKind = *(s32*)(entry + 0x8);
-            s32 iconIdx = *(s32*)(entry + 0x10);
-            s32 entryAux = *(s32*)(entry + 0x14);
-            s32 defIndex = *(s32*)(entry + 0x20);
-            PartDef def;
-            PartDbGetDef(&def, gGameDb, defIndex);
-            PartDef copy = def;
-
-            s32 kindFilter = *(s32*)(p + 0xA650);
-            if (kindFilter != 3 && entryKind != kindFilter) continue;
-            s32 slotFilter = *(s32*)(p + 0xA654);
-            if (slotFilter != 5 && copy.slot != slotFilter) {
-                if ((u32)(copy.slot - 2) > 1u) continue;
-                if (slotFilter != 2 && slotFilter != 3) continue;
-            }
-
-            u8* row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(void**)(row + 0x24) = PartTextGetString((u8*)&copy, (s32)(u8)tier, (u8*)&copy + 0x4C);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(f32*)(row + 0x54) = (f32)(u8)tier;
-            *(void**)(row + 0x20) = PartLoadIconModel(&copy, 0);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x28) = copy.discipline;
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x2C) = copy.slot;
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x30) = part;
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x34) = defIndex;
-
-            u8* nameRec = *(u8**)(gGameDb->data + 0x4F00) + iconIdx * 0x10;
-            u32 nameHash = *(u32*)(nameRec + 0x4);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(u8**)(row + 0x3C) = IngredientLoadInventoryIcon(iconIdx);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x3C)) != 0) {  // lint:ok id slot, see fn_80109A0C
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                *(u8**)(row + 0x38) = *(u8**)(row + 0x3C);
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                *(u8**)(row + 0x3C) = NULL;
-            }
-            const char* text = StrLookup(TextIdFromHash(nameHash));
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(const char**)(row + 0x40) = text;
-
-            // Find the enhancement record (stride 0x18) matching this entry and tier.
-            s32 found = -1;
-            s32 count = *(s32*)(gGameDb->data + 0x532C);
-            for (s32 k = 0; k < count; k++) {
-                u8* rec = *(u8**)(gGameDb->data + 0x5328) + k * 0x18;
-                if (*(s32*)(rec + 0xC) == entryKind && *(s32*)(rec + 0x8) == entryAux &&
-                    (s8)*(u8*)(rec + 0x13) == (s32)(u8)tier) {
-                    found = k;
-                    break;
-                }
-            }
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            if (found != -1) {
-                *(s32*)(row + 0x50) = SavePartTierOwned(lbl_805FBBE0, partKey, (s32)(u8)tier);
-            } else {
-                *(s32*)(row + 0x50) = 0;
-            }
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            if (*(s32*)(row + 0x50) != 0) {
-                u8* rec = *(u8**)(gGameDb->data + 0x5328) + found * 0x18;
-                s32 enhId = *(s32*)(rec + 0x0);
-                u32 enhHash = *(u32*)(rec + 0x4);
-                *(u8**)(row + 0x48) = SecondaryIngredientLoadInventoryIcon(enhId);
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x48)) != 0) {  // lint:ok id slot, see fn_80109A0C
-                    row = p + *(s32*)(p + 0x9260) * 0x3C;
-                    *(u8**)(row + 0x44) = *(u8**)(row + 0x48);
-                    row = p + *(s32*)(p + 0x9260) * 0x3C;
-                    *(u8**)(row + 0x48) = NULL;
-                }
-                const char* enhText = StrLookup(TextIdFromHash(enhHash));
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                *(const char**)(row + 0x4C) = enhText;
-            } else {
-                *(u8**)(row + 0x44) = NULL;
-            }
-            *(s32*)(p + 0x9260) = *(s32*)(p + 0x9260) + 1;
-        }
-    }
-}
 
 // 0x8011FDC8
 // Same pass as PartsBook_Update over 0x3C-byte entries (count at +0x9260, done index at +0xA684).

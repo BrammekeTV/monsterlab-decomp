@@ -466,6 +466,10 @@ s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t);  // 0x801EACF4
 
 s32 fn_801EAFA4(u8* obj, f32 t);  // 0x801EAFA4
 
+extern "C" {
+void fn_801EA62C(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1);  // 0x801EA62C
+}
+
 // Copies the 0x404-byte object reference record for a junction into a stack buffer.
 static inline void CopyObjRef(u8* dst, const u8* src) {
     *(s32*)dst = *(const s32*)src;
@@ -3480,64 +3484,6 @@ u8* fn_801EA59C(u8* task) {
     return task;
 }
 
-// 0x801EA62C
-// Sets up a 2-keyframe interpolation task: copies 2 pairs of 4-float values (NULL -> 0,0,0,1) to
-// +0x0..0x3F, mode (0 or 3 -> 2) at +0x44, 1/t at +0x40, update fn from the script table at +0x6C,
-// ids at +0x48 / +0x50 (validated by script type 0x8A / 0xF), and t1/(1/t) at +0x70.
-void fn_801EA62C(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1) {
-    u8* dst = task;
-    *(s32*)(task + 0x4C) = 5;
-    for (s32 k = 0; k < 2; k++) {
-        u8* a = pts[k * 2 + 0];
-        if (a != NULL) {
-            *(f32*)(dst + 0x0) = *(f32*)(a + 0x0);
-            *(f32*)(dst + 0x4) = *(f32*)(a + 0x4);
-            *(f32*)(dst + 0x8) = *(f32*)(a + 0x8);
-            *(f32*)(dst + 0xC) = *(f32*)(a + 0xC);
-        } else {
-            *(f32*)(dst + 0x0) = 0.0f;
-            *(f32*)(dst + 0x4) = 0.0f;
-            *(f32*)(dst + 0x8) = 0.0f;
-            *(f32*)(dst + 0xC) = 1.0f;
-        }
-        u8* b = pts[k * 2 + 1];
-        if (b != NULL) {
-            *(f32*)(dst + 0x10) = *(f32*)(b + 0x0);
-            *(f32*)(dst + 0x14) = *(f32*)(b + 0x4);
-            *(f32*)(dst + 0x18) = *(f32*)(b + 0x8);
-            *(f32*)(dst + 0x1C) = *(f32*)(b + 0xC);
-        } else {
-            *(f32*)(dst + 0x10) = 0.0f;
-            *(f32*)(dst + 0x14) = 0.0f;
-            *(f32*)(dst + 0x18) = 0.0f;
-            *(f32*)(dst + 0x1C) = 1.0f;
-        }
-        dst += 0x20;
-    }
-    if (mode == 0 || mode == 3) {
-        mode = 2;
-    }
-    *(s32*)(task + 0x44) = mode;
-    if (t > -0.0001f && t < 0.0001f) {
-        t = 0.0001f;
-    }
-    *(f32*)(task + 0x40) = 1.0f / t;
-    s32 fnIdx = *(s32*)(lbl_804DD0D4 + mode * 4);
-    *(void**)(task + 0x6C) = *(void**)(gScriptFuncs + fnIdx * 0xC + 0x4);
-    u32 typeA = (idA == -1) ? 0u : *(u32*)(gScriptFuncs + idA * 0xC);
-    if (typeA != 0x8A) {
-        idA = lbl_805FB8E4;
-    }
-    *(s32*)(task + 0x48) = idA;
-    if (idB != -1) {
-        u32 typeB = *(u32*)(gScriptFuncs + idB * 0xC);
-        if (typeB != 0xF) {
-            idB = -1;
-        }
-    }
-    *(s32*)(task + 0x50) = idB;
-    *(f32*)(task + 0x70) = t1 / *(f32*)(task + 0x40);
-}
 
 // 0x801EA7F8
 // Quaternion interpolation task update: slerps from the start (+0) to the end (+0x10) quaternion
