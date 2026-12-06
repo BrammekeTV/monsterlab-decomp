@@ -28,6 +28,7 @@ extern "C" { void SaveManager_SaveData(void); u32 SaveManager_CanLoadGame(void);
 extern u8* lbl_805FBBE0;
 extern "C++" void* gScreenSets;
 extern "C" void fn_8022E3D8(void* save, const unsigned char* name);   // src/game/draft_miss37.cpp, draft_miss46.cpp
+extern "C" { void SaveReset(u8* s); u32 SaveCheckFlag2(u8* s, u8 flag); }   // src/game/draft_miss172.cpp, progress.cpp
 
 // This file's start-up object must be built before every other static object: game code may
 // touch globals that live in the mapped address space from its own static initialisers.
@@ -1270,6 +1271,15 @@ static int SelfTest(void) {
     CHECK(img[12] == 'h' && img[13] == 'i');                 // text is left alone
     memcpy(&w, img + 16, 4);
     CHECK(w == 0x100);
+    {   // A new save (SaveReset, 0x80222300) opens castle access 0 and 19 and nothing else: bits 0 and 19 of the
+        // 64-bit set at save + 0xE8, which the original writes as the word 0x80001 at +0xEC (the low word on the Wii).
+        static u8 save[0x2000];
+        memset(save, 0xFF, sizeof(save));
+        SaveReset(save);
+        int open = 0;
+        for (u32 f = 0; f < 128; f++) if (SaveCheckFlag2(save, (u8)f)) open++;
+        CHECK(SaveCheckFlag2(save, 0) && SaveCheckFlag2(save, 19) && open == 2);
+    }
     fails += PortSelfTestSdk();
     fails += PortSelfTestGx();
     fails += PortSelfTestAudio();
