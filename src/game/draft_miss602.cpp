@@ -169,7 +169,7 @@ s32 Brazier_IsKindBlocked(u8* arg0, s32 arg1) {
 
 // 0x8008F660
 // Resets the HUD widgets and plays the four UI animations; the bar progress comes from two ray lookups.
-void fn_8008F660(u8* arg0) {
+void RobotEvolution_ResetHud(u8* arg0) {
     ExperimentHudSetCountdown(arg0, (s32)*(f32*)(arg0 + 0x7E8), 0);
     fn_80070FAC(arg0, lbl_805FDAA8);
     u8* w = (u8*)fn_80070F4C();

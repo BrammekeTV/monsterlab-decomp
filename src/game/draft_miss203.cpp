@@ -35,17 +35,17 @@ void  TextureRelease(void* tex);                                                
 void  fn_80070FAC(u8* p, f32 v);                                                // 0x80070FAC
 void  fn_800712B4(void);                                                        // 0x800712B4
 void  fn_800712B8(void);                                                        // 0x800712B8
-void  fn_80091950(u8* p);                                                       // 0x80091950
-void  fn_80091E28(u8* slot, s32 lane, u8* obj);                                 // 0x80091E28
+void  RobotEvolution_StartRound(u8* p);                                                       // 0x80091950
+void  RobotEvolutionDoor_Register(u8* slot, s32 lane, u8* obj);                                 // 0x80091E28
 void  fn_80091EE8(u8* p);                                                       // 0x80091EE8
-void  fn_80091F18(u8* p, f32 v);                                                // 0x80091F18
-void  fn_8009231C(u8* slot, s32 lane, u8* obj, u32 hash, s32 a, s32 b, s32 c);  // 0x8009231C
+void  RobotEvolutionDoor_StartTimer(u8* p, f32 v);                                                // 0x80091F18
+void  RobotEvolutionRobot_Register(u8* slot, s32 lane, u8* obj, u32 hash, s32 a, s32 b, s32 c);  // 0x8009231C
 void  fn_800925A4(u8* p);                                                       // 0x800925A4
-void  fn_800925B0(u8* p, f32 v);                                                // 0x800925B0
-void  fn_80092A30(u8* obj, s32 playEffects);                                    // 0x80092A30
-void  fn_80092D10(void);                                                        // 0x80092D10
-void  fn_800939EC(u8* slot, s32 lane, u8* obj, s32 a, s32 b);                   // 0x800939EC
-void  fn_80093C20(u8* p, s32 on);                                               // 0x80093C20
+void  RobotEvolutionRobot_StartTimer(u8* p, f32 v);                                                // 0x800925B0
+void  RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects);                                    // 0x80092A30
+void  RobotEvolutionRobotsAssignScores(void);                                                        // 0x80092D10
+void  RobotEvolutionSmasher_Register(u8* slot, s32 lane, u8* obj, s32 a, s32 b);                   // 0x800939EC
+void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                                               // 0x80093C20
 
 void fn_8009C414(u8* p, u8* arg1);                                    // 0x8009C414
 void  fn_801455E0(f32* out, u8* quat);                                          // 0x801455E0
@@ -261,7 +261,7 @@ void BrazierWand_UpdateOrientation(u8* arg0, f32 dt) {
 // 0x8008F1F8
 // Registers the robot-evolution lab objects of the zone: every flagged object is classified by
 // its type hash and bound to the matching lane slot (left / middle / right by its x sign).
-void fn_8008F1F8(u8* arg0) {
+void RobotEvolution_FindZoneObjects(u8* arg0) {
     s32 total = ZoneEntryCount();
     for (s32 i = 0; i < total; i++) {
         u8* obj;
@@ -292,27 +292,27 @@ void fn_8008F1F8(u8* arg0) {
             *(u32*)(obj + 0x15C) |= 0x600000;
             f32 s = **(f32**)(obj + 4);
             if (s >= 1.0f) {
-                fn_8009231C(arg0 + 0xA8, 0, obj, 0x90252014u, *(s32*)(arg0 + 0x290), *(s32*)(arg0 + 0x29C), *(s32*)(arg0 + 0x284));
+                RobotEvolutionRobot_Register(arg0 + 0xA8, 0, obj, 0x90252014u, *(s32*)(arg0 + 0x290), *(s32*)(arg0 + 0x29C), *(s32*)(arg0 + 0x284));
             } else if (s <= -1.0f) {
-                fn_8009231C(arg0 + 0x138, 2, obj, 0x07BA313Du, *(s32*)(arg0 + 0x298), *(s32*)(arg0 + 0x2A4), *(s32*)(arg0 + 0x28C));
+                RobotEvolutionRobot_Register(arg0 + 0x138, 2, obj, 0x07BA313Du, *(s32*)(arg0 + 0x298), *(s32*)(arg0 + 0x2A4), *(s32*)(arg0 + 0x28C));
             } else {
-                fn_8009231C(arg0 + 0xF0, 1, obj, 0xA1CD3A89u, *(s32*)(arg0 + 0x294), *(s32*)(arg0 + 0x2A0), *(s32*)(arg0 + 0x288));
+                RobotEvolutionRobot_Register(arg0 + 0xF0, 1, obj, 0xA1CD3A89u, *(s32*)(arg0 + 0x294), *(s32*)(arg0 + 0x2A0), *(s32*)(arg0 + 0x288));
             }
         } else if (type == kHashEvolutionDoor) {
             *(u32*)(obj + 0x15C) |= 0x400000;
             f32 s = **(f32**)(obj + 4);
-            if (s >= 1.0f)       fn_80091E28(arg0 + 0x1F8, 0, obj);
-            else if (s <= -1.0f) fn_80091E28(arg0 + 0x220, 2, obj);
-            else                 fn_80091E28(arg0 + 0x20C, 1, obj);
+            if (s >= 1.0f)       RobotEvolutionDoor_Register(arg0 + 0x1F8, 0, obj);
+            else if (s <= -1.0f) RobotEvolutionDoor_Register(arg0 + 0x220, 2, obj);
+            else                 RobotEvolutionDoor_Register(arg0 + 0x20C, 1, obj);
         } else if (type == kHashSmasher) {
             *(u32*)(obj + 0x15C) |= 0x400000;
             f32 s = **(f32**)(obj + 4);
             if (s >= 1.0f) {
-                fn_800939EC(arg0 + 0x180, 0, obj, *(s32*)(arg0 + 0x290), *(s32*)(arg0 + 0x284));
+                RobotEvolutionSmasher_Register(arg0 + 0x180, 0, obj, *(s32*)(arg0 + 0x290), *(s32*)(arg0 + 0x284));
             } else if (s <= -1.0f) {
-                fn_800939EC(arg0 + 0x1D0, 2, obj, *(s32*)(arg0 + 0x298), *(s32*)(arg0 + 0x28C));
+                RobotEvolutionSmasher_Register(arg0 + 0x1D0, 2, obj, *(s32*)(arg0 + 0x298), *(s32*)(arg0 + 0x28C));
             } else {
-                fn_800939EC(arg0 + 0x1A8, 1, obj, *(s32*)(arg0 + 0x294), *(s32*)(arg0 + 0x288));
+                RobotEvolutionSmasher_Register(arg0 + 0x1A8, 1, obj, *(s32*)(arg0 + 0x294), *(s32*)(arg0 + 0x288));
             }
         } else {
             *(u32*)(obj + 0x15C) |= 0x400000;
@@ -335,7 +335,7 @@ void fn_8008F1F8(u8* arg0) {
 // 0x8009133C
 // Lab state change (state 0 reset, 1 start round with shuffled slot scores, 2 win, 3 plain,
 // 4 end: hide the selected slot, release the texture, score and refresh the slots).
-void fn_8009133C(u8* p, s32 state) {
+void RobotEvolution_SetRoundState(u8* p, s32 state) {
     if (state == 0) {
         *(s32*)(p + 0x7FC) = state;
         for (s32 i = 0; i < 3; i++) {
@@ -357,7 +357,7 @@ void fn_8009133C(u8* p, s32 state) {
             lbl_805FBBAC = v;
         }
         PlaySound(0xD05A9099u, 0, 0, 0, 0, 0);
-        fn_80091950(p);
+        RobotEvolution_StartRound(p);
         *(s32*)(p + 0x7FC) = state;
         f32 v[3];
         v[0] = 0.5f + (0.0f + (0.0625f * (2.3283064e-10f * (f32)RandomU32())));
@@ -373,8 +373,8 @@ void fn_8009133C(u8* p, s32 state) {
             }
         }
         for (s32 i = 0; i < 3; i++) {
-            fn_800925B0(p + 0xA8 + i * 0x48, v[i]);
-            fn_80091F18(p + 0x1F8 + i * 0x14, v[i]);
+            RobotEvolutionRobot_StartTimer(p + 0xA8 + i * 0x48, v[i]);
+            RobotEvolutionDoor_StartTimer(p + 0x1F8 + i * 0x14, v[i]);
         }
     } else if (state == 2) {
         *(s32*)(p + 0x7FC) = state;
@@ -391,7 +391,7 @@ void fn_8009133C(u8* p, s32 state) {
     } else if (state == 4) {
         s32 sel = *(s32*)(p + 0x7E0);
         if (sel != -1) {
-            fn_80093C20(p + sel * 0x28 + 0x180, 0);
+            RobotEvolutionSmasher_SetHighlight(p + sel * 0x28 + 0x180, 0);
             u8* obj = *(u8**)(p + *(s32*)(p + 0x7E0) * 4 + 0x98);
             ScopedLock sl;
             ScopedLockCtor(&sl);
@@ -423,10 +423,10 @@ void fn_8009133C(u8* p, s32 state) {
             fn_800712B8();
             *(s32*)(p + 0x7F8) = *(s32*)(p + 0x7F8) + 1;
         }
-        fn_80092D10();
-        fn_80092A30(p + 0xA8, *(u8*)(p + 0x808));
-        fn_80092A30(p + 0xF0, *(u8*)(p + 0x808));
-        fn_80092A30(p + 0x138, *(u8*)(p + 0x808));
+        RobotEvolutionRobotsAssignScores();
+        RobotEvolutionRobot_ShowAnswer(p + 0xA8, *(u8*)(p + 0x808));
+        RobotEvolutionRobot_ShowAnswer(p + 0xF0, *(u8*)(p + 0x808));
+        RobotEvolutionRobot_ShowAnswer(p + 0x138, *(u8*)(p + 0x808));
     }
 }
 

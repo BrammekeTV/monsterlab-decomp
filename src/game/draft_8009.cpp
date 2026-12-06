@@ -31,24 +31,24 @@ void* UIWidgetFindChild(void* widget, u32 hash);                                
 void* fn_80070F4C(void);                                                          // 0x80070F4C
 void  fn_80070FAC(u8* p, f32 v);                                                  // 0x80070FAC
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                          // 0x800712BC
-void  fn_8008F068(u8* p);                                                         // 0x8008F068
-void  fn_8008F7D4(u8* p);                                                         // 0x8008F7D4
-void  fn_800906EC(u8* p);
-void  fn_80090900(u8* p, f32 dt);
-void  fn_80090B00(u8* p, f32 dt);
-void  fn_800917FC(u8* p, s32 unused);
-void  fn_80090D24(u8* p, f32 dt);                                                 // 0x80090D24
-void  fn_80091E88(u8* p, f32 dt);                                                 // 0x80091E88
-void  fn_80091F28(u8* p, s32 a);                                                  // 0x80091F28
-void  fn_8009253C(u8* p, f32 dt);                                                 // 0x8009253C
-void  fn_800925C0(u8* p, void* tex, f32* color, s32 flag);                        // 0x800925C0
-void  fn_80092678(u8* p);                                                         // 0x80092678
-void  fn_800928F4(u8* p);                                                         // 0x800928F4
-void  fn_800929D8(u8* p);                                                         // 0x800929D8
+void  RobotEvolution_Init(u8* p);                                                         // 0x8008F068
+void  RobotEvolution_Clear(u8* p);                                                         // 0x8008F7D4
+void  RobotEvolution_UpdateHud(u8* p);
+void  RobotEvolution_UpdateSelection(u8* p, f32 dt);
+void  RobotEvolution_UpdateSlots(u8* p, f32 dt);
+void  RobotEvolution_EndGame(u8* p, s32 unused);
+void  RobotEvolution_UpdateRound(u8* p, f32 dt);                                                 // 0x80090D24
+void  RobotEvolutionDoor_Update(u8* p, f32 dt);                                                 // 0x80091E88
+void  RobotEvolutionDoor_SendClose(u8* p, s32 a);                                                  // 0x80091F28
+void  RobotEvolutionRobot_Update(u8* p, f32 dt);                                                 // 0x8009253C
+void  RobotEvolutionRobot_SetTexture(u8* p, void* tex, f32* color, s32 flag);                        // 0x800925C0
+void  RobotEvolutionRobot_Finish(u8* p);                                                         // 0x80092678
+void  RobotEvolutionRobot_HideCountdown(u8* p);                                                         // 0x800928F4
+void  RobotEvolutionRobot_ReleaseTexture(u8* p);                                                         // 0x800929D8
 void  fn_80092C40(u8* p, s32 a);                                                  // 0x80092C40
-void  fn_80093B3C(u8* p, s32 a, f32 dt);                                          // 0x80093B3C
-void  fn_80093BF0(u8* p);                                                         // 0x80093BF0
-void  fn_80093C20(u8* p, s32 on);                                                 // 0x80093C20
+void  RobotEvolutionSmasher_Update(u8* p, s32 a, f32 dt);                                          // 0x80093B3C
+void  RobotEvolutionSmasher_Start(u8* p);                                                         // 0x80093BF0
+void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                                                 // 0x80093C20
 void* fn_801D40E0(s32 n);                                                         // 0x801D40E0
 void* fn_80209814(void* v);                                                       // 0x80209814
 BOOL  fn_80216C80(u8* lab, s32 level);                                            // 0x80216C80
@@ -78,18 +78,18 @@ extern "C" {
 // 0x80090040
 // Per-frame update: counts the round timer down, ends the round on timeout (or when both timers
 // are out in the alternate mode), then updates the slots and the score handling.
-void fn_80090040(u8* p, f32 dt) {
+void RobotEvolution_UpdateGame(u8* p, f32 dt) {
     *(f32*)(p + 0x7E8) = *(f32*)(p + 0x7E8) - dt;
-    fn_800906EC(p);
+    RobotEvolution_UpdateHud(p);
     if (lbl_803471F0[RaySceneTest(p)] == 0) {
-        if (*(f32*)(p + 0x7E8) <= 0.0f) fn_800917FC(p, 1);
+        if (*(f32*)(p + 0x7E8) <= 0.0f) RobotEvolution_EndGame(p, 1);
     } else {
-        if (*(f32*)(p + 0x7E8) <= 0.0f && *(f32*)(p + 0x7EC) <= 0.0f) fn_800917FC(p, 1);
+        if (*(f32*)(p + 0x7E8) <= 0.0f && *(f32*)(p + 0x7EC) <= 0.0f) RobotEvolution_EndGame(p, 1);
     }
-    if ((*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) <= 0.0f) fn_800917FC(p, 0);
-    fn_80090900(p, dt);
-    fn_80090B00(p, dt);
-    fn_80090D24(p, dt);
+    if ((*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) <= 0.0f) RobotEvolution_EndGame(p, 0);
+    RobotEvolution_UpdateSelection(p, dt);
+    RobotEvolution_UpdateSlots(p, dt);
+    RobotEvolution_UpdateRound(p, dt);
 }
 
 // 0x80090154
@@ -100,7 +100,7 @@ void fn_80090154(u8* p) {
     *(f32*)(p + 0x8C) = 0.0f;
     for (s32 i = 0; i < 3; i++) {
         fn_80092C40(a, 1);
-        fn_80091F28(b, 1);
+        RobotEvolutionDoor_SendClose(b, 1);
         a += 0x48;
         b += 0x14;
     }
@@ -120,7 +120,7 @@ void fn_80090248(u8* p) {
     *(f32*)(p + 0x8C) = 0.0f;
     for (s32 i = 0; i < 3; i++) {
         fn_80092C40(a, 0);
-        fn_80091F28(b, 0);
+        RobotEvolutionDoor_SendClose(b, 0);
         a += 0x48;
         b += 0x14;
     }
@@ -135,7 +135,7 @@ void fn_80090248(u8* p) {
 // 0x8009033C
 // Teardown: sends the start event to every flagged robot/door/smasher object in the zone, resets
 // the three slots, releases the texture at +0x358 and restores the base state.
-void fn_8009033C(u8* p) {
+void RobotEvolution_ResetGame(u8* p) {
     s32 n1 = *(s32*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize + 0x94);
     s32 n2 = *(s32*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize + 0x98);
     s32 total = n1 + n2;
@@ -162,7 +162,7 @@ void fn_8009033C(u8* p) {
     }
     u8* slot = p + 0xA8;
     for (s32 i = 0; i < 3; i++) {
-        fn_800929D8(slot);
+        RobotEvolutionRobot_ReleaseTexture(slot);
         slot += 0x48;
     }
     u8* tex = *(u8**)(p + 0x358);
@@ -172,14 +172,14 @@ void fn_8009033C(u8* p) {
         if (rc == 0) TextureRelease(tex);
         *(u8**)(p + 0x358) = NULL;
     }
-    fn_8008F7D4(p);
+    RobotEvolution_Clear(p);
     *(s32*)(p + 0x2AC) = lbl_805FB124;
-    fn_8008F068(p);
+    RobotEvolution_Init(p);
 }
 
 // 0x800904EC
 // Score as a percentage (clamped to 0..100) of the points the current difficulty allows.
-f32 fn_800904EC(u8* p) {
+f32 RobotEvolution_GetMeter(u8* p) {
     s32 a = lbl_803471B0[RaySceneTest(p)] * 2;
     s32 lim = *(s32*)(p + 0x2A8);
     s32 cap;
@@ -199,7 +199,7 @@ f32 fn_800904EC(u8* p) {
 
 // 0x800906EC
 // Updates the HUD widgets (score counters, progress bar, four gauges) and then the timer display.
-void fn_800906EC(u8* p) {
+void RobotEvolution_UpdateHud(u8* p) {
     u8* hud = (u8*)fn_80070F4C();
     if (hud != NULL) {
         s32 n = *(s32*)(p + 0x7F8) + 1;
@@ -230,7 +230,7 @@ void fn_800906EC(u8* p) {
 // Reads the stick: picks slot 0/1/2 from the horizontal axis, moves the highlight (animating the
 // old and new slot objects, playing a sound), and starts the selected slot when the button is held.
 // The second argument is unused.
-void fn_80090900(u8* p, f32 /*unused dt*/) {
+void RobotEvolution_UpdateSelection(u8* p, f32 /*unused dt*/) {
     f32 y = 0.0f;
     f32 x = 0.0f;
     StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xE, &x, &y);
@@ -242,7 +242,7 @@ void fn_80090900(u8* p, f32 /*unused dt*/) {
     s32 cur = *(s32*)(p + 0x7E0);
     if (cur != dir) {
         if (cur != -1) {
-            fn_80093C20(p + cur * 0x28 + 0x180, 0);
+            RobotEvolutionSmasher_SetHighlight(p + cur * 0x28 + 0x180, 0);
             u8* obj = *(u8**)(p + *(s32*)(p + 0x7E0) * 4 + 0x98);
             ScopedLock lock;
             ScopedLockCtor(&lock);
@@ -250,7 +250,7 @@ void fn_80090900(u8* p, f32 /*unused dt*/) {
             ScopedLockDtor(&lock, -1);
         }
         *(s32*)(p + 0x7E0) = dir;
-        fn_80093C20(p + dir * 0x28 + 0x180, 1);
+        RobotEvolutionSmasher_SetHighlight(p + dir * 0x28 + 0x180, 1);
         u8* obj = *(u8**)(p + *(s32*)(p + 0x7E0) * 4 + 0x98);
         ScopedLock lock;
         ScopedLockCtor(&lock);
@@ -271,23 +271,23 @@ void fn_80090900(u8* p, f32 /*unused dt*/) {
         u8* rec = p + dir * 0x28;
         s32 st = *(s32*)(rec + 0x188);
         bool active = (st == 1 || st == 2);
-        if (!active) fn_80093BF0(rec + 0x180);
+        if (!active) RobotEvolutionSmasher_Start(rec + 0x180);
     }
 }
 
 // 0x80090B00
 // Per-frame slot update: scales the prop's speed with the remaining time, ticks the three slots,
 // and awards the difficulty-table points for slots that finished.
-void fn_80090B00(u8* p, f32 dt) {
+void RobotEvolution_UpdateSlots(u8* p, f32 dt) {
     f32 ratio = 1.0f - (*(f32*)(p + 0x7E8) / 70.0f);
     f32 scale = 1.0f + 4.0f * ratio;
     u8* obj = *(u8**)(p + 0x90);
     u8* r = (*(VFindFn*)(*(u8**)obj + 0x10))(obj, 1.0f, ratio);
     if (r != NULL) *(f32*)(r + 0xB0) = *(f32*)(p + 0x94) * scale;
     for (s32 i = 0; i < 3; i++) {
-        fn_8009253C(p + 0xA8 + i * 0x48, dt);
-        fn_80093B3C(p + 0x180 + i * 0x28, *(s32*)(p + i * 0x48 + 0xB0) == 2, dt);
-        fn_80091E88(p + 0x1F8 + i * 0x14, dt);
+        RobotEvolutionRobot_Update(p + 0xA8 + i * 0x48, dt);
+        RobotEvolutionSmasher_Update(p + 0x180 + i * 0x28, *(s32*)(p + i * 0x48 + 0xB0) == 2, dt);
+        RobotEvolutionDoor_Update(p + 0x1F8 + i * 0x14, dt);
         s32 st = *(s32*)(p + i * 0x28 + 0x188);
         u32 active = (st == 1 || st == 2) ? 1u : 0u;
         if (active == 1u && *(u8*)(p + i * 0x28 + 0x19C) == 1) {
@@ -297,7 +297,7 @@ void fn_80090B00(u8* p, f32 dt) {
                 else                         pts = lbl_803471E0[RaySceneTest(p)];
                 *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
                 fn_80070FAC(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
-                fn_80092678(p + 0xA8 + i * 0x48);
+                RobotEvolutionRobot_Finish(p + 0xA8 + i * 0x48);
             } else {
                 s32 pts = lbl_803471D0[RaySceneTest(p)];
                 *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
@@ -310,7 +310,7 @@ void fn_80090B00(u8* p, f32 dt) {
 // 0x800917FC
 // Ends the round: hides the gauge, releases the texture, stops the slots, deactivates the
 // selected slot object and signals win (score > 0) or lose. The second argument is unused.
-void fn_800917FC(u8* p, s32 unused) {
+void RobotEvolution_EndGame(u8* p, s32 unused) {
     u8* tex = *(u8**)(p + 0x358);
     if (tex != NULL) {
         UIElement_PlayUIAnim(0x7DBA57FFu, 0x3D242667u);
@@ -322,13 +322,13 @@ void fn_800917FC(u8* p, s32 unused) {
     }
     u8* slot = p + 0xA8;
     for (s32 i = 0; i < 3; i++) {
-        fn_800928F4(slot);
+        RobotEvolutionRobot_HideCountdown(slot);
         slot += 0x48;
     }
     s32 cur = *(s32*)(p + 0x7E0);
     *(u8*)(p + 0x7E4) = 0;
     if (cur != -1) {
-        fn_80093C20(p + cur * 0x28 + 0x180, 0);
+        RobotEvolutionSmasher_SetHighlight(p + cur * 0x28 + 0x180, 0);
         u8* obj = *(u8**)(p + *(s32*)(p + 0x7E0) * 4 + 0x98);
         ScopedLock lock;
         ScopedLockCtor(&lock);
@@ -346,7 +346,7 @@ void fn_800917FC(u8* p, s32 unused) {
 // 0x80091950
 // Starts the round: ends it at once if the level exceeds the lab's limit, picks the round time and
 // a random wobble direction, sets up the gauge texture/colour and the three slot textures.
-void fn_80091950(u8* p) {
+void RobotEvolution_StartRound(u8* p) {
     if (*(s32*)(p + 0x354) > *(s32*)(p + 0x2A8)) {
         if ((*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) > 0.0f) {
             GameFlowSignal((s32)kEventStart, 0, 0);
@@ -373,7 +373,7 @@ void fn_80091950(u8* p) {
         c[1] = *(f32*)(col + 0x238);
         c[2] = *(f32*)(col + 0x23C);
         c[3] = *(f32*)(col + 0x240);
-        fn_800925C0(p + 0xA8 + i * 0x48, t, c, *(s32*)(p + 0x324) == i);
+        RobotEvolutionRobot_SetTexture(p + 0xA8 + i * 0x48, t, c, *(s32*)(p + 0x324) == i);
     }
 }
 

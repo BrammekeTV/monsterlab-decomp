@@ -48,7 +48,7 @@ extern f32   lbl_805FDBC8;                                        // float const
 // Clears the widget's texture and animation state, notifies its target, and optionally plays the
 // two robot effects before setting the object's state to 3.
 // 0x80092A30
-extern "C" void fn_80092A30(u8* obj, s32 playEffects) {
+extern "C" void RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects) {
     u8* texture = *(u8**)(obj + 0xC);
     if (texture != NULL) {
         UIElement_PlayUIAnim(*(u32*)(obj + 0x10), 0xB729E3E6u);
@@ -104,7 +104,7 @@ extern "C" void fn_80092A30(u8* obj, s32 playEffects) {
 
 // Sets the three robot slots' +0x40 values and selects a +0x3C flag among eligible slots.
 // 0x80092D10
-extern "C" void fn_80092D10(void) {
+extern "C" void RobotEvolutionRobotsAssignScores(void) {
     u8* first = lbl_803C6A70[0];
     u8* second = lbl_803C6A70[1];
     u8* third = lbl_803C6A70[2];
@@ -168,7 +168,7 @@ void RobotEvolutionExperiment_RegisterDoorScripts(void) {
 // 0x8009253C
 // Counts the timer at +0x38 down by dt while enabled; when it reaches zero (and +0x08 is 0),
 // clears the enable flag and sends event 0xDC155FBA to the object at +0x04.
-extern "C" void fn_8009253C(u8* p, f32 dt) {
+extern "C" void RobotEvolutionRobot_Update(u8* p, f32 dt) {
     if (*(u8*)(p + 0x34) == 0) return;
     f32 t = *(f32*)(p + 0x38) - dt;
     *(f32*)(p + 0x38) = t;
@@ -180,7 +180,7 @@ extern "C" void fn_8009253C(u8* p, f32 dt) {
 
 // 0x80092CC4
 // Returns the robot table entry whose key at +4 equals the argument, or NULL.
-extern "C" u8* fn_80092CC4(u8* key) {
+extern "C" u8* RobotEvolutionRobotFind(u8* key) {
     return RobotEntryFind(key);
 }
 
