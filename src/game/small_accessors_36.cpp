@@ -7,7 +7,7 @@
 extern "C" void fn_8004B87C(u8*, s32, s32);
 
 extern "C" void fn_8006C3FC(u8*);
-extern "C" void fn_80077544(u8*);
+extern "C" void SpiritDrumsMidi_Start(u8*);
 extern "C" void fn_8021F338(void*, u8*);
 extern "C" void fn_8007E354(u8*, u32);
 extern "C" void fn_8009133C(u8*, s32);
@@ -48,7 +48,7 @@ extern "C" void fn_8006C6AC(u8* a3) {
 }
 
 // 0x80076388
-extern "C" void fn_80076388(u8* a3) { fn_80077544(*(u8**)(a3 + 0x6CC)); }
+extern "C" void fn_80076388(u8* a3) { SpiritDrumsMidi_Start(*(u8**)(a3 + 0x6CC)); }
 
 // 0x80077210
 extern "C" void fn_80077210(u8* a3, u8* a4) { fn_8021F338(a3 + 0x24, a4); }

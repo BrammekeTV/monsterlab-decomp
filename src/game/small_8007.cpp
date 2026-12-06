@@ -22,7 +22,7 @@ void* fn_801DA758(void* v);                                       // 0x801DA758
 void* fn_800701A4(void);                                          // 0x800701A4
 void  fn_80070FD8(u8* p);                                         // 0x80070FD8
 void  fn_80009840(u8* p);                                         // 0x80009840
-s32   fn_8007532C(u8* p);                                         // 0x8007532C
+s32   Instructions_GetProgressFlagId(u8* p);                                         // 0x8007532C
 void  fn_8007043C(void);                                          // 0x8007043C
 u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 extern "C++" void* gScreenSets;                                         // 0x805FB654
@@ -71,7 +71,7 @@ void* fn_80070400(u8* obj) {
 
 // 0x80070460
 // Resets the float fields at +0x6C..+0x88 of the object to their defaults.
-void fn_80070460(u8* p) {
+void ExperimentBase_Reset(u8* p) {
     *(f32*)(p + 0x7C) = lbl_805FD5DC;
     *(f32*)(p + 0x6C) = lbl_805FD5D8;
     *(f32*)(p + 0x80) = lbl_805FD5DC;
@@ -154,7 +154,7 @@ void RestartExperiment(void) {
 
 // 0x80074DA4
 // Sets the text of the experiment-screen element to the string id stored at +0x58.
-void fn_80074DA4(u8* p) {
+void Instructions_SetHeaderText(u8* p) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     void* el = ScreenSetFindElement(set, 0xA0139595u);
@@ -164,18 +164,18 @@ void fn_80074DA4(u8* p) {
 
 // 0x80075298
 // Returns 1 if the object's flag at +0x64 is set or the save progress flag for its id is set, else 0.
-s32 fn_80075298(u8* p) {
+s32 Instructions_CanExit(u8* p) {
     if (*(s32*)(p + 0x64) != 0) return 1;
-    s32 flag = fn_8007532C(p);
+    s32 flag = Instructions_GetProgressFlagId(p);
     if (flag == -1) return 0;
     if (SaveCheckProgressFlag(*(u8**)lbl_805FBBE0, (u32)flag) != 0) return 1;
     return 0;
 }
 
 // 0x800752F4
-// Sets the save progress flag for the id from fn_8007532C, if it has one.
-void fn_800752F4(u8* p) {
-    s32 flag = fn_8007532C(p);
+// Sets the save progress flag for the id from Instructions_GetProgressFlagId, if it has one.
+void Instructions_MarkExited(u8* p) {
+    s32 flag = Instructions_GetProgressFlagId(p);
     if (flag == -1) return;
     SaveSetProgressFlag(*(u8**)lbl_805FBBE0, (u32)flag, 1);
 }

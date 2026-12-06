@@ -18,7 +18,7 @@ void ZoneEffectsUpdate(void* effects, f32 dt);                                  
 BOOL ZoneIsLoaded(void* world, s32 zone);                                                    // 0x8012F408
 void fn_80009840(u8* p);                                                                     // 0x80009840
 void fn_8006EF78(u8* p, u8* out);                                                                     // 0x8006EF78
-f32 fn_800734B4(u8* camera, f32* vec);                                                       // 0x800734B4
+f32 CameraPointDepthFraction(u8* camera, f32* vec);                                                       // 0x800734B4
 s32 fn_80097064(f32* dir);                                                                   // 0x80097064
 void fn_80097BCC(u8* out, u8* obj);                                                          // 0x80097BCC
 s32 fn_800972CC(u8* p);                                                                      // 0x800972CC
@@ -330,7 +330,7 @@ static void ScreenRay(u8* cam, f32 x, f32 y, f32* nr, f32* fr) {
 // 0x80073B68
 // Screen point (x, y) to world: writes the near and far ray points (when the pointers are given)
 // and the point at fraction t along the ray to out.
-void fn_80073B68(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut) {
+void ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut) {
     f32 nr[3];
     f32 fr[3];
     cam = ResolveCamera(cam);
@@ -358,8 +358,8 @@ void fn_80073B68(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farO
 }
 
 // 0x80073F58
-// Like fn_80073B68, but the fraction t is derived from the world point `pos` by fn_800734B4.
-void fn_80073F58(f32* out, u8* cam, f32* pos, f32* nearOut, f32* farOut, f32 x, f32 y) {
+// Like ScreenPointToWorld, but the fraction t is derived from the world point `pos` by CameraPointDepthFraction.
+void ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pos, f32* nearOut, f32* farOut, f32 x, f32 y) {
     f32 nr[3];
     f32 fr[3];
     f32 vec[3];
@@ -367,7 +367,7 @@ void fn_80073F58(f32* out, u8* cam, f32* pos, f32* nearOut, f32* farOut, f32 x, 
     vec[0] = pos[0];
     vec[1] = pos[1];
     vec[2] = pos[2];
-    f64 t = fn_800734B4(cam, vec);
+    f64 t = CameraPointDepthFraction(cam, vec);
     cam = ResolveCamera(cam);
     ScreenRay(cam, x, y, nr, fr);
     if (nearOut != NULL) {

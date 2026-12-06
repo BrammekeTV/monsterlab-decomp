@@ -29,7 +29,7 @@ int   SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142
 
 // 0x8007532C
 // Maps the current save-system mode (+0x108 of the save block) to a progress flag id; -1 if none.
-s32 fn_8007532C(u8* unused) {
+s32 Instructions_GetProgressFlagId(u8* unused) {
     s32 mode = *(s32*)(gSaveSystem + 0x108);
     switch (mode) {
     case 13: return 0x2f;

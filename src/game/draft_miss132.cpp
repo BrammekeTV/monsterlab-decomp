@@ -18,8 +18,8 @@ int   SysSprintf(char* buf, const char* fmt, ...);
 void  ZoneLog(void* loader, const char* fmt, ...);
 u8*   fn_8006FA74(u8* self, s32 n);                                   // 0x8006FA74
 void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
-u8*   fn_80076D38(u8* self, s32 a);                                   // 0x80076D38
-void  fn_800759E8(u8* self);                                          // 0x800759E8
+u8*   SpiritDrumsMidi_Construct(u8* self, s32 a);                                   // 0x80076D38
+void  SpiritDrums_SetupObjects(u8* self);                                          // 0x800759E8
 void  fn_800784EC(u8* self);                                          // 0x800784EC
 void  fn_80078BB8(u8* p);                                             // 0x80078BB8
 void  fn_80079004(u8* p);                                             // 0x80079004
@@ -141,9 +141,9 @@ u8* fn_800756E0(u8* arg0) {
     memset(arg0 + 0x3CC, 0, 0x14);
     memset(arg0 + 0x570, 0, 0x14);
     memset(arg0 + 0x584, 0, 0x10);
-    fn_800759E8(arg0);
+    SpiritDrums_SetupObjects(arg0);
     u8* helper = (u8*)fn_801D40E0(0x4428);
-    if (helper != NULL) helper = fn_80076D38(helper, lbl_8035A938);
+    if (helper != NULL) helper = SpiritDrumsMidi_Construct(helper, lbl_8035A938);
     *(u8**)(arg0 + 0x6CC) = helper;
     fn_80075264(arg0, 0x377);
     *(s32*)(arg0 + 0x8) = 0x1013;

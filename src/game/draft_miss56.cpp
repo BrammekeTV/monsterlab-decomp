@@ -68,9 +68,9 @@ u8*   fn_80220168(u8* a3);                                          // 0x8022016
 u8*   fn_8021F350(u8* p, s32 idx);                                  // 0x8021F350
 u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
 s32   fn_8006FBFC(u8* obj);                                         // 0x8006FBFC
-void  fn_800775A4(u8* a, u8* entry);                                // 0x800775A4
+void  SpiritDrumsMidi_PlayKeySounds(u8* a, u8* entry);                                // 0x800775A4
 u8*   fn_80075964(u8* a, s32 b);                                    // 0x80075964
-void  fn_80076B5C(u8* p, void* a, f32 f);                           // 0x80076B5C
+void  Token_StartMove(u8* p, void* a, f32 f);                           // 0x80076B5C
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                 // 0x80145F9C (quaternion slerp)
 s32   fn_8007AE90(u8* pair, u8* flag, u8* state, u8* b);              // 0x8007AE90
@@ -163,14 +163,14 @@ s32 fn_8007919C(void) {
 
 // 0x800776C8
 // Walks the type-9 entries of two entry lists (of the object at +0x14 and the one at +0x24);
-// the first list calls fn_800775A4, the second plays a sound per entry (create the voice SFX
+// the first list calls SpiritDrumsMidi_PlayKeySounds, the second plays a sound per entry (create the voice SFX
 // handle first if needed): hash 0xF7544DF9 when entry byte 1 == 2, else 0x3F2E4C43.
-void fn_800776C8(u8* arg0) {
+void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
     u8* list = fn_80220168(*(u8**)(arg0 + 0x14));
     for (u32 i = 0; i < *(u32*)(list + 0x1000); i++) {
         u8* e = fn_8021F350(list, (s32)i);
         if (((*e >> 4) & 0xF) == 9) {
-            fn_800775A4(arg0, e);
+            SpiritDrumsMidi_PlayKeySounds(arg0, e);
         }
     }
     for (u32 i = 0; i < *(u32*)(arg0 + 0x1024); i++) {
@@ -188,9 +188,9 @@ void fn_800776C8(u8* arg0) {
 
 // 0x80077820
 // For each of 4 slots whose list (fn_8022014C(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
-// is non-empty, calls fn_80076B5C(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
+// is non-empty, calls Token_StartMove(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
 // lbl_80347250[RaySceneTest(slot object)] / arg0->0xC.
-void fn_80077820(u8* arg0) {
+void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
     u8* obj = fn_8006FBDC();
     if (obj != NULL && fn_8006FBFC(obj) == 1) {
         s32 off = 0;
@@ -208,7 +208,7 @@ void fn_80077820(u8* arg0) {
             f32 rate = lbl_80347250[RaySceneTest(sub)] / *(f32*)(arg0 + 0xC);
             for (u32 j = 0; j < *(u32*)(list + 0x1000); j++) {
                 u8* r = fn_80075964(obj, idx);
-                fn_80076B5C(r, sub + 0x20C, rate);
+                Token_StartMove(r, sub + 0x20C, rate);
             }
         }
     }

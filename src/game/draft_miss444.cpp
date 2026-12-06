@@ -8,7 +8,7 @@ Vec3  QuatGetAxisY(const Quat* q);
 void  QuatGetForward(Vec3* out, const Quat* q);              // 0x801454CC
 s32   RaySceneTest(void* ray);                               // 0x80070458
 void  StickRead(s32 channel, f32* x, f32* y);                // 0x80147704
-void  fn_800715B8(u8* p, s32 v);                             // 0x800715B8
+void  ExperimentHudSetTwoDigitCounter(u8* p, s32 v);                             // 0x800715B8
 void  fn_800716D0(u8* p, u32 v);                             // 0x800716D0
 u8*   fn_80073454(void);                                     // 0x80073454 (camera/frustum block; planes at +0xC0)
 void  fn_800BD440(u8* p);                                    // 0x800BD440
@@ -117,7 +117,7 @@ s32 fn_800BB7D0(u8* arg0, u8* arg1) {
                         if (v < 0) v = 0;
                         else if (v > 5) v = 5;
                         *(s32*)(arg0 + 0x488) = v;
-                        fn_800715B8(arg0, v);
+                        ExperimentHudSetTwoDigitCounter(arg0, v);
                         fn_800716D0(arg0, v > 0);
                         u8* o = *(u8**)(arg0 + 0x478);
                         if (o != NULL) {

@@ -217,7 +217,7 @@ void fn_8006D044(u8* arg0, f32 dt) {
 // 0x800750C0
 // Screen update: refreshes the counter text element and the two screen-set elements whose
 // hashes live in the per-slot tables at arg0+0x30 and arg0+8.
-void fn_800750C0(u8* arg0) {
+void Instructions_RefreshPage(u8* arg0) {
     void* cur = ScreenSetsCurrent(gScreenSets);
     if (cur != NULL) {
         s32 idx = *(s32*)(arg0 + 0x5C);

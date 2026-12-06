@@ -16,7 +16,7 @@ void  operator_delete(void* p);                                                /
 void* fn_8010B184(void* p, s32 del);                                          // 0x8010B184
 
 void  fn_8006FAF4(u8* p, s32 a);
-u8*   fn_80076FCC(s32 a, s32 b);
+u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
 void  fn_800C6EFC(u8* p);
 void  fn_800C7EEC(u8* p, f32 v);
 void  fn_800C831C(u8* p);
@@ -121,12 +121,12 @@ void fn_8006A200(u8* p, u8* arg1, u8* arg2) {
 // 0x80075894
 // Deleting destructor: releases the handle at +0x6CC, tears down the lists and the array at
 // +0x20C, and frees the object when del > 0. Returns p.
-u8* fn_80075894(u8* p, s32 del) {
+u8* SpiritDrums_Delete(u8* p, s32 del) {
     if (p != NULL) {
         s32 h = *(s32*)(p + 0x6CC);
         *(u8**)(p + 0x4) = lbl_8035A950;
         if (h != 0) {
-            fn_80076FCC(h, 1);
+            SpiritDrumsMidi_Delete(h, 1);
         }
         fn_801B3378(fn_801B3308(), p + 0x8C);
         fn_801B3378(fn_801B3308(), p + 0x14C);

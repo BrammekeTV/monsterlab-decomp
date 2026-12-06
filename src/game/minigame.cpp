@@ -43,7 +43,7 @@ s32    WorldGetPhase(void* world);                               // 0x800D83A8
 
 void   fn_800D83B8(u8* a3, s32 a4);                              // 0x800D83B8
 
-u8*    fn_80074CC8(u8* p, s32 a);                                // 0x80074CC8 (base ctor)
+u8*    Instructions_Construct(u8* p, s32 a);                                // 0x80074CC8 (base ctor)
 
 u8*    fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
 
@@ -409,11 +409,11 @@ extern "C++" void* gStringTable2;          // 0x805FB90C
 struct Rec4C { u32 w[19]; };   // 0x4C-byte db record, copied by value
 
 extern "C" {
-s32      fn_80074D48(void);                                              // 0x80074D48 (current minigame object, may be 0)
+s32      InstructionsGetCurrent(void);                                              // 0x80074D48 (current minigame object, may be 0)
 
-s32      fn_80075298(u8* p);                                             // 0x80075298
+s32      Instructions_CanExit(u8* p);                                             // 0x80075298
 
-void     fn_800752F4(u8* p);                                             // 0x800752F4
+void     Instructions_MarkExited(u8* p);                                             // 0x800752F4
 }
 
 extern void* lbl_805FAFB8;          // 0x805FAFB8 (puzzle object: +0xB8/+0xB9 mirror flags, +0xB4 cursor)
@@ -1094,7 +1094,7 @@ void minigame_gameflow_control_result_animate_quality_exit(void) {
 // 0x80021594
 // Experiment timer constructor: base ctor, clear fields and globals, init effect manager link.
 u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
-    fn_80074CC8(p, 0);
+    Instructions_Construct(p, 0);
     *(s32*)(p + 0x7C) = a1;
     *(u8**)(p + 0x4) = lbl_80355970;
     *(s32*)(p + 0x68) = 0;
@@ -4371,9 +4371,9 @@ void DeinitChallenge(void) {
 s32 InstructionsCanExit(void) {
     u8* obj;
 
-    if (fn_80074D48() != 0) {
-        obj = (u8*)(intptr_t)fn_80074D48();
-        return fn_80075298(obj);
+    if (InstructionsGetCurrent() != 0) {
+        obj = (u8*)(intptr_t)InstructionsGetCurrent();
+        return Instructions_CanExit(obj);
     }
     return 1;
 }
@@ -4383,9 +4383,9 @@ s32 InstructionsCanExit(void) {
 void InstructionsExitted(void) {
     u8* obj;
 
-    if (fn_80074D48() != 0) {
-        obj = (u8*)(intptr_t)fn_80074D48();
-        fn_800752F4(obj);
+    if (InstructionsGetCurrent() != 0) {
+        obj = (u8*)(intptr_t)InstructionsGetCurrent();
+        Instructions_MarkExited(obj);
     }
 }
 

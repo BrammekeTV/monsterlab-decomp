@@ -6,11 +6,11 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void fn_80076BA4(u8*, f32);
+extern "C" void Token_UpdateMove(u8*, f32);
 
 // 0x80075F8C
 void TokenUpdate(ScriptCtx* a3) {
     u8* t0 = *(u8**)(((u8*)(uintptr_t)(a3)) + 16);
     f32 t1 = *(f32*)(t0 + 36);
-    fn_80076BA4(t0, (f32)(t1));
+    Token_UpdateMove(t0, (f32)(t1));
 }

@@ -8,7 +8,7 @@ void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
 s32   RaySceneTest(void* ray);                                     // 0x80070458
 u8*   fn_8006FBDC(void);                                           // 0x8006FBDC
 u8*   fn_80073454(void);                                           // 0x80073454
-void  fn_80073F58(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58
+void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58
 void  fn_800A7D88(void* obj, u32 hash);                            // 0x800A7D88 (send event hash to obj)
 void  fn_800AA68C(u8* out, u8* cam, u8* entry);                    // 0x800AA68C
 void  fn_800AB468(u8* p, f32 dt);                                  // 0x800AB468
@@ -230,7 +230,7 @@ void fn_800A9B9C(u8* arg0, f32 dt) {
     pt[0] = *(f32*)(arg0 + 0x6D0);
     pt[1] = *(f32*)(arg0 + 0x6D4);
     pt[2] = *(f32*)(arg0 + 0x6D8);
-    fn_80073F58(hit, cam, pt, (f32*)(arg0 + 0x6B8), (f32*)(arg0 + 0x6C4), sx, sy);
+    ScreenPointToWorldAtPoint(hit, cam, pt, (f32*)(arg0 + 0x6B8), (f32*)(arg0 + 0x6C4), sx, sy);
     *(f32*)(arg0 + 0x6AC) = hit[0];
     *(f32*)(arg0 + 0x6B0) = hit[1];
     *(f32*)(arg0 + 0x6B4) = hit[2];

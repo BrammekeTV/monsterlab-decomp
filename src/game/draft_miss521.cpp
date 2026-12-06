@@ -15,7 +15,7 @@ void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b,
 
 void     Challenge_ResetHintTimer(u8* p);                            // 0x800223DC
 u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
-void     fn_800704AC(u8* p, f32 dt);                    // 0x800704AC
+void     ExperimentBase_UpdateHints(u8* p, f32 dt);                    // 0x800704AC
 void     fn_80088BC0(u8* p, f32 dt);                    // 0x80088BC0
 void     fn_8008BA80(u8* p, f32 dt);                    // 0x8008BA80
 void     fn_80088004(u8* p, f32 dt);                    // 0x80088004
@@ -45,7 +45,7 @@ u8* fn_8009BE68(u8* arg0, s32 arg1) {
 // 0x80087B70
 // Per-frame update: runs the base update, the sub-update at +0x354 when that flag is set, then the tail update.
 void fn_80087B70(u8* arg0, f32 farg0) {
-    fn_800704AC(arg0, farg0);
+    ExperimentBase_UpdateHints(arg0, farg0);
     fn_80088BC0(arg0, farg0);
     s32 flag = *(s32*)(arg0 + 0x354);
     if (flag != 0) {

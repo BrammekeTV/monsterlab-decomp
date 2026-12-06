@@ -22,7 +22,7 @@ extern "C" {
 
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 s32* fn_800701A4(void);                     // 0x800701A4
-u32 fn_80070270(s32 flags);                 // 0x80070270
+u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
 void fn_8016A43C(u8* p);                    // 0x8016A43C
 void fn_8016A788(u8* p);                    // 0x8016A788
 BOOL fn_801F56FC(s32 flags);                // 0x801F56FC
@@ -195,7 +195,7 @@ void PushExperimentUI(void) {
     s32 first = *fn_800701A4();
     if (first != 0) UIScreen_Push((u32)first);
     for (u32 i = 0; i < sizeof(kFlags) / sizeof(kFlags[0]); i++) {
-        if (fn_8006FA5C(fn_800701A4(), kFlags[i]) != 0) UIScreen_Push(fn_80070270(kFlags[i]));
+        if (fn_8006FA5C(fn_800701A4(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
     }
     UIScreen_Push(0xC62FBC4Eu);
 }

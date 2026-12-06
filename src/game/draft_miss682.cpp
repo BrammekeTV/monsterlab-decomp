@@ -7,7 +7,7 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 extern "C++" void* gEventMgr;              // 0x805FB6C8
 u32  RandomU32(void);                      // 0x80143460
 s32  RaySceneTest(void* ray);              // 0x80070458
-void fn_800704AC(u8* p, f32 dt);           // 0x800704AC
+void ExperimentBase_UpdateHints(u8* p, f32 dt);           // 0x800704AC
 void fn_80077218(u8* arg0);                // 0x80077218
 u8*  fn_800ABD80(u8* arg0);                // 0x800ABD80
 s32  fn_800AAAF8(u8* p, u8* q, f32* out);  // 0x800AAAF8
@@ -51,7 +51,7 @@ extern "C" {
 
 // 0x80076050
 // Resets the object's tuning fields and fires the start event to the object's 7 sub-targets.
-void fn_80076050(u8* arg0) {
+void SpiritDrums_ResetGame(u8* arg0) {
     s32 i;
 
     fn_80077218(*(u8**)(arg0 + 0x6CC));
@@ -233,7 +233,7 @@ void fn_800BA864(u8* arg0, f32 farg0) {
     if (pos <= target && posEnd >= target && cur < lim) {
         *(s32*)(arg0 + 0x124) = cur + 1;
     }
-    fn_800704AC(arg0, farg0);
+    ExperimentBase_UpdateHints(arg0, farg0);
     n = *(s32*)(arg0 + 0x124);
     mn = *(s32*)(arg0 + 0x128);
     if (mn < n) {

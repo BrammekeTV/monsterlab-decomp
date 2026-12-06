@@ -16,9 +16,9 @@ void  MemFreeSmall(void* p);
 void  operator_delete(void* p);
 u8*   Challenge_Delete(u8* p, s32 del);
 void  Challenge_PlayChatter2(void);
-void  fn_80070460(u8* p);
-void  fn_800704AC(u8* p, f32 dt);
-void  fn_800712BC(u8* p, s32 a, s32 b);
+void  ExperimentBase_Reset(u8* p);
+void  ExperimentBase_UpdateHints(u8* p, f32 dt);
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);
 void  fn_800AA8C0(u8* p);
 void  fn_800AC0F0(u8* p, f32 dt);                                           // arg0 read as a pointer slot
 
@@ -70,11 +70,11 @@ void fn_800B41EC(u8 * p) {
     s32 n;
 
     app_PlayMusic(0xA34C55EDU, lbl_805FE11C);
-    fn_80070460(p);
+    ExperimentBase_Reset(p);
     EventSendTo(gEventMgr, 0x016A38A5U, NULL, 0xCA90298EU, 0, 0);
     // fctiw of the float at +0x674 goes through the stack; the C cast truncates instead of rounding to nearest.
     n = (s32)*(f32*)(p + 0x674);
-    fn_800712BC(p, n, *(f32*)(p + 0x674) < lbl_805FE15C);
+    ExperimentHudSetCountdown(p, n, *(f32*)(p + 0x674) < lbl_805FE15C);
     fn_800B2F98(p);
 }
 
@@ -236,7 +236,7 @@ void fn_800A8E3C(u8 * p, f32 dt) {
     f32 v;
     s32 i;
 
-    fn_800704AC(p, dt);
+    ExperimentBase_UpdateHints(p, dt);
     v = *(f32*)(p + 0x158) - dt;
     *(f32*)(p + 0x158) = v;
     if (v <= lbl_805FDF18) {

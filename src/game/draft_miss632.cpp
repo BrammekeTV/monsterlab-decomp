@@ -21,8 +21,8 @@ void* fn_80070F4C(void);                                   // 0x80070F4C
 void fn_80070FAC(u8* p, f32 v);                            // 0x80070FAC
 void fn_800712B4(void);                                    // 0x800712B4
 void fn_800712B8(void);                                    // 0x800712B8
-void fn_800712BC(u8* p, s32 a, s32 b);                     // 0x800712BC
-void fn_800715B8(u8* p, s32 a);                            // 0x800715B8
+void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x800712BC
+void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            // 0x800715B8
 void fn_80071838(u8* arg0, u32 arg1);                      // 0x80071838
 u8* fn_80078BB0(void);                                     // 0x80078BB0 (returns a pointer; leaf has s32)
 f32 fn_8007C138(u8* a3);                                   // 0x8007C138
@@ -380,10 +380,10 @@ void fn_800A90EC(u8* arg0, f32 dt) {
     }
 
     f32 timer = *(f32*)(arg0 + 0x6A0);
-    fn_800712BC(arg0, (s32)lrintf(timer), timer < lbl_805FDF48);  // fctiw: round to nearest
+    ExperimentHudSetCountdown(arg0, (s32)lrintf(timer), timer < lbl_805FDF48);  // fctiw: round to nearest
     fn_80070FAC(arg0, (*(f32(**)(u8*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / lbl_805FDF5C);
     s32 flag = fn_800B13B8(*(u8**)(arg0 + 0xB4));
-    fn_800715B8(arg0, flag);
+    ExperimentHudSetTwoDigitCounter(arg0, flag);
     fn_80071838(arg0, flag == 0);
     if (flag == 0 && var_r31 == 1) {
         u8* w = *(u8**)(arg0 + 0x6A4);

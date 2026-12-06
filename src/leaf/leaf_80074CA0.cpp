@@ -6,9 +6,9 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_80070448(void);
+extern "C" s32 ExperimentMgr_GetDifficulty(void);
 
 // 0x80074CA0
 s32 GetExperimentDifficulty(void) {
-    return (s32)(fn_80070448());
+    return (s32)(ExperimentMgr_GetDifficulty());
 }

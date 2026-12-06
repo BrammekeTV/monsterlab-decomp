@@ -7,11 +7,11 @@
 #include "game/script_callbacks.h"
 
 extern u8 lbl_805FB138[];
-extern "C" void fn_8007739C(u8*, s32, s32);
+extern "C" void SpiritDrumsMidi_RegisterLoop(u8*, s32, s32);
 
 // 0x80075F98
 void RegisterMidiLoop(u32 a3, u32 a4) {
     u8* t0 = *(u8**)((u8*)&lbl_805FB138);
     u8* t1 = *(u8**)(t0 + 1740);
-    fn_8007739C(t1, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)));
+    SpiritDrumsMidi_RegisterLoop(t1, (s32)((u32)(uintptr_t)(a3)), (s32)((u32)(uintptr_t)(a4)));
 }

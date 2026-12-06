@@ -49,7 +49,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);
 void* ScreenSetFindElement(void* set, u32 hash);
 void* ScreenSetsCurrent(void* sets);
 void* fn_80070F4C(void);
-void fn_80070460(u8* p);
+void ExperimentBase_Reset(u8* p);
 void Challenge_ResetHintTimer(u8* p);
 void PathSegment_StepLine(f32* out, u8* p, f32 v);
 void CatchMinigame_CountResult(u8* g, s32 kind);
@@ -313,7 +313,7 @@ u8* fn_8007D620(u8* p, s32 del) {
 // fires the matching script event for each flagged object.
 void fn_8008F918(u8* p) {
     s32 i;
-    fn_80070460(p);
+    ExperimentBase_Reset(p);
     *(f32*)(p + 0x8C) = lbl_805FDA90;
 
     u8* a = *(u8**)(p + 0xA4);

@@ -1058,7 +1058,7 @@ typedef void (*ElemFn)(u8*, s32);          // UI element virtual (slot 0x2C / 0x
 extern "C" {
 extern f32  lbl_805FC958;           // 0x805FC958
 
-void  fn_80070E30(void* owner, u32 id, f32 v);                   // 0x80070E30
+void  SetExperimentSoundVolume(void* owner, u32 id, f32 v);                   // 0x80070E30
 
 extern f32 lbl_805FDB80;   // 0x805FDB80
 
@@ -4350,7 +4350,7 @@ void fn_80096D60(u8* p, f32 dt) {
             mid = hw + lo;
             d = *(f32*)(p + 0x35C) - mid;
             if ((i == 0 && d < zero) || (i == 2 && d > zero)) d = lbl_805FDB28;
-            fn_80070E30(NULL, lbl_80347DA8[i], one - (f32)fabs(d) / hw);
+            SetExperimentSoundVolume(NULL, lbl_80347DA8[i], one - (f32)fabs(d) / hw);
         } else {
             f32 prev = *(f32*)(p + 0x360);
             if (prev >= r[i * 2] && prev <= r[i * 2 + 1]) {

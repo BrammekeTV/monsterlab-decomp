@@ -17,7 +17,7 @@ void  fn_80009840(u8* p);                                            // 0x800098
 void  fn_80070FAC(u8* p, f32 v);                                     // 0x80070FAC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
-void  fn_800712BC(u8* p, s32 a, s32 b);                              // 0x800712BC
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                              // 0x800712BC
 void  fn_8016F854(f32* out, u8* camera, f32* pos);                   // 0x8016F854
 void  fn_800977BC(u8* p, f32 dt);                                    // 0x800977BC
 void  fn_800980C8(u8* p, s32 mode);                                  // 0x800980C8
@@ -160,7 +160,7 @@ static void CameraOffset(u8* p, f32* q, f32* v) {
 // Where a world point lies between the two bilinear frustum planes of a camera: the point's
 // screen position picks the blend, and the result is |pos - near| / |far - near| clamped to
 // 0..1 (0 when the far point equals the near one). cam == NULL loads the current camera first.
-f32 fn_800734B4(u8* cam, f32* pos) {
+f32 CameraPointDepthFraction(u8* cam, f32* pos) {
     f32 mtx[3][4];
     f32 pt[3];
     f32 uv[3];                                       // fn_8016F854 writes three ratios
@@ -245,7 +245,7 @@ void fn_800952D0(u8* p, f32 dt) {
         else GameFlowSignal(0x117741C3, 0, 0);
     }
     f32 timer = *(f32*)(p + 0x358);
-    fn_800712BC(p, (s32)timer, timer <= lbl_805FDB68);
+    ExperimentHudSetCountdown(p, (s32)timer, timer <= lbl_805FDB68);
 
     u8* rec = p + 0x384;
     for (s32 i = 0; i < 0x1B; i++) {

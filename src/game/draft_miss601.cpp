@@ -404,7 +404,7 @@ void fn_800698DC(u8* arg0) {
 
 // 0x80076654
 // Adjusts the meter at +0x6BC by a lookup table and sends three events for slot arg1.
-void fn_80076654(u8* arg0, s32 arg1) {
+void SpiritDrums_StrikeSlot(u8* arg0, s32 arg1) {
     s32 r30 = fn_80076928(arg0 + arg1 * 0x38 + 0x5D8, arg0);
     if (fn_800771F8(*(u8**)(arg0 + 0x6CC)) != 0) {
         r30 = 0;

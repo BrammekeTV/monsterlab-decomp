@@ -3,12 +3,12 @@
 extern "C" {
 void fn_80086F84(u8* self);                    // 0x80086F84
 void fn_80087720(u8* p);           // 0x80087720
-void fn_800704AC(u8* arg0, f32 dt);            // 0x800704AC
+void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
 extern "C++" void fn_800C537C(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
 void fn_800C5F44(u8* p);                       // 0x800C5F44
 void fn_800CD014(void);                        // 0x800CD014
 s32 fn_800AEFEC(u8* p, s32 arg1, s32 arg2);    // 0x800AEFEC
-u32 fn_80070270(s32 flags);                    // 0x80070270
+u32 ExperimentUIScreenHash(s32 flags);                    // 0x80070270
 void UIScreen_PopScreen(u32 hash);
 extern f32 lbl_805FDDD0;                       // 0x805FDDD0
 }
@@ -42,10 +42,10 @@ u32 fn_800AEF04(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x800CF294
-// Calls fn_800704AC with dt, then fn_800CD014. The +0xA4 word is loaded into r3 in the
+// Calls ExperimentBase_UpdateHints with dt, then fn_800CD014. The +0xA4 word is loaded into r3 in the
 // asm, but fn_800CD014 is a bare blr and ignores its argument, so it is not passed.
 void fn_800CF294(u8* arg0, f32 farg0) {
-    fn_800704AC(arg0, farg0);
+    ExperimentBase_UpdateHints(arg0, farg0);
     fn_800CD014();
 }
 
@@ -58,8 +58,8 @@ void fn_801ACF90(u8* arg0, u8* arg1) {
 }
 
 // 0x80076390
-void fn_80076390(void) {
-    UIScreen_PopScreen(fn_80070270(0x8000));
+void SpiritDrums_PopScreen(void) {
+    UIScreen_PopScreen(ExperimentUIScreenHash(0x8000));
 }
 
 // 0x80090648

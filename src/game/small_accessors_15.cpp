@@ -21,7 +21,7 @@ extern "C" u8* BugCatchTarget_AddElement(u8* a3, s32 a4) {
 }
 
 // 0x8007527C
-extern "C" u32 fn_8007527C(u8* a3) {
+extern "C" u32 Instructions_IsLastPage(u8* a3) {
     s32 last = *(s32*)(a3 + 0x60) - 1;
     return last == *(s32*)(a3 + 0x5C);
 }

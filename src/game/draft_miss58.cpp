@@ -196,7 +196,7 @@ s32 PuzzlePiecePlaced(void) {
 
 // 0x800775A4
 // Looks up the key at arg1+1 in the 10-entry table and plays its two sounds, storing the handles.
-void fn_800775A4(u8* arg0, u8* arg1) {
+void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
     s32 soundA = 0;
     s32 soundB = 0;
     for (s32 i = 0; i < 10; i++) {

@@ -31,8 +31,8 @@ void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);          // 0x80053370
 void   fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);      // 0x80054484 (a + b)
 f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
 u8*    fn_80073454(void);                                         // 0x80073454 (camera/frustum block)
-f32    fn_800734B4(u8* camera, f32* vec);                         // 0x800734B4
-void   fn_80073B68(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
+f32    CameraPointDepthFraction(u8* camera, f32* vec);                         // 0x800734B4
+void   ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
 f32    fn_8007DD7C(Vec3* v);                                      // 0x8007DD7C
 void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
 s32    fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
@@ -301,7 +301,7 @@ void fn_800CCAF4(u8* arg0, f32 farg0) {
         vec[0] = *(f32*)(v3 + 0x0);
         vec[1] = *(f32*)(v3 + 0x4);
         vec[2] = *(f32*)(v3 + 0x8);
-        *(f32*)(arg0 + 0x7CC) = (f32)fn_800734B4(*(u8**)(arg0 + 0x7C8), vec);
+        *(f32*)(arg0 + 0x7CC) = (f32)CameraPointDepthFraction(*(u8**)(arg0 + 0x7C8), vec);
     }
     zero = lbl_805FE510;
     {
@@ -353,7 +353,7 @@ void fn_800CCAF4(u8* arg0, f32 farg0) {
     }
     *(f32*)(arg0 + 0x7BC) = y;
 
-    fn_80073B68(world, (f64)*(f32*)(arg0 + 0x7CC), *(f32*)(arg0 + 0x7B8), y,
+    ScreenPointToWorld(world, (f64)*(f32*)(arg0 + 0x7CC), *(f32*)(arg0 + 0x7B8), y,
                 *(u8**)(arg0 + 0x7C8), NULL, NULL);
 
     if (*(u8*)(arg0 + 0x3C4) != 0) {

@@ -31,10 +31,10 @@ u32     RandomU32(void);                                                        
 void    MemFreeSmall(void* p);                                                           // 0x801D4340
 void    operator_delete(void* p);                                                        // 0x801D426C
 u8*     GameEntity_Delete(u8* p, s32 del);                                                     // 0x80062CE0
-void    fn_80070460(u8* p);                                                              // 0x80070460
+void    ExperimentBase_Reset(u8* p);                                                              // 0x80070460
 void*   fn_80070F4C(void);                                                               // 0x80070F4C
 void    fn_80070FAC(u8* p, f32 v);                                                       // 0x80070FAC
-void    fn_800712BC(u8* p, s32 a, s32 b);                                                // 0x800712BC
+void    ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                                // 0x800712BC
 s32     fn_801A403C(u8* a3, f32 f1);                                                     // 0x801A403C
 s32     fn_801A4050(u8* a3, f32 f1);                                                     // 0x801A4050
 void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
@@ -170,7 +170,7 @@ s32 fn_8008B264(u8* arg0, s32 arg1) {
 // 0x8008F660
 // Resets the HUD widgets and plays the four UI animations; the bar progress comes from two ray lookups.
 void fn_8008F660(u8* arg0) {
-    fn_800712BC(arg0, (s32)*(f32*)(arg0 + 0x7E8), 0);
+    ExperimentHudSetCountdown(arg0, (s32)*(f32*)(arg0 + 0x7E8), 0);
     fn_80070FAC(arg0, lbl_805FDAA8);
     u8* w = (u8*)fn_80070F4C();
     if (w != NULL) {
@@ -228,10 +228,10 @@ void fn_8008FEAC(void) {
 // 0x80094FB8
 // Broadcasts event 0xCA90298E to the slot objects, then sets the value at +0x358 as the state word.
 void fn_80094FB8(u8* arg0) {
-    fn_80070460(arg0);
+    ExperimentBase_Reset(arg0);
     BroadcastSlotEvents(arg0, 0xCA90298EU);
     f32 f2 = *(f32*)(arg0 + 0x358);
-    fn_800712BC(arg0, (s32)f2, (s32)(f2 <= lbl_805FDB68));
+    ExperimentHudSetCountdown(arg0, (s32)f2, (s32)(f2 <= lbl_805FDB68));
 }
 
 // 0x8009588C

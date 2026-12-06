@@ -17,7 +17,7 @@ extern f32 lbl_805FC6D8;           // float constant
 extern f32 lbl_805FC6D0;           // float constant
 
 extern "C" {
-s32 fn_80074D48(void);                                                     // 0x80074D48 (current minigame object, may be 0)
+s32 InstructionsGetCurrent(void);                                                     // 0x80074D48 (current minigame object, may be 0)
 u8  fn_80074D50(void);                                                     // 0x80074D50 (minigame state query, 1 = special case)
 void fn_80074D74(void);                                                    // 0x80074D74
 u8* fn_80021750(void);                                                     // 0x80021750
@@ -41,9 +41,9 @@ static void VCallF(u8* obj, u32 off, f32 t) {
     (*(VSlotF*)(vt + off))(obj, t);
 }
 
-// Current minigame object from fn_80074D48 (0 if none).
+// Current minigame object from InstructionsGetCurrent (0 if none).
 static u8* MinigameObj(void) {
-    return (u8*)(intptr_t)fn_80074D48();
+    return (u8*)(intptr_t)InstructionsGetCurrent();
 }
 
 // Current world time, passed as the float argument of the update slots.

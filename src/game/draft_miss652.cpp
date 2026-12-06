@@ -20,7 +20,7 @@ s32  fn_8006D9A0(u8* p);                                                // 0x800
 void fn_8006DA84(u8* p, u8* target);                                    // 0x8006DA84
 void fn_80070FAC(u8* p, f32 v);                                         // 0x80070FAC
 void fn_800712B4(void);                                                 // 0x800712B4
-void fn_80073A7C(void* camData, const f32* pos3, f32* outX, f32* outY); // 0x80073A7C
+void ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY); // 0x80073A7C
 s32  fn_8008928C(u8* p, u8** out);                                      // 0x8008928C
 void fn_80089B30(u8* p);                                                // 0x80089B30
 s32  fn_8008C0B4(u8* cam);                                              // 0x8008C0B4 (returns the popped list entry)
@@ -393,7 +393,7 @@ void fn_80088004(u8* p, f32 dt) {
                     pos[0] = *(f32*)(ep + 0x0);
                     pos[1] = *(f32*)(ep + 0x4);
                     pos[2] = *(f32*)(ep + 0x8);
-                    fn_80073A7C(NULL, pos, &sxy[0], &sxy[1]);
+                    ScreenNormToPixels(NULL, pos, &sxy[0], &sxy[1]);
                     if (fn_8008C1BC(*(u8**)(p + 0x354), (s32)sxy[0], (s32)sxy[1]) != 0) {
                         hit = 1;
                         found = *(u8**)(p + 0x94 + i * 4);

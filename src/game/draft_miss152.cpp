@@ -217,7 +217,7 @@ extern "C" {
 // 0x80075ACC
 // Scans the zone's object list and files each object into the level object's lookup slots/arrays by its
 // type hash (spirit notes, keys rows, scoring, organ pipes, ghost, skullblast).
-void fn_80075ACC(u8* p) {
+void SpiritDrums_CollectZoneObjects(u8* p) {
     u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
     s32 nPipe1 = 0;  // organ_pipeA
     s32 nPipe4 = 0;  // organ_pipe_04A
@@ -295,7 +295,7 @@ void fn_80075ACC(u8* p) {
 // 0x80077090
 // Loads <name>.mid, <name>.wt and <name>.pcm into freshly allocated buffers (stored at +0x1234,
 // +0x122C, +0x1230) and allocates a zeroed 0x100-byte work buffer at +0x1228.
-void fn_80077090(u8* p, char* name) {
+void SpiritDrumsMidi_LoadFiles(u8* p, char* name) {
     char path[0x80];
     u8 file[0x60];
 
