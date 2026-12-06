@@ -8,13 +8,7 @@ static void CallSub138Slot2C(u8* obj, s32 arg) {
     ((void (*)(u8*, s32))(*(void**)(sub + 0x2C)))(obj, arg);
 }
 
-// Virtual call through the vtable of obj (slot at +off), taking no arguments besides obj.
-static u8* CallVirtualRet(u8* obj, s32 off) {
-    return ((u8* (*)(u8*))(*(void**)(*(u8**)obj + off)))(obj);
-}
-
 extern "C++" void* gScreenSets;   // 0x805FB654 (defined in a C++ file)
-extern "C++" void fn_801B503C(u8* p);   // 0x801B503C (defined in small_801Bb.cpp, C++ linkage)
 
 extern "C" {
 void     operator_delete(void* p);
@@ -46,8 +40,7 @@ s32      fn_8019BBA4(u8* a, u8* b, s32 c);
 void*    fn_802209D8(s32 kind);
 s32      fn_80220A2C(void);
 u32      fn_80220890(u8* data, s32 len);
-s32      fn_801DA780(u8* a3);
-u8*      fn_801DA788(u8* a3, s32 i);
+
 u8*      fn_801ABF0C(u8* table, u32 hash, u8* key);
 u8*      fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);
 void     fn_80073A7C(void* cam, const f32* pos, f32* outX, f32* outY);
@@ -71,8 +64,7 @@ extern f32 lbl_805FCBF4;     // 0x805FCBF4 (-5.0f)
 extern f32 lbl_805FCD5C;     // 0x805FCD5C (2.0f)
 extern f32 lbl_805FCFAC;     // 0x805FCFAC (0.0f)
 extern f32 lbl_805FD194;     // 0x805FD194 (0.0f)
-extern f32 lbl_805FD270;     // 0x805FD270
-extern f32 lbl_805FD274;     // 0x805FD274
+
 extern f32 lbl_805FD928;     // 0x805FD928 (0.0f)
 }
 
@@ -401,42 +393,6 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     }
     *(f32*)(arg0 + 0x4CC) = cd - farg0;
     return 0;
-}
-
-// 0x80050014
-// Walks the child list of obj (vtable slots +0xCC, +0xC) and resets the per-entry
-// floats of each child, then calls fn_801B503C on obj.
-void fn_80050014(u8* obj) {
-    f32 f30 = lbl_805FD274;
-    u8* t = CallVirtualRet(obj, 0xCC);
-    if (t != NULL) {
-        u8* t2 = *(u8**)(t + 0x24);
-        if (t2 != NULL) {
-            u8* t3 = *(u8**)(t2 + 0x1C);
-            if (t3 != NULL) {
-                t3 -= 0xC48;
-            }
-            if (t3 != NULL) {
-                u8* t4 = CallVirtualRet(t3, 0xC);
-                f30 = *(f32*)(t4 + 0x44);
-            }
-        }
-    }
-    u8* sub = CallVirtualRet(obj, 0xC);
-    f32 f1 = *(f32*)(sub + 0x44);
-    f32 f5 = f30 * f1;
-    f32 f31 = f5 - lbl_805FD274;
-    f30 = lbl_805FD270;
-    s32 idx = 0;
-    while (idx < fn_801DA780(sub)) {
-        u8* e = fn_801DA788(sub, idx);
-        *(f32*)(e + 0x7C) = f30;
-        idx += 1;
-        *(f32*)(e + 0x80) = f30;
-        *(f32*)(e + 0x84) = f30;
-        *(f32*)(e + 0x88) = f31;
-    }
-    fn_801B503C(obj);
 }
 
 // 0x80059950

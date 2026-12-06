@@ -21,7 +21,7 @@ void*  ScreenSetsCurrent(void* sets);                               // 0x8018D1E
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 int    SysSprintf(char* buf, const char* fmt, ...);
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054
-void*  UIWidgetFindChild(void* widget, u32 hash);                   // 0x80199AEC
+
 s32    __cvt_fp2signed(s32 v);                                      // 0x80332ED0 (integer abs)
 void   LimbRelease(u8* p);
 void   CharacterSetLimb(u8* p, s32 idx, void* elem);
@@ -38,7 +38,7 @@ void   fn_80150148(void);
 void   fn_801514F0(void);
 void   fn_801542DC(void);
 void   fn_80154318(void);
-s32    fn_8019CC7C(void* el, u32 flag);
+
 s32    fn_801A3010(void* obj, void* data);
 void   fn_801BF398(u8* list, u8* item);
 void*  fn_801D40E0(s32 n);
@@ -123,7 +123,7 @@ extern "C++" void* gScreenSets;                                      // 0x805FB6
 typedef s32 (*VSlotFn)(void* self, s32 arg);
 
 static const u32 kHashMenuHighlight = 0x6719867Eu;  // "ui_general_menu_highlight"
-static const u32 kHashAlertIcon     = 0x207AC964u;  // "Alert_icon"
+
 static const u32 kHashMatGoo        = 0x1B164D9Cu;  // "gOo"
 static const u32 kHashMatGrass      = 0x5F595D43u;  // "grass"
 static const u32 kHashMatWater      = 0x0C67D66Au;  // "water"
@@ -524,61 +524,6 @@ void fn_8013E0EC(void) {
         lbl_805FB3DC = 0;
         lbl_805FB3EC = 0;
         lbl_805FB3DD = 1;
-    }
-}
-
-// 0x8013F45C
-// Updates a widget group: enables four child buttons (if the group exists), then shows/hides
-// four icon children from bits 0/1/3/2 of arg1 and swaps the Alert_icon pair from bit 4.
-void fn_8013F45C(u8* arg0, s32 arg1) {
-    if (ScreenSetsCurrent(gScreenSets) == NULL) return;
-    void* w;
-    if (arg0 != NULL) {
-        w = UIWidgetFindChild(arg0, 0x123437AAu);
-        if (w != NULL) fn_8019CC7C(w, 1);
-    }
-    if (arg0 != NULL) {
-        w = UIWidgetFindChild(arg0, 0x2C9F854Eu);
-        if (w != NULL) fn_8019CC7C(w, 1);
-    }
-    if (arg0 != NULL) {
-        w = UIWidgetFindChild(arg0, 0xA992CF63u);
-        if (w != NULL) fn_8019CC7C(w, 1);
-    }
-    if (arg0 != NULL) {
-        w = UIWidgetFindChild(arg0, 0x0980A68Du);
-        if (w != NULL) fn_8019CC7C(w, 1);
-    }
-    w = UIWidgetFindChild(arg0, 0xDBC1241Fu);
-    if (w != NULL) {
-        s32 off = (arg1 & 1) ? 0x2C : 0x30;
-        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
-    }
-    w = UIWidgetFindChild(arg0, 0x888C7061u);
-    if (w != NULL) {
-        s32 off = (arg1 & 2) ? 0x2C : 0x30;
-        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
-    }
-    w = UIWidgetFindChild(arg0, 0x346927D7u);
-    if (w != NULL) {
-        s32 off = (arg1 & 8) ? 0x2C : 0x30;
-        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
-    }
-    w = UIWidgetFindChild(arg0, 0xAF6D8A6Du);
-    if (w != NULL) {
-        s32 off = (arg1 & 4) ? 0x2C : 0x30;
-        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
-    }
-    u8* a = (u8*)UIWidgetFindChild(arg0, kHashAlertIcon);
-    u8* b = (u8*)UIWidgetFindChild(arg0, 0x6BEE3EBAu);
-    if (a != NULL && b != NULL) {
-        if (arg1 & 0x10) {
-            (*(VSlotFn*)(*(u8**)(a + 0x138) + 0x30))(a, 2);
-            (*(VSlotFn*)(*(u8**)(b + 0x138) + 0x2C))(b, 2);
-        } else {
-            (*(VSlotFn*)(*(u8**)(a + 0x138) + 0x2C))(a, 2);
-            (*(VSlotFn*)(*(u8**)(b + 0x138) + 0x30))(b, 2);
-        }
     }
 }
 

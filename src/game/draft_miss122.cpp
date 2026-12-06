@@ -15,18 +15,15 @@ typedef void (*VFnPP)(u8*, u8*);
 
 extern "C" {
 void  AudioSetPaused(void* audio, int paused);                  // 0x801FF708
-u8**  FighterGetSlot(u8* f, s32 i);                             // 0x8020E794
+
 void  OSReport(const char* fmt, ...);
-s32   PartMatchup(s32 defA, s32 defB);                          // 0x80213988
-void  QuatGetForward(Vec3* out, const Quat* q);                 // 0x801454CC
+
 void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32   StringHash(const char* s);                                // 0x801EB704
-void  TargetListDecode(void* t, const u32* mask, s32 side);     // 0x80216240
-void* TargetListDestroy(void* t, s32 del);                      // 0x80216200
-void  TargetListInit(void* t);                                  // 0x802161DC
+
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
-void  fn_801455E0(f32* out, u8* quat);                          // 0x801455E0
+
 void  UIEngine_ShowCursor(void* sets, s32 a);                           // 0x8018DBB8
 u8*    fn_8019552C(u8* list, s32 index);                         // 0x8019552C
 s32   fn_8019555C(u8* list);                                    // 0x8019555C
@@ -42,26 +39,21 @@ s32 fn_801B19C4(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s
 s32   fn_801D5F6C(void);                                        // 0x801D5F6C
 void  fn_801D65CC(f32* out);                                    // 0x801D65CC
 s32   fn_801E6FAC(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
-u32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
-void  fn_801EC8C4(u8* p, u32 a, u32 b);                         // 0x801EC8C4
+
 f32   fn_801F0650(void);                                        // 0x801F0650
 void  fn_801F0658(f32 t);                                       // 0x801F0658
-BOOL  FighterPartIsBroken(u8** slot);                                   // 0x80212E28
 
 extern u8   gAudio[];                                           // 0x8048A8F0 region (audio state)
-extern u8*  gBattle;                                            // 0x805FBBB8
+
 extern u8   gIdPool[];                                          // 0x8048A8F0
-extern "C++" s32 gPartSlotState[10];
-extern "C++" s32 gSelectedPart;
-extern u32  lbl_8035916C[];                                     // 0x8035916C
-extern Vec3 lbl_803475D0;                                       // 0x803475D0
+
 extern u8   lbl_80386C10[];                                     // 0x80386C10 (save error messages)
 extern u8   lbl_8047C790[];                                     // 0x8047C790
 extern const char lbl_805F9914[];                               // 0x805F9914
-extern u8   lbl_805FB09C[];                                     // 0x805FB09C (per action ready flags)
+
 extern f32  lbl_805FB80C;                                       // 0x805FB80C
 extern void (*lbl_805FBB24)(s32);                               // 0x805FBB24 (error callback)
-extern u8*  lbl_805FBBE0;                                       // 0x805FBBE0 (save block pointer)
+
 }
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 
@@ -396,123 +388,6 @@ void fn_80025524(u8* self, f32* pos, f32* vel) {
         v[3] = out[3];
         fn_801AA730((u8*)(intptr_t)id, (u8*)v);  // lint:ok 32-bit handle
     }
-}
-
-// 0x8004739C
-// Part matchup preview: marks every enemy limb targeted by the selected part's action
-// (index 0 = first action, else second) in gPartSlotState (2 = strong/neutral/weak result),
-// and fires the one-time tutorial NIS signals the first time a matchup is shown.
-void fn_8004739C(s32 which) {
-    if (lbl_805FB09C[which] == 0) return;
-
-    u8** arr = *(u8***)(gBattle + 0xA00);
-    u8* part = *(u8**)arr[gSelectedPart];
-    PartDef def;
-    PartDbGetDef(&def, gGameDb, *(s32*)part);
-    s32 actionIdx = (which == 0) ? def.action1 : def.action2;
-    PartAction* action = (PartAction*)*(u8**)(gGameDb->data + 0x430) + actionIdx;
-    u32 mask = action->unk08;
-
-    u8* fighter = *(u8**)(gBattle + 0xA04);
-    for (s32 i = 0; i < 5; i++) {
-        FighterPartIsBroken(FighterGetSlot(fighter, i));
-        gPartSlotState[i + 5] = -1;
-    }
-
-    struct { s32 limbs[5]; s32 count; } t;
-    TargetListInit(&t);
-    TargetListDecode(&t, &mask, gSelectedPart);
-    for (s32 k = 0; k < t.count; k++) {
-        s32 limb = t.limbs[k];
-        if (FighterPartIsBroken(FighterGetSlot(fighter, limb))) {
-            limb = 4;
-            if (CheckGameProgressBitFlag(0xE) == 0) {
-                s32 inNis = (gBattle != NULL) ? (*(s32*)(gBattle + 0xAD0) == 4) : 0;
-                if (inNis == 0 && IsMultiPlayer() == 0) {
-                    CombatHUDDisableInput(0xADBF3357u);
-                    SendNISSignal(0x2163BF35u);
-                }
-            }
-        }
-        if (*(u32*)(lbl_805FBBE0 + 0x118) > 0x12C && CheckGameProgressBitFlag(0x15) == 0) {
-            s32 inNis = (gBattle != NULL) ? (*(s32*)(gBattle + 0xAD0) == 4) : 0;
-            if (inNis == 0 && IsMultiPlayer() == 0) {
-                CombatHUDDisableInput(0xADBF3357u);
-                SendNISSignal(0xB9596C7Au);
-            }
-        }
-        s32 off = limb * 4;
-        s32 r = PartMatchup(*(s32*)part, **(s32**)(*(u8**)(fighter + off)));
-        switch (r) {
-        case 0:
-        case 1:
-        case 2:
-            gPartSlotState[limb + 5] = 2;
-            break;
-        }
-    }
-    TargetListDestroy(&t, -1);
-}
-
-// 0x8004F3E4
-// Starts a thrown/pulled effect for the owner: stores the flag, then computes the target
-// position (+0x398) from the owner's up axis, a forward-scaled offset and the distance to the
-// target, stores the normalized reference direction (+0x3A4) and kicks the emitter effect.
-void LimbStartFall(u8* self, s32 flag) {
-    *(u8*)(self + 0x394) = (u8)flag;
-    *(f32*)(self + 0x390) = 0.0f;
-    *(u32*)(self + 0x15C) |= 1;
-    if (flag == 0) return;
-
-    u8* owner = (*(VFnP*)(*(u8**)self + 0xCC))(self);
-    u8* node = *(u8**)(*(u8**)(owner + 0x24) + 0x1C);
-    if (node != NULL) node -= 0xC48;
-    u8* xf = *(u8**)(node + 4);
-    f32 x0 = *(f32*)(xf + 0x0);
-    f32 y0 = *(f32*)(xf + 0x4);
-    f32 z0 = *(f32*)(xf + 0x8);
-    Vec3 up = QuatGetAxisY((const Quat*)(xf + 0xC));
-    f32 ux = -up.x * 2.0f;
-    f32 uy = -up.y * 2.0f;
-    f32 uz = -up.z * 2.0f;
-    f32 dz0 = *(f32*)(*(u8**)(self + 0x4) + 0x8) - z0;
-    f32 climb = 0.0f;
-    if (dz0 >= climb) climb = dz0;
-    f32 k = 3.0f + 0.2f * climb;
-    f32 q[3];
-    fn_801455E0(q, *(u8**)(node + 4) + 0xC);
-    f32 qx = q[0] * k;
-    f32 qy = q[1] * k;
-    f32 qz = q[2] * k;
-    u8* tgt = *(u8**)(self + 0x4);
-    f32 dx = *(f32*)(tgt + 0x0) - x0;
-    f32 dy = *(f32*)(tgt + 0x4) - y0;
-    f32 dz = *(f32*)(tgt + 0x8) - z0;
-    Vec3 fwd;
-    QuatGetForward(&fwd, (const Quat*)(*(u8**)(node + 4) + 0xC));
-    f32 along = ((fwd.z * dz) + ((fwd.x * dx) + (fwd.y * dy))) * 5.0f;
-    Vec3 fwd2;
-    QuatGetForward(&fwd2, (const Quat*)(*(u8**)(node + 4) + 0xC));
-    f32 fy = fwd2.y * along;
-    f32 fz = fwd2.z * along;
-    f32 fx = fwd2.x * along;
-    f32 rx = ux + qx;
-    f32 ry = uy + qy;
-    f32 rz = uz + qz;
-    *(f32*)(self + 0x398) = rx + fx;
-    *(f32*)(self + 0x39C) = ry + fy;
-    *(f32*)(self + 0x3A0) = rz + fz;
-    *(f32*)(self + 0x3A4) = lbl_803475D0.x;
-    *(f32*)(self + 0x3A8) = lbl_803475D0.y;
-    *(f32*)(self + 0x3AC) = lbl_803475D0.z;
-    Vec3 dir = Vec3Normalized(lbl_803475D0);
-    u8* fxs = self + 0x94;
-    *(f32*)(self + 0x3A4) = dir.x;
-    *(f32*)(self + 0x3A8) = dir.y;
-    *(f32*)(self + 0x3AC) = dir.z;
-    u8* owner2 = (*(VFnP*)(*(u8**)self + 0xCC))(self);
-    s32 h = (s32)fn_801EC880(fxs, lbl_8035916C[*(s32*)(owner2 + 4)]);
-    if (h >= 0) fn_801EC8C4(fxs, (u32)h, 0x5F73A0E4u);
 }
 
 // 0x800554DC

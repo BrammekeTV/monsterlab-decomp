@@ -13,30 +13,21 @@ extern "C" {
 }
 
 typedef void (*VFn0)(u8*);
-typedef void (*VFnI)(u8*, s32);
+
 typedef void (*VFnF)(u8*, f32);
 typedef u8* (*VFnP)(u8*);
 typedef u8* (*HashMethod)(u8* self, u32 hash);
 
 extern "C" {
-void ChoiceInit(u8* c);                                          // 0x8020F36C
-void* ChoiceDestroy(void* c, s32 del);                           // 0x8020F394
-void CombatHudRefreshActions(void);                              // 0x800476D8
-u8** FighterGetSlot(u8* f, s32 i);                               // 0x8020E794
-BOOL IsOnlineBattle(void);                                       // 0x80220A24
-s32 MonsterGetName(u8* m, char* out, s32 size);                  // 0x80220394
-void* ScreenSetFindElement(void* set, u32 hash);                 // 0x80198F18
+
 void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
-void ScreenSetsActivate(void* sets, u32 hash);                   // 0x8018CD8C
+
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 u32 StringHash(const char* s);                                   // 0x801EB704
 s32 SysSprintf(char* buf, const char* fmt, ...);                 // 0x80142EFC
-void TargetListDecode(void* t, const u32* mask, s32 side);       // 0x80216240
-void* TargetListDestroy(void* t, s32 del);                       // 0x80216200
-void TargetListInit(void* t);                                    // 0x802161DC
+
 void TextureRelease(void* tex);                                  // 0x80184028
-void UISetNumber(void* el, s32 n);                               // 0x8019F2A8
-void UISetText(void* el, const char* text, s32 a);               // 0x8019EFC8
+
 s32 WorldGetPhase(void* world);                                  // 0x800D83A8
 
 s32  fn_8000AF80(u8* ctx, s32 a, s32 b, s32 c);                 // 0x8000AF80
@@ -51,7 +42,7 @@ void fn_8000B98C(u8* ctx);                                       // 0x8000B98C
 void fn_8000BD88(u8* ctx);                                       // 0x8000BD88
 void fn_8000C17C(u8* ctx);                                       // 0x8000C17C
 void fn_8000D3AC(void);                                          // 0x8000D3AC
-void CombatHud_SetLimbWidgetsFlag(s32 on);                                        // 0x800493A8
+
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                      // 0x8004EDD0
 u8* fn_800E5684(u8* p);                                          // 0x800E5684
 void* fn_800E60BC(void);                                         // 0x800E60BC
@@ -66,7 +57,7 @@ s32 fn_8018CA38(u8* sets, f32 dt);                            // 0x8018CA38
 void UIEngine_ShowCursor(void* sets, s32 a);                             // 0x8018DBB8
 s32 fn_80198A8C(void* set, void* widget);                       // 0x80198A8C
 BOOL fn_80198C34(void* set, void* w);                            // 0x80198C34
-ScriptValue fn_801A1208(u8* el);                                 // 0x801A1208 (image element -> texture)
+
 s32 fn_800ED944(u8* p, void* owner, f32 dt);                             // 0x800ED944 (lightning callback)
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                     // 0x801B55F4
 void fn_801B9C94(u8* mgr);                                       // 0x801B9C94
@@ -85,7 +76,7 @@ s32 fn_801F525C(void);                                           // 0x801F525C
 void fn_80204978(const char* s);                                 // 0x80204978
 void fn_80206B6C(s32 code, const u8* msg);                       // 0x80206B6C
 void AudioUpdate(u8* p, f32 a, f32 b);                           // 0x8020B5E8
-s32 BattleFirstFighterWon(u8* battle);                                     // 0x80212E10
+
 s32 fn_80265C18(const char* path, s32 mode, s32 a);              // 0x80265C18
 s32 fn_8026631C(const char* path, s32 mode, s32 a);              // 0x8026631C
 s32 NANDOpen(const char* name, u8* handle, s32 flags);        // 0x80266BA4
@@ -117,10 +108,7 @@ extern u8 lbl_805FB248[];                                        // 0x805FB248 (
 extern u8 lbl_8048A8B4[];                                        // 0x8048A8B4
 extern u8 lbl_80386C10[];                                        // 0x80386C10 (save error messages)
 extern u8 lbl_80527140[];                                        // 0x80527140 (save buffer)
-extern u8 lbl_803C529C[];                                        // 0x803C529C (UI state block)
-extern u8 lbl_805FB0AA[];                                        // 0x805FB0AA
-extern u8 lbl_805FB099[];                                        // 0x805FB099
-extern u32 lbl_805FB0A0;                                         // 0x805FB0A0 (last disabled HUD input hash)
+
 extern u32 lbl_805FB1EC;                                         // 0x805FB1EC (StringHash cache)
 extern u8 lbl_805FB1F0;                                          // 0x805FB1F0 (cache valid flag)
 extern s32 lbl_805FBAB0;                                         // 0x805FBAB0 (1 while the disc drive reports a problem)
@@ -138,7 +126,7 @@ extern f32 lbl_805FEB0C;                                         // 0x805FEB0C (
 extern f32 lbl_805FEB74;                                         // 0x805FEB74
 extern const char lbl_8036045C[];                                // 0x8036045C (effect name string)
 extern const char lbl_80353758[];                                // 0x80353758 ("3_4_TowerDestroy_Village.bik")
-extern const char lbl_80358AF0[];                                // 0x80358AF0
+
 extern const char lbl_805F81E0[];                                // 0x805F81E0 ("%s%s")
 extern const char lbl_805F81E8[];                                // 0x805F81E8 ("fmv\")
 extern const char lbl_805F9908[];                                // 0x805F9908 (path separators)
@@ -149,13 +137,10 @@ extern "C++" void UiUpdate(f32 dt);                              // 0x8000C838
 extern "C++" BOOL fn_8000F25C(void** screens);                   // 0x8000F25C
 extern "C++" void* gEventMgr;                                    // 0x805FB6C8
 extern "C++" void* gScreenSets;                                  // 0x805FB654
-extern "C++" u8* gBattle;                                        // 0x805FBBB8
-extern "C++" u8* gSaveSystem;                                    // 0x805FBBE0
-extern "C++" s32 gSelectedPart;                                  // 0x805F8650
-extern "C++" s32 gPartSlotState[10];                             // 0x803C52E0
+
 extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 extern "C++" f32 gFrameTime;                                     // 0x805FB918
-extern "C++" s32 gScreenHeight;                                  // 0x805F938C
+
 extern "C++" s32 gViewportIndex;                                 // 0x805FB4BC
 extern "C++" s32 gViewportCount;                                 // 0x805FB4C0
 extern "C++" s32 gFrameBudget;                                   // 0x805FB4C8
@@ -167,10 +152,7 @@ static const u32 kHashParts       = 0x9E14654Eu;  // "parts"
 static const u32 kHashRecipes     = 0x9C2C1CAFu;  // "recipes"
 static const u32 kHashStatistics  = 0xE94C961Du;  // "Statistics"
 static const u32 kHashBadges      = 0x880E941Cu;  // "badges"
-static const u32 kHashCombatHud   = 0x1B66AC94u;  // "UI_MSA_Combat_HUD"
-static const u32 kHashTitle       = 0xDC62BADBu;  // "Title"
-static const u32 kHashWins        = 0x944D3C8Du;  // "Wins"
-static const u32 kHashLosses      = 0xDBD52F87u;  // "Losses"
+
 static const u32 kHashCancelRing  = 0x1B6732BBu;  // widget polled by the controller update
 
 // Calls the virtual slot at byte offset `off` of obj with a hash argument; returns r3.
@@ -412,121 +394,6 @@ void fn_8000F298(void) {
     fn_801B9CA8((u8*)gEventMgr);
     if (gViewportCount != 0) {
         if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) fn_8014DE68();
-    }
-}
-
-// 0x80046808
-// Combat HUD: the player picked action slot a0 (0 = first, else second action) of the selected
-// part. Checks the action can target a limb, flags the turn as chosen and signals the HUD;
-// the "special" action type is blocked until the tutorial flag is set.
-void SetActionSelected(s32 a0) {
-    PartDef def;
-    u8** parts = *(u8***)(gBattle + 0xA00);
-    PartDbGetDef(&def, gGameDb, **(s32**)parts[gSelectedPart]);
-    s32 actionId = (a0 == 0) ? def.action1 : def.action2;
-    u8* act = *(u8**)(gGameDb->data + 0x430) + actionId * 0x14;
-    u32 key = *(u32*)act;
-    s32 type = *(s32*)(act + 4);
-    u32 targets = *(u32*)(act + 8);
-
-    if (lbl_805FB0AA[0] != 0) {
-        struct { s32 limbs[5]; s32 count; } list;
-        TargetListInit(&list);
-        u32 mask = targets;
-        TargetListDecode(&list, &mask, gSelectedPart);
-        s32 found = 0;
-        for (s32 i = 0; i < list.count; i++) {
-            if (list.limbs[i] == 3) { found = 1; break; }
-        }
-        if (found == 0) {
-            SendNISSignal(0x42A334DC);
-            TargetListDestroy(&list, -1);
-            return;
-        }
-        lbl_805FB0AA[0] = 0;
-        SendNISSignal(0xA9E9D05B);
-        *(s32*)(gBattle + 0xAD4) = 1;
-        **(s32**)FighterGetSlot(*(u8**)(gBattle + 0xA04), 3) = 1;
-        u8 choice[0xC];
-        ChoiceInit(choice);
-        *(s32*)(choice + 8) = 4;
-        choice[4] = 0;
-        *(s32*)choice = 0x4A;
-        u8* fighter = *(u8**)(gBattle + 0xA04);
-        *(s32*)(fighter + 0x38) = *(s32*)choice;
-        *(u8*)(fighter + 0x3C) = choice[4];
-        *(s32*)(fighter + 0x40) = *(s32*)(choice + 8);
-        ChoiceDestroy(choice, -1);
-        TargetListDestroy(&list, -1);
-    }
-
-    s32 stat = *(s32*)(*(u8**)(gGameDb->data + 0x8) + type * 0x24 + 8);
-    if (stat == 5 && *(s32*)(gBattle + 0xAD0) != 4 && CheckGameProgressBitFlag(0xF) == 0 && IsMultiPlayer() == 0) {
-        CombatHUDDisableInput(0xADBF3357);
-        SendNISSignal(0x6F0F0B93);
-        return;
-    }
-    lbl_803C529C[4] = 0;
-    *(s32*)(lbl_803C529C + 8) = gSelectedPart;
-    *(u32*)lbl_803C529C = key;
-    lbl_805FB099[0] = 1;
-    SendNISSignal(0x200523BE);
-}
-
-// 0x800479D8
-// Sets up the combat results screen: clears the part slot states, shows the result banner
-// (text and event depend on the battle outcome), the monster name and win/loss counters, and
-// rescales the vertical position of the banner image to the current screen height.
-void SetUpCombatResultsScreen(void) {
-    for (s32 i = 0; i < 10; i++) gPartSlotState[i] = -1;
-    CombatHudRefreshActions();
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == 0) return;
-    if (*(u32*)set != kHashCombatHud) return;
-
-    ScreenSetsActivate(gScreenSets, 0x7A1060A7);
-    u8* el = (u8*)ScreenSetFindElement(set, 0x7A1060A7);
-    if (el != 0) (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-    CombatHud_SetLimbWidgetsFlag(1);
-    CombatHUDDisableInput(lbl_805FB0A0);
-    if (BattleFirstFighterWon(gBattle) != 0) {
-        UIText_SetString_TextID(0xF16D9879, 0x685);
-        UIEvent_SendToScreen(0x89200344, 0xB93CA1BD);
-    } else {
-        UIText_SetString_TextID(0xF16D9879, 0x58C);
-        UIEvent_SendToScreen(0xE53BC1BD, 0xB93CA1BD);
-    }
-
-    char name[0x100];
-    memset(name, 0, sizeof(name));
-    u8* title = (u8*)ScreenSetFindElement(set, kHashTitle);
-    if (title != 0) {
-        u8* mon = *(u8**)(*(u8**)(gBattle + 0xA00) + 0x1C);
-        if (mon != 0) mon -= 0xC48;
-        if (MonsterGetName(mon + 0x898, name, 0x100) <= 0) SysSprintf(name, lbl_80358AF0, 0);
-        UISetText(title, name, 1);
-        UIEvent_SendToScreen(0xD473317D, 0xB93CA1BD);
-    }
-    u8* wins = (u8*)ScreenSetFindElement(set, kHashWins);
-    if (wins != 0) {
-        s32 n = IsOnlineBattle() ? *(s32*)(gSaveSystem + 0xA28) : *(s32*)(gSaveSystem + 0x8F0);
-        UISetNumber(wins, n);
-        (*(VFnI*)(*(u8**)(wins + 0x138) + 0x2C))(wins, 2);
-    }
-    u8* losses = (u8*)ScreenSetFindElement(set, kHashLosses);
-    if (losses != 0) {
-        s32 n = IsOnlineBattle() ? *(s32*)(gSaveSystem + 0xA2C) : *(s32*)(gSaveSystem + 0x8F4);
-        UISetNumber(losses, n);
-        (*(VFnI*)(*(u8**)(losses + 0x138) + 0x2C))(losses, 2);
-    }
-    u8* banner = (u8*)ScreenSetFindElement(set, 0x1B49766F);
-    if (banner != 0) {
-        u8* tex = (u8*)(intptr_t)fn_801A1208(banner);
-        f32 texH = (f32)*(u16*)(tex + 6);
-        f32 screenH = (f32)gScreenHeight;
-        f32 videoH = (f32)VideoGetHeight(&gVideo);
-        *(f32*)(banner + 0x78) = (texH * screenH) / videoH;
-        (*(VFnI*)(*(u8**)(banner + 0x138) + 0x2C))(banner, 0x18);
     }
 }
 

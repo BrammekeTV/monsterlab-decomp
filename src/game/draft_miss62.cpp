@@ -5,9 +5,6 @@
 #include "game/part.h"
 #include "game/character.h"
 
-extern "C++" s32 gSelectedPart;        // 0x805F8650
-extern "C++" s32 gHighlightedAction;   // 0x805F8654
-extern u8* gBattle;                    // 0x805FBBB8
 extern "C++" void* gScreenSets;        // 0x805FB654
 extern void* gObjDb;                   // 0x805FB180
 extern u8 gWorldState[];               // 0x803E6D00
@@ -46,7 +43,7 @@ extern "C++" void WorldStateInit(u8* w, s32 level);   // 0x80127680 (world_alloc
 extern "C++" void* SpawnHelperAttached(void* a, void* owner, void* b);   // 0x8000C508 (game_spawn.cpp)
 
 extern "C" {
-void ChoiceInit(u8* c);   // 0x8020F36C
+
 void fn_800C69DC(u8* obj);                 // 0x800C69DC
 void fn_800C6A28(u8* obj);                 // 0x800C6A28
 void fn_800C9500(u8* p, u8* item);         // 0x800C9500
@@ -107,26 +104,6 @@ int SysSprintf(char* buf, const char* fmt, ...);         // 0x80142EF8
 }
 
 extern "C" {
-
-// 0x80047230
-// Builds the choice for the selected part: its first action (or the second when one is highlighted).
-void fn_80047230(u8* arg0) {
-    PartDef def;
-    u32 key;
-    u8* fighter = *(u8**)(gBattle + 0xA00);
-    u8* part = ((u8**)fighter)[gSelectedPart];
-    PartDbGetDef(&def, gGameDb, **(s32**)part);
-    const PartAction* acts = *(const PartAction**)(gGameDb->data + 0x430);
-    if (gHighlightedAction == 0) {
-        key = acts[def.action1].key;
-    } else {
-        key = acts[def.action2].key;
-    }
-    ChoiceInit(arg0);
-    arg0[4] = 0;
-    *(s32*)(arg0 + 8) = gSelectedPart;
-    *(u32*)arg0 = key;
-}
 
 // 0x800C719C
 // Mode 2: set state 4 and call fn_800C6A28 on the sub-object. Mode 1: if the item at +0x8 is

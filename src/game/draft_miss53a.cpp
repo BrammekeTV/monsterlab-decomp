@@ -123,18 +123,6 @@ void fn_8003DB60(u8* arg0, s32 arg1) {
     lbl_803C4E28[arg1] = 1;
 }
 
-// 0x8004EDA0
-s32 fn_8004EDA0(u8* arg0, u32 arg1) {
-    u8* node = *(u8**)(arg0 + 0xB0);
-    while (node != NULL) {
-        if (*(u32*)(node + 0x4) == arg1) {
-            return 1;
-        }
-        node = *(u8**)(node + 0x8);
-    }
-    return 0;
-}
-
 // Clears the 0x42-byte per-object record at p (used by 80062DC4 and 80062EA8).
 static void ClearRecord(u8* p) {
     for (s32 off = 0; off <= 0x3C; off += 4) {

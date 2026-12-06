@@ -7,21 +7,16 @@ extern "C" {
 typedef s32 (*FnObjS32)(u8* obj);
 
 extern "C" {
-void     fn_8013AFF0(void);                                  // 0x8013AFF0
+
 u32      fn_80143A5C(const char* s);                         // 0x80143A5C
 void*    memset(void* p, int c, unsigned long n);
-char*    strcpy(char* d, const char* s);
+
 BOOL     fn_801E4B2C(u8* obj, u32* handle);                  // 0x801E4B2C
 u32      fn_80220890(u8* data, s32 len);                     // CRC-32
 s32      fn_80220A2C(void);
 u8*      fn_801842C8(u8* a);                                 // 0x801842C8
 void     fn_80184590(u8* a, u8* b);                          // 0x80184590
 
-extern u32  lbl_805F9030;
-extern u8   lbl_80556E80[];
-extern u32  lbl_803F0E30[];
-extern u32  lbl_803F0F30[];
-extern s32  lbl_805FB35C;
 extern u8   lbl_805FBBE0[];
 extern u8   lbl_8047D248[];
 extern u8   lbl_8047D348[];
@@ -100,28 +95,6 @@ s32 SaveFindPartsOfDef(u8* out, s32 target) {
         i += 1;
     }
     return count;
-}
-
-// 0x8013C06C
-// Stores the name string into the active slot record (+0x340), clears bit 0 of +0x35C and
-// sets the flag bit for the four slots that follow the current list index.
-void fn_8013C06C(u8* name) {
-    u8* rec;
-    s32 k;
-
-    if (lbl_805F9030 != 0x40) {
-        rec = lbl_80556E80 + (lbl_805F9030 << 5);
-        strcpy((char*)(rec + 0x340), (const char*)name);
-        rec = lbl_80556E80 + (lbl_805F9030 << 5);
-        *(u32*)(rec + 0x35C) &= ~1u;
-        *(u32*)(rec + 0x358) &= ~0u;
-        SaveManager_SaveOptions();
-        for (k = 0; k < 4; k++) {
-            u32 slot = lbl_803F0E30[lbl_805FB35C + k];
-            lbl_803F0F30[slot] |= 1;
-        }
-        fn_8013AFF0();
-    }
 }
 
 // 0x801AA79C

@@ -15,7 +15,7 @@ void* fn_802209CC(void* dst, s32 val, u32 n);                   // 0x802209CC (t
 s32   fn_80221288(const char* a, const char* b, u32 n);         // 0x80221288 (tail call string compare)
 extern const char* lbl_80389188[4];                             // 0x80389188
 extern const char* lbl_805FA0E4;                                // 0x805FA0E4
-extern u32 lbl_803497F0[];                                      // 0x803497F0 (CRC32 table)
+
 u64   __shl2i(s32, s32, s32);                                   // 0x8032F9A0
 u64   __shr2u(s32, s32, s32);                                   // 0x8032F9C4
 void  NoticePosted(u8* p, s32 idx);                             // 0x8022DF3C
@@ -144,20 +144,6 @@ void fn_802205F0(u8* arg0, u32 arg1) {
             else           fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
         }
     }
-}
-
-// 0x80220890
-// CRC32 (reflected, table at lbl_803497F0) over `len` bytes; 0 if buf is null.
-u32 fn_80220890(const u8* buf, s32 len) {
-    u32 crc = 0xFFFFFFFFu;
-    if (buf == 0) return 0;
-    if (len > 0) {
-        s32 i;
-        for (i = 0; i < len; i++) {
-            crc = (crc >> 8) ^ lbl_803497F0[(crc ^ buf[i]) & 0xFF];
-        }
-    }
-    return crc ^ 0xFFFFFFFFu;
 }
 
 // 0x80220A8C

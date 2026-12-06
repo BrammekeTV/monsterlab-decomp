@@ -20,7 +20,7 @@ extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 extern void* lbl_805FB01C;        // stored pointer (result of CharacterBuildFighter)
 extern void* lbl_805FB020;        // stored pointer (result of CharacterBuildFighter)
 extern u8 lbl_80359038[];         // vtable / data block
-extern u8 lbl_80359180[];         // vtable / data block
+
 extern u8 lbl_803C529C[];         // UI state block
 extern s32 gPartSlotState[];      // 10 part slots
 
@@ -42,10 +42,7 @@ void  UIEvent_SendToAllScreens(u32 a0);             // src/game/draft_miss4.cpp
 BOOL  SetPartSelected(s32 slot);                    // src/game/combat_hud.cpp
 void* ScreenSetsCurrent(void* sets);                // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34
-u32   StringHash(const char* s);
-const char* AnimSetName(s32 id);
-char* strchr(char* s, s32 c);                       // SDK strchr
-void  operator_delete(void* p);                     // 0x801D426C
+
 void  fn_801B3C20(u8* a, u8* b);                    // 0x801B3C20
 void  fn_801EBA20(void* list, void* item);          // 0x801EBA20
 void  fn_801C83AC(u8* mgr, u8* item);               // 0x801C83AC
@@ -57,19 +54,14 @@ u8*   fn_8005CC30(u8* p, s32 a, void* b, s32 c);                           // 0x
 void  AiCharacter_Reset(u8* c, s32 a, s32 b);             // 0x8005D3C4
 void  fn_8020EA34(u8* a3);                          // 0x8020EA34
 
-u8*   fn_8020EA94(u8* p, s32 del);                  // 0x8020EA94
-u8*   GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0
 BOOL  fn_801B50B0(void* unused, u8* obj);           // 0x801B50B0
-void  fn_8004E8E8(u8* obj);              // 0x8004E8E8
-void fn_801ED050(u8* p, s32 flag);             // 0x801ED050
-s32   LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);    // 0x8004EED0
-void  ReactionBuildForActionRow(char* out, s32 limb, void* fighter, s32 action);  // 0x8021570C
+
 }
 
 extern "C" {
 
 extern "C" {
-void FighterSlot_Delete(u8* arg0, s32 arg1);  // 0x8020E864
+
 }
 
 // 0x800D8114
@@ -312,89 +304,6 @@ void fn_8004BA50(u8* arg0) {
             }
         }
     }
-}
-
-// 0x8004E594
-// Finds the two underscores in a name like "x_NAME_y" and returns the index of the animation set whose
-// three-letter name matches the characters after the first one (-1 when not found).
-s32 LimbNameAnimSetIndex(u8* arg0) {
-    char* s = (char*)arg0;
-    if (strchr(s, 0x5F) == NULL || strchr(strchr(s, 0x5F) + 1, 0x5F) == NULL) {
-        return -1;
-    }
-    char* tail = strchr(strchr(s, 0x5F) + 1, 0x5F);
-    for (s32 i = 0; i < 0x15; i++) {
-        const char* name = AnimSetName(i);
-        if ((s8)tail[1] == (s8)name[0] && (s8)tail[2] == (s8)name[1] && (s8)tail[3] == (s8)name[2]) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// 0x8004E7D4
-// Resets the object's vtable and sub-object at +0x264, releases the sub-object at +0x268 through FighterSlot_Delete,
-// clears its links and frees the object when arg1 > 0. Returns the object.
-u8* Limb_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        u8* temp5 = *(u8**)(arg0 + 0x268);
-        *(u8**)(arg0 + 0x0) = (u8*)lbl_80359180;
-        *(u8**)(arg0 + 0x264) = (u8*)lbl_80359180 + 0xBC;
-        if (temp5 != NULL) {
-            FighterSlot_Delete(temp5, 1);
-        }
-        fn_8020EA94(arg0 + 0x264, 0);
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x8004EDD0
-// Sets or clears the active flag (byte +0x38F): when set, marks the two linked objects; when clear, unmarks
-// them, calls fn_801ED050 with the sub-block at +0x94 and zeroes +0x38E. Returns the +0x4 object after setting bit 0x8000.
-u8* fn_8004EDD0(u8* arg0, s32 arg1, s32 arg2) {
-    *(u8*)(arg0 + 0x38F) = (u8)arg1;
-    if ((u8)arg1 != 0) {
-        if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-            u8* temp3 = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
-            *(s32*)(temp3 + 0x8) = *(s32*)(temp3 + 0x8) | 2;
-        }
-        u8* temp4 = *(u8**)(arg0 + 0x4);
-        *(s32*)(temp4 + 0x20) = *(s32*)(temp4 + 0x20) | 2;
-        fn_8004E8E8(arg0);
-    } else {
-        if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-            u8* temp3 = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
-            *(s32*)(temp3 + 0x8) = *(s32*)(temp3 + 0x8) & ~2;
-        }
-        u8* temp5 = *(u8**)(arg0 + 0x4);
-        *(s32*)(temp5 + 0x20) = *(s32*)(temp5 + 0x20) & ~2;
-        fn_801ED050(arg0 + 0x94, arg2);
-        *(u8*)(arg0 + 0x38E) = 0;
-    }
-    u8* temp = *(u8**)(arg0 + 0x4);
-    *(s32*)(temp + 0x20) = *(s32*)(temp + 0x20) | 0x8000;
-    return temp;
-}
-
-// 0x8004F020
-// Looks up the action at index *arg1 (20-byte entries of the game database), asks the owner (vtable 0xCC)
-// for the fighter, formats the action's name with ReactionBuildForActionRow, hashes it and forwards to LimbPlayAnimHash.
-s32 LimbPlayActionAnim(u8* arg0, u8* arg1, s32 arg2) {
-    u8* actions = *(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x430);
-    u8* entry = actions + *(s32*)arg1 * 0x14;
-    s32 w0 = *(s32*)(entry + 0x0);
-    s32 w1 = *(s32*)(entry + 0x4);
-    s32 w2 = *(s32*)(entry + 0x8);
-    s32 w3 = *(s32*)(entry + 0xC);
-    void* fighter = (*(void* (**)(u8*, s32, s32, s32, s32, u8*))(*(u8**)arg0 + 0xCC))(arg0, w3, w2, w1, w0, entry);
-    char name[0x40];
-    ReactionBuildForActionRow(name, *(s32*)(arg1 + 0x8), fighter, w0);
-    u32 hash = StringHash(name);
-    return LimbPlayAnimHash(arg0, hash, arg2);
 }
 
 // 0x80050F88

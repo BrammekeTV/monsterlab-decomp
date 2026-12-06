@@ -14,9 +14,7 @@ extern u8 lbl_803E9FA8[];  // 0x803E9FA8 (vec3 global)
 extern u8 lbl_803E9FB8[];  // 0x803E9FB8 (vec3 global)
 extern u8 lbl_803EA0C0[];  // 0x803EA0C0 (vec3 global)
 extern u8 lbl_803F0D00[];  // 0x803F0D00 (vec3 global)
-extern u8 lbl_803F2078[];  // 0x803F2078 (vec3 global)
-extern u8 lbl_803F2220[];  // 0x803F2220 (vec3 global)
-extern u8 lbl_803F2240[];  // 0x803F2240 (vec3 global)
+
 extern u8 lbl_803F22A8[];  // 0x803F22A8 (vec3 global)
 extern u8 lbl_803F22B8[];  // 0x803F22B8 (vec3 global)
 }
@@ -117,30 +115,6 @@ void fn_8013A01C(void) {
     *(f32*)(lbl_803F0D00 + 0x0) = 0.0f;
     *(f32*)(lbl_803F0D00 + 0x4) = 1.0f;
     *(f32*)(lbl_803F0D00 + 0x8) = 0.0f;
-}
-
-// 0x8013CA54
-// Resets the global vec3 to (0, 1, 0).
-void fn_8013CA54(void) {
-    *(f32*)(lbl_803F2078 + 0x0) = 0.0f;
-    *(f32*)(lbl_803F2078 + 0x4) = 1.0f;
-    *(f32*)(lbl_803F2078 + 0x8) = 0.0f;
-}
-
-// 0x8013EAFC
-// Resets the global vec3 to (0, 1, 0).
-void fn_8013EAFC(void) {
-    *(f32*)(lbl_803F2220 + 0x0) = 0.0f;
-    *(f32*)(lbl_803F2220 + 0x4) = 1.0f;
-    *(f32*)(lbl_803F2220 + 0x8) = 0.0f;
-}
-
-// 0x8013F014
-// Resets the global vec3 to (0, 1, 0).
-void fn_8013F014(void) {
-    *(f32*)(lbl_803F2240 + 0x0) = 0.0f;
-    *(f32*)(lbl_803F2240 + 0x4) = 1.0f;
-    *(f32*)(lbl_803F2240 + 0x8) = 0.0f;
 }
 
 // 0x801420CC

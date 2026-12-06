@@ -10,7 +10,7 @@ extern "C" {
 void    CharacterStartReaction(void* ch);                                   // 0x8004E3D0
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);             // 0x80209E70
 s32     PlaySoundAt(void* sound, int a, const void* pos, int b);            // 0x80209ABC
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
+
 u8*     fn_80021750(void);
 s32     CharacterGetPartHealth(u8* fighters, s32 slot);
 void    LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);
@@ -21,9 +21,9 @@ void    GameLog(int level, int category, const char* fmt, ...);             // 0
 
 extern u8    gGame[];
 extern u8*   gBattle;
-extern u8    lbl_8047C760[];
+
 extern void* lbl_805FB1C8;
-extern s32   lbl_805FB430;
+
 extern void* lbl_805FBBAC;
 extern u8*   lbl_805FBBE0;
 extern const char lbl_805F9648[];
@@ -73,20 +73,6 @@ void PlayMonsterFailureVoice(void) {
 void PlayMonsterSuccessVoice(void) {
     u8* voice = fn_80021750();
     (*(MonsterVoiceFn*)(*(u8**)(voice + 0x4) + 0x60))(voice);
-}
-
-// 0x800F4B08
-// Spawns an effect at the position of object a0 (its +0x4 pointer) plus the offset (a2, a3, a4).
-void PlayParticleEffectAtOffsetFromFeet(void* a0, u32 a1, f32 a2, f32 a3, f32 a4) {
-    if (a0 != NULL) {
-        u8* feet = *(u8**)((u8*)a0 + 0x4);
-        f32 pos[4];
-        pos[0] = *(f32*)(feet + 0x0) + a2;
-        pos[1] = *(f32*)(feet + 0x4) + a3;
-        pos[2] = *(f32*)(feet + 0x8) + a4;
-        pos[3] = 0.0f;
-        SpawnEffectAt(lbl_8047C760, a1, pos, 0);
-    }
 }
 
 // 0x800E936C
@@ -147,15 +133,6 @@ void PlaySwitchBackAnimation(void* a0) {
         u8* p = *(u8**)(*(u8**)(x + 0x24) + 0x1C);
         if (p != NULL) p -= 0xC48;
         *(u8*)(p + 0xC85) = 1;
-    }
-}
-
-// 0x8013FAAC
-// Pops the pushed matchup screen (hash lbl_805FB430), if any.
-void PopOldScreen(void) {
-    if (lbl_805FB430 != 0) {
-        UIScreen_PopScreen((u32)lbl_805FB430);
-        lbl_805FB430 = 0;
     }
 }
 

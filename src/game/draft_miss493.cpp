@@ -8,7 +8,6 @@ extern "C++" f32 GetOne(void);  // 0x80014208 (session.cpp defines it with C++ l
 
 extern "C" {
 
-void* ChoiceDestroy(void* c, s32 del);                                  // 0x8020F394
 void  MemFreeSmall(void* p);                                            // 0x801D4340
 void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));         // SDK alarm setter
 u32   RandomU32(void);                                                  // 0x80143460
@@ -30,7 +29,7 @@ u8*   fn_801F6238(u8* p, s32 del);                                      // 0x801
 u8*   fn_801F94EC(u8* p, s32 del);                                      // 0x801F94EC
 void  fn_8020A398(s32 handle);                                          // 0x8020A398
 void  fn_8020A958(u8* p);                                               // 0x8020A958
-void  SelectionCallback_SetChoice(u8* p, u8* choice);                                   // 0x8020F46C
+
 void  fn_80052638(void);                                              // 0x80052638
 s32   fn_802E9EE0(void);                                                // 0x802E9EE0
 u8    fn_802E9F3C(void);                                                // 0x802E9F3C
@@ -39,7 +38,6 @@ void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);     // 0x8032
 u64   fn_8032FB38(u32 clk, f32 secs);                                   // 0x8032FB38
 void  operator_delete(void* p);                                         // 0x801D426C
 
-extern u8*  gBattle;                    // 0x805FBBB8
 extern u8   gFlag805FB948;              // 0x805FB948
 extern u32  lbl_805FB9A4;               // 0x805FB9A4
 extern s32  lbl_805FB9E4;               // 0x805FB9E4 (counter)
@@ -53,7 +51,6 @@ extern u32  lbl_805F8C80[];             // 0x805F8C80 (tag table)
 extern u8   lbl_805F8C88[];             // 0x805F8C88
 extern u8   lbl_805FB2A8[];             // 0x805FB2A8 (flag byte)
 extern u8   lbl_80559CF8[];             // 0x80559CF8 (pool block)
-extern u8   lbl_8055CAB0[];             // 0x8055CAB0 (choice table)
 
 extern f32  lbl_805FFAF4;               // 0x805FFAF4
 extern f32  lbl_805FFB2C;               // 0x805FFB2C
@@ -231,22 +228,6 @@ void AudioPools_StaticInit(void) {
     fn_8032F1E8(lbl_80559CF8 + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
     fn_8032F1E8(lbl_80559CF8 + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
     fn_8032F1E8(lbl_80559CF8 + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
-}
-
-// 0x8020F608
-// Builds a choice record from the table at lbl_8055CAB0 (row from the object's type at +0x44, column from the
-// battle turn at gBattle+0xA10 mod 7), commits it through SelectionCallback_SetChoice, then destroys the temporary.
-void PrescriptedSelection_Update(u8* arg0) {
-    u8 choice[12];
-    s32 row = *(s32*)(*(u8**)(arg0 + 0x8) + 0x44) * 0x54;
-    s32 col = ((*(s32*)(gBattle + 0xA10) - 1) % 7) * 0xC;
-    u8* entry = lbl_8055CAB0 + row + col;
-
-    *(s32*)(choice + 0x0) = *(s32*)entry;
-    choice[0x4] = *(u8*)(entry + 0x4);
-    *(s32*)(choice + 0x8) = *(s32*)(entry + 0x8);
-    SelectionCallback_SetChoice(arg0, choice);
-    ChoiceDestroy(choice, -1);
 }
 
 // 0x800302B0

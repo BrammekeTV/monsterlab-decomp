@@ -20,7 +20,7 @@ char*  strcpy(char* d, const char* s);
 
 f32    AnimGetFrame(void* anim, f32 fps);                         // 0x8018C014
 void*  EventPost(s32 id, void* sender);                           // 0x801F3918
-s32    RandomRoll(void);                                          // raw 32-bit random (used unsigned)
+
 s32    TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 u8*    fn_80044634(s32 n);                                        // 0x80044634
 void   fn_800446BC(void* cam, s32 v);                             // 0x800446BC
@@ -91,34 +91,6 @@ extern void (*lbl_805FBA20)(void);   // 0x805FBA20 (callback run when the home m
 }
 
 extern "C" {
-
-// 0x8020DD90
-// Weighted random pick: n weights at stride 4 from +0xC (negatives count as 0). Rolls a value in
-// [0,1) times the total and returns the first index whose running sum reaches it (0 if none).
-// Note: the running sum starts with weight 0 and adds it again in the first step (as the original does).
-s32 AiSelection_WeightedPick(u8* arg0, s32 n) {
-    if (n < 1) return 0;
-    f32 total = 0.0f;
-    u8* p = arg0;
-    for (s32 i = 0; i < n; i++) {
-        f32 w = *(f32*)(p + 0xc);
-        if (w < 0.0f) w = 0.0f;
-        total += w;
-        p += 4;
-    }
-    f32 sum = *(f32*)(arg0 + 0xc);
-    f32 target = ((f32)(s32)((u32)RandomRoll() % 1000u) / 1000.0f) * total;
-    s32 idx = 0;
-    p = arg0;
-    for (s32 i = 0; i < n; i++) {
-        sum += *(f32*)(p + 0xc);
-        if (target <= sum) break;
-        p += 4;
-        idx++;
-    }
-    if (idx >= n) return 0;
-    return idx;
-}
 
 // 0x801F70AC
 // Constructor: base init (fn_801B35C8), vtable, direction (0,-1,0) normalised at +0x90, zero +0x9C/+0xA0/+0xA4.

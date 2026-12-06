@@ -42,16 +42,10 @@ void  GameUpdateCountdownTimer(u8* p, f32 dt);                       // 0x80012C
 void  MonsterBuildPreset(u8* m, s32 preset);
 void  MonsterSetName(void* monster, const char* name);
 void* CharacterBuildFighter(void* c, s32 a, s32 b);               // 0x8004DAF8
-void  PartAnimKey(char* buf, s32 a, s32 b);             // 0x802152FC
-char* strcat(char* dst, const char* src);               // 0x80338898
+
 u32   StringHash(const char* s);                        // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);      // 0x80142EFC
-void* CharacterFind(s32 id);                            // 0x800E876C
-void* fn_8003DB78(u32 hash, s32 a, s32 b);              // 0x8003DB78
-char* fn_80338BC0(char* s, const char* sub);            // 0x80338BC0 (MSL strstr)
-void* fn_801F06FC(void);                                // 0x801F06FC
-void  fn_801DB398(u8* a, u32 hash, u8* b);     // 0x801DB398
-void  FighterSlot_Delete(u8* p, s32 del);                      // 0x8020E864
+
 void* ScreenSetsFind(void* sets, s32 zone);
 
 extern f32 lbl_805FD25C;            // 0x805FD25C
@@ -516,75 +510,6 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
     }
 }
 
-// 0x8003DCE0
-// Releases the object returned by vtable slot 0xCC (clearing the back reference at +0x268), then
-// either notifies the zone resource (flag bit 0 of +0xB8) or decrements the use count of the
-// matching entry in the list owned by fn_801F06FC().
-void LimbRelease(u8* obj) {
-    if (obj == NULL) return;
-    typedef u8* (*GetFn)(u8*);
-    u8* h = (*(GetFn*)(*(u8**)obj + 0xCC))(obj);
-    if (h != NULL) {
-        *(s32*)(obj + 0x268) = 0;
-        FighterSlot_Delete(h, 1);
-    }
-    if (*(u32*)(obj + 0xB8) & 1) {
-        u8* world = *(u8**)gWorldState;
-        fn_801DB398(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0xE4, 0x2C733C94u, obj);
-        return;
-    }
-    u8* list = **(u8***)((u8*)fn_801F06FC() + 0x8);
-    for (s32 i = 0; i < *(s32*)(list + 0x48); i++) {
-        u8** tbl = *(u8***)(list + 0x44);
-        if (tbl[i] != NULL) {
-            u8* link = *(u8**)(obj + 0x9C);
-            u32 key = link != NULL ? *(u32*)(link + 0x8) : 0;
-            u8* ent = tbl[i];
-            if (*(u32*)(ent + 0x4) == key && *(s32*)ent > 0) {
-                *(s32*)ent = *(s32*)ent - 1;
-            }
-        }
-    }
-}
-
-// 0x8003DDE8
-// Looks up the geometry/prop entry for a part kind: builds the part key + "_geo" (+ "_lr"),
-// finds it through CharacterFind (bo00 parts, "_propgroup1") or fn_8003DB78. When missing,
-// logs the key and falls back to a hard-coded hash per kind (0..4) for fn_8003DB78.
-void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
-    char key[0x80];
-    char msg[0x108];
-    u32 hash;
-    void* r;
-    PartAnimKey(key, kind, arg2);
-    if (lowRes != 0) strcat(key, "_lr");
-    strcat(key, "_geo");
-    if (fn_80338BC0(key, "bo00") != NULL) {
-        strcat(key, "_propgroup1");
-        hash = StringHash(key);
-        r = CharacterFind((s32)hash);
-        lbl_803C4E28[lbl_805FB034++] = 1;
-        lbl_805FB030[0] = 1;
-    } else {
-        strcat(key, "A");
-        hash = StringHash(key);
-        r = fn_8003DB78(hash, arg4, lowRes);
-    }
-    if (r == NULL) {
-        SysSprintf(msg, "The part list is missing a part it should have - %s\n", key);
-        switch (kind) {
-        case 0: hash = lowRes ? 0xE1EA69ADu : 0x4473EF72u; break;  // p_hd_sha001[_lr]_geoA
-        case 1: hash = lowRes ? 0x00ECE0A0u : 0xB0FA15BCu; break;  // p_lg_ski001[_lr]_geoA
-        case 2: hash = lowRes ? 0x4E809A74u : 0x3743614Fu; break;  // p_la_fee001[_lr]_geoA
-        case 3: hash = lowRes ? 0x6E9930BBu : 0xB3D7695Du; break;  // p_ra_gun003[_lr]_geoA
-        case 4: hash = lowRes ? 0xAF41A96Cu : 0xA39A0B94u; break;  // p_to_bul001[_lr]_geoA
-        default: break;
-        }
-        r = fn_8003DB78(hash, arg4, lowRes);
-    }
-    return r;
-}
-
 // 0x800429C0
 // Collects every UI element flagged 2 (+0x64) from the elements of both screen sets into the
 // table gVictoryShotHiddenUI (0x96 entries), calling its virtual slot 0x30(2) on each, and zeroes the rest.
@@ -610,53 +535,6 @@ void VictoryShot_HideUI(void) {
         }
     }
     for (s32 i = count; i < 0x96; i++) gVictoryShotHiddenUI[i] = NULL;
-}
-
-// 0x80043D84
-// Steps the two-phase counter in the record at +0xD4 (mode at +0x18: 1 uses the counter at
-// +0x10 counting 0..15, -1 uses +0x14 counting 0..3, 0 idle). dir 0 steps forward, else back;
-// running past an end switches phase. Stores the new mode/counters.
-void CombatOMatic_ModItemStep(u8* obj, s32 dir) {
-    u8* r = *(u8**)(obj + 0xD4);
-    s32 mode = *(s32*)(r + 0x18);
-    s32 cur;
-    if (mode == 1) cur = *(s32*)(r + 0x10);
-    else if (mode == -1) cur = *(s32*)(r + 0x14);
-    else cur = -1;
-    if (dir == 0) {
-        cur++;
-        if (mode == 1) {
-            if (cur >= 0x10) { cur = 0; mode = -1; }
-        } else if (mode == -1) {
-            if (cur >= 4) { cur = -1; mode = 0; }
-        } else {
-            cur = 0;
-            mode = 1;
-        }
-    } else {
-        cur--;
-        if (mode == 1) {
-            if (cur < 0) { cur = -1; mode = 0; }
-        } else if (mode == -1) {
-            if (cur < 0) { cur = 0xF; mode = 1; }
-        } else {
-            cur = 3;
-            mode = -1;
-        }
-    }
-    if (mode == 1) {
-        *(s32*)(r + 0x18) = mode;
-        *(s32*)(r + 0x10) = cur;
-        *(s32*)(r + 0x14) = -1;
-    } else if (mode == -1) {
-        *(s32*)(r + 0x18) = mode;
-        *(s32*)(r + 0x14) = cur;
-        *(s32*)(r + 0x10) = -1;
-    } else {
-        *(s32*)(r + 0x14) = -1;
-        *(s32*)(r + 0x10) = -1;
-        *(s32*)(r + 0x18) = 0;
-    }
 }
 
 // 0x8004D968

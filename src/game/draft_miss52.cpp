@@ -16,13 +16,13 @@ void  fn_801B4C40(u8* ent);                                             // 0x801
 BOOL  ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
 void* memcpy(void* d, const void* s, size_t n);
 void* memset(void* p, int c, unsigned long n);
-char* strchr(char* s, s32 c);                                           // SDK strchr
+
 void  operator_delete(void* p);                                         // 0x801D426C
 void* fn_801D40E0(s32 n);                                               // 0x801D40E0
 s32   fn_80336BF8(u8* file, const char* fmt, ...);                      // 0x80336BF8
 void  fn_8033B09C(void);                                                // 0x8033B09C
 f64   fn_8033F1F4(f64 x);                                               // 0x8033F1F4 (arc-cosine-like, f64 in/out)
-char* fn_80338BC0(char* s, const char* sub);                            // 0x80338BC0 (MSL strstr)
+
 int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 u32   StringHash(const char* s);                                        // 0x801EB704
 u32   RandomU32(void);                                                  // 0x80143460
@@ -45,7 +45,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2);                // 0x801E0
 void* SpawnHelper(void* owner, void* arg);                              // 0x8000C478 (arg is a pointer here, s32 elsewhere)
 void  MonsterSetName(void* monster, const char* name);                  // 0x8021C8E0
 s32   TextIdFromHash(u32 hash);                                         // 0x80120D34: -1 if unknown
-const char* AnimSetName(s32 id);                                        // 0x8020E370
+
 void  QuatFromMtx(Quat* out, const f32 m[12]);                          // 0x801456E4
 s32   PartGetCurrentHealth(const PartInstance* p);                      // 0x80214A28
 void  PartSetHealth(PartInstance* p, s32 hp);
@@ -61,7 +61,7 @@ void  fn_8003DB60(void* a, void* b);                                    // 0x800
 s32   fn_8004FCB4(u8* obj, u8* other);                                    // 0x8004FCB4
 s32   fn_8004EDA0(u8* a, u8* b);                                        // 0x8004EDA0
 s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);    // 0x801B5338
-s32   LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);                        // 0x8004EED0
+
 void* CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
 void* LimbCreateSlot(void* id, void* part);                                // 0x8004FFB4
@@ -137,7 +137,7 @@ extern s32  lbl_805F8658;           // 0x805F8658
 extern u8   lbl_805F865C;           // 0x805F865C
 extern u8   lbl_805F865D[];         // 0x805F865D
 extern u32  lbl_805F8708;           // 0x805F8708 (number of monster-name strings)
-extern const char* const lbl_80389058[];   // 0x80389058 (reaction slot name table)
+
 extern s32  lbl_805F84E0;           // 0x805F84E0
 extern s32  lbl_805F84E4;           // 0x805F84E4
 extern s32  lbl_805F84E8;           // 0x805F84E8
@@ -629,53 +629,6 @@ void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
         }
         if (allDead != 0 && WorldGetPhase(gGame + 0xD5F0) == 2) GameFlowSignal(0x06B0A31C, 0, 0);
     }
-}
-
-// 0x8004F0DC
-// Builds the animation name for a reaction slot: finds which prefix from the slot-name table
-// occurs in `name`; if it is the object's own slot (+4 of vcall 0xCC), uses `name` as is,
-// otherwise composes "<slot>_<animset>_s_<name>" and passes the hash to LimbPlayAnimHash.
-s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2) {
-    u8* o = (u8*)obj;
-    s32 found = -1;
-    for (s32 i = 0; i < 5; i++) {
-        if (fn_80338BC0((char*)name, (char*)lbl_80389058[i]) != NULL) found = i;
-    }
-    typedef u8* (*GetFn)(u8*);
-    GetFn get = *(GetFn*)(*(u8**)o + 0xcc);
-    s32 slotIdx = *(s32*)(get(o) + 4);
-    char buf[0x90];
-    if (found != slotIdx) {
-        u8* a = get(o);
-        if (a == NULL || *(s32*)a == 0) return 0;
-        s32 kind = **(s32**)get(o);
-        s32 setIdx;
-        if (kind != -1) {
-            PartDef def;
-            PartDbGetDef(&def, gGameDb, kind);
-            setIdx = def.unk34;
-        } else if (strchr((char*)o + 0x108, '_') == NULL ||
-                   strchr(strchr((char*)o + 0x108, '_') + 1, '_') == NULL) {
-            setIdx = -1;
-        } else {
-            char* us = strchr(strchr((char*)o + 0x108, '_') + 1, '_');
-            setIdx = 0;
-            for (;;) {
-                const char* nm = AnimSetName(setIdx);
-                if ((s8)us[1] == (s8)nm[0] && (s8)us[2] == (s8)nm[1] && (s8)us[3] == (s8)nm[2]) break;
-                setIdx++;
-                if (setIdx >= 0x15) {
-                    setIdx = -1;
-                    break;
-                }
-            }
-        }
-        const char* animName = AnimSetName(setIdx);
-        SysSprintf(buf, "%s_%s_s_%s", lbl_80389058[slotIdx], animName, name);
-    } else {
-        SysSprintf(buf, "%s", name);
-    }
-    return LimbPlayAnimHash(o, StringHash(buf), arg2);
 }
 
 // Inserts a 0x20-byte entry into the 4-slot priority list at p+0xB04, ordered by the f32 at

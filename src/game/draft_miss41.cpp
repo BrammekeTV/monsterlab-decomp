@@ -63,7 +63,6 @@ extern u8*   lbl_805FB8D8;
 extern void* lbl_805FBBAC;
 extern u8*   lbl_805FBBE0;
 extern f32   lbl_805FD300;   // 0.0f
-extern char  lbl_803F2210[];  // monster name text buffer
 
 static const u32 kHashNormal = 0xD17DAF62u;               // "normal"
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
@@ -334,12 +333,6 @@ void ShaderStopBouncingOverlayAlpha(void* a0, void* a1) {
         u16 id = *(u16*)(node + 0x7C);
         fn_801E9678(list, &id);
     }
-}
-
-// 0x8013E764
-// Copies the monster name a0 into the monster name buffer and returns the buffer.
-char* SetMyMonsterName(const char* a0) {
-    return strcpy(lbl_803F2210, a0);
 }
 
 }  // extern "C"

@@ -11,7 +11,7 @@ u8*     MonsterCtor(u8* m);
 s32     RegisterScriptFunc(const char* name, s32 type, void* fn);      // 0x801DC91C
 int     SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EF8
 void*   TextureLoadShared(const char* name);
-void    BattleListener_Init(u8* p, s32 a2);
+
 s32     DVDOpen(char* path, u8* p);
 void    fn_8032F1E8(void* obj, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 f64     fn_8033E8EC(f64 x);
@@ -24,7 +24,7 @@ void    InterpolateVector3Task_DefaultSetVector3Callback(void);
 s32     InterpolateQuaternionTask_Update_LERP(u8* a, void* b);
 s32     InterpolateQuaternionTask_Update_SLERP(u8* a, void* b);
 void    InterpolateQuaternionTask_DefaultSetQuaternionCallback(void);
-extern u8  lbl_80358C28[];      // 0x80358C28 (vtable)
+
 extern u8  lbl_80388DC0[];      // 0x80388DC0 (vtable)
 extern u8  lbl_80385CE8[];      // 0x80385CE8 (script callback name table)
 extern u8  lbl_8047C640[];      // 0x8047C640 (camera)
@@ -33,7 +33,7 @@ extern u8  lbl_804DD0D4[];      // 0x804DD0D4 (quaternion interpolate ids)
 extern const char* lbl_805F8F90;// 0x805F8F90
 extern s32 lbl_805FB8E0;        // 0x805FB8E0
 extern s32 lbl_805FB8E4;        // 0x805FB8E4
-extern f32 lbl_805FD200;        // 0x805FD200
+
 extern f32 lbl_805FD5E0;        // 0x805FD5E0
 extern f32 lbl_805FD5E4;        // 0x805FD5E4
 extern f32 lbl_805FD5E8;        // 0x805FD5E8
@@ -50,26 +50,6 @@ u8* fn_8020EAD4(u8* arg0) {
     *(void**)arg0 = lbl_80388DC0;
     fn_8032F1E8(arg0 + 0x4C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
     (*(void (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
-    return arg0;
-}
-
-// Resets an object to its default state (vtable, flags, counters).
-// 0x800497F4
-u8* AttackSequence_Init(u8* arg0) {
-    BattleListener_Init(arg0, 3);
-    *(void**)(arg0 + 0x00) = lbl_80358C28;
-    *(s32*)(arg0 + 0x18) = 0;
-    *(s32*)(arg0 + 0x1C) = 4;
-    *(u8*)(arg0 + 0x20) = 0;
-    *(f32*)(arg0 + 0x3C) = lbl_805FD200;
-    *(f32*)(arg0 + 0x40) = lbl_805FD200;
-    *(u8*)(arg0 + 0x44) = 0;
-    *(s32*)(arg0 + 0x0C) = -1;
-    *(u8*)(arg0 + 0x14) = 0;
-    *(s32*)(arg0 + 0x10) = -1;
-    *(u8*)(arg0 + 0x15) = 0;
-    for (s32 i = 0x21; i <= 0x2E; i++) *(u8*)(arg0 + i) = 1;
-    for (s32 i = 0x2F; i <= 0x38; i++) *(u8*)(arg0 + i) = 0;
     return arg0;
 }
 

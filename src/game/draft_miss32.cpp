@@ -18,10 +18,9 @@ extern void*       lbl_805FBBAC;              // 0x805FBBAC (voice SFX handle)
 extern s32         lbl_805F9028;              // 0x805F9028 (friend list flag)
 extern u8          lbl_80556AC8[];            // 0x80556AC8 (lock object)
 extern u8          lbl_80556E80[];            // 0x80556E80 (player data block)
-extern u8          lbl_803F2298[];            // 0x803F2298 (empty text)
+
 extern f32         lbl_803C6F80[];            // 0x803C6F80 (default direction, 3 floats)
 extern u8          lbl_80348F38[];            // 0x80348F38 (particle dispatch table)
-extern u8          lbl_80388D28[];            // 0x80388D28 (part slot names)
 
 extern "C" {
 #include "game/script_callbacks.h"
@@ -40,9 +39,7 @@ static const u32 kHashJournal   = 0xFEE21957u;  // "Journal"
 
 void*  ScreenSetsCurrent(void* sets);
 void*  ScreenSetFindElement(void* set, u32 hash);
-void*  ScreenSetFindWidget(void* set, u32 hash);
-void*  UIWidgetFindChild(void* widget, u32 hash);
-void   UISetText(void* el, const char* text, s32 a);
+
 s32    UISetTexture(void* el, void* tex);
 void   TextureRelease(void* tex);
 BOOL   ZoneIsLoaded(void* world, s32 zone);
@@ -120,26 +117,6 @@ void fn_8013A6F4(s32 arg0, s32 arg1) {
     OSUnlockMutex(lbl_80556AC8);
 }
 
-// 0x8013F394
-// Sets the text of the widget with hash 0x645DBC95 under the current screen set's widget
-// 0x43538242, then calls the child 0xFE89BC8F's sub-object method (0x2C when arg0 == 1, else 0x30).
-void fn_8013F394(s32 arg0) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    u8* w = (u8*)ScreenSetFindWidget(set, 0x43538242u);
-    if (w == NULL) return;
-    u8* t = (u8*)UIWidgetFindChild(w, 0x645DBC95u);
-    if (t == NULL) return;
-    UISetText(t, (const char*)lbl_803F2298, 1);
-    u8* c = (u8*)UIWidgetFindChild(w, 0xFE89BC8Fu);
-    if (c == NULL) return;
-    if ((u32)arg0 == 1u) {
-        ((void (*)(void*, s32))(*(void**)(*(u8**)(c + 0x138) + 0x2C)))(c, 2);
-        return;
-    }
-    ((void (*)(void*, s32))(*(void**)(*(u8**)(c + 0x138) + 0x30)))(c, 2);
-}
-
 // 0x801C71EC
 // 1 when the record's zone (u8 at +1) is loaded and its id (u16 at +2) is not 0xFFFF.
 s32 fn_801C71EC(u8* arg0) {
@@ -166,12 +143,6 @@ void PartSetPartUIImage(u32 a0, s32 a1) {
         if (refs == 0) TextureRelease(old);
         UISetTexture(el, tex);
     }
-}
-
-// 0x8020E7B4
-// Name of part slot `slot` from the string table lbl_80388D28 (4-byte entries).
-const char* PartSlotName(s32 slot) {
-    return (const char*)(uintptr_t)*(u32*)(lbl_80388D28 + slot * 4);
 }
 
 // 0x80174FF0

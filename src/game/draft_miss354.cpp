@@ -13,12 +13,6 @@
 
 typedef void (*VFn)(void*);
 
-// Pair returned in r3/r4 (object pointer, action id); same layout as in draft_miss324.cpp.
-struct ChoicePair {
-    u8* p;
-    u32 v;
-};
-
 extern "C" {
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 void* MemAllocSmall(u32 size);                                  // 0x801D41CC
@@ -38,7 +32,7 @@ s32   fn_80205208(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205
 void  fn_80205310(u8* p, s32* a, s32* b, s32* c, s32* d, s32* e, u32* f, s32* g);  // 0x80205310
 void  fn_80208D00(u8* obj, void* a, void* b);                   // 0x80208D00
 void* fn_802080B8(void* self);                                  // 0x802080B8 (constructor, returns this)
-s32   AiSelection_WeightedPick(u8* obj, s32 a);                              // 0x8020DD90
+
 void  PSMTXIdentity(f32* mtx);                                    // 0x80248050
 void  PSMTXScale(f32* mtx, f32 x, f32 y, f32 z);               // 0x80248420
 void  C_MTXOrtho(f32* mtx, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // 0x8024849C
@@ -667,67 +661,6 @@ void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
         return;
     }
     *(f32*)(arg0 + 0x18) = *(f32*)(cfg + 0x8) * (lo + (hi - lo));
-}
-
-// 0x8020E04C
-// Picks one of the object's candidate actions (count at +0x84, pairs at +0x34) according to
-// the mode from AiSelection_WeightedPick: mode 0 the highest signed half-word at +0xE of the action record,
-// mode 1 the highest signed byte at +0x10, mode 2 resets all scores to 1.0 and takes the pick
-// of AiSelection_WeightedPick; anything else returns entry 0. Also loads three signed bytes of the
-// object's action-data record (table at data + 0x1D20) into float slots +0xC/+0x10/+0x14.
-ChoicePair AiSelection_PickAction(u8* arg0, s32 arg1) {
-    s32 i;
-    s32 best;
-    s32 bestIdx;
-    ChoicePair r;
-
-    *(f32*)(arg0 + 0xC) = (f32)*(s8*)(*(u8**)(gGameDb->data + 0x1D20) + arg1 * 8 + 4);
-    *(f32*)(arg0 + 0x10) = (f32)*(s8*)(*(u8**)(gGameDb->data + 0x1D20) + arg1 * 8 + 5);
-    *(f32*)(arg0 + 0x14) = (f32)*(s8*)(*(u8**)(gGameDb->data + 0x1D20) + arg1 * 8 + 6);
-    s32 mode = AiSelection_WeightedPick(arg0, 3);
-    switch (mode) {
-    case 0: {
-        s32 count = *(s32*)(arg0 + 0x84);
-        best = -1;
-        bestIdx = -1;
-        for (i = 0; i < count; i++) {
-            u8* act = *(u8**)(gGameDb->data + 0x430) + *(s32*)(arg0 + 0x38 + i * 8) * 0x14;
-            s32 v = *(s16*)(act + 0xE);
-            if (best < v) {
-                best = v;
-                bestIdx = i;
-            }
-        }
-        break;
-    }
-    case 1: {
-        s32 count = *(s32*)(arg0 + 0x84);
-        best = -1;
-        bestIdx = -1;
-        for (i = 0; i < count; i++) {
-            u8* act = *(u8**)(gGameDb->data + 0x430) + *(s32*)(arg0 + 0x38 + i * 8) * 0x14;
-            s32 v = *(s8*)(act + 0x10);
-            if (best < v) {
-                best = v;
-                bestIdx = i;
-            }
-        }
-        break;
-    }
-    case 2:
-        for (i = 0; i < *(s32*)(arg0 + 0x84); i++) {
-            *(f32*)(arg0 + 0xC + i * 4) = 1.0f;
-        }
-        bestIdx = AiSelection_WeightedPick(arg0, *(s32*)(arg0 + 0x84));
-        break;
-    default:
-        r.p = *(u8**)(arg0 + 0x34);
-        r.v = *(u32*)(arg0 + 0x38);
-        return r;
-    }
-    r.p = *(u8**)(arg0 + 0x34 + bestIdx * 8);
-    r.v = *(u32*)(arg0 + 0x38 + bestIdx * 8);
-    return r;
 }
 
 }  // extern "C"

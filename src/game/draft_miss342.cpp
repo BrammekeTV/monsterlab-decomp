@@ -39,7 +39,7 @@ u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 extern u8  lbl_803C4298[];
 extern u8  lbl_803C75C8[];
 extern u8  lbl_803F22D8[];
-extern u8  lbl_803F2088[];
+
 extern s32 lbl_805FB22C;
 extern s32 lbl_805FB230;
 extern s32 lbl_805FB234;
@@ -334,12 +334,6 @@ s32 fn_80133D74(u8* arg0, u8* arg1) {
         }
     }
     return found;
-}
-
-// 0x8013E3BC
-// Copies up to 15 characters of src into the shared name buffer and returns it.
-char* fn_8013E3BC(const char* src) {
-    return strncpy((char*)lbl_803F2088, src, 15);
 }
 
 // 0x80142FBC

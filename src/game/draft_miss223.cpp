@@ -4,7 +4,6 @@
 #include "engine/math.h"
 
 typedef u8* (*GetRootFn)(u8* obj);          // vtable slot 0xC: the object's flag block (or NULL)
-typedef s32 (*CanUseFn)(u8* obj, u8* arg);  // vtable slot 0xCC
 
 struct StringTable;
 extern u8* gBattle;                       // 0x805FBBB8
@@ -12,18 +11,14 @@ extern "C++" StringTable* gStringTable;   // 0x805FB910
 extern void* gStringTable2;               // 0x805FB90C
 extern u8 gWorldState[];                  // 0x803E6D00 (first word: world block pointer)
 extern "C++" s32 gZoneResourceSize;       // 0x805FB94C
-void MonsterGenerateOpponent(void* builder, s32 tmplIndex);   // 0x8021A1D0 (C++ linkage)
 
 extern "C" {
-void BattleReset(u8*);                                        // 0x80212BE4-area battle reset
+
 void EulerToQuat(Quat* out, const Vec3* euler);               // 0x80145B00
 void FighterStatsSetOwner(u8* stats, u32 v);                  // 0x80213F84
 
 int SysSprintf(char* buf, const char* fmt, ...);
-void PartSetDef(PartInstance* p, s32 def);                    // 0x8021D43C
-void LimbRelease(u8* p);                                      // 0x8003DCE0
-void* LimbSpawnWithSlot(void* part, s32 idx, s32 def, s32 zero, s32 side);  // 0x8003DFCC
-void CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
+
 void fn_800A3CAC(u8* obj, u8* tbl, s32 kind);                 // 0x800A3CAC
 void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
@@ -124,33 +119,6 @@ void fn_801F8238(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0xA4) = 0.0f;
 }
 
-// 0x80043538
-// Battle callback: swaps the part in a fighter's slot (record at +0xD4: side +4, slot +8, def +0xC)
-// for the given definition, rebuilds its battle object, flags it and resets the battle.
-void CombatOMatic_PartItemApply(u8* arg0) {
-    u8* rec = *(u8**)(arg0 + 0xD4);
-    s32 idx = *(s32*)(rec + 0x8);
-    u8* fighter = *(u8**)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA00);
-    u8* ctx = *(u8**)(fighter + 0x1C);
-    PartInstance* part = **(PartInstance***)(fighter + idx * 4);
-    if (ctx != NULL) ctx -= 0xC48;
-    u8* slot = *(u8**)(fighter + idx * 4);
-    u8* obj;
-    if (slot != NULL) obj = *(u8**)(slot + 0x20);
-    else obj = NULL;
-    if (obj != NULL) obj -= 0x264;
-    CharacterSetLimb(ctx, idx, NULL);
-    LimbRelease(obj);
-    PartSetDef(part, *(s32*)(rec + 0xC));
-    CharacterSetLimb(ctx, *(s32*)(rec + 0x8),
-                LimbSpawnWithSlot(part, *(s32*)(rec + 0x8), *(s32*)(rec + 0xC), 0, *(s32*)(rec + 0x4)));
-    u8* o = *(u8**)(ctx + *(s32*)(rec + 0x8) * 4 + 0xC50);
-    ObjSetFlags(o, 2, 2, true);
-    u8* c = *(u8**)(*(u8**)(ctx + *(s32*)(rec + 0x8) * 4 + 0xC50) + 0x4);
-    *(u32*)(c + 0x20) |= 0x8000;
-    BattleReset(gBattle);
-}
-
 // 0x800436A0
 // Battle callback: toggles lbl_805FB070[side], sets the fighter's owner from lbl_803C51D8
 // (entry side*2+1 when set, side*2 when cleared), points the +0xA54 entry at the matching pointer
@@ -240,39 +208,6 @@ void CombatOMatic_ModItemText(u8* arg0) {
     }
     SysSprintf(text, " %s", name);
     fn_801B4308(arg0, text);
-}
-
-// 0x80043E94
-// Battle callback: generates an opponent into the battle context (+0x898), then for each of the five
-// slots whose object accepts the generated entry (vtable slot 0xCC) rebuilds the slot object.
-void CombatOMatic_GenerateOpponent(u8* arg0) {
-    u8* rec = *(u8**)(arg0 + 0xD4);
-    u8* fighter = *(u8**)(gBattle + *(s32*)(rec + 0x0) * 4 + 0xA00);
-    u8* ctx = *(u8**)(fighter + 0x1C);
-    if (ctx != NULL) ctx -= 0xC48;
-    MonsterGenerateOpponent(ctx + 0x898, *(s32*)(rec + 0x4));
-    for (s32 i = 0; i < 5; i++) {
-        u8* slot = *(u8**)(fighter + i * 4);
-        u8* obj;
-        if (slot != NULL) obj = *(u8**)(slot + 0x20);
-        else obj = NULL;
-        if (obj != NULL) obj -= 0x264;
-        if (obj != NULL) {
-            u8* gen = *(u8**)(ctx + i * 4 + 0x89C);
-            s32 def = *(s32*)gen;
-            if ((*(CanUseFn*)(*(u8**)obj + 0xCC))(obj, gen) != 0) {
-                u8* part = *(u8**)(ctx + i * 4 + 0x89C);
-                CharacterSetLimb(ctx, i, NULL);
-                LimbRelease(obj);
-                CharacterSetLimb(ctx, i, LimbSpawnWithSlot(part, i, def, 0, *(s32*)(rec + 0x0)));
-                u8* o = *(u8**)(ctx + i * 4 + 0xC50);
-                ObjSetFlags(o, 2, 2, true);
-                u8* c = *(u8**)(*(u8**)(ctx + i * 4 + 0xC50) + 0x4);
-                *(u32*)(c + 0x20) |= 0x8000;
-            }
-        }
-    }
-    BattleReset(gBattle);
 }
 
 // 0x800A11F4

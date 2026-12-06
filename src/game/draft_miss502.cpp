@@ -3,9 +3,7 @@
 // Prototypes copied from their existing definitions / other files.
 extern "C" {
 void operator_delete(void* p);                                    // 0x801D426C
-void BattleHudSetTurn(s32 side, BOOL on);                         // 0x80048BF4
-void fn_8004182C(f32 f1);                                         // 0x8004182C
-void BattleListener_Done(u8* p);                                          // 0x8020F290
+
 u8*  fn_800216B8(u8* p, s32 del);                                 // 0x800216B8
 u8*  fn_80032F7C(u8* p, s32 del);                                 // 0x80032F7C
 void* fn_800324DC(u8* p, s32 del);                                // 0x800324DC
@@ -35,13 +33,9 @@ extern u8 lbl_803821D0[];          // 0x803821D0 (vtable)
 extern u8 lbl_8047C760[];          // 0x8047C760 (effect manager)
 extern u8 lbl_80347D88[];          // 0x80347D88 (prop state table)
 extern const char lbl_80382314[];  // 0x80382314 (debug string)
-extern f32 lbl_805FB0C8;           // 0x805FB0C8
-extern f32 lbl_805FD200;           // 0x805FD200
-extern f32 lbl_805FD220;           // 0x805FD220
+
 extern f32 lbl_805FD5F0;           // 0x805FD5F0
-extern u8 lbl_805FB1C0;            // 0x805FB1C0
-extern u8 lbl_805FB1C1;            // 0x805FB1C1
-extern s32 lbl_805FB1C4;           // 0x805FB1C4
+
 }
 
 extern "C++" u8 lbl_8035CBA8[];    // 0x8035CBA8 (vtable)
@@ -158,27 +152,6 @@ u8* fn_800316BC(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x8004A94C
-// Resets the battle HUD turn state: keeps the larger of the stored timer and the global maximum,
-// zeroes the timers and flags, then calls BattleListener_Done.
-void AttackSequence_Finish(u8* arg0) {
-    f32 t = *(f32*)(arg0 + 0x3C);
-    fn_8004182C(t);
-    BattleHudSetTurn(0, 1);
-    BattleHudSetTurn(1, 1);
-    t = *(f32*)(arg0 + 0x3C);
-    if ((lbl_805FB0C8 < t) && (t < lbl_805FD220)) {
-        lbl_805FB0C8 = t;
-    }
-    *(u8*)(arg0 + 0x44) = 0;
-    *(f32*)(arg0 + 0x3C) = lbl_805FD200;
-    *(f32*)(arg0 + 0x40) = lbl_805FD200;
-    lbl_805FB1C0 = 0;
-    lbl_805FB1C1 = 0;
-    lbl_805FB1C4 = 0;
-    BattleListener_Done(arg0);
 }
 
 // 0x800694A8

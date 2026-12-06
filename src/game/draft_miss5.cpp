@@ -18,24 +18,22 @@ typedef u8* (*VGetFn)(u8*);
 typedef void (*VFnI)(void*, s32);
 typedef void (*VFn)(void*);
 
-static const u32 kHashCombatHud = 0x1B66AC94u;  // "UI_MSA_Combat_HUD"
-static const u32 kHashActions = 0x3A0D0FF5u;    // "actions"
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;  // "FollowWaypointPath"
 
 extern "C" {
 f32   AnimGetLength(void* anim);                                  // 0x8018C07C
 void* ChoiceDestroy(void* c, s32 del);                            // 0x8020F394
-void  CombatHudRefreshActions(void);                              // src/game/combat_hud.cpp
+
 s32   GetRegion(void);                                            // 0x8001425C
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
-void* ScreenSetFindElement(void* set, u32 hash);                  // 0x80198F18
+
 void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
-void  ScreenSetsFlush(void* sets);                                // flushes pending screen set events
+
 u32   StringHash(const char* s);                                  // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);          // 0x801E0054
-void  UIPlayAnim(void* el, u32 anim);                             // 0x8019BE40
+
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 void  fn_80016FD0(Character* c, int animate);                     // 0x80016FD0
 void  FighterStatsGetChoice(u8* dst, u8* src);                              // 0x80041810 (copy a choice)
@@ -43,7 +41,7 @@ void* TextureLoadShared(const char* name);                              // 0x801
 void  fn_8018D370(const char* fmt, ...);                          // 0x8018D370 (debug log)
 void* UIAnim_FindByName(void* set, u32 hash);                           // 0x80198F1C
 s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);               // 0x8019BBA4
-s32 fn_8019CC7C(void* el, u32 flag);                            // 0x8019CC7C
+
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                  // 0x801B3310
 void* fn_801B7198(void* anim, s32 a);                             // 0x801B7198
@@ -60,36 +58,23 @@ void  fn_801ED554(u8* out, u8* color);                            // 0x801ED554
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
 void  fn_801EF070(u8* heap, void* p);                             // 0x801EF070
 u8*   fn_801F8110(u8* p, s32 a4);                                 // 0x801F8110
-BOOL  FighterPartIsBroken(u8** slot);                                     // 0x80212E28
-void  operator_delete(void* p);                                   // 0x801D426C
-char* StrCopy(char* dst, const char* src);                        // 0x8022127C
+
 }
 
 extern u8   gGame[];                       // 0x803B53A0
 extern "C++" void* gScreenSets;            // 0x805FB654
-extern s32  gSelectedPart;                 // 0x805F8650
-extern s32  gHighlightedAction;            // 0x805F8654
-extern s32  gPartSlotState[];              // 0x803C52E0
+
 extern StringTable* gStringTable;          // 0x805FB910
 extern StringTable* gStringTable2;         // 0x805FB90C
-extern const u32 lbl_803589D8[];           // 0x803589D8 (HUD element hashes per limb)
-extern const u32 lbl_80358A90[];           // 0x80358A90 (exploration HUD element hashes, 5 per side)
-extern const u32 lbl_80358AB8[];           // 0x80358AB8 (exploration HUD animation hashes by state)
-extern const u32 lbl_80358AD8[];           // 0x80358AD8 (HUD element hashes)
-extern const u32 lbl_805F85F8[];           // 0x805F85F8 (HUD element hashes)
-extern u8   lbl_805F865C;                  // 0x805F865C
+
 extern const char lbl_805F8200[];          // 0x805F8200 (empty string)
-extern u8   lbl_80388E80[];                // 0x80388E80 (vtable)
-extern s32  lbl_803C5268[];                // 0x803C5268 (exploration HUD fighter states, 5 per side)
+
 extern u8   lbl_803C4298[];                // 0x803C4298
 extern u8   lbl_80413400[];                // 0x80413400 (pointer-sized results)
 extern u32  lbl_80413410[];                // 0x80413410 (pad button word, 4 channels)
 extern u32  lbl_80413420[];                // 0x80413420 (pad button word, 4 channels)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (lightning manager)
-extern u32  lbl_805FB0A0;                  // 0x805FB0A0 (last disabled HUD input hash)
-extern u8   lbl_805FB0BC;                  // 0x805FB0BC
-extern u8   lbl_805FB0BD;                  // 0x805FB0BD
-extern u8   lbl_805FB0BE;                  // 0x805FB0BE (selection HUD visible)
+
 extern u8   lbl_805FB1B8;                  // 0x805FB1B8 (CompoundTask hash cached)
 extern const char* lbl_805FB258;           // 0x805FB258 (last enhancement text)
 extern s32  lbl_805FB6B8;                  // 0x805FB6B8
@@ -97,14 +82,6 @@ extern u8   lbl_805FB710[];                // 0x805FB710 (color)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern u8*  lbl_805FBBE0;                  // 0x805FBBE0 (save block pointer)
 extern u32  lbl_806010F0;                  // 0x806010F0 (hash of "CompoundTask")
-
-// Disables (flag 0) every HUD element whose hash is in the list.
-static void HudDisableElements(void* set, const u32* hashes, s32 count) {
-    for (s32 i = 0; i < count; i++) {
-        void* el = ScreenSetFindElement(set, hashes[i]);
-        if (el != NULL) fn_8019CC7C(el, 0);
-    }
-}
 
 // Loads a string from a string table: pointer array at +0, entry count at +0xC.
 static const char* StringTableEntry(StringTable* t, u32 idx, const char* fallback) {
@@ -190,27 +167,6 @@ s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1) {
     return 0;
 }
 
-// 0x8020F3D4
-// Callback object constructor: sets the vtable, the owner (+8), clears two flag bytes and
-// names the callback with a placeholder string.
-u8* SelectionCallback_Init(u8* arg0, s32 arg1) {
-    *(s32*)(arg0 + 0x8) = arg1;
-    *(u8*)(arg0 + 0x4) = 0;
-    *(void**)arg0 = lbl_80388E80;
-    *(u8*)(arg0 + 0x5) = 0;
-    StrCopy((char*)(arg0 + 0xC), "NAME THIS CALLBACK!!!");
-    return arg0;
-}
-
-// 0x8020F42C
-// Deleting destructor of the callback object: frees it when del > 0.
-u8* SelectionCallback_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL && arg1 > 0) {
-        operator_delete(arg0);
-    }
-    return arg0;
-}
-
 // 0x8005A520
 // Resolves the ground the character stands on. If the cached ground still has no pending
 // flag, it is returned; otherwise the ground triggers its enter actions and the cache
@@ -247,46 +203,6 @@ u8* CharacterGetGround(u8* arg0) {
     *(f32*)(arg0 + 0x7CC) = 0.0f;
     *(f32*)(arg0 + 0x7D0) = 1.0f;
     return NULL;
-}
-
-// 0x800486A0
-// Greys out the combat HUD elements that belong to the input group a0 (remembered in
-// lbl_805FB0A0). Only acts while the combat HUD screen set is current.
-void CombatHUDDisableInput(u32 a0) {
-    lbl_805FB0A0 = a0;
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL || *(u32*)set != kHashCombatHud) return;
-
-    switch (a0) {
-    case 0xADBF3357u:  // "AlL": all limb elements, then fall through to the action buttons
-        HudDisableElements(set, lbl_803589D8, 5);
-        lbl_805F865C = 0;
-        // fall through
-    case kHashActions:
-        HudDisableElements(set, lbl_805F85F8, 2);
-        break;
-    case 0x24E68B02u:
-        SetPartSelected(gSelectedPart);
-        break;
-    case 0xAD4C5703u:
-        HudDisableElements(set, lbl_80358AD8, 3);
-        break;
-    case 0x3F401183u:
-    case 0x6A3C953Du: {
-        void* el = ScreenSetFindElement(set, a0);
-        if (el != NULL) fn_8019CC7C(el, 0);
-        break;
-    }
-    case 0x7B3219A5u: {
-        HudDisableElements(set, lbl_803589D8, 5);
-        void* el = ScreenSetFindElement(set, lbl_803589D8[4]);
-        if (el != NULL) fn_8019CC7C(el, 1);
-        SetPartSelected(4);
-        break;
-    }
-    default:
-        break;
-    }
 }
 
 // 0x8004CD28
@@ -362,49 +278,6 @@ void* EnhancementGetTexture(s32 arg0) {
         tex = TextureLoadShared(path);
     }
     return tex;
-}
-
-// 0x80045138
-// Updates the five exploration HUD fighter badges of one side: from each fighter's health
-// ratio picks a state (4 = KO'd, 3 = low, 2 = hurt, 0 = full, 1 = other) and plays the badge
-// animation when the state changed.
-void ExplorationHudSetFighter(u8* arg0, u8* arg1, s32 arg2) {
-    if (arg1 == NULL || arg0 == NULL) return;
-
-    s32 off = arg2 * 0x14;
-    s32* states = (s32*)((u8*)lbl_803C5268 + off);
-    const u32* elems = (const u32*)((const u8*)lbl_80358A90 + off);
-
-    for (s32 i = 0; i < 5; i++) {
-        u8* fighter = *(u8**)(arg1 + i * 4);
-        u8** slot = fighter != NULL ? (u8**)(fighter + 0x28) : NULL;
-        f32 ratio = 0.0f;
-        if (slot != NULL) {
-            s32* hp = *(s32**)slot;
-            ratio = (f32)hp[0] / (f32)hp[1];
-        }
-
-        s32 state;
-        if (FighterPartIsBroken(slot)) {
-            state = 4;
-        } else {
-            u8* tune = *(u8**)(gGameDb->data + 0x99D0);
-            if (ratio < *(f32*)(tune + 0xE4)) {
-                state = 3;
-            } else if (ratio < *(f32*)(tune + 0xDC)) {
-                state = 2;
-            } else {
-                f32 d = ratio - 1.0f;
-                state = (d > -0.0001f && d < 0.0001f) ? 0 : 1;
-            }
-        }
-
-        if (state != states[i]) {
-            void* el = ScreenSetFindElement(arg0, elems[i]);
-            if (el != NULL) UIPlayAnim(el, lbl_80358AB8[state]);
-            states[i] = state;
-        }
-    }
 }
 
 // 0x801B8734
@@ -509,37 +382,6 @@ s32 HeapInit(u8* arg0, u8* arg1, u32 arg2) {
     *(u32*)(arg0 + 0x390) = 0x696E6974u;  // "init"
     fn_801EF070(arg0, fn_801EEB20(arg0, 1));
     return 1;
-}
-
-// 0x80046E00
-// Hides the combat selection HUD: tells every screen set to hide the selection widgets,
-// resets the part slot states and the highlighted action. Only while the combat HUD is current
-// and the selection HUD is shown.
-void HideSelectionHUD(void) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL || *(u32*)set != kHashCombatHud) return;
-    if (lbl_805FB0BE == 0) return;
-
-    UIEvent_SendToAllScreens(0x6F5C293Au);
-    UIEvent_SendToAllScreens(0xFDD89CF0u);
-    UIEvent_SendToAllScreens(0x3D77D92Du);
-    if (lbl_805FB0BC != 0) {
-        lbl_805FB0BC = 0;
-        UIEvent_SendToAllScreens(0x480CEFAFu);
-    }
-    if (lbl_805FB0BD != 0) {
-        lbl_805FB0BD = 0;
-        UIEvent_SendToAllScreens(0xDC945215u);
-    }
-    ScreenSetsFlush(gScreenSets);
-    u8* el = (u8*)ScreenSetFindElement(set, 0x7A1060A7u);
-    if (el != NULL) {
-        (*(VFnI*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-    }
-    gHighlightedAction = -1;
-    for (s32 i = 0; i < 10; i++) gPartSlotState[i] = -1;
-    CombatHudRefreshActions();
-    lbl_805FB0BE = 0;
 }
 
 // 0x801409A8

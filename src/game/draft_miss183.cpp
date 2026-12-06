@@ -12,9 +12,7 @@ struct Locator;
 extern "C++" u8* fn_801B55A8(u8* ent);               // 0x801B55A8: returns a count (as an integer value)
 
 extern "C" {
-void* fn_8003F7DC(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
-u32   fn_8003F858(void);                                    // 0x8003F858
-s32   fn_8003F8D4(void);                                    // 0x8003F8D4
+
 void  LimbRelease(u8* p);                                   // 0x8003DCE0
 void  fn_8001D4FC(u8* mgr);                                 // 0x8001D4FC
 void  fn_8001D718(u8* mgr, s32 idx, u8* slot);              // 0x8001D718
@@ -30,18 +28,12 @@ void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
 s32   fn_801A3010(void* obj, void* data);                   // 0x801A3010
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
-u8*   FighterFromStats(u8* stats);                          // 0x80213F8C
-s32   FighterStatsGet(u8* stats, s32 i);                    // 0x80214950
-s32   MonsterGetName(u8* m, char* out, s32 size);           // 0x8021C968
+
 void  MtxFromLocatorRotation(f32 out[12], const void* rot); // 0x80143CA8
 void  NoticePosted(u8* p, s32 idx);                         // 0x8022DF3C
-s32   PartGetBattleEnergy(const PartInstance* torso, u8** limbs);   // 0x8021ED90
+
 void  QuatFromMtx(Quat* out, const f32 m[12]);              // 0x801456E4
-void* ScreenSetFindElement(void* set, u32 hash);            // 0x80198F18
-void* ScreenSetsCurrent(void* sets);                        // 0x8018D1E4
-s32   SysSprintf(char* buf, const char* fmt, ...);          // 0x80142EFC
-void  UISetNumber(void* el, s32 n);                         // 0x8019F2A8
-void  UISetText(void* el, const char* text, s32 a);         // 0x8019EFC8
+
 Locator* WorldFindLocator(void* world, u32 hash);           // 0x8012AA50
 void  WorldPreUpdate(void* world);                          // 0x80130418
 
@@ -49,27 +41,18 @@ extern u8   gWorldState[];       // 0x803E6D00
 extern s32  lbl_803C4E28[];      // 0x803C4E28 (combat part zone-loaded flags)
 extern u8*  lbl_805FAF78;        // 0x805FAF78 (lightning / operating table manager)
 extern u8*  lbl_805FAF80;        // 0x805FAF80 (Troublescope state)
-extern u8*  gBattleScene;        // 0x805FB014 (battle camera object)
+
 extern s32  lbl_805FB034;        // 0x805FB034 (number of combat part zones)
 extern s32  lbl_805FB038;        // 0x805FB038
-extern u8   lbl_805FB0BF;        // 0x805FB0BF
-extern u8   lbl_805FB0C0;        // 0x805FB0C0
-extern u8   lbl_805FB1C0;        // 0x805FB1C0
-extern u8   lbl_805FB1C1;        // 0x805FB1C1
-extern u32  lbl_805F8638[];      // 0x805F8638 (element hashes: energy numbers)
-extern u32  lbl_805F8640[];      // 0x805F8640 (element hashes: names)
-extern u32  lbl_805F8648[];      // 0x805F8648 (element hashes: energy bars)
+
 extern const f32 lbl_80346020[]; // 0x80346020 (Vec3 offset)
 }
-extern "C++" u8* gBattle;            // 0x805FBBB8
+
 extern "C++" u8* gSaveSystem;        // 0x805FBBE0
-extern "C++" void* gScreenSets;      // 0x805FB654
 
 // UI element virtual (table pointer at +0x138, slot +0x2C): notify the element of an event.
 typedef void (*UIElemNotifyFn)(void*, s32);
 typedef u8* (*ObjGetFn)(u8*);
-
-#define HUD_COMBAT 0x1B66AC94u   // "UI_MSA_Combat_HUD"
 
 extern "C" {
 
@@ -252,94 +235,6 @@ void Troublescope_Update(void) {
         *(f32*)(obj + 0x70) = z;
         obj = *(u8**)(lbl_805FAF80 + 8);
         (*(UIElemNotifyFn*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x18);
-    }
-}
-
-// 0x800463D0
-// Per-frame update of the combat HUD: round counter, the two "mutant is down" banners in
-// multiplayer, the two fighters' names and energy numbers/bars, and the attack-hint flags.
-void UpdateCombatHUD(f32 a0) {
-    char buf[0x100];
-    s32 i;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    if (*(u32*)set != HUD_COMBAT) return;
-    void* el = ScreenSetFindElement(set, 0x08A85674u);
-    if (el != NULL) {
-        SysSprintf(buf, "Round: %d", *(s32*)(gBattle + 0xA10));
-        UISetText(el, buf, 1);
-        (*(UIElemNotifyFn*)(*(u8**)((u8*)el + 0x138) + 0x2C))(el, 2);
-    }
-    if (IsMultiPlayer() != 0) {
-        u8* a = *(u8**)(gBattle + 0xA00);
-        u8* b = *(u8**)(gBattle + 0xA04);
-        u8* sa = *(u8**)(a + 0x20);
-        if (sa != NULL) {
-            u8* sb = *(u8**)(b + 0x20);
-            if (sb != NULL) {
-                if (*(u8*)(sa + 4) != 0 && *(u8*)(sb + 4) == 0) {
-                    if (lbl_805FB0C0 == 0) {
-                        lbl_805FB0C0 = 1;
-                        UIEvent_SendToElement(0x63CC8B0Bu, 0xA3556852u);
-                    }
-                } else if (lbl_805FB0C0 != 0 && UIElement_IsUIAnimPlaying(0xA3556852u) == 0) {
-                    lbl_805FB0C0 = 0;
-                    UIEvent_SendToElement(0xA51E8C39u, 0xA3556852u);
-                }
-                if (*(u8*)(*(u8**)(a + 0x20) + 4) == 0 && *(u8*)(*(u8**)(b + 0x20) + 4) != 0) {
-                    if (lbl_805FB0BF == 0) {
-                        lbl_805FB0BF = 1;
-                        UIEvent_SendToElement(0x8D64AB0Eu, 0x9F13DBBDu);
-                    }
-                } else if (lbl_805FB0BF != 0 && UIElement_IsUIAnimPlaying(0x9F13DBBDu) == 0) {
-                    lbl_805FB0BF = 0;
-                    UIEvent_SendToElement(0x45752889u, 0x9F13DBBDu);
-                }
-            }
-        }
-    }
-    for (i = 0; i < 2; i++) {
-        u8* stats = *(u8**)(gBattle + i * 4 + 0xA00) + 0x20;
-        void* nameEl = ScreenSetFindElement(set, lbl_805F8640[i]);
-        if (nameEl != NULL) {
-            u8* m = *(u8**)(FighterFromStats(stats) + 0x1C);
-            if (m != NULL) m -= 0xC48;
-            if (MonsterGetName(m + 0x898, buf, 0x100) <= 0) {
-                SysSprintf(buf, "Mutant %d", 0);
-            }
-            UISetText(nameEl, buf, 1);
-            (*(UIElemNotifyFn*)(*(u8**)((u8*)nameEl + 0x138) + 0x2C))(nameEl, 2);
-        }
-        void* barEl = ScreenSetFindElement(set, lbl_805F8648[i]);
-        if (barEl != NULL) {
-            s32 cur = FighterStatsGet(stats, 3);
-            if (cur > 0x3E7) cur = 0x3E7;
-            PartInstance* torso = *(PartInstance**)*(u8**)(FighterFromStats(stats) + 0x10);
-            s32 maxE = PartGetBattleEnergy(torso, (u8**)FighterFromStats(stats));
-            if (maxE != 0) {
-                if (maxE < cur) maxE = cur;
-                void* numEl = ScreenSetFindElement(set, lbl_805F8638[i]);
-                if (numEl != NULL) {
-                    UISetNumber(numEl, cur);
-                    (*(UIElemNotifyFn*)(*(u8**)((u8*)numEl + 0x138) + 0x2C))(numEl, 2);
-                }
-                *(f32*)((u8*)barEl + 0x78) = 32.0f * ((f32)cur / (f32)maxE);
-                (*(UIElemNotifyFn*)(*(u8**)((u8*)barEl + 0x138) + 0x2C))(barEl, 0x18);
-            }
-        }
-    }
-    if (fn_8003F8D4() != 0 && *(s32*)(gBattleScene + 0x4F4) == 1) {
-        u8* cam = *(u8**)(gBattleScene + 0x4D4);
-        u8* shot = (*(ObjGetFn*)(*(u8**)cam + 0x10))(cam);
-        lbl_805FB1C1 = 1;
-        if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)fn_8003F7DC()) {
-            lbl_805FB1C0 = 1;
-            return;
-        }
-        if (*(u32*)(shot + 0xEC) == fn_8003F858()) {
-            lbl_805FB1C0 = 0;
-            lbl_805FB1C1 = 0;
-        }
     }
 }
 

@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Plan for the per-system file tidy-up: which system file each grab-bag function belongs to.
+
+    python tools/system_map.py [--max-gap 0x3000] [--system NAME] [--names]   counts, or the names of one system
+
+A function gets its system from its name (rules below). A function without a rule (an `fn_` name, a `Get`/`Set`
+accessor) inherits the system of its neighbours when the nearest named function before it and the nearest one after it
+are of the same system and no more than --max-gap bytes apart: the original object files were contiguous in the
+address space. `tools/move_funcs.py --list` supplies the grab-bag functions.
+"""
+import argparse
+import bisect
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+RULES = [   # (system, regex on the function name), first match wins
+    ('battle_ai', r'^(AiSelection|BattleAi)'),
+    ('combat_hud', r'^(CombatHud|CombatHUD|CombatOMatic|CombatPart)'),
+    ('matchup', r'^Matchup'),
+    ('battle', r'^(Battle|Fighter|Round|Choice|Reaction|Ability|Limb|CancelBattle|Damage|Combat)'),
+    ('quest', r'^(Quest|Badge)'),
+    ('save', r'^Save'),
+    ('session', r'^Session'),
+    ('audio', r'^(Audio|Sound|Music|PlaySound|Sfx|Voice|SoundBank)'),
+    ('conversation', r'^(Conversation|Dialog|Speech|Convo)'),
+    ('character', r'^(Character|character|AiCharacter|AiGoal|Ai[A-Z_])'),
+    ('lab', r'^(Lab|Igor|IGOR|Recipes|Ingredient|Brazier|Reactor|Inventory|Grow|Robot|Welding|Weld|Digging|Troublescope)'),
+    ('map', r'^(World|Zone|Path|Level|Teleport|Travel|Map|Waypoint)'),
+    ('ui', r'^(UI|U[A-Z]|Hud|Screen|Font|Menu|Widget|Popup)'),
+]
+FILES = {   # system -> destination file (existing system files are reused)
+    'battle': 'src/game/battle.cpp', 'battle_ai': 'src/game/battle_ai.cpp', 'combat_hud': 'src/game/combat_hud.cpp',
+    'matchup': 'src/game/matchup.cpp', 'save': 'src/game/save.cpp', 'session': 'src/game/session.cpp',
+    'audio': 'src/game/audio.cpp', 'conversation': 'src/game/conversation.cpp', 'character': 'src/game/character.cpp',
+    'lab': 'src/game/lab.cpp', 'map': 'src/game/map.cpp', 'ui': 'src/game/ui.cpp', 'quest': 'src/game/quest.cpp',
+}
+
+
+def label(name):
+    for sysname, rx in RULES:
+        if re.match(rx, name):
+            return sysname
+    return None
+
+
+def symbols():
+    out = []
+    with open(os.path.join(ROOT, 'config', 'RM7P4F', 'symbols.txt'), encoding='utf-8') as f:
+        for l in f:
+            m = re.match(r'(\S+) = \.\w+:0x([0-9A-Fa-f]{8}); // type:function', l)
+            if m:
+                out.append((int(m.group(2), 16), m.group(1)))
+    out.sort()
+    return out
+
+
+def plan(max_gap):
+    syms = symbols()
+    anchors = [(a, label(n)) for a, n in syms if label(n)]
+    addrs = [a for a, _ in anchors]
+    res = {}
+    rows = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'move_funcs.py'), '--list'],
+                          capture_output=True, text=True, cwd=ROOT).stdout.splitlines()
+    for r in rows:
+        f, addr, name, _ = r.split('\t')
+        if addr == '-':
+            continue
+        a = int(addr, 16)
+        own = label(name)
+        if own:
+            res[name] = (own, 'name', f)
+            continue
+        i = bisect.bisect_left(addrs, a)
+        if 0 < i < len(anchors) and anchors[i - 1][1] == anchors[i][1] and addrs[i] - addrs[i - 1] <= max_gap:
+            res[name] = (anchors[i - 1][1], 'near', f)
+        else:
+            res[name] = (None, '', f)
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--max-gap', type=lambda x: int(x, 0), default=0x3000)
+    ap.add_argument('--system')
+    ap.add_argument('--names', action='store_true')
+    a = ap.parse_args()
+    res = plan(a.max_gap)
+    if a.system:
+        for n, (s, why, f) in sorted(res.items()):
+            if s == a.system:
+                print(n)
+        return
+    cnt = {}
+    for n, (s, why, f) in res.items():
+        k = (s, why)
+        cnt[k] = cnt.get(k, 0) + 1
+    for (s, why), c in sorted(cnt.items(), key=lambda x: (str(x[0][0]), x[0][1])):
+        print(f'{str(s):14} {why:5} {c}')
+
+
+if __name__ == '__main__':
+    main()

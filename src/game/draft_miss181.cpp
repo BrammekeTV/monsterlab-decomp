@@ -4,8 +4,7 @@
 #include "types.h"
 
 extern "C" {
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
-void  fn_8020EA84(u8* a3);                              // 0x8020EA84
+
 u8*   fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                            // 0x8006F61C (base ctor)
 u32   fn_8016A768(u8* a3);                              // 0x8016A768
 s32   fn_8019555C(u8* a3);                              // 0x8019555C
@@ -25,7 +24,7 @@ void  fn_801D6E4C(u8* cam, f32* m, u8* extra);          // 0x801D6E4C
 extern "C++" s32 gZoneResourceSize;
 extern u8 gWorldState[];
 extern u8 lbl_80348F38[];
-extern u8 lbl_80359180[];
+
 extern u8 lbl_8035A3C8[];
 extern u8 lbl_8035A588[];
 extern f32 lbl_803C6990[];
@@ -36,44 +35,6 @@ extern u8 lbl_8047C7AC[];
 extern u8* lbl_805FB75C;
 
 extern "C" {
-
-// 0x8004E684
-// Init for the object: runs the base init, resets the vtable pair and the float/flag fields,
-// and if the child at +4 exists, sets bit 0x1000 on it and its state byte to 0xC.
-u8* fn_8004E684(u8* p, s32 a, u8* b, s32 c) {
-    u8* child;
-
-    fn_800690D4(p, a, b, c);
-    fn_8020EA84(p + 0x264);
-    child = *(u8**)(p + 0x4);
-    *(void**)(p + 0x0) = lbl_80359180;
-    *(void**)(p + 0x264) = lbl_80359180 + 0xBC;
-    *(s32*)(p + 0x268) = 0;
-    *(f32*)(p + 0x26C) = 0.0f;
-    *(f32*)(p + 0x270) = 0.0f;
-    *(f32*)(p + 0x274) = 0.0f;
-    *(f32*)(p + 0x278) = 0.0f;
-    *(f32*)(p + 0x27C) = 0.0f;
-    *(f32*)(p + 0x280) = 0.0f;
-    *(f32*)(p + 0x284) = 1.0f;
-    *(f32*)(p + 0x288) = 1.0f;
-    *(u8*)(p + 0x28C) = 0;
-    *(u8*)(p + 0x38E) = 0;
-    *(u8*)(p + 0x38F) = 1;
-    *(f32*)(p + 0x390) = 0.0f;
-    *(u8*)(p + 0x394) = 0;
-    *(f32*)(p + 0x398) = 0.0f;
-    *(f32*)(p + 0x39C) = 0.0f;
-    *(f32*)(p + 0x3A0) = 0.0f;
-    *(f32*)(p + 0x3A4) = 0.0f;
-    *(f32*)(p + 0x3A8) = 0.0f;
-    *(f32*)(p + 0x3AC) = 0.0f;
-    if (child != NULL) {
-        *(s32*)(child + 0x1C) |= 0x1000;
-        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 0xC;
-    }
-    return p;
-}
 
 // 0x80054530
 // Quaternion product: out = a * b (components 0..2 are xyz, 3 is w).

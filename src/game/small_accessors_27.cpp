@@ -24,13 +24,10 @@ f32 PlayerRankFraction(void);
 extern f32 lbl_805F97F0;
 extern f32 lbl_805F98C4;
 extern f32 lbl_805F98C8;
-extern f32 lbl_805FB060;
+
 extern u8 lbl_805FB140[];
 extern f32 lbl_805FB174;
-extern u8 lbl_805FB398[];
-extern u8 lbl_805FB39C[];
-extern u8 lbl_805FB3A0[];
-extern u8 lbl_805FB3A4[];
+
 extern f32 lbl_805FC8BC;
 extern f32 lbl_805FC8C8;
 extern u8 lbl_805FC8D4[];
@@ -179,26 +176,6 @@ extern "C" f32 fn_800E567C(void) {
     return lbl_805FEA88;
 }
 
-// 0x8013E3FC
-extern "C" f32 fn_8013E3FC(void) {
-    return *(f32*)lbl_805FB398;
-}
-
-// 0x8013E404
-extern "C" f32 fn_8013E404(void) {
-    return *(f32*)lbl_805FB39C;
-}
-
-// 0x8013E40C
-extern "C" f32 fn_8013E40C(void) {
-    return *(f32*)lbl_805FB3A0;
-}
-
-// 0x8013E414
-extern "C" f32 fn_8013E414(void) {
-    return *(f32*)lbl_805FB3A4;
-}
-
 // 0x801F0650
 extern "C" f32 fn_801F0650(void) {
     return lbl_805F97F0;
@@ -213,27 +190,6 @@ extern "C" f32 fn_801FFC48(void) {
 extern "C" f32 fn_801FFF1C(void) {
     return lbl_805F98C8;
 }
-
-// 0x8013E3D0
-extern "C" void fn_8013E3D0(f32 f1) {
-    *(f32*)lbl_805FB398 = f1;
-}
-
-// 0x8013E3D8
-extern "C" void fn_8013E3D8(f32 f1) {
-    *(f32*)lbl_805FB39C = f1;
-}
-
-// 0x8013E3E0
-extern "C" void fn_8013E3E0(f32 f1) {
-    *(f32*)lbl_805FB3A0 = f1;
-}
-
-// 0x8013E3E8
-extern "C" void fn_8013E3E8(f32 f1) {
-    *(f32*)lbl_805FB3A4 = f1;
-}
-
 
 // The next two functions are the same code at two addresses: with the divisor field at +0x58 equal to the
 // first constant (zero) the result is that constant, otherwise (second constant * field +0x5C) / divisor.
@@ -306,11 +262,6 @@ extern "C" f32 fn_801CE76C(u8* a3, u8* a4, u8* a5) {
     f32 r = (a <= b) ? b : a;
     *(f32*)a3 = r;
     return r;
-}
-
-// 0x8004182C
-extern "C" void fn_8004182C(f32 f1) {
-    lbl_805FB060 = lbl_805FB060 + f1;
 }
 
 // 0x800AE3A8

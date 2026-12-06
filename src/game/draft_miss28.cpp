@@ -5,7 +5,7 @@
 
 // Virtual call through a vtable slot: (*(Fn*)(*(u8**)obj + OFF))(obj, ...)
 typedef void (*FnVoidObjU32)(void*, u32);
-typedef void (*FnVoidObjPtr)(void*, void*);
+
 typedef void (*FnVoidObjS32)(void*, s32);
 typedef void (*FnVoidObjSlot50)(void*, void*, s32, s32, s32, f32);
 typedef s32  (*FnS32Obj)(void*);
@@ -21,9 +21,7 @@ void  GameSetNextMode(s32 mode);
 void  PartCopy(const PartInstance* src, PartInstance* dst);
 void  ScopedLockCtor(ScopedLock* l);
 void  ScopedLockDtor(ScopedLock* l, s32 flags);
-void* ScreenSetFindWidget(void* set, u32 hash);
-void  UISetText(void* el, const char* text, s32 a);
-void* UIWidgetFindChild(void* widget, u32 hash);
+
 void* fn_800701A4(void);
 BOOL  fn_80142358(void);
 void  fn_801B4160(u8* p);  // 0x801B4160
@@ -32,24 +30,21 @@ void* fn_801D40E0(s32 n);
 BOOL  fn_801F56FC(s32 flags);
 u8    fn_8021EFE8(u8* a3);
 
-extern "C++" void*  gScreenSets;
 extern u8*    gSaveSystem;          // 0x805FBBE0
 extern u8     gWorldState[];
 extern "C++" s32    gZoneResourceSize;
 extern s32    lbl_80375900;
 extern u8     lbl_803C4298[];
-extern char   lbl_803F2230[];
+
 extern u8     lbl_8047C7D8[];
 extern u32    lbl_805F81C0;
 extern "C++" u8     lbl_805FAECA;
 extern u8*    lbl_805FAF78;
-extern s32    lbl_805FB408;
+
 extern u8     lbl_805FB710[];
 extern f32    lbl_805FD424;
 extern f32    lbl_805FED5C;
 }
-
-static const u32 kHashNAME = 0x68B693B2u;  // "NAME"
 
 extern "C" {
 
@@ -296,29 +291,6 @@ s32 LightningMonsterCharged(void) {
     return 0;
 }
 
-// 0x8013ECD4
-// Appends one character (*a0) to the name buffer (max 15) and refreshes the name widget.
-void MPNameAddLetter(u8* a0) {
-    s32 idx = lbl_805FB408;
-    u8* screens;
-    if ((u32)idx >= 0xFU) {
-        return;
-    }
-    lbl_803F2230[idx] = (char)*a0;
-    lbl_805FB408 = idx + 1;
-    lbl_803F2230[idx + 1] = 0;
-    screens = *(u8**)((u8*)gScreenSets + 0x88);
-    if (screens != NULL) {
-        u8* w = (u8*)ScreenSetFindWidget(screens, kHashNAME);
-        if (w != NULL) {
-            u8* child = (u8*)UIWidgetFindChild(w, kHashNAME);
-            if (child != NULL) {
-                UISetText(child, lbl_803F2230, 1);
-            }
-        }
-    }
-}
-
 // 0x80140700
 // Returns 1 when flag 0x100 is set and neither the 0x10 nor the 0x4/0x8 flag check passes
 // with fn_80142358; otherwise 0.
@@ -362,13 +334,6 @@ void Log(void* a0, u32 a1) {
         return;
     }
     (*(FnVoidObjU32*)(*(u8**)a0 + 0xB4))(a0, a1);
-}
-
-// 0x8020F27C
-// Stores listener->+4 = round, then tail call to slot 0x10 of the listener's vtable.
-void ListenerStart(u8* listener, void* round) {
-    *(void**)(listener + 0x4) = round;
-    (*(FnVoidObjPtr*)(*(u8**)listener + 0x10))(listener, round);
 }
 
 }  // extern "C"

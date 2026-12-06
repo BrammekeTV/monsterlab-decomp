@@ -33,10 +33,10 @@ void   UISetNegativeNumber(void* el, s32 n);                   // 0x8019F2F4
 s32    UISetTexture(void* el, BOOL tex);                       // 0x801A11FC
 void   UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 s32   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EFC
-void*  FighterGetSlot(void* fighter, s32 slot);                // 0x8020E794
-BOOL   FighterPartIsBroken(u8* p);
+u8** FighterGetSlot(void*, s32);  // 0x8020E794
+s32 FighterPartIsBroken(void*);
 PartInstance** FighterStatsGetPart(void* stats, s32 slot);     // 0x80213FE0
-s32    FighterStatsGet(void* stats, s32 stat);                 // 0x80214950: 3 = energy
+s32 FighterStatsGet(void*, s32);  // 0x80214950: 3 = energy
 BOOL   FighterStatsHasStatus(PartInstance** p, s32 status);    // 0x80214EE0
 ActionDisplay PartDbGetActionDisplay(GameDb* db, u32 key);     // 0x802165E8
 s32    PartActionStat0(PartInstance* p, u32 actionKey);        // 0x8021DBE8
@@ -262,4 +262,1078 @@ BOOL SetPartSelected(s32 slot) {
     CombatHudRefreshActions();
     if (gSelectedPart != 4) SendNISSignal(0x1D81FBFA);
     return TRUE;
+}
+
+#include <string.h>
+#include "engine/math.h"
+#include "engine/rend.h"
+#include "game/fp_convert.h"
+#include "game/node_ref.h"
+#include <math.h>
+#include "engine/engine.h"
+#include <stdint.h>
+#include "game/character.h"
+#include "revolution.h"
+
+typedef void (*VFnI)(u8*, s32);
+
+extern "C" {
+void ChoiceInit(u8* c);                                          // 0x8020F36C
+
+void* ChoiceDestroy(void* c, s32 del);                           // 0x8020F394
+
+BOOL IsOnlineBattle(void);                                       // 0x80220A24
+
+s32 MonsterGetName(u8* m, char* out, s32 size);                  // 0x80220394
+
+void ScreenSetsActivate(void* sets, u32 hash);                   // 0x8018CD8C
+
+void TargetListDecode(void* t, const u32* mask, s32 side);       // 0x80216240
+
+void* TargetListDestroy(void* t, s32 del);                       // 0x80216200
+
+void TargetListInit(void* t);                                    // 0x802161DC
+
+ScriptValue fn_801A1208(u8* el);                                 // 0x801A1208 (image element -> texture)
+
+s32 BattleFirstFighterWon(u8* battle);                                     // 0x80212E10
+
+extern u8 lbl_803C529C[];                                        // 0x803C529C (UI state block)
+
+extern u8 lbl_805FB0AA[];                                        // 0x805FB0AA
+
+extern u8 lbl_805FB099[];                                        // 0x805FB099
+
+extern u32 lbl_805FB0A0;                                         // 0x805FB0A0 (last disabled HUD input hash)
+
+extern const char lbl_80358AF0[];                                // 0x80358AF0
+}
+
+extern "C++" u8* gBattle;                                        // 0x805FBBB8
+
+extern "C++" u8* gSaveSystem;                                    // 0x805FBBE0
+
+extern "C++" s32 gPartSlotState[10];                             // 0x803C52E0
+
+extern "C++" s32 gScreenHeight;                                  // 0x805F938C
+
+static const u32 kHashCombatHud   = 0x1B66AC94u;  // "UI_MSA_Combat_HUD"
+
+static const u32 kHashTitle       = 0xDC62BADBu;  // "Title"
+
+static const u32 kHashWins        = 0x944D3C8Du;  // "Wins"
+
+static const u32 kHashLosses      = 0xDBD52F87u;  // "Losses"
+
+extern "C" {
+s32   PartMatchup(s32 defA, s32 defB);                          // 0x80213988
+
+extern u8   lbl_805FB09C[];                                     // 0x805FB09C (per action ready flags)
+
+extern u8*  lbl_805FBBE0;                                       // 0x805FBBE0 (save block pointer)
+
+s32    fn_8019CC7C(void* el, u32 flag);                                                        // 0x8019CC7C
+
+extern const u32   lbl_803589D8[];        // 0x803589D8 (HUD element hashes per limb)
+
+extern const u32   lbl_80358AD8[];        // 0x80358AD8 (HUD element hashes)
+
+extern const u32   lbl_805F85F8[];        // 0x805F85F8 (HUD element hashes)
+
+extern u8          lbl_805F865C;          // 0x805F865C
+}
+
+static const u32 kHudSetTag = 0x1B66AC94u;  // value at +0 of the combat HUD screen set
+
+extern "C" {
+void* fn_8003F7DC(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
+
+u32   fn_8003F858(void);                                    // 0x8003F858
+
+s32   fn_8003F8D4(void);                                    // 0x8003F8D4
+
+u8*   FighterFromStats(u8* stats);                          // 0x80213F8C
+
+s32   PartGetBattleEnergy(const PartInstance* torso, u8** limbs);   // 0x8021ED90
+
+extern u8*  gBattleScene;        // 0x805FB014 (battle camera object)
+
+extern u8   lbl_805FB0BF;        // 0x805FB0BF
+
+extern u8   lbl_805FB0C0;        // 0x805FB0C0
+
+extern u8   lbl_805FB1C0;        // 0x805FB1C0
+
+extern u8   lbl_805FB1C1;        // 0x805FB1C1
+
+extern u32  lbl_805F8638[];      // 0x805F8638 (element hashes: energy numbers)
+
+extern u32  lbl_805F8640[];      // 0x805F8640 (element hashes: names)
+
+extern u32  lbl_805F8648[];      // 0x805F8648 (element hashes: energy bars)
+}
+
+// UI element virtual (table pointer at +0x138, slot +0x2C): notify the element of an event.
+typedef void (*UIElemNotifyFn)(void*, s32);
+
+typedef u8* (*ObjGetFn)(u8*);
+
+extern "C" {
+void*   fn_801D40E0(s32 n);                                  // 0x801D40E0
+
+void*   fn_801B373C(void* p);                                // 0x801B373C
+
+extern s32  lbl_803C51D8[];     // 0x803C51D8
+
+extern u8*  lbl_805FB078[];     // 0x805FB078 (pointer table)
+
+extern u8*  lbl_805FB080[];     // 0x805FB080 (pointer table)
+
+extern u8*  lbl_805FB088;       // 0x805FB088
+
+void BattleReset(u8* b);
+
+void PartAnimKey(char* out, s32 limb, s32 defId);
+
+void PartSetDefect(u8* p, s32 d);
+
+void PartSetEnhancement(u8* p, s32 e);
+
+u8* fn_801B3938(u8* a3);              // 0x801B3938
+
+void fn_801B4308(u8* p, const char* text);
+
+const char* PartDefEnumName(s32 idx);
+
+extern const char lbl_803588F8[];  // 0x803588F8 (format string)
+
+// Three-state toggle on the record's flag bytes +0x4 / +0x5. alt != 0 is the entry at
+// 0x8004415C; alt == 0 is the second entry at 0x8004415C + 8 (not defined separately here).
+static void ToggleFlagsStep(u8* rec, s32 alt) {
+    if (alt != 0) {
+        if (*(u8*)(rec + 0x4) == 0) {
+            *(u8*)(rec + 0x4) = 1;
+            *(u8*)(rec + 0x5) = 0;
+            return;
+        }
+        if (*(u8*)(rec + 0x5) == 0) {
+            *(u8*)(rec + 0x5) = 1;
+            return;
+        }
+        *(u8*)(rec + 0x5) = 0;
+        return;
+    }
+    if (*(u8*)(rec + 0x4) == 0) {
+        *(u8*)(rec + 0x4) = 1;
+        *(u8*)(rec + 0x5) = 1;
+        return;
+    }
+    if (*(u8*)(rec + 0x5) == 0) {
+        *(u8*)(rec + 0x4) = 0;
+        return;
+    }
+    *(u8*)(rec + 0x5) = 0;
+}
+}
+
+typedef u8* (*GetRootFn)(u8* obj);          // vtable slot 0xC: the object's flag block (or NULL)
+
+typedef s32 (*CanUseFn)(u8* obj, u8* arg);  // vtable slot 0xCC
+
+void MonsterGenerateOpponent(void* builder, s32 tmplIndex);   // 0x8021A1D0 (C++ linkage)
+
+extern "C" {
+void PartSetDef(PartInstance* p, s32 def);                    // 0x8021D43C
+
+void LimbRelease(u8* p);                                      // 0x8003DCE0
+
+void* LimbSpawnWithSlot(void* part, s32 idx, s32 def, s32 zero, s32 side);  // 0x8003DFCC
+
+void CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
+}
+
+// Sets or clears flag bits in the object's root block (vtable slot 0xC, +8) and in its child (+4, +0x20).
+static void ObjSetFlags(u8* o, u32 rootBits, u32 childBits, bool set) {
+    if ((*(GetRootFn*)(*(u8**)o + 0xC))(o) != NULL) {
+        u8* r = (*(GetRootFn*)(*(u8**)o + 0xC))(o);
+        if (set) *(u32*)(r + 0x8) |= rootBits;
+        else *(u32*)(r + 0x8) &= ~rootBits;
+    }
+    u8* c = *(u8**)(o + 0x4);
+    if (set) *(u32*)(c + 0x20) |= childBits;
+    else *(u32*)(c + 0x20) &= ~childBits;
+}
+
+extern "C" {
+extern void* gLab;                                   // 0x805FBBC8
+
+extern s32 lbl_805FB0B8;
+
+extern u32 lbl_80358B30[];
+
+extern u32 lbl_80358B40[];
+
+void  TextureRelease(void* tex);                                // 0x80184028
+
+void  operator_delete(void* p);                                 // 0x801D426C
+}
+
+// Globals (C++ linkage, as defined in the other files).
+extern "C++" u8*    lbl_803C5308[];      // 0x803C5308 (4 cached texture slots)
+
+extern "C++" s32    lbl_805FB090;        // 0x805FB090 (cache use counter)
+
+extern "C++" void*  lbl_805FB094;        // 0x805FB094 (cached block)
+
+extern u8 lbl_803C5240[];           // 0x803C5240
+
+extern f32 lbl_803C5318[];          // 0x803C5318 (3 floats)
+
+extern f32 lbl_805FD1C0;            // 0x805FD1C0 (float constant)
+
+extern f32 lbl_805FD1C4;            // 0x805FD1C4 (float constant)
+
+extern "C" {
+void  __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
+}
+
+static const u32 kHashActions = 0x3A0D0FF5u;    // "actions"
+
+extern "C" {
+void  ScreenSetsFlush(void* sets);                                // flushes pending screen set events
+}
+
+extern const u32 lbl_80358A90[];           // 0x80358A90 (exploration HUD element hashes, 5 per side)
+
+extern const u32 lbl_80358AB8[];           // 0x80358AB8 (exploration HUD animation hashes by state)
+
+extern s32  lbl_803C5268[];                // 0x803C5268 (exploration HUD fighter states, 5 per side)
+
+extern u8   lbl_805FB0BC;                  // 0x805FB0BC
+
+extern u8   lbl_805FB0BD;                  // 0x805FB0BD
+
+extern u8   lbl_805FB0BE;                  // 0x805FB0BE (selection HUD visible)
+
+// Disables (flag 0) every HUD element whose hash is in the list.
+static void HudDisableElements(void* set, const u32* hashes, s32 count) {
+    for (s32 i = 0; i < count; i++) {
+        void* el = ScreenSetFindElement(set, hashes[i]);
+        if (el != NULL) fn_8019CC7C(el, 0);
+    }
+}
+
+extern "C" {
+void PartDbGetDef(PartDef* out, GameDb* db, s32 index);   // 0x80216838
+}
+
+extern "C++" void UpdateAllZoneEntities(void);   // 0x80010228
+
+extern "C" {
+u8     fn_8006C65C(u8* obj);                                     // 0x8006C65C
+
+s32    fn_8006C664(u8* obj);                                     // 0x8006C664
+
+void   fn_8006C66C(u8* obj, s32 state);                          // 0x8006C66C
+
+void   fn_8006C6AC(u8* obj);                                     // 0x8006C6AC
+
+void CombatHUDDisableInput(u32 a0);  // 0x800486A0
+
+void fn_8004739C(s32 which);  // 0x8004739C
+
+void CombatHud_SetLimbWidgetsFlag(s32 on);  // 0x800493A8
+}
+
+extern "C" {
+// 0x80042C38
+// Clears the table globals and creates the object stored at +0x260.
+u8* CombatOMatic_Init(u8* p) {
+    void* obj;
+
+    *(void**)(p + 0x260) = NULL;
+    for (s32 i = 0; i < 6; i++) {
+        lbl_803C51D8[i] = 0;
+    }
+    lbl_805FB078[0] = NULL;
+    lbl_805FB080[0] = NULL;
+    lbl_805FB078[1] = NULL;
+    lbl_805FB080[1] = NULL;
+    lbl_805FB088 = NULL;
+    obj = fn_801D40E0(0x70);
+    if (obj != NULL) {
+        obj = fn_801B373C(obj);
+    }
+    *(void**)(p + 0x260) = obj;
+    return p;
+}
+
+// Pushes the current owner's stat text to the record's text field via fn_801B4308.
+// 0x80043400
+void CombatOMatic_PartItemText(u8* arg0) {
+    u8* temp_r31 = *(u8**)(arg0 + 0xD4);
+    s32 var_r30 = *(s32*)(temp_r31 + 0xC);
+    s32 side;
+    s32 slot;
+    u8* fighters;
+    u8* entry;
+    char sp8[0x20];
+    char sp28[0x80];
+
+    if (fn_801B3938(*(u8**)(*(u8**)temp_r31 + 0x260)) != arg0) {
+        side = *(s32*)(temp_r31 + 0x4);
+        slot = *(s32*)(temp_r31 + 0x8);
+        fighters = *(u8**)(gBattle + side * 4 + 0xA00);
+        entry = *(u8**)(fighters + slot * 4);
+        if (entry != NULL) {
+            u8* inner = *(u8**)entry;
+            var_r30 = *(s32*)inner;
+            *(s32*)(temp_r31 + 0xC) = var_r30;
+        }
+    }
+    PartAnimKey(sp8, *(s32*)(temp_r31 + 0x8), var_r30);
+    SysSprintf(sp28, lbl_803588F8, PartDefEnumName(var_r30), sp8);
+    fn_801B4308(arg0, sp28);
+}
+
+// 0x80043538
+// Battle callback: swaps the part in a fighter's slot (record at +0xD4: side +4, slot +8, def +0xC)
+// for the given definition, rebuilds its battle object, flags it and resets the battle.
+void CombatOMatic_PartItemApply(u8* arg0) {
+    u8* rec = *(u8**)(arg0 + 0xD4);
+    s32 idx = *(s32*)(rec + 0x8);
+    u8* fighter = *(u8**)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA00);
+    u8* ctx = *(u8**)(fighter + 0x1C);
+    PartInstance* part = **(PartInstance***)(fighter + idx * 4);
+    if (ctx != NULL) ctx -= 0xC48;
+    u8* slot = *(u8**)(fighter + idx * 4);
+    u8* obj;
+    if (slot != NULL) obj = *(u8**)(slot + 0x20);
+    else obj = NULL;
+    if (obj != NULL) obj -= 0x264;
+    CharacterSetLimb(ctx, idx, NULL);
+    LimbRelease(obj);
+    PartSetDef(part, *(s32*)(rec + 0xC));
+    CharacterSetLimb(ctx, *(s32*)(rec + 0x8),
+                LimbSpawnWithSlot(part, *(s32*)(rec + 0x8), *(s32*)(rec + 0xC), 0, *(s32*)(rec + 0x4)));
+    u8* o = *(u8**)(ctx + *(s32*)(rec + 0x8) * 4 + 0xC50);
+    ObjSetFlags(o, 2, 2, true);
+    u8* c = *(u8**)(*(u8**)(ctx + *(s32*)(rec + 0x8) * 4 + 0xC50) + 0x4);
+    *(u32*)(c + 0x20) |= 0x8000;
+    BattleReset(gBattle);
+}
+
+// Applies the record's pending enhancement (kind 1, +0x10) or defect (kind -1, +0x14)
+// to the fighter part at the record's slot, then resets the battle.
+// 0x80043CF8
+void CombatOMatic_ModItemApply(u8* arg0) {
+    u8* rec = *(u8**)(arg0 + 0xD4);
+    s32 side = *(s32*)(rec + 0x4);
+    s32 slot = *(s32*)(rec + 0x8);
+    u8* fighters = *(u8**)(gBattle + side * 4 + 0xA00);
+    u8* entry = *(u8**)(fighters + slot * 4);
+    if (entry != NULL) {
+        s32 kind = *(s32*)(rec + 0x18);
+        u8* part = *(u8**)entry;
+        s32 v;
+        if (kind == 1 && (v = *(s32*)(rec + 0x10)) != -1) {
+            PartSetEnhancement(part, v);
+        } else if (kind == -1) {
+            v = *(s32*)(rec + 0x14);
+            if (v != -1) {
+                PartSetDefect(part, v);
+            }
+        }
+    }
+    BattleReset(gBattle);
+}
+
+// 0x80043D84
+// Steps the two-phase counter in the record at +0xD4 (mode at +0x18: 1 uses the counter at
+// +0x10 counting 0..15, -1 uses +0x14 counting 0..3, 0 idle). dir 0 steps forward, else back;
+// running past an end switches phase. Stores the new mode/counters.
+void CombatOMatic_ModItemStep(u8* obj, s32 dir) {
+    u8* r = *(u8**)(obj + 0xD4);
+    s32 mode = *(s32*)(r + 0x18);
+    s32 cur;
+    if (mode == 1) cur = *(s32*)(r + 0x10);
+    else if (mode == -1) cur = *(s32*)(r + 0x14);
+    else cur = -1;
+    if (dir == 0) {
+        cur++;
+        if (mode == 1) {
+            if (cur >= 0x10) { cur = 0; mode = -1; }
+        } else if (mode == -1) {
+            if (cur >= 4) { cur = -1; mode = 0; }
+        } else {
+            cur = 0;
+            mode = 1;
+        }
+    } else {
+        cur--;
+        if (mode == 1) {
+            if (cur < 0) { cur = -1; mode = 0; }
+        } else if (mode == -1) {
+            if (cur < 0) { cur = 0xF; mode = 1; }
+        } else {
+            cur = 3;
+            mode = -1;
+        }
+    }
+    if (mode == 1) {
+        *(s32*)(r + 0x18) = mode;
+        *(s32*)(r + 0x10) = cur;
+        *(s32*)(r + 0x14) = -1;
+    } else if (mode == -1) {
+        *(s32*)(r + 0x18) = mode;
+        *(s32*)(r + 0x14) = cur;
+        *(s32*)(r + 0x10) = -1;
+    } else {
+        *(s32*)(r + 0x14) = -1;
+        *(s32*)(r + 0x10) = -1;
+        *(s32*)(r + 0x18) = 0;
+    }
+}
+
+// 0x80043E94
+// Battle callback: generates an opponent into the battle context (+0x898), then for each of the five
+// slots whose object accepts the generated entry (vtable slot 0xCC) rebuilds the slot object.
+void CombatOMatic_GenerateOpponent(u8* arg0) {
+    u8* rec = *(u8**)(arg0 + 0xD4);
+    u8* fighter = *(u8**)(gBattle + *(s32*)(rec + 0x0) * 4 + 0xA00);
+    u8* ctx = *(u8**)(fighter + 0x1C);
+    if (ctx != NULL) ctx -= 0xC48;
+    MonsterGenerateOpponent(ctx + 0x898, *(s32*)(rec + 0x4));
+    for (s32 i = 0; i < 5; i++) {
+        u8* slot = *(u8**)(fighter + i * 4);
+        u8* obj;
+        if (slot != NULL) obj = *(u8**)(slot + 0x20);
+        else obj = NULL;
+        if (obj != NULL) obj -= 0x264;
+        if (obj != NULL) {
+            u8* gen = *(u8**)(ctx + i * 4 + 0x89C);
+            s32 def = *(s32*)gen;
+            if ((*(CanUseFn*)(*(u8**)obj + 0xCC))(obj, gen) != 0) {
+                u8* part = *(u8**)(ctx + i * 4 + 0x89C);
+                CharacterSetLimb(ctx, i, NULL);
+                LimbRelease(obj);
+                CharacterSetLimb(ctx, i, LimbSpawnWithSlot(part, i, def, 0, *(s32*)(rec + 0x0)));
+                u8* o = *(u8**)(ctx + i * 4 + 0xC50);
+                ObjSetFlags(o, 2, 2, true);
+                u8* c = *(u8**)(*(u8**)(ctx + i * 4 + 0xC50) + 0x4);
+                *(u32*)(c + 0x20) |= 0x8000;
+            }
+        }
+    }
+    BattleReset(gBattle);
+}
+
+// Decrements the counter at +0x4 of the record, wrapping to 0x10 below zero.
+// 0x8004405C
+void CombatOMatic_NumberItemPrev(u8* arg0) {
+    u8* rec = *(u8**)(arg0 + 0xD4);
+    s32 v = *(s32*)(rec + 0x4) - 1;
+    if (v < 0) {
+        v = 0x10;
+    }
+    *(s32*)(rec + 0x4) = v;
+}
+
+// Toggle step for the record at +0xD4 (first entry point).
+// 0x8004415C
+void CombatOMatic_ForcedChargeStep(u8* arg0) {
+    ToggleFlagsStep(*(u8**)(arg0 + 0xD4), 1);
+}
+
+// 0x80044FA4
+// Drops one use of the cached texture set; on the last use releases the four textures in
+// lbl_803C5308 that reach zero references and frees the cached block.
+void CombatHudState_Release(void) {
+    lbl_805FB090 = lbl_805FB090 - 1;
+    if (lbl_805FB090 != 0) {
+        return;
+    }
+    void* block = lbl_805FB094;
+    if (block == NULL) {
+        return;
+    }
+    for (s32 i = 0; i < 4; i++) {
+        u8* tex = lbl_803C5308[i];
+        if (tex != NULL) {
+            s32 refs = *(s32*)(tex + 0x24) - 1;
+            *(s32*)(tex + 0x24) = refs;
+            if (refs == 0) {
+                TextureRelease(tex);
+            }
+            lbl_803C5308[i] = NULL;
+        }
+    }
+    operator_delete(block);
+}
+
+// 0x80045138
+// Updates the five exploration HUD fighter badges of one side: from each fighter's health
+// ratio picks a state (4 = KO'd, 3 = low, 2 = hurt, 0 = full, 1 = other) and plays the badge
+// animation when the state changed.
+void ExplorationHudSetFighter(u8* arg0, u8* arg1, s32 arg2) {
+    if (arg1 == NULL || arg0 == NULL) return;
+
+    s32 off = arg2 * 0x14;
+    s32* states = (s32*)((u8*)lbl_803C5268 + off);
+    const u32* elems = (const u32*)((const u8*)lbl_80358A90 + off);
+
+    for (s32 i = 0; i < 5; i++) {
+        u8* fighter = *(u8**)(arg1 + i * 4);
+        u8** slot = fighter != NULL ? (u8**)(fighter + 0x28) : NULL;
+        f32 ratio = 0.0f;
+        if (slot != NULL) {
+            s32* hp = *(s32**)slot;
+            ratio = (f32)hp[0] / (f32)hp[1];
+        }
+
+        s32 state;
+        if (FighterPartIsBroken(slot)) {
+            state = 4;
+        } else {
+            u8* tune = *(u8**)(gGameDb->data + 0x99D0);
+            if (ratio < *(f32*)(tune + 0xE4)) {
+                state = 3;
+            } else if (ratio < *(f32*)(tune + 0xDC)) {
+                state = 2;
+            } else {
+                f32 d = ratio - 1.0f;
+                state = (d > -0.0001f && d < 0.0001f) ? 0 : 1;
+            }
+        }
+
+        if (state != states[i]) {
+            void* el = ScreenSetFindElement(arg0, elems[i]);
+            if (el != NULL) UIPlayAnim(el, lbl_80358AB8[state]);
+            states[i] = state;
+        }
+    }
+}
+
+// 0x800463D0
+// Per-frame update of the combat HUD: round counter, the two "mutant is down" banners in
+// multiplayer, the two fighters' names and energy numbers/bars, and the attack-hint flags.
+void UpdateCombatHUD(f32 a0) {
+    char buf[0x100];
+    s32 i;
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    if (*(u32*)set != HUD_COMBAT) return;
+    void* el = ScreenSetFindElement(set, 0x08A85674u);
+    if (el != NULL) {
+        SysSprintf(buf, "Round: %d", *(s32*)(gBattle + 0xA10));
+        UISetText(el, buf, 1);
+        (*(UIElemNotifyFn*)(*(u8**)((u8*)el + 0x138) + 0x2C))(el, 2);
+    }
+    if (IsMultiPlayer() != 0) {
+        u8* a = *(u8**)(gBattle + 0xA00);
+        u8* b = *(u8**)(gBattle + 0xA04);
+        u8* sa = *(u8**)(a + 0x20);
+        if (sa != NULL) {
+            u8* sb = *(u8**)(b + 0x20);
+            if (sb != NULL) {
+                if (*(u8*)(sa + 4) != 0 && *(u8*)(sb + 4) == 0) {
+                    if (lbl_805FB0C0 == 0) {
+                        lbl_805FB0C0 = 1;
+                        UIEvent_SendToElement(0x63CC8B0Bu, 0xA3556852u);
+                    }
+                } else if (lbl_805FB0C0 != 0 && UIElement_IsUIAnimPlaying(0xA3556852u) == 0) {
+                    lbl_805FB0C0 = 0;
+                    UIEvent_SendToElement(0xA51E8C39u, 0xA3556852u);
+                }
+                if (*(u8*)(*(u8**)(a + 0x20) + 4) == 0 && *(u8*)(*(u8**)(b + 0x20) + 4) != 0) {
+                    if (lbl_805FB0BF == 0) {
+                        lbl_805FB0BF = 1;
+                        UIEvent_SendToElement(0x8D64AB0Eu, 0x9F13DBBDu);
+                    }
+                } else if (lbl_805FB0BF != 0 && UIElement_IsUIAnimPlaying(0x9F13DBBDu) == 0) {
+                    lbl_805FB0BF = 0;
+                    UIEvent_SendToElement(0x45752889u, 0x9F13DBBDu);
+                }
+            }
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        u8* stats = *(u8**)(gBattle + i * 4 + 0xA00) + 0x20;
+        void* nameEl = ScreenSetFindElement(set, lbl_805F8640[i]);
+        if (nameEl != NULL) {
+            u8* m = *(u8**)(FighterFromStats(stats) + 0x1C);
+            if (m != NULL) m -= 0xC48;
+            if (MonsterGetName(m + 0x898, buf, 0x100) <= 0) {
+                SysSprintf(buf, "Mutant %d", 0);
+            }
+            UISetText(nameEl, buf, 1);
+            (*(UIElemNotifyFn*)(*(u8**)((u8*)nameEl + 0x138) + 0x2C))(nameEl, 2);
+        }
+        void* barEl = ScreenSetFindElement(set, lbl_805F8648[i]);
+        if (barEl != NULL) {
+            s32 cur = FighterStatsGet(stats, 3);
+            if (cur > 0x3E7) cur = 0x3E7;
+            PartInstance* torso = *(PartInstance**)*(u8**)(FighterFromStats(stats) + 0x10);
+            s32 maxE = PartGetBattleEnergy(torso, (u8**)FighterFromStats(stats));
+            if (maxE != 0) {
+                if (maxE < cur) maxE = cur;
+                void* numEl = ScreenSetFindElement(set, lbl_805F8638[i]);
+                if (numEl != NULL) {
+                    UISetNumber(numEl, cur);
+                    (*(UIElemNotifyFn*)(*(u8**)((u8*)numEl + 0x138) + 0x2C))(numEl, 2);
+                }
+                *(f32*)((u8*)barEl + 0x78) = 32.0f * ((f32)cur / (f32)maxE);
+                (*(UIElemNotifyFn*)(*(u8**)((u8*)barEl + 0x138) + 0x2C))(barEl, 0x18);
+            }
+        }
+    }
+    if (fn_8003F8D4() != 0 && *(s32*)(gBattleScene + 0x4F4) == 1) {
+        u8* cam = *(u8**)(gBattleScene + 0x4D4);
+        u8* shot = (*(ObjGetFn*)(*(u8**)cam + 0x10))(cam);
+        lbl_805FB1C1 = 1;
+        if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)fn_8003F7DC()) {
+            lbl_805FB1C0 = 1;
+            return;
+        }
+        if (*(u32*)(shot + 0xEC) == fn_8003F858()) {
+            lbl_805FB1C0 = 0;
+            lbl_805FB1C1 = 0;
+        }
+    }
+}
+
+// 0x80046808
+// Combat HUD: the player picked action slot a0 (0 = first, else second action) of the selected
+// part. Checks the action can target a limb, flags the turn as chosen and signals the HUD;
+// the "special" action type is blocked until the tutorial flag is set.
+void SetActionSelected(s32 a0) {
+    PartDef def;
+    u8** parts = *(u8***)(gBattle + 0xA00);
+    PartDbGetDef(&def, gGameDb, **(s32**)parts[gSelectedPart]);
+    s32 actionId = (a0 == 0) ? def.action1 : def.action2;
+    u8* act = *(u8**)(gGameDb->data + 0x430) + actionId * 0x14;
+    u32 key = *(u32*)act;
+    s32 type = *(s32*)(act + 4);
+    u32 targets = *(u32*)(act + 8);
+
+    if (lbl_805FB0AA[0] != 0) {
+        struct { s32 limbs[5]; s32 count; } list;
+        TargetListInit(&list);
+        u32 mask = targets;
+        TargetListDecode(&list, &mask, gSelectedPart);
+        s32 found = 0;
+        for (s32 i = 0; i < list.count; i++) {
+            if (list.limbs[i] == 3) { found = 1; break; }
+        }
+        if (found == 0) {
+            SendNISSignal(0x42A334DC);
+            TargetListDestroy(&list, -1);
+            return;
+        }
+        lbl_805FB0AA[0] = 0;
+        SendNISSignal(0xA9E9D05B);
+        *(s32*)(gBattle + 0xAD4) = 1;
+        **(s32**)FighterGetSlot(*(u8**)(gBattle + 0xA04), 3) = 1;
+        u8 choice[0xC];
+        ChoiceInit(choice);
+        *(s32*)(choice + 8) = 4;
+        choice[4] = 0;
+        *(s32*)choice = 0x4A;
+        u8* fighter = *(u8**)(gBattle + 0xA04);
+        *(s32*)(fighter + 0x38) = *(s32*)choice;
+        *(u8*)(fighter + 0x3C) = choice[4];
+        *(s32*)(fighter + 0x40) = *(s32*)(choice + 8);
+        ChoiceDestroy(choice, -1);
+        TargetListDestroy(&list, -1);
+    }
+
+    s32 stat = *(s32*)(*(u8**)(gGameDb->data + 0x8) + type * 0x24 + 8);
+    if (stat == 5 && *(s32*)(gBattle + 0xAD0) != 4 && CheckGameProgressBitFlag(0xF) == 0 && IsMultiPlayer() == 0) {
+        CombatHUDDisableInput(0xADBF3357);
+        SendNISSignal(0x6F0F0B93);
+        return;
+    }
+    lbl_803C529C[4] = 0;
+    *(s32*)(lbl_803C529C + 8) = gSelectedPart;
+    *(u32*)lbl_803C529C = key;
+    lbl_805FB099[0] = 1;
+    SendNISSignal(0x200523BE);
+}
+
+// 0x80046E00
+// Hides the combat selection HUD: tells every screen set to hide the selection widgets,
+// resets the part slot states and the highlighted action. Only while the combat HUD is current
+// and the selection HUD is shown.
+void HideSelectionHUD(void) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL || *(u32*)set != kHashCombatHud) return;
+    if (lbl_805FB0BE == 0) return;
+
+    UIEvent_SendToAllScreens(0x6F5C293Au);
+    UIEvent_SendToAllScreens(0xFDD89CF0u);
+    UIEvent_SendToAllScreens(0x3D77D92Du);
+    if (lbl_805FB0BC != 0) {
+        lbl_805FB0BC = 0;
+        UIEvent_SendToAllScreens(0x480CEFAFu);
+    }
+    if (lbl_805FB0BD != 0) {
+        lbl_805FB0BD = 0;
+        UIEvent_SendToAllScreens(0xDC945215u);
+    }
+    ScreenSetsFlush(gScreenSets);
+    u8* el = (u8*)ScreenSetFindElement(set, 0x7A1060A7u);
+    if (el != NULL) {
+        (*(VFnI*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
+    }
+    gHighlightedAction = -1;
+    for (s32 i = 0; i < 10; i++) gPartSlotState[i] = -1;
+    CombatHudRefreshActions();
+    lbl_805FB0BE = 0;
+}
+
+// 0x80046F30
+// Copies the 12-byte UI state block lbl_803C529C into p (s32, u8, s32 at +0/+4/+8).
+void CombatHud_GetChoice(u8* p) {
+    *(s32*)(p + 0x0) = *(s32*)(lbl_803C529C + 0x0);
+    *(u8*)(p + 0x4) = *(u8*)(lbl_803C529C + 0x4);
+    *(s32*)(p + 0x8) = *(s32*)(lbl_803C529C + 0x8);
+}
+
+// 0x80046FE4
+// Highlights an action (-1 clears it). For a real action it looks up the action type of the selected
+// part's action (the second action when a0 is 1) and shows the first-use tutorial prompts: type 1
+// disables the HUD input for the NIS unless already seen, type 2 sends its own NIS signal.
+void SetActiveAction(s32 a0) {
+    gHighlightedAction = a0;
+    if (a0 == -1) {
+        gPartSlotState[5] = -1;
+        gPartSlotState[6] = -1;
+        gPartSlotState[7] = -1;
+        gPartSlotState[8] = -1;
+        gPartSlotState[9] = -1;
+        CombatHudRefreshActions();
+        return;
+    }
+    fn_8004739C(a0);
+    CombatHudRefreshActions();
+
+    PartDef def;
+    PartDbGetDef(&def, gGameDb, ***(s32***)(*(u8**)(gBattle + 0xA00) + gSelectedPart * 4));
+    u8* actions = *(u8**)(gGameDb->data + 0x430);
+    s32 actionIndex = def.action1;
+    if (a0 == 1) actionIndex = def.action2;
+    s32 type = *(s32*)(actions + actionIndex * 0x14 + 4);
+    u8* types = *(u8**)(gGameDb->data + 0x08);
+    s32 typeKey = *(s32*)(types + type * 0x24 + 8);
+
+    if (typeKey == 1 && !CheckGameProgressBitFlag(0xD)) {
+        BOOL tutorial = FALSE;
+        if (gBattle != NULL) tutorial = (*(s32*)(gBattle + 0xAD0) == 4);
+        if (!tutorial && !IsMultiPlayer()) {
+            CombatHUDDisableInput(0xADBF3357);
+            SendNISSignal(0xBCF84BFA);
+        }
+    }
+    if (typeKey == 2) {
+        SendNISSignal(0x898BBA7B);
+    }
+}
+
+// 0x80047230
+// Builds the choice for the selected part: its first action (or the second when one is highlighted).
+void fn_80047230(u8* arg0) {
+    PartDef def;
+    u32 key;
+    u8* fighter = *(u8**)(gBattle + 0xA00);
+    u8* part = ((u8**)fighter)[gSelectedPart];
+    PartDbGetDef(&def, gGameDb, **(s32**)part);
+    const PartAction* acts = *(const PartAction**)(gGameDb->data + 0x430);
+    if (gHighlightedAction == 0) {
+        key = acts[def.action1].key;
+    } else {
+        key = acts[def.action2].key;
+    }
+    ChoiceInit(arg0);
+    arg0[4] = 0;
+    *(s32*)(arg0 + 8) = gSelectedPart;
+    *(u32*)arg0 = key;
+}
+
+// 0x8004739C
+// Part matchup preview: marks every enemy limb targeted by the selected part's action
+// (index 0 = first action, else second) in gPartSlotState (2 = strong/neutral/weak result),
+// and fires the one-time tutorial NIS signals the first time a matchup is shown.
+void fn_8004739C(s32 which) {
+    if (lbl_805FB09C[which] == 0) return;
+
+    u8** arr = *(u8***)(gBattle + 0xA00);
+    u8* part = *(u8**)arr[gSelectedPart];
+    PartDef def;
+    PartDbGetDef(&def, gGameDb, *(s32*)part);
+    s32 actionIdx = (which == 0) ? def.action1 : def.action2;
+    PartAction* action = (PartAction*)*(u8**)(gGameDb->data + 0x430) + actionIdx;
+    u32 mask = action->unk08;
+
+    u8* fighter = *(u8**)(gBattle + 0xA04);
+    for (s32 i = 0; i < 5; i++) {
+        FighterPartIsBroken(FighterGetSlot(fighter, i));
+        gPartSlotState[i + 5] = -1;
+    }
+
+    struct { s32 limbs[5]; s32 count; } t;
+    TargetListInit(&t);
+    TargetListDecode(&t, &mask, gSelectedPart);
+    for (s32 k = 0; k < t.count; k++) {
+        s32 limb = t.limbs[k];
+        if (FighterPartIsBroken(FighterGetSlot(fighter, limb))) {
+            limb = 4;
+            if (CheckGameProgressBitFlag(0xE) == 0) {
+                s32 inNis = (gBattle != NULL) ? (*(s32*)(gBattle + 0xAD0) == 4) : 0;
+                if (inNis == 0 && IsMultiPlayer() == 0) {
+                    CombatHUDDisableInput(0xADBF3357u);
+                    SendNISSignal(0x2163BF35u);
+                }
+            }
+        }
+        if (*(u32*)(lbl_805FBBE0 + 0x118) > 0x12C && CheckGameProgressBitFlag(0x15) == 0) {
+            s32 inNis = (gBattle != NULL) ? (*(s32*)(gBattle + 0xAD0) == 4) : 0;
+            if (inNis == 0 && IsMultiPlayer() == 0) {
+                CombatHUDDisableInput(0xADBF3357u);
+                SendNISSignal(0xB9596C7Au);
+            }
+        }
+        s32 off = limb * 4;
+        s32 r = PartMatchup(*(s32*)part, **(s32**)(*(u8**)(fighter + off)));
+        switch (r) {
+        case 0:
+        case 1:
+        case 2:
+            gPartSlotState[limb + 5] = 2;
+            break;
+        }
+    }
+    TargetListDestroy(&t, -1);
+}
+
+// 0x800476D8
+// Re-syncs every combat HUD slot (2 sides x 5): resets a slot whose cached state is -1 and that is
+// flagged, otherwise pushes the cached state when it differs from the current one.
+void CombatHudRefreshActions(void) {
+    s32* state = gPartSlotState;
+    for (s32 side = 0; side < 2; side++) {
+        u8* const* row = *(u8* const**)(gBattle + 0xA00 + side * 4);
+        for (s32 i = 0; i < 5; i++) {
+            u8* ent = row[i];
+            u8* obj = NULL;
+            if (ent != NULL) obj = *(u8**)(ent + 0x20);
+            if (obj != NULL) obj -= 0x264;
+            if (obj != NULL && fn_8006C65C(obj) != 0 && state[i] == -1) {
+                fn_8006C6AC(obj);
+            } else if (obj != NULL && state[i] != fn_8006C664(obj)) {
+                fn_8006C66C(obj, state[i]);
+            }
+        }
+        state += 5;
+    }
+    UpdateAllZoneEntities();
+}
+
+// 0x800479D8
+// Sets up the combat results screen: clears the part slot states, shows the result banner
+// (text and event depend on the battle outcome), the monster name and win/loss counters, and
+// rescales the vertical position of the banner image to the current screen height.
+void SetUpCombatResultsScreen(void) {
+    for (s32 i = 0; i < 10; i++) gPartSlotState[i] = -1;
+    CombatHudRefreshActions();
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == 0) return;
+    if (*(u32*)set != kHashCombatHud) return;
+
+    ScreenSetsActivate(gScreenSets, 0x7A1060A7);
+    u8* el = (u8*)ScreenSetFindElement(set, 0x7A1060A7);
+    if (el != 0) (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
+    CombatHud_SetLimbWidgetsFlag(1);
+    CombatHUDDisableInput(lbl_805FB0A0);
+    if (BattleFirstFighterWon(gBattle) != 0) {
+        UIText_SetString_TextID(0xF16D9879, 0x685);
+        UIEvent_SendToScreen(0x89200344, 0xB93CA1BD);
+    } else {
+        UIText_SetString_TextID(0xF16D9879, 0x58C);
+        UIEvent_SendToScreen(0xE53BC1BD, 0xB93CA1BD);
+    }
+
+    char name[0x100];
+    memset(name, 0, sizeof(name));
+    u8* title = (u8*)ScreenSetFindElement(set, kHashTitle);
+    if (title != 0) {
+        u8* mon = *(u8**)(*(u8**)(gBattle + 0xA00) + 0x1C);
+        if (mon != 0) mon -= 0xC48;
+        if (MonsterGetName(mon + 0x898, name, 0x100) <= 0) SysSprintf(name, lbl_80358AF0, 0);
+        UISetText(title, name, 1);
+        UIEvent_SendToScreen(0xD473317D, 0xB93CA1BD);
+    }
+    u8* wins = (u8*)ScreenSetFindElement(set, kHashWins);
+    if (wins != 0) {
+        s32 n = IsOnlineBattle() ? *(s32*)(gSaveSystem + 0xA28) : *(s32*)(gSaveSystem + 0x8F0);
+        UISetNumber(wins, n);
+        (*(VFnI*)(*(u8**)(wins + 0x138) + 0x2C))(wins, 2);
+    }
+    u8* losses = (u8*)ScreenSetFindElement(set, kHashLosses);
+    if (losses != 0) {
+        s32 n = IsOnlineBattle() ? *(s32*)(gSaveSystem + 0xA2C) : *(s32*)(gSaveSystem + 0x8F4);
+        UISetNumber(losses, n);
+        (*(VFnI*)(*(u8**)(losses + 0x138) + 0x2C))(losses, 2);
+    }
+    u8* banner = (u8*)ScreenSetFindElement(set, 0x1B49766F);
+    if (banner != 0) {
+        u8* tex = (u8*)(intptr_t)fn_801A1208(banner);
+        f32 texH = (f32)*(u16*)(tex + 6);
+        f32 screenH = (f32)gScreenHeight;
+        f32 videoH = (f32)VideoGetHeight(&gVideo);
+        *(f32*)(banner + 0x78) = (texH * screenH) / videoH;
+        (*(VFnI*)(*(u8**)(banner + 0x138) + 0x2C))(banner, 0x18);
+    }
+}
+
+// 0x8004859C
+// Reward-screen step: pops the current reward item's element (when the active screen set is the
+// reward screen) and sends the "next" event for the following slot, or the finish event when done.
+void ShowNextRewardItem(void) {
+    s32 start = -1;
+    s32 end = *(s32*)((u8*)gLab + 0x8);
+    if (*(s32*)((u8*)gLab + 0x3C) != 0) {
+        start = 0;
+        end += 1;
+    }
+    if (lbl_805FB0B8 > start && lbl_805FB0B8 < end) {
+        u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+        if (set == NULL) return;
+        if (*(u32*)set != 0x1B66AC94u) return;
+        u8* el = (u8*)ScreenSetFindElement(set, lbl_80358B40[lbl_805FB0B8]);
+        if (el != NULL) (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 2);
+    }
+    s32 cur = lbl_805FB0B8;
+    if (cur < end) {
+        if (cur >= 4) return;
+        UIEvent_SendToScreen(lbl_80358B30[cur], 0xCFBD5B9Eu);
+        lbl_805FB0B8 = cur + 1;
+    } else {
+        UIEvent_SendToScreen(0x629C1D26u, 0xCFBD5B9Eu);
+    }
+}
+
+// 0x800486A0
+// Greys out the combat HUD elements that belong to the input group a0 (remembered in
+// lbl_805FB0A0). Only acts while the combat HUD screen set is current.
+void CombatHUDDisableInput(u32 a0) {
+    lbl_805FB0A0 = a0;
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL || *(u32*)set != kHashCombatHud) return;
+
+    switch (a0) {
+    case 0xADBF3357u:  // "AlL": all limb elements, then fall through to the action buttons
+        HudDisableElements(set, lbl_803589D8, 5);
+        lbl_805F865C = 0;
+        // fall through
+    case kHashActions:
+        HudDisableElements(set, lbl_805F85F8, 2);
+        break;
+    case 0x24E68B02u:
+        SetPartSelected(gSelectedPart);
+        break;
+    case 0xAD4C5703u:
+        HudDisableElements(set, lbl_80358AD8, 3);
+        break;
+    case 0x3F401183u:
+    case 0x6A3C953Du: {
+        void* el = ScreenSetFindElement(set, a0);
+        if (el != NULL) fn_8019CC7C(el, 0);
+        break;
+    }
+    case 0x7B3219A5u: {
+        HudDisableElements(set, lbl_803589D8, 5);
+        void* el = ScreenSetFindElement(set, lbl_803589D8[4]);
+        if (el != NULL) fn_8019CC7C(el, 1);
+        SetPartSelected(4);
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+// 0x800488E4
+// Combat HUD: re-enables the HUD elements (limb elements + the 2 extra ones) and selects the part.
+void CombatHUDEnableInput(void) {
+    lbl_805FB0A0 = 0;
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    if (*(u32*)set != kHudSetTag) return;
+    if (*(s32*)(gBattle + 0xA4C) == 0) {
+        lbl_805F865C = 1;
+        SetPartSelected(gSelectedPart);
+    }
+    for (s32 i = 0; i < 3; i++) {
+        void* el = ScreenSetFindElement(set, lbl_80358AD8[i]);
+        if (el != NULL) fn_8019CC7C(el, 1);
+    }
+    for (s32 i = 0; i < 2; i++) {
+        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
+        if (el != NULL) fn_8019CC7C(el, 1);
+    }
+}
+
+// 0x8004937C
+// Re-enables all HUD elements, then restores the last disabled input.
+void CombatHUDRestoreDisableState(void) {
+    CombatHud_SetLimbWidgetsFlag(1);
+    CombatHUDDisableInput(lbl_805FB0A0);
+}
+
+// 0x800493A8
+// Sets the flag `on` on the 5 per-limb HUD elements and the 2 extra elements.
+void CombatHud_SetLimbWidgetsFlag(s32 on) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    if (*(u32*)set != kHudSetTag) return;
+    for (s32 i = 0; i < 5; i++) {
+        void* el = ScreenSetFindElement(set, lbl_803589D8[i]);
+        if (el != NULL) fn_8019CC7C(el, (u32)on);
+    }
+    for (s32 i = 0; i < 2; i++) {
+        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
+        if (el != NULL) fn_8019CC7C(el, (u32)on);
+    }
+}
+
+// 0x80049574
+// Initialises the three-float block at lbl_803C5318 and the choice and float records in lbl_803C5240,
+// and registers the choice destructor for shutdown.
+void CombatHud_StaticInit(void) {
+    u8* base = lbl_803C5240;
+    f32 c0 = lbl_805FD1C0;
+    f32 c4 = lbl_805FD1C4;
+
+    lbl_803C5318[0] = c0;
+    lbl_803C5318[1] = c4;
+    lbl_803C5318[2] = c0;
+
+    ChoiceInit(base + 0x5C);
+    __register_global_object(base + 0x5C, (void (*)(void*))ChoiceDestroy, base + 0x50);
+
+    *(f32*)(base + 0x68) = c0;
+    *(f32*)(base + 0x6C) = c0;
+    *(f32*)(base + 0x70) = c0;
+    *(f32*)(base + 0x74) = c0;
+    *(f32*)(base + 0x78) = c0;
+    *(f32*)(base + 0x7C) = c0;
+    *(f32*)(base + 0x80) = c0;
+    *(f32*)(base + 0x84) = c0;
+    *(f32*)(base + 0x88) = c0;
+    *(f32*)(base + 0x8C) = c4;
+    *(f32*)(base + 0x90) = c0;
+    *(f32*)(base + 0x94) = c0;
+    *(f32*)(base + 0x98) = c0;
+    *(f32*)(base + 0x9C) = c4;
+}
 }

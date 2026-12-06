@@ -44,9 +44,7 @@ void*  ScreenSetsCurrent(void* sets);                                  // 0x8018
 void   SirFinishLoad(void* loader, void** handle);                     // 0x801E6C44
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 int    SysSprintf(char* buf, const char* fmt, ...);
-void   TargetListDecode(void* t, const u32* mask, s32 side);           // 0x80216240
-void*  TargetListDestroy(void* t, s32 del);
-void   TargetListInit(void* t);                                        // 0x802161DC
+
 s32    TextIdFromHash(u32 hash);                                       // 0x80120D34
 void   TextureRelease(void* tex);                                      // 0x80184028
 u32    RandomU32(void);
@@ -56,15 +54,12 @@ void   UIScreen_PopScreen(u32 hash);
 void   UIScreen_Push(u32 hash);
 s32    WorldGetPhase(void* world);                                     // 0x800D83A8
 BOOL   ZoneIsLoaded(void* world, s32 zone);                            // 0x8012F408
-void*  ChoiceDestroy(void* c, s32 del);                                // 0x8020F394
+
 BOOL   EntityRefreshLinks(void* entity);                               // 0x8012CDFC
 void   SpawnEntity(void* a0);
-u8**   FighterGetSlot(u8* f, s32 i);                                   // 0x8020E794
-s32    PartMatchup(s32 defA, s32 defB);                                // 0x80213988
-BOOL   FighterPartIsBroken(u8** slot);
+
 void*  CharacterFind(s32 id);                                          // 0x800E876C
-void   fn_80047230(u8* out);                                           // 0x80047230 (fills the chosen-action record)
-s32    CombatHud_GetSelectedPart(void);                                              // 0x8004935C (selected part slot)
+
 BOOL   fn_8004D170(void* chr);
 void   CharacterSetMonster(u8* c, u8* monster);
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);
@@ -108,7 +103,6 @@ u8     fn_8021EE94(u8* p);
 void   SaveRemoveNotice(u8* p, u32 id);
 }
 
-extern u8*          gBattle;
 extern u8           gGame[];
 extern u8           gIdPool[];                // 0x8048A8F0
 extern void*        gLab;                     // 0x805FBBC8
@@ -120,7 +114,7 @@ extern f32          lbl_803473C0[];
 extern const char   lbl_80354800[];           // "Not found"
 extern const char   lbl_8035480C[];           // "NOT FOUND"
 extern const char   lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
-extern s32          lbl_80347DF8[];           // 0x80347DF8 (five words, default 3)
+
 extern s32          lbl_803C4E28[];
 extern u8*          lbl_803C6A70[3];
 extern u8           lbl_803C75C8[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
@@ -677,60 +671,6 @@ void fn_800E6468(u8* self, f32 dt) {
             }
         }
     }
-}
-
-struct TargetList5 { s32 limbs[5]; s32 count; };
-
-// 0x800F4564
-// Picks the matchup result for the action chosen by fn_80047230 against the opponent's parts:
-// returns 2 when the action type is 1 or no targets decode, 3 when the targets give mixed
-// matchup results (a value other than 3 that differs from the first), else the first result
-// (0..2 per target from PartMatchup, 3 when unset).
-s32 fn_800F4564(void) {
-    u8 choice[12];
-    fn_80047230(choice);
-    u8* db = gGameDb->data;
-    s32 actionIdx = *(s32*)choice;
-    u8* action = *(u8**)(db + 0x430) + actionIdx * 0x14;
-    u8** fighters = (u8**)(gBattle + 0xA00);
-    u8* mine = fighters[0];
-    u8* opp = fighters[0];
-    if (opp == mine) opp = fighters[1];
-    u8* atype = *(u8**)(db + 0x8) + *(s32*)(action + 4) * 0x24;
-    u8* myPart = *(u8**)(((u8**)mine)[CombatHud_GetSelectedPart()]);
-    if (*(s32*)(atype + 8) == 1) {
-        ChoiceDestroy(choice, -1);
-        return 2;
-    }
-    TargetList5 list;
-    TargetListInit(&list);
-    u32 mask = *(u32*)(action + 8);
-    TargetListDecode(&list, &mask, CombatHud_GetSelectedPart());
-    s32 count = list.count;
-    if (count == 0) {
-        TargetListDestroy(&list, -1);
-        ChoiceDestroy(choice, -1);
-        return 2;
-    }
-    s32 result[5];
-    for (s32 i = 0; i < 5; i++) result[i] = lbl_80347DF8[i];
-    for (s32 k = 0; k < count; k++) {
-        s32 slot = list.limbs[k];
-        if (FighterPartIsBroken(FighterGetSlot(opp, slot))) slot = 4;
-        s32 m = PartMatchup(*(s32*)myPart, ***(s32***)(((u8**)opp) + slot));
-        if (m < 3 && m >= 0) result[k] = m;
-    }
-    s32 first = result[0];
-    for (s32 k = 1; k < count; k++) {
-        if (result[k] != 3 && result[k] != first) {
-            TargetListDestroy(&list, -1);
-            ChoiceDestroy(choice, -1);
-            return 3;
-        }
-    }
-    TargetListDestroy(&list, -1);
-    ChoiceDestroy(choice, -1);
-    return result[0];
 }
 
 // 0x8010A76C

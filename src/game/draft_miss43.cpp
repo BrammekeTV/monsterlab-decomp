@@ -18,18 +18,14 @@ void QueueMovie(const char* name, u32 duration);   // 0x8000F86C (C++ linkage, g
 
 extern "C" {
 void   CharacterStartReaction(void* ch);                              // 0x8004E3D0
-void*  ChoiceDestroy(void* c, s32 del);                               // 0x8020F394
+
 void*  EventPost(s32 id, void* sender);                               // 0x801F3918
 const char* GetText(s32 id);                                          // 0x801401FC
 void   LimbPlayReaction(void* limb, u8* reaction, BOOL special);      // 0x8004F398
-s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
+
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, s32 b); // 0x80209ABC
 void   ReactionBuildHit(void* round, u8* out, s32 side);              // 0x80214F5C
-s32    RoundGetAttacker(void* round);                                 // 0x80214F48
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
-void   TargetListDecode(void* t, const u32* mask, s32 side);          // 0x80216240
-void*  TargetListDestroy(void* t, s32 del);                           // 0x80216200
-void   TargetListInit(void* t);                                       // 0x802161DC
+
 s32    fn_8000B0E4(u8* camera, u8* movieArgs);                        // 0x8000B0E4
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
 s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
@@ -44,18 +40,16 @@ s32    fn_801E9678(void* list, void* handle);                         // 0x801E9
 void*  fn_801E9D18(void* p, u32 hash, s32 size);                      // 0x801E9D18
 void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
-s32    fn_801EC880(u8* p, u32 hash);                                  // 0x801EC880
+
 BOOL   fn_801F5220(void);                                             // 0x801F5220
 u32    fn_801F38F8(u8* a3);                                           // 0x801F38F8
 void*  fn_80209814(void* v);                                          // 0x80209814
 void   fn_8020A398(s32 handle);                                       // 0x8020A398
-BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
-s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
 
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
 extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
-extern u8   lbl_8047C760[];         // 0x8047C760 (effect manager)
+
 extern s32  lbl_805FB1D0;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
@@ -330,66 +324,6 @@ void PlayMovie(u32 /*0x11*/ a0) {
     }
 }
 
-// 0x800F4FFC
-// Plays the strike sound of an attack: looks up the attacker's part and the target part from
-// the current round, and plays the sound that GameDbFindStrikeSound finds for the pair of part values.
-void PlayStrikeSoundFX(void* a0) {
-    struct Choice { s32 action; u8 flag; u8 pad[3]; s32 target; };
-    struct TargetList { s32 ids[5]; s32 count; };
-    Choice choice;
-    TargetList targets;
-    PartDef attackerDef;
-    PartDef targetDef;
-    u32 mask;
-
-    if (gBattle == NULL) return;
-    u8* round = *(u8**)(gBattle + 0xA0C);
-    if (round == NULL) return;
-    if (*(u32*)round > 2U) return;
-    s32 attacker = RoundGetAttacker(round);
-    u8* rec = *(u8**)(gBattle + 0xA0C) + attacker * 0x38;
-    choice.action = *(s32*)(rec + 0x30);
-    choice.flag = *(u8*)(rec + 0x34);
-    s32 target = *(s32*)(rec + 0x38);
-    choice.target = target;
-    if (target == -1) {
-        ChoiceDestroy(&choice, -1);
-        return;
-    }
-    u8** attackerParts = (u8**)((u8**)(gBattle + 0xA00))[attacker];
-    u8* attackerPart;
-    if (attackerParts == NULL || (attackerPart = attackerParts[target]) == NULL) {
-        ChoiceDestroy(&choice, -1);
-        return;
-    }
-    PartDbGetDef(&attackerDef, gGameDb, **(s32**)attackerPart);
-    u8* actions = *(u8**)(gGameDb->data + 0x430);
-    TargetListInit(&targets);
-    mask = *(u32*)(actions + choice.action * 0x14 + 0x8);
-    TargetListDecode(&targets, &mask, target);
-    s32 first = targets.ids[0];
-    if (first == -1) {
-        TargetListDestroy(&targets, -1);
-        ChoiceDestroy(&choice, -1);
-        return;
-    }
-    u8** targetParts = (u8**)((u8**)(gBattle + 0xA00))[1 - attacker];
-    u8* targetPart;
-    if (targetParts == NULL || (targetPart = targetParts[first]) == NULL) {
-        TargetListDestroy(&targets, -1);
-        ChoiceDestroy(&choice, -1);
-        return;
-    }
-    PartDbGetDef(&targetDef, gGameDb, **(s32**)targetPart);
-    if (*(s32*)((u8*)gGameDb + 0x10) == 1) {
-        u32 sound = (u32)GameDbFindStrikeSound(gGameDb, attackerDef.unk3C, targetDef.unk28);
-        EnsureVoiceSfx();
-        PlaySound(sound, 0, 0, 0, 0, 0);
-    }
-    TargetListDestroy(&targets, -1);
-    ChoiceDestroy(&choice, -1);
-}
-
 // 0x800F942C
 // Marks the opposing fighter's sustained-reaction flag (+0xC86) so its reaction keeps playing;
 // only when no round is active or the round state is 0-2.
@@ -402,29 +336,6 @@ void PlaySustainedAnimation(void* a0) {
         u8* ch = OpponentCharacter((u8*)a0, &side);
         *(u8*)(ch + 0xC86) = 1;
     }
-}
-
-// 0x800F4B94
-// Spawns effect a1 at the emitter named a2 (record 0xC8 bytes, position at +0x5C) of the object,
-// unless the object is a battle character whose slot reports busy.
-void PlayUnattachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
-    u8* obj = (u8*)a0;
-    if (obj == NULL) return;
-    if ((*(u32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x1000) &&
-        (*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) != NULL && gBattle != NULL &&
-        FighterPartIsBroken((u8**)((*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) + 0x28)) != 0) {
-        return;
-    }
-    u8* list = obj + 0x94;
-    s32 idx = fn_801EC880(list, a2);
-    if (idx < 0) return;
-    u8* emitter = *(u8**)(list + 0x4) + idx * 0xC8;
-    f32 posAndScale[4];
-    posAndScale[0] = *(f32*)(emitter + 0x5C);
-    posAndScale[1] = *(f32*)(emitter + 0x60);
-    posAndScale[2] = *(f32*)(emitter + 0x64);
-    posAndScale[3] = 0.0f;
-    SpawnEffectAt(lbl_8047C760, a1, posAndScale, 0);
 }
 
 // 0x800E7B34

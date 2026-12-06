@@ -12,32 +12,26 @@ extern "C++" void* gScreenSets;          // 0x805FB654
 extern "C++" StringTable* gStringTable;  // 0x805FB910
 
 extern "C" {
-u32      AlertGetLastError(void);                                        // 0x80140B58
+
 s32 MonsterGetName(u8* m, char* out, s32 size);                     // 0x8021C968
 BOOL     MonsterHasPart(u8* m, const PartInstance* p);
 u8*      PartFindOwner(PartInstance* p);
 s32      PartComputeActionCost(PartInstance* p, u32 actionKey, void* monster);
 u8       fn_8021EE94(u8* p);                                             // 0x8021EE94
 void*    PartTextGetString(u8* out, s32 idx, u8* end);                         // 0x8011AEE8
-s32      fn_800F4564(void);                                              // 0x800F4564
+
 s32      fn_80074D48(void);                                              // 0x80074D48 (current minigame object, may be 0)
 s32      fn_80075298(u8* p);                                             // 0x80075298
 void     fn_800752F4(u8* p);                                             // 0x800752F4
 void*    ScreenSetsCurrent(void* sets);                                  // 0x8018D1E4
-void*    ScreenSetFindWidget(void* set, u32 hash);                       // 0x80198E34
+
 void*    ScreenSetFindElement(void* set, u32 hash);                      // 0x80198F18
-void*    UIWidgetFindChild(void* widget, u32 hash);                      // 0x80199AEC
 
 extern u8*   lbl_805FBBE0;     // 0x805FBBE0 (save/inventory block pointer)
 extern u8*   lbl_805FAF78;     // 0x805FAF78 (monster block pointer)
 extern s32   lbl_805FAE8C;     // 0x805FAE8C (global word, game flow flag)
 extern void* lbl_805FB208[];   // 0x805FB208 (splash screen slots)
-extern f32   lbl_805F9070;     // 0x805F9070 (inspect opponent values)
-extern f32   lbl_805F9074;     // 0x805F9074
-extern f32   lbl_805F9078;     // 0x805F9078
-extern f32   lbl_805FEFA0;     // 0x805FEFA0 (sentinel constant compared against the inspect values)
-extern s8    lbl_805FB390;     // 0x805FB390
-extern s32   lbl_805FB394;     // 0x805FB394
+
 extern char  lbl_803C7120[];   // 0x803C7120 (monster name buffer)
 extern const char lbl_805F8200[];  // 0x805F8200 (empty string, fallback text)
 extern u8    lbl_804133D8[];   // 0x804133D8 (rumble channel slots, 4 entries)
@@ -256,54 +250,6 @@ u32 IsSplashScreenReady(BOOL a0) {
         ready = 1;
     }
     return ready;
-}
-
-// 0x800F47DC
-u32 IsSelectedActionRPSGood(void) {
-    return fn_800F4564() == 0;
-}
-
-// 0x800F4804
-u32 IsSelectedActionRPSNeutral(void) {
-    return (fn_800F4564() - 2) == 0;
-}
-
-// 0x800F4830
-u32 IsSelectedActionRPSBad(void) {
-    return (fn_800F4564() - 1) == 0;
-}
-
-// 0x800F485C
-u32 IsSelectedActionRPSMixed(void) {
-    return (fn_800F4564() - 3) == 0;
-}
-
-// 0x8013C600
-// Once per opponent inspect: caches three float values from the inspect widget (only while they
-// still hold the sentinel) and selects section 0x7B89ED91. Skipped when the last alert error is 0x7B89ED91.
-void InspectOpponentInit(void) {
-    void* set;
-    void* w;
-    void* c;
-
-    if (AlertGetLastError() != 0x7B89ED91U) {
-        lbl_805FB390 = 0;
-        lbl_805FB394 = 0;
-        set = ScreenSetsCurrent(gScreenSets);
-        if (set != NULL) {
-            w = ScreenSetFindWidget(set, 0xFEE5B157U);
-            if (w != NULL) {
-                c = UIWidgetFindChild(w, 0x60B15D91U);
-                if (c != NULL && lbl_805F9070 == lbl_805FEFA0 && lbl_805F9074 == lbl_805FEFA0 &&
-                    lbl_805F9078 == lbl_805FEFA0) {
-                    lbl_805F9070 = *(f32*)((u8*)c + 0x68);
-                    lbl_805F9074 = *(f32*)((u8*)c + 0x6C);
-                    lbl_805F9078 = *(f32*)((u8*)c + 0x70);
-                }
-            }
-        }
-        SetMPSection(0x7B89ED91U);
-    }
 }
 
 // 0x801B2DDC

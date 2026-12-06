@@ -17,18 +17,16 @@ typedef void (*WidgetVFn)(void* self, s32 arg);
 extern "C" {
 #include "game/script_callbacks.h"
 
-u32   AlertGetLastError(void);                                   // 0x80140B58
-s32   fn_801138F8(void);                                         // 0x801138F8
 void  fn_8000B7A8(u8* p, s32 a, s32 b);                          // 0x8000B7A8
 void  fn_8001D4FC(u8* mgr);                                      // 0x8001D4FC (lightning manager refresh)
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
 void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
-s32   fn_8004E300(void* a, s32 b);                               // 0x8004E300
+
 void  GetFriendStatusString(s32 a, s32 b);                                 // 0x8013A0A4 (callback)
 void  fn_8013A654(s32 a);                                        // 0x8013A654 (callback)
 void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (callback)
-void  fn_8013F394(s32 a);                                        // 0x8013F394
+
 void  fn_8014210C(void);                                         // 0x8014210C
 BOOL  fn_80142358(void);                                         // 0x80142358
 void  fn_8018DEF4(void* sets);                                   // 0x8018DEF4
@@ -37,8 +35,7 @@ void  fn_80199C30(void* obj);                                    // 0x80199C30
 void  fn_8019BFF8(void* obj, void* cb, void* arg);               // 0x8019BFF8
 s32   fn_80199094(void* obj);                                    // 0x80199094
 s32   fn_80199100(void* obj);                                    // 0x80199100
-s32   fn_801A3010(void* obj, void* data);                        // 0x801A3010
-void* fn_801B7198(void* anim, s32 a);                            // 0x801B7198
+
 void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
@@ -51,8 +48,7 @@ s32   fn_801F2018(u8* task, f32 dt);                                      // 0x8
 void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
 void* fn_801EF6E8(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
 BOOL  fn_801F56FC(s32 flags);                                    // 0x801F56FC
-void  fn_801F5794(s32 a);                                        // 0x801F5794
-void  fn_801F5814(s32 a);                                        // 0x801F5814
+
 void* fn_80209814(void* v);                                      // 0x80209814
 u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
 u8    fn_8021D310(u8* p);                                        // 0x8021D310
@@ -61,9 +57,6 @@ void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
 s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4
 
-void* CharacterFind(s32 id);                                     // 0x800E876C
-BOOL  MatchupIsActive(void);                                     // 0x801409FC
-void  MatchupSetReady(BOOL ready);                               // 0x8013F2A4
 void* MemAllocDefault(u32 size);                                 // 0x801D4F18 (default allocator)
 s32   PartGetCurrentHealth(const PartInstance* p);               // 0x8021EF68
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
@@ -71,10 +64,10 @@ void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 u32   StringHash(const char* s);                                 // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EF8
-void  UISetProgress(void* obj, f32 t);                           // 0x801A3FA0
+
 void  UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
-void  UIWidgetPlayAnim(void* w, u32 anim);                       // 0x80199B38
+
 extern "C++" void UpdateAllZoneEntities(void);                   // 0x80010228
 s32   WorldGetPhase(void* world);                                // 0x800D83A8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
@@ -84,20 +77,11 @@ extern u8 gLevelFlags[];                // 0x80369D60: 0x20 bytes per level, has
 extern u8 gWorldState[];                // 0x803E6D00 (first word: world pointer)
 extern u8 lbl_803C4298[];               // 0x803C4298
 extern u8* lbl_803C7404;                // 0x803C7404 (memory pool records, 0x20 bytes each)
-extern char lbl_803F2088[];             // 0x803F2088 (local monster name)
-extern char lbl_803F2210[];             // 0x803F2210 (monster name text buffer)
-extern u8 lbl_803F2250[];               // 0x803F2250 (matchup monster preset copy, 0x45 bytes)
-extern char lbl_803F2230[];             // 0x803F2230 (name edit buffer)
+
 extern u8 lbl_8047C760[];               // 0x8047C760 (effect manager)
 extern u8 lbl_8047CAC0[];               // 0x8047CAC0 (engine heaps, second one at +0x394)
 extern u8 lbl_80556AB0[];               // 0x80556AB0 (connection lock object)
-extern s32 lbl_805F90A0;                // 0x805F90A0
-extern f32 lbl_805F90A4;                // 0x805F90A4
-extern f32 lbl_805F90A8;                // 0x805F90A8
-extern f32 lbl_805F90AC;                // 0x805F90AC
-extern f32 lbl_805F90C0;                // 0x805F90C0
-extern f32 lbl_805F90C4;                // 0x805F90C4
-extern f32 lbl_805F90C8;                // 0x805F90C8
+
 extern s32 lbl_805F95F8;                // 0x805F95F8 (current memory pool index, -1 = none)
 extern u8* lbl_805FAF78;                // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
@@ -106,22 +90,7 @@ extern s32 lbl_805FB36C;                // 0x805FB36C
 extern s32 lbl_805FB37C;                // 0x805FB37C
 extern s32 lbl_805FB380;                // 0x805FB380
 extern s32 lbl_805FB384;                // 0x805FB384
-extern u8 lbl_805FB3B3;                 // 0x805FB3B3
-extern u8 lbl_805FB3B4;                 // 0x805FB3B4
-extern u8 lbl_805FB3B5;                 // 0x805FB3B5
-extern s32 lbl_805FB3B8;                // 0x805FB3B8
-extern s32 lbl_805FB3CC;                // 0x805FB3CC
-extern u8 lbl_805FB3DC;                 // 0x805FB3DC
-extern u8 lbl_805FB3DD;                 // 0x805FB3DD
-extern u8 lbl_805FB3DE;                 // 0x805FB3DE
-extern s32 lbl_805FB3E0;                // 0x805FB3E0
-extern f32 lbl_805FB3F0;                // 0x805FB3F0 (selected monster health)
-extern f32 lbl_805FB3F4;                // 0x805FB3F4 (energy)
-extern f32 lbl_805FB3F8;                // 0x805FB3F8 (attack)
-extern f32 lbl_805FB3FC;                // 0x805FB3FC (defense)
-extern s32 lbl_805FB400;                // 0x805FB400 (monster select hide countdown)
-extern u8 lbl_805FB414;                 // 0x805FB414 (matchup ready flag)
-extern s32 lbl_805FB430;                // 0x805FB430 (hash of the pushed matchup screen)
+
 extern s32* lbl_805FB798;               // 0x805FB798 (per-pool allocated byte counters)
 extern s32* lbl_805FB79C;               // 0x805FB79C (per-pool allocation counters)
 extern u8 lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
@@ -133,10 +102,10 @@ extern u8 lbl_805FB7E1;                 // 0x805FB7E1 (pool allocation disabled 
 extern s32 lbl_805FBB48;                // 0x805FBB48 (connection nesting counter)
 extern s32 lbl_805FBB64;                // 0x805FBB64
 extern void* lbl_805FBBAC;              // 0x805FBBAC (voice SFX handle)
-extern u8* lbl_805FBBE0;                // 0x805FBBE0 (save block pointer)
+
 extern const char lbl_80354800[];       // 0x80354800 (string)
 extern const char lbl_805F8200[];       // 0x805F8200 (string)
-extern const f32 lbl_80346008[];        // 0x80346008 (3 floats: 0, 0, -0.2)
+
 }
 
 extern "C++" void* gScreenSets;         // 0x805FB654
@@ -416,95 +385,6 @@ void LoginPoller(void) {
     }
 }
 
-// 0x8013F8E4
-// Script callback: the opponent left. Pops the previously pushed matchup screen, then pushes the
-// popup (0x9DE0B3FE) over whichever matchup screen is showing and remembers it in lbl_805FB430;
-// signals the game flow when none is up.
-void LostOpponent(void) {
-    if (lbl_805FB430 != 0) {
-        UIScreen_PopScreen((u32)lbl_805FB430);
-        lbl_805FB430 = 0;
-    }
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-
-    void* w = ScreenSetFindWidget(set, 0x9DE0B3FEu);
-    if (w != NULL && fn_80198C34(set, w) != 0) {
-        GameFlowSignal(0x0CAA6159, 0, 0);
-        return;
-    }
-    static const u32 kScreens[3] = { 0x2C434515u, 0x9631294Eu, 0xFEE5B157u };
-    for (s32 i = 0; i < 3; i++) {
-        w = ScreenSetFindWidget(set, kScreens[i]);
-        if (w != NULL && fn_80198C34(set, w) != 0) {
-            UIWidgetPlayAnim(w, 0x39440BA2u);  // "HideScreen"
-            UIScreen_Push(0x9DE0B3FEu);
-            lbl_805FB430 = (s32)kScreens[i];
-            return;
-        }
-    }
-    UIScreen_Push(0x9DE0B3FEu);
-    GameFlowSignal(0x0CAA6159, 0, 0);
-}
-
-// 0x8013EDFC
-// Script callback: moves the name-entry cursor widget. With an empty name it sits at the default
-// position; otherwise it is placed at the world position of the "NAME" child transformed by that
-// widget's matrix (3x4 at +0x17C), offset 2.0 in x.
-void MPNameEntryUpdateCursor(void) {
-    u8* set = *(u8**)((u8*)gScreenSets + 0x88);
-    if (set == NULL) return;
-    void* root = ScreenSetFindWidget(set, 0x68B693B2u);  // "NAME"
-    if (root == NULL) return;
-    u8* name = (u8*)UIWidgetFindChild(root, 0x68B693B2u);
-    u8* cursor = (u8*)UIWidgetFindChild(root, 0xC0E2E2ABu);
-    if (cursor == NULL || name == NULL) return;
-
-    if (lbl_803F2230[0] == 0) {
-        *(f32*)(cursor + 0x68) = lbl_805F90C0;
-        *(f32*)(cursor + 0x6C) = lbl_805F90C4;
-        *(f32*)(cursor + 0x70) = lbl_805F90C8;
-        return;
-    }
-    f32 x = *(f32*)(name + 0x1D4);
-    f32 y = *(f32*)(name + 0x1D8);
-    f32 z = *(f32*)(name + 0x1DC);
-    f32 px = *(f32*)(name + 0x1A0) + (*(f32*)(name + 0x194) * z + (*(f32*)(name + 0x17C) * x + *(f32*)(name + 0x188) * y));
-    *(f32*)(cursor + 0x68) = 2.0f + px;
-    *(f32*)(cursor + 0x6C) = lbl_805F90C4;
-    *(f32*)(cursor + 0x70) = lbl_805F90C8;
-}
-
-// 0x8013CA74
-// Script callback: resets the matchup state, opens the "inventory"/"creatures" lab book section
-// and copies the 0x45-byte matchup monster preset (record at gGameDb data +0x9180, +0x35C) into
-// lbl_803F2250.
-void MatchupPreInit(void) {
-    lbl_803F2088[0] = 0;
-    lbl_805FB3B8 = 0;
-    lbl_805FB3B3 = 0;
-    lbl_805FB414 = 0;
-    lbl_805FB3B4 = 0;
-    lbl_805FB3B5 = 0;
-    lbl_805FB3DC = 0;
-    lbl_805FB3DD = 0;
-    lbl_805FB3DE = 0;
-    lbl_805FB3CC = 0;
-    lbl_805FB3E0 = 0;
-    InitLabBooks();
-    SetBook(0xF5EF54D9u);     // "inventory"
-    SetSection(0xE5368B8Bu);  // "creatures"
-
-    u8* src = *(u8**)(gGameDb->data + 0x9180) + 0x35C + 4;
-    for (s32 k = 0; k <= 0x30; k += 4) *(u32*)(lbl_803F2250 + k) = *(u32*)(src + k);
-    for (s32 k = 0x34; k <= 0x44; k++) lbl_803F2250[k] = src[k];
-
-    fn_8013F394(0);
-    MatchupSetReady(0);
-    fn_801F5794(1);
-    fn_801F5814(0);
-}
-
 // 0x801D4A90
 // Engine allocator. In pool mode (pool index lbl_805F95F8 >= 0 and flag 0x80 / 0x100 set) bumps
 // the pool record's cursor (record: cursor +0xC, end +0x10, stats +0x14/+0x18/+0x1C), falling back
@@ -656,109 +536,6 @@ void MeshStartBouncingOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3, f32 a4) {
     *(u32*)(anim + 0x64) = (name != NULL) ? StringHash(name) : 0;
     u8 handle[8];
     fn_801E8D74(handle, list, NULL, anim);
-}
-
-// 0x8013E4D0
-// Script callback: monster select screen set-up. Resets the displayed stats, remembers the
-// preview's position and fills the stat bars (health, energy, attack, defense), the monster name
-// and the "n/m" counter, then enters the multiplayer section.
-void MonsterSelectInit(void) {
-    if ((u32)AlertGetLastError() == 0x13E20C39u) return;
-    lbl_805FB400 = 0;
-    lbl_805FB3F0 = 0.0f;
-    lbl_805FB3F4 = 0.0f;
-    lbl_805FB3F8 = 0.0f;
-    lbl_805FB3FC = 0.0f;
-    lbl_803F2210[0] = 0;
-    if (WeArePostMatchupScreen() == 0) lbl_805F90A0 = -1;
-
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        void* root = ScreenSetFindWidget(set, 0x2C434515u);
-        if (root != NULL) {
-            u8* preview = (u8*)UIWidgetFindChild(root, 0x60B15D91u);
-            if (preview != NULL && lbl_805F90A4 == -1.0f && lbl_805F90A8 == -1.0f && lbl_805F90AC == -1.0f) {
-                lbl_805F90A4 = *(f32*)(preview + 0x68);
-                lbl_805F90A8 = *(f32*)(preview + 0x6C);
-                lbl_805F90AC = *(f32*)(preview + 0x70);
-            }
-            void* bar = UIWidgetFindChild(root, 0x3E22E495u);  // "Health"
-            if (bar != NULL) {
-                lbl_805FB3F0 = Creatures_GetCurrentHP();
-                UISetProgress(bar, lbl_805FB3F0);
-            }
-            bar = UIWidgetFindChild(root, 0x67E9BE17u);  // "energy"
-            if (bar != NULL) {
-                lbl_805FB3F4 = Creatures_GetCurrentEnergy();
-                UISetProgress(bar, lbl_805FB3F4);
-            }
-            bar = UIWidgetFindChild(root, 0xB738EABDu);  // "attack"
-            if (bar != NULL) {
-                lbl_805FB3F8 = Creatures_GetCurrentAttack();
-                UISetProgress(bar, lbl_805FB3F8);
-            }
-            bar = UIWidgetFindChild(root, 0xE4E00B6Fu);  // "Defense"
-            if (bar != NULL) {
-                lbl_805FB3FC = Creatures_GetCurrentDefense();
-                UISetProgress(bar, lbl_805FB3FC);
-            }
-            void* nameText = UIWidgetFindChild(root, 0x2EADCD52u);
-            if (nameText != NULL) {
-                SysSprintf(lbl_803F2210, "%s", (const char*)Creatures_GetMonsterName());
-                UISetText(nameText, lbl_803F2210, 1);
-            }
-            void* counter = UIWidgetFindChild(root, 0x524A7A53u);
-            if (counter != NULL) {
-                char buf[24];
-                s32 n = fn_801138F8();
-                SysSprintf(buf, "%d/%d", n + 1, *(s32*)(lbl_805FBBE0 + 0x10E8));
-                UISetText(counter, buf, 1);
-            }
-        }
-    }
-    SetMPSection(0x13E20C39u);
-    SetHitBoxes(1);
-}
-
-// 0x8013E898
-// Script callback: per-frame update of the monster select preview. Keeps the preview monster at
-// its saved position (lowered while it plays animation 13), refreshes its visibility and, after
-// the hide countdown (lbl_805FB400) runs out, hides the stat overlay and the preview.
-void MonsterSelectUpdate(void) {
-    if (MatchupIsActive() == 0) return;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    void* root = ScreenSetFindWidget(set, 0x2C434515u);
-    if (root == NULL) return;
-    u8* preview = (u8*)UIWidgetFindChild(root, 0x60B15D91u);
-    if (preview == NULL) return;
-
-    if (lbl_805F90A4 == -1.0f) {
-        lbl_805F90A4 = *(f32*)(preview + 0x68);
-        lbl_805F90A8 = *(f32*)(preview + 0x6C);
-        lbl_805F90AC = *(f32*)(preview + 0x70);
-    }
-    fn_801A3010(preview, CharacterFind((s32)0xA9638202u));
-    f32 pos[3] = { lbl_805F90A4, lbl_805F90A8, lbl_805F90AC };
-    void* anim = fn_801B7198(preview + 0x140, 0);
-    if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
-        pos[0] += lbl_80346008[0];
-        pos[1] += lbl_80346008[1];
-        pos[2] += lbl_80346008[2];
-    }
-    *(f32*)(preview + 0x68) = pos[0];
-    *(f32*)(preview + 0x6C) = pos[1];
-    *(f32*)(preview + 0x70) = pos[2];
-    (*(WidgetVFn*)(*(u8**)(preview + 0x138) + 0x2C))(preview, 0x18);
-
-    if (!(*(u32*)(preview + 0x64) & 2) && lbl_805FB400 == 0) lbl_805FB400 = 3;
-    if (lbl_805FB400 > 0) {
-        lbl_805FB400 -= 1;
-        if (lbl_805FB400 == 0) {
-            UIElement_SetVisibleFlag(0x379F79BDu, 0);
-            (*(WidgetVFn*)(*(u8**)(preview + 0x138) + 0x2C))(preview, 2);
-        }
-    }
 }
 
 }  // extern "C"

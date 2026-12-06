@@ -11,12 +11,6 @@ extern "C" {
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
-struct StringTable {
-    const char** strings;
-    u8           pad[8];
-    u32          count;     // 0x0C
-};
-
 typedef void (*FreeFn)(void* p, void* heap);
 typedef s32  (*WidgetPosFn)(void* el, s32 a, f32 x, f32 y);
 typedef void (*LockedVFn)(void* obj, s32 a);
@@ -24,7 +18,6 @@ typedef void (*LockedVFn)(void* obj, s32 a);
 extern "C++" void*        SpawnHelperAttached(void* a, void* owner, void* b);   // 0x8000C508 (C++ linkage, game_spawn.cpp)
 extern "C++" void*        gEventMgr;       // 0x805FB6C8
 extern "C++" void*        gScreenSets;     // 0x805FB654
-extern "C++" StringTable* gStringTable;    // 0x805FB910
 
 extern "C" {
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
@@ -40,13 +33,12 @@ void   SirFinishLoad(void* loader, void** handle);                              
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);                 // 0x801E6138
 u32    StringHash(const char* s);                                                               // 0x801EB704
 int    SysSprintf(char* buf, const char* fmt, ...);
-void   UISetText(void* el, const char* text, s32 a);                                            // 0x8019EFC8
-void*  UIWidgetFindChild(void* widget, u32 hash);                                               // 0x80199AEC
+
 s32    WorldGetPhase(void* world);                                                              // 0x800D83A8
 void   WorldSendEvent(void* world, s32 id, int a, int b, int c);                                // 0x800D87EC
 BOOL   ZoneIsLoaded(void* world, s32 zone);                                                     // 0x8012F408
 u8*    fn_80062C80(u8* p, s32 type, u8* rec, s32 reset);                                                                      // 0x80062C80 (base ctor, returns this)
-s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                                                  // 0x8012E7B0
+
 BOOL   fn_8013E464(void);                                                                       // 0x8013E464
 void   fn_8016964C(u8* mgr, u8* tex);                                                           // 0x8016964C
 u8*    fn_8016A08C(const char* name);                                                           // 0x8016A08C (texture cache lookup)
@@ -60,7 +52,6 @@ BOOL   fn_80198C34(void* set, void* w);                                         
 char*  fn_801D8ADC(char* s);                                                                    // 0x801D8ADC
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
 void   fn_801EBA20(void* list, void* item);                                                     // 0x801EBA20
-void   fn_801EC03C(u8* p);                                                                      // 0x801EC03C
 
 extern u8          gGame[];                  // 0x803B53A0
 extern u8          gIdPool[];                // 0x8048A8F0
@@ -68,16 +59,13 @@ extern u8          gWorldState[];            // 0x803E6D00
 extern u8          lbl_80359A28[];           // 0x80359A28 (vtable)
 extern f32         lbl_80345FC0[];           // 0x80345FC0 (3 floats)
 extern u8          lbl_803C75C8[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
-extern char        lbl_803F2230[];           // 0x803F2230 (name edit buffer)
+
 extern MEMAllocator lbl_803F2870;            // 0x803F2870
 extern const char  lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
-extern const char  lbl_805F8200[];           // 0x805F8200 (empty string)
+
 extern const char  lbl_805F8EB8[];           // 0x805F8EB8 (".sir" file name format)
 extern const char  lbl_805F8EDC[];           // 0x805F8EDC (id-name buffer format)
-extern f32         lbl_805F90C0;             // 0x805F90C0
-extern f32         lbl_805F90C4;             // 0x805F90C4
-extern f32         lbl_805F90C8;             // 0x805F90C8
-extern char        lbl_805F90CC[];           // 0x805F90CC
+
 extern s32         lbl_805FB038;             // 0x805FB038 (number of combat part zones)
 extern u8*         lbl_805FB220;             // 0x805FB220 (texture load buffer)
 extern u8*         lbl_805FB224;             // 0x805FB224
@@ -86,8 +74,7 @@ extern s32         lbl_805FB22C;             // 0x805FB22C
 extern s32         lbl_805FB230;             // 0x805FB230
 extern s32         lbl_805FB234;             // 0x805FB234
 extern u8*         lbl_805FB2B8;             // 0x805FB2B8 name entry state (0x18 bytes)
-extern s32         lbl_805FB408;             // 0x805FB408
-extern s32         lbl_805FB40C;             // 0x805FB40C
+
 extern u8*         lbl_805FB5A8;             // 0x805FB5A8 (texture manager)
 extern u8*         lbl_805FB608;             // 0x805FB608 (heap-like object, free function at +4)
 extern u8*         lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
@@ -356,54 +343,6 @@ void EnterName_DelLetter(void) {
         c = 0;
         EnterName_AddLetter(&c);
     }
-}
-
-// 0x8013EB3C
-// Opens the scientist-name screen: clears the edit buffer, captures the name field's original
-// colour on first use, sets the header text from the string table (index 0x5A4) and the name
-// text to its default.
-void EnterScientistNameInit(void) {
-    lbl_803F2230[0] = 0;
-    lbl_805FB408 = 0;
-    void* set = *(void**)((u8*)gScreenSets + 0x88);
-    if (set != NULL) {
-        void* w = ScreenSetFindWidget(set, 0x68B693B2u);   // "NAME"
-        if (w != NULL) {
-            void* title = UIWidgetFindChild(w, 0x2D6ECFDEu);
-            void* field = UIWidgetFindChild(w, 0xC0E2E2ABu);
-            if (title != NULL && field != NULL) {
-                if (lbl_805F90C0 == -1.0f) {
-                    lbl_805F90C0 = *(f32*)((u8*)field + 0x68);
-                    lbl_805F90C4 = *(f32*)((u8*)field + 0x6C);
-                    lbl_805F90C8 = *(f32*)((u8*)field + 0x70);
-                }
-                const char* text;
-                if (gStringTable->strings != NULL && gStringTable->count > 0x5A4) {
-                    text = gStringTable->strings[0x5A4];
-                } else {
-                    text = lbl_805F8200;
-                }
-                UISetText(title, text, 1);
-            }
-            void* name = UIWidgetFindChild(w, 0x68B693B2u);   // "NAME"
-            if (name != NULL) UISetText(name, lbl_805F90CC, 1);
-        }
-    }
-    lbl_805FB40C = 1;
-}
-
-// 0x8004FEF8
-// Zone-unload callback for an entity part: releases its list entry at +0x94 if any, and removes
-// the object from the world if it has one at +4. Always returns 1.
-u32 EntityPartZoneUnloadCallback(u8* a0, void* a1) {
-    if (*(s32*)(a0 + 0x94) > 0) {
-        fn_801EC03C(a0 + 0x94);
-    }
-    if (*(void**)(a0 + 0x4) != NULL) {
-        fn_8012E7B0(gWorldState, a0, 1);
-        *(void**)(a0 + 0x4) = NULL;
-    }
-    return 1;
 }
 
 // 0x801BA108

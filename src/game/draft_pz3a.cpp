@@ -295,14 +295,6 @@ void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
     }
 }
 
-// Returns 1 unless the entry at self + arg1*0x14 + arg2*4 + 0x80 is -1 (the bit trick
-// tests for an all-ones value: 0 when t == -1, else 1).
-// 0x80215274
-s32 fn_80215274(u8* arg0, s32 arg1, s32 arg2) {
-    s32 t = *(s32*)(arg0 + arg1 * 0x14 + arg2 * 4 + 0x80);
-    return (s32)(((u32)((-1 - t) | (t + 1))) >> 31);
-}
-
 // Copies three floats from the source object (sets->+0x7C) into out. When the source is
 // missing, logs the debug string instead (no float args).
 // 0x8018D68C

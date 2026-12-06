@@ -23,14 +23,12 @@ void  OSUnlockMutex(u8* p);                                                // 0x
 void  OSSleepTicks(s32 hi, u32 lo);                                       // 0x8023D3C8
 f32   fn_8033F1FC(f32 y, f32 x);                                         // 0x8033F1FC (MSL atan2)
 u8*   fn_801483BC(s32 idx);                                              // 0x801483BC
-void  fn_8020F384(void* choice, s32 action, s32 flag, s32 limb);         // 0x8020F384
-void* ChoiceDestroy(void* c, s32 del);                                   // 0x8020F394
-void  __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
+
 void  fn_8020890C(u8* self);                                             // 0x8020890C
 u32   OSGetBusClock(void);                                               // 0x800000F8 read
 
 extern u8  lbl_803C4298[];
-extern u8  lbl_8055CA08[];
+
 extern u8  lbl_80556AB0[];
 extern u8  lbl_80556AC8[];
 extern u8  lbl_805FBB54[];
@@ -510,23 +508,6 @@ void fn_802086B8(u8* arg0) {
         lbl_805FBB3C = lbl_80600480;
     }
     fn_801F43B0(); /* r3/r4 = 0 are unused by the callee */
-}
-
-// 0x8020F6A4
-void PrescriptedChoices_StaticInit(void) {
-    // (object offset from base, size, limb); handle = object offset - 0xA8.
-    static const s32 kChoice[14][3] = {
-        {0xA8, 0x68, 2},  {0xB4, 0x68, 3},  {0xC0, 0xDC, 4},  {0xCC, 0xBA, 1},
-        {0xD8, 0x136, 0}, {0xE4, 0x68, 3},  {0xF0, 0x136, 0}, {0xFC, 0x68, 2},
-        {0x108, 0x68, 3}, {0x114, 0xDC, 4}, {0x120, 0xBA, 1}, {0x12C, 0x136, 0},
-        {0x138, 0x68, 3}, {0x144, 0x136, 0},
-    };
-    u8* base = lbl_8055CA08;
-    for (s32 i = 0; i < 14; i++) {
-        u8* obj = base + kChoice[i][0];
-        fn_8020F384(obj, kChoice[i][1], 0, kChoice[i][2]);
-        __register_global_object(obj, (void (*)(void*))ChoiceDestroy, base + (kChoice[i][0] - 0xA8));
-    }
 }
 
 }  // extern "C"

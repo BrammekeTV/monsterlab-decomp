@@ -284,3 +284,1405 @@ void MatchupUpdate(void) {
         UISetText(theirName, (const char*)(gPlayerNames + 0x340 + gAlertPlayerWord * 32), 1);
     UISetText(ourName, gLocalMonsterName, 1);
 }
+
+#include <math.h>
+#include <stdint.h>
+#include "game/node_ref.h"
+#include "engine/math.h"
+#include "engine/rend.h"
+#include "revolution.h"
+#include <string.h>
+#include "game/character.h"
+#include "engine/engine.h"
+#include <stdlib.h>
+
+extern "C" {
+u32   AlertGetLastError(void);                                         // 0x80140B58
+
+void* ScreenSetFindElement(void* set, u32 hash);                       // 0x80198F18
+
+const char* fn_8013E3F0(void);                                         // 0x8013E3F0 (returns &lbl_803F2088)
+
+u8    fn_8013E444(void);                                               // 0x8013E444 (returns lbl_805FB3B3)
+
+s32   fn_8013E44C(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
+
+const char* fn_8013E774(void);                                         // 0x8013E774 (returns &lbl_803F2210)
+
+void  fn_80140B8C(s32 mask);                                           // 0x80140B8C (clears bits in lbl_805FB418)
+
+extern s8   lbl_803F2098[];        // 0x803F2098 (text buffer)
+
+extern u8   lbl_803F20C4[];        // 0x803F20C4
+
+extern f32  lbl_80346014[];        // 0x80346014 (3-float offset)
+
+extern u8   lbl_80556E80[];        // 0x80556E80
+
+extern f32  lbl_805F9070;          // 0x805F9070 (inspect widget position x, -1 = unset)
+
+extern f32  lbl_805F9074;          // 0x805F9074
+
+extern f32  lbl_805F9078;          // 0x805F9078
+
+extern u8   lbl_805F9080;          // 0x805F9080
+
+extern u8   lbl_805F9081;          // 0x805F9081
+
+extern f32  lbl_805F9084;          // 0x805F9084 (matchup element position x, -1 = unset)
+
+extern f32  lbl_805F9088;          // 0x805F9088
+
+extern f32  lbl_805F908C;          // 0x805F908C
+
+extern f32  lbl_805F9090;          // 0x805F9090
+
+extern f32  lbl_805F9094;          // 0x805F9094
+
+extern f32  lbl_805F9098;          // 0x805F9098
+
+extern s32  lbl_805FB3A8;          // 0x805FB3A8
+
+extern s32  lbl_805FB3AC;          // 0x805FB3AC
+
+extern s8   lbl_805FB390;          // 0x805FB390
+
+extern s32  lbl_805FB394;          // 0x805FB394
+
+extern s8   lbl_805FB3B0;          // 0x805FB3B0
+
+extern s8   lbl_805FB3B1;          // 0x805FB3B1
+
+extern u8   lbl_805FB3B2;          // 0x805FB3B2
+
+extern u8*  lbl_805FB3BC;          // 0x805FB3BC
+
+extern u8*  lbl_805FB3C8;          // 0x805FB3C8
+
+extern s32  lbl_805FB3CC;          // 0x805FB3CC
+
+extern s32  lbl_805FB3E0;          // 0x805FB3E0
+
+extern s32  lbl_805FB3E8;          // 0x805FB3E8
+
+extern f32  lbl_805FB410;          // 0x805FB410
+
+extern u8   lbl_805FB414;          // 0x805FB414
+
+extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+
+extern f32  lbl_805FEFA0;          // 0x805FEFA0 (-1.0f sentinel)
+
+extern f32  lbl_805FEFA4;          // 0x805FEFA4 (0.0f)
+
+extern f32  lbl_805FEFB0;          // 0x805FEFB0 (-1.0f sentinel)
+}
+
+static const u32 kHashHealth = 0x3E22E495u;   // "health"
+
+static const u32 kHashEnergy = 0x67E9BE17u;   // "energy"
+
+static const u32 kHashAttack = 0xB738EABDu;   // "attack"
+
+static const u32 kHashDefense = 0xE4E00B6Fu;  // "defense"
+
+static const u32 kHashTimer = 0x9D841CAAu;    // "timer"
+
+extern "C" {
+void  fn_8014210C(void);                                              // 0x8014210C
+
+BOOL  fn_80142358(void);                                              // 0x80142358
+
+void  fn_801F33C8(f32 a, f32 b);                                      // 0x801F33C8
+
+BOOL  fn_801F56FC(s32 flags);                                         // 0x801F56FC
+
+extern f32     lbl_805FB424;        // 0x805FB424
+
+extern f32     lbl_805FB428;        // 0x805FB428
+
+extern f32     lbl_805FB918;        // 0x805FB918 (frame time step)
+
+extern f32     lbl_805FB91C;        // 0x805FB91C
+}
+
+static const u32 kEventMatchupTimeout = 0x11A4EB2Bu;
+
+// True when the button or pad combination that cancels the matchup countdown is pressed.
+static inline BOOL MatchupCancelPressed(void) {
+    if (fn_801F56FC(0x10) != 0 && fn_80142358() != 0) return 1;
+    if ((fn_801F56FC(4) != 0 || fn_801F56FC(8) != 0) && fn_80142358() != 0) return 1;
+    return 0;
+}
+
+extern "C" {
+s32    fn_8019CD14(void* el);                                                                  // 0x8019CD14
+
+extern u8          lbl_80375C48[];        // 0x80375C48 (friend list hash tables at +0xE8/+0xF8/+0x108)
+
+extern char        lbl_803F2230[];        // 0x803F2230 (name edit buffer)
+}
+
+typedef void (*ObjFn)(u8*);
+
+typedef void (*ObjIntFn)(u8*, s32);
+
+extern "C" {
+s32    fn_801138F8(void);                                            // 0x801138F8
+
+extern s32  lbl_805F90A0;                  // 0x805F90A0
+}
+
+struct StringTable {
+    const char** strings;
+    u8           pad[8];
+    u32          count;     // 0x0C
+};
+
+extern "C++" StringTable* gStringTable;    // 0x805FB910
+
+extern "C" {
+extern const char  lbl_805F8200[];           // 0x805F8200 (empty string)
+
+extern f32         lbl_805F90C0;             // 0x805F90C0
+
+extern f32         lbl_805F90C4;             // 0x805F90C4
+
+extern f32         lbl_805F90C8;             // 0x805F90C8
+
+extern char        lbl_805F90CC[];           // 0x805F90CC
+
+extern s32         lbl_805FB408;             // 0x805FB408
+
+extern s32         lbl_805FB40C;             // 0x805FB40C
+
+void     fn_8013AFF0(void);                                  // 0x8013AFF0
+
+char*    strcpy(char* d, const char* s);
+
+extern u32  lbl_805F9030;
+
+extern u32  lbl_803F0E30[];
+
+extern u32  lbl_803F0F30[];
+
+extern s32  lbl_805FB35C;
+
+s32   fn_80139FF0(void);                                             // 0x80139FF0 (friend code verified flag == 1)
+
+u64   fn_8013A004(void);                                             // 0x8013A004 (verified friend code, hi:lo)
+
+char* fn_8013A010(void);                                             // 0x8013A010 (friend code display buffer)
+
+void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
+
+void  fn_8013A654(s32 a);                                            // 0x8013A654 (callback)
+
+void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
+
+void  OSLockMutex(u8* p);                                            // 0x8023A5B0
+
+void  OSUnlockMutex(u8* p);                                            // 0x8023A68C
+
+s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4
+
+s32   fn_802FABA4(u8* rec);                                          // 0x802FABA4 (record slot is unused)
+
+void  fn_802FB13C(u8* rec, u64 code);                                // 0x802FB13C (store a friend code)
+
+extern u8   lbl_80556AB0[];         // 0x80556AB0 (connection lock object)
+
+extern s32  lbl_805FB360;           // 0x805FB360 (list scroll offset)
+
+extern s32  lbl_805FBB48;           // 0x805FBB48 (connection nesting counter)
+}
+
+// Virtual slot calls: the vtable pointer is read from the object, the callee gets the object as this.
+typedef void (*VFnThis)(void*);
+
+typedef void (*VFnThisS32)(void*, s32);
+
+extern void* lbl_805FB964;              // 0x805FB964 movie player
+
+extern s32  lbl_805FB378;               // 0x805FB378
+
+extern s32  lbl_805FB388;               // 0x805FB388 (invited code, high word)
+
+extern s32  lbl_805FB38C;               // 0x805FB38C (invited code, low word)
+
+extern f32  lbl_805FEFE8;               // 0x805FEFE8 float constant (countdown start)
+
+extern u32  gAlertPlayerWord;           // 0x805F9030
+
+extern "C" {
+s32    fn_8019CC7C(void* el, u32 flag);                              // 0x8019CC7C
+
+s32    fn_801F57C4(void);                                            // 0x801F57C4
+
+void   fn_801F5714(s32 flags);                                       // 0x801F5714
+
+void   fn_801F5734(void* arg);                                       // 0x801F5734
+
+void   fn_801F5794(s32 a);                                           // 0x801F5794
+
+void   fn_801F51DC(s32 flag);                                        // 0x801F51DC
+
+void   fn_801F57B8(void);                                            // 0x801F57B8
+
+BOOL    fn_80198C34(void* set, void* w);
+}
+
+static const u32 kHashNAME = 0x68B693B2u;  // "NAME"
+
+extern "C" {
+extern u8 lbl_805FB3B3;                  // 0x805FB3B3
+
+extern s32 lbl_805FB3B8;                 // 0x805FB3B8
+
+extern u8* lbl_805FB3C0;                 // 0x805FB3C0
+
+typedef s32 (*MonsterVFn)(u8* obj, s32 arg);
+
+static const u32 kHashName = 0x68B693B2u;  // "NAME"
+
+// Refreshes the name text element on the current screen set from the name buffer.
+static void NameRefreshText(void) {
+    u8* list = *(u8**)((u8*)gScreenSets + 0x88);
+    if (list != NULL) {
+        u8* w = (u8*)ScreenSetFindWidget(list, kHashName);
+        if (w != NULL) {
+            u8* el = (u8*)UIWidgetFindChild(w, kHashName);
+            if (el != NULL) UISetText(el, lbl_803F2230, 1);
+        }
+    }
+}
+}
+
+typedef void (*WidgetVFn)(void* self, s32 arg);
+
+extern "C" {
+void  fn_801F5814(s32 a);                                        // 0x801F5814
+
+void* CharacterFind(s32 id);                                     // 0x800E876C
+
+extern char lbl_803F2088[];             // 0x803F2088 (local monster name)
+
+extern char lbl_803F2210[];             // 0x803F2210 (monster name text buffer)
+
+extern u8 lbl_803F2250[];               // 0x803F2250 (matchup monster preset copy, 0x45 bytes)
+
+extern f32 lbl_805F90A4;                // 0x805F90A4
+
+extern f32 lbl_805F90A8;                // 0x805F90A8
+
+extern f32 lbl_805F90AC;                // 0x805F90AC
+
+extern u8 lbl_805FB3B4;                 // 0x805FB3B4
+
+extern u8 lbl_805FB3B5;                 // 0x805FB3B5
+
+extern u8 lbl_805FB3DC;                 // 0x805FB3DC
+
+extern u8 lbl_805FB3DD;                 // 0x805FB3DD
+
+extern u8 lbl_805FB3DE;                 // 0x805FB3DE
+
+extern f32 lbl_805FB3F0;                // 0x805FB3F0 (selected monster health)
+
+extern f32 lbl_805FB3F4;                // 0x805FB3F4 (energy)
+
+extern f32 lbl_805FB3F8;                // 0x805FB3F8 (attack)
+
+extern f32 lbl_805FB3FC;                // 0x805FB3FC (defense)
+
+extern s32 lbl_805FB400;                // 0x805FB400 (monster select hide countdown)
+
+extern s32 lbl_805FB430;                // 0x805FB430 (hash of the pushed matchup screen)
+
+extern const f32 lbl_80346008[];        // 0x80346008 (3 floats: 0, 0, -0.2)
+}
+
+extern u8          lbl_803F2298[];            // 0x803F2298 (empty text)
+
+extern "C" {
+void   fn_801420EC(void);                                             // 0x801420EC
+
+extern s32     lbl_803C4E28[];         // 0x803C4E28 (combat part zone-loaded flags)
+
+extern f32     lbl_805F90D0;           // 0x805F90D0
+
+extern s32     lbl_805FB034;           // 0x805FB034
+
+extern s32     lbl_805FB038;           // 0x805FB038 (number of combat part zones)
+
+extern s32     lbl_805FB438;           // 0x805FB438
+
+s32    fn_801132BC(s32 v);
+
+extern const char lbl_805F90D4[];
+
+extern u8 lbl_805FB41C;
+}
+
+typedef s32 (*VSlotFn)(void* self, s32 arg);
+
+static const u32 kHashAlertIcon     = 0x207AC964u;  // "Alert_icon"
+
+extern "C" {
+void     __register_global_object(void* obj, void (*dtor)(void*), void* handle);
+
+u8*      fn_8020EAD4(u8* p);                            // 0x8020EAD4
+
+void     OwnedMonster_Delete(u8* p, s32 del);                   // 0x8020EB44 (deleting dtor)
+
+extern f32 lbl_805FEFB4;   // 0x805FEFB4 (float constant)
+
+extern f32 lbl_805FEFBC;   // 0x805FEFBC (float constant)
+
+extern u8  lbl_803F2200[]; // 0x803F2200 (three-float block)
+
+extern u8  lbl_803F20B8[]; // 0x803F20B8 (global object handle)
+
+extern u8 lbl_803F2078[];  // 0x803F2078 (vec3 global)
+
+extern u8 lbl_803F2220[];  // 0x803F2220 (vec3 global)
+
+extern u8 lbl_803F2240[];  // 0x803F2240 (vec3 global)
+}
+
+extern u8 lbl_805FB398[];
+
+extern u8 lbl_805FB39C[];
+
+extern u8 lbl_805FB3A0[];
+
+extern u8 lbl_805FB3A4[];
+
+extern u8 lbl_805FB3C4[];
+
+extern "C" f32 fn_8013E3FC(void);  // 0x8013E3FC
+
+extern "C" f32 fn_8013E404(void);  // 0x8013E404
+
+extern "C" f32 fn_8013E40C(void);  // 0x8013E40C
+
+extern "C" f32 fn_8013E414(void);  // 0x8013E414
+
+extern "C" {
+void fn_8013F394(s32 arg0);  // 0x8013F394
+}
+
+extern "C" {
+// 0x8013BFA8
+// Matchup teardown: when no error is up and the movie player is idle, stops it, clears the
+// matchup state words and resets the alert word, then signals the matchup-exit event.
+void MatchupCleanup(void) {
+    if ((fn_801F57C4() == 0) && ((fn_801F56FC(0x800) == 0) || (IsShowingError() != 0))) {
+        if ((lbl_805FB964 != NULL) && (*(u8*)((u8*)lbl_805FB964 + 0xB0) == 0)) {
+            (*(VFnThis*)(*(u8**)lbl_805FB964 + 0x54))(lbl_805FB964);
+        }
+        lbl_805FB378 = 0;
+        fn_801F5734(NULL);
+        fn_801F5794(0);
+        fn_801F51DC(0);
+        fn_801F57B8();
+        lbl_805FB38C = 0;
+        gAlertPlayerWord = 0x40;
+        lbl_805FB388 = 0;
+        fn_801F5714(-1);
+    }
+    GameFlowSignal(0x32984033, 0, 0);
+}
+
+// 0x8013C06C
+// Stores the name string into the active slot record (+0x340), clears bit 0 of +0x35C and
+// sets the flag bit for the four slots that follow the current list index.
+void fn_8013C06C(u8* name) {
+    u8* rec;
+    s32 k;
+
+    if (lbl_805F9030 != 0x40) {
+        rec = lbl_80556E80 + (lbl_805F9030 << 5);
+        strcpy((char*)(rec + 0x340), (const char*)name);
+        rec = lbl_80556E80 + (lbl_805F9030 << 5);
+        *(u32*)(rec + 0x35C) &= ~1u;
+        *(u32*)(rec + 0x358) &= ~0u;
+        SaveManager_SaveOptions();
+        for (k = 0; k < 4; k++) {
+            u32 slot = lbl_803F0E30[lbl_805FB35C + k];
+            lbl_803F0F30[slot] |= 1;
+        }
+        fn_8013AFF0();
+    }
+}
+
+// 0x8013C1A4
+// Shows the four floaty elements of the selected row (hash tables at +0xD8/+0xE8/+0xF8/+0x108)
+// and highlights the last one.
+void FriendListShowFloaty(void) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    u8* w = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
+    if (w == NULL) return;
+
+    u8* a = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xD8 + lbl_805FB360 * 4));
+    if (a == NULL) return;
+    (*(ObjIntFn*)(*(u8**)(a + 0x138) + 0x2C))(a, 2);
+
+    u8* b = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xE8 + lbl_805FB360 * 4));
+    if (b != NULL) {
+        (*(ObjIntFn*)(*(u8**)(b + 0x138) + 0x2C))(b, 2);
+    }
+    u8* c = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xF8 + lbl_805FB360 * 4));
+    if (c != NULL) {
+        (*(ObjIntFn*)(*(u8**)(c + 0x138) + 0x2C))(c, 2);
+    }
+    u8* hashes = lbl_80375C48 + 0x108;
+    u8* d = (u8*)UIWidgetFindChild(w, *(u32*)(hashes + lbl_805FB360 * 4));
+    if (d != NULL) {
+        (*(ObjIntFn*)(*(u8**)(d + 0x138) + 0x2C))(d, 2);
+        MatchupSetHighlight(w, *(u32*)(hashes + lbl_805FB360 * 4), TRUE);
+    }
+}
+
+// 0x8013C2E4
+// Hides the 4 friend-list floaty entries (hide slot 2 on the name widget, plus slots 0xC/0x30
+// on the other two) unless they are active and `force` != 1.
+void FriendListHideFloaty(BOOL force) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    u8* w = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
+    if (w == NULL) return;
+    for (s32 i = 0; i < 4; i++) {
+        u8* a = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xE8 + i * 4));
+        u8* b = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xF8 + i * 4));
+        u8* c = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0x108 + i * 4));
+        if (a != NULL && ((u32)force == 1 || fn_8019CD14(a) == 0)) {
+            (*(ObjIntFn*)(*(u8**)(a + 0x138) + 0x30))(a, 2);
+            if (b != NULL) {
+                (*(ObjFn*)(*(u8**)(b + 0x138) + 0xC))(b);
+                (*(ObjIntFn*)(*(u8**)(b + 0x138) + 0x30))(b, 2);
+            }
+            if (c != NULL) {
+                (*(ObjFn*)(*(u8**)(c + 0x138) + 0xC))(c);
+                (*(ObjIntFn*)(*(u8**)(c + 0x138) + 0x30))(c, 2);
+            }
+        }
+    }
+}
+
+// 0x8013C464
+// Adds the verified friend code to the first free friend record, with the display name,
+// flag bit 0 set; saves the options.
+void FriendsListAddFriend(void) {
+    if (fn_80139FF0() == 0) return;
+
+    OSLockMutex(lbl_80556AB0);
+    lbl_805FBB48 += 1;
+    u64 code = fn_8013A004();
+    for (s32 i = 0; i < 64; i++) {
+        if (fn_802FABA4(lbl_80556E80 + 0x40 + i * 0xC) == 0) {
+            fn_802FB13C(lbl_80556E80 + i * 0xC + 0x40, code);
+            u8* e = lbl_80556E80 + i * 0x20;
+            strcpy((char*)(e + 0x340), fn_8013A010());
+            *(u32*)(e + 0x354) = (u32)code;
+            *(u32*)(e + 0x350) = (u32)(code >> 32);
+            *(u32*)(e + 0x35C) = *(u32*)(e + 0x35C) | 1;
+            break;
+        }
+    }
+    SaveManager_SaveOptions();
+    fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)fn_8013A654, 0);
+    OSUnlockMutex(lbl_80556AB0);
+    lbl_805FBB48 -= 1;
+}
+
+// 0x8013C600
+// Once per opponent inspect: caches three float values from the inspect widget (only while they
+// still hold the sentinel) and selects section 0x7B89ED91. Skipped when the last alert error is 0x7B89ED91.
+void InspectOpponentInit(void) {
+    void* set;
+    void* w;
+    void* c;
+
+    if (AlertGetLastError() != 0x7B89ED91U) {
+        lbl_805FB390 = 0;
+        lbl_805FB394 = 0;
+        set = ScreenSetsCurrent(gScreenSets);
+        if (set != NULL) {
+            w = ScreenSetFindWidget(set, 0xFEE5B157U);
+            if (w != NULL) {
+                c = UIWidgetFindChild(w, 0x60B15D91U);
+                if (c != NULL && lbl_805F9070 == lbl_805FEFA0 && lbl_805F9074 == lbl_805FEFA0 &&
+                    lbl_805F9078 == lbl_805FEFA0) {
+                    lbl_805F9070 = *(f32*)((u8*)c + 0x68);
+                    lbl_805F9074 = *(f32*)((u8*)c + 0x6C);
+                    lbl_805F9078 = *(f32*)((u8*)c + 0x70);
+                }
+            }
+        }
+        SetMPSection(0x7B89ED91U);
+    }
+}
+
+// 0x8013C6CC
+// Script callback InspectOpponentUpdate: while a matchup is active, fills the stat bars and name
+// text once, keeps the inspect widget positioned (with the +0x80346014 offset while its animation
+// is in state 13), and updates the matchup ready flag and the countdown text.
+void InspectOpponentUpdate(void) {
+    typedef void (*Fn)(u8*, s32);
+    if (MatchupIsActive() == 0) return;
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    u8* widget = (u8*)ScreenSetFindWidget(set, 0xFEE5B157u);
+    if (widget != NULL) {
+        if (lbl_805FB390 == 0) {
+            lbl_805FB390 = 1;
+            u8* bar = (u8*)UIWidgetFindChild(widget, kHashHealth);
+            if (bar != NULL) UISetProgress(bar, fn_8013E3FC());
+            bar = (u8*)UIWidgetFindChild(widget, kHashEnergy);
+            if (bar != NULL) UISetProgress(bar, fn_8013E404());
+            bar = (u8*)UIWidgetFindChild(widget, kHashAttack);
+            if (bar != NULL) UISetProgress(bar, fn_8013E40C());
+            bar = (u8*)UIWidgetFindChild(widget, kHashDefense);
+            if (bar != NULL) UISetProgress(bar, fn_8013E414());
+            bar = (u8*)UIWidgetFindChild(widget, 0x2EADCD52u);
+            if (bar != NULL) UISetText(bar, fn_8013E3F0(), 1);
+        }
+        u8* el = (u8*)UIWidgetFindChild(widget, 0x60B15D91u);
+        if (el != NULL) {
+            if (lbl_805FEFA0 == lbl_805F9070) {
+                lbl_805F9070 = *(f32*)(el + 0x68);
+                lbl_805F9074 = *(f32*)(el + 0x6C);
+                lbl_805F9078 = *(f32*)(el + 0x70);
+            }
+            fn_801A3010(el, (void*)(intptr_t)fn_8013E44C());
+            f32 pos[3];
+            pos[1] = lbl_805F9074;
+            pos[0] = lbl_805F9070;
+            pos[2] = lbl_805F9078;
+            void* anim = fn_801B7198(el + 0x140, 0);
+            if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
+                pos[0] = pos[0] + lbl_80346014[0];
+                pos[1] = pos[1] + lbl_80346014[1];
+                pos[2] = pos[2] + lbl_80346014[2];
+            }
+            *(f32*)(el + 0x68) = pos[0];
+            *(f32*)(el + 0x6C) = pos[1];
+            *(f32*)(el + 0x70) = pos[2];
+            (*(Fn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
+            if (!(*(s32*)(el + 0x64) & 2) && lbl_805FB394 == 0) lbl_805FB394 = 3;
+            if (lbl_805FB394 > 0) {
+                lbl_805FB394 = lbl_805FB394 - 1;
+                if (lbl_805FB394 == 0) {
+                    UIElement_SetVisibleFlag(0x379F79BDu, 0);
+                    (*(Fn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
+                }
+            }
+        }
+    }
+    if (fn_8013E444() == 1) MatchupSetReady(1);
+    else MatchupSetReady(0);
+    if (lbl_805FB414 == 1) {
+        u8* w = (u8*)ScreenSetFindWidget(set, 0x43538242u);
+        if (w != NULL && UIWidgetFindChild(w, kHashTimer) != NULL) {
+            u8* txt = (u8*)UIWidgetFindChild(w, 0x29DD4A4Eu);
+            if (txt != NULL) {
+                if (lbl_805FEFA4 == lbl_805FB410) fn_801F5724(0x2000);
+                char buf[16];
+                SysSprintf(buf, "0:%0.02d", (s32)lbl_805FB410);
+                UISetText(txt, buf, 1);
+            }
+        }
+    }
+}
+
+// 0x8013CA54
+// Resets the global vec3 to (0, 1, 0).
+void fn_8013CA54(void) {
+    *(f32*)(lbl_803F2078 + 0x0) = 0.0f;
+    *(f32*)(lbl_803F2078 + 0x4) = 1.0f;
+    *(f32*)(lbl_803F2078 + 0x8) = 0.0f;
+}
+
+// 0x8013CA74
+// Script callback: resets the matchup state, opens the "inventory"/"creatures" lab book section
+// and copies the 0x45-byte matchup monster preset (record at gGameDb data +0x9180, +0x35C) into
+// lbl_803F2250.
+void MatchupPreInit(void) {
+    lbl_803F2088[0] = 0;
+    lbl_805FB3B8 = 0;
+    lbl_805FB3B3 = 0;
+    lbl_805FB414 = 0;
+    lbl_805FB3B4 = 0;
+    lbl_805FB3B5 = 0;
+    lbl_805FB3DC = 0;
+    lbl_805FB3DD = 0;
+    lbl_805FB3DE = 0;
+    lbl_805FB3CC = 0;
+    lbl_805FB3E0 = 0;
+    InitLabBooks();
+    SetBook(0xF5EF54D9u);     // "inventory"
+    SetSection(0xE5368B8Bu);  // "creatures"
+
+    u8* src = *(u8**)(gGameDb->data + 0x9180) + 0x35C + 4;
+    for (s32 k = 0; k <= 0x30; k += 4) *(u32*)(lbl_803F2250 + k) = *(u32*)(src + k);
+    for (s32 k = 0x34; k <= 0x44; k++) lbl_803F2250[k] = src[k];
+
+    fn_8013F394(0);
+    MatchupSetReady(0);
+    fn_801F5794(1);
+    fn_801F5814(0);
+}
+
+// 0x8013CC60
+// Script callback MatchupInit: resets the matchup UI state, caches the two screen elements'
+// positions, fills the name/stat texts of the matchup widget, then clears two flag bits and
+// switches to the MP section with hit boxes on. Does nothing while the last alert is 0x9D31BDAB.
+void MatchupInit(void) {
+    if (AlertGetLastError() == 0x9D31BDABu) return;
+    lbl_805FB3B0 = 0;
+    lbl_805FB3B1 = 0;
+    lbl_805FB3B2 = 0;
+    lbl_805F9080 = 1;
+    lbl_805F9081 = 1;
+    lbl_805FB3E8 = 0;
+    lbl_805FB3E0 = 1;
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        u8* el = (u8*)ScreenSetFindElement(set, 0x8FB60C54u);
+        lbl_805FB3BC = el;
+        if (el != NULL && lbl_805FEFB0 == lbl_805F9084 && lbl_805FEFB0 == lbl_805F9088 && lbl_805FEFB0 == lbl_805F908C) {
+            lbl_805F9084 = *(f32*)(el + 0x68);
+            lbl_805F9088 = *(f32*)(el + 0x6C);
+            lbl_805F908C = *(f32*)(el + 0x70);
+        }
+        el = (u8*)ScreenSetFindElement(set, 0x6530D136u);
+        lbl_805FB3C8 = el;
+        if (el != NULL) {
+            lbl_805F9090 = *(f32*)(el + 0x68);
+            lbl_805F9094 = *(f32*)(el + 0x6C);
+            lbl_805F9098 = *(f32*)(el + 0x70);
+        }
+        if (lbl_805FB3CC != 0) *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
+        u8* widget = (u8*)ScreenSetFindWidget(set, 0x9631294Eu);
+        if (widget != NULL && UIWidgetFindChild(widget, 0x4DD41D3Du) != NULL) {
+            u8* a = (u8*)UIWidgetFindChild(widget, 0x514126CCu);
+            u8* b = (u8*)UIWidgetFindChild(widget, 0xC3F30972u);
+            if (a != NULL && b != NULL) {
+                UISetText(a, (const char*)(lbl_80556E80 + 0xB40), 1);
+                UISetText(b, fn_8013E774(), 1);
+            }
+            char buf[16];
+            a = (u8*)UIWidgetFindChild(widget, 0x9C492A14u);
+            b = (u8*)UIWidgetFindChild(widget, 0x674FFA87u);
+            if (a != NULL && b != NULL) {
+                SysSprintf(buf, "%d", *(s32*)(lbl_805FBBE0 + 0xA28));
+                UISetText(a, buf, 1);
+                SysSprintf(buf, "%d", *(s32*)(lbl_805FBBE0 + 0xA2C));
+                UISetText(b, buf, 1);
+            }
+            a = (u8*)UIWidgetFindChild(widget, 0xC8487776u);
+            if (a != NULL) UISetText(a, (const char*)lbl_803F2098, 1);
+            a = (u8*)UIWidgetFindChild(widget, 0xEBD7F8E4u);
+            b = (u8*)UIWidgetFindChild(widget, 0xDA859649u);
+            if (a != NULL && b != NULL) {
+                SysSprintf(buf, "%d", lbl_805FB3A8);
+                UISetText(a, buf, 1);
+                SysSprintf(buf, "%d", lbl_805FB3AC);
+                UISetText(b, buf, 1);
+            }
+        }
+    }
+    fn_80140B8C(0x10);
+    fn_80140B8C(8);
+    SetMPSection(0x9D31BDABu);
+    SetHitBoxes(1);
+}
+
+// 0x8013DD1C
+// Posts event 0x40 and clears the two monster-change flags.
+void SendMonsterChangePacket(void) {
+    EventPost(0x40, NULL);
+    lbl_805FB3B8 = 0;
+    lbl_805FB3B3 = 0;
+}
+
+// 0x8013DD50
+// Accept button for a matchup: posts event 0x41 and sets the accepted flag.
+void MatchupAcceptFight(void) {
+    EventPost(0x41, NULL);
+    lbl_805FB3B8 = 1;
+}
+
+// 0x8013DD80
+// Cancel button for a matchup: posts event 0x42 and clears the flags.
+void MatchupCancel(void) {
+    EventPost(0x42, NULL);
+    lbl_805FB3B8 = 0;
+    lbl_805FB3B3 = 0;
+}
+
+// 0x8013DDB4
+// Per-frame matchup update: fetches the remote monster once the local creature is loaded,
+// counts down the wait timer and then plays the follow-up virtual call on the monster object.
+void MatchupShowMyMonster(void) {
+    if (lbl_805FB3BC != NULL) {
+        if (Creatures_GetCreatureLoaded() != 0 && !(*(u32*)(lbl_805FB3BC + 0x64) & 2) && lbl_805FB3E8 == 0) {
+            u8* remote = (u8*)MatchupGetRemoteData();
+            lbl_805FB3C0 = remote;
+            if (remote != NULL) {
+                fn_801A3010(lbl_805FB3BC, remote);
+                lbl_805FB3E8 = 3;
+            }
+        }
+        if (lbl_805FB3E8 > 0) {
+            lbl_805FB3E8 -= 1;
+            if (lbl_805FB3E8 == 0) {
+                if (lbl_805F9080 != 0) {
+                    lbl_805F9080 = 0;
+                    UIElement_SetVisibleFlag(0x363BBFFF, 0);
+                }
+                (*(MonsterVFn*)(*(u8**)(lbl_805FB3BC + 0x138) + 0x2C))(lbl_805FB3BC, 2);
+            }
+        }
+    }
+}
+
+// 0x8013E264
+// Enables the three hit-test groups when arg0 == 1, otherwise disables them.
+void fn_8013E264(s32 arg0) {
+    if ((u32)arg0 == 1U) {
+        UIGroup_EnableHitTest(0x4DD41D3DU);
+        UIGroup_EnableHitTest(0x4D2C3770U);
+        UIGroup_EnableHitTest(0x7CC42DEDU);
+        return;
+    }
+    UIGroup_DisableHitTest(0x4DD41D3DU);
+    UIGroup_DisableHitTest(0x4D2C3770U);
+    UIGroup_DisableHitTest(0x7CC42DEDU);
+}
+
+// 0x8013E3BC
+// Copies up to 15 characters of src into the shared name buffer and returns it.
+char* fn_8013E3BC(const char* src) {
+    return strncpy((char*)lbl_803F2088, src, 15);
+}
+}
+
+// 0x8013E3D0
+extern "C" void fn_8013E3D0(f32 f1) {
+    *(f32*)lbl_805FB398 = f1;
+}
+
+// 0x8013E3D8
+extern "C" void fn_8013E3D8(f32 f1) {
+    *(f32*)lbl_805FB39C = f1;
+}
+
+// 0x8013E3E0
+extern "C" void fn_8013E3E0(f32 f1) {
+    *(f32*)lbl_805FB3A0 = f1;
+}
+
+// 0x8013E3E8
+extern "C" void fn_8013E3E8(f32 f1) {
+    *(f32*)lbl_805FB3A4 = f1;
+}
+
+// 0x8013E3FC
+extern "C" f32 fn_8013E3FC(void) {
+    return *(f32*)lbl_805FB398;
+}
+
+// 0x8013E404
+extern "C" f32 fn_8013E404(void) {
+    return *(f32*)lbl_805FB39C;
+}
+
+// 0x8013E40C
+extern "C" f32 fn_8013E40C(void) {
+    return *(f32*)lbl_805FB3A0;
+}
+
+// 0x8013E414
+extern "C" f32 fn_8013E414(void) {
+    return *(f32*)lbl_805FB3A4;
+}
+
+// 0x8013E41C
+extern "C" void fn_8013E41C(s32 a3) {
+    lbl_805FB3A8 = a3;
+}
+
+// 0x8013E424
+extern "C" void fn_8013E424(s32 a3) {
+    lbl_805FB3AC = a3;
+}
+
+// 0x8013E42C
+extern "C" void fn_8013E42C(s32 a3) {
+    lbl_805FB3B5 = (u8)a3;
+}
+
+// 0x8013E434
+extern "C" void fn_8013E434(s32 a3) {
+    lbl_805FB3B8 = a3;
+}
+
+// 0x8013E43C
+extern "C" void fn_8013E43C(s32 a3) {
+    lbl_805FB3B3 = (u8)a3;
+}
+
+// 0x8013E454
+extern "C" void fn_8013E454(s32 a3) {
+    *(s32*)lbl_805FB3C4 = a3;
+}
+
+// 0x8013E45C
+extern "C" void fn_8013E45C(s32 a3) {
+    lbl_805FB3DC = (u8)a3;
+}
+
+extern "C" {
+// 0x8013E46C
+// Same as fn_8012F64C for the second global object: sets its three-float block, runs its init, then
+// registers its deleting destructor.
+void fn_8013E46C(void) {
+    u8* st = lbl_803F2200;
+    *(f32*)(st + 0x0) = lbl_805FEFB4;
+    *(f32*)(st + 0x4) = lbl_805FEFBC;
+    *(f32*)(st + 0x8) = lbl_805FEFB4;
+    fn_8020EAD4(lbl_803F20C4);
+    __register_global_object(lbl_803F20C4, (void (*)(void*))OwnedMonster_Delete, lbl_803F20B8);
+}
+
+// 0x8013E4D0
+// Script callback: monster select screen set-up. Resets the displayed stats, remembers the
+// preview's position and fills the stat bars (health, energy, attack, defense), the monster name
+// and the "n/m" counter, then enters the multiplayer section.
+void MonsterSelectInit(void) {
+    if ((u32)AlertGetLastError() == 0x13E20C39u) return;
+    lbl_805FB400 = 0;
+    lbl_805FB3F0 = 0.0f;
+    lbl_805FB3F4 = 0.0f;
+    lbl_805FB3F8 = 0.0f;
+    lbl_805FB3FC = 0.0f;
+    lbl_803F2210[0] = 0;
+    if (WeArePostMatchupScreen() == 0) lbl_805F90A0 = -1;
+
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        void* root = ScreenSetFindWidget(set, 0x2C434515u);
+        if (root != NULL) {
+            u8* preview = (u8*)UIWidgetFindChild(root, 0x60B15D91u);
+            if (preview != NULL && lbl_805F90A4 == -1.0f && lbl_805F90A8 == -1.0f && lbl_805F90AC == -1.0f) {
+                lbl_805F90A4 = *(f32*)(preview + 0x68);
+                lbl_805F90A8 = *(f32*)(preview + 0x6C);
+                lbl_805F90AC = *(f32*)(preview + 0x70);
+            }
+            void* bar = UIWidgetFindChild(root, 0x3E22E495u);  // "Health"
+            if (bar != NULL) {
+                lbl_805FB3F0 = Creatures_GetCurrentHP();
+                UISetProgress(bar, lbl_805FB3F0);
+            }
+            bar = UIWidgetFindChild(root, 0x67E9BE17u);  // "energy"
+            if (bar != NULL) {
+                lbl_805FB3F4 = Creatures_GetCurrentEnergy();
+                UISetProgress(bar, lbl_805FB3F4);
+            }
+            bar = UIWidgetFindChild(root, 0xB738EABDu);  // "attack"
+            if (bar != NULL) {
+                lbl_805FB3F8 = Creatures_GetCurrentAttack();
+                UISetProgress(bar, lbl_805FB3F8);
+            }
+            bar = UIWidgetFindChild(root, 0xE4E00B6Fu);  // "Defense"
+            if (bar != NULL) {
+                lbl_805FB3FC = Creatures_GetCurrentDefense();
+                UISetProgress(bar, lbl_805FB3FC);
+            }
+            void* nameText = UIWidgetFindChild(root, 0x2EADCD52u);
+            if (nameText != NULL) {
+                SysSprintf(lbl_803F2210, "%s", (const char*)Creatures_GetMonsterName());
+                UISetText(nameText, lbl_803F2210, 1);
+            }
+            void* counter = UIWidgetFindChild(root, 0x524A7A53u);
+            if (counter != NULL) {
+                char buf[24];
+                s32 n = fn_801138F8();
+                SysSprintf(buf, "%d/%d", n + 1, *(s32*)(lbl_805FBBE0 + 0x10E8));
+                UISetText(counter, buf, 1);
+            }
+        }
+    }
+    SetMPSection(0x13E20C39u);
+    SetHitBoxes(1);
+}
+
+// 0x8013E764
+// Copies the monster name a0 into the monster name buffer and returns the buffer.
+char* SetMyMonsterName(const char* a0) {
+    return strcpy(lbl_803F2210, a0);
+}
+
+// 0x8013E898
+// Script callback: per-frame update of the monster select preview. Keeps the preview monster at
+// its saved position (lowered while it plays animation 13), refreshes its visibility and, after
+// the hide countdown (lbl_805FB400) runs out, hides the stat overlay and the preview.
+void MonsterSelectUpdate(void) {
+    if (MatchupIsActive() == 0) return;
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    void* root = ScreenSetFindWidget(set, 0x2C434515u);
+    if (root == NULL) return;
+    u8* preview = (u8*)UIWidgetFindChild(root, 0x60B15D91u);
+    if (preview == NULL) return;
+
+    if (lbl_805F90A4 == -1.0f) {
+        lbl_805F90A4 = *(f32*)(preview + 0x68);
+        lbl_805F90A8 = *(f32*)(preview + 0x6C);
+        lbl_805F90AC = *(f32*)(preview + 0x70);
+    }
+    fn_801A3010(preview, CharacterFind((s32)0xA9638202u));
+    f32 pos[3] = { lbl_805F90A4, lbl_805F90A8, lbl_805F90AC };
+    void* anim = fn_801B7198(preview + 0x140, 0);
+    if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
+        pos[0] += lbl_80346008[0];
+        pos[1] += lbl_80346008[1];
+        pos[2] += lbl_80346008[2];
+    }
+    *(f32*)(preview + 0x68) = pos[0];
+    *(f32*)(preview + 0x6C) = pos[1];
+    *(f32*)(preview + 0x70) = pos[2];
+    (*(WidgetVFn*)(*(u8**)(preview + 0x138) + 0x2C))(preview, 0x18);
+
+    if (!(*(u32*)(preview + 0x64) & 2) && lbl_805FB400 == 0) lbl_805FB400 = 3;
+    if (lbl_805FB400 > 0) {
+        lbl_805FB400 -= 1;
+        if (lbl_805FB400 == 0) {
+            UIElement_SetVisibleFlag(0x379F79BDu, 0);
+            (*(WidgetVFn*)(*(u8**)(preview + 0x138) + 0x2C))(preview, 2);
+        }
+    }
+}
+
+// 0x8013EA68
+// Script callback: true when the current lab selection equals lbl_805F90A0.
+ScriptValue CurrentlySelected(void) {
+    return fn_801138F8() == lbl_805F90A0;
+}
+
+// 0x8013EA98
+// Switches the current MP monster to lbl_805F90A0 when it differs from fn_801138F8().
+void SetCurrentMPMonster(void) {
+    s32 idx = lbl_805F90A0;
+    if (idx != fn_801138F8()) {
+        fn_801132BC(idx);
+    }
+}
+
+// 0x8013EAFC
+// Resets the global vec3 to (0, 1, 0).
+void fn_8013EAFC(void) {
+    *(f32*)(lbl_803F2220 + 0x0) = 0.0f;
+    *(f32*)(lbl_803F2220 + 0x4) = 1.0f;
+    *(f32*)(lbl_803F2220 + 0x8) = 0.0f;
+}
+
+// 0x8013EB3C
+// Opens the scientist-name screen: clears the edit buffer, captures the name field's original
+// colour on first use, sets the header text from the string table (index 0x5A4) and the name
+// text to its default.
+void EnterScientistNameInit(void) {
+    lbl_803F2230[0] = 0;
+    lbl_805FB408 = 0;
+    void* set = *(void**)((u8*)gScreenSets + 0x88);
+    if (set != NULL) {
+        void* w = ScreenSetFindWidget(set, 0x68B693B2u);   // "NAME"
+        if (w != NULL) {
+            void* title = UIWidgetFindChild(w, 0x2D6ECFDEu);
+            void* field = UIWidgetFindChild(w, 0xC0E2E2ABu);
+            if (title != NULL && field != NULL) {
+                if (lbl_805F90C0 == -1.0f) {
+                    lbl_805F90C0 = *(f32*)((u8*)field + 0x68);
+                    lbl_805F90C4 = *(f32*)((u8*)field + 0x6C);
+                    lbl_805F90C8 = *(f32*)((u8*)field + 0x70);
+                }
+                const char* text;
+                if (gStringTable->strings != NULL && gStringTable->count > 0x5A4) {
+                    text = gStringTable->strings[0x5A4];
+                } else {
+                    text = lbl_805F8200;
+                }
+                UISetText(title, text, 1);
+            }
+            void* name = UIWidgetFindChild(w, 0x68B693B2u);   // "NAME"
+            if (name != NULL) UISetText(name, lbl_805F90CC, 1);
+        }
+    }
+    lbl_805FB40C = 1;
+}
+
+// 0x8013EC64
+// Name entry confirm: empty name signals one flow event; otherwise the name is stored in the
+// player data (+0xB40), options are saved, and another flow event is signalled.
+void CheckName(void) {
+    if (lbl_803F2230[0] == 0) {
+        GameFlowSignal(0x68F56B4B, 0, 0);
+        return;
+    }
+    strcpy((char*)(lbl_80556E80 + 0xB40), lbl_803F2230);
+    SaveManager_SaveOptions();
+    GameFlowSignal(0x72C954E3, 0, 0);
+}
+
+// 0x8013ECD4
+// Appends one character (*a0) to the name buffer (max 15) and refreshes the name widget.
+void MPNameAddLetter(u8* a0) {
+    s32 idx = lbl_805FB408;
+    u8* screens;
+    if ((u32)idx >= 0xFU) {
+        return;
+    }
+    lbl_803F2230[idx] = (char)*a0;
+    lbl_805FB408 = idx + 1;
+    lbl_803F2230[idx + 1] = 0;
+    screens = *(u8**)((u8*)gScreenSets + 0x88);
+    if (screens != NULL) {
+        u8* w = (u8*)ScreenSetFindWidget(screens, kHashNAME);
+        if (w != NULL) {
+            u8* child = (u8*)UIWidgetFindChild(w, kHashNAME);
+            if (child != NULL) {
+                UISetText(child, lbl_803F2230, 1);
+            }
+        }
+    }
+}
+
+// 0x8013ED6C
+// Deletes the last letter of the multiplayer name entry and refreshes the name text.
+void MPNameDeleteLetter(void) {
+    if (lbl_805FB408 != 0) {
+        lbl_805FB408 -= 1;
+        lbl_803F2230[lbl_805FB408] = 0;
+        NameRefreshText();
+    }
+}
+
+// 0x8013EDFC
+// Script callback: moves the name-entry cursor widget. With an empty name it sits at the default
+// position; otherwise it is placed at the world position of the "NAME" child transformed by that
+// widget's matrix (3x4 at +0x17C), offset 2.0 in x.
+void MPNameEntryUpdateCursor(void) {
+    u8* set = *(u8**)((u8*)gScreenSets + 0x88);
+    if (set == NULL) return;
+    void* root = ScreenSetFindWidget(set, 0x68B693B2u);  // "NAME"
+    if (root == NULL) return;
+    u8* name = (u8*)UIWidgetFindChild(root, 0x68B693B2u);
+    u8* cursor = (u8*)UIWidgetFindChild(root, 0xC0E2E2ABu);
+    if (cursor == NULL || name == NULL) return;
+
+    if (lbl_803F2230[0] == 0) {
+        *(f32*)(cursor + 0x68) = lbl_805F90C0;
+        *(f32*)(cursor + 0x6C) = lbl_805F90C4;
+        *(f32*)(cursor + 0x70) = lbl_805F90C8;
+        return;
+    }
+    f32 x = *(f32*)(name + 0x1D4);
+    f32 y = *(f32*)(name + 0x1D8);
+    f32 z = *(f32*)(name + 0x1DC);
+    f32 px = *(f32*)(name + 0x1A0) + (*(f32*)(name + 0x194) * z + (*(f32*)(name + 0x17C) * x + *(f32*)(name + 0x188) * y));
+    *(f32*)(cursor + 0x68) = 2.0f + px;
+    *(f32*)(cursor + 0x6C) = lbl_805F90C4;
+    *(f32*)(cursor + 0x70) = lbl_805F90C8;
+}
+
+// 0x8013EF74
+// Adds a space to the multiplayer name entry (up to 15 chars) and refreshes the name text.
+void MPNameAddSpace(void) {
+    s32 n = lbl_805FB408;
+    if (n != 0 && (u32)n < 0xF) {
+        lbl_803F2230[n] = 0x20;
+        lbl_805FB408 = n + 1;
+        lbl_803F2230[n + 1] = 0;
+        NameRefreshText();
+    }
+}
+
+// 0x8013F014
+// Resets the global vec3 to (0, 1, 0).
+void fn_8013F014(void) {
+    *(f32*)(lbl_803F2240 + 0x0) = 0.0f;
+    *(f32*)(lbl_803F2240 + 0x4) = 1.0f;
+    *(f32*)(lbl_803F2240 + 0x8) = 0.0f;
+}
+
+// 0x8013F034
+// Resets the multiplayer state: clears the combat part zone flags, the zone counters, audio and
+// friend-list state, and the pending response and cursor values.
+void MultiPlayerInit(void) {
+    s32 i;
+
+    for (i = 0; i < lbl_805FB038; i++) {
+        lbl_803C4E28[i] = 0;
+    }
+    lbl_805FB038 = 0;
+    lbl_805FB034 = 0;
+    fn_801F5714(-1);
+    fn_801F5814(0);
+    PauseSFX(1U);
+    FriendListPreInit();
+    lbl_805F90D0 = 10.0f;
+    fn_801420EC();
+    lbl_805FB438 = 0;
+    lbl_805FB424 = 0.0f;
+    lbl_805FB428 = 0.0f;
+    MultiplayerCleanup();
+}
+
+// 0x8013F160
+// Per-frame timers: the matchup cleanup countdown (runs MatchupCleanup at zero) and the second
+// countdown that raises the matchup timeout event unless an error or the cancel input is active.
+void fn_8013F160(void) {
+    fn_801F33C8(lbl_805FB918, lbl_805FB91C);
+    fn_8014210C();
+    if (lbl_805FB424 > 0.0f) {
+        f32 t = lbl_805FB424 - lbl_805FB918;
+        lbl_805FB424 = t;
+        if (t <= 0.0f) {
+            lbl_805FB424 = 0.0f;
+            MatchupCleanup();
+        }
+    }
+    if (lbl_805FB428 > 0.0f) {
+        if (IsShowingError() == 0 && !MatchupCancelPressed()) {
+            f32 t = lbl_805FB428 - lbl_805FB918;
+            lbl_805FB428 = t;
+            if (t <= 0.0f) {
+                lbl_805FB428 = 0.0f;
+                GameFlowSignal((s32)kEventMatchupTimeout, 0, 0);
+            }
+        } else {
+            lbl_805FB428 = 0.0f;
+        }
+    }
+}
+
+// 0x8013F2A4
+// Shows the matchup "ready" state on the countdown widget. Going ready starts the 60 s-style
+// countdown and calls slot 0x2C of the widget; un-ready calls slot 0x30 and clears the flag.
+void MatchupSetReady(BOOL ready) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    u8* panel;
+    u8* btn;
+
+    if (set == NULL) return;
+    panel = (u8*)ScreenSetFindWidget(set, 0x43538242u);
+    if (panel == NULL) return;
+    if (UIWidgetFindChild(panel, 0x29DD4A4Eu) == NULL) return;
+    btn = (u8*)UIWidgetFindChild(panel, 0x9D841CAAu);
+    if (btn == NULL) return;
+
+    if ((u32)ready == 1u) {
+        if (lbl_805FB414 == 0) {
+            lbl_805FB410 = lbl_805FEFE8;
+            (*(VFnThisS32*)(*(u8**)(btn + 0x138) + 0x2C))(btn, 2);
+            lbl_805FB414 = 1;
+        }
+    } else if (lbl_805FB414 == 1) {
+        (*(VFnThisS32*)(*(u8**)(btn + 0x138) + 0x30))(btn, 2);
+        lbl_805FB414 = 0;
+    }
+}
+
+// 0x8013F394
+// Sets the text of the widget with hash 0x645DBC95 under the current screen set's widget
+// 0x43538242, then calls the child 0xFE89BC8F's sub-object method (0x2C when arg0 == 1, else 0x30).
+void fn_8013F394(s32 arg0) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    u8* w = (u8*)ScreenSetFindWidget(set, 0x43538242u);
+    if (w == NULL) return;
+    u8* t = (u8*)UIWidgetFindChild(w, 0x645DBC95u);
+    if (t == NULL) return;
+    UISetText(t, (const char*)lbl_803F2298, 1);
+    u8* c = (u8*)UIWidgetFindChild(w, 0xFE89BC8Fu);
+    if (c == NULL) return;
+    if ((u32)arg0 == 1u) {
+        ((void (*)(void*, s32))(*(void**)(*(u8**)(c + 0x138) + 0x2C)))(c, 2);
+        return;
+    }
+    ((void (*)(void*, s32))(*(void**)(*(u8**)(c + 0x138) + 0x30)))(c, 2);
+}
+
+// 0x8013F45C
+// Updates a widget group: enables four child buttons (if the group exists), then shows/hides
+// four icon children from bits 0/1/3/2 of arg1 and swaps the Alert_icon pair from bit 4.
+void fn_8013F45C(u8* arg0, s32 arg1) {
+    if (ScreenSetsCurrent(gScreenSets) == NULL) return;
+    void* w;
+    if (arg0 != NULL) {
+        w = UIWidgetFindChild(arg0, 0x123437AAu);
+        if (w != NULL) fn_8019CC7C(w, 1);
+    }
+    if (arg0 != NULL) {
+        w = UIWidgetFindChild(arg0, 0x2C9F854Eu);
+        if (w != NULL) fn_8019CC7C(w, 1);
+    }
+    if (arg0 != NULL) {
+        w = UIWidgetFindChild(arg0, 0xA992CF63u);
+        if (w != NULL) fn_8019CC7C(w, 1);
+    }
+    if (arg0 != NULL) {
+        w = UIWidgetFindChild(arg0, 0x0980A68Du);
+        if (w != NULL) fn_8019CC7C(w, 1);
+    }
+    w = UIWidgetFindChild(arg0, 0xDBC1241Fu);
+    if (w != NULL) {
+        s32 off = (arg1 & 1) ? 0x2C : 0x30;
+        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
+    }
+    w = UIWidgetFindChild(arg0, 0x888C7061u);
+    if (w != NULL) {
+        s32 off = (arg1 & 2) ? 0x2C : 0x30;
+        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
+    }
+    w = UIWidgetFindChild(arg0, 0x346927D7u);
+    if (w != NULL) {
+        s32 off = (arg1 & 8) ? 0x2C : 0x30;
+        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
+    }
+    w = UIWidgetFindChild(arg0, 0xAF6D8A6Du);
+    if (w != NULL) {
+        s32 off = (arg1 & 4) ? 0x2C : 0x30;
+        (*(VSlotFn*)(*(u8**)((u8*)w + 0x138) + off))(w, 2);
+    }
+    u8* a = (u8*)UIWidgetFindChild(arg0, kHashAlertIcon);
+    u8* b = (u8*)UIWidgetFindChild(arg0, 0x6BEE3EBAu);
+    if (a != NULL && b != NULL) {
+        if (arg1 & 0x10) {
+            (*(VSlotFn*)(*(u8**)(a + 0x138) + 0x30))(a, 2);
+            (*(VSlotFn*)(*(u8**)(b + 0x138) + 0x2C))(b, 2);
+        } else {
+            (*(VSlotFn*)(*(u8**)(a + 0x138) + 0x2C))(a, 2);
+            (*(VSlotFn*)(*(u8**)(b + 0x138) + 0x30))(b, 2);
+        }
+    }
+}
+
+// 0x8013F71C
+// Pushes a screen (if the current screen set has it) and resets its widgets for a few known screens.
+void ShowScreen(u32 a0) {
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    void* widget = ScreenSetFindWidget(set, a0);
+    if (widget == NULL) return;
+    UIScreen_Push(a0);
+    lbl_805FB41C = 0;
+    switch (a0) {
+    case 0x7D12C9EEu: {
+        void* c = UIWidgetFindChild(widget, 0x6C2E9B73u);
+        if (c != NULL) UISetText(c, lbl_805F90D4, 1);
+        break;
+    }
+    case 0x9631294Eu:
+        UIElement_SetVisibleFlag(0x8FB60C54u, 0);
+        UIElement_SetVisibleFlag(0x6530D136u, 0);
+        break;
+    case 0xFEE5B157u: {
+        UIElement_SetVisibleFlag(0x60B15D91u, 0);
+        void* c = UIWidgetFindChild(widget, 0x3E22E495u);  // "Health"
+        if (c != NULL) UISetProgress(c, 0.0f);
+        c = UIWidgetFindChild(widget, 0x67E9BE17u);  // "energy"
+        if (c != NULL) UISetProgress(c, 0.0f);
+        c = UIWidgetFindChild(widget, 0xB738EABDu);  // "attack"
+        if (c != NULL) UISetProgress(c, 0.0f);
+        c = UIWidgetFindChild(widget, 0xE4E00B6Fu);  // "Defense"
+        if (c != NULL) UISetProgress(c, 0.0f);
+        c = UIWidgetFindChild(widget, 0x2EADCD52u);
+        if (c != NULL) UISetText(c, lbl_805F90D4, 1);
+        break;
+    }
+    case 0x2C434515u:
+        UIElement_SetVisibleFlag(0x60B15D91u, 0);
+        break;
+    default:
+        break;
+    }
+}
+
+// 0x8013F8E4
+// Script callback: the opponent left. Pops the previously pushed matchup screen, then pushes the
+// popup (0x9DE0B3FE) over whichever matchup screen is showing and remembers it in lbl_805FB430;
+// signals the game flow when none is up.
+void LostOpponent(void) {
+    if (lbl_805FB430 != 0) {
+        UIScreen_PopScreen((u32)lbl_805FB430);
+        lbl_805FB430 = 0;
+    }
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+
+    void* w = ScreenSetFindWidget(set, 0x9DE0B3FEu);
+    if (w != NULL && fn_80198C34(set, w) != 0) {
+        GameFlowSignal(0x0CAA6159, 0, 0);
+        return;
+    }
+    static const u32 kScreens[3] = { 0x2C434515u, 0x9631294Eu, 0xFEE5B157u };
+    for (s32 i = 0; i < 3; i++) {
+        w = ScreenSetFindWidget(set, kScreens[i]);
+        if (w != NULL && fn_80198C34(set, w) != 0) {
+            UIWidgetPlayAnim(w, 0x39440BA2u);  // "HideScreen"
+            UIScreen_Push(0x9DE0B3FEu);
+            lbl_805FB430 = (s32)kScreens[i];
+            return;
+        }
+    }
+    UIScreen_Push(0x9DE0B3FEu);
+    GameFlowSignal(0x0CAA6159, 0, 0);
+}
+
+// 0x8013FAAC
+// Pops the pushed matchup screen (hash lbl_805FB430), if any.
+void PopOldScreen(void) {
+    if (lbl_805FB430 != 0) {
+        UIScreen_PopScreen((u32)lbl_805FB430);
+        lbl_805FB430 = 0;
+    }
+}
+
+// 0x8013FAE0
+// Plays the hide animation on the widget with hash a0 in the current screen set when its state check passes.
+void HideScreen(u32 a0) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        u8* w = (u8*)ScreenSetFindWidget(set, a0);
+        if (w != NULL && fn_80198C34(set, w) != 0) {
+            UIWidgetPlayAnim(w, 0x39440BA2u);
+        }
+    }
+}
+
+// 0x8013FB5C
+void HideKeyboard(void) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        u8* w = (u8*)ScreenSetFindWidget(set, 0x68B693B2u);
+        if (w != NULL && UIWidgetFindChild(w, 0x01F44EB8u) != NULL) {
+            UIWidgetPlayAnim(w, 0x8040F3FDu);
+        }
+    }
+}
+
+// 0x8013FBCC
+// Sets the highlight on a matchup panel: finds the child widget by hash and applies the flag.
+void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
+    if (panel != NULL) {
+        void* child = UIWidgetFindChild(panel, hash);
+        if (child != NULL) {
+            fn_8019CC7C(child, (u32)on);
+        }
+    }
+}
+}

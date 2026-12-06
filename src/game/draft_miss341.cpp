@@ -8,8 +8,7 @@ u8* fn_801BC910(void);
 s32 LimbNameAnimSetIndex(u8* p);
 char* LimbSetPendingAnim(u8* a3, u8* a4, s32 a5);
 int SysSprintf(char* buf, const char* fmt, ...);
-void* fn_801D40E0(s32 n);
-u8* FighterSlot_Init(u8* p, u8* a, u8* b);
+
 void fn_80025524(u8* obj, f32* a, f32* b);
 void fn_801C83AC(u8* mgr, u8* item);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
@@ -163,20 +162,6 @@ void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3) {
         k++;
         slot += 4;
     } while (k < 5);
-    return r;
-}
-
-// 0x8004FFB4
-void* LimbCreateSlot(u8* arg0, u8* arg1) {
-    void* r = fn_801D40E0(0x40);
-    if (r != NULL) {
-        u8* b = arg0;
-        if (arg0 != NULL) {
-            b = arg0 + 0x264;
-        }
-        r = FighterSlot_Init((u8*)r, arg1, b);
-    }
-    *(void**)(arg0 + 0x268) = r;
     return r;
 }
 

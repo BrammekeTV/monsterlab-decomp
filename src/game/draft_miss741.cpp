@@ -7,22 +7,16 @@ extern "C" {
 }
 
 extern "C" {
-s32 AnimSetFindClip(void* set, s32 anim);                              // 0x801AC2FC
-u8* AnimSetGetClip(void* set, s32 index);                              // 0x801AC164
-void BattleHudSetTurn(s32 side, BOOL on);                              // 0x80048BF4
+
 void CatchMinigame_UpdateBase(void* g, f32 dt);                        // 0x800224C4
 void CharacterResetGroundState(u8* c, s32 a, s32 b);                   // 0x8005BAD4
-void CharacterStartReaction(void* ch);                                 // 0x8004E3D0
-void* ChoiceDestroy(void* c, s32 del);                                 // 0x8020F394
+
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-void LimbPlayReaction(void* limb, u8* reaction, BOOL special);         // 0x8004F398
+
 void* PhysicsBodyGet(void* handle);                                    // 0x801B1840
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);            // 0x80209E70
 u32 RandomU32(void);                                                   // 0x80143460
-void ReactionBuildHit(void* round, u8* out, s32 side);                 // 0x80214F5C
-void ReactionBuildRecover(u8* out, void* fighter);                     // 0x802159C4
-s32 RoundGetAttacker(void* round);                                     // 0x80214F48
-u32 StringHash(const char* s);                                         // 0x801EB704
+
 s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 s32 UISetTexture(u8* el, s32 tex);                                     // 0x801A11FC
 void fn_8002C15C(u8* a, u8* b, u8* c, u8* d);                          // 0x8002C15C
@@ -39,26 +33,22 @@ s32 fn_8003CAE0(u8* p);                                                // 0x8003
 u8 fn_8003CB08(u8* p);                                                 // 0x8003CB08
 void fn_8003CBB0(u8* p, f32 dt);                                       // 0x8003CBB0
 u8* fn_8003CF14(u8* p);                                                // 0x8003CF14
-void* fn_8003F7DC(void);                                               // 0x8003F7DC
+
 s32 fn_80139140(void* world, f32* p0, f32* p1, u8* hit, s32 a, s32 b); // 0x80139140
 s32 fn_8019BBA4(u8* arg0, u8* arg1, s32 arg2);                         // 0x8019BBA4
 void* fn_801B7198(void* anim, s32 a);                                  // 0x801B7198
 void* fn_801D40E0(s32 n);                                              // 0x801D40E0
 void* fn_80209814(void* v);                                            // 0x80209814
 void fn_8020A398(s32 handle);                                          // 0x8020A398
-char* fn_80338BC0(char* s, const char* sub);                           // 0x80338BC0 (strstr)
+
 extern u8 gWorldState[];                                               // 0x803E6D00
 extern u8 lbl_803C4298[];                                              // 0x803C4298
 }
 
-extern "C++" u8* gBattle;               // 0x805FBBB8
 extern "C++" void* gEventMgr;           // 0x805FB6C8
-extern "C++" u8* gBattleScene;          // 0x805FB014 (battle camera object)
-extern "C++" u8 lbl_805FB1C0;           // 0x805FB1C0
-extern "C++" u8 lbl_805FB1C1;           // 0x805FB1C1
+
 extern "C++" s32 lbl_805FB6B8;          // 0x805FB6B8
 extern "C++" void* lbl_805FBBAC;        // 0x805FBBAC (voice SFX handle)
-extern "C++" u8 gBattleAnims;           // 0x805F8598
 
 // Value of the unsigned-int to float scale used by RandomU32 callers (1 / 2^32).
 static const f32 kRandUnit = 2.3283064e-10f;
@@ -265,119 +255,6 @@ void fn_8003ABDC(u8* arg0, s32 arg1) {
             return;
         }
     }
-}
-
-// 0x8004A5D4
-// Battle intro: resets the attack-sequence record, builds each side's hit reaction names, finds the
-// longest matching clip per side (+0xC), picks the side that has to take the hit (+0x18/+0x1C), and
-// when battle anims are on plays the hit reaction on the victim and the recover reaction on the
-// other fighter. Finishes by updating the turn HUD.
-void AttackSequence_Begin(u8* arg0) {
-    u8 hit[0x500];     // 5 reaction names of 0x100 bytes
-    u8 recover[0x500];
-    u8 choice[12];     // local choice record (s32 +0, u8 +4, s32 +8)
-    s32 sideVals[2] = {4, 4};
-
-    *(u8*)(arg0 + 0x20) = 0;
-    *(f32*)(arg0 + 0x3C) = 0.0f;
-    *(f32*)(arg0 + 0x40) = 0.0f;
-    for (s32 i = 0x21; i <= 0x2E; i++) {
-        *(u8*)(arg0 + i) = 0;
-    }
-    *(s32*)(arg0 + 0x18) = 0;
-    u8* round = *(u8**)(arg0 + 4);
-    lbl_805FB1C0 = 0;
-    lbl_805FB1C1 = 0;
-    u8* entry = round;
-    for (s32 side = 0; side < 2; side++) {
-        *(s32*)(choice + 0) = *(s32*)(entry + 0x30);
-        *(u8*)(choice + 4) = *(u8*)(entry + 0x34);
-        s32 v = *(s32*)(entry + 0x38);
-        *(s32*)(choice + 8) = v;
-        sideVals[side] = v;
-        ReactionBuildHit(round, hit, side);
-        u8** team = *(u8***)(gBattle + side * 4 + 0xA00);
-        if (fn_80338BC0((char*)(hit + 0x400), "idle") != NULL) {
-            *(u8*)(arg0 + 0x14 + side) = 1;
-        } else {
-            *(u8*)(arg0 + 0x14 + side) = 0;
-        }
-        *(s32*)(arg0 + 0xC + side * 4) = -1;
-        for (s32 j = 0; j < 5; j++) {
-            u8* limbObj = team[j];
-            if (limbObj != NULL) {
-                u8* limb = *(u8**)(limbObj + 0x20);
-                if (limb != NULL) {
-                    limb -= 0x264;
-                }
-                u8* anim = *(u8**)(limb + 0x9C);
-                s32 clip = -1;
-                if (anim != NULL && *(void**)(anim + 0x48) != NULL) {
-                    s32 idx = AnimSetFindClip(*(void**)(anim + 0x48), (s32)StringHash((const char*)(hit + j * 0x100)));
-                    if (idx >= 0) {
-                        clip = *(s32*)(AnimSetGetClip(*(void**)(anim + 0x48), idx) + 0x28);
-                    }
-                }
-                if (clip > *(s32*)(arg0 + 0xC + side * 4)) {
-                    *(s32*)(arg0 + 0xC + side * 4) = clip;
-                }
-            }
-        }
-        ChoiceDestroy(choice, -1);
-        entry += 0x38;
-    }
-    *(s32*)(arg0 + 0x1C) = sideVals[0];
-    if (*(s32*)(arg0 + 0x10) > *(s32*)(arg0 + 0xC)) {
-        *(s32*)(arg0 + 0x18) = 1;
-        *(s32*)(arg0 + 0x1C) = sideVals[1];
-    }
-    u8* cam = *(u8**)(gBattleScene + 0x4D4);
-    if (cam != NULL) {
-        if ((*(s32 (**)(u8*))(*(u8**)cam + 0x10))(cam) != 0) {
-            (*(void (**)(u8*, void*))(*(u8**)cam + 0x84))(cam, fn_8003F7DC());
-        }
-    }
-    if (RoundGetAttacker(round) == 1) {
-        lbl_805FB1C0 = 1;
-    }
-    if (gBattleAnims != 0) {
-        s32 loser = *(s32*)(arg0 + 0x18);
-        u8** victims = *(u8***)(gBattle + loser * 4 + 0xA00);
-        ReactionBuildHit(round, hit, loser);
-        for (s32 j = 0; j < 5; j++) {
-            u8* limbObj = victims[j];
-            if (limbObj != NULL) {
-                u8* limb = *(u8**)(limbObj + 0x20);
-                if (limb != NULL) {
-                    limb -= 0x264;
-                }
-                LimbPlayReaction(limb, hit + j * 0x100, 0);
-            }
-        }
-        u8* ch = *(u8**)((u8*)victims + 0x1C);
-        if (ch != NULL) {
-            ch -= 0xC48;
-        }
-        CharacterStartReaction(ch);
-        u8** winners = *(u8***)(gBattle + (1 - *(s32*)(arg0 + 0x18)) * 4 + 0xA00);
-        ReactionBuildRecover(recover, winners);
-        for (s32 j = 0; j < 5; j++) {
-            u8* limbObj = winners[j];
-            if (limbObj != NULL) {
-                u8* limb = *(u8**)(limbObj + 0x20);
-                if (limb != NULL) {
-                    limb -= 0x264;
-                }
-                LimbPlayReaction(limb, recover + j * 0x100, 1);
-            }
-        }
-        ch = *(u8**)((u8*)winners + 0x1C);
-        if (ch != NULL) {
-            ch -= 0xC48;
-        }
-        CharacterStartReaction(ch);
-    }
-    BattleHudSetTurn(RoundGetAttacker(round), 0);
 }
 
 // 0x800571D4

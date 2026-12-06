@@ -13,8 +13,7 @@ void  fn_8009BBCC(s32 a, u8* b, u8* obj);                       // 0x8009BBCC
 s32   CharacterBase_OnImpact(u8* arg0, u8* arg1);                          // 0x800584D0
 s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
 u8*   fn_800C2FF0(u8* p);                                       // 0x800C2FF0
-u8*   fn_8021F644(u8* p, s32 del);                              // 0x8021F644
-u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 0x8020F42C
+
 u8*   fn_80116C04(u8* p, s32 del);                              // 0x80116C04
 
 extern f32 lbl_805FDF98;  // 0x805FDF98
@@ -163,30 +162,6 @@ void fn_801ACC48(u8* arg0, u8* arg1, s32 arg2) {
     *(f32*)(arg0 + 0x1c) = lbl_805FFAB8;
     *(s32*)(arg0 + 0x34) = -1;
     *(u8*)(arg0 + 0x38) = 1;
-}
-
-// 0x8020F5B0
-// Deleting destructor: base dtor SelectionCallback_Delete on arg0, frees it if arg1 > 0. Returns arg0.
-u8* PrescriptedSelection_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        SelectionCallback_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x80220094
-// Deleting destructor: base dtor fn_8021F644 on arg0, frees it if arg1 > 0. Returns arg0.
-u8* fn_80220094(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        fn_8021F644(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 }  // extern "C"

@@ -16,7 +16,7 @@ extern "C" u8* fn_800C52F0(u8* p, s32 del);  // 0x800C52F0 (C++ linkage in small
 
 extern "C" {
 extern u8 lbl_803C49A8[];
-extern u8 lbl_803C529C[];
+
 extern u8 lbl_803C54D4[];
 extern u8 lbl_803C5498[];
 extern u8 lbl_805FAEF0[];
@@ -43,14 +43,6 @@ u8* fn_80010FF4(void) {
     *(f32*)(lbl_803C49A8 + 0x4) = lbl_805FC6C8;
     *(f32*)(lbl_803C49A8 + 0x8) = lbl_805FC6C4;
     return fn_80142500(lbl_805FAEF0);
-}
-
-// 0x80046F30
-// Copies the 12-byte UI state block lbl_803C529C into p (s32, u8, s32 at +0/+4/+8).
-void CombatHud_GetChoice(u8* p) {
-    *(s32*)(p + 0x0) = *(s32*)(lbl_803C529C + 0x0);
-    *(u8*)(p + 0x4) = *(u8*)(lbl_803C529C + 0x4);
-    *(s32*)(p + 0x8) = *(s32*)(lbl_803C529C + 0x8);
 }
 
 // 0x8005CA4C

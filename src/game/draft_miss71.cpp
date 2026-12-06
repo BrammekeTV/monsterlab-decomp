@@ -55,20 +55,6 @@ extern f32   lbl_805FF084;                                       // 0x805FF084 (
 extern f32   lbl_805FF088;                                       // 0x805FF088 (float scale)
 extern f32   lbl_805FF0FC;                                       // 0x805FF0FC (float scale)
 
-// 0x8013E264
-// Enables the three hit-test groups when arg0 == 1, otherwise disables them.
-void fn_8013E264(s32 arg0) {
-    if ((u32)arg0 == 1U) {
-        UIGroup_EnableHitTest(0x4DD41D3DU);
-        UIGroup_EnableHitTest(0x4D2C3770U);
-        UIGroup_EnableHitTest(0x7CC42DEDU);
-        return;
-    }
-    UIGroup_DisableHitTest(0x4DD41D3DU);
-    UIGroup_DisableHitTest(0x4D2C3770U);
-    UIGroup_DisableHitTest(0x7CC42DEDU);
-}
-
 // 0x8013E2DC
 // Frees the five entries of both entry tables (table pointers at +0xC50), then resets the tables.
 void fn_8013E2DC(void) {

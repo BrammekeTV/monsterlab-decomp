@@ -82,11 +82,6 @@ extern "C" void fn_800428B8(u8* a3, s32 a4) {
     *(u8*)(a3 + 0xD) = (u8)a4;
 }
 
-// 0x80041874
-extern "C" void fn_80041874(u8* a3) {
-    *(u8*)(a3 + 0x0) = 0;
-}
-
 // 0x800445B0
 extern "C" void NoChargeCallback_Reset(u8* a3) {
     *(u8*)(a3 + 0x44) = 0;
