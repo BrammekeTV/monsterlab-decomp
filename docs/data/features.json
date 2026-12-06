@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-12-06",
+   "time": "14:18",
+   "text": "63 more functions decompiled: small float getters, clamps, wrappers and setters, each checked against the original; 7129 functions hand-written (#410)"
+  },
+  {
    "date": "2026-12-02",
    "time": "23:30",
    "text": "New debug switches PORT_HOOK_TRACE and PORT_HOOK_DUMP log and list the game's quest, conversation and map scripts; they found why the Mayor never offers a trade: King of the Hill never completes after the clock-tower fight, which is next to fix (#409)"
