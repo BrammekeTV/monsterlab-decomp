@@ -11,7 +11,7 @@ extern "C" {
 extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_801191C0(u8* p);                  // 0x801191C0
-s32  fn_80118BD4(u8* p);                  // 0x80118BD4
+s32  fn_80118BD4(void);                  // 0x80118BD4
 void fn_80119C6C(u8* p);                  // 0x80119C6C
 void fn_8011B898(u8* p);                  // 0x8011B898
 s32  fn_8011BA5C(u8* p);                  // 0x8011BA5C
@@ -98,7 +98,7 @@ void Ingredients_RemoveCurrentIngredient(void) {
 s32 Ingredients_IsTextureAsyncLoaded(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return fn_80118BD4(p);
+    return fn_80118BD4();
 }
 
 // 0x8011243C

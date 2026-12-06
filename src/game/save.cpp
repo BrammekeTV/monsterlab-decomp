@@ -337,3 +337,34 @@ void SaveSelectBannerLayout(void) {
     }
     memcpy(gBannerRect, gFlag805FB948 ? sBannerRectB : sBannerRectA, sizeof(gBannerRect));
 }
+
+// Accessors of the save system block (gSaveSystem): int fields read or written by offset.
+// 0x800FB438
+extern "C" void fn_800FB438(s32 a3) { *(s32*)(gSaveSystem + 0xA28) = a3; }
+
+// 0x800FB444
+extern "C" s32 fn_800FB444(void) { return *(s32*)(gSaveSystem + 0xA28); }
+
+// 0x800FB450
+extern "C" void fn_800FB450(s32 a3) { *(s32*)(gSaveSystem + 0xA2C) = a3; }
+
+// 0x800FB45C
+extern "C" s32 fn_800FB45C(void) { return *(s32*)(gSaveSystem + 0xA2C); }
+
+// 0x8011D71C
+extern "C" s32 fn_8011D71C(void) { return *(s32*)(gSaveSystem + 0x12C); }
+
+// 0x8011D97C
+extern "C" s32 fn_8011D97C(void) { return *(s32*)(gSaveSystem + 0x8EC); }
+
+// 0x8011D988
+extern "C" s32 fn_8011D988(void) { return *(s32*)(gSaveSystem + 0x8F0); }
+
+// 0x8011D994
+extern "C" s32 fn_8011D994(void) { return *(s32*)(gSaveSystem + 0x8F4); }
+
+// 0x8011D9A8
+extern "C" s32 fn_8011D9A8(void) { return *(s32*)(gSaveSystem + 0x908); }
+
+// 0x8011D9B4
+extern "C" s32 fn_8011D9B4(void) { return *(s32*)(gSaveSystem + 0x90C); }

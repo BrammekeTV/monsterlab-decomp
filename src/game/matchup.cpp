@@ -1686,3 +1686,17 @@ void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
     }
 }
 }
+
+// 0x8013E444
+extern "C" u8 fn_8013E444(void) { return sLocalConfirmed; }
+
+// 0x8013E44C
+extern "C" s32 fn_8013E44C(void) { return lbl_805FB3CC; }
+
+// 0x8013E464
+extern "C" u32 fn_8013E464(void) { return lbl_805FB3DD; }
+
+extern s32 lbl_805FB418;               // 0x805FB418
+
+// 0x80140B7C
+extern "C" void fn_80140B7C(s32 a3) { lbl_805FB418 = lbl_805FB418 | a3; }
