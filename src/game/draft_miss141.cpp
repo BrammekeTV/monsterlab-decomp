@@ -27,39 +27,24 @@ void fn_800C0B54(u8* p);
 
 extern "C" {
 
-// 0x80074CC8
 u8* Instructions_Construct(u8* p, void* a);
-// 0x801D8AD4
 f32 fn_801D8AD4(u8* p);
 
-// 0x80070458
 s32 RaySceneTest(void* ray);
 // 0x8032F1E8
 void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
-// 0x800C82BC
 void fn_800C82BC(void);
-// 0x800C0BA4
 
 u8* fn_800C0BA4(u8* p, s32 del);
-// 0x800C6C88
 void fn_800C6C88(u8* p);
-// 0x800C6CA4
 u8* fn_800C6CA4(u8* p, s32 del);
-// 0x801ED538
 s32 fn_801ED538(u8* p);
-// 0x801B7198
 void* fn_801B7198(void* anim, s32 a);
-// 0x801AC184
 u8* AnimDefFindByHandle(u8* defs, s32 idx);
-// 0x8017493C
 void fn_8017493C(void* p);
-// 0x8018C4D8
 void fn_8018C4D8(u8* p);
-// 0x801F3918
 void* EventPost(s32 id, void* sender);
-// 0x801D4980
 void BufferFree(void* p);
-// 0x801D426C
 void operator_delete(void* p);
 
 // 0x8006FA74

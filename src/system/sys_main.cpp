@@ -53,7 +53,6 @@ static void SysPowerCallback(void) {
     if (gSysEventCallback) gSysEventCallback(SYS_EVENT_POWER);
 }
 
-// 0x80142EF8
 extern "C" int SysSprintf(char* buf, const char* fmt, ...);
 
 // 0x80142A4C
