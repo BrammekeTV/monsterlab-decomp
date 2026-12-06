@@ -216,7 +216,7 @@ extern s32  lbl_80349060[];         // 0x80349060 (slot ids 0..4)
 }
 
 // gGameDb->data: the loaded game database (pointer at +0xC).
-static inline u8* GameDbData(void) { return *(u8**)(gGameDb + 0xC); }
+static inline u8* GameDbData(void) { return gGameDb->data; }
 
 extern "C" {
 void   ChoiceInit(u8* c);                                           // 0x8020F36C

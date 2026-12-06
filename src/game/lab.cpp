@@ -43,7 +43,7 @@ typedef void (*UpdateFn)(u8*, f32);
 
 extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
 
-extern u8  lbl_805FBBE0[];                // 0x805FBBE0 (save block pointer)
+extern u8* lbl_805FBBE0;                 // 0x805FBBE0 (save block pointer)
 
 void fn_80118ED4(u8* p, s32 val);         // 0x80118ED4
 
@@ -1750,7 +1750,7 @@ static void TroublescopeSetSlot(s32 off) {
     lbl_805F8288 = idx;
     lbl_805FAF84 = 0;
     if (idx == -1) return;
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = lbl_805FBBE0;
     s32 count = *(s32*)(save + 0x10EC);
     for (s32 i = 0; i < count; i++) {
         if (*(u32*)(save + 0xA58 + i * 4) == q) lbl_805FAF84 = i;
@@ -2144,7 +2144,7 @@ void Troublescope_IncCreature(s32 a0) {
         idx += *(s32*)(st + 0x18);
         *(s32*)(st + 0x10) = idx;
     }
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = lbl_805FBBE0;
     *(u32*)(st + 0x4) = *(u32*)(save + 0xA30 + idx * 4);
     SysSprintf((char*)(st + 0x34), "%d/%d", *(s32*)(st + 0x10) + 1, *(s32*)(st + 0x18));
     *(s32*)(st + 0x1C) = 0;
@@ -7381,7 +7381,7 @@ s32 KnowsSecondaryForRecipe(void) {
     if (recipes != 0) {
         u32 part = (u32)fn_80120504(recipes);
         u8 tier = (u8)fn_801203C0(recipes);
-        if (SavePartTierOwned(*(u8**)lbl_805FBBE0, part, tier) != 0) return 1;
+        if (SavePartTierOwned(lbl_805FBBE0, part, tier) != 0) return 1;
     }
     return 0;
 }
@@ -7395,7 +7395,7 @@ s32 HasPrimaryForRecipe(void) {
     s32 idx = fn_80120504(recipes);
     u8* rec = *(u8**)(gGameDb->data + 0x6C18) + idx * 0x24;
     s32 want = *(s32*)(rec + 0x10);
-    u8* slot = *(u8**)lbl_805FBBE0 + 0xBE8;
+    u8* slot = lbl_805FBBE0 + 0xBE8;
     for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
         if (*(s32*)(slot + 4) == want && *(s32*)(slot + 0) == 0 && *(u8*)(slot + 8) != 0) return 1;
     }
@@ -7410,7 +7410,7 @@ s32 HasSecondaryForRecipe(void) {
     if (recipes == 0) return 0;
     u32 part = (u32)fn_80120504(recipes);
     u8 tier = (u8)fn_801203C0(recipes);
-    if (SavePartTierOwned(*(u8**)lbl_805FBBE0, part, tier) == 0) return 0;
+    if (SavePartTierOwned(lbl_805FBBE0, part, tier) == 0) return 0;
     s32 idx = fn_80120504(recipes);
     u8* rec = *(u8**)(gGameDb->data + 0x6C18) + idx * 0x24;
     s32 recId = *(s32*)(rec + 0x8);
@@ -7423,7 +7423,7 @@ s32 HasSecondaryForRecipe(void) {
             break;
         }
     }
-    u8* slot = *(u8**)lbl_805FBBE0 + 0xBE8;
+    u8* slot = lbl_805FBBE0 + 0xBE8;
     for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
         if (*(s32*)(slot + 4) == found && *(s32*)(slot + 0) == 1 && *(u8*)(slot + 8) != 0) return 1;
     }
@@ -7754,7 +7754,7 @@ void CreaturesBook_Step(u8* arg0, s32 arg1) {
     }
     s32 idx = *(s32*)(arg0 + 0x2C);
     if (idx != old) {
-        *(s32*)(arg0 + 0x20) = *(s32*)(*(u8**)lbl_805FBBE0 + idx * 4 + 0xA30);
+        *(s32*)(arg0 + 0x20) = *(s32*)(lbl_805FBBE0 + idx * 4 + 0xA30);
         *(s32*)(arg0 + 0x4) = idx + 1;
         if (LightningTowerGetOnOperatingTable() > 0) {
             SetMonsterInventoryPos(*(s32*)(arg0 + 0x2C));
@@ -9315,7 +9315,7 @@ void StatisticsBook_StepDisplay(u8* arg0, s32 arg1) {
 // 0x8011D728
 s32 fn_8011D728(u8* arg0) {
     (void)arg0;
-    s32 next = *(s32*)(*(u8**)lbl_805FBBE0 + 0x128) + 1;
+    s32 next = *(s32*)(lbl_805FBBE0 + 0x128) + 1;
     if ((u32)next == 0x32) return 0;
     u8* data = *(u8**)((u8*)gGameDb + 0xC);
     u8* e = *(u8**)(data + 0x63C8) + next * 16;
@@ -9337,7 +9337,7 @@ const char* fn_8011D79C(void) {
 // 0x8011D894
 s32 fn_8011D894(u8* arg0) {
     u8* db = gGameDb->data;
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = lbl_805FBBE0;
     u8* table = *(u8**)(db + 0x63C8);
     u8* ent = table + *(s32*)(save + 0x128) * 0x10;
     u8* extra = *(u8**)(db + 0x99D0);
@@ -9349,7 +9349,7 @@ s32 fn_8011D894(u8* arg0) {
 // 0x8011D930
 s32 fn_8011D930(u8* arg0) {
     u8* db = gGameDb->data;
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = lbl_805FBBE0;
     u8* table = *(u8**)(db + 0x63C8);
     u8* ent = table + *(s32*)(save + 0x128) * 0x10;
     return (s32)*(s16*)(ent + 0xC);
@@ -9408,18 +9408,18 @@ const char* fn_8011EDE0(u8* arg0) {
 
 // 0x8011EEF4
 const char* fn_8011EEF4(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C24(*(u8**)lbl_805FBBE0)));
+    return TextLookupById(TextIdFromHash(fn_80226C24(lbl_805FBBE0)));
 }
 
 // 0x8011EFB8
 s32 fn_8011EFB8(u8* arg0) {
-    fn_80222994(*(u8**)lbl_805FBBE0);
+    fn_80222994(lbl_805FBBE0);
     return 0;
 }
 
 // 0x8011F32C
 const char* fn_8011F32C(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C2C(*(u8**)lbl_805FBBE0)));
+    return TextLookupById(TextIdFromHash(fn_80226C2C(lbl_805FBBE0)));
 }
 
 // 0x8011F3F0
@@ -9736,7 +9736,7 @@ s32 fn_801206A0(u8* unusedR3, s32 kind) {
         u8* entry = table + part * 0x24;
         if (*(s32*)(entry + 0xC) != kind) continue;
         for (s32 tier = 0; tier < 4; tier++) {
-            if (SavePartTierSeen(*(u8**)lbl_805FBBE0, (u32)part, tier) != 0) return 1;
+            if (SavePartTierSeen(lbl_805FBBE0, (u32)part, tier) != 0) return 1;
         }
     }
     return 0;
