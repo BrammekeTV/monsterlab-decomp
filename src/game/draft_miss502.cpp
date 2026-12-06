@@ -19,16 +19,13 @@ u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
 u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
 
 void TextureRelease(void* tex);                                   // 0x80184028
-void UIParticleEffect_FindActive(u8* p);                                          // 0x801A904C
-void fn_801C83AC(u8* mgr, u8* item);                              // 0x801C83AC
-void fn_8018D4CC(void* p);                                        // 0x8018D4CC
+
 void fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 
 extern u8 lbl_80357C60[];          // 0x80357C60 (vtable)
 extern u8 lbl_8035B8F0[];          // 0x8035B8F0 (vtable)
 extern u8 lbl_803821D0[];          // 0x803821D0 (vtable)
-extern u8 lbl_8047C760[];          // 0x8047C760 (effect manager)
 
 extern const char lbl_80382314[];  // 0x80382314 (debug string)
 
@@ -75,43 +72,6 @@ void UIFont_DrawClippedString(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, 
     (void)arg2;  // r5 is overwritten with 0x7FFFFFFF before the virtual call
     fn_8018D2B8(lbl_80382314);
     (*(VFn8*)(*(u8**)arg0 + 0x8))(arg0, arg1, 0x7FFFFFFF, arg3, arg4, arg5, arg6, farg0);
-}
-
-// 0x801A85C0
-// Clears the per-item back pointer (+0x74) of every entry in the list at +0x178, frees the list
-// through fn_801C83AC, then calls fn_8018D4CC on the object itself.
-s32 UIParticleEffect_Destroy(u8* arg0) {
-    UIParticleEffect_FindActive(arg0);
-    if (*(u8**)(arg0 + 0x178) != NULL) {
-        for (s32 i = 0; i < *(s32*)(*(u8**)(arg0 + 0x178) + 0xC); i++) {
-            u8* item = *(u8**)(*(u8**)(arg0 + 0x178) + i * 4 + 0x14);
-            if (item != NULL) {
-                *(s32*)(item + 0x74) = 0;
-            }
-        }
-    }
-    fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
-    *(void**)(arg0 + 0x178) = NULL;
-    fn_8018D4CC(arg0);
-    return 0;
-}
-
-// 0x801A8910
-// Same list walk as UIParticleEffect_Destroy, then frees the list and sets the status word at +0x140 to -1.
-s32 UIParticleEffect_UnloadAsset(u8* arg0) {
-    UIParticleEffect_FindActive(arg0);
-    if (*(u8**)(arg0 + 0x178) != NULL) {
-        for (s32 i = 0; i < *(s32*)(*(u8**)(arg0 + 0x178) + 0xC); i++) {
-            u8* item = *(u8**)(*(u8**)(arg0 + 0x178) + i * 4 + 0x14);
-            if (item != NULL) {
-                *(s32*)(item + 0x74) = 0;
-            }
-        }
-    }
-    fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
-    *(void**)(arg0 + 0x178) = NULL;
-    *(s32*)(arg0 + 0x140) = -1;
-    return 0;
 }
 
 // 0x800316BC

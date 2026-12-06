@@ -183,19 +183,6 @@ s32 UIInput_Update(u8* arg0, f32 arg1) {
     return 0;
 }
 
-// 0x80199540
-// Qsort-style comparator on the float at +0x5C of the two objects: -1 when the first is larger,
-// otherwise 1 when it is smaller and 0 when equal.
-s32 UIElement_CompareDepth(u8** arg0, u8** arg1) {
-    f32 a = *(f32*)(*arg0 + 0x5C);
-    f32 b = *(f32*)(*arg1 + 0x5C);
-
-    if (a > b) {
-        return -1;
-    }
-    return a < b;
-}
-
 // 0x801999D4
 // Checks the flags at +0x64 against fn_80198DE4 and the event kind arg1. When the event matches
 // and flag bit 1 is set with a positive count at +0x13C, queues a callback through UIWidgetWalkTree.

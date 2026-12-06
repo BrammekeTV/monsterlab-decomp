@@ -4,7 +4,7 @@
 extern "C" {
 void BufferFree(void* p);
 void* MemAllocDefault(u32 size);
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
+
 int SysSprintf(char* buf, const char* fmt, ...);
 void UIPlayAnim(void* el, u32 anim);
 void fn_800CDEA0(u8* obj);     // 0x800CDEA0
@@ -13,9 +13,7 @@ void fn_800CE124(u8* obj);     // 0x800CE124
 void fn_800CE258(u8* obj);     // 0x800CE258
 void fn_800D8D00(u8* obj, void* a1, s32 a2);   // 0x800D8D00
 void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
-void UIParticleEffect_FindActive(u8* p);                       // 0x801A904C
-s32 UIParticleEffect_Unproject(u8* p, f32* pos, f32* out);    // 0x801A9174
-void fn_801C83AC(u8* mgr, u8* item);           // 0x801C83AC
+
 u8* fn_801483BC(s32 idx);                      // 0x801483BC
 u8* fn_80169770(u8* arg0, const char* name);    // 0x80169770
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2); // 0x8016B5E0
@@ -36,7 +34,7 @@ void fn_801F5E48(void* a, s32 b);              // 0x801F5E48
 void fn_801F5E4C(void* a, s32 b);              // 0x801F5E4C
 
 extern u8 lbl_8035FC48[];
-extern u8 lbl_8047C760[];
+
 extern u8 lbl_804DD180[];
 extern u8 lbl_804DD568[];
 extern u8 lbl_804EC590[];
@@ -76,7 +74,7 @@ extern f32 lbl_805FE680;
 extern f32 lbl_805FE684;
 extern f32 lbl_805FE688;
 extern f32 lbl_805FED58;
-extern f32 lbl_805FFA38;
+
 extern f32 lbl_80600280;
 extern f32 lbl_80600284;
 extern f32 lbl_80600288;
@@ -504,62 +502,6 @@ void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
         if (a3 != NULL) {
             UIPlayAnim(a3, 0x705598E1U);
         }
-    }
-}
-
-// 0x801A8E80
-void UIParticleEffect_Restart(u8* arg0, s32 arg1) {
-    f32 p8[3];
-    f32 p14[3];
-    f32 fx[4];
-
-    if (arg1 == 0 && *(u8**)(arg0 + 0x178) != NULL) {
-        UIParticleEffect_FindActive(arg0);
-        {
-            u8* L = *(u8**)(arg0 + 0x178);
-            if (L != NULL) {
-                s32 i;
-                s32 off;
-                for (i = 0, off = 0; i < *(s32*)(L + 0xC); i++, off += 4) {
-                    u8* e = *(u8**)(L + off + 0x14);
-                    if (e != NULL) {
-                        *(s32*)(e + 0x74) = 0;
-                    }
-                }
-            }
-        }
-        fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
-        *(u8**)(arg0 + 0x178) = NULL;
-    }
-    if (*(u8**)(arg0 + 0x178) == NULL && arg1 != 0 && (u32)(*(s32*)(arg0 + 0x140) + 0x10000) != 0xFFFFu) {
-        UIParticleEffect_Unproject(arg0, p8, p14);
-        fx[0] = p8[0];
-        fx[1] = p8[1];
-        fx[2] = p8[2];
-        fx[3] = lbl_805FFA38;
-        SpawnEffectAt(lbl_8047C760, (u32)*(s32*)(arg0 + 0x140), fx, (u8**)(arg0 + 0x178));
-        {
-            u8* L = *(u8**)(arg0 + 0x178);
-            if (L != NULL) {
-                s32 i;
-                s32 off;
-                *(u8*)(L + 0x8) = 0;
-                for (i = 0, off = 0; i < *(s32*)(L + 0xC); i++, off += 4) {
-                    u8* e = *(u8**)(L + off + 0x14);
-                    if (e != NULL) {
-                        *(u32*)e &= 0xFFFFFFFBu;
-                    }
-                }
-                for (i = 0, off = 0; i < *(s32*)(L + 0xC); i++, off += 4) {
-                    u8* e = *(u8**)(L + off + 0x14);
-                    if (e != NULL) {
-                        *(u8**)(e + 0x74) = arg0;
-                        *(s32*)(e + 0x7C) = *(s32*)(lbl_8047C760 + 0x24);
-                    }
-                }
-            }
-        }
-        (*(void (**)(u8*, s32))(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x10);
     }
 }
 

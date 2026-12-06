@@ -7,7 +7,7 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_8018D370(const char* fmt, ...);                                  // 0x8018D370 (debug log)
+
 u8*    fn_8019552C(u8* list, s32 index);                                   // 0x8019552C
 s32   fn_8019555C(u8* list);                                              // 0x8019555C
 s32   fn_801AA974(u8* self, s32 loop, s32 rev, f32 pos);                  // 0x801AA974
@@ -18,16 +18,7 @@ void  fn_801B75AC(void* p);                                               // 0x8
 s32   fn_801B7C5C(u8* a, void* b, f32 dt);                                // 0x801B7C5C
 void  FontMeasureText(void* a3, u16* text, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA74C
 
-extern const char lbl_80381C98[];   // 0x80381C98 (log string)
 extern u16        lbl_80413C40[];   // 0x80413C40 (decoded text buffer)
-
-// 0x80191A5C
-// Unimplemented script callback: only logs a message (args unused).
-void UIModel_SetModel(u32 a0, BOOL a1) {
-    (void)a0;
-    (void)a1;
-    fn_8018D370(lbl_80381C98);
-}
 
 // 0x8019E024
 // Converts the RGB triple at c[0..2] to HSV in place (H in degrees at [0], S at [1], V at [2]).

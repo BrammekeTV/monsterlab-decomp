@@ -10,7 +10,6 @@ extern "C" {
 }
 
 typedef void (*FreeFn)(void* p, void* heap);
-typedef s32  (*WidgetPosFn)(void* el, s32 a, f32 x, f32 y);
 
 extern "C++" void*        SpawnHelperAttached(void* a, void* owner, void* b);   // 0x8000C508 (C++ linkage, game_spawn.cpp)
 extern "C++" void*        gEventMgr;       // 0x805FB6C8
@@ -37,7 +36,7 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                          
 u8*    fn_8016B724(u8* obj, s32 a, const char* name);                                           // 0x8016B724
 void   fn_8017493C(void* p);                                                                    // 0x8017493C
 void   fn_8018A5F4(void* p);                                                                    // 0x8018A5F4
-void   fn_8018D68C(f32* out, void* sets);                                                       // 0x8018D68C
+
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                                         // 0x80198C34
 char*  fn_801D8ADC(char* s);                                                                    // 0x801D8ADC
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
@@ -201,15 +200,6 @@ void fn_8018A78C(u8* arg0) {
         }
     }
     fn_8018A5F4(arg0);
-}
-
-// 0x8019CD14
-// Gets the current screen-set size and forwards it to slot 0x38 of the element's secondary
-// vtable (+0x138), returning its result.
-s32 UIElement_HitTestCursor(void* el) {
-    f32 pos[3];   // fn_8018D68C writes x, y, z
-    fn_8018D68C(pos, gScreenSets);
-    return (*(WidgetPosFn*)(*(u8**)((u8*)el + 0x138) + 0x38))(el, 0, pos[0], pos[1]);
 }
 
 // 0x80120B48

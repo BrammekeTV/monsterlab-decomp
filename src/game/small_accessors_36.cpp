@@ -21,7 +21,7 @@ extern "C" void fn_801F31A8(void);
 
 extern "C" void fn_801C7E9C(u8*, u8*);
 extern "C" void fn_801EBA20(void*, void*);
-extern "C" void UIText_CacheCurrentPage(u8*);
+
 extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
@@ -136,17 +136,6 @@ extern "C" void fn_801C3E7C(s32 a3, u8* a4) {
 extern "C" void fn_801C3E88(s32 a3, u8* a4) {
     u8* t = *(u8**)a4;
     fn_801EBA20(*(u8**)(t + 0x7C), a4);
-}
-
-// Advances the cursor (+0x1E8) while there are more entries (+0x1EC), then redraws.
-// 0x8019DB14
-extern "C" void UIText_NextPage(u8* a3) {
-    u32 count = *(u32*)(a3 + 0x1EC);
-    if (count <= 1) return;
-    u32 cur = *(u32*)(a3 + 0x1E8);
-    if (cur >= count - 1) return;
-    *(u32*)(a3 + 0x1E8) = cur + 1;
-    UIText_CacheCurrentPage(a3);
 }
 
 // 0x801B4C40

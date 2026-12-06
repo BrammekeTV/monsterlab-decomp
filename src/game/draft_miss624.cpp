@@ -10,8 +10,7 @@ void  ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY); 
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
 s32   fn_80156A80(void);                                            // 0x80156A80 (screen width)
 s32   fn_80156A88(void);                                            // 0x80156A88 (screen height)
-u8*  fn_8019552C(u8* list, s32 index);                             // 0x8019552C (pointer to list slot)
-u8*   UIGridItem_FindGroupType(u8* element, s32 type);                           // 0x801A9EFC
+
 void  fn_801B6F34(u8* p);                                           // 0x801B6F34
 void  fn_801B7020(u8* p);                                           // 0x801B7020
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (MSL acos)
@@ -26,8 +25,6 @@ extern f32 lbl_805FE37C;  // 0x805FE37C (2/pi)
 extern f32 lbl_805FE448;  // 0x805FE448 (-1.0)
 extern f32 lbl_805FE44C;  // 0x805FE44C (0.2)
 extern f32 lbl_805FE450;  // 0x805FE450 (1.2)
-extern f32 lbl_805FFA0C;  // 0x805FFA0C (0.0)
-extern f32 lbl_805FFA24;  // 0x805FFA24 (5.0)
 
 // Random float in [-1, 1) from a 32-bit random number.
 static inline f32 RandSigned(void) {
@@ -194,71 +191,6 @@ void fn_800C6F18(u8* arg0) {
             *(s32*)(arg0 + 0x10) = 5;
         }
     }
-}
-
-// 0x801A6880
-// Grid-cell update: positions the cell's widget (+0x1B4) at its grid cell's scroll offset
-// (x,y,z), adds the cell image's offset when flag 0x01000000 is set, and copies a second offset
-// (0x400000 flag) into the widget; then calls the widget's virtual slot 0x2C with 8. Returns 0.
-s32 UIGrid_UpdateHighlight(u8* arg0) {
-    s32 col = *(s32*)(arg0 + 0x14C) + *(s32*)(arg0 + 0x15C);
-    u8* widget = *(u8**)(arg0 + 0x1B4);
-    u8* nodeA = *(u8**)(widget + 0x190);
-    if (col >= *(s32*)(arg0 + 0x13C)) col -= *(s32*)(arg0 + 0x13C);
-    f32* base = (f32*)fn_8019552C(*(u8**)(arg0 + 0x1B8), col);
-    s32 row0 = *(s32*)(arg0 + 0x150);
-    s32 col0 = *(s32*)(arg0 + 0x14C);
-    f32 x = *base + (f32)row0 * *(f32*)(arg0 + 0x180);
-    f32 z = *(f32*)(arg0 + 0x70) - lbl_805FFA24;
-    f32 y = lbl_805FFA0C + (f32)col0 * *(f32*)(arg0 + 0x184);
-
-    if (*(u32*)(*(u8**)(arg0 + 0x1B4) + 0x64) & 0x01000000) {
-        s32 cx = col0 + *(s32*)(arg0 + 0x15C);
-        s32 cy = row0 + *(s32*)(arg0 + 0x160);
-        if (cx < 0) cx += *(s32*)(arg0 + 0x13C);
-        else if (cx >= *(s32*)(arg0 + 0x13C)) cx -= *(s32*)(arg0 + 0x13C);
-        if (cy < 0) cy += *(s32*)(arg0 + 0x140);
-        else if (cy >= *(s32*)(arg0 + 0x140)) cy -= *(s32*)(arg0 + 0x140);
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), cy + cx * *(s32*)(arg0 + 0x140));
-        u8* cell = slot != NULL ? *slot : NULL;
-        if (cell != NULL) {
-            u8* img = UIGridItem_FindGroupType(cell, 2);
-            if (img != NULL) {
-                x += *(f32*)(img + 0x68);
-                y += *(f32*)(img + 0x6C);
-            }
-        }
-    }
-    widget = *(u8**)(arg0 + 0x1B4);
-    if (x != *(f32*)(widget + 0x68) || y != *(f32*)(widget + 0x6C) || z != *(f32*)(widget + 0x70)) {
-        *(f32*)(widget + 0x68) = x;
-        *(f32*)(widget + 0x6C) = y;
-        *(f32*)(widget + 0x70) = z;
-    }
-    if (*(u32*)(*(u8**)(arg0 + 0x1B4) + 0x64) & 0x00400000) {
-        s32 cx = *(s32*)(arg0 + 0x14C) + *(s32*)(arg0 + 0x15C);
-        s32 cy = *(s32*)(arg0 + 0x150) + *(s32*)(arg0 + 0x160);
-        if (cx < 0) cx += *(s32*)(arg0 + 0x13C);
-        else if (cx >= *(s32*)(arg0 + 0x13C)) cx -= *(s32*)(arg0 + 0x13C);
-        if (cy < 0) cy += *(s32*)(arg0 + 0x140);
-        else if (cy >= *(s32*)(arg0 + 0x140)) cy -= *(s32*)(arg0 + 0x140);
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), cy + cx * *(s32*)(arg0 + 0x140));
-        u8* cell = slot != NULL ? *slot : NULL;
-        u8* img = cell != NULL ? UIGridItem_FindGroupType(cell, 2) : NULL;
-        if (img != NULL) {
-            *(f32*)(nodeA + 0x74) = *(f32*)(img + 0x74);
-            *(f32*)(nodeA + 0x78) = *(f32*)(img + 0x78);
-            *(f32*)(nodeA + 0x7C) = *(f32*)(img + 0x7C);
-        } else {
-            *(f32*)(nodeA + 0x74) = *(f32*)(nodeA + 0x20);
-            *(f32*)(nodeA + 0x78) = *(f32*)(nodeA + 0x24);
-            *(f32*)(nodeA + 0x7C) = *(f32*)(nodeA + 0x28);
-        }
-    }
-    widget = *(u8**)(arg0 + 0x1B4);
-    typedef void (*Fn)(u8* self, s32 arg);
-    (*(Fn*)(*(u8**)(widget + 0x138) + 0x2C))(widget, 8);
-    return 0;
 }
 
 }  // extern "C"

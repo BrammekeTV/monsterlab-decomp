@@ -30,11 +30,7 @@ s32 fn_801098DC(void* h);                                    // 0x801098DC
 s32 fn_80109A0C(void* h);                                    // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
-s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                 // 0x80196678
-s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1);                  // 0x80196B4C
-s32 UIRenderModule_PopMatrix(u8* a3);                                     // 0x80196B10
-s32 UIRenderModule_PopColor(u8* a3);                                     // 0x80196C88
-s32 UIElement_Update(u8* arg0, f32 t);                            // 0x8019B6CC
+
 void* fn_801D40E0(s32 n);                                    // 0x801D40E0
 void* fn_80209814(void* v);                                  // 0x80209814
 void fn_8020A398(s32 handle);                                // 0x8020A398
@@ -45,9 +41,7 @@ s32 fn_80323644(void* tbl, void* a, void* b);                // 0x80323644
 s32 fn_80323908(void);                                       // 0x80323908
 f32 fn_8033F1FC(f32 y, f32 x);                               // 0x8033F1FC (MSL atan2)
 f64 fn_8033F1F8(f64 x);                                      // 0x8033F1F8 (MSL asin)
-void UIGridItem_StepToTarget(u8* obj, f32 t);                        // 0x801A9F5C
 
-extern void* lbl_805FB658;      // 0x805FB658 (global object pointer)
 extern u8 lbl_805FB1A1;         // 0x805FB1A1
 extern void* lbl_805FBBAC;      // 0x805FBBAC (voice SFX handle)
 extern s32 lbl_805FB380;        // 0x805FB380
@@ -64,7 +58,6 @@ extern u8 lbl_8051E6A8[];       // 0x8051E6A8
 extern u8 lbl_80386ED0[];       // 0x80386ED0 (debug string block)
 extern s32 lbl_805FBB4C;        // 0x805FBB4C
 extern s32 lbl_805FBB50;        // 0x805FBB50
-extern f32 lbl_805FFA74;        // 0x805FFA74
 
 // Shared helper for the two spin-offset functions: scrambles a random offset of the
 // base vector and rotates a fixed axis by it. lo and span are in degrees (scaled by 1/90).
@@ -95,19 +88,10 @@ static void EnsureVoiceSlot(void) {
     }
 }
 
-// Reads a slot of the object's table at obj+0x138: *(*(obj+0x138) + off).
-static inline void* SlotAt(u8* obj, s32 off) {
-    return *(void**)(*(u8**)(obj + 0x138) + off);
-}
-
 // Returns the low 32 bits of a u64 as a pointer (matches the PPC r4 half of a 64-bit return).
 static inline u8* LowWord(u64 v) {
     return (u8*)(u64)(u32)v;
 }
-
-typedef void (*SlotVoidS32)(u8* self, s32 arg);
-typedef f32 (*SlotF32S32)(u8* self, s32 arg);
-typedef void (*SlotVoidF32)(u8* self, f32 arg);
 
 // 0x800BB658
 // Per-frame update of the 18 + 8 + 50 entry tables: calls the per-entry update helpers with dt.
@@ -433,70 +417,6 @@ s32 fn_80138FB8(u8* arg0, u8* arg1) {
         }
     }
     return 1;
-}
-
-// 0x8019B4E8
-// Copies the 16 float fields at +0x14..+0x50 to +0x68..+0xA4, then calls the slot functions
-// selected by the flags at +0x54 (bit 2 and bit 1) and one more with 0x28.
-s32 UIElement_RestoreDefaults(u8* arg0) {
-    s32 off;
-    s32 flags;
-
-    for (off = 0x14; off <= 0x50; off += 4) {
-        *(f32*)(arg0 + off + 0x54) = *(f32*)(arg0 + off);
-    }
-    flags = *(s32*)(arg0 + 0x54);
-    if (flags & 2) {
-        ((SlotVoidS32)SlotAt(arg0, 0x2C))(arg0, 2);
-    } else {
-        ((SlotVoidS32)SlotAt(arg0, 0x30))(arg0, 2);
-    }
-    if (*(s32*)(arg0 + 0x54) & 1) {
-        ((SlotVoidS32)SlotAt(arg0, 0x2C))(arg0, 1);
-    } else {
-        ((SlotVoidS32)SlotAt(arg0, 0x30))(arg0, 1);
-    }
-    ((SlotVoidS32)SlotAt(arg0, 0x2C))(arg0, 0x28);
-    return 0;
-}
-
-// 0x801A9CE0
-// If flag bit 0 is set: optionally resets via UIGridItem_StepToTarget, computes the fade from UIElement_Update,
-// applies bits 0x10 / 0x20 to the child list at +0x120, and returns 0.
-s32 UIGridItem_Update(u8* arg0, f32 farg0, f32 farg1) {
-    s32 mask = 0;
-    f32 t;
-    u8* c;
-
-    if (!(*(s32*)(arg0 + 0x64) & 1)) {
-        return 0;
-    }
-    if (farg1 >= lbl_805FFA74) {
-        UIGridItem_StepToTarget(arg0, farg1);
-    }
-    UIElement_Update(arg0, farg0);
-    t = 0.0f; // original passes f1 left over from UIElement_Update (not a defined value)
-    if (*(s32*)(arg0 + 0x64) & 0x10) {
-        mask |= 0x10;
-        t = ((SlotF32S32)SlotAt(arg0, 0x30))(arg0, 0x10);
-    }
-    if (*(s32*)(arg0 + 0x64) & 0x20) {
-        mask |= 0x20;
-        t = ((SlotF32S32)SlotAt(arg0, 0x30))(arg0, 0x20);
-    }
-    if (mask != 0) {
-        UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, t);
-        UIRenderModule_PushColor((u8*)lbl_805FB658, (const f32*)(arg0 + 0x80));
-        c = *(u8**)(arg0 + 0x120);
-        while (c != NULL) {
-            ((SlotVoidS32)SlotAt(c, 0x2C))(c, mask);
-            ((SlotVoidF32)SlotAt(c, 0x18))(c, farg0);
-            c = *(u8**)(c + 0x124);
-        }
-        UIRenderModule_PopColor((u8*)lbl_805FB658);
-        UIRenderModule_PopMatrix((u8*)lbl_805FB658);
-    }
-    return 0;
 }
 
 // 0x801B6554

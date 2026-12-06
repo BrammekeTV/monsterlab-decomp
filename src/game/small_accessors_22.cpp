@@ -190,14 +190,6 @@ extern "C" s32 fn_80146A58(u8* a3) {
     return *(s32*)(a3 + 0x8);
 }
 
-// 0x801A4018
-// Returns the float at +0x14C plus the float at +0x140 times (the float at +0x150 minus the float at +0x14C).
-extern "C" f32 UISlider_GetValueImpl(u8* a3) {
-    f32 lo = *(f32*)(a3 + 0x14C);
-    f32 hi = *(f32*)(a3 + 0x150);
-    return lo + *(f32*)(a3 + 0x140) * (hi - lo);
-}
-
 // 0x801C3E94
 // Sets bits 0x2 and 0x8 of the word at +0x4 of a4.
 extern "C" void fn_801C3E94(s32 a3, u8* a4) {

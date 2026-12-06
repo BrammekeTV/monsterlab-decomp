@@ -1,9 +1,7 @@
 // Assorted mid-sized functions: UI hash tree, move task init, list helpers, effect pool, UI text, ...
 #include "types.h"
 
-struct StringTable;
 extern "C++" void*        gScreenSets;     // 0x805FB654
-extern "C++" StringTable* gStringTable;    // 0x805FB910
 
 extern "C" {
 u32   StringHash(const char* s);                              // 0x801EB704
@@ -11,7 +9,7 @@ void* MemAllocDefault(u32 size);                              // 0x801D4650
 void* ObjAlloc(u32 size);                                     // 0x801D4414
 BOOL  ZoneIsLoaded(void* world, s32 zone);                    // 0x8012F408
 void  UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
-void  UISetText(void* el, const char* text, s32 a);           // 0x8019EFC8
+
 void  fn_80144C60(f32* m);                                    // 0x80144C60
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 u8*   fn_801725C8(u8* p);                                     // 0x801725C8
@@ -31,12 +29,11 @@ void  fn_801EBA20(void* list, void* item);                    // 0x801EBA20
 u32   strlen(const char* s);
 void* memset(void* p, int c, unsigned long n);
 
-extern void* gStringTable2;                                   // 0x805FB90C
 extern u8    gWorldState[];                                   // 0x803E6D00
-extern const char lbl_80354800[];                             // 0x80354800 (string)
+
 extern const char lbl_80381530[];                             // 0x80381530 (string)
 extern const char lbl_80381560[];                             // 0x80381560 (string)
-extern const char lbl_805F8200[];                             // 0x805F8200 (empty string)
+
 extern u32 lbl_805F9614;                                      // 0x805F9614
 extern u8  lbl_805FB6C0;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
 extern s32 lbl_805FB750;                                      // 0x805FB750
@@ -379,48 +376,6 @@ void fn_801D6E4C(u8* unused, f32* m, f32* cam) {
     cam[10] = t[10];
     cam[11] = t[11];
     fn_8016E304(cam);
-}
-
-// 0x8019EE40
-// Sets a UI text element to string id `id` (high bit: second table; 0xFFFFFFFF: "Not found").
-// Resets the cached string pointer state at +0x140..+0x148 when it changes, remembers id at +0x16C.
-s32 UIText_SetTextId(u8* el, u32 id, s32 mode) {
-    u32 cached;
-    if (id == 0xFFFFFFFFu) {
-        cached = 0;
-    } else if ((id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        u8* arr = *(u8**)(t + 0x4);
-        u32 idx = id & 0x7FFFFFFFu;
-        cached = (arr != NULL && idx < *(u32*)(t + 0xc)) ? *(u32*)(arr + idx * 4) : 0;
-    } else {
-        u8* t = (u8*)gStringTable;
-        u8* arr = *(u8**)(t + 0x4);
-        cached = (arr != NULL && id < *(u32*)(t + 0xc)) ? *(u32*)(arr + id * 4) : 0;
-    }
-    if (*(u32*)(el + 0x140) != cached) {
-        *(u32*)(el + 0x140) = cached;
-        *(s32*)(el + 0x144) = 0;
-        *(u8*)(el + 0x148) = 0;
-    }
-    const char* text;
-    if (id == 0xFFFFFFFFu) {
-        text = lbl_80354800;
-    } else if ((id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        u8* arr = *(u8**)(t + 0x0);
-        u32 idx = id & 0x7FFFFFFFu;
-        text = (arr != NULL && idx < *(u32*)(t + 0xc)) ? *(const char**)(arr + idx * 4) : lbl_805F8200;
-    } else {
-        u8* t = (u8*)gStringTable;
-        u8* arr = *(u8**)(t + 0x0);
-        // (the original has a further id == 0xFFFFFFFF -> "NOT FOUND" fallback here; unreachable)
-        text = (arr != NULL && id < *(u32*)(t + 0xc)) ? *(const char**)(arr + id * 4) : lbl_805F8200;
-    }
-    UISetText(el, text, mode);
-    *(u32*)(el + 0x16c) = id;
-    *(u8*)(el + 0x1f0) = 0;
-    return 0;
 }
 
 // 0x801C3C2C

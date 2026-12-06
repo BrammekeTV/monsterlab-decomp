@@ -128,26 +128,6 @@ u8* fn_80196E98(u8* obj, const char* name, void* tag) {
     return obj;
 }
 
-// Returns 0 if self+0x64 lacks bit 0x200. Otherwise walks the list linked through +0x128
-// starting at self+0x128: returns 0 when an entry has +0x60 == 0 and bit 0x1000 set in
-// +0x64, and 1 when the walk finishes without finding one.
-// 0x8019CCAC
-s32 UIElement_IsPickable(u8* self) {
-    u8* p;
-
-    if ((*(u32*)(self + 0x64) & 0x200) != 0x200) {
-        return 0;
-    }
-    p = *(u8**)(self + 0x128);
-    while (p != NULL) {
-        if (*(s32*)(p + 0x60) == 0 && (*(u32*)(p + 0x64) & 0x1000) == 0x1000) {
-            return 0;
-        }
-        p = *(u8**)(p + 0x128);
-    }
-    return 1;
-}
-
 // Advances a float parameter of arg0 by farg0 * (arg0 +0xC * arg0 +0x8) and clamps it to
 // arg0 +0x0 when it overshoots, while arg1 supplies the current value via its vtable (slot 0xC).
 // Returns 3 when the step has finished, or arg0's +0x10 otherwise.

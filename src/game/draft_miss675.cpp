@@ -9,21 +9,12 @@ extern "C" {
 
 extern "C" {
 void   BufferFree(void* p);                                                 // 0x801D4980
-u32    strlen(const char* s);
+
 void   StickRead(s32 channel, f32* x, f32* y);                              // 0x80147704
-void   UISetText(void* el, const char* text, s32 mode);                     // 0x8019EFC8
 
 void   fn_801458B0(f32* quat, f32* a, f32* b);                              // 0x801458B0
 u8*    fn_801483BC(s32 idx);                                                // 0x801483BC
 
-s32    UIElement_Update(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
-s32    UIText_SubstituteText(void* el);                                               // 0x8019EB94
-s32    UIText_WordWrap(void* el);                                               // 0x8019F5A8
-void   UIText_BuildCharColours(void* el);                                               // 0x8019E27C
-void   UIText_ParseColourTags(u8* el, f32 dt);                                         // 0x8019E838
-u8*    UIRenderModule_TopMatrix(u8* obj);                                                // 0x80196B24 (top of the transform stack)
-u8*    UIRenderModule_TopColor(void* p);                                                // 0x80196C9C (current tint record)
-s32    UIImage_SetVertexColours(u8* obj, f32* colors);                                   // 0x801A1238 (4 vertex colours)
 void   fn_801F76D4(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
 void*  MemAllocDefault(u32 size);                                           // 0x801D4650
 
@@ -49,9 +40,6 @@ s32    fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   /
 extern u8        gGame[];            // 0x803B53A0
 extern u8        lbl_803C4298[];     // 0x803C4298 (+0x38: pad channel)
 
-extern void*     lbl_805FB658;       // 0x805FB658 (global render object)
-extern const char lbl_805F8200[];    // 0x805F8200 (empty string)
-extern const char lbl_80354800[];    // 0x80354800 ("Not found")
 extern const char lbl_8035480C[];    // 0x8035480C ("NOT FOUND")
 
 extern f32 lbl_805FEA88;             // 0x805FEA88 (0.0)
@@ -71,19 +59,12 @@ extern f32 lbl_805FEAD4;             // 0x805FEAD4 (-2pi)
 extern f32 lbl_805FEAD8;             // 0x805FEAD8 (+2pi)
 extern f32 lbl_805FEADC;             // 0x805FEADC (25.0)
 extern f32 lbl_805FEAE0;             // 0x805FEAE0 (1.5)
-extern f32 lbl_805FF998;             // 0x805FF998 (1/255)
-extern f32 lbl_805FF99C;             // 0x805FF99C (255.0)
+
 extern f32 lbl_806001AC;             // 0x806001AC (1.0)
 extern f32 lbl_806001C0;             // 0x806001C0 (0.0)
 }
 
 extern "C++" f32 GetSign10(u8* p);   // 0x80013F70
-struct StringTable;
-extern "C++" StringTable* gStringTable;   // 0x805FB910
-extern "C++" void* gStringTable2;         // 0x805FB90C
-extern "C++" void* gScreenSets;           // 0x805FB654
-
-typedef s32 (*UIVirtFn)(u8* self, s32 a);
 
 // Wraps an angle: clamp to +-2pi, fold into +-pi, clamp again (as the camera code does inline).
 static f32 WrapAngle(f32 v) {
@@ -94,73 +75,6 @@ static f32 WrapAngle(f32 v) {
     if (v < lbl_805FEAA8) v = lbl_805FEAA8;
     else if (v > lbl_805FEAAC) v = lbl_805FEAAC;
     return v;
-}
-
-// Resolves a string id (bit 31 selects the secondary table); -1 gives "Not found".
-static const char* StrLookup(s32 id) {
-    if (id == -1) return lbl_80354800;
-    u32 u = (u32)id;
-    if ((u & 0x80000000u) != 0 && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** arr = *(const char***)(t + 0x0);
-        if (arr != NULL && (u & 0x7FFFFFFFu) < *(u32*)(t + 0xC)) return arr[u & 0x7FFFFFFFu];
-        return lbl_805F8200;
-    }
-    u8* t = (u8*)gStringTable;
-    const char** arr = *(const char***)(t + 0x0);
-    if (arr != NULL && u < *(u32*)(t + 0xC)) return arr[u];
-    return lbl_805F8200;
-}
-
-// Same lookup through the second string array at +4 of each table; NULL when missing.
-static const char* StrLookupAlt(u32 id) {
-    if ((id & 0x80000000u) != 0 && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** arr = *(const char***)(t + 0x4);
-        if (arr != NULL && (id & 0x7FFFFFFFu) < *(u32*)(t + 0xC)) return arr[id & 0x7FFFFFFFu];
-        return NULL;
-    }
-    u8* t = (u8*)gStringTable;
-    const char** arr = *(const char***)(t + 0x4);
-    if (arr != NULL && id < *(u32*)(t + 0xC)) return arr[id];
-    return NULL;
-}
-
-// Replaces every CR/LF of the element's text (+0x170) with a space.
-static void FlattenText(char* s) {
-    while (*s != 0) {
-        if (*s == 10 || *s == 13) *s = 0x20;
-        s++;
-    }
-}
-
-// Composes the element's 3x4 matrix at +0xF0 with the matrix m and writes the result to o.
-static void ComposeMatrix(const u8* m, const u8* e, u8* o) {
-    f32 m0 = *(f32*)(m + 0x00), m1 = *(f32*)(m + 0x04), m2 = *(f32*)(m + 0x08);
-    f32 m3 = *(f32*)(m + 0x0C), m4 = *(f32*)(m + 0x10), m5 = *(f32*)(m + 0x14);
-    f32 m6 = *(f32*)(m + 0x18), m7 = *(f32*)(m + 0x1C), m8 = *(f32*)(m + 0x20);
-    f32 m9 = *(f32*)(m + 0x24), m10 = *(f32*)(m + 0x28), m11 = *(f32*)(m + 0x2C);
-    f32 a0 = *(f32*)(e + 0xF0), a1 = *(f32*)(e + 0xF4), a2 = *(f32*)(e + 0xF8);
-    f32 a3 = *(f32*)(e + 0xFC), a4 = *(f32*)(e + 0x100), a5 = *(f32*)(e + 0x104);
-    f32 a6 = *(f32*)(e + 0x108), a7 = *(f32*)(e + 0x10C), a8 = *(f32*)(e + 0x110);
-    f32 a9 = *(f32*)(e + 0x114), a10 = *(f32*)(e + 0x118), a11 = *(f32*)(e + 0x11C);
-    *(f32*)(o + 0x00) = (m6 * a2) + ((m0 * a0) + (m3 * a1));
-    *(f32*)(o + 0x04) = (m7 * a2) + ((m1 * a0) + (m4 * a1));
-    *(f32*)(o + 0x08) = (m8 * a2) + ((m2 * a0) + (m5 * a1));
-    *(f32*)(o + 0x0C) = (m6 * a5) + ((m0 * a3) + (m3 * a4));
-    *(f32*)(o + 0x10) = (m7 * a5) + ((m1 * a3) + (m4 * a4));
-    *(f32*)(o + 0x14) = (m8 * a5) + ((m2 * a3) + (m5 * a4));
-    *(f32*)(o + 0x18) = (m6 * a8) + ((m0 * a6) + (m3 * a7));
-    *(f32*)(o + 0x1C) = (m7 * a8) + ((m1 * a6) + (m4 * a7));
-    *(f32*)(o + 0x20) = (m8 * a8) + ((m2 * a6) + (m5 * a7));
-    *(f32*)(o + 0x24) = m9 + ((m6 * a11) + ((m0 * a9) + (m3 * a10)));
-    *(f32*)(o + 0x28) = m10 + ((m7 * a11) + ((m1 * a9) + (m4 * a10)));
-    *(f32*)(o + 0x2C) = m11 + ((m8 * a11) + ((m2 * a9) + (m5 * a10)));
-}
-
-// Copies the element's 12 matrix floats (+0xF0) to o.
-static void CopyMatrix(const u8* e, u8* o) {
-    for (s32 i = 0; i < 12; i++) *(f32*)(o + i * 4) = *(f32*)(e + 0xF0 + i * 4);
 }
 
 extern "C" {
@@ -291,124 +205,6 @@ s32 fn_800E59C0(u8* p, f32* outPos, f32* outDir, f32 dt) {
     outPos[1] = py - (outDir[1] * back);
     outPos[2] = pz - (outDir[2] * back);
     return 1;
-}
-
-// 0x8019CF58
-// UIText element update: refreshes the cached string for the text id at +0x16C (calling
-// UISetText when it changed), flattens CR/LF in the text, rebuilds the 3x4 matrix at +0x17C from
-// the element matrix and the render stack top when flag 0x10 is set, then runs the layout steps.
-s32 UIText_Update(u8* p, f32 dt) {
-    gStringTable2 = *(void**)(p + 0x13C);
-    UIElement_Update(p, dt);
-    if (*(u8*)(p + 0x1F0) == 0) {
-        s32 id = *(s32*)(p + 0x16C);
-        if (id != -1) {
-            const char* alt = StrLookupAlt((u32)id);
-            if (*(const char**)(p + 0x140) != alt) {
-                *(const char**)(p + 0x140) = alt;
-                *(s32*)(p + 0x144) = 0;
-                *(u8*)(p + 0x148) = 0;
-            }
-            UISetText(p, StrLookup(id), 1);
-            *(s32*)(p + 0x16C) = id;
-            *(u8*)(p + 0x1F0) = 0;
-        }
-        *(u8*)(p + 0x1F0) = 1;
-    }
-    if (*(s32*)((u8*)gScreenSets + 0x6C) != 0 && (*(u32*)(p + 0x64) & 0x20000) != 0) {
-        char* s = *(char**)(p + 0x170);
-        if (s != NULL && strlen(s) != 0) {
-            FlattenText(s);
-            if ((*(u32*)(p + 0x64) & 0x20000) != 0) UIText_SubstituteText(p);
-        }
-        UIText_SubstituteText(p);
-        UIText_WordWrap(p);
-    }
-    if ((*(u32*)(p + 0x64) & 0x10) != 0) {
-        u8* m = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
-        if (m != NULL) {
-            ComposeMatrix(m, p, p + 0x17C);
-        } else {
-            CopyMatrix(p, p + 0x17C);
-        }
-        *(f32*)(p + 0x5C) = *(f32*)(p + 0x1A8);
-        (*(UIVirtFn*)(*(u8**)(p + 0x138) + 0x30))(p, 0x10);
-        char* s = *(char**)(p + 0x170);
-        if (s != NULL && strlen(s) != 0) {
-            FlattenText(s);
-            if ((*(u32*)(p + 0x64) & 0x20000) != 0) UIText_SubstituteText(p);
-        }
-        UIText_WordWrap(p);
-    }
-    if (*(u8*)(p + 0x148) == 0 || (*(u32*)(p + 0x64) & 0x20) != 0) {
-        UIText_BuildCharColours(p);
-    }
-    if ((*(u32*)(p + 0x64) & 0x10000) != 0) {
-        *(f32*)(p + 0x14C) = *(f32*)(p + 0x14C) + dt;
-        UIText_ParseColourTags(p, dt);
-    }
-    return 0;
-}
-
-// Clamps a colour channel (scaled by 255) to 0..255.
-static s32 ClampByteCh(s32 v) {
-    if (v < 0) return 0;
-    if (v > 0xFF) return 0xFF;
-    return v;
-}
-
-// 0x801A05E4
-// UI element update: when flag 0x20 is set, tints the element colour (+0x80) by the current tint
-// record, converts it to four identical RGBA vertex colours and hands them to UIImage_SetVertexColours; when
-// flag 0x10 is set, rebuilds the 3x4 matrix at +0x240 like UIText_Update. Returns 0.
-s32 UIImage_Update(u8* p, f32 dt) {
-    UIElement_Update(p, dt);
-    if ((*(u32*)(p + 0x64) & 0x20) != 0) {
-        u8* tint = UIRenderModule_TopColor(lbl_805FB658);
-        if (tint != NULL) {
-            f32 r = *(f32*)(p + 0x80) * *(f32*)(tint + 0x0);
-            f32 g = *(f32*)(p + 0x84) * *(f32*)(tint + 0x4);
-            f32 b = *(f32*)(p + 0x88) * *(f32*)(tint + 0x8);
-            f32 a = *(f32*)(p + 0x8C) * *(f32*)(tint + 0xC);
-            *(f32*)(p + 0x270) = r;
-            *(f32*)(p + 0x274) = g;
-            *(f32*)(p + 0x278) = b;
-            *(f32*)(p + 0x27C) = a;
-        } else {
-            *(f32*)(p + 0x270) = *(f32*)(p + 0x80);
-            *(f32*)(p + 0x274) = *(f32*)(p + 0x84);
-            *(f32*)(p + 0x278) = *(f32*)(p + 0x88);
-            *(f32*)(p + 0x27C) = *(f32*)(p + 0x8C);
-        }
-        f32 k255 = lbl_805FF99C;
-        s32 ri = (s32)(k255 * *(f32*)(p + 0x270));
-        s32 gi = (s32)(k255 * *(f32*)(p + 0x274));
-        s32 bi = (s32)(k255 * *(f32*)(p + 0x278));
-        s32 ai = (s32)(k255 * *(f32*)(p + 0x27C));
-        u32 packed = (u32)ClampByteCh(ri) | ((u32)ClampByteCh(gi) << 8) | ((u32)ClampByteCh(bi) << 16) |
-                     ((u32)ClampByteCh(ai) << 24);
-        f32 inv = lbl_805FF998;
-        f32 colors[16];
-        for (s32 i = 0; i < 4; i++) {
-            colors[i * 4 + 0] = inv * (f32)(packed & 0xFF);
-            colors[i * 4 + 1] = inv * (f32)((packed >> 8) & 0xFF);
-            colors[i * 4 + 2] = inv * (f32)((packed >> 16) & 0xFF);
-            colors[i * 4 + 3] = inv * (f32)(packed >> 24);
-        }
-        UIImage_SetVertexColours(p, colors);
-        (*(UIVirtFn*)(*(u8**)(p + 0x138) + 0x30))(p, 0x20);
-    }
-    if ((*(u32*)(p + 0x64) & 0x10) != 0) {
-        u8* m = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
-        if (m != NULL) {
-            ComposeMatrix(m, p, p + 0x240);
-        } else {
-            CopyMatrix(p, p + 0x240);
-        }
-        *(f32*)(p + 0x5C) = *(f32*)(p + 0x26C);
-        (*(UIVirtFn*)(*(u8**)(p + 0x138) + 0x30))(p, 0x10);
-    }
-    return 0;
 }
 
 // 0x801AE608

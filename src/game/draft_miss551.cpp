@@ -21,7 +21,7 @@ void GameFlowSignal(s32 id, s32 arg1, s32 arg2);            // 0x8000C7F4
 u32 fn_800C2618(u8* a3, s32 a4);                            // 0x800C2618
 u8* fn_800C2028(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
 void operator_delete(void* p);                              // 0x801D426C
-void fn_8018D4CC(void* p);                                  // 0x8018D4CC (free)
+
 void GameLogDebug(const char* fmt, ...);                     // 0x8018D1FC
 u8* fn_800CD7D8(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
 
@@ -102,13 +102,6 @@ void UIEngine_LogActivateScreen(u8* obj, s32 idx) {
     if (node == NULL) return;
     *(u8**)(obj + 0x84) = node;
     GameLogDebug((const char*)lbl_80381370, *(s32*)node, idx);
-}
-
-// 0x8019CD68
-// Frees p via fn_8018D4CC and returns 0.
-s32 UIGraphic_Destroy(u8* p) {
-    fn_8018D4CC(p);
-    return 0;
 }
 
 }  // extern "C"

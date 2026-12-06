@@ -229,23 +229,6 @@ s32 fn_80139140(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s32 arg5) 
     return found;
 }
 
-// 0x8019C174
-// Walks the child list (first child at +0x120, next sibling at +0x124) of obj. pre(node, ctx)
-// returns 0 to descend into the node's children, -7 to skip them, anything else (-6, ...) to
-// stop walking this list; post(node, ctx) runs after each visited node (not after a stop).
-// The original is the same recursion unrolled four levels deep.
-void UIElement_WalkChildren(u8* obj, s32 (*pre)(u8*, void*), s32 (*post)(u8*, void*), void* ctx) {
-    for (u8* node = *(u8**)(obj + 0x120); node != NULL; node = *(u8**)(node + 0x124)) {
-        s32 r = pre(node, ctx);
-        if (r == 0) {
-            UIElement_WalkChildren(node, pre, post, ctx);
-        } else if (r != -7) {
-            return;
-        }
-        post(node, ctx);
-    }
-}
-
 // 0x801ACD08
 // Builds the world transform arg2 for the attachment object arg0 at point arg1: when the owner
 // (+0x10) has a bone cache the bone matrix (looked up once by the hash at +0x30 and cached at +0x34)

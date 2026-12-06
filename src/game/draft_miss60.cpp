@@ -66,8 +66,6 @@ s32    fn_80109A0C(s32 id);                                            // 0x8010
 s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
-void   UIElement_CreateBaseRefused(u8* parent, u8* w);                                 // 0x8019BE68
-u8*    fn_80198E20(u8* set);                                           // 0x80198E20
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 
 void   fn_801B4EA4(u8* obj, s32 flag);                                 // 0x801B4EA4
@@ -114,29 +112,6 @@ void fn_801455E0(f32* out, u8* q) {
     out[1] = z2 * y - x2 * w;
     out[0] = z2 * x + y2 * w;
     out[2] = 1.0f - (x2 * x + y2 * y);
-}
-
-// 0x8019CAD4
-// Attaches widget `w` as the last child of `parent` (or of the current screen set's root when
-// parent is NULL), detaching it from its old parent first, then calls vtable slot 0x2C.
-void UIElement_AttachToParent(u8* w, u8* parent) {
-    u8* oldParent = *(u8**)(w + 0x128);
-    if (oldParent != NULL) UIElement_CreateBaseRefused(oldParent, w);
-    if (parent == NULL) {
-        parent = fn_80198E20((u8*)ScreenSetsCurrent(gScreenSets));
-    }
-    u8* child = *(u8**)(parent + 0x120);
-    if (child != NULL) {
-        u8* next;
-        while ((next = *(u8**)(child + 0x124)) != NULL) child = next;
-        *(u8**)(child + 0x124) = w;
-    } else {
-        *(u8**)(parent + 0x120) = w;
-    }
-    *(u8**)(w + 0x128) = parent;
-    *(u8**)(w + 0x124) = NULL;
-    (*(void (**)(u8*, s32))(*(u8**)(w + 0x138) + 0x2C))(w, 0x28);
-    *(u8**)(w + 0x128) = parent;
 }
 
 // 0x8007A68C

@@ -146,15 +146,6 @@ s32 fn_80187704(u8* table, s32 idx) {
     return slot;
 }
 
-// 0x801A9E94
-// Stores three floats as the vector at obj+0x140.
-s32 UIGridItem_SetStartPos(u8* obj, f32 a, f32 b, f32 c) {
-    *(f32*)(obj + 0x140) = a;
-    *(f32*)(obj + 0x144) = b;
-    *(f32*)(obj + 0x148) = c;
-    return 0;
-}
-
 // 0x801D87B4
 // Queues one beam record (from, dir, colour, a, len, radius) on lbl_805FB830, creating the
 // list on first use. The view argument is not read by the function.

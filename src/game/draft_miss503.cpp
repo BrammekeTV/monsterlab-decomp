@@ -6,13 +6,11 @@ extern "C" {
 
 // Virtual slot call shapes used below (the slot reads the vtable stored at the object's +0 or +0x138).
 typedef s32 (*VFnS32)(u8*);
-typedef void (*VFnVoid)(u8*);
+
 typedef void (*VFnVoidS32)(u8*, s32);
 
 extern "C" {
 
-void    UIActivationGrid_Select(u8* obj, s32 a, s32 b);
-s32     UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);
 void    OSUnlockMutex(u8* p);
 void    DWC_ClearError(void);
 s32     fn_802E925C(void);
@@ -32,9 +30,6 @@ BOOL    PropIncrementState(void* prop);
 s32     RaySceneTest(void* ray);
 u8*     fn_8006FBDC(void);
 u8*     fn_800C253C(u8** obj, s32 kind);
-u8*      fn_8019552C(u8* list, s32 index);   // returns the element address (leaf def is u32)
-void    fn_8018D4CC(void* p);
-s32     UISetTexture(u8* el, s32 tex);
 
 extern u8 gGame[];
 extern u8 gWorldState[];
@@ -68,23 +63,6 @@ extern s32 lbl_805FBB6C;
 }
 
 extern "C" {
-
-// 0x8019CBEC
-// Per-frame update of a flagged UI element: plays the pending anim, else sends the event.
-void UIElement_UpdateFlagged(u8* arg0) {
-    if (*(s32*)(arg0 + 0x64) & 1) {
-        u8* obj = *(u8**)(arg0 + 0xBC);
-        if (obj != NULL) {
-            UIActivationGrid_Select(obj, (s8)*(u8*)(arg0 + 0xB8), (s8)*(u8*)(arg0 + 0xB9));
-            return;
-        }
-        u32 sp8 = 0x705598E1u;
-        UIElement_PlayUIAnimByHash(arg0, &sp8);
-        if (*(s32*)(arg0 + 0x60) == 4 && *(u8*)(arg0 + 0x16C) != 0) {
-            *(u8*)(arg0 + 0x16C) = 1;
-        }
-    }
-}
 
 // 0x8020852C
 // Resets the global state of the 0x8020 subsystem (counters, timers and the pending flag).
@@ -240,37 +218,6 @@ void fn_800D7F24(u8* arg0) {
     *(s32*)(arg0 + 0x0) = 0;
     *(s32*)(arg0 + 0x34) = 0;
     *(s32*)(arg0 + 0x38) = 0;
-}
-
-// 0x801A4798
-// Runs the virtual update (slot 0x14) on every element of the grid at +0x1BC, then frees the grid.
-s32 UIGrid_Destroy(u8* arg0) {
-    s32 n = *(s32*)(arg0 + 0x140) * *(s32*)(arg0 + 0x13C);
-    for (s32 i = 0; i < n; i++) {
-        u8* elem = (u8*)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
-        u8* obj = *(u8**)elem;
-        if (obj != NULL) {
-            (*(VFnVoid*)(*(u8**)(obj + 0x138) + 0x14))(obj);
-        }
-    }
-    fn_8018D4CC(arg0);
-    return 0;
-}
-
-// 0x801A9C54
-// Walks the linked list at +0x120: unlinks each node, clears its texture if needed, runs its update, then frees the list.
-s32 UIGridItem_Destroy(u8* arg0) {
-    u8* el = *(u8**)(arg0 + 0x120);
-    while (el != NULL) {
-        *(void**)(arg0 + 0x120) = *(u8**)(el + 0x124);
-        if (*(s32*)(el + 0x60) == 2 && *(u8*)(arg0 + 0x13C) != 0) {
-            UISetTexture(el, 0);
-        }
-        (*(VFnVoid*)(*(u8**)(el + 0x138) + 0x14))(el);
-        el = *(u8**)(arg0 + 0x120);
-    }
-    fn_8018D4CC(arg0);
-    return 0;
 }
 
 // 0x801ACFC4

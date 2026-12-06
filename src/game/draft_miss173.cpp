@@ -33,18 +33,14 @@ void  fn_8014E3EC(s32 n);                                             // 0x8014E
 void   fn_80151644(s32 a, s32 b, u8* quad);                            // 0x80151644
 void  fn_80155724(u8* m);                                             // 0x80155724
 s32   fn_8015BA30(void* p);                                           // 0x8015BA30
-void  fn_8018D370(const char* fmt, ...);                              // 0x8018D370 (debug log)
+
 u8*    fn_8019552C(u8* list, s32 index);                               // 0x8019552C
 s32   fn_8019555C(u8* list);                                          // 0x8019555C
 s32   fn_801AA730(u8* dst, u8* src);                                  // 0x801AA730
 void  fn_801AA760(u8* dst, u8* src);                                  // 0x801AA760
 void  fn_801AA7D8(void* track, s32 loop, s32 rev, f32 pos);           // 0x801AA7D8
 s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev);   // 0x801AAF14
-s32 UIAnimPlayer_CopyFrom(u8* dst, u8* src);                              // 0x801AB4C4
-s32   fn_801AB748(u8* p, f32 v);                                      // 0x801AB748
-f32   fn_801AB7F0(u8* a);                                             // 0x801AB7F0
-f32   fn_801AB818(u8* a);                                             // 0x801AB818
-void  UIAnimPlayer_Free(void* h);                                           // 0x801ABC50
+
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 u8*   fn_801D6D78(void);                                              // 0x801D6D78 (camera record: 3x3 matrix at +0, translation at +0x24)
 s32   fn_801E4FE0(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
@@ -54,7 +50,6 @@ s32   fn_801E6F08(u8* p);                                             // 0x801E6
 s32   fn_801E6F78(u8* p);                                             // 0x801E6F78
 void  fn_801E93EC(u8* list, u8* entry);                               // 0x801E93EC
 
-void* fn_801EB94C(void* p);                                           // 0x801EB94C
 s32   OSIsThreadTerminated(OSThread* t);                                       // 0x8023C168
 void  OSSleepTicks(s32 hi, u32 lo);                                    // 0x8023D3C8
 f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
@@ -70,8 +65,7 @@ extern f32 lbl_80346680[];          // 0x80346680
 extern s32 lbl_80346690[];          // 0x80346690
 extern f32 lbl_803466C0[];          // 0x803466C0
 extern f32 lbl_803466D0[];          // 0x803466D0
-extern const char lbl_803838A0[];   // 0x803838A0 (string)
-extern const char lbl_803838D0[];   // 0x803838D0 (string)
+
 extern s32 lbl_8040ADF0[8];         // 0x8040ADF0
 extern s32 lbl_8040AE10[8];         // 0x8040AE10
 
@@ -82,9 +76,7 @@ extern s32 lbl_805FB4C4;            // 0x805FB4C4 (display-list capacity)
 extern s32 lbl_805FB4CC;            // 0x805FB4CC
 extern u8* lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
 extern u8  lbl_805FB50C;            // 0x805FB50C (GX shadow flags byte)
-extern u8* lbl_805FB68C;            // 0x805FB68C (UI pool A)
-extern u8* lbl_805FB690;            // 0x805FB690 (UI pool B)
-extern u8* lbl_805FB694;            // 0x805FB694 (UI pool C)
+
 extern u8  lbl_805FB8C8[];          // 0x805FB8C8 (zlib stream-active flag byte)
 extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes)
 extern f32 lbl_80600020;            // 0x80600020 (0.0f)
@@ -419,51 +411,6 @@ s32 fn_801AB56C(void* h, f32 dt) {
         fn_801AAF14(*(u8**)(obj + 0x18), oldPos, *(f32*)(obj + 0x24), loop, rev);
     }
     return ended;
-}
-
-// 0x801ABAF4
-// Creates a UI anim player as a copy of the description: allocates the player from pool A, a track from
-// pool B for each used slot (five at +0x4) and one from pool C for the optional listener (+0x18),
-// releasing the player again if a pool is exhausted. Starts it at the end when its length is
-// non-negative, otherwise at the description's start time.
-void* UIAnimPlayer_Alloc(void* anim) {
-    u8* src = (u8*)anim;
-    u8* dst = (u8*)fn_801EB94C(lbl_805FB68C);
-    if (dst == NULL) {
-        fn_8018D370(lbl_803838A0);
-        return NULL;
-    }
-    for (s32 i = 0; i < 5; i++) {
-        if (*(s32*)(src + 4 + i * 4) != 0) {
-            u8* track = (u8*)fn_801EB94C(lbl_805FB690);
-            if (track == NULL) {
-                fn_8018D370(lbl_803838D0);
-                UIAnimPlayer_Free(dst);
-                return NULL;
-            }
-            *(u8**)(dst + 4 + i * 4) = track;
-        } else {
-            *(u8**)(dst + 4 + i * 4) = NULL;
-        }
-    }
-    if (*(s32*)(src + 0x18) != 0) {
-        u8* listener = (u8*)fn_801EB94C(lbl_805FB694);
-        if (listener == NULL) {
-            fn_8018D370(lbl_803838D0);
-            UIAnimPlayer_Free(dst);
-            return NULL;
-        }
-        *(u8**)(dst + 0x18) = listener;
-    } else {
-        *(u8**)(dst + 0x18) = NULL;
-    }
-    UIAnimPlayer_CopyFrom(dst, src);
-    if (fn_801AB818(src) >= 0.0f) {
-        fn_801AB748(dst, 0.0f);
-    } else {
-        fn_801AB748(dst, fn_801AB7F0(src));
-    }
-    return dst;
 }
 
 // 0x801E6FAC

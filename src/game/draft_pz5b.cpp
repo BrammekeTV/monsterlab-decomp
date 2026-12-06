@@ -6,7 +6,7 @@
 #include "revolution.h"
 
 typedef u8* (*AllocFn)(s32 size, const char* tag);
-typedef void (*VFnObjS32)(u8* self, s32 a);
+
 typedef void (*TagFn)(u8* rec, u8* text);
 
 extern "C" {
@@ -15,10 +15,7 @@ s32   fn_80146808(u8* file, const char* name, const char* mode); // 0x80146808
 s32   fn_80146930(u8* file, void* buf, s32 size);                // 0x80146930
 s32   fn_80146A58(u8* file);                                     // 0x80146A58
 void  fn_8018430C(u8* a3, u8* a4);                               // 0x8018430C
-void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line); // 0x8018D428 (alloc)
-void  UIElement_InitBase(void* obj);                                    // 0x8019B2F4 (UI element base init)
-u8*   UIRenderModule_TopColor(u8* a3);                                       // 0x80196C9C
-s32   UIImage_SetVertexColours(u8* obj, f32* colors);                         // 0x801A1238 (4 vertex colours)
+
 s32   fn_801DA780(u8* a3);                                       // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
 s32   fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
@@ -27,117 +24,19 @@ void  fn_80202E24(s32 chan, s32 result);                         // 0x80202E24
 
 extern u8     sRendThread[];            // 0x8040AEA8
 
-extern u8     lbl_80382E2C[];           // 0x80382E2C (vtable)
-extern const char lbl_80382E20[];       // 0x80382E20 ("UIImage.cpp")
 extern u8     lbl_80385F58[];           // 0x80385F58 (text tag table, 0x10-byte entries)
 extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
 
-extern u8     lbl_805F9438;             // 0x805F9438 (alloc tag)
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
 extern s32    lbl_805F9738;             // 0x805F9738 (text tag table count)
 extern s32    lbl_805FB560;             // 0x805FB560 (render ring write index)
-extern void*  lbl_805FB658;             // 0x805FB658 (global render object)
 
 extern s32    lbl_805FBAC8;             // 0x805FBAC8
 extern void*  lbl_805FBACC;             // 0x805FBACC
 extern s32    lbl_805FBAD0;             // 0x805FBAD0
 }
 
-static const f32 kInv255 = 0.003921569f;
-
-// Clamps to 0..255.
-static inline s32 ClampByte(s32 v) {
-    if (v < 0) return 0;
-    if (v > 0xFF) return 0xFF;
-    return v;
-}
-
-// Expands a packed colour (byte0 = low byte) into 4 identical vertex colours of 4 floats each.
-static void ExpandColor(f32* out, u32 c) {
-    f32 r = kInv255 * (f32)(u8)c;
-    f32 g = kInv255 * (f32)(u8)(c >> 8);
-    f32 b = kInv255 * (f32)(u8)(c >> 16);
-    f32 a = kInv255 * (f32)(c >> 24);
-    for (int i = 0; i < 4; i++) {
-        out[i * 4 + 0] = r;
-        out[i * 4 + 1] = g;
-        out[i * 4 + 2] = b;
-        out[i * 4 + 3] = a;
-    }
-}
-
 extern "C" {
-
-// 0x8019FA78
-// Allocates and builds a UIImage (0x294 bytes) at (x, y) with a packed colour; applies the
-// colour (scaled by the global render object's colour, if any) to all 4 vertices.
-u8* UIImage_Create(s32 x, s32 y, u32 color) {
-    f32 col[16];
-    u8* o = (u8*)UIEngineAlloc(0x294, lbl_80382E20, &lbl_805F9438, 0x2A);
-    if (o != NULL) {
-        *(u8**)(o + 0x138) = lbl_80382E2C;
-    }
-    UIElement_InitBase(o);
-    *(s32*)(o + 0x60) = 2;
-    *(s32*)(o + 0x13C) = 0;
-    *(f32*)(o + 0x148) = (f32)x;
-    *(f32*)(o + 0x14C) = (f32)y;
-    // 3x4 identity-like block at +0x240
-    *(f32*)(o + 0x240) = 1.0f;
-    *(f32*)(o + 0x244) = 0.0f;
-    *(f32*)(o + 0x248) = 0.0f;
-    *(f32*)(o + 0x24C) = 0.0f;
-    *(f32*)(o + 0x250) = 1.0f;
-    *(f32*)(o + 0x254) = 0.0f;
-    *(f32*)(o + 0x258) = 0.0f;
-    *(f32*)(o + 0x25C) = 0.0f;
-    *(f32*)(o + 0x260) = 1.0f;
-    *(f32*)(o + 0x264) = 0.0f;
-    *(f32*)(o + 0x268) = 0.0f;
-    *(f32*)(o + 0x26C) = 0.0f;
-    *(f32*)(o + 0x270) = 1.0f;
-    *(f32*)(o + 0x274) = 1.0f;
-    *(f32*)(o + 0x278) = 1.0f;
-    *(f32*)(o + 0x27C) = 1.0f;
-    ExpandColor(col, color);
-    UIImage_SetVertexColours(o, col);
-    *(f32*)(o + 0x180) = 0.0f;
-    *(f32*)(o + 0x184) = 0.0f;
-    *(f32*)(o + 0x188) = 1.0f;
-    *(f32*)(o + 0x18C) = 0.0f;
-    *(f32*)(o + 0x190) = 0.0f;
-    *(f32*)(o + 0x194) = 1.0f;
-    *(f32*)(o + 0x198) = 1.0f;
-    *(f32*)(o + 0x19C) = 1.0f;
-    u8* m = UIRenderModule_TopColor((u8*)lbl_805FB658);
-    if (m != NULL) {
-        *(f32*)(o + 0x270) = *(f32*)(o + 0x80) * *(f32*)(m + 0x0);
-        *(f32*)(o + 0x274) = *(f32*)(o + 0x84) * *(f32*)(m + 0x4);
-        *(f32*)(o + 0x278) = *(f32*)(o + 0x88) * *(f32*)(m + 0x8);
-        *(f32*)(o + 0x27C) = *(f32*)(o + 0x8C) * *(f32*)(m + 0xC);
-    } else {
-        *(f32*)(o + 0x270) = *(f32*)(o + 0x80);
-        *(f32*)(o + 0x274) = *(f32*)(o + 0x84);
-        *(f32*)(o + 0x278) = *(f32*)(o + 0x88);
-        *(f32*)(o + 0x27C) = *(f32*)(o + 0x8C);
-    }
-    s32 r = ClampByte((s32)(255.0f * *(f32*)(o + 0x270)));
-    s32 g = ClampByte((s32)(255.0f * *(f32*)(o + 0x274)));
-    s32 b = ClampByte((s32)(255.0f * *(f32*)(o + 0x278)));
-    s32 a = ClampByte((s32)(255.0f * *(f32*)(o + 0x27C)));
-    u32 packed = (u32)r | ((u32)g << 8) | ((u32)b << 16) | ((u32)a << 24);
-    ExpandColor(col, packed);
-    UIImage_SetVertexColours(o, col);
-    (*(VFnObjS32*)(*(u8**)(o + 0x138) + 0x30))(o, 0x20);
-    *(s32*)(o + 0x144) = 0;
-    *(s32*)(o + 0x140) = 0;
-    *(s32*)(o + 0x280) = 0;
-    *(s32*)(o + 0x284) = 0;
-    *(s32*)(o + 0x288) = 0;
-    *(f32*)(o + 0x28C) = 0.0f;
-    *(f32*)(o + 0x290) = 0.0f;
-    return o;
-}
 
 // 0x8015E7C8
 // Pushes a type-4 record (value, value) into the 0x40-entry render request ring. Only r7

@@ -3,8 +3,7 @@
 
 // Callees and globals (prototypes match the other files that declare them).
 extern "C" {
-int    SysSprintf(char* buf, const char* fmt, ...);     // 0x80085A1C (sprintf)
-void   UISetText(void* el, const char* text, s32 a);    // 0x8019EFC8
+
 BOOL   ZoneIsLoaded(void* world, s32 zone);             // 0x8012F408
 f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
 u64    fn_801425DC(u8* timer);                          // 0x801425DC (64-bit timer read)
@@ -16,13 +15,12 @@ void   fn_801C83AC(u8* mgr, u8* item);                  // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
 void*  fn_801D40E0(s32 n);                              // 0x801D40E0
 u8* fn_801F61AC(u8* arg0, s32 arg1);                       // 0x801F61AC
-char*  fn_80338BC0(char* s, const char* sub);           // 0x80338BC0 (strstr)
 
 extern u8   gWorldState[];                              // 0x803E6D00
 extern s32  lbl_805FB418;                               // 0x805FB418 (connection flags)
 extern s32  lbl_80400FE0;                               // 0x80400FE0 (4-entry table)
 extern u8   lbl_8047C760[];                             // 0x8047C760 (effect manager)
-extern u8   lbl_803B4DD0[];                             // 0x803B4DD0 (+0x38 locale block)
+
 extern u8   lbl_805FB768[];                             // 0x805FB768 (timer object)
 extern u8*  lbl_805FB678;                               // 0x805FB678 (current list head)
 
@@ -38,12 +36,11 @@ extern u8   lbl_805FB930;                               // timer-averaging flag
 extern f32  lbl_80600088;                               // 1000000.0f
 extern f32  lbl_80600090;                               // lower clamp
 extern f32  lbl_8060008C;                               // upper clamp (0.125f)
-extern f32  lbl_805FF95C;
+
 extern f32  lbl_805FF87C;
 extern f32  lbl_805FF89C;
 extern const char lbl_80381318[];                       // ShowCursor log string
-extern const char lbl_80382CFC[];                       // "$" name token string
-extern const char lbl_805F941C[];                       // printf format
+
 }
 
 extern "C" {
@@ -146,19 +143,6 @@ void fn_8019CA2C(u8* p, u32 key) {
     }
 }
 
-// 0x8019DC10
-// Returns 1 when the counter at +0x1E8 has reached (+0x1EC - 1) and the float at
-// +0x14C is >= lbl_805FF95C, else 0.
-u32 UIText_IsLastPageShown(u8* p) {
-    u32 result = 0;
-    if ((u32)*(s32*)(p + 0x1E8) >= (u32)(*(s32*)(p + 0x1EC) - 1)) {
-        if (*(f32*)(p + 0x14C) >= lbl_805FF95C) {
-            result = 1;
-        }
-    }
-    return result;
-}
-
 // 0x8019EA7C
 // Stores p as the current list head and marks every entry whose name string is
 // non-empty (entries are 0x14 bytes, name pointer at +0) with -1 at +0xC.
@@ -169,48 +153,6 @@ void fn_8019EA7C(u8* p) {
         *(s32*)(entry + 0xC) = -1;
         entry += 0x14;
     }
-}
-
-// 0x8019EAA4
-// Counts the output width of a format-like string: plain chars count 1, each '$'
-// token counts 0x30 (0x80 when it is "userString") plus the length of the name
-// that follows, using the character class table at lbl_803B4DD0 +0x38.
-s32 UITextMeasureFormatLength(char* text) {
-    s32 count = 0;
-    u8* table = *(u8**)(lbl_803B4DD0 + 0x38);
-    char* p = text;
-    while (*p != 0) {
-        if (*p != '$') {
-            count += 1;
-            p += 1;
-            continue;
-        }
-        count = count + ((fn_80338BC0(p, lbl_80382CFC) != NULL) ? 0x80 : 0x30);
-        p += 1;
-        for (;;) {
-            s32 c = (s8)*p;
-            if (c < 0) {
-                break;
-            }
-            u8* ctype = *(u8**)(table + 0x8);
-            if ((*(u16*)(ctype + c * 2) & 1) == 0) {
-                break;
-            }
-            p += 1;
-        }
-    }
-    return count;
-}
-
-// 0x8019F340
-// Formats value with digits decimal places and sets it as the text of element p.
-void UIText_SetFloat(u8* p, s32 digits, f32 value) {
-    char fmtBuf[0x20];
-    char textBuf[0x20];
-
-    SysSprintf(fmtBuf, lbl_805F941C, digits);
-    SysSprintf(textBuf, fmtBuf, value);
-    UISetText(p, textBuf, 0);
 }
 
 // 0x801BC1C0

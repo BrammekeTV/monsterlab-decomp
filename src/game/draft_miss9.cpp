@@ -23,7 +23,6 @@ extern "C" {
 void   GameLog(int level, int category, const char* fmt, ...);            // 0x8000B2F0
 
 int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
-s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
@@ -33,19 +32,16 @@ void   fn_8016A788(u8* p);                                                // 0x8
 u8*    fn_801842C8(u8* a);                                                // 0x801842C8
 void   fn_80184590(u8* a, u8* b);                                         // 0x80184590
 
-void   fn_8018D370(const char* fmt, ...);                                 // 0x8018D370 (debug log)
 u8*    fn_8018E808(u8* table, u32 hash);                                  // 0x8018E808
-s32    UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                                  // 0x8019BD18
+
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
-void   UIElement_UpdateTransform(void* obj);                                            // 0x8019C348
+
 s32 fn_801AB748(u8* p, f32 v);                                       // 0x801AB748
 s32    fn_801AB56C(void* h, f32 t);                                       // 0x801AB56C
-s32    fn_801AB7D4(void* h);                                              // 0x801AB7D4
+
 f32    fn_801AB7F0(void* h);                                              // 0x801AB7F0
 f32    fn_801AB818(void* h);                                              // 0x801AB818
-void*  UIAnimPlayer_Alloc(void* anim);                                           // 0x801ABAF4
-void   UIAnimPlayer_Free(void* h);                                              // 0x801ABC50
-void   UIAnimPlayer_Start(void* h, void* owner);                                 // 0x801ABCEC
+
 void   EventMgrDispatchTo(void* mgr, void* obj, void* cb, void* ctx);            // 0x801B9FA4
 s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4);                                                 // 0x801BB3D4 (event callback)
 s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                                                 // 0x801BB434 (event callback)
@@ -78,36 +74,7 @@ extern f32  lbl_80376BD8[];          // 0x80376BD8 (vec3)
 }
 extern "C++" void* gEventMgr;        // 0x805FB6C8
 
-static const u32 kHashUpdate = 0x68DDF2FEu;   // "update"
-
 extern "C" {
-
-// 0x8019BBA4
-// Attaches a new animation player (from anim) to a UI element at priority `level`. If one is
-// already attached with a higher priority the call is refused (returns 0); otherwise the current
-// player's vtable +0x10 is run first. Returns -2 when the player cannot be allocated.
-s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2) {
-    u8* cur = *(u8**)(arg0 + 0x10);
-    if (cur != NULL) {
-        if ((s8)*(u8*)(cur + 0x30) < (s8)arg2) {
-            return 0;
-        }
-        (*(UIVisFn*)(*(u8**)(arg0 + 0x138) + 0x10))(arg0);
-    }
-    u8* player = (u8*)UIAnimPlayer_Alloc(arg1);
-    if (player == NULL) {
-        fn_8018D370("UIElement : anim player failed alloc ...\n");
-        return -2;
-    }
-    UIAnimPlayer_Start(player, arg0);
-    *(u8**)(arg0 + 0x10) = player;
-    *(u8*)(player + 0x30) = (u8)arg2;
-    s32 r = fn_801AB7D4(*(u8**)(arg0 + 0x10));
-    if (r == 0) {
-        fn_801AB56C(*(u8**)(arg0 + 0x10), 0.0f);
-    }
-    return r;
-}
 
 // 0x8019BC80
 // Resets the animation player of a UI element: with flag set it rewinds the player (to its end
@@ -465,43 +432,6 @@ s32 UIRenderModule_PushColor(u8* arg0, const f32* arg1) {
     }
     *(s32*)(arg0 + 0x404) = *(s32*)(arg0 + 0x404) + 1;
     return 0;
-}
-
-// 0x8019B6CC
-// Base UI element update: fires the trigger action at +0xB0 when its type bits (31..28) are set,
-// sends the "update" event, advances the animation player at +0x10 by t (when it finishes it is
-// released and event 0x1BE90661 is sent; vtable +0x2C(0x28) runs either way) and handles the
-// pending-hide flag 8 of +0x64. Returns 0.
-s32 UIElement_Update(u8* arg0, f32 farg0) {
-    if ((*(u32*)(arg0 + 0xB0) >> 27) & 0xF) {
-        TriggerDoAction(arg0 + 0xB0, NULL, NULL);
-    }
-    u32 ev = kHashUpdate;
-    UIElement_PlayUIAnimByHash(arg0, &ev);
-    if (*(u8**)(arg0 + 0x10) != NULL) {
-        if (fn_801AB56C(*(u8**)(arg0 + 0x10), farg0) != 0) {
-            UIAnimPlayer_Free(*(u8**)(arg0 + 0x10));
-            *(u8**)(arg0 + 0x10) = NULL;
-            u32 ev2 = 0x1BE90661u;
-            UIElement_PlayUIAnimByHash(arg0, &ev2);
-        }
-        (*(UIFlagFn*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x28);
-    }
-    if (*(u32*)(arg0 + 0x64) & 8) {
-        UIElement_UpdateTransform(arg0);
-        (*(UIFlagFn*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 8);
-        (*(UIFlagFn*)(*(u8**)(arg0 + 0x138) + 0x2C))(arg0, 0x10);
-    }
-    return 0;
-}
-
-// 0x8019CC7C
-// Tail-calls the element's vtable +0x2C (flag set) or +0x30 (flag clear) with 0x200.
-s32 UIElement_SetHitTestFlag(void* el, u32 flag) {
-    if (flag != 0) {
-        return (*(UIFlagFn*)(*(u8**)((u8*)el + 0x138) + 0x2C))(el, 0x200);
-    }
-    return (*(UIFlagFn*)(*(u8**)((u8*)el + 0x138) + 0x30))(el, 0x200);
 }
 
 // 0x801B94F8

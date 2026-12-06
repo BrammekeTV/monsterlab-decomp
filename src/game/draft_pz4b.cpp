@@ -4,7 +4,6 @@
 #include "types.h"
 #include "revolution.h"   // OSSemaphore, GXWGFifo, GXGetGPStatus, VIFlush, VISetNextFrameBuffer
 
-extern "C++" void* gScreenSets;     // 0x805FB654
 extern OSSemaphore gVideoDrawDone;  // 0x8040AE30
 
 extern "C" {
@@ -13,9 +12,9 @@ s32   OSRestoreInterrupts(s32 level);                               // 0x802393E
 s32   OSWaitSemaphore(OSSemaphore* sem);
 u8    SCGetAspectRatio(void);                                       // 0x8026A9D8: 1 = 16:9
 void  fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E74C
-u8*   fn_8018C9DC(void* sets, s32 idx);                             // 0x8018C9DC
+
 s32   fn_801ABD84(u8* rec, s32 key);                                // 0x801ABD84
-void  UIText_SplitPages(u8* el);                                          // 0x8019F4C8
+
 s32   fn_801FB254(u32 type, f32* out);                              // 0x801FB254
 s32   fn_80244950(void);                                            // 0x80244950
 void  PSMTXIdentity(f32* mtx);                                        // 0x80248050
@@ -68,7 +67,6 @@ extern s32  lbl_805FBAE0;         // 0x805FBAE0 (audio busy flag)
 }
 
 typedef u8* (*HeapAllocFn)(s32 size, s32 a, s32 b, s32 c, s32 d);
-typedef void (*TextMeasureFn)(void* font, u8* text, u32 start, u32 end, f32* w, f32* h, f32 scale);
 
 extern "C" {
 
@@ -377,57 +375,6 @@ void fn_801FB3F8(void) {
             *(u8**)(rec + 0x0) = NULL;
         }
     }
-}
-
-// 0x8019F5A8
-// Word-wraps the text at +0x170 of a text element in place: for each line (split at '\n') whose
-// measured width (times the scale at +0x74) exceeds the limit at +0x160, replaces the last
-// space that fits by a newline. Returns 0.
-s32 UIText_WordWrap(u8* el) {
-    u8* cur = *(u8**)(el + 0x170);
-    f32 w, h;
-    while (cur != NULL && *(s8*)cur != 0) {
-        u8* text = *(u8**)(el + 0x170);
-        u32 start = (u32)(cur - text);
-        u32 end = start + (u32)strlen((char*)cur);
-        cur = (u8*)strchr((char*)cur, 0xA);
-        if (cur != NULL) {
-            end = (u32)(cur - text) - 1;
-            while (*cur == 0xA) cur++;
-        }
-        u8* font = fn_8018C9DC(gScreenSets, *(s32*)(el + 0x15C));
-        (*(TextMeasureFn*)(*(u8**)font + 0x10))(font, *(u8**)(el + 0x170), start, end, &w, &h, 1.0f);
-        f32 scale = *(f32*)(el + 0x74);
-        w = (f32)fabs(w * scale);
-        while (w > (f32)*(s32*)(el + 0x160)) {
-            u32 i = end - 1;
-            for (;;) {
-                if (*(s8*)(*(u8**)(el + 0x170) + i) == 0x20) {
-                    font = fn_8018C9DC(gScreenSets, *(s32*)(el + 0x15C));
-                    (*(TextMeasureFn*)(*(u8**)font + 0x10))(font, *(u8**)(el + 0x170), start, i, &w, &h, 1.0f);
-                    w = (f32)fabs(w * scale);
-                    f32 lim = (f32)*(s32*)(el + 0x160);
-                    if (w > lim) {
-                        i--;
-                        if (i > start) continue;
-                    }
-                    break;
-                }
-                i--;
-                if (!(i > start)) return 0;
-            }
-            // break the line at the space found
-            *(*(u8**)(el + 0x170) + i) = 0xA;
-            u8* sp = *(u8**)(el + 0x170) + i;
-            if (sp[1] == 0x20) sp[1] = 9;
-            start = i;
-            font = fn_8018C9DC(gScreenSets, *(s32*)(el + 0x15C));
-            (*(TextMeasureFn*)(*(u8**)font + 0x10))(font, *(u8**)(el + 0x170), i, end, &w, &h, 1.0f);
-            w = w * scale;
-        }
-    }
-    UIText_SplitPages(el);
-    return 0;
 }
 
 // 0x801CA7B0

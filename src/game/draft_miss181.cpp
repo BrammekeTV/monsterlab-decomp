@@ -8,8 +8,6 @@ extern "C" {
 u8*   fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                            // 0x8006F61C (base ctor)
 u32   fn_8016A768(u8* a3);                              // 0x8016A768
 s32   fn_8019555C(u8* a3);                              // 0x8019555C
-s32   fn_801AAEE4(u8* a3, u8* a4);                      // 0x801AAEE4
-s32 fn_801AA79C(u8* dst, u8* src);                    // 0x801AA79C
 
 void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
 void  fn_801C3E7C(u8* tbl, u8* obj);                    // 0x801C3E7C
@@ -129,23 +127,6 @@ s32 fn_80175088(u8* p) {
         SizeFn fn = (SizeFn)*(void**)(lbl_80348F38 + (idx << 2) + 0x6C);
         return acc + fn(*(u8**)(p + 0x8));
     }
-}
-
-// 0x801AB4C4
-// Copies the header fields of src into dst, then re-links the five child slots and the tail slot.
-s32 UIAnimPlayer_CopyFrom(u8* dst, u8* src) {
-    s32 i;
-    *(s32*)(dst + 0x1C) = *(s32*)(src + 0x1C);
-    *(f32*)(dst + 0x24) = *(f32*)(src + 0x24);
-    *(f32*)(dst + 0x20) = *(f32*)(src + 0x20);
-    *(f32*)(dst + 0x28) = *(f32*)(src + 0x28);
-    *(s32*)(dst + 0x2C) = *(s32*)(src + 0x2C);
-    for (i = 0; i < 5; i++) {
-        u8* s = *(u8**)(src + 0x4 + i * 4);
-        if (s != NULL) fn_801AA79C(*(u8**)(dst + 0x4 + i * 4), s);
-    }
-    if (*(u8**)(src + 0x18) != NULL) fn_801AAEE4(*(u8**)(dst + 0x18), *(u8**)(src + 0x18));
-    return 0;
 }
 
 // 0x801BC4C4

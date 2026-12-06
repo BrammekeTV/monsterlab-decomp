@@ -27,7 +27,7 @@ u8*   fn_800DE5E4(u8* p, s32 del);               // 0x800DE5E4
 void  fn_8018D4CC(void* p);                      // 0x8018D4CC
 void* UIHashTree_Find(void* table, u32 hash);        // 0x8018E8D8
 void  fn_80169704(void* a, void* b);             // 0x80169704
-u8*    fn_8019552C(u8* a3, s32 a4);               // 0x8019552C
+
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_8020415C(u8* a3);                       // 0x8020415C
 void  fn_8020418C(u8* a3);                       // 0x8020418C
@@ -67,12 +67,6 @@ extern f32 lbl_80600358;                         // 0x80600358 (float constant)
 extern f32 lbl_8060047C;                         // 0x8060047C (float constant)
 extern f32 lbl_80600480;                         // 0x80600480 (float constant)
 extern f32 lbl_806003D0;                         // 0x806003D0 (float constant)
-}
-
-// Virtual-style call: the function pointer at *(*(obj+0x138)+0x20), with obj as this.
-static void CallSubObjSlot20(u8* obj, s32 arg) {
-    u8* tbl = *(u8**)(obj + 0x138);
-    ((void (*)(u8*, s32))(*(void**)(tbl + 0x20)))(obj, arg);
 }
 
 extern "C" {
@@ -262,29 +256,6 @@ void* UIRfFont_Delete(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x801A5124
-// Forwards arg1 to the sub-object call (slot 0x20 of the table at +0x138) of every entry of the
-// list at +0x1BC (count = +0x13C * +0x140), then of the object at +0x1B4 when its flag 2 is set.
-s32 UIGrid_CollectChildren(u8* arg0, s32 arg1) {
-    s32 count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
-    s32 i;
-
-    for (i = 0; i < count; i++) {
-        u8** ent = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
-        u8* obj = (ent != 0) ? *ent : 0;
-        if (obj != 0) {
-            CallSubObjSlot20(obj, arg1);
-        }
-    }
-    if (count > 0) {
-        u8* o = *(u8**)(arg0 + 0x1B4);
-        if (o != 0 && (*(s32*)(o + 0x64) & 2)) {
-            CallSubObjSlot20(o, arg1);
-        }
-    }
-    return 0;
 }
 
 // 0x8020844C

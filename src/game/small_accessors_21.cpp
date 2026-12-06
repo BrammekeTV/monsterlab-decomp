@@ -43,91 +43,6 @@ extern "C" u32 UIRenderModule_TopColor(u8* a3) {
     return 0;
 }
 
-// 0x801A0DF0
-// Returns the float at +0x148.
-extern "C" f32 UIImage_GetWidth(u8* a3) {
-    return *(f32*)(a3 + 0x148);
-}
-
-// 0x801A0DF8
-// Returns the float at +0x74 times the float at +0x148.
-extern "C" f32 UIImage_GetScaledWidth(u8* a3) {
-    return *(f32*)(a3 + 0x74) * *(f32*)(a3 + 0x148);
-}
-
-// 0x801A0E08
-// Returns the float at +0x14C.
-extern "C" f32 UIImage_GetHeight(u8* a3) {
-    return *(f32*)(a3 + 0x14C);
-}
-
-// 0x801A4034
-// Returns the float at +0x140.
-extern "C" f32 UISlider_GetNormalizedValueImpl(u8* a3) {
-    return *(f32*)(a3 + 0x140);
-}
-
-// 0x801A4048
-// Returns the float at +0x14C.
-extern "C" f32 UISlider_GetMinValueImpl(u8* a3) {
-    return *(f32*)(a3 + 0x14C);
-}
-
-// 0x801A405C
-// Returns the float at +0x150.
-extern "C" f32 UISlider_GetMaxValueImpl(u8* a3) {
-    return *(f32*)(a3 + 0x150);
-}
-
-// 0x801A4070
-// Returns the float at +0x154.
-extern "C" f32 UISlider_GetIncValueImpl(u8* a3) {
-    return *(f32*)(a3 + 0x154);
-}
-
-// 0x801A4084
-// Returns the float at +0x144.
-extern "C" f32 UISlider_GetShownValue(u8* a3) {
-    return *(f32*)(a3 + 0x144);
-}
-
-// 0x801A403C
-// Stores f1 at +0x14C; returns 0.
-extern "C" s32 UISlider_SetMinValueImpl(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x14C) = f1;
-    return 0;
-}
-
-// 0x801A4050
-// Stores f1 at +0x150; returns 0.
-extern "C" s32 UISlider_SetMaxValueImpl(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x150) = f1;
-    return 0;
-}
-
-// 0x801A4064
-// Stores f1 at +0x154; returns 0.
-extern "C" s32 UISlider_SetIncValueImpl(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x154) = f1;
-    return 0;
-}
-
-// 0x801A4078
-// Stores f1 at +0x158; returns 0.
-extern "C" s32 UISlider_SetEaseSpeed(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x158) = f1;
-    return 0;
-}
-
-// 0x801A2748
-// Clears the value at +0x140 when it is set; always returns -1.
-extern "C" s32 UIModel_UnloadAsset(u8* a3) {
-    if (*(s32*)(a3 + 0x140) != 0) {
-        *(s32*)(a3 + 0x140) = 0;
-    }
-    return -1;
-}
-
 // 0x801AA728
 // Returns the float at +0x0.
 extern "C" f32 fn_801AA728(u8* a3) {
@@ -151,19 +66,6 @@ extern "C" s32 fn_801AB7D4(u8* a3) {
 // Returns the float at +0x20.
 extern "C" f32 fn_801AB7F0(u8* a3) {
     return *(f32*)(a3 + 0x20);
-}
-
-// 0x801AB7F8
-// Stores f1 at +0x24; returns 0.
-extern "C" s32 UIAnimPlayer_SetTime(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x24) = f1;
-    return 0;
-}
-
-// 0x801AB804
-// Returns the float at +0x24.
-extern "C" f32 UIAnimPlayer_GetTime(u8* a3) {
-    return *(f32*)(a3 + 0x24);
 }
 
 // 0x801AB818
