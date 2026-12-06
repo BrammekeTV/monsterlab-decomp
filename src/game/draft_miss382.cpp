@@ -18,7 +18,7 @@ void fn_8015EF64(u8* p);                                 // 0x8015EF64
 f32  fn_8015FD0C(u8* out, u8* in);                       // 0x8015FD0C (copy vec4)
 void fn_8015FD30(u8* out, u8* in);                       // 0x8015FD30 (splat float)
 void fn_8015FD48(f32* out, s32 v);                       // 0x8015FD48 (int to float)
-f64  fn_8015FD74(u8* out, u8* in);                       // 0x8015FD74 (clamp to 0..1)
+f32  fn_8015FD74(u8* out, u8* in);                       // 0x8015FD74 (clamp to 0..1)
 void fn_8015FDA4(u8* out, u8* a, u8* b);                 // 0x8015FDA4 (vec4 add)
 void fn_8015FDE8(u8* out, u8* v, f32* s);                // 0x8015FDE8 (vec4 * scalar)
 void fn_8015FE20(u8* out, u8* a, u8* b);                 // 0x8015FE20 (vec4 multiply)

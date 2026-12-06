@@ -101,10 +101,10 @@ void  fn_801CE54C(u8* out, u8* in, f32* lo, f32* hi);             // 0x801CE54C 
 f32   fn_801CE6D0(u8* proto);                                     // 0x801CE6D0
 void  fn_801CE6D8(f32* out, f32* in);                             // 0x801CE6D8 (sin(pi/2 * in))
 u8*   fn_801CE718(u8* proto);                                     // 0x801CE718 (proto + 0x1C)
-f64   fn_801CE720(f32* out, f32* a, f32* b);                      // 0x801CE720 (min)
+f32   fn_801CE720(f32* out, f32* a, f32* b);                      // 0x801CE720 (min)
 f32   fn_801CE740(u8* out, u8* v, u8* w);                         // 0x801CE740
 void  fn_801CE764(u8* node, f32 v);                               // 0x801CE764
-f64   fn_801CE76C(f32* out, f32* a, f32* b);                      // 0x801CE76C (max)
+f32   fn_801CE76C(f32* out, f32* a, f32* b);                      // 0x801CE76C (max)
 f32   fn_801CE78C(f32* out, f32* a, f32* b);                      // 0x801CE78C (a + b)
 void  fn_801CE7A0(f32* out, f32* in);                             // 0x801CE7A0 (sqrt, 0 for <= 0)
 void  fn_801B72A0(u8* p, u8* target);                            // 0x801B72A0
