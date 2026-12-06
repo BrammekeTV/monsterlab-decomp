@@ -12,7 +12,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef u8* (*GetFn)(void*);                                // vtable +0x10 / +0xCC: returns a sub-object
 typedef void (*UIVisFn)(void*);                             // UI element (+0x138) vtable +0x10
 typedef s32 (*UIFlagFn)(void*, s32);                        // UI element (+0x138) vtable +0x2C / +0x30
 typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);  // UI element (+0x138) vtable +0x2C with colour
@@ -20,10 +19,10 @@ typedef void (*StateFn)(void*, void*);                      // UI state vtable +
 typedef u8* (*StateSubFn)(void*);                           // UI state machine sub-object vtable +0x18
 
 extern "C" {
-s32    AnimSetFindClip(void* set, s32 anim);                              // 0x801AC2FC
+
 void   ExplorationPromptClear(BOOL animate);                              // 0x80016EA0
 void   GameLog(int level, int category, const char* fmt, ...);            // 0x8000B2F0
-void   PropPlayAnim(void* prop, int a, int b, BOOL once);                 // 0x80069350
+
 void*  ScreenSetFindWidget(void* set, u32 hash);                          // 0x80198E34
 int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
@@ -37,7 +36,7 @@ void   fn_8016A43C(u8* p);                                                // 0x8
 void   fn_8016A788(u8* p);                                                // 0x8016A788
 u8*    fn_801842C8(u8* a);                                                // 0x801842C8
 void   fn_80184590(u8* a, u8* b);                                         // 0x80184590
-void   fn_8018BEA4(u8* p, f32 t);                                         // 0x8018BEA4
+
 void   fn_8018D370(const char* fmt, ...);                                 // 0x8018D370 (debug log)
 u8*    fn_8018E808(u8* table, u32 hash);                                  // 0x8018E808
 s32    UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                                  // 0x8019BD18
@@ -59,11 +58,9 @@ void   HudFollowTransition(u8* hud, u8* sub, u8* state);                        
 void   fn_801BC098(u8* state, u8* hud);                                   // 0x801BC098
 void*  fn_801D5584(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
 void*  fn_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
-const char* LimbEnumName(s32 idx);                                         // 0x8020E3D8
-s32    fn_80336BF8(u8* file, const char* fmt, ...);                       // 0x80336BF8
+
 void   operator_delete(void* p);                                          // 0x801D426C
 
-extern u8   __files[];               // 0x803B4978
 extern u8   gGame[];                 // 0x803B53A0
 extern u8   lbl_80412BF8[];          // 0x80412BF8 (heap)
 extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
@@ -239,44 +236,6 @@ void HudUpdateScreens(u8* arg0, f32 farg0) {
         fn_801BC098(st, arg0);
     }
     *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x200u & ~0x2u;
-}
-
-// 0x8004EED0
-// Starts animation (hash) on a prop through its animation set (+0x9C -> +0x48) with the given
-// play flag. Returns 1 when the animation started, 0 otherwise (log "Animation for %s not
-// present" and a fallback pose when the clip is missing); returns 1 right away when the object
-// returned by vtable +0xCC has a non-null pointer at +0x28 whose +0x28 field is set (busy).
-s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2) {
-    s32 result;
-    u8* sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-    if (sub != NULL) {
-        sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-        if ((sub + 0x28) != NULL) {
-            sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-            u8* p = *(u8**)(sub + 0x28);
-            if (*(s32*)(p + 0x28) != 0) {
-                return 1;
-            }
-        }
-    }
-    result = 0;
-    u8* anim = *(u8**)(arg0 + 0x9C);
-    if (anim != NULL) {
-        u8* set = *(u8**)(anim + 0x48);
-        if (set != NULL) {
-            s32 clip = AnimSetFindClip(set, (s32)arg1);
-            PropPlayAnim(arg0, clip, arg2, 0);
-            if (clip >= 0) {
-                result = 1;
-            } else {
-                fn_8018BEA4((*(GetFn*)(*(u8**)arg0 + 0x10))(arg0), 1.0f);
-                u8* info = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-                fn_80336BF8(__files + 0xA0, "WARNING - Animation for %s not present\n",
-                            LimbEnumName(*(s32*)(info + 0x4)));
-            }
-        }
-    }
-    return result;
 }
 
 // 0x8005CAE8

@@ -8,9 +8,7 @@ extern u8 lbl_803C5200[];  // 0x803C5200 (3-float record)
 extern u8 lbl_803C5210[];  // 0x803C5210 (3-float record)
 extern u8 lbl_803C5220[];  // 0x803C5220 (3-float record)
 extern u8 lbl_803C5230[];  // 0x803C5230 (3-float record)
-extern u8 lbl_803C5328[];  // 0x803C5328 (3-float record)
-extern u8 lbl_803C5338[];  // 0x803C5338 (3-float record)
-extern u8 lbl_803C5348[];  // 0x803C5348 (3-float record)
+
 extern u8 lbl_803C5398[];  // 0x803C5398 (3-float record)
 extern u8 lbl_803C53A8[];  // 0x803C53A8 (3-float record)
 extern u8 lbl_803C53B8[];  // 0x803C53B8 (3-float record)
@@ -33,12 +31,7 @@ extern f32 lbl_805FD1B0;  // 0x805FD1B0
 extern f32 lbl_805FD1B4;  // 0x805FD1B4
 extern f32 lbl_805FD1B8;  // 0x805FD1B8
 extern f32 lbl_805FD1BC;  // 0x805FD1BC
-extern f32 lbl_805FD1F0;  // 0x805FD1F0
-extern f32 lbl_805FD1F4;  // 0x805FD1F4
-extern f32 lbl_805FD1F8;  // 0x805FD1F8
-extern f32 lbl_805FD1FC;  // 0x805FD1FC
-extern f32 lbl_805FD200;  // 0x805FD200
-extern f32 lbl_805FD204;  // 0x805FD204
+
 extern f32 lbl_805FD228;  // 0x805FD228
 extern f32 lbl_805FD234;  // 0x805FD234
 extern f32 lbl_805FD238;  // 0x805FD238
@@ -119,36 +112,6 @@ void fn_80044CBC(void) {
     *(f32*)(lbl_803C5230 + 0x0) = a;
     *(f32*)(lbl_803C5230 + 0x4) = b;
     *(f32*)(lbl_803C5230 + 0x8) = a;
-}
-
-// 0x800496BC
-// Sets the record {a, b, a} from two constants.
-void fn_800496BC(void) {
-    f32 a = lbl_805FD1F0;
-    f32 b = lbl_805FD1F4;
-    *(f32*)(lbl_803C5328 + 0x0) = a;
-    *(f32*)(lbl_803C5328 + 0x4) = b;
-    *(f32*)(lbl_803C5328 + 0x8) = a;
-}
-
-// 0x800497D4
-// Sets the record {a, b, a} from two constants.
-void fn_800497D4(void) {
-    f32 a = lbl_805FD1F8;
-    f32 b = lbl_805FD1FC;
-    *(f32*)(lbl_803C5338 + 0x0) = a;
-    *(f32*)(lbl_803C5338 + 0x4) = b;
-    *(f32*)(lbl_803C5338 + 0x8) = a;
-}
-
-// 0x8004AC48
-// Sets the record {a, b, a} from two constants.
-void fn_8004AC48(void) {
-    f32 a = lbl_805FD200;
-    f32 b = lbl_805FD204;
-    *(f32*)(lbl_803C5348 + 0x0) = a;
-    *(f32*)(lbl_803C5348 + 0x4) = b;
-    *(f32*)(lbl_803C5348 + 0x8) = a;
 }
 
 // 0x8004B478

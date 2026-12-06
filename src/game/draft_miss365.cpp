@@ -7,12 +7,9 @@
 #include <math.h>
 
 extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
-extern u8* gBattle;           // 0x805FBBB8 (+0xA00 fighters[2])
 
 extern "C" {
-void  TargetListInit(void* t);                                     // 0x802161DC
-void  TargetListDecode(void* t, const u32* mask, s32 side);        // 0x80216240
-void* TargetListDestroy(void* t, s32 del);                         // 0x80216200
+
 void  fn_8014DE68(void);                                           // 0x8014DE68
 s32   fn_8015BA30(void* p);                                        // 0x8015BA30
 u8*   fn_80183FA0(u8* a);                                          // 0x80183FA0
@@ -314,58 +311,6 @@ void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
         if (strength > 400.0f) strength = 400.0f;
     }
     fn_80200494(arg0, yaw, pitch, dist, strength);
-}
-
-// 0x8020DEA0
-// Filters the 8-byte action-target records of arg0 (count at +0x84) down to those whose decoded
-// target list hits fighter slot arg1 (or, for arg1 == 4, any empty / dead slot). Returns 1 and
-// the new count when any record survived.
-s32 AiSelection_FilterActionsForSlot(u8* arg0, s32 arg1) {
-    if (arg1 == -1) {
-        return 0;
-    }
-    u8* rec = arg0;
-    s32 kept = 0;
-    s32 outOff = 0;
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x84); i++, rec += 8) {
-        PartAction* actions = *(PartAction**)(gGameDb->data + 0x430);
-        PartAction* a = &actions[*(s32*)(rec + 0x38)];
-        s32 list[6];
-        u32 act[5] = {a->key, (u32)a->type, a->unk08, a->unk0C, a->unk10};
-        TargetListInit(list);
-        u32 mask = act[2];
-        TargetListDecode(list, &mask, *(s32*)(*(u8**)(rec + 0x34) + 0x4));
-        s32 count = list[5];
-        s16 hits = *(const s16*)((const u8*)a + 0xE);   // damage: its own s16 column (asm: lha 0x36(r1) of the copy)
-        for (s32 k = 0; k < count; k++) {
-            s32 id = list[k];
-            if (hits > 0) {
-                u8** fighters = (u8**)(gBattle + 0xA00);
-                u8** limbs = (u8**)fighters[1 - *(s32*)(arg0 + 0x4)];
-                u8* slot = limbs[id];
-                s32 empty = 1;
-                if (slot != NULL) {
-                    if (**(s32**)(slot + 0x28) > 0) {
-                        empty = 0;
-                    }
-                }
-                if (id == arg1 || (empty != 0 && arg1 == 4)) {
-                    u8* dst = arg0 + outOff;
-                    kept++;
-                    outOff += 8;
-                    *(u8**)(dst + 0x34) = *(u8**)(rec + 0x34);
-                    *(s32*)(dst + 0x38) = *(s32*)(rec + 0x38);
-                    break;
-                }
-            }
-        }
-        TargetListDestroy(list, -1);
-    }
-    if (kept != 0) {
-        *(s32*)(arg0 + 0x84) = kept;
-        return 1;
-    }
-    return 0;
 }
 
 }  // extern "C"

@@ -45,16 +45,16 @@ void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F5
 u8     SCGetAspectRatio(void);                                        // 0x8026A9D8: 1 = 16:9
 u8     SCGetLanguage(void);
 void   SetResponse(u32 a3);
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
+
 void*  SpawnHelper(void* owner, s32 arg);                             // 0x8000C478
 u32    VIGetTvFormat(void);
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
-s32    WorldGetPhase(void* world);                                    // 0x800D83A8
+
 void   QuatFromMtx(Quat* out, const f32 m[12]);                       // 0x801456E4
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);          // 0x8004D2C8
 s32    CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);          // 0x8004D3F8
 s32    fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
-s32    fn_800D5800(u8* p);                                            // 0x800D5800
+
 void   fn_800D83B8(u8* a3, s32 a4);                                   // 0x800D83B8
 s32    fn_801088F0(u8* p, s32 a, s32* out);                           // 0x801088F0
 s32 fn_8010A49C(u8* p, s32 kind);                                            // 0x8010A49C
@@ -76,35 +76,33 @@ void   fn_80140B30(void);                                             // 0x80140
 void   fn_80140B7C(s32 mask);                                         // 0x80140B7C
 void   fn_80140B8C(s32 mask);                                         // 0x80140B8C
 void   fn_80142878(u8* cb);                                           // 0x80142878 (register per-frame callback)
-void   fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180 (rotate quat about axis)
+
 s32    fn_80146808(u8* file, const char* name, const char* mode);     // 0x80146808
 s32    fn_80146930(u8* file, void* buf, s32 size);                    // 0x80146930
 void   fn_801469FC(u8* file);                                         // 0x801469FC
 s32    fn_80146A58(u8* file);                                         // 0x80146A58
-f32    fn_8018BE30(void* obj, f32 a);                                 // 0x8018BE30
+
 u8*    OperatingTable_Init(u8* p);                                            // 0x8001B20C (constructor)
 u8*    OperatingTable_FindZoneObjects(u8* p);                                            // 0x8001BA70
 void   fn_801B1988(u8* p);                                            // 0x801B1988
-BOOL   fn_801B50B0(void* unused, u8* obj);                            // 0x801B50B0
+
 void   fn_801B55F4(u8* obj, u8* out, s32 idx);                        // 0x801B55F4
 void*  fn_801D40E0(s32 n);                                            // 0x801D40E0 (alloc)
 u8*    fn_801E763C(u8* p);                                            // 0x801E763C
 void   fn_801E7E28(void* p);                                          // 0x801E7E28
-u32    fn_801EC880(u8* p, u32 hash);                                  // 0x801EC880
-void   fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);             // 0x801ECDE8
-void   fn_801ED050(u8* p, s32 flag);                                  // 0x801ED050
+
 void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EEB20
 void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070
 void*  fn_801EF484(u8* heap, u8* p, u32 size);                        // 0x801EF484
-void   fn_801F0658(f32 t);                                            // 0x801F0658
+
 void   fn_801F5724(u32 button);                                       // 0x801F5724
 void   fn_801F57A4(s32 v);                                            // 0x801F57A4
 void   fn_801F57B8(void);                                             // 0x801F57B8
 void   fn_801F5814(s32 a);                                            // 0x801F5814
 u8*    FighterSlot_Init(u8* p, u8* a, u8* b);                              // 0x8020E7EC (b is a pointer: the old decl takes s32)
-BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
+
 void   fn_80220A8C(u8* p, s32 seed);                                  // 0x80220A8C
-s32    fn_80216754(GameDb* db, u32 key);                              // 0x80216754
+
 void   fn_802C8AB4(u8* p);                                            // 0x802C8AB4
 void   fn_802C8DE4(s32 v);                                            // 0x802C8DE4
 void   fn_802C8E00(u8* a, u8* buf, s32 size);                         // 0x802C8E00
@@ -123,16 +121,15 @@ extern const s32 lbl_80349C30[];         // 0x80349C30 (play-time badge: thresho
 extern const s32 lbl_80349C44[];         // 0x80349C44 (play-time badge ids)
 extern const u8 lbl_80349010[];          // 0x80349010 ("HomeButton2/")
 extern const char lbl_80386528[];        // 0x80386528 (home button archive suffixes, 0x10 apart per language)
-extern u32 lbl_8035916C[];               // 0x8035916C
+
 extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
-extern const u32 lbl_803881B4[];         // 0x803881B4 (emitter id -> emitter hash)
-extern const u32 kAbilityEffects[];      // 0x80388258
+
 extern s32 lbl_803C4E28[];               // 0x803C4E28
 extern u8* lbl_803C7404;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern u8  lbl_803E69D8[];               // 0x803E69D8 (5 records of 0x10)
 extern MEMAllocator lbl_803F2870;        // 0x803F2870
 extern u8  lbl_803F2250[];               // 0x803F2250
-extern u8  lbl_8047C760[];               // 0x8047C760 (effect manager)
+
 extern u8  lbl_8047CAC0[];               // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8  lbl_804FB860[];               // 0x804FB860 (home button data record)
 extern u8  lbl_804FB8A0[];               // 0x804FB8A0 (4 records of 0x10)
@@ -144,7 +141,7 @@ extern const char lbl_805F98AC[];        // 0x805F98AC ("rb")
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB034;                 // 0x805FB034
 extern s32 lbl_805FB038;                 // 0x805FB038
-extern s32 lbl_805FB1C4;                 // 0x805FB1C4
+
 extern u8  lbl_805FB211;                 // 0x805FB211
 extern u32 lbl_805FB23C;                 // 0x805FB23C
 extern s32 lbl_805FB378;                 // 0x805FB378
@@ -429,130 +426,6 @@ void InitializeOperatingTable(void) {
     *(u32*)(lbl_805FAF78 + 0xC3C) = 0x3FB16D4Eu;
 }
 
-// 0x8004F774
-// Per-frame fall of a limb that has been knocked off (flag at +0x394): integrates the stored velocity
-// (+0x398 with gravity on z), bounces off the ground (speed damped by 0.75 / 0.4), spins the limb and
-// counts down the effect timer in the limb's parent record. Returns 1 when that timer runs out. While
-// the limb has not been knocked off it only waits for the hit marker and notifies the character.
-BOOL LimbUpdateFall(void* limb, f32 dt) {
-    u8* l = (u8*)limb;
-    *(f32*)(l + 0x390) = *(f32*)(l + 0x390) + dt;
-    u8* holder = (*(GetObjFn*)(*(u8**)l + 0xCC))(l);
-    s32 emitter = *(s32*)(holder + 4);
-    if (*(f32*)(l + 0x390) > 0.09375f) fn_801F0658(1.0f);
-    if (*(u8*)(l + 0x394) == 0) {
-        void* obj = (*(GetObjFn*)(*(u8**)l + 0x10))(l);
-        if (fn_8018BE30(obj, 0.0f) == 1.0f) {
-            void* ch;
-            if (*(u32*)(*(u8**)(*(u8**)(*(u8**)(l + 0x268) + 0x24) + 0x1C) + 0x2C) == 0x9C2CDBD4u) {
-                ch = CharacterFind((s32)0x4F8EC8A8);
-            } else {
-                ch = CharacterFind((s32)0xD6879912);
-            }
-            if (ch != NULL) fn_801B50B0(ch, l);
-            fn_801F0658(1.0f);
-            return 1;
-        }
-    }
-    if (*(u8*)(l + 0x394) == 0) return 0;
-
-    u8* d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x4000;
-    f32 vz = *(f32*)(l + 0x3A0) - (9.0f * dt);
-    f32 sx = *(f32*)(l + 0x398) * dt;
-    *(u32*)(l + 0x15C) = *(u32*)(l + 0x15C) | 0x400000;
-    *(f32*)(l + 0x3A0) = vz;
-    f32 sy = *(f32*)(l + 0x39C) * dt;
-    d = *(u8**)(l + 4);
-    f32 sz = vz * dt;
-    f32 px = *(f32*)(d + 0x0) + sx;
-    f32 py = *(f32*)(d + 0x4) + sy;
-    f32 pz = *(f32*)(d + 0x8) + sz;
-
-    u8* g = (*(GetObjFn*)(*(u8**)l + 0xCC))(l);
-    u8* gp = *(u8**)(*(u8**)(g + 0x24) + 0x1C);
-    if (gp != NULL) gp -= 0xC48;
-    u8* ground = *(u8**)(gp + 4);
-    f32 floorZ = 0.25f + *(f32*)(ground + 0x8);
-    if (pz < floorZ) {
-        f32 nvz = -*(f32*)(l + 0x3A0);
-        f32 vx = *(f32*)(l + 0x398);
-        f32 vy = *(f32*)(l + 0x39C);
-        *(f32*)(l + 0x3A0) = nvz;
-        pz = (1.4f * floorZ) - (0.4f * pz);
-        *(f32*)(l + 0x398) = 0.75f * vx;
-        *(f32*)(l + 0x39C) = 0.75f * vy;
-        *(f32*)(l + 0x3A0) = 0.4f * nvz;
-    }
-
-    d = *(u8**)(l + 4);
-    *(f32*)(d + 0x0) = px;
-    *(f32*)(d + 0x4) = py;
-    *(f32*)(d + 0x8) = pz;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x4000;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
-    d = *(u8**)(l + 4);
-    f32 q[4];
-    q[0] = *(f32*)(d + 0xC);
-    q[1] = *(f32*)(d + 0x10);
-    q[2] = *(f32*)(d + 0x14);
-    q[3] = *(f32*)(d + 0x18);
-    fn_80146180(q, (const Vec3*)(l + 0x3A4), 3.0f * dt);
-    d = *(u8**)(l + 4);
-    *(f32*)(d + 0xC) = q[0];
-    *(f32*)(d + 0x10) = q[1];
-    *(f32*)(d + 0x14) = q[2];
-    *(f32*)(d + 0x18) = q[3];
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x4000;
-    d = *(u8**)(l + 4);
-    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
-
-    // Count the timer in the parent record's fourth float (+0x44) down, clamped at zero.
-    u8* rec = (*(GetObjFn*)(*(u8**)l + 0xC))(l);
-    f32 ra = *(f32*)(rec + 0x38);
-    f32 rb = *(f32*)(rec + 0x3C);
-    f32 rc = *(f32*)(rec + 0x40);
-    f32 left = *(f32*)(rec + 0x44) - dt;
-    f32 stored = left;
-    if (left < 0.0f) stored = 0.0f;
-    rec = (*(GetObjFn*)(*(u8**)l + 0xC))(l);
-    *(f32*)(rec + 0x38) = ra;
-    *(f32*)(rec + 0x3C) = rb;
-    *(f32*)(rec + 0x40) = rc;
-    *(f32*)(rec + 0x44) = stored;
-    BOOL done = (left < 0.0f);
-    if (done) {
-        lbl_805FB1C4 = 0;
-        s32 idx = (s32)fn_801EC880(l + 0x94, lbl_8035916C[emitter]);
-        if (idx >= 0) fn_801ECDE8(l + 0x94, idx, 0x5F73A0E4u, 0);
-        *(u8*)(l + 0x38F) = 0;
-        if ((*(GetObjFn*)(*(u8**)l + 0xC))(l) != NULL) {
-            u8* r = (*(GetObjFn*)(*(u8**)l + 0xC))(l);
-            *(u32*)(r + 8) = *(u32*)(r + 8) & 0xFFFFFFFDu;
-        }
-        d = *(u8**)(l + 4);
-        *(u32*)(d + 0x20) = *(u32*)(d + 0x20) & 0xFFFFFFFDu;
-        fn_801ED050(l + 0x94, 0);
-        *(u8*)(l + 0x38E) = 0;
-        d = *(u8**)(l + 4);
-        *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
-    }
-    return done;
-}
-
 // 0x800EB338
 // Script callback LobShot: lobs a projectile from the shooter's locator at the target with a random
 // spread (a3) and a lead time a4. The launch velocity comes from ComputeLobSpeed; when it is positive
@@ -706,77 +579,6 @@ void LobWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) 
         }
         fn_80065200(shot, (u8*)&loc[9], n, obj, 0, 0, 0);
     }
-}
-
-// 0x800F548C
-// Plays the footstep effect for a fighter: decides from two body points (hashes 0x14/0x19 of the
-// emitter table) which side of the facing axis the step is on, then spawns the ability effect of the
-// current ground type at that emitter.
-void PlayFootStepEffect(void* a0) {
-    u8* p = (u8*)a0;
-    u8* ents = p + 0x94;
-    u32 hashB = lbl_803881B4[0x14];
-    s32 idxA = (s32)fn_801EC880(ents, lbl_803881B4[0x19]);
-    s32 idxB = (s32)fn_801EC880(ents, hashB);
-    s32 side = -1;
-    if (idxA < 0 || idxB < 0) return;
-
-    u8* body = *(u8**)(p + 4);
-    u8* table = *(u8**)(ents + 4);
-    f32 cx = *(f32*)(body + 0x0);
-    f32 cy = *(f32*)(body + 0x4);
-    f32 cz = *(f32*)(body + 0x8);
-    u8* eB = table + idxB * 0xC8;
-    u8* eA = table + idxA * 0xC8;
-    f32 d1x = *(f32*)(eA + 0x5C) - cx;
-    f32 d1y = *(f32*)(eA + 0x60) - cy;
-    f32 d1z = *(f32*)(eA + 0x64) - cz;
-    f32 d2x = *(f32*)(eB + 0x5C) - cx;
-    f32 d2y = *(f32*)(eB + 0x60) - cy;
-    f32 d2z = *(f32*)(eB + 0x64) - cz;
-    Vec3 ax1 = QuatGetAxisY((const Quat*)(*(u8**)(p + 4) + 0xC));
-    f32 dot1 = (ax1.z * d1z) + ((ax1.x * d1x) + (ax1.y * d1y));
-    Vec3 ax2 = QuatGetAxisY((const Quat*)(*(u8**)(p + 4) + 0xC));
-    f32 dot2 = (ax2.z * d2z) + ((ax2.x * d2x) + (ax2.y * d2y));
-    if (dot1 > dot2) {
-        side = 0x19;
-    } else if (dot2 > dot1) {
-        side = 0x14;
-    }
-
-    s32 ground = fn_80216754(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        u8* obj = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
-        u8* t = *(u8**)(*(u8**)(obj + 0x24) + 0x1C);
-        if (t != NULL) t -= 0xC48;
-        u8* u = *(u8**)(t + 0xA00);
-        if (u != NULL) {
-            s32 v = fn_800D5800(u);
-            if (v != -1) ground = v;
-        }
-    }
-    if (*(s32*)((u8*)gGameDb + 0x10) != 1) return;
-    if (ground == -1) ground = 0;
-    s32 ev = *(s32*)(*(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x46B0) + ground * 0xC + 8);
-    u32 emitter = lbl_803881B4[side];
-    u32 effect = (ev != -1) ? kAbilityEffects[ev] : kAbilityEffects[0x166];
-    if (p == NULL) return;
-    if ((*(u32*)(*(u8**)(p + 4) + 0x1C) & 0x1000) != 0) {
-        u8* o = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
-        if (o != NULL && gBattle != NULL) {
-            u8* o2 = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
-            if (FighterPartIsBroken((u8**)(o2 + 0x28)) != 0) return;
-        }
-    }
-    s32 idx = (s32)fn_801EC880(p + 0x94, emitter);
-    if (idx < 0) return;
-    u8* e = *(u8**)(p + 0x94 + 4) + idx * 0xC8;
-    f32 pos[4];
-    pos[0] = *(f32*)(e + 0x5C);
-    pos[1] = *(f32*)(e + 0x60);
-    pos[2] = *(f32*)(e + 0x64);
-    pos[3] = 0.0f;
-    SpawnEffectAt(lbl_8047C760, effect, pos, 0);
 }
 
 // 0x801B203C

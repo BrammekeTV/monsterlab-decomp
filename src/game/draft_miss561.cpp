@@ -27,12 +27,7 @@ extern f32 lbl_805FD0F8;
 extern f32 lbl_805FD108;
 extern f32 lbl_805FD110;
 extern f32 lbl_805FD114;
-extern f32 lbl_805FD118;
-extern f32 lbl_805FD11C;
-extern f32 lbl_805FD140;
-extern f32 lbl_805FD144;
-extern f32 lbl_805FD148;
-extern f32 lbl_805FD14C;
+
 extern f32 lbl_805FD150;
 extern f32 lbl_805FD160;
 
@@ -48,9 +43,7 @@ extern f32 lbl_803C4EF0[4];
 extern f32 lbl_803C4F00[4];
 extern f32 lbl_803C4F10[4];
 extern f32 lbl_803C4F20[4];
-extern f32 lbl_803C4F30[4];
-extern f32 lbl_803C4F40[4];
-extern f32 lbl_803C4F50[4];
+
 extern f32 lbl_803C51B8[4];
 
 // 0x80034064
@@ -139,30 +132,6 @@ void fn_80040804(void) {
     lbl_803C4F20[0] = lbl_805FD110;
     lbl_803C4F20[1] = lbl_805FD114;
     lbl_803C4F20[2] = lbl_805FD110;
-}
-
-// 0x80041854
-// Sets the vector at lbl_803C4F30 to (c0, c1, c0).
-void fn_80041854(void) {
-    lbl_803C4F30[0] = lbl_805FD118;
-    lbl_803C4F30[1] = lbl_805FD11C;
-    lbl_803C4F30[2] = lbl_805FD118;
-}
-
-// 0x800418C0
-// Sets the vector at lbl_803C4F40 to (c0, c1, c0).
-void fn_800418C0(void) {
-    lbl_803C4F40[0] = lbl_805FD140;
-    lbl_803C4F40[1] = lbl_805FD144;
-    lbl_803C4F40[2] = lbl_805FD140;
-}
-
-// 0x80041A94
-// Sets the vector at lbl_803C4F50 to (c0, c1, c0).
-void fn_80041A94(void) {
-    lbl_803C4F50[0] = lbl_805FD148;
-    lbl_803C4F50[1] = lbl_805FD14C;
-    lbl_803C4F50[2] = lbl_805FD148;
 }
 
 // 0x80042BF8

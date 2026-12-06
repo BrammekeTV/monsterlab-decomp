@@ -6,13 +6,7 @@
 
 extern "C" {
 void NoticePosted(u8* p, s32 idx);                                           // 0x8022DF3C
-s32  RandomRoll(void);                                                       // 0x80220800 (raw 32-bit random, used unsigned)
-void TargetListInit(void* t);                                                // 0x802161DC
-void TargetListDecode(void* t, const u32* mask, s32 side);                   // 0x80216240
-void* TargetListDestroy(void* t, s32 del);                                   // 0x80216200
-s32  AiSelection_WeightedPick(u8* obj, s32 a);                                            // 0x8020DD90
-s32  AiSelection_FilterActionsForSlot(u8* obj, s32 slot);                                         // 0x8020DEA0
-BOOL FighterPartIsBroken(u8** slot);                                                 // 0x80212E28
+
 void fn_8020574C(void);                                                      // 0x8020574C
 void GXSetVtxDesc(s32 a, s32 b);                                              // 0x8024A3A4
 void GXClearVtxDesc(void);                                                      // 0x8024A7E4
@@ -42,12 +36,11 @@ void GXSetNumTevStages(s32 a);                                                  
 void GXSetBlendMode(s32 a, s32 b, s32 c, s32 d);                                // 0x8024DED8
 void fn_8024E348(f32* mtx, s32 id, s32 type);                                // 0x8024E348
 
-extern u8*  gBattle;                // 0x805FBBB8
 extern u8*  gGameDb;                // 0x805FBBC0
 extern u8*  lbl_805FBBE0;           // 0x805FBBE0 (the save)
 extern f32  lbl_80349020[];         // 0x80349020
 extern f32  lbl_80349040[];         // 0x80349040
-extern s32  lbl_80349060[];         // 0x80349060 (slot ids 0..4)
+
 extern s32  lbl_80349D90[];         // 0x80349D90
 extern s32  lbl_80349DA0[];         // 0x80349DA0
 extern f32  lbl_80527100[];         // 0x80527100 (texture matrix, 3x4)
@@ -315,217 +308,6 @@ void fn_80205894(u8* obj, f32 x, f32 y, f32 sx, f32 sy, f32 a, s32 w, s32 h, s32
     GXWGFifo._f32 = 1.0f;
 
     GXSetDrawSync(0);
-}
-
-// 0x8020D0E8
-// Builds the AI's list of candidate action ids for this fighter (0x15 when the battle value at
-// gBattle+0xA10 exceeds the tuning threshold, 0x14 when one of five per-slot values exceeds the
-// integer threshold, 0x13/0x12 for wounded opponent slots) and adds each action record's s16
-// modifiers (record +0xC/+0xE/+0x10/+0x12/+0x14) into the five float fields at +0xC..+0x1C.
-s32 AiSelection_ListStrategies(u8* obj) {
-    s32 list[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    s32 count = 0;
-    u8* tune = *(u8**)(GameDbData() + 0x99D0);
-    f32 hpThreshold = *(f32*)(tune + 0x1D4);
-
-    if ((f32)*(s32*)(gBattle + 0xA10) > hpThreshold) {
-        u8* rec = *(u8**)(GameDbData() + 0x18F8) + *(s32*)(obj + 0x8) * 0x1C;
-        count = 1;
-        list[0] = 0x15;
-        *(f32*)(obj + 0x10) = *(f32*)(obj + 0x10) + (f32)*(s16*)(rec + 0xE);
-        rec = *(u8**)(GameDbData() + 0x18F8) + *(s32*)(obj + 0x8) * 0x1C;
-        *(f32*)(obj + 0x14) = *(f32*)(obj + 0x14) + (f32)*(s16*)(rec + 0x10);
-    } else {
-        *(f32*)(obj + 0x10) = 0.0f;
-        *(f32*)(obj + 0x14) = 0.0f;
-    }
-
-    {
-        u8* rec = *(u8**)(GameDbData() + 0x18F8) + *(s32*)(obj + 0x8) * 0x1C;
-        *(f32*)(obj + 0xC) = *(f32*)(obj + 0xC) + (f32)*(s16*)(rec + 0xC);
-        rec = *(u8**)(GameDbData() + 0x18F8) + *(s32*)(obj + 0x8) * 0x1C;
-        *(f32*)(obj + 0x18) = *(f32*)(obj + 0x18) + (f32)*(s16*)(rec + 0x12);
-        rec = *(u8**)(GameDbData() + 0x18F8) + *(s32*)(obj + 0x8) * 0x1C;
-        *(f32*)(obj + 0x1C) = *(f32*)(obj + 0x1C) + (f32)*(s16*)(rec + 0x14);
-    }
-
-    // Five (u32, s32) pairs at +0x104..: the first whose second word exceeds the threshold counts.
-    {
-        s32 thr = (s32)*(f32*)(*(u8**)(GameDbData() + 0x99D0) + 0x1D4);
-        u8* p = obj;
-        for (s32 i = 0; i < 5; i++) {
-            if (*(s32*)(p + 0x10C) > thr) {
-                list[count++] = 0x14;
-                break;
-            }
-            p += 8;
-        }
-    }
-
-    // Opponent slots (the other side): a living fighter whose hp fraction is below the first
-    // threshold adds 0x13 once (or 0x12 for slot 4).
-    {
-        s32 slotIdx = count;
-        s32 flag = 0;
-        for (s32 i = 0; i < 5; i++) {
-            s32 side = *(s32*)(*(u8**)obj + 0x44);
-            u8** enemies = *(u8***)(gBattle + (1 - side) * 4 + 0xA00);
-            u8* f = enemies[i];
-            if (f != NULL && FighterPartIsBroken((u8**)(f + 0x28)) == 0) {
-                s32* hp = *(s32**)(f + 0x28);
-                u8* t = *(u8**)(GameDbData() + 0x99D0);
-                f32 ratio = (f32)hp[0] / (f32)hp[1];
-                f32 lowThr = *(f32*)(t + 0xE4);
-                s32 band;
-                if (ratio < lowThr) {
-                    band = 0;
-                } else {
-                    f32 midThr = *(f32*)(t + 0xDC);
-                    band = (ratio < midThr) ? 1 : 2;
-                }
-                if (band == 0) {
-                    if (i == 4) {
-                        list[slotIdx++] = 0x12;
-                        count++;
-                    } else if (flag == 0) {
-                        list[slotIdx++] = 0x13;
-                        flag = 1;
-                        count++;
-                    }
-                }
-            }
-        }
-    }
-
-    for (s32 k = 0; k < count; k++) {
-        u8* rec = *(u8**)(GameDbData() + 0x18F8) + list[k] * 0x1C;
-        *(f32*)(obj + 0x10) = *(f32*)(obj + 0x10) + (f32)*(s16*)(rec + 0xE);
-        rec = *(u8**)(GameDbData() + 0x18F8) + list[k] * 0x1C;
-        *(f32*)(obj + 0x14) = *(f32*)(obj + 0x14) + (f32)*(s16*)(rec + 0x10);
-        rec = *(u8**)(GameDbData() + 0x18F8) + list[k] * 0x1C;
-        *(f32*)(obj + 0xC) = *(f32*)(obj + 0xC) + (f32)*(s16*)(rec + 0xC);
-        rec = *(u8**)(GameDbData() + 0x18F8) + list[k] * 0x1C;
-        *(f32*)(obj + 0x18) = *(f32*)(obj + 0x18) + (f32)*(s16*)(rec + 0x12);
-        rec = *(u8**)(GameDbData() + 0x18F8) + list[k] * 0x1C;
-        *(f32*)(obj + 0x1C) = *(f32*)(obj + 0x1C) + (f32)*(s16*)(rec + 0x14);
-    }
-    return AiSelection_WeightedPick(obj, 5);
-}
-
-// 0x8020D788
-// Picks which of the five opponent slots the AI targets for action mode `mode`:
-// 0 = slot where the planned attacks (entries at obj+0x34, 8 bytes each, count at +0x84) do the
-//     most damage relative to its hp, 1/2 = slot with the largest value at +0x10C+8*i /
-//     +0x110+8*i, 3 = slot 4, 4 and others = none. If nothing is chosen a random living slot is
-//     taken. Returns the slot, or -1 if none is left; AiSelection_FilterActionsForSlot may reject a slot, then the
-//     next one is tried.
-s32 AiSelection_PickTargetSlot(u8* obj, s32 mode) {
-    s32 cand[5];
-    s32 score[5];
-    u8* tgtOwner[5];
-    s32 tgtAction[5];
-    s32 left = 5;
-    s32 pick;
-    u8** enemies = *(u8***)(gBattle + (1 - *(s32*)(obj + 0x4)) * 4 + 0xA00);
-
-    for (s32 i = 0; i < 5; i++) cand[i] = lbl_80349060[i];
-    for (s32 i = 0; i < 5; i++) {
-        u8* f = enemies[i];
-        if (f == NULL || **(s32**)(f + 0x28) <= 0) {
-            cand[i] = -1;
-            left--;
-        }
-    }
-
-    for (;;) {
-        pick = -1;
-        switch (mode) {
-        case 0: {
-            for (s32 i = 0; i < 5; i++) {
-                tgtOwner[i] = NULL;
-                tgtAction[i] = 0;
-                score[i] = 0;
-            }
-            u8* entry = obj;
-            for (s32 k = 0; k < *(s32*)(obj + 0x84); k++) {
-                u8* action = *(u8**)(GameDbData() + 0x430) + *(s32*)(entry + 0x38) * 0x14;
-                struct { s32 limbs[5]; s32 count; } t;
-                TargetListInit(&t);
-                u32 mask = *(u32*)(action + 8);
-                TargetListDecode(&t, &mask, *(s32*)(*(u8**)(entry + 0x34) + 4));
-                s32 dmg = 0;
-                if (t.count > 1) {
-                    f32 scale = *(f32*)(*(u8**)(GameDbData() + 0x99D0) + 0x8C);
-                    dmg = (s32)((f32)*(s16*)(action + 0xE) * scale) / t.count;
-                }
-                for (s32 j = 0; j < t.count; j++) {
-                    s32 limb = t.limbs[j];
-                    if (dmg > 0 && limb == cand[limb] && score[limb] < dmg) {
-                        tgtOwner[limb] = *(u8**)(entry + 0x34);
-                        score[limb] = dmg;
-                        tgtAction[limb] = *(s32*)(entry + 0x38);
-                    }
-                }
-                TargetListDestroy(&t, -1);
-                entry += 8;
-            }
-            f32 best = 0.0f;
-            s32 bestSlot = 0;
-            for (s32 i = 0; i < 5; i++) {
-                if (i == cand[i] && i != 4) {
-                    f32 v = 0.0f;
-                    if (enemies[i] != NULL) {
-                        v = (f32)score[i] / (f32)**(s32**)(enemies[i] + 0x28);
-                    }
-                    if (best < v) {
-                        best = v;
-                        bestSlot = i;
-                    }
-                }
-            }
-            if (best > 0.0f) {
-                *(u8**)(obj + 0x34) = tgtOwner[bestSlot];
-                *(s32*)(obj + 0x38) = tgtAction[bestSlot];
-                *(s32*)(obj + 0x84) = 1;
-                *(f32*)(obj + 0xC) = 1.0f;
-                return bestSlot;
-            }
-            break;
-        }
-        case 1:
-        case 2: {
-            // mode 1 compares the values at +0x10C + 8*i, mode 2 those at +0x110 + 8*i.
-            s32 base = (mode == 1) ? 0x10C : 0x110;
-            s32 bestVal = -1;
-            for (s32 i = 0; i < 5; i++) {
-                if (cand[i] == i) {
-                    s32 v = *(s32*)(obj + base + i * 8);
-                    if (v > bestVal) {
-                        pick = i;
-                        bestVal = v;
-                    }
-                }
-            }
-            break;
-        }
-        case 3:
-            if (cand[4] == 4) pick = 4;
-            break;
-        default:
-            break;
-        }
-
-        if (pick == -1) {
-            if (left < 1) return pick;
-            pick = (s32)((u32)RandomRoll() % (u32)left);
-            for (s32 i = 0; i <= pick; i++) {
-                if (i != cand[i]) pick++;
-            }
-        }
-        cand[pick] = -1;
-        left--;
-        if (AiSelection_FilterActionsForSlot(obj, pick) != 0) return pick;
-    }
 }
 
 // 0x8022C7F0

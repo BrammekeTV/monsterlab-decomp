@@ -13,7 +13,7 @@ int     SysSprintf(char* buf, const char* fmt, ...);
 s32     RaySceneTest(void* ray);
 void*   ScreenSetsCurrent(void* sets);
 void*   ScreenSetFindWidget(void* set, u32 hash);
-void*   UIWidgetFindChild(void* widget, u32 hash);
+
 void    UIWidgetPlayAnim(void* w, u32 anim);
 BOOL    fn_80198C34(void* set, void* w);
 void*   fn_801D40E0(s32 n);
@@ -157,17 +157,6 @@ void GrowJuiceTentacle_RecoverFromBerserk(void* a0) {
     lbl_805FB174 = lbl_80346C70[RaySceneTest(NULL)];
 }
 
-// 0x8013FB5C
-void HideKeyboard(void) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        u8* w = (u8*)ScreenSetFindWidget(set, 0x68B693B2u);
-        if (w != NULL && UIWidgetFindChild(w, 0x01F44EB8u) != NULL) {
-            UIWidgetPlayAnim(w, 0x8040F3FDu);
-        }
-    }
-}
-
 // 0x8014029C
 // Plays the hide animation on the progress screen widget if its state check passes, then turns
 // the hit boxes on.
@@ -178,18 +167,6 @@ void HideProgressScreen(void) {
         if (w != NULL && fn_80198C34(set, w) != 0) {
             UIWidgetPlayAnim(w, 0x39440BA2u);
             SetHitBoxes(1);
-        }
-    }
-}
-
-// 0x8013FAE0
-// Plays the hide animation on the widget with hash a0 in the current screen set when its state check passes.
-void HideScreen(u32 a0) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        u8* w = (u8*)ScreenSetFindWidget(set, a0);
-        if (w != NULL && fn_80198C34(set, w) != 0) {
-            UIWidgetPlayAnim(w, 0x39440BA2u);
         }
     }
 }

@@ -386,26 +386,11 @@ s32 fn_801B5A60(u8* arg0) {
     return (s32)(((uintptr_t)(*(u8**)(arg0 + 0x4)) - (uintptr_t)block) >> 6);
 }
 
-// 0x8020F4F0
-// Deleting-destructor stub: frees p if del > 0; returns p.
-u8* ChargeCallback_Delete(u8* p, s32 del) {
-    if (p != NULL && del > 0) operator_delete(p);
-    return p;
-}
-
 // 0x8022ED98
 // Deleting-destructor stub: frees p if del > 0; returns p.
 u8* SaveSnapshot_Delete(u8* p, s32 del) {
     if (p != NULL && del > 0) operator_delete(p);
     return p;
-}
-
-// 0x8021F338
-// Appends a pointer to the list at a0 (pointers from +0, count at +0x1000).
-void fn_8021F338(u8* arg0, u8* arg1) {
-    s32 n = *(s32*)(arg0 + 0x1000);
-    *(u8**)(arg0 + n * 4) = arg1;
-    *(s32*)(arg0 + 0x1000) = n + 1;
 }
 
 // 0x801FFC04
@@ -422,12 +407,6 @@ void fn_801FFC04(u8* audio, f32 v) {
         return;
     }
     fn_801FF910(c);
-}
-
-// 0x802209CC
-// Tail call to memset.
-void* fn_802209CC(void* dst, s32 val, u32 n) {
-    return memset(dst, val, n);
 }
 
 // 0x80221288

@@ -63,6 +63,66 @@ def norm(text):
     return re.sub(r'\s+', ' ', strip_code(text)).strip()
 
 
+def split_params(inner):
+    parts, cur, d = [], '', 0
+    for c in inner:
+        if c in '([':
+            d += 1
+        elif c in ')]':
+            d -= 1
+        if c == ',' and d == 0:
+            parts.append(cur.strip())
+            cur = ''
+        else:
+            cur += c
+    parts.append(cur.strip())
+    return parts
+
+
+def merge_proto(a, b):
+    """Two prototypes of one function that differ only in pointer types: params widen to void*, a void* result
+    narrows to the other's pointer type. Returns the merged declaration text or None."""
+    ma = re.match(r'^(.*?)(\w+)\((.*)\);$', dnorm(a)[1])
+    mb = re.match(r'^(.*?)(\w+)\((.*)\);$', dnorm(b)[1])
+    if not ma or not mb or ma.group(2) != mb.group(2) or dnorm(a)[0] != dnorm(b)[0]:
+        return None
+    pa, pb = split_params(ma.group(3)), split_params(mb.group(3))
+    if len(pa) != len(pb):
+        return None
+    out = []
+    for x, y in zip(pa, pb):
+        if x == y:
+            out.append(x)
+        elif '*' in x and '*' in y and '(' not in x + y:
+            out.append('void*')
+        else:
+            return None
+    ra, rb = ma.group(1).strip(), mb.group(1).strip()
+    if ra == rb:
+        ret = ra
+    elif '*' in ra and '*' in rb:
+        ret = rb if ra == 'void*' else ra if rb == 'void*' else None
+        if ret is None:
+            return None
+    else:
+        return None
+    cm = re.search(r'//.*$', a.text.strip().split(chr(10))[-1])
+    link = dnorm(a)[0]
+    t = f'{ret} {ma.group(2)}({", ".join(out)});' + (f'  {cm.group(0)}' if cm else '')
+    return t
+
+
+def fwd_ok(a, b):
+    """`struct X;` against the full definition of X (or the same #define up to a `u` suffix)."""
+    ta, tb = dnorm(a)[1], dnorm(b)[1]
+    for x, y in ((ta, tb), (tb, ta)):
+        if re.fullmatch(r'(struct|union|class) \w+;', x) and y.startswith(x[:-1]):
+            return True
+    ua = re.sub(r'(0[xX][0-9A-Fa-f]+|[0-9]+)[uU]', r'', ta)
+    ub = re.sub(r'(0[xX][0-9A-Fa-f]+|[0-9]+)[uU]', r'', tb)
+    return ta.startswith('#define') and ua == ub
+
+
 def var_same(a, b):
     """Two variable declarations that differ only in linkage (port_link resolves both spellings)."""
     ka, kb = dnorm(a), dnorm(b)
@@ -79,7 +139,48 @@ def dnorm(u):
     t = re.sub(r'\s+', ' ', strip_code(t)).strip()
     t = t.replace('BOOL ', 's32 ')
     t = re.sub(r'^extern ', '', t)
+    t = strip_param_names(t)
     return link, t
+
+
+def strip_param_names(t):
+    """`void f(u8* p, s32 n);` -> `void f(u8*, s32);` for declarations; leaves anything with initializers alone."""
+    if '=' in t or '{' in t or t.startswith('typedef') or '(' not in t:
+        return t
+    i = t.find('(')
+    if t[i + 1:].lstrip().startswith('*'):
+        return t
+    depth, j = 0, i
+    while j < len(t):
+        if t[j] == '(':
+            depth += 1
+        elif t[j] == ')':
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    inner = t[i + 1:j]
+    parts, cur, d = [], '', 0
+    for c in inner:
+        if c in '([':
+            d += 1
+        elif c in ')]':
+            d -= 1
+        if c == ',' and d == 0:
+            parts.append(cur)
+            cur = ''
+        else:
+            cur += c
+    parts.append(cur)
+    out = []
+    for q in parts:
+        q = q.strip()
+        if '(' not in q:
+            m = re.match(r'^(.*?[\s\*&])([A-Za-z_]\w*)(\s*\[\s*\d*\s*\])?$', q)
+            if m and m.group(1).strip():
+                q = (m.group(1).strip() + (m.group(3) or '')).replace(' *', '*')
+        out.append(q.replace(' *', '*'))
+    return t[:i + 1] + ', '.join(out) + t[j:]
 
 
 class Unit:
@@ -174,6 +275,11 @@ def parse(path):
                 break
             units.append(Unit('pp', ls, line_of(max(pos, e - 1)), src[pos:e], cur_link))
             pos = e
+            continue
+        if src.startswith('ORIG(', pos) and units:
+            e = src.find(')', pos)
+            units[-1].end = max(units[-1].end, line_of(e))
+            pos = e + 1
             continue
         # code unit
         i = pos
@@ -398,6 +504,7 @@ def main():
     ap.add_argument('--to')
     ap.add_argument('--names-file')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--force', action='store_true', help='on conflicting declarations keep the first and go on (compile errors show what to fix)')
     ap.add_argument('keys', nargs='*')
     a = ap.parse_args()
 
@@ -448,7 +555,11 @@ def main():
                 hit = True
         if not hit:
             continue
-        P = parse(p)
+        try:
+            P = parse(p)
+        except SystemExit as ex:
+            print('skipped (cannot parse):', ex)
+            continue
         parsed[p] = P
         for u in P['units']:
             if u.kind != 'fn' or u.static:
@@ -522,6 +633,7 @@ def main():
 
     drop = {}   # path -> set of Unit objects to remove from source (moved functions + now-unused decls)
     appended_decls = []  # (unit, from path)
+    dest_edits = {}   # line index in the destination -> new text of that line
     for p, us in moved_by_src.items():
         P = parsed[p]
         need = need_closure(p, P, us)
@@ -538,8 +650,16 @@ def main():
                 continue
             clash = [x for nm in du.names for x in dest_decl.get(nm, [])]
             if clash:
-                if any(dnorm(x) == dnorm(du) or var_same(x, du) for x in clash):
+                if any(dnorm(x) == dnorm(du) or var_same(x, du) or fwd_ok(x, du) for x in clash):
                     pass
+                elif du.kind == 'decl' and not is_proto(du) and any(is_definition_data(x) for x in clash):
+                    pass            # the destination defines it
+                elif is_proto(du) and len(clash) == 1 and clash[0].kind == 'decl' and is_proto(clash[0]) and \
+                        sorted(clash[0].names)[0] + '(' in D['lines'][clash[0].end] and merge_proto(clash[0], du):
+                    mt = merge_proto(clash[0], du)       # widen the destination's own one-line prototype
+                    dest_edits[clash[0].end] = mt
+                    clash[0].text = mt
+                    print(f'widened {sorted(du.names)} in destination -> {mt.split("//")[0].strip()}')
                 else:
                     errors.append(f'{rel(p)}: {sorted(du.names)} declared differently in destination: '
                                   f'{dnorm(du)!r} vs {[dnorm(x) for x in clash]}')
@@ -551,16 +671,46 @@ def main():
                     appended_decls.append((du, p))
                 # a helper copy from a second source with the same name but different text
             drop[p].add(du)
+    # prototypes of one function that differ only in pointer types: widen (params void*)
+    merged_notes = []
+    kept = []
+    for du, p in appended_decls:
+        done = False
+        if is_proto(du):
+            for ki, (k, kp) in enumerate(kept):
+                if du.names & k.names and is_proto(k) and dnorm(k) != dnorm(du):
+                    mt = merge_proto(k, du)
+                    if mt:
+                        nk = Unit(k.kind, k.start, k.end, mt, k.linkage)
+                        nk.names = set(k.names)
+                        kept[ki] = (nk, kp)
+                        merged_notes.append(f'widened {sorted(k.names)} -> {mt.split("//")[0].strip()}')
+                        done = True
+                        break
+        if not done:
+            kept.append((du, p))
+    appended_decls[:] = kept
+    for n in merged_notes:
+        print(n)
     # same name from two sources with different text
     seen_nm = {}
     for du, p in appended_decls:
         for nm in du.names:
-            if nm in seen_nm and dnorm(seen_nm[nm]) != dnorm(du) and not var_same(seen_nm[nm], du):
+            if nm in seen_nm and dnorm(seen_nm[nm]) != dnorm(du) and not var_same(seen_nm[nm], du) and not fwd_ok(seen_nm[nm], du):
                 errors.append(f'{nm}: {dnorm(seen_nm[nm])!r} vs {dnorm(du)!r} ({rel(p)})')
             seen_nm[nm] = du
     if errors:
         print('\n'.join(errors))
-        raise SystemExit('conflicts: resolve by hand')
+        if not a.force:
+            raise SystemExit('conflicts: resolve by hand (or --force: keep the first declaration)')
+        seen = set()
+        keep = []
+        for du, p in appended_decls:
+            if du.names & seen and not any(var_same(du, k) or fwd_ok(du, k) for k, _ in keep if du.names & k.names):
+                continue
+            seen |= du.names
+            keep.append((du, p))
+        appended_decls[:] = keep
 
     # includes
     inc_new = []
@@ -653,7 +803,7 @@ def main():
     add += group(fn_items) + '\n'
 
     # compose
-    dest_text = '\n'.join(D['lines'])
+    dest_text = chr(10).join(dest_edits.get(k, l) for k, l in enumerate(D['lines']))
     if dest_text and not dest_text.endswith('\n'):
         dest_text += '\n'
     if dest_text:

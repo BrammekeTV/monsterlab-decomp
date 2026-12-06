@@ -4,9 +4,7 @@
 #include "types.h"
 
 extern s32 lbl_805FAFC8;
-extern s32 lbl_805FB3A8;
-extern s32 lbl_805FB3AC;
-extern s32 lbl_805FB3B8;
+
 extern s32 lbl_805FB4E0;
 extern s32 lbl_805FB5FC;
 extern s32 lbl_805FB630;
@@ -16,10 +14,7 @@ extern u8 lbl_805F98B8[];
 extern u8 lbl_805FB130;
 extern u8 lbl_805FB131[];
 extern u8 lbl_805FB291[];
-extern u8 lbl_805FB3B3;
-extern u8 lbl_805FB3B5;
-extern u8 lbl_805FB3C4[];
-extern u8 lbl_805FB3DC;
+
 extern u8 lbl_805FB470[];
 extern u8 lbl_805FB638[];
 extern u8 lbl_805FB688[];
@@ -41,13 +36,12 @@ extern u8 lbl_805FB8A0[];
 extern u8 lbl_805FB908[];
 extern u8 lbl_805FB9E0[];
 extern u8 lbl_805FBB24[];
-extern u8 lbl_805FBBD8[];
+
 extern u8 lbl_805FBBD9[];
 extern u8* lbl_805FB648;
 extern u8* lbl_805FB698;
 extern void* lbl_805FB498;
 extern void* lbl_805FB898;
-extern void* lbl_805FBBD0;
 
 // 0x80188ED4
 extern "C" void fn_80188ED4(s32 a3) {
@@ -149,31 +143,6 @@ extern "C" void fn_80207164(s32 a3) {
     *(s32*)lbl_805FBB24 = a3;
 }
 
-// 0x802209D0
-extern "C" void fn_802209D0(s32 a3) {
-    *(s32*)&lbl_805FBBD0 = a3;
-}
-
-// 0x8013E41C
-extern "C" void fn_8013E41C(s32 a3) {
-    lbl_805FB3A8 = a3;
-}
-
-// 0x8013E424
-extern "C" void fn_8013E424(s32 a3) {
-    lbl_805FB3AC = a3;
-}
-
-// 0x8013E434
-extern "C" void fn_8013E434(s32 a3) {
-    lbl_805FB3B8 = a3;
-}
-
-// 0x8013E454
-extern "C" void fn_8013E454(s32 a3) {
-    *(s32*)lbl_805FB3C4 = a3;
-}
-
 // 0x801467F8
 extern "C" void fn_801467F8(s32 a3) {
     *(s32*)lbl_805F91E0 = a3;
@@ -189,21 +158,6 @@ extern "C" void fn_80147988(s32 a3) {
     *(s32*)&lbl_805FB498 = a3;
 }
 
-// 0x8013E42C
-extern "C" void fn_8013E42C(s32 a3) {
-    lbl_805FB3B5 = (u8)a3;
-}
-
-// 0x8013E43C
-extern "C" void fn_8013E43C(s32 a3) {
-    lbl_805FB3B3 = (u8)a3;
-}
-
-// 0x8013E45C
-extern "C" void fn_8013E45C(s32 a3) {
-    lbl_805FB3DC = (u8)a3;
-}
-
 // 0x801F5814
 extern "C" void fn_801F5814(s32 a3) {
     *(u8*)lbl_805FB9E0 = (u8)a3;
@@ -212,11 +166,6 @@ extern "C" void fn_801F5814(s32 a3) {
 // 0x801FC1E4
 extern "C" void fn_801FC1E4(s32 a3) {
     *(u8*)lbl_805F98B8 = (u8)a3;
-}
-
-// 0x80220A0C
-extern "C" void fn_80220A0C(s32 a3) {
-    *(u8*)lbl_805FBBD8 = (u8)a3;
 }
 
 // 0x80220A1C

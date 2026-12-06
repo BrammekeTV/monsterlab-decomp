@@ -12,13 +12,10 @@ extern "C++" void* gScreenSets;     // 0x805FB654
 extern void* lbl_805FB658;          // 0x805FB658 (UI root object)
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 
-extern u8 lbl_803C5240[];           // 0x803C5240
-extern f32 lbl_803C5318[];          // 0x803C5318 (3 floats)
 extern u8 lbl_8035E2B8[];           // 0x8035E2B8 (vtable)
 extern u8 lbl_80358218[];           // 0x80358218 (vtable)
 extern f32 lbl_80346BD0[];          // 0x80346BD0 (per-ray-result float table)
-extern f32 lbl_805FD1C0;            // 0x805FD1C0 (float constant)
-extern f32 lbl_805FD1C4;            // 0x805FD1C4 (float constant)
+
 extern f32 lbl_805FE0B0;            // 0x805FE0B0 (lower clamp)
 extern f32 lbl_805FE0B8;            // 0x805FE0B8 (table divisor)
 extern f32 lbl_805FE0BC;            // 0x805FE0BC (upper clamp)
@@ -43,9 +40,7 @@ void* fn_8003CDE0(void* p, s32 del);                                   // 0x8003
 
 extern "C" {
 void  operator_delete(void* p);                                        // 0x801D426C
-void  ChoiceInit(u8* c);                                               // defined in battle_core.cpp
-void* ChoiceDestroy(void* c, s32 del);                                 // 0x8020F394
-void  __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
+
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);          // 0x80209E70
@@ -158,37 +153,6 @@ s32 fn_801A48DC(u8* arg0) {
         }
     }
     return 0;
-}
-
-// 0x80049574
-// Initialises the three-float block at lbl_803C5318 and the choice and float records in lbl_803C5240,
-// and registers the choice destructor for shutdown.
-void CombatHud_StaticInit(void) {
-    u8* base = lbl_803C5240;
-    f32 c0 = lbl_805FD1C0;
-    f32 c4 = lbl_805FD1C4;
-
-    lbl_803C5318[0] = c0;
-    lbl_803C5318[1] = c4;
-    lbl_803C5318[2] = c0;
-
-    ChoiceInit(base + 0x5C);
-    __register_global_object(base + 0x5C, (void (*)(void*))ChoiceDestroy, base + 0x50);
-
-    *(f32*)(base + 0x68) = c0;
-    *(f32*)(base + 0x6C) = c0;
-    *(f32*)(base + 0x70) = c0;
-    *(f32*)(base + 0x74) = c0;
-    *(f32*)(base + 0x78) = c0;
-    *(f32*)(base + 0x7C) = c0;
-    *(f32*)(base + 0x80) = c0;
-    *(f32*)(base + 0x84) = c0;
-    *(f32*)(base + 0x88) = c0;
-    *(f32*)(base + 0x8C) = c4;
-    *(f32*)(base + 0x90) = c0;
-    *(f32*)(base + 0x94) = c0;
-    *(f32*)(base + 0x98) = c0;
-    *(f32*)(base + 0x9C) = c4;
 }
 
 // 0x8009C134

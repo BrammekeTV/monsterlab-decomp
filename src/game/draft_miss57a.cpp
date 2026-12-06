@@ -127,11 +127,6 @@ u8* fn_801F61AC(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x8021F350
-u8* fn_8021F350(u8* p, s32 idx) {
-    return *(u8**)(p + idx * 4);
-}
-
 // 0x80023414
 void DiggingClearRockGraphic(void) {
     u8* p = fn_80021750();

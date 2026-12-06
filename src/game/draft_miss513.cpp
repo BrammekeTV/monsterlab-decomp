@@ -22,7 +22,7 @@ u8*    fn_80116D00(u8* p, s32 del);                                   // 0x80116
 u8*    fn_801B37C4(u8* p, s32 del);                                   // 0x801B37C4
 void   OwnedMonster_Delete(u8* p, s32 del);                                   // 0x8020EB44
 u8*    fn_8005CAE8(u8* arg0, s32 arg1);                               // 0x8005CAE8
-u32    fn_8021F454(u8* seqData);                                      // 0x8021F454
+
 void   operator_delete(void* p);                                      // 0x801D426C
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 
@@ -109,14 +109,6 @@ u8* RecipesBook_Delete(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x8021F94C
-// Stores (u16)fn_8021F454(*arg0) * farg0 as an unsigned int at +0x10.
-void fn_8021F94C(u8* arg0, f32 farg0) {
-    u32 v = fn_8021F454(*(u8**)arg0) & 0xFFFFu;
-    f32 prod = farg0 * (f32)v;
-    *(u32*)(arg0 + 0x10) = FloatToU32(prod);   // __cvt_fp2unsigned clamps
 }
 
 // 0x80029CA0

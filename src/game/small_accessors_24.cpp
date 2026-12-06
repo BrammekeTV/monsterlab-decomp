@@ -109,38 +109,6 @@ extern "C" void fn_80208A28(u8* a3) {
     *(s32*)(a3 + 0x4) = 0;
 }
 
-// 0x8020F554
-// Clears the byte at +0x44.
-extern "C" void ChargeCallback_Reset(u8* a3) {
-    *(u8*)(a3 + 0x44) = 0;
-}
-
-// 0x8021F32C
-// Clears the word at +0x1000.
-extern "C" void fn_8021F32C(u8* a3) {
-    *(s32*)(a3 + 0x1000) = 0;
-}
-
-// 0x8021F35C
-// Clears the word at +0x1000.
-extern "C" void fn_8021F35C(u8* a3) {
-    *(s32*)(a3 + 0x1000) = 0;
-}
-
-// 0x8021FF78
-// Clears the word at +0x10 and the byte at +0x1C, and sets the word at +0x8 to the word at +0x4 plus 8.
-extern "C" void fn_8021FF78(u8* a3) {
-    *(s32*)(a3 + 0x10) = 0;
-    *(s32*)(a3 + 0x8) = *(s32*)(a3 + 0x4) + 8;
-    *(u8*)(a3 + 0x1C) = 0;
-}
-
-// 0x80220178
-// Counts the word at +0x5070 up by one.
-extern "C" void fn_80220178(u8* a3) {
-    *(s32*)(a3 + 0x5070) = *(s32*)(a3 + 0x5070) + 1;
-}
-
 // 0x8022299C
 // Stores a4 at +0x6A8 and a5 at +0x6AC.
 extern "C" void SaveRestoreActiveQuest(u8* a3, s32 a4, s32 a5) {
@@ -180,27 +148,6 @@ extern "C" void fn_802188B8(u8* a3, s32 a4) {
 extern "C" u32 fn_8021EF70(u8* a3) {
     u32 offset = *(u8*)(a3 + 0x11);
     return *(u8*)(a3 + offset + 0x11);
-}
-
-// 0x8021F448
-// Returns the halfword at +0xA of the object that the pointer at +0x4 refers to.
-extern "C" u32 fn_8021F448(u8* a3) {
-    u8* obj = *(u8**)(a3 + 0x4);
-    return *(u16*)(obj + 0xA);
-}
-
-// 0x8021F454
-// Returns the halfword at +0xC of the object that the pointer at +0x4 refers to, without its top bit.
-extern "C" u32 fn_8021F454(u8* a3) {
-    u8* obj = *(u8**)(a3 + 0x4);
-    return *(u16*)(obj + 0xC) & 0x7FFFu;
-}
-
-// 0x8022015C
-// Returns the byte at +0x1C of the object that the pointer at +0x50 refers to.
-extern "C" u32 fn_8022015C(u8* a3) {
-    u8* obj = *(u8**)(a3 + 0x50);
-    return *(u8*)(obj + 0x1C);
 }
 
 // 0x8022E3DC

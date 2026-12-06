@@ -40,7 +40,7 @@ void*       fn_8010C90C(u32 pool, f32* pos, s32 flag);            // 0x8010C90C
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 extern "C++" void* SpawnHelperAttached(void* a, void* owner, void* b);              // 0x8000C508 (game_spawn.cpp)
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);          // 0x8016195C
-extern "C++" void SessionSetTimer(u8* session, f32 seconds, u8 flag);   // 0x80012C2C (session.cpp)
+
 void        ControlsLock(void* player, int a);                    // 0x8004CD28
 void        ExplorationPromptClear(BOOL animate);                 // 0x80016EA0
 void        fn_8020A474(s32 handle);                              // 0x8020A474
@@ -198,12 +198,6 @@ void SpawnPooledEntityAt(u32 a0, u32 a1) {
 }
 
 
-
-// 0x800F49E8
-void StartQuestTimer(s32 a0, u32 a1) {
-    // The original converts a0 to a float with the 2^52 magic-number trick; that is exact for s32.
-    SessionSetTimer(gGame + 0x5C8, (f32)a0, (a1 != 0) ? 1 : 0);
-}
 
 // 0x800F6D48
 void StartWiiInputGame(void) {

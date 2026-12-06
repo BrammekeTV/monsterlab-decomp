@@ -12,8 +12,7 @@ extern "C" {
 void    fn_800293C8(u8* p);                                  // 0x800293C8
 u8*     fn_80029660(u8* p, s32 flags);                       // 0x80029660
 void    operator_delete(void* p);                            // 0x801D426C
-void*   fn_801D40E0(s32 n);                                  // 0x801D40E0
-void*   fn_801B373C(void* p);                                // 0x801B373C
+
 void*   LimbCreateSlot(u32 id, u8* part);                       // 0x8004FFB4
 void    CharacterSetLimb(u8* p, s32 idx, void* elem);             // 0x8004C718
 void    fn_801F8238(u8* p, s32 a4);                          // 0x801F8238
@@ -56,10 +55,7 @@ extern f32  lbl_805FDD20;       // 0x805FDD20 (float constant)
 extern f32  lbl_805FDD24;       // 0x805FDD24 (float constant)
 extern f32  lbl_803462F8[];     // 0x803462F8 (f32 table)
 extern u8   lbl_803C4298[];     // 0x803C4298 (level info block)
-extern s32  lbl_803C51D8[];     // 0x803C51D8
-extern u8*  lbl_805FB078[];     // 0x805FB078 (pointer table)
-extern u8*  lbl_805FB080[];     // 0x805FB080 (pointer table)
-extern u8*  lbl_805FB088;       // 0x805FB088
+
 extern u8*  lbl_803C6A58[3];    // 0x803C6A58 (door table)
 extern u8*  lbl_803C6A70[3];    // 0x803C6A70 (robot table)
 extern u8*  lbl_803C6A88[3];    // 0x803C6A88 (smasher table)
@@ -152,28 +148,6 @@ u8* fn_80032EDC(u8* p) {
     *(f32*)(p + 0x4C) = lbl_805FCD88;
     *(f32*)(p + 0x50) = lbl_805FCD88;
     *(f32*)(p + 0x2C) = lbl_805FCD8C;
-    return p;
-}
-
-// 0x80042C38
-// Clears the table globals and creates the object stored at +0x260.
-u8* CombatOMatic_Init(u8* p) {
-    void* obj;
-
-    *(void**)(p + 0x260) = NULL;
-    for (s32 i = 0; i < 6; i++) {
-        lbl_803C51D8[i] = 0;
-    }
-    lbl_805FB078[0] = NULL;
-    lbl_805FB080[0] = NULL;
-    lbl_805FB078[1] = NULL;
-    lbl_805FB080[1] = NULL;
-    lbl_805FB088 = NULL;
-    obj = fn_801D40E0(0x70);
-    if (obj != NULL) {
-        obj = fn_801B373C(obj);
-    }
-    *(void**)(p + 0x260) = obj;
     return p;
 }
 

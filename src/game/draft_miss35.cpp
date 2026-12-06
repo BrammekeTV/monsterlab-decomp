@@ -51,28 +51,23 @@ void   fn_8006CB54(u8* out, u8* obj);                                 // 0x8006C
 void   fn_800DB370(void* cam, f32* a, f32* b, f32* c);                // 0x800DB370
 s32    fn_801088F0(u8* p, s32 a, s32* out);                           // 0x801088F0
 u32    fn_80114E14(void);                                             // 0x80114E14
-void   fn_801420EC(void);                                             // 0x801420EC
+
 void   fn_801458B0(f32* quat, f32* a, f32* b);                        // 0x801458B0 (look-at quaternion)
 void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EEB20 (heap alloc)
 void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070 (heap free)
-void   fn_801F5714(s32 flags);                                        // 0x801F5714
-void   fn_801F5814(s32 a);                                            // 0x801F5814
 
 extern u8      gGame[];                // 0x803B53A0
 extern u8*     gGlobalSettings;        // 0x805FB7A4 (pointer to the settings block)
 extern void*   gLab;                   // 0x805FBBC8
 extern void*   gObjDb;                 // 0x805FB180
-extern s32     lbl_803C4E28[];         // 0x803C4E28 (combat part zone-loaded flags)
+
 extern u8      lbl_803C4298[];         // 0x803C4298 (+4: camera object, +0x38 controller)
 extern u8      lbl_8047CAC0[];         // 0x8047CAC0 (engine heaps)
-extern f32     lbl_805F90D0;           // 0x805F90D0
+
 extern s32     lbl_805F95F8;           // 0x805F95F8 (current memory pool index, -1 = none)
-extern s32     lbl_805FB034;           // 0x805FB034
-extern s32     lbl_805FB038;           // 0x805FB038 (number of combat part zones)
+
 extern u8      lbl_805FB211;           // 0x805FB211
-extern f32     lbl_805FB424;           // 0x805FB424
-extern f32     lbl_805FB428;           // 0x805FB428
-extern s32     lbl_805FB438;           // 0x805FB438
+
 extern s32*    lbl_805FB7A0;           // 0x805FB7A0 (per-pool allocation counters)
 extern u8      lbl_805FB7A8[];         // 0x805FB7A8 (+4: second heap enabled)
 extern u8*     lbl_805FBBE0;           // 0x805FBBE0 (save block pointer)
@@ -478,29 +473,6 @@ void MtxMultVec(const f32* m, const Vec3* in, Vec3* out) {
     out->x = (m[6] * z) + ((m[0] * x) + (m[3] * y));
     out->y = (m[7] * z) + ((m[1] * x) + (m[4] * y));
     out->z = (m[8] * z) + ((m[2] * x) + (m[5] * y));
-}
-
-// 0x8013F034
-// Resets the multiplayer state: clears the combat part zone flags, the zone counters, audio and
-// friend-list state, and the pending response and cursor values.
-void MultiPlayerInit(void) {
-    s32 i;
-
-    for (i = 0; i < lbl_805FB038; i++) {
-        lbl_803C4E28[i] = 0;
-    }
-    lbl_805FB038 = 0;
-    lbl_805FB034 = 0;
-    fn_801F5714(-1);
-    fn_801F5814(0);
-    PauseSFX(1U);
-    FriendListPreInit();
-    lbl_805F90D0 = 10.0f;
-    fn_801420EC();
-    lbl_805FB438 = 0;
-    lbl_805FB424 = 0.0f;
-    lbl_805FB428 = 0.0f;
-    MultiplayerCleanup();
 }
 
 // 0x80122BD8

@@ -88,7 +88,7 @@ s32 fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
 s32 fn_801DC430(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4
-void* fn_801DA758(void* v);                  // 0x801DA758
+
 s32 WorldGetPhase(void* world);
 u8* ObjDbLookup(void* db, s32 id);
 u8* ObjRefDtor(u8* ref, s32 flags);
@@ -99,10 +99,7 @@ void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);      // 0x8015EC9C
 extern u8 lbl_8040D500[];
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
-s32 CharacterGetPartHealth(u8* fighters, s32 slot);     // 0x8004E2A4
-s32 CharacterGetPartMaxHealth(u8* fighters, s32 slot);     // 0x8004E2C4
-u32 CharacterHasPart(u8* fighters, s32 slot);     // 0x8004E2E4
-void fn_8002D508(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
+
 BOOL ZoneIsLoaded(void* world, s32 zone);
 void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32  fn_801F2018(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
@@ -111,12 +108,7 @@ f32 fn_801EDD00(u8* obj);                    // 0x801EDD00
 void fn_801ED788(f32* out, u8* a1);          // 0x801ED788
 s32 fn_801EDF58(u8* ref);                      // 0x801EDF58
 void ScreenSetsActivate(void* sets, u32 hash);       // 0x8018D70C
-void* ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
-void* ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
-void* ScreenSetFindWidget(void* set, u32 hash);      // 0x80198E34
-void* UIWidgetFindChild(void* widget, u32 hash);     // 0x80199AEC
-void UISetText(void* el, const char* text, s32 a);   // 0x8019EFC8
-void UISetProgress(void* obj, f32 t);
+
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32 fn_801F38F8(u8* a3);                             // 0x801F38F8
@@ -124,14 +116,11 @@ void BufferFree(void* p);                            // 0x801D4980
 void operator_delete(void* p);                       // 0x801D426C
 s32 fn_801E4E20(u8* arg0, s32 arg1);                                // 0x801E4E20
 void fn_801E5220(u8* q, s32* handle);                          // 0x801E5220
-extern void* gLab;                                   // 0x805FBBC8
+
 extern u8 lbl_805FB0E0;
-extern s32 lbl_805FB0B8;
-extern u32 lbl_80358B30[];
-extern u32 lbl_80358B40[];
+
 extern const char lbl_805F8DA0[];                    // "1 / 1"
-extern const char lbl_805F90D4[];
-extern u8 lbl_805FB41C;
+
 extern u8 lbl_8047C760[];
 extern u8 lbl_8048A8B4[];
 void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D968
@@ -788,20 +777,6 @@ void SetEnemyToJunction(void* a0, u32 a1) {
     ObjRefDtor(ref, -1);
 }
 
-// 0x800F590C
-// Sets the RGB overlay colour (ids 0x135..0x137) on every renderable of the entity.
-void SetEntityColor0(void* a0, f32 a1, f32 a2, f32 a3) {
-    u8* e = (u8*)a0;
-    for (s32 i = 0; i < *(s32*)(*(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10) + 0x6C); i++) {
-        u8* tbl = *(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10);
-        u8* r = *(u8**)(tbl + i * 8 + 0x70);
-        if (r != NULL) {
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x135, *(u32*)&a1);
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x136, *(u32*)&a2);
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x137, *(u32*)&a3);
-        }
-    }
-}
 // Show/hide an entity: bit 2 of the sub-object's flags (+8) and of the entity state flags (+0x20).
 static void EntitySetShown(u8* e, s32 shown) {
     GetFn getSub = *(GetFn*)(*(u8**)e + 0xC);
@@ -899,20 +874,6 @@ void SetPlayerAvatarRenderFlag(u32 a0) {
     EntitySetShown(e, a0 != 0);
 }
 
-// 0x800F5AF0
-// For each of the five field-repair slots passes health/max-health to fn_8002D508 (0 when max is 0).
-void SetupFieldRepairHealthPoints(void) {
-    u8* e = *(u8**)(gGame + 0xD614);
-    if (e != NULL && (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000)) {
-        for (s32 i = 0; i < 5; i++) {
-            f32 cur = (f32)CharacterGetPartHealth(e, i);
-            f32 max = (f32)CharacterGetPartMaxHealth(e, i);
-            u32 extra = CharacterHasPart(e, i);
-            if (max != 0.0f) fn_8002D508(i, cur / max, extra);
-            else fn_8002D508(i, 0.0f, extra);
-        }
-    }
-}
 // Clears the 0x80-byte overlay-tween descriptor and sets the common defaults: update callback at
 // +0x6C, 0xFFFF handles at +0x78/+0x7A/+0x7C.
 static void ShaderTweenDescInit(u8* d, void (*cb)(void)) {
@@ -1051,74 +1012,6 @@ void ShowInstructionScreen(u32 a0, u32 a1, BOOL a2, u32 a3) {
                     EventSend(gEventMgr, c, NULL, 0x4F9213C1u, 0, 0, 0, 0);
             }
         }
-    }
-}
-
-// 0x8004859C
-// Reward-screen step: pops the current reward item's element (when the active screen set is the
-// reward screen) and sends the "next" event for the following slot, or the finish event when done.
-void ShowNextRewardItem(void) {
-    s32 start = -1;
-    s32 end = *(s32*)((u8*)gLab + 0x8);
-    if (*(s32*)((u8*)gLab + 0x3C) != 0) {
-        start = 0;
-        end += 1;
-    }
-    if (lbl_805FB0B8 > start && lbl_805FB0B8 < end) {
-        u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-        if (set == NULL) return;
-        if (*(u32*)set != 0x1B66AC94u) return;
-        u8* el = (u8*)ScreenSetFindElement(set, lbl_80358B40[lbl_805FB0B8]);
-        if (el != NULL) (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-    }
-    s32 cur = lbl_805FB0B8;
-    if (cur < end) {
-        if (cur >= 4) return;
-        UIEvent_SendToScreen(lbl_80358B30[cur], 0xCFBD5B9Eu);
-        lbl_805FB0B8 = cur + 1;
-    } else {
-        UIEvent_SendToScreen(0x629C1D26u, 0xCFBD5B9Eu);
-    }
-}
-
-// 0x8013F71C
-// Pushes a screen (if the current screen set has it) and resets its widgets for a few known screens.
-void ShowScreen(u32 a0) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    void* widget = ScreenSetFindWidget(set, a0);
-    if (widget == NULL) return;
-    UIScreen_Push(a0);
-    lbl_805FB41C = 0;
-    switch (a0) {
-    case 0x7D12C9EEu: {
-        void* c = UIWidgetFindChild(widget, 0x6C2E9B73u);
-        if (c != NULL) UISetText(c, lbl_805F90D4, 1);
-        break;
-    }
-    case 0x9631294Eu:
-        UIElement_SetVisibleFlag(0x8FB60C54u, 0);
-        UIElement_SetVisibleFlag(0x6530D136u, 0);
-        break;
-    case 0xFEE5B157u: {
-        UIElement_SetVisibleFlag(0x60B15D91u, 0);
-        void* c = UIWidgetFindChild(widget, 0x3E22E495u);  // "Health"
-        if (c != NULL) UISetProgress(c, 0.0f);
-        c = UIWidgetFindChild(widget, 0x67E9BE17u);  // "energy"
-        if (c != NULL) UISetProgress(c, 0.0f);
-        c = UIWidgetFindChild(widget, 0xB738EABDu);  // "attack"
-        if (c != NULL) UISetProgress(c, 0.0f);
-        c = UIWidgetFindChild(widget, 0xE4E00B6Fu);  // "Defense"
-        if (c != NULL) UISetProgress(c, 0.0f);
-        c = UIWidgetFindChild(widget, 0x2EADCD52u);
-        if (c != NULL) UISetText(c, lbl_805F90D4, 1);
-        break;
-    }
-    case 0x2C434515u:
-        UIElement_SetVisibleFlag(0x60B15D91u, 0);
-        break;
-    default:
-        break;
     }
 }
 

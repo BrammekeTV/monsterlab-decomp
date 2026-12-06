@@ -23,13 +23,10 @@ void     fn_8008BA80(u8* p, f32 dt);                    // 0x8008BA80
 void     fn_80088004(u8* p, f32 dt);                    // 0x80088004
 void     fn_801268C8(u8* world, u8* data, f32 v);       // 0x801268C8
 u8*      fn_801292D4(u8* p, s32 del);                   // 0x801292D4 (deleting dtor)
-u8*      fn_8020EAD4(u8* p);                            // 0x8020EAD4
-void     OwnedMonster_Delete(u8* p, s32 del);                   // 0x8020EB44 (deleting dtor)
 
 extern f32 lbl_805FEEC8;   // 0x805FEEC8 (float constant)
 extern f32 lbl_805FEEE0;   // 0x805FEEE0 (float constant)
-extern f32 lbl_805FEFB4;   // 0x805FEFB4 (float constant)
-extern f32 lbl_805FEFBC;   // 0x805FEFBC (float constant)
+
 extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
 extern f32 lbl_805FCBB0;   // 0x805FCBB0 (float constant, update step)
 extern f32 lbl_805FD8CC;   // 0x805FD8CC (float constant, default value)
@@ -37,9 +34,7 @@ extern f32 lbl_805FFA74;   // 0x805FFA74 (float constant, threshold)
 extern f32 lbl_803466E0[]; // 0x803466E0 (float table indexed by RaySceneTest)
 extern u8  lbl_803E9F98[]; // 0x803E9F98 (three-float block)
 extern u8  lbl_803E6CF0[]; // 0x803E6CF0 (global object handle)
-extern u8  lbl_803F2200[]; // 0x803F2200 (three-float block)
-extern u8  lbl_803F20C4[]; // 0x803F20C4 (global object)
-extern u8  lbl_803F20B8[]; // 0x803F20B8 (global object handle)
+
 extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
 }
 
@@ -94,18 +89,6 @@ void fn_8012F64C(void) {
     *(f32*)(st + 0x8) = lbl_805FEEC8;
     fn_801268C8(gWorldState, st, lbl_805FEEC8);
     __register_global_object(gWorldState, (void (*)(void*))fn_801292D4, lbl_803E6CF0);
-}
-
-// 0x8013E46C
-// Same as fn_8012F64C for the second global object: sets its three-float block, runs its init, then
-// registers its deleting destructor.
-void fn_8013E46C(void) {
-    u8* st = lbl_803F2200;
-    *(f32*)(st + 0x0) = lbl_805FEFB4;
-    *(f32*)(st + 0x4) = lbl_805FEFBC;
-    *(f32*)(st + 0x8) = lbl_805FEFB4;
-    fn_8020EAD4(lbl_803F20C4);
-    __register_global_object(lbl_803F20C4, (void (*)(void*))OwnedMonster_Delete, lbl_803F20B8);
 }
 
 // 0x801A9E30

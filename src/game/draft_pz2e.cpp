@@ -13,8 +13,7 @@ void   fn_8015A2E8(u8* p, u32 unused4, u32 flush);                  // 0x8015A2E
 void*  fn_801970D4(void* p, const char* name);                                      // 0x801970D4
 
 extern "C" {
-void   ChoiceInit(u8* c);                                           // 0x8020F36C
-void*  ChoiceDestroy(void* c, s32 del);                             // 0x8020F394
+
 void   EulerToQuat(Quat* out, const Vec3* euler);                   // 0x80145B00
 u32    StringHash(const char* s);                                   // 0x801EB704
 void   WaypointParamsInit(void* params, int a);                     // 0x801ED314
@@ -41,17 +40,7 @@ void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4
 void*  fn_801F70AC(u8* p, s32 a);                                   // 0x801F70AC
 void   fn_801FFC58(f32 v);                                          // 0x801FFC58
 void   fn_802044B8(u8* p, f32 v);                                   // 0x802044B8
-void   AiSelection_PrepareTables(u8* obj);                                        // 0x8020C164
 
-struct ChoicePair {
-    u8* p;
-    u32 v;
-};
-ChoicePair AiSelection_PickByMode(u8* obj, s32 a);                             // 0x8020C614 (returns r3/r4 pair)
-s32    AiSelection_WeightedPick(u8* obj, s32 a);                                 // 0x8020DD90
-void   fn_8020E30C(u8* obj, void* choice, s32 v);                   // 0x8020E30C
-
-extern u8* gBattle;
 extern const char lbl_803820A8[];   // 0x803820A8 (file name string, then log formats)
 extern u8 lbl_80348F38[];           // 0x80348F38 (dispatch table)
 extern u8 lbl_80386128[];           // 0x80386128 (vtable)
@@ -253,47 +242,6 @@ u8* fn_801F6848(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0xB4) = ny * c - nz * b;
     *(f32*)(arg0 + 0xBC) = nx * b - ny * a;
     return arg0;
-}
-
-// 0x8020BFBC
-// Battle: credits the fighter's pending hit counters (battle +0x9CC/0x9D0/0x9D4) to the object,
-// clears them, resets the object's float block, picks the next choice via AiSelection_PickByMode and
-// registers it with fn_8020E30C.
-void AiSelection_Choose(u8* arg0, u8* arg1) {
-    u8* b = gBattle + *(s32*)(arg1 + 0x4) * 0xC;
-    if (*(s32*)(b + 0x9CC) != -1) {
-        u8* e = arg1 + *(s32*)(b + 0x9D0) * 8;
-        *(s32*)(e + 0x10C) = *(s32*)(e + 0x10C) + 1;
-        b = gBattle + *(s32*)(arg1 + 0x4) * 0xC;
-        e = arg1 + *(s32*)(b + 0x9D0) * 8;
-        *(s32*)(e + 0x110) = *(s32*)(e + 0x110) + *(s32*)(b + 0x9D4);
-        b = gBattle + *(s32*)(arg1 + 0x4) * 0xC;
-        *(s32*)(b + 0x9CC) = -1;
-        b = gBattle + *(s32*)(arg1 + 0x4) * 0xC;
-        *(s32*)(b + 0x9D0) = -1;
-        b = gBattle + *(s32*)(arg1 + 0x4) * 0xC;
-        *(s32*)(b + 0x9D4) = 0;
-    }
-    for (s32 off = 0xC; off <= 0x30; off += 4) {
-        *(f32*)(arg1 + off) = 0.0f;
-    }
-    AiSelection_PrepareTables(arg1);
-    s32 k = AiSelection_WeightedPick(arg1, 4);
-    for (s32 off = 0xC; off <= 0x30; off += 4) {
-        *(f32*)(arg1 + off) = 0.0f;
-    }
-    ChoicePair r = AiSelection_PickByMode(arg1, k);
-    ChoiceInit(arg0);
-    *(u8*)(arg0 + 0x4) = 0;
-    s32 x = *(s32*)(r.p + 0x4);
-    *(s32*)(arg0 + 0x8) = x;
-    *(u32*)(arg0 + 0x0) = r.v;
-    u8 tmp[0xC];
-    *(u32*)(tmp + 0x0) = r.v;
-    *(u8*)(tmp + 0x4) = *(u8*)(arg0 + 0x4);
-    *(s32*)(tmp + 0x8) = *(s32*)(arg0 + 0x8);
-    fn_8020E30C(arg1, tmp, x);
-    ChoiceDestroy(tmp, -1);
 }
 
 // 0x801F33C8

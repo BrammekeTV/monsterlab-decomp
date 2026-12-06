@@ -31,7 +31,7 @@ void  fn_800636A0(void);                                              // 0x80063
 void  fn_800676E0(Vec3* out, const Vec3* v, f32* len);                // 0x800676E0 (normalize, length out)
 void  fn_801384B0(u8* world, s32 slot, s32 a);                        // 0x801384B0
 s32   fn_80138A88(u8* hit, u8* query);                                // 0x80138A88 (query callback)
-void  fn_8014210C(void);                                              // 0x8014210C
+
 BOOL  fn_80142358(void);                                              // 0x80142358
 void  fn_80142ED0(u8* base, s32 size);                                // 0x80142ED0
 void  fn_80144F78(u8* out, u8* in);                                   // 0x80144F78 (fabs)
@@ -46,7 +46,7 @@ void  fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016B
 void  fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
 BOOL  fn_80198C34(void* set, void* w);                                // 0x80198C34
 s32   fn_801D3A60(s32 zone);                                          // 0x801D3A60
-void  fn_801F33C8(f32 a, f32 b);                                      // 0x801F33C8
+
 BOOL  fn_801F56FC(s32 flags);                                         // 0x801F56FC
 void  fn_801F5714(s32 flags);                                         // 0x801F5714
 void  fn_801F5724(u32 button);                                        // 0x801F5724
@@ -63,8 +63,7 @@ extern s32     lbl_805F9214;        // 0x805F9214
 extern s32     lbl_805FB30C;        // 0x805FB30C (world object count)
 extern f32     lbl_805FB410;        // 0x805FB410 (matchup countdown)
 extern u8      lbl_805FB414;        // 0x805FB414 (matchup ready flag)
-extern f32     lbl_805FB424;        // 0x805FB424
-extern f32     lbl_805FB428;        // 0x805FB428
+
 extern s32     lbl_805FB42C;        // 0x805FB42C
 extern u8      lbl_805FB43C;        // 0x805FB43C
 extern s32     lbl_805FB4BC;        // 0x805FB4BC (current display list)
@@ -85,7 +84,7 @@ extern u8      lbl_805FB50D;        // 0x805FB50D
 extern s32     lbl_805FB514;        // 0x805FB514 (GX shadow word)
 extern u8      lbl_805FB518[];      // 0x805FB518
 extern f32     lbl_805FB918;        // 0x805FB918 (frame time step)
-extern f32     lbl_805FB91C;        // 0x805FB91C
+
 extern void*   lbl_805FB964;        // 0x805FB964 (movie player)
 extern s32     lbl_805FBA30;        // 0x805FBA30 (home button icon state)
 extern f32     lbl_805FBA80;        // 0x805FBA80
@@ -96,7 +95,6 @@ extern "C++" void* gScreenSets;     // 0x805FB654
 
 static const u32 kHashMultiplayerScreen = 0x8D7C9EE0u;  // "UI_MSA_Multiplayer"
 static const u32 kHashWidget = 0x28DCC9E9u;             // widget on the multiplayer screen
-static const u32 kEventMatchupTimeout = 0x11A4EB2Bu;
 
 static inline s32 GS(s32 off) { return *(s32*)(GetGlobalSettings() + off); }
 
@@ -225,34 +223,6 @@ s32 fn_80138C40(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 flag, s
         }
     }
     return hit;
-}
-
-// 0x8013F160
-// Per-frame timers: the matchup cleanup countdown (runs MatchupCleanup at zero) and the second
-// countdown that raises the matchup timeout event unless an error or the cancel input is active.
-void fn_8013F160(void) {
-    fn_801F33C8(lbl_805FB918, lbl_805FB91C);
-    fn_8014210C();
-    if (lbl_805FB424 > 0.0f) {
-        f32 t = lbl_805FB424 - lbl_805FB918;
-        lbl_805FB424 = t;
-        if (t <= 0.0f) {
-            lbl_805FB424 = 0.0f;
-            MatchupCleanup();
-        }
-    }
-    if (lbl_805FB428 > 0.0f) {
-        if (IsShowingError() == 0 && !MatchupCancelPressed()) {
-            f32 t = lbl_805FB428 - lbl_805FB918;
-            lbl_805FB428 = t;
-            if (t <= 0.0f) {
-                lbl_805FB428 = 0.0f;
-                GameFlowSignal((s32)kEventMatchupTimeout, 0, 0);
-            }
-        } else {
-            lbl_805FB428 = 0.0f;
-        }
-    }
 }
 
 // 0x80140D3C

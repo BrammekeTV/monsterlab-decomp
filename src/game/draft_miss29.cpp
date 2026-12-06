@@ -12,13 +12,12 @@ extern "C" {
 
 // Prototypes of callees (defined elsewhere).
 void* CharacterFind(s32 id);                                   // 0x800E876C
-void* EventPost(s32 id, void* sender);                         // 0x801F3918
-void* MatchupGetRemoteData(void);                              // 0x80113974
+
 void PartCopy(const PartInstance* src, PartInstance* dst);     // 0x8021EE9C
 void* ScreenSetFindWidget(void* set, u32 hash);                // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                           // 0x8018D1E4
 u32 StringHash(const char* s);                                 // 0x801EB704
-void UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
+
 void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
 void UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
 void* WorldFindLocator(void* world, u32 hash);                 // 0x8012AA50
@@ -26,7 +25,7 @@ BOOL ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 s32 fn_800BE3A8(u8* proj, f32* a, f32* b, s32 code, f32 f1, f32 f2);  // 0x800BE3A8
 s32 fn_800BF18C(s32 p);                                        // 0x800BF18C
 void fn_8010A374(void);                                        // 0x8010A374
-s32 fn_801A3010(void* obj, void* data);                        // 0x801A3010
+
 void fn_801B6F34(u8* p);                                    // 0x801B6F34
 s32 fn_801E9678(void* list, void* handle);                     // 0x801E9678
 void* fn_801E9D18(void* p, u32 hash, s32 size);                // 0x801E9D18
@@ -39,13 +38,13 @@ char* strncpy(char* dst, const char* src, size_t n);           // 0x80338854
 
 // Globals.
 extern u8 gWorldState[];                 // 0x803E6D00
-extern char lbl_803F2230[];              // 0x803F2230 (name entry buffer)
+
 extern u8 lbl_803C5DB0[];                // 0x803C5DB0 (score trigger table, 0x8C bytes per entry, count at +0xAF0)
 extern u8 lbl_80556AB0[];                // 0x80556AB0
 extern u8 lbl_80556AC8[];                // 0x80556AC8
 extern char lbl_80559CF8[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
 extern u8 lbl_805F8280;                  // 0x805F8280 (character appended by NameAddSpace)
-extern u8 lbl_805F9080;                  // 0x805F9080
+
 extern f32 lbl_805F9970;                 // 0x805F9970
 extern f32 lbl_805F9974;                 // 0x805F9974
 extern f32 lbl_805F9978;                 // 0x805F9978
@@ -54,13 +53,9 @@ extern f32 lbl_806004F0;                 // 0x806004F0 (zero constant used by Mu
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (monster / name record pointer)
 extern u8* lbl_805FAFE8;                 // 0x805FAFE8 (monster record pointer)
 extern u8 lbl_805FB3B2;                  // 0x805FB3B2
-extern u8 lbl_805FB3B3;                  // 0x805FB3B3
-extern s32 lbl_805FB3B8;                 // 0x805FB3B8
-extern u8* lbl_805FB3BC;                 // 0x805FB3BC
-extern u8* lbl_805FB3C0;                 // 0x805FB3C0
+
 extern f32 lbl_805FB3D8;                 // 0x805FB3D8
-extern s32 lbl_805FB3E8;                 // 0x805FB3E8
-extern s32 lbl_805FB408;                 // 0x805FB408 (name entry length)
+
 extern void* lbl_805FB964;               // 0x805FB964 (movie player)
 extern s32 lbl_805FBB48;                 // 0x805FBB48
 extern s32 lbl_805FBB6C;                 // 0x805FBB6C
@@ -72,21 +67,6 @@ extern f32 lbl_805FE2F0;                 // 0x805FE2F0
 extern f32 lbl_805FE308;                 // 0x805FE308
 extern f32 lbl_805FE330;                 // 0x805FE330
 extern f32 lbl_805FEFB4;                 // 0x805FEFB4
-
-typedef s32 (*MonsterVFn)(u8* obj, s32 arg);
-static const u32 kHashName = 0x68B693B2u;  // "NAME"
-
-// Refreshes the name text element on the current screen set from the name buffer.
-static void NameRefreshText(void) {
-    u8* list = *(u8**)((u8*)gScreenSets + 0x88);
-    if (list != NULL) {
-        u8* w = (u8*)ScreenSetFindWidget(list, kHashName);
-        if (w != NULL) {
-            u8* el = (u8*)UIWidgetFindChild(w, kHashName);
-            if (el != NULL) UISetText(el, lbl_803F2230, 1);
-        }
-    }
-}
 
 // Appends one character to the name buffer (max 15 letters; past that it overwrites the last slot).
 static void NameAppendChar(u8 c) {
@@ -111,69 +91,6 @@ static void MysticBrewHideFlags(u8* obj) {
     *(u32*)(obj + 0x20) |= 0x10000000;
     *(u32*)(obj + 0x20) |= 0x4000;
     *(u32*)(obj + 0x20) |= 0x10000000;
-}
-
-// 0x8013EF74
-// Adds a space to the multiplayer name entry (up to 15 chars) and refreshes the name text.
-void MPNameAddSpace(void) {
-    s32 n = lbl_805FB408;
-    if (n != 0 && (u32)n < 0xF) {
-        lbl_803F2230[n] = 0x20;
-        lbl_805FB408 = n + 1;
-        lbl_803F2230[n + 1] = 0;
-        NameRefreshText();
-    }
-}
-
-// 0x8013ED6C
-// Deletes the last letter of the multiplayer name entry and refreshes the name text.
-void MPNameDeleteLetter(void) {
-    if (lbl_805FB408 != 0) {
-        lbl_805FB408 -= 1;
-        lbl_803F2230[lbl_805FB408] = 0;
-        NameRefreshText();
-    }
-}
-
-// 0x8013DD50
-// Accept button for a matchup: posts event 0x41 and sets the accepted flag.
-void MatchupAcceptFight(void) {
-    EventPost(0x41, NULL);
-    lbl_805FB3B8 = 1;
-}
-
-// 0x8013DD80
-// Cancel button for a matchup: posts event 0x42 and clears the flags.
-void MatchupCancel(void) {
-    EventPost(0x42, NULL);
-    lbl_805FB3B8 = 0;
-    lbl_805FB3B3 = 0;
-}
-
-// 0x8013DDB4
-// Per-frame matchup update: fetches the remote monster once the local creature is loaded,
-// counts down the wait timer and then plays the follow-up virtual call on the monster object.
-void MatchupShowMyMonster(void) {
-    if (lbl_805FB3BC != NULL) {
-        if (Creatures_GetCreatureLoaded() != 0 && !(*(u32*)(lbl_805FB3BC + 0x64) & 2) && lbl_805FB3E8 == 0) {
-            u8* remote = (u8*)MatchupGetRemoteData();
-            lbl_805FB3C0 = remote;
-            if (remote != NULL) {
-                fn_801A3010(lbl_805FB3BC, remote);
-                lbl_805FB3E8 = 3;
-            }
-        }
-        if (lbl_805FB3E8 > 0) {
-            lbl_805FB3E8 -= 1;
-            if (lbl_805FB3E8 == 0) {
-                if (lbl_805F9080 != 0) {
-                    lbl_805F9080 = 0;
-                    UIElement_SetVisibleFlag(0x363BBFFF, 0);
-                }
-                (*(MonsterVFn*)(*(u8**)(lbl_805FB3BC + 0x138) + 0x2C))(lbl_805FB3BC, 2);
-            }
-        }
-    }
 }
 
 // 0x8013DC54

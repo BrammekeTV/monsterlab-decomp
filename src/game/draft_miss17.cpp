@@ -15,12 +15,10 @@ void*  ChoiceDestroy(void* c, s32 del);                                         
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void   ScopedLockCtor(ScopedLock* l);                                                          // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                                               // 0x801F53B0
-void*  ScreenSetFindElement(void* set, u32 hash);                                              // 0x80198F18
-void*  ScreenSetFindWidget(void* set, u32 hash);                                               // 0x80198E34
-void*  ScreenSetsCurrent(void* sets);                                                          // 0x8018D1E4
+
 void   TextureRelease(void* tex);                                                              // 0x80184028
 s32 TriggerDoAction(void* action, void* a1, void* a2);                                      // 0x801E0054
-void*  UIWidgetFindChild(void* widget, u32 hash);                                              // 0x80199AEC
+
 s32    WorldGetPhase(void* world);                                                             // 0x800D83A8
 void   WorldSendEvent(void* world, s32 id, int a, int b, int c);                               // 0x800D87EC
 u8*    fn_80021750(void);                                                                      // 0x80021750
@@ -32,27 +30,18 @@ s32    fn_80062C38(u8* a);                                                      
 void   fn_8013E2DC(void);                                                                      // 0x8013E2DC
 void   fn_8018A948(u8* obj, f32 t);                                                            // 0x8018A948
 void   fn_8018C3D0(void* p);                                                                   // 0x8018C3D0
-s32    fn_8019CC7C(void* el, u32 flag);                                                        // 0x8019CC7C
-s32    fn_8019CD14(void* el);                                                                  // 0x8019CD14
+
 void*  fn_801B7198(void* anim, s32 a);                                                         // 0x801B7198
 void   fn_801B72A0(void* anim, void* child);                                                   // 0x801B72A0
 void   fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6);                                            // 0x801BBAC0
 s32    fn_801ED538(u8* a3);                                                                    // 0x801ED538
-void   CombatHud_SetLimbWidgetsFlag(s32 on);                                                                    // 0x800493A8
 
-extern u8*         gBattle;               // 0x805FBBB8
 extern u8          gGame[];               // 0x803B53A0
-extern "C++" s32   gSelectedPart;         // 0x805F8650
-extern const u32   lbl_803589D8[];        // 0x803589D8 (HUD element hashes per limb)
-extern const u32   lbl_80358AD8[];        // 0x80358AD8 (HUD element hashes)
-extern const u32   lbl_805F85F8[];        // 0x805F85F8 (HUD element hashes)
-extern u8          lbl_80375C48[];        // 0x80375C48 (friend list hash tables at +0xE8/+0xF8/+0x108)
+
 extern u8          lbl_803C4298[];        // 0x803C4298 (+4: object with vtable)
-extern char        lbl_803F2230[];        // 0x803F2230 (name edit buffer)
-extern u8          lbl_80556E80[];        // 0x80556E80 (player data block)
-extern u8          lbl_805F865C;          // 0x805F865C
+
 extern u8*         lbl_805FAF78;          // 0x805FAF78 (lightning manager)
-extern u32         lbl_805FB0A0;          // 0x805FB0A0 (last disabled HUD input hash)
+
 extern void*       lbl_805FB208[];        // 0x805FB208 (splash textures)
 extern u8*         lbl_805FB248;          // 0x805FB248 (lab books section table pointer)
 extern s32         lbl_805FB6B8;          // 0x805FB6B8
@@ -69,7 +58,6 @@ extern f32         lbl_805FEB84;          // 5.0f
 
 extern "C++" void CharacterStartIdleAction(ScriptCtx* ctx);  // 0x80016204 (C++ linkage in ai_states.cpp)
 extern "C++" void* gEventMgr;     // 0x805FB6C8
-extern "C++" void* gScreenSets;   // 0x805FB654
 
 #define WORLD   ((void*)(gGame + 0xD5F0))
 #define PLAYER  (*(u8**)(gGame + 0xD614))
@@ -78,8 +66,6 @@ typedef u8*  (*GetObjFn)(u8*);
 typedef void (*ObjFn)(u8*);
 typedef void (*ObjIntFn)(u8*, s32);
 typedef void (*ObjHashFn)(u8*, u32, s32, s32);
-
-static const u32 kHudSetTag = 0x1B66AC94u;  // value at +0 of the combat HUD screen set
 
 extern "C" {
 
@@ -92,50 +78,6 @@ void ClearMonster(void) {
         *(s32*)(slot + 0x198) = *(s32*)(slot + 0x1A0) - 1;
         fn_8001D718(lbl_805FAF78, i, slot);
         off += 0x1A4;
-    }
-}
-
-// 0x800488E4
-// Combat HUD: re-enables the HUD elements (limb elements + the 2 extra ones) and selects the part.
-void CombatHUDEnableInput(void) {
-    lbl_805FB0A0 = 0;
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    if (*(u32*)set != kHudSetTag) return;
-    if (*(s32*)(gBattle + 0xA4C) == 0) {
-        lbl_805F865C = 1;
-        SetPartSelected(gSelectedPart);
-    }
-    for (s32 i = 0; i < 3; i++) {
-        void* el = ScreenSetFindElement(set, lbl_80358AD8[i]);
-        if (el != NULL) fn_8019CC7C(el, 1);
-    }
-    for (s32 i = 0; i < 2; i++) {
-        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
-        if (el != NULL) fn_8019CC7C(el, 1);
-    }
-}
-
-// 0x8004937C
-// Re-enables all HUD elements, then restores the last disabled input.
-void CombatHUDRestoreDisableState(void) {
-    CombatHud_SetLimbWidgetsFlag(1);
-    CombatHUDDisableInput(lbl_805FB0A0);
-}
-
-// 0x800493A8
-// Sets the flag `on` on the 5 per-limb HUD elements and the 2 extra elements.
-void CombatHud_SetLimbWidgetsFlag(s32 on) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    if (*(u32*)set != kHudSetTag) return;
-    for (s32 i = 0; i < 5; i++) {
-        void* el = ScreenSetFindElement(set, lbl_803589D8[i]);
-        if (el != NULL) fn_8019CC7C(el, (u32)on);
-    }
-    for (s32 i = 0; i < 2; i++) {
-        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
-        if (el != NULL) fn_8019CC7C(el, (u32)on);
     }
 }
 
@@ -403,45 +345,6 @@ void CloseBooks(void) {
     u8* obj = *(u8**)(tbl + 4 + idx * 4);
     (*(ObjFn*)(*(u8**)obj + 0x10))(obj);
     *(s32*)lbl_805FB248 = -1;
-}
-
-// 0x8013C2E4
-// Hides the 4 friend-list floaty entries (hide slot 2 on the name widget, plus slots 0xC/0x30
-// on the other two) unless they are active and `force` != 1.
-void FriendListHideFloaty(BOOL force) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    u8* w = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
-    if (w == NULL) return;
-    for (s32 i = 0; i < 4; i++) {
-        u8* a = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xE8 + i * 4));
-        u8* b = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xF8 + i * 4));
-        u8* c = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0x108 + i * 4));
-        if (a != NULL && ((u32)force == 1 || fn_8019CD14(a) == 0)) {
-            (*(ObjIntFn*)(*(u8**)(a + 0x138) + 0x30))(a, 2);
-            if (b != NULL) {
-                (*(ObjFn*)(*(u8**)(b + 0x138) + 0xC))(b);
-                (*(ObjIntFn*)(*(u8**)(b + 0x138) + 0x30))(b, 2);
-            }
-            if (c != NULL) {
-                (*(ObjFn*)(*(u8**)(c + 0x138) + 0xC))(c);
-                (*(ObjIntFn*)(*(u8**)(c + 0x138) + 0x30))(c, 2);
-            }
-        }
-    }
-}
-
-// 0x8013EC64
-// Name entry confirm: empty name signals one flow event; otherwise the name is stored in the
-// player data (+0xB40), options are saved, and another flow event is signalled.
-void CheckName(void) {
-    if (lbl_803F2230[0] == 0) {
-        GameFlowSignal(0x68F56B4B, 0, 0);
-        return;
-    }
-    strcpy((char*)(lbl_80556E80 + 0xB40), lbl_803F2230);
-    SaveManager_SaveOptions();
-    GameFlowSignal(0x72C954E3, 0, 0);
 }
 
 // 0x80140404

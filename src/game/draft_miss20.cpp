@@ -10,7 +10,7 @@ extern "C" {
 
 extern "C" {
 u32   AlertGetLastError(void);                                       // 0x80140B58
-void  MatchupSetHighlight(void* panel, u32 hash, BOOL on);           // 0x8013FBCC
+
 void  MatchupSetReady(BOOL ready);                                   // 0x8013F2A4
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 void* ScreenSetFindWidget(void* set, u32 hash);                      // 0x80198E34
@@ -23,9 +23,7 @@ void  fn_80116E54(u8* p, s32 a, s32 b);                              // 0x80116E
 void  fn_80116EF0(u8* p, s32 a);                                     // 0x80116EF0
 void fn_8012F818(u8* p);                                     // 0x8012F818
 void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
-s32   fn_80139FF0(void);                                             // 0x80139FF0 (friend code verified flag == 1)
-u64   fn_8013A004(void);                                             // 0x8013A004 (verified friend code, hi:lo)
-char* fn_8013A010(void);                                             // 0x8013A010 (friend code display buffer)
+
 void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
 void  fn_8013A654(s32 a);                                            // 0x8013A654 (callback)
 void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
@@ -44,16 +42,16 @@ void  fn_802E65C0(u8* rec);                                          // 0x802E65
 s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4
 s32   fn_802FA554(u8* rec);                                          // 0x802FA554 (record is a buddy)
 s32   fn_802FA5BC(u8* rec, u64 code);                                // 0x802FA5BC
-s32   fn_802FABA4(u8* rec);                                          // 0x802FABA4 (record slot is unused)
+
 u64   fn_802FB094(u8* rec);                                          // 0x802FB094 (own friend code)
-void  fn_802FB13C(u8* rec, u64 code);                                // 0x802FB13C (store a friend code)
+
 s32   fn_8033861C(const char* s, const char* fmt, ...);              // 0x8033861C (sscanf)
 
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern u8   gAlertPlayer;           ORIG(0x805F902C)
 extern u8   lbl_80556AB0[];         // 0x80556AB0 (connection lock object)
 extern u8   lbl_80556E80[];         // 0x80556E80 (player data block)
-extern u8   lbl_80375C48[];         // 0x80375C48 (friend list hash tables at +0xD8/+0xE8/+0xF8/+0x108)
+
 extern u32  lbl_803F0E30[];         // 0x803F0E30 (slot table)
 extern u32  lbl_803F0F30[];         // 0x803F0F30 (flag table, indexed by slot table value)
 extern u8   lbl_803F0CE0[];         // 0x803F0CE0 (typed digits, NUL terminated)
@@ -102,13 +100,6 @@ extern "C" {
 // Script callback (type 0x7): re-fixes the entity's parts (kind 0, slot from +0x1C). Returns true.
 u32 FixUpEntityCallback(u32 a0, u32 a1) {
     fn_8012F8B8((u8*)a0, 0, *(s32*)((u8*)a1 + 0x1C));
-    return 1;
-}
-
-// 0x8004FE40
-// Script callback (type 0x7): re-fixes the entity part (kind 1). Returns true.
-u32 FixUpEntityPartCallback(u32 a0, u32 a1) {
-    fn_8012F8B8((u8*)a0, 1, 0);
     return 1;
 }
 
@@ -459,61 +450,6 @@ void FriendListSetSelectedSlot(BOOL a0) {
     s32 base = lbl_805FB35C;
     lbl_805FB360 = a0;
     gAlertPlayer = (u8)lbl_803F0E30[base + a0];
-}
-
-// 0x8013C1A4
-// Shows the four floaty elements of the selected row (hash tables at +0xD8/+0xE8/+0xF8/+0x108)
-// and highlights the last one.
-void FriendListShowFloaty(void) {
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    u8* w = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
-    if (w == NULL) return;
-
-    u8* a = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xD8 + lbl_805FB360 * 4));
-    if (a == NULL) return;
-    (*(ObjIntFn*)(*(u8**)(a + 0x138) + 0x2C))(a, 2);
-
-    u8* b = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xE8 + lbl_805FB360 * 4));
-    if (b != NULL) {
-        (*(ObjIntFn*)(*(u8**)(b + 0x138) + 0x2C))(b, 2);
-    }
-    u8* c = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xF8 + lbl_805FB360 * 4));
-    if (c != NULL) {
-        (*(ObjIntFn*)(*(u8**)(c + 0x138) + 0x2C))(c, 2);
-    }
-    u8* hashes = lbl_80375C48 + 0x108;
-    u8* d = (u8*)UIWidgetFindChild(w, *(u32*)(hashes + lbl_805FB360 * 4));
-    if (d != NULL) {
-        (*(ObjIntFn*)(*(u8**)(d + 0x138) + 0x2C))(d, 2);
-        MatchupSetHighlight(w, *(u32*)(hashes + lbl_805FB360 * 4), TRUE);
-    }
-}
-
-// 0x8013C464
-// Adds the verified friend code to the first free friend record, with the display name,
-// flag bit 0 set; saves the options.
-void FriendsListAddFriend(void) {
-    if (fn_80139FF0() == 0) return;
-
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 += 1;
-    u64 code = fn_8013A004();
-    for (s32 i = 0; i < 64; i++) {
-        if (fn_802FABA4(lbl_80556E80 + 0x40 + i * 0xC) == 0) {
-            fn_802FB13C(lbl_80556E80 + i * 0xC + 0x40, code);
-            u8* e = lbl_80556E80 + i * 0x20;
-            strcpy((char*)(e + 0x340), fn_8013A010());
-            *(u32*)(e + 0x354) = (u32)code;
-            *(u32*)(e + 0x350) = (u32)(code >> 32);
-            *(u32*)(e + 0x35C) = *(u32*)(e + 0x35C) | 1;
-            break;
-        }
-    }
-    SaveManager_SaveOptions();
-    fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)fn_8013A654, 0);
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
 }
 
 // 0x8013BCE8

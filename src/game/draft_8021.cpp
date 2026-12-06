@@ -6,7 +6,7 @@ typedef s32 (*SeqEventFn)(u8* ev);
 
 extern "C" {
 void* MemAllocSmall(u32 size);                                       // 0x801D41CC
-void  MemFreeSmall(void* p);                                         // 0x801D4340
+
 u32   StrLength(const char* s);                                      // 0x80221284
 void* MemCopy(void* dst, const void* src, u32 n);
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
@@ -36,20 +36,6 @@ u8*  fn_8021F9C0(u8* p, u8* seqData, s32 track, void* cb, void* user);
 void fn_8021FB30(u8* p, u32* ticks);
 s32  fn_8021FCF4(u8* p, u8* ev);
 u8*  fn_8021FDC8(u8* p, u32* outLen);
-
-// 0x8021F368
-// Binds the sequence data (arg1) and builds the table of chunk pointers at +8
-// (each chunk: u32 size at +4, payload follows an 8 byte header).
-u8* fn_8021F368(u8* arg0, u8* arg1) {
-    u8* chunk = arg1;
-    *(u8**)(arg0 + 0x4) = arg1;
-    *(void**)(arg0 + 0x8) = MemAllocSmall(*(u16*)(arg1 + 0xA) * 4);
-    for (u16 i = 0; i < *(u16*)(*(u8**)(arg0 + 0x4) + 0xA); i++) {
-        chunk = chunk + *(s32*)(chunk + 0x4) + 8;
-        *(u8**)(*(u8**)(arg0 + 0x8) + (u32)(i * 4)) = chunk;
-    }
-    return arg0;
-}
 
 // 0x8021F474
 // Constructor: sets up one track player per track of the sequence (arg1), decodes each
@@ -95,66 +81,6 @@ u8* fn_8021F474(u8* arg0, u8* arg1, f32 farg0) {
     return arg0;
 }
 
-// 0x8021F644
-// Deleting destructor: frees the track array (+4, allocated 0x10 before), name table (+8)
-// and length table (+0xC), then the object itself if del > 0.
-u8* fn_8021F644(u8* arg0, s32 arg1) {
-    if (arg0 != 0) {
-        u8* tracks = *(u8**)(arg0 + 0x4);
-        *(u8**)(arg0 + 0x1C) = lbl_80389160;
-        if (tracks != 0) {
-            MemFreeSmall(tracks - 0x10);
-        }
-        void* names = *(void**)(arg0 + 0x8);
-        if (names != 0) {
-            MemFreeSmall(names);
-        }
-        void* lens = *(void**)(arg0 + 0xC);
-        if (lens != 0) {
-            MemFreeSmall(lens);
-        }
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x8021F6D8
-// Advances playback by *arg1 ticks: while still inside the lead-in (+0x14 < +0x10) just
-// accumulates; otherwise steps the main track (+0x18), then all other tracks by the ticks
-// that were actually consumed. Returns 0 if the main track did not consume them all.
-s32 fn_8021F6D8(u8* arg0, u32* arg1) {
-    u32 lead = *(u32*)(arg0 + 0x14);
-    u32 limit = *(u32*)(arg0 + 0x10);
-    s32 ret = 1;
-    if (lead < limit) {
-        u32 t = lead + *arg1;
-        *(u32*)(arg0 + 0x14) = t;
-        if (t < limit) {
-            return 1;
-        }
-        *arg1 = t - limit;
-    }
-    s32 requested = *arg1;
-    fn_8021FB30(*(u8**)(arg0 + 0x4) + (*(s32*)(arg0 + 0x18) << 5), arg1);
-    if (*arg1 != 0) {
-        requested -= *arg1;
-        ret = 0;
-    }
-    u32 i = 0;
-    s32 off = 0;
-    while (i < fn_8021F448(*(u8**)(arg0 + 0x0))) {
-        if (i != *(u32*)(arg0 + 0x18)) {
-            u32 ticks = requested;
-            fn_8021FB30(*(u8**)(arg0 + 0x4) + off, &ticks);
-        }
-        off += 0x20;
-        i++;
-    }
-    return ret;
-}
-
 // 0x8021F7E8
 // Computes the song tempo-based rate: runs track 0 until the first tempo meta event
 // (default 0x7A120 us per beat) and returns ticks * 1000000 / tempo.
@@ -175,27 +101,6 @@ u32 fn_8021F7E8(u8* arg0) {
     }
     operator_delete(buf);
     return (u32)(div * 1000000) / tempo;
-}
-
-// 0x8021F9C0
-// Track reader constructor: binds the track data, event callback (arg3) and user pointer (arg4).
-u8* fn_8021F9C0(u8* arg0, u8* arg1, s32 arg2, void* arg3, void* arg4) {
-    *(u8**)(arg0 + 0x0) = arg1;
-    *(s32*)(arg0 + 0x4) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = arg2;
-    *(s32*)(arg0 + 0x10) = 0;
-    *(void**)(arg0 + 0x14) = arg3;
-    *(void**)(arg0 + 0x18) = arg4;
-    *(u8*)(arg0 + 0x1C) = 0;
-    u8* track = fn_8021F464(arg1, arg2);
-    *(u8**)(arg0 + 0x4) = track;
-    *(u8**)(arg0 + 0x8) = track + 8;
-    *(s32*)(arg0 + 0x10) = 0;
-    *(void**)(arg0 + 0x14) = arg3;
-    *(void**)(arg0 + 0x18) = arg4;
-    *(s32*)(arg0 + 0xC) = arg2;
-    return arg0;
 }
 
 // 0x8021FB30
@@ -259,37 +164,6 @@ void fn_8021FB30(u8* arg0, u32* arg1) {
         *(u32*)(arg0 + 0x10) = *(u32*)(arg0 + 0x10) + rest;
         *arg1 = 0;
     }
-}
-
-// 0x8021FCF4
-// Returns the byte length of the event's data after its status byte(s): 3 for note/CC/pitch
-// (8x-Bx, Ex), 2 for program/pressure (Cx-Dx), VLQ-prefixed length for meta (FF) and sysex (F0).
-s32 fn_8021FCF4(u8* arg0, u8* ev) {
-    u32 hi = *ev >> 4;
-    if (hi == 0xE) {
-        return 3;
-    }
-    if (hi < 0xE) {
-        if (hi >= 0xC) {
-            return 2;
-        }
-        if (hi >= 8) {
-            return 3;
-        }
-    }
-    u8 status = *ev;
-    if (status == 0xFF || status == 0xF0) {
-        u8* p = ev + (status == 0xFF ? 2 : 1);
-        u32 len = 0;
-        u8 b;
-        while ((b = *p) & 0x80) {
-            p += 1;
-            len = (len | (b & 0x7F)) << 7;
-        }
-        len |= b & 0x7F;
-        return (s32)((p + 1 + len) - ev);
-    }
-    return 0;
 }
 
 // 0x8021FDC8

@@ -1295,3 +1295,2348 @@ BOOL BattleLogAdd(void* log, const char* text) {
     return 1;
 }
 }
+
+#include "revolution.h"
+#include "engine/engine.h"
+#include "engine/rend.h"
+#include <stdlib.h>
+#include <stdarg.h>
+#include <stdio.h>
+
+extern "C" {
+void* MemAllocSmall(u32 size);                                       // 0x801D41CC
+
+void  MemFreeSmall(void* p);                                         // 0x801D4340
+
+extern u8 lbl_80389160[];            // 0x80389160 (vtable)
+
+void fn_8021FB30(u8* p, u32* ticks);
+
+extern u32 lbl_803497F0[];                                      // 0x803497F0 (CRC32 table)
+
+void fn_801ED050(u8* p, s32 flag);                         // 0x801ED050
+
+f32   fn_8002D524(s32 slot);                                         // 0x8002D524
+
+void  fn_8004B938(u8* chr);                                          // 0x8004B938
+
+void  fn_8004BA50(u8* chr);                                          // 0x8004BA50
+
+void  fn_8004C710(u8* chr, s32 a, s32 b);                            // 0x8004C710
+
+void  CharacterRepairPart(u8* fighters, s32 slot, s32 delta);                // 0x8004E060
+
+s32   CharacterGetPartHealth(u8* fighters, s32 slot);                           // 0x8004E2A4
+
+s32   CharacterGetPartMaxHealth(u8* fighters, s32 slot);                           // 0x8004E2C4
+
+u32   CharacterHasPart(u8* fighters, s32 slot);                           // 0x8004E2E4
+
+void  fn_801F0658(f32 t);                                            // 0x801F0658
+
+u8*   fn_80216658(GameDb* db, s32 key);                              // 0x80216658
+
+void  SaveCountFullFieldRepairs(u8* save, s32 n);                                  // 0x80229030
+
+extern const s32 lbl_80347A60[];     // 0x80347A60 (limb index -> emitter id)
+
+extern const u32 lbl_803881B4[];     // 0x803881B4 (emitter id -> emitter)
+}
+
+// Defined in progress.cpp with C++ linkage.
+struct SaveProgress;
+
+extern "C++" {
+u32  SaveGetFieldRepairRecord(SaveProgress* s);                      // 0x8022954C
+
+void SaveSetFieldRepairRecord(SaveProgress* s, u32 points);          // 0x80229554
+}
+
+typedef u8* (*VFnP)(u8*);
+
+extern "C" {
+void  QuatGetForward(Vec3* out, const Quat* q);                 // 0x801454CC
+
+void  fn_801455E0(f32* out, u8* quat);                          // 0x801455E0
+
+u32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
+
+void  fn_801EC8C4(u8* p, u32 a, u32 b);                         // 0x801EC8C4
+
+extern u32  lbl_8035916C[];                                     // 0x8035916C
+
+extern Vec3 lbl_803475D0;                                       // 0x803475D0
+
+s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
+
+void   fn_8018A78C(void* p);                                         // 0x8018A78C
+
+void   fn_801EC03C(u8* p);                                           // 0x801EC03C
+
+extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
+}
+
+typedef void (*VFn)(void* self);
+
+typedef void* (*VGetFn)(void* self);
+
+typedef s32 (*VIntFn)(void* self);
+
+extern "C" {
+void  fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+
+void  fn_8020EA84(u8* a3);                              // 0x8020EA84
+}
+
+extern u8 lbl_80359180[];
+
+typedef u8*  (*GetObjFn)(u8*);                                   // object vtable +0xC / +0xCC / +0x10
+
+extern "C" {
+s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
+
+s32    WorldGetPhase(void* world);                                    // 0x800D83A8
+
+s32    fn_800D5800(u8* p);                                            // 0x800D5800
+
+void   fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180 (rotate quat about axis)
+
+BOOL   fn_801B50B0(void* unused, u8* obj);                            // 0x801B50B0
+
+void   fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);             // 0x801ECDE8
+
+BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
+
+s32    fn_80216754(GameDb* db, u32 key);                              // 0x80216754
+
+extern u8  lbl_8047C760[];               // 0x8047C760 (effect manager)
+
+extern s32 lbl_805FB1C4;                 // 0x805FB1C4
+
+void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
+
+void    BattleListener_Init(u8* p, s32 a2);
+
+extern u8  lbl_80358C28[];      // 0x80358C28 (vtable)
+
+extern f32 lbl_805FD200;        // 0x805FD200
+
+extern u8 lbl_80388EB0[];   // 0x80388EB0 (vtable)
+
+extern const char lbl_80388E98[];  // 0x80388E98 (string)
+}
+
+typedef void (*FnVoidObjPtr)(void*, void*);
+
+extern u8          lbl_80388D28[];            // 0x80388D28 (part slot names)
+
+extern "C" {
+u8* FighterSlot_Init(u8* p, u8* a, u8* b);
+
+void   TargetListDecode(void* t, const u32* mask, s32 side);          // 0x80216240
+
+void*  TargetListDestroy(void* t, s32 del);                           // 0x80216200
+
+void   TargetListInit(void* t);                                       // 0x802161DC
+
+void*  fn_80209814(void* v);                                          // 0x80209814
+
+s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
+
+extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+}
+
+typedef u8* (*ObjGetFn)(u8*);
+
+// Lazily creates the voice SFX handle (inlined in the original).
+static void EnsureVoiceSfx(void) {
+    if (lbl_805FBBAC == NULL) {
+        void* v = fn_801D40E0(1);
+        if (v != NULL) v = fn_80209814(v);
+        lbl_805FBBAC = v;
+    }
+}
+
+extern "C" {
+extern "C++" void SessionSetTimer(u8* session, f32 seconds, u8 flag);   // 0x80012C2C (session.cpp)
+
+char*  BattleRoleLabel(s32 idx, u8* buf);                      // 0x80040F20
+
+char*  BattleSideLabel(s32 idx, u8* buf);                      // 0x80040EFC
+
+s32    BattleScene_GetMode(void);                                  // 0x80041A8C
+
+extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
+
+void* fn_801DA758(void* v);                  // 0x801DA758
+
+void fn_8002D508(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
+}
+
+typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
+
+extern "C" {
+extern u8   lbl_8055CAB0[];             // 0x8055CAB0 (choice table)
+}
+
+extern u8   lbl_80388E80[];                // 0x80388E80 (vtable)
+
+extern "C" {
+void  PartAnimKey(char* buf, s32 a, s32 b);             // 0x802152FC
+
+char* strcat(char* dst, const char* src);               // 0x80338898
+
+void* fn_8003DB78(u32 hash, s32 a, s32 b);              // 0x8003DB78
+
+void* fn_801F06FC(void);                                // 0x801F06FC
+
+void  fn_801DB398(u8* a, u32 hash, u8* b);     // 0x801DB398
+
+void  FighterSlot_Delete(u8* p, s32 del);                      // 0x8020E864
+
+extern s32 lbl_805FB034;            // 0x805FB034
+
+extern u8 lbl_805FB030[];           // 0x805FB030
+}
+
+extern "C++" s32 gZoneResourceSize; // 0x805FB94C
+
+extern "C" {
+void BattleHudSetTurn(s32 side, BOOL on);                         // 0x80048BF4
+
+void BattleListener_Done(u8* p);                                          // 0x8020F290
+
+extern f32 lbl_805FB0C8;           // 0x805FB0C8
+
+extern f32 lbl_805FD220;           // 0x805FD220
+
+const char* AnimSetName(s32 id);
+
+
+u8*   fn_8020EA94(u8* p, s32 del);                  // 0x8020EA94
+
+u8*   GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0
+
+void  ReactionBuildForActionRow(char* out, s32 limb, void* fighter, s32 action);  // 0x8021570C
+
+extern const char* const lbl_80389058[];   // 0x80389058 (reaction slot name table)
+
+void fn_800698DC(u8* p);
+}
+
+typedef void (*VFnObjF32)(u8*, f32);
+
+extern "C" {
+void fn_800696C4(u8* p, s32 a1);
+
+void fn_8006AADC(u8* p, f32 delta);
+
+void fn_801ED130(u8* p);
+
+void fn_801EBFBC(u8* arg0, u8* arg1);          // 0x801EBFBC
+
+void fn_801DA5F4(u8* dst, u8* src, s32 mode);          // 0x801DA5F4
+
+void fn_8018C0A8(u8* h, void* a);       // 0x8018C0A8
+
+void fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2CC
+
+void fn_8018A948(u8* obj, f32 t);       // 0x8018A948
+
+void EntityUpdate(void* entity);        // 0x80010298
+
+extern f32 lbl_805FD11C;
+
+extern f32 lbl_805FD140;
+
+extern f32 lbl_805FD144;
+
+extern f32 lbl_805FD148;
+
+extern f32 lbl_805FD14C;
+
+extern f32 lbl_803C4F30[4];
+
+extern f32 lbl_803C4F40[4];
+
+extern f32 lbl_803C4F50[4];
+
+extern u8 lbl_803C5328[];  // 0x803C5328 (3-float record)
+
+extern u8 lbl_803C5338[];  // 0x803C5338 (3-float record)
+
+extern u8 lbl_803C5348[];  // 0x803C5348 (3-float record)
+
+extern f32 lbl_805FD1F0;  // 0x805FD1F0
+
+extern f32 lbl_805FD1F4;  // 0x805FD1F4
+
+extern f32 lbl_805FD1F8;  // 0x805FD1F8
+
+extern f32 lbl_805FD1FC;  // 0x805FD1FC
+
+extern f32 lbl_805FD204;  // 0x805FD204
+}
+
+typedef u8*  (*GetCCFn)(void*);                                  // object vtable +0xCC
+
+extern "C" {
+u8**   FighterGetSlot(u8* f, s32 i);                                   // 0x8020E794
+
+s32    PartMatchup(s32 defA, s32 defB);                                // 0x80213988
+
+void   fn_80047230(u8* out);                                           // 0x80047230 (fills the chosen-action record)
+
+s32    CombatHud_GetSelectedPart(void);                                              // 0x8004935C (selected part slot)
+}
+
+extern s32          lbl_80347DF8[];           // 0x80347DF8 (five words, default 3)
+
+extern "C" {
+struct TargetList5 { s32 limbs[5]; s32 count; };
+}
+
+// Virtual call through the vtable of obj (slot at +off), taking no arguments besides obj.
+static u8* CallVirtualRet(u8* obj, s32 off) {
+    return ((u8* (*)(u8*))(*(void**)(*(u8**)obj + off)))(obj);
+}
+
+extern "C++" void fn_801B503C(u8* p);   // 0x801B503C (defined in small_801Bb.cpp, C++ linkage)
+
+extern "C" {
+s32      fn_801DA780(u8* a3);
+
+u8*      fn_801DA788(u8* a3, s32 i);
+
+extern f32 lbl_805FD270;     // 0x805FD270
+
+extern f32 lbl_805FD274;     // 0x805FD274
+}
+
+typedef void (*VFnIdx)(void*, u32);                               // vtable slot with a u32 argument
+
+extern "C" {
+void  __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
+
+extern u8  lbl_8055CA08[];
+
+s32 AnimSetFindClip(void* set, s32 anim);                              // 0x801AC2FC
+
+u8* AnimSetGetClip(void* set, s32 index);                              // 0x801AC164
+
+void ReactionBuildHit(void* round, u8* out, s32 side);                 // 0x80214F5C
+}
+
+extern "C++" u8 gBattleAnims;           // 0x805F8598
+
+extern "C" {
+void fn_80050164(u8* a0, u8* ctx);                                 // 0x80050164
+
+s32  fn_80069180(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns GameEntity_Reset's result, see fn_801B5BD8: 1)
+
+typedef s32 (*VFn_i)(u8*);
+
+typedef s32 (*VFn_ii)(u8*, s32);
+
+typedef u8* (*VFn_pf)(u8*, u8*, f32);
+
+void   ReactionBuildNamed(char* out, s32 limb, void* fighter, s32 reaction);   // 0x802156B0
+
+void   PropPlayAnim(void* prop, int a, int b, BOOL once);                 // 0x80069350
+
+void   fn_8018BEA4(u8* p, f32 t);                                         // 0x8018BEA4
+
+const char* LimbEnumName(s32 idx);                                         // 0x8020E3D8
+
+s32    fn_80336BF8(u8* file, const char* fmt, ...);                       // 0x80336BF8
+
+extern u8   __files[];               // 0x803B4978
+}
+
+extern s32 lbl_80349620[];            // 0x80349620 (s32 table)
+
+extern u8 lbl_80388EE8[];             // 0x80388EE8 (vtable)
+
+extern const char lbl_80388EC8[];     // 0x80388EC8 (string copied into the object)
+
+// Debug hook globals (C++ linkage, like the other lbl_ globals). Null in retail builds.
+extern void* lbl_805FBBD0;   // 0x805FBBD0 (allocator hook, called with r3 passed through)
+
+extern void* lbl_805FBBD4;   // 0x805FBBD4 (finish hook, called with r3/r4 passed through)
+
+extern u8 lbl_805FBBD8[];
+
+extern "C" {
+void LimbStartFall(u8* self, s32 flag);  // 0x8004F3E4
+
+void PlayAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2);  // 0x800F4C9C
+
+void PlayCameraAnimation(u32 a0);  // 0x800F4EB4
+
+s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2);  // 0x8004F0DC
+}
+
+extern "C" void fn_8021FF78(u8* a3);  // 0x8021FF78
+
+extern "C" {
+// 0x8003DCE0
+// Releases the object returned by vtable slot 0xCC (clearing the back reference at +0x268), then
+// either notifies the zone resource (flag bit 0 of +0xB8) or decrements the use count of the
+// matching entry in the list owned by fn_801F06FC().
+void LimbRelease(u8* obj) {
+    if (obj == NULL) return;
+    typedef u8* (*GetFn)(u8*);
+    u8* h = (*(GetFn*)(*(u8**)obj + 0xCC))(obj);
+    if (h != NULL) {
+        *(s32*)(obj + 0x268) = 0;
+        FighterSlot_Delete(h, 1);
+    }
+    if (*(u32*)(obj + 0xB8) & 1) {
+        u8* world = *(u8**)gWorldState;
+        fn_801DB398(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0xE4, 0x2C733C94u, obj);
+        return;
+    }
+    u8* list = **(u8***)((u8*)fn_801F06FC() + 0x8);
+    for (s32 i = 0; i < *(s32*)(list + 0x48); i++) {
+        u8** tbl = *(u8***)(list + 0x44);
+        if (tbl[i] != NULL) {
+            u8* link = *(u8**)(obj + 0x9C);
+            u32 key = link != NULL ? *(u32*)(link + 0x8) : 0;
+            u8* ent = tbl[i];
+            if (*(u32*)(ent + 0x4) == key && *(s32*)ent > 0) {
+                *(s32*)ent = *(s32*)ent - 1;
+            }
+        }
+    }
+}
+
+// 0x8003DDE8
+// Looks up the geometry/prop entry for a part kind: builds the part key + "_geo" (+ "_lr"),
+// finds it through CharacterFind (bo00 parts, "_propgroup1") or fn_8003DB78. When missing,
+// logs the key and falls back to a hard-coded hash per kind (0..4) for fn_8003DB78.
+void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
+    char key[0x80];
+    char msg[0x108];
+    u32 hash;
+    void* r;
+    PartAnimKey(key, kind, arg2);
+    if (lowRes != 0) strcat(key, "_lr");
+    strcat(key, "_geo");
+    if (fn_80338BC0(key, "bo00") != NULL) {
+        strcat(key, "_propgroup1");
+        hash = StringHash(key);
+        r = CharacterFind((s32)hash);
+        lbl_803C4E28[lbl_805FB034++] = 1;
+        lbl_805FB030[0] = 1;
+    } else {
+        strcat(key, "A");
+        hash = StringHash(key);
+        r = fn_8003DB78(hash, arg4, lowRes);
+    }
+    if (r == NULL) {
+        SysSprintf(msg, "The part list is missing a part it should have - %s\n", key);
+        switch (kind) {
+        case 0: hash = lowRes ? 0xE1EA69ADu : 0x4473EF72u; break;  // p_hd_sha001[_lr]_geoA
+        case 1: hash = lowRes ? 0x00ECE0A0u : 0xB0FA15BCu; break;  // p_lg_ski001[_lr]_geoA
+        case 2: hash = lowRes ? 0x4E809A74u : 0x3743614Fu; break;  // p_la_fee001[_lr]_geoA
+        case 3: hash = lowRes ? 0x6E9930BBu : 0xB3D7695Du; break;  // p_ra_gun003[_lr]_geoA
+        case 4: hash = lowRes ? 0xAF41A96Cu : 0xA39A0B94u; break;  // p_to_bul001[_lr]_geoA
+        default: break;
+        }
+        r = fn_8003DB78(hash, arg4, lowRes);
+    }
+    return r;
+}
+}
+
+// 0x8004182C
+extern "C" void fn_8004182C(f32 f1) {
+    lbl_805FB060 = lbl_805FB060 + f1;
+}
+
+extern "C" {
+// 0x80041854
+// Sets the vector at lbl_803C4F30 to (c0, c1, c0).
+void fn_80041854(void) {
+    lbl_803C4F30[0] = lbl_805FD118;
+    lbl_803C4F30[1] = lbl_805FD11C;
+    lbl_803C4F30[2] = lbl_805FD118;
+}
+}
+
+// 0x80041874
+extern "C" void fn_80041874(u8* a3) {
+    *(u8*)(a3 + 0x0) = 0;
+}
+
+extern "C" {
+// 0x800418C0
+// Sets the vector at lbl_803C4F40 to (c0, c1, c0).
+void fn_800418C0(void) {
+    lbl_803C4F40[0] = lbl_805FD140;
+    lbl_803C4F40[1] = lbl_805FD144;
+    lbl_803C4F40[2] = lbl_805FD140;
+}
+
+// 0x80041994
+// Per-frame menu check: when no pad button is held, BattleScene_GetMode() bit 0 is set and the byte at
+// +0xC is nonzero, refreshes the two name buffers for both sides (with the side flag at lbl_803C2A20+0x820
+// forced to 1); otherwise calls the object's slot-0x14 update.
+void StepListener_Update(u8* arg0) {
+    u8 buf0[0x100];
+    u8 buf1[0x100];
+    if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0 || !(BattleScene_GetMode() & 1) || *(u8*)(arg0 + 0xC) == 0) {
+        (*(void (**)(u8*))(*(u8**)arg0 + 0x14))(arg0);
+        return;
+    }
+    u8* round = *(u8**)(arg0 + 0x4);
+    u8 saved = *(u8*)(lbl_803C2A20 + 0x820);
+    s32 i = 0;
+    *(u8*)(lbl_803C2A20 + 0x820) = 1;
+    do {
+        s32 isAttacker = (RoundGetAttacker(round) == i);
+        BattleRoleLabel(isAttacker, buf0);
+        BattleSideLabel(i, buf1);
+        i += 1;
+    } while (i < 2);
+    *(u8*)(lbl_803C2A20 + 0x820) = saved;
+}
+
+// 0x80041A94
+// Sets the vector at lbl_803C4F50 to (c0, c1, c0).
+void fn_80041A94(void) {
+    lbl_803C4F50[0] = lbl_805FD148;
+    lbl_803C4F50[1] = lbl_805FD14C;
+    lbl_803C4F50[2] = lbl_805FD148;
+}
+
+// 0x800496BC
+// Sets the record {a, b, a} from two constants.
+void fn_800496BC(void) {
+    f32 a = lbl_805FD1F0;
+    f32 b = lbl_805FD1F4;
+    *(f32*)(lbl_803C5328 + 0x0) = a;
+    *(f32*)(lbl_803C5328 + 0x4) = b;
+    *(f32*)(lbl_803C5328 + 0x8) = a;
+}
+
+// 0x800497D4
+// Sets the record {a, b, a} from two constants.
+void fn_800497D4(void) {
+    f32 a = lbl_805FD1F8;
+    f32 b = lbl_805FD1FC;
+    *(f32*)(lbl_803C5338 + 0x0) = a;
+    *(f32*)(lbl_803C5338 + 0x4) = b;
+    *(f32*)(lbl_803C5338 + 0x8) = a;
+}
+
+// Resets an object to its default state (vtable, flags, counters).
+// 0x800497F4
+u8* AttackSequence_Init(u8* arg0) {
+    BattleListener_Init(arg0, 3);
+    *(void**)(arg0 + 0x00) = lbl_80358C28;
+    *(s32*)(arg0 + 0x18) = 0;
+    *(s32*)(arg0 + 0x1C) = 4;
+    *(u8*)(arg0 + 0x20) = 0;
+    *(f32*)(arg0 + 0x3C) = lbl_805FD200;
+    *(f32*)(arg0 + 0x40) = lbl_805FD200;
+    *(u8*)(arg0 + 0x44) = 0;
+    *(s32*)(arg0 + 0x0C) = -1;
+    *(u8*)(arg0 + 0x14) = 0;
+    *(s32*)(arg0 + 0x10) = -1;
+    *(u8*)(arg0 + 0x15) = 0;
+    for (s32 i = 0x21; i <= 0x2E; i++) *(u8*)(arg0 + i) = 1;
+    for (s32 i = 0x2F; i <= 0x38; i++) *(u8*)(arg0 + i) = 0;
+    return arg0;
+}
+
+// 0x8004A5D4
+// Battle intro: resets the attack-sequence record, builds each side's hit reaction names, finds the
+// longest matching clip per side (+0xC), picks the side that has to take the hit (+0x18/+0x1C), and
+// when battle anims are on plays the hit reaction on the victim and the recover reaction on the
+// other fighter. Finishes by updating the turn HUD.
+void AttackSequence_Begin(u8* arg0) {
+    u8 hit[0x500];     // 5 reaction names of 0x100 bytes
+    u8 recover[0x500];
+    u8 choice[12];     // local choice record (s32 +0, u8 +4, s32 +8)
+    s32 sideVals[2] = {4, 4};
+
+    *(u8*)(arg0 + 0x20) = 0;
+    *(f32*)(arg0 + 0x3C) = 0.0f;
+    *(f32*)(arg0 + 0x40) = 0.0f;
+    for (s32 i = 0x21; i <= 0x2E; i++) {
+        *(u8*)(arg0 + i) = 0;
+    }
+    *(s32*)(arg0 + 0x18) = 0;
+    u8* round = *(u8**)(arg0 + 4);
+    lbl_805FB1C0 = 0;
+    lbl_805FB1C1 = 0;
+    u8* entry = round;
+    for (s32 side = 0; side < 2; side++) {
+        *(s32*)(choice + 0) = *(s32*)(entry + 0x30);
+        *(u8*)(choice + 4) = *(u8*)(entry + 0x34);
+        s32 v = *(s32*)(entry + 0x38);
+        *(s32*)(choice + 8) = v;
+        sideVals[side] = v;
+        ReactionBuildHit(round, hit, side);
+        u8** team = *(u8***)(gBattle + side * 4 + 0xA00);
+        if (fn_80338BC0((char*)(hit + 0x400), "idle") != NULL) {
+            *(u8*)(arg0 + 0x14 + side) = 1;
+        } else {
+            *(u8*)(arg0 + 0x14 + side) = 0;
+        }
+        *(s32*)(arg0 + 0xC + side * 4) = -1;
+        for (s32 j = 0; j < 5; j++) {
+            u8* limbObj = team[j];
+            if (limbObj != NULL) {
+                u8* limb = *(u8**)(limbObj + 0x20);
+                if (limb != NULL) {
+                    limb -= 0x264;
+                }
+                u8* anim = *(u8**)(limb + 0x9C);
+                s32 clip = -1;
+                if (anim != NULL && *(void**)(anim + 0x48) != NULL) {
+                    s32 idx = AnimSetFindClip(*(void**)(anim + 0x48), (s32)StringHash((const char*)(hit + j * 0x100)));
+                    if (idx >= 0) {
+                        clip = *(s32*)(AnimSetGetClip(*(void**)(anim + 0x48), idx) + 0x28);
+                    }
+                }
+                if (clip > *(s32*)(arg0 + 0xC + side * 4)) {
+                    *(s32*)(arg0 + 0xC + side * 4) = clip;
+                }
+            }
+        }
+        ChoiceDestroy(choice, -1);
+        entry += 0x38;
+    }
+    *(s32*)(arg0 + 0x1C) = sideVals[0];
+    if (*(s32*)(arg0 + 0x10) > *(s32*)(arg0 + 0xC)) {
+        *(s32*)(arg0 + 0x18) = 1;
+        *(s32*)(arg0 + 0x1C) = sideVals[1];
+    }
+    u8* cam = *(u8**)(gBattleScene + 0x4D4);
+    if (cam != NULL) {
+        if ((*(s32 (**)(u8*))(*(u8**)cam + 0x10))(cam) != 0) {
+            (*(void (**)(u8*, void*))(*(u8**)cam + 0x84))(cam, fn_8003F7DC());
+        }
+    }
+    if (RoundGetAttacker(round) == 1) {
+        lbl_805FB1C0 = 1;
+    }
+    if (gBattleAnims != 0) {
+        s32 loser = *(s32*)(arg0 + 0x18);
+        u8** victims = *(u8***)(gBattle + loser * 4 + 0xA00);
+        ReactionBuildHit(round, hit, loser);
+        for (s32 j = 0; j < 5; j++) {
+            u8* limbObj = victims[j];
+            if (limbObj != NULL) {
+                u8* limb = *(u8**)(limbObj + 0x20);
+                if (limb != NULL) {
+                    limb -= 0x264;
+                }
+                LimbPlayReaction(limb, hit + j * 0x100, 0);
+            }
+        }
+        u8* ch = *(u8**)((u8*)victims + 0x1C);
+        if (ch != NULL) {
+            ch -= 0xC48;
+        }
+        CharacterStartReaction(ch);
+        u8** winners = *(u8***)(gBattle + (1 - *(s32*)(arg0 + 0x18)) * 4 + 0xA00);
+        ReactionBuildRecover(recover, winners);
+        for (s32 j = 0; j < 5; j++) {
+            u8* limbObj = winners[j];
+            if (limbObj != NULL) {
+                u8* limb = *(u8**)(limbObj + 0x20);
+                if (limb != NULL) {
+                    limb -= 0x264;
+                }
+                LimbPlayReaction(limb, recover + j * 0x100, 1);
+            }
+        }
+        ch = *(u8**)((u8*)winners + 0x1C);
+        if (ch != NULL) {
+            ch -= 0xC48;
+        }
+        CharacterStartReaction(ch);
+    }
+    BattleHudSetTurn(RoundGetAttacker(round), 0);
+}
+
+// 0x8004A94C
+// Resets the battle HUD turn state: keeps the larger of the stored timer and the global maximum,
+// zeroes the timers and flags, then calls BattleListener_Done.
+void AttackSequence_Finish(u8* arg0) {
+    f32 t = *(f32*)(arg0 + 0x3C);
+    fn_8004182C(t);
+    BattleHudSetTurn(0, 1);
+    BattleHudSetTurn(1, 1);
+    t = *(f32*)(arg0 + 0x3C);
+    if ((lbl_805FB0C8 < t) && (t < lbl_805FD220)) {
+        lbl_805FB0C8 = t;
+    }
+    *(u8*)(arg0 + 0x44) = 0;
+    *(f32*)(arg0 + 0x3C) = lbl_805FD200;
+    *(f32*)(arg0 + 0x40) = lbl_805FD200;
+    lbl_805FB1C0 = 0;
+    lbl_805FB1C1 = 0;
+    lbl_805FB1C4 = 0;
+    BattleListener_Done(arg0);
+}
+
+// 0x8004A9DC
+// A limb is lost during an attack sequence: updates the fighter's limb state, plays the camera and
+// hit sounds and spawns the ability particle effects on the lost limb.
+void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
+    u8* partp = (u8*)part;
+    u8* limb = *(u8**)(partp + 0x20);
+    s32 limbIdx = *(s32*)(partp + 4);
+    if (limb != NULL) limb -= 0x264;
+    u8* chr = *(u8**)(*(u8**)(partp + 0x24) + 0x1C);
+    if (chr != NULL) chr -= 0xC48;
+    u8* chr2 = *(u8**)(chr + 0xC60);
+
+    fn_8004BA50(chr);
+    if (limbIdx == 4) {
+        fn_8004C710(chr, 1, limbIdx);
+    } else if (limbIdx != 1) {
+        fn_8004C710(chr, 4, limbIdx);
+    }
+    fn_8004B938(chr);
+    *(s32*)(*(u8**)(partp + 0x28) + 0x28) = 1;
+    if (side != RoundGetAttacker(*(void**)((u8*)seq + 4))) PlayCameraAnimation(0x95F2DC8Fu);
+    PlaySound(0x66BB2D2Du, 0, 0, 0, 0, 0);
+    LimbStartFall(limb, 1);
+    fn_801F0658(0.25f);
+
+    u8* limbPart = (*(GetFn*)(*(u8**)limb + 0xCC))(limb);
+    u8* list = fn_80216658(gGameDb, **(s32**)limbPart);
+    if (list != NULL && *(s32*)((u8*)gGameDb + 0x10) == 1) {
+        for (s32 i = 0; i < 3; i++) {
+            u8* e = list + i * 4;
+            if (*(s32*)(e + 0x1C) != -1) {
+                s32 emitter = *(s32*)(e + 0x28);
+                if (emitter != -1) {
+                    PlayAttachedParticleEffectAtEmitter(limb, kAbilityEffects[*(s32*)(e + 0x1C)],
+                                                        EffectEmitter(gGameDb, emitter, limbIdx));
+                }
+            }
+        }
+    }
+
+    u8* chrPart = (*(GetFn*)(*(u8**)chr2 + 0xCC))(chr2);
+    list = fn_80216658(gGameDb, **(s32**)chrPart);
+    if (list != NULL) {
+        s32 wanted = lbl_80347A60[limbIdx];
+        for (s32 i = 0; i < 3; i++) {
+            u8* e = list + i * 4;
+            s32 effect = *(s32*)(e + 0x1C);
+            if (effect != -1) {
+                s32 emitter = *(s32*)(e + 0x28);
+                if (emitter == wanted) {
+                    PlayAttachedParticleEffectAtEmitter(limb, kAbilityEffects[effect], lbl_803881B4[emitter]);
+                }
+            }
+        }
+    }
+    SendNISSignal(0x2516A098u);
+}
+
+// 0x8004AC48
+// Sets the record {a, b, a} from two constants.
+void fn_8004AC48(void) {
+    f32 a = lbl_805FD200;
+    f32 b = lbl_805FD204;
+    *(f32*)(lbl_803C5348 + 0x0) = a;
+    *(f32*)(lbl_803C5348 + 0x4) = b;
+    *(f32*)(lbl_803C5348 + 0x8) = a;
+}
+
+// 0x8004E594
+// Finds the two underscores in a name like "x_NAME_y" and returns the index of the animation set whose
+// three-letter name matches the characters after the first one (-1 when not found).
+s32 LimbNameAnimSetIndex(u8* arg0) {
+    char* s = (char*)arg0;
+    if (strchr(s, 0x5F) == NULL || strchr(strchr(s, 0x5F) + 1, 0x5F) == NULL) {
+        return -1;
+    }
+    char* tail = strchr(strchr(s, 0x5F) + 1, 0x5F);
+    for (s32 i = 0; i < 0x15; i++) {
+        const char* name = AnimSetName(i);
+        if ((s8)tail[1] == (s8)name[0] && (s8)tail[2] == (s8)name[1] && (s8)tail[3] == (s8)name[2]) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// 0x8004E684
+// Init for the object: runs the base init, resets the vtable pair and the float/flag fields,
+// and if the child at +4 exists, sets bit 0x1000 on it and its state byte to 0xC.
+u8* fn_8004E684(u8* p, s32 a, u8* b, s32 c) {
+    u8* child;
+
+    fn_800690D4(p, a, b, c);
+    fn_8020EA84(p + 0x264);
+    child = *(u8**)(p + 0x4);
+    *(void**)(p + 0x0) = lbl_80359180;
+    *(void**)(p + 0x264) = lbl_80359180 + 0xBC;
+    *(s32*)(p + 0x268) = 0;
+    *(f32*)(p + 0x26C) = 0.0f;
+    *(f32*)(p + 0x270) = 0.0f;
+    *(f32*)(p + 0x274) = 0.0f;
+    *(f32*)(p + 0x278) = 0.0f;
+    *(f32*)(p + 0x27C) = 0.0f;
+    *(f32*)(p + 0x280) = 0.0f;
+    *(f32*)(p + 0x284) = 1.0f;
+    *(f32*)(p + 0x288) = 1.0f;
+    *(u8*)(p + 0x28C) = 0;
+    *(u8*)(p + 0x38E) = 0;
+    *(u8*)(p + 0x38F) = 1;
+    *(f32*)(p + 0x390) = 0.0f;
+    *(u8*)(p + 0x394) = 0;
+    *(f32*)(p + 0x398) = 0.0f;
+    *(f32*)(p + 0x39C) = 0.0f;
+    *(f32*)(p + 0x3A0) = 0.0f;
+    *(f32*)(p + 0x3A4) = 0.0f;
+    *(f32*)(p + 0x3A8) = 0.0f;
+    *(f32*)(p + 0x3AC) = 0.0f;
+    if (child != NULL) {
+        *(s32*)(child + 0x1C) |= 0x1000;
+        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 0xC;
+    }
+    return p;
+}
+
+// 0x8004E778
+u8* fn_8004E778(u8* p, s32 del) {
+    if (p != NULL) {
+        GameEntity_Delete(p, 0);
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+
+// 0x8004E7D4
+// Resets the object's vtable and sub-object at +0x264, releases the sub-object at +0x268 through FighterSlot_Delete,
+// clears its links and frees the object when arg1 > 0. Returns the object.
+u8* Limb_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        u8* temp5 = *(u8**)(arg0 + 0x268);
+        *(u8**)(arg0 + 0x0) = (u8*)lbl_80359180;
+        *(u8**)(arg0 + 0x264) = (u8*)lbl_80359180 + 0xBC;
+        if (temp5 != NULL) {
+            FighterSlot_Delete(temp5, 1);
+        }
+        fn_8020EA94(arg0 + 0x264, 0);
+        GameEntity_Delete(arg0, 0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x8004E874
+// Releases the object at +0x268 (if any), runs fn_800698DC and clears the byte at +0x28C.
+void fn_8004E874(u8* arg0) {
+    u8* temp_r0;
+
+    temp_r0 = *(u8**)(arg0 + 0x268);
+    if (temp_r0 != 0) {
+        FighterSlot_Delete(temp_r0, 1);
+        *(s32*)(arg0 + 0x268) = 0;
+    }
+    fn_800698DC(arg0);
+    *(u8*)(arg0 + 0x28C) = 0;
+}
+}
+
+// 0x8004E8CC
+extern "C" s32 fn_8004E8CC(u8* a3) {
+    return *(s32*)(a3 + 0x268);
+}
+
+extern "C" {
+// 0x8004E8E8
+// Once per entity (flag +0x38E): plays the three ability effects of its first part at the
+// matching emitters when the game db flag at +0x10 is 1.
+void fn_8004E8E8(u8* arg0) {
+    typedef u8* (*GetPart)(u8*);
+    #define PART() ((*(GetPart*)(*(u8**)arg0 + 0xCC))(arg0))
+    if (*(u8*)(arg0 + 0x38F) != 0 && PART() != 0 && *(void**)PART() != NULL && *(u8*)(arg0 + 0x38E) == 0) {
+        u8* list = fn_80216658(gGameDb, **(s32**)PART());
+        if (list != NULL && *(s32*)((u8*)gGameDb + 0x10) == 1) {
+            u8* e = list;
+            for (s32 i = 0; i < 3; i++, e += 4) {
+                if (*(s32*)(e + 0x4) != -1 && *(s32*)(e + 0x10) != -1) {
+                    u32 em = EffectEmitter(gGameDb, *(s32*)(e + 0x10), *(s32*)(PART() + 0x4));
+                    PlayAttachedParticleEffectAtEmitter(arg0, kAbilityEffects[*(s32*)(e + 0x4)], em);
+                }
+            }
+        }
+        *(u8*)(arg0 + 0x38E) = 1;
+    }
+    #undef PART
+}
+
+// 0x8004EA38
+s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2) {
+    fn_801ED050(arg0 + 0x94, arg1);  // asm also passes r5 (unused); returns whatever is left in r3
+    *(u8*)(arg0 + 0x38E) = 0;
+    return 0;
+}
+
+// 0x8004EA70
+// Activates/resets an object: runs the base reset (fn_80069180), then either starts the idle
+// animation (when virtual 0xCC says so) or runs virtual 0x18 under a scoped lock, clears the
+// motion vectors, and re-arms every type-1 entry of the sub-lists with fn_80050164.
+s32 fn_8004EA70(u8* arg0, s32 arg1, s32 arg2) {
+    ScopedLock lock;
+    f32 pos[3];
+
+    s32 res = fn_80069180(arg0, arg1, arg2);
+    if ((*(VFn_i*)(*(u8**)arg0 + 0xCC))(arg0) != 0) {
+        if (*(u8*)(arg0 + 0x28C) != 0) {
+            LimbPlayNamedAnim(arg0, (const char*)(arg0 + 0x28D), *(u8*)(arg0 + 0x38D));
+        }
+    } else {
+        ScopedLockCtor(&lock);
+        (*(VFn_ii*)(*(u8**)arg0 + 0x18))(arg0, 0);
+        ScopedLockDtor(&lock, -1);
+        *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x80;
+    }
+    if (res != 0) *(u32*)(arg0 + 0x15C) |= 0x200000;
+
+    *(f32*)(arg0 + 0x26C) = 0.0f;
+    u8* st = *(u8**)(arg0 + 4);
+    *(f32*)(arg0 + 0x270) = 0.0f;
+    *(f32*)(arg0 + 0x274) = 0.0f;
+    *(f32*)(arg0 + 0x280) = 0.0f;
+    *(f32*)(arg0 + 0x278) = 0.0f;
+    *(f32*)(arg0 + 0x27C) = 0.0f;
+    *(f32*)(arg0 + 0x284) = 1.0f;
+    *(f32*)(arg0 + 0x288) = 1.0f;
+    pos[2] = 0.0f;
+    *(u32*)(st + 0x20) &= ~1u;
+    pos[1] = 0.0f;
+    pos[0] = 0.0f;
+
+    // f1 (0.0f) is a leftover register here; the callee's third argument is not set by the caller.
+    u8* lst = (*(VFn_pf*)(*(u8**)arg0 + 0xC))(arg0, st, 0.0f);
+    for (s32 i = 0; i < fn_801DA780(lst); i++) {
+        u8* grp = *(u8**)(fn_801DA788(lst, i) + 0x10);
+        for (s32 j = 0; j < *(s32*)(grp + 0x6C); j++) {
+            u8* e = *(u8**)(grp + 0x70 + j * 8);
+            if (e != NULL && *(u8*)(e + 0xC) == 1) {
+                fn_80050164(arg0, e);
+            }
+        }
+    }
+    return res;
+}
+
+// 0x8004ED00
+void fn_8004ED00(u8* arg0, s32 arg1) {
+    fn_800696C4(arg0, arg1);
+    if (arg1 != 0) {
+        fn_801ED130(arg0 + 0x94);
+        *(u8*)(arg0 + 0x38E) = 0;
+    }
+}
+
+// 0x8004ED50
+void fn_8004ED50(u8* arg0, f32 farg0) {
+    fn_8006AADC(arg0, farg0);
+    (*(VFnObjF32*)(*(u8**)arg0 + 0x74))(arg0, farg0);
+}
+
+// 0x8004EDA0
+s32 fn_8004EDA0(u8* arg0, u32 arg1) {
+    u8* node = *(u8**)(arg0 + 0xB0);
+    while (node != NULL) {
+        if (*(u32*)(node + 0x4) == arg1) {
+            return 1;
+        }
+        node = *(u8**)(node + 0x8);
+    }
+    return 0;
+}
+
+// 0x8004EDD0
+// Sets or clears the active flag (byte +0x38F): when set, marks the two linked objects; when clear, unmarks
+// them, calls fn_801ED050 with the sub-block at +0x94 and zeroes +0x38E. Returns the +0x4 object after setting bit 0x8000.
+u8* fn_8004EDD0(u8* arg0, s32 arg1, s32 arg2) {
+    *(u8*)(arg0 + 0x38F) = (u8)arg1;
+    if ((u8)arg1 != 0) {
+        if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+            u8* temp3 = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
+            *(s32*)(temp3 + 0x8) = *(s32*)(temp3 + 0x8) | 2;
+        }
+        u8* temp4 = *(u8**)(arg0 + 0x4);
+        *(s32*)(temp4 + 0x20) = *(s32*)(temp4 + 0x20) | 2;
+        fn_8004E8E8(arg0);
+    } else {
+        if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+            u8* temp3 = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
+            *(s32*)(temp3 + 0x8) = *(s32*)(temp3 + 0x8) & ~2;
+        }
+        u8* temp5 = *(u8**)(arg0 + 0x4);
+        *(s32*)(temp5 + 0x20) = *(s32*)(temp5 + 0x20) & ~2;
+        fn_801ED050(arg0 + 0x94, arg2);
+        *(u8*)(arg0 + 0x38E) = 0;
+    }
+    u8* temp = *(u8**)(arg0 + 0x4);
+    *(s32*)(temp + 0x20) = *(s32*)(temp + 0x20) | 0x8000;
+    return temp;
+}
+
+// 0x8004EED0
+// Starts animation (hash) on a prop through its animation set (+0x9C -> +0x48) with the given
+// play flag. Returns 1 when the animation started, 0 otherwise (log "Animation for %s not
+// present" and a fallback pose when the clip is missing); returns 1 right away when the object
+// returned by vtable +0xCC has a non-null pointer at +0x28 whose +0x28 field is set (busy).
+s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2) {
+    s32 result;
+    u8* sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
+    if (sub != NULL) {
+        sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
+        if ((sub + 0x28) != NULL) {
+            sub = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
+            u8* p = *(u8**)(sub + 0x28);
+            if (*(s32*)(p + 0x28) != 0) {
+                return 1;
+            }
+        }
+    }
+    result = 0;
+    u8* anim = *(u8**)(arg0 + 0x9C);
+    if (anim != NULL) {
+        u8* set = *(u8**)(anim + 0x48);
+        if (set != NULL) {
+            s32 clip = AnimSetFindClip(set, (s32)arg1);
+            PropPlayAnim(arg0, clip, arg2, 0);
+            if (clip >= 0) {
+                result = 1;
+            } else {
+                fn_8018BEA4((*(GetFn*)(*(u8**)arg0 + 0x10))(arg0), 1.0f);
+                u8* info = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
+                fn_80336BF8(__files + 0xA0, "WARNING - Animation for %s not present\n",
+                            LimbEnumName(*(s32*)(info + 0x4)));
+            }
+        }
+    }
+    return result;
+}
+
+// 0x8004F020
+// Looks up the action at index *arg1 (20-byte entries of the game database), asks the owner (vtable 0xCC)
+// for the fighter, formats the action's name with ReactionBuildForActionRow, hashes it and forwards to LimbPlayAnimHash.
+s32 LimbPlayActionAnim(u8* arg0, u8* arg1, s32 arg2) {
+    u8* actions = *(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x430);
+    u8* entry = actions + *(s32*)arg1 * 0x14;
+    s32 w0 = *(s32*)(entry + 0x0);
+    s32 w1 = *(s32*)(entry + 0x4);
+    s32 w2 = *(s32*)(entry + 0x8);
+    s32 w3 = *(s32*)(entry + 0xC);
+    void* fighter = (*(void* (**)(u8*, s32, s32, s32, s32, u8*))(*(u8**)arg0 + 0xCC))(arg0, w3, w2, w1, w0, entry);
+    char name[0x40];
+    ReactionBuildForActionRow(name, *(s32*)(arg1 + 0x8), fighter, w0);
+    u32 hash = StringHash(name);
+    return LimbPlayAnimHash(arg0, hash, arg2);
+}
+
+// 0x8004F0DC
+// Builds the animation name for a reaction slot: finds which prefix from the slot-name table
+// occurs in `name`; if it is the object's own slot (+4 of vcall 0xCC), uses `name` as is,
+// otherwise composes "<slot>_<animset>_s_<name>" and passes the hash to LimbPlayAnimHash.
+s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2) {
+    u8* o = (u8*)obj;
+    s32 found = -1;
+    for (s32 i = 0; i < 5; i++) {
+        if (fn_80338BC0((char*)name, (char*)lbl_80389058[i]) != NULL) found = i;
+    }
+    typedef u8* (*GetFn)(u8*);
+    GetFn get = *(GetFn*)(*(u8**)o + 0xcc);
+    s32 slotIdx = *(s32*)(get(o) + 4);
+    char buf[0x90];
+    if (found != slotIdx) {
+        u8* a = get(o);
+        if (a == NULL || *(s32*)a == 0) return 0;
+        s32 kind = **(s32**)get(o);
+        s32 setIdx;
+        if (kind != -1) {
+            PartDef def;
+            PartDbGetDef(&def, gGameDb, kind);
+            setIdx = def.unk34;
+        } else if (strchr((char*)o + 0x108, '_') == NULL ||
+                   strchr(strchr((char*)o + 0x108, '_') + 1, '_') == NULL) {
+            setIdx = -1;
+        } else {
+            char* us = strchr(strchr((char*)o + 0x108, '_') + 1, '_');
+            setIdx = 0;
+            for (;;) {
+                const char* nm = AnimSetName(setIdx);
+                if ((s8)us[1] == (s8)nm[0] && (s8)us[2] == (s8)nm[1] && (s8)us[3] == (s8)nm[2]) break;
+                setIdx++;
+                if (setIdx >= 0x15) {
+                    setIdx = -1;
+                    break;
+                }
+            }
+        }
+        const char* animName = AnimSetName(setIdx);
+        SysSprintf(buf, "%s_%s_s_%s", lbl_80389058[slotIdx], animName, name);
+    } else {
+        SysSprintf(buf, "%s", name);
+    }
+    return LimbPlayAnimHash(o, StringHash(buf), arg2);
+}
+
+// 0x8004F310
+// Builds the name of limb reaction `arg1` (limb `arg2`) for the fighter and starts it on the limb.
+void LimbPlayReactionNamed(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    char name[0x80];
+
+    u8* fighter = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
+    ReactionBuildNamed(name, arg2, fighter, arg1);
+    LimbPlayAnimHash(arg0, StringHash(name), arg3);
+}
+
+// 0x8004F3E4
+// Starts a thrown/pulled effect for the owner: stores the flag, then computes the target
+// position (+0x398) from the owner's up axis, a forward-scaled offset and the distance to the
+// target, stores the normalized reference direction (+0x3A4) and kicks the emitter effect.
+void LimbStartFall(u8* self, s32 flag) {
+    *(u8*)(self + 0x394) = (u8)flag;
+    *(f32*)(self + 0x390) = 0.0f;
+    *(u32*)(self + 0x15C) |= 1;
+    if (flag == 0) return;
+
+    u8* owner = (*(VFnP*)(*(u8**)self + 0xCC))(self);
+    u8* node = *(u8**)(*(u8**)(owner + 0x24) + 0x1C);
+    if (node != NULL) node -= 0xC48;
+    u8* xf = *(u8**)(node + 4);
+    f32 x0 = *(f32*)(xf + 0x0);
+    f32 y0 = *(f32*)(xf + 0x4);
+    f32 z0 = *(f32*)(xf + 0x8);
+    Vec3 up = QuatGetAxisY((const Quat*)(xf + 0xC));
+    f32 ux = -up.x * 2.0f;
+    f32 uy = -up.y * 2.0f;
+    f32 uz = -up.z * 2.0f;
+    f32 dz0 = *(f32*)(*(u8**)(self + 0x4) + 0x8) - z0;
+    f32 climb = 0.0f;
+    if (dz0 >= climb) climb = dz0;
+    f32 k = 3.0f + 0.2f * climb;
+    f32 q[3];
+    fn_801455E0(q, *(u8**)(node + 4) + 0xC);
+    f32 qx = q[0] * k;
+    f32 qy = q[1] * k;
+    f32 qz = q[2] * k;
+    u8* tgt = *(u8**)(self + 0x4);
+    f32 dx = *(f32*)(tgt + 0x0) - x0;
+    f32 dy = *(f32*)(tgt + 0x4) - y0;
+    f32 dz = *(f32*)(tgt + 0x8) - z0;
+    Vec3 fwd;
+    QuatGetForward(&fwd, (const Quat*)(*(u8**)(node + 4) + 0xC));
+    f32 along = ((fwd.z * dz) + ((fwd.x * dx) + (fwd.y * dy))) * 5.0f;
+    Vec3 fwd2;
+    QuatGetForward(&fwd2, (const Quat*)(*(u8**)(node + 4) + 0xC));
+    f32 fy = fwd2.y * along;
+    f32 fz = fwd2.z * along;
+    f32 fx = fwd2.x * along;
+    f32 rx = ux + qx;
+    f32 ry = uy + qy;
+    f32 rz = uz + qz;
+    *(f32*)(self + 0x398) = rx + fx;
+    *(f32*)(self + 0x39C) = ry + fy;
+    *(f32*)(self + 0x3A0) = rz + fz;
+    *(f32*)(self + 0x3A4) = lbl_803475D0.x;
+    *(f32*)(self + 0x3A8) = lbl_803475D0.y;
+    *(f32*)(self + 0x3AC) = lbl_803475D0.z;
+    Vec3 dir = Vec3Normalized(lbl_803475D0);
+    u8* fxs = self + 0x94;
+    *(f32*)(self + 0x3A4) = dir.x;
+    *(f32*)(self + 0x3A8) = dir.y;
+    *(f32*)(self + 0x3AC) = dir.z;
+    u8* owner2 = (*(VFnP*)(*(u8**)self + 0xCC))(self);
+    s32 h = (s32)fn_801EC880(fxs, lbl_8035916C[*(s32*)(owner2 + 4)]);
+    if (h >= 0) fn_801EC8C4(fxs, (u32)h, 0x5F73A0E4u);
+}
+
+// 0x8004F774
+// Per-frame fall of a limb that has been knocked off (flag at +0x394): integrates the stored velocity
+// (+0x398 with gravity on z), bounces off the ground (speed damped by 0.75 / 0.4), spins the limb and
+// counts down the effect timer in the limb's parent record. Returns 1 when that timer runs out. While
+// the limb has not been knocked off it only waits for the hit marker and notifies the character.
+BOOL LimbUpdateFall(void* limb, f32 dt) {
+    u8* l = (u8*)limb;
+    *(f32*)(l + 0x390) = *(f32*)(l + 0x390) + dt;
+    u8* holder = (*(GetObjFn*)(*(u8**)l + 0xCC))(l);
+    s32 emitter = *(s32*)(holder + 4);
+    if (*(f32*)(l + 0x390) > 0.09375f) fn_801F0658(1.0f);
+    if (*(u8*)(l + 0x394) == 0) {
+        void* obj = (*(GetObjFn*)(*(u8**)l + 0x10))(l);
+        if (fn_8018BE30(obj, 0.0f) == 1.0f) {
+            void* ch;
+            if (*(u32*)(*(u8**)(*(u8**)(*(u8**)(l + 0x268) + 0x24) + 0x1C) + 0x2C) == 0x9C2CDBD4u) {
+                ch = CharacterFind((s32)0x4F8EC8A8);
+            } else {
+                ch = CharacterFind((s32)0xD6879912);
+            }
+            if (ch != NULL) fn_801B50B0(ch, l);
+            fn_801F0658(1.0f);
+            return 1;
+        }
+    }
+    if (*(u8*)(l + 0x394) == 0) return 0;
+
+    u8* d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x4000;
+    f32 vz = *(f32*)(l + 0x3A0) - (9.0f * dt);
+    f32 sx = *(f32*)(l + 0x398) * dt;
+    *(u32*)(l + 0x15C) = *(u32*)(l + 0x15C) | 0x400000;
+    *(f32*)(l + 0x3A0) = vz;
+    f32 sy = *(f32*)(l + 0x39C) * dt;
+    d = *(u8**)(l + 4);
+    f32 sz = vz * dt;
+    f32 px = *(f32*)(d + 0x0) + sx;
+    f32 py = *(f32*)(d + 0x4) + sy;
+    f32 pz = *(f32*)(d + 0x8) + sz;
+
+    u8* g = (*(GetObjFn*)(*(u8**)l + 0xCC))(l);
+    u8* gp = *(u8**)(*(u8**)(g + 0x24) + 0x1C);
+    if (gp != NULL) gp -= 0xC48;
+    u8* ground = *(u8**)(gp + 4);
+    f32 floorZ = 0.25f + *(f32*)(ground + 0x8);
+    if (pz < floorZ) {
+        f32 nvz = -*(f32*)(l + 0x3A0);
+        f32 vx = *(f32*)(l + 0x398);
+        f32 vy = *(f32*)(l + 0x39C);
+        *(f32*)(l + 0x3A0) = nvz;
+        pz = (1.4f * floorZ) - (0.4f * pz);
+        *(f32*)(l + 0x398) = 0.75f * vx;
+        *(f32*)(l + 0x39C) = 0.75f * vy;
+        *(f32*)(l + 0x3A0) = 0.4f * nvz;
+    }
+
+    d = *(u8**)(l + 4);
+    *(f32*)(d + 0x0) = px;
+    *(f32*)(d + 0x4) = py;
+    *(f32*)(d + 0x8) = pz;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x4000;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
+    d = *(u8**)(l + 4);
+    f32 q[4];
+    q[0] = *(f32*)(d + 0xC);
+    q[1] = *(f32*)(d + 0x10);
+    q[2] = *(f32*)(d + 0x14);
+    q[3] = *(f32*)(d + 0x18);
+    fn_80146180(q, (const Vec3*)(l + 0x3A4), 3.0f * dt);
+    d = *(u8**)(l + 4);
+    *(f32*)(d + 0xC) = q[0];
+    *(f32*)(d + 0x10) = q[1];
+    *(f32*)(d + 0x14) = q[2];
+    *(f32*)(d + 0x18) = q[3];
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x4000;
+    d = *(u8**)(l + 4);
+    *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x10000000;
+
+    // Count the timer in the parent record's fourth float (+0x44) down, clamped at zero.
+    u8* rec = (*(GetObjFn*)(*(u8**)l + 0xC))(l);
+    f32 ra = *(f32*)(rec + 0x38);
+    f32 rb = *(f32*)(rec + 0x3C);
+    f32 rc = *(f32*)(rec + 0x40);
+    f32 left = *(f32*)(rec + 0x44) - dt;
+    f32 stored = left;
+    if (left < 0.0f) stored = 0.0f;
+    rec = (*(GetObjFn*)(*(u8**)l + 0xC))(l);
+    *(f32*)(rec + 0x38) = ra;
+    *(f32*)(rec + 0x3C) = rb;
+    *(f32*)(rec + 0x40) = rc;
+    *(f32*)(rec + 0x44) = stored;
+    BOOL done = (left < 0.0f);
+    if (done) {
+        lbl_805FB1C4 = 0;
+        s32 idx = (s32)fn_801EC880(l + 0x94, lbl_8035916C[emitter]);
+        if (idx >= 0) fn_801ECDE8(l + 0x94, idx, 0x5F73A0E4u, 0);
+        *(u8*)(l + 0x38F) = 0;
+        if ((*(GetObjFn*)(*(u8**)l + 0xC))(l) != NULL) {
+            u8* r = (*(GetObjFn*)(*(u8**)l + 0xC))(l);
+            *(u32*)(r + 8) = *(u32*)(r + 8) & 0xFFFFFFFDu;
+        }
+        d = *(u8**)(l + 4);
+        *(u32*)(d + 0x20) = *(u32*)(d + 0x20) & 0xFFFFFFFDu;
+        fn_801ED050(l + 0x94, 0);
+        *(u8*)(l + 0x38E) = 0;
+        d = *(u8**)(l + 4);
+        *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
+    }
+    return done;
+}
+
+// 0x8004FCB4
+// Copies the state (+0x9C, +0x94 list, colour/param block +0xC8..+0xF8) from arg1 into arg0 and
+// refreshes arg0's model instance. Returns 1.
+s32 fn_8004FCB4(u8* arg0, u8* arg1) {
+    typedef u8* (*VFn0)(u8*);
+    typedef void (*VFn20)(u8*, s32, f32);
+    if (arg1 != NULL) {
+        *(s32*)(arg0 + 0x9C) = *(s32*)(arg1 + 0x9C);
+        if (*(s32*)(arg1 + 0x94) > 0) fn_801EBFBC(arg0 + 0x94, arg1 + 0x94);
+        if (*(s32*)(arg0 + 0x90) != 0) {
+            u8* m = (*(VFn0*)(*(u8**)arg1 + 0xC))(arg1);
+            if (m != 0) fn_801DA5F4(*(u8**)(arg0 + 0x90), m, 1);
+            for (s32 o = 0xC8; o <= 0xE8; o += 4) *(f32*)(arg0 + o) = *(f32*)(arg1 + o);
+            for (s32 o = 0xEC; o <= 0xF8; o += 4) *(s32*)(arg0 + o) = *(s32*)(arg1 + o);
+            fn_8018C0A8(*(u8**)(arg0 + 0xA0), (*(VFn0*)(*(u8**)arg0 + 0xC))(arg0));
+            u8* h = *(u8**)(arg1 + 0xA0);
+            fn_8018B2CC(*(u8**)(arg0 + 0xA0), *(u8**)(*(u8**)(*(u8**)h + 0x14) + 0x14), 0, 0, 0.075f, 0.075f);
+            fn_8018A948(*(u8**)(arg0 + 0xA0), 0.0f);
+            *(s32*)(arg0 + 0xB8) |= 4;
+            EntityUpdate(arg0);
+            (*(VFn20*)(*(u8**)arg0 + 0x20))(arg0, 0, 0.0f);
+        }
+    }
+    return 1;
+}
+
+// 0x8004FE40
+// Script callback (type 0x7): re-fixes the entity part (kind 1). Returns true.
+u32 FixUpEntityPartCallback(u32 a0, u32 a1) {
+    fn_8012F8B8((u8*)a0, 1, 0);
+    return 1;
+}
+
+// 0x8004FE6C
+// Script callback (type 0x7): releases an entity part: lets its sub-object (virtual slot 0xC) run
+// its slot 0x10, frees the list at +0x94 when it has entries and the buffer at +0xA0. Returns true.
+u32 /*0x06*/ DeallocEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
+    u8* obj = (u8*)(uintptr_t)a0;
+    if ((*(VIntFn*)(*(u8**)obj + 0xC))(obj) != 0) {
+        u8* sub = (u8*)(*(VGetFn*)(*(u8**)obj + 0xC))(obj);
+        (*(VFn*)(*(u8**)sub + 0x10))(sub);
+    }
+    if (*(s32*)(obj + 0x94) > 0) {
+        fn_801EC03C(obj + 0x94);
+    }
+    u8* buf = *(u8**)(obj + 0xA0);
+    if (buf != NULL) {
+        fn_8018A78C(buf);
+    }
+    return 1;
+}
+
+// 0x8004FEF8
+// Zone-unload callback for an entity part: releases its list entry at +0x94 if any, and removes
+// the object from the world if it has one at +4. Always returns 1.
+u32 EntityPartZoneUnloadCallback(u8* a0, void* a1) {
+    if (*(s32*)(a0 + 0x94) > 0) {
+        fn_801EC03C(a0 + 0x94);
+    }
+    if (*(void**)(a0 + 0x4) != NULL) {
+        fn_8012E7B0(gWorldState, a0, 1);
+        *(void**)(a0 + 0x4) = NULL;
+    }
+    return 1;
+}
+
+// 0x8004FF60
+// Script callback (type 0x7): if the part has a record at +4, detaches it from the world and clears
+// it. Returns true.
+u32 /*0x06*/ DemolishEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
+    u8* obj = (u8*)(uintptr_t)a0;
+    if (*(s32*)(obj + 0x4) != 0) {
+        fn_8012E7B0(gWorldState, obj, 0);
+        *(s32*)(obj + 0x4) = 0;
+    }
+    return 1;
+}
+
+// 0x8004FFB4
+void* LimbCreateSlot(u8* arg0, u8* arg1) {
+    void* r = fn_801D40E0(0x40);
+    if (r != NULL) {
+        u8* b = arg0;
+        if (arg0 != NULL) {
+            b = arg0 + 0x264;
+        }
+        r = FighterSlot_Init((u8*)r, arg1, b);
+    }
+    *(void**)(arg0 + 0x268) = r;
+    return r;
+}
+
+// 0x80050014
+// Walks the child list of obj (vtable slots +0xCC, +0xC) and resets the per-entry
+// floats of each child, then calls fn_801B503C on obj.
+void fn_80050014(u8* obj) {
+    f32 f30 = lbl_805FD274;
+    u8* t = CallVirtualRet(obj, 0xCC);
+    if (t != NULL) {
+        u8* t2 = *(u8**)(t + 0x24);
+        if (t2 != NULL) {
+            u8* t3 = *(u8**)(t2 + 0x1C);
+            if (t3 != NULL) {
+                t3 -= 0xC48;
+            }
+            if (t3 != NULL) {
+                u8* t4 = CallVirtualRet(t3, 0xC);
+                f30 = *(f32*)(t4 + 0x44);
+            }
+        }
+    }
+    u8* sub = CallVirtualRet(obj, 0xC);
+    f32 f1 = *(f32*)(sub + 0x44);
+    f32 f5 = f30 * f1;
+    f32 f31 = f5 - lbl_805FD274;
+    f30 = lbl_805FD270;
+    s32 idx = 0;
+    while (idx < fn_801DA780(sub)) {
+        u8* e = fn_801DA788(sub, idx);
+        *(f32*)(e + 0x7C) = f30;
+        idx += 1;
+        *(f32*)(e + 0x80) = f30;
+        *(f32*)(e + 0x84) = f30;
+        *(f32*)(e + 0x88) = f31;
+    }
+    fn_801B503C(obj);
+}
+
+// 0x800F4564
+// Picks the matchup result for the action chosen by fn_80047230 against the opponent's parts:
+// returns 2 when the action type is 1 or no targets decode, 3 when the targets give mixed
+// matchup results (a value other than 3 that differs from the first), else the first result
+// (0..2 per target from PartMatchup, 3 when unset).
+s32 fn_800F4564(void) {
+    u8 choice[12];
+    fn_80047230(choice);
+    u8* db = gGameDb->data;
+    s32 actionIdx = *(s32*)choice;
+    u8* action = *(u8**)(db + 0x430) + actionIdx * 0x14;
+    u8** fighters = (u8**)(gBattle + 0xA00);
+    u8* mine = fighters[0];
+    u8* opp = fighters[0];
+    if (opp == mine) opp = fighters[1];
+    u8* atype = *(u8**)(db + 0x8) + *(s32*)(action + 4) * 0x24;
+    u8* myPart = *(u8**)(((u8**)mine)[CombatHud_GetSelectedPart()]);
+    if (*(s32*)(atype + 8) == 1) {
+        ChoiceDestroy(choice, -1);
+        return 2;
+    }
+    TargetList5 list;
+    TargetListInit(&list);
+    u32 mask = *(u32*)(action + 8);
+    TargetListDecode(&list, &mask, CombatHud_GetSelectedPart());
+    s32 count = list.count;
+    if (count == 0) {
+        TargetListDestroy(&list, -1);
+        ChoiceDestroy(choice, -1);
+        return 2;
+    }
+    s32 result[5];
+    for (s32 i = 0; i < 5; i++) result[i] = lbl_80347DF8[i];
+    for (s32 k = 0; k < count; k++) {
+        s32 slot = list.limbs[k];
+        if (FighterPartIsBroken(FighterGetSlot(opp, slot))) slot = 4;
+        s32 m = PartMatchup(*(s32*)myPart, ***(s32***)(((u8**)opp) + slot));
+        if (m < 3 && m >= 0) result[k] = m;
+    }
+    s32 first = result[0];
+    for (s32 k = 1; k < count; k++) {
+        if (result[k] != 3 && result[k] != first) {
+            TargetListDestroy(&list, -1);
+            ChoiceDestroy(choice, -1);
+            return 3;
+        }
+    }
+    TargetListDestroy(&list, -1);
+    ChoiceDestroy(choice, -1);
+    return result[0];
+}
+
+// 0x800F47DC
+u32 IsSelectedActionRPSGood(void) {
+    return fn_800F4564() == 0;
+}
+
+// 0x800F4804
+u32 IsSelectedActionRPSNeutral(void) {
+    return (fn_800F4564() - 2) == 0;
+}
+
+// 0x800F4830
+u32 IsSelectedActionRPSBad(void) {
+    return (fn_800F4564() - 1) == 0;
+}
+
+// 0x800F485C
+u32 IsSelectedActionRPSMixed(void) {
+    return (fn_800F4564() - 3) == 0;
+}
+
+// 0x800F49E8
+void StartQuestTimer(s32 a0, u32 a1) {
+    // The original converts a0 to a float with the 2^52 magic-number trick; that is exact for s32.
+    SessionSetTimer(gGame + 0x5C8, (f32)a0, (a1 != 0) ? 1 : 0);
+}
+
+// 0x800F4B08
+// Spawns an effect at the position of object a0 (its +0x4 pointer) plus the offset (a2, a3, a4).
+void PlayParticleEffectAtOffsetFromFeet(void* a0, u32 a1, f32 a2, f32 a3, f32 a4) {
+    if (a0 != NULL) {
+        u8* feet = *(u8**)((u8*)a0 + 0x4);
+        f32 pos[4];
+        pos[0] = *(f32*)(feet + 0x0) + a2;
+        pos[1] = *(f32*)(feet + 0x4) + a3;
+        pos[2] = *(f32*)(feet + 0x8) + a4;
+        pos[3] = 0.0f;
+        SpawnEffectAt(lbl_8047C760, a1, pos, 0);
+    }
+}
+
+// 0x800F4B94
+// Spawns effect a1 at the emitter named a2 (record 0xC8 bytes, position at +0x5C) of the object,
+// unless the object is a battle character whose slot reports busy.
+void PlayUnattachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
+    u8* obj = (u8*)a0;
+    if (obj == NULL) return;
+    if ((*(u32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x1000) &&
+        (*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) != NULL && gBattle != NULL &&
+        FighterPartIsBroken((u8**)((*(ObjGetFn*)(*(u8**)obj + 0xCC))(obj) + 0x28)) != 0) {
+        return;
+    }
+    u8* list = obj + 0x94;
+    s32 idx = fn_801EC880(list, a2);
+    if (idx < 0) return;
+    u8* emitter = *(u8**)(list + 0x4) + idx * 0xC8;
+    f32 posAndScale[4];
+    posAndScale[0] = *(f32*)(emitter + 0x5C);
+    posAndScale[1] = *(f32*)(emitter + 0x60);
+    posAndScale[2] = *(f32*)(emitter + 0x64);
+    posAndScale[3] = 0.0f;
+    SpawnEffectAt(lbl_8047C760, a1, posAndScale, 0);
+}
+
+// 0x800F4C9C
+// Plays a particle effect (a1) on one of the object's emitters (hash a2), unless the object is a
+// battle fighter flagged 0x1000 whose slot is reported busy by FighterPartIsBroken.
+void PlayAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
+    u8* obj = (u8*)a0;
+    if (obj == NULL) return;
+    if ((*(u32*)(*(u8**)(obj + 4) + 0x1C) & 0x1000) &&
+        (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj) != NULL && gBattle != NULL &&
+        FighterPartIsBroken((u8**)((*(GetCCFn*)(*(u8**)obj + 0xCC))(obj) + 0x28))) {
+        return;
+    }
+    u8* emitters = obj + 0x94;
+    s32 idx = (s32)fn_801EC880(emitters, a2);
+    if (idx >= 0) fn_801EC8C4(emitters, (u32)idx, a1);
+}
+
+// 0x800F4EB4
+// During a battle (and outside the state that blocks it) asks the camera controller of the global
+// object (+0x4D4, vtable slot 0x84) to play the camera animation a0.
+void PlayCameraAnimation(u32 a0) {
+    if (gBattle != NULL && *(u8*)(gGame + 0x24) == 0) {
+        if (fn_8003F8D4() != 0 && *(s32*)(*(u8**)gBattleScene + 0x4F4) == 1) return;
+        u8* g = *(u8**)gBattleScene;
+        u8* cam = NULL;
+        if (g != NULL) cam = *(u8**)(g + 0x4D4);
+        if (cam != NULL) (*(VFnIdx*)(*(u8**)cam + 0x84))(cam, a0);
+    }
+}
+
+// 0x800F4FFC
+// Plays the strike sound of an attack: looks up the attacker's part and the target part from
+// the current round, and plays the sound that GameDbFindStrikeSound finds for the pair of part values.
+void PlayStrikeSoundFX(void* a0) {
+    struct Choice { s32 action; u8 flag; u8 pad[3]; s32 target; };
+    struct TargetList { s32 ids[5]; s32 count; };
+    Choice choice;
+    TargetList targets;
+    PartDef attackerDef;
+    PartDef targetDef;
+    u32 mask;
+
+    if (gBattle == NULL) return;
+    u8* round = *(u8**)(gBattle + 0xA0C);
+    if (round == NULL) return;
+    if (*(u32*)round > 2U) return;
+    s32 attacker = RoundGetAttacker(round);
+    u8* rec = *(u8**)(gBattle + 0xA0C) + attacker * 0x38;
+    choice.action = *(s32*)(rec + 0x30);
+    choice.flag = *(u8*)(rec + 0x34);
+    s32 target = *(s32*)(rec + 0x38);
+    choice.target = target;
+    if (target == -1) {
+        ChoiceDestroy(&choice, -1);
+        return;
+    }
+    u8** attackerParts = (u8**)((u8**)(gBattle + 0xA00))[attacker];
+    u8* attackerPart;
+    if (attackerParts == NULL || (attackerPart = attackerParts[target]) == NULL) {
+        ChoiceDestroy(&choice, -1);
+        return;
+    }
+    PartDbGetDef(&attackerDef, gGameDb, **(s32**)attackerPart);
+    u8* actions = *(u8**)(gGameDb->data + 0x430);
+    TargetListInit(&targets);
+    mask = *(u32*)(actions + choice.action * 0x14 + 0x8);
+    TargetListDecode(&targets, &mask, target);
+    s32 first = targets.ids[0];
+    if (first == -1) {
+        TargetListDestroy(&targets, -1);
+        ChoiceDestroy(&choice, -1);
+        return;
+    }
+    u8** targetParts = (u8**)((u8**)(gBattle + 0xA00))[1 - attacker];
+    u8* targetPart;
+    if (targetParts == NULL || (targetPart = targetParts[first]) == NULL) {
+        TargetListDestroy(&targets, -1);
+        ChoiceDestroy(&choice, -1);
+        return;
+    }
+    PartDbGetDef(&targetDef, gGameDb, **(s32**)targetPart);
+    if (*(s32*)((u8*)gGameDb + 0x10) == 1) {
+        u32 sound = (u32)GameDbFindStrikeSound(gGameDb, attackerDef.unk3C, targetDef.unk28);
+        EnsureVoiceSfx();
+        PlaySound(sound, 0, 0, 0, 0, 0);
+    }
+    TargetListDestroy(&targets, -1);
+    ChoiceDestroy(&choice, -1);
+}
+
+// 0x800F548C
+// Plays the footstep effect for a fighter: decides from two body points (hashes 0x14/0x19 of the
+// emitter table) which side of the facing axis the step is on, then spawns the ability effect of the
+// current ground type at that emitter.
+void PlayFootStepEffect(void* a0) {
+    u8* p = (u8*)a0;
+    u8* ents = p + 0x94;
+    u32 hashB = lbl_803881B4[0x14];
+    s32 idxA = (s32)fn_801EC880(ents, lbl_803881B4[0x19]);
+    s32 idxB = (s32)fn_801EC880(ents, hashB);
+    s32 side = -1;
+    if (idxA < 0 || idxB < 0) return;
+
+    u8* body = *(u8**)(p + 4);
+    u8* table = *(u8**)(ents + 4);
+    f32 cx = *(f32*)(body + 0x0);
+    f32 cy = *(f32*)(body + 0x4);
+    f32 cz = *(f32*)(body + 0x8);
+    u8* eB = table + idxB * 0xC8;
+    u8* eA = table + idxA * 0xC8;
+    f32 d1x = *(f32*)(eA + 0x5C) - cx;
+    f32 d1y = *(f32*)(eA + 0x60) - cy;
+    f32 d1z = *(f32*)(eA + 0x64) - cz;
+    f32 d2x = *(f32*)(eB + 0x5C) - cx;
+    f32 d2y = *(f32*)(eB + 0x60) - cy;
+    f32 d2z = *(f32*)(eB + 0x64) - cz;
+    Vec3 ax1 = QuatGetAxisY((const Quat*)(*(u8**)(p + 4) + 0xC));
+    f32 dot1 = (ax1.z * d1z) + ((ax1.x * d1x) + (ax1.y * d1y));
+    Vec3 ax2 = QuatGetAxisY((const Quat*)(*(u8**)(p + 4) + 0xC));
+    f32 dot2 = (ax2.z * d2z) + ((ax2.x * d2x) + (ax2.y * d2y));
+    if (dot1 > dot2) {
+        side = 0x19;
+    } else if (dot2 > dot1) {
+        side = 0x14;
+    }
+
+    s32 ground = fn_80216754(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
+    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
+        u8* obj = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
+        u8* t = *(u8**)(*(u8**)(obj + 0x24) + 0x1C);
+        if (t != NULL) t -= 0xC48;
+        u8* u = *(u8**)(t + 0xA00);
+        if (u != NULL) {
+            s32 v = fn_800D5800(u);
+            if (v != -1) ground = v;
+        }
+    }
+    if (*(s32*)((u8*)gGameDb + 0x10) != 1) return;
+    if (ground == -1) ground = 0;
+    s32 ev = *(s32*)(*(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x46B0) + ground * 0xC + 8);
+    u32 emitter = lbl_803881B4[side];
+    u32 effect = (ev != -1) ? kAbilityEffects[ev] : kAbilityEffects[0x166];
+    if (p == NULL) return;
+    if ((*(u32*)(*(u8**)(p + 4) + 0x1C) & 0x1000) != 0) {
+        u8* o = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
+        if (o != NULL && gBattle != NULL) {
+            u8* o2 = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
+            if (FighterPartIsBroken((u8**)(o2 + 0x28)) != 0) return;
+        }
+    }
+    s32 idx = (s32)fn_801EC880(p + 0x94, emitter);
+    if (idx < 0) return;
+    u8* e = *(u8**)(p + 0x94 + 4) + idx * 0xC8;
+    f32 pos[4];
+    pos[0] = *(f32*)(e + 0x5C);
+    pos[1] = *(f32*)(e + 0x60);
+    pos[2] = *(f32*)(e + 0x64);
+    pos[3] = 0.0f;
+    SpawnEffectAt(lbl_8047C760, effect, pos, 0);
+}
+
+// 0x800F590C
+// Sets the RGB overlay colour (ids 0x135..0x137) on every renderable of the entity.
+void SetEntityColor0(void* a0, f32 a1, f32 a2, f32 a3) {
+    u8* e = (u8*)a0;
+    for (s32 i = 0; i < *(s32*)(*(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10) + 0x6C); i++) {
+        u8* tbl = *(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10);
+        u8* r = *(u8**)(tbl + i * 8 + 0x70);
+        if (r != NULL) {
+            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x135, *(u32*)&a1);
+            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x136, *(u32*)&a2);
+            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x137, *(u32*)&a3);
+        }
+    }
+}
+
+// 0x800F5AF0
+// For each of the five field-repair slots passes health/max-health to fn_8002D508 (0 when max is 0).
+void SetupFieldRepairHealthPoints(void) {
+    u8* e = *(u8**)(gGame + 0xD614);
+    if (e != NULL && (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000)) {
+        for (s32 i = 0; i < 5; i++) {
+            f32 cur = (f32)CharacterGetPartHealth(e, i);
+            f32 max = (f32)CharacterGetPartMaxHealth(e, i);
+            u32 extra = CharacterHasPart(e, i);
+            if (max != 0.0f) fn_8002D508(i, cur / max, extra);
+            else fn_8002D508(i, 0.0f, extra);
+        }
+    }
+}
+
+// 0x800F5C1C
+// Field repair: for each of the 5 limbs, changes its health by (current - max * factor), clamped to
+// [-max, 0]; the total health lost is recorded as the field repair record. Reaching the factor on
+// every limb awards the field repair save flag.
+void AssignFieldRepairHealthPointsToPlayer(void) {
+    s32 allRepaired = 1;
+    u32 total = 0;
+    u8* fighters = *(u8**)(gGame + 0xD614);
+    if (fighters != NULL && (*(s32*)(*(u8**)(fighters + 4) + 0x1C) & 0x2000)) {
+        for (s32 i = 0; i < 5; i++) {
+            if (CharacterHasPart(fighters, i) == 0) continue;
+            s32 cur = CharacterGetPartHealth(fighters, i);
+            f32 maxHp = (f32)CharacterGetPartMaxHealth(fighters, i);
+            f32 repaired = maxHp * fn_8002D524(i);
+            s32 delta = (s32)((f32)cur - repaired);
+            s32 lo = (s32)(-maxHp);
+            s32 change;
+            if (delta < lo) {
+                change = lo;
+            } else {
+                change = delta > 0 ? 0 : delta;
+            }
+            CharacterRepairPart(fighters, i, change);
+            total -= (u32)change;
+            if (repaired < maxHp) allRepaired = 0;
+        }
+    }
+    if (allRepaired != 0) SaveCountFullFieldRepairs(lbl_805FBBE0, 1);
+    if (SaveGetFieldRepairRecord((SaveProgress*)lbl_805FBBE0) < total) {
+        SaveSetFieldRepairRecord((SaveProgress*)lbl_805FBBE0, total);
+    };
+}
+
+// 0x8020E7B4
+// Name of part slot `slot` from the string table lbl_80388D28 (4-byte entries).
+const char* PartSlotName(s32 slot) {
+    return (const char*)(uintptr_t)*(u32*)(lbl_80388D28 + slot * 4);
+}
+
+// 0x8020E7C8
+// Looks up lbl_80349620[idx]; idx -1 gives -1.
+s32 fn_8020E7C8(s32 arg0) {
+    if (arg0 == -1) {
+        return -1;
+    }
+    return lbl_80349620[arg0];
+}
+
+// 0x8020F27C
+// Stores listener->+4 = round, then tail call to slot 0x10 of the listener's vtable.
+void ListenerStart(u8* listener, void* round) {
+    *(void**)(listener + 0x4) = round;
+    (*(FnVoidObjPtr*)(*(u8**)listener + 0x10))(listener, round);
+}
+}
+
+// 0x8020F2F4
+extern "C" s32 fn_8020F2F4(void) {
+    return 1;
+}
+
+// 0x8020F2FC
+extern "C" s32 fn_8020F2FC(void) {
+    return 1;
+}
+
+// 0x8020F364
+extern "C" s32 fn_8020F364(void) {
+    return 1;
+}
+
+// 0x8020F384
+// Stores a4 at +0x0, the low byte of a5 at +0x4 and a6 at +0x8.
+extern "C" void fn_8020F384(u8* a3, s32 a4, s32 a5, s32 a6) {
+    *(s32*)(a3 + 0x0) = a4;
+    *(u8*)(a3 + 0x4) = (u8)a5;
+    *(s32*)(a3 + 0x8) = a6;
+}
+
+extern "C" {
+// 0x8020F3D4
+// Callback object constructor: sets the vtable, the owner (+8), clears two flag bytes and
+// names the callback with a placeholder string.
+u8* SelectionCallback_Init(u8* arg0, s32 arg1) {
+    *(s32*)(arg0 + 0x8) = arg1;
+    *(u8*)(arg0 + 0x4) = 0;
+    *(void**)arg0 = lbl_80388E80;
+    *(u8*)(arg0 + 0x5) = 0;
+    StrCopy((char*)(arg0 + 0xC), "NAME THIS CALLBACK!!!");
+    return arg0;
+}
+
+// 0x8020F42C
+// Deleting destructor of the callback object: frees it when del > 0.
+u8* SelectionCallback_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL && arg1 > 0) {
+        operator_delete(arg0);
+    }
+    return arg0;
+}
+}
+
+// 0x8020F46C
+// Copies the word at +0x0 of a4 to +0x38 of the object that the pointer at +0x8 of a3 refers to, the byte at +0x4
+// of a4 to +0x3C and the word at +0x8 of a4 to +0x40; then sets the byte at +0x4 of a3 to 1.
+extern "C" void SelectionCallback_SetChoice(u8* a3, u8* a4) {
+    u8* target = *(u8**)(a3 + 0x8);
+    *(s32*)(target + 0x38) = *(s32*)(a4 + 0x0);
+    *(u8*)(target + 0x3C) = *(u8*)(a4 + 0x4);
+    *(s32*)(target + 0x40) = *(s32*)(a4 + 0x8);
+    *(u8*)(a3 + 0x4) = 1;
+}
+
+extern "C" {
+// Resets the object at arg0 (vtable, timers, 0x1C..0x30 floats) and registers its slots.
+// 0x8020F498
+void ChargeCallback_Init(u8* arg0, s32 arg1) {
+    *(void**)arg0 = lbl_80388EB0;
+    *(u8*)(arg0 + 0x44) = 0;
+    *(u8*)(arg0 + 0x45) = 0;
+    *(u8*)(arg0 + 0x46) = 0;
+    StrCopy((char*)(arg0 + 0x4), lbl_80388E98);
+}
+
+// 0x8020F4F0
+// Deleting-destructor stub: frees p if del > 0; returns p.
+u8* ChargeCallback_Delete(u8* p, s32 del) {
+    if (p != NULL && del > 0) operator_delete(p);
+    return p;
+}
+}
+
+// 0x8020F530
+// Sets the byte at +0x44 to 1. Returns the byte at +0x46 when the byte at +0x45 was set before, else 0.
+extern "C" s32 ChargeCallback_Poll(u8* a3) {
+    u8 was = *(u8*)(a3 + 0x45);
+    *(u8*)(a3 + 0x44) = 1;
+    if (was != 0) {
+        return *(u8*)(a3 + 0x46);
+    }
+    return 0;
+}
+
+// 0x8020F554
+// Clears the byte at +0x44.
+extern "C" void ChargeCallback_Reset(u8* a3) {
+    *(u8*)(a3 + 0x44) = 0;
+}
+
+extern "C" {
+// 0x8020F564
+// Runs SelectionCallback_Init on the object, installs its vtable at lbl_80388EE8 and copies a name string to +0xC.
+u8* PrescriptedSelection_Init(u8* arg0, s32 arg1) {
+    SelectionCallback_Init(arg0, arg1);
+    *(void**)arg0 = lbl_80388EE8;
+    StrCopy((char*)(arg0 + 0xC), lbl_80388EC8);
+    return arg0;
+}
+
+// 0x8020F5B0
+// Deleting destructor: base dtor SelectionCallback_Delete on arg0, frees it if arg1 > 0. Returns arg0.
+u8* PrescriptedSelection_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        SelectionCallback_Delete(arg0, 0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x8020F608
+// Builds a choice record from the table at lbl_8055CAB0 (row from the object's type at +0x44, column from the
+// battle turn at gBattle+0xA10 mod 7), commits it through SelectionCallback_SetChoice, then destroys the temporary.
+void PrescriptedSelection_Update(u8* arg0) {
+    u8 choice[12];
+    s32 row = *(s32*)(*(u8**)(arg0 + 0x8) + 0x44) * 0x54;
+    s32 col = ((*(s32*)(gBattle + 0xA10) - 1) % 7) * 0xC;
+    u8* entry = lbl_8055CAB0 + row + col;
+
+    *(s32*)(choice + 0x0) = *(s32*)entry;
+    choice[0x4] = *(u8*)(entry + 0x4);
+    *(s32*)(choice + 0x8) = *(s32*)(entry + 0x8);
+    SelectionCallback_SetChoice(arg0, choice);
+    ChoiceDestroy(choice, -1);
+}
+
+// 0x8020F6A4
+void PrescriptedChoices_StaticInit(void) {
+    // (object offset from base, size, limb); handle = object offset - 0xA8.
+    static const s32 kChoice[14][3] = {
+        {0xA8, 0x68, 2},  {0xB4, 0x68, 3},  {0xC0, 0xDC, 4},  {0xCC, 0xBA, 1},
+        {0xD8, 0x136, 0}, {0xE4, 0x68, 3},  {0xF0, 0x136, 0}, {0xFC, 0x68, 2},
+        {0x108, 0x68, 3}, {0x114, 0xDC, 4}, {0x120, 0xBA, 1}, {0x12C, 0x136, 0},
+        {0x138, 0x68, 3}, {0x144, 0x136, 0},
+    };
+    u8* base = lbl_8055CA08;
+    for (s32 i = 0; i < 14; i++) {
+        u8* obj = base + kChoice[i][0];
+        fn_8020F384(obj, kChoice[i][1], 0, kChoice[i][2]);
+        __register_global_object(obj, (void (*)(void*))ChoiceDestroy, base + (kChoice[i][0] - 0xA8));
+    }
+}
+
+// 0x80214F50
+// Returns 1 when the field at +0x7C is 0, otherwise 0 (1 - value, for a flag that is 0 or 1).
+s32 fn_80214F50(u8* arg0) {
+    return 1 - *(s32*)(arg0 + 0x7C);
+}
+
+// Returns 1 unless the entry at self + arg1*0x14 + arg2*4 + 0x80 is -1 (the bit trick
+// tests for an all-ones value: 0 when t == -1, else 1).
+// 0x80215274
+s32 fn_80215274(u8* arg0, s32 arg1, s32 arg2) {
+    s32 t = *(s32*)(arg0 + arg1 * 0x14 + arg2 * 4 + 0x80);
+    return (s32)(((u32)((-1 - t) | (t + 1))) >> 31);
+}
+}
+
+// 0x8021EFE8
+extern "C" u8 fn_8021EFE8(u8* a3) {
+    return *(u8*)(a3 + 0x1F);
+}
+
+// 0x8021F32C
+// Clears the word at +0x1000.
+extern "C" void fn_8021F32C(u8* a3) {
+    *(s32*)(a3 + 0x1000) = 0;
+}
+
+extern "C" {
+// 0x8021F338
+// Appends a pointer to the list at a0 (pointers from +0, count at +0x1000).
+void fn_8021F338(u8* arg0, u8* arg1) {
+    s32 n = *(s32*)(arg0 + 0x1000);
+    *(u8**)(arg0 + n * 4) = arg1;
+    *(s32*)(arg0 + 0x1000) = n + 1;
+}
+
+// 0x8021F350
+u8* fn_8021F350(u8* p, s32 idx) {
+    return *(u8**)(p + idx * 4);
+}
+}
+
+// 0x8021F35C
+// Clears the word at +0x1000.
+extern "C" void fn_8021F35C(u8* a3) {
+    *(s32*)(a3 + 0x1000) = 0;
+}
+
+extern "C" {
+// 0x8021F368
+// Binds the sequence data (arg1) and builds the table of chunk pointers at +8
+// (each chunk: u32 size at +4, payload follows an 8 byte header).
+u8* fn_8021F368(u8* arg0, u8* arg1) {
+    u8* chunk = arg1;
+    *(u8**)(arg0 + 0x4) = arg1;
+    *(void**)(arg0 + 0x8) = MemAllocSmall(*(u16*)(arg1 + 0xA) * 4);
+    for (u16 i = 0; i < *(u16*)(*(u8**)(arg0 + 0x4) + 0xA); i++) {
+        chunk = chunk + *(s32*)(chunk + 0x4) + 8;
+        *(u8**)(*(u8**)(arg0 + 0x8) + (u32)(i * 4)) = chunk;
+    }
+    return arg0;
+}
+
+// 0x8021F3F0
+// Destructor: frees the buffer at +0x8 and frees the object itself when del > 0. Returns p.
+u8* fn_8021F3F0(u8* p, s32 del) {
+    if (p != NULL) {
+        MemFreeSmall(*(void**)(p + 0x8));
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+}
+
+// 0x8021F448
+// Returns the halfword at +0xA of the object that the pointer at +0x4 refers to.
+extern "C" u32 fn_8021F448(u8* a3) {
+    u8* obj = *(u8**)(a3 + 0x4);
+    return *(u16*)(obj + 0xA);
+}
+
+// 0x8021F454
+// Returns the halfword at +0xC of the object that the pointer at +0x4 refers to, without its top bit.
+extern "C" u32 fn_8021F454(u8* a3) {
+    u8* obj = *(u8**)(a3 + 0x4);
+    return *(u16*)(obj + 0xC) & 0x7FFFu;
+}
+
+extern "C" {
+// 0x8021F464
+// Returns the pointer stored at index arg1 of the table pointed to by +0x8.
+u8* fn_8021F464(u8* arg0, s32 arg1) {
+    u8* base = *(u8**)(arg0 + 0x8);
+    return *(u8**)(base + arg1 * 4);
+}
+
+// 0x8021F644
+// Deleting destructor: frees the track array (+4, allocated 0x10 before), name table (+8)
+// and length table (+0xC), then the object itself if del > 0.
+u8* fn_8021F644(u8* arg0, s32 arg1) {
+    if (arg0 != 0) {
+        u8* tracks = *(u8**)(arg0 + 0x4);
+        *(u8**)(arg0 + 0x1C) = lbl_80389160;
+        if (tracks != 0) {
+            MemFreeSmall(tracks - 0x10);
+        }
+        void* names = *(void**)(arg0 + 0x8);
+        if (names != 0) {
+            MemFreeSmall(names);
+        }
+        void* lens = *(void**)(arg0 + 0xC);
+        if (lens != 0) {
+            MemFreeSmall(lens);
+        }
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x8021F6D8
+// Advances playback by *arg1 ticks: while still inside the lead-in (+0x14 < +0x10) just
+// accumulates; otherwise steps the main track (+0x18), then all other tracks by the ticks
+// that were actually consumed. Returns 0 if the main track did not consume them all.
+s32 fn_8021F6D8(u8* arg0, u32* arg1) {
+    u32 lead = *(u32*)(arg0 + 0x14);
+    u32 limit = *(u32*)(arg0 + 0x10);
+    s32 ret = 1;
+    if (lead < limit) {
+        u32 t = lead + *arg1;
+        *(u32*)(arg0 + 0x14) = t;
+        if (t < limit) {
+            return 1;
+        }
+        *arg1 = t - limit;
+    }
+    s32 requested = *arg1;
+    fn_8021FB30(*(u8**)(arg0 + 0x4) + (*(s32*)(arg0 + 0x18) << 5), arg1);
+    if (*arg1 != 0) {
+        requested -= *arg1;
+        ret = 0;
+    }
+    u32 i = 0;
+    s32 off = 0;
+    while (i < fn_8021F448(*(u8**)(arg0 + 0x0))) {
+        if (i != *(u32*)(arg0 + 0x18)) {
+            u32 ticks = requested;
+            fn_8021FB30(*(u8**)(arg0 + 0x4) + off, &ticks);
+        }
+        off += 0x20;
+        i++;
+    }
+    return ret;
+}
+
+// 0x8021F7C0
+// Passes the pointer at +0 to fn_8021F454 and returns its low 16 bits.
+u32 fn_8021F7C0(u8* arg0) {
+    return (u16)fn_8021F454(*(u8**)arg0);
+}
+
+// 0x8021F8D8
+// Calls fn_8021FF78 on each 0x20-byte entry (base +0x4) for the count reported by fn_8021F448
+// of the object at +0, then clears +0x14. The second argument is not read.
+void fn_8021F8D8(u8* arg0) {
+    s32 i = 0;
+    s32 off = 0;
+
+    while (i < (s32)fn_8021F448(*(u8**)arg0)) {
+        fn_8021FF78(*(u8**)(arg0 + 0x4) + off);
+        off += 0x20;
+        i += 1;
+    }
+    *(s32*)(arg0 + 0x14) = 0;
+}
+
+// 0x8021F94C
+// Stores (u16)fn_8021F454(*arg0) * farg0 as an unsigned int at +0x10.
+void fn_8021F94C(u8* arg0, f32 farg0) {
+    u32 v = fn_8021F454(*(u8**)arg0) & 0xFFFFu;
+    f32 prod = farg0 * (f32)v;
+    *(u32*)(arg0 + 0x10) = FloatToU32(prod);   // __cvt_fp2unsigned clamps
+}
+}
+
+// 0x8021F9B8
+extern "C" s32 fn_8021F9B8(u8* a3) {
+    return *(s32*)(a3 + 0x10);
+}
+
+extern "C" {
+// 0x8021F9C0
+// Track reader constructor: binds the track data, event callback (arg3) and user pointer (arg4).
+u8* fn_8021F9C0(u8* arg0, u8* arg1, s32 arg2, void* arg3, void* arg4) {
+    *(u8**)(arg0 + 0x0) = arg1;
+    *(s32*)(arg0 + 0x4) = 0;
+    *(s32*)(arg0 + 0x8) = 0;
+    *(s32*)(arg0 + 0xC) = arg2;
+    *(s32*)(arg0 + 0x10) = 0;
+    *(void**)(arg0 + 0x14) = arg3;
+    *(void**)(arg0 + 0x18) = arg4;
+    *(u8*)(arg0 + 0x1C) = 0;
+    u8* track = fn_8021F464(arg1, arg2);
+    *(u8**)(arg0 + 0x4) = track;
+    *(u8**)(arg0 + 0x8) = track + 8;
+    *(s32*)(arg0 + 0x10) = 0;
+    *(void**)(arg0 + 0x14) = arg3;
+    *(void**)(arg0 + 0x18) = arg4;
+    *(s32*)(arg0 + 0xC) = arg2;
+    return arg0;
+}
+}
+
+// 0x8021FA80
+// Returns 1 when the first byte is 0xFF and the second byte is 3, else 0.
+extern "C" s32 fn_8021FA80(u8* a3) {
+    if (*(u8*)(a3 + 0x0) == 0xFF && *(u8*)(a3 + 0x1) == 0x3) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x8021FAA8
+// Returns 1 when the high nibble of the first byte is 9 and the third byte is not 0, else 0.
+extern "C" s32 fn_8021FAA8(u8* a3) {
+    if ((*(u8*)(a3 + 0x0) >> 4) == 0x9 && *(u8*)(a3 + 0x2) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x8021FAD4
+// Returns 1 when the first byte is 0xFF and the second byte is 0x51, else 0.
+extern "C" s32 fn_8021FAD4(u8* a3) {
+    if (*(u8*)(a3 + 0x0) == 0xFF && *(u8*)(a3 + 0x1) == 0x51) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x8021FB28
+extern "C" s32 fn_8021FB28(void) {
+    return 0;
+}
+
+extern "C" {
+// 0x8021FCF4
+// Returns the byte length of the event's data after its status byte(s): 3 for note/CC/pitch
+// (8x-Bx, Ex), 2 for program/pressure (Cx-Dx), VLQ-prefixed length for meta (FF) and sysex (F0).
+s32 fn_8021FCF4(u8* arg0, u8* ev) {
+    u32 hi = *ev >> 4;
+    if (hi == 0xE) {
+        return 3;
+    }
+    if (hi < 0xE) {
+        if (hi >= 0xC) {
+            return 2;
+        }
+        if (hi >= 8) {
+            return 3;
+        }
+    }
+    u8 status = *ev;
+    if (status == 0xFF || status == 0xF0) {
+        u8* p = ev + (status == 0xFF ? 2 : 1);
+        u32 len = 0;
+        u8 b;
+        while ((b = *p) & 0x80) {
+            p += 1;
+            len = (len | (b & 0x7F)) << 7;
+        }
+        len |= b & 0x7F;
+        return (s32)((p + 1 + len) - ev);
+    }
+    return 0;
+}
+
+// 0x8021FEFC
+// Initialises a cursor block: stores the source (arg1), the entry from fn_8021F464(arg1, arg2) at +0x4,
+// +0x8 = entry + 8, zeroes +0x10 and stores arg3, arg4 and arg2. Returns the entry.
+u8* fn_8021FEFC(u8* arg0, u8* arg1, s32 arg2, u8* arg3, s32 arg4) {
+    u8* temp;
+
+    *(u8**)arg0 = arg1;
+    temp = fn_8021F464(arg1, arg2);
+    *(u8**)(arg0 + 0x4) = temp;
+    *(u8**)(arg0 + 0x8) = temp + 8;
+    *(s32*)(arg0 + 0x10) = 0;
+    *(u8**)(arg0 + 0x14) = arg3;
+    *(s32*)(arg0 + 0x18) = arg4;
+    *(s32*)(arg0 + 0xC) = arg2;
+    return temp;
+}
+}
+
+// 0x8021FF78
+// Clears the word at +0x10 and the byte at +0x1C, and sets the word at +0x8 to the word at +0x4 plus 8.
+extern "C" void fn_8021FF78(u8* a3) {
+    *(s32*)(a3 + 0x10) = 0;
+    *(s32*)(a3 + 0x8) = *(s32*)(a3 + 0x4) + 8;
+    *(u8*)(a3 + 0x1C) = 0;
+}
+
+// 0x8021FF94
+extern "C" void fn_8021FF94(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x14) = a4;
+}
+
+// 0x8021FF9C
+extern "C" void fn_8021FF9C(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x18) = a4;
+}
+
+extern "C" {
+// 0x80220094
+// Deleting destructor: base dtor fn_8021F644 on arg0, frees it if arg1 > 0. Returns arg0.
+u8* fn_80220094(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        fn_8021F644(arg0, 0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x802200EC
+// Clears the four 0x1004-byte slots starting at +0x5C, then the block at +0x406C.
+void fn_802200EC(u8* arg0) {
+    u8* slot = arg0 + 0x5C;
+    for (s32 i = 0; i < 4; i++) {
+        fn_8021F35C(slot);
+        slot += 0x1004;
+    }
+    fn_8021F35C(arg0 + 0x406C);
+}
+}
+
+// 0x8022015C
+// Returns the byte at +0x1C of the object that the pointer at +0x50 refers to.
+extern "C" u32 fn_8022015C(u8* a3) {
+    u8* obj = *(u8**)(a3 + 0x50);
+    return *(u8*)(obj + 0x1C);
+}
+
+// 0x80220168
+extern "C" u8* fn_80220168(u8* a3) {
+    return a3 + 0x406C;
+}
+
+// 0x80220170
+extern "C" s32 fn_80220170(u8* a3) {
+    return *(s32*)(a3 + 0x5070);
+}
+
+// 0x80220178
+// Counts the word at +0x5070 up by one.
+extern "C" void fn_80220178(u8* a3) {
+    *(s32*)(a3 + 0x5070) = *(s32*)(a3 + 0x5070) + 1;
+}
+
+extern "C" {
+// 0x80220890
+// CRC32 (reflected, table at lbl_803497F0) over `len` bytes; 0 if buf is null.
+u32 fn_80220890(const u8* buf, s32 len) {
+    u32 crc = 0xFFFFFFFFu;
+    if (buf == 0) return 0;
+    if (len > 0) {
+        s32 i;
+        for (i = 0; i < len; i++) {
+            crc = (crc >> 8) ^ lbl_803497F0[(crc ^ buf[i]) & 0xFF];
+        }
+    }
+    return crc ^ 0xFFFFFFFFu;
+}
+
+// 0x802209CC
+// Tail call to memset.
+void* fn_802209CC(void* dst, s32 val, u32 n) {
+    return memset(dst, val, n);
+}
+}
+
+// 0x802209D0
+extern "C" void fn_802209D0(s32 a3) {
+    *(s32*)&lbl_805FBBD0 = a3;
+}
+
+extern "C" {
+// 0x802209D8
+// Debug record allocator: forwards to the hook in lbl_805FBBD0, or returns NULL when none is set.
+void* fn_802209D8(s32 kind) {
+    if (lbl_805FBBD0 == nullptr) {
+        return nullptr;
+    }
+    return ((void* (*)(s32))lbl_805FBBD0)(kind);
+}
+
+// 0x802209F4
+// Debug record finish: forwards (data, len) to the hook in lbl_805FBBD4 when one is set.
+void fn_802209F4(u8* data, s32 len) {
+    if (lbl_805FBBD4 != nullptr) {
+        ((void (*)(u8*, s32))lbl_805FBBD4)(data, len);
+    }
+}
+}
+
+// 0x80220A0C
+extern "C" void fn_80220A0C(s32 a3) {
+    *(u8*)lbl_805FBBD8 = (u8)a3;
+}

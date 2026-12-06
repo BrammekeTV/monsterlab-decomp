@@ -40,9 +40,9 @@ u8*   fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                         
 void*  AiCharacterFindNearestTarget(u8* p);                                            // 0x80060A28
 void   fn_800D83B8(u8* a3, s32 a4);                                  // 0x800D83B8
 void*  TextureLoadShared(const char* name);                                // 0x80109330 (texture lookup by name)
-s32    fn_801138F8(void);                                            // 0x801138F8
+
 s32    IngredientSelection_IsActive(void);                                            // 0x80119B78
-s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
+
 BOOL   fn_80142358(void);                                            // 0x80142358
 u64    fn_801425DC(u8* timer);                                       // 0x801425DC
 void   fn_8015EB28(u8* a, f32* outA, f32* outB);                     // 0x8015EB28
@@ -50,8 +50,7 @@ void   DebugDrawZcullStats(void);                                            // 
 void   fn_8016DAE8(void);                                            // 0x8016DAE8
 void   fn_80188E5C(u8* p);                                           // 0x80188E5C
 void   fn_80188F00(const char* fmt, ...);                            // 0x80188F00
-void   fn_8018A78C(void* p);                                         // 0x8018A78C
-void   fn_801EC03C(u8* p);                                           // 0x801EC03C
+
 void   fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
 u8*    Fighter_Init(u8* p, s32 a);                                    // 0x8020E530 (a is really an owner pointer)
 void   FighterSlot_Delete(u8* p, s32 del);                                  // 0x8020E864
@@ -73,7 +72,7 @@ extern const char lbl_80359ECC[];          // 0x80359ECC ("projectile")
 extern u8   lbl_80412998[];                // 0x80412998 (render stats block)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
 extern void* lbl_805FB0DC;                 // 0x805FB0DC (active conversation object)
-extern s32  lbl_805F90A0;                  // 0x805F90A0
+
 extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
 extern u8   lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
@@ -105,7 +104,7 @@ extern "C++" void* gStringTable2;         // 0x805FB90C
 
 typedef void (*VFn)(void* self);
 typedef void (*VFnA)(void* self, s32 a);
-typedef void* (*VGetFn)(void* self);
+
 typedef s32 (*VIntFn)(void* self);
 
 extern "C" {
@@ -166,12 +165,6 @@ u32 /*0x06*/ CreateProjectileEntityCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
     return 1;
 }
 
-// 0x8013EA68
-// Script callback: true when the current lab selection equals lbl_805F90A0.
-ScriptValue CurrentlySelected(void) {
-    return fn_801138F8() == lbl_805F90A0;
-}
-
 // 0x8001B898
 // Script callback: tears down the operating table manager: clears the zone-loaded flags, leaves the
 // phase-7 world state, releases the five slot records and finally deletes the manager.
@@ -222,25 +215,6 @@ void DeInitializeOperatingTable(void) {
         }
         lbl_805FAF78 = NULL;
     }
-}
-
-// 0x8004FE6C
-// Script callback (type 0x7): releases an entity part: lets its sub-object (virtual slot 0xC) run
-// its slot 0x10, frees the list at +0x94 when it has entries and the buffer at +0xA0. Returns true.
-u32 /*0x06*/ DeallocEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
-    u8* obj = (u8*)(uintptr_t)a0;
-    if ((*(VIntFn*)(*(u8**)obj + 0xC))(obj) != 0) {
-        u8* sub = (u8*)(*(VGetFn*)(*(u8**)obj + 0xC))(obj);
-        (*(VFn*)(*(u8**)sub + 0x10))(sub);
-    }
-    if (*(s32*)(obj + 0x94) > 0) {
-        fn_801EC03C(obj + 0x94);
-    }
-    u8* buf = *(u8**)(obj + 0xA0);
-    if (buf != NULL) {
-        fn_8018A78C(buf);
-    }
-    return 1;
 }
 
 // 0x8016DAF4
@@ -367,18 +341,6 @@ void DeinitChallenge(void) {
         }
     }
     fn_80021BE4();
-}
-
-// 0x8004FF60
-// Script callback (type 0x7): if the part has a record at +4, detaches it from the world and clears
-// it. Returns true.
-u32 /*0x06*/ DemolishEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
-    u8* obj = (u8*)(uintptr_t)a0;
-    if (*(s32*)(obj + 0x4) != 0) {
-        fn_8012E7B0(gWorldState, obj, 0);
-        *(s32*)(obj + 0x4) = 0;
-    }
-    return 1;
 }
 
 // 0x8010C818

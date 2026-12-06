@@ -394,48 +394,4 @@ s32 fn_8022EC08(u8* lab, PartInstance* part) {
     return 0;
 }
 
-// 0x8020BE20
-// Initializes the input-mapping table of the child object: owner pointer, default button index table
-// (+0x88..+0x108), ten zeroed floats at +0xC..+0x30 and zeroed ints at +0x10C..+0x130.
-void* AiSelection_Init(u8* obj, u8* owner) {
-    *(s32*)(obj + 0xD0) = 0xB;
-    *(u8**)obj = owner;
-    *(s32*)(obj + 0x88) = 0;
-    *(s32*)(obj + 0x8C) = 1;
-    *(s32*)(obj + 0x90) = 1;
-    *(s32*)(obj + 0x94) = 2;
-    *(s32*)(obj + 0x98) = -1;
-    *(s32*)(obj + 0x9C) = 3;
-    *(s32*)(obj + 0xA0) = -1;
-    *(s32*)(obj + 0xA4) = -1;
-    *(s32*)(obj + 0xA8) = 9;
-    *(s32*)(obj + 0xB4) = 7;
-    *(s32*)(obj + 0xC0) = 5;
-    *(s32*)(obj + 0xCC) = 3;
-    *(s32*)(obj + 0xD8) = 1;
-    *(s32*)(obj + 0xAC) = 0xE;
-    *(s32*)(obj + 0xB8) = 0xD;
-    *(s32*)(obj + 0xC4) = 0xC;
-    *(s32*)(obj + 0xDC) = 0xA;
-    *(s32*)(obj + 0xB0) = 8;
-    *(s32*)(obj + 0xBC) = 6;
-    *(s32*)(obj + 0xC8) = 4;
-    *(s32*)(obj + 0xD4) = 2;
-    *(s32*)(obj + 0xE0) = 0;
-    *(s32*)(obj + 0xE4) = 0x11;
-    *(s32*)(obj + 0xE8) = 0x11;
-    *(s32*)(obj + 0xEC) = 0x10;
-    *(s32*)(obj + 0xF0) = 0xF;
-    *(s32*)(obj + 0xF4) = 0xF;
-    *(s32*)(obj + 0xF8) = 2;
-    *(s32*)(obj + 0xFC) = 2;
-    *(s32*)(obj + 0x100) = 1;
-    *(s32*)(obj + 0x104) = 0;
-    *(s32*)(obj + 0x108) = 0;
-    for (s32 off = 0xC; off <= 0x30; off += 4) *(f32*)(obj + off) = 0.0f;
-    for (s32 off = 0x10C; off <= 0x130; off += 4) *(s32*)(obj + off) = 0;
-    *(s32*)(obj + 0x4) = *(s32*)(owner + 0x44);
-    return obj;
-}
-
 }  // extern "C"

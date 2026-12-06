@@ -16,17 +16,15 @@ extern f32 lbl_805FFCB0;      // float constant (fn_801C37F4)
 extern f32 lbl_805FFCB4;      // float constant (fn_801C37F4)
 
 typedef void (*VFnObj)(u8*);
-typedef void (*VFnObjF32)(u8*, f32);
 
 extern "C" {
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
-void fn_800696C4(u8* p, s32 a1);
-void fn_8006AADC(u8* p, f32 delta);
+
 void fn_800C5F50(u8* p);
 void fn_80126718(u8* arg0);
 void fn_8018D4CC(void* p);
 void* fn_801D40E0(s32 n);
-void fn_801ED130(u8* p);
+
 void fn_801EE144(u8* p);
 void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the lbl_804DD100 pool
 }
@@ -43,21 +41,6 @@ s32 fn_801A7E4C(u8* arg0) {
     }
     fn_8018D4CC(arg0);
     return 0;
-}
-
-// 0x8004ED00
-void fn_8004ED00(u8* arg0, s32 arg1) {
-    fn_800696C4(arg0, arg1);
-    if (arg1 != 0) {
-        fn_801ED130(arg0 + 0x94);
-        *(u8*)(arg0 + 0x38E) = 0;
-    }
-}
-
-// 0x8004ED50
-void fn_8004ED50(u8* arg0, f32 farg0) {
-    fn_8006AADC(arg0, farg0);
-    (*(VFnObjF32*)(*(u8**)arg0 + 0x74))(arg0, farg0);
 }
 
 // 0x8008C0B4

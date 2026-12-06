@@ -24,10 +24,9 @@ s32   SaveGameWrite(const char* name, const void* data, u32 size);    // 0x80011
 }
 
 extern "C" {
-u32   AlertGetLastError(void);                                         // 0x80140B58
+
 u8*   GetGlobalSettings(void);
-BOOL  MatchupIsActive(void);
-void  MatchupSetReady(BOOL ready);                                     // 0x8013F2A4
+
 void  PartSetDef(PartInstance* p, s32 def);                            // 0x8021D43C
 void  PartSetDefect(u8* p, s32 d);                                     
 void  PartSetEnhancement(u8* p, s32 e);
@@ -36,7 +35,7 @@ void  PartSetQuality(PartInstance* p, s32 q);
 void  PartSetTier(PartInstance* p, u8 tier);
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);         // 0x80209E70
 u32   RandomU32(void);                                                 // 0x80143460
-void* ScreenSetFindElement(void* set, u32 hash);                       // 0x80198F18
+
 void* ScreenSetFindWidget(void* set, u32 hash);
 void* ScreenSetsCurrent(void* sets);                                   // 0x8018D1E4
 void* SpawnHelper(void* owner, s32 arg);                               // 0x8000C478
@@ -44,7 +43,7 @@ s32   SpecPower(const u8* spec);                                       // 0x8021
 u32   StringHash(const char* s);
 int   SysSprintf(char* buf, const char* fmt, ...);                     // 0x80142EFC
 void  UIPlayAnim(void* el, u32 anim);                                  // 0x8019BE40
-void  UISetProgress(void* obj, f32 t);
+
 void  UISetText(void* el, const char* text, s32 a);
 void* UIWidgetFindChild(void* widget, u32 hash);                       // 0x80199AEC
 BOOL  WorldLoadLevelZones(s32 level);                                  // 0x80126AB0
@@ -52,7 +51,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  
 void  fn_8001D4FC(u8* mgr);
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);
 s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
-s32   fn_8004E300(void* a, s32 b);
+
 u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
@@ -60,19 +59,10 @@ void  fn_800974AC(u8* obj, s32 a);                                     // 0x8009
 void  fn_80123954(s32 v, u8* save);                                    // 0x80123954
 void  fn_80133698(u8* world, s32 zone);                                // 0x80133698
 void  fn_80133840(u8* world, s32 zone);                                // 0x80133840
-const char* fn_8013E3F0(void);                                         // 0x8013E3F0 (returns &lbl_803F2088)
-f32   fn_8013E3FC(void);                                               // 0x8013E3FC
-f32   fn_8013E404(void);                                               // 0x8013E404
-f32   fn_8013E40C(void);                                               // 0x8013E40C
-f32   fn_8013E414(void);                                               // 0x8013E414
-u8    fn_8013E444(void);                                               // 0x8013E444 (returns lbl_805FB3B3)
-s32   fn_8013E44C(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
-const char* fn_8013E774(void);                                         // 0x8013E774 (returns &lbl_803F2210)
-void  fn_80140B8C(s32 mask);                                           // 0x80140B8C (clears bits in lbl_805FB418)
+
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);            // 0x80146180 (rotate quat about axis)
 void  fn_8018A948(u8* obj, f32 t);                                     // 0x8018A948
-s32   fn_801A3010(void* obj, void* data);                              // 0x801A3010
-void* fn_801B7198(void* anim, s32 a);                                  // 0x801B7198
+
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 BOOL  fn_801C6634(u8* col);                                            // 0x801C6634
 s32   fn_801C71EC(u8* key);                                            // 0x801C71EC
@@ -81,7 +71,7 @@ void* fn_801D40E0(s32 n);                                              // 0x801D
 s32   fn_801E5F48(u8* pool, const char* name, u32 hash);               // 0x801E5F48
 s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E6040
 s32   fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
-void  fn_801F5724(u32 button);                                         // 0x801F5724
+
 void* fn_80209814(void* v);                                            // 0x80209814
 void* SaveSnapshot_Init(void* p);                                            // 0x8022ED60
 u8*   SaveSnapshot_Delete(u8* p, s32 del);                                     // 0x8022ED98
@@ -98,58 +88,25 @@ extern "C++" u32*  gZoneBase;      // 0x803C7434 (world_alloc.cpp)
 extern u8   gIdPool[];             // 0x8048A8F0
 extern u8   gLevelFlags[];         // 0x80369D60: 0x20 bytes per level, name pointer at +0, hash at +4
 extern u8   gWorldState[];         // 0x803E6D00
-extern s8   lbl_803F2098[];        // 0x803F2098 (text buffer)
-extern u8   lbl_803F20C4[];        // 0x803F20C4
-extern f32  lbl_80346014[];        // 0x80346014 (3-float offset)
-extern u8   lbl_80556E80[];        // 0x80556E80
+
 extern const char lbl_8036A5F0[];  // 0x8036A5F0 (string)
 extern const char lbl_805F8200[];  // 0x805F8200 (empty string)
-extern f32  lbl_805F9070;          // 0x805F9070 (inspect widget position x, -1 = unset)
-extern f32  lbl_805F9074;          // 0x805F9074
-extern f32  lbl_805F9078;          // 0x805F9078
-extern u8   lbl_805F9080;          // 0x805F9080
-extern u8   lbl_805F9081;          // 0x805F9081
-extern f32  lbl_805F9084;          // 0x805F9084 (matchup element position x, -1 = unset)
-extern f32  lbl_805F9088;          // 0x805F9088
-extern f32  lbl_805F908C;          // 0x805F908C
-extern f32  lbl_805F9090;          // 0x805F9090
-extern f32  lbl_805F9094;          // 0x805F9094
-extern f32  lbl_805F9098;          // 0x805F9098
+
 extern u8*  lbl_805FAF78;          // 0x805FAF78 (lightning manager)
 extern s32  lbl_805FB2C8;          // 0x805FB2C8
 extern s32  lbl_805FB2CC;          // 0x805FB2CC
 extern u8*  lbl_805FB2D0;          // 0x805FB2D0
 extern u8   lbl_805FB2D5;          // 0x805FB2D5
-extern s32  lbl_805FB3A8;          // 0x805FB3A8
-extern s32  lbl_805FB3AC;          // 0x805FB3AC
-extern s8   lbl_805FB390;          // 0x805FB390
-extern s32  lbl_805FB394;          // 0x805FB394
-extern s8   lbl_805FB3B0;          // 0x805FB3B0
-extern s8   lbl_805FB3B1;          // 0x805FB3B1
-extern u8   lbl_805FB3B2;          // 0x805FB3B2
-extern u8*  lbl_805FB3BC;          // 0x805FB3BC
-extern u8*  lbl_805FB3C8;          // 0x805FB3C8
-extern s32  lbl_805FB3CC;          // 0x805FB3CC
-extern s32  lbl_805FB3E0;          // 0x805FB3E0
-extern s32  lbl_805FB3E8;          // 0x805FB3E8
-extern f32  lbl_805FB410;          // 0x805FB410
-extern u8   lbl_805FB414;          // 0x805FB414
+
 extern u8   lbl_805FB710[];        // 0x805FB710 (3-byte default key)
 extern u8*  lbl_805FB8D8;          // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
 extern void* lbl_805FBBAC;         // 0x805FBBAC
 extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 extern f32  lbl_80600020;          // 0x80600020 (0.0f)
 extern f32  lbl_805FDC48;          // 0x805FDC48 (0.16f)
-extern f32  lbl_805FEFA0;          // 0x805FEFA0 (-1.0f sentinel)
-extern f32  lbl_805FEFA4;          // 0x805FEFA4 (0.0f)
-extern f32  lbl_805FEFB0;          // 0x805FEFB0 (-1.0f sentinel)
+
 }
 
-static const u32 kHashHealth = 0x3E22E495u;   // "health"
-static const u32 kHashEnergy = 0x67E9BE17u;   // "energy"
-static const u32 kHashAttack = 0xB738EABDu;   // "attack"
-static const u32 kHashDefense = 0xE4E00B6Fu;  // "defense"
-static const u32 kHashTimer = 0x9D841CAAu;    // "timer"
 static const u32 kHashDeactivate = 0xF5A9CE6Cu;   // "deactivate"
 static const u32 kHashConnecting = 0x42AFE7BCu;   // "connecting"
 static const u32 kHashAttention = 0x4CE15F62u;    // "attention"
@@ -581,143 +538,6 @@ void SaveManager_EraseData(s32 a0) {
         __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
         operator_delete(save);
     }
-}
-
-// 0x8013C6CC
-// Script callback InspectOpponentUpdate: while a matchup is active, fills the stat bars and name
-// text once, keeps the inspect widget positioned (with the +0x80346014 offset while its animation
-// is in state 13), and updates the matchup ready flag and the countdown text.
-void InspectOpponentUpdate(void) {
-    typedef void (*Fn)(u8*, s32);
-    if (MatchupIsActive() == 0) return;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    u8* widget = (u8*)ScreenSetFindWidget(set, 0xFEE5B157u);
-    if (widget != NULL) {
-        if (lbl_805FB390 == 0) {
-            lbl_805FB390 = 1;
-            u8* bar = (u8*)UIWidgetFindChild(widget, kHashHealth);
-            if (bar != NULL) UISetProgress(bar, fn_8013E3FC());
-            bar = (u8*)UIWidgetFindChild(widget, kHashEnergy);
-            if (bar != NULL) UISetProgress(bar, fn_8013E404());
-            bar = (u8*)UIWidgetFindChild(widget, kHashAttack);
-            if (bar != NULL) UISetProgress(bar, fn_8013E40C());
-            bar = (u8*)UIWidgetFindChild(widget, kHashDefense);
-            if (bar != NULL) UISetProgress(bar, fn_8013E414());
-            bar = (u8*)UIWidgetFindChild(widget, 0x2EADCD52u);
-            if (bar != NULL) UISetText(bar, fn_8013E3F0(), 1);
-        }
-        u8* el = (u8*)UIWidgetFindChild(widget, 0x60B15D91u);
-        if (el != NULL) {
-            if (lbl_805FEFA0 == lbl_805F9070) {
-                lbl_805F9070 = *(f32*)(el + 0x68);
-                lbl_805F9074 = *(f32*)(el + 0x6C);
-                lbl_805F9078 = *(f32*)(el + 0x70);
-            }
-            fn_801A3010(el, (void*)(intptr_t)fn_8013E44C());
-            f32 pos[3];
-            pos[1] = lbl_805F9074;
-            pos[0] = lbl_805F9070;
-            pos[2] = lbl_805F9078;
-            void* anim = fn_801B7198(el + 0x140, 0);
-            if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
-                pos[0] = pos[0] + lbl_80346014[0];
-                pos[1] = pos[1] + lbl_80346014[1];
-                pos[2] = pos[2] + lbl_80346014[2];
-            }
-            *(f32*)(el + 0x68) = pos[0];
-            *(f32*)(el + 0x6C) = pos[1];
-            *(f32*)(el + 0x70) = pos[2];
-            (*(Fn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
-            if (!(*(s32*)(el + 0x64) & 2) && lbl_805FB394 == 0) lbl_805FB394 = 3;
-            if (lbl_805FB394 > 0) {
-                lbl_805FB394 = lbl_805FB394 - 1;
-                if (lbl_805FB394 == 0) {
-                    UIElement_SetVisibleFlag(0x379F79BDu, 0);
-                    (*(Fn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-                }
-            }
-        }
-    }
-    if (fn_8013E444() == 1) MatchupSetReady(1);
-    else MatchupSetReady(0);
-    if (lbl_805FB414 == 1) {
-        u8* w = (u8*)ScreenSetFindWidget(set, 0x43538242u);
-        if (w != NULL && UIWidgetFindChild(w, kHashTimer) != NULL) {
-            u8* txt = (u8*)UIWidgetFindChild(w, 0x29DD4A4Eu);
-            if (txt != NULL) {
-                if (lbl_805FEFA4 == lbl_805FB410) fn_801F5724(0x2000);
-                char buf[16];
-                SysSprintf(buf, "0:%0.02d", (s32)lbl_805FB410);
-                UISetText(txt, buf, 1);
-            }
-        }
-    }
-}
-
-// 0x8013CC60
-// Script callback MatchupInit: resets the matchup UI state, caches the two screen elements'
-// positions, fills the name/stat texts of the matchup widget, then clears two flag bits and
-// switches to the MP section with hit boxes on. Does nothing while the last alert is 0x9D31BDAB.
-void MatchupInit(void) {
-    if (AlertGetLastError() == 0x9D31BDABu) return;
-    lbl_805FB3B0 = 0;
-    lbl_805FB3B1 = 0;
-    lbl_805FB3B2 = 0;
-    lbl_805F9080 = 1;
-    lbl_805F9081 = 1;
-    lbl_805FB3E8 = 0;
-    lbl_805FB3E0 = 1;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        u8* el = (u8*)ScreenSetFindElement(set, 0x8FB60C54u);
-        lbl_805FB3BC = el;
-        if (el != NULL && lbl_805FEFB0 == lbl_805F9084 && lbl_805FEFB0 == lbl_805F9088 && lbl_805FEFB0 == lbl_805F908C) {
-            lbl_805F9084 = *(f32*)(el + 0x68);
-            lbl_805F9088 = *(f32*)(el + 0x6C);
-            lbl_805F908C = *(f32*)(el + 0x70);
-        }
-        el = (u8*)ScreenSetFindElement(set, 0x6530D136u);
-        lbl_805FB3C8 = el;
-        if (el != NULL) {
-            lbl_805F9090 = *(f32*)(el + 0x68);
-            lbl_805F9094 = *(f32*)(el + 0x6C);
-            lbl_805F9098 = *(f32*)(el + 0x70);
-        }
-        if (lbl_805FB3CC != 0) *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
-        u8* widget = (u8*)ScreenSetFindWidget(set, 0x9631294Eu);
-        if (widget != NULL && UIWidgetFindChild(widget, 0x4DD41D3Du) != NULL) {
-            u8* a = (u8*)UIWidgetFindChild(widget, 0x514126CCu);
-            u8* b = (u8*)UIWidgetFindChild(widget, 0xC3F30972u);
-            if (a != NULL && b != NULL) {
-                UISetText(a, (const char*)(lbl_80556E80 + 0xB40), 1);
-                UISetText(b, fn_8013E774(), 1);
-            }
-            char buf[16];
-            a = (u8*)UIWidgetFindChild(widget, 0x9C492A14u);
-            b = (u8*)UIWidgetFindChild(widget, 0x674FFA87u);
-            if (a != NULL && b != NULL) {
-                SysSprintf(buf, "%d", *(s32*)(lbl_805FBBE0 + 0xA28));
-                UISetText(a, buf, 1);
-                SysSprintf(buf, "%d", *(s32*)(lbl_805FBBE0 + 0xA2C));
-                UISetText(b, buf, 1);
-            }
-            a = (u8*)UIWidgetFindChild(widget, 0xC8487776u);
-            if (a != NULL) UISetText(a, (const char*)lbl_803F2098, 1);
-            a = (u8*)UIWidgetFindChild(widget, 0xEBD7F8E4u);
-            b = (u8*)UIWidgetFindChild(widget, 0xDA859649u);
-            if (a != NULL && b != NULL) {
-                SysSprintf(buf, "%d", lbl_805FB3A8);
-                UISetText(a, buf, 1);
-                SysSprintf(buf, "%d", lbl_805FB3AC);
-                UISetText(b, buf, 1);
-            }
-        }
-    }
-    fn_80140B8C(0x10);
-    fn_80140B8C(8);
-    SetMPSection(0x9D31BDABu);
-    SetHitBoxes(1);
 }
 
 // 0x80107580

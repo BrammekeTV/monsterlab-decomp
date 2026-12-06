@@ -3,9 +3,9 @@
 #include "types.h"
 
 extern "C" {
-void  MemFreeSmall(void* p);                                    // 0x801D4340
+
 s32   RaySceneTest(void* ray);                                  // 0x80070458
-void  TextureRelease(void* tex);                                // 0x80184028
+
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                 // 0x801D426C
 u8*   fn_800216B8(u8* p, s32 del);                              // 0x800216B8 (base destructor)
@@ -21,14 +21,11 @@ u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
 void  fn_8032F358(void* obj, void* cb);                         // 0x8032F358
 }
 
-// Globals (C++ linkage, as defined in the other files).
-extern "C++" u8*    lbl_803C5308[];      // 0x803C5308 (4 cached texture slots)
 extern "C++" u8     lbl_80357528[];      // 0x80357528 (vtable of the object at p)
 extern "C++" u8     lbl_80358050[];      // 0x80358050 (vtable of the object at p)
 extern "C++" void*  lbl_805FAFC0;        // 0x805FAFC0
 extern "C++" u8*    lbl_805FB008;        // 0x805FB008 (global object pointer)
-extern "C++" s32    lbl_805FB090;        // 0x805FB090 (cache use counter)
-extern "C++" void*  lbl_805FB094;        // 0x805FB094 (cached block)
+
 extern "C++" f32    lbl_803473F0[];      // 0x803473F0 (f32 table indexed by RaySceneTest)
 extern "C++" f32    lbl_805FE47C;        // 0x805FE47C (lower clamp)
 extern "C++" f32    lbl_805FE488;        // 0x805FE488 (upper clamp)
@@ -54,32 +51,6 @@ static void SetListObjBit0(u8* p, s32 on) {
 }
 
 extern "C" {
-
-// 0x80044FA4
-// Drops one use of the cached texture set; on the last use releases the four textures in
-// lbl_803C5308 that reach zero references and frees the cached block.
-void CombatHudState_Release(void) {
-    lbl_805FB090 = lbl_805FB090 - 1;
-    if (lbl_805FB090 != 0) {
-        return;
-    }
-    void* block = lbl_805FB094;
-    if (block == NULL) {
-        return;
-    }
-    for (s32 i = 0; i < 4; i++) {
-        u8* tex = lbl_803C5308[i];
-        if (tex != NULL) {
-            s32 refs = *(s32*)(tex + 0x24) - 1;
-            *(s32*)(tex + 0x24) = refs;
-            if (refs == 0) {
-                TextureRelease(tex);
-            }
-            lbl_803C5308[i] = NULL;
-        }
-    }
-    operator_delete(block);
-}
 
 // 0x800C8900
 // Adds delta times the table entry for RaySceneTest(p) to the float at +0 and clamps the result
@@ -161,18 +132,6 @@ void fn_801C7E0C(u8* p, s32 on) {
         }
         obj = (nextLink != NULL) ? nextLink + 8 : NULL;
     }
-}
-
-// 0x8021F3F0
-// Destructor: frees the buffer at +0x8 and frees the object itself when del > 0. Returns p.
-u8* fn_8021F3F0(u8* p, s32 del) {
-    if (p != NULL) {
-        MemFreeSmall(*(void**)(p + 0x8));
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
 }
 
 // 0x800B6338

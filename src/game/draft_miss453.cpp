@@ -9,7 +9,7 @@ extern "C++" void fn_800C5348(u8* p, u8* owner);   // 0x800C5348 (C++ linkage in
 
 extern "C" {
 extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
-extern u8 lbl_803C2A20[];          // 0x803C2A20 (+0x820: flag byte)
+
 extern u8 lbl_8035AD08[];          // vtable
 extern u8 lbl_8035DC48[];          // vtable
 extern u8 lbl_805FB140[];          // pointer slot (welding state)
@@ -36,12 +36,9 @@ void*  UIWidgetFindChild(void* widget, u32 hash);
 void*  fn_80070F4C(void);                                  // 0x80070F4C
 void   fn_800715B8(u8* p, s32 a);                          // 0x800715B8
 void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
-u32    PadGetButtons(s32 chan);
+
 BOOL   PadButtonHeld(s32 button);
-s32    RoundGetAttacker(void* round);
-char*  BattleRoleLabel(s32 idx, u8* buf);                      // 0x80040F20
-char*  BattleSideLabel(s32 idx, u8* buf);                      // 0x80040EFC
-s32    BattleScene_GetMode(void);                                  // 0x80041A8C
+
 u8*    AnimSetGetClip(void* set, s32 index);
 s32    fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj);  // 0x801AC944
 void   fn_801AC8A0(u8* a, s32 b, u8* obj);                 // 0x801AC8A0
@@ -104,30 +101,6 @@ void fn_8003CE20(u8* arg0, s32 arg1, s32 arg2) {
         u32 m = (u32)(s32)(lbl_805FD08C * *(f32*)(arg0 + 0x20));
         *(f32*)(arg0 + 0x4) = (f32)(RandomU32() % m) / lbl_805FD08C;
     }
-}
-
-// 0x80041994
-// Per-frame menu check: when no pad button is held, BattleScene_GetMode() bit 0 is set and the byte at
-// +0xC is nonzero, refreshes the two name buffers for both sides (with the side flag at lbl_803C2A20+0x820
-// forced to 1); otherwise calls the object's slot-0x14 update.
-void StepListener_Update(u8* arg0) {
-    u8 buf0[0x100];
-    u8 buf1[0x100];
-    if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0 || !(BattleScene_GetMode() & 1) || *(u8*)(arg0 + 0xC) == 0) {
-        (*(void (**)(u8*))(*(u8**)arg0 + 0x14))(arg0);
-        return;
-    }
-    u8* round = *(u8**)(arg0 + 0x4);
-    u8 saved = *(u8*)(lbl_803C2A20 + 0x820);
-    s32 i = 0;
-    *(u8*)(lbl_803C2A20 + 0x820) = 1;
-    do {
-        s32 isAttacker = (RoundGetAttacker(round) == i);
-        BattleRoleLabel(isAttacker, buf0);
-        BattleSideLabel(i, buf1);
-        i += 1;
-    } while (i < 2);
-    *(u8*)(lbl_803C2A20 + 0x820) = saved;
 }
 
 // 0x80053AF8

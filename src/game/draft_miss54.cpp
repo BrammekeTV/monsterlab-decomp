@@ -13,19 +13,12 @@ extern "C++" void* gEventMgr;           // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
 extern "C" {
 extern u8 gWorldState[];                // 0x803E6D00
-extern const u32 kAbilityEffects[];     // 0x80388258
+
 u8* GetGlobalSettings(void);            // 0x801D2BF8
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void fn_801BC350(u8* a, u8* b);         // 0x801BC350
 void fn_801BB478(u8* p, s32 a1);        // 0x801BB478
-u8* fn_80216658(GameDb* db, s32 key);   // 0x80216658
-u32 EffectEmitter(void* db, s32 effect, s32 limb);   // 0x800523B8
-void fn_801EBFBC(u8* arg0, u8* arg1);          // 0x801EBFBC
-void fn_801DA5F4(u8* dst, u8* src, s32 mode);          // 0x801DA5F4
-void fn_8018C0A8(u8* h, void* a);       // 0x8018C0A8
-void fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2CC
-void fn_8018A948(u8* obj, f32 t);       // 0x8018A948
-void EntityUpdate(void* entity);        // 0x80010298
+
 void fn_8010B200(f32* out, void* a, f32 t);   // 0x8010B200
 void fn_800776C8(u8* p);                // 0x800776C8
 void fn_80077820(u8* p);                // 0x80077820
@@ -270,54 +263,6 @@ void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2) {
         *(s32*)(arg0 + 0x28) |= 0x30;
     }
     if (*(s32*)(arg0 + 0x4) == -1) fn_801BB478(arg0, 0);
-}
-
-// 0x8004E8E8
-// Once per entity (flag +0x38E): plays the three ability effects of its first part at the
-// matching emitters when the game db flag at +0x10 is 1.
-void fn_8004E8E8(u8* arg0) {
-    typedef u8* (*GetPart)(u8*);
-    #define PART() ((*(GetPart*)(*(u8**)arg0 + 0xCC))(arg0))
-    if (*(u8*)(arg0 + 0x38F) != 0 && PART() != 0 && *(void**)PART() != NULL && *(u8*)(arg0 + 0x38E) == 0) {
-        u8* list = fn_80216658(gGameDb, **(s32**)PART());
-        if (list != NULL && *(s32*)((u8*)gGameDb + 0x10) == 1) {
-            u8* e = list;
-            for (s32 i = 0; i < 3; i++, e += 4) {
-                if (*(s32*)(e + 0x4) != -1 && *(s32*)(e + 0x10) != -1) {
-                    u32 em = EffectEmitter(gGameDb, *(s32*)(e + 0x10), *(s32*)(PART() + 0x4));
-                    PlayAttachedParticleEffectAtEmitter(arg0, kAbilityEffects[*(s32*)(e + 0x4)], em);
-                }
-            }
-        }
-        *(u8*)(arg0 + 0x38E) = 1;
-    }
-    #undef PART
-}
-
-// 0x8004FCB4
-// Copies the state (+0x9C, +0x94 list, colour/param block +0xC8..+0xF8) from arg1 into arg0 and
-// refreshes arg0's model instance. Returns 1.
-s32 fn_8004FCB4(u8* arg0, u8* arg1) {
-    typedef u8* (*VFn0)(u8*);
-    typedef void (*VFn20)(u8*, s32, f32);
-    if (arg1 != NULL) {
-        *(s32*)(arg0 + 0x9C) = *(s32*)(arg1 + 0x9C);
-        if (*(s32*)(arg1 + 0x94) > 0) fn_801EBFBC(arg0 + 0x94, arg1 + 0x94);
-        if (*(s32*)(arg0 + 0x90) != 0) {
-            u8* m = (*(VFn0*)(*(u8**)arg1 + 0xC))(arg1);
-            if (m != 0) fn_801DA5F4(*(u8**)(arg0 + 0x90), m, 1);
-            for (s32 o = 0xC8; o <= 0xE8; o += 4) *(f32*)(arg0 + o) = *(f32*)(arg1 + o);
-            for (s32 o = 0xEC; o <= 0xF8; o += 4) *(s32*)(arg0 + o) = *(s32*)(arg1 + o);
-            fn_8018C0A8(*(u8**)(arg0 + 0xA0), (*(VFn0*)(*(u8**)arg0 + 0xC))(arg0));
-            u8* h = *(u8**)(arg1 + 0xA0);
-            fn_8018B2CC(*(u8**)(arg0 + 0xA0), *(u8**)(*(u8**)(*(u8**)h + 0x14) + 0x14), 0, 0, 0.075f, 0.075f);
-            fn_8018A948(*(u8**)(arg0 + 0xA0), 0.0f);
-            *(s32*)(arg0 + 0xB8) |= 4;
-            EntityUpdate(arg0);
-            (*(VFn20*)(*(u8**)arg0 + 0x20))(arg0, 0, 0.0f);
-        }
-    }
-    return 1;
 }
 
 // 0x8005FD4C

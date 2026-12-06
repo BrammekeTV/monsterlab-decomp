@@ -22,7 +22,7 @@ typedef s32  (*ShapeFn)(u8*, u8*);
 
 extern "C" {
 void   CharacterStartReaction(void* ch);                         // 0x8004E3D0
-void   CombatHudRefreshActions(void);                            // 0x800476D8
+
 void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void   EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801B9F98
@@ -51,7 +51,7 @@ u32    fn_8003F858(void);                                        // 0x8003F858
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
 u32    fn_80044C0C(void);                                        // 0x80044C0C
 void   CombatHud_ResetSelection(void);                                        // 0x80046F5C
-void   fn_8004739C(s32 action);                                  // 0x8004739C
+
 s32    CharacterGetPartHealth(u8* fighter, s32 slot);                       // 0x8004E2A4
 void   LimbPlayReactionNamed(void* limb, s32 idx, s32 a, s32 b);           // 0x8004F310
 void   fn_800699E4(u8* prop, u32 state, f32 t);                  // 0x800699E4
@@ -114,14 +114,13 @@ u8*    fn_801D8D80(char* path, const char* name);                // 0x801D8D80 (
 void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EB94C(void* p);                                     // 0x801EB94C
-u32    fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
-void   fn_801EC8C4(u8* p, u32 a, u32 b);                         // 0x801EC8C4
+
 void   fn_801ED130(void* p);                                     // 0x801ED130
 void   fn_801FD730(u8* audio);                                   // 0x801FD730
 void   fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
 void*  fn_80209814(void* v);                                     // 0x80209814
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
-s32    FighterPartIsBroken(u8** slot);                                   // 0x80212E28
+
 s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
 s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
 s32    fn_8026829C(u32* freeBlocks, u32* freeInodes);            // 0x8026829C
@@ -140,9 +139,7 @@ extern u8*  gDebrisEffect;               // 0x805FB2E4
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
-extern s32  gSelectedPart;               // 0x805F8650 (combat_hud.cpp)
-extern s32  gHighlightedAction;          // 0x805F8654 (combat_hud.cpp)
-extern s32  gPartSlotState[];            // 0x803C52E0 (combat_hud.cpp)
+
 extern u8   gWorldState[];               // 0x803E6D00 (first word points to the world block)
 extern const char lbl_80381318[];        // 0x80381318 (log: cursor not defined)
 extern const char lbl_80381868[];        // 0x80381868 (UI script log strings)
@@ -250,46 +247,6 @@ void ShowSelectionHUD(void) {
     }
     SendNISSignal(0x10A8EECC);
     lbl_805FB0BE[0] = 1;
-}
-
-// 0x80046FE4
-// Highlights an action (-1 clears it). For a real action it looks up the action type of the selected
-// part's action (the second action when a0 is 1) and shows the first-use tutorial prompts: type 1
-// disables the HUD input for the NIS unless already seen, type 2 sends its own NIS signal.
-void SetActiveAction(s32 a0) {
-    gHighlightedAction = a0;
-    if (a0 == -1) {
-        gPartSlotState[5] = -1;
-        gPartSlotState[6] = -1;
-        gPartSlotState[7] = -1;
-        gPartSlotState[8] = -1;
-        gPartSlotState[9] = -1;
-        CombatHudRefreshActions();
-        return;
-    }
-    fn_8004739C(a0);
-    CombatHudRefreshActions();
-
-    PartDef def;
-    PartDbGetDef(&def, gGameDb, ***(s32***)(*(u8**)(gBattle + 0xA00) + gSelectedPart * 4));
-    u8* actions = *(u8**)(gGameDb->data + 0x430);
-    s32 actionIndex = def.action1;
-    if (a0 == 1) actionIndex = def.action2;
-    s32 type = *(s32*)(actions + actionIndex * 0x14 + 4);
-    u8* types = *(u8**)(gGameDb->data + 0x08);
-    s32 typeKey = *(s32*)(types + type * 0x24 + 8);
-
-    if (typeKey == 1 && !CheckGameProgressBitFlag(0xD)) {
-        BOOL tutorial = FALSE;
-        if (gBattle != NULL) tutorial = (*(s32*)(gBattle + 0xAD0) == 4);
-        if (!tutorial && !IsMultiPlayer()) {
-            CombatHUDDisableInput(0xADBF3357);
-            SendNISSignal(0xBCF84BFA);
-        }
-    }
-    if (typeKey == 2) {
-        SendNISSignal(0x898BBA7B);
-    }
 }
 
 // 0x80069FDC
@@ -426,22 +383,6 @@ void PlayMonsterAttackAnimation(u32 /*0x55*/ a0) {
         if (limb != NULL && i != 1) LimbPlayReactionNamed(limb, 1, mode, 0);
     }
     CharacterStartReaction(fighter);
-}
-
-// 0x800F4C9C
-// Plays a particle effect (a1) on one of the object's emitters (hash a2), unless the object is a
-// battle fighter flagged 0x1000 whose slot is reported busy by FighterPartIsBroken.
-void PlayAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
-    u8* obj = (u8*)a0;
-    if (obj == NULL) return;
-    if ((*(u32*)(*(u8**)(obj + 4) + 0x1C) & 0x1000) &&
-        (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj) != NULL && gBattle != NULL &&
-        FighterPartIsBroken((u8**)((*(GetCCFn*)(*(u8**)obj + 0xCC))(obj) + 0x28))) {
-        return;
-    }
-    u8* emitters = obj + 0x94;
-    s32 idx = (s32)fn_801EC880(emitters, a2);
-    if (idx >= 0) fn_801EC8C4(emitters, (u32)idx, a1);
 }
 
 // 0x800F5294

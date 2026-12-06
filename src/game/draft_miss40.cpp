@@ -29,8 +29,7 @@ void   fn_80154974(void);
 void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
 void   fn_801D66C4(f32 a, f32 b);                               // 0x801D66C4
 void*  fn_802209CC(void* dst, s32 val, u32 n);
-s32    fn_801132BC(s32 v);
-s32    fn_801138F8(void);
+
 s32 fn_8020703C(const char* title, const char* subtitle, u32* outSize);
 s32    NANDGetHomeDir(u32* buf);
 s32    fn_802665B0(u8* a, char* b);
@@ -40,7 +39,7 @@ extern u8*  gBattle;
 extern s32  gScreenWidth;
 extern s32  gScreenHeight;
 extern u8   sRendDLs[];
-extern s32  lbl_805F90A0;
+
 extern u8   lbl_805F902C;
 extern s32  lbl_805F9030;
 extern const char lbl_805F990C[];   // format string "%s/%s"
@@ -52,8 +51,7 @@ extern u8*  lbl_805FAF78;
 extern u8   lbl_805FBBE0[];         // holds the save block pointer
 extern s32  lbl_805FB378;
 extern s32  lbl_805FBB48;
-extern s32  lbl_805FB3B8;
-extern u8   lbl_805FB3B3;
+
 extern s32  lbl_805FB4BC;
 extern s32  lbl_805FB4C8;
 extern u8   lbl_805FB65C;
@@ -113,14 +111,6 @@ void SendMatchupRequest(void) {
     lbl_805FBB48 -= 1;
 }
 
-// 0x8013DD1C
-// Posts event 0x40 and clears the two monster-change flags.
-void SendMonsterChangePacket(void) {
-    EventPost(0x40, NULL);
-    lbl_805FB3B8 = 0;
-    lbl_805FB3B3 = 0;
-}
-
 // 0x8013FDBC
 // Sets the flag from fn_801F5714 and posts event 0x46 (rematch declined).
 void SendRematchDeclined(void) {
@@ -139,15 +129,6 @@ void SendTimeIsUp(void) {
 // Sets up the challenge projector on the character with id 0x1A01DC01 for the NIS.
 void SetChallengeProjectorsForNIS(void) {
     SetupChallengeProjector(CharacterFind(0x1A01DC01), 0U, 0U);
-}
-
-// 0x8013EA98
-// Switches the current MP monster to lbl_805F90A0 when it differs from fn_801138F8().
-void SetCurrentMPMonster(void) {
-    s32 idx = lbl_805F90A0;
-    if (idx != fn_801138F8()) {
-        fn_801132BC(idx);
-    }
 }
 
 // 0x8001CDB0

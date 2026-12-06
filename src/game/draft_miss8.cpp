@@ -24,7 +24,7 @@ void   HudUpdateScreens(void* screens, f32 dt);                           // 0x8
 void*  MemAllocSmall(u32 size);                                           // 0x801D41CC
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
 u32    RandomU32(void);                                                   // 0x80143460
-void   ReactionBuildNamed(char* out, s32 limb, void* fighter, s32 reaction);   // 0x802156B0
+
 s32    RaySceneTest(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
@@ -37,7 +37,7 @@ s32    fn_8001B094(u8* hud);                                              // 0x8
 u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8001B044
 void   fn_8001B128(void* hud);                                            // 0x8001B128
 void   fn_8001B164(u8* hud);                                              // 0x8001B164
-s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);                    // 0x8004EED0
+
 u8*    fn_80062C80(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
 s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
@@ -92,16 +92,6 @@ extern u8 lbl_803C6F10[];                    // 0x803C6F10
 extern u8 lbl_803C6F40[];                    // 0x803C6F40
 
 static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
-
-// 0x8004F310
-// Builds the name of limb reaction `arg1` (limb `arg2`) for the fighter and starts it on the limb.
-void LimbPlayReactionNamed(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
-    char name[0x80];
-
-    u8* fighter = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
-    ReactionBuildNamed(name, arg2, fighter, arg1);
-    LimbPlayAnimHash(arg0, StringHash(name), arg3);
-}
 
 // 0x80053418
 // Binds the nearest free slot of the object database to the object (once) and caches its fields.

@@ -179,15 +179,4 @@ void fn_8003F700(void* context, f32 farg0) {
     }
 }
 
-// 0x8004E778
-u8* fn_8004E778(u8* p, s32 del) {
-    if (p != NULL) {
-        GameEntity_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
 }  // extern "C"
