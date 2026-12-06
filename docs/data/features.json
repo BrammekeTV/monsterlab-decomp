@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "16:38",
+   "text": "The Neverglades moving challenge no longer hangs and Bug Mashing no longer crashes: three port bugs fixed (a value the loader left byte-swapped, a too-small result buffer, a wrong name hash); the playthrough now wins Bug Mashing (124 stages, #417 follow-up #419)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "16:11",
    "text": "Naming batch 4: 89 I.G.O.R. lab book functions now have real names (#417)"
   },
