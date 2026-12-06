@@ -18,7 +18,7 @@ void*  fn_80070F4C(void);                                  // 0x80070F4C
 void   ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                          // 0x800715B8
 void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 
-void   fn_8009BBCC(s32 a, s32 b, u8* obj);                 // 0x8009BBCC
+void   AstralObstacleList_PlaceRandomFree(s32 a, s32 b, u8* obj);                 // 0x8009BBCC
 
 }
 
@@ -26,7 +26,7 @@ extern "C" {
 
 // 0x8009BEC0
 // Looks up the entry of the list at +0x78 for index +0x6C (valid while within the window
-// [+0x70, +0x70 + +0x74)), stores it at +0x7C, and passes its value to fn_8009BBCC.
+// [+0x70, +0x70 + +0x74)), stores it at +0x7C, and passes its value to AstralObstacleList_PlaceRandomFree.
 // arg1 is forwarded to fn_800C5348 (the call takes the caller's second argument as is).
 void fn_8009BEC0(u8* arg0, u8* arg1) {
     s32 r4v = 0;
@@ -54,7 +54,7 @@ void fn_8009BEC0(u8* arg0, u8* arg1) {
         *(void**)(arg0 + 0x7C) = slot;
         if (slot != NULL) r4v = *slot;
     }
-    fn_8009BBCC(*(s32*)(arg0 + 0x60), r4v, arg0);
+    AstralObstacleList_PlaceRandomFree(*(s32*)(arg0 + 0x60), r4v, arg0);
 }
 
 // 0x800A6210

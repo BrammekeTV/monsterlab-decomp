@@ -1,5 +1,5 @@
 // Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, ReactorLeak_Init,
-// fn_8009B320, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
+// AstralObstacleList_Collect, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
 
@@ -265,7 +265,7 @@ static inline bool IsAstralObstacle(u32 h) {
 // 0x8009B320
 // Counts the astral obstacles of the second zone into +0x14, allocates the pointer array at +0x10
 // and fills it, flagging each (0x400000), running its virtual +0x18 hook and clearing byte +0x270.
-void fn_8009B320(u8* self) {
+void AstralObstacleList_Collect(u8* self) {
     fn_800C2180(self, lbl_803C6B60, 6);
     *(s32*)(self + 0x14) = 0;
     u8* res = ZoneRes(1);

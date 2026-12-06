@@ -14,9 +14,9 @@ void    operator_delete(void* p);                               // 0x801D426C
 
 void    fn_8004BA50(u8* chr);                                   // 0x8004BA50
 s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
-void    fn_80099D08(u8* self);                                  // 0x80099D08
-void    fn_8009B320(u8* self);                                  // 0x8009B320
-void    fn_8009A354(u8* p);                                     // 0x8009A354 (signature guessed)
+void    AstralRift_SetupZone(u8* self);                                  // 0x80099D08
+void    AstralObstacleList_Collect(u8* self);                                  // 0x8009B320
+void    AstralRift_Clear(u8* p);                                     // 0x8009A354 (signature guessed)
 u8*     fn_800E4BFC(u8* p);                                     // 0x800E4BFC
 void    fn_800E4CB0(u8* arg0);                                  // 0x800E4CB0
 u8*     fn_800E4D7C(u32 a0);                                    // 0x800E4D7C
@@ -130,16 +130,16 @@ void fn_8004CC3C(u8* arg0, s32 arg1) {
 
 // 0x8009A548
 // Actor setup: when lbl_803462C8[0] > lbl_805FDC50 stores lbl_803462C8[ray index] at +0x8C; runs
-// fn_80099D08 and fn_8009B320, then sets flags on the child object from fn_800E4D7C.
-void fn_8009A548(u8* arg0) {
-    fn_8009A354(arg0);
+// AstralRift_SetupZone and AstralObstacleList_Collect, then sets flags on the child object from fn_800E4D7C.
+void AstralRift_ResetGame(u8* arg0) {
+    AstralRift_Clear(arg0);
     void* ray = NULL;  // RaySceneTest ignores its argument
     if (lbl_803462C8[0] > lbl_805FDC50) {
         *(f32*)(arg0 + 0x8C) = lbl_803462C8[RaySceneTest(ray)];
     }
-    fn_80099D08(arg0);
-    fn_8009B320(arg0 + 0x180);
-    // r3 for this call is not set by the asm (fn_8009B320 returns void), so it is passed as 0.
+    AstralRift_SetupZone(arg0);
+    AstralObstacleList_Collect(arg0 + 0x180);
+    // r3 for this call is not set by the asm (AstralObstacleList_Collect returns void), so it is passed as 0.
     u8* p = fn_800E4D7C(0);
     u8* c = fn_800E4BFC(p);
     u8* child = AnimDefFindByHandle(*(u8**)(*(u8**)(c + 0x9C) + 0x48), *(s32*)(p + 0x5C));

@@ -37,9 +37,9 @@ void  fn_800A2E70(u8* self, u8* payload);                            // 0x800A2E
 void  fn_800A3188(u8* self, u8* node);                               // 0x800A3188
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
 void  fn_8009C1E8(f32* out, u8* p);                                  // 0x8009C1E8
-void* fn_8009A47C(u8* p);                                            // 0x8009A47C
-void  fn_8009CE40(u8* p, f32 dt);                                    // 0x8009CE40
-void  fn_8009CBE8(u8* p, f32 dt);                                    // 0x8009CBE8
+void* AstralRift_FindFollowCamera(u8* p);                                            // 0x8009A47C
+void  AstralAvatar_UpdateRiftMeter(u8* p, f32 dt);                                    // 0x8009CE40
+void  AstralAvatar_UpdateEaseLevel(u8* p, f32 dt);                                    // 0x8009CBE8
 BOOL  fn_80162B30(u8* p, s32 h);                                     // 0x80162B30
 void  fn_80162990(u8* p, s32 h);                                     // 0x80162990
 void  fn_800C597C(f32* out, u8* p, f32 t);                           // 0x800C597C
@@ -348,7 +348,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
 // +0x3F8 to finish (then releases it). Otherwise it runs the sub-updates, takes the target's
 // orientation (turned by -p[0x304] about +Y when the target object has its flag set), places the
 // camera object at p+4 (rotation = target * p[0x3D8..], position = target + CameraOffset).
-void fn_8009C618(u8* p, f32 dt) {
+void AstralAvatar_Update(u8* p, f32 dt) {
     f32 cur[4];     // x, y, z, w
     f32 rot[4];
     f32 axis[3];
@@ -367,10 +367,10 @@ void fn_8009C618(u8* p, f32 dt) {
         return;
     }
 
-    fn_8009CE40(p, dt);
-    if (*(u8*)(p + 0x3F0) == 0) fn_8009CBE8(p, dt);
+    AstralAvatar_UpdateRiftMeter(p, dt);
+    if (*(u8*)(p + 0x3F0) == 0) AstralAvatar_UpdateEaseLevel(p, dt);
     fn_8009C1E8(cur, *(u8**)(p + 0x264) + 0x9C);
-    u8* tgt = (u8*)fn_8009A47C(*(u8**)(p + 0x264));
+    u8* tgt = (u8*)AstralRift_FindFollowCamera(*(u8**)(p + 0x264));
     if (tgt != NULL && *(u8*)(tgt + 0x5D) != 0) {
         axis[0] = lbl_805FDD18;
         axis[1] = lbl_805FDD1C;
@@ -408,7 +408,7 @@ void fn_8009C618(u8* p, f32 dt) {
 // object, places it at the target position plus CameraOffset, and over every sub-shape of q's
 // object list takes the smallest clearance (radius - (distance - 0.0001)). Stores it to *out
 // (100000.0 when nothing was hit) and returns 1 when no shape was hit.
-s32 fn_8009D130(u8* p, u8* q, f32* out) {
+s32 AstralAvatar_TestClearance(u8* p, u8* q, f32* out) {
     alignas(16) u8 query[0x40];
     u8 params[0x40];
     f32 tpos[3];

@@ -264,7 +264,7 @@ void  fn_800E42E8(u8* p);                                             // 0x800E4
 
 void  fn_800E5550(u8* p);                                             // 0x800E5550
 
-void  fn_8009E818(u8* p);                                             // 0x8009E818
+void  AstralFollowCamera_Construct(u8* p);                                             // 0x8009E818
 
 u8*   fn_800D00B4(u8* p);                                             // 0x800D00B4
 
@@ -2591,7 +2591,7 @@ void fn_8012FD0C(u8* unused, u8* z) {
         case 5:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_803600B0; *(s32*)(obj + 8) = 5; break;
         case 15: fn_800E42E8(obj); break;
         case 16: fn_800E5550(obj); break;
-        case 17: fn_8009E818(obj); break;
+        case 17: AstralFollowCamera_Construct(obj); break;
         case 18: fn_800D00B4(obj); break;
         default: break;
         }

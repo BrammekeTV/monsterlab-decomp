@@ -66,7 +66,7 @@ u8* fn_801F8110(u8* p, s32 a4) {
 // 0x8009C414
 // Stores the float parameters for the object at p and points its two sub-objects at the
 // level info block.
-void fn_8009C414(u8* p, u8* arg1) {
+void AstralAvatar_SetParams(u8* p, u8* arg1) {
     KPADSetPosParam(*(s32*)(lbl_803C4298 + 0x38), lbl_805FDD18, lbl_805FDD1C);
     *(void**)(p + 0x264) = arg1;
     PtrListAddUnique(fn_801B3308(), p + 0x268);

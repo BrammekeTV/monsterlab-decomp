@@ -272,7 +272,7 @@ void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
 // flags of arg1 attachment (+0x198) and its record, else sets it. Resets the six 3-float
 // rows at +0x60..+0x94 (identity-like: w = 1 in rows 4 and 6) and allocates the 5-entry ring
 // of 12-byte positions (+0x9C) and ids (+0xA0) filled with zeros and increasing ids.
-void fn_8009E9C0(u8* arg0, u8* arg1) {
+void AstralFollowCamera_AttachTarget(u8* arg0, u8* arg1) {
     typedef u8* (*VGet)(u8*);
     u8 enabled = *(u8*)(arg0 + 0x5C);
     *(u8**)(arg0 + 0x58) = arg1;

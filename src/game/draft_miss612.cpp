@@ -100,10 +100,10 @@ u8*   fn_80073454(void);                                                      //
 void  ReactorFastener_Reset(u8* p);                                                     // 0x80097B78
 void  ReactorHeart_Reset(u8* p);                                                     // 0x80099078
 void  fn_800980C8(u8* obj, s32 mode);                                         // 0x800980C8
-void* fn_8009A47C(u8* p);                                                     // 0x8009A47C
-void  fn_8009AC44(u8* p, f32 dt);                                             // 0x8009AC44
-void  fn_8009AEA0(u8* p, f32 dt);                                             // 0x8009AEA0
-void  fn_8009C618(void* h, f32 t);                                            // 0x8009C618
+void* AstralRift_FindFollowCamera(u8* p);                                                     // 0x8009A47C
+void  AstralRift_UpdatePickupSpawn(u8* p, f32 dt);                                             // 0x8009AC44
+void  AstralRift_SpinRings(u8* p, f32 dt);                                             // 0x8009AEA0
+void  AstralAvatar_Update(void* h, f32 t);                                            // 0x8009C618
 void  fn_800C176C(f32* out, u8* obj);                                         // 0x800C176C
 u8*   fn_800E4D7C(u32 a0);                                                    // 0x800E4D7C
 void  fn_8014474C(u8* src, f32* out);                                         // 0x8014474C
@@ -205,19 +205,19 @@ void fn_8009A7C4(u8* arg0) {
     }
     *(f32*)(arg0 + 0x1BC) = zero;
     *(u8*)(fn_800E4D7C((u32)lastRet) + 0x54) = 0;
-    *(u8*)((u8*)fn_8009A47C(arg0) + 0x54) = 1;
+    *(u8*)((u8*)AstralRift_FindFollowCamera(arg0) + 0x54) = 1;
     u8* ch = (u8*)CharacterFind(0x6D235EC6);
     ScopedLock lock;
     ScopedLockCtor(&lock);
     (*(VFnVoidInt*)(*(u8**)ch + 0x18))(ch, 0);
     ScopedLockDtor(&lock, -1);
-    fn_8009C618(*(void**)(arg0 + 0x198), zero);
+    AstralAvatar_Update(*(void**)(arg0 + 0x198), zero);
 }
 
 // 0x8009A9C4
 // Per-frame update: ticks the timer at +0x8C, then either fires the end-of-state signal or
 // runs the movement/tick helpers.
-void fn_8009A9C4(u8* arg0, f32 farg0) {
+void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x8C) = *(f32*)(arg0 + 0x8C) - farg0;
     f32 pct = (*(VFnF32*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     fn_80070FAC(arg0, pct / lbl_805FDC6C);
@@ -245,9 +245,9 @@ void fn_8009A9C4(u8* arg0, f32 farg0) {
     f32 v = *(f32*)(arg0 + 0x8C);
     ExperimentHudSetCountdown(arg0, (s32)v, (s32)(v <= lbl_805FDC68));
     (*(VFnVoidF*)(*(u8**)(arg0 + 0x170) + 0x14))(arg0 + 0x9C, farg0);
-    fn_8009AC44(arg0, farg0);
-    fn_8009C618(*(void**)(arg0 + 0x198), farg0);
-    fn_8009AEA0(arg0, farg0);
+    AstralRift_UpdatePickupSpawn(arg0, farg0);
+    AstralAvatar_Update(*(void**)(arg0 + 0x198), farg0);
+    AstralRift_SpinRings(arg0, farg0);
 }
 
 // 0x800B2F98

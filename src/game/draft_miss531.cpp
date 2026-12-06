@@ -9,7 +9,7 @@ void  TextureRelease(void* tex);
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 void  fn_800ABA44(u8* p);                                       // 0x800ABA44
 void  fn_800AB6A0(u8* p, u32 id);                               // 0x800AB6A0 (return type unknown)
-void  fn_8009BBCC(s32 a, u8* b, u8* obj);                       // 0x8009BBCC
+void  AstralObstacleList_PlaceRandomFree(s32 a, u8* b, u8* obj);                       // 0x8009BBCC
 
 s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
 u8*   fn_800C2FF0(u8* p);                                       // 0x800C2FF0
@@ -24,7 +24,7 @@ extern f32 lbl_805FFAB8;  // 0x805FFAB8
 extern "C" {
 
 // 0x8009C254
-// Forwards to fn_8009BBCC unless the key of arg1's sub-object is one of two special values.
+// Forwards to AstralObstacleList_PlaceRandomFree unless the key of arg1's sub-object is one of two special values.
 void fn_8009C254(u8* arg0, u8* arg1) {
     u8* sub = *(u8**)(arg1 + 0x9c);
     u32 key = (sub != NULL) ? *(u32*)(sub + 0x8) : 0;
@@ -36,7 +36,7 @@ void fn_8009C254(u8* arg0, u8* arg1) {
     if (key - 0x05b00000u == 0xc2d7u) {
         return;
     }
-    fn_8009BBCC(*(s32*)(arg0 + 0x60), arg1, arg0);
+    AstralObstacleList_PlaceRandomFree(*(s32*)(arg0 + 0x60), arg1, arg0);
 }
 
 // 0x8009F894

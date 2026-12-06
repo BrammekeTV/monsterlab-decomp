@@ -39,7 +39,7 @@ s32     UISlider_SetMinValueImpl(u8* a3, f32 f1);                               
 s32     UISlider_SetMaxValueImpl(u8* a3, f32 f1);                                                     // 0x801A4050
 void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
 void*   fn_80209814(void* v);                                                            // 0x80209814
-void*   fn_8009A47C(u8* p);                                                              // 0x8009A47C
+void*   AstralRift_FindFollowCamera(u8* p);                                                              // 0x8009A47C
 u8*     fn_8009EC0C(u8* a3);                                                             // 0x8009EC0C
 void    fn_801C83AC(u8* mgr, u8* item);                                                  // 0x801C83AC
 u8*     fn_801B3308(void);                                                               // 0x801B3308
@@ -51,7 +51,7 @@ f32     fn_800C3E84(u8* a);                                                     
 void    fn_800C324C(u8* a, u8* b, f32 c);                                                // 0x800C324C
 void    fn_800AD29C(s32 a, u8* b);                                                       // 0x800AD29C
 
-void    fn_8009C4EC(u8* arg0);                                                           // 0x8009C4EC
+void    AstralAvatar_Reset(u8* arg0);                                                           // 0x8009C4EC
 
 extern u8  lbl_803C4298[];   // 0x803C4298
 extern u8  lbl_8040E5F0[];   // 0x8040E5F0 (frame effects object)
@@ -232,14 +232,14 @@ void fn_80095A3C(u8* arg0) {
 // 0x8009A354
 // Resets the state of an object: clears two floats, runs two notify callbacks, frees the item list,
 // and clears the three pending item slots.
-void fn_8009A354(u8* arg0) {
+void AstralRift_Clear(u8* arg0) {
     f32 z = lbl_805FDC50;
     *(f32*)(arg0 + 0x1C0) = z;
     *(f32*)(arg0 + 0x90) = z;
     *(f32*)(arg0 + 0x94) = z;
     ((void (*)(void*))*(void**)(*(u8**)(arg0 + 0x170) + 0x10))(arg0 + 0x9C);
     ((void (*)(void*))*(void**)(*(u8**)(arg0 + 0x18C) + 0x10))(arg0 + 0x180);
-    fn_8009C4EC(*(u8**)(arg0 + 0x198));
+    AstralAvatar_Reset(*(u8**)(arg0 + 0x198));
     *(void**)(arg0 + 0x198) = NULL;
     u8* arr = *(u8**)(arg0 + 0x19C);
     if (arr != NULL) {
@@ -252,7 +252,7 @@ void fn_8009A354(u8* arg0) {
         *(s32*)(arg0 + 0x1A0) = 0;
     }
     *(u8*)(*(u8**)(lbl_803C4298 + 4) + 0xFC) = 0;
-    fn_8009EC0C((u8*)fn_8009A47C(arg0));
+    fn_8009EC0C((u8*)AstralRift_FindFollowCamera(arg0));
     for (s32 i = 0; i < 3; i++) {
         *(s32*)(arg0 + 0x1A4 + i * 4) = 0;
         u8* item = *(u8**)(arg0 + 0x1B0 + i * 4);
@@ -266,7 +266,7 @@ void fn_8009A354(u8* arg0) {
 // 0x8009BBCC
 // Picks one free entry of the list at +0x10 (count at +0x14), at random, and gives it a new
 // position from arg1's method 0xD0 (float) and 0xD8 (vector); then sets its flag bits.
-void fn_8009BBCC(u8* arg0, u8* arg1, u8* arg2) {
+void AstralObstacleList_PlaceRandomFree(u8* arg0, u8* arg1, u8* arg2) {
     s32 count = *(s32*)(arg0 + 0x14);
     s32 freeCount = 0;
     for (s32 i = 0; i < count; i++) {
@@ -299,7 +299,7 @@ void fn_8009BBCC(u8* arg0, u8* arg1, u8* arg2) {
 
 // 0x8009C4EC
 // Resets the sub-object transform and flags, rebuilds two matrices, and releases three handles.
-void fn_8009C4EC(u8* arg0) {
+void AstralAvatar_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x264) = 0;
     fn_801B3378(fn_801B3308(), arg0 + 0x268);
     fn_801B3378(fn_801B3308(), arg0 + 0x324);

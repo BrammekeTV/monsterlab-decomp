@@ -67,7 +67,7 @@ extern "C" {
 // 0x8009E8E4
 // Deleting destructor: resets the vtables of the object at p, frees the buffers it owns, runs
 // the base destructor on the subobject at +0xC, and frees p when del > 0. Returns p.
-u8* fn_8009E8E4(u8* p, s32 del) {
+u8* AstralFollowCamera_Delete(u8* p, s32 del) {
     if (p != 0) {
         *(void**)(p + 0x0) = (void*)lbl_8035CEF8;
         *(s32*)(p + 0x58) = 0;

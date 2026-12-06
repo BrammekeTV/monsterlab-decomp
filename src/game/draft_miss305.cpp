@@ -26,7 +26,7 @@ extern const char* lbl_805F8F50;    // 0x805F8F50
 
 // 0x8009E818
 // Constructor: base init with kind 0x11, sets the vtables and clears the fields.
-void fn_8009E818(u8* p) {
+void AstralFollowCamera_Construct(u8* p) {
     fn_800DEC78(p, 0x11);
     *(void**)p = lbl_8035CEF8;
     *(s32*)(p + 0x58) = 0;

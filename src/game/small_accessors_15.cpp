@@ -123,7 +123,7 @@ extern "C" f32 fn_800C8A5C(u8* a3) {
 }
 
 // 0x8009A634
-extern "C" f32 fn_8009A634(u8* a3) {
+extern "C" f32 AstralRift_GetMeter(u8* a3) {
     return *(f32*)(a3 + 0x1C0);
 }
 

@@ -16,8 +16,8 @@ void  TimedRumble(s32 chan, f32 strength, u32 a2);
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_800712B8(void);                                        // 0x800712B8
-s32   fn_8009D130(u8* p, u8* q, f32* out);                      // 0x8009D130
-void  fn_8009D710(u8* p);                                       // 0x8009D710
+s32   AstralAvatar_TestClearance(u8* p, u8* q, f32* out);                      // 0x8009D130
+void  AstralAvatar_BeginEffectWait(u8* p);                                       // 0x8009D710
 void  fn_800CFDCC(u8* p, f32 x);                                // 0x800CFDCC
 void* fn_800CF71C(void);                                        // 0x800CF71C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (rotate quat about axis)
@@ -164,14 +164,14 @@ extern "C" {
 // 0x8009DF34
 // Applies one hit of the experiment to the current object: nudges the +0x1C0 meter (clamped to
 // 0..100) by a table value picked from RaySceneTest, and either rumbles and signals the object
-// (when fn_8009D130 reports a clear result) or plays the failure sounds and stores a table value at +0x3F4.
-void fn_8009DF34(u8* arg0) {
+// (when AstralAvatar_TestClearance reports a clear result) or plays the failure sounds and stores a table value at +0x3F4.
+void AstralObstacle_ApplyResult(u8* arg0) {
     f32 out;
     u8* p = fn_8006FBDC();
     u8* o = *(u8**)(p + 0x198);
 
     out = lbl_805FDDB0;
-    if (fn_8009D130(o, arg0, &out) != 0) {
+    if (AstralAvatar_TestClearance(o, arg0, &out) != 0) {
         f32 d = lbl_80346498[RaySceneTest(0)];
         if (d > lbl_805FDD78) {
             fn_800712B8();
@@ -190,7 +190,7 @@ void fn_8009DF34(u8* arg0) {
         *(f32*)(p + 0x1C0) = r;
         TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FDDB8, 4);
         EventSend(gEventMgr, o, NULL, 0x603649F2u, 0, 0, 1, 0);
-        fn_8009D710(o);
+        AstralAvatar_BeginEffectWait(o);
     } else {
         f32 d = lbl_803464A8[RaySceneTest(0)];
         if (d > lbl_805FDD78) {
