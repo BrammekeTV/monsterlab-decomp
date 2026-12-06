@@ -291,8 +291,9 @@ void SaveReset(u8* s) {
     *(s32*)(s + 0xF0) = 0;
     *(s32*)(s + 0xE4) = 0;
     *(s32*)(s + 0xE0) = 0;
-    *(s32*)(s + 0xEC) = 0x80001;
-    *(s32*)(s + 0xE8) = 0;
+    // Castle access 0 and 19 are open in a new save: bits 0 and 19 of the 64-bit set at +0xE8 (SaveCheckFlag2).
+    // The original stores 0x80001 at +0xEC, the low word on the Wii; the set is a native u64 here.
+    *(u64*)(s + 0xE8) = 0x80001;
     *(s32*)(s + 0x104) = -1;
     *(s32*)(s + 0x108) = -1;
     *(s32*)(s + 0x10C) = -1;

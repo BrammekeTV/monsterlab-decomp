@@ -32,6 +32,7 @@
 0x802231A0 u64 flags stored in host word order by design
 0x80223308 u64 flags stored in host word order by design
 0x802237AC u64 flags stored in host word order by design
+0x80222300 u64 flags stored in host word order by design (the new save's castle access word at +0xE8/+0xEC; only those two words differ)
 0x80225C90 u64 flags stored in host word order by design
 0x80225CFC u64 flags stored in host word order by design
 0x80225DF8 u64 flags stored in host word order by design

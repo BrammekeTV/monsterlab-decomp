@@ -135,7 +135,7 @@ void fn_800CF50C(u8* arg0, f32 farg0) {
 // Fills the quest-icon texture slot (+0x30) from the current quest record and counts the
 // completed quests in the 3-entry list (+0x2C); +0x2B is the "has quest" flag.
 void fn_8011EAC4(u8* arg0) {
-    char name[64];
+    char name[0x104];   // the original's buffer (frame 0x130, name at +0x24)
     u8* save;
 
     *(u8*)(arg0 + 0x2B) = 0;
