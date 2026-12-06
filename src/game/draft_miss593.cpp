@@ -7,13 +7,12 @@
 extern "C" {
 extern f32 lbl_805FFEA8;             // 0x805FFEA8 (float constant written to the fader slots)
 extern u8  lbl_8047D248[];           // 0x8047D248 (fader colour: 4 floats)
-extern u8  lbl_8048A8A8[];           // 0x8048A8A8 (__register_global_object handle)
-extern u8  lbl_8048A8B4[];           // 0x8048A8B4 (disc request queue)
+
 extern u8  lbl_8048A8E0[];           // 0x8048A8E0 (thread block)
 extern u8  lbl_80388D70[];           // 0x80388D70 (table of 4-byte pointers)
 extern u8  gIdPool[];                // 0x8048A8F0
 void       __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
-u8*        fn_801E54A4(u8* p, s32 del);  // 0x801E54A4
+
 u8*        fn_801E73E4(u8* p, s32 del);  // 0x801E73E4
 void*      fn_80330F50(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x80330F50
 }
@@ -38,12 +37,6 @@ void fn_801ED34C(u8* arg0, s32 arg1) {
     if (!((temp_r5 >> 4U) & 8)) {
         NodeRefSetByte0(arg0, temp_r5 | ((arg1 * 0x10) & 0xF0));
     }
-}
-
-// 0x801E5488
-// Registers the global object at lbl_8048A8B4 with its destructor fn_801E54A4 (tail call).
-void fn_801E5488(void) {
-    __register_global_object(lbl_8048A8B4, (void (*)(void*))fn_801E54A4, lbl_8048A8A8);
 }
 
 // 0x801E73C8

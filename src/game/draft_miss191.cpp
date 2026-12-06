@@ -8,7 +8,6 @@ typedef s32 (*FnObjS32)(u8* obj);
 
 extern "C" {
 
-BOOL     fn_801E4B2C(u8* obj, u32* handle);                  // 0x801E4B2C
 u32      fn_80220890(u8* data, s32 len);                     // CRC-32
 s32      fn_80220A2C(void);
 u8*      fn_801842C8(u8* a);                                 // 0x801842C8
@@ -33,8 +32,7 @@ extern s32  lbl_805FB970;
 extern s32  lbl_805FB974;
 extern void* lbl_805FB964;
 extern s32  lbl_805F9688;
-extern u8   lbl_8048A8B4[];
-extern u8   lbl_805FB8C8[];
+
 }
 
 extern "C" {
@@ -258,33 +256,6 @@ s32 fn_801DFAE0(void) {
         return lbl_805F9688;
     }
     return 0;
-}
-
-// 0x801E5E90
-// Looks up the table entry addressed by the handle at arg1 and marks it as loaded.
-s32 fn_801E5E90(u8* arg0, u32* arg1) {
-    u32 h = *arg1;
-    u8* e = NULL;
-    u32 sp8;
-
-    if (h != 0xFFFFFFFFu) {
-        e = *(u8**)(arg0 + 0x4) + (h & 0x7F) * 0x88;
-        if ((h >> 7) != *(u32*)(e + 0x74)) {
-            e = NULL;
-        }
-    }
-    if (e != NULL) {
-        if (*(s32*)(e + 0x4) == 2) {
-            return 0;
-        }
-        if (*(s32*)(e + 0x78) != 0) {
-            lbl_805FB8C8[0] = 0;
-        }
-        sp8 = *(u32*)(e + 0x50);
-        fn_801E4B2C(lbl_8048A8B4, &sp8);
-        *(s32*)(e + 0x70) = 1;
-    }
-    return 1;
 }
 
 }  // extern "C"

@@ -3,28 +3,6 @@
 // pointers are 32-bit). Constant returns give the value the PowerPC code loads into r3.
 #include "types.h"
 
-// 0x8000B8D4
-extern "C" void fn_8000B8D4(u8* a3, s32 a4) {
-    u32 flags = *(u32*)(a3 + 0x148);
-    if (a4 != 0) {
-        flags |= 0x20;
-    } else {
-        flags &= ~0x20u;
-    }
-    *(u32*)(a3 + 0x148) = flags;
-}
-
-// 0x8000B8FC
-extern "C" void fn_8000B8FC(u8* a3, s32 a4) {
-    u32 flags = *(u32*)(a3 + 0x148);
-    if (a4 != 0) {
-        flags |= 0x40;
-    } else {
-        flags &= ~0x40u;
-    }
-    *(u32*)(a3 + 0x148) = flags;
-}
-
 // 0x8003CB08
 // Reads the byte at the object's start and clears it.
 extern "C" u8 fn_8003CB08(u8* a3) {

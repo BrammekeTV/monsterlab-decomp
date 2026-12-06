@@ -73,13 +73,9 @@ s32 fn_801EDF58(u8* ref);                      // 0x801EDF58
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32 fn_801F38F8(u8* a3);                             // 0x801F38F8
-void BufferFree(void* p);                            // 0x801D4980
-void operator_delete(void* p);                       // 0x801D426C
-s32 fn_801E4E20(u8* arg0, s32 arg1);                                // 0x801E4E20
-void fn_801E5220(u8* q, s32* handle);                          // 0x801E5220
 
 extern u8 lbl_8047C760[];
-extern u8 lbl_8048A8B4[];
+
 void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D968
 void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets a spawn record)
 void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
@@ -603,44 +599,6 @@ void ShaderStartBouncingOverlayAlpha(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4) {
     *(f32*)(desc + 0x14) = mx - mn;
     *(u32*)(desc + 0x64) = StringHash((const char*)(obj + 0x80));
     fn_801E8D74(out, entry, NULL, desc);
-}
-
-// Frees a counted buffer {ptr, count, kind}: kinds 1 and 2 are released with BufferFree.
-static inline void SirFreeBuf(u8* ptr, s32 kind) {
-    if (ptr != NULL) {
-        if (kind == 2) BufferFree(ptr);
-        else if (kind == 1) BufferFree(ptr);
-    }
-}
-
-// 0x801E5AE0
-// Shuts down a SIR loader: frees the two buffers of the record at +0x7B4 and the record itself,
-// releases each loaded entry (+0x7A8, count +0x7AC) through lbl_8048A8B4, then frees the list.
-void SirLoaderShutdown(u8* a0) {
-    s32 sp8;
-    u8* rec = *(u8**)(a0 + 0x7B4);
-    if (rec != NULL) {
-        SirFreeBuf(*(u8**)(rec + 0x0), *(s32*)(rec + 0x8));
-        *(void**)(rec + 0x0) = NULL;
-        *(s32*)(rec + 0x4) = 0;
-        *(s32*)(rec + 0x8) = 0;
-        SirFreeBuf(*(u8**)(rec + 0xC), *(s32*)(rec + 0x14));
-        *(void**)(rec + 0xC) = NULL;
-        *(s32*)(rec + 0x10) = 0;
-        *(s32*)(rec + 0x14) = 0;
-        operator_delete(rec);
-    }
-    *(void**)(a0 + 0x7B4) = NULL;
-    for (s32 i = 0; i < *(s32*)(a0 + 0x7AC); i++) {
-        if (*(s32*)(*(u8**)(a0 + 0x7A8) + i * 4) != 0) {
-            sp8 = fn_801E4E20(lbl_8048A8B4, *(s32*)(*(u8**)(a0 + 0x7A8) + i * 4));  // lwzx r4: the entry just tested
-            fn_801E5220(lbl_8048A8B4, &sp8);
-        }
-    }
-    SirFreeBuf(*(u8**)(a0 + 0x7A8), *(s32*)(a0 + 0x7B0));
-    *(void**)(a0 + 0x7A8) = NULL;
-    *(s32*)(a0 + 0x7AC) = 0;
-    *(s32*)(a0 + 0x7B0) = 0;
 }
 
 // 0x801DBF3C

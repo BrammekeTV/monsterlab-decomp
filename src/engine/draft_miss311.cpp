@@ -21,8 +21,6 @@ extern f32  lbl_80600098;       // 0x80600098 (0.0f)
 typedef s32  (*QueryFn)(void* obj, s32 what);
 typedef void (*StoreFn)(void* obj, s32 what, s32 bits);
 
-typedef s32  (*NodeFn)(u8* node, u8* entry);
-
 // 0x801C5AAC
 // Initializes an animation channel record from its source definition.
 void fn_801C5AAC(u8* arg0, u8* arg1) {
@@ -82,26 +80,6 @@ void fn_801FCDB4(void* a, u8* b) {
         fn_8025C650(a, b);
     } else {
         fn_8025B780(a, b);
-    }
-}
-
-// 0x801EBC74
-// Walks the linked list hanging off +0x10 (of the object at +0x18, or the object itself),
-// calling fn(node, entry) until it returns 0. Each link is a pointer stored 4 bytes before the node.
-void fn_801EBC74(u8* arg0, void* fn, u8* entry) {
-    u8* owner = *(u8**)(arg0 + 0x18);
-    if (owner == NULL) {
-        owner = arg0;
-    }
-    u8* first = *(u8**)(owner + 0x10);
-    u8* node = first != NULL ? first + 8 : NULL;
-    while (node != NULL) {
-        u8* nextRaw = *(u8**)(node - 4);
-        u8* next = nextRaw != NULL ? nextRaw + 8 : NULL;
-        if (((NodeFn)fn)(node, entry) == 0) {
-            break;
-        }
-        node = next;
     }
 }
 

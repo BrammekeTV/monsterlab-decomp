@@ -15,8 +15,6 @@ extern "C" {
 extern u8 gWorldState[];                // 0x803E6D00
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-void fn_801BC350(u8* a, u8* b);         // 0x801BC350
-void fn_801BB478(u8* p, s32 a1);        // 0x801BB478
 
 void fn_8010B200(f32* out, void* a, f32 t);   // 0x8010B200
 
@@ -97,49 +95,6 @@ static u8* TreeNext(u8* n) {
 }
 
 extern "C" {
-
-// 0x801BBC9C
-// Walks a chain of linked nodes (arg2), notifying the owner (arg1) through its vtable and
-// updating the cursor (+0x4 index / +0xC last flagged index / +0x8 previous index) in arg0.
-void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2) {
-    typedef void (*VFn)(u8*, u8*);
-    typedef u8* (*VNext)(u8*);
-    u8* owner = arg1;
-    u8* node = arg2;
-    *(s32*)(arg0 + 0x28) |= 0xC;
-    if (*(s32*)(arg2 + 0x10) != 0) {
-        fn_801BC350(node, arg0);
-    } else {
-        s32 prev = *(s32*)(arg0 + 0x4);
-        while (node != NULL) {
-            fn_801BC350(node, arg0);
-            (*(VFn*)(*(u8**)owner + 0x14))(owner, arg0);
-            owner = *(u8**)(node + 0x4);
-            if (*(s32*)(owner + 0x8) == 1) {
-                if (owner == NULL) {
-                    *(s32*)(arg0 + 0x4) = -1;
-                } else {
-                    u8* tbl = *(u8**)arg0;
-                    u8* base = tbl ? *(u8**)tbl : NULL;
-                    s32 idx = (s32)((owner - base) / 0x30);
-                    *(s32*)(arg0 + 0x4) = idx;
-                    if (tbl != NULL && idx > -1 && idx < *(s32*)(tbl + 0x4)) {
-                        if (*(u32*)(*(u8**)tbl + idx * 0x30 + 0x1C) & 1) *(s32*)(arg0 + 0xC) = idx;
-                    } else {
-                        *(s32*)(arg0 + 0x4) = -1;
-                    }
-                }
-            } else {
-                *(s32*)(arg0 + 0x4) = -1;
-            }
-            *(s32*)(arg0 + 0x8) = prev;
-            (*(VFn*)(*(u8**)owner + 0x10))(owner, arg0);
-            node = (*(VNext*)(*(u8**)owner + 0x18))(owner);
-        }
-        *(s32*)(arg0 + 0x28) |= 0x30;
-    }
-    if (*(s32*)(arg0 + 0x4) == -1) fn_801BB478(arg0, 0);
-}
 
 // 0x80076BA4
 // Advances a timed position blend (+0x268 elapsed / +0x264 duration, curve at +0x270) and writes

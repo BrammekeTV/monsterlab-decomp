@@ -16,19 +16,15 @@ void    fn_80052504(u8* p);                      // 0x80052504
 u8*     SaveCtor(u8* s);                         // 0x80222228
 u8*     fn_8021818C(u8* a);               // 0x8021818C
 void    fn_800D7F24(u8* p);                      // 0x800D7F24
-s32     CombatHud_GetSelectedPart(void);                       // 0x8004935C
-void*   fn_801D40E0(s32 n);                      // 0x801D40E0
-void*   fn_80209814(void* v);                    // 0x80209814
 
 void    Challenge_StartTimer(u8* p, f32 v);               // 0x800223F0
-s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
+
 void*   ScreenSetFindElement(void* set, u32 hash);
 void*   ScreenSetsCurrent(void* sets);
 
 int     SysSprintf(char* buf, const char* fmt, ...);
 void    __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 extern "C++" void* gScreenSets;
-extern void* lbl_805FBBAC;                       // voice SFX handle
 
 extern u8    gGame[];
 extern u8    lbl_803C29D8[];                     // 12-byte float vector
@@ -42,24 +38,6 @@ u32     StringHash(const char* s);
 extern u8  lbl_80357748[];                       // float table + format strings
 extern u8  lbl_805F83E0[];                       // byte table (indices per element slot)
 extern f32 lbl_805FCBB4;                         // float constant (1000.0)
-}
-
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if that
-// returned something).
-static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-}
-
-// Part-select feedback: select sound, then the two UI events (the second one is per part).
-static void PartSelectFeedback(u32 partEvent) {
-    EnsureVoiceSfxHandle();
-    PlaySound(0x46712111u, 0, 0, 0, 0, 0);
-    UIEvent_SendToAllScreens(0xD521D574u);
-    UIEvent_SendToAllScreens(partEvent);
 }
 
 extern "C" {
@@ -87,24 +65,6 @@ void fn_80007814(void) {
     fn_8021818C(gGame + 0xD570); // asm also passes base+0x10000 in r4 (ignored by callee)
     fn_800D7F24(gGame + 0xD5F0);
     __register_global_object(gGame, (void (*)(void*))fn_80007A8C, lbl_803B5390);
-}
-
-// 0x8004012C
-// Part-select input: when a direction bit of flags is held and that part is not the one
-// already selected, selects it (SetPartSelected) and plays the feedback. flags == 0 with
-// part 4 not selected selects part 4.
-void HudSelection_HandleInput(s32 flags) {
-    if ((flags & 1) && CombatHud_GetSelectedPart() != 0) {
-        if (SetPartSelected(0) != 0) PartSelectFeedback(0x91661B28u);
-    } else if ((flags & 8) && CombatHud_GetSelectedPart() != 3) {
-        if (SetPartSelected(3) != 0) PartSelectFeedback(0x6CBB4FDDu);
-    } else if ((flags & 4) && CombatHud_GetSelectedPart() != 2) {
-        if (SetPartSelected(2) != 0) PartSelectFeedback(0x23368BBCu);
-    } else if ((flags & 2) && CombatHud_GetSelectedPart() != 1) {
-        if (SetPartSelected(1) != 0) PartSelectFeedback(0xCB8DAE3Eu);
-    } else if (flags == 0 && CombatHud_GetSelectedPart() != 4 && SetPartSelected(4) != 0) {
-        PartSelectFeedback(0xD00B7E35u);
-    }
 }
 
 // 0x8002CBFC

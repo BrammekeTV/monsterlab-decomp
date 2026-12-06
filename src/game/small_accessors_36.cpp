@@ -27,8 +27,7 @@ extern "C" s32  fn_8019555C(u8*);
 extern "C" void* fn_801EB94C(void*);
 extern u8 lbl_803C4298[];
 extern u8 lbl_803C6ED8[];
-extern u8 lbl_80375E24[];
-extern u8 lbl_80375E4C[];
+
 extern u8 gFlag805FB948;
 
 // Sets bit 30 of the flag word of the inner object at +4, then goes on.
@@ -89,19 +88,6 @@ extern "C" void fn_800DE4DC(u8* a3) { fn_800E04CC(a3 + 0x68); }
 extern "C" void fn_8010A374(void) {
     gFlag805FB948 = 0;
     fn_801F31A8();
-}
-
-// The text of a name slot, or a default string when its first byte is zero.
-// 0x80143310
-extern "C" u8* fn_80143310(u8* a3) {
-    if ((s8)a3[4] == 0) return lbl_80375E24;
-    return a3 + 4;
-}
-
-// 0x80143330
-extern "C" u8* fn_80143330(u8* a3) {
-    if ((s8)a3[0x104] == 0) return lbl_80375E4C;
-    return a3 + 0x104;
 }
 
 // 0x801C85E0

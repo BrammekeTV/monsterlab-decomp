@@ -33,11 +33,6 @@ extern "C" s32 fn_801B0E2C(void) {
     return 0;
 }
 
-// 0x801BA9BC
-extern "C" s32 fn_801BA9BC(void) {
-    return 0;
-}
-
 // 0x801BBEDC
 extern "C" s32 fn_801BBEDC(void) {
     return 0;

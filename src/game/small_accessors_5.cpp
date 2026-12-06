@@ -3,29 +3,6 @@
 // comment. The object is passed as an address (the Win32 build's pointers are 32-bit).
 #include "types.h"
 
-// 0x8000B888
-extern "C" u32 fn_8000B888(u8* a3) {
-    // Bit 0 of the flags word at +0x148.
-    return *(u32*)(a3 + 0x148) & 1;
-}
-
-// 0x8000B894
-extern "C" u32 fn_8000B894(u8* a3) {
-    // Bit 1 of the flags word at +0x148.
-    return (*(u32*)(a3 + 0x148) >> 1) & 1;
-}
-
-// 0x8000B8B8
-extern "C" u32 fn_8000B8B8(u8* a3) {
-    // True when bits 2..4 of the flags word at +0x148 are all clear.
-    return (*(u32*)(a3 + 0x148) & 0x1C) == 0;
-}
-
-// 0x8000B8CC
-extern "C" s32 fn_8000B8CC(u8* a3) {
-    return *(s32*)(a3 + 0x150);
-}
-
 // 0x8000C30C
 extern "C" s32 fn_8000C30C(u8* a3) {
     return *(s32*)(a3 + 0x15C);

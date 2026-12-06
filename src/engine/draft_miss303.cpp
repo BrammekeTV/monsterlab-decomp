@@ -5,23 +5,22 @@
 
 extern "C" {
 u32   RandomU32(void);                                   // 0x80143460
-void  UIDebugLog(const char* fmt, ...);                 // 0x8018D370 (debug log)
+
 u8*    fn_8019552C(u8* list, s32 index);                  // 0x8019552C (leaf)
 s32   fn_8019555C(u8* list);                             // 0x8019555C (leaf)
-void  UIKeyFrame_Interpolate(u8* out, u8* k0, u8* k1, f32* buf, f32 pos);  // 0x801AA218
+
 f32   fn_801AA728(u8* entry);                            // 0x801AA728 (leaf)
-void  fn_801AA760(u8* out, u8* key);                     // 0x801AA760 (leaf)
+
 void* fn_801EB94C(void* p);                              // 0x801EB94C
 void  fn_801C5AAC(u8* node, u8* src);                    // 0x801C5AAC
 
 extern u8 gWorldState[];                                 // 0x803E6D00
 extern u8 lbl_805FB6F8;                                  // 0x805FB6F8
-extern const char lbl_80383850[];                        // 0x80383850 (string)
+
 extern f32 lbl_805FFB68;                                 // 0x805FFB68
 extern f32 lbl_805FFB6C;                                 // 0x805FFB6C
 extern f32 lbl_805FFB70;                                 // 0x805FFB70
-extern f32 lbl_805FFBB0;                                 // 0x805FFBB0
-extern f32 lbl_805FFBB4;                                 // 0x805FFBB4
+
 extern f32 lbl_805FFBD0;                                 // 0x805FFBD0
 extern f32 lbl_805FFC08;                                 // 0x805FFC08
 extern f32 lbl_805FFCB4;                                 // 0x805FFCB4
@@ -110,72 +109,6 @@ s32 fn_801AA974(u8* p, s32 unused, s32 dir, f32 t) {
     return 0;
 }
 
-// 0x801AAC08
-// UIAnimTrack apply: reads the current key value (4 floats) and writes 1..4 components
-// (or an int for type 0) to the target at +0x18, optionally adding the base values at +0x20.
-s32 UIAnimTrack_Evaluate(u8* p, f32 pos) {
-    f32 v[4];
-    if (*(u8**)(p + 0x10) != NULL) {
-        UIKeyFrame_Interpolate((u8*)v, *(u8**)(p + 0xC), *(u8**)(p + 0x10), NULL, pos);
-    } else {
-        fn_801AA760((u8*)v, *(u8**)(p + 0xC));
-    }
-    u8* dst = *(u8**)(p + 0x18);
-    switch (*(s32*)(p + 0x14)) {
-    case 0:
-        if (*(u8*)(p + 0x1C) != 0) {
-            *(s32*)dst = *(s32*)(p + 0x20) + (s32)v[0];
-        } else {
-            *(s32*)dst = (s32)v[0];
-        }
-        break;
-    case 1:
-        if (*(u8*)(p + 0x1C) != 0) {
-            *(f32*)dst = *(f32*)(p + 0x20) + v[0];
-        } else {
-            *(f32*)dst = v[0];
-        }
-        break;
-    case 2:
-        if (*(u8*)(p + 0x1C) != 0) {
-            *(f32*)(dst + 0x0) = *(f32*)(p + 0x20) + v[0];
-            *(f32*)(dst + 0x4) = *(f32*)(p + 0x24) + v[1];
-        } else {
-            *(f32*)(dst + 0x0) = v[0];
-            *(f32*)(dst + 0x4) = v[1];
-        }
-        break;
-    case 3:
-        if (*(u8*)(p + 0x1C) != 0) {
-            *(f32*)(dst + 0x0) = *(f32*)(p + 0x20) + v[0];
-            *(f32*)(dst + 0x4) = *(f32*)(p + 0x24) + v[1];
-            *(f32*)(dst + 0x8) = *(f32*)(p + 0x28) + v[2];
-        } else {
-            *(f32*)(dst + 0x0) = v[0];
-            *(f32*)(dst + 0x4) = v[1];
-            *(f32*)(dst + 0x8) = v[2];
-        }
-        break;
-    case 4:
-        if (*(u8*)(p + 0x1C) != 0) {
-            *(f32*)(dst + 0x0) = *(f32*)(p + 0x20) + v[0];
-            *(f32*)(dst + 0x4) = *(f32*)(p + 0x24) + v[1];
-            *(f32*)(dst + 0x8) = *(f32*)(p + 0x28) + v[2];
-            *(f32*)(dst + 0xC) = *(f32*)(p + 0x2C) + v[3];
-        } else {
-            *(f32*)(dst + 0x0) = v[0];
-            *(f32*)(dst + 0x4) = v[1];
-            *(f32*)(dst + 0x8) = v[2];
-            *(f32*)(dst + 0xC) = v[3];
-        }
-        break;
-    default:
-        UIDebugLog(lbl_80383850);
-        break;
-    }
-    return 0;
-}
-
 // 0x801B7A4C
 // Filter test: is the object allowed by the id lists in p? Returns 1 when it passes.
 s32 fn_801B7A4C(u8* p, u8* obj) {
@@ -232,42 +165,6 @@ s32 fn_801B7C5C(u8* p, u8* obj, f32 dt) {
     }
     *(f32*)((*(VFn*)(*(u8**)obj + 0xC))(obj) + 0x30) = v;
     return 2;
-}
-
-// 0x801BA74C
-// Measures text (u16 chars start..end, stops at 0) with the font glyph table (+8 map, +0xC glyphs of 0xC
-// bytes, width at +8). Outputs width to *outW and height to *outH; with the setting on it handles
-// multi-line text (widest line).
-void FontMeasureText(u8* font, u16* text, s32 start, u32 end, f32* outW, f32* outH) {
-    if (EngineGetGameSettings()->skipDebugOverlay != 0) {
-        f32 maxW = lbl_805FFBB4;
-        u16* c = text + start;
-        *outW = lbl_805FFBB4;
-        while ((u32)start <= end && *c != 0) {
-            u16 g = (*(u16**)(font + 0x8))[*c];
-            *outW = *outW + *(f32*)(*(u8**)(font + 0xC) + g * 0xC + 0x8);
-            if (*c == 0xA || *c == 0xD) {
-                if (*outW > maxW) maxW = *outW;
-                *outW = lbl_805FFBB4;
-            }
-            c++;
-            start++;
-        }
-        if (maxW > *outW) *outW = maxW;
-        *outW = *outW * (*(f32*)(font + 0x18) / *(f32*)(font + 0x10));
-        *outH = lbl_805FFBB0;
-    } else {
-        u16* c = text + start;
-        *outW = lbl_805FFBB4;
-        while ((u32)start <= end && *c != 0) {
-            u16 g = (*(u16**)(font + 0x8))[*c];
-            c++;
-            start++;
-            *outW = *outW + *(f32*)(*(u8**)(font + 0xC) + g * 0xC + 0x8);
-        }
-        *outW = *outW * *(f32*)(font + 0x18);
-        *outH = *(f32*)(font + 0x10);
-    }
 }
 
 // 0x801BD828

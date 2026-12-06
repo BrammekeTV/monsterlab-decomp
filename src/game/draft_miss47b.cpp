@@ -15,8 +15,6 @@ void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18
 void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                              // 0x801EB708 (hash -> name for logs)
-int     SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
-void    UISetText(void* el, const char* text, s32 a);           // 0x8019EFC8
 
 s32     UIGrid_SetImageListImpl(u8* el, BOOL a1, s32 count);                // 0x801A75E8
 s32     UIGrid_SetTextListImpl(u8* el, BOOL a1, s32 count);                // 0x801A7490
@@ -98,14 +96,6 @@ void UIGrid_SetActiveList(u32 a0, u32 a1, BOOL a2) {
     if (el != NULL) {
         UIGrid_SetActiveListImpl(el, a2, UIGridCellCount(el), a1);
     }
-}
-
-// 0x8019F2F4
-// Shows n on the element as text, with an explicit sign ("%+d").
-void UISetNegativeNumber(void* el, s32 n) {
-    char buf[16];
-    SysSprintf(buf, "%+d", n);
-    UISetText(el, buf, 1);
 }
 
 }  // extern "C"

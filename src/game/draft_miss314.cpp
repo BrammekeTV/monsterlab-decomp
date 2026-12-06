@@ -6,8 +6,6 @@
 
 extern "C" {
 
-void  UIDebugLog(const char* fmt, ...);              // 0x8018D370 (debug log)
-
 f32   FloatAbs(f32 v);                                // 0x80058240
 void  Vec3Assign(Vec3* out, const Vec3* v);           // 0x80053354
 void  Vec3Copy(Vec3* out, const Vec3* v);             // 0x80052640
@@ -46,75 +44,6 @@ extern u8 lbl_805FB824;       // 0x805FB824 (debug draw buffer initialised flag)
 extern "C++" void fn_80154358(void);   // 0x80154358
 
 extern "C" {
-
-// 0x801AA218
-// UI key frame interpolation: evaluates the 4-float value between key frames `k0` and `k1` at
-// time `pos` into `out` (via `buf`, or a local when null). The mode at k0+0x20 picks the curve:
-// 0 linear, 1 cosine ease, 2 hold, 3 quadratic, 4 ease-out; others log an error.
-void UIKeyFrame_Interpolate(u8* out, u8* k0, u8* k1, f32* buf, f32 pos) {
-    f32 local[4];
-    if (buf == NULL) buf = local;
-
-    f32 t0 = *(f32*)(k0 + 0x0);
-    f32 span = *(f32*)(k1 + 0x0) - t0;
-    f32 t;
-    if (span != 0.0f) {
-        t = (pos - t0) / span;
-    } else {
-        t = 1.0f;
-    }
-
-    s32 mode = *(s32*)(k0 + 0x20);
-    switch (mode) {
-    case 0:
-        for (int i = 0; i < 4; i++) {
-            f32 a = *(f32*)(k0 + 0x10 + i * 4);
-            f32 b = *(f32*)(k1 + 0x10 + i * 4);
-            buf[i] = (b - a) * t + a;
-        }
-        break;
-    case 1: {
-        f32 w = 0.5f * (1.0f + cosf(1.5707964f * (0.011111111f * (180.0f * t))));
-        f32 iw = 1.0f - w;
-        for (int i = 0; i < 4; i++) {
-            f32 a = *(f32*)(k0 + 0x10 + i * 4);
-            f32 b = *(f32*)(k1 + 0x10 + i * 4);
-            buf[i] = a * w + b * iw;
-        }
-        break;
-    }
-    case 2:
-        for (int i = 0; i < 4; i++) buf[i] = *(f32*)(k0 + 0x10 + i * 4);
-        break;
-    case 3: {
-        f32 u = t * t;
-        f32 iu = 1.0f - u;
-        for (int i = 0; i < 4; i++) {
-            f32 a = *(f32*)(k0 + 0x10 + i * 4);
-            f32 b = *(f32*)(k1 + 0x10 + i * 4);
-            buf[i] = a * iu + b * u;
-        }
-        break;
-    }
-    case 4: {
-        f32 u = 2.0f * t + -(t * t);
-        f32 iu = 1.0f - u;
-        for (int i = 0; i < 4; i++) {
-            f32 a = *(f32*)(k0 + 0x10 + i * 4);
-            f32 b = *(f32*)(k1 + 0x10 + i * 4);
-            buf[i] = a * iu + b * u;
-        }
-        break;
-    }
-    default:
-        UIDebugLog("UIKeyFrame : invalid iterp. type %d ...\n", mode);
-        break;
-    }
-    *(f32*)(out + 0x0) = buf[0];
-    *(f32*)(out + 0x4) = buf[1];
-    *(f32*)(out + 0x8) = buf[2];
-    *(f32*)(out + 0xC) = buf[3];
-}
 
 // 0x801D79D4
 // Debug draw of an arrow / cone: builds a frame whose axis is `dir` (arg2) with a scale from

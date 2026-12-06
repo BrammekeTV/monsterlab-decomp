@@ -44,13 +44,13 @@ void   fn_802044B8(u8* p, f32 v);                                   // 0x802044B
 extern const char lbl_803820A8[];   // 0x803820A8 (file name string, then log formats)
 extern u8 lbl_80348F38[];           // 0x80348F38 (dispatch table)
 extern u8 lbl_80386128[];           // 0x80386128 (vtable)
-extern u8 lbl_8048A8B4[];           // 0x8048A8B4 (queue object)
+
 extern u8 lbl_804DD180[];           // 0x804DD180
 extern u8 lbl_8051E6A8[];           // 0x8051E6A8 (sound voices, 0x114 each)
 extern u8 lbl_805F9212;             // 0x805F9212 (copy filter value)
 extern s32 lbl_805F9398;            // 0x805F9398
 extern s32 lbl_805F939C;            // 0x805F939C
-extern u32 lbl_805F9690;            // 0x805F9690 (invalid-handle sentinel)
+
 extern f32 lbl_805F98D4;            // 0x805F98D4
 extern u8 lbl_805F98B0;             // 0x805F98B0
 extern u8 lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
@@ -343,110 +343,6 @@ s32 fn_801B5BD8(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
         *(s32*)(node + 0x28) = timer - 1;
     }
     return 1;
-}
-
-// Queue slot allocation shared by fn_801E4E20 / fn_801E4FE0: pops the previous slot of the ring
-// (head +0x10, tail +0x14, capacity +0x18, slots of 0x28 bytes at the pointer +0x1C), or NULL
-// when the ring is full.
-static u8* QueueTakeSlot(void) {
-    u8* t = lbl_8048A8B4;
-    s32 head = *(s32*)(t + 0x10);
-    s32 tail = *(s32*)(t + 0x14);
-    s32 cap = *(s32*)(t + 0x18);
-    if (head == (tail + 1) % cap) {
-        return NULL;
-    }
-    head -= 1;
-    if (head < 0) {
-        head = cap - 1;
-    }
-    tail = *(s32*)(t + 0x14);
-    *(s32*)(t + 0x10) = head;
-    if (tail < 0) {
-        *(s32*)(t + 0x14) = head;
-        *(s32*)(t + 0x8) = 0;
-    }
-    s32 ok = 0;
-    if (head >= 0 && head < *(s32*)(t + 0x18)) {
-        cap = *(s32*)(t + 0x18);
-        s32 mid = head;
-        s32 end = *(s32*)(t + 0x14);
-        if (end < head) {
-            if (head <= end) {
-                mid = head + cap;
-            }
-            end += cap;
-        }
-        if (head <= mid && mid <= end) {
-            ok = 1;
-        }
-    }
-    if (ok == 0) {
-        return NULL;
-    }
-    return *(u8**)(t + 0x1C) + head * 0x28;
-}
-
-// Initializes a taken slot (state 1, fresh generation) and returns its handle
-// (generation << 7 | slot index); with no slot returns the invalid-handle sentinel.
-static u32 QueueMakeHandle(u8* slot) {
-    u8* t = lbl_8048A8B4;
-    u32 handle = lbl_805F9690;
-    if (slot != NULL) {
-        *(s32*)(slot + 0x4) = 1;
-        *(s32*)(slot + 0x20) = 0;
-        *(s32*)(slot + 0x8) = 0;
-        u32 gen = *(u32*)(t + 0x20);
-        *(u32*)(slot + 0x24) = gen;
-        *(u32*)(t + 0x20) = gen + 1;
-        if (gen + 1 >= 0x01FFFFFFu) {
-            *(u32*)(t + 0x20) = 0;
-        }
-        handle = (*(u32*)(slot + 0x24) << 7) | (u32)((s32)(slot - *(u8**)(t + 0x1C)) / 40);
-    }
-    return handle;
-}
-
-// Finds the slot of a handle in owner's table (+4), NULL when invalid or the generation differs.
-static u8* QueueFindSlot(u8* owner, u32 handle) {
-    if (handle + 0x10000 == 0xFFFF) {
-        return NULL;
-    }
-    u8* slot = *(u8**)(owner + 0x4) + (handle & 0x7F) * 0x28;
-    if ((handle >> 7) != *(u32*)(slot + 0x24)) {
-        return NULL;
-    }
-    return slot;
-}
-
-// 0x801E4E20
-// Queues a kind-3 entry (value arg1 at +0xC) in the ring at lbl_8048A8B4 and returns its handle.
-s32 fn_801E4E20(u8* arg0, s32 arg1) {
-    u8* taken = QueueTakeSlot();
-    u32 handle = QueueMakeHandle(taken);
-    u8* slot = QueueFindSlot(arg0, handle);
-    if (slot != NULL) {
-        *(s32*)(slot + 0xC) = arg1;
-        *(s32*)(slot + 0x0) = 3;
-    }
-    return (s32)handle;
-}
-
-// 0x801E4FE0
-// Queues a kind-1 entry (value arg1 at +0xC, buffer arg2/size arg3/flag arg4 at +0x10/0x14/0x18)
-// in the ring at lbl_8048A8B4 and returns its handle.
-s32 fn_801E4FE0(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
-    u8* taken = QueueTakeSlot();
-    u32 handle = QueueMakeHandle(taken);
-    u8* slot = QueueFindSlot(arg0, handle);
-    if (slot != NULL) {
-        *(s32*)(slot + 0xC) = arg1;
-        *(s32*)(slot + 0x0) = 1;
-        *(u8**)(slot + 0x10) = arg2;
-        *(u32*)(slot + 0x14) = arg3;
-        *(s32*)(slot + 0x18) = arg4;
-    }
-    return (s32)handle;
 }
 
 // 0x801C3A64

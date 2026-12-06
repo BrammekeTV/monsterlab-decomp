@@ -78,11 +78,6 @@ void  fn_801ED130(void* p);                                             // 0x801
 
 BOOL  fn_801F5220(void);                                                // 0x801F5220
 
-u8*   fn_801BC1C0(u8* node, s32 id);                                    // 0x801BC1C0
-u8*   fn_801BC6F0(u8* base, s32 sub, s32 id);                           // 0x801BC6F0
-BOOL  fn_801BC41C(u8* node, u8* mgr);                                   // 0x801BC41C
-void  HudFollowTransition(u8* mgr, u8* node, u8* found);                        // 0x801BBC9C
-
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gGame[];                // 0x803B53A0
 extern u8   __files[];              // 0x803B4978
@@ -784,41 +779,6 @@ void fn_8012649C(void) {
     q = *(u8**)(lbl_803C4298 + 4);
     (*(void (**)(u8*, f32))(*(u8**)q + 0x30))(q, 1.5f);
     *(u8*)(lbl_805FB2E8 + 0x10c) = 1;
-}
-
-// 0x801BBB68
-// Sends event `id` (a,b = its two arguments; for the special 0x04D27185 event the arguments are
-// (a -> +0x24, b becomes the id)) to the current node of the manager's table: looks up a handler
-// in the node, then among the table's entries, and if found and accepted notifies HudFollowTransition.
-void HudSendEvent(void* mgr, s32 id, int a, int b) {
-    u8* m = (u8*)mgr;
-    if ((u32)id == 0x04D27185u) {
-        *(s32*)(m + 0x24) = a;
-        id = b;
-        *(s32*)(m + 0x14) = 0;
-        *(s32*)(m + 0x18) = 0;
-    } else {
-        *(s32*)(m + 0x14) = a;
-        *(s32*)(m + 0x18) = b;
-    }
-    s32 idx = *(s32*)(m + 4);
-    u8* cur = NULL;
-    if (idx > -1) cur = **(u8***)m + idx * 0x30;
-    u8* found = fn_801BC1C0(cur, id);
-    if (found == NULL) {
-        idx = *(s32*)(m + 4);
-        u8* node = NULL;
-        if (idx > -1) node = **(u8***)m + idx * 0x30;
-        s32 sub = 0;
-        if (node != NULL) sub = *(s32*)(node + 4);
-        found = fn_801BC6F0(*(u8**)m, sub, id);
-    }
-    if (found != NULL && fn_801BC41C(found, m) != 0) {
-        idx = *(s32*)(m + 4);
-        u8* node = NULL;
-        if (idx > -1) node = **(u8***)m + idx * 0x30;
-        HudFollowTransition(m, node, found);
-    }
 }
 
 }  // extern "C"

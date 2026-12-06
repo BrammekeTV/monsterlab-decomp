@@ -15,12 +15,8 @@ extern "C" {
 typedef void (*UIVisFn)(void*);                             // UI element (+0x138) vtable +0x10
 typedef s32 (*UIFlagFn)(void*, s32);                        // UI element (+0x138) vtable +0x2C / +0x30
 typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);  // UI element (+0x138) vtable +0x2C with colour
-typedef void (*StateFn)(void*, void*);                      // UI state vtable +0x10 / +0x14: (state, machine)
-typedef u8* (*StateSubFn)(void*);                           // UI state machine sub-object vtable +0x18
 
 extern "C" {
-
-void   GameLog(int level, int category, const char* fmt, ...);            // 0x8000B2F0
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
@@ -38,14 +34,6 @@ s32    fn_801AB56C(void* h, f32 t);                                       // 0x8
 f32    fn_801AB7F0(void* h);                                              // 0x801AB7F0
 f32    fn_801AB818(void* h);                                              // 0x801AB818
 
-void   EventMgrDispatchTo(void* mgr, void* obj, void* cb, void* ctx);            // 0x801B9FA4
-s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4);                                                 // 0x801BB3D4 (event callback)
-s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                                                 // 0x801BB434 (event callback)
-void   HudCheckEventTriggers(u8* hud);                                              // 0x801BB8A0
-void   HudFollowTransition(u8* hud, u8* sub, u8* state);                          // 0x801BBC9C
-void   fn_801BC098(u8* state, u8* hud);                                   // 0x801BC098
-
-extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
 extern u8*  lbl_805FB608;            // 0x805FB608 (global object pointer)
 extern u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   sRendDLRecords[];        // 0x80401ADC (submit records, 0x14 bytes each)
@@ -64,7 +52,6 @@ extern s32  lbl_805FB4EC;            // 0x805FB4EC (display-list balance)
 
 extern f32  lbl_80376BD8[];          // 0x80376BD8 (vec3)
 }
-extern "C++" void* gEventMgr;        // 0x805FB6C8
 
 extern "C" {
 
@@ -87,86 +74,6 @@ s32 fn_8019BC80(u8* arg0, u32 arg1) {
         (*(UIVisFn*)(*(u8**)(arg0 + 0x138) + 0x10))(arg0);
     }
     return 0;
-}
-
-// 0x801BB5BC
-// Per-frame step of a UI state machine (hud): counts down the timer at +0x4C, then (unless the
-// pause bits are set) moves from the current state (+0x4) to the pending one (+0xC), running the
-// old state's exit (vtable +0x14) and the new state's enter (+0x10), pumps the event queue and
-// updates the current state. Flags are at +0x28.
-void HudUpdateScreens(u8* arg0, f32 farg0) {
-    if (!(*(u32*)(arg0 + 0x28) & 0x800)) {
-        *(f32*)(arg0 + 0x4C) = *(f32*)(arg0 + 0x4C) - farg0;
-    }
-    if (*(f32*)(arg0 + 0x4C) < 0.0f) {
-        *(f32*)(arg0 + 0x4C) = 0.0f;
-    }
-    u32 flags = *(u32*)(arg0 + 0x28);
-    if (flags & 0x400) {
-        return;
-    }
-    u32 cleared = flags & ~0x100u;
-    *(u32*)(arg0 + 0x28) = cleared;
-    if (!(flags & 1)) {
-        if (cleared & 0x80) {
-            u8* m = *(u8**)arg0;
-            s32 next = *(s32*)(arg0 + 0xC);
-            bool nextOk = (m != NULL) && (next > -1) && (next < *(s32*)(m + 4));
-            if (nextOk) {
-                s32 cur = *(s32*)(arg0 + 0x4);
-                bool curOk = (m != NULL) && (cur > -1) && (cur < *(s32*)(m + 4));
-                if (curOk) {
-                    u8* st = *(u8**)m + cur * 0x30;
-                    (*(StateFn*)(*(u8**)st + 0x14))(st, arg0);
-                }
-                s32 n = *(s32*)(arg0 + 0xC);
-                *(s32*)(arg0 + 0x4) = n;
-                *(s32*)(arg0 + 0xC) = -1;
-                u8* ns = **(u8***)arg0 + n * 0x30;
-                if (*(u32*)(ns + 0x1C) & 1) {
-                    *(s32*)(arg0 + 0xC) = n;
-                }
-                u8* st = **(u8***)arg0 + *(s32*)(arg0 + 0x4) * 0x30;
-                (*(StateFn*)(*(u8**)st + 0x10))(st, arg0);
-                *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) | 0x30;
-            } else {
-                u8* sub = m + 0x34;
-                u8* state = (*(StateSubFn*)(*(u8**)sub + 0x18))(sub);
-                HudFollowTransition(arg0, sub, state);
-            }
-            *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x80u;
-        } else {
-            u8* sub = *(u8**)arg0 + 0x34;
-            u8* state = (*(StateSubFn*)(*(u8**)sub + 0x18))(sub);
-            HudFollowTransition(arg0, sub, state);
-        }
-        *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) | 1;
-    }
-    *(u32*)(arg0 + 0x28) = (*(u32*)(arg0 + 0x28) | 2) & ~0x3Cu;
-    void* queued = *(void**)(arg0 + 0x10);
-    EventMgrDispatchTo(gEventMgr, queued, (void*)(queued != NULL ? (void*)fn_801BB3D4 : (void*)fn_801BB434), arg0);
-    s32 count = 0;
-    u32 f = *(u32*)(arg0 + 0x28);
-    bool again = (f & 0x200) == 0;
-    while (again && count < 0x20) {
-        *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x14u;
-        HudCheckEventTriggers(arg0);
-        f = *(u32*)(arg0 + 0x28);
-        again = false;
-        if ((f & 4) && !(f & 0x200)) {
-            again = true;
-        }
-        count++;
-    }
-    if (!(f & 0x20)) {
-        s32 idx = *(s32*)(arg0 + 0x4);
-        u8* st = NULL;
-        if (idx > -1) {
-            st = **(u8***)arg0 + idx * 0x30;
-        }
-        fn_801BC098(st, arg0);
-    }
-    *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x200u & ~0x2u;
 }
 
 // 0x80122E88
@@ -312,17 +219,6 @@ void AnimPlayerRestart(void* p) {
         fn_8016A43C(anim);
         fn_8016A788(anim);
     }
-}
-
-// 0x8018D1FC
-// Debug log (printf style): formats into the shared message buffer lbl_80412F90, then logs it
-// with GameLog(1, 1, "DEBUG - %s"). The original builds its va_list from the register save area.
-void GameLogDebug(const char* fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    vsprintf((char*)lbl_80412F90, fmt, ap);
-    va_end(ap);
-    GameLog(1, 1, "DEBUG - %s", (const char*)lbl_80412F90);
 }
 
 // 0x8018DEF4

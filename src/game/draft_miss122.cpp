@@ -36,14 +36,11 @@ void  fn_801AA760(f32* out, u32 id);                            // 0x801AA760
 
 s32   fn_801D5F6C(void);                                        // 0x801D5F6C
 void  fn_801D65CC(f32* out);                                    // 0x801D65CC
-s32   fn_801E6FAC(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
 
 f32   fn_801F0650(void);                                        // 0x801F0650
 void  fn_801F0658(f32 t);                                       // 0x801F0658
 
 extern u8   gAudio[];                                           // 0x8048A8F0 region (audio state)
-
-extern u8   gIdPool[];                                          // 0x8048A8F0
 
 extern u8   lbl_80386C10[];                                     // 0x80386C10 (save error messages)
 extern u8   lbl_8047C790[];                                     // 0x8047C790
@@ -69,55 +66,7 @@ static void WidgetSlot(void* root, u32 hash, s32 off) {
     }
 }
 
-// Entry `i` of the ring buffer at p (head +0x10, tail +0x14, capacity +0x18, items +0x1C, stride
-// 0x88), or NULL when the index is not inside the live range.
-static u8* RingEntry(u8* p, s32 i) {
-    s32 head = *(s32*)(p + 0x10);
-    s32 cap = *(s32*)(p + 0x18);
-    if (i < 0 || i >= cap) return NULL;
-    s32 lo = i;
-    s32 hi = i;
-    if (i < head) {
-        lo = i + cap;
-        hi = i + cap;
-    }
-    if (head <= lo && lo <= hi) return *(u8**)(p + 0x1C) + i * 0x88;
-    return NULL;
-}
-
-// Moves the tail index of the ring buffer back by one (or empties it when head == tail).
-static void RingPopTail(u8* p) {
-    s32 tail = *(s32*)(p + 0x14);
-    if (tail == *(s32*)(p + 0x10)) {
-        *(s32*)(p + 0x14) = -1;
-        *(s32*)(p + 0x10) = -1;
-    } else {
-        s32 n = tail - 1;
-        if (n < 0) n = *(s32*)(p + 0x18) - 1;
-        *(s32*)(p + 0x14) = n;
-    }
-}
-
 extern "C" {
-
-// 0x801E5C3C
-// Pops finished entries off the id pool's ring buffer (tail first); when the first unfinished
-// entry accepts the update it is cleared and one more slot is popped from the global pool.
-void fn_801E5C3C(u8* pool, s32 flag, f32 t) {
-    s32 empty = 1;
-    s32 head = *(s32*)(pool + 0x10);
-    if (head >= 0 && *(s32*)(pool + 0x14) >= 0) empty = 0;
-    if (empty != 0) return;
-    u8* e = RingEntry(pool, *(s32*)(pool + 0x14));
-    while (e != NULL && *(s32*)(e + 0x70) != 0) {
-        RingPopTail(pool);
-        e = RingEntry(pool, *(s32*)(pool + 0x14));
-    }
-    if (e != NULL && fn_801E6FAC(e, flag, t) == 1) {
-        *(s32*)(e + 0x4) = 0;
-        RingPopTail(gIdPool);
-    }
-}
 
 // 0x80206B6C
 // Reports a save/IO error code through OSReport (message chosen by code), then calls the

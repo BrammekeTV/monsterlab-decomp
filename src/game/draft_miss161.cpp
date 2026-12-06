@@ -5,21 +5,20 @@
 #include "revolution.h"
 
 extern "C" {
-u32     PadGetHeld(s32 chan);                                   // 0x801B9B98
+
 u32     fn_801B9B6C(s32 chan);                                  // 0x801B9B6C
 
 void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void*   UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);  // 0x8018D428
 
 s32     UIHashTree_InsertNode(u8* list, u8* node);                        // 0x8018E0CC
-void    UIInput_StickToDirection(s32 a, u32 held, u8* p);                    // 0x80198350
+
 void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
 
 extern char  lbl_80381410[];            // 0x80381410 debug message block
 
 extern s32   lbl_805F9370;              // 0x805F9370 allocation tag
 
-extern f32   lbl_805FF918;              // 0x805FF918 zero constant
 extern u32   lbl_80413430[];            // 0x80413430 pad button mask table
 }
 
@@ -111,29 +110,6 @@ s32 fn_8018E208(u8* arg0, u32 arg1, u8* arg2) {
     *(u32*)(node + 0x0) = arg1;
     *(void**)(node + 0x4) = arg2;
     return UIHashTree_InsertNode(arg0, node);
-}
-
-// 0x801981FC
-// Advances the timer at +0x18 by arg1 while the limit at +0x1C is positive. When the timer reaches
-// the limit, or +0xC is zero, the timer and +0x14 are reset. Then polls the pad (channel 0) into the
-// input block at +0xC. Returns 0.
-s32 UIInput_Update(u8* arg0, f32 arg1) {
-    f32 limit;
-    f32 t;
-
-    *(s32*)(arg0 + 0x10) = *(s32*)(arg0 + 0xC);
-    *(s32*)(arg0 + 0x14) = *(s32*)(arg0 + 0xC);
-    limit = *(f32*)(arg0 + 0x1C);
-    if (limit > lbl_805FF918) {
-        t = *(f32*)(arg0 + 0x18) + arg1;
-        *(f32*)(arg0 + 0x18) = t;
-        if (t >= limit || *(s32*)(arg0 + 0xC) == 0) {
-            *(f32*)(arg0 + 0x18) = lbl_805FF918;
-            *(s32*)(arg0 + 0x14) = 0;
-        }
-    }
-    UIInput_StickToDirection(0, PadGetHeld(0), arg0 + 0xC);
-    return 0;
 }
 
 // 0x801B9B6C

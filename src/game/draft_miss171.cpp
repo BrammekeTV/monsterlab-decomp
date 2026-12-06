@@ -7,7 +7,7 @@ typedef void* (*HeapAllocFn)(s32 size, s32 align, s32 flags, s32 a4, s32 a5);
 
 extern "C" {
 void* memcpy(void* d, const void* s, size_t n);
-void StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
+
 void UIElement_UpdateTransform(void* obj);                                       // 0x8019C348
 
 void HudSendEvent(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
@@ -18,12 +18,10 @@ void fn_801BF714(u8* node);                               // 0x801BF714
 extern u8    sRendThread[];                                        // 0x8040AEA8
 extern s32   lbl_805FB560;                                         // 0x805FB560
 extern u8*   lbl_805FB608;                                         // 0x805FB608 (allocator object)
-extern void* lbl_805FB670;                                         // 0x805FB670 (pad state)
+
 extern void* gStringTable2;                                        // 0x805FB90C
 extern f32   lbl_805FF5AC;                                         // 0x805FF5AC (0.0f)
 extern f32   lbl_805FF5B0;                                         // 0x805FF5B0
-extern f32   lbl_805FF91C;                                         // 0x805FF91C (stick low dead-zone edge)
-extern f32   lbl_805FF920;                                         // 0x805FF920 (stick high dead-zone edge)
 
 extern u8    lbl_80383EE8[];                                       // 0x80383EE8
 extern u8    lbl_80383F20[];                                       // 0x80383F20
@@ -196,43 +194,6 @@ s32 UIElement_UpdateTransformCallback(void* obj) {
     return 0;
 }
 
-// 0x80198350
-// Stick-to-direction flags: writes the held-buttons word to out, then, if the pad object
-// (lbl_805FB670) has flag 2, ORs in a direction bit (0x10000/0x20000 for X, 0x8000/0x4000 for Y)
-// for the dominant stick axis when it is past the dead zone.
-void UIInput_StickToDirection(s32 pad, u32 held, u8* out) {
-    if (out == NULL) {
-        return;
-    }
-    *(u32*)out = held;
-    if ((*(s32*)((u8*)lbl_805FB670 + 0x4) & 2) == 0) {
-        return;
-    }
-    f32 x;
-    f32 y;
-    StickRead(pad * 0x10 + 0xE, &x, &y);
-    f32 ax = x < 0.0f ? -x : x;
-    f32 ay = y < 0.0f ? -y : y;
-    u32* flags = (u32*)out;
-    if (ax >= ay) {
-        if (x < lbl_805FF91C) {
-            *flags |= 0x10000u;
-            return;
-        }
-        if (x > lbl_805FF920) {
-            *flags |= 0x20000u;
-        }
-    } else {
-        if (y < lbl_805FF91C) {
-            *flags |= 0x8000u;
-            return;
-        }
-        if (y > lbl_805FF920) {
-            *flags |= 0x4000u;
-        }
-    }
-}
-
 // 0x801BB434
 // Event callback: if obj has flag 2 at +0x28 it forwards to HudSendEvent. Returns 1 for a
 // NULL object or after forwarding, 0 otherwise.
@@ -245,26 +206,6 @@ s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b) {
         return 1;
     }
     return 0;
-}
-
-// 0x801BB530
-// Writes a byte index into out: 0 when the entry is empty, else the entry's index plus 1
-// (taken from +0xC when that is set, else +0x4).
-void fn_801BB530(u8* arg0, u8* arg1) {
-    u8* obj = *(u8**)arg0;
-    if (*(u8*)(obj + 0x44) == 0 || arg1 == NULL) {
-        return;
-    }
-    s32 idx = *(s32*)(arg0 + 0x4);
-    if (idx == -1) {
-        *arg1 = 0;
-        return;
-    }
-    s32 alt = *(s32*)(arg0 + 0xC);
-    if (alt != -1) {
-        idx = alt;
-    }
-    *arg1 = (u8)(idx + 1);
 }
 
 // 0x801BC098

@@ -13,7 +13,6 @@ extern "C" void PathAdvanceWaypoint(u8**);
 extern "C" void MEMFreeToAllocator(u8*, void*);
 extern "C" void fn_8015E838(u8*, s32);
 extern "C" void fn_8015E8B4(u8*, s32);
-extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 
 extern s32 lbl_805FB448;
 extern s32 lbl_805FB4F0;
@@ -32,7 +31,6 @@ extern u8 lbl_805F86F8[];
 
 extern u8 lbl_803F2880[];
 extern s32 lbl_805FB594;
-extern void* gEventMgr;
 
 // Rend and video cells.
 // 0x80142460
@@ -102,31 +100,11 @@ extern "C" void PathReverse(u8* a3) {  // lint:ok PathAdvanceWaypoint is fn_800D
     PathAdvanceWaypoint((u8**)a3);
 }
 
-// Events and catch minigame.
-// 0x801BBAEC
-extern "C" void RequestSend(u8* a3, s32 a4, s32 a5) {
-    u8* o = *(u8**)(a3 + 0x10);
-    EventSendTo(gEventMgr, a4, o, 0x04D27185u, *(s32*)(o + 0xF0), a5);
-}
-
 // 0x801B70E8
 extern "C" u32 EntityIsFrozen(u8* a3) { return (*(u32*)(*(u8**)(a3 + 4) + 0x2C) >> 7) & 1; }
 
-// UI cells.
-// 0x8018D1E4
-extern "C" u8* ScreenSetsCurrent(u8* a3) { return *(u8**)(a3 + 0x84); }
-
-// 0x8018D1EC
-extern "C" u8* ScreenSetsFind(u8* a3, s32 a4) { return *(u8**)(a3 + a4 * 4 + 0x88); }
-
 // 0x8019F3AC
 extern "C" u8* UITextGetString(u8* a3) { return *(u8**)(a3 + 0x170); }
-
-// 0x801A11FC
-extern "C" s32 UISetTexture(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x144) = a4;
-    return 0;
-}
 
 // 0x801AC164
 extern "C" u8* AnimSetGetClip(u8* a3, s32 a4) {

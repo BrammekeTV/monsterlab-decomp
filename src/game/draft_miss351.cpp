@@ -139,35 +139,4 @@ void* fn_801EB858(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size) {
     return pool;
 }
 
-// 0x801EBD2C
-// Pops the head node of the free list at n + 0x10 (n = arg0 +0x4), links it in front of *arg0
-// and returns its payload (node + 8), or NULL.
-void* fn_801EBD2C(void* node) {
-    u8* arg0 = (u8*)node;
-    u8* n = *(u8**)(arg0 + 0x4);
-    if (*(void**)(n + 0x10) == NULL) {
-        if (*(u8*)(n + 0x20) == 0) return NULL;
-        fn_801EBAB8(n);
-    }
-    // the fields are read again after each store, as the original does
-    if (*(u8**)arg0 != NULL) {
-        u8* x = *(u8**)arg0;
-        *(void**)x = *(void**)(*(u8**)(arg0 + 0x4) + 0x10);
-    }
-    n = *(u8**)(arg0 + 0x4);
-    u8* x = *(u8**)arg0;
-    u8* nx = *(u8**)(n + 0x10);
-    u8* old = *(u8**)(nx + 0x4);
-    *(void**)(nx + 0x4) = x;
-    n = *(u8**)(arg0 + 0x4);
-    *(void**)arg0 = *(void**)(n + 0x10);
-    *(void**)(n + 0x10) = old;
-    void* head = *(void**)(*(u8**)(arg0 + 0x4) + 0x10);
-    if (head != NULL) {
-        *(void**)head = NULL;
-    }
-    u8* first = *(u8**)arg0;
-    return first != NULL ? first + 8 : NULL;
-}
-
 }  // extern "C"

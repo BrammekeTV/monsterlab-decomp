@@ -3,29 +3,6 @@
 // pointers are 32-bit). Callers pass the object first, then the value(s).
 #include "types.h"
 
-// 0x8000B880
-extern "C" void fn_8000B880(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x18) = a4;
-}
-
-// 0x8000B924
-extern "C" void fn_8000B924(u8* a3, s32 a4, s32 a5) {
-    u32 flags = (*(u32*)(a3 + 0x148) | 1u) & ~2u;
-    u32 mask = *(u32*)(a3 + 0x14c);
-    *(s32*)(a3 + 0x150) = a5;
-    *(u32*)(a3 + 0x14c) = mask | (u32)a4;
-    *(u32*)(a3 + 0x148) = flags;
-}
-
-// 0x8000B948
-extern "C" void fn_8000B948(u8* a3) {
-    u32 flags = *(u32*)(a3 + 0x148);
-    *(s32*)(a3 + 0x150) = 0;
-    flags &= ~1u;
-    *(u32*)(a3 + 0x14c) = 0;
-    *(u32*)(a3 + 0x148) = flags;
-}
-
 // 0x8000B97C
 extern "C" void fn_8000B97C(u8* a3) {
     *(u32*)(a3 + 0x148) &= ~2u;

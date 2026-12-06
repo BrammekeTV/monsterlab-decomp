@@ -5,7 +5,7 @@ extern "C" {
 void AudioSetPaused(void* audio, int paused);                   // 0x801FF708
 void HudUpdateScreens(void* screens, f32 dt);                   // 0x801BB5BC
 void OSReport(const char* fmt, ...);
-s32  TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
+
 u64  fn_801425DC(u8* timer);                                    // 0x801425DC (64-bit timer read)
 void fn_8015BBC0(s32 a);                                        // 0x8015BBC0
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);                                    // 0x8015E7C8
@@ -15,7 +15,7 @@ s32  WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x8027
 void fn_80202EFC(s32 chan, s32 result);                         // 0x80202EFC (pad connect result callback)
 
 extern u8 gAudio[];
-extern void* gStringTable2;                                     // 0x805FB90C
+
 extern u8 lbl_8051DAD0[];
 extern u8 lbl_8051E680[];                                       // 0x28-byte records
 extern u8 lbl_805F98C1;
@@ -98,23 +98,6 @@ void fn_801F0668(s32 enable) {
         lbl_805FB92C = (u32)total;
         lbl_805FB928 = (u32)(total >> 32);
     }
-}
-
-// 0x801BBE40
-// Evaluates a packed trigger word (type in bits 27..30, 0 = none): type 3 looks the value up in
-// the table at hud+0x54 (0x3FFFF when out of range); then runs TriggerDoAction on it.
-s32 HudEvalTrigger(u32* cond, u8* hud, s32 a) {
-    if (((*cond >> 27) & 0xF) == 0) return 0;
-    gStringTable2 = *(void**)(*(u8**)(hud + 0x0) + 0xC);
-    u32 v = *cond;
-    if (((v >> 27) & 0xF) == 3) {
-        u32 idx = v & 0x3FFFF;
-        u32* table = *(u32**)(hud + 0x54);
-        if (table != NULL && idx < table[0]) v = table[idx + 1];
-        else v = 0x3FFFF;
-    }
-    u32 sp8 = v;
-    return TriggerDoAction(&sp8, *(void**)(hud + 0x10), NULL);
 }
 
 // 0x80203184

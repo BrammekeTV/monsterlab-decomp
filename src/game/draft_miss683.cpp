@@ -13,7 +13,7 @@ void CameraSetFov(void* camera, f32 fov);                                  // en
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b); // camera_script.cpp
 void* EventPost(s32 id, void* sender);                                     // small_801Bc.cpp
 s32 PlaySoundAt(void* sound, void* owner, const void* pos, int b);         // owner: asm proves a pointer, see report
-int SysSprintf(char* buf, const char* fmt, ...);                           // engine.cpp
+
 void operator_delete(void* p);                                             // small_800Ec.cpp
 void* memcpy(void* d, const void* s, unsigned long n);
 
@@ -28,23 +28,15 @@ void fn_800CDC44(u8* p);
 void* fn_800CF71C(void);                     // asm passes arg0 in r3; the defs take no arguments
 u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
 u32 fn_80143974(s32 seed, void* data, u32 len);  // camera_collision.cpp
-void fn_801894B8(u8* p);                         // small_8018.cpp
-void fn_801894F4(u8* p);
-
-void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);
-void UIFree(void* p);                       // small_8019.cpp
 
 void* fn_801D40E0(s32 n);                        // small_801Dc.cpp
-s32 fn_801EE46C(u8* handle, const char* path);
-void fn_801EE4B8(u8* handle);
-s32 fn_801EE504(u8* handle);                     // src/leaf
-s32 fn_801EE50C(u8* handle, u8* buf, s32 size, s32 flag);
+
 void fn_801F31A8(void);                          // src/leaf
 void fn_801F38E8(s32 a);                         // disc_error.cpp
 u32 fn_801F38F8(u8* a3);                         // src/leaf
 void fn_801F5724(u32 button);                    // matchup.cpp
 void* fn_80209814(void* v);                      // small_801Dc.cpp
-s32 UIRfFont_LoadAlbum(u8* arg0, u8* font, const char* name);
+
 s32 OSInitMutex(u8* p);
 void OSLockMutex(u8* p);                         // small_8013.cpp
 void OSUnlockMutex(u8* p);                         // small_8013.cpp
@@ -64,7 +56,7 @@ extern u8 lbl_804133C0[];
 extern u8 lbl_804133CC[];
 extern f32 lbl_805FE590;
 extern f32 lbl_806001DC;
-extern s32 lbl_805F93BC;
+
 extern u16 lbl_805F9918;
 extern u16 lbl_805FBB44;
 extern s32 lbl_805FB378;                         // small_8013.cpp
@@ -175,36 +167,6 @@ void fn_801F903C(u8* arg0, f32* arg1, f32 farg0) {
             *(f32*)(arg0 + 0x2B4 + i * 4) = farg0;
         }
     }
-}
-
-// 0x80197EC4
-// Loads the font "fonts\<name>.rf" into arg0+0x8 (NULL on failure). The file is read into a new
-// UIFont block; the block is freed again when UIRfFont_LoadAlbum reports fewer entries than it holds.
-void UIFont_Load(u8* arg0, const char* arg1) {
-    char path[0x100];   // stack path buffer (size from the frame layout)
-    u8 handle[0x10];    // stack file handle (size from the frame layout)
-    s32 size;
-    u8* font = NULL;
-
-    SysSprintf(path, "fonts\\%s.rf", arg1);
-    if (fn_801EE46C(handle, path) != 0) {
-        size = fn_801EE504(handle);
-        font = (u8*)UIEngineAlloc(size, "UIFont.h", &lbl_805F93BC, 0x43);
-        fn_801EE50C(handle, font, size, 1);
-        fn_801EE4B8(handle);
-    }
-    if (font == NULL) {
-        *(u8**)(arg0 + 0x8) = NULL;
-        return;
-    }
-    fn_801894F4(font);
-    fn_801894B8(font);
-    if (UIRfFont_LoadAlbum(arg0, font, arg1) < (s32)*(u8*)(font + 0x3)) {
-        UIFree(font);
-        *(u8**)(arg0 + 0x8) = NULL;
-        return;
-    }
-    *(u8**)(arg0 + 0x8) = font;
 }
 
 // 0x801ACB7C

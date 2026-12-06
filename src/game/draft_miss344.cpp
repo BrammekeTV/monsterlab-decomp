@@ -6,15 +6,13 @@
 #include <math.h>
 
 extern "C" {
-typedef struct ScopedLock { u8 pad[4]; } ScopedLock;
+
 }
 
 extern "C" {
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // 0x801D6814
 u8*    GetGlobalSettings(void);                                     // 0x801D2BF8
 void*  MemAllocDefault(u32 size);                                   // 0x801D4650
-void   ScopedLockCtor(ScopedLock* l);                               // 0x801F5384
-void   ScopedLockDtor(ScopedLock* l, s32 flags);                    // 0x801F53B0
 
 void   fn_80009840(u8* p);                                          // 0x80009840
 void   fn_8003EA7C(u8* p);                                          // 0x8003EA7C
@@ -54,7 +52,6 @@ typedef s32  (*SlotGetFn)(u8* obj, s32 id);
 typedef void (*SlotSetFn)(u8* obj, s32 id, s32 val);
 typedef u8*  (*GetObjFn)(u8* self);
 typedef void (*GetMtxFn)(u8* cam, f32* out);
-typedef void (*VSetFn)(u8* obj, s32 v);
 
 #define SLOT_GET(type) (*(SlotGetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x30))
 #define SLOT_SET(type) (*(SlotSetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x24))
@@ -314,40 +311,6 @@ void fn_80122220(void) {
         *(u16*)(r + 0x18) = 0xB;
         r += 0x1C;
     }
-}
-
-// 0x80128348
-// Entity zone switch: when zone differs from the entity's current zone, calls vtable slot 0x18
-// (arg 1 when the entity is locked in, else 0); in the locked case also clears bit 1 of the
-// object returned by slot 0xC and resets the flags at +0x20/+0x35. Always returns 1.
-s32 fn_80128348(void* entp, s32 zone, s32 arg2) {
-    u8* ent = (u8*)entp;
-    if (zone == arg2) return 1;
-    u8* info = *(u8**)(ent + 0x4);
-    if (info == NULL) return 1;
-    u16 cur = *(u16*)(info + 0x32);
-    if (zone == (s32)cur) return 1;
-    if (cur != 0 && (*(u32*)(info + 0x20) & 3) != 0) {
-        ScopedLock l1;
-        ScopedLockCtor(&l1);
-        (*(VSetFn*)(*(u8**)ent + 0x18))(ent, 1);
-        ScopedLockDtor(&l1, -1);
-        if ((*(GetObjFn*)(*(u8**)ent + 0xC))(ent) != NULL) {
-            u8* o = (*(GetObjFn*)(*(u8**)ent + 0xC))(ent);
-            *(u32*)(o + 0x8) &= ~2u;
-        }
-        u8* a = *(u8**)(ent + 0x4);
-        *(u32*)(a + 0x20) &= 0xFFFDFCFCu;
-        u8* b = *(u8**)(ent + 0x4);
-        *(u32*)(b + 0x20) |= 0x400;
-        *(u8*)(*(u8**)(ent + 0x4) + 0x35) = 0;
-    } else {
-        ScopedLock l2;
-        ScopedLockCtor(&l2);
-        (*(VSetFn*)(*(u8**)ent + 0x18))(ent, 0);
-        ScopedLockDtor(&l2, -1);
-    }
-    return 1;
 }
 
 // 0x80137684

@@ -80,8 +80,7 @@ void ScopedLockDtor(u8* l, s32 flags);     // 0x801F53B0
 void TextureDescribe(void* a0, s32 a1);        // 0x80169C6C
 void WorldLoadLevelFiles(u8* w, s32 level, const char* dir, const char* name);   // 0x801294CC
 u8* GetGlobalSettings(void);               // 0x801D2BF8
-s32 fn_801D3A60(s32 zone);                 // 0x801D3A60
-void fn_801384B0(u8* world, s32 slot, s32 a);   // 0x801384B0
+
 u8* fn_800E5684(u8* p);                     // 0x800E5684
 u8* fn_800E4D7C(u32 a0);                   // 0x800E4D7C
 
@@ -431,38 +430,6 @@ BOOL fn_80132C50(u8* arg0) {
         if (InLateZoneRanges(id)) return 1;
     }
     return 0;
-}
-
-// 0x80133134
-// True when zone id arg1 lies in the late zone ranges (arg0 is unused).
-BOOL fn_80133134(u8* arg0, s32 arg1) {
-    return InLateZoneRanges(arg1);
-}
-
-// 0x801333B0
-// True when arg1 is in the late zone ranges and equals the id (+0x18) of one of the three
-// objects at arg0 +0x14/+0x18/+0x1C (the first non-null one that matches).
-BOOL fn_801333B0(u8* arg0, s32 arg1) {
-    if (!InLateZoneRanges(arg1)) return 0;
-    u8* p = *(u8**)(arg0 + 0x14);
-    if (p != NULL && arg1 == *(s32*)(p + 0x18)) return 1;
-    p = *(u8**)(arg0 + 0x18);
-    if (p != NULL && arg1 == *(s32*)(p + 0x18)) return 1;
-    p = *(u8**)(arg0 + 0x1C);
-    if (p != NULL && arg1 == *(s32*)(p + 0x18)) return 1;
-    return 0;
-}
-
-// 0x80133698
-// When zone arg1 maps (fn_801D3A60) to the same value as one of the first five zone-count
-// boundaries (+1), runs fn_801384B0 for the mapped id of the end of the first eight counts (+1).
-void fn_80133698(u8* arg0, s32 arg1) {
-    s32 z = fn_801D3A60(arg1);
-    if (z == fn_801D3A60(SettingPrefix(1) + 1) || z == fn_801D3A60(SettingPrefix(2) + 1) ||
-        z == fn_801D3A60(SettingPrefix(3) + 1) || z == fn_801D3A60(SettingPrefix(4) + 1) ||
-        z == fn_801D3A60(SettingPrefix(5) + 1)) {
-        fn_801384B0(arg0, fn_801D3A60(SettingPrefix(8) + 1), 1);
-    }
 }
 
 }  // extern "C"
