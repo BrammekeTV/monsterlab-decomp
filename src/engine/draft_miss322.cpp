@@ -29,18 +29,18 @@ void  Vec3ScaleBy(Vec3* v, const f32* s);                         // 0x80054A3C
 void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80053370
 void  fn_80052638(void);                                       // 0x80052638 (empty leaf)
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80054484 (a + b)
-f32   fn_800544B8(f32* out, f32* a, f32* b);                      // 0x800544B8 (out = a - b)
+void   fn_800544B8(f32* out, f32* a, f32* b);                      // 0x800544B8 (out = a - b)
 void  fn_800544CC(u8* out);                                       // 0x800544CC (out = 1.0f)
 void  fn_80054840(u8* out, u8* in);                               // 0x80054840 (copy float)
 void  fn_800636A0(void);                                          // 0x800636A0 (empty leaf)
 void  fn_800676E0(Vec3* out, const Vec3* v, f32* len);            // 0x800676E0 (normalize, length out)
 u8*   fn_80067844(u8* e);                                         // 0x80067844 (leaf: pointer at +0x5C)
-f32   fn_80082BE0(u8* out, u8* v);                                // 0x80082BE0
-f32   fn_80082F20(u8* out, u8* v);                                // 0x80082F20 (copy Vec3)
+void   fn_80082BE0(u8* out, u8* v);                                // 0x80082BE0
+void   fn_80082F20(u8* out, u8* v);                                // 0x80082F20 (copy Vec3)
 void  fn_800C11A4(Vec3* out, const Vec3* a, const Vec3* b);       // 0x800C11A4 (cross product)
 void  fn_80144F78(u8* out, u8* in);                               // 0x80144F78 (fabs)
 void  fn_801467D4(void);                                          // 0x801467D4 (empty leaf)
-f32   fn_8015EC78(u8* out, u8* in);                               // 0x8015EC78 (copy vec4)
+void   fn_8015EC78(u8* out, u8* in);                               // 0x8015EC78 (copy vec4)
 void  fn_8015FDA4(u8* out, u8* a, u8* b);                         // 0x8015FDA4 (vec4 add)
 void  fn_8015FDE8(u8* out, u8* v, f32* s);                        // 0x8015FDE8 (vec4 * scalar)
 void  fn_8015FED8(u8* out, u8* a, u8* b);                         // 0x8015FED8 (vec4 sub)
@@ -48,7 +48,7 @@ void  fn_8015FFEC(u8* a, u8* b);                                  // 0x8015FFEC 
 void  fn_8016EB24(u8* out, u8* in);                               // 0x8016EB24 (negate float)
 void  fn_8016EB60(u8* v, u8* w);                                  // 0x8016EB60 (v.w = *w)
 void  fn_8016F6F0(u8* out, u8* v);                                // 0x8016F6F0 (out = v.w)
-f32   fn_8016F718(u8* out, u8* v);                                // 0x8016F718 (dot product with itself)
+void   fn_8016F718(u8* out, u8* v);                                // 0x8016F718 (dot product with itself)
 void  fn_801C4F30(u8* a, u8* p0, u8* p1, u8* color, f32 t);       // 0x801C4F30
 void  fn_801C85E0(u8* mgr, u8* obj);                              // 0x801C85E0
 void  fn_801C908C(u8* track, u8* dst, f32 t);                     // 0x801C908C
@@ -102,10 +102,10 @@ f32   fn_801CE6D0(u8* proto);                                     // 0x801CE6D0
 void  fn_801CE6D8(f32* out, f32* in);                             // 0x801CE6D8 (sin(pi/2 * in))
 u8*   fn_801CE718(u8* proto);                                     // 0x801CE718 (proto + 0x1C)
 f32   fn_801CE720(f32* out, f32* a, f32* b);                      // 0x801CE720 (min)
-f32   fn_801CE740(u8* out, u8* v, u8* w);                         // 0x801CE740
+void   fn_801CE740(u8* out, u8* v, u8* w);                         // 0x801CE740
 void  fn_801CE764(u8* node, f32 v);                               // 0x801CE764
 f32   fn_801CE76C(f32* out, f32* a, f32* b);                      // 0x801CE76C (max)
-f32   fn_801CE78C(f32* out, f32* a, f32* b);                      // 0x801CE78C (a + b)
+void   fn_801CE78C(f32* out, f32* a, f32* b);                      // 0x801CE78C (a + b)
 void  fn_801CE7A0(f32* out, f32* in);                             // 0x801CE7A0 (sqrt, 0 for <= 0)
 void  fn_801B72A0(u8* p, u8* target);                            // 0x801B72A0
 s32   fn_801FE308(u8* slot);                                     // 0x801FE308 (allocate voice for slot)

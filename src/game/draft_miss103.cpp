@@ -60,10 +60,10 @@ void MtxFromLocatorRotation(f32 out[12], const void* rot);
 void fn_80052638(void);   // 0x80052638 (empty leaf; the caller passes the vector)
 void fn_800526D0(u8* out);
 void fn_8005535C(u8* dst, const u8* src);
-f32 fn_800553C0(u8* mtx, const Vec3* v);
+void fn_800553C0(u8* mtx, const Vec3* v);
 void fn_800554DC(u8* out, const u8* a, const u8* b);
 void fn_800557B4(u8* out);
-f32 fn_80058BD4(Scalar* out, const Scalar* in);
+void fn_80058BD4(Scalar* out, const Scalar* in);
 void fn_8016EB34(Scalar* out, const Vec3* v);
 void fn_8016EB40(Scalar* out, const Vec3* v);
 void fn_8016F778(Scalar* out, const Vec3* v);

@@ -12,7 +12,7 @@ u8*   fn_80062CE0(u8* p, s32 del);                              // 0x80062CE0 (d
 void  fn_8010B4C0(u8* obj, s32 v);                              // 0x8010B4C0
 f32   fn_8010B05C(u8* obj, s32 i);                              // 0x8010B05C
 void  fn_800C76F4(u8* p);                                       // 0x800C76F4
-f32   fn_800C8300(u8* p);                                       // 0x800C8300
+void   fn_800C8300(u8* p);                                       // 0x800C8300
 void  fn_800C8A74(u8* p);                                       // 0x800C8A74
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_8020A398(s32 handle);                                  // 0x8020A398

@@ -34,7 +34,7 @@ void   fn_80081004(u8* out, u8* obj, s32 idx, f32 t);                           
 void   fn_8008BA14(u8* p);                                                                 // 0x8008BA14 (caller also sets f1 = dt, unused)
 void   fn_8008CABC(void);                                                                  // 0x8008CABC (leaf, ignores r3)
 void   fn_8008CAC0(u8* p, f32 v);                                                          // 0x8008CAC0
-f32    fn_8008CDFC(u8* a3, u8* a4, f32 f1);                                                // 0x8008CDFC (a4 is a pointer, old decl s32)
+void    fn_8008CDFC(u8* a3, u8* a4);                                                // 0x8008CDFC (a4 is a pointer, old decl s32)
 void   fn_8008E5E8(u8* a, u8* b);                                                          // 0x8008E5E8 (signature from the call sites)
 s32    fn_800893C4(u8* arg0, s32 arg1, s32 arg2);                                          // 0x800893C4
 void   fn_80121EC0(u8* a, u8* b, f32* v);                                                  // 0x80121EC0 (signature from the call site)
@@ -657,11 +657,11 @@ void fn_8008853C(u8* arg0, f32 dt) {
     fn_8008BA14(*(u8**)(arg0 + 0x354));
     for (s32 i = 0; i < 0x96; i++) {
         u8* h = *(u8**)(arg0 + 0xF8 + i * 4);
-        if (h != NULL) fn_8008CDFC(h, NULL, dt);
+        if (h != NULL) fn_8008CDFC(h, NULL);
     }
     for (s32 i = 0; i < 0x19; i++) {
         u8* h = *(u8**)(arg0 + 0x94 + i * 4);
-        if (h != NULL) fn_8008CDFC(h, *(u8**)(arg0 + 0x354), dt);
+        if (h != NULL) fn_8008CDFC(h, *(u8**)(arg0 + 0x354));
     }
     *(f32*)(arg0 + 0x380) = *(f32*)(arg0 + 0x380) + dt;
     *(f32*)(arg0 + 0x384) = *(f32*)(arg0 + 0x384) + dt;

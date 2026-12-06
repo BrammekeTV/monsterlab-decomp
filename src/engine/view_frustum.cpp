@@ -26,9 +26,9 @@ void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);   // 0x80054484
 void fn_8005C158(Vec3* out, const Vec3* v);                  // 0x8005C158
 void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);   // 0x8005A244: normalised cross product
 void fn_80082F68(f32* out, f32* in);                         // 0x80082F68: negated 4-float vector
-f32  fn_80082BE0(u8* a3, u8* a4);                            // 0x80082BE0: plane {v, constant} from a vector
-f32  fn_8015EC78(u8* a3, u8* a4);                            // 0x8015EC78: copies 4 floats
-f32  fn_80082F20(u8* a3, u8* a4);                            // 0x80082F20: copies 3 floats
+void  fn_80082BE0(u8* a3, u8* a4);                            // 0x80082BE0: plane {v, constant} from a vector
+void  fn_8015EC78(u8* a3, u8* a4);                            // 0x8015EC78: copies 4 floats
+void  fn_80082F20(u8* a3, u8* a4);                            // 0x80082F20: copies 3 floats
 void fn_8016EB0C(u8* a3, f32 f1, f32 f2);                    // 0x8016EB0C: {f1, f2, constant}
 void fn_8016EB34(u8* a3, u8* a4);                            // 0x8016EB34: *a3 = a4[0]
 void fn_8016EB24(u8* a3, u8* a4);                            // 0x8016EB24: *a3 = -a4[0]

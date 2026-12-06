@@ -26,22 +26,22 @@ u32  fn_801CCE08(const f32* rgba);          // 0x801CCE08 (float color -> packed
 void fn_801CCF00(f32* angle, f32* a, f32* b);  // 0x801CCF00
 void fn_801CCFAC(f32* out, f32* v);         // 0x801CCFAC (leaf: out = v[1])
 void fn_801CCFB8(f32* out, f32* v);         // 0x801CCFB8 (leaf: out = v[0])
-f32  fn_801CCFC4(u8* vertex, Vec3* pos);    // 0x801CCFC4 (leaf: vertex position at +0xC)
+void  fn_801CCFC4(u8* vertex, Vec3* pos);    // 0x801CCFC4 (leaf: vertex position at +0xC)
 s32  fn_801CD648(f32* a, f32* b);           // 0x801CD648 (|a - b| <= 0.0001)
-f32  fn_801CD680(f32* a, f32* b);           // 0x801CD680 (leaf: a += b)
-f32  fn_801CD694(f32* a, f32* b);           // 0x801CD694 (leaf: a *= b)
+void  fn_801CD680(f32* a, f32* b);           // 0x801CD680 (leaf: a += b)
+void  fn_801CD694(f32* a, f32* b);           // 0x801CD694 (leaf: a *= b)
 void fn_801CD6A8(f32* angle, f32* cosOut, f32* sinOut);  // 0x801CD6A8
 void fn_800446BC(void*, int);               // 0x800446BC
 void fn_80052638(void);                  // 0x80052638 (empty leaf; the caller passes the vector)
 void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);  // 0x80054484
-f32  fn_800544B8(f32* out, f32* a, f32* b); // 0x800544B8 (leaf: out = a - b)
+void  fn_800544B8(f32* out, f32* a, f32* b); // 0x800544B8 (leaf: out = a - b)
 void fn_800544CC(f32* out);                 // 0x800544CC (leaf: out = 1.0f)
-f32  fn_80058BD4(f32* out, f32* in);        // 0x80058BD4 (leaf: out = 1.0f / in)
+void  fn_80058BD4(f32* out, f32* in);        // 0x80058BD4 (leaf: out = 1.0f / in)
 s32  fn_80058BE8(const f32* a, const f32* b);  // 0x80058BE8 (a > b)
 s32  fn_80058C00(f32 x);                    // 0x80058C00
 void fn_8005C158(Vec3* out, const Vec3* v); // 0x8005C158
 void fn_800636A0(void);                     // 0x800636A0 (no-op scalar ctor)
-f32  fn_80082F20(u8* out, u8* v);           // 0x80082F20 (copies a Vec3)
+void  fn_80082F20(u8* out, u8* v);           // 0x80082F20 (copies a Vec3)
 void fn_80121434(u8* vertex, f32 u, f32 v); // 0x80121434 (vertex u/v)
 f32* fn_80148D70(f32* dst, const f32* src); // 0x80148D70 (copies 4 floats, returns dst)
 void fn_8016F6F0(f32* out, f32* v);         // 0x8016F6F0 (leaf: out = v[3])
