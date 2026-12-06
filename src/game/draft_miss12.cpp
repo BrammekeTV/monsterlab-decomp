@@ -42,7 +42,7 @@ void  fn_80146180(Quat* out, const Vec3* axis, f32 angle);           // 0x801461
 f32   fn_8018BE30(u8* p, f32 t);                                     // 0x8018BE30
 void  fn_801F0658(f32 t);                                            // 0x801F0658
 u8*   fn_80216658(GameDb* db, s32 key);                              // 0x80216658
-void  fn_80229030(u8* save, s32 n);                                  // 0x80229030
+void  SaveCountFullFieldRepairs(u8* save, s32 n);                                  // 0x80229030
 
 extern u8  gGame[];                  // 0x803B53A0
 extern u8  gWorldState[];            // 0x803E6D00 (+0xC frame delta)
@@ -281,7 +281,7 @@ void AssignFieldRepairHealthPointsToPlayer(void) {
             if (repaired < maxHp) allRepaired = 0;
         }
     }
-    if (allRepaired != 0) fn_80229030(lbl_805FBBE0, 1);
+    if (allRepaired != 0) SaveCountFullFieldRepairs(lbl_805FBBE0, 1);
     if (SaveGetFieldRepairRecord((SaveProgress*)lbl_805FBBE0) < total) {
         SaveSetFieldRepairRecord((SaveProgress*)lbl_805FBBE0, total);
     };

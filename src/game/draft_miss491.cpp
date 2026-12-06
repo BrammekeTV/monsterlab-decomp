@@ -187,7 +187,7 @@ s32 fn_80065F40(u8* p) {
 // Fills the monster-index block at arg0 from the current save: clears four words and +0x50, stores the
 // current monster, finds its slot in the list at lbl_805FBBE0+0xA30 (count at +0x6B8, -1 if absent),
 // and stores the save word at +0x10E8 plus slot+1.
-void fn_8011712C(u8* p) {
+void CreaturesBook_Open(u8* p) {
     *(s32*)(p + 0x24) = 0;
     *(s32*)(p + 0x28) = 0;
     *(s32*)(p + 0x38) = 0;

@@ -18,7 +18,7 @@ extern "C" {
 s32  fn_80222994(u8* s);     // 0x80222994
 s32  fn_80226C24(u8* s);     // 0x80226C24
 s32  fn_80226C2C(u8* s);     // 0x80226C2C
-u8*  fn_80222704(u8* s, s32 a, s32 b);  // 0x80222704
+u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);  // 0x80222704
 void fn_80116BE8(u8* p);     // 0x80116BE8
 void fn_80116E54(u8* p, s32 a, s32 b);  // 0x80116E54
 void fn_80116EF0(u8* p, s32 a);         // 0x80116EF0
@@ -56,8 +56,8 @@ static const char* TextLookupById(s32 id) {
 static u8* GetListRecord(u8* arg0, s32 arg1) {
     if (arg1 >= *(s32*)(arg0 + 0x2C)) return NULL;
     u8* save = *(u8**)lbl_805FBBE0;
-    if (*(u8*)(arg0 + 0x2B) != 0) return fn_80222704(save, arg1 + 1, 0);
-    return fn_80222704(save, 0, *(s32*)(arg0 + 0x2C) - arg1 - 1);
+    if (*(u8*)(arg0 + 0x2B) != 0) return SaveGetJournalMessage(save, arg1 + 1, 0);
+    return SaveGetJournalMessage(save, 0, *(s32*)(arg0 + 0x2C) - arg1 - 1);
 }
 
 extern "C" {

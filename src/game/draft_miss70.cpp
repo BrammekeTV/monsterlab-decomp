@@ -190,7 +190,7 @@ u8* UIGridItem_FindGroupType(u8* arg0, s32 arg1) {
 
 // 0x80222704
 // Returns the slot at (a, b) of the 4x3 table at +0x5B8 (stride 0x3C by row, 0x14 by column), or NULL if out of range.
-u8* fn_80222704(u8* p, s32 a, s32 b) {
+u8* SaveGetJournalMessage(u8* p, s32 a, s32 b) {
     if (a <= -1 || a >= 4 || b < 0 || b >= 3) {
         return NULL;
     }
@@ -199,7 +199,7 @@ u8* fn_80222704(u8* p, s32 a, s32 b) {
 
 // 0x8022E2F0
 // Scans rows from the last to the first (rows at +0xB4, stride 0x3C, flag at +0x5C8) and returns the first slot whose flag is positive.
-u8* fn_8022E2F0(u8* p) {
+u8* SaveFindCountedJournalEntry(u8* p) {
     for (s32 i = 0; i < 4; i++) {
         u8* e = p + 0xB4 - i * 0x3C;
         if (*(s32*)(e + 0x5C8) > 0) {

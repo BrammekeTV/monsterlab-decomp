@@ -1,0 +1,39 @@
+# naming_3: names from reading the code/asm (old new  # evidence)
+fn_80222704 SaveGetJournalMessage  # slot (row, column) of the 4x3 journal table at save+0x5B8 (0x3C per entry, 0x14 per message), NULL when out of range
+fn_80222744 SaveSetJournalMessage  # SaveRestoreFromSnapshot: copies five words into journal entry row / column at +0x5B8
+fn_8022299C SaveRestoreActiveQuest  # SaveRestoreFromSnapshot: stores +0x6A8 and the active quest +0x6AC without starting it
+fn_80225664 SaveGetPlayTime  # 64-bit total at +0x900 that SaveAddPlayTime accumulates
+fn_8022667C SaveRollRewardKind0  # SaveRollChallengeReward: kind-0 reward from the ingredient table db+0x4F00 (matching a part's id, else random within the level)
+fn_802268BC SaveRollRewardKind1  # SaveRollChallengeReward: kind-1 reward from the table db+0x5328 by rolled category and level
+fn_80228AFC SaveCountFieldRepairs  # SetPerformFieldRepair(on) adds 1: counter +0x9D4, three badge thresholds, reward and rank update
+fn_80229030 SaveCountFullFieldRepairs  # called with 1 when every part is fully repaired (AssignFieldRepairHealthPointsToPlayer): total +0x9D8, two milestones, rank update
+fn_8022DE8C SaveQueueNotice  # ShowQuestCompleteEvent: appends a (type, value) record to the notice queue at +0x744 and posts it
+fn_8022E0B0 SaveRemoveNotice  # removes the queued notice with sequence id (+0x75C) == id
+fn_8022E178 SaveAddJournalEntry  # AddJournalEntry / AddJournalEntryNoPopup: new message in journal slot 0..3 (old kept as previous), optional type-2 notice
+fn_8022E2A4 SaveUpdateJournalEntryCount  # UpdateJournalEntryCount: sets or adds to +0x5C4 of the journal entry, marks dirty
+fn_8022E2F0 SaveFindCountedJournalEntry  # QuestCounterUpdateNumber: last journal entry whose count flag (+0x5C8) is positive
+fn_8022E330 SaveSetJournalEntryIcon  # UpdateJournalEntryIcon: +0x5BC of journal entry idx
+fn_8022E354 SaveCompleteJournalEntryStep  # CompleteJournalEntryStep: re-queues the slot's current message as a type-2 notice
+fn_8022E3E0 SaveDebugSetRank  # DebugSetPlayerRank: rank index +0x128 and its MSP limit +0x12C from the rank table db+0x63C8
+fn_8022E440 SaveInitMerchantIngredients  # InitializeMerchantIngredients: picks the wanted (+0x73C) and offered (+0x740) ingredient
+fn_8022E658 SaveDoMerchantTrade  # DoTradeWithMerchant: takes the ingredient at +0x73C, gives +0x740, counts trades (+0x9FC) with badges 0x83-0x86
+fn_8022C7F0 SaveCountMerchantTrades  # adds to the trade counter +0x9FC and awards its four badges (SaveRestoreFromSnapshot replays it)
+fn_8022ED60 SaveSnapshot_Init  # SaveManager_EraseData: zeroes the 0x988-byte flat save record
+fn_8022ED98 SaveSnapshot_Delete  # SaveManager_EraseData: deleting dtor of the flat save record
+fn_8022EDD8 SaveRestoreFromSnapshot  # SaveManager_LoadData: rebuilds the live save from the flat record
+fn_8022F50C SaveCaptureSnapshot  # SaveManager_SaveData: writes the live save into the flat record
+fn_80116C44 PageCounterFormat  # GetPageString: formats "%d/%d" from +4 / +8 into the buffer at +0xC
+fn_80116D40 SliderReadTopAndBottom  # Slider_SetTopAndBottom and the book list inits: reads the positions of two screen elements and their vertical distance (+0x28)
+fn_80117090 CreaturesBook_Init  # ctor of the first lab-book child (vtable lbl_8036D028), the object behind SubQuery("creatures")
+fn_801170D4 CreaturesBook_Delete  # vtable lbl_8036D028+8: deleting dtor
+fn_8011712C CreaturesBook_Open  # vtable +0xC: loads the current monster and its slot in the save's monster list
+fn_801171D4 CreaturesBook_Close  # vtable +0x10: detaches and frees the five slot objects at +0x28
+fn_8011726C CreaturesBook_Step  # Creatures_IncCreature: moves the selected monster slot by n with wrap, reloads it
+fn_80117320 CreaturesBook_Select  # selects monster slot idx, loads it from the save list (+0xA30)
+fn_80117AE4 IngredientsBook_Init  # ctor of the second lab-book child (vtable lbl_8036D0C8): 96 ingredient records at +0x58, four count tables
+fn_80117ECC IngredientsBook_Delete  # vtable lbl_8036D0C8+8: deleting dtor
+fn_80117F34 IngredientsBook_Open  # vtable +0xC: resets list position, selection and flags, rebuilds the list
+fn_80117F90 IngredientsBook_Close  # vtable +0x10: releases the icon texture (+0x44) and handle (+0x48) of every record
+fn_8001B20C OperatingTable_Init  # InitializeOperatingTable: ctor of the lab character record (5 parts, zone-object pointers, slot ids)
+fn_8001BA70 OperatingTable_FindZoneObjects  # InitializeOperatingTable: finds the five named zone objects ("meat_hook_headA", ...) and stores them
+fn_8001BFC0 LT_ReadStickDirection  # LT_MarkCurrentBodyPart / LT_UpdatePartSelectionForInput: stick to direction 0..3, 4 = none

@@ -395,7 +395,7 @@ u8* ChargeCallback_Delete(u8* p, s32 del) {
 
 // 0x8022ED98
 // Deleting-destructor stub: frees p if del > 0; returns p.
-u8* fn_8022ED98(u8* p, s32 del) {
+u8* SaveSnapshot_Delete(u8* p, s32 del) {
     if (p != NULL && del > 0) operator_delete(p);
     return p;
 }

@@ -82,8 +82,8 @@ s32    fn_80146930(u8* file, void* buf, s32 size);                    // 0x80146
 void   fn_801469FC(u8* file);                                         // 0x801469FC
 s32    fn_80146A58(u8* file);                                         // 0x80146A58
 f32    fn_8018BE30(void* obj, f32 a);                                 // 0x8018BE30
-u8*    fn_8001B20C(u8* p);                                            // 0x8001B20C (constructor)
-u8*    fn_8001BA70(u8* p);                                            // 0x8001BA70
+u8*    OperatingTable_Init(u8* p);                                            // 0x8001B20C (constructor)
+u8*    OperatingTable_FindZoneObjects(u8* p);                                            // 0x8001BA70
 void   fn_801B1988(u8* p);                                            // 0x801B1988
 BOOL   fn_801B50B0(void* unused, u8* obj);                            // 0x801B50B0
 void   fn_801B55F4(u8* obj, u8* out, s32 idx);                        // 0x801B55F4
@@ -340,13 +340,13 @@ void InitializeOperatingTable(void) {
         lbl_805FB038 = 10;
         lbl_805FB034 = 0;
         u8* mem = (u8*)fn_801D40E0(0xC48);
-        if (mem != NULL) mem = fn_8001B20C(mem);
+        if (mem != NULL) mem = OperatingTable_Init(mem);
         lbl_805FAF78 = mem;
     }
     u8* t = lbl_805FAF78;
     if (t == NULL) return;
 
-    *(u8**)t = fn_8001BA70(t);
+    *(u8**)t = OperatingTable_FindZoneObjects(t);
     u8* st = (u8*)gStringTable;
     u8* base = *(u8**)st;
     if (base != NULL && *(u32*)(st + 0xC) > 0x682u) {

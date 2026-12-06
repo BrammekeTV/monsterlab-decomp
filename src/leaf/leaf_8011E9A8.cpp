@@ -5,10 +5,10 @@
 
 #include "types.h"
 
-extern "C" void fn_80116D40(u8*, u32, u32);
+extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
 
 // 0x8011E9A8
 extern "C" void fn_8011E9A8(u8* a3, s32 a4, s32 a5) {
     u8* t0 = ((u8*)(uintptr_t)(a3)) + 36;
-    fn_80116D40(t0, (u32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)));
+    SliderReadTopAndBottom(t0, (u32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)));
 }

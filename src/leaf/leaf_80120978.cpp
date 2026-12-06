@@ -5,11 +5,11 @@
 
 #include "types.h"
 
-extern "C" void fn_80116D40(u8*, u32, u32);
+extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
 
 // 0x80120978
 extern "C" void fn_80120978(s32 a3, s32 a4, s32 a5) {
     u32 t0 = (u32)(uintptr_t)(a3) + 65536u;
     u32 t1 = (u32)(t0) - 22952u;
-    fn_80116D40((u8*)(uintptr_t)(t1), (u32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)));
+    SliderReadTopAndBottom((u8*)(uintptr_t)(t1), (u32)((u32)(uintptr_t)(a4)), (u32)((u32)(uintptr_t)(a5)));
 }

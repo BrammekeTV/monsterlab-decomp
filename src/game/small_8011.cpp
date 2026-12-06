@@ -46,7 +46,7 @@ u8* fn_80116C04(u8* p, s32 del) {
 
 // 0x80116C44
 // Formats two ints from the record (+4, +8) into the text buffer at +0xC and returns that buffer.
-char* fn_80116C44(u8* p) {
+char* PageCounterFormat(u8* p) {
     SysSprintf((char*)(p + 0xc), lbl_805F8EF0, *(s32*)(p + 0x4), *(s32*)(p + 0x8));
     return (char*)(p + 0xc);
 }
@@ -80,7 +80,7 @@ u8* fn_80116D00(u8* p, s32 del) {
 
 // 0x80117090
 // Constructor: base init, clears +0x20 and installs the derived vtable.
-u8* fn_80117090(u8* p) {
+u8* CreaturesBook_Init(u8* p) {
     fn_80116BE8(p);
     *(s32*)(p + 0x20) = 0;
     *(u8**)p = lbl_8036D028;
@@ -89,7 +89,7 @@ u8* fn_80117090(u8* p) {
 
 // 0x801170D4
 // Deleting destructor: base dtor (no free), then frees the record when del > 0.
-u8* fn_801170D4(u8* p, s32 del) {
+u8* CreaturesBook_Delete(u8* p, s32 del) {
     if (p) {
         fn_80116C04(p, 0);
         if (del > 0) operator_delete(p);
@@ -112,7 +112,7 @@ char* fn_80117970(u8* p) {
 // 0x80117F34
 // Resets the list state: starts at entry 0 when none is set, clears the selection and
 // flags, then hands off to fn_8011813C.
-void fn_80117F34(u8* p) {
+void IngredientsBook_Open(u8* p) {
     if (*(s32*)(p + 0x1c) == -1) {
         *(s32*)(p + 0x28) = 0;
         *(s32*)(p + 0x20) = 3;
@@ -235,7 +235,7 @@ BOOL fn_80119B38(void) {
 }
 
 // 0x801102A0
-// Script callback: formats the current section's page record (fn_80116C44) and returns the
+// Script callback: formats the current section's page record (PageCounterFormat) and returns the
 // buffer pointer as a BOOL, or 0 when there is no section or no page.
 ScriptValue GetPageString(void) {
     u8* sec = *(u8**)lbl_805FB248;
@@ -245,7 +245,7 @@ ScriptValue GetPageString(void) {
         u8* obj = *(u8**)(sec + idx * 4 + 4);
         p = *(u8**)(obj + 0x4);
     }
-    if (p) return (ScriptValue)fn_80116C44(p);
+    if (p) return (ScriptValue)PageCounterFormat(p);
     return 0;
 }
 

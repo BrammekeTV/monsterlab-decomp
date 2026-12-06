@@ -83,8 +83,8 @@ s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E
 s32   fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
 void  fn_801F5724(u32 button);                                         // 0x801F5724
 void* fn_80209814(void* v);                                            // 0x80209814
-void* fn_8022ED60(void* p);                                            // 0x8022ED60
-u8*   fn_8022ED98(u8* p, s32 del);                                     // 0x8022ED98
+void* SaveSnapshot_Init(void* p);                                            // 0x8022ED60
+u8*   SaveSnapshot_Delete(u8* p, s32 del);                                     // 0x8022ED98
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);   // 0x8032F1E8
 void* memcpy(void* d, const void* s, size_t n);
 void* memset(void* p, int c, unsigned long n);
@@ -557,7 +557,7 @@ void SaveManager_EraseData(s32 a0) {
     if (save == NULL) {
         save = (u8*)fn_801D40E0(0x31C0);
         if (save != NULL) {
-            fn_8032F1E8(save + 0xB98, (void (*)(void))fn_8022ED60, (void (*)(void))fn_8022ED98, 0x988, 4);
+            fn_8032F1E8(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
         }
         SaveGameRead("save", save, 0x31C0);
     }
@@ -567,9 +567,9 @@ void SaveManager_EraseData(s32 a0) {
         }
     }
     u8 fresh[0x988];
-    fn_8022ED60(fresh);
+    SaveSnapshot_Init(fresh);
     memcpy(save + 0x2830, fresh, 0x988);
-    fn_8022ED98(fresh, -1);
+    SaveSnapshot_Delete(fresh, -1);
     s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
     fn_80123954(lbl_805FB2CC, save);
     SaveGameWrite("save", save, 0x31C0);
@@ -578,7 +578,7 @@ void SaveManager_EraseData(s32 a0) {
         SaveGameWrite("save", save, 0x31C0);
     }
     if (lbl_805FB2D0 == NULL && save != NULL) {
-        __destroy_arr(save + 0xB98, (void (*)(void*, s32))fn_8022ED98, 0x988, 4);
+        __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
         operator_delete(save);
     }
 }

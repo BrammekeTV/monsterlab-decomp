@@ -46,7 +46,7 @@ void  fn_800D8280(void* w);                                 // 0x800D8280
 u32   fn_801EC880(u8* p, u32 hash);                         // 0x801EC880
 void  fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);    // 0x801ECDE8
 u8    fn_8004936C(void);                                    // 0x8004936C
-void  fn_80228AFC(u8* s, s32 a1);                           // 0x80228AFC
+void  SaveCountFieldRepairs(u8* s, s32 a1);                           // 0x80228AFC
 void  fn_8022C2BC(u8* s, s32 a1);                           // 0x8022C2BC
 void* ScreenSetsCurrent(void* sets);                        // 0x8018D1E4
 void* ScreenSetFindElement(void* set, u32 hash);            // 0x80198F18
@@ -226,7 +226,7 @@ void SetPerformFieldRepair(s32 a0) {
     u8* save = *(u8**)lbl_805FBBE0;
     *(s32*)(save + 0xA1C) = flag;
     if (flag != 0) {
-        fn_80228AFC(save, 1);
+        SaveCountFieldRepairs(save, 1);
         return;
     }
     if (fn_8004936C() != 0) {

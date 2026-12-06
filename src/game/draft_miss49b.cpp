@@ -298,7 +298,7 @@ void fn_8001B164(u8* arg0) {
 }
 
 // 0x8001BFC0
-s32 fn_8001BFC0(void) {
+s32 LT_ReadStickDirection(void) {
     s32 result = 4;
     f32 x = 0.0f;
     f32 y = 0.0f;

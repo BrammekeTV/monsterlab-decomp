@@ -84,7 +84,7 @@ s32 fn_8019600C(void* gx) {
 
 // 0x8022ED60
 // Zeroes the 0x988-byte block at p and returns p.
-u8* fn_8022ED60(u8* p) {
+u8* SaveSnapshot_Init(u8* p) {
     fn_802209CC(p, 0, 0x988);
     return p;
 }

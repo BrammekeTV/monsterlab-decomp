@@ -28,7 +28,7 @@ f32  fn_8033F1FC(f32 y, f32 x);
 s32  fn_80109A0C(void* h);
 s32  fn_801098DC(void* h);
 u8*  TextureLoadShared(const char* name);
-u8*  fn_80222704(u8* s, s32 a, s32 b);
+u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);
 s32  fn_80222994(u8* s);
 u8*  fn_801483BC(s32 idx);
 void fn_800CFDCC(u8* p, f32 x);
@@ -141,16 +141,16 @@ void fn_8011EAC4(u8* arg0) {
     *(u8*)(arg0 + 0x2B) = 0;
     *(s32*)(arg0 + 0x2C) = 0;
     save = *(u8**)lbl_805FBBE0;
-    fn_80222704(save, 1, 0);
+    SaveGetJournalMessage(save, 1, 0);
     if (SaveGetQuestLevel(save, 0x16U) > 0) {
         *(u8*)(arg0 + 0x2B) = 1;
     }
     for (s32 i = 0; i < 3; i++) {
         if (*(u8*)(arg0 + 0x2B) != 0) {
-            if (*(s32*)(fn_80222704(save, i + 1, 0) + 0x8) != 0) {
+            if (*(s32*)(SaveGetJournalMessage(save, i + 1, 0) + 0x8) != 0) {
                 *(s32*)(arg0 + 0x2C) = *(s32*)(arg0 + 0x2C) + 1;
             }
-        } else if (*(s32*)(fn_80222704(save, 0, i) + 0x8) != 0) {
+        } else if (*(s32*)(SaveGetJournalMessage(save, 0, i) + 0x8) != 0) {
             *(s32*)(arg0 + 0x2C) = *(s32*)(arg0 + 0x2C) + 1;
         }
     }

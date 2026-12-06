@@ -6,7 +6,7 @@
 #include "types.h"
 
 // 0x8022E330
-extern "C" u32 fn_8022E330(s32 a3, s32 a4, s32 a5) {
+extern "C" u32 SaveSetJournalEntryIcon(s32 a3, s32 a4, s32 a5) {
     if ((s32)(u32)(uintptr_t)(a4) < 0) {
         return (u32)(uintptr_t)(a3);
     }

@@ -416,7 +416,7 @@ s32 fn_8020B548(u8* pa, u8* pb) {
 // Copies five words from arg3 into the entry at arg0 + arg1 * 0x3C + arg2 * 0x14 (+0x5B8..+0x5C8);
 // indices outside 0..3 (arg1) and 0..2 (arg2) are ignored.
 // 0x80222744
-void fn_80222744(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
+void SaveSetJournalMessage(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
     if (arg1 <= -1 || arg1 >= 4 || arg2 < 0 || arg2 >= 3) {
         return;
     }

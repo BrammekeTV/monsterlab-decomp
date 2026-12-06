@@ -9,7 +9,7 @@ void UpdateAllZoneEntities(void);  // 0x80010228 (C++ linkage, defined in game_f
 
 extern "C" {
 // Callees
-s32  fn_8001BFC0(void);                       // 0x8001BFC0 (current part index, -1 when none)
+s32  LT_ReadStickDirection(void);                       // 0x8001BFC0 (current part index, -1 when none)
 s32  fn_8001E508(s32 idx);                    // 0x8001E508 (result returned to the script)
 s32  fn_8006C664(u8* obj);                    // 0x8006C664
 void fn_8006C66C(u8* obj, s32 state);         // 0x8006C66C
@@ -212,7 +212,7 @@ s32 LT_IsEdittingMonster(void) {
 // Stores the current body part index at +0xA84.
 void LT_MarkCurrentBodyPart(void) {
     u8* hl = lbl_805FAF78;
-    if (hl != NULL) *(s32*)(hl + 0xA84) = fn_8001BFC0();
+    if (hl != NULL) *(s32*)(hl + 0xA84) = LT_ReadStickDirection();
 }
 
 // 0x8001C440
@@ -239,7 +239,7 @@ s32 LT_MonsterHasRequiredParts(void) {
 // 0x8001C778
 // True when the given part slot equals the current body part selection.
 s32 LT_PartSelectionMatches(u32 a0) {
-    return (s32)a0 == fn_8001BFC0();
+    return (s32)a0 == LT_ReadStickDirection();
 }
 
 // 0x8001C3CC
@@ -280,7 +280,7 @@ void LT_SetTutorialText(u32 a0, u32 a1) {
 // 0x8001C084
 // Plays the part-selection sound when the selected part is highlighted, then forwards the index to fn_8001E508.
 s32 LT_UpdatePartSelectionForInput(void) {
-    s32 idx = fn_8001BFC0();
+    s32 idx = LT_ReadStickDirection();
     u8* hl = lbl_805FAF78;
     if (idx != -1 && hl != NULL) {
         u8* obj = *(u8**)(hl + idx * 0x1A4 + 0x1A8);

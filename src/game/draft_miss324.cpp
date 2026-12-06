@@ -390,7 +390,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
 // pairs: when the counter reaches the threshold and the flag is not yet set, sets it, posts a
 // type-4 notice, adds the reward amount to the save block's total (capped at 99999999) and
 // advances the save block's milestone index past every milestone the total now reaches.
-void fn_80228AFC(u8* arg0, s32 delta) {
+void SaveCountFieldRepairs(u8* arg0, s32 delta) {
     s32 ids[3];
     s32 thr[3];
     s32 i;

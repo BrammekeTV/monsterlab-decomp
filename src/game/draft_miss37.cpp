@@ -3,9 +3,9 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Dtor used by the 0x988-byte save slot array (fn_8022ED98 is declared with a u8* return in another file).
-#define SAVE_SLOT_DTOR ((void (*)(void*, s32))fn_8022ED98)
-#define SAVE_SLOT_CTOR ((void (*)(void))fn_8022ED60)
+// Dtor used by the 0x988-byte save slot array (SaveSnapshot_Delete is declared with a u8* return in another file).
+#define SAVE_SLOT_DTOR ((void (*)(void*, s32))SaveSnapshot_Delete)
+#define SAVE_SLOT_CTOR ((void (*)(void))SaveSnapshot_Init)
 
 // save.cpp defines these with C++ linkage.
 BOOL SaveFileExists(const char* dir, const char* file);  // 0x80011960
@@ -26,9 +26,9 @@ void* fn_801E9D18(void* p, u32 hash, s32 size);  // 0x801E9D18
 BOOL fn_801E7460(u8* base, u16* id);             // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
 u8* fn_8022E3DC(u8* s);                          // 0x8022E3DC
-u8* fn_8022ED60(u8* p);                          // 0x8022ED60 (slot array ctor)
-u8* fn_8022ED98(u8* p, s32 del);                 // 0x8022ED98 (slot array dtor)
-void fn_8022EDD8(u8* p);                         // 0x8022EDD8
+u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array ctor)
+u8* SaveSnapshot_Delete(u8* p, s32 del);                 // 0x8022ED98 (slot array dtor)
+void SaveRestoreFromSnapshot(u8* p);                         // 0x8022EDD8
 void* fn_80123364(u8* p, s32 del);               // 0x80123364
 void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 void fn_8032F358(void* obj, void* cb);           // 0x8032F358
@@ -243,7 +243,7 @@ void SaveManager_LoadData(void) {
     fn_80142870(0);
     fn_8032F1E8(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
     SaveGameRead(lbl_805F8FD8, buf, 0x31C0);
-    fn_8022EDD8(buf + 0xB98 + lbl_805FB2C8 * 0x988);
+    SaveRestoreFromSnapshot(buf + 0xB98 + lbl_805FB2C8 * 0x988);
     PortModGrantLoaded();   // PC port: parts that mods add
     t = *(s32*)(lbl_805FBBE0 + 0x6A8);
     if (t != 0) {
