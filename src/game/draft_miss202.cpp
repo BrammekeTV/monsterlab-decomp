@@ -257,7 +257,7 @@ u8* fn_80025A28(u8* p) {
 
 // 0x80028038
 // Constructor of a controller object (hash 0x5D705BF5): clears state, finds the zone object with
-// name hash 0xD716DA31, allocates two object arrays (0x128 / 0x12C byte elements) and a 0xC-byte helper.
+// name hash 0xD717DA31, allocates two object arrays (0x128 / 0x12C byte elements) and a 0xC-byte helper.
 u8* fn_80028038(u8* p) {
     fn_80021594(p, 1, 0x5D705BF5);
     *(void**)(p + 4) = lbl_80357528;
@@ -302,7 +302,7 @@ u8* fn_80028038(u8* p) {
                 FormatHashString(nm != NULL ? *(u32*)(nm + 8) : 0);
                 nm = *(u8**)(obj + 0x9C);
                 u32 h = nm != NULL ? *(u32*)(nm + 8) : 0;
-                if (h == 0xD716DA31u) *(u8**)(p + 0x90) = obj;
+                if (h == 0xD717DA31u) *(u8**)(p + 0x90) = obj;
             }
         }
     }

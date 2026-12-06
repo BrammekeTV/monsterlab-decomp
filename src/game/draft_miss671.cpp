@@ -193,7 +193,7 @@ u8* fn_8002B58C(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* arg5) {
             FormatHashString(h);
             info = *(u8**)(obj + 0x9C);
             h = (info != NULL) ? *(u32*)(info + 0x8) : 0;
-            if (h == 0xD716DA31u) {
+            if (h == 0xD717DA31u) {
                 *(u8**)(arg0 + 0x50) = obj;
             }
         }
