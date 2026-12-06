@@ -15,14 +15,7 @@ u32  RandomU32(void);                                                   // 0x801
 s32  RaySceneTest(void* ray);                                           // 0x80070458 (ignores its argument)
 s32  TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 void fn_80009840(u8* p);                                                // 0x80009840
-void CharacterBase_Update(u8* c, f32 dt);                                        // 0x80053C2C
-void AiCharacterTrackWaypointNode(u8* p);                                                // 0x8005E1B8
-s32  AiGoal_PickRandomWaypoint(u8* p, u8* state);                                     // 0x8005E514
-s32  AiGoal_PickWaypointTarget(u8* p, u8* state);                                     // 0x8005E694
-s32  AiGoal_SteerToPoint(u8* p, u8* state);                                     // 0x8005E96C
-s32  AiGoal_FollowWaypoints(u8* p, u8* state);                                     // 0x8005EED4
-void AiCharacterInsertGoal(u8* p, u8* entry);                                     // 0x8005FD4C
-void* AiCharacterFindNearestTarget(u8* p);                                               // 0x80060A28
+
 s32  fn_8006D9A0(u8* p);                                                // 0x8006D9A0
 void fn_8006DA84(u8* p, u8* target);                                    // 0x8006DA84
 void fn_80070FAC(u8* p, f32 v);                                         // 0x80070FAC
@@ -53,8 +46,7 @@ extern f32 lbl_803469A8[];   // 0x803469A8
 extern u8  lbl_803C4298[];   // 0x803C4298
 extern u8  lbl_8047C640[];   // 0x8047C640 (camera)
 extern void* lbl_805FB5F8;   // 0x805FB5F8 (current camera)
-extern f32 lbl_805FD3F0;     // 0x805FD3F0 (0.0f)
-extern f32 lbl_805FD404;     // 0x805FD404 (-1.0f)
+
 extern f32 lbl_805FD468;     // 0x805FD468 (0.0f)
 extern f32 lbl_805FD480;     // 0x805FD480 (0.5f)
 extern f32 lbl_805FD484;     // 0x805FD484 (1.0f)
@@ -72,7 +64,7 @@ extern f32 lbl_805FD9C0;     // 0x805FD9C0 (20.0f)
 static const u32 kHashExit = 0xA29C69BAu;  // "Exit"
 
 typedef s32 (*IntVFn)(u8*);
-typedef f32* (*PosVFn)(u8*, u8*, u8*);
+
 typedef f32 (*FloatVFn)(u8*);
 typedef void (*MtxVFn)(u8*, f32 (*)[4]);
 
@@ -99,149 +91,6 @@ static inline s32 ClampTableIndex(s32 v) {
 }
 
 extern "C" {
-
-// 0x8005DC04
-// Per-frame update of a character's action state (+0xA04): runs the handler for the current state
-// hash until one accepts it (otherwise shifts the queued states at +0xA24.. down and retries),
-// then hands over to the base update CharacterBase_Update.
-void AiCharacter_Update(u8* p, f32 dt) {
-    // r4 (a second argument) is only forwarded unchanged to CharacterBase_Update, which takes just (p, dt).
-    if (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x04000000) {
-        CharacterBase_Update(p, dt);
-        return;
-    }
-    for (s32 i = 0; i < 4; i++) {
-        if (*(f32*)(p + i * 0x20 + 0xB20) > lbl_805FD3F0) {
-            AiCharacterInsertGoal(p, p + 0xB04 + i * 0x20);
-        }
-    }
-    for (;;) {
-        s32 ok;
-        switch (*(u32*)(p + 0xA04)) {
-        case 0x7C498ED2u:
-            ok = AiGoal_PickRandomWaypoint(p, p + 0xA04);
-            break;
-        case 0x84BA5FEEu: {
-            u8* t = *(u8**)(p + 0xA18);
-            if (t != NULL && (*(IntVFn*)(*(u8**)t + 0x4C))(t) == 0) {
-                *(u8**)(p + 0xA14) = *(u8**)(p + 0xA18);
-            } else {
-                *(void**)(p + 0xA14) = AiCharacterFindNearestTarget(p);
-            }
-            u8* sel = *(u8**)(p + 0xA14);
-            if (sel != NULL) {
-                f32* pos = (*(PosVFn*)(*(u8**)sel + 0x44))(sel, p + 0x18, p);
-                *(f32*)(p + 0xB88) = pos[0];
-                *(f32*)(p + 0xB8C) = pos[1];
-                *(f32*)(p + 0xB90) = pos[2];
-                *(u32*)(p + 0xA08) = *(u32*)(p + 0xA08) | 8;
-            }
-            ok = 1;
-            break;
-        }
-        case 0x7A6B66E7u:
-            ok = AiGoal_FollowWaypoints(p, p + 0xA04);
-            break;
-        case 0x183384FFu:
-            ok = AiGoal_PickWaypointTarget(p, p + 0xA04);
-            break;
-        case 0xCF423616u:
-            ok = AiGoal_SteerToPoint(p, p + 0xA04);
-            break;
-        case 0x9A056FFEu: {
-            u8* t = *(u8**)(p + 0xA18);
-            if (t != NULL && (*(IntVFn*)(*(u8**)t + 0x4C))(t) == 0) {
-                *(u8**)(p + 0xA14) = *(u8**)(p + 0xA18);
-            } else {
-                *(void**)(p + 0xA14) = AiCharacterFindNearestTarget(p);
-            }
-            u8* sel = *(u8**)(p + 0xA14);
-            if (sel == NULL) {
-                ok = 0;
-            } else {
-                f32* pos = (*(PosVFn*)(*(u8**)sel + 0x44))(sel, p + 0x18, p);
-                *(f32*)(p + 0xB88) = pos[0];
-                *(f32*)(p + 0xB8C) = pos[1];
-                *(f32*)(p + 0xB90) = pos[2];
-                *(u32*)(p + 0xA08) = *(u32*)(p + 0xA08) | 8;
-                AiGoal_PickRandomWaypoint(p, p + 0xA04);
-                ok = 1;
-            }
-            break;
-        }
-        case 0x14DB00B3u:
-            if (*(u8*)(p + 0xBDC) != 0) {
-                ok = AiGoal_PickWaypointTarget(p, p + 0xA04);
-            } else {
-                ok = 0;
-            }
-            break;
-        case 0x4553808Cu: {
-            u8* t = *(u8**)(p + 0xA18);
-            if (t == NULL || (*(IntVFn*)(*(u8**)t + 0x4C))(t) != 0) {
-                ok = 0;
-            } else {
-                u8* sel = (u8*)AiCharacterFindNearestTarget(p);
-                *(u8**)(p + 0xA14) = sel;
-                if (sel != NULL) {
-                    u8* a = *(u8**)(sel + 0x4);
-                    u8* b = *(u8**)(*(u8**)(p + 0xA18) + 0x4);
-                    f32 r = *(f32*)(p + 0xA1C);
-                    f32 d[3];
-                    d[0] = *(f32*)(a + 0x0) - *(f32*)(b + 0x0);
-                    d[1] = *(f32*)(a + 0x4) - *(f32*)(b + 0x4);
-                    d[2] = *(f32*)(a + 0x8) - *(f32*)(b + 0x8);
-                    if (d[2] * d[2] + (d[0] * d[0] + d[1] * d[1]) < r * r && AiGoal_PickWaypointTarget(p, p + 0xA04) != 0) {
-                        ok = 1;
-                    } else {
-                        u8* c = *(u8**)(*(u8**)(p + 0xA18) + 0x4);
-                        *(f32*)(p + 0xB88) = *(f32*)(c + 0x0);
-                        *(f32*)(p + 0xB8C) = *(f32*)(c + 0x4);
-                        *(f32*)(p + 0xB90) = *(f32*)(c + 0x8);
-                        *(u32*)(p + 0xA08) = *(u32*)(p + 0xA08) | 8;
-                        ok = 1;
-                    }
-                } else {
-                    ok = 1;
-                }
-            }
-            break;
-        }
-        default:
-            ok = 0;
-            break;
-        }
-        if (ok != 0) break;
-        // No handler took the state: shift the 7 queued entries (0x20 bytes each) down by one.
-        u8* e = p;
-        for (s32 n = 7; n != 0; n--) {
-            *(u32*)(e + 0xA04) = *(u32*)(e + 0xA24);
-            *(u32*)(e + 0xA08) = *(u32*)(e + 0xA28);
-            *(u8*)(e + 0xA0C) = *(u8*)(e + 0xA2C);
-            *(u8*)(e + 0xA0D) = *(u8*)(e + 0xA2D);
-            *(u16*)(e + 0xA0E) = *(u16*)(e + 0xA2E);
-            *(u16*)(e + 0xA12) = *(u16*)(e + 0xA32);
-            *(u8*)(e + 0xA11) = *(u8*)(e + 0xA31);
-            *(u8*)(e + 0xA10) = *(u8*)(e + 0xA30);
-            *(u8**)(e + 0xA14) = *(u8**)(e + 0xA34);
-            *(u8**)(e + 0xA18) = *(u8**)(e + 0xA38);
-            *(u32*)(e + 0xA1C) = *(u32*)(e + 0xA3C);
-            *(f32*)(e + 0xA20) = *(f32*)(e + 0xA40);
-            e += 0x20;
-        }
-        *(f32*)(p + 0xB00) = lbl_805FD404;
-        if (*(u32*)(p + 0xA04) == 0x14DB00B3u) {
-            *(u8*)(p + 0xBDC) = 1;
-        }
-    }
-    u8** link = *(u8***)(p + 0xC24);
-    if (link != NULL) {
-        u8* o = *link;
-        *(u32*)(o + 0x8) = *(u32*)(o + 0x8) & 0xFFFFFFFDu;
-    }
-    AiCharacterTrackWaypointNode(p);
-    CharacterBase_Update(p, dt);
-}
 
 // 0x8006697C
 // Computes the half-extent vector at +0x188 (a perpendicular to the direction towards the player

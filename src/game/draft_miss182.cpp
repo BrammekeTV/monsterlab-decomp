@@ -110,8 +110,7 @@ void   fn_802C8DE4(s32 v);                                            // 0x802C8
 void   fn_802C8E00(u8* a, u8* buf, s32 size);                         // 0x802C8E00
 void   fn_801FB0D8(void);                                             // 0x801FB0D8 (sound callback)
 void   fn_801FB760(void);                                             // 0x801FB760 (per-frame update)
-void   SaveAddBadge(u8* s, s32 badge);                                // 0x802233D4
-u32    SaveHasBadge(u8* s, u32 badge);                                // 0x80223308
+
 char*  strcat(char* d, const char* s);
 char*  strcpy(char* d, const char* s);
 
@@ -119,8 +118,7 @@ extern u8* gBattle;
 extern u8  gGame[];                      // 0x803B53A0
 extern u8* gGlobalSettings;              // 0x805FB7A4
 extern u8  gWorldState[];                // 0x803E6D00 (first word points to the world block)
-extern const s32 lbl_80349C30[];         // 0x80349C30 (play-time badge: threshold table rows)
-extern const s32 lbl_80349C44[];         // 0x80349C44 (play-time badge ids)
+
 extern const u8 lbl_80349010[];          // 0x80349010 ("HomeButton2/")
 extern const char lbl_80386528[];        // 0x80386528 (home button archive suffixes, 0x10 apart per language)
 extern u32 lbl_8035916C[];               // 0x8035916C
@@ -1083,37 +1081,6 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         }
     }
     return out;
-}
-
-extern "C" void BadgeWhy(const char* fmt, ...);   // port: badge award log (progress.cpp)
-
-// 0x80228604
-// Awards the tiered badges `badges[0..n-1]`: a badge is given when it is not yet owned and `value`
-// has reached the threshold in row `rows[i]` of the tuning table at gGameDb->data + 0x99D0 (8-byte
-// rows, float at +4). Goes from the last tier down.
-void SaveAddTieredBadges(u8* save, s32 value, s32 n, const s32* rows, const s32* badges) {
-    for (s32 i = n - 1; i >= 0; i--) {
-        s32 badge = badges[i];
-        if (SaveHasBadge(save, (u8)badge)) continue;
-        s32 threshold = (s32)*(f32*)(*(u8**)(gGameDb->data + 0x99D0) + rows[i] * 8 + 4);
-        if (value < threshold) continue;
-        if (badge == -1) continue;
-        BadgeWhy("value %d >= tuning row 0x%X (%d)", value, rows[i], threshold);
-        SaveAddBadge(save, badge);
-    }
-}
-
-// 0x80225674
-// Adds the time since the last call (`now` is in seconds, kept at +0x140) to the total play time
-// (+0x900) and awards the five play-hours badges whose thresholds the total has reached.
-void SaveAddPlayTime(void* save, s64 now) {
-    u8* s = (u8*)save;
-    s64 delta = now - *(s64*)(s + 0x140);
-    *(s64*)(s + 0x140) = now;
-    s64 total = *(s64*)(s + 0x900) + delta;
-    *(s64*)(s + 0x900) = total;
-    s32 hours = (s32)(u32)((u64)total / 60) / 60;
-    SaveAddTieredBadges(s, hours, 5, lbl_80349C30, lbl_80349C44);
 }
 
 // 0x801FB87C

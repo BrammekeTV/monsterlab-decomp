@@ -57,8 +57,7 @@ extern const f32 lbl_803463A8[];     // 0x803463A8
 extern const f32 lbl_803460B8[];     // 0x803460B8
 extern const f32 lbl_803460C8[];     // 0x803460C8
 extern const f32 lbl_803460D8[];     // 0x803460D8
-extern u8  lbl_8055C9A8[];           // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
-extern u8  lbl_8055C9D8[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
+
 }
 
 extern const u32 kAbilityEffects[];  // 0x80388258
@@ -90,55 +89,6 @@ extern "C" {
 // True when the entity's altitude (+0x7D4) is below the given height.
 s32 AltitudeLessThan(u32 /*0x2F*/ a0, f32 a1) {
     return *(f32*)((u8*)(uintptr_t)a0 + 0x7D4) < a1;
-}
-
-// 0x8005C82C
-// True when one of the two players' entities is playing the given anim def, is closer than 4 units
-// and is facing (positive dot with its Y axis) the vector towards this entity.
-u32 /*0x06*/ AmIThreatenedByPlayersAnimDef(u32 /*0x2E*/ a0, u32 a1) {
-    u8* self = (u8*)(uintptr_t)a0;
-    for (s32 i = 0; i < 2; i++) {
-        u8* other = *(u8**)(*(u8**)gWorldState + i * 4 + 0x10);
-        if (other == NULL || a1 != GetCurAnimDef((u32)(uintptr_t)other)) continue;  // lint:ok header takes u32
-        u8* mine = *(u8**)(self + 4);
-        u8* theirs = *(u8**)(other + 4);
-        f32 dx = *(f32*)(mine + 0) - *(f32*)(theirs + 0);
-        f32 dy = *(f32*)(mine + 4) - *(f32*)(theirs + 4);
-        f32 dz = *(f32*)(mine + 8) - *(f32*)(theirs + 8);
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        f32 len = 0.0f;
-        if (len2 > 0.0f) len = sqrtf(len2);
-        if (len >= 4.0f) continue;
-        Vec3 axis = QuatGetAxisY((const Quat*)(theirs + 0xC));
-        if (dx * axis.x + dy * axis.y + dz * axis.z > 0.0f) return 1;
-    }
-    return 0;
-}
-
-// 0x8005C724
-// Adds a knockback push of the given strength along the entity's current velocity direction
-// (+0x850..0x858), when the velocity is longer than ~0.7 units.
-void AmplifyKnockback(u32 /*0x2E*/ a0, f32 a1) {
-    u8* p = (u8*)(uintptr_t)a0;
-    f32 vx = *(f32*)(p + 0x850);
-    f32 vy = *(f32*)(p + 0x854);
-    f32 vz = *(f32*)(p + 0x858);
-    f32 len2 = vz * vz + (vx * vx + vy * vy);
-    if (len2 > 0.5f) {
-        f32 nx = 0.0f, ny = 0.0f, nz = 0.0f;
-        if (len2 != 0.0f) {
-            f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-            nx = vx * inv;
-            ny = vy * inv;
-            nz = vz * inv;
-        }
-        f32 px = nx * a1;
-        f32 py = ny * a1;
-        f32 pz = nz * a1;
-        *(f32*)(p + 0x850) = *(f32*)(p + 0x850) + px;
-        *(f32*)(p + 0x854) = *(f32*)(p + 0x854) + py;
-        *(f32*)(p + 0x858) = *(f32*)(p + 0x858) + pz;
-    }
 }
 
 // 0x800EC7EC
@@ -400,24 +350,6 @@ void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
         }
     }
     SendNISSignal(0x2516A098u);
-}
-
-// 0x8020AA3C
-// Sets listener id's forward vector.
-void AudioSetListenerFwd(s32 id, const Vec3* v) {
-    f32* dst = (f32*)(lbl_8055C9A8 + id * 12);
-    dst[0] = v->x;
-    dst[1] = v->y;
-    dst[2] = v->z;
-}
-
-// 0x8020AA68
-// Sets listener id's up vector.
-void AudioSetListenerUp(s32 id, const Vec3* v) {
-    f32* dst = (f32*)(lbl_8055C9D8 + id * 12);
-    dst[0] = v->x;
-    dst[1] = v->y;
-    dst[2] = v->z;
 }
 
 // 0x80115D60

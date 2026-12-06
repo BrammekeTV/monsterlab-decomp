@@ -15,19 +15,19 @@ s32   fn_8012F59C(void* world, s32 zone);                               // 0x801
 void  fn_801B4C40(u8* ent);                                             // 0x801B4C40
 BOOL  ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
 void* memcpy(void* d, const void* s, size_t n);
-void* memset(void* p, int c, unsigned long n);
+
 char* strchr(char* s, s32 c);                                           // SDK strchr
 void  operator_delete(void* p);                                         // 0x801D426C
 void* fn_801D40E0(s32 n);                                               // 0x801D40E0
 s32   fn_80336BF8(u8* file, const char* fmt, ...);                      // 0x80336BF8
 void  fn_8033B09C(void);                                                // 0x8033B09C
-f64   fn_8033F1F4(f64 x);                                               // 0x8033F1F4 (arc-cosine-like, f64 in/out)
+
 char* fn_80338BC0(char* s, const char* sub);                            // 0x80338BC0 (MSL strstr)
 int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 u32   StringHash(const char* s);                                        // 0x801EB704
 u32   RandomU32(void);                                                  // 0x80143460
 void  GameLog(int level, int category, const char* fmt, ...);           // 0x8000B2F0
-void  EventSend(void*, void*, void*, u32, int, int, int, int);          // 0x801F3A84
+
 u8*   GetGlobalSettings(void);                                          // 0x801D2BF8
 void* HashTableFind(void* table, u32 hash);                             // 0x801DB32C
 s32   WorldGetPhase(void* world);                                       // 0x800D83A8
@@ -43,8 +43,7 @@ void* fn_801F06FC(void);                                                // 0x801
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
 s32 TriggerDoAction(void* action, void* a1, void* a2);                // 0x801E0054
 void* SpawnHelper(void* owner, void* arg);                              // 0x8000C478 (arg is a pointer here, s32 elsewhere)
-void  MonsterSetName(void* monster, const char* name);                  // 0x8021C8E0
-s32   TextIdFromHash(u32 hash);                                         // 0x80120D34: -1 if unknown
+
 const char* AnimSetName(s32 id);                                        // 0x8020E370
 void  QuatFromMtx(Quat* out, const f32 m[12]);                          // 0x801456E4
 s32   PartGetCurrentHealth(const PartInstance* p);                      // 0x80214A28
@@ -59,22 +58,15 @@ void  fn_80133698(void* world, s32 zone);                               // 0x801
 s32   ZoneLoadAsync(void* world, s32 zone, int a, void (*done)(void*, void*), s32 arg);   // 0x80132098
 void  fn_8003DB60(void* a, void* b);                                    // 0x8003DB60
 s32   fn_8004FCB4(u8* obj, u8* other);                                    // 0x8004FCB4
-s32   fn_8004EDA0(u8* a, u8* b);                                        // 0x8004EDA0
-s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);    // 0x801B5338
+
 s32   LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);                        // 0x8004EED0
-void* CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
+
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
 void* LimbCreateSlot(void* id, void* part);                                // 0x8004FFB4
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                          // 0x8004C718
-void* fn_801B50FC(u8* p);                                               // 0x801B50FC (returns the object's transform matrix)
+
 u8*   fn_801B6E74(u8* a3);                                              // 0x801B6E74
-s32   fn_801ED538(u8* a3);                                              // 0x801ED538
-void* fn_801B7198(void* anim, s32 a);                                   // 0x801B7198
-void  fn_801ED624(u8* out, u8* src);                                    // 0x801ED624
-u32   fn_801ED2FC(u8* a3);                                              // 0x801ED2FC
-BOOL  fn_801C6634(u8* col);                                             // 0x801C6634
-u8*   fn_801C668C(u8* key);                                             // 0x801C668C
-void  fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
+
 void  fn_800699E4(u8* prop, u32 state, f32 t);                          // 0x800699E4
 void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 0x80062DC4
 void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
@@ -98,11 +90,10 @@ void  fn_800634D0(u8* h);                                               // 0x800
 void  fn_80063520(u8* h);                                               // 0x80063520
 void  fn_801ED130(void* p);                                             // 0x801ED130
 u32   fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
-s32   fn_80138C40(void* world, u8* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
-s32   fn_801C2B40(u8* a, u8* b, f32* c, f32 radius);                    // 0x801C2B40
+
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 BOOL  fn_801F5220(void);                                                // 0x801F5220
-void* AiCharacterFindNearestTarget(u8* p);                                               // 0x80060A28
+
 u8*   fn_801BC1C0(u8* node, s32 id);                                    // 0x801BC1C0
 u8*   fn_801BC6F0(u8* base, s32 sub, s32 id);                           // 0x801BC6F0
 BOOL  fn_801BC41C(u8* node, u8* mgr);                                   // 0x801BC41C
@@ -136,7 +127,7 @@ extern u8   lbl_805FB0C0;           // 0x805FB0C0
 extern s32  lbl_805F8658;           // 0x805F8658
 extern u8   lbl_805F865C;           // 0x805F865C
 extern u8   lbl_805F865D[];         // 0x805F865D
-extern u32  lbl_805F8708;           // 0x805F8708 (number of monster-name strings)
+
 extern const char* const lbl_80389058[];   // 0x80389058 (reaction slot name table)
 extern s32  lbl_805F84E0;           // 0x805F84E0
 extern s32  lbl_805F84E4;           // 0x805F84E4
@@ -148,19 +139,16 @@ extern u32  lbl_805FB9A4;           // 0x805FB9A4 (lock flag)
 extern s32  lbl_805FB1D8[];         // 0x805FB1D8 (2 entries)
 extern s32  lbl_805FB1E0[];         // 0x805FB1E0 (2 entries)
 extern u8*  lbl_805FB2E8;           // 0x805FB2E8
-extern f32  lbl_805FD25C;           // 0x805FD25C
-extern f32  lbl_805FD268;           // 0x805FD268
+
 extern "C++" struct StringTable* gStringTable;           // 0x805FB910
 }
 
-extern "C++" void  MonsterGenerateOpponent(void* builder, s32 tmplIndex);   // 0x8021A1D0 (opponent_gen.cpp)
 extern "C++" void  UpdateAllZoneEntities(void);                             // game_flow.cpp
 extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
 extern "C++" void* gScreenSets;         // 0x805FB654
-extern "C++" void* gEventMgr;           // 0x805FB6C8
+
 extern "C++" s32   gSelectedPart;       // 0x805F8650
 extern "C++" s32   gHighlightedAction;  // 0x805F8654
-extern "C++" void* gStringTable2;       // 0x805FB90C
 
 static const u32 kHashExplorationScreen = 0xDB1E4D0Cu;  // "exploration_screen"
 static const u32 kHashTimerGroup = 0x9ACB282Du;         // "timer_group"
@@ -447,35 +435,6 @@ void* CombatHudState_Init(void* arg) {
     return arg;
 }
 
-// 0x8004B938
-// For each of the 5 fighters (+0xC50 table) and each other fighter j, registers a zero-vector
-// relation between their parts via fn_801B5338 unless fn_8004EDA0 reports one already exists.
-void fn_8004B938(u8* p) {
-    f32 zero = 0.0f;
-    for (s32 i = 0; i < 5; i++) {
-        u8* fi = *(u8**)(p + 0xc50 + i * 4);
-        if (fi == NULL) continue;
-        u8* q = (u8*)(*(u8*(**)(u8*))(*(u8**)fi + 0xcc))(fi);
-        u8* partA = *(u8**)(q + 0x20);
-        if (partA != NULL) partA -= 0x264;
-        for (s32 j = 0; j < 5; j++) {
-            if (j == i) continue;
-            u8* fj = *(u8**)(q + 0xc + j * 4);
-            if (fj == NULL) continue;
-            u8* partB = *(u8**)(*(u8**)(fj + 4) + 0x20);
-            if (partB != NULL) partB -= 0x264;
-            if (fn_8004EDA0(partA, partB) == 0) {
-                f32 v[3];
-                v[2] = zero;
-                v[1] = zero;
-                v[0] = zero;
-                const char* name = (*(const char*(**)(u8*, s32))(*(u8**)fj + 0xc))(fj, j);
-                fn_801B5338(partA, partB, StringHash(name), v, 0);
-            }
-        }
-    }
-}
-
 // sum of the 13 global-settings counters at +0x34..+0x64 (all s32)
 static s32 SettingsFighterTotal(void) {
     s32 a = *(s32*)(GetGlobalSettings() + 0x4c);
@@ -537,41 +496,6 @@ void fn_8004CEE8(void* arg) {
                 (*(void (**)(u8*, void*))(*(u8**)ent + 0x18))(ent, arg);
         }
     }
-}
-
-// 0x8004D7E0
-// Spawns a random opponent: sets the speed constant (6.0 or 3.5 depending on spec flag 0x4000),
-// generates the monster, then names it from STRING_MONSTER_NAME%03d (random 1..N, N = lbl_805F8708).
-void* CharacterSetRandomMonster(u8* mon, s32 tmplIndex, s32 a2) {
-    if (!(*(u32*)(*(u8**)(mon + 4) + 0x1c) & 0x4000)) *(f32*)(mon + 0x9f4) = lbl_805FD25C;
-    else *(f32*)(mon + 0x9f4) = lbl_805FD268;
-    MonsterGenerateOpponent(mon + 0x898, tmplIndex);
-    *(u8*)(mon + 0xc84) = 1;
-    char buf[0x100];
-    memset(buf, 0, 0x100);
-    u32 r = RandomU32();
-    SysSprintf(buf, "STRING_MONSTER_NAME%03d", (s32)(r % (u32)lbl_805F8708) + 1);
-    s32 id = TextIdFromHash(StringHash(buf));
-    const char* name;
-    if (id == -1) {
-        name = "Not found";
-    } else if ((id & 0x80000000) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** strs = *(const char***)t;
-        if (strs != NULL && ((u32)id & 0x7FFFFFFFu) < *(u32*)(t + 0xc)) name = strs[(u32)id & 0x7FFFFFFFu];
-        else name = "";
-    } else {
-        const char** strs = *(const char***)gStringTable;
-        if (strs != NULL && (u32)id < *(u32*)((u8*)gStringTable + 0xc)) {
-            name = strs[(u32)id];
-        } else {
-            name = "";
-            if (id == -1) name = "NOT FOUND";
-        }
-    }
-    if (name != NULL) MonsterSetName(mon + 0x898, name);
-    if (*(u32*)(*(u8**)(mon + 4) + 0x20) & 0x200000) return CharacterBuildFighter(mon, 0, a2);
-    return NULL;
 }
 
 // 0x8004E060
@@ -676,412 +600,6 @@ s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2) {
         SysSprintf(buf, "%s", name);
     }
     return LimbPlayAnimHash(o, StringHash(buf), arg2);
-}
-
-// Inserts a 0x20-byte entry into the 4-slot priority list at p+0xB04, ordered by the f32 at
-// entry+0x1C (higher first); a lower-priority tail entry is pushed down, a duplicate id is ignored.
-static void HudListInsert(u8* p, const u8* e) {
-    u32 id = *(u32*)e;
-    f32 prio = *(f32*)(e + 0x1c);
-    for (s32 i = 0; i < 4; i++) {
-        u8* cur = p + 0xB04 + i * 0x20;
-        if (*(f32*)(cur + 0x1c) < prio) {
-            for (s32 k = 2; k >= i; k--) memcpy(p + 0xB04 + (k + 1) * 0x20, p + 0xB04 + k * 0x20, 0x20);
-            memcpy(p + 0xB04 + i * 0x20, e, 0x20);
-            return;
-        }
-        if (id == *(u32*)cur) return;
-    }
-}
-
-// 0x8005F81C
-// Queues an entry with id `id` and priority `prio` (all other fields zero, byte at +8 = 0xFF).
-void AiCharacterSetPersistentGoal(u8* p, u32 id, f32 prio) {
-    u8 e[0x20];
-    memset(e, 0, 0x20);
-    *(u32*)(e + 0x0) = id;
-    *(u8*)(e + 0x8) = 0xFF;
-    *(f32*)(e + 0x1c) = prio;
-    HudListInsert(p, e);
-}
-
-// 0x8005FAAC
-// Same as AiCharacterSetPersistentGoal but also stores `extra` at entry+0x10.
-void AiCharacterSetPersistentGoalWithTarget(u8* p, s32 extra, u32 id, f32 prio) {
-    u8 e[0x20];
-    memset(e, 0, 0x20);
-    *(u32*)(e + 0x0) = id;
-    *(u8*)(e + 0x8) = 0xFF;
-    *(f32*)(e + 0x1c) = prio;
-    *(s32*)(e + 0x10) = extra;
-    HudListInsert(p, e);
-}
-
-// 0x80060004
-// Removes the entry with id `id` from the 8-slot list at p+0xA04 (later entries shift up and
-// the last slot's priority is cleared).
-void AiCharacterKillGoal(u8* p, u32 id) {
-    for (s32 i = 0; i < 8; i++) {
-        if (id == *(u32*)(p + 0xA04 + i * 0x20)) {
-            for (s32 k = i; k < 7; k++) memcpy(p + 0xA04 + k * 0x20, p + 0xA04 + (k + 1) * 0x20, 0x20);
-            *(f32*)(p + 0xB00) = 0.0f;
-            return;
-        }
-    }
-}
-
-// 0x800603AC
-// Queues the fixed-id (hash 0x7A6B66E7) entry; the 4 bytes at +0xC come from fn_801ED554(arg).
-void AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio) {
-    u8 e[0x20];
-    u8 tmp[4];
-    memset(e, 0, 0x20);
-    *(u32*)(e + 0x0) = 0x7A6B66E7u;
-    *(u8*)(e + 0x8) = 0xFF;
-    *(f32*)(e + 0x1c) = prio;
-    fn_801ED554(tmp, arg);
-    *(u16*)(e + 0xe) = *(u16*)(tmp + 2);
-    *(u8*)(e + 0xd) = tmp[1];
-    *(u8*)(e + 0xc) = tmp[0];
-    HudListInsert(p, e);
-}
-
-// 0x8006066C
-// Queues the fixed-id (0x4553808C) entry carrying an int at +0x14, a float at +0x18 and priority.
-void AiCharacterSetGuardGoal(u8* p, s32 value, f32 extra, f32 prio) {
-    u8 e[0x20];
-    memset(e, 0, 0x20);
-    *(u32*)(e + 0x0) = 0x4553808Cu;
-    *(u8*)(e + 0x8) = 0xFF;
-    *(f32*)(e + 0x1c) = prio;
-    *(f32*)(e + 0x18) = extra;
-    *(s32*)(e + 0x14) = value;
-    HudListInsert(p, e);
-}
-
-// Calls the "is disabled/ignored" virtual (+0x4C) of an entity.
-static s32 EntityVirt4C(u8* o) { return (*(s32 (**)(u8*))(*(u8**)o + 0x4c))(o); }
-
-// Looks up the 8-slot {id, flag} table at p+0xBE0 for the entity's id (+0x9C -> +8); 0 if absent.
-static u8 EntityTableFlag(u8* p, u8* o) {
-    u32 id = 0;
-    u8* sub = *(u8**)(o + 0x9c);
-    if (sub != NULL) id = *(u32*)(sub + 8);
-    for (s32 i = 0; i < 8; i++) {
-        if (id == *(u32*)(p + 0xBE0 + i * 8)) return *(u8*)(p + 0xBE4 + i * 8);
-    }
-    return 0;
-}
-
-// 0x80060A28
-// Finds the entity closest to `p` among the 32 gGame entities and the 2 world slots (+0x10 table)
-// that are enabled and flagged in p's table; returns it (or NULL).
-void* AiCharacterFindNearestTarget(u8* p) {
-    f32 best = 1000000.0f;
-    u8* bestObj = NULL;
-    for (s32 i = 0; i < 0x20; i++) {
-        u8* o = *(u8**)(gGame + 0x140 + i * 4);
-        if (o != NULL && EntityVirt4C(o) == 0) {
-            u8* e = *(u8**)(gGame + 0x140 + i * 4);
-            if (e != p) {
-                if (EntityTableFlag(p, e) != 0) {
-                    u8* a = *(u8**)(e + 4);
-                    u8* b = *(u8**)(p + 4);
-                    f32 dx = *(f32*)(a + 0) - *(f32*)(b + 0);
-                    f32 dy = *(f32*)(a + 4) - *(f32*)(b + 4);
-                    f32 dz = *(f32*)(a + 8) - *(f32*)(b + 8);
-                    f32 d = dz * dz + (dx * dx + dy * dy);
-                    if (d < best) {
-                        bestObj = e;
-                        best = d;
-                    }
-                }
-            }
-        }
-    }
-    for (s32 i = 0; i < 2; i++) {
-        u8* e = *(u8**)(*(u8**)gWorldState + i * 4 + 0x10);
-        if (e != NULL && (*(u32*)(*(u8**)(e + 4) + 0x20) & 1) && EntityVirt4C(e) == 0) {
-            if (EntityTableFlag(p, e) != 0) {
-                u8* a = *(u8**)(e + 4);
-                u8* b = *(u8**)(p + 4);
-                f32 dx = *(f32*)(a + 0) - *(f32*)(b + 0);
-                f32 dy = *(f32*)(a + 4) - *(f32*)(b + 4);
-                f32 dz = *(f32*)(a + 8) - *(f32*)(b + 8);
-                f32 d = dz * dz + (dx * dx + dy * dy);
-                if (d < best) {
-                    bestObj = e;
-                    best = d;
-                }
-            }
-        }
-    }
-    return bestObj;
-}
-
-// 0x80061024
-// True when the angle between the vector to the target (the vec at +0xB88 if flag 8 at +0xA08 is
-// set, else the object at +0xA14; flattened to XY) and the facing vector (fn_801B50FC) is below
-// `deg` (the original compares acos(cos) * 2/pi against deg in radians).
-s32 AiCharacterWithinAngleOfTarget(u8* p, f32 deg) {
-    f32 vx, vy, vz;
-    if (*(u32*)(p + 0xa08) & 8) {
-        u8* pos = *(u8**)(p + 4);
-        vx = *(f32*)(p + 0xb88) - *(f32*)(pos + 0);
-        vy = *(f32*)(p + 0xb8c) - *(f32*)(pos + 4);
-        vz = *(f32*)(p + 0xb90) - *(f32*)(pos + 8);
-    } else {
-        u8* t = *(u8**)(p + 0xa14);
-        if (t == NULL) return 0;
-        u8* tp = *(u8**)(t + 4);
-        u8* pos = *(u8**)(p + 4);
-        vx = *(f32*)(tp + 0) - *(f32*)(pos + 0);
-        vy = *(f32*)(tp + 4) - *(f32*)(pos + 4);
-        vz = *(f32*)(tp + 8) - *(f32*)(pos + 8);
-    }
-    vz = 0.0f;
-    u8* f = (u8*)fn_801B50FC(p);
-    f32 fx = *(f32*)(f + 0xc);
-    f32 fy = *(f32*)(f + 0x10);
-    f32 fz = 0.0f;
-    f32 l1sq = (vz * vz) + ((vx * vx) + (vy * vy));
-    f32 l1 = 0.0f;
-    if (!(l1sq <= 0.0f)) l1 = sqrtf(l1sq);  // original: frsqrte with two Newton steps
-    f32 l2sq = (fz * fz) + ((fx * fx) + (fy * fy));
-    f32 l2 = 0.0f;
-    if (!(l2sq <= 0.0f)) l2 = sqrtf(l2sq);
-    f32 prod = l1 * l2;
-    f32 ang = 0.0f;
-    if (!(prod <= 0.0f)) {
-        f32 c = ((vz * 0.0f) + ((vx * fx) + (vy * fy))) / prod;
-        f32 cl = c;
-        if (!(c < -1.0f)) cl = (c > 1.0f) ? 1.0f : c; else cl = -1.0f;
-        f32 c2 = cl;
-        f32 cl2;
-        if (!(c2 < -1.0f)) cl2 = (c2 > 1.0f) ? 1.0f : c2; else cl2 = -1.0f;
-        ang = 0.63661975f * (f32)fn_8033F1F4((f64)cl2);
-    }
-    if (ang < 0.017453292f * deg) return 1;
-    return 0;
-}
-
-// 0x80061844
-// Fires a spawn at the object's target (+0xA14): direction = facing, but with Z replaced by the
-// normalised Z of the vector to the target; then calls fn_80065200 on the spawned object.
-void AiCharacterFireSimpleProjectile(u8* p, u8* owner) {
-    u8* f = (u8*)fn_801B50FC(p);
-    f32 dir[3];
-    dir[0] = *(f32*)(f + 0xc);
-    dir[1] = *(f32*)(f + 0x10);
-    dir[2] = *(f32*)(f + 0x14);
-    u8* t = *(u8**)(p + 0xa14);
-    if (t != NULL) {
-        u8* tp = *(u8**)(t + 4);
-        u8* pos = *(u8**)(p + 4);
-        f32 dx = *(f32*)(tp + 0) - *(f32*)(pos + 0);
-        f32 dy = *(f32*)(tp + 4) - *(f32*)(pos + 4);
-        f32 dz = *(f32*)(tp + 8) - *(f32*)(pos + 8);
-        f32 l2 = (dz * dz) + ((dx * dx) + (dy * dy));
-        f32 nx, ny, nz;
-        if (l2 == 0.0f) {
-            nx = 0.0f;
-            ny = 0.0f;
-            nz = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(l2);  // original: frsqrte with two Newton steps
-            nx = dx * inv;
-            ny = dy * inv;
-            nz = dz * inv;
-        }
-        (void)nx;
-        (void)ny;
-        dir[2] = nz;
-    }
-    u8* s = (u8*)SpawnHelper(owner, *(void**)(p + 0xa14));
-    if (s != NULL) fn_80065200(s, p + 0x18, dir, p, 0, 0, 0);
-}
-
-// 0x80061A98
-// Records the colour tag (4 bytes: fn_801ED624 of the target, or of the found object at +0x200)
-// in a 4-entry ring at +0xBBC and, with it, the colour of whichever of the two registered
-// objects (+0xBA0 / +0xBA4) is nearer, in the ring at +0xBAC. Ring index at +0xBCC.
-void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
-    u8 col[4];
-    col[0] = 0xFF;
-    col[1] = 0;
-    *(u16*)(col + 2) = 0;
-    u32 key = fn_801ED538(target);
-    u8* obj = (u8*)fn_801B7198(&key, 0);
-    if (obj != NULL && (*(u32*)(*(u8**)(obj + 4) + 0x1c) & 0x100)) {
-        u8 t[4];
-        fn_801ED624(t, obj + 0x200);
-        col[0] = t[0];
-        col[1] = t[1];
-        *(u16*)(col + 2) = *(u16*)(t + 2);
-    } else if (fn_801ED2FC(target) == 3) {
-        u8 t[4];
-        fn_801ED624(t, target);
-        col[0] = t[0];
-        col[1] = t[1];
-        *(u16*)(col + 2) = *(u16*)(t + 2);
-    }
-    if (fn_801C6634(col) != 0) {
-        u8* a = (u8*)fn_801C668C(p + 0xba0);
-        u8* b = (u8*)fn_801C668C(p + 0xba4);
-        if (a != NULL && b != NULL) {
-            u8* pos = *(u8**)(p + 4);
-            f32 ax = *(f32*)(a + 4) - *(f32*)(pos + 0);
-            f32 ay = *(f32*)(a + 8) - *(f32*)(pos + 4);
-            f32 az = *(f32*)(a + 0xc) - *(f32*)(pos + 8);
-            f32 bx = *(f32*)(b + 4) - *(f32*)(pos + 0);
-            f32 by = *(f32*)(b + 8) - *(f32*)(pos + 4);
-            f32 bz = *(f32*)(b + 0xc) - *(f32*)(pos + 8);
-            f32 da = az * az + (ax * ax + ay * ay);
-            f32 db = bz * bz + (bx * bx + by * by);
-            u8* slot = p + *(s32*)(p + 0xbcc) * 4;
-            if (da < db) {
-                *(u8*)(slot + 0xbac) = *(u8*)(p + 0xba0);
-                *(u8*)(slot + 0xbad) = *(u8*)(p + 0xba1);
-                *(u16*)(slot + 0xbae) = *(u16*)(p + 0xba2);
-            } else {
-                *(u8*)(slot + 0xbac) = *(u8*)(p + 0xba4);
-                *(u8*)(slot + 0xbad) = *(u8*)(p + 0xba5);
-                *(u16*)(slot + 0xbae) = *(u16*)(p + 0xba6);
-            }
-            slot = p + *(s32*)(p + 0xbcc) * 4;
-            *(u8*)(slot + 0xbbc) = col[0];
-            *(u8*)(slot + 0xbbd) = col[1];
-            *(u16*)(slot + 0xbbe) = *(u16*)(col + 2);
-            s32 n = *(s32*)(p + 0xbcc) + 1;
-            *(s32*)(p + 0xbcc) = n;
-            if (n == 4) *(s32*)(p + 0xbcc) = 0;
-        }
-    }
-}
-
-// 0x80061FDC
-// Sets the object's behaviour mode (+0xB84) from an event hash; the target-pick event also picks
-// a target (AiCharacterFindNearestTarget) and caches its position at +0xB88. `flag` goes to +0xB85.
-void AiCharacterMultiCountAction(u8* p, s32 hash, s32 flag) {
-    EventSend(gEventMgr, p, p, 0x9C44ADFDu, 0, 0, 1, 0);
-    *(u8*)(p + 0xb85) = (u8)flag;
-    switch ((u32)hash) {
-    case 0x05147C24u: {
-        u8* t = (u8*)AiCharacterFindNearestTarget(p);
-        *(u8**)(p + 0xa14) = t;
-        if (t != NULL && EntityVirt4C(t) == 0) {
-            u8* t2 = *(u8**)(p + 0xa14);
-            f32* v = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)t2 + 0x44))(t2, p + 0x18, p);
-            *(f32*)(p + 0xb88) = v[0];
-            *(f32*)(p + 0xb8c) = v[1];
-            *(f32*)(p + 0xb90) = v[2];
-            *(u8*)(p + 0xb84) = 1;
-        }
-        break;
-    }
-    case 0x9D9000F4u: *(u8*)(p + 0xb84) = 2; break;
-    case 0xE43F4A14u: *(u8*)(p + 0xb84) = 3; break;
-    case 0xE607B3F7u: *(u8*)(p + 0xb84) = 4; break;
-    case 0x7EAAAE26u: *(u8*)(p + 0xb84) = 5; break;
-    case 0xDE451C89u: *(u8*)(p + 0xb84) = 6; break;
-    default:
-        *(u8*)(p + 0xb84) = 0;
-        *(u8*)(p + 0xb85) = 0;
-        break;
-    }
-}
-
-// 0x80062174
-// Line-of-sight test from the object to its target (+0xA14): fails if the target is disabled,
-// the world ray cast hits something, or any enabled blocker entity (flag 0x20) intersects the ray.
-s32 AiCharacterRequestRangedAttack(u8* p) {
-    u8* target = *(u8**)(p + 0xa14);
-    if (target != NULL) {
-        if (EntityVirt4C(target) != 0) return 0;
-    } else {
-        return 0;
-    }
-    u8 hit[0x6c];
-    memset(hit, 0, 0x6c);
-    *(s32*)(hit + 0x54) = 7;
-    u8* t1 = *(u8**)(p + 0xa14);
-    f32* v = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)t1 + 0x44))(t1, p + 0x18, p);
-    if (fn_80138C40(gWorldState, p + 0x18, v, hit, p, 0, 0) != 0) return 0;
-    u8* t2 = *(u8**)(p + 0xa14);
-    f32* w = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)t2 + 0x44))(t2, p + 0x18, p);
-    f32 d[3];
-    d[0] = w[0] - *(f32*)(p + 0x18);
-    d[1] = w[1] - *(f32*)(p + 0x1c);
-    d[2] = w[2] - *(f32*)(p + 0x20);
-    for (s32 i = 0; i < 0x20; i++) {
-        u8* o = *(u8**)(gGame + 0x140 + i * 4);
-        if (o == NULL || EntityVirt4C(o) != 0) continue;
-        u8* e = *(u8**)(gGame + 0x140 + i * 4);
-        if (!(*(u32*)(*(u8**)(e + 4) + 0x1c) & 0x20)) continue;
-        if (e == *(u8**)(p + 0xa14) || e == p) continue;
-        if (fn_801C2B40(e + 0x18, p + 0x18, d, *(f32*)(e + 0x14)) != 0) return 0;
-    }
-    return 1;
-}
-
-// 0x80062470
-// True when the second target (+0xA18) is in range of the first (+0xA14): inside radius
-// (+0xA1C) of target 1, or farther than max(0.5*radius, 0.5 + both body radii) from the owner.
-s32 AiCharacterChooseGuard(u8* p) {
-    u8* t = *(u8**)(p + 0xa18);
-    if (t == NULL) return 0;
-    u8* a = *(u8**)(p + 0xa14);
-    if (a != NULL) {
-        u8* ap = *(u8**)(a + 4);
-        u8* tp = *(u8**)(t + 4);
-        f32 dx = *(f32*)(ap + 0) - *(f32*)(tp + 0);
-        f32 dy = *(f32*)(ap + 4) - *(f32*)(tp + 4);
-        f32 dz = *(f32*)(ap + 8) - *(f32*)(tp + 8);
-        f32 r = *(f32*)(p + 0xa1c);
-        if (dz * dz + (dx * dx + dy * dy) < r * r) return 1;
-    }
-    u8* tp = *(u8**)(t + 4);
-    u8* pp = *(u8**)(p + 4);
-    f32 dx = *(f32*)(tp + 0) - *(f32*)(pp + 0);
-    f32 dy = *(f32*)(tp + 4) - *(f32*)(pp + 4);
-    f32 dz = *(f32*)(tp + 8) - *(f32*)(pp + 8);
-    f32 sum = 0.5f + (*(f32*)(p + 0x14) + *(f32*)(t + 0x14));
-    f32 r = *(f32*)(p + 0xa1c);
-    f32 m1 = 0.5f * r;
-    if (m1 <= sum) m1 = sum;
-    f32 m2 = 0.5f * r;
-    if (m2 <= sum) m2 = sum;
-    if (dz * dz + (dx * dx + dy * dy) > m2 * m1) return 1;
-    return 0;
-}
-
-// 0x80062A98
-// True when the facing vector (fn_801B50FC) does not point towards the aim point (dot <= 0).
-// The aim point is the vec at +0xB88, or +0xB94 when only flag 0x10 is set; flag 8 selects the
-// +0xB88 point unless the owner's zone has +0xC0 set and flag 4 set without flag 1.
-s32 AiCharacterNavTargetIsLeft(u8* p) {
-    u32 flags = *(u32*)(p + 0xa08);
-    s32 mode = 0;
-    u8* pos = *(u8**)(p + 4);
-    if (flags & 8) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1a4) + *(u16*)(pos + 0x30) * gZoneResourceSize;
-        if (*(u8*)(zone + 0xc0) == 0 || !(flags & 4) || (flags & 1)) mode = 1;
-    }
-    if (mode == 0) {
-        if (flags & 0x10) mode = 2;
-        else if (flags & 8) mode = 1;
-        else return 0;
-    }
-    s32 off = (mode == 1) ? 0xb88 : 0xb94;
-    f32 vx = *(f32*)(p + off + 0) - *(f32*)(pos + 0);
-    f32 vy = *(f32*)(p + off + 4) - *(f32*)(pos + 4);
-    f32 vz = 0.0f;
-    u8* f = (u8*)fn_801B50FC(p);
-    f32 fx = *(f32*)(f + 0);
-    f32 fy = *(f32*)(f + 4);
-    f32 fz = *(f32*)(f + 8);
-    f32 dot = (fz * vz) + ((fx * vx) + (fy * vy));
-    return !(dot > 0.0f);
 }
 
 // 0x800653F4

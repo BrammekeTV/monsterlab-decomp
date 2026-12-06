@@ -419,13 +419,3 @@ extern "C" f32 fn_80117418(u8* a3) {
     if (m == 0) return lbl_805FECE0;
     return PlayerRankFraction();
 }
-
-// 0x8020B05C
-extern "C" f32 AudioGetMusicVolume(void) {
-    return fn_801FFC48();
-}
-
-// 0x8020B154
-extern "C" f32 fn_8020B154(void) {
-    return fn_801FFF1C();
-}

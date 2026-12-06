@@ -31,9 +31,9 @@ void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32    StringHash(const char* s);                                // 0x80143A5C
 s32    fn_8000C30C(u8* ctx);                                     // 0x8000C30C
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
-void   CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
+
 s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);              // 0x8004EED0
-u8* fn_8005CAE8(u8* arg0, s32 arg1);                              // 0x8005CAE8
+
 u8     fn_8006C65C(u8* obj);                                     // 0x8006C65C
 s32    fn_8006C664(u8* obj);                                     // 0x8006C664
 void   fn_8006C66C(u8* obj, s32 state);                          // 0x8006C66C
@@ -61,10 +61,6 @@ s32    fn_801F525C(void);                                        // 0x801F525C
 u32    fn_8020A9A8(s32 handle);                                  // 0x8020A9A8
 void   fn_8020B024(f32 v);                                       // 0x8020B024
 void   fn_8020B078(f32 v);                                       // 0x8020B078
-void   Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
-u8*    fn_8020EA44(u8* p, s32 del);                              // 0x8020EA44
-void   OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
-void   operator_delete(void* p);                                 // 0x801D426C
 
 extern u8*  gBattle;                  // 0x805FBBB8
 extern u8   gGame[];                  // 0x803B53A0
@@ -73,7 +69,7 @@ extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the 
 extern const char lbl_80381868[];     // 0x80381868 (UI script log strings)
 extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
 extern u8   lbl_80355940[];           // 0x80355940 (4 chatter sound handles)
-extern u8   lbl_80359038[];           // 0x80359038 (vtable)
+
 extern u8   lbl_803C4298[];           // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_8040D500[];           // 0x8040D500 (shadow tuning curve)
 extern u8   lbl_8047C640[];           // 0x8047C640 (camera)
@@ -454,27 +450,6 @@ u8* fn_80030368(u8* arg0) {
     (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
     UIElement_SetVisibleFlag(**(u32**)(arg0 + 0x4), 0);
     return prev;
-}
-
-// 0x8004B754
-// Deleting destructor: restores the vtables, clears the 5 slot entries, frees the object at +0xC4C,
-// runs the embedded destructors and frees the record if del > 0. Returns p.
-u8* Character_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(u8**)arg0 = lbl_80359038;
-        *(u8**)(arg0 + 0xC48) = lbl_80359038 + 0xDC;
-        for (s32 i = 0; i < 5; i++) CharacterSetLimb(arg0, i, NULL);
-        u8* obj = *(u8**)(arg0 + 0xC4C);
-        if (obj != NULL) {
-            Fighter_Delete(obj, 1);
-            *(void**)(arg0 + 0xC4C) = NULL;
-        }
-        fn_8020EA44(arg0 + 0xC48, 0);
-        OwnedMonster_Delete(arg0 + 0x898, -1);
-        fn_8005CAE8(arg0, 0);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 }  // extern "C"

@@ -30,12 +30,11 @@ s32 fn_801A3010(void* obj, void* data);                        // 0x801A3010
 void fn_801B6F34(u8* p);                                    // 0x801B6F34
 s32 fn_801E9678(void* list, void* handle);                     // 0x801E9678
 void* fn_801E9D18(void* p, u32 hash, s32 size);                // 0x801E9D18
-s32 fn_8020AB5C(const char* name, s32 flag);                                         // 0x8020AB5C
+
 void fn_802209D0(void (*cb)(void));                            // 0x802209D0
 void fn_80220A1C(s32 a);                                       // 0x80220A1C
 void OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void DWC_ClearError(void);                                        // 0x802E4970
-char* strncpy(char* dst, const char* src, size_t n);           // 0x80338854
 
 // Globals.
 extern u8 gWorldState[];                 // 0x803E6D00
@@ -43,14 +42,10 @@ extern char lbl_803F2230[];              // 0x803F2230 (name entry buffer)
 extern u8 lbl_803C5DB0[];                // 0x803C5DB0 (score trigger table, 0x8C bytes per entry, count at +0xAF0)
 extern u8 lbl_80556AB0[];                // 0x80556AB0
 extern u8 lbl_80556AC8[];                // 0x80556AC8
-extern char lbl_80559CF8[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
+
 extern u8 lbl_805F8280;                  // 0x805F8280 (character appended by NameAddSpace)
 extern u8 lbl_805F9080;                  // 0x805F9080
-extern f32 lbl_805F9970;                 // 0x805F9970
-extern f32 lbl_805F9974;                 // 0x805F9974
-extern f32 lbl_805F9978;                 // 0x805F9978
-extern f32 lbl_805F997C;                 // 0x805F997C
-extern f32 lbl_806004F0;                 // 0x806004F0 (zero constant used by MusicPlay)
+
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (monster / name record pointer)
 extern u8* lbl_805FAFE8;                 // 0x805FAFE8 (monster record pointer)
 extern u8 lbl_805FB3B2;                  // 0x805FB3B2
@@ -64,7 +59,7 @@ extern s32 lbl_805FB408;                 // 0x805FB408 (name entry length)
 extern void* lbl_805FB964;               // 0x805FB964 (movie player)
 extern s32 lbl_805FBB48;                 // 0x805FBB48
 extern s32 lbl_805FBB6C;                 // 0x805FBB6C
-extern u8 lbl_805FBBB3;                  // 0x805FBBB3 (music enabled flag)
+
 extern f32 lbl_805FE280;                 // 0x805FE280
 extern f32 lbl_805FE284;                 // 0x805FE284
 extern f32 lbl_805FE2C8;                 // 0x805FE2C8
@@ -296,26 +291,6 @@ void MultiplayerCleanup(void) {
     lbl_805FBB48 -= 1;
     OSUnlockMutex(lbl_80556AC8);
     GameFlowSignal((s32)0xCF1260FE, 0, 0);
-}
-
-// 0x8020AA94
-// Queues a music track name. When music is enabled and the current fade value is non-negative
-// the name is copied; otherwise the fade timers are set first. Returns 1 when the name was taken.
-s32 MusicPlay(const char* name, u8 loop, f32 volume) {
-    if (name == NULL) return 0;
-    if (lbl_805FBBB3 == 0) return fn_8020AB5C(name, loop);   // r4 is passed on as it came: the stereo flag
-    if (lbl_805F9974 >= lbl_806004F0) {
-        strncpy(lbl_80559CF8, name, 0x7F);
-        lbl_80559CF8[0x7F] = 0;
-    } else {
-        if (volume <= lbl_806004F0) return 0;
-        lbl_805F9970 = volume;
-        lbl_805F9974 = volume;
-        strncpy(lbl_80559CF8, name, 0x7F);
-        lbl_80559CF8[0x7F] = 0;
-        lbl_805F997C = lbl_805F9978;
-    }
-    return 1;
 }
 
 // 0x800BD558

@@ -72,7 +72,7 @@ s32  FighterStatsGet(u8* stats, s32 i);     // 0x80214950
 s32  PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
 s32  fn_80220974(f32 r);                    // 0x80220974
 void fn_8018D370(const char* fmt, ...);     // 0x8018D370 (debug log)
-void NoticePosted(u8* p, s32 idx);          // 0x8022DF3C
+
 u64  __shl2i(s32, s32, s32);                // 0x8032F9A0
 u64  __shr2u(s32, s32, s32);                // 0x8032F9C4
 void fn_8014DE68(void);                     // 0x8014DE68
@@ -117,11 +117,7 @@ extern s32* lbl_805FB798;  // 0x805FB798 (per-pool requested byte counters)
 extern s32* lbl_805FB79C;  // 0x805FB79C (per-pool allocation counters)
 extern s32* lbl_805FB7A0;  // 0x805FB7A0 (per-pool allocation counters)
 extern u8*  gGlobalSettings;  // 0x805FB7A4 (pointer to the settings block)
-extern u8* lbl_805FBBE0;   // 0x805FBBE0 (save block pointer)
-extern s32 lbl_80600620;   // 0x80600620 (table index)
-extern s32 lbl_80600624;   // 0x80600624 (table index)
-extern s32 lbl_80600628;   // 0x80600628 (flag id)
-extern s32 lbl_8060062C;   // 0x8060062C (flag id)
+
 extern s32 lbl_805FB514;   // 0x805FB514 (GX shadow word)
 extern f32 lbl_805FF7E4;   // 0x805FF7E4 (float constant)
 extern f32 lbl_805FF7F0;   // 0x805FF7F0 (float constant, -1.0)
@@ -500,93 +496,6 @@ void fn_801D2E9C(void) {
     lbl_805FB79C = NULL;
     if (settings != NULL) BufferFree(settings);
     gGlobalSettings = NULL;
-}
-
-extern "C" void BadgeWhy(const char* fmt, ...);   // port: badge award log (progress.cpp)
-extern "C" void BadgeLogAward(s32 id);
-
-// Bit `id` (0..255) of the 256-bit flag set at p+0x20: four big-endian 64-bit groups, the highest
-// ids first (ids 0..63 at +0x38, 64..127 at +0x30, 128..191 at +0x28, 192..255 at +0x20).
-static inline u8* FlagGroup(u8* p, u32 id, u32* shift) {
-    if (id < 0x40) { *shift = id;        return p + 0x38; }
-    if (id < 0x80) { *shift = id - 0x40; return p + 0x30; }
-    if (id < 0xC0) { *shift = id - 0x80; return p + 0x28; }
-    *shift = id - 0xC0;
-    return p + 0x20;
-}
-
-static inline bool FlagTest(u8* p, u32 id) {
-    u32 sh;
-    u8* g = FlagGroup(p, id, &sh);
-    return ((*(u64*)g >> sh) & 1) != 0;   // native u64, as SaveHasBadge (progress.cpp)
-}
-
-static inline void FlagSet(u8* p, u32 id) {
-    u32 sh;
-    u8* g = FlagGroup(p, id, &sh);
-    *(u64*)g |= (u64)1 << sh;             // native u64, as SaveAddBadge (progress.cpp)
-}
-
-// Queues a notice record (up to 15) of the given type and id in the save block's notice list.
-static inline void PostNotice(u8* p, s32 type, s32 id) {
-    s32 n = *(s32*)(p + 0x8E8);
-    if (n < 0xF) {
-        u8* rec = p + n * 0x1C;
-        *(s32*)(rec + 0x744) = type;
-        *(s32*)(rec + 0x748) = id;
-        *(s32*)(rec + 0x74C) = 0;
-        *(s32*)(rec + 0x750) = 0;
-        *(s32*)(rec + 0x754) = 0;
-        *(s32*)(rec + 0x758) = -1;
-        s32 serial = *(s32*)(p + 0x910) + 1;
-        *(s32*)(p + 0x910) = serial;
-        *(s32*)(rec + 0x75C) = serial;
-        *(s32*)(p + 0x8E8) = *(s32*)(p + 0x8E8) + 1;
-        NoticePosted(p, n);
-    }
-}
-
-// 0x80229030
-// Adds `amount` to the running total at +0x9D8 and unlocks (flag set, counter at +0x120, notice of
-// type 4, bonus added to the capped total at lbl_805FBBE0+0x12C) each of the two milestone entries
-// whose threshold the total now reaches; then raises the level (+0x128, max 0x31) through the
-// level table while its thresholds are below the new total, posting a type-1 notice.
-void SaveCountFullFieldRepairs(u8* p, s32 amount) {
-    s32 total = *(s32*)(p + 0x9D8) + amount;
-    *(s32*)(p + 0x9D8) = total;
-    s32 ids[2] = {lbl_80600628, lbl_8060062C};
-    s32 idxs[2] = {lbl_80600620, lbl_80600624};
-    for (s32 i = 1; i >= 0; i--) {
-        s32 id = ids[i];
-        if (FlagTest(p, (u8)id)) continue;
-        u8* entry = *(u8**)(gGameDb->data + 0x99D0) + idxs[i] * 8;
-        if (total < (s32)*(f32*)(entry + 4)) continue;
-        if (id == -1) continue;
-        if (FlagTest(p, (u8)id)) continue;
-        *(s32*)(p + 0x120) = *(s32*)(p + 0x120) + 1;
-        FlagSet(p, (u8)id);
-        BadgeWhy("counter +0x9D8 = %d (+%d) >= %d", total, amount, (s32)*(f32*)(entry + 4));
-        BadgeLogAward(id);
-        PostNotice(p, 4, id);
-        u8* reward = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
-        u8* g = lbl_805FBBE0;
-        u32 sum = *(u32*)(g + 0x12C) + FloatToU32(*(f32*)(reward + 0x10));
-        *(u32*)(g + 0x12C) = sum;
-        if (sum > 0x5F5E0FFu) *(u32*)(g + 0x12C) = 0x5F5E0FFu;
-        s32 level = *(s32*)(g + 0x128);
-        if (level < 0x31) {
-            u32 next = (u32)level + 1;
-            bool raised = false;
-            u8* levels = *(u8**)(gGameDb->data + 0x63C8);
-            while (next <= 0x31u &&
-                   *(f32*)(levels + next * 0x10 + 8) < (f32)*(u32*)(g + 0x12C)) {
-                *(s32*)(g + 0x128) = (s32)next;
-                next++;
-                raised = true;
-            }
-            if (raised) PostNotice(g, 1, *(s32*)(g + 0x128));
-        }
-    }
 }
 
 typedef void (*TreeCb)(void* a, void* b);

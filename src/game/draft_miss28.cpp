@@ -7,10 +7,8 @@
 typedef void (*FnVoidObjU32)(void*, u32);
 typedef void (*FnVoidObjPtr)(void*, void*);
 typedef void (*FnVoidObjS32)(void*, s32);
-typedef void (*FnVoidObjSlot50)(void*, void*, s32, s32, s32, f32);
-typedef s32  (*FnS32Obj)(void*);
 
-struct ScopedLock { u8 pad[4]; };
+typedef s32  (*FnS32Obj)(void*);
 
 void GameRequestModeState(s32 mode, s32 sub);  // C++ linkage (game_flow.cpp)
 
@@ -19,8 +17,7 @@ extern "C" {
 
 void  GameSetNextMode(s32 mode);
 void  PartCopy(const PartInstance* src, PartInstance* dst);
-void  ScopedLockCtor(ScopedLock* l);
-void  ScopedLockDtor(ScopedLock* l, s32 flags);
+
 void* ScreenSetFindWidget(void* set, u32 hash);
 void  UISetText(void* el, const char* text, s32 a);
 void* UIWidgetFindChild(void* widget, u32 hash);
@@ -45,7 +42,7 @@ extern "C++" u8     lbl_805FAECA;
 extern u8*    lbl_805FAF78;
 extern s32    lbl_805FB408;
 extern u8     lbl_805FB710[];
-extern f32    lbl_805FD424;
+
 extern f32    lbl_805FED5C;
 }
 
@@ -76,23 +73,6 @@ void fn_8000B7A8(u8* arg0, s32 arg1, s32 arg2) {
 // 0x8000E248
 void Loading_SetHomeButtonGone(void) {
     lbl_805FAECA = 1;
-}
-
-// 0x8005F204
-// Object with a sub-record at +4: when the sub-record flags 0x3 are clear, runs the
-// slot-0x50 update and sets flag 0x80; if sub-record flag 1 is set, locks and calls slot 0x18.
-void CharacterExplode(u8* arg0) {
-    s32 flags = *(s32*)(*(u8**)(arg0 + 0x4) + 0x20);
-    if (((~flags) & 3) == 0) {
-        (*(FnVoidObjSlot50*)(*(u8**)arg0 + 0x50))(arg0, arg0, 0xB, 0, 0, lbl_805FD424);
-        *(s32*)(arg0 + 0x838) = *(s32*)(arg0 + 0x838) | 0x80;
-        if (*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 1) {
-            ScopedLock lock;
-            ScopedLockCtor(&lock);
-            (*(FnVoidObjS32*)(*(u8**)arg0 + 0x18))(arg0, 2);
-            ScopedLockDtor(&lock, -1);
-        }
-    }
 }
 
 // 0x801C6BCC

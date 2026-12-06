@@ -27,7 +27,7 @@ void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void   EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801B9F98
 void   LimbPlayReaction(void* limb, u8* reaction, BOOL special); // 0x8004F398
-s32    NANDCheck(u32 fsBlock, u32 inode, u32* answer);           // 0x80268194
+
 void   ReactionBuildRecover(u8* out, void* fighter);             // 0x802159C4
 void   ScopedLockCtor(ScopedLock* l);                            // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                 // 0x801F53B0
@@ -124,12 +124,12 @@ void   fn_8020A398(s32 handle);                                  // 0x8020A398
 s32    FighterPartIsBroken(u8** slot);                                   // 0x80212E28
 s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
 s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
-s32    fn_8026829C(u32* freeBlocks, u32* freeInodes);            // 0x8026829C
+
 }
 
 // Defined in save.cpp with C++ linkage.
 extern "C++" {
-BOOL   SaveFileExists(const char* dir, const char* file);        // 0x80011960
+
 }
 
 extern u8   gAudio[];                    // audio manager
@@ -151,8 +151,7 @@ extern const char lbl_80381AA0[];        // 0x80381AA0 (log: element not found)
 extern const u32  lbl_80358A08[];        // 0x80358A08 (HUD animation hashes)
 extern const u32  lbl_805F85E8[];        // 0x805F85E8 (UI events sent while an action is not ready)
 extern const u32  lbl_805F8630[];        // 0x805F8630 (HUD element hashes)
-extern const char lbl_805F8FD4[];        // 0x805F8FD4 (save directory string)
-extern const char* lbl_805F8FD0;         // 0x805F8FD0 (save file name)
+
 extern f32  lbl_805F9970;                // 0x805F9970
 extern f32  lbl_805F9974;                // 0x805F9974
 extern f32  lbl_805F9978;                // 0x805F9978 (last clamped music level)
@@ -162,7 +161,7 @@ extern u8   lbl_805FB0A8[];              // 0x805FB0A8
 extern u8   lbl_805FB0A9[];              // 0x805FB0A9
 extern s32  lbl_805FB0B0[];              // 0x805FB0B0
 extern u8   lbl_805FB0BE[];              // 0x805FB0BE
-extern u8   lbl_805FB2D5;                // 0x805FB2D5 (save error flag)
+
 extern s32  lbl_805FB2D8;                // 0x805FB2D8
 extern u8*  lbl_805FB490;                // 0x805FB490 (current register table)
 extern u8*  lbl_805FB5A8;                // 0x805FB5A8 (texture manager)
@@ -534,40 +533,6 @@ void PropPlayFx(void* prop, u32 key) {
         f32 pos[4] = { *(f32*)(at + 0), *(f32*)(at + 4), *(f32*)(at + 8), 0.0f };
         SpawnEffectAtPos(lbl_8047C760, effect, pos, NULL);
     }
-}
-
-// 0x8012341C
-// Number of save blocks that still have to be freed: the blocks needed (5, or 4 when the save
-// directory exists but the save file does not) minus the free ones, in units of 8 (rounded up);
-// 0 when enough are free.
-ScriptValue SaveManager_GetNumBlocksNeededToBeFreed(void) {
-    u32 freeBlocks, freeInodes;
-    fn_8026829C(&freeBlocks, &freeInodes);
-    u32 needed = 5;
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) && !SaveFileExists(lbl_805F8FD4, lbl_805F8FD0)) {
-        needed = 4;
-    }
-    if (freeBlocks >= needed) return 0;
-    return (ScriptValue)((needed - freeBlocks + 7) >> 3);
-}
-
-// 0x8012349C
-// 1 when the save directory and the save file both exist, or when the NAND check (blocks 5/inodes 2
-// without a save directory, 4/1 with one) reports nothing to free. Otherwise sets the save error flag
-// and returns 0.
-u32 /*0x06*/ SaveManager_HasEnoughFreeMemory(void) {
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) && SaveFileExists(lbl_805F8FD4, lbl_805F8FD0)) {
-        return 1;
-    }
-    u32 answer;
-    if (!SaveFileExists(lbl_805F8FD4, lbl_805F8FD4)) {
-        NANDCheck(5, 2, &answer);
-    } else {
-        NANDCheck(4, 1, &answer);
-    }
-    BOOL ok = (answer == 0);
-    if (!ok) lbl_805FB2D5 = 1;
-    return ok;
 }
 
 // 0x80142680

@@ -377,24 +377,6 @@ u8* fn_8003E3A4(u8* p, s32 del) {
     return p;
 }
 
-// 0x800548F4
-// Speed factor from the state in bits 12..15 of the flags at +0x748: 0.8 for 1, 0.9 for 3,
-// else 1.0 (always 1.0 when the mode at +0x78C is 1).
-f32 CharacterSpeedFactor(u8* p) {
-    if (*(s32*)(p + 0x78C) == 1) return 1.0f;
-    switch ((*(u32*)(p + 0x748) >> 12) & 0xF) {
-    case 1: return 0.8f;
-    case 3: return 0.9f;
-    default: return 1.0f;
-    }
-}
-
-// 0x8005BE5C
-// Tail call of virtual slot 0x98 with (obj, 0); the return type is not known (vtable entry only).
-s32 CharacterBase_PlayAnimDefault(u8* p) {
-    return (*(s32 (**)(void*, s32))(*(u8**)p + 0x98))(p, 0);
-}
-
 // 0x8008517C
 // Timed spawner: lazily takes the target (+0x18) from the owner's (+4) record (+0x1F4 -> +0x264);
 // when that record has no pending target and the timer (+0x20) runs out, counts a spawn (+0x14),

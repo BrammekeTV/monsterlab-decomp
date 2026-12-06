@@ -8,17 +8,6 @@ extern "C" u32 fn_80054A74(u8* a3) {
     return *(u32*)(a3 + 0x42C) != 0;
 }
 
-// 0x80053ACC
-extern "C" u32 fn_80053ACC(u8* a3, s32 a4) {
-    u8* sub = *(u8**)(a3 + 0x4);
-    return (*(u32*)(sub + 0x20) & (u32)a4) != 0;
-}
-
-// 0x80054988
-extern "C" u32 fn_80054988(u8* a3, s32 a4) {
-    return (*(u32*)(a3 + 0x0) & (u32)a4) != 0;
-}
-
 // 0x800651C8
 extern "C" u32 fn_800651C8(u8* a3, s32 a4) {
     u8* sub = *(u8**)(a3 + 0x4);
@@ -90,17 +79,7 @@ extern "C" f32 fn_800549F4(u8* a3) {
     return *(f32*)(a3 + 0x24);
 }
 
-// 0x8005334C
-extern "C" f32 fn_8005334C(u8* a3) {
-    return *(f32*)(a3 + 0x28);
-}
-
 // 0x800548EC
 extern "C" f32 fn_800548EC(u8* a3) {
     return *(f32*)(a3 + 0x0);
-}
-
-// 0x8005E128
-extern "C" u8* fn_8005E128(u8* a3) {
-    return a3 + 0x18;
 }

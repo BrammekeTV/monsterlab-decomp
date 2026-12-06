@@ -19,12 +19,12 @@ typedef u8* (*VFnPtr)(void* self, ...);
 
 extern "C" {
 void*  IdPoolNext(void* pool);                                 // 0x801E6EB0
-u32    StringHash(const char* s);                              // 0x801EB704
+
 void   LabReleasePart(u8* inv, PartInstance* p);
 int    SysSprintf(char* buf, const char* fmt, ...);
-void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);
+
 s32    fn_801DC9B0(void* p);                                   // 0x801DC9B0
-s32    fn_801E5F48(u8* pool, const char* name, u32 hash);
+
 void fn_801F2EE4(void);                              // 0x801F2EE4
 void   fn_801F5414(u8* p);                                     // 0x801F5414
 void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270
@@ -48,7 +48,7 @@ extern u8* lbl_805FB220;
 extern u8* lbl_805FB224;
 extern s32 lbl_805FBB38;
 extern const char lbl_805F8200[];
-extern const char lbl_805F8EB8[];
+
 extern const char lbl_805F8EC0[];
 extern const char lbl_805F8EC8[];
 extern const char lbl_805F8ECC[];
@@ -57,8 +57,7 @@ extern const char lbl_805F8ED4[];
 extern const char lbl_805F8ED8[];
 extern const char lbl_805F8EDC[];
 extern const char lbl_805F9178[];
-extern const char lbl_8036C8B8[];
-extern const char lbl_8036C8C8[];
+
 extern const char lbl_80375E18[];
 extern const char lbl_80354800[];
 extern const char lbl_8035480C[];
@@ -125,23 +124,6 @@ s32 FormatLocalizedName(u8* buf, s32 val, s32 kind) {
     default:
         return SysSprintf((char*)buf, lbl_805F8ED8, val);
     }
-}
-
-// 0x80109278
-// Loads a named shared voice file into dst; returns the pool id when the name is not registered.
-void* VoiceLoadShared(u8* name, void* dst, s32 size) {
-    char buf[0x80];
-    u32 hash;
-    s32 found;
-
-    IdPoolNext(gIdPool);
-    hash = StringHash((const char*)name);
-    found = fn_801E5F48(gIdPool, lbl_8036C8C8, hash);
-    if (found == 0) {
-        return IdPoolNext(gIdPool);
-    }
-    SysSprintf(buf, lbl_805F8EB8, lbl_8036C8B8);
-    return SirLoad(gIdPool, buf, dst, (u32)size, (s32)hash);
 }
 
 // 0x80109A20

@@ -20,13 +20,6 @@ extern "C" u8* fn_8002A7F8(u8* a3, s32 a4) {
     return slot;
 }
 
-// 0x8004E2E4
-// True when the word at 0x89C of the entry a4 of the table at a3 is not zero.
-extern "C" u32 CharacterHasPart(s32 a3, s32 a4) {
-    u32 value = *(u32*)((u8*)(uintptr_t)(u32)a3 + ((u32)a4 << 2) + 0x89C);
-    return value != 0;
-}
-
 // 0x800B0104
 extern "C" u32 fn_800B0104(u8* a3) {
     return *(u32*)(a3 + 0x28C) != 0;

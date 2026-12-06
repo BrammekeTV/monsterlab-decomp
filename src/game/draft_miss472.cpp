@@ -24,8 +24,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  
 void  operator_delete(void* p);                                                 // 0x801D426C
 BOOL  ZoneIsLoaded(void* world, s32 zone);                                      // 0x8012F408
 void  StickRead(s32 channel, f32* x, f32* y);                                   // 0x80147704
-void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);          // 0x80121C90
-s32   TriggerDoAction(void* action, void* a1, void* a2);                       // 0x801E0054
+
 void  fn_800C0660(u8* p, f32* pos);                                             // 0x800C0660
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
 void  MemFreeSmall(void* p);                                                   // 0x801D4340
@@ -246,33 +245,6 @@ s32 HudSelection_ReadStickDir(void) {
         }
     }
     return result;
-}
-
-// 0x80058C24
-// Stores the target's +0x60 into arg0+0x14C, fires the action at arg0+0x88 with arg2 as the
-// position, then triggers the actions stored at arg1+0x9C+0x74 and arg1+0x44 when their flags are set.
-void CharacterBase_OnTouch(u8* arg0, u8* arg1, u8* arg2) {
-    f32 pos[3];
-    u8* sub;
-
-    if (arg1 != NULL) {
-        *(s32*)(arg0 + 0x14C) = *(s32*)(*(u8**)(arg1 + 0x9C) + 0x60);
-    }
-    if (*(s32*)(arg0 + 0x88) != 0) {
-        pos[0] = *(f32*)(arg2 + 0x0);
-        pos[1] = *(f32*)(arg2 + 0x4);
-        pos[2] = *(f32*)(arg2 + 0x8);
-        fn_80121C90(*(s32*)(arg0 + 0x88), arg0, arg1, pos);
-    }
-    if (arg1 != NULL) {
-        sub = *(u8**)(arg1 + 0x9C);
-        if (sub != NULL && ((*(u32*)(sub + 0x74) >> 27) & 0xF) != 0) {
-            TriggerDoAction(sub + 0x74, arg1, arg0);
-        }
-        if ((*(u32*)(arg1 + 0x44) >> 27) & 0xF) {
-            TriggerDoAction(arg1 + 0x44, arg1, arg0);
-        }
-    }
 }
 
 // 0x800BB420

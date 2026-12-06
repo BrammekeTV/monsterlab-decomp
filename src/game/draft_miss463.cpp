@@ -12,7 +12,7 @@ extern "C" void fn_802041B0(u8* p);
 extern "C++" u8* fn_80135380(u8* p, s32 del);
 extern "C++" u8* fn_80135340(u8* p, s32 del);
 extern "C++" u8* fn_80135300(u8* p, s32 del);
-extern u8 gWorldState[];                         // 0x803E6D00 (holds a pointer at offset 0)
+
 extern u8 gIdPool[];                             // 0x8048A8F0
 
 extern "C" {
@@ -103,45 +103,6 @@ void fn_80030F28(u8* p) {
     }
     if (tex != 0) {
         UIImage_SetTexture(*(u32*)(*(u8**)(p + 0x4)), (BOOL)tex);
-    }
-}
-
-// 0x8005BD80
-// Picks the nearer of the two candidates in the world state (+0x10 and +0x14) to the point at
-// p+0x4 (squared distance) and stores it at p+0x6BC. Falls back to whichever one exists.
-void CharacterBase_PickNearestTarget(u8* p) {
-    u8* ws = *(u8**)gWorldState;
-    u8* c = *(u8**)(ws + 0x14);
-    u8* b;
-    u8* pa;
-    u8* pb;
-    u8* pc;
-    f32 bx, by, bz, cx, cy, cz, db, dc;
-
-    if (c == 0) {
-        *(void**)(p + 0x6BC) = *(void**)(ws + 0x10);
-        return;
-    }
-    b = *(u8**)(ws + 0x10);
-    if (b == 0) {
-        *(u8**)(p + 0x6BC) = c;
-        return;
-    }
-    pa = *(u8**)(p + 0x4);
-    pb = *(u8**)(b + 0x4);
-    pc = *(u8**)(c + 0x4);
-    bx = *(f32*)(pb + 0x0) - *(f32*)(pa + 0x0);
-    by = *(f32*)(pb + 0x4) - *(f32*)(pa + 0x4);
-    bz = *(f32*)(pb + 0x8) - *(f32*)(pa + 0x8);
-    cx = *(f32*)(pc + 0x0) - *(f32*)(pa + 0x0);
-    cy = *(f32*)(pc + 0x4) - *(f32*)(pa + 0x4);
-    cz = *(f32*)(pc + 0x8) - *(f32*)(pa + 0x8);
-    db = (bz * bz) + ((bx * bx) + (by * by));
-    dc = (cz * cz) + ((cx * cx) + (cy * cy));
-    if (db < dc) {
-        *(u8**)(p + 0x6BC) = b;
-    } else {
-        *(u8**)(p + 0x6BC) = c;
     }
 }
 

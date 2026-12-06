@@ -22,7 +22,7 @@ u8*   fn_801B161C(u8* p, u32 key);                                    // 0x801B1
 void* fn_801B18E4(u8* list);                                          // 0x801B18E4
 u8*   fn_801B3308(void);                                              // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                      // 0x801B3310
-void* fn_801B50FC(u8* p);                                             // 0x801B50FC
+
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 void  fn_801C5C74(u8* obj, f32* a, f32* b);                           // 0x801C5C74
 void  fn_801C5CC0(u8* obj, f32* a, f32* b);                           // 0x801C5CC0
@@ -31,7 +31,7 @@ void  fn_801CA30C(u8* obj, const f32* v);                             // 0x801CA
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
 void* fn_80209814(void* v);                                           // 0x80209814
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                     // 0x8020B1C8
-f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
+
 s32   rand(void);                                                     // 0x80337150
 
 extern u8 gWorldState[];                  // 0x803E6D00
@@ -75,7 +75,6 @@ extern f32 lbl_805FD838;                  // 0x805FD838 (+epsilon)
 extern f32 lbl_805FD83C;                  // 0x805FD83C (-epsilon)
 }
 
-extern "C++" s32 gZoneResourceSize;       // 0x805FB94C
 extern "C++" u8* fn_801B55A8(u8* ent);    // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 typedef u8*  (*GetSubFn)(u8* self);
@@ -137,24 +136,6 @@ static inline u8* FindWorldEntry(u32 hash) {
     return NULL;
 }
 
-// Angle (scaled by 2/pi) between v and w, in the XY plane; 0 if either is zero length.
-static inline f32 AngleScaled(f32 vx, f32 vy, f32 wx, f32 wy) {
-    f32 vz = 0.0f;
-    f32 wz = 0.0f;
-    f32 dot = (vz * wz) + ((vx * wx) + (vy * wy));
-    f32 lenV = SqrtPos((vz * vz) + ((vx * vx) + (vy * vy)));
-    f32 lenW = SqrtPos((wz * wz) + ((wx * wx) + (wy * wy)));
-    f32 den = lenV * lenW;
-    f32 angle = 0.0f;
-    if (!(den <= 0.0f)) {
-        f32 c = dot / den;
-        if (c < -1.0f) c = -1.0f;
-        else if (c > 1.0f) c = 1.0f;
-        angle = 0.63661975f * (f32)fn_8033F1F4((f64)c);
-    }
-    return angle;
-}
-
 // Sets (on) or clears bit 1 of the node flags (+0x20) and of the sub-object flags (+8) for a chunk.
 static inline void SetChunkBit(u8* o, bool on) {
     if (o) {
@@ -181,43 +162,6 @@ static inline void SetChunkBitNoNull(u8* o, bool on) {
 }
 
 extern "C" {
-
-// 0x800612B8
-// True if the target (locked point at +0xB88 or +0xB94, or the object at +0xA14) lies within
-// farg0 degrees of the facing direction.
-s32 AiCharacterWithinAngleOfNav(u8* obj, f32 farg0) {
-    u32 flags = *(u32*)(obj + 0xA08);
-    u8* pos = *(u8**)(obj + 0x4);
-    bool partA = false;
-    if (flags & 8) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + *(u16*)(pos + 0x30) * gZoneResourceSize;
-        partA = !(*(u8*)(zone + 0xC0) != 0 && (flags & 7) == 0);
-    }
-    if (partA) {
-        f32 vx, vy;
-        if (flags & 8) {
-            vx = *(f32*)(obj + 0xB88) - *(f32*)(pos + 0x0);
-            vy = *(f32*)(obj + 0xB8C) - *(f32*)(pos + 0x4);
-        } else {
-            u8* t = *(u8**)(obj + 0xA14);
-            if (t == NULL) return 0;
-            u8* tp = *(u8**)(t + 0x4);
-            vx = *(f32*)(tp + 0x0) - *(f32*)(pos + 0x0);
-            vy = *(f32*)(tp + 0x4) - *(f32*)(pos + 0x4);
-        }
-        u8* m = (u8*)fn_801B50FC(obj);
-        f32 angle = AngleScaled(vx, vy, *(f32*)(m + 0xC), *(f32*)(m + 0x10));
-        return angle < (0.017453292f * farg0);
-    }
-    if (flags & 0x10) {
-        f32 vx = *(f32*)(obj + 0xB94) - *(f32*)(pos + 0x0);
-        f32 vy = *(f32*)(obj + 0xB98) - *(f32*)(pos + 0x4);
-        u8* m = (u8*)fn_801B50FC(obj);
-        f32 angle = AngleScaled(vx, vy, *(f32*)(m + 0xC), *(f32*)(m + 0x10));
-        return angle < (0.017453292f * farg0);
-    }
-    return 0;
-}
 
 // 0x8006AD84
 // Steers the chunk's facing quaternion (+0x17C) toward the locator target over dt, drops the

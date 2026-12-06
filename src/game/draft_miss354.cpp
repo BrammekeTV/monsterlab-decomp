@@ -22,7 +22,7 @@ struct ChoicePair {
 extern "C" {
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 void* MemAllocSmall(u32 size);                                  // 0x801D41CC
-s32   fn_800DB944(f32* out, u8* obj);                           // 0x800DB944
+
 s32   fn_80146930(u8* file, void* buf, s32 size);               // 0x80146930
 void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
@@ -586,87 +586,6 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
         }
     }
     return 0;
-}
-
-// 0x8020B1E0
-// Sets the sound source's volume (+0x18) from its distance to the listener: full inside the
-// near radius (+0x15 of the config), fading to zero at the far radius (+0x16).
-void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
-    f32 pos[3];
-    f32 lst[3];
-    f32 tgt[3];
-    f32 d[3];
-    f32 len;
-    s32 anim;
-
-    pos[0] = 0.0f;
-    pos[1] = 0.0f;
-    pos[2] = 0.0f;
-    if (arg1 != NULL) {
-        pos[0] = *(f32*)(arg1 + 0x0);
-        pos[1] = *(f32*)(arg1 + 0x4);
-        pos[2] = *(f32*)(arg1 + 0x8);
-    }
-    if (fn_800DB944(lst, arg1) == 0) {
-        *(f32*)(arg0 + 0x18) = 0.0f;
-        return;
-    }
-    if (arg1 == NULL) {
-        pos[0] = lst[0];
-        pos[1] = lst[1];
-        pos[2] = lst[2];
-    }
-    lst[0] = pos[0];
-    lst[1] = pos[1];
-    lst[2] = pos[2];
-    u32 flags = *(u32*)(arg0 + 0x24);
-    if (flags & 2) {
-        anim = *(s32*)(arg0 + 0x4);
-        u8* a = (u8*)fn_801B7198(&anim, 0);
-        if (a != NULL) {
-            f32* p = *(f32**)(a + 0x4);
-            tgt[0] = p[0];
-            tgt[1] = p[1];
-            tgt[2] = p[2];
-        } else {
-            tgt[0] = lst[0];
-            tgt[1] = lst[1];
-            tgt[2] = lst[2];
-        }
-    } else if (flags & 1) {
-        tgt[0] = *(f32*)(arg0 + 0x8);
-        tgt[1] = *(f32*)(arg0 + 0xC);
-        tgt[2] = *(f32*)(arg0 + 0x10);
-    } else {
-        *(f32*)(arg0 + 0x18) = 500.0f * *(f32*)(*(u8**)arg0 + 0x8);
-        return;
-    }
-    d[0] = tgt[0] - lst[0];
-    d[1] = tgt[1] - lst[1];
-    d[2] = tgt[2] - lst[2];
-    f32 lenSq = d[2] * d[2] + (d[0] * d[0] + d[1] * d[1]);
-    len = 0.0f;
-    if (lenSq > 0.0f) {
-        len = sqrtf(lenSq);  // original: frsqrte with two Newton steps
-    }
-    u8* cfg = *(u8**)arg0;
-    u8 nearR = *(u8*)(cfg + 0x15);
-    u8 farR = *(u8*)(cfg + 0x16);
-    f32 nearF = (f32)nearR;
-    f32 lenSqR = len * len;
-    f32 lo;
-    f32 hi;
-    if (lenSqR < nearF * nearF) {
-        lo = ((nearF - len) / nearF) * 0.5f;
-        hi = 1.0f - lo;
-    } else if (lenSqR < (f32)farR * (f32)farR) {
-        lo = 0.0f;
-        hi = 1.0f - ((len - nearF) / (f32)((s32)farR - (s32)nearR));
-    } else {
-        *(f32*)(arg0 + 0x18) = 0.0f;
-        return;
-    }
-    *(f32*)(arg0 + 0x18) = *(f32*)(cfg + 0x8) * (lo + (hi - lo));
 }
 
 // 0x8020E04C

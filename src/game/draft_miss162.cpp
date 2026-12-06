@@ -14,7 +14,7 @@ s32   PlaySoundAt(void* sound, int a, const void* pos, int b);    // 0x80209ABC
 s32   ZoneIsLoaded(void* world, s32 zone);
 void* fn_801D40E0(s32 n);                                         // 0x801D40E0
 void  fn_8008CE28(u8* vec, f32 v);
-void  fn_8020B068(s32 a3);                                        // 0x8020B068
+
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 void  fn_801C849C(u8* mgr, u8* item);                             // 0x801C849C
 void  fn_801C9DF0(u8* obj, const f32* v, f32* out, f32 s);        // 0x801C9DF0
@@ -119,11 +119,11 @@ extern s32  lbl_805FB468;           // 0x805FB468 (MT seed, 0 = pick one)
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 extern s32  lbl_8055C578[];         // 0x8055C578 (identity index table, 128 entries)
 extern u8   lbl_805FBBB4[];         // 0x805FBBB4
-extern f32  lbl_805F81F0;           // 0x805F81F0 (music volume/scale)
+
 }
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 extern "C++" void* gScreenSets;      // 0x805FB654
-extern "C++" void  MusicRequest(const char* name, u8 loop);   // 0x8000FA04
+
 extern "C++" void  fn_8015E654(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7);   // 0x8015E654
 extern "C++" void* fn_801953E4(u32 hash);                      // 0x801953E4
 
@@ -268,55 +268,6 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
         lbl_805FBBAC = h;
     }
     return PlaySoundAt(snd, a, pos, b);
-}
-
-// 0x8000FBA0
-// Script callback: starts the music track (or stinger) for a name hash; scale <= 0 means 1.0.
-void app_PlayMusic(u32 a0, f32 a1) {
-    s32 flag;
-    if (a1 <= 0.0f) a1 = 1.0f;
-    lbl_805F81F0 = a1;
-    flag = 1;
-    switch (a0) {
-    case 0x7CFB34EF: MusicRequest("Sounds/Music/Music_Welding1a32kMST", 1); break;
-    case 0xEB6B9947: MusicRequest("Sounds/Music/region_music_castle", 1); break;
-    case 0x45CEA8D2: MusicRequest("Sounds/Music/castle_music_LightningTower", 1); break;
-    case 0x1E14BA78: MusicRequest("Sounds/Music/region_music_mhartiland", 1); break;
-    case 0x3FE60C78: MusicRequest("Sounds/Music/region_music_junkyard", 1); break;
-    case 0xE1351891: MusicRequest("Sounds/Music/region_music_neverglades", 1); break;
-    case 0x25C22B0E: MusicRequest("Sounds/Music/region_music_wildwoods", 1); break;
-    case 0x06C4EEAD: MusicRequest("Sounds/Music/MusicProtonSlingshot", 1); break;
-    case 0x02DFC379:
-    case 0x95F4DBAB: MusicRequest("Sounds/Music/music_experiment_grow_juice", 1); break;
-    case 0x74B93DC2: MusicRequest("Sounds/Music/experiment_RobotEvolution", 1); break;
-    case 0xA4308887: MusicRequest("Sounds/Music/music_experiment_brain_toss", 1); break;
-    case 0xEC22BE9E: MusicRequest("Sounds/Music/experiment_ReactorLeak", 1); break;
-    case 0xADA72C85:
-    case 0x8D4B9D04: MusicRequest("Sounds/Music/experiment_BuzzSaw", 1); break;
-    case 0x05F60DC3:
-    case 0x82C91C02: MusicRequest("Sounds/Music/experiment_Elemental_Mystic", 1); break;
-    case 0xA34C55ED: MusicRequest("Sounds/Music/music_experiment_02", 1); break;
-    case 0xF3278DFC: MusicRequest("Sounds/Music/Music_CastleExterior32kMST", 1); break;
-    case 0x9B19ACD1: MusicRequest("Sounds/Music/MusicGraveyard", 1); break;
-    case 0xB7B512C0: MusicRequest("Sounds/Music/MusicVillage", 1); break;
-    case 0x68BAEC35: MusicRequest("Sounds/Music/challenge_angry_mob", 1); break;
-    case 0x92AE284A: MusicRequest("Sounds/Music/challenge_tree_shaking", 1); break;
-    case 0x6DBCBC22: MusicRequest("Sounds/Music/challenge_digging", 1); break;
-    case 0xDA5AD4E1: MusicRequest("Sounds/Music/challenge_box_breaker", 1); break;
-    case 0x1DE8B64E: MusicRequest("Sounds/Music/Music_Village1aMST", 1); break;
-    case 0x5CC14310: MusicRequest("Sounds/Music/Music_Graveyard1aMST", 1); break;
-    case 0x7B794FF5: MusicRequest("Sounds/Music/challenge_ancient_puzzle", 1); break;
-    case 0xA750E8D9: MusicRequest("Sounds/Music/challenge_bug_smasher", 1); break;
-    case 0x6D0FCFD5: MusicRequest("Sounds/Music/challenge_mining", 1); break;
-    case 0x6E59E316: MusicRequest("Sounds/Music/challenge_alloy_sweeper", 1); break;
-    case 0x49D29DC3: MusicRequest("Sounds/Music/challenge_field_repair", 1); break;
-    case 0x48012811: MusicRequest("Sounds/Music/challenge_sewer_scooper", 1); break;
-    case 0xE300AE91: flag = 0; MusicRequest("Sounds/Music/stinger_success_01", 1); break;
-    case 0x4C1E65E6: flag = 0; MusicRequest("Sounds/Music/stinger_fail_01", 1); break;
-    case 0x06BE5C73: flag = 1; MusicRequest("Sounds/Music/combat_music_Boss", 1); break;
-    case 0x98A15A88: flag = 1; MusicRequest("Sounds/Music/combat_music_Gen", 1); break;
-    }
-    fn_8020B068(flag);
 }
 
 // 0x801EC8C4

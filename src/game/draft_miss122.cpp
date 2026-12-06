@@ -11,7 +11,6 @@ extern "C" {
 
 typedef void (*VFnI)(u8*, s32);
 typedef u8* (*VFnP)(u8*);
-typedef void (*VFnPP)(u8*, u8*);
 
 extern "C" {
 void  AudioSetPaused(void* audio, int paused);                  // 0x801FF708
@@ -38,7 +37,7 @@ void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198
 s32   fn_8019EE40(u8* widget, u32 id, s32 flag);                // 0x8019EE40
 s32   fn_801AA730(u8* dst, u8* src);                      // 0x801AA730
 void  fn_801AA760(f32* out, u32 id);                            // 0x801AA760
-s32 fn_801B19C4(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e);  // 0x801B19C4
+
 s32   fn_801D5F6C(void);                                        // 0x801D5F6C
 void  fn_801D65CC(f32* out);                                    // 0x801D65CC
 s32   fn_801E6FAC(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
@@ -106,58 +105,6 @@ static void RingPopTail(u8* p) {
         if (n < 0) n = *(s32*)(p + 0x18) - 1;
         *(s32*)(p + 0x14) = n;
     }
-}
-
-// 256-bit mask stored as four 64-bit values (high word first), highest 64 bits first.
-static void MaskSet(u8* m, u32 bit) {
-    u32 base;
-    u32 off;
-    if (bit < 0x40) { base = 0; off = 0x18; }
-    else if (bit < 0x80) { base = 0x40; off = 0x10; }
-    else if (bit < 0xC0) { base = 0x80; off = 0x8; }
-    else { base = 0xC0; off = 0x0; }
-    u64 v = (u64)1 << (bit - base);
-    *(u32*)(m + off + 4) |= (u32)v;
-    *(u32*)(m + off) |= (u32)(v >> 32);
-}
-
-static BOOL MaskTest(u8* m, u32 bit) {
-    u32 base;
-    u32 off;
-    if (bit < 0x40) { base = 0; off = 0x18; }
-    else if (bit < 0x80) { base = 0x40; off = 0x10; }
-    else if (bit < 0xC0) { base = 0x80; off = 0x8; }
-    else { base = 0xC0; off = 0x0; }
-    u64 v = ((u64) * (u32*)(m + off) << 32) | *(u32*)(m + off + 4);
-    return (BOOL)((v >> (bit - base)) & 1);
-}
-
-// Zeroes a 0x6C-byte contact record (the callee fills it in).
-static void HitInit(u8* h) {
-    for (s32 i = 0; i < 16; i++) *(f32*)(h + i * 4) = 0.0f;
-    *(s32*)(h + 0x50) = 0;
-    *(s32*)(h + 0x54) = 7;
-    *(s32*)(h + 0x58) = 0;
-    *(s32*)(h + 0x5C) = 0;
-    *(s32*)(h + 0x60) = 0;
-    *(s32*)(h + 0x64) = 0;
-    *(u8**)(h + 0x68) = NULL;
-}
-
-// Copies one 0x20-byte slot, field by field, in the original's order.
-static void SlotCopy(u8* d, const u8* s) {
-    *(u32*)(d + 0x00) = *(const u32*)(s + 0x00);
-    *(u32*)(d + 0x04) = *(const u32*)(s + 0x04);
-    *(u8*)(d + 0x08) = *(const u8*)(s + 0x08);
-    *(u8*)(d + 0x09) = *(const u8*)(s + 0x09);
-    *(u16*)(d + 0x0A) = *(const u16*)(s + 0x0A);
-    *(u16*)(d + 0x0E) = *(const u16*)(s + 0x0E);
-    *(u8*)(d + 0x0D) = *(const u8*)(s + 0x0D);
-    *(u8*)(d + 0x0C) = *(const u8*)(s + 0x0C);
-    *(u32*)(d + 0x10) = *(const u32*)(s + 0x10);
-    *(u32*)(d + 0x14) = *(const u32*)(s + 0x14);
-    *(u32*)(d + 0x18) = *(const u32*)(s + 0x18);
-    *(f32*)(d + 0x1C) = *(const f32*)(s + 0x1C);
 }
 
 extern "C" {
@@ -538,62 +485,6 @@ void fn_800554DC(u8* out, u8* rhs, u8* lhs) {
     o[2] = a8 * b2 + (a2 * b0 + a5 * b1);
     o[5] = a8 * b5 + (a2 * b3 + a5 * b4);
     o[8] = a8 * b8 + (a2 * b6 + a5 * b7);
-}
-
-// 0x80055E38
-// Collides two bodies ("attack" shape of a against "BAse" shape of b); on a hit, optionally flips
-// b's contact normal, marks the hit bit on a's collision record, and otherwise notifies both
-// bodies of the contact through their vtable slots 0x64 / 0x68.
-void CharacterAttackCollide(u8* a, u8* b, s32 flip) {
-    u8 hitA[0x70];
-    u8 hitB[0x70];
-    HitInit(hitA);
-    HitInit(hitB);
-    if (fn_801B19C4(*(u8**)(a + 0x8C), 0xB738EABDu, *(u8**)(b + 0x8C), 0xF62113D5u, hitA, hitB, 0, 0, 0 /* leftover stack arg */) == 0) return;
-
-    if (flip != 0) {
-        u8* obj = *(u8**)(hitB + 0x68);
-        if (obj != NULL && *(s32*)(obj + 0xC) == 0) {
-            *(f32*)(hitB + 0x0C) = -*(f32*)(hitB + 0x0C);
-            *(f32*)(hitB + 0x10) = -*(f32*)(hitB + 0x10);
-            *(f32*)(hitB + 0x14) = -*(f32*)(hitB + 0x14);
-        }
-    }
-
-    if ((*(u32*)(*(u8**)(b + 0x4) + 0x1C) & 0x10) != 0) {
-        u8* recB = (*(VFnP*)(*(u8**)b + 0xB8))(b);
-        if (recB != NULL) {
-            u8 bit = *(u8*)(recB + 0x40);
-            if ((*(u32*)(*(u8**)(a + 0x4) + 0x1C) & 2) != 0) {
-                u8* recA = (*(VFnP*)(*(u8**)a + 0xB8))(a);
-                if (recA != NULL) {
-                    MaskSet(recA, bit);
-                    if (MaskTest(recA + 0x20, bit)) return;
-                }
-            }
-        }
-    }
-    (*(VFnPP*)(*(u8**)a + 0x64))(a, hitA);
-    (*(VFnPP*)(*(u8**)b + 0x68))(b, hitB);
-}
-
-// 0x8005F4F8
-// Removes the entry with id `id` from the 4-slot list at +0xB04 (shifting later slots down and
-// clearing the vacated slot's float at +0xB80), then does the same for the 8-slot list at
-// +0xA04 (clearing +0xB00).
-void AiCharacterKillPersistentGoal(u8* self, u32 id) {
-    for (s32 i = 0; i < 4; i++) {
-        if (*(u32*)(self + 0xB04 + i * 0x20) != id) continue;
-        for (s32 j = i; j < 3; j++) SlotCopy(self + 0xB04 + j * 0x20, self + 0xB24 + j * 0x20);
-        *(f32*)(self + 0xB80) = 0.0f;
-        for (s32 k = 0; k < 8; k++) {
-            if (*(u32*)(self + 0xA04 + k * 0x20) != id) continue;
-            for (s32 j = k; j < 7; j++) SlotCopy(self + 0xA04 + j * 0x20, self + 0xA24 + j * 0x20);
-            *(f32*)(self + 0xB00) = 0.0f;
-            return;
-        }
-        return;
-    }
 }
 
 }  // extern "C"

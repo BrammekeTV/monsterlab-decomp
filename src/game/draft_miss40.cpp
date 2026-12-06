@@ -14,7 +14,7 @@ void   CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);  // 0x80
 void*  ChoiceDestroy(void* c, s32 del);                         // 0x8020F394
 void   ChoiceInit(u8* c);
 void*  EventPost(s32 id, void* sender);                         // 0x801F3918
-int    SysSprintf(char* buf, const char* fmt, ...);
+
 void   fn_801F5714(s32 flags);                                  // 0x801F5714
 void   fn_8013A780(s32 a, s32 b);                                       // matchup callback
 s32    fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
@@ -28,12 +28,9 @@ void   fn_80155D70(void);
 void   fn_80154974(void);
 void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
 void   fn_801D66C4(f32 a, f32 b);                               // 0x801D66C4
-void*  fn_802209CC(void* dst, s32 val, u32 n);
+
 s32    fn_801132BC(s32 v);
 s32    fn_801138F8(void);
-s32 fn_8020703C(const char* title, const char* subtitle, u32* outSize);
-s32    NANDGetHomeDir(u32* buf);
-s32    fn_802665B0(u8* a, char* b);
 
 // Globals (declared with the type each file loads them as)
 extern u8*  gBattle;
@@ -43,9 +40,7 @@ extern u8   sRendDLs[];
 extern s32  lbl_805F90A0;
 extern u8   lbl_805F902C;
 extern s32  lbl_805F9030;
-extern const char lbl_805F990C[];   // format string "%s/%s"
-extern const char lbl_805F9914[];   // second path component
-extern u8   lbl_80386CA0[];
+
 extern u8   lbl_80556AB0[];
 extern u8   lbl_80556E80[];
 extern u8*  lbl_805FAF78;
@@ -80,13 +75,6 @@ s32 fn_8019600C(void* gx) {
     fn_80154974();
     fn_801566E8(0.0f, (f32)gScreenWidth, (f32)gScreenHeight, 0.0f, -lbl_805F9390, -lbl_805F9394);
     return 0;
-}
-
-// 0x8022ED60
-// Zeroes the 0x988-byte block at p and returns p.
-u8* SaveSnapshot_Init(u8* p) {
-    fn_802209CC(p, 0, 0x988);
-    return p;
 }
 
 // 0x8013BB68
@@ -226,27 +214,6 @@ void SetEntityPositionCallback(u32 a0, u32 a1, u32 a2) {
     *(f32*)(ent + 0x4) = *(f32*)(src + 0x4);
     *(f32*)(ent + 0x8) = *(f32*)(src + 0x8);
     *(u32*)(ent + 0x20) |= 0x1000C000u;
-}
-
-// 0x80206AA4
-// Builds the save-banner path from the save name (NANDGetHomeDir) and checks it with fn_802665B0.
-// Returns 1 when the path lookup finds nothing, 0 otherwise; returns 0 early if fn_8020703C fails.
-// The title, subtitle and size pointer go on to fn_8020703C untouched (r3-r5 are not changed before
-// the call), which writes the banner to /tmp and stores its length in *out.
-s32 SaveSetBanner(const char* title, const char* sub, s32* out) {
-    u32  name[16];
-    char path[0x40];
-    s32  i;
-
-    if (fn_8020703C(title, sub, (u32*)out) == 0) {
-        return 0;
-    }
-    for (i = 0; i < 16; i++) {
-        name[i] = 0;
-    }
-    NANDGetHomeDir(name);
-    SysSprintf(path, lbl_805F990C, (char*)name, lbl_805F9914);
-    return fn_802665B0(lbl_80386CA0, path) == 0;
 }
 
 }  // extern "C"

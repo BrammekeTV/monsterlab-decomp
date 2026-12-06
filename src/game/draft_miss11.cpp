@@ -393,13 +393,6 @@ u8* ChargeCallback_Delete(u8* p, s32 del) {
     return p;
 }
 
-// 0x8022ED98
-// Deleting-destructor stub: frees p if del > 0; returns p.
-u8* SaveSnapshot_Delete(u8* p, s32 del) {
-    if (p != NULL && del > 0) operator_delete(p);
-    return p;
-}
-
 // 0x8021F338
 // Appends a pointer to the list at a0 (pointers from +0, count at +0x1000).
 void fn_8021F338(u8* arg0, u8* arg1) {

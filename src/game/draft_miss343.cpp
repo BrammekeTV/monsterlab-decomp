@@ -40,7 +40,7 @@ extern u8  lbl_805F9212;
 extern u8  lbl_8047C640[];
 extern u8  lbl_8040D500[];
 extern u8  lbl_80412B20[];
-extern u8  lbl_80559D78[];
+
 extern u8  gScriptFuncs[];
 extern f32 lbl_805FFCB0;
 extern f32 lbl_805FFCB4;
@@ -384,48 +384,6 @@ void fn_802019C4(u8* arg0) {
     default:
         return;
     }
-}
-
-// Comparator over two indices into the 0x28-byte voice records at lbl_80559D78: orders by the
-// record's flag, then by the float at +0x18; returns -1, 0 or 1.
-// 0x8020B548
-s32 fn_8020B548(u8* pa, u8* pb) {
-    u8* recA = lbl_80559D78 + *(s32*)pa * 0x28;
-    u8* recB = lbl_80559D78 + *(s32*)pb * 0x28;
-    s32 flagA = *(s32*)(recA + 0x0);
-    if (flagA != 0 && *(s32*)(recB + 0x0) == 0) {
-        return -1;
-    }
-    if (flagA == 0 && *(s32*)(recB + 0x0) != 0) {
-        return 1;
-    }
-    f32 fa = *(f32*)(recA + 0x18);
-    f32 fb = *(f32*)(recB + 0x18);
-    if (fa > fb) {
-        return -1;
-    }
-    if (fa < fb) {
-        return 1;
-    }
-    if (recA == recB) {
-        return 1;
-    }
-    return 0;
-}
-
-// Copies five words from arg3 into the entry at arg0 + arg1 * 0x3C + arg2 * 0x14 (+0x5B8..+0x5C8);
-// indices outside 0..3 (arg1) and 0..2 (arg2) are ignored.
-// 0x80222744
-void SaveSetJournalMessage(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
-    if (arg1 <= -1 || arg1 >= 4 || arg2 < 0 || arg2 >= 3) {
-        return;
-    }
-    u8* dst = arg0 + arg1 * 0x3C + arg2 * 0x14;
-    *(s32*)(dst + 0x5B8) = *(s32*)(arg3 + 0x0);
-    *(s32*)(dst + 0x5BC) = *(s32*)(arg3 + 0x4);
-    *(s32*)(dst + 0x5C0) = *(s32*)(arg3 + 0x8);
-    *(s32*)(dst + 0x5C4) = *(s32*)(arg3 + 0xC);
-    *(s32*)(dst + 0x5C8) = *(s32*)(arg3 + 0x10);
 }
 
 }  // extern "C"
