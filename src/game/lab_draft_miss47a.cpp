@@ -1,0 +1,125 @@
+// Functions of src/game/draft_miss47a.cpp that cannot share a file with the rest of lab.cpp: this file declares globals
+// (u8* vs u8[], u32 vs s32, ...) the way the original grab-bag file did, and the code depends on it.
+// Troublescope part-picker state (lbl_805FAF80), its part-image load/unload, the UI screen and
+// element helpers (0x8001xxxx-0x8019xxxx), a 20-slot table search (0x800D3C60) and a CRC-32 helper
+// (0x80143974). Verified against the asm.
+//
+// Note: the state struct and the save-block table hold 32-bit guest values, so 4-byte slots are
+// read as u32 and turned into pointers with TsHandle (PC port needs a handle mapping there).
+#include "types.h"
+#include "game/part.h"
+
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+s32 MonsterGetName(u8* m, char* out, s32 size);                  // 0x8021C968
+s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
+int SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF8
+void operator_delete(void* p);                                    // 0x801D426C
+void* ScreenSetsCurrent(void* sets);                              // 0x8018D1E4
+void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
+void* ScreenSetFindElement(void* set, u32 hash);                  // 0x80198F18
+void TextureRelease(void* tex);                                   // 0x80184028
+void LimbRelease(u8* p);                                          // 0x8003DCE0
+void CharacterSetLimb(u8* p, s32 idx, void* elem);                     // 0x8004C718
+void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
+void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
+void UI_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
+void fn_8018D370(const char* fmt, ...);                           // 0x8018D370
+s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
+s32 UI_80198C78(u8* set);                                      // 0x80198C78
+void* fn_801D40E0(s32 n);                                         // 0x801D40E0
+void* Spawn_80209814(void* v);                                       // 0x80209814
+const char* FormatHashString(u32 hash);                                // 0x801EB708
+}
+
+extern "C++" void* gScreenSets;                  // 0x805FB654
+extern "C++" u8* lbl_805FAF80;                   // Troublescope state (struct pointer, NULL when closed)
+extern "C++" s32 lbl_805FAF84;                   // selected slot index in the save-block table
+extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
+extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
+extern "C++" u8 lbl_805FBBE0[];                  // save block pointer (*(u8**)lbl_805FBBE0)
+extern "C++" void* lbl_805FBBAC;                 // voice SFX handle
+extern "C++" u32 lbl_80347E68[];                 // CRC-32 table, 256 entries
+extern "C++" const char lbl_803818A8[];
+extern "C++" const char lbl_803818D0[];
+extern "C++" const char lbl_80381994[];
+extern "C++" const char lbl_80381AA0[];
+extern "C++" const char lbl_8038191C[];
+extern "C++" const char lbl_8038195C[];
+
+static inline u8* TsHandle(u32 h) { return (u8*)(uintptr_t)h; }
+
+extern "C" {
+
+
+
+
+
+
+
+
+
+// Shared body of the Troublescope_Set* selectors: st+0x4 names a record whose field at `off` is a
+// part handle. lbl_805F8288 gets that handle's def index (-1 when missing) and lbl_805FAF84 the
+// position of the handle in the save-block table (+0xA58, count at +0x10EC).
+static void TroublescopeSetSlot(s32 off) {
+    u8* st = lbl_805FAF80;
+    if (st == NULL) return;
+    u32 p = *(u32*)(st + 0x4);
+    if (p == 0) {
+        lbl_805F8288 = -1;
+        lbl_805FAF84 = 0;
+        return;
+    }
+    u32 q = *(u32*)(TsHandle(p) + off);
+    if (q == 0) {
+        lbl_805F8288 = -1;
+        lbl_805FAF84 = 0;
+        return;
+    }
+    s32 idx = *(s32*)TsHandle(q);
+    lbl_805F8288 = idx;
+    lbl_805FAF84 = 0;
+    if (idx == -1) return;
+    u8* save = *(u8**)lbl_805FBBE0;
+    s32 count = *(s32*)(save + 0x10EC);
+    for (s32 i = 0; i < count; i++) {
+        if (*(u32*)(save + 0xA58 + i * 4) == q) lbl_805FAF84 = i;
+    }
+}
+
+// 0x8001F9A4
+void Troublescope_SetHead(void) {
+    TroublescopeSetSlot(0x4);
+}
+
+// 0x8001FA40
+void Troublescope_SetLeftArm(void) {
+    TroublescopeSetSlot(0xC);
+}
+
+// 0x8001F86C
+void Troublescope_SetLegs(void) {
+    TroublescopeSetSlot(0x8);
+}
+
+// 0x8001F908
+void Troublescope_SetTorso(void) {
+    TroublescopeSetSlot(0x14);
+}
+
+// 0x8001FADC
+void Troublescope_SetRightArm(void) {
+    TroublescopeSetSlot(0x10);
+}
+
+
+
+
+
+
+
+}  // extern "C"

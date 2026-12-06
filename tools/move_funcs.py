@@ -515,10 +515,160 @@ def resolve_key(k):
     return ('name', k)
 
 
+
+STD_NAMES = {'strchr', 'strcmp', 'strlen', 'strcpy', 'strncpy', 'memcpy', 'memset', 'memcmp', 'memmove', 'sprintf', 'printf', 'abs', 'fabs', 'sqrt', 'sqrtf', 'sinf', 'cosf', 'atan2f', 'fabsf', 'floorf', 'ceilf', 'fmodf', 'powf'}
+_hdr_cache = {}
+
+
+def header_decls():
+    """name -> list of canonical declarations found in include/**/*.h."""
+    if _hdr_cache:
+        return _hdr_cache
+    for h in glob.glob(os.path.join(ROOT, 'include', '**', '*.h'), recursive=True):
+        try:
+            P = parse(h)
+        except SystemExit:
+            continue
+        for u in P['units']:
+            if u.kind in ('decl', 'pp'):
+                for nm in u.names:
+                    _hdr_cache.setdefault(nm, []).append(canon(u))
+    _hdr_cache.setdefault('', [])
+    return _hdr_cache
+
+
+def canon(u):
+    """Declaration key for the before/after check: strict on variable types, byte pointers equal in prototypes."""
+    link, t = dnorm(u)
+    t = re.sub(r'(?<![A-Za-z0-9_])int(?![A-Za-z0-9_])', 's32', t)
+    t = re.sub(r'(0[xX][0-9A-Fa-f]+|[0-9]+)[uU]\b', r'\1', t)            # 0x10u == 0x10
+    if not is_proto(u) and u.kind != 'fn' and '=' in t and not t.startswith(('#', 'typedef')):
+        t = t.split('=')[0].strip() + ';'                                   # a definition declares the same type
+    t = re.sub(r'\[\s*\d+\s*\]', '[]', t)                                  # array extent
+    if t.startswith('typedef') and '(*' in t:
+        i = t.rfind('(')
+        t = t[:i] + re.sub(r'([*A-Za-z0-9_])\s+[A-Za-z_]\w*(?=\s*[,)])', lambda m: m.group(1), t[i:])
+    t = t.replace('**', '*') if is_proto(u) else t
+    if is_proto(u) or (u.kind == 'fn') or t.startswith('typedef'):
+        t = t.replace('u8*', 'void*')
+        return (link, t)
+    return ('', t)      # variable linkage spellings resolve by name in port_link
+
+
+def verify(base, accept=()):
+    """Every moved function (same `// 0xADDR`, other file than at BASE): each declaration its old file gave a name it
+    uses must still be there in the new file (or in a header), unchanged. Prints FLAG / EXCLUDE lines."""
+    import subprocess, tempfile
+    names = subprocess.run(['git', 'diff', '--name-only', base, '--', 'src'], capture_output=True, text=True, cwd=ROOT).stdout.split()
+    old_fn = {}
+    old_static = {}
+    old_units = {}
+    with tempfile.TemporaryDirectory() as td:
+        for rp in names:
+            r = subprocess.run(['git', 'show', f'{base}:{rp}'], capture_output=True, cwd=ROOT)
+            if r.returncode:
+                continue
+            tp = os.path.join(td, rp.replace('/', '_'))
+            open(tp, 'wb').write(r.stdout)
+            try:
+                P = parse(tp)
+            except SystemExit:
+                continue
+            old_units[rp] = P
+            for u in P['units']:
+                if u.kind == 'fn' and u.addr and not u.static:
+                    old_fn[u.addr] = (rp, u)
+                elif u.kind == 'fn' and u.static:
+                    old_static.setdefault(u.name, []).append((rp, u))
+    flags = 0
+    excl = set()
+    moveback = {}
+    hd = header_decls()
+    for rp in names:
+        full = os.path.join(ROOT, rp)
+        if not os.path.exists(full):
+            continue
+        P = parse(full)
+        own = {}
+        for u in P['units']:
+            if u.kind in ('decl', 'pp') or (u.kind == 'fn' and u.static):
+                for nm in u.names:
+                    own.setdefault(nm, []).append(u)
+            elif u.kind == 'fn':       # a definition in this file declares the function too
+                hdr = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/|//.*', ' ', u.header)).strip()
+                sy = Unit('decl', u.start, u.end, hdr + ';', u.linkage)
+                sy.names = {u.name}
+                own.setdefault(u.name, []).append(sy)
+        for u in P['units']:
+            if u.kind != 'fn':
+                continue
+            if u.static:
+                cand = [(orp_, ou_) for orp_, ou_ in old_static.get(u.name, []) if norm(ou_.text) == norm(u.text) and orp_ != rp]
+                if not cand:
+                    continue
+                orp, ou = cand[0]
+            else:
+                if not u.addr or u.addr not in old_fn:
+                    continue
+                orp, ou = old_fn[u.addr]
+                if orp == rp:
+                    continue
+            oP = old_units[orp]
+            oown = {}
+            for x in oP['units']:
+                if x.kind in ('decl', 'pp') or (x.kind == 'fn' and x.static):
+                    for nm in x.names:
+                        oown.setdefault(nm, []).append(x)
+            for idn in sorted(idents(u.text) - u.names):
+                if idn not in oown or idn in STD_NAMES or idn in accept:
+                    continue
+                old = [canon(x) for x in oown[idn] if not (x.kind == 'pp' and 'include' in x.text)]
+                new = [canon(x) for x in own.get(idn, [])] + hd.get(idn, [])
+                if not old:
+                    continue
+                # a forward declaration of a static helper is satisfied by its definition, a struct forward by the struct
+                bad = [o for o in old if o not in new and not any(
+                    (o[1].startswith('struct') or o[1].endswith(';') and 'static' in o[1]) and o[1][:-1] in n[1] for n in new)]
+                if bad and not any(o in new for o in old):
+                    flags += 1
+                    excl.add(u.name)
+                    moveback[u.name] = (orp, rp)
+                    print(f'FLAG {u.name} ({rp}): {idn}: was {bad[0][1][:110]!r}; now {[n[1][:110] for n in new][:2]}')
+    # moved functions that reach a flagged static helper (directly or through other helpers) are flagged too
+    for rp in names:
+        full = os.path.join(ROOT, rp)
+        if not os.path.exists(full):
+            continue
+        P = parse(full)
+        bad = {n for n in excl if any(x.kind == 'fn' and x.static and x.name == n for x in P['units'])}
+        grow = bool(bad)
+        while grow:
+            grow = False
+            for x in P['units']:
+                if x.kind == 'fn' and x.static and x.name not in bad and idents(x.text) & bad:
+                    bad.add(x.name)
+                    grow = True
+        for u in P['units']:
+            if u.kind == 'fn' and u.addr and not u.static and u.name not in excl and idents(u.text) & bad:
+                old_ = old_fn.get(u.addr)
+                if old_ and old_[0] != rp:
+                    flags += 1
+                    excl.add(u.name)
+                    moveback[u.name] = (old_[0], rp)
+                    print(f'FLAG {u.name} ({rp}): uses flagged helper {sorted(idents(u.text) & bad)[:2]}')
+    for n in sorted(excl):
+        print('EXCLUDE', n)
+        if n in moveback:
+            print('MOVEBACK', n, moveback[n][0], moveback[n][1])
+    print(f'verify: {flags} declaration difference(s) in {len(excl)} moved function(s)')
+    return 4 if flags else 0
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--list', nargs='*', default=None)
     ap.add_argument('--count', action='store_true')
+    ap.add_argument('--verify', metavar='BASE', help='compare declarations of moved functions before (BASE) and after')
+    ap.add_argument('--accept', default='', help='comma list of symbols whose declaration change was made on purpose (verify ignores them)')
     ap.add_argument('--to')
     ap.add_argument('--names-file')
     ap.add_argument('--dry-run', action='store_true')
@@ -526,6 +676,8 @@ def main():
     ap.add_argument('keys', nargs='*')
     a = ap.parse_args()
 
+    if a.verify:
+        sys.exit(verify(a.verify, set(a.accept.split(','))))
     if a.count:
         c = count_markers()
         print(f'markers total={sum(c.values())} unique={len(c)} duplicated={sum(1 for v in c.values() if v > 1)}')

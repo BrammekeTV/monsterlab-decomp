@@ -28,6 +28,7 @@ RULES = [   # (system, regex on the function name), first match wins
     ('audio', r'^(Audio|Sound|Music|PlaySound|Sfx|Voice|SoundBank)'),
     ('conversation', r'^(Conversation|Dialog|Speech|Convo)'),
     ('character', r'^(Character|character|AiCharacter|AiGoal|Ai[A-Z_])'),
+    ('minigame', r'^(minigame|Minigame|CatchMinigame|CatchObject|DiggingChallenge|SkullPuzzle|Challenge|ChallengeGame|StartChallenge|StopChallenge|ShowChallenge|SetChallenge|SetupChallenge|SetFinalChallenge|ShowCompletePuzzle|RegisterPuzzle|Puzzle|Brain|Pumpkin|Aim)'),
     ('lab', r'^(Lab|Igor|IGOR|Recipes|Ingredient|Brazier|Reactor|Inventory|Grow|Robot|Welding|Weld|Digging|Troublescope)'),
     ('map', r'^(World|Zone|Path|Level|Teleport|Travel|Map|Waypoint)'),
     ('ui', r'^(UI|U[A-Z]|Hud|Screen|Font|Menu|Widget|Popup)'),
@@ -36,7 +37,7 @@ FILES = {   # system -> destination file (existing system files are reused)
     'battle': 'src/game/battle.cpp', 'battle_ai': 'src/game/battle_ai.cpp', 'combat_hud': 'src/game/combat_hud.cpp',
     'matchup': 'src/game/matchup.cpp', 'save': 'src/game/save.cpp', 'session': 'src/game/session.cpp',
     'audio': 'src/game/audio.cpp', 'conversation': 'src/game/conversation.cpp', 'character': 'src/game/character.cpp',
-    'lab': 'src/game/lab.cpp', 'map': 'src/game/map.cpp', 'ui': 'src/game/ui.cpp', 'quest': 'src/game/quest.cpp',
+    'lab': 'src/game/lab.cpp', 'minigame': 'src/game/minigame.cpp', 'map': 'src/game/map.cpp', 'ui': 'src/game/ui.cpp', 'quest': 'src/game/quest.cpp',
 }
 
 
