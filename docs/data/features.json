@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "00:10",
+   "text": "The automatic playthrough now fights every patrol on the Neverglades road itself, including the fourth fight, and walks on through the Mayor's return and the Bug Mashing contest: all 126 stages pass from boot. Also 199 more small script routines are decompiled (round 34)."
+  },
+  {
+   "date": "2026-12-07",
    "time": "00:02",
    "text": "Tidier lab: the robot evolution experiment's routines now live together in one place, with the game playing exactly as before. 45 routines of the castle saw experiment (tracks, paths, obstacles and the blade) now have proper names, and 80 more small script routines are decompiled (round 33)."
   },
