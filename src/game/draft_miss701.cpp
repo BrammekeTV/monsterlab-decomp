@@ -25,15 +25,12 @@ void   StopRumble(s32 chan);                                     // small_801Bb.
 void   HideSelectionHUD(void);
 void   ShowSelectionHUD(void);
 
-void   fn_800222F0(void);                                        // 0x800222F0
 void   fn_80021ECC(void);                                        // 0x80021ECC
 void   fn_800223F0(u8* p, f32 v);                                // 0x800223F0
-void   fn_800250EC(u8* p);
-void   fn_80024958(u8* p);
-void   fn_800311E8(u8* box, u8* pt);
+
 void   fn_801A8654(u8* obj, s32 a1);                             // 0x801A8654
 void   fn_801A8E80(u8* obj, s32 flag);
-void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);
+
 s32    UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);
 void   fn_80038248(u8* p);
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
@@ -70,71 +67,9 @@ extern f32  lbl_805FCEBC;
 extern f32  lbl_805FD0F8;
 extern f32  lbl_805FD0FC;
 extern const char lbl_805F8498[];   // format string
-extern const char lbl_80355A28[];   // format "Marker%c_%d"
-extern const char lbl_80355A34[];   // format
-extern const char lbl_80355A40[];   // format "digging_treasure_unveiled_FX_%d"
-extern const char lbl_80355A60[];   // hash key string
+
 extern const char lbl_80357964[];   // format
 extern const char lbl_80357978[];   // format
-
-// 0x80023D74
-// Rebuilds the marker element pointers of the screen (3 groups of Marker%c_%d, then 10 MarkerT_%d).
-void fn_80023D74(u8* arg0) {
-    fn_800222F0();
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    // The 12-byte stack copy of lbl_803476F0 made by the original is dead (the buffer is
-    // overwritten by SysSprintf), so it is not reproduced.
-    s32 off = 0;
-    for (s32 g = 0; g < 4; g++) {
-        s32 count = (g == 2) ? 7 : 6;
-        for (s32 k = 0; k < count; k++) {
-            char buf[0x20];
-            SysSprintf(buf, lbl_80355A28, 0x41 + g, k);
-            void* el = ScreenSetFindElement(sets, StringHash(buf));
-            fn_800311E8(*(u8**)(arg0 + 0xADC) + off, (u8*)el + 0x68);
-        }
-        off += 0xC;
-    }
-    for (s32 k = 0; k < 10; k++) {
-        char buf[0x20];
-        SysSprintf(buf, lbl_80355A34, k);
-        void* el = ScreenSetFindElement(sets, StringHash(buf));
-        fn_800311E8(arg0 + 0xAE0, (u8*)el + 0x68);
-    }
-}
-
-// 0x80023F18
-// Caches the screen elements used by the treasure-dig view and copies the dust cloud transform.
-void fn_80023F18(u8* arg0) {
-    HudSendEvent(*(void**)(*(u8**)(*(u8**)(arg0 + 0xB8) + 0xA4)), (s32)0xF15918A6, 0, 0);
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    // The 0x80-byte stack copy of lbl_80347700 is dead (SysSprintf overwrites the buffer) and is omitted.
-    for (s32 i = 0; i < 3; i++) {
-        char buf[0x20];
-        SysSprintf(buf, lbl_80355A40, i + 1);
-        // NOTE: packed 4-byte pointer slots (stride 4 in the asm).
-        *(void**)(arg0 + 0xAC + i * 4) = ScreenSetFindElement(sets, StringHash(buf));
-    }
-    *(void**)(arg0 + 0x90) = ScreenSetFindElement(sets, 0x0A7964E0);
-    *(void**)(arg0 + 0x100) = ScreenSetFindElement(sets, 0xA5EF21B9);
-    *(void**)(arg0 + 0x98) = ScreenSetFindElement(sets, 0xDE8244C0);
-    *(void**)(arg0 + 0x9C) = ScreenSetFindElement(sets, 0x478B157A);
-    *(void**)(arg0 + 0x94) = *(void**)(arg0 + 0x98);
-    *(void**)(arg0 + 0xA0) = ScreenSetFindElement(sets, 0x43040F35);
-    *(void**)(arg0 + 0xA4) = ScreenSetFindElement(sets, 0xDA0D5E8F);
-    *(void**)(arg0 + 0xA8) = ScreenSetFindElement(sets, 0xAD0A6E19);
-    fn_80024958(arg0);
-    u32 h = StringHash(lbl_80355A60);
-    u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), h);
-    *(f32*)(arg0 + 0xC8) = *(f32*)(el + 0x80);
-    *(f32*)(arg0 + 0xCC) = *(f32*)(el + 0x84);
-    *(f32*)(arg0 + 0xD0) = *(f32*)(el + 0x88);
-    *(f32*)(arg0 + 0xD4) = *(f32*)(el + 0x8C);
-    *(f32*)(arg0 + 0xD8) = *(f32*)(el + 0x74);
-    *(f32*)(arg0 + 0xDC) = *(f32*)(el + 0x78);
-    *(f32*)(arg0 + 0xE0) = *(f32*)(el + 0x7C);
-    fn_800250EC(arg0);
-}
 
 // 0x8002DA94
 // Per-frame update of the 3 front and 5 back indicator objects; fades the timer f1 by farg0.

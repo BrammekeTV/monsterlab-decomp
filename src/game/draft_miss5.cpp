@@ -439,21 +439,6 @@ u32 PadGetHeld(s32 arg0) {
     return lbl_80413410[arg0];
 }
 
-// 0x800D5850
-// Bitmask of the exits (0..3) of the current path node that exist and are not blocked
-// (blocked exits count when a != 0).
-u32 PathGetExits(PathFollower* arg0, int arg1) {
-    u8* node = *(u8**)(*(u8**)arg0 + 0x14);
-    if (node == NULL) return 0;
-    u32 mask = 0;
-    for (s32 i = 0; i < 4; i++) {
-        if (*(s32*)(node + 0x4 + i * 4) != 0 && (*(s32*)(node + 0x24 + i * 4) == 0 || arg1 != 0)) {
-            mask |= 1u << i;
-        }
-    }
-    return mask;
-}
-
 // 0x8022127C
 // Tail call to strcpy.
 char* StrCopy(char* dst, const char* src) {

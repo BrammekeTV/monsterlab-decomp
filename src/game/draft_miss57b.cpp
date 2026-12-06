@@ -11,8 +11,7 @@ extern "C" {
 // Callees (addresses as in symbols.txt; signatures from the defining file where one exists).
 void BufferFree(void* p);                                  // 0x801D4980
 void operator_delete(void* p);                             // 0x801D426C
-u8* fn_80021750(void);                                     // 0x80021750
-s32 fn_80024EB0(u8* arg0);                                     // 0x80024EB0
+
 void fn_8019CAD4(void* a, void* b);                        // 0x8019CAD4
 void UIElement_SetVisibleFlag(u32 hash, BOOL on);
 void UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);       // 0x8019BB1C
@@ -23,7 +22,7 @@ s32 WorldGetPhase(void* world);                            // 0x800D83A8
 BOOL ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
 BOOL fn_800E6BD4(void);
 void fn_800DE5B4(u8* p);                                   // 0x800DE5B4
-s32 fn_8007B318(u8* a3);                                   // 0x8007B318
+
 u8 fn_80076B9C(u8* a3);                                    // 0x80076B9C
 void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
 void fn_800D8D00(u8* obj, void* a1, s32 a2);               // 0x800D8D00
@@ -54,12 +53,6 @@ extern f32 lbl_805FE444;
 extern f32 lbl_805FE7B0;
 extern f32 lbl_805FEA50;
 extern f32 lbl_805FEA54;
-
-// 0x80023840
-s32 ShovelDirection(void) {
-
-    return fn_80024EB0(fn_80021750());  // r3 (the pointer) passes straight through
-}
 
 // 0x80026658
 void ShowCompletePuzzle(void) {
@@ -105,11 +98,6 @@ s32 StoppedSpinning(void) {
     }
     *(s32*)(obj + 0x90) = 0;
     return 0;
-}
-
-// 0x80077BC8
-s32 WeldingOverPlate(u8* arg0) {
-    return fn_8007B318(*(u8**)(arg0 + 0x10)) == 0;
 }
 
 // 0x80075964
@@ -254,63 +242,6 @@ s32 fn_800CD744(u8* arg0) {
         v = *(u32*)(temp + 0x8);
     }
     return (*(u32*)lbl_805F8C88 == v) ? 1 : 0;
-}
-
-// 0x800D5008
-void PathRecordCopy(u8* arg0, u8* arg1) {
-    u8* src = arg1;
-    s32 i;
-
-    *(s32*)(arg0 + 0xD8) = 0;
-    for (i = 0; i < *(s32*)(arg1 + 0xD8); i++) {
-        s32 n = *(s32*)(arg0 + 0xD8);
-        if (n < 0xC) {
-            u8* dst = arg0 + n * 0x10;
-            *(f32*)(dst + 0x18) = *(f32*)(src + 0x18);
-            *(f32*)(dst + 0x1C) = *(f32*)(src + 0x1C);
-            *(f32*)(dst + 0x20) = *(f32*)(src + 0x20);
-            *(u8*)(dst + 0x24) = *(u8*)(src + 0x24);
-            *(s32*)(arg0 + 0xD8) = n + 1;
-        }
-        src += 0x10;
-    }
-    *(s32*)(arg0 + 0x0) = *(s32*)(arg1 + 0x0);
-    *(s32*)(arg0 + 0x4) = *(s32*)(arg1 + 0x4);
-    *(s32*)(arg0 + 0x8) = *(s32*)(arg1 + 0x8);
-    *(s32*)(arg0 + 0xC) = *(s32*)(arg1 + 0xC);
-    *(s32*)(arg0 + 0x10) = *(s32*)(arg1 + 0x10);
-    *(s32*)(arg0 + 0x14) = *(s32*)(arg1 + 0x14);
-}
-
-// 0x800D6A24
-void PathAdvanceWaypoint(u8** arg0) {
-    u8* s = *arg0;
-    s32 st = *(s32*)(s + 0xC);
-    u8 flag = *(u8*)(s + 0x4);
-
-    if (st == *(s32*)(*(u8**)(s + 0x10) + 0xD8) - 1 && flag == 1) {
-        *(s32*)(s + 0xC) = -4;
-        return;
-    }
-    if (st == 0 && flag == 0) {
-        *(s32*)(s + 0xC) = -3;
-        return;
-    }
-    if (st == -4) {
-        *(s32*)(s + 0xC) = -2;
-        *(s32*)(s + 0x14) = *(s32*)(*(u8**)(s + 0x10) + 0x8);
-        return;
-    }
-    if (st == -3) {
-        *(s32*)(s + 0xC) = -1;
-        *(s32*)(s + 0x14) = *(s32*)(*(u8**)(s + 0x10) + 0x4);
-        return;
-    }
-    if (flag != 0) {
-        *(s32*)(s + 0xC) = st + 1;
-    } else {
-        *(s32*)(s + 0xC) = st - 1;
-    }
 }
 
 // 0x800D6DDC

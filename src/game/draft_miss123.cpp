@@ -13,7 +13,7 @@ extern "C++" f32 ComputeLobSpeed(const Vec3* from, const Vec3* to, f32 angle, f3
 extern "C" {
 void CharacterResetGroundState(u8* c, s32 a, s32 b);                 // 0x8005BAD4
 void EulerToQuat(Quat* out, const Vec3* euler);
-u32  RandomU32(void);                                                 // 0x80143460
+
 s32  RaySceneTest(void* ray);                                         // 0x80070458 (really returns lbl_805FB124)
 void ScopedLockCtor(ScopedLock* l);                                   // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                        // 0x801F53B0
@@ -52,10 +52,10 @@ u8*  fn_8005E128(u8* a3);                                             // 0x8005E
 void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
 void fn_80173EB0(u8* skel, s32 idx, u8* mtx);                         // 0x80173EB0
 void fn_8014474C(u8* src, f32* out);
-void fn_801455E0(f32* out, u8* quat);
+
 void fn_801458B0(f32* quat, f32* a, f32* b);
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
-void fn_80146180(void* quat, const Vec3* axis, f32 angle);
+
 void fn_8018A948(u8* obj, f32 t);
 f32  fn_8018BE30(void* obj, f32 a);
 void fn_8018C3D0(void* p);
@@ -78,8 +78,7 @@ void fn_800980F8(u8* p, s32 b);                                       // 0x80098
 void fn_800712B4(void);                                               // 0x800712B4
 void fn_800712B8(void);                                               // 0x800712B8
 void fn_80070FD8(u8* obj);                                            // 0x80070FD8
-void fn_8008C104(Quat* out, u8* obj);                                 // 0x8008C104 (copies the quat at +0x26C to out)
-void fn_8008C128(Vec3* out, u8* obj);                                 // 0x8008C128 (copies the node position to out)
+
 s32  LabExperimentGrade(u8* lab);
 
 u8* fn_80077D1C(u8* p);   // 0x80077D1C
@@ -101,8 +100,7 @@ extern s32 gScreenWidth;            // 0x805F9388
 extern void* gLab;                  // 0x805FBBC8
 extern u8 gWorldState[];            // 0x803E6D00
 extern u8 lbl_80348F38[];           // 0x80348F38 (overlay dispatch table)
-extern f32 lbl_80346870[];          // 0x80346870
-extern f32 lbl_80346884[];          // 0x80346884
+
 extern f32 lbl_80346FA0[];          // 0x80346FA0
 extern f32 lbl_80347040[];          // 0x80347040
 extern f32 lbl_80347050[];          // 0x80347050
@@ -711,164 +709,6 @@ u8* fn_8008B430(u8* arg0, s32 a, void* params, s32 b) {
         EulerToQuat((Quat*)(arg0 + 0x37C + i * 0x18), (const Vec3*)(arg0 + 0x454 + i * 0xC));
     }
     return arg0;
-}
-
-// 0x8008CE44
-// Starts the experiment actor in state 3: stores kind, start scale (f1, grown by a per-kind table
-// entry times the int at (+0x284)->0x35C percent), the start position, a random side sign and the
-// 0.85 fade, then runs the virtual update (slot 0x14) under a scoped lock.
-s32 fn_8008CE44(u8* arg0, const f32* pos, s32 kind, f32 a, f32 b) {
-    *(s32*)(arg0 + 0x264) = 3;
-    *(s32*)(arg0 + 0x268) = kind;
-    *(f32*)(arg0 + 0x29C) = a;
-    *(f32*)(arg0 + 0x2A0) = 0.0f;
-    *(f32*)(arg0 + 0x2A4) = a;
-    s32 idx = 4;
-    if (*(s32*)(arg0 + 0x270) == 0) {
-        switch (kind) {
-        case 2: idx = 0; break;
-        case 3: idx = 1; break;
-        case 4: idx = 2; break;
-        case 0: idx = 3; break;
-        default: idx = 0; break;
-        }
-    }
-    f32 s = *(f32*)(arg0 + 0x2A4);
-    *(f32*)(arg0 + 0x2A4) =
-        s + ((f32)*(s32*)(*(u8**)(arg0 + 0x284) + 0x35C) * ((s * lbl_80346884[idx]) / 100.0f));
-    *(f32*)(arg0 + 0x2B8) = pos[0];
-    *(f32*)(arg0 + 0x2BC) = pos[1];
-    *(f32*)(arg0 + 0x2C0) = pos[2];
-    *(f32*)(arg0 + 0x2C4) = pos[0];
-    *(f32*)(arg0 + 0x2C8) = pos[1];
-    *(f32*)(arg0 + 0x2CC) = pos[2];
-    if (*(s32*)(arg0 + 0x26C) == 1) {
-        *(f32*)(arg0 + 0x2A8) = b;
-        if (RandomU32() & 1) {
-            *(f32*)(arg0 + 0x2AC) = 1.0f;
-        } else {
-            *(f32*)(arg0 + 0x2AC) = -1.0f;
-        }
-        RandomU32();  // result unused in the original
-        *(f32*)(arg0 + 0x2B0) = 0.0f;
-    } else {
-        *(f32*)(arg0 + 0x2A8) = 0.0f;
-        *(f32*)(arg0 + 0x2AC) = 1.0f;
-        *(f32*)(arg0 + 0x2B0) = 0.0f;
-    }
-    *(f32*)(arg0 + 0x2B4) = *(f32*)(arg0 + 0x2A8);
-    idx = 4;
-    if (*(s32*)(arg0 + 0x270) == 0) {
-        switch (*(s32*)(arg0 + 0x268)) {
-        case 2: idx = 0; break;
-        case 3: idx = 1; break;
-        case 4: idx = 2; break;
-        case 0: idx = 3; break;
-        default: idx = 0; break;
-        }
-    }
-    f32 s2 = *(f32*)(arg0 + 0x2B4);
-    *(f32*)(arg0 + 0x2B4) =
-        s2 + ((f32)*(s32*)(*(u8**)(arg0 + 0x284) + 0x35C) * ((s2 * lbl_80346870[idx]) / 100.0f));
-    u8* node = *(u8**)(arg0 + 0x4);
-    *(f32*)(node + 0x0) = *(f32*)(arg0 + 0x2B8);
-    *(f32*)(node + 0x4) = *(f32*)(arg0 + 0x2BC);
-    *(f32*)(node + 0x8) = *(f32*)(arg0 + 0x2C0);
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x8000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x10000000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x4000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x10000000;
-    f32 fade = Clamp01(0.85f);
-    *(f32*)(arg0 + 0x2D4) = fade;
-    *(f32*)(arg0 + 0x8) = fade;
-    *(f32*)(arg0 + 0xC) = fade;
-    *(f32*)(arg0 + 0x10) = fade;
-    ScopedLock lock;
-    ScopedLockCtor(&lock);
-    (*(VFn*)(*(u8**)arg0 + 0x14))(arg0, 1);
-    ScopedLockDtor(&lock, -1);
-    return 1;
-}
-
-// 0x8008DF44
-// Per-frame orbit update: in state 5 the fade (+0x2D4) drops by 0.1 per call (to 0.5, then state 6) and
-// the stored angle/radius (+0x28C/+0x294) take their end values (+0x290/+0x298); then the node eases
-// 20% of the way toward the point at distance radius along the rotated axis around the target.
-void fn_8008DF44(u8* arg0, f32 dt) {
-    s32 state = *(s32*)(arg0 + 0x264);
-    f32 angle = *(f32*)(arg0 + 0x294);
-    f32 radius = *(f32*)(arg0 + 0x28C);
-    if (state == 5) {
-        angle = *(f32*)(arg0 + 0x298);
-        f32 fade = *(f32*)(arg0 + 0x2D4) - 0.1f;
-        radius = *(f32*)(arg0 + 0x290);
-        *(f32*)(arg0 + 0x294) = angle;
-        *(f32*)(arg0 + 0x28C) = radius;
-        *(f32*)(arg0 + 0x2D4) = fade;
-        if (fade <= 0.5f) {
-            *(f32*)(arg0 + 0x2D4) = 0.5f;
-            *(s32*)(arg0 + 0x264) = 6;
-        }
-        f32 c = Clamp01(*(f32*)(arg0 + 0x2D4));
-        *(f32*)(arg0 + 0x2D4) = c;
-        *(f32*)(arg0 + 0x8) = c;
-        *(f32*)(arg0 + 0xC) = c;
-        *(f32*)(arg0 + 0x10) = c;
-    } else if (state == 6) {
-        angle = *(f32*)(arg0 + 0x298);
-        radius = *(f32*)(arg0 + 0x290);
-        *(f32*)(arg0 + 0x294) = angle;
-        *(f32*)(arg0 + 0x28C) = radius;
-    }
-    // (the original also normalised the node position into dead locals here)
-
-    u8* target = *(u8**)(arg0 + 0x280);
-    Quat q;
-    fn_8008C104(&q, target);
-    Vec3 axis0 = QuatGetAxisY(&q);
-    Vec3 axis1;
-    fn_801455E0(&axis1.x, (u8*)&q);
-    f32 rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    f32 newAngle = angle + (1.0f * dt);
-    fn_801458B0(rot, &axis0.x, &axis1.x);
-    fn_80146180(rot, &axis1, newAngle);
-    Vec3 ax = QuatGetAxisY((const Quat*)rot);
-    Vec3 off;
-    off.x = ax.x * radius;
-    off.y = ax.y * radius;
-    off.z = ax.z * radius;
-    Vec3 tp;
-    fn_8008C128(&tp, *(u8**)(arg0 + 0x280));
-    u8* node = *(u8**)(arg0 + 0x4);
-    f32 nx = *(f32*)(node + 0x0);
-    f32 ny = *(f32*)(node + 0x4);
-    f32 nz = *(f32*)(node + 0x8);
-    f32 gx = off.x + tp.x;
-    f32 dx = gx - nx;
-    f32 gy = off.y + tp.y;
-    f32 gz = off.z + tp.z;
-    f32 dy = gy - ny;
-    f32 sx = dx * 0.2f;
-    f32 nxn = nx + sx;
-    f32 dz = gz - nz;
-    f32 sy = dy * 0.2f;
-    f32 sz = dz * 0.2f;
-    *(f32*)(arg0 + 0x30C) = nxn - nx;
-    *(f32*)(node + 0x0) = nxn;
-    *(f32*)(node + 0x4) = ny + sy;
-    *(f32*)(node + 0x8) = nz + sz;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x8000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x10000000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x4000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x10000000;
 }
 
 // 0x800968C4

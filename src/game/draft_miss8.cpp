@@ -28,7 +28,7 @@ u32    RandomU32(void);                                                   // 0x8
 s32    RaySceneTest(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
+
 u32    StringHash(const char* s);                                         // 0x801EB704
 int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
 void*  UIWidgetFindChild(void* widget, u32 hash);                         // 0x80199AEC
@@ -50,7 +50,7 @@ s32    fn_800D5680(u8* a3);                                               // 0x8
 s32    fn_800D56A0(u8* a3);                                               // 0x800D56A0
 s32    fn_800D56C0(u8* a3);                                               // 0x800D56C0
 void   fn_800DE5B4(u8* p);                                                // 0x800DE5B4
-void   fn_801C83AC(u8* mgr, u8* item);                                    // 0x801C83AC
+
 void*  fn_801D40E0(s32 n);                                                // 0x801D40E0
 s32    fn_801DA780(u8* a3);                                               // 0x801DA780
 u8*    fn_801DA788(u8* a3, s32 i);                                        // 0x801DA788
@@ -70,7 +70,7 @@ extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
 extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
 extern u8 lbl_803C4298[];                    // 0x803C4298
 extern void* lbl_803F2830[];                 // 0x803F2830 (callback table)
-extern u8 lbl_8047C760[];                    // 0x8047C760 (effect manager)
+
 extern void* lbl_805FB1C8;                   // 0x805FB1C8 (state record pointer)
 extern s32 lbl_805FB458;                     // 0x805FB458 (callback table count)
 extern u32 lbl_805FB9A4;                     // 0x805FB9A4 (lock flag)
@@ -405,74 +405,6 @@ void fn_800C4118(u8* arg0) {
         if (found != 0) break;
         z++;
     }
-}
-
-// 0x800D5C48
-// Starts (arg1 != 0) or stops (arg1 == 0) the looping effect of the object's record at +0x14:
-// type 4 and type 16 spawn their effect at the record's position and keep a handle at +0x50.
-void PathSetNodeLoopEffect(u8* arg0, s32 arg1) {
-    u8* rec = *(u8**)(*(u8**)arg0 + 0x14);
-    if (rec != NULL) {
-        if (arg1 != 0 && *(u8**)(rec + 0x50) == NULL) {
-            switch (*(s32*)(rec + 0x40)) {
-            case 4: {
-                f32 pos[4];
-                pos[0] = *(f32*)(rec + 0x34);
-                pos[1] = *(f32*)(rec + 0x38);
-                pos[2] = *(f32*)(rec + 0x3C);
-                pos[3] = 0.0f;
-                SpawnEffectAt(lbl_8047C760, 0x8BEBBC3Du, pos, (u8**)(rec + 0x50));
-                break;
-            }
-            case 16: {
-                f32 pos[4];
-                pos[0] = *(f32*)(rec + 0x34);
-                pos[1] = *(f32*)(rec + 0x38);
-                pos[2] = *(f32*)(rec + 0x3C);
-                pos[3] = 0.0f;
-                SpawnEffectAt(lbl_8047C760, 0xE8774AA7u, pos, (u8**)(rec + 0x50));
-                break;
-            }
-            }
-        } else if (arg1 == 0) {
-            u8* handle = *(u8**)(rec + 0x50);
-            if (handle != NULL) {
-                fn_801C83AC(lbl_8047C760, handle);
-                *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
-            }
-        }
-    }
-}
-
-// 0x800D68CC
-// Sets slot `arg1` (clamped to 0..3) of the record at +0x14 to `arg2` if that slot is in use
-// (word at +4+4*slot nonzero). Returns 1 when written.
-s32 PathSetExitBlocked(u8* arg0, s32 arg1, s32 arg2) {
-    s32 slot;
-    s32 mask;
-    u8* rec;
-
-    if (arg1 < 0) {
-        slot = 0;
-    } else {
-        slot = 3;
-        if (arg1 <= 3) slot = arg1;
-    }
-    rec = *(u8**)(*(u8**)arg0 + 0x14);
-    if (rec == NULL) {
-        mask = 0;
-    } else {
-        mask = 0;
-        if (*(s32*)(rec + 0x4) != 0) mask = 1 << 0;
-        if (*(s32*)(rec + 0x8) != 0) mask |= 1 << 1;
-        if (*(s32*)(rec + 0xC) != 0) mask |= 1 << 2;
-        if (*(s32*)(rec + 0x10) != 0) mask |= 1 << 3;
-    }
-    if ((1 << slot) & mask) {
-        *(s32*)(rec + slot * 4 + 0x24) = arg2;
-        return 1;
-    }
-    return 0;
 }
 
 // 0x800D81AC

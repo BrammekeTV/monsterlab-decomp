@@ -23,7 +23,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 void  PropPlayFx(void* prop, void* fx);                          // 0x801254F8
 u32   RandomU32(void);                                           // 0x80143460
-void* ScreenSetFindElement(void* set, u32 hash);                 // 0x80198F18
+
 void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 u32   StringHash(const char* s);                                 // 0x801EB704
@@ -599,31 +599,6 @@ void fn_80022F28(void) {
             *(s32*)(lbl_80355940 + 0x4) = PlaySound(kHashChatterB, 0, 0, 0, 0, 0);
         }
     }
-}
-
-// 0x80116D40
-// Reads the positions of two UI elements (hashes arg1, arg2) from the current screen set into the
-// record at arg0: first element's x/y/z at +0/+4/+8 (y moved to the element's lower edge
-// y + h * (1 - anchor)), second element's at +0xC/+0x10/+0x14 (y at y - h * anchor), and the
-// vertical distance between the two y values at +0x28.
-void SliderReadTopAndBottom(u8* arg0, u32 arg1, u32 arg2) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    u8* e1 = (u8*)ScreenSetFindElement(set, arg1);
-    u8* e2 = (u8*)ScreenSetFindElement(set, arg2);
-    if (e1 != NULL) {
-        *(f32*)(arg0 + 0x0) = *(f32*)(e1 + 0x68);
-        *(f32*)(arg0 + 0x4) = *(f32*)(e1 + 0x6C);
-        *(f32*)(arg0 + 0x8) = *(f32*)(e1 + 0x70);
-        *(f32*)(arg0 + 0x4) = *(f32*)(e1 + 0x78) * (1.0f - *(f32*)(e1 + 0xA0)) + *(f32*)(e1 + 0x6C);   // lbl_805FECD4 = 1.0f
-    }
-    if (e2 != NULL) {
-        *(f32*)(arg0 + 0xC)  = *(f32*)(e2 + 0x68);
-        *(f32*)(arg0 + 0x10) = *(f32*)(e2 + 0x6C);
-        *(f32*)(arg0 + 0x14) = *(f32*)(e2 + 0x70);
-        *(f32*)(arg0 + 0x10) = *(f32*)(e2 + 0x6C) - *(f32*)(e2 + 0x78) * *(f32*)(e2 + 0xA0);
-    }
-    *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x10) - *(f32*)(arg0 + 0x4);
 }
 
 // 0x801B4520

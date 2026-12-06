@@ -13,7 +13,7 @@ extern "C" {
 extern "C" {
 u32   RandomU32(void);                                                // 0x80143460
 s32   RaySceneTest(void* ray);                                        // 0x80070458
-u32   StringHash(const char* s);                                      // 0x801EB704
+
 int   SysSprintf(char* buf, const char* fmt, ...);
 void  ZoneLog(void* loader, const char* fmt, ...);
 u8*   fn_8006FA74(u8* self, s32 n);                                   // 0x8006FA74
@@ -43,7 +43,7 @@ void  fn_80093A88(u8* p);                                             // 0x80093
 void  fn_800943CC(u8* self);                                          // 0x800943CC
 void  fn_80097574(u8* p);                                             // 0x80097574
 u8*   fn_80097590(u8* p, s32 del);                                    // 0x80097590
-f32 fn_800999B4(u8* obj, f32 v);                                    // 0x800999B4
+
 void  fn_80099D08(u8* self);                                          // 0x80099D08
 u8*   fn_8009B264(u8* p);                                             // 0x8009B264
 void fn_8009B320(u8* self);                                             // 0x8009B320
@@ -63,7 +63,7 @@ void  UIActivationGrid_Reset(void* p);                                          
 void  UIWidgetWalkTree(void* obj, void* cb, void* arg);                    // 0x8019BFF8
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                 // 0x801AC184
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
-u8*   fn_801DA788(u8* a3, s32 i);                                     // 0x801DA788
+
 u8* fn_801F61AC(u8* arg0, s32 arg1);                                      // 0x801F61AC
 u8* fn_801F6848(u8* arg0, s32 arg1);                                      // 0x801F6848
 u8* fn_801F7800(u8* p, s32 a4);                             // 0x801F7800
@@ -77,11 +77,9 @@ void* memset(void* p, int c, unsigned long n);
 
 extern u8  gIdPool[];             // 0x8048A8F0
 extern u8  gWorldState[];         // 0x803E6D00 (first word = world block pointer)
-extern f32 lbl_80347020[];        // 0x80347020
-extern f32 lbl_80347030[];        // 0x80347030
-extern s32 lbl_80347170[];        // 0x80347170
+
 extern f32 lbl_803462C8[];        // 0x803462C8
-extern u8  lbl_80348F38[];        // 0x80348F38 (shader/object dispatch table)
+
 extern u8  lbl_8035A950[];        // 0x8035A950 (vtable)
 extern s32 lbl_8035A938;          // 0x8035A938
 extern u8  lbl_8035AD08[];        // 0x8035AD08 (vtable)
@@ -91,12 +89,10 @@ extern u8  lbl_8035BC90[];        // 0x8035BC90 (vtable)
 extern u8  lbl_8035C208[];        // 0x8035C208 (vtable)
 extern u8  lbl_8035C890[];        // 0x8035C890 (vtable)
 extern u8  lbl_803C4298[];        // 0x803C4298 (+0x38 = controller)
-extern f32 lbl_803C6AC0[];        // 0x803C6AC0 (function-local static colour A)
-extern f32 lbl_803C6AD0[];        // 0x803C6AD0 (function-local static colour B)
+
 extern u8  lbl_805FB138[];        // 0x805FB138 (dance object pointer slot)
 extern u8  lbl_805FB140[];        // 0x805FB140 (welding object pointer slot)
-extern u8  lbl_805FB148;          // 0x805FB148 (init guard for lbl_803C6AC0)
-extern u8  lbl_805FB149;          // 0x805FB149 (init guard for lbl_803C6AD0)
+
 }
 
 extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
@@ -110,7 +106,6 @@ static const u32 kHashScrewFlatA       = 0x71003AC5u;  // "screw_flatA"
 static const u32 kHashScrewPhilA       = 0x9DCA0651u;  // "screw_philA"
 
 typedef u8*  (*GetObjFn)(u8* self);
-typedef u32  (*GetBitsFn)(void* self, s32 idx, u8* entry);
 
 extern "C" {
 
@@ -559,67 +554,6 @@ u8* fn_80099AF4(u8* arg0) {
     *(u32*)(arg0 + 0x30) = 0x62455C26u;
     *(u32*)(arg0 + 0x34) = 0xFB4C0D9Cu;
     return arg0;
-}
-
-// 0x800980F8
-// Reactor-leak seal level setter: when the level is non-zero and being set to 0, resets the timers,
-// feeds the delta to fn_800999B4 and plays the seal-off sound. Otherwise clamps the new level to the
-// per-difficulty maximum, stores it, and blends the two colour constants by level/max minus the
-// object's current colour (from the shader-dispatch table), writing the colour delta to the target.
-void fn_800980F8(u8* arg0, s32 arg1) {
-    if (*(u8*)(arg0 + 0x26C) != 0 && arg1 == 0) {
-        *(f32*)(arg0 + 0x270) = lbl_80347030[RaySceneTest(NULL)];
-        *(f32*)(arg0 + 0x274) = fn_800999B4(*(u8**)(arg0 + 0x264), lbl_80347020[RaySceneTest(NULL)]);
-        PlayExperimentSound(NULL, StringHash("reactor_leak_leak_seal_off_01"), 1);
-    }
-    s32 maxLevel = lbl_80347170[RaySceneTest(NULL)];
-    s32 level = arg1;
-    if (level < 0) level = 0;
-    else if (level > maxLevel) level = maxLevel;
-    *(u8*)(arg0 + 0x26C) = (u8)level;
-    *(f32*)(arg0 + 0x278) = -1.0f;
-    u8* obj = (*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
-    u8* info = *(u8**)(fn_801DA788(obj, 0) + 0x10);
-    u8* node = *(u8**)(info + 0x70);
-    f32 cur[4];
-    for (s32 i = 0; i < 4; i++) {
-        u8* ent = lbl_80348F38 + *(u8*)(node + 0xC) * 4;
-        u32 bits = (*(GetBitsFn*)(ent + 0x30))(*(void**)(node + 0x8), 0x135 + i, ent);
-        cur[i] = *(f32*)&bits;
-    }
-    f32 t = (f32)*(u8*)(arg0 + 0x26C) / (f32)maxLevel;
-    if ((s8)lbl_805FB148 == 0) {
-        lbl_803C6AC0[0] = 0.2f;
-        lbl_803C6AC0[1] = 0.2f;
-        lbl_803C6AC0[2] = 0.2f;
-        lbl_803C6AC0[3] = 1.0f;
-        lbl_805FB148 = 1;
-    }
-    if ((s8)lbl_805FB149 == 0) {
-        lbl_803C6AD0[0] = 1.0f;
-        lbl_803C6AD0[1] = 0.7f;
-        lbl_803C6AD0[2] = 0.2f;
-        lbl_803C6AD0[3] = 1.0f;
-        lbl_805FB149 = 1;
-    }
-    f32 dr = lbl_803C6AD0[0] - lbl_803C6AC0[0];
-    f32 dg = lbl_803C6AD0[1] - lbl_803C6AC0[1];
-    f32 db = lbl_803C6AD0[2] - lbl_803C6AC0[2];
-    f32 da = lbl_803C6AD0[3] - lbl_803C6AC0[3];
-    f32 r = lbl_803C6AC0[0] + dr * t;
-    f32 g = lbl_803C6AC0[1] + dg * t;
-    f32 b = lbl_803C6AC0[2] + db * t;
-    f32 outR = r - cur[0];
-    f32 outG = g - cur[1];
-    f32 outB = b - cur[2];
-    f32 outA = 1.0f - cur[3];
-    u8* obj2 = (*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
-    u8* dst = fn_801DA788(obj2, 0);
-    *(f32*)(dst + 0x5C) = outR;
-    *(f32*)(dst + 0x60) = outG;
-    *(f32*)(dst + 0x64) = outB;
-    *(f32*)(dst + 0x68) = outA;
-    (void)da;
 }
 
 // 0x801987BC

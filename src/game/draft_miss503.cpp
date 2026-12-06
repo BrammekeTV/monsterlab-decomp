@@ -10,8 +10,7 @@ typedef void (*VFnVoid)(u8*);
 typedef void (*VFnVoidS32)(u8*, s32);
 
 extern "C" {
-void    LimbRelease(u8* p);
-void    CharacterSetLimb(u8* p, s32 idx, void* elem);
+
 void    UIActivationGrid_Select(u8* obj, s32 a, s32 b);
 s32     UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);
 void    OSUnlockMutex(u8* p);
@@ -69,25 +68,6 @@ extern s32 lbl_805FBB6C;
 }
 
 extern "C" {
-
-// 0x801171D4
-// Releases the five slot objects at +0x28 (each detached and freed) and clears the list pointer.
-void CreaturesBook_Close(u8* arg0) {
-    if (*(u8**)(arg0 + 0x28) != NULL) {
-        s32 i = 0;
-        s32 off = 0;
-        do {
-            u8* list = *(u8**)(arg0 + 0x28);
-            u8* el = *(u8**)(list + off + 0xC50);
-            CharacterSetLimb(list, i, NULL);
-            LimbRelease(el);
-            i += 1;
-            off += 4;
-        } while (i < 5);
-    }
-    *(s32*)(arg0 + 0x20) = 0;
-    *(void**)(arg0 + 0x28) = NULL;
-}
 
 // 0x8019CBEC
 // Per-frame update of a flagged UI element: plays the pending anim, else sends the event.

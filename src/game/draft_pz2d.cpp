@@ -327,21 +327,6 @@ u8* fn_801725C8(u8* src) {
     return o;
 }
 
-// 0x801EA3C8
-// Sets p[0] = scale / |p[4..6] - p[1..3]|; a length or result within (-0.0001, 0.0001) becomes 0.0001.
-void fn_801EA3C8(u8* p, f32 scale) {
-    f32 dy = *(f32*)(p + 0x10) - *(f32*)(p + 0x4);
-    f32 dx = *(f32*)(p + 0x14) - *(f32*)(p + 0x8);
-    f32 dz = *(f32*)(p + 0x18) - *(f32*)(p + 0xC);
-    f32 sq = (dz * dz) + ((dy * dy) + (dx * dx));
-    f32 len = 0.0f;
-    if (sq > 0.0f) len = sqrtf(sq);
-    if (len > -0.0001f && len < 0.0001f) len = 0.0001f;
-    f32 r = scale / len;
-    *(f32*)p = r;
-    if (r > -0.0001f && r < 0.0001f) *(f32*)p = 0.0001f;
-}
-
 // 0x801F6B78
 // Normalizes v; if it is (nearly) perpendicular to the axis at +0x90, stores it at +0xA8 and stores the
 // cross product (axis x v) at +0xB4.

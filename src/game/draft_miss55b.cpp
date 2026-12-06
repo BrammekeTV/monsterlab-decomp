@@ -3,20 +3,17 @@
 
 extern "C" {
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
-void  fn_800A7D88(void* obj, u32 hash);                 // 0x800A7D88
-void  fn_800B1D98(u8* p);                               // 0x800B1D98
+
 BOOL  fn_801B50B0(void* unused, u8* obj);               // 0x801B50B0
 void fn_801B6F34(u8* p);                           // 0x801B6F34
 u8* fn_801F61AC(u8* arg0, s32 arg1);                        // 0x801F61AC
 void  fn_801F94B0(u8* p, s32 v);                        // 0x801F94B0
 void  fn_800C9500(u8* p, u8* item);                     // 0x800C9500
 void  fn_800C69DC(u8* obj);                             // 0x800C69DC
-s32   RaySceneTest(void* ray);                          // 0x80070458
+
 void* memset(void* p, int c, unsigned long n);
 }
 
-extern u8  lbl_8035DC48[];          // 0x8035DC48 (vtable)
-extern u8  lbl_8035DD48[];          // 0x8035DD48 (vtable)
 extern u8  lbl_8035E378[];          // 0x8035E378 (vtable)
 extern u8  lbl_8035E678[];          // 0x8035E678 (vtable)
 extern u8  lbl_8035E778[];          // 0x8035E778 (vtable)
@@ -28,108 +25,8 @@ extern u8  lbl_8035EE00[];          // 0x8035EE00 (vtable)
 extern u8  lbl_8035F378[];          // 0x8035F378 (vtable)
 extern u8  lbl_8035F678[];          // 0x8035F678 (vtable)
 extern u8  lbl_803C4298[];          // 0x803C4298 (level info block)
-extern f32 lbl_80346BC0[];          // 0x80346BC0 (f32 table indexed by RaySceneTest)
-extern f32 lbl_80346BD0[];          // 0x80346BD0 (f32 table indexed by RaySceneTest)
 
 extern "C" {
-
-// 0x800AD844
-// Ctor: base ctor, then vtable, sentinel state and unit scale fields.
-void* fn_800AD844(void* arg0, s32 arg1, void* arg2, s32 arg3) {
-    u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035DC48;
-    *(s32*)(p + 0x264) = -1;
-    *(u32*)(p + 0x268) = 0xC2FDDCDCu;
-    *(s32*)(p + 0x26C) = 0;
-    *(f32*)(p + 0x270) = 1.0f;
-    *(f32*)(p + 0x274) = 1.0f;
-    *(f32*)(p + 0x278) = 1.0f;
-    *(s32*)(p + 0x330) = 0;
-    *(f32*)(p + 0x360) = 0.0f;
-    *(u8*)(p + 0x364) = 0;
-    *(f32*)(p + 0x368) = 0.0f;
-    *(f32*)(p + 0x36C) = 0.0f;
-    return arg0;
-}
-
-// 0x800AEE74
-// Calls fn_800A7D88 on the object with the caller's hash, then sets the flag at +0x264.
-void fn_800AEE74(u8* arg0, u32 arg1) {
-    fn_800A7D88(arg0, arg1);
-    *(s32*)(arg0 + 0x264) = 1;
-}
-
-// 0x800AF568
-// Ctor: base ctor, then vtable and zeroed state (scale 1.0 at +0x27C).
-void* fn_800AF568(void* arg0, s32 arg1, void* arg2, s32 arg3) {
-    u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
-    *(f32*)(p + 0x264) = 0.0f;
-    *(u8**)(p + 0x0) = lbl_8035DD48;
-    *(f32*)(p + 0x268) = 0.0f;
-    *(f32*)(p + 0x26C) = 0.0f;
-    *(f32*)(p + 0x270) = 0.0f;
-    *(f32*)(p + 0x274) = 0.0f;
-    *(f32*)(p + 0x278) = 0.0f;
-    *(f32*)(p + 0x27C) = 1.0f;
-    *(f32*)(p + 0x280) = 0.0f;
-    *(f32*)(p + 0x284) = 0.0f;
-    *(s32*)(p + 0x288) = 0;
-    *(s32*)(p + 0x28C) = 0;
-    *(s32*)(p + 0x290) = 0;
-    *(s32*)(p + 0x294) = 0;
-    *(s32*)(p + 0x298) = 0;
-    *(s32*)(p + 0x2AC) = 0;
-    *(s32*)(p + 0x29C) = 0;
-    *(s32*)(p + 0x2B0) = 0;
-    *(s32*)(p + 0x2A0) = 0;
-    *(s32*)(p + 0x2B4) = 0;
-    *(s32*)(p + 0x2A4) = 0;
-    *(s32*)(p + 0x2B8) = 0;
-    *(s32*)(p + 0x2A8) = 0;
-    *(s32*)(p + 0x2BC) = 0;
-    return arg0;
-}
-
-// 0x800B170C
-// Adds table[RaySceneTest(obj)] / 100 to the value at +0x268, clamps it to [0, 1], then
-// sends the event hash 0x3C15A048 and runs fn_800B1D98.
-void fn_800B170C(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
-    f32 t = *(f32*)(arg0 + 0x268) + lbl_80346BC0[idx] / 100.0f;
-    *(f32*)(arg0 + 0x268) = t;
-    f32 v;
-    if (t < 0.0f) {
-        v = 0.0f;
-    } else if (t > 1.0f) {
-        v = 1.0f;
-    } else {
-        v = t;
-    }
-    *(f32*)(arg0 + 0x268) = v;
-    fn_800A7D88(arg0, 0x3C15A048u);
-    fn_800B1D98(arg0);
-}
-
-// 0x800B179C
-// Same as fn_800B170C with table lbl_80346BD0 and event hash 0xC8F251D4.
-void fn_800B179C(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
-    f32 t = *(f32*)(arg0 + 0x268) + lbl_80346BD0[idx] / 100.0f;
-    *(f32*)(arg0 + 0x268) = t;
-    f32 v;
-    if (t < 0.0f) {
-        v = 0.0f;
-    } else if (t > 1.0f) {
-        v = 1.0f;
-    } else {
-        v = t;
-    }
-    *(f32*)(arg0 + 0x268) = v;
-    fn_800A7D88(arg0, 0xC8F251D4u);
-    fn_800B1D98(arg0);
-}
 
 // 0x800B5E64
 // Ctor: base ctor, then vtable and default state (timers at -1, scale 1.0 at +0x288).

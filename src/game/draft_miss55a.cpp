@@ -2,20 +2,13 @@
 // Functions: script registration, base-class constructors, tree lookup, small helpers.
 #include "types.h"
 
-struct ScopedLock { u8 pad[4]; };
-
-typedef void (*VCallFn)(u8*, s32);
-
-// C++ linkage, as in the files that define them.
-void RobotEvolutionExperiment_RegisterDoorScripts(void);                                          // 0x80091DAC (small_8009c.cpp)
 void fn_8015A2E8(u8* p, u32 unused4, u32 flush);                 // 0x8015A2E8 (small_8015.cpp)
 
 extern "C" {
 s32  RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 s32  RaySceneTest(void* ray);
-void ScopedLockCtor(ScopedLock* l);
-void ScopedLockDtor(ScopedLock* l, s32 flags);
+
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
 void* fn_80209814(void* v);                                      // 0x80209814
@@ -25,8 +18,7 @@ void fn_801ECD1C(u8* p, s32 idx, s32 immediate);                 // 0x801ECD1C
 u8*  fn_8015A210(u8* p, s32 a, s32* out, s32 b);                 // 0x8015A210
 void fn_800A68F8(u8* a, u8* b, u8* c, f32 d);                    // 0x800A68F8
 void fn_800A71F0(u8* a, u8* b);                                  // 0x800A71F0
-void RobotEvolutionExperiment_RegisterRobotScripts(void);                                        // 0x800921B0
-s32  RobotEvolutionExperiment_RegisterSmasherScripts(void);                                          // 0x80093934
+
 f32  fn_80147800(s32 a);                                         // 0x80147800
 
 s32 PuzzleTimeout(void);
@@ -38,19 +30,15 @@ void ShowCompletePuzzle(void);
 void PuzzleSetCursor(s32 unused, u32 hash);
 s32  CheckBugSound(void);
 void ResetCounter(void);
-void RobotEvolutionExperiment_IntroSmasherHit(u8* arg0);
-void RobotEvolutionExperiment_IntroSmasherDone(void);
-void RobotEvolutionExperiment_IntroRobotShowCountdown(u8* p);
-void RobotEvolutionExperiment_IntroRobotDone(void);
+
 }
 
 extern u8  lbl_80355D58[];       // puzzle script name table
 extern u8  lbl_80357504[];       // script name "CheckBugSound"
 extern u8  lbl_80357514[];       // script name "ResetCounter"
-extern u8  lbl_8035BBD8[];       // robot evolution script name table
+
 extern u8  lbl_8035D950[];       // object vtable
-extern u8  lbl_8035DA50[];       // object vtable
-extern u8  lbl_8035DB48[];       // object vtable
+
 extern u8  lbl_8035DC48[];       // object vtable
 extern u8  lbl_803C4298[];       // level info block
 extern f32 lbl_80346AB8[];       // f32 table indexed by RaySceneTest
@@ -123,34 +111,6 @@ void fn_8007C50C(u8* arg0) {
         }
     }
     fn_8015A2E8(*(u8**)(arg0 + 0x24) + 4, 0, 1);
-}
-
-// 0x8008D194
-s32 fn_8008D194(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
-    ScopedLock lock;
-
-    if (arg1 == NULL) {
-        return 0;
-    }
-    *(s32*)(arg0 + 0x264) = 5;
-    ScopedLockCtor(&lock);
-    (*(VCallFn*)(*(u8**)arg0 + 0x14))(arg0, 1);
-    ScopedLockDtor(&lock, -1);
-    *(u8**)(arg0 + 0x280) = arg1;
-    *(f32*)(arg0 + 0x298) = farg1;
-    *(f32*)(arg0 + 0x290) = farg0;
-    return 1;
-}
-
-// 0x8008EFE0
-s32 RobotEvolutionExperiment_RegisterScripts(void) {
-    RegisterScriptFunc((const char*)(lbl_8035BBD8 + 0x00), 0x4E, (void*)RobotEvolutionExperiment_IntroSmasherHit);
-    RegisterScriptFunc((const char*)(lbl_8035BBD8 + 0x2C), 0x4E, (void*)RobotEvolutionExperiment_IntroSmasherDone);
-    RegisterScriptFunc((const char*)(lbl_8035BBD8 + 0x58), 0x4E, (void*)RobotEvolutionExperiment_IntroRobotShowCountdown);
-    RegisterScriptFunc((const char*)(lbl_8035BBD8 + 0x90), 0x4E, (void*)RobotEvolutionExperiment_IntroRobotDone);
-    RobotEvolutionExperiment_RegisterDoorScripts();
-    RobotEvolutionExperiment_RegisterRobotScripts();
-    return RobotEvolutionExperiment_RegisterSmasherScripts();
 }
 
 // 0x800A50B4
@@ -295,48 +255,6 @@ void* fn_800AAEE8(void* obj, s32 a, void* params, s32 b) {
     *(f32*)(p + 0x284) = 0.0f;
     *(s32*)(p + 0x290) = 0;
     *(s32*)(p + 0x294) = 0;
-    return p;
-}
-
-// 0x800ABE10
-// Constructor: base ctor, vtable lbl_8035DA50, sets the state words at 0x264/0x268 to -1,
-// the float fields 0x26C..0x29C to 0 (0x284 to 1), and 0x2A0 to 0. Returns the object.
-void* fn_800ABE10(void* obj, s32 a, void* params, s32 b) {
-    u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
-    *(void**)(p + 0x0) = lbl_8035DA50;
-    *(s32*)(p + 0x264) = -1;
-    *(s32*)(p + 0x268) = -1;
-    *(f32*)(p + 0x26C) = 0.0f;
-    *(f32*)(p + 0x270) = 0.0f;
-    *(f32*)(p + 0x274) = 0.0f;
-    *(f32*)(p + 0x278) = 0.0f;
-    *(f32*)(p + 0x27C) = 0.0f;
-    *(f32*)(p + 0x280) = 0.0f;
-    *(f32*)(p + 0x284) = 1.0f;
-    *(f32*)(p + 0x288) = 0.0f;
-    *(f32*)(p + 0x28C) = 0.0f;
-    *(f32*)(p + 0x290) = 0.0f;
-    *(f32*)(p + 0x294) = 0.0f;
-    *(f32*)(p + 0x298) = 0.0f;
-    *(f32*)(p + 0x29C) = 0.0f;
-    *(s32*)(p + 0x2A0) = 0;
-    return p;
-}
-
-// 0x800ACD24
-// Constructor: base ctor, vtable lbl_8035DB48, sets 0x264, 0x268, 0x26C to -1 and 0x270..0x278
-// to 0. Returns the object.
-void* fn_800ACD24(void* obj, s32 a, void* params, s32 b) {
-    u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
-    *(s32*)(p + 0x264) = -1;
-    *(void**)(p + 0x0) = lbl_8035DB48;
-    *(s32*)(p + 0x268) = -1;
-    *(s32*)(p + 0x26C) = -1;
-    *(s32*)(p + 0x270) = 0;
-    *(s32*)(p + 0x274) = 0;
-    *(s32*)(p + 0x278) = 0;
     return p;
 }
 

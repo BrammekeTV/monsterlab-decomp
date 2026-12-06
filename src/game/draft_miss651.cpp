@@ -79,7 +79,7 @@ extern u8   lbl_805FB050;           // 0x805FB050
 extern u8   lbl_805FB051;           // 0x805FB051
 
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
-extern f32  lbl_805FC958;           // 0x805FC958
+
 extern f32  lbl_805FCBB0;           // 0x805FCBB0
 extern f32  lbl_805FCBF8;           // 0x805FCBF8
 extern f32  lbl_805FCBFC;           // 0x805FCBFC
@@ -110,69 +110,6 @@ static inline void EnsureVoiceBank(void) {
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
-}
-
-// 0x80024958
-// Round-slot highlight: depending on the mode at +0xE8 (4/3/2/other) shows one of the slot
-// elements (+0x98..+0xA8) via virtual slot 0x2C and hides the rest (slot 0x30), stores the
-// selection index at +0xAD8, nudges the header element's value at +0x6C by a constant, then
-// refreshes it.
-void fn_80024958(u8* arg0) {
-    s32 mode = *(s32*)(arg0 + 0xE8);
-    u8* el;
-    switch (mode) {
-    case 4:
-        el = *(u8**)(arg0 + 0xA0);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-        el = *(u8**)(arg0 + 0xA4);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        el = *(u8**)(arg0 + 0xA8);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        *(s32*)(arg0 + 0xAD8) = 0;
-        break;
-    case 3:
-        el = *(u8**)(arg0 + 0xA0);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        el = *(u8**)(arg0 + 0xA4);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-        el = *(u8**)(arg0 + 0xA8);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        el = *(u8**)(arg0 + 0x98);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        *(s32*)(arg0 + 0xAD8) = 1;
-        el = *(u8**)(arg0 + 0x90);
-        *(f32*)(el + 0x6C) = lbl_805FC958 + *(f32*)(el + 0x6C);
-        break;
-    case 2:
-        el = *(u8**)(arg0 + 0xA0);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        el = *(u8**)(arg0 + 0xA4);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        el = *(u8**)(arg0 + 0xA8);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-        el = *(u8**)(arg0 + 0x9C);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        *(s32*)(arg0 + 0xAD8) = 2;
-        el = *(u8**)(arg0 + 0x90);
-        *(f32*)(el + 0x6C) = lbl_805FC958 + *(f32*)(el + 0x6C);
-        break;
-    case 1:
-    case 0:
-        el = *(u8**)(arg0 + 0xA0);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        el = *(u8**)(arg0 + 0xA4);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        el = *(u8**)(arg0 + 0xA8);
-        (*(ElemFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        *(s32*)(arg0 + 0xAD8) = 3;
-        el = *(u8**)(arg0 + 0x90);
-        *(f32*)(el + 0x6C) = lbl_805FC958 + *(f32*)(el + 0x6C);
-        break;
-    default:
-        break;
-    }
-    el = *(u8**)(arg0 + 0x90);
-    (*(ElemFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
 }
 
 // 0x8002D83C

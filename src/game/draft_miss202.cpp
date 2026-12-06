@@ -12,14 +12,14 @@ void* MemAllocSmall(u32 size);                                    // 0x801D41CC
 u32 RandomU32(void);                                              // 0x80143460
 void ZoneLog(void* loader, const char* fmt, ...);
 void* memset(void* p, int c, unsigned long n);
-s32 rand(void);
+
 u8** FighterGetSlot(u8* f, s32 i);                                // 0x8020E794
 void BattleSetFighter(u8* b, s32 side, u8* f, u32 owner);         // 0x80212E84
 void FighterStatsSetOwner(u8* stats, void* owner);                // 0x80213F84
 u8* fn_80021594(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
 void fn_80030228(u8* p);                                          // 0x80030228
 void fn_8003107C(u8* p);                                          // 0x8003107C
-void fn_80031090(u8* p, s32 del);                                 // 0x80031090
+
 void fn_80037FB4(u8* p);                       // 0x80037FB4
 u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800496DC (constructor, returns p)
 void CharacterAttachSpawnedLimbs(u8* p);                                          // 0x8004DD30
@@ -76,7 +76,7 @@ extern u8 gIdPool[];                 // 0x8048A8F0
 extern void* gLab;                   // 0x805FBBC8
 extern u8 gWorldState[];             // 0x803E6D00
 extern u8 lbl_803C4298[];            // level info block
-extern u8 lbl_80355C80[];            // vtables
+
 extern u8 lbl_80357408[];
 extern u8 lbl_80357528[];
 extern u8 lbl_80357880[];
@@ -96,7 +96,7 @@ extern s32 lbl_803C4E28[];
 extern s32 lbl_805FAF9C;
 extern s32 lbl_805FAFA0;
 extern s32 lbl_805FAFA4;
-extern void* lbl_805FAFB0;
+
 extern void* lbl_805FAFB8;
 extern void* lbl_805FAFC0;
 extern u8* lbl_805FAFD8;
@@ -125,98 +125,6 @@ static void FindZoneObj(u8** out, u32 hash) {
 }
 
 extern "C" {
-
-// 0x80023884
-// Constructor of the digging-minigame controller (UI_MSA_NewDigging): clears state, sets up
-// three sub-objects, picks a random target slot, finds the "diggingA" zone object.
-u8* fn_80023884(u8* p) {
-    fn_80021594(p, 0, 0x9A5E553B);
-    *(s32*)(p + 0x90) = 0;
-    *(void**)(p + 4) = lbl_80355C80;
-    *(s32*)(p + 0x94) = 0;
-    *(s32*)(p + 0x98) = 0;
-    *(s32*)(p + 0x9C) = 0;
-    *(s32*)(p + 0xA0) = 0;
-    *(s32*)(p + 0xA4) = 0;
-    *(s32*)(p + 0xA8) = 0;
-    *(s32*)(p + 0xB8) = 0;
-    *(u8*)(p + 0xBC) = 0;
-    *(s32*)(p + 0xC0) = 0;
-    *(s32*)(p + 0xC4) = 0;
-    *(f32*)(p + 0xC8) = 0.0f;
-    *(f32*)(p + 0xCC) = 0.0f;
-    *(f32*)(p + 0xD0) = 0.0f;
-    *(f32*)(p + 0xD4) = 0.0f;
-    *(f32*)(p + 0xD8) = 0.0f;
-    *(f32*)(p + 0xDC) = 0.0f;
-    *(f32*)(p + 0xE0) = 0.0f;
-    *(u8*)(p + 0xE4) = 0;
-    *(s32*)(p + 0xE8) = 0;
-    *(s32*)(p + 0xEC) = 0;
-    *(s32*)(p + 0xF4) = 0;
-    *(s32*)(p + 0xF8) = 0;
-    *(u8*)(p + 0xFC) = 0;
-    *(u8*)(p + 0xFD) = 0;
-    *(s32*)(p + 0x100) = 0;
-    *(u8*)(p + 0x110) = 0;
-    fn_801F8110(p + 0x114, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F8110(p + 0x598, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F61AC(p + 0xA1C, *(s32*)(lbl_803C4298 + 0x38));
-    *(s32*)(p + 0xAD8) = 0;
-    fn_8003107C(p + 0xAE0);
-    *(u8*)(p + 0xAEC) = 0;
-    *(u8*)(p + 0xAED) = 0;
-    *(s32*)(p + 0xAF0) = 0;
-    *(s32*)(p + 0xAF4) = 0;
-    *(s32*)(p + 0xAF8) = 0;
-    *(s32*)(p + 0xAFC) = 0;
-    *(u8*)(p + 0xB10) = 0;
-    *(u8*)(p + 0xB11) = 0;
-    lbl_805FAFB0 = p;
-    lbl_805FAFA0 = 0x6DBCBC22;
-    *(void**)(p + 0xADC) = fn_8032F028(MemAllocSmall(4 * 0xC + 0x10), (void*)fn_8003107C, (void*)fn_80031090, 0xC, 4);
-    *(s32*)(p + 0xE8) = 4;
-    *(s32*)(p + 0xF8) = 0x17 / 4 + 1;
-    fn_801B3310(fn_801B3308(), p + 0xA1C);
-    *(s32*)(p + 0x1AC) = 1;
-    *(f32*)(p + 0x1B0) = 0.0f;
-    *(f32*)(p + 0x1B4) = -1.0f;
-    *(f32*)(p + 0x1B8) = 0.0f;
-    fn_801B3310(fn_801B3308(), p + 0x114);
-    *(s32*)(p + 0x630) = 0;
-    *(f32*)(p + 0x634) = 0.0f;
-    *(f32*)(p + 0x638) = -1.0f;
-    *(f32*)(p + 0x63C) = 0.0f;
-    *(f32*)(p + 0x62C) = 0.00001f;
-    fn_801F8FA0(p + 0x598, 1e-7f);
-    fn_801F8F34(p + 0x598, 0.000001f);
-    fn_801B3310(fn_801B3308(), p + 0x598);
-    u8* g = (u8*)lbl_805FAFB0;
-    *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
-    *(s32*)(g + 0xF0) = (*(s32*)(g + 0xEC) * *(s32*)(g + 0xE8)) / 2;
-    g = (u8*)lbl_805FAFB0;
-    *(u8*)(g + 0xBC) = 0;
-    *(u8*)(g + 0xBD) = 1;
-    s32 r = rand();
-    *(s32*)(g + 0xF4) = *(s32*)(g + 0xF0) - r % 8;
-    *(s32*)(g + 0xC0) = 6;
-    *(u8*)((u8*)lbl_805FAFB0 + 0xBC) = 0;
-    g = (u8*)lbl_805FAFB0;
-    *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
-    if (*(s32*)(g + 0xF4) == *(s32*)(g + 0xEC)) {
-        *(s32*)(g + 0xEC) += 1;
-    }
-    FindZoneObj((u8**)(p + 0xB8), 0xC31382E0u);  // "diggingA"
-    *(f32*)(p + 0x104) = 1.0f;
-    *(f32*)(p + 0x108) = 0.0f;
-    *(f32*)(p + 0x10C) = 0.0f;
-    fn_80075264(p, 0x3CB);
-    *(s32*)(p + 8) = 0x32F;
-    *(s32*)(p + 0xC) = 0x330;
-    *(u32*)(p + 0x30) = 0xB12612F7u;
-    *(u32*)(p + 0x34) = 0x282F434Du;
-    return p;
-}
 
 // 0x80025A28
 // Constructor of the skull-puzzle controller (UI_MSA_SkullPuzzle): clears state, replaces the

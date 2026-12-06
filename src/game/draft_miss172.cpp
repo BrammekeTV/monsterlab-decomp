@@ -15,7 +15,7 @@ extern "C" {
 struct StringTable;
 extern "C++" void* gScreenSets;               // 0x805FB654
 extern "C++" StringTable* gStringTable;       // 0x805FB910
-extern "C++" u8 gFlag805FB948;                // 0x805FB948 (two-player mode?)
+
 extern "C++" u8* fn_801B55A8(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 extern "C" {
@@ -39,10 +39,6 @@ void Vec3SetZ(Vec3* v, f32 z);
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);                // 0x80053370
 void ScalarSet(Scalar* out, f32 v);
 
-u8* fn_8004B498(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8004B498
-void fn_8004B604(u8* p, s32 type, u8* rec, s32 reset);                                              // 0x8004B604
-u8* fn_8004E684(u8* p, s32 a, void* b, s32 c);                        // 0x8004E684
-u8* fn_80052530(u8* p, s32 a, void* b, s32 c);                        // 0x80052530
 void fn_8005263C(f32* q);                                             // 0x8005263C
 u8* fn_800526D4(u8* a3);                                              // 0x800526D4
 u8* fn_800526DC(u8* a3);                                             // 0x800526DC
@@ -55,18 +51,10 @@ void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
 void fn_800557B4(u8* out);                                            // 0x800557B4
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
-u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
-u8* fn_8005CC30(u8* p, s32 a, void* b, s32 c);                        // 0x8005CC30
-u8* fn_8006307C(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8006307C
-u8* fn_800636BC(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x800636BC
+
 s32 fn_80064568(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
 s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
-void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4
-u8* fn_8006CCC4(u8* obj, s32 a1, void* a2, s32 a3);                   // 0x8006CCC4
-u8* fn_8006CFA4(u8* obj, s32 a, void* params, s32 b);                 // 0x8006CFA4
-u8* fn_8006D2D0(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006D2D0
-u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                            // 0x8006F61C
-u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006F6BC
+
 void fn_800782AC(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
 s32 fn_8007C5FC(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC
 void fn_8007D2BC(u8* a3, f32 f1);                                     // 0x8007D2BC
@@ -100,8 +88,7 @@ void fn_80082F68(f32* out, f32* in);                                  // 0x80082
 s32 fn_80082F9C(u8* obj, u8* arg);                                    // 0x80082F9C
 s32 fn_80083314(u8* obj, s32 arg);                                    // 0x80083314
 void fn_80084D3C(f32* out, u8* ctx);                                  // 0x80084D3C
-void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x801088C0
-u8* fn_801094F4(char* name, s32 flags);                               // 0x801094F4
+
 void fn_80142ED0(u8* base, s32 size);                                 // 0x80142ED0
 void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
 void fn_8014DE68(void);                                               // 0x8014DE68
@@ -111,23 +98,16 @@ s32 fn_8016A324(u8* p);                                              // 0x8016A3
 s32 fn_80173568(u8* p);                                              // 0x80173568
 s32 fn_80175088(u8* p);                                              // 0x80175088
 u32 fn_8018409C(u8* p);                                               // 0x8018409C
-void* fn_801BC574(void* p);                                           // 0x801BC574
-u8* fn_801B4334(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334
+
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
-void fn_801D94CC(u8* p);                                              // 0x801D94CC
-void fn_801D9A24(u8* p);                                              // 0x801D9A24
-void fn_801DA1CC(u8* p);                                              // 0x801DA1CC
-void fn_801DA7C8(u8* p);                                              // 0x801DA7C8
-void fn_801DA81C(u8* p);                                              // 0x801DA81C
-void fn_801DB160(u8* p);                                              // 0x801DB160
+
 void fn_801EC080(u8* a, u8* b);                                       // 0x801EC080
 u32 fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
-void fn_8012F6B0(u8* p);                                              // 0x8012F6B0
+
 s32 fn_802FA554(u8* rec);                                             // 0x802FA554
 s32 fn_802FABA4(u8* rec);                                             // 0x802FABA4
 
-extern void* gStringTable2;                  // 0x805FB90C
 extern u8 lbl_80348950[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
 extern u32 lbl_80348AD0;                     // 0x80348AD0
@@ -136,7 +116,7 @@ extern u8 lbl_80400FF0[];                    // 0x80400FF0
 extern u8 lbl_80401108[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
 extern u8 lbl_8047C760[];                    // 0x8047C760
 extern u8 lbl_80556E80[];                    // 0x80556E80
-extern u8 lbl_803C4298[];                    // 0x803C4298
+
 extern u32 lbl_803F0E30[];                   // 0x803F0E30
 extern u32 lbl_803F0F30[];                   // 0x803F0F30
 extern u32 lbl_8040ADF0;                     // 0x8040ADF0
@@ -156,7 +136,7 @@ extern s32 lbl_805FB4E0;                     // 0x805FB4E0
 extern s32 lbl_805FB4E8;                     // 0x805FB4E8
 extern s32 lbl_805FB4EC;                     // 0x805FB4EC
 extern u8 lbl_805FB50C;                      // 0x805FB50C (GX shadow flags byte)
-extern u8* lbl_805FBBE0;                     // 0x805FBBE0 (save block pointer)
+
 extern f32 lbl_805FD6A8;                     // 0x805FD6A8
 extern f32 lbl_805FD800;                     // 0x805FD800 (0.0f)
 extern f32 lbl_805FD808;                     // 0x805FD808
@@ -172,12 +152,9 @@ extern f32 lbl_805FEB54;                     // 0x805FEB54
 extern f32 lbl_805FEB58;                     // 0x805FEB58
 extern f32 lbl_805FEB5C;                     // 0x805FEB5C
 extern const char lbl_8035ABC0[];            // 0x8035ABC0 (format)
-extern const char lbl_80354800[];            // 0x80354800
-extern const char lbl_8035480C[];            // 0x8035480C
-extern const char lbl_8036D060[];            // 0x8036D060 (format strings)
+
 extern const char lbl_80376850[];            // 0x80376850 (format strings)
-extern const char* lbl_805F8F10;             // 0x805F8F10
-extern const char lbl_805F8F14[];            // 0x805F8F14 ("%d")
+
 extern const char lbl_805F8200[];            // 0x805F8200 (empty string)
 extern const char lbl_805F9068[];            // 0x805F9068
 extern const char lbl_805F9260[];            // 0x805F9260
@@ -790,92 +767,7 @@ void fn_800ECCCC(u8* arg0, void* owner, u8* target, u8* info, s32 flags1, s32 fl
     dir[2] *= speed;
     fn_80065200(helper, (u8*)start, dir, arg0, 0, flags1 | 0x4000, flags2 | 0x4000);
 }
-// Looks up the display string for a text id (id -1 = "not found"), using the high-bit table
-// gStringTable2 for ids with bit 31 set and gStringTable otherwise.
-static const char* IngredientText(s32 id) {
-    if (id == -1) return lbl_80354800;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        u8* t2 = (u8*)gStringTable2;
-        const char** arr = *(const char***)t2;
-        u32 i = (u32)id & 0x7FFFFFFFu;
-        if (arr != NULL && i < *(u32*)(t2 + 0xC)) return arr[i];
-        return lbl_805F8200;
-    }
-    u8* t = (u8*)gStringTable;
-    const char** arr = *(const char***)t;
-    if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return arr[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
-}
 
-// Finds the icon for ingredient/database entry idx of kind type (0: table 0x4F00, 1: table
-// 0x5328): formats its path, retrying with the fallback format if it is not found.
-static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
-    u8* data = gGameDb->data;
-    if (type == 0) {
-        u8* r = *(u8**)(data + 0x4F00) + idx * 0x10;
-        SysSprintf(buf, lbl_8036D060 + 0x14, lbl_805F8F10, (s32)*(s8*)(r + 0xA), *(s32*)(r + 4),
-                   *(s32*)(r + 0));
-        u8* icon = fn_801094F4(buf, 0);
-        if (icon == NULL) {
-            SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
-            icon = fn_801094F4(buf, 0);
-        }
-        return icon;
-    }
-    if (type == 1) {
-        u8* r = *(u8**)(data + 0x5328) + idx * 0x18;
-        SysSprintf(buf, lbl_8036D060 + 0x4C, lbl_805F8F10, (s32)*(s8*)(r + 0x12), *(s32*)(r + 0xC),
-                   *(s32*)(r + 8), *(s32*)(r + 4), *(s32*)(r + 0));
-        u8* icon = fn_801094F4(buf, 0);
-        if (icon == NULL) {
-            SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
-            icon = fn_801094F4(buf, 0);
-        }
-        return icon;
-    }
-    return NULL;
-}
-
-// 0x8011813C
-// Builds the ingredient list entries (0x20 bytes each from arg0, count at +0x34) from the 0x69
-// save records that match the list kind arg0[0x28] (and arg0[0x20] where it applies).
-void fn_8011813C(u8* arg0) {
-    char buf[0x100];
-    *(s32*)(arg0 + 0x34) = 0;
-    for (s32 i = 0; i < 0x69; i++) {
-        u8* rec = lbl_805FBBE0 + i * 0xC;
-        s32 type = *(s32*)(rec + 0xBE8);
-        if (type != *(s32*)(arg0 + 0x28)) continue;
-        if (type == 1) {
-            u8* d = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(rec + 0xBEC) * 0x18;
-            s32 want = *(s32*)(arg0 + 0x20);
-            if (*(s32*)(d + 0xC) != want && want != 3) continue;
-        }
-        if (*(u8*)(rec + 0xBF0) == 0) continue;
-        if (type == 0) {
-            u8* e = arg0 + (*(s32*)(arg0 + 0x34) << 5);
-            u8* d = *(u8**)(gGameDb->data + 0x4F00) + *(s32*)(rec + 0xBEC) * 0x10;
-            *(s32*)(e + 0x38) = -1;
-            *(s32*)(e + 0x3C) = *(s32*)(rec + 0xBE8);
-            *(u32*)(e + 0x4C) = *(u32*)(d + 4);
-            *(const char**)(e + 0x50) = IngredientText(TextIdFromHash(*(u32*)(d + 4)));
-            *(u8**)(e + 0x48) = IngredientIcon(*(s32*)(rec + 0xBE8), *(s32*)(rec + 0xBEC), buf);
-        } else if (type == 1) {
-            u8* d = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(rec + 0xBEC) * 0x18;
-            u8* e = arg0 + (*(s32*)(arg0 + 0x34) << 5);
-            *(s32*)(e + 0x38) = *(s32*)(d + 0xC);
-            *(s32*)(e + 0x3C) = *(s32*)(rec + 0xBE8);
-            *(u32*)(e + 0x4C) = *(u32*)(d + 4);
-            *(const char**)(e + 0x50) = IngredientText(TextIdFromHash(*(u32*)(d + 4)));
-            *(u8**)(e + 0x48) = IngredientIcon(*(s32*)(rec + 0xBE8), *(s32*)(rec + 0xBEC), buf);
-        }
-        u8* e = arg0 + (*(s32*)(arg0 + 0x34) << 5);
-        *(s32*)(e + 0x40) = *(s32*)(rec + 0xBEC);
-        SysSprintf((char*)(e + 0x54), lbl_805F8F14, (s32)*(u8*)(rec + 0xBF0));
-        *(s32*)(arg0 + 0x34) = *(s32*)(arg0 + 0x34) + 1;
-    }
-}
 // Display list i of the ring (0x94 bytes each) and its submission record (0x14 bytes each).
 static RendDL* DlAt(s32 i) { return (RendDL*)(lbl_80401108 + i * 0x94); }
 static RendDLRecord* DlRecAt(s32 i) { return (RendDLRecord*)(lbl_80400FF0 + 0xAEC + i * 0x14); }
@@ -954,131 +846,6 @@ void fn_80154974(void) {
     for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = m10[i];
     for (s32 i = 0; i < 12; i++) mB8[i] = (i % 4 == 0) ? 1.0f : 0.0f;
     fn_80154398();
-}
-// 0x8012F8B8
-// Initialises an entity's type-specific parts: runs the constructor of the entity type (arg2,
-// or the type byte of its child when arg1 is set), re-runs the attached helper objects (+0x90,
-// +0xA4), propagates to the sub-objects, marks the child, and recurses over the child list
-// at +0xB0.
-void fn_8012F8B8(u8* obj, s32 arg1, s32 arg2) {
-    if (obj == NULL) return;
-    if (arg1 != 0 && *(void**)(obj + 0x4) == NULL) return;
-    u32 type;
-    if (arg1 != 0) {
-        type = *(u8*)(*(u8**)(obj + 0x4) + 0x34);
-    } else {
-        type = (u32)arg2;
-    }
-    switch (type) {
-    case 2:
-        fn_8006F61C(obj, (s32)type, NULL, 0);
-        break;
-    case 3:
-        fn_8005CA88(obj, (s32)type, NULL, 0);
-        break;
-    case 4:
-        fn_80052530(obj, (s32)type, NULL, 0);
-        break;
-    case 5:
-        fn_8005CC30(obj, (s32)type, NULL, 0);
-        break;
-    case 15:
-        fn_8006CCC4(obj, (s32)type, NULL, 0);
-        break;
-    case 16:
-        fn_8006CFA4(obj, (s32)type, NULL, 0);
-        break;
-    case 6: {
-        u8* sub = *(u8**)(obj + 0x9C);
-        u32 id = sub != NULL ? *(u32*)(sub + 0x8) : 0;
-        if (fn_801088C0(obj, id, NULL) == NULL) {
-            fn_800690D4(obj, (s32)type, NULL, 0);
-        }
-        break;
-    }
-    case 13:
-        fn_8004B604(obj, (s32)type, NULL, 0);
-        break;
-    case 14:
-        fn_8004B498(obj, (s32)type, NULL, 0);
-        break;
-    case 12:
-        fn_8004E684(obj, (s32)type, NULL, 0);
-        break;
-    case 7:
-        fn_800636BC(obj, (s32)type, NULL, 0);
-        break;
-    case 8:
-        fn_8006D2D0(obj, (s32)type, NULL, 0);
-        break;
-    case 9:
-        fn_8006F6BC(obj, (s32)type, NULL, 0);
-        break;
-    case 10:
-        fn_8006307C(obj, (s32)type, NULL, 0);
-        break;
-    default:
-        fn_801B4334(obj, (s32)type, NULL, 0);
-        break;
-    }
-
-    if (arg1 != 0) {
-        u8* sub = *(u8**)(obj + 0x90);
-        if (sub != NULL) {
-            switch (*(s32*)(sub + 0x4)) {
-            case 1:
-                fn_801D94CC(sub);
-                break;
-            case 2:
-                fn_801DA81C(sub);
-                fn_801DB160(sub);
-                break;
-            case 3:
-                fn_801DA1CC(sub);
-                fn_801DA7C8(sub);
-                break;
-            case 4:
-                fn_801D9A24(sub);
-                break;
-            default:
-                break;
-            }
-        }
-    }
-
-    u8* helper = *(u8**)(obj + 0xA4);
-    if (helper != NULL) {
-        u8* hc = *(u8**)(helper + 0x4);
-        if (hc != NULL) *(u32*)(hc + 0x18) = *(u32*)(lbl_803C4298 + 0x38);
-        u8** h0 = *(u8***)helper;
-        if (h0 != NULL && *h0 != NULL) fn_801BC574(*h0);
-    }
-    fn_8012F6B0(*(u8**)(obj + 0x8C));
-    if (arg1 != 0) {
-        u8* child = *(u8**)(obj + 0x4);
-        if ((*(u32*)(child + 0x1C) & 0x40) && *(void**)(obj + 0x194) != NULL) {
-            for (s32 i = 0; i < *(s32*)(obj + 0x1A4); i++) {
-                fn_8012F6B0(*(u8**)(*(u8**)(obj + 0x194) + i * 4));
-            }
-        }
-        child = *(u8**)(obj + 0x4);
-        if (*(u32*)(child + 0x1C) & 0x100) {
-            if (gFlag805FB948 != 0) {
-                if (!(*(u32*)(obj + 0x1B0) & 0x80)) {
-                    u8* c = *(u8**)(obj + 0x4);
-                    *(u32*)(c + 0x20) |= 0x80;
-                }
-            } else {
-                if (!(*(u32*)(obj + 0x1B0) & 0x40)) {
-                    u8* c = *(u8**)(obj + 0x4);
-                    *(u32*)(c + 0x20) |= 0x80;
-                }
-            }
-        }
-    }
-    for (u8* n = *(u8**)(obj + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
-        if (*(u8**)(n + 0x4) != NULL) fn_8012F8B8(*(u8**)(n + 0x4), 1, 0);
-    }
 }
 
 // Bits per pixel of a GX texture format (0 for formats without a plain size).

@@ -14,11 +14,10 @@ void   fn_8002DC04(u8* p);                                     // 0x8002DC04 (r3
 void   fn_8002C080(u8* p, u8* a, u8* b);                              // 0x8002C080
 u8*    fn_8002C614(u8* p);                                            // 0x8002C614
 void   fn_8008C41C(u8* p, f32 fa, f32 fb); // 0x8008C41C
-void   fn_800A7D88(void* obj, u32 hash);                              // 0x800A7D88
+
 void*  fn_800C0BA4(void* p, s32 del);                                 // 0x800C0BA4 (element dtor, returns this)
 void   fn_800C5F50(u8* p);                                            // 0x800C5F50
-u8*    fn_80116C04(u8* p, s32 del);                                   // 0x80116C04
-u8*    fn_80116D00(u8* p, s32 del);                                   // 0x80116D00
+
 u8*    fn_801B37C4(u8* p, s32 del);                                   // 0x801B37C4
 void   OwnedMonster_Delete(u8* p, s32 del);                                   // 0x8020EB44
 u8*    fn_8005CAE8(u8* arg0, s32 arg1);                               // 0x8005CAE8
@@ -60,30 +59,6 @@ void fn_8009DA24(u8* arg0) {
     fn_800C5F50(arg0);
 }
 
-// 0x800ABD80
-// Walks +0x8C -> (type 1) -> chain of sub-objects; returns the final object if its +0xC is 0.
-u8* fn_800ABD80(u8* arg0) {
-    u8* temp = *(u8**)(arg0 + 0x8C);
-    if (temp == NULL) {
-        return NULL;
-    }
-    if (*(s32*)(temp + 0x10) != 1) {
-        return NULL;
-    }
-    u8* v = *(u8**)(*(u8**)(temp + 0xC));
-    if (v == NULL) {
-        return NULL;
-    }
-    if (*(s32*)(v + 0x28) != 1) {
-        return NULL;
-    }
-    u8* w = *(u8**)(*(u8**)(v + 0x24));
-    if (*(s32*)(w + 0xC) == 0) {
-        return w;
-    }
-    return NULL;
-}
-
 // 0x8002CEC0
 // Decrements the timer at +0xEC by farg0 (reset to lbl_805FCBE4 when it goes <= threshold), then fn_80021F2C.
 void fn_8002CEC0(u8* arg0, f32 farg0) {
@@ -96,19 +71,6 @@ void fn_8002CEC0(u8* arg0, f32 farg0) {
         *(f32*)(arg0 + 0xEC) = lbl_805FCBE4;
     }
     fn_80021F2C(arg0, farg0);
-}
-
-// 0x8011F570
-// Deleting destructor for the object at +0xA658 (fn_80116D00 -1), base cleanup, frees if del > 0.
-u8* RecipesBook_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        fn_80116D00(arg0 + 0xA658, -1);
-        fn_80116C04(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x80029CA0
@@ -148,18 +110,6 @@ u8* CharacterBase_Delete(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x800AFB64
-// Releases the pointer at +0x28C (fn_800A7D88 on it and on this with hash 0x2AB014A3), copies it to +0x290, clears +0x28C.
-void fn_800AFB64(u8* arg0) {
-    u8* temp = *(u8**)(arg0 + 0x28C);
-    if (temp != NULL) {
-        fn_800A7D88(temp, 0x2AB014A3u);
-        fn_800A7D88(arg0, 0x2AB014A3u);
-        *(void**)(arg0 + 0x290) = *(u8**)(arg0 + 0x28C);
-    }
-    *(void**)(arg0 + 0x28C) = NULL;
 }
 
 // 0x800BFA58

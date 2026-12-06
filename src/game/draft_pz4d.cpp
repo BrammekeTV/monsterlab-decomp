@@ -46,7 +46,7 @@ f64    fn_8033F204(f64 x);                                               // 0x80
 
 extern u8  gWorldState[];           // 0x803E6D00
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
-extern u8  lbl_80348F38[];          // 0x80348F38 (dispatch table, handlers at +0x24 + idx*4)
+
 extern u8  lbl_8040E260[];          // 0x8040E260 (effect handle pool)
 extern u8  lbl_8047C760[];          // 0x8047C760
 extern u8  lbl_804EC590[];          // 0x804EC590 (movie packet ring: +8 head, +0xC tail, +0x10 count, +0x14 base)
@@ -73,7 +73,6 @@ extern s32 lbl_805FBB80[2];         // 0x805FBB80
 
 typedef u8*  (*GetObjFn)(void*);
 typedef void (*VoidSelfFn)(void*, s32);
-typedef void (*HandlerFn)(void*, s32, u32);
 
 // Movie player "ready" test: both movie flags set, a player exists and its virtual slot 0x34 says yes.
 static BOOL MoviePlayerReady() {
@@ -597,67 +596,6 @@ void fn_801CA004(u8* obj, const f32* v) {
     *(f32*)(obj + 0x34) = o1;
     *(f32*)(obj + 0x38) = o2;
     *(f32*)(obj + 0x3C) = 0.0f;
-}
-
-// 0x801C7264
-// Proximity fade for a set of 0x24-byte records (count at set+0, array at set+4): for each record finds
-// the smallest squared distance to the given points (16 bytes each, +0xC = layer mask) that share a layer
-// bit with the record's flags (+0x14). Inside the radius (+0xC) the record's target (+0x20; kind +0x1C:
-// 1 = object with handler call via the dispatch table, 2 = float at +0x9C) gets fade = (radius - dist)
-// / (+0x10) clamped to 0..1 and the record's bit 0 is set; leaving the radius while bit 0 was set resets the
-// fade to 0 and clears the bit.
-void fn_801C7264(u8* set, u8* pts, s32 count) {
-    if (count == 0) return;
-    if (*(s32*)(set + 0x0) == 0) return;
-    if (pts == NULL) return;
-    for (u32 n = 0; n < *(u32*)(set + 0x0); n++) {
-        u8* e = *(u8**)(set + 0x4) + n * 0x24;
-        s32 inside = 0;
-        f32 radius = *(f32*)(e + 0xC);
-        u32 eflags = *(u32*)(e + 0x14);
-        u32 wasOn = eflags & 1;
-        f32 r2 = radius * radius;
-        f32 best = r2 * 2.0f;
-        const u8* q = pts;
-        for (u32 i = 0; i < (u32)count; i++, q += 0x10) {
-            if (eflags & *(u32*)(q + 0xC)) {
-                f32 dx = *(f32*)(e + 0x0) - *(f32*)(q + 0x0);
-                f32 dy = *(f32*)(e + 0x4) - *(f32*)(q + 0x4);
-                f32 dz = *(f32*)(e + 0x8) - *(f32*)(q + 0x8);
-                f32 d2 = dz * dz + (dx * dx + dy * dy);
-                if (!(best < d2)) best = d2;
-            }
-        }
-        f32 fade = 0.0f;
-        BOOL fadeIn = 0;
-        if (best < r2) {
-            f32 dist = (best <= 0.0f) ? 0.0f : sqrtf(best);
-            fade = (*(f32*)(e + 0xC) - dist) / *(f32*)(e + 0x10);
-            if (fade < 0.0f) fade = 0.0f;
-            else if (fade > 1.0f) fade = 1.0f;
-            fadeIn = 1;
-            inside = 1;
-        } else if (wasOn != 0) {
-            fade = 0.0f;
-            fadeIn = 1;
-        }
-        if (fadeIn) {
-            s32 kind = *(s32*)(e + 0x1C);
-            u8* tgt = *(u8**)(e + 0x20);
-            if (kind == 1) {
-                if (tgt != NULL) {
-                    u32 bits;
-                    memcpy(&bits, &fade, sizeof(bits));
-                    HandlerFn fn = *(HandlerFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x24);
-                    fn(*(void**)(tgt + 0x8), 0x10, bits);
-                }
-            } else if (kind == 2) {
-                if (tgt != NULL) *(f32*)(tgt + 0x9C) = fade;
-            }
-        }
-        if (inside != 0) *(u32*)(e + 0x14) |= 1;
-        else             *(u32*)(e + 0x14) &= ~1u;
-    }
 }
 
 // 0x801DFB58

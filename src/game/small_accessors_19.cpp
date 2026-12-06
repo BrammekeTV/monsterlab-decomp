@@ -3,17 +3,6 @@
 // build's pointers are 32-bit). Float returns are the value the PowerPC code leaves in f1.
 #include "types.h"
 
-// 0x8012A76C
-// Sets the bits of a4 in the flags word at +0x3C.
-extern "C" void fn_8012A76C(u8* a3, s32 a4) {
-    *(u32*)(a3 + 0x3C) = *(u32*)(a3 + 0x3C) | (u32)a4;
-}
-
-// 0x8012A790
-extern "C" void fn_8012A790(u8* a3, u8* a4) {
-    *(u32*)(a3 + 0x0) = *(u32*)(a4 + 0x0);
-}
-
 // 0x8012145C
 extern "C" void fn_8012145C(u8* a3, f32 f1, f32 f2, f32 f3) {
     *(f32*)(a3 + 0xC) = f1;
@@ -32,35 +21,12 @@ extern "C" void fn_800DE4C8(u8* a3) {
     *(u8*)(a3 + 0x18) = 1;
 }
 
-// 0x8011D32C
-extern "C" void LabBookSetB_Enable(u8* a3) {
-    *(u8*)(a3 + 0x1C) = 1;
-}
-
-// 0x8012F62C
-// Address of entry a4 of the table that the first word of a3 points at (four bytes per entry).
-extern "C" u8* fn_8012F62C(u8* a3, s32 a4) {
-    u8* table = *(u8**)a3;
-    return table + ((u32)a4 << 2);
-}
-
-// 0x8012F63C
-extern "C" u8* fn_8012F63C(u8* a3, s32 a4) {
-    u8* table = *(u8**)a3;
-    return table + ((u32)a4 << 2);
-}
-
 // 0x801330D4
 // Stores a4 at +0x14 of entry a5 of the table at a3 (four bytes per entry); returns that entry.
 extern "C" u32 fn_801330D4(s32 a3, s32 a4, s32 a5) {
     u8* entry = (u8*)(uintptr_t)(u32)a3 + ((u32)a5 << 2);
     *(s32*)(entry + 0x14) = a4;
     return (u32)entry;
-}
-
-// 0x8011C1F8
-extern "C" u32 fn_8011C1F8(u8* a3, s32 a4) {
-    return *(s32*)(a3 + 0x2DE4) == a4;
 }
 
 // 0x800B7400
@@ -108,25 +74,6 @@ extern "C" s32 fn_8011CF64(u8* a3, s32 a4) {
         return 0;
     }
     return 1;
-}
-
-// 0x8011C214
-// The object at +0x25A8 of the entry the cursor at +0x259C selects; returns its word at +0x54.
-extern "C" s32 fn_8011C214(u8* a3) {
-    u32 index = *(u32*)(a3 + 0x259C);
-    u8* entry = *(u8**)(a3 + (index << 2) + 0x25A8);
-    return *(s32*)(entry + 0x54);
-}
-
-// 0x8011C108
-// Entry at +0x2768 for the cursor at +0x259C when it is below the count at +0x2CA8; 0 otherwise.
-extern "C" s32 fn_8011C108(u8* a3) {
-    s32 index = *(s32*)(a3 + 0x259C);
-    s32 count = *(s32*)(a3 + 0x2CA8);
-    if (index >= count) {
-        return 0;
-    }
-    return *(s32*)(a3 + (index << 2) + 0x2768);
 }
 
 // 0x8003FF7C

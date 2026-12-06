@@ -29,8 +29,7 @@ s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2);              // 0x801AA85C
 void  fn_801AB3CC(u8* arg, u8* owner, s32 flag);              // 0x801AB3CC
 u8*   fn_801ABF0C(u8* table, u32 hash, s32 key);              // 0x801ABF0C
 s32 fn_801B7E7C(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
-u8*   fn_801C6BCC(u8* key);                                   // 0x801C6BCC
-s32   fn_801EAFA4(u8* task, f32 t);                           // 0x801EAFA4
+
 f64   tan(f64 x);                                     // 0x8033F17C
 
 extern ScriptFunc gScriptFuncs[];       // 0x80484230
@@ -44,8 +43,7 @@ extern u32   lbl_80601104;              // 0x80601104 (cached "FadeToOverlayAlph
 }
 
 typedef void (*VFnII)(void*, s32);
-typedef void (*ScriptCbA)(u8*, s32, u8*);
-typedef void (*ScriptCbB)(u8*, u8*);
+
 typedef void (*ScriptCbC)(u8*, u8*, u8*);
 
 extern "C" {
@@ -246,43 +244,6 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
         break;
     }
     return result;
-}
-
-// 0x801EACF4
-// Anim/task callback by event type at +0x7F. Type 8: looks up a record by the 4-byte key at +4,
-// runs fn_801EAFA4 (sets flag 4 at +0x38 when it returns 0) and calls the script function of
-// +0x48 with (record, +0x40, self); returns 2. Type 32: if flag 4 is set and the script function
-// index at +0x4C is not -1, calls it with (arg1, self); returns 3. Otherwise returns 2.
-s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t) {
-    switch (*(u8*)(arg0 + 0x7F)) {
-    case 8: {
-        u16 key[2];
-        key[0] = *(u16*)(arg0 + 4);
-        key[1] = *(u16*)(arg0 + 6);
-        u8* rec = fn_801C6BCC((u8*)key);
-        if (fn_801EAFA4(arg0, t) == 0) {
-            *(u32*)(arg0 + 0x38) |= 4;
-        }
-        if (rec != NULL) {
-            ScriptFunc* f = &gScriptFuncs[*(s32*)(arg0 + 0x48)];
-            ((ScriptCbA)f->fn)(rec, *(s32*)(arg0 + 0x40), arg0);
-        }
-        return 2;
-    }
-    case 32: {
-        if (*(u32*)(arg0 + 0x38) & 4) {
-            s32 idx = *(s32*)(arg0 + 0x4C);
-            if (idx != -1) {
-                ScriptFunc* f = &gScriptFuncs[idx];
-                ((ScriptCbB)f->fn)(arg1, arg0);
-            }
-            return 3;
-        }
-        return 2;
-    }
-    default:
-        return 2;
-    }
 }
 
 // 0x801AB820

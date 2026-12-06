@@ -4,7 +4,7 @@
 #include "game/part.h"
 
 extern u8* gSaveSystem;                     // 0x805FBBE0
-extern "C++" s32 gZoneResourceSize;         // 0x805FB94C
+
 struct StringTable;
 extern "C++" StringTable* gStringTable;     // 0x805FB910
 
@@ -12,13 +12,6 @@ extern "C" {
 extern const char lbl_805F8200[];           // 0x805F8200 (empty string)
 extern const char lbl_805F8D98[];           // 0x805F8D98 (format string)
 extern f32 lbl_805FEAF8;                    // 0x805FEAF8 (float constant)
-extern u8 lbl_8035FE60[];                   // 0x8035FE60 (vtable)
-extern u8 lbl_8035FF30[];                   // 0x8035FF30 (vtable)
-extern u8 lbl_80360060[];                   // 0x80360060 (vtable)
-extern u8 lbl_803600B0[];                   // 0x803600B0 (vtable)
-extern u8 lbl_803600E8[];                   // 0x803600E8 (vtable)
-extern u8 lbl_80360120[];                   // 0x80360120 (vtable)
-extern u8 lbl_80360168[];                   // 0x80360168 (vtable)
 
 void  TextureRelease(void* tex);                                      // 0x80184028
 s32   PartPower(s32 defIndex, s32 tier);                              // 0x8021B650
@@ -33,29 +26,6 @@ void  UIText_SetString(u32 hash, const char* text);                   // 0x80190
 void  UIElement_SetVisibleFlag(u32 hash, s32 on);
 void  UIElement_PlayUIAnim(u32 element, u32 anim);
 int   SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EFC
-
-void  fn_800DEC28(u8* p, void* arg);                                  // 0x800DEC28
-u8*   fn_800E2FE8(u8* p, void* a);                                     // 0x800E2FE8
-void  fn_800E42E8(u8* p);                                             // 0x800E42E8
-void  fn_800E5550(u8* p);                                             // 0x800E5550
-void  fn_8009E818(u8* p);                                             // 0x8009E818
-u8*   fn_800D00B4(u8* p);                                             // 0x800D00B4
-void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                             // 0x8012F8B8
-void  fn_801DB1AC(u8* p);                                             // 0x801DB1AC
-u8*   fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                             // 0x8006F61C
-u8*   fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                             // 0x8005CA88
-u8*   fn_80052530(u8* p, s32 type, void* a, s32 b);                   // 0x80052530
-void  fn_8004B604(u8* p, s32 type, u8* rec, s32 reset);                                             // 0x8004B604
-u8*   fn_8004B498(u8* p, s32 type, u8* rec, s32 reset);                                             // 0x8004B498
-u8*   fn_8004E684(u8* p, s32 type, void* a, s32 b);                   // 0x8004E684
-u8*   fn_8006CCC4(u8* p, s32 type, void* a, s32 b);                  // 0x8006CCC4
-u8*   fn_8006CFA4(u8* p, s32 type, void* a, s32 b);                   // 0x8006CFA4
-u8*   fn_8005CC30(u8* p, s32 type, void* a, s32 b);                   // 0x8005CC30
-void  fn_800690D4(u8* p, s32 type, void* a, s32 b);                   // 0x800690D4
-u8*   fn_800636BC(u8* p, s32 type, u8* rec, s32 reset);                                             // 0x800636BC
-u8*   fn_8006D2D0(u8* p, s32 type, u8* rec, s32 reset);                                             // 0x8006D2D0
-u8*   fn_8006307C(u8* p, s32 type, u8* rec, s32 reset);                                             // 0x8006307C
-u8*   fn_801B4334(u8* p, s32 type, void* a, s32 b);                   // 0x801B4334
 
 // 0x8007532C
 // Maps the current save-system mode (+0x108 of the save block) to a progress flag id; -1 if none.
@@ -257,97 +227,6 @@ void fn_800E6CD0(u8* p) {
     UIElement_SetVisibleFlag(0xE7631CF7, 0);
     UIElement_SetVisibleFlag(0x5881687A, 1);
     if (fn_80109A0C((s32)(intptr_t)icon) != 0) UIElement_PlayUIAnim(0x24542991, 0x5C877396);
-}
-
-// 0x8012E420
-// Registers a zone object in the zone's slot table for its type (types 2/6/8/10/12 use the table
-// at +0x12c/+0x98, others +0x120/+0x94), points obj+4 at its 0x40-byte record, runs the per-type
-// constructor and flags the object (+0xb8 |= 4). Returns 1, or 0 when no slot is free.
-s32 fn_8012E420(u8* ctx, u8* obj, s32 type, s32 zone) {
-    if (zone < 0) return 0;
-    u8* z = *(u8**)(*(u8**)ctx + 0x1a4) + zone * gZoneResourceSize;
-
-    s32 countOff, slotsOff, capOff, recOff;
-    switch (type) {
-    case 2: case 6: case 8: case 10: case 12:
-        countOff = 0x98; slotsOff = 0x12c; capOff = 0x130; recOff = 0x90;
-        break;
-    default:
-        countOff = 0x94; slotsOff = 0x120; capOff = 0x124; recOff = 0x8c;
-        break;
-    }
-
-    s32 n = *(s32*)(z + countOff);
-    s32 slot = -1;
-    u8** slots = *(u8***)(z + slotsOff);
-    for (s32 i = 0; i < n; i++) {
-        if (slots[i] == NULL) {
-            slot = i;
-            break;
-        }
-    }
-    if (slot == -1 && n < *(s32*)(z + capOff) - 1) {
-        slot = n;
-        *(s32*)(z + countOff) = *(s32*)(z + countOff) + 1;
-    }
-    if (slot == -1) return 0;
-    (*(u8***)(z + slotsOff))[slot] = obj;
-    *(u8**)(obj + 4) = *(u8**)(z + recOff) + slot * 0x40;
-
-    if (obj != NULL) {
-        void* rec = *(void**)(obj + 4);
-        switch (type) {
-        case 2:  fn_8006F61C(obj, type, (u8*)rec, 1); break;
-        case 3:  fn_8005CA88(obj, type, (u8*)rec, 1); break;
-        case 4:  fn_80052530(obj, type, rec, 1); break;
-        case 13: fn_8004B604(obj, type, (u8*)rec, 1); break;
-        case 14: fn_8004B498(obj, type, (u8*)rec, 1); break;
-        case 12: fn_8004E684(obj, type, rec, 1); break;
-        case 15: fn_8006CCC4(obj, type, rec, 1); break;
-        case 16: fn_8006CFA4(obj, type, rec, 1); break;
-        case 5:  fn_8005CC30(obj, type, rec, 1); break;
-        case 6:  fn_800690D4(obj, type, rec, 1); break;
-        case 7:  fn_800636BC(obj, type, (u8*)rec, 1); break;
-        case 8:  fn_8006D2D0(obj, type, (u8*)rec, 1); break;
-        case 10: fn_8006307C(obj, type, (u8*)rec, 1); break;
-        default: fn_801B4334(obj, type, rec, 1); break;
-        }
-    }
-    *(u32*)(obj + 0xb8) |= 4;
-    return 1;
-}
-
-// 0x8012FD0C
-// Tears down a zone's objects: runs fn_8012F8B8 on both slot tables and the +0x50 object, then
-// resets each registered object by type (reinstalling its base vtable or running its cleanup).
-void fn_8012FD0C(u8* unused, u8* z) {
-    for (s32 i = 0; i < *(s32*)(z + 0x94); i++)
-        fn_8012F8B8(*(u8**)(*(u8**)(z + 0x120) + i * 4), 1, 0);
-    for (s32 i = 0; i < *(s32*)(z + 0x98); i++)
-        fn_8012F8B8(*(u8**)(*(u8**)(z + 0x12c) + i * 4), 1, 0);
-    fn_8012F8B8(*(u8**)(z + 0x50), 1, 0);
-    fn_801DB1AC(z + 0xe4);
-
-    u32 count = *(u8*)(z + 0xac);
-    for (u32 i = 0; i < count; i++) {
-        u8* obj = *(u8**)(*(u8**)(z + 0xa8) + i * 4);
-        if (obj == NULL) continue;
-        switch (*(u32*)(obj + 8)) {
-        case 0:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_8035FE60; *(s32*)(obj + 8) = 0; break;
-        case 1:  fn_800E2FE8(obj, (void*)1); break;
-        case 2:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_8035FF30; *(s32*)(obj + 8) = 2; break;
-        case 3:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_80360060; *(s32*)(obj + 8) = 3; break;
-        case 8:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_80360120; *(s32*)(obj + 8) = 8; break;
-        case 9:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_80360168; *(s32*)(obj + 8) = 9; break;
-        case 4:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_803600E8; *(s32*)(obj + 8) = 4; break;
-        case 5:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_803600B0; *(s32*)(obj + 8) = 5; break;
-        case 15: fn_800E42E8(obj); break;
-        case 16: fn_800E5550(obj); break;
-        case 17: fn_8009E818(obj); break;
-        case 18: fn_800D00B4(obj); break;
-        default: break;
-        }
-    }
 }
 
 }  // extern "C"

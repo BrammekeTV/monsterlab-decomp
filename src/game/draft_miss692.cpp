@@ -17,7 +17,7 @@ void  ScopedLockCtor(ScopedLock* l);                           // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                // 0x801F53B0
 void  StickRead(s32 channel, f32* x, f32* y);                  // 0x80147704
 void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
-void  fn_8006AADC(u8* p, f32 delta);                           // 0x8006AADC
+
 void  fn_80070460(u8* p);                                      // 0x80070460
 void* fn_80070F4C(void);                                       // 0x80070F4C
 void  fn_800712BC(u8* p, s32 a, s32 b);                        // 0x800712BC
@@ -27,7 +27,7 @@ void  fn_800995AC(u8* p, u8* b);                               // 0x800995AC (as
 void  fn_80099874(u8* p, u8* effect);                          // 0x80099874 (asm passes a pointer)
 void  fn_800998E4(u8* obj, f32 angle);                         // 0x800998E4
 void* fn_8009A47C(u8* p);                                      // 0x8009A47C
-void  fn_800A7D88(void* obj, u32 hash);                        // 0x800A7D88
+
 s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
 void  fn_800C5F44(u8* p);                                      // 0x800C5F44
 u8*   fn_800E4BFC(u8* p);                                      // 0x800E4BFC
@@ -35,7 +35,7 @@ void  fn_800E4CB0(u8* p);                                      // 0x800E4CB0
 u8*   fn_800E4D7C(u8* p);                                      // 0x800E4D7C (asm passes a pointer; decl in small_800Ec.cpp says u32)
 s32   fn_801A403C(u8* a3, f32 f1);                             // 0x801A403C
 s32   fn_801A4050(u8* a3, f32 f1);                             // 0x801A4050
-void  fn_801B7020(u8* p);                                      // 0x801B7020
+
 void  fn_800B5CB0(u8* p);                                      // 0x800B5CB0
 
 extern f32 lbl_805FDB28;
@@ -49,7 +49,7 @@ extern f32 lbl_805FDC68;
 extern f32 lbl_805FDD7C;
 extern f32 lbl_805FDD80;
 extern f32 lbl_805FDF18;
-extern f32 lbl_805FE03C;
+
 extern const f32 lbl_803462E8[];
 extern f32 lbl_803463F8[];
 extern f32 lbl_80346418[];
@@ -257,51 +257,6 @@ void fn_800A9690(u8* p) {
     *(f32*)(p + 0x8C) = lbl_805FDF18;
     SendGuardedEvent(*(u8**)(p + 0x90));
     SendGuardedEvent(*(u8**)(p + 0x94));
-}
-
-// 0x800ADC7C
-void fn_800ADC7C(u8* p, f32 dt) {
-    u8* node = *(u8**)(p + 0xB0);
-    u8* a;
-    u8* b;
-
-    while (node != NULL) {
-        a = *(u8**)(node + 0x4);
-        if (a != NULL) {
-            b = *(u8**)(a + 0x4);
-            *(s32*)(b + 0x20) |= 1;
-        }
-        node = *(u8**)(node + 0x8);
-    }
-    fn_8006AADC(p, dt);
-    (*(void (**)(void*, f32))(*(u8**)p + 0x74))(p, dt);
-    node = *(u8**)(p + 0xB0);
-    while (node != NULL) {
-        a = *(u8**)(node + 0x4);
-        if (a != NULL) {
-            b = *(u8**)(a + 0x4);
-            *(s32*)(b + 0x20) &= ~1;
-        }
-        node = *(u8**)(node + 0x8);
-    }
-    fn_801B7020(p);
-    a = *(u8**)(p + 0x26C);
-    if (a != NULL) {
-        fn_801B7020(a);
-    }
-    if (*(s32*)(p + 0x264) == 2) {
-        *(f32*)(p + 0x360) = *(f32*)(p + 0x360) + dt;
-    } else {
-        *(f32*)(p + 0x360) = lbl_805FE03C;
-    }
-    if (*(u8*)(p + 0x364) != 0) {
-        f32 rem = *(f32*)(p + 0x36C) - dt;
-        *(f32*)(p + 0x36C) = rem;
-        if (rem <= lbl_805FE03C) {
-            *(u8*)(p + 0x364) = 0;
-            fn_800A7D88(p, 0x8EAA2203u);
-        }
-    }
 }
 
 // State 1: clears the code list at +0x4..+0x28 and fills it with random item codes

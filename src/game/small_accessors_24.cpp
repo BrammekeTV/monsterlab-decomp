@@ -122,27 +122,6 @@ extern "C" void fn_80226C3C(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x8EC) = *(s32*)(a3 + 0x8EC) + a4;
 }
 
-// 0x8022DE78
-// Clears the word at +0x9D0.
-extern "C" void fn_8022DE78(u8* a3) {
-    *(s32*)(a3 + 0x9D0) = 0;
-}
-
-// 0x802188A8
-// Stores a4 at +0x48 and -1 at +0x4C.
-extern "C" void fn_802188A8(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x48) = a4;
-    *(s32*)(a3 + 0x4C) = -1;
-}
-
-// 0x802188B8
-// Stores a4 at +0x4C and -1 at +0x48 and +0x60.
-extern "C" void fn_802188B8(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x4C) = a4;
-    *(s32*)(a3 + 0x48) = -1;
-    *(s32*)(a3 + 0x60) = -1;
-}
-
 // 0x8021EF70
 // Returns the byte at offset (the byte at +0x11) + 0x11 from a3: the byte at +0x11 is a relative offset.
 extern "C" u32 fn_8021EF70(u8* a3) {

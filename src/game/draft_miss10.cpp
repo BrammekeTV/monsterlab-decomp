@@ -567,25 +567,6 @@ void fn_801D66C4(f32 a, f32 b) {
     }
 }
 
-// 0x801DFF00
-// Tests bit n (< 0x3FF) of the bitset starting at +4.
-s32 fn_801DFF00(u8* p, u32 n) {
-    if (n < 0x3ffu) {
-        u32 w = *(u32*)(p + ((n >> 3) & 0x1ffffffcu) + 4);
-        return ((1u << (n & 0x1f)) & w) != 0;
-    }
-    return 0;
-}
-
-// 0x801DFF9C
-// Returns float slot n (< 0x20) of the array at +4, else 0.
-f32 fn_801DFF9C(u8* p, u32 n) {
-    if (n < 0x20u) {
-        return *(f32*)(p + n * 4 + 4);
-    }
-    return 0.0f;
-}
-
 // 0x801ED130
 // Frees the effect item in each of the 8 slots of every 0xC8-byte row, clearing the slot fields.
 void fn_801ED130(u8* p) {

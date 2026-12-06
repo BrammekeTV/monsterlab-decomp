@@ -31,7 +31,7 @@ extern f32 lbl_80600104;            // 0x80600104 (negative half turn, added for
 
 // Virtual-call signatures used below (called through a vtable slot read from the object).
 typedef void (*VFnObj)(u8*);
-typedef void (*VFnObjF32)(u8*, f32);
+
 typedef f32 (*VFnObjRetF32)(u8*);
 typedef u8* (*VFnObjRetPtr)(u8*);
 
@@ -48,7 +48,7 @@ s32   RaySceneTest(void* ray);                                         // 0x8007
 u32   RandomU32(void);                                                 // 0x80143460
 void* ScreenSetsCurrent(void* sets);                                   // 0x8018D1E4
 f64   fn_8033E8EC(f64 x);                                              // atan
-void  fn_8006AADC(u8* p, f32 dt);                                      // 0x8006AADC
+
 void  fn_8006FAF4(u8* p, s32 a);                                       // 0x8006FAF4
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
 void  fn_800A17A0(u8* p);                                              // 0x800A17A0
@@ -81,32 +81,6 @@ s32   UIElement_UpdatePostCallback(void);                                       
 }
 
 extern "C" {
-
-// 0x800ACEEC
-// Walks the list at +0xB0 and sets bit 0 of each node's inner flag word, calls the base update
-// at 0x8006AADC, runs the virtual update at vtable slot 0x74, then clears bit 0 again.
-void fn_800ACEEC(u8* arg0, f32 farg0) {
-    u8* n = *(u8**)(arg0 + 0xB0);
-    while (n != NULL) {
-        u8* c = *(u8**)(n + 0x4);
-        if (c != NULL) {
-            u8* d = *(u8**)(c + 0x4);
-            *(s32*)(d + 0x20) |= 1;
-        }
-        n = *(u8**)(n + 0x8);
-    }
-    fn_8006AADC(arg0, farg0);
-    (*(VFnObjF32*)(*(u8**)arg0 + 0x74))(arg0, farg0);
-    n = *(u8**)(arg0 + 0xB0);
-    while (n != NULL) {
-        u8* c = *(u8**)(n + 0x4);
-        if (c != NULL) {
-            u8* d = *(u8**)(c + 0x4);
-            *(s32*)(d + 0x20) &= ~1;
-        }
-        n = *(u8**)(n + 0x8);
-    }
-}
 
 // 0x801A4824
 // For each of the (w * h) slots of the grid at +0x1BC, calls the function at +0xC of each node

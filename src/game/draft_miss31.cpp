@@ -10,8 +10,6 @@
 #include "types.h"
 #include "game/part.h"
 
-struct StringTable;
-
 typedef void (*WidgetVFn)(void* self, s32 arg);
 
 extern "C" {
@@ -103,14 +101,10 @@ extern s32 lbl_805FBB48;                // 0x805FBB48 (connection nesting counte
 extern s32 lbl_805FBB64;                // 0x805FBB64
 extern void* lbl_805FBBAC;              // 0x805FBBAC (voice SFX handle)
 
-extern const char lbl_80354800[];       // 0x80354800 (string)
-extern const char lbl_805F8200[];       // 0x805F8200 (string)
-
 }
 
 extern "C++" void* gScreenSets;         // 0x805FB654
-extern "C++" StringTable* gStringTable; // 0x805FB910
-extern "C++" StringTable* gStringTable2;  // 0x805FB90C
+
 extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
 
 extern "C" {
@@ -212,34 +206,6 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b) {
         UpdateAllZoneEntities();
     }
     return rec;
-}
-
-// 0x8011AEE8
-// Looks up the display text of a part-text record: picks the text hash at +4..+0x10 by idx
-// (1..4, anything else uses +4), resolves it through the string tables and returns the string.
-void* PartTextGetString(u8* out, s32 idx, u8* end) {
-    u32 hash = *(u32*)(out + 0x4);
-    switch (idx) {
-        case 2: hash = *(u32*)(out + 0x8); break;
-        case 3: hash = *(u32*)(out + 0xC); break;
-        case 4: hash = *(u32*)(out + 0x10); break;
-        default: break;
-    }
-    s32 id = TextIdFromHash(hash);
-    if (id == -1) return (void*)lbl_80354800;
-    if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** arr = *(const char***)(t + 0x0);
-        if (arr != NULL) {
-            u32 i = (u32)id & 0x7FFFFFFFu;
-            if (i < *(u32*)(t + 0xC)) return (void*)arr[i];
-        }
-        return (void*)lbl_805F8200;
-    }
-    u8* t = (u8*)gStringTable;
-    const char** arr = *(const char***)(t + 0x0);
-    if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return (void*)arr[(u32)id];
-    return (void*)lbl_805F8200;
 }
 
 // 0x80198A8C

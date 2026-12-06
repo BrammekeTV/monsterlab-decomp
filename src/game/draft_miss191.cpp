@@ -8,9 +8,6 @@ typedef s32 (*FnObjS32)(u8* obj);
 
 extern "C" {
 
-u32      fn_80143A5C(const char* s);                         // 0x80143A5C
-void*    memset(void* p, int c, unsigned long n);
-
 BOOL     fn_801E4B2C(u8* obj, u32* handle);                  // 0x801E4B2C
 u32      fn_80220890(u8* data, s32 len);                     // CRC-32
 s32      fn_80220A2C(void);
@@ -288,45 +285,6 @@ s32 fn_801E5E90(u8* arg0, u32* arg1) {
         *(s32*)(e + 0x70) = 1;
     }
     return 1;
-}
-
-// 0x801E6040
-// Copies up to 0x38 bytes of name into a stack buffer, hashes it with fn_80143A5C and returns
-// the value at +0x10 of the table entry whose key matches arg2 and whose hash at +0xC matches.
-s32 fn_801E6040(u8* arg0, u8* name, s32 key) {
-    u8 buf[0x40];
-    u8* tbl;
-    u8* base;
-    u32 h;
-    s32 i;
-    s32 n;
-    s32 j;
-    u8* ent = NULL;
-
-    tbl = *(u8**)(arg0 + 0x7B4);
-    memset(buf + 8, 0, 0x38);
-    i = 0;
-    while (*name != 0 && i < 0x38) {
-        buf[i] = *name;
-        i += 1;
-        name += 1;
-    }
-    buf[0x3F] = 0;
-    h = fn_80143A5C((const char*)(buf + 8));
-
-    n = *(s32*)(tbl + 0x4);
-    base = *(u8**)(tbl + 0x0);
-    for (j = 0; j < n; j++) {
-        u8* e = base + j * 0x18;
-        if (*(u32*)(e + 0x0) == (u32)key && *(u32*)(e + 0xC) == h) {
-            ent = e;
-            break;
-        }
-    }
-    if (ent == NULL) {
-        return 0;
-    }
-    return *(s32*)(ent + 0x10);
 }
 
 }  // extern "C"

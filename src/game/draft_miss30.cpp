@@ -69,36 +69,6 @@ static void DecodePartActionTargets(s32 defIndex, s32 useAction2, TargetListBuf*
     TargetListDecode(list, &mask, def.slot);
 }
 
-// 0x800F2EA4
-s32 PartAction1GetTarget1(s32 a0) {
-    TargetListBuf list;
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        DecodePartActionTargets(a0, 0, &list);
-        if (list.count > 0) {
-            s32 limb = list.limbs[0];
-            TargetListDestroy(&list, -1);
-            return limb;
-        }
-        TargetListDestroy(&list, -1);
-    }
-    return -1;
-}
-
-// 0x800F2FA0
-s32 PartAction1GetTarget2(s32 a0) {
-    TargetListBuf list;
-    if (a0 >= 0) {
-        DecodePartActionTargets(a0, 0, &list);
-        if (list.count > 1) {
-            s32 limb = list.limbs[1];
-            TargetListDestroy(&list, -1);
-            return limb;
-        }
-        TargetListDestroy(&list, -1);
-    }
-    return -1;
-}
-
 // 0x800F3AF4
 s32 PartAction2GetTarget1(s32 a0) {
     TargetListBuf list;

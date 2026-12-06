@@ -11,7 +11,7 @@ void  fn_801F8238(u8* p, s32 a4);               // 0x801F8238 (small_801F.cpp)
 void  fn_801F8F34(u8* p, f32 v);                // 0x801F8F34 (small_801F.cpp)
 void  fn_801F8FA0(u8* p, f32 v);                // 0x801F8FA0 (small_801F.cpp)
 void  fn_801F8628(u8* obj, s8* src, s32 n);     // 0x801F8628
-s32   fn_80097064(f32* pos);      // 0x80097064
+
 void  fn_800A63B4(u8* p);                       // 0x800A63B4 (small_800A.cpp)
 u8*   fn_80138864(u8* p, s32 idx);              // 0x80138864
 s32   fn_801D3A60(s32 zone);                    // 0x801D3A60
@@ -56,31 +56,6 @@ u8* PlayerChargeCallback_Init(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x80096F6C
-// Takes the eight entries at +0x194 out and clears them, then puts each one back at the slot
-// index that fn_80097064 returns for its record position.
-void fn_80096F6C(u8* arg0) {
-    u8* saved[8];
-    s32 i;
-
-    for (i = 0; i < 8; i++) {
-        saved[i] = *(u8**)(arg0 + 0x194 + i * 4);
-        *(void**)(arg0 + 0x194 + i * 4) = 0;
-    }
-    for (i = 0; i < 8; i++) {
-        u8* p = saved[i];
-        u8* rec = *(u8**)(p + 0x4);
-        f32 pos[3];
-        s32 idx;
-
-        pos[0] = *(f32*)(rec + 0x0);
-        pos[1] = *(f32*)(rec + 0x4);
-        pos[2] = *(f32*)(rec + 0x8);
-        idx = fn_80097064(pos);
-        *(void**)(arg0 + 0x194 + idx * 4) = p;
-    }
-}
-
 // 0x800A4320
 // Checks the current entry in the list at +0x338 against the value at arg1; when the
 // test passes it calls fn_800A63B4 on that entry and advances the index at +0x360.
@@ -97,33 +72,6 @@ s32 fn_800A4320(u8* arg0, f32* arg1) {
         }
     }
     return 0;
-}
-
-// 0x800AEF48
-// Appends an entry (three values) to the 15-slot list whose count is at +0xB4.
-// Returns 1 when added, 0 when the list is full.
-s32 fn_800AEF48(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 idx = *(s32*)(arg0 + 0xB4);
-
-    if (idx >= 0xF) return 0;
-    *(s32*)(arg0 + idx * 4) = arg1;
-    *(s32*)(arg0 + idx * 4 + 0x3C) = arg2;
-    *(s32*)(arg0 + idx * 4 + 0x78) = arg3;
-    *(s32*)(arg0 + 0xB4) = idx + 1;
-    return 1;
-}
-
-// 0x800AEF98
-// Same as fn_800AEF48 but the middle value is always 0 and the last one is arg2.
-s32 fn_800AEF98(u8* arg0, s32 arg1, s32 arg2) {
-    s32 idx = *(s32*)(arg0 + 0xB4);
-
-    if (idx >= 0xF) return 0;
-    *(s32*)(arg0 + idx * 4) = arg1;
-    *(s32*)(arg0 + idx * 4 + 0x3C) = 0;
-    *(s32*)(arg0 + idx * 4 + 0x78) = arg2;
-    *(s32*)(arg0 + 0xB4) = idx + 1;
-    return 1;
 }
 
 // 0x800B999C
@@ -191,19 +139,6 @@ void fn_8012847C(u8* arg0, u32 arg1) {
         u8* obj = *(u8**)(arg0 + 0x4);
         *(u32*)(obj + 0x20) &= ~arg1;
     }
-}
-
-// 0x8012A75C
-// Clears the bits in arg1 from the flag word at +0x3C.
-void fn_8012A75C(u8* arg0, u32 arg1) {
-    *(u32*)(arg0 + 0x3C) &= ~arg1;
-}
-
-// 0x8012A780
-// Returns the sub-object at +0x1E0 of the world (arg0 is not read).
-u8* fn_8012A780(u8* arg0) {
-    (void)arg0;
-    return *(u8**)gWorldState + 0x1E0;
 }
 
 // 0x80132FE4

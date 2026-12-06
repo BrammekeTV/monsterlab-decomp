@@ -7,9 +7,7 @@ struct ScopedLock { u8 pad[4]; };
 
 // Helper types for the vtable and dispatch calls in this file.
 typedef void (*ObjMethod14Fn)(void* obj, s32 arg);
-typedef u8* (*GetPtrFn)(void* self);
-typedef u8* (*SetFloatsFn)(void* self, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
-typedef s32 (*DispatchFn)(void* obj, s32 id);
+
 typedef f32 (*GetFloatFn)(void* self);
 typedef void (*VecOutFn)(void* out, void* self, f32 t);
 
@@ -47,15 +45,14 @@ void    fn_801C83AC(u8* mgr, u8* item);                                         
 u8*     fn_801B3308(void);                                                               // 0x801B3308
 void    fn_801B3378(u8* p, u8* key);                                                     // 0x801B3378
 void    fn_80162990(u8* p, s32 h);                                                       // 0x80162990
-void    fn_801458B0(f32* quat, f32* a, f32* b);                                          // 0x801458B0
+
 BOOL    fn_80147554(s32 button);                                                         // 0x80147554
 f32     fn_800C3E84(u8* a);                                                              // 0x800C3E84
 void    fn_800C324C(u8* a, u8* b, f32 c);                                                // 0x800C324C
 void    fn_800AD29C(s32 a, u8* b);                                                       // 0x800AD29C
-u8*     fn_801DA788(u8* a3, s32 i);                                                      // 0x801DA788
+
 void    fn_8009C4EC(u8* arg0);                                                           // 0x8009C4EC
 
-extern u8  lbl_80348F38[];   // 0x80348F38 (dispatch table)
 extern u8  lbl_803C4298[];   // 0x803C4298
 extern u8  lbl_8040E5F0[];   // 0x8040E5F0 (frame effects object)
 extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
@@ -79,8 +76,7 @@ extern f32 lbl_805FDD1C;     // 0x805FDD1C
 extern f32 lbl_805FDD24;     // 0x805FDD24
 extern f32 lbl_805FDF98;     // 0x805FDF98
 extern f32 lbl_805FDFB4;     // 0x805FDFB4
-extern f32 lbl_805FE070;     // 0x805FE070
-extern f32 lbl_805FE074;     // 0x805FE074
+
 extern f32 lbl_805FE108;     // 0x805FE108
 extern f32 lbl_805FE11C;     // 0x805FE11C
 extern f32 lbl_805FE148;     // 0x805FE148
@@ -95,13 +91,6 @@ static s32 ClampIdx3(s32 v) {
     if (v < 0) return 0;
     if (v > 3) return 3;
     return v;
-}
-
-// Reinterprets a 32-bit return value as a float (the dispatch call hands back raw bits).
-static f32 S32BitsToF32(s32 v) {
-    union { s32 i; f32 f; } u;
-    u.i = v;
-    return u.f;
 }
 
 // Sets the four flag bits the render/update code uses on a sub-object at +0x20.
@@ -161,14 +150,6 @@ static void BroadcastSlotEvents(u8* self, u32 event) {
         ScopedLockDtor(&lk3, -1);
         EventSend(gEventMgr, b, NULL, event, 0, 0, 1, 0);
     }
-}
-
-// Dispatches through the table at lbl_80348F38: the object's type byte at +0xC picks the
-// entry, and the function at entry+0x30 is called with (sub-object at +0x8, id).
-static s32 DispatchByType(u8* d, s32 id) {
-    u8* obj = *(u8**)(d + 0x8);
-    u32 type = *(u8*)(d + 0xC);
-    return ((DispatchFn)*(void**)(lbl_80348F38 + type * 4 + 0x30))(obj, id);
 }
 
 // 0x8008B264
@@ -265,28 +246,6 @@ void fn_8009588C(u8* arg0) {
 void fn_80095A3C(u8* arg0) {
     BroadcastSlotEvents(arg0, 0x117741C3U);
     *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
-}
-
-// 0x8009875C
-// Computes the four floats of the target vector from the dispatch table and writes the offset result
-// (vector difference) into the sub-object at +0x5C..+0x68.
-void fn_8009875C(u8* arg0, u8* arg1) {
-    u8* t = fn_801DA788((*(GetPtrFn*)(*(u8**)arg0 + 0xC))(arg0), 0);
-    u8* obj = *(u8**)(t + 0x10);
-    u8* d = *(u8**)(obj + 0x70);
-    f32 A = S32BitsToF32(DispatchByType(d, 0x135));
-    f32 B = S32BitsToF32(DispatchByType(d, 0x136));
-    f32 C = S32BitsToF32(DispatchByType(d, 0x137));
-    f32 D = S32BitsToF32(DispatchByType(d, 0x138));
-    f32 dx = *(f32*)(arg1 + 0x0) - A;
-    f32 dy = *(f32*)(arg1 + 0x4) - B;
-    f32 dz = *(f32*)(arg1 + 0x8) - C;
-    f32 dw = *(f32*)(arg1 + 0xC) - D;
-    u8* t2 = fn_801DA788((*(SetFloatsFn*)(*(u8**)arg0 + 0xC))(arg0, dz, *(f32*)(arg1 + 0x8), dy, *(f32*)(arg1 + 0x4), dx, D), 0);
-    *(f32*)(t2 + 0x5C) = dx;
-    *(f32*)(t2 + 0x60) = dy;
-    *(f32*)(t2 + 0x64) = dz;
-    *(f32*)(t2 + 0x68) = dw;
 }
 
 // 0x8009A354
@@ -440,45 +399,6 @@ void fn_800AB468(u8* arg0, f32 arg1) {
     *(f32*)(sub + 0x0) = p0 + nx * s;
     *(f32*)(sub + 0x4) = p1 + ny * s;
     *(f32*)(sub + 0x8) = p2 + nz * s;
-    SetSubFlags(*(u8**)(arg0 + 0x4));
-}
-
-// 0x800AFF8C
-// Aims the sub-object at arg1: builds a rotation quaternion from the direction and up vector and stores it at +0xC..+0x18.
-void fn_800AFF8C(u8* arg0, u8* arg1) {
-    f32 Z = lbl_805FE070;
-    f32 O = lbl_805FE074;
-    u8* sub = *(u8**)(arg0 + 0x4);
-    f32 dx = *(f32*)(sub + 0x0) - *(f32*)(arg1 + 0x0);
-    f32 dy = *(f32*)(sub + 0x4) - *(f32*)(arg1 + 0x4);
-    f32 dz = *(f32*)(sub + 0x8) - *(f32*)(arg1 + 0x8);
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    f32 dir[3];
-    if (len2 == Z) {
-        dir[0] = Z;
-        dir[1] = Z;
-        dir[2] = Z;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        dir[0] = dx * inv;
-        dir[1] = dy * inv;
-        dir[2] = dz * inv;
-    }
-    f32 up[3];
-    up[0] = Z;
-    up[1] = Z;
-    up[2] = O;
-    f32 quat[4];
-    quat[0] = Z;
-    quat[1] = Z;
-    quat[2] = Z;
-    quat[3] = O;
-    fn_801458B0(quat, dir, up);
-    u8* sub2 = *(u8**)(arg0 + 0x4);
-    *(f32*)(sub2 + 0xC) = quat[0];
-    *(f32*)(sub2 + 0x10) = quat[1];
-    *(f32*)(sub2 + 0x14) = quat[2];
-    *(f32*)(sub2 + 0x18) = quat[3];
     SetSubFlags(*(u8**)(arg0 + 0x4));
 }
 

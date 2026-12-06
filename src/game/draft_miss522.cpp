@@ -28,45 +28,9 @@ u8* fn_800867CC(u8* p, s32 del) {
     return p;
 }
 
-// 0x8008CA44
-// Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_8008CA44(u8* p, s32 del) {
-    if (p != NULL) {
-        GameEntity_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x8008CC64
-// Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_8008CC64(u8* p, s32 del) {
-    if (p != NULL) {
-        GameEntity_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
 // 0x800A65AC
 // Deleting destructor: base dtor on the object, then free if del > 0.
 u8* fn_800A65AC(u8* p, s32 del) {
-    if (p != NULL) {
-        GameEntity_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x800ACD80
-// Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800ACD80(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {

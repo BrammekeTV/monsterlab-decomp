@@ -15,7 +15,7 @@ const char* AnimSetName(s32 id);                                  // 0x8020E370
 void  BufferFree(void* p);                                        // 0x801D4980
 void  CharacterStartReaction(void* ch);                           // 0x8004E3D0
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-u8*   GetGlobalSettings(void);                                    // 0x801D2BF8
+
 void* MemAllocDefault(u32 size);                                  // 0x801D4650
 BOOL  PathAtWaypoint(void* p);                                    // 0x800D56E0
 
@@ -28,14 +28,13 @@ s32   LimbNameAnimSetIndex(u8* p);                                         // 0x
 s32   LimbPlayNamedAnim(void* slot, const char* name, s32 loop);        // 0x8004F0DC
 s32   fn_800517C0(void);                                          // 0x800517C0
 void  fn_80123954(s32 v, u8* save);                               // 0x80123954
-s32   fn_80133134(void* world, s32 zone);                         // 0x80133134
-s32   fn_801333B0(void* world, s32 zone);                         // 0x801333B0
+
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
 void  fn_801B75AC(void* p);                                       // 0x801B75AC
 void  fn_801C7E9C(u8* item, u8* mgr);                             // 0x801C7E9C
-s32   fn_801D3A60(s32 zone);                                      // 0x801D3A60
+
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
 void  fn_801EBA20(void* list, void* item);                        // 0x801EBA20
 void  fn_801EF1A8(u8* heap, u8* arg);                             // 0x801EF1A8
@@ -64,7 +63,7 @@ extern u8   lbl_8047CAC0[];        // 0x8047CAC0 (main heap; second heap at +0x3
 extern u8*  lbl_803C7404;          // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern s32* lbl_805FB798;          // 0x805FB798 (per-pool requested byte counters)
 extern s32  lbl_805F95F8;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
-extern u32  lbl_805F81C0;          // 0x805F81C0 (movie state word)
+
 extern u8   lbl_805FB0E0[];        // 0x805FB0E0
 extern void* lbl_805FB1C8;         // 0x805FB1C8 (state record pointer)
 extern s32  lbl_805FB2CC;          // 0x805FB2CC (value saved as the first options field)
@@ -311,39 +310,6 @@ void SaveManager_SaveOptions(void) {
         }
         __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
     }
-}
-
-// 0x8012F408
-// TRUE when the zone's resources are loaded. Zone 0 needs the flag at +0x121; zones outside
-// 1..0x1FE count as loaded; special zone ranges come from the global settings.
-BOOL ZoneIsLoaded(void* world, s32 zone) {
-    u8* w = (u8*)world;
-    if (zone == 0 && *(u8*)(w + 0x121) == 0) return 0;
-    if (zone < 1 || zone >= 0x1FF) return 1;
-    if (fn_80133134(w, zone) != 0) return fn_801333B0(w, zone);
-
-    if (*(s32*)(GetGlobalSettings() + 0x68) + 1 <= zone) {
-        s32 a = *(s32*)(GetGlobalSettings() + 0x68);
-        s32 b = *(s32*)(GetGlobalSettings() + 0x7C);
-        s32 c = *(s32*)(GetGlobalSettings() + 0x6C);
-        s32 d = *(s32*)(GetGlobalSettings() + 0x70);
-        s32 e = *(s32*)(GetGlobalSettings() + 0x74);
-        s32 f = *(s32*)(GetGlobalSettings() + 0x78);
-        if (zone <= f + (e + (d + (c + (b + a))))) {
-            u8* rec = *(u8**)(w + 0xB0) + fn_801D3A60(zone) * 0x30;
-            if (*(s32*)(rec + 0x4) == 6 && zone == *(s32*)(rec + 0x8)) return 1;
-            return 0;
-        }
-    }
-    if (lbl_805F81C0 == 0 || lbl_805F81C0 == 3) {
-        if (zone <= *(s32*)(*(u8**)w + 0x4)) {
-            u8* rec = *(u8**)(w + 0xB0) + fn_801D3A60(zone) * 0x30;
-            if (*(s32*)(rec + 0x4) == 6 && zone == *(s32*)(rec + 0x8)) return 1;
-        }
-        return 0;
-    }
-    if (lbl_805F81C0 == 2 && zone == 1) return 1;
-    return 0;
 }
 
 // 0x8016195C

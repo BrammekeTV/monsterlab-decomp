@@ -26,8 +26,7 @@ void  fn_801C9B60(u8* p, f32 dt);                             // 0x801C9B60
 void  fn_801CD790(u8* node, u8* mgr, f32 dt);                           // 0x801CD790
 void  fn_801D6A4C(void* cam, const f32* mtx);                 // 0x801D6A4C
 s32 fn_801DA34C(u8* a, u8* b);                                      // 0x801DA34C (callback stored below)
-BOOL  fn_801E7460(u8* base, u16* id);                         // 0x801E7460
-void  fn_801EA3C8(u8* entry, f32 v);                          // 0x801EA3C8
+
 void  fn_801EBA20(void* list, void* item);                    // 0x801EBA20
 u32   strlen(const char* s);
 void* memset(void* p, int c, unsigned long n);
@@ -41,15 +40,11 @@ extern const char lbl_805F8200[];                             // 0x805F8200 (emp
 extern u32 lbl_805F9614;                                      // 0x805F9614
 extern u8  lbl_805FB6C0;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
 extern s32 lbl_805FB750;                                      // 0x805FB750
-extern u8* lbl_805FB8D8;                                      // 0x805FB8D8 (effect pool: entries of 0x80 bytes)
+
 extern u32 lbl_80601100;                                      // 0x80601100 (cached MoveEntityTask hash)
 extern f32 lbl_805FFB68;                                      // 0x805FFB68
 extern f32 lbl_805FFB70;                                      // 0x805FFB70
 extern f32 lbl_805FFE18;                                      // 0x805FFE18
-extern f32 lbl_80600028;                                      // 0x80600028
-extern f32 lbl_8060002C;                                      // 0x8060002C
-extern f32 lbl_80600030;                                      // 0x80600030
-extern f32 lbl_80600034;                                      // 0x80600034
 
 // 0x8018E0CC
 // UIHashTree insert: node (+0 key, +8 parent, +0xC left, +0x10 right); tree has root/min/max at +0/+4/+8.
@@ -384,37 +379,6 @@ void fn_801D6E4C(u8* unused, f32* m, f32* cam) {
     cam[10] = t[10];
     cam[11] = t[11];
     fn_8016E304(cam);
-}
-
-// 0x801EAE20
-// Effect pool update: runs fn_801EA3C8 on the entry of id (+0x24); the entry of id2 (+0x34) gets
-// +0x40 = 1 / max(1/x, eps) where x is the first float of the first entry (0 when ~0). Stores dt at
-// +0x14 and sets bit 2 of +0x38.
-void fn_801EAE20(u8* p, f32 dt) {
-    u16 id = *(u16*)(p + 0x24);
-    u8* pool = lbl_805FB8D8;
-    u16 idTmp = id;
-    u8* e1 = fn_801E7460(pool, &idTmp) ? pool + ((id & 0xFF) << 7) : NULL;
-    if (e1 != NULL) {
-        fn_801EA3C8(e1, dt);
-        u16 id2 = *(u16*)(p + 0x34);
-        pool = lbl_805FB8D8;
-        u16 id2Tmp = id2;
-        u8* e2 = fn_801E7460(pool, &id2Tmp) ? pool + ((id2 & 0xFF) << 7) : NULL;
-        if (e2 != NULL) {
-            f32 v = *(f32*)(e1 + 0x0);
-            f32 r;
-            if (v > lbl_80600030 && v < lbl_8060002C) {
-                r = lbl_80600028;
-            } else {
-                r = lbl_80600034 / v;
-            }
-            if (r > lbl_80600030 && r < lbl_8060002C) r = lbl_8060002C;
-            *(f32*)(e2 + 0x40) = lbl_80600034 / r;
-        }
-    }
-    *(f32*)(p + 0x14) = dt;
-    *(u32*)(p + 0x38) |= 2;
 }
 
 // 0x8019EE40

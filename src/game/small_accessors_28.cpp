@@ -5,18 +5,13 @@
 // the Win32 build. The int cells keep their lbl_ names: nothing in the code that touches them names them yet.
 #include "types.h"
 
-extern u8 lbl_805F8F20[];
 extern s32 lbl_805FAF90;
 extern u8* lbl_805FB010;
 extern s32 lbl_805FB0D8;
 extern u8 lbl_805FB128[];
 extern u8* lbl_805FB134;
 extern u8 lbl_805FB140[];
-extern s32 lbl_805FB26C;
-extern s32 lbl_805FB270;
-extern s32 lbl_805FB274;
-extern s32 lbl_805FB278;
-extern u8 lbl_805FB28C[];
+
 extern s32 lbl_805FB438;
 extern u8 lbl_805FB650[];
 extern u8* lbl_805FB800;
@@ -24,7 +19,7 @@ extern s32 lbl_805FB9EC;
 extern f32 lbl_805FD300;
 extern f32 lbl_805FD304;
 extern f32 lbl_805FD800;
-extern f32 lbl_805FDA28;
+
 extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
 extern f32 lbl_805FFD54;
@@ -414,12 +409,6 @@ extern "C" void fn_8007C5B4(u8* a3, u8* out1, u8* out2) {
     *(f32*)(out2 + 0x4) = v3;
 }
 
-// 0x8008CDFC
-extern "C" void fn_8008CDFC(u8* a3, u8* a4) {
-    if (a4 != 0) *(u8**)(a3 + 0x27C) = a4;
-    if (*(s32*)(a3 + 0x26C) == 3) *(f32*)(a3 + 0x2B4) = *(f32*)(a3 + 0x2B4) * lbl_805FDA28;
-}
-
 // 0x801C911C
 extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
     f32 span = *(f32*)(a3 + 0x8) - *(f32*)(a3 + 0x4);
@@ -458,36 +447,6 @@ extern "C" u8* fn_80078BB0(void) {
     return *(u8**)lbl_805FB140;
 }
 
-// 0x80119FF4
-extern "C" s32 IngredientSelection_GetRecipe(void) {
-    return *(s32*)lbl_805F8F20;
-}
-
-// 0x80119FFC
-extern "C" s32 IngredientSelection_GetKeyIngredient(void) {
-    return lbl_805FB26C;
-}
-
-// 0x8011A004
-extern "C" s32 IngredientSelection_GetSecondaryIngredient(void) {
-    return lbl_805FB270;
-}
-
-// 0x8011A00C
-extern "C" s32 IngredientSelection_GetPart(void) {
-    return lbl_805FB274;
-}
-
-// 0x8011A014
-extern "C" s32 IngredientSelection_GetEnhancementDefect(void) {
-    return lbl_805FB278;
-}
-
-// 0x8011A044
-extern "C" s32 IngredientSelection_GetStoredText(void) {
-    return *(s32*)lbl_805FB28C;
-}
-
 // 0x80140CE0
 extern "C" s32 fn_80140CE0(void) {
     return lbl_805FB438;
@@ -511,11 +470,6 @@ extern "C" s32 fn_801F38F0(void) {
 // 0x80070450
 extern "C" void fn_80070450(s32 a3) {
     *(s32*)lbl_805FB128 = a3;
-}
-
-// 0x8011A03C
-extern "C" void IngredientSelection_SetStoredText(s32 a3) {
-    *(s32*)lbl_805FB28C = a3;
 }
 
 // 0x8018C8EC

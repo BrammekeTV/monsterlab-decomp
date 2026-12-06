@@ -20,7 +20,7 @@ void  fn_8006784C(u8* self);                                                    
 s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d); // 0x80138C40
 void  fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                     // 0x801B154C
 void  fn_801B1778(u8* p, s32 a);                                                // 0x801B1778
-u8*   fn_801F06FC(void);                                                        // 0x801F06FC (world params block)
+
 }
 
 extern "C++" u8   gWorldState[];          // 0x803E6D00
@@ -312,89 +312,6 @@ void fn_800A43C0(u8* arg0, u32 arg1) {
     FreeTree((u8*)&pair20[1], pair20[2]);
     FreeTree((u8*)tmp30, tmp30[1]);
     FreeTree((u8*)tmp3C, tmp3C[1]);
-}
-
-// 0x80129CC8
-// Lays out the world's zone-slot tables inside the world state's shared pool (+0x21E0): the zone
-// slot array (+0x1A4, count+1 entries of gZoneResourceSize bytes), each slot's two entity tables
-// (+0x120 / +0x12C) and the per-slot arrays at +0x1B0, +0x1BC, +0x1C8 and +0x1D4.
-void fn_80129CC8(u8* arg0) {
-    u8* cursorB = arg0 + 0x21E0;     // shared pool cursor
-    u8* cursorA;                     // cursor inside the current slot
-
-    s32 n = GS(0x80) + GS(0x68) + GS(0x84) + GS(0x88) + GS(0x8C) + GS(0x90) + GS(0x94) + GS(0x98) +
-            GS(0x6C) + GS(0x70) + GS(0x74) + GS(0x78) + GS(0x7C) + 1;
-    *(u8**)(arg0 + 0x1A4) = cursorB;
-    *(s32*)(arg0 + 0x1A8) = n;
-    *(s32*)(arg0 + 0x1AC) = 0;
-
-    s32 perSlot = GS(0x34) * 0x54;
-    s32 slots = GS(0x80) + GS(0x68) + GS(0x84) + GS(0x88) + GS(0x8C) + GS(0x90) + GS(0x94) +
-                GS(0x98) + GS(0x6C) + GS(0x70) + GS(0x74) + GS(0x78) + GS(0x7C) + 1;
-    cursorB += (perSlot + 0x148) * slots;
-
-    for (s32 i = 0;; i++) {
-        s32 count = GS(0x80) + GS(0x68) + GS(0x84) + GS(0x88) + GS(0x8C) + GS(0x90) + GS(0x94) +
-                    GS(0x98) + GS(0x6C) + GS(0x70) + GS(0x74) + GS(0x78) + GS(0x7C) + 1;
-        if (!(i < count)) break;
-
-        u8* slot = *(u8**)(arg0 + 0x1A4) + i * gZoneResourceSize;
-        cursorA = slot + 0x140;
-        *(u8**)(slot + 0x114) = slot + 0x140;
-        *(s32*)(slot + 0x118) = GS(0x34);
-        *(s32*)(slot + 0x11C) = 0;
-        cursorA += GS(0x34) * 0x54;
-
-        s32 nFirst = *(s32*)(fn_801F06FC() + 0x4);
-        s32 nSecond = *(s32*)(fn_801F06FC() + 0x0);
-        u8** cursor = &cursorA;
-
-        // Slots in these index ranges keep one entry per table (bounds are cumulative counters).
-        s32 c1 = GS(0x6C) + GS(0x68) + GS(0x70) + GS(0x74) + GS(0x78) + GS(0x7C);
-        s32 c2 = c1 + GS(0x80);
-        s32 c3 = c2 + GS(0x84);
-        s32 c4 = c3 + GS(0x88);
-        BOOL single = (i > c1 && i <= c2) || (i > c2 && i <= c3) || (i > c3 && i <= c4) ||
-                      (i > GS(0x68) && i <= c1);
-        if (single) {
-            nFirst = 1;
-            nSecond = 1;
-        } else {
-            cursorA += 8;
-            cursor = &cursorB;
-        }
-
-        *(u8**)(slot + 0x120) = *cursor;
-        *(s32*)(slot + 0x124) = nFirst;
-        *(s32*)(slot + 0x128) = 0;
-        *cursor += nFirst * 4;
-        *(u8**)(slot + 0x12C) = *cursor;
-        *(s32*)(slot + 0x130) = nSecond;
-        *(s32*)(slot + 0x134) = 0;
-        *cursor += nSecond * 4;
-    }
-
-    // Per-slot arrays that follow the slot tables in the pool (4, 4, 4 and 12 bytes per entry).
-    s32 total = GS(0x80) + GS(0x68) + GS(0x84) + GS(0x88) + GS(0x8C) + GS(0x90) + GS(0x94) +
-                GS(0x98) + GS(0x6C) + GS(0x70) + GS(0x74) + GS(0x78) + GS(0x7C) + 1;
-    *(u8**)(arg0 + 0x1B0) = cursorB;
-    *(s32*)(arg0 + 0x1B4) = total;
-    *(s32*)(arg0 + 0x1B8) = 0;
-
-    cursorB += total * 4;
-    *(u8**)(arg0 + 0x1BC) = cursorB;
-    *(s32*)(arg0 + 0x1C0) = total;
-    *(s32*)(arg0 + 0x1C4) = 0;
-
-    cursorB += total * 4;
-    *(u8**)(arg0 + 0x1C8) = cursorB;
-    *(s32*)(arg0 + 0x1CC) = total;
-    *(s32*)(arg0 + 0x1D0) = 0;
-
-    cursorB += total * 0xC;
-    *(u8**)(arg0 + 0x1D4) = cursorB;
-    *(s32*)(arg0 + 0x1D8) = total;
-    *(s32*)(arg0 + 0x1DC) = 0;
 }
 
 }  // extern "C"

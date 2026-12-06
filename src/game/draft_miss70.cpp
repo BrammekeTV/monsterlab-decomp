@@ -1,11 +1,9 @@
 #include "types.h"
 
 extern "C++" void* gScreenSets;                                 // 0x805FB654
-extern "C++" s32 RobotEvolutionExperiment_SmasherCheckImpactFrame(u8* obj); // small_8009c.cpp (C++ linkage)
-extern "C++" s32 RobotEvolutionExperiment_SmasherHitSomething(u8* obj);     // small_8009c.cpp (C++ linkage)
 
 extern "C" {
-s32   RegisterScriptFunc(const char* name, s32 type, void* fn); // 0x801DC91C
+
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 u8*   fn_8006FBDC(void);
@@ -15,20 +13,12 @@ u8*   fn_8021F350(u8* p, s32 idx);
 void  fn_80076584(u8* mgr, s32 idx, u8* item);                  // 0x80076584
 void  fn_800765D0(u8* mgr, s32 idx);                            // 0x800765D0
 u8*   fn_800C73EC(u8* h);                                       // 0x800C73EC (leaf file declares s32 return)
-void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0; 4th arg is a pointer in the asm
+
 int   SysSprintf(char* buf, const char* fmt, ...);
 u8*   fn_801094F4(char* name, s32 flags);                       // 0x801094F4
 void  fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8
 u8*   fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
-void  RobotEvolutionExperiment_SmasherIdling(u8* obj);         // small_8009b.cpp
-void  RobotEvolutionExperiment_SmasherDropping(u8* obj);       // small_8009b.cpp
-void  RobotEvolutionExperiment_SmasherRaising(u8* obj);        // small_8009b.cpp
-void  RobotEvolutionExperiment_SmasherHit(u8* obj);            // not defined in repo yet, signature assumed
-void  RobotEvolutionExperiment_SmasherMiss(u8* obj);           // not defined in repo yet, signature assumed
 
-extern u8  lbl_8035C0A0[];          // smasher callback names
-extern u8  lbl_8047C760[];          // effect manager
 extern const char* lbl_805F8F90;    // string prefix pointer
 extern const char  lbl_8036D2E4[];  // format string
 extern const char  lbl_8036D2F8[];  // format string
@@ -37,7 +27,7 @@ extern f32 lbl_805FB168;
 extern f32 lbl_805FDEB4;
 extern f32 lbl_805FDEB8;
 extern f32 lbl_805FE468;
-extern f32 lbl_805FE618;
+
 }
 
 extern "C" {
@@ -74,18 +64,6 @@ void fn_800779F4(u8* p) {
     }
 }
 
-// 0x80093934
-// Registers the smasher script callbacks from the name table lbl_8035C0A0.
-s32 RobotEvolutionExperiment_RegisterSmasherScripts(void) {
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x00), 0x4E, (void*)RobotEvolutionExperiment_SmasherIdling);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x28), 0x4E, (void*)RobotEvolutionExperiment_SmasherDropping);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x58), 0x4E, (void*)RobotEvolutionExperiment_SmasherRaising);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x80), 0x4E, (void*)RobotEvolutionExperiment_SmasherHit);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0xA4), 0x4E, (void*)RobotEvolutionExperiment_SmasherMiss);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0xCC), 0x1D, (void*)RobotEvolutionExperiment_SmasherCheckImpactFrame);
-    return RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x100), 0x1D, (void*)RobotEvolutionExperiment_SmasherHitSomething);
-}
-
 // 0x800A7960
 // Writes lbl_805FDEB4 + lbl_805FDEB8 * lbl_805FB168 to the float at the fourth argument.
 s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
@@ -110,24 +88,6 @@ u8* fn_800C79C0(u8* arg0) {
         }
     }
     return NULL;
-}
-
-// 0x800D5B1C
-// Clears the effect slot at sub+0x50 (releasing it through fn_801C83AC) and spawns an effect at the given position.
-void PathSpawnNodeEffect(u8* arg0, s32 arg1, f32* arg2) {
-    u8* sub = *(u8**)(*(u8**)arg0 + 0x14);
-    if (sub != NULL) {
-        if (*(u8**)(sub + 0x50) != NULL) {
-            fn_801C83AC(lbl_8047C760, *(u8**)(sub + 0x50));
-            *(s32*)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = 0;
-        }
-        f32 vec[4];
-        vec[0] = arg2[0];
-        vec[1] = arg2[1];
-        vec[2] = arg2[2];
-        vec[3] = lbl_805FE618;
-        SpawnEffectAt(lbl_8047C760, (u32)arg1, vec, (u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50));
-    }
 }
 
 // 0x8011ED38

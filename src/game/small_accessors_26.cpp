@@ -12,10 +12,7 @@ extern f32 lbl_805FD6F0;
 extern f32 lbl_805FD800;
 extern f32 lbl_805FD848;
 extern f32 lbl_805FD928;
-extern f32 lbl_805FDA08;
-extern f32 lbl_805FDA1C;
-extern f32 lbl_805FDB00;
-extern f32 lbl_805FDBA0;
+
 extern f32 lbl_805FDC50;
 extern f32 lbl_805FDE40;
 extern f32 lbl_805FE108;
@@ -173,37 +170,6 @@ extern "C" void fn_80087EAC(u8* a3) {
 extern "C" void fn_80087EF0(u8* a3) {
     f32 t0 = lbl_805FD928;
     *(f32*)(a3 + 0x8c) = t0;
-}
-
-// 0x8008CAA4
-extern "C" void fn_8008CAA4(u8* a3) {
-    f32 t0 = lbl_805FDA08;
-    *(s32*)(a3 + 0x264) = 0;
-    *(f32*)(a3 + 0x268) = t0;
-}
-
-// 0x8008D670
-extern "C" void fn_8008D670(u8* a3) {
-    f32 t0 = lbl_805FDA1C;
-    *(f32*)(a3 + 0x308) = t0;
-}
-
-// 0x80091D04
-extern "C" void fn_80091D04(u8* a3) {
-    f32 t0 = lbl_805FDB00;
-    *(s32*)(a3 + 0x0) = 0;
-    *(s32*)(a3 + 0x4) = -1;
-    *(s32*)(a3 + 0x8) = -1;
-    *(u8*)(a3 + 0xc) = 0;
-    *(f32*)(a3 + 0x10) = t0;
-}
-
-// 0x80097574
-extern "C" void fn_80097574(u8* a3) {
-    f32 t0 = lbl_805FDBA0;
-    *(s32*)(a3 + 0x0) = 0;
-    *(s32*)(a3 + 0x4) = -1;
-    *(f32*)(a3 + 0x1c) = t0;
 }
 
 // 0x8009ABBC

@@ -25,19 +25,8 @@ void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
 
 u8*   GetGlobalSettings(void);
 void  GameLog(int level, int category, const char* fmt, ...);
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
+
 BOOL  ZoneIsLoaded(void* world, s32 zone);
-void  ZoneSlotInit(void* slot);
-s32   fn_801D3A60(s32 zone);                            // 0x801D3A60
-void  HudShowConversation(void* hud, s32 conversation); // 0x8001B0B8
-void  HudUpdateScreens(void* screens, f32 dt);          // 0x801BB5BC
-void  fn_8001B164(u8* hud);                             // 0x8001B164
-void  fn_8001B128(void* hud);                           // 0x8001B128
-u8*   fn_8001B044(u8* hud, u32 key);                    // 0x8001B044
-void  HudSendEvent(void* mgr, s32 id, int a, int b);     // 0x801BBB68
-void ConversationUpdate(f32 dt);                              // 0x80051940
-void  SessionUpdateDisabled(u8* p, f32 dt);             // 0x80012B5C
-void  GameUpdateCountdownTimer(u8* p, f32 dt);                       // 0x80012CB0
 
 void  MonsterBuildPreset(u8* m, s32 preset);
 void  MonsterSetName(void* monster, const char* name);
@@ -140,11 +129,11 @@ extern s32 lbl_805FB01C;            // 0x805FB01C
 extern s32 lbl_805FB020;            // 0x805FB020
 extern s32 lbl_805FB038;            // 0x805FB038
 extern s8 lbl_805FB025;             // 0x805FB025
-extern const char lbl_80375BDC[];   // 0x80375BDC (ZoneLoadAsync: queue full message)
+
 extern u8 gGame[];
 extern u8 lbl_803C4298[];           // 0x803C4298
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
-extern f32 lbl_805FB918;            // 0x805FB918
+
 extern const char lbl_80381868[];   // 0x80381868 (UI string block)
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 extern u8 lbl_8047C760[];           // 0x8047C760 (effect manager)
@@ -179,7 +168,7 @@ extern "C++" s32 gZoneResourceSize; // 0x805FB94C
 struct StringTable;
 extern "C++" StringTable* gStringTable;  // 0x805FB910
 extern "C++" void* gStringTable2;        // 0x805FB90C
-extern "C++" void* gEventMgr;      // 0x805FB6C8
+
 extern "C++" void* gObjDb;          // 0x805FB180
 extern "C++" u8 gWorldState[];      // 0x803E6D00
 
@@ -291,33 +280,6 @@ void UnspawnAttachedParticle(void* a0, u32 a1) {
     }
 }
 
-// 0x80132344
-// Removes the zone entry (16-byte records at world+0x284, count at +0x290) matching zone:
-// calls its callback (+4) with the zone resource and the record's arg (+8), then shifts the
-// following records down.
-void WorldSetZoneActive(u8* world, s32 zone) {
-    s32 n = *(s32*)(world + 0x290);
-    s32 i = 0;
-    while (i < n && zone != *(s32*)(*(u8**)(world + 0x284) + i * 0x10)) i++;
-    if (i < n) {
-        u8* rec = *(u8**)(world + 0x284) + i * 0x10;
-        typedef void (*Cb)(u8*, s32);
-        Cb cb = *(Cb*)(rec + 0x4);
-        if (cb != NULL) {
-            cb(*(u8**)(*(u8**)world + 0x1A4) + zone * gZoneResourceSize, *(s32*)(rec + 0x8));
-        }
-        while (i < *(s32*)(world + 0x290) - 1) {
-            u8* t = *(u8**)(world + 0x284) + i * 0x10;
-            i++;
-            *(s32*)(t + 0x0) = *(s32*)(t + 0x10);
-            *(s32*)(t + 0x4) = *(s32*)(t + 0x14);
-            *(s32*)(t + 0x8) = *(s32*)(t + 0x18);
-            *(s32*)(t + 0xC) = *(s32*)(t + 0x1C);
-        }
-        *(s32*)(world + 0x290) = *(s32*)(world + 0x290) - 1;
-    }
-}
-
 // Sum of the 13 capacity counters in the global settings (+0x34..+0x64): total zone slots.
 static s32 ZoneSlotCapacity(void) {
     s32 n = 0;
@@ -347,166 +309,6 @@ static void ZoneEntity(u8* zr, s32 i, u8** rec, u8** item) {
     } else {
         *item = *(u8**)(*(u8**)(zr + 0x12c) + (i - n) * 4);
         *rec = *(u8**)(zr + 0x90) + (i - n) * 0x40;
-    }
-}
-
-// 0x8012E93C
-// Sends event to every entity of zone 0's resource whose record passes the filters (bit idx of
-// +0x1C if idx != 0, mask against +0x20 if mask != 0) and whose owner at +4 has the u16 at +0x30
-// equal to zone; then the same for the resource of zone itself when it is loaded (no owner check).
-void WorldBroadcastToZone(void* unused, u32 event, s32 a, s32 b, s32 idx, s32 zone, s32 mask) {
-    s32 bit = 1 << idx;
-    u8* zr0 = *(u8**)(*(u8**)gWorldState + 0x1a4);
-    s32 total = *(s32*)(zr0 + 0x94) + *(s32*)(zr0 + 0x98);
-    for (s32 i = 0; i < total; i++) {
-        u8* rec;
-        u8* item;
-        ZoneEntity(*(u8**)(*(u8**)gWorldState + 0x1a4), i, &rec, &item);
-        if ((idx == 0 || (*(s32*)(rec + 0x1c) & bit)) && (mask == 0 || (*(s32*)(rec + 0x20) & mask)) &&
-            item != NULL) {
-            u8* owner = *(u8**)(item + 0x4);
-            if (owner != NULL && (s32)*(u16*)(owner + 0x30) == zone) {
-                EventSend(gEventMgr, item, item, event, a, b, 1, 0);
-            }
-        }
-    }
-    if (ZoneIsLoaded(gWorldState, zone) && zone >= 0) {
-        u8* zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + zone * gZoneResourceSize;
-        s32 total2 = *(s32*)(zr + 0x94) + *(s32*)(zr + 0x98);
-        for (s32 i = 0; i < total2; i++) {
-            u8* rec;
-            u8* item;
-            ZoneEntity(*(u8**)(*(u8**)gWorldState + 0x1a4) + zone * gZoneResourceSize, i, &rec, &item);
-            if ((idx == 0 || (*(s32*)(rec + 0x1c) & bit)) && (mask == 0 || (*(s32*)(rec + 0x20) & mask)) &&
-                item != NULL) {
-                EventSend(gEventMgr, item, item, event, a, b, 1, 0);
-            }
-        }
-    }
-}
-
-// 0x8013022C
-// Re-initialises the world's zone slots (0x30 bytes each, count = sum of the settings capacities)
-// and resets the zone queue state.
-void WorldResetQueues(u8* world) {
-    s32 i = 0;
-    s32 off = 0;
-    while (i < ZoneSlotCapacity()) {
-        ZoneSlotInit(*(u8**)(world + 0xb0) + off);
-        i++;
-        off += 0x30;
-    }
-    i = 0;
-    while (i < ZoneSlotCapacity()) i++;  // original loops here with an empty body
-    *(s32*)(world + 0x1a8) = -1;
-    *(s32*)(world + 0xc0) = -1;
-    *(s32*)(world + 0xe0) = 0;
-    *(s32*)(*(u8**)world + 0xc) = 0;
-    *(s32*)(world + 0xbc) = 0;
-    *(u16*)(world + 0xc4) = 0;
-    *(u8*)(world + 0xf4) = 0;
-    *(u8*)(world + 0x110) = 1;
-    *(u8**)(world + 0x1c0) = world + 0x1c4;
-    *(s32*)(world + 0x1bc) = 0x10;
-    *(s32*)(world + 0x1b8) = -1;
-    *(s32*)(world + 0x1b4) = -1;
-    *(s32*)(world + 0x1b0) = 0;
-    *(s32*)(world + 0x290) = 0;
-}
-
-// 0x80132098
-// Queues zone for loading: rejects invalid zone ids and a full queue; returns 1 if already
-// queued; if the zone is already loaded clears bit 0x10 of its slot flags and runs cb(zoneRes,
-// arg) right away; otherwise appends {zone, cb, arg, flags} to the 16-byte queue at +0x284.
-s32 ZoneLoadAsync(u8* world, s32 zone, s32 flags, void (*cb)(u8*, s32), s32 arg) {
-    if (zone < 1) return 0;
-    s32 maxZone = *(s32*)(GetGlobalSettings() + 0x80);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x68);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x84);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x88);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x8c);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x90);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x94);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x98);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x6c);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x70);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x74);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x78);
-    maxZone += *(s32*)(GetGlobalSettings() + 0x7c);
-    if (zone >= maxZone + 1) return 0;
-    s32 n = *(s32*)(world + 0x290);
-    if (n == ZoneSlotCapacity()) {
-        GameLog(3, 0, lbl_80375BDC);
-        return 0;
-    }
-    for (s32 i = 0; i < n; i++) {
-        if (zone == *(s32*)(*(u8**)(world + 0x284) + i * 0x10)) return 1;
-    }
-    if (ZoneIsLoaded(world, zone)) {
-        u8* slot = *(u8**)(world + 0xb0) + fn_801D3A60(zone) * 0x30;
-        *(u32*)(slot + 0xc) &= ~0x10u;
-        if (cb != NULL) cb(*(u8**)(*(u8**)world + 0x1a4) + zone * gZoneResourceSize, arg);
-        return 1;
-    }
-    u8* rec = *(u8**)(world + 0x284) + *(s32*)(world + 0x290) * 0x10;
-    *(s32*)rec = zone;
-    rec = *(u8**)(world + 0x284) + *(s32*)(world + 0x290) * 0x10;
-    *(void**)(rec + 0x4) = (void*)cb;
-    rec = *(u8**)(world + 0x284) + *(s32*)(world + 0x290) * 0x10;
-    *(s32*)(rec + 0x8) = arg;
-    rec = *(u8**)(world + 0x284) + *(s32*)(world + 0x290) * 0x10;
-    *(s32*)(rec + 0xc) = flags;
-    *(s32*)(world + 0x290) = *(s32*)(world + 0x290) + 1;
-    return 1;
-}
-
-// 0x800D83C8
-// Per-frame world/HUD update (only in state 5 of lbl_803C4298, and only when the object at
-// gGame+0xD614, if used, allows it): shows queued conversations, updates the HUD screens, runs
-// the session updates and counts down the timer at gGame+0x7CC.
-void WorldUpdate(u8* world, int unused, f32 dt) {
-    u8* obj = NULL;
-    if (*(s32*)(world + 0x28) == 2) obj = *(u8**)(gGame + 0xD614);
-    if (*(s32*)(lbl_803C4298 + 0x18) != 5) return;
-    if (!(obj == NULL || *(s32*)(obj + 0xa00) != 0)) return;
-
-    u8* hud = *(u8**)(world + 0x44);
-    if (*(u8*)(hud + 0x430) != 0) {
-        fn_8001B164(hud);
-        EventSend(gEventMgr, *(void**)(*(u8**)(world + 0x44) + 0x434), NULL, 0x307B3C9Fu, 0, 0, 0, 0);
-        s32 conv = *(s32*)(world + 0x0);
-        if (conv != 0 && *(s32*)*(u8**)(world + 0x44) == 0) {
-            HudShowConversation(*(u8**)(world + 0x44), conv);
-            *(s32*)(world + 0x30) = *(s32*)(world + 0x0);
-            *(s32*)(world + 0x0) = 0;
-        }
-    }
-    if (*(s32*)(*(u8**)(world + 0x44) + 0x42c) != 0) fn_8001B128(*(u8**)(world + 0x44));
-    s32 pending = *(s32*)(world + 0x38);
-    if (pending != 0 && *(s32*)(world + 0x28) != 4 && *(s32*)(lbl_805FBBE0 + 0xa1c) == 0) {
-        HudShowConversation(*(u8**)(world + 0x44), pending);
-        *(s32*)(world + 0x38) = 0;
-    }
-    void* screens = *(void**)(*(u8**)(world + 0x44) + 0x434);
-    if (screens != NULL) {
-        HudUpdateScreens(screens, dt);
-        if (*(s32*)(world + 0x34) != 0) {
-            u8* h = *(u8**)(world + 0x44);
-            u8* cur = fn_8001B044(h, *(u32*)(world + 0x30));
-            if (**(u8***)(h + 0x24) == cur) {
-                HudSendEvent(*(void**)(h + 0x434), *(s32*)(world + 0x34), 0, 0);
-                *(s32*)(world + 0x34) = 0;
-            }
-        }
-    }
-    ConversationUpdate(dt);
-    SessionUpdateDisabled(gGame + 0x5c8, dt);
-    GameUpdateCountdownTimer(gGame + 0x5c8, dt);
-    f32 t = *(f32*)(gGame + 0x7cc);
-    if (t > 0.0f) {
-        t = t - lbl_805FB918;
-        *(f32*)(gGame + 0x7cc) = t;
-        if (t <= 0.0f) *(f32*)(gGame + 0x7cc) = 0.0f;
     }
 }
 

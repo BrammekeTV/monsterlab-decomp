@@ -81,21 +81,6 @@ extern u8*         lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
 
 static inline BOOL PartAlive(const PartInstance* p) { return p != NULL && PartGetCurrentHealth(p) > 0; }
 
-// 0x801ED314
-// Sets the flag bits of a waypoint-params byte: bit 7 (0x80) means "already set", otherwise
-// mode 1 sets bit 7 and any other mode ORs in its low 4 bits.
-// The reference word is read and written as a whole so the code does not depend on byte order.
-void WaypointParamsInit(void* params, int a) {
-    u8* p = (u8*)params;
-    u8 v = NodeRefByte0(NodeRefWord(p));
-    if (v & 0x80) return;
-    if (a == 1) {
-        NodeRefSetByte0(p, (u8)(v | 0x80));
-    } else {
-        NodeRefSetByte0(p, (u8)(v | (a & 0xF)));
-    }
-}
-
 // 0x8004DE74
 // Applies damage to the five limb parts of a monster: clamps health at 0 (calling slot 0x18 of
 // the limb's effect object under a lock when a limb other than 1 or 4 dies), then, if it is the

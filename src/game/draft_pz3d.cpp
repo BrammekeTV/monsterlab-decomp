@@ -15,8 +15,6 @@ void fn_8015DDEC(void);                 // 0x8015DDEC
 BOOL UIInput_Pressed(void* obj, u32 mask);  // 0x801982A8       // 0x805FB670 (screen set id table, see game_ui.cpp)
 
 extern "C" {
-void*  memset(void* p, int c, unsigned long n);
-char*  strcpy(char* d, const char* s);
 
 f32    AnimGetFrame(void* anim, f32 fps);                         // 0x8018C014
 void*  EventPost(s32 id, void* sender);                           // 0x801F3918
@@ -27,7 +25,7 @@ void   fn_800446BC(void* cam, s32 v);                             // 0x800446BC
 void   fn_8010AB3C(void);                                         // 0x8010AB3C
 void   fn_80121434(u8* v, f32 a, f32 b);                          // 0x80121434
 void   fn_8012145C(u8* v, f32 x, f32 y, f32 z);                   // 0x8012145C
-u32    fn_80143A5C(const char* s);                                // 0x80143A5C (name hash)
+
 void   fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 (rotate quat about axis)
 void    fn_80151644(s32 a, s32 b, u8* quad);                       // 0x80151644
@@ -49,7 +47,7 @@ s32 fn_8019CCAC(u8* self);                                      // 0x8019CCAC
 u8*    fn_801B35C8(u8* p, s32 a);                                 // 0x801B35C8
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
-u32 fn_801E6934(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags);  // 0x801E6934
+
 void   fn_801F0668(s32 a);                                        // 0x801F0668
 void   fn_801F5E44(void);                                         // 0x801F5E44
 void   fn_801F5E48(void* a, s32 b);                               // 0x801F5E48
@@ -69,7 +67,7 @@ extern u8   lbl_804DD180[];     // 0x804DD180
 extern u8   lbl_804FB5E0[];     // 0x804FB5E0
 extern u8   lbl_804FB8A0[];     // 0x804FB8A0
 extern u8   lbl_8051E6A8[];     // 0x8051E6A8 (sound voices, 0x114 each)
-extern u32  lbl_805F969C;       // 0x805F969C (invalid-handle sentinel)
+
 extern f32  lbl_805F9820;       // 0x805F9820 (countdown float)
 extern f32  lbl_805F98C8;       // 0x805F98C8
 extern s32  lbl_805F98A8;       // 0x805F98A8
@@ -514,65 +512,6 @@ s32 fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
         }
     }
     return started;
-}
-
-// 0x801E6374
-// Queues an async sir load in the first free of the 8 request slots of the loader pool (+0x46C is
-// the per-slot size, 0 = free): stores the two names (0x40-byte slots at +0x2C / +0x22C), hash/flags
-// (+0x42C), dst (+0x44C) and size, hashes the name, finds its table entry and starts the load with
-// fn_801E6934, keeping the returned handle in the table at +0x48C. Returns the handle, or
-// lbl_805F969C (invalid) when all slots are busy.
-s32 fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash) {
-    s32 slot = 0;
-    for (s32 n = 0; n < 8; n++) {
-        if (*(s32*)(pool + 0x46c + n * 4) == 0) {
-            u32 nameOff = (u32)slot << 6;
-            strcpy((char*)(pool + nameOff + 0x2c), (const char*)name);
-            strcpy((char*)(pool + nameOff + 0x22c), (const char*)name2);
-            u32 off4 = (u32)slot * 4;
-            *(s32*)(pool + off4 + 0x42c) = hash;
-            *(u32*)(pool + off4 + 0x44c) = dst;
-            *(u32*)(pool + off4 + 0x46c) = size;
-            u8* tbl = *(u8**)(pool + 0x7b4);
-            char buf[0x38];
-            memset(buf, 0, sizeof(buf));
-            u32 k = 0;
-            u8* src = pool + nameOff + 0x2c;
-            while ((s8)*src != 0 && k < 0x38) {
-                buf[k] = (char)*src;
-                src++;
-                k++;
-            }
-            buf[0x37] = 0;
-            u32 h = fn_80143A5C(buf);
-            s32 tblIdx = 0;
-            u8* ent = NULL;
-            u32 count = *(u32*)(tbl + 4);
-            for (u32 i = 0; i < count; i++) {
-                u8* e = *(u8**)tbl + i * 0x18;
-                if ((u32)hash == *(u32*)e && h == *(u32*)(e + 0xc)) {
-                    u32 cnt2 = *(u32*)(tbl + 0x10);
-                    tblIdx = (s32)(cnt2 + 1);
-                    for (u32 j = 0; j < cnt2; j++) {
-                        if (h == *(u32*)(*(u8**)(tbl + 0xc) + j * 0x40)) {
-                            tblIdx = (s32)j;
-                            break;
-                        }
-                    }
-                    ent = e;
-                    break;
-                }
-            }
-            s32 csize = *(s32*)(ent + 0x10);
-            if (csize == 0) csize = *(s32*)(ent + 0x8);
-            void* handle = (void*)(uintptr_t)fn_801E6934(pool, *(void**)(*(u8**)(pool + 0x7a8) + tblIdx * 4), (void*)(uintptr_t)dst,
-                                       (u32)csize, *(u32*)(ent + 4) >> 11, 0, 0, 0, hash);
-            *(u32*)(*(u8**)(pool + 0x48c) + off4) = (u32)(uintptr_t)handle;  // lint:ok 4-byte handle slot
-            return *(s32*)(*(u8**)(pool + 0x48c) + off4);
-        }
-        slot++;
-    }
-    return (s32)lbl_805F969C;
 }
 
 }  // extern "C"

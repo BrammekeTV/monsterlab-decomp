@@ -27,11 +27,6 @@ extern "C" u32 CharacterHasPart(s32 a3, s32 a4) {
     return value != 0;
 }
 
-// 0x800B0104
-extern "C" u32 fn_800B0104(u8* a3) {
-    return *(u32*)(a3 + 0x28C) != 0;
-}
-
 // 0x80082A0C
 extern "C" u32 fn_80082A0C(u8* a3, s32 a4) {
     return *(s32*)(a3 + 0x264) == a4;
@@ -50,47 +45,6 @@ extern "C" u32 fn_800C2618(u8* a3, s32 a4) {
     return (u32)(table + a4 * 0x18);
 }
 
-// 0x800D5660
-// Address of the block at +0xA4 of the object held at +0x14 of the first word of a3; 0 when none.
-extern "C" u32 fn_800D5660(u8* a3) {
-    u8* obj = *(u8**)a3;
-    u8* sub = *(u8**)(obj + 0x14);
-    if (sub == 0) {
-        return 0;
-    }
-    return (u32)(sub + 0xA4);
-}
-
-// 0x800D5680
-extern "C" s32 fn_800D5680(u8* a3) {
-    u8* obj = *(u8**)a3;
-    u8* sub = *(u8**)(obj + 0x14);
-    if (sub == 0) {
-        return 0;
-    }
-    return *(s32*)(sub + 0x1A8);
-}
-
-// 0x800D56A0
-extern "C" s32 fn_800D56A0(u8* a3) {
-    u8* obj = *(u8**)a3;
-    u8* sub = *(u8**)(obj + 0x14);
-    if (sub == 0) {
-        return 0;
-    }
-    return *(s32*)(sub + 0x1A4);
-}
-
-// 0x800D56C0
-extern "C" s32 fn_800D56C0(u8* a3) {
-    u8* obj = *(u8**)a3;
-    u8* sub = *(u8**)(obj + 0x14);
-    if (sub == 0) {
-        return 1;
-    }
-    return *(s32*)(sub + 0x58);
-}
-
 // 0x800D59D4
 extern "C" s32 fn_800D59D4(u8* a3) {
     u8* obj = *(u8**)a3;
@@ -99,28 +53,6 @@ extern "C" s32 fn_800D59D4(u8* a3) {
         return 0;
     }
     return *(s32*)(sub + 0x60);
-}
-
-// 0x800D5800
-extern "C" s32 fn_800D5800(u8* a3) {
-    u8* obj = *(u8**)a3;
-    u8* sub = *(u8**)(obj + 0x10);
-    if (sub == 0) {
-        return -1;
-    }
-    return *(s32*)(sub + 0x14);
-}
-
-// 0x800D5838
-// Stores a4 at +0xA0 of the object held at +0x14 of the first word of a3; returns that object (0 if none).
-extern "C" u8* PathSetNodeText(u8* a3, s32 a4) {
-    u8* obj = *(u8**)a3;
-    u8* sub = *(u8**)(obj + 0x14);
-    if (sub == 0) {
-        return 0;
-    }
-    *(s32*)(sub + 0xA0) = a4;
-    return sub;
 }
 
 // 0x800C6EFC
@@ -140,18 +72,6 @@ extern "C" void fn_800CA8F0(u8* a3) {
 
 // 0x800CD9A4
 extern "C" void fn_800CD9A4(u8* a3) {
-    *(u32*)(a3 + 0x0) = 0;
-}
-
-// 0x800D4B68
-// Clears the word at 0xD8; the original leaves its argument in r3, so the object comes back.
-extern "C" u8* fn_800D4B68(u8* a3) {
-    *(u32*)(a3 + 0xD8) = 0;
-    return a3;
-}
-
-// 0x800D50C4
-extern "C" void fn_800D50C4(u8* a3) {
     *(u32*)(a3 + 0x0) = 0;
 }
 
@@ -226,12 +146,6 @@ extern "C" void fn_800A5DBC(u8* a3) {
     }
 }
 
-// 0x800AEF38
-extern "C" s32 fn_800AEF38(u8* a3) {
-    *(u32*)(a3 + 0xB4) = 0;
-    return 1;
-}
-
 // 0x800BF870
 extern "C" f32 fn_800BF870(u8* a3) {
     return *(f32*)(a3 + 0x264);
@@ -245,13 +159,6 @@ extern "C" f32 fn_80094F98(u8* a3) {
 // 0x8008236C
 extern "C" void fn_8008236C(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x274) += f1;
-}
-
-// 0x8008CE28
-extern "C" void fn_8008CE28(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x8) = f1;
-    *(f32*)(a3 + 0x4) = f1;
-    *(f32*)(a3 + 0x0) = f1;
 }
 
 // 0x80082A20

@@ -12,15 +12,10 @@ void   BufferFree(void* p);                                                 // 0
 u32    strlen(const char* s);
 void   StickRead(s32 channel, f32* x, f32* y);                              // 0x80147704
 void   UISetText(void* el, const char* text, s32 mode);                     // 0x8019EFC8
-BOOL   SavePartTierOwned(u8* s, u32 part, s32 tier);                        // 0x802241F0
-BOOL   SavePartTierSeen(u8* s, u32 part, s32 tier);                         // progress.cpp
+
 void   fn_801458B0(f32* quat, f32* a, f32* b);                              // 0x801458B0
 u8*    fn_801483BC(s32 idx);                                                // 0x801483BC
-void*  PartLoadIconModel(PartDef* def, s32 a);                                    // 0x8011AE30
-void*  PartTextGetString(u8* out, s32 idx, u8* end);                              // 0x8011AEE8
-u8*    IngredientLoadInventoryIcon(s32 idx);                                                // 0x801189C4
-u8*    SecondaryIngredientLoadInventoryIcon(s32 idx);                                                // 0x80118B1C
-s32    fn_80109A0C(s32 id);                                                 // 0x80109A0C
+
 s32    UIElement_Update(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
 s32    UIText_SubstituteText(void* el);                                               // 0x8019EB94
 s32    fn_8019F5A8(void* el);                                               // 0x8019F5A8
@@ -53,8 +48,7 @@ s32    fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   /
 
 extern u8        gGame[];            // 0x803B53A0
 extern u8        lbl_803C4298[];     // 0x803C4298 (+0x38: pad channel)
-extern u8*       lbl_805FBBE0;       // 0x805FBBE0 (save block pointer)
-extern u8        lbl_805FB2B0[];     // 0x805FB2B0
+
 extern void*     lbl_805FB658;       // 0x805FB658 (global render object)
 extern const char lbl_805F8200[];    // 0x805F8200 (empty string)
 extern const char lbl_80354800[];    // 0x80354800 ("Not found")
@@ -297,124 +291,6 @@ s32 fn_800E59C0(u8* p, f32* outPos, f32* outDir, f32 dt) {
     outPos[1] = py - (outDir[1] * back);
     outPos[2] = pz - (outDir[2] * back);
     return 1;
-}
-
-// 0x8011F5DC
-// Builds the lab part-list rows (stride 0x3C at the list base, count at +0x9260) from the part
-// catalog: every part/tier the save has seen that passes the two category filters (+0xA650 and
-// +0xA654) gets an icon, names, and (if owned) its enhancement icon and name.
-void RecipesBook_Open(u8* p) {
-    *(s32*)(p + 0x9260) = 0;
-    *(s32*)(p + 0x925C) = 0;
-    *(s32*)(p + 0xA684) = 0;
-    if (*(s32*)(p + 0xA64C) == -1) {
-        *(s32*)(p + 0xA650) = 3;
-        *(s32*)(p + 0xA654) = 5;
-    }
-    *(s32*)(p + 0x8) = 5;
-    *(s32*)(p + 0xA648) = 0;
-    lbl_805FB2B0[0] = 0;
-    s32 filter = *(s32*)(p + 0xA654);
-    *(s32*)(p + 0xA688) = -1;
-    *(s32*)(p + 0x4) = filter;
-    if (filter == 5) {
-        *(s32*)(p + 0x4) = 1;
-    } else if (filter < 3) {
-        *(s32*)(p + 0x4) = filter + 2;
-    } else {
-        *(s32*)(p + 0x4) = filter + 1;
-    }
-
-    for (s32 part = 0; part < 0x9C; part++) {
-        for (u32 tier = 1; tier <= 4; tier++) {
-            if (SavePartTierSeen(lbl_805FBBE0, (u32)part, (s32)(u8)tier) == 0) continue;
-
-            u8* entry = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
-            u32 partKey = *(u32*)(entry + 0x0);
-            s32 entryKind = *(s32*)(entry + 0x8);
-            s32 iconIdx = *(s32*)(entry + 0x10);
-            s32 entryAux = *(s32*)(entry + 0x14);
-            s32 defIndex = *(s32*)(entry + 0x20);
-            PartDef def;
-            PartDbGetDef(&def, gGameDb, defIndex);
-            PartDef copy = def;
-
-            s32 kindFilter = *(s32*)(p + 0xA650);
-            if (kindFilter != 3 && entryKind != kindFilter) continue;
-            s32 slotFilter = *(s32*)(p + 0xA654);
-            if (slotFilter != 5 && copy.slot != slotFilter) {
-                if ((u32)(copy.slot - 2) > 1u) continue;
-                if (slotFilter != 2 && slotFilter != 3) continue;
-            }
-
-            u8* row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(void**)(row + 0x24) = PartTextGetString((u8*)&copy, (s32)(u8)tier, (u8*)&copy + 0x4C);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(f32*)(row + 0x54) = (f32)(u8)tier;
-            *(void**)(row + 0x20) = PartLoadIconModel(&copy, 0);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x28) = copy.discipline;
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x2C) = copy.slot;
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x30) = part;
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(s32*)(row + 0x34) = defIndex;
-
-            u8* nameRec = *(u8**)(gGameDb->data + 0x4F00) + iconIdx * 0x10;
-            u32 nameHash = *(u32*)(nameRec + 0x4);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(u8**)(row + 0x3C) = IngredientLoadInventoryIcon(iconIdx);
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x3C)) != 0) {  // lint:ok id slot, see fn_80109A0C
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                *(u8**)(row + 0x38) = *(u8**)(row + 0x3C);
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                *(u8**)(row + 0x3C) = NULL;
-            }
-            const char* text = StrLookup(TextIdFromHash(nameHash));
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            *(const char**)(row + 0x40) = text;
-
-            // Find the enhancement record (stride 0x18) matching this entry and tier.
-            s32 found = -1;
-            s32 count = *(s32*)(gGameDb->data + 0x532C);
-            for (s32 k = 0; k < count; k++) {
-                u8* rec = *(u8**)(gGameDb->data + 0x5328) + k * 0x18;
-                if (*(s32*)(rec + 0xC) == entryKind && *(s32*)(rec + 0x8) == entryAux &&
-                    (s8)*(u8*)(rec + 0x13) == (s32)(u8)tier) {
-                    found = k;
-                    break;
-                }
-            }
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            if (found != -1) {
-                *(s32*)(row + 0x50) = SavePartTierOwned(lbl_805FBBE0, partKey, (s32)(u8)tier);
-            } else {
-                *(s32*)(row + 0x50) = 0;
-            }
-            row = p + *(s32*)(p + 0x9260) * 0x3C;
-            if (*(s32*)(row + 0x50) != 0) {
-                u8* rec = *(u8**)(gGameDb->data + 0x5328) + found * 0x18;
-                s32 enhId = *(s32*)(rec + 0x0);
-                u32 enhHash = *(u32*)(rec + 0x4);
-                *(u8**)(row + 0x48) = SecondaryIngredientLoadInventoryIcon(enhId);
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x48)) != 0) {  // lint:ok id slot, see fn_80109A0C
-                    row = p + *(s32*)(p + 0x9260) * 0x3C;
-                    *(u8**)(row + 0x44) = *(u8**)(row + 0x48);
-                    row = p + *(s32*)(p + 0x9260) * 0x3C;
-                    *(u8**)(row + 0x48) = NULL;
-                }
-                const char* enhText = StrLookup(TextIdFromHash(enhHash));
-                row = p + *(s32*)(p + 0x9260) * 0x3C;
-                *(const char**)(row + 0x4C) = enhText;
-            } else {
-                *(u8**)(row + 0x44) = NULL;
-            }
-            *(s32*)(p + 0x9260) = *(s32*)(p + 0x9260) + 1;
-        }
-    }
 }
 
 // 0x8019CF58

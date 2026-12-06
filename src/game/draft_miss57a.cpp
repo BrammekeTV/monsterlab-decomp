@@ -13,20 +13,16 @@ extern "C++" u8* lbl_805FAFB0;      // 0x805FAFB0: global template object pointe
 extern "C++" u8 lbl_803860E8[];     // 0x803860E8: vtable-like object address
 extern "C++" f32 lbl_805FCBC0;      // 0x805FCBC0: float threshold (full)
 extern "C++" f32 lbl_805FCBB0;      // 0x805FCBB0: float threshold (spinning)
-extern "C++" const char lbl_80355A08[]; // 0x80355A08: UI name string
-extern "C++" const char lbl_80355A18[]; // 0x80355A18: UI name string
+
 extern "C++" const char lbl_80355A60[]; // 0x80355A60: UI name string
 
 extern "C" {
 void*  ScreenSetsCurrent(void* sets);
 void*  ScreenSetFindElement(void* set, u32 hash);
 u32    StringHash(const char* s);
-void   UIElement_PlayUIAnim(u32 element, u32 anim);
+
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
-u8*    fn_80021750(void);            // 0x80021750: digging state object
-void   fn_80024D98(u8* p);           // 0x80024D98
-void   fn_80024E90(u8* p);           // 0x80024E90
-void   fn_80024EDC(u8* p);           // 0x80024EDC
+
 void   fn_80169854(void* a, void* b); // 0x80169854
 void   fn_801B1778(void* p, s32 a);  // 0x801B1778
 u8*    fn_801B35C8(u8* p, s32 a);    // 0x801B35C8
@@ -34,10 +30,6 @@ void*  fn_801D40E0(s32 n);           // 0x801D40E0
 void*  fn_80209814(void* v);         // 0x80209814
 s32    fn_8020A9A8(s32 id);          // 0x8020A9A8
 }
-
-// UI screen set "UI_MSA_NewDigging" and element "shovel" (resolved with tools/hashes.py).
-static const u32 kSetNewDigging = 0x9A5E553Bu;
-static const u32 kShovelElem = 0x0A7964E0u;
 
 extern "C" {
 
@@ -125,90 +117,6 @@ u8* fn_801F61AC(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0xB4) = 1.0f;
     *(u8*)(arg0 + 0xB8) = 0;
     return arg0;
-}
-
-// 0x80023414
-void DiggingClearRockGraphic(void) {
-    u8* p = fn_80021750();
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    if (*(u32*)sets != kSetNewDigging) {
-        return;
-    }
-    void* elemA = ScreenSetFindElement(sets, 0xDE8244C0u);
-    void* elemB = ScreenSetFindElement(sets, 0x478B157Au);
-    s32 state = *(s32*)(p + 0xE8);
-    if (state == 1 || state == 3) {
-        (*(void (**)(void*, s32))(*(u8**)((u8*)elemA + 0x138) + 0x30))(elemA, 2);
-    } else if (state == 2) {
-        (*(void (**)(void*, s32))(*(u8**)((u8*)elemB + 0x138) + 0x30))(elemB, 2);
-    }
-}
-
-// 0x800236CC
-void DiggingPlayClangAnim(void) {
-    u8* p = fn_80021750();
-    s32 state = *(s32*)(p + 0xE8);
-    if (state == 1) {
-        UIElement_PlayUIAnim(kShovelElem, 0x7272C9A6u);
-    } else if (state == 2 || state == 3) {
-        UIElement_PlayUIAnim(kShovelElem, 0x7AC453D4u);
-    }
-}
-
-// 0x80023754
-void DiggingPlayDirtAnim(void) {
-    u8* p = fn_80021750();
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    u32 h1 = StringHash(lbl_80355A08);
-    void* el = ScreenSetFindElement(sets, h1);
-    (*(void (**)(void*, s32))(*(u8**)((u8*)el + 0x138) + 0x2C))(el, 2);
-    fn_80024EDC(p);
-    u32 anim = StringHash(lbl_80355A18);
-    UIElement_PlayUIAnim(h1, anim);
-}
-
-// 0x80023644
-void DiggingPlayHitAnim(void) {
-    u8* p = fn_80021750();
-    s32 state = *(s32*)(p + 0xE8);
-    if (state == 1) {
-        UIElement_PlayUIAnim(kShovelElem, 0x9FB619A1u);
-    } else if (state == 2 || state == 3) {
-        UIElement_PlayUIAnim(kShovelElem, 0x06977454u);
-    }
-}
-
-// 0x800235A0
-void DiggingPlayLiftAnim(void) {
-    u8* p = fn_80021750();
-    s32 state = *(s32*)(p + 0xE8);
-    if (state == 1) {
-        UIElement_PlayUIAnim(kShovelElem, 0xB324F8EFu);
-    } else if (state >= 2 && state <= 4) {
-        UIElement_PlayUIAnim(kShovelElem, 0x4DE8B1EAu);
-    }
-}
-
-// 0x800234FC
-void DiggingPlayThrustAnim(void) {
-    u8* p = fn_80021750();
-    s32 state = *(s32*)(p + 0xE8);
-    if (state == 1) {
-        UIElement_PlayUIAnim(kShovelElem, 0x2B13D2BDu);
-    } else if (state >= 2 && state <= 4) {
-        UIElement_PlayUIAnim(kShovelElem, 0xA8E25FA8u);
-    }
-}
-
-// 0x800232A4
-s32 DiggingRockAbsent(void) {
-    return *(u8*)(fn_80021750() + 0xBC) == 0;
-}
-
-// 0x80023344
-s32 DiggingRockCrushed(void) {
-    // Same test as DiggingRockAbsent in the original (identical asm).
-    return *(u8*)(fn_80021750() + 0xBC) == 0;
 }
 
 // 0x80024DA4
@@ -341,16 +249,6 @@ void PuzzleSetCursor(s32 unused, u32 hash) {
 // 0x80025D98
 s32 PuzzleTimeout(void) {
     return *(f32*)((u8*)lbl_805FAFB8 + 0x6C) < lbl_805FC990;
-}
-
-// 0x8002381C
-void ResetDirtPile(void) {
-    fn_80024E90(fn_80021750());
-}
-
-// 0x800237F8
-void SetDirtPile(void) {
-    fn_80024D98(fn_80021750());
 }
 
 }  // extern "C"

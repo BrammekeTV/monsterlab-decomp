@@ -9,7 +9,7 @@ extern "C" {
 u32   AlertGetLastError(void);                                  // 0x801D3F3C
 s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
 void* EventPost(s32 id, void* sender);                          // 0x801F3918
-u8*   GetGlobalSettings(void);                                  // 0x801D2BF8
+
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
 s32   RaySceneTest(void* ray);                                  // 0x80070458
 void  fn_8003DA7C(void);                                        // 0x8003DA7C
@@ -35,7 +35,7 @@ void  fn_801DA81C(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
 s32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
-void* fn_801F06FC(void);                                        // 0x801F06FC
+
 void  fn_801F5724(u32 button);                                  // 0x801F5724
 void  fn_801F5814(s32 a);                                       // 0x801F5814
 void  fn_801F8628(u8* obj, s8* src, s32 n);                     // 0x801F8628
@@ -88,16 +88,6 @@ static inline void MarkMoved(u8* obj) {
     *(u32*)(body + 0x20) |= 0x4000;
     body = *(u8**)(obj + 4);
     *(u32*)(body + 0x20) |= 0x10000000;
-}
-
-static inline s32 GS(u32 off) {
-    return *(s32*)(GetGlobalSettings() + off);
-}
-
-// Number of zones: 13 per-category counters plus zone 0.
-static inline s32 ZoneCountAll(void) {
-    return GS(0x80) + GS(0x68) + GS(0x84) + GS(0x88) + GS(0x8C) + GS(0x90) + GS(0x94) + GS(0x98) +
-           GS(0x6C) + GS(0x70) + GS(0x74) + GS(0x78) + GS(0x7C) + 1;
 }
 
 // Appends v to the 8-byte-stride slot list at ent+base (count stored at ent+cntOff, max 8).
@@ -374,40 +364,6 @@ Vec3 fn_80124610(const f32* a, const f32* b) {
     f32 blen = 0.0f;
     if (!(blen2 <= 0.0f)) blen = blen2 * (1.0f / sqrtf(blen2));
     return Vec3{ nx * blen, ny * blen, nz * blen };
-}
-
-// 0x80129928
-// Total bytes of the world block: per-zone records and four per-zone tables (see WorldDataCreate),
-// plus the shared entity slots (original also caches their size in sEntitySlotBytes).
-u32 fn_80129928(void) {
-    s32 recSize = GS(0x34) * 0x54;
-    u32 size = (u32)((recSize + 0x148) * ZoneCountAll()) + 0x29E0;
-    size += (u32)(ZoneCountAll() * 4);
-    size += (u32)(ZoneCountAll() * 4);
-    size += (u32)(ZoneCountAll() * 0xC);
-    size += (u32)(ZoneCountAll() * 0x18);
-    u8* params = (u8*)fn_801F06FC();
-    s32 slots = (*(s32*)params + *(s32*)(params + 4)) * 4;
-    u32 bytes = (u32)((GS(0x68) + 1) * slots);
-    // Original also stores bytes to sEntitySlotBytes (0x805FB940, static in world_alloc.cpp; same
-    // value WorldDataCreate computes right after).
-    return size + bytes;
-}
-
-// 0x8012A79C
-// Copies a 0xA0-byte record: two flag bytes, then floats at +4..+0x78 and +0x7C..+0x9C.
-void fn_8012A79C(u8* dst, u8* src) {
-    s32 off;
-    for (off = 0x7C; off <= 0x98; off += 4) {
-        *(f32*)(dst + off) = *(f32*)(src + off);
-    }
-    f32 last = *(f32*)(src + 0x9C);
-    *(u8*)(dst + 0x0) = *(u8*)(src + 0x0);
-    *(u8*)(dst + 0x1) = *(u8*)(src + 0x1);
-    for (off = 4; off <= 0x78; off += 4) {
-        *(f32*)(dst + off) = *(f32*)(src + off);
-    }
-    *(f32*)(dst + 0x9C) = last;
 }
 
 // 0x8013006C

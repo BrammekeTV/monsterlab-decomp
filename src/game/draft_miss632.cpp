@@ -31,7 +31,7 @@ void fn_800A9B9C(u8* self, f32 dt);                        // 0x800A9B9C
 void fn_800AA094(u8* self, f32 dt);                        // 0x800AA094
 void fn_800AA2D0(u8* self, f32 dt, f32 v);                 // 0x800AA2D0
 u32 fn_800AA9D4(u8* self, u8* obj);                        // 0x800AA9D4
-s32 fn_800AF3E0(u8* self, u8* pos, u8* dir);               // 0x800AF3E0
+
 u8* fn_800ABD80(u8* arg0);                                 // 0x800ABD80
 s32 fn_800B0530(u8* p);                                    // 0x800B0530
 s32 fn_800B058C(u8* p, void** out, s32 max);               // 0x800B058C
@@ -44,7 +44,6 @@ s32 fn_8019BC80(u8* arg0, u32 arg1);                       // 0x8019BC80
 s32 fn_801A403C(u8* a3, f32 f1);                           // 0x801A403C
 s32 fn_801A4050(u8* a3, f32 f1);                           // 0x801A4050
 s32 fn_801A4078(u8* a3, f32 f1);                           // 0x801A4078
-f32 fn_801BFE38(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);  // 0x801BFE38
 
 extern f32 lbl_80346378[];     // 0x80346378 (float table indexed by RaySceneTest)
 extern f32 lbl_80346388[];     // 0x80346388 (float table indexed by RaySceneTest)
@@ -73,9 +72,7 @@ extern f32 lbl_805FDF48;       // 0x805FDF48 (10.0)
 extern f32 lbl_805FDF54;       // 0x805FDF54
 extern f32 lbl_805FDF58;       // 0x805FDF58
 extern f32 lbl_805FDF5C;       // 0x805FDF5C (100.0)
-extern f32 lbl_805FE038;       // 0x805FE038 (1.0)
-extern f32 lbl_805FE03C;       // 0x805FE03C (0.0)
-extern f32 lbl_805FE06C;       // 0x805FE06C (epsilon)
+
 }
 extern "C++" void fn_8015A2E8(u8* p, u32 unused4, u32 flush);  // 0x8015A2E8 (C++ linkage)
 extern "C++" void* gEventMgr;     // 0x805FB6C8
@@ -403,105 +400,6 @@ void fn_800A90EC(u8* arg0, f32 dt) {
     }
     w = *(u8**)(arg0 + 0x6A4);
     (*(void (**)(u8*, s32))(*(u8**)(w + 0x138) + 0x30))(w, 2);
-}
-
-// 0x800AEFEC
-// Sweep test of the moving sphere arg1 (position +0x14, previous position +0x20, radius +0x3C)
-// against the array of obstacles at arg0 (+0xB4 entries; each is a sphere, or a capsule when
-// the second array at +0x3C holds an end point). On the first hit with entry time < 1 it returns
-// fn_800AF3E0(arg0, &pos, &dir); returns -1 when nothing is hit. arg2 (optional) receives the
-// contact point.
-s32 fn_800AEFEC(u8* arg0, u8* arg1, f32* arg2) {
-    f32 dir[3];   // sp7C
-    f32 t0 = 0.0f;
-    f32 t1 = 0.0f;
-    f32 seg[3];
-    u8* entry = arg0;
-
-    dir[0] = *(f32*)(arg1 + 0x14) - *(f32*)(arg1 + 0x20);
-    dir[1] = *(f32*)(arg1 + 0x18) - *(f32*)(arg1 + 0x24);
-    dir[2] = *(f32*)(arg1 + 0x1C) - *(f32*)(arg1 + 0x28);
-
-    for (s32 i = 0; i < *(s32*)(arg0 + 0xB4); i++, entry += 4) {
-        s32 hit;
-        f32 t = lbl_805FE03C;
-        u8* end = *(u8**)(entry + 0x3C);
-        if (end != NULL) {
-            // capsule: from the entry's first point to its end point
-            t0 = lbl_805FE03C;
-            t1 = lbl_805FE03C;
-            u8* a = *(u8**)(entry + 0x0);
-            f32 rEnd = *(f32*)(end + 0x3C);
-            f32 rA = *(f32*)(a + 0x3C);
-            f32 rMe = *(f32*)(arg1 + 0x3C);
-            if (!(rA < rEnd)) rA = rEnd;
-            seg[0] = *(f32*)(end + 0x14) - *(f32*)(a + 0x14);
-            seg[1] = *(f32*)(end + 0x18) - *(f32*)(a + 0x18);
-            seg[2] = *(f32*)(end + 0x1C) - *(f32*)(a + 0x1C);
-            f32 d2 = fn_801BFE38(a + 0x14, seg, arg1 + 0x20, (u8*)dir, &t0, &t1);
-            f32 rr = rMe + rA;
-            hit = (d2 <= rr * rr);
-            t = lbl_805FE03C;
-            if (hit && arg2 != 0) {
-                u8* p0 = *(u8**)(entry + 0x0);
-                u8* p1 = *(u8**)(entry + 0x3C);
-                f32 dx = *(f32*)(p1 + 0x14) - *(f32*)(p0 + 0x14);
-                f32 dy = *(f32*)(p1 + 0x18) - *(f32*)(p0 + 0x18);
-                f32 dz = *(f32*)(p1 + 0x1C) - *(f32*)(p0 + 0x1C);
-                arg2[0] = *(f32*)(p0 + 0x14) + dx * t0;
-                arg2[1] = *(f32*)(p0 + 0x18) + dy * t0;
-                arg2[2] = *(f32*)(p0 + 0x1C) + dz * t0;
-            }
-        } else {
-            // sphere: ray (arg1 start, -dir relative) against the entry's sphere
-            u8* c = *(u8**)(entry + 0x0);
-            f32 vx = lbl_805FE03C - dir[0];
-            f32 dx = *(f32*)(c + 0x14) - *(f32*)(arg1 + 0x20);
-            f32 vy = lbl_805FE03C - dir[1];
-            f32 dy = *(f32*)(c + 0x18) - *(f32*)(arg1 + 0x24);
-            f32 vz = lbl_805FE03C - dir[2];
-            f32 dz = *(f32*)(c + 0x1C) - *(f32*)(arg1 + 0x28);
-            f32 rsum = *(f32*)(c + 0x3C) + *(f32*)(arg1 + 0x3C);
-            f32 cc = (dz * dz + (dx * dx + dy * dy)) - rsum * rsum;
-            if (cc < 0.0f) {
-                hit = 1;
-            } else {
-                f32 a = vz * vz + (vx * vx + vy * vy);
-                if (a < lbl_805FE06C) {
-                    hit = 0;
-                } else {
-                    f32 b = vz * dz + (vx * dx + vy * dy);
-                    if (b >= 0.0f) {
-                        hit = 0;
-                    } else {
-                        f32 disc = b * b - a * cc;
-                        if (disc < 0.0f) {
-                            hit = 0;
-                        } else {
-                            f32 s = 0.0f;
-                            if (!(disc <= 0.0f)) {
-                                s = sqrtf(disc);  // asm: frsqrte + two Newton steps
-                            }
-                            hit = 1;
-                            t = (-b - s) / a;
-                        }
-                    }
-                }
-            }
-            if (hit && arg2 != 0) {
-                arg2[0] = *(f32*)(c + 0x14);
-                arg2[1] = *(f32*)(c + 0x18);
-                arg2[2] = *(f32*)(c + 0x1C);
-            }
-        }
-        if (hit == 1 && t < lbl_805FE038) {
-            f32 sweepDir[3] = { dir[0], dir[1], dir[2] };
-            f32 sweepPos[3] = { *(f32*)(arg1 + 0x14), *(f32*)(arg1 + 0x18), *(f32*)(arg1 + 0x1C) };
-            // asm passes (self, &pos, &dir); f1/f2/f0 are leftovers
-            return fn_800AF3E0(arg0, (u8*)sweepPos, (u8*)sweepDir);
-        }
-    }
-    return -1;
 }
 
 }  // extern "C"

@@ -7,15 +7,11 @@ extern "C" {
 
 u32   StringHash(const char* s);                                    // 0x801EB704
 void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E4
-void* ScreenSetFindElement(void* set, u32 hash);                    // 0x80198F18
+
 void  UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1C
-void  fn_80025524(void* obj, f32* a, f32* b);                       // 0x80025524
+
 void  fn_8019CAD4(void* widget, u8* obj);                           // 0x8019CAD4
-void  fn_800928F4(u8* p);                                           // 0x800928F4
-u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
-s32   fn_8006FBFC(u8* p);                                           // 0x8006FBFC
-u8*   fn_80093CF0(u8* p);                                           // 0x80093CF0
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
+
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0 (4th arg is really the owner slot pointer)
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
@@ -29,14 +25,9 @@ void  fn_8007A68C(u8* a, u8* st, u8* b, u8* c);                     // 0x8007A68
 void  fn_801B4EA4(u8* obj, s32 flag);                               // 0x801B4EA4
 void* fn_801DA758(void* v);                                         // 0x801DA758
 void  QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
-s32   RegisterScriptFunc(const char* name, s32 type, void* fn);      // 0x801DC91C
+
 void  fn_800A7D88(void* obj, u32 hash);                             // 0x800A7D88 (send event hash to obj)
-void  RobotEvolutionExperiment_RobotReadyToLaunch(u8* obj);
-void  RobotEvolutionExperiment_RobotLanded(u8* obj);
-void  RobotEvolutionExperiment_RobotReadyToPlay(u8* obj);
-void  RobotEvolutionExperiment_RobotShowAnswer(u8* obj);
-void  RobotEvolutionExperiment_RobotStartFleeCycle(u8* obj);
-s32   RobotEvolutionExperiment_RobotGameOver(u8* obj);
+
 u8*   fn_800C73EC(u8* h);                                          // 0x800C73EC
 u8*   fn_800C7C98(u8* a, f32* pos);                                 // 0x800C7C98
 void  fn_800C94B0(u8* p, u8* item);                                 // 0x800C94B0
@@ -69,30 +60,18 @@ void  fn_800E6A84(s32 arg0);                                        // 0x800E6A8
 // PROTOS-END
 }
 
-// C++ linkage, as defined in small_8009c.cpp.
-s32 RobotEvolutionExperiment_RobotGetLastRandom(u8* obj);
-s32 RobotEvolutionExperiment_RobotIsLeft(u8* obj);
-s32 RobotEvolutionExperiment_RobotIsCenter(u8* obj);
-s32 RobotEvolutionExperiment_RobotIsRight(u8* obj);
-s32 RobotEvolutionExperiment_RobotTaunts(u8* obj);
-s32 RobotEvolutionExperiment_RobotFleesLeft(u8* obj);
-s32 RobotEvolutionExperiment_RobotFleesRight(u8* obj);
-s32 RobotEvolutionExperiment_RobotGameWonCheer(u8* obj);
-s32 RobotEvolutionExperiment_RobotGameLostFlee(u8* obj);
-s32 RobotEvolutionExperiment_RobotIsCorrectRobot(u8* obj);
-
 extern s32 gScreenHeight;         // 0x805F938C
 extern s32 gScreenWidth;          // 0x805F9388
 extern "C++" void* gScreenSets;   // 0x805FB654
-extern void* lbl_805FAFB0;        // 0x805FAFB0 (digging dirt-fling object)
+
 extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
-extern "C++" void* gEventMgr;     // 0x805FB6C8
+
 extern u8 lbl_8047C760[];         // 0x8047C760 (effect manager)
 extern void* lbl_805FBBAC;        // 0x805FBBAC (voice SFX handle)
 extern s32 lbl_80347BF8[];        // 0x80347BF8 (+0: keys[10], +0x78: sound B[10], +0xF0: sound A[10])
 extern void* lbl_805FAFC0;        // 0x805FAFC0 (bug-catching object)
 extern f32 lbl_805F95A0;          // 0x805F95A0 (time scale)
-extern u8 lbl_8035BDF0[];         // 0x8035BDF0 (robot game script name table)
+
 extern void* lbl_805FB188;        // 0x805FB188 (spawn record table)
 extern void* lbl_805FB1C8;        // 0x805FB1C8 (state record pointer)
 extern u8* gWorldState;           // 0x803E6D00 (first word: world block pointer)
@@ -118,34 +97,6 @@ static inline s32 PuzzlePieceAligned(u8* piece) {
 }
 
 extern "C" {
-
-// 0x80024FA0
-// Starts the dirt-fling element and plays its fall animation.
-void DiggingPlayDirtFallingAnim(void) {
-    f32 sp48[4];   // {x, y, 0, 1}: fn_80025524 reads four floats (lbl_805FC93C = 1.0f is the fourth)
-    f32 sp38[3];
-    u8* g = (u8*)lbl_805FAFB0;
-    f32 a = *(f32*)(g + 0xaac);
-    f32 b = *(f32*)(g + 0xab0);
-    f32 hw = 0.5f * (f32)gScreenWidth;
-    f32 hh = 0.5f * (f32)gScreenHeight;
-    f32 x = hw + hw * (*(f32*)(g + 0xacc) * a);
-    f32 y = hh + hh * (*(f32*)(g + 0xad0) * b);
-    sp48[0] = x;
-    sp48[1] = y;
-    sp48[2] = 0.0f;
-    sp48[3] = 1.0f;
-    sp38[0] = 0.0f;
-    sp38[1] = 100.0f;
-    sp38[2] = 0.0f;
-    fn_80025524(g, sp48, sp38);
-    void* gs = gScreenSets;
-    u32 elem = StringHash("dirt_fling");
-    u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gs), elem);
-    CallSlot2C(el, 2);
-    u32 anim = StringHash("dirt_fling_anim");
-    UIElement_PlayUIAnim(StringHash("dirt_fling"), anim);
-}
 
 // 0x80025DB4
 // Picks the unplaced piece whose slot is near the cursor; returns whether a piece is held.
@@ -280,37 +231,6 @@ s32 PuzzlePiecePlaced(void) {
     *(f32*)(obj + 0x78) = f1;
     *(f32*)(obj + 0x7c) = f0;
     return 0;
-}
-
-// 0x80091AE0
-// Smasher hit: for the slot whose part pointer matches, sends the hit event and spawns the hit effect.
-void RobotEvolutionExperiment_IntroSmasherHit(u8* arg0) {
-    u8* hit = fn_80093CF0(*(u8**)(arg0 + 0x10));
-    if (hit == NULL) return;
-    u8* obj = fn_8006FBDC();
-    if (obj == NULL) return;
-    if (fn_8006FBFC(obj) != 4) return;
-    u8* base = obj;
-    u8* a = obj + 0x180;
-    u8* b = obj + 0xa8;
-    f32 w = 0.0f;
-    for (s32 i = 0; i < 3; i++) {
-        if (a == hit) {
-            EventSend(gEventMgr, *(void**)(obj + 0xac), NULL, 0xD7A63AA2u, 0, 0, 1, 0);
-            fn_800928F4(b);
-            u8* src = *(u8**)(base + 0x290);
-            f32 pos[4];
-            pos[0] = *(f32*)(src + 0x8);
-            pos[1] = *(f32*)(src + 0xc);
-            pos[2] = *(f32*)(src + 0x10);
-            pos[3] = w;
-            SpawnEffectAt(lbl_8047C760, 0xF7A1EDD6u, pos, 0);
-        }
-        obj += 0x48;
-        b += 0x48;
-        base += 4;
-        a += 0x28;
-    }
 }
 
 // 0x800775A4
@@ -520,27 +440,6 @@ void fn_801C5CC0(u8* arg0, f32* arg1, f32* arg2) {
     }
 }
 
-// 0x800921B0
-// Registers the robot-game script callbacks (events 0x4E, queries 0x1D).
-void RobotEvolutionExperiment_RegisterRobotScripts(void) {
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x00), 0x4E, (void*)RobotEvolutionExperiment_RobotReadyToLaunch);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x2C), 0x4E, (void*)RobotEvolutionExperiment_RobotLanded);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x54), 0x4E, (void*)RobotEvolutionExperiment_RobotReadyToPlay);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x80), 0x4E, (void*)RobotEvolutionExperiment_RobotShowAnswer);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0xAC), 0x4E, (void*)RobotEvolutionExperiment_RobotStartFleeCycle);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0xDC), 0x1D, (void*)RobotEvolutionExperiment_RobotGetLastRandom);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x108), 0x1D, (void*)RobotEvolutionExperiment_RobotIsLeft);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x130), 0x1D, (void*)RobotEvolutionExperiment_RobotIsCenter);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x158), 0x1D, (void*)RobotEvolutionExperiment_RobotIsRight);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x180), 0x1D, (void*)RobotEvolutionExperiment_RobotTaunts);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x1A8), 0x1D, (void*)RobotEvolutionExperiment_RobotFleesLeft);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x1D0), 0x1D, (void*)RobotEvolutionExperiment_RobotFleesRight);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x1FC), 0x1D, (void*)RobotEvolutionExperiment_RobotGameOver);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x224), 0x1D, (void*)RobotEvolutionExperiment_RobotGameWonCheer);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x250), 0x1D, (void*)RobotEvolutionExperiment_RobotGameLostFlee);
-    RegisterScriptFunc((const char*)(lbl_8035BDF0 + 0x27C), 0x1D, (void*)RobotEvolutionExperiment_RobotIsCorrectRobot);
-}
-
 // 0x800B1D98
 // Three-state hysteresis on the float at +0x268 (state at +0x26C): rising past 0.6/0.9 steps the
 // state up, falling below 0.5/0.7 steps it down; each change sends an event to both objects.
@@ -680,41 +579,6 @@ void fn_800D59F4(u8* arg0, s32 arg1) {
             *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
         }
     }
-}
-
-// 0x800D61D8
-// Depth-first search through a node graph (nodes have 4 edge slots at +4, edge flags at +0x24).
-// Returns the slot index of the first edge on a path to an edge whose id (+0) equals target, else -1.
-// arg0 holds a visited list: count at +0x400, entries from +4.
-s32 NodeGraphFindExitToward(u8* arg0, u8* arg1, u32 arg2, s32 arg3) {
-    if (arg1 == NULL || arg2 == 0) return -1;
-    u32 mask = 0;
-    if (*(s32*)(arg1 + 0x4) != 0 && (*(s32*)(arg1 + 0x24) == 0 || arg3 != 0)) mask = 1u << 0;
-    if (*(s32*)(arg1 + 0x8) != 0 && (*(s32*)(arg1 + 0x28) == 0 || arg3 != 0)) mask |= 1u << 1;
-    if (*(s32*)(arg1 + 0xc) != 0 && (*(s32*)(arg1 + 0x2c) == 0 || arg3 != 0)) mask |= 1u << 2;
-    if (*(s32*)(arg1 + 0x10) != 0 && (*(s32*)(arg1 + 0x30) == 0 || arg3 != 0)) mask |= 1u << 3;
-    u8* slot = arg1;
-    for (s32 i = 0; i < 4; i++, slot += 4) {
-        if (!(mask & (1u << i))) continue;
-        u8* other = NULL;
-        u8* edge = *(u8**)(slot + 4);
-        if (edge != NULL) {
-            other = *(u8**)(edge + 4);
-            if (arg1 == other) other = *(u8**)(edge + 8);
-        }
-        if (other == NULL) continue;
-        if (arg2 == *(u32*)(*(u8**)(slot + 4))) return i;
-        s32 count = *(s32*)(arg0 + 0x400);
-        s32 seen = 0;
-        for (s32 k = 0; k < count; k++) {
-            if (*(u8**)(arg0 + 4 + k * 4) == other) { seen = 1; break; }
-        }
-        if (seen) continue;
-        *(u8**)(arg0 + 4 + count * 4) = other;
-        *(s32*)(arg0 + 0x400) = *(s32*)(arg0 + 0x400) + 1;
-        if (NodeGraphFindExitToward(arg0, other, arg2, arg3) != -1) return i;
-    }
-    return -1;
 }
 
 // Index accessor of the spawn record table: out-of-range indexes give the table base.

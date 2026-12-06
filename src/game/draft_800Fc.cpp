@@ -17,10 +17,9 @@ struct ScopedLock { u8 pad[4]; };
 void  ScopedLockCtor(ScopedLock* l);                                  // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 s32   WorldGetPhase(void* world);                                        // 0x800D83A8
-void CharacterBindNearestNode(u8* arg0);                                              // 0x80053418
+
 void  CharacterSetMoveInNIS(u8* ent, s32 on);                                      // 0x8005353C
-void  fn_80053550(u8* ent, s32 a);                                       // 0x80053550
-s32   fn_800D3C60(void* db, void* path, f32 a, f32 b);                  // 0x800D3C60
+
 u8*   fn_800E4D7C(u32 a0);                                               // 0x800E4D7C
 void* fn_800E60BC(void);                                                 // 0x800E60BC
 BOOL  fn_800E6BD4(void);
@@ -47,14 +46,6 @@ static inline void CopyObjRef(u8* dst, const u8* src) {
     memcpy(dst + 4, src + 4, 0x3F8);
     *(s32*)(dst + 0x3FC) = *(const s32*)(src + 0x3FC);
     *(s32*)(dst + 0x400) = *(const s32*)(src + 0x400);
-}
-
-// Sets the player's entity flags for a teleport (0x8000|0x10000000|0x4000|0x10000000).
-static inline void MarkTeleported(u8* player) {
-    *(u32*)(*(u8**)(player + 0x4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(player + 0x4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(player + 0x4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(player + 0x4) + 0x20) |= 0x10000000;
 }
 
 // 0x800F0FBC
@@ -158,47 +149,6 @@ s32 GetPlayerDistanceToJunction(u32 a0) {
     }
     ObjRefDtor(ref, -1);
     return result;
-}
-
-// 0x800F1504
-// Teleports the player to (x, y, z) while exploring and flags it as teleported.
-void TeleportPlayerTo(f32 a0, f32 a1, f32 a2) {
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        u8* player = PLAYER_ENT();
-        f32* pp = *(f32**)(player + 0x4);
-        pp[0] = a0;
-        pp[1] = a1;
-        pp[2] = a2;
-        MarkTeleported(player);
-        fn_800D3C60(gObjDb, *(void**)(player + 0xA00), a1, a0);
-        fn_80053550(player, 0);
-        CharacterBindNearestNode(player);
-    }
-}
-
-// 0x800F1610
-// Teleports the player to a junction's position and plays the idle animation.
-void TeleportPlayerToJunction(u32 a0) {
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        u8* player = PLAYER_ENT();
-        if (player != NULL && WorldGetPhase(gGame + 0xD5F0) == 2) {
-            u8 ref[0x404];
-            u8* src = ObjDbLookup(gObjDb, (s32)a0);
-            CopyObjRef(ref, src);
-            Vec3* pos = PathGetPosition((PathFollower*)ref);
-            f32 x = pos->x, y = pos->y, z = pos->z;
-            f32* pp = *(f32**)(player + 0x4);
-            pp[0] = x;
-            pp[1] = y;
-            pp[2] = z;
-            MarkTeleported(player);
-            fn_800D3C60(gObjDb, *(void**)(player + 0xA00), y, x);
-            fn_80053550(player, 0);
-            CharacterBindNearestNode(player);
-            PlayCharacterAnimation((Character*)player, 1u, 0xE3712F44u, 0u);   // "idlereg"
-            ObjRefDtor(ref, -1);
-        }
-    }
 }
 
 // 0x800F17B4

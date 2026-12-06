@@ -10,11 +10,10 @@ extern "C" {
 }
 
 extern "C++" void* gEventMgr;           // 0x805FB6C8
-extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
+
 extern "C" {
 extern u8 gWorldState[];                // 0x803E6D00
 
-u8* GetGlobalSettings(void);            // 0x801D2BF8
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void fn_801BC350(u8* a, u8* b);         // 0x801BC350
 void fn_801BB478(u8* p, s32 a1);        // 0x801BB478
@@ -88,23 +87,14 @@ void fn_80091E44(u8* p);                 // 0x80091E44
 void fn_80093A88(u8* p);                // 0x80093A88
 void fn_800923DC(u8* p);                // 0x800923DC
 void TextureRelease(void* tex);         // 0x80184028
-void fn_8020A398(s32 handle);           // 0x8020A398
-void fn_801ECFA0(u8* p, s32 idx);       // 0x801ECFA0
-void fn_801EC8C4(u8* p, u32 a, u32 b);  // 0x801EC8C4
-s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
+
 void* fn_801D40E0(s32 n);               // 0x801D40E0
-void* fn_80209814(void* v);             // 0x80209814
+
 extern f32 lbl_80347200[4];             // 0x80347200
-extern u8* lbl_803C6A70[3];             // 0x803C6A70
-extern void* lbl_805FBBAC;              // 0x805FBBAC
-u8* fn_801DA788(u8* a3, s32 i);         // 0x801DA788
+
 void fn_80097BCC(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
-extern s8 lbl_805FB150;                 // 0x805FB150
-extern f32 lbl_803C6AF0[4];             // 0x803C6AF0
-extern s32 lbl_80347150[4];             // 0x80347150
-extern s32 lbl_80347160[4];             // 0x80347160
-extern u8 lbl_80348F38[];               // 0x80348F38
+
 void* MemAllocSmall(u32 size);          // 0x801D41CC
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count);   // 0x8032F028
 void* memcpy(void* d, const void* s, size_t n);   // 0x80004338
@@ -119,14 +109,6 @@ extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
 extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
 extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
 // @@DECLS
-}
-
-// Sum of the thirteen per-category counts in the global settings block.
-static s32 SettingsSlotSum(void) {
-    static const u8 offs[13] = {0x4C, 0x34, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x38, 0x3C, 0x40, 0x44, 0x48};
-    s32 t = 0;
-    for (int k = 0; k < 13; k++) t += *(s32*)(GetGlobalSettings() + offs[k]);
-    return t;
 }
 
 // Marks the entity record as moved (flags +0x20: 0x8000, 0x10000000, 0x4000, 0x10000000).
@@ -145,20 +127,11 @@ static void LockedVCall14(u8* obj) {
     ScopedLockDtor(&l, -1);
 }
 
-static const u32 kHashProjection = 0x8B9BD519u;   // "Projection"
-
 // Drops one reference of a texture-like object; releases it when the count (+0x24) hits zero.
 static void ReleaseRef(u8* tex) {
     s32 n = *(s32*)(tex + 0x24) - 1;
     *(s32*)(tex + 0x24) = n;
     if (n == 0) TextureRelease(tex);
-}
-
-// Runs fn_801ECFA0 for the three effect slots of the monster record list at +0x94.
-static void ClearEffectSlots(u8* list) {
-    fn_801ECFA0(list, fn_801EC880(list, 0x53B643B8u));
-    fn_801ECFA0(list, fn_801EC880(list, 0x37B4DA5Bu));
-    fn_801ECFA0(list, fn_801EC880(list, kHashProjection));
 }
 
 // In-order successor in a tree whose nodes hold left +0, right +4 and parent +8 (low bit = colour).
@@ -177,50 +150,6 @@ static u8* TreeNext(u8* n) {
 }
 
 extern "C" {
-
-// 0x8012EB74
-// Sends an event to every object of every zone slot whose type is 6 (or the current slot); the
-// objects are filtered by bit arg4 of their +0x1C mask and by arg5 against their +0x20 mask.
-s32 fn_8012EB74(u8* arg0, u32 ev, s32 a, s32 b, s32 arg4, s32 arg5) {
-    s32 i = 0;
-    s32 off = 0;
-    s32 total;
-    while (total = SettingsSlotSum(), i < total + 1) {
-        s32 slot = -1;
-        if (i == SettingsSlotSum()) {
-            slot = 0;
-        } else {
-            u8* e = *(u8**)(gWorldState + 0xB0) + off;
-            if (*(s32*)(e + 4) == 6) slot = *(s32*)(e + 8);
-        }
-        if (slot >= 0) {
-            s32 j = 0, o64 = 0, o4 = 0;
-            u8* z = *(u8**)(*(u8**)gWorldState + 0x1A4) + slot * gZoneResourceSize;
-            s32 n = *(s32*)(z + 0x94) + *(s32*)(z + 0x98);
-            for (; j < n; j++, o64 += 0x40, o4 += 4) {
-                z = *(u8**)(*(u8**)gWorldState + 0x1A4) + slot * gZoneResourceSize;
-                s32 cnt = *(s32*)(z + 0x94);
-                u8* target;
-                u8* rec;
-                if (j < cnt) {
-                    target = *(u8**)(*(u8**)(z + 0x120) + o4);
-                    rec = *(u8**)(z + 0x8C) + o64;
-                } else {
-                    s32 k = j - cnt;
-                    target = *(u8**)(*(u8**)(z + 0x12C) + k * 4);
-                    rec = *(u8**)(z + 0x90) + (k << 6);
-                }
-                if ((arg4 == 0 || (*(s32*)(rec + 0x1C) & (1 << arg4))) &&
-                    (arg5 == 0 || (*(s32*)(rec + 0x20) & arg5)) && target != NULL) {
-                    EventSend(gEventMgr, target, target, ev, a, b, 1, 0);
-                }
-            }
-        }
-        off += 0x30;
-        i++;
-    }
-    return total;
-}
 
 // 0x801BBC9C
 // Walks a chain of linked nodes (arg2), notifying the owner (arg1) through its vtable and
@@ -768,42 +697,6 @@ s32 fn_8008BF04(u8* arg0, u8* arg1) {
     return 1;
 }
 
-// 0x8008E340
-// Steers the object (+0x4) toward the goal at +0x2C4..+0x2CC: moves half a unit along the
-// direction to the goal in Y/Z and accelerates it sideways in X (speed at +0x2B4, change of
-// +-15/s, clamped to +-25). Sends event 0xC82F907B when within 0.5 of the goal in Z.
-void fn_8008E340(u8* arg0, f32 dt) {
-    *(s32*)(arg0 + 0x264) = 8;
-    u8* o = *(u8**)(arg0 + 0x4);
-    f32 px = *(f32*)(o + 0x0), py = *(f32*)(o + 0x4), pz = *(f32*)(o + 0x8);
-    f32 gx = *(f32*)(arg0 + 0x2C4), gy = *(f32*)(arg0 + 0x2C8), gz = *(f32*)(arg0 + 0x2CC);
-    f32 dx = gx - px, dy = gy - py, dz = gz - pz;
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    f32 nx = 0.0f, ny = 0.0f, nz = 0.0f;
-    if (len2 != 0.0f) {
-        f32 inv = (f32)(1.0 / sqrt((f64)len2));   // original: frsqrte with two Newton steps
-        nx = dx * inv;
-        ny = dy * inv;
-        nz = dz * inv;
-    }
-    f32 tx = px + nx * 0.5f;
-    f32 ty = py + ny * 0.5f;
-    f32 tz = pz + nz * 0.5f;
-    f32 sideways = *(f32*)(arg0 + 0x2C4) - *(f32*)(o + 0x0);
-    f32 dir = 0.0f;
-    if (sideways != 0.0f) dir = sideways < 0.0f ? -1.0f : 1.0f;
-    f32 v = *(f32*)(arg0 + 0x2B4) + 15.0f * dir * dt;
-    *(f32*)(arg0 + 0x2B4) = v;
-    if (fabsf(v) > 25.0f) *(f32*)(arg0 + 0x2B4) = v < -25.0f ? -25.0f : 25.0f;
-    f32 nxp = *(f32*)(arg0 + 0x2B4) * dt + tx;
-    o = *(u8**)(arg0 + 0x4);
-    *(f32*)(o + 0x0) = nxp;
-    *(f32*)(o + 0x4) = ty;
-    *(f32*)(o + 0x8) = tz;
-    MarkMoved(*(u8**)(arg0 + 0x4));
-    if (fabsf(*(f32*)(arg0 + 0x2CC) - tz) < 0.5f) EventSend(gEventMgr, arg0, NULL, 0xC82F907Bu, 0, 0, 1, 0);
-}
-
 // 0x8008F068
 // Setup: calls the owner slot +0x54, looks up nine locators (+0x284..+0x2A4), sets the ray
 // test height (+0x7E8 = 70) and the matching +0x7EC value from lbl_80347200, then configures
@@ -862,139 +755,6 @@ void fn_8008F7D4(u8* arg0) {
     *(f32*)(arg0 + 0x800) = 0.0f;
     *(f32*)(arg0 + 0x804) = 0.0f;
     fn_80216C60(arg0 + 0x2A8, 0);
-}
-
-// 0x800923DC
-// Resets a 0x48-byte slot record: clears the monster effect slots, frees the sound
-// handles (+0x24/+0x28), drops the texture (+0xC) and puts all fields back to idle.
-void fn_800923DC(u8* arg0) {
-    u8* mon = *(u8**)(arg0 + 0x4);
-    if (mon != NULL) ClearEffectSlots(mon + 0x94);
-    lbl_803C6A70[*(s32*)arg0] = NULL;
-    *(s32*)(arg0 + 0x0) = -1;
-    *(void**)(arg0 + 0x4) = NULL;
-    *(s32*)(arg0 + 0x8) = -1;
-    if (*(u8**)(arg0 + 0xC) != NULL) {
-        UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x3D242667u);
-        ReleaseRef(*(u8**)(arg0 + 0xC));
-        *(void**)(arg0 + 0xC) = NULL;
-    }
-    s32 h = *(s32*)(arg0 + 0x24);
-    *(u32*)(arg0 + 0x10) = 0;
-    *(s32*)(arg0 + 0x18) = 0;
-    *(s32*)(arg0 + 0x1C) = 0;
-    *(s32*)(arg0 + 0x20) = 0;
-    if (h != -1) {
-        fn_8020A398(h);
-        *(s32*)(arg0 + 0x24) = -1;
-    }
-    h = *(s32*)(arg0 + 0x28);
-    if (h != -1) {
-        fn_8020A398(h);
-        *(s32*)(arg0 + 0x28) = -1;
-    }
-    *(s32*)(arg0 + 0x2C) = 0;
-    *(s32*)(arg0 + 0x30) = 0;
-    *(u8*)(arg0 + 0x34) = 0;
-    *(f32*)(arg0 + 0x38) = 0.0f;
-    *(s32*)(arg0 + 0x44) = -1;
-}
-
-// 0x80092678
-// Marks the slot (+0x8 = 2), notifies its monster (event 0xD7A63AA2), drops the texture and
-// sound handles, and clears the monster effect slots.
-void fn_80092678(u8* arg0) {
-    *(s32*)(arg0 + 0x8) = 2;
-    EventSend(gEventMgr, *(u8**)(arg0 + 0x4), NULL, 0xD7A63AA2u, 0, 0, 1, 0);
-    if (*(u8**)(arg0 + 0xC) != NULL) {
-        UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x3D242667u);
-        ReleaseRef(*(u8**)(arg0 + 0xC));
-        *(void**)(arg0 + 0xC) = NULL;
-    }
-    s32 h = *(s32*)(arg0 + 0x24);
-    if (h != -1) {
-        fn_8020A398(h);
-        *(s32*)(arg0 + 0x24) = -1;
-    }
-    h = *(s32*)(arg0 + 0x28);
-    if (h != -1) {
-        fn_8020A398(h);
-        *(s32*)(arg0 + 0x28) = -1;
-    }
-    u8* mon = *(u8**)(arg0 + 0x4);
-    *(s32*)(arg0 + 0x2C) = 0;
-    *(s32*)(arg0 + 0x30) = 0;
-    if (mon != NULL) ClearEffectSlots(mon + 0x94);
-}
-
-// 0x800927B0
-// Starts a slot: plays its UI animation and two sounds (creating the sound manager on first
-// use), stores the second sound handle at +0x24 and sets the three effect slots of the monster.
-void fn_800927B0(u8* arg0) {
-    UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x15726E29u);
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    PlaySound(0xF6127B57u, 0, 0, 0, 0, 0);
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    u8* mon = *(u8**)(arg0 + 0x4);
-    *(s32*)(arg0 + 0x24) = PlaySound(0x7E9A2u, 0, 0, 0, 0, 0);
-    if (mon != NULL) {
-        u8* list = mon + 0x94;
-        fn_801EC8C4(list, fn_801EC880(list, 0x53B643B8u), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, 0x37B4DA5Bu), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, kHashProjection), 0xA80D43C2u);
-    }
-}
-
-// 0x800988F0
-// Updates the colour fade of the HUD element: picks the target colour from the value arg1
-// (red above the high threshold, orange above the low one, yellow if positive, else the
-// default grey), reads the current colour through the class table lbl_80348F38 (
-// keys 0x135..0x138) and stores the difference at +0x5C..+0x68 of the owner part.
-void fn_800988F0(u8* arg0, s32 arg1) {
-    typedef u8* (*VGet)(u8*);
-    typedef u32 (*Getter)(u8*, s32, u8*);
-    if (lbl_805FB150 == 0) {
-        lbl_803C6AF0[0] = 0.2f;
-        lbl_803C6AF0[1] = 0.2f;
-        lbl_803C6AF0[2] = 0.2f;
-        lbl_803C6AF0[3] = 1.0f;
-        lbl_805FB150 = 1;
-    }
-    f32 col[4] = {lbl_803C6AF0[0], lbl_803C6AF0[1], lbl_803C6AF0[2], lbl_803C6AF0[3]};
-    s32 lvl = RaySceneTest(lbl_803C6AF0);
-    if (arg1 > lbl_80347160[lvl]) {
-        col[0] = 1.0f; col[1] = 0.0f; col[2] = 0.0f; col[3] = 1.0f;
-    } else if (arg1 > lbl_80347150[RaySceneTest(NULL)]) {   // argument ignored
-        col[0] = 1.0f; col[1] = 0.5f; col[2] = 0.0f; col[3] = 1.0f;
-    } else if (arg1 > 0) {
-        col[0] = 1.0f; col[1] = 1.0f; col[2] = 0.0f; col[3] = 1.0f;
-    }
-    u8* part = fn_801DA788((*(VGet*)(*(u8**)arg0 + 0xC))(arg0), 0);
-    u8* q = *(u8**)(*(u8**)(part + 0x10) + 0x70);
-    f32 cur[4];
-    static const s32 keys[4] = {0x135, 0x136, 0x137, 0x138};
-    for (s32 i = 0; i < 4; i++) {
-        u8* slot = lbl_80348F38 + *(u8*)(q + 0xC) * 4;
-        u32 bits = (*(Getter*)(slot + 0x30))(*(u8**)(q + 0x8), keys[i], slot);
-        cur[i] = *(f32*)&bits;
-    }
-    f32 d0 = col[0] - cur[0];
-    f32 d1 = col[1] - cur[1];
-    f32 d2 = col[2] - cur[2];
-    f32 d3 = col[3] - cur[3];
-    u8* out = fn_801DA788((*(VGet*)(*(u8**)arg0 + 0xC))(arg0), 0);
-    *(f32*)(out + 0x5C) = d0;
-    *(f32*)(out + 0x60) = d1;
-    *(f32*)(out + 0x64) = d2;
-    *(f32*)(out + 0x68) = d3;
 }
 
 // 0x800995AC

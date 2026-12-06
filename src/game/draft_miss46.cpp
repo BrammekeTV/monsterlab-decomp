@@ -33,18 +33,7 @@ BOOL fn_801F56FC(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
 extern u8* lbl_805FBBE0;
-// Generated leaf functions (src/leaf) and lab_books_f.cpp; they receive the page query result.
-s32 fn_80120444(s32 a3);  // 0x80120444
-s32 fn_80120474(s32 a3);  // 0x80120474
-s32 fn_801204A4(s32 a3);  // 0x801204A4
-s32 fn_801204D4(s32 a3);  // 0x801204D4
-s32 PartsBook_CurrentKeyIngredientImage(u8* a3);  // 0x8011BE84
-s32 PartsBook_CurrentKeyIngredientName(u8* a3);  // 0x8011BEB0
-s32 PartsBook_CurrentSecondaryIngredientImage(u8* a3);  // 0x8011BEDC
-s32 PartsBook_CurrentSecondaryIngredientName(u8* a3);  // 0x8011BF08
-u32 fn_801203F0(s32 a3);  // 0x801203F0
-s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
-extern u8* lbl_805FB248;
+
 u8* fn_801E7424(u8* base, u16* id);      // 0x801E7424
 BOOL fn_801E7460(u8* base, u16* id);     // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);  // 0x801E9678
@@ -159,23 +148,6 @@ static inline s32 SaveMonsterSlotValue(u8* slot) {
     return -1;
 }
 
-typedef s32 (*RecipeVFn)(void* obj, u32 hash);
-
-// Shared body of the Recipes_Get*/Has* script callbacks: lbl_805FB248 is a stack of recipe-page
-// objects (count/index at +0, objects from +4). If the "Recipes" page (hash 0x9C2C1CAF) is at
-// index 1 and accepts the query, run onRecipes; else if the "parts" page (0x9E14654E) is at
-// index 0, run onParts. Returns 0 when neither applies.
-static inline bool RecipePageActive(u8* st, s32 idx, u32 hash) {
-    if (st == NULL || *(s32*)st != idx) return false;
-    void* obj = *(void**)(st + idx * 4 + 4);
-    return (*(RecipeVFn*)(*(u8**)obj + 0x24))(obj, hash) != 0;
-}
-
-static inline s32 RecipePageQuery(void* obj, u32 hash) {
-    if (obj == NULL) return 0;
-    return (*(RecipeVFn*)(*(u8**)obj + 0x28))(obj, hash);
-}
-
 extern "C" {
 
 // 0x800F9100
@@ -197,44 +169,6 @@ void SetupChallengeProjector(void* a0, u32 a1, u32 a2) {
         default:          *(s32*)(p + 0x1AC) = 9; break;
         }
     }
-}
-
-// 0x800D5FDC
-// Depth-first search through a node graph (nodes have 4 edge slots at +4, edge flags at +0x24).
-// Returns the slot index of the first edge on a path to a node whose id (+0) equals target, else -1.
-// ctx holds a visited list: count at +0x400, entries from +4.
-s32 NodeGraphFindExitToNode(u8* ctx, u8* node, u32 target, s32 flag) {
-    if (node == NULL) return -1;
-    if (*(u32*)node == target) return -1;
-    s32 result = -1;
-    u32 mask = 0;
-    for (s32 i = 0; i < 4; i++) {
-        if (*(s32*)(node + 4 + i * 4) != 0 && (*(s32*)(node + 0x24 + i * 4) == 0 || flag != 0))
-            mask |= 1u << i;
-    }
-    u8* slot = node;
-    for (s32 i = 0; i < 4; i++, slot += 4) {
-        if (!(mask & (1u << i))) continue;
-        u8* other = NULL;
-        u8* edge = *(u8**)(slot + 4);
-        if (edge != NULL) {
-            other = *(u8**)(edge + 4);
-            if (node == other) other = *(u8**)(edge + 8);
-        }
-        if (other == NULL) continue;
-        if (*(u32*)other == target) return i;
-        s32 count = *(s32*)(ctx + 0x400);
-        s32 seen = 0;
-        for (s32 k = 0; k < count; k++) {
-            if (*(u8**)(ctx + 4 + k * 4) == other) { seen = 1; break; }
-        }
-        if (seen) continue;
-        *(u8**)(ctx + 4 + count * 4) = other;
-        *(s32*)(ctx + 0x400) = *(s32*)(ctx + 0x400) + 1;
-        result = NodeGraphFindExitToNode(ctx, other, target, flag);
-        if (result != -1) return i;
-    }
-    return result;
 }
 
 // 0x8016A64C
@@ -374,85 +308,6 @@ void QuatGetForward(Vec3* out, Quat* q) {
     out->y = y2 * x + z2 * w;
 }
 
-// 0x801151F4
-ScriptValue Recipes_GetKeyIngredientImage(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_80120444(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentKeyIngredientImage((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x80115370
-ScriptValue Recipes_GetKeyIngredientName(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_80120474(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentKeyIngredientName((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x801154EC
-ScriptValue Recipes_GetSecondaryIngredientImage(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_801204A4(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentSecondaryIngredientImage((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x80115668
-ScriptValue Recipes_GetSecondaryIngredientName(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_801204D4(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return (ScriptValue)PartsBook_CurrentSecondaryIngredientName((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
-
-// 0x80115078
-s32 Recipes_HasSecondaryIngredient(void) {
-    u8* st = lbl_805FB248;
-    if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return fn_801203F0(r); }
-        return 0;
-    }
-    st = lbl_805FB248;
-    if (RecipePageActive(st, 0, 0x9E14654Eu)) {
-        s32 r = RecipePageQuery(st ? *(void**)(st + 4) : NULL, 0x9E14654Eu);
-        if (r != 0) return PartsBook_CurrentHasSecondaryIngredient((u8*)(intptr_t)r);
-        return 0;
-    }
-    return 0;
-}
 // 0x800ED59C
 // Removes the first lightning effect (matching a1 in +0x4C) from the zone's effect chain.
 void RemoveLightning(void* a0, u32 a1) {

@@ -134,18 +134,6 @@ s32 fn_801E9678(void* list, void* handle) {
     return 1;
 }
 
-// 0x801E9D18
-// Walks the slot chain starting at the handle in *p (next handle at +0x78) and returns the first
-// entry whose flag byte (+0x7F) has a bit of mask and whose key (+0x64) equals key, else NULL.
-void* fn_801E9D18(void* p, u32 key, s32 mask) {
-    u8* e = SlotFromHandle(*(u16*)p);
-    while (e != NULL) {
-        if ((mask & *(u8*)(e + 0x7F)) != 0 && key == *(u32*)(e + 0x64)) return e;
-        e = SlotFromHandle(*(u16*)(e + 0x78));
-    }
-    return NULL;
-}
-
 // 0x8018C07C
 // Length of the animation: the f32 at +0x20 of the clip two links down, or the default constant.
 f32 AnimGetLength(void* anim) {

@@ -25,18 +25,6 @@ extern "C" void fn_8007739C(u8* a3, s32 a4, s32 a5) {
     *(s32*)(a3 + 0x12E0) = *(s32*)(a3 + 0x12E0) + 1;
 }
 
-// 0x80097BCC
-// Copies the three floats at +0x5C, +0x60 and +0x64 of record [index] of the table at +0x98 of the object
-// that the pointer at +0x264 refers to into a3 (index is the value at +0x268, records are 0xC8 bytes).
-extern "C" void fn_80097BCC(u8* a3, u8* a4) {
-    s32 index = *(s32*)(a4 + 0x268);
-    u8* owner = *(u8**)(a4 + 0x264);
-    u8* record = *(u8**)(owner + 0x98) + index * 0xC8;
-    *(f32*)(a3 + 0x0) = *(f32*)(record + 0x5C);
-    *(f32*)(a3 + 0x4) = *(f32*)(record + 0x60);
-    *(f32*)(a3 + 0x8) = *(f32*)(record + 0x64);
-}
-
 // 0x800C176C
 // Like fn_80097BCC, with the table at +0x98 of a4 itself (no pointer at +0x264).
 extern "C" void fn_800C176C(u8* a3, u8* a4) {

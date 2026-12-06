@@ -18,8 +18,7 @@ void* EventPost(s32 id, void* sender);                                          
 u32   StringHash(const char* s);                                                 // 0x801EB704
 void  UIPlayAnim(void* el, u32 anim);                                            // 0x8019BE40
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);    // 0x8032EFC8
-s32   fn_80109600(u8* p);
-s32   fn_80109A0C(s32 id);
+
 u8*    fn_8019552C(u8* a3, s32 a4);          // 0x8019552C; asm dereferences the result as a pointer
 u32   fn_801F38F8(u8* a3);
 s32   fn_801A3798(u8* p, f32 dt);
@@ -44,8 +43,7 @@ void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
 
 extern "C++" void* gScreenSets;             // 0x805FB654
 extern u8  lbl_8047C630[];                  // global object block
-extern u8  lbl_805FB2A4[];                  // byte flag
-extern u8  lbl_805FB2B0[];                  // byte flag
+
 extern u8  lbl_805FB7E8[];
 extern s32 lbl_805FB6B8;
 extern const char lbl_805F94B0[];           // StringHash key
@@ -187,91 +185,6 @@ void fn_800CE258(u8* arg0) {
                 az = az - *(f32*)(root + 0x26C);
                 chain_apply_pos(root, ax, ay, az);
             }
-        }
-    }
-}
-
-// 0x8011AC34
-// Per-slot pass over 0x60-byte entries (count at +0x25A4): moves pending handles
-// (+0x20/+0x30/+0x3C) into their active fields (+0x1C/+0x2C/+0x38) once fn_80109A0C/fn_80109600 accept them.
-void PartsBook_Update(u8* arg0) {
-    u32 i;
-    s32 done = 0;
-    lbl_805FB2A4[0] = 0;
-    *(s32*)(arg0 + 0x2DE0) = 0;
-    for (i = 0; i < *(u32*)(arg0 + 0x25A4); i++) {
-        u8* p = arg0 + i * 0x60;
-        u8* ka = arg0 + 0x20 + i * 0x60;
-        u8* kb = arg0 + 0x30 + i * 0x60;
-        u8* kc = arg0 + 0x3C + i * 0x60;
-        s32 v = *(s32*)(p + 0x20);
-        if (v != 0) {
-            if (fn_80109A0C(v) == 0) {
-                fn_80109600(ka);
-            } else if (i <= *(u32*)(arg0 + 0x2DE0)) {
-                *(s32*)(p + 0x1C) = *(s32*)(p + 0x20);
-                *(s32*)(p + 0x20) = 0;
-                lbl_805FB2A4[0] = 1;
-            }
-        }
-        if (done == 0) {
-            if (*(s32*)(p + 0x1C) != 0) {
-                *(u32*)(arg0 + 0x2DE0) = i + 1;
-            } else {
-                done = 1;
-            }
-        }
-        if (*(s32*)(p + 0x30) != 0 && fn_80109A0C(*(s32*)(p + 0x30)) == 0 && fn_80109600(kb) != 0) {
-            *(s32*)(p + 0x2C) = *(s32*)(p + 0x30);
-            *(s32*)(p + 0x30) = 0;
-            lbl_805FB2A4[0] = 1;
-        }
-        if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && fn_80109600(kc) != 0) {
-            *(s32*)(p + 0x38) = *(s32*)(p + 0x3C);
-            *(s32*)(p + 0x3C) = 0;
-            lbl_805FB2A4[0] = 1;
-        }
-    }
-}
-
-// 0x8011FDC8
-// Same pass as PartsBook_Update over 0x3C-byte entries (count at +0x9260, done index at +0xA684).
-void RecipesBook_Update(u8* arg0) {
-    u32 i;
-    s32 done = 0;
-    lbl_805FB2B0[0] = 0;
-    *(s32*)(arg0 + 0xA684) = 0;
-    for (i = 0; i < *(u32*)(arg0 + 0x9260); i++) {
-        u8* p = arg0 + i * 0x3C;
-        u8* ka = arg0 + 0x20 + i * 0x3C;
-        u8* kb = arg0 + 0x3C + i * 0x3C;
-        u8* kc = arg0 + 0x48 + i * 0x3C;
-        s32 v = *(s32*)(p + 0x20);
-        if (v != 0) {
-            if (fn_80109A0C(v) == 0) {
-                fn_80109600(ka);
-            } else if (i <= *(u32*)(arg0 + 0xA684)) {
-                *(s32*)(p + 0x1C) = *(s32*)(p + 0x20);
-                *(s32*)(p + 0x20) = 0;
-                lbl_805FB2B0[0] = 1;
-            }
-        }
-        if (done == 0) {
-            if (*(s32*)(p + 0x1C) != 0) {
-                *(u32*)(arg0 + 0xA684) = i + 1;
-            } else {
-                done = 1;
-            }
-        }
-        if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && fn_80109600(kb) != 0) {
-            *(s32*)(p + 0x38) = *(s32*)(p + 0x3C);
-            *(s32*)(p + 0x3C) = 0;
-            lbl_805FB2B0[0] = 1;
-        }
-        if (*(s32*)(p + 0x48) != 0 && fn_80109A0C(*(s32*)(p + 0x48)) == 0 && fn_80109600(kc) != 0) {
-            *(s32*)(p + 0x44) = *(s32*)(p + 0x48);
-            *(s32*)(p + 0x48) = 0;
-            lbl_805FB2B0[0] = 1;
         }
     }
 }

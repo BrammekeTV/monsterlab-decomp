@@ -15,38 +15,34 @@ void* ScreenSetsCurrent(void* sets);
 u32 StringHash(const char* s);
 s32 TextIdFromHash(u32 hash);
 void TriggerEndCamera(Character* trigger, int a);
-u8* fn_800216B8(u8* p, s32 del);  // 0x800216B8, result unused here
+
 void fn_800223DC(u8* p);
 void fn_800225C8(void* a0);
 void fn_80028A84(u8* p, f32 v);
 void fn_8002B94C(u8* p, f32 dt);   // 0x8002B94C, result unused here
-void fn_80031090(u8* p, s32 del);
+
 void fn_8004B938(u8* chr);
 void fn_8005DB64(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
 void GameEntity_Reset(u8* p, s32 a, s32 b);
 void* UIAnim_FindByName(void* set, u32 hash);
 s32 UIElement_AttachAnimPlayer(u8* obj, void* set, s32 n);  // result unused here
 s32 fn_8019BC80(u8* obj, u32 v);             // result unused here
-void fn_8032F358(u8* obj, void* cb);
-u8* fn_801B3308(void);
-void fn_801B3378(u8* p, u8* key);
+
 extern "C++" u8* fn_801B55A8(u8* p);  // 0x801B55A8 (C++ linkage in small_801Bb.cpp); asm compares the result as a signed int
 void fn_801B55F4(u8* obj, u8* out, s32 idx);
 void* fn_801D40E0(s32 n);
-u8* fn_801F6238(u8* p, s32 del);
-u8* fn_801F81E0(u8* p, s32 del);
+
 void* fn_80209814(void* v);
 s32 fn_8022E430(u8* a3);
 s32 fn_8022E438(u8* a3);
-void operator_delete(void* p);
 
 extern "C++" GameDb* gGameDb;
 extern "C++" void* gScreenSets;
 extern "C++" StringTable* gStringTable;
 extern "C++" StringTable* gStringTable2;
-extern u8 lbl_80355C80[];
+
 extern u8 lbl_805FAFE8[];
-extern void* lbl_805FAFB0;
+
 extern void* lbl_805FBBAC;
 extern u8 lbl_805FBBE0[];
 extern const char lbl_805F8748[];
@@ -71,42 +67,6 @@ static void EnsureVoiceSfxHandle(void) {
 }  // extern "C"
 
 extern "C" {
-
-// 0x80023C18
-// Destructor of the catch minigame object: clears its state, releases its sub-objects and
-// the owned buffer, then frees the object itself when del > 0.
-u8* fn_80023C18(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = (void*)lbl_80355C80;
-        fn_801B3378(fn_801B3308(), arg0 + 0xA1C);
-        fn_801B3378(fn_801B3308(), arg0 + 0x114);
-        fn_801B3378(fn_801B3308(), arg0 + 0x598);
-        lbl_805FAFB0 = NULL;
-        *(s32*)(arg0 + 0x90) = 0;
-        *(s32*)(arg0 + 0x94) = 0;
-        *(s32*)(arg0 + 0x98) = 0;
-        *(s32*)(arg0 + 0x9C) = 0;
-        *(s32*)(arg0 + 0xA0) = 0;
-        *(s32*)(arg0 + 0xA4) = 0;
-        *(s32*)(arg0 + 0xA8) = 0;
-        fn_8032F358(*(u8**)(arg0 + 0xADC), (void*)fn_80031090);
-        // Owned buffer at +0xAF4 (its size slot at +0xAF8 is cleared before the free).
-        if (*(void**)(arg0 + 0xAF4) != NULL) {
-            u8* buf = *(u8**)(arg0 + 0xAF4);
-            *(s32*)(arg0 + 0xAF8) = 0;
-            operator_delete(buf);
-        }
-        fn_80031090(arg0 + 0xAE0, -1);
-        fn_801F6238(arg0 + 0xA1C, -1);
-        fn_801F81E0(arg0 + 0x598, -1);
-        fn_801F81E0(arg0 + 0x114, -1);
-        fn_800216B8(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
 
 // 0x80028974
 // Per-frame update of the catch minigame: updates the base and pointer state, arms the

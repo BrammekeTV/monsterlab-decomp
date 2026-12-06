@@ -19,18 +19,17 @@ extern f32 lbl_805FCBC0;                              // 0x805FCBC0 (float)
 extern f32 lbl_805FCBC8;                              // 0x805FCBC8 (float, range low)
 extern f32 lbl_805FCBCC;                              // 0x805FCBCC (float, range high)
 extern f32 lbl_805FD670;                              // 0x805FD670 (float)
-extern f32 lbl_805FDA18;                              // 0x805FDA18 (float)
+
 extern f32 lbl_803462C8;                              // 0x803462C8 (float)
 extern f32 lbl_805FDC50;                              // 0x805FDC50 (float, 0.0)
 extern f32 lbl_803E6B90[3];                           // 0x803E6B90
-extern f32 lbl_803E6BA0[3];                           // 0x803E6BA0
+
 extern f32 lbl_803E6BB0[3];                           // 0x803E6BB0
 extern f32 lbl_803E6BC0[3];                           // 0x803E6BC0
 extern f32 lbl_803E6BD0[3];                           // 0x803E6BD0
 extern f32 lbl_805FED20;                              // 0x805FED20 (float)
 extern f32 lbl_805FED24;                              // 0x805FED24 (float)
-extern f32 lbl_805FED28;                              // 0x805FED28 (float)
-extern f32 lbl_805FED2C;                              // 0x805FED2C (float)
+
 extern f32 lbl_805FED30;                              // 0x805FED30 (float)
 extern f32 lbl_805FED40;                              // 0x805FED40 (float)
 extern f32 lbl_805FED48;                              // 0x805FED48 (float)
@@ -134,12 +133,6 @@ s32 fn_800771F8(u8* p) {
     return *(f32*)(p + 0x10) > lbl_805FD670;
 }
 
-// 0x8008D67C
-// Returns 1 when the float at +0x308 is less than or equal to the threshold constant.
-s32 fn_8008D67C(u8* p) {
-    return *(f32*)(p + 0x308) <= lbl_805FDA18;
-}
-
 // 0x80099AD8
 // Returns 1 when the float global lbl_803462C8 is greater than 0.0.
 s32 fn_80099AD8(void) {
@@ -152,14 +145,6 @@ void fn_8011EA00(void) {
     lbl_803E6B90[0] = lbl_805FED20;
     lbl_803E6B90[1] = lbl_805FED24;
     lbl_803E6B90[2] = lbl_805FED20;
-}
-
-// 0x8011F3F0
-// Resets the float triple lbl_803E6BA0 (same pattern as fn_8011EA00).
-void fn_8011F3F0(void) {
-    lbl_803E6BA0[0] = lbl_805FED28;
-    lbl_803E6BA0[1] = lbl_805FED2C;
-    lbl_803E6BA0[2] = lbl_805FED28;
 }
 
 // 0x80120A8C

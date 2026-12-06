@@ -10,7 +10,6 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 u32   RandomU32(void);                                      // 0x80143460
 void  CombatHud_SetLimbWidgetsFlag(s32 on);                                  // 0x800493A8
 void  fn_8004947C(void);                                    // 0x8004947C
@@ -32,7 +31,7 @@ u8*   fn_801C6BCC(u8* key);                                 // 0x801C6BCC
 s32   fn_801C71EC(u8* key);                                 // 0x801C71EC
 
 extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first word points at the world data)
-extern "C++" void* gEventMgr;            // 0x805FB6C8
+
 extern const u32 lbl_803881B4[];         // 0x803881B4 (emitter id -> emitter hash)
 extern s32 lbl_805F90D8;                 // 0x805F90D8 (current screen hash)
 extern s32 lbl_805FB6B8;                 // 0x805FB6B8
@@ -256,117 +255,6 @@ void BrainHandUpdateHeldChunk(u32 /*0x5A*/ a0) {
     *(f32*)(dst + 0x14) = q2;
     *(f32*)(dst + 0x18) = q3;
     MarkTransformDirty(held);
-}
-
-// 0x8008CB28
-// Fire size class from the bowl's fire amount (+0x268): 0 up to 15, 1 up to 70, else 2.
-s32 BrazierBowlGetFireSize(void* a0) {
-    f32 fire = *(f32*)((u8*)a0 + 0x268);
-    if (fire <= 15.0f) return 0;
-    if (fire <= 70.0f) return 1;
-    return 2;
-}
-
-// 0x8008CB64
-// Explosion size class from the bowl's level (+0x264): 0 up to 1, 1 for 2..3, 2 from 4.
-s32 BrazierBowlGetExplosionSize(void* a0) {
-    s32 level = *(s32*)((u8*)a0 + 0x264);
-    if (level <= 1) return 0;
-    return level >= 4 ? 2 : 1;
-}
-
-// 0x8008E8C8
-// Resets a symbol to the unused state: scale 1, hidden at (0,-5,-5), motion fields cleared, direction -1.
-void BrazierSymbolSetUnused(void* a0) {
-    u8* self = (u8*)a0;
-    *(s32*)(self + 0x264) = 1;
-    *(u8*)(self + 0x2D0) = 0;
-    *(f32*)(self + 0x2D4) = 1.0f;
-    *(f32*)(self + 0x8) = 1.0f;
-    *(f32*)(self + 0xC) = 1.0f;
-    *(f32*)(self + 0x10) = 1.0f;
-    u8* pos = *(u8**)(self + 0x4);
-    *(f32*)(pos + 0x0) = 0.0f;
-    *(f32*)(pos + 0x4) = -5.0f;
-    *(f32*)(pos + 0x8) = -5.0f;
-    MarkTransformDirty(self);
-    *(f32*)(self + 0x2E0) = 0.0f;
-    *(f32*)(self + 0x2E4) = 0.0f;
-    *(f32*)(self + 0x2E8) = 0.0f;
-    *(f32*)(self + 0x2EC) = 0.0f;
-    *(f32*)(self + 0x2F0) = 0.0f;
-    *(f32*)(self + 0x2F4) = 0.0f;
-    *(f32*)(self + 0x2F8) = -1.0f;
-    *(f32*)(self + 0x2FC) = -1.0f;
-    *(f32*)(self + 0x300) = -1.0f;
-    *(f32*)(self + 0x2B4) = 0.0f;
-    *(f32*)(self + 0x2A4) = 0.0f;
-    *(u8*)(self + 0x310) = 0;
-    if (*(u8*)(self + 0x274) != 0) {
-        *(f32*)(self + 0x278) = 0.0f;
-        *(s32*)(self + 0x268) = 1;
-    }
-}
-
-// 0x8008EA00
-// Shrinks the symbol by 0.05 per call (scale +0x2D4, clamped to 0..1, applied to +8/+C/+10). Below 0.1 it
-// snaps to 0.1; at or below 0.1 it sends event 0xE528A45C to itself.
-void BrazierSymbolUpdateDisappearing(void* a0) {
-    u8* self = (u8*)a0;
-    *(s32*)(self + 0x264) = 0;
-    f32 s = *(f32*)(self + 0x2D4) - 0.05f;
-    if (s < 0.0f) s = 0.0f;
-    if (s > 1.0f) s = 1.0f;
-    *(f32*)(self + 0x2D4) = s;
-    *(f32*)(self + 0x8) = s;
-    *(f32*)(self + 0xC) = s;
-    *(f32*)(self + 0x10) = s;
-    if (s < 0.1f) {
-        s = 0.1f;
-        *(f32*)(self + 0x2D4) = s;
-        *(f32*)(self + 0x8) = s;
-        *(f32*)(self + 0xC) = s;
-        *(f32*)(self + 0x10) = s;
-    }
-    MarkTransformDirty(self);
-    if (*(f32*)(self + 0x2D4) <= 0.1f) {
-        EventSend(gEventMgr, self, NULL, 0xE528A45Cu, 0, 0, 1, 0);
-    }
-}
-
-// 0x8008EB58
-// Starts moving back: state 8, jumps to the home object's (+0x284) position, then sets the direction
-// (+0x2AC, -1/0/+1 from the sign of x distance to +0x2C4) and speed (+0x2B4 = 10 * direction).
-void BrazierSymbolStartMovingBack(void* a0) {
-    u8* self = (u8*)a0;
-    *(s32*)(self + 0x264) = 8;
-    u8* pos = *(u8**)(self + 0x4);
-    u8* home = *(u8**)(*(u8**)(self + 0x284) + 0x4);
-    *(f32*)(pos + 0x0) = *(f32*)(home + 0x0);
-    *(f32*)(pos + 0x4) = *(f32*)(home + 0x4);
-    *(f32*)(pos + 0x8) = *(f32*)(home + 0x8);
-    MarkTransformDirty(self);
-    f32 dir = 0.0f;
-    f32 d = *(f32*)(self + 0x2C4) - *(f32*)(*(u8**)(self + 0x4) + 0x0);
-    if (d != 0.0f) {
-        dir = (d < 0.0f) ? -1.0f : 1.0f;
-    }
-    *(f32*)(self + 0x2AC) = dir;
-    *(f32*)(self + 0x2B4) = 10.0f * dir;
-}
-
-// 0x8008EC64
-// Maps the symbol's model hash (+0x304) to a type: ball (water 2, fire 3, earth/air symbols 4/5),
-// 1 for castle_good_ballA, 0 for anything else.
-s32 BrazierSymbolGetSymbolHashType(void* a0) {
-    switch (*(u32*)((u8*)a0 + 0x304)) {
-    case 0x67B779E5u: return 1;  // "castle_good_ballA"
-    case 0x8F25BB8Au: return 2;  // "castle_water_ballA"
-    case 0xBAA6441Fu: return 3;  // "castle_fire_ballA"
-    case 0xB57069FEu: return 4;  // "castle_earth_symbolA"
-    case 0xA65DCF50u: return 5;  // "castle_air_symbolA"
-    default: return 0;           // includes 0xF3B2D25E "castle_bad_symbolA"
-    }
 }
 
 // 0x80140B9C

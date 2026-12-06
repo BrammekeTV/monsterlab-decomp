@@ -13,7 +13,6 @@ extern u8 lbl_805F91E0[];
 extern u8 lbl_805F98B8[];
 extern u8 lbl_805FB130;
 extern u8 lbl_805FB131[];
-extern u8 lbl_805FB291[];
 
 extern u8 lbl_805FB470[];
 extern u8 lbl_805FB638[];
@@ -201,16 +200,6 @@ extern "C" void fn_8016DAE8(void) {
 // 0x801E27BC
 extern "C" void fn_801E27BC(void) {
     *(s32*)lbl_805FB89C = 0;
-}
-
-// 0x8011A01C
-extern "C" void IngredientSelection_SetErrorTransition(void) {
-    *(u8*)lbl_805FB291 = 1;
-}
-
-// 0x8011A028
-extern "C" void IngredientSelection_ClearErrorTransition(void) {
-    *(u8*)lbl_805FB291 = 0;
 }
 
 // 0x801D65B4

@@ -17,7 +17,6 @@ extern u8  lbl_805FB2CC[];        // 0x805FB2CC (continue slot)
 extern u8  lbl_805FB2C8[];        // 0x805FB2C8 (current slot)
 extern u8  lbl_805FB2D4[];        // 0x805FB2D4 (overwrite screen flag)
 extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
-extern f32 lbl_805FDC28;          // 0x805FDC28 (float constant: the reset time)
 
 // The script passes object addresses as integers (Win32 build: pointers are 32-bit).
 static inline u8* Obj(u32 a) { return (u8*)(uintptr_t)a; }
@@ -60,21 +59,6 @@ s32 BrainHandGetTossStrength(u32 a3) {
 // 0x8008237C
 u32 BrainChunkIsInUse(u32 a3) {
     return (u32)*(u8*)(Obj(a3) + 0x268);
-}
-
-// 0x800980B8
-u32 ReactorFastenerIsDecoy(void* a3) {
-    return (u32)*(u8*)((u8*)a3 + 0x26D);
-}
-
-// 0x800980C0
-s32 ReactorFastenerAdjustmentsRequired(void* a3) {
-    return (s32)*(u8*)((u8*)a3 + 0x26C);
-}
-
-// 0x80099A90
-void ReactorHeartResetTimer(void* a3) {
-    *(f32*)((u8*)a3 + 0x270) = lbl_805FDC28;
 }
 
 // 0x800B8C2C

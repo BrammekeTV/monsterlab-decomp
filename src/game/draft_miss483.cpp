@@ -3,7 +3,6 @@
 
 extern "C" {
 typedef u8* (*GetChildFn)(u8* self);
-typedef void (*ChildDtorFn)(u8* self, s32 del);
 
 s32   RaySceneTest(void* ray);
 u8*   SaveDtor(u8* s, s32 del);                                 // defined in player_api.cpp
@@ -19,7 +18,7 @@ u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (ret
 void fn_800D9044(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
 s32   fn_801098DC(s32 a0);                                      // 0x801098DC
 s32   fn_80109A0C(s32 id);                                      // 0x80109A0C
-u8* fn_8010FD2C(u8* p, s32 del);                              // 0x8010FD2C (return unused)
+
 void  fn_801A904C(u8* p);                                       // 0x801A904C
 u8*   fn_801B161C(u8* p, u32 key);                              // 0x801B161C
 void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
@@ -30,8 +29,7 @@ s32   fn_8033861C(const char* s, const char* fmt, ...);         // 0x8033861C (s
 void  operator_delete(void* p);                                 // 0x801D426C
 
 extern u8  lbl_8035D950[];   // 0x8035D950 (vtable)
-extern u8  lbl_8036D158[];   // 0x8036D158 (vtable)
-extern u8  lbl_8036D258[];   // 0x8036D258 (vtable)
+
 extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
 extern f32 lbl_805FDF98;     // 0x805FDF98
 extern f32 lbl_805FCCD4;     // 0x805FCCD4
@@ -171,47 +169,6 @@ void fn_800D90D4(u8* arg0, f32 dt) {
     *(f32*)(out + 0x0) = *(f32*)(e + 0x0) + *(f32*)(e + 0xC) * scale;
     *(f32*)(out + 0x4) = *(f32*)(e + 0x4) + *(f32*)(e + 0x10) * scale;
     *(f32*)(out + 0x8) = *(f32*)(e + 0x8) + *(f32*)(e + 0x14) * scale;
-}
-
-// 0x8011A474
-// Deleting destructor: sets the vtable to lbl_8036D158, calls virtual slot +0x8 (arg 1) on each of the four children at +0x8..+0x14 and clears them,
-// base-destroys with fn_8010FD2C, frees if del > 0. Returns p. (Slots are 4-byte in the original layout.)
-u8* LabBookSetA_Delete(u8* arg0, s32 del) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x0) = lbl_8036D158;
-        for (s32 i = 0; i < 4; i++) {
-            u8* child = *(u8**)(arg0 + 0x8 + i * 4);
-            if (child != NULL) {
-                (*(ChildDtorFn*)(*(u8**)child + 0x8))(child, 1);
-                *(void**)(arg0 + 0x8 + i * 4) = NULL;
-            }
-        }
-        fn_8010FD2C(arg0, 0);
-        if (del > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x8011D280
-// Same as LabBookSetA_Delete with the vtable lbl_8036D258.
-u8* LabBookSetB_Delete(u8* arg0, s32 del) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x0) = lbl_8036D258;
-        for (s32 i = 0; i < 4; i++) {
-            u8* child = *(u8**)(arg0 + 0x8 + i * 4);
-            if (child != NULL) {
-                (*(ChildDtorFn*)(*(u8**)child + 0x8))(child, 1);
-                *(void**)(arg0 + 0x8 + i * 4) = NULL;
-            }
-        }
-        fn_8010FD2C(arg0, 0);
-        if (del > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x80142744

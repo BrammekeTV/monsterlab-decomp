@@ -15,7 +15,7 @@ extern "C" {
 }
 
 extern "C" {
-void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
+
 void   ExplorationPromptClear(BOOL animate);                     // 0x80016EA0
 void   HudShowConversation(void* hud, s32 conversation);         // 0x8001B0B8
 u32    OSGetTick(void);                                          // 0x8023D494
@@ -43,7 +43,7 @@ void   fn_8018D370(const char* fmt, ...);                        // 0x8018D370 (
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                       // 0x8019BD18 (routes event to widget)
 BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
-void   HudSendEvent(void* mgr, s32 id, int a, int b);             // 0x801BBB68
+
 void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
@@ -55,7 +55,7 @@ void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (
 extern u8   gAudio[];                    // audio manager
 extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
-extern "C++" void* gEventMgr;            // 0x805FB6C8
+
 extern u8   gWorldState[];               // 0x803E6D00
 extern "C++" s32   gZoneResourceSize;    // 0x805FB94C
 extern const char lbl_803818A8[];        // 0x803818A8 (UI script: no active screen set)
@@ -218,49 +218,6 @@ u32 /*0x06*/ UIScreen_Is_Pushed(u32 a0) {
         return 0;
     }
     return (u32)ScreenSet_HasScreen(set, w);
-}
-
-// 0x8012AA50
-// Finds the locator with the given hash in the world's locator table (0x20-byte entries; count at
-// +0x24, table at +0x28 of the block pointed to by world[0]).
-void* WorldFindLocator(u8* world, u32 hash) {
-    u8* found = NULL;
-    if (hash != 0) {
-        u32 i = 0;
-        s32 off = 0;
-        while (i < *(u32*)(*(u8**)world + 0x24)) {
-            u8* table = *(u8**)(*(u8**)world + 0x28);
-            if (hash == *(u32*)(table + off)) {
-                found = table + off;
-                break;
-            }
-            i++;
-            off += 0x20;
-        }
-    }
-    return found;
-}
-
-// 0x800D87EC
-// Sends an event to the world's event target: through HudSendEvent when flag is set, else through
-// EventSend.
-void WorldSendEvent(void* world, s32 id, int a, int b, int flag) {
-    s32 active = *(s32*)((u8*)world + 0x30);
-    if (active == 0) {
-        active = *(s32*)world;
-    }
-    if (active == 0) {
-        return;
-    }
-    u8* mgr = *(u8**)(*(u8**)((u8*)world + 0x44) + 0x434);
-    if (mgr == NULL) {
-        return;
-    }
-    if (flag != 0) {
-        HudSendEvent(mgr, id, a, b);
-    } else {
-        EventSend(gEventMgr, mgr, NULL, (u32)id, a, b, 0, 0);
-    }
 }
 
 // 0x8006AADC

@@ -17,8 +17,6 @@ void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
 void*  fn_801D40E0(s32 n);                              // 0x801D40E0
 u8* fn_801F61AC(u8* arg0, s32 arg1);                       // 0x801F61AC
 char*  fn_80338BC0(char* s, const char* sub);           // 0x80338BC0 (strstr)
-void   fn_800980C8(u8* obj, s32 mode);                  // 0x800980C8 (returns callee's r3; leaf decl says void)
-s32    RaySceneTest(void* ray);                         // 0x80070458
 
 extern u8   gWorldState[];                              // 0x803E6D00
 extern s32  lbl_805FB418;                               // 0x805FB418 (connection flags)
@@ -27,7 +25,7 @@ extern u8   lbl_8047C760[];                             // 0x8047C760 (effect ma
 extern u8   lbl_803B4DD0[];                             // 0x803B4DD0 (+0x38 locale block)
 extern u8   lbl_805FB768[];                             // 0x805FB768 (timer object)
 extern u8*  lbl_805FB678;                               // 0x805FB678 (current list head)
-extern f32  lbl_803471A0[];                             // 0x803471A0 (f32 table)
+
 extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
 extern f32  lbl_805F95E0;                               // 0x805F95E0
 extern f32  lbl_805FB918;
@@ -60,21 +58,6 @@ void fn_8000B98C(u8* p) {
         }
     }
     *(s32*)(p + 0x148) = *(s32*)(p + 0x148) | *(s32*)(p + 0x14C);
-}
-
-// 0x800974AC
-// Swaps the object stored at +0x1D8 (releasing the old one into +0x1DC) and
-// caches a float lookup for the new object at +0x374.
-void fn_800974AC(u8* p, u8* obj) {
-    if (*(u8**)(p + 0x1D8) != NULL) {
-        fn_800980C8(*(u8**)(p + 0x1D8), 0);
-        *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
-    }
-    *(u8**)(p + 0x1D8) = obj;
-    if (obj != NULL) {
-        s32 idx = (fn_800980C8(obj, 1), RaySceneTest(NULL));
-        *(f32*)(p + 0x374) = lbl_803471A0[idx];
-    }
 }
 
 // 0x80140B8C

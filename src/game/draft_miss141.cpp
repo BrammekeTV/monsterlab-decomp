@@ -8,7 +8,7 @@ extern u8 lbl_8035A944[];
 extern u8 lbl_8047C640[];
 extern f32 lbl_803474D8[];
 extern f32 lbl_803474E8[];
-extern u8* lbl_803C6A58[3];
+
 extern u8 lbl_80383B60[];
 extern u8 lbl_803C4298[];
 extern u8 lbl_805FB1A1;
@@ -18,7 +18,7 @@ extern f32 lbl_805FD658;
 extern f32 lbl_805FD65C;
 extern f32 lbl_805FD748;
 extern f32 lbl_805FD74C;
-extern f32 lbl_805FDB00;
+
 extern f32 lbl_805FE348;
 extern f32 lbl_805FE34C;
 extern f32 lbl_805FEA54;
@@ -141,26 +141,6 @@ u8* fn_8007CED8(u8* arg0) {
     hit = RaySceneTest(arg0);
     *(f32*)(arg0 + 0x18) = lbl_803474D8[hit];
     *(f32*)(arg0 + 0x1C) = lbl_803474E8[hit];
-    return arg0;
-}
-
-// 0x80091D28
-// Releases a slot in the door table, clears the block and frees it when arg1 > 0.
-void* fn_80091D28(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        s32 idx = *(s32*)(arg0 + 0x8);
-        if (idx != -1) {
-            lbl_803C6A58[idx] = NULL;
-        }
-        *(s32*)(arg0 + 0x0) = 0;
-        *(s32*)(arg0 + 0x4) = -1;
-        *(s32*)(arg0 + 0x8) = -1;
-        *(u8*)(arg0 + 0xC) = 0;
-        *(f32*)(arg0 + 0x10) = lbl_805FDB00;
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
     return arg0;
 }
 

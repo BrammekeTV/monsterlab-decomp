@@ -76,7 +76,7 @@ u8* fn_801B3308(void);
 void fn_801B3310(u8* p, u8* q);
 void fn_801B3378(u8* p, u8* key);
 s32 fn_801B52AC(u8* p);
-s32 fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);
+
 void fn_801C849C(u8* mgr, u8* item);
 void* fn_801D40E0(s32 n);
 s32 fn_801DA780(u8* a3);
@@ -100,7 +100,7 @@ extern f32 lbl_805FD468;
 extern f32 lbl_805FD570;
 extern f32 lbl_805FD588;
 extern f32 lbl_805FD770;
-extern f32 lbl_805FE03C;
+
 extern f32 lbl_805FE234;
 extern s32 lbl_80346EA0[];
 extern s32 lbl_80346EB0[];
@@ -408,38 +408,6 @@ void fn_80095160(u8* arg0) {
         ScopedLockDtor(&lock, -1);
         EventSend(gEventMgr, *(u8**)(arg0 + 0x94), NULL, 0x437B3D65u, 0, 0, 1, 0);
     }
-}
-
-// 0x800AF3E0
-// Returns the id (word at +0x78+4i) of the child whose position is nearest to arg1+arg2,
-// skipping entries whose id is -1. Ties at the initial distance pick the first valid entry.
-s32 fn_800AF3E0(u8* arg0, u8* arg1, u8* arg2) {
-    f32 init = lbl_805FE03C;
-    f32 best = init;
-    s32 bestId = -1;
-    f32* a1 = (f32*)arg1;
-    f32* a2 = (f32*)arg2;
-    s32 count = *(s32*)(arg0 + 0xB4);
-
-    for (s32 i = 0; i < count; i++) {
-        s32 id = *(s32*)(arg0 + 0x78 + 4 * i);
-        if (id == -1) continue;
-        u8* v = *(u8**)(arg0 + 4 * i);
-
-        f32 buf[4] = {init, a1[0] + a2[0], a1[1] + a2[1], a1[2] + a2[2]};
-        f32 out[3] = {init, init, init};
-        fn_801C3624(v + 0x14, arg1, (u8*)&buf[1], &buf[0], (u8*)out);
-
-        f32 dx = out[0] - *(f32*)(v + 0x14);
-        f32 dy = out[1] - *(f32*)(v + 0x18);
-        f32 dz = out[2] - *(f32*)(v + 0x1C);
-        f32 d2 = (dz * dz) + ((dx * dx) + (dy * dy));
-        if (d2 < best || best == init) {
-            bestId = id;
-            best = d2;
-        }
-    }
-    return bestId;
 }
 
 // 0x800BA51C
