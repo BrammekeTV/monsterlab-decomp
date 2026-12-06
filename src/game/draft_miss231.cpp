@@ -18,10 +18,7 @@ s32    fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);           // 0x801B5510
 u32    fn_801EC880(u8* p, u32 hash);                              // 0x801EC880
 u8*    fn_801F06FC(void);                                         // 0x801F06FC (returns the world params block)
 
-void   operator_delete(void* p);                                  // 0x801D426C
-
 extern u8  gWorldState[];                                         // 0x803E6D00
-extern f32 lbl_805FCB80;                                          // 0.0f
 
 extern f32 lbl_805FE510;                                          // 0.0f
 extern f32 lbl_805FE514;                                          // 1.0f
@@ -32,32 +29,6 @@ extern "C++" s32 gZoneResourceSize;                               // 0x805FB94C
 }
 
 extern "C" {
-
-// 0x8002BFDC
-// Zeroes the fields at +4..+0x30 (two Vec3 and five more floats); returns the object.
-u8* PathSegment_Init(u8* p) {
-    f32 z = lbl_805FCB80;
-    *(f32*)(p + 0x4)  = z;
-    *(f32*)(p + 0x8)  = z;
-    *(f32*)(p + 0xC)  = z;
-    *(f32*)(p + 0x10) = z;
-    *(f32*)(p + 0x14) = z;
-    *(f32*)(p + 0x18) = z;
-    *(f32*)(p + 0x1C) = z;
-    *(f32*)(p + 0x20) = z;
-    *(f32*)(p + 0x24) = z;
-    *(f32*)(p + 0x28) = z;
-    *(f32*)(p + 0x2C) = z;
-    *(f32*)(p + 0x30) = z;
-    return p;
-}
-
-// 0x8002C040
-// Deleting destructor: frees the object when del > 0.
-u8* PathSegment_Delete(u8* p, s32 del) {
-    if (p != NULL && del > 0) operator_delete(p);
-    return p;
-}
 
 // 0x8003DA7C
 // Walks the world param list and bumps each entry's value at +8 to (id + 1) when the id at +0xC

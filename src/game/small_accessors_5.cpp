@@ -36,11 +36,6 @@ extern "C" s32 fn_8001B094(u8* a3) {
     return *(s32*)(a3 + 0x42C);
 }
 
-// 0x8002C614
-extern "C" u8* PathSegment_GetPoint(u8* a3) {
-    return a3 + 0x1C;
-}
-
 // 0x8003CF14
 extern "C" u8* fn_8003CF14(u8* a3) {
     // The block pointer at +8, moved to its +0x68 sub-block.

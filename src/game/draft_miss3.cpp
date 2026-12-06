@@ -11,9 +11,9 @@ typedef void (*VFnThisDel)(void*, s32);
 typedef void (*VFnTransform)(void* self, void* entity, void* xform, void* pos);
 
 extern "C" {
-const char* AnimSetName(s32 id);                                  // 0x8020E370
+
 void  BufferFree(void* p);                                        // 0x801D4980
-void  CharacterStartReaction(void* ch);                           // 0x8004E3D0
+
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
 void* MemAllocDefault(u32 size);                                  // 0x801D4650
@@ -24,8 +24,6 @@ void  UISetText(void* el, const char* text, s32 a);
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                        // 0x8012F408
 
-s32   LimbNameAnimSetIndex(u8* p);                                         // 0x8004E594
-s32   LimbPlayNamedAnim(void* slot, const char* name, s32 loop);        // 0x8004F0DC
 s32   fn_800517C0(void);                                          // 0x800517C0
 
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
@@ -50,7 +48,6 @@ extern "C++" void* gEventMgr;      // 0x805FB6C8
 extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
 extern u8   gGame[];               // 0x803B53A0
 extern u8   gWorldState[];         // 0x803E6D00 (first word points to the world block)
-extern const char* const lbl_80389058[];   // 0x80389058 (reaction slot name table)
 
 extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
 extern u8   lbl_8047C760[];        // 0x8047C760 (effect manager)
@@ -129,39 +126,6 @@ void ControlsUnlock(void* player) {
             *(u8**)(p + 0xC64 + i * 4) = NULL;
         }
     }
-}
-
-// 0x8004D3F8
-// Starts a reaction animation named <slot>_<animset>_<name> on a character. Returns 0 when there
-// is no reaction table, 1 when the slot is empty, else 1 unless some attached slot (+0xC50) does not
-// know the name.
-BOOL CharacterPlayLimbAnim(void* ch, const char* name, s32 slot, s32 loop) {
-    u8* c = (u8*)ch;
-    u8* table = *(u8**)(c + 0xC4C);
-    if (table == NULL) return 0;
-    u8* entry = ((u8**)table)[slot];
-    if (entry == NULL || *(u8**)entry == NULL) return 1;
-
-    u8* sub = *(u8**)(entry + 0x20);
-    if (sub != NULL) sub -= 0x264;
-    s32 defIndex = **(s32**)entry;
-    s32 animSet;
-    PartDef def;
-    if (defIndex != -1) {
-        PartDbGetDef(&def, gGameDb, defIndex);
-        animSet = def.unk34;
-    } else {
-        animSet = LimbNameAnimSetIndex(sub + 0x108);
-    }
-    char buf[0x98];
-    SysSprintf(buf, "%s_%s_%s", lbl_80389058[slot], AnimSetName(animSet), name);
-    BOOL result = 1;
-    for (s32 i = 0; i < 5; i++) {
-        void* s = *(void**)(c + 0xC50 + i * 4);
-        if (s != NULL && LimbPlayNamedAnim(s, buf, loop) == 0) result = 0;
-    }
-    CharacterStartReaction(ch);
-    return result;
 }
 
 // 0x800D675C

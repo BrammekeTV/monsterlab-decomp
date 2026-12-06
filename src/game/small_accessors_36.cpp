@@ -5,7 +5,7 @@
 #include "types.h"
 
 extern "C" void fn_8004B87C(u8*, s32, s32);
-extern "C" void fn_80173164(void*);
+
 extern "C" void fn_8006C3FC(u8*);
 extern "C" void fn_80077544(u8*);
 extern "C" void fn_8021F338(void*, u8*);
@@ -18,8 +18,7 @@ extern "C" void fn_8010BF6C(u8*, s32);
 extern "C" void fn_800C2180(u8*, u8*, s32);
 extern "C" void fn_800E04CC(u8*);
 extern "C" void fn_801F31A8(void);
-extern "C" void fn_80116F08(u8*);
-extern "C" void fn_80116EF0(u8*, s32);
+
 extern "C" void fn_801C7E9C(u8*, u8*);
 extern "C" void fn_801EBA20(void*, void*);
 extern "C" void fn_8019DB40(u8*);
@@ -39,12 +38,6 @@ extern "C" void fn_8004B558(u8* a3, s32 a4, s32 a5) {
     u8* inner = *(u8**)(a3 + 4);
     *(u32*)(inner + 0x20) = *(u32*)(inner + 0x20) | 0x40000000u;
     fn_8004B87C(a3, a4, a5);
-}
-
-// 0x80063520
-extern "C" void fn_80063520(u8* a3) {
-    if (a3 == 0) return;
-    fn_80173164(a3);
 }
 
 // 0x8006C6AC
@@ -114,35 +107,6 @@ extern "C" void fn_800DE4DC(u8* a3) { fn_800E04CC(a3 + 0x68); }
 extern "C" void fn_8010A374(void) {
     gFlag805FB948 = 0;
     fn_801F31A8();
-}
-
-// Sets the cursor (+0x20) when it is not past the limit (+0x1C), then redraws.
-// 0x80116EF0
-extern "C" void fn_80116EF0(u8* a3, s32 a4) {
-    if (a4 > *(s32*)(a3 + 0x1C)) return;
-    *(s32*)(a3 + 0x20) = a4;
-    fn_80116F08(a3);
-}
-
-// The next two set the page (+0x20) to 0 or 1 and put the cursor at that page times 10.
-// 0x8011D6F4
-extern "C" void fn_8011D6F4(u8* a3) {
-    *(s32*)(a3 + 0x20) = 0;
-    fn_80116EF0(a3 + 0x24, 0 * 10);
-}
-
-// 0x8011D708
-extern "C" void fn_8011D708(u8* a3) {
-    *(s32*)(a3 + 0x20) = 1;
-    fn_80116EF0(a3 + 0x24, 1 * 10);
-}
-
-// 1 when the word at +0x2CA8 is above (signed) a4 plus four times the word at +0x25A0.
-// 0x8011C1D0
-extern "C" u32 fn_8011C1D0(u8* a3, s32 a4) {
-    s32 cell = *(s32*)(a3 + 0x2CA8);
-    s32 limit = a4 + *(s32*)(a3 + 0x25A0) * 4;
-    return cell > limit;
 }
 
 // The text of a name slot, or a default string when its first byte is zero.

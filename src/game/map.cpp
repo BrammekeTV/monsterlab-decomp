@@ -3790,3 +3790,230 @@ void ZoneSlotInit(void* arg0) {
     *(s32*)(p + 0xC) = 0x10;
 }
 }
+
+extern "C" {
+extern f32 lbl_805FCB80;                                          // 0.0f
+
+extern f32 lbl_805FCBA0;                         // 0x805FCBA0 (float constant, 1.0)
+
+extern f32 lbl_805FCBA4;                         // 0x805FCBA4 (float constant, 2.0)
+
+extern f32 lbl_805FCB98;            // 0.5f
+
+extern f32 lbl_805FCB9C;            // 0.01f
+}
+
+extern u8  lbl_805FB710[];
+
+extern "C" void fn_80173164(void*);
+
+extern "C" {
+// 0x8002BFDC
+// Zeroes the fields at +4..+0x30 (two Vec3 and five more floats); returns the object.
+u8* PathSegment_Init(u8* p) {
+    f32 z = lbl_805FCB80;
+    *(f32*)(p + 0x4)  = z;
+    *(f32*)(p + 0x8)  = z;
+    *(f32*)(p + 0xC)  = z;
+    *(f32*)(p + 0x10) = z;
+    *(f32*)(p + 0x14) = z;
+    *(f32*)(p + 0x18) = z;
+    *(f32*)(p + 0x1C) = z;
+    *(f32*)(p + 0x20) = z;
+    *(f32*)(p + 0x24) = z;
+    *(f32*)(p + 0x28) = z;
+    *(f32*)(p + 0x2C) = z;
+    *(f32*)(p + 0x30) = z;
+    return p;
+}
+
+// 0x8002C040
+// Deleting destructor: frees the object when del > 0.
+u8* PathSegment_Delete(u8* p, s32 del) {
+    if (p != NULL && del > 0) operator_delete(p);
+    return p;
+}
+
+// 0x8002C080
+// Builds a segment record: copies the start point (arg1) and end point (arg2) into arg0, then the
+// direction vector between them, its length (0 when the squared length is not above the
+// constant) and the start point again as a copy at +0x1C..+0x24.
+void PathSegment_SetLine(u8* arg0, u8* arg1, u8* arg2) {
+    f32 k = lbl_805FCB80;
+    *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x0);
+    *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x4);
+    *(f32*)(arg0 + 0xC) = *(f32*)(arg1 + 0x8);
+    *(f32*)(arg0 + 0x10) = *(f32*)(arg2 + 0x0);
+    f32 dx = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
+    *(f32*)(arg0 + 0x14) = *(f32*)(arg2 + 0x4);
+    f32 dy = *(f32*)(arg2 + 0x4) - *(f32*)(arg1 + 0x4);
+    *(f32*)(arg0 + 0x18) = *(f32*)(arg2 + 0x8);
+    f32 dz = *(f32*)(arg2 + 0x8) - *(f32*)(arg1 + 0x8);
+    f32 len2 = dz * dz + (dx * dx + dy * dy);
+    f32 len = k;
+    if (len2 > k) len = sqrtf(len2);  // asm: frsqrte + two Newton steps, i.e. sqrt
+    *(f32*)(arg0 + 0x28) = len;
+    *(f32*)(arg0 + 0x2C) = k;
+    *(f32*)(arg0 + 0x1C) = *(f32*)(arg0 + 0x4);
+    *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x8);
+    *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0xC);
+}
+
+// 0x8002C15C
+// Builds a quadratic Bezier path through the midpoints of a, b and c (control point b) into the
+// record at arg0: stores the segment midpoints (+0x4, +0x10), the control point (+0x34), the
+// start (+0x1C) and then sums the polyline length in 0.01 steps into +0x28; +0x0 is the
+// running parameter (reset to 0 at the end).
+void PathSegment_SetBezier(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
+    f32 half = lbl_805FCB98;
+    f32 sx = *(f32*)(arg1 + 0x0) + *(f32*)(arg2 + 0x0);
+    f32 sy = *(f32*)(arg1 + 0x4) + *(f32*)(arg2 + 0x4);
+    f32 sz = *(f32*)(arg1 + 0x8) + *(f32*)(arg2 + 0x8);
+    f32 m1x = sx * half;
+    f32 m1y = sy * half;
+    f32 m1z = sz * half;
+    *(f32*)(arg0 + 0x4) = m1x;
+    *(f32*)(arg0 + 0x8) = m1y;
+    *(f32*)(arg0 + 0xC) = m1z;
+    f32 tx = *(f32*)(arg2 + 0x0) + *(f32*)(arg3 + 0x0);
+    f32 ty = *(f32*)(arg2 + 0x4) + *(f32*)(arg3 + 0x4);
+    f32 tz = *(f32*)(arg2 + 0x8) + *(f32*)(arg3 + 0x8);
+    *(f32*)(arg0 + 0x10) = tx * half;
+    *(f32*)(arg0 + 0x14) = ty * half;
+    *(f32*)(arg0 + 0x18) = tz * half;
+    *(f32*)(arg0 + 0x34) = *(f32*)(arg2 + 0x0);
+    *(f32*)(arg0 + 0x38) = *(f32*)(arg2 + 0x4);
+    *(f32*)(arg0 + 0x0) = lbl_805FCB80;
+    *(f32*)(arg0 + 0x3C) = *(f32*)(arg2 + 0x8);
+    *(f32*)(arg0 + 0x2C) = lbl_805FCB80;
+    *(f32*)(arg0 + 0x1C) = m1x;
+    *(f32*)(arg0 + 0x20) = m1y;
+    *(f32*)(arg0 + 0x24) = m1z;
+    f32 px = m1x;
+    f32 py = m1y;
+    f32 pz = m1z;
+    *(f32*)(arg0 + 0x28) = lbl_805FCB80;
+    *(f32*)(arg0 + 0x0) = lbl_805FCB9C;
+    while (*(f32*)(arg0 + 0x0) <= lbl_805FCBA0) {
+        f32 t = *(f32*)(arg0 + 0x0);
+        f32 z = *(f32*)(arg0 + 0x24);
+        f32 u = lbl_805FCBA0 - t;
+        f32 tt = t * t;
+        f32 uu = u * u;
+        f32 tu2 = (lbl_805FCBA4 * t) * u;
+        f32 dz = z - pz;
+        f32 x = tt * *(f32*)(arg0 + 0x10) + (uu * *(f32*)(arg0 + 0x4) + tu2 * *(f32*)(arg0 + 0x34));
+        f32 y = tt * *(f32*)(arg0 + 0x14) + (uu * *(f32*)(arg0 + 0x8) + tu2 * *(f32*)(arg0 + 0x38));
+        f32 dx = x - px;
+        f32 dy = y - py;
+        f32 len2 = dz * dz + (dx * dx + dy * dy);
+        f32 len = (len2 <= lbl_805FCB80) ? lbl_805FCB80 : sqrtf(len2);
+        px = x;
+        py = y;
+        pz = z;
+        *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) + len;
+        *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) + lbl_805FCB9C;
+    }
+    *(f32*)(arg0 + 0x0) = lbl_805FCB80;
+}
+}
+
+// 0x8002C428
+extern "C" void fn_8002C428(u8* dst, u8* src) {
+    f32 v0 = *(f32*)(src + 0x4);
+    f32 v1 = *(f32*)(src + 0x8);
+    f32 v2 = *(f32*)(src + 0xC);
+    *(f32*)dst = v0;
+    *(f32*)(dst + 0x4) = v1;
+    *(f32*)(dst + 0x8) = v2;
+}
+
+extern "C" {
+// 0x8002C444
+// Advances the timed value at rec: elapsed (+0x2C) += dt. While elapsed <= duration (+0x28, and
+// duration > 0) the current vector (+0x1C..+0x24) lerps from +0x4..+0xC to +0x10..+0x18; otherwise
+// it snaps to the target. The result is copied to out.
+void PathSegment_StepLine(u8* out, u8* rec, f32 dt) {
+    f32 elapsed = *(f32*)(rec + 0x2C) + dt;
+    *(f32*)(rec + 0x2C) = elapsed;
+    f32 duration = *(f32*)(rec + 0x28);
+    if (duration > lbl_805FCB80 && elapsed <= duration) {
+        f32 t = elapsed / duration;
+        f32 w = (f32)(1.0 - (f64)t);
+        *(f32*)(rec + 0x1C) = *(f32*)(rec + 0x4) * w + *(f32*)(rec + 0x10) * t;
+        *(f32*)(rec + 0x20) = *(f32*)(rec + 0x8) * w + *(f32*)(rec + 0x14) * t;
+        *(f32*)(rec + 0x24) = *(f32*)(rec + 0xC) * w + *(f32*)(rec + 0x18) * t;
+    } else {
+        *(f32*)(rec + 0x1C) = *(f32*)(rec + 0x10);
+        *(f32*)(rec + 0x20) = *(f32*)(rec + 0x14);
+        *(f32*)(rec + 0x24) = *(f32*)(rec + 0x18);
+    }
+    *(f32*)(out + 0x0) = *(f32*)(rec + 0x1C);
+    *(f32*)(out + 0x4) = *(f32*)(rec + 0x20);
+    *(f32*)(out + 0x8) = *(f32*)(rec + 0x24);
+}
+
+// 0x8002C540
+// Advances the parameter at +0x2C of arg1 by farg0, clamps the ratio t = +0x2C / +0x28 to
+// [0, 1] (stored at +0), and evaluates the quadratic Bezier of the control points at +0x4..+0x14
+// and +0x34..+0x38 into +0x1C/+0x20 and arg0 (x, y, z).
+void PathSegment_StepBezier(u8* arg0, u8* arg1, f32 farg0) {
+    f32 acc = *(f32*)(arg1 + 0x2C) + farg0;
+    f32 maxT;
+    f32 t, t2, u, uu, tu2, x, y;
+
+    *(f32*)(arg1 + 0x2C) = acc;
+    maxT = *(f32*)(arg1 + 0x28);
+    if (acc > maxT) {
+        *(f32*)(arg1 + 0x0) = lbl_805FCBA0;
+    } else {
+        *(f32*)(arg1 + 0x0) = acc / maxT;
+    }
+    t = *(f32*)(arg1 + 0x0);
+    t2 = t * t;
+    u = lbl_805FCBA0 - t;
+    uu = u * u;
+    tu2 = (lbl_805FCBA4 * t) * u;
+    x = (t2 * *(f32*)(arg1 + 0x10)) + ((uu * *(f32*)(arg1 + 0x4)) + (tu2 * *(f32*)(arg1 + 0x34)));
+    y = (t2 * *(f32*)(arg1 + 0x14)) + ((uu * *(f32*)(arg1 + 0x8)) + (tu2 * *(f32*)(arg1 + 0x38)));
+    *(f32*)(arg1 + 0x1C) = x;
+    *(f32*)(arg1 + 0x20) = y;
+    *(f32*)(arg0 + 0x0) = x;
+    *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x20);
+    *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x24);
+}
+}
+
+// 0x8002C614
+extern "C" u8* PathSegment_GetPoint(u8* a3) {
+    return a3 + 0x1C;
+}
+
+// 0x80063520
+extern "C" void fn_80063520(u8* a3) {
+    if (a3 == 0) return;
+    fn_80173164(a3);
+}
+
+// 0x801C7244
+extern "C" u8* fn_801C7244(void) {
+    lbl_805FB710[0] = 0;
+    lbl_805FB710[1] = 0;
+    *(u16*)(lbl_805FB710 + 2) = 0xFFFF;
+    return lbl_805FB710;
+}
+
+// Set and get of word a4 (below 0x20) of a table that starts at +4.
+// 0x801DFF3C
+extern "C" u8* fn_801DFF3C(u8* a3, u32 a4, s32 a5) {
+    if (a4 >= 0x20) return a3;
+    u8* p = a3 + a4 * 4;
+    *(s32*)(p + 4) = a5;
+    return p;
+}
+
+// 0x801DFF54
+extern "C" s32 fn_801DFF54(u8* a3, u32 a4) {
+    if (a4 >= 0x20) return 0;
+    return *(s32*)(a3 + a4 * 4 + 4);
+}

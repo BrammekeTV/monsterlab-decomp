@@ -1337,3 +1337,58 @@ void CombatHud_StaticInit(void) {
     *(f32*)(base + 0x9C) = c4;
 }
 }
+
+extern "C" {
+void FighterStatsSetOwner(u8* stats, void* owner);
+
+void* PrescriptedSelection_Init(void* mem, u8* owner);  // 0x8020F564
+
+extern u8 lbl_8047C7D8[];
+
+void fn_801B4160(u8* arg0);  // 0x801B4160
+}
+
+extern u8  lbl_805F865D;
+
+extern "C" {
+// Gives both fighters a 0x4C-byte owner record and clears the Hit/charge counter of
+// every battle entry whose state is 2; then resets the battle and the callback list.
+// 0x80043824
+void CombatOMatic_UsePrescripted(u8* arg0) {
+    s32 i;
+    s32 off;
+    s32 n;
+    s32 k;
+    s32 off2;
+
+    for (i = 0, off = 0; i < 2; i++, off += 4) {
+        u8* fighter = *(u8**)(gBattle + off + 0xA00);
+        void* owner = fn_801D40E0(0x4C);
+        if (owner != NULL) {
+            owner = PrescriptedSelection_Init(owner, fighter);
+        }
+        FighterStatsSetOwner(fighter + 0x20, owner);
+    }
+    n = *(s32*)(gBattle + 0xA30);
+    off2 = 0;
+    for (k = 0; k < n; k++, off2 += 4) {
+        u8* ent;
+        if (k >= *(s32*)(gBattle + 0xA30)) {
+            ent = NULL;
+        } else {
+            ent = *(u8**)(gBattle + off2 + 0xA1C);
+        }
+        if (*(s32*)(ent + 0x8) == 2) {
+            *(u8*)(ent + 0xC) = 0;
+        }
+    }
+    BattleReset(gBattle);
+    fn_801B4160(lbl_8047C7D8);
+}
+}
+
+// 0x80049364
+extern "C" u8 fn_80049364(void) { return lbl_805FB0BE; }
+
+// 0x8004936C
+extern "C" u8 fn_8004936C(void) { return lbl_805F865D; }

@@ -9,7 +9,6 @@ extern s32 lbl_805FBAE0;                // 0x805FBAE0 (audio busy flag)
 extern u8 lbl_80524E28[];               // 0x80524E28 (sound table, 0x60 entries of 0x58 bytes)
 extern u8 lbl_8047C7D8[];               // 0x8047C7D8
 
-extern f32 lbl_805FCB80;                // 0.0f
 extern f32 lbl_805FE2C8;                // float constant (zero)
 extern f32 lbl_805FE308;                // float constant
 extern f32 lbl_805FE33C;                // float constant (lower clamp)
@@ -197,30 +196,6 @@ void fn_801FF590(u8* audio, s32 zone) {
         }
     }
     lbl_805FBAE0 = saved;
-}
-
-// 0x8002C444
-// Advances the timed value at rec: elapsed (+0x2C) += dt. While elapsed <= duration (+0x28, and
-// duration > 0) the current vector (+0x1C..+0x24) lerps from +0x4..+0xC to +0x10..+0x18; otherwise
-// it snaps to the target. The result is copied to out.
-void PathSegment_StepLine(u8* out, u8* rec, f32 dt) {
-    f32 elapsed = *(f32*)(rec + 0x2C) + dt;
-    *(f32*)(rec + 0x2C) = elapsed;
-    f32 duration = *(f32*)(rec + 0x28);
-    if (duration > lbl_805FCB80 && elapsed <= duration) {
-        f32 t = elapsed / duration;
-        f32 w = (f32)(1.0 - (f64)t);
-        *(f32*)(rec + 0x1C) = *(f32*)(rec + 0x4) * w + *(f32*)(rec + 0x10) * t;
-        *(f32*)(rec + 0x20) = *(f32*)(rec + 0x8) * w + *(f32*)(rec + 0x14) * t;
-        *(f32*)(rec + 0x24) = *(f32*)(rec + 0xC) * w + *(f32*)(rec + 0x18) * t;
-    } else {
-        *(f32*)(rec + 0x1C) = *(f32*)(rec + 0x10);
-        *(f32*)(rec + 0x20) = *(f32*)(rec + 0x14);
-        *(f32*)(rec + 0x24) = *(f32*)(rec + 0x18);
-    }
-    *(f32*)(out + 0x0) = *(f32*)(rec + 0x1C);
-    *(f32*)(out + 0x4) = *(f32*)(rec + 0x20);
-    *(f32*)(out + 0x8) = *(f32*)(rec + 0x24);
 }
 
 // 0x8003FA08

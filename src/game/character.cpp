@@ -626,7 +626,7 @@ s32    fn_800D56C0(u8* a3);                                               // 0x8
 
 u8*    GameEntity_Delete(u8* p, s32 del);                                       // 0x80062CE0
 
-void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2);  // 0x8004C718
+void CharacterSetLimb(u8*, s32, u8*);  // 0x8004C718
 
 u8* fn_8005CAE8(u8* arg0, s32 arg1);  // 0x8005CAE8
 
@@ -636,7 +636,7 @@ void PlayCharacterAnimation(Character* c, int a, u32 anim, int loop);  // 0x8004
 
 void CharacterBase_Die(u8* arg0);  // 0x8005C480
 
-void CharacterStartReaction(u8* arg0);  // 0x8004E3D0
+void CharacterStartReaction(u8*);  // 0x8004E3D0
 
 f32 CharacterSpeedFactor(u8* p);  // 0x800548F4
 }
@@ -5387,3 +5387,74 @@ u32 CharacterGetGroundMatBelow(u32 /*0x2E*/ a0) {
     }
 }
 }
+
+void UpdateAllZoneEntities(void);
+
+extern "C" {
+void*   LimbCreateSlot(u32 id, u8* part);                       // 0x8004FFB4
+
+s32   LimbPlayNamedAnim(void* slot, const char* name, s32 loop);        // 0x8004F0DC
+}
+
+extern "C" void CharacterBase_Activate(u8*, s32);                // 0x800535F8
+
+// 0x8004C710
+extern "C" void fn_8004C710(u8* a3, s32 a4, s32 a5) { FighterDeleteSlotLink(*(u8**)(a3 + 0xC4C), a4, a5); }  // lint:ok FighterDeleteSlotLink is fn_8020E668 in the asm
+
+extern "C" {
+// 0x8004D3F8
+// Starts a reaction animation named <slot>_<animset>_<name> on a character. Returns 0 when there
+// is no reaction table, 1 when the slot is empty, else 1 unless some attached slot (+0xC50) does not
+// know the name.
+BOOL CharacterPlayLimbAnim(void* ch, const char* name, s32 slot, s32 loop) {
+    u8* c = (u8*)ch;
+    u8* table = *(u8**)(c + 0xC4C);
+    if (table == NULL) return 0;
+    u8* entry = ((u8**)table)[slot];
+    if (entry == NULL || *(u8**)entry == NULL) return 1;
+
+    u8* sub = *(u8**)(entry + 0x20);
+    if (sub != NULL) sub -= 0x264;
+    s32 defIndex = **(s32**)entry;
+    s32 animSet;
+    PartDef def;
+    if (defIndex != -1) {
+        PartDbGetDef(&def, gGameDb, defIndex);
+        animSet = def.unk34;
+    } else {
+        animSet = LimbNameAnimSetIndex(sub + 0x108);
+    }
+    char buf[0x98];
+    SysSprintf(buf, "%s_%s_%s", lbl_80389058[slot], AnimSetName(animSet), name);
+    BOOL result = 1;
+    for (s32 i = 0; i < 5; i++) {
+        void* s = *(void**)(c + 0xC50 + i * 4);
+        if (s != NULL && LimbPlayNamedAnim(s, buf, loop) == 0) result = 0;
+    }
+    CharacterStartReaction((u8*)ch);
+    return result;
+}
+
+// 0x8004DD30
+void CharacterAttachSpawnedLimbs(u8* arg0) {
+    for (s32 i = 0; i < 5; i++) {
+        u8* slot = arg0 + i * 4;
+        u32 zone = *(u32*)(slot + 0xC6C);
+        if (zone != 0) {
+            if (zone < 0x3E8) {
+                u8* world = *(u8**)gWorldState;
+                u8* table = *(u8**)(world + 0x1A4);
+                *(u32*)(slot + 0xC6C) = *(u32*)(table + (zone - 1) * gZoneResourceSize + 0x10C);
+            }
+            void* elem = LimbCreateSlot(*(u32*)(slot + 0xC6C), *(u8**)(slot + 0x89C));
+            if (elem != NULL) {
+                CharacterSetLimb(arg0, i, (u8*)elem);
+            }
+        }
+    }
+    UpdateAllZoneEntities();
+}
+}
+
+// 0x8005DB64
+extern "C" void fn_8005DB64(u8* a3, s32 a4) { CharacterBase_Activate(a3, a4); }  // lint:ok CharacterBase_Activate is fn_800535F8 in the asm

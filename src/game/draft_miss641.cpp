@@ -39,11 +39,7 @@ extern f32 lbl_805FCAA8;            // 0.0f
 extern f32 lbl_805FCAD8;            // 2.3283064e-10f (1 / 2^32)
 extern f32 lbl_805FCAE8;            // 3.1f
 extern f32 lbl_805FCAEC;            // 20.0f
-extern f32 lbl_805FCB80;            // 0.0f
-extern f32 lbl_805FCB98;            // 0.5f
-extern f32 lbl_805FCB9C;            // 0.01f
-extern f32 lbl_805FCBA0;            // 1.0f
-extern f32 lbl_805FCBA4;            // 2.0f
+
 extern f32 lbl_805FCBB0;            // 0.0f
 extern f32 lbl_805FCBC0;            // 1.0f
 extern f32 lbl_805FCBC4;            // 0.04f
@@ -156,64 +152,6 @@ void BugCatchTarget_PickPoints(u8* arg0) {
     *(f32*)(last + 0x70) = lz;
     last = *(u8**)(arg0 + 0x114);
     (*(VFnInt*)(*(u8**)(last + 0x138) + 0x2C))(last, 0x18);
-}
-
-// 0x8002C15C
-// Builds a quadratic Bezier path through the midpoints of a, b and c (control point b) into the
-// record at arg0: stores the segment midpoints (+0x4, +0x10), the control point (+0x34), the
-// start (+0x1C) and then sums the polyline length in 0.01 steps into +0x28; +0x0 is the
-// running parameter (reset to 0 at the end).
-void PathSegment_SetBezier(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
-    f32 half = lbl_805FCB98;
-    f32 sx = *(f32*)(arg1 + 0x0) + *(f32*)(arg2 + 0x0);
-    f32 sy = *(f32*)(arg1 + 0x4) + *(f32*)(arg2 + 0x4);
-    f32 sz = *(f32*)(arg1 + 0x8) + *(f32*)(arg2 + 0x8);
-    f32 m1x = sx * half;
-    f32 m1y = sy * half;
-    f32 m1z = sz * half;
-    *(f32*)(arg0 + 0x4) = m1x;
-    *(f32*)(arg0 + 0x8) = m1y;
-    *(f32*)(arg0 + 0xC) = m1z;
-    f32 tx = *(f32*)(arg2 + 0x0) + *(f32*)(arg3 + 0x0);
-    f32 ty = *(f32*)(arg2 + 0x4) + *(f32*)(arg3 + 0x4);
-    f32 tz = *(f32*)(arg2 + 0x8) + *(f32*)(arg3 + 0x8);
-    *(f32*)(arg0 + 0x10) = tx * half;
-    *(f32*)(arg0 + 0x14) = ty * half;
-    *(f32*)(arg0 + 0x18) = tz * half;
-    *(f32*)(arg0 + 0x34) = *(f32*)(arg2 + 0x0);
-    *(f32*)(arg0 + 0x38) = *(f32*)(arg2 + 0x4);
-    *(f32*)(arg0 + 0x0) = lbl_805FCB80;
-    *(f32*)(arg0 + 0x3C) = *(f32*)(arg2 + 0x8);
-    *(f32*)(arg0 + 0x2C) = lbl_805FCB80;
-    *(f32*)(arg0 + 0x1C) = m1x;
-    *(f32*)(arg0 + 0x20) = m1y;
-    *(f32*)(arg0 + 0x24) = m1z;
-    f32 px = m1x;
-    f32 py = m1y;
-    f32 pz = m1z;
-    *(f32*)(arg0 + 0x28) = lbl_805FCB80;
-    *(f32*)(arg0 + 0x0) = lbl_805FCB9C;
-    while (*(f32*)(arg0 + 0x0) <= lbl_805FCBA0) {
-        f32 t = *(f32*)(arg0 + 0x0);
-        f32 z = *(f32*)(arg0 + 0x24);
-        f32 u = lbl_805FCBA0 - t;
-        f32 tt = t * t;
-        f32 uu = u * u;
-        f32 tu2 = (lbl_805FCBA4 * t) * u;
-        f32 dz = z - pz;
-        f32 x = tt * *(f32*)(arg0 + 0x10) + (uu * *(f32*)(arg0 + 0x4) + tu2 * *(f32*)(arg0 + 0x34));
-        f32 y = tt * *(f32*)(arg0 + 0x14) + (uu * *(f32*)(arg0 + 0x8) + tu2 * *(f32*)(arg0 + 0x38));
-        f32 dx = x - px;
-        f32 dy = y - py;
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        f32 len = (len2 <= lbl_805FCB80) ? lbl_805FCB80 : sqrtf(len2);
-        px = x;
-        py = y;
-        pz = z;
-        *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) + len;
-        *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) + lbl_805FCB9C;
-    }
-    *(f32*)(arg0 + 0x0) = lbl_805FCB80;
 }
 
 // 0x8002CF8C

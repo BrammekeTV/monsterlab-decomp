@@ -1695,3 +1695,25 @@ extern s32 lbl_805FB418;               // 0x805FB418
 
 // 0x80140B7C
 extern "C" void fn_80140B7C(s32 a3) { lbl_805FB418 = lbl_805FB418 | a3; }
+
+extern "C" void UIGroup_DisableHitTest(u32);
+
+extern "C" void UIGroup_EnableHitTest(u32);
+
+// 0x8013C444
+extern "C" void fn_8013C444(s32 a3) {
+    if ((u32)a3 != 1) {
+        UIGroup_DisableHitTest(0xAF03B431);
+        return;
+    }
+    UIGroup_EnableHitTest(0xAF03B431);
+}
+
+// 0x8013EADC
+extern "C" void fn_8013EADC(s32 a3) {
+    if ((u32)a3 != 1) {
+        UIGroup_DisableHitTest(0x0A38E5BD);
+        return;
+    }
+    UIGroup_EnableHitTest(0x0A38E5BD);
+}

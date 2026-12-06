@@ -24,7 +24,7 @@ s32  QuestLogBook_HasCounter(u8* obj, s32 idx);                                /
 void* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
 void* QuestLogBook_GetSubQuestDescription(u8* obj, s32 idx);                               // 0x8011F1E0
 void* fn_8012029C(u8* obj, s32 idx);                               // 0x8012029C
-void fn_80120534(u8* obj, s32 idx);                                // 0x80120534
+
 void* memset(void* p, int c, unsigned long n);
 extern u8  lbl_805FB248[];   // 0x805FB248 (lab books section table pointer)
 extern s32 lbl_805FB6B8;     // 0x805FB6B8
@@ -184,14 +184,6 @@ ScriptValue Recipes_GetNameByIndex(s32 a0) {
         return 0;
     }
     return (ScriptValue)fn_8012029C(sub, a0);
-}
-
-// 0x80114D0C
-void Recipes_IncrementBodyPart(s32 a0) {
-    u8* sub = SectionQuery(kHashRecipes);
-    if (sub != NULL) {
-        fn_80120534(sub, a0);
-    }
 }
 
 }  // extern "C"
