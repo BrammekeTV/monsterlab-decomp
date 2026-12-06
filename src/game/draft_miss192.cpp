@@ -44,8 +44,8 @@ void PartDestroy(u8* p, s32 del);                               // 0x8021D374
 void fn_8001AFCC(u8* p);                                         // 0x8001AFCC
 u8* DiggingChallenge_Init(u8* p);                                         // 0x80023884
 u8* SkullPuzzle_Init(u8* p);                                         // 0x80025A28
-u8* fn_80028038(u8* p);                                         // 0x80028038
-u8* fn_8002C83C(u8* p);                                         // 0x8002C83C
+u8* BugCatching_Init(u8* p);                                         // 0x80028038
+u8* FieldRepair_Init(u8* p);                                         // 0x8002C83C
 u8* fn_8002DE9C(u8* p);                                         // 0x8002DE9C
 u8* fn_800314F8(u8* p);                                         // 0x800314F8
 u8* fn_80034084(u8* p);                                         // 0x80034084
@@ -362,7 +362,7 @@ void ChallengeStart(u32 hash) {
             break;
         case (s32)0xA29FFAEA:
             idx = 1;
-            LabStartExperiment(0x124, fn_80028038, 0x14);
+            LabStartExperiment(0x124, BugCatching_Init, 0x14);
             break;
         case 0x6D0FCFD5:
             idx = 3;
@@ -382,7 +382,7 @@ void ChallengeStart(u32 hash) {
             break;
         case 0x49D29DC3:
             idx = 8;
-            LabStartExperiment(0x3D8, fn_8002C83C, 0x18);
+            LabStartExperiment(0x3D8, FieldRepair_Init, 0x18);
             *(s32*)(gSaveSystem + 0xA1C) = 0;
             break;
         case 0x48012811:

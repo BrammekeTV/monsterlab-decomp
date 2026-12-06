@@ -41,10 +41,10 @@ void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);  // 0
 void fn_8032F1E8(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
 // element constructors / destructors passed to the array helpers
 void fn_800259D8(u8* p);
-u8* fn_8002AB00(u8* p);
-u8* fn_8002AB4C(u8* p, s32 del);
-u8* fn_8002B4D0(u8* p);
-u8* fn_8002B514(u8* p, s32 del);
+u8* BugCatchCurvedTarget_Init(u8* p);
+u8* BugCatchCurvedTarget_Delete(u8* p, s32 del);
+u8* BugCatchStraightTarget_Init(u8* p);
+u8* BugCatchStraightTarget_Delete(u8* p, s32 del);
 u8* fn_80030B6C(u8* p);
 u8* fn_80030BC8(u8* p, s32 del);
 u8* fn_80030604(u8* p);
@@ -166,7 +166,7 @@ u8* SkullPuzzle_Init(u8* p) {
 // 0x80028038
 // Constructor of a controller object (hash 0x5D705BF5): clears state, finds the zone object with
 // name hash 0xD717DA31, allocates two object arrays (0x128 / 0x12C byte elements) and a 0xC-byte helper.
-u8* fn_80028038(u8* p) {
+u8* BugCatching_Init(u8* p) {
     Challenge_Init(p, 1, 0x5D705BF5);
     *(void**)(p + 4) = lbl_80357528;
     *(s32*)(p + 0x90) = 0;
@@ -215,9 +215,9 @@ u8* fn_80028038(u8* p) {
         }
     }
     s32 n1 = *(s32*)(p + 0xC0);
-    *(void**)(p + 0xA4) = fn_8032F028(MemAllocSmall(n1 * 0x128 + 0x10), (void*)fn_8002B4D0, (void*)fn_8002B514, 0x128, n1);
+    *(void**)(p + 0xA4) = fn_8032F028(MemAllocSmall(n1 * 0x128 + 0x10), (void*)BugCatchStraightTarget_Init, (void*)BugCatchStraightTarget_Delete, 0x128, n1);
     s32 n2 = *(s32*)(p + 0xC4);
-    *(void**)(p + 0xA8) = fn_8032F028(MemAllocSmall(n2 * 0x12C + 0x10), (void*)fn_8002AB00, (void*)fn_8002AB4C, 0x12C, n2);
+    *(void**)(p + 0xA8) = fn_8032F028(MemAllocSmall(n2 * 0x12C + 0x10), (void*)BugCatchCurvedTarget_Init, (void*)BugCatchCurvedTarget_Delete, 0x12C, n2);
     void* h = fn_801D40E0(0xC);
     if (h != NULL) fn_8003107C((u8*)h);
     *(void**)(p + 0xF8) = h;
@@ -232,7 +232,7 @@ u8* fn_80028038(u8* p) {
 // 0x8002C83C
 // Constructor of a controller object (hash 0xE718CB83): clears a table of 5 entries (stride 0x28),
 // finds the zone object with name hash 0x954E0F3A ("field_repairA"), copies two float vectors and sets defaults.
-u8* fn_8002C83C(u8* p) {
+u8* FieldRepair_Init(u8* p) {
     Challenge_Init(p, 8, 0xE718CB83);
     *(s32*)(p + 0x9C) = 0;
     *(void**)(p + 4) = lbl_80357880;

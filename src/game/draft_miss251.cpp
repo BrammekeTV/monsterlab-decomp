@@ -17,7 +17,7 @@ s32      fn_8019BC80(u8* arg0, u32 arg1);
 void     fn_801A8654(u8* obj, s32 a1);                    // 0x801A8654
 u32      fn_801B5420(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
 s32      fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d); // 0x801B5510
-void     fn_8002BE88(u8* obj, f32* v, u8* el);            // 0x8002BE88
+void     BugCatchHand_SetMarker(u8* obj, f32* v, u8* el);            // 0x8002BE88
 s32      fn_801D3A60(s32 zone);
 u32      fn_801EC880(u8* p, u32 hash);
 
@@ -36,7 +36,7 @@ extern "C" {
 
 // 0x8002AA8C
 // True when the two objects (center +0x2C/+0x30, radius +0x38) overlap on both axes.
-s32 fn_8002AA8C(u8* arg0, u8* arg1) {
+s32 BugCatchTarget_Overlaps(u8* arg0, u8* arg1) {
     f32 r = *(f32*)(arg0 + 0x38) + *(f32*)(arg1 + 0x38);
     if (fabsf(*(f32*)(arg1 + 0x2C) - *(f32*)(arg0 + 0x2C)) < r &&
         fabsf(*(f32*)(arg1 + 0x30) - *(f32*)(arg0 + 0x30)) < r) {
@@ -47,7 +47,7 @@ s32 fn_8002AA8C(u8* arg0, u8* arg1) {
 
 // 0x8002A9E0
 // Plays effect 0x1A on the element at +0x118 and moves it to the position of the element at +0x104 (z = 20).
-void fn_8002A9E0(u8* arg0) {
+void BugCatchTarget_ShowSplat(u8* arg0) {
     u8* el = *(u8**)(arg0 + 0x118);
     EL_VCALL2C(el, 0x1A);
     u8* src = *(u8**)(arg0 + 0x104);
@@ -62,7 +62,7 @@ void fn_8002A9E0(u8* arg0) {
 
 // 0x8002BDD4
 // Places the "bug_smash_pfx_dust" element at the smash position and starts it.
-void fn_8002BDD4(u8* arg0) {
+void BugCatchHand_ShowSmashDust(u8* arg0) {
     void* sets = gScreenSets;
     u32 h = StringHash("bug_smash_pfx_dust");
     u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(sets), h);
@@ -128,7 +128,7 @@ s32 fn_800B8624(u8* arg0, u8* arg1) {
 
 // 0x8002A8D8
 // Shows the "bug_goo" element above the owner's element (+0x104, z + 2) and starts "bug_goo_anim" on it.
-void fn_8002A8D8(u8* arg0) {
+void BugCatchTarget_ShowGoo(u8* arg0) {
     void* sets = gScreenSets;
     u32 h0 = StringHash("bug_goo_anim");
     u8* anim = (u8*)UIAnim_FindByName(ScreenSetsCurrent(sets), h0);
@@ -171,7 +171,7 @@ s32 fn_800B8708(u8* arg0, u8* arg1, u32 arg2) {
 // 0x8002A028
 // Moves every child element (+0x104.., count from vtable slot +0x14) and the one at +0x114 to (x, y),
 // keeping z, and triggers effect 0x18 on each.
-void fn_8002A028(u8* arg0, f32 x, f32 y) {
+void BugCatchTarget_MoveElements(u8* arg0, f32 x, f32 y) {
     s32 i = 0;
     u8* pp = arg0;
     while (i < (*(s32 (**)(void*))(*(u8**)arg0 + 0x14))(arg0)) {
@@ -218,8 +218,8 @@ void fn_800B8D5C(u8* arg0) {
 
 // 0x8002BC20
 // Projects the point at +0x568 (scaled by +0x588) onto the screen, hands it with the current element to
-// fn_8002BE88, clears +0x8 and fires effect 2 on the object at +0x0.
-s32 fn_8002BC20(u8* arg0) {
+// BugCatchHand_SetMarker, clears +0x8 and fires effect 2 on the object at +0x0.
+s32 BugCatchHand_Grab(u8* arg0) {
     f32 px = *(f32*)(arg0 + 0x568);
     f32 py = *(f32*)(arg0 + 0x56C);
     f32 pz = *(f32*)(arg0 + 0x570);
@@ -236,7 +236,7 @@ s32 fn_8002BC20(u8* arg0) {
     v[3] = X; v[4] = Y; v[5] = 0.0f;
     v[6] = px; v[7] = py; v[8] = pz;
     v[9] = X; v[10] = Y; v[11] = 0.0f;
-    fn_8002BE88(arg0, v, el);
+    BugCatchHand_SetMarker(arg0, v, el);
     *(s32*)(arg0 + 0x8) = 0;
     u8* o = *(u8**)arg0;
     return EL_VCALL2C(o, 2);

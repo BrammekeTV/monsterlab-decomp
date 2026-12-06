@@ -109,7 +109,7 @@ void SkullPuzzle_ResetPieces(u8* arg0) {
 // 0x8002D6E4
 // Picks one of four slots from the signed value at +0x2EC (mode at +0x2E8) and
 // stores the chosen index at +0xB0; returns a signed 5.0 / -5.0 / 0.0 result.
-f32 fn_8002D6E4(u8* arg0) {
+f32 FieldRepair_PickSlot(u8* arg0) {
     s32 mode = *(s32*)(arg0 + 0x2E8);
     f32 v;
     if (mode == 1) {

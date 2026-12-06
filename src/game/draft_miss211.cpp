@@ -9,8 +9,8 @@ void UpdateAllZoneEntities(void);
 
 extern "C" {
 // Callees
-void    fn_800293C8(u8* p);                                  // 0x800293C8
-u8*     fn_80029660(u8* p, s32 flags);                       // 0x80029660
+void    BugCatchTarget_Init(u8* p);                                  // 0x800293C8
+u8*     BugCatchTarget_Delete(u8* p, s32 flags);                       // 0x80029660
 void    operator_delete(void* p);                            // 0x801D426C
 
 void*   LimbCreateSlot(u32 id, u8* part);                       // 0x8004FFB4
@@ -77,8 +77,8 @@ u8* fn_801F8110(u8* p, s32 a4) {
 }
 
 // 0x8002AB00
-u8* fn_8002AB00(u8* p) {
-    fn_800293C8(p);
+u8* BugCatchCurvedTarget_Init(u8* p) {
+    BugCatchTarget_Init(p);
     *(void**)p = lbl_80357680;
     *(f32*)(p + 0x4) = lbl_805FCB00;
     *(s32*)(p + 0xB4) = 0;
@@ -86,9 +86,9 @@ u8* fn_8002AB00(u8* p) {
 }
 
 // 0x8002AB4C
-u8* fn_8002AB4C(u8* p, s32 del) {
+u8* BugCatchCurvedTarget_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_80029660(p, 0);
+        BugCatchTarget_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }
@@ -97,17 +97,17 @@ u8* fn_8002AB4C(u8* p, s32 del) {
 }
 
 // 0x8002B4D0
-u8* fn_8002B4D0(u8* p) {
-    fn_800293C8(p);
+u8* BugCatchStraightTarget_Init(u8* p) {
+    BugCatchTarget_Init(p);
     *(void**)p = lbl_803576D0;
     *(f32*)(p + 0x4) = lbl_805FCB30;
     return p;
 }
 
 // 0x8002B514
-u8* fn_8002B514(u8* p, s32 del) {
+u8* BugCatchStraightTarget_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_80029660(p, 0);
+        BugCatchTarget_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
         }

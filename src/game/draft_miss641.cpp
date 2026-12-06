@@ -16,12 +16,12 @@ u32   StringHash(const char* s);                                                
 
 void  UIPlayAnim(void* el, u32 anim);                                                  // 0x8019BE40
 
-void  fn_8002C080(u8* p, u8* a, u8* b);                                                // 0x8002C080
-s32   fn_8002C73C(u8* p);                                                              // 0x8002C73C
-f32   fn_8002D6E4(u8* p);                                                              // 0x8002D6E4
-void  fn_8002D83C(u8* p, f32 dt);                                                      // 0x8002D83C
-void  fn_8002DA94(u8* p, f32 dt);                                                      // 0x8002DA94
-void  fn_8002DC04(u8* p);                                                              // 0x8002DC04
+void  PathSegment_SetLine(u8* p, u8* a, u8* b);                                                // 0x8002C080
+s32   FieldRepairSlot_GetState(u8* p);                                                              // 0x8002C73C
+f32   FieldRepair_PickSlot(u8* p);                                                              // 0x8002D6E4
+void  FieldRepair_SpinWheel(u8* p, f32 dt);                                                      // 0x8002D83C
+void  FieldRepair_UpdateIndicators(u8* p, f32 dt);                                                      // 0x8002DA94
+void  FieldRepair_ReadStick(u8* p);                                                              // 0x8002DC04
 s32   fn_80031114(void* list, f32* v);                                                 // 0x80031114
 u8*    fn_8019552C(u8* list, s32 index);                                                // 0x8019552C
 s32   fn_8019555C(u8* list);                                                           // 0x8019555C
@@ -161,9 +161,9 @@ void DiggingChallenge_BuildDirtDistances(u8* arg0) {
 // Picks the spawn slots of the minigame targets: optionally one random point just outside one
 // of the four edges of the play area (+0x1C..+0x28 bounds, chosen at random), then random points
 // inside the bounds (kept only if fn_80031114 accepts them) until ten are stored at +0x3C (12
-// bytes each, z from the pointer object's +0x70). Then fn_8002C080 on the path at +0xB8, and
+// bytes each, z from the pointer object's +0x70). Then PathSegment_SetLine on the path at +0xB8, and
 // every child at +0x104 / +0x114 is placed at the first point (+0x3C/+0x40).
-void fn_80029724(u8* arg0) {
+void BugCatchTarget_PickPoints(u8* arg0) {
     *(s32*)(arg0 + 0xB4) = 0;
     if (*(s32*)(arg0 + 0x18) != 0) {
         f32 x = lbl_805FCAA8;
@@ -222,7 +222,7 @@ void fn_80029724(u8* arg0) {
             *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
         }
     }
-    fn_8002C080(arg0 + 0xB8, arg0 + 0x3C, arg0 + 0x48);
+    PathSegment_SetLine(arg0 + 0xB8, arg0 + 0x3C, arg0 + 0x48);
     *(s32*)(arg0 + 0xB4) = 2;
     *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x3C);
     *(f32*)(arg0 + 0x30) = *(f32*)(arg0 + 0x40);
@@ -253,7 +253,7 @@ void fn_80029724(u8* arg0) {
 // record at arg0: stores the segment midpoints (+0x4, +0x10), the control point (+0x34), the
 // start (+0x1C) and then sums the polyline length in 0.01 steps into +0x28; +0x0 is the
 // running parameter (reset to 0 at the end).
-void fn_8002C15C(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
+void PathSegment_SetBezier(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     f32 half = lbl_805FCB98;
     f32 sx = *(f32*)(arg1 + 0x0) + *(f32*)(arg2 + 0x0);
     f32 sy = *(f32*)(arg1 + 0x4) + *(f32*)(arg2 + 0x4);
@@ -312,7 +312,7 @@ void fn_8002C15C(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
 // is full or the pointer is below zero; otherwise advances the active slot (fill meter +0x108,
 // anim at +0x11C), the timer at +0xEC, and starts/stops the looping voice sound by the catch
 // pointer object's speed.
-void fn_8002CF8C(u8* arg0, f32 dt) {
+void FieldRepair_Update(u8* arg0, f32 dt) {
     CatchMinigame_UpdatePointer(arg0);
     CatchMinigame_UpdateBase(arg0, dt);
     s32 allFull = 1;
@@ -349,9 +349,9 @@ void fn_8002CF8C(u8* arg0, f32 dt) {
         }
         return;
     }
-    fn_8002DC04(arg0);
+    FieldRepair_ReadStick(arg0);
     *(f32*)(arg0 + 0xA4) = *(f32*)(arg0 + 0xA4) + dt;
-    f32 speed = fn_8002D6E4(arg0);
+    f32 speed = FieldRepair_PickSlot(arg0);
     *(f32*)(arg0 + 0xAC) = speed;
     s32 nearZero = 0;
     if (speed > lbl_805FCBC8 && speed < lbl_805FCBCC) nearZero = 1;
@@ -363,7 +363,7 @@ void fn_8002CF8C(u8* arg0, f32 dt) {
             (*(VFnInt*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
         }
     }
-    fn_8002D83C(arg0, dt);
+    FieldRepair_SpinWheel(arg0, dt);
     s32 idx = *(s32*)(arg0 + 0xA8);
     u8* slot = arg0 + idx * 0x28;
     f32 step = dt * (f32)fabs(*(f32*)(arg0 + 0xAC));
@@ -374,7 +374,7 @@ void fn_8002CF8C(u8* arg0, f32 dt) {
         u8* s2 = arg0 + idx * 0x28;
         *(f32*)(s2 + 0x108) = fill;
         *(f32*)(*(u8**)(s2 + 0x114) + 0x78) = fill * *(f32*)(s2 + 0x10C);
-        u32 anim = (u32)fn_8002C73C(s2 + 0xF8);
+        u32 anim = (u32)FieldRepairSlot_GetState(s2 + 0xF8);
         if (anim != *(u32*)(s2 + 0x11C) && anim != 0) {
             *(u32*)(s2 + 0x11C) = anim;
             UIPlayAnim(*(void**)(s2 + 0x114), anim);
@@ -383,7 +383,7 @@ void fn_8002CF8C(u8* arg0, f32 dt) {
         (*(VFnInt*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
     }
     lbl_80357748[idx] = *(f32*)(arg0 + *(s32*)(arg0 + 0xA8) * 0x28 + 0x108);
-    fn_8002DA94(arg0, dt);
+    FieldRepair_UpdateIndicators(arg0, dt);
     f32 timer = *(f32*)(arg0 + 0xEC) - dt;
     *(f32*)(arg0 + 0xEC) = timer;
     if (!(timer > lbl_805FCBB0)) *(f32*)(arg0 + 0xEC) = lbl_805FCBE4;

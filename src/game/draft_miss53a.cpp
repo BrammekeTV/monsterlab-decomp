@@ -26,7 +26,7 @@ s32 fn_8007919C(void);
 s32 RobotEvolutionExperiment_RegisterScripts(void);
 s32 fn_80024BDC(void);
 s32 fn_80025CE0(void);
-s32 fn_8002917C(void);
+s32 RegisterBugCatchingScriptFuncs(void);
 s32 fn_8002D400(void);
 s32 fn_8002E370(void);
 s32 fn_80038A8C(void);
@@ -110,7 +110,7 @@ u8* fn_80007C54(void) {
 s32 fn_80021770(void) {
     fn_80024BDC();
     fn_80025CE0();
-    fn_8002917C();
+    RegisterBugCatchingScriptFuncs();
     fn_80031F1C();
     fn_80038A8C();
     fn_8002D400();

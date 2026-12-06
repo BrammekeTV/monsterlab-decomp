@@ -18,8 +18,8 @@ void TriggerEndCamera(Character* trigger, int a);
 
 void Challenge_ResetHintTimer(u8* p);
 void fn_800225C8(void* a0);
-void fn_80028A84(u8* p, f32 v);
-void fn_8002B94C(u8* p, f32 dt);   // 0x8002B94C, result unused here
+void BugCatching_UpdateTargets(u8* p, f32 v);
+void BugCatchHand_Update(u8* p, f32 dt);   // 0x8002B94C, result unused here
 
 void fn_8004B938(u8* chr);
 void fn_8005DB64(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
@@ -72,7 +72,7 @@ extern "C" {
 // Per-frame update of the catch minigame: updates the base and pointer state, arms the
 // almost-caught flag when the ratio of +0xB4 / +0xCC drops below one half at stage 10,
 // then updates the timer-driven part while the object at +0xAC is not active.
-void fn_80028974(u8* arg0, f32 farg0) {
+void BugCatching_Update(u8* arg0, f32 farg0) {
     CatchMinigame_UpdatePointer(arg0);
     CatchMinigame_UpdateBase(arg0, farg0);
     if (*(u8*)(arg0 + 0xFC) == 0 && (s32)*(f32*)(arg0 + 0x6C) == 10) {
@@ -84,13 +84,13 @@ void fn_80028974(u8* arg0, f32 farg0) {
     }
     *(s32*)(arg0 + 0x120) = 1;
     if (*(u8*)(arg0 + 0xAC) == 0) {
-        fn_8002B94C(*(u8**)(arg0 + 0xA0), farg0);
+        BugCatchHand_Update(*(u8**)(arg0 + 0xA0), farg0);
         if (*(u8*)(arg0 + 0xFD) != 0) {
             *(u8*)(arg0 + 0xFD) = 0;
             *(f32*)(arg0 + 0x100) = lbl_805FCA58;
         }
     }
-    fn_80028A84(arg0, farg0);
+    BugCatching_UpdateTargets(arg0, farg0);
 }
 
 // 0x80031F84

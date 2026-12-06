@@ -74,7 +74,7 @@ void fn_8002A814(u8* p) {
 // 0x8002ABA4
 // Sets the state flag at +0x18, re-rolls the index at +8 with RandomU32, then runs the
 // per-entry virtual at slot 0x2C on each entry of the list at +0x104 (returns 1).
-s32 fn_8002ABA4(u8* p) {
+s32 BugCatchCurvedTarget_Respawn(u8* p) {
     (*(void (**)(u8*))(*(u8**)p + 0x18))(p);
     *(s32*)(p + 0x18) = 1;
 

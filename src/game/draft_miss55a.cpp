@@ -67,7 +67,7 @@ s32 fn_80025CE0(void) {
 }
 
 // 0x8002917C
-s32 fn_8002917C(void) {
+s32 RegisterBugCatchingScriptFuncs(void) {
     RegisterScriptFunc((const char*)lbl_80357504, 0x1D, (void*)CheckBugSound);
     return RegisterScriptFunc((const char*)lbl_80357514, 0x4E, (void*)ResetCounter);
 }

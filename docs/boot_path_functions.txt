@@ -983,7 +983,7 @@
 0x800321E8 fn_800321E8 src/game/draft_miss553.cpp
 0x80032EBC fn_80032EBC src/game/draft_miss553.cpp
 0x80025CE0 fn_80025CE0 src/game/draft_miss55a.cpp
-0x8002917C fn_8002917C src/game/draft_miss55a.cpp
+0x8002917C RegisterBugCatchingScriptFuncs src/game/draft_miss55a.cpp
 0x8008EFE0 fn_8008EFE0 src/game/draft_miss55a.cpp
 0x801DA788 fn_801DA788 src/game/draft_miss55a.cpp
 0x80024BDC fn_80024BDC src/game/draft_miss56.cpp

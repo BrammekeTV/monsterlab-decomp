@@ -35,7 +35,7 @@ extern "C" {
 
 // 0x8002BFDC
 // Zeroes the fields at +4..+0x30 (two Vec3 and five more floats); returns the object.
-u8* fn_8002BFDC(u8* p) {
+u8* PathSegment_Init(u8* p) {
     f32 z = lbl_805FCB80;
     *(f32*)(p + 0x4)  = z;
     *(f32*)(p + 0x8)  = z;
@@ -54,7 +54,7 @@ u8* fn_8002BFDC(u8* p) {
 
 // 0x8002C040
 // Deleting destructor: frees the object when del > 0.
-u8* fn_8002C040(u8* p, s32 del) {
+u8* PathSegment_Delete(u8* p, s32 del) {
     if (p != NULL && del > 0) operator_delete(p);
     return p;
 }

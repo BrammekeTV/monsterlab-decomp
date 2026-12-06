@@ -183,7 +183,7 @@ void fn_801E47D8(void* pool) {
 // Updates the screen-space marker: copies v[0..1] into +0x40/+0x44 when the list at +0x2C accepts
 // it, pushes the position into the current element and the objects at +0x0 / +0x48 via their
 // virtual slot 0x2C, then rebuilds the bounds rect (+0x30..+0x3C) from the radius at +0x18.
-void fn_8002BE88(u8* arg0, f32* arg1, u8* el) {
+void BugCatchHand_SetMarker(u8* arg0, f32* arg1, u8* el) {
     (void)el;
     if (fn_80031114(*(void**)(arg0 + 0x2C), arg1) != 0) {
         *(f32*)(arg0 + 0x40) = arg1[0];

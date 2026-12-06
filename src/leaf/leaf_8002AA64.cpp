@@ -8,7 +8,7 @@
 extern u8 lbl_805FCAAC[];
 
 // 0x8002AA64
-extern "C" void fn_8002AA64(u8* a3, u8* a4) {
+extern "C" void BugCatchTarget_SetCaught(u8* a3, u8* a4) {
     *(u32*)(((u8*)(uintptr_t)(a3)) + 24) = (u32)((u32)(7));
     if (a4 != 0) {
         f32 t0 = *(f32*)(((u8*)(uintptr_t)(a4)) + 16);

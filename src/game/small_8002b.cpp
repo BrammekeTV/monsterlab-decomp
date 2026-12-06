@@ -40,7 +40,7 @@ u8*   fn_801B3308(void);                                    // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                            // 0x801B3310
 void* fn_801D40E0(s32 n);                                   // 0x801D40E0
 void* fn_80209814(void* v);                                 // 0x80209814
-void  fn_80028A84(u8* p, f32 v);                            // 0x80028A84
+void  BugCatching_UpdateTargets(u8* p, f32 v);                            // 0x80028A84
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 u32   RandomU32(void);                                      // 0x80143460
@@ -225,10 +225,10 @@ void fn_80027DFC(u8* p) {
 }
 
 // 0x80028928
-// Calls Challenge_UpdateHints (f1 forwarded unchanged), then fn_80028A84 with the same float.
-void fn_80028928(u8* p, f32 v) {
+// Calls Challenge_UpdateHints (f1 forwarded unchanged), then BugCatching_UpdateTargets with the same float.
+void BugCatching_UpdateHints(u8* p, f32 v) {
     Challenge_UpdateHints(p, v);
-    fn_80028A84(p, v);
+    BugCatching_UpdateTargets(p, v);
 }
 
 }

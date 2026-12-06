@@ -49,7 +49,7 @@ extern f32 lbl_805FDCE0;                                        // 0x805FDCE0 (f
 
 // 0x8002B8C4
 // Deleting destructor: clears +0x48, tears down the sub-objects at +0x4D8 and +0x54, frees if del > 0.
-u8* fn_8002B8C4(u8* p, s32 del) {
+u8* BugCatchHand_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(s32*)(p + 0x48) = 0;
         fn_801B3378(fn_801B3308(), p + 0x4D8);
@@ -126,7 +126,7 @@ void fn_8009BD6C(void) {
 // 0x8002CB58
 // Deleting destructor: stores lbl_80357880 at +0x4, tears down the sub-objects at +0x21C and +0x31C,
 // clears +0x9C and lbl_805FAFD8, runs Challenge_Delete on the object, frees if del > 0. Returns p.
-u8* fn_8002CB58(u8* p, s32 del) {
+u8* FieldRepair_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(u8**)(p + 0x4) = lbl_80357880;
         fn_801B3378(fn_801B3308(), p + 0x21C);

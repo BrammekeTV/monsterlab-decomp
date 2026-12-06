@@ -73,7 +73,7 @@ extern const char lbl_80357978[];   // format
 
 // 0x8002DA94
 // Per-frame update of the 3 front and 5 back indicator objects; fades the timer f1 by farg0.
-void fn_8002DA94(u8* arg0, f32 farg0) {
+void FieldRepair_UpdateIndicators(u8* arg0, f32 farg0) {
     f32 v = *(f32*)(lbl_805FAFD8 + 0xAC);
     if ((v < 0.0f ? -v : v) > lbl_805FCBB0) {
         for (s32 i = 0; i < 3; i++) {

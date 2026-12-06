@@ -203,7 +203,7 @@ void fn_801FF590(u8* audio, s32 zone) {
 // Advances the timed value at rec: elapsed (+0x2C) += dt. While elapsed <= duration (+0x28, and
 // duration > 0) the current vector (+0x1C..+0x24) lerps from +0x4..+0xC to +0x10..+0x18; otherwise
 // it snaps to the target. The result is copied to out.
-void fn_8002C444(u8* out, u8* rec, f32 dt) {
+void PathSegment_StepLine(u8* out, u8* rec, f32 dt) {
     f32 elapsed = *(f32*)(rec + 0x2C) + dt;
     *(f32*)(rec + 0x2C) = elapsed;
     f32 duration = *(f32*)(rec + 0x28);

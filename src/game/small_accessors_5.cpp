@@ -42,7 +42,7 @@ extern "C" s32 fn_800217A8(u8* a3) {
 }
 
 // 0x8002C614
-extern "C" u8* fn_8002C614(u8* a3) {
+extern "C" u8* PathSegment_GetPoint(u8* a3) {
     return a3 + 0x1C;
 }
 

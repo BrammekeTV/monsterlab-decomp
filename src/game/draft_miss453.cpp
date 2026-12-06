@@ -69,7 +69,7 @@ static void PushPairToChild(u8* child, f32 x, f32 y) {
 // 0x80029F30
 // Stores the (x, y) pair from arg1 at +0x2C/+0x30 of the owner, then pushes it to every child
 // in the pointer list at +0x104 (count from the owner's slot 0x14) and to the child at +0x114.
-void fn_80029F30(u8* arg0, u8* arg1) {
+void BugCatchTarget_SetXY(u8* arg0, u8* arg1) {
     s32 i = 0;
     *(f32*)(arg0 + 0x30) = *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0x0);

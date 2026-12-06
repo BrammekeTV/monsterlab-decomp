@@ -100,7 +100,7 @@ extern "C" {
 // 0x8002B58C
 // Sets up the grab-hand object: bounds from the two rectangles, grab cone/shadow sub-objects
 // facing down (0,-1,0), the "hand" screen element and the matching zone entry.
-u8* fn_8002B58C(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* arg5) {
+u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* arg5) {
     f32 dir[3];
     u8* set;
     s32 zoneIdx;

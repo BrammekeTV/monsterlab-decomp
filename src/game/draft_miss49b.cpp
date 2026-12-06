@@ -298,13 +298,13 @@ s32 LT_ReadStickDirection(void) {
 }
 
 // 0x8002D508
-void fn_8002D508(s32 arg0, f32 farg0, u32 arg1) {
+void FieldRepairSetHealthPoints(s32 arg0, f32 farg0, u32 arg1) {
     lbl_805F83E0[arg0] = (u8)arg1;
     lbl_80357748[arg0] = farg0;
 }
 
 // 0x8002D524
-f32 fn_8002D524(s32 arg0) {
+f32 FieldRepairGetHealthPoints(s32 arg0) {
     return lbl_80357748[arg0];
 }
 

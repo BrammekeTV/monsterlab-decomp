@@ -41,9 +41,9 @@ f32 cosf(f32 x);
 f32 sinf(f32 x);
 void* memset(void* p, int c, unsigned long n);
 
-void fn_8002C080(u8* p, u8* a, u8* b);       // 0x8002C080
-void fn_8002C444(f32* out, u8* p, f32 v);    // 0x8002C444
-u8* fn_8002C614(u8* p);                     // 0x8002C614
+void PathSegment_SetLine(u8* p, u8* a, u8* b);       // 0x8002C080
+void PathSegment_StepLine(f32* out, u8* p, f32 v);    // 0x8002C444
+u8* PathSegment_GetPoint(u8* p);                     // 0x8002C614
 u8* fn_801B37C4(u8* p, s32 del);            // 0x801B37C4
 void fn_801B1668(void* p);                  // 0x801B1668
 void fn_801B4520(u8* p);                    // 0x801B4520
@@ -105,8 +105,8 @@ extern "C" {
 
 // 0x80029B28
 // Copies the position from arg1 into obj+0x48, then reseats the position of every sub-object.
-void fn_80029B28(u8* obj, u8* arg1) {
-    u8* p = fn_8002C614(obj + 0xB8);
+void BugCatchTarget_SetPosition(u8* obj, u8* arg1) {
+    u8* p = PathSegment_GetPoint(obj + 0xB8);
     f32 x = *(f32*)(p + 0x0);
     f32 y = *(f32*)(p + 0x4);
     f32 z = *(f32*)(p + 0x8);
@@ -117,7 +117,7 @@ void fn_80029B28(u8* obj, u8* arg1) {
     *(f32*)(obj + 0x48) = *(f32*)(arg1 + 0x0);
     *(f32*)(obj + 0x4C) = *(f32*)(arg1 + 0x4);
     *(f32*)(obj + 0x50) = *(f32*)(arg1 + 0x8);
-    fn_8002C080(obj + 0xB8, obj + 0x3C, obj + 0x48);
+    PathSegment_SetLine(obj + 0xB8, obj + 0x3C, obj + 0x48);
     *(s32*)(obj + 0xB4) = 2;
     *(f32*)(obj + 0x2C) = *(f32*)(obj + 0x3C);
     *(f32*)(obj + 0x30) = *(f32*)(obj + 0x40);
@@ -135,10 +135,10 @@ void fn_80029B28(u8* obj, u8* arg1) {
 
 // 0x8002A180
 // Refreshes the sub-object positions, advances the random offset at +0x8, and returns 1.
-s32 fn_8002A180(u8* arg0) {
-    f32 out[3];  // the callee (fn_8002C444) fills three floats
+s32 BugCatchTarget_Respawn(u8* arg0) {
+    f32 out[3];  // the callee (PathSegment_StepLine) fills three floats
     (*(void (**)(void*))(*(u8**)arg0 + 0x18))(arg0);
-    fn_8002C444(out, arg0 + 0xB8, lbl_805FCAA8);
+    PathSegment_StepLine(out, arg0 + 0xB8, lbl_805FCAA8);
     *(f32*)(arg0 + 0x2C) = out[0];
     *(f32*)(arg0 + 0x30) = out[1];
     for (s32 i = 0; i < ObjCount14(arg0); i++) {
@@ -165,7 +165,7 @@ s32 fn_8002A180(u8* arg0) {
 
 // 0x8002DC04
 // Reads the stick direction into the active slot index at +0xA8 and tells the slot's sub-object.
-void fn_8002DC04(u8* arg0) {
+void FieldRepair_ReadStick(u8* arg0) {
     u8* e = arg0 + *(s32*)(arg0 + 0xA8) * 0x28;
     u8* sub = *(u8**)(e + 0x118);
     (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
