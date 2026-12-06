@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "22:12",
+   "text": "Lab records updated: 158 more of the lab's routines now have proper names (menus, friend list, matchups, collisions, rumble, welding and brain toss), and 20 more small routines are decompiled (round 26)."
+  },
+  {
+   "date": "2026-12-06",
    "time": "22:10",
    "text": "Code tidy-up: six game-flow functions that were written twice now exist once, so every original address is defined exactly once (8550 addresses, no duplicates) (#467)"
   },
