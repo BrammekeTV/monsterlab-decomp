@@ -2,6 +2,7 @@
 // character physics tuning, Brain minigame objects, Brazier, HUD flags and a few constant returns). They keep the
 // C++ linkage and parameter types of their script declarations. The globals keep their lbl_ names.
 #include "types.h"
+#include "game/script_callbacks.h"
 
 extern u8* lbl_805FAF78;
 extern u8* lbl_805FAF80;
