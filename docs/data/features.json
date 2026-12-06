@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "19:12",
+   "text": "The rest of the tidy-up's type mix-ups are undone, and the move tool now checks that moved code keeps its original declarations; the playthrough passes from boot through the Eric VonCreepy patrol (#442). Naming batch 10: 53 gem mining and falling-item catch functions named (#441). 27 more small functions decompiled; 7462 functions hand-written (#440)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "18:41",
    "text": "Fixed a crash in the first battle that a code tidy-up had introduced (three values read through the wrong pointer type); the playthrough passes the Eric VonCreepy patrol again (#438). Naming batch 9: 61 sewer catch minigame functions named (#436). 32 more small functions decompiled for music, events and game flow; 7435 functions hand-written (#437)"
   },
