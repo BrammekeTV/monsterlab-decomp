@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "20:12",
+   "text": "Code tidy-up: the save, audio, conversation, character and minigame functions now live in their own system files, checked to keep every declaration and proven through the first battles (#449). 23 more small helper functions decompiled, and three dropped by an earlier round restored; 7517 functions hand-written (#447)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "19:42",
    "text": "Naming batch 11: 44 functions of the scrub image, chest smash and tomato slap challenges named (#443). 32 more small helper functions decompiled; 7494 functions hand-written (#444)"
   },
