@@ -5,8 +5,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef s32 (*VFnI)(void* self, s32 a);          // vtable slot taking (self, int)
-typedef s32 (*VFnIF)(void* self, s32 a, f32 f);  // vtable slot taking (self, int, float)
 typedef s32 (*VFnIFF)(void* self, s32 a, f32 f1, f32 f2);  // vtable slot (self, int, float, float)
 
 extern "C" {
@@ -21,28 +19,23 @@ void    fn_800D7F24(u8* p);                      // 0x800D7F24
 s32     CombatHud_GetSelectedPart(void);                       // 0x8004935C
 void*   fn_801D40E0(s32 n);                      // 0x801D40E0
 void*   fn_80209814(void* v);                    // 0x80209814
-void*   UIAnim_FindByName(void* set, u32 hash);        // 0x80198F1C
-void    ScrubChallenge_PickImage(u8* p);                      // 0x80038248
-s32     UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);        // 0x8019BBA4
+
 void    Challenge_StartTimer(u8* p, f32 v);               // 0x800223F0
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 void*   ScreenSetFindElement(void* set, u32 hash);
 void*   ScreenSetsCurrent(void* sets);
-void    UISetText(void* el, const char* text, s32 a);
+
 int     SysSprintf(char* buf, const char* fmt, ...);
 void    __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 extern "C++" void* gScreenSets;
 extern void* lbl_805FBBAC;                       // voice SFX handle
-extern u32   lbl_805FAFA4;                       // screen element hash
+
 extern u8    gGame[];
 extern u8    lbl_803C29D8[];                     // 12-byte float vector
 extern u8    lbl_803B5390[];                     // global object handle
 extern f32   lbl_805FC600;                       // float constant (0.0)
 extern f32   lbl_805FC604;                       // float constant (1.0)
-extern f32   lbl_805FCEB8;                       // float constant (-1000.0)
-extern f32   lbl_805FCEBC;                       // float constant (0.0)
-extern f32   lbl_803475F8[];                     // float table indexed by state
-extern const char lbl_805F8498[];                // format string "%d/%d"
+
 void    Challenge_PlayStartVoice(void);
 void    FieldRepairSlot_Start(u8* p, u8 flag, u8* target, s32 arg3, f32 scale);  // 0x8002C63C (float in f1, after the integer registers)
 u32     StringHash(const char* s);
@@ -111,66 +104,6 @@ void HudSelection_HandleInput(s32 flags) {
         if (SetPartSelected(1) != 0) PartSelectFeedback(0xCB8DAE3Eu);
     } else if (flags == 0 && CombatHud_GetSelectedPart() != 4 && SetPartSelected(4) != 0) {
         PartSelectFeedback(0xD00B7E35u);
-    }
-}
-
-// 0x800375F0
-// Refresh of the HUD element set: when the refresh flag at +0x9A4 is set, re-finds the UI
-// elements in the current screen set, updates the stored peak values and the "n/m" text,
-// sets the scale/position of the marker element and clears the flag.
-void ScrubChallenge_Start(u8* a) {
-    u8* obj;
-    u8* el;
-    char buf[16];
-
-    if (*(s32*)(a + 0x9A4) != 0) {
-        ScrubChallenge_PickImage(a);
-        obj = *(u8**)(a + 0x980);
-        (*(VFnI*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 2);
-
-        el = (u8*)ScreenSetsCurrent(gScreenSets);
-        lbl_805FAFA4 = 0x8F972075u;
-        if (el != NULL) {
-            u8* set = el;
-            *(void**)(a + 0x154) = ScreenSetFindElement(set, 0x0C0A089Au);
-            *(void**)(a + 0x158) = ScreenSetFindElement(set, 0x8F972075u);
-            *(void**)(a + 0x15C) = UIAnim_FindByName(set, 0xAF06E673u);
-            *(void**)(a + 0x160) = UIAnim_FindByName(set, 0xDFA821B1u);
-            *(void**)(a + 0x150) = ScreenSetFindElement(set, 0x728D86D2u);
-            *(void**)(a + 0xA44) = ScreenSetFindElement(set, 0x79E9F640u);
-            *(void**)(a + 0xA48) = ScreenSetFindElement(set, 0xB66AE04Eu);
-            *(void**)(a + 0xA4C) = UIAnim_FindByName(set, 0xBC12E349u);
-            *(void**)(a + 0xA50) = UIAnim_FindByName(set, 0x9437A55Au);
-
-            el = (u8*)ScreenSetFindElement(set, 0x5A8E07B5u);
-            *(void**)(a + 0xA64) = el;
-            if (el != NULL) {
-                if (*(f32*)(a + 0xA6C) == lbl_805FCEBC && *(f32*)(a + 0xA70) == lbl_805FCEBC &&
-                    *(f32*)(a + 0xA74) == lbl_805FCEBC) {
-                    *(f32*)(a + 0xA6C) = *(f32*)(el + 0x68);
-                    *(f32*)(a + 0xA70) = *(f32*)(el + 0x6C);
-                    *(f32*)(a + 0xA74) = *(f32*)(el + 0x70);
-                    *(f32*)(a + 0xA68) = *(f32*)(el + 0x74);
-                }
-                obj = *(u8**)(a + 0xA64);
-                *(f32*)(obj + 0x74) = lbl_805FCEBC;
-                *(f32*)(obj + 0x68) = lbl_805FCEB8;
-                obj = *(u8**)(a + 0xA64);
-                (*(VFnIF*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x38, lbl_805FCEBC);
-            }
-        }
-
-        UIElement_AttachAnimPlayer(*(u8**)(a + 0x980), *(u8**)(a + 0x160), 0xA);
-
-        el = *(u8**)(a + 0x150);
-        if (el != NULL) {
-            SysSprintf(buf, lbl_805F8498, *(s32*)(a + 0x16C), *(s32*)(a + 0x168));
-            UISetText(el, buf, 1);
-            (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
-        }
-
-        Challenge_StartTimer(a, lbl_803475F8[*(s32*)(a + 0x164)]);
-        *(s32*)(a + 0x9A4) = 0;
     }
 }
 

@@ -16,7 +16,6 @@ u8*   fn_800C2028(u8* a0);                                       // 0x800C2028
 void  fn_800C2760(u8* p, u8* owner);                            // 0x800C2760
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
-void  ExperimentBase_Reset(u8* p);                                       // 0x80070460
 
 void  fn_801EC080(u8* a, u8* b);                                // 0x801EC080
 
@@ -97,47 +96,6 @@ void BugCatchCurvedTarget_Update(u8* arg0, f32 farg0) {
     typedef void (*FnV)(void*);
     if ((*(f32*)(arg0 + 0xB8) - lbl_805FCB24) >= lbl_805FCB18) {
         (*(FnV*)(*(u8**)arg0 + 0x1C))(arg0);
-    }
-}
-
-// 0x8006D9A0
-// Counts active sub-entries: five 8-byte slots when the tag at +0x9C -> +8 is 0x6DB80004 (the
-// virtual at 0x4C reports 0), otherwise five fixed pointer/flag fields.
-s32 TriggerZone_CountContacts(u8* arg0) {
-    s32 count = 0;
-    u32 tag = *(u32*)(*(u8**)(arg0 + 0x9C) + 0x8);
-    if (tag - 0x6DB80000u == 4u) {
-        typedef s32 (*FnS)(void*);
-        u8* cur = arg0;
-        for (s32 i = 0; i < 5; i++) {
-            u8* obj = *(u8**)(cur + 0x1D4);
-            if (obj != 0 && (*(FnS*)(*(u8**)obj + 0x4C))(obj) == 0) {
-                count += 1;
-            }
-            cur += 8;
-        }
-    } else {
-        if (*(s32*)(arg0 + 0x1D4) != 0) count = 1;
-        if (*(s32*)(arg0 + 0x1DC) != 0) count += 1;
-        if (*(s32*)(arg0 + 0x1E4) != 0) count += 1;
-        if (*(s32*)(arg0 + 0x1EC) != 0) count += 1;
-        if (*(s32*)(arg0 + 0x1F4) != 0) count += 1;
-    }
-    return count;
-}
-
-// 0x800762A0
-// Resets the object (ExperimentBase_Reset), then sends event 0xCA90298E to the object at +0x5D4 and to the
-// four groups at +0x5A4 / +0x5B4 / +0x5C4 (stride 4).
-void SpiritDrums_Reset(u8* arg0) {
-    ExperimentBase_Reset(arg0);
-    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0xCA90298Eu, 0, 0, 1, 0);
-    u8* cur = arg0;
-    for (s32 i = 0; i < 4; i++) {
-        EventSend(gEventMgr, *(void**)(cur + 0x5A4), 0, 0xCA90298Eu, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(cur + 0x5B4), 0, 0xCA90298Eu, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(cur + 0x5C4), 0, 0xCA90298Eu, 0, 0, 1, 0);
-        cur += 4;
     }
 }
 

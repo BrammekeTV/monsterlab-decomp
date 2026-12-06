@@ -18,24 +18,15 @@ void   ScreenSetsActivate(void* sets, u32 hash);                 // 0x8018D70C
 void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32    StringHash(const char* s);
 int    SysSprintf(char* buf, const char* fmt, ...);
-void   UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
+
 void   UIElement_SetVisibleFlag(u32 hash, BOOL on);
-void   GameFlowSignal(s32 id, s32 a, s32 b);                     // 0x8000C7F4
-void   StopRumble(s32 chan);                                     // small_801Bb.cpp
+
 void   HideSelectionHUD(void);
 void   ShowSelectionHUD(void);
 
 void   Challenge_PlayStartVoice(void);                                        // 0x80021ECC
 void   Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
 
-void   UIParticleEffect_SetVisible(u8* obj, s32 a1);                             // 0x801A8654
-void   UIParticleEffect_Restart(u8* obj, s32 flag);
-
-s32    UIElement_AttachAnimPlayer(u8* a, u8* b, s32 c);
-void   ScrubChallenge_PickImage(u8* p);
-void   fn_8020A398(s32 handle);                                  // 0x8020A398
-void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
-void*  fn_80209814(void* v);                                     // 0x80209814
 void   SelectionCallback_SetChoice(u8* p, u8* choice);                           // 0x8020F46C
 void   CharacterStorePartHealth(u8* p);                                  // draft_miss511 defines it as void
 s32    HudSelection_ReadStickDir(void);
@@ -47,8 +38,7 @@ u32    fn_8018DEE0(u8* a3);                                      // 0x8018DEE0 (
 
 extern u8   gGame[];                                             // 0x803B53A0
 extern u8*  gBattle;                                             // 0x805FBBB8
-extern u8*  lbl_805FAFD8;
-extern u8   lbl_803C4298[];
+
 extern s32  lbl_803C4E28[];
 extern s32  lbl_805FB034;
 extern s32  lbl_805FB038;
@@ -59,51 +49,15 @@ extern u8   lbl_805FB0E0;
 extern s32  lbl_805FB970;
 extern s32  lbl_805FB974;
 extern void* lbl_805FB964;
-extern void* lbl_805FBBAC;
-extern f32  lbl_805FCBB0;
+
 extern f32  lbl_805FCC20;
 extern f32  lbl_805FCC88;
-extern f32  lbl_805FCEBC;
+
 extern f32  lbl_805FD0F8;
 extern f32  lbl_805FD0FC;
-extern const char lbl_805F8498[];   // format string
 
 extern const char lbl_80357964[];   // format
 extern const char lbl_80357978[];   // format
-
-// 0x8002DA94
-// Per-frame update of the 3 front and 5 back indicator objects; fades the timer f1 by farg0.
-void FieldRepair_UpdateIndicators(u8* arg0, f32 farg0) {
-    f32 v = *(f32*)(lbl_805FAFD8 + 0xAC);
-    if ((v < 0.0f ? -v : v) > lbl_805FCBB0) {
-        for (s32 i = 0; i < 3; i++) {
-            u8* obj = *(u8**)(arg0 + 0x1C0 + i * 4);
-            ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A);
-            UIParticleEffect_SetVisible(obj, 1);
-        }
-    } else {
-        for (s32 i = 0; i < 3; i++) {
-            u8* obj = *(u8**)(arg0 + 0x1C0 + i * 4);
-            ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x30)))(obj, 2);
-            UIParticleEffect_SetVisible(obj, 0);
-        }
-    }
-    f32 t = *(f32*)(arg0 + 0xC0);
-    if (t > lbl_805FCBB0) {
-        *(f32*)(arg0 + 0xC0) = t - farg0;
-        for (s32 i = 0; i < 5; i++) {
-            u8* obj = *(u8**)(arg0 + 0x1CC + i * 4);
-            ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A);
-            UIParticleEffect_SetVisible(obj, 1);
-        }
-    } else {
-        for (s32 i = 0; i < 5; i++) {
-            u8* obj = *(u8**)(arg0 + 0x1CC + i * 4);
-            ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x30)))(obj, 0x1A);
-            UIParticleEffect_SetVisible(obj, 0);
-        }
-    }
-}
 
 // 0x8002F8B8
 // Starts the sewer intro: plays the stream sound, caches the TopSewerStream elements and,
@@ -138,55 +92,6 @@ void CatchMinigame_Start(u8* arg0) {
         *(f32*)(el + 0x74) = lbl_805FCC20;
         u8* obj = *(u8**)(arg0 + 0x280);
         ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x18);
-    }
-}
-
-// 0x800383A0
-// Resets the battle-screen state and starts the matching sound or the UI text update.
-void ScrubChallenge_AdvanceImage(u8* p) {
-    *(s32*)(p + 0x9B0) = 0;
-    *(f32*)(p + 0x9AC) = lbl_805FCEBC;
-    *(s32*)(p + 0x14C) = 0;
-    u8* obj = *(u8**)(p + 0xA64);
-    *(f32*)(obj + 0x74) = lbl_805FCEBC;
-    ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A);
-
-    u8* o154 = *(u8**)(p + 0x154);
-    UIParticleEffect_Restart(o154, 0);
-    o154 = *(u8**)(p + 0x154);
-    ((FnObjS32)(*(void**)(*(u8**)(o154 + 0x138) + 0x30)))(o154, 2);
-
-    UIElement_AttachAnimPlayer(*(u8**)(p + 0x980), *(u8**)(p + 0x15C), 10);
-    if (*(s32*)(p + 0x16C) == *(s32*)(p + 0x168)) {
-        GameFlowSignal((s32)0xC608C842, 0, 0);
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
-        if (*(s32*)(p + 0xA60) != -1) {
-            fn_8020A398(*(s32*)(p + 0xA60));
-            *(s32*)(p + 0xA60) = -1;
-        }
-        if (*(s32*)(p + 0xA5C) != -1) {
-            fn_8020A398(*(s32*)(p + 0xA5C));
-            *(s32*)(p + 0xA5C) = -1;
-        }
-        if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
-            if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
-        }
-        PlaySound(0x742575F9, 0, 0, 0, 0, 0);
-    } else {
-        ScrubChallenge_PickImage(p);
-        u8* o980 = *(u8**)(p + 0x980);
-        ((FnObjS32)(*(void**)(*(u8**)(o980 + 0x138) + 0x2C)))(o980, 2);
-        UIElement_AttachAnimPlayer(*(u8**)(p + 0x980), *(u8**)(p + 0x160), 10);
-    }
-
-    if (*(u8**)(p + 0x150) != NULL) {
-        char buf[0x20];
-        SysSprintf(buf, lbl_805F8498, *(s32*)(p + 0x16C), *(s32*)(p + 0x168));
-        UISetText(*(void**)(p + 0x150), buf, 1);
-        u8* o150 = *(u8**)(p + 0x150);
-        ((FnObjS32)(*(void**)(*(u8**)(o150 + 0x138) + 0x2C)))(o150, 0x18);
     }
 }
 

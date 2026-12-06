@@ -5,9 +5,7 @@
 #include <math.h>
 
 extern "C" {
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0 (really returns BOOL: tail call to SpawnEffectAtPos)
-u32   RandomU32(void);                                // 0x80143460
-void  fn_8006784C(u8* self);                          // 0x8006784C
+
 void  fn_8018D370(const char* fmt, ...);              // 0x8018D370 (debug log)
 
 f32   FloatAbs(f32 v);                                // 0x80058240
@@ -40,215 +38,14 @@ void  fn_801D77C0(void);                              // 0x801D77C0
 void  fn_801D7E9C(f32* m, f32* v);                    // 0x801D7E9C
 s32   fn_801CB938(void);                              // 0x801CB938
 void* memcpy(void* d, const void* s, unsigned long n);
-extern u8 lbl_8047C760[];     // 0x8047C760 (effect manager)
+
 extern u8 lbl_8047D378[];     // 0x8047D378 (0x120-byte debug draw vertex buffer)
 extern u8 lbl_805FB824;       // 0x805FB824 (debug draw buffer initialised flag)
 }
 
 extern "C++" void fn_80154358(void);   // 0x80154358
 
-typedef BOOL (*SpawnFn)(void*, u32, const f32*, u8**);
-typedef s32 (*SweepFn)(u8* obj, f32* outHit, u8* shape, f32* outInfo, s32 a, s32 b, s32 c);
-
 extern "C" {
-
-// 0x80067C30
-// Shape callback for a thrown / bouncing entity: sweeps the owner's collider against `arg0`.
-// When the owner is a flagged projectile it is pushed out of the surface, reflected (with a
-// little random scatter), plays its impact effect and sound; otherwise the closest hit
-// point along the direction at arg1+0x0 is kept in arg1+0x18 / +0x30. Always returns 1.
-s32 Projectile_SweepShapeCallback(u8* arg0, u8* arg1) {
-    // Stack block 0xEC..0x120 (floats), zeroed; the sweep fills the first part.
-    f32 blk[14];
-    for (int i = 0; i < 14; i++) blk[i] = 0.0f;
-    f32* spEC = &blk[0];
-    f32* sp108 = &blk[7];   // hit position (x, y, z)
-    f32 sp120 = blk[13];
-
-    u8* obj = *(u8**)(arg1 + 0x24);
-    u8* sweep = *(u8**)(obj + 0x22C);
-    if ((*(SweepFn*)(*(u8**)sweep + 0x18))(sweep, sp108, arg0, spEC, 0, 0, 0) == 0) return 1;
-
-    u8* ctx = *(u8**)(arg1 + 0x2C);
-    if ((*(s32*)(*(u8**)(ctx + 0x4) + 0x1C) & 0x10) && (*(s32*)(ctx + 0x838) & 0x20000)) {
-        u8* o = *(u8**)(arg1 + 0x24);
-        s32 flags = *(s32*)(o + 0x244);
-        if (flags & 0x10000000) return 1;
-        *(s32*)(o + 0x244) = flags | 0x10000000;
-
-        // Push the owner out along the sweep segment (start +0x14 .. end +0x20).
-        u8* seg = *(u8**)(*(u8**)(arg1 + 0x24) + 0x22C);
-        f32 dx = *(f32*)(seg + 0x20) - *(f32*)(seg + 0x14);
-        f32 dy = *(f32*)(seg + 0x24) - *(f32*)(seg + 0x18);
-        f32 dz = *(f32*)(seg + 0x28) - *(f32*)(seg + 0x1C);
-        f32 lenSq = dz * dz + (dx * dx + dy * dy);
-        f32 len = 0.0f;
-        if (!(lenSq <= 0.0f)) len = sqrtf(lenSq);
-        f32 depth = 0.05f + (((1.0f - sp120) * len) + *(f32*)(seg + 0x3C));
-        if (!(len <= 0.0001f && len >= -0.0001f)) {
-            f32 inv = 1.0f / len;
-            dx = dx * inv * depth;
-            dy = dy * inv * depth;
-            dz = dz * inv * depth;
-            u8* pos = *(u8**)(o + 0x4);
-            *(f32*)(pos + 0x0) = *(f32*)(pos + 0x0) + dx;
-            *(f32*)(pos + 0x4) = *(f32*)(pos + 0x4) + dy;
-            *(f32*)(pos + 0x8) = *(f32*)(pos + 0x8) + dz;
-            u8* o2 = *(u8**)(arg1 + 0x24);
-            *(f32*)(o2 + 0x18) = *(f32*)(o2 + 0x18) + dx;
-            *(f32*)(o2 + 0x1C) = *(f32*)(o2 + 0x1C) + dy;
-            *(f32*)(o2 + 0x20) = *(f32*)(o2 + 0x20) + dz;
-            u8* seg2 = *(u8**)(*(u8**)(arg1 + 0x24) + 0x22C);
-            *(f32*)(seg2 + 0x14) = *(f32*)(seg2 + 0x14) + dx;
-            *(f32*)(seg2 + 0x18) = *(f32*)(seg2 + 0x18) + dy;
-            *(f32*)(seg2 + 0x1C) = *(f32*)(seg2 + 0x1C) + dz;
-        }
-
-        // Reflect the velocity (+0x1AC) about the contact normal and normalise it.
-        u8* o3 = *(u8**)(arg1 + 0x24);
-        u8* c3 = *(u8**)(arg1 + 0x2C);
-        u8* p3 = *(u8**)(o3 + 0x4);
-        f32 nx = *(f32*)(p3 + 0x0) - *(f32*)(c3 + 0x18);
-        f32 ny = *(f32*)(p3 + 0x4) - *(f32*)(c3 + 0x1C);
-        f32 nz = *(f32*)(p3 + 0x8) - *(f32*)(c3 + 0x20);
-        f32 vx = *(f32*)(o3 + 0x1AC);
-        f32 vy = *(f32*)(o3 + 0x1B0);
-        f32 vz = *(f32*)(o3 + 0x1B4);
-        f32 d = vz * nz + (vx * nx + vy * ny);
-        vx = vx - (nx * 2.0f) * d;
-        vy = vy - (ny * 2.0f) * d;
-        vz = vz - (nz * 2.0f) * d;
-        *(f32*)(o3 + 0x1AC) = vx;
-        *(f32*)(o3 + 0x1B0) = vy;
-        *(f32*)(o3 + 0x1B4) = vz;
-
-        u8* o4 = *(u8**)(arg1 + 0x24);
-        vx = *(f32*)(o4 + 0x1AC);
-        vy = *(f32*)(o4 + 0x1B0);
-        vz = *(f32*)(o4 + 0x1B4);
-        f32 vlenSq = vz * vz + (vx * vx + vy * vy);
-        f32 ox, oy, oz;
-        if (vlenSq == 0.0f) {
-            ox = oy = oz = 0.0f;
-        } else {
-            f32 r = 1.0f / sqrtf(vlenSq);
-            ox = vx * r;
-            oy = vy * r;
-            oz = vz * r;
-        }
-        *(f32*)(o4 + 0x1AC) = ox;
-        *(f32*)(o4 + 0x1B0) = oy;
-        *(f32*)(o4 + 0x1B4) = oz;
-
-        // Random scatter in [0, 0.2) per axis, then damp by 0.3 * collider factor.
-        f32 rx = 2.3283064e-10f * (f32)RandomU32();
-        f32 ry = 2.3283064e-10f * (f32)RandomU32();
-        f32 rz = 2.3283064e-10f * (f32)RandomU32();
-        u8* o5 = *(u8**)(arg1 + 0x24);
-        *(f32*)(o5 + 0x1AC) = *(f32*)(o5 + 0x1AC) + rx * 0.2f;
-        *(f32*)(o5 + 0x1B0) = *(f32*)(o5 + 0x1B0) + ry * 0.2f;
-        *(f32*)(o5 + 0x1B4) = *(f32*)(o5 + 0x1B4) + rz * 0.2f;
-        u8* o6 = *(u8**)(arg1 + 0x24);
-        f32 damp = 0.3f * *(f32*)(*(u8**)(o6 + 0x228) + 0xB8);
-        *(f32*)(o6 + 0x1AC) = *(f32*)(o6 + 0x1AC) * damp;
-        *(f32*)(o6 + 0x1B0) = *(f32*)(o6 + 0x1B0) * damp;
-        *(f32*)(o6 + 0x1B4) = *(f32*)(o6 + 0x1B4) * damp;
-
-        u8* o7 = *(u8**)(arg1 + 0x24);
-        if (*(s32*)(o7 + 0x244) & 0x800) fn_8006784C(o7);
-
-        // Impact effect at the owner's position, oriented along the push direction (+0xD4 frame:
-        // the offset from the contact context to the owner position).
-        u8* o8 = *(u8**)(arg1 + 0x24);
-        u32 fx = *(u32*)(*(u8**)(o8 + 0x228) + 0xF4);
-        if (fx != 0) {
-            u8* handle = NULL;
-            f32 fpos[4];
-            fpos[0] = *(f32*)(o8 + 0x1A0);
-            fpos[1] = *(f32*)(o8 + 0x1A4);
-            fpos[2] = *(f32*)(o8 + 0x1A8);
-            fpos[3] = 0.0f;
-            if (((SpawnFn)SpawnEffectAt)(lbl_8047C760, fx, fpos, &handle)) {
-                f32 ex = nx, ey = ny, ez = nz, ew = 0.0f;
-                BOOL zero = FALSE;
-                if (ex <= 0.0001f && ex >= -0.0001f && ey <= 0.0001f && ey >= -0.0001f &&
-                    ez <= 0.0001f && ez >= -0.0001f && ew <= 0.0001f && ew >= -0.0001f) {
-                    zero = TRUE;
-                }
-                s32 n = *(s32*)(handle + 0xC);
-                if (zero) {
-                    // Degenerate direction: point the emitters along +Z.
-                    for (s32 i = 0; i < n; i++) {
-                        u8* e = *(u8**)(handle + i * 4 + 0x14);
-                        if (e != NULL) {
-                            *(f32*)(e + 0x30) = 0.0f;
-                            *(f32*)(e + 0x34) = 0.0f;
-                            *(f32*)(e + 0x38) = 1.0f;
-                            *(f32*)(e + 0x3C) = 0.0f;
-                        }
-                    }
-                } else {
-                    for (s32 i = 0; i < n; i++) {
-                        u8* e = *(u8**)(handle + i * 4 + 0x14);
-                        if (e != NULL) {
-                            *(f32*)(e + 0x30) = ex;
-                            *(f32*)(e + 0x34) = ey;
-                            *(f32*)(e + 0x38) = ez;
-                            *(f32*)(e + 0x3C) = ew;
-                        }
-                    }
-                }
-                u8** slot = *(u8***)handle;
-                if (slot != NULL) {
-                    *(s32*)slot = 0;
-                    *(u8**)handle = NULL;
-                }
-            }
-        }
-
-        // Impact sound / animation through the context's virtual slot 0x50.
-        u8* o9 = *(u8**)(arg1 + 0x24);
-        u8* def = *(u8**)(o9 + 0x228);
-        u8* cx = *(u8**)(arg1 + 0x2C);
-        u8* snd = *(u8**)(def + 0x14C);
-        if (*(f32*)(snd + 0x48) > 0.001f) {
-            s32 id = (def == NULL) ? 0xC : *(s32*)(snd + 0x4C);
-            s32 cf = *(s32*)(*(u8**)(cx + 0x4) + 0x1C);
-            if (cf & 0x10) {
-                *(s32*)(cx + 0x60C) = *(s32*)(def + 0x8);
-            } else if (cf & 0x40) {
-                *(s32*)(cx + 0x1A8) = *(s32*)(def + 0x8);
-            }
-            (*(s32(**)(u8*, u8*, s32, s32, s32))(*(u8**)cx + 0x50))(cx, o9, id, 1, 0);
-        }
-    } else if (*(u8**)(arg1 + 0x30) != NULL) {
-        // Keep the hit that lies closest along the direction arg1[0..2].
-        u8* o = *(u8**)(arg1 + 0x24);
-        f32 ax = *(f32*)(arg1 + 0x18) - *(f32*)(o + 0x1A0);
-        f32 ay = *(f32*)(arg1 + 0x1C) - *(f32*)(o + 0x1A4);
-        f32 az = *(f32*)(arg1 + 0x20) - *(f32*)(o + 0x1A8);
-        f32 bx = sp108[0] - *(f32*)(o + 0x1A0);
-        f32 by = sp108[1] - *(f32*)(o + 0x1A4);
-        f32 bz = sp108[2] - *(f32*)(o + 0x1A8);
-        f32 dx = *(f32*)(arg1 + 0x0);
-        f32 dy = *(f32*)(arg1 + 0x4);
-        f32 dz = *(f32*)(arg1 + 0x8);
-        f32 dotA = az * dz + (ax * dx + ay * dy);
-        f32 dotB = bz * dz + (bx * dx + by * dy);
-        if (dotB < dotA) {
-            *(u8**)(arg1 + 0x30) = ctx;
-            *(f32*)(arg1 + 0x18) = sp108[0];
-            *(f32*)(arg1 + 0x1C) = sp108[1];
-            *(f32*)(arg1 + 0x20) = sp108[2];
-        }
-    } else {
-        *(u8**)(arg1 + 0x30) = ctx;
-        *(f32*)(arg1 + 0x18) = sp108[0];
-        *(f32*)(arg1 + 0x1C) = sp108[1];
-        *(f32*)(arg1 + 0x20) = sp108[2];
-    }
-    return 1;
-}
 
 // 0x801AA218
 // UI key frame interpolation: evaluates the 4-float value between key frames `k0` and `k1` at

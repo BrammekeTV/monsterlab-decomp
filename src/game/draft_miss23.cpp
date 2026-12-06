@@ -20,8 +20,6 @@ void   UIWidgetPlayAnim(void* w, u32 anim);                 // 0x80199B38
 void   fn_800AEE74(void* obj, u32 hash);                    // 0x800AEE74
 BOOL   fn_80142358(void);                                   // 0x80142358
 
-u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                  // 0x8015EC9C
-
 BOOL   ScreenSet_HasScreen(void* set, void* w);
 s32    UIElement_SetHitTestFlag(void* el, u32 flag);
 
@@ -35,9 +33,7 @@ void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags); 
 
 extern u8  gIdPool[];                  // 0x8048A8F0
 
-extern u8  lbl_8040D500[];             // 0x8040D500
 extern u8  lbl_8048A8B4[];             // 0x8048A8B4
-extern u8  gWorldState[];              // 0x803E6D00
 
 extern s32 lbl_805FAE8C;               // 0x805FAE8C
 extern s32 lbl_805FB418;               // 0x805FB418 (connection state flags)
@@ -46,7 +42,7 @@ extern void* lbl_805FB964;             // 0x805FB964 (object with a virtual read
 extern s32 lbl_805FB970;               // 0x805FB970
 extern s32 lbl_805FB974;               // 0x805FB974
 extern s32 lbl_805FB978;               // 0x805FB978
-extern u8* lbl_805FBBE0;               // 0x805FBBE0 (options record)
+
 }
 extern "C++" void* gScreenSets;        // 0x805FB654
 
@@ -279,50 +275,6 @@ void HideAlertBox(void) {
             GameFlowSignal(0x0CAA6159, 0, 0);
         }
     }
-}
-
-// 0x800FB258
-// Changes the brightness option by a0 steps (0..10) and rewrites the two brightness curve
-// points (+4, +8) of the table at lbl_8040D500 from the world-state limits.
-void IncOptionsBrightness(s32 a0) {
-    s32 v = (s32)*(u16*)(lbl_805FBBE0 + 0x91A) + a0;
-    if (v < 0) {
-        v = 0;
-    } else if (v > 10) {
-        v = 10;
-    }
-    s32 step = 10;
-    if ((u32)v < 10u) step = v;
-    u8* ws = *(u8**)gWorldState;
-    f32 t = (f32)(u32)step / 10.0f;
-    f32 g = *(f32*)(ws + 0x1A84);
-    f32 hi = 1.0f;
-    if (!(g < 1.0f)) {
-        hi = 1.4f;
-        if (!(g > 1.4f)) hi = g;
-    }
-    f32 o = *(f32*)(ws + 0x1A88);
-    f32 oHi = -0.15f;
-    if (!(o < -0.15f)) {
-        oHi = 0.15f;
-        if (!(o > 0.15f)) oHi = o;
-    }
-    if (t < 0.5f) {
-        f32 k = t / 0.5f;
-        f32 val = 1.4f + k * (hi - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, k) + 0x4) = val;
-        f32 k2 = t / 0.5f;
-        f32 val2 = -0.15f + k2 * (oHi - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, k2) + 0x8) = val2;
-    } else {
-        f32 k = (t - 0.5f) / 0.5f;
-        f32 val = hi + k * (1.0f - hi);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, k, 0.5f) + 0x4) = val;
-        f32 k2 = (t - 0.5f) / 0.5f;
-        oHi = oHi + k2 * (0.15f - oHi);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, k2, 0.5f) + 0x8) = oHi;
-    }
-    *(u16*)(lbl_805FBBE0 + 0x91A) = (u16)v;
 }
 
 }  // extern "C"

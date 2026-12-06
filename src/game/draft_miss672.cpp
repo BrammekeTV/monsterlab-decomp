@@ -5,29 +5,19 @@
 
 #include "types.h"
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
-extern "C++" s32 gZoneResourceSize;      // 0x805FB94C
-
-typedef s32 (*ShapeFn)(u8*, u8*);
-
 extern "C" {
-void*  EventPost(s32 id, void* sender);                                                    // 0x801F3918
 
-u8*    GetGlobalSettings(void);                                                            // 0x801D2BF8
 BOOL   GetPropCurrentState(u8* prop);                                                      // 0x8006BB24 (asm reads a pointer; old decl takes u32)
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                              // 0x80209E70
 u32    RandomU32(void);                                                                    // 0x80143460
 s32    RaySceneTest(void* ray);                                                            // 0x80070458 (ignores its argument)
-void   ScopedLockCtor(ScopedLock* l);                                                      // 0x801F5384
-void   ScopedLockDtor(ScopedLock* l, s32 flags);                                           // 0x801F53B0
+
 ScriptValue SetPropState(u8* prop, u32 state, s32 a2);                                     // src/game/draft_miss2.cpp
-s32    SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);               // 0x801C80E0
+
 int    SysSprintf(char* buf, const char* fmt, ...);                                        // 0x80142EF8
 void   UISetProgress(void* obj, f32 t);
 void   UISetText(void* el, const char* text, s32 a);                                       // 0x8019EFC8
-s32    Projectile_SweepShapeCallback(u8* obj, u8* ctx);                                                      // 0x80067C30 (shape callback)
-void   TriggerZone_BuildJitteredBeam(u8* p, u8* out);                                                        // 0x8006EF78
+
 void*  fn_80070F4C(void);                                                                  // 0x80070F4C
 void   fn_80081004(u8* out, u8* obj, s32 idx, f32 t);                                      // 0x80081004
 void   fn_8008BA14(u8* p);                                                                 // 0x8008BA14 (caller also sets f1 = dt, unused)
@@ -38,21 +28,15 @@ void   fn_8008E5E8(u8* a, u8* b);                                               
 s32    fn_800893C4(u8* arg0, s32 arg1, s32 arg2);                                          // 0x800893C4
 
 f32    UISlider_GetShownValue(u8* a3);                                                                // 0x801A4084
-void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                               // 0x801B154C
+
 u8*    fn_801B161C(u8* p, u32 key);                                                        // 0x801B161C
-void   fn_801B1778(void* p, s32 a);                                                        // 0x801B1778
+
 void*  fn_801B18E4(u8* list);                                                              // 0x801B18E4
-void   fn_801B5D94(u8* obj, u8* event);                                                    // 0x801B5D94
-u8*    fn_801BE620(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5);          // 0x801BE620
-void   fn_801BF398(u8* list, u8* item);                                                    // 0x801BF398
-void   fn_801C849C(u8* mgr, u8* item);                                                     // 0x801C849C
+
 void*  fn_801D40E0(s32 n);                                                                 // 0x801D40E0
 void*  fn_80209814(void* v);                                                               // 0x80209814
 f64    floor(f64 x);                                                                 // 0x8033ED6C (floor)
 
-extern u8   gWorldState[];            // 0x803E6D00
-extern u8   lbl_8047C760[];           // 0x8047C760 (effect manager)
-extern u8   lbl_8047C790[];           // 0x8047C790 (effect list)
 extern void* lbl_805FBBAC;            // 0x805FBBAC (voice SFX handle)
 
 extern f32  lbl_803466F0[];           // 0x803466F0
@@ -69,13 +53,6 @@ extern f32  lbl_803469D8[];           // 0x803469D8
 extern f32  lbl_803469E8[];           // 0x803469E8
 extern u32  lbl_80347D98[];           // 0x80347D98
 
-extern f32 lbl_805FD468;              // 0x805FD468 (0.0)
-extern f32 lbl_805FD480;              // 0x805FD480 (0.5)
-extern f32 lbl_805FD498;              // 0x805FD498 (-1.0)
-extern f32 lbl_805FD598;              // 0x805FD598 (0.0)
-extern f32 lbl_805FD5A0;              // 0x805FD5A0 (0.0001)
-extern f32 lbl_805FD5A4;              // 0x805FD5A4 (-0.0001)
-extern f32 lbl_805FD5A8;              // 0x805FD5A8 (1.0)
 extern f32 lbl_805FD8C8;              // 0x805FD8C8 (0.0)
 extern f32 lbl_805FD8E4;              // 0x805FD8E4 (2.3283064e-10, 1 / 2^32)
 extern f32 lbl_805FD8FC;              // 0x805FD8FC (2.999)
@@ -95,35 +72,6 @@ extern f32 lbl_805FD980;              // 0x805FD980 (0.9)
 }
 
 static const u32 kHashLegs = 0xCB8DAE3Eu;   // "Legs"
-static const u32 kHashBase = 0xF62113D5u;   // "BAse"
-
-// Total number of zone slots: sum of the slot counts in the global settings.
-static s32 ZoneSlotTotal(void) {
-    s32 a = *(s32*)(GetGlobalSettings() + 0x4C);
-    s32 b = *(s32*)(GetGlobalSettings() + 0x34);
-    s32 c = *(s32*)(GetGlobalSettings() + 0x50);
-    s32 sum = b + a;
-    s32 d = *(s32*)(GetGlobalSettings() + 0x54);
-    sum = c + sum;
-    s32 e = *(s32*)(GetGlobalSettings() + 0x58);
-    sum = d + sum;
-    s32 f = *(s32*)(GetGlobalSettings() + 0x5C);
-    sum = e + sum;
-    s32 g = *(s32*)(GetGlobalSettings() + 0x60);
-    sum = f + sum;
-    s32 h = *(s32*)(GetGlobalSettings() + 0x64);
-    sum = g + sum;
-    s32 i = *(s32*)(GetGlobalSettings() + 0x38);
-    sum = h + sum;
-    s32 j = *(s32*)(GetGlobalSettings() + 0x3C);
-    sum = i + sum;
-    s32 k = *(s32*)(GetGlobalSettings() + 0x40);
-    sum = j + sum;
-    s32 l = *(s32*)(GetGlobalSettings() + 0x44);
-    sum = k + sum;
-    s32 m = *(s32*)(GetGlobalSettings() + 0x48);
-    return m + (l + sum);
-}
 
 // Difficulty tier: RaySceneTest result clamped to 0..3 (inlined at every use).
 static s32 TierClamped(void) {
@@ -144,276 +92,6 @@ static f32 BarAlpha(u8* el) {
 }
 
 extern "C" {
-
-// 0x80068450
-// Sweeps the thrown prop's path (previous position at +0x1A0, current at def +0) against every
-// zone object with the shape callback Projectile_SweepShapeCallback. The context block passed to the callback holds
-// the (normalised) velocity direction, the swept sphere centre and radius, the owner (arg0),
-// the object being tested and the best hit. Returns 1 and stores the hit (+0x24C, +0x14C,
-// hit point at +0x1D0) unless the hit is a flagged non-hittable, else 0.
-s32 Projectile_SweepZoneObjects(u8* arg0) {
-    f32 ctx[16];
-    u8* def = *(u8**)(arg0 + 4);
-    f32 dx = *(f32*)(def + 0x0) - *(f32*)(arg0 + 0x1A0);
-    f32 dy = *(f32*)(def + 0x4) - *(f32*)(arg0 + 0x1A4);
-    f32 dz = *(f32*)(def + 0x8) - *(f32*)(arg0 + 0x1A8);
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    f32 len = lbl_805FD468;
-    if (!(len2 <= lbl_805FD468)) len = sqrtf(len2);
-
-    f32 vx = *(f32*)(arg0 + 0x1AC);
-    f32 vy = *(f32*)(arg0 + 0x1B0);
-    f32 vz = *(f32*)(arg0 + 0x1B4);
-    f32 dirX, dirY, dirZ;
-    f32 vlen2 = vz * vz + (vx * vx + vy * vy);
-    if (lbl_805FD468 == vlen2) {
-        dirX = lbl_805FD468;
-        dirY = lbl_805FD468;
-        dirZ = lbl_805FD468;
-    } else {
-        f32 inv = 1.0f / sqrtf(vlen2);
-        dirX = vx * inv;
-        dirY = vy * inv;
-        dirZ = vz * inv;
-    }
-
-    s32 mask = 0x50;
-    f32 sumX = *(f32*)(def + 0x0) + *(f32*)(arg0 + 0x1A0);
-    f32 radius = *(f32*)(*(u8**)(arg0 + 0x22C) + 0x3C) + len;
-    f32 sumY = *(f32*)(def + 0x4) + *(f32*)(arg0 + 0x1A4);
-    f32 sumZ = *(f32*)(def + 0x8) + *(f32*)(arg0 + 0x1A8);
-    // Context block (PPC layout): +0 dir, +0xC sphere centre, +0x18 hit point, +0x24 owner,
-    // +0x28 radius, +0x2C tested object, +0x30 best hit.
-    *(f32*)((u8*)ctx + 0x0) = dirX;
-    *(f32*)((u8*)ctx + 0x4) = dirY;
-    *(f32*)((u8*)ctx + 0x8) = dirZ;
-    *(f32*)((u8*)ctx + 0xC) = sumX * lbl_805FD480;
-    *(f32*)((u8*)ctx + 0x10) = sumY * lbl_805FD480;
-    *(f32*)((u8*)ctx + 0x14) = sumZ * lbl_805FD480;
-    *(f32*)((u8*)ctx + 0x18) = lbl_805FD468;
-    *(f32*)((u8*)ctx + 0x1C) = lbl_805FD468;
-    *(f32*)((u8*)ctx + 0x20) = lbl_805FD468;
-    *(u8**)((u8*)ctx + 0x24) = arg0;
-    *(f32*)((u8*)ctx + 0x28) = radius;
-    *(u8**)((u8*)ctx + 0x2C) = NULL;
-    *(u8**)((u8*)ctx + 0x30) = NULL;
-
-    u8* sweep = *(u8**)(arg0 + 0x22C);
-    *(f32*)(sweep + 0x20) = *(f32*)(arg0 + 0x1A0);
-    *(f32*)(sweep + 0x24) = *(f32*)(arg0 + 0x1A4);
-    *(f32*)(sweep + 0x28) = *(f32*)(arg0 + 0x1A8);
-    u8* def2 = *(u8**)(arg0 + 4);
-    sweep = *(u8**)(arg0 + 0x22C);
-    *(f32*)(sweep + 0x14) = *(f32*)(def2 + 0x0);
-    *(f32*)(sweep + 0x18) = *(f32*)(def2 + 0x4);
-    *(f32*)(sweep + 0x1C) = *(f32*)(def2 + 0x8);
-
-    if (*(s32*)(arg0 + 0x244) & 0x8000) {
-        u8* held = *(u8**)(arg0 + 0x248);
-        if (held != NULL) {
-            s32 hf = *(s32*)(*(u8**)(held + 0x4) + 0x1C);
-            if (hf & 0x40) {
-                mask = 0x40;
-            } else if (hf & 0x10) {
-                mask = 0x10;
-            }
-        }
-    }
-
-    f32 neg1 = lbl_805FD498;
-    s32 slotOff = 0;
-    for (s32 i = 0; i < ZoneSlotTotal() + 1; i++, slotOff += 0x30) {
-        s32 zone = -1;
-        if (i == ZoneSlotTotal()) {
-            zone = 0;
-        } else {
-            u8* e = *(u8**)(gWorldState + 0xB0) + slotOff;
-            if (*(s32*)(e + 0x4) == 6) zone = *(s32*)(e + 0x8);
-        }
-        if (zone < 0) continue;
-
-        s32 off64 = 0;
-        s32 off4 = 0;
-        u8* zb = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-        s32 total = *(s32*)(zb + 0x94) + *(s32*)(zb + 0x98);
-        for (s32 j = 0; j < total; j++, off64 += 0x40, off4 += 4) {
-            zb = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-            s32 nFirst = *(s32*)(zb + 0x94);
-            u8* obj;
-            u8* ent;
-            if (j < nFirst) {
-                obj = *(u8**)(*(u8**)(zb + 0x120) + off4);
-                ent = *(u8**)(zb + 0x8C) + off64;
-            } else {
-                s32 k = j - nFirst;
-                obj = *(u8**)(*(u8**)(zb + 0x12C) + k * 4);
-                ent = *(u8**)(zb + 0x90) + (k << 6);
-            }
-            if ((mask == 0 || (*(s32*)(ent + 0x1C) & mask)) && (*(s32*)(ent + 0x20) & 2) && obj != NULL) {
-                if (obj == *(u8**)(arg0 + 0x23C)) {
-                    // the prop itself
-                } else if ((*(s32*)(arg0 + 0x244) & 0x8000) && *(u8**)(arg0 + 0x248) != NULL &&
-                           *(u8**)(arg0 + 0x248) != obj) {
-                    // only the held object may be hit
-                } else {
-                    u8* shape = *(u8**)(obj + 0x8C);
-                    if (shape != NULL) {
-                        f32 ox = *(f32*)(obj + 0x18);
-                        f32 oy = *(f32*)(obj + 0x1C);
-                        f32 oz = *(f32*)(obj + 0x20);
-                        f32 ex = *(f32*)((u8*)ctx + 0xC) - ox;
-                        f32 ey = *(f32*)((u8*)ctx + 0x10) - oy;
-                        f32 ez = *(f32*)((u8*)ctx + 0x14) - oz;
-                        f32 rr = *(f32*)((u8*)ctx + 0x28) + *(f32*)(obj + 0x14);
-                        f32 d2 = ez * ez + (ex * ex + ey * ey);
-                        if (!(d2 <= rr * rr)) d2 = neg1;
-                        if (neg1 != d2) {
-                            if (shape != NULL && (*(s32*)(*(u8**)(obj + 0x4) + 0x20) & 0x4000)) {
-                                fn_801B1778(shape, 0);
-                            }
-                            *(u8**)((u8*)ctx + 0x2C) = obj;
-                            fn_801B154C(*(u8**)(obj + 0x8C), kHashBase, Projectile_SweepShapeCallback, (u8*)ctx);
-                        }
-                    }
-                }
-                // The asm always continues with the next entry here (the break path is dead).
-            }
-        }
-    }
-
-    u8* hit = *(u8**)((u8*)ctx + 0x30);
-    if (hit != NULL) {
-        if (((*(s32*)(*(u8**)(hit + 0x4) + 0x1C) & 0x40) && (*(s32*)(arg0 + 0x244) & 0x40)) ||
-            (*(s32*)(*(u8**)(hit + 0x4) + 0x20) & 0x40000000)) {
-            return 0;
-        }
-        *(u8**)(arg0 + 0x24C) = hit;
-        *(s32*)(arg0 + 0x14C) = *(s32*)(*(u8**)(hit + 0x9C) + 0x60);
-        *(f32*)(arg0 + 0x1D0) = *(f32*)((u8*)ctx + 0x18);
-        *(f32*)(arg0 + 0x1D4) = *(f32*)((u8*)ctx + 0x1C);
-        *(f32*)(arg0 + 0x1D8) = *(f32*)((u8*)ctx + 0x20);
-        return 1;
-    }
-    return 0;
-}
-
-// 0x8006E600
-// Script event handler for the effect events 11..14 (field 0 bits 20..26 select the event):
-// 11 spawns effect arg1+4 at +0x194 and orients its nodes along +0x1A0, 12 removes it, 13 / 14
-// create / remove the two list entries at +0x17C. Always ends with fn_801B5D94.
-void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
-    u32 kind = (*(u32*)arg1 >> 20) & 0x7F;
-    switch (kind) {
-    case 11: {
-        s32 effect = *(s32*)(arg1 + 0x4);
-        if (effect != 0) {
-            if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-                u8* ev = (u8*)EventPost(0xB, arg0);
-                if (ev != NULL) *(s32*)(ev + 0x4) = effect;
-            }
-            if (*(u8**)(arg0 + 0x178) == NULL) {
-                ScopedLock lock;
-                ScopedLockCtor(&lock);
-                f32 pos[4];
-                pos[0] = *(f32*)(arg0 + 0x194);
-                pos[1] = *(f32*)(arg0 + 0x198);
-                pos[2] = *(f32*)(arg0 + 0x19C);
-                pos[3] = lbl_805FD598;
-                SpawnEffectAt(lbl_8047C760, (u32)effect, pos, (u8**)(arg0 + 0x178));
-                u8* fx = *(u8**)(arg0 + 0x178);
-                if (fx != NULL) {
-                    f32 d[4];
-                    d[0] = *(f32*)(arg0 + 0x1A0);
-                    d[1] = *(f32*)(arg0 + 0x1A4);
-                    d[2] = *(f32*)(arg0 + 0x1A8);
-                    d[3] = lbl_805FD598;
-                    s32 isZero = 0;
-                    if (d[0] <= lbl_805FD5A0 && d[0] >= lbl_805FD5A4 &&
-                        d[1] <= lbl_805FD5A0 && d[1] >= lbl_805FD5A4 &&
-                        d[2] <= lbl_805FD5A0 && d[2] >= lbl_805FD5A4 &&
-                        d[3] <= lbl_805FD5A0 && d[3] >= lbl_805FD5A4) {
-                        isZero = 1;
-                    }
-                    s32 n = *(s32*)(fx + 0xC);
-                    if (isZero != 0) {
-                        // Direction is ~0: orient the effect nodes along +Z.
-                        for (s32 i = 0; i < n; i++) {
-                            u8* node = *(u8**)(fx + i * 4 + 0x14);
-                            if (node != NULL) {
-                                *(f32*)(node + 0x30) = lbl_805FD598;
-                                *(f32*)(node + 0x34) = lbl_805FD598;
-                                *(f32*)(node + 0x38) = lbl_805FD5A8;
-                                *(f32*)(node + 0x3C) = lbl_805FD598;
-                            }
-                        }
-                    } else {
-                        for (s32 i = 0; i < n; i++) {
-                            u8* node = *(u8**)(fx + i * 4 + 0x14);
-                            if (node != NULL) {
-                                *(f32*)(node + 0x30) = d[0];
-                                *(f32*)(node + 0x34) = d[1];
-                                *(f32*)(node + 0x38) = d[2];
-                                *(f32*)(node + 0x3C) = d[3];
-                            }
-                        }
-                    }
-                }
-                ScopedLockDtor(&lock, -1);
-            }
-        }
-        break;
-    }
-    case 12: {
-        if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-            EventPost(0xC, arg0);
-        }
-        if (*(u8**)(arg0 + 0x178) != NULL) {
-            ScopedLock lock;
-            ScopedLockCtor(&lock);
-            fn_801C849C(lbl_8047C760, *(u8**)(arg0 + 0x178));
-            *(u8**)(arg0 + 0x178) = NULL;
-            ScopedLockDtor(&lock, -1);
-        }
-        break;
-    }
-    case 13: {
-        if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-            EventPost(0xD, arg0);
-        }
-        u8* p = arg0;
-        for (s32 i = 0; i < 2; i++, p += 4) {
-            f32 pos[3];
-            pos[0] = *(f32*)(arg0 + 0x194);
-            pos[1] = *(f32*)(arg0 + 0x198);
-            pos[2] = *(f32*)(arg0 + 0x19C);
-            if (*(u8**)(p + 0x17C) == NULL) {
-                u8* e = fn_801BE620(lbl_8047C790, *(u32*)(arg0 + 0x16C), pos, pos, 0, 0);
-                *(u8**)(p + 0x17C) = e;
-                if (e != NULL) TriggerZone_BuildJitteredBeam(arg0, e);
-            }
-        }
-        break;
-    }
-    case 14: {
-        if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-            EventPost(0xE, arg0);
-        }
-        u8* p = arg0;
-        for (s32 i = 0; i < 2; i++, p += 4) {
-            u8* e = *(u8**)(p + 0x17C);
-            if (e != NULL) {
-                fn_801BF398(lbl_8047C790, e);
-                *(u8**)(p + 0x17C) = NULL;
-            }
-        }
-        *(s32*)(arg0 + 0x168) = 0;
-        break;
-    }
-    default:
-        break;
-    }
-    fn_801B5D94(arg0, arg1);
-}
 
 // 0x80085CF8
 // Picks a new spawn point for a monster: random point on one of the 3 ring sectors around the

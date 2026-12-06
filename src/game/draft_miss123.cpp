@@ -19,13 +19,7 @@ void ScopedLockDtor(ScopedLock* l, s32 flags);                        // 0x801F5
 void PlayExperimentSound(void* owner, u32 id, s32 vol);
 void StopExperimentSound(void* owner, u32 id);
 
-void fn_8018A948(u8* obj, f32 t);
-f32  fn_8018BE30(void* obj, f32 a);
-void fn_8018C3D0(void* p);
-
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (operator new)
-s32  fn_801DA780(u8* a3);
-u8*  fn_801DA788(u8* a3, s32 i);
 
 f64  floor(f64 x);                                              // 0x8033ED6C (floor)
 
@@ -59,7 +53,6 @@ extern s32 gScreenHeight;           // 0x805F938C
 extern s32 gScreenWidth;            // 0x805F9388
 extern void* gLab;                  // 0x805FBBC8
 extern u8 gWorldState[];            // 0x803E6D00
-extern u8 lbl_80348F38[];           // 0x80348F38 (overlay dispatch table)
 
 extern f32 lbl_80346FA0[];          // 0x80346FA0
 extern f32 lbl_80347040[];          // 0x80347040
@@ -73,8 +66,6 @@ extern s32 lbl_805FB124;            // 0x805FB124
 extern u8 lbl_8035B8F0[];            // 0x8035B8F0 (vtable)
 }
 
-typedef u8*  (*GetObjFn)(u8*);
-typedef void (*OverlayFn)(void*, s32, u32);
 typedef void (*VFn)(u8*, s32);
 typedef void (*VFn0)(u8*);
 
@@ -87,63 +78,9 @@ static inline f32 Clamp01(f32 v) {
     return v;
 }
 
-static inline u32 F32Bits(f32 f) {
-    u32 r;
-    memcpy(&r, &f, 4);
-    return r;
-}
-
-// Clamp p into the range spanned by a and b (either order).
-static inline f32 ClampBetween(f32 p, f32 a, f32 b) {
-    f32 lo = b;
-    f32 hi = a;
-    if (!(b < a)) {
-        lo = a;
-        hi = b;
-    }
-    if (p < lo) return lo;
-    if (p > hi) return hi;
-    return p;
-}
-
 // floor(n * frac) as an int.
 static inline s32 FloorMul(s32 n, f32 frac) {
     return (s32)(f32)floor((f64)((f32)n * frac));
-}
-
-// Rotates the actor velocity (actor + 0xC0..) by the node quaternion (node + 0xC..) and moves the node
-// by it, scaled per axis by arg0 + 0x8/0xC/0x10.
-static void MoveNodeByActorVelocity(u8* arg0, u8* node, u8* actor) {
-    f32 qx = *(f32*)(node + 0xC);
-    f32 qy = *(f32*)(node + 0x10);
-    f32 qz = *(f32*)(node + 0x14);
-    f32 qw = *(f32*)(node + 0x18);
-    f32 vx = *(f32*)(actor + 0xC0);
-    f32 vy = *(f32*)(actor + 0xC4);
-    f32 vz = *(f32*)(actor + 0xC8);
-    f32 zero = 0.0f;
-    f32 nqx = -qx;
-    f32 nqy = -qy;
-    f32 nqz = -qz;
-    // t = q * (0, v)
-    f32 t0 = ((qy * vz) + ((qw * vx) + (qx * zero))) - (qz * vy);
-    f32 t3 = (((qw * zero) - (qx * vx)) - (qy * vy)) - (qz * vz);
-    f32 t1 = (qz * vx) + ((qy * zero) + ((qw * vy) - (qx * vz)));
-    f32 t2 = (qz * zero) + (((qw * vz) + (qx * vy)) - (qy * vx));
-    // r = t * conj(q)
-    f32 rx = ((t1 * nqz) + ((t3 * nqx) + (t0 * qw))) - (t2 * nqy);
-    f32 ry = (t2 * nqx) + ((t1 * qw) + ((t3 * nqy) - (t0 * nqz)));
-    f32 rz = (t2 * qw) + (((t3 * nqz) + (t0 * nqy)) - (t1 * nqx));
-    *(f32*)(node + 0x0) = *(f32*)(node + 0x0) + (rx * *(f32*)(arg0 + 0x8));
-    *(f32*)(node + 0x4) = *(f32*)(node + 0x4) + (ry * *(f32*)(arg0 + 0xC));
-    *(f32*)(node + 0x8) = *(f32*)(node + 0x8) + (rz * *(f32*)(arg0 + 0x10));
-}
-
-// Shared by the two light-prop updates: alpha byte at node + 0x38 from the actor's fade (0..1 -> 0..255).
-static void SetNodeAlpha(u8* arg0) {
-    f32 a = 255.0f * fn_8018BE30(*(void**)(arg0 + 0xA0), 0.0f);
-    if (a >= 255.0f) a = 254.999f;
-    *(u8*)(*(u8**)(arg0 + 0x4) + 0x38) = (u8)(s32)a;
 }
 
 // Number of occupied slots (slot + 0x26C > 0) among the *(p + 0x1B4) pointers at p + 0x9C.
@@ -164,130 +101,6 @@ static inline u8* AsExperiment(u8* p) {
 }
 
 extern "C" {
-
-// 0x800655D8
-// Updates a light prop's scene node: alpha from the actor's fade, draw flags, and (unless pinned
-// by flag 4) the node position follows the actor velocity rotated by the node orientation. Ends by
-// placing the attach point (+0x18) half a size above the node.
-void Projectile_UpdateNode(u8* arg0, f32 dt) {
-    u8* actor = *(u8**)(arg0 + 0xA0);
-    if (actor == NULL || (*(s32*)(arg0 + 0x244) & 2)) return;
-    fn_8018A948(actor, dt);
-    SetNodeAlpha(arg0);
-    u8* node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x8000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x10000000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x4000;
-    node = *(u8**)(arg0 + 0x4);
-    *(s32*)(node + 0x20) |= 0x10000000;
-    if (*(s32*)(arg0 + 0x244) & 4) return;
-
-    actor = *(u8**)(arg0 + 0xA0);
-    s32 af = *(s32*)(actor + 0xF0);
-    if ((af & 0x10) && !(af & 8)) {
-        u8* n = *(u8**)(arg0 + 0x4);
-        *(f32*)(n + 0x0) = *(f32*)(arg0 + 0xC8);
-        *(f32*)(n + 0x4) = *(f32*)(arg0 + 0xCC);
-        *(f32*)(n + 0x8) = *(f32*)(arg0 + 0xD0);
-        fn_8018C3D0(*(void**)(arg0 + 0xA0));
-    } else {
-        MoveNodeByActorVelocity(arg0, *(u8**)(arg0 + 0x4), actor);
-    }
-    f32 h = 0.5f * *(f32*)(arg0 + 0x14);
-    u8* n = *(u8**)(arg0 + 0x4);
-    f32 dxy = 0.0f * h;
-    f32 dz = 1.0f * h;
-    *(f32*)(arg0 + 0x18) = *(f32*)(n + 0x0) + dxy;
-    *(f32*)(arg0 + 0x1C) = *(f32*)(n + 0x4) + dxy;
-    *(f32*)(arg0 + 0x20) = *(f32*)(n + 0x8) + dz;
-}
-
-// 0x8006A764
-// Same node update as Projectile_UpdateNode for the other prop type: gated by flags at +0x15C (1, 0x04000000,
-// 0x00200000, 0x00400000) instead of +0x244.
-void Prop_UpdateNode(u8* arg0, f32 dt) {
-    u8* actor = *(u8**)(arg0 + 0xA0);
-    if (actor == NULL) return;
-    s32 f = *(s32*)(arg0 + 0x15C);
-    if ((f & 1) != 0 || (f & 0x04000000)) return;
-    fn_8018A948(actor, dt);
-    SetNodeAlpha(arg0);
-    u8* node;
-    if (*(s32*)(*(u8**)(arg0 + 0xA0) + 0xF0) & 0x10) {
-        node = *(u8**)(arg0 + 0x4);
-        *(s32*)(node + 0x20) |= 0x8000;
-        node = *(u8**)(arg0 + 0x4);
-        *(s32*)(node + 0x20) |= 0x10000000;
-        node = *(u8**)(arg0 + 0x4);
-        *(s32*)(node + 0x20) |= 0x4000;
-        node = *(u8**)(arg0 + 0x4);
-        *(s32*)(node + 0x20) |= 0x10000000;
-    } else {
-        node = *(u8**)(arg0 + 0x4);
-        *(s32*)(node + 0x20) |= 0x8000;
-        node = *(u8**)(arg0 + 0x4);
-        *(s32*)(node + 0x20) |= 0x4000;
-    }
-    s32 f2 = *(s32*)(arg0 + 0x15C);
-    if (f2 & 0x00200000) return;
-    actor = *(u8**)(arg0 + 0xA0);
-    s32 af = *(s32*)(actor + 0xF0);
-    if ((af & 0x10) && !(af & 8)) {
-        if (!(f2 & 0x00400000)) {
-            u8* n = *(u8**)(arg0 + 0x4);
-            *(f32*)(n + 0x0) = *(f32*)(arg0 + 0xC8);
-            *(f32*)(n + 0x4) = *(f32*)(arg0 + 0xCC);
-            *(f32*)(n + 0x8) = *(f32*)(arg0 + 0xD0);
-        }
-        fn_8018C3D0(*(void**)(arg0 + 0xA0));
-    } else {
-        MoveNodeByActorVelocity(arg0, *(u8**)(arg0 + 0x4), actor);
-    }
-}
-
-// 0x8006C068
-// Bounces the position at +0x210 (velocity * dt-like step from +0x228/+0x234 ...) off the box
-// limits at +0x244/+0x254 (x), +0x248/+0x258 (y), +0x24C/+0x25C (z), then pushes the new position into
-// every attached overlay entry (ids 0x135..0x137).
-void Prop_BounceInBox(u8* arg0, f32 t) {
-    f32 x = *(f32*)(arg0 + 0x210) + (*(f32*)(arg0 + 0x234) * *(f32*)(arg0 + 0x228));
-    f32 y = *(f32*)(arg0 + 0x214) + (*(f32*)(arg0 + 0x238) * *(f32*)(arg0 + 0x22C));
-    f32 z = *(f32*)(arg0 + 0x218) + (*(f32*)(arg0 + 0x23C) * *(f32*)(arg0 + 0x230));
-    f32 w = *(f32*)(arg0 + 0x21C) + 0.0f;
-    if ((x > *(f32*)(arg0 + 0x244)) || (x < *(f32*)(arg0 + 0x254))) {
-        x = ClampBetween(x, *(f32*)(arg0 + 0x244), *(f32*)(arg0 + 0x254));
-    }
-    if ((y > *(f32*)(arg0 + 0x248)) || (y < *(f32*)(arg0 + 0x258))) {
-        y = ClampBetween(y, *(f32*)(arg0 + 0x248), *(f32*)(arg0 + 0x258));
-    }
-    if ((z > *(f32*)(arg0 + 0x24C)) || (z < *(f32*)(arg0 + 0x25C))) {
-        z = ClampBetween(z, *(f32*)(arg0 + 0x24C), *(f32*)(arg0 + 0x25C));
-    }
-    *(f32*)(arg0 + 0x210) = x;
-    *(f32*)(arg0 + 0x214) = y;
-    *(f32*)(arg0 + 0x218) = z;
-    *(f32*)(arg0 + 0x21C) = w;
-    // (the original also kept dead locals with the clamped velocity flipped by -1)
-
-    for (s32 i = 0; i < fn_801DA780((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0)); i++) {
-        s32 off = 0;
-        for (s32 j = 0; j < *(s32*)(*(u8**)(fn_801DA788((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0), i) + 0x10) + 0x6C); j++) {
-            u8* e = *(u8**)(*(u8**)(fn_801DA788((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0), i) + 0x10) + off + 0x70);
-            if (e != NULL) {
-                u8 type = *(u8*)(e + 0xC);
-                OverlayFn fn = (OverlayFn)*(void**)(lbl_80348F38 + type * 4 + 0x24);
-                fn(*(void**)(e + 0x8), 0x135, F32Bits(*(f32*)(arg0 + 0x210)));
-                fn = (OverlayFn)*(void**)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24);
-                fn(*(void**)(e + 0x8), 0x136, F32Bits(*(f32*)(arg0 + 0x214)));
-                fn = (OverlayFn)*(void**)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24);
-                fn(*(void**)(e + 0x8), 0x137, F32Bits(*(f32*)(arg0 + 0x218)));
-            }
-            off += 8;
-        }
-    }
-}
 
 // 0x8006FD18
 // Experiment setup: caches the lab grade, creates the experiment object for the current experiment type

@@ -29,11 +29,6 @@ extern "C" u32 fn_80054A68(u8* a3) {
     return *(u32*)(a3 + 0x838) & 0x02000000u;
 }
 
-// 0x8007526C
-extern "C" u32 Instructions_IsFirstPage(u8* a3) {
-    return *(u32*)(a3 + 0x5C) == 0;
-}
-
 // 0x80065FE4
 extern "C" u32 fn_80065FE4(u8* a3) {
     return *(u32*)(a3 + 0x244) & 0x80u;
@@ -49,11 +44,6 @@ extern "C" u32 fn_800653E8(u8* a3) {
     return *(u8*)(a3 + 0x5) & 1u;
 }
 
-// 0x8006C65C
-extern "C" u8 Prop_IsHighlighted(u8* a3) {
-    return *(u8*)(a3 + 0x220);
-}
-
 // 0x80076B9C
 extern "C" u8 Token_IsMoving(u8* a3) {
     return *(u8*)(a3 + 0x26C);
@@ -62,11 +52,6 @@ extern "C" u8 Token_IsMoving(u8* a3) {
 // 0x8007C124
 extern "C" u32 fn_8007C124(u8* a3) {
     return *(u8*)(a3 + 0x354);
-}
-
-// 0x80076A64
-extern "C" f32 SpiritDrums_GetMeter(u8* a3) {
-    return *(f32*)(a3 + 0x6BC);
 }
 
 // 0x8007C138

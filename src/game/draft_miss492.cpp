@@ -4,25 +4,16 @@ extern "C" {
 }
 
 extern "C" {
-// Callees. Prototypes match the existing definitions where those exist; the
-// rest are taken from the asm at each call site.
-void* ScreenSetsCurrent(void* sets);
-void* ScreenSetFindElement(void* set, u32 hash);
+
 int SysSprintf(char* buf, const char* fmt, ...);
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void fn_80121494(u8* p, u8* v, f32 f);                    // 0x80121494 (3 args per asm)
-void Challenge_PlayStartVoice(void);                                   // 0x80021ECC
-void Challenge_StartTimer(u8* p, f32 v);                           // 0x800223F0
+
 void Challenge_PlayChatter2(void);                                   // 0x80023160
-void TomatoSlap_SetupScreen(u8* p);                                  // 0x8003A2B4 (r3 = arg0 passed through)
+
 u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
 void ExperimentBase_Delete(u8* p, s32 a);                           // 0x8006FAF4
-void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
-void SpiritDrumsMidi_Update(u8* p, f32 v);                           // 0x800773CC
-s32 SpiritDrumsMidi_IsFinished(u8* p);                                   // 0x80077A90
-void SpiritDrumsMidi_StopSounds(u8* p);                                  // 0x80077AEC
-void SpiritDrums_PollPads(u8* p);                                  // 0x8007617C
 
 f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
 BOOL fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
@@ -49,17 +40,11 @@ extern u8 lbl_805FB1A1;
 extern f32 lbl_805FC630;
 extern f32 lbl_805FC660;
 
-extern f32 lbl_805FCFC4;
-
-extern f32 lbl_805FD650;
-extern f32 lbl_805FD660;
-
 extern f32 lbl_805FE3E0;
 extern f32 lbl_805FE820;
 
 }
 
-extern "C++" void* gScreenSets;
 extern "C++" void* fn_8000C41C(void* self, s32 flags);  // 0x8000C41C (C++ linkage in game_spawn.cpp)
 
 extern "C" {
@@ -122,20 +107,6 @@ void fn_80025918(u8* arg0) {
             *(u8*)(arg0 + 0xB11) = 1;
         }
         Challenge_PlayChatter2();
-    }
-}
-
-// 0x80075FB0
-void SpiritDrums_UpdateGame(u8* arg0, f32 farg0) {
-    SpiritDrumsMidi_Update(*(u8**)(arg0 + 0x6CC), farg0);
-    SpiritDrums_PollPads(arg0);
-    fn_80070FAC(arg0, lbl_805FD660 * *(f32*)(arg0 + 0x6BC));
-    if (SpiritDrumsMidi_IsFinished(*(u8**)(arg0 + 0x6CC)) != 0) {
-        GameFlowSignal(-0x39F737BE, 0, 0);
-    }
-    if (*(f32*)(arg0 + 0x6BC) <= lbl_805FD650) {
-        GameFlowSignal(0x117741C3, 0, 0);
-        SpiritDrumsMidi_StopSounds(*(u8**)(arg0 + 0x6CC));
     }
 }
 
@@ -212,22 +183,6 @@ void fn_8000C380(void) {
     do {
         v4 += 0xC;
     } while (v4 < lbl_803C2A00 + 0x1680 + 0x180);
-}
-
-// 0x8003A1CC
-void TomatoSlap_Start(u8* arg0) {
-    u8* w;
-
-    TomatoSlap_SetupScreen(arg0);
-    Challenge_PlayStartVoice();
-    Challenge_StartTimer(arg0, lbl_805FCFC4);
-    UIElement_SetVisibleFlag(0x0CAF9C6FU, 1U);
-    *(void**)(arg0 + 0x9AC) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0xB7F7A96FU);
-    *(void**)(arg0 + 0x9B0) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0xCA7FD799U);
-    w = *(u8**)(arg0 + 0x9AC);
-    *(f32*)(arg0 + 0x9A0) = *(f32*)(w + 0x68);
-    *(f32*)(arg0 + 0x9A4) = *(f32*)(w + 0x6C);
-    *(f32*)(arg0 + 0x9A8) = *(f32*)(w + 0x70);
 }
 
 // 0x80052054

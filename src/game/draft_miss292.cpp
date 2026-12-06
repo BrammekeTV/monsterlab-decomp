@@ -27,37 +27,6 @@ void  UIElement_SetVisibleFlag(u32 hash, s32 on);
 void  UIElement_PlayUIAnim(u32 element, u32 anim);
 int   SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EFC
 
-// 0x8007532C
-// Maps the current save-system mode (+0x108 of the save block) to a progress flag id; -1 if none.
-s32 Instructions_GetProgressFlagId(u8* unused) {
-    s32 mode = *(s32*)(gSaveSystem + 0x108);
-    switch (mode) {
-    case 13: return 0x2f;
-    case 14: return 0x25;
-    case 15: return 0x27;
-    case 16: return 0x2b;
-    case 17: return 0x2c;
-    case 18: return 0x2d;
-    case 19: return 0x1e;
-    case 20: return 0x1d;
-    case 21: return 0x1a;
-    case 22: return 0x20;
-    case 23: return 0x1c;
-    case 24: return 0x1f;
-    case 26: return 0x23;
-    case 27: return 0x1b;
-    case 28: return 0x21;
-    case 37: return 0x26;
-    case 38: return 0x29;
-    case 39: return 0x28;
-    case 40: return 0x2a;
-    case 41: return 0x2e;
-    case 42: return 0x24;
-    case 43: return 0x22;
-    default: return -1;
-    }
-}
-
 // 0x800E6CD0
 // Refreshes the part/lab info panel from the selection in the save block: picks an icon, title,
 // description text and optional number for the selected entry kind, then updates the UI elements.

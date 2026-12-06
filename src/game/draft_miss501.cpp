@@ -4,7 +4,6 @@ extern "C" {
 }
 
 extern "C++" void* gEventMgr;              // 0x805FB6C8
-extern "C++" void* gLab;                   // 0x805FBBC8
 
 extern "C" {
 void  BufferFree(void* p);                                                  // 0x801D4980
@@ -14,8 +13,7 @@ void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 void  MemFreeSmall(void* p);
 
 void  operator_delete(void* p);
-u8*   Challenge_Delete(u8* p, s32 del);
-void  Challenge_PlayChatter2(void);
+
 void  ExperimentBase_Reset(u8* p);
 void  ExperimentBase_UpdateHints(u8* p, f32 dt);
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);
@@ -26,23 +24,12 @@ void  fn_800B2F98(u8* p);
 u8*   fn_800C6CA4(u8* p, s32 del);
 void  fn_800C7620(u8* p);
 u8*   fn_800C82C0(u8* p, s32 del);
-s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);
-u8*   fn_801B3308(void);
-void  fn_801B3378(u8* p, u8* key);
-u8*   fn_801F6238(u8* p, s32 del);
-u8*   fn_801F9C78(u8* p, s32 del);
-
-extern f32 lbl_805FCFAC;
-extern f32 lbl_805FCFB8;
-extern f32 lbl_805FD070;
 
 extern f32 lbl_805FE11C;
 extern f32 lbl_805FE15C;
 extern f32 lbl_805FDF18;
 extern f32 lbl_805FDF50;
 
-extern u8  lbl_80357E80[];
-extern u8  lbl_80357F58[];
 extern u8  lbl_8037617C[];
 }
 
@@ -124,72 +111,6 @@ void * fn_801EE160(u8 * p, s32 del) {
         }
     }
     return p;
-}
-
-// 0x80034B04
-// Deleting destructor: sets the vtable, detaches the flagged sub-object, tears down the sub-object at +0x90 and the base.
-u8 * DropCatch_Delete(u8 * p, s32 del) {
-    if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80357E80;
-        if (*(u8*)(p + 0x644) != 0) {
-            fn_801B3378(fn_801B3308(), p + 0x90);
-            *(u8*)(p + 0x644) = 0;
-        }
-        fn_801F9C78(p + 0x90, -1);
-        Challenge_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x8003755C
-// Deleting destructor for the variant that also clears the global lab's +0x64 field.
-u8 * ScrubChallenge_Delete(u8 * p, s32 del) {
-    if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80357F58;
-        fn_801B3378(fn_801B3308(), p + 0x90);
-        if (gLab != NULL) {
-            *(s32*)((u8*)gLab + 0x64) = -1;
-        }
-        fn_801F6238(p + 0x90, -1);
-        Challenge_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x8003C7F4
-// Fires Challenge_PlayChatter2 once when the float at +0x6C is inside (0, 0.5 * +0x78) and the half of +0x984 is below +0x3B8.
-void TomatoSlap_PlayChatter2(u8* p) {
-    s32 half;
-
-    half = *(s32*)(p + 0x984) / 2;
-    if (*(f32*)(p + 0x6C) > lbl_805FCFAC &&
-        *(f32*)(p + 0x6C) < *(f32*)(p + 0x78) * lbl_805FCFB8 &&
-        *(u8*)(p + 0x988) == 0 &&
-        half < *(s32*)(p + 0x3B8)) {
-        Challenge_PlayChatter2();
-        *(u8*)(p + 0x988) = 1;
-    }
-}
-
-// 0x8003CB1C
-// Resets the UI state record and sets the visibility of its four UI elements (first on, others off).
-void TomatoSlapMob_Reset(u8* p) {
-    *(u8*)(p + 0x2C) = 1;
-    *(f32*)(p + 0x4) = lbl_805FD070;
-    *(s32*)(p + 0x1C) = 1;
-    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(p + 0x8)), 1U);
-    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(p + 0xC)), 0U);
-    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(p + 0x10)), 0U);
-    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(p + 0x14)), 0U);
-    if (*(u8**)(p + 0x18) != NULL) {
-        UIElement_AttachAnimPlayer(*(u8**)(p + 0x8), *(u8**)(p + 0x18), 0xA);
-    }
 }
 
 // 0x8008C2EC

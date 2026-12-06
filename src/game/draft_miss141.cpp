@@ -4,7 +4,7 @@
 extern "C++" s32 gZoneResourceSize;
 extern "C++" u8 lbl_8035A760[];
 extern u8 gWorldState[];
-extern u8 lbl_8035A944[];
+
 extern u8 lbl_8047C640[];
 extern f32 lbl_803474D8[];
 extern f32 lbl_803474E8[];
@@ -14,8 +14,7 @@ extern u8 lbl_803C4298[];
 extern u8 lbl_805FB1A1;
 extern f32 lbl_805FD5D8;
 extern f32 lbl_805FD5DC;
-extern f32 lbl_805FD658;
-extern f32 lbl_805FD65C;
+
 extern f32 lbl_805FD748;
 extern f32 lbl_805FD74C;
 
@@ -32,14 +31,7 @@ extern "C" {
 u8* Instructions_Construct(u8* p, void* a);
 // 0x801D8AD4
 f32 fn_801D8AD4(u8* p);
-// 0x80075ACC
-void SpiritDrums_CollectZoneObjects(u8* p);
-// 0x80075E8C
-void fn_80075E8C(u8* p);
-// 0x801B3308
-u8* fn_801B3308(void);
-// 0x801B3310
-void fn_801B3310(u8* p, u8* q);
+
 // 0x80070458
 s32 RaySceneTest(void* ray);
 // 0x8032F1E8
@@ -98,33 +90,6 @@ void fn_8006FC04(void) {
             *(s32*)(entry + 0x30) &= ~1;
         }
     }
-}
-
-// 0x800759E8
-// Sets up the two sub-object blocks (+0x5E0 and +0x1E4 offsets) with their list pointers and float params.
-void SpiritDrums_SetupObjects(u8* arg0) {
-    SpiritDrums_CollectZoneObjects(arg0);
-    fn_80075E8C(arg0);
-    *(void**)(arg0 + 0x5E0) = lbl_8035A944;
-    *(s32*)(arg0 + 0x60C) = 0;
-    *(void**)(arg0 + 0x618) = lbl_8035A944 + 3;
-    *(s32*)(arg0 + 0x644) = 1;
-    *(void**)(arg0 + 0x650) = lbl_8035A944 + 6;
-    *(s32*)(arg0 + 0x67C) = 2;
-    *(void**)(arg0 + 0x688) = lbl_8035A944 + 9;
-    *(s32*)(arg0 + 0x6B4) = 3;
-    *(s32*)(arg0 + 0x124) = 0;
-    *(f32*)(arg0 + 0x138) = lbl_805FD658;
-    *(f32*)(arg0 + 0x140) = lbl_805FD65C;
-    *(s32*)(arg0 + 0x13C) = 3;
-    *(s32*)(arg0 + 0x144) = 0x28;
-    fn_801B3310(fn_801B3308(), arg0 + 0x8C);
-    *(s32*)(arg0 + 0x1E4) = 1;
-    *(f32*)(arg0 + 0x1F8) = lbl_805FD658;
-    *(f32*)(arg0 + 0x200) = lbl_805FD65C;
-    *(s32*)(arg0 + 0x1FC) = 3;
-    *(s32*)(arg0 + 0x204) = 0x28;
-    fn_801B3310(fn_801B3308(), arg0 + 0x14C);
 }
 
 // 0x8007CED8

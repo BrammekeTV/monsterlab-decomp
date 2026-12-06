@@ -5,20 +5,14 @@
 extern "C++" void* gEventMgr;   // 0x805FB6C8 (ai_states.cpp)
 
 extern "C" {
-// Callees (matched to existing definitions where they exist).
-void*  ChoiceDestroy(void* c, s32 del);                               // 0x8020F394
+
 s32    RaySceneTest(void* ray);                                       // 0x80070458
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
-void   Challenge_UpdateHints(u8* p, f32 v);                                     // 0x80021F2C
-void   FieldRepair_ReadStick(u8* p);                                     // 0x8002DC04 (r3, f1 forwarded unchanged)
-void   PathSegment_SetLine(u8* p, u8* a, u8* b);                              // 0x8002C080
-u8*    PathSegment_GetPoint(u8* p);                                            // 0x8002C614
+
 void   fn_8008C41C(u8* p, f32 fa, f32 fb); // 0x8008C41C
 
 void*  fn_800C0BA4(void* p, s32 del);                                 // 0x800C0BA4 (element dtor, returns this)
 void   fn_800C5F50(u8* p);                                            // 0x800C5F50
-
-u8*    fn_801B37C4(u8* p, s32 del);                                   // 0x801B37C4
 
 void   operator_delete(void* p);                                      // 0x801D426C
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
@@ -26,8 +20,7 @@ void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, i
 // Data
 extern u8  lbl_8035FD14[];        // 0x8035FD14 (vtable)
 extern f32 lbl_80346428[];        // 0x80346428 (float divisor table)
-extern f32 lbl_805FCBB0;          // 0x805FCBB0 (float threshold)
-extern f32 lbl_805FCBE4;          // 0x805FCBE4 (float reset value)
+
 }
 
 extern "C" {
@@ -55,46 +48,6 @@ void fn_8009DA24(u8* arg0) {
         *(f32*)(sub + 0xB0) = *(f32*)(sub + 0xB0) / lbl_80346428[RaySceneTest(sub)];
     }
     fn_800C5F50(arg0);
-}
-
-// 0x8002CEC0
-// Decrements the timer at +0xEC by farg0 (reset to lbl_805FCBE4 when it goes <= threshold), then Challenge_UpdateHints.
-void FieldRepair_UpdateHints(u8* arg0, f32 farg0) {
-    f32 t;
-
-    FieldRepair_ReadStick(arg0);
-    t = *(f32*)(arg0 + 0xEC) - farg0;
-    *(f32*)(arg0 + 0xEC) = t;
-    if (!(t > lbl_805FCBB0)) {
-        *(f32*)(arg0 + 0xEC) = lbl_805FCBE4;
-    }
-    Challenge_UpdateHints(arg0, farg0);
-}
-
-// 0x80029CA0
-// Passes the child at +0xB8 and the current slot (index +0xB4, 0xC-byte entries at +0x3C) to PathSegment_SetLine, advances the index mod 10.
-void BugCatchTarget_NextSegment(u8* arg0) {
-    s32 t;
-
-    PathSegment_SetLine(arg0 + 0xB8, PathSegment_GetPoint(arg0 + 0xB8), arg0 + (*(s32*)(arg0 + 0xB4) * 0xC) + 0x3C);
-    t = *(s32*)(arg0 + 0xB4) + 1;
-    *(s32*)(arg0 + 0xB4) = t;
-    if (t >= 0xA) {
-        *(s32*)(arg0 + 0xB4) = 0;
-    }
-}
-
-// 0x8003FB98
-// Deleting destructor: releases the pointer at +0x84 (fn_801B37C4), destroys the choice at +0x8C, frees if del > 0.
-u8* DebugActionMenu_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        fn_801B37C4(*(u8**)(arg0 + 0x84), 1);
-        ChoiceDestroy(arg0 + 0x8C, -1);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x800BFA58

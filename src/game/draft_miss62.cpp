@@ -6,7 +6,7 @@
 #include "game/character.h"
 
 extern "C++" void* gScreenSets;        // 0x805FB654
-extern void* gObjDb;                   // 0x805FB180
+
 extern u8 gWorldState[];               // 0x803E6D00
 
 extern u8 lbl_8036D230[];              // 0x8036D230 (UI page vtable)
@@ -35,20 +35,18 @@ extern u8 gLevelFlags[];               // 0x80369D60: 0x20 bytes per level, name
 extern char lbl_80384390[];            // 0x80384390 (asset path buffer, initially "RW_ASSETS_nolevel")
 extern const char lbl_805F8FE8[];      // 0x805F8FE8
 extern "C++" void* lbl_805FB5A8;       // 0x805FB5A8 (handle passed to TextureDescribe)
-extern u8* lbl_805FB188;               // 0x805FB188 (spawn record table)
+
 extern u8* lbl_805FBBE0;               // 0x805FBBE0 (save block pointer)
 extern void* lbl_805FB1C8;             // 0x805FB1C8 (state record pointer)
 
 extern "C++" void WorldStateInit(u8* w, s32 level);   // 0x80127680 (world_alloc.cpp)
-extern "C++" void* SpawnHelperAttached(void* a, void* owner, void* b);   // 0x8000C508 (game_spawn.cpp)
 
 extern "C" {
 
 void fn_800C69DC(u8* obj);                 // 0x800C69DC
 void fn_800C6A28(u8* obj);                 // 0x800C6A28
 void fn_800C9500(u8* p, u8* item);         // 0x800C9500
-s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);         // 0x800D4730
-u8* ObjDbLookup(void* db, s32 id);         // 0x800D39BC
+
 void fn_80116BE8(u8* p);                   // 0x80116BE8 (base ctor, sets vtable)
 void fn_80116CA8(u8* p);                   // 0x80116CA8
 
@@ -86,7 +84,7 @@ s32 fn_801D3A60(s32 zone);                 // 0x801D3A60
 void fn_801384B0(u8* world, s32 slot, s32 a);   // 0x801384B0
 u8* fn_800E5684(u8* p);                     // 0x800E5684
 u8* fn_800E4D7C(u32 a0);                   // 0x800E4D7C
-u8* ObjRefDtor(u8* ref, s32 flags);        // 0x800D50D0
+
 void* ScreenSetsCurrent(void* sets);       // 0x8018D1E4
 void* ScreenSet_FindScreen(void* set, u32 hash);    // 0x80198E68
 u8* SaveFindCountedJournalEntry(u8* save);                 // 0x8022E2F0
@@ -132,43 +130,6 @@ void fn_800C719C(u8* arg0) {
             }
         }
     }
-}
-
-// Timed-entry table row: 0x28 bytes each, count at +0x320; out-of-range indexes fall back to row 0.
-static inline u8* TimedEntry(u8* tbl, s32 i) {
-    s32 count = *(s32*)(tbl + 0x320);
-    s32 j = (i < 0) ? 0 : (i > count ? count : i);
-    return (i != j) ? tbl : tbl + i * 0x28;
-}
-
-// 0x800D76FC
-// Spawns the attached helper for a timed entry: resolves its object id (+0x4) from the source id
-// (+0x8) when set, then spawns at a point 25 units above the object's path position and stores
-// the result at +0x24.
-void SpawnTableDropCoffin(u8* tbl, s32 idx) {
-    if (lbl_805FB188 == NULL) return;
-    if (*(s32*)(TimedEntry(tbl, idx) + 0x8) != 0) {
-        u8* dst = TimedEntry(tbl, idx);
-        *(s32*)(dst + 0x4) = ObjDbPickFreeNodeInGroup(gObjDb, *(s32*)(TimedEntry(tbl, idx) + 0x8));
-    }
-    void* owner = *(void**)(*(u8**)gWorldState + 0x74);
-    u8* obj = ObjDbLookup(gObjDb, *(s32*)(TimedEntry(tbl, idx) + 0x4));
-    u8 ref[0x404];
-    memcpy(ref, obj, 0x404);
-    Vec3* pos = PathGetPosition((PathFollower*)ref);
-    f32 x = pos->x, y = pos->y, z = pos->z;
-    f32 spawn[3];
-    f32 off[3];
-    f32 zTop = 25.0f + z;
-    spawn[0] = x;
-    spawn[1] = y;
-    spawn[2] = zTop;
-    off[0] = x - x;
-    off[1] = y - y;
-    off[2] = z - zTop;
-    u8* e = TimedEntry(tbl, idx);
-    *(void**)(e + 0x24) = SpawnHelperAttached(spawn, owner, off);
-    ObjRefDtor(ref, -1);
 }
 
 // 0x800E6684

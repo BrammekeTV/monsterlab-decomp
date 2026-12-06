@@ -4,7 +4,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" void* gScreenSets;    // 0x805FB654
 extern "C++" void fn_800C5348(u8* p, u8* owner);   // 0x800C5348 (C++ linkage in small_800C.cpp)
 
 extern "C" {
@@ -13,33 +12,22 @@ extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0
 extern u8 lbl_8035AD08[];          // vtable
 
 extern u8 lbl_805FB140[];          // pointer slot (welding state)
-extern const char lbl_803582D0[];  // "Mob%d_%d_%d" format string
-extern const char lbl_805F84D8[];  // "Flicker" name string
-extern f32 lbl_805FD08C;           // float constant (100.0f)
-extern f32 lbl_805FD650;           // float constant (lower clamp)
+
 extern f32 lbl_805FDEA8;           // float constant
 
 extern f32 lbl_805FE230;           // float constant (0.0f)
 extern f32 lbl_805FE238;           // float constant (1.0f)
 
-void*  ScreenSetsCurrent(void* sets);                      // 0x8018D1E4
-void*  ScreenSetFindElement(void* set, u32 hash);          // 0x80198F18
-void*  UIAnim_FindByName(void* set, u32 hash);                   // 0x80198F1C
-u32    StringHash(const char* s);
-int    SysSprintf(char* buf, const char* fmt, ...);
-u32    RandomU32(void);
 void*  UIWidgetFindChild(void* widget, u32 hash);
 void*  fn_80070F4C(void);                                  // 0x80070F4C
 void   ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                          // 0x800715B8
 void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 
-BOOL   PadButtonHeld(s32 button);
-
 u8*    fn_8007C4CC(u8* p, s32 del);                        // 0x8007C4CC
 void   ExperimentBase_Delete(u8* p, s32 a);                          // 0x8006FAF4
 void   fn_8007B150(u8* p);                                 // 0x8007B150
 u8*    fn_8007CF54(u8* p, s32 del);                       // 0x8007CF54
-void   SpiritDrums_StrikeSlot(u8* p, s32 mode);                       // 0x80076654
+
 void   fn_8009BBCC(s32 a, s32 b, u8* obj);                 // 0x8009BBCC
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 void   BufferFree(void* p);
@@ -48,79 +36,6 @@ void   operator_delete(void* p);
 }
 
 extern "C" {
-
-// Pushes an (x, y) pair into child+0x68/+0x6C, keeps child+0x70, then calls the
-// slot-0x2C function of child+0x138 with (child, 0x18, x, keep).
-static void PushPairToChild(u8* child, f32 x, f32 y) {
-    f32 keep = *(f32*)(child + 0x70);
-    *(f32*)(child + 0x68) = x;
-    *(f32*)(child + 0x6C) = y;
-    *(f32*)(child + 0x70) = keep;
-    u8* slot = *(u8**)(child + 0x138);
-    (*(void (**)(u8*, s32, f32, f32))(slot + 0x2C))(child, 0x18, x, keep);
-}
-
-// 0x80029F30
-// Stores the (x, y) pair from arg1 at +0x2C/+0x30 of the owner, then pushes it to every child
-// in the pointer list at +0x104 (count from the owner's slot 0x14) and to the child at +0x114.
-void BugCatchTarget_SetXY(u8* arg0, u8* arg1) {
-    s32 i = 0;
-    *(f32*)(arg0 + 0x30) = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0x0);
-    while (i < (*(s32 (**)(u8*))(*(u8**)arg0 + 0x14))(arg0)) {
-        PushPairToChild(*(u8**)(arg0 + 0x104 + i * 4), *(f32*)(arg0 + 0x2C), *(f32*)(arg0 + 0x30));
-        i++;
-    }
-    PushPairToChild(*(u8**)(arg0 + 0x114), *(f32*)(arg0 + 0x2C), *(f32*)(arg0 + 0x30));
-}
-
-// 0x8003CE20
-// Looks up the four "Mob%d_%d_%d" elements of the current screen set (arg1, index, arg2) into
-// +0x8..+0x14, the "Flicker" element into +0x18, and a random phase into +0x4 (scaled by +0x20).
-void TomatoSlapMob_FindElements(u8* arg0, s32 arg1, s32 arg2) {
-    char name[16];
-    void* set = ScreenSetsCurrent(gScreenSets);
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        SysSprintf(name, lbl_803582D0, arg1, i, arg2);
-        *(void**)(arg0 + 0x8 + i * 4) = ScreenSetFindElement(set, StringHash(name));
-    }
-    *(void**)(arg0 + 0x18) = UIAnim_FindByName(set, StringHash(lbl_805F84D8));
-    {
-        u32 m = (u32)(s32)(lbl_805FD08C * *(f32*)(arg0 + 0x20));
-        *(f32*)(arg0 + 0x4) = (f32)(RandomU32() % m) / lbl_805FD08C;
-    }
-}
-
-// 0x8007617C
-// Per-frame pad poll for the owner: copies the stored timer values into +0x94 / +0x154 when
-// positive, and picks the mode (1 or 3, 0 or 2) from the pad buttons held on the owner's channel.
-void SpiritDrums_PollPads(u8* arg0) {
-    if (*(u8*)(arg0 + 0x11C) != 0) {
-        f32 v = *(f32*)(arg0 + 0x120);
-        if (v > lbl_805FD650) *(f32*)(arg0 + 0x94) = v;
-    }
-    if (*(u8*)(arg0 + 0x11C) != 0) {
-        s32 chan = *(s32*)(lbl_803C4298 + 0x38);
-        if (PadButtonHeld(chan * 0x10 + 0x108A) != 0) {
-            SpiritDrums_StrikeSlot(arg0, 1);
-        } else {
-            SpiritDrums_StrikeSlot(arg0, 3);
-        }
-    }
-    if (*(u8*)(arg0 + 0x1DC) != 0) {
-        f32 v = *(f32*)(arg0 + 0x1E0);
-        if (v > lbl_805FD650) *(f32*)(arg0 + 0x154) = v;
-    }
-    if (*(u8*)(arg0 + 0x1DC) != 0) {
-        s32 chan = *(s32*)(lbl_803C4298 + 0x38);
-        if (PadButtonHeld(chan * 0x10 + 0x109B) != 0) {
-            SpiritDrums_StrikeSlot(arg0, 0);
-            return;
-        }
-        SpiritDrums_StrikeSlot(arg0, 2);
-    }
-}
 
 // 0x80078014
 // Deleting destructor for the menu object: resets the vtable and globals, releases the

@@ -12,22 +12,18 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" void* gEventMgr;   // 0x805FB6C8
-
 extern "C" {
 void  EntitySyncTransform(void* entity, int a);                // 0x801B4F4C
-void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 
 u32   StringHash(const char* s);
-int   SysSprintf(char* buf, const char* fmt, ...);
-s32 TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
+
 void  fn_8001D4FC(u8* mgr);                                    // 0x8001D4FC
 void  LimbRelease(u8* p);                                      // 0x8003DCE0
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
 s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
 u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);                  // 0x8004EDD0
-void  Prop_UpdateNode(u8* prop, f32 t);                            // 0x8006A764
+
 void  fn_80142ED0(u8* base, s32 size);                         // 0x80142ED0
 void  fn_801443B0(f32* m);                                     // 0x801443B0 (matrix op, result unused)
 void  fn_8014474C(u8* src, f32* out);                          // 0x8014474C
@@ -41,23 +37,15 @@ void  fn_8016A43C(u8* p);                                      // 0x8016A43C
 void  fn_8016A570(u8* p);                                      // 0x8016A570
 void  fn_8016B478(u8* player, u8* track);                      // 0x8016B478
 u8*   fn_8016B50C(void* a, s32 b);                             // 0x8016B50C
-void  fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2CC
+
 void  fn_8018A948(u8* obj, f32 t);                             // 0x8018A948
 f32   fn_8018AF28(u8* obj, f32* a, f32* b);                    // 0x8018AF28
-f32   fn_8018BE30(u8* p, f32 t);                               // 0x8018BE30
-void  fn_8018C3D0(void* p);                                    // 0x8018C3D0
-u8*   fn_8018C47C(u8* obj);                                    // 0x8018C47C
+
 void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
 s32   UIRenderModule_BeginFrame(void* gx);                                   // 0x8019600C
 s32   UIRenderModule_EndFrame(void* gx);                                   // 0x801960E4
-u8*   AnimDefFindByHandle(u8* defs, s32 idx);                          // 0x801AC184
-void* fn_801AC460(u8* anim, s32 a);                            // 0x801AC460
-void  fn_801B1778(void* p, s32 a);                             // 0x801B1778
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
-void  fn_801DA344(u8* obj, u8* prop);                          // 0x801DA344
-void  fn_801DA750(u8* obj, s32 state);                         // 0x801DA750
 
-void  fn_801ED130(void* p);                                    // 0x801ED130
+void  fn_801B55F4(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
 
 extern const char lbl_80355530[];   // 0x80355530
 extern const char lbl_805F8270[];   // 0x805F8270 ("hanging")
@@ -87,10 +75,6 @@ extern u8* lbl_805FBA78;            // 0x805FBA78
 extern u8  lbl_805FBA7C;            // 0x805FBA7C
 extern u8* lbl_805FBBE0;            // 0x805FBBE0
 
-extern f32 lbl_805FD4E8;            // 0x805FD4E8 (0.0)
-extern f32 lbl_805FD500;            // 0x805FD500 (0.075)
-extern f32 lbl_805FD504;            // 0x805FD504 (0.99)
-extern f32 lbl_805FD508;            // 0x805FD508 (1.0)
 extern f32 lbl_805FF5A8;            // 0x805FF5A8 (time scale)
 }
 
@@ -315,141 +299,6 @@ void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
     }
     lbl_805FAF78[0xA8C] = 0;
     *(s32*)(sl + 0x19C) = *(s32*)(sl + 0x198);
-}
-
-// 0x800699E4
-// Switches prop `prop` to its animation/state number `state` (table at +0x1A0, count +0x1A4):
-// moves the def flags over, binds the new state's anim (looked up in the anim def table, with the
-// prop's render object at +0xA0 restarted on it), and when a flagged state is reached runs the
-// enter actions / sends the finished event. Does nothing for an out-of-range state.
-void Prop_SetState(u8* prop, u32 state, f32 t) {
-    typedef u8* (*PropVFn)(void*);
-    s32 idx = (s32)state;
-    if (idx >= *(s32*)(prop + 0x1A4)) return;
-
-    u8* tbl = *(u8**)(prop + 0x1A0);
-    s32 off = idx * 4;
-    u8* newState = *(u8**)(tbl + off);
-    u8* firstState = *(u8**)tbl;
-    u8* def = *(u8**)(prop + 4);
-    def[0x36] = def[0x35];
-    def = *(u8**)(prop + 4);
-    def[0x35] = (u8)state;
-    def = *(u8**)(prop + 4);
-    *(u32*)(def + 0x20) &= 0xFFFFFFDFu;
-
-    u32 carry = *(u32*)(*(u8**)(prop + 0x9C) + 0xC) & 0xFFFDFADCu;
-    if ((carry & 2) && (*(PropVFn*)(*(u8**)prop + 0xC))(prop) != NULL) {
-        u8* r = (*(PropVFn*)(*(u8**)prop + 0xC))(prop);
-        *(u32*)(r + 8) |= 2;
-    }
-    def = *(u8**)(prop + 4);
-    *(u32*)(def + 0x20) |= carry;
-    *(u8**)(prop + 0x9C) = newState;
-    // The next mask only keeps bit 0x20, so the follow-up "carry & 2" test of the asm is dead.
-    carry = *(u32*)(newState + 0xC) & 0x20;
-    def = *(u8**)(prop + 4);
-    *(u32*)(def + 0x20) |= carry;
-    def = *(u8**)(prop + 4);
-    *(u32*)(def + 0x20) |= 0x8000;
-    def = *(u8**)(prop + 4);
-    *(u32*)(def + 0x20) |= 0x4000;
-
-    u8* obj = *(u8**)(prop + 0x90);
-    fn_801DA750(obj, idx);
-    def = *(u8**)(prop + 4);
-    (*(void (**)(void*, void*, void*, void*))(*(u8**)obj + 0x14))(obj, def, prop + 8, def + 0xC);
-
-    u8* tbl2 = *(u8**)(prop + 0x194);
-    if (tbl2 != NULL) *(u8**)(prop + 0x8C) = *(u8**)(tbl2 + off);
-    if (*(u8**)(prop + 0x8C) != NULL) fn_801B1778(*(u8**)(prop + 0x8C), 1);
-
-    u8* cur = *(u8**)(prop + 0x9C);
-    u32 f15C = *(u32*)(cur + 0xBC);
-    *(u32*)(prop + 0x15C) = f15C;
-    if (cur[0x1C] != 0) {
-        if (*(u8**)(prop + 0xA0) != NULL) {
-            u8* defs = *(u8**)(newState + 0x48);
-            if (defs == NULL && firstState != NULL) {
-                defs = *(u8**)(firstState + 0x48);
-                *(u8**)(newState + 0x48) = defs;
-            }
-            if (defs == NULL) {
-                char buf[0x80];
-                SysSprintf(buf, "ERROR - attempt to animate prop (%s) without anim def table ...\n", prop + 0x108);
-                return;
-            }
-            u8* anim = AnimDefFindByHandle(defs, *(s32*)(newState + 0x10));
-            if (anim == NULL) anim = *(u8**)(defs + 0xC) + def[0x39] * 0x44;
-            if (anim == NULL) {
-                char buf[0x58];
-                SysSprintf(buf, "ERROR - unable to find anim [%d] for prop (%s) ...\n", (s32)state, prop + 0x108);
-                return;
-            }
-            u8* clip = (u8*)fn_801AC460(anim, *(u16*)(*(u8**)(prop + 4) + 0x32));
-            if (clip == NULL && *(s32*)*(u8**)(prop + 0xA0) != 0) clip = fn_8018C47C(*(u8**)(prop + 0xA0));
-            if (clip != NULL) {
-                u32 fl = 0;
-                if (!(*(u32*)(prop + 0x15C) & 0x80)) {
-                    fl |= 8;
-                    *(u32*)(*(u8**)(prop + 4) + 0x2C) |= 2;
-                }
-                if (*(u32*)(*(u8**)(prop + 4) + 0x2C) & 2) fl |= 8;
-                fn_8018B2CC(*(u8**)(prop + 0xA0), clip, (s32)(fl | 0x10000), 0, lbl_805FD500, lbl_805FD500);
-                *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) = fl;
-                *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) &= 0xFFFFFFEFu;
-                fn_8018C3D0(*(u8**)(prop + 0xA0));
-                u8* ro = *(u8**)(prop + 0xA0);
-                f32 saved = *(f32*)(ro + 0xB0);
-                *(f32*)(ro + 0xB0) = t * *(f32*)(clip + 0x20);
-                u32 old15C = *(u32*)(prop + 0x15C);
-                *(u32*)(prop + 0x15C) = old15C & ~1u;
-                Prop_UpdateNode(prop, lbl_805FD504);
-                *(f32*)(*(u8**)(prop + 0xA0) + 0xB0) = saved;
-                *(f32*)(*(u8**)(prop + 0xA0) + 0xB8) = fn_8018BE30(*(u8**)(prop + 0xA0), lbl_805FD4E8);
-                if (old15C & 1) *(u32*)(prop + 0x15C) |= 1;
-                *(u32*)(*(u8**)(prop + 4) + 0x20) |= 0x8000;
-                *(u32*)(*(u8**)(prop + 4) + 0x20) |= 0x4000;
-            }
-        }
-    } else {
-        *(u32*)(prop + 0x15C) = f15C | 1;
-    }
-
-    u32 w = *(u32*)(*(u8**)(prop + 0x9C) + 0x14);
-    if (w != 0) *(u32*)(prop + 0xF0) = w;
-    w = *(u32*)(*(u8**)(prop + 0x9C) + 0x18);
-    if (w != 0) *(u32*)(prop + 0xF4) = w;
-    fn_801DA344(obj, prop);
-
-    def = *(u8**)(prop + 4);
-    if (*(u32*)(def + 0x20) & 0x20) {
-        if (*(f32*)(def + 0x24) <= lbl_805FD4E8) *(f32*)(def + 0x24) = lbl_805FD508;
-        if (idx != 0) {
-            if (!(*(u32*)(*(u8**)(prop + 4) + 0x20) & 0x40000)) {
-                s32 cnt = *(s32*)(prop + 0x1A4);
-                s32 allDone = 1;
-                s32 o = off;
-                for (s32 i = idx; i < cnt; i++) {
-                    u8* s = *(u8**)(*(u8**)(prop + 0x1A0) + o);
-                    if (!(*(u32*)(s + 0xC) & 0x20)) allDone = 0;
-                    o += 4;
-                }
-                if (allDone != 0) {
-                    u32 ev = *(u32*)(prop + 0xF8);
-                    if (ev != 0) EventSendTo(gEventMgr, ev, prop, 0xEDA76DD2u, 0, 0);
-                    *(u32*)(*(u8**)(prop + 4) + 0x20) |= 0x40000;
-                }
-            }
-            if (!(*(u32*)(*(u8**)(prop + 4) + 0x20) & 0x08000000)) {
-                fn_801ED130(prop + 0x94);
-                u8* s = *(u8**)(prop + 0x9C);
-                if (s != NULL && ((*(u32*)(s + 0x78) >> 27) & 0xF)) TriggerDoAction(s + 0x78, prop, NULL);
-                if ((*(u32*)(prop + 0x48) >> 27) & 0xF) TriggerDoAction(prop + 0x48, prop, NULL);
-                *(u32*)(*(u8**)(prop + 4) + 0x20) |= 0x08000000;
-            }
-        }
-    }
 }
 
 // 0x80155D70

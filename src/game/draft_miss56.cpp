@@ -10,7 +10,7 @@ extern "C" {
 
 extern "C" {
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
+
 s32   RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
 u32   RandomU32(void);
 void  KPADSetHoriParam(s32 chan, f32 a, f32 b);                          // 0x8027D28C
@@ -64,13 +64,9 @@ void  fn_8018BEA4(u8* p, f32 t);                                    // 0x8018BEA
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
 void* fn_801D40E0(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
-u8*   fn_80220168(u8* a3);                                          // 0x80220168
-u8*   fn_8021F350(u8* p, s32 idx);                                  // 0x8021F350
+
 u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
-s32   fn_8006FBFC(u8* obj);                                         // 0x8006FBFC
-void  SpiritDrumsMidi_PlayKeySounds(u8* a, u8* entry);                                // 0x800775A4
-u8*   fn_80075964(u8* a, s32 b);                                    // 0x80075964
-void  Token_StartMove(u8* p, void* a, f32 f);                           // 0x80076B5C
+
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                 // 0x80145F9C (quaternion slerp)
 s32   fn_8007AE90(u8* pair, u8* flag, u8* state, u8* b);              // 0x8007AE90
@@ -103,7 +99,7 @@ void  WeldingGunHeatDecrease(u8* a3);
 }
 
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
-extern f32   lbl_80347250[];        // per-difficulty float table
+
 extern f32   lbl_80347498[];        // float table (fill rate)
 extern f32   lbl_803474A8[];        // float table (drain rate)
 extern s32   lbl_80346A78[];         // 3 weights per difficulty
@@ -159,59 +155,6 @@ s32 fn_8007919C(void) {
     RegisterScriptFunc("StartBrokenGunLightingEffect", 0x4e, (void*)StartBrokenGunLightingEffect);
     RegisterScriptFunc("StopWeldLightingEffect", 0x4e, (void*)StopWeldLightingEffect);
     return RegisterScriptFunc("WeldingGunHeatDecrease", 0x4e, (void*)WeldingGunHeatDecrease);
-}
-
-// 0x800776C8
-// Walks the type-9 entries of two entry lists (of the object at +0x14 and the one at +0x24);
-// the first list calls SpiritDrumsMidi_PlayKeySounds, the second plays a sound per entry (create the voice SFX
-// handle first if needed): hash 0xF7544DF9 when entry byte 1 == 2, else 0x3F2E4C43.
-void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
-    u8* list = fn_80220168(*(u8**)(arg0 + 0x14));
-    for (u32 i = 0; i < *(u32*)(list + 0x1000); i++) {
-        u8* e = fn_8021F350(list, (s32)i);
-        if (((*e >> 4) & 0xF) == 9) {
-            SpiritDrumsMidi_PlayKeySounds(arg0, e);
-        }
-    }
-    for (u32 i = 0; i < *(u32*)(arg0 + 0x1024); i++) {
-        u8* e = fn_8021F350(arg0 + 0x24, (s32)i);
-        if (((*e >> 4) & 0xF) == 9) {
-            if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
-                if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
-            }
-            PlaySound(e[1] == 2 ? 0xF7544DF9u : 0x3F2E4C43u, 0, 0, 0, 0, 0);
-        }
-    }
-}
-
-// 0x80077820
-// For each of 4 slots whose list (fn_8022014C(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
-// is non-empty, calls Token_StartMove(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
-// lbl_80347250[RaySceneTest(slot object)] / arg0->0xC.
-void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
-    u8* obj = fn_8006FBDC();
-    if (obj != NULL && fn_8006FBFC(obj) == 1) {
-        s32 off = 0;
-        for (s32 slot = 0; (u32)slot < 4u; slot++, off += 0xC) {
-            u8* list = *(u8**)(arg0 + 0x18) + slot * 0x1004 + 0x5C;
-            if (*(s32*)(list + 0x1000) == 0) continue;
-            u8* sub = obj + off;
-            s32 idx = 4;
-            switch (slot) {
-                case 0: idx = 0; break;
-                case 1: idx = 3; break;
-                case 2: idx = 1; break;
-                case 3: idx = 2; break;
-            }
-            f32 rate = lbl_80347250[RaySceneTest(sub)] / *(f32*)(arg0 + 0xC);
-            for (u32 j = 0; j < *(u32*)(list + 0x1000); j++) {
-                u8* r = fn_80075964(obj, idx);
-                Token_StartMove(r, sub + 0x20C, rate);
-            }
-        }
-    }
 }
 
 // 0x80079004

@@ -13,7 +13,7 @@ extern void* lbl_805FB658;          // 0x805FB658 (UI root object)
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 
 extern u8 lbl_8035E2B8[];           // 0x8035E2B8 (vtable)
-extern u8 lbl_80358218[];           // 0x80358218 (vtable)
+
 extern f32 lbl_80346BD0[];          // 0x80346BD0 (per-ray-result float table)
 
 extern f32 lbl_805FE0B0;            // 0x805FE0B0 (lower clamp)
@@ -35,13 +35,9 @@ typedef void (*VFnObj)(u8*);
 typedef f32 (*VFnObjRetF32)(u8*);
 typedef u8* (*VFnObjRetPtr)(u8*);
 
-// C++ linkage: defined in small_8003c.cpp without extern "C".
-void* TomatoSlapMob_Delete(void* p, s32 del);                                   // 0x8003CDE0
-
 extern "C" {
 void  operator_delete(void* p);                                        // 0x801D426C
 
-void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);          // 0x80209E70
 s32   RaySceneTest(void* ray);                                         // 0x80070458
@@ -57,11 +53,9 @@ void  fn_800B1D98(u8* p);                                              // 0x800B
 s32   fn_800B1AD0(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
 void  fn_800B3180(u8* p);                                              // 0x800B3180
 u8*   fn_800B59A8(u8* p, s32 del);                                     // 0x800B59A8
-u8*   Challenge_Delete(u8* p, s32 del);                                     // 0x800216B8
-u8*   fn_801B3308(void);                                               // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                                     // 0x801B3378
+
 u8*   fn_801F6238(u8* p, s32 del);                                     // 0x801F6238
-u8*   fn_801F81E0(u8* p, s32 del);                                     // 0x801F81E0
+
 u8*   fn_801F9598(u8* p, s32 del);                                     // 0x801F9598
 u8*   fn_801FA048(u8* p, s32 del);                                     // 0x801FA048
 void* fn_801D40E0(s32 n);                                              // 0x801D40E0
@@ -271,25 +265,6 @@ f32 fn_801F60F8(f32 farg0, f32 farg1) {
         return lbl_80600104 + var;
     }
     return var;
-}
-
-// 0x80039F7C
-// Deleting destructor: sets the vtable, destroys the two sub-objects and the 7-entry array at +0x90,
-// runs the base destructor, and frees the object when del > 0.
-u8* TomatoSlap_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_80358218;
-        fn_801B3378(fn_801B3308(), arg0 + 0x868);
-        fn_801B3378(fn_801B3308(), arg0 + 0x3E4);
-        fn_801F6238(arg0 + 0x868, -1);
-        fn_801F81E0(arg0 + 0x3E4, -1);
-        __destroy_arr(arg0 + 0x90, (void (*)(void*, s32))TomatoSlapMob_Delete, 0x34, 7);
-        Challenge_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x800A6304

@@ -3,18 +3,6 @@
 // build's pointers are 32-bit). Lookups return 0 (or NULL) when the index is out of range, as the PowerPC code does.
 #include "types.h"
 
-// 0x8007739C
-// Appends a pair to two parallel arrays: a5 goes to slot [count] of the array at +0x1240, a4 to slot [count]
-// of the array at +0x1290; the count at +0x12E0 then goes up by one. The original reads the count again before
-// each store and after them: slot 40 of the first array and slot 20 of the second are the counter itself.
-extern "C" void SpiritDrumsMidi_RegisterLoop(u8* a3, s32 a4, s32 a5) {
-    s32 count = *(s32*)(a3 + 0x12E0);
-    *(s32*)(a3 + 0x1240 + count * 4) = a5;
-    count = *(s32*)(a3 + 0x12E0);
-    *(s32*)(a3 + 0x1290 + count * 4) = a4;
-    *(s32*)(a3 + 0x12E0) = *(s32*)(a3 + 0x12E0) + 1;
-}
-
 // 0x800C176C
 // Like fn_80097BCC, with the table at +0x98 of a4 itself (no pointer at +0x264).
 extern "C" void fn_800C176C(u8* a3, u8* a4) {

@@ -13,11 +13,9 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 BOOL PadButtonHeld(s32 button);                                         // 0x801474EC
 u32  RandomU32(void);                                                   // 0x80143460
 s32  RaySceneTest(void* ray);                                           // 0x80070458 (ignores its argument)
-s32  TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
+
 void fn_80009840(u8* p);                                                // 0x80009840
 
-s32  TriggerZone_CountContacts(u8* p);                                                // 0x8006D9A0
-void TriggerZone_OnEnter(u8* p, u8* target);                                    // 0x8006DA84
 void fn_80070FAC(u8* p, f32 v);                                         // 0x80070FAC
 void fn_800712B4(void);                                                 // 0x800712B4
 void ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY); // 0x80073A7C
@@ -50,7 +48,7 @@ extern void* lbl_805FB5F8;   // 0x805FB5F8 (current camera)
 extern f32 lbl_805FD468;     // 0x805FD468 (0.0f)
 extern f32 lbl_805FD480;     // 0x805FD480 (0.5f)
 extern f32 lbl_805FD484;     // 0x805FD484 (1.0f)
-extern f32 lbl_805FD598;     // 0x805FD598 (0.0f)
+
 extern f32 lbl_805FD928;     // 0x805FD928 (0.0f)
 extern f32 lbl_805FD940;     // 0x805FD940 (0.5f)
 extern f32 lbl_805FD944;     // 0x805FD944 (100.0f)
@@ -60,10 +58,6 @@ extern f32 lbl_805FD9B8;     // 0x805FD9B8 (5.0f)
 extern f32 lbl_805FD9BC;     // 0x805FD9BC (100.0f)
 extern f32 lbl_805FD9C0;     // 0x805FD9C0 (20.0f)
 }
-
-static const u32 kHashExit = 0xA29C69BAu;  // "Exit"
-
-typedef s32 (*IntVFn)(u8*);
 
 typedef f32 (*FloatVFn)(u8*);
 typedef void (*MtxVFn)(u8*, f32 (*)[4]);
@@ -181,154 +175,6 @@ void fn_8006697C(u8* p) {
     col = *(u8**)(p + 0x238);
     if (col != NULL) {
         fn_801C5CC0(col, hi, lo);
-    }
-}
-
-// 0x8006DCAC
-// Handles a touch/hit of object q (target at +0x5C) on p: fires the trigger actions, keeps the
-// five (target, time) slots at +0x1D4 and, once enough distinct targets have been collected,
-// runs the "all hit" actions and notifies each target through TriggerZone_OnEnter.
-void TriggerZone_OnTouch(u8* p, u8* q) {
-    u8* t = *(u8**)(q + 0x5C);
-    s32 i;
-
-    if (t != NULL && *(s32*)(*(u8**)(p + 0x9C) + 0x8) == (s32)0x6DB80004 &&
-        (*(IntVFn*)(*(u8**)t + 0x4C))(t) != 0) {
-        return;
-    }
-    if (t != NULL && *(s32*)(*(u8**)(p + 0x9C) + 0x8) == (s32)0x6DB80004) {
-        u8** a = *(u8***)(p + 0xA4);
-        if (a != NULL) {
-            u8* b = *a;
-            if (b != NULL) {
-                s32 idx = *(s32*)(b + 0x4);
-                u8* ent = NULL;
-                if (idx > -1) {
-                    ent = **(u8***)b + idx * 0x30;
-                }
-                s32 key = 0;
-                if (ent != NULL) key = *(s32*)(ent + 0x4);
-                if ((u32)key != 0xA75C2DA2u) return;
-            }
-        }
-    }
-    if ((*(u32*)(p + 0x1D0) >> 27) & 0xF) {
-        u8* tt = *(u8**)(q + 0x5C);
-        if (tt != NULL) {
-            *(u8**)(p + 0x1AC) = tt;
-            TriggerDoAction(p + 0x1D0, p, tt);
-            f32 f = *(f32*)(p + 0x1BC);
-            *(u32*)(p + 0x1AC) = 0;
-            if (f > lbl_805FD598) {
-                *(f32*)(p + 0x1C0) = f;
-                for (i = 0; i < 5; i++) {
-                    u8* e = *(u8**)(p + i * 8 + 0x1D4);
-                    if (e != NULL) {
-                        *(u32*)(p + i * 8 + 0x1D4) = 0;
-                        u8* sub = *(u8**)(p + 0x9C);
-                        if (sub != NULL && ((*(u32*)(sub + 0xA4) >> 27) & 0xF)) {
-                            TriggerDoAction(sub + 0xA4, e, p);
-                        }
-                        if ((*(u32*)(p + 0x74) >> 27) & 0xF) {
-                            TriggerDoAction(p + 0x74, e, p);
-                        }
-                        EventSend(gEventMgr, p, p, kHashExit, 0, 0, 1, 0);
-                    }
-                }
-            }
-        }
-    }
-    if (t == NULL) return;
-
-    if (*(s32*)(p + 0x208) != 0) {
-        if (*(u32*)(p + 0x1B0) & 0x800) {
-            for (i = 0; i < 5; i++) {
-                if (*(u8**)(p + i * 8 + 0x1D4) == t) {
-                    u8* sub = *(u8**)(p + 0x9C);
-                    if (sub != NULL && ((*(u32*)(sub + 0xA0) >> 27) & 0xF)) {
-                        TriggerDoAction(sub + 0xA0, t, p);
-                    }
-                    if ((*(u32*)(p + 0x70) >> 27) & 0xF) {
-                        TriggerDoAction(p + 0x70, t, p);
-                    }
-                    *(u32*)(p + i * 8 + 0x1D8) = *(u32*)(p + 0x20C);
-                    return;
-                }
-            }
-        }
-        // Find the target's slot (and remember the last empty one).
-        s32 emptySlot = -1;
-        s32 found = 0;
-        for (i = 0; i < 5; i++) {
-            u8* e = *(u8**)(p + i * 8 + 0x1D4);
-            if (e == NULL) {
-                emptySlot = i;
-            } else if (e == t) {
-                *(u32*)(p + i * 8 + 0x1D8) = *(u32*)(p + 0x20C);
-                found = 1;
-                break;
-            }
-        }
-        if (found == 0) {
-            if (emptySlot == -1) emptySlot = 0;
-            *(u8**)(p + emptySlot * 8 + 0x1D4) = t;
-            *(u32*)(p + emptySlot * 8 + 0x1D8) = *(u32*)(p + 0x20C);
-        }
-        if (*(u32*)(p + 0x1B0) & 0x800) return;
-        if ((u32)TriggerZone_CountContacts(p) < *(u32*)(p + 0x208)) return;
-        f32 f = *(f32*)(p + 0x1BC);
-        *(u32*)(p + 0x1B0) = *(u32*)(p + 0x1B0) | 0x800;
-        if (f > lbl_805FD598) {
-            *(f32*)(p + 0x1C0) = f;
-            for (i = 0; i < 5; i++) {
-                u8* e = *(u8**)(p + i * 8 + 0x1D4);
-                if (e != NULL) {
-                    *(u32*)(p + i * 8 + 0x1D4) = 0;
-                    u8* sub = *(u8**)(p + 0x9C);
-                    if (sub != NULL && ((*(u32*)(sub + 0xA4) >> 27) & 0xF)) {
-                        TriggerDoAction(sub + 0xA4, e, p);
-                    }
-                    if ((*(u32*)(p + 0x74) >> 27) & 0xF) {
-                        TriggerDoAction(p + 0x74, e, p);
-                    }
-                    EventSend(gEventMgr, p, p, kHashExit, 0, 0, 1, 0);
-                }
-            }
-        }
-        TriggerDoAction(p + 0x1C4, p, p);
-        for (i = 0; i < 5; i++) {
-            u8* e = *(u8**)(p + i * 8 + 0x1D4);
-            if (e != NULL) {
-                TriggerZone_OnEnter(p, e);
-            }
-        }
-    } else {
-        s32 used = 0;
-        for (i = 0; i < 5; i++) {
-            u8* e = *(u8**)(p + i * 8 + 0x1D4);
-            if (e == t) {
-                u8* sub = *(u8**)(p + 0x9C);
-                if (sub != NULL && ((*(u32*)(sub + 0xA0) >> 27) & 0xF)) {
-                    TriggerDoAction(sub + 0xA0, t, p);
-                }
-                if ((*(u32*)(p + 0x70) >> 27) & 0xF) {
-                    TriggerDoAction(p + 0x70, t, p);
-                }
-                *(u32*)(p + i * 8 + 0x1D8) = *(u32*)(p + 0x20C);
-                return;
-            }
-            if (e != NULL) used++;
-        }
-        if ((*(u32*)(p + 0x1B0) & 0x20) && used > 0) return;
-        for (i = 0; i < 5; i++) {
-            if (*(u8**)(p + i * 8 + 0x1D4) == NULL &&
-                (u32)(*(s32*)(p + 0x20C) - *(s32*)(p + i * 8 + 0x1D8)) > 2u) {
-                *(u8**)(p + i * 8 + 0x1D4) = t;
-                *(u32*)(p + i * 8 + 0x1D8) = *(u32*)(p + 0x20C);
-                TriggerZone_OnEnter(p, t);
-                return;
-            }
-        }
     }
 }
 

@@ -219,49 +219,6 @@ u32 fn_801B9B6C(s32 arg0) {
     return lbl_80413430[arg0];
 }
 
-// 0x801B9DD0
-// Drains a 0x40-entry ring of 0x10-byte records at +0x81C: while the read index differs from the
-// write index at +0x824, copies the record into the tail slot at +0x8, advances both indices and
-// bumps the head at +0x4 when the tail catches it. Clears +0xC28 first.
-void EventMgrRestoreQueue(u8* arg0) {
-    u32 idx;
-
-    idx = *(u32*)(arg0 + 0x81C);
-    *(s32*)(arg0 + 0xC28) = 0;
-    while (idx != *(u32*)(arg0 + 0x824)) {
-        u8* src = arg0 + 0x81C + idx * 0x10;
-        u8* dst;
-        u8* dst2;
-        u32 tail;
-
-        idx += 1;
-        if (idx == 0x40) {
-            idx = 0;
-        }
-        tail = *(u32*)(arg0 + 0x8);
-        dst = arg0 + tail * 0x10;
-        tail += 1;
-        *(u32*)(arg0 + 0x8) = tail;
-        if (tail == 0x40) {
-            *(u32*)(arg0 + 0x8) = 0;
-        }
-        if (*(u32*)(arg0 + 0x8) == *(u32*)(arg0 + 0x4)) {
-            u32 head = *(u32*)(arg0 + 0x4) + 1;
-            *(u32*)(arg0 + 0x4) = head;
-            if (head == 0x40) {
-                *(u32*)(arg0 + 0x4) = 0;
-            }
-        }
-        dst2 = dst + 0x10;
-        if (dst2 != NULL) {
-            *(u32*)(dst2 + 0x0) = *(u32*)(src + 0xC);
-            *(u32*)(dst2 + 0x4) = *(u32*)(src + 0x10);
-            *(u32*)(dst2 + 0x8) = *(u32*)(src + 0x14);
-            *(u32*)(dst2 + 0xC) = *(u32*)(src + 0x18);
-        }
-    }
-}
-
 // 0x801B9F14
 // Returns 1 when the object at +0x4 may be used for arg1. Sets flag 0x200 on the first match and
 // returns 1. Otherwise, when the pointer at +0xA4 holds a non-zero word, returns the inverse of the

@@ -5,7 +5,7 @@
 #include "engine/math.h"
 
 extern "C" {
-void* EventPost(s32 id, void* sender);                                // 0x801F3918
+
 s32   RaySceneTest(void* ray);                                        // 0x80070458
 u32   StringHash(const char* s);                                      // 0x801EB704
 struct Locator;
@@ -15,16 +15,10 @@ void  fn_80070FAC(u8* p, f32 v);                                      // 0x80070
 void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006FB68
 s32   fn_80079440(u8* p);                                             // 0x80079440 (returns a count; old decls take 3 extra floats)
 void  fn_80081CB0(u8* obj, u8* owner);                                // 0x80081CB0 (second arg is stored at +0x2C0, a pointer slot)
-s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
-void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
-void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                   // 0x80145F9C
 
 u8*   fn_801B3308(void);                                              // 0x801B3308
 void  fn_801B3310(u8* p, u8* q);                                      // 0x801B3310
 void* fn_801B50FC(u8* p);                                             // 0x801B50FC
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
-void  fn_801C5C74(u8* obj, f32* a, f32* b);                           // 0x801C5C74
-void  fn_801C5CC0(u8* obj, f32* a, f32* b);                           // 0x801C5CC0
 
 void* fn_801D40E0(s32 n);                                             // 0x801D40E0
 void* fn_80209814(void* v);                                           // 0x80209814
@@ -33,7 +27,6 @@ f64   fn_8033F1F4(f64 x);                                             // 0x8033F
 s32   rand(void);                                                     // 0x80337150
 
 extern u8 gWorldState[];                  // 0x803E6D00
-extern u8 lbl_803C4298[];                 // 0x803C4298
 
 extern s32 lbl_803467AC[];                // 0x803467AC
 extern s32 lbl_803467B8[];                // 0x803467B8
@@ -51,68 +44,21 @@ extern f32 lbl_803465B0[];                // 0x803465B0
 extern f32 lbl_80346620[];                // 0x80346620
 extern f32 lbl_80346630[];                // 0x80346630
 extern s32 lbl_805FB124;                  // 0x805FB124 (difficulty index)
-extern u8 lbl_805FB1D8[];                 // 0x805FB1D8 (2 entries of 4 bytes: u16 flags, u8 locator index)
-extern u8* lbl_805FB1E0[];                // 0x805FB1E0 (2 effect objects)
-extern void* lbl_805FBBAC;                // 0x805FBBAC (voice SFX handle)
 
-extern f32 lbl_805FD4E8;                  // 0x805FD4E8 (0.0f)
-extern f32 lbl_805FD508;                  // 0x805FD508 (1.0f)
-extern f32 lbl_805FD520;                  // 0x805FD520
-extern f32 lbl_805FD540;                  // 0x805FD540
-extern f32 lbl_805FD544;                  // 0x805FD544
-extern f32 lbl_805FD548;                  // 0x805FD548
-extern f32 lbl_805FD54C;                  // 0x805FD54C
-extern f32 lbl_805FD550;                  // 0x805FD550
-extern f32 lbl_805FD554;                  // 0x805FD554
-extern f32 lbl_805FD558;                  // 0x805FD558
-extern f32 lbl_805FD55C;                  // 0x805FD55C
-extern f32 lbl_805FD560;                  // 0x805FD560
-extern f32 lbl_805FD52C;                  // 0x805FD52C
+extern void* lbl_805FBBAC;                // 0x805FBBAC (voice SFX handle)
 
 }
 
 extern "C++" s32 gZoneResourceSize;       // 0x805FB94C
-extern "C++" u8* fn_801B55A8(u8* ent);    // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 typedef u8*  (*GetSubFn)(u8* self);
-typedef s32  (*IsDoneFn)(u8* self);
+
 typedef void (*SetFlagFn)(u8* self, s32 v);
-typedef f32* (*GetTargetFn)(u8* self, u8* a, u8* b);
+
 typedef void* (*AttachFn)(u8* self, u8* owner);
 
 // sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
 static inline f32 SqrtPos(f32 x) { return x <= 0.0f ? 0.0f : sqrtf(x); }
-
-// Normalizes a quaternion stored as 4 floats (no zero guard in the original).
-static inline void QuatNormalize4(f32* q) {
-    f32 s = (q[3] * q[3]) + ((q[2] * q[2]) + ((q[0] * q[0]) + (q[1] * q[1])));
-    f32 inv = 1.0f / sqrtf(s);
-    q[0] *= inv;
-    q[1] *= inv;
-    q[2] *= inv;
-    q[3] *= inv;
-}
-
-// Loads the 12-float locator entry selected by the 4-byte slot (u16 flags at +0, index at +2):
-// from the object's locator list (flag 1) or from its local table at +0x98 (flag 2).
-static inline bool LoadLocatorEntry(u8* self, const u8* slot, f32* e) {
-    u16 h = *(u16*)(slot + 0);
-    s32 idx = (h & 1) ? (s32) * (u8*)(slot + 2) : -1;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(self)) {
-            fn_801B55F4(self, (u8*)e, idx);
-            return true;
-        }
-        return false;
-    }
-    s32 j = (h & 2) ? (s32) * (u8*)(slot + 2) : -1;
-    if (j != -1) {
-        u8* src = *(u8**)(self + 0x98) + j * 0xC8;
-        for (s32 k = 0; k < 12; k++) e[k] = *(f32*)(src + 0x38 + k * 4);
-        return true;
-    }
-    return false;
-}
 
 // Finds the first entry of the world list (count +0x24, base +0x28, 0x20 bytes each) whose first
 // word equals hash; NULL if none.
@@ -211,172 +157,6 @@ s32 AiCharacterWithinAngleOfNav(u8* obj, f32 farg0) {
         return angle < (0.017453292f * farg0);
     }
     return 0;
-}
-
-// 0x8006AD84
-// Steers the chunk's facing quaternion (+0x17C) toward the locator target over dt, drops the
-// steering object when done, mirrors the facing into the node and posts event 0x29 for the camera.
-void Prop_TrackTarget(u8* self, f32 dt) {
-    if (*(u8**)(self + 0x18C) == NULL) return;
-    if ((*(IsDoneFn*)(*(u8**)self + 0x4C))(self) != 0) return;
-
-    f32 e[12];
-    if (!LoadLocatorEntry(self, self + 0x178, e)) return;
-
-    u8* steer = *(u8**)(self + 0x18C);
-    f32* tgt = (*(GetTargetFn*)(*(u8**)steer + 0x44))(steer, self + 0x18, self);
-    Vec3 d = { tgt[0] - e[9], tgt[1] - e[10], tgt[2] - e[11] };
-    Vec3 n = Vec3Normalized(d);
-    f32 dir[3] = { n.x, n.y, n.z };
-    f32 up[3] = { 0.0f, 0.0f, 1.0f };
-    f32 q[4];
-    fn_801458B0(q, dir, up);
-    QuatNormalize4(q);
-    f32 out[4];
-    fn_80145F9C(out, (f32*)(self + 0x17C), q, *(f32*)(self + 0x24) * dt);
-    *(f32*)(self + 0x17C) = out[0];
-    *(f32*)(self + 0x180) = out[1];
-    *(f32*)(self + 0x184) = out[2];
-    *(f32*)(self + 0x188) = out[3];
-    steer = *(u8**)(self + 0x18C);
-    if ((*(IsDoneFn*)(*(u8**)steer + 0x4C))(steer) != 0) *(u8**)(self + 0x18C) = NULL;
-
-    if (*(u32*)(self + 0x15C) & 0x800000) {
-        u8* p = *(u8**)(self + 0x4);
-        *(f32*)(p + 0xC) = *(f32*)(self + 0x17C);
-        *(f32*)(p + 0x10) = *(f32*)(self + 0x180);
-        *(f32*)(p + 0x14) = *(f32*)(self + 0x184);
-        *(f32*)(p + 0x18) = *(f32*)(self + 0x188);
-        *(f32*)(*(u8**)(self + 0x4) + 0xC) = 0.0f;
-        *(f32*)(*(u8**)(self + 0x4) + 0x10) = 0.0f;
-        p = *(u8**)(self + 0x4);
-        QuatNormalize4((f32*)(p + 0xC));
-        p = *(u8**)(self + 0x4);
-        *(u32*)(p + 0x20) |= 0x8000;
-        p = *(u8**)(self + 0x4);
-        *(u32*)(p + 0x20) |= 0x10000000;
-        p = *(u8**)(self + 0x4);
-        *(u32*)(p + 0x20) |= 0x4000;
-        p = *(u8**)(self + 0x4);
-        *(u32*)(p + 0x20) |= 0x10000000;
-    }
-    if (*(u32*)(*(u8**)(self + 0x9C) + 0x8) == 0x1AC481C5u && !(*(u32*)(*(u8**)(self + 0x4) + 0x20) & 0x04000000)) {
-        u8* ev = (u8*)EventPost(0x29, self);
-        if (ev != NULL) {
-            *(f32*)(ev + 0x4) = *(f32*)(self + 0x17C);
-            *(f32*)(ev + 0x8) = *(f32*)(self + 0x180);
-            *(f32*)(ev + 0xC) = *(f32*)(self + 0x184);
-            *(f32*)(ev + 0x10) = *(f32*)(self + 0x188);
-        }
-    }
-}
-
-// 0x8006B244
-// For each of the two locator slots: casts a 60 unit ray along the facing axis from the locator
-// position and updates the effect object's end caps (a +/-0.25 wide pair) at the start and the hit.
-void Prop_UpdateLocatorBeams(u8* self) {
-    for (s32 i = 0; i < 2; i++) {
-        f32 e[12];
-        if (!LoadLocatorEntry(self, lbl_805FB1D8 + i * 4, e)) continue;
-
-        f32 p[3] = { e[9], e[10], e[11] };
-        Vec3 axis = QuatGetAxisY((const Quat*)(self + 0x17C));
-        f32 end[3] = { p[0] + axis.x * 60.0f, p[1] + axis.y * 60.0f, p[2] + axis.z * 60.0f };
-        f32 hit[3];
-        if (fn_80138C40(gWorldState, p, end, hit, NULL, 1, 0) != 0) {
-            end[0] = hit[0];
-            end[1] = hit[1];
-            end[2] = hit[2];
-        }
-        if (lbl_805FB1E0[i] != NULL) {
-            u8* tp = *(u8**)(*(u8**)(lbl_803C4298 + 4) + 4);
-            f32 vx = *(f32*)(tp + 0x0) - p[0];
-            f32 vy = *(f32*)(tp + 0x4) - p[1];
-            f32 vz = *(f32*)(tp + 0x8) - p[2];
-            f32 cx = (vy * e[5]) - (vz * e[4]);
-            f32 cy = (vz * e[3]) - (vx * e[5]);
-            f32 cz = (vx * e[4]) - (vy * e[3]);
-            Vec3 n = Vec3Normalized(Vec3{ cx, cy, cz });
-            f32 hx = n.x * 0.25f;
-            f32 hy = n.y * 0.25f;
-            f32 hz = n.z * 0.25f;
-            f32 a[3] = { p[0] + hx, p[1] + hy, p[2] + hz };
-            f32 b[3] = { p[0] - hx, p[1] - hy, p[2] - hz };
-            fn_801C5C74(lbl_805FB1E0[i], a, b);
-            f32 a2[3] = { end[0] + hx, end[1] + hy, end[2] + hz };
-            f32 b2[3] = { end[0] - hx, end[1] - hy, end[2] - hz };
-            fn_801C5CC0(lbl_805FB1E0[i], a2, b2);
-        }
-    }
-}
-
-// 0x8006C6C0
-// Sets the three RGBA-style 4-float colour/param records at +0x234, +0x244 and +0x254 for mode 0..8
-// (any other mode uses the default record set).
-void Prop_SetHighlightColours(u8* self, u32 mode) {
-    f32 z = lbl_805FD4E8;
-    f32 a[4], b[4], c[4];
-    switch (mode) {
-    case 0:
-        a[0] = z; a[1] = z; a[2] = z; a[3] = z;
-        b[0] = lbl_805FD540; b[1] = lbl_805FD540; b[2] = lbl_805FD540; b[3] = z;
-        c[0] = z; c[1] = z; c[2] = z; c[3] = z;
-        break;
-    case 1:
-        a[0] = lbl_805FD544; a[1] = lbl_805FD544; a[2] = lbl_805FD544; a[3] = z;
-        b[0] = lbl_805FD548; b[1] = lbl_805FD548; b[2] = lbl_805FD548; b[3] = z;
-        c[0] = lbl_805FD54C; c[1] = lbl_805FD54C; c[2] = lbl_805FD54C; c[3] = z;
-        break;
-    case 2:
-        a[0] = z; a[1] = lbl_805FD550; a[2] = z; a[3] = z;
-        b[0] = lbl_805FD508; b[1] = lbl_805FD52C; b[2] = z; b[3] = z;
-        c[0] = lbl_805FD508; c[1] = lbl_805FD554; c[2] = z; c[3] = z;
-        break;
-    case 3:
-        a[0] = z; a[1] = lbl_805FD550; a[2] = z; a[3] = z;
-        b[0] = lbl_805FD520; b[1] = lbl_805FD558; b[2] = lbl_805FD540; b[3] = z;
-        c[0] = lbl_805FD520; c[1] = z; c[2] = lbl_805FD540; c[3] = z;
-        break;
-    case 4:
-        a[0] = lbl_805FD55C; a[1] = z; a[2] = z; a[3] = z;
-        b[0] = lbl_805FD560; b[1] = lbl_805FD540; b[2] = lbl_805FD540; b[3] = z;
-        c[0] = lbl_805FD554; c[1] = lbl_805FD540; c[2] = lbl_805FD540; c[3] = z;
-        break;
-    case 5:
-        a[0] = lbl_805FD560; a[1] = lbl_805FD560; a[2] = lbl_805FD560; a[3] = z;
-        b[0] = lbl_805FD560; b[1] = lbl_805FD560; b[2] = lbl_805FD560; b[3] = z;
-        c[0] = lbl_805FD560; c[1] = lbl_805FD560; c[2] = lbl_805FD560; c[3] = z;
-        break;
-    case 6:
-        a[0] = z; a[1] = z; a[2] = z; a[3] = z;
-        b[0] = lbl_805FD508; b[1] = z; b[2] = z; b[3] = z;
-        c[0] = lbl_805FD508; c[1] = z; c[2] = z; c[3] = z;
-        break;
-    case 7:
-        a[0] = z; a[1] = z; a[2] = z; a[3] = z;
-        b[0] = lbl_805FD508; b[1] = lbl_805FD560; b[2] = lbl_805FD560; b[3] = z;
-        c[0] = lbl_805FD508; c[1] = lbl_805FD560; c[2] = lbl_805FD560; c[3] = z;
-        break;
-    case 8:
-        a[0] = lbl_805FD560; a[1] = lbl_805FD560; a[2] = lbl_805FD560; a[3] = z;
-        b[0] = lbl_805FD560; b[1] = lbl_805FD560; b[2] = lbl_805FD560; b[3] = z;
-        c[0] = lbl_805FD560; c[1] = lbl_805FD560; c[2] = lbl_805FD560; c[3] = z;
-        break;
-    default:
-        a[0] = z; a[1] = z; a[2] = lbl_805FD544; a[3] = z;
-        b[0] = lbl_805FD560; b[1] = lbl_805FD560; b[2] = lbl_805FD560; b[3] = z;
-        c[0] = z; c[1] = z; c[2] = z; c[3] = z;
-        break;
-    }
-    for (s32 k = 0; k < 4; k++) {
-        *(f32*)(self + 0x234 + k * 4) = a[k];
-    }
-    for (s32 k = 0; k < 4; k++) {
-        *(f32*)(self + 0x244 + k * 4) = b[k];
-    }
-    for (s32 k = 0; k < 4; k++) {
-        *(f32*)(self + 0x254 + k * 4) = c[k];
-    }
 }
 
 // 0x800782AC

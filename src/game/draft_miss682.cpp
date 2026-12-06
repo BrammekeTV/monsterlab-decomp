@@ -3,12 +3,11 @@
 #include <math.h>
 
 extern "C" {
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-extern "C++" void* gEventMgr;              // 0x805FB6C8
+
 u32  RandomU32(void);                      // 0x80143460
 s32  RaySceneTest(void* ray);              // 0x80070458
 void ExperimentBase_UpdateHints(u8* p, f32 dt);           // 0x800704AC
-void fn_80077218(u8* arg0);                // 0x80077218
+
 u8*  fn_800ABD80(u8* arg0);                // 0x800ABD80
 s32  fn_800AAAF8(u8* p, u8* q, f32* out);  // 0x800AAAF8
 s32  fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  // 0x801C3624
@@ -24,9 +23,6 @@ s32  fn_800AD340(u8* p, u8* a);            // 0x800AD340
 s32  fn_800AC850(u8* p, u8* a);            // 0x800AC850
 void fn_800AC390(u8* p, f32* a, f32 dt);  // 0x800AC390
 
-extern f32 lbl_805FD654;
-extern f32 lbl_805FD658;
-extern f32 lbl_805FD65C;
 extern f32 lbl_805FDD18;
 extern f32 lbl_805FDD1C;
 extern f32 lbl_805FDD20;
@@ -48,32 +44,6 @@ extern u8 lbl_8040E5F0[];
 }
 
 extern "C" {
-
-// 0x80076050
-// Resets the object's tuning fields and fires the start event to the object's 7 sub-targets.
-void SpiritDrums_ResetGame(u8* arg0) {
-    s32 i;
-
-    fn_80077218(*(u8**)(arg0 + 0x6CC));
-    *(f32*)(arg0 + 0x138) = lbl_805FD658;
-    *(f32*)(arg0 + 0x140) = lbl_805FD65C;
-    *(s32*)(arg0 + 0x13C) = 3;
-    *(s32*)(arg0 + 0x144) = 0x28;
-    *(f32*)(arg0 + 0x1F8) = lbl_805FD658;
-    *(f32*)(arg0 + 0x200) = lbl_805FD65C;
-    *(s32*)(arg0 + 0x1FC) = 3;
-    *(s32*)(arg0 + 0x204) = 0x28;
-    *(f32*)(arg0 + 0x6BC) = lbl_805FD654;
-    *(s32*)(arg0 + 0x6C0) = 0;
-    *(s32*)(arg0 + 0x6C4) = 0;
-    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
-    for (i = 0; i < 4; i++) {
-        u8* q = arg0 + i * 4;
-        EventSend(gEventMgr, *(void**)(q + 0x5A4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(q + 0x5B4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(q + 0x5C4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
-    }
-}
 
 // 0x8009D710
 // Sets the flag at 0x3F0 and builds two effect parameter blocks from a ray-scene lookup.

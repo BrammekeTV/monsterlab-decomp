@@ -6,31 +6,14 @@ extern "C" {
 
 s32   RaySceneTest(void* ray);                                  // 0x80070458
 
-void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
-void  operator_delete(void* p);                                 // 0x801D426C
-u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8 (base destructor)
-u8* BugCatchHand_Delete(u8* p, s32 del);                              // 0x8002B8C4 (return value unused)
-u8*   BugCatchStraightTarget_Delete(u8* p, s32 del);                              // 0x8002B514 (callback)
-u8*   BugCatchCurvedTarget_Delete(u8* p, s32 del);                              // 0x8002AB4C (callback)
-void  Vec2Array_Delete(u8* p, s32 del);                              // 0x80031090 (base destructor)
 void  Prop_Update(u8* p, f32 delta);                            // 0x8006AADC
-u8*   fn_801B3308(void);                                        // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
-u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
-void  fn_8032F358(void* obj, void* cb);                         // 0x8032F358
-}
 
-extern "C++" u8     lbl_80357528[];      // 0x80357528 (vtable of the object at p)
-extern "C++" u8     lbl_80358050[];      // 0x80358050 (vtable of the object at p)
-extern "C++" void*  lbl_805FAFC0;        // 0x805FAFC0
-extern "C++" u8*    lbl_805FB008;        // 0x805FB008 (global object pointer)
+}
 
 extern "C++" f32    lbl_803473F0[];      // 0x803473F0 (f32 table indexed by RaySceneTest)
 extern "C++" f32    lbl_805FE47C;        // 0x805FE47C (lower clamp)
 extern "C++" f32    lbl_805FE488;        // 0x805FE488 (upper clamp)
 extern "C++" f32    lbl_805FE668;        // 0x805FE668 (float constant used as zero)
-extern "C++" void*  fn_800385A8(u8* p, s32 del);                // 0x800385A8 (C++ linkage)
 
 // Walks the linked list at p+0xB0 (node: +4 entry, +8 next; entry: +4 object) and sets or
 // clears bit 0 of each object's flags at +0x20.
@@ -177,48 +160,6 @@ void fn_800CC32C(u8* p, f32 delta) {
     Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
     SetListObjBit0(p, 0);
-}
-
-// 0x80028288
-// Destructor for the object at p: resets its vtable and sub-object pointers, runs the base
-// destructor and frees the object when del > 0. Returns p.
-u8* BugCatching_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80357528;
-        lbl_805FAFC0 = NULL;
-        fn_8032F358(*(void**)(p + 0xA4), (void*)BugCatchStraightTarget_Delete);
-        fn_8032F358(*(void**)(p + 0xA8), (void*)BugCatchCurvedTarget_Delete);
-        BugCatchHand_Delete(*(u8**)(p + 0xA0), 1);
-        Vec2Array_Delete(*(u8**)(p + 0xF8), 1);
-        *(s32*)(p + 0x90) = 0;
-        *(s32*)(p + 0x98) = 0;
-        Challenge_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x800389D4
-// Destructor for the large object at p: resets its vtable, releases the two list sub-objects,
-// destroys the 0x28-byte entry array at +0x5EC, runs the base destructor and frees the object
-// when del > 0. Returns p.
-u8* ChestSmash_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80358050;
-        fn_801B3378(fn_801B3308(), p + 0xA4);
-        fn_801B3378(fn_801B3308(), p + 0x160);
-        lbl_805FB008 = NULL;
-        __destroy_arr(p + 0x5EC, (void (*)(void*, s32))fn_800385A8, 0x28, 4);
-        fn_801F94EC(p + 0x160, -1);
-        fn_801F6238(p + 0xA4, -1);
-        Challenge_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
 }
 
 }  // extern "C"

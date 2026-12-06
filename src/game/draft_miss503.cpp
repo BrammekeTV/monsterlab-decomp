@@ -7,8 +7,6 @@ extern "C" {
 // Virtual slot call shapes used below (the slot reads the vtable stored at the object's +0 or +0x138).
 typedef s32 (*VFnS32)(u8*);
 
-typedef void (*VFnVoidS32)(u8*, s32);
-
 extern "C" {
 
 void    OSUnlockMutex(u8* p);
@@ -21,11 +19,7 @@ void    SOFinish(void);
 u8* fn_80160A28(u8* arg0);
 void    fn_80162A70(u8* p);
 void    SessionBegin(void* session);
-u32     StringHash(const char* s);
-void*   ScreenSetsCurrent(void* sets);
-void*   ScreenSetFindElement(void* set, u32 hash);
-void    UISlideshow_Unpause(u8* el);
-void    UIParticleEffect_SetVisible(u8* obj, s32 a1);
+
 BOOL    PropIncrementState(void* prop);
 s32     RaySceneTest(void* ray);
 u8*     fn_8006FBDC(void);
@@ -33,7 +27,7 @@ u8*     fn_800C253C(u8** obj, s32 kind);
 
 extern u8 gGame[];
 extern u8 gWorldState[];
-extern "C++" void* gScreenSets;
+
 extern "C++" u8 gFlag805FB948;
 extern u8 lbl_803C4298[];
 extern u8 lbl_8040E260[];
@@ -102,20 +96,6 @@ void fn_800084B8(void) {
         return;
     }
     SessionBegin(gGame + 0x5C8);
-}
-
-// 0x80037F28
-// Stops the AnimatedBackground element and tells the object at +0x154 to change to mode 2, then to mode 0.
-void ScrubChallenge_StopBackground(u8* arg0) {
-    void* sets = gScreenSets;
-    u32 hash = StringHash("AnimatedBackground");
-    u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(sets), hash);
-    if (el != NULL) {
-        UISlideshow_Unpause(el);
-    }
-    u8* obj = *(u8**)(arg0 + 0x154);
-    (*(VFnVoidS32*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 2);
-    UIParticleEffect_SetVisible(*(u8**)(arg0 + 0x154), 0);
 }
 
 // 0x8006BA90

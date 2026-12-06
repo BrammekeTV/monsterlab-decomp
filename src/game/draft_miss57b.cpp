@@ -244,14 +244,6 @@ s32 fn_800CD744(u8* arg0) {
     return (*(u32*)lbl_805F8C88 == v) ? 1 : 0;
 }
 
-// 0x800D6DDC
-void SpawnTableDestroy(void) {
-    if (lbl_805FB188 != NULL) {
-        operator_delete(lbl_805FB188);
-    }
-    lbl_805FB188 = NULL;
-}
-
 // 0x800D6E14
 void fn_800D6E14(f32 farg0) {
     if (lbl_805FB188 != NULL && WorldGetPhase(gGame + 0xD5F0) == 2 &&

@@ -15,7 +15,7 @@ typedef void (*VoidSelfIntFn)(u8* self, s32 a);
 typedef void (*ObjVisitFn)(u8* self, u8* other);
 
 extern "C++" void* gEventMgr;
-extern "C++" void* gScreenSets;
+
 extern void* gObjDb;
 extern u8 gGame[];
 
@@ -34,12 +34,11 @@ s32 RaySceneTest(void* ray);
 
 void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
-void* ScreenSetFindElement(void* set, u32 hash);
-void* ScreenSetsCurrent(void* sets);
+
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
-int SysSprintf(char* buf, const char* fmt, ...);
+
 s32 TriggerDoAction(void* action, void* a1, void* a2);
-void UISetText(void* el, const char* text, s32 a);
+
 void Vec3Copy(Vec3* out, const Vec3* v);
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);
 u8* fn_800526DC(u8* a3);
@@ -98,7 +97,6 @@ extern f32 lbl_80346EC0[];
 extern f32 lbl_80346ED0[];
 extern f32 lbl_80346EE0[];
 extern f32 lbl_80346F00[];
-extern const char lbl_805F88D8[];
 
 // 0x80065D1C
 // Per-frame update of a moving object: steps its timer and position, and sends the
@@ -212,69 +210,6 @@ void fn_8006D044(u8* arg0, f32 dt) {
     }
     *(u8*)(arg0 + 0x264) = 0;
     EventSend(gEventMgr, arg0, NULL, 0x0957DD45u, 0, 0, 0, 0);
-}
-
-// 0x800750C0
-// Screen update: refreshes the counter text element and the two screen-set elements whose
-// hashes live in the per-slot tables at arg0+0x30 and arg0+8.
-void Instructions_RefreshPage(u8* arg0) {
-    void* cur = ScreenSetsCurrent(gScreenSets);
-    if (cur != NULL) {
-        s32 idx = *(s32*)(arg0 + 0x5C);
-        u32 hash = *(u32*)(arg0 + 0x30 + idx * 4);
-        if (hash != 0) {
-            u8* el = (u8*)ScreenSetFindElement(cur, hash);
-            if (el != NULL) {
-                u8* sub = *(u8**)(el + 0x138);
-                (*(VoidSelfIntFn*)(sub + 0x30))(el, 2);
-            }
-        }
-    }
-
-    s32 idx = *(s32*)(arg0 + 0x5C) - 1;
-    if (idx < 0) idx = 0;
-    *(s32*)(arg0 + 0x5C) = idx;
-
-    cur = ScreenSetsCurrent(gScreenSets);
-    if (cur != NULL) {
-        u8* el = (u8*)ScreenSetFindElement(cur, 0x0281E9F9u);
-        if (el != NULL) {
-            s32 k = *(s32*)(arg0 + 0x5C);
-            u32 v = *(u32*)(arg0 + 8 + k * 4);
-            if (v != 0x10B2u) UIText_SetString_TextID(*(u32*)el, v);
-        }
-    }
-
-    cur = ScreenSetsCurrent(gScreenSets);
-    if (cur != NULL) {
-        u8* el = (u8*)ScreenSetFindElement(cur, 0x121100C6u);
-        if (el != NULL) {
-            *(s32*)(arg0 + 0x60) = *(s32*)(arg0 + 0x5C);
-            for (;;) {
-                s32 k = *(s32*)(arg0 + 0x60);
-                if (k >= 10) break;
-                if (*(u32*)(arg0 + 8 + k * 4) == 0x10B2u) break;
-                *(s32*)(arg0 + 0x60) = k + 1;
-            }
-            char buf[32];
-            // "page/pages": the count is the second argument (r6, left there by the loop above)
-            SysSprintf(buf, lbl_805F88D8, *(s32*)(arg0 + 0x5C) + 1, *(s32*)(arg0 + 0x60));
-            UISetText(el, buf, 1);
-        }
-    }
-
-    cur = ScreenSetsCurrent(gScreenSets);
-    if (cur != NULL) {
-        s32 k = *(s32*)(arg0 + 0x5C);
-        u32 h = *(u32*)(arg0 + 0x30 + k * 4);
-        if (h != 0) {
-            u8* el = (u8*)ScreenSetFindElement(cur, h);
-            if (el != NULL) {
-                u8* sub = *(u8**)(el + 0x138);
-                (*(VoidSelfIntFn*)(sub + 0x2C))(el, 2);
-            }
-        }
-    }
 }
 
 // 0x8007E968

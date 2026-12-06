@@ -16,7 +16,7 @@ u8*   fn_801725C8(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
 void  fn_8018D370(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void  UIScreen_StartTransition(u8* screen);                                // 0x80199738
-s32   EventTargetAccepts(u8* sender, u32 id);                        // 0x801B9F14
+
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
 void  fn_801C7E9C(u8* item, u8* mgr);                         // 0x801C7E9C
@@ -235,50 +235,6 @@ void fn_801DA5F4(u8* dst, u8* src, s32 mode) {
         }
         if (*(s32*)(dst + 0x54) > 0) {
             *(s32*)(dst + 0x4c) = *(s32*)(*(u8**)(*(u8**)(dst + 0x58)) + 0xb0);
-        }
-    }
-}
-
-// 0x801B9FA4
-// Drains two 0x40-entry ring buffers (head at +4 / +0x410, tail at +0xC / +0x418, 16-byte entries)
-// of the queue p, invoking cb(target, e[0x10], e[0x14], e[0x18], extra) for matching entries.
-// The first ring matches entries whose target (+0xC) is `sender`; the second (only with a real sender)
-// matches the sender's two ids at +0xF0/+0xF4 when EventTargetAccepts(sender, e[0x10]) is 0.
-void EventMgrDispatchTo(u8* p, u8* sender, void (*cb)(u8*, s32, s32, s32, u8*), u8* extra) {
-    u8* target = sender;
-    u8* owner;
-    if (sender == NULL) {
-        target = extra;
-        owner = extra;
-    } else {
-        owner = **(u8***)(sender + 0xa4);
-    }
-    if (cb == NULL) return;
-    u32 head = *(u32*)(p + 0x4);
-    u8* ring = p + 4;
-    while (head != *(u32*)(ring + 0x8) && !(*(s32*)(owner + 0x28) & 0x200)) {
-        u8* e = ring + head * 16;
-        head++;
-        if (head == 0x40) head = 0;
-        if (*(u8**)(e + 0xc) == target) {
-            cb(target, *(s32*)(e + 0x10), *(s32*)(e + 0x14), *(s32*)(e + 0x18), extra);
-        }
-    }
-    if (sender == NULL) return;
-    u32 id0 = *(u32*)(target + 0xf0);
-    u32 id1 = *(u32*)(target + 0xf4);
-    if (id0 == 0 && id1 == 0) return;
-    u32 head2 = *(u32*)(p + 0x410);
-    u8* ring2 = p + 0x410;
-    while (head2 != *(u32*)(ring2 + 0x8)) {
-        u8* e = ring2 + head2 * 16;
-        head2++;
-        if (head2 == 0x40) head2 = 0;
-        u32 v = *(u32*)(e + 0xc);
-        if (v == id0 || v == id1) {
-            if (EventTargetAccepts(target, *(u32*)(e + 0x10)) == 0) {
-                cb(target, *(s32*)(e + 0x10), *(s32*)(e + 0x14), *(s32*)(e + 0x18), extra);
-            }
         }
     }
 }

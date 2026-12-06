@@ -1,0 +1,649 @@
+#include "types.h"
+#include "revolution.h"
+#include "engine/math.h"
+#include <math.h>
+#include <stdint.h>
+#include "game/part.h"
+#include <stddef.h>
+#include "game/clip_ring.h"
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern u8 lbl_8035A944[];
+
+extern f32 lbl_805FD658;
+
+extern f32 lbl_805FD65C;
+
+extern "C" {
+void fn_80075E8C(u8* p);
+
+u8* fn_801B3308(void);
+
+void fn_801B3310(u8* p, u8* q);
+
+void* MemAllocSmall(u32 size);                                          // 0x801D41CC
+
+s32  fn_80146808(u8* file, const char* name, const char* mode);         // 0x80146808
+
+s32 fn_80146930(u8* file, void* buf, s32 size);                         // 0x80146930
+
+void fn_801469FC(u8* file);                                             // 0x801469FC
+
+s32 fn_80146A58(u8* file);                                              // 0x80146A58
+
+void* memset(void* p, int c, unsigned long n);
+
+char* strcat(char* dst, const char* src);
+
+char* strcpy(char* d, const char* s);
+
+extern u8 gWorldState[];                // 0x803E6D00
+
+extern const char lbl_805F88F0[];       // ".mid"
+
+extern const char lbl_805F88F8[];       // "rb"
+
+extern const char lbl_805F88FC[];       // ".wt"
+
+extern const char lbl_805F8900[];       // ".pcm"
+}
+
+extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
+
+static const u32 kHashSpiritNote   = 0xA9C19A04u;  // "spirit_noteA"
+
+static const u32 kHashSpiritNote2  = 0xD00FB13Du;  // "spirit_note2A"
+
+static const u32 kHashSpiritNote3  = 0xC914807Cu;  // "spirit_note3A"
+
+static const u32 kHashSpiritNote4  = 0x865516BBu;  // "spirit_note4A"
+
+static const u32 kHashSpiritNote5  = 0x9F4E27FAu;  // "spirit_note5A"
+
+static const u32 kHashKeysRow1     = 0xAF178E4Bu;  // "keys_row_01A"
+
+static const u32 kHashKeysRow2     = 0x843ADD88u;  // "keys_row_02A"
+
+static const u32 kHashKeysRow3     = 0x9D21ECC9u;  // "keys_row_03A"
+
+static const u32 kHashKeysRow4     = 0xD2607A0Eu;  // "keys_row_04A"
+
+static const u32 kHashScoring      = 0x554E7F03u;  // "scoringA"
+
+static const u32 kHashScoring2     = 0xBCC28EFBu;  // "scoring_02A"
+
+static const u32 kHashScoring3     = 0xA5D9BFBAu;  // "scoring_03A"
+
+static const u32 kHashScoring4     = 0xEA98297Du;  // "scoring_04A"
+
+static const u32 kHashOrganPipe    = 0x1B982E81u;  // "organ_pipeA"
+
+static const u32 kHashOrganPipe2   = 0x92635AAFu;  // "organ_pipe_02A"
+
+static const u32 kHashOrganPipe3   = 0x8B786BEEu;  // "organ_pipe_03A"
+
+static const u32 kHashOrganPipe4   = 0xC439FD29u;  // "organ_pipe_04A"
+
+static const u32 kHashSpiritGhost  = 0xE934FF98u;  // "spirit_ghostA"
+
+static const u32 kHashSkullblast1  = 0xF8A1591Bu;  // "skullblast_1A"
+
+static const u32 kHashSkullblast2  = 0xD38C0AD8u;  // "skullblast_2A"
+
+static const u32 kHashSkullblast3  = 0xCA973B99u;  // "skullblast_3A"
+
+static const u32 kHashSkullblast4  = 0x85D6AD5Eu;  // "skullblast_4A"
+
+extern "C" {
+extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
+
+extern f32 lbl_805FD650;           // float constant (lower clamp)
+
+BOOL   PadButtonHeld(s32 button);
+}
+
+extern "C++" void* gEventMgr;              // 0x805FB6C8
+
+extern "C" {
+void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
+void  ExperimentBase_Reset(u8* p);                                       // 0x80070460
+
+void  operator_delete(void* p);                                                 // 0x801D426C
+
+void  MemFreeSmall(void* p);                                                   // 0x801D4340
+
+u8* fn_8021F3F0(u8* p, s32 del);                                              // 0x8021F3F0
+
+void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
+
+s32 SpiritDrumsMidi_IsFinished(u8* p);                                   // 0x80077A90
+
+void SpiritDrumsMidi_StopSounds(u8* p);                                  // 0x80077AEC
+
+extern f32 lbl_805FD660;
+
+void fn_80077948(u8* p);                // 0x80077948
+
+void fn_800779F4(u8* p);                // 0x800779F4
+
+s32 fn_8021F6D8(s32 h, s32* v);         // 0x8021F6D8
+
+s32 fn_80220170(s32 h);                 // 0x80220170
+
+void fn_802205F0(s32 h, s32 v);         // 0x802205F0
+
+void fn_80220178(s32 h);                // 0x80220178
+
+void fn_802200EC(s32 h);                // 0x802200EC
+
+void fn_8021F35C(u8* p);                // 0x8021F35C
+
+f64 fn_8033ED6C(f64 x);   // 0x8033ED6C
+
+u32 RandomU32(void);                    // 0x80143460
+
+u32 ExperimentUIScreenHash(s32 flags);                    // 0x80070270
+
+void UIScreen_PopScreen(u32 hash);
+
+s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
+
+s32   RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
+
+void* fn_801D40E0(s32 n);                                           // 0x801D40E0
+
+void* fn_80209814(void* v);                                         // 0x80209814
+
+u8*   fn_80220168(u8* a3);                                          // 0x80220168
+
+u8*   fn_8021F350(u8* p, s32 idx);                                  // 0x8021F350
+
+u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
+
+s32   fn_8006FBFC(u8* obj);                                         // 0x8006FBFC
+
+u8*   fn_80075964(u8* a, s32 b);                                    // 0x80075964
+
+void  Token_StartMove(u8* p, void* a, f32 f);                           // 0x80076B5C
+}
+
+extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+
+extern f32   lbl_80347250[];        // per-difficulty float table
+
+extern s32 lbl_80347BF8[];        // 0x80347BF8 (+0: keys[10], +0x78: sound B[10], +0xF0: sound A[10])
+
+extern "C" {
+s32 fn_800771F8(u8* p);                     // 0x800771F8
+
+s32 fn_80076928(u8* a, u8* b);              // 0x80076928
+
+extern f32 lbl_805FD664;   // 0x805FD664
+
+extern f32 lbl_80347260[]; // 0x80347260
+
+extern f32 lbl_80347270[]; // 0x80347270
+
+void fn_80077218(u8* arg0);                // 0x80077218
+
+extern f32 lbl_805FD654;
+}
+
+extern "C" void ExperimentBase_UpdateHints(u8*, f32);
+
+extern "C" {
+void SpiritDrums_CollectZoneObjects(u8* p);  // 0x80075ACC
+
+void SpiritDrums_PollPads(u8* arg0);  // 0x8007617C
+
+void SpiritDrumsMidi_Update(u8* arg0, f32 dt);  // 0x800773CC
+
+void SpiritDrums_StrikeSlot(u8* arg0, s32 arg1);  // 0x80076654
+
+void SpiritDrumsMidi_PlayNoteEvents(u8* arg0);  // 0x800776C8
+
+void SpiritDrumsMidi_LaunchTokens(u8* arg0);  // 0x80077820
+}
+
+extern "C" {
+// 0x800759E8
+// Sets up the two sub-object blocks (+0x5E0 and +0x1E4 offsets) with their list pointers and float params.
+void SpiritDrums_SetupObjects(u8* arg0) {
+    SpiritDrums_CollectZoneObjects(arg0);
+    fn_80075E8C(arg0);
+    *(void**)(arg0 + 0x5E0) = lbl_8035A944;
+    *(s32*)(arg0 + 0x60C) = 0;
+    *(void**)(arg0 + 0x618) = lbl_8035A944 + 3;
+    *(s32*)(arg0 + 0x644) = 1;
+    *(void**)(arg0 + 0x650) = lbl_8035A944 + 6;
+    *(s32*)(arg0 + 0x67C) = 2;
+    *(void**)(arg0 + 0x688) = lbl_8035A944 + 9;
+    *(s32*)(arg0 + 0x6B4) = 3;
+    *(s32*)(arg0 + 0x124) = 0;
+    *(f32*)(arg0 + 0x138) = lbl_805FD658;
+    *(f32*)(arg0 + 0x140) = lbl_805FD65C;
+    *(s32*)(arg0 + 0x13C) = 3;
+    *(s32*)(arg0 + 0x144) = 0x28;
+    fn_801B3310(fn_801B3308(), arg0 + 0x8C);
+    *(s32*)(arg0 + 0x1E4) = 1;
+    *(f32*)(arg0 + 0x1F8) = lbl_805FD658;
+    *(f32*)(arg0 + 0x200) = lbl_805FD65C;
+    *(s32*)(arg0 + 0x1FC) = 3;
+    *(s32*)(arg0 + 0x204) = 0x28;
+    fn_801B3310(fn_801B3308(), arg0 + 0x14C);
+}
+
+// 0x80075ACC
+// Scans the zone's object list and files each object into the level object's lookup slots/arrays by its
+// type hash (spirit notes, keys rows, scoring, organ pipes, ghost, skullblast).
+void SpiritDrums_CollectZoneObjects(u8* p) {
+    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
+    s32 nPipe1 = 0;  // organ_pipeA
+    s32 nPipe4 = 0;  // organ_pipe_04A
+    s32 nPipe2 = 0;  // organ_pipe_02A
+    s32 nPipe3 = 0;  // organ_pipe_03A
+    for (s32 w = 0; w < *(s32*)(*(u8**)gWorldState + 0x4); w++) {
+        for (s32 i = 0; i < *(s32*)(zone + 0x98); i++) {
+            u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
+            u8* info = *(u8**)(obj + 0x9C);
+            u32 hash = info ? *(u32*)(info + 0x8) : 0;
+            s32 n;
+            if (hash == kHashSpiritNote2) {
+                n = *(s32*)(p + 0x574);
+                *(u8**)(p + 0x430 + n * 4) = obj;
+                *(s32*)(p + 0x574) = n + 1;
+            } else if (hash == kHashSpiritNote) {
+                n = *(s32*)(p + 0x570);
+                *(u8**)(p + 0x3E0 + n * 4) = obj;
+                *(s32*)(p + 0x570) = n + 1;
+            } else if (hash == kHashSpiritNote3) {
+                n = *(s32*)(p + 0x578);
+                *(u8**)(p + 0x480 + n * 4) = obj;
+                *(s32*)(p + 0x578) = n + 1;
+            } else if (hash == kHashSpiritNote4) {
+                n = *(s32*)(p + 0x57C);
+                *(u8**)(p + 0x4D0 + n * 4) = obj;
+                *(s32*)(p + 0x57C) = n + 1;
+            } else if (hash == kHashSpiritNote5) {
+                n = *(s32*)(p + 0x580);
+                *(u8**)(p + 0x520 + n * 4) = obj;
+                *(s32*)(p + 0x580) = n + 1;
+            } else if (hash == kHashKeysRow1) {
+                *(u8**)(p + 0x5A4) = obj;
+            } else if (hash == kHashKeysRow2) {
+                *(u8**)(p + 0x5AC) = obj;
+            } else if (hash == kHashKeysRow3) {
+                *(u8**)(p + 0x5B0) = obj;
+            } else if (hash == kHashKeysRow4) {
+                *(u8**)(p + 0x5A8) = obj;
+            } else if (hash == kHashScoring) {
+                *(u8**)(p + 0x584) = obj;
+            } else if (hash == kHashScoring2) {
+                *(u8**)(p + 0x58C) = obj;
+            } else if (hash == kHashScoring3) {
+                *(u8**)(p + 0x590) = obj;
+            } else if (hash == kHashScoring4) {
+                *(u8**)(p + 0x588) = obj;
+            } else if (hash == kHashOrganPipe) {
+                *(u8**)(p + 0x5B4 + nPipe1 * 0x10) = obj;
+                nPipe1++;
+            } else if (hash == kHashOrganPipe2) {
+                *(u8**)(p + 0x5BC + nPipe2 * 0x10) = obj;
+                nPipe2++;
+            } else if (hash == kHashOrganPipe3) {
+                *(u8**)(p + 0x5C0 + nPipe3 * 0x10) = obj;
+                nPipe3++;
+            } else if (hash == kHashOrganPipe4) {
+                *(u8**)(p + 0x5B8 + nPipe4 * 0x10) = obj;
+                nPipe4++;
+            } else if (hash == kHashSpiritGhost) {
+                *(u8**)(p + 0x5D4) = obj;
+            } else if (hash == kHashSkullblast1) {
+                *(u8**)(p + 0x594) = obj;
+            } else if (hash == kHashSkullblast2) {
+                *(u8**)(p + 0x59C) = obj;
+            } else if (hash == kHashSkullblast3) {
+                *(u8**)(p + 0x5A0) = obj;
+            } else if (hash == kHashSkullblast4) {
+                *(u8**)(p + 0x598) = obj;
+            }
+        }
+    }
+}
+
+// 0x80075FB0
+void SpiritDrums_UpdateGame(u8* arg0, f32 farg0) {
+    SpiritDrumsMidi_Update(*(u8**)(arg0 + 0x6CC), farg0);
+    SpiritDrums_PollPads(arg0);
+    fn_80070FAC(arg0, lbl_805FD660 * *(f32*)(arg0 + 0x6BC));
+    if (SpiritDrumsMidi_IsFinished(*(u8**)(arg0 + 0x6CC)) != 0) {
+        GameFlowSignal(-0x39F737BE, 0, 0);
+    }
+    if (*(f32*)(arg0 + 0x6BC) <= lbl_805FD650) {
+        GameFlowSignal(0x117741C3, 0, 0);
+        SpiritDrumsMidi_StopSounds(*(u8**)(arg0 + 0x6CC));
+    }
+}
+
+// 0x80076050
+// Resets the object's tuning fields and fires the start event to the object's 7 sub-targets.
+void SpiritDrums_ResetGame(u8* arg0) {
+    s32 i;
+
+    fn_80077218(*(u8**)(arg0 + 0x6CC));
+    *(f32*)(arg0 + 0x138) = lbl_805FD658;
+    *(f32*)(arg0 + 0x140) = lbl_805FD65C;
+    *(s32*)(arg0 + 0x13C) = 3;
+    *(s32*)(arg0 + 0x144) = 0x28;
+    *(f32*)(arg0 + 0x1F8) = lbl_805FD658;
+    *(f32*)(arg0 + 0x200) = lbl_805FD65C;
+    *(s32*)(arg0 + 0x1FC) = 3;
+    *(s32*)(arg0 + 0x204) = 0x28;
+    *(f32*)(arg0 + 0x6BC) = lbl_805FD654;
+    *(s32*)(arg0 + 0x6C0) = 0;
+    *(s32*)(arg0 + 0x6C4) = 0;
+    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
+    for (i = 0; i < 4; i++) {
+        u8* q = arg0 + i * 4;
+        EventSend(gEventMgr, *(void**)(q + 0x5A4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(q + 0x5B4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(q + 0x5C4), NULL, 0x6CCBDF09U, 0, 0, 1, 0);
+    }
+}
+
+// 0x8007617C
+// Per-frame pad poll for the owner: copies the stored timer values into +0x94 / +0x154 when
+// positive, and picks the mode (1 or 3, 0 or 2) from the pad buttons held on the owner's channel.
+void SpiritDrums_PollPads(u8* arg0) {
+    if (*(u8*)(arg0 + 0x11C) != 0) {
+        f32 v = *(f32*)(arg0 + 0x120);
+        if (v > lbl_805FD650) *(f32*)(arg0 + 0x94) = v;
+    }
+    if (*(u8*)(arg0 + 0x11C) != 0) {
+        s32 chan = *(s32*)(lbl_803C4298 + 0x38);
+        if (PadButtonHeld(chan * 0x10 + 0x108A) != 0) {
+            SpiritDrums_StrikeSlot(arg0, 1);
+        } else {
+            SpiritDrums_StrikeSlot(arg0, 3);
+        }
+    }
+    if (*(u8*)(arg0 + 0x1DC) != 0) {
+        f32 v = *(f32*)(arg0 + 0x1E0);
+        if (v > lbl_805FD650) *(f32*)(arg0 + 0x154) = v;
+    }
+    if (*(u8*)(arg0 + 0x1DC) != 0) {
+        s32 chan = *(s32*)(lbl_803C4298 + 0x38);
+        if (PadButtonHeld(chan * 0x10 + 0x109B) != 0) {
+            SpiritDrums_StrikeSlot(arg0, 0);
+            return;
+        }
+        SpiritDrums_StrikeSlot(arg0, 2);
+    }
+}
+}
+
+// 0x80076274
+extern "C" void SpiritDrums_UpdateHints(u8* a3, f32 f1) {
+    ExperimentBase_UpdateHints(a3, f1);
+}
+
+extern "C" {
+// 0x800762A0
+// Resets the object (ExperimentBase_Reset), then sends event 0xCA90298E to the object at +0x5D4 and to the
+// four groups at +0x5A4 / +0x5B4 / +0x5C4 (stride 4).
+void SpiritDrums_Reset(u8* arg0) {
+    ExperimentBase_Reset(arg0);
+    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0xCA90298Eu, 0, 0, 1, 0);
+    u8* cur = arg0;
+    for (s32 i = 0; i < 4; i++) {
+        EventSend(gEventMgr, *(void**)(cur + 0x5A4), 0, 0xCA90298Eu, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(cur + 0x5B4), 0, 0xCA90298Eu, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(cur + 0x5C4), 0, 0xCA90298Eu, 0, 0, 1, 0);
+        cur += 4;
+    }
+}
+
+// 0x80076390
+void SpiritDrums_PopScreen(void) {
+    UIScreen_PopScreen(ExperimentUIScreenHash(0x8000));
+}
+
+// 0x80076654
+// Adjusts the meter at +0x6BC by a lookup table and sends three events for slot arg1.
+void SpiritDrums_StrikeSlot(u8* arg0, s32 arg1) {
+    s32 r30 = fn_80076928(arg0 + arg1 * 0x38 + 0x5D8, arg0);
+    if (fn_800771F8(*(u8**)(arg0 + 0x6CC)) != 0) {
+        r30 = 0;
+    }
+    u32 r29 = (r30 != 0) ? 0x633B1840U : 0x4E0DA72DU;
+    if (r30 != 0) {
+        s32 t = *(s32*)(arg0 + 0x6C0);
+        *(s32*)(arg0 + 0x6C0) = t + 1;
+        s32 k = RaySceneTest((void*)(s64)t);
+        f32 v = *(f32*)(arg0 + 0x6BC) + lbl_80347260[k];
+        *(f32*)(arg0 + 0x6BC) = v;
+        if (v > lbl_805FD664) {
+            *(f32*)(arg0 + 0x6BC) = lbl_805FD664;
+        }
+    } else {
+        s32 k = RaySceneTest((void*)0x4E0E0000U);
+        f32 v = *(f32*)(arg0 + 0x6BC) + lbl_80347270[k];
+        *(f32*)(arg0 + 0x6BC) = v;
+        if (v < lbl_805FD650) {
+            *(f32*)(arg0 + 0x6BC) = lbl_805FD650;
+        }
+    }
+    s32 off = arg1 * 4;
+    s32 sel = (*(s32*)(arg0 + 0x6C8) * 0x10) & 0x10;
+    EventSend(gEventMgr, *(void**)(arg0 + sel + off + 0x5B4), NULL, r29, 0, 0, 1, 0);
+    EventSend(gEventMgr, *(void**)(arg0 + off + 0x584), NULL, r29, 0, 0, 1, 0);
+    EventSend(gEventMgr, *(void**)(arg0 + off + 0x5A4), NULL, r29, 0, 0, 1, 0);
+    *(s32*)(arg0 + 0x6C8) = *(s32*)(arg0 + 0x6C8) + 1;
+}
+}
+
+// 0x80076A64
+extern "C" f32 SpiritDrums_GetMeter(u8* a3) {
+    return *(f32*)(a3 + 0x6BC);
+}
+
+extern "C" {
+// 0x80076FCC
+// Calls the virtual at +0x1C +0x8 (arg 1) on each of the four pointers at +0x14..+0x20, then
+// frees the four buffers at +0x1228..+0x1234 and the one at +0x1238; deletes arg0 if arg1 > 0.
+void* SpiritDrumsMidi_Delete(u8* arg0, s32 arg1) {
+    s32 i;
+
+    if (arg0 != NULL) {
+        for (i = 0; i < 4; i++) {
+            u8* obj = *(u8**)(arg0 + 0x14 + i * 4);
+            if (obj != NULL) {
+                u8* sub = *(u8**)(obj + 0x1C);
+                ((void (*)(u8*, s32))(*(void**)(sub + 0x8)))(obj, 1);
+            }
+        }
+        fn_8021F3F0(*(u8**)(arg0 + 0x1238), 1);
+        MemFreeSmall(*(void**)(arg0 + 0x1228));
+        MemFreeSmall(*(void**)(arg0 + 0x122C));
+        MemFreeSmall(*(void**)(arg0 + 0x1230));
+        MemFreeSmall(*(void**)(arg0 + 0x1234));
+        if (arg1 > 0) operator_delete(arg0);
+    }
+    return arg0;
+}
+
+// 0x80077090
+// Loads <name>.mid, <name>.wt and <name>.pcm into freshly allocated buffers (stored at +0x1234,
+// +0x122C, +0x1230) and allocates a zeroed 0x100-byte work buffer at +0x1228.
+void SpiritDrumsMidi_LoadFiles(u8* p, char* name) {
+    char path[0x80];
+    u8 file[0x60];
+
+    strcpy(path, name);
+    strcat(path, lbl_805F88F0);
+    fn_80146808(file, path, lbl_805F88F8);
+    s32 sz = fn_80146A58(file);
+    *(void**)(p + 0x1234) = MemAllocSmall((u32)(sz * 2 - sz));
+    fn_80146930(file, *(void**)(p + 0x1234), fn_80146A58(file));
+    fn_801469FC(file);
+
+    strcpy(path, name);
+    strcat(path, lbl_805F88FC);
+    fn_80146808(file, path, lbl_805F88F8);
+    sz = fn_80146A58(file);
+    *(void**)(p + 0x122C) = MemAllocSmall((u32)(sz * 2 - sz));
+    fn_80146930(file, *(void**)(p + 0x122C), fn_80146A58(file));
+    fn_801469FC(file);
+
+    strcpy(path, name);
+    strcat(path, lbl_805F8900);
+    fn_80146808(file, path, lbl_805F88F8);
+    sz = fn_80146A58(file);
+    *(void**)(p + 0x1230) = MemAllocSmall((u32)(sz * 2 - sz));
+    fn_80146930(file, *(void**)(p + 0x1230), fn_80146A58(file));
+    fn_801469FC(file);
+
+    u8* work = (u8*)MemAllocSmall(0x100);
+    *(u8**)(p + 0x1228) = work;
+    memset(work, 0, 0x100);
+}
+}
+
+// 0x8007739C
+// Appends a pair to two parallel arrays: a5 goes to slot [count] of the array at +0x1240, a4 to slot [count]
+// of the array at +0x1290; the count at +0x12E0 then goes up by one. The original reads the count again before
+// each store and after them: slot 40 of the first array and slot 20 of the second are the counter itself.
+extern "C" void SpiritDrumsMidi_RegisterLoop(u8* a3, s32 a4, s32 a5) {
+    s32 count = *(s32*)(a3 + 0x12E0);
+    *(s32*)(a3 + 0x1240 + count * 4) = a5;
+    count = *(s32*)(a3 + 0x12E0);
+    *(s32*)(a3 + 0x1290 + count * 4) = a4;
+    *(s32*)(a3 + 0x12E0) = *(s32*)(a3 + 0x12E0) + 1;
+}
+
+extern "C" {
+// 0x800773CC
+// Per-frame update of the scrolling table (active byte +0x123C): integrates the position
+// (+0x0/+0x8 by velocity +0x4/+0xC times dt, +0x10 decays), then runs the four channel
+// handles (+0x14..) and the follow-up updates.
+void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
+    if (*(u8*)(arg0 + 0x123C) != 0) {
+        f32 dx = dt * *(f32*)(arg0 + 0x4);
+        f32 dz = dt * *(f32*)(arg0 + 0xC);
+        f32 x = *(f32*)(arg0 + 0x0) + dx;
+        f32 z = *(f32*)(arg0 + 0x8) + dz;
+        *(f32*)(arg0 + 0x0) = x;
+        *(f32*)(arg0 + 0x8) = z;
+        *(f32*)(arg0 + 0x10) = *(f32*)(arg0 + 0x10) - dt;
+        s32 n = (s32)(f32)fn_8033ED6C(x);
+        *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) - (f32)(u32)n;
+        for (s32 i = 0; i < 4; i++) {
+            s32 h = *(s32*)(arg0 + 0x14 + i * 4);
+            s32 v = n;
+            s32 r = 0;
+            while (r == 0) {
+                r = fn_8021F6D8(h, &v);
+                if (r == 0) {
+                    u8* slot = arg0 + fn_80220170(h) * 4;
+                    if (*(s32*)(slot + 0x1028) == -1) {
+                        RandomU32();
+                        *(s32*)(slot + 0x1028) = 0;
+                    }
+                    fn_802205F0(h, *(s32*)(slot + 0x1028));
+                    fn_80220178(h);
+                }
+            }
+        }
+        SpiritDrumsMidi_PlayNoteEvents(arg0);
+        SpiritDrumsMidi_LaunchTokens(arg0);
+        fn_80077948(arg0);
+        fn_800779F4(arg0);
+        for (s32 i = 0; i < 4; i++) fn_802200EC(*(s32*)(arg0 + 0x14 + i * 4));
+        fn_8021F35C(arg0 + 0x24);
+    }
+}
+
+// 0x800775A4
+// Looks up the key at arg1+1 in the 10-entry table and plays its two sounds, storing the handles.
+void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
+    s32 soundA = 0;
+    s32 soundB = 0;
+    for (s32 i = 0; i < 10; i++) {
+        if ((s32)*(u8*)(arg1 + 1) == lbl_80347BF8[i]) {
+            soundA = lbl_80347BF8[0x3C + i];
+            soundB = lbl_80347BF8[0x1E + i];
+            break;
+        }
+    }
+    if (soundA != 0 && soundB != 0) {
+        if (lbl_805FBBAC == NULL) {
+            void* v = fn_801D40E0(1);
+            if (v != NULL) v = fn_80209814(v);
+            lbl_805FBBAC = v;
+        }
+        *(s32*)(arg0 + 0x12e4) = PlaySound((u32)soundA, 0, 0, 4, 0, 0);
+        if (lbl_805FBBAC == NULL) {
+            void* v = fn_801D40E0(1);
+            if (v != NULL) v = fn_80209814(v);
+            lbl_805FBBAC = v;
+        }
+        *(s32*)(arg0 + 0x12e8) = PlaySound((u32)soundB, 0, 0, 5, 0, 0);
+    }
+}
+
+// 0x800776C8
+// Walks the type-9 entries of two entry lists (of the object at +0x14 and the one at +0x24);
+// the first list calls SpiritDrumsMidi_PlayKeySounds, the second plays a sound per entry (create the voice SFX
+// handle first if needed): hash 0xF7544DF9 when entry byte 1 == 2, else 0x3F2E4C43.
+void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
+    u8* list = fn_80220168(*(u8**)(arg0 + 0x14));
+    for (u32 i = 0; i < *(u32*)(list + 0x1000); i++) {
+        u8* e = fn_8021F350(list, (s32)i);
+        if (((*e >> 4) & 0xF) == 9) {
+            SpiritDrumsMidi_PlayKeySounds(arg0, e);
+        }
+    }
+    for (u32 i = 0; i < *(u32*)(arg0 + 0x1024); i++) {
+        u8* e = fn_8021F350(arg0 + 0x24, (s32)i);
+        if (((*e >> 4) & 0xF) == 9) {
+            if (lbl_805FBBAC == NULL) {
+                void* v = fn_801D40E0(1);
+                if (v != NULL) v = fn_80209814(v);
+                lbl_805FBBAC = v;
+            }
+            PlaySound(e[1] == 2 ? 0xF7544DF9u : 0x3F2E4C43u, 0, 0, 0, 0, 0);
+        }
+    }
+}
+
+// 0x80077820
+// For each of 4 slots whose list (fn_8022014C(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
+// is non-empty, calls Token_StartMove(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
+// lbl_80347250[RaySceneTest(slot object)] / arg0->0xC.
+void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
+    u8* obj = fn_8006FBDC();
+    if (obj != NULL && fn_8006FBFC(obj) == 1) {
+        s32 off = 0;
+        for (s32 slot = 0; (u32)slot < 4u; slot++, off += 0xC) {
+            u8* list = *(u8**)(arg0 + 0x18) + slot * 0x1004 + 0x5C;
+            if (*(s32*)(list + 0x1000) == 0) continue;
+            u8* sub = obj + off;
+            s32 idx = 4;
+            switch (slot) {
+                case 0: idx = 0; break;
+                case 1: idx = 3; break;
+                case 2: idx = 1; break;
+                case 3: idx = 2; break;
+            }
+            f32 rate = lbl_80347250[RaySceneTest(sub)] / *(f32*)(arg0 + 0xC);
+            for (u32 j = 0; j < *(u32*)(list + 0x1000); j++) {
+                u8* r = fn_80075964(obj, idx);
+                Token_StartMove(r, sub + 0x20C, rate);
+            }
+        }
+    }
+}
+}
