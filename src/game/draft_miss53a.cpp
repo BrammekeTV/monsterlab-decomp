@@ -24,13 +24,7 @@ void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
 s32 fn_8007BEE4(u8* a, u8** list, s32 n, u8* b);
 s32 fn_8007919C(void);
 s32 RobotEvolutionExperiment_RegisterScripts(void);
-s32 fn_80024BDC(void);
-s32 fn_80025CE0(void);
-s32 RegisterBugCatchingScriptFuncs(void);
-s32 fn_8002D400(void);
-s32 RegisterCatchMinigameScriptFuncs(void);
-s32 fn_80038A8C(void);
-void RegisterGemMiningScriptFuncs(void);
+
 extern u8* lbl_803C4000[16];      // per-slot record pointers
 extern s32 lbl_803C4040[16];      // per-slot "in use" flags
 extern s32 lbl_803C4E28[];        // per-slot flags set by fn_8003DB60
@@ -104,17 +98,6 @@ u8* fn_80007C54(void) {
         }
     }
     return NULL;
-}
-
-// 0x80021770
-s32 fn_80021770(void) {
-    fn_80024BDC();
-    fn_80025CE0();
-    RegisterBugCatchingScriptFuncs();
-    RegisterGemMiningScriptFuncs();
-    fn_80038A8C();
-    fn_8002D400();
-    return RegisterCatchMinigameScriptFuncs();
 }
 
 // arg0 is never read (r3 is overwritten before use); arg1 is the slot index.

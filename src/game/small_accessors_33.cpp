@@ -33,18 +33,9 @@ extern u8   lbl_805FB454;
 extern u8   lbl_805FB8CC[];
 extern u8   lbl_805FB8D0[];
 extern f32  lbl_805FE0B4;
-extern f32  lbl_805FD848;
+
 extern void* lbl_805FB704;
 extern void* lbl_805FB4A0;
-
-// Return the pointer cell when it is null or its first word is 0.
-// 0x80021750
-extern "C" u8* fn_80021750(void) {
-    u8* p = lbl_805FB134;
-    if (p == 0) return p;
-    if (*(s32*)p == 0) return p;
-    return 0;
-}
 
 // The same with the first word equal to 1.
 // 0x8006FBDC
@@ -197,15 +188,6 @@ extern "C" void fn_800B154C(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x264) = a4;
     *(f32*)(a3 + 0x268) = v;
     *(s32*)(a3 + 0x26C) = 0;
-}
-
-// 0x80083770
-extern "C" void fn_80083770(u8* a3, s32 a4) {
-    s32 flags = *(s32*)(a3 + 0x15C);
-    f32 v = lbl_805FD848;
-    *(s32*)(a3 + 0x264) = a4;
-    *(s32*)(a3 + 0x15C) = flags | 0x400000;
-    *(f32*)(a3 + 0x268) = v;
 }
 
 // 0x80225C10

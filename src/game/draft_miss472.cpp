@@ -9,9 +9,7 @@ extern "C++" void* gEventMgr;                // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;          // 0x805FB94C
 
 extern "C" {
-void  fn_800223D4(void);                                                        // 0x800223D4
-void  CatchMinigame_UpdateObjects(void* g, f32 dt);                             // 0x8002FFBC
-void  CatchMinigame_UpdateLane(void* g, void* lane, BOOL active, f32 dt);       // 0x8002EF4C
+
 void fn_800D9044(u8* p, f32 delta);                                                        // 0x800D9044
 void  fn_8008F7D4(u8* p);                                                       // 0x8008F7D4
 u8*   fn_801F94EC(u8* p, s32 del);                                              // 0x801F94EC
@@ -24,8 +22,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  
 void  operator_delete(void* p);                                                 // 0x801D426C
 BOOL  ZoneIsLoaded(void* world, s32 zone);                                      // 0x8012F408
 void  StickRead(s32 channel, f32* x, f32* y);                                   // 0x80147704
-void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);          // 0x80121C90
-s32   TriggerDoAction(void* action, void* a1, void* a2);                       // 0x801E0054
+
 void  fn_800C0660(u8* p, f32* pos);                                             // 0x800C0660
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
 void  MemFreeSmall(void* p);                                                   // 0x801D4340
@@ -47,29 +44,6 @@ extern f32 lbl_805FE238;                     // 0x805FE238
 }
 
 extern "C" {
-
-// 0x8002F7EC
-void fn_8002F7EC(u8* arg0, f32 farg0) {
-    u8* obj;
-    u8* a;
-    u8* src;
-
-    fn_800223D4();
-    CatchMinigame_UpdateObjects(arg0, farg0);
-    CatchMinigame_UpdateLane(arg0, arg0 + 0x90, (BOOL) * (u8*)(arg0 + 0xF74), farg0);
-    CatchMinigame_UpdateLane(arg0, arg0 + 0xC8, *(u8*)(arg0 + 0xF74) == 0, farg0);
-    obj = *(u8**)(arg0 + 0x294);
-    if (obj != NULL) {
-        a = *(u8**)(arg0 + 0xF0C);
-        if (a != NULL) {
-            src = *(u8**)(a + 0x4);
-            *(f32*)(obj + 0x68) = *(f32*)(src + 0x68);
-            *(f32*)(obj + 0x6C) = *(f32*)(src + 0x6C);
-            // Virtual-style call: fn = *(*(obj + 0x138) + 0x2C), args (obj, 0x1A, src).
-            ((void (*)(u8*, s32, u8*))(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x1A, src);
-        }
-    }
-}
 
 // 0x8007A1D0
 // Transforms the point at +0x24 (plus a scaled offset from a table entry) into the output vec3 at +0x4.
@@ -246,33 +220,6 @@ s32 HudSelection_ReadStickDir(void) {
         }
     }
     return result;
-}
-
-// 0x80058C24
-// Stores the target's +0x60 into arg0+0x14C, fires the action at arg0+0x88 with arg2 as the
-// position, then triggers the actions stored at arg1+0x9C+0x74 and arg1+0x44 when their flags are set.
-void CharacterBase_OnTouch(u8* arg0, u8* arg1, u8* arg2) {
-    f32 pos[3];
-    u8* sub;
-
-    if (arg1 != NULL) {
-        *(s32*)(arg0 + 0x14C) = *(s32*)(*(u8**)(arg1 + 0x9C) + 0x60);
-    }
-    if (*(s32*)(arg0 + 0x88) != 0) {
-        pos[0] = *(f32*)(arg2 + 0x0);
-        pos[1] = *(f32*)(arg2 + 0x4);
-        pos[2] = *(f32*)(arg2 + 0x8);
-        fn_80121C90(*(s32*)(arg0 + 0x88), arg0, arg1, pos);
-    }
-    if (arg1 != NULL) {
-        sub = *(u8**)(arg1 + 0x9C);
-        if (sub != NULL && ((*(u32*)(sub + 0x74) >> 27) & 0xF) != 0) {
-            TriggerDoAction(sub + 0x74, arg1, arg0);
-        }
-        if ((*(u32*)(arg1 + 0x44) >> 27) & 0xF) {
-            TriggerDoAction(arg1 + 0x44, arg1, arg0);
-        }
-    }
 }
 
 // 0x800BB420

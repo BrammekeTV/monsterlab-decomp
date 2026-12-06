@@ -4,7 +4,7 @@
 
 extern "C" {
 void EulerToQuat(Quat* out, const Vec3* euler);                                             // 0x80145B00
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
 u32  RandomU32(void);
 void GameEntity_Reset(u8* p, s32 a, s32 b);                                                       // 0x80062DC4
 s32  fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);              // 0x80138C40
@@ -21,10 +21,7 @@ void fn_801C42A8(u8* obj);                                                      
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);                              // 0x801C4B90
 s32  fn_801C5C60(u8* a);                                                                     // 0x801C5C60
 void fn_801C5C74(u8* obj, f32* a, f32* b);                                                   // 0x801C5C74
-BOOL fn_801C6634(u8* col);                                                                   // 0x801C6634
-u8*  fn_801C668C(u8* key);                                                                   // 0x801C668C
-void fn_801C6724(u8* out, u8* obj, s32 zone);                                                // 0x801C6724
-void fn_801C6838(u8* out, u8* a, u8* b);                                                     // 0x801C6838
+
 void fn_801C83AC(u8* mgr, u8* item);                                                         // 0x801C83AC
 s32  fn_801EC880(u8* p, u32 hash);                                                           // 0x801EC880
 void fn_801ECFA0(u8* p, s32 idx);                                                            // 0x801ECFA0
@@ -37,13 +34,10 @@ extern u8  lbl_8047C7AC[];      // 0x8047C7AC
 extern s32 lbl_805FB6B8;        // 0x805FB6B8
 extern u32 lbl_805FB854;        // 0x805FB854 (32-bit frame counter)
 }
-extern "C++" void* gEventMgr;           // 0x805FB6C8
-extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
 
 static const u32 kHashCC70BCDE = 0xCC70BCDEu;
 static const u32 kHash9E216B17 = 0x9E216B17u;
 static const u32 kHash206114EF = 0x206114EFu;
-static const u32 kHashEventZoneNode = 0x30D6CC94u;
 
 static const u32 kHashGoo     = 0x1B164D9Cu;  // "goo"
 static const u32 kHashGrass   = 0x5F595D43u;  // "grass"
@@ -368,112 +362,6 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
     *(s32*)(p + 0x5EC) = 0;
     *(s32*)(p + 0x5F0) = 0;
     GameEntity_Reset(p, 0, arg2);
-}
-
-// 0x8005E1B8
-// Tracks the waypoint-zone node nearest the object: refreshes the current (+0xBA0) and next
-// (+0xBA4) node ids, and when the object reaches the current node fires the zone event and
-// advances along the route.
-void AiCharacterTrackWaypointNode(u8* p) {
-    u32 zone = *(u16*)(*(u8**)(p + 0x4) + 0x30);
-
-    *(u32*)(p + 0xA08) &= ~0x20u;
-    if (*(u8*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + *(u16*)(*(u8**)(p + 0x4) + 0x30) * gZoneResourceSize + 0xC0) == 0)
-        return;
-
-    if (fn_801C6634(p + 0xBA0) == 0) {
-        u8 tmp[4];
-        fn_801C6724(tmp, *(u8**)(p + 0x4), (s32)zone);
-        *(u8*)(p + 0xBA0) = tmp[0];
-        *(u8*)(p + 0xBA1) = tmp[1];
-        *(u16*)(p + 0xBA2) = *(u16*)(tmp + 2);
-        if (fn_801C6634(p + 0xBA0) != 0) {
-            u8* node = fn_801C668C(p + 0xBA0);
-            if (node != NULL) {
-                f32 x = *(f32*)(node + 0x4);
-                f32 y = *(f32*)(node + 0x8);
-                f32 z = *(f32*)(node + 0xC);
-                *(f32*)(p + 0xB94) = x;
-                *(f32*)(p + 0xB98) = y;
-                *(f32*)(p + 0xB9C) = z;
-                *(f32*)(p + 0x9E8) = x;
-                *(f32*)(p + 0x9EC) = y;
-                *(f32*)(p + 0x9F0) = z;
-            }
-            *(u32*)(p + 0xA08) |= 0x10;
-        } else {
-            *(u32*)(p + 0xA08) &= ~0x10u;
-        }
-    }
-    if (fn_801C6634(p + 0xBA4) == 0) {
-        u8 tmp[4];
-        fn_801C6724(tmp, *(u8**)(p + 0x4), (s32)zone);
-        *(u8*)(p + 0xBA4) = tmp[0];
-        *(u8*)(p + 0xBA5) = tmp[1];
-        *(u16*)(p + 0xBA6) = *(u16*)(tmp + 2);
-    }
-    if (fn_801C6634(p + 0xA0C) == 0) {
-        *(u32*)(p + 0xA08) &= ~0x2u;
-        *(u32*)(p + 0xA08) &= ~0x10u;
-        return;
-    }
-
-    {
-        u8* node = fn_801C668C(p + 0xBA0);
-        if (node == NULL) return;
-        {
-            u8* tr = *(u8**)(p + 0x4);
-            f32 dx = *(f32*)(node + 0x4) - *(f32*)(tr + 0x0);
-            f32 dy = *(f32*)(node + 0x8) - *(f32*)(tr + 0x4);
-            f32 dz = 0.0f;
-            if (dz * dz + (dx * dx + dy * dy) < 0.01f) {
-                EventSend(gEventMgr, p, NULL, kHashEventZoneNode, 0, 0, 0, 0);
-                if (*(u8*)(p + 0xA0C) == *(u8*)(p + 0xBA0) && *(u8*)(p + 0xA0D) == *(u8*)(p + 0xBA1)) {
-                    *(u32*)(p + 0xA08) |= 0x3;
-                } else {
-                    u8 cur[4];
-                    u8 tgt[4];
-                    u8 res[4];
-                    u8 b1 = *(u8*)(p + 0xBA1);
-                    u16 b2 = *(u16*)(p + 0xBA2);
-                    *(u8*)(p + 0xBA4) = *(u8*)(p + 0xBA0);
-                    *(u8*)(p + 0xBA5) = b1;
-                    *(u16*)(p + 0xBA6) = b2;
-                    cur[0] = *(u8*)(p + 0xA0C);
-                    cur[1] = *(u8*)(p + 0xA0D);
-                    *(u16*)(cur + 2) = *(u16*)(p + 0xA0E);
-                    tgt[0] = *(u8*)(p + 0xBA0);
-                    tgt[1] = *(u8*)(p + 0xBA1);
-                    *(u16*)(tgt + 2) = *(u16*)(p + 0xBA2);
-                    fn_801C6838(res, tgt, cur);
-                    *(u8*)(p + 0xBA0) = res[0];
-                    *(u8*)(p + 0xBA1) = res[1];
-                    *(u16*)(p + 0xBA2) = *(u16*)(res + 2);
-                    if (*(u8*)(p + 0xB84) == 2) *(u8*)(p + 0xB85) = 0;
-                    if (fn_801C6634(p + 0xBA0) != 0) {
-                        u8* n2 = fn_801C668C(p + 0xBA0);
-                        if (n2 != NULL) {
-                            f32 x = *(f32*)(n2 + 0x4);
-                            f32 y = *(f32*)(n2 + 0x8);
-                            f32 z = *(f32*)(n2 + 0xC);
-                            *(f32*)(p + 0xB94) = x;
-                            *(f32*)(p + 0xB98) = y;
-                            *(f32*)(p + 0xB9C) = z;
-                            *(f32*)(p + 0x9E8) = x;
-                            *(f32*)(p + 0x9EC) = y;
-                            *(f32*)(p + 0x9F0) = z;
-                        }
-                        *(u32*)(p + 0xA08) |= 0x10;
-                    } else {
-                        *(u32*)(p + 0xA08) &= ~0x10u;
-                    }
-                }
-            }
-        }
-        if (*(u8*)(p + 0xA0C) != *(u8*)(p + 0xBA0) || *(u8*)(p + 0xA0D) != *(u8*)(p + 0xBA1)) {
-            *(u32*)(p + 0xA08) &= ~0x2u;
-        }
-    }
 }
 
 // 0x800637AC

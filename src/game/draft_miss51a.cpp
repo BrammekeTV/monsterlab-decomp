@@ -51,10 +51,8 @@ s32   fn_801D329C(s32 arg0);                        // 0x801D329C
 void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
 void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
 u8*   fn_8005CC30(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
-void  AiCharacter_Reset(u8* c, s32 a, s32 b);             // 0x8005D3C4
-void  fn_8020EA34(u8* a3);                          // 0x8020EA34
 
-BOOL  fn_801B50B0(void* unused, u8* obj);           // 0x801B50B0
+void  fn_8020EA34(u8* a3);                          // 0x8020EA34
 
 }
 
@@ -262,47 +260,6 @@ void fn_8004B604(u8* arg0, s32 type, u8* rec, s32 reset) {
         *(u8*)(arg0 + 0xC81) = 0;
         *(f32*)(arg0 + 0xC88) = lbl_805FD240;
         *(u8*)(arg0 + 0xC87) = 0;
-    }
-}
-
-// 0x8004B87C
-// Per-tick update of an entity: sets a flag on its sub-object when the state word matches, runs the
-// virtual check at slot 0xF0 (re-initialising through CharacterBuildFighter when it fails), clears the timer fields.
-void fn_8004B87C(u8* arg0, s32 arg1, s32 arg2) {
-    if ((u32)(*(u32*)(arg0 + 0x2C) + 0x569D0000u) == 0x8202u) {
-        u8* temp4 = *(u8**)(arg0 + 0x4);
-        *(s32*)(temp4 + 0x20) = *(s32*)(temp4 + 0x20) | 0x40000000;
-    }
-    if (*(u8*)(arg0 + 0xC84) != 0 && (*(s32 (**)(u8*))(*(u8**)arg0 + 0xF0))(arg0) == 0) {
-        CharacterBuildFighter(arg0, 0, 0);
-    }
-    *(u8*)(arg0 + 0xC80) = 0;
-    *(f32*)(arg0 + 0xC88) = lbl_805FD240;
-    *(u8*)(arg0 + 0xC81) = 0;
-    AiCharacter_Reset(arg0, arg1, arg2);
-}
-
-// 0x8004BA50
-// For each of the five slots at +0xC50, walks its list (vtable slot 0xCC) and calls fn_801B50B0 for every
-// other slot's entry, passing the entry's owner object (offset 0x20 of its +0x4 block, rebased by -0x264).
-void fn_8004BA50(u8* arg0) {
-    for (s32 i = 0; i < 5; i++) {
-        u8* obj = *(u8**)(arg0 + 0xC50 + i * 4);
-        if (obj != NULL) {
-            u8* list = (*(u8* (**)(u8*))(*(u8**)obj + 0xCC))(obj);
-            for (s32 j = 0; j < 5; j++) {
-                if (j != i) {
-                    u8* node = *(u8**)(list + 0xC + j * 4);
-                    if (node != NULL) {
-                        u8* owner = *(u8**)(*(u8**)(node + 0x4) + 0x20);
-                        if (owner != NULL) {
-                            owner -= 0x264;
-                        }
-                        fn_801B50B0(obj, owner);
-                    }
-                }
-            }
-        }
     }
 }
 

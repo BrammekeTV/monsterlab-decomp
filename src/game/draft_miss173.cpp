@@ -21,15 +21,13 @@ u8*   fn_801B55A8(u8* ent);                                           // 0x801B5
 }
 
 extern "C" {
-void  CatchObject_Launch(void* obj, const f32 target[3], f32 speed);  // 0x80030414
-void  CatchObject_Release(void* obj, s32 a);                          // 0x80030A98
-void  CatchObject_SetLane(void* obj, void* lane);                     // 0x80030348
+
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);      // 0x80145EE8
 u32   RandomU32(void);                                                // 0x80143460
 s32   RaySceneTest(void* ray);                                        // 0x80070458 (returns the difficulty index, ignores its argument)
 void* SpawnHelper(void* owner, s32 arg);                              // 0x8000C478
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
-void  fn_8008139C(u8* self, void* val);                               // 0x8008139C
+
 void  fn_8014DE68(void);                                              // 0x8014DE68
 void  fn_8014E3EC(s32 n);                                             // 0x8014E3EC
 void   fn_80151644(s32 a, s32 b, u8* quad);                            // 0x80151644
@@ -55,7 +53,7 @@ s32   fn_801E6EB8(u8* p);                                             // 0x801E6
 s32   fn_801E6F08(u8* p);                                             // 0x801E6F08
 s32   fn_801E6F78(u8* p);                                             // 0x801E6F78
 void  fn_801E93EC(u8* list, u8* entry);                               // 0x801E93EC
-void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (alloc)
+
 void* fn_801EB94C(void* p);                                           // 0x801EB94C
 s32   OSIsThreadTerminated(OSThread* t);                                       // 0x8023C168
 void  OSSleepTicks(s32 hi, u32 lo);                                    // 0x8023D3C8
@@ -67,10 +65,7 @@ extern u8  lbl_80348950[];          // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];          // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 lbl_80348AD0;            // 0x80348AD0
 extern f32 lbl_80346670[];          // 0x80346670
-extern f32 lbl_80346710[];          // 0x80346710
-extern f32 lbl_80346720[];          // 0x80346720
-extern f32 lbl_80346730[];          // 0x80346730
-extern f32 lbl_80346740[];          // 0x80346740
+
 extern f32 lbl_80346680[];          // 0x80346680
 extern s32 lbl_80346690[];          // 0x80346690
 extern f32 lbl_803466C0[];          // 0x803466C0
@@ -79,17 +74,7 @@ extern const char lbl_803838A0[];   // 0x803838A0 (string)
 extern const char lbl_803838D0[];   // 0x803838D0 (string)
 extern s32 lbl_8040ADF0[8];         // 0x8040ADF0
 extern s32 lbl_8040AE10[8];         // 0x8040AE10
-extern u8  lbl_8035B4B8[];          // 0x8035B4B8 (power-up effect vtables, one per type)
-extern u8  lbl_8035B4E8[];          // 0x8035B4E8
-extern u8  lbl_8035B518[];          // 0x8035B518
-extern u8  lbl_8035B548[];          // 0x8035B548
-extern u8  lbl_8035B570[];          // 0x8035B570
-extern u8  lbl_8035B5A0[];          // 0x8035B5A0
-extern u8  lbl_8035B5D0[];          // 0x8035B5D0
-extern u8  lbl_8035B600[];          // 0x8035B600
-extern u8  lbl_8035B638[];          // 0x8035B638
-extern u8  lbl_8035B668[];          // 0x8035B668
-extern u8  lbl_8035B698[];          // 0x8035B698 (base effect vtable)
+
 extern u8  lbl_8048A8B4[];          // 0x8048A8B4 (archive handle table)
 extern u8  lbl_8048A8E0[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
 extern s32 lbl_805FB4B0;            // 0x805FB4B0
@@ -731,112 +716,6 @@ void BrainHeadMove(u32 /*0x58*/ a0) {
     }
 }
 
-// 0x8002F208
-// Catch mini-game: spawns a new batch of falling objects for `lane` (left lane when lane == g+0x90).
-// Rolls a random type (weights depend on the lane), takes the first free object of that type's array
-// and throws it, together with the first free pool object, towards the lane; the pool object's index
-// is stored in the first one (+0x10, -1 if none) and that pool object is then released.
-void CatchMinigame_SpawnInLane(void* g_, void* lane, f32 delay) {
-    u8* g = (u8*)g_;
-    (void)delay;
-    f32 hi = 40.0f;
-    s32 left = lane == (void*)(g + 0x90);
-    f32 hiLimit = 20.0f + 40.0f;
-    if (left == 0) {
-        hiLimit += 10.0f;
-        hi = 40.0f - 10.0f;
-    }
-    u8** objs = NULL;
-    u8* counters = g + left * 0x14;
-    u8* state = counters + 0xF10;
-    while (objs == NULL) {
-        f32 roll = 0.0f + (100.0f * (2.3283064e-10f * (f32)RandomU32()));
-        if (roll > hiLimit) break;
-        if (roll > hi) {
-            s32 n = *(s32*)(counters + 0xF14);
-            if (n < 3) {
-                objs = (u8**)(g + 0xE44);
-                memset(state, 0, 0x14);
-                *(s32*)(counters + 0xF14) = n + 1;
-            }
-        } else {
-            switch (RandomU32() % 3) {
-            case 0: {
-                s32 n = *(s32*)(counters + 0xF18);
-                if (n < 3) {
-                    objs = (u8**)(g + 0xE6C);
-                    memset(state, 0, 0x14);
-                    *(s32*)(counters + 0xF18) = n + 1;
-                }
-                break;
-            }
-            case 1: {
-                s32 n = *(s32*)(counters + 0xF1C);
-                if (n < 3) {
-                    objs = (u8**)(g + 0xE94);
-                    memset(state, 0, 0x14);
-                    *(s32*)(counters + 0xF1C) = n + 1;
-                }
-                break;
-            }
-            case 2: {
-                s32 n = *(s32*)(counters + 0xF20);
-                if (n < 3) {
-                    objs = (u8**)(g + 0xEBC);
-                    memset(state, 0, 0x14);
-                    *(s32*)(counters + 0xF20) = n + 1;
-                }
-                break;
-            }
-            }
-        }
-    }
-    if (objs == NULL) return;
-
-    f32 poolX = 64.0f + 650.0f;
-    if (objs == (u8**)(g + 0xE44)) {
-        poolX += *(f32*)(*(u8**)(*(u8**)(g + 0xE44) + 4) + 0x74) * 0.5f;
-    }
-    f32 y = left != 0 ? 140.0f : 336.0f;
-    f32 speed = left != 0 ? 2.5f : 4.0f;
-    s32 k = 0;
-    s32 poolIdx;
-    {
-        f32 target[3] = { 650.0f, y, 0.0f };
-        for (s32 c = 0; c < 10; c++) {
-            u8* o = objs[k];
-            if (*(u8*)(o + 0x20) == 0 && *(s32*)(o + 4) != 0) {
-                CatchObject_SetLane(objs[k], lane);
-                f32 t[3] = { target[0], target[1], target[2] };
-                CatchObject_Launch(objs[k], t, speed);
-                break;
-            }
-            k++;
-        }
-    }
-    poolIdx = 0;
-    {
-        f32 target[3] = { poolX, y, 0.0f };
-        for (s32 c = 0; c < 10; c++) {
-            u8* o = *(u8**)(g + 0xEE4 + poolIdx * 4);
-            if (*(u8*)(o + 0x20) == 0 && *(s32*)(o + 4) != 0) {
-                u8* pg = g + poolIdx * 4;
-                CatchObject_SetLane(*(u8**)(pg + 0xEE4), lane);
-                f32 t[3] = { target[0], target[1], target[2] };
-                CatchObject_Launch(*(u8**)(pg + 0xEE4), t, speed);
-                break;
-            }
-            poolIdx++;
-        }
-    }
-    if (poolIdx > 9) poolIdx = -1;
-    *(s32*)(objs[k] + 0x10) = poolIdx;
-    if (poolIdx > -1 && poolIdx < 10) {
-        u8* o = *(u8**)(g + poolIdx * 4 + 0xEE4);
-        if (o != NULL) CatchObject_Release(o, 1);
-    }
-}
-
 // 0x800EA6A8
 // Script callback FireShot: fires a projectile from the shooter's locator at the target with a random
 // spread (a3, scaled by the difficulty) and a lead time a4 (also scaled by the difficulty).
@@ -948,149 +827,6 @@ void FireWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4)
 }
 
 
-// 0x800861A0
-// Script callback BrainPowerUpEnact: builds the effect node for the power-up type at +0x284 (type 10
-// picks 1 or 2 at random; 0..9 each have their own node class and parameters from the difficulty
-// tables), hands it to the owner (+0x264) through fn_8008139C, and advances the type to the next of 3.
-void BrainPowerUpEnact(u32 /*0x59*/ a0) {
-    u8* self = (u8*)(uintptr_t)a0;
-    s32 type = *(s32*)(self + 0x284);
-    u8* owner = *(u8**)(self + 0x264);
-    if (type == 10) type = (s32)(RandomU32() & 1) + 1;
-    u8* node = NULL;
-    if ((u32)type <= 9) {
-        switch (type) {
-        case 0:
-            node = (u8*)fn_801D40E0(0x14);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)(node + 4) = owner;
-                *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B638;
-                *(f32*)(node + 0x10) = -1.0f;
-                *(s32*)(node + 8) = 0;
-                *(f32*)(node + 0xC) = 100000.0f;
-            }
-            break;
-        case 1:
-            node = (u8*)fn_801D40E0(0x10);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(f32*)(node + 0xC) = 0.0f;
-                *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B4E8;
-                *(s32*)(node + 8) = 1;
-                *(f32*)(node + 0xC) = lbl_80346720[RaySceneTest(NULL)];
-            }
-            break;
-        case 2:
-            node = (u8*)fn_801D40E0(0x14);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(f32*)(node + 0xC) = 0.0f;
-                *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B600;
-                *(s32*)(node + 0x10) = 2;
-                *(s32*)(node + 8) = 2;
-                *(f32*)(node + 0xC) = lbl_80346710[RaySceneTest(NULL)];
-            }
-            break;
-        case 3:
-            node = (u8*)fn_801D40E0(0x14);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B668;
-                *(s32*)(node + 0x10) = 2;
-                *(s32*)(node + 8) = 3;
-                *(f32*)(node + 0xC) = 100000.0f;
-            }
-            break;
-        case 4:
-            node = (u8*)fn_801D40E0(0x24);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)(node + 4) = owner;
-                *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B5D0;
-                *(s32*)(node + 0x10) = 3;
-                *(s32*)(node + 0x14) = 0;
-                *(s32*)(node + 0x18) = 0;
-                *(f32*)(node + 0x1C) = 0.1f;
-                *(s32*)(node + 8) = 4;
-                *(f32*)(node + 0xC) = 100000.0f;
-                *(f32*)(node + 0x20) = 0.1f;
-            }
-            break;
-        case 5:
-            node = (u8*)fn_801D40E0(0x14);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B5A0;
-                *(u8*)(node + 0x10) = 0;
-                *(s32*)(node + 8) = 5;
-                *(f32*)(node + 0xC) = 3.0f;
-                *(u8*)(node + 0x10) = *(u8*)(owner + 0xC0);
-            }
-            break;
-        case 6:
-            node = (u8*)fn_801D40E0(0x14);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)(node + 4) = owner;
-                *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B570;
-                *(f32*)(node + 0x10) = 1.5f;
-                *(s32*)(node + 8) = 6;
-                *(f32*)(node + 0xC) = 3.0f;
-                *(f32*)(owner + 0xC4) = 1.5f * *(f32*)(owner + 0xC4);
-            }
-            break;
-        case 7:
-            node = (u8*)fn_801D40E0(0x14);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)(node + 4) = owner;
-                *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B548;
-                *(f32*)(node + 0x10) = 3.0f;
-                *(s32*)(node + 8) = 7;
-                *(f32*)(node + 0xC) = 100000.0f;
-            }
-            break;
-        case 8:
-            node = (u8*)fn_801D40E0(0x14);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B518;
-                *(f32*)(node + 0x10) = 0.0f;
-                *(s32*)(node + 8) = 8;
-                *(f32*)(node + 0xC) = 15.0f;
-                f32 lo = lbl_80346730[RaySceneTest(NULL)];
-                f32 hi = lbl_80346740[RaySceneTest(NULL)];
-                *(f32*)(node + 0x10) = lo + ((-hi) + ((hi - (-hi)) * (2.3283064e-10f * (f32)RandomU32())));
-            }
-            break;
-        case 9:
-            node = (u8*)fn_801D40E0(0x18);
-            if (node != NULL) {
-                *(u8**)node = lbl_8035B698;
-                *(u8**)node = lbl_8035B4B8;
-                *(s32*)(node + 8) = 1;
-                *(f32*)(node + 0xC) = 100000.0f;
-                *(u8**)(node + 4) = owner;
-                *(s32*)(node + 0x10) = 0;
-                *(s32*)(node + 0x10) = *(s32*)(*(u8**)(owner + 0x1F4) + 0x264);
-                *(s32*)(node + 0x14) = *(s32*)(*(u8**)(owner + 0x1F4) + 0x268);
-            }
-            break;
-        }
-    }
-    fn_8008139C(*(u8**)(self + 0x264), node);
-    *(s32*)(self + 0x284) = (*(s32*)(self + 0x284) + 1) % 3;
-}
 }  // extern "C"
 
 extern "C" {

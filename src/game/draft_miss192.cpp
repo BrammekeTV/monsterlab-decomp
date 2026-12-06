@@ -21,11 +21,11 @@ typedef void (*VFnPP)(u8*, f32*, f32*);
 extern "C" {
 f32 AnimGetLength(void* anim);                                  // 0x8021EB4C
 f32 AnimGetTime(void* anim);                                    // 0x8021EB44
-void AudioSetPaused(void* audio, int paused);
+
 void* CharacterFind(s32 id);                                    // 0x800E876C
 void ExplorationPromptClear(BOOL animate);
 void HudShowConversation(void* hud, s32 conversation);
-u32 RandomU32(void);
+
 void ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
@@ -42,16 +42,7 @@ s32 WorldGetPhase(void* world);                                 // 0x800D83A8
 void PartInit(u8* p);                                           // 0x8021D320
 void PartDestroy(u8* p, s32 del);                               // 0x8021D374
 void fn_8001AFCC(u8* p);                                         // 0x8001AFCC
-u8* DiggingChallenge_Init(u8* p);                                         // 0x80023884
-u8* SkullPuzzle_Init(u8* p);                                         // 0x80025A28
-u8* BugCatching_Init(u8* p);                                         // 0x80028038
-u8* FieldRepair_Init(u8* p);                                         // 0x8002C83C
-u8* CatchMinigame_Init(u8* p);                                         // 0x8002DE9C
-u8* GemMining_Init(u8* p);                                         // 0x800314F8
-u8* DropCatch_Init(u8* p);                                         // 0x80034084
-u8* fn_80037324(u8* p);                                         // 0x80037324
-u8* fn_80038618(u8* p);                                         // 0x80038618
-u8* fn_80039CF8(u8* p);                                         // 0x80039CF8
+
 void fn_8003E0A4(void);                                         // 0x8003E0A4
 u8* BattleScene_Init(u8* p);                                         // 0x80040824
 void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
@@ -80,14 +71,13 @@ u8* fn_8020EAD4(u8* arg0);                                      // 0x8020EAD4
 void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
 s32 BattleAddListener(u8* battle, u8* x);                             // 0x80213130
 void BattleSetIntroOutro(u8* battle, u8* x);                             // 0x80213150
-s32 fn_802188B8(void* lab, s32 idx);                            // 0x802188B8
+
 void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 void* UTF8ToUCS2String(const char* path, const char* mode);          // 0x80333D50 (fopen)
 s32 fn_80334290(void* obj);                                     // 0x80334290
 void fn_80334458(void* obj, s32 x, s32 y);                      // 0x80334458
 char* fn_80338BC0(char* s, const char* sub);                    // 0x80338BC0 (strstr)
 
-extern u8 gAudio[];
 extern u8 gGame[];
 extern u8 gWorldState[];
 extern u8 lbl_80347A78[];
@@ -122,12 +112,12 @@ extern s32 lbl_805FB0EC;
 extern u32 lbl_805FB0F0;
 extern u8* lbl_805FB0F8;
 extern u8* lbl_805FB0FC;
-extern u8* lbl_805FB134;
+
 extern f32 lbl_803475E0[];
 extern f32 lbl_805FEB0C;
 }
 extern "C++" void CharacterSetMode(Character* c, u32 hash);  // 0x80016284
-extern "C++" void* gLab;                                        // 0x805FBBC8
+
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 extern "C++" u8* gBattle;                                       // 0x805FBBB8
 extern "C++" u8* gSaveSystem;                                   // 0x805FBBE0
@@ -326,169 +316,9 @@ void* OperatingTable_FindZoneObjects(u8* p) {
     return ch;
 }
 
-// Allocates and constructs a lab experiment object, installs it in lbl_805FB134 and switches
-// the save system's game state to `state` (remembering the previous one).
-static void LabStartExperiment(s32 size, u8* (*ctor)(u8*), s32 state) {
-    u8* obj = (u8*)fn_801D40E0(size);
-    if (obj != NULL) {
-        obj = ctor(obj);
-    }
-    lbl_805FB134 = obj;
-    u8* s = gSaveSystem;
-    s32 old = *(s32*)(s + 0x108);
-    *(s32*)(s + 0x10C) = old;
-    *(s32*)(s + 0x108) = state;
-    *(s32*)(s + 0x104) = -1;
-    if (old == -1) {
-        *(s32*)(s + 0x10C) = *(s32*)(s + 0x108);
-    }
-}
-
-// 0x800217B0
-// Starts the lab experiment selected by the screen hash (only in world phase 4): pauses the
-// audio, builds the experiment object and tells the lab which index (0-9, -1 = none) started.
-void ChallengeStart(u32 hash) {
-    s32 idx = -1;
-    if (WorldGetPhase(gGame + 0xD5F0) == 4) {
-        AudioSetPaused(gAudio, 1);
-        switch ((s32)hash) {
-        case 0x6DBCBC22:
-            idx = 0;
-            LabStartExperiment(0xB14, DiggingChallenge_Init, 0x13);
-            break;
-        case 0x7B794FF5:
-            idx = 2;
-            LabStartExperiment(0x230, SkullPuzzle_Init, 0x15);
-            break;
-        case (s32)0xA29FFAEA:
-            idx = 1;
-            LabStartExperiment(0x124, BugCatching_Init, 0x14);
-            break;
-        case 0x6D0FCFD5:
-            idx = 3;
-            LabStartExperiment(0xE8, GemMining_Init, 0x16);
-            break;
-        case (s32)0x92AE284A:
-            idx = 7;
-            LabStartExperiment(0x648, DropCatch_Init, 0x1A);
-            break;
-        case (s32)0xDA5AD4E1:
-            idx = 4;
-            LabStartExperiment(0x6E8, fn_80038618, 0x17);
-            break;
-        case 0x68BAEC35:
-            idx = 5;
-            LabStartExperiment(0x9C8, fn_80039CF8, 0x1B);
-            break;
-        case 0x49D29DC3:
-            idx = 8;
-            LabStartExperiment(0x3D8, FieldRepair_Init, 0x18);
-            *(s32*)(gSaveSystem + 0xA1C) = 0;
-            break;
-        case 0x48012811:
-            idx = 6;
-            LabStartExperiment(0xF88, CatchMinigame_Init, 0x1C);
-            break;
-        case 0x6E59E316:
-            idx = 9;
-            LabStartExperiment(0xA78, fn_80037324, 0x2B);
-            break;
-        }
-    }
-    fn_802188B8(gLab, idx);
-}
-
 // Calls virtual slot 0x2C of the object's controller (the object at +0x138) with the object.
 static void ObjControllerCall(u8* o, s32 arg) {
     (*(VFnI*)(*(u8**)(o + 0x138) + 0x2C))(o, arg);
-}
-
-// 0x80027434
-// Lays out the 8 pickup/target records (stride 0x48 at +0xB0): grid position and
-// size per record with a random initial angle, pushes the values into the linked object, then
-// repositions 4 random free records' objects to their targets.
-void SkullPuzzle_LayoutPieces(u8* p) {
-    s32 off = 0;
-    f32 step = (520.0f - 120.0f) / (f32)5;
-    for (s32 i = 0; i < 8; i++) {
-        u8* rec = *(u8**)(p + 0xB0) + off;
-        u8* obj = *(u8**)(rec + 0x0);
-        s32 row = i % 4;
-        f32 x = 0.0f;
-        if (i < 4) {
-            x += 105.0f;
-            if (row == 3) x += 45.0f;
-        } else {
-            x += 545.0f;
-            if (row == 3) x -= 45.0f;
-        }
-        *(f32*)(rec + 0x1C) = x;
-        *(f32*)(*(u8**)(p + 0xB0) + off + 0x20) = 120.0f + step * (f32)row;
-        *(f32*)(*(u8**)(p + 0xB0) + off + 0x24) = 5.0f + *(f32*)(obj + 0x70);
-        *(f32*)(*(u8**)(p + 0xB0) + off + 0x28) = 50.0f;
-        *(f32*)(*(u8**)(p + 0xB0) + off + 0x2C) = step;
-        *(f32*)(*(u8**)(p + 0xB0) + off + 0x30) = 0.0f;
-        *(f32*)(*(u8**)(p + 0xB0) + off + 0x34) =
-            0.017453292f * (82.0f * (-1.0f + (2.0f * (2.3283064e-10f * (f32)RandomU32()))));
-        rec = *(u8**)(p + 0xB0) + off;
-        obj = *(u8**)rec;
-        *(f32*)(rec + 0x10) = *(f32*)(obj + 0x74);
-        *(f32*)(rec + 0x14) = *(f32*)(obj + 0x78);
-        *(f32*)(rec + 0x18) = *(f32*)(obj + 0x7C);
-        rec = *(u8**)(p + 0xB0) + off;
-        f32 hx = *(f32*)(rec + 0x10) * 0.5f;
-        f32 hy = *(f32*)(rec + 0x14) * 0.5f;
-        f32 hz = *(f32*)(rec + 0x18) * 0.5f;
-        *(f32*)(rec + 0x38) = hx;
-        *(f32*)(rec + 0x3C) = hy;
-        *(f32*)(rec + 0x40) = hz;
-        rec = *(u8**)(p + 0xB0) + off;
-        obj = *(u8**)rec;
-        *(f32*)(obj + 0x74) = *(f32*)(rec + 0x38);
-        *(f32*)(obj + 0x78) = *(f32*)(rec + 0x3C);
-        *(f32*)(obj + 0x7C) = *(f32*)(rec + 0x40);
-        rec = *(u8**)(p + 0xB0) + off;
-        *(f32*)(*(u8**)rec + 0x68) = *(f32*)(rec + 0x1C);
-        *(f32*)(*(u8**)rec + 0x6C) = *(f32*)(rec + 0x20);
-        *(f32*)(*(u8**)rec + 0x70) = *(f32*)(rec + 0x24);
-        *(f32*)(*(u8**)rec + 0x98) = *(f32*)(rec + 0x34);
-        ObjControllerCall(*(u8**)rec, 0x18);
-        ObjControllerCall(*(u8**)(*(u8**)(p + 0xB0) + off), 0x18);
-        ObjControllerCall(*(u8**)(*(u8**)(p + 0xB0) + off), 2);
-        off += 0x48;
-    }
-    RandomU32();
-    for (s32 n = 0; n < 4; n++) {
-        u8* rec = NULL;
-        while (rec == NULL) {
-            s32 a = 0, b = 0, c = 0;
-            rec = *(u8**)(p + 0xB0) + (RandomU32() & 7) * 0x48;
-            u8* obj = *(u8**)rec;
-            if (*(u8*)(rec + 0x44) == 0 && fabsf(*(f32*)(obj + 0x68) - *(f32*)(rec + 0x4)) < 40.0f) {
-                c = 1;
-            }
-            if (c != 0 && fabsf(*(f32*)(*(u8**)rec + 0x6C) - *(f32*)(rec + 0x8)) < 40.0f) {
-                b = 1;
-            }
-            if (b != 0 && fabsf(*(f32*)(*(u8**)rec + 0x98)) < 0.3f) {
-                a = 1;
-            }
-            if (a != 0 || *(u8*)(rec + 0x44) != 0) {
-                rec = NULL;
-            }
-        }
-        *(f32*)(*(u8**)rec + 0x68) = *(f32*)(rec + 0x4);
-        *(f32*)(*(u8**)rec + 0x6C) = *(f32*)(rec + 0x8);
-        *(f32*)(*(u8**)rec + 0x70) = *(f32*)(rec + 0xC);
-        *(f32*)(*(u8**)rec + 0x98) = 0.0f;
-        ObjControllerCall(*(u8**)rec, 0x18);
-        f32 vx = *(f32*)(rec + 0x10);
-        f32 vy = *(f32*)(rec + 0x14);
-        f32 vz = *(f32*)(rec + 0x18);
-        *(f32*)(*(u8**)rec + 0x74) = vx;
-        *(f32*)(*(u8**)rec + 0x78) = vy;
-        *(f32*)(*(u8**)rec + 0x7C) = vz;
-    }
 }
 
 // 0x8003451C

@@ -3,21 +3,6 @@
 // pointers are 32-bit). Float returns are the value the PowerPC code loads into f1.
 #include "types.h"
 
-// 0x80080FC0
-extern "C" f32 fn_80080FC0(u8* a3) {
-    return *(f32*)(a3 + 0x328);
-}
-
-// 0x80080FC8
-extern "C" f32 fn_80080FC8(u8* a3) {
-    return *(f32*)(a3 + 0x328);
-}
-
-// 0x80082A04
-extern "C" f32 fn_80082A04(u8* a3) {
-    return *(f32*)(a3 + 0x390);
-}
-
 // 0x80087FF4
 extern "C" f32 fn_80087FF4(u8* a3) {
     return *(f32*)(a3 + 0x484);
@@ -96,19 +81,6 @@ extern "C" void fn_8008C8C8(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x4C0) = *(f32*)(a4 + 0x0);
     *(f32*)(a3 + 0x4C4) = *(f32*)(a4 + 0x4);
     *(f32*)(a3 + 0x4C8) = *(f32*)(a4 + 0x8);
-}
-
-// 0x80085398
-// Takes f1 off the value at +0xC and sets the flag at +0xC0 of the object at +0x4.
-extern "C" void fn_80085398(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0xC) = *(f32*)(a3 + 0xC) - f1;
-    u8* sub = *(u8**)(a3 + 0x4);
-    *(u8*)(sub + 0xC0) = 1;
-}
-
-// 0x80085414
-extern "C" void fn_80085414(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0xC) = *(f32*)(a3 + 0xC) - f1;
 }
 
 // 0x800B5B20

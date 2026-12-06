@@ -29,11 +29,8 @@ u64   fn_8032FB38(u32 clock, f32 scale);          // 0x8032FB38
 void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));
 extern const f32 lbl_803460C8[];
 extern const f32 lbl_803460D8[];
-extern u8  lbl_80347D88[];
+
 extern u8  lbl_80348FF0[];
-extern f32 lbl_805FD8C8;
-extern f32 lbl_805FD8D0;
-extern f32 lbl_805FD8F0;
 
 extern f32 lbl_805FE178;
 extern f32 lbl_805FFAB8;
@@ -43,31 +40,6 @@ extern f32 lbl_805FFF0C;
 }
 
 extern "C" {
-
-// 0x80085078
-// Prop-state update: when the stored value is negative, swap in the new value and mark the prop;
-// otherwise push the target into the prop state when it changed.
-void fn_80085078(u8* arg0) {
-    f32 v = *(f32*)(arg0 + 0x10);
-    if (v < lbl_805FD8C8) {
-        u8* r4 = *(u8**)(arg0 + 0x4);
-        f32 old = *(f32*)(r4 + 0xBC);
-        *(f32*)(arg0 + 0x10) = old;
-        *(f32*)(r4 + 0xBC) = lbl_805FD8F0;
-        return;
-    }
-    u8* r4b = *(u8**)(arg0 + 0x4);
-    u8* prop = *(u8**)(*(u8**)(r4b + 0x1F4) + 0x264);
-    if (prop != NULL && v != *(f32*)(r4b + 0xBC)) {
-        if (*(s32*)(prop + 0x264) != 1) {
-            *(s32*)(prop + 0x264) = 1;
-            SetPropState(prop, *(u32*)(lbl_80347D88 + 4), 0);
-            *(s32*)(prop + 0x15C) = *(s32*)(prop + 0x15C) | 0x400000;
-        }
-        *(f32*)(*(u8**)(arg0 + 0x4) + 0xBC) = *(f32*)(arg0 + 0x10);
-        *(f32*)(arg0 + 0xC) = lbl_805FD8D0;
-    }
-}
 
 // 0x800B6598
 // Advances the value at +0x2F4 by a ray-table step (scaled by farg0) and clamps +0x2F4 and +0x2F0.

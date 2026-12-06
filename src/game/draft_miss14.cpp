@@ -10,28 +10,21 @@ extern "C" {
 
 void*  EventPost(s32 id, void* sender);                              // 0x801F3918
 BOOL   FighterStatsHasEffect(u8* stats, s32 id);                     // 0x80214050
-int    SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EFC
-s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
-void   UISetText(void* el, const char* text, s32 a);                 // 0x8019EFC8
-void   UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1C
+
 BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F408
 f32    __cvt_ull_flt(u64 v);                                         // 0x8032FA98 (u64 -> float)
-void   CatchObject_Release(void* obj, s32 a);                        // 0x80030A98
-void   ChallengeTickCountdown(f32 farg0);                                       // 0x80021CAC
-void   CatchMinigame_CountResult(u8* g, s32 kind);                                 // 0x8002FE14
 
 void   fn_800E4E80(u8* p, s32 clip);                                 // 0x800E4E80
 void   fn_800E4F84(u8* p);                                           // 0x800E4F84
 u64    fn_801425DC(u8* timer);                                       // 0x801425DC
 f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE30
-s32    fn_8019BC80(u8* arg0, u32 arg1);                              // 0x8019BC80
+
 void*  fn_801B7198(void* anim, s32 a);                               // 0x801B7198
 s32    fn_801ED538(u8* a3);                                          // 0x801ED538
 u8*    fn_801ED6E4(u32 a0);                                          // 0x801ED6E4
 BOOL   fn_801F5220(void);                                            // 0x801F5220
 
 u8     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
-u32    RandomU32(void);
 
 extern u8  gGame[];                  // 0x803B53A0
 extern u8  gWorldState[];            // 0x803E6D00 (holds a pointer to the world block)
@@ -40,10 +33,9 @@ extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 extern u8  lbl_803C4298[];           // 0x803C4298
 extern u8  lbl_805FB768[];           // 0x805FB768 (timer object)
 extern u8* lbl_805FAF78;             // 0x805FAF78 (lightning manager)
-extern s32 lbl_805FAF94;             // 0x805FAF94 (countdown)
-extern u8  lbl_805FAF99;             // 0x805FAF99
+
 extern u32 lbl_805FB0A0;             // 0x805FB0A0 (last disabled HUD input hash)
-extern s32 lbl_805FB6B8;             // 0x805FB6B8
+
 extern u8  lbl_805F9618;             // 0x805F9618 (timer needs init)
 extern u32 lbl_805FB838;             // 0x805FB838 (frame counter, high word)
 extern u32 lbl_805FB83C;             // 0x805FB83C (frame counter, low word)
@@ -195,183 +187,6 @@ s32 CanAffordAction(s32 a0, s32 a1, s32 a2) {
     }
 }
 
-// 0x8005A420
-// Takes the character off the ground: triggers the ground object's leave actions (once when its
-// +0x8C is clear it also sets the entity's airborne flags), then clears the ground link and the
-// velocity block at +0x7B8..0x7CC, with +0x7D0 reset to 1.0.
-void CharacterLeaveGround(u8* arg0) {
-    s32 handle = *(s32*)(arg0 + 0x7B0);
-    u8* g = (u8*)fn_801B7198(&handle, 0);
-    if (g != NULL) {
-        if (*(s32*)(g + 0x8C) == 0) {
-            *(s32*)(arg0 + 0x790) = 1;
-            *(u32*)(arg0 + 0x838) |= 0x02000000;
-        }
-        u8* sub = *(u8**)(g + 0x9C);
-        if (sub != NULL && ((*(u32*)(sub + 0xA4) >> 27) & 0xF)) TriggerDoAction(sub + 0xA4, arg0, g);
-        if ((*(u32*)(g + 0x74) >> 27) & 0xF) TriggerDoAction(g + 0x74, arg0, g);
-    }
-    *(s32*)(arg0 + 0x7B4) = 0;
-    *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
-    *(f32*)(arg0 + 0x7B8) = 0.0f;
-    *(f32*)(arg0 + 0x7BC) = 0.0f;
-    *(f32*)(arg0 + 0x7C0) = 0.0f;
-    *(f32*)(arg0 + 0x7C4) = 0.0f;
-    *(f32*)(arg0 + 0x7C8) = 0.0f;
-    *(f32*)(arg0 + 0x7CC) = 0.0f;
-    *(f32*)(arg0 + 0x7D0) = 1.0f;
-}
-
-// 0x800224C4
-// Counts the base timer (+0x6C) down by dt (previous value kept at +0x74) while it is not negative:
-// refreshes the shown whole-second text, and below 6.0 starts the final countdown (+0x82).
-void CatchMinigame_UpdateBase(void* g, f32 dt) {
-    u8* a = (u8*)g;
-    f32 prev = *(f32*)(a + 0x6C);
-    f32 cur = prev - dt;
-    *(f32*)(a + 0x74) = prev;
-    *(f32*)(a + 0x6C) = cur;
-    if (cur >= 0.0f) {
-        if (*(u8**)(a + 0x68) != NULL) {
-            s32 shownBefore = (s32)prev;
-            s32 shownNow = (s32)cur;
-            if (shownBefore != shownNow) {
-                char buf[32];
-                SysSprintf(buf, "%d", shownNow);
-                UISetText(*(void**)(a + 0x68), buf, 1);
-            }
-        }
-        if (*(u8*)(a + 0x82) == 0) {
-            f32 t = *(f32*)(a + 0x6C);
-            if (t < 6.0f) {
-                *(u8*)(a + 0x82) = 1;
-                s32 secs = (s32)t;
-                lbl_805FAF94 = secs;
-                if (secs >= 5) lbl_805FAF99 = 1;
-            }
-        }
-        if (*(u8*)(a + 0x82) != 0) ChallengeTickCountdown(*(f32*)(a + 0x6C));
-    }
-}
-
-// 0x8002EF4C
-// Updates every object of a lane (list at lane+0xC, next at +0xC): objects that fell below 2.0
-// are released; while the grabber is open (+0x2A4 == 1) and no object was hit yet, the first
-// object overlapping the grabber position is caught (kind 1 closes the grabber and picks it up,
-// other kinds bump it with a rumble) and its slot in the object table (+0xEE4) is freed.
-void CatchMinigame_UpdateLane(void* g, void* lane, BOOL active, f32 dt) {
-    u8* a = (u8*)g;
-    typedef s32 (*HitFn)(void* self, f32* pos);
-    typedef void (*VoidFn)(void* self);
-    typedef void (*ShowFn)(void* self, s32 mode);
-    s32 hit = 0;
-    u8* node = *(u8**)((u8*)lane + 0xC);
-    while (node != NULL) {
-        u8* next = *(u8**)(node + 0xC);
-        (*(VFn*)(*(u8**)node + 0x10))(node, dt);
-        if (*(f32*)(*(u8**)(node + 0x4) + 0x68) < 2.0f) {
-            (*(VoidFn*)(*(u8**)node + 0x14))(node);
-        } else if (*(s32*)(a + 0x2A4) == 1 && active != 0 && hit == 0 && *(s32*)(node + 0x1C) != 5) {
-            u8* grab = *(u8**)(a + 0x27C);
-            f32 pos[3];
-            pos[0] = *(f32*)(grab + 0x68);
-            pos[1] = *(f32*)(grab + 0x6C);
-            pos[2] = *(f32*)(grab + 0x70);
-            hit = (*(HitFn*)(*(u8**)node + 0xC))(node, pos);
-            if (hit != 0) {
-                if (*(s32*)(node + 0x1C) == 1) {
-                    *(s32*)(a + 0x2A4) = 2;
-                    (*(VoidFn*)(*(u8**)(a + 0x4) + 0x64))(a);
-                    *(u8**)(a + 0xF0C) = node;
-                    if (*(s32*)(*(u8**)(a + 0x27C) + 0x10) == 0) {
-                        // grabber state is 2 here, so the "closed grabber" texture is chosen
-                        UIImage_SetTexture((u32)(uintptr_t) * (void**)(*(u8**)(a + 0x27C)),  // lint:ok header takes u32
-                                           (BOOL)UITextureList_GetTexture(0x7AD719E2u, 3));
-                    }
-                    u8* effect = *(u8**)(a + 0x2A0);
-                    if (effect != NULL) {
-                        *(f32*)(effect + 0x68) = *(f32*)(*(u8**)(a + 0x27C) + 0x68);
-                        *(f32*)(*(u8**)(a + 0x2A0) + 0x6C) = *(f32*)(*(u8**)(a + 0x27C) + 0x6C);
-                        u8* e2 = *(u8**)(a + 0x2A0);
-                        (*(ShowFn*)(*(u8**)(e2 + 0x138) + 0x2C))(e2, 0x1A);
-                    }
-                } else {
-                    u8* gr = *(u8**)(a + 0x27C);
-                    if (*(s32*)(gr + 0x10) != 0) fn_8019BC80(gr, 0);
-                    *(s32*)(a + 0x2A8) = 0;
-                    UIWidgetPlayAnimLoop(*(void**)(a + 0x27C), 0xA8D5FBDFu, 10);
-                    CatchMinigame_CountResult(a, *(s32*)(node + 0x1C));
-                    TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.1f, 4);
-                }
-                (*(VoidFn*)(*(u8**)node + 0x14))(node);
-                s32 slot = *(s32*)(node + 0x10);
-                if (slot > -1 && slot < 10) {
-                    u8* obj = *(u8**)(a + slot * 4 + 0xEE4);
-                    if (obj != NULL) {
-                        (*(VoidFn*)(*(u8**)obj + 0x14))(obj);
-                        CatchObject_Release(obj, 0);
-                    }
-                    *(s32*)(node + 0x10) = -1;
-                }
-            }
-        }
-        node = next;
-    }
-}
-
-// 0x8002FFBC
-// Scrolls the two background strips left (speeds at +0x2AC/+0x2B0) and moves them on the widgets;
-// when a strip has scrolled a full 640 width off-screen it wraps by 640 and swaps its list entries.
-void CatchMinigame_UpdateObjects(void* g, f32 dt) {
-    u8* a = (u8*)g;
-    typedef void (*ShowFn)(void* self, s32 mode);
-    for (s32 i = 0; i < 2; i++) {
-        u8* w1 = *(u8**)(a + i * 4 + 0x284);
-        *(f32*)(w1 + 0x68) = *(f32*)(w1 + 0x68) - dt * *(f32*)(a + 0x2AC);
-        w1 = *(u8**)(a + i * 4 + 0x284);
-        (*(ShowFn*)(*(u8**)(w1 + 0x138) + 0x2C))(w1, 0x18);
-        u8* w2 = *(u8**)(a + i * 4 + 0x28C);
-        *(f32*)(w2 + 0x68) = *(f32*)(w2 + 0x68) - dt * *(f32*)(a + 0x2B0);
-        w2 = *(u8**)(a + i * 4 + 0x28C);
-        (*(ShowFn*)(*(u8**)(w2 + 0x138) + 0x2C))(w2, 0x18);
-    }
-    u8* s1 = *(u8**)(a + 0x284);
-    f32 x1 = 640.0f + *(f32*)(s1 + 0x68);
-    if (!(x1 >= 0.0f)) {
-        *(f32*)(s1 + 0x68) = 640.0f + x1;
-        *(u8**)(a + 0x284) = *(u8**)(a + 0x288);
-        *(u8**)(a + 0x288) = s1;
-    }
-    u8* s2 = *(u8**)(a + 0x28C);
-    f32 x2 = 640.0f + *(f32*)(s2 + 0x68);
-    if (!(x2 >= 0.0f)) {
-        *(f32*)(s2 + 0x68) = 640.0f + x2;
-        *(u8**)(a + 0x28C) = *(u8**)(a + 0x290);
-        *(u8**)(a + 0x290) = s2;
-    }
-}
-
-// 0x80030414
-// Puts a catch object on the lane start (x, y from target, z = 10.0), shows it, picks a random
-// variant (0..2) at +0x24, activates it (+0x20), plays widget mode 0x1A and calls virtual slot 0x1C
-// with the speed.
-void CatchObject_Launch(void* obj, const f32 target[3], f32 speed) {
-    u8* o = (u8*)obj;
-    typedef void (*ShowFn)(void* self, s32 mode);
-    typedef void (*LaunchFn)(void* self, f32 speed);
-    u8* widget = *(u8**)(o + 0x4);
-    *(f32*)(widget + 0x68) = target[0];
-    *(f32*)(widget + 0x6C) = target[1];
-    *(f32*)(widget + 0x70) = 10.0f;
-    fn_8019BC80(*(u8**)(o + 0x4), 0);
-    u32 r = RandomU32();
-    *(u8*)(o + 0x20) = 1;
-    *(s32*)(o + 0x24) = (s32)(r % 3);
-    widget = *(u8**)(o + 0x4);
-    (*(ShowFn*)(*(u8**)(widget + 0x138) + 0x2C))(widget, 0x1A);
-    (*(LaunchFn*)(*(u8**)o + 0x1C))(o, speed);
-}
-
 // 0x8007472C
 // Maps an experiment type (0..11) to its castle access id; -1 when out of range.
 u32 /*0x4F*/ CastleAccessFromExperimentType(u32 /*0x4D*/ a0) {
@@ -441,26 +256,6 @@ void CameraShake(void* a0, f32 a1, f32 a2, f32 a3) {
 // Identical to CameraShake in the original code.
 void CameraShakeSynced(void* a0, f32 a1, f32 a2, f32 a3) {
     CameraShakeImpl((u8*)a0, a1, a2, a3);
-}
-
-// 0x800EF8B8
-// Returns the hash of the ground material below the entity, from the 4-bit index at
-// +0x748 (bits 12..15): goo, grass, water, wood, 0xB5CE36F5, metal, tile, dirt, 0x1A811CBE;
-// anything else is "default".
-u32 CharacterGetGroundMatBelow(u32 /*0x2E*/ a0) {
-    u8* p = (u8*)(uintptr_t)a0;
-    switch ((*(u32*)(p + 0x748) >> 12) & 0xF) {
-    case 1:  return 0x1B164D9Cu;  // "goo"
-    case 2:  return 0x5F595D43u;  // "grass"
-    case 3:  return 0x0C67D66Au;  // "water"
-    case 4:  return 0x0A08F4B9u;  // "wood"
-    case 5:  return 0xB5CE36F5u;
-    case 6:  return 0x37363679u;  // "metal"
-    case 7:  return 0x401A44B0u;  // "tile"
-    case 8:  return 0xAEF20C02u;  // "dirt"
-    case 9:  return 0x1A811CBEu;
-    default: return 0xDC1BFEC5u;  // "default"
-    }
 }
 
 // 0x801D8C04

@@ -45,11 +45,9 @@ extern const char lbl_80358538[];   // 0x80358538 (name string)
 extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
 extern u8  lbl_8047C790[];          // 0x8047C790 (effect entry list)
 extern u8  lbl_8047C7D8[];          // 0x8047C7D8
-extern u8  lbl_803466B0[];          // 0x803466B0 (f32 table)
+
 extern f32 lbl_803462C8[];          // 0x803462C8 (f32 table, element 0 is also a scalar)
-extern f32 lbl_80346640[];          // 0x80346640 (f32 table)
-extern f32 lbl_80346650[];          // 0x80346650 (f32 table)
-extern f32 lbl_80346660[];          // 0x80346660 (f32 table)
+
 extern u8  lbl_805FBB34;            // 0x805FBB34 (flag byte)
 extern f32 lbl_805FCD88;            // 0x805FCD88 (float constant)
 extern f32 lbl_805FCD90;            // 0x805FCD90 (float constant, 0.5)
@@ -184,28 +182,6 @@ void fn_8004CC3C(u8* arg0, s32 arg1) {
         }
     }
     AiCharacter_Deactivate(arg0, arg1);
-}
-
-// 0x80084C18
-// Blend value at +0x26C: a table lookup when the byte at +0x285 is set, otherwise the smaller of
-// the table value and (lbl_80346640 - lbl_80346650 * int field) chosen by RaySceneTest indices.
-void fn_80084C18(u8* arg0) {
-    f32 v;
-    if (arg0[0x285] != 0) {
-        v = ((f32*)lbl_803466B0)[RaySceneTest(arg0)];
-    } else {
-        s32 i0 = RaySceneTest(arg0);
-        f32 f30 = lbl_80346640[i0];
-        s32 i1 = RaySceneTest((void*)(intptr_t)i0);
-        f32 f31 = lbl_80346650[i1];
-        s32 i2 = RaySceneTest((void*)(intptr_t)i1);
-        v = lbl_80346660[i2];
-        f32 t = f30 - f31 * (f32)*(s32*)(*(u8**)(arg0 + 0x264) + 0x334);
-        if (t <= v) {
-            v = t;
-        }
-    }
-    *(f32*)(arg0 + 0x26C) = v;
 }
 
 // 0x8009A548

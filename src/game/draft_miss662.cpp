@@ -7,7 +7,7 @@
 #include "types.h"
 
 extern "C++" void* gEventMgr;           // 0x805FB6C8
-extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
+
 extern "C++" f32   GetOne(void);        // 0x80014208 (session.cpp defines it with C++ linkage)
 
 extern "C" {
@@ -16,29 +16,23 @@ s32  PlaySoundAt(void* sound, int a, const void* pos, int b);                   
 u32  RandomU32(void);                                                                         // 0x80143460
 s32  TriggerDoAction(void* action, void* a1, void* a2);                                       // 0x801E0054
 void AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);                                             // 0x800602E8
-void* AiCharacterFindNearestTarget(u8* p);                                                                     // 0x80060A28
+
 void fn_801B62D8(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0);                // 0x801B62D8
-BOOL fn_801C6634(u8* col);                                                                    // 0x801C6634
-u8*  fn_801C668C(u8* key);                                                                    // 0x801C668C
-void fn_801C6724(u8* out, u8* obj, s32 zone);                                                 // 0x801C6724
-void fn_801C6838(u8* out, u8* a, u8* b);                                                      // 0x801C6838
+
 u8*  fn_801C6BCC(u8* key);                                                                    // 0x801C6BCC
 void fn_801C6C80(u8* out, u8* rec, u8* color, u8* obj);                                       // 0x801C6C80 (4th arg: object pointer in these callers)
 s32  fn_801C71EC(u8* key);                                                                    // 0x801C71EC
 void fn_801ED34C(u8* arg0, s32 arg1);                                                         // 0x801ED34C
-f64  fn_8033F1F4(f64 x);                                                                      // 0x8033F1F4 (MSL acos)
+
 s32  rand(void);                                                                              // 0x80337150
 
 extern u8  gFlag805FB948;       // 0x805FB948
 extern u8  gWorldState[];       // 0x803E6D00 (first word: world block pointer)
 extern f32 lbl_8035A080[];      // 0x8035A080 (4 floats)
-extern u8  lbl_803C54F0[];      // 0x803C54F0 (16 records of 0x18 bytes)
+
 extern u32 lbl_805FB854;        // 0x805FB854 (32-bit frame counter)
 extern u32 lbl_805FB9A4;        // 0x805FB9A4 (lock flag)
-extern f32 lbl_805FD3F0;        // 0x805FD3F0 (0.0f)
-extern f32 lbl_805FD3FC;        // 0x805FD3FC (1.0f)
-extern f32 lbl_805FD404;        // 0x805FD404 (-1.0f)
-extern f32 lbl_805FD420;        // 0x805FD420 (2/pi)
+
 extern f32 lbl_805FD4E8;        // 0x805FD4E8 (0.0f)
 extern f32 lbl_805FD598;        // 0x805FD598 (0.0f)
 extern f32 lbl_805FD59C;        // 0x805FD59C (80.0f)
@@ -46,7 +40,7 @@ extern f32 lbl_805FD5A0;        // 0x805FD5A0 (0.0001f)
 extern f32 lbl_805FD5A4;        // 0x805FD5A4 (-0.0001f)
 extern f32 lbl_805FD5A8;        // 0x805FD5A8 (1.0f)
 extern f32 lbl_805FD5B0;        // 0x805FD5B0 (2^-32)
-extern f32 lbl_805FFD28;        // 0x805FFD28 (minimum squared reach)
+
 }
 
 static const u32 kHashEnter = 0x4E2402DEu;  // "Enter"
@@ -57,290 +51,7 @@ static void Key4(u8* dst, const u8* src) {
     memcpy(dst, src, 4);
 }
 
-// The key at arg1+8 (the chosen waypoint) is reachable from the key at arg0+0xBA0 (the current
-// one): either they match in the first two bytes or fn_801C6838 yields a valid link.
-static BOOL KeyReachable(u8* arg0, u8* arg1) {
-    u8 cur[4];
-    u8 dst[4];
-    u8 link[4];
-    u8 b0 = *(u8*)(arg1 + 0x8);
-    u8 b1 = *(u8*)(arg1 + 0x9);
-    if (b0 == *(u8*)(arg0 + 0xBA0) && b1 == *(u8*)(arg0 + 0xBA1)) {
-        return 1;
-    }
-    Key4(dst, arg1 + 0x8);
-    Key4(cur, arg0 + 0xBA0);
-    fn_801C6838(link, cur, dst);
-    return fn_801C6634(link);
-}
-
 extern "C" {
-
-// 0x8005E694
-// Picks the waypoint the walker heads for: takes the object at arg1+0x14 (or looks one up with
-// AiCharacterFindNearestTarget), validates it, then chooses the target key into arg1+8 and the aim point into
-// arg0+0xB88. Returns 1 when a target was set, 0 otherwise.
-s32 AiGoal_PickWaypointTarget(u8* arg0, u8* arg1) {
-    u8 tmp[4];
-
-    *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~8;
-    u8* o = *(u8**)(arg1 + 0x14);
-    if (o != NULL && (*(s32(**)(u8*))(*(u8**)o + 0x4C))(o) == 0 &&
-        *(s32*)(arg1 + 0x0) != (s32)0x4553808C) {
-        *(void**)(arg1 + 0x10) = *(void**)(arg1 + 0x14);
-    } else {
-        *(void**)(arg1 + 0x10) = AiCharacterFindNearestTarget(arg0);
-    }
-    u8* t = *(u8**)(arg1 + 0x10);
-    if (t == NULL || (*(s32(**)(u8*))(*(u8**)t + 0x4C))(t) != 0) {
-        return 0;
-    }
-
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + *(u16*)(*(u8**)(arg0 + 0x4) + 0x30) * gZoneResourceSize;
-    s32 skip = 0;
-    if (*(u8*)(zone + 0xC0) == 0 || (*(s32*)(arg0 + 0xA08) & 1) || (*(s32*)(arg0 + 0xA08) & 0x20)) {
-        skip = 1;
-    }
-    if (skip == 0) {
-        u8* r = *(u8**)(arg1 + 0x10);
-        if (*(s32*)(*(u8**)(r + 0x4) + 0x1C) & 0x20) {
-            bool useA = false;
-            if (fn_801C6634(r + 0xBA4)) {
-                if (*(s32*)(arg0 + 0xA08) & 2) {
-                    useA = true;
-                } else if (*(u8*)(r + 0xBA0) == *(u8*)(arg0 + 0xBA4) &&
-                           *(u8*)(r + 0xBA1) == *(u8*)(arg0 + 0xBA5)) {
-                    useA = true;
-                }
-            }
-            if (useA) {
-                *(u8*)(arg1 + 0x8) = *(u8*)(r + 0xBA4);
-                *(u8*)(arg1 + 0x9) = *(u8*)(r + 0xBA5);
-                *(u16*)(arg1 + 0xA) = *(u16*)(r + 0xBA6);
-            } else if (fn_801C6634(r + 0xBA0)) {
-                *(u8*)(arg1 + 0x8) = *(u8*)(r + 0xBA0);
-                *(u8*)(arg1 + 0x9) = *(u8*)(r + 0xBA1);
-                *(u16*)(arg1 + 0xA) = *(u16*)(r + 0xBA2);
-            } else {
-                return 0;
-            }
-        } else {
-            fn_801C6724(tmp, r + 0x18, *(u16*)(*(u8**)(r + 0x4) + 0x30));
-            *(u8*)(arg1 + 0x8) = tmp[0];
-            *(u8*)(arg1 + 0x9) = tmp[1];
-            *(u16*)(arg1 + 0xA) = *(u16*)(tmp + 2);
-        }
-        if (!(*(s32*)(arg0 + 0xA08) & 1)) {
-            *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~2;
-        }
-        if (!KeyReachable(arg0, arg1)) {
-            *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~8;
-            return 0;
-        }
-    }
-
-    u8* r = *(u8**)(arg1 + 0x10);
-    f32* aim = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)r + 0x44))(r, arg0 + 0x18, arg0);
-    *(f32*)(arg0 + 0xB88) = aim[0];
-    *(f32*)(arg0 + 0xB8C) = aim[1];
-    *(f32*)(arg0 + 0xB90) = aim[2];
-    *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) | 8;
-    return 1;
-}
-
-// 0x8005E96C
-// Walker steering towards a fixed point (record of lbl_803C54F0 or the object at arg1+0x10):
-// counts down the timer at arg1+0x18, then (zone with waypoint data) picks the neighbouring
-// waypoint whose direction best matches the heading to the target, or (no data) aims straight
-// past the target. Returns 1 when a heading was set, 0 when it gave up.
-s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
-    f32 tx, ty, tz;
-    u8* e = lbl_803C54F0 + *(u8*)(arg0 + 0xB86) * 0x18;
-    if (*(f32*)(e + 0x10) >= *(f32*)(arg1 + 0x1C)) {
-        tx = *(f32*)(e + 0x0);
-        ty = *(f32*)(e + 0x4);
-        tz = *(f32*)(e + 0x8);
-    } else {
-        u8* o = *(u8**)(arg1 + 0x10);
-        if (o == NULL) return 0;
-        tx = *(f32*)(o + 0x18);
-        ty = *(f32*)(o + 0x1C);
-        tz = *(f32*)(o + 0x20);
-    }
-
-    f32 remain = *(f32*)(arg1 + 0x18) - *(f32*)(arg0 + 0x24);
-    *(f32*)(arg1 + 0x18) = remain;
-    if (remain <= lbl_805FD3F0) {
-        EventSend(gEventMgr, arg0, arg0, 0x9C44ADFDu, 0, 0, 1, 0);
-        return 0;
-    }
-
-    u8* pos = *(u8**)(arg0 + 0x4);
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + *(u16*)(pos + 0x30) * gZoneResourceSize;
-    if (*(u8*)(zone + 0xC0) == 0) {
-        // No waypoint data: aim at the mirror image of the target about the position.
-        f32 px = *(f32*)(pos + 0x0);
-        f32 py = *(f32*)(pos + 0x4);
-        f32 pz = *(f32*)(pos + 0x8);
-        f32 dx = px - tx;
-        f32 dy = py - ty;
-        f32 dz = pz - tz;
-        f32 ax = (px + dx) + lbl_805FD3F0;
-        f32 ay = (py + dy) + lbl_805FD3FC;
-        f32 az = (pz + dz) + lbl_805FD3F0;
-        s32 flags = *(s32*)(arg0 + 0xA08);
-        *(f32*)(arg0 + 0xB88) = ax;
-        *(f32*)(arg0 + 0xB8C) = ay;
-        *(f32*)(arg0 + 0xB90) = az;
-        *(s32*)(arg0 + 0xA08) = flags | 8;
-        return 1;
-    }
-
-    s32 search = 0;
-    if (!fn_801C6634(arg1 + 0x8) || (*(s32*)(arg0 + 0xA08) & 2)) {
-        search = 1;
-    } else {
-        s32 f838 = *(s32*)(arg0 + 0x838);
-        if ((f838 & 8) || (f838 & 0x10)) search = 1;
-    }
-    if (search) {
-        u8* cur = fn_801C668C(arg0 + 0xBA0);
-        if (cur != NULL && *(u8*)(cur + 0x14) != 0) {
-            u8* p0 = *(u8**)(arg0 + 0x4);
-            f32 cx = tx - *(f32*)(p0 + 0x0);
-            f32 cy = ty - *(f32*)(p0 + 0x4);
-            f32 cz = tz - *(f32*)(p0 + 0x8);
-            f32 best = lbl_805FD3F0;
-            f32 cl2 = (cz * cz) + ((cx * cx) + (cy * cy));
-            f32 clen = (cl2 <= lbl_805FD3F0) ? lbl_805FD3F0 : (f32)sqrt((f64)cl2);   // original: frsqrte + 2 Newton steps
-            u8* link = cur;
-            u8* key = cur + 0x16;
-            for (s32 i = 0; i < (s32)*(u8*)(cur + 0x14); i++) {
-                u8* n = fn_801C668C(key);
-                u8* p1 = *(u8**)(arg0 + 0x4);
-                f32 dx = *(f32*)(n + 0x4) - *(f32*)(p1 + 0x0);
-                f32 dy = *(f32*)(n + 0x8) - *(f32*)(p1 + 0x4);
-                f32 dz = *(f32*)(n + 0xC) - *(f32*)(p1 + 0x8);
-                f32 l2 = (dz * dz) + ((dx * dx) + (dy * dy));
-                f32 dot = (dz * cz) + ((dx * cx) + (dy * cy));
-                f32 len = (l2 <= lbl_805FD3F0) ? lbl_805FD3F0 : (f32)sqrt((f64)l2);
-                f32 prod = len * clen;
-                f32 ang;
-                if (prod <= lbl_805FD3F0) {
-                    ang = lbl_805FD3F0;
-                } else {
-                    f32 c = dot / prod;
-                    if (c < lbl_805FD404) c = lbl_805FD404;
-                    else if (c > lbl_805FD3FC) c = lbl_805FD3FC;
-                    ang = lbl_805FD420 * (f32)fn_8033F1F4((f64)c);
-                }
-                if (ang > best) {
-                    best = ang;
-                    *(u8*)(arg1 + 0x8) = *(u8*)(link + 0x16);
-                    *(u8*)(arg1 + 0x9) = *(u8*)(link + 0x17);
-                    *(u16*)(arg1 + 0xA) = *(u16*)(link + 0x18);
-                    u8* c0 = fn_801C668C(arg0 + 0xBA0);
-                    if (c0 != NULL) {
-                        f32 x = *(f32*)(c0 + 0x4);
-                        f32 y = *(f32*)(c0 + 0x8);
-                        f32 z = *(f32*)(c0 + 0xC);
-                        *(f32*)(arg0 + 0xB94) = x;
-                        *(f32*)(arg0 + 0xB98) = y;
-                        *(f32*)(arg0 + 0xB9C) = z;
-                        *(f32*)(arg0 + 0x9E8) = x;
-                        *(f32*)(arg0 + 0x9EC) = y;
-                        *(f32*)(arg0 + 0x9F0) = z;
-                    }
-                    *(s32*)(arg0 + 0xA08) = (*(s32*)(arg0 + 0xA08) | 0x10) & ~2;
-                }
-                key += 4;
-                link += 4;
-            }
-        }
-        if (!fn_801C6634(arg1 + 0x8)) return 0;
-    }
-    return 1;
-}
-
-// 0x8005EED4
-// Steps the walker along its current waypoint record (key at arg1+0xC): sets the aim point
-// (arg0+0xB88) and the flag bits, and when within reach of the record fires its trigger
-// (record+0x40), advances to the next key and re-validates the chosen waypoint (arg1+8).
-// Returns 1 on success, 0 when the key has no record or the next waypoint is unreachable.
-s32 AiGoal_FollowWaypoints(u8* arg0, u8* arg1) {
-    u8 key[4];
-    u8 out[4];
-    u8 col[4];
-    u8 tmp[4];
-
-    Key4(key, arg1 + 0xC);
-    u8* rec = fn_801C6BCC(key);
-    if (rec == NULL) return 0;
-
-    u8* host = *(u8**)(arg0 + 0xA14);
-    if (*(u8*)(arg0 + 0xB84) == 1 && host != NULL) {
-        f32* aim = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)host + 0x44))(host, arg0 + 0x18, arg0);
-        *(f32*)(arg0 + 0xB88) = aim[0];
-        *(f32*)(arg0 + 0xB8C) = aim[1];
-        *(f32*)(arg0 + 0xB90) = aim[2];
-    } else {
-        *(f32*)(arg0 + 0xB88) = *(f32*)(rec + 0x18);
-        *(f32*)(arg0 + 0xB8C) = *(f32*)(rec + 0x1C);
-        *(f32*)(arg0 + 0xB90) = *(f32*)(rec + 0x20);
-    }
-    s32 flags = *(s32*)(arg0 + 0xA08) | 8;
-    *(s32*)(arg0 + 0xA08) = flags;
-    if (*(s32*)(rec + 0x14) & 1) {
-        *(s32*)(arg0 + 0xA08) = flags | 4;
-    } else {
-        *(s32*)(arg0 + 0xA08) = flags & ~4;
-    }
-
-    u8* pos = *(u8**)(arg0 + 0x4);
-    f32 reach = *(f32*)(rec + 0x30) * *(f32*)(rec + 0x30);
-    f32 dx = *(f32*)(rec + 0x18) - *(f32*)(pos + 0x0);
-    f32 dy = *(f32*)(rec + 0x1C) - *(f32*)(pos + 0x4);
-    f32 dz = *(f32*)(rec + 0x20) - *(f32*)(pos + 0x8);
-    if (reach < lbl_805FFD28) reach = lbl_805FFD28;
-    if (!((dz * dz) + ((dx * dx) + (dy * dy)) >= reach)) {
-        // Within reach: pick the next key from arg0's key at +0xBD4 and swap it with arg1's key.
-        u16 savedH = *(u16*)(arg1 + 0xE);
-        u8  savedB = *(u8*)(arg1 + 0xD);
-        u8  savedA = *(u8*)(arg1 + 0xC);
-        *(u16*)(col + 2) = *(u16*)(arg0 + 0xBD6);
-        col[1] = *(u8*)(arg0 + 0xBD5);
-        col[0] = *(u8*)(arg0 + 0xBD4);
-        fn_801C6C80(out, rec, col, arg0);
-        *(u16*)(arg1 + 0xE) = *(u16*)(out + 2);
-        *(u8*)(arg1 + 0xD) = out[1];
-        *(u8*)(arg1 + 0xC) = out[0];
-        *(u16*)(arg0 + 0xBD6) = savedH;
-        *(u8*)(arg0 + 0xBD5) = savedB;
-        *(u8*)(arg0 + 0xBD4) = savedA;
-        TriggerDoAction(rec + 0x40, arg0, NULL);
-        *(u8*)(arg1 + 0x8) = 0xFF;
-        *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~2;
-        Key4(key, arg1 + 0xC);
-        rec = fn_801C6BCC(key);
-        if (rec == NULL) return 0;
-    }
-
-    if (!(*(s32*)(arg0 + 0xA08) & 4) && !fn_801C6634(arg1 + 0x8)) {
-        *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~2;
-        if (fn_801C6634(rec + 0x3C)) {
-            *(u8*)(arg1 + 0x8) = *(u8*)(rec + 0x3C);
-            *(u8*)(arg1 + 0x9) = *(u8*)(rec + 0x3D);
-            *(u16*)(arg1 + 0xA) = *(u16*)(rec + 0x3E);
-        } else {
-            fn_801C6724(tmp, rec + 0x18, *(u16*)(*(u8**)(arg0 + 0x4) + 0x30));
-            *(u8*)(arg1 + 0x8) = tmp[0];
-            *(u8*)(arg1 + 0x9) = tmp[1];
-            *(u16*)(arg1 + 0xA) = *(u16*)(tmp + 2);
-        }
-        if (!KeyReachable(arg0, arg1)) return 0;
-    }
-    return 1;
-}
 
 // 0x8006A2D0
 // Damage entry point: applies amount farg0 (arg2 = damage kind) from attacker arg1 to arg0.

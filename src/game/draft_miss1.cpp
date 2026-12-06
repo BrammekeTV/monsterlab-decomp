@@ -438,37 +438,6 @@ s32 AnimSetFindClip(u8* set, u32 key) {
     return -1;
 }
 
-// 0x800E876C
-// Looks up a character by handle in the loaded zones (the two zone slots, each with two entry
-// lists at +0x120 / +0x12C). Logs when it is not found.
-u8* CharacterFind(u32 id) {
-    s32 slot = 0;
-    u8* found = NULL;
-    u8* world = *(u8**)gWorldState;
-    while (slot < 2 && found == NULL) {
-        u8* zone = *(u8**)(world + 0x1A4) + slot * gZoneResourceSize;
-        s32 i = 0;
-        while (i < *(s32*)(zone + 0x94)) {
-            found = *(u8**)(*(u8**)(zone + 0x120) + i * 4);
-            if (found != NULL && *(u32*)(found + 0x2C) == id) break;
-            found = NULL;
-            i++;
-        }
-        if (found == NULL) {
-            i = 0;
-            while (i < *(s32*)(zone + 0x98)) {
-                found = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
-                if (found != NULL && *(u32*)(found + 0x2C) == id) break;
-                found = NULL;
-                i++;
-            }
-        }
-        slot++;
-    }
-    if (found == NULL) GameLog(3, 0, "Could not find character %s\n", FormatHashString(id));
-    return found;
-}
-
 // 0x801E0054
 // Runs a trigger action word: bits 1-4 give the kind, the low 18 bits the index. Kind 2 runs the
 // action from a zone's action table (zone id in bits 5-13); kind 4 calls a registered script

@@ -25,17 +25,6 @@ extern "C" void fn_8000B8FC(u8* a3, s32 a4) {
     *(u32*)(a3 + 0x148) = flags;
 }
 
-// 0x800531BC
-extern "C" void fn_800531BC(u8* a3, s32 a4) {
-    u32 flags = *(u32*)(a3 + 0x838);
-    if (a4 != 0) {
-        flags |= 0x02000000;
-    } else {
-        flags &= ~0x02000000u;
-    }
-    *(u32*)(a3 + 0x838) = flags;
-}
-
 // 0x8003CB08
 // Reads the byte at the object's start and clears it.
 extern "C" u8 fn_8003CB08(u8* a3) {
@@ -56,15 +45,6 @@ extern "C" u8* fn_800526D4(u8* a3) {
     return a3 + 0x24;
 }
 
-// 0x8005F444
-// Returns the byte at +2 when the flag bit at +0 is set, else -1.
-extern "C" s32 BoneRefGetIndex(u8* a3) {
-    if ((*(u16*)a3 & 1) != 0) {
-        return *(u8*)(a3 + 0x2);
-    }
-    return -1;
-}
-
 // 0x8006B9CC
 // 1 when the object's sub-record (at +0x160, then +0x4) has bit 2 set in its word at +0x20, else 0.
 extern "C" s32 fn_8006B9CC(u8* a3) {
@@ -77,19 +57,6 @@ extern "C" s32 fn_8006B9CC(u8* a3) {
         return 0;
     }
     return 1;
-}
-
-// 0x8005C148
-// Address of entry a4 in the 0x30-byte table at +0x4.
-extern "C" u8* SkeletonGetBone(u8* a3, s32 a4) {
-    u8* table = *(u8**)(a3 + 0x4);
-    return table + (u32)a4 * 0x30u;
-}
-
-// 0x800533A4
-extern "C" u32 fn_800533A4(u8* a3) {
-    u8* sub = *(u8**)(a3 + 0x4);
-    return (u32)sub + 0xC;
 }
 
 // 0x8003CAE0
@@ -139,11 +106,6 @@ extern "C" s32 fn_800294B4(void) {
 // 0x8002AC70
 extern "C" s32 fn_8002AC70(void) {
     return 1;
-}
-
-// 0x80030AA0
-extern "C" s32 fn_80030AA0(void) {
-    return 0;
 }
 
 // 0x8004B574

@@ -2,9 +2,7 @@
 #include "types.h"
 
 extern "C" {
-void  fn_8002238C(void);                                                       // 0x8002238C
-void  CatchMinigame_UpdateObjects(void* g, f32 dt);                            // 0x8002FFBC
-void  CatchMinigame_UpdateLane(void* g, void* lane, BOOL active, f32 dt);      // 0x8002EF4C
+
 void  OSReport(const char* fmt, ...);
 u32   OSGetBusClock(void);                                                     // reads 0x800000F8
 void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));
@@ -16,7 +14,7 @@ void  WPADControlMotor(s32 chan, u32 command);                                 /
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                                // 0x801D426C
 void* fn_8010B184(void* p, s32 del);                                          // 0x8010B184
-void  CharacterBase_Deactivate(u8* p, s32 mode);
+
 void  fn_8006FAF4(u8* p, s32 a);
 u8*   fn_80076FCC(s32 a, s32 b);
 void  fn_800C6EFC(u8* p);
@@ -30,7 +28,7 @@ void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);
 void  fn_801ACD08(u8* a, u8* b, u8* out, f32 x, f32 y);
 u8*   fn_801B3308(void);
 void  fn_801B3378(u8* p, u8* key);
-s32   fn_801C3E88(u8* tbl, u8* handle);
+
 void* fn_801EF6E8(u8* obj, s32 a, s32 v);
 u8*   fn_801FAB3C(u8* p, s32 del);
 void  fn_80234418(void* p);
@@ -39,11 +37,11 @@ void  OSUnlockMutex(u8* p);
 
 extern u8 lbl_8035A950[];
 extern const char lbl_80387380[];
-extern u8 lbl_8047C7AC[];
+
 extern u8 lbl_80556A98[];
 extern u8 lbl_80556AE0[];
 extern u8 lbl_805FAFC8[];   // s32 word
-extern u8 lbl_805FB118[];   // pointer slot
+
 extern u8 lbl_805FB138[];   // pointer slot
 
 extern f32 lbl_805FFAC0;    // float constant, the 1/3 factor of the average at +0x3C
@@ -90,51 +88,6 @@ s32 BugCatchCurvedTarget_Respawn(u8* p) {
         i++;
     }
     return 1;
-}
-
-// 0x8002F720
-// Per-frame update of the catch mini-game: objects, both lanes, then copies two floats
-// from the source record at +0xF0C into the object at +0x294 and runs its slot 0x2C.
-void CatchMinigame_UpdateCatcher(u8* p, f32 dt) {
-    fn_8002238C();
-    CatchMinigame_UpdateObjects(p, dt);
-    CatchMinigame_UpdateLane(p, p + 0x90, *(u8*)(p + 0xF74), dt);
-    CatchMinigame_UpdateLane(p, p + 0xC8, *(u8*)(p + 0xF74) == 0, dt);
-
-    u8* a = *(u8**)(p + 0x294);
-    if (a != NULL) {
-        u8* b = *(u8**)(p + 0xF0C);
-        if (b != NULL) {
-            u8* src = *(u8**)(b + 0x4);
-            *(f32*)(a + 0x68) = *(f32*)(src + 0x68);
-            *(f32*)(a + 0x6C) = *(f32*)(src + 0x6C);
-            (*(void (**)(u8*, s32))(*(u8**)(a + 0x138) + 0x2C))(a, 0x1A);
-        }
-    }
-}
-
-// 0x8005DB68
-// When arg1 is set, clears the two slots at +0xC2C/+0xC34 (releasing the handle at +0xC34
-// through fn_801C3E88) and clears the global current pointer if it is p. Returns the last result.
-s32 AiCharacter_Deactivate(u8* p, s32 arg1) {
-    CharacterBase_Deactivate(p, arg1);
-    s32 r = 0; // CharacterBase_Deactivate returns nothing; leftover r3 is not modelled
-    if (arg1 != 0) {
-        if (*(u8**)lbl_805FB118 == p) {
-            *(u8**)lbl_805FB118 = NULL;
-        }
-        u8* slot = p;
-        for (s32 i = 0; i < 2; i++) {
-            *(s32*)(slot + 0xC2C) = 0;
-            u8* h = *(u8**)(slot + 0xC34);
-            if (h != NULL) {
-                r = fn_801C3E88(lbl_8047C7AC, h);
-                *(u8**)(slot + 0xC34) = NULL;
-            }
-            slot += 4;
-        }
-    }
-    return r;
 }
 
 // 0x8006A200

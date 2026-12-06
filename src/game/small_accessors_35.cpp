@@ -7,7 +7,6 @@ extern "C" void UIGroup_DisableHitTest(u32);
 extern "C" void UIGroup_EnableHitTest(u32);
 extern "C" void fn_80151264(void);
 extern "C" void fn_80116EF0(u8*, s32);
-extern "C" void Challenge_PlayChatter0(void);
 
 extern u8  lbl_805FB069;
 extern u8  lbl_805FB524;
@@ -29,11 +28,10 @@ extern f32 lbl_805FD37C;
 extern void* lbl_805FB0DC;
 extern u8  lbl_805FB0E0;
 extern u8  lbl_805FB0E1;
-extern u8  lbl_805FB0E3[];
+
 extern s32 lbl_805FB0E8;
 extern u8* lbl_805FB0F8;
-extern u8  lbl_805F8310;
-extern s32 lbl_805FAFBC;
+
 extern s32 lbl_805F9800;
 extern s32 lbl_805F9804;
 extern s32 lbl_805F9808;
@@ -228,25 +226,6 @@ extern "C" void fn_800512D0(void) {
     lbl_805FB0E1 = 0;
     *(s32*)&lbl_805FB0F8 = 0;
     lbl_805FB0E8 = 0;
-}
-
-// 0x800517C0
-extern "C" s32 fn_800517C0(void) {
-    if (lbl_805FB0E0 != 0) return 1;
-    if (lbl_805FB0E1 != 0) return 1;
-    if (lbl_805FB0E3[0] == 0) return 0;
-    return 1;
-}
-
-// 0x80027D38
-extern "C" void fn_80027D38(void) {
-    s32 n = lbl_805FAFBC;
-    lbl_805F8310 = 0;
-    if (n > 0) {
-        Challenge_PlayChatter0();
-        return;
-    }
-    lbl_805FAFBC = 1;
 }
 
 // Stores its eight arguments into eight consecutive cells.

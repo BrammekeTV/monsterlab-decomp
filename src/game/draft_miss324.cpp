@@ -7,10 +7,6 @@ extern "C" void PortSoundLogRecord(const void* snd, s32 result);   // PC port (p
 extern "C" {
 u64   __shl2i(s32, s32, s32);                                   // 0x8032F9A0
 u64   __shr2u(s32, s32, s32);                                   // 0x8032F9C4
-void  NoticePosted(u8* p, s32 idx);                             // 0x8022DF3C
-
-extern const s32 lbl_80349D00[3];                               // 0x80349D00 (flag ids)
-extern const s32 lbl_80349D0C[3];                               // 0x80349D0C (flag ids)
 
 u8*   fn_80208CE8(void);                                        // 0x80208CE8
 void  fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
@@ -42,51 +38,6 @@ extern s32  lbl_805FB6B8;                                       // 0x805FB6B8
 extern u8   lbl_805FBBA8;                                       // 0x805FBBA8
 extern u8   lbl_805FBBB1;                                       // 0x805FBBB1
 extern u8   lbl_805FBBB3;                                       // 0x805FBBB3 (music enabled flag)
-}
-extern "C++" u8* gSaveSystem;                                   // 0x805FBBE0
-
-extern "C" void BadgeWhy(const char* fmt, ...);   // port: badge award log (progress.cpp)
-extern "C" void BadgeLogAward(s32 id);
-
-// Bit `id` (0..255) of the 256-bit flag set at p+0x20: four big-endian 64-bit groups, the highest
-// ids first (ids 0..63 at +0x38, 64..127 at +0x30, 128..191 at +0x28, 192..255 at +0x20).
-static inline u8* FlagGroup(u8* p, u32 id, u32* shift) {
-    if (id < 0x40) { *shift = id;        return p + 0x38; }
-    if (id < 0x80) { *shift = id - 0x40; return p + 0x30; }
-    if (id < 0xC0) { *shift = id - 0x80; return p + 0x28; }
-    *shift = id - 0xC0;
-    return p + 0x20;
-}
-
-static inline bool FlagTest(u8* p, u32 id) {
-    u32 sh;
-    u8* g = FlagGroup(p, id, &sh);
-    return ((*(u64*)g >> sh) & 1) != 0;   // native u64, as SaveHasBadge (progress.cpp)
-}
-
-static inline void FlagSet(u8* p, u32 id) {
-    u32 sh;
-    u8* g = FlagGroup(p, id, &sh);
-    *(u64*)g |= (u64)1 << sh;             // native u64, as SaveAddBadge (progress.cpp)
-}
-
-// Queues a notice record (up to 15) of the given type and id, then calls NoticePosted.
-static inline void PostNotice(u8* p, s32 type, s32 id) {
-    s32 n = *(s32*)(p + 0x8E8);
-    if (n < 0xF) {
-        u8* rec = p + n * 0x1C;
-        *(s32*)(rec + 0x744) = type;
-        *(s32*)(rec + 0x748) = id;
-        *(s32*)(rec + 0x74C) = 0;
-        *(s32*)(rec + 0x750) = 0;
-        *(s32*)(rec + 0x754) = 0;
-        *(s32*)(rec + 0x758) = -1;
-        s32 serial = *(s32*)(p + 0x910) + 1;
-        *(s32*)(p + 0x910) = serial;
-        *(s32*)(rec + 0x75C) = serial;
-        *(s32*)(p + 0x8E8) = *(s32*)(p + 0x8E8) + 1;
-        NoticePosted(p, n);
-    }
 }
 
 static const f32 kU32ToUnit = 2.3283064e-10f;   // 1 / 2^32
@@ -248,53 +199,6 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
         }
     }
     fn_801FD95C(gAudio, farg0, farg1);
-}
-
-// 0x80228AFC
-// Adds `delta` to the progress counter at +0x9D4, then for each of three (flag id, threshold index)
-// pairs: when the counter reaches the threshold and the flag is not yet set, sets it, posts a
-// type-4 notice, adds the reward amount to the save block's total (capped at 99999999) and
-// advances the save block's milestone index past every milestone the total now reaches.
-void SaveCountFieldRepairs(u8* arg0, s32 delta) {
-    s32 ids[3];
-    s32 thr[3];
-    s32 i;
-    s32 progress = *(s32*)(arg0 + 0x9D4) + delta;
-    *(s32*)(arg0 + 0x9D4) = progress;
-    for (i = 0; i < 3; i++) { thr[i] = lbl_80349D00[i]; ids[i] = lbl_80349D0C[i]; }
-    for (i = 2; i >= 0; i--) {
-        s32 id = ids[i];
-        if (FlagTest(arg0, (u8)id)) continue;
-        u8* limit = *(u8**)(gGameDb->data + 0x99D0) + thr[i] * 8;
-        f32 lim = *(f32*)(limit + 4);
-        if (progress < (s32)lim || id == -1) continue;
-        if (FlagTest(arg0, (u8)id)) continue;
-        *(s32*)(arg0 + 0x120) = *(s32*)(arg0 + 0x120) + 1;
-        FlagSet(arg0, (u8)id);
-        BadgeWhy("counter +0x9D4 = %d (+%d) >= %d", progress, delta, (s32)lim);
-        BadgeLogAward(id);
-        PostNotice(arg0, 4, id);
-
-        u8* reward = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
-        u8* save = gSaveSystem;
-        u32 total = *(u32*)(save + 0x12C) + FloatToU32(*(f32*)(reward + 0x10));
-        *(u32*)(save + 0x12C) = total;
-        if (total > 99999999u) *(u32*)(save + 0x12C) = 99999999u;
-        s32 cur = *(s32*)(save + 0x128);
-        if (cur < 0x31) {
-            u32 n = cur + 1;
-            bool advanced = false;
-            u8* tbl = *(u8**)(gGameDb->data + 0x63C8);
-            f32 mile = *(f32*)(tbl + n * 0x10 + 8);
-            while (mile < (f32)*(u32*)(save + 0x12C) && n <= 0x31) {
-                *(s32*)(save + 0x128) = (s32)n;
-                n++;
-                advanced = true;
-                if (n <= 0x31) mile = *(f32*)(*(u8**)(gGameDb->data + 0x63C8) + n * 0x10 + 8);
-            }
-            if (advanced) PostNotice(save, 1, *(s32*)(save + 0x128));
-        }
-    }
 }
 
 }  // extern "C"

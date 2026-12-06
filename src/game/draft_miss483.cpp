@@ -2,9 +2,7 @@
 #include "revolution.h"
 
 extern "C" {
-typedef u8* (*GetChildFn)(u8* self);
 
-s32   RaySceneTest(void* ray);
 u8*   SaveDtor(u8* s, s32 del);                                 // defined in player_api.cpp
 u32   StringHash(const char* s);                                // 0x801EB704
 void  TextureRelease(void* tex);                                // 0x80184028
@@ -12,7 +10,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); /
 void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
 void  Challenge_PlayChatter2(void);
 u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
-void  fn_8008378C(u8* a3);                                      // 0x8008378C
+
 void  fn_800ABA44(void* p);                                     // 0x800ABA44
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
 void fn_800D9044(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
@@ -20,7 +18,7 @@ s32   fn_801098DC(s32 a0);                                      // 0x801098DC
 s32   fn_80109A0C(s32 id);                                      // 0x80109A0C
 
 void  fn_801A904C(u8* p);                                       // 0x801A904C
-u8*   fn_801B161C(u8* p, u32 key);                              // 0x801B161C
+
 void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 u8*   fn_8021824C(u8* lab, s32 del);                            // 0x8021824C
 void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
@@ -32,10 +30,9 @@ extern u8  lbl_8035D950[];   // 0x8035D950 (vtable)
 
 extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
 extern f32 lbl_805FDF98;     // 0x805FDF98
-extern f32 lbl_805FCCD4;     // 0x805FCCD4
-extern f32 lbl_805FCCD8;     // 0x805FCCD8
+
 extern f32 lbl_805FCF74;     // 0x805FCF74
-extern f32 lbl_803464C8[];   // 0x803464C8 (float table indexed by RaySceneTest)
+
 extern const char lbl_805F9708[];  // 0x805F9708 ("default")
 extern const char lbl_80385F40[];  // 0x80385F40 ("emphasis")
 extern const char lbl_805F9710[];  // 0x805F9710 (scan format "%x")
@@ -107,32 +104,6 @@ u8* fn_80007A8C(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x80083BD4
-// Per-frame update: clears the byte at +0x284, copies the float at +0x288 into the child returned by virtual slot +0x10,
-// then divides the float at +0x24 of the record found via fn_801B161C by the table entry picked by RaySceneTest.
-void fn_80083BD4(u8* arg0) {
-    fn_8008378C(arg0);
-    *(u8*)(arg0 + 0x284) = 0;
-
-    u8* child = (*(GetChildFn*)(*(u8**)arg0 + 0x10))(arg0);
-    if (child != NULL) {
-        *(f32*)(child + 0xB0) = *(f32*)(arg0 + 0x288);
-    }
-
-    u8* w = *(u8**)(arg0 + 0x8C);
-    u8* base;
-    if (*(s32*)(w + 0x10) == 0) {
-        base = NULL;
-    } else {
-        base = *(u8**)(*(u8**)(w + 0xC));
-    }
-
-    u8* rec = fn_801B161C(base, 0x17C7F120u);
-    s32 idx = RaySceneTest(rec);
-    u8* body = *(u8**)(rec + 0x8);
-    *(f32*)(body + 0x24) = *(f32*)(body + 0x24) / lbl_803464C8[idx];
 }
 
 // 0x800AAF7C
@@ -207,31 +178,6 @@ void fn_801EFF50(u8* arg0, const char* arg1) {
     v = 0;
     fn_8033861C(arg1, lbl_805F9710, &v);
     *(s32*)(arg0 + 0x8) = v;
-}
-
-// 0x80030C20
-// Trigger check for the point at arg1 against the link transform at +0x4: latches the flag at +0x38 and returns 1 when the
-// x offset is above lbl_805FCCD4 (flag at +0x20 set) and below lbl_805FCCD8. Returns 0 if already latched.
-s32 CatchObject1_HitTest(u8* arg0, u8* arg1) {
-    s32 hit = 0;
-    s32 inside = 0;
-
-    if (*(s32*)(arg0 + 0x38) != 0) {
-        return 0;
-    }
-    u8* t = *(u8**)(arg0 + 0x4);
-    f32 dx = *(f32*)(arg1 + 0x0) - *(f32*)(t + 0x68);
-
-    if (*(u8*)(arg0 + 0x20) != 0 && dx > lbl_805FCCD4) {
-        inside = 1;
-    }
-    if (inside != 0 && dx < lbl_805FCCD8) {
-        hit = 1;
-    }
-    if (hit != 0) {
-        *(s32*)(arg0 + 0x38) = 1;
-    }
-    return hit;
 }
 
 // 0x80039BA0

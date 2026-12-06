@@ -10,20 +10,17 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-u32   RandomU32(void);                                      // 0x80143460
 void  CombatHud_SetLimbWidgetsFlag(s32 on);                                  // 0x800493A8
 void  fn_8004947C(void);                                    // 0x8004947C
 void  fn_80049494(void);                                    // 0x80049494
-u8*   fn_8006FBDC(void);                                    // 0x8006FBDC
-void  fn_8007EF04(u8* mgr, u8* chunk, s32 idx, f32 t);      // 0x8007EF04
+
 u8*   fn_80080C5C(u8* self);                                // 0x80080C5C
 s32   fn_80083930(u8* self, u8* pos);                       // 0x80083930
 void  fn_80139FD0(s32 on);                                  // 0x80139FD0
 void  fn_8013C444(s32 on);                                  // 0x8013C444
 void  fn_8013E264(s32 on);                                  // 0x8013E264
 void  fn_8013EADC(s32 on);                                  // 0x8013EADC
-u8*   fn_801B161C(u8* p, u32 key);                          // 0x801B161C
-void* fn_801B18E4(u8* list);                                // 0x801B18E4
+
 void* fn_801B50FC(u8* p);                                   // 0x801B50FC (returns the object's transform matrix)
 void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
 u8*   fn_801C668C(u8* key);                                 // 0x801C668C
@@ -36,11 +33,6 @@ extern const u32 lbl_803881B4[];         // 0x803881B4 (emitter id -> emitter ha
 extern s32 lbl_805F90D8;                 // 0x805F90D8 (current screen hash)
 extern s32 lbl_805FB6B8;                 // 0x805FB6B8
 extern u8  lbl_805FB710[];               // 0x805FB710 (default id record)
-}
-
-// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
-static inline f32 SqrtGuard(f32 v) {
-    return v <= 0.0f ? 0.0f : sqrtf(v);
 }
 
 // Marks the object's transform (sub-object at +4) as changed: the four flag ORs the engine does after moving it.
@@ -83,27 +75,6 @@ u32 EffectEmitter(void* db, s32 effect, s32 limb) {
     }
 }
 
-// 0x8007EEB8
-// Throws a brain chunk: forwards to fn_8007EF04 with the brain lab object and the index stored in it.
-void BrainTossThrowBrainChunk(u32 /*0x56*/ a0, f32 a1) {
-    u8* lab = fn_8006FBDC();
-    fn_8007EF04(lab, (u8*)(uintptr_t)a0, *(s32*)(*(u8**)(lab + 0x1F4) + 0x268), a1);
-}
-
-// 0x80083798
-// Tail-calls virtual +0xC4 (pick a wait time) on the brain target.
-void BrainTargetGenerateWaitTime(u32 /*0x57*/ a0) {
-    u8* self = (u8*)(uintptr_t)a0;
-    (*(void (**)(u8*))(*(u8**)self + 0xC4))(self);
-}
-
-// 0x800837FC
-// Tail-calls virtual +0xC8 (pick a destination) on the brain target.
-void BrainTargetGenerateDestination(u32 /*0x57*/ a0) {
-    u8* self = (u8*)(uintptr_t)a0;
-    (*(void (**)(u8*))(*(u8**)self + 0xC8))(self);
-}
-
 // 0x80083830
 // Returns 1 once the target is within a tiny squared distance of its destination (+0x274); then snaps to it.
 u32 /*0x06*/ BrainTargetDestinationReached(u32 /*0x57*/ a0) {
@@ -140,28 +111,6 @@ void BrainHeadFollowMeat(u32 /*0x58*/ a0) {
     *(u8*)(self + 0x28C) = (a == b);
 }
 
-// 0x80084D18
-// Sets the "freebie is next" flag byte; returns the object.
-u32 /*0x06*/ BrainHeadSetFreebieIsNext(u32 /*0x58*/ a0, u32 /*0x06*/ a1) {
-    *(u8*)((u8*)(uintptr_t)a0 + 0x285) = (a1 != 0);
-    return a0;
-}
-
-// 0x80084DA8
-// Plays one of three idle animations at random through virtual +0x88.
-void BrainHeadPlayIdleAnim(u32 /*0x58*/ a0) {
-    u8* self = (u8*)(uintptr_t)a0;
-    u32 r = RandomU32() % 3;
-    u32 anim;
-    switch (r) {
-    case 0: anim = 0xEAB158A1u; break;  // "idle"
-    case 1: anim = 0x6681BC3Bu; break;
-    case 2: anim = 0x11868CADu; break;
-    default: return;
-    }
-    (*(void (**)(u8*, u32))(*(u8**)self + 0x88))(self, anim);
-}
-
 // 0x80086090
 // Power-up arrival: after 0.5s of time at +0x268 it sits at its target (+0x274); before that it hovers
 // 10 units above, dropping to the target.
@@ -184,23 +133,6 @@ void BrainPowerUpArrive(u32 /*0x59*/ a0) {
     *(f32*)(pos + 0x4) = y;
     *(f32*)(pos + 0x8) = z;
     MarkTransformDirty(self);
-}
-
-// 0x80086650
-// Returns 1 when the power-up's distance (in the xy plane) to the head's "legs" node is below the sum of
-// the two radii (+0x3C of each).
-u32 /*0x06*/ BrainPowerUpIsTouchingHead(u32 /*0x59*/ a0) {
-    u8* self = (u8*)(uintptr_t)a0;
-    u8* mine = (u8*)fn_801B18E4(*(u8**)(self + 0x8C));
-    u8* head = *(u8**)(self + 0x264);
-    u8* list = *(u8**)(*(u8**)(head + 0x29C) + 0x8C);
-    u8* first = (*(s32*)(list + 0x10) == 0) ? NULL : **(u8***)(list + 0xC);
-    u8* legs = fn_801B161C(first, 0xCB8DAE3Eu);  // "legs"
-    f32 dx = *(f32*)(legs + 0x14) - *(f32*)(mine + 0x14);
-    f32 dy = *(f32*)(legs + 0x18) - *(f32*)(mine + 0x18);
-    f32 dz = 0.0f;
-    f32 dist = SqrtGuard(dz * dz + (dx * dx + dy * dy));
-    return dist < *(f32*)(mine + 0x3C) + *(f32*)(legs + 0x3C);
 }
 
 // 0x800869A0

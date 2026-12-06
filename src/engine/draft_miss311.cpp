@@ -11,10 +11,9 @@ void  fn_8025C650(void* a, u8* b);                             // 0x8025C650
 void  fn_8025B780(void* a, u8* b);                             // 0x8025B780
 
 extern u8   lbl_80348F38[];     // 0x80348F38 (dispatch table)
-extern u8   lbl_803C54F0[];     // 0x803C54F0 (16 records of 0x18 bytes)
+
 extern u8   lbl_805FBA9C;       // 0x805FBA9C (platform/mode, 2 = alternate)
-extern f32  lbl_805FD3F0;       // 0x805FD3F0 (0.0f)
-extern f32  lbl_805FD3F4;       // 0x805FD3F4 (100.0f)
+
 extern f32  lbl_805FFCB0;       // 0x805FFCB0 (0.0f)
 extern f32  lbl_805FFCB4;       // 0x805FFCB4 (1.0f)
 extern f32  lbl_80600098;       // 0x80600098 (0.0f)
@@ -216,27 +215,6 @@ void BugCatchHand_SetMarker(u8* arg0, f32* arg1, u8* el) {
     *(f32*)(arg0 + 0x34) = y - r;
     *(f32*)(arg0 + 0x38) = x + r;
     *(f32*)(arg0 + 0x3C) = y + r;
-}
-
-// 0x8005CBC4
-// Picks a slot in the 16-entry table (0x18-byte records, float at +0x10): the first free one
-// (value 0), else the last one whose value is below 100.
-u8* fn_8005CBC4(void) {
-    f32 zero = lbl_805FD3F0;
-    f32 limit = lbl_805FD3F4;
-    u8* p = lbl_803C54F0;
-    s32 best = 0;
-    for (s32 i = 0; i < 16; i++) {
-        f32 v = *(f32*)(p + 0x10);
-        if (zero == v) {
-            return lbl_803C54F0 + i * 0x18;
-        }
-        if (v < limit) {
-            best = i;
-        }
-        p += 0x18;
-    }
-    return lbl_803C54F0 + best * 0x18;
 }
 
 }  // extern "C"

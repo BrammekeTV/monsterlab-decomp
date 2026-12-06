@@ -23,11 +23,10 @@ int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 void  UISetText(void* el, const char* text, s32 a);
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                        // 0x8012F408
-void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);   // 0x8032F2E0
+
 s32   LimbNameAnimSetIndex(u8* p);                                         // 0x8004E594
 s32   LimbPlayNamedAnim(void* slot, const char* name, s32 loop);        // 0x8004F0DC
 s32   fn_800517C0(void);                                          // 0x800517C0
-void  fn_80123954(s32 v, u8* save);                               // 0x80123954
 
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 u8*   fn_801B3308(void);                                          // 0x801B3308
@@ -38,17 +37,13 @@ void  fn_801C7E9C(u8* item, u8* mgr);                             // 0x801C7E9C
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
 void  fn_801EBA20(void* list, void* item);                        // 0x801EBA20
 void  fn_801EF1A8(u8* heap, u8* arg);                             // 0x801EF1A8
-void* SaveSnapshot_Init(void* p);                                       // 0x8022ED60
-u8* SaveSnapshot_Delete(u8* p, s32 del);                              // 0x8022ED98
-void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);   // 0x8032F1E8
+
 void  operator_delete(void* p);                                   // 0x801D426C
 
 // Defined in save.cpp with C++ linkage (r6 = 1 is also passed to the Read/Write calls, unused).
 }
 extern "C++" {
-BOOL  SaveFileExists(const char* dir, const char* file);          // 0x80011960
-s32   SaveGameRead(const char* name, void* data, u32 size);       // 0x800113CC
-s32   SaveGameWrite(const char* name, const void* data, u32 size);   // 0x80011024
+
 }
 extern "C" {
 extern "C++" void* gEventMgr;      // 0x805FB6C8
@@ -56,7 +51,7 @@ extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
 extern u8   gGame[];               // 0x803B53A0
 extern u8   gWorldState[];         // 0x803E6D00 (first word points to the world block)
 extern const char* const lbl_80389058[];   // 0x80389058 (reaction slot name table)
-extern const char lbl_805F8FD4[];  // 0x805F8FD4 (save directory string)
+
 extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
 extern u8   lbl_8047C760[];        // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];        // 0x8047CAC0 (main heap; second heap at +0x394)
@@ -66,8 +61,7 @@ extern s32  lbl_805F95F8;          // 0x805F95F8 (current allocation pool index,
 
 extern u8   lbl_805FB0E0[];        // 0x805FB0E0
 extern void* lbl_805FB1C8;         // 0x805FB1C8 (state record pointer)
-extern s32  lbl_805FB2CC;          // 0x805FB2CC (value saved as the first options field)
-extern u8   lbl_805FB2D5;          // 0x805FB2D5 (save error flag)
+
 extern u8   lbl_805FB7A8[];        // 0x805FB7A8 (+4: second heap enabled)
 extern u32  lbl_805FB7B0;          // 0x805FB7B0 (alloc count, high word)
 extern u32  lbl_805FB7B4;          // 0x805FB7B4 (alloc count, low word)
@@ -76,7 +70,7 @@ extern u32  lbl_805FB7C4;          // 0x805FB7C4 (allocated bytes, low word)
 extern u32  lbl_805FB7C8;          // 0x805FB7C8 (freed bytes, high word)
 extern u32  lbl_805FB7CC;          // 0x805FB7CC (freed bytes, low word)
 extern u8   lbl_805FB7E1[];        // 0x805FB7E1 (nonzero: allocation disabled)
-extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+
 }
 
 // 64-bit counter kept as two big-endian words (hi, lo): *hi:*lo += v.
@@ -287,28 +281,6 @@ void UnPauseAllExplorationCharacters(void) {
                 }
             }
         }
-    }
-}
-
-// 0x80123A88
-// Writes the options to the save file: builds the save buffer (0x31C0 bytes, with the four
-// 0x988-byte slots at +0xB98), loads the existing file if there is one, fills in the options and
-// writes it; writes a second time when the save block has no completed flag (+0x924).
-void SaveManager_SaveOptions(void) {
-    alignas(32) u8 save[0x31C0];
-    if (lbl_805FB2D5 == 0) {
-        fn_8032F1E8(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-        if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0) {
-            SaveGameRead("save", save, 0x31C0);
-        }
-        s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-        fn_80123954(lbl_805FB2CC, save);
-        SaveGameWrite("save", save, 0x31C0);
-        if (complete == 0) {
-            fn_80123954(lbl_805FB2CC, save);
-            SaveGameWrite("save", save, 0x31C0);
-        }
-        __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
     }
 }
 
