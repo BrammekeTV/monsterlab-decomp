@@ -159,6 +159,12 @@ load messages, never from pictures.
 | mayorback | the Mayor's thanks (`StartConversationID`, `AddJournalEntry`), down the map to the castle landing node |
 | castle6 | A on the landing node, the Grand Hall, the orange door, a click on Fuseless: he talks of the Neverglades (`StartConversationID`) |
 | neverglades | Yes: `StartQuest` (find Dr. Sonderbar), the talk ends (`StopConversation`) |
+| swamp | the Command Room's left monitor, the Neverglades on the region map (`SetNextRegion`), the launch button: `swamp_level`, `ExplorationInit` |
+| zig | the monster lands on the landing node: Zig (a scientist) talks (`StartConversationID`), A carries his lines (`StopConversation`) |
+| swamppatrol | UP meets a patrol (Ambisagrus), won in round 8 with A and the stick up, results, Field Repair (`AssignFieldRepairHealthPointsToPlayer`) |
+| zig2 | Zig's thanks, UP to the first forcefield node (`map node 387135989`): he talks of the forcefields, then the Electro-Trace instructions and start (`StartChallenge`, `minigame_gameflow_control_gameplay_entry`) |
+| swtrace | Electro-Trace: the picture is picked at random, this run's is a spiral under three waves; `tools/playthrough_neverglades_trace_path.txt` (from the screen's white pixels, thinned and followed from the top left end to the spiral's centre, 3.5 px a frame) wins it first try (`SetFinalChallengeScore`) |
+| swportal | the Success screen's A (`DeinitChallenge`): the forcefield is gone, the node is an Enter node and A walks to the pad beyond (`map node 1172547493`) |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
