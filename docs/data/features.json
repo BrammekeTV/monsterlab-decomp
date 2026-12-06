@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "20:44",
+   "text": "Naming batches 12 and 14: 73 tomato slap, projectile, prop, hazard and trigger-zone functions (#446) and 74 UI functions: the element tree, text, images, slideshows, models and sliders (#453)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "20:34",
    "text": "Code tidy-up: the remaining named battle, save, audio, character, lab, map and minigame functions moved into their system files, proven through the first battles (#452). Naming batch 13: 49 functions of the experiment base, instruction pages and the spirit drums with their MIDI player named (#450). 36 more functions decompiled; 7553 functions hand-written (#451)"
   },
