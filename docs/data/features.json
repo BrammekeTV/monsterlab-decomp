@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "17:30",
+   "text": "Naming batch 6: 68 UI functions named (#423)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "17:23",
    "text": "Code tidy-up: the battle, battle AI, Matchup and Combat HUD functions now live in their own system files (#425). 23 more small wrapper functions decompiled, each checked against the original (#424)"
   },
