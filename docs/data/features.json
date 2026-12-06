@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-06",
+   "time": "21:14",
+   "text": "The playthrough gets a battle driver that reads each round and picks the counter: it beats Eric VonCreepy's patrol and the next one, and the run is re-recorded through Pumpkin Panic and the castle to the Troublescope (#459)"
+  },
+  {
+   "date": "2026-12-06",
    "time": "20:57",
    "text": "Naming batch 15: 82 more UI functions named: sliders, grids, particle effects and the animation player (#455). 26 more functions decompiled: event sends, lab page setters, memory helpers; 7579 functions hand-written (#454)"
   },
