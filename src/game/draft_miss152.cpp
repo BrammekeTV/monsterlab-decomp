@@ -16,13 +16,7 @@ u32 RandomU32(void);
 void ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 u32 fn_80044C0C(void);
-void BrazierWand_InitPresets(u8* p);                                                // 0x8008B850
-void fn_8008C8C8(u8* a, u8* vec);                                       // 0x8008C8C8
-void fn_8008CAA4(u8* a);                                                // 0x8008CAA4
-void BrazierSymbol_ResetDisplay(u8* a);                                                // 0x8008CCC4
-void fn_8008D244(u8* a, u8* b);                                         // 0x8008D244 (stores b at +0x284)
-void fn_8008D24C(u8* a, u8* b);                                         // 0x8008D24C (stores b at +0x288)
-void BrazierSymbol_SetKind(u8* a, u32 hash);                                      // 0x8008D6BC
+
 void fn_800975D0(u8* dst, u8* nameBytes, u8* owner, s32 index);         // 0x800975D0
 void fn_80097A18(u8* obj, u8* owner, s32 a, s32 b);                     // 0x80097A18
 void fn_800980C8(u8* obj, s32 mode);                                    // 0x800980C8
@@ -86,15 +80,6 @@ extern f32 lbl_805FF5E8;                // 0x805FF5E8 (0.0f)
 extern f32 lbl_805FF604;                // 0x805FF604 (rotation angle)
 }
 extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
-
-static const u32 kHashCastleBowl   = 0x7279AE1Eu;  // "castle_brazier_bowlA"
-static const u32 kHashCastleWand   = 0xE188D328u;  // "castle_brazier_wandA"
-static const u32 kHashCastleEarth  = 0xB57069FEu;  // "castle_earth_symbolA"
-static const u32 kHashCastleAir    = 0xA65DCF50u;  // "castle_air_symbolA"
-static const u32 kHashCastleWater  = 0x8F25BB8Au;  // "castle_water_ballA"
-static const u32 kHashCastleFire   = 0xBAA6441Fu;  // "castle_fire_ballA"
-static const u32 kHashCastleGood   = 0x67B779E5u;  // "castle_good_ballA"
-static const u32 kHashCastleBad    = 0xF3B2D25Eu;  // "castle_bad_symbolA"
 
 static const u32 kHashReactorHeart     = 0xC0DE24D7u;  // "reactor_heartA"
 static const u32 kHashReactorHammer    = 0xE1BE67D3u;  // "reactor_hammerA"
@@ -178,103 +163,6 @@ static void RenderCaptureLayers(void) {
 }
 
 extern "C" {
-
-// 0x80087144
-// Scans the zone's flagged objects (flag 0x40 in the record): picks out the castle brazier bowl/wand and the
-// symbol/ball sets (up to 0x96 / 0x19 of them), initialises each and links them to the bowl and wand.
-void Brazier_FindZoneObjects(u8* p) {
-    s32 nSymbols = 0;
-    s32 nBadSymbols = 0;
-    u8* symbolSlot = p;
-    u8* badSlot = p;
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    s32 total = *(s32*)(zone + 0x94) + *(s32*)(zone + 0x98);
-    s32 recOff = 0;
-    s32 ptrOff = 0;
-    for (s32 i = 0; i < total; i++) {
-        zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-        s32 nFirst = *(s32*)(zone + 0x94);
-        u8* obj;
-        u8* rec;
-        if (i < nFirst) {
-            obj = *(u8**)(*(u8**)(zone + 0x120) + ptrOff);
-            rec = *(u8**)(zone + 0x8C) + recOff;
-        } else {
-            s32 j = i - nFirst;
-            obj = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
-            rec = *(u8**)(zone + 0x90) + (j << 6);
-        }
-        if ((*(u32*)(rec + 0x1C) & 0x40) && obj != 0) {
-            u8* info = *(u8**)(obj + 0x9C);
-            u32 hash = info ? *(u32*)(info + 0x8) : 0;
-            if (hash == kHashCastleBowl) {
-                *(u8**)(p + 0x350) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                info = *(u8**)(obj + 0x9C);
-                *(u32*)(*(u8**)(p + 0x350) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
-                *(u32*)(*(u8**)(p + 0x350) + 0xF4) = 0x016A38A5;
-                fn_8008CAA4(*(u8**)(p + 0x350));
-            } else if (hash == kHashCastleWand) {
-                *(u8**)(p + 0x354) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                info = *(u8**)(obj + 0x9C);
-                *(u32*)(*(u8**)(p + 0x354) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
-                *(u32*)(*(u8**)(p + 0x354) + 0xF4) = 0x016A38A5;
-                BrazierWand_InitPresets(*(u8**)(p + 0x354));
-            } else if (hash == kHashCastleGood || hash == kHashCastleEarth || hash == kHashCastleFire ||
-                       hash == kHashCastleAir || hash == kHashCastleWater) {
-                if (nSymbols < 0x96) {
-                    *(u8**)(symbolSlot + 0xF8) = obj;
-                    *(u32*)(obj + 0x15C) |= 0x400000;
-                    info = *(u8**)(obj + 0x9C);
-                    *(u32*)(*(u8**)(symbolSlot + 0xF8) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
-                    *(u32*)(*(u8**)(symbolSlot + 0xF8) + 0xF4) = 0x016A38A5;
-                    BrazierSymbol_ResetDisplay(*(u8**)(symbolSlot + 0xF8));
-                    info = *(u8**)(obj + 0x9C);
-                    BrazierSymbol_SetKind(*(u8**)(symbolSlot + 0xF8), info ? *(u32*)(info + 0x8) : 0);
-                    symbolSlot += 4;
-                    nSymbols++;
-                }
-            } else if (hash == kHashCastleBad) {
-                if (nBadSymbols < 0x19) {
-                    *(u8**)(badSlot + 0x94) = obj;
-                    *(u32*)(obj + 0x15C) |= 0x400000;
-                    info = *(u8**)(obj + 0x9C);
-                    *(u32*)(*(u8**)(badSlot + 0x94) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
-                    *(u32*)(*(u8**)(badSlot + 0x94) + 0xF4) = 0x016A38A5;
-                    BrazierSymbol_ResetDisplay(*(u8**)(badSlot + 0x94));
-                    info = *(u8**)(obj + 0x9C);
-                    BrazierSymbol_SetKind(*(u8**)(badSlot + 0x94), info ? *(u32*)(info + 0x8) : 0);
-                    badSlot += 4;
-                    nBadSymbols++;
-                }
-            } else {
-                ScopedLock lock;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                ScopedLockCtor(&lock);
-                (*(VCallFn*)(*(u8**)obj + 0x18))(obj, 1);
-                ScopedLockDtor(&lock, -1);
-            }
-        }
-        recOff += 0x40;
-        ptrOff += 4;
-    }
-    fn_8008C8C8(*(u8**)(p + 0x354), *(u8**)(p + 0x368) + 8);
-    for (s32 k = 0; k < 0x96; k++) {
-        u8* sym = *(u8**)(p + 0xF8 + k * 4);
-        if (sym != 0) {
-            fn_8008D244(sym, *(u8**)(p + 0x354));
-            fn_8008D24C(*(u8**)(p + 0xF8 + k * 4), *(u8**)(p + 0x350));
-        }
-    }
-    for (s32 k = 0; k < 0x19; k++) {
-        u8* sym = *(u8**)(p + 0x94 + k * 4);
-        if (sym != 0) {
-            fn_8008D244(sym, *(u8**)(p + 0x354));
-            fn_8008D24C(*(u8**)(p + 0x94 + k * 4), *(u8**)(p + 0x350));
-        }
-    }
-}
 
 // 0x800946E0
 // For each of the 27 slots: builds a record from the two name bytes, then picks (by random roll) which of

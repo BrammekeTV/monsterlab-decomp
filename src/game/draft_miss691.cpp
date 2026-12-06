@@ -12,12 +12,9 @@ u32      fn_80220890(u8* data, s32 len);
 
 u8*      fn_801ABF0C(u8* table, u32 hash, u8* key);
 u8*      fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);
-void     ScreenNormToPixels(void* cam, const f32* pos, f32* outX, f32* outY);
-s32      BrazierWand_IsNearScreenPoint(u8* cam, s32 x, s32 y);
 
 extern f32 lbl_805FD194;     // 0x805FD194 (0.0f)
 
-extern f32 lbl_805FD928;     // 0x805FD928 (0.0f)
 }
 
 extern "C" {
@@ -111,42 +108,6 @@ void CharacterBase_UpdateAnimSpeed(u8* arg0) {
             *(f32*)(*(u8**)(arg0 + 0xA0) + 0xB0) = f31;
         }
     }
-}
-
-// 0x8008928C
-// Scans 150 pointer slots at +0xF8 for entries of type 3, projects each one through
-// ScreenNormToPixels and BrazierWand_IsNearScreenPoint, and keeps in *arg1 the candidate with the larger +8 value.
-// Returns 1 when *arg1 is set.
-s32 Brazier_FindSymbolAtWand(u8* arg0, u8** arg1) {
-    if (arg1 == NULL) {
-        return 0;
-    }
-    f32 spC = lbl_805FD928;
-    f32 sp8 = lbl_805FD928;
-    f32 pos[3];   // one block: ScreenNormToPixels reads the three floats through the pointer (loose locals need not be adjacent on the PC)
-    for (s32 i = 0; i < 0x96; i++) {
-        u8* temp3 = *(u8**)(arg0 + 0xF8 + i * 4);
-        if (temp3 != NULL && *(s32*)(temp3 + 0x264) == 3) {
-            u8* temp7 = *(u8**)(temp3 + 0x4);
-            pos[0] = *(f32*)(temp7 + 0x0);
-            pos[1] = *(f32*)(temp7 + 0x4);
-            pos[2] = *(f32*)(temp7 + 0x8);
-            ScreenNormToPixels(NULL, pos, &spC, &sp8);
-            if (BrazierWand_IsNearScreenPoint(*(u8**)(arg0 + 0x354), (s32)spC, (s32)sp8) != 0) {
-                u8* cur = *arg1;
-                if (cur == NULL) {
-                    *arg1 = temp3;
-                } else {
-                    f32 a = *(f32*)(*(u8**)(cur + 0x4) + 0x8);
-                    f32 b = *(f32*)(*(u8**)(temp3 + 0x4) + 0x8);
-                    if (a > b) {
-                        *arg1 = temp3;
-                    }
-                }
-            }
-        }
-    }
-    return (*arg1 != NULL) ? 1 : 0;
 }
 
 }  // extern "C"

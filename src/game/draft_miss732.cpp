@@ -16,22 +16,12 @@ void ExperimentBase_Reset(u8* p);                                          // 0x
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                            // 0x800712BC
 void BrainToss_BroadcastEvent(u8* p, u32 hash);
 void AimMinigame_Update(u8* g);
-s32 RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
-void fn_8008C8E4(u8* a, s32 b);
-void Brazier_ScoreSymbols(u8* p);
-void Brazier_UpdateWandAim(u8* p, f32 dt);
-void Brazier_UpdateSymbols(u8* p, f32 dt);
-void Brazier_UpdateHud(u8* p, f32 dt);
+
 extern f32 lbl_803464E4[];                                        // 0x803464E4
-extern f32 lbl_803469A8[];                                        // 0x803469A8
-extern f32 lbl_803469B8[];                                        // 0x803469B8
-extern f32 lbl_80346A48[];                                        // 0x80346A48
 
 }
 
 extern "C++" u8 gWorldState[];                                    // 0x803E6D00
-
-typedef f32 (*VCallF)(void*);
 
 extern "C" {
 
@@ -78,56 +68,6 @@ void BrainToss_Reset(u8* arg0) {
     *(u32*)(*(u8**)(tgt + 0x4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(tgt + 0x4) + 0x20) |= 0x10000000;
     AimMinigame_Update(arg0);
-}
-
-// 0x80087BFC
-// Per-frame update of the countdown at +0x47C: at 0.5s left stops the sound, at 0 signals the
-// game flow (win/lose compared against the ray-scene difficulty table), eases the drift value
-// at +0x484 toward its per-difficulty limit, then runs the sub-updates.
-void Brazier_UpdateGame(u8* arg0, f32 dt) {
-    f32 t = *(f32*)(arg0 + 0x47C) - dt;
-    *(f32*)(arg0 + 0x47C) = t;
-    *(f32*)(arg0 + 0x480) = *(f32*)(arg0 + 0x480) + dt;
-    if (t <= 0.5f && *(s32*)(*(u8**)(arg0 + 0x354) + 0x35C) != 0) {
-        fn_8008C8E4(*(u8**)(arg0 + 0x354), 0);
-        Brazier_ScoreSymbols(arg0);
-    }
-    if (*(f32*)(arg0 + 0x47C) <= 0.0f) {
-        s32 r = RaySceneTest(0);
-        if (r < 0) r = 0;
-        else if (r > 3) r = 3;
-        if ((*(VCallF*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) >= lbl_803469B8[r])
-            GameFlowSignal(-0x39F737BE, 0, 0);
-        else
-            GameFlowSignal(0x117741C3, 0, 0);
-    }
-    if ((*(VCallF*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) <= 0.0f) GameFlowSignal(0x117741C3, 0, 0);
-    if (*(f32*)(arg0 + 0x47C) > 10.0f || (*(VCallF*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) < 100.0f) {
-        s32 r = RaySceneTest(0);
-        if (r < 0) r = 0;
-        else if (r > 3) r = 3;
-        *(f32*)(arg0 + 0x484) = *(f32*)(arg0 + 0x484) - dt * lbl_80346A48[r];
-        r = RaySceneTest(0);
-        if (r < 0) r = 0;
-        else if (r > 3) r = 3;
-        f32 lim = lbl_803469A8[r];
-        f32 cur = *(f32*)(arg0 + 0x484);
-        f32 res;
-        if (lim > 0.0f) {
-            if (cur < 0.0f) res = 0.0f;
-            else res = (cur > lim) ? lim : cur;
-        } else {
-            if (cur < lim) res = lim;
-            else res = (cur > 0.0f) ? 0.0f : cur;
-        }
-        *(f32*)(arg0 + 0x484) = res;
-    }
-    *(s32*)(arg0 + 0x90) = 0;
-    Brazier_UpdateWandAim(arg0, dt);
-    Brazier_UpdateSymbols(arg0, dt);
-    Brazier_UpdateHud(arg0, dt);
-    f32 left = *(f32*)(arg0 + 0x47C);
-    ExperimentHudSetCountdown(arg0, (s32)lrintf(left), left < 10.0f);
 }
 
 }  // extern "C"

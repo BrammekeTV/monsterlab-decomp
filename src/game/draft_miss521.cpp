@@ -9,10 +9,6 @@ extern "C" {
 void     operator_delete(void* p);
 
 u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
-void     ExperimentBase_UpdateHints(u8* p, f32 dt);                    // 0x800704AC
-void     Brazier_UpdateHud(u8* p, f32 dt);                    // 0x80088BC0
-void     BrazierWand_UpdateOrientation(u8* p, f32 dt);                    // 0x8008BA80
-void     Brazier_UpdateWandAim(u8* p, f32 dt);                    // 0x80088004
 
 extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
 
@@ -31,19 +27,6 @@ u8* fn_8009BE68(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x80087B70
-// Per-frame update: runs the base update, the sub-update at +0x354 when that flag is set, then the tail update.
-void Brazier_UpdateHints(u8* arg0, f32 farg0) {
-    ExperimentBase_UpdateHints(arg0, farg0);
-    Brazier_UpdateHud(arg0, farg0);
-    s32 flag = *(s32*)(arg0 + 0x354);
-    if (flag != 0) {
-        // The flag value is still in r3 when the original calls BrazierWand_UpdateOrientation.
-        BrazierWand_UpdateOrientation((u8*)(uintptr_t)flag, farg0);
-    }
-    Brazier_UpdateWandAim(arg0, farg0);
 }
 
 // 0x800CD6E0

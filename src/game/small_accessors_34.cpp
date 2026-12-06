@@ -15,7 +15,6 @@ extern "C" void PlayExperimentSound(void*, u32, s32);
 extern "C" void StopExperimentSound(void*, u32);
 extern "C" void app_PlayMusic(u32, f32);
 
-extern f32 lbl_805FD934;
 extern f32 lbl_805FDAA0;
 extern f32 lbl_805FDB64;
 extern f32 lbl_805FDC58;
@@ -24,11 +23,6 @@ extern f32 lbl_805FDF1C;
 extern f32 lbl_805FE238;
 extern f32 lbl_805FE598;
 extern void* gEventMgr;
-
-// 0x80087ADC
-extern "C" void Brazier_StartMusic(void) {
-    app_PlayMusic(0x82C91C02, lbl_805FD934);
-}
 
 // 0x8008F908
 extern "C" void RobotEvolution_StartMusic(void) {

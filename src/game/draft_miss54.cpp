@@ -29,9 +29,6 @@ u8* fn_801F9544(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
 extern u8 lbl_8040D500[];               // 0x8040D500
 
-void fn_8008E5E0(u8* p, s32 a);            // 0x8008E5E0
-s32 fn_8008D234(u8* h, f32 a, f32 b);   // 0x8008D234
-s32 fn_8008D194(u8* h, u8* owner, f32 a, f32 b);   // 0x8008D194
 struct Locator;
 Locator* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
 void RobotEvolution_FindZoneObjects(u8* p);                // 0x8008F1F8
@@ -160,28 +157,6 @@ void* fn_8007AFC4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x38C) = *(f32*)(t + 0x1C);
     return arg0;
-}
-
-// 0x8008BF04
-// Adds the monster arg1 to the party list (up to 50 entries at +0x294, count at +0x35C):
-// rescales the existing entries' slots, appends arg1 and returns 1; 0 if full or invalid.
-s32 BrazierWand_AddSymbol(u8* arg0, u8* arg1) {
-    if (*(s32*)(arg0 + 0x35C) == 0x32 || arg1 == NULL || *(u8*)(arg0 + 0x268) == 0) return 0;
-    s32 v = *(s32*)(arg1 + 0x268);
-    if (v != 0) {
-        *(s32*)(arg0 + 0x370) = v;
-        if (*(s32*)(arg0 + 0x35C) > 0) *(s32*)(arg0 + 0x374) = v;
-    }
-    s32 cnt = *(s32*)(arg0 + 0x35C);
-    f32 base = 0.4f + 0.15f * (f32)(cnt - 1);
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x35C); i++)
-        fn_8008D234(*(u8**)(arg0 + 0x294 + i * 4), base,
-                    (4.0f * (f32)(i + 1)) / (f32)(*(s32*)(arg0 + 0x35C) + 1));
-    fn_8008E5E0(arg1, 1);
-    *(u8**)(arg0 + 0x294 + *(s32*)(arg0 + 0x35C) * 4) = arg1;
-    fn_8008D194(*(u8**)(arg0 + 0x294 + *(s32*)(arg0 + 0x35C) * 4), arg0, base, 4.0f);
-    *(s32*)(arg0 + 0x35C) += 1;
-    return 1;
 }
 
 // 0x8008F068

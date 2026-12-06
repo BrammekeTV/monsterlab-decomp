@@ -1,8 +1,7 @@
 #include "types.h"
 
 extern "C" {
-void Brazier_Init(u8* self);                    // 0x80086F84
-void Brazier_Clear(u8* p);           // 0x80087720
+
 void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
 extern "C++" void fn_800C537C(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
 void fn_800C5F44(u8* p);                       // 0x800C5F44
@@ -13,13 +12,6 @@ extern f32 lbl_805FDDD0;                       // 0x805FDDD0
 }
 
 extern "C" {
-
-// 0x80087F34
-// Calls Brazier_Clear with both arguments, then Brazier_Init on the first.
-void Brazier_ResetGame(u8* arg0, u8* arg1) {
-    Brazier_Clear(arg0);
-    Brazier_Init(arg0);
-}
 
 // 0x8009BFB0
 void fn_8009BFB0(u8* arg0) {

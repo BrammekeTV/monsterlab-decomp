@@ -18,11 +18,10 @@ extern "C++" void* lbl_805FBBAC;
 
 // Data labels (float/int constants and tables).
 extern u8* lbl_805FB120;
-extern s32 lbl_805F8A00;
+
 extern u8 lbl_803C4298[];
 extern u8 lbl_8047C760[];
 
-extern f32 lbl_805FD928;
 extern f32 lbl_805FDB28;
 
 extern f32 lbl_805FDC50;
@@ -123,41 +122,6 @@ static void SetupProgressWidget(void* w) {
     UISlider_SetMinValueImpl((u8*)w, lbl_805FE108);
     UISlider_SetMaxValueImpl((u8*)w, lbl_805FE118);
     UISetProgress(w, lbl_805FE108);
-}
-
-// 0x8008A58C
-// Picks one of the ten flagged slots at +0x380 at random (clearing it), or runs the 0x3B8 counter
-// when +0x90 == 1. Returns the picked index, or -1.
-s32 Brazier_PickSpawnPoint(u8* arg0) {
-    if (*(s32*)(arg0 + 0x90) == 1) {
-        if (lbl_805F8A00 == 1) {
-            s32 v = *(s32*)(arg0 + 0x3B8) + 1;
-            *(s32*)(arg0 + 0x3B8) = v;
-            if (v >= 9) lbl_805F8A00 = -1;
-        } else {
-            s32 v = *(s32*)(arg0 + 0x3B8) - 1;
-            *(s32*)(arg0 + 0x3B8) = v;
-            if (v <= 0) lbl_805F8A00 = 1;
-        }
-        return *(s32*)(arg0 + 0x3B8);
-    }
-    s32 count = 0;
-    for (s32 i = 0; i < 10; i++) {
-        if (*(f32*)(arg0 + 0x380 + i * 4) >= lbl_805FD928) count++;
-    }
-    if (count == 0) return -1;
-    s32 pick = (s32)(RandomU32() % (u32)count);
-    for (s32 i = 0; i < 10; i++) {
-        f32* slot = (f32*)(arg0 + 0x380 + i * 4);
-        if (*slot >= lbl_805FD928) {
-            if (pick == 0) {
-                *slot = lbl_805FD928;
-                return i;
-            }
-            pick--;
-        }
-    }
-    return -1;
 }
 
 // 0x80094C0C

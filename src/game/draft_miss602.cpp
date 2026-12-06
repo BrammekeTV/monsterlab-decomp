@@ -58,11 +58,7 @@ extern u8  lbl_8040E5F0[];   // 0x8040E5F0 (frame effects object)
 extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
 extern u8  lbl_8035E378[];   // 0x8035E378 (vtable)
 extern const char lbl_805F8A28[];  // 0x805F8A28 (text)
-extern s32 lbl_80346908[];   // 0x80346908
-extern s32 lbl_80346918[];   // 0x80346918
-extern s32 lbl_80346928[];   // 0x80346928
-extern s32 lbl_80346938[];   // 0x80346938
-extern s32 lbl_80346948[];   // 0x80346948
+
 extern f32 lbl_80346208[];   // 0x80346208
 extern f32 lbl_80346218[];   // 0x80346218
 extern f32 lbl_80347200[];   // 0x80347200
@@ -150,21 +146,6 @@ static void BroadcastSlotEvents(u8* self, u32 event) {
         ScopedLockDtor(&lk3, -1);
         EventSend(gEventMgr, b, NULL, event, 0, 0, 1, 0);
     }
-}
-
-// 0x8008B264
-// Checks the ray-scene chain of up to five hits against the flag tables; returns 1 if blocked.
-s32 Brazier_IsKindBlocked(u8* arg0, s32 arg1) {
-    s32 c0 = ClampIdx3(RaySceneTest(arg0));
-    if (lbl_80346908[c0] > 0 && arg1 != 2) return 1;
-    s32 c1 = ClampIdx3(RaySceneTest((void*)(uintptr_t)c0));
-    if (lbl_80346918[c1] > 0 && arg1 != 3) return 1;
-    s32 c2 = ClampIdx3(RaySceneTest((void*)(uintptr_t)c1));
-    if (lbl_80346928[c2] > 0 && arg1 != 4) return 1;
-    s32 c3 = ClampIdx3(RaySceneTest((void*)(uintptr_t)RaySceneTest((void*)(uintptr_t)c2)));
-    if (lbl_80346938[c3] > 0) return 1;
-    s32 c4 = ClampIdx3(RaySceneTest((void*)(uintptr_t)c3));
-    return lbl_80346948[c4] > 0;
 }
 
 // 0x8008F660

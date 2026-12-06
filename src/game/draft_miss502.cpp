@@ -13,8 +13,6 @@ u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 
-extern u8 lbl_8035B8F0[];          // 0x8035B8F0 (vtable)
-
 extern f32 lbl_805FD5F0;           // 0x805FD5F0
 
 }
@@ -40,27 +38,6 @@ void ExperimentBase_Update(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x78) = *(f32*)(arg0 + 0x78) + lbl_805FD5F0;
     fn_80070FD8(arg0);
     *(f32*)(arg0 + 0x88) = *(f32*)(arg0 + 0x88) + farg0;
-}
-
-// 0x8008B7C0
-// Deleting destructor: sets its vtable and resets the state fields, then base dtor GameEntity_Delete
-// and frees if del > 0.
-u8* BrazierWand_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(s32*)(arg0 + 0x370) = 0;
-        *(void**)arg0 = lbl_8035B8F0;
-        *(s32*)(arg0 + 0x264) = -1;
-        *(s32*)(arg0 + 0x374) = 0;
-        *(s32*)(arg0 + 0x35C) = 0;
-        *(s32*)(arg0 + 0x360) = -1;
-        *(s32*)(arg0 + 0x36C) = -1;
-        *(s32*)(arg0 + 0x4CC) = 0;
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x8009C384

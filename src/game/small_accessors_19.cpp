@@ -57,12 +57,6 @@ extern "C" f32 fn_800D8F90(u8* a3) {
     return numerator / denominator;
 }
 
-// 0x8008BEE8
-// True when the state at +0x35C is 0x32.
-extern "C" s32 BrazierWand_IsFull(u8* a3) {
-    return *(s32*)(a3 + 0x35C) == 0x32;
-}
-
 // 0x8011CF64
 // True when a4 plus the offset at +0x12EC lies in 0 .. the count at +0x1084 (exclusive).
 extern "C" s32 fn_8011CF64(u8* a3, s32 a4) {

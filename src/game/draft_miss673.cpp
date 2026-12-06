@@ -17,11 +17,6 @@ s32   fn_8016195C(void* p, s32 a, s32 b, void* c);              // 0x8016195C
 void  fn_80162990(u8* p, s32 h);                                 // 0x80162990
 f64   fn_8033F1F4(f64 x);                                        // 0x8033F1F4 (MSL acos)
 
-extern f32 lbl_805FD928;   // 0x805FD928
-extern f32 lbl_805FD948;   // 0x805FD948
-extern f32 lbl_805FD950;   // 0x805FD950
-extern f32 lbl_805FD9A8;   // 0x805FD9A8
-extern f32 lbl_805FD9AC;   // 0x805FD9AC
 extern f32 lbl_805FDB28;   // 0x805FDB28
 extern f32 lbl_805FDB38;   // 0x805FDB38
 extern f32 lbl_805FDB64;   // 0x805FDB64
@@ -57,38 +52,6 @@ static inline f32 SqrtGuard(f32 v) {
 }
 
 extern "C" {
-
-// 0x8008AC08
-// Arithmetic series sum of (b + a*i) for i in [0,n) with (a,b) picked by mode (2,3: 2.5/0.3; 4: 2.5/0.1).
-// r3 is unused by the function. n == 1 returns a fixed constant. The asm's type-2/3 series branches are
-// unreachable (type is only ever 0 or 1).
-f32 Brazier_PointsForSymbols(s32 unused, s32 n, s32 mode) {
-    f32 a = lbl_805FD928;
-    f32 b = lbl_805FD928;
-    f32 sum = lbl_805FD928;
-    s32 type = 0;
-    if (mode == 2) {
-        a = lbl_805FD9A8;
-        type = 1;
-        b = lbl_805FD9AC;
-    } else if (mode == 3) {
-        a = lbl_805FD9A8;
-        type = 1;
-        b = lbl_805FD9AC;
-    } else if (mode == 4) {
-        a = lbl_805FD9A8;
-        type = 1;
-        b = lbl_805FD950;
-    }
-    if (type == 1) {
-        sum = b;
-        for (s32 i = 1; i < n; i++) {
-            sum += b + a * (f32)i;
-        }
-    }
-    if (n == 1) sum = lbl_805FD948;
-    return sum;
-}
 
 // 0x800964AC
 // Returns the live candidate (slot list at +0x9C, count at +0x1B4) whose direction from fn_80097BCC is

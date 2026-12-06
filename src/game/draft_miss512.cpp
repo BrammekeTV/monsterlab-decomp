@@ -1,13 +1,7 @@
 // Small functions batch (miss512): deleting destructors, init helpers, and a few record updaters.
 #include "types.h"
 
-extern "C++" void* gEventMgr;   // 0x805FB6C8 (defined in game_ui.cpp)
-
 extern "C" {
-void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);  // 0x801BA2FC
-void  ExperimentBase_Reset(u8* p);                                       // 0x80070460
-void  Brazier_FindHudWidgets(u8* p);                                       // 0x8008751C
-void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                         // 0x800712BC
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
 void  fn_8009A354(u8* p);                                       // 0x8009A354
@@ -38,28 +32,11 @@ extern u8  lbl_8035A3C8[];   // 0x8035A3C8 (vtable)
 extern u8  lbl_803584D4[];   // 0x803584D4 (vtable)
 extern u8  lbl_80478570[];   // 0x80478570
 
-extern f32 lbl_805FD954;     // 0x805FD954 (compare threshold)
-
 extern f32 lbl_805FFD98;     // 0x805FFD98
 
 }
 
 extern "C" {
-
-// 0x80087AEC
-// Refreshes the record's state: sends an event, then updates with the truncated float at +0x47C
-// and the comparison result against lbl_805FD954.
-void Brazier_Reset(u8* arg0) {
-    f32 f;
-    s32 r;
-
-    ExperimentBase_Reset(arg0);
-    EventSendTo(gEventMgr, 0x016A38A5U, NULL, 0xCA90298EU, 0, 0);
-    f = *(f32*)(arg0 + 0x47C);
-    r = (s32)f;   // fctiw rounds to nearest; (s32) truncates. Verify if this matters.
-    ExperimentHudSetCountdown(arg0, r, (s32)(f < lbl_805FD954));
-    Brazier_FindHudWidgets(arg0);
-}
 
 // 0x80099C84
 // Deleting destructor: sets vtable, tears down sub-objects at +0x180 and +0x9C, then frees if del > 0.
