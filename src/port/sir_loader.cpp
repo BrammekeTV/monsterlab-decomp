@@ -2687,6 +2687,13 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
             if (LevelSpan(Be32(image + t), 0xB4, imageSize, &item) && SceneItemDrawPlan(plan, image, imageSize, item) != SIR_OK) return SIR_ERR_SCREENS;
         }
     }
+    // A particle effect (kind 2, sub-kind 3; vtable lbl_803836EC, 0x190 bytes): +0x140 the hash of the effect that
+    // fn_801A8B88 spawns when the widget is shown (SpawnEffectAt looks it up in the effect table; fn_801A904C and
+    // fn_801A8910 compare it). Left big-endian, the hash matched no effect, so none of the 143 effects of
+    // shared_ui.sir (100 of them in zone 482) was ever spawned. The spawned effect at +0x178 is null in the file,
+    // the three floats at +0x17C are written before they are read (fn_801A9174) and the flag at +0x188 is a byte.
+    if (Be32(image + o + 0x60) == 2 && (u64)o + 0x144 <= imageSize && Be32(image + o + 0x13C) == 3 &&
+        !PlanAdd(plan, o + 0x140, 4, REGION_U32_ARRAY)) return SIR_ERR_SCREENS;
     if (Be32(image + o + 0x60) == 1 && (u64)o + UI_TEXT_AT + UI_TEXT_SIZE <= imageSize &&
         !PlanAdd(plan, o + UI_TEXT_AT, UI_TEXT_SIZE, REGION_UI_TEXT)) return SIR_ERR_SCREENS;
     return UiBasePlan(plan, image, imageSize, Be32(image + o + 0x130), depth + 1);

@@ -74,6 +74,7 @@ class Stage:
         self.markers = markers                  # all must be seen (in any order; one log line counts once)
         self.press, self.pointer = press, pointer
         self.accel = accel                      # --accel strokes of the remote or Nunchuk (docs/port_runtime.md)
+        self.path_shift = 0                     # frames the path file is moved by SHIFTS
         self.path = path                        # a file in tools/ for --pointer-path: a pointer that moves ("FRAME X Y" lines)
 
 
@@ -84,38 +85,30 @@ class Stage:
 
 # The Robo-Evolver's smashes: (frame, the stick held from it for 50 frames: "" for the middle robot). Each round
 # the robot whose symbol matches the screen is left alone and the other two are smashed.
-ROBO_SMASHES = [(106800, "LEFT"), (106860, ""), (107120, ""), (107180, "RIGHT"), (107440, ""), (107500, "RIGHT"),
-                (107760, "LEFT"), (107820, ""), (108080, "LEFT"), (108140, "RIGHT"), (108400, ""), (108460, "RIGHT"),
-                (108720, "LEFT"), (108780, "RIGHT"), (109040, ""), (109100, "RIGHT"), (109360, ""), (109420, "RIGHT"),
-                (109680, "LEFT"), (109740, ""), (110000, ""), (110060, "RIGHT"), (110320, "LEFT"), (110380, "RIGHT"),
-                (110640, "LEFT"), (110700, "RIGHT")]
+# The matching robot is drawn at random each round (left, right, right, right, left, middle, left, middle, right,
+# left, right, left, right here), so the list goes with the run's random numbers: re-record it when they shift.
+ROBO_SMASHES = [(106800, ""), (106860, "RIGHT"), (107120, "LEFT"), (107180, ""), (107440, "LEFT"), (107500, ""),
+                (107760, "LEFT"), (107820, ""), (108080, ""), (108140, "RIGHT"), (108400, "LEFT"), (108460, "RIGHT"),
+                (108720, ""), (108780, "RIGHT"), (109040, "LEFT"), (109100, "RIGHT"), (109360, "LEFT"), (109420, ""),
+                (109680, ""), (109740, "RIGHT"), (110000, "LEFT"), (110060, ""), (110320, ""), (110380, "RIGHT"),
+                (110640, "LEFT"), (110700, "")]
 
 # The Hyper-Chopper's steering (frames of the run): the remote tilted left or right, 0.5 g, to drive over the energy
-# pads and around the obstacles. Recorded from a steering aid that read the pads' positions; the track is the same
-# in every run.
+# pads and around the obstacles. Recorded by a search (a temporary energy probe, 80 frames ahead, three choices per 40 frames); the track is
+# chosen at random, so a change that moves the random numbers needs it recorded again.
 HYPER_CHOPPER_TILTS = """
-    TILT_LEFT@224765-224776 TILT_RIGHT@224778-224778 TILT_RIGHT@224782-224802 TILT_LEFT@224819-224832
-    TILT_LEFT@224865-224879 TILT_RIGHT@224952-224966 TILT_RIGHT@224996-225006 TILT_RIGHT@225083-225108
-    TILT_LEFT@225126-225148 TILT_RIGHT@225170-225189 TILT_LEFT@225214-225245 TILT_LEFT@225257-225269
-    TILT_RIGHT@225271-225277 TILT_RIGHT@225345-225365 TILT_RIGHT@225410-225434 TILT_LEFT@225459-225485
-    TILT_LEFT@225502-225523 TILT_RIGHT@225546-225577 TILT_RIGHT@225590-225604 TILT_LEFT@225633-225640
-    TILT_RIGHT@225642-225642 TILT_LEFT@225677-225678 TILT_RIGHT@225680-225688 TILT_LEFT@225690-225690
-    TILT_LEFT@225700-225707 TILT_LEFT@225722-225738 TILT_RIGHT@225912-225921 TILT_RIGHT@225940-225954
-    TILT_LEFT@225984-225997 TILT_LEFT@226028-226056 TILT_RIGHT@226071-226099 TILT_LEFT@226173-226194
-    TILT_RIGHT@226196-226204 TILT_RIGHT@226272-226285 TILT_LEFT@226337-226355 TILT_RIGHT@226386-226399
-    TILT_LEFT@226429-226433 TILT_LEFT@226439-226445 TILT_RIGHT@226517-226552 TILT_LEFT@226682-226699
-    TILT_RIGHT@226774-226787 TILT_LEFT@226817-226829 TILT_RIGHT@226861-226875 TILT_RIGHT@227036-227056
-    TILT_LEFT@227079-227092 TILT_RIGHT@227138-227145 TILT_LEFT@227166-227195 TILT_RIGHT@227210-227217
-    TILT_RIGHT@227219-227242 TILT_RIGHT@227254-227259 TILT_LEFT@227297-227329 TILT_RIGHT@227341-227355
-    TILT_RIGHT@227442-227482 TILT_LEFT@227508-227522 TILT_RIGHT@227556-227565 TILT_LEFT@227573-227577
-    TILT_LEFT@227599-227613 TILT_RIGHT@227687-227694 TILT_LEFT@227696-227696 TILT_LEFT@227698-227702
-    TILT_RIGHT@227737-227753 TILT_LEFT@227782-227787 TILT_RIGHT@227789-227789 TILT_RIGHT@227826-227837
-    TILT_LEFT@227870-227892 TILT_LEFT@227913-227919 TILT_RIGHT@227957-227978 TILT_LEFT@228001-228003
-    TILT_RIGHT@228005-228010 TILT_LEFT@228012-228012 TILT_LEFT@228024-228033 TILT_RIGHT@228050-228051
-    TILT_LEFT@228099-228107 TILT_LEFT@228110-228114 TILT_LEFT@228146-228151 TILT_RIGHT@228374-228384
-    TILT_LEFT@228404-228434 TILT_RIGHT@228448-228450 TILT_LEFT@228452-228462 TILT_RIGHT@228464-228464
-    TILT_RIGHT@228471-228479 TILT_LEFT@228494-228498 TILT_RIGHT@228539-228571 TILT_LEFT@228582-228596
-    TILT_RIGHT@228626-228647
+    TILT_RIGHT@224734-224773 TILT_LEFT@224774-224813 TILT_RIGHT@224814-224853 TILT_LEFT@224894-224933
+    TILT_RIGHT@224974-225013 TILT_LEFT@225094-225133 TILT_LEFT@225174-225213 TILT_RIGHT@225214-225253
+    TILT_RIGHT@225294-225333 TILT_LEFT@225334-225373 TILT_RIGHT@225654-225693 TILT_LEFT@225694-225733
+    TILT_RIGHT@225774-225813 TILT_LEFT@225814-225893 TILT_RIGHT@225894-225933 TILT_RIGHT@226054-226093
+    TILT_LEFT@226094-226133 TILT_RIGHT@226134-226173 TILT_LEFT@226174-226213 TILT_RIGHT@226294-226333
+    TILT_LEFT@226334-226373 TILT_RIGHT@226374-226413 TILT_LEFT@226414-226453 TILT_LEFT@226574-226613
+    TILT_RIGHT@226654-226693 TILT_LEFT@226734-226773 TILT_RIGHT@226814-226853 TILT_LEFT@226854-226893
+    TILT_RIGHT@226974-227013 TILT_RIGHT@227134-227173 TILT_LEFT@227174-227213 TILT_RIGHT@227214-227253
+    TILT_LEFT@227374-227413 TILT_RIGHT@227494-227533 TILT_LEFT@227574-227613 TILT_RIGHT@227654-227693
+    TILT_RIGHT@227774-227813 TILT_LEFT@227814-227853 TILT_RIGHT@227854-227893 TILT_LEFT@227894-227933
+    TILT_RIGHT@228014-228053 TILT_LEFT@228094-228133 TILT_RIGHT@228254-228293 TILT_LEFT@228454-228493
+    TILT_RIGHT@228494-228533
 """.split()
 
 
@@ -345,13 +338,15 @@ STAGES = [
            call("StartSubQuest", 84000), call("AddJournalEntry", 84000)],
           press=("UP@81480-81580", "RIGHT@81680-81780", "A@83400", "A@83600-84300/150")),
     # Leo's first challenge, Buried Treasure, is the projector east of the junction below him. A patrol passes the
-    # junction next to Leo until about 86000: waiting at Leo until 88000 lets it go. The projector's talk, then the
-    # instructions' right arrow and the start button.
+    # junction next to Leo: the walk starts at 86800, between two passes (the menus' particle effects draw random
+    # numbers since the loader converts them, which moved the patrols: 300 frames later one meets the walk at the
+    # first junction, 300 earlier another does). The projector's talk, then the instructions' right arrow and the
+    # start button.
     Stage("treasure", "the walk to the Buried Treasure projector: its talk, the instructions, the digging starts", 90750,
-          [state("on the projector's node", r"map node 878628534 .*challenge A41D84B9", 88550),
+          [state("on the projector's node", r"map node 878628534 .*challenge A41D84B9", 88400),
            call("StartChallenge", 89050), call("SetInstructionsHeaderString", 89050),
            call("minigame_gameflow_control_gameplay_entry", 90050), call("DiggingRockPresent", 90050)],
-          press=("LEFT@87100-87200", "RIGHT@87500-87600", "DOWN@87900-88000", "RIGHT@88300-88400", "RIGHT@88700-88800",
+          press=("LEFT@86800-86900", "RIGHT@87200-87300", "DOWN@87600-87700", "RIGHT@88000-88100", "RIGHT@88400-88500",
                  "A@89050", "A@89250-89650/200", "A@89950", "A@90250"),
           pointer=("1395,786@89850", "1389,936@90150")),
     # Digging, four layers in 30 s. A sideways stroke of the remote (2.5 g for a quarter second each way) is a scoop;
@@ -379,7 +374,7 @@ STAGES = [
            call("StartChallenge", 93310), call("SetInstructionsHeaderString", 93310),
            call("minigame_gameflow_control_gameplay_entry", 94410)],
           press=("LEFT@92160-92260", "UP@92560-92660", "LEFT@92960-93020", "UP@93035-93160",
-                 "A@93360", "A@93810", "A@94110"),
+                 "A@93363", "A@93810", "A@94110"),   # 93363: the frame decides which picture the challenge picks
           pointer=("1395,786@93710", "1389,936@94010")),
     # Electro-Trace: hold A and follow the green spiral with the pointer (tools/playthrough_electrotrace_path.txt,
     # 12 s from end to end). It is won when 95% of the line's pixels are covered; more than 0.4 s off the line
@@ -504,8 +499,8 @@ STAGES = [
           [state("right of the town gate", r"map node 1129971232 ", 154210), level("village_arena", 154210),
            state("battle round 1", r"battle phase \d+ round 1 ", 154210)],
           press=("A@150860-152510/150", "UP@153460-153560", "RIGHT@154210-154310")),
-    # Won in round 12 (A on the first attack, the stick up); the A presses before 156910 were not there.
-    Stage("mobwon1", "the first town monster beaten, Victory screen", 163910,
+    # Won in round 13, at 163972 (A on the first attack, the stick up); the A presses before 156910 were not there.
+    Stage("mobwon1", "the first town monster beaten, Victory screen", 164910,
           [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 158910), call("SetUpCombatResultsScreen", 158910)],
           press=("A@156960-162810/150", "A@162960-169810/150")
                 + tuple(f"STICK_UP@{t}-{t + 900}" for t in range(157010, 161811, 1200))
@@ -526,10 +521,12 @@ STAGES = [
           [state("left of the town gate", r"map node -1814248126 ", 173310), level("village_arena", 173310),
            state("battle round 1", r"battle phase \d+ round 1 ", 173710)],
           press=("LEFT@173260-173360",)),
-    Stage("mobwon2", "the second town monster beaten (round 8), Victory screen", 178410,
+    # The stick right, not up: the head's attack works once in this battle and then only the recharge is left
+    # (choice 4E every round, lost in round 25); the right arm's attack (choice 140) wins in round 9, at 178452.
+    Stage("mobwon2", "the second town monster beaten (round 9), Victory screen", 178910,
           [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 174410), call("SetUpCombatResultsScreen", 174410)],
-          press=("A@173960-178810/150", "STICK_UP@174010-174910", "STICK_UP@175210-176110", "STICK_UP@176410-177310",
-                 "STICK_UP@177610-178510", "STICK_UP@178810-178910"),
+          press=("A@173960-178810/150", "STICK_RIGHT@174010-174910", "STICK_RIGHT@175210-176110",
+                 "STICK_RIGHT@176410-177310", "STICK_RIGHT@177610-178510", "STICK_RIGHT@178810-178910"),
           pointer=("1380,720@173910",)),
     # The wrench again; the head first, then the arms.
     Stage("mobcount2", "results, Field Repair, back in town: the quest counter 2/3", 182510,
@@ -614,7 +611,7 @@ STAGES = [
     Stage("patrol5", "toward the town gate: a patrol meets the walk and is beaten", 254500,
           [level("village_arena", 247000), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
            247800), call("SetUpCombatRewardsScreen", 250400), call("ExplorationInit", 250400)],
-          press=("LEFT@246030-246130", "UP@246530-246630", "RIGHT@247030-247130", "RIGHT@247530-247630",
+          press=("LEFT@245930-246030", "UP@246430-246530", "RIGHT@246930-247030", "RIGHT@247430-247530",
                  "STICK_UP@248124-248974", "A@248174-250446/150", "STICK_UP@249274-250174", "A@251246",
                  "A@251746", "A@252746", "A@253246", "A@253846"),
           pointer=("1434,954@246000", "1434,954@246500", "1434,954@247000", "1434,954@247500",
@@ -636,35 +633,34 @@ STAGES = [
           press=("LEFT@262690-262790", "RSHAKE@262907-263207", "A@263587", "A@263887", "A@264287"),
           pointer=("1350,855@262660",)),
     # RIGHT meets a pumpkin and then a patrol: the battle and its results screens.
-    Stage("patrol6", "a patrol on the way, beaten in round 4", 269400,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 265400), call("ExplorationInit",
-           267400)],
-          press=("RIGHT@264467-264567", "RSHAKE@264758-265058", "A@265438", "A@265738",
-                 "STICK_UP@265740-266590", "A@265790-266830/150", "A@266138", "A@267630", "A@268130",
-                 "A@269130"),
-          pointer=("1350,855@264437", "1380,720@265740", "1431,939@267430", "1350,855@269030")),
+    Stage("patrol6", "a patrol on the way, beaten (a long battle)", 285000,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 271400), call("ExplorationInit",
+           273000)],
+          press=("RIGHT@264617-264717", "RSHAKE@264908-265208", "A@265588", "A@265888",
+                 "A@265940-284500/150") +
+                tuple(f"STICK_UP@{t}-{t + 900}" for t in range(265890, 284500, 1200)),
+          pointer=("1350,855@264587", "1380,720@265890", "1431,939@276120", "1350,855@277620")),
     # Back on the map a pumpkin walks into the monster: shaken. A closes the radio message.
     Stage("pumpkin2", "the second pumpkin smashed: 2/8", 271100,
           [call("PumpkinShakeEntry", 269400), call("PumpkinDeathExit", 269700)],
-          press=("RSHAKE@269509-269809", "A@269630", "A@270189", "A@270230", "A@270489", "A@270889")),
+          press=("RSHAKE@269509-270309", "A@269630", "A@270189", "A@270230", "A@270489", "A@270889")),
     # Another pumpkin comes to the monster on its node: shaken again.
     Stage("pumpkin3", "a third pumpkin walks into the monster: 3/8", 271700,
           [call("PumpkinShakeEntry", 270000), call("QuestCounterUpdateNumber", 270300)],
-          press=("RSHAKE@270115-270415", "A@270795", "A@271095", "A@271495"),
+          press=("RSHAKE@270265-271065", "A@270795", "A@271095", "A@271495"),
           pointer=("1350,855@271640",)),
     # Waiting out a patrol on the node, a fourth pumpkin walks in.
-    Stage("pumpkin4", "the fourth pumpkin, after a wait on the node: 4/8", 273000,
-          [call("QuestCounterUpdateNumber", 272600)],
-          press=("UP@272325-272425", "RSHAKE@272409-272709"),
+    Stage("pumpkin4", "the fourth pumpkin smashed; the patrol on the node meets the monster at once", 273000,
+          [call("PumpkinDeathExit", 270700)],
+          press=("UP@272325-272425", "RSHAKE@270659-270959"),
           pointer=("1350,855@271890", "1350,855@272290")),
     # UP meets a patrol: A on the attacks with the stick up.
-    Stage("patrol7", "a patrol beaten (round 9), the Victory screen", 279500,
-          [level("village_arena", 272700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
+    Stage("patrol7", "a patrol beaten (a long battle), the Victory screen", 290000,
+          [level("village_arena", 270700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
            274000)],
-          press=("A@273089", "A@273389", "STICK_UP@273391-274291", "A@273441-278877/150", "A@273789",
-                 "STICK_UP@274591-275491", "STICK_UP@275791-276691", "STICK_UP@276991-277891",
-                 "STICK_UP@278191-278877"),
-          pointer=("1350,855@273386", "1380,720@273391", "1431,939@279477")),
+          press=("A@273089", "A@273389", "A@271841-289000/150") +
+                tuple(f"STICK_{('UP', 'LEFT', 'RIGHT', 'DOWN')[k % 4]}@{t}-{t + 500}" for k, t in enumerate(range(271791, 289000, 600))),
+          pointer=("1380,720@271791", "1431,939@282200")),
     # The monster is damaged from the patrols: the wrench, the head and the arms repaired.
     Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 282800,
           [call("StartChallenge", 280000), call("AssignFieldRepairHealthPointsToPlayer", 282000)],
@@ -673,35 +669,52 @@ STAGES = [
           pointer=("570,849@279977", "1395,786@280997", "1389,936@281177")),
     # On the way up the town.
     Stage("pumpkin5", "the fifth pumpkin: 5/8", 284700,
-          [call("QuestCounterUpdateNumber", 284200)],
-          press=("A@283177", "RIGHT@283707-283807", "RSHAKE@284087-284387"),
-          pointer=("1350,855@283077", "1350,855@283672")),
-    # Waiting on the node: one gets away, the next is smashed.
-    Stage("pumpkin6", "the sixth pumpkin: 6/8", 286500,
-          [call("QuestCounterUpdateNumber", 286100)],
-          press=("A@284767", "A@285067", "A@285467", "RSHAKE@285944-286244"),
-          pointer=("1350,855@285612",)),
-    # Down toward the lower town.
-    Stage("pumpkin7", "the seventh pumpkin: 7/8", 289000,
-          [call("QuestCounterUpdateNumber", 288500)],
-          press=("A@286624", "A@286924", "A@287324", "DOWN@287504-287604", "DOWN@288004-288104",
-                 "RSHAKE@288326-288626"),
-          pointer=("1350,855@287469", "1350,855@287969")),
-    # LEFT to the last pumpkin: at 8/8 the counter goes and the quest log gets its next entry.
-    Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 292400,
-          [call("AddJournalEntry", 290800), call("QuestCounterCleanUp", 290900)],
-          press=("A@289006", "A@289306", "A@289706", "DOWN@289886-289986", "LEFT@290386-290486",
-                 "RSHAKE@290694-290994", "A@291374", "A@291674", "A@292074"),
-          pointer=("1350,855@289851", "1350,855@290351", "1350,855@292219")),
+          [call("QuestCounterUpdateNumber", 282600)],
+          press=("RIGHT@282870-282970", "RSHAKE@282565-282865")),
+    # A patrol meets the idle monster here, so it walks away at once; three steps to the next junction, where the
+    # pumpkin walks in: shaken (6/8). A closes the radio message.
+    Stage("pumpkin6", "the sixth pumpkin: 6/8", 285950,
+          [call("QuestCounterUpdateNumber", 284350)],
+          press=("RIGHT@283075-283175", "UP@283575-283675", "LEFT@284075-284175", "RSHAKE@284156-284456",
+                 "A@284836", "A@285136", "A@285536")),
+    # The walk goes on until a patrol turns up (left of the junction): A on the attacks every 150 frames, the
+    # stick up for 900 of every 1200 (the other 300 recharge), then the results screens.
+    Stage("patrol8", "a patrol in the way: beaten in round 9, the results", 299450,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 295350), call("ExplorationInit",
+           297750)],
+          press=("UP@285716-285816", "DOWN@286216-286316", "LEFT@286716-286816", "UP@287216-287316",
+                 "RIGHT@287716-287816", "LEFT@288216-288316", "UP@288716-288816", "A@289619-295459/150",
+                 "STICK_UP@289569-290469", "STICK_UP@290769-291669", "STICK_UP@291969-292869",
+                 "STICK_UP@293169-294069", "STICK_UP@294369-295269", "A@296259", "A@296759", "A@297759",
+                 "A@298259", "A@298859"),
+          pointer=("1380,720@289569", "1431,939@296059", "1350,855@297659")),
+    # No pumpkin comes for a long time: the walk looks at one junction after the other (found with build/drive.py,
+    # see the hand-over notes) until one walks into the monster on the way to the east.
+    Stage("pumpkin7", "the seventh pumpkin: 7/8", 319350,
+          [call("QuestCounterUpdateNumber", 317350)],
+          press=("RIGHT@299889-299989", "LEFT@300389-300489", "UP@300889-300989", "DOWN@301389-301489",
+                 "LEFT@301889-301989", "UP@302389-302489", "RIGHT@302889-302989", "UP@303389-303489",
+                 "RIGHT@303889-303989", "LEFT@304389-304489", "DOWN@304889-304989", "RIGHT@305389-305489",
+                 "DOWN@305889-305989", "RIGHT@306389-306489", "LEFT@306889-306989", "DOWN@307389-307489",
+                 "LEFT@307889-307989", "LEFT@308389-308489", "UP@308889-308989", "DOWN@309389-309489",
+                 "RIGHT@309889-309989", "UP@310389-310489", "DOWN@310889-310989", "LEFT@311389-311489",
+                 "LEFT@311889-311989", "DOWN@312389-312489", "RIGHT@315389-315489", "DOWN@315889-315989",
+                 "DOWN@316389-316489", "RIGHT@316889-316989", "RSHAKE@317131-317431", "A@317811", "A@318111",
+                 "A@318511")),
+    # LEFT, then the last pumpkin walks in: at 8/8 the counter goes and the quest log gets its next entry.
+    Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 322350,
+          [call("AddJournalEntry", 320650), call("QuestCounterCleanUp", 320750)],
+          press=("LEFT@320191-320291", "RSHAKE@320489-320789", "A@321169", "A@321469", "A@321869",
+                 "LEFT@322049-322149")),
     # Back to the town gate. A on the Mayor: he admits the Baron made him allow the house on the hill; Fuseless
     # calls the player home.
-    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 301100,
-          [state("on the Mayor's node", r"map node 954463866 ", 292400), call("StartConversationID",
-           295500), call("EndQuest", 298900)],
-          press=("RIGHT@292254-292354", "UP@292754-292854", "LEFT@293254-293354", "UP@293754-293854",
-                 "A@295500", "A@296000", "A@296600", "A@297200", "A@297800-299900/400", "DOWN@301054-301154"),
-          pointer=("1350,855@292719", "1350,855@293219", "1350,855@293719", "1350,855@294219",
-                 "1350,855@294819", "1350,855@301019")),
+    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 332850,
+          [state("on the Mayor's node", r"map node 954463866 ", 326050), call("StartConversationID",
+           326550), call("EndQuest", 330050)],
+          press=("UP@324049-324149", "RIGHT@324549-324649", "UP@325049-325149", "LEFT@325549-325649",
+                 "UP@326049-326149", "A@326619", "A@327119", "A@327719", "A@328319", "A@328919-331019/400",
+                 "DOWN@332300-332400"),
+          pointer=("1350,855@326539", "1350,855@332270")),
     # Down the town to the landing node; A returns to the castle.
     Stage("castle5", "to the landing node, A: the Command Room", 306000,
           [state("on the landing node", r"map node -1355730958 ", 301100), level("castle_communication",
@@ -753,59 +766,49 @@ STAGES = [
          "354,894@324100", "960,936@325500", "300,450@328000", "1065,900@329300", "1434,954@330900",
          "960,936@327995", "1065,900@329995",
 )),
-    Stage("patrol1", "Patrol battle won, back to the Mayor: he sends you to the house on the hill (StartQuest, journal)", 351800,
-          [state("battle phase 8 (patrol monster beaten)", r"battle phase 8 ", 339000), call("SetUpCombatRewardsScreen", 340000), call("StartQuest", 348000), call("AddJournalEntry", 351000)],
+    Stage("patrol1", "Patrol battle won, back to the Mayor: he sends you to the house on the hill (StartQuest, journal)", 352800,
+          [state("battle phase 8 (patrol monster beaten)", r"battle phase 8 ", 337000), call("SetUpCombatRewardsScreen", 338500), call("StartQuest", 349000), call("AddJournalEntry", 352000)],
           press=(
          "LEFT@333030-333130", "UP@333530-333630", "RIGHT@334030-334130", "UP@334530-334630", "A@336186-339236/150",
          "STICK_UP@336136-337036", "STICK_UP@337336-338236", "STICK_UP@338536-339236", "A@340036", "A@340386",
          "A@341386", "A@341636", "STICK_UP@342036-342336", "SWING@342086-342986", "STICK_LEFT@342536-342686",
-         "STICK_RIGHT@342736-342886", "A@343536", "LEFT@344066-344166", "UP@344566-344666", "A@345056", "A@347056",
-         "A@348656", "RIGHT@349266-349366", "RIGHT@349766-349866", "RIGHT@350266-350366", "RIGHT@350766-350866",
-         "A@351256",
+         "STICK_RIGHT@342736-342886", "A@343536", "RIGHT@344066-344166", "UP@344566-344666", "LEFT@345066-345166", "UP@345566-345666", "A@346056", "A@348056",
+         "A@349656", "RIGHT@350266-350366", "RIGHT@350766-350866", "RIGHT@351266-351366", "RIGHT@351766-351866",
+         "A@352256",
 ),
           pointer=(
          "1434,954@332995", "1434,954@333495", "1434,954@333995", "1434,954@334495", "1434,954@334995",
          "1434,954@336131", "1380,720@336136", "1431,939@339836", "570,849@340336", "1395,786@341356",
-         "1389,936@341536", "1350,855@343436", "1350,855@344031", "1350,855@344531", "1350,855@345031",
-         "1350,855@346231", "1260,594@346256", "1260,594@347031", "1260,594@347931", "1260,594@347956",
-         "1260,594@348631", "1260,594@349231", "1260,594@349731", "1260,594@350231", "1260,594@350731",
-         "1260,594@351231",
+         "1389,936@341536", "1350,855@343436", "1350,855@344031", "1350,855@344531", "1350,855@345031", "1350,855@345531", "1350,855@346031",
+         "1350,855@347231", "1260,594@347256", "1260,594@348031", "1260,594@348931", "1260,594@348956",
+         "1260,594@349631", "1260,594@350231", "1260,594@350731", "1260,594@351231", "1260,594@351731",
+         "1260,594@352231",
 )),
-    Stage("patrols", "Three more patrol battles won (the monster grows) and the walk to the house on the hill, the boss placed", 399000,
-          [state("battle phase 8 (patrol monster beaten)", r"battle phase 8 ", 388000), call("SetUpCombatRewardsScreen", 389000), call("SpawnDatabaseMonsterAtNode", 398000)],
-          press=(
-         "RIGHT@352066-352166", "UP@352566-352666", "LEFT@353066-353166", "UP@353566-353666", "A@355074-357314/150",
-         "STICK_UP@355024-355924", "STICK_UP@356224-357124", "A@358114", "A@358464", "A@359464", "A@359714",
-         "STICK_UP@360114-360414", "SWING@360164-361064", "STICK_LEFT@360614-360764", "STICK_RIGHT@360814-360964",
-         "A@361614", "RIGHT@362144-362244", "LEFT@362644-362744", "DOWN@363394-363494", "A@364931-370653/150",
-         "STICK_UP@364881-365781", "STICK_UP@366081-366981", "STICK_UP@367281-368181", "STICK_UP@368481-369381",
-         "STICK_UP@369681-370581", "A@371453", "A@371803", "A@372803", "A@373053", "STICK_UP@373453-373753",
-         "SWING@373503-374403", "STICK_LEFT@373953-374103", "STICK_RIGHT@374153-374303", "A@374953",
-         "UP@375483-375583", "DOWN@375983-376083", "UP@376483-376583", "DOWN@376983-377083", "UP@377483-377583",
-         "DOWN@378233-378333", "UP@378733-378833", "DOWN@379233-379333", "UP@379733-379833", "DOWN@380233-380333",
-         "UP@380733-380833", "DOWN@381233-381333", "UP@381733-381833", "DOWN@382233-382333", "A@384707-388362/150",
-         "STICK_UP@384657-385557", "STICK_UP@385857-386757", "STICK_UP@387057-387957", "STICK_UP@388257-388362",
-         "A@389162", "A@389512", "A@390512", "A@390762", "STICK_UP@391162-391462", "SWING@391212-392112",
-         "STICK_LEFT@391662-391812", "STICK_RIGHT@391862-392012", "A@392662", "UP@393192-393292",
-         "DOWN@393692-393792", "UP@394192-394292", "DOWN@394692-394792", "UP@395192-395292", "DOWN@395692-395792",
-         "UP@396192-396292", "DOWN@396692-396792", "UP@397192-397232", "LEFT@397265-397365", "LEFT@397882-397982",
-         "DOWN@398582",
-),
-          pointer=(
-         "1260,594@352031", "1260,594@352531", "1260,594@353031", "1260,594@353531", "1260,594@354031",
-         "1260,594@355019", "1380,720@355024", "1431,939@357914", "570,849@358414", "1395,786@359434",
-         "1389,936@359614", "1350,855@361514", "1350,855@362109", "1350,855@362609", "1350,855@363109",
-         "1350,855@363359", "1350,855@363859", "1350,855@364876", "1380,720@364881", "1431,939@371253",
-         "570,849@371753", "1395,786@372773", "1389,936@372953", "1350,855@374853", "1350,855@375448",
-         "1350,855@375948", "1350,855@376448", "1350,855@376948", "1350,855@377448", "1350,855@377948",
-         "1350,855@378198", "1350,855@378698", "1350,855@379198", "1350,855@379698", "1350,855@380198",
-         "1350,855@380698", "1350,855@381198", "1350,855@381698", "1350,855@382198", "1350,855@382698",
-         "1350,855@382948", "1350,855@383448", "1350,855@384652", "1380,720@384657", "1431,939@388962",
-         "570,849@389462", "1395,786@390482", "1389,936@390662", "1350,855@392562", "1350,855@393157",
-         "1350,855@393657", "1350,855@394157", "1350,855@394657", "1350,855@395157", "1350,855@395657",
-         "1350,855@396157", "1350,855@396657", "1350,855@397157", "1350,855@397857", "1350,855@398557",
-         "1350,855@398557",
-)),
+    # Three more patrol battles (generic input: A every 150 frames, the stick up for 900 of every 1200, the wrench and the
+    # repairs after each) while the walk looks for them to the east and north, then up to the junction next to Residentula's house.
+    Stage("patrols", "Three more patrol battles won (the monster grows) and the walk to the junction before the house on the hill", 394404,
+          [state("battle phase 8 (patrol monster beaten)", r"battle phase 8 ", 362104), call("SetUpCombatRewardsScreen", 363604), state("on the junction before the house", r"map node -780119217 ", 393104)],
+          press=("DOWN@354479-354579", "UP@354979-355079", "DOWN@355479-355579", "UP@355979-356079",
+                 "DOWN@356479-356579", "UP@356979-357079", "DOWN@357479-357579", "UP@357979-358079",
+                 "DOWN@358479-358579", "UP@358979-359079", "LEFT@359479-359579", "UP@359979-360079",
+                 "RIGHT@360479-360579", "UP@360979-361079", "A@361763-363853/150", "STICK_UP@361713-362613",
+                 "STICK_UP@362913-363813", "A@365403", "A@365753", "A@366753", "A@367003",
+                 "STICK_UP@367403-367703", "SWING@367453-368353", "STICK_LEFT@367903-368053",
+                 "STICK_RIGHT@368103-368253", "A@368903", "UP@369183-369283", "LEFT@369683-369783",
+                 "LEFT@370183-370283", "A@370750-374790/150", "STICK_UP@370700-371600",
+                 "STICK_UP@371900-372800", "STICK_UP@373100-374000", "STICK_UP@374300-374790", "A@376340",
+                 "A@376690", "A@377690", "A@377940", "STICK_UP@378340-378640", "SWING@378390-379290",
+                 "STICK_LEFT@378840-378990", "STICK_RIGHT@379040-379190", "A@379840", "LEFT@380120-380220",
+                 "LEFT@380620-380720", "LEFT@381420-381520", "A@381990-387230/150", "STICK_UP@381940-382840",
+                 "STICK_UP@383140-384040", "STICK_UP@384340-385240", "STICK_UP@385540-386440",
+                 "STICK_UP@386740-387230", "A@388780", "A@389130", "A@390130", "A@390380",
+                 "STICK_UP@390780-391080", "SWING@390830-391730", "STICK_LEFT@391280-391430",
+                 "STICK_RIGHT@391480-391630", "A@392280", "LEFT@392560-392660", "UP@393060-393100",
+                 "LEFT@393133-393233",),
+          pointer=("1380,720@361713", "1431,939@365203", "570,849@365703", "1395,786@366723", "1389,936@366903",
+                 "1350,855@368803", "1380,720@370700", "1431,939@376140", "570,849@376640", "1395,786@377660",
+                 "1389,936@377840", "1350,855@379740", "1380,720@381940", "1431,939@388580", "570,849@389080",
+                 "1395,786@390100", "1389,936@390280", "1350,855@392180", "1350,855@393040",)),
     Stage("residentula", "Residentula beaten: left arm blocks (return damage) on the odd rounds, the legs' Side Kick on the even ones", 412000,
           [state("battle phase 8 (Residentula beaten)", r"battle phase 8 round 3\d ", 411000), call("SetUpCombatRewardsScreen", 411000), call("AddBadge", 411000)],
           press=(
@@ -926,6 +929,36 @@ STAGES = [
           path="playthrough_neverglades_bug_path.txt"),
     # Later stages go here (a deadline after 458400, frames counted from the run's start).
 ]
+
+# Stages that run later than the frames written above: (first stage, frames). Everything from that stage on is
+# moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
+# of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
+SHIFTS = [
+    ("mayor5", 300),     # a pumpkin on the way keeps the walk waiting about 300 frames longer
+    ("pumpkin1", 150),   # and the first pumpkin met 150 frames later still
+    ("pumpkin2", 8500),  # the patrol of patrol6 takes eleven rounds, not four
+    ("pumpkin3", 700),   # and the third pumpkin is met 700 frames later
+    ("pumpkin4", 550),   # the fourth 550 frames later still
+    ("repair7", 4300),   # and the one of patrol7 starts earlier
+    ("castle5", 31246),  # pumpkins 6 to 8: a long walk and a third battle
+    ("patrols", 1000),   # the first patrol is met at another node: two more steps to the Mayor
+]
+
+
+def _shifted(text, by):
+    """An input string ("A@100-200/50", "1380,720@100", "R:0,-3.5@100-119") `by` frames later."""
+    return re.sub(r"@(\d+)(?:-(\d+))?",
+                  lambda m: f"@{int(m.group(1)) + by}" + (f"-{int(m.group(2)) + by}" if m.group(2) else ""), text)
+
+
+for _first, _by in SHIFTS:
+    for _st in STAGES[[st.key for st in STAGES].index(_first):]:
+        _st.path_shift += _by
+        _st.deadline += _by
+        _st.markers = [(what, pattern, after + _by if after else 0) for what, pattern, after in _st.markers]
+        _st.press = tuple(_shifted(x, _by) for x in _st.press)
+        _st.pointer = tuple(_shifted(x, _by) for x in _st.pointer)
+        _st.accel = tuple(_shifted(x, _by) for x in _st.accel)
 
 
 class Judge:
@@ -1109,7 +1142,15 @@ def input_lines(stages):
             x, y = (int(v) for v in xy.split(","))
             lines.append(f"pointer {round(x * WIDTH / 1920)},{round(y * HEIGHT / 1080)}@{at}")
         if st.path:
-            lines.append(f"pointer-path {os.path.relpath(os.path.join(ROOT, 'tools', st.path), ROOT)}")
+            src = os.path.join(ROOT, 'tools', st.path)
+            if st.path_shift:       # a shifted copy of the path file (its frames are moved like the stage's)
+                os.makedirs(os.path.join(ROOT, 'build', 'playthrough'), exist_ok=True)
+                src = os.path.join(ROOT, 'build', 'playthrough', f"shifted_{st.key}_{st.path}")
+                with open(os.path.join(ROOT, 'tools', st.path), encoding="utf-8") as fin, open(src, "w", encoding="utf-8") as fout:
+                    for ln in fin:
+                        t = ln.split()
+                        fout.write(f"{int(t[0]) + st.path_shift} {t[1]} {t[2]}" + chr(10) if len(t) == 3 and t[0].isdigit() else ln)
+            lines.append(f"pointer-path {os.path.relpath(src, ROOT)}")
     return lines
 
 
@@ -1126,6 +1167,10 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
            "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
     if start:
         cmd += ["--load-state", start[0]]
+        # the states after the start too, so that a stage that fails later can be tried again from just before it
+        for frame in range(STATE_EVERY, stages[-1].deadline, STATE_EVERY):
+            if frame > start[1]:
+                cmd += ["--save-state", os.path.relpath(os.path.join(STATES, f"f{frame:06d}.mlst"), ROOT) + f"@{frame}"]
     else:
         os.makedirs(STATES, exist_ok=True)
         # States of an older build are of no use. Only this tool's files go: the folder also has the player's slots.
@@ -1187,8 +1232,7 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
         why = judge.failed or "markers not seen before the frame limit"
     elif not judge.finished and why is None:
         why = judge.failed or f"the game ended early with exit code {code} (no crash report: killed, or MSVC's stack check)"
-    if not start:
-        write_index(stages, judge)
+    write_index(stages, judge)
     return judge, why
 
 
