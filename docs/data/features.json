@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "14:22",
+   "text": "45 more routines around the particle effects and small vector maths now have proper names."
+  },
+  {
+   "date": "2026-12-07",
    "time": "14:07",
    "text": "41 more routines of the game's entity classes (the base of every object in the world) now have proper names."
   },
