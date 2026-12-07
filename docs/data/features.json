@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "19:41",
+   "text": "The automatic playthrough is green again: re-recorded from the treasure hunt through Bug Mashing after the battery-warning fix, 123 of 123 stages pass from boot, including Electro-Trace."
+  },
+  {
+   "date": "2026-12-07",
    "time": "19:17",
    "text": "Widescreen done properly: in 16:9 the battle HUD now sits at the edges of the wide picture instead of being pulled toward the middle, and the floating battle numbers land on the monsters. The 3D was already wide and unstretched; menus and conversation boxes stay centred, and a new setting (on by default) switches the edge placement; 4:3 still looks like the original. Also 160 more routines have proper names."
   },
