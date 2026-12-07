@@ -153,7 +153,7 @@ extern "C" void fn_802041F4(s32 a3) {
 }
 
 // 0x80208C04
-extern "C" u32 fn_80208C04(s32 a3, u8* a4, u8* a5) {
+extern "C" u32 WiiDriver_GetErrorState(s32 a3, u8* a4, u8* a5) {
     *(s32*)a4 = lbl_805FBB5C;
     *(s32*)a5 = lbl_805FBB58;
     return lbl_805FBB54[0];

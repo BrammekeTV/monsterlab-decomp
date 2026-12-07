@@ -41,7 +41,7 @@ void*  fn_801E9D18(void* p, u32 hash, s32 size);                      // 0x801E9
 void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
 
-BOOL   fn_801F5220(void);                                             // 0x801F5220
+BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
 u32    fn_801F38F8(u8* a3);                                           // 0x801F38F8
 void*  fn_80209814(void* v);                                          // 0x80209814
 void   fn_8020A398(s32 handle);                                       // 0x8020A398
@@ -304,7 +304,7 @@ void PlayInjuredAnimation(void* a0) {
 
 // 0x800E76D0
 // Script PlayMovie: in mode 0 queues the movie whose name is the text of id a0; in mode 3
-// (when fn_801F5220) builds a movie request for the PlayMovie script function and hands it to
+// (when NetDriver_IsServerOrOffline) builds a movie request for the PlayMovie script function and hands it to
 // the camera object.
 void PlayMovie(u32 /*0x11*/ a0) {
     switch (fn_801DFAE0()) {
@@ -312,7 +312,7 @@ void PlayMovie(u32 /*0x11*/ a0) {
         QueueMovie(GetText((s32)a0), 0);
         return;
     case 3:
-        if (fn_801F5220() != 0) {
+        if (NetDriver_IsServerOrOffline() != 0) {
             u8 request[0x18];
             if (lbl_805FB1D0 == 0) {
                 lbl_805FB1D0 = fn_801DC9B0((void*)(uintptr_t)kHashPlayMovie);
@@ -342,7 +342,7 @@ void PlaySustainedAnimation(void* a0) {
 // Camera shake with strengths a2/a3/a4 for objects within radius a1 of the camera node: queues
 // event 0x25 when the camera is in event mode, otherwise calls the camera's three shake setters.
 void PositionalCameraShake(void* a0, f32 a1, f32 a2, f32 a3, f32 a4) {
-    if (fn_801F5220() == 0) return;
+    if (NetDriver_IsServerOrOffline() == 0) return;
     u8* pos = *(u8**)((u8*)a0 + 0x4);
     u8* cam = *(u8**)(*(u8**)(gGame + 0xD614) + 0x4);
     f32 dx = *(f32*)(pos + 0x0) - *(f32*)(cam + 0x0);

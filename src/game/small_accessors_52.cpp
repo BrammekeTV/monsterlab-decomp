@@ -31,7 +31,7 @@ extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_80143350(u8*);
 extern "C" void fn_8032F1E8(u8*, void*, void*, s32, s32);
 extern "C" BOOL DVDInit(void);
-extern "C" BOOL fn_801F5220(void);
+extern "C" BOOL NetDriver_IsServerOrOffline(void);
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
 extern "C" void fn_801B6AA4(u8*);
 extern "C" void fn_801B69F8(u8*);
@@ -299,7 +299,7 @@ void PrintFResult(void) {  // lint:ok callers ignore the result of fGetResultReg
 
 // 0x801DBED0
 u32 IsHost(void) {
-    return fn_801F5220();
+    return NetDriver_IsServerOrOffline();
 }
 
 // 0x801DC1AC

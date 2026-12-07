@@ -1,0 +1,49 @@
+# naming_32: names from reading the code/asm (old new  # evidence)
+fn_802080B8 WiiDriver_Construct  # installs vtable lbl_803874F4, whose RTTI name string is "WiiDriver" (base "NetworkDriver"); creates the driver heap
+fn_80208140 WiiDriver_Delete  # WiiDriver vtable slot 0x8, deleting destructor
+fn_8020832C WiiDriver_StartThread  # slot 0xC; starts the background thread with entry 80207C5C
+fn_802086B8 WiiDriver_Update  # slot 0x10; per-frame: yields to the thread, polls errors, runs the disconnect timeout (sets status flags 0x84)
+fn_8020852C WiiDriver_Shutdown  # slot 0x14; DWC_ClearError, closes connections, SOCleanup, SOFinish, clears the started flags
+fn_80208180 WiiDriver_SendToPeers  # slot 0x18; sends (buf, size) to every peer index except the local one; called by the game with (buffer, length)
+fn_8020821C WiiDriver_Receive  # slot 0x1C; pops the oldest 0x400-byte record from the receive ring, checks its CRC, copies the payload out
+fn_802085BC WiiDriver_BecomeServer  # slot 0x20; state word +0x4 = 6; reached via 801F51DC(1) when this peer wins the id comparison and then seeds the match
+fn_80208A28 WiiDriver_BecomeClient  # slot 0x28; state word +0x4 = 0; reached via 801F51DC(0)
+fn_80208524 WiiDriver_SetConnected  # slot 0x30; stores the byte at +0x8 that slot 0x34 returns; cleared by MatchupCleanup and the connection-closed callback
+fn_80208904 WiiDriver_IsConnected  # slot 0x34; returns the byte at +0x8; the game tests it before sending and for lost-connection checks
+fn_80208CA8 WiiDriver_IsServerOrOffline  # slot 0x38; 1 when not connected or state == 6
+fn_8020844C WiiDriver_Startup  # slot 0x50; one-time start: NANDInit, socket init, DWC init with game name "monlabwii" and the driver heap callbacks
+fn_80208C1C WiiDriver_CloseConnections  # slot 0x54; closes the connections under the lock and resets the timeout; called by MatchupCleanup
+fn_80208C04 WiiDriver_GetErrorState  # slot 0x58; returns the error flag and writes the error type and code latched by slot 0x5C
+fn_80208A54 WiiDriver_PollError  # slot 0x5C; reads the DWC error (type, code), latches it and runs the per-type cleanup (DWC_ClearError, close)
+fn_80208A38 WiiDriver_ResetErrorState  # slot 0x60; clears the cached error state at +0xB8..0xC0 and the error flag
+fn_80207734 WiiDriverHeap_Alloc  # allocates from the driver heap lbl_80556AE0 under its lock, reports "WiiDriverHeap: OUT OF MEMORY"; passed to the DWC init as the allocator
+fn_802077B8 WiiDriverHeap_Free  # frees to the same heap under the lock; passed to the DWC init as the free function
+fn_80207814 WiiDriverHeap_AllocAligned  # same heap and message, fixed second argument 0x20 to the heap allocator
+fn_8020788C WiiDriverHeap_FreeAligned  # pair of 80207814 (same body as WiiDriverHeap_Free)
+fn_802078E8 WiiDriver_InitSockets  # one-time socket library setup with the two heap callbacks, logs "SO_SUCCESS" style results; called by WiiDriver_Startup
+fn_80207A2C WiiDriver_OnPacketReceived  # receive callback registered in 80207BE4: copies one 0x400-byte block into the ring that WiiDriver_Receive pops
+fn_80207AB8 WiiDriver_OnConnectionClosed  # close callback registered in 80207BE4: sets the lost-connection status flags and clears the connected/server state
+fn_80207BE4 WiiDriver_OnLoginDone  # login callback: on success registers the close and receive callbacks and sets state 1, else state 7 (failed)
+fn_80207C5C WiiDriver_ThreadMain  # thread entry given to OSCreateThread by WiiDriver_StartThread; lock / sleep loop while the run flag is set
+fn_80207D40 WiiDriver_GetStateName  # name string of the current network state ("INIT", "LOGIN:", "ONLINE", ...)
+fn_801F51DC NetDriver_SetServerMode  # calls driver (lbl_805FB964) vtable slot 0x20 (BecomeServer) when flag != 0, else slot 0x28 (BecomeClient)
+fn_801F5220 NetDriver_IsServerOrOffline  # driver vtable slot 0x38 when networking is on, else 1; guards host-only game logic (23 callers)
+fn_801F5248 NetworkDriver_IsServer  # NetworkDriver base vtable (lbl_80387564) slot 0x44; state word +0x4 == 6
+fn_801F5734 NetDriver_SetConnected  # forwards to driver vtable slot 0x30 (SetConnected)
+MidiPlayer_Construct XMidiSongReader_Construct  # was MidiPlayer_Construct; RTTI name of its vtable lbl_80389160 is "XMidi::SongReader"
+MidiPlayer_Delete XMidiSongReader_Delete  # was MidiPlayer_Delete; vtable lbl_80389160 slot 0x8
+MidiPlayer_Advance XMidiSongReader_Advance  # was MidiPlayer_Advance
+MidiPlayer_GetDivision XMidiSongReader_GetDivision  # was MidiPlayer_GetDivision
+MidiPlayer_GetTicksPerSecond XMidiSongReader_GetTicksPerSecond  # was MidiPlayer_GetTicksPerSecond
+MidiPlayer_Rewind XMidiSongReader_Rewind  # was MidiPlayer_Rewind; vtable lbl_80389160 slot 0xC
+MidiPlayer_SetLeadIn XMidiSongReader_SetLeadIn  # was MidiPlayer_SetLeadIn
+fn_8021FFA4 XSpiritDrumSongReader_Construct  # derived reader ctor (base XMidiSongReader_Construct); vtable lbl_80389198 has RTTI name "XSpiritDrumSongReader"
+fn_80220094 XSpiritDrumSongReader_Delete  # vtable lbl_80389198 slot 0x8
+fn_80220404 XSpiritDrumSongReader_Rewind  # vtable lbl_80389198 slot 0xC; rebinds the tracks, then XMidiSongReader_Rewind
+fn_802200EC XSpiritDrumSongReader_ClearEvents  # clears the four per-row event lists at +0x5C (stride 0x1004) and the one at +0x406C; called each SpiritDrumsMidi_Update
+fn_8022014C XSpiritDrumSongReader_GetRowEvents  # address of event list idx (this + 0x5C + idx * 0x1004)
+fn_80220168 XSpiritDrumSongReader_GetMainEvents  # address of the fifth event list at +0x406C; caller SpiritDrumsMidi_PlayNoteEvents
+fn_8022015C XSpiritDrumSongReader_IsFinished  # finished byte of the main track; caller SpiritDrumsMidi_IsFinished
+fn_80220188 XSpiritDrumSongReader_BindTracks  # maps track names (char 2 = row, char 3 = column letter) to the 3x4 slot table at +0x20
+fn_802205F0 XSpiritDrumSongReader_SelectRow  # gives row arg1 the note callback and the other rows the empty callback
+fn_80220A8C RngSeed  # fills the 624-word Mersenne Twister state at p from a seed; neighbours RngInit, RngNext

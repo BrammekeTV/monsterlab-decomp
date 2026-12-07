@@ -13,8 +13,8 @@ void  operator_delete(void* p);                                  // 0x801D426C
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
 void  StatusFlags_Clear(s32 flags);                                    // 0x801F5714
-void  fn_801F5734(void* arg);                                    // 0x801F5734
-void  fn_801F51DC(s32 flag);                                     // 0x801F51DC
+void  NetDriver_SetConnected(void* arg);                                    // 0x801F5734
+void  NetDriver_SetServerMode(s32 flag);                                     // 0x801F51DC
 void* EventPost(s32 id, s32 flags);                              // 0x801F3918
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
 void  fn_801399E8(void);                                         // 0x801399E8
@@ -155,7 +155,7 @@ void FriendListUpdate(void) {
 }
 
 // 0x8013B990
-// Clears the connection state words, resets the link layer (fn_801F5734, fn_801F51DC,
+// Clears the connection state words, resets the link layer (NetDriver_SetConnected, NetDriver_SetServerMode,
 // StatusFlags_Clear) and starts the network.
 void ServerConnect(void) {
     lbl_805FB368 = 0;
@@ -165,8 +165,8 @@ void ServerConnect(void) {
     lbl_805FB378 = 0;
     lbl_805FB37C = 0;
     lbl_805FB384 = 0;
-    fn_801F5734(0);
-    fn_801F51DC(0);
+    NetDriver_SetConnected(0);
+    NetDriver_SetServerMode(0);
     StatusFlags_Clear(-1);
     InitNetwork();
 }

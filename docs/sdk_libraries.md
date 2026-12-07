@@ -149,13 +149,13 @@ Callers are game-range functions (below `0x8022FEC4`) that call into the library
 - `0x80204478`, `0x80205454`, `0x8020506C` also call into `0x802B4140`, `0x802BE160`, `0x802BE220`.
 
 ### DWC
-- Init / teardown: `fn_8020844C` calls `0x802E49B8` (banner function), `MultiplayerCleanup` calls `0x802E4970`, `KillMatchConnection` calls `0x802E9CBC`.
+- Init / teardown: `WiiDriver_Startup` calls `0x802E49B8` (banner function), `MultiplayerCleanup` calls `0x802E4970`, `KillMatchConnection` calls `0x802E9CBC`.
 - Friends: `FriendListDelete` calls `0x802E65C0` and `0x802E99C4`; `FriendsListAddFriend` and `LoginPoller` call `0x802E99C4`; `FriendListSort` / `IsListFull` call `0x802E64A0`.
 - Matchmaking: `SendMatchupRequest` calls `0x802E6528` and `0x802E9AB0`.
 
 ### NHTTP / NCD / NWC24 / SSL (called through DWC or game wrappers)
 - `FriendsListIsBuddy` → `0x802FA554`; `FriendCodeInputVerify` → `0x802FA5BC`, `0x802FB094`; `FriendListInit` → `0x802FB094`; `FriendsListAddFriend` → `0x802FABA4`, `0x802FB13C`.
-- `fn_80208A54` → `0x80320968`, `0x8032D3C0`; `fn_802078E8` → `0x80323644`, `0x80323908`; `fn_8020852C` → `0x8032380C`, `0x80323D3C`.
+- `WiiDriver_PollError` → `0x80320968`, `0x8032D3C0`; `WiiDriver_InitSockets` → `0x80323644`, `0x80323908`; `WiiDriver_Shutdown` → `0x8032380C`, `0x80323D3C`.
 
 ### MSL
 - Most game calls are to `strlen`, `strcmp`, `memcpy`, `memset`, `snprintf`, `sinf`, `cosf`, `rand` and `__cvt_fp2unsigned`.

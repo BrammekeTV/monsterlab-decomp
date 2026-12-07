@@ -39,7 +39,7 @@ f32 cosf(f32 x);                                                // 0x8033EC98 (M
 f32 sinf(f32 x);                                                // 0x8033F0A4 (MSL)
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
 s32 fn_801ED368(u8* ref);                                       // 0x801ED368
-BOOL fn_801F5220(void);                                         // 0x801F5220
+BOOL NetDriver_IsServerOrOffline(void);                                         // 0x801F5220
 void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32 fn_800ED944(u8* p, void* owner, f32 dt);                            // 0x800ED944 (lightning callback)
 u32 StringHash(const char* s);                                  // 0x801EB704
@@ -492,7 +492,7 @@ void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f
     }
     if (have == 0 || fn_801ED368(ref) == 0) return;
     if (hash == 0) hash = 0x62AECFDEu;
-    if (fn_801F5220() == 0) arg3 = 0;
+    if (NetDriver_IsServerOrOffline() == 0) arg3 = 0;
     s32 refId = *(s32*)ref;
     s32 recId = *(s32*)rec;
     u32 entBuf[0x20];

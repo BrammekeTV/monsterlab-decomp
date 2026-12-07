@@ -5,7 +5,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C" void fn_802077B8(void* unused, s32 value);
+extern "C" void WiiDriverHeap_Free(void* unused, s32 value);
 extern "C" void fn_802041B0(u8* p);
 extern "C++" u8* fn_80135380(u8* p, s32 del);
 extern "C++" u8* fn_80135340(u8* p, s32 del);
@@ -25,9 +25,9 @@ void  fn_8020418C(u8* a3);                       // 0x8020418C
 void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);  // 0x801ACD08
 
 s32   NANDInit(void);                            // 0x802675BC
-s32   fn_802078E8(void);                         // 0x802078E8
+s32   WiiDriver_InitSockets(void);                         // 0x802078E8
 s32   fn_80207DCC(void);                         // 0x80207DCC
-void* fn_80207734(s32 user, s32 arg1, s32 arg2);     // 0x80207734
+void* WiiDriverHeap_Alloc(s32 user, s32 arg1, s32 arg2);     // 0x80207734
 void  fn_802E49B8(s32 a, const char* name, s32 b, void* cb0, void* cb1, f32 timeout);  // 0x802E49B8
 void  fn_802E4D98(s32 id);                       // 0x802E4D98
 
@@ -144,7 +144,7 @@ void fn_80204080(void) {
 // 0x8020844C
 // One-time startup of the monlabwii module: clears the state, runs the slot 0x30 virtual of
 // arg0, initializes NAND and starts the module. Returns 1 when already started or started now.
-s32 fn_8020844C(u8* arg0) {
+s32 WiiDriver_Startup(u8* arg0) {
     if (lbl_805FB380 != 0) {
         return 1;
     }
@@ -156,7 +156,7 @@ s32 fn_8020844C(u8* arg0) {
     }
     *(u8*)lbl_805FBB54 = 0;
     NANDInit();
-    if (fn_802078E8() == 0) {
+    if (WiiDriver_InitSockets() == 0) {
         lbl_805FB368 = 0;
         lbl_805FBB30 = 7;
         return 0;
@@ -164,7 +164,7 @@ s32 fn_8020844C(u8* arg0) {
     lbl_805FB368 = 1;
     lbl_805F991C = lbl_8060047C;
     lbl_805FBB3C = lbl_80600480;
-    fn_802E49B8(1, (const char*)lbl_8038743C, lbl_805FBB38, (void*)fn_80207734, (void*)fn_802077B8, lbl_8060047C);
+    fn_802E49B8(1, (const char*)lbl_8038743C, lbl_805FBB38, (void*)WiiDriverHeap_Alloc, (void*)WiiDriverHeap_Free, lbl_8060047C);
     fn_802E4D98(0x802A);
     return fn_80207DCC() != 0;
 }

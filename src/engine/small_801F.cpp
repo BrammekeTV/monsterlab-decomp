@@ -54,16 +54,16 @@ u8* fn_801F3388(u8* p, s32 del) {
 }
 
 // 0x801F51DC
-// Movie player step: vtable slot 0x20 when flag is set, slot 0x28 otherwise. Does nothing if no movie is active.
-void fn_801F51DC(s32 flag) {
+// Network driver: vtable slot 0x20 (become server) when flag is set, slot 0x28 (become client) otherwise. Does nothing when networking is off.
+void NetDriver_SetServerMode(s32 flag) {
     if (lbl_805FB970 == 0) return;
     if (flag != 0) ((VFn)VT(lbl_805FB964, 0x20))(lbl_805FB964);
     else           ((VFn)VT(lbl_805FB964, 0x28))(lbl_805FB964);
 }
 
 // 0x801F5734
-// Forwards arg to movie player vtable slot 0x30; clears lbl_805FB97C when arg is null.
-void fn_801F5734(void* arg) {
+// Forwards arg to network driver vtable slot 0x30 (set connected); clears lbl_805FB97C when arg is null.
+void NetDriver_SetConnected(void* arg) {
     if (lbl_805FB964 != 0) ((VFnP)VT(lbl_805FB964, 0x30))(lbl_805FB964, arg);
     if (arg == 0) lbl_805FB97C = 0;
 }

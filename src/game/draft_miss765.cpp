@@ -153,7 +153,7 @@ void fn_801F74C8(u8* arg0) {
 
 // 0x80207D40
 // Name of the current network state (fn_802EA048): jump table of 7 strings, default at +0x50C.
-const char* fn_80207D40(void) {
+const char* WiiDriver_GetStateName(void) {
     const char* r;
     u8* base = lbl_80386ED0;
     switch ((u32)fn_802EA048()) {
@@ -173,7 +173,7 @@ const char* fn_80207D40(void) {
 // Network connection poll: error codes -0x1C/-0x31 (or a pending lbl_805FBB50) latch the
 // "busy" flag and re-query; otherwise refreshes the cached state at +0xAC/+0xB8..0xC0 and runs
 // the per-state action. Returns 1 while a connection is in progress (state not 0/1).
-s32 fn_80208A54(u8* arg0) {
+s32 WiiDriver_PollError(u8* arg0) {
     s32 code = lbl_805FBB4C;
     if (code == -0x1C || code == -0x31) {
         lbl_805FBB54[0] = 1;

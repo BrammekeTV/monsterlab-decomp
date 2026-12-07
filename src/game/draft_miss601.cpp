@@ -45,9 +45,9 @@ void fn_801B55F4(u8* obj, u8* out, s32 idx); // 0x801B55F4
 s32 fn_801DA780(u8* a3);                    // 0x801DA780
 u8* fn_801DA788(u8* a3, s32 i);             // 0x801DA788
 void fn_80050164(u8* a0, u8* ctx);                  // 0x80050164
-u32 MidiPlayer_GetTicksPerSecond(u8* p);                     // 0x8021F7E8
-u32 MidiPlayer_GetDivision(u8* p);                     // 0x8021F7C0
-void MidiPlayer_SetLeadIn(u8* p, f32 v);             // 0x8021F94C
+u32 XMidiSongReader_GetTicksPerSecond(u8* p);                     // 0x8021F7E8
+u32 XMidiSongReader_GetDivision(u8* p);                     // 0x8021F7C0
+void XMidiSongReader_SetLeadIn(u8* p, f32 v);             // 0x8021F94C
 void fn_8014474C(u8* src, f32* out);        // 0x8014474C
 u8* PathCamera_GetPosition(u8* a, u8* out);            // 0x800D8F70
 void fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3); // 0x800D8CB0
@@ -201,9 +201,9 @@ void fn_80077218(u8* arg0) {
     f32 f30v = f31v + lbl_80347230[b];
     s32 c = RaySceneTest((void*)(s64)b);
     f32 f31n = f31v + lbl_80347240[c];
-    MidiPlayer_SetLeadIn(*(u8**)(arg0 + 0x14), f31v);
-    MidiPlayer_SetLeadIn(*(u8**)(arg0 + 0x1C), f30v);
-    MidiPlayer_SetLeadIn(*(u8**)(arg0 + 0x20), f31n);
+    XMidiSongReader_SetLeadIn(*(u8**)(arg0 + 0x14), f31v);
+    XMidiSongReader_SetLeadIn(*(u8**)(arg0 + 0x1C), f30v);
+    XMidiSongReader_SetLeadIn(*(u8**)(arg0 + 0x20), f31n);
     memset(arg0 + 0x1028, 0xFF, 0x200);
     *(f32*)(arg0 + 0x8) = lbl_805FD670;
     *(f32*)(arg0 + 0x0) = lbl_805FD670;
@@ -211,10 +211,10 @@ void fn_80077218(u8* arg0) {
     fn_8020A398(*(s32*)(arg0 + 0x12E8));
     *(s32*)(arg0 + 0x12E4) = -1;
     *(s32*)(arg0 + 0x12E8) = -1;
-    f32 v4 = (f32)MidiPlayer_GetTicksPerSecond(*(u8**)(arg0 + 0x14));
+    f32 v4 = (f32)XMidiSongReader_GetTicksPerSecond(*(u8**)(arg0 + 0x14));
     *(f32*)(arg0 + 0x4) = v4;
     *(f32*)(arg0 + 0xC) = v4;
-    f32 d = (f32)MidiPlayer_GetDivision(*(u8**)(arg0 + 0x14));
+    f32 d = (f32)XMidiSongReader_GetDivision(*(u8**)(arg0 + 0x14));
     *(f32*)(arg0 + 0xC) = *(f32*)(arg0 + 0xC) * (lbl_805FD674 / d);
 }
 

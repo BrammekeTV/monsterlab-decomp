@@ -28,7 +28,7 @@ void  SetObj_18_8021FF9C(u8* p, u8* q);                                     // 0
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028
 s32   fn_80221288(const char* a, const char* b, u32 n);              // 0x80221288
 void* Thunk_memset(void* dst, s32 val, u32 n);                        // 0x802209CC
-void  fn_80220188(u8* p, u8* buf, s32 arg);                          // 0x80220188
+void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, s32 arg);                          // 0x80220188
 
 extern u8 lbl_80389160[];            // 0x80389160 (vtable)
 extern u8 lbl_80389198[];            // 0x80389198 (vtable)
@@ -46,7 +46,7 @@ u8*  MidiTrack_FindFirstMetaEvent(u8* p, u32* outLen);
 // Advances playback by *arg1 ticks: while still inside the lead-in (+0x14 < +0x10) just
 // accumulates; otherwise steps the main track (+0x18), then all other tracks by the ticks
 // that were actually consumed. Returns 0 if the main track did not consume them all.
-s32 MidiPlayer_Advance(u8* arg0, u32* arg1) {
+s32 XMidiSongReader_Advance(u8* arg0, u32* arg1) {
     u32 lead = *(u32*)(arg0 + 0x14);
     u32 limit = *(u32*)(arg0 + 0x10);
     s32 ret = 1;

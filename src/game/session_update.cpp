@@ -58,7 +58,7 @@ void   fn_801D5F98(f32 dt);
 void   fn_801D66C4(f32 a, f32 b);
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void   fn_801E7E28(void* p);
-BOOL   fn_801F5220(void);  BOOL fn_801F525C(void);
+BOOL   NetDriver_IsServerOrOffline(void);  BOOL fn_801F525C(void);
 void   fn_801F357C(void);  void fn_801F3BB8(void);  void fn_801F401C(void);  void fn_801F487C(void);
 s32 fn_801FCA38(f32 x, f32 y);
 void   AudioSetPaused(void* audio, int paused);          // 0x801FF708
@@ -173,7 +173,7 @@ static inline BOOL MovieReady(GameSession* s) {
     if (s->movieHead < 0 || s->movieTail < 0) return FALSE;
     if (!(lbl_805FB970 && lbl_805FB974 && lbl_805FB964)) return FALSE;
     if (!((VFnB)VT(lbl_805FB964, 0x34))(lbl_805FB964)) return FALSE;
-    return fn_801F5220();
+    return NetDriver_IsServerOrOffline();
 }
 
 // Draw an empty frame (loading / transition states).
@@ -274,7 +274,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         if (fn_8010A3B8()) break;
         if (s->flags & SFLAG_LOAD_B) {
             fn_80013F8C(gGame + 0xC448);
-            if (gGame[0xC460] == 0 && fn_801F5220()) {
+            if (gGame[0xC460] == 0 && NetDriver_IsServerOrOffline()) {
                 u32 v = *(u32*)(gGame + 0xC464);
                 *(u32*)(gGame + 0xC464) = (v == 0);
                 *(u32*)(gGame + 0xC468) = v;

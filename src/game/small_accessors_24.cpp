@@ -88,19 +88,19 @@ extern "C" void fn_802044B8(u8* a3, f32 f1) {
 
 // 0x802085BC
 // Sets the word at +0x4 to 6.
-extern "C" void fn_802085BC(u8* a3) {
+extern "C" void WiiDriver_BecomeServer(u8* a3) {
     *(s32*)(a3 + 0x4) = 6;
 }
 
 // 0x80208524
 // Stores the low byte of a4 at +0x8.
-extern "C" void fn_80208524(u8* a3, s32 a4) {
+extern "C" void WiiDriver_SetConnected(u8* a3, s32 a4) {
     *(u8*)(a3 + 0x8) = (u8)a4;
 }
 
 // 0x80208A28
 // Sets the word at +0x4 to 0.
-extern "C" void fn_80208A28(u8* a3) {
+extern "C" void WiiDriver_BecomeClient(u8* a3) {
     *(s32*)(a3 + 0x4) = 0;
 }
 

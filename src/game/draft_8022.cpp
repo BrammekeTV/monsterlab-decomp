@@ -6,7 +6,7 @@ extern "C" {
 
 u32   StrLength(const char* s);
 u16   MidiFile_GetTrackCount(void* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
-void MidiPlayer_Rewind(u8* arg0);                              // 0x8021F8D8
+void XMidiSongReader_Rewind(u8* arg0);                              // 0x8021F8D8
 void  fn_8021FB28(void);                                        // 0x8021FB28: returns 0
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 void  fn_8021FF9C(void* p, void* v);                            // 0x8021FF9C: stores v at +0x18
@@ -22,7 +22,7 @@ u64   __shr2u(s32, s32, s32);                                   // 0x8032F9C4
 // 0x80220188
 // Binds the menu entries named by the strings at +0x8 (char 2 = row, char 3 = 'a'+column) to the
 // 3x4 slot table at +0x20; marks handled entries in `handled`.
-void fn_80220188(u8* arg0, u8* handled, u32 arg2) {
+void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
     u8 flags[3];
     s32 i;
     s32 off = 0;
@@ -83,8 +83,8 @@ void fn_80220188(u8* arg0, u8* handled, u32 arg2) {
 }
 
 // 0x80220404
-// Same slot binding as fn_80220188 without the handled flags, then reset the panel via MidiPlayer_Rewind.
-void fn_80220404(u8* arg0, u32 arg1) {
+// Same slot binding as XSpiritDrumSongReader_BindTracks without the handled flags, then reset the panel via XMidiSongReader_Rewind.
+void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
     s32 i;
     s32 off = 0;
     for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
@@ -126,13 +126,13 @@ void fn_80220404(u8* arg0, u32 arg1) {
             else        fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
         }
     }
-    MidiPlayer_Rewind(arg0);
+    XMidiSongReader_Rewind(arg0);
     *(s32*)(arg0 + 0x5070) = 0;
 }
 
 // 0x802205F0
 // Highlights row `arg1` (selected callback) and gives the other rows the empty callback.
-void fn_802205F0(u8* arg0, u32 arg1) {
+void XSpiritDrumSongReader_SelectRow(u8* arg0, u32 arg1) {
     u32 i;
     fn_8021FF94(*(void**)(arg0 + 0x50), *(void**)(arg0 + 0x58));
     for (i = 0; i < 3; i++) {
@@ -147,7 +147,7 @@ void fn_802205F0(u8* arg0, u32 arg1) {
 
 // 0x80220A8C
 // Seeds a 624-word Mersenne-twister-style state at p (seed stored at +0x9C4 if nonzero, index 0x270 at +0x9C0).
-void fn_80220A8C(u8* p, s32 seed) {
+void RngSeed(u8* p, s32 seed) {
     u32 s;
     s32 i;
     if (seed != 0) *(s32*)(p + 0x9C4) = seed;

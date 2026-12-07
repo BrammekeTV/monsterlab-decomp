@@ -47,10 +47,10 @@ void   fn_801D6780(void);
 void   fn_801EBA20(void* list, void* item);
 void   fn_801F357C(void);
 s32    fn_801F38F0(void);                                           // 0x801F38F0
-void   fn_801F51DC(s32 flag);
+void   NetDriver_SetServerMode(s32 flag);
 s32    fn_801F525C(void);
 BOOL   StatusFlags_Test(s32 flags);
-void   fn_801F5734(void* arg);
+void   NetDriver_SetConnected(void* arg);
 void   fn_801F57B8(void);
 s32    fn_801F57E0(f32 dt);
 void   fn_801FD730(u8* audio);
@@ -311,7 +311,7 @@ void fn_8013A780(s32 arg0, s32 arg1) {
             }
             i++;
         }
-        fn_801F5734((void*)1);
+        NetDriver_SetConnected((void*)1);
         bool start = false;
         if ((u32)lbl_805F9030 != 0x40) {
             u64 mine = fn_802FB094(lbl_80556E80);
@@ -320,7 +320,7 @@ void fn_8013A780(s32 arg0, s32 arg1) {
             start = stored < mine;
         }
         if (start) {
-            fn_801F51DC(1);
+            NetDriver_SetServerMode(1);
             srand((u32)fn_8033ADCC(NULL));
             if (fn_801F525C() == 0) fn_801F357C();
             u8* ev = (u8*)EventPost(0x3D, NULL);
@@ -330,7 +330,7 @@ void fn_8013A780(s32 arg0, s32 arg1) {
             }
             fn_80220A0C(0);
         } else {
-            fn_801F51DC(0);
+            NetDriver_SetServerMode(0);
             fn_80220A0C(1);
         }
     }

@@ -31,7 +31,7 @@ void  fn_80203DE8(u8* audio, u8* state);                        // 0x80203DE8
 s32   fn_80205208(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205208 (returns the bytes used)
 void  fn_80205310(u8* p, s32* a, s32* b, s32* c, s32* d, s32* e, u32* f, s32* g);  // 0x80205310
 void  fn_80208D00(u8* obj, void* a, void* b);                   // 0x80208D00
-void* fn_802080B8(void* self);                                  // 0x802080B8 (constructor, returns this)
+void* WiiDriver_Construct(void* self);                                  // 0x802080B8 (constructor, returns this)
 
 void  PSMTXIdentity(f32* mtx);                                    // 0x80248050
 void  PSMTXScale(f32* mtx, f32 x, f32 y, f32 z);               // 0x80248420
@@ -147,7 +147,7 @@ void fn_801F2EE4(void) {
     if (lbl_805FB964 == NULL) {
         void* player = fn_801D40E0(0xC4);
         if (player != NULL) {
-            player = fn_802080B8(player);
+            player = WiiDriver_Construct(player);
         }
         lbl_805FB964 = player;
         (*(VFn*)(*(u8**)player + 0xC))(player);

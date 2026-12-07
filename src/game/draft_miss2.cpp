@@ -421,9 +421,9 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner) {
 }
 
 // 0x801F5220
-// While the movie player is active, returns its virtual slot 0x38 (called on the player);
+// While networking is on, returns the network driver virtual slot 0x38 (server or offline);
 // otherwise 1.
-BOOL fn_801F5220(void) {
+BOOL NetDriver_IsServerOrOffline(void) {
     if (lbl_805FB970 != 0) {
         return (*(BOOL (**)(void*))(*(u8**)lbl_805FB964 + 0x38))(lbl_805FB964);
     }

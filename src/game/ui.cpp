@@ -209,7 +209,7 @@ s32 fn_8018CF1C(void* sets, void* widget);                                      
 
 void fn_801C83AC(u8* mgr, u8* item);                                                // 0x801C83AC
 
-BOOL fn_801F5220(void);                                                             // 0x801F5220
+BOOL NetDriver_IsServerOrOffline(void);                                                             // 0x801F5220
 
 void fn_8020A68C(s32 zone);                                                         // 0x8020A68C
 
@@ -1128,7 +1128,7 @@ void fn_8013786C(u8* self, s32 idx) {
                 u8* player = *(u8**)(*(u8**)gWorldState + 8);
                 if (ent == player) {
                     (*(RespawnFn*)(*(u8**)ent + 0x50))(ent, player, 7, 0, 0, 10.0f * *(f32*)(*(u8**)(player + 4) + 0x24));
-                } else if (fn_801F5220() && (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20)) {
+                } else if (NetDriver_IsServerOrOffline() && (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20)) {
                     DespawnEffect(ent);
                     ScopedLock lockC;
                     ScopedLockCtor(&lockC);

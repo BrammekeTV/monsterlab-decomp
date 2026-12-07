@@ -17,7 +17,7 @@ void  WorldIdleTick(void);                                      // 0x801F5534
 void  EventMgrTick(void* mgr, f32 dt);                          // 0x801BA4B4
 void  EventMgrFlushFor(void* mgr, void* entity);                // 0x801BA108
 void* EventPost(s32 id, void* target);                          // 0x801F3918: returns payload
-BOOL  fn_801F5220(void);
+BOOL  NetDriver_IsServerOrOffline(void);
 BOOL  EntityRefreshLinks(void* entity);                         // 0x8012CDFC
 s32   WorldGetEntityZone(void* world, void* entity);            // 0x80132458
 BOOL  ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
@@ -264,7 +264,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
             ScopedLockCtor(&lock);
             u32 f = e->def->stateFlags;
             if (f & 0x800) {
-                if (*(u32*)((u8*)e + 0xEC) != ENTITY_TYPE_NO_EVENTS && fn_801F5220()) {
+                if (*(u32*)((u8*)e + 0xEC) != ENTITY_TYPE_NO_EVENTS && NetDriver_IsServerOrOffline()) {
                     u32 saved = lbl_805FB9A4;
                     lbl_805FB9A4 = 0;
                     u8* ev = (u8*)EventPost(0x79, e);
@@ -413,7 +413,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
                 if (e == (Character*)w->data->player) {
                     f32 damage = 10.0f * *(f32*)((u8*)e->def + 0x24);
                     VCALL(e, 0x50, StartActionFn)(e, e, 7, 0, 0, damage);
-                } else if (fn_801F5220() && (e->def->flags & 0x20)) {
+                } else if (NetDriver_IsServerOrOffline() && (e->def->flags & 0x20)) {
                     SpawnDespawnEffect(e);
                     SetHidden(e, 2);
                     if (!(e->def->stateFlags & 0x04000000)) {
@@ -607,7 +607,7 @@ void WorldOnZoneLoaded(WorldState* w, s32 slotIndex) {
             if ((void*)e == w->data->player) {
                 typedef void (*RespawnFn)(Character*, Character*, s32, s32, s32, f32);
                 VCALL(e, 0x50, RespawnFn)(e, e, 7, 0, 0, 10.0f * *(f32*)((u8*)def + 0x24));
-            } else if (fn_801F5220() && (def->flags & 0x20)) {
+            } else if (NetDriver_IsServerOrOffline() && (def->flags & 0x20)) {
                 SpawnDespawnEffect(e);
                 SetHidden(e, 2);
                 if (!(def->stateFlags & 0x04000000)) {

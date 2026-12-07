@@ -128,7 +128,7 @@ u8* fn_8009B69C(u8* self) {
 // 0x80207C5C
 // Loop while lbl_805FBB6C is set: lock/unlock lbl_80556AB0 around a sleep of
 // (bus clock / 4000) ticks, and clear +0xB4 once the flag is seen. Returns 0.
-s32 fn_80207C5C(u8* arg0, s32 arg_sp0) {
+s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
     typedef s32 (*Fn50)(void*);
     lbl_805FBB68 = 1;
     s32 r = (*(Fn50*)(*(u8**)arg0 + 0x50))(arg0);

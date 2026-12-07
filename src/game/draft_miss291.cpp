@@ -29,7 +29,7 @@ void  fn_80121254(void*);                                          // 0x80121254
 void  SysRequestExit(int mode);                                    // 0x80142DE8
 void  fn_801D5F98(f32 dt);                                         // 0x801D5F98
 f64   fn_8033F45C(f64 x);                                          // 0x8033F45C (sqrt)
-BOOL  fn_801F5220(void);                                           // 0x801F5220
+BOOL  NetDriver_IsServerOrOffline(void);                                           // 0x801F5220
 s32   fn_8000AF80(u8* ctx, s32 a, s32 b, s32 c);                   // 0x8000AF80
 void  fn_801DFB58(u8* cmd, s32 mode);                              // 0x801DFB58
 void  fn_8012AAD8(void* world);                                    // 0x8012AAD8
@@ -104,7 +104,7 @@ static inline BOOL HandoffQueueEmpty(u8* s) {
 // Movie hand-off state machine (state at +0x50): drains the queued commands, waits for them to
 // be consumed, and finally resets the session.
 void fn_8000B340(u8* s) {
-    if (!fn_801F5220()) return;
+    if (!NetDriver_IsServerOrOffline()) return;
     switch (*(s32*)(s + 0x50)) {
     case 1:
         lbl_805FAE80 = 0;

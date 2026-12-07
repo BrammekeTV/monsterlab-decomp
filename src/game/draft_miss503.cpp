@@ -55,7 +55,7 @@ extern "C" {
 
 // 0x8020852C
 // Resets the global state of the 0x8020 subsystem (counters, timers and the pending flag).
-void fn_8020852C(u8* arg0) {
+void WiiDriver_Shutdown(u8* arg0) {
     lbl_805FBB6C = 0;
     OSUnlockMutex(lbl_80556AB0);
     DWC_ClearError();

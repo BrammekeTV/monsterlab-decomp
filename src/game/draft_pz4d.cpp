@@ -36,7 +36,7 @@ void   fn_801E0330(s32 func, u32 sig, u32* args, u32* result);           // 0x80
 void   fn_801E839C(u8* p);                                               // 0x801E839C
 void   fn_801ED130(void* p);                                             // 0x801ED130
 void   fn_801F4E8C(u8* p);                                               // 0x801F4E8C
-BOOL   fn_801F5220(void);                                                // 0x801F5220
+BOOL   NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
 u8*    fn_801F59F0(u8* p);                                               // 0x801F59F0
 u8*    fn_801F5A14(u8* p, u8* q);                                        // 0x801F5A14
 void   fn_801F5E48(void* a, s32 b);                                      // 0x801F5E48
@@ -621,7 +621,7 @@ void fn_801DFB58(u8* cmd, s32 mode) {
         break;
     }
     case 1:
-        if (MoviePlayerReady() && fn_801F5220() != 0) {
+        if (MoviePlayerReady() && NetDriver_IsServerOrOffline() != 0) {
             u8* ev = (u8*)EventPost(0x66, NULL);
             if (ev != NULL) {
                 *(s32*)(ev + 0x4) = *(s32*)cmd;
@@ -631,7 +631,7 @@ void fn_801DFB58(u8* cmd, s32 mode) {
         }
         break;
     case 2:
-        if (MoviePlayerReady() && fn_801F5220() == 0) {
+        if (MoviePlayerReady() && NetDriver_IsServerOrOffline() == 0) {
             u8* ev = (u8*)EventPost(0x66, NULL);
             if (ev != NULL) {
                 *(s32*)(ev + 0x4) = *(s32*)cmd;
@@ -641,7 +641,7 @@ void fn_801DFB58(u8* cmd, s32 mode) {
         break;
     case 4:
         if (MoviePlayerReady()) {
-            if (fn_801F5220() == 0) {
+            if (NetDriver_IsServerOrOffline() == 0) {
                 ScopedLock lock;
                 ScopedLockCtor(&lock);
                 fn_801DFB58(cmd, 0);

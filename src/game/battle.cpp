@@ -3192,7 +3192,7 @@ u8* MidiFile_GetChunk(u8* arg0, s32 arg1) {
 // 0x8021F644
 // Deleting destructor: frees the track array (+4, allocated 0x10 before), name table (+8)
 // and length table (+0xC), then the object itself if del > 0.
-u8* MidiPlayer_Delete(u8* arg0, s32 arg1) {
+u8* XMidiSongReader_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         u8* tracks = *(u8**)(arg0 + 0x4);
         *(u8**)(arg0 + 0x1C) = lbl_80389160;
@@ -3217,14 +3217,14 @@ u8* MidiPlayer_Delete(u8* arg0, s32 arg1) {
 
 // 0x8021F7C0
 // Passes the pointer at +0 to MidiFile_GetDivision and returns its low 16 bits.
-u32 MidiPlayer_GetDivision(u8* arg0) {
+u32 XMidiSongReader_GetDivision(u8* arg0) {
     return (u16)MidiFile_GetDivision(*(u8**)arg0);
 }
 
 
 // 0x8021F94C
 // Stores (u16)MidiFile_GetDivision(*arg0) * farg0 as an unsigned int at +0x10.
-void MidiPlayer_SetLeadIn(u8* arg0, f32 farg0) {
+void XMidiSongReader_SetLeadIn(u8* arg0, f32 farg0) {
     u32 v = MidiFile_GetDivision(*(u8**)arg0) & 0xFFFFu;
     f32 prod = farg0 * (f32)v;
     *(u32*)(arg0 + 0x10) = FloatToU32(prod);   // __cvt_fp2unsigned clamps
@@ -3361,10 +3361,10 @@ extern "C" void fn_8021FF9C(u8* a3, s32 a4) {
 
 extern "C" {
 // 0x80220094
-// Deleting destructor: base dtor MidiPlayer_Delete on arg0, frees it if arg1 > 0. Returns arg0.
-u8* fn_80220094(u8* arg0, s32 arg1) {
+// Deleting destructor: base dtor XMidiSongReader_Delete on arg0, frees it if arg1 > 0. Returns arg0.
+u8* XSpiritDrumSongReader_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        MidiPlayer_Delete(arg0, 0);
+        XMidiSongReader_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -3374,7 +3374,7 @@ u8* fn_80220094(u8* arg0, s32 arg1) {
 
 // 0x802200EC
 // Clears the four 0x1004-byte slots starting at +0x5C, then the block at +0x406C.
-void fn_802200EC(u8* arg0) {
+void XSpiritDrumSongReader_ClearEvents(u8* arg0) {
     u8* slot = arg0 + 0x5C;
     for (s32 i = 0; i < 4; i++) {
         MidiEventList_Clear(slot);
@@ -3386,13 +3386,13 @@ void fn_802200EC(u8* arg0) {
 
 // 0x8022015C
 // Returns the byte at +0x1C of the object that the pointer at +0x50 refers to.
-extern "C" u32 fn_8022015C(u8* a3) {
+extern "C" u32 XSpiritDrumSongReader_IsFinished(u8* a3) {
     u8* obj = *(u8**)(a3 + 0x50);
     return *(u8*)(obj + 0x1C);
 }
 
 // 0x80220168
-extern "C" u8* fn_80220168(u8* a3) {
+extern "C" u8* XSpiritDrumSongReader_GetMainEvents(u8* a3) {
     return a3 + 0x406C;
 }
 
@@ -3480,7 +3480,7 @@ extern "C" s32 fn_8021FAFC(u8* a3) {
 }
 
 // 0x8022014C
-extern "C" u8* fn_8022014C(u8* a3, s32 a4) { return a3 + a4 * 4100 + 92; }
+extern "C" u8* XSpiritDrumSongReader_GetRowEvents(u8* a3, s32 a4) { return a3 + a4 * 4100 + 92; }
 
 // 0x80220974
 extern "C" s32 fn_80220974(f32 f1) {

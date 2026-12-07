@@ -18,9 +18,9 @@ void* fn_801EF6E8(u8* obj, s32 a, s32 v);                        // 0x801EF6E8
 void  fn_802E9C94(void* fn, s32 arg);                            // 0x802E9C94
 void  fn_802F7A2C(void* fn);                                     // 0x802F7A2C
 void  fn_802F7A4C(void* fn);                                     // 0x802F7A4C
-void fn_80207AB8(s32 arg);                                         // 0x80207AB8
+void WiiDriver_OnConnectionClosed(s32 arg);                                         // 0x80207AB8
 void  fn_80207A28(void);                                         // 0x80207A28
-void fn_80207A2C(u32 unusedR3, const void* src);                                         // 0x80207A2C
+void WiiDriver_OnPacketReceived(u32 unusedR3, const void* src);                                         // 0x80207A2C
 void  fn_802063E4(...);                                         // 0x802063E4
 
 extern s32 lbl_8051E5F0[];          // 0x8051E5F0 (s32 table)
@@ -165,7 +165,7 @@ s32 SaveClose(s32 handle) {
 
 // 0x802077B8
 // If value != 0, passes it to fn_801EF070 on the lbl_80556AE0 object, under the lock on lbl_80556A98.
-void fn_802077B8(void* unused, s32 value) {
+void WiiDriverHeap_Free(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
         OSLockMutex(lbl_80556A98);
@@ -177,7 +177,7 @@ void fn_802077B8(void* unused, s32 value) {
 // 0x80207814
 // Calls fn_801EF6E8 (size 0x20, value) on lbl_80556AE0 under the lock; reports a debug message on failure.
 // Returns the call's result.
-void* fn_80207814(void* unused, s32 value) {
+void* WiiDriverHeap_AllocAligned(void* unused, s32 value) {
     (void)unused;
     OSLockMutex(lbl_80556A98);
     void* r = fn_801EF6E8(lbl_80556AE0, 0x20, value);
@@ -187,8 +187,8 @@ void* fn_80207814(void* unused, s32 value) {
 }
 
 // 0x8020788C
-// Same as fn_802077B8: if value != 0, passes it to fn_801EF070 under the lock.
-void fn_8020788C(void* unused, s32 value) {
+// Same as WiiDriverHeap_Free: if value != 0, passes it to fn_801EF070 under the lock.
+void WiiDriverHeap_FreeAligned(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
         OSLockMutex(lbl_80556A98);
@@ -200,12 +200,12 @@ void fn_8020788C(void* unused, s32 value) {
 // 0x80207BE4
 // Sets the global flag lbl_805FB374 to 1. With flag == 0 registers the three callbacks and sets
 // lbl_805FB36C/lbl_805FBB30 to 1; otherwise clears lbl_805FB36C and sets lbl_805FBB30 to 7.
-void fn_80207BE4(s32 flag) {
+void WiiDriver_OnLoginDone(s32 flag) {
     lbl_805FB374 = 1;
     if (flag == 0) {
-        fn_802E9C94((void*)&fn_80207AB8, 0);
+        fn_802E9C94((void*)&WiiDriver_OnConnectionClosed, 0);
         fn_802F7A2C((void*)&fn_80207A28);
-        fn_802F7A4C((void*)&fn_80207A2C);
+        fn_802F7A4C((void*)&WiiDriver_OnPacketReceived);
         lbl_805FB36C = 1;
         lbl_805FBB30 = 1;
     } else {
@@ -216,7 +216,7 @@ void fn_80207BE4(s32 flag) {
 
 // 0x80208140
 // Deleting destructor: frees p when del > 0. Returns p.
-u8* fn_80208140(u8* p, s32 del) {
+u8* WiiDriver_Delete(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }

@@ -34,8 +34,8 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 void* fn_801D40E0(s32 n);                                    // 0x801D40E0
 void* fn_80209814(void* v);                                  // 0x80209814
 void fn_8020A398(s32 handle);                                // 0x8020A398
-void* fn_80207814(void* unused, s32 value);                  // 0x80207814
-void fn_8020788C(void* unused, s32 value);                   // 0x8020788C
+void* WiiDriverHeap_AllocAligned(void* unused, s32 value);                  // 0x80207814
+void WiiDriverHeap_FreeAligned(void* unused, s32 value);                   // 0x8020788C
 const char* SoErrorName(s32 code);                                       // 0x8020716C
 s32 fn_80323644(void* tbl, void* a, void* b);                // 0x80323644
 s32 fn_80323908(void);                                       // 0x80323908
@@ -581,7 +581,7 @@ void fn_801FCDE4(u8* arg0) {
 // 0x802078E8
 // One-time setup: registers the two callbacks in a table and runs fn_80323644 / fn_80323908,
 // logging the outcome. Returns 1 on success, 0 on failure.
-s32 fn_802078E8(void) { // lint:ok
+s32 WiiDriver_InitSockets(void) { // lint:ok
     void* tbl[2];
     s32 r;
     s32 r2;
@@ -590,11 +590,11 @@ s32 fn_802078E8(void) { // lint:ok
         return 1;
     }
     OSReport((const char*)(lbl_80386ED0 + 0x4D0));
-    tbl[0] = (void*)fn_80207814;
-    tbl[1] = (void*)fn_8020788C;
+    tbl[0] = (void*)WiiDriverHeap_AllocAligned;
+    tbl[1] = (void*)WiiDriverHeap_FreeAligned;
     lbl_805FBB4C = 0;
     lbl_805FBB50 = 0;
-    r = fn_80323644(tbl, (void*)fn_8020788C, (void*)fn_80207814);
+    r = fn_80323644(tbl, (void*)WiiDriverHeap_FreeAligned, (void*)WiiDriverHeap_AllocAligned);
     lbl_805FBB4C = r;
     if (r == -28 || r == -49) {
         OSReport((const char*)(lbl_80386ED0 + 0x4DC), lbl_805FBB4C, SoErrorName(lbl_805FBB4C));

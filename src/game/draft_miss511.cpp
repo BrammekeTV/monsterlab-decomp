@@ -85,7 +85,7 @@ void fn_801F5CAC(void) {
 // 0x80208C1C
 // Takes the lock lbl_80556AB0 when the byte at +0xB0 is 0, runs fn_802E9CBC on the result of fn_802EB534,
 // releases the lock if it was taken, sends a zeroed two-word block to fn_802E6528, and clears two globals.
-void fn_80208C1C(u8* p) {
+void WiiDriver_CloseConnections(u8* p) {
     s32 took = 0;
     s32 args[2];
     if (*(u8*)(p + 0xB0) == 0) {

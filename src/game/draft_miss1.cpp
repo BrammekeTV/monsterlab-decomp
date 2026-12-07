@@ -34,7 +34,7 @@ void   fn_801F3BB8(void);                                        // 0x801F3BB8
 void   fn_801F401C(void);                                        // 0x801F401C
 s32    fn_801F5B44(u8* p, s32 id);                               // 0x801F5B44
 void*  fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
-BOOL   fn_801F5220(void);                                        // 0x801F5220
+BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 s32    fn_801D4790(void* p);                                     // 0x801D4790
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
@@ -160,7 +160,7 @@ void EventSend(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5, s32 dedu
 // and a sender is given.
 void EventSendTo(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5) {
     (void)unused;
-    if ((fn_801F5220() != 0 || id == 0x6C938971u) && sender != NULL) {
+    if ((NetDriver_IsServerOrOffline() != 0 || id == 0x6C938971u) && sender != NULL) {
         u8* e = RingPush(q, 0x414, 0x410, 0x41C);
         if (e != NULL) {
             *(u8**)(e + 0x0) = sender;

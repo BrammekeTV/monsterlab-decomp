@@ -33,7 +33,7 @@ u8*  fn_80142500(void* p);                                          // 0x8014250
 f32  TimerReset(u8* timer);                                         // 0x80142744
 f32  TimerGetSeconds(void* timer);                                  // 0x80142538
 void OSSleepTicks(s32 hi, u32 lo);                                   // 0x8023D3C8 (sleep ticks)
-void fn_80207BE4(s32 flag);                                         // 0x80207BE4
+void WiiDriver_OnLoginDone(s32 flag);                                         // 0x80207BE4
 s32  fn_802FAC0C(u8* p);                                            // 0x802FAC0C
 void fn_802FABD4(u8* p);                                            // 0x802FABD4
 void fn_802E8FD4(s32 a, u8* buf, s32 b, const void* str, void* c, s32 d, s32 e, u8* buf2, s32 f);  // 0x802E8FD4
@@ -308,7 +308,7 @@ s32 fn_801ADB44(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32
 
 // 0x80207DCC
 // One-time init of the 0x40-byte player data block and its record stream, then waits (5 ms
-// sleeps, up to lbl_80600478 seconds) for the init callback fn_80207BE4 to set lbl_805FB374,
+// sleeps, up to lbl_80600478 seconds) for the init callback WiiDriver_OnLoginDone to set lbl_805FB374,
 // servicing the pending event (1: DWC_ClearError, 2..7: mark the init as failed). Returns 0 when
 // the stream could not be opened, else 1.
 s32 fn_80207DCC(void) {
@@ -335,7 +335,7 @@ s32 fn_80207DCC(void) {
         name[i] = (s16)c;
         if (c == 0) break;
     }
-    if (fn_802E9668(name, 0, (void*)fn_80207BE4, 0) == 0) {
+    if (fn_802E9668(name, 0, (void*)WiiDriver_OnLoginDone, 0) == 0) {
         return 0;
     }
     prev = -1;
