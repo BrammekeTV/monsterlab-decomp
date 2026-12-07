@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "18:41",
+   "text": "146 pieces of shared game data that went by two different names now have one name everywhere."
+  },
+  {
+   "date": "2026-12-07",
    "time": "18:11",
    "text": "61 more routines and data have proper names, among them the array construction helper, start-up initialisers and exploration markers; one wrong name was corrected (the experiment grade reader)."
   },
