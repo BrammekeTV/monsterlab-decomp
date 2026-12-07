@@ -1,0 +1,88 @@
+# naming_41: names from reading the code/asm (old new  # evidence)
+fn_802DDFC0 nw4hbm_LinkListImpl_Delete  # destructor of the intrusive list: erases every node from the sentinel at +0x4, optional operator_delete; called by six layout destructors
+fn_802DE044 nw4hbm_LinkListImpl_Erase  # unlinks the node range and decrements the count; called from the unbind / destructor paths
+fn_802DE08C nw4hbm_LinkListImpl_Insert  # links a node before the given position and bumps the count; called from the append / bind paths
+fn_802DE0B8 nw4hbm_List_Init  # clears head, tail and count and stores the link offset (u16 at +0xA)
+fn_802DE0D0 nw4hbm_List_Append  # appends an object using the link offset at +0xA; callers are the gui manager add functions
+fn_802DE140 nw4hbm_List_Remove  # unlinks an object using the link offset; callers are the gui manager destructors
+fn_802DE1AC nw4hbm_List_GetNext  # head when the object is NULL, else the object's next link
+fn_802DE1CC nw4hbm_List_GetNth  # walks n links from the head; called by every gui manager loop
+fn_802DE218 nw4hbm_ResFont_Construct  # ResFontBase constructor then the ResFont vtable (lbl_803AB8E0)
+fn_802D9670 nw4hbm_Font_Delete  # RTTI nw4hbm::ut::Font (lbl_803ABA28) slot 0x8
+fn_802DDF18 nw4hbm_Font_InitReaderFunc  # picks one of the four read-next-char functions (table lbl_803AB8B0) by encoding
+fn_802DC318 nw4hbm_CharStrmReader_ReadNextCharUTF8  # reader table entry: multi-byte decode keyed on the 0x80 lead bit
+fn_802DC390 nw4hbm_CharStrmReader_ReadNextCharUTF16  # reader table entry: reads a u16 and advances by 2
+fn_802DC3AC nw4hbm_CharStrmReader_ReadNextCharCP1252  # reader table entry: reads a byte and advances by 1
+fn_802DC3C8 nw4hbm_CharStrmReader_ReadNextCharSJIS  # reader table entry: two-byte read when the lead byte is 0x81 or above
+fn_802DC2A4 nw4hbm_IsValidBinaryFile  # compares the file signature and checks the header; called by ResFont SetResource
+fn_802DC020 nw4hbm_SinFIdx  # table sine with interpolation, sign restored from the input; used by the texture matrix code
+fn_802DC094 nw4hbm_CosFIdx  # table cosine with interpolation on the absolute index; used by the texture matrix code
+fn_802DC428 nw4hbm_CharWriter_Construct  # default colours, scale and cursor; called by the TextWriter constructor
+fn_802DC654 nw4hbm_CharWriter_Delete  # destructor with optional operator_delete; called by the TextWriter destructor and print paths
+fn_802DC6A4 nw4hbm_CharWriter_SetupGX  # GX state for glyph drawing (fog, TEV, channels, vertex format); called by TextBox DrawSelf
+fn_802DD11C nw4hbm_CharWriter_SetColorMapping  # stores the min and max colours into the eight bytes at +0x0
+fn_802DD160 nw4hbm_CharWriter_SetGradationMode  # stores the mode and rebuilds the four vertex colours from the text colours at +0x18
+fn_802DD2B0 nw4hbm_CharWriter_SetTextColor  # one colour into both text colours (+0x18), then the vertex colours by gradation mode (+0x20)
+fn_802DD410 nw4hbm_CharWriter_SetTextColorGradation  # start and end colours into +0x18 / +0x1C, then the vertex colours by gradation mode
+fn_802DD590 nw4hbm_CharWriter_GetScaleH  # returns the float at +0x24
+fn_802DD598 nw4hbm_CharWriter_GetScaleV  # returns the float at +0x28
+fn_802DD5A0 nw4hbm_CharWriter_SetFontSize  # sets the scale from the wanted size and the font's width / height (font at +0x48)
+fn_802DD670 nw4hbm_CharWriter_GetFontWidth  # font GetWidth (slot 0xC) times the scale
+fn_802DD6D4 nw4hbm_CharWriter_GetFontHeight  # font GetHeight (slot 0x10) times the scale
+fn_802DD738 nw4hbm_CharWriter_GetFontAscent  # font GetAscent (slot 0x14) times the scale
+fn_802DD7A4 nw4hbm_CharWriter_GetFixedWidth  # returns the float at +0x44 (read after the fixed-width flag at +0x43)
+fn_802DD7AC nw4hbm_CharWriter_Print  # gets the glyph of a character from the font, draws it and advances the cursor
+fn_802DD934 nw4hbm_CharWriter_PrintGlyph  # loads the glyph sheet (GXInitTexObj / GXLoadTexObj) and emits the quad (GXBegin)
+fn_802DD8E8 nw4hbm_CharWriter_SetCursor  # stores x and y at +0x2C / +0x30
+fn_802DD8F4 nw4hbm_CharWriter_SetCursorX  # stores +0x2C
+fn_802DD8FC nw4hbm_CharWriter_SetCursorY  # stores +0x30
+fn_802DD904 nw4hbm_CharWriter_MoveCursorX  # adds to +0x2C
+fn_802DD914 nw4hbm_CharWriter_MoveCursorY  # adds to +0x30
+fn_802DD924 nw4hbm_CharWriter_GetCursorX  # returns +0x2C
+fn_802DD92C nw4hbm_CharWriter_GetCursorY  # returns +0x30
+fn_802DF350 nw4hbm_TextWriter_Construct  # CharWriter constructor, then the text spacing defaults and the default tag processor
+fn_802DF3AC nw4hbm_TextWriter_Delete  # destructor chaining to the CharWriter destructor
+fn_802DF4C0 nw4hbm_TextWriter_PrintLen  # print of a wide string with a given length (saves and restores the cursor around the print)
+fn_802DF6DC nw4hbm_TextWriter_Print  # wcslen, then the same print path
+fn_802DFE08 nw4hbm_TextWriter_PrintImpl  # per-character print loop with tag processing and line alignment
+fn_802E0558 nw4hbm_TextWriter_AdjustCursor  # moves the cursor by the draw flags (+0x58, mask 0x333) and the measured text size
+fn_802DF914 nw4hbm_TextWriter_CalcLineRectImpl  # measures one line through the tag processor's CalcRect
+fn_802DFCF0 nw4hbm_TextWriter_CalcStringRectImpl  # measures a whole string line by line; called by the cursor adjust
+fn_802C6618 nw4hbm_Pane_GetRuntimeTypeInfo  # Pane slot 0xC: returns the class type-info object lbl_805C5390
+fn_802D6FD8 nw4hbm_Pane_Construct  # writes the Pane vtable (lbl_803AA4E0) and copies name, transform and size from the resource; called by the four derived constructors
+fn_802D7E34 nw4hbm_Pane_GetVtxPos  # top-left corner from the base position byte (+0xCC, split by 3) and the size; used by every DrawSelf
+fn_802D7284 nw4hbm_Pane_GetPaneRect  # pane rectangle from the corner and size; called by the gui pane hit test
+fn_802D7F4C nw4hbm_Picture_Construct  # Pane constructor, Picture vtable, vertex colours, texture-coordinate array and material from the resource
+fn_802D8590 nw4hbm_TextBox_Construct  # Pane constructor, TextBox vtable, string buffer, font (ResFont SetResource) and material from the resource
+fn_802D9B70 nw4hbm_Window_Construct  # Pane constructor, Window vtable, content texture coordinates, content and frame materials from the resource
+fn_802DAAD0 nw4hbm_Window_DrawFrame4  # slot 0x74, after DrawFrame (0x70): same helpers, four frame textures
+fn_802DB198 nw4hbm_Window_DrawFrame8  # slot 0x78: same helpers, eight frame pieces
+fn_802DBEC8 nw4hbm_Window_GetFrameSize  # collects the frame texture sizes (GetTextureSize) for DrawSelf
+fn_802D3984 nw4hbm_Layout_BuildPaneObj  # creates a Pane / Picture / TextBox / Window / Bounding by block magic ('pic1' ...); called by Build
+fn_802D2B10 nw4hbm_DrawInfo_Construct  # DrawInfo vtable (lbl_803AA3B0), identity view matrix and default scale
+fn_802D3ECC nw4hbm_Material_Construct  # Material vtable (lbl_803AA498) and the colour / texture / TEV setup from the resource; called by the three pane constructors
+fn_802D51C8 nw4hbm_Material_ReserveGXMem  # allocates the material's variable-size GX block by the counts in the flags word at +0x4C
+fn_802D5C34 nw4hbm_Material_SetTexture  # copies a GXTexObj into texture slot idx and sets its user data
+fn_802D3BA4 nw4hbm_CalcTextureMtx  # builds a texture matrix from scale, rotation (SinFIdx / CosFIdx) and translation; called by Material SetupGX
+fn_802D3CBC nw4hbm_SetIndTexMtx  # builds the 2x3 indirect matrix and calls GXSetIndTexMtx; called by Material SetupGX
+fn_802D6EC8 nw4hbm_GetTextureSize  # width and height of material texture idx (GXGetTexObjWidth / Height)
+fn_802D1D54 nw4hbm_TestFileHeader  # checks the 0xFEFF byte-order mark and version of a file header; called by CreateAnimTransform
+fn_802D1D7C nw4hbm_TestFileHeaderMagic  # compares the signature first, then the same header checks; called by Build
+fn_802D1DB0 nw4hbm_TexCoordAry_Construct  # clears capacity, count and pointer
+fn_802D1DC4 nw4hbm_TexCoordAry_Free  # frees the array at +0x4 to the layout allocator; called by the Picture and Window destructors
+fn_802D1E14 nw4hbm_TexCoordAry_Reserve  # reallocates when the wanted count exceeds the capacity byte
+fn_802D1E9C nw4hbm_TexCoordAry_SetSize  # sets the count and fills the new entries with the default coordinates; called by Picture AppendTexObj
+fn_802D1F94 nw4hbm_TexCoordAry_Copy  # copies count coordinate sets from the resource into the array
+fn_802D2090 nw4hbm_MultipleAlpha  # scales a colour's alpha byte by a second alpha unless it is 0xFF
+fn_802D2028 nw4hbm_MultipleAlphaAry  # the same over the four vertex colours; called by every quad draw
+fn_802D20E4 nw4hbm_SetVertexFormat  # GXClearVtxDesc / GXSetVtxDesc / GXSetVtxAttrFmt for position, optional colour and n texture coordinates
+fn_802D21C8 nw4hbm_DrawQuadImpl  # emits the quad with GXBegin (position, colours, texture coordinates)
+fn_802D2728 nw4hbm_DrawQuad  # applies the alpha to the colours and calls the quad emitter; called by Picture and Window draws
+fn_802D2820 nw4hbm_DrawLine  # untextured outline draw used by the Pane and Bounding DrawSelf
+fn_802D29D0 nw4hbm_InitTexObjFromTpl  # TPLBind / TPLGet and GXInitTexObj (or CI) from a TPL image
+fn_802C56DC homebutton_GroupAnmController_Construct  # writes the GroupAnmController vtable (lbl_803A8E70) and clears the two pointers
+fn_802C56F8 homebutton_GroupAnmController_Delete  # RTTI homebutton::GroupAnmController slot 0x8
+fn_802C5C0C homebutton_gui_Manager_Delete  # RTTI homebutton::gui::Manager slot 0x1C: removes and frees every component in the list
+fn_802C6188 homebutton_gui_PaneManager_Delete  # RTTI homebutton::gui::PaneManager slot 0x1C: frees the pane components, then the manager list
+fn_802C62DC homebutton_gui_PaneComponent_Delete  # RTTI homebutton::gui::PaneComponent slot 0x1C
+fn_802C631C homebutton_gui_Component_Delete  # RTTI homebutton::gui::Component slot 0x1C
