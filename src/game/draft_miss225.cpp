@@ -448,7 +448,7 @@ void fn_80157D6C(u8* dst, u8* src, s32 x, s32 y) {
 // Programs image sampler `idx` (0..7) from the image header p: size, format, address and, for
 // images with a second plane (byte +0xD), the extra address / tmem registers. `arg` selects the
 // table column (0..3); the programming is skipped when the sampler already holds the same image.
-void fn_80158228(u8* p, s32 idx, s32 arg) {
+void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
     GxBp(0xFE000060);
     GxBp(((u32)(idx + 0x80) << 24) | (((u32)*(u8*)(p + 0x12) << 5) & 0x1FE0));
     s32 k = (idx & 3) | (idx >> 3);
@@ -488,7 +488,7 @@ void fn_80158228(u8* p, s32 idx, s32 arg) {
 // vertices of 0x18 bytes per step: u, v, color, x, y, z) from the position table `pos` (0x18 bytes
 // per vertex pair) and the color table `col` (byte-reversed 4-byte colors), with texture
 // coordinates scaled by (sx, sy), plus the matching u16 index buffer (*outIdx, 0x80 bytes).
-void fn_80158530(u8* pos, u8* col, u8** outVerts, u8** outIdx, f32 sx, f32 sy) {
+void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx, f32 sx, f32 sy) {
     if (lbl_805FB4CC < 0x3600) fn_8014E3EC(0x3600);
     s32 base = lbl_805FB4C4;
     lbl_805FB4C4 = base + 0x3600;

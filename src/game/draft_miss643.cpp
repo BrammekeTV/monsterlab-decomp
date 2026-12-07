@@ -11,7 +11,7 @@ void* PhysicsBodyGet(void* handle);                                             
 BOOL ZoneIsLoaded(void* world, s32 zone);                                                    // 0x8012F408
 
 u8* fn_801ABF0C(u8* table, u32 hash, u8* key);                                               // 0x801ABF0C
-u8* fn_801AC024(u8* table, u32 hash, u8* key, u8* prev);                                     // 0x801AC024
+u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, u8* key, u8* prev);                                     // 0x801AC024
 
 extern u8 gWorldState[];       // 0x803E6D00
 
@@ -133,7 +133,7 @@ void CharacterUpdateTargetRange(u8* p) {
         u8* e = fn_801ABF0C(table, kHashTableB, *(u8**)(p + 0xA0));
         while (e != NULL) {
             scale *= *(f32*)(e + 0x10);
-            e = fn_801AC024(table, kHashTableB, *(u8**)(p + 0xA0), e);
+            e = AnimSet_FindNextRecordByHash(table, kHashTableB, *(u8**)(p + 0xA0), e);
         }
     }
     *(f32*)(*(u8**)(p + 0xA0) + 0xE8) = scale;

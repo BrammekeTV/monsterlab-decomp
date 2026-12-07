@@ -90,7 +90,7 @@ extern "C" void fn_800A5DBC(u8* a3) {
 }
 
 // 0x800BF870
-extern "C" f32 fn_800BF870(u8* a3) {
+extern "C" f32 MysticBrewVortex_GetMeter(u8* a3) {
     return *(f32*)(a3 + 0x264);
 }
 

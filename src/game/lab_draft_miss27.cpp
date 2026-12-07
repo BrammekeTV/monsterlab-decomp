@@ -51,7 +51,7 @@ u32    fn_801ED2FC(u8* a3);                                              // 0x80
 void   fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
 void   fn_801ED788(f32* out, u8* a1);                                    // 0x801ED788
 void   RecordKind(u8* out, u8* a1);                                     // 0x801EDA4C
-s32    fn_80204210(u8* e);                                               // 0x80204210
+s32    DiscRead_StepRequest(u8* e);                                               // 0x80204210
 void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0
 
 extern u8   gLevelFlags[];                 // 0x80xxxxxx (0x20-byte records, hash at +4)

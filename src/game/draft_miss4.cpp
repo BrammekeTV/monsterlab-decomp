@@ -343,7 +343,7 @@ void StatusFlags_Clear(u32 mask) {
 // 0x801FC0A0
 // Screen fade timer: state 1 fades the alpha in over 250 ms, state 2 holds for 1000 ms, state 3
 // fades out over 250 ms (alpha is a byte; time in ms since the state started).
-void fn_801FC0A0(void) {
+void HomeButtonIcon_UpdateFade(void) {
     if (lbl_805FBA70 == 0) {
         return;
     }

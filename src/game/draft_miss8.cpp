@@ -41,7 +41,7 @@ void   fn_800645C8(u8* self, void* pos);                                  // 0x8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
 void*  fn_80070F4C(void);                                                 // 0x80070F4C
 
-void   fn_800DE5B4(u8* p);                                                // 0x800DE5B4
+void   SphereGraph_Construct(u8* p);                                                // 0x800DE5B4
 
 void*  fn_801D40E0(s32 n);                                                // 0x801D40E0
 
@@ -259,7 +259,7 @@ void fn_800D8280(u8* arg0) {
 // zeroes three floats. Returns the object.
 u8* CameraMode_Construct(u8* arg0, s32 arg1) {
     *(void**)arg0 = lbl_8035FDF8;
-    fn_800DE5B4(arg0 + 0xC);
+    SphereGraph_Construct(arg0 + 0xC);
     *(s32*)(arg0 + 0x8) = arg1;
     *(f32*)(arg0 + 0x50) = lbl_805FE8B0;
     *(f32*)(arg0 + 0x34) = lbl_805FE8B0;

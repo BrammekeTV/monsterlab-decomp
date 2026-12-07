@@ -27,8 +27,8 @@ void fn_80158E88(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 void fn_80158F04(u32 a3, s32 a4, s32* tbl, s32 a6);                     // 0x80158F04
 void fn_80158FBC(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8);       // 0x80158FBC
 void fn_80158FF4(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11);  // 0x80158FF4
-void fn_80158228(u8* p, s32 a, s32 b);                                  // 0x80158228
-void fn_80158530(u8* a, u8* b, u8** outBuf, s32* outSize, f32 f1, f32 f2);  // 0x80158530
+void ScreenCapture_LoadImageSampler(u8* p, s32 a, s32 b);                                  // 0x80158228
+void ScreenCapture_BuildVertexGrid(u8* a, u8* b, u8** outBuf, s32* outSize, f32 f1, f32 f2);  // 0x80158530
 void fn_801584E8(u8* p, u32 idx);                                       // 0x801584E8
 void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10);  // 0x80158870
 u32 fn_80159058(void);                                                  // 0x80159058
@@ -120,7 +120,7 @@ static void RenderCaptureLayers(void) {
             GxBpWrite(((u32)*(u16*)(rec + 0x6) - 1) | 0x31000000u);
             u8* buf;
             s32 bufSize;
-            fn_80158530(tblA, tblB, &buf, &bufSize,
+            ScreenCapture_BuildVertexGrid(tblA, tblB, &buf, &bufSize,
                         (f32)*(u16*)(rec + 0x0) / (f32)*(u16*)(rec + 0x4),
                         (f32)*(u16*)(rec + 0x2) / (f32)*(u16*)(rec + 0x6));
             for (s32 k = 0; k < 0x11; k++) {
@@ -141,7 +141,7 @@ extern "C" {
 // 0x801588D8
 // Sets up the GX state for the screen-capture pass (BP register writes), copies the capture regions
 // for both buffers, and finishes with the display-list flush calls.
-void fn_801588D8(void) {
+void ScreenCapture_SetupGX(void) {
     u8* buf;
     s32 bufSize;
     s32 tbl[6];
@@ -159,22 +159,22 @@ void fn_801588D8(void) {
     fn_80158F04(0, 0, tbl, 1);
     fn_80158FBC(0, 0, 0, 0, 0, 0);
     fn_80158FF4(0, 0, 0, 0, 0, 0, 0, 0, 0);
-    fn_80158530(lbl_80401C40, lbl_80403740, &buf, &bufSize, lbl_805FF1BC, lbl_805FF1BC);
+    ScreenCapture_BuildVertexGrid(lbl_80401C40, lbl_80403740, &buf, &bufSize, lbl_805FF1BC, lbl_805FF1BC);
     s32 flip = lbl_805FB518 & 1;
-    fn_80158228(lbl_8040AC50, 0, 0);
+    ScreenCapture_LoadImageSampler(lbl_8040AC50, 0, 0);
     fn_801584E8(lbl_8040AC50, 0);
     u8* alt = lbl_8040ACB0 + flip * 0x60;
-    fn_80158228(alt, 1, 1);
+    ScreenCapture_LoadImageSampler(alt, 1, 1);
     fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
     fn_80044C0C();
     fn_80159058();
-    fn_80158228(lbl_8040AC50 + 0x20, 0, 0);
+    ScreenCapture_LoadImageSampler(lbl_8040AC50 + 0x20, 0, 0);
     fn_801584E8(lbl_8040AC50 + 0x20, 0);
-    fn_80158228(alt + 0x20, 1, 1);
+    ScreenCapture_LoadImageSampler(alt + 0x20, 1, 1);
     fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
-    fn_80158228(lbl_8040AC50 + 0x40, 0, 0);
+    ScreenCapture_LoadImageSampler(lbl_8040AC50 + 0x40, 0, 0);
     fn_801584E8(lbl_8040AC50 + 0x40, 0);
-    fn_80158228(alt + 0x40, 1, 1);
+    ScreenCapture_LoadImageSampler(alt + 0x40, 1, 1);
     fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
     fn_80158E64(0, 0);
     fn_80159084(0, 0);

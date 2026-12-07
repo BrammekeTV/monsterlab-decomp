@@ -129,7 +129,7 @@ void fn_800BE3A4(u8* obj);                                       // 0x800BE3A4
 
 void fn_800BF6FC(u8* obj);                                       // 0x800BF6FC
 
-void fn_800BFBB0(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
+void MysticBrewZones_SetupZone(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
 
 void ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
 
@@ -200,7 +200,7 @@ void  fn_800BD3D4(u8* self, u8* other);                           // 0x800BD3D4
 
 void  fn_800BE148(f32* out, u8* a);                               // 0x800BE148
 
-void  fn_800BF878(u8* p, f32 a);                                  // 0x800BF878
+void  MysticBrewVortex_SetMeter(u8* p, f32 a);                                  // 0x800BF878
 
 void  fn_800C0660(u8* p, f32* pos);                               // 0x800C0660
 
@@ -230,7 +230,7 @@ u8*   fn_800BE0B8(u8* p);                                    // 0x800BE0B8
 
 u8*   fn_800BF2AC(u8* p);                                    // 0x800BF2AC
 
-void  fn_800BF710(u8* target, f32 v);                        // 0x800BF710
+void  MysticBrewVortex_AddMeter(u8* target, f32 v);                        // 0x800BF710
 
 u8*   fn_800BF7F0(u8* p);                                    // 0x800BF7F0
 
@@ -246,7 +246,7 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
-u8*   fn_800BFA58(u8* p, s32 del);                             // 0x800BFA58
+u8*   MysticBrewZones_Delete(u8* p, s32 del);                             // 0x800BFA58
 
 void  operator_delete(void* p);                                 // 0x801D426C
 
@@ -320,7 +320,7 @@ extern f32 lbl_805FE2D4;  // 0x805FE2D4 (2.0)
 static const u32 kEvtOrbLaunched = 0x3ABE6EA2u;
 
 extern "C" {
-void  fn_800BF700(u8* p);                                           // 0x800BF700
+void  MysticBrewVortex_ResetMeter(u8* p);                                           // 0x800BF700
 
 u8*   fn_801B3308(void);                                            // 0x801B3308
 
@@ -344,7 +344,7 @@ void ExperimentBase_UpdateHints(u8* p, f32 dt);           // 0x800704AC
 
 extern f32 lbl_805FE248;
 
-void fn_800BFAC0(u8* arg0, f32* arg1);
+void MysticBrewZones_SetPosition(u8* arg0, f32* arg1);
 
 s32 fn_800C0AE8(u8* p);
 
@@ -360,7 +360,7 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle);                      
 
 u8*  fn_8006FBDC(void);                                                                         // 0x8006FBDC
 
-f32 fn_800BF870(u8* p);   // 0x800BF870
+f32 MysticBrewVortex_GetMeter(u8* p);   // 0x800BF870
 }
 
 extern u8 lbl_805FE268[];
@@ -513,7 +513,7 @@ u8* MysticBrew_Delete(u8* arg0, s32 arg1) {
         *(void**)(arg0 + 0x4) = lbl_8035E870;
         MysticBrew_Clear(arg0);
         ScreenspacePositionDetector_Delete(arg0 + 0x3BC, -1);
-        fn_800BFA58(arg0 + 0x240, -1);
+        MysticBrewZones_Delete(arg0 + 0x240, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -593,22 +593,22 @@ void MysticBrew_SetupZone(u8* p) {
         case 0xFD1C7B99u:
             *(u32*)(obj + 0xF0) = 0x83B4950Au;
             *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 1);
+            MysticBrewZones_SetupZone(p + 0x240, obj, 1);
             break;
         case 0xD631285Au:
             *(u32*)(obj + 0xF0) = 0x83B4950Au;
             *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 2);
+            MysticBrewZones_SetupZone(p + 0x240, obj, 2);
             break;
         case 0xCF2A191Bu:
             *(u32*)(obj + 0xF0) = 0x83B4950Au;
             *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 3);
+            MysticBrewZones_SetupZone(p + 0x240, obj, 3);
             break;
         case 0x806B8FDCu:
             *(u32*)(obj + 0xF0) = 0x83B4950Au;
             *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 0);
+            MysticBrewZones_SetupZone(p + 0x240, obj, 0);
             break;
         case 0x119F7A86u:
         case 0x47C5DD00u:
@@ -717,7 +717,7 @@ void MysticBrew_Clear(u8* arg0) {
         ((u8**)(arg0 + 0x170))[i] = NULL;
     }
     if (*(u8**)(arg0 + 0x238) != NULL) {
-        fn_800BF700(*(u8**)(arg0 + 0x238));
+        MysticBrewVortex_ResetMeter(*(u8**)(arg0 + 0x238));
     }
     *(u8**)(arg0 + 0x238) = NULL;
     *(u8**)(arg0 + 0x23C) = NULL;
@@ -737,7 +737,7 @@ void MysticBrew_ResetGame(u8* arg0) {
 
     f32* src = *(f32**)(*(u8**)(arg0 + 0x238) + 4);
     f32 pos[3] = {src[0], src[1], src[2]};
-    fn_800BFAC0(arg0 + 0x240, pos);
+    MysticBrewZones_SetPosition(arg0 + 0x240, pos);
     s32 rayHandle = fn_800C0AE8(arg0 + 0x240);
 
     *(f32*)(arg0 + 0x90) = lbl_805FE234;
@@ -853,7 +853,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
         if ((*(VFnTimer*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) > 0.0f) GameFlowSignal((s32)0xC608C842, 0, 0);
         else                                                          GameFlowSignal(0x117741C3, 0, 0);
     }
-    fn_800BF878(*(u8**)(arg0 + 0x238), dt * lbl_80346D50[RaySceneTest(NULL)]);
+    MysticBrewVortex_SetMeter(*(u8**)(arg0 + 0x238), dt * lbl_80346D50[RaySceneTest(NULL)]);
 
     f32 ray[6] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };   // 0x184..0x198: ray points
     u8* cam = fn_80073454();
@@ -980,7 +980,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
 extern "C" f32 MysticBrew_GetMeter(u8* a3) {
     u8* sub = *(u8**)(a3 + 0x238);
     if (sub == 0) return *(f32*)lbl_805FE268;
-    return fn_800BF870(sub);
+    return MysticBrewVortex_GetMeter(sub);
 }
 
 extern "C" {
@@ -999,7 +999,7 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
             if (*(u8*)(obj + 0x298) != 0 && other != NULL) {
                 if (SweepTest(other, self, &t) && t <= 1.0f) {
                     obj = *(u8**)(arg0 + 0x94 + i * 4);
-                    fn_800BF878(*(u8**)(arg0 + 0x238), *(f32*)(obj + 0x27c));
+                    MysticBrewVortex_SetMeter(*(u8**)(arg0 + 0x238), *(f32*)(obj + 0x27c));
                     if (*(s32*)(arg1 + 0x290) == 5) fn_800BD440(*(u8**)(arg0 + 0x94 + i * 4));
                     else fn_800BD468(*(u8**)(arg0 + 0x94 + i * 4));
                     return 1;
@@ -1054,7 +1054,7 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
     u8* other = fn_800BF7F0(*(u8**)(arg0 + 0x238));
     if (other != NULL) {
         if (SweepTest(other, self, &t) && t <= 1.0f) {
-            fn_800BF710(*(u8**)(arg0 + 0x238), *(f32*)(arg1 + 0x288));
+            MysticBrewVortex_AddMeter(*(u8**)(arg0 + 0x238), *(f32*)(arg1 + 0x288));
             return 1;
         }
     }

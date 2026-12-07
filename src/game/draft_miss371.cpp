@@ -20,7 +20,7 @@ extern "C" {
 
 // 0x8015FDA4
 // out = a + b, component-wise over a 4-float vector.
-void fn_8015FDA4(u8* out, u8* a, u8* b) {
+void Vec4Sum(u8* out, u8* a, u8* b) {
     *(f32*)(out + 0x0) = *(f32*)(a + 0x0) + *(f32*)(b + 0x0);
     *(f32*)(out + 0x4) = *(f32*)(a + 0x4) + *(f32*)(b + 0x4);
     *(f32*)(out + 0x8) = *(f32*)(a + 0x8) + *(f32*)(b + 0x8);
@@ -29,7 +29,7 @@ void fn_8015FDA4(u8* out, u8* a, u8* b) {
 
 // 0x8015FDE8
 // out = a * s, scaling a 4-float vector by a float scalar.
-void fn_8015FDE8(u8* out, u8* a, f32* s) {
+void Vec4MulScalar(u8* out, u8* a, f32* s) {
     f32 k = *s;
     *(f32*)(out + 0x0) = *(f32*)(a + 0x0) * k;
     *(f32*)(out + 0x4) = *(f32*)(a + 0x4) * k;
@@ -39,7 +39,7 @@ void fn_8015FDE8(u8* out, u8* a, f32* s) {
 
 // 0x8015FED8
 // out = a - b, component-wise over a 4-float vector.
-void fn_8015FED8(u8* out, u8* a, u8* b) {
+void Vec4Sub(u8* out, u8* a, u8* b) {
     *(f32*)(out + 0x0) = *(f32*)(a + 0x0) - *(f32*)(b + 0x0);
     *(f32*)(out + 0x4) = *(f32*)(a + 0x4) - *(f32*)(b + 0x4);
     *(f32*)(out + 0x8) = *(f32*)(a + 0x8) - *(f32*)(b + 0x8);
@@ -48,7 +48,7 @@ void fn_8015FED8(u8* out, u8* a, u8* b) {
 
 // 0x8015FFEC
 // a += b, component-wise over a 4-float vector.
-void fn_8015FFEC(u8* a, u8* b) {
+void Vec4AddTo(u8* a, u8* b) {
     *(f32*)(a + 0x0) = *(f32*)(a + 0x0) + *(f32*)(b + 0x0);
     *(f32*)(a + 0x4) = *(f32*)(a + 0x4) + *(f32*)(b + 0x4);
     *(f32*)(a + 0x8) = *(f32*)(a + 0x8) + *(f32*)(b + 0x8);

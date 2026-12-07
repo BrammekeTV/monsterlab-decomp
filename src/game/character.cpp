@@ -110,7 +110,7 @@ s32  fn_80058C00(f32 x);                                              // 0x80058
 
 void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
 
-void fn_80173EB0(u8* skel, s32 idx, u8* mtx);                         // 0x80173EB0
+void Skeleton_BuildBoneMatricesFrom(u8* skel, s32 idx, u8* mtx);                         // 0x80173EB0
 
 void fn_8014474C(u8* src, f32* out);
 
@@ -389,15 +389,15 @@ s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 
 u8*   fn_801ABF0C(u8* table, u32 hash, s32 key);           // 0x801ABF0C
 
-u8*   fn_801AC024(u8* table, u32 hash, s32 key, u8* prev); // 0x801AC024
+u8*   AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev); // 0x801AC024
 
 u8*    AnimSetGetClip(void* set, s32 index);
 
-s32    fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj);  // 0x801AC944
+s32    UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj);  // 0x801AC944
 
-void   fn_801AC8A0(u8* a, s32 b, u8* obj);                 // 0x801AC8A0
+void   UpperBodyAnims_Release(u8* a, s32 b, u8* obj);                 // 0x801AC8A0
 
-void   fn_801AC7F0(u8* a, u8* obj);                        // 0x801AC7F0
+void   UpperBodyAnims_ClearAll(u8* a, u8* obj);                        // 0x801AC7F0
 
 void   Entity_HandleEvent(u8* obj, u8* event);                    // 0x801B5D94
 
@@ -1829,11 +1829,11 @@ void CharacterBase_ApplyStateChange(u8* arg0, u8* arg1) {
             s32 idx = *(s32*)(arg1 + 0x4);
             if (idx >= 0) {
                 u8* clip = AnimSetGetClip(set, idx);
-                fn_801AC944(clip, *(s32*)(arg1 + 0x8), *(u8**)(arg0 + 0xA0), -1, arg0);
+                UpperBodyAnims_SetClip(clip, *(s32*)(arg1 + 0x8), *(u8**)(arg0 + 0xA0), -1, arg0);
             } else if (idx == -1) {
-                fn_801AC8A0(*(u8**)(arg0 + 0xA0), *(s32*)(arg1 + 0x8), arg0);
+                UpperBodyAnims_Release(*(u8**)(arg0 + 0xA0), *(s32*)(arg1 + 0x8), arg0);
             } else if (idx == -2) {
-                fn_801AC7F0(*(u8**)(arg0 + 0xA0), arg0);
+                UpperBodyAnims_ClearAll(*(u8**)(arg0 + 0xA0), arg0);
             }
         }
     } else if (op >= 0x75 && op < 0x77) {
@@ -2821,12 +2821,12 @@ void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
 
 // 0x8005A178
 // Plays a sound for every entry in the list found under hash 0xB3FD94BD, walking the list
-// with fn_801AC024.
+// with AnimSet_FindNextRecordByHash.
 void CharacterPlayListedSounds(u8* arg0) {
     u8* node = fn_801ABF0C(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0));
     while (node != NULL) {
         PlaySoundAt(*(u8**)(node + 0x18), (int)(intptr_t)arg0, *(u8**)(arg0 + 0x4), 0);
-        node = fn_801AC024(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0), node);
+        node = AnimSet_FindNextRecordByHash(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0), node);
     }
 }
 
@@ -5181,7 +5181,7 @@ s32 AiCharacterChooseGuard(u8* p) {
 // 0x800625A4
 // Steers one skeleton bone toward the tracked target: builds the aim rotation from the bone to the
 // target (dir at +0xA14), slerps the stored quat lbl_803C5670 toward it by dt * fn_800549F4 and writes
-// the resulting bone matrix back with fn_80173EB0.
+// the resulting bone matrix back with Skeleton_BuildBoneMatricesFrom.
 void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     s32 idx = BoneRefGetIndex(arg1);
     if (idx == -1) return;
@@ -5273,7 +5273,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     }
     QuatToMtx34(q3, mNew);
     Mtx34SetTranslation(mNew, &npos);
-    fn_80173EB0(skel, idx, mNew);
+    Skeleton_BuildBoneMatricesFrom(skel, idx, mNew);
 }
 
 // 0x80062944

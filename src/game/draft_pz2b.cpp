@@ -5,7 +5,7 @@
 // Globals (C++ linkage, defined elsewhere or in the original binary).
 extern u8  gWorldState[];           // 0x803E6D00
 extern MEMAllocator lbl_803F2870;   // 0x803F2870 (heap allocator)
-extern u8  lbl_804FD9E0[];          // 0x804FD9E0 (0x60-byte float block, reset by fn_801FC038)
+extern u8  lbl_804FD9E0[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
 extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by fn_801FBE04)
 extern u8  lbl_805F98C1;            // 0x805F98C1 (flag byte checked by fn_801FD904)
 extern f32 lbl_805F98D0;            // 0x805F98D0 (last clamped level, see fn_801FFF24)
@@ -18,7 +18,7 @@ extern s32 lbl_805FBA5C;            // 0x805FBA5C
 extern s32 lbl_805FBA60;            // 0x805FBA60
 extern s32 lbl_805FBA64;            // 0x805FBA64
 extern s32 lbl_805FBA68;            // 0x805FBA68
-extern u32 lbl_805FBA78;            // 0x805FBA78 (value stored by fn_801FC038)
+extern u32 lbl_805FBA78;            // 0x805FBA78 (value stored by HomeButtonIcon_Init)
 extern void* lbl_805FBA90;          // 0x805FBA90 (allocated block freed by fn_801FD1F0)
 extern void* lbl_805FBADC;          // 0x805FBADC (buffer freed by fn_801FD1F0)
 extern u8  lbl_805FBAB8;            // 0x805FBAB8 (flag byte cleared by fn_801FD1F0)
@@ -88,7 +88,7 @@ void fn_801FBE04(void) {
 // 0x801FC038
 // Stores the argument in lbl_805FBA78 and writes the float constants lbl_806002DC /
 // lbl_806002E0 into fixed offsets of the 0x60-byte block at lbl_804FD9E0.
-void fn_801FC038(u32 arg0) {
+void HomeButtonIcon_Init(u32 arg0) {
     lbl_805FBA78 = arg0;
     *(f32*)(lbl_804FD9E0 + 0x0) = lbl_806002DC;
     *(f32*)(lbl_804FD9E0 + 0x4) = lbl_806002DC;

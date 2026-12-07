@@ -58,7 +58,7 @@ extern "C" u8* fn_80208CE8(void) { return *(u8**)lbl_805FBBA0; }
 
 // The next two write one constant into both float fields at +0x264 and +0x268.
 // 0x800BF700
-extern "C" void fn_800BF700(u8* a3) {
+extern "C" void MysticBrewVortex_ResetMeter(u8* a3) {
     f32 v = *(f32*)lbl_805FE338;
     *(f32*)(a3 + 0x264) = v;
     *(f32*)(a3 + 0x268) = v;

@@ -41,7 +41,7 @@ void fn_8015FD48(f32* out, s32 v) {
 
 // 0x8015FE20
 // Component-wise vec4 multiply: out = a * b (all products are read before the stores).
-void fn_8015FE20(u8* out, u8* a, u8* b) {
+void Vec4Mul(u8* out, u8* a, u8* b) {
     f32 p0 = *(f32*)(a + 0x0) * *(f32*)(b + 0x0);
     f32 p1 = *(f32*)(a + 0x4) * *(f32*)(b + 0x4);
     f32 p2 = *(f32*)(a + 0x8) * *(f32*)(b + 0x8);
@@ -54,7 +54,7 @@ void fn_8015FE20(u8* out, u8* a, u8* b) {
 
 // 0x8015FE64
 // Component-wise vec4 min: out = min(a, b).
-void fn_8015FE64(u8* out, u8* a, u8* b) {
+void Vec4Min(u8* out, u8* a, u8* b) {
     *(f32*)(out + 0x0) = VecMinF(*(f32*)(a + 0x0), *(f32*)(b + 0x0));
     *(f32*)(out + 0x4) = VecMinF(*(f32*)(a + 0x4), *(f32*)(b + 0x4));
     *(f32*)(out + 0x8) = VecMinF(*(f32*)(a + 0x8), *(f32*)(b + 0x8));
@@ -63,7 +63,7 @@ void fn_8015FE64(u8* out, u8* a, u8* b) {
 
 // 0x8015FF1C
 // Component-wise vec4 max: out = max(a, b).
-void fn_8015FF1C(u8* out, u8* a, u8* b) {
+void Vec4Max(u8* out, u8* a, u8* b) {
     *(f32*)(out + 0x0) = VecMaxF(*(f32*)(a + 0x0), *(f32*)(b + 0x0));
     *(f32*)(out + 0x4) = VecMaxF(*(f32*)(a + 0x4), *(f32*)(b + 0x4));
     *(f32*)(out + 0x8) = VecMaxF(*(f32*)(a + 0x8), *(f32*)(b + 0x8));
@@ -72,7 +72,7 @@ void fn_8015FF1C(u8* out, u8* a, u8* b) {
 
 // 0x8015FF90
 // Truncates the four floats of in to ints (fctiwz) and stores them to out.
-void fn_8015FF90(u8* in, s32* out) {
+void Vec4ToInts(u8* in, s32* out) {
     f32 f0 = *(f32*)(in + 0x0);
     f32 f1 = *(f32*)(in + 0x4);
     f32 f2 = *(f32*)(in + 0x8);

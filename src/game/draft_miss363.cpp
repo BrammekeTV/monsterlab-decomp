@@ -7,7 +7,7 @@ extern "C" {
 void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
 u32  RandomU32(void);                                              // 0x80143460
 void fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
-void fn_801BCD88(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
+void Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
 }
 
 // Uniform random in [0, 1].
@@ -93,8 +93,8 @@ void fn_801BD278(u8* arg0, f32* arg1, f32* arg2) {
                 f32 amp1 = 0.5f * scale * *(f32*)(arg0 + 0x34) * *(f32*)(*(u8**)arg0 + 0x4C);
                 MidpointJitter(arg0 + q1 * 0xC, arg0, midNode, amp1);
                 if (mid > 2) {
-                    fn_801BCD88(arg0, 0, q1, 0.5f * (0.5f * scale));
-                    fn_801BCD88(arg0, q1, mid, 0.5f * (0.5f * scale));
+                    Lightning_DisplaceBolt(arg0, 0, q1, 0.5f * (0.5f * scale));
+                    Lightning_DisplaceBolt(arg0, q1, mid, 0.5f * (0.5f * scale));
                 }
             }
             s32 rest = n - mid;
@@ -103,8 +103,8 @@ void fn_801BD278(u8* arg0, f32* arg1, f32* arg2) {
                 f32 amp2 = 0.5f * scale * *(f32*)(arg0 + 0x34) * *(f32*)(*(u8**)arg0 + 0x4C);
                 MidpointJitter(arg0 + q3 * 0xC, midNode, endNode, amp2);
                 if (rest > 2) {
-                    fn_801BCD88(arg0, mid, q3, 0.5f * (0.5f * scale));
-                    fn_801BCD88(arg0, q3, n, 0.5f * (0.5f * scale));
+                    Lightning_DisplaceBolt(arg0, mid, q3, 0.5f * (0.5f * scale));
+                    Lightning_DisplaceBolt(arg0, q3, n, 0.5f * (0.5f * scale));
                 }
             }
         }

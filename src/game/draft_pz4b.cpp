@@ -117,7 +117,7 @@ void fn_8015D5A4(void) {
 // 0x801AC024
 // Finds the next 0x1C-byte record after `prev` in the table (base +0x10, count +0x14) whose first
 // word equals `hash`, until fn_801ABD84(record, key) accepts one; NULL if none.
-u8* fn_801AC024(u8* table, u32 hash, s32 key, u8* prev) {
+u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev) {
     u8* e;
     {
         u8* base = *(u8**)(table + 0x10);

@@ -11,7 +11,7 @@
 //     blending and the player's graphics settings (improved lighting, filtering, render scale);
 //   - a .part's draws of light are taken out of the stream and drawn added, as in the game (port_mod_parts.cpp);
 //   - a monster part's skeleton is posed with one of the animations its zone carries, through the game's player and
-//     bone walk (fn_8016A788, fn_80173944), and its matrix palette is the draw's own (fn_801704F8). A part's space has
+//     bone walk (fn_8016A788, Skeleton_BuildBoneMatrices), and its matrix palette is the draw's own (fn_801704F8). A part's space has
 //     its up along +z (the bone it goes on stands it up): the view turns it upright.
 // What the tool sets itself, as the engine's frame would: the camera (an orbit around the model), the viewport and
 // scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
@@ -23,7 +23,7 @@
 //     blurred by the downsampling, blended over the scene at alpha 0.37 (fn_801598AC). The soft halo around bright
 //     things. As in the game it feeds back into itself, so the tool runs a few frames until it is steady;
 //   - the exposure composite (fn_8015A02C): the whole picture through three colour tables that follow how dark the
-//     place is (fn_8015F4CC).
+//     place is (ColorRampFade_BuildTables).
 #ifdef _WIN32
 #include <math.h>
 #include <string.h>
@@ -50,7 +50,7 @@ void fn_8017A618(void* p);                                           // 0x8017A6
 void fn_8017ABB8(void* p, s32 idx);                                  // 0x8017ABB8
 s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
 void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
-void fn_8015F4CC(u8* p);                                              // 0x8015F4CC: the exposure's three colour tables from the settings
+void ColorRampFade_BuildTables(u8* p);                                              // 0x8015F4CC: the exposure's three colour tables from the settings
 void RendInitTargets(void);                                           // 0x80157668: the targets of the end of the scene
 void fn_80150014(void);                                               // 0x80150014: the end of the 3D scene
 void fn_80150148(void);                                               // 0x80150148: the frame's default GX state
@@ -66,7 +66,7 @@ extern s32 lbl_8040AE10[];     // 0x8040AE10
 void fn_8016A3F8(u8* player);                                         // 0x8016A3F8: the channels' first keys
 void fn_8016A43C(u8* player);                                         // 0x8016A43C: the keys at the player's time
 void fn_8016A788(u8* player);                                         // 0x8016A788: the bones' positions and rotations from them
-void fn_80173944(u8* skeleton);                                       // 0x80173944: the bones' matrices (each on its parent)
+void Skeleton_BuildBoneMatrices(u8* skeleton);                                       // 0x80173944: the bones' matrices (each on its parent)
 u8*  fn_801704F8(u8* item, f32* scale);                               // 0x801704F8: the skinned draw's matrix palette
 extern void* lbl_805FB5F8;     // 0x805FB5F8: the camera in use (its view at +0x90)
 extern s32   lbl_805FB5FC;     // 0x805FB5FC: counts the cameras set (an item's palette is made once per camera)
@@ -303,7 +303,7 @@ const s32 kBones = 128, kPosedItems = 32;
 f32 sPalettes[kPosedItems][kBones * 12];
 
 // The skeleton of a scene item put into a pose of the game's: the clip at `time` through the game's player
-// (fn_8016A788) and bone walk (fn_80173944). False: the item has no skeleton the pose can go on.
+// (fn_8016A788) and bone walk (Skeleton_BuildBoneMatrices). False: the item has no skeleton the pose can go on.
 bool Pose(u8* item, const u8* clip, f32 time) {
     u8* skel = *(u8**)(item + 0xB0);
     if (!skel || *(s32*)(skel + 8) <= 0 || *(s32*)(skel + 8) > kBones) return false;
@@ -319,7 +319,7 @@ bool Pose(u8* item, const u8* clip, f32 time) {
     fn_8016A3F8(player);
     fn_8016A43C(player);
     fn_8016A788(player);
-    fn_80173944(skel);
+    Skeleton_BuildBoneMatrices(skel);
     return true;
 }
 
@@ -388,7 +388,7 @@ void RoomSettings(const u8* room) {
     *(s32*)(lbl_8040D500 + 0x140) = 0;
     *(f32*)(lbl_8040D500 + 0x14C) = *(const f32*)(lbl_8040D500 + 0xBC);   // the lower bound
     *(f32*)(lbl_8040D500 + 0x158) = 0.0f;                               // the gamma tables again
-    fn_8015F4CC(lbl_8040D500);
+    ColorRampFade_BuildTables(lbl_8040D500);
 }
 
 // The end of the game's 3D scene (fn_80150014) over what is in the frame buffer: the blur layers that are on, the

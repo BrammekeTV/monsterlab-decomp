@@ -82,7 +82,7 @@ extern "C" {
 // Registers obj in slot idx of the list (obj pointers at +4+idx*4): places its body 100 units
 // below it, clears the entry's slot lists (0x48 bytes per entry) and refills them with the
 // child nodes looked up by hash under obj+0x8C (which hashes depend on idx 0..3).
-void fn_800BFBB0(u8* list, u8* obj, s32 idx) {
+void MysticBrewZones_SetupZone(u8* list, u8* obj, s32 idx) {
     *(u8**)(list + idx * 4 + 4) = obj;
     if (obj != NULL) {
         u8* o = *(u8**)(list + idx * 4 + 4);

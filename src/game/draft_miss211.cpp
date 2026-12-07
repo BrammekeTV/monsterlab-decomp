@@ -13,10 +13,10 @@ void    fn_801F8FA0(u8* p, f32 v);                           // 0x801F8FA0
 void    fn_801F8628(u8* obj, u8* src, s32 n);                // 0x801F8628
 void    fn_801F900C(u8* p, const u8* src);                   // 0x801F900C
 s32 fn_801EE1F8(u8* a, s32 n);                           // 0x801EE1F8
-s32 fn_801EFA24(s32 a0, s32 a1);                                   // 0x801EFA24
+s32 BumpPool_AllocAligned(s32 a0, s32 a1);                                   // 0x801EFA24
 s32 fn_801EFAA4(s32 a0, s32 a1, s32 a2);                                   // 0x801EFAA4
 void    fn_801EFB44(void);                                   // 0x801EFB44
-s32 fn_801EFB48(s32 a0);                                   // 0x801EFB48
+s32 BumpPool_Alloc(s32 a0);                                   // 0x801EFB48
 s32 fn_801EFBB8(s32 a0, s32 a1);                                   // 0x801EFBB8
 void    fn_801EFC28(void);                                   // 0x801EFC28
 u64     fn_801425DC(u8* timer);                              // 0x801425DC
@@ -109,14 +109,14 @@ void fn_801EE2C4(u8* arg0) {
 void fn_801EF980(s32 arg0) {
     u8* base = lbl_804DD0F0;
     fn_801EE1F8(base + 0x10, arg0);
-    *(void**)(base + 0x28) = (void*)fn_801EFA24;
+    *(void**)(base + 0x28) = (void*)BumpPool_AllocAligned;
     *(void**)(base + 0x2C) = (void*)fn_801EFB44;
-    *(void**)(base + 0x30) = (void*)fn_801EFB48;
+    *(void**)(base + 0x30) = (void*)BumpPool_Alloc;
     *(void**)(base + 0x34) = (void*)fn_801EFBB8;
     *(void**)(base + 0x38) = (void*)fn_801EFC28;
     *(void**)(base + 0x3C) = (void*)fn_801EFAA4;
     *(void**)(base + 0x40) = (void*)fn_801EFB44;
-    *(void**)(base + 0x44) = (void*)fn_801EFB48;
+    *(void**)(base + 0x44) = (void*)BumpPool_Alloc;
     *(void**)(base + 0x48) = (void*)fn_801EFBB8;
     *(void**)(base + 0x4C) = (void*)fn_801EFC28;
 }

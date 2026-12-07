@@ -5,7 +5,7 @@
 extern "C" void fn_8010FA48(void);
 
 extern "C" s32 fn_8019555C(u8*);
-extern "C" void fn_801EFC9C(u8*, s32, char*);
+extern "C" void StringTable_LoadLanguageFile(u8*, s32, char*);
 extern "C" void fn_800A53B8(u8*, u8*);
 
 extern "C" s32 TriggerDoAction(void*, void*, void*);
@@ -76,7 +76,7 @@ extern "C" void fn_801483CC(u8* a3) {
 }
 
 // 0x800DE5B4
-extern "C" void fn_800DE5B4(u8* a3) {
+extern "C" void SphereGraph_Construct(u8* a3) {
     *(void**)(a3 + 16) = lbl_8035FDE0;
     if (lbl_805F95F8 == -1) return;
     *(s32*)a3 = 0;
@@ -103,7 +103,7 @@ extern "C" void StringTableInit(u8* a3, s32 a4, u8* a5) {
     *(s32*)(a3 + 12) = 0;
     *(s32*)(a3 + 16) = 0;
     gStringTable2 = a3;
-    fn_801EFC9C(a3, a4, (char*)a5);
+    StringTable_LoadLanguageFile(a3, a4, (char*)a5);
 }
 
 // 0x8012AAD8

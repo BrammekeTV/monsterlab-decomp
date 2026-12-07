@@ -302,10 +302,10 @@ Slot `0xD94` points at the start of the image: a word (`0x42`), then a list `{he
 count}` of all 44 textures in the file, linked through `next` / `prev` / `list` pointers at
 `+0x28` of each texture. This list is typed from the data only; the loader walks it to find the
 textures and checks every link. Slots `0x824` (`Icon-HomeButtonMenu_is_not_available`, kept by
-`fn_801FC038`) and `0x828` (`Generic_box`, kept by `fn_801D5D0C`) point at the first two. Both
+`HomeButtonIcon_Init`) and `0x828` (`Generic_box`, kept by `fn_801D5D0C`) point at the first two. Both
 are textures: `Generic_box` is a 16x16 palette texture, not a model.
 
-Texture header (`SirTexture`): `u32` 0x54, `u16` width and height twice (`fn_801FCA38` reads the
+Texture header (`SirTexture`): `u32` 0x54, `u16` width and height twice (`HomeButtonIcon_Show` reads the
 first pair, `UIRenderModule_DrawQuad` writes the second to the GX image register), twelve bytes (`0x0C`-`0x17`;
 mip count, GX format, palette format and others read by `UIRenderModule_DrawQuad`; four have no known reader),
 `u32` data size, pointers to the pixel data and the palette, a small count, the three list
@@ -402,7 +402,7 @@ Arguments of type `0xD` (`LT_SetTutorialText`, `PlayVoiceSFX`, `StopVoiceSFX`) a
 
 ### Screen state machines (header slots `0xD98`, `0xD9C`)
 
-`UiInit` hands slot `0xD98` (the screen list) to `fn_801BC574` and slot `0xD9C` (the HUD) to
+`UiInit` hands slot `0xD98` (the screen list) to `FSM_Fixup` and slot `0xD9C` (the HUD) to
 `HudInit` / `HudReset`; `HudUpdateScreens` (0x801BB5BC) steps a machine every frame. The HUD holds
 68 machines (pointers from `+0x28`, count at `+0x428`); the first one is the screen list itself.
 Every machine in the file has its own definition, but the format allows sharing one.
@@ -416,9 +416,9 @@ Every machine in the file has its own definition, but the format allows sharing 
 | event | 0xC | `u32 id, u32 condition, transition*`; a definition's shared event is `u32 id, transition*, u32 condition` |
 | node | 0x30 | vtable slot, key, type, then by type (below) |
 | transition | 0x20 | vtable slot, target (state or node), condition word, action word, two words |
-| shared event's transition | 0x30 | the same, then flags (`+0x18`), a list of state keys (`+0x1C`) and its count (`+0x20`): the states it applies to, or with bit 0 set those it does not (`fn_801BC4C4`) |
+| shared event's transition | 0x30 | the same, then flags (`+0x18`), a list of state keys (`+0x1C`) and its count (`+0x20`): the states it applies to, or with bit 0 set those it does not (`FSMTransition_AllowsState`) |
 
-Node types, from the vtables `fn_801BC5F0` installs:
+Node types, from the vtables `FSM_FixupVtables` installs:
 
 | Type | Vtable | Fields behind the common 0xC bytes |
 |---|---|---|
@@ -481,7 +481,7 @@ First kind, 27 entries of 0x70 bytes (`lightning_scrying`, ...; code around `0x8
 | `0x28` | texture | `fn_801BF714` |
 | `0x2C` | draw mode | `fn_801BF714` -> `fn_801CA7B0` |
 | `0x30`, `0x34`, `0x3C`, `0x40` | words | `fn_801BDB6C` |
-| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `fn_801BDB6C`, `fn_801BD278`, `fn_801BE620`, `fn_801BCD88`, `fn_801BF4B8` |
+| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `fn_801BDB6C`, `fn_801BD278`, `fn_801BE620`, `Lightning_DisplaceBolt`, `fn_801BF4B8` |
 | `0x64` | manager, stored at level load | `fn_80007D68`, `fn_801BF714` |
 | `0x68` | pool of the instances | `fn_801BE44C` |
 | `0x6C` | callback when an instance ends (NULL in the file) | `fn_801BE44C` |
@@ -598,7 +598,7 @@ which gives the address. Pointers in it go into the block itself or into the zon
 | `0x1E0`-`0x1F0` | words and a byte | `GameSessionUpdate`, `PlayFootStepEffect`, `fn_800D7FF0`, `WorldPostUpdate` |
 | `0x1F4` | the level's HUD, in zone 0 | `HudReload`, `fn_800D8100` |
 | `0x1F8` | three light records of 0x82C bytes (`0x1A7C` of them in use): six colour floats, two angles at `+0x18`, up to 512 definition ids from `+0x24`, their count at `+0x824`, flags at `+0x828` | `EntityUpdate`, `fn_8003E560`, `Prop_ApplyHighlight` |
-| `0x1A80` | the level's picture settings (0xA0 bytes): two flag bytes, then 39 floats at `0x1A84`: brightness, contrast, gamma and the colour rows the colour tables are built from | `fn_8012A79C` copies them to `lbl_8040D500`, `fn_8015F4CC` builds the tables; `SetOptionsBrightness` |
+| `0x1A80` | the level's picture settings (0xA0 bytes): two flag bytes, then 39 floats at `0x1A84`: brightness, contrast, gamma and the colour rows the colour tables are built from | `fn_8012A79C` copies them to `lbl_8040D500`, `ColorRampFade_BuildTables` builds the tables; `SetOptionsBrightness` |
 | `0x21E0` | 493 zone slots | below |
 
 A zone slot is `0x148 + 0x54 * n` bytes (`gZoneResourceSize`; 0x19C in the shipped files). The
@@ -660,7 +660,7 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 | `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `fn_8012F8B8` |
 | `0x0EC` | the event that wakes the entity while it sleeps (record state `0x100`): `EventSend` to it with this id sets `0x200` (`EventTargetAccepts`); `0x6C938971` is the plain wake-up. `0x0F0`, `0x0F4`: two event ids `EventMgrFlushFor` compares. Converted for every entity type: without it no character or effect entity ever wakes | `EventTargetAccepts`, `WorldTick`, `EventMgrFlushFor` |
 | `0x0C8`, `0x0D4` | start position and rotation (Euler angles, three floats each). An entity that starts through `GameEntity_Reset` (characters, props, trigger volumes) copies the position to its record and builds the record's quaternion from the angles. Converted for every entity type: without the angles a character turned in the level file (a battle's enemy) faces the default way | `Entity_Reset`, `EntityRefreshLinks` |
-| `0x0A4` | state machine holder `{machine, object}`; the machine's definition goes to `fn_801BC574` | `fn_8012F8B8` |
+| `0x0A4` | state machine holder `{machine, object}`; the machine's definition goes to `FSM_Fixup` | `fn_8012F8B8` |
 | `0x0B0` | child list: nodes `{+0x04 entity, +0x08 next}` | `fn_8012F8B8` |
 | `0x158` | float | `fn_800690D4` |
 | `0x194`, `0x1A4` | more part containers and their count; `0x1A8` | `fn_8012F8B8`, `fn_800690D4` |
@@ -778,10 +778,10 @@ A prop definition's `+0x48` points at its animation table (`Prop_SetState`). The
 | Object | Fields | Reader |
 |---|---|---|
 | table | `+0x04` pointer to the entry counts (one `u16` per group; there is one group), `+0x0C` the entries | `fn_801AC184` |
-| | `+0x10` two lists of clips, `+0x18` the two `u16` keys that pick a list, `+0x1C` clips per list | `fn_801AC460` |
-| entry (0x44 bytes) | `+0x00` playback speed, `+0x0C` flags, `+0x10` its events and `+0x14` how many, `+0x1C`, `+0x20` blend floats, `+0x2C` handle, `+0x34` its table, `+0x38` the clip's index (all 32-bit words; `+0x00..+0x30` and `+0x3C..+0x40` are converted) | `fn_801AC184`, `fn_801AC460`, `fn_801AC51C` |
-| event (0x1C bytes) | `+0x00` kind (`0xA83AFCFD`: run an action), `+0x04` a condition (action word, `0x0003FFFF` = none), `+0x08`, `+0x0C` the time window in seconds, `+0x18` the action word. While the animation plays, the entity's update runs the action of every event whose window holds the current time: an attack's camera move (`PlayCameraAnimation`), particle effects and sounds in the part files, and other animations' timed actions. Unconverted, no event ever fired | `fn_801ABF0C`, `fn_801AC024`, `fn_801ABD84` |
-| entity record | `+0x32` (`u16`): the key handed to `fn_801AC460` | `Prop_SetState` |
+| | `+0x10` two lists of clips, `+0x18` the two `u16` keys that pick a list, `+0x1C` clips per list | `AnimSet_GetSubAnim` |
+| entry (0x44 bytes) | `+0x00` playback speed, `+0x0C` flags, `+0x10` its events and `+0x14` how many, `+0x1C`, `+0x20` blend floats, `+0x2C` handle, `+0x34` its table, `+0x38` the clip's index (all 32-bit words; `+0x00..+0x30` and `+0x3C..+0x40` are converted) | `fn_801AC184`, `AnimSet_GetSubAnim`, `AnimSet_BindSubAnim` |
+| event (0x1C bytes) | `+0x00` kind (`0xA83AFCFD`: run an action), `+0x04` a condition (action word, `0x0003FFFF` = none), `+0x08`, `+0x0C` the time window in seconds, `+0x18` the action word. While the animation plays, the entity's update runs the action of every event whose window holds the current time: an attack's camera move (`PlayCameraAnimation`), particle effects and sounds in the part files, and other animations' timed actions. Unconverted, no event ever fired | `fn_801ABF0C`, `AnimSet_FindNextRecordByHash`, `fn_801ABD84` |
+| entity record | `+0x32` (`u16`): the key handed to `AnimSet_GetSubAnim` | `Prop_SetState` |
 
 The 34 level files have 189 tables. Their clips are converted as described next.
 
@@ -794,7 +794,7 @@ Every entity has an animation object at `+0xA0` (`Entity_Teardown` frees it; a p
 |---|---|---|
 | animation object | `+0x00` its skeleton; three 0x24-byte slots from `+0x00`, each with a skeleton at `+0x08` and a block at `+0x1C` | `fn_8018B2CC`, `fn_8018A78C` |
 | | `+0x74`, `+0x78`, `+0x7C` three players; `+0x80`, `+0x84` indices; `+0x88`..`+0xB0` times and speeds; `+0xA0`, `+0xA4` bone indices; `+0xC0`..`+0xE8` floats and a word at `+0xD8`; `+0xEC` a word, `+0xF0` flags | `fn_8018B2CC`, `fn_8018A948`, `fn_8018AF28` |
-| skeleton | `+0x04` bones (0x30 bytes each, twelve floats), `+0x08` their count, `+0x0C` one 8-byte entry per bone whose second word steers the walk, `+0x14` its player, `+0x18` a block, `+0x1C` the root matrix | `fn_80173944`, `fn_8017493C` |
+| skeleton | `+0x04` bones (0x30 bytes each, twelve floats), `+0x08` their count, `+0x0C` one 8-byte entry per bone whose second word steers the walk, `+0x14` its player, `+0x18` a block, `+0x1C` the root matrix | `Skeleton_BuildBoneMatrices`, `fn_8017493C` |
 | player | as the material players, plus `+0x0C` how many channels it has room for | `AnimPlayerBind` (draft_miss163.cpp), `fn_8016B478` |
 | clip (the track of a mode 0 player) | `+0x10` users, `+0x18` channels, `+0x20` length, `+0x24` offset of the channel table, `+0x2C` offset of six floats (scale and offset of the positions) | `AnimPlayerBind`, `fn_8016A3F8`, `fn_8016A788` |
 | key (16 bytes) | eight 16-bit numbers: position x y z, time, rotation x y z w; a run ends with a key at time 0xFFFF | `fn_8016A43C`, `fn_8016A788` |
@@ -1063,7 +1063,7 @@ Read when the first map level (`village_level.sir`) starts:
   (`EntityFilter_Passes`: `+0x00` list of ids, `+0x04` / `+0x08` its length as entity or definition ids, `+0x0C`
   flags), `+0x208` a word.
 - **Camera objects** (a slot's objects, `+0xA8`): every type starts the same way (`CameraMode_Update`,
-  `fn_800DE678`): `+0x0C` how many boundary nodes, `+0x10` the nodes (0x14 bytes: a word, a
+  `SphereGraph_TestSegments`): `+0x0C` how many boundary nodes, `+0x10` the nodes (0x14 bytes: a word, a
   position, a float), `+0x14` how many segments, `+0x18` the segments (two node indices, bytes),
   `+0x34..+0x53` eight floats, `+0x54` four bytes. Type 1 follows the object at `+0x58`
   (`CIFixedTrackPlayer_Update`); type 2 has a position there.
@@ -1120,7 +1120,7 @@ In the order the boot path needs them:
 2. **Level files**: what the first frames of a level read of an entity beyond the first layer,
    the zone record, render objects, then what the title screen's zone needs. See "Level files".
    **`shared_ui.sir`** (title screen). `FixupFSMPoolCallback` (0x8010CCB0) and `HudReload` call
-   the same `fn_801BC574` on machines from other files, so the state-machine schemas here should
+   the same `FSM_Fixup` on machines from other files, so the state-machine schemas here should
    apply as they are; what is missing is how those files name their machines (the section type
    and the pool the callback walks), a relocation range per file, and the widget data the
    screens draw, which `global_binary.sir` does not have. Zone files have action tables of their

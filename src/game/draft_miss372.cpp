@@ -18,7 +18,7 @@ void  Mtx34Copy(u8* dst, const u8* src);                     // 0x8005535C
 void  fn_800554DC(u8* out, const u8* a, const u8* b);          // 0x800554DC (matrix multiply)
 void  fn_8005C158(Vec3* out, const Vec3* v);                   // 0x8005C158
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
-void  fn_8015F224(u8* p, f32 dt);                              // 0x8015F224
+void  ColorRampFade_Update(u8* p, f32 dt);                              // 0x8015F224
 void  fn_80160808(u8* p);                                      // 0x80160808
 void  fn_8016120C(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  // 0x8016120C (jump table)
 void  fn_80161464(u8* p);                                      // 0x80161464
@@ -156,7 +156,7 @@ void fn_80161A28(u8* arg0, f32 dt) {
     } else {
         *(f32*)(arg0 + 0x40C0) = lbl_805FF2C8;
     }
-    fn_8015F224(lbl_8040D500, dt);
+    ColorRampFade_Update(lbl_8040D500, dt);
 }
 
 // 0x8016CA24

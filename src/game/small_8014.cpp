@@ -17,7 +17,7 @@ void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
 BOOL  fn_80142358(void);                                        // 0x80142358
 void  fn_80142470(void);                                        // 0x80142470
 BOOL  fn_80147554(s32 button);                                  // 0x80147554
-s32 fn_801FCA38(f32 x, f32 y);                                // 0x801FCA38
+s32 HomeButtonIcon_Show(f32 x, f32 y);                                // 0x801FCA38
 u32   fn_80140CE0(void);                                        // 0x80140CE0
 BOOL  fn_8013E464(void);                                        // 0x8013E464
 u8*   fn_80143158(u8* p);                                       // 0x80143158
@@ -123,7 +123,7 @@ void ClearNetError(void) {
 void HandleHomeButtonIcon(void) {
     if (lbl_805FBA30 != 1) return;
     if (fn_80147554(0x108B)) {
-        fn_801FCA38(lbl_805FBA80, lbl_806002D8);
+        HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
     }
 }
 

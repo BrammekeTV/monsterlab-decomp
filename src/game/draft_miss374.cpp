@@ -15,7 +15,7 @@ void fn_80161398(u32 kind, u8* p);                              // 0x80161398 (p
 void fn_80161810(u8* p);                                        // 0x80161810
 void fn_80161BAC(u8* p);                                        // 0x80161BAC
 void fn_8015ECA8(u8* p);                                        // 0x8015ECA8
-void fn_8015F4CC(u8* p);                                        // 0x8015F4CC
+void ColorRampFade_BuildTables(u8* p);                                        // 0x8015F4CC
 void fn_80156CD8(void);                                         // 0x80156CD8 (empty)
 void fn_80156F40(s32 i);                                        // 0x80156F40
 void fn_80156F58(s32 i);                                        // 0x80156F58
@@ -129,7 +129,7 @@ void fn_801620BC(u8* mgr) {
             fn_80156F58(i);
         }
     }
-    fn_8015F4CC(lbl_8040D500);
+    ColorRampFade_BuildTables(lbl_8040D500);
 
     rec = mgr;
     for (s32 i = 0; i < 0x40; i++, rec += 0xD8) {

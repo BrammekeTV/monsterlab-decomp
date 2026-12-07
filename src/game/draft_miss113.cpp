@@ -62,7 +62,7 @@ void fn_801B9C94(u8* mgr);                                       // 0x801B9C94
 void fn_801B9CA8(u8* mgr);                                       // 0x801B9CA8
 void EventMgrFilterQueue(void* mgr, BOOL (*cb)(void**));                 // 0x801B9CBC
 void EventMgrRestoreQueue(u8* mgr);                                       // 0x801B9DD0
-u8* fn_801BC1C0(u8* node, s32 id);                               // 0x801BC1C0
+u8* FSMState_FindTransition(u8* node, s32 id);                               // 0x801BC1C0
 void fn_801E4918(u8* obj, s32 a, f32 t);                         // 0x801E4918
 void fn_801E5C3C(u8* obj, s32 a, f32 t);                         // 0x801E5C3C
 
@@ -357,7 +357,7 @@ void fn_8000F298(void) {
                 node = *(u8**)(sSirHeader + 0xD98);
                 idx = *(s32*)(node + 4);
                 cur = idx > -1 ? *(u8**)*(u8**)node + idx * 0x30 : 0;
-                item = fn_801BC1C0(cur, fn_8000B8CC(gScriptCtx));
+                item = FSMState_FindTransition(cur, fn_8000B8CC(gScriptCtx));
             }
         }
         if (fn_8000B8CC(gScriptCtx) == 0x20CE505D || (item != 0 && CheckNoGameEventsActive() != 0)) {

@@ -23,10 +23,10 @@ void   fn_8016A43C(u8* p);                                                // 0x8
 void   fn_8016A64C(u8* p, f32 dt);                                        // 0x8016A64C
 void   fn_8016A788(u8* p);                                                // 0x8016A788
 s32    fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls fn_8016ACB8)
-void   fn_80173944(u8* obj);                                              // 0x80173944
+void   Skeleton_BuildBoneMatrices(u8* obj);                                              // 0x80173944
 
-void   fn_801FCD9C(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
-void   fn_801FCDCC(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
+void   AudioFx_DelayAuxCallback(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
+void   AudioFx_ChorusAuxCallback(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
 void   fn_801FD730(u8* audio);                                            // 0x801FD730
 s32    fn_801FD2D4(u8* audio, const char* name, s32 flag);                // 0x801FD2D4
 s32    fn_801FD420(u8* audio, s32 a, s32 b);                              // 0x801FD420
@@ -182,8 +182,8 @@ void fn_80200F34(void* p, s32 a, s32 idx) {
     }
     if (a != 0) {
         if (mode == 2) fn_8025DE60(r); else fn_8025D5A4(r);
-        if (idx == 0) AXRegisterAuxACallback((void*)fn_801FCD9C, r);
-        else          AXRegisterAuxBCallback((void*)fn_801FCD9C, r);
+        if (idx == 0) AXRegisterAuxACallback((void*)AudioFx_DelayAuxCallback, r);
+        else          AXRegisterAuxBCallback((void*)AudioFx_DelayAuxCallback, r);
     } else {
         if (mode == 2) fn_8025DF84(r); else fn_8025D724(r);
         if (idx == 0) AXRegisterAuxACallback(NULL, NULL);
@@ -229,8 +229,8 @@ void fn_80201190(void* p, s32 a, s32 idx) {
     }
     if (a != 0) {
         if (mode == 2) fn_8025F0CC(r); else fn_8025E640(r);
-        if (idx == 0) AXRegisterAuxACallback((void*)fn_801FCDCC, r);
-        else          AXRegisterAuxBCallback((void*)fn_801FCDCC, r);
+        if (idx == 0) AXRegisterAuxACallback((void*)AudioFx_ChorusAuxCallback, r);
+        else          AXRegisterAuxBCallback((void*)AudioFx_ChorusAuxCallback, r);
     } else {
         if (mode == 2) fn_8025F1F4(r); else fn_8025E768(r);
         if (idx == 0) AXRegisterAuxACallback(NULL, NULL);
@@ -428,7 +428,7 @@ void fn_8018C508(u8* o, f32 dt) {
         *(s32*)(o + 0x20) = -1;
         *(u32*)(o + 0x14) |= 0x20000;
     }
-    fn_80173944(*(u8**)(o + 0x4));
+    Skeleton_BuildBoneMatrices(*(u8**)(o + 0x4));
 }
 
 // 0x8020AB5C

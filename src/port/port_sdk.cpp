@@ -49,7 +49,7 @@ BOOL DVDInit(void) {
     return TRUE;
 }
 
-// The game polls this in a loop while a read is pending (fn_80204210). On the console the drive's
+// The game polls this in a loop while a read is pending (DiscRead_StepRequest). On the console the drive's
 // interrupt preempts that loop; here the poll is where the interrupt thread gets to run.
 s32 DVDGetDriveStatus(void) {
     PortYield();

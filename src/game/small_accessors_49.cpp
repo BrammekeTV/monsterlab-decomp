@@ -29,7 +29,7 @@ extern "C" void WorldSendEvent(void*, s32, int, int, int);
 extern "C" void fn_80013340(u8*);
 extern "C" void fn_8001D4FC(u8*);
 
-extern "C" void fn_801AC7F0(u8*, u8*);
+extern "C" void UpperBodyAnims_ClearAll(u8*, u8*);
 extern "C" void fn_801C9D74(u8*);
 
 extern s32 lbl_805FB02C;
@@ -409,7 +409,7 @@ void RemoveAllParticles(void) {
 
 // 0x800EC890
 void ClearUBAnims(void* a3) {
-    fn_801AC7F0(*(u8**)((u8*)a3 + 0xA0), (u8*)a3);
+    UpperBodyAnims_ClearAll(*(u8**)((u8*)a3 + 0xA0), (u8*)a3);
 }
 
 // 0x800EF7D4

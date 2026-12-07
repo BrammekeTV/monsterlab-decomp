@@ -48,10 +48,10 @@ void*  EntityHandle_Resolve(void* anim, s32 a);                         // 0x801
 s32    fn_801C63E4(const char* name);                          // 0x801C63E4
 void   fn_801C64E8(void);                                      // 0x801C64E8
 BOOL   fn_801E6BD0(u8* obj, u32* handle);
-void   fn_801FC0A0(void);
-void   fn_801FC1EC(void);
-void   fn_801FC70C(void);                                      // 0x801FC70C
-s32    fn_801FCA38(f32 x, f32 y);
+void   HomeButtonIcon_UpdateFade(void);
+void   HomeButtonIcon_Draw(void);
+void   Movie_DrawBackdrop(void);                                      // 0x801FC70C
+s32    HomeButtonIcon_Show(f32 x, f32 y);
 s32    fn_801FD420(u8* audio, s32 idx, s32 pan);
 s32    fn_801FE52C(u8* audio, void* desc, s32 c);              // 0x801FE52C
 void   fn_801FF2A8(u8* audio, s32 handle);                     // 0x801FF2A8
@@ -61,7 +61,7 @@ s32    fn_8020151C(u8* slot);                                  // 0x8020151C
 void   fn_802019C4(u8* voice);                                 // 0x802019C4
 void   fn_80203220(void);                                      // 0x80203220
 void   fn_80203DE8(u8* audio, u8* state);
-void   fn_80204838(u8* bink);                                  // 0x80204838
+void   Movie_DrawSubtitles(u8* bink);                                  // 0x80204838
 s32    fn_80205454(u8* state);                                 // 0x80205454
 void   fn_80205894(u8* state, f32 x, f32 y, f32 a, f32 b, f32 c, s32 w, s32 h, s32 flag);   // 0x80205894
 void   fn_802062F0(u8* state);                                 // 0x802062F0
@@ -649,8 +649,8 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
             if (lbl_805FB51C != 0) {
                 RendClear(5, 0, 0, 1.0f);
                 fn_80150148();
-                fn_801FC0A0();
-                fn_801FC1EC();
+                HomeButtonIcon_UpdateFade();
+                HomeButtonIcon_Draw();
                 RendEndFrame();
             }
             fn_8015D530();
@@ -683,7 +683,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     s32 screenH = VideoGetHeight(&gVideo);
                     fn_80205894(lbl_80526F28, (f32)((screenW - movieW) / 2), (f32)((screenH - movieH) / 2),
                                 1.0f, 1.0f, 1.0f, movieW, movieH, 1);
-                    if (subtitles != 0) fn_80204838(lbl_805FBB18);
+                    if (subtitles != 0) Movie_DrawSubtitles(lbl_805FBB18);
                     BOOL held = 0;
                     if (button == -1) {
                         for (s32 i = 0; i < 4; i++) {
@@ -693,10 +693,10 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                         if (fn_80147554(buttonHeld)) held = 1;
                     }
                     if (held != 0) {
-                        fn_801FCA38((f32)gScreenWidth, (f32)gScreenHeight);
+                        HomeButtonIcon_Show((f32)gScreenWidth, (f32)gScreenHeight);
                     }
-                    fn_801FC0A0();
-                    fn_801FC70C();
+                    HomeButtonIcon_UpdateFade();
+                    Movie_DrawBackdrop();
                     color[0] = 0;
                     color[1] = 0;
                     color[2] = 0;
@@ -755,8 +755,8 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                         RendBeginFrame();
                         RendClear(7, 0, 0, 1.0f);
                         fn_80150148();
-                        fn_801FC0A0();
-                        fn_801FC1EC();
+                        HomeButtonIcon_UpdateFade();
+                        HomeButtonIcon_Draw();
                         RendEndFrame();
                     }
                     fn_80150DEC();

@@ -161,7 +161,7 @@ void fn_800D7F24(u8* arg0) {
 // Constructor-style init: sets the vtable, runs the virtual init (slot 0xC, CollisionPrimitive_Init) when the global is set,
 // then sets the four float fields. The init takes (this, source, n): the callers load both for the init call
 // they make themselves right after, and the registers are still set when this function reaches its own call.
-void* fn_801ACFC4(u8* arg0, u8* src, s32 n) {
+void* CollisionPrimitive_Construct(u8* arg0, u8* src, s32 n) {
     *(void**)arg0 = lbl_80383B60;
     if (lbl_805F95F8 != -1) {
         (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);

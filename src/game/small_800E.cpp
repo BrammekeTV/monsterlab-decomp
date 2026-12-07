@@ -4,7 +4,7 @@
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
 u8*  SphereGraph_Delete(u8* p, s32 del);                              // 0x800DE5E4
-void  fn_800DEC28(u8* p, void* arg);                            // 0x800DEC28
+void  CIDynamic_Construct(u8* p, void* arg);                            // 0x800DEC28
 s32   CameraMode_Update(u8* p, f32 dt);                                    // 0x800DECD8
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn); // 0x801DC91C
 void  CIWaypointPath_StaticSetPosition(const f32* src, u8* dst);   // 0x800E2F88
@@ -97,7 +97,7 @@ void RegisterCIWaypointPathScripts(void) {
 // 0x800E2FE8
 // Constructor: base init, then sets vtable, the arg at +8 and a default float at +0x44.
 u8* fn_800E2FE8(u8* p, void* arg) {
-    fn_800DEC28(p, arg);
+    CIDynamic_Construct(p, arg);
     *(void**)(p + 0x8) = arg;
     *(u8**)(p + 0x0)   = lbl_80360010;
     *(f32*)(p + 0x44)  = lbl_805FE978;

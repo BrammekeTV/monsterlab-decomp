@@ -94,7 +94,7 @@ s32 fn_801AB748(u8* p, f32 v) {
 // 0x801AC51C
 // Looks up the anim entry for the sub-animation index at +0x38 (table chosen by the target's type key);
 // binds it to the target object, or logs "Anim not found". Returns 1 on success.
-s32 fn_801AC51C(u8* p, u8* obj, u8* target) {
+s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target) {
     char buf[0x80];
 
     if (obj == NULL) return 0;

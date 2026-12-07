@@ -21,7 +21,7 @@ void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
 u8*   fn_801B3308(void);
 void  fn_801B3378(u8* p, u8* key);
 
-void* fn_801EF6E8(u8* obj, s32 a, s32 v);
+void* Heap_AllocAligned(u8* obj, s32 a, s32 v);
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);
 void  fn_80234418(void* p);
 void  OSLockMutex(u8* p);
@@ -135,11 +135,11 @@ void RumbleChannel_SetLevel(u8* p, f32 a) {
 }
 
 // 0x80207734
-// Runs fn_801EF6E8 on lbl_80556AE0 under the lock at lbl_80556A98 and reports a debug message on
-// failure. Returns the result of fn_801EF6E8.
+// Runs Heap_AllocAligned on lbl_80556AE0 under the lock at lbl_80556A98 and reports a debug message on
+// failure. Returns the result of Heap_AllocAligned.
 void* WiiDriverHeap_Alloc(s32 /*user*/, s32 arg1, s32 arg2) {
     OSLockMutex(lbl_80556A98);
-    void* r = fn_801EF6E8(lbl_80556AE0, arg2, arg1);
+    void* r = Heap_AllocAligned(lbl_80556AE0, arg2, arg1);
     OSUnlockMutex(lbl_80556A98);
     if (r == NULL) {
         OSReport(lbl_80387380);

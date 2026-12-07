@@ -27,7 +27,7 @@ void  fn_8016A788(u8* p);                                         // 0x8016A788
 s32   fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                    // 0x8016AFE8
 void fn_8016ACB8(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t);  // 0x8016ACB8
 void  fn_8017387C(f32* out, u8* obj);                             // 0x8017387C
-void  fn_80173944(u8* obj);                                       // 0x80173944
+void  Skeleton_BuildBoneMatrices(u8* obj);                                       // 0x80173944
 void  fn_8018C508(u8* p, f32 dt);                                 // 0x8018C508
 extern u8  lbl_8047C640[];          // 0x8047C640 (camera)
 
@@ -445,7 +445,7 @@ void fn_8018A948(u8* a, f32 dt) {
             fn_8016ACB8(m, first, *(u8**)(a + 0x7c), first, m, first, last - first + 1, k);
         }
     }
-    fn_80173944(*(u8**)a);
+    Skeleton_BuildBoneMatrices(*(u8**)a);
     {
         u8* q = a + 4;
         for (s32 i = 0; i < 3 && *(s32*)(q + i * 0x24) != -1; i++) {

@@ -130,7 +130,7 @@ extern "C" {
 // Recursive midpoint displacement of the lightning path (points stride 0xC from +0x4C): the middle
 // point between a1 and a2 is offset randomly (amplitude shrinks by half per level), clamped to the
 // bolt radius, then recursed on both halves. farg0 is the current amplitude scale.
-void fn_801BC970(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
+void Lightning_DisplacePath(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     s32 n = arg2 - arg1;
     s32 mid = arg1 + ((s32)((u32)n >> 31) + n >> 1);
     if (n > 1) {
@@ -169,8 +169,8 @@ void fn_801BC970(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
             }
         }
         if (n > 2) {
-            fn_801BC970(arg0, arg1, mid, 0.5f * farg0);
-            fn_801BC970(arg0, mid, arg2, 0.5f * farg0);
+            Lightning_DisplacePath(arg0, arg1, mid, 0.5f * farg0);
+            Lightning_DisplacePath(arg0, mid, arg2, 0.5f * farg0);
         }
     }
 }

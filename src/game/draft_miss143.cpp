@@ -49,7 +49,7 @@ BOOL  ScreenSet_HasScreen(void* set, void* w);                                //
 BOOL  StatusFlags_Test(s32 flags);                                         // 0x801F56FC
 void  StatusFlags_Clear(s32 flags);                                         // 0x801F5714
 void  StatusFlags_Set(u32 button);                                        // 0x801F5724
-s32   fn_801FCA38(f32 x, f32 y);                                      // 0x801FCA38
+s32   HomeButtonIcon_Show(f32 x, f32 y);                                      // 0x801FCA38
 void  RendSetDefaultState(void);
 
 extern u8      gWorldState[];       // 0x803E6D00
@@ -198,7 +198,7 @@ void fn_80140D3C(void) {
         lbl_805FB43C = 0;
     }
     if (lbl_805FBA30 == 1 && fn_80147554(0x108B) != 0) {
-        fn_801FCA38(lbl_805FBA80, lbl_806002D8);
+        HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
     }
     if (IsShowingError() != 0 || MatchupCancelPressed()) {
         if (lbl_805FB414 != 0) {

@@ -39,7 +39,7 @@ void  fn_8018A78C(void* p);                                      // 0x8018A78C
 void  fn_8018A948(u8* obj, f32 t);                               // 0x8018A948
 void  AnimPlayerRestart(void* p);                                      // 0x8018C3D0
 
-s32 fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
+s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void  fn_801ACB98(void* p);                                      // 0x801ACB98
 void  fn_801B1668(void* p);                                      // 0x801B1668
 void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
@@ -106,7 +106,7 @@ void PropPlayAnim(u8* prop, s32 anim, s32 a2, s32 a3) {
     }
     *(u8*)(*(u8**)(prop + 0x4) + 0x39) = (u8)anim;
     *(u32*)(prop + 0x15C) &= ~1u;
-    fn_801AC51C(clip, *(u8**)(prop + 0xA0), prop);
+    AnimSet_BindSubAnim(clip, *(u8**)(prop + 0xA0), prop);
     if (a2 != 0) {
         *(u32*)(prop + 0x15C) |= 0x80;
         *(u32*)(*(u8**)(prop + 0x4) + 0x2C) &= ~2u;

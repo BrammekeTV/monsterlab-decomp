@@ -252,7 +252,7 @@ void fn_801EDA4C(u8* out, u8* a1) {
 // 0x801EFC9C
 // Loads the language text table "TEXT/STR_<lang>[_]<suffix>.TXT" (lang 1..4 = FR/GE/IT/SP, else EN)
 // into self: +0x10 raw file, +0xC line count, +0x0 line pointers, +0x4 per-line '[' marker tables.
-void fn_801EFC9C(u8* self, s32 lang, const char* suffix) {
+void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
     const char* tag;
     switch (lang) {
     case 1: tag = "FR"; break;

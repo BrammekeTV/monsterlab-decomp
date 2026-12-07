@@ -92,7 +92,7 @@ s32 fn_801F2018(u8* task, f32 dt) {
 
 // 0x801FCD9C
 // Aux bus callback of the delay effect (AX passes the three bus buffers and the effect record).
-void fn_801FCD9C(void* data, u8* ctx) {
+void AudioFx_DelayAuxCallback(void* data, u8* ctx) {
     if (lbl_805FBA9C == 2) {
         fn_8025E014(data, ctx);
         return;
@@ -102,7 +102,7 @@ void fn_801FCD9C(void* data, u8* ctx) {
 
 // 0x801FCDCC
 // Aux bus callback of the chorus effect.
-void fn_801FCDCC(void* data, u8* ctx) {
+void AudioFx_ChorusAuxCallback(void* data, u8* ctx) {
     if (lbl_805FBA9C == 2) {
         fn_8025F284(data, ctx);
         return;

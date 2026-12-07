@@ -1,5 +1,5 @@
 // UI state machines: the methods of the state and node classes that run an action word.
-// A state machine (FSM) definition holds states and nodes; fn_801BC5F0 installs their vtables
+// A state machine (FSM) definition holds states and nodes; FSM_FixupVtables installs their vtables
 // by the type word at +8 (1 state, 3 action node, 4 choice node). Layouts: docs/loader.md.
 // Original: 0x801BBF24 - 0x801BC34C (parts of auto_03_801B9278_text.s)
 #include "types.h"

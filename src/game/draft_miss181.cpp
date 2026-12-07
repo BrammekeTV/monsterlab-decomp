@@ -122,7 +122,7 @@ s32 fn_80175088(u8* p) {
 // 0x801BC4C4
 // Membership test on the id list at +0x1C (count at +0x20; bit 0 of +0x18 selects the sense):
 // returns 1 if id is absent from a reject-list, or present in an accept-list.
-s32 fn_801BC4C4(u8* p, s32 id) {
+s32 FSMTransition_AllowsState(u8* p, s32 id) {
     s32 i;
     s32 n;
     u8* arr;

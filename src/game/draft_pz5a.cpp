@@ -36,7 +36,7 @@ void*  fn_801F4B6C(s32 id);                                        // 0x801F4B6C
 void*  EventPost(s32 id, void* sender);                            // 0x801F3918
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 u8*    AnimSetGetClip(void* set, s32 index);                       // 0x801AC164
-s32    fn_801AC51C(u8* p, u8* obj, u8* target);                    // 0x801AC51C
+s32    AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                    // 0x801AC51C
 void   fn_801B1778(void* p, s32 a);                                // 0x801B1778
 void   fn_801B6878(u8* obj, void* a1, s32 a2, s32 a3);             // 0x801B6878
 void   fn_801B69F8(u8* p);                                         // 0x801B69F8
@@ -656,7 +656,7 @@ void Entity_HandleEvent(u8* obj, u8* ev) {
             typedef u8* (*GetFn)(u8*);
             u8* who = (*(GetFn*)(*(u8**)obj + 0x10))(obj);
             u8* clip = AnimSetGetClip(set, *(s32*)(ev + 4));
-            fn_801AC51C(clip, who, obj);
+            AnimSet_BindSubAnim(clip, who, obj);
             *(u8*)(*(u8**)(obj + 4) + 0x39) = (u8)*(u32*)(ev + 4);
         }
         break;

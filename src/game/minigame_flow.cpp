@@ -23,7 +23,7 @@ void fn_80074D74(void);                                                    // 0x
 u8* fn_80021750(void);                                                     // 0x80021750
 u8* fn_8020637C(u8* p);                                                    // 0x8020637C
 u8* fn_80206434(u8* p, s32 del);                                           // 0x80206434
-void* fn_801BC574(void* p);                                                // 0x801BC574
+void* FSM_Fixup(void* p);                                                // 0x801BC574
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
 }
 
@@ -224,14 +224,14 @@ void minigame_gameflow_control_success_fail_screen_update(void) {
 }
 
 // 0x8001AFCC
-// For each of the object's entries (count at +0x428, pointers from +0x28), calls fn_801BC574 on the first word of the entry's target when set.
+// For each of the object's entries (count at +0x428, pointers from +0x28), calls FSM_Fixup on the first word of the entry's target when set.
 void fn_8001AFCC(u8* obj) {
     u32 count = *(u32*)(obj + 0x428);
     for (u32 i = 0; i < count; ++i) {
         u8* entry = *(u8**)(obj + 0x28 + i * 4);
         if (entry) {
             void* target = *(void**)entry;
-            if (target) fn_801BC574(target);
+            if (target) FSM_Fixup(target);
         }
     }
 }

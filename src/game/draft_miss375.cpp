@@ -194,7 +194,7 @@ void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
 // 0x80173944
 // Walks the bone table: builds each bone's matrix as (local rotation/translation) * (parent
 // matrix) into arg0+4, with push/pop of the parent per the bone's op (1 push, 2 pop, 3 set).
-void fn_80173944(u8* arg0) {
+void Skeleton_BuildBoneMatrices(u8* arg0) {
     f32 root[12];
     f32* stack[65];
     f32** stk;
@@ -236,10 +236,10 @@ void fn_80173944(u8* arg0) {
 }
 
 // 0x80173EB0
-// Same bone walk as fn_80173944, but bone arg1 uses the supplied matrix arg2 as its local
+// Same bone walk as Skeleton_BuildBoneMatrices, but bone arg1 uses the supplied matrix arg2 as its local
 // matrix, and only bones from arg1 on are written. Stops early after bone arg1 unless its op
 // has bit 0 set, or when a pop would go below the mark set at bone arg1.
-void fn_80173EB0(u8* arg0, s32 arg1, u8* arg2) {
+void Skeleton_BuildBoneMatricesFrom(u8* arg0, s32 arg1, u8* arg2) {
     f32 root[12];
     f32* stack[65];
     f32** stk;

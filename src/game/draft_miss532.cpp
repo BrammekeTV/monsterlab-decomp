@@ -7,7 +7,7 @@ extern "C" {
 
 // Data labels (global scope, same linkage as the other files that name them).
 extern u8* lbl_805FB2E8;      // list of event targets, written by fn_80126878
-extern u8 lbl_804DD0F0[];     // global object handle for fn_801EFC2C
+extern u8 lbl_804DD0F0[];     // global object handle for BumpPool_StaticInit
 extern u8 lbl_804DD100[];     // bump pool block (see fn_801EE144)
 extern u8 lbl_803E6CE0[];     // 12-byte float block written by fn_80126878
 extern f32 lbl_805FEE98;      // float constant (fn_80126878)
@@ -113,7 +113,7 @@ void fn_801C37F4(u8* arg0) {
 
 // 0x801EFC2C
 // Initialises the bump pool at lbl_804DD100 and registers its destructor.
-void fn_801EFC2C(void) {
+void BumpPool_StaticInit(void) {
     fn_801EE144(lbl_804DD100);
     __register_global_object(lbl_804DD100, (void (*)(void*))fn_801EE160, lbl_804DD0F0);
 }

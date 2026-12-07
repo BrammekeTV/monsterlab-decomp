@@ -200,7 +200,7 @@ u8*   fn_800C7974(u8* p);                                       // 0x800C7974
 
 void  fn_800C98F8(u8* arg0, u8* arg1, u8* arg2);                // 0x800C98F8
 
-void  fn_800CA290(u8* arg0, u8* arg1);                          // 0x800CA290
+void  Stitching_Tile_BuildPathNodes(u8* arg0, u8* arg1);                          // 0x800CA290
 
 s32   fn_800CD4E8(u8* p);                                       // 0x800CD4E8
 
@@ -677,7 +677,7 @@ void Stitching_Tile_Reset(u8* p) {
 // Per-frame update of the object list: for each entry (count at +0x394) finds its resource, builds
 // the entry's orientation from the matrix in the table at +0x98 (stride 0xC8), writes position/quat
 // and flags into the resource's transform, runs fn_800C98F8, copies the position to +0x2E0 and
-// registers the resource in the first free slot of the 0x32-entry table at +0x39C. Then fn_800CA290 / Stitching_Tile_SpawnBugs.
+// registers the resource in the first free slot of the 0x32-entry table at +0x39C. Then Stitching_Tile_BuildPathNodes / Stitching_Tile_SpawnBugs.
 void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
     alignas(16) u8 ctx[0xB10];
     u8 q30[0x30];
@@ -762,7 +762,7 @@ void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
         p28 += 4;
         p27 += 0xC;
     }
-    fn_800CA290(arg0, ctx);
+    Stitching_Tile_BuildPathNodes(arg0, ctx);
     Stitching_Tile_SpawnBugs(arg0);
     SegmentRing_Delete(ctx, -1);
 }

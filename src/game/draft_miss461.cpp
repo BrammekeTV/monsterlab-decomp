@@ -37,7 +37,7 @@ u8* fn_8007CF54(u8* p, s32 del) {
 // 0x801AC8A0
 // Releases the entry for key arg1 in the table at arg0 (frees its +0x4 object, marks the slot -1),
 // then posts event 0x7C to arg2 unless the flag 0x04000000 is set in arg2's +0x4 object.
-void fn_801AC8A0(u8* arg0, s32 arg1, u8* arg2) {
+void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
     u8* slot = fn_8018C48C(arg0, (u32)arg1);
     if (slot != NULL) {
         u8* sub = *(u8**)(slot + 0x4);

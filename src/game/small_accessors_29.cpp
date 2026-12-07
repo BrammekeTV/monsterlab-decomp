@@ -162,7 +162,7 @@ extern "C" void fn_801F5814(s32 a3) {
 }
 
 // 0x801FC1E4
-extern "C" void fn_801FC1E4(s32 a3) {
+extern "C" void HomeButtonIcon_SetEnabled(s32 a3) {
     *(u8*)lbl_805F98B8 = (u8)a3;
 }
 

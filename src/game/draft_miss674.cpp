@@ -1,7 +1,7 @@
 // Camera/path helpers and the pickup-throw setup, hand-verified against the asm:
 // GrowJuice_FindHitPoint (closest point on a character's collision shapes), MysticBrewProjectile_UpdateMove (move an object by its
 // velocity, with a collision query), TrackRing_PopNext (pop a queued object and age the active list),
-// fn_800CA290 (build the smoothed path node list), Stitching_Tile_SortPointsByDistance (sort Vec3s by distance),
+// Stitching_Tile_BuildPathNodes (build the smoothed path node list), Stitching_Tile_SortPointsByDistance (sort Vec3s by distance),
 // Stitching_ResetGame (reset the throw state and place the camera target).
 #include <math.h>
 
@@ -60,7 +60,7 @@ void fn_800CA9B0(u8* out, u8* v, u8* div);                                      
 f32 fn_800CAA00(u8* v);                                                                     // 0x800CAA00
 void fn_800CAA70(u8* out, u8* a, u8* b);                                                    // 0x800CAA70
 void fn_800CAAC4(u8* p);                                                                    // 0x800CAAC4
-s32 fn_800CAAE0(u8* ring, u8* item);                                                        // 0x800CAAE0
+s32 Stitching_PathRing_PushFront(u8* ring, u8* item);                                                        // 0x800CAAE0
 void Stitching_Aim_Shutdown(u8* p);                                                                    // 0x800CCA88
 s32 fn_800CD59C(u8* p);                                                                     // 0x800CD59C
 void Stitching_TileGrid_Clear(s32* p);                                                                   // 0x800CDC44
@@ -328,7 +328,7 @@ static void QueuePathNode(u8* ctx, u8* rec) {
     u8* node = (u8*)fn_801D40E0(0x18);
     if (node != NULL) fn_800CAAC4(node);  // constructor; returns node
     Vec3Copy((Vec3*)(node + 0xC), (Vec3*)rec);
-    fn_800CAAE0(ctx + 0x464, node);
+    Stitching_PathRing_PushFront(ctx + 0x464, node);
 }
 
 extern "C" {
@@ -338,7 +338,7 @@ extern "C" {
 // position (arg1) plus the character's own points (+0x2E0), orders them with the two sorters, then
 // walks the result, cutting every segment whose length/offset limits fail, and queues a node for
 // every kind-2 point and its kind-3 neighbours (+-2) on the ring buffer at +0x464.
-void fn_800CA290(u8* arg0, u8* arg1) {
+void Stitching_Tile_BuildPathNodes(u8* arg0, u8* arg1) {
     Vec3 euler;
     f32 mat[12];
     f32 scaleSp;

@@ -44,7 +44,7 @@ u32    fn_801ED2FC(u8* a3);                                              // 0x80
 void   fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
 void   fn_801ED788(f32* out, u8* a1);                                    // 0x801ED788
 void   fn_801EDA4C(u8* out, u8* a1);                                     // 0x801EDA4C
-s32    fn_80204210(u8* e);                                               // 0x80204210
+s32    DiscRead_StepRequest(u8* e);                                               // 0x80204210
 void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0
 
 extern u8   gLevelFlags[];                 // 0x80xxxxxx (0x20-byte records, hash at +4)
@@ -303,7 +303,7 @@ static u8* RingTail(u8* q) {
 
 // 0x801E4918
 // Drops finished records from the tail of the ring buffer q, then, if the new tail record is
-// done (fn_80204210 == 1), clears it and pops one more entry off the global ring buffer.
+// done (DiscRead_StepRequest == 1), clears it and pops one more entry off the global ring buffer.
 // Only q is read; callers pass two more arguments that the asm ignores.
 void fn_801E4918(u8* q, s32 /*unused*/ a, f32 /*unused*/ t) {
     s32 head = *(s32*)(q + 0x10);
@@ -321,7 +321,7 @@ void fn_801E4918(u8* q, s32 /*unused*/ a, f32 /*unused*/ t) {
         }
         rec = RingTail(q);
     }
-    if (rec != NULL && fn_80204210(rec) == 1) {
+    if (rec != NULL && DiscRead_StepRequest(rec) == 1) {
         *(s32*)(rec + 0x4) = 0;
         if (*(s32*)(lbl_8048A8B4 + 0x14) == *(s32*)(lbl_8048A8B4 + 0x10)) {
             *(s32*)(lbl_8048A8B4 + 0x14) = -1;
