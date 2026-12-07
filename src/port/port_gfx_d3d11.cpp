@@ -89,7 +89,7 @@ static inline void ScissorOffset(const PortGx* g, s32* offX, s32* offY) {
 }
 static BOOL                    sStarted;
 static BOOL                    sDrawBound;                  // the pipeline state is still what FlushDraws left (Blit and copies clear it)
-struct OutKey { u32 bm, zm, alpha, cull, vp[6], sc0, sc1; f32 squeeze; s32 offX, offY; u32 shadow; };   // shadow: SHADOW_* (soft shadows)
+struct OutKey { u32 bm, zm, alpha, cull, vp[6], sc0, sc1; f32 squeeze, shift; s32 offX, offY; u32 shadow; };   // shift: widescreen edge snap (clip units)   // shadow: SHADOW_* (soft shadows)
 
 static struct { u32 draws, tris, presents, texCopies, textures, shaders, skipped, gpuDraws, flushes; u64 verts, gpuVerts; } sGfxStats;
 // This frame so far (reset at each display copy): time inside this backend, draws, GX vertices, copies.
@@ -214,6 +214,81 @@ void PortGfxSetFullscreen(BOOL on) {
     }
 }
 
+// ------------------------------------------------------------------ widescreen: UI groups at the edges
+// In 16:9 the 2D layer is narrowed by 3/4 so that it keeps its shape (the console stretches it). Narrowed about the
+// middle, a HUD panel the game puts at a side of the screen (the monsters' boxes in a battle) moves in towards the
+// middle. ScreenSet_Draw tags the draws of each widget with its group (the widget's top-level ancestor on its screen,
+// PortUiGroupMark, in BP 0x7E, which the console's GX does not use). At the end of a frame the groups whose boxes
+// overlap are joined into clusters (a battle box is a panel, an icon, a name and a number, each its own group). A
+// cluster that reaches the left edge (within 5% of the width), stays in the left 3/8 and is less than 45% of the
+// screen high is narrowed about the left edge instead of the middle in the next frame: x * 0.75 - 0.25, so it keeps
+// its distance from that edge of the 16:9 picture; the same on the right. Everything else (menus, conversation boxes,
+// title art, anything across the middle) stays centred, and so does a cluster with anything the pointer can act on
+// (PortUiGroupMark's bit 23): the pointer's mapping is unchanged, and a click lands where it did before.
+struct UiGroup { f32 x0, x1, y0, y1; BOOL live; };   // live: the pointer can act on it (never moved)
+static std::unordered_map<u32, UiGroup> sGroupsNow;       // this frame's groups, as drawn so far (drawing thread only)
+static std::unordered_map<u32, f32> sGroupShift;          // each group's shift, from the last frame
+static const f32 kUiNarrow = 0.75f;
+
+static f32 UiClusterShift(const UiGroup& u) {
+    if (gPortSettings.uiCentred) return 0.0f;              // (the player's choice: all of the 2D layer centred)
+    if (u.live) return 0.0f;
+    if (u.y1 - u.y0 > 0.9f) return 0.0f;
+    if (u.x0 < -0.9f && u.x0 > -1.05f && u.x1 < -0.25f) return -(1.0f - kUiNarrow);
+    if (u.x1 > 0.9f && u.x1 < 1.05f && u.x0 > 0.25f) return 1.0f - kUiNarrow;
+    return 0.0f;
+}
+static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest x, lowest y, highest y (clip, not narrowed)
+    auto it = sGroupsNow.find(id);
+    if (it == sGroupsNow.end()) { sGroupsNow[id] = {bnd[0], bnd[1], bnd[2], bnd[3], (id & 0x800000) != 0}; return; }
+    UiGroup& u = it->second;
+    u.x0 = std::min(u.x0, bnd[0]); u.x1 = std::max(u.x1, bnd[1]); u.y0 = std::min(u.y0, bnd[2]); u.y1 = std::max(u.y1, bnd[3]);
+}
+static f32 UiGroupShift(u32 id) {
+    auto it = sGroupShift.find(id);
+    return it == sGroupShift.end() ? 0.0f : it->second;
+}
+static void UiGroupsFrameDone(void) {                  // at a copy to the display
+    if (sGroupsNow.empty() && sGroupShift.empty()) return;
+    std::vector<u32> ids;
+    std::vector<UiGroup> box;
+    for (auto& e : sGroupsNow) { ids.push_back(e.first); box.push_back(e.second); }
+    const size_t n = ids.size();
+    std::vector<size_t> root(n);
+    for (size_t i = 0; i < n; i++) root[i] = i;
+    auto find = [&](size_t i) { while (root[i] != i) i = root[i] = root[root[i]]; return i; };
+    const f32 m = 0.02f;                                   // boxes this close count as touching
+    // A big group (over half the width or 45% of the height: a conversation box, a menu, title art) joins nothing, so
+    // that a box opened over the HUD does not pull the HUD back to the middle.
+    auto big = [](const UiGroup& u) { return u.x1 - u.x0 > 1.0f || u.y1 - u.y0 > 0.9f; };
+    for (size_t i = 0; i < n; i++)
+        for (size_t j = i + 1; j < n; j++) {
+            const UiGroup &a = box[i], &b = box[j];
+            if (big(a) || big(b)) continue;
+            if (a.x0 <= b.x1 + m && b.x0 <= a.x1 + m && a.y0 <= b.y1 + m && b.y0 <= a.y1 + m) root[find(i)] = find(j);
+        }
+    std::vector<UiGroup> cl(box);                          // each cluster's box, at its root
+    for (size_t i = 0; i < n; i++) {
+        size_t r = find(i);
+        if (r == i) continue;
+        UiGroup& u = cl[r];
+        u.x0 = std::min(u.x0, box[i].x0); u.x1 = std::max(u.x1, box[i].x1); u.y0 = std::min(u.y0, box[i].y0); u.y1 = std::max(u.y1, box[i].y1);
+        u.live |= box[i].live;
+    }
+    sGroupShift.clear();
+    for (size_t i = 0; i < n; i++) {
+        const f32 sh = UiClusterShift(cl[find(i)]);
+        if (sh != 0.0f) sGroupShift[ids[i]] = sh;
+    }
+    if (getenv("PORT_UI_GROUPS")) {
+        static u32 frames;
+        if (++frames % 60 == 1)
+            for (size_t i = 0; i < n; i++)
+                PortLog("ui group %06X: x %.3f..%.3f y %.3f..%.3f, cluster %06X x %.3f..%.3f y %.3f..%.3f, shift %.2f", ids[i], box[i].x0, box[i].x1,
+                        box[i].y0, box[i].y1, ids[find(i)], cl[find(i)].x0, cl[find(i)].x1, cl[find(i)].y0, cl[find(i)].y1, UiGroupShift(ids[i]));
+    }
+    sGroupsNow.clear();
+}
 // Window position (0..1 across and down) -> the console pointer's -1..1, through the picture's
 // place in the window and the narrowed 2D layer of widescreen.
 static const f32 PORT_POINTER_Y_SCALE = 1.25f;
@@ -234,6 +309,13 @@ void PortGfxPointer(f32 wx, f32 wy, f32* px, f32* py) {
 // into the 3D picture with the pointer (the castle's hover pick, the Weld-O-Tron's gun) takes the narrowing back off.
 extern "C" f32 PortPointer3DScale(void) {
     return gPortSettings.wide && !gPortSettings.stretchUi ? 0.75f : 1.0f;
+}
+
+// A point of the 3D picture (x as a ratio 0..1 across it, as View_ProjectPointRatios gives it) as the 2D layer's ratio:
+// 2D that the game puts over a 3D position (the battle's floating numbers) lands on it in widescreen too. Only for
+// drawing: code that compares such a position with game state keeps the ratio as it is.
+extern "C" f32 PortUiRatioFrom3D(f32 r) {
+    return gPortSettings.wide && !gPortSettings.stretchUi ? 0.5f + (r - 0.5f) / 0.75f : r;
 }
 
 // ------------------------------------------------------------------ shaders
@@ -1022,12 +1104,12 @@ static std::map<u32, ID3D11DepthStencilState*> sDepths;
 static ID3D11RasterizerState* sRaster[8];
 
 // The fixed-function state of a draw, made from the GX registers when the draw is queued.
-static OutKey MakeOutKey(const PortGx* g, f32 squeeze) {
+static OutKey MakeOutKey(const PortGx* g, f32 squeeze, f32 shift) {
     OutKey k = {};
     k.bm = g->bp[0x41] & 0xFFFF; k.zm = g->bp[0x40] & 0x1F; k.alpha = g->bp[0x43] & 7;
     k.cull = ((g->bp[0x00] >> 14) & 3) | (g->xf[0x05] & 1) << 2;
     memcpy(k.vp, &g->xf[0x1A], sizeof(k.vp));
-    k.sc0 = g->bp[0x20]; k.sc1 = g->bp[0x21]; k.squeeze = squeeze;
+    k.sc0 = g->bp[0x20]; k.sc1 = g->bp[0x21]; k.squeeze = squeeze; k.shift = shift;
     ScissorOffset(g, &k.offX, &k.offY);
     return k;
 }
@@ -1109,9 +1191,9 @@ static void SetOutputState(const OutKey& k) {
     if (x1 > x0 && y1 > y0) {
         // A clip window of a narrowed 2D draw is narrowed with it (not the whole-screen one).
         if (squeeze != 1.0f && (x0 > offX || x1 < offX + EFB_W)) {
-            f32 mid = (f32)offX + EFB_W / 2.0f;
-            sc.left = std::max((s32)lroundf((mid + ((f32)x0 - mid) * squeeze) * sFx) - PxX(offX), 0);
-            sc.right = std::min((s32)lroundf((mid + ((f32)x1 - mid) * squeeze) * sFx) - PxX(offX), (s32)sEfbPw);
+            f32 mid = (f32)offX + EFB_W / 2.0f, sh = k.shift * EFB_W / 2.0f;   // (moved with its group when that is snapped to an edge)
+            sc.left = std::max((s32)lroundf((mid + ((f32)x0 - mid) * squeeze + sh) * sFx) - PxX(offX), 0);
+            sc.right = std::min((s32)lroundf((mid + ((f32)x1 - mid) * squeeze + sh) * sFx) - PxX(offX), (s32)sEfbPw);
         } else {
             sc.left = std::max(PxX(x0) - PxX(offX), 0);
             sc.right = std::min(PxX(x1) - PxX(offX), (s32)sEfbPw);
@@ -1782,7 +1864,7 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
         }
     }
     bool movie = movieShape && bnd[0] <= -0.98f && bnd[1] >= 0.98f && bnd[2] <= -0.98f && bnd[3] >= 0.98f && !sMovieOff;
-    f32 squeeze = 1.0f;
+    f32 squeeze = 1.0f, shift = 0.0f;
     if (wideCheck) {
         BOOL whole = FALSE, picture = FALSE, art = FALSE;
         for (u32 m = 0; m < 8; m++) {
@@ -1795,7 +1877,11 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
         if (!whole && art && bnd[0] <= -0.98f && bnd[1] >= 0.98f && bnd[2] <= -0.98f && bnd[3] >= 0.98f) whole = TRUE;
         if (!whole) {
             squeeze = 0.75f;
-            if (!gpu) for (u32 n = 0; n < count; n++) sVerts[n].pos[0] *= squeeze;
+            // A UI group that hugs a side of the screen keeps to that side of the 16:9 picture (UiGroupShift).
+            const u32 grp = g->bp[PORT_BP_UI_GROUP] & 0xFFFFFF;
+            if (grp) { UiGroupAdd(grp, bnd); shift = UiGroupShift(grp); }
+            if (!gpu) for (u32 n = 0; n < count; n++) sVerts[n].pos[0] = sVerts[n].pos[0] * squeeze + shift * sVerts[n].pos[3];
+            else proj[1] += shift / squeeze;            // the vertex shader narrows the whole x: x * 0.75 + shift
         }
     }
     if (gpu) rec = GpuRecord(g, lit, numChans, numGens, proj, midx, (L->attr[0].mode ? 0x200 : 0) | (ortho ? 0x400 : 0) | (squeeze != 1.0f ? 0x800 : 0) | tmVtx << 12);
@@ -1869,7 +1955,7 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
         }
         lastSrc = src; lastPcVal = pc; haveLast = TRUE; pcSerial++;
     }
-    OutKey ok = MakeOutKey(g, squeeze);
+    OutKey ok = MakeOutKey(g, squeeze, shift);
     if (gPortSettings.shadows == PORT_SHADOWS_SOFT && !movie && !sShadowBroken) {
         ok.shadow = IsShadowPass(g) ? SHADOW_DRAW : SHADOW_COVER;
         // A draw that does not write depth (see-through effects, the 2D layer) is blended over the picture as it is: the
@@ -2384,6 +2470,7 @@ static void CopyEfb(const PortGx* g, u32 control) {
         if (sPicW != sOutW || sPicH != sOutH) sCtx->ClearRenderTargetView(sOutRtv, black);
         Blit(sEfbSrv, sOutRtv, sPicX, sPicY, sPicW, sPicH, su0, sv0, sdu, sdv, NULL);
         sShownLines = h;
+        UiGroupsFrameDone();
         sShown = TRUE;
         sDrawThread = GetCurrentThreadId();
         PortSamplerThread(sDrawThread);
