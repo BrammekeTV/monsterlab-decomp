@@ -17,7 +17,7 @@ extern "C" {
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 void* MemAllocSmall(u32 size);                                  // 0x801D41CC
 
-s32   fn_80146930(u8* file, void* buf, s32 size);               // 0x80146930
+s32   FileStream_Read(u8* file, void* buf, s32 size);               // 0x80146930
 void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 void  fn_801F5E3C(void* a, const void* b, s32 c);               // 0x801F5E3C
@@ -269,7 +269,7 @@ void fn_80201BD4(u8* arg0, u8* arg1) {
         if (lbl_805F98C1 != 0) {
             DVDReadAsync(arg1 + 0x3C, dst, len, *(s32*)(arg1 + 0x84), (void*)fn_80201A94, 2);
         } else {
-            fn_80146930(arg0 + 0x1E4, dst, len);
+            FileStream_Read(arg0 + 0x1E4, dst, len);
             DCFlushRange(dst, (u32)len);
             // Both tests are address-of-member checks in the original and fold to constants.
             if ((lbl_8051DAD0 + 0x3C) == NULL) {

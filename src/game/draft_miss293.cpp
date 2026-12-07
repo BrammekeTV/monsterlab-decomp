@@ -9,7 +9,7 @@ s32   DVDGetDriveStatus(void);                                                  
 u32   OSGetBusClock(void);
 s32   OSSignalSemaphore(OSSemaphore* sem);
 s32   OSWaitSemaphore(OSSemaphore* sem);
-void  fn_80146B18(s32 result);                                                       // 0x80146B18 (read-done callback)
+void  DvdStream_ReadCallback(s32 result);                                                       // 0x80146B18 (read-done callback)
 void  fn_8015A5A4(u8* p, const char* name);                                          // 0x8015A5A4
 void  OSSleepTicks(s32 hi, u32 lo);                                                   // 0x8023D3C8 (sleep ticks)
 
@@ -23,15 +23,15 @@ extern s32 lbl_805FB560;       // 0x805FB560 (render request ring write index)
 extern u8  sRendThread[];      // 0x8040AEA8
 
 // 0x80146B28
-// Starts an asynchronous DVD read (fileInfo, buf, size, offset) and blocks until fn_80146B18 reports
+// Starts an asynchronous DVD read (fileInfo, buf, size, offset) and blocks until DvdStream_ReadCallback reports
 // completion, polling the drive status: a fatal error stops the wait, "no disc"/"wrong disc"/"retry"
 // call the user callback in lbl_805FB470, other states sleep 5 ms. Returns the read result, or 0 if
 // the read could not be queued.
-u32 fn_80146B28(u8* fileInfo, u8* buf, u32 size, u32 offset) {
+u32 DvdStream_ReadBlocking(u8* fileInfo, u8* buf, u32 size, u32 offset) {
     s32 waiting;
     *(s32*)lbl_805FB47C = 1;
     *(s32*)lbl_805FB480 = 0;
-    if (DVDReadAsync(fileInfo, buf, (s32)size, (s32)offset, (void*)fn_80146B18, 2) == 0) {
+    if (DVDReadAsync(fileInfo, buf, (s32)size, (s32)offset, (void*)DvdStream_ReadCallback, 2) == 0) {
         return 0;
     }
     waiting = 1;

@@ -69,7 +69,7 @@ extern f32 lbl_8060028C;
 extern "C" {
 
 // 0x800CDCC4
-void fn_800CDCC4(u8* arg0, u8* arg1, u8* arg2) {
+void Stitching_TileGrid_Update(u8* arg0, u8* arg1, u8* arg2) {
     f32 maxXNeg = lbl_805FE540;
     f32 maxXPos = lbl_805FE540;
     f32 maxZPos = lbl_805FE540;

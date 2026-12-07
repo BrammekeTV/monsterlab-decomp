@@ -152,7 +152,7 @@ void fn_800BFBB0(u8* list, u8* obj, s32 idx) {
 // Lays out a 3x3 grid of child objects (obj+4..) around the position at pos: spacing comes from
 // the first child's +0x264/+0x26C, which are filled for every child from the distance to its
 // 0xC8026704 marker (x2).
-void fn_800CD9F0(u8* obj, f32* pos) {
+void Stitching_TileGrid_Layout(u8* obj, f32* pos) {
     s32 i;
     for (i = 0; i < 9; i++) {
         u8* c = *(u8**)(obj + 4 + i * 4);

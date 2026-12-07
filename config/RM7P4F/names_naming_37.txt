@@ -1,0 +1,28 @@
+# naming_37: names from reading the code/asm (old new  # evidence)
+fn_80146808 FileStream_Open  # opens (path, mode) and stores the handle at +4 and the size at +8, or uses the DVD sub-reader at +0xC; callers LoadFileIntoBuffer, MoviePlay, MusicLoadAsync, SpiritDrumsMidi_LoadFiles
+fn_80146930 FileStream_Read  # reads through the attached handle, or through the DVD sub-reader (DvdStream_Read) in state 1; same callers as FileStream_Open
+fn_8014698C FileStream_Seek  # forwards (mode, offset) to the handle, or to DvdStream_Seek in state 1
+fn_801469FC FileStream_Close  # releases the attached handle, or tears the DVD sub-reader down; called after the reads in every FileStream_Open caller
+fn_80146A58 FileStream_GetSize  # size word of the DVD sub-reader (+0x48) in state 1, else the size stored at +0x8 by FileStream_Open
+fn_80146A7C FileStream_NormalizePath  # copies the path with backslashes turned into slashes, then resolves it; only caller FileStream_Open
+fn_80146800 DvdStream_SetErrorCallback  # stores the callback in lbl_805FB470 that DvdStream_ReadBlocking calls on no disc / wrong disc / retry; caller GameInit
+fn_80146B18 DvdStream_ReadCallback  # DVD read completion callback: stores the result in lbl_805FB480 and clears the busy flag DvdStream_ReadBlocking waits on
+fn_80146B28 DvdStream_ReadBlocking  # starts an asynchronous DVD read and waits for it, polling the drive status and calling the error callback
+fn_80146C44 DvdStream_GetWindow  # returns a pointer into the 0x8000-byte read cache for a file offset, refilling it with DvdStream_ReadBlocking
+fn_80146D98 DvdStream_Close  # DVDClose on the file info and clears the shared cache owner pointer
+fn_80146DD8 DvdStream_Seek  # sets the position at +0x40: mode 0 absolute, 1 relative, 2 from the end
+fn_80146E44 DvdStream_Read  # copies count bytes from the position at +0x40 into dst through DvdStream_GetWindow; returns the bytes copied
+fn_80146328 LaggedFibonacciRng_Seed  # seeds a 31-word lagged-Fibonacci generator state (index at +0x7C) from a 32-bit seed; caller FilmDustEffect
+fn_80142878 FrameCallbacks_Add  # appends a function pointer to the callback table (count lbl_805FB458); callers HomeButtonInit, RumbleInit
+fn_80142898 FrameCallbacks_Remove  # removes the first matching pointer from the callback table; caller RumbleShutdown
+fn_80142970 FrameCallbacks_RunAll  # calls every function in the table in order; callers EngineFrame, MoviePlay, ShowSystemMessage
+fn_80142E94 WriteCursor_PushU16  # table lbl_80375E08 entry 0; writes a 16-bit value at the cursor and advances it by two
+fn_80142EA8 WriteCursor_PushU32  # table lbl_80375E08 entry 1; writes a 32-bit value at the cursor and advances it by four
+fn_80142EBC WriteCursor_PushF32  # table lbl_80375E08 entry 2; writes a float at the cursor and advances it by four
+fn_8014210C NetError_PollAndAlert  # polls the network driver's error state (vtable slot 0x58) and shows the alert box matching the error code; callers LoginPoller, Matchup_UpdateTimers
+fn_800CD9A4 Stitching_TileGrid_Init  # clears the count word of the nine-entry tile list
+fn_800CD9B0 Stitching_TileGrid_Delete  # deleting destructor of the tile list; caller Stitching_Delete
+fn_800CD9F0 Stitching_TileGrid_Layout  # places the nine listed tiles in a 3x3 grid around a position, spacing from the first tile's extents; caller Stitching_SetupZone
+fn_800CDC44 Stitching_TileGrid_Clear  # resets each listed tile's extents, clears the slots and the count; callers Stitching_Delete, Stitching_ResetGame
+fn_800CDC9C Stitching_TileGrid_Add  # appends a tile to the count-prefixed list, up to nine; caller Stitching_SetupZone
+fn_800CDCC4 Stitching_TileGrid_Update  # per-frame pass over the grid rows and columns; caller Stitching_UpdateObjects

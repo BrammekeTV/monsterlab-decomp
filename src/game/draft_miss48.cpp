@@ -178,7 +178,7 @@ extern s32 lbl_805FBA30;
 // @@DECLS@@
 }
 extern "C++" {
-extern "C" void fn_80142970(void);                                    // 0x80142970 (runs registered per-frame callbacks)
+extern "C" void FrameCallbacks_RunAll(void);                                    // 0x80142970 (runs registered per-frame callbacks)
 u8*   fn_801B55A8(u8* ent);                                  // 0x801B55A8 (locator count, returned as an integer value)
 f32   ComputeLobSpeed(const Vec3* from, const Vec3* to, f32 angle, f32 gravity);   // 0x80019FB0
 }
@@ -938,7 +938,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         fn_801FC1EC();
         RendEndFrame();
         if (a1() != 0) done = 1;
-        fn_80142970();
+        FrameCallbacks_RunAll();
     }
     if (wasRendering) {
         RendBeginFrame();

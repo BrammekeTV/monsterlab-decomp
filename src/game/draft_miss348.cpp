@@ -10,8 +10,8 @@ extern "C" {
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 
 void  OSCreateAlarm(u8* alarm);                                   // 0x802340C4
-s32   fn_80146930(u8* file, void* buf, s32 size);                  // 0x80146930
-s32   fn_80146A58(u8* file);                                       // 0x80146A58
+s32   FileStream_Read(u8* file, void* buf, s32 size);                  // 0x80146930
+s32   FileStream_GetSize(u8* file);                                       // 0x80146A58
 void  fn_8015D660(void);                                           // 0x8015D660
 void  fn_80188E5C(u8* p);                                          // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);               // 0x80188EDC (text size)
@@ -339,7 +339,7 @@ void fn_801FD95C(u8* arg0, f32 farg0, f32 farg1) {
                 }
             } else {
                 ready = 0;
-                if (fn_80146A58(arg0 + 0x3C) != 0 && fn_80146A58(arg0 + 0x1E4) != 0) ready = 1;
+                if (FileStream_GetSize(arg0 + 0x3C) != 0 && FileStream_GetSize(arg0 + 0x1E4) != 0) ready = 1;
             }
         } else {
             ready = 0;
@@ -530,7 +530,7 @@ void fn_80201D9C(u8* arg0, u8* arg1) {
     if (lbl_805F98C1 != 0) {
         DVDReadAsync(arg1, buf, chunk, *(s32*)(arg1 + 0x84), (void*)fn_80201B94, 2);
     } else {
-        fn_80146930(arg0 + 0x3C, buf, chunk);
+        FileStream_Read(arg0 + 0x3C, buf, chunk);
         DCFlushRange(buf, (u32)chunk);
         u8* st = lbl_8051DAD0;
         if (st == NULL) {

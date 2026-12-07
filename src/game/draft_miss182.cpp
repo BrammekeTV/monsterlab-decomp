@@ -75,12 +75,12 @@ void   fn_8013E45C(s32 v);                                            // 0x8013E
 void   fn_80140B30(void);                                             // 0x80140B30
 void   fn_80140B7C(s32 mask);                                         // 0x80140B7C
 void   fn_80140B8C(s32 mask);                                         // 0x80140B8C
-void   fn_80142878(u8* cb);                                           // 0x80142878 (register per-frame callback)
+void   FrameCallbacks_Add(u8* cb);                                           // 0x80142878 (register per-frame callback)
 
-s32    fn_80146808(u8* file, const char* name, const char* mode);     // 0x80146808
-s32    fn_80146930(u8* file, void* buf, s32 size);                    // 0x80146930
-void   fn_801469FC(u8* file);                                         // 0x801469FC
-s32    fn_80146A58(u8* file);                                         // 0x80146A58
+s32    FileStream_Open(u8* file, const char* name, const char* mode);     // 0x80146808
+s32    FileStream_Read(u8* file, void* buf, s32 size);                    // 0x80146930
+void   FileStream_Close(u8* file);                                         // 0x801469FC
+s32    FileStream_GetSize(u8* file);                                         // 0x80146A58
 
 u8*    OperatingTable_Init(u8* p);                                            // 0x8001B20C (constructor)
 u8*    OperatingTable_FindZoneObjects(u8* p);                                            // 0x8001BA70
@@ -265,14 +265,14 @@ static void PlaceOnTableLocator(u8* t) {
 // *readSize receives the read result.
 static u8* LoadHomeArc(u8* file, const char* path, s32* readSize) {
     u8* buf;
-    if (fn_80146808(file, path, lbl_805F98AC) == 0) {
+    if (FileStream_Open(file, path, lbl_805F98AC) == 0) {
         buf = NULL;
     } else {
-        s32 size = fn_80146A58(file);
+        s32 size = FileStream_GetSize(file);
         s32 alloc = (size + 0x1F) & ~0x1F;
         buf = (u8*)MEMAllocFromAllocator(&lbl_803F2870, (u32)alloc);
-        s32 r = fn_80146930(file, buf, size);
-        fn_801469FC(file);
+        s32 r = FileStream_Read(file, buf, size);
+        FileStream_Close(file);
         lbl_805FBA2C += alloc;
         if (readSize != NULL) *readSize = r;
     }
@@ -959,7 +959,7 @@ void HomeButtonInit(void) {
     lbl_805FBA28 = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x1D128);
     lbl_805FBA2C = lbl_805FBA2C + 0x1D128;
     fn_802C8E00(lbl_805FBA24, lbl_805FBA28, 0x1D128);
-    fn_80142878((u8*)fn_801FB760);
+    FrameCallbacks_Add((u8*)fn_801FB760);
 }
 
 }  // extern "C"

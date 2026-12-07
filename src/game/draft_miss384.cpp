@@ -14,7 +14,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_80146328(u32* state, u32 seed);                                       // 0x80146328: seeds the 32-word random generator state
+void LaggedFibonacciRng_Seed(u32* state, u32 seed);                                       // 0x80146328: seeds the 32-word random generator state
 void fn_80149B4C(void* a, void* b, void* c, s32 w, s32 h, const char* name);  // 0x80149B4C
 void fn_8014E3EC(s32 n);                                                      // 0x8014E3EC
 void fn_80151E38(s32 quads, void* verts);                                     // 0x80151E38
@@ -201,7 +201,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
     u8* base = lbl_805FB4D0 + pos;
     lbl_805FB4CC -= size;
     u8* v = base;
-    fn_80146328(st, *(u32*)(arg1 + 0x18));
+    LaggedFibonacciRng_Seed(st, *(u32*)(arg1 + 0x18));
     f32 invW = 16.0f / (f32)fn_80156A80();
     f32 invH = 16.0f / (f32)fn_80156A88();
 

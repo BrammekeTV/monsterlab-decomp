@@ -338,7 +338,7 @@ u32 fn_8010720C(u32 arg0) {
 
 // 0x80142898
 // Removes `arg0` from the callback table (first match), shifting later entries down by one.
-void fn_80142898(void* arg0) {
+void FrameCallbacks_Remove(void* arg0) {
     s32 i = 0;
     s32 n = lbl_805FB458;
 

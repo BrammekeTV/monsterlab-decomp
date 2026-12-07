@@ -10,10 +10,10 @@ typedef u8* (*AllocFn)(s32 size, const char* tag);
 typedef void (*TagFn)(u8* rec, u8* text);
 
 extern "C" {
-void  fn_801469FC(u8* file);                                     // 0x801469FC
-s32   fn_80146808(u8* file, const char* name, const char* mode); // 0x80146808
-s32   fn_80146930(u8* file, void* buf, s32 size);                // 0x80146930
-s32   fn_80146A58(u8* file);                                     // 0x80146A58
+void  FileStream_Close(u8* file);                                     // 0x801469FC
+s32   FileStream_Open(u8* file, const char* name, const char* mode); // 0x80146808
+s32   FileStream_Read(u8* file, void* buf, s32 size);                // 0x80146930
+s32   FileStream_GetSize(u8* file);                                     // 0x80146A58
 void  fn_8018430C(u8* a3, u8* a4);                               // 0x8018430C
 
 s32   fn_801DA780(u8* a3);                                       // 0x801DA780
@@ -127,17 +127,17 @@ void fn_801DA91C(u8* slot, u8* obj) {
 u8* fn_801EBEFC(const char* path, s32* outSize, void* alloc) {
     u8 file[0x68];
     u8* buf = NULL;
-    if (fn_80146808(file, path, lbl_805F96B0) == 0) {
+    if (FileStream_Open(file, path, lbl_805F96B0) == 0) {
         return NULL;
     }
-    s32 size = fn_80146A58(file);
+    s32 size = FileStream_GetSize(file);
     *outSize = size;
     if (size != 0) {
         buf = (*(AllocFn*)alloc)(size + 1, path);
-        fn_80146930(file, buf, *outSize);
+        FileStream_Read(file, buf, *outSize);
         buf[*outSize] = 0;
     }
-    fn_801469FC(file);
+    FileStream_Close(file);
     return buf;
 }
 

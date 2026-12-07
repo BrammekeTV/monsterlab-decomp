@@ -389,7 +389,7 @@ static const u32 kHashDefense = 0xE4E00B6Fu;  // "defense"
 static const u32 kHashTimer = 0x9D841CAAu;    // "timer"
 
 extern "C" {
-void  fn_8014210C(void);                                              // 0x8014210C
+void  NetError_PollAndAlert(void);                                              // 0x8014210C
 
 BOOL  fn_80142358(void);                                              // 0x80142358
 
@@ -1441,7 +1441,7 @@ void MultiPlayerInit(void) {
 // countdown that raises the matchup timeout event unless an error or the cancel input is active.
 void Matchup_UpdateTimers(void) {
     fn_801F33C8(lbl_805FB918, lbl_805FB91C);
-    fn_8014210C();
+    NetError_PollAndAlert();
     if (lbl_805FB424 > 0.0f) {
         f32 t = lbl_805FB424 - lbl_805FB918;
         lbl_805FB424 = t;

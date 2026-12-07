@@ -44,7 +44,7 @@ void* fn_8013F38C(void);   void  fn_8018CD70(void*, int);
 void  fn_801CB414(void*, int);
 void  fn_801BE3A4(void*);  void  fn_801C3A64(void*);
 void  fn_801D603C(void);   void  fn_801FC0A0(void);
-void  fn_801FC1EC(void);   void  fn_80142970(void);
+void  fn_801FC1EC(void);   void  FrameCallbacks_RunAll(void);
 void  InputRebuildPadWords(void);
 s32   fn_8015BA30(void*);   void  fn_8014DE68(void);
 s32   fn_801CB938(void);    // returns 0x805FB5F8
@@ -332,7 +332,7 @@ extern "C" void EngineFrame(void) {
         EngineSuspendedTick();
     }
 
-    fn_80142970();
+    FrameCallbacks_RunAll();
     InputRebuildPadWords();
 }
 

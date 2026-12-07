@@ -25,13 +25,13 @@ void PtrListAddUnique(u8* p, u8* q);
 
 void* MemAllocSmall(u32 size);                                          // 0x801D41CC
 
-s32  fn_80146808(u8* file, const char* name, const char* mode);         // 0x80146808
+s32  FileStream_Open(u8* file, const char* name, const char* mode);         // 0x80146808
 
-s32 fn_80146930(u8* file, void* buf, s32 size);                         // 0x80146930
+s32 FileStream_Read(u8* file, void* buf, s32 size);                         // 0x80146930
 
-void fn_801469FC(u8* file);                                             // 0x801469FC
+void FileStream_Close(u8* file);                                             // 0x801469FC
 
-s32 fn_80146A58(u8* file);                                              // 0x80146A58
+s32 FileStream_GetSize(u8* file);                                              // 0x80146A58
 
 void* memset(void* p, int c, unsigned long n);
 
@@ -484,27 +484,27 @@ void SpiritDrumsMidi_LoadFiles(u8* p, char* name) {
 
     strcpy(path, name);
     strcat(path, lbl_805F88F0);
-    fn_80146808(file, path, lbl_805F88F8);
-    s32 sz = fn_80146A58(file);
+    FileStream_Open(file, path, lbl_805F88F8);
+    s32 sz = FileStream_GetSize(file);
     *(void**)(p + 0x1234) = MemAllocSmall((u32)(sz * 2 - sz));
-    fn_80146930(file, *(void**)(p + 0x1234), fn_80146A58(file));
-    fn_801469FC(file);
+    FileStream_Read(file, *(void**)(p + 0x1234), FileStream_GetSize(file));
+    FileStream_Close(file);
 
     strcpy(path, name);
     strcat(path, lbl_805F88FC);
-    fn_80146808(file, path, lbl_805F88F8);
-    sz = fn_80146A58(file);
+    FileStream_Open(file, path, lbl_805F88F8);
+    sz = FileStream_GetSize(file);
     *(void**)(p + 0x122C) = MemAllocSmall((u32)(sz * 2 - sz));
-    fn_80146930(file, *(void**)(p + 0x122C), fn_80146A58(file));
-    fn_801469FC(file);
+    FileStream_Read(file, *(void**)(p + 0x122C), FileStream_GetSize(file));
+    FileStream_Close(file);
 
     strcpy(path, name);
     strcat(path, lbl_805F8900);
-    fn_80146808(file, path, lbl_805F88F8);
-    sz = fn_80146A58(file);
+    FileStream_Open(file, path, lbl_805F88F8);
+    sz = FileStream_GetSize(file);
     *(void**)(p + 0x1230) = MemAllocSmall((u32)(sz * 2 - sz));
-    fn_80146930(file, *(void**)(p + 0x1230), fn_80146A58(file));
-    fn_801469FC(file);
+    FileStream_Read(file, *(void**)(p + 0x1230), FileStream_GetSize(file));
+    FileStream_Close(file);
 
     u8* work = (u8*)MemAllocSmall(0x100);
     *(u8**)(p + 0x1228) = work;

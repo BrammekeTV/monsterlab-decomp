@@ -12,7 +12,7 @@ extern "C" void fn_8013244C(u8* a3) {
 
 // 0x80142E94
 // Pushes a 16-bit value onto the write cursor at +0x0 of a3 (the cursor moves two bytes on).
-extern "C" void fn_80142E94(u8* a3, s32 a4) {
+extern "C" void WriteCursor_PushU16(u8* a3, s32 a4) {
     u8* cursor = *(u8**)a3;
     *(u32*)a3 = (u32)(cursor + 2);
     *(u16*)cursor = (u16)a4;
@@ -20,7 +20,7 @@ extern "C" void fn_80142E94(u8* a3, s32 a4) {
 
 // 0x80142EA8
 // Pushes a 32-bit value onto the write cursor at +0x0 of a3 (the cursor moves four bytes on).
-extern "C" void fn_80142EA8(u8* a3, s32 a4) {
+extern "C" void WriteCursor_PushU32(u8* a3, s32 a4) {
     u8* cursor = *(u8**)a3;
     *(u32*)a3 = (u32)(cursor + 4);
     *(s32*)cursor = a4;
@@ -28,7 +28,7 @@ extern "C" void fn_80142EA8(u8* a3, s32 a4) {
 
 // 0x80142EBC
 // Pushes a float onto the write cursor at +0x0 of a3 (the cursor moves four bytes on).
-extern "C" void fn_80142EBC(u8* a3, f32 f1) {
+extern "C" void WriteCursor_PushF32(u8* a3, f32 f1) {
     u8* cursor = *(u8**)a3;
     *(u32*)a3 = (u32)(cursor + 4);
     *(f32*)cursor = f1;

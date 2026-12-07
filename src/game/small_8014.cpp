@@ -199,10 +199,10 @@ extern "C" void SleepMicroseconds(s32 hi, u32 us) {
     OSSleepTicks((s32)(ticks >> 32), (u32)ticks);
 }
 
-extern "C" void fn_80142970(void);
+extern "C" void FrameCallbacks_RunAll(void);
 // 0x80142970
 // Calls every registered function in the table (count in lbl_805FB458), in order.
-void fn_80142970(void) {
+void FrameCallbacks_RunAll(void) {
     for (s32 i = 0; i < lbl_805FB458; i++) {
         lbl_803F2830[i]();
     }

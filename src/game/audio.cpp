@@ -24,11 +24,11 @@ void   GameLog(int level, int category, const char* fmt, ...);
 
 void*  MEMAllocFromAllocator(MEMAllocator* allocator, u32 size);
 
-s32    fn_80146808(u8* file, const char* name, const char* mode);
+s32    FileStream_Open(u8* file, const char* name, const char* mode);
 
-s32    fn_80146930(u8* file, void* buf, s32 size);
+s32    FileStream_Read(u8* file, void* buf, s32 size);
 
-s32    fn_80146A58(u8* file);
+s32    FileStream_GetSize(u8* file);
 
 void   fn_80203DE8(u8* audio, u8* state);
 
@@ -422,8 +422,8 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
         }
     } else {
         file = (slot != 0) ? audio + 0x20 : audio + 0x1C8;
-        fn_80146808(file + 0x1C, buf, "rb");
-        s32 size = fn_80146A58(file + 0x1C);
+        FileStream_Open(file + 0x1C, buf, "rb");
+        s32 size = FileStream_GetSize(file + 0x1C);
         *(s32*)(file + 0x7C) = size;
         *(s32*)(file + 0x14) = 0;
         *(s32*)(file + 0x10) = 0;
@@ -459,7 +459,7 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
             *(s32*)(lbl_8051DAD0 + 0xB4) = 7;
         }
     } else {
-        fn_80146930(file + 0x1C, *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94), (s32)head);
+        FileStream_Read(file + 0x1C, *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94), (s32)head);
     }
     return 0;
 }

@@ -22,7 +22,7 @@ typedef s32 (*TrajectoryFn)(f32* in, f32* outPos, f32* outScale);
 
 // 0x80146328
 // Seeds a 31-word lagged-Fibonacci generator state (index at +0x7C) from a 32-bit seed.
-void fn_80146328(u32* arg0, u32 arg1) {
+void LaggedFibonacciRng_Seed(u32* arg0, u32 arg1) {
     s32 i;
     if (lbl_80376008[0] == -1) {
         for (i = 0; i < 31; i++) {
