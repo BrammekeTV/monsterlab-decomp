@@ -96,10 +96,10 @@ extern f32 lbl_805FDF64;                      // 0x805FDF64 (float constant)
 
 s32 GrowJuiceTentacle_SweepParts(u8* p, s32 arg1, s32 arg2);    // 0x800AEFEC
 
-s32  RaySceneTest(void* ray);
+s32  Experiment_GetGrade(void* ray);
 }
 
-extern f32 lbl_80346CB0[];       // f32 table indexed by RaySceneTest
+extern f32 lbl_80346CB0[];       // f32 table indexed by Experiment_GetGrade
 
 extern "C" {
 void  fn_801C4B90(u8* obj, f32* hi, f32* lo, s32 a, s32 b, u32 color);  // 0x801C4B90
@@ -752,7 +752,7 @@ void GrowJuice_Clear(u8* arg0) {
     *(s32*)(arg0 + 0x6A4) = 0;
     *(f32*)(arg0 + 0x6A0) = lbl_805FDF28;
     // The asm passes the leftover r3 (the last GrowJuiceTentacle_Reset slot or 0) as the ray argument.
-    s32 idx = RaySceneTest(NULL);
+    s32 idx = Experiment_GetGrade(NULL);
     f32 zero = lbl_805FDF18;
     f32 one = lbl_805FDF1C;
     *(f32*)(arg0 + 0x154) = zero;
@@ -969,7 +969,7 @@ void GrowJuice_ResetGame(u8* arg0) {
     (*(FnVoidObj*)(*(u8**)(arg0 + 4) + 0x54))(arg0);
     GrowJuice_SetupZone(arg0);
     *(f32*)(arg0 + 0x6A0) = 70.0f;
-    *(f32*)(arg0 + 0x150) = lbl_80346CF0[RaySceneTest(NULL)];
+    *(f32*)(arg0 + 0x150) = lbl_80346CF0[Experiment_GetGrade(NULL)];
     fn_801F8F34(arg0 + 0x21C, 0.1f);
     fn_801F8FA0(arg0 + 0x21C, 0.3f);
     s8 src[3];
@@ -1015,13 +1015,13 @@ void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
         f32 lo, hi;
         f32 v;
         if (old >= lbl_805FDF18) {
-            // RaySceneTest argument is a leftover register; the function ignores it.
-            v = *(f32*)(arg0 + 0x724) - lbl_80346CC0[RaySceneTest(NULL)];
+            // Experiment_GetGrade argument is a leftover register; the function ignores it.
+            v = *(f32*)(arg0 + 0x724) - lbl_80346CC0[Experiment_GetGrade(NULL)];
             lo = lbl_805FDF18;
             hi = lbl_805FDF64;
         } else {
             f32 top = lbl_805FDF64;
-            v = *(f32*)(arg0 + 0x724) + lbl_80346CC0[RaySceneTest(NULL)];
+            v = *(f32*)(arg0 + 0x724) + lbl_80346CC0[Experiment_GetGrade(NULL)];
             lo = -top;
             hi = lbl_805FDF18;
         }
@@ -1119,12 +1119,12 @@ void GrowJuice_UpdateObjects(u8* arg0, f32 dt) {
     if (t <= lbl_805FDF18) {
         // Reroll the timer with a random value between two table entries.
         if (*(f32*)(arg0 + 0x150) <= lbl_805FDF18) {
-            f32 hi = lbl_80346D30[RaySceneTest(NULL)];
-            f32 lo = lbl_80346D20[RaySceneTest(NULL)];
+            f32 hi = lbl_80346D30[Experiment_GetGrade(NULL)];
+            f32 lo = lbl_80346D20[Experiment_GetGrade(NULL)];
             *(f32*)(arg0 + 0x154) = lo + (hi - lo) * (lbl_805FDF80 * (f32)RandomU32());
         } else {
-            f32 hi = lbl_80346D10[RaySceneTest(NULL)];
-            f32 lo = lbl_80346D00[RaySceneTest(NULL)];
+            f32 hi = lbl_80346D10[Experiment_GetGrade(NULL)];
+            f32 lo = lbl_80346D00[Experiment_GetGrade(NULL)];
             *(f32*)(arg0 + 0x154) = lo + (hi - lo) * (lbl_805FDF80 * (f32)RandomU32());
         }
         GrowJuice_PickFreeSpawnEntry(arg0);
@@ -1139,13 +1139,13 @@ void GrowJuice_UpdateObjects(u8* arg0, f32 dt) {
 }
 
 // 0x800AA5A0
-// Moves the value at +0x724 by the table entry selected by RaySceneTest (sign from arg1),
+// Moves the value at +0x724 by the table entry selected by Experiment_GetGrade (sign from arg1),
 // clamped to +-50. Also sets the field at +0x15C to 2.
 void GrowJuice_KnockAim(u8* arg0, s32 arg1) {
     const f32 limit = 50.0f;
     *(f32*)(arg0 + 0x15C) = 2.0f;
     f32 sign = (arg1 != 0) ? -1.0f : 1.0f;
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     f32 value = *(f32*)(arg0 + 0x724) + lbl_80346CB0[idx] * sign;
     if (value < -limit) {
         value = -limit;

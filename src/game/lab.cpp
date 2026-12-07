@@ -78,7 +78,7 @@ void IngredientsBook_SelectIngredient(u8* p, s32 a, s32 b);    // 0x80118E88
 
 void   fn_800980C8(u8* obj, s32 mode);                  // 0x800980C8 (returns callee's r3; leaf decl says void)
 
-s32    RaySceneTest(void* ray);                         // 0x80070458
+s32    Experiment_GetGrade(void* ray);                         // 0x80070458
 
 extern f32  lbl_803471A0[];                             // 0x803471A0 (f32 table)
 }
@@ -349,11 +349,11 @@ extern f32  lbl_805FE038;                       // 0x805FE038
 
 extern f32  lbl_805FE03C;                       // 0x805FE03C
 
-extern f32  lbl_80346C60[];                     // 0x80346C60 (float table, RaySceneTest-indexed)
+extern f32  lbl_80346C60[];                     // 0x80346C60 (float table, Experiment_GetGrade-indexed)
 
-extern s32  lbl_80346C90[];                     // 0x80346C90 (s32 table, RaySceneTest-indexed)
+extern s32  lbl_80346C90[];                     // 0x80346C90 (s32 table, Experiment_GetGrade-indexed)
 
-extern s32  lbl_80346CA0[];                     // 0x80346CA0 (s32 table, RaySceneTest-indexed)
+extern s32  lbl_80346CA0[];                     // 0x80346CA0 (s32 table, Experiment_GetGrade-indexed)
 
 f64    fn_8033F1F4(f64 x);                                  // 0x8033F1F4 (arc-cosine-like, f64 in/out)
 
@@ -363,7 +363,7 @@ f32    fn_8018BE30(void* obj, f32 a);                       // 0x8018BE30
 
 BOOL   fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
 
-extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by RaySceneTest result)
+extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by Experiment_GetGrade result)
 
 extern f32 lbl_805FDB28;                                          // 0.0f
 
@@ -681,9 +681,9 @@ extern u8  lbl_8035BBD8[];       // robot evolution script name table
 
 extern u8  lbl_8035DB48[];       // object vtable
 
-extern f32 lbl_80346BC0[];          // 0x80346BC0 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346BC0[];          // 0x80346BC0 (f32 table indexed by Experiment_GetGrade)
 
-extern f32 lbl_80346BD0[];          // 0x80346BD0 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346BD0[];          // 0x80346BD0 (f32 table indexed by Experiment_GetGrade)
 
 extern "C" {
 s32   DiggingRockPresent(void);                                     // 0x800232D0
@@ -4315,7 +4315,7 @@ void ReactorLeak_UpdateMeterSounds(u8* p, f32 dt) {
     f32 d;
     s32 i;
 
-    v = *(f32*)(p + 0x35C) - dt * lbl_80347080[RaySceneTest(p)];
+    v = *(f32*)(p + 0x35C) - dt * lbl_80347080[Experiment_GetGrade(p)];
     *(f32*)(p + 0x35C) = v;
     if (v < lbl_805FDB28) {
         v = lbl_805FDB28;
@@ -4438,25 +4438,25 @@ s32 ReactorLeakDirectionOctant(f32* v) {
 // Weighted random pick over the four-stage table set; returns 0..2, or -1 for none.
 s32 ReactorLeak_PickLeakLevel(u8* arg0) {
     f32 f29 = lbl_805FDB64 - (lbl_805FDB64 - (*(f32*)(arg0 + 0x358) / lbl_805FDB3C));
-    s32 i0 = RaySceneTest(arg0);
+    s32 i0 = Experiment_GetGrade(arg0);
     if (lbl_803470A0[i0] == 2) f29 *= f29;
-    s32 i1 = RaySceneTest(NULL);
+    s32 i1 = Experiment_GetGrade(NULL);
     f32 f30 = lbl_803470F0[i1];
-    s32 i2 = RaySceneTest(NULL);
+    s32 i2 = Experiment_GetGrade(NULL);
     f30 = f29 * (lbl_80347120[i2] - f30);
-    s32 i3 = RaySceneTest(NULL);
+    s32 i3 = Experiment_GetGrade(NULL);
     f32 f31 = lbl_803470F0[i3] + f30;
-    s32 i4 = RaySceneTest(NULL);
+    s32 i4 = Experiment_GetGrade(NULL);
     f30 = lbl_80347100[i4];
-    s32 i5 = RaySceneTest(NULL);
+    s32 i5 = Experiment_GetGrade(NULL);
     f30 = f29 * (lbl_80347130[i5] - f30);
-    s32 i6 = RaySceneTest(NULL);
+    s32 i6 = Experiment_GetGrade(NULL);
     f32 f28 = lbl_80347100[i6] + f30;
-    s32 i7 = RaySceneTest(NULL);
+    s32 i7 = Experiment_GetGrade(NULL);
     f30 = lbl_80347110[i7];
-    s32 i8 = RaySceneTest(NULL);
+    s32 i8 = Experiment_GetGrade(NULL);
     f30 = f29 * (lbl_80347140[i8] - f30);
-    s32 i9 = RaySceneTest(NULL);
+    s32 i9 = Experiment_GetGrade(NULL);
     f29 = lbl_80347110[i9] + f30;
     f32 f1 = f31 + f28;
     f32 total = f29 + f1;
@@ -4483,7 +4483,7 @@ void ReactorLeak_SetCurrentLeak(u8* p, u8* obj) {
     }
     *(u8**)(p + 0x1D8) = obj;
     if (obj != NULL) {
-        s32 idx = (fn_800980C8(obj, 1), RaySceneTest(NULL));
+        s32 idx = (fn_800980C8(obj, 1), Experiment_GetGrade(NULL));
         *(f32*)(p + 0x374) = lbl_803471A0[idx];
     }
 }
@@ -4627,7 +4627,7 @@ void ReactorFastener_Init(u8* p, u8* owner, s32 a, s32 b) {
     ReactorFastener_SetLeakLevel(p, 0);
     ReactorFastener_UpdatePose(p);
     f32 r = 2.3283064e-10f * (f32)RandomU32();
-    *(u8*)(p + 0x26D) = r < lbl_80347190[RaySceneTest(NULL)] ? 1 : 0;
+    *(u8*)(p + 0x26D) = r < lbl_80347190[Experiment_GetGrade(NULL)] ? 1 : 0;
     *(f32*)(p + 0x270) = 0.0f;
     *(f32*)(p + 0x274) = 0.0f;
     *(f32*)(p + 0x278) = -1.0f;
@@ -4671,7 +4671,7 @@ void ReactorFastener_UpdatePose(u8* p) {
     Vec3 pos = { *(f32*)(ent + 0x5C), *(f32*)(ent + 0x60), *(f32*)(ent + 0x64) };
     Vec3 fwd;
     if (*(u8*)(p + 0x26C) != 0) {
-        f32 t = (f32)*(u8*)(p + 0x26C) / (f32)lbl_80347170[RaySceneTest(NULL)];
+        f32 t = (f32)*(u8*)(p + 0x26C) / (f32)lbl_80347170[Experiment_GetGrade(NULL)];
         Quat_GetMatrixAxis(&fwd.x, (u8*)&q);
         Vec3 n = Vec3Normalized(fwd);
         f32 s = 0.2f * t;
@@ -4711,11 +4711,11 @@ extern "C" {
 // object's current colour (from the shader-dispatch table), writing the colour delta to the target.
 void ReactorFastener_SetLeakLevel(u8* arg0, s32 arg1) {
     if (*(u8*)(arg0 + 0x26C) != 0 && arg1 == 0) {
-        *(f32*)(arg0 + 0x270) = lbl_80347030[RaySceneTest(NULL)];
-        *(f32*)(arg0 + 0x274) = ReactorHeart_AddPressure(*(u8**)(arg0 + 0x264), lbl_80347020[RaySceneTest(NULL)]);
+        *(f32*)(arg0 + 0x270) = lbl_80347030[Experiment_GetGrade(NULL)];
+        *(f32*)(arg0 + 0x274) = ReactorHeart_AddPressure(*(u8**)(arg0 + 0x264), lbl_80347020[Experiment_GetGrade(NULL)]);
         PlayExperimentSound(NULL, StringHash("reactor_leak_leak_seal_off_01"), 1);
     }
-    s32 maxLevel = lbl_80347170[RaySceneTest(NULL)];
+    s32 maxLevel = lbl_80347170[Experiment_GetGrade(NULL)];
     s32 level = arg1;
     if (level < 0) level = 0;
     else if (level > maxLevel) level = maxLevel;
@@ -4822,10 +4822,10 @@ void ReactorLightSetLevelColour(u8* arg0, s32 arg1) {
         lbl_805FB150 = 1;
     }
     f32 col[4] = {lbl_803C6AF0[0], lbl_803C6AF0[1], lbl_803C6AF0[2], lbl_803C6AF0[3]};
-    s32 lvl = RaySceneTest(lbl_803C6AF0);
+    s32 lvl = Experiment_GetGrade(lbl_803C6AF0);
     if (arg1 > lbl_80347160[lvl]) {
         col[0] = 1.0f; col[1] = 0.0f; col[2] = 0.0f; col[3] = 1.0f;
-    } else if (arg1 > lbl_80347150[RaySceneTest(NULL)]) {   // argument ignored
+    } else if (arg1 > lbl_80347150[Experiment_GetGrade(NULL)]) {   // argument ignored
         col[0] = 1.0f; col[1] = 0.5f; col[2] = 0.0f; col[3] = 1.0f;
     } else if (arg1 > 0) {
         col[0] = 1.0f; col[1] = 1.0f; col[2] = 0.0f; col[3] = 1.0f;
@@ -4901,7 +4901,7 @@ void fn_80098D88(void) {
 // Resets the shell timer state: index 0, a table value by difficulty at +0x298, +0x270 = 0 and
 // +0x274 = 0.16.
 void ReactorHeart_Init(u8* arg0) {
-    s32 d = RaySceneTest(NULL);
+    s32 d = Experiment_GetGrade(NULL);
     *(s32*)(arg0 + 0x268) = 0;
     *(f32*)(arg0 + 0x298) = lbl_80346FC0[d];
     *(f32*)(arg0 + 0x270) = 0.0f;
@@ -4909,10 +4909,10 @@ void ReactorHeart_Init(u8* arg0) {
 }
 
 // 0x80099078
-// Resets the per-object counters and picks the 0x298 target from the RaySceneTest index.
+// Resets the per-object counters and picks the 0x298 target from the Experiment_GetGrade index.
 // The original also contains a block after its early branch that nothing jumps to; not reproduced.
 void ReactorHeart_Reset(u8* arg0) {
-    s32 i = RaySceneTest(arg0);
+    s32 i = Experiment_GetGrade(arg0);
     *(s32*)(arg0 + 0x268) = 0;
     *(f32*)(arg0 + 0x298) = lbl_80346FC0[i];
     *(f32*)(arg0 + 0x270) = lbl_805FDC28;
@@ -4943,16 +4943,16 @@ void ReactorHeart_SetRollAngle(u8* arg0, f32 farg0) {
 }
 
 // Adds v to the value at +0x298 and clamps it into the [lbl_80346FC0, lbl_80346FD0] range that
-// RaySceneTest selects. The asm also leaves (new - old) in f1 on return; the existing
+// Experiment_GetGrade selects. The asm also leaves (new - old) in f1 on return; the existing
 // declaration is void and callers ignore it.
 // 0x800999B4
 f32 ReactorHeart_AddPressure(u8* obj, f32 v) {
     f32 old = *(f32*)(obj + 0x298);
     *(f32*)(obj + 0x298) = old + v;
-    s32 i1 = RaySceneTest(obj);
+    s32 i1 = Experiment_GetGrade(obj);
     f32 hi = lbl_80346FD0[i1];
     // The second call receives the first result still in r3.
-    s32 i2 = RaySceneTest((void*)(uintptr_t)i1);
+    s32 i2 = Experiment_GetGrade((void*)(uintptr_t)i1);
     f32 lo = lbl_80346FC0[i2];
     f32 cur = *(f32*)(obj + 0x298);
     f32 res;
@@ -5147,7 +5147,7 @@ void GrowJuiceSeed_Reset(u8* arg0) {
 // Picks a random pose from the two weight tables for the hit object, updates the timing
 // fields and the orientation quaternion, and reseeds the 0x288..0x2A0 vectors.
 void GrowJuice_PickRandomPose(u8* p, f32* a, f32 dt) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     s32 w1 = lbl_80346CE0[idx];
     s32 w2 = lbl_80346CD0[idx];
     *(s32*)(p + 0x268) = 0;
@@ -5738,23 +5738,23 @@ void GrowJuiceTentacle_SetStageTimeoutImpl(u8* arg0, u32 arg1) {
     if (arg1 == 0xC2FDDCDCu) {
         *(u8*)(arg0 + 0x364) = 0;
     } else if (arg1 == 0xB5FAEC4Au) {
-        *(f32*)(arg0 + 0x368) = lbl_80346BE0[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x368) = lbl_80346BE0[Experiment_GetGrade(NULL)];
     } else if (arg1 == 0x2CF3BDF0u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346BF0[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x368) = lbl_80346BF0[Experiment_GetGrade(NULL)];
     } else if (arg1 == 0x39214CD8u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C20[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x368) = lbl_80346C20[Experiment_GetGrade(NULL)];
     } else if (arg1 == 0x5BF48D66u) {
         if (gTentacleBerserk == arg0) {
-            *(f32*)(arg0 + 0x368) = lbl_80346C10[RaySceneTest(NULL)];
+            *(f32*)(arg0 + 0x368) = lbl_80346C10[Experiment_GetGrade(NULL)];
         } else {
-            *(f32*)(arg0 + 0x368) = lbl_80346C00[RaySceneTest(NULL)];
+            *(f32*)(arg0 + 0x368) = lbl_80346C00[Experiment_GetGrade(NULL)];
         }
     } else if (arg1 == 0xF27D9F7Du) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C30[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x368) = lbl_80346C30[Experiment_GetGrade(NULL)];
     } else if (arg1 == 0x6B74CEC7u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C40[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x368) = lbl_80346C40[Experiment_GetGrade(NULL)];
     } else if (arg1 == 0xF8963B63u) {
-        *(f32*)(arg0 + 0x368) = lbl_80346C50[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x368) = lbl_80346C50[Experiment_GetGrade(NULL)];
     }
     if (*(f32*)(arg0 + 0x368) <= 0.0f) {
         *(f32*)(arg0 + 0x368) = 0.01f;
@@ -5777,9 +5777,9 @@ s32 GrowJuiceTentacle_ShouldAttackPlayer(void* a0) {
     if (a0 == NULL) {
         return 0;
     }
-    s32 idx = RaySceneTest(a0);
+    s32 idx = Experiment_GetGrade(a0);
     s32 w0 = lbl_80346C90[idx];
-    u32 w1 = (u32)lbl_80346CA0[RaySceneTest((void*)(intptr_t)idx)];
+    u32 w1 = (u32)lbl_80346CA0[Experiment_GetGrade((void*)(intptr_t)idx)];
     u32 total = (u32)w0 + w1;
     if (total != 0 && RandomU32() % total < w1) {
         return 1;
@@ -5804,7 +5804,7 @@ s32 GrowJuiceTentacle_ShouldGoBerserk(void* a0) {
     if (gTentacleBerserk != NULL) {
         return 0;
     }
-    s32 idx = RaySceneTest(a0);
+    s32 idx = Experiment_GetGrade(a0);
     if (*(f32*)((u8*)a0 + 0x360) < lbl_80346C60[idx]) {
         return 0;
     }
@@ -5878,7 +5878,7 @@ void GrowJuiceTentacle_RecoverFromBerserk(void* a0) {
     }
     gTentacleBerserk = NULL;
     // UNCERTAIN: r3 (ray argument) is not set on every path in the asm; NULL used here.
-    gTentacleBerserkValue = lbl_80346C70[RaySceneTest(NULL)];
+    gTentacleBerserkValue = lbl_80346C70[Experiment_GetGrade(NULL)];
 }
 
 // 0x800AEBDC
@@ -6764,7 +6764,7 @@ void GrowJuiceHeart_UpdateLevel(u8 * p, f32 dt) {
     f32 v;
     f32 clamped;
 
-    v = *(f32*)(p + 0x268) + (dt * (lbl_80346BB0[RaySceneTest(p)] / lbl_805FE0B8));
+    v = *(f32*)(p + 0x268) + (dt * (lbl_80346BB0[Experiment_GetGrade(p)] / lbl_805FE0B8));
     *(f32*)(p + 0x268) = v;
     if (v < lbl_805FE0B0) {
         clamped = lbl_805FE0B0;
@@ -6778,10 +6778,10 @@ void GrowJuiceHeart_UpdateLevel(u8 * p, f32 dt) {
 }
 
 // 0x800B170C
-// Adds table[RaySceneTest(obj)] / 100 to the value at +0x268, clamps it to [0, 1], then
+// Adds table[Experiment_GetGrade(obj)] / 100 to the value at +0x268, clamps it to [0, 1], then
 // sends the event hash 0x3C15A048 and runs GrowJuiceHeart_UpdateStage.
 void GrowJuiceHeart_AddTentacleHit(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     f32 t = *(f32*)(arg0 + 0x268) + lbl_80346BC0[idx] / 100.0f;
     *(f32*)(arg0 + 0x268) = t;
     f32 v;
@@ -6800,7 +6800,7 @@ void GrowJuiceHeart_AddTentacleHit(u8* arg0) {
 // 0x800B179C
 // Same as GrowJuiceHeart_AddTentacleHit with table lbl_80346BD0 and event hash 0xC8F251D4.
 void fn_800B179C(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     f32 t = *(f32*)(arg0 + 0x268) + lbl_80346BD0[idx] / 100.0f;
     *(f32*)(arg0 + 0x268) = t;
     f32 v;

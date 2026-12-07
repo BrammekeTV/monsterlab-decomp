@@ -5,7 +5,7 @@
 extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
-s32   RaySceneTest(void* ray);                                     // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                     // 0x80070458
 u8*   fn_8006FBDC(void);                                           // 0x8006FBDC
 
 void  ArmWrestle_PickHoldSlot(u8* p, s32 idx);                                 // 0x800B387C
@@ -69,12 +69,12 @@ void Entity_AstralPortal_UpdateMotion(u8* arg0, f32 dt) {
     if (!(*(f32*)(sceneObj + 0x3EC) >= lbl_805FDD78)) {
         f32 rate = *(f32*)(arg0 + 0x274);
         *(u32*)(arg0 + 0x15C) &= ~1u;
-        // RaySceneTest argument is a leftover register; the function ignores it.
-        f32 lo = lbl_803463F8[RaySceneTest(NULL)];
-        f32 span = lbl_80346408[RaySceneTest(NULL)] - lo;
+        // Experiment_GetGrade argument is a leftover register; the function ignores it.
+        f32 lo = lbl_803463F8[Experiment_GetGrade(NULL)];
+        f32 span = lbl_80346408[Experiment_GetGrade(NULL)] - lo;
         if (rate < lbl_805FDD78) span *= lbl_805FDD80;
         s32 cur = *(s32*)(*(u8**)(arg0 + 0x26C) + 0xE0);
-        f32 den = (f32)lbl_803463B8[RaySceneTest(NULL)];
+        f32 den = (f32)lbl_803463B8[Experiment_GetGrade(NULL)];
         u8* xf = *(u8**)(arg0 + 0x4);
         Quat p;
         p.x = *(f32*)(xf + 0xC);
@@ -161,8 +161,8 @@ void ArmWrestle_UpdateHoldSlots(u8* arg0, f32 dt) {
     f32 target = fn_800B68B8(tbl);
     s32 bestId = -1;
     s32 bestSlot = -1;
-    // RaySceneTest argument is a leftover register; the function ignores it.
-    s32 level = RaySceneTest(NULL);
+    // Experiment_GetGrade argument is a leftover register; the function ignores it.
+    s32 level = Experiment_GetGrade(NULL);
     if (level < 0) level = 0;
     else if (level > 3) level = 3;
     f32 best = lbl_805FE130 * lbl_80346208[level];

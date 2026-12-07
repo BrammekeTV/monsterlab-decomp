@@ -46,7 +46,7 @@ extern u8 lbl_803C4298[];           // 0x803C4298
 
 extern u8* gTrackedActor;            // 0x805FB120 (tracked actor)
 extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
-extern s32 lbl_805FB124;            // 0x805FB124
+extern s32 gExperimentGrade;            // 0x805FB124
 extern u8 lbl_8035B8F0[];            // 0x8035B8F0 (vtable)
 }
 
@@ -68,7 +68,7 @@ extern "C" {
 // (lbl_803C4298 + 0x1C) into gCurrentExperiment, remembers and notifies the "test_object_01A" actor, then
 // resets the experiment object's fields.
 void Experiment_Setup(void) {
-    lbl_805FB124 = LabExperimentGrade((u8*)gLab);
+    gExperimentGrade = LabExperimentGrade((u8*)gLab);
     u8* obj;
     switch (lbl_803C4298[0x1C]) {
     case 8:  obj = (u8*)MemAllocCounted(0xA48);  if (obj != NULL) obj = fn_800B2384(obj); gCurrentExperiment = obj; break;

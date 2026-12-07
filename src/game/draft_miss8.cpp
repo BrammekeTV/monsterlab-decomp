@@ -22,7 +22,7 @@ void   HudUpdateScreens(void* screens, f32 dt);                           // 0x8
 
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
 
-s32    RaySceneTest(void* ray);                                           // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 
@@ -177,7 +177,7 @@ void SawBlade_UpdateNeedle(u8* arg0) {
     u8* hud = (u8*)ExperimentHud_FindWidget();
     if (hud != NULL) {
         u8* needle = (u8*)UIWidgetFindChild(hud, kHashBuzzsawNeedle);
-        f32 t = *(f32*)(arg0 + 0x264) / *(f32*)(lbl_80346AB8 + RaySceneTest(needle) * 4);
+        f32 t = *(f32*)(arg0 + 0x264) / *(f32*)(lbl_80346AB8 + Experiment_GetGrade(needle) * 4);
         f32 lo, hi, k;
         if (t > 0.5f) {
             lo = 26.4f;

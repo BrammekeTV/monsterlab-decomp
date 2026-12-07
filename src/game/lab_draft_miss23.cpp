@@ -15,7 +15,7 @@ extern "C" {
 extern "C" {
 f64    Thunk___ieee754_acos_8033F1F4(f64 x);                                  // 0x8033F1F4 (arc-cosine-like, f64 in/out)
 u32    RandomU32(void);                                     // 0x80143460
-s32    RaySceneTest(void* ray);                             // 0x80070458 (ignores its argument)
+s32    Experiment_GetGrade(void* ray);                             // 0x80070458 (ignores its argument)
 void*  ScreenSetFindWidget(void* set, u32 hash);            // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
 void*  UIWidgetFindChild(void* widget, u32 hash);
@@ -44,7 +44,7 @@ extern u8  lbl_803C4298[];             // 0x803C4298
 extern u8  lbl_8040D500[];             // 0x8040D500
 extern u8  gAsyncFileQueue[];             // 0x8048A8B4
 extern u8  gWorldState[];              // 0x803E6D00
-extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by RaySceneTest result)
+extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by Experiment_GetGrade result)
 extern u32 lbl_80346C90[];             // 0x80346C90
 extern u32 lbl_80346CA0[];             // 0x80346CA0
 extern s32 lbl_805FAE8C;               // 0x805FAE8C
@@ -145,14 +145,14 @@ extern "C" {
 
 // 0x800AE3B8
 // Like CheckHitPlayer, but when aimed it additionally rolls a weighted random choice
-// (tables indexed by RaySceneTest) to decide whether the tentacle reacts.
+// (tables indexed by Experiment_GetGrade) to decide whether the tentacle reacts.
 s32 GrowJuiceTentacle_ShouldReactToPlayer(void* a0) {
     if (a0 == NULL) return 0;
     if (TentacleAimAngle((u8*)a0) < 0.011111111f * 22.5f) {
-        u32 w1 = lbl_80346C90[RaySceneTest(NULL)];
-        u32 w2 = lbl_80346CA0[RaySceneTest(NULL)];
+        u32 w1 = lbl_80346C90[Experiment_GetGrade(NULL)];
+        u32 w2 = lbl_80346CA0[Experiment_GetGrade(NULL)];
         u32 sum = w1 + w2;
-        u32 total = lbl_80346C80[RaySceneTest(NULL)] + sum;
+        u32 total = lbl_80346C80[Experiment_GetGrade(NULL)] + sum;
         if (total != 0 && (RandomU32() % total) < sum) return 1;
     }
     return 0;

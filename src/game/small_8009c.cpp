@@ -9,7 +9,7 @@ extern "C" {
 extern "C" {
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-s32   RaySceneTest(void* ray);                                    // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 void  ReactorFastener_UpdatePose(u8* p);                                         // 0x80097BFC
 f32 ReactorHeart_AddPressure(u8* obj, f32 v);                                // 0x800999B4
@@ -38,7 +38,7 @@ extern u8    gSmasherCallbackNames[];                                      // sm
 extern u8*   gRobotTable[3];                                     // robot table (key at +4)
 extern u8*   gSmasherTable[3];                                     // smasher table (key at +4)
 extern u8    gParticleEffectMgr[];                                      // effect manager
-extern s32   lbl_803471B0[];                                      // table indexed by RaySceneTest result
+extern s32   lbl_803471B0[];                                      // table indexed by Experiment_GetGrade result
 extern s32   gRobotEvolutionLastRandom;                                        // last random value
 extern void* gVoiceSfxHandle;                                        // voice sound resource
 extern f32   lbl_805FDB08;                                        // float threshold
@@ -148,9 +148,9 @@ static u8* SmasherEntryFind(u8* key) {
 }
 
 // 0x80090674
-// Scales the object's +0x354 value by a table entry picked from the RaySceneTest result.
+// Scales the object's +0x354 value by a table entry picked from the Experiment_GetGrade result.
 f32 fn_80090674(u8* p) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     f32 a = (f32)*(s32*)(p + 0x354);
     f32 b = (f32)(s32)(lbl_803471B0[idx] * 2);
     return b * a;

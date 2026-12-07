@@ -13,7 +13,7 @@ extern "C" {
 
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);   // 0x80143CA8
 u32   RandomU32(void);                                         // 0x80143460
-s32   RaySceneTest(void* ray);                                 // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                 // 0x80070458 (ignores its argument)
 int   SysSprintf(char* buf, const char* fmt, ...);             // 0x80142EF8
 s32   fn_80099AD8(void);                                       // 0x80099AD8
 
@@ -100,22 +100,22 @@ u8* fn_8009B7A8(u8* arg0, u8* arg1) {
 
     if (fn_80099AD8() == 0) {
         s32 limit = *(s32*)(arg1 + 0x8);
-        reuse = (lbl_803463B8[RaySceneTest(NULL)] - 1) <= limit;
+        reuse = (lbl_803463B8[Experiment_GetGrade(NULL)] - 1) <= limit;
     }
 
     u8* obj;
     if (reuse == 0) {
         s32 kind;
         f32 r = lbl_805FDCE4 * (f32)RandomU32();
-        if (r > lbl_803463C8[RaySceneTest(NULL)]) {
+        if (r > lbl_803463C8[Experiment_GetGrade(NULL)]) {
             r = lbl_805FDCE4 * (f32)RandomU32();
-            kind = (r < lbl_803463E8[RaySceneTest(NULL)]) ? 5 : 4;
+            kind = (r < lbl_803463E8[Experiment_GetGrade(NULL)]) ? 5 : 4;
             s32 steps = lbl_805FDD04;
             f32 step = lbl_805FDCE8 / (f32)steps;
             yaw = step * (f32)(s32)(RandomU32() % (u32)steps);
         } else {
             r = lbl_805FDCE4 * (f32)RandomU32();
-            kind = (r < lbl_803463D8[RaySceneTest(NULL)]) ? 3 : 2;
+            kind = (r < lbl_803463D8[Experiment_GetGrade(NULL)]) ? 3 : 2;
         }
         obj = TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(arg0, kind));
         f32 rot[3];
@@ -253,7 +253,7 @@ void ArmWrestle_UpdateStatusHud(u8* arg0, f32 dt) {
         } else if (ArmWrestleArm_ClassifyGauges(*(u8**)(arg0 + 0x94)) == 2) {
             sel = 1;
         }
-        s32 idx = RaySceneTest(NULL);
+        s32 idx = Experiment_GetGrade(NULL);
         if (idx < 0) idx = 0;
         else if (idx > 3) idx = 3;
         if (sel == 0) {

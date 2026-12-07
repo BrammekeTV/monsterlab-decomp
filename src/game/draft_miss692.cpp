@@ -12,7 +12,7 @@ void* CharacterFind(s32 id);                                    // 0x800E876C
 s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
 u32   RandomU32(void);                                          // 0x80143460
-s32   RaySceneTest(void* ray);                                  // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                           // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                // 0x801F53B0
 void  StickRead(s32 channel, f32* x, f32* y);                  // 0x80147704
@@ -179,9 +179,9 @@ void fn_8009D8D8(u8* p) {
 
     ExWorldTrackItem_Init(p);
     r = RandomU32();
-    idx1 = RaySceneTest((void*)(uintptr_t)r);
+    idx1 = Experiment_GetGrade((void*)(uintptr_t)r);
     scale = (lbl_805FDD7C * (f32)r) * lbl_80346418[idx1];
-    idx2 = RaySceneTest((void*)(uintptr_t)idx1);
+    idx2 = Experiment_GetGrade((void*)(uintptr_t)idx1);
     *(f32*)(p + 0x274) = lbl_803463F8[idx2] + scale;
     if (RandomU32() & 1) {
         *(f32*)(p + 0x274) = *(f32*)(p + 0x274) * lbl_805FDD80;
@@ -201,7 +201,7 @@ void fn_8009D8D8(u8* p) {
     }
     obj = (*(u8* (**)(void*))(*(u8**)p + 0x10))(p);
     if (obj != NULL) {
-        *(f32*)(obj + 0xB0) = *(f32*)(obj + 0xB0) * lbl_80346428[RaySceneTest(obj)];
+        *(f32*)(obj + 0xB0) = *(f32*)(obj + 0xB0) * lbl_80346428[Experiment_GetGrade(obj)];
     }
 }
 
@@ -223,7 +223,7 @@ s32 fn_8009F730(u8* p) {
         arg = last - *(s32*)(p + 0x6C);
         cnt = arg + 1;
     }
-    if (cnt > lbl_80346A68[RaySceneTest((void*)(intptr_t)arg)]) {
+    if (cnt > lbl_80346A68[Experiment_GetGrade((void*)(intptr_t)arg)]) {
         return 0;
     }
     return 1;
@@ -282,7 +282,7 @@ void ArmWrestleCodeList_Update(u8* p, f32 dt) {
     for (i = 0x4; i <= 0x28; i += 4) {
         *(s32*)(p + i) = 0;
     }
-    total = lbl_80346248[RaySceneTest((void*)2)];
+    total = lbl_80346248[Experiment_GetGrade((void*)2)];
     cur = p;
     for (i = 0; i < total; i++) {
         s32 r = (s32)(RandomU32() & 3);
@@ -357,7 +357,7 @@ void AstralRift_Reset(u8* p) {
     hud = ExperimentHud_FindWidget();
     if (hud != NULL) {
         w = (u8*)UIWidgetFindChild(hud, kHashAstralRiftMeter);
-        UISlider_SetMaxValueImpl(w, lbl_803462E8[RaySceneTest((void*)(intptr_t)UISlider_SetMinValueImpl(w, lbl_805FDC50))]);
+        UISlider_SetMaxValueImpl(w, lbl_803462E8[Experiment_GetGrade((void*)(intptr_t)UISlider_SetMinValueImpl(w, lbl_805FDC50))]);
     }
     o = (u8*)AstralRift_FindFollowCamera(p);
     *(u8*)(o + 0x54) = 0;

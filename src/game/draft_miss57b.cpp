@@ -16,7 +16,7 @@ void UIElement_AttachToParent(void* a, void* b);                        // 0x801
 void UIElement_SetVisibleFlag(u32 hash, BOOL on);
 void UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);       // 0x8019BB1C
 u32 StringHash(const char* s);                             // 0x801EB704
-s32 RaySceneTest(void* ray);                               // 0x80070458
+s32 Experiment_GetGrade(void* ray);                               // 0x80070458
 u32 RandomU32(void);                                       // 0x80143460
 s32 WorldGetPhase(void* world);                            // 0x800D83A8
 BOOL ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
@@ -148,9 +148,9 @@ void fn_800C5FC8(u8* arg0) {
     } cvt;
 
     *(u32*)(arg0 + 0x15C) = *(u32*)(arg0 + 0x15C) | 0x600000;
-    idx1 = RaySceneTest(arg0);
+    idx1 = Experiment_GetGrade(arg0);
     hi = lbl_80347370[idx1];
-    idx2 = RaySceneTest((void*)(uintptr_t)idx1);
+    idx2 = Experiment_GetGrade((void*)(uintptr_t)idx1);
     lo = lbl_80347360[idx2];
     rnd = RandomU32();
     cvt.u = 0x4330000000000000ULL | (u64)rnd;
@@ -158,7 +158,7 @@ void fn_800C5FC8(u8* arg0) {
     s = lbl_805FE404 * t;
     *(f32*)(arg0 + 0x264) = lo + (hi - lo) * s;
 
-    idx3 = RaySceneTest((void*)(uintptr_t)rnd);
+    idx3 = Experiment_GetGrade((void*)(uintptr_t)rnd);
     tab = lbl_80347290[idx3];
     v = *(f32*)(arg0 + 0x264);
     if (!(v > tab)) {

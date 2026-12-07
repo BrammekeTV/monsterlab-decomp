@@ -12,7 +12,7 @@ extern "C" {
 
 extern "C" {
 u32   RandomU32(void);                                                // 0x80143460
-s32   RaySceneTest(void* ray);                                        // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                        // 0x80070458
 
 u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
 void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
@@ -418,7 +418,7 @@ u8* fn_80099AF4(u8* arg0) {
     *(s32*)(arg0 + 0x1AC) = 0;
     *(s32*)(arg0 + 0x1B8) = 0;
     if (lbl_803462C8[0] > 0.0f) {
-        *(f32*)(arg0 + 0x8C) = lbl_803462C8[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x8C) = lbl_803462C8[Experiment_GetGrade(NULL)];
     }
     AstralRift_SetupZone(arg0);
     AstralObstacleList_Collect(arg0 + 0x180);

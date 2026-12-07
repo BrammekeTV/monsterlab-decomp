@@ -24,7 +24,7 @@ extern "C" {
 
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);      // 0x80145EE8
 u32   RandomU32(void);                                                // 0x80143460
-s32   RaySceneTest(void* ray);                                        // 0x80070458 (returns the difficulty index, ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                        // 0x80070458 (returns the difficulty index, ignores its argument)
 void* SpawnHelper(void* owner, s32 arg);                              // 0x8000C478
 s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
@@ -433,12 +433,12 @@ void fn_801E7E28(void* p) {
 u32 /*0x06*/ BrainHeadCrazyWalk(u32 /*0x58*/ a0) {
     u8* obj = (u8*)(uintptr_t)a0;
     f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 period = lbl_803466D0[RaySceneTest(NULL)];
+    f32 period = lbl_803466D0[Experiment_GetGrade(NULL)];
     f32 amp[3];
     amp[0] = 0.0f;
     amp[1] = 0.0f;
     amp[2] = 0.0f;
-    amp[0] = lbl_803466C0[RaySceneTest(NULL)];
+    amp[0] = lbl_803466C0[Experiment_GetGrade(NULL)];
     f32 s1 = (f32)sinf(1.5707964f * (0.63661975f * (6.2831855f * (*(f32*)(obj + 0x268) / period))));
     f32 phase = *(f32*)(obj + 0x268) + dt;
     f32 d1[3];
@@ -486,10 +486,10 @@ void BrainHeadMove(u32 /*0x58*/ a0) {
     dir[0] = dx / len;
     dir[1] = dy / len;
     dir[2] = dz / len;
-    f32 slow = lbl_80346670[RaySceneTest(NULL)];
-    f32 speed = lbl_80346680[RaySceneTest(NULL)];
+    f32 slow = lbl_80346670[Experiment_GetGrade(NULL)];
+    f32 speed = lbl_80346680[Experiment_GetGrade(NULL)];
     s32 hp = *(s32*)(*(u8**)(obj + 0x264) + 0x334);
-    s32 cnt = lbl_80346690[RaySceneTest(NULL)];
+    s32 cnt = lbl_80346690[Experiment_GetGrade(NULL)];
     s32 n = cnt;
     if (hp < cnt) n = hp;
     if (cnt > 0) {

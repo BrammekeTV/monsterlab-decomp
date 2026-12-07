@@ -6,7 +6,7 @@
 
 extern "C" {
 u32 RandomU32(void);                                                                          // 0x80143460
-s32 RaySceneTest(void* ray);                                                                  // 0x80070458
+s32 Experiment_GetGrade(void* ray);                                                                  // 0x80070458
 
 s32 MysticBrew_IsSpawnPointClear(u8* p, f32* pos);                                                             // 0x800BC704
 
@@ -31,7 +31,7 @@ extern "C" {
 // launches a free one at a random valid position with the radius from lbl_80346EF0, arms +0x3B4.
 void MysticBrew_SpawnPowerUp(u8* p) {
     static const s32 kOffs[3] = {0x150, 0x160, 0x158};
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     s32 w0 = lbl_80346F40[idx];
     s32 w01 = w0 + lbl_80346F50[idx];
     s32 r = (s32)(RandomU32() % (u32)(lbl_80346F60[idx] + w01));

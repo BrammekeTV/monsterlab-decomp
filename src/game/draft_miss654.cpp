@@ -16,7 +16,7 @@ void   EntitySyncTransform(void* entity, int a);                  // 0x801B4F4C
 void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 u32    RandomU32(void);                                           // 0x80143460
-s32    RaySceneTest(void* ray);                                   // 0x80070458 (ignores its argument)
+s32    Experiment_GetGrade(void* ray);                                   // 0x80070458 (ignores its argument)
 void   ScalarSet(f32* out, f32 v);                                // 0x80053250
 void   Vec3Assign(Vec3* out, const Vec3* v);                      // 0x80053354
 void   Vec3Copy(Vec3* out, const Vec3* v);                        // 0x80052640
@@ -421,7 +421,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
 
 // 0x800CFDCC
 // Flicker timer: arg0+0 active flag, +4 speed, +8 duration, +0xC elapsed, +0x10 accumulated value.
-// While active the value ramps with a fade in/out envelope (scaled by the RaySceneTest-indexed
+// While active the value ramps with a fade in/out envelope (scaled by the Experiment_GetGrade-indexed
 // table); when the duration is reached it goes idle with a random pause. While idle it waits out
 // the pause, then (if the table allows) restarts with a random signed speed and duration.
 void Stitching_Flicker_Update(u8* arg0, f32 farg0) {
@@ -436,7 +436,7 @@ void Stitching_Flicker_Update(u8* arg0, f32 farg0) {
         f32 total;
         f32 elapsed;
         f32 edge;
-        s32 idx = RaySceneTest(NULL);
+        s32 idx = Experiment_GetGrade(NULL);
         total = *(f32*)(arg0 + 0x8);
         elapsed = *(f32*)(arg0 + 0xC);
         edge = (total * lbl_80347310[idx]) / lbl_805FE5AC;
@@ -452,25 +452,25 @@ void Stitching_Flicker_Update(u8* arg0, f32 farg0) {
             *(u8*)(arg0 + 0x0) = 0;
             *(f32*)(arg0 + 0xC) = lbl_805FE558;
             *(f32*)(arg0 + 0x4) = lbl_805FE558;
-            hi = lbl_80347300[RaySceneTest(NULL)];
-            lo = lbl_803472F0[RaySceneTest(NULL)];
+            hi = lbl_80347300[Experiment_GetGrade(NULL)];
+            lo = lbl_803472F0[Experiment_GetGrade(NULL)];
             *(f32*)(arg0 + 0x8) = lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32());
         }
     } else {
         if (*(f32*)(arg0 + 0xC) >= *(f32*)(arg0 + 0x8)) {
             *(f32*)(arg0 + 0xC) = lbl_805FE558;
-            if (lbl_803472A0[RaySceneTest(NULL)] != 0) {
+            if (lbl_803472A0[Experiment_GetGrade(NULL)] != 0) {
                 f32 hi;
                 f32 lo;
                 *(u8*)(arg0 + 0x0) = 1;
-                hi = lbl_803472C0[RaySceneTest(NULL)];
-                lo = lbl_803472B0[RaySceneTest(NULL)];
+                hi = lbl_803472C0[Experiment_GetGrade(NULL)];
+                lo = lbl_803472B0[Experiment_GetGrade(NULL)];
                 *(f32*)(arg0 + 0x4) = lbl_805FE578 * (lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32()));
                 if (RandomU32() & 1) {
                     *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) * lbl_805FE57C;
                 }
-                hi = lbl_803472E0[RaySceneTest(NULL)];
-                lo = lbl_803472D0[RaySceneTest(NULL)];
+                hi = lbl_803472E0[Experiment_GetGrade(NULL)];
+                lo = lbl_803472D0[Experiment_GetGrade(NULL)];
                 *(f32*)(arg0 + 0x8) = lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32());
                 return;
             }

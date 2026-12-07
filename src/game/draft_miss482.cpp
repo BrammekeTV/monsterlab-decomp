@@ -36,7 +36,7 @@ extern "C" {
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);          // 0x80209E70
-s32   RaySceneTest(void* ray);                                         // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                         // 0x80070458
 u32   RandomU32(void);                                                 // 0x80143460
 
 f64   fn_8033E8EC(f64 x);                                              // atan
@@ -238,7 +238,7 @@ s32 fn_800B1A20(u8* arg0, u8* sphere) {
 
     t = (u8*)(intptr_t)GrowJuiceHeart_TestHitPoint(arg0, sphere, NULL); // lint:ok (returns 0/1)
     if (t != NULL) {
-        v = *(f32*)(arg0 + 0x268) + (lbl_80346BD0[RaySceneTest(t)] / lbl_805FE0B8);
+        v = *(f32*)(arg0 + 0x268) + (lbl_80346BD0[Experiment_GetGrade(t)] / lbl_805FE0B8);
         if (v < lbl_805FE0B0) {
             v = lbl_805FE0B0;
         } else if (v > lbl_805FE0BC) {

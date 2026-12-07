@@ -8,7 +8,7 @@
 
 extern "C" {
 u32   RandomU32(void);                                              // 0x80143460
-s32   RaySceneTest(void* ray);                                      // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                      // 0x80070458
 u32   PadGetHeld(s32 chan);                                         // 0x801B9B98
 void  StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
@@ -140,11 +140,11 @@ void Stitching_Tile_ReaimStaple(u8* arg0, u8* arg1, u8* arg2) {
     u8* info = *(u8**)(arg0 + 0x9C);
     s32 kind = (info != NULL) ? *(s32*)(info + 0x8) : 0;
     if (kind == (s32)kHashStapleTile01A || kind == (s32)kHashStapleTile02A) {
-        // RaySceneTest is called with leftover register values (0xBB2F0000/0x90020000 then the
+        // Experiment_GetGrade is called with leftover register values (0xBB2F0000/0x90020000 then the
         // previous result); pass 0.
-        s32 i0 = RaySceneTest(NULL);
+        s32 i0 = Experiment_GetGrade(NULL);
         f32 lo = lbl_805FE4E0 * lbl_80347420[i0];
-        s32 i1 = RaySceneTest(NULL);
+        s32 i1 = Experiment_GetGrade(NULL);
         f32 hi = lbl_805FE4E0 * lbl_80347430[i1];
         f32 jitter = lo + (hi - lo) * (lbl_805FE4E4 * (f32)RandomU32());
         angle += jitter * ((dir < lbl_805FE4B8) ? lbl_805FE4BC : lbl_805FE4D8);
@@ -206,18 +206,18 @@ void Stitching_SetupCamera(u8* arg0) {
     *(f32*)(arg0 + 0xA0) = lbl_805FE558;
     *(f32*)(arg0 + 0x9C) = lbl_805FE558;
 
-    // RaySceneTest gets leftover register contents as its argument; pass 0.
-    if (lbl_803472A0[RaySceneTest(NULL)] != 0) {
+    // Experiment_GetGrade gets leftover register contents as its argument; pass 0.
+    if (lbl_803472A0[Experiment_GetGrade(NULL)] != 0) {
         *(u8*)(arg0 + 0x90) = 1;
-        f32 a = lbl_803472C0[RaySceneTest(NULL)];
-        f32 b = lbl_803472B0[RaySceneTest(NULL)];
+        f32 a = lbl_803472C0[Experiment_GetGrade(NULL)];
+        f32 b = lbl_803472B0[Experiment_GetGrade(NULL)];
         f32 r = lbl_805FE574 * (f32)RandomU32();
         *(f32*)(arg0 + 0x94) = lbl_805FE578 * (b + (a - b) * r);
         if (RandomU32() & 1) {
             *(f32*)(arg0 + 0x94) = *(f32*)(arg0 + 0x94) * lbl_805FE57C;
         }
-        f32 c = lbl_803472E0[RaySceneTest(NULL)];
-        f32 d = lbl_803472D0[RaySceneTest(NULL)];
+        f32 c = lbl_803472E0[Experiment_GetGrade(NULL)];
+        f32 d = lbl_803472D0[Experiment_GetGrade(NULL)];
         f32 r2 = lbl_805FE574 * (f32)RandomU32();
         *(f32*)(arg0 + 0x98) = d + (c - d) * r2;
     } else {
@@ -227,7 +227,7 @@ void Stitching_SetupCamera(u8* arg0) {
 
     u8* helper = arg0 + 0x3020;
     u8* helperVt = *(u8**)(arg0 + 0x30F4);   // vtable of the embedded helper object
-    f32 scale = lbl_805FE558 * lbl_80347290[RaySceneTest(NULL)];
+    f32 scale = lbl_805FE558 * lbl_80347290[Experiment_GetGrade(NULL)];
     (*(VFnObjFloat*)(helperVt + 0x1C))(helper, scale);
 
     f32 look[3];

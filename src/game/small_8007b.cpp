@@ -40,7 +40,7 @@ extern f32 lbl_805FD658;           // float
 extern f32 lbl_805FD668;           // float
 extern f32 lbl_805FD680;           // float
 extern f32 lbl_805FD68C;           // float
-extern u8  lbl_805FB124[];         // index into lbl_803474B8 (s32 value)
+extern u8  gExperimentGrade[];         // index into lbl_803474B8 (s32 value)
 extern u8  gWeldingState[];         // welding state pointer
 extern u8  lbl_803474B8[];         // float table
 extern "C++" void* gEventMgr;            // 0x805FB6C8
@@ -233,10 +233,10 @@ void Welding_Reset(u8* p) {
 }
 
 // 0x80079DA8
-// Sets the rate at +0x758 from the table lbl_803474B8 indexed by lbl_805FB124, then sends
+// Sets the rate at +0x758 from the table lbl_803474B8 indexed by gExperimentGrade, then sends
 // event 0xF15918A6 to the object at +0x75C.
 void fn_80079DA8(u8* p) {
-    s32 idx = *(s32*)lbl_805FB124;
+    s32 idx = *(s32*)gExperimentGrade;
     f32 rate = ((f32*)lbl_803474B8)[idx];
     PathCamera_SetTimeScale(*(u8**)(p + 0x758), rate);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0xF15918A6u, 0, 0, 1, 0);

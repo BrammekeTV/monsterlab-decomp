@@ -15,7 +15,7 @@ s32   AnimSetFindClip(void* set, s32 anim);                      // 0x801AC2FC
 void  EntitySyncTransform(void* entity, int a);                  // 0x801B4F4C
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);         // 0x80069350
-s32   RaySceneTest(void* ray);                                   // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                   // 0x80070458 (ignores its argument)
 void  ExperimentBase_Reset(u8* p);                                        // 0x80070460
 void  FloatStoreClamped(u8* p, f32 v);                                 // 0x80070FAC
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
@@ -44,9 +44,9 @@ void  operator_delete(void* p);                                  // 0x801D426C
 extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world block; +0xC frame delta)
 extern u8   __files[];              // 0x803B4978
 
-extern f32  lbl_80346A58[];         // 0x80346A58 (f32 table indexed by RaySceneTest)
+extern f32  lbl_80346A58[];         // 0x80346A58 (f32 table indexed by Experiment_GetGrade)
 extern f32  lbl_80346B18[];         // 0x80346B18 (vec3 offset)
-extern f32  lbl_80346B28[];         // 0x80346B28 (f32 table indexed by RaySceneTest)
+extern f32  lbl_80346B28[];         // 0x80346B28 (f32 table indexed by Experiment_GetGrade)
 extern f32  lbl_803C6C20[];         // 0x803C6C20 (vec3 offset)
 extern f32  lbl_805FDE40;           // 0x805FDE40 (0.0f)
 extern f32  lbl_805FDE44;           // 0x805FDE44 (start value for +0xCF4)
@@ -78,7 +78,7 @@ static void EnsureVoiceHandle(void) {
 
 // 0x800A19C0
 // Boss start state: signals the blade, starts the two voice sounds, picks the timer from the
-// RaySceneTest-indexed table, and places/animates the rollers relative to the boss.
+// Experiment_GetGrade-indexed table, and places/animates the rollers relative to the boss.
 void CastleSaw_Reset(u8* p) {
     f32 v[3];
     ExperimentBase_Reset(p);
@@ -88,7 +88,7 @@ void CastleSaw_Reset(u8* p) {
     EnsureVoiceHandle();
     *(s32*)(p + 0xCFC) = PlaySound(0xE7E15D02u, 0, 0, 0, 0, 0);
     SawBlade_StartSound(*(u8**)(p + 0xC8C));
-    f32 t = lbl_80346A58[RaySceneTest(NULL)];
+    f32 t = lbl_80346A58[Experiment_GetGrade(NULL)];
     *(f32*)(p + 0xCD0) = t;
     ExperimentHudSetCountdown(p, (s32)t, 0);
     u8* vt = *(u8**)(p + 0x160);
@@ -116,7 +116,7 @@ void CastleSaw_UpdateGame(u8* p, f32 dt) {
     f32 v2[3];
     // slot 0x14 is the clip ring's update (TrackRing_Update): it takes dt, still in f1 from the entry
     void* ray = (*(void*(**)(u8*, f32))(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, dt);
-    f32 t = *(f32*)(p + 0xCF4) + dt * lbl_80346B28[RaySceneTest(ray)];
+    f32 t = *(f32*)(p + 0xCF4) + dt * lbl_80346B28[Experiment_GetGrade(ray)];
     *(f32*)(p + 0xCF4) = t;
     FloatStoreClamped(p, lbl_805FDE7C * t);
     if (*(f32*)(p + 0xCF4) <= lbl_805FDE40) {
@@ -246,7 +246,7 @@ void CastleSaw_ResetGame(u8* p) {
     (*(void (**)(u8*, u8*))(*(u8**)(p + 0x160) + 0xC))(p + 0x8C, p + 0xC74);
     SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x9B51AA64u);
     CastleSaw_AimCamera(p);
-    f32 t = lbl_80346A58[RaySceneTest(NULL)];
+    f32 t = lbl_80346A58[Experiment_GetGrade(NULL)];
     *(f32*)(p + 0xCD0) = t;
     ExperimentHudSetCountdown(p, (s32)t, 0);
 }

@@ -62,7 +62,7 @@ void fn_800BF6FC(u8* obj);                                       // 0x800BF6FC
 void MysticBrewZones_SetupZone(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
 void ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
-s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
+s32 Experiment_GetGrade(void* ray);                                     // 0x80070458 (ignores its argument)
 void Stitching_TileGroups_Build(u8* t, s32 v);                                   // 0x800CD490
 void Stitching_Tile_Setup(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
 void Stitching_TileGrid_Add(u8* list, u8* obj);                             // 0x800CDC9C (appends obj to the 9-entry list: count at +0, entries from +4)
@@ -135,9 +135,9 @@ extern f32 lbl_80346178[];   // 0x80346178
 extern f32 lbl_80346198[];   // 0x80346198
 }
 
-// Tracked difficulty-style index (0..3) from RaySceneTest, clamped.
+// Tracked difficulty-style index (0..3) from Experiment_GetGrade, clamped.
 static inline s32 ClampedRayScene(void) {
-    s32 v = RaySceneTest(NULL);
+    s32 v = Experiment_GetGrade(NULL);
     if (v < 0) return 0;
     if (v > 3) return 3;
     return v;

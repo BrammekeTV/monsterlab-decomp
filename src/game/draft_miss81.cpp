@@ -7,13 +7,13 @@
 extern "C" {
 void*  MemAllocSmall(u32 size);                                                 // 0x801D41CC
 
-s32    RaySceneTest(void* ray);                                                 // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                                 // 0x80070458
 void   TextureRelease(void* tex);                                               // 0x80184028
 void   fn_80173164(void* p);                                                    // 0x80173164
 void   fn_801731C8(void* p);                                                    // 0x801731C8
 void   fn_8016A2B8(u8* p);                                                      // 0x8016A2B8
 void   SgOwner_ReleaseAll(void* p);                                                    // 0x8016992C
-void   fn_80160AFC(u8* p);                                                      // 0x80160AFC
+void   FrameFx_StepRingCursors(u8* p);                                                      // 0x80160AFC
 void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes lbl_8040D500)
 void   fn_80188E14(void);                                                       // 0x80188E14
 void   fn_801483CC(u8* a3);                                                     // 0x801483CC
@@ -21,7 +21,7 @@ u8*    WiiInputHistory_Delete(u8* obj, s32 del);                                
 void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        // 0x8032F028
 
 extern f32  lbl_805FD650;          // float constant (lower clamp)
-extern f32  lbl_80347280[];        // float table indexed by RaySceneTest
+extern f32  lbl_80347280[];        // float table indexed by Experiment_GetGrade
 extern void* gParticlePoolBlock;         // particle pool block pointer
 extern s32  gDrawSyncCount;          // dispatch table count
 extern u8   gDrawSyncKeys[];        // dispatch table keys
@@ -53,7 +53,7 @@ void fn_800765D0(u8* arg0, s32 arg1) {
     u8 flag = *(u8*)(slot + idx * 8 + 0x5E4);
     *(s32*)(slot + 0x604) = (idx + 1) & 3;
     if (flag == 0) {
-        s32 sel = RaySceneTest(NULL);
+        s32 sel = Experiment_GetGrade(NULL);
         f32 v = *(f32*)(arg0 + 0x6BC) + lbl_80347280[sel];
         *(f32*)(arg0 + 0x6BC) = v;
         if (v < lbl_805FD650) {
@@ -178,7 +178,7 @@ void FrameFx_InitSlots(void) {
         if ((u32)(*(s32*)(e + 0x6B8) - 1) <= 1U) *(u8*)(e + 0x6BC) = 1;
         e += 0x6C0;
     }
-    fn_80160AFC(gEffectHandlePool);
+    FrameFx_StepRingCursors(gEffectHandlePool);
     fn_801604F4(lbl_8040D500);
 }
 

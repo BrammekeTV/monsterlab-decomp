@@ -9,7 +9,7 @@
 
 extern "C" {
 u32   RandomU32(void);                                            // 0x80143460
-s32   RaySceneTest(void* ray);                                    // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
 
 u32    fn_800B9A78(u8* p);                                         // 0x800B9A78
 s32   fn_800B964C(u8* obj);                                       // 0x800B964C
@@ -41,9 +41,9 @@ extern f32 lbl_803461F8[];                // 0x803461F8
 
 extern "C" {
 
-// Clamped scene level (0..3) from the RaySceneTest getter.
+// Clamped scene level (0..3) from the Experiment_GetGrade getter.
 static s32 SceneLevel() {
-    s32 v = RaySceneTest(NULL);
+    s32 v = Experiment_GetGrade(NULL);
     if (v < 0) v = 0;
     else if (v > 3) v = 3;
     return v;

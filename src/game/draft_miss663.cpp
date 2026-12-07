@@ -11,7 +11,7 @@ void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);            // 0x801D68
 
 void  QuatGetForward(Vec3* out, const Quat* q);                      // 0x801454CC
 u32   RandomU32(void);                                               // 0x80143460
-s32   RaySceneTest(void* ray);                                       // 0x80070458 (takes no argument: returns a global index)
+s32   Experiment_GetGrade(void* ray);                                       // 0x80070458 (takes no argument: returns a global index)
 void  GameFlowSignal(s32 id, s32 a, s32 b);                          // 0x8000C7F4
 void  UIView_BeginFrame(u8* p);                                            // 0x80009840
 void  FloatStoreClamped(u8* p, f32 v);                                     // 0x80070FAC
@@ -259,7 +259,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
             }
         } else if (*(u8**)(p + 0x1D8) != NULL) {
             f32 lvl = *(f32*)(*(u8**)(p + 0x90) + 0x270);
-            if (lvl >= lbl_80346FB0[RaySceneTest(NULL)]) {   // r3 left over, callee takes no argument
+            if (lvl >= lbl_80346FB0[Experiment_GetGrade(NULL)]) {   // r3 left over, callee takes no argument
                 fn_80096BDC(p);
             }
         }
@@ -270,7 +270,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
     if (*(f32*)(p + 0x374) < lbl_805FDB28) {
         u8* cur = *(u8**)(p + 0x1D8);
         if (cur != NULL && (s32)*(u8*)(cur + 0x26C) > 0) {
-            f32 step = lbl_80347070[RaySceneTest(NULL)];   // r3 left over, callee takes no argument
+            f32 step = lbl_80347070[Experiment_GetGrade(NULL)];   // r3 left over, callee takes no argument
             if (step > lbl_805FDB28) fn_800712B8();
             else if (step < lbl_805FDB28) fn_800712B4();
             f32 g = *(f32*)(p + 0x35C) + step;
@@ -313,14 +313,14 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
         u8* o = *(u8**)(p + 0x9C + i * 4);
         s32 lvl = *(u8*)(o + 0x26C);
         s32 idx;
-        if (lvl > lbl_80347160[RaySceneTest(NULL)]) idx = 3;   // r3 left over, callee takes no argument
-        else if (lvl > lbl_80347150[RaySceneTest(NULL)]) idx = 2;
+        if (lvl > lbl_80347160[Experiment_GetGrade(NULL)]) idx = 3;   // r3 left over, callee takes no argument
+        else if (lvl > lbl_80347150[Experiment_GetGrade(NULL)]) idx = 2;
         else idx = (lvl != 0);
         counts[idx]++;
     }
-    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[1] * lbl_80346FE0[RaySceneTest(NULL)]));
-    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[2] * lbl_80346FF0[RaySceneTest(NULL)]));
-    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[3] * lbl_80347000[RaySceneTest(NULL)]));
+    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[1] * lbl_80346FE0[Experiment_GetGrade(NULL)]));
+    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[2] * lbl_80346FF0[Experiment_GetGrade(NULL)]));
+    ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[3] * lbl_80347000[Experiment_GetGrade(NULL)]));
     ReactorLeak_UpdateMeterSounds(p, dt);
 }
 

@@ -597,7 +597,7 @@
 - ClampByte src/game/draft_miss153.cpp
 - WidgetBlocks src/game/draft_miss153.cpp
 0x801785A8 fn_801785A8 src/game/draft_miss153.cpp
-0x8017ABB8 fn_8017ABB8 src/game/draft_miss153.cpp
+0x8017ABB8 PassStateRecord_InitDefaults src/game/draft_miss153.cpp
 0x80187B68 UIAtlasPool_Init src/game/draft_miss153.cpp
 0x8018CA38 UIEngine_Update src/game/draft_miss153.cpp
 0x801960E4 UIRenderModule_EndFrame src/game/draft_miss153.cpp

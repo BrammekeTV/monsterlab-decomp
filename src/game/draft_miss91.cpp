@@ -120,7 +120,7 @@ static void StepRingCursor(u8* rec, u8* base, s32 flagOff) {
 
 // 0x80160AFC
 // Runs StepRingCursor over the eight 0x70-byte records at arg0 (four cursors each).
-void fn_80160AFC(u8* arg0) {
+void FrameFx_StepRingCursors(u8* arg0) {
     u8* rec = arg0;
     for (s32 i = 0; i < 8; i++) {
         StepRingCursor(rec, arg0, 0x4);

@@ -26,7 +26,7 @@ extern "C" {
 
 void*  MemAllocDefault(u32 size);                                      // 0x801D4650
 
-s32    RaySceneTest(void* ray);                                        // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                        // 0x80070458
 
 void   ScopedLockCtor(ScopedLock* l);                                  // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                       // 0x801F53B0
@@ -203,7 +203,7 @@ u8* fn_800C7C98(u8* self, f32* pos) {
 
 // 0x800C8334
 // If the squared distance from entry `target` to `pos` is within the limit table value
-// (lbl_803473A0[RaySceneTest()]), adds the matching bonus from lbl_803473C0 (scaled by
+// (lbl_803473A0[Experiment_GetGrade()]), adds the matching bonus from lbl_803473C0 (scaled by
 // lbl_803473B0 when the distance is almost zero) to the float at +0xC, calls fn_800C719C on
 // the entry and returns 1; otherwise 0.
 u32 Stitching_Objects_ScoreStapleDistance(u8* self, u8* target, f32* pos) {
@@ -213,12 +213,12 @@ u32 Stitching_Objects_ScoreStapleDistance(u8* self, u8* target, f32* pos) {
     p[1] = pos[1];
     p[2] = pos[2];
     f32 dist = Stitching_Slot_DistanceSqTo(target, p);
-    if (dist <= lbl_803473A0[RaySceneTest(NULL)]) {
+    if (dist <= lbl_803473A0[Experiment_GetGrade(NULL)]) {
         if (dist > -0.0001f && dist < 0.0001f) {
-            f32 scale = lbl_803473B0[RaySceneTest(NULL)];
-            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[RaySceneTest(NULL)] * scale;
+            f32 scale = lbl_803473B0[Experiment_GetGrade(NULL)];
+            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[Experiment_GetGrade(NULL)] * scale;
         } else {
-            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[RaySceneTest(NULL)];
+            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[Experiment_GetGrade(NULL)];
         }
         fn_800C719C(target);
         return 1;

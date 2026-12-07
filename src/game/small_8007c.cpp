@@ -11,7 +11,7 @@ extern "C" {
 void  operator_delete(void* p);                                         // 0x801D426C
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void  CameraSetFov(void* camera, f32 fov);                              // 0x801D8ACC
-s32   RaySceneTest(void* ray);                                          // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                          // 0x80070458
 u8*   PathCamera_GetPosition(u8* a3, u8* a4);                                      // 0x800D8F70
 void  PathCamera_SetTimeScale(u8* a3, f32 f1);                                      // 0x800D9180
 void  PathCamera_Delete(u8* p, s32 a);                                        // 0x800D8A40
@@ -46,7 +46,7 @@ extern u8    lbl_8047C640[];            // camera
 extern u8    gParticleEffectMgr[];            // effect manager
 extern u8    lbl_803C6900[];            // block passed to fn_8006FA44
 extern f32   lbl_803C6914[];            // float triple
-extern f32   lbl_803474A8[];            // float table indexed by RaySceneTest
+extern f32   gWeldingGunDrainRateByGrade[];            // float table indexed by Experiment_GetGrade
 extern f32   lbl_805FD68C;              // float constant
 extern f32   lbl_805FD6B8;              // float constant
 extern f32   lbl_805FD6BC;              // float threshold
@@ -225,11 +225,11 @@ void WeldingGun_ResetPointer(u8* p) {
 
 // 0x8007B194
 // Drains the welding value at +0x298 by the frame delta times a per-ray-result rate from
-// lbl_803474A8, clamped at the floor lbl_805FD6F0.
+// gWeldingGunDrainRateByGrade, clamped at the floor lbl_805FD6F0.
 void WeldingGun_DecreaseHeat(u8* p) {
     f32 dt = *(f32*)(gWorldState + 0xC);
-    s32 idx = RaySceneTest(p);
-    f32 v = *(f32*)(p + 0x298) - dt * lbl_803474A8[idx];
+    s32 idx = Experiment_GetGrade(p);
+    f32 v = *(f32*)(p + 0x298) - dt * gWeldingGunDrainRateByGrade[idx];
     *(f32*)(p + 0x298) = v;
     if (v < lbl_805FD6F0) *(f32*)(p + 0x298) = lbl_805FD6F0;
 }

@@ -15,7 +15,7 @@ extern "C" {
 struct Locator;
 
 extern "C" {
-s32    RaySceneTest(void* ray);                                       // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                       // 0x80070458
 
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
 
@@ -31,7 +31,7 @@ void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                    /
 
 extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)
 
-extern f32 lbl_803469A8[];               // table indexed by RaySceneTest (clamped 0..3)
+extern f32 lbl_803469A8[];               // table indexed by Experiment_GetGrade (clamped 0..3)
 
 extern void* gVoiceSfxHandle;               // voice SFX handle
 }
@@ -436,7 +436,7 @@ static s32 AimTableIndex(s32 flag, s32 state) {
 }
 
 extern "C" {
-// Clamp a RaySceneTest result to the 0..3 table range.
+// Clamp a Experiment_GetGrade result to the 0..3 table range.
 static s32 ClampIdx3(s32 v) {
     if (v < 0) return 0;
     if (v > 3) return 3;
@@ -461,9 +461,9 @@ static inline s32 ClampTableIndex(s32 v) {
     return v;
 }
 
-// Difficulty tier: RaySceneTest result clamped to 0..3 (inlined at every use).
+// Difficulty tier: Experiment_GetGrade result clamped to 0..3 (inlined at every use).
 static s32 TierClamped(void) {
-    s32 i = RaySceneTest(NULL);   // r3 is leftover in the asm, the callee ignores it
+    s32 i = Experiment_GetGrade(NULL);   // r3 is leftover in the asm, the callee ignores it
     if (i < 0) i = 0;
     else if (i > 3) i = 3;
     return i;
@@ -479,9 +479,9 @@ static f32 BarAlpha(u8* el) {
     return lbl_805FD950 + lbl_805FD980 * UISlider_GetShownValue(el);
 }
 
-// Difficulty index (RaySceneTest result, original reads no argument) clamped to 0..3.
+// Difficulty index (Experiment_GetGrade result, original reads no argument) clamped to 0..3.
 static inline s32 DiffIdx() {
-    s32 i = RaySceneTest(0);
+    s32 i = Experiment_GetGrade(0);
     if (i < 0) return 0;
     if (i > 3) return 3;
     return i;
@@ -558,7 +558,7 @@ void Brazier_Init(u8* self) {
     *(s32*)(self + 0x7C8) = 1;
     PtrListAddUnique(fn_801B3308(), self + 0x730);
     PtrListAddUnique(fn_801B3308(), self + 0x3C0);
-    s32 d = RaySceneTest(NULL);
+    s32 d = Experiment_GetGrade(NULL);
     if (d < 0) d = 0;
     else if (d > 3) d = 3;
     *(f32*)(self + 0x484) = 0.5f * lbl_803469A8[d];
@@ -819,7 +819,7 @@ void Brazier_UpdateGame(u8* arg0, f32 dt) {
         Brazier_ScoreSymbols(arg0);
     }
     if (*(f32*)(arg0 + 0x47C) <= 0.0f) {
-        s32 r = RaySceneTest(0);
+        s32 r = Experiment_GetGrade(0);
         if (r < 0) r = 0;
         else if (r > 3) r = 3;
         if ((*(VCallF*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) >= lbl_803469B8[r])
@@ -829,11 +829,11 @@ void Brazier_UpdateGame(u8* arg0, f32 dt) {
     }
     if ((*(VCallF*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) <= 0.0f) GameFlowSignal(0x117741C3, 0, 0);
     if (*(f32*)(arg0 + 0x47C) > 10.0f || (*(VCallF*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) < 100.0f) {
-        s32 r = RaySceneTest(0);
+        s32 r = Experiment_GetGrade(0);
         if (r < 0) r = 0;
         else if (r > 3) r = 3;
         *(f32*)(arg0 + 0x484) = *(f32*)(arg0 + 0x484) - dt * lbl_80346A48[r];
-        r = RaySceneTest(0);
+        r = Experiment_GetGrade(0);
         if (r < 0) r = 0;
         else if (r > 3) r = 3;
         f32 lim = lbl_803469A8[r];
@@ -866,7 +866,7 @@ void Brazier_ResetGame(u8* arg0, u8* arg1) {
 // 0x80087F68
 // Ray-scene distance ratio for the record at +0x484, as a percentage clamped to 0..100.
 f32 Brazier_GetMeter(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     if (idx < 0) {
         idx = 0;
     } else if (idx > 3) {
@@ -958,7 +958,7 @@ void Brazier_UpdateWandAim(u8* p, f32 dt) {
                 BrazierWand_ReleaseSymbols(*(u8**)(p + 0x354));
                 *(f32*)(p + 0x484) = *(f32*)(p + 0x484) + lbl_805FD95C;
                 // r3 here is the (ignored) result of BrazierWand_ReleaseSymbols.
-                s32 idx = ClampTableIndex(RaySceneTest(NULL));
+                s32 idx = ClampTableIndex(Experiment_GetGrade(NULL));
                 f32 zero = lbl_805FD928;
                 f32 lim = lbl_803469A8[idx];
                 f32 cur = *(f32*)(p + 0x484);
@@ -1363,7 +1363,7 @@ s32 Brazier_SpawnSymbol(u8* arg0, s32 arg1, s32 arg2) {
             fn_8008D7C0(e, spread);
             fn_8008D6A0(e, dir);
             fn_8008CE38(e);
-            s32 r = RaySceneTest(e);
+            s32 r = Experiment_GetGrade(e);
             if (r < 0) r = 0;
             else if (r > 3) r = 3;
             fn_8008D294(e, r);
@@ -1476,50 +1476,50 @@ s32 Brazier_PickSpawnPoint(u8* arg0) {
 // ray-scene result clamped to 0..3), then walks the cumulative weights to choose which of the
 // outcomes (*a, *b) = (0,0..4) or (*a, *c) = (1,1..2) to report.
 void Brazier_PickSymbolKind(u8* p, s32* a, s32* b, s32* c) {
-    // RaySceneTest ignores its argument; later calls get the previous result in r3 (leftover).
-    s32 i0 = ClampTableIndex(RaySceneTest(p));
-    s32 i1 = ClampTableIndex(RaySceneTest(NULL));
-    s32 i2 = ClampTableIndex(RaySceneTest(NULL));
-    s32 i3 = ClampTableIndex(RaySceneTest(NULL));
-    s32 i4 = ClampTableIndex(RaySceneTest(NULL));
-    s32 i5 = ClampTableIndex(RaySceneTest(NULL));
-    s32 i6 = ClampTableIndex(RaySceneTest(NULL));
+    // Experiment_GetGrade ignores its argument; later calls get the previous result in r3 (leftover).
+    s32 i0 = ClampTableIndex(Experiment_GetGrade(p));
+    s32 i1 = ClampTableIndex(Experiment_GetGrade(NULL));
+    s32 i2 = ClampTableIndex(Experiment_GetGrade(NULL));
+    s32 i3 = ClampTableIndex(Experiment_GetGrade(NULL));
+    s32 i4 = ClampTableIndex(Experiment_GetGrade(NULL));
+    s32 i5 = ClampTableIndex(Experiment_GetGrade(NULL));
+    s32 i6 = ClampTableIndex(Experiment_GetGrade(NULL));
     u32 roll = RandomU32();
     u32 total = lbl_80346928[i2] + (lbl_80346948[i0] + lbl_80346938[i1]) +
                 (lbl_80346918[i3] + lbl_80346908[i4] + (lbl_803468E8[i5] + lbl_803468F8[i6]));
     s32 r = (s32)(roll % total);
 
-    if (r < lbl_803468E8[ClampTableIndex(RaySceneTest(NULL))]) {
+    if (r < lbl_803468E8[ClampTableIndex(Experiment_GetGrade(NULL))]) {
         *a = 0;
         *b = 0;
         return;
     }
-    r -= lbl_803468E8[ClampTableIndex(RaySceneTest(NULL))];
-    if (r < lbl_803468F8[ClampTableIndex(RaySceneTest(NULL))]) {
+    r -= lbl_803468E8[ClampTableIndex(Experiment_GetGrade(NULL))];
+    if (r < lbl_803468F8[ClampTableIndex(Experiment_GetGrade(NULL))]) {
         *a = 0;
         *b = 1;
         return;
     }
-    r -= lbl_803468F8[ClampTableIndex(RaySceneTest(NULL))];
-    if (r < lbl_80346908[ClampTableIndex(RaySceneTest(NULL))]) {
+    r -= lbl_803468F8[ClampTableIndex(Experiment_GetGrade(NULL))];
+    if (r < lbl_80346908[ClampTableIndex(Experiment_GetGrade(NULL))]) {
         *a = 0;
         *b = 2;
         return;
     }
-    r -= lbl_80346908[ClampTableIndex(RaySceneTest(NULL))];
-    if (r < lbl_80346918[ClampTableIndex(RaySceneTest(NULL))]) {
+    r -= lbl_80346908[ClampTableIndex(Experiment_GetGrade(NULL))];
+    if (r < lbl_80346918[ClampTableIndex(Experiment_GetGrade(NULL))]) {
         *a = 0;
         *b = 3;
         return;
     }
-    r -= lbl_80346918[ClampTableIndex(RaySceneTest(NULL))];
-    if (r < lbl_80346928[ClampTableIndex(RaySceneTest(NULL))]) {
+    r -= lbl_80346918[ClampTableIndex(Experiment_GetGrade(NULL))];
+    if (r < lbl_80346928[ClampTableIndex(Experiment_GetGrade(NULL))]) {
         *a = 0;
         *b = 4;
         return;
     }
-    r -= lbl_80346928[ClampTableIndex(RaySceneTest(NULL))];
-    if (r < lbl_80346938[ClampTableIndex(RaySceneTest(NULL))]) {
+    r -= lbl_80346928[ClampTableIndex(Experiment_GetGrade(NULL))];
+    if (r < lbl_80346938[ClampTableIndex(Experiment_GetGrade(NULL))]) {
         *a = 1;
         *c = 1;
         return;
@@ -1563,15 +1563,15 @@ f32 Brazier_PointsForSymbols(s32 unused, s32 n, s32 mode) {
 // 0x8008B264
 // Checks the ray-scene chain of up to five hits against the flag tables; returns 1 if blocked.
 s32 Brazier_IsKindBlocked(u8* arg0, s32 arg1) {
-    s32 c0 = ClampIdx3(RaySceneTest(arg0));
+    s32 c0 = ClampIdx3(Experiment_GetGrade(arg0));
     if (lbl_80346908[c0] > 0 && arg1 != 2) return 1;
-    s32 c1 = ClampIdx3(RaySceneTest((void*)(uintptr_t)c0));
+    s32 c1 = ClampIdx3(Experiment_GetGrade((void*)(uintptr_t)c0));
     if (lbl_80346918[c1] > 0 && arg1 != 3) return 1;
-    s32 c2 = ClampIdx3(RaySceneTest((void*)(uintptr_t)c1));
+    s32 c2 = ClampIdx3(Experiment_GetGrade((void*)(uintptr_t)c1));
     if (lbl_80346928[c2] > 0 && arg1 != 4) return 1;
-    s32 c3 = ClampIdx3(RaySceneTest((void*)(uintptr_t)RaySceneTest((void*)(uintptr_t)c2)));
+    s32 c3 = ClampIdx3(Experiment_GetGrade((void*)(uintptr_t)Experiment_GetGrade((void*)(uintptr_t)c2)));
     if (lbl_80346938[c3] > 0) return 1;
-    s32 c4 = ClampIdx3(RaySceneTest((void*)(uintptr_t)c3));
+    s32 c4 = ClampIdx3(Experiment_GetGrade((void*)(uintptr_t)c3));
     return lbl_80346948[c4] > 0;
 }
 

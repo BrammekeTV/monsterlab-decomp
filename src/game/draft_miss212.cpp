@@ -43,7 +43,7 @@ void fn_800B9994(u8* obj, f32 v);                                // 0x800B9994
 void fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 u8* fn_800B6328(u8* base, u8* slot, s32 idx);                    // 0x800B6328
 
-s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
+s32 Experiment_GetGrade(void* ray);                                     // 0x80070458 (ignores its argument)
 
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
@@ -106,9 +106,9 @@ extern f32 lbl_80346178[];   // 0x80346178
 extern f32 lbl_80346198[];   // 0x80346198
 }
 
-// Tracked difficulty-style index (0..3) from RaySceneTest, clamped.
+// Tracked difficulty-style index (0..3) from Experiment_GetGrade, clamped.
 static inline s32 ClampedRayScene(void) {
-    s32 v = RaySceneTest(NULL);
+    s32 v = Experiment_GetGrade(NULL);
     if (v < 0) return 0;
     if (v > 3) return 3;
     return v;

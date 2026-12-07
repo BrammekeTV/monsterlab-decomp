@@ -17,7 +17,7 @@ extern "C" {
 u32   EffectEmitter(void* db, s32 effect, s32 limb);                 // 0x800523B8
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 Vec3  QuatGetAxisY(const Quat* q);                                   // 0x801452A8
-s32   RaySceneTest(void* ray);                                       // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                       // 0x80070458 (ignores its argument)
 s32   RoundGetAttacker(void* round);                                 // 0x80214F48
 void  ScopedLockCtor(ScopedLock* l);                                 // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53B0

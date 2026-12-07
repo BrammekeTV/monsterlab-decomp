@@ -16,7 +16,7 @@ void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                     
 void  ArmWrestleMechArm_Reset(u8* p);                                               // 0x800B8180
 BOOL  fn_801B50B0(void* unused, u8* obj);                               // 0x801B50B0
 u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
-s32   RaySceneTest(void* ray);                                          // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                          // 0x80070458
 u32   RandomU32(void);                                                  // 0x80143460
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 }
@@ -34,8 +34,8 @@ extern f32 lbl_805FE1C0;            // 0x805FE1C0 (float default)
 extern f32 lbl_805FE208;            // 0x805FE208 (float constant)
 extern f32 lbl_805FE20C;            // 0x805FE20C (float constant)
 extern f32 lbl_805FE25C;            // 0x805FE25C (threshold)
-extern f32 lbl_80346068[];          // 0x80346068 (f32 table indexed by RaySceneTest)
-extern f32 lbl_80346078[];          // 0x80346078 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346068[];          // 0x80346068 (f32 table indexed by Experiment_GetGrade)
+extern f32 lbl_80346078[];          // 0x80346078 (f32 table indexed by Experiment_GetGrade)
 
 extern "C" {
 
@@ -83,10 +83,10 @@ s32 ArmWrestleArm_ClassifyGauges(u8* p) {
 }
 
 // 0x800B71B0
-// Ray-test driven value at +0x2D0: adds scale * table[RaySceneTest hit] (table lbl_80346068), clamped above at lbl_805FE17C.
-// The first float argument is forwarded to RaySceneTest in the original but is not used there.
+// Ray-test driven value at +0x2D0: adds scale * table[Experiment_GetGrade hit] (table lbl_80346068), clamped above at lbl_805FE17C.
+// The first float argument is forwarded to Experiment_GetGrade in the original but is not used there.
 void ArmWrestleArm_ChargeGauge2(u8* p, f32 unused, f32 scale) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x2d0) + scale * lbl_80346068[idx];
     *(f32*)(p + 0x2d0) = v;
     if (v > lbl_805FE17C) *(f32*)(p + 0x2d0) = lbl_805FE17C;
@@ -95,16 +95,16 @@ void ArmWrestleArm_ChargeGauge2(u8* p, f32 unused, f32 scale) {
 // 0x800B7228
 // Same as ArmWrestleArm_ChargeGauge2 but on the float at +0x2CC.
 void ArmWrestleArm_ChargeGauge1(u8* p, f32 unused, f32 scale) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x2cc) + scale * lbl_80346068[idx];
     *(f32*)(p + 0x2cc) = v;
     if (v > lbl_805FE17C) *(f32*)(p + 0x2cc) = lbl_805FE17C;
 }
 
 // 0x800B72A0
-// Ray-test driven value at +0x2D0: subtracts scale * table[RaySceneTest hit] (table lbl_80346078), floored at lbl_805FE178.
+// Ray-test driven value at +0x2D0: subtracts scale * table[Experiment_GetGrade hit] (table lbl_80346078), floored at lbl_805FE178.
 void ArmWrestleArm_DrainGauge2(u8* p, f32 scale) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x2d0) - scale * lbl_80346078[idx];
     *(f32*)(p + 0x2d0) = v;
     if (v < lbl_805FE178) *(f32*)(p + 0x2d0) = lbl_805FE178;
@@ -113,7 +113,7 @@ void ArmWrestleArm_DrainGauge2(u8* p, f32 scale) {
 // 0x800B7310
 // Same as ArmWrestleArm_DrainGauge2 but on the float at +0x2CC.
 void ArmWrestleArm_DrainGauge1(u8* p, f32 scale) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x2cc) - scale * lbl_80346078[idx];
     *(f32*)(p + 0x2cc) = v;
     if (v < lbl_805FE178) *(f32*)(p + 0x2cc) = lbl_805FE178;

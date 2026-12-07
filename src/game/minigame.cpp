@@ -117,7 +117,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                                // 0x80209E70
 
-s32   RaySceneTest(void* ray);                                                                   // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                                                   // 0x80070458
 
 void  ScopedLockCtor(ScopedLock* l);                                                          // 0x801F5384
 
@@ -492,7 +492,7 @@ extern f32 lbl_805FCCD4;     // 0x805FCCD4
 
 extern f32 lbl_805FCCD8;     // 0x805FCCD8
 
-extern f32 lbl_803464C8[];   // 0x803464C8 (float table indexed by RaySceneTest)
+extern f32 lbl_803464C8[];   // 0x803464C8 (float table indexed by Experiment_GetGrade)
 
 extern f32 lbl_805FCCC8;
 
@@ -506,7 +506,7 @@ extern f32 lbl_805FCC3C;                                                    // 0
 
 extern f32 lbl_805FD8CC;   // 0x805FD8CC (float constant, default value)
 
-extern f32 lbl_803466E0[]; // 0x803466E0 (float table indexed by RaySceneTest)
+extern f32 lbl_803466E0[]; // 0x803466E0 (float table indexed by Experiment_GetGrade)
 
 void fn_80022390(void);
 
@@ -527,7 +527,7 @@ s32 ChestSmash_RegisterScriptFuncs(void);
 void RegisterGemMiningScriptFuncs(void);
 }
 
-extern "C++" u8    lbl_80346700[];             // s32 table indexed by RaySceneTest
+extern "C++" u8    lbl_80346700[];             // s32 table indexed by Experiment_GetGrade
 
 extern "C++" u8    lbl_8035B6C0[];             // vtable
 
@@ -3082,10 +3082,10 @@ void BrainToss_AddScore(u8* self, u8* chunk) {
     s32 slot = *(s32*)(chunk + 0x2B8);
     s32* counter = (s32*)(counters + slot * 4);
     *counter += 1;
-    s32 v0 = lbl_80346520[RaySceneTest(NULL)];
-    s32 v1 = lbl_80346530[RaySceneTest(NULL)];
-    s32 v2 = lbl_80346540[RaySceneTest(NULL)];
-    s32 v3 = lbl_80346550[RaySceneTest(NULL)];
+    s32 v0 = lbl_80346520[Experiment_GetGrade(NULL)];
+    s32 v1 = lbl_80346530[Experiment_GetGrade(NULL)];
+    s32 v2 = lbl_80346540[Experiment_GetGrade(NULL)];
+    s32 v3 = lbl_80346550[Experiment_GetGrade(NULL)];
     s32 amount = 0;
     s32 isBrainBody;
     u8* held = *(u8**)(chunk + 0x2B4);
@@ -3117,7 +3117,7 @@ void BrainToss_AddScore(u8* self, u8* chunk) {
         break;
     }
     amount *= *(s32*)(chunk + 0x26C);
-    f32 meter = *(f32*)(self + 0x328) + (f32)amount * lbl_80346560[RaySceneTest(NULL)];
+    f32 meter = *(f32*)(self + 0x328) + (f32)amount * lbl_80346560[Experiment_GetGrade(NULL)];
     f32 out = 0.0f;
     if (meter >= 0.0f) {
         out = 100.0f;
@@ -3151,11 +3151,11 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
     f32 timer = *(f32*)(obj + 0x388) - dt;
     *(f32*)(obj + 0x388) = timer;
     if (timer >= 0.0f) return;
-    f32 f31 = lbl_80346780[RaySceneTest(NULL)];
-    f32 f30 = lbl_80346770[RaySceneTest(NULL)];
-    f32 f29 = lbl_80346790[RaySceneTest(NULL)];
-    s32 minCount = lbl_80346750[RaySceneTest(NULL)];
-    s32 maxCount = lbl_80346760[RaySceneTest(NULL)];
+    f32 f31 = lbl_80346780[Experiment_GetGrade(NULL)];
+    f32 f30 = lbl_80346770[Experiment_GetGrade(NULL)];
+    f32 f29 = lbl_80346790[Experiment_GetGrade(NULL)];
+    s32 minCount = lbl_80346750[Experiment_GetGrade(NULL)];
+    s32 maxCount = lbl_80346760[Experiment_GetGrade(NULL)];
     s32 mask = 0;
     if (*(u8*)(obj + 0x384) == 0) {
         s32 count = 0;
@@ -3730,7 +3730,7 @@ void fn_80083A4C(void) {
 
 // 0x80083BD4
 // Per-frame update: clears the byte at +0x284, copies the float at +0x288 into the child returned by virtual slot +0x10,
-// then divides the float at +0x24 of the record found via PhysicsBody_FindShapeByKey by the table entry picked by RaySceneTest.
+// then divides the float at +0x24 of the record found via PhysicsBody_FindShapeByKey by the table entry picked by Experiment_GetGrade.
 void fn_80083BD4(u8* arg0) {
     fn_8008378C(arg0);
     *(u8*)(arg0 + 0x284) = 0;
@@ -3749,7 +3749,7 @@ void fn_80083BD4(u8* arg0) {
     }
 
     u8* rec = PhysicsBody_FindShapeByKey(base, 0x17C7F120u);
-    s32 idx = RaySceneTest(rec);
+    s32 idx = Experiment_GetGrade(rec);
     u8* body = *(u8**)(rec + 0x8);
     *(f32*)(body + 0x24) = *(f32*)(body + 0x24) / lbl_803464C8[idx];
 }
@@ -3761,8 +3761,8 @@ void fn_80083BD4(u8* arg0) {
 // the resulting aim vector at +0x274 and whether it hit the current slot at +0x28C.
 void BrainHead_GenerateDestination(u8* arg0) {
     f32 aim[3];
-    f32 r0 = lbl_80346600[RaySceneTest(arg0)];
-    f32 r1 = lbl_80346610[RaySceneTest(NULL)];
+    f32 r0 = lbl_80346600[Experiment_GetGrade(arg0)];
+    f32 r1 = lbl_80346610[Experiment_GetGrade(NULL)];
     s32 cur = BrainTarget_ClassifyRing(arg0, *(f32**)(arg0 + 0x4));
     u8* pad = *(u8**)(arg0 + 0x264);
     f32 range = *(f32*)(pad + 0xB4);
@@ -3773,10 +3773,10 @@ void BrainHead_GenerateDestination(u8* arg0) {
     f32 base = BrainToss_GetAngleTo(pad, *(u8**)(arg0 + 0x4));
     u32 rv = RandomU32();
     f32 roll = kU32ToUnit * (f32)rv;
-    roll = roll - lbl_80346500[RaySceneTest(NULL)];
+    roll = roll - lbl_80346500[Experiment_GetGrade(NULL)];
     s32 slot = 0;
     if (roll > 0.0f) slot = 1;
-    roll = roll - lbl_80346510[RaySceneTest(NULL)];
+    roll = roll - lbl_80346510[Experiment_GetGrade(NULL)];
     if (roll > 0.0f) slot = 2;
     f32 e = lbl_803464E4[slot] * *(f32*)(*(u8**)(arg0 + 0x264) + 0xB4);
     f32 esq = e * e;
@@ -3825,17 +3825,17 @@ void BrainHead_GenerateDestination(u8* arg0) {
 
 // 0x80084C18
 // Blend value at +0x26C: a table lookup when the byte at +0x285 is set, otherwise the smaller of
-// the table value and (lbl_80346640 - lbl_80346650 * int field) chosen by RaySceneTest indices.
+// the table value and (lbl_80346640 - lbl_80346650 * int field) chosen by Experiment_GetGrade indices.
 void BrainHead_GenerateWaitTime(u8* arg0) {
     f32 v;
     if (arg0[0x285] != 0) {
-        v = ((f32*)lbl_803466B0)[RaySceneTest(arg0)];
+        v = ((f32*)lbl_803466B0)[Experiment_GetGrade(arg0)];
     } else {
-        s32 i0 = RaySceneTest(arg0);
+        s32 i0 = Experiment_GetGrade(arg0);
         f32 f30 = lbl_80346640[i0];
-        s32 i1 = RaySceneTest((void*)(intptr_t)i0);
+        s32 i1 = Experiment_GetGrade((void*)(intptr_t)i0);
         f32 f31 = lbl_80346650[i1];
-        s32 i2 = RaySceneTest((void*)(intptr_t)i1);
+        s32 i2 = Experiment_GetGrade((void*)(intptr_t)i1);
         v = lbl_80346660[i2];
         f32 t = f30 - f31 * (f32)*(s32*)(*(u8**)(arg0 + 0x264) + 0x334);
         if (t <= v) {
@@ -3987,9 +3987,9 @@ void BTPU_Flicker_Update(u8* arg0, f32 farg0) {
     f32 t2 = *(f32*)(arg0 + 0x10) - farg0;
     *(f32*)(arg0 + 0x10) = t2;
     if (t2 < lbl_805FD8C8) {
-        // RaySceneTest ignores its argument; chained calls pass NULL.
-        s32 i = RaySceneTest(arg0);
-        s32 j = RaySceneTest(NULL);
+        // Experiment_GetGrade ignores its argument; chained calls pass NULL.
+        s32 i = Experiment_GetGrade(arg0);
+        s32 j = Experiment_GetGrade(NULL);
         f32 f30 = lbl_80346730[i];
         f32 f31 = lbl_80346740[j];
         f32 f1 = -f31;
@@ -4054,17 +4054,17 @@ void fn_80085C34(u8* arg0, s32 arg1) {
     if (*(u8*)(arg0 + 0x270) == 0) {
         *(f32*)(arg0 + 0x268) = *(f32*)(arg0 + 0x26C);
     }
-    *(s32*)(arg0 + 0x288) = *(s32*)(lbl_80346700 + RaySceneTest(arg0) * 4);
+    *(s32*)(arg0 + 0x288) = *(s32*)(lbl_80346700 + Experiment_GetGrade(arg0) * 4);
 }
 
 // 0x80085C98
-// Chooses the object's range value at +0x26C: a table value picked by three RaySceneTest passes
+// Chooses the object's range value at +0x26C: a table value picked by three Experiment_GetGrade passes
 // when the flag at +0x270 is set, otherwise the default constant.
 void BrainPowerUp_GenerateWaitTime(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     // Each pass feeds the previous result back in as the pointer argument.
-    idx = RaySceneTest((void*)(uintptr_t)idx);
-    idx = RaySceneTest((void*)(uintptr_t)idx);
+    idx = Experiment_GetGrade((void*)(uintptr_t)idx);
+    idx = Experiment_GetGrade((void*)(uintptr_t)idx);
     f32 temp_f0 = lbl_803466E0[idx];
     if (*(u8*)(arg0 + 0x270) != 0) {
         *(f32*)(arg0 + 0x26C) = temp_f0;
@@ -4105,7 +4105,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)(node + 4) = owner;
                 *(u8**)node = lbl_8035B4E8;
                 *(s32*)(node + 8) = 1;
-                *(f32*)(node + 0xC) = lbl_80346720[RaySceneTest(NULL)];
+                *(f32*)(node + 0xC) = lbl_80346720[Experiment_GetGrade(NULL)];
             }
             break;
         case 2:
@@ -4117,7 +4117,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)node = lbl_8035B600;
                 *(s32*)(node + 0x10) = 2;
                 *(s32*)(node + 8) = 2;
-                *(f32*)(node + 0xC) = lbl_80346710[RaySceneTest(NULL)];
+                *(f32*)(node + 0xC) = lbl_80346710[Experiment_GetGrade(NULL)];
             }
             break;
         case 3:
@@ -4193,8 +4193,8 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(f32*)(node + 0x10) = 0.0f;
                 *(s32*)(node + 8) = 8;
                 *(f32*)(node + 0xC) = 15.0f;
-                f32 lo = lbl_80346730[RaySceneTest(NULL)];
-                f32 hi = lbl_80346740[RaySceneTest(NULL)];
+                f32 lo = lbl_80346730[Experiment_GetGrade(NULL)];
+                f32 hi = lbl_80346740[Experiment_GetGrade(NULL)];
                 *(f32*)(node + 0x10) = lo + ((-hi) + ((hi - (-hi)) * (2.3283064e-10f * (f32)RandomU32())));
             }
             break;
@@ -4713,7 +4713,7 @@ void BrainToss_BroadcastEvent(u8* arg0, u32 arg1) {
 // sub-objects and the slot spawner, then the aim minigame.
 void BrainToss_UpdateGame(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x324) = *(f32*)(arg0 + 0x324) - dt;
-    f32 rate = dt * lbl_80346590[RaySceneTest(arg0)];
+    f32 rate = dt * lbl_80346590[Experiment_GetGrade(arg0)];
     f32 meter = *(f32*)(arg0 + 0x32C) + rate;
     *(f32*)(arg0 + 0x32C) = meter;
     if (meter > 5.0f) {
@@ -4728,12 +4728,12 @@ void BrainToss_UpdateGame(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x328) = clamped;
     f32 score = (*(ScoreFn*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     FloatStoreClamped(arg0, score / 100.0f);
-    if (score <= lbl_803465A0[RaySceneTest(NULL)]) {
+    if (score <= lbl_803465A0[Experiment_GetGrade(NULL)]) {
         GameFlowSignal(0x117741C3, 0, 0);
         return;
     }
     if (*(f32*)(arg0 + 0x324) <= 0.0f) {
-        if (score >= lbl_80346580[RaySceneTest(NULL)]) {
+        if (score >= lbl_80346580[Experiment_GetGrade(NULL)]) {
             GameFlowSignal((s32)0xC608C842u, 0, 0);
             return;
         }
@@ -4760,14 +4760,14 @@ void BrainToss_UpdateGame(u8* arg0, f32 dt) {
         fn_8008236C(*(u8**)(slot + 0x1F8), dt);
         slot += 4;
     }
-    s32 limit = lbl_803465E0[RaySceneTest(NULL)];
-    f32 interval = lbl_803465F0[RaySceneTest(NULL)];
+    s32 limit = lbl_803465E0[Experiment_GetGrade(NULL)];
+    f32 interval = lbl_803465F0[Experiment_GetGrade(NULL)];
     if (*(s32*)(arg0 + 0x2AC) < limit) {
         f32 acc = *(f32*)(arg0 + 0x350) + dt;
         *(f32*)(arg0 + 0x350) = acc;
         if (acc > interval) {
             s32 next = *(s32*)(arg0 + 0x2AC) + 1;
-            s32 cap = lbl_803465C0[RaySceneTest(NULL)];
+            s32 cap = lbl_803465C0[Experiment_GetGrade(NULL)];
             if (next < cap) cap = next;
             *(s32*)(arg0 + 0x2AC) = cap;
             *(f32*)(arg0 + 0x350) = 0.0f;

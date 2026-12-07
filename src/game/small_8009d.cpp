@@ -9,7 +9,7 @@ extern "C" {
 extern "C" {
 void  operator_delete(void* p);                                   // 0x801D426C
 void  MemFreeSmall(void* p);                                      // 0x801D4340
-s32   RaySceneTest(void* ray);                                    // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
@@ -115,7 +115,7 @@ void fn_80098D2C(u8* p) {
 
 // 0x80098DA8
 // Constructor: base init (fn_800690D4), clears the state fields, sets the vtable, then picks
-// a float from lbl_80346FC0 by the index RaySceneTest returns (stored at +0x298).
+// a float from lbl_80346FC0 by the index Experiment_GetGrade returns (stored at +0x298).
 void* fn_80098DA8(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     fn_800690D4(p, a, params, b);
@@ -124,7 +124,7 @@ void* fn_80098DA8(void* obj, s32 a, void* params, s32 b) {
     *(s32*)(p + 0x268) = 0;
     *(s32*)(p + 0x26C) = 0;
     *(f32*)(p + 0x270) = lbl_805FDC28;
-    s32 idx = RaySceneTest(lbl_8035C790);
+    s32 idx = Experiment_GetGrade(lbl_8035C790);
     *(f32*)(p + 0x298) = lbl_80346FC0[idx];
     return obj;
 }

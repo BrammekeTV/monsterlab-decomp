@@ -15,7 +15,7 @@ typedef void (*Fn_OP)(u8* self, void* a);                // slot 0x1C: (self, a)
 typedef void (*Fn_Of)(u8* self, f32 f);                  // slot 0x98: (self, f)
 
 extern "C" {
-s32  RaySceneTest(void* ray);
+s32  Experiment_GetGrade(void* ray);
 s32  SaveGetQuestLevel(u8* s, u32 quest);
 int  SysSprintf(char* buf, const char* fmt, ...);
 void TextureRelease(void* tex);
@@ -84,7 +84,7 @@ void Stitching_UpdateFailure(u8* arg0, f32 farg0) {
     u8* obj2;
     u8* st;
 
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     u8* vt = *(u8**)(arg0 + 0x30F4);
     (*(Fn_Pfv*)(vt + 0x1C))(arg0 + 0x3020, lbl_80347290, farg0 * lbl_80347290[idx]);
     v[0] = lbl_805FE558;
