@@ -284,7 +284,7 @@ extern "C" {
 // 0x801B4334
 // Constructor: sets the vtable, clears the +0x94/+0x98 words when a pool is selected, then attaches the
 // entity record `ent` at +0x4 (optionally resetting it to a unit transform in layer `layer`).
-u8* fn_801B4334(u8* arg0, s32 layer, u8* ent, s32 reset) {
+u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
     *(u8**)arg0 = lbl_80383D68;
     if (lbl_805F95F8 != -1) {
         *(s32*)(arg0 + 0x94) = 0;

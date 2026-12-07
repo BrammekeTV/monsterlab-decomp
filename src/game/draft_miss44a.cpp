@@ -43,10 +43,10 @@ s32         fn_8016195C(void* p, s32 a, s32 b, void* c);          // 0x8016195C
 
 void        ControlsLock(void* player, int a);                    // 0x8004CD28
 void        ExplorationPromptClear(BOOL animate);                 // 0x80016EA0
-void        fn_8020A474(s32 handle);                              // 0x8020A474
+void        SoundVoice_ReleaseSound(s32 handle);                              // 0x8020A474
 void        StatisticsBook_StepDisplay(void* obj, s32 a);                        // 0x8011D69C
 void        fn_801FF2A8(u8* audio, s32 handle);                   // 0x801FF2A8
-void        fn_801FF47C(u8* audio);                               // 0x801FF47C
+void        Audio_StopAllSlots(u8* audio);                               // 0x801FF47C
 void         fn_801C3E88(u8* tbl, void* handle);                                   // 0x801C3E88
 
 f64         fn_8032F9E8(u32 hi, u32 lo);                          // 0x8032F9E8 (u64 to f64)
@@ -212,8 +212,8 @@ void StartWiiInputGame(void) {
 
 // 0x8010FC98
 void StopBackgroundSFX(u32 a0, u32 a1) {
-    if (a0 != 0) fn_8020A474(*(s32*)(uintptr_t)a0);
-    if (a1 != 0) fn_8020A474(*(s32*)(uintptr_t)a1);
+    if (a0 != 0) SoundVoice_ReleaseSound(*(s32*)(uintptr_t)a0);
+    if (a1 != 0) SoundVoice_ReleaseSound(*(s32*)(uintptr_t)a1);
 }
 
 // 0x800EC58C

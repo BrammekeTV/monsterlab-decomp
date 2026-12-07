@@ -10,16 +10,16 @@ void fn_80151E38(s32 quads, void* verts);                          // 0x80151E38
 void fn_8016A2B8(u8* p);                                           // 0x8016A2B8
 void AnimTrack_ResolveKeyPointers(u8* p);                                           // 0x8016A3F8
 void AnimTrack_SeekKeys(u8* p);                                           // 0x8016A43C
-void fn_8016A570(u8* p);                                           // 0x8016A570
+void AnimPose_Reset(u8* p);                                           // 0x8016A570
 void AnimTrack_Sample(u8* p);                                           // 0x8016A788
-void fn_8016B024(u8* track, s32 zero, u8* table, s32 idx, s32 id); // 0x8016B024
-void fn_8016B478(u8* player, u8* track);                           // 0x8016B478
-u8*  fn_8016B50C(void* a, s32 b);                                  // 0x8016B50C
+void AnimPose_CopyRange(u8* track, s32 zero, u8* table, s32 idx, s32 id); // 0x8016B024
+void AnimPose_Copy(u8* player, u8* track);                           // 0x8016B478
+u8*  AnimPose_Alloc(void* a, s32 b);                                  // 0x8016B50C
 u8*  fn_80174788(u8* res, s32 idx);                                // 0x80174788
 void fn_80185C98(f32* out, u8* src, s32 n, s32 idx);               // 0x80185C98
 void fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);               // 0x80186E1C
 void AnimActor_Update(u8* obj, f32 t);                                  // 0x8018A948
-f32  fn_8018AF28(u8* obj, f32* a, f32* b);                         // 0x8018AF28
+f32  AnimActor_AlignPhase(u8* obj, f32* a, f32* b);                         // 0x8018AF28
 
 extern u8  lbl_80348950[];      // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];      // 0x80348A10 (0x20-byte records, s32 at +0)
@@ -408,7 +408,7 @@ static inline void BindTrack(u8* track, u8* anim) {
     *(s32*)(track + 0x10) = len;
     *(f32*)(track + 0x24) = 0.0f;
     *(s32*)(track + 0x1C) = 0;
-    fn_8016A570(track);
+    AnimPose_Reset(track);
     AnimTrack_ResolveKeyPointers(track);
     AnimTrack_Sample(track);
 }
@@ -480,7 +480,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
     s32 notShared = (oldFlags & 0x20000) == 0;
     *(s32*)(*(u8**)(res + 0x14) + 0x1C) = 0;
     if (*(u8**)(slot + 0x18) == NULL) {
-        *(u8**)(slot + 0x18) = fn_8016B50C(NULL, *(s32*)(res + 0x8));
+        *(u8**)(slot + 0x18) = AnimPose_Alloc(NULL, *(s32*)(res + 0x8));
     }
     u8* track = *(u8**)(slot + 0x18);
     if (track != NULL &&
@@ -496,7 +496,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
         }
         *(s32*)track = 0;
         (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(track, lbl_805FB608);
-        *(u8**)(slot + 0x18) = fn_8016B50C(NULL, *(s32*)(res + 0x8));
+        *(u8**)(slot + 0x18) = AnimPose_Alloc(NULL, *(s32*)(res + 0x8));
     }
     if (*(s32*)(obj + 0x74) == 0) {
         return NULL;
@@ -507,7 +507,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
     if (clip != NULL && notShared) {
         u8* t = *(u8**)(slot + 0x18);
         BindTrack(t, clip);
-        fn_8016B478(*(u8**)(slot + 0x18), *(u8**)(res + 0x14));
+        AnimPose_Copy(*(u8**)(slot + 0x18), *(u8**)(res + 0x14));
         if (flags & 0x10000) {
             *(f32*)(slot + 0x8) = 0.0f;
         } else {
@@ -526,7 +526,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
             b[1] = *(f32*)(b1 + 0x28);
             b[2] = *(f32*)(b1 + 0x2C);
             BindTrack(*(u8**)(res + 0x14), anim);
-            f32 t1 = fn_8018AF28(obj, a, b);
+            f32 t1 = AnimActor_AlignPhase(obj, a, b);
             u8* tr = *(u8**)(res + 0x14);
             f32 prev = *(f32*)(tr + 0x24);
             if (t1 < 0.0f) {
@@ -553,7 +553,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
     } else if (*lbl_805FB648 != 0) {
         u8* holder = *(u8**)obj;
         s32 idx = FindKey(holder, key);
-        fn_8016B024(*(u8**)(slot + 0x18), 0, *(u8**)(holder + 0x14), idx, *(s32*)(res + 0x8));
+        AnimPose_CopyRange(*(u8**)(slot + 0x18), 0, *(u8**)(holder + 0x14), idx, *(s32*)(res + 0x8));
         BindTrack(*(u8**)(res + 0x14), anim);
         *(f32*)(slot + 0x8) = farg0;
         *(f32*)(slot + 0x10) = farg0;

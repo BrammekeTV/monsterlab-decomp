@@ -21,7 +21,7 @@ void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);         // 0x801D6814
 void* fn_801DA758(void* v);                                       // 0x801DA758
 void* fn_800701A4(void);                                          // 0x800701A4
 void  fn_80070FD8(u8* p);                                         // 0x80070FD8
-void  fn_80009840(u8* p);                                         // 0x80009840
+void  UIView_BeginFrame(u8* p);                                         // 0x80009840
 s32   Instructions_GetProgressFlagId(u8* p);                                         // 0x8007532C
 void  fn_8007043C(void);                                          // 0x8007043C
 u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
@@ -125,7 +125,7 @@ u8* Experiment_ApplyLevelCamera(void) {
     u8* obj = *(u8**)(lbl_803C4298 + 4);
     (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
     CameraSetMatrix(lbl_8047C640, mtx);
-    fn_80009840(lbl_803C4298);
+    UIView_BeginFrame(lbl_803C4298);
     return *(u8**)lbl_805FB5F8;
 }
 

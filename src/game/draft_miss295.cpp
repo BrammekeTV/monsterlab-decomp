@@ -12,9 +12,9 @@ u32   RandomU32(void);
 void  operator_delete(void* p);                                                 // 0x801D426C
 void  CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                                          // 0x800A3188
 void  fn_800A4EBC(u8* pair, s32 key, u8* srcTree);                              // 0x800A4EBC
-u8*   fn_800A526C(u8* map, u8* parent, u8 isLeft, u8 allGreater, u8* pair);   // 0x800A526C (returns the new node)
-void  fn_800A53B8(u8* dst, u8* src);                                            // 0x800A53B8
-u8*   fn_800A5AEC(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);   // 0x800A5AEC
+u8*   CastleSaw_PropMap_InsertNode(u8* map, u8* parent, u8 isLeft, u8 allGreater, u8* pair);   // 0x800A526C (returns the new node)
+void  CastleSaw_PropMap_Assign(u8* dst, u8* src);                                            // 0x800A53B8
+u8*   CastleSaw_PropMap_FindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);   // 0x800A5AEC
 s32   Projectile_SweepShapeCallback(u8* obj, u8* ctx);                                            // 0x80067C30 (shape callback)
 void  fn_8006784C(u8* self);                                                    // 0x8006784C
 s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d); // 0x80138C40
@@ -290,7 +290,7 @@ void CastleSaw_PropMap_GetOrInsert(u8* arg0, u32 arg1) {
     u8* tmp30[3] = { NULL, NULL, NULL };
     tmp3C[2] = (u8*)&tmp3C[1];
     tmp30[2] = (u8*)&tmp30[1];
-    fn_800A53B8((u8*)tmp30, (u8*)tmp3C);
+    CastleSaw_PropMap_Assign((u8*)tmp30, (u8*)tmp3C);
 
     // pair20 = (key, copy of tmp30); pair10 = (key, copy of pair20's tree).
     u8* pair20[4];
@@ -299,13 +299,13 @@ void CastleSaw_PropMap_GetOrInsert(u8* arg0, u32 arg1) {
     u32 key = *(u32*)&pair20[0];
     *(u32*)&pair10[0] = key;
     pair10[3] = (u8*)&pair10[2];
-    fn_800A53B8((u8*)&pair10[1], (u8*)&pair20[1]);
+    CastleSaw_PropMap_Assign((u8*)&pair10[1], (u8*)&pair20[1]);
 
     void* where = NULL;
     u8 isLeft, allGreater;
-    u8* parent = fn_800A5AEC(arg0, (u32*)&pair10[0], &where, &isLeft, &allGreater);
+    u8* parent = CastleSaw_PropMap_FindInsertPos(arg0, (u32*)&pair10[0], &where, &isLeft, &allGreater);
     if (where == NULL || *(u32*)((u8*)where + 0xC) < *(u32*)&pair10[0]) {
-        fn_800A526C(arg0, parent, isLeft, allGreater, (u8*)pair10);
+        CastleSaw_PropMap_InsertNode(arg0, parent, isLeft, allGreater, (u8*)pair10);
     }
 
     FreeTree((u8*)&pair10[1], pair10[2]);

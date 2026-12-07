@@ -42,7 +42,7 @@ void  fn_801EAAEC(u8* anim, u8* rec, u8* obj, u8* col, s32 a5, s32 a6, s32 a7, s
 void  fn_801ED554(u8* out, u8* color);                            // 0x801ED554
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
 void  fn_801EF070(u8* heap, void* p);                             // 0x801EF070
-u8*   fn_801F8110(u8* p, s32 a4);                                 // 0x801F8110
+u8*   AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                 // 0x801F8110
 
 }
 
@@ -84,7 +84,7 @@ void ControlsLock(u8* arg0, s32 arg1) {
         if (*(s32*)(slot + 0xC64) != 0) continue;
 
         u8* o = (u8*)MemAllocCounted(0x484);
-        if (o != NULL) o = fn_801F8110(o, *(s32*)(lbl_803C4298 + 0x38));
+        if (o != NULL) o = AxialDirectionSpikeRecognizer_Construct(o, *(s32*)(lbl_803C4298 + 0x38));
         *(u8**)(slot + 0xC64) = o;
         *(s32*)(o + 0x98) = i;
         if (arg1 != 0) {

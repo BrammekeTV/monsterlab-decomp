@@ -90,7 +90,7 @@ void* FSM_Fixup(void* arg0) {
 
 // 0x801EC03C
 // Clears the object's first word and frees its buffer at +4.
-void fn_801EC03C(u8* arg0) {
+void EntityPart_FreeBuffer(u8* arg0) {
     *(s32*)(arg0 + 0x0) = 0;
     BufferFree(*(void**)(arg0 + 0x4));
     *(void**)(arg0 + 0x4) = NULL;

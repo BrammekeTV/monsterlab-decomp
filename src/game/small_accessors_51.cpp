@@ -24,7 +24,7 @@ extern "C" void BrazierWand_UpdateOrientation(u8*, f32);
 extern "C" s32 BrazierWand_AddSymbol(u8*, u8*);
 extern "C" void SawBlade_Place(u8*, u8*);
 extern "C" s32 VideoIsPal50(u8*);
-extern "C" void fn_8020A474(s32);
+extern "C" void SoundVoice_ReleaseSound(s32);
 extern "C" u32 fn_8010720C(u32);
 extern "C" s32 PathSetExitBlocked(u8*, s32, s32);
 extern "C" void Fader_Start(u8, f32);
@@ -273,13 +273,13 @@ BOOL IsVideoModePAL(void) {
 void StopVoiceSFX(u32 a3) {
     if (a3 == 0) return;
     if (*(u8*)((u8*)(uintptr_t)a3 + 5) & 1) return;
-    fn_8020A474(*(s32*)(uintptr_t)a3);
+    SoundVoice_ReleaseSound(*(s32*)(uintptr_t)a3);
 }
 
 // 0x8010FCE0
 void StopSoundEffect(u32 a3) {
     if (a3 == 0) return;
-    fn_8020A474(*(s32*)(uintptr_t)a3);
+    SoundVoice_ReleaseSound(*(s32*)(uintptr_t)a3);
 }
 
 // 0x800F0044

@@ -63,7 +63,7 @@ extern "C" {
 void GameUpdate(void);                       // 0x8000D9EC
 void fn_801210F8(void*); void fn_801F0560(void); void fn_802044B4(void*);
 void fn_80132BD8(void*); void fn_80128C20(void*); void AnimSetTable_Free(void);
-void fn_801F1920(void);  void MemPools_Shutdown(void);
+void World_FreeData(void);  void MemPools_Shutdown(void);
 void BufferFree(void* data);                 // 0x801D4980
 void SirLoaderShutdown(void* loader);        // 0x801E5AE0
 }
@@ -94,7 +94,7 @@ extern "C" void GameShutdown(void) {
     fn_80132BD8(gWorldState);
     fn_80128C20(gWorldState);
     AnimSetTable_Free();
-    fn_801F1920();
+    World_FreeData();
     MemPools_Shutdown();
     gGameRunning = 0;
 

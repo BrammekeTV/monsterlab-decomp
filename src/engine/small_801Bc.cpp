@@ -138,7 +138,7 @@ void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos) {
 // 0x801B7A00
 
 // Frees the buffer at +0x0 (if any) and clears the three words at +0x4..+0xC.
-void fn_801B7A00(void* p) {
+void TriggerZone_FreeBuffer(void* p) {
     u8* s = (u8*)p;
     void* buf = *(void**)s;
     if (buf != NULL) BufferFree(buf);

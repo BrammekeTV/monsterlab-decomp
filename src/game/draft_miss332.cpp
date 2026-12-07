@@ -30,7 +30,7 @@ void   SgDrawQueue_Free(u8* p);                                   // 0x80183E88
 s32    fn_801D3A60(s32 zone);                                // 0x801D3A60
 void   fn_801D6780(void);                                    // 0x801D6780
 void   Fog_ApplyRecord(u8* cam);                                 // 0x801D7F18
-void   fn_801DAAFC(void* zoneObj);                           // 0x801DAAFC
+void   HardwareLights_Reset(void* zoneObj);                           // 0x801DAAFC
 void   fn_801DAFEC(void* obj, f32* e, f32* d, f32* c);      // 0x801DAFEC
 void   fn_801DB0A0(void* obj, s32 a, s32 b);                 // 0x801DB0A0
 
@@ -160,7 +160,7 @@ void fn_80133E60(u8* arg0) {
     lbl_805FB50C |= 8;
     BP(0xFE00C000u);
     BP((u32)lbl_805F9212 << 14);
-    fn_801DAAFC(((void**)*(u8**)(*(u8**)arg0 + 0x1B0))[zone]);
+    HardwareLights_Reset(((void**)*(u8**)(*(u8**)arg0 + 0x1B0))[zone]);
 
     if (lbl_805FB328 != 0) return;
 

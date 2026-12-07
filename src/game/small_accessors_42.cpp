@@ -6,7 +6,7 @@ extern "C" void fn_8010FA48(void);
 
 extern "C" s32 fn_8019555C(u8*);
 extern "C" void StringTable_LoadLanguageFile(u8*, s32, char*);
-extern "C" void fn_800A53B8(u8*, u8*);
+extern "C" void CastleSaw_PropMap_Assign(u8*, u8*);
 
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 extern "C" void* VideoGetFrameBuffer(u8*, int);
@@ -92,7 +92,7 @@ extern "C" void fn_800A4EBC(u8* a3, s32 a4, u8* a5) {
     *(s32*)(a3 + 4) = 0;
     *(s32*)(n + 4) = 0;
     *(u8**)(n + 8) = n + 4;
-    fn_800A53B8(n, a5);
+    CastleSaw_PropMap_Assign(n, a5);
 }
 
 // 0x801EFC7C

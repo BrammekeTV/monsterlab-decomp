@@ -24,7 +24,7 @@ void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 
-u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                                    // 0x801F61AC
 
 void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);  // 0x8032F028
 
@@ -95,7 +95,7 @@ u8* SkullPuzzle_Init(u8* p) {
     *(s32*)(p + 0xC0) = 0;
     *(s32*)(p + 0xC4) = 0;
     *(s32*)(p + 0xC8) = 0;
-    fn_801F61AC(p + 0xCC, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0xCC, *(s32*)(lbl_803C4298 + 0x38));
     if (lbl_805FAFB8 != NULL) {
         void* o = lbl_805FAFB8;
         (*(void (**)(void*, s32))(*(u8**)((u8*)o + 4) + 8))(o, 1);

@@ -17,9 +17,9 @@ u8* fn_801B3308(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
-u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                                    // 0x801F61AC
 
-u8* fn_801F8110(u8* p, s32 a4);                                   // 0x801F8110
+u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F8110
 
 void fn_8032F1E8(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
 }
@@ -158,7 +158,7 @@ void Challenge_ResetHintTimer(u8* p);
 
 s32 UISetTexture(void*, s32);  // 0x801A11FC
 
-void     fn_801F916C(f32* out, u8* p, s32 a);
+void     MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);
 
 f32      fn_801AB7F0(u8* a3);
 }
@@ -286,8 +286,8 @@ u8* TomatoSlap_Construct(u8* p) {
     *(s32*)(p + 0x3D8) = 0;
     *(s32*)(p + 0x3DC) = -1;
     *(s32*)(p + 0x3E0) = -1;
-    fn_801F8110(p + 0x3E4, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F61AC(p + 0x868, *(s32*)(lbl_803C4298 + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(p + 0x3E4, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x868, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x924) = 0;
     *(s32*)(p + 0x928) = 0;
     *(s32*)(p + 0x92C) = 0;
@@ -912,7 +912,7 @@ void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt) {
 }
 
 // 0x8003B834
-// Updates the highlight: a timer at +0x478 feeds +0x3EC, a 2D direction from fn_801F916C
+// Updates the highlight: a timer at +0x478 feeds +0x3EC, a 2D direction from MultidirectionalSpikeRecognizer_PickDirection
 // selects one of four textures (plus the matching UIElement_AttachAnimPlayer / fn_801AB7F0 calls).
 void TomatoSlap_UpdateDirection(u8* arg0) {
     if (*(u8*)(arg0 + 0x474) != 0) {
@@ -923,8 +923,8 @@ void TomatoSlap_UpdateDirection(u8* arg0) {
     }
     s32 v;
     if (*(u8*)(arg0 + 0x474) != 0) {
-        f32 out[3];   // fn_801F916C writes three floats; x and y are used
-        fn_801F916C(out, arg0 + 0x3E4, 0);
+        f32 out[3];   // MultidirectionalSpikeRecognizer_PickDirection writes three floats; x and y are used
+        MultidirectionalSpikeRecognizer_PickDirection(out, arg0 + 0x3E4, 0);
         if (!(out[1] >= lbl_805FCFAC)) {
             v = 2;
         } else if (out[1] > lbl_805FCFAC) {

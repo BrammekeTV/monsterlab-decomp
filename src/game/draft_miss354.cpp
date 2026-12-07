@@ -453,7 +453,7 @@ void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32
 // Allocates one 128-byte-aligned block for the four texture planes of every mixer slot, inits
 // the texture objects over it, then lays out the two trailing lookup textures.
 // Returns 1 on success, 0 if the size is out of range or the allocation failed.
-s32 fn_80205454(u8* arg0) {
+s32 Movie_AllocPlaneTextures(u8* arg0) {
     s32 planeB;
     s32 planeA;
     s32 planeC;

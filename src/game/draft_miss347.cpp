@@ -88,7 +88,7 @@ extern "C" {
 // 0x801C9C0C
 // Particle step: starts the fade (flag 0x10) once the age passes (1 - fadeStart) * lifetime, then
 // advances the stored value with a randomised rate and updates the reciprocal/derived fields.
-void fn_801C9C0C(u8* arg0, f32 dt) {
+void Particle_Step(u8* arg0, f32 dt) {
     u32 flags = *(u32*)(arg0 + 0x0);
     if ((flags & 1) && !((flags >> 4) & 1)) {
         u8* cfg = *(u8**)(arg0 + 0x5C);
@@ -171,7 +171,7 @@ void Vec4ClampBetween(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
 // 0x801D77C0
 // Fills the 0x120-byte debug vertex buffer with a quarter-circle arc (16 steps of sin/cos, w = 1),
 // then duplicates the first arc point at +0x110.
-void fn_801D77C0(void) {
+void DebugDraw_BuildArc(void) {
     u8* p = lbl_8047D378 + 0x10;
     *(f32*)(lbl_8047D378 + 0x4) = 0.0f;
     *(f32*)(lbl_8047D378 + 0x8) = 0.0f;
@@ -228,7 +228,7 @@ void Fog_ApplyRecord(u8* arg0) {
 // 0x801D8090
 // Fills the 34-record ring vertex table with sin/cos pairs (even steps give w = 0, odd w = 1) and
 // duplicates the first two records at +0x200.
-void fn_801D8090(void) {
+void Beam_BuildRingVerts(void) {
     u8* p = lbl_8047D498;
     for (s32 i = 0; i < 0x22; i += 2) {
         f32 ang = 1.5707964f * (0.25f * (f32)i);
@@ -265,7 +265,7 @@ void fn_801D8090(void) {
 // Sets up the four hardware lights with zero/default parameters (position and direction run
 // through the 3x4 matrix, colour, attenuation), then draws the preview object: clears, resets the
 // camera record of arg0's object and renders it. (Dead stack stores of the original omitted.)
-void fn_801DAAFC(u8* arg0) {
+void HardwareLights_Reset(u8* arg0) {
     f32 z = 0.0f;
     f32 one = 1.0f;
     f32 nz = -0.0f;

@@ -10,7 +10,7 @@ u64   __shr2u(s32, s32, s32);                                   // 0x8032F9C4
 
 u8*   fn_80208CE8(void);                                        // 0x80208CE8
 void  fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
-s32   fn_8020AB5C(const char* name, s32 flag);                  // 0x8020AB5C
+s32   Music_StartByName(const char* name, s32 flag);                  // 0x8020AB5C
 void  fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 void  VoiceUpdateDistanceVolume(u8* voice, u8* arg);                          // 0x8020B1E0
 s32 fn_8020B548(u8* pa, u8* pb);                                        // 0x8020B548 (sort comparator)
@@ -20,10 +20,10 @@ u32   RandomU32(void);                                          // 0x80143460
 BOOL  ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 s32   fn_801FF154(u8* audio, void* desc);                       // 0x801FF154
-s32   fn_801FF090(u8* audio, void* desc);                       // 0x801FF090
-s32   fn_801FE52C(u8* audio, void* desc, s32 c);                // 0x801FE52C
-void  fn_801FF6A4(u8* audio, s32 handle, s32 v);                // 0x801FF6A4
-void  fn_801FD95C(u8* audio, f32 a, f32 b);                     // 0x801FD95C
+s32   Audio_PlayOnZone(u8* audio, void* desc);                       // 0x801FF090
+s32   Audio_StartSound(u8* audio, void* desc, s32 c);                // 0x801FE52C
+void  Audio_SetSlotCallback(u8* audio, s32 handle, s32 v);                // 0x801FF6A4
+void  Audio_UpdateMusicDuck(u8* audio, f32 a, f32 b);                     // 0x801FD95C
 
 extern u8   gAudio[];                                           // audio manager
 extern u8   gWorldState[];                                      // 0x803E6D00
@@ -106,7 +106,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
             fn_801FFC04(gAudio, lbl_805F9978);
         } else {
             lbl_805FBBB3 = 0;
-            fn_8020AB5C((const char*)lbl_80559CF8, lbl_805FBBA8);
+            Music_StartByName((const char*)lbl_80559CF8, lbl_805FBBA8);
             lbl_805F9978 = Clamp01(lbl_805F997C);
             fn_801FFC04(gAudio, lbl_805F9978);
         }
@@ -179,15 +179,15 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
                         }
                     } else if (flags & 1) {
                         d.obj = v + 8;
-                        *(s32*)(v + 0x14) = fn_801FF090(gAudio, &d);
+                        *(s32*)(v + 0x14) = Audio_PlayOnZone(gAudio, &d);
                     } else {
-                        *(s32*)(v + 0x14) = fn_801FE52C(gAudio, &d, 0);
+                        *(s32*)(v + 0x14) = Audio_StartSound(gAudio, &d, 0);
                     }
                     PortSoundLogRecord(snd, *(s32*)(v + 0x14));   // PC port: PORT_SOUND_LOG
                 }
             }
             s32 h = *(s32*)(v + 0x14);
-            if (h != -1) fn_801FF6A4(gAudio, h, *(s32*)(v + 0x20));
+            if (h != -1) Audio_SetSlotCallback(gAudio, h, *(s32*)(v + 0x20));
         }
     }
     for (i = last + 1; i < 0x100; i++) {
@@ -198,7 +198,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
             *(s32*)(v + 0x14) = -1;
         }
     }
-    fn_801FD95C(gAudio, farg0, farg1);
+    Audio_UpdateMusicDuck(gAudio, farg0, farg1);
 }
 
 }  // extern "C"

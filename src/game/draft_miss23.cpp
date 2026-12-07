@@ -22,7 +22,7 @@ BOOL   fn_80142358(void);                                   // 0x80142358
 BOOL   ScreenSet_HasScreen(void* set, void* w);
 s32    UIElement_SetHitTestFlag(void* el, u32 flag);
 
-void   fn_801E4918(u8* obj, s32 a, f32 t);                  // 0x801E4918
+void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                  // 0x801E4918
 
 s32    SirLoader_PumpRead(u8* ent, s32 flag, f32 t);               // 0x801E6FAC
 
@@ -93,7 +93,7 @@ void SirFinishLoad(void* loader_, void** handle) {
         if ((h >> 7) != *(u32*)(slot + 0x74)) slot = NULL;
     }
     while (slot != NULL && *(s32*)(slot + 0x4) != 0) {
-        fn_801E4918(lbl_8048A8B4, 1, 0.0f);
+        AsyncFile_PumpQueue(lbl_8048A8B4, 1, 0.0f);
         if (*(s32*)(loader + 0x10) >= 0 && *(s32*)(loader + 0x14) >= 0) {
             u8* ent = RingEntry(loader, *(s32*)(loader + 0x14));
             while (ent != NULL && *(s32*)(ent + 0x70) != 0) {
@@ -111,7 +111,7 @@ void SirFinishLoad(void* loader_, void** handle) {
 // 0x8018A5F4
 // Initialises the record: three 0x24-byte sub-records at +4/+0x28/+0x4C (ids -1, scales 0.075,
 // 1.0, flag 0x20000) followed by the remaining state fields.
-void fn_8018A5F4(void* arg) {
+void AnimActor_InitSlots(void* arg) {
     u8* p = (u8*)arg;
     *(s32*)(p + 0x4) = -1;
     *(s32*)(p + 0x8) = 0;

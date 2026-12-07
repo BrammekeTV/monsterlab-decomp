@@ -107,7 +107,7 @@ u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
 u8*    fn_801B3308(void);                                        // 0x801B3308
 void   fn_801B3378(u8* p, u32 key);                              // 0x801B3378
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
-void   fn_801BF398(u8* list, u8* item);                          // 0x801BF398
+void   LightningTree_Free(u8* list, u8* item);                          // 0x801BF398
 u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr);   // 0x801C7B20
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 u8*    fn_801D8D80(char* path, const char* name);                // 0x801D8D80 (texture file load)
@@ -344,7 +344,7 @@ void TriggerEndCamera(u8* trigger, s32 immediate) {
     for (s32 i = 0; i < 2; i++) {
         u8* item = *(u8**)(t + 0x17C + i * 4);
         if (item != NULL) {
-            fn_801BF398(lbl_8047C790, item);
+            LightningTree_Free(lbl_8047C790, item);
             *(u8**)(t + 0x17C + i * 4) = NULL;
         }
     }

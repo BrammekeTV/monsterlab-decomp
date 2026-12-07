@@ -18,9 +18,9 @@ u8* fn_801B3308(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
-u8* fn_801F9544(u8* p, s32 a4);                                   // 0x801F9544
+u8* SpikeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F9544
 
-u8* fn_801F9D3C(u8* p, s32 a);                                    // 0x801F9D3C
+u8* CyclicRotationRecognizer_Construct(u8* p, s32 a);                                    // 0x801F9D3C
 }
 
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
@@ -107,7 +107,7 @@ void* fn_80209814(void* v);                                                     
 
 void  fn_8020A398(s32 handle);                                                         // 0x8020A398
 
-s32   fn_8020A9A8(s32 handle);                                                         // 0x8020A9A8
+s32   SoundVoice_IsActive(s32 handle);                                                         // 0x8020A9A8
 
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 
@@ -275,8 +275,8 @@ u8* FieldRepair_Init(u8* p) {
         *(s32*)(e + 0x24) = 0;
         *(u8*)(e + 0x19) = 0;
     }
-    fn_801F9D3C(p + 0x21C, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F9544(p + 0x31C, *(s32*)(lbl_803C4298 + 0x38));
+    CyclicRotationRecognizer_Construct(p + 0x21C, *(s32*)(lbl_803C4298 + 0x38));
+    SpikeRecognizer_Construct(p + 0x31C, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x3D4) = 0;
     *(f32*)(p + 0x3D0) = 1.0f;
     lbl_805FAFD8 = p;
@@ -396,7 +396,7 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
     }
     if (allFull != 0 || *(f32*)(arg0 + 0x6C) < lbl_805FCBB0) {
         EnsureVoiceSfxHandle();
-        if (fn_8020A9A8(*(s32*)(arg0 + 0x98)) != 0) fn_8020A398(*(s32*)(arg0 + 0x98));
+        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) != 0) fn_8020A398(*(s32*)(arg0 + 0x98));
         *(s32*)(arg0 + 0x98) = -1;
         EventSend(gEventMgr, *(void**)(arg0 + 0x9C), NULL, 0x7A104E9Du, 0, 0, 1, 0);
         for (s32 i = 0; i < 3; i++) {
@@ -452,13 +452,13 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
     (*(VFnSelf*)(*(u8**)(arg0 + 4) + 0x6C))(arg0);
     if ((f32)fabs(*(f32*)(lbl_805FAFD8 + 0xAC)) > lbl_805FCBB0) {
         EnsureVoiceSfxHandle();
-        if (fn_8020A9A8(*(s32*)(arg0 + 0x98)) == 0) {
+        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) == 0) {
             EnsureVoiceSfxHandle();
             *(s32*)(arg0 + 0x98) = PlaySound(0xC7D94A2Du, 0, 0, 0, 0, 0);
         }
     } else if (*(s32*)(arg0 + 0x90) == 0) {
         EnsureVoiceSfxHandle();
-        if (fn_8020A9A8(*(s32*)(arg0 + 0x98)) != 0) fn_8020A398(*(s32*)(arg0 + 0x98));
+        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) != 0) fn_8020A398(*(s32*)(arg0 + 0x98));
         *(s32*)(arg0 + 0x98) = -1;
     }
 }

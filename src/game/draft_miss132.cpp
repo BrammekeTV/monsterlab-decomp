@@ -45,7 +45,7 @@ u8*   fn_80097590(u8* p, s32 del);                                    // 0x80097
 void  AstralRift_SetupZone(u8* self);                                          // 0x80099D08
 u8*   AstralObstacleList_Construct(u8* p);                                             // 0x8009B264
 void AstralObstacleList_Collect(u8* self);                                             // 0x8009B320
-u8*   fn_8009BE14(u8* p);                                             // 0x8009BE14
+u8*   AstralTrack_Construct(u8* p);                                             // 0x8009BE14
 void  fn_8010B16C(u8* p);                                             // 0x8010B16C
 void* SegmentPath_Delete(void* p, s32 del);                                  // 0x8010B184
 u8*   NISCamera_GetProp(u8* p);                                             // 0x800E4BFC
@@ -56,12 +56,12 @@ void  AnimActor_Update(u8* obj, f32 t);                                    // 0x
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                 // 0x801AC184
 void* MemAllocCounted(s32 n);                                             // 0x801D40E0
 
-u8* fn_801F61AC(u8* arg0, s32 arg1);                                      // 0x801F61AC
-u8* fn_801F6848(u8* arg0, s32 arg1);                                      // 0x801F6848
-u8* fn_801F7800(u8* p, s32 a4);                             // 0x801F7800
-void  fn_801F94B0(u8* p, s32 v);                                      // 0x801F94B0
-u8*   fn_801F9544(u8* p, s32 a4);                                     // 0x801F9544
-void  fn_801FAAE0(u8* p, s32 a);                                      // 0x801FAAE0
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F61AC
+u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F6848
+u8* ThrowRecognizer_Construct(u8* p, s32 a4);                             // 0x801F7800
+void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                      // 0x801F94B0
+u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                     // 0x801F9544
+void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                      // 0x801FAAE0
 u8*   fn_802168DC(u8* p);                                             // 0x802168DC
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
 
@@ -103,8 +103,8 @@ extern "C" {
 u8* fn_800756E0(u8* arg0) {
     ExperimentBase_Construct(arg0, 1);
     *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
-    fn_801FAAE0(arg0 + 0x8C, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801FAAE0(arg0 + 0x14C, *(s32*)(lbl_803C4298 + 0x38));
+    DrumMotionRecognizer_Construct(arg0 + 0x8C, *(s32*)(lbl_803C4298 + 0x38));
+    DrumMotionRecognizer_Construct(arg0 + 0x14C, *(s32*)(lbl_803C4298 + 0x38));
     fn_8032F1E8(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
     *(s32*)(arg0 + 0x5D4) = 0;
     for (u8* e = arg0 + 0x5D8; e < arg0 + 0x6B8; e += 0x38) {
@@ -223,7 +223,7 @@ u8* fn_8007D4DC(u8* arg0) {
     *(f32*)(arg0 + 0xB8) = 0.0f;
     *(f32*)(arg0 + 0xBC) = 0.0f;
     *(u8*)(arg0 + 0xC0) = 0;
-    fn_801F7800(arg0 + 0xC8, *(s32*)(lbl_803C4298 + 0x38));
+    ThrowRecognizer_Construct(arg0 + 0xC8, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(arg0 + 0x1F4) = 0;
     *(s32*)(arg0 + 0x298) = 0;
     *(s32*)(arg0 + 0x29C) = 0;
@@ -278,7 +278,7 @@ u8* fn_80086BE8(u8* arg0) {
     *(f32*)(arg0 + 0x3B4) = 0.0f;
     *(s32*)(arg0 + 0x3B8) = 0;
     *(f32*)(arg0 + 0x3BC) = 0.0f;
-    fn_801F61AC(arg0 + 0x3C0, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x3C0, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(arg0 + 0x494) = 0;
     *(f32*)(arg0 + 0x484) = 0.0f;
     *(f32*)(arg0 + 0x488) = 0.0f;
@@ -290,7 +290,7 @@ u8* fn_80086BE8(u8* arg0) {
     *(s32*)(arg0 + 0x4A4) = 0;
     *(s32*)(arg0 + 0x4A8) = 5;
     *(f32*)(arg0 + 0x4AC) = 0.0f;
-    fn_801F9544(arg0 + 0x730, *(s32*)(lbl_803C4298 + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x730, *(s32*)(lbl_803C4298 + 0x38));
     *(u8*)(arg0 + 0x7E4) = 0;
     *(f32*)(arg0 + 0x7E8) = 0.0f;
     *(s32*)(arg0 + 0x7EC) = 0;
@@ -326,7 +326,7 @@ u8* fn_8008ED38(u8* arg0) {
     fn_802168DC(arg0 + 0x2A8);
     *(s32*)(arg0 + 0x354) = 1;
     *(s32*)(arg0 + 0x358) = 0;
-    fn_801F94B0(arg0 + 0x35C, *(s32*)(lbl_803C4298 + 0x38));
+    DirectionalSpikeRecognizer_Construct(arg0 + 0x35C, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(arg0 + 0x7E0) = -1;
     *(u8*)(arg0 + 0x7E4) = 0;
     *(f32*)(arg0 + 0x7E8) = 0.0f;
@@ -370,8 +370,8 @@ u8* fn_800940BC(u8* arg0) {
     *(s32*)(arg0 + 0x1B4) = 0;
     *(s32*)(arg0 + 0x1D8) = 0;
     *(s32*)(arg0 + 0x1DC) = 0;
-    fn_801F9544(arg0 + 0x1E0, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F6848(arg0 + 0x294, *(s32*)(lbl_803C4298 + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x1E0, *(s32*)(lbl_803C4298 + 0x38));
+    PlanarTiltDetector_Construct(arg0 + 0x294, *(s32*)(lbl_803C4298 + 0x38));
     *(f32*)(arg0 + 0x358) = 0.0f;
     *(f32*)(arg0 + 0x35C) = 0.0f;
     *(f32*)(arg0 + 0x360) = 0.0f;
@@ -404,7 +404,7 @@ u8* fn_80099AF4(u8* arg0) {
     *(f32*)(arg0 + 0x8C) = 0.0f;
     *(f32*)(arg0 + 0x94) = 0.0f;
     *(s32*)(arg0 + 0x98) = -1;
-    fn_8009BE14(arg0 + 0x9C);
+    AstralTrack_Construct(arg0 + 0x9C);
     AstralObstacleList_Construct(arg0 + 0x180);
     *(s32*)(arg0 + 0x198) = 0;
     *(s32*)(arg0 + 0x19C) = 0;

@@ -304,7 +304,7 @@ void fn_801A9A94(f32* arg0, u8* arg1, f32* arg2) {
 
 // 0x801C5E30
 // Counts the lines of a text blob (first line plus every line following a blank one).
-void fn_801C5E30(char* arg0) {
+void Subtitles_CountBlocks(char* arg0) {
     char buf[0x80];
     char* p = arg0;
     s32 count = 1;
@@ -329,7 +329,7 @@ void fn_801C5E30(char* arg0) {
 // Parses a subtitle-style block: line 2 holds "h:m:s,ms-..." start and end times (written as
 // floats to out+0 / out+4), then the text lines up to the next blank line are split into a
 // pointer array (out+8, count at out+0xC). Returns the position after the block.
-char* fn_801C5F9C(char* arg0, u8* arg1) {
+char* Subtitles_ParseBlock(char* arg0, u8* arg1) {
     char buf[0x80];
     char* line2;
     char* line3;

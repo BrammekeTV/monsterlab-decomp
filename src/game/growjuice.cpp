@@ -278,7 +278,7 @@ void fn_801458B0(f32* quat, f32* a, f32* b);                            // 0x801
 
 void PtrListAddUnique(u8* p, u8* q);                                         // 0x801B3310
 
-void fn_801F8628(u8* obj, s8* src, s32 n);                              // 0x801F8628
+void MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);                              // 0x801F8628
 
 void fn_801F8F34(u8* p, f32 v);                                         // 0x801F8F34
 
@@ -976,7 +976,7 @@ void GrowJuice_ResetGame(u8* arg0) {
     src[0] = 0;
     src[1] = -1;
     src[2] = 0;
-    fn_801F8628(arg0 + 0x21C, src, 1);
+    MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x21C, src, 1);
     *(s32*)(arg0 + 0x2B4) = 1;
     PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
     PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);

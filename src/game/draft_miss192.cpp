@@ -49,7 +49,7 @@ u8* AttackSequence_Init(u8* p);                                         // 0x800
 s32 fn_800508D0(void);                                          // 0x800508D0
 void ConversationAimCamera(void);                                         // 0x800508EC
 void ConversationCameraUpdate(f32 a0);                                       // 0x80050EB0
-u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
+u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
 u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
 void* fn_800E60BC(void);                                        // 0x800E60BC
 void* QuestFormatIconName(s8 arg0);                                          // 0x8011ECCC
@@ -168,7 +168,7 @@ static void ConversationIntroResetFighters(void) {
             for (s32 i = 0; i < 5; i++) {
                 u8* f = *(u8**)(slot + 0xC50);
                 if (f != NULL) {
-                    fn_8004EDD0(f, 0, 0);
+                    Entity_CompositeCharacterPart_SetActive(f, 0, 0);
                 }
                 slot += 4;
             }

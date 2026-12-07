@@ -268,7 +268,7 @@ void fn_801D56A4(void) {
 // 0x801F76D4
 // Scans the value array (+0x10) over the index range [start, end] for the best (max) entry,
 // counting ties, and writes the summary record into arg1 (range, best, averages).
-void fn_801F76D4(u8* arg0, u8* arg1) {
+void ThrowRecognizer_FindPeak(u8* arg0, u8* arg1) {
     s32 start;
     s32 end;
     s32 best;

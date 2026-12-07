@@ -206,7 +206,7 @@ void CollisionPrimitive_OBBox_UpdateTransform(u8* obj, s32 snap) {
 // Movie packet reader loop: reads packets from the player (virtual slot 0x1C), drops ring
 // entries the packet list has passed, tracks the sequence numbers (lbl_804FB698) and copies the
 // packet for the current sequence into the movie packet ring. Runs while lbl_805FB998 is set.
-s32 fn_801F43B0(void) {
+s32 Movie_ReadPackets(void) {
     u8 pkt[0x400];
     s32 got;
     lbl_805FB998 = 1;
@@ -306,7 +306,7 @@ s32 fn_801F43B0(void) {
 // 0x801F8A00
 // Per-frame update of a hit tracker: counts the timers down and sweeps the path segments
 // (newest first) against the six planes of the object, recording the best crossing in +0x474.
-void fn_801F8A00(u8* obj, f32 dt) {
+void MultidirectionalSpikeRecognizer_Recognize(u8* obj, f32 dt) {
     f32 t0 = *(f32*)(obj + 0x3F0);
     if (t0 >= lbl_806001DC) {
         *(f32*)(obj + 0x3F0) = t0 + dt;

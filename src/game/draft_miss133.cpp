@@ -47,13 +47,13 @@ void   fn_801455E0(f32* out, u8* quat);                // 0x801455E0
 u8*    fn_801B3308(void);                              // 0x801B3308
 void   PtrListAddUnique(u8* p, u8* q);                      // 0x801B3310
 void*  MemAllocCounted(s32 n);                             // 0x801D40E0
-u8* fn_801F61AC(u8* arg0, s32 arg1);                      // 0x801F61AC
-void fn_801F8628(u8* obj, s8* src, s32 n);               // 0x801F8628
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                      // 0x801F61AC
+void MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);               // 0x801F8628
 void   fn_801F8F34(u8* p, f32 v);                      // 0x801F8F34
 void   fn_801F8FA0(u8* p, f32 v);                      // 0x801F8FA0
-void   fn_801F94B0(u8* p, s32 v);                      // 0x801F94B0
-u8*    fn_801F9544(u8* p, s32 a4);                     // 0x801F9544
-u8*    fn_801F9D3C(u8* p, s32 a);                      // 0x801F9D3C
+void   DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                      // 0x801F94B0
+u8*    SpikeRecognizer_Construct(u8* p, s32 a4);                     // 0x801F9544
+u8*    CyclicRotationRecognizer_Construct(u8* p, s32 a);                      // 0x801F9D3C
 void*  fn_80209814(void* v);                           // 0x80209814
 void   fn_8020A398(s32 handle);                        // 0x8020A398
 
@@ -198,8 +198,8 @@ u8* fn_800A79A0(u8* arg0) {
     *(s32*)(arg0 + 0x90) = 0;
     *(void**)(arg0 + 0x4) = lbl_8035D8B8;
     for (i = 0x94; i <= 0x15C; i += 4) *(s32*)(arg0 + i) = 0;
-    fn_801F61AC(arg0 + 0x160, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F94B0(arg0 + 0x21C, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x160, *(s32*)(lbl_803C4298 + 0x38));
+    DirectionalSpikeRecognizer_Construct(arg0 + 0x21C, *(s32*)(lbl_803C4298 + 0x38));
     *(f32*)(arg0 + 0x6A0) = 0.0f;
     *(s32*)(arg0 + 0x6A4) = 0;
     *(s32*)(arg0 + 0x6A8) = 0;
@@ -229,7 +229,7 @@ u8* fn_800A79A0(u8* arg0) {
     mask[0] = 0;
     mask[1] = -1;
     mask[2] = 0;
-    fn_801F8628(arg0 + 0x21C, mask, 1);
+    MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x21C, mask, 1);
     *(s32*)(arg0 + 0x2B4) = 1;
     PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
     PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
@@ -264,11 +264,11 @@ u8* fn_800B2384(u8* arg0) {
         *(f32*)(e + 0xC) = 0.0f;
         *(f32*)(e + 0x10) = 0.0f;
     }
-    fn_801F61AC(arg0 + 0x1F0, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F9544(arg0 + 0x2AC, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F9D3C(arg0 + 0x360, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F9544(arg0 + 0x460, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F9D3C(arg0 + 0x514, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x1F0, *(s32*)(lbl_803C4298 + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x2AC, *(s32*)(lbl_803C4298 + 0x38));
+    CyclicRotationRecognizer_Construct(arg0 + 0x360, *(s32*)(lbl_803C4298 + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x460, *(s32*)(lbl_803C4298 + 0x38));
+    CyclicRotationRecognizer_Construct(arg0 + 0x514, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(arg0 + 0x614) = 0;
     fn_800B5990(arg0 + 0x620);
     *(f32*)(arg0 + 0x674) = 0.0f;
@@ -311,7 +311,7 @@ u8* fn_800B9AA0(u8* arg0) {
     *(void**)(arg0 + 0x4) = lbl_8035E870;
     *(f32*)(arg0 + 0x90) = 0.0f;
     MysticBrewZones_Init(arg0 + 0x240);
-    fn_801F61AC(arg0 + 0x3BC, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x3BC, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(arg0 + 0x488) = 0;
     for (i = 0x94; i <= 0x120; i += 4) *(s32*)(arg0 + i) = 0;
     for (i = 0x150; i <= 0x16C; i += 4) *(s32*)(arg0 + i) = 0;

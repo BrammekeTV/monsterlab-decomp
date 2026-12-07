@@ -115,7 +115,7 @@ extern "C" {
 // Draws one screen-space textured quad (movie frame) with the TEV set-up for the video planes:
 // 2D position (x, y), scale (sx, sy) applied to the texture size (w, h), constant alpha `a`
 // (>= 0.99 opaque, <= 0.01 transparent). When obj+0x140 is set a fourth plane is blended in.
-void fn_80205894(u8* obj, f32 x, f32 y, f32 sx, f32 sy, f32 a, s32 w, s32 h, s32 flag) {
+void Movie_DrawFrameQuad(u8* obj, f32 x, f32 y, f32 sx, f32 sy, f32 a, s32 w, s32 h, s32 flag) {
     u8 alpha;
     s32 hasExtra;
     u16 c10[4];

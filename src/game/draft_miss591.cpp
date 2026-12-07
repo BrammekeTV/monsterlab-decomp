@@ -9,7 +9,7 @@ typedef u8* (*VGetFn)(u8* self);                      // virtual getter at vtabl
 extern "C" {
 
 void Entity_Prop_Activate(u8* p, s32 a1);                      // 0x80069638
-void fn_8004E8E8(u8* p);                              // 0x8004E8E8
+void Entity_CompositeCharacterPart_PlayAbilityEffects(u8* p);                              // 0x8004E8E8
 void AttachedEffects_ReleaseAll(u8* p, s32 flag);                    // 0x801ED050
 
 extern f32 lbl_805FD670;                              // 0x805FD670 (float)
@@ -46,7 +46,7 @@ void Entity_CompositeCharacterPart_Activate(u8* p, s32 arg1) {
         }
         u8* sub = *(u8**)(p + 0x4);
         *(s32*)(sub + 0x20) |= 2;
-        fn_8004E8E8(p);
+        Entity_CompositeCharacterPart_PlayAbilityEffects(p);
     } else {
         if ((*(VGetFn*)(*(u8**)p + 0xc))(p) != NULL) {
             u8* q = (*(VGetFn*)(*(u8**)p + 0xc))(p);

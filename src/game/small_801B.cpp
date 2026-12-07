@@ -7,7 +7,7 @@ void  BufferFree(void* p);                                      // 0x801D4980
 void  WPADControlMotor(s32 chan, u32 command);                  // 0x80272E3C
 void  fn_80234418(void* p);                                     // 0x80234418
 void  NodePool_FreeBlocks(void* p);                                     // 0x801EB748
-void  fn_801B3430(u8* a3, s32 a4);                              // 0x801B3430
+void  ControllerAction_Construct(u8* a3, s32 a4);                              // 0x801B3430
 void  fn_801B3940(void* p);                                     // 0x801B3940
 void  fn_801B7524(void* p);                                     // 0x801B7524
 
@@ -137,9 +137,9 @@ u8* ControllerAction_Delete(u8* p, s32 del) {
 }
 
 // 0x801B35C8
-// Calls the base constructor fn_801B3430, then sets the vtable.
-u8* fn_801B35C8(u8* p, s32 a4) {
-    fn_801B3430(p, a4);
+// Calls the base constructor ControllerAction_Construct, then sets the vtable.
+u8* PositionDetector_Construct(u8* p, s32 a4) {
+    ControllerAction_Construct(p, a4);
     *(u8**)p = lbl_80383C90;
     return p;
 }
@@ -155,9 +155,9 @@ u8* PositionDetector_Delete(u8* p, s32 del) {
 }
 
 // 0x801B365C
-// Calls the base constructor fn_801B3430, then sets the vtable, clears the flag at +0x90 and sets the float at +0x94.
-u8* fn_801B365C(u8* p, s32 a4) {
-    fn_801B3430(p, a4);
+// Calls the base constructor ControllerAction_Construct, then sets the vtable, clears the flag at +0x90 and sets the float at +0x94.
+u8* MotionRecognizer_Construct(u8* p, s32 a4) {
+    ControllerAction_Construct(p, a4);
     f32 v = lbl_805FFB10;
     *(u8**)p = lbl_80383CC0;
     *(u8*)(p + 0x90) = 0;

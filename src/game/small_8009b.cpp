@@ -12,7 +12,7 @@ void  RobotEvolutionSmasher_Reset(u8* p);                                       
 void  ReactorFastener_SetLeakLevel(u8* p, s32 b);                                  // 0x800980F8
 void  ReactorHeart_SetTargetLeak(u8* p, s32 b);                                  // 0x800995AC
 void  ReactorHeart_SetMagnetLight(u8* p, s32 b);                                  // 0x80099874
-void  fn_801F94B0(u8* p, s32 v);                                  // 0x801F94B0
+void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                  // 0x801F94B0
 extern f32 lbl_805FDB28;                                          // 0x805FDB28 (float)
 extern f32 lbl_805FDB64;                                          // 0x805FDB64 (float)
 extern f32 lbl_805FDB80;                                          // 0x805FDB80 (float)
@@ -190,13 +190,13 @@ u8* Entity_ReactorLeakLight_Delete(u8* p, s32 del) {
 }
 
 // 0x80098BD8
-// Constructor: base ctor fn_800690D4, vtable lbl_8035C638, clears +0x264, then fn_801F94B0 on +0x268. Returns obj.
+// Constructor: base ctor fn_800690D4, vtable lbl_8035C638, clears +0x264, then DirectionalSpikeRecognizer_Construct on +0x268. Returns obj.
 void* fn_80098BD8(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     fn_800690D4(p, a, params, b);
     *(u8**)(p + 0x0) = lbl_8035C638;
     *(s32*)(p + 0x264) = 0;
-    fn_801F94B0(p + 0x268, *(s32*)(lbl_803C4298 + 0x38));
+    DirectionalSpikeRecognizer_Construct(p + 0x268, *(s32*)(lbl_803C4298 + 0x38));
     return obj;
 }
 }

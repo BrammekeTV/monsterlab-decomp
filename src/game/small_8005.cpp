@@ -32,7 +32,7 @@ extern f32   lbl_805F8738;            // float global
 
 extern "C" {
 void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-void     fn_8020A474(s32 handle);                                // 0x8020A474
+void     SoundVoice_ReleaseSound(s32 handle);                                // 0x8020A474
 void     ConversationAimCamera(void);                                      // 0x800508EC
 void     fn_801B55F4(u8* obj, u8* out, s32 idx);                 // 0x801B55F4
 void     fn_8033B310(s32 value, u8* buf, s32 n);                 // 0x8033B310 (tail-branches to fn_803340F8)
@@ -56,7 +56,7 @@ static u8* ConversationRegs(void) {
 static void ConversationStopVoiceHandle(void) {
     void* h = lbl_805FB0F4;
     if (h != 0) {
-        fn_8020A474(*(s32*)h);
+        SoundVoice_ReleaseSound(*(s32*)h);
         lbl_805FB0F4 = 0;
     }
 }

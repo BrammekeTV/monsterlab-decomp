@@ -43,7 +43,7 @@ char*  BattleSideLabel(s32 idx, u8* buf);
 
 void   DebugMenu_AddEntry(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);   // 0x801B381C
 
-void   fn_801B38BC(u8* p);   // 0x801B38BC
+void   DebugMenu_FreeEntries(u8* p);   // 0x801B38BC
 
 const char* PartDefEnumName(s32 idx);   // 0x8020E438
 
@@ -123,7 +123,7 @@ void DebugActionMenu_Build(u8* self, u8* arg1) {
     u8* sel;
     s32 found = 0;
 
-    fn_801B38BC(*(u8**)(self + 0x84));
+    DebugMenu_FreeEntries(*(u8**)(self + 0x84));
     DebugMenu_AddEntry(*(u8**)(self + 0x84), lbl_80358538 + 0x18, NULL, NULL, NULL, NULL,
                 *(void**)((u8*)gCombatOMatic + 0x260), self);
     BattleSideLabel(*(s32*)(arg1 + 0x44), (u8*)nameBuf);   // result unused, the text is in nameBuf

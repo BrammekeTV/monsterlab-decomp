@@ -62,7 +62,7 @@ u8*   fn_801B3308(void);                                        // 0x801B3308
 
 void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
 
-void  fn_801F8628(u8* obj, s8* src, s32 n);                     // 0x801F8628
+void  MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);                     // 0x801F8628
 
 void  fn_801F8F34(u8* p, f32 v);                                // 0x801F8F34
 
@@ -1264,7 +1264,7 @@ s32 Stitching_Aim_Init(u8* obj, u8* arg1) {
     mask[0] = 0;
     mask[1] = -1;
     mask[2] = 0;
-    fn_801F8628(obj + 0x334, mask, 1);
+    MultidirectionalSpikeRecognizer_SetAxisDirections(obj + 0x334, mask, 1);
     *(s32*)(obj + 0x3CC) = 1;
     PtrListAddUnique(fn_801B3308(), obj + 0x278);
     PtrListAddUnique(fn_801B3308(), obj + 0x334);

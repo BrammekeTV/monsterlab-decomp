@@ -236,7 +236,7 @@ void fn_80202CAC(void) {
 // 0x80203E8C
 // Fills the default parameter blocks of two effect objects (at +0x206D0.. and +0x20910..) and
 // initialises them through two different init paths depending on lbl_805FBA9C == 2.
-void fn_80203E8C(void) {
+void Audio_InitEffectDefaults(void) {
     u8* base = lbl_804FDAA0 + 0x20000;
     u8* a = base + 0x6D0;
     u8* b = base + 0x910;

@@ -37,8 +37,8 @@ s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev);   // 0x801
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 u8*   fn_801D6D78(void);                                              // 0x801D6D78 (camera record: 3x3 matrix at +0, translation at +0x24)
-s32   fn_801E4FE0(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
-BOOL  fn_801E51AC(u8* obj, u32* handle);                              // 0x801E51AC
+s32   AsyncFile_QueueRead(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
+BOOL  AsyncFile_IsRequestDone(u8* obj, u32* handle);                              // 0x801E51AC
 s32   fn_801E6EB8(u8* p);                                             // 0x801E6EB8
 s32   fn_801E6F08(u8* p);                                             // 0x801E6F08
 s32   fn_801E6F78(u8* p);                                             // 0x801E6F78
@@ -308,7 +308,7 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
     }
     if (*(s32*)(p + 0x44) == 0) {
         u32 h = *(u32*)(p + 0x50);
-        if (fn_801E51AC(lbl_8048A8B4, &h) != 0 && *(s32*)p == 0) return 1;
+        if (AsyncFile_IsRequestDone(lbl_8048A8B4, &h) != 0 && *(s32*)p == 0) return 1;
         return 0;
     }
     OSThread* th = *(OSThread**)(p + 0x84);
@@ -325,11 +325,11 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
             lbl_805FB8C8[0] = 1;
             buf[off + 4] = 0xA9;
             *(u8**)(p + 0x78) = buf;
-            *(s32*)(p + 0x50) = fn_801E4FE0(lbl_8048A8B4, *(s32*)(p + 0x54), buf, (len + 0x1F) & 0xFFFFFFE0u,
+            *(s32*)(p + 0x50) = AsyncFile_QueueRead(lbl_8048A8B4, *(s32*)(p + 0x54), buf, (len + 0x1F) & 0xFFFFFFE0u,
                                              *(s32*)(p + 0x68));
         }
         u32 h = *(u32*)(p + 0x50);
-        if (fn_801E51AC(lbl_8048A8B4, &h) != 0) {
+        if (AsyncFile_IsRequestDone(lbl_8048A8B4, &h) != 0) {
             u32 n = *(u32*)(p + 0x7C);
             u32 rem = *(u32*)(p + 0x60) - *(u32*)(p + 0x14);
             *(u8**)(p + 0xC) = *(u8**)(p + 0x78);
@@ -355,7 +355,7 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
         u32 n = *(u32*)(p + 0x7C);
         u32 rem = *(u32*)(p + 0x60) - *(u32*)(p + 0x14);
         if (!(n < rem)) n = rem;
-        *(s32*)(p + 0x50) = fn_801E4FE0(lbl_8048A8B4, *(s32*)(p + 0x54), *(u8**)(p + 0x78), (n + 0x1F) & 0xFFFFFFE0u,
+        *(s32*)(p + 0x50) = AsyncFile_QueueRead(lbl_8048A8B4, *(s32*)(p + 0x54), *(u8**)(p + 0x78), (n + 0x1F) & 0xFFFFFFE0u,
                                          *(s32*)(p + 0x68) + (s32)(*(u32*)(p + 0x14) >> 11));
     }
     return 0;

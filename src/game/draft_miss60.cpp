@@ -52,7 +52,7 @@ void   fn_800C719C(u8* entry);                                         // 0x800C
 
 s32    PointVsTaperedCapsule(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
 void   fn_800E6684(u8* self);                                          // 0x800E6684
-void   fn_800E6CD0(u8* self);                                          // 0x800E6CD0
+void   PartInfoPanel_Refresh(u8* self);                                          // 0x800E6CD0
 s32    fn_80109A0C(s32 id);                                            // 0x80109A0C
 
 s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
@@ -62,7 +62,7 @@ BOOL   ScreenSet_HasScreen(void* set, void* w);                                /
 void   fn_801B4EA4(u8* obj, s32 flag);                                 // 0x801B4EA4
 s32    VerletSystem_Step(u8* obj, f64 dt);                                   // 0x801D0C04
 
-u8*    fn_801DB2E4(u8* p, u32 key);                                    // 0x801DB2E4
+u8*    TemplateTable_Find(u8* p, u32 key);                                    // 0x801DB2E4
 void*  fn_801DB194(u8* tmpl);                                          // 0x801DB194
 
 void   SaveRemoveNotice(u8* p, u32 id);
@@ -299,7 +299,7 @@ s32 SphereGraph_TestSegments(u8* self, void* arg1, f32* best, f32 dt) {
 // Per-frame update of the on-screen texture/photo widget 0x353388F2: pops it when nothing is
 // queued (count at lbl_805FBBE0+0x8E8 <= 0 and +0x11 clear, releasing the held texture), else
 // pushes it, advances the timer at +0x14, plays the 0x9C543022 transition animation or calls
-// fn_800E6CD0 once the timer passes 1.0 and swaps in a freshly loaded texture from TextureLoadQueue_Poll.
+// PartInfoPanel_Refresh once the timer passes 1.0 and swaps in a freshly loaded texture from TextureLoadQueue_Poll.
 void TexturePopup_Update(u8* self, f32 dt) {
     fn_800E6684(self);
     void* set = ScreenSetsCurrent(gScreenSets);
@@ -333,7 +333,7 @@ void TexturePopup_Update(u8* self, f32 dt) {
                     *(f32*)(self + 0x14) = 0.0f;
                     SaveRemoveNotice(lbl_805FBBE0, *(u32*)(self + 0x24));
                 } else {
-                    fn_800E6CD0(self);
+                    PartInfoPanel_Refresh(self);
                 }
             }
             if (*(u8**)(self + 4) != NULL && fn_80109A0C(*(s32*)(self + 4)) == 0 && *(u8*)(self + 0x11) != 0) {
@@ -524,7 +524,7 @@ void* SpawnPooledEntityFromTemplate(u32 key, f32* pos, s32 flag) {
     f32 px = pos[0];
     f32 py = pos[1];
     f32 pz = pos[2];
-    u8* tmpl = fn_801DB2E4(*(u8**)(*(u8**)gWorldState + 0x1A4) + 0xE4, key);
+    u8* tmpl = TemplateTable_Find(*(u8**)(*(u8**)gWorldState + 0x1A4) + 0xE4, key);
     if (tmpl == NULL) {
         ScopedLockDtor(&lock, -1);
         return NULL;

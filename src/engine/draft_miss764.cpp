@@ -18,7 +18,7 @@ extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
 extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
 
-void fn_80189988(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy);   // 0x80189988
+void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy);   // 0x80189988
 void fn_8017A618(void* p);                  // 0x8017A618
 void WriteCursor_PushU16(u8* stream, s32 v);        // 0x80142E94 (writes a u16 at the stream cursor)
 void WriteCursor_PushU32(u8* stream, s32 v);        // 0x80142EA8 (writes a u32 at the stream cursor)
@@ -392,7 +392,7 @@ void UIFont_ByteSwap(u8* font) {
 // vertex colour, sx/sy divide the half-size border added around the glyph's texture rectangle.
 // Sets up the texture state (BP writes) when the glyph's page changed, then appends 4 vertices
 // (0x18 bytes each: u, v, colour, x, y, z) to the vertex buffer and submits them as one quad.
-void fn_80189988(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy) {
+void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy) {
     u8* tex = *(u8**)(font + glyph[0xE] * 4 + 0x8C);
     f32 h = 0.5f * (f32)font[4];
     s32 ox = (s8)glyph[0xA];
@@ -520,7 +520,7 @@ void UIRfFont_DrawString(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, 
         if (!(old < count)) i = count;
         prev = FontFindGlyph(font, c);
         if (prev != NULL) {
-            fn_80189988(font, prev, col, x, y, sx, sy);
+            UIRfFont_DrawGlyph(font, prev, col, x, y, sx, sy);
             x += (f32)(s32)(s8)prev[8];
             break;
         }
@@ -549,7 +549,7 @@ void UIRfFont_DrawString(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, 
         }
         prev = cur;
         x = x + (f32)kern;
-        fn_80189988(font, cur, col, x, y, sx, sy);
+        UIRfFont_DrawGlyph(font, cur, col, x, y, sx, sy);
         x += (f32)(s32)(s8)cur[8];
     }
 }

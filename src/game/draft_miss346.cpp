@@ -7,7 +7,7 @@
 extern "C" {
 void  AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);  // 0x8018B2CC
 void  Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
-u8* fn_801BEDBC(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent);     // 0x801BEDBC
+u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent);     // 0x801BEDBC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
 u32   RandomU32(void);                                              // 0x80143460
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
@@ -17,8 +17,8 @@ s32   FileStream_Read(u8* file, void* buf, s32 size);                  // 0x8014
 void  FileStream_Close(u8* file);                                       // 0x801469FC
 s32   FileStream_GetSize(u8* file);                                       // 0x80146A58
 void* MemAllocDefault(u32 size);                                   // 0x801D4650
-void  fn_801C5E30(char* text);                                     // 0x801C5E30
-char* fn_801C5F9C(char* line, u8* entry);                          // 0x801C5F9C
+void  Subtitles_CountBlocks(char* text);                                     // 0x801C5E30
+char* Subtitles_ParseBlock(char* line, u8* entry);                          // 0x801C5F9C
 char* fn_80338BC0(char* s, const char* sub);                       // 0x80338BC0 (strstr)
 BOOL  ZoneIsLoaded(void* world, s32 zone);                         // 0x8012F408
 void* ObjAlloc(u32 size);                                          // 0x801D4414
@@ -135,7 +135,7 @@ u8* Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s
     node = (u8*)fn_801EB94C(*(void**)(e1 + 0x68));
     if (node == NULL) return node;
 
-    fn_801BEDBC(node, e1, arg2, arg3, 1, e2);
+    LightningBolt_Construct(node, e1, arg2, arg3, 1, e2);
     *(f32*)(node + 0x4C) = arg2[0];
     *(f32*)(node + 0x50) = arg2[1];
     *(f32*)(node + 0x54) = arg2[2];
@@ -191,7 +191,7 @@ u8* Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s
 // Emits a ribbon segment through center (arg1, +0xC = angle) along the axis dir (arg2): the
 // perpendicular to dir is rotated by the dir/angle quaternion and the trail gets the two end
 // points center +/- rotated * scale, colored from the 4 floats in arg3 (0..1 -> RGBA bytes).
-void fn_801C4F30(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32 scale) {
+void ParticleEmitter_EmitRibbonSegment(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32 scale) {
     Vec3 center = { arg1[0], arg1[1], arg1[2] };
     Vec3 n = Vec3Normalized(*(Vec3*)arg2);
 
@@ -245,14 +245,14 @@ s32 Subtitles_Load(const char* path) {
     s32 off = 0;
     s32 got = FileStream_Read(file, lbl_805FB700, FileStream_GetSize(file));
     ((char*)lbl_805FB700)[got] = 0;
-    fn_801C5E30((char*)lbl_805FB700);
+    Subtitles_CountBlocks((char*)lbl_805FB700);
     lbl_805FB704 = MemAllocDefault((u32)(lbl_805FB708 * 0x10));
 
     char* p = (char*)lbl_805FB700;
     while (p != NULL && *p != 0) {
         u8* entry = (u8*)lbl_805FB704 + off;
         off += 0x10;
-        char* next = fn_801C5F9C(p, entry);
+        char* next = Subtitles_ParseBlock(p, entry);
         p = fn_80338BC0(next, "\n");
         if (p == NULL) p = next + strlen(next);
         if (*p != 0) p++;

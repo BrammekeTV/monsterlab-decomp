@@ -71,7 +71,7 @@ extern "C" {
 // 0x80206B6C
 // Reports a save/IO error code through OSReport (message chosen by code), then calls the
 // registered error callback if there is one.
-void fn_80206B6C(s32 code, const u8* msg) {
+void Save_ReportError(s32 code, const u8* msg) {
     const char* m = (const char*)msg;
     if (msg == NULL) m = lbl_805F9914;
     s32 off;

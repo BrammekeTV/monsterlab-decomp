@@ -31,7 +31,7 @@ void   UIText_ParseColourTags(u8* el, f32 dt);                                  
 u8*    UIRenderModule_TopMatrix(u8* obj);                                                // 0x80196B24 (top of the transform stack)
 u8*    UIRenderModule_TopColor(void* p);                                                // 0x80196C9C (current tint record)
 s32    UIImage_SetVertexColours(u8* obj, f32* colors);                                   // 0x801A1238 (4 vertex colours)
-void   fn_801F76D4(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
+void   ThrowRecognizer_FindPeak(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
 void*  MemAllocDefault(u32 size);                                           // 0x801D4650
 
 void   Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x80052640
@@ -302,7 +302,7 @@ static s32 ClampByteCh(s32 v) {
 
 
 
-// Result of fn_801F76D4 (peak scan over a ring of floats), 0x1C bytes.
+// Result of ThrowRecognizer_FindPeak (peak scan over a ring of floats), 0x1C bytes.
 struct RingScan {
     s32 i0;
     f32 f4;

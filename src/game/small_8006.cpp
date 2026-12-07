@@ -20,7 +20,7 @@ void     operator_delete(void* p);                                              
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 void     AiCharacterJumpTo(u8* p, s32* a, s32 v);                                     // 0x80061A98
 u8*     Entity_Delete(u8* p, s32 del);                                           // 0x801B44AC (base dtor)
-u8* fn_801B4334(u8* arg0, s32 layer, u8* ent, s32 reset);                                                    // 0x801B4334 (base ctor)
+u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                                    // 0x801B4334 (base ctor)
 void fn_801B4944(u8* obj, s32 mode);                                                    // 0x801B4944
 void     fn_80122B00(void* a, u8* b);                                           // 0x80122B00
 u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8006F61C
@@ -124,9 +124,9 @@ void fn_80062C40(void) {
 }
 
 // 0x80062C80
-// Base constructor: calls fn_801B4334, sets the vtable and marks the child at +4 with bits 0x2, state 1.
+// Base constructor: calls Entity_Construct, sets the vtable and marks the child at +4 with bits 0x2, state 1.
 u8* fn_80062C80(u8* p, s32 type, u8* rec, s32 reset) {
-    fn_801B4334(p, type, rec, reset);
+    Entity_Construct(p, type, rec, reset);
     *(void**)p = lbl_80359BC8;
     SetChildStateBits(p, 0x2, 1);
     return p;

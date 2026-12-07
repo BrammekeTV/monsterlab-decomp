@@ -24,7 +24,7 @@ u8*   CyclicRotationRecognizer_Delete(u8* p, s32 del);                          
 u8*   DirectionalMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA8C8
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FAB3C
 void  fn_801F6B78(u8* p, f32* v);                                  // 0x801F6B78
-void  fn_801F916C(f32* out, u8* p, s32 a);                         // 0x801F916C
+void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);                         // 0x801F916C
 const char* GestureTest_DirectionName(u8* p, f32* v);                            // 0x800D2D38
 u8*   fn_800D4B68(u8* p);                                          // 0x800D4B68
 u8*   fn_800D4B74(u8* p, s32 del);                                          // 0x800D4B74
@@ -183,7 +183,7 @@ void GestureTest_PickOrthogonalDir(u8* arg0) {
 }
 
 // 0x800D2B1C
-// Debug text: tracks how long the vector from fn_801F916C stays unchanged (+0x300 time, +0x304
+// Debug text: tracks how long the vector from MultidirectionalSpikeRecognizer_PickDirection stays unchanged (+0x300 time, +0x304
 // last-change time, +0x308 vector, +0x314 count) and formats it into the buffer at arg0.
 void GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 farg0) {
     f32 a[3];
@@ -198,7 +198,7 @@ void GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 farg0) {
         }
     }
     if (*(u8*)(arg1 + 0x90) != 0) {
-        fn_801F916C(a, arg1, 0);
+        MultidirectionalSpikeRecognizer_PickDirection(a, arg1, 0);
         s32 same = 0;
         if (*(f32*)(arg0 + 0x308) == a[0] && *(f32*)(arg0 + 0x30C) == a[1] && *(f32*)(arg0 + 0x310) == a[2]) {
             same = 1;
@@ -211,7 +211,7 @@ void GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 farg0) {
             *(s32*)(arg0 + 0x314) = 1;
             *(f32*)(arg0 + 0x300) = lbl_805FE5B8;
         }
-        fn_801F916C(b, arg1, 0);
+        MultidirectionalSpikeRecognizer_PickDirection(b, arg1, 0);
         *(f32*)(arg0 + 0x308) = b[0];
         *(f32*)(arg0 + 0x30C) = b[1];
         *(f32*)(arg0 + 0x310) = b[2];

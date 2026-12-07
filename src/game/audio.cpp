@@ -55,13 +55,13 @@ extern s32  lbl_805FBB90;           // 0x805FBB90
 
 u8* fn_80208CE8(void);                                          // 0x80208CE8
 
-s32 fn_802099B8(u8* a, s32 b, u8* c, s32 d);                    // 0x802099B8
+s32 SoundVoice_Alloc(u8* a, s32 b, u8* c, s32 d);                    // 0x802099B8
 
 s32 fn_801FF154(u8* audio, void* desc);                         // 0x801FF154
 
-s32 fn_801FF090(u8* audio, void* desc);                         // 0x801FF090
+s32 Audio_PlayOnZone(u8* audio, void* desc);                         // 0x801FF090
 
-s32 fn_801FE52C(u8* audio, void* desc, s32 c);                  // 0x801FE52C
+s32 Audio_StartSound(u8* audio, void* desc, s32 c);                  // 0x801FE52C
 
 u32 RandomU32(void);                                            // 0x80143460
 }
@@ -110,7 +110,7 @@ extern s32  lbl_805FBABC;              // 0x805FBABC (count of unpaused looping 
 
 extern s32  lbl_805FBAE0;              // 0x805FBAE0 (audio busy flag)
 
-s32 fn_8020AB5C(const char* name, s32 flag);                                         // 0x8020AB5C
+s32 Music_StartByName(const char* name, s32 flag);                                         // 0x8020AB5C
 
 extern char lbl_80559CF8[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
 
@@ -175,7 +175,7 @@ void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x80
 extern f32 lbl_806004F4;              // 0x806004F4 (upper volume bound)
 
 extern "C" {
-void fn_8020001C(u8* audio, s32 id, f32 v);                      // 0x8020001C (tail call target, return type assumed void)
+void SoundVoice_SetVolume(u8* audio, s32 id, f32 v);                      // 0x8020001C (tail call target, return type assumed void)
 }
 
 extern "C" f32 fn_801FFC48(void);  // 0x801FFC48
@@ -186,7 +186,7 @@ extern "C" {
 static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
     if (arg0 == NULL || *(u8**)arg0 == NULL || *(s32*)fn_80208CE8() == 0) return -1;
     u8* hdr = *(u8**)arg0;
-    if (hdr != NULL && *(u16*)(hdr + 0xC) != 0) return fn_802099B8(arg0, arg1, arg2, arg3);
+    if (hdr != NULL && *(u16*)(hdr + 0xC) != 0) return SoundVoice_Alloc(arg0, arg1, arg2, arg3);
     if (lbl_805FBBB2[0] != 0) return -1;
     f32 jitter = (f32)*(u8*)(arg0 + 7);
     s32 count = *(u8*)(arg0 + 4);
@@ -243,8 +243,8 @@ static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
     d.f24 = *(f32*)(ent + 0x10);
     d.b29 = *(u8*)(ent + 0x2E);
     if (arg1 != 0) return fn_801FF154(gAudio, &d);
-    if (arg2 != NULL) return fn_801FF090(gAudio, &d);
-    return fn_801FE52C(gAudio, &d, 0);
+    if (arg2 != NULL) return Audio_PlayOnZone(gAudio, &d);
+    return Audio_StartSound(gAudio, &d, 0);
 }
 }
 
@@ -536,7 +536,7 @@ void AudioSetListenerUp(s32 id, const Vec3* v) {
 // the name is copied; otherwise the fade timers are set first. Returns 1 when the name was taken.
 s32 MusicPlay(const char* name, u8 loop, f32 volume) {
     if (name == NULL) return 0;
-    if (lbl_805FBBB3 == 0) return fn_8020AB5C(name, loop);   // r4 is passed on as it came: the stereo flag
+    if (lbl_805FBBB3 == 0) return Music_StartByName(name, loop);   // r4 is passed on as it came: the stereo flag
     if (lbl_805F9974 >= lbl_806004F0) {
         strncpy(lbl_80559CF8, name, 0x7F);
         lbl_80559CF8[0x7F] = 0;
@@ -580,7 +580,7 @@ void SoundSetVolume(s32 id, f32 v) {
     }
 
     if (((u32)id & 0xFFF00000u) != 0x0AB00000u) {
-        fn_8020001C(gAudio, id, c);
+        SoundVoice_SetVolume(gAudio, id, c);
         return;
     }
     idx = (u32)id & 0xFFFFFu;
@@ -597,7 +597,7 @@ void SoundSetVolume(s32 id, f32 v) {
 
     voiceId = *(s32*)(rec + 0x14);
     if (voiceId == -1) return;
-    fn_8020001C(gAudio, voiceId, c);
+    SoundVoice_SetVolume(gAudio, voiceId, c);
 }
 }
 

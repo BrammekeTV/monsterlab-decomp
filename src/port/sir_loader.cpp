@@ -804,7 +804,7 @@ static bool ImagePtrOk(u32 addr, u32 imageSize) {
     return addr == 0 || ImageSpan(addr, 1, imageSize, &off);
 }
 
-// Font data (what a kind 1 font object's +0x08 names; UIRfFont_MeasureString, UIRfFont_DrawString, fn_80189988,
+// Font data (what a kind 1 font object's +0x08 names; UIRfFont_MeasureString, UIRfFont_DrawString, UIRfFont_DrawGlyph,
 // UIFont_ByteSwap): bytes +0x00..+0x07 and +0x0D..., then u16 glyph count +0x08 and kerning count
 // +0x0A, 64 u16 hash buckets at +0x0C, `pages` (byte +3) page texture pointers at +0x8C, glyph
 // records of 0x10 bytes (four u16 first, count + 1 of them) and kerning records of 6 bytes (three
@@ -1283,7 +1283,7 @@ static u32 ActionInstructionWords(u32 word) {
 //              +0x08 pitch, +0x10 float (PlaySoundAt), +0x14 kind, +0x15 / +0x16 distances, +0x17
 //              last pick, +0x2D / +0x2E flags (bytes); +0x0C and +0x18..+0x2B have no reader yet
 //              and are words in the shipped files (0, a hash, zeros)
-//   info:      +0x00 word and +0x04 DSP header (fn_801FE52C: both 0 = not loaded yet), +0x0C u16
+//   info:      +0x00 word and +0x04 DSP header (Audio_StartSound: both 0 = not loaded yet), +0x0C u16
 //              (PlaySoundAt), +0x0E s16 zone (fn_801FF154), +0x18 name (bytes); +0x08 a word (size)
 //   DSP header: fn_80203340
 extern "C" const SirSoundCall kSirSoundCalls[SIR_SOUND_CALLS] = {
@@ -1315,7 +1315,7 @@ static const SirField kSoundGroupFields[] = {
     { 0x34, SIR_PTR, 1 },     // code: next group in the chain
 };
 static const SirField kSoundInfoFields[] = {
-    { 0x00, SIR_PTR, 2 },     // code: word and DSP header, both tested against 0 (fn_801FE52C)
+    { 0x00, SIR_PTR, 2 },     // code: word and DSP header, both tested against 0 (Audio_StartSound)
     { 0x08, SIR_U32, 1 },     // data: a size
     { 0x0C, SIR_U16, 2 },     // code: u16 (PlaySoundAt), s16 zone (fn_801FF154)
     { 0x10, SIR_U32, 2 },     // data: zeros
@@ -1435,13 +1435,13 @@ static SirError ActionRecordsPlan(ImagePlan* plan, const u8* image, u32 imageSiz
 // instance keeps its definition at +0, so the fields are read as *(*(node) + off).
 
 // Entry of the first table (0x70 bytes; "lightning_scrying", ...). The name at +0x08 is text.
-// +0x04 is read byte by byte (the colour, fn_801BEDBC) and is left; +0x58 and +0x60 have no reader
+// +0x04 is read byte by byte (the colour, LightningBolt_Construct) and is left; +0x58 and +0x60 have no reader
 // that cares about their order (+0x60 is only tested against 0) and are left.
 static const SirField kFxBoltFields[] = {
     { 0x00, SIR_U32, 1 },     // code: name hash, the search key (FindRecord in draft_miss346.cpp; sorted when the flag is set)
     { 0x28, SIR_PTR, 1 },     // code: texture (fn_801BF714)
     { 0x2C, SIR_U32, 3 },     // code: draw mode (fn_801BF714 -> fn_801CA7B0), +0x30, +0x34 (Trail_Update)
-    { 0x38, SIR_U32, 1 },     // code: deepest level that still gets branches (fn_801BEDBC; 2 for lightning_boss)
+    { 0x38, SIR_U32, 1 },     // code: deepest level that still gets branches (LightningBolt_Construct; 2 for lightning_boss)
     { 0x3C, SIR_U32, 2 },     // code: Trail_Update
     { 0x44, SIR_F32, 4 },     // code: Trail_Update (+0x44, +0x48, +0x50), fn_801BD278, Lightning_CreateStrand, Lightning_DisplaceBolt (+0x48, +0x4C)
     { 0x54, SIR_F32, 1 },     // code: fn_801BF4B8
@@ -1581,7 +1581,7 @@ static void PoolConvert(SirReloc* r, u8* image, u8* pool, u32 imageSize) {
 // (docs/loader.md, "Entities"): this is a first layer of a much larger object.
 static const SirField kEntityFields[] = {
     { 0x000, SIR_U32, 1 },    // build-time vtable address; the constructor for the type stores the real one
-    { 0x004, SIR_PTR, 1 },    // code: the entity's record (fn_8012F8B8, fn_801B4334)
+    { 0x004, SIR_PTR, 1 },    // code: the entity's record (fn_8012F8B8, Entity_Construct)
     { 0x008, SIR_F32, 3 },    // code: scale; EntitySyncTransform hands +0x08 to the scene object's transform
     { 0x02C, SIR_U32, 2 },    // code: id, which WorldFindZoneEntry compares for every entity of a zone's tables; +0x30 (Entity_PlaySoundFromEmitter)
     { 0x080, SIR_U32, 1 },    // code: fn_801260C8 tests its bits 0x78000000 (0x0003FFFF in the files)
@@ -1591,7 +1591,7 @@ static const SirField kEntityFields[] = {
     { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (LabScan_UpdateTargetPick) aims at the Mechanist's +0x18..+0x20.
                               //       Unconverted it read as the origin and his Talk box sat in the middle of the Grand Hall
     { 0x08C, SIR_PTR, 2 },    // code: part container (fn_8012F6B0), sub-object (fn_8012F8B8)
-    { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (AttachedEffects_Update; fn_801B4334 clears it),
+    { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (AttachedEffects_Update; Entity_Construct clears it),
     { 0x098, SIR_PTR, 1 },    //       the attach points (kAttachPointFields)
     { 0x09C, SIR_PTR, 1 },    // code: fn_8012F8B8 reads the id at +8 of it for type 6
     { 0x0A0, SIR_PTR, 1 },    // code: animation object (Entity_Teardown frees it; a prop's: Prop_Reset, Prop_UpdateNode)
@@ -1629,14 +1629,14 @@ static const SirField kAttachPointFields[] = {
 };
 #define ATTACH_POINT_SIZE 0xC8
 // The record an entity points at (0x40 bytes): position, rotation, scale, layer and flags.
-// fn_801B4334 resets all of it; the bytes at +0x34..+0x3D need no conversion.
+// Entity_Construct resets all of it; the bytes at +0x34..+0x3D need no conversion.
 static const SirField kEntityRecordFields[] = {
-    { 0x00, SIR_F32, 7 },     // code: fn_801B4334 (two vectors of three, then 1.0)
-    { 0x1C, SIR_U32, 2 },     // code: layer mask and flags (fn_8012F8B8, fn_801B4334)
+    { 0x00, SIR_F32, 7 },     // code: Entity_Construct (two vectors of three, then 1.0)
+    { 0x1C, SIR_U32, 2 },     // code: layer mask and flags (fn_8012F8B8, Entity_Construct)
     { 0x24, SIR_F32, 1 },     // code: fn_800690D4
     { 0x28, SIR_U32, 1 },     // code: s32; EntityRefreshLinks leaves an entity asleep when it is <= 0
-    { 0x2C, SIR_U32, 1 },     // code: fn_801B4334
-    { 0x30, SIR_U16, 2 },     // code: fn_801B4334; +0x32 picks the clip list of an animation table (Prop_SetState)
+    { 0x2C, SIR_U32, 1 },     // code: Entity_Construct
+    { 0x30, SIR_U16, 2 },     // code: Entity_Construct; +0x32 picks the clip list of an animation table (Prop_SetState)
 };
 // What a prop (entity type 6, vtable lbl_8035A0B4) has on top of kEntityFields: the fields the
 // methods of that vtable read. The level's player object is one of these. Action words are the
@@ -1890,7 +1890,7 @@ static SirError MaterialPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 
 // Scene object: what an entity's +0x90 points at, and what the header block's per-zone tables
 // (+0x1B0, +0x1BC) hold. The type word at +4 picks the class; its constructor stores the vtable
-// (fn_801D94CC 1, fn_801DA81C 2, fn_801DA1CC 3, fn_801D9A24 4).
+// (fn_801D94CC 1, RenderObjectWorld_Construct 2, fn_801DA1CC 3, fn_801D9A24 4).
 //   type 2: +0x48 an object whose +0x30 / +0x34 are cleared, +0x4C a list object: {+0x04 head,
 //           +0x08 tail, +0x0C count} and at +0x38 how many of its nodes are flagged (fn_80184314,
 //           fn_8017323C). A node is the link {next, prev, owner list} at +0xB8 of an item, whose
@@ -2286,7 +2286,7 @@ static const SirField kZoneSystemFields[] = {
 // per channel; the elements (one per channel, `stride` bytes) are at +[+0x08].
 static const SirField kAnimPlayerFields[] = {
     { 0x04, SIR_U32, 2 },     // code: mode (0 or 1), offset of the elements
-    { 0x0C, SIR_U32, 1 },     // code: how many channels it has room for (AnimPlayerBind in draft_miss163.cpp, fn_8016B478)
+    { 0x0C, SIR_U32, 1 },     // code: how many channels it has room for (AnimPlayerBind in draft_miss163.cpp, AnimPose_Copy)
     { 0x10, SIR_U32, 1 },     // code: channel count
     { 0x14, SIR_PTR, 1 },     // code: track
     { 0x18, SIR_U32, 3 },     // code: element stride (ParticleEmitterUpdate), wrapped flag, paused flag
@@ -2343,7 +2343,7 @@ static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
     if (count > imageSize / 4 || (u64)off + ANIM_PLAYER_HEAD + (u64)count * 4 > imageSize) return SIR_ERR_ZONE_RECORD;
     if (!PlanAdd(plan, off, ANIM_PLAYER_HEAD, REGION_ANIM_PLAYER)) return SIR_ERR_ZONE_RECORD;
     if (count != 0 && !PlanAdd(plan, off + ANIM_PLAYER_HEAD, count * 4, REGION_PTR_ARRAY)) return SIR_ERR_ZONE_RECORD;
-    if (mode == 0) return AnimClipPlan(plan, image, imageSize, Be32(p + 0x14));   // its elements are written (fn_8016A570)
+    if (mode == 0) return AnimClipPlan(plan, image, imageSize, Be32(p + 0x14));   // its elements are written (AnimPose_Reset)
     if (mode != 1) return SIR_OK;
     if (stride < 0xC || elems < ANIM_PLAYER_HEAD + count * 4 || (u64)off + elems + (u64)count * stride > imageSize) return SIR_ERR_ZONE_RECORD;
     for (u32 i = 0; i < count; i++)
@@ -2366,7 +2366,7 @@ static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
     return SIR_OK;
 }
 
-// A prop's animation object (prop +0xA0), as AnimActor_PlayClip, AnimActor_Update and fn_8018AF28 read it:
+// A prop's animation object (prop +0xA0), as AnimActor_PlayClip, AnimActor_Update and AnimActor_AlignPhase read it:
 //   object: +0x00 its skeleton; three 0x24-byte slots from +0x00, each with a skeleton at +0x08 and
 //           a block at +0x1C that AnimActor_Destroy frees; +0x74 / +0x78 / +0x7C three players, +0x80 / +0x84 two indices,
 //           +0x88..+0xB0 times and speeds, +0xA0 / +0xA4 two bone indices, +0xC0..+0xE8 floats and
@@ -2496,7 +2496,7 @@ static const SirField kZoneEffectFields[] = {
 
 // ---- screen set of a shared zone (zone slot +0x100)
 //
-// fn_80135BC0 hands the slot's +0x100 to UIScreen_FixupAllNodes, which walks the binary tree behind the
+// ZoneSlot_Activate hands the slot's +0x100 to UIScreen_FixupAllNodes, which walks the binary tree behind the
 // table at +0x28 (UIHashTree_ForEach: table +0 is the root, +4 and +8 the nodes with the lowest and the
 // highest key, which UIHashTree_FindNode compares a searched key with; a node is {+0x00 key, +0x04 widget,
 // +0x0C left, +0x10 right}) and for each node's widget its children (UIWidgetWalkTree: first child at

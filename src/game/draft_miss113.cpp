@@ -41,15 +41,15 @@ void fn_8000B97C(u8* ctx);                                       // 0x8000B97C
 void fn_8000B98C(u8* ctx);                                       // 0x8000B98C
 void fn_8000BD88(u8* ctx);                                       // 0x8000BD88
 void fn_8000C17C(u8* ctx);                                       // 0x8000C17C
-void fn_8000D3AC(void);                                          // 0x8000D3AC
+void Game_UpdateMode(void);                                          // 0x8000D3AC
 
-u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                      // 0x8004EDD0
+u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                      // 0x8004EDD0
 u8* fn_800E5684(u8* p);                                          // 0x800E5684
 void* fn_800E60BC(void);                                         // 0x800E60BC
 void fn_8012649C(void);                                          // 0x8012649C
 void fn_80126808(void);                                          // 0x80126808
 void Matchup_UpdateTimers(void);                                          // 0x8013F160
-void fn_80140D3C(void);                                          // 0x80140D3C
+void OptionsScreen_Update(void);                                          // 0x80140D3C
 s32 fn_801481FC(s32 chan);                                       // 0x801481FC
 void Rend_NextDisplayList(void);                                          // 0x8014DE68
 s32 DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
@@ -63,7 +63,7 @@ void fn_801B9CA8(u8* mgr);                                       // 0x801B9CA8
 void EventMgrFilterQueue(void* mgr, BOOL (*cb)(void**));                 // 0x801B9CBC
 void EventMgrRestoreQueue(u8* mgr);                                       // 0x801B9DD0
 u8* FSMState_FindTransition(u8* node, s32 id);                               // 0x801BC1C0
-void fn_801E4918(u8* obj, s32 a, f32 t);                         // 0x801E4918
+void AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                         // 0x801E4918
 void fn_801E5C3C(u8* obj, s32 a, f32 t);                         // 0x801E5C3C
 
 void fn_801F0564(void);                                          // 0x801F0564
@@ -72,7 +72,7 @@ void fn_801F3BB8(void);                                          // 0x801F3BB8
 void fn_801F401C(void);                                          // 0x801F401C
 s32 fn_801F525C(void);                                           // 0x801F525C
 void fn_80204978(const char* s);                                 // 0x80204978
-void fn_80206B6C(s32 code, const u8* msg);                       // 0x80206B6C
+void Save_ReportError(s32 code, const u8* msg);                       // 0x80206B6C
 void AudioUpdate(u8* p, f32 a, f32 b);                           // 0x8020B5E8
 
 s32 fn_80265C18(const char* path, s32 mode, s32 a);              // 0x80265C18
@@ -337,10 +337,10 @@ void Game_FrameUpdate(void) {
         SysSprintf(buf, lbl_805F81E0, lbl_805F81E8, lbl_80353758);   // "%s%s": fmv\3_4_TowerDestroy_Village.bik
         fn_80204978(buf);
     }
-    fn_801E4918(lbl_8048A8B4, 0, gFrameTime);
+    AsyncFile_PumpQueue(lbl_8048A8B4, 0, gFrameTime);
     fn_801E5C3C(gIdPool, 0, gFrameTime);
     Matchup_UpdateTimers();
-    fn_80140D3C();
+    OptionsScreen_Update();
     u8* world = *(u8**)(gGame + 0xD614);
     u8* arg = 0;
     if (world != 0 && *(u8**)(world + 4) != 0) arg = *(u8**)(world + 4);
@@ -380,7 +380,7 @@ void Game_FrameUpdate(void) {
         }
         fn_8000B97C(gScriptCtx);
     }
-    fn_8000D3AC();
+    Game_UpdateMode();
     if (fn_801F525C() == 0) fn_801F357C();
     UIEngine_Update((u8*)gScreenSets, gFrameTime);
     UiUpdate(gFrameTime);
@@ -443,7 +443,7 @@ void Wii_PlayConversationOutro(BOOL a0) {
         if (*(u32*)(*(u8**)(p + 4) + 0x1C) & 0x2000) {
             for (s32 i = 0; i < 5; i++) {
                 u8* slot = *(u8**)(p + 0xC50 + i * 4);
-                if (slot != 0) fn_8004EDD0(slot, 1, 0);
+                if (slot != 0) Entity_CompositeCharacterPart_SetActive(slot, 1, 0);
             }
         }
         u8* sub = (*(VFnP*)(*(u8**)p + 0xC))(p);
@@ -513,10 +513,10 @@ s32 SaveOpen(char* path, const char* mode) {
     memset(stat0, 0, sizeof(stat0));
     rc = NANDGetHomeDir(stat0);
     if (rc != 0) {
-        fn_80206B6C(rc, lbl_80386C10 + 0x38);
+        Save_ReportError(rc, lbl_80386C10 + 0x38);
     } else {
         rc = fn_80267A54(stat0);
-        if (rc != 0) fn_80206B6C(rc, lbl_80386C10 + 0x48);
+        if (rc != 0) Save_ReportError(rc, lbl_80386C10 + 0x48);
     }
 
     s32 n = 0;
@@ -532,12 +532,12 @@ s32 SaveOpen(char* path, const char* mode) {
     for (s32 i = 0; i < n - 1; i++) {
         rc = fn_8026631C(tok[i], 0x30, 0);
         if (rc != 0 && rc != -6) {
-            fn_80206B6C(rc, lbl_80386C10 + 0x58);
+            Save_ReportError(rc, lbl_80386C10 + 0x58);
             return -1;
         }
         rc = fn_80267A54((u32*)tok[i]);
         if (rc != 0) {
-            fn_80206B6C(rc, lbl_80386C10 + 0x48);
+            Save_ReportError(rc, lbl_80386C10 + 0x48);
             return -1;
         }
         if (i == 0) {
@@ -562,23 +562,23 @@ s32 SaveOpen(char* path, const char* mode) {
     if (flags & 2) {
         rc = fn_80265C18(path, 0x30, 0);
         if (rc != 0 && rc != -6) {
-            fn_80206B6C(rc, lbl_80386C10 + 0x68);
+            Save_ReportError(rc, lbl_80386C10 + 0x68);
             return -1;
         }
     }
     rc = NANDOpen(path, lbl_80527140, flags);
     if (rc != 0) {
-        fn_80206B6C(rc, lbl_80386C10 + 0x74);
+        Save_ReportError(rc, lbl_80386C10 + 0x74);
         return -1;
     }
 
     memset(stat1, 0, sizeof(stat1));
     rc = NANDGetHomeDir(stat1);
     if (rc != 0) {
-        fn_80206B6C(rc, lbl_80386C10 + 0x38);
+        Save_ReportError(rc, lbl_80386C10 + 0x38);
     } else {
         rc = fn_80267A54(stat1);
-        if (rc != 0) fn_80206B6C(rc, lbl_80386C10 + 0x48);
+        if (rc != 0) Save_ReportError(rc, lbl_80386C10 + 0x48);
     }
     return 0;
 }

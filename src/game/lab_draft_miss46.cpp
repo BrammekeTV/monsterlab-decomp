@@ -100,7 +100,7 @@ void fn_80053550(u8* ent, s32 a);             // 0x80053550
 void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);      // 0x8015EC9C
 extern u8 lbl_8040D500[];
-u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
+u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
 
 BOOL ZoneIsLoaded(void* world, s32 zone);
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
@@ -117,7 +117,7 @@ u32 Spawn_801F38F8(u8* a3);                             // 0x801F38F8
 void BufferFree(void* p);                            // 0x801D4980
 void operator_delete(void* p);                       // 0x801D426C
 s32 fn_801E4E20(u8* arg0, s32 arg1);                                // 0x801E4E20
-void fn_801E5220(u8* q, s32* handle);                          // 0x801E5220
+void AsyncFile_DrainFinished(u8* q, s32* handle);                          // 0x801E5220
 
 extern u8 lbl_805FB0E0;
 

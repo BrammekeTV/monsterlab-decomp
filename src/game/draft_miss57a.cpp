@@ -25,10 +25,10 @@ s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 void   fn_80169854(void* a, void* b); // 0x80169854
 void   fn_801B1778(void* p, s32 a);  // 0x801B1778
-u8*    fn_801B35C8(u8* p, s32 a);    // 0x801B35C8
+u8*    PositionDetector_Construct(u8* p, s32 a);    // 0x801B35C8
 void*  MemAllocCounted(s32 n);           // 0x801D40E0
 void*  fn_80209814(void* v);         // 0x80209814
-s32    fn_8020A9A8(s32 id);          // 0x8020A9A8
+s32    SoundVoice_IsActive(s32 id);          // 0x8020A9A8
 }
 
 extern "C" {
@@ -102,8 +102,8 @@ void fn_8017493C(u8* p) {
 }
 
 // 0x801F61AC
-u8* fn_801F61AC(u8* arg0, s32 arg1) {
-    fn_801B35C8(arg0, arg1);
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1) {
+    PositionDetector_Construct(arg0, arg1);
     *(void**)arg0 = lbl_803860E8;
     *(f32*)(arg0 + 0x90) = 0.0f;
     *(f32*)(arg0 + 0x94) = 0.0f;
@@ -209,7 +209,7 @@ void PlayHealthRecoverySound(void) {
         }
         lbl_805FBBAC = v;
     }
-    if (fn_8020A9A8(*(s32*)(lbl_805FAFD8 + 0x94)) != 0) {
+    if (SoundVoice_IsActive(*(s32*)(lbl_805FAFD8 + 0x94)) != 0) {
         return;
     }
     if (lbl_805FBBAC == NULL) {

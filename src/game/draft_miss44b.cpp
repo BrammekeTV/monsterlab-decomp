@@ -12,7 +12,7 @@ BOOL        fn_80142358(void);                              // 0x80142358
 u32         fn_80142468(void);                              // 0x80142468
 u32         IsMultiPlayer(void);                            // src/game/small_800Fc.cpp
 void        fn_801FF2A8(u8* audio, s32 handle);             // 0x801FF2A8 (audio voice release)
-void        fn_801FF47C(u8* audio);                         // 0x801FF47C
+void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
 }
 
 extern u8   lbl_805FB248[];                                 // 0x805FB248 (table pointer word)
@@ -109,7 +109,7 @@ void StopAllSFX(void) {
         *(s32*)(rec + 0x24) = 0;
         *(s32*)(rec + 0x1C) = -1;
     }
-    fn_801FF47C(gAudio);
+    Audio_StopAllSlots(gAudio);
 }
 
 }  // extern "C"

@@ -17,10 +17,10 @@ s32   RaySceneTest(void* ray);                                 // 0x80070458 (ig
 int   SysSprintf(char* buf, const char* fmt, ...);             // 0x80142EF8
 s32   fn_80099AD8(void);                                       // 0x80099AD8
 
-void  fn_800B4664(u8* p, f32 dt);                              // 0x800B4664
+void  ArmWrestle_UpdateHoldSlots(u8* p, f32 dt);                              // 0x800B4664
 void  ArmWrestleArm_UpdateState(u8* p, f32 dt);                              // 0x800B63F4
 s32   fn_800B6848(u8* p);                                      // 0x800B6848
-s32   fn_800B6850(u8* p);                                      // 0x800B6850
+s32   ArmWrestleArm_ClassifyGauges(u8* p);                                      // 0x800B6850
 s32 fn_800B66F0(u8* p, s32 mode);                            // 0x800B66F0
 f32   fn_800B7198(u8* p);                                      // 0x800B7198
 f32   fn_800B71A0(u8* p);                                      // 0x800B71A0
@@ -232,7 +232,7 @@ void ArmWrestle_UpdateStatusHud(u8* arg0, f32 dt) {
             fn_800B79D8(*(u8**)(arg0 + 0x148 + i * 0xC + j * 4), dt);
         }
     }
-    fn_800B4664(arg0, dt);
+    ArmWrestle_UpdateHoldSlots(arg0, dt);
 
     u8* w;
     w = *(u8**)(arg0 + 0xA3C); WSLOT(w, 0x30)(w, 2);
@@ -242,15 +242,15 @@ void ArmWrestle_UpdateStatusHud(u8* arg0, f32 dt) {
 
     if (fn_800B6848(*(u8**)(arg0 + 0x94)) == 3) {
         f32 val;
-        if (fn_800B6850(*(u8**)(arg0 + 0x94)) == 1) {
+        if (ArmWrestleArm_ClassifyGauges(*(u8**)(arg0 + 0x94)) == 1) {
             val = ArmWrestleArm_GetGaugeTotal1(*(u8**)(arg0 + 0x94));
         } else {
             val = ArmWrestleArm_GetGaugeTotal2(*(u8**)(arg0 + 0x94));
         }
         s32 sel = 0;
-        if (fn_800B6850(*(u8**)(arg0 + 0x94)) == 1) {
+        if (ArmWrestleArm_ClassifyGauges(*(u8**)(arg0 + 0x94)) == 1) {
             sel = 0;
-        } else if (fn_800B6850(*(u8**)(arg0 + 0x94)) == 2) {
+        } else if (ArmWrestleArm_ClassifyGauges(*(u8**)(arg0 + 0x94)) == 2) {
             sel = 1;
         }
         s32 idx = RaySceneTest(NULL);

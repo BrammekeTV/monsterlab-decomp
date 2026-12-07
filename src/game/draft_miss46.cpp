@@ -61,7 +61,7 @@ s32 ObjDbReleasePath(void* db, void* path, f32 a, f32 b);  // 0x800D3C60
 void fn_80053550(u8* ent, s32 a);             // 0x80053550
 void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
 
-u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
+u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
 
 BOOL ZoneIsLoaded(void* world, s32 zone);
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
@@ -483,7 +483,7 @@ void SetPlayerAvatarRenderFlag(u32 a0) {
     if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) {
         u8* p = e;
         for (s32 i = 0; i < 5; i++, p += 4) {
-            if (*(s32*)(p + 0xC50) != 0) fn_8004EDD0(*(u8**)(p + 0xC50), a0 != 0, 0);
+            if (*(s32*)(p + 0xC50) != 0) Entity_CompositeCharacterPart_SetActive(*(u8**)(p + 0xC50), a0 != 0, 0);
         }
     }
     EntitySetShown(e, a0 != 0);

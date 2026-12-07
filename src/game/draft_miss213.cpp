@@ -54,7 +54,7 @@ void* fn_801DA758(void* v);
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void WorldSendEvent(void* world, s32 id, int a, int b, int c);  // 0x800D87EC
 void CameraSetMatrix(void* camera, const f32 mtx[3][4]);  // 0x801D6814
-void fn_80009840(u8* p);
+void UIView_BeginFrame(u8* p);
 void WorldResetQueues(void* world);
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 BOOL fn_801E6BD0(u8* obj, u32* handle);
@@ -645,7 +645,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     u8* cam = *(u8**)(lbl_803C4298 + 4);
     (*(VMtxFn213*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
     CameraSetMatrix(lbl_8047C640, mtx);
-    fn_80009840(lbl_803C4298);
+    UIView_BeginFrame(lbl_803C4298);
     void* view = lbl_805FB5F8;
     f32 center[3];   // UIEngine_GetCursorPosImpl writes x, y, z
     UIEngine_GetCursorPosImpl(center, gScreenSets);

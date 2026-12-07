@@ -25,7 +25,7 @@ typedef s32 (*QueryFn)(void* obj, s32 what);
 
 // 0x801F0448
 // Replaces the first occurrence of `pattern` in `text` with `repl` (in place). Returns 1 if replaced.
-s32 fn_801F0448(char* text, const char* pattern, const char* repl) {
+s32 String_ReplaceFirst(char* text, const char* pattern, const char* repl) {
     s32 ok;
     char* dst;
     char* tail;

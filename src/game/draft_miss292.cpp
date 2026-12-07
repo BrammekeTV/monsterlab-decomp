@@ -30,7 +30,7 @@ int   SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142
 // 0x800E6CD0
 // Refreshes the part/lab info panel from the selection in the save block: picks an icon, title,
 // description text and optional number for the selected entry kind, then updates the UI elements.
-void fn_800E6CD0(u8* p) {
+void PartInfoPanel_Refresh(u8* p) {
     if (*(s32*)(gSaveSystem + 0x8e8) <= 0) return;
 
     *(u8*)(p + 0x11) = 1;

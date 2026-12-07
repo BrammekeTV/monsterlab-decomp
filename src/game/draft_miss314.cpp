@@ -32,8 +32,8 @@ void  fn_80155724(u8* m);                             // 0x80155724
 u8*   fn_8016EB20(u8* m);                             // 0x8016EB20 (returns its argument)
 u8*   fn_8016EB4C(u8* m);                             // 0x8016EB4C (returns m + 0x18)
 void  fn_80174A24(u8* p, u32 color);                  // 0x80174A24
-void  fn_801D77C0(void);                              // 0x801D77C0
-void  fn_801D7E9C(f32* m, f32* v);                    // 0x801D7E9C
+void  DebugDraw_BuildArc(void);                              // 0x801D77C0
+void  Mat33_ScaleRows(f32* m, f32* v);                    // 0x801D7E9C
 s32   fn_801CB938(void);                              // 0x801CB938
 void* memcpy(void* d, const void* s, unsigned long n);
 
@@ -103,12 +103,12 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     Vec3Copy((Vec3*)fn_8016EB20(m), &vSide);
     Vec3Copy((Vec3*)fn_8016EB4C(m), (const Vec3*)arg2);
     Vec3Copy((Vec3*)fn_800554D4(m), &vUp);
-    fn_801D7E9C((f32*)m, (f32*)&vScale);
+    Mat33_ScaleRows((f32*)m, (f32*)&vScale);
     fn_8007FD98(m, arg1);
 
     if (lbl_805FB824 == 0) {
         lbl_805FB824 = 1;
-        fn_801D77C0();
+        DebugDraw_BuildArc();
     }
     fn_80174A24(lbl_8047D378, color);
     u32 dim = (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000);

@@ -385,7 +385,7 @@ void DebugMenu_FormatLabel(u8* arg0, const char* arg1) {
 // 0x8020A474
 // Releases a sound: when the sound has a handle count, finds its voice record (0x28 bytes, 0x100 of
 // them), stops the voice and resets the record; then tells the audio manager to release it.
-void fn_8020A474(u8* arg0) {
+void SoundVoice_ReleaseSound(u8* arg0) {
     if (arg0 != NULL && *(u16*)(arg0 + 0xC) != 0) {
         u8* ent = lbl_80559D78;
         for (s32 i = 0; i < 0x100; i++) {

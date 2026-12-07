@@ -41,7 +41,7 @@ void StickRead(s32 channel, f32* x, f32* y);   // 0x80147704
 f32 PadRegReadFloat(s32 id);                      // 0x80147800: analogue value of input id
 void* fn_801DA798(void* p);
 
-s32 fn_801223C0(u8* self, s32 unused, u8** info);   // 0x801223C0
+s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info);   // 0x801223C0
 u8* fn_801ED684(u8* handle);
 f64 fn_8033F1F8(f64 x);   // 0x8033F1F8, takes the ratio in f1, returns an angle in f1
 f32 fn_8033F1FC(f32 y, f32 x);
@@ -363,7 +363,7 @@ u8* fn_800E5684(u8* p) {
 
 // 0x801225F4
 // Blast at pos: records pos in the 0x1C-byte blast slot lbl_803E6C20[clamp(power)-1] (slot 0 when
-// power is outside 1..4), spawns the effect (when non-zero) and calls fn_801223C0 on every
+// power is outside 1..4), spawns the effect (when non-zero) and calls PropBlast_HitEntity on every
 // entity (not `self`) of every zone (plus zone 0) whose flags (+0x1C & 0x50, +0x20 & 2) allow
 // it and which is within the slot's radius (+0xC). Finally sets three camera values scaled by power.
 void PropBlast_Trigger(u8* self, u8* pos, s32 effect, s8 power) {
@@ -408,7 +408,7 @@ void PropBlast_Trigger(u8* self, u8* pos, s32 effect, s8 power) {
             f32 dy = *(f32*)(pos + 0x4) - *(f32*)(data + 0x4);
             f32 dz = *(f32*)(pos + 0x8) - *(f32*)(data + 0x8);
             f32 radius = *(f32*)(slot + 0xC);
-            if (dz * dz + (dx * dx + dy * dy) < radius * radius) fn_801223C0(obj, zone, &self);
+            if (dz * dz + (dx * dx + dy * dy) < radius * radius) PropBlast_HitEntity(obj, zone, &self);
         }
     }
     (*(CamFloatFn*)(*(u8**)CamObj() + 0xA0))(CamObj(), 0.25f * (f32)power);

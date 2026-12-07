@@ -7,10 +7,10 @@ extern u8 gWorldState[];             // 0x803E6D00
 
 extern "C" {
 
-void    fn_801F8238(u8* p, s32 a4);                          // 0x801F8238
+void    MultidirectionalSpikeRecognizer_Construct(u8* p, s32 a4);                          // 0x801F8238
 void    fn_801F8F34(u8* p, f32 v);                           // 0x801F8F34
 void    fn_801F8FA0(u8* p, f32 v);                           // 0x801F8FA0
-void    fn_801F8628(u8* obj, u8* src, s32 n);                // 0x801F8628
+void    MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, u8* src, s32 n);                // 0x801F8628
 void    fn_801F900C(u8* p, const u8* src);                   // 0x801F900C
 s32 fn_801EE1F8(u8* a, s32 n);                           // 0x801EE1F8
 s32 BumpPool_AllocAligned(s32 a0, s32 a1);                                   // 0x801EFA24
@@ -36,18 +36,18 @@ extern u32  lbl_805FB92C;       // 0x805FB92C
 extern u8   lbl_805FB930;       // 0x805FB930
 
 // 0x801F8110
-u8* fn_801F8110(u8* p, s32 a4) {
+u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4) {
     u8 flags[12] = {1, 0, 0, 0xFF, 0, 0, 0, 1, 0, 0, 0xFF, 0};
     s32 blk[4];
 
-    fn_801F8238(p, a4);
+    MultidirectionalSpikeRecognizer_Construct(p, a4);
     *(void**)p = lbl_80386288;
     for (s32 i = 0; i < 4; i++) {
         blk[i] = lbl_80349000[i];
     }
     fn_801F8F34(p, lbl_806001C8);
     fn_801F8FA0(p, lbl_806001C8);
-    fn_801F8628(p, flags, 4);
+    MultidirectionalSpikeRecognizer_SetAxisDirections(p, flags, 4);
     fn_801F900C(p, (const u8*)blk);
     return p;
 }

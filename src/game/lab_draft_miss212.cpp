@@ -27,7 +27,7 @@ extern "C" {
 // Callees
 s32 ScrubChallenge_RemoveImageEntry(u8* p, s32 a, s32 b);                          // 0x800381B8
 
-u8* Entity_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
+u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
 void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
 void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180

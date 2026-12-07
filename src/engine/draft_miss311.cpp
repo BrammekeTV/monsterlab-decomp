@@ -130,7 +130,7 @@ s32 fn_801F2118(u8* arg0, f32 dt) {
 // 0x801E47D8
 // Allocates the two pool buffers (0x1400 and 0xB200 bytes) and clears the first byte of every
 // 0x164-byte slot in the 8 records (0xB20 bytes each) of the second buffer.
-void fn_801E47D8(void* pool) {
+void AsyncFile_InitPools(void* pool) {
     u8* arg0 = (u8*)pool;
     *(void**)(arg0 + 0x4) = MemAllocDefault(0x1400);
     *(void**)(arg0 + 0x0) = MemAllocDefault(0xB200);

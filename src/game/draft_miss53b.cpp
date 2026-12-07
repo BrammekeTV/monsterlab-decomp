@@ -14,8 +14,8 @@ u8*   fn_800C5E90(u8* p, s32 a, void* params, s32 b);            // 0x800C5E90 (
 extern "C" {
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 
-u8* fn_801F61AC(u8* arg0, s32 arg1);                                 // 0x801F61AC
-u8*   fn_801F9544(u8* p, s32 a4);                                // 0x801F9544
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                 // 0x801F61AC
+u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                // 0x801F9544
 
 }
 
@@ -27,8 +27,8 @@ void* fn_8009C2C8(void* obj, s32 a, void* params, s32 b) {
     fn_800690D4(p, a, params, b);
     *(void**)p = lbl_8035CBA8;
     *(s32*)(p + 0x264) = 0;
-    fn_801F61AC(p + 0x268, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F9544(p + 0x324, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x268, *(s32*)(lbl_803C4298 + 0x38));
+    SpikeRecognizer_Construct(p + 0x324, *(s32*)(lbl_803C4298 + 0x38));
     *(f32*)(p + 0x3E8) = 0.0f;
     *(f32*)(p + 0x3EC) = 0.0f;
     *(u8*)(p + 0x3F0) = 0;

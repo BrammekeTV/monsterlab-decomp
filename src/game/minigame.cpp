@@ -53,7 +53,7 @@ void   fn_800E4C70(u8* p);                                      // 0x800E4C70
 
 s32    fn_801C79A4(u8* p);                                       // 0x801C79A4
 
-void fn_801C79E4(u8* p, s32 slot);                         // 0x801C79E4
+void Challenge_ReleaseSlot(u8* p, s32 slot);                         // 0x801C79E4
 
 void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 
@@ -301,7 +301,7 @@ extern f32 lbl_805FD83C;                  // 0x805FD83C (-epsilon)
 static const u32 kHashBucket = 0x17C7F120u;  // "Bucket"
 
 extern "C" {
-u32   fn_8020A9A8(s32 handle);                                   // 0x8020A9A8
+u32   SoundVoice_IsActive(s32 handle);                                   // 0x8020A9A8
 }
 
 // Sound hashes of the two ambient chatter sounds (names unresolved).
@@ -319,9 +319,9 @@ u8* fn_801B3308(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
-u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                                    // 0x801F61AC
 
-u8* fn_801F9C2C(u8* p, s32 a4);                                   // 0x801F9C2C
+u8* ShakeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F9C2C
 
 void fn_8032F1E8(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
 
@@ -799,7 +799,7 @@ static BOOL ChatterReady(void) {
     if (obj != NULL && *(s32*)obj != 0) obj = NULL;
     if (obj == NULL || !(*(f32*)(obj + 0x6C) >= 2.0f)) return 0;   // lbl_805FC908
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8020A9A8(*(s32*)(lbl_80355940 + i * 4)) != 0) return 0;
+        if (SoundVoice_IsActive(*(s32*)(lbl_80355940 + i * 4)) != 0) return 0;
     }
     return 1;
 }
@@ -1133,7 +1133,7 @@ u8* Challenge_Delete(u8* p, s32 del) {
     if (p != 0) {
         *(s32*)(p + 0x68) = 0;
         *(u8**)(p + 0x4) = lbl_80355970;
-        fn_801C79E4(lbl_8047C760, *(s32*)(p + 0x88));
+        Challenge_ReleaseSlot(lbl_8047C760, *(s32*)(p + 0x88));
         *(s32*)(lbl_8047C760 + 0x24) = *(s32*)(p + 0x8C);
         // asm passes the leftover r3 (address of lbl_8047C760) as the id; not representable on x64
         u8* prop = fn_800E4D7C(0);
@@ -1507,7 +1507,7 @@ void Challenge_PlayChatter3(void) {
     } else {
         idle = 1;
         for (s32 k = 0; k < 4; k++) {
-            if (fn_8020A9A8(*(s32*)(lbl_80355940 + k * 4)) != 0) {
+            if (SoundVoice_IsActive(*(s32*)(lbl_80355940 + k * 4)) != 0) {
                 idle = 0;
                 break;
             }
@@ -1534,7 +1534,7 @@ void Challenge_PlayChatter2(void) {
     } else {
         ready = TRUE;
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8020A9A8(*(s32*)(lbl_80355940 + i * 4)) != 0) {
+            if (SoundVoice_IsActive(*(s32*)(lbl_80355940 + i * 4)) != 0) {
                 ready = FALSE;
                 break;
             }
@@ -2105,8 +2105,8 @@ u8* CatchMinigame_Init(u8* p) {
     *(void**)(p + 4) = lbl_803579D8;
     CatchObject_Init(p + 0x90);
     CatchObject_Init(p + 0xC8);
-    fn_801F61AC(p + 0x100, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F9C2C(p + 0x1BC, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x100, *(s32*)(lbl_803C4298 + 0x38));
+    ShakeRecognizer_Construct(p + 0x1BC, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x278) = 0;
     *(s32*)(p + 0x27C) = 0;
     *(s32*)(p + 0x294) = 0;
@@ -2744,7 +2744,7 @@ void CatchObject1_Tick(u8* p) {
         if (*(s32*)(p + 0x3C) != 0) {
             TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FCCDC, 4);
         }
-        if (*(s32*)(p + 0x40) > 0 && fn_8020A9A8(*(s32*)(p + 0x40)) != 0) return;
+        if (*(s32*)(p + 0x40) > 0 && SoundVoice_IsActive(*(s32*)(p + 0x40)) != 0) return;
         *(s32*)(p + 0x40) = PlaySound(0xBE77A95Eu, 0, 0, 0, 0, 0);
         return;
     }

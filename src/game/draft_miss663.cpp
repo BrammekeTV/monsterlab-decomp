@@ -13,7 +13,7 @@ void  QuatGetForward(Vec3* out, const Quat* q);                      // 0x801454
 u32   RandomU32(void);                                               // 0x80143460
 s32   RaySceneTest(void* ray);                                       // 0x80070458 (takes no argument: returns a global index)
 void  GameFlowSignal(s32 id, s32 a, s32 b);                          // 0x8000C7F4
-void  fn_80009840(u8* p);                                            // 0x80009840
+void  UIView_BeginFrame(u8* p);                                            // 0x80009840
 void  FloatStoreClamped(u8* p, f32 v);                                     // 0x80070FAC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
@@ -152,7 +152,7 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
         u8* obj = *(u8**)(lbl_803C4298 + 4);
         (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
-        fn_80009840(lbl_803C4298);
+        UIView_BeginFrame(lbl_803C4298);
         cam = (u8*)lbl_805FB5F8;
     }
     pt[0] = pos[0];
@@ -162,7 +162,7 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
         u8* obj = *(u8**)(lbl_803C4298 + 4);
         (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
-        fn_80009840(lbl_803C4298);
+        UIView_BeginFrame(lbl_803C4298);
         cam = (u8*)lbl_805FB5F8;
     }
     View_ProjectPointRatios(uv, cam, pt);

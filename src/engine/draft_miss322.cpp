@@ -1,4 +1,4 @@
-// Missing functions batch miss322: audio voice start (fn_801FE52C), ...
+// Missing functions batch miss322: audio voice start (Audio_StartSound), ...
 #include <math.h>
 #include <string.h>
 
@@ -49,11 +49,11 @@ void  fn_8016EB24(u8* out, u8* in);                               // 0x8016EB24 
 void  fn_8016EB60(u8* v, u8* w);                                  // 0x8016EB60 (v.w = *w)
 void  fn_8016F6F0(u8* out, u8* v);                                // 0x8016F6F0 (out = v.w)
 void   fn_8016F718(u8* out, u8* v);                                // 0x8016F718 (dot product with itself)
-void  fn_801C4F30(u8* a, u8* p0, u8* p1, u8* color, f32 t);       // 0x801C4F30
+void  ParticleEmitter_EmitRibbonSegment(u8* a, u8* p0, u8* p1, u8* color, f32 t);       // 0x801C4F30
 void  fn_801C85E0(u8* mgr, u8* obj);                              // 0x801C85E0
 void  fn_801C908C(u8* track, u8* dst, f32 t);                     // 0x801C908C
 void  fn_801C9148(u8* track, u8* dst, f32 t);                     // 0x801C9148
-void  fn_801C9C0C(u8* obj, f32 dt);                               // 0x801C9C0C
+void  Particle_Step(u8* obj, f32 dt);                               // 0x801C9C0C
 s32   fn_801CBCF8(u8* p, s32 bit);                                // 0x801CBCF8
 u8*   fn_801CBD28(u8* e);                                         // 0x801CBD28 (leaf: e + 0x10)
 s32   fn_801CBD38(u8* proto);                                     // 0x801CBD38 (leaf: word at +0x1D4)
@@ -183,7 +183,7 @@ static inline f32 GainToLevel(f32 g) {
 // Starts a sound described by desc (info at +0, pos/object at +4/+8, volume +0xC, ...): validates the zone,
 // queues the request if the sound data is not loaded yet (returns -1), otherwise allocates a slot in the
 // sound table and a voice, configures its parameters and returns the slot id (or -1).
-s32 fn_801FE52C(u8* audio, u8* desc, s32 mode) {
+s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     u8* state = lbl_804FDAA0 + 0x20000;
     u8* info = *(u8**)(desc + 0x0);
     u8 nameBuf[0x100];
@@ -636,7 +636,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
     }
     fn_801CE308(obj, fn_801CE310(obj) - dt);
     if (fn_801CE2FC(obj) == 0 && (fn_801CBCF8(obj, 0) != 0 || fn_801CC8F4(*(u8**)(obj + 0x5C), 7) != 0)) {
-        fn_801C9C0C(obj, dt);
+        Particle_Step(obj, dt);
     }
     ScalarSet(&dtScalar, dt);
     node = fn_801CC8AC(fn_801CC8A4(obj));
@@ -685,7 +685,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
             }
             f32 trailT = *(f32*)(*(u8**)(obj + 0x5C) + 0x1F0);
             u8* color = fn_801CC8E4(node);
-            fn_801C4F30(fn_801CE380(node), (u8*)sp2A8, (u8*)sp298, color, trailT);
+            ParticleEmitter_EmitRibbonSegment(fn_801CE380(node), (u8*)sp2A8, (u8*)sp298, color, trailT);
         }
 
         // Keyframe tweening: when the particle's life crosses the next key time of the color (bit 0),

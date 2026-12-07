@@ -22,7 +22,7 @@ char* StrCopy(char* dst, const char* src);                       // 0x8022127C
 void  fn_801FD8EC(u8* audio);                                    // 0x801FD8EC
 void  fn_801FD904(u8* audio);                                    // 0x801FD904
 s32   fn_801FF620(u8* audio, s32 id);                            // 0x801FF620 (return type assumed)
-void  fn_801FF6A4(u8* audio, s32 id, u8* cb);                    // 0x801FF6A4
+void  Audio_SetSlotCallback(u8* audio, s32 id, u8* cb);                    // 0x801FF6A4
 void  fn_801FFC04(u8* audio, f32 v);                             // 0x801FFC04
 void  fn_801FFDB0(u8* audio, f32 v);                             // 0x801FFDB0
 void  fn_801FFF24(u8* audio, f32 v);                             // 0x801FFF24
@@ -57,7 +57,7 @@ static f32 ClampToRange(f32 v) {
 
 // 0x8020A348
 // Voice handles tagged 0x0AB (top 12 bits) store cb in their record's +0x20 slot.
-// Any other non-negative id is forwarded to fn_801FF6A4 on the audio manager.
+// Any other non-negative id is forwarded to Audio_SetSlotCallback on the audio manager.
 void fn_8020A348(s32 id, u8* cb) {
     if (((u32)id & 0xFFF00000u) == 0x0AB00000u) {
         u8* rec = lbl_80559D78 + ((u32)id & 0xFFFFFu) * 0x28;
@@ -65,7 +65,7 @@ void fn_8020A348(s32 id, u8* cb) {
         return;
     }
     if (id < 0) return;
-    fn_801FF6A4(gAudio, id, cb);
+    Audio_SetSlotCallback(gAudio, id, cb);
 }
 
 // 0x8020A958
@@ -87,7 +87,7 @@ void fn_8020A958(u8* p) {
 // 0x8020A9A8
 // For a 0x0AB-tagged voice handle: returns 1 if its record's +0x14 id is set (not -1), else 0.
 // Other non-negative ids go to fn_801FF620 on the audio manager; negative ids return 0.
-s32 fn_8020A9A8(s32 id) {
+s32 SoundVoice_IsActive(s32 id) {
     if (((u32)id & 0xFFF00000u) == 0x0AB00000u) {
         s32 st = *(s32*)(lbl_80559D78 + ((u32)id & 0xFFFFFu) * 0x28 + 0x14);
         return st != -1;

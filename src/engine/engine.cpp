@@ -32,7 +32,7 @@ void  DebugDrawStats(void);                  // 0x8016DAF4: "FPS=%.1f/%d (%.2fms
 void  fn_80162C1C(void);   void  fn_80162C28(void);
 void  RendBeginFrame(void); // 0x8014F0A0
 void  RendEndFrame(void);   // 0x801508AC: present
-void  fn_801FBE04(void);
+void  Audio_ResetState(void);
 void  fn_80150014(void);   void  fn_8014855C(void);
 void  TextureCopyJob_Step(void);
 void  fn_800446BC(void*, int);
@@ -205,7 +205,7 @@ extern "C" void EngineInit(void) {
     lbl_8040D500[0] = 1;                  // via an inlined identity getter (0x8015EC9C)
     SetRenderEnabled(TRUE);
     RendBeginFrame();
-    fn_801FBE04();
+    Audio_ResetState();
     if (gUseAltRenderSetup) fn_80150014();
     else                    fn_8014855C();
 

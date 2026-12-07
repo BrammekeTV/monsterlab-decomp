@@ -9,7 +9,7 @@ s32     PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 void*   MemAllocCounted(s32 n);                                       // 0x801D40E0
 void*   fn_80209814(void* v);                                     // 0x80209814
 void    fn_8020A398(s32 handle);                                  // 0x8020A398
-u32     fn_8020A9A8(s32 handle);                                  // 0x8020A9A8 (signature guessed)
+u32     SoundVoice_IsActive(s32 handle);                                  // 0x8020A9A8 (signature guessed)
 void SoundSetVolume(s32 id, f32 v);                                       // 0x8020B0AC (signature guessed)
 
 extern u8 lbl_803C5740[];     // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
@@ -139,14 +139,14 @@ void StopExperimentSound(void* owner, u32 id) {
 }
 
 // 0x80070D88
-// First matching entry: if it has a live handle, query it via fn_8020A9A8; otherwise 0.
+// First matching entry: if it has a live handle, query it via SoundVoice_IsActive; otherwise 0.
 u32 fn_80070D88(void* owner, u32 id) {
     u8* e = lbl_803C5740;
     for (s32 n = lbl_805FB12C; n > 0; n--, e += 0x10) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id) {
             if (*(s32*)(e + 0xC) == -1) return 0;
             EnsureVoiceHandle();
-            return fn_8020A9A8(*(s32*)(e + 0xC));
+            return SoundVoice_IsActive(*(s32*)(e + 0xC));
         }
     }
     return 0;

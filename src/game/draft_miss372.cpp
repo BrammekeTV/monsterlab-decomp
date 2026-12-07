@@ -31,12 +31,12 @@ s32   fn_8016CD60(u8* ray, u8* a, u8* b, u8* c, f32* t, u8* normal);  // 0x8016C
 void  fn_8017493C(void* p);                                    // 0x8017493C
 void  fn_8017514C(s32 a);                                      // 0x8017514C
 void fn_80175C48(void);                                      // 0x80175C48
-void  fn_80182B64(u8* list, u32 count);                        // 0x80182B64
-void  fn_80182FAC(u8* list, u32 count);                        // 0x80182FAC
-void  fn_801833B8(u8* self, u8* list, s32 count);              // 0x801833B8
-void  fn_80183BD0(u8* self, u8* list, s32 count);              // 0x80183BD0
+void  SgDrawQueue_SortByKey(u8* list, u32 count);                        // 0x80182B64
+void  SgDrawQueue_SortByDepth(u8* list, u32 count);                        // 0x80182FAC
+void  SgDrawQueue_DrawList(u8* self, u8* list, s32 count);              // 0x801833B8
+void  SgDrawQueue_DrawObjects(u8* self, u8* list, s32 count);              // 0x80183BD0
 void  fn_801868D4(u8* m);                                      // 0x801868D4
-void  fn_8018A5F4(void* p);                                    // 0x8018A5F4
+void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
 void  operator_delete(void* p);                                // 0x801D426C
 
 extern u8  lbl_803EA0D0[];   // 0x803EA0D0 (array of 0x48-byte collision shapes)
@@ -231,32 +231,32 @@ void SgDrawQueue_Flush(u8* arg0) {
     if (*(s32*)(arg0 + 0x18) > 0) {
         fn_8017514C(0);
         *(s32*)(lbl_804129E8 + 0x0) = *(s32*)(lbl_804129E8 + 0x0) + *(s32*)(arg0 + 0x18);
-        fn_80182B64(*(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
-        fn_80183BD0(arg0, *(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
+        SgDrawQueue_SortByKey(*(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
+        SgDrawQueue_DrawObjects(arg0, *(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
         *(s32*)(arg0 + 0x18) = 0;
         fn_80175C48();
     }
     if (*(s32*)(arg0 + 0x1C) > 0) {
         fn_8017514C(1);
         *(s32*)(lbl_804129E8 + 0x4) = *(s32*)(lbl_804129E8 + 0x4) + *(s32*)(arg0 + 0x1C);
-        fn_80182B64(*(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
-        fn_801833B8(arg0, *(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
+        SgDrawQueue_SortByKey(*(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
+        SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
         *(s32*)(arg0 + 0x1C) = 0;
         fn_80175C48();
     }
     if (*(s32*)(arg0 + 0x20) > 0) {
         fn_8017514C(2);
         *(s32*)(lbl_804129E8 + 0x8) = *(s32*)(lbl_804129E8 + 0x8) + *(s32*)(arg0 + 0x20);
-        fn_80182B64(*(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
-        fn_801833B8(arg0, *(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
+        SgDrawQueue_SortByKey(*(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
+        SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
         *(s32*)(arg0 + 0x20) = 0;
         fn_80175C48();
     }
     if (*(s32*)(arg0 + 0x24) > 0) {
         fn_8017514C(3);
         *(s32*)(lbl_804129E8 + 0xC) = *(s32*)(lbl_804129E8 + 0xC) + *(s32*)(arg0 + 0x24);
-        fn_80182FAC(*(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
-        fn_801833B8(arg0, *(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
+        SgDrawQueue_SortByDepth(*(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
+        SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
         *(s32*)(arg0 + 0x24) = 0;
         fn_80175C48();
     }
@@ -309,7 +309,7 @@ u8* fn_8018A41C(u8* arg0, s32 arg1) {
             ReleaseHeapObject(o);
             *(u8**)(arg0 + 0x7C) = NULL;
         }
-        fn_8018A5F4(arg0);
+        AnimActor_InitSlots(arg0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

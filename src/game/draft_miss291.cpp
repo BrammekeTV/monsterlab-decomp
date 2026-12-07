@@ -193,7 +193,7 @@ static void RequestModeAfterMovie(void) {
 // 0x8000D3AC
 // Per-frame body of the game-mode update for modes 0 (script/session run), 2 and 8 (loading
 // screen), 4 (world draw).
-void fn_8000D3AC(void) {
+void Game_UpdateMode(void) {
     lbl_805F81BC = 1;
     GameUpdateModeTransition();
     switch (gGameMode) {

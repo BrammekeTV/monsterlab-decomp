@@ -391,7 +391,7 @@ void Entity_Activate(u8* self, s32 arg1) {
 // Converts one row of n YUYV pixels (2 bytes per pixel: Y, alternating Cb/Cr) to RGB.
 // Chroma of the odd pixels is interpolated from the neighbouring pair. fmt 0x13 writes RGB565
 // (u16), fmt 0x16 writes 0xFF,R,G,B bytes. The first argument is unused.
-void fn_8015DF1C(void* unused, u8* out, const u8* in, s32 n, s32 fmt) {
+void YuyvRowToRgb(void* unused, u8* out, const u8* in, s32 n, s32 fmt) {
     u8 buf[0xC00];
     (void)unused;
     s32 last = n - 2;

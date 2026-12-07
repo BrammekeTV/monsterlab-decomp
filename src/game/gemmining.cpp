@@ -134,15 +134,15 @@ void  PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3
 
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 
-u8*   fn_801F61AC(u8* arg0, s32 arg1);                           // 0x801F61AC
+u8*   ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                           // 0x801F61AC
 
-void  fn_801F85E4(u8* p, const u8* src, s32 count);              // 0x801F85E4
+void  MultidirectionalSpikeRecognizer_SetDirections(u8* p, const u8* src, s32 count);              // 0x801F85E4
 
 void  fn_801F8F34(u8* p, f32 v);                                 // 0x801F8F34
 
 void  fn_801F8FA0(u8* p, f32 v);                                 // 0x801F8FA0
 
-void  fn_801F94B0(u8* p, s32 v);                                 // 0x801F94B0
+void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                 // 0x801F94B0
 
 void* fn_80209814(void* v);                                      // 0x80209814
 }
@@ -427,8 +427,8 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(s32*)(arg0 + 0x44) = 0;
     *(s32*)(arg0 + 0x48) = 1;
     s32 rumble = *(s32*)(lbl_803C4298 + 0x38);
-    fn_801F61AC(arg0 + 0x4C, rumble);
-    fn_801F94B0(arg0 + 0x108, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x4C, rumble);
+    DirectionalSpikeRecognizer_Construct(arg0 + 0x108, *(s32*)(lbl_803C4298 + 0x38));
     // (the original has an empty loop over +0x58C..+0x598 here)
     *(void**)(arg0 + 0x598) = NULL;
     *(void**)(arg0 + 0x59C) = NULL;
@@ -453,7 +453,7 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(f32*)(arg0 + 0x594) = nz;
     *(s32*)(arg0 + 0x10C) = *(s32*)(lbl_803C4298 + 0x38);
     *(s32*)(arg0 + 0x1A0) = 1;
-    fn_801F85E4(arg0 + 0x108, arg0 + 0x58C, 1);
+    MultidirectionalSpikeRecognizer_SetDirections(arg0 + 0x108, arg0 + 0x58C, 1);
     *(f32*)(arg0 + 0x19C) = 0.00001f;
     fn_801F8FA0(arg0 + 0x108, 0.0000001f);
     fn_801F8F34(arg0 + 0x108, 0.000001f);

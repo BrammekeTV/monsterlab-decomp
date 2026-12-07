@@ -9,7 +9,7 @@ s32   CameraMode_Update(u8* p, f32 dt);                                        /
 
 void  StatusFlags_Set(u32 button);                                           // 0x801F5724
 BOOL  StatusFlags_Test(s32 flags);                                            // 0x801F56FC
-s32   fn_801F43B0(void);                                       // 0x801F43B0 (result unused by callers here)
+s32   Movie_ReadPackets(void);                                       // 0x801F43B0 (result unused by callers here)
 void  OSUnlockMutex(u8* p);                                                // 0x8023A68C
 void  OSSleepTicks(s32 hi, u32 lo);                                       // 0x8023D3C8
 f32   fn_8033F1FC(f32 y, f32 x);                                         // 0x8033F1FC (MSL atan2)
@@ -287,7 +287,7 @@ void WiiDriver_Update(u8* arg0) {
     } else {
         lbl_805FBB3C = lbl_80600480;
     }
-    fn_801F43B0(); /* r3/r4 = 0 are unused by the callee */
+    Movie_ReadPackets(); /* r3/r4 = 0 are unused by the callee */
 }
 
 }  // extern "C"

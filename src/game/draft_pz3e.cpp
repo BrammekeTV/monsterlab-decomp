@@ -48,7 +48,7 @@ s32    TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
 void   ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
 s32    DVDGetDriveStatus(void);                                  // 0x8025394C
 s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
-u8*    fn_8016B50C(void* a, s32 b);                              // 0x8016B50C
+u8*    AnimPose_Alloc(void* a, s32 b);                              // 0x8016B50C
 u8*    AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);                // 0x801ABF0C
 u8*    AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);      // 0x801AC024
 void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
@@ -72,7 +72,7 @@ void   fn_80202CAC(void);                                        // 0x80202CAC (
 void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
 void   fn_802041F4(s32 a3);                                      // 0x802041F4 (read-done callback)
 
-void   fn_80203E8C(void);                                        // 0x80203E8C
+void   Audio_InitEffectDefaults(void);                                        // 0x80203E8C
 void   OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
 s32    DVDOpen(char* path, u8* p);                           // 0x8024F1E8
 void   DVDClose(u8* p);                                       // 0x8024F494
@@ -146,7 +146,7 @@ u8* fn_80174524(u8* src) {
         u8* d = *(u8**)(n + 0x0) + off;
         for (s32 k = 0; k < 0x30; k += 4) *(f32*)(d + k) = *(f32*)(s + k);
     }
-    *(u8**)(n + 0x14) = fn_8016B50C(NULL, *(s32*)(n + 0x8));
+    *(u8**)(n + 0x14) = AnimPose_Alloc(NULL, *(s32*)(n + 0x8));
     for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 0x30) {
         u8* d = *(u8**)(n + 0x4) + off;
         // 3x4 identity matrix (the original also fills two dead stack matrices)
@@ -502,7 +502,7 @@ void* Heap_Realloc(u8* heap, u8* p, u32 size) {
 // Sets the +0xA8 basis rows of an object from two direction vectors a and b: when the
 // normalized vectors are (nearly) perpendicular (|dot| < 0.0001) it calls TiltDetector_SetReferenceVector with a,
 // stores b at +0xA8 and b x (object's +0x90 axis) at +0xB4.
-void fn_801F6CC4(u8* obj, const f32* a, const f32* b) {
+void PlanarTiltDetector_SetBasis(u8* obj, const f32* a, const f32* b) {
     f32 na[3];
     f32 nb[3];
     Normalize3(na, a);
@@ -569,7 +569,7 @@ void fn_801FCFB4(u8* audio) {
         break;
     }
     AXRegisterCallback((void*)fn_80201F38);
-    fn_80203E8C();
+    Audio_InitEffectDefaults();
     u8 started = lbl_805FBAB8;
     lbl_805FBABC = 0;
     lbl_8051E680[0] = 0;

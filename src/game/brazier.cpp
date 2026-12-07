@@ -232,7 +232,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]);                // 0x801
 
 BOOL PadButtonHeld(s32 button);                                         // 0x801474EC
 
-void fn_80009840(u8* p);                                                // 0x80009840
+void UIView_BeginFrame(u8* p);                                                // 0x80009840
 
 void FloatStoreClamped(u8* p, f32 v);                                         // 0x80070FAC
 
@@ -1918,7 +1918,7 @@ void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y) {
         (*(MtxVFn*)(*(u8**)obj + 0x38))(obj, mtx);
     }
     CameraSetMatrix(lbl_8047C640, mtx);
-    fn_80009840(lbl_803C4298);
+    UIView_BeginFrame(lbl_803C4298);
 
     gcam = (u8*)lbl_805FB5F8;
     if (gcam != NULL) {

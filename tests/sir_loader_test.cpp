@@ -49,7 +49,7 @@ static void PrintPtr(const u8* slot, const GlobalBinaryFile* f) {
 }
 
 // The sound objects the calls of a converted action program (n words) name, as PlaySoundAt,
-// fn_801FE52C and fn_80203340 read them. An operand is the object's Wii address.
+// Audio_StartSound and fn_80203340 read them. An operand is the object's Wii address.
 #define LEVEL_ZONE1_WII_BASE 0x90980000u   // where the game loads a level's zone 1
 static std::vector<u32> sFarSounds;   // sounds of the other zone that zone 0's action records name (Wii addresses)
 static void DumpSound(const GlobalBinaryFile* f, u32 wiiBase, u32 snd) {
@@ -2731,7 +2731,7 @@ static void LevelSelfTest(void) {
         Put32(sh + NODE_B + 0x0C, 0);
         CHECK(memcmp(shCopy, sh, SH_SIZE) == 0);
         CHECK(LevelZoneConvert(&rs, sh, SH_SIZE, SH, &sroots, NULL, &other) == SIR_OK);
-        // The slot copy, as fn_80135BC0 copies it and UIScreen_FixupAllNodes / UIHashTree_FindNode read the set.
+        // The slot copy, as ZoneSlot_Activate copies it and UIScreen_FixupAllNodes / UIHashTree_FindNode read the set.
         CHECK(*(const f32*)(sh + 0x0C) == 50.0f && *(const s32*)(sh + 0x18) == 480 && *(const u8**)(sh + 0xFC) == zone + 0x40);
         CHECK(*(const u32*)(sh + 0x100) == SH + SET);                                  // a word in the slot's field table
         const u8* table = *(const u8**)(sh + SET + 0x28);
@@ -3200,7 +3200,7 @@ static int SelfTest(void) {
         CHECK(*(const u32*)(hdr + 0x82C) == 1 && b == img + T_FXBOLT && hdr[0x834] == 1);
         CHECK(*(const u32*)b == 0x02212CFE && b[4] == 0xCC && b[7] == 0x7F && strcmp((const char*)b + 8, "bolt_test") == 0);
         CHECK(*(const u8**)(b + 0x28) == img + T_TEX0 && *(const u32*)(b + 0x2C) == 2 && *(const u32*)(b + 0x30) == 5);
-        CHECK(*(const u32*)(b + 0x38) == 2 && b[0x5B] == 1);                      // +0x38: branch depth (fn_801BEDBC); +0x58: untouched
+        CHECK(*(const u32*)(b + 0x38) == 2 && b[0x5B] == 1);                      // +0x38: branch depth (LightningBolt_Construct); +0x58: untouched
         CHECK(*(const f32*)(b + 0x48) == 0.2f && *(const f32*)(b + 0x4C) == 1.0f && *(const f32*)(b + 0x54) == 0.25f);
         CHECK(*(const u32*)(b + 0x64) == T_VTABLE && *(const u8**)(b + 0x68) == img + T_FXPOOLS && *(const u8**)(b + 0x6C) == NULL);
         CHECK(img[T_FXPOOLS] == 0x7F && img[T_FXPOOLS + 3] == 0x01);               // pool memory: the game fills it in

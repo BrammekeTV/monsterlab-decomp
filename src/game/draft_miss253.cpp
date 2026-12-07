@@ -12,7 +12,7 @@ extern "C" {
 
 u8*   GetGestureDetector(void* player, int idx);     // 0x8004CED8
 void  WorldSendEvent(void* world, u32 event, s32 from, s32 arg, BOOL queue);   // 0x800D87EC
-void  fn_801F916C(f32* out, u8* p, s32 a);           // 0x801F916C
+void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);           // 0x801F916C
 BOOL  PadButtonPressedEdge(s32 button);                       // 0x80147554
 
 static const u32 kHashWiimoteUp    = 0x8D6D65B1u;   // "Wiimote_up"
@@ -58,7 +58,7 @@ u32 /*0x06*/ CheckWiiInput(u32 a0) {
         }
         if (*(u8*)(g + 0x90) != 0) {
             f32 tmp[3];
-            fn_801F916C(tmp, GetGestureDetector(mgr, 0), 0);
+            MultidirectionalSpikeRecognizer_PickDirection(tmp, GetGestureDetector(mgr, 0), 0);
             anyInput = 1;
             dir[0] = tmp[0];
             dir[1] = tmp[1];

@@ -15,7 +15,7 @@ void    fn_801C9260(u8* node, u8* owner, f32 dt);               // 0x801C9260
 s32 fn_801EE394(u8* arg0, const char* name);                                  // 0x801EE394 (return type unknown)
 void    BufferFree(void* p);                                    // 0x801D4980
 void    operator_delete(void* p);                               // 0x801D426C
-u8*     fn_801FA7CC(u8* p, s32 a4);                             // 0x801FA7CC
+u8*     AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                             // 0x801FA7CC
 u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                            // 0x801FA82C (deleting dtor)
 }
 
@@ -161,11 +161,11 @@ u8* ThrowRecognizer_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x801FAAE0
-// Constructor: runs the base constructor fn_801FA7CC on arg0, then sets the vtable-like
+// Constructor: runs the base constructor AccelerometerMotionRecognizer_Construct on arg0, then sets the vtable-like
 // table pointer at +0x0 and two float fields (+0xAC, +0xB4) to lbl_80600290 and two int
 // fields (+0xB0, +0xB8) to 40. Clears +0xA8.
-void fn_801FAAE0(u8* arg0, s32 arg1) {
-    fn_801FA7CC(arg0, arg1);
+void DrumMotionRecognizer_Construct(u8* arg0, s32 arg1) {
+    AccelerometerMotionRecognizer_Construct(arg0, arg1);
     *(s32*)(arg0 + 0xA8) = 0;
     *(void**)(arg0 + 0x0) = (void*)lbl_803864E0;
     *(f32*)(arg0 + 0xAC) = lbl_80600290;

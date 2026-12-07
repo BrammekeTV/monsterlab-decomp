@@ -6,7 +6,7 @@ extern "C" {
 u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x800DEC78
 
 void  CastleSaw_TreeInsertFixup(u8* node, u8* root);                          // 0x800A2AEC
-void  fn_800A53B8(u8* dst, u8* src);                            // 0x800A53B8
+void  CastleSaw_PropMap_Assign(u8* dst, u8* src);                            // 0x800A53B8
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 s32   fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
 void  fn_8033B09C(void);                                        // 0x8033B09C
@@ -52,7 +52,7 @@ void CIPanner_Construct(u8* p) {
 // Red-black tree insert: allocates a 0x1C-byte node (key copied to +0xC, payload at +0x10),
 // links it under 'parent' (left if isLeft, else right), bumps the count, rebalances against the
 // root, and optionally records it as the head (tree +0xC).
-u8* fn_800A526C(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
+u8* CastleSaw_PropMap_InsertNode(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
     u8* guard;
     u8* node;
     u8* sub;
@@ -72,7 +72,7 @@ u8* fn_800A526C(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
         *(s32*)(sub + 0x4) = 0;
         *(s32*)(sub + 0x8) = 0;
         *(u8**)(sub + 0xC) = sub + 8;
-        fn_800A53B8(sub + 4, key + 4);
+        CastleSaw_PropMap_Assign(sub + 4, key + 4);
     }
     node = guard;
     *(s32*)(node + 0x4) = 0;

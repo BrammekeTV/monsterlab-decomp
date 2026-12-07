@@ -15,7 +15,7 @@ void   StickRead(s32 channel, f32* x, f32* y);                              // 0
 void   fn_801458B0(f32* quat, f32* a, f32* b);                              // 0x801458B0
 u8*    fn_801483BC(s32 idx);                                                // 0x801483BC
 
-void   fn_801F76D4(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
+void   ThrowRecognizer_FindPeak(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
 void*  MemAllocDefault(u32 size);                                           // 0x801D4650
 
 void   Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x80052640
@@ -302,7 +302,7 @@ s32 CollisionPrimitive_Sphere_CollideSwept(u8* a, u8* alt, u8* b, u8* out, s32 f
     }
 }
 
-// Result of fn_801F76D4 (peak scan over a ring of floats), 0x1C bytes.
+// Result of ThrowRecognizer_FindPeak (peak scan over a ring of floats), 0x1C bytes.
 struct RingScan {
     s32 i0;
     f32 f4;
@@ -369,8 +369,8 @@ void ThrowRecognizer_Recognize(u8* p) {
             if (*(u8*)(p + 0xF8) != 0) continue;
 
             RingScan s1, s2;
-            fn_801F76D4(p + 0xFC, (u8*)&s1);
-            fn_801F76D4(p + 0x110, (u8*)&s2);
+            ThrowRecognizer_FindPeak(p + 0xFC, (u8*)&s1);
+            ThrowRecognizer_FindPeak(p + 0x110, (u8*)&s2);
             s32 bucketF;
             if (s1.f4 >= *(f32*)(p + 0xDC)) bucketF = 3;
             else if (s1.f4 >= *(f32*)(p + 0xD8)) bucketF = 2;

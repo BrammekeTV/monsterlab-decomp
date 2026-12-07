@@ -116,14 +116,14 @@ void LimbLink_BaseDelete(u8* p, s32 del) {
 
 // 0x8020EA44
 // Deleting destructor with no base call: frees the object if del > 0; returns the object.
-u8* fn_8020EA44(u8* p, s32 del) {
+u8* Character_DeletingDtor(u8* p, s32 del) {
     if (p != NULL && del > 0) operator_delete(p);
     return p;
 }
 
 // 0x8020EA94
 // Deleting destructor with no base call: frees the object if del > 0; returns the object.
-u8* fn_8020EA94(u8* p, s32 del) {
+u8* Limb_DeletingDtor(u8* p, s32 del) {
     if (p != NULL && del > 0) operator_delete(p);
     return p;
 }

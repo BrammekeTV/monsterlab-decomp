@@ -1770,7 +1770,7 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
     // texture, or a small one). A full-screen picture (320 texels wide or more) is narrowed, unless a
     // mod replaced it with wider art (ModTexture) and the draw covers the whole screen: that art is
     // made for 16:9 and fills it (docs/modding.md).
-    // A movie frame (MoviePlay, fn_80205894): one full-screen quad through three indirect stages that undo the 8x4 tiling of the
+    // A movie frame (MoviePlay, Movie_DrawFrameQuad): one full-screen quad through three indirect stages that undo the 8x4 tiling of the
     // planes. That only works when a pixel is a texel (the offset table and the plane are read for the same console pixel), which
     // is lost at any other size: a pixel centre that lies on the edge of a block of 8 reads a texel off, a thin line. It is drawn
     // at the console's size, 640x480, and the picture is scaled into the frame buffer.

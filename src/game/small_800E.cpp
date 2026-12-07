@@ -96,7 +96,7 @@ void RegisterCIWaypointPathScripts(void) {
 
 // 0x800E2FE8
 // Constructor: base init, then sets vtable, the arg at +8 and a default float at +0x44.
-u8* fn_800E2FE8(u8* p, void* arg) {
+u8* CIFixedTrackPlayer_Construct(u8* p, void* arg) {
     CIDynamic_Construct(p, arg);
     *(void**)(p + 0x8) = arg;
     *(u8**)(p + 0x0)   = lbl_80360010;

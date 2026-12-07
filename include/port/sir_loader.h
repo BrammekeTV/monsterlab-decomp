@@ -526,7 +526,7 @@ BOOL LevelZoneRootsCollect(const u8* hdr, u32 hdrSize, const u8* zoneHost, u32 z
                            const LevelZoneOther* other, LevelZoneRoots* out);
 void LevelZoneRootsFree(LevelZoneRoots* roots);
 // A shared zone (an image of shared_ui.sir or shared_parts.sir): it starts with a copy of its
-// zone slot, which fn_80135BC0 copies into the header block, so the roots come from that copy.
+// zone slot, which ZoneSlot_Activate copies into the header block, so the roots come from that copy.
 // `image` is still big-endian; `other` is zone 0, converted. Free with LevelZoneRootsFree.
 BOOL LevelSharedZoneRootsCollect(const u8* image, u32 imageSize, u32 wiiBase, u32 slotSize,
                                  const LevelZoneOther* other, LevelZoneRoots* out);

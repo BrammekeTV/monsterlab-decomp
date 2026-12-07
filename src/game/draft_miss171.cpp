@@ -91,7 +91,7 @@ void fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 valu
 
 // 0x8016A570
 // Resets (kind 0) or copies (kind 1) a block of 0x1C/0xC-byte records; other kinds do nothing.
-void fn_8016A570(u8* arg0) {
+void AnimPose_Reset(u8* arg0) {
     s32 kind = *(s32*)(arg0 + 0x4);
     if (kind == 0) {
         u8* rec = arg0 + *(s32*)(arg0 + 0x8);
@@ -122,7 +122,7 @@ void fn_8016A570(u8* arg0) {
 // 0x8016B478
 // Copies the header fields of arg1 into arg0, clamps the element count to arg0's capacity,
 // then copies the two data blocks.
-void fn_8016B478(u8* arg0, u8* arg1) {
+void AnimPose_Copy(u8* arg0, u8* arg1) {
     s32 count = *(s32*)(arg1 + 0x10);
     s32 cap = *(s32*)(arg0 + 0xC);
     if (cap < count) {
@@ -141,7 +141,7 @@ void fn_8016B478(u8* arg0, u8* arg1) {
 // Allocates a 0x50-byte record plus kind-dependent header space and count*elemSize data
 // from the allocator object (slot 0 is alloc(size, 0x10, 2, 0, 0)).
 // kind 0 uses 0x1C-byte elements, kind 1 uses 0xC, others 0.
-u8* fn_8016B50C(s32 kind, s32 count) {
+u8* AnimPose_Alloc(s32 kind, s32 count) {
     s32 elemSize = 0;
     if (kind == 0) {
         elemSize = 0x1C;

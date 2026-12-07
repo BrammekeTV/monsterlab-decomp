@@ -33,14 +33,14 @@ s32   fn_801E9678(void* list, void* handle);                                    
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                                   // 0x801E9D18
 u8* InterpVec3Task_Init(u8* task);                                                      // 0x801E9E50
 void  InterpVec3Task_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1);  // 0x801E9EE4
-f32   fn_801EA350(const u8* task);                                                // 0x801EA350
+f32   SafeReciprocal(const u8* task);                                                // 0x801EA350
 u8* InterpQuatTask_Init(u8* task);                                                      // 0x801EA59C
 void  InterpQuatTask_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, f32 t0, f32 t1);       // 0x801EA62C
 
 void  fn_801FF2A8(u8* audio, s32 handle);                                         // 0x801FF2A8
 void  fn_801FF910(f32 v);                                                         // 0x801FF910
 void  fn_801FFC58(f32 v);                                                         // 0x801FFC58
-void  fn_80200920(void* p, s32 a, s32 idx);                                       // 0x80200920
+void  Audio_SetReverbPreset(void* p, s32 a, s32 idx);                                       // 0x80200920
 void  fn_80200F34(void* p, s32 a, s32 idx);                                       // 0x80200F34
 void  fn_80201190(void* p, s32 a, s32 idx);                                       // 0x80201190
 void  fn_802044B8(u8* p, f32 v);                                                  // 0x802044B8
@@ -71,7 +71,7 @@ extern u32  lbl_806010F0;              // 0x806010F0 (hash of "CompoundTask")
 // The count is limited by maxCount and by what is left in both sources; dst's used length (+0x10)
 // is raised to dstStart + count.
 // 0x8016ACB8
-void fn_8016ACB8(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t) {
+void AnimPose_Blend(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t) {
     s32 count = *(s32*)(srcA + 0x10) - aStart;
     if (maxCount < count) {
         count = maxCount;
@@ -121,8 +121,8 @@ void fn_8016ACB8(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bSta
 }
 
 // Sound-name dispatch: maps a name hash to (voice group, index) and starts it with the matching
-// per-group helper (fn_80200920 / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
-// first (starting index 0 with fn_80200920 when it was set). Unknown hashes leave group 0 and do nothing.
+// per-group helper (Audio_SetReverbPreset / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
+// first (starting index 0 with Audio_SetReverbPreset when it was set). Unknown hashes leave group 0 and do nothing.
 // 0x802005EC
 void fn_802005EC(u8* p, u32 hash, s32 idx) {
     static const struct {
@@ -148,12 +148,12 @@ void fn_802005EC(u8* p, u32 hash, s32 idx) {
         }
     }
     if (lbl_8051E5F0[idx] != 0) {
-        fn_80200920(p, 0, idx);
+        Audio_SetReverbPreset(p, 0, idx);
         lbl_8051E5F0[idx] = 0;
     }
     switch (group) {
     case 1:
-        fn_80200920(p, sub, idx);
+        Audio_SetReverbPreset(p, sub, idx);
         break;
     case 2:
         fn_80200F34(p, sub, idx);
@@ -171,19 +171,19 @@ void fn_802005EC(u8* p, u32 hash, s32 idx) {
 // the zero vector, -1 if it is not in the table). The zero-vector normalisations the original
 // computes from constant zeros are folded to 0.
 // 0x801F916C
-void fn_801F916C(f32* out, u8* obj, s32 depth) {
+void MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* obj, s32 depth) {
     f32 limit;
     if (depth == 0) {
         limit = 1e10f;
     } else {
         f32 v[3];
-        fn_801F916C(v, obj, depth - 1);
+        MultidirectionalSpikeRecognizer_PickDirection(v, obj, depth - 1);
         f32 w[3];
         w[0] = v[0];
         w[1] = v[1];
         w[2] = v[2];
         if (v[0] == 0.0f && v[1] == 0.0f && v[2] == 0.0f) {
-            fn_801F916C(w, obj, 0);
+            MultidirectionalSpikeRecognizer_PickDirection(w, obj, 0);
         }
         limit = -1.0f;
         s32 n = *(s32*)(obj + 0x1E0);
@@ -454,7 +454,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
         qpts[1] = (u8*)qStart;
         qpts[2] = NULL;
         qpts[3] = NULL;
-        f32 scale = fn_801EA350(T2);
+        f32 scale = SafeReciprocal(T2);
         InterpQuatTask_Setup(T4, qpts, 2, *(s32*)(lbl_80413400 + 4), -1, scale, 0.0f);
         *(u32*)(T4 + 0x64) = 0x9762A28Eu;
         TaskList_AddHead(res, slot, obj, T4);
@@ -466,7 +466,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
 // obj+0xA4) from the targets a and b is smallest, advancing/evaluating the animation track each
 // step. Returns that time and sets the done flag at +0xD8.
 // 0x8018AF28
-f32 fn_8018AF28(u8* obj, f32* a, f32* b) {
+f32 AnimActor_AlignPhase(u8* obj, f32* a, f32* b) {
     f32 bestT = 0.0f;
     f32 bestD = 99999.99f;
     f32 t = 0.0f;
@@ -555,7 +555,7 @@ static void ApplyVoiceScale(f32 f) {
 // lbl_805FBAF0, lbl_805FBAF4) are clamped to [0, 1] and applied. Finally clears lbl_805FBAE4.
 // The original returns the leftover r3 (the argument); the value is unused.
 // 0x802000F0
-void fn_802000F0(u8* audio) {
+void Audio_ReleaseAllSounds(u8* audio) {
     s32 saved = lbl_805FBAE0;
     lbl_805FBAE0 = 1;
     u8* ent = lbl_80524E28;

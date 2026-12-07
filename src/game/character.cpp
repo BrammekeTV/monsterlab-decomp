@@ -563,7 +563,7 @@ extern f32 lbl_805FD378;              // 0x805FD378 (0.0001)
 
 extern f32 lbl_805FD37C;              // 0x805FD37C (-0.0001)
 
-u8*    fn_8020EA44(u8* p, s32 del);                              // 0x8020EA44
+u8*    Character_DeletingDtor(u8* p, s32 del);                              // 0x8020EA44
 
 extern u8   lbl_80359038[];           // 0x80359038 (vtable)
 }
@@ -914,7 +914,7 @@ u8* Character_Delete(u8* arg0, s32 arg1) {
             Fighter_Delete(obj, 1);
             *(void**)(arg0 + 0xC4C) = NULL;
         }
-        fn_8020EA44(arg0 + 0xC48, 0);
+        Character_DeletingDtor(arg0 + 0xC48, 0);
         OwnedMonster_Delete(arg0 + 0x898, -1);
         Entity_Dynamic_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);

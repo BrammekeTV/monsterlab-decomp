@@ -247,7 +247,7 @@ void fn_80135854(u8* world, s32 index) {
 // Activates slot `index` with its zone: copies the zone image into the zone resource block
 // (shared zones / non-shared range), sets up the zone objects under a scoped lock and marks the
 // slot loaded (state 3).
-void fn_80135BC0(u8* world, s32 index) {
+void ZoneSlot_Activate(u8* world, s32 index) {
     ScopedLock lock;
     u8* slot = ZoneSlot(world, index);
     s32 zone = ZoneSlot(world, index) ? *(s32*)(ZoneSlot(world, index) + 0x8) : -2;

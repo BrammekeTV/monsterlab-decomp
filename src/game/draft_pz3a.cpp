@@ -61,7 +61,7 @@ extern "C" {
 // Copies the current slice of the row buffer into dst, one row every arg2 bytes.
 // arg0 is unused by the original.
 // 0x8015DE90
-void fn_8015DE90(void* arg0, u8* arg1, s32 arg2) {
+void TextureCopyJob_CopySlice(void* arg0, u8* arg1, s32 arg2) {
     s32 i = 0;
     s32 off = 0;
     (void)arg0;
@@ -189,7 +189,7 @@ s32 fn_801EE394(u8* arg0, const char* name) {
 // +0x24 on the matching voice record (entry with first word == arg1, found within 0x5E
 // records of lbl_8051E6A8+0x228), and rescales it into +0x28. audio is unused (r3).
 // 0x8020001C
-void fn_8020001C(u8* audio, s32 arg1, f32 farg0) {
+void SoundVoice_SetVolume(u8* audio, s32 arg1, f32 farg0) {
     f32 clamped;
     s32 saved;
     u8* var_r3;

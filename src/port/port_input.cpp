@@ -195,7 +195,7 @@ static void ScriptedAccel(s32 dev, s32 frame, f32* x, f32* y, f32* z) {
 
 // ------------------------------------------------------------------ gestures
 // A gesture is a stroke of GESTURE_HALF samples one way and the same back: long and strong enough for the spike
-// recognizers (fn_801F8A00) at the port's one record a frame. The values are the strokes tools/playthrough.py wins
+// recognizers (MultidirectionalSpikeRecognizer_Recognize) at the port's one record a frame. The values are the strokes tools/playthrough.py wins
 // Buried Treasure with. A stroke once begun is finished, so a short tap is one whole stroke; held, it repeats.
 enum { GESTURE_COUNT = 3, GESTURE_HALF = 15 };
 static const struct { s32 dev; f32 x1, y1, x2, y2; } kGestures[GESTURE_COUNT] = {

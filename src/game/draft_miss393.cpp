@@ -56,7 +56,7 @@ extern "C" {
 // 0x80183BD0
 // Submits `count` scene objects (pointer array): runs the callback or sets up the model/scale
 // and draws via fn_801873C0, then flushes the display list if the budget is exceeded.
-void fn_80183BD0(u8* arg0, u8** objs, s32 count) {
+void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
     if (lbl_805F9338 != 0) {
         *(u8**)(arg0 + 0x3C) = NULL;
         s32 i = 0;

@@ -36,7 +36,7 @@ BOOL  fn_80142358(void);                                              // 0x80142
 void  fn_80142ED0(u8* base, s32 size);                                // 0x80142ED0
 void  fn_80144F78(u8* out, u8* in);                                   // 0x80144F78 (fabs)
 BOOL  PadButtonPressedEdge(s32 button);                                        // 0x80147554
-void  fn_80149E98(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x80149E98
+void  Palette_Convert(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x80149E98
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 u8*   fn_8015A340(u8* p, s32 a);                                      // 0x8015A340
 void  fn_8015A5A4(u8* p, s32 a);                                      // 0x8015A5A4
@@ -179,7 +179,7 @@ s32 fn_80138C40(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 flag, s
 // 0x80140D3C
 // Per-frame options/multiplayer screen update: saves pending option changes, tracks the
 // multiplayer screen's widget state, and runs the matchup-ready countdown.
-void fn_80140D3C(void) {
+void OptionsScreen_Update(void) {
     if (lbl_805FB42C == 0) return;
 
     if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
@@ -338,7 +338,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
     *(u8*)(tex + 0xB) = (u8)(*(u8*)(tex + 0xB) | 1);
     stride = 0;
     u8* pal = fn_8015A340(tex, 2);
-    fn_80149E98(pal, 6, palette, 3, 0x10);
+    Palette_Convert(pal, 6, palette, 3, 0x10);
     fn_8015A368(tex, 1);
     u8* dst = fn_8015A210(tex, 0, &stride, 6);
     s32 half = (s32)(((u32)width >> 31) + width) >> 1;
