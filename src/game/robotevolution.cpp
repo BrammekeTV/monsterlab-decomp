@@ -24,7 +24,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                    // 0x80209E70
 
-s32   RaySceneTest(void* ray);                                                    // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                                    // 0x80070458
 
 void  ScopedLockCtor(ScopedLock* l);                                              // 0x801F5384
 
@@ -72,7 +72,7 @@ extern u8    gWorldState[];        // 0x803E6D00
 
 extern "C++" s32   gZoneResourceSize;    // 0x805FB94C
 
-extern s32   lbl_803471B0[];       // 0x803471B0 (tables indexed by the RaySceneTest result)
+extern s32   lbl_803471B0[];       // 0x803471B0 (tables indexed by the Experiment_GetGrade result)
 
 extern s32   lbl_803471D0[];       // 0x803471D0
 
@@ -84,7 +84,7 @@ extern s32   lbl_80347220[];       // 0x80347220
 
 extern u8    lbl_803C4298[];       // 0x803C4298 (+0x38 = controller)
 
-extern s32   lbl_805FB124;         // 0x805FB124 (returned by RaySceneTest)
+extern s32   gExperimentGrade;         // 0x805FB124 (returned by Experiment_GetGrade)
 
 extern void* gVoiceSfxHandle;         // 0x805FBBAC (voice SFX handle)
 }
@@ -138,7 +138,7 @@ extern f32 lbl_80347200[4];        // 0x80347200
 
 extern f32 lbl_80347210[4];        // 0x80347210
 
-extern s32 lbl_803471C0[];         // 0x803471C0 (score table indexed by RaySceneTest)
+extern s32 lbl_803471C0[];         // 0x803471C0 (score table indexed by Experiment_GetGrade)
 }
 
 static const u32 kHashLightBeam     = 0x041ED221u;  // "light_beamA"
@@ -325,7 +325,7 @@ void RobotEvolution_Init(u8* arg0) {
     RobotEvolution_FindZoneObjects(arg0);
     fn_80216BF0(arg0 + 0x2A8);
     *(f32*)(arg0 + 0x7E8) = 70.0f;
-    s32 r = RaySceneTest(NULL);   // the argument is ignored (returns a global)
+    s32 r = Experiment_GetGrade(NULL);   // the argument is ignored (returns a global)
     *(f32*)(arg0 + 0x7EC) = (r <= 3 && r >= 0) ? lbl_80347200[r] : lbl_80347200[0];
     fn_801F8F34(arg0 + 0x35C, 0.1f);
     fn_801F8FA0(arg0 + 0x35C, 0.3f);
@@ -420,9 +420,9 @@ void RobotEvolution_ResetHud(u8* arg0) {
         UISetText(UIWidgetFindChild(w, 0xCEE6ED92U), lbl_805F8A28, 1);
         UISetNumber(UIWidgetFindChild(w, 0xB9E1DD04U), 0);
         u8* bar = (u8*)UIWidgetFindChild(w, 0x5A8F51E9U);
-        s32 r1 = RaySceneTest((void*)(uintptr_t)UISlider_SetMinValueImpl(bar, lbl_805FDA90));
+        s32 r1 = Experiment_GetGrade((void*)(uintptr_t)UISlider_SetMinValueImpl(bar, lbl_805FDA90));
         f32 f1v = (r1 <= 3 && r1 >= 0) ? lbl_80347200[r1] : lbl_80347200[0];
-        s32 r2 = RaySceneTest((void*)(uintptr_t)UISlider_SetMaxValueImpl(bar, f1v));
+        s32 r2 = Experiment_GetGrade((void*)(uintptr_t)UISlider_SetMaxValueImpl(bar, f1v));
         f32 f2v = (r2 <= 3 && r2 >= 0) ? lbl_80347200[r2] : lbl_80347200[0];
         UISetProgress(bar, f2v);
     }
@@ -537,7 +537,7 @@ void RobotEvolution_UpdateHints(u8* arg0, f32 farg0) {
 void RobotEvolution_UpdateGame(u8* p, f32 dt) {
     *(f32*)(p + 0x7E8) = *(f32*)(p + 0x7E8) - dt;
     RobotEvolution_UpdateHud(p);
-    if (lbl_803471F0[RaySceneTest(p)] == 0) {
+    if (lbl_803471F0[Experiment_GetGrade(p)] == 0) {
         if (*(f32*)(p + 0x7E8) <= 0.0f) RobotEvolution_EndGame(p, 1);
     } else {
         if (*(f32*)(p + 0x7E8) <= 0.0f && *(f32*)(p + 0x7EC) <= 0.0f) RobotEvolution_EndGame(p, 1);
@@ -589,20 +589,20 @@ void RobotEvolution_ResetGame(u8* p) {
         *(u8**)(p + 0x358) = NULL;
     }
     RobotEvolution_Clear(p);
-    *(s32*)(p + 0x2AC) = lbl_805FB124;
+    *(s32*)(p + 0x2AC) = gExperimentGrade;
     RobotEvolution_Init(p);
 }
 
 // 0x800904EC
 // Score as a percentage (clamped to 0..100) of the points the current difficulty allows.
 f32 RobotEvolution_GetMeter(u8* p) {
-    s32 a = lbl_803471B0[RaySceneTest(p)] * 2;
+    s32 a = lbl_803471B0[Experiment_GetGrade(p)] * 2;
     s32 lim = *(s32*)(p + 0x2A8);
     s32 cap;
-    if (lim < lbl_80347220[RaySceneTest(p)]) {
+    if (lim < lbl_80347220[Experiment_GetGrade(p)]) {
         cap = *(s32*)(p + 0x2A8);
     } else {
-        cap = lbl_80347220[RaySceneTest(p)];
+        cap = lbl_80347220[Experiment_GetGrade(p)];
     }
     s32 total = a * cap;
     s32 sub = a * (*(s32*)(p + 0x354) - 1);
@@ -709,13 +709,13 @@ void RobotEvolution_UpdateSlots(u8* p, f32 dt) {
         if (active == 1u && *(u8*)(p + i * 0x28 + 0x19C) == 1) {
             if (*(s32*)(p + i * 0x48 + 0xB0) == 1) {
                 s32 pts;
-                if (*(s32*)(p + 0x324) != i) pts = lbl_803471B0[RaySceneTest(p)];
-                else                         pts = lbl_803471E0[RaySceneTest(p)];
+                if (*(s32*)(p + 0x324) != i) pts = lbl_803471B0[Experiment_GetGrade(p)];
+                else                         pts = lbl_803471E0[Experiment_GetGrade(p)];
                 *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
                 FloatStoreClamped(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
                 RobotEvolutionRobot_Finish(p + 0xA8 + i * 0x48);
             } else {
-                s32 pts = lbl_803471D0[RaySceneTest(p)];
+                s32 pts = lbl_803471D0[Experiment_GetGrade(p)];
                 *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
                 FloatStoreClamped(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
             }
@@ -752,7 +752,7 @@ void RobotEvolution_UpdateRound(u8* arg0, f32 farg0) {
         *(f32*)(arg0 + 0x7EC) = *(f32*)(arg0 + 0x7EC) - farg0;
         *(f32*)(arg0 + 0x7F0) = *(f32*)(arg0 + 0x7F0) - farg0;
         s32 expired;
-        if (lbl_803471F0[RaySceneTest(arg0)] == 0) {
+        if (lbl_803471F0[Experiment_GetGrade(arg0)] == 0) {
             expired = (*(f32*)(arg0 + 0x7EC) <= 0.0f) || (*(f32*)(arg0 + 0x7E8) <= 0.0f);
         } else {
             expired = *(f32*)(arg0 + 0x7EC) <= 0.0f;
@@ -852,10 +852,10 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
             fn_80091EE8(p + 0x1F8 + i * 0x14);
         }
     } else if (state == 1) {
-        s32 r = RaySceneTest(NULL);
+        s32 r = Experiment_GetGrade(NULL);
         *(f32*)(p + 0x7EC) = lbl_80347200[(r >= 0 && r <= 3) ? r : 0];
         if (fn_80217094(p + 0x2A8, *(s32*)(p + 0x354))) {
-            r = RaySceneTest(NULL);
+            r = Experiment_GetGrade(NULL);
             *(f32*)(p + 0x7F0) = lbl_80347210[(r >= 0 && r <= 3) ? r : 0];
         } else {
             *(f32*)(p + 0x7F0) = 1.0f + *(f32*)(p + 0x7EC);
@@ -923,7 +923,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
             fn_800712B4();
             for (s32 i = 0; i < 3; i++) {
                 if (*(s32*)(p + i * 0x48 + 0xB0) != 2) {
-                    s32 pts = lbl_803471C0[RaySceneTest(NULL)];
+                    s32 pts = lbl_803471C0[Experiment_GetGrade(NULL)];
                     *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
                     FloatStoreClamped(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
                 }

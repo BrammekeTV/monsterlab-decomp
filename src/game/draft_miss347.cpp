@@ -10,20 +10,20 @@ void  RendClear(int flags, int a, int b, f32 depth);                        // 0
 void  TextureRelease(void* tex);                                            // 0x80184028
 f32   cosf(f32 x);                                                          // 0x8033EC98 (MSL)
 f32   sinf(f32 x);                                                          // 0x8033F0A4 (MSL)
-s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
+s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void  fn_801514D4(void);                                                    // 0x801514D4
 void  fn_801514F0(void);                                                    // 0x801514F0
 void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
 void  fn_80154294(void);                                                    // 0x80154294
 void  fn_801542DC(void);                                                    // 0x801542DC
-void  fn_80155724(u8* m);                                                   // 0x80155724
+void  Rend_SetModelMatrix(u8* m);                                                   // 0x80155724
 void  fn_8016E304(void* cam);                                               // 0x8016E304
 void  fn_801719DC(void* p);                                                 // 0x801719DC
 void SgNode_UpdateWorldTransform(u8* p);                                                    // 0x80171ABC
 s32   fn_80173400(void* a, s32 b);                                          // 0x80173400
 void  fn_8017514C(s32 a);                                                   // 0x8017514C
 void fn_80175C48(void);                                                   // 0x80175C48
-void  fn_801873C0(void* a, s32 b, s32 c);                                   // 0x801873C0
+void  Sg_DrawRecordedMesh(void* a, s32 b, s32 c);                                   // 0x801873C0
 u8*   fn_801D66B4(void);                                                    // 0x801D66B4
 void  Camera_SetAspect(f32 a, f32 b);                                            // 0x801D66C4
 u8*   fn_801D6D78(void);                                                    // 0x801D6D78
@@ -121,7 +121,7 @@ void Particle_Step(u8* arg0, f32 dt) {
 // Draws the debug records of the objects in arg0 in three passes: for each pass with something to
 // draw, every object whose pass byte (+0xD) matches runs its dispatch hooks around a draw of each
 // of the arg1 positions.
-void fn_801CAA10(u8* arg0, s32 arg1, u8* arg2) {
+void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
     f32 sp[29];
     if (lbl_805F95D0 == 0) return;
     for (s32 i = 0; i < 29; i++) ((s32*)sp)[i] = ((s32*)arg2)[i];
@@ -148,8 +148,8 @@ void fn_801CAA10(u8* arg0, s32 arg1, u8* arg2) {
                 (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), sp, e);
                 gSgCurrentObject = obj;
                 void* drawObj = *(void**)(node + 0x74);
-                fn_80155724(mtx);
-                fn_801873C0(drawObj, 0, 1);
+                Rend_SetModelMatrix(mtx);
+                Sg_DrawRecordedMesh(drawObj, 0, 1);
                 gSgCurrentObject = NULL;
                 e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
                 (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), sp, e);
@@ -439,7 +439,7 @@ void fn_801E29D4(u8* arg0) {
         *(f32*)(sp + 0x6C) = zero;
         *(f32*)(sp + 0x70) = zero;
         *(f32*)(sp + 0x74) = zero;
-        if (fn_80138C40(gWorldState, (f32*)arg0, (f32*)(sp + 0x44), (f32*)(sp + 0x50), NULL, 0, 0) == 0) {
+        if (World_SegmentQuery(gWorldState, (f32*)arg0, (f32*)(sp + 0x44), (f32*)(sp + 0x50), NULL, 0, 0) == 0) {
             *(s32*)(arg0 + 0x4C) = *(s32*)(arg0 + 0x4C) & 0xFFFC0000;
             return;
         }

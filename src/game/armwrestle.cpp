@@ -10,7 +10,7 @@ extern "C" {
 extern "C" {
 Vec3  QuatGetAxisY(const Quat* q);                                   // 0x801452A8
 
-s32   RaySceneTest(void* ray);                                       // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                       // 0x80070458 (ignores its argument)
 
 void fn_80146180(void*, const Vec3*, f32);  // 0x80146180
 
@@ -62,7 +62,7 @@ void ArmWrestleArmMoveUp(void* a0) {
     u8* p = (u8*)a0;
     f32 dt = *(f32*)(gWorldState + 0xC);
     f32 speed = 0.0f;
-    if (speed == speed) speed = lbl_803460B8[RaySceneTest(NULL)];
+    if (speed == speed) speed = lbl_803460B8[Experiment_GetGrade(NULL)];
     f32 step = speed * dt;
     f32 down = *(f32*)(p + 0x2F4) - step;
     *(f32*)(p + 0x2F4) = down;
@@ -100,12 +100,12 @@ void ArmWrestleArmMoveDown(void* a0) {
     u8* p = (u8*)a0;
     f32 dt = *(f32*)(gWorldState + 0xC);
     f32 speed = 0.0f;
-    if (speed == speed) speed = lbl_803460C8[RaySceneTest(NULL)];
+    if (speed == speed) speed = lbl_803460C8[Experiment_GetGrade(NULL)];
     f32 step = speed * dt;
     *(f32*)(p + 0x2F4) = *(f32*)(p + 0x2F4) + step;
     *(f32*)(p + 0x2F0) = *(f32*)(p + 0x2F0) - step;
-    f32 limit = lbl_803460D8[RaySceneTest(NULL)];
-    if (*(f32*)(p + 0x2F4) > limit) *(f32*)(p + 0x2F4) = lbl_803460D8[RaySceneTest(NULL)];
+    f32 limit = lbl_803460D8[Experiment_GetGrade(NULL)];
+    if (*(f32*)(p + 0x2F4) > limit) *(f32*)(p + 0x2F4) = lbl_803460D8[Experiment_GetGrade(NULL)];
     if (*(f32*)(p + 0x2F0) < 0.0f) *(f32*)(p + 0x2F0) = 0.0f;
 }
 }
@@ -348,7 +348,7 @@ extern f32 lbl_80346208[];                  // 0x80346208 (per-difficulty table)
 
 void  ArmWrestleArm_UpdateTilt(u8* p, f32 dt);                                                             // 0x800B6A88
 
-extern f32 lbl_80346098[];      // 0x80346098 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346098[];      // 0x80346098 (f32 table indexed by Experiment_GetGrade)
 
 void ArmWrestle_Shutdown(u8* arg0);  // 0x800B3180
 
@@ -472,7 +472,7 @@ static inline void XformTouch(u8* xf) {
 // Which side the steer value points to: 0 = dead zone, 1 = positive, 2 = negative.
 static s32 SteerSide(u8* p) {
     f32 a = fabsf(*(f32*)(p + 0x2C4));
-    if (a < 0.011111111f * lbl_80346208[RaySceneTest(NULL)]) return 0;
+    if (a < 0.011111111f * lbl_80346208[Experiment_GetGrade(NULL)]) return 0;
     return *(f32*)(p + 0x2C4) > 0.0f ? 1 : 2;
 }
 
@@ -500,7 +500,7 @@ u8* ArmWrestle_Delete(u8* arg0, s32 arg1) {
 // 0x800B2740
 // Init/reset: runs vtable slot 0x54 (via the table pointer at +4) and two helpers, resets a few
 // state fields, sets two gauge floats to 0.2, registers five sub-objects with the manager, clears
-// seven name buffers, sets the +0x67C rate from a table by RaySceneTest() (clamped to 0..3) and
+// seven name buffers, sets the +0x67C rate from a table by Experiment_GetGrade() (clamped to 0..3) and
 // triggers sound 0xA5237C5F on the voice SFX handle (created on first use).
 void ArmWrestle_Init(u8* arg0) {
     (*(VCallThis*)(*(u8**)(arg0 + 4) + 0x54))(arg0);
@@ -525,7 +525,7 @@ void ArmWrestle_Init(u8* arg0) {
     SysSprintf((char*)(arg0 + 0x894), "");
     SysSprintf((char*)(arg0 + 0x914), "");
     SysSprintf((char*)(arg0 + 0x998), "");
-    s32 d = RaySceneTest(NULL);
+    s32 d = Experiment_GetGrade(NULL);
     if (d < 0) d = 0;
     else if (d > 3) d = 3;
     *(f32*)(arg0 + 0x67C) = 0.5f * lbl_80346268[d];
@@ -697,7 +697,7 @@ void ArmWrestle_SetupHud(u8* arg0) {
     w = UIWidgetFindChild(p, 0x552FC6C7U);
     *(void**)(arg0 + 0xA34) = w;
     if (w != NULL) {
-        s32 idx = RaySceneTest(w);
+        s32 idx = Experiment_GetGrade(w);
         if (lbl_80346068[idx] <= lbl_805FE108) {
             WidgetCall2(w, 0x30);
         } else {
@@ -803,7 +803,7 @@ void ArmWrestle_UpdateGame(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x674) = f3;
     *(f32*)(arg0 + 0x678) = *(f32*)(arg0 + 0x678) + farg0;
     if (f3 <= 0.0f) {
-        s32 n = RaySceneTest(NULL);
+        s32 n = Experiment_GetGrade(NULL);
         if (n < 0) n = 0;
         else if (n > 3) n = 3;
         f32 v = (*(FnF32Obj*)(*(u8**)(arg0 + 4) + 0x64))(arg0);
@@ -816,7 +816,7 @@ void ArmWrestle_UpdateGame(u8* arg0, f32 farg0) {
     if ((*(FnF32Obj*)(*(u8**)(arg0 + 4) + 0x64))(arg0) <= 0.0f) {
         GameFlowSignal(0x117741C3, 0, 0);
     }
-    s32 n2 = RaySceneTest(NULL);
+    s32 n2 = Experiment_GetGrade(NULL);
     if (n2 < 0) n2 = 0;
     else if (n2 > 3) n2 = 3;
     if (fn_800B71A8(*(u8**)(arg0 + 0x94)) > lbl_80346258[n2]) {
@@ -826,11 +826,11 @@ void ArmWrestle_UpdateGame(u8* arg0, f32 farg0) {
         *(u8**)(arg0 + 0x94) != NULL) {
         u8* sub = (u8*)(uintptr_t)fn_800B66D0(*(u8**)(arg0 + 0x94));
         if (sub != NULL) {
-            s32 n3 = RaySceneTest(NULL);
+            s32 n3 = Experiment_GetGrade(NULL);
             if (n3 < 0) n3 = 0;
             else if (n3 > 3) n3 = 3;
             *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) - (farg0 * lbl_80346288[n3]);
-            s32 n4 = RaySceneTest(NULL);
+            s32 n4 = Experiment_GetGrade(NULL);
             if (n4 < 0) n4 = 0;
             else if (n4 > 3) n4 = 3;
             f32 lim = lbl_80346268[n4];
@@ -868,7 +868,7 @@ void ArmWrestle_UpdateGame(u8* arg0, f32 farg0) {
 // 0x800B58B8
 // Same as Brazier_GetMeter but for the record at +0x67C with the second ratio table.
 f32 ArmWrestle_GetMeter(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     if (idx < 0) {
         idx = 0;
     } else if (idx > 3) {
@@ -968,7 +968,7 @@ void ArmWrestleArm_Init(u8* self) {
     *(f32*)(self + 0x264) = *(f32*)(pos + 0x0);
     *(f32*)(self + 0x268) = *(f32*)(pos + 0x4);
     *(f32*)(self + 0x26C) = *(f32*)(pos + 0x8);
-    scale = lbl_803460D8[RaySceneTest(self)];
+    scale = lbl_803460D8[Experiment_GetGrade(self)];
     *(f32*)(self + 0x2F4) = scale;
     *(f32*)(self + 0x28C) = 0.0f;
     *(f32*)(self + 0x290) = 1.0f;
@@ -1020,8 +1020,8 @@ void ArmWrestleArm_UpdateState(u8* arg0, f32 farg0) {
             *(f32*)(arg0 + 0x2D4) = 0.0f;
             *(f32*)(arg0 + 0x2D8) = 0.0f;
         } else {
-            if ((*(f32*)(arg0 + 0x2CC) >= 1.0f && *(f32*)(arg0 + 0x2D4) > lbl_80346098[RaySceneTest(NULL /* stale r3 */)])
-                || (*(f32*)(arg0 + 0x2D0) >= 1.0f && *(f32*)(arg0 + 0x2D8) > lbl_80346098[RaySceneTest(NULL /* stale r3 */)])) {
+            if ((*(f32*)(arg0 + 0x2CC) >= 1.0f && *(f32*)(arg0 + 0x2D4) > lbl_80346098[Experiment_GetGrade(NULL /* stale r3 */)])
+                || (*(f32*)(arg0 + 0x2D0) >= 1.0f && *(f32*)(arg0 + 0x2D8) > lbl_80346098[Experiment_GetGrade(NULL /* stale r3 */)])) {
                 *(s32*)(arg0 + 0x2B4) = 0;
                 *(f32*)(arg0 + 0x2CC) = 0.0f;
                 *(f32*)(arg0 + 0x2D0) = 0.0f;
@@ -1041,7 +1041,7 @@ void ArmWrestleArm_UpdateLean(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x2AC) = *(f32*)(arg0 + 0x2AC) + farg0;
     switch (state) {
     case 2: {
-        if (*(f32*)(arg0 + 0x2A8) >= lbl_80346038[RaySceneTest(NULL)]) {
+        if (*(f32*)(arg0 + 0x2A8) >= lbl_80346038[Experiment_GetGrade(NULL)]) {
             f32 v = *(f32*)(arg0 + 0x29C);
             v = v - (1.5f * v * farg0);
             *(f32*)(arg0 + 0x29C) = v;
@@ -1072,7 +1072,7 @@ void ArmWrestleArm_UpdateLean(u8* arg0, f32 farg0) {
     }
     case 0:
         EventSend(gEventMgr, arg0, NULL, 0xC1CFD89Fu, 0, 0, 1, 0);
-        if (*(f32*)(arg0 + 0x2AC) >= lbl_80346048[RaySceneTest(NULL)]) {
+        if (*(f32*)(arg0 + 0x2AC) >= lbl_80346048[Experiment_GetGrade(NULL)]) {
             *(s32*)(arg0 + 0x2B4) = 1;
         }
         break;

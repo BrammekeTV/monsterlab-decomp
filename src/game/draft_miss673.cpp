@@ -6,7 +6,7 @@ extern "C" {
 }
 
 extern "C" {
-s32   RaySceneTest(void* ray);                                   // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                   // 0x80070458 (ignores its argument)
 
 void  UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
@@ -110,7 +110,7 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
             f32 v;
             f32 out;
             *(f32*)(p + 0x3EC) = *(f32*)(p + 0x3EC) - dt;
-            lim = lbl_803462E8[RaySceneTest(p)];
+            lim = lbl_803462E8[Experiment_GetGrade(p)];
             out = lbl_805FDD18;
             v = *(f32*)(p + 0x3E8) + -dt;
             if (out < lim) {
@@ -144,7 +144,7 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
         if (*(u8*)(p + 0x3B4) != 0) held = 1;
         if (held != 0 && *(f32*)(p + 0x3E8) > lbl_805FDD18) {
             f32 fx[10];
-            *(f32*)(p + 0x3EC) = lbl_803462D8[RaySceneTest(p)];
+            *(f32*)(p + 0x3EC) = lbl_803462D8[Experiment_GetGrade(p)];
             PlayExperimentSound(NULL, 0x3925C988u, 0);
             fx[4] = lbl_805FDD50;
             fx[5] = lbl_805FDD54;
@@ -161,10 +161,10 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
             f32 lim;
             f32 v;
             f32 out;
-            f32 step = dt * lbl_80346308[RaySceneTest(p)];
+            f32 step = dt * lbl_80346308[Experiment_GetGrade(p)];
             out = lbl_805FDD18;
             v = *(f32*)(p + 0x3E8) + step;
-            lim = lbl_803462E8[RaySceneTest(NULL)];  // r3 leftover
+            lim = lbl_803462E8[Experiment_GetGrade(NULL)];  // r3 leftover
             if (out < lim) {
                 if (v >= out) {
                     if (v > lim) v = lim;

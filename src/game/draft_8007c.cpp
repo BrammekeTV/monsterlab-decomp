@@ -15,7 +15,7 @@ void  UISetNumber(void* el, s32 n);                                 // 0x8019F2A
 void  UISetText(void* el, const char* text, s32 a);                 // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);
 
-void* fn_800701A4(void);                                            // 0x800701A4 (jump table; per-lab-state HUD config or NULL)
+void* Lab_GetHudConfig(void);                                            // 0x800701A4 (jump table; per-lab-state HUD config or NULL)
 
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 void* AudioListeners_Reset(void* v);                                         // 0x80209814
@@ -57,7 +57,7 @@ typedef f32 (*WFnF)(void* self);
 static u8* HudScreen(u32 flag, u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return NULL;
-    u8* cfg = (u8*)fn_800701A4();
+    u8* cfg = (u8*)Lab_GetHudConfig();
     if (cfg == NULL) return NULL;
     if (*(u32*)(cfg + 0x10) & flag) return (u8*)ScreenSetFindWidget(set, hash);
     return NULL;

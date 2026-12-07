@@ -151,7 +151,7 @@ void UIScreen_PopScreen(u32 hash);
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
 
-s32   RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                      // 0x80070458 (ignores its argument)
 
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
@@ -422,14 +422,14 @@ void SpiritDrums_StrikeSlot(u8* arg0, s32 arg1) {
     if (r30 != 0) {
         s32 t = *(s32*)(arg0 + 0x6C0);
         *(s32*)(arg0 + 0x6C0) = t + 1;
-        s32 k = RaySceneTest((void*)(s64)t);
+        s32 k = Experiment_GetGrade((void*)(s64)t);
         f32 v = *(f32*)(arg0 + 0x6BC) + lbl_80347260[k];
         *(f32*)(arg0 + 0x6BC) = v;
         if (v > lbl_805FD664) {
             *(f32*)(arg0 + 0x6BC) = lbl_805FD664;
         }
     } else {
-        s32 k = RaySceneTest((void*)0x4E0E0000U);
+        s32 k = Experiment_GetGrade((void*)0x4E0E0000U);
         f32 v = *(f32*)(arg0 + 0x6BC) + lbl_80347270[k];
         *(f32*)(arg0 + 0x6BC) = v;
         if (v < lbl_805FD650) {
@@ -622,7 +622,7 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
 // 0x80077820
 // For each of 4 slots whose list (XSpiritDrumSongReader_GetRowEvents(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
 // is non-empty, calls Token_StartMove(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
-// gSpiritDrumsDifficultyTable[RaySceneTest(slot object)] / arg0->0xC.
+// gSpiritDrumsDifficultyTable[Experiment_GetGrade(slot object)] / arg0->0xC.
 void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
     u8* obj = fn_8006FBDC();
     if (obj != NULL && fn_8006FBFC(obj) == 1) {
@@ -638,7 +638,7 @@ void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
                 case 2: idx = 1; break;
                 case 3: idx = 2; break;
             }
-            f32 rate = gSpiritDrumsDifficultyTable[RaySceneTest(sub)] / *(f32*)(arg0 + 0xC);
+            f32 rate = gSpiritDrumsDifficultyTable[Experiment_GetGrade(sub)] / *(f32*)(arg0 + 0xC);
             for (u32 j = 0; j < *(u32*)(list + 0x1000); j++) {
                 u8* r = fn_80075964(obj, idx);
                 Token_StartMove(r, sub + 0x20C, rate);

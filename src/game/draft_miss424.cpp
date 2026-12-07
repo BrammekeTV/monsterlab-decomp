@@ -6,7 +6,7 @@
 
 extern "C" {
 void   Ribbon_Render(u8* res);                                     // 0x8010AA0C
-void   fn_80155724(u8* m);                                       // 0x80155724
+void   Rend_SetModelMatrix(u8* m);                                       // 0x80155724
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 u8*    Camera_GetViewMatrix(void);                                        // 0x801D5850
 void   UIRender_SetMatrix(void* unused, f32* src);                      // 0x801D679C
@@ -173,7 +173,7 @@ void fn_80009BE0(void) {
     UIRender_SetMatrix(lbl_8047C640, mtx);
     Vec3 axis = QuatGetAxisY((const Quat*)(*(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4) + 0xC));
     (void)axis;
-    fn_80155724(Camera_GetViewMatrix());
+    Rend_SetModelMatrix(Camera_GetViewMatrix());
 
     u8 flags = gGXShadowFlags;
     if (flags & 2) {

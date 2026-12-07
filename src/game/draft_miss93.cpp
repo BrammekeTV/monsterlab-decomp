@@ -18,7 +18,7 @@ s32   Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const ch
 void TextureRecord_ReadBlocks(u8* arg0, u8** arg1);                                           // 0x8015A144
 void  fn_8015DE58(void* video, f32* a, f32* b, f32* c, f32* d);                       // 0x8015DE58
 u8* TextureList_FindByName(u8* arg0, const char* name);                                           // 0x80169770
-void fn_8016D818(u8* arg0);                                                              // 0x8016D818
+void RenderObjectWorld_Free(u8* arg0);                                                              // 0x8016D818
 void  RenderObjectModel_Teardown(void* p);                                                           // 0x80172708
 void  fn_80173164(void* p);                                                           // 0x80173164
 void  fn_801731C8(void* p);                                                           // 0x801731C8
@@ -108,7 +108,7 @@ void RenderObjectWorld_Teardown(u8* arg0) {
     }
     *(s32*)(arg0 + 0x3C) = 0;
     if (*(s32*)(arg0 + 0x1C) != 0) {
-        fn_8016D818(arg0);
+        RenderObjectWorld_Free(arg0);
         *(s32*)(arg0 + 0x1C) = 0;
     }
     *(s32*)(arg0 + 0x0) = 0;
@@ -139,7 +139,7 @@ void UI_ComputeViewport(void* arg0) {
 // 0x8018CF1C
 // Removes focus entry arg1 from the focus slots at +0x84/+0x88/+0x8C/+0x90 of arg0; if it was the
 // focused one (+0x84) the cursor screen of gScreenSets is reset and hidden first. Returns 0.
-s32 fn_8018CF1C(u8* arg0, u8* arg1) {
+s32 UIScreen_RemoveFocusEntry(u8* arg0, u8* arg1) {
     if (*(u8**)(arg0 + 0x84) == arg1) {
         u8* s = (u8*)gScreenSets;
         if (*(u8**)(s + 0x7C) != NULL) {

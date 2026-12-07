@@ -62,7 +62,7 @@ void fn_8004B604(u8* p, s32 type, u8* rec, s32 reset);                          
 
 u8* fn_8004E684(u8* p, s32 a, void* b, s32 c);                        // 0x8004E684
 
-u8* fn_80052530(u8* p, s32 a, void* b, s32 c);                        // 0x80052530
+u8* ExperimentMachine_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x80052530
 
 u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
 
@@ -450,7 +450,7 @@ void PathAdvanceWaypoint(u8** arg0);  // 0x800D6A24
 
 BOOL ZoneIsLoaded(void* world, s32 zone);  // 0x8012F408
 
-void fn_801C7570(u8* arg0, s32 arg1);  // 0x801C7570
+void World_UpdateProximityFades(u8* arg0, s32 arg1);  // 0x801C7570
 
 void ZoneSlotInit(void* arg0);  // 0x801F2B40
 
@@ -2091,7 +2091,7 @@ void WorldPostUpdate(u8* arg0) {
 // Registers a zone object in the zone's slot table for its type (types 2/6/8/10/12 use the table
 // at +0x12c/+0x98, others +0x120/+0x94), points obj+4 at its 0x40-byte record, runs the per-type
 // constructor and flags the object (+0xb8 |= 4). Returns 1, or 0 when no slot is free.
-s32 fn_8012E420(u8* ctx, u8* obj, s32 type, s32 zone) {
+s32 Zone_RegisterObject(u8* ctx, u8* obj, s32 type, s32 zone) {
     if (zone < 0) return 0;
     u8* z = *(u8**)(*(u8**)ctx + 0x1a4) + zone * gZoneResourceSize;
 
@@ -2127,7 +2127,7 @@ s32 fn_8012E420(u8* ctx, u8* obj, s32 type, s32 zone) {
         switch (type) {
         case 2:  fn_8006F61C(obj, type, (u8*)rec, 1); break;
         case 3:  fn_8005CA88(obj, type, (u8*)rec, 1); break;
-        case 4:  fn_80052530(obj, type, rec, 1); break;
+        case 4:  ExperimentMachine_Construct(obj, type, rec, 1); break;
         case 13: fn_8004B604(obj, type, (u8*)rec, 1); break;
         case 14: fn_8004B498(obj, type, (u8*)rec, 1); break;
         case 12: fn_8004E684(obj, type, rec, 1); break;
@@ -2275,7 +2275,7 @@ s32 World_FindZoneSlotAtPoint(u8* world, f32* pos) {
 
 // 0x8012F340
 // Collects the position of each flagged object in the gGame+0x140 table (32 slots) into a list of
-// 0x10-byte records {x, y, z, 8} and passes the list to fn_801C7570.
+// 0x10-byte records {x, y, z, 8} and passes the list to World_UpdateProximityFades.
 void fn_8012F340(void) {
     u8 buf[0x200];
     u8* out = buf;
@@ -2293,7 +2293,7 @@ void fn_8012F340(void) {
         out += 0x10;
         count++;
     }
-    if (count > 0) fn_801C7570(buf, count);
+    if (count > 0) World_UpdateProximityFades(buf, count);
 }
 
 // 0x8012F408
@@ -2461,7 +2461,7 @@ void Entity_ConstructByType(u8* obj, s32 arg1, s32 arg2) {
         fn_8005CA88(obj, (s32)type, NULL, 0);
         break;
     case 4:
-        fn_80052530(obj, (s32)type, NULL, 0);
+        ExperimentMachine_Construct(obj, (s32)type, NULL, 0);
         break;
     case 5:
         fn_8005CC30(obj, (s32)type, NULL, 0);
@@ -3218,7 +3218,7 @@ void ProximityFade_Update(u8* set, u8* pts, s32 count) {
 
 // 0x801C7570
 // For each loaded zone up to the zone count, calls ProximityFade_Update on that zone's record.
-void fn_801C7570(u8* arg0, s32 arg1) {
+void World_UpdateProximityFades(u8* arg0, s32 arg1) {
     s32 zone;
     if (arg1 != 0) {
         for (zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4); zone++) {

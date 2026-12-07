@@ -133,7 +133,7 @@ void fn_80151E38(s32 quads, void* verts) {
 // Sets the renderer's model matrix (3x4, column order) from m: stores it at +0x58, builds
 // view x model into +0x88 (the view matrix is at +0xE8), then loads the result as GX position
 // matrix 0 (transposed into +0x10 and sent through the pipe).
-void fn_80155724(u8* m) {
+void Rend_SetModelMatrix(u8* m) {
     const f32* view = (const f32*)(lbl_80400FF0 + 0xE8);
     f32* model = (f32*)(lbl_80400FF0 + 0x58);
     f32* comb = (f32*)(lbl_80400FF0 + 0x88);

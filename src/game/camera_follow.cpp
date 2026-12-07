@@ -16,7 +16,7 @@ typedef f32 Scalar;
 extern "C" {
 void operator_delete(void* p);                                       // 0x801D426C
 void fn_800DE28C(u8* out, u8* cam, f32 height);                      // 0x800DE28C
-f32  fn_800DE2AC(u8* obj);                                           // 0x800DE2AC
+f32  Actor_GroundHeightBelow(u8* obj);                                           // 0x800DE2AC
 void fn_800DA8F0(u8* query, u8* result);                             // 0x800DA8F0
 void fn_800E15AC(u8* self, f32 dt);                                  // 0x800E15AC
 void fn_800E1FE0(u8* self, f32* pos, f32 dt);                        // 0x800E1FE0
@@ -73,7 +73,7 @@ extern "C" u8* FollowCamera_Delete(u8* self, s32 del) {
 
 // 0x800E054C
 // Moves the height above the followed object (+0x48) towards its wanted value: between 1.3
-// and 0.6 (0.3 in mode 1) by the object's ground value (fn_800DE2AC) over 3, or 1.3 while
+// and 0.6 (0.3 in mode 1) by the object's ground value (Actor_GroundHeightBelow) over 3, or 1.3 while
 // bit 8 of slot 0x7C of the object at lbl_803C4298+4 is set.
 extern "C" void fn_800E054C(u8* self, f32 dt) {
     f32 a = 1.3f;
@@ -86,7 +86,7 @@ extern "C" void fn_800E054C(u8* self, f32 dt) {
         a = 1.3f;
         b = a;
     }
-    f32 g = fn_800DE2AC(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0));
+    f32 g = Actor_GroundHeightBelow(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0));
     f32 v = a + (g / 3.0f) * (b - a);
     f32 want;
     if (b < a) {

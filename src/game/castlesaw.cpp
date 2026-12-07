@@ -107,7 +107,7 @@ BOOL  PadButtonHeld(s32 button);                                   // 0x801474EC
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
 
-s32   RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                     // 0x80070458 (ignores its argument)
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 
@@ -115,7 +115,7 @@ void* MemAllocCounted(s32 n);                                          // 0x801D
 
 void* AudioListeners_Reset(void* v);                                        // 0x80209814
 
-extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by Experiment_GetGrade)
 
 extern f32 lbl_80346AB8[];         // 0x80346AB8
 
@@ -1167,12 +1167,12 @@ u8* CastleSaw_PickRandomPath(u8* arg0, u32 arg1) {
 }
 
 // 0x800A5164
-// Weighted random pick of 0, 1 or 2 using three weights chosen by RaySceneTest() (a 0..3
+// Weighted random pick of 0, 1 or 2 using three weights chosen by Experiment_GetGrade() (a 0..3
 // selector, argument ignored): roll in [0, w0+w1+w2); below w0 -> 0, else 1 or 2 by w1.
 s32 CastleSaw_RollPathDifficulty(void) {
     s32 w0 = 0, w1 = 0, w2 = 0;
     const s32* t = NULL;
-    switch (RaySceneTest(NULL)) {
+    switch (Experiment_GetGrade(NULL)) {
         case 0: t = lbl_80346A78; break;
         case 1: t = lbl_80346A84; break;
         case 2: t = lbl_80346A90; break;
@@ -1299,17 +1299,17 @@ void SawBlade_Place(u8* arg0, u8* arg1) {
 void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     (void)arg2;
     f32 floorVal = *(f32*)(arg0 + 0x264);
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     if (floorVal > lbl_80346AC8[idx]) {
-        idx = RaySceneTest(NULL);
+        idx = Experiment_GetGrade(NULL);
         floorVal = lbl_80346AC8[idx];
     }
     if (*(u8*)(arg0 + 0x274) != 0) {
-        idx = RaySceneTest(NULL);
+        idx = Experiment_GetGrade(NULL);
         *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - farg0 * lbl_80346AE8[idx];
-        idx = RaySceneTest(NULL);
+        idx = Experiment_GetGrade(NULL);
         if (floorVal > lbl_80346AD8[idx]) {
-            idx = RaySceneTest(NULL);
+            idx = Experiment_GetGrade(NULL);
             floorVal = lbl_80346AD8[idx];
         }
     } else {
@@ -1323,7 +1323,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     if (held != 0) {
         charge = 1;
     } else {
-        idx = RaySceneTest(NULL);
+        idx = Experiment_GetGrade(NULL);
         if (*(f32*)(arg0 + 0x264) < lbl_80346AC8[idx]) charge = 1;
     }
     if (charge != 0) {
@@ -1335,11 +1335,11 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
             }
             PlaySound(0xC34E71F0u, 0, 0, 0, 0, 0);
         }
-        idx = RaySceneTest(NULL);
+        idx = Experiment_GetGrade(NULL);
         *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) + farg0 * lbl_80346AA8[idx];
-        idx = RaySceneTest(NULL);
+        idx = Experiment_GetGrade(NULL);
         if (*(f32*)(arg0 + 0x264) >= lbl_80346AB8[idx]) {
-            idx = RaySceneTest(NULL);
+            idx = Experiment_GetGrade(NULL);
             *(f32*)(arg0 + 0x264) = lbl_80346AB8[idx];
         }
     }
@@ -1369,7 +1369,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
     f32 spin = SawBlade_ReadTilt();
     *(f32*)(arg0 + 0x268) = spin;
-    idx = RaySceneTest(NULL);
+    idx = Experiment_GetGrade(NULL);
     f32 ratio = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
     f32 lo = 0.1f;
     if (ratio >= 0.1f) lo = ratio;
@@ -1427,7 +1427,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     } else {
         *(s32*)(arg0 + 0x288) = 0;
     }
-    idx = RaySceneTest(NULL);
+    idx = Experiment_GetGrade(NULL);
     lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
 }
 
@@ -1478,7 +1478,7 @@ void SawBlade_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 // 0x800A7064
 // Per-frame update: the timer at +0x264 falls by 100*dt (min 0) and shifts the x position of
 // the object at +4 by timer*dt (old position saved to +0x278..); then syncs the transform and
-// advances the gauge at +0x270 by dt * (timer / table[RaySceneTest()]).
+// advances the gauge at +0x270 by dt * (timer / table[Experiment_GetGrade()]).
 void SawBlade_UpdateOnArm(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - 100.0f * farg0;
     if (*(f32*)(arg0 + 0x264) < 0.0f) {
@@ -1501,9 +1501,9 @@ void SawBlade_UpdateOnArm(u8* arg0, f32 farg0) {
     *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
     EntitySyncTransform(arg0, 0);
     AttachedEffects_Update(arg0 + 0x94, arg0);
-    lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)];
+    lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[Experiment_GetGrade(NULL)];
     f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
+    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[Experiment_GetGrade(NULL)]);
     *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
     u8* r = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
     AnimPlayer_SetTimeFraction(r, *(f32*)(arg0 + 0x270));
@@ -1519,8 +1519,8 @@ extern "C" {
 // 0x800A76B4
 // Per-frame update: picks one of three animation clips from the animation set at
 // *(arg0+0x9C)+0x48 (hashes 0x3E5CA6BC idle, 0x9A89E014 when +0x268 < 0, 0xD6F786CC otherwise
-// when |+0x268| > 0.1 * table[RaySceneTest()]), restarts the animation if it changed, then
-// advances the gauge at +0x270 by dt * (+0x264 / table[RaySceneTest()]).
+// when |+0x268| > 0.1 * table[Experiment_GetGrade()]), restarts the animation if it changed, then
+// advances the gauge at +0x270 by dt * (+0x264 / table[Experiment_GetGrade()]).
 void SawBlade_UpdateAnim(u8* arg0) {
     u8* info = *(u8**)(arg0 + 0x9C);
     void* set = *(void**)(info + 0x48);
@@ -1530,7 +1530,7 @@ void SawBlade_UpdateAnim(u8* arg0) {
     f32 av = *(f32*)(arg0 + 0x268);
     f32 mag = av < 0.0f ? -av : av;
     u8 clip = clipA;
-    if (mag > 0.1f * lbl_80346B8C[RaySceneTest(NULL)]) {
+    if (mag > 0.1f * lbl_80346B8C[Experiment_GetGrade(NULL)]) {
         if (*(f32*)(arg0 + 0x268) < 0.0f) clip = clipB;
         else clip = clipC;
     }
@@ -1540,7 +1540,7 @@ void SawBlade_UpdateAnim(u8* arg0) {
         *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 1;
     }
     f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
+    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[Experiment_GetGrade(NULL)]);
     *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
     u8* r2 = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
     AnimPlayer_SetTimeFraction(r2, *(f32*)(arg0 + 0x270));
@@ -1573,9 +1573,9 @@ void SawBlade_UpdateStateCue(u8* arg0) {
 }
 
 // 0x800A791C
-// Returns the value at +0x264 divided by the table entry selected by RaySceneTest.
+// Returns the value at +0x264 divided by the table entry selected by Experiment_GetGrade.
 f32 SawBlade_GetPowerRatio(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     f32 value = *(f32*)(arg0 + 0x264);
     return value / lbl_80346AB8[idx];
 }

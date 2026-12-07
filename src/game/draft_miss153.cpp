@@ -81,7 +81,7 @@ void fn_801785A8(u8* p) {
 // 0x8017ABB8
 // Fills the render-state block with defaults, then sets the byte flags at +0xCFC/+0xD10 from the
 // mode index (0..3).
-void fn_8017ABB8(u8* p, s32 mode) {
+void PassStateRecord_InitDefaults(u8* p, s32 mode) {
     *(s32*)(p + 0x4) = 1;
     *(u8*)(p + 0x14) = 0;
     *(u8*)(p + 0x1C) = 0;

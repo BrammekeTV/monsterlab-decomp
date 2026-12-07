@@ -51,7 +51,7 @@ BOOL   NetDriver_IsServerOrOffline(void);                                       
 s32    fn_801F525C(void);                                        // 0x801F525C
 
 void   SetMusicLevelClamped(f32 v);                                       // 0x8020B024
-void   fn_8020B078(f32 v);                                       // 0x8020B078
+void   SetMasterVolumeFractionClamped(f32 v);                                       // 0x8020B078
 
 extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the world tuning record)
 
@@ -229,7 +229,7 @@ void fn_8000B6A0(u8* arg0, s32 arg1) {
 
 // 0x80013F8C
 // Maps three 0..10 settings from the record onto the audio/shadow tuning: the first two go to
-// SetMusicLevelClamped / fn_8020B078 (as 0..1), the third (+0xC) drives a two-segment curve through the
+// SetMusicLevelClamped / SetMasterVolumeFractionClamped (as 0..1), the third (+0xC) drives a two-segment curve through the
 // world tuning values (+0x1A84 clamped to 1..1.4, +0x1A88 clamped to -0.15..0.15) into table lbl_8040D500.
 void fn_80013F8C(u8* arg0) {
     u32 s2 = *(u32*)(arg0 + 0xC);
@@ -243,7 +243,7 @@ void fn_80013F8C(u8* arg0) {
     u32 s1 = *(u32*)(arg0 + 0x8);
     u32 c1 = 10;
     if (s1 < 10) c1 = s1;
-    fn_8020B078((f32)c1 / 10.0f);
+    SetMasterVolumeFractionClamped((f32)c1 / 10.0f);
 
     u8* w = *(u8**)gWorldState;
     f32 a = *(f32*)(w + 0x1A84);

@@ -20,7 +20,7 @@ void  Quat_GetMatrixAxis(f32* out, u8* quat);                    // 0x801455E0
 
 extern u8  lbl_803C4298[];          // 0x803C4298
 
-void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 
 void fn_800C82BC(void);
 
@@ -38,7 +38,7 @@ typedef void (*VFnGetVec)(f32* out, u8* self);        // virtual slot writing a 
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 
 extern "C" {
-s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
+s32 Experiment_GetGrade(void* ray);                                     // 0x80070458 (ignores its argument)
 
 void Stitching_Tile_Setup(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
 
@@ -456,9 +456,9 @@ void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
 // Runs the sub-system init, then sets up the three 0x64-entry arrays with their ctor/dtor and clears four counters.
 void Stitching_Objects_Construct(u8* arg0) {
     fn_800C82BC();
-    fn_8032F1E8(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    fn_8032F1E8(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    fn_8032F1E8(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    __construct_array(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    __construct_array(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
     *(s32*)(arg0 + 0x1784) = 0;
     *(s32*)(arg0 + 0x1788) = 0;
     *(s32*)(arg0 + 0x178C) = 0;
@@ -648,17 +648,17 @@ void Stitching_Score_Recompute(f32* p) {
     if (p[2] == 0.0f && p[3] == 0.0f) {
         p[1] = -1.0f;
     } else if (p[3] == 0.0f) {
-        p[1] = p[2] / lbl_803473D0[RaySceneTest(NULL)];
+        p[1] = p[2] / lbl_803473D0[Experiment_GetGrade(NULL)];
     } else if (p[2] == 0.0f) {
-        f32 t = (0.5f * p[3]) / lbl_803473C0[RaySceneTest(NULL)];
+        f32 t = (0.5f * p[3]) / lbl_803473C0[Experiment_GetGrade(NULL)];
         p[1] = t;
         p[1] = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     } else {
-        f32 t0 = (0.5f * p[2]) / lbl_803473D0[RaySceneTest(NULL)];
-        f32 t = t0 + ((0.5f * p[3]) / lbl_803473C0[RaySceneTest(NULL)]);
+        f32 t0 = (0.5f * p[2]) / lbl_803473D0[Experiment_GetGrade(NULL)];
+        f32 t = t0 + ((0.5f * p[3]) / lbl_803473C0[Experiment_GetGrade(NULL)]);
         p[1] = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     }
-    if (p[2] >= 0.75f * lbl_803473D0[RaySceneTest(NULL)] || p[3] >= lbl_803473C0[RaySceneTest(NULL)]) {
+    if (p[2] >= 0.75f * lbl_803473D0[Experiment_GetGrade(NULL)] || p[3] >= lbl_803473C0[Experiment_GetGrade(NULL)]) {
         fn_800712B8();
     }
     f32 sum = p[3] + (p[0] + p[2]);
@@ -936,8 +936,8 @@ void Stitching_Tile_SpawnBugs(u8* arg0) {
     s32 axis = (s32)euler[1];
     s32 n = 0;
 
-    f32 hi = (f32)*(s32*)(arg0 + 0x394) * lbl_80347320[RaySceneTest(0)];
-    f32 lo = (f32)*(s32*)(arg0 + 0x394) * lbl_80347330[RaySceneTest(0)];
+    f32 hi = (f32)*(s32*)(arg0 + 0x394) * lbl_80347320[Experiment_GetGrade(0)];
+    f32 lo = (f32)*(s32*)(arg0 + 0x394) * lbl_80347330[Experiment_GetGrade(0)];
     if (hi < lo) {
         f32 t = lo;
         lo = hi;
@@ -1016,8 +1016,8 @@ void Stitching_Tile_SpawnBugs(u8* arg0) {
         }
     }
 
-    f32 r0 = lbl_80347340[RaySceneTest(0)];
-    f32 r1 = lbl_80347350[RaySceneTest(0)];
+    f32 r0 = lbl_80347340[Experiment_GetGrade(0)];
+    f32 r1 = lbl_80347350[Experiment_GetGrade(0)];
     f32 zero = lbl_805FE4B8;
     for (s32 k = 0; k < n; k++) {
         f32* p = outp + k * 3;
@@ -1465,7 +1465,7 @@ void* Stitching_FindCamera(void) {
 // +0xA4 / +0xA8, and finally aims the camera object at +0x30F4 and refreshes dependent values.
 void Stitching_SetupZone(u8* p) {
     f32 vec[3];
-    Stitching_TileGroups_Build(p + 0x2FFC, RaySceneTest(p));
+    Stitching_TileGroups_Build(p + 0x2FFC, Experiment_GetGrade(p));
     u8* world = *(u8**)gWorldState;
     u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
     for (s32 n = 0; n < *(s32*)(*(u8**)gWorldState + 4); n++) {

@@ -1,5 +1,5 @@
 // Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, ReactorLeak_Init,
-// AstralObstacleList_Collect, ArmWrestleMechArm_UpdateGauge, fn_80119C6C, PropBlast_HitEntity, UIElement_InitBase, AnimDefFindByHandle, MultidirectionalSpikeRecognizer_SetAxisDirections.
+// AstralObstacleList_Collect, ArmWrestleMechArm_UpdateGauge, Lab_RefreshMenu, PropBlast_HitEntity, UIElement_InitBase, AnimDefFindByHandle, MultidirectionalSpikeRecognizer_SetAxisDirections.
 #include <math.h>
 #include <string.h>
 
@@ -15,7 +15,7 @@ BOOL   EntryAllowedAtRank(u8* e);                                     // rank ga
 void   GameLog(int level, int category, const char* fmt, ...);
 
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
-s32    RaySceneTest(void* ray);                                       // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                       // 0x80070458
 
 void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
 
@@ -115,20 +115,20 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     u8* seq = (u8*)MemAllocCounted(0xC);
     if (seq != NULL) seq = MidiFile_Construct(seq, *(u8**)(self + 0x1234));
     *(u8**)(self + 0x1238) = seq;
-    f32 f31 = gSpiritDrumsDifficultyTable[RaySceneTest(NULL)];
-    f32 f30 = f31 + lbl_80347230[RaySceneTest(NULL)];
-    f32 f29 = f31 + lbl_80347240[RaySceneTest(NULL)];
+    f32 f31 = gSpiritDrumsDifficultyTable[Experiment_GetGrade(NULL)];
+    f32 f30 = f31 + lbl_80347230[Experiment_GetGrade(NULL)];
+    f32 f29 = f31 + lbl_80347240[Experiment_GetGrade(NULL)];
     u8* p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FAFC, (void*)fn_8021FAFC, f31);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FAFC, (void*)fn_8021FAFC, f31);
     *(u8**)(self + 0x14) = p;
     p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, 0.0f);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, 0.0f);
     *(u8**)(self + 0x18) = p;
     p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f30);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f30);
     *(u8**)(self + 0x1C) = p;
     p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f29);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f29);
     *(u8**)(self + 0x20) = p;
     f32 rate = (f32)XMidiSongReader_GetTicksPerSecond(*(u8**)(self + 0x14));
     *(f32*)(self + 0x4) = rate;
@@ -246,7 +246,7 @@ void ArmWrestleMechArm_UpdateGauge(u8* self, f32 v) {
 // 0x80119C6C
 // Refreshes the lab menu: texture/placeholder pairs for the three slots, the hit-test group,
 // the rank-gated difficulty meter and the four animations selected by lbl_805F8F24.
-void fn_80119C6C(u8* unused) {
+void Lab_RefreshMenu(u8* unused) {
     UIElement_SetVisibleFlag(0xFB02A3B7u, 0);
     if (lbl_805FB27C != 0) {
         UIImage_SetTexture(0xB6B6D325u, lbl_805FB27C);

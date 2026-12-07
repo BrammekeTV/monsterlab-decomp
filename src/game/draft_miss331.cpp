@@ -6,7 +6,7 @@ extern "C" {
 u32   RandomU32(void);                                                      // 0x80143460
 void* SpawnHelper(void* owner, s32 arg);                                    // 0x8000C478
 int   SysSprintf(char* buf, const char* fmt, ...);                          // 0x80142EF8
-s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
+s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 u8*   ExperimentBase_Construct(u8* self, s32 n);                                         // 0x8006FA74 (base ctor, returns self)
 void  GestureTest_Init(u8* p);                                                   // 0x800D0DC0
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
@@ -282,7 +282,7 @@ s32 LightningEffectTask_Callback(u8* p, void* /*owner*/, f32 dt) {
                     f32 dz = *(f32*)(p + 0x24) - *(f32*)(p + 0x18);
                     f32 dir[3];
                     Normalize3(dir, dx, dy, dz);
-                    fn_80065200((u8*)shot, p + 0x1C, dir, *(u8**)(p + 0x68), 0, 0, 0);
+                    Prop_OnHit((u8*)shot, p + 0x1C, dir, *(u8**)(p + 0x68), 0, 0, 0);
                 }
             }
             if (*(f32*)(p + 0x38) != 0.0f || *(f32*)(p + 0x34) != 0.0f) {

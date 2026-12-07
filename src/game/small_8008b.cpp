@@ -11,9 +11,9 @@ extern u8  lbl_8035B160[];         // 0x8035B160 (vtable)
 extern u8  lbl_8035B3A0[];         // 0x8035B3A0 (vtable)
 extern u8  lbl_8035B570[];         // 0x8035B570 (vtable)
 extern u8  lbl_8035B5A0[];         // 0x8035B5A0 (vtable)
-extern u8  lbl_803466A0[];         // 0x803466A0 (f32 table indexed by RaySceneTest)
-extern u8  lbl_803466B0[];         // 0x803466B0 (f32 table indexed by RaySceneTest)
-extern u8  lbl_80346700[];         // 0x80346700 (s32 table indexed by RaySceneTest)
+extern u8  lbl_803466A0[];         // 0x803466A0 (f32 table indexed by Experiment_GetGrade)
+extern u8  lbl_803466B0[];         // 0x803466B0 (f32 table indexed by Experiment_GetGrade)
+extern u8  lbl_80346700[];         // 0x80346700 (s32 table indexed by Experiment_GetGrade)
 extern u8  gBrainChunkPropStates[];         // 0x80347D88 (s32 table of prop states)
 extern f32 lbl_805FD800;           // 0x805FD800 (float constant)
 extern f32 lbl_805FD804;           // 0x805FD804 (float constant)
@@ -22,7 +22,7 @@ extern f32 lbl_805FD87C;           // 0x805FD87C (float constant)
 
 extern "C" {
 void  operator_delete(void* p);                                   // 0x801D426C
-s32   RaySceneTest(void* ray);                                    // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 void* BrainTarget_Delete(void* obj, s32 del);                            // 0x80083710 (base dtor call + delete)
 void  fn_80083770(u8* a3, s32 a4);                                // 0x80083770
@@ -30,9 +30,9 @@ void  fn_8008378C(u8* a3);                                        // 0x8008378C
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                // 0x801B161C
 
 // 0x80081A04
-// Script callback: the brain toss freebie duration for the entry RaySceneTest selects.
+// Script callback: the brain toss freebie duration for the entry Experiment_GetGrade selects.
 f32 BrainTossFreebieDuration(void) {
-    s32 idx = RaySceneTest(0);  // the original forwards its incoming r3 unchanged; RaySceneTest ignores it
+    s32 idx = Experiment_GetGrade(0);  // the original forwards its incoming r3 unchanged; Experiment_GetGrade ignores it
     return ((f32*)lbl_803466B0)[idx];
 }
 
@@ -115,12 +115,12 @@ void* fn_800836A0(void* obj, s32 a, void* params, s32 b) {
 // 0x800846F0
 // Brain head "eat meat" tick, called from script. Adds the frame step (gWorldState +0xC) to the
 // timer at +0x268. While that timer is exactly lbl_805FD87C, it also picks a value from
-// lbl_803466A0 (indexed by RaySceneTest) into +0x26C.
+// lbl_803466A0 (indexed by Experiment_GetGrade) into +0x26C.
 void BrainHeadEatMeat(u32 a0) {
     u8* self = (u8*)(uintptr_t)a0;
     f32 dt = *(f32*)(gWorldState + 0xC);
     if (lbl_805FD87C == *(f32*)(self + 0x268)) {
-        s32 idx = RaySceneTest(self);
+        s32 idx = Experiment_GetGrade(self);
         *(f32*)(self + 0x26C) = ((f32*)lbl_803466A0)[idx];
     }
     *(f32*)(self + 0x268) += dt;
@@ -246,13 +246,13 @@ void* BrainPowerUp_Delete(void* obj, s32 del) {
 
 // 0x80085B7C
 // Advances the cycle counter at +0x284 (values 0..2, from -1 start) and stores the table value
-// from lbl_80346700 for a RaySceneTest-selected index at +0x288. RaySceneTest is called with no
+// from lbl_80346700 for a Experiment_GetGrade-selected index at +0x288. Experiment_GetGrade is called with no
 // meaningful argument (the original passes leftover register contents, which it ignores).
 void fn_80085B7C(u8* obj, s32 a) {
     fn_80083770(obj, a);
     s32 cnt = *(s32*)(obj + 0x284);
     *(s32*)(obj + 0x284) = (cnt + 1) % 3;
-    s32 idx = RaySceneTest(0);
+    s32 idx = Experiment_GetGrade(0);
     *(s32*)(obj + 0x288) = ((s32*)lbl_80346700)[idx];
 }
 

@@ -22,7 +22,7 @@ void fn_80116BE8(u8* p);               // 0x80116BE8 (base ctor, sets vtable)
 void fn_80116CA8(u8* p);               // 0x80116CA8
 void operator_delete(void* p);         // 0x801D426C
 u32   fn_8021EE94(u8* p);               // 0x8021EE94
-s32  fn_8022EC08(u8* a, u8* b);        // 0x8022EC08 (return type assumed, tested for nonzero)
+s32  Lab_HasEnoughPartsOfSlot(u8* a, u8* b);        // 0x8022EC08 (return type assumed, tested for nonzero)
 s32  DisciplineIndexFromHash(s32 a);               // 0x8020E4E8 (return type assumed)
 }
 
@@ -107,7 +107,7 @@ s32 fn_8011C130(u8* p) {
 }
 
 // 0x8011C168
-// True when the current item exists and the save-block check (fn_8022EC08) passes for it.
+// True when the current item exists and the save-block check (Lab_HasEnoughPartsOfSlot) passes for it.
 s32 fn_8011C168(u8* p) {
     s32 i = *(s32*)(p + 0x259C);
     if (i < *(s32*)(p + 0x2CA8)) {
@@ -115,7 +115,7 @@ s32 fn_8011C168(u8* p) {
         u8* entry = *(u8**)(p + i * 4 + 0x25A8);
         s32 idx = *(s32*)(entry + 0x54);
         u8* elem = *(u8**)(base + idx * 4 + 0xA58);
-        if (fn_8022EC08(base, elem) != 0) return 1;
+        if (Lab_HasEnoughPartsOfSlot(base, elem) != 0) return 1;
     }
     return 0;
 }

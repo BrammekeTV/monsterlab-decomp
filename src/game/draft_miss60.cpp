@@ -26,7 +26,7 @@ extern "C" {
 
 void*  MemAllocDefault(u32 size);                                      // 0x801D4650
 
-s32    RaySceneTest(void* ray);                                        // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                        // 0x80070458
 
 void   ScopedLockCtor(ScopedLock* l);                                  // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                       // 0x801F53B0
@@ -55,7 +55,7 @@ void   TexturePopup_UpdateCounter(u8* self);                                    
 void   PartInfoPanel_Refresh(u8* self);                                          // 0x800E6CD0
 s32    fn_80109A0C(s32 id);                                            // 0x80109A0C
 
-s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
+s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 
@@ -203,7 +203,7 @@ u8* fn_800C7C98(u8* self, f32* pos) {
 
 // 0x800C8334
 // If the squared distance from entry `target` to `pos` is within the limit table value
-// (lbl_803473A0[RaySceneTest()]), adds the matching bonus from lbl_803473C0 (scaled by
+// (lbl_803473A0[Experiment_GetGrade()]), adds the matching bonus from lbl_803473C0 (scaled by
 // lbl_803473B0 when the distance is almost zero) to the float at +0xC, calls fn_800C719C on
 // the entry and returns 1; otherwise 0.
 u32 Stitching_Objects_ScoreStapleDistance(u8* self, u8* target, f32* pos) {
@@ -213,12 +213,12 @@ u32 Stitching_Objects_ScoreStapleDistance(u8* self, u8* target, f32* pos) {
     p[1] = pos[1];
     p[2] = pos[2];
     f32 dist = Stitching_Slot_DistanceSqTo(target, p);
-    if (dist <= lbl_803473A0[RaySceneTest(NULL)]) {
+    if (dist <= lbl_803473A0[Experiment_GetGrade(NULL)]) {
         if (dist > -0.0001f && dist < 0.0001f) {
-            f32 scale = lbl_803473B0[RaySceneTest(NULL)];
-            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[RaySceneTest(NULL)] * scale;
+            f32 scale = lbl_803473B0[Experiment_GetGrade(NULL)];
+            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[Experiment_GetGrade(NULL)] * scale;
         } else {
-            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[RaySceneTest(NULL)];
+            *(f32*)(self + 0xC) = *(f32*)(self + 0xC) + lbl_803473C0[Experiment_GetGrade(NULL)];
         }
         fn_800C719C(target);
         return 1;
@@ -541,7 +541,7 @@ void* SpawnPooledEntityFromTemplate(u32 key, f32* pos, s32 flag) {
     }
     if (flag != 0) *(u32*)(*(u8**)(ent + 4) + 0x20) |= 0x04000000u;
     *(u8***)(ent + 0xBC) = slot;
-    if (fn_8012E420(gWorldState, ent, *(u8*)(*(u8**)(ent + 4) + 0x34), 0) == 0) {
+    if (Zone_RegisterObject(gWorldState, ent, *(u8*)(*(u8**)(ent + 4) + 0x34), 0) == 0) {
         ScopedLockDtor(&lock, -1);
         return NULL;
     }

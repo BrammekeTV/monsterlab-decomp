@@ -4,11 +4,11 @@
 
 extern "C" {
 
-s32   RaySceneTest(void* ray);                                  // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
 
 }
 
-extern "C++" f32    lbl_803473F0[];      // 0x803473F0 (f32 table indexed by RaySceneTest)
+extern "C++" f32    lbl_803473F0[];      // 0x803473F0 (f32 table indexed by Experiment_GetGrade)
 extern "C++" f32    lbl_805FE47C;        // 0x805FE47C (lower clamp)
 extern "C++" f32    lbl_805FE488;        // 0x805FE488 (upper clamp)
 extern "C++" f32    lbl_805FE668;        // 0x805FE668 (float constant used as zero)
@@ -16,10 +16,10 @@ extern "C++" f32    lbl_805FE668;        // 0x805FE668 (float constant used as z
 extern "C" {
 
 // 0x800C8900
-// Adds delta times the table entry for RaySceneTest(p) to the float at +0 and clamps the result
+// Adds delta times the table entry for Experiment_GetGrade(p) to the float at +0 and clamps the result
 // to [lbl_805FE47C, lbl_805FE488].
 void fn_800C8900(u8* p, f32 delta) {
-    f32 v = *(f32*)p + delta * lbl_803473F0[RaySceneTest(p)];
+    f32 v = *(f32*)p + delta * lbl_803473F0[Experiment_GetGrade(p)];
     f32 out;
     if (v < lbl_805FE47C) {
         out = lbl_805FE47C;

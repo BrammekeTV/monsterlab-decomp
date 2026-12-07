@@ -24,7 +24,7 @@ void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);      
 void* MemAllocSmall(u32 size);                                                              // 0x801D41CC
 void MemFreeSmall(void* p);                                                                 // 0x801D4340
 u32 RandomU32(void);                                                                        // 0x80143460
-s32 RaySceneTest(void* ray);                                                                // 0x80070458
+s32 Experiment_GetGrade(void* ray);                                                                // 0x80070458
 void ScalarSet(f32* out, f32 v);                                                            // 0x80053250
 
 void Vec3AddTo(Vec3* v, const Vec3* d);                                                     // 0x800544FC
@@ -503,21 +503,21 @@ void Stitching_ResetGame(u8* p) {
     Stitching_SetupZone(p);
     *(f32*)(p + 0xA0) = lbl_805FE558;
     *(f32*)(p + 0x9C) = lbl_805FE558;
-    // RaySceneTest ignores its argument (returns a global scene index).
-    if (lbl_803472A0[RaySceneTest(NULL)] != 0) {
+    // Experiment_GetGrade ignores its argument (returns a global scene index).
+    if (lbl_803472A0[Experiment_GetGrade(NULL)] != 0) {
         *(u8*)(p + 0x90) = 1;
-        f32 hi = lbl_803472C0[RaySceneTest(NULL)];
-        f32 lo = lbl_803472B0[RaySceneTest(NULL)];
+        f32 hi = lbl_803472C0[Experiment_GetGrade(NULL)];
+        f32 lo = lbl_803472B0[Experiment_GetGrade(NULL)];
         *(f32*)(p + 0x94) = lbl_805FE578 * (lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32()));
         if (RandomU32() & 1) *(f32*)(p + 0x94) = *(f32*)(p + 0x94) * lbl_805FE57C;
-        f32 hi2 = lbl_803472E0[RaySceneTest(NULL)];
-        f32 lo2 = lbl_803472D0[RaySceneTest(NULL)];
+        f32 hi2 = lbl_803472E0[Experiment_GetGrade(NULL)];
+        f32 lo2 = lbl_803472D0[Experiment_GetGrade(NULL)];
         *(f32*)(p + 0x98) = lo2 + (hi2 - lo2) * (lbl_805FE574 * (f32)RandomU32());
     } else {
         *(u8*)(p + 0x90) = 0;
         *(f32*)(p + 0x98) = lbl_805FE580;
     }
-    (*(VFnF1*)(*(u8**)(p + 0x30F4) + 0x1C))(p + 0x3020, lbl_805FE558 * lbl_80347290[RaySceneTest(NULL)]);
+    (*(VFnF1*)(*(u8**)(p + 0x30F4) + 0x1C))(p + 0x3020, lbl_805FE558 * lbl_80347290[Experiment_GetGrade(NULL)]);
     pos[0] = lbl_805FE558;
     pos[1] = lbl_805FE594;
     pos[2] = lbl_805FE558;

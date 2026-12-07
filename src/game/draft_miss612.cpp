@@ -52,7 +52,7 @@ void* CharacterFind(s32 id);                                                // 0
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                // 0x80209E70
 
-s32   RaySceneTest(void* ray);                                                // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                                // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                                          // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                               // 0x801F53B0
 s32   SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
@@ -84,9 +84,9 @@ void fn_8009A7C4(u8* arg0) {
     (*(VFnVoid*)(*(u8**)(arg0 + 0x170) + 0x18))(arg0 + 0x9C);
     (*(VFnVoid*)(*(u8**)(arg0 + 0x170) + 0x18))(arg0 + 0x9C);
     u8* r = (*(VFnPtr*)(*(u8**)(arg0 + 0x4) + 0x54))(arg0);
-    s32 i = RaySceneTest(r);
+    s32 i = Experiment_GetGrade(r);
     *(f32*)(arg0 + 0x1C0) = lbl_80346478[i];
-    s32 j = RaySceneTest(NULL);
+    s32 j = Experiment_GetGrade(NULL);
     *(s32*)(arg0 + 0x98) = -1;
     *(f32*)(arg0 + 0x94) = lbl_80346388[j];
     *(void**)(arg0 + 0x1A4) = WorldFindLocator(gWorldState, 0x3C49F42CU);
@@ -139,7 +139,7 @@ void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
         cond = d > lbl_805FDC70 && d < lbl_805FDC74;
     }
     if (cond) {
-        s32 idx = RaySceneTest(NULL);
+        s32 idx = Experiment_GetGrade(NULL);
         if (*(f32*)(arg0 + 0x1C0) >= lbl_80346488[idx]) {
             GameFlowSignal(-0x39F737BE, 0, 0);
         } else {
@@ -174,7 +174,7 @@ void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     s32 r3 = fn_800B66F0(arg0, 0);
     if (r3 == 0 && *(f32*)(arg0 + 0x2A0) != lbl_805FE178) {
         f32 v2 = *(f32*)(arg0 + 0x2A0);
-        s32 idx = RaySceneTest(0);
+        s32 idx = Experiment_GetGrade(0);
         v2 = v2 - (farg1 * (v2 * lbl_803460A8[idx]));
         *(f32*)(arg0 + 0x2A0) = v2;
         s32 r0b = 0;

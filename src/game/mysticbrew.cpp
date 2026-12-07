@@ -141,9 +141,9 @@ extern u8 gWorldState[];     // 0x803E6D00
 extern u8 lbl_80346D40[];         // 0x80346D40 (s32 table)
 
 extern "C" {
-s32   RaySceneTest(void* ray);                                  // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
 
-// Per-ray-result tables of f32 (indexed by the RaySceneTest result).
+// Per-ray-result tables of f32 (indexed by the Experiment_GetGrade result).
 extern f32 lbl_80346D70[];        // 0x80346D70
 
 extern f32 lbl_80346D80[];        // 0x80346D80
@@ -327,9 +327,9 @@ u8*   fn_801B3308(void);                                            // 0x801B330
 void  fn_801B3378(u8* p, u8* key);                                  // 0x801B3378
 }
 
-extern f32 lbl_80346D60[];          // 0x80346D60 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346D60[];          // 0x80346D60 (f32 table indexed by Experiment_GetGrade)
 
-extern f32 lbl_80346E30[];          // 0x80346E30 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346E30[];          // 0x80346E30 (f32 table indexed by Experiment_GetGrade)
 
 extern f32 lbl_805FE234;            // 0x805FE234 (default value for +0x90)
 
@@ -742,7 +742,7 @@ void MysticBrew_ResetGame(u8* arg0) {
 
     *(f32*)(arg0 + 0x90) = lbl_805FE234;
     // The ray argument is the value left in r3 by MysticBrewZones_IsReady.
-    s32 hit = RaySceneTest((void*)(intptr_t)rayHandle);
+    s32 hit = Experiment_GetGrade((void*)(intptr_t)rayHandle);
 
     *(f32*)(arg0 + 0x3AC) = lbl_80346EC0[hit];
     *(f32*)(arg0 + 0x3B0) = lbl_80346ED0[hit];
@@ -853,7 +853,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
         if ((*(VFnTimer*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) > 0.0f) GameFlowSignal((s32)0xC608C842, 0, 0);
         else                                                          GameFlowSignal(0x117741C3, 0, 0);
     }
-    MysticBrewVortex_SetMeter(*(u8**)(arg0 + 0x238), dt * lbl_80346D50[RaySceneTest(NULL)]);
+    MysticBrewVortex_SetMeter(*(u8**)(arg0 + 0x238), dt * lbl_80346D50[Experiment_GetGrade(NULL)]);
 
     f32 ray[6] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };   // 0x184..0x198: ray points
     u8* cam = Experiment_ApplyLevelCamera();
@@ -943,13 +943,13 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
         if (best != NULL) {
             u8* idle = FindIdleSlot(arg0);
             fn_800BD3D4(best, idle);
-            *(f32*)(arg0 + 0x3b0) = 5.0f * lbl_80346ED0[RaySceneTest(NULL)];
+            *(f32*)(arg0 + 0x3b0) = 5.0f * lbl_80346ED0[Experiment_GetGrade(NULL)];
         }
     }
     if (*(f32*)(arg0 + 0x3ac) <= 0.0f) MysticBrew_SpawnGhost(arg0);
     if (*(f32*)(arg0 + 0x3b4) <= 0.0f) MysticBrew_SpawnPowerUp(arg0);
     if (*(f32*)(arg0 + 0x3b8) <= 0.0f) {
-        s32 lvl = RaySceneTest(NULL);
+        s32 lvl = Experiment_GetGrade(NULL);
         for (s32 k = 0; k < 2; k++) {
             u8* obj = *(u8**)(arg0 + 0x168 + k * 4);
             if (*(u8*)(obj + 0x264) == 0) {
@@ -1013,13 +1013,13 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
                 if (SweepTest(other, self, &t) && t <= 1.0f) {
                     switch (*(s32*)(obj + 0x268)) {
                     case 1:
-                        MysticBrewZones_SwitchActive(arg0 + 0x240, 2, lbl_80346F90[RaySceneTest(obj)]);
+                        MysticBrewZones_SwitchActive(arg0 + 0x240, 2, lbl_80346F90[Experiment_GetGrade(obj)]);
                         break;
                     case 2:
-                        MysticBrewZones_SwitchActive(arg0 + 0x240, 3, lbl_80346F70[RaySceneTest(obj)]);
+                        MysticBrewZones_SwitchActive(arg0 + 0x240, 3, lbl_80346F70[Experiment_GetGrade(obj)]);
                         break;
                     case 0:
-                        MysticBrewZones_SwitchActive(arg0 + 0x240, 1, lbl_80346F80[RaySceneTest(obj)]);
+                        MysticBrewZones_SwitchActive(arg0 + 0x240, 1, lbl_80346F80[Experiment_GetGrade(obj)]);
                         break;
                     case 3: {
                         s32 v = *(s32*)(arg0 + 0x488) + 1;
@@ -1066,7 +1066,7 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
 // clear); tries up to 10 random positions for it, and on success arms +0x3AC. Returns 1 on success.
 s32 MysticBrew_SpawnGhost(u8* p) {
     static const s32 kOffs[3] = {0xDC, 0xF4, 0x10C};
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     s32 w[3];
     w[0] = lbl_80346E70[idx];
     w[1] = lbl_80346E80[idx];
@@ -1131,9 +1131,9 @@ u8* MysticBrew_FindFreeProjectile(u8* arg0) {
 
 // 0x800BC704
 // Returns 0 when any live object in the 18-slot list (+0x94) or any of the eight slots at
-// +0x130 lies within the RaySceneTest-scaled radius of point pos, else 1.
+// +0x130 lies within the Experiment_GetGrade-scaled radius of point pos, else 1.
 s32 MysticBrew_IsSpawnPointClear(u8* arg0, f32* pos) {
-    f32 r = lbl_80346D60[RaySceneTest(arg0)];
+    f32 r = lbl_80346D60[Experiment_GetGrade(arg0)];
     f32 r2 = r * r;
     u8** list = (u8**)(arg0 + 0x94);
     s32 i;
@@ -1188,7 +1188,7 @@ s32 MysticBrewGhost_Init(u8* obj, s32 mode) {
     *(f32*)(pos + 0x8) = 0.0f;
     MarkMoved(obj);
     *(f32*)(obj + 0x268) = 0.0f;
-    s32 hit = RaySceneTest(obj);
+    s32 hit = Experiment_GetGrade(obj);
     s32 m = *(s32*)(obj + 0x264);
     if (m == 1) {
         *(f32*)(obj + 0x26C) = lbl_80346D70[hit];
@@ -1418,7 +1418,7 @@ void MysticBrewPowerUp_Launch(u8* p, f32* pos, f32 radius) {
     *(u8*)(p + 0x264) = 1;
     *(f32*)(p + 0x26C) = radius;
     if (*(s32*)(p + 0x270) == 1) {
-        s32 idx = RaySceneTest(p);
+        s32 idx = Experiment_GetGrade(p);
         f32 hz = lbl_805FE2D0 + lbl_805FE2D4 * (lbl_805FE2CC * (f32)RandomU32());
         f32 hy = lbl_805FE2D0 + lbl_805FE2D4 * (lbl_805FE2CC * (f32)RandomU32());
         *(f32*)(p + 0x278) = hy;
@@ -1604,7 +1604,7 @@ s32 MysticBrewProjectile_Launch(u8* arg0, f32* arg1, f32* arg2, s32 arg3, f32 fa
 // sends event 0x221E3DE2 to itself, and rotates the position trail of the linked object (twice).
 void MysticBrewProjectile_LaunchAimed(u8* arg0, f32* from, f32* to) {
     *(s32*)(arg0 + 0x290) = 5;
-    f32 tbl = lbl_80346E30[RaySceneTest(arg0)];
+    f32 tbl = lbl_80346E30[Experiment_GetGrade(arg0)];
     *(f32*)(arg0 + 0x270) = from[0];
     u8* xf = *(u8**)(arg0 + 0x4);
     *(f32*)(arg0 + 0x274) = from[1];

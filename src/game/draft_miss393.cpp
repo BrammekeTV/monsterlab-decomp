@@ -8,10 +8,10 @@ extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes ea
 
 extern "C" {
 void Rend_NextDisplayList(void);                  // 0x8014DE68
-void fn_80155724(u8* m);                 // 0x80155724
+void Rend_SetModelMatrix(u8* m);                 // 0x80155724
 void Rend_SetUniformScale(f32 scale);             // 0x801561C0
 s32  DisplayList_BytesWritten(void* p);               // 0x8015BA30
-void fn_801873C0(void* a, s32 b, s32 c); // 0x801873C0
+void Sg_DrawRecordedMesh(void* a, s32 b, s32 c); // 0x801873C0
 
 extern u8  gSgDrawObjectsEnabled;                 // 0x805F9338 (draw enable flag)
 extern u8  lbl_80400FF0[];               // 0x80400FF0 (renderer matrix block; floats at +0..+8 = camera vector)
@@ -55,7 +55,7 @@ extern "C" {
 
 // 0x80183BD0
 // Submits `count` scene objects (pointer array): runs the callback or sets up the model/scale
-// and draws via fn_801873C0, then flushes the display list if the budget is exceeded.
+// and draws via Sg_DrawRecordedMesh, then flushes the display list if the budget is exceeded.
 void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
     if (gSgDrawObjectsEnabled != 0) {
         *(u8**)(arg0 + 0x3C) = NULL;
@@ -69,7 +69,7 @@ void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
                 if (m != NULL) {
                     if (*(u8**)(arg0 + 0x3C) != m) {
                         *(u8**)(arg0 + 0x3C) = m;
-                        fn_80155724(m);
+                        Rend_SetModelMatrix(m);
                     }
                 } else {
                     *(u8**)(arg0 + 0x3C) = NULL;
@@ -79,7 +79,7 @@ void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
                 *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(t + 0x24);
                 *(f32*)(lbl_80400FF0 + 0x4) = *(f32*)(t + 0x28);
                 *(f32*)(lbl_80400FF0 + 0x8) = *(f32*)(t + 0x2C);
-                fn_801873C0(*(void**)(o + 0x4), *(s32*)(o + 0x14), *(s32*)(*(u8**)(o + 0xC) + 0xC) & 0x80);
+                Sg_DrawRecordedMesh(*(void**)(o + 0x4), *(s32*)(o + 0x14), *(s32*)(*(u8**)(o + 0xC) + 0xC) & 0x80);
             }
         }
         if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {

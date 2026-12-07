@@ -617,7 +617,7 @@ extern s32     lbl_805FB038;           // 0x805FB038 (number of combat part zone
 
 extern s32     gPendingResponseId;           // 0x805FB438
 
-s32    fn_801132BC(s32 v);
+s32    LabBooks_SelectCreature(s32 v);
 
 extern const char lbl_805F90D4[];
 
@@ -1273,7 +1273,7 @@ ScriptValue CurrentlySelected(void) {
 void SetCurrentMPMonster(void) {
     s32 idx = lbl_805F90A0;
     if (idx != fn_801138F8()) {
-        fn_801132BC(idx);
+        LabBooks_SelectCreature(idx);
     }
 }
 

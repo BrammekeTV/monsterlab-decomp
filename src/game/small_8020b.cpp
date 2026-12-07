@@ -20,7 +20,7 @@ void* AiSelection_Init(void* obj, s32 a2);                            // 0x8020B
 void  AiSelection_Choose(u8* out, u8* src);                             // 0x8020BFBC (argument types assumed)
 char* StrCopy(char* dst, const char* src);                       // 0x8022127C
 void  fn_801FD8EC(u8* audio);                                    // 0x801FD8EC
-void  fn_801FD904(u8* audio);                                    // 0x801FD904
+void  MusicStream_TickDoneTimer(u8* audio);                                    // 0x801FD904
 s32   Audio_IsSlotActive(u8* audio, s32 id);                            // 0x801FF620 (return type assumed)
 void  Audio_SetSlotCallback(u8* audio, s32 id, u8* cb);                    // 0x801FF6A4
 void  fn_801FFC04(u8* audio, f32 v);                             // 0x801FFC04
@@ -114,7 +114,7 @@ void PauseMusic(u32 a0) {
     if (a0 != 0) {
         fn_801FD8EC(gAudio);
     } else {
-        fn_801FD904(gAudio);
+        MusicStream_TickDoneTimer(gAudio);
     }
     gMusicPaused = (u8)a0;
 }
@@ -129,14 +129,14 @@ void SetMusicLevelClamped(f32 v) {
 
 // 0x8020B078
 // Clamps the level to the same range and sets it through Audio_SetMasterVolumeFraction on the audio manager.
-void fn_8020B078(f32 v) {
+void SetMasterVolumeFractionClamped(f32 v) {
     f32 c = ClampToRange(v);
     Audio_SetMasterVolumeFraction(gAudio, c);
 }
 
 // 0x8020B160
 // Clamps the level to the same range and sets it through Audio_SetVoiceLevelClamped on the audio manager.
-void fn_8020B160(f32 v) {
+void SetVoiceLevelClamped(f32 v) {
     f32 c = ClampToRange(v);
     Audio_SetVoiceLevelClamped(gAudio, c);
 }

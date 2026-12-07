@@ -21,7 +21,7 @@ extern u8   lbl_805FB580[];
 extern u8   lbl_805FB590[];
 extern u8   lbl_805FF490[];
 extern u8   lbl_805FF530[];
-extern s32  lbl_805FB124;
+extern s32  gExperimentGrade;
 extern u8   lbl_805FB128[];
 extern void* lbl_805FB528;
 extern s32  lbl_805FB440;
@@ -141,7 +141,7 @@ extern "C" void fn_80166034(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF490; }
 extern "C" void fn_80168350(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF530; }
 
 // 0x8007043C
-extern "C" void fn_8007043C(void) { lbl_805FB124 = *(s32*)lbl_805FB128; }
+extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }
 
 // 0x80156AAC
 extern "C" u8* fn_80156AAC(u8* a3) {

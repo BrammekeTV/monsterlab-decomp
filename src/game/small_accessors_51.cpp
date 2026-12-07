@@ -67,7 +67,7 @@ extern "C" void fn_80162A70(u8*);
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
 extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
 extern "C" void SoundVoiceHandle_Release(s32);
-extern "C" void fn_8020B078(f32);
+extern "C" void SetMasterVolumeFractionClamped(f32);
 extern "C" void fn_801B6EC8(void*, s32);
 extern "C" void fn_801FF908(u8*, s32);
 extern "C" void AudioSetPaused(void*, int);
@@ -721,7 +721,7 @@ void StopGlobalLoopingGroupSound(void) {
 
 // 0x801DC31C
 void SetGlobalSfxVolume(f32 f1) {
-    fn_8020B078(f1);
+    SetMasterVolumeFractionClamped(f1);
 }
 
 // 0x801DDF20

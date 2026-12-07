@@ -53,7 +53,7 @@ Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012A
 void   QuatFromMtx(Quat* out, const f32 m[12]);                       // 0x801456E4
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);          // 0x8004D2C8
 s32    CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);          // 0x8004D3F8
-s32    fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
+s32    Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 void   fn_800D83B8(u8* a3, s32 a4);                                   // 0x800D83B8
 s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                           // 0x801088F0
@@ -476,7 +476,7 @@ void LobShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
         v[0] = ((n[0] * c) + 0.0f) * speed;
         v[1] = ((n[1] * c) + 0.0f) * speed;
         v[2] = ((n[2] * c) + s) * speed;
-        fn_80065200(shot, (u8*)&loc[9], v, obj, 0, 0x4000, 0x4000);
+        Prop_OnHit(shot, (u8*)&loc[9], v, obj, 0, 0x4000, 0x4000);
     } else {
         f32 len2 = (d[2] * d[2]) + ((d[0] * d[0]) + (d[1] * d[1]));
         f32 n[3];
@@ -490,7 +490,7 @@ void LobShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
             n[1] = d[1] * inv;
             n[2] = d[2] * inv;
         }
-        fn_80065200(shot, (u8*)&loc[9], n, obj, 0, 0, 0);
+        Prop_OnHit(shot, (u8*)&loc[9], n, obj, 0, 0, 0);
     }
 }
 
@@ -561,7 +561,7 @@ void LobWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) 
         *(f32*)(shot + 0x1AC) = *(f32*)(shot + 0x1AC) * speed;
         *(f32*)(shot + 0x1B0) = *(f32*)(shot + 0x1B0) * speed;
         *(f32*)(shot + 0x1B4) = *(f32*)(shot + 0x1B4) * speed;
-        fn_80065200(shot, (u8*)&loc[9], v, obj, 0, 0x4000, 0x4000);
+        Prop_OnHit(shot, (u8*)&loc[9], v, obj, 0, 0x4000, 0x4000);
     } else {
         f32 len2 = (d[2] * d[2]) + ((d[0] * d[0]) + (d[1] * d[1]));
         f32 n[3];
@@ -575,7 +575,7 @@ void LobWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) 
             n[1] = d[1] * inv;
             n[2] = d[2] * inv;
         }
-        fn_80065200(shot, (u8*)&loc[9], n, obj, 0, 0, 0);
+        Prop_OnHit(shot, (u8*)&loc[9], n, obj, 0, 0, 0);
     }
 }
 

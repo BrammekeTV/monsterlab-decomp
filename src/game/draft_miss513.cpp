@@ -6,7 +6,7 @@ extern "C++" void* gEventMgr;   // 0x805FB6C8 (ai_states.cpp)
 
 extern "C" {
 
-s32    RaySceneTest(void* ray);                                       // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                       // 0x80070458
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 
 void*  fn_800C0BA4(void* p, s32 del);                                 // 0x800C0BA4 (element dtor, returns this)
@@ -31,7 +31,7 @@ typedef void (*DtorFn)(u8*, s32);
 void fn_8009DA24(u8* arg0) {
     u8* sub = (*(GetFn*)(*(u8**)arg0 + 0x10))(arg0);
     if (sub != NULL) {
-        *(f32*)(sub + 0xB0) = *(f32*)(sub + 0xB0) / lbl_80346428[RaySceneTest(sub)];
+        *(f32*)(sub + 0xB0) = *(f32*)(sub + 0xB0) / lbl_80346428[Experiment_GetGrade(sub)];
     }
     ExWorldTrackItem_Reset(arg0);
 }

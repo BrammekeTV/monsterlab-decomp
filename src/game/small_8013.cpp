@@ -16,10 +16,10 @@ void  StatusFlags_Clear(s32 flags);                                    // 0x801F
 void  NetDriver_SetConnected(void* arg);                                    // 0x801F5734
 void  NetDriver_SetServerMode(s32 flag);                                     // 0x801F51DC
 void* EventPost(s32 id, s32 flags);                              // 0x801F3918
-void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
+void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
 void  fn_801399E8(void);                                         // 0x801399E8
 void  FriendList_Scroll(s32 step);                                     // 0x8013ADD8 (friends list scroll step)
-s32   fn_8018CF1C(void* sets, void* widget);                     // 0x8018CF1C
+s32   UIScreen_RemoveFocusEntry(void* sets, void* widget);                     // 0x8018CF1C
 void  fn_8018D648(void* sets, s32 idx);                          // 0x8018D648
 s32   fn_802E64A0(u8* p, s32 n);                                 // 0x802E64A0
 void  fn_80116CA8(u8* p);                                        // 0x80116CA8
@@ -49,7 +49,7 @@ extern s32   lbl_805FB384;          // 0x805FB384
 extern u32   gFriendDisplayOrder[];        // 0x803F0E30 (slot table)
 extern u32   gFriendSlotFlags[];        // 0x803F0F30 (flag table, indexed by slot table value)
 extern f32   lbl_803F0CD0[3];       // 0x803F0CD0 (three float slots)
-extern u8    gCollectedTriangles[];        // 0x803EA0D0 (object passed to fn_8032F1E8)
+extern u8    gCollectedTriangles[];        // 0x803EA0D0 (object passed to __construct_array)
 extern f32   lbl_803F2068[3];       // 0x803F2068 (three float slots)
 extern u8    lbl_803F103C[];        // 0x803F103C (global object)
 extern u8    lbl_803F1030[];        // 0x803F1030 (global object handle)
@@ -68,7 +68,7 @@ extern "C" void fn_80132BD8(u8* p) {
     for (s32 i = 0; i < 3; i++) {
         u8* slot = *(u8**)(p + 0x14 + i * 4);
         if (slot != 0) {
-            fn_8018CF1C(gScreenSets, *(void**)(slot + 0x100));
+            UIScreen_RemoveFocusEntry(gScreenSets, *(void**)(slot + 0x100));
         }
     }
     for (s32 i = 0; i < 3; i++) {
@@ -115,12 +115,12 @@ u8* fn_80135380(u8* p, s32 del) {
 
 // 0x801399AC
 // Sets up the three-float state at lbl_803F0CD0 (values A, B, A) and starts the
-// fn_8032F1E8 animation on gCollectedTriangles with fn_801399E8 as its callback.
-void fn_801399AC(void) {
+// __construct_array animation on gCollectedTriangles with fn_801399E8 as its callback.
+void CollectedTriangles_StaticInit(void) {
     lbl_803F0CD0[0] = lbl_805FEF6C;
     lbl_803F0CD0[1] = lbl_805FEF68;
     lbl_803F0CD0[2] = lbl_805FEF6C;
-    fn_8032F1E8(gCollectedTriangles, fn_801399E8, 0, 0x48, 0x180);
+    __construct_array(gCollectedTriangles, fn_801399E8, 0, 0x48, 0x180);
 }
 
 // 0x8013A03C

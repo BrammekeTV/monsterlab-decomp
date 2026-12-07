@@ -22,7 +22,7 @@ extern void* gEventMgr;                                          // 0x805FB6C8
 extern "C" {
 
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
-s32* fn_800701A4(void);                     // 0x800701A4
+s32* Lab_GetHudConfig(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
 void AnimTrack_SeekKeys(u8* p);                    // 0x8016A43C
 void AnimTrack_Sample(u8* p);                    // 0x8016A788
@@ -188,10 +188,10 @@ void PostMultiplayerFight(void) {
 void PushExperimentUI(void) {
     static const s32 kFlags[] = { 1, 2, 0x4000, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200,
                                   0x400, 0x800, 0x1000, 0x2000, 0x8000 };
-    s32 first = *fn_800701A4();
+    s32 first = *Lab_GetHudConfig();
     if (first != 0) UIScreen_Push((u32)first);
     for (u32 i = 0; i < sizeof(kFlags) / sizeof(kFlags[0]); i++) {
-        if (fn_8006FA5C(fn_800701A4(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
+        if (fn_8006FA5C(Lab_GetHudConfig(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
     }
     UIScreen_Push(0xC62FBC4Eu);
 }

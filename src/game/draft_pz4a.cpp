@@ -7,7 +7,7 @@ void HudUpdateScreens(void* screens, f32 dt);                   // 0x801BB5BC
 void OSReport(const char* fmt, ...);
 
 u64  fn_801425DC(u8* timer);                                    // 0x801425DC (64-bit timer read)
-void fn_8015BBC0(s32 a);                                        // 0x8015BBC0
+void Rend_ResetFrameState(s32 a);                                        // 0x8015BBC0
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);                                    // 0x8015E7C8
 void InputBlockUpdate(u8* p, f32 dt);                                      // 0x801B9278 (arg = *(hud + 4))
 void WPADSetDataFormat(s32 chan, s32 a);                              // 0x80272AB0
@@ -33,10 +33,10 @@ extern s8 lbl_805FBAC4;
 extern "C" {
 
 // 0x8015D578
-// Runs fn_8015E7C8 on the render thread state, then fn_8015BBC0(0).
+// Runs fn_8015E7C8 on the render thread state, then Rend_ResetFrameState(0).
 void fn_8015D578(void) {
     fn_8015E7C8(gRendThreadState, 0, 0, 0, 0 /* stale regs */);
-    fn_8015BBC0(0);
+    Rend_ResetFrameState(0);
 }
 
 // 0x80174A24

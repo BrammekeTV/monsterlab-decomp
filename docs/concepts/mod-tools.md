@@ -133,7 +133,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   **As in game** (default, `src/port/port_modtool_game.cpp`): the zone is copied to its Wii address, the loader
   converts what the engine's draw reads (`SirSceneDrawConvert`: scene items, meshes, materials with their records
   and textures, batches), and the engine draws it: `Sg_DrawListPass` per mesh and material pass (material "before"
-  and "after" functions, `fn_801873C0` with the display list; skinned meshes through the skinned pass
+  and "after" functions, `Sg_DrawRecordedMesh` with the display list; skinned meshes through the skinned pass
   `fn_801870AC`) into the game's GX interpreter and Direct3D 11 renderer, off screen
   (`PortGfxStart(FALSE)`), so textures, TEV, light channels, blending and the player's graphics settings are the
   game's. The tool sets what the engine's frame would: camera, viewport, scissor, clear, the SDK's `GXInit`

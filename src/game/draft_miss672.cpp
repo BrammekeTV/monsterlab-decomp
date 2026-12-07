@@ -10,7 +10,7 @@ extern "C" {
 BOOL   GetPropCurrentState(u8* prop);                                                      // 0x8006BB24 (asm reads a pointer; old decl takes u32)
 
 u32    RandomU32(void);                                                                    // 0x80143460
-s32    RaySceneTest(void* ray);                                                            // 0x80070458 (ignores its argument)
+s32    Experiment_GetGrade(void* ray);                                                            // 0x80070458 (ignores its argument)
 
 ScriptValue SetPropState(u8* prop, u32 state, s32 a2);                                     // src/game/draft_miss2.cpp
 
@@ -45,7 +45,7 @@ extern "C" {
 // the def position to it (z + 10), raises def flags, and switches to the prop state from the
 // table indexed by +0x284.
 void BrainPowerUp_GenerateDestination(u8* arg0) {
-    f32 minDist2 = lbl_803466F0[RaySceneTest(arg0)];
+    f32 minDist2 = lbl_803466F0[Experiment_GetGrade(arg0)];
     u8* a28 = (u8*)PhysicsBodyGetBase(*(u8**)(arg0 + 0x8C));
     u8* sub = *(u8**)(*(u8**)(*(u8**)(arg0 + 0x264) + 0x29C) + 0x8C);
     u8* list;

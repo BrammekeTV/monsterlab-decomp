@@ -40,7 +40,7 @@ void  fn_8014E3EC(s32 n);                                             // 0x8014E
 
 void   fn_80151644(s32 a, s32 b, u8* quad);                            // 0x80151644
 
-void  fn_80155724(u8* m);                                             // 0x80155724
+void  Rend_SetModelMatrix(u8* m);                                             // 0x80155724
 
 extern u8  gTexAddressTable[];          // 0x80348950 (0x20-byte records, u32 at +0)
 
@@ -135,7 +135,7 @@ extern "C" {
 // 0x8019578C
 // Spawns a named string/effect through the factory object at (obj+8)->+8. When a 3x4 matrix is
 // given it is first made current (mode 0: copied straight through UIRender_SetMatrix; mode 1: the 3x3
-// part is divided by the object's scale byte and loaded with fn_80155724). While spawning the
+// part is divided by the object's scale byte and loaded with Rend_SetModelMatrix). While spawning the
 // view-matrix mode (gViewMatrixMode) is forced to 1. With e == 0 it calls the factory's vtable
 // slot 0x8 with scale 1.0, otherwise slot 0xC with e and the length of the matrix' first row
 // as the scale. Returns the spawned record, or NULL for an empty name.
@@ -158,7 +158,7 @@ u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a,
             for (s32 i = 0; i < 9; i++) {
                 m[i] = m[i] * inv;
             }
-            fn_80155724((u8*)m);
+            Rend_SetModelMatrix((u8*)m);
             // (the original then measures the first row of m; the result is unused)
             scale = lbl_805FF8C0;
         }
@@ -185,7 +185,7 @@ u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a,
 // 0x80195A58
 // Draws one textured quad record: reserves 0x60 bytes in the display list, copies the quad into it, and
 // (when `rec` is given) programs the GX copy/texture BP registers for it; without `rec` it only resets
-// the GX shadow flag. `m` is the matrix handed to fn_80155724. The unused first argument is the GX context.
+// the GX shadow flag. `m` is the matrix handed to Rend_SetModelMatrix. The unused first argument is the GX context.
 void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
     u8* rec = (u8*)rec_;
     (void)gx;
@@ -290,7 +290,7 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
             GxBpWrite(0xC108FFD0);
         }
     }
-    fn_80155724(m);
+    Rend_SetModelMatrix(m);
     fn_80151644(0x98, 4, dst);
 }
 

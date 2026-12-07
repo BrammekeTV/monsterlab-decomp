@@ -101,7 +101,7 @@ void GXPokeDstAlpha(s32 enable, s32 alpha);        // 0x8024B4C4: GXPokeDstAlpha
 void GXPokeZMode(s32 enable, s32 func, s32 update);   // 0x8024B4F0: GXPokeZMode
 void GXSetGPMetric(s32 perf0, s32 perf1); // 0x8024E60C: GXSetGPMetric
 void fn_8024EE38(void);                 // 0x8024EE38: GXClearGPMetric
-void fn_8015BBC0(s32 clear);            // 0x8015BBC0: resets GX state for a frame, clears the frame buffers
+void Rend_ResetFrameState(s32 clear);            // 0x8015BBC0: resets GX state for a frame, clears the frame buffers
 s32  fn_8015D2E0(void);                 // 0x8015D2E0: draw-done callback, signals gVideoDrawDone
 }
 void Rend_DispatchDrawSync(u32 arg);              // 0x8015D23C: draw-sync callback, dispatches the token
@@ -198,7 +198,7 @@ extern "C" void VideoInit(RendVideo* video) {
     if (mode->viTVMode & 1) fn_80244950();
 
     gVideoMainFifo = GXInit(gGXFifoMemory, VIDEO_FIFO_SIZE);
-    fn_8015BBC0(1);
+    Rend_ResetFrameState(1);
     fn_8024B358();
     fn_8024B5D4((void*)fn_8015D2E0);
     fn_8024B50C((void*)Rend_DispatchDrawSync);

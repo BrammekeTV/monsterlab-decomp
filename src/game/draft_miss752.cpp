@@ -8,12 +8,12 @@ extern "C" {
 
 extern "C" {
 
-s32   RaySceneTest(void* ray);                                                                // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                                                // 0x80070458 (ignores its argument)
 
 s32   fn_800B964C(u8* obj);                                                                   // 0x800B964C
 f32   fn_800B9914(u8* obj);                                                                   // 0x800B9914
 
-extern f32 lbl_80346208[];      // 0x80346208 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346208[];      // 0x80346208 (f32 table indexed by Experiment_GetGrade)
 
 }
 
@@ -50,7 +50,7 @@ s32 fn_800B66F0(u8* arg0, s32 arg1) {
             result = 0;
             f32 diff = pos - *(f32*)(arg0 + 0x2C4);
             f32 ad = (f32)fabs(diff);
-            if (ad < 0.011111111f * lbl_80346208[RaySceneTest(NULL /* stale r3 */)]) {
+            if (ad < 0.011111111f * lbl_80346208[Experiment_GetGrade(NULL /* stale r3 */)]) {
                 result = 0;
             } else if (sel == i) {
                 if (diff > 0.0f) {

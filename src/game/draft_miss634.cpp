@@ -7,7 +7,7 @@ typedef void (*FnShapeInit)(u8* self, s32* kind, s32 a, s32 b);                 
 
 extern "C" {
 u32   RandomU32(void);                                      // 0x80143460
-f32   fn_800DE2AC(u8* obj);                                 // 0x800DE2AC
+f32   Actor_GroundHeightBelow(u8* obj);                                 // 0x800DE2AC
 void* fn_801ACCA0(u8* arg0, s32 arg1);                      // 0x801ACCA0
 // 0x801B0E34: defined elsewhere with a single argument (src/engine/draft_801Bb.cpp); the caller in
 // fn_800DB490 passes four (this, &kind, 0, 0).
@@ -137,7 +137,7 @@ f32 fn_800DB490(f32* a, f32* b, u8* arg2) {
 
 // 0x800E0688
 // Camera field of view: picks a min/max range by the camera mode (+0xD4), scales it by the
-// camera target's value (fn_800DE2AC, over 5), clamps it, blends it with the previous value
+// camera target's value (Actor_GroundHeightBelow, over 5), clamps it, blends it with the previous value
 // (+0xCC) by the factor at +0xD0, converts the result to radians (+0x64) and eases the angle at
 // +0x68 towards it.
 void fn_800E0688(u8* arg0, f32 dt) {
@@ -161,7 +161,7 @@ void fn_800E0688(u8* arg0, f32 dt) {
         hi = lo;
         *(f32*)(arg0 + 0x64) = lo;
     }
-    f32 v = lo + ((fn_800DE2AC(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0)) / lbl_805FE904) * (hi - lo));
+    f32 v = lo + ((Actor_GroundHeightBelow(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0)) / lbl_805FE904) * (hi - lo));
     *(f32*)(arg0 + 0x64) = v;
     if (lo < hi) {
         if (v < lo) {

@@ -25,9 +25,9 @@ void*   AudioListeners_Reset(void* v);
 
 void    SetMusicLevelClamped(f32 v);
 
-void    fn_8020B078(f32 v);
+void    SetMasterVolumeFractionClamped(f32 v);
 
-void    fn_8020B160(f32 v);                              // 0x8020B160 (asm reads f1 only)
+void    SetVoiceLevelClamped(f32 v);                              // 0x8020B160 (asm reads f1 only)
 
 extern void*      gVoiceSfxHandle;
 
@@ -139,13 +139,13 @@ void IncOptionsMusicVolume(s32 a0) {
 // 0x800FAC00
 // Sets the sound effects volume from level a0 (0..10) without saving it.
 void SetOptionsSfxVolumeTmp(BOOL a0) {
-    fn_8020B078(VolumeLevelScale(a0));
+    SetMasterVolumeFractionClamped(VolumeLevelScale(a0));
 }
 
 // 0x800FAC50
 // Sets the sound effects volume from level a0 (0..10) and stores the level in the save block.
 void SetOptionsSfxVolume(BOOL a0) {
-    fn_8020B078(VolumeLevelScale(a0));
+    SetMasterVolumeFractionClamped(VolumeLevelScale(a0));
     *(s16*)(lbl_805FBBE0 + 0x914) = (s16)a0;
 }
 }
@@ -168,7 +168,7 @@ void IncOptionsSfxVolume(s32 a0) {
     }
     s32 q = ((u32)v < 10u) ? v : 10;
     f32 f = (f32)q / 10.0f;
-    fn_8020B078(f);
+    SetMasterVolumeFractionClamped(f);
     *(u16*)(lbl_805FBBE0 + 0x914) = (u16)v;
 }
 
@@ -176,14 +176,14 @@ void IncOptionsSfxVolume(s32 a0) {
 // Sets the voice volume from level a0 (0..10) without saving it.
 void SetOptionsVoiceVolumeTmp(BOOL a0) {
     EnsureVolumeHandle();
-    fn_8020B160(VolumeLevelScale(a0));
+    SetVoiceLevelClamped(VolumeLevelScale(a0));
 }
 
 // 0x800FADCC
 // Sets the voice volume from level a0 (0..10) and stores the level in the save block.
 void SetOptionsVoiceVolume(BOOL a0) {
     EnsureVolumeHandle();
-    fn_8020B160(VolumeLevelScale(a0));
+    SetVoiceLevelClamped(VolumeLevelScale(a0));
     *(s16*)(lbl_805FBBE0 + 0x918) = (s16)a0;
 }
 }
@@ -213,7 +213,7 @@ void IncOptionsVoiceVolume(s32 a0) {
         }
         gVoiceSfxHandle = h;
     }
-    fn_8020B160(f);
+    SetVoiceLevelClamped(f);
     *(u16*)(lbl_805FBBE0 + 0x918) = (u16)v;
 }
 

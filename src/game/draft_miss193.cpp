@@ -6,7 +6,7 @@
 
 extern "C" {
 
-s32   RaySceneTest(void* ray);                                        // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                        // 0x80070458
 u32   StringHash(const char* s);                                      // 0x801EB704
 struct Locator;
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
@@ -162,13 +162,13 @@ void BrainToss_Init(u8* self) {
     (*(AttachFn*)(*(u8**)o1 + 0xBC))(o1, self);
     u8* o2 = *(u8**)(self + 0x2A0);
     (*(AttachFn*)(*(u8**)o2 + 0xBC))(o2, self);
-    *(f32*)(self + 0x324) = lbl_80346620[RaySceneTest(NULL)];
-    *(s32*)(self + 0x2AC) = lbl_803465D0[RaySceneTest(NULL)];
-    f32 v0 = lbl_80346630[RaySceneTest(NULL)];
+    *(f32*)(self + 0x324) = lbl_80346620[Experiment_GetGrade(NULL)];
+    *(s32*)(self + 0x2AC) = lbl_803465D0[Experiment_GetGrade(NULL)];
+    f32 v0 = lbl_80346630[Experiment_GetGrade(NULL)];
     *(u8*)(self + 0xC0) = 0;
     *(f32*)(self + 0xC4) = 1.0f;
     *(f32*)(self + 0xBC) = v0;
-    f32 meter = lbl_80346570[RaySceneTest(NULL)];
+    f32 meter = lbl_80346570[Experiment_GetGrade(NULL)];
     *(f32*)(self + 0x32C) = 0.0f;
     *(f32*)(self + 0x328) = meter;
     *(s32*)(self + 0x330) = 0;
@@ -205,8 +205,8 @@ void BrainToss_Init(u8* self) {
     for (s32 i = 0; i < *(s32*)(self + 0x298); i++) {
         BrainChunk_Park(*(u8**)(self + 0x1F8 + i * 4), self);
     }
-    f32 d = lbl_80346590[RaySceneTest(NULL)];
-    *(f32*)(self + 0x38C) = lbl_803465B0[RaySceneTest(NULL)] / d;
+    f32 d = lbl_80346590[Experiment_GetGrade(NULL)];
+    *(f32*)(self + 0x38C) = lbl_803465B0[Experiment_GetGrade(NULL)] / d;
 }
 
 }  // extern "C"

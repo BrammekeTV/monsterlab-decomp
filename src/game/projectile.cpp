@@ -115,7 +115,7 @@ void   Projectile_ApplyVectorToChildren(u8* list, const f32* vec);              
 
 void   fn_80066960(u8* list);                                    // 0x80066960
 
-s32    fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);   // 0x80138C40
+s32    World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);   // 0x80138C40
 
 void   fn_801458B0(f32* quat, f32* a, f32* b);                   // 0x801458B0
 
@@ -488,7 +488,7 @@ void Projectile_Move(u8* arg0, f32 farg0) {
     from[0] = cur[0];
     from[1] = cur[1];
     from[2] = cur[2];
-    if (fn_80138C40(gWorldState, (f32*)(arg0 + 0x1A0), from, (f32*)hit, NULL, 0, 0) == 0) return;
+    if (World_SegmentQuery(gWorldState, (f32*)(arg0 + 0x1A0), from, (f32*)hit, NULL, 0, 0) == 0) return;
 
     // Surface the character is touching.
     *(u32*)(arg0 + 0x14C) = kSurfaceHash[(*(u32*)(hit + 0x48) >> 12) & 0xF];

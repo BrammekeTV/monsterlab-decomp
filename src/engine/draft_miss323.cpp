@@ -47,7 +47,7 @@ void   fn_80188ED4(s32 a);
 void*  EntityHandle_Resolve(void* anim, s32 a);                         // 0x801B7198
 s32    Subtitles_Load(const char* name);                          // 0x801C63E4
 void   fn_801C64E8(void);                                      // 0x801C64E8
-BOOL   fn_801E6BD0(u8* obj, u32* handle);
+BOOL   SirLoader_IsRequestDone(u8* obj, u32* handle);
 void   HomeButtonIcon_UpdateFade(void);
 void   HomeButtonIcon_Draw(void);
 void   Movie_DrawBackdrop(void);                                      // 0x801FC70C
@@ -387,7 +387,7 @@ void Audio_FrameCallback(void) {
     uintptr_t curId = (uintptr_t)lbl_805FBA94;
     if (curId != nextId) {
         u32 handle = (u32)curId;
-        if (fn_801E6BD0(gIdPool, &handle) != 0) {
+        if (SirLoader_IsRequestDone(gIdPool, &handle) != 0) {
             *(void**)(*(u8**)(base + 0x0) + 0x4) = lbl_805FBA90;
             s32 want = lbl_805FBA8C;
             if (want != 0) {

@@ -29,7 +29,7 @@ void  fn_80052638(void);                                              // 0x80052
 s32   fn_802E9EE0(void);                                                // 0x802E9EE0
 u8    fn_802E9F3C(void);                                                // 0x802E9F3C
 void  fn_802F78A0(u8 slot, s32 a, s32 b);                               // 0x802F78A0
-void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);     // 0x8032F1E8
+void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);     // 0x8032F1E8
 u64   fn_8032FB38(u32 clk, f32 secs);                                   // 0x8032FB38
 void  operator_delete(void* p);                                         // 0x801D426C
 
@@ -177,10 +177,10 @@ s32 WiiDriver_SendToPeers(u8* arg0, s32 arg1, s32 arg2) {
 // 0x8020BC50
 // Sets up the four object pools inside gMusicNameBuffer (element size and count per pool).
 void AudioPools_StaticInit(void) {
-    fn_8032F1E8(gMusicNameBuffer + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
-    fn_8032F1E8(gMusicNameBuffer + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    fn_8032F1E8(gMusicNameBuffer + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    fn_8032F1E8(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
+    __construct_array(gMusicNameBuffer + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
 }
 
 }  // extern "C"

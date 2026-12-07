@@ -29,7 +29,7 @@ void  CameraEndFrame(void* camera);          // 0x801D8D48
 void  GameStart(int argc, char** argv);      // 0x8000EF04 (src/game/game_init.cpp)
 void  DebugDrawStats(void);                  // 0x8016DAF4: "FPS=%.1f/%d (%.2fmsec)"
 
-void  fn_80162C1C(void);   void  fn_80162C28(void);
+void  fn_80162C1C(void);   void  FrameFx_InitSlots(void);
 void  RendBeginFrame(void); // 0x8014F0A0
 void  RendEndFrame(void);   // 0x801508AC: present
 void  Audio_ResetState(void);
@@ -217,7 +217,7 @@ extern "C" void EngineInit(void) {
 extern "C" void EngineShutdown(void) {
     ViewDestroy(gMainView);
     SgShutdown();
-    fn_80162C28();
+    FrameFx_InitSlots();
 }
 
 // 0x801D1828

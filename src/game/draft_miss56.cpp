@@ -11,7 +11,7 @@ extern "C" {
 extern "C" {
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 
-s32   RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                      // 0x80070458 (ignores its argument)
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 
@@ -224,7 +224,7 @@ void* fn_800C8C8C(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 
 // 0x800C954C
 // Collects the guide ids of the staple tile: for each difficulty letter ('e','m','h','x' from
-// the data bytes lbl_805FE4C0..3) up to RaySceneTest(), looks up
+// the data bytes lbl_805FE4C0..3) up to Experiment_GetGrade(), looks up
 // "staple_tile_%02d_%c_guide_%02d" for guide 1..*(+0x94) in the table at +0x94 and stores every
 // found index at +0x2A4 (count in +0x394).
 void Stitching_Tile_CollectGuides(u8* arg0) {
@@ -233,7 +233,7 @@ void Stitching_Tile_CollectGuides(u8* arg0) {
     static const char kLetters[4] = {'e', 'm', 'h', 'x'};
     char buf[0x40];
     *(s32*)(arg0 + 0x394) = 0;
-    for (s32 i = 0; i < RaySceneTest(NULL) + 1; i++) {
+    for (s32 i = 0; i < Experiment_GetGrade(NULL) + 1; i++) {
         for (s32 j = 1; j <= *(s32*)(arg0 + 0x94); j++) {
             SysSprintf(buf, "staple_tile_%02d_%c_guide_%02d", *(s32*)(arg0 + 0x398), (s8)kLetters[i], j);
             s32 idx = AttachedEffects_FindRecord(arg0 + 0x94, StringHash(buf));

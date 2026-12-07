@@ -53,9 +53,9 @@ void  GameLogDebug(const char* fmt, ...);                         // 0x8018D1FC 
 
 void  UILogDebugf(const char* fmt, ...);                         // 0x8018D2B8 (debug log)
 
-s32 fn_801987BC(u8* arg0, u8* arg1);                      // 0x801987BC
+s32 UIScreenSet_PushScreen(u8* arg0, u8* arg1);                      // 0x801987BC
 
-s32   fn_80198A8C(void* set, void* widget);                      // 0x80198A8C
+s32   UIScreenSet_RemoveWidget(void* set, void* widget);                      // 0x80198A8C
 
 const char* FormatHashString(u32 hash);                               // 0x801EB708
 
@@ -185,7 +185,7 @@ void UIScreen_Push(u32 a0) {
     }
     if (w != NULL) {
         GameLogDebug(gUIStringBlock + 0x94, a0);
-        fn_801987BC((u8*)set, (u8*)w);
+        UIScreenSet_PushScreen((u8*)set, (u8*)w);
     }
 }
 
@@ -211,7 +211,7 @@ void UIScreen_PopScreen(u32 a0) {
     }
     GameLogDebug(gUIStrScreenPopTrace);
     void* w = ScreenSetFindWidget(set, a0);
-    if (w != NULL) fn_80198A8C(set, w);
+    if (w != NULL) UIScreenSet_RemoveWidget(set, w);
 }
 
 // 0x8018F088

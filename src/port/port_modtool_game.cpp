@@ -4,7 +4,7 @@
 //   - the zone image is copied to its Wii address (MEM2 is mapped at its console address, as for the game) and the
 //     loader converts what the engine's draw reads of it (SirSceneDrawConvert: the scene items, their meshes,
 //     materials with their records and textures, the batches), as it does when the game reads the zone;
-//   - the engine draws each mesh (Sg_DrawListPass: the material type's "before" function, fn_801873C0 sends the batch's
+//   - the engine draws each mesh (Sg_DrawListPass: the material type's "before" function, Sg_DrawRecordedMesh sends the batch's
 //     display list, the "after" function), in the order of the material passes, into the game's GX FIFO;
 //   - the GX command interpreter (port_gx.cpp) runs the stream and the Direct3D 11 renderer (port_gfx_d3d11.cpp)
 //     draws it off screen with the game's texture cache and decoder, TEV shaders, vertex formats, light channels,
@@ -47,7 +47,7 @@ extern "C" {
 GXFifoObj* GXInit(void* base, u32 size);                             // 0x802488E8 (port_gx.cpp)
 void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf);             // 0x80173438: draws a mesh's parts of one pass
 void fn_8017A618(void* p);                                           // 0x8017A618: a GX state record's defaults
-void fn_8017ABB8(void* p, s32 idx);                                  // 0x8017ABB8
+void PassStateRecord_InitDefaults(void* p, s32 idx);                                  // 0x8017ABB8
 s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
 void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
 void ColorRampFade_BuildTables(u8* p);                                              // 0x8015F4CC: the exposure's three colour tables from the settings
@@ -137,7 +137,7 @@ void XfF(u16 addr, const f32* v, u32 n) {
 void Xf1(u16 addr, u32 v) { Xf(addr, &v, 1); }
 
 // The GX state the SDK's GXInit leaves (the port's GXInit writes only a few registers; on the console the rest is
-// GXInit's work): the engine's per-pass state records start from it (fn_8017ABB8) and send only what differs.
+// GXInit's work): the engine's per-pass state records start from it (PassStateRecord_InitDefaults) and send only what differs.
 void SdkDefaults(void) {
     u8 black[4] = {0, 0, 0, 0}, white[4] = {255, 255, 255, 255};
     GXSetNumChans(0);
@@ -201,7 +201,7 @@ bool Start(std::string* error) {
         memset(rec, 0, 0xD20);
         fn_8017A618(rec);
         *(void**)(gPassStateRecords + i * 4) = rec;
-        fn_8017ABB8(rec, i);
+        PassStateRecord_InitDefaults(rec, i);
     }
     lbl_805FB4C8 = 0x7FFFFFFF;
     SdkDefaults();

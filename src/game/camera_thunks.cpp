@@ -3,7 +3,7 @@
 #include "types.h"
 
 extern "C" {
-f32 fn_800DE2AC(u8* zone);         // 0x800DE2AC
+f32 Actor_GroundHeightBelow(u8* zone);         // 0x800DE2AC
 extern u8 gGame[];                 // 0x803B53A0
 extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointer)
 }
@@ -12,7 +12,7 @@ extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointe
 // Slot 0x8C of the camera vtable. Clears the blend state (0x20-0x40; 0x3C = 0.2, 0x40 = 0.3,
 // 0x34 = 0x10, 0x38 = 0x20), resets the sub-object at +0x68 (its slot 0x24, with a zero vector
 // and the identity quaternion; r6 = 0x10 and r7 = 0 are live at the call and passed on), picks up
-// the world's current zone block (0x2C0) with its position and the value from fn_800DE2AC as in
+// the world's current zone block (0x2C0) with its position and the value from Actor_GroundHeightBelow as in
 // the constructor (GameCamera_Construct), copies them to the target values (0x50-0x60), sets the flag at
 // 0x18 and calls its own slot 0x98 with 0.0.
 extern "C" void GameCamera_Reset(u8* p) {
@@ -43,7 +43,7 @@ extern "C" void GameCamera_Reset(u8* p) {
         *(f32*)(p + 0x48) = *(f32*)(v + 0x4);
         *(f32*)(p + 0x4C) = *(f32*)(v + 0x8);
         if (*(u8*)(*(u8**)(*(u8**)(gGame + 0xD614) + 0x4) + 0x34) == 4) {
-            *(f32*)(p + 0x5C) = fn_800DE2AC(zone);
+            *(f32*)(p + 0x5C) = Actor_GroundHeightBelow(zone);
         } else {
             *(f32*)(p + 0x5C) = 0.0f;
         }

@@ -18,7 +18,7 @@ u16   fn_801B62C8(u8* a3);                                       // 0x801B62C8
 void  fn_80144F8C(u8* m, f32 angle);                              // 0x80144F8C (rotate matrix about X)
 void  fn_80145094(u8* m, f32 angle);                              // 0x80145094 (rotate matrix about Y)
 void  fn_801451A0(u8* m, f32 angle);                              // 0x801451A0 (rotate matrix about Z)
-void  fn_801CAA10(u8* batch, s32 count, u8* p);                   // 0x801CAA10 (submit particle batch)
+void  Sg_DrawDebugRecords(u8* batch, s32 count, u8* p);                   // 0x801CAA10 (submit particle batch)
 void  ScalarMul(f32* out, const f32* a, const f32* b);            // 0x80058214
 void  ScalarSet(f32* out, f32 v);                                 // 0x80053250
 void  ScalarZero(f32* out);                                       // 0x80055E2C
@@ -65,7 +65,7 @@ u8*   fn_801CC8E4(u8* node);                                      // 0x801CC8E4 
 u8*   fn_801CC8EC(u8* node);                                      // 0x801CC8EC (leaf: node + 0x20, size)
 s32   fn_801CC8F4(u8* obj, s32 bit);                              // 0x801CC8F4 (flag bit test, flags at +0x1A8)
 u8*   fn_801CC90C(u8* list, u8* node);                            // 0x801CC90C (leaf: next node, or NULL)
-void  fn_801D0B48(u8* a, u8* b, u8* c);                           // 0x801D0B48 (kill particle)
+void  EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                           // 0x801D0B48 (kill particle)
 void  fn_801CE2BC(u8* a, f32 v);                                  // 0x801CE2BC
 f32   fn_801CE2C4(u8* a);                                         // 0x801CE2C4
 f32   fn_801CE2CC(u8* proto);                                     // 0x801CE2CC
@@ -438,7 +438,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
 
 // 0x801CBD40
 // Builds one 3x4 matrix + one color/uv vec4 per live particle of the effect and submits them in
-// batches of 0x100 (fn_801CAA10). Particle orientation: camera aligned (flag bit 2), velocity
+// batches of 0x100 (Sg_DrawDebugRecords). Particle orientation: camera aligned (flag bit 2), velocity
 // aligned (bit 5) or rotated by the particle's own angles.
 void fn_801CBD40(u8* arg0) {
     u8* cam = lbl_80478570;
@@ -601,7 +601,7 @@ void fn_801CBD40(u8* arg0) {
             *(f32*)(col + 0xC) = *(f32*)(node + 0x1C);
             col += 0x10;
             if (count >= 0x100) {
-                fn_801CAA10(batch, count, link + 0x3C);
+                Sg_DrawDebugRecords(batch, count, link + 0x3C);
                 mtx = cam + 0x48;
                 col = cam + 0x3048;
                 count = 0;
@@ -611,7 +611,7 @@ void fn_801CBD40(u8* arg0) {
         node = next != NULL ? next + 8 : NULL;
     }
     if (count > 0) {
-        fn_801CAA10(batch, count, link + 0x3C);
+        Sg_DrawDebugRecords(batch, count, link + 0x3C);
     }
 }
 
@@ -645,7 +645,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
         if (ParticleDef_GetLifetime(fn_80067844(obj)) > 0.0f) {
             while (node != NULL && Particle_GetLifetime(node) < 0.0f) {
                 u8* next = fn_801CC90C(fn_801CC8A4(obj), node);
-                fn_801D0B48(obj, node, mgr);
+                EffectOwner_ReleaseList(obj, node, mgr);
                 node = next;
             }
         }

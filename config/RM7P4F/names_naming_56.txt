@@ -1,0 +1,56 @@
+# naming_56: names from reading the code/asm (old new  # evidence)
+Session_80125F68 ExplorationMarkers_Reset  # resets the marker state record in gEventTargetList: counters, slot area, locator pairs
+Session_8012570C ExplorationMarkers_Update  # per-frame update of the exploration markers and their two widgets
+Session_801260C8 ExplorationMarkers_Rebuild  # rebuilds the marker state on entering exploration: finds the two locators
+World_801C7570 World_UpdateProximityFades  # ProximityFade_Update for each loaded zone record
+fn_801132BC LabBooks_SelectCreature  # finds the creatures page in gLabBooksSections and forwards to CreaturesBook_Select
+ReactionBuildDodge Battle_GetDodgeAnimNames  # picks "dodgeback" / "dodgejump" / "dodged..." by part and target
+ReactionBuildInjure Battle_GetHitAnimNames  # animation names for being hit: "injureheavy" etc. by the limb hit
+ReactionBuildBlock Battle_GetBlockAnimNames  # action name plus a suffix for the kind of block ("_fake" by default)
+fn_802168DC ExperimentResult_Init  # fills the experiment result record: cleared slots, ids -1, current grade from gLab
+Session_800701A4 Lab_GetHudConfig  # HUD config block for the current lab state (gLab+0x48), or NULL
+Session_8012112C MainCamera_Reset  # identity matrix, default projection, GX register writes around the camera setup
+LabBooks_8022EC08 Lab_HasEnoughPartsOfSlot  # 1 if the lab already holds enough other parts of the same slot type
+Session_800D8280 ConversationHud_ShowQuestGiver  # shows the "<level>_questgiver_fsm" conversation on the HUD
+Session_800D81AC ConversationHud_Tick  # moves a pending conversation id into the shown slot and shows it on the HUD
+ScreenSetsPushScreen UIScreenSet_PushScreen  # pushes a screen onto the screen set's stack, logs it, -1 if already there
+Session_80198A8C UIScreenSet_RemoveWidget  # removes a widget from the set's widget list and clears its callbacks
+Ingredients_LoadIconTexture InventoryIcon_Lookup  # looks up the inventory icon texture for a record in the game db tables (gStrIngredientIconDir)
+Spawn_80052530 ExperimentMachine_Construct  # constructor of the experiment machine object: base ctor, vtable, cleared state
+Session_801CB988 Entity_TestCameraPlanes  # tests the entity's sphere against two sets of three planes of gCurrentCamera, sets flag 0x20
+fn_8020890C ConnectionLock_Step  # per-frame step for gConnectionLock
+Session_801CAA10 Sg_DrawDebugRecords  # draws the debug records of the objects in three passes (gSgCurrentObject)
+fn_80202CAC Audio_AlarmCallback  # audio alarm callback: re-syncs the saved voice count under gAudioBusy
+Session_8000AF80 Game_AdjustPauseCounter  # adjusts one of the two pause counters and updates the paused flag
+Matchup_8020EDF0 Opponent_InitPartSlots  # initialises the five part slots of an opponent record from a spec
+Session_80155724 Rend_SetModelMatrix  # sets the renderer's model matrix, builds view x model, loads it (gCurrentModelScale)
+Session_8003D580 Battle_SetupStoredFighters  # prepares the two fighter records and continues in Battle_StoreFighters
+Session_801873C0 Sg_DrawRecordedMesh  # draws a recorded mesh: loads the XF matrices for the vertex format, calls the display list
+Spawn_80065200 Prop_OnHit  # prop hit: hit test under the lock, hit sound, prop handler, event with the prop's vectors
+UI_8018CF1C UIScreen_RemoveFocusEntry  # removes a focus entry from the focus slots; logs gUIStrCursorNotDefined
+Session_8000BD88 ControllerPrompt_Update  # shows/hides the pad icons and swaps the prompt text for the current mode
+Session_8000B9CC ControllerPrompt_PollConnection  # per-frame controller poll: connect state, reconnect timer, "reconnect controller" prompt
+Spawn_8012E420 Zone_RegisterObject  # registers a zone object in the zone's slot table for its type
+Camera_80138C40 World_SegmentQuery  # segment query from p0 to p1 against the collision shapes of the active world objects
+Video_8015BBC0 Rend_ResetFrameState  # resets the GX state for a frame: viewport, scissor, display copy, copy filter (gCopyVerticalFilter)
+Session_8006FD18 Experiment_Setup  # caches the lab grade and creates the experiment object for the current type into gCurrentExperiment
+Camera_800DE2AC Actor_GroundHeightBelow  # height of the ground below an actor's next position
+Session_8000B340 MovieHandOff_Update  # movie hand-off state machine: drains queued commands, then resets the session
+Rend_8014ED64 GX_SetupFieldPass  # GX state for a field-rendered pass (odd/even field), copy-filter registers
+LabBooks_80119C6C Lab_RefreshMenu  # refreshes the lab menu: slot textures, hit-test group, difficulty meter, animations
+Session_801C7E9C EffectItem_Detach  # detaches an effect item from its manager, removes part nodes, frees its empty group
+fn_80188768 UILayer_DrawRects  # draws the rectangles of one UI layer list as quads into the display list
+fn_801FD904 MusicStream_TickDoneTimer  # counts down the timer at +0x2B4 and sets the done flag (gMusicStreamBlocks)
+fn_80162C28 FrameFx_InitSlots  # sets the per-slot flag bytes across the 8 entries of gFrameFx and runs the init helpers
+Session_801D0B48 EffectOwner_ReleaseList  # clears back-links of the list entries, releases the list and handle (gEffectTable)
+fn_8032F1E8 __construct_array  # called from static initialisers with (static array, element ctor, dtor, element size, count), e.g. gTextureSlots with IdNameRecord_Init, 0x40, 0x7D0
+fn_80109BA4 TextureSlots_StaticInit  # static initialiser: __construct_array on gTextureSlots with IdNameRecord_Init
+fn_8005CA4C CollisionRefPoints_StaticInit  # static initialiser: __construct_array on gCollisionRefPoints
+fn_801399AC CollectedTriangles_StaticInit  # static initialiser: __construct_array on gCollectedTriangles
+fn_801E5488 AsyncFileQueue_StaticInit  # registers the global object gAsyncFileQueue with its destructor
+fn_801E73C8 IdPool_StaticInit  # registers the global object gIdPool with its destructor
+fn_801D2B54 PlayTimeTimer_StaticInit  # static initialiser: registers two global objects and starts gPlayTimeTimer
+Session_8020B078 SetMasterVolumeFractionClamped  # clamps the level and calls Audio_SetMasterVolumeFraction on gAudio
+fn_8020B160 SetVoiceLevelClamped  # clamps the level and calls Audio_SetVoiceLevelClamped on gAudio
+LabBooks_801E6BD0 SirLoader_IsRequestDone  # same handle lookup as AsyncFile_IsRequestDone with gSirInvalidHandle and 0x88-byte slots
+fn_801F2BCC EventQueue_Init  # sets up the queue lock object with the name gStrNetErrorManager and clears gEventQueueCount and two counters

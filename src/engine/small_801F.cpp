@@ -39,7 +39,7 @@ extern "C" {
 
 // 0x801F2BCC
 // Starts the setup call with the 0x18-byte object and the string, then clears three counters.
-void fn_801F2BCC(void) {
+void EventQueue_Init(void) {
     fn_801F5E3C(lbl_804DD168, gStrNetErrorManager, 1);
     gEventQueueCount = 0;
     lbl_805FB954 = 0;

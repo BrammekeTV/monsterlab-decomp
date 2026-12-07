@@ -18,7 +18,7 @@ extern "C" {
 void  GameSetNextMode(s32 mode);
 void  PartCopy(const PartInstance* src, PartInstance* dst);
 
-void* fn_800701A4(void);
+void* Lab_GetHudConfig(void);
 BOOL  fn_80142358(void);
 void  fn_801B4160(u8* p);  // 0x801B4160
 s32   WaypointRef_IsValid(u8* key);
@@ -172,7 +172,7 @@ void OwnedMonster_Copy(u8* arg0, u8* arg1) {
 
 // 0x80074C10
 void LoadExperiment(void) {
-    LoadLevel(*(u32*)((u8*)fn_800701A4() + 0x4));
+    LoadLevel(*(u32*)((u8*)Lab_GetHudConfig() + 0x4));
 }
 
 // 0x80120FD8

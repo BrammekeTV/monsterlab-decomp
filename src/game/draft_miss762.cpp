@@ -11,7 +11,7 @@ extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void  GameFlowSignal(s32 id, s32 a, s32 b);                     // 0x8000C7F4
 
-s32   RaySceneTest(void* ray);                                  // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                  // 0x80070458 (ignores its argument)
 
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_800712B8(void);                                        // 0x800712B8
@@ -127,7 +127,7 @@ void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     f32 axis[3];
     void* blk = arg0 + 0x3020;
 
-    (*(VFnF*)(*(u8**)(arg0 + 0x30F4) + 0x1C))(blk, dt * lbl_80347290[RaySceneTest(0)]);
+    (*(VFnF*)(*(u8**)(arg0 + 0x30F4) + 0x1C))(blk, dt * lbl_80347290[Experiment_GetGrade(0)]);
     pos[0] = lbl_805FE558;
     pos[1] = lbl_805FE594;
     pos[2] = lbl_805FE558;
@@ -205,7 +205,7 @@ void Texture_ProgramGX(u8* arg0) {
     GxBp(((u32)*(u16*)(arg0 + 0x6) - 1) | 0x31000000u);
 }
 
-// Clamps the RaySceneTest result to the 0..3 table range.
+// Clamps the Experiment_GetGrade result to the 0..3 table range.
 static s32 ClampIdx3(s32 v) {
     if (v < 0) return 0;
     if (v > 3) return 3;
@@ -297,7 +297,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
 
     if (*(s32*)(arg0 + 0x618) != *(s32*)(arg0 + 0x614)) {
         if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 0) {
-            s32 i = ClampIdx3(RaySceneTest(0));
+            s32 i = ClampIdx3(Experiment_GetGrade(0));
             *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) + lbl_803462B8[i];
             fn_800712B8();
             fn_800B6510(*(u8**)(arg0 + 0x94), dt, lbl_805FE108);
@@ -308,11 +308,11 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     if (hitB != 0) *(f32*)(arg0 + 0xA28) = lbl_805FE108;
 
     if (fn_800B6848(*(u8**)(arg0 + 0x94)) != 3) {
-        s32 i = ClampIdx3(RaySceneTest(0));
+        s32 i = ClampIdx3(Experiment_GetGrade(0));
         if (*(f32*)(arg0 + 0xA24) > lbl_80346088[i]) {
             ArmWrestleArm_DrainGauge2(*(u8**)(arg0 + 0x94), dt);
         }
-        i = ClampIdx3(RaySceneTest(0));
+        i = ClampIdx3(Experiment_GetGrade(0));
         if (*(f32*)(arg0 + 0xA28) > lbl_80346088[i]) {
             ArmWrestleArm_DrainGauge1(*(u8**)(arg0 + 0x94), dt);
         }
@@ -348,32 +348,32 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
         s32 hit = 0;
         if (m == 1 || m == 2) {
             f32 v = *(f32*)(arg0 + 0x430);
-            hit = v > lbl_80346058[ClampIdx3(RaySceneTest(0))];
+            hit = v > lbl_80346058[ClampIdx3(Experiment_GetGrade(0))];
         }
         if (hit == 0) {
             hit = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1039) != 0;
         }
         if (hit != 0) {
-            ArmWrestleArm_AddGaugeTotal2(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(RaySceneTest(0))], dt);
+            ArmWrestleArm_AddGaugeTotal2(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(Experiment_GetGrade(0))], dt);
         }
         m = *(s32*)(arg0 + 0x5E0);
         f = *(f32*)(arg0 + 0x5E4);
         hit = 0;
         if (m == 1 || m == 2) {
             f32 v = *(f32*)(arg0 + 0x5E4);
-            hit = v > lbl_80346058[ClampIdx3(RaySceneTest(0))];
+            hit = v > lbl_80346058[ClampIdx3(Experiment_GetGrade(0))];
         }
         if (hit == 0) {
             hit = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x103B) != 0;
         }
         if (hit != 0) {
-            ArmWrestleArm_AddGaugeTotal1(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(RaySceneTest(0))], dt);
+            ArmWrestleArm_AddGaugeTotal1(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(Experiment_GetGrade(0))], dt);
         }
     }
 
     if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 0) {
         if (*(f32*)(arg0 + 0xA18) > lbl_805FE168) {
-            s32 i = ClampIdx3(RaySceneTest(0));
+            s32 i = ClampIdx3(Experiment_GetGrade(0));
             *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) + dt * lbl_80346298[i];
             fn_800712B8();
         }
@@ -383,7 +383,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
 
     if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 1 || fn_800B6848(*(u8**)(arg0 + 0x94)) == 3) {
         if (*(f32*)(arg0 + 0xA1C) > lbl_805FE168) {
-            s32 i = ClampIdx3(RaySceneTest(0));
+            s32 i = ClampIdx3(Experiment_GetGrade(0));
             *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) - dt * lbl_803462A8[i];
             fn_800712B4();
             if (*(f32*)(arg0 + 0xA1C) > lbl_805FE11C) {
@@ -399,7 +399,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 2) {
         if (*(f32*)(arg0 + 0xA20) > lbl_805FE168 && fn_800B5B4C(arg0 + 0x620) == 0) {
             *(f32*)(arg0 + 0xA20) = lbl_805FE108;
-            s32 i = ClampIdx3(RaySceneTest(0));
+            s32 i = ClampIdx3(Experiment_GetGrade(0));
             fn_800B5B20(arg0 + 0x620, lbl_80346228[i]);
             EnsureVoiceHandle();
             PlaySound(0xFED75A95u, 0, 0, 0, 0, 0);
@@ -421,7 +421,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     if (fn_800B5B4C(arg0 + 0x620) == 3) {
         SysSprintf((char*)(arg0 + 0x914), "POWERUP SUCCEED!\n");
         *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) + lbl_805FE16C;
-        s32 i = ClampIdx3(RaySceneTest(0));
+        s32 i = ClampIdx3(Experiment_GetGrade(0));
         fn_800B6510(*(u8**)(arg0 + 0x94), lbl_805FE11C, lbl_80346238[i]);
         fn_800712B8();
         ClearPowerupSlots(arg0);

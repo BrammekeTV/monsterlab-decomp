@@ -698,7 +698,7 @@ void fn_8015A5A4(u8* p, s32 a) {
 // Resets the GX state for a frame: viewport/scissor to the display size, display copy source and
 // destination, copy filter, and (when clear != 0) the copy clear color and the three frame buffer
 // clears. Also streams 27 zero words to the FIFO (matrix reset).
-void fn_8015BBC0(s32 clear) {
+void Rend_ResetFrameState(s32 clear) {
     fn_8015D660();
     GXClearVtxDesc();
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);

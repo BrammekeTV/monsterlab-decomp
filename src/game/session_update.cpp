@@ -29,16 +29,16 @@ void   fn_80006F44(void);
 void   fn_80009748(void* s, u8 level);                  // level teardown
 void   fn_800098F4(void* s, f32 a, f32 dt);             // world render
 void   fn_8000A6AC(void);                               // world draw
-void   fn_8000B340(void* s);                            // movie hand-off state
-void   fn_8000B9CC(void* s, f32 dt);                    // session input / HUD update
+void   MovieHandOff_Update(void* s);                            // movie hand-off state
+void   ControllerPrompt_PollConnection(void* s, f32 dt);                    // session input / HUD update
 void   fn_80013F8C(void* p);
 void   fn_8003D4B0(void);  void* fn_8003E39C(void);
-void   fn_8003D580(void* p);  void fn_8003E354(void);
+void   Battle_SetupStoredFighters(void* p);  void fn_8003E354(void);
 void   fn_800512D0(void);
-void   fn_8006FD18(void);  void CurrentExperiment_Release(void);
+void   Experiment_Setup(void);  void CurrentExperiment_Release(void);
 void   fn_8010A3B0(void);  void fn_8010A3B4(void);  BOOL fn_8010A3B8(void);
 void   fn_801214E4(void* p);
-void   fn_80125F68(void);  void fn_801260C8(void);
+void   ExplorationMarkers_Reset(void);  void ExplorationMarkers_Rebuild(void);
 BOOL   fn_80129334(void* world, u8 level);              // level loaded?
 void   fn_80129438(void* world);
 void   fn_8012AAD8(void* world);
@@ -67,7 +67,7 @@ void   fn_80225C10(void* save, s32 unused, s32 hi, s32 lo);   // 0x80225C10 (64-
 void   fn_8022624C(void* save);
 s32    WPADProbe(s32 chan, u32* out);
 s32    fn_80272B64(s32 chan, u8* out);
-void   fn_800D81AC(void* w);  s32 fn_800D83B0(void* w);  void fn_800D8280(void* w);
+void   ConversationHud_Tick(void* w);  s32 fn_800D83B0(void* w);  void ConversationHud_ShowQuestGiver(void* w);
 s32    WorldGetPhase(void* world);                       // 0x800D83A8
 Locator* WorldFindLocator(void* world, u32 hash);        // 0x8012AA50
 void   WorldPreUpdate(void* world);                      // 0x80130418
@@ -199,7 +199,7 @@ static void Session_SetupLevelCamera(GameSession* s) {
     u8* data = WORLD_DATA();
     switch (*(s32*)(data + 0x1E0)) {
     case 2:
-        fn_800D81AC(WORLD);
+        ConversationHud_Tick(WORLD);
         if (IntroCharacterPresent()) {
             Locator* a = WorldFindLocator(gWorldState, 0x4A9DC9E2);
             Locator* b = WorldFindLocator(gWorldState, 0x56D1FD27);
@@ -226,7 +226,7 @@ static void Session_SetupLevelCamera(GameSession* s) {
         return;
     }
     case 1:
-        fn_800D81AC(WORLD);
+        ConversationHud_Tick(WORLD);
         if (fn_800D83B0(WORLD) == 2 || fn_800D83B0(WORLD) == 6) fn_8022624C(gSaveSystem);
         break;
     }
@@ -318,18 +318,18 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         if (!sWorldReady || *(s32*)(gWorldState + 0x114) != 0) break;
         switch (WorldGetPhase(WORLD)) {
         case 3:
-            fn_8006FD18();
+            Experiment_Setup();
             break;
         case 6:
             lbl_805F9210 = 0;
             gGXShadowFlags &= ~0x08;
             SetCopyFilter(0);
             fn_8003D4B0();
-            if (fn_8003E39C()) fn_8003D580(fn_8003E39C());
+            if (fn_8003E39C()) Battle_SetupStoredFighters(fn_8003E39C());
             break;
         case 1:
             *(s32*)(gGame + 0xFE0) = 0;
-            fn_801260C8();
+            ExplorationMarkers_Rebuild();
             break;
         }
         if (MovieReady(s)) {
@@ -358,7 +358,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
                 }
             }
         }
-        fn_8000B9CC(s, dt);
+        ControllerPrompt_PollConnection(s, dt);
         if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
 
         if (s->flags & SFLAG_ENTERED) {
@@ -371,7 +371,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             TriggerDoAction(WORLD_DATA() + 0x98, 0, 0);
             TriggerDoAction(WORLD_DATA() + 0x9C, 0, 0);
             s->flags &= ~SFLAG_ENTERED;
-            fn_800D8280(WORLD);
+            ConversationHud_ShowQuestGiver(WORLD);
             if (WorldGetPhase(WORLD) == 2 || WorldGetPhase(WORLD) == 1) *(s32*)(gGame + 0xFE0) = 0;
         }
 
@@ -410,17 +410,17 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         s->nextLevel = 0;
         s->state = 1;
         if (fn_8003E39C()) fn_8003E354();
-        fn_80125F68();
+        ExplorationMarkers_Reset();
         break;
 
     case 7:
-        fn_8000B9CC(s, dt);
+        ControllerPrompt_PollConnection(s, dt);
         if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
         WorldPreUpdate(gWorldState);
         break;
 
     case 8:
-        fn_8000B340(s);
+        MovieHandOff_Update(s);
         break;
     }
 

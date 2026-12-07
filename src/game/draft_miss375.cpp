@@ -3,7 +3,7 @@
 #include "types.h"
 
 extern "C" {
-void  fn_80155724(u8* m);                          // 0x80155724
+void  Rend_SetModelMatrix(u8* m);                          // 0x80155724
 void Rend_SetUniformScale(f32 scale);                           // 0x801561C0
 u8* SgModel_RebuildBoneMatrices(u8* obj, f32* scale);                     // 0x801704F8
 void  Sg_DrawListPass(u8* res, s32 type, s32 flag, u8* p);  // 0x80173438
@@ -80,7 +80,7 @@ static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
     if (*(s32*)(arg0 + 0xB0) != 0) {
         f32 sp8 = scale;
         var_r31 = SgModel_RebuildBoneMatrices(arg0, &sp8);
-        fn_80155724(*(u8**)(arg0 + 0x4));
+        Rend_SetModelMatrix(*(u8**)(arg0 + 0x4));
         *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(arg0 + 0x24);
         *(f32*)(lbl_80400FF0 + 0x4) = *(f32*)(arg0 + 0x28);
         *(f32*)(lbl_80400FF0 + 0x8) = *(f32*)(arg0 + 0x2C);
@@ -101,7 +101,7 @@ static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
             sp[9] = *(f32*)(src + 0x24);
             sp[10] = *(f32*)(src + 0x28);
             sp[11] = *(f32*)(src + 0x2C);
-            fn_80155724((u8*)sp);
+            Rend_SetModelMatrix((u8*)sp);
             *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(arg0 + 0x24);
             *(f32*)(lbl_80400FF0 + 0x4) = *(f32*)(arg0 + 0x28);
             *(f32*)(lbl_80400FF0 + 0x8) = *(f32*)(arg0 + 0x2C);

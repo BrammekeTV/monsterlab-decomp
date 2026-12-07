@@ -12,7 +12,7 @@ extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section 
 
 s32  fn_801191C0(u8* p);                  // 0x801191C0
 s32  fn_80118BD4(void);                  // 0x80118BD4
-void fn_80119C6C(u8* p);                  // 0x80119C6C
+void Lab_RefreshMenu(u8* p);                  // 0x80119C6C
 void fn_8011B898(u8* p);                  // 0x8011B898
 s32  fn_8011BA5C(u8* p);                  // 0x8011BA5C
 void fn_8011BA48(u8* p, s32 a);           // 0x8011BA48
@@ -106,7 +106,7 @@ s32 Ingredients_IsTextureAsyncLoaded(void) {
 void UpdateSelectedIngredientsRecipe(void) {
     u8* p = IngredientSelectionObj();
     if (p == 0) return;
-    fn_80119C6C(p);
+    Lab_RefreshMenu(p);
 }
 
 // 0x801124E4

@@ -17,7 +17,7 @@ extern "C" {
 void    ScopedLockCtor(ScopedLock* l);                                                   // 0x801F5384
 void    ScopedLockDtor(ScopedLock* l, s32 flags);                                        // 0x801F53B0
 void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-s32     RaySceneTest(void* ray);                                                         // 0x80070458
+s32     Experiment_GetGrade(void* ray);                                                         // 0x80070458
 
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                          // 0x80209E70
 
@@ -40,7 +40,7 @@ extern f64 lbl_805FE150;     // 0x805FE150 (double)
 extern f32 lbl_805FE158;     // 0x805FE158
 extern f32 lbl_805FE170;     // 0x805FE170
 
-// Clamp a RaySceneTest result to the 0..3 table range.
+// Clamp a Experiment_GetGrade result to the 0..3 table range.
 static s32 ClampIdx3(s32 v) {
     if (v < 0) return 0;
     if (v > 3) return 3;
@@ -151,9 +151,9 @@ void ReactorLeak_BeginFailure(u8* arg0) {
 // Finds how many whole steps of lbl_80346218 fit in the span from the table at lbl_80346208 for arg0's hit;
 // on success writes a signed step count (scaled by the sign of t) to *arg1 and returns 1.
 s32 ArmWrestle_CountHoldSteps(u8* arg0, s32* arg1, f32 t) {
-    s32 i0 = ClampIdx3(RaySceneTest(arg0));
+    s32 i0 = ClampIdx3(Experiment_GetGrade(arg0));
     f32 f31 = lbl_80346208[i0];
-    s32 i1 = ClampIdx3(RaySceneTest((void*)(uintptr_t)i0));
+    s32 i1 = ClampIdx3(Experiment_GetGrade((void*)(uintptr_t)i0));
     f32 f3 = lbl_80346218[i1];
     f32 v = (f32)((f64)fabsf(lbl_805FE148 * t) - lbl_805FE150 * (f64)f31);
     s32 count = 0;

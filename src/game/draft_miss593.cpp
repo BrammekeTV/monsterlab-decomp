@@ -41,7 +41,7 @@ void fn_801ED34C(u8* arg0, s32 arg1) {
 
 // 0x801E73C8
 // Registers the global object gIdPool with its destructor fn_801E73E4 (tail call).
-void fn_801E73C8(void) {
+void IdPool_StaticInit(void) {
     __register_global_object(gIdPool, (void (*)(void*))fn_801E73E4, gSirLoaderThreadBlock);
 }
 

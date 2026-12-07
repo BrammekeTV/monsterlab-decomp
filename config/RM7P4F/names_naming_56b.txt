@@ -1,0 +1,7 @@
+# naming_56b: names from reading the code/asm (old new  # evidence)
+RaySceneTest Experiment_GetGrade  # was RaySceneTest: the body is only `return lbl_805FB124` (ignores its argument); callers index per-grade tables with it
+lbl_805FB124 gExperimentGrade  # written with LabExperimentGrade(gLab) in the experiment setup; returned by the getter at 0x80070458
+lbl_803474A8 gWeldingGunDrainRateByGrade  # float table (drain rate) indexed by the experiment grade in WeldingGun_DecreaseHeat / WeldingGun_WeldPlates
+fn_80160AFC FrameFx_StepRingCursors  # runs StepRingCursor over the eight 0x70-byte records; called by FrameFx_InitSlots
+fn_8016D818 RenderObjectWorld_Free  # releases the three owned blocks and frees the object; called by RenderObjectWorld_Teardown
+fn_8017ABB8 PassStateRecord_InitDefaults  # fills one render-state block with defaults; called by PassStateRecords_Create for each record

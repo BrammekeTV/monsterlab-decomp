@@ -8,9 +8,9 @@ extern "C" {
 typedef s32 (*VFnIFF)(void* self, s32 a, f32 f1, f32 f2);  // vtable slot (self, int, float, float)
 
 extern "C" {
-u8*     fn_8020EAD4(u8* arg0);                   // 0x8020EAD4 (element ctor passed to fn_8032F1E8)
-void    OwnedMonster_Delete(u8* p, s32 del);             // 0x8020EB44 (element dtor passed to fn_8032F1E8)
-void    fn_8032F1E8(u8* arr, u8* (*ctor)(u8*), void (*dtor)(u8*, s32), s32 size, s32 count);  // 0x8032F1E8
+u8*     fn_8020EAD4(u8* arg0);                   // 0x8020EAD4 (element ctor passed to __construct_array)
+void    OwnedMonster_Delete(u8* p, s32 del);             // 0x8020EB44 (element dtor passed to __construct_array)
+void    __construct_array(u8* arr, u8* (*ctor)(u8*), void (*dtor)(u8*, s32), s32 size, s32 count);  // 0x8032F1E8
 u8*     fn_80007A8C(u8* p, s32 del);             // 0x80007A8C (global object dtor)
 void    fn_80052504(u8* p);                      // 0x80052504
 u8*     SaveCtor(u8* s);                         // 0x80222228
@@ -59,7 +59,7 @@ void Game_InitState(void) {
     for (i = 0; i < 255; i++) *(s32*)(gGame + 0x1C4 + i * 4) = 0; // asm clears 255 entries (index u8-wrapped), the 256th is left alone
 
     for (u8* p = gGame + 0xA918; p < gGame + 0xAB48; p += 0x1C) fn_80052504(p);
-    fn_8032F1E8(gGame + 0xAB98, fn_8020EAD4, OwnedMonster_Delete, 0x13C, 0x14);
+    __construct_array(gGame + 0xAB98, fn_8020EAD4, OwnedMonster_Delete, 0x13C, 0x14);
     SaveCtor(base + 0xBEA8);
     *(s32*)(base + 0xBE94) = 1;
     fn_8021818C(gGame + 0xD570); // asm also passes base+0x10000 in r4 (ignored by callee)

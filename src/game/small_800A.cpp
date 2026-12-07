@@ -7,7 +7,7 @@ typedef u8* (*VFnRetPtr)(u8* self);
 
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
-s32   RaySceneTest(void* ray);                                   // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                   // 0x80070458
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
 u8*   fn_8006FBDC(void);                                         // 0x8006FBDC
 u8*   GameEntity_Delete(u8* p, s32 del);                               // 0x80062CE0 (deleting dtor)
@@ -19,9 +19,9 @@ void* AudioListeners_Reset(void* v);                                      // 0x8
 void  SawBlade_SendEvent(u8* p, u32 a);                                 // 0x800A71C8
 void  SawBlade_UpdateNeedle(u8* p);                                        // 0x800A75C8
 
-extern f32 lbl_80346B58[];          // 0x80346B58 (f32 table indexed by RaySceneTest)
-extern f32 lbl_80346B38[];          // 0x80346B38 (f32 table indexed by RaySceneTest)
-extern f32 lbl_80346B48[];          // 0x80346B48 (f32 table indexed by RaySceneTest)
+extern f32 lbl_80346B58[];          // 0x80346B58 (f32 table indexed by Experiment_GetGrade)
+extern f32 lbl_80346B38[];          // 0x80346B38 (f32 table indexed by Experiment_GetGrade)
+extern f32 lbl_80346B48[];          // 0x80346B48 (f32 table indexed by Experiment_GetGrade)
 extern f32 lbl_805FDE74;            // 0x805FDE74 (upper clamp)
 extern f32 lbl_805FDE8C;            // 0x805FDE8C (threshold)
 extern f32 lbl_805FDEB0;            // 0x805FDEB0 (default float)
@@ -31,25 +31,25 @@ extern u8  lbl_8035D7C8[];          // 0x8035D7C8 (vtable)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 // 0x800A1758
-// Adds the f32 from lbl_80346B58 indexed by RaySceneTest(self) to the value at +0xCF4.
+// Adds the f32 from lbl_80346B58 indexed by Experiment_GetGrade(self) to the value at +0xCF4.
 void fn_800A1758(u8* p) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     *(f32*)(p + 0xcf4) += lbl_80346B58[idx];
 }
 
 // 0x800A17A0
-// Adds lbl_80346B38[RaySceneTest(self)] to the value at +0xCF4, clamped to at most lbl_805FDE74.
+// Adds lbl_80346B38[Experiment_GetGrade(self)] to the value at +0xCF4, clamped to at most lbl_805FDE74.
 void fn_800A17A0(u8* p) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0xcf4) + lbl_80346B38[idx];
     if (v > lbl_805FDE74) v = lbl_805FDE74;
     *(f32*)(p + 0xcf4) = v;
 }
 
 // 0x800A17F8
-// Adds lbl_80346B48[RaySceneTest(self)] to the value at +0xCF4, clamped to at most lbl_805FDE74.
+// Adds lbl_80346B48[Experiment_GetGrade(self)] to the value at +0xCF4, clamped to at most lbl_805FDE74.
 void fn_800A17F8(u8* p) {
-    s32 idx = RaySceneTest(p);
+    s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0xcf4) + lbl_80346B48[idx];
     if (v > lbl_805FDE74) v = lbl_805FDE74;
     *(f32*)(p + 0xcf4) = v;

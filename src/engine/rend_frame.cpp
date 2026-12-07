@@ -109,7 +109,7 @@ extern "C" void RendBeginFrame(void) {
 
     if (lbl_805F9214 != 0 && wanted != 0) {
         gPendingRenderMode = 3;
-        fn_8014ED64(1);
+        GX_SetupFieldPass(1);
         CloseDL();
         s32 next = lbl_805FB4BC + 1;
         lbl_805FB4BC = next;

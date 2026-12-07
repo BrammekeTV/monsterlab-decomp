@@ -14,7 +14,7 @@ void MtxFromLocatorRotation(f32 out[12], const void* rot);        // 0x80143CA8
 void QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
 void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
 void QuatGetAxisXY(const Quat* q, Vec3* out);                      // 0x801453BC
-s32  RaySceneTest(void* ray);                                      // 0x80070458
+s32  Experiment_GetGrade(void* ray);                                      // 0x80070458
 }
 
 extern u8 gWorldState[];      // 0x803E6D00
@@ -134,7 +134,7 @@ extern "C" void AimMinigame_Update(u8* g) {
     end[2] = start[2] - 0.0f * len;
 
     u8* marker = *(u8**)(g + 0x2A4);
-    if (kHitCounts[RaySceneTest(ray)] != 0) {
+    if (kHitCounts[Experiment_GetGrade(ray)] != 0) {
         *(u32*)(*(u8**)(g + 0x31C) + 0x30) &= ~1u;
         SetVisualFlag(marker, TRUE);
         ray = **(u8***)(g + 0x31C);

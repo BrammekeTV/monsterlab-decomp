@@ -9,7 +9,7 @@ extern "C" {
 
 extern "C" {
 void QuatGetAxisXY(Quat* q, Vec3* out);                       // 0x801453BC
-s32  RaySceneTest(void* unused);                                      // 0x80070458 (takes no arguments, returns a global)
+s32  Experiment_GetGrade(void* unused);                                      // 0x80070458 (takes no arguments, returns a global)
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
 f32  cosf(f32 x);
 void FloatStoreClamped(u8* p, f32 v);                               // 0x80070FAC
@@ -55,7 +55,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
     f32 axis[3];    // sp30
 
     u8* vt = *(u8**)(arg0 + 0x30F4);
-    (*(void (**)(u8*, f32))(vt + 0x1C))(arg0 + 0x3020, farg0 * lbl_80347290[RaySceneTest(0)]);
+    (*(void (**)(u8*, f32))(vt + 0x1C))(arg0 + 0x3020, farg0 * lbl_80347290[Experiment_GetGrade(0)]);
     a[0] = 0.0f;
     a[1] = -70.0f;
     a[2] = 0.0f;
@@ -91,7 +91,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
     *(f32*)(rec + 0x6C) = quat[2];
     *(f32*)(rec + 0x70) = quat[3];
     f32 angle = *(f32*)(arg0 + 0xA0);
-    // Note: the asm passes the leftover r3 (return of fn_80146180) to RaySceneTest, which ignores it.
+    // Note: the asm passes the leftover r3 (return of fn_80146180) to Experiment_GetGrade, which ignores it.
     Stitching_UpdateObjects(arg0, farg0, angle);
     f32 t = fn_800C8A64(arg0 + 0xF4);
     FloatStoreClamped(arg0, t);

@@ -22,7 +22,7 @@ void  AnimActor_Update(u8* obj, f32 t);                                     // 0
 
 extern f32  lbl_805FDC48;          // 0x805FDC48 (0.16f)
 
-s32  RaySceneTest(void* ray);                                         // 0x80070458 (really returns lbl_805FB124)
+s32  Experiment_GetGrade(void* ray);                                         // 0x80070458 (really returns gExperimentGrade)
 
 void PlayExperimentSound(void* owner, u32 id, s32 vol);
 
@@ -64,7 +64,7 @@ void*  AudioListeners_Reset(void* v);                                          /
 
 void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                    // 0x8020B1C8
 
-extern f32 lbl_80347010[];               // table indexed by RaySceneTest
+extern f32 lbl_80347010[];               // table indexed by Experiment_GetGrade
 
 extern void* gVoiceSfxHandle;               // voice SFX handle
 }
@@ -333,7 +333,7 @@ void ReactorLeak_Init(u8* self) {
     }
     *(s32*)(self + 0x1D8) = 0;
     *(s32*)(self + 0x1DC) = 0;
-    f32 diff = lbl_80347010[RaySceneTest(NULL)];
+    f32 diff = lbl_80347010[Experiment_GetGrade(NULL)];
     *(f32*)(self + 0x360) = -1.0f;
     *(f32*)(self + 0x35C) = diff;
     ReactorLeak_FindZoneObjects(self);
@@ -616,17 +616,17 @@ void ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt) {
     s32 now = CountLeaking(p);
 
     bool fire;
-    if (now >= lbl_80347180[RaySceneTest(NULL)]) {  // r3 leftover: RaySceneTest takes no argument
+    if (now >= lbl_80347180[Experiment_GetGrade(NULL)]) {  // r3 leftover: Experiment_GetGrade takes no argument
         fire = false;
     } else {
         f32 k = lbl_805FDB64 - (*(f32*)(p + 0x358) / lbl_805FDB3C);
-        if (lbl_80347090[RaySceneTest(NULL)] == 2) k = k * k;
-        f32 lo = lbl_803470B0[RaySceneTest(NULL)];
-        f32 lo2 = k * (lbl_803470D0[RaySceneTest(NULL)] - lo);
-        f32 minT = lbl_803470B0[RaySceneTest(NULL)] + lo2;
-        f32 hi = lbl_803470C0[RaySceneTest(NULL)];
-        f32 hi2 = k * (lbl_803470E0[RaySceneTest(NULL)] - hi);
-        fire = *(f32*)(p + 0x364) >= minT + *(f32*)(p + 0x368) * ((lbl_803470C0[RaySceneTest(NULL)] + hi2) - minT);
+        if (lbl_80347090[Experiment_GetGrade(NULL)] == 2) k = k * k;
+        f32 lo = lbl_803470B0[Experiment_GetGrade(NULL)];
+        f32 lo2 = k * (lbl_803470D0[Experiment_GetGrade(NULL)] - lo);
+        f32 minT = lbl_803470B0[Experiment_GetGrade(NULL)] + lo2;
+        f32 hi = lbl_803470C0[Experiment_GetGrade(NULL)];
+        f32 hi2 = k * (lbl_803470E0[Experiment_GetGrade(NULL)] - hi);
+        fire = *(f32*)(p + 0x364) >= minT + *(f32*)(p + 0x368) * ((lbl_803470C0[Experiment_GetGrade(NULL)] + hi2) - minT);
     }
 
     if (fire) {
@@ -648,15 +648,15 @@ void ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt) {
                     s32 level = 0;
                     switch (ReactorLeak_PickLeakLevel(p)) {
                         case 0:
-                            level = lbl_80347150[RaySceneTest(NULL)];
+                            level = lbl_80347150[Experiment_GetGrade(NULL)];
                             PlayExperimentSound(NULL, kSndLeak1, 1);
                             break;
                         case 1:
-                            level = lbl_80347160[RaySceneTest(NULL)];
+                            level = lbl_80347160[Experiment_GetGrade(NULL)];
                             PlayExperimentSound(NULL, kSndLeak2, 1);
                             break;
                         case 2:
-                            level = lbl_80347170[RaySceneTest(NULL)];
+                            level = lbl_80347170[Experiment_GetGrade(NULL)];
                             PlayExperimentSound(NULL, kSndLeak3, 1);
                             break;
                         default:
@@ -774,11 +774,11 @@ void ReactorLeak_ManipulateFastener(u8* arg0) {
 
     *(f32*)(arg0 + 0x374) = -1.0f;
     *(f32*)(*(u8**)(arg0 + 0x90) + 0x274) = 0.08f;
-    RaySceneTest(*(void**)(arg0 + 0x90));
-    f32 f30 = lbl_80346FA0[RaySceneTest(NULL)];
+    Experiment_GetGrade(*(void**)(arg0 + 0x90));
+    f32 f30 = lbl_80346FA0[Experiment_GetGrade(NULL)];
     u8* sel = *(u8**)(arg0 + 0x1D8);
     if (*(u8*)(sel + 0x26C) > 0) {
-        f32 d = lbl_80347040[RaySceneTest(NULL)];
+        f32 d = lbl_80347040[Experiment_GetGrade(NULL)];
         if (d > 0.0f) {
             fn_800712B8();
         } else if (d < 0.0f) {
@@ -789,7 +789,7 @@ void ReactorLeak_ManipulateFastener(u8* arg0) {
         ReactorFastener_SetLeakLevel(sel, *(u8*)(sel + 0x26C) - 1);
         sel = *(u8**)(arg0 + 0x1D8);
         if (*(u8*)(sel + 0x26C) == 0) {
-            f32 d2 = lbl_80347060[RaySceneTest(NULL)];
+            f32 d2 = lbl_80347060[Experiment_GetGrade(NULL)];
             if (d2 > 0.0f) {
                 fn_800712B8();
             } else if (d2 < 0.0f) {
@@ -802,7 +802,7 @@ void ReactorLeak_ManipulateFastener(u8* arg0) {
             }
         }
     } else {
-        f32 d = lbl_80347050[RaySceneTest(NULL)];
+        f32 d = lbl_80347050[Experiment_GetGrade(NULL)];
         if (d > 0.0f) {
             fn_800712B8();
         } else if (d < 0.0f) {

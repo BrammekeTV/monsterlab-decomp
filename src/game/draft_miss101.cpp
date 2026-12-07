@@ -12,7 +12,7 @@ void     fn_8017493C(void* p);                                    // 0x8017493C
 s32      fn_80174C2C(u8* p);                                      // 0x80174C2C
 void     fn_801785A8(void* p);                                    // 0x801785A8
 void     fn_8017A618(void* p);                                    // 0x8017A618
-void     fn_8017ABB8(void* p, s32 idx);                           // 0x8017ABB8
+void     PassStateRecord_InitDefaults(void* p, s32 idx);                           // 0x8017ABB8
 u8*      fn_801842B0(u8* p);                                      // 0x801842B0
 void     fn_80184414(u8* owner, u8* node);                        // 0x80184414
 s32 fn_80198C78(u8* set);                                  // 0x80198C78
@@ -104,7 +104,7 @@ void fn_801698C0(u8* arg0, u8* arg1) {
 
 // 0x8016D818
 // Release the three owned blocks at +0x18, +0x1C, +0x20 through the heap, then free arg0 itself.
-void fn_8016D818(u8* arg0) {
+void RenderObjectWorld_Free(u8* arg0) {
     if (*(u8**)(arg0 + 0x18) != NULL) {
         (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(*(void**)(arg0 + 0x18), lbl_805FB608);
         *(void**)(arg0 + 0x18) = NULL;
@@ -201,7 +201,7 @@ void PassStateRecords_Create(void) {
         *(s32*)(rec + 0x0) = 0;
         fn_8017A618(rec);
         *(void**)(gPassStateRecords + i * 4) = rec;
-        fn_8017ABB8(rec, i);
+        PassStateRecord_InitDefaults(rec, i);
     }
 }
 

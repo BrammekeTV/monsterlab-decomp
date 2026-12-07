@@ -13,7 +13,7 @@ void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B74
 s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
 void* memset(void* p, int c, unsigned long n);
 extern u8        gWorldState[];
-extern s32       lbl_805FB124;
+extern s32       gExperimentGrade;
 extern void*     lbl_805FB6A0;
 extern u8        lbl_805FB6B0;
 extern s32       lbl_805FB6B8;
@@ -28,8 +28,8 @@ extern f32       lbl_805FFB6C;
 extern "C" {
 
 // 0x80070458
-s32 RaySceneTest(void* ray) {
-    return lbl_805FB124;
+s32 Experiment_GetGrade(void* ray) {
+    return gExperimentGrade;
 }
 
 // 0x801B3308

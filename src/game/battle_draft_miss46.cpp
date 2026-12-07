@@ -27,7 +27,7 @@ s32 SaveSetupBanner(void);                                       // 0x800118C4
 extern "C" {
 void fn_8006D248(u8* obj, s32 value);        // 0x8006D248 (stores value at obj+0x268)
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
-s32* Session_800701A4(void);                     // 0x800701A4
+s32* Lab_GetHudConfig(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
 void AnimTrack_SeekKeys(u8* p);                    // 0x8016A43C
 void AnimTrack_Sample(u8* p);                    // 0x8016A788
@@ -57,7 +57,7 @@ void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
 void EulerToQuat(Quat* out, const Vec3* euler);
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
-void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
 void* SaveSnapshot_Init(void* p);                // 0x8022ED60
 u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
 void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C

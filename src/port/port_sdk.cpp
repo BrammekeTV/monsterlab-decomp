@@ -188,7 +188,7 @@ const char* PortSoftSdk(u32 addr) {
         {0x80264EE8, "audio: mixer init (fn_80264EE8)"},
         {0x80264F70, "audio: sequencer init (fn_80264F70)"},
         {0x8027FF24, "KPADReset (fn_8027FF24)"},
-        // OSSetPeriodicAlarm: its only caller so far is the audio tick (fn_80202CAC), which needs AX.
+        // OSSetPeriodicAlarm: its only caller so far is the audio tick (Audio_AlarmCallback), which needs AX.
         {0x80234394, "OSSetPeriodicAlarm for the audio tick (OSSetPeriodicAlarm): not started"},
         // The SDK's HOME-button menu library (HBM), used by HomeButtonInit and the game's
         // home-menu update and draw. There is no HOME menu on PC yet: every call does nothing

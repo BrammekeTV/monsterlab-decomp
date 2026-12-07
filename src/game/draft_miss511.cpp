@@ -11,7 +11,7 @@ static void SetObjMode2(u8* obj) {
 
 extern "C" {
 
-s32 RaySceneTest(void* ray);                                                // 0x80070458
+s32 Experiment_GetGrade(void* ray);                                                // 0x80070458
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
 
 u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
@@ -54,11 +54,11 @@ void fn_800B4874(u8* p) {
 
 // 0x800B6510
 // Drains +0x2F4 by delta = m * farg0, where m is farg1 or, when farg1 is the 0 constant, a table value
-// picked by RaySceneTest. Adds delta to +0x2F0 and clamps +0x2F4 at 0.
+// picked by Experiment_GetGrade. Adds delta to +0x2F0 and clamps +0x2F4 at 0.
 void fn_800B6510(u8* p, f32 farg0, f32 farg1) {
     f32 m = farg1;
     if (farg1 == lbl_805FE178) {
-        m = lbl_803460B8[RaySceneTest(p)];
+        m = lbl_803460B8[Experiment_GetGrade(p)];
     }
     f32 delta = m * farg0;
     f32 left = *(f32*)(p + 0x2F4) - delta;

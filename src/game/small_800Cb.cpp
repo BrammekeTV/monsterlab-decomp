@@ -16,7 +16,7 @@ void   fn_800C8300(u8* p);                                       // 0x800C8300
 void  Stitching_Score_Recompute(u8* p);                                       // 0x800C8A74
 void  fn_800712B4(void);                                        // 0x800712B4
 void  SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
-s32   RaySceneTest(void* ray);                                  // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
 }
 
 // Defined in small_800C.cpp without an extern "C" block, so they have C++ linkage.
@@ -33,9 +33,9 @@ extern f32 lbl_805FE440;    // 0x805FE440
 extern f32 lbl_805FE460;    // 0x805FE460
 extern f32 lbl_805FE47C;    // 0x805FE47C (lower clamp)
 extern f32 lbl_805FE488;    // 0x805FE488 (upper clamp)
-extern f32 lbl_803473E0[];  // 0x803473E0 (f32 table indexed by RaySceneTest)
-extern f32 lbl_80347400[];  // 0x80347400 (f32 table indexed by RaySceneTest)
-extern f32 lbl_80347410[];  // 0x80347410 (f32 table indexed by RaySceneTest)
+extern f32 lbl_803473E0[];  // 0x803473E0 (f32 table indexed by Experiment_GetGrade)
+extern f32 lbl_80347400[];  // 0x80347400 (f32 table indexed by Experiment_GetGrade)
+extern f32 lbl_80347410[];  // 0x80347410 (f32 table indexed by Experiment_GetGrade)
 
 extern "C" {
 
@@ -224,10 +224,10 @@ u8* Stitching_Objects_DeletingDtor(u8* p, s32 del) {
 }
 
 // 0x800C8860
-// Adds the table entry for RaySceneTest(p) to the float at +0, clamped to [lbl_805FE47C, lbl_805FE488],
+// Adds the table entry for Experiment_GetGrade(p) to the float at +0, clamped to [lbl_805FE47C, lbl_805FE488],
 // then calls fn_800712B4.
 void fn_800C8860(u8* p) {
-    s32 i = RaySceneTest(p);
+    s32 i = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x00) + lbl_803473E0[i];
     if (v < lbl_805FE47C) {
         v = lbl_805FE47C;
@@ -246,10 +246,10 @@ f32 Stitching_Score_GetQuality(u8* p) {
 }
 
 // 0x800C8984
-// Adds the lbl_80347410 table entry for RaySceneTest(p) to the float at +0, clamped to
+// Adds the lbl_80347410 table entry for Experiment_GetGrade(p) to the float at +0, clamped to
 // [lbl_805FE47C, lbl_805FE488].
 void fn_800C8984(u8* p) {
-    s32 i = RaySceneTest(p);
+    s32 i = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x00) + lbl_80347410[i];
     if (v < lbl_805FE47C) {
         v = lbl_805FE47C;
@@ -260,10 +260,10 @@ void fn_800C8984(u8* p) {
 }
 
 // 0x800C89F0
-// Adds the lbl_80347400 table entry for RaySceneTest(p) to the float at +0, clamped to
+// Adds the lbl_80347400 table entry for Experiment_GetGrade(p) to the float at +0, clamped to
 // [lbl_805FE47C, lbl_805FE488].
 void fn_800C89F0(u8* p) {
-    s32 i = RaySceneTest(p);
+    s32 i = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x00) + lbl_80347400[i];
     if (v < lbl_805FE47C) {
         v = lbl_805FE47C;

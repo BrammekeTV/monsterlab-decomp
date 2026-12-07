@@ -58,7 +58,7 @@ void   Audio_FreeSlotByHandle(u8* audio, s32 handle);
 void   fn_801FFC04(u8* audio, f32 v);
 void Audio_ReleaseAllSounds(u8* audio);                                      // 0x802000F0
 void*  AudioListeners_Reset(void* v);
-void   fn_8020EDF0(u8* dst, u8* src);
+void   Opponent_InitPartSlots(u8* dst, u8* src);
 void   fn_80220A0C(s32 a);
 void   OSLockMutex(u8* p);
 void   OSUnlockMutex(u8* p);
@@ -236,7 +236,7 @@ void Audio_ResetVoiceRecords(void) {
 // 0x8012112C
 // Resets the main camera: identity matrix, default projection, clears a view flag, and sends two
 // fixed GX register writes before and after the camera helpers.
-void fn_8012112C(void) {
+void MainCamera_Reset(void) {
     fn_80150148();
     fn_801D6780();
     Camera_SetAspect(0.5f, 1000.0f);
@@ -456,7 +456,7 @@ void CreaturePreview_Enter(void) {
             }
             lbl_805FB3CC = (u8*)CharacterFind(0x3E5D2A8E);
             if (lbl_805FB3CC != NULL) {
-                fn_8020EDF0(lbl_803F20C4, gMatchupMonsterPreset);
+                Opponent_InitPartSlots(lbl_803F20C4, gMatchupMonsterPreset);
                 *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
                 CharacterSetMonster(lbl_805FB3CC, lbl_803F20C4);
                 lbl_805FB3D0 = CharacterBuildFighter(lbl_805FB3CC, 1, 1);

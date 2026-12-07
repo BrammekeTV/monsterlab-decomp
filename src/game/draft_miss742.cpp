@@ -14,7 +14,7 @@ void  AimMinigame_Update(u8* g);                                 // 0x8007FE30
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);     // 0x80143CA8
 u32   RandomU32(void);                                           // 0x80143460
-s32   RaySceneTest(void* ray);                                   // 0x80070458
+s32   Experiment_GetGrade(void* ray);                                   // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
 void  StickRead(s32 channel, f32* x, f32* y);                    // 0x80147704
@@ -294,8 +294,8 @@ void BrainToss_UpdateChunkSpawner(u8* arg0, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x38C) - dt;
     *(f32*)(arg0 + 0x38C) = t;
     if (!(t <= 0.0f)) return;
-    f32 div = lbl_80346590[RaySceneTest(arg0)];
-    *(f32*)(arg0 + 0x38C) = lbl_803465B0[RaySceneTest(NULL)] / div;
+    f32 div = lbl_80346590[Experiment_GetGrade(arg0)];
+    *(f32*)(arg0 + 0x38C) = lbl_803465B0[Experiment_GetGrade(NULL)] / div;
     u8* o = BrainToss_ActivateFreeChunk(arg0, 0);
     if (o == NULL) return;
     ActivateProp(o);

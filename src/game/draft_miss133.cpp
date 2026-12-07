@@ -1,5 +1,5 @@
 // Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, fn_800A79A0, fn_800B2384, ArmWrestleMechArm_UpdateMotion,
-// fn_800B9AA0, Stitching_Objects_ScoreStapleAim, fn_800CE480, ZoneMemory_ContainsAddress, IngredientsBook_Init, fn_801186FC, fn_801191C8.
+// fn_800B9AA0, Stitching_Objects_ScoreStapleAim, fn_800CE480, ZoneMemory_ContainsAddress, IngredientsBook_Init, InventoryIcon_Lookup, fn_801191C8.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -17,7 +17,7 @@ void   CameraSetFov(void* camera, f32 fov);            // 0x801D8ACC
 u8*    GetGlobalSettings(void);                        // 0x801D2BF8
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 u32    RandomU32(void);
-s32    RaySceneTest(void* ray);                        // 0x80070458 (actually returns the global at 0x805FB124)
+s32    Experiment_GetGrade(void* ray);                        // 0x80070458 (actually returns the global at 0x805FB124)
 
 u8*    ExperimentBase_Construct(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
 void World_ClearEntryFlag0(void);                             // 0x8006FC04
@@ -154,19 +154,19 @@ void SawBlade_CheckObstacles(u8* arg0, u8* arg1) {
             f32 ady = (f32)fabs(dy);
             *(f32*)(arg0 + 0x26C) = *(f32*)(arg0 + 0x26C) + dy;
             f32 pen = ady / 1.8f;
-            pen = pen * lbl_80346B08[RaySceneTest(NULL)];
+            pen = pen * lbl_80346B08[Experiment_GetGrade(NULL)];
             *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - pen;
-            if (*(f32*)(arg0 + 0x264) < lbl_80346AC8[RaySceneTest(NULL)]) {
-                *(f32*)(arg0 + 0x264) = lbl_80346AC8[RaySceneTest(NULL)];
+            if (*(f32*)(arg0 + 0x264) < lbl_80346AC8[Experiment_GetGrade(NULL)]) {
+                *(f32*)(arg0 + 0x264) = lbl_80346AC8[Experiment_GetGrade(NULL)];
             }
             break;
         }
         case 1:
             active = 1;
             if (*(u8*)(hit + 0x266) != 0) {
-                *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - lbl_80346AF8[RaySceneTest(NULL)];
-                if (*(f32*)(arg0 + 0x264) < lbl_80346AD8[RaySceneTest(NULL)]) {
-                    *(f32*)(arg0 + 0x264) = lbl_80346AD8[RaySceneTest(NULL)];
+                *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) - lbl_80346AF8[Experiment_GetGrade(NULL)];
+                if (*(f32*)(arg0 + 0x264) < lbl_80346AD8[Experiment_GetGrade(NULL)]) {
+                    *(f32*)(arg0 + 0x264) = lbl_80346AD8[Experiment_GetGrade(NULL)];
                 }
             }
             (*(VoidVFn*)(*(u8**)hit + 0xC4))(hit);
@@ -223,7 +223,7 @@ u8* fn_800A79A0(u8* arg0) {
     (*(SetupVFn*)(*(u8**)(arg0 + 0x4) + 0x54))(arg0, 320.0f, 1.0f, 0.0f);
     GrowJuice_SetupZone(arg0);
     *(f32*)(arg0 + 0x6A0) = 70.0f;
-    *(f32*)(arg0 + 0x150) = lbl_80346CF0[RaySceneTest(NULL)];
+    *(f32*)(arg0 + 0x150) = lbl_80346CF0[Experiment_GetGrade(NULL)];
     fn_801F8F34(arg0 + 0x21C, 0.1f);
     fn_801F8FA0(arg0 + 0x21C, 0.3f);
     mask[0] = 0;
@@ -326,7 +326,7 @@ u8* fn_800B9AA0(u8* arg0) {
     MysticBrewZones_SetPosition(arg0 + 0x240, pos);
     MysticBrewZones_IsReady(arg0 + 0x240);
     *(f32*)(arg0 + 0x90) = 70.0f;
-    idx = RaySceneTest(NULL);
+    idx = Experiment_GetGrade(NULL);
     lo = lbl_80346EA0[idx];
     *(f32*)(arg0 + 0x3AC) = lbl_80346EC0[idx];
     *(f32*)(arg0 + 0x3B0) = lbl_80346ED0[idx];
@@ -375,7 +375,7 @@ s32 Stitching_Objects_ScoreStapleAim(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     pos[0] = arg2[0];
     pos[1] = arg2[1];
     pos[2] = arg2[2];
-    distScore = 1.0f - Stitching_Slot_DistanceSqTo(arg1, pos) / ClampF(lbl_80347390[RaySceneTest(NULL)], 0.0f, 100.0f);
+    distScore = 1.0f - Stitching_Slot_DistanceSqTo(arg1, pos) / ClampF(lbl_80347390[Experiment_GetGrade(NULL)], 0.0f, 100.0f);
     if (distScore <= 0.0f) return 0;
     qsrc = *(u8**)(obj + 0x4);
     q[0] = *(f32*)(qsrc + 0xC);
@@ -395,15 +395,15 @@ s32 Stitching_Objects_ScoreStapleAim(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     }
     angle = (f32)fabs(angle);
     if (angle > 1.0f) angle = 2.0f - angle;
-    angScore = 1.0f - angle / ClampF(0.011111111f * lbl_80347380[RaySceneTest(NULL)], 0.0f, 1.0f);
+    angScore = 1.0f - angle / ClampF(0.011111111f * lbl_80347380[Experiment_GetGrade(NULL)], 0.0f, 1.0f);
     if (angScore <= 0.0f) return 0;
     fn_800C719C(arg1);
     angScore = (angScore + distScore) * 0.5f;
     if (angScore - 1.0f > -0.0001f && angScore - 1.0f < 0.0001f) {
-        f32 a = lbl_803473B0[RaySceneTest(NULL)];
-        *(f32*)(arg0 + 0x8) = *(f32*)(arg0 + 0x8) + lbl_803473D0[RaySceneTest(NULL)] * a;
+        f32 a = lbl_803473B0[Experiment_GetGrade(NULL)];
+        *(f32*)(arg0 + 0x8) = *(f32*)(arg0 + 0x8) + lbl_803473D0[Experiment_GetGrade(NULL)] * a;
     } else {
-        *(f32*)(arg0 + 0x8) = *(f32*)(arg0 + 0x8) + angScore * lbl_803473D0[RaySceneTest(NULL)];
+        *(f32*)(arg0 + 0x8) = *(f32*)(arg0 + 0x8) + angScore * lbl_803473D0[Experiment_GetGrade(NULL)];
     }
     return 1;
 }
@@ -431,16 +431,16 @@ u8* fn_800CE480(u8* arg0) {
     Stitching_SetupZone(arg0);
     *(f32*)(arg0 + 0xA0) = 0.0f;
     *(f32*)(arg0 + 0x9C) = 0.0f;
-    if (lbl_803472A0[RaySceneTest(NULL)] != 0) {
+    if (lbl_803472A0[Experiment_GetGrade(NULL)] != 0) {
         *(u8*)(arg0 + 0x90) = 1;
-        hi = lbl_803472C0[RaySceneTest(NULL)];
-        lo = lbl_803472B0[RaySceneTest(NULL)];
+        hi = lbl_803472C0[Experiment_GetGrade(NULL)];
+        lo = lbl_803472B0[Experiment_GetGrade(NULL)];
         *(f32*)(arg0 + 0x94) = 0.011111111f * (lo + (hi - lo) * (2.3283064e-10f * (f32)RandomU32()));
         if (RandomU32() & 1) {
             *(f32*)(arg0 + 0x94) = *(f32*)(arg0 + 0x94) * -1.0f;
         }
-        hi = lbl_803472E0[RaySceneTest(NULL)];
-        lo = lbl_803472D0[RaySceneTest(NULL)];
+        hi = lbl_803472E0[Experiment_GetGrade(NULL)];
+        lo = lbl_803472D0[Experiment_GetGrade(NULL)];
         *(f32*)(arg0 + 0x98) = lo + (hi - lo) * (2.3283064e-10f * (f32)RandomU32());
     } else {
         *(u8*)(arg0 + 0x90) = 0;

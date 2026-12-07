@@ -15,7 +15,7 @@ extern "C" {
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
 extern "C" {
-s32   RaySceneTest(void* ray);                                       // 0x80070458 (ignores its argument)
+s32   Experiment_GetGrade(void* ray);                                       // 0x80070458 (ignores its argument)
 
 void  ScopedLockCtor(ScopedLock* l);                                 // 0x801F5384
 
@@ -212,9 +212,9 @@ typedef f32 (*FnF32Obj)(u8*);
 
 typedef void (*FnVecOut)(f32*, u8*, f32);
 
-extern f32 lbl_80346378[];     // 0x80346378 (float table indexed by RaySceneTest)
+extern f32 lbl_80346378[];     // 0x80346378 (float table indexed by Experiment_GetGrade)
 
-extern f32 lbl_80346388[];     // 0x80346388 (float table indexed by RaySceneTest)
+extern f32 lbl_80346388[];     // 0x80346388 (float table indexed by Experiment_GetGrade)
 
 extern f32 lbl_805FDC5C;       // 0x805FDC5C (0.5)
 
@@ -622,9 +622,9 @@ void* AstralRift_FindFollowCamera(u8* p) {
 // AstralRift_SetupZone and AstralObstacleList_Collect, then sets flags on the child object from World_FindObjectKind15.
 void AstralRift_ResetGame(u8* arg0) {
     AstralRift_Clear(arg0);
-    void* ray = NULL;  // RaySceneTest ignores its argument
+    void* ray = NULL;  // Experiment_GetGrade ignores its argument
     if (lbl_803462C8[0] > lbl_805FDC50) {
-        *(f32*)(arg0 + 0x8C) = lbl_803462C8[RaySceneTest(ray)];
+        *(f32*)(arg0 + 0x8C) = lbl_803462C8[Experiment_GetGrade(ray)];
     }
     AstralRift_SetupZone(arg0);
     AstralObstacleList_Collect(arg0 + 0x180);
@@ -691,8 +691,8 @@ void AstralRift_UpdatePickupSpawn(u8* arg0, f32 dt) {
             slot = cand;
             u32 rnd = RandomU32();
             f32 roll = lbl_805FDC7C * (f32)rnd;
-            // the asm calls RaySceneTest with no argument (r3 is leftover)
-            f32 limit = lbl_80346378[RaySceneTest(0)];
+            // the asm calls Experiment_GetGrade with no argument (r3 is leftover)
+            f32 limit = lbl_80346378[Experiment_GetGrade(0)];
             AstralPickUp_SetKind(cand, roll < limit ? 0 : 1);
         }
         off += 4;
@@ -735,8 +735,8 @@ void AstralRift_UpdatePickupSpawn(u8* arg0, f32 dt) {
             TrackRing_AttachSorted(path, slot, t);
         }
     }
-    // the asm calls RaySceneTest with no argument (r3 is leftover)
-    *(f32*)(arg0 + 0x94) = lbl_80346388[RaySceneTest(0)];
+    // the asm calls Experiment_GetGrade with no argument (r3 is leftover)
+    *(f32*)(arg0 + 0x94) = lbl_80346388[Experiment_GetGrade(0)];
 }
 
 // 0x8009AEA0
@@ -910,7 +910,7 @@ void AstralAvatar_SetParams(u8* p, u8* arg1) {
     *(f32*)(p + 0x3DC) = *(f32*)(ray + 0x10);
     *(f32*)(p + 0x3E0) = *(f32*)(ray + 0x14);
     *(f32*)(p + 0x3E4) = *(f32*)(ray + 0x18);
-    f32 hit = lbl_803462F8[RaySceneTest(ray)];
+    f32 hit = lbl_803462F8[Experiment_GetGrade(ray)];
     *(f32*)(p + 0x3EC) = lbl_805FDD24;
     *(f32*)(p + 0x3E8) = hit;
     *(u8*)(p + 0x3F0) = 0;
@@ -1018,7 +1018,7 @@ void AstralAvatar_UpdateEaseLevel(u8* p, f32 dt) {
     f32 cur = *(f32*)(p + 0x3F4);
     f32 one = lbl_805FDD1C;
     if (cur > one) {
-        f32 v = *(f32*)(p + 0x3F4) - dt * lbl_80346338[RaySceneTest(p)];
+        f32 v = *(f32*)(p + 0x3F4) - dt * lbl_80346338[Experiment_GetGrade(p)];
         f32 out = lbl_805FDD1C;
         if (!(out > v)) out = v;
         *(f32*)(p + 0x3F4) = out;
@@ -1027,7 +1027,7 @@ void AstralAvatar_UpdateEaseLevel(u8* p, f32 dt) {
             PlayExperimentSound(NULL, 0xC265C05Fu, 0);
         }
     } else if (cur < one) {
-        f32 v = *(f32*)(p + 0x3F4) + dt * lbl_80346358[RaySceneTest(p)];
+        f32 v = *(f32*)(p + 0x3F4) + dt * lbl_80346358[Experiment_GetGrade(p)];
         f32 out = lbl_805FDD1C;
         if (out >= v) out = v;
         *(f32*)(p + 0x3F4) = out;
@@ -1035,18 +1035,18 @@ void AstralAvatar_UpdateEaseLevel(u8* p, f32 dt) {
     stick[1] = lbl_805FDD18;
     stick[0] = lbl_805FDD18;
     StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xE, &stick[0], &stick[1]);
-    f32 a = lbl_80346438[RaySceneTest(NULL)];  // r3 leftover from StickRead
-    f32 b = lbl_80346438[RaySceneTest(NULL)];  // r3 leftover
-    f32 c = lbl_80346448[RaySceneTest(NULL)];  // r3 leftover
+    f32 a = lbl_80346438[Experiment_GetGrade(NULL)];  // r3 leftover from StickRead
+    f32 b = lbl_80346438[Experiment_GetGrade(NULL)];  // r3 leftover
+    f32 c = lbl_80346448[Experiment_GetGrade(NULL)];  // r3 leftover
     s32 lvl = *(s32*)(*(u8**)(p + 0x264) + 0x17C);
     b = c - b;
-    s32 div = lbl_803463B8[RaySceneTest(NULL)];  // r3 leftover
+    s32 div = lbl_803463B8[Experiment_GetGrade(NULL)];  // r3 leftover
     f32 y = stick[1];
     f32 total = a + b * ((f32)lvl / (f32)div);
     if (y > lbl_805FDD18) {
-        y = y * lbl_80346458[RaySceneTest(NULL)];  // r3 leftover
+        y = y * lbl_80346458[Experiment_GetGrade(NULL)];  // r3 leftover
     } else {
-        y = y * lbl_80346468[RaySceneTest(NULL)];  // r3 leftover
+        y = y * lbl_80346468[Experiment_GetGrade(NULL)];  // r3 leftover
     }
     u8* obj = *(u8**)(p + 0x264) + 0x9C;
     total = (total + y) * *(f32*)(p + 0x3F4);
@@ -1066,7 +1066,7 @@ void AstralAvatar_BeginEffectWait(u8* arg0) {
     vecA[2] = lbl_805FDD18;
     vecA[3] = lbl_805FDD1C;
     vecA[4] = lbl_805FDD1C;
-    t = lbl_80346318[RaySceneTest(arg0)];
+    t = lbl_80346318[Experiment_GetGrade(arg0)];
     vecA[5] = lbl_805FDD20 * t;
     vecA[6] = lbl_805FDD64 * t;
     *(s32*)(arg0 + 0x3F8) = fn_8016195C(gFrameFx, 4, 0, vecA);
@@ -1095,7 +1095,7 @@ u8* AstralObstacle_Delete(u8* arg0, s32 arg1) {
 
 // 0x8009DF34
 // Applies one hit of the experiment to the current object: nudges the +0x1C0 meter (clamped to
-// 0..100) by a table value picked from RaySceneTest, and either rumbles and signals the object
+// 0..100) by a table value picked from Experiment_GetGrade, and either rumbles and signals the object
 // (when AstralAvatar_TestClearance reports a clear result) or plays the failure sounds and stores a table value at +0x3F4.
 void AstralObstacle_ApplyResult(u8* arg0) {
     f32 out;
@@ -1104,7 +1104,7 @@ void AstralObstacle_ApplyResult(u8* arg0) {
 
     out = lbl_805FDDB0;
     if (AstralAvatar_TestClearance(o, arg0, &out) != 0) {
-        f32 d = lbl_80346498[RaySceneTest(0)];
+        f32 d = lbl_80346498[Experiment_GetGrade(0)];
         if (d > lbl_805FDD78) {
             fn_800712B8();
         } else if (d < lbl_805FDD78) {
@@ -1124,7 +1124,7 @@ void AstralObstacle_ApplyResult(u8* arg0) {
         EventSend(gEventMgr, o, NULL, 0x603649F2u, 0, 0, 1, 0);
         AstralAvatar_BeginEffectWait(o);
     } else {
-        f32 d = lbl_803464A8[RaySceneTest(0)];
+        f32 d = lbl_803464A8[Experiment_GetGrade(0)];
         if (d > lbl_805FDD78) {
             fn_800712B8();
         } else if (d < lbl_805FDD78) {
@@ -1141,12 +1141,12 @@ void AstralObstacle_ApplyResult(u8* arg0) {
         }
         *(f32*)(p + 0x1C0) = r;
         PlayExperimentSound(NULL, 0xEFDBA405u, 0);
-        if (out < lbl_80346368[RaySceneTest(0)]) {
-            *(f32*)(o + 0x3F4) = lbl_80346348[RaySceneTest(0)];
+        if (out < lbl_80346368[Experiment_GetGrade(0)]) {
+            *(f32*)(o + 0x3F4) = lbl_80346348[Experiment_GetGrade(0)];
         } else {
             PlayExperimentSound(NULL, 0x2A2C19C0u, 0);
             PlayExperimentSound(NULL, 0x27B8449Du, 0);
-            *(f32*)(o + 0x3F4) = lbl_80346328[RaySceneTest(0)];
+            *(f32*)(o + 0x3F4) = lbl_80346328[Experiment_GetGrade(0)];
         }
     }
 }
@@ -1265,10 +1265,10 @@ void AstralPickUpCollisionCallback(void* a0, void* a1) {
     u8* player = fn_8006FBDC();
     s32 kind = *(s32*)(pickup + 0x29C);
     if (kind == 0) {
-        f32 amount = lbl_80346398[RaySceneTest(NULL)];
+        f32 amount = lbl_80346398[Experiment_GetGrade(NULL)];
         u8* stats = *(u8**)(player + 0x198);
         f32 v = *(f32*)(stats + 0x3E8) + amount;
-        f32 limit = lbl_803462E8[RaySceneTest(NULL)];
+        f32 limit = lbl_803462E8[Experiment_GetGrade(NULL)];
         f32 result;
         if (0.0f < limit) {
             if (v < 0.0f) {
@@ -1285,7 +1285,7 @@ void AstralPickUpCollisionCallback(void* a0, void* a1) {
         }
         *(f32*)(stats + 0x3E8) = result;
     } else if (kind == 1) {
-        f32 amount = lbl_803463A8[RaySceneTest(NULL)];
+        f32 amount = lbl_803463A8[Experiment_GetGrade(NULL)];
         if (amount > 0.0f) {
             fn_800712B8();
         } else if (amount < 0.0f) {

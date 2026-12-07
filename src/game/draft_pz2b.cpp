@@ -7,7 +7,7 @@ extern u8  gWorldState[];           // 0x803E6D00
 extern MEMAllocator lbl_803F2870;   // 0x803F2870 (heap allocator)
 extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
 extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by Audio_ResetState)
-extern u8  lbl_805F98C1;            // 0x805F98C1 (flag byte checked by fn_801FD904)
+extern u8  lbl_805F98C1;            // 0x805F98C1 (flag byte checked by MusicStream_TickDoneTimer)
 extern f32 lbl_805F98D0;            // 0x805F98D0 (last clamped level, see Audio_SetVoiceLevelClamped)
 extern u8  lbl_805FBA38[];          // 0x805FBA38
 extern u8  lbl_805FBA3C[];          // 0x805FBA3C
@@ -23,7 +23,7 @@ extern void* lbl_805FBA90;          // 0x805FBA90 (allocated block freed by Audi
 extern void* lbl_805FBADC;          // 0x805FBADC (buffer freed by Audio_Teardown)
 extern u8  lbl_805FBAB8;            // 0x805FBAB8 (flag byte cleared by Audio_Teardown)
 extern s32 gAudioBusy;            // 0x805FBAE0 (re-entrancy guard, set to 1 while a slot op runs)
-extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (state block; +0xB4 checked by fn_801FD904)
+extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (state block; +0xB4 checked by MusicStream_TickDoneTimer)
 extern u8  gAudioAlarm[];          // 0x8051E600 (object passed to fn_80234418)
 extern u8  lbl_8051E680[];          // 0x8051E680 (0x28-byte records)
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (0x228-byte records, see Audio_SetVoiceLevelClamped)
@@ -145,7 +145,7 @@ void Audio_Teardown(void* arg0) {
 // 0x801FD904
 // Counts down the timer at +0x2B4; once it reaches zero, sets the done flag at +0x29
 // (unless the global flag is set and the state block's value is not 2).
-void fn_801FD904(u8* arg0) {
+void MusicStream_TickDoneTimer(u8* arg0) {
     if (*(s32*)(arg0 + 0x2B4) > 0) {
         *(s32*)(arg0 + 0x2B4) = *(s32*)(arg0 + 0x2B4) - 1;
     }

@@ -27,7 +27,7 @@ void*  MemAllocSmall(u32 size);                                           // 0x8
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
 u32    RandomU32(void);                                                   // 0x80143460
 void   ReactionBuildNamed(char* out, s32 limb, void* fighter, s32 reaction);   // 0x802156B0
-s32    RaySceneTest(void* ray);                                           // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0

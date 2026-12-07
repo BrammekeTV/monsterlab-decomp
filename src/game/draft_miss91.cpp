@@ -22,7 +22,7 @@ void     fn_8017A56C(void);                                                     
 void     fn_8017A614(void);                                                            // 0x8017A614
 void     fn_80182AB8(void);                                                            // 0x80182AB8
 void     UIAtlas_DrawEntry(void* a, void* b, void* c, s32 idx);                              // 0x80187E90
-void     fn_80188768(void* a, void* b, void* c, s32 idx);                              // 0x80188768
+void     UILayer_DrawRects(void* a, void* b, void* c, s32 idx);                              // 0x80188768
 void     UIOverlay_EndPass(void);                                                            // 0x80188FC0
 void     UIOverlay_BeginGX(void);                                                            // 0x80189410
 
@@ -120,7 +120,7 @@ static void StepRingCursor(u8* rec, u8* base, s32 flagOff) {
 
 // 0x80160AFC
 // Runs StepRingCursor over the eight 0x70-byte records at arg0 (four cursors each).
-void fn_80160AFC(u8* arg0) {
+void FrameFx_StepRingCursors(u8* arg0) {
     u8* rec = arg0;
     for (s32 i = 0; i < 8; i++) {
         StepRingCursor(rec, arg0, 0x4);
@@ -256,7 +256,7 @@ void fn_80184490(void* arg0, void* arg1, s32 arg2) {
 
 // 0x80187DB8
 // Walks the entry table at arg0+4 (count at +0, 0xC-byte entries). Entries with a non-zero second word are
-// dispatched to UIAtlas_DrawEntry (first word set) or fn_80188768; the first live entry calls UIOverlay_EndPass when arg2 is NULL,
+// dispatched to UIAtlas_DrawEntry (first word set) or UILayer_DrawRects; the first live entry calls UIOverlay_EndPass when arg2 is NULL,
 // and UIOverlay_BeginGX runs at the end in that case.
 void UIAtlas_DrawAll(void* arg0, void* arg1, void* arg2) {
     u8* a = (u8*)arg0;
@@ -274,7 +274,7 @@ void UIAtlas_DrawAll(void* arg0, void* arg1, void* arg2) {
             if (*(s32*)(*(u8**)(a + 0x4) + off) != 0) {
                 UIAtlas_DrawEntry(arg0, arg1, arg2, i);
             } else {
-                fn_80188768(arg0, arg1, arg2, i);
+                UILayer_DrawRects(arg0, arg1, arg2, i);
             }
         }
         off += 0xC;

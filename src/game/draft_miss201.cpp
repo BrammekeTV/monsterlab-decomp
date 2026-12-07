@@ -13,7 +13,7 @@ int     SysSprintf(char* buf, const char* fmt, ...);                    // 0x801
 void*   TextureLoadShared(const char* name);
 
 s32     DVDOpen(char* path, u8* p);
-void    fn_8032F1E8(void* obj, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void    __construct_array(void* obj, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 f64     fn_8033E8EC(f64 x);
 
 void    PartInit(PartInstance* p);                                      // 0x8021D320
@@ -39,7 +39,7 @@ extern "C" {
 u8* fn_8020EAD4(u8* arg0) {
     MonsterCtor(arg0);
     *(void**)arg0 = lbl_80388DC0;
-    fn_8032F1E8(arg0 + 0x4C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
+    __construct_array(arg0 + 0x4C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
     (*(void (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
     return arg0;
 }

@@ -24,7 +24,7 @@ s32 fn_801CBCF8(u8* p, s32 bit) {
 // 0x801CB988
 // Tests the entity's sphere (pos at +0x10, radius at +0x1C) against two sets of three camera
 // planes; sets/clears the 0x20 flag in the entity's flags word.
-void fn_801CB988(u8* arg0) {
+void Entity_TestCameraPlanes(u8* arg0) {
     u8* cam = (u8*)gCurrentCamera;
     s32 cnt = 0;
     s32 res;

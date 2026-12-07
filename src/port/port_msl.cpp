@@ -26,7 +26,7 @@ f64 ceil_(f64 x) { return ceil(x); }
 // __construct_array: runs a constructor over an array in place. The original passes 1 as the
 // constructor's second argument ("most derived object").
 typedef void (*ArrayCtor)(void* obj, s32 flag);
-void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count) {
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count) {
     for (s32 i = 0; i < count; i++) ((ArrayCtor)ctor)(arr + i * size, 1);
 }
 

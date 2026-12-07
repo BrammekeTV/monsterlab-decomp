@@ -22,7 +22,7 @@ void   HudUpdateScreens(void* screens, f32 dt);                           // 0x8
 
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
 
-s32    RaySceneTest(void* ray);                                           // 0x80070458
+s32    Experiment_GetGrade(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 
@@ -84,7 +84,7 @@ static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
 // 0x80065200
 // Prop hit: runs the hit test under the lock, plays the hit sound, calls the prop's vtable +0x14
 // handler and posts an event with the prop's two vectors. Returns 0 when the test fails, else 1.
-s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
     ScopedLock lock;
 
     ScopedLockCtor(&lock);
@@ -151,7 +151,7 @@ u8* fn_8006F61C(u8* arg0, s32 type, u8* rec, s32 reset) {
 
 // 0x800701A4
 // Returns the HUD config block for the current lab state (gLab+0x48, -1..11), or NULL.
-void* fn_800701A4(void) {
+void* Lab_GetHudConfig(void) {
     switch (*(s32*)((u8*)gLab + 0x48)) {
     case -1: return lbl_803C6F40;
     case 0:  return lbl_803C6970;
@@ -177,7 +177,7 @@ void SawBlade_UpdateNeedle(u8* arg0) {
     u8* hud = (u8*)ExperimentHud_FindWidget();
     if (hud != NULL) {
         u8* needle = (u8*)UIWidgetFindChild(hud, kHashBuzzsawNeedle);
-        f32 t = *(f32*)(arg0 + 0x264) / *(f32*)(lbl_80346AB8 + RaySceneTest(needle) * 4);
+        f32 t = *(f32*)(arg0 + 0x264) / *(f32*)(lbl_80346AB8 + Experiment_GetGrade(needle) * 4);
         f32 lo, hi, k;
         if (t > 0.5f) {
             lo = 26.4f;
@@ -199,7 +199,7 @@ void SawBlade_UpdateNeedle(u8* arg0) {
 // 0x800D81AC
 // Conversation HUD tick (world mode 1 or 2): moves a pending conversation id from +0 into +0x30
 // and shows it on the HUD at +0x44, deferring it back to +0 while the HUD is busy.
-void fn_800D81AC(u8* arg0) {
+void ConversationHud_Tick(u8* arg0) {
     if ((u32)(*(s32*)(*(u8**)gWorldState + 0x1E0) - 1) <= 1U) {
         s32 pending = *(s32*)arg0;
         if (pending != 0 && *(s32*)(arg0 + 0x30) == 0) {
@@ -229,7 +229,7 @@ void fn_800D81AC(u8* arg0) {
 // 0x800D8280
 // Shows the "<level>_questgiver_fsm" conversation on the HUD at +0x44 (world mode 1 or 2, game
 // state 5), restoring the HUD's saved state around the switch.
-void fn_800D8280(u8* arg0) {
+void ConversationHud_ShowQuestGiver(u8* arg0) {
     char name[0x100];
 
     if ((u32)(*(s32*)(*(u8**)gWorldState + 0x1E0) - 1) <= 1U) {

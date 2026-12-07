@@ -24,7 +24,7 @@ void ExplorationHudSetFighter(void* set, void* fighter, s32 a);
 u8** FighterStatsGetPart(u8* stats, s32 slot);
 BOOL FighterPartIsBroken(u8** slot);
 
-s32 RaySceneTest(void* ray);
+s32 Experiment_GetGrade(void* ray);
 u32 RandomU32(void);
 
 void SoundVoiceHandle_Release(s32 handle);
@@ -191,15 +191,15 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
 void fn_80077218(u8* arg0) {
     void* cur = arg0;
     for (s32 i = 0; i < 4; i++) {
-        s32 k = RaySceneTest(cur);
+        s32 k = Experiment_GetGrade(cur);
         u8* e = *(u8**)(arg0 + i * 4 + 0x14);
         cur = (*(void* (**)(void*, s32))(*(u8**)(e + 0x1C) + 0xC))(e, k);
     }
-    s32 a = RaySceneTest(cur);
+    s32 a = Experiment_GetGrade(cur);
     f32 f31v = gSpiritDrumsDifficultyTable[a];
-    s32 b = RaySceneTest((void*)(s64)a);
+    s32 b = Experiment_GetGrade((void*)(s64)a);
     f32 f30v = f31v + lbl_80347230[b];
-    s32 c = RaySceneTest((void*)(s64)b);
+    s32 c = Experiment_GetGrade((void*)(s64)b);
     f32 f31n = f31v + lbl_80347240[c];
     XMidiSongReader_SetLeadIn(*(u8**)(arg0 + 0x14), f31v);
     XMidiSongReader_SetLeadIn(*(u8**)(arg0 + 0x1C), f30v);

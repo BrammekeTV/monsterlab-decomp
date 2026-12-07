@@ -17,7 +17,7 @@ void  CastleSaw_PropMap_Assign(u8* dst, u8* src);                               
 u8*   CastleSaw_PropMap_FindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);   // 0x800A5AEC
 s32   Projectile_SweepShapeCallback(u8* obj, u8* ctx);                                            // 0x80067C30 (shape callback)
 void  fn_8006784C(u8* self);                                                    // 0x8006784C
-s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d); // 0x80138C40
+s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d); // 0x80138C40
 void  fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                     // 0x801B154C
 void  fn_801B1778(u8* p, s32 a);                                                // 0x801B1778
 
@@ -66,7 +66,7 @@ extern "C" {
 // 0x800645C8
 // Starts a movement of the entity self (arg0) along the vector dir (arg1): scales it by the
 // movement params, sweeps a segment from the entity position along it against the world
-// (fn_80138C40) and the nearby zone entities (a sphere test through Projectile_SweepShapeCallback), and works
+// (World_SegmentQuery) and the nearby zone entities (a sphere test through Projectile_SweepShapeCallback), and works
 // out the travel speed (+0x230) and a random side vector (+0x210) for the move.
 void fn_800645C8(u8* arg0, u8* arg1) {
     u8* params = *(u8**)(arg0 + 0x228);
@@ -122,7 +122,7 @@ void fn_800645C8(u8* arg0, u8* arg1) {
         p1[1] = p0[1] + *(f32*)(arg0 + 0x1B0) * speedMul;
         p1[2] = p0[2] + *(f32*)(arg0 + 0x1B4) * speedMul;
 
-        s32 worldHit = fn_80138C40(gWorldState, p0, p1, (f32*)hitBuf, NULL, 0, 0);
+        s32 worldHit = World_SegmentQuery(gWorldState, p0, p1, (f32*)hitBuf, NULL, 0, 0);
 
         f32 segLen = Len3(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
 

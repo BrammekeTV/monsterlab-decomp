@@ -68,7 +68,7 @@ void   TiltDetector_SetReferenceVector(u8* p, f32* v);                          
 void   fn_80147988(void* cb);                                    // 0x80147988
 
 void   Audio_FrameCallback(void);                                        // 0x80201F38 (callback)
-void   fn_80202CAC(void);                                        // 0x80202CAC (alarm callback)
+void   Audio_AlarmCallback(void);                                        // 0x80202CAC (alarm callback)
 void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
 void   fn_802041F4(s32 a3);                                      // 0x802041F4 (read-done callback)
 
@@ -582,7 +582,7 @@ void fn_801FCFB4(u8* audio) {
         u32 timer = OSGetBusClock() >> 2;
         u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
         u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
-        OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)fn_80202CAC, 0x10624DD3u);
+        OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
         lbl_805FBAB8 = 1;
     }
     fn_80147988((void*)fn_80202FFC);

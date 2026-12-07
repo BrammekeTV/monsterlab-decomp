@@ -33,7 +33,7 @@ extern f32 lbl_805FD748;
 extern f32 lbl_805FD74C;
 
 extern "C" {
-s32 RaySceneTest(void* ray);
+s32 Experiment_GetGrade(void* ray);
 
 u32    StringHash(const char* s);                                     // 0x801EB704
 
@@ -65,7 +65,7 @@ extern s32 lbl_80347510[];                // 0x80347510
 
 extern s32 lbl_8034751C[];                // 0x8034751C
 
-extern s32 lbl_805FB124;                  // 0x805FB124 (difficulty index)
+extern s32 gExperimentGrade;                  // 0x805FB124 (difficulty index)
 }
 
 typedef u8*  (*GetSubFn)(u8* self);
@@ -188,7 +188,7 @@ void  fn_8007C8CC(f32* out, u8* obj, f32* pt);                      // 0x8007C8C
 
 extern f32   lbl_80347498[];        // float table (fill rate)
 
-extern f32   lbl_803474A8[];        // float table (drain rate)
+extern f32   gWeldingGunDrainRateByGrade[];        // float table (drain rate)
 
 extern "C" {
 typedef u8* (*GetObjFn)(u8* self);
@@ -501,9 +501,9 @@ void Welding_PickRandomPlates(u8* self, s32* out1, s32* out2) {
     s32 a0[4] = { lbl_803474F8[0], lbl_80347504[0], lbl_80347510[0], lbl_8034751C[0] };
     s32 a1[4] = { lbl_803474F8[1], lbl_80347504[1], lbl_80347510[1], lbl_8034751C[1] };
     s32 a2[4] = { lbl_803474F8[2], lbl_80347504[2], lbl_80347510[2], lbl_8034751C[2] };
-    cnt[0] = a0[lbl_805FB124];
-    cnt[1] = a1[lbl_805FB124];
-    cnt[2] = a2[lbl_805FB124];
+    cnt[0] = a0[gExperimentGrade];
+    cnt[1] = a1[gExperimentGrade];
+    cnt[2] = a2[gExperimentGrade];
 
     for (s32 i = 0; i < 3; i++) {
         s32 n = cnt[i];
@@ -1221,7 +1221,7 @@ void WeldingGun_BlendToOutroPos(u8* arg0, u8* arg1, f32 dt) {
 // 0x8007BEE4
 // Tests every distinct object in list (n entries) with WeldingGun_WeldPlate (pair = {object, arg0+0x264}),
 // sets the state flag at +0x290 to 1 if any test succeeded (0 otherwise), then moves the gauge
-// at +0x298 up (state 0, clamped to 1.0) or down (state 1, clamped to 0.0) by delta * table[RaySceneTest].
+// at +0x298 up (state 0, clamped to 1.0) or down (state 1, clamped to 0.0) by delta * table[Experiment_GetGrade].
 s32 WeldingGun_WeldPlates(u8* arg0, u8** arg1, s32 arg2, u8* arg3) {
     s32 done[14];
     u8 flag = 0;
@@ -1247,14 +1247,14 @@ s32 WeldingGun_WeldPlates(u8* arg0, u8** arg1, s32 arg2, u8* arg3) {
     s32 idx;
     if (*(s32*)(arg0 + 0x290) == 0) {
         f32 dt = *(f32*)(gWorldState + 0xC);
-        idx = RaySceneTest(gWorldState);
+        idx = Experiment_GetGrade(gWorldState);
         f32 v = *(f32*)(arg0 + 0x298) + dt * lbl_80347498[idx];
         *(f32*)(arg0 + 0x298) = v;
         if (v > 1.0f) *(f32*)(arg0 + 0x298) = 1.0f;
     } else {
         f32 dt = *(f32*)(gWorldState + 0xC);
-        idx = RaySceneTest(gWorldState);
-        f32 v = *(f32*)(arg0 + 0x298) - dt * lbl_803474A8[idx];
+        idx = Experiment_GetGrade(gWorldState);
+        f32 v = *(f32*)(arg0 + 0x298) - dt * gWeldingGunDrainRateByGrade[idx];
         *(f32*)(arg0 + 0x298) = v;
         if (v < 0.0f) *(f32*)(arg0 + 0x298) = 0.0f;
     }
@@ -1476,7 +1476,7 @@ void WeldingPlate_SetVisibleMode(u8* arg0, s32 arg1) {
 }
 
 // 0x8007CED8
-// Resets the ray-probe block and stores the two per-hit-type float values looked up from RaySceneTest.
+// Resets the ray-probe block and stores the two per-hit-type float values looked up from Experiment_GetGrade.
 u8* WeldingMeter_Construct(u8* arg0) {
     s32 hit;
     *(f32*)(arg0 + 0x0) = lbl_805FD748;
@@ -1486,7 +1486,7 @@ u8* WeldingMeter_Construct(u8* arg0) {
     *(s32*)(arg0 + 0x10) = 0;
     *(f32*)(arg0 + 0x14) = lbl_805FD74C;
     *(s32*)(arg0 + 0x20) = 0;
-    hit = RaySceneTest(arg0);
+    hit = Experiment_GetGrade(arg0);
     *(f32*)(arg0 + 0x18) = lbl_803474D8[hit];
     *(f32*)(arg0 + 0x1C) = lbl_803474E8[hit];
     return arg0;
@@ -1572,7 +1572,7 @@ void WeldingMeter_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x10) = 0;
     *(s32*)(arg0 + 0x20) = 0;
     *(f32*)(arg0 + 0x14) = 50.0f;
-    s32 idx = RaySceneTest(arg0);
+    s32 idx = Experiment_GetGrade(arg0);
     *(f32*)(arg0 + 0x18) = lbl_803474D8[idx];
     *(f32*)(arg0 + 0x1C) = lbl_803474E8[idx];
 }

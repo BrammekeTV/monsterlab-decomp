@@ -67,7 +67,7 @@ extern f32 lbl_805FD508;            // 0x805FD508 (1.0)
 
 void* EventPost(s32 id, void* sender);                                // 0x801F3918
 
-s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
+s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
 
@@ -135,7 +135,7 @@ void  QuatFromMtx(Quat* out, const f32 m[12]);                          // 0x801
 
 u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 
-s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
+s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 void BufferFree(void* p);
 
@@ -818,7 +818,7 @@ void Prop_UpdateLocatorBeams(u8* self) {
         Vec3 axis = QuatGetAxisY((const Quat*)(self + 0x17C));
         f32 end[3] = { p[0] + axis.x * 60.0f, p[1] + axis.y * 60.0f, p[2] + axis.z * 60.0f };
         f32 hit[3];
-        if (fn_80138C40(gWorldState, p, end, hit, NULL, 1, 0) != 0) {
+        if (World_SegmentQuery(gWorldState, p, end, hit, NULL, 1, 0) != 0) {
             end[0] = hit[0];
             end[1] = hit[1];
             end[2] = hit[2];
@@ -905,7 +905,7 @@ void Prop_AttachProjectile(u8* p, u8* obj, u8* spec) {
     zero[2] = 0.0f;
     zero[1] = 0.0f;
     zero[0] = 0.0f;
-    fn_80065200(*(u8**)(p + 0x160), entry, zero, NULL, 0, 0x80, 0x80);
+    Prop_OnHit(*(u8**)(p + 0x160), entry, zero, NULL, 0, 0x80, 0x80);
     QuatFromMtx((Quat*)(*(u8**)(*(u8**)(p + 0x160) + 4) + 0xc),
                 (const f32*)(*(u8**)(p + 0x98) + *(s32*)(p + 0x164) * 0xc8 + 0x38));
 }

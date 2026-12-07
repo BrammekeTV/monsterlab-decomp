@@ -7,7 +7,7 @@ void EulerToQuat(Quat* out, const Vec3* euler);                                 
 
 u32  RandomU32(void);
 void GameEntity_Reset(u8* p, s32 a, s32 b);                                                       // 0x80062DC4
-s32  fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);              // 0x80138C40
+s32  World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);              // 0x80138C40
 void Quat_GetMatrixAxis(f32* out, u8* quat);                                                        // 0x801455E0
 s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                                            // 0x8018BDE0
 s32  fn_801AC6B4(u8* a, u8* b, u8* obj);                                                     // 0x801AC6B4
@@ -296,7 +296,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
             end[0] = pos[0] - off[0];
             end[1] = pos[1] - off[1];
             end[2] = pos[2] - off[2];
-            if (fn_80138C40(gWorldState, pos, end, hit, NULL, 0, 0) != 0) {
+            if (World_SegmentQuery(gWorldState, pos, end, hit, NULL, 0, 0) != 0) {
                 u8* t = *(u8**)(p + 0x4);
                 f32 dz = *(f32*)(t + 0x8) - hit[2];
                 if (dz < 1.0f) {
@@ -538,7 +538,7 @@ void fn_8006784C(u8* p) {
             end[2] = *(f32*)(tr + 0x8) + dz;
         }
         *(u32*)(p + 0x244) &= 0xFBFFFFFF;
-        if (fn_80138C40(gWorldState, start, end, hit, NULL, 0, 0) == 0) return;
+        if (World_SegmentQuery(gWorldState, start, end, hit, NULL, 0, 0) == 0) return;
 
         {
             u32 mat = (*(u32*)((u8*)hit + 0x48) >> 12) & 0xF;

@@ -1,7 +1,7 @@
 // PC port: the mod tool's model view (include/port/port_modtool.h, docs/concepts/mod-tools.md).
 //
 // Finding the meshes of a zone image: a batch (docs/loader.md, "Batches of mesh parts") holds at +0x18 the
-// distance to its display list and at +0x24 the list's size; fn_801873C0 calls that list. Every list of the game
+// distance to its display list and at +0x24 the list's size; Sg_DrawRecordedMesh calls that list. Every list of the game
 // starts with the CP writes of its vertex format and array addresses (as tools/mods/blackhole/build_mod.py writes
 // one), so a list is read on its own. The array addresses are physical (0x1xxxxxxx); the zone's Wii address comes
 // from the meshes: a mesh part {material, batch} (mesh +0x70) points at a batch, so the address that makes the most
