@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "13:56",
+   "text": "93 more routines are named after the game's own classes: experiment win and lose phases, motion recognisers, render objects and collision shapes."
+  },
+  {
+   "date": "2026-12-07",
    "time": "13:43",
    "text": "A new checker compares how each routine uses the game's shared values with the original code, and caught three mistakes in our own decompiled code: the bug catching game's 'almost caught' moment now triggers like on the Wii, a world action reads the right place, and a counter reads its full value. Also 124 more routines are named after the game's own class names."
   },
