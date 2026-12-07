@@ -21,7 +21,7 @@ void IngredientSelection_SetFromRecipe(s32 a, u32 b);           // 0x801198A0
 s32  IngredientSelection_GetRecipe(void);                   // 0x80119FF4 (selected entry index)
 BOOL LabBooks_8011C214(u8* p);                  // 0x8011C214
 s32  fn_80120390(u8* recipes);            // 0x80120390
-u32  LabBooks_801203C0(u8* p);                  // 0x801203C0
+u32  fn_801203C0(u8* p);                  // 0x801203C0
 s32  fn_80120504(u8* p);                  // 0x80120504
 }
 
@@ -73,7 +73,7 @@ static bool ScreenIs(s32 screen, u32 hash) {
 void UpdateSelectedRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
     if (recipes != 0) {
-        u32 tier = LabBooks_801203C0(recipes);
+        u32 tier = fn_801203C0(recipes);
         s32 part = fn_80120504(recipes);
         IngredientSelection_SetFromRecipe(part, tier);
     }

@@ -22,7 +22,7 @@ void*  PartLoadIconModel(PartDef* def, s32 a);                                  
 void*  PartTextGetString(u8* out, s32 idx, u8* end);                              // 0x8011AEE8
 u8*    IngredientLoadInventoryIcon(s32 idx);                                                // 0x801189C4
 u8*    SecondaryIngredientLoadInventoryIcon(s32 idx);                                                // 0x80118B1C
-s32    LabBooks_80109A0C(s32 id);                                                 // 0x80109A0C
+s32    fn_80109A0C(s32 id);                                                 // 0x80109A0C
 s32    UIElement_Update(u8* arg0, f32 farg0);                                    // 0x8019B6CC (UI element base update)
 s32    UIText_SubstituteText(void* el);                                               // 0x8019EB94
 s32    UIText_WordWrap(void* el);                                               // 0x8019F5A8
@@ -241,7 +241,7 @@ void RecipesBook_Open(u8* p) {
             row = p + *(s32*)(p + 0x9260) * 0x3C;
             *(u8**)(row + 0x3C) = IngredientLoadInventoryIcon(iconIdx);
             row = p + *(s32*)(p + 0x9260) * 0x3C;
-            if (LabBooks_80109A0C((s32)(intptr_t)*(u8**)(row + 0x3C)) != 0) {  // lint:ok id slot, see LabBooks_80109A0C
+            if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x3C)) != 0) {  // lint:ok id slot, see fn_80109A0C
                 row = p + *(s32*)(p + 0x9260) * 0x3C;
                 *(u8**)(row + 0x38) = *(u8**)(row + 0x3C);
                 row = p + *(s32*)(p + 0x9260) * 0x3C;
@@ -275,7 +275,7 @@ void RecipesBook_Open(u8* p) {
                 u32 enhHash = *(u32*)(rec + 0x4);
                 *(u8**)(row + 0x48) = SecondaryIngredientLoadInventoryIcon(enhId);
                 row = p + *(s32*)(p + 0x9260) * 0x3C;
-                if (LabBooks_80109A0C((s32)(intptr_t)*(u8**)(row + 0x48)) != 0) {  // lint:ok id slot, see LabBooks_80109A0C
+                if (fn_80109A0C((s32)(intptr_t)*(u8**)(row + 0x48)) != 0) {  // lint:ok id slot, see fn_80109A0C
                     row = p + *(s32*)(p + 0x9260) * 0x3C;
                     *(u8**)(row + 0x44) = *(u8**)(row + 0x48);
                     row = p + *(s32*)(p + 0x9260) * 0x3C;
