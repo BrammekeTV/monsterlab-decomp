@@ -130,7 +130,7 @@ void Vec4RandomBetween(u8* arg0, u8* arg1, u8* arg2) {
 
 // 0x801D0580
 // Random vec4 in +-arg2[i], plus the offset vec4 at arg1+0x10, each component clamped to [farg0, farg1].
-void fn_801D0580(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
+void Vec4RandomSpreadClamped(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
     f32 x = RandSpread(*(f32*)(arg2 + 0x0));
     *(f32*)(arg0 + 0x0) = x;
     f32 y = RandSpread(*(f32*)(arg2 + 0x4));

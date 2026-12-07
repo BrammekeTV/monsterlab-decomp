@@ -73,40 +73,40 @@ void  fn_801CE2D4(u8* a, s32 flag);                               // 0x801CE2D4
 u32   fn_801CE2FC(u8* a);                                         // 0x801CE2FC
 void  fn_801CE308(u8* a, f32 v);                                  // 0x801CE308
 f32   fn_801CE310(u8* a);                                         // 0x801CE310
-f32   fn_801CE318(u8* proto);                                     // 0x801CE318
-f32   fn_801CE320(u8* node);                                      // 0x801CE320 (node life)
+f32   ParticleDef_GetLifetime(u8* proto);                                     // 0x801CE318
+f32   Particle_GetLifetime(u8* node);                                      // 0x801CE320 (node life)
 u8*   fn_801CE328(u8* node);                                      // 0x801CE328 (pointer at +0x90)
 void  fn_801CE330(u8* list, u8* vec);                             // 0x801CE330
 u8*   fn_801CE380(u8* node);                                      // 0x801CE380 (value at +0x94)
 u8*   fn_801CE388(u8* a);                                         // 0x801CE388 (a + 0x20)
-u8*   fn_801CE390(u8* a);                                         // 0x801CE390 (a + 0x30)
+u8*   Particle_GetVelocity(u8* a);                                         // 0x801CE390 (a + 0x30)
 f32   fn_801CE398(u8* a);                                         // 0x801CE398
-u8*   fn_801CE3A0(u8* proto);                                     // 0x801CE3A0 (proto + 0xBC)
-f32   fn_801CE3A8(u8* node);                                      // 0x801CE3A8 (node max life)
+u8*   ParticleDef_GetColorCurve(u8* proto);                                     // 0x801CE3A0 (proto + 0xBC)
+f32   Particle_GetLifeLeft(u8* node);                                      // 0x801CE3A8 (node max life)
 void  fn_801CE3B0(u8* node, s32 bit);                             // 0x801CE3B0
-u8*   fn_801CE3C8(u8* a);                                         // 0x801CE3C8 (a + 0x40)
-void  fn_801CE3D0(u8* a, u8* b);                                  // 0x801CE3D0 (vec4 a *= b)
-u8*   fn_801CE414(u8* proto);                                     // 0x801CE414 (proto + 0xFC)
-u8*   fn_801CE41C(u8* a);                                         // 0x801CE41C (a + 0x50)
-f32   fn_801CE424(u8* obj);                                       // 0x801CE424
+u8*   Particle_GetColor(u8* a);                                         // 0x801CE3C8 (a + 0x40)
+void  Vec4MulComponents(u8* a, u8* b);                                  // 0x801CE3D0 (vec4 a *= b)
+u8*   ParticleDef_GetSizeCurve(u8* proto);                                     // 0x801CE414 (proto + 0xFC)
+u8*   Particle_GetSize(u8* a);                                         // 0x801CE41C (a + 0x50)
+f32   Emitter_GetScale(u8* obj);                                       // 0x801CE424
 f32   fn_801CE478(u8* a);                                         // 0x801CE478
 u8*   fn_801CE480(u8* proto);                                     // 0x801CE480 (proto + 0x14C)
 void  fn_801CE488(u8* node, u8* v);                               // 0x801CE488
 u8*   fn_801CE494(u8* node);                                      // 0x801CE494 (node + 0xA4)
 u8*   fn_801CE49C(u8* node);                                      // 0x801CE49C (node + 0xA8)
 void  fn_801CE4A4(u8* out, u8* obj);                              // 0x801CE4A4
-u8*   fn_801CE53C(u8* a);                                         // 0x801CE53C (a + 0x60)
-u8*   fn_801CE544(u8* a);                                         // 0x801CE544 (a + 0x70)
+u8*   Particle_GetRotation(u8* a);                                         // 0x801CE53C (a + 0x60)
+u8*   Particle_GetSpin(u8* a);                                         // 0x801CE544 (a + 0x70)
 void  Vec4ClampBetween(u8* out, u8* in, f32* lo, f32* hi);             // 0x801CE54C (per-component clamp)
 f32   fn_801CE6D0(u8* proto);                                     // 0x801CE6D0
 void  fn_801CE6D8(f32* out, f32* in);                             // 0x801CE6D8 (sin(pi/2 * in))
 u8*   fn_801CE718(u8* proto);                                     // 0x801CE718 (proto + 0x1C)
-f32   fn_801CE720(f32* out, f32* a, f32* b);                      // 0x801CE720 (min)
-void   fn_801CE740(u8* out, u8* v, u8* w);                         // 0x801CE740
-void  fn_801CE764(u8* node, f32 v);                               // 0x801CE764
-f32   fn_801CE76C(f32* out, f32* a, f32* b);                      // 0x801CE76C (max)
-void   fn_801CE78C(f32* out, f32* a, f32* b);                      // 0x801CE78C (a + b)
-void  fn_801CE7A0(f32* out, f32* in);                             // 0x801CE7A0 (sqrt, 0 for <= 0)
+f32   ScalarMin(f32* out, f32* a, f32* b);                      // 0x801CE720 (min)
+void   Vec4FromVec3AndW(u8* out, u8* v, u8* w);                         // 0x801CE740
+void  Particle_SetLifetime(u8* node, f32 v);                               // 0x801CE764
+f32   ScalarMax(f32* out, f32* a, f32* b);                      // 0x801CE76C (max)
+void   ScalarAdd(f32* out, f32* a, f32* b);                      // 0x801CE78C (a + b)
+void  ScalarSqrt(f32* out, f32* in);                             // 0x801CE7A0 (sqrt, 0 for <= 0)
 void  fn_801B72A0(u8* p, u8* target);                            // 0x801B72A0
 s32   fn_801FE308(u8* slot);                                     // 0x801FE308 (allocate voice for slot)
 void  fn_801FF2A8(u8* audio, s32 handle);                        // 0x801FF2A8
@@ -642,8 +642,8 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
     node = fn_801CC8AC(fn_801CC8A4(obj));
     while (node != NULL) {
         // Drop particles whose life ran out (only when the emitter has a life limit).
-        if (fn_801CE318(fn_80067844(obj)) > 0.0f) {
-            while (node != NULL && fn_801CE320(node) < 0.0f) {
+        if (ParticleDef_GetLifetime(fn_80067844(obj)) > 0.0f) {
+            while (node != NULL && Particle_GetLifetime(node) < 0.0f) {
                 u8* next = fn_801CC90C(fn_801CC8A4(obj), node);
                 fn_801D0B48(obj, node, mgr);
                 node = next;
@@ -674,14 +674,14 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
                 u8* p = fn_801CC8E0(node);
                 fn_8015FDA4((u8*)sp230, fn_801CBD28(obj), p);
                 fn_8015EC78((u8*)sp2A8, (u8*)sp230);
-                u8* v = fn_801CE390(node);
+                u8* v = Particle_GetVelocity(node);
                 u8* w = fn_801CE388(obj);
                 fn_8015FED8((u8*)sp210, fn_801CBD28(obj), w);
                 fn_8015FDA4((u8*)sp220, (u8*)sp210, v);
                 fn_8015EC78((u8*)sp298, (u8*)sp220);
             } else {
                 fn_8015EC78((u8*)sp2A8, fn_801CC8E0(node));
-                fn_8015EC78((u8*)sp298, fn_801CE390(node));
+                fn_8015EC78((u8*)sp298, Particle_GetVelocity(node));
             }
             f32 trailT = *(f32*)(*(u8**)(obj + 0x5C) + 0x1F0);
             u8* color = fn_801CC8E4(node);
@@ -691,35 +691,35 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
         // Keyframe tweening: when the particle's life crosses the next key time of the color (bit 0),
         // size (bit 1) and spin (bit 2) tracks, step the track forward.
         if (fn_801CC8C8(node, 0) == 0) {
-            f32 t = (1.0f - fn_801CE398(fn_801CE3A0(*(u8**)(obj + 0x5C)))) * fn_801CE3A8(node);
-            if (fn_801CE320(node) < t) {
+            f32 t = (1.0f - fn_801CE398(ParticleDef_GetColorCurve(*(u8**)(obj + 0x5C)))) * Particle_GetLifeLeft(node);
+            if (Particle_GetLifetime(node) < t) {
                 fn_801CE3B0(node, 0);
-                f32 life = fn_801CE3A8(node);
-                u8* dst = fn_801CE3C8(node);
-                fn_801C908C(fn_801CE3A0(*(u8**)(obj + 0x5C)), dst, life);
-                fn_801CE3D0(fn_801CE3C8(node), *(u8**)(obj + 0x70) + 4);
+                f32 life = Particle_GetLifeLeft(node);
+                u8* dst = Particle_GetColor(node);
+                fn_801C908C(ParticleDef_GetColorCurve(*(u8**)(obj + 0x5C)), dst, life);
+                Vec4MulComponents(Particle_GetColor(node), *(u8**)(obj + 0x70) + 4);
             }
         }
         if (fn_801CC8C8(node, 1) == 0) {
-            f32 t = (1.0f - fn_801CE398(fn_801CE414(*(u8**)(obj + 0x5C)))) * fn_801CE3A8(node);
-            if (fn_801CE320(node) < t) {
+            f32 t = (1.0f - fn_801CE398(ParticleDef_GetSizeCurve(*(u8**)(obj + 0x5C)))) * Particle_GetLifeLeft(node);
+            if (Particle_GetLifetime(node) < t) {
                 f32 sp6C, sp50;
                 fn_801CE3B0(node, 1);
-                f32 life = fn_801CE3A8(node);
-                u8* dst = fn_801CE41C(node);
-                fn_801C908C(fn_801CE414(*(u8**)(obj + 0x5C)), dst, life);
-                fn_8016F6F0((u8*)&sp6C, fn_801CE41C(node));
-                ScalarSet(&sp50, fn_801CE424(obj));
-                Vec3ScaleBy((Vec3*)fn_801CE41C(node), &sp50);
-                fn_8016EB60(fn_801CE41C(node), (u8*)&sp6C);
+                f32 life = Particle_GetLifeLeft(node);
+                u8* dst = Particle_GetSize(node);
+                fn_801C908C(ParticleDef_GetSizeCurve(*(u8**)(obj + 0x5C)), dst, life);
+                fn_8016F6F0((u8*)&sp6C, Particle_GetSize(node));
+                ScalarSet(&sp50, Emitter_GetScale(obj));
+                Vec3ScaleBy((Vec3*)Particle_GetSize(node), &sp50);
+                fn_8016EB60(Particle_GetSize(node), (u8*)&sp6C);
             }
         }
         if (fn_801CC8C8(node, 2) == 0) {
-            f32 t = (1.0f - fn_801CE478(fn_801CE480(*(u8**)(obj + 0x5C)))) * fn_801CE3A8(node);
-            if (fn_801CE320(node) < t) {
+            f32 t = (1.0f - fn_801CE478(fn_801CE480(*(u8**)(obj + 0x5C)))) * Particle_GetLifeLeft(node);
+            if (Particle_GetLifetime(node) < t) {
                 f32 sp68;
                 fn_801CE3B0(node, 2);
-                f32 life = fn_801CE3A8(node);
+                f32 life = Particle_GetLifeLeft(node);
                 fn_801C9148(fn_801CE480(*(u8**)(obj + 0x5C)), (u8*)&sp68, life);
                 fn_801CE488(node, (u8*)&sp68);
             }
@@ -728,9 +728,9 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
         // Integrate: color += colorRate*dt, size += sizeRate*dt, spin, velocity += gravity*dt, drag.
         {
             f32 sp200[4], sp1F0[4];
-            fn_8015FDE8((u8*)sp200, fn_801CE3C8(node), &dtScalar);
+            fn_8015FDE8((u8*)sp200, Particle_GetColor(node), &dtScalar);
             fn_8015FFEC(fn_801CC8E4(node), (u8*)sp200);
-            fn_8015FDE8((u8*)sp1F0, fn_801CE41C(node), &dtScalar);
+            fn_8015FDE8((u8*)sp1F0, Particle_GetSize(node), &dtScalar);
             fn_8015FFEC(fn_801CC8EC(node), (u8*)sp1F0);
         }
         {
@@ -740,16 +740,16 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
         }
         {
             f32 sp1D0[4], sp1E0[4], sp48, sp4C;
-            ScalarSet(&sp48, fn_801CE424(obj));
+            ScalarSet(&sp48, Emitter_GetScale(obj));
             ScalarMul(&sp4C, &sp48, &dtScalar);
             fn_801CE4A4((u8*)sp1D0, obj);
             fn_8015FDE8((u8*)sp1E0, (u8*)sp1D0, &sp4C);
-            fn_8015FFEC(fn_801CE390(node), (u8*)sp1E0);
+            fn_8015FFEC(Particle_GetVelocity(node), (u8*)sp1E0);
         }
         if (fn_801CBD38(*(u8**)(obj + 0x5C)) == 0) {
             f32 sp1C0[4];
-            fn_8015FDE8((u8*)sp1C0, fn_801CE544(node), &dtScalar);
-            fn_8015FFEC(fn_801CE53C(node), (u8*)sp1C0);
+            fn_8015FDE8((u8*)sp1C0, Particle_GetSpin(node), &dtScalar);
+            fn_8015FFEC(Particle_GetRotation(node), (u8*)sp1C0);
         }
         {
             f32 sp40, sp44, sp1B0[4];
@@ -813,12 +813,12 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
                 Vec3MulScalar(&spFC, &spF0, &sp28);
                 Vec3MulScalar(&sp108, &spFC, &dtScalar);
                 fn_80082BE0((u8*)sp118, (u8*)&sp108);
-                fn_8015FFEC(fn_801CE390(node), (u8*)sp118);
+                fn_8015FFEC(Particle_GetVelocity(node), (u8*)sp118);
             }
         }
         {
             f32 spE0[4];
-            fn_8015FDE8((u8*)spE0, fn_801CE390(node), &dtScalar);
+            fn_8015FDE8((u8*)spE0, Particle_GetVelocity(node), &dtScalar);
             fn_8015FFEC(fn_801CC8E0(node), (u8*)spE0);
         }
 
@@ -826,8 +826,8 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
         if (*(f32*)fn_801CE494(node) > 0.0f) {
             f32 sp60, sp5C, sp1C, sp20, sp24, sp58, sp18, spA8[4];
             Vec3 sp268, sp25C, spD0, spB8, spC4;
-            fn_8016F6F0((u8*)&sp60, fn_801CE390(node));
-            fn_80082F20((u8*)&sp268, fn_801CE390(node));
+            fn_8016F6F0((u8*)&sp60, Particle_GetVelocity(node));
+            fn_80082F20((u8*)&sp268, Particle_GetVelocity(node));
             Vec3Assign(&sp25C, &sp268);
             fn_800636A0();
             Vec3NormalizeGetLength(&spD0, &sp25C, &sp5C);
@@ -836,18 +836,18 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             ScalarSet(&sp20, *(f32*)fn_801CE494(node));
             ScalarMul(&sp24, &sp20, &dtScalar);
             ScalarMul(&sp58, &sp24, &sp1C);
-            fn_801CE720(&sp18, &sp58, &sp5C);
+            ScalarMin(&sp18, &sp58, &sp5C);
             ScalarCopy((u8*)&sp58, (u8*)&sp18);
             Vec3MulScalar(&spB8, &sp25C, &sp58);
             Vec3Sub(&spC4, &sp268, &spB8);
             Vec3Copy(&sp268, &spC4);
-            fn_801CE740((u8*)spA8, (u8*)&sp268, (u8*)&sp60);
-            fn_8015EC78(fn_801CE390(node), (u8*)spA8);
+            Vec4FromVec3AndW((u8*)spA8, (u8*)&sp268, (u8*)&sp60);
+            fn_8015EC78(Particle_GetVelocity(node), (u8*)spA8);
         }
 
         // Age the particle and track the maximum squared distance from the emitter.
-        if (fn_801CE318(fn_80067844(obj)) > 0.0f) {
-            fn_801CE764(node, fn_801CE320(node) - dt);
+        if (ParticleDef_GetLifetime(fn_80067844(obj)) > 0.0f) {
+            Particle_SetLifetime(node, Particle_GetLifetime(node) - dt);
         }
         {
             Vec3 sp250;
@@ -865,7 +865,7 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
                 Vec3Copy(&sp250, &sp90);
             }
             fn_8016F718((u8*)&sp54, (u8*)&sp250);
-            fn_801CE76C(&sp14, &zero74, &sp54);
+            ScalarMax(&sp14, &zero74, &sp54);
             ScalarCopy((u8*)&zero74, (u8*)&sp14);
         }
         node = fn_801CC90C(fn_801CC8A4(obj), node);
@@ -874,8 +874,8 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
     {
         f32 sp8, spC, sp10;
         ScalarSet(&sp8, *(f32*)(*(u8**)(obj + 0x5C) + 0x1E4));
-        fn_801CE7A0(&spC, &zero74);
-        fn_801CE78C(&sp10, &spC, &sp8);
+        ScalarSqrt(&spC, &zero74);
+        ScalarAdd(&sp10, &spC, &sp8);
         fn_8016EB60(obj + 0x10, (u8*)&sp10);
     }
 }

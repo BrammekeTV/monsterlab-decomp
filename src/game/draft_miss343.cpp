@@ -232,7 +232,7 @@ void fn_801CE3B0(u8* arg0, s32 arg1) {
 }
 
 // 0x801CE3D0
-void fn_801CE3D0(u8* arg0, u8* arg1) {
+void Vec4MulComponents(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) * *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) * *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x8) = *(f32*)(arg0 + 0x8) * *(f32*)(arg1 + 0x8);
@@ -240,7 +240,7 @@ void fn_801CE3D0(u8* arg0, u8* arg1) {
 }
 
 // 0x801CE424
-f32 fn_801CE424(u8* arg0) {
+f32 Emitter_GetScale(u8* arg0) {
     s32 t = *(s32*)(arg0 + 0x74);
     if (t != 0) {
         f32 scale = fn_801A9114(t);
@@ -277,7 +277,7 @@ void fn_801CE6D8(f32* arg0, f32* arg1) {
 }
 
 // 0x801CE7A0
-void fn_801CE7A0(f32* arg0, f32* arg1) {
+void ScalarSqrt(f32* arg0, f32* arg1) {
     f32 x = *arg1;
     f32 r = lbl_805FFDF0;
     if (x > lbl_805FFDF0) {

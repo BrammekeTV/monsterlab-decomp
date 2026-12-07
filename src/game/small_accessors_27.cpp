@@ -220,7 +220,7 @@ extern "C" f32 fn_8015FD74(u8* a3, u8* a4) {
 
 // Smaller of two floats (the second when they compare equal), stored and returned.
 // 0x801CE720
-extern "C" f32 fn_801CE720(u8* a3, u8* a4, u8* a5) {
+extern "C" f32 ScalarMin(u8* a3, u8* a4, u8* a5) {
     f32 a = *(f32*)a4;
     f32 b = *(f32*)a5;
     f32 r = (a >= b) ? b : a;
@@ -230,7 +230,7 @@ extern "C" f32 fn_801CE720(u8* a3, u8* a4, u8* a5) {
 
 // Larger of two floats (the second when they compare equal), stored and returned.
 // 0x801CE76C
-extern "C" f32 fn_801CE76C(u8* a3, u8* a4, u8* a5) {
+extern "C" f32 ScalarMax(u8* a3, u8* a4, u8* a5) {
     f32 a = *(f32*)a4;
     f32 b = *(f32*)a5;
     f32 r = (a <= b) ? b : a;
