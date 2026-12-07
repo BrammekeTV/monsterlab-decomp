@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "13:26",
+   "text": "50 more routines have proper names: the recipe book, the on-screen text queue, status flags and the music (MIDI) player."
+  },
+  {
+   "date": "2026-12-07",
    "time": "13:13",
    "text": "Every one of the game's 8548 routines is now written by hand: the last two generated stand-ins (a hardware register read and the save-name helper) are gone. 74 more routines have proper names, among them the cameras, the object database and the gesture test."
   },
