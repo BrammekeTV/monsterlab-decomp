@@ -121,7 +121,7 @@ extern f32 lbl_805FD5A4;                   // -0.0001f
 extern f32 lbl_805FD5A8;                   // 1.0f
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 void  Projectile_GetLaunchDirection(f32* out, u8* ent, u8* loc, u32 hash);    // 0x800E9E54
-s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
+s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 void* SpawnHelper(void* owner, s32 arg);                    // 0x8000C478
 u32   RandomU32(void);                                      // 0x80143460
 extern f32 lbl_805FEB04;                   // 1.0f
@@ -627,7 +627,7 @@ void SpawnProjectileAtChild(void* a0, u32 a1, u32 a2, u32 a3) {
                 vel[0] *= speed;
                 vel[1] *= speed;
                 vel[2] *= speed;
-                fn_80065200(proj, loc + 0x24, vel, e, 0, 0x4000, 0x4000);
+                Prop_OnHit(proj, loc + 0x24, vel, e, 0, 0x4000, 0x4000);
                 return;
             }
         }
@@ -639,11 +639,11 @@ void SpawnProjectileAtChild(void* a0, u32 a1, u32 a2, u32 a3) {
             vel[0] *= speed;
             vel[1] *= speed;
             vel[2] *= speed;
-            fn_80065200(proj, loc + 0x24, vel, e, 0, 0x4000, 0x4000);
+            Prop_OnHit(proj, loc + 0x24, vel, e, 0, 0x4000, 0x4000);
             return;
         }
     }
-    fn_80065200(proj, loc + 0x24, vel, e, 0, 0, 0);
+    Prop_OnHit(proj, loc + 0x24, vel, e, 0, 0, 0);
 }
 
 // 0x801EDF58

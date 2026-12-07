@@ -62,8 +62,8 @@ u8* ThrowRecognizer_Construct(u8* p, s32 a4);                             // 0x8
 void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                      // 0x801F94B0
 u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                     // 0x801F9544
 void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                      // 0x801FAAE0
-u8*   fn_802168DC(u8* p);                                             // 0x802168DC
-void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+u8*   ExperimentResult_Init(u8* p);                                             // 0x802168DC
+void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
 
 void* memset(void* p, int c, unsigned long n);
 
@@ -105,7 +105,7 @@ u8* fn_800756E0(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
     DrumMotionRecognizer_Construct(arg0 + 0x8C, *(s32*)(lbl_803C4298 + 0x38));
     DrumMotionRecognizer_Construct(arg0 + 0x14C, *(s32*)(lbl_803C4298 + 0x38));
-    fn_8032F1E8(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
+    __construct_array(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
     *(s32*)(arg0 + 0x5D4) = 0;
     for (u8* e = arg0 + 0x5D8; e < arg0 + 0x6B8; e += 0x38) {
         *(s32*)(e + 0x8) = 0;
@@ -152,7 +152,7 @@ u8* fn_80077D1C(u8* arg0) {
     fn_8007C4AC(arg0 + 0x1D0);
     fn_8007C4AC(arg0 + 0x210);
     *(s32*)(arg0 + 0x250) = 0;
-    fn_8032F1E8(arg0 + 0x258, (void (*)(void))fn_8007C4AC, (void (*)(void))Welding_DeletingDtor, 0x40, 0x14);
+    __construct_array(arg0 + 0x258, (void (*)(void))fn_8007C4AC, (void (*)(void))Welding_DeletingDtor, 0x40, 0x14);
     *(s32*)(arg0 + 0x758) = 0;
     *(void**)(arg0 + 0x75C) = NULL;
     *(void**)(arg0 + 0x760) = NULL;
@@ -320,10 +320,10 @@ u8* fn_8008ED38(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0xA4) = 0;
-    fn_8032F1E8(arg0 + 0xA8, (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void))RobotEvolutionRobot_Delete, 0x48, 3);
-    fn_8032F1E8(arg0 + 0x180, (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void))RobotEvolutionSmasher_Delete, 0x28, 3);
-    fn_8032F1E8(arg0 + 0x1F8, (void (*)(void))fn_80091D04, (void (*)(void))RobotEvolutionDoor_Delete, 0x14, 3);
-    fn_802168DC(arg0 + 0x2A8);
+    __construct_array(arg0 + 0xA8, (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void))RobotEvolutionRobot_Delete, 0x48, 3);
+    __construct_array(arg0 + 0x180, (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void))RobotEvolutionSmasher_Delete, 0x28, 3);
+    __construct_array(arg0 + 0x1F8, (void (*)(void))fn_80091D04, (void (*)(void))RobotEvolutionDoor_Delete, 0x14, 3);
+    ExperimentResult_Init(arg0 + 0x2A8);
     *(s32*)(arg0 + 0x354) = 1;
     *(s32*)(arg0 + 0x358) = 0;
     DirectionalSpikeRecognizer_Construct(arg0 + 0x35C, *(s32*)(lbl_803C4298 + 0x38));
@@ -383,7 +383,7 @@ u8* fn_800940BC(u8* arg0) {
     *(f32*)(arg0 + 0x378) = 0.0f;
     *(f32*)(arg0 + 0x368) = 2.3283064e-10f * (f32)rnd;
     *(s32*)(arg0 + 0x37C) = 0;
-    fn_8032F1E8(arg0 + 0x384, (void (*)(void))fn_80097574, (void (*)(void))fn_80097590, 0x20, 0x1B);
+    __construct_array(arg0 + 0x384, (void (*)(void))fn_80097574, (void (*)(void))fn_80097590, 0x20, 0x1B);
     for (s32 o = 0x9C; o < 0x1D8; o += 4) *(s32*)(arg0 + o) = 0;
     ReactorLeak_Init(arg0);
     fn_80075264(arg0, 0x3A3);

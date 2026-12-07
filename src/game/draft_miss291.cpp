@@ -30,7 +30,7 @@ void  SysRequestExit(int mode);                                    // 0x80142DE8
 void  Fader_Update(f32 dt);                                         // 0x801D5F98
 f64   fn_8033F45C(f64 x);                                          // 0x8033F45C (sqrt)
 BOOL  NetDriver_IsServerOrOffline(void);                                           // 0x801F5220
-s32   fn_8000AF80(u8* ctx, s32 a, s32 b, s32 c);                   // 0x8000AF80
+s32   Game_AdjustPauseCounter(u8* ctx, s32 a, s32 b, s32 c);                   // 0x8000AF80
 void  fn_801DFB58(u8* cmd, s32 mode);                              // 0x801DFB58
 void  fn_8012AAD8(void* world);                                    // 0x8012AAD8
 
@@ -103,7 +103,7 @@ static inline BOOL HandoffQueueEmpty(u8* s) {
 // 0x8000B340
 // Movie hand-off state machine (state at +0x50): drains the queued commands, waits for them to
 // be consumed, and finally resets the session.
-void fn_8000B340(u8* s) {
+void MovieHandOff_Update(u8* s) {
     if (!NetDriver_IsServerOrOffline()) return;
     switch (*(s32*)(s + 0x50)) {
     case 1:
@@ -112,7 +112,7 @@ void fn_8000B340(u8* s) {
         *(s32*)(s + 0x130) = 0;
         *(s32*)(s + 0x134) = 0;
         if (!HandoffQueueEmpty(s)) {
-            fn_8000AF80(s, 1, 1, 0);
+            Game_AdjustPauseCounter(s, 1, 1, 0);
             *(s32*)(s + 0x50) = 2;
         } else {
             *(s32*)(s + 0x50) = 0;
@@ -159,7 +159,7 @@ void fn_8000B340(u8* s) {
         }
         break;
     case 6:
-        fn_8000AF80(s, 0, 0, 0);
+        Game_AdjustPauseCounter(s, 0, 0, 0);
         *(s32*)(s + 0x50) = 0;
         *(s32*)(s + 0x12c) = 0;
         *(s32*)(s + 0x130) = 0;

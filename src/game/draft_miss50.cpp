@@ -37,7 +37,7 @@ extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 
 void  QuestCounterState_FrameUpdate(f32 dt);                              // 0x800E6360
 void  fn_8003CF7C(f32 dt);                              // 0x8003CF7C
-void  fn_8012570C(f32 dt);                              // 0x8012570C
+void  ExplorationMarkers_Update(f32 dt);                              // 0x8012570C
 void  fn_800D3818(u8* objDb, f32 dt);                              // 0x800D3818
 void  fn_800D6E14(f32 dt);                              // 0x800D6E14
 void fn_8010A678(void);                              // 0x8010A678
@@ -56,8 +56,8 @@ void  WorldTick(u8* world, f32 dt);                     // 0x8012AB00
 void  ZoneEffectsUpdate(void* effects, f32 dt);         // 0x801E97FC
 u8*   fn_8015EC9C(u8* tbl, f32 a, f32 b);               // 0x8015EC9C
 void  SetMusicLevelClamped(f32 v);                               // 0x8020B024
-void  fn_8020B078(f32 v);                               // 0x8020B078
-void  fn_8020B160(f32 v);                               // 0x8020B160
+void  SetMasterVolumeFractionClamped(f32 v);                               // 0x8020B078
+void  SetVoiceLevelClamped(f32 v);                               // 0x8020B160
 
 BOOL  MonsterHasPart(u8* m, const PartInstance* p);
 u32    fn_8021EE94(u8* p);                               // 0x8021EE94
@@ -302,7 +302,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
         }
         WorldTick(gWorldState, dt);
         fn_8003CF7C(dt);
-        fn_8012570C(dt);
+        ExplorationMarkers_Update(dt);
         u8* mini = gCurrentExperiment;
         if (mini != NULL && lbl_805FB130 == 0) {
             typedef void (*Fn)(u8*, f32);
@@ -446,9 +446,9 @@ void fn_80013D54(u8* r) {
     *(s32*)(r + 0x0) = 4;
     SetMusicLevelClamped((f32)4 / 10.0f);
     *(s32*)(r + 0x8) = 5;
-    fn_8020B078((f32)5 / 10.0f);
+    SetMasterVolumeFractionClamped((f32)5 / 10.0f);
     *(s32*)(r + 0x4) = 7;
-    fn_8020B160((f32)7 / 10.0f);
+    SetVoiceLevelClamped((f32)7 / 10.0f);
     *(s32*)(r + 0xC) = 5;
     f32 t = (f32)5 / 10.0f;
     u8* w = *(u8**)gWorldState;
@@ -544,7 +544,7 @@ s32 fn_8001D104(u8* g) {
 // full health (the second record only in online battles) and continues in Battle_StoreFighters. When there
 // is no current battle (indices at gGame+0xD62C/0xD630 negative) it builds a preset monster 4
 // (field +0x44 = 6) to compare against the saved one, or calls fn_8003D964 without a saved monster.
-void fn_8003D580(u8* arg) {
+void Battle_SetupStoredFighters(u8* arg) {
     gStoredFighterA = 0;
     gStoredFighterB = 0;
     lbl_805FB030[0] = 0;

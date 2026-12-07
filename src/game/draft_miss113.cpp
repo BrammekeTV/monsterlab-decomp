@@ -30,7 +30,7 @@ void TextureRelease(void* tex);                                  // 0x80184028
 
 s32 WorldGetPhase(void* world);                                  // 0x800D83A8
 
-s32  fn_8000AF80(u8* ctx, s32 a, s32 b, s32 c);                 // 0x8000AF80
+s32  Game_AdjustPauseCounter(u8* ctx, s32 a, s32 b, s32 c);                 // 0x8000AF80
 void fn_8000B880(u8* ctx, s32 state);                            // 0x8000B880
 u32 fn_8000B888(u8* ctx);                                        // 0x8000B888
 u32 fn_8000B894(u8* ctx);                                        // 0x8000B894
@@ -39,7 +39,7 @@ s32 fn_8000B8CC(u8* ctx);                                        // 0x8000B8CC
 void fn_8000B948(u8* ctx);                                       // 0x8000B948
 void fn_8000B97C(u8* ctx);                                       // 0x8000B97C
 void fn_8000B98C(u8* ctx);                                       // 0x8000B98C
-void fn_8000BD88(u8* ctx);                                       // 0x8000BD88
+void ControllerPrompt_Update(u8* ctx);                                       // 0x8000BD88
 void fn_8000C17C(u8* ctx);                                       // 0x8000C17C
 void Game_UpdateMode(void);                                          // 0x8000D3AC
 
@@ -55,7 +55,7 @@ void Rend_NextDisplayList(void);                                          // 0x8
 s32 DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 s32 UIEngine_Update(u8* sets, f32 dt);                            // 0x8018CA38
 void UIEngine_ShowCursor(void* sets, s32 a);                             // 0x8018DBB8
-s32 fn_80198A8C(void* set, void* widget);                       // 0x80198A8C
+s32 UIScreenSet_RemoveWidget(void* set, void* widget);                       // 0x80198A8C
 BOOL ScreenSet_HasScreen(void* set, void* w);                            // 0x80198C34
 
 void fn_801B9C94(u8* mgr);                                       // 0x801B9C94
@@ -248,7 +248,7 @@ s32 ScoreCullCandidate(u8* ent, s32 unused, u8* rec) {
 // Per-frame controller poll: tracks the controller connect state on channel 0, counts down the
 // reconnect timer, and drives the "reconnect controller" prompt widget while the script
 // context is in state 5 or 7.
-void fn_8000B9CC(u8* ctx, f32 dt) {
+void ControllerPrompt_PollConnection(u8* ctx, f32 dt) {
     for (s32 i = 1; i <= 3; i++) {
         if (PadChannelState_Get(i) != 0) WPADDisconnect(i, 0);
     }
@@ -295,7 +295,7 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
     if (*(u8*)(ctx + 0x1C) != 0x2A) {
         if (*(s32*)(ctx + 0x158) != 0 || *(s32*)(ctx + 0x154) != 0) {
             fn_8000C17C(ctx);
-            fn_8000BD88(ctx);
+            ControllerPrompt_Update(ctx);
         }
     }
     s32 pending = *(s32*)(ctx + 0x158) != 0;
@@ -308,7 +308,7 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
         void* cur = ScreenSetsCurrent(gScreenSets);
         if (cur != 0) {
             void* w = ScreenSetFindWidget(cur, kHashCancelRing);
-            if (w != 0 && ScreenSet_HasScreen(cur, w) != 0) fn_80198A8C(cur, w);
+            if (w != 0 && ScreenSet_HasScreen(cur, w) != 0) UIScreenSet_RemoveWidget(cur, w);
             *(s32*)(ctx + 0x15C) = 0;
             UIEngine_ShowCursor(gScreenSets, 1);
         }
@@ -364,7 +364,7 @@ void Game_FrameUpdate(void) {
             if (*(s32*)(gScriptCtx + 0x18) == 5) {
                 EventMgrFilterQueue(gEventMgr, fn_8000F25C);
                 fn_8000B880(gScriptCtx, 7);
-                fn_8000AF80(gScriptCtx, 1, 0, 0);
+                Game_AdjustPauseCounter(gScriptCtx, 1, 0, 0);
             }
             GameFlowSignal(fn_8000B8CC(gScriptCtx), 0, 0);
             fn_8000B98C(gScriptCtx);
@@ -374,7 +374,7 @@ void Game_FrameUpdate(void) {
     } else if (fn_8000B894(gScriptCtx) != 0) {
         if (*(s32*)(gScriptCtx + 0x18) == 7 && fn_8000B8B8(gScriptCtx) != 0) {
             fn_8000B880(gScriptCtx, 5);
-            fn_8000AF80(gScriptCtx, 0, 0, 0);
+            Game_AdjustPauseCounter(gScriptCtx, 0, 0, 0);
             EventMgrRestoreQueue((u8*)gEventMgr);
             EventTargetList_FireNext();
         }

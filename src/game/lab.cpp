@@ -938,7 +938,7 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                       // 
 
 u8*    fn_8016B724(u8* obj, s32 a, const char* name);                  // 0x8016B724
 
-s32    fn_801E6BD0(void* pool, u32* key);                              // 0x801E6BD0
+s32    SirLoader_IsRequestDone(void* pool, u32* key);                              // 0x801E6BD0
 
 void   fn_80218588(u8* lab, s32 id);
 }
@@ -7078,7 +7078,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
     if (id > 0x7D0) return 1;
     if ((u32)lbl_805FB22C != (u32)id) return 0;
     u32 key = *(u32*)(gTextureSlots + ((u32)lbl_805FB22C << 6));
-    if (fn_801E6BD0(gIdPool, &key) == 0) return 0;
+    if (SirLoader_IsRequestDone(gIdPool, &key) == 0) return 0;
     u8 obj[12];
     u8* r = gTextureSlots + ((u32)lbl_805FB22C << 6);
     CheckWiiFileVersion(obj, gTextureLoadBuffer, *(s32*)(r + 4));
@@ -7107,7 +7107,7 @@ s32 IdNameRecord_Reset(s32 id) {
             gTextureSlotsInUse = gTextureSlotsInUse - 1;
         } else {
             u32 key = *(u32*)rec;
-            if (fn_801E6BD0(gIdPool, &key) == 0) {
+            if (SirLoader_IsRequestDone(gIdPool, &key) == 0) {
                 void* handle = *(void**)rec;
                 SirFinishLoad(gIdPool, &handle);
             }
@@ -7768,7 +7768,7 @@ void IngredientsBook_Update(u8* p) {
 // Looks up the inventory icon texture for a record: kind 0 uses the table at db+0x4F00 (0x10-byte
 // entries), kind 1 the table at db+0x5328 (0x18-byte entries). Tries "<prefix>inventory_icon_%03d"
 // (kind 0) / "<prefix>inventory_icon_sec_%03d" (kind 1) and falls back to the placeholder icon.
-void* fn_801186FC(u8* arg0) {
+void* InventoryIcon_Lookup(u8* arg0) {
     char buf[0x100];
     u8* rec;
     void* tex;

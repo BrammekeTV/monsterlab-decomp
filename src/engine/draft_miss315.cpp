@@ -43,7 +43,7 @@ void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
 void   fn_80151644(s32 a, s32 b, u8* quad);                      // 0x80151644
 void  fn_80154318(void);                                        // 0x80154318
-void  fn_80155724(u8* m);                                       // 0x80155724
+void  Rend_SetModelMatrix(u8* m);                                       // 0x80155724
 s32   DisplayList_BytesWritten(void* p);                                     // 0x8015BA30
 u8*   fn_8016EB20(u8* m);                                       // 0x8016EB20 (returns its argument)
 u8*   fn_8016EB4C(u8* m);                                       // 0x8016EB4C (returns m + 0x18)
@@ -255,7 +255,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     ShadowDepthWrite_Disable();
     u8* quads = fn_80044634(0x220);
     memcpy(quads, gBeamRingVerts, 0x220);
-    fn_80155724(sp108);
+    Rend_SetModelMatrix(sp108);
     if (arg4 != 0) {
         fn_80152620(0x98, 0x22, quads);
     } else {

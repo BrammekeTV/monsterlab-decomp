@@ -6,7 +6,7 @@ extern "C" {
 void*  MemAllocDefault(u32 size);                                              // 0x801D4650
 f32    cosf(f32 x);                                                            // 0x8033EC98 (MSL)
 f32    sinf(f32 x);                                                            // 0x8033F0A4 (MSL)
-s32    fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
+s32    World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void   ScreenText_DrawEntry(void* node);                                                // 0x80121B08
 void   NodePool_FreeItem(void* list, void* item);                                    // 0x801EBA20
 char*  fn_80338A9C(char* s, const char* delim);                                // 0x80338A9C (strtok)
@@ -100,7 +100,7 @@ void fn_8003EA7C(u8* arg0) {
 
 // 0x800DE2AC
 // Height of the ground below an actor's next position (negative = distance down), 0 if none.
-f32 fn_800DE2AC(u8* arg0) {
+f32 Actor_GroundHeightBelow(u8* arg0) {
     f32 hit[0x1B];
     u8* h = (u8*)hit;
     f32 a[3];
@@ -153,7 +153,7 @@ f32 fn_800DE2AC(u8* arg0) {
     *(s32*)(h + 0x60) = 0;
     *(s32*)(h + 0x64) = 0;
     *(s32*)(h + 0x68) = 0;
-    if (fn_80138C40(gWorldState, a, b, hit, NULL, 0, 0) != 0) {
+    if (World_SegmentQuery(gWorldState, a, b, hit, NULL, 0, 0) != 0) {
         res = a[2] - *(f32*)(h + 0x8);
     }
     if (res >= 0.0f) {

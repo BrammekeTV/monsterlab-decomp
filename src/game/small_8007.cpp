@@ -19,7 +19,7 @@ void  SaveRewardExperiment(u8* s, u32 experiment, BOOL a);       // 0x80224A34
 void  LabShowBattleResult(void* lab, const void* result);         // 0x802186D8
 void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);         // 0x801D6814
 void* fn_801DA758(void* v);                                       // 0x801DA758
-void* fn_800701A4(void);                                          // 0x800701A4
+void* Lab_GetHudConfig(void);                                          // 0x800701A4
 void  fn_80070FD8(u8* p);                                         // 0x80070FD8
 void  UIView_BeginFrame(u8* p);                                         // 0x80009840
 s32   Instructions_GetProgressFlagId(u8* p);                                         // 0x8007532C
@@ -85,7 +85,7 @@ void ExperimentBase_Reset(u8* p) {
 void* ExperimentHud_FindWidget(void) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return NULL;
-    u8* blk = (u8*)fn_800701A4();
+    u8* blk = (u8*)Lab_GetHudConfig();
     if (blk == NULL) return NULL;
     return ScreenSetFindWidget(set, *(u32*)blk);
 }
@@ -132,14 +132,14 @@ u8* Experiment_ApplyLevelCamera(void) {
 // 0x80074BD8
 // Pushes the experiment loading screen if the loading block has its flag set.
 void PushExperimentLoadingScreen(void) {
-    u8* blk = (u8*)fn_800701A4();
+    u8* blk = (u8*)Lab_GetHudConfig();
     if (*(s32*)(blk + 8) != 0) UIScreen_Push(0x6825C6AEu);
 }
 
 // 0x80074C38
 // Starts the experiment loading music if the loading block has a track set.
 void StartExperimentLoadingMusic(void) {
-    u8* blk = (u8*)fn_800701A4();
+    u8* blk = (u8*)Lab_GetHudConfig();
     u32 track = *(u32*)(blk + 0xC);
     if (track != 0) app_PlayMusic(track, lbl_805FD638);
 }

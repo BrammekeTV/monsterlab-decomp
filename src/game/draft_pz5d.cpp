@@ -42,7 +42,7 @@ u32  fn_80174A60(s32 base, s32 i);          // 0x80174A60 (leaf: base + i*12 + 0
 s32  fn_801CB938(void);                     // 0x801CB938 (leaf)
 u32  fn_801CB95C(s32 base, s32 i);          // 0x801CB95C (leaf: base + i*16 + 0xC0)
 u32  fn_801CB96C(u8* list);                 // 0x801CB96C (leaf)
-void fn_801CB988(u8* e);                    // 0x801CB988
+void Entity_TestCameraPlanes(u8* e);                    // 0x801CB988
 u32  fn_801CBCDC(s32 list, u8* e);          // 0x801CBCDC (leaf)
 s32  fn_801CBCF8(u8* p, s32 bit);           // 0x801CBCF8
 u32  fn_801CBD10(u8* a, u8* b);             // 0x801CBD10 (leaf)
@@ -145,7 +145,7 @@ extern "C" {
 // 0x80188768
 // Draws the rectangles of one UI layer list as quads (4 vertices of 0x18 bytes) into the display list,
 // scaled/offset by the rect at arg1+8 and flushed in batches of 32 quads. Does nothing if arg2 is set.
-void fn_80188768(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     if (arg2 != NULL) return;
     f32 scaleX = *(f32*)(arg1 + 0x8);
     f32 scaleY = *(f32*)(arg1 + 0xC);
@@ -776,7 +776,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
     u8* rec = recs;
     u8* ent = (u8*)(uintptr_t)fn_801CB96C(*(u8**)(arg0 + 0x18));
     while (ent != NULL) {
-        fn_801CB988(ent);
+        Entity_TestCameraPlanes(ent);
         u8* next = (u8*)(uintptr_t)fn_801CBCDC(*(s32*)(arg0 + 0x18), ent);
         if (fn_801CBCF8(ent, 5) == 0 && fn_801CBD10(arg0, ent) != 0) {
             Vec3 entPos, refPos;

@@ -178,7 +178,7 @@ void LabOnMaterialReward(u8* lab, s32 material, s32 kind, s32 amount) {
 // The experiment result record: four cleared slots (-1 ids, 0 count, -1.0 factor) at +0x0C,
 // +0x28, +0x44 and +0x60, ids -1 at +0x00 and +0xA8, the grade of the current experiment at
 // +0x04 and the three flag bytes at +0x08..+0x0A cleared.
-u8* fn_802168DC(u8* r) {
+u8* ExperimentResult_Init(u8* r) {
     *(s32*)r = -1;
     for (s32 k = 0; k < 4; k++) {
         u8* s = r + 0xC + k * 0x1C;

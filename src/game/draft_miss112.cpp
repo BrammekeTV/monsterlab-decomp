@@ -47,7 +47,7 @@ void  UISetText(void* el, const char* text, s32 a);
 void* UIWidgetFindChild(void* widget, u32 hash);                       // 0x80199AEC
 BOOL  WorldLoadLevelZones(s32 level);                                  // 0x80126AB0
 
-s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
+s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 void  fn_80133698(u8* world, s32 zone);                                // 0x80133698
 void  fn_80133840(u8* world, s32 zone);                                // 0x80133840
@@ -210,7 +210,7 @@ s32 NodeRef_IsValid(u8* ref) {
 // Initializes the five part slots of an opponent record from a spec: calls virtual +0xC first,
 // fills each slot's inline PartInstance (def, quality, tier, defect, enhancement), sets every
 // part to full health, then copies the id, the two flags and the spec power.
-void fn_8020EDF0(u8* dst, u8* src) {
+void Opponent_InitPartSlots(u8* dst, u8* src) {
     struct SlotSrc { u8 def, quality, tier, defect, enh; };
     static const SlotSrc kSlots[5] = {
         {0x14, 0x35, 0x3F, 0x20, 0x44},
@@ -321,7 +321,7 @@ void FireShotAtFeet(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) 
         dir[1] = dy * inv;
         dir[2] = dz * inv;
     }
-    fn_80065200(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
+    Prop_OnHit(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
 }
 
 // 0x800743E0

@@ -205,7 +205,7 @@ BOOL ZoneIsLoaded(void* world, s32 zone);                                       
 
 void fn_80137684(u8* world, s32 slot);                                              // 0x80137684
 
-s32 fn_8018CF1C(void* sets, void* widget);                                         // 0x8018CF1C
+s32 UIScreen_RemoveFocusEntry(void* sets, void* widget);                                         // 0x8018CF1C
 
 void fn_801C83AC(u8* mgr, u8* item);                                                // 0x801C83AC
 
@@ -1160,7 +1160,7 @@ void World_FinishZoneLoad(u8* self, s32 idx) {
     }
     fn_8020A68C(zone);
     if (*(u8**)(z + 0x100) != NULL) {
-        fn_8018CF1C(gScreenSets, *(u8**)(z + 0x100));
+        UIScreen_RemoveFocusEntry(gScreenSets, *(u8**)(z + 0x100));
         *(u8**)(z + 0x100) = NULL;
     }
     ScopedLockDtor(&lockA, -1);
@@ -1607,7 +1607,7 @@ s32 ScreenSet_Draw(u8* set, s32 pass) {
 // Pushes a screen onto the screen set's stack (up to the count at +0x60, entries from +0x40).
 // Logs the push, refuses with -1 if the screen is already on the stack, otherwise activates it
 // (virtual slot 0x2C of the vtable at +0x138), registers its callback, and refreshes the set.
-s32 fn_801987BC(u8* arg0, u8* arg1) {
+s32 UIScreenSet_PushScreen(u8* arg0, u8* arg1) {
     char buf[64];
     memset(buf, 0, sizeof(buf));
     SysSprintf(buf, "PushScreen, Screen: %d", *(s32*)(arg1 + 0x0));
@@ -2397,7 +2397,7 @@ extern "C" void fn_801E5480(u8* a3, s32 a4) {
 extern "C" {
 // 0x801E5488
 // Registers the global object at gAsyncFileQueue with its destructor fn_801E54A4 (tail call).
-void fn_801E5488(void) {
+void AsyncFileQueue_StaticInit(void) {
     __register_global_object(gAsyncFileQueue, (void (*)(void*))fn_801E54A4, lbl_8048A8A8);
 }
 

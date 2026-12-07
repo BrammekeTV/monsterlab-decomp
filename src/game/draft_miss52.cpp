@@ -46,7 +46,7 @@ void  PartSetHealth(PartInstance* p, s32 hp);
 void  LimbStatusInit(u8** field, PartInstance** part);                  // 0x80214A58
 
 u8* fn_8020EAD4(u8* arg0);                                             // 0x8020EAD4
-void  fn_8020EDF0(u8* dst, u8* src);                                    // 0x8020EDF0
+void  Opponent_InitPartSlots(u8* dst, u8* src);                                    // 0x8020EDF0
 void  OwnedMonster_Delete(u8* p, s32 del);                                      // 0x8020EB44
 void  Battle_StoreFighters(u8* a, u8* b, u8* c);                                 // 0x8003E000
 void  fn_80133698(void* world, s32 zone);                               // 0x80133698
@@ -286,9 +286,9 @@ void fn_8003D964(u8* obj) {
     *(s32*)(t1 + 0x2c) = lbl_805F84E8;
     *(s32*)(t1 + 0x0c) = lbl_805F84E4;
     memcpy(t2, tmpl + 0xd8, 0x48);
-    fn_8020EDF0(a, t1);
+    Opponent_InitPartSlots(a, t1);
     *(s32*)(a + 0x44) = 6;
-    fn_8020EDF0(b, t2);
+    Opponent_InitPartSlots(b, t2);
     *(s32*)(b + 0x44) = 6;
     Battle_StoreFighters(obj, a, b);
     OwnedMonster_Delete(b, -1);

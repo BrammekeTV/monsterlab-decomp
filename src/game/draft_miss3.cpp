@@ -28,7 +28,7 @@ s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
 void  fn_801B75AC(void* p);                                       // 0x801B75AC
-void  fn_801C7E9C(u8* item, u8* mgr);                             // 0x801C7E9C
+void  EffectItem_Detach(u8* item, u8* mgr);                             // 0x801C7E9C
 
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
 void  NodePool_FreeItem(void* list, void* item);                        // 0x801EBA20
@@ -309,7 +309,7 @@ void fn_801C83AC(u8* mgr, u8* item) {
     if (item == NULL) return;
     for (s32 i = 0; i < *(s32*)(item + 0xC); i++) {
         u8* m = *(u8**)(item + 0x14 + i * 4);
-        if (m != NULL) fn_801C7E9C(m, mgr);
+        if (m != NULL) EffectItem_Detach(m, mgr);
     }
     if (*(u8*)(item + 0x8) != 0) return;
     s32* link = *(s32**)(item + 0x0);
@@ -332,7 +332,7 @@ void fn_801C849C(u8* mgr, u8* item) {
     if (*(u8*)(item + 0x8) != 0) return;
     for (s32 i = 0; i < *(s32*)(item + 0xC); i++) {
         u8* m = *(u8**)(item + 0x14 + i * 4);
-        if (m != NULL && ((*(u32*)(*(u8**)(m + 0x5C) + 0x1A8) >> 8) & 1)) fn_801C7E9C(m, mgr);
+        if (m != NULL && ((*(u32*)(*(u8**)(m + 0x5C) + 0x1A8) >> 8) & 1)) EffectItem_Detach(m, mgr);
     }
     if (*(u8*)(item + 0x8) != 0) return;
     s32* link = *(s32**)(item + 0x0);

@@ -13,7 +13,7 @@ u32 fn_80184278(u8* p);                                     // 0x80184278 (retur
 
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
-void  fn_801C7E9C(u8* item, u8* mgr);                         // 0x801C7E9C
+void  EffectItem_Detach(u8* item, u8* mgr);                         // 0x801C7E9C
 void  fn_801C9B60(u8* p, f32 dt);                             // 0x801C9B60
 void  ParticleEmitter_UpdateParticles(u8* node, u8* mgr, f32 dt);                           // 0x801CD790
 void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                 // 0x801D6A4C
@@ -43,7 +43,7 @@ void Challenge_ReleaseSlot(u8* p, s32 slot) {
         while (node != NULL) {
             u8* l = *(u8**)(node - 4);
             u8* next = l ? l + 8 : NULL;
-            if (slot == *(s32*)(node + 0x7c)) fn_801C7E9C(node, p);
+            if (slot == *(s32*)(node + 0x7c)) EffectItem_Detach(node, p);
             node = next;
         }
     }

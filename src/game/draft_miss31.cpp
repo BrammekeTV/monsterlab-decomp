@@ -1,5 +1,5 @@
 // Missing functions batch 31: lightning-manager part selection (LT_SelectPartIndex), combat part set-up
-// (CharacterBuildFighter), string table lookup (PartTextGetString), screen widget removal (fn_80198A8C), the engine
+// (CharacterBuildFighter), string table lookup (PartTextGetString), screen widget removal (UIScreenSet_RemoveWidget), the engine
 // memory allocator (MemAlloc / MemFree), effect slot removal (AttachedEffects_RemoveById), the matchup screen
 // callbacks (LoadLevel, LoginPoller, LostOpponent, MPNameEntryUpdateCursor, MatchupPreInit,
 // MonsterSelectInit / Update) and the overlay-mesh alpha callbacks.
@@ -212,7 +212,7 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b) {
 // Removes widget arg1 from screen set arg0: clears its callbacks, drops it from the set's widget
 // list (list at +0x40, count at +0x60) and, if no remaining widget is a blocking type, calls
 // fn_801D65C0. Returns 0, or -1 if the widget was not in the set.
-s32 fn_80198A8C(u8* arg0, u8* arg1) {
+s32 UIScreenSet_RemoveWidget(u8* arg0, u8* arg1) {
     fn_8018DEF4(gScreenSets);
     *(s32*)((u8*)gScreenSets + 0x74) = 0;
     UIWidgetWalkTree(arg1, (void*)fn_80199094, NULL);
@@ -309,7 +309,7 @@ void LoadLevel(u32 a0) {
         void* set = ScreenSetsCurrent(gScreenSets);
         if (set != NULL) {
             void* w = ScreenSetFindWidget(set, 0xBEF77BAEu);
-            if (ScreenSet_HasScreen(set, w) != 0) fn_80198A8C((u8*)set, (u8*)w);
+            if (ScreenSet_HasScreen(set, w) != 0) UIScreenSet_RemoveWidget((u8*)set, (u8*)w);
         }
         fn_8000B7A8(lbl_803C4298, level, 0);
     }

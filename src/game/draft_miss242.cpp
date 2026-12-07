@@ -30,7 +30,7 @@ void  fn_80146180(void* quat, const Vec3* axis, f32 angle);       // 0x80146180
 s32   fn_801C0830(u8* zone, u8* box, u8* pos);                    // 0x801C0830
 s32   fn_801DA780(u8* a3);                                        // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                 // 0x801DA788
-BOOL  fn_801E6BD0(u8* obj, u32* handle);                          // 0x801E6BD0
+BOOL  SirLoader_IsRequestDone(u8* obj, u32* handle);                          // 0x801E6BD0
 
 BOOL  NetDriver_IsServerOrOffline(void);                                          // 0x801F5220
 
@@ -199,7 +199,7 @@ void WorldPreUpdate(void* world) {
         u8* e = fn_80138864(w, i);
         if (e == NULL) break;
         u32 handle = *(u32*)(e + 0x20);
-        if (fn_801E6BD0(gIdPool, &handle)) {
+        if (SirLoader_IsRequestDone(gIdPool, &handle)) {
             *(void**)(e + 0x20) = IdPoolNext(gIdPool);
             if (*(s32*)(e + 4) == 1) *(s32*)(e + 4) = 2;
             else *(s32*)(e + 4) = 0;

@@ -162,7 +162,7 @@ void SgLight_SetColor(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 // 0x801873C0
 // Draws a recorded mesh: flushes if over the render budget, loads the XF matrices for the
 // vertex format (flags 0x20 / 0x40 / 0x60), calls the display list and updates the statistics.
-void fn_801873C0(u8* arg0, s32 arg1, s32 arg2) {
+void Sg_DrawRecordedMesh(u8* arg0, s32 arg1, s32 arg2) {
     f32 m[21];
 
     if (lbl_805FB4C0 != 0 && (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {

@@ -18,7 +18,7 @@ void FrameFx_Tint_Apply(void* fx, u8* p);                      // 0x801692C0
 void FrameFx_Vignette_Apply(void* fx, u8* p);                      // 0x80168E6C
 void fn_8016578C(void* fx, u8* p);                      // 0x8016578C
 void FrameFx_ColorOverride_Apply(void* fx, u8* p);                      // 0x80166C44
-void fn_801873C0(u8* a, s32 b, s32 c);                  // 0x801873C0
+void Sg_DrawRecordedMesh(u8* a, s32 b, s32 c);                  // 0x801873C0
 
 extern u8 gFrameFx[];     // 0x8040E5F0 (frame effects object)
 extern u8 lbl_80348F38[];     // 0x80348F38 (shader/object dispatch table)
@@ -341,7 +341,7 @@ void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf) {
             u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
             (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), buf, e);
             gSgCurrentObject = obj;
-            fn_801873C0(*(u8**)(node + 0x74), flag, 1);
+            Sg_DrawRecordedMesh(*(u8**)(node + 0x74), flag, 1);
             gSgCurrentObject = NULL;
             e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
             (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), buf, e);

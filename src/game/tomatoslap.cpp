@@ -21,7 +21,7 @@ u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                        
 
 u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F8110
 
-void fn_8032F1E8(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
+void __construct_array(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
 }
 
 extern "C++" {
@@ -265,7 +265,7 @@ extern "C" {
 u8* TomatoSlap_Construct(u8* p) {
     Challenge_Init(p, 5, 0xB8221B4C);
     *(void**)(p + 4) = lbl_80358218;
-    fn_8032F1E8(p + 0x90, (void*)TomatoSlapMob_Construct, (void*)TomatoSlapMob_Delete, 0x34, 7);
+    __construct_array(p + 0x90, (void*)TomatoSlapMob_Construct, (void*)TomatoSlapMob_Delete, 0x34, 7);
     *(f32*)(p + 0x378) = 25.0f;
     *(f32*)(p + 0x37C) = 300.0f;
     *(f32*)(p + 0x380) = 35.0f;

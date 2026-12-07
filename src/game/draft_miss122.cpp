@@ -25,8 +25,8 @@ void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 void  UIEngine_ShowCursor(void* sets, s32 a);                           // 0x8018DBB8
 u8*    fn_8019552C(u8* list, s32 index);                         // 0x8019552C
 s32   fn_8019555C(u8* list);                                    // 0x8019555C
-s32 fn_801987BC(u8* arg0, u8* arg1);                     // 0x801987BC
-s32   fn_80198A8C(void* set, void* widget);                     // 0x80198A8C
+s32 UIScreenSet_PushScreen(u8* arg0, u8* arg1);                     // 0x801987BC
+s32   UIScreenSet_RemoveWidget(void* set, void* widget);                     // 0x80198A8C
 BOOL  ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*   fn_80198E20(u8* set);                                     // 0x80198E20
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
@@ -105,7 +105,7 @@ done:
 // Adjusts one of the two pause counters (+0x13C when `which`, else +0x138) up or down, updates
 // the paused flag (bit 1 of +0x3C), pauses/resumes audio and the screen sets, and saves/restores
 // the time scale. Returns the previous paused flag.
-s32 fn_8000AF80(u8* p, s32 up, s32 unused, s32 which) {
+s32 Game_AdjustPauseCounter(u8* p, s32 up, s32 unused, s32 which) {
     s32 was = (*(u32*)(p + 0x3C) >> 1) & 1;
     if (which != 0) {
         if (up != 0) {
@@ -148,7 +148,7 @@ s32 fn_8000AF80(u8* p, s32 up, s32 unused, s32 which) {
 // Controller-state prompt: shows/hides the pad icons for the current mode (+0x158 / +0x154),
 // swaps the displayed text id (+0x15C) and, when it changed, either arms the PAUSE signal or
 // raises the game-flow signal.
-void fn_8000BD88(u8* self) {
+void ControllerPrompt_Update(u8* self) {
     u32 target = 0;
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
@@ -230,15 +230,15 @@ void fn_8000C17C(u8* self) {
         }
     }
     if (w != NULL && ScreenSet_HasScreen(set, w) == 0) {
-        fn_801987BC(set, w);
+        UIScreenSet_PushScreen(set, w);
         *(s32*)(self + 0x15C) = 0;
         gs = gScreenSets;
         UIEngine_ShowCursor(gs, 0);
         return;
     }
     if (w != NULL && fn_80198E20(set) != NULL && fn_80198E20(set) != w) {
-        fn_80198A8C(set, w);
-        fn_801987BC(set, w);
+        UIScreenSet_RemoveWidget(set, w);
+        UIScreenSet_PushScreen(set, w);
         *(s32*)(self + 0x15C) = 0;
         gs = gScreenSets;
         UIEngine_ShowCursor(gs, 0);

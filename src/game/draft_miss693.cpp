@@ -32,7 +32,7 @@ void  fn_8020441C(u8* p);
 u8*   fn_801EF894(u8* p);
 u8*   fn_801D57FC(u8* p, s32 del);
 u8*   fn_80204430(u8* p, s32 del);
-void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
+void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
 
 extern u8  lbl_8047C630[];                  // global object block
 
@@ -262,7 +262,7 @@ void fn_801D56A4(void) {
     __register_global_object(base + 0x1C0, (void (*)(void*))fn_801FCF74, base + 0x1B4);
     fn_8020441C(lbl_805FB7E8);
     __register_global_object(lbl_805FB7E8, (void (*)(void*))fn_80204430, base + 0x484);
-    fn_8032F1E8(base + 0x490, (void (*)(void))fn_801EF894, 0, 0x394, 2);
+    __construct_array(base + 0x490, (void (*)(void))fn_801EF894, 0, 0x394, 2);
 }
 
 // 0x801F76D4

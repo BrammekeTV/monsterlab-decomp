@@ -755,7 +755,7 @@ static const SirField kUiRootFields[] = {
     { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and UIParticleEffect_Unproject read (+0x20..+0x68)
     { 0x6C, SIR_U32, 5 },     // code: UIText_Update (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
     // 0x80: u8 (ScreenSetsActivate, UIEngine_Update)
-    { 0x84, SIR_U32, 4 },     // code: ScreenSetsCurrent (+0x84), fn_8018CF1C (+0x84..+0x90), UiInit clears them
+    { 0x84, SIR_U32, 4 },     // code: ScreenSetsCurrent (+0x84), UIScreen_RemoveFocusEntry (+0x84..+0x90), UiInit clears them
     // 0x94: u8 (UIScreen_Update)
 };
 
@@ -1584,7 +1584,7 @@ static const SirField kEntityFields[] = {
     { 0x004, SIR_PTR, 1 },    // code: the entity's record (Entity_ConstructByType, Entity_Construct)
     { 0x008, SIR_F32, 3 },    // code: scale; EntitySyncTransform hands +0x08 to the scene object's transform
     { 0x02C, SIR_U32, 2 },    // code: id, which WorldFindZoneEntry compares for every entity of a zone's tables; +0x30 (Entity_PlaySoundFromEmitter)
-    { 0x080, SIR_U32, 1 },    // code: fn_801260C8 tests its bits 0x78000000 (0x0003FFFF in the files)
+    { 0x080, SIR_U32, 1 },    // code: ExplorationMarkers_Rebuild tests its bits 0x78000000 (0x0003FFFF in the files)
     { 0x084, SIR_PTR, 1 },    // code: a table Entity_RefreshAction searches (the table itself is not converted)
     { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (Prop_Update); for every type the camera's sensor radius (CameraMode_Update
                               //       passes the camera target's +0x14 to the volume test: unconverted it made every camera volume apply)
@@ -1795,7 +1795,7 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 
 // Materials. A mesh part {material, batch} is drawn by Sg_DrawListPass: it takes the material's pass
 // byte (+0x0D), calls the "before" function of the column the type byte (+0x0C) picks in
-// lbl_80348F38 with the record at +0x08, draws the batch (fn_801873C0), then calls the "after"
+// lbl_80348F38 with the record at +0x08, draws the batch (Sg_DrawRecordedMesh), then calls the "after"
 // function. The level files only have types 0 and 1. A material starts {0x53, a word (2 to 7), record
 // pointer, type, pass, ...} (data only for the two words), and the material is at its record's +0x00.
 //   material, type 0 (fn_80176E20, fn_80177940): +0x1C and +0x20 textures (a header of
@@ -1931,7 +1931,7 @@ static const SirField kCountPtrFields[] = {
 // +0x6C the number of parts, +0x70 the parts {material, batch}; of a batch the flags at +0x0C.
 static SirError SkeletonPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr);
 
-// A mesh part's batch, as fn_801873C0 draws it (the pass where its second argument is zero):
+// A mesh part's batch, as Sg_DrawRecordedMesh draws it (the pass where its second argument is zero):
 //   +0x04 and +0x08 words it adds to the draw statistics (gSgDrawStats), +0x0C flags (bits 5 and 6
 //   pick a bounding-volume shape), +0x18 the offset of the display list from the batch, +0x24 its
 //   size; the batch then hands the display list to the GX FIFO (command 0x40: its address and size).
@@ -2169,7 +2169,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     u32 otherRec = 0, q;
     bool recordHere = LevelSpan(Be32(ent + 0x04), ENTITY_RECORD_SIZE, imageSize, &o) != 0;
     bool recordOther = !recordHere && OtherSpan(Be32(ent + 0x04), ENTITY_RECORD_SIZE, &otherRec);
-    // A pooled entity has no record in the file (fn_8012E420 gives it one when it is spawned): its
+    // A pooled entity has no record in the file (Zone_RegisterObject gives it one when it is spawned): its
     // type is the one its pool table entry names (+0x1C, which FixUpEntityCallback hands to Entity_ConstructByType).
     u32 kind = recordHere ? image[o + 0x34] : recordOther ? sOtherImage[otherRec + 0x34] : sPooledEntityType;
     // Types 0x0F (fn_8006CCC4; its vtable slot 0x30, Hazard_Reset, is the prop's Prop_Reset) and 0x10 (the
@@ -2558,7 +2558,7 @@ static const SirField kUiSetFields[] = {
 #define UI_SET_USED 0x40
 // What a screen (the widget of a node of the set's screen table) has from +0x13C on: how many
 // named widgets it has and pointers to them (UIWidgetFindChild), its activation grid
-// (UIScreen_UpdateGrid), a float handed on when the screen comes to the top (fn_801987BC, fn_80198C78)
+// (UIScreen_UpdateGrid), a float handed on when the screen comes to the top (UIScreenSet_PushScreen, fn_80198C78)
 // and a handle (UIScreen_StopLoopingSfx). The byte at +0x150 (UIScreen_Update) needs no conversion.
 static const SirField kUiScreenFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 2 }, { 0x0C, SIR_F32, 1 }, { 0x10, SIR_U32, 1 },
@@ -3527,7 +3527,7 @@ extern "C" BOOL LevelZoneRootsCollect(const u8* hdr, u32 hdrSize, const u8* zone
         if (ok && (addr = ZoneAddr(slot + 0xD4, zoneHost, zoneSize, zoneWiiBase)) != 0) ok = RootAdd(&actions, addr);
         if (ok && (addr = ZoneAddr(slot + 0x110, zoneHost, zoneSize, zoneWiiBase)) != 0) ok = RootAdd(&groups, addr);
         // The slot's two arrays of entity records (+0x8C statics, +0x90 dynamics; capacity at +0x124 / +0x130, as
-        // fn_8012E420 hands them out). Records of pooled entities that no entity points at yet are converted too:
+        // Zone_RegisterObject hands them out). Records of pooled entities that no entity points at yet are converted too:
         // a projectile taken from the pool gets one of them and its spawn only sets some fields (the rest stay the
         // file's 0x7F800001, which the game then combines its flags with).
         for (u32 t = 0; ok && t < 2; t++)
@@ -3557,13 +3557,13 @@ extern "C" BOOL LevelZoneRootsCollect(const u8* hdr, u32 hdrSize, const u8* zone
 
 // A projectile definition (level header +0x74 / +0x78; a spawned projectile's +0x228 and +0x9C), 0x170 bytes.
 // SpawnHelper compares the type id at +0x00 with 0x37645F52. What the projectile code reads:
-//   +0x08 id, +0x0C four words (+0x10: animation id, fn_80065200)
+//   +0x08 id, +0x0C four words (+0x10: animation id, Prop_OnHit)
 //   +0x60 a hash and 20 action words (+0x78: 0x10000005 for the coffin; the others are 0x0003FFFF, none)
 //   +0xB4 a word (Projectile_Update), +0xB8..+0xEC floats (speed, sizes, timers: fn_80063D6C, fn_800645C8,
 //         Projectile_Move, Projectile_Destroy, fn_800637AC), but +0xE8: the hash of its collision entry (fn_800637AC)
 //   +0xF0..+0x100 effect hashes (spawn, trail, three kinds of hit: fn_80063D6C, Projectile_Destroy)
 //   +0x104 name hash of the pool its model comes from (fn_80063D6C: HashTableFind in zone 0's pool table)
-//   +0x108..+0x118 five sound objects (fn_80065200, Projectile_Move, Projectile_Destroy)
+//   +0x108..+0x118 five sound objects (Prop_OnHit, Projectile_Move, Projectile_Destroy)
 //   +0x148 flags (fn_80063D6C), +0x14C an object (Projectile_Destroy reads its s16 at +0x54; not typed),
 //   +0x150 four floats and a duration (fn_80063D6C)
 // Planned field by field: a definition may also be an entity's +0x9C, whose id at +0x08 is planned there.

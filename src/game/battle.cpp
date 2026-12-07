@@ -90,7 +90,7 @@ void  fn_801B4160(u8* p);                                                       
 
 void* MemAllocCounted(s32 n);                                                       // 0x801D40E0
 
-void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
 
 extern u8  lbl_803C4298[];         // 0x803C4298
 
@@ -387,8 +387,8 @@ u32 /*0x06*/ CombatPartZonesAreLoaded(void) {
 // 0x80040824
 // Battle scene constructor: two element arrays, then the camera/target slot tables cleared.
 u8* BattleScene_Init(u8* arg0) {
-    fn_8032F1E8(arg0, (void (*)(void))fn_80044C58, (void (*)(void))fn_80044C7C, 0x148, 2);
-    fn_8032F1E8(arg0 + 0x290, (void (*)(void))fn_800445E4, (void (*)(void))HudPowerMeter_Delete, 0xBC, 2);
+    __construct_array(arg0, (void (*)(void))fn_80044C58, (void (*)(void))fn_80044C7C, 0x148, 2);
+    __construct_array(arg0 + 0x290, (void (*)(void))fn_800445E4, (void (*)(void))HudPowerMeter_Delete, 0xBC, 2);
     *(s32*)(arg0 + 0x4EC) = 2;
     *(s32*)(arg0 + 0x408) = 0;
     *(s32*)(arg0 + 0x4D4) = 0;

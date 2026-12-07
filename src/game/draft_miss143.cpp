@@ -110,7 +110,7 @@ extern "C" {
 // Segment query from p0 to p1 against the collision shapes of the active world objects (type 6
 // slots within the settings range). Fills `out` (if given) with the nearest hit record and returns
 // whether anything was hit. arg3 supplies the filter masks at +0x50/+0x54.
-s32 fn_80138C40(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 flag, s32 unused6) {
+s32 World_SegmentQuery(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 flag, s32 unused6) {
     u8 q[0x6C];
     s32 hit = 0;
     f32 dx = p0[0] - p1[0];
@@ -357,7 +357,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
 // Sets up the GX state for a field-rendered pass (arg0 selects the odd/even field): copy-filter
 // registers from the current table entry, a 2D position matrix scaled to the video size, and the
 // scissor / copy-clear registers for the field.
-void fn_8014ED64(s32 field) {
+void GX_SetupFieldPass(s32 field) {
     s32 pal = VideoIsPal50(&gVideo);
     s32 width = VideoGetWidth(&gVideo);
     s32 height = VideoGetHeight(&gVideo);

@@ -19,7 +19,7 @@ void* IdPoolNext(void* pool);                    // 0x801E6EB0
 
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
 
-void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
+void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_8020415C(u8* a3);                       // 0x8020415C
 void  fn_8020418C(u8* a3);                       // 0x8020418C
 void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);  // 0x801ACD08
@@ -136,9 +136,9 @@ void fn_80204080(void) {
     *(u8*)(r31 + 0x21) = 0;
     *(f32*)(r31 + 0x24) = lbl_806003D0;
     *(f32*)(r31 + 0x28) = lbl_80600348;
-    fn_8032F1E8(r31 + 0x30, (void (*)(void))fn_8020415C, 0, 0xC0, 2);
-    fn_8032F1E8(base + 0x20C08, (void (*)(void))fn_8020418C, 0, 0x114, 0x60);
-    fn_8032F1E8(base + 0x27388, (void (*)(void))fn_802041B0, 0, 0x58, 0x60);
+    __construct_array(r31 + 0x30, (void (*)(void))fn_8020415C, 0, 0xC0, 2);
+    __construct_array(base + 0x20C08, (void (*)(void))fn_8020418C, 0, 0x114, 0x60);
+    __construct_array(base + 0x27388, (void (*)(void))fn_802041B0, 0, 0x58, 0x60);
 }
 
 // 0x8020844C

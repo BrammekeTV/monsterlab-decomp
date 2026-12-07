@@ -270,7 +270,7 @@ void WiiDriver_StartThread(u8* arg0) {
 // 0x8020890C
 // Per-frame step for the connection lock gConnectionLock: while the lock is free and the
 // counter at +0xB4 is positive it spins (at most 1000 iterations) and then sets the flag at +0xB0.
-void fn_8020890C(u8* arg0) {
+void ConnectionLock_Step(u8* arg0) {
     if (OSTryLockMutex(gConnectionLock) == 0) {
         if (*(u8*)(arg0 + 0xB0) == 0) {
             s32 spin = 0;

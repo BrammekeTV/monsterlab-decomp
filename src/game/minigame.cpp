@@ -323,7 +323,7 @@ u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                        
 
 u8* ShakeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F9C2C
 
-void fn_8032F1E8(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
+void __construct_array(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
 
 u8* CatchObject1_Init(u8* p);
 
@@ -397,7 +397,7 @@ void  UISetNumber(void* el, s32 n);                             // 0x8019F2A8
 
 s32   UISetTexture(u8* el, void* tex);                          // 0x801A11FC
 
-u8*   fn_801186FC(u8* rec);                                     // 0x801186FC
+u8*   InventoryIcon_Lookup(u8* rec);                                     // 0x801186FC
 
 void* fn_8011AD88(void* def, s32 flag);                         // 0x8011AD88
 
@@ -1450,7 +1450,7 @@ void ChallengeRefreshRewardScreen(void) {
             if (elCount != NULL) UISetNumber(elCount, amount);
         }
         if (elIcon != NULL) {
-            u8* tex = fn_801186FC(sel);
+            u8* tex = InventoryIcon_Lookup(sel);
             *(u8**)(exp + 0x84) = tex;
             if (tex != NULL) UISetTexture(elIcon, tex);
         }
@@ -2115,11 +2115,11 @@ u8* CatchMinigame_Init(u8* p) {
     *(s32*)(p + 0x2A0) = 0;
     *(s32*)(p + 0x2A4) = 0;
     *(s32*)(p + 0x2A8) = 0;
-    fn_8032F1E8(p + 0x2B4, (void*)CatchObject1_Init, (void*)CatchObject1_Delete, 0x44, 0xA);
-    fn_8032F1E8(p + 0x55C, (void*)CatchObject4_Init, (void*)CatchObject4_Delete, 0x38, 0xA);
-    fn_8032F1E8(p + 0x78C, (void*)CatchObject3_Init, (void*)CatchObject3_Delete, 0x38, 0xA);
-    fn_8032F1E8(p + 0x9BC, (void*)CatchObject2_Init, (void*)CatchObject2_Delete, 0x38, 0xA);
-    fn_8032F1E8(p + 0xBEC, (void*)CatchObject5_Init, (void*)CatchObject5_Delete, 0x3C, 0xA);
+    __construct_array(p + 0x2B4, (void*)CatchObject1_Init, (void*)CatchObject1_Delete, 0x44, 0xA);
+    __construct_array(p + 0x55C, (void*)CatchObject4_Init, (void*)CatchObject4_Delete, 0x38, 0xA);
+    __construct_array(p + 0x78C, (void*)CatchObject3_Init, (void*)CatchObject3_Delete, 0x38, 0xA);
+    __construct_array(p + 0x9BC, (void*)CatchObject2_Init, (void*)CatchObject2_Delete, 0x38, 0xA);
+    __construct_array(p + 0xBEC, (void*)CatchObject5_Init, (void*)CatchObject5_Delete, 0x3C, 0xA);
     *(s32*)(p + 0xF0C) = 0;
     *(f32*)(p + 0xF3C) = 0.0f;
     *(f32*)(p + 0xF40) = 0.0f;

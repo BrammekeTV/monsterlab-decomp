@@ -161,7 +161,7 @@ s32 fn_801C79A4(u8* p) {
 // 0x801D0B48
 // Clears the back-link of each entry in the list at +0x90, releases the list and the handle at +0x94,
 // then frees the item at +0x60 and decrements the counter at +0x64.
-void fn_801D0B48(u8* arg0, u8* arg1, u8* arg2) {
+void EffectOwner_ReleaseList(u8* arg0, u8* arg1, u8* arg2) {
     u8* list = *(u8**)(arg1 + 0x90);
     s32 i;
 

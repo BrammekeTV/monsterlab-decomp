@@ -14,7 +14,7 @@ void fn_800446BC(void* cam, s32 v);                      // 0x800446BC
 void fn_80121434(u8* v, f32 a, f32 b);                   // 0x80121434 (vertex u/v)
 void fn_8012145C(u8* v, f32 x, f32 y, f32 z);            // 0x8012145C (vertex position)
 void fn_80151E38(s32 quads, void* verts);                // 0x80151E38
-void fn_80155724(u8* m);                                 // 0x80155724
+void Rend_SetModelMatrix(u8* m);                                 // 0x80155724
 void fn_801BA6F4(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
 u16  fn_801BA6E4(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
 void FontMeasureText(void* font, u16* text, s32 first, s32 last, f32* outW, f32* outH); // 0x801BA74C
@@ -169,7 +169,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         if (nQuads > 0) {
             fn_801BB374(verts * 0x18);
             fn_800446BC(lbl_8047C640, *(s32*)(font + 0x4));
-            if (flag != 0) fn_80155724(Camera_GetViewMatrix());
+            if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
             fn_80151E38(nQuads, quads);
         }
         return rec;
@@ -238,7 +238,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     if (nQuads > 0) {
         fn_801BB374(verts * 0x18);
         fn_800446BC(lbl_8047C640, *(s32*)(font + 0x4));
-        if (flag != 0) fn_80155724(Camera_GetViewMatrix());
+        if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
         fn_80151E38(nQuads, quads);
     }
     return rec;

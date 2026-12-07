@@ -20,7 +20,7 @@ void  Quat_GetMatrixAxis(f32* out, u8* quat);                    // 0x801455E0
 
 extern u8  lbl_803C4298[];          // 0x803C4298
 
-void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 
 void fn_800C82BC(void);
 
@@ -456,9 +456,9 @@ void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
 // Runs the sub-system init, then sets up the three 0x64-entry arrays with their ctor/dtor and clears four counters.
 void Stitching_Objects_Construct(u8* arg0) {
     fn_800C82BC();
-    fn_8032F1E8(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    fn_8032F1E8(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    fn_8032F1E8(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    __construct_array(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    __construct_array(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
     *(s32*)(arg0 + 0x1784) = 0;
     *(s32*)(arg0 + 0x1788) = 0;
     *(s32*)(arg0 + 0x178C) = 0;

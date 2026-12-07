@@ -204,7 +204,7 @@ extern const char* const lbl_80359008[];   // 0x80359008 (null-terminated animat
 
 
 
-u8*  fn_80052530(u8* p, s32 a, u8* b, s32 c);   // 0x80052530
+u8*  ExperimentMachine_Construct(u8* p, s32 a, u8* b, s32 c);   // 0x80052530
 
 void CharacterBase_Reset(u8* p, s32 a, s32 b);          // 0x800526E4
 
@@ -489,11 +489,11 @@ void  fn_801ED624(u8* out, u8* src);                                    // 0x801
 
 u32   NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 
-s32   fn_80138C40(void* world, u8* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
+s32   World_SegmentQuery(void* world, u8* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
 
 s32   fn_801C2B40(u8* a, u8* b, f32* c, f32 radius);                    // 0x801C2B40
 
-s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
+s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 extern u32  gMonsterNameCount;           // 0x805F8708 (number of monster-name strings)
 }
@@ -505,7 +505,7 @@ extern u8 lbl_803C54D4[];
 
 extern u8 gCollisionRefPoints[];
 
-void fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
+void __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 
 extern f32 lbl_803C4BC8[3];   // 0x803C4BC8
 
@@ -3718,12 +3718,12 @@ u8* CharacterBase_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x8005CA4C
-// Sets three floats in lbl_803C54D4, then tail-calls fn_8032F1E8 on gCollisionRefPoints with fn_80052638.
-void fn_8005CA4C(void) {
+// Sets three floats in lbl_803C54D4, then tail-calls __construct_array on gCollisionRefPoints with fn_80052638.
+void CollisionRefPoints_StaticInit(void) {
     *(f32*)(lbl_803C54D4 + 0x0) = lbl_805FD300;
     *(f32*)(lbl_803C54D4 + 0x4) = lbl_805FD304;
     *(f32*)(lbl_803C54D4 + 0x8) = lbl_805FD300;
-    fn_8032F1E8(gCollisionRefPoints, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gCollisionRefPoints, (void (*)(void))fn_80052638, 0, 0xC, 4);
 }
 
 // 0x8005CA88
@@ -3803,7 +3803,7 @@ u8* fn_8005CBC4(void) {
 // Constructor: base ctor, set vtable, reset the slot tables at +0xA04 (8 x 0x20), +0xB04 (4 x 0x20)
 // and the colour tables at +0xBA0 (11 x 4), then flag the linked object at +4.
 u8* fn_8005CC30(u8* p, s32 a, u8* b, s32 c) {
-    fn_80052530(p, a, b, c);
+    ExperimentMachine_Construct(p, a, b, c);
     *(void**)p = lbl_80359AE8;
     for (int i = 0; i < 8; i++) ResetColorSlot(p + 0xa04 + i * 0x20);
     for (int i = 0; i < 4; i++) ResetColorSlot(p + 0xb04 + i * 0x20);
@@ -4919,7 +4919,7 @@ s32 AiCharacterWithinJumpRange(u8* arg0) {
 
 // 0x80061844
 // Fires a spawn at the object's target (+0xA14): direction = facing, but with Z replaced by the
-// normalised Z of the vector to the target; then calls fn_80065200 on the spawned object.
+// normalised Z of the vector to the target; then calls Prop_OnHit on the spawned object.
 void AiCharacterFireSimpleProjectile(u8* p, u8* owner) {
     u8* f = (u8*)fn_801B50FC(p);
     f32 dir[3];
@@ -4950,7 +4950,7 @@ void AiCharacterFireSimpleProjectile(u8* p, u8* owner) {
         dir[2] = nz;
     }
     u8* s = (u8*)SpawnHelper(owner, *(void**)(p + 0xa14));
-    if (s != NULL) fn_80065200(s, p + 0x18, dir, p, 0, 0, 0);
+    if (s != NULL) Prop_OnHit(s, p + 0x18, dir, p, 0, 0, 0);
 }
 
 // 0x800619A4
@@ -5112,7 +5112,7 @@ s32 AiCharacterRequestRangedAttack(u8* p) {
     *(s32*)(hit + 0x54) = 7;
     u8* t1 = *(u8**)(p + 0xa14);
     f32* v = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)t1 + 0x44))(t1, p + 0x18, p);
-    if (fn_80138C40(gWorldState, p + 0x18, v, hit, p, 0, 0) != 0) return 0;
+    if (World_SegmentQuery(gWorldState, p + 0x18, v, hit, p, 0, 0) != 0) return 0;
     u8* t2 = *(u8**)(p + 0xa14);
     f32* w = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)t2 + 0x44))(t2, p + 0x18, p);
     f32 d[3];

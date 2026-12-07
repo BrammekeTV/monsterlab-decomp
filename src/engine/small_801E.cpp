@@ -128,7 +128,7 @@ BOOL fn_801E5E24(u8* p) {
 
 // 0x801E6BD0
 // Same handle lookup as AsyncFile_IsRequestDone, with 0x88-byte slots and the generation word at +0x74.
-BOOL fn_801E6BD0(u8* obj, u32* handle) {
+BOOL SirLoader_IsRequestDone(u8* obj, u32* handle) {
     if (*handle == gSirInvalidHandle) return 0;
     u8* slot = FindHandleSlot(obj, *handle, 0x88, 0x74);
     if (!slot) return 1;

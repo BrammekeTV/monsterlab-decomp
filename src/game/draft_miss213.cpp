@@ -57,7 +57,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]);  // 0x801D6814
 void UIView_BeginFrame(u8* p);
 void WorldResetQueues(void* world);
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
-BOOL fn_801E6BD0(u8* obj, u32* handle);
+BOOL SirLoader_IsRequestDone(u8* obj, u32* handle);
 u32 Zone_GetMemoryBudget(s32 n);
 u8* GetGlobalSettings(void);
 void SessionBegin(void* session);
@@ -746,7 +746,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
     s32 ready = 0;
     if (*(u8*)(self + 0x122) != 0) {
         u32 key = *(u32*)(self + 0x118);
-        if (fn_801E6BD0(gIdPool, &key)) ready = 1;
+        if (SirLoader_IsRequestDone(gIdPool, &key)) ready = 1;
     }
     if (ready != 0) {
         if (*(u8*)(self + 0x123) == 0) {
@@ -760,7 +760,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
         ready = 0;
         if (*(u8*)(self + 0x123) != 0) {
             u32 key = *(u32*)(self + 0x11C);
-            if (fn_801E6BD0(gIdPool, &key)) ready = 1;
+            if (SirLoader_IsRequestDone(gIdPool, &key)) ready = 1;
         }
         if (ready != 0) {
             WorldUnloadLevel(self);

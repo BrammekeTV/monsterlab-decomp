@@ -28,7 +28,7 @@ void  GX_EnableCopyFilter(void);                              // 0x8010AB70
 void  fn_80149094(Vec3* out);                         // 0x80149094
 void   fn_80152620(s32 a, s32 b, u8* quad);            // 0x80152620
 void  fn_80154318(void);                              // 0x80154318
-void  fn_80155724(u8* m);                             // 0x80155724
+void  Rend_SetModelMatrix(u8* m);                             // 0x80155724
 u8*   fn_8016EB20(u8* m);                             // 0x8016EB20 (returns its argument)
 u8*   fn_8016EB4C(u8* m);                             // 0x8016EB4C (returns m + 0x18)
 void  fn_80174A24(u8* p, u32 color);                  // 0x80174A24
@@ -119,7 +119,7 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     ShadowDepthWrite_Disable();
     u8* buf = fn_80044634(0x120);
     memcpy(buf, gDebugDrawVertexBuffer, 0x120u);
-    fn_80155724(m);
+    Rend_SetModelMatrix(m);
     if (mode != 0) {
         fn_80152620(0xA0, 0x12, buf);
     } else {

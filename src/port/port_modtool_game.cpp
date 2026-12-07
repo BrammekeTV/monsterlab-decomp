@@ -4,7 +4,7 @@
 //   - the zone image is copied to its Wii address (MEM2 is mapped at its console address, as for the game) and the
 //     loader converts what the engine's draw reads of it (SirSceneDrawConvert: the scene items, their meshes,
 //     materials with their records and textures, the batches), as it does when the game reads the zone;
-//   - the engine draws each mesh (Sg_DrawListPass: the material type's "before" function, fn_801873C0 sends the batch's
+//   - the engine draws each mesh (Sg_DrawListPass: the material type's "before" function, Sg_DrawRecordedMesh sends the batch's
 //     display list, the "after" function), in the order of the material passes, into the game's GX FIFO;
 //   - the GX command interpreter (port_gx.cpp) runs the stream and the Direct3D 11 renderer (port_gfx_d3d11.cpp)
 //     draws it off screen with the game's texture cache and decoder, TEV shaders, vertex formats, light channels,

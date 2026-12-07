@@ -55,7 +55,7 @@ void   TexturePopup_UpdateCounter(u8* self);                                    
 void   PartInfoPanel_Refresh(u8* self);                                          // 0x800E6CD0
 s32    fn_80109A0C(s32 id);                                            // 0x80109A0C
 
-s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
+s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012E420
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 
@@ -541,7 +541,7 @@ void* SpawnPooledEntityFromTemplate(u32 key, f32* pos, s32 flag) {
     }
     if (flag != 0) *(u32*)(*(u8**)(ent + 4) + 0x20) |= 0x04000000u;
     *(u8***)(ent + 0xBC) = slot;
-    if (fn_8012E420(gWorldState, ent, *(u8*)(*(u8**)(ent + 4) + 0x34), 0) == 0) {
+    if (Zone_RegisterObject(gWorldState, ent, *(u8*)(*(u8**)(ent + 4) + 0x34), 0) == 0) {
         ScopedLockDtor(&lock, -1);
         return NULL;
     }

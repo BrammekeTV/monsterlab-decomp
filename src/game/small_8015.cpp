@@ -7,7 +7,7 @@ void     Rend_NextDisplayList(void);                                            
 void     Rend_DrawIndexed(u32 a, u32 b, s32 c, u32 d, u8* e);                           // 0x80152D84
 s32      DisplayList_BytesWritten(void* p);                                                     // 0x8015BA30
 void     Image_RowsToTiles(u8* p, s32 level);                                                       // 0x8015AB70
-void     fn_8015BBC0(s32 a);                                                       // 0x8015BBC0
+void     Rend_ResetFrameState(s32 a);                                                       // 0x8015BBC0
 void     fn_8015EA40(void* p);                                                     // 0x8015EA40
 GXFifoObj* GXInit(void* base, u32 size);                                           // 0x802488E8
 
@@ -222,11 +222,11 @@ void VideoGX_Init(void) {
 }
 
 // 0x8015DDEC
-// Releases gVideoGXLock, clears the FIFO active flag and calls fn_8015BBC0(0).
+// Releases gVideoGXLock, clears the FIFO active flag and calls Rend_ResetFrameState(0).
 void VideoGX_Release(void) {
     OSSignalSemaphore(&gVideoGXLock);
     lbl_805FB540 = 0;
-    fn_8015BBC0(0);
+    Rend_ResetFrameState(0);
 }
 
 // 0x8015E654

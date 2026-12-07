@@ -39,10 +39,10 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);             // 0x801F53B0
 void* EnhancementGetTexture(s32 enhancement);               // 0x80116870
 void  SaveSetActiveQuest(u8* s, s32 x, s32 q);              // 0x802229A8
 s32   fn_800517C0(void);                                    // 0x800517C0
-void  fn_800D81AC(void* w);                                 // 0x800D81AC
+void  ConversationHud_Tick(void* w);                                 // 0x800D81AC
 s32   fn_80222994(u8* s);                                   // 0x80222994
 void  SaveEndQuest(u8* s, BOOL abandon);                    // 0x802229D8
-void  fn_800D8280(void* w);                                 // 0x800D8280
+void  ConversationHud_ShowQuestGiver(void* w);                                 // 0x800D8280
 u32   AttachedEffects_FindRecord(u8* p, u32 hash);                         // 0x801EC880
 void  AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);    // 0x801ECDE8
 u32    fn_8004936C(void);                                    // 0x8004936C
@@ -52,7 +52,7 @@ void* ScreenSetsCurrent(void* sets);                        // 0x8018D1E4
 void* ScreenSetFindElement(void* set, u32 hash);            // 0x80198F18
 void  SessionResetUnk204(u8* s);                            // 0x80013684
 void* SpawnHelper(void* owner, s32 arg);                    // 0x8000C478
-s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
+s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 u8*   World_FindObjectKind15(u32 a0);                                  // 0x800E4D7C
 u8*   NISCamera_GetProp(u8* p);                                   // 0x800E4BFC (returns a value here; small_800Eb.cpp declares void)
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
@@ -76,7 +76,7 @@ void SpawnProjectile(void* a0, u32 a1) {
     Vec3 dir = QuatGetAxisY(q);
     void* spawned = SpawnHelper((void*)(uintptr_t)a1, 0);
     if (spawned != 0) {
-        fn_80065200((u8*)spawned, p + 0x18, &dir, p, 0, 0, 0);
+        Prop_OnHit((u8*)spawned, p + 0x18, &dir, p, 0, 0, 0);
     }
 }
 
@@ -191,7 +191,7 @@ void StartQuest(u32 a0, u32 a1) {
     if (fn_800517C0() == 0) {
         u8* hud = *(u8**)(gGame + 0xD634);
         if (*(u8*)(hud + 0x430) == 0) {
-            fn_800D81AC(gGame + 0xD5F0);
+            ConversationHud_Tick(gGame + 0xD5F0);
         }
     }
 }
@@ -202,7 +202,7 @@ void EndQuest(void) {
     if (fn_80222994(*(u8**)lbl_805FBBE0) == -1) return;
     SaveEndQuest(*(u8**)lbl_805FBBE0, 0);
     *(s32*)(gGame + 0xD620) = 0;
-    fn_800D8280(gGame + 0xD5F0);
+    ConversationHud_ShowQuestGiver(gGame + 0xD5F0);
     u8* hud = *(u8**)(gGame + 0xD634);
     *(u8*)(hud + 0x430) = 1;
 }

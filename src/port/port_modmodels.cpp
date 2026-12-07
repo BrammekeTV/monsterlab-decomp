@@ -6,7 +6,7 @@
 //                       not know stay as the level has them), with our matrix (+0x04) and mesh (+0x10)
 //   mesh                the template's header with our bounding sphere (+0x20, radius +0x2C), box (+0x30), light point
 //                       (+0x48), scale 1 (+0x54) and one part {material, batch} (+0x6C, +0x70)
-//   batch               +0x18 the distance to the display list, +0x24 its size (fn_801873C0)
+//   batch               +0x18 the distance to the display list, +0x24 its size (Sg_DrawRecordedMesh)
 //   material, record    type 0 (fn_80176E20), one picture: shown with the baked light alone, or lit by the item's lights too
 //   texture header      as the loader leaves one (GX_LoadTextureState reads it): sizes, format, level count, pixel data
 // The item is put on the template's list (fn_80184314), so the level's own cull, light pick and draw take it.

@@ -1336,7 +1336,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
                 ws(q + 0x5C, 2), sec[q + 0x64:q + 0x68].hex()))
     batches = set()
     def batch(a):
-        """A mesh part's batch as fn_801873C0 draws it: statistics words, display list offset and size."""
+        """A mesh part's batch as Sg_DrawRecordedMesh draws it: statistics words, display list offset and size."""
         if not inz(a, 0x28) or a in batches: return
         batches.add(a)
         o = off(a)

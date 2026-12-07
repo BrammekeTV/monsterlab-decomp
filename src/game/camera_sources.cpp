@@ -5,7 +5,7 @@
 #include "engine/math.h"
 
 extern "C" {
-f32  fn_800DE2AC(u8* zone);        // 0x800DE2AC
+f32  Actor_GroundHeightBelow(u8* zone);        // 0x800DE2AC
 BOOL ZoneIsLoaded(void* world, s32 zone);      // 0x8012F408
 extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointer)
 }
@@ -64,7 +64,7 @@ extern "C" void fn_800DC070(u8* cam, f32* pos, f32* dir, f32* blend, f32 dt) {
         *(f32*)(cam + 0x50) = x;
         *(f32*)(cam + 0x54) = y;
         *(f32*)(cam + 0x58) = z;
-        f32 ground = fn_800DE2AC(zone);
+        f32 ground = Actor_GroundHeightBelow(zone);
         *(f32*)(cam + 0x5C) = ground;
         *(f32*)(cam + 0x60) = ground;
         SRC_VT(cam + 0x68, 0x10, SrcResetFn)(cam + 0x68, 0);

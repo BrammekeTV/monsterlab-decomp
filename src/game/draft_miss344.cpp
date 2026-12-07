@@ -16,7 +16,7 @@ void*  MemAllocDefault(u32 size);                                   // 0x801D465
 
 void   UIView_BeginFrame(u8* p);                                          // 0x80009840
 void   fn_8003EA7C(u8* p);                                          // 0x8003EA7C
-f32    fn_800DE2AC(u8* zone);                                       // 0x800DE2AC
+f32    Actor_GroundHeightBelow(u8* zone);                                       // 0x800DE2AC
 void fn_8006D774(u8* p);                              // 0x8006D774
 void   Rend_NextDisplayList(void);                                           // 0x8014DE68
 s32    DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
@@ -211,7 +211,7 @@ void BattleSide_DrawCollapsedModels(s32 arg0) {
 // 0x800DB9A4
 // Constructor: sets the table pointers, allocates the 0x40-byte transform block (position 0,
 // quaternion 0,0,0,1) and picks up the world's current zone block (0x2C0) with its position and
-// the value from fn_800DE2AC. Returns the object.
+// the value from Actor_GroundHeightBelow. Returns the object.
 u8* GameCamera_Construct(u8* p) {
     *(u8**)(p + 0x0)   = lbl_8035FD14;
     *(u8**)(p + 0x68)  = lbl_8035FF78;
@@ -257,7 +257,7 @@ u8* GameCamera_Construct(u8* p) {
         *(f32*)(p + 0x48) = *(f32*)(v + 0x4);
         *(f32*)(p + 0x4C) = *(f32*)(v + 0x8);
         if (*(u8*)(*(u8**)(zone + 0x4) + 0x34) == 4) {
-            *(f32*)(p + 0x5C) = fn_800DE2AC(zone);
+            *(f32*)(p + 0x5C) = Actor_GroundHeightBelow(zone);
         } else {
             *(f32*)(p + 0x5C) = 0.0f;
         }

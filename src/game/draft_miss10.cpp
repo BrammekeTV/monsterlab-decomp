@@ -19,7 +19,7 @@ void        fn_801B75AC(void* p);                                               
 
 void        fn_801C83AC(u8* mgr, u8* item);                                     // 0x801C83AC
 void        fn_801C9178(u8* a, u8* b);                                          // 0x801C9178
-void        fn_801D0B48(u8* a, u8* b, u8* c);                                   // 0x801D0B48
+void        EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                                   // 0x801D0B48
 const char* FormatHashString(u32 hash);                                              // 0x801EB708
 void        NodePool_FreeItem(void* list, void* item);                                // 0x801EBA20
 u32         fn_801F38F8(u8* a3);                                                // 0x801F38F8
@@ -207,7 +207,7 @@ void Entity_LinkChild(u8* node, u8* parent, u8* obj, s32 init) {
 
 // 0x801C7E9C
 // Detaches an effect item from its manager: removes all part nodes, unlinks it, and frees its group when empty.
-void fn_801C7E9C(u8* item, u8* mgr) {
+void EffectItem_Detach(u8* item, u8* mgr) {
     *(s32*)(item + 0x74) = 0;
     u8* list = *(u8**)(item + 0x60);
     u8* first = *(u8**)list;
@@ -224,7 +224,7 @@ void fn_801C7E9C(u8* item, u8* mgr) {
         if (head == NULL) break;
         u8* next = *(u8**)(cur - 4);
         u8* nextItem = (next != NULL) ? next + 8 : NULL;
-        fn_801D0B48(item, cur, mgr);
+        EffectOwner_ReleaseList(item, cur, mgr);
         cur = nextItem;
     }
     fn_801C9178(*(u8**)(mgr + 0x10), list);
@@ -244,7 +244,7 @@ void fn_801C7E9C(u8* item, u8* mgr) {
                 for (s32 i = 0; i < *(s32*)(g + 0xc); i++) {
                     u8* part = *(u8**)(e + 0x14);
                     if (part != NULL && ((*(u32*)(*(u8**)(part + 0x5c) + 0x1a8) >> 8) & 1)) {
-                        fn_801C7E9C(part, mgr);
+                        EffectItem_Detach(part, mgr);
                     }
                     e += 4;
                 }
@@ -301,7 +301,7 @@ void fn_801C9D74(u8* mgr) {
         } else {
             nextItem = NULL;
         }
-        fn_801C7E9C(cur, mgr);
+        EffectItem_Detach(cur, mgr);
         cur = nextItem;
     }
 }

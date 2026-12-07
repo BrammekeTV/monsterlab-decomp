@@ -40,7 +40,7 @@ void   CharacterSetMonster(u8* c, u8* monster);                                 
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
 void   Entity_80145F9C(f32* out, f32* a, f32* b, f32 t);                     // 0x80145F9C (quaternion slerp)
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
-s32    Session_80198A8C(void* set, void* widget);                             // 0x80198A8C
+s32    UIScreenSet_RemoveWidget(void* set, void* widget);                             // 0x80198A8C
 void   AddCompoundTask(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
 u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
 void   ZoneListPickNext(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80

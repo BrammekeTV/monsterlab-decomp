@@ -357,7 +357,7 @@ void fn_801F6B78(u8* p, f32* v) {
 // 0x8022EC08
 // Returns 1 if the lab already holds enough other parts (list at +0xA58, count at +0x10EC) of the same
 // slot type as `part` that are allowed at their tier; arm slots (2/3) count together and need two.
-s32 fn_8022EC08(u8* lab, PartInstance* part) {
+s32 Lab_HasEnoughPartsOfSlot(u8* lab, PartInstance* part) {
     PartDef mine, cur;
     PartDbGetDef(&mine, gGameDb, part->defIndex);
     s32 need = ((u32)(mine.slot - 2) <= 1u) ? 2 : 1;

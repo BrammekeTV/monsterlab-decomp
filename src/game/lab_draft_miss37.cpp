@@ -22,7 +22,7 @@ u32 LabBooks_IsValidRecipeIndex(s32 a3, s32 a4);                 // 0x8012078C (
 u32 LabBooks_IsRecipePopupOn(s32 a3, s32 a4);                 // 0x801207B8 (leaf/auto_03_8011F410_text.cpp)
 u32 LabBooks_SetRecipePopup(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
 void fn_80142870(s32 a3);                        // 0x80142870
-void Session_800D81AC(void* w);                       // 0x800D81AC
+void ConversationHud_Tick(void* w);                       // 0x800D81AC
 void* MemAllocCounted(s32 n);                        // 0x801D40E0
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
 BOOL Task_IsValidId(u8* base, u16* id);             // 0x801E7460
@@ -32,7 +32,7 @@ u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array
 u8* SaveSnapshot_Delete(u8* p, s32 del);                 // 0x8022ED98 (slot array dtor)
 void SaveRestoreFromSnapshot(u8* p);                         // 0x8022EDD8
 void* fn_80123364(u8* p, s32 del);               // 0x80123364
-void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 void fn_8032F358(void* obj, void* cb);           // 0x8032F358
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
 s32 ZoneSlot_Release(u8* world, s32 slot);                        // 0x80138380

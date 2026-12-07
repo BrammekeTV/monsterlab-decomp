@@ -174,7 +174,7 @@ debug strings that repeat the function name):
 - `NWC24iSetScriptMode` (`0x8032292C`), `NWC24iRequestGenerateUserId` (`0x80322ACC`), `NWC24iSetRtcCounter` (`0x80323164`), `NWC24iRequestShutdown` (`0x80323574`)
 - `DWCi_MatchInit` (`0x802EB5C4`)
 
-No new MSL or Bink names. `strlen`, `strcmp`, `snprintf`, `sinf`, `cosf`, `rand` and `memcpy`/`memset` were already named. `fn_8032F1E8` is a C++ array construct/destroy helper, not a public API, so it stays `fn_`. `fn_802B4B30` is the likely Bink open path but is not named: the evidence is one error string and the single `MoviePlay` caller. Naming it `BinkOpen` needs its asm checked against the Bink API.
+No new MSL or Bink names. `strlen`, `strcmp`, `snprintf`, `sinf`, `cosf`, `rand` and `memcpy`/`memset` were already named. `__construct_array` is a C++ array construct/destroy helper, not a public API, so it stays `fn_`. `fn_802B4B30` is the likely Bink open path but is not named: the evidence is one error string and the single `MoviePlay` caller. Naming it `BinkOpen` needs its asm checked against the Bink API.
 
 ## Pending
 

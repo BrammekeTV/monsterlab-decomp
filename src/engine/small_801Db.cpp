@@ -70,7 +70,7 @@ static u8* DerivedDelete(u8* p, s32 del, u8* vtbl) {
 
 // 0x801D2B54
 // Static initializer: registers the global objects at lbl_805FB760 and lbl_805FB770 with their destructors.
-void fn_801D2B54(void) {
+void PlayTimeTimer_StaticInit(void) {
     fn_801D55F4(lbl_805FB760);
     __register_global_object(lbl_805FB760, (void (*)(void*))fn_801D55F8, lbl_8047C5E8);
     fn_80142500(gPlayTimeTimer);

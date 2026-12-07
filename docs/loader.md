@@ -842,7 +842,7 @@ record in zone 0 of any level.
 
 A mesh part `{material, batch}` (mesh `+0x70 + i*8`) is drawn by `Sg_DrawListPass`: for a material whose
 pass byte (`+0x0D`) matches, it calls the "before" function of the column of `lbl_80348F38` that the
-type byte (`+0x0C`) picks, with the record at `+0x08`, draws the batch (`fn_801873C0`), then calls the
+type byte (`+0x0C`) picks, with the record at `+0x08`, draws the batch (`Sg_DrawRecordedMesh`), then calls the
 "after" function. Only types 0 and 1 occur in the level files, and the material, its record and its
 textures always lie in the same zone. Every zone-record list object is such a material (see "Zone
 records"): the zone list's regions (`+0x08`, `+0x10`, `+0x3C..+0x7F`) and the material's are the same
@@ -890,7 +890,7 @@ where it differs. It is words (and floats) except where `SirGxStateSlot` says by
 
 ### Batches of mesh parts
 
-`fn_801873C0` draws a part's batch (the pass whose second argument is zero): it adds the words at
+`Sg_DrawRecordedMesh` draws a part's batch (the pass whose second argument is zero): it adds the words at
 `+0x04` and `+0x08` to the draw statistics, picks a bounding-volume shape from bits 5 and 6 of the
 flags (`+0x0C`), then writes GX command 0x40 (call display list) with the list's address,
 `batch + [+0x18]`, and its size `[+0x24]`. The loader converts those four words and checks that the
@@ -945,7 +945,7 @@ converted:
 | table | `+0x00` root of a binary tree, `+0x04` / `+0x08` the nodes with the lowest and the highest key | `UIHashTree_ForEach`, `UIHashTree_FindNode` |
 | tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `UIHashTree_ForEach` (the walk), `UIHashTree_FindNode` (search by key), `fn_8018E8D8` |
 | screen (the widget of a node) | `+0x13C` how many widgets it names, `+0x140` pointers to them | `UIWidgetFindChild` |
-| | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `UIScreen_UpdateGrid`, `fn_801987BC`, `UIScreen_StopLoopingSfx` |
+| | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `UIScreen_UpdateGrid`, `UIScreenSet_PushScreen`, `UIScreen_StopLoopingSfx` |
 | every widget | `+0x00` type (hash of its name) | `fn_80199534`, `fn_80198C78` |
 | | `+0x04`, `+0x08`, `+0x0C` its actions, animations and sounds by event | `fn_8019BD18` |
 | | `+0x10` animation player | `UIElement_Update` |
@@ -1042,7 +1042,7 @@ Read when the first map level (`village_level.sir`) starts:
   (`ZoneLoadAsync`); a battle's "Loading" screen waits until every part zone of both monsters is loaded
   (`IsPlayerLoaded` -> `CombatPartZonesAreLoaded`).
 - **Record arrays** (slot `+0x8C` statics, `+0x90` dynamics; capacity at slot `+0x124` / `+0x130`): the 0x40-byte entity
-  records `fn_8012E420` hands out with a table slot. Every record up to the capacity is converted, not only the ones an entity
+  records `Zone_RegisterObject` hands out with a table slot. Every record up to the capacity is converted, not only the ones an entity
   in the file points at: a pooled projectile (the coffin of the village intro) gets an unused one, its spawn sets position and
   rotation and ORs its flags into the file's `0x7F800001` words at `+0x1C` / `+0x20`. Unconverted, those flags came out
   wrong and the coffin model was not drawn. Records that overlap anything already planned are left alone.

@@ -70,7 +70,7 @@ void BattleIntroOutro_BaseInit(u8* p);                                         /
 s32 BattleAddListener(u8* battle, u8* x);                             // 0x80213130
 void BattleSetIntroOutro(u8* battle, u8* x);                             // 0x80213150
 
-void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 void* UTF8ToUCS2String(const char* path, const char* mode);          // 0x80333D50 (fopen)
 s32 fn_80334290(void* obj);                                     // 0x80334290
 void fn_80334458(void* obj, s32 x, s32 y);                      // 0x80334458
@@ -242,7 +242,7 @@ void Wii_PlayConversationIntro(BOOL a0) {
 u8* OperatingTable_Init(u8* p) {
     *(s32*)(p + 0x0) = 0;
     *(u8*)(p + 0x4) = 0;
-    fn_8032F1E8(p + 0x83C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
+    __construct_array(p + 0x83C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
     fn_8020EAD4(p + 0x940);
     *(s32*)(p + 0xA7C) = 0;
     *(s32*)(p + 0xA80) = -1;
@@ -671,7 +671,7 @@ void ConversationUpdate(f32 dt) {
 // 0x80052530
 // Constructor of the experiment machine object: runs the base constructor, installs the
 // vtable, clears state, and optionally snapshots the transform position into +0x74C.
-u8* fn_80052530(u8* p, s32 a1, u8* a2, s32 a3) {
+u8* ExperimentMachine_Construct(u8* p, s32 a1, u8* a2, s32 a3) {
     fn_8005CA88(p, a1, a2, a3);
     *(void**)(p + 0x0) = lbl_803598A0;
     *(s32*)(p + 0x87C) = 0;

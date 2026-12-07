@@ -164,7 +164,7 @@ s32 FrameFx_IsActive(void* obj, s32 n) {
 // 0x80162C28
 // Sets the per-slot flag bytes (+4 after each state word equal to 1 or 2) across the 8 entries
 // (stride 0x6C0) of gFrameFx, then runs the two init helpers.
-void fn_80162C28(void) {
+void FrameFx_InitSlots(void) {
     u8* e = gFrameFx;
     s32 i;
     for (i = 0; i < 8; i++) {

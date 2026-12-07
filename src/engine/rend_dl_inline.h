@@ -16,7 +16,7 @@ BOOL RendHasFreeDL(void);                                 // 0x8015EAF4
 void RendSetDefaultState(void);                           // 0x8014855C
 void fn_8015E9D8(void* unused, s32 frame, s32 maxAhead);  // 0x8015E9D8: wait for the render thread
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E7C8: queue "timer start"
-void fn_8014ED64(s32 field);                              // 0x8014ED64
+void GX_SetupFieldPass(s32 field);                              // 0x8014ED64
 void fn_80142ED0(u8* base, s32 size);                     // 0x80142ED0
 s32  DisplayList_BytesWritten(void* dl);                               // 0x8015BA30: bytes written to a display list
 void fn_8015B7D4(void);                                   // 0x8015B7D4

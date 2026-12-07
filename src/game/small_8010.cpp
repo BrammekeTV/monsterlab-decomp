@@ -213,8 +213,8 @@ void* fn_80109134(void* p, s32 del) {
 // ---- Batch: PlayEffect, FSM debug prints, net/hello callbacks, GX helpers, misc deleting dtors ----
 
 extern u8 gDefaultFsmTable[];          // default FSM table when the context has none
-extern u8 gTextureSlots[];          // object passed to fn_8032F1E8 by fn_80109BA4
-extern u8 lbl_803E69C8[];          // three-float table written by fn_80109BA4
+extern u8 gTextureSlots[];          // object passed to __construct_array by TextureSlots_StaticInit
+extern u8 lbl_803E69C8[];          // three-float table written by TextureSlots_StaticInit
 extern u8 lbl_803C4298[];          // level info block (flags at +0x3C, byte at +0x1F)
 extern u8 gIdPool[];               // 0x8048A8F0
 extern const char gIdNameFormat[];  // format string for the id-name buffer (SysSprintf, no args)
@@ -234,7 +234,7 @@ void     BufferFree(void* p);                              // 0x801D4980
 u8*      fn_801F5408(void);                               // 0x801F5408
 void     fn_80132094(void);                                // 0x80132094 (bare blr in this build)
 void     fn_8012AAA4(u8* world);                           // 0x8012AAA4
-void     fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
+void     __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
 void*    IdNameRecord_Init(void* obj);                           // 0x80109BE0
 }
 
@@ -325,15 +325,15 @@ void* fn_80109174(void* p, s32 del) {
 }
 
 // 0x80109BA4
-// Stores three floats (A, B, A) in lbl_803E69C8 and calls fn_8032F1E8 on gTextureSlots with
+// Stores three floats (A, B, A) in lbl_803E69C8 and calls __construct_array on gTextureSlots with
 // callback IdNameRecord_Init, tags 0x40 / 0x7D0 and t = A.
-void fn_80109BA4(void) {
+void TextureSlots_StaticInit(void) {
     f32 a = lbl_805FEBF8;
     f32 b = lbl_805FEBFC;
     *(f32*)(lbl_803E69C8 + 0x0) = a;
     *(f32*)(lbl_803E69C8 + 0x4) = b;
     *(f32*)(lbl_803E69C8 + 0x8) = a;
-    fn_8032F1E8(gTextureSlots, (void (*)(void))IdNameRecord_Init, 0, 0x40, 0x7D0);
+    __construct_array(gTextureSlots, (void (*)(void))IdNameRecord_Init, 0, 0x40, 0x7D0);
 }
 
 // 0x80109BE0

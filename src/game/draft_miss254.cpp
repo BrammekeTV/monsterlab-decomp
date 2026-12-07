@@ -61,7 +61,7 @@ void   fn_8006359C(u8* attachment, f32 duration);                    // 0x800635
 u8*    fn_800633D4(u8* attachment);                                  // 0x800633D4
 s32    fn_800637AC(u8* ent, u8* arg);                                // 0x800637AC
 void   fn_80068B50(u8* p, s32 notify);                               // 0x80068B50
-s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
+s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
 void   fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
 void   fn_801B4EA4(u8* obj, u8* flag);                               // 0x801B4EA4
 void    fn_801C3E88(u8* tbl, u8* handle);                             // 0x801C3E88
@@ -72,7 +72,7 @@ void   SoundVoiceHandle_Release(s32 handle);                                    
 
 // lab / part info
 void*  TextureLoadShared(const char* name);                                // 0x80109330
-u8*    fn_801186FC(u8* rec);                                         // 0x801186FC
+u8*    InventoryIcon_Lookup(u8* rec);                                         // 0x801186FC
 void*  fn_8011AD88(void* def, s32 flag);                             // 0x8011AD88
 s32    fn_8011C214(u8* p);                                           // 0x8011C214
 s32    fn_80120390(u8* recipes);                                     // 0x80120390
@@ -455,7 +455,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
         f32 posAndScale[4] = { x, y, z, 0.0f };
         SpawnEffectAt(gParticleEffectMgr, effect, posAndScale, (u8**)(arg0 + 0xA8));
     }
-    if (fn_8012E420(gWorldState, arg0, 7, 0) == 0) {
+    if (Zone_RegisterObject(gWorldState, arg0, 7, 0) == 0) {
         fn_80068B50(arg0, 0);
         return 0;
     }
@@ -775,7 +775,7 @@ void SetUpCombatRewardsScreen(void) {
         if (name != NULL) {
             UISetText(elName, name, 1);
         }
-        u8* icon = fn_801186FC(item);
+        u8* icon = InventoryIcon_Lookup(item);
         gRewardIconTextures[n] = icon;
         if (icon != NULL) {
             UISetTexture(elTex, icon);

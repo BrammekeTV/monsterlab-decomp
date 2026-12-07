@@ -1,5 +1,5 @@
 // Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, ReactorLeak_Init,
-// AstralObstacleList_Collect, ArmWrestleMechArm_UpdateGauge, fn_80119C6C, PropBlast_HitEntity, UIElement_InitBase, AnimDefFindByHandle, MultidirectionalSpikeRecognizer_SetAxisDirections.
+// AstralObstacleList_Collect, ArmWrestleMechArm_UpdateGauge, Lab_RefreshMenu, PropBlast_HitEntity, UIElement_InitBase, AnimDefFindByHandle, MultidirectionalSpikeRecognizer_SetAxisDirections.
 #include <math.h>
 #include <string.h>
 
@@ -246,7 +246,7 @@ void ArmWrestleMechArm_UpdateGauge(u8* self, f32 v) {
 // 0x80119C6C
 // Refreshes the lab menu: texture/placeholder pairs for the three slots, the hit-test group,
 // the rank-gated difficulty meter and the four animations selected by lbl_805F8F24.
-void fn_80119C6C(u8* unused) {
+void Lab_RefreshMenu(u8* unused) {
     UIElement_SetVisibleFlag(0xFB02A3B7u, 0);
     if (lbl_805FB27C != 0) {
         UIImage_SetTexture(0xB6B6D325u, lbl_805FB27C);

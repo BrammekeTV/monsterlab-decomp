@@ -29,7 +29,7 @@ extern "C" void* fn_80330D80(s32);
 extern "C" void fn_80330E20(void*);
 extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 TestLog_OpenFile(u8*);
-extern "C" void fn_8032F1E8(u8*, void*, void*, s32, s32);
+extern "C" void __construct_array(u8*, void*, void*, s32, s32);
 extern "C" BOOL DVDInit(void);
 extern "C" BOOL NetDriver_IsServerOrOffline(void);
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
@@ -258,7 +258,7 @@ BOOL StartTest(void) {
 
 // 0x801467D8
 extern "C" void fn_801467D8(void) {
-    fn_8032F1E8(lbl_803F7250, (void*)&fn_801467D4, 0, 0x10, 0xFF);
+    __construct_array(lbl_803F7250, (void*)&fn_801467D4, 0, 0x10, 0xFF);
 }
 
 // 0x80146A74

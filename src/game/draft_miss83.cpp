@@ -13,7 +13,7 @@ void   DisplayList_Begin(void);                                                 
 void   fn_8014E2D8(void);                                                  // 0x8014E2D8
 void   DisplayList_DrainDeferred(void);                                                  // 0x8014E2E4
 void   GX_WriteCopyFilterPattern(void);                                                  // 0x8014EAF4
-void   fn_8014ED64(s32 a);                                                 // 0x8014ED64
+void   GX_SetupFieldPass(s32 a);                                                 // 0x8014ED64
 void   DisplayList_EnsureRoom(void);                                                  // 0x8014FCB8
 void   fn_80150148(void);                                                  // 0x80150148
 void   fn_801542DC(void);                                                  // 0x801542DC
@@ -123,7 +123,7 @@ void Rend_ApplyPendingMode(void) {
         fn_8014E2D8();
         DisplayList_Begin();
         ScreenCapture_RenderLayersMode(1);
-        fn_8014ED64(0);
+        GX_SetupFieldPass(0);
         DisplayList_End();
         DisplayList_DrainDeferred();
         DisplayList_Begin();

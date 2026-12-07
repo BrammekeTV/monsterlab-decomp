@@ -13,7 +13,7 @@ void fn_800DC070(u8* cam, f32* pos, f32* dir, f32* out, f32 dt);     // 0x800DC0
 void fn_800DC514(u8* cam, f32 dt);                                   // 0x800DC514
 void fn_800DD1EC(u8* cam, f32 dt);                                   // 0x800DD1EC
 void fn_800DD8B4(u8* cam, f32 dt);                                   // 0x800DD8B4
-f32  fn_800DE2AC(u8* zone);                                          // 0x800DE2AC
+f32  Actor_GroundHeightBelow(u8* zone);                                          // 0x800DE2AC
 extern u8  lbl_803C4298[];         // 0x803C4298 (+0x3C: flags)
 extern f32 gCameraShakeAmount;           // 0x805FB80C (camera shake amount)
 }
@@ -42,7 +42,7 @@ extern "C" void GameCamera_Update(u8* cam, f32 dt) {
         fn_800DC514(cam, dt);
         u8* zone = *(u8**)(cam + 0x2C0);
         if (*(u8*)(*(u8**)(zone + 0x4) + 0x34) == 4) {
-            f32 ground = fn_800DE2AC(zone);
+            f32 ground = Actor_GroundHeightBelow(zone);
             *(f32*)(cam + 0x5C) = ground;
             *(f32*)(cam + 0x60) = fn_801F5E94(*(f32*)(cam + 0x60), ground, 0.25f * dt, dt, 0.2f);
         }

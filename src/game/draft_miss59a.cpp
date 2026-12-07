@@ -222,7 +222,7 @@ void SegmentPath_GetPointAt(f32* arg0, u8* arg1, f32 farg0) {
 // Looks up the creatures page object in the lab books section table, calls its vfunc 0x28
 // with the creatures hash, and forwards arg0 to CreaturesBook_Select when a page is found.
 // Returns 0 (the asm leaves r3 as whatever CreaturesBook_Select left, which callers never read).
-s32 fn_801132BC(s32 arg0) {
+s32 LabBooks_SelectCreature(s32 arg0) {
     u8* top = *(u8**)gLabBooksSections;
     u8* o = (top != 0) ? *(u8**)(top + 4) : 0;
     if (o != 0) {

@@ -6,11 +6,11 @@
 
 extern "C" {
 u8*  AnimPose_Alloc(s32 kind, s32 count);                        // 0x8016B50C
-void fn_80155724(u8* m);                                      // 0x80155724
+void Rend_SetModelMatrix(u8* m);                                      // 0x80155724
 void Rend_SetUniformScale(f32 scale);                                  // 0x801561C0
 void Sg_SubmitLight(void* handle, s32 idx);                      // 0x801727EC
 void GX_LoadLightDirection(s32 idx, const f32* dir);                    // 0x80175A0C
-void fn_801873C0(void* a, s32 b, s32 c);                      // 0x801873C0
+void Sg_DrawRecordedMesh(void* a, s32 b, s32 c);                      // 0x801873C0
 void Rend_NextDisplayList(void);                                       // 0x8014DE68
 s32  DisplayList_BytesWritten(void* p);                                    // 0x8015BA30
 
@@ -340,7 +340,7 @@ void SgDrawQueue_SortByDepth(u8** arr, u32 count) {
 // 0x801833B8
 // Executes a list of draw entries: for each one binds the matrix (+0x10 / +0x18), the three
 // texture slots of the record at +0x1C, the light vector at +0x20 (uploaded with its colour),
-// then runs the type's pre-draw and post-draw hooks around fn_801873C0.
+// then runs the type's pre-draw and post-draw hooks around Sg_DrawRecordedMesh.
 void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
     s32 i;
     if (gSgDrawListEnabled == 0) return;
@@ -371,7 +371,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
         if (m != NULL) {
             if (*(u8**)(ctx + 0x3C) != m) {
                 *(u8**)(ctx + 0x3C) = m;
-                fn_80155724(m);
+                Rend_SetModelMatrix(m);
             }
         } else {
             *(u8**)(ctx + 0x3C) = NULL;
@@ -455,7 +455,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
         tbl = lbl_80348F38 + *(u8*)(inst + 0xC) * 4;
         (*(DrawFn*)(tbl + 0x48))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
         gSgCurrentObject = inst;
-        fn_801873C0(*(void**)(e + 4), *(s32*)(e + 0x14), *(s32*)(*(u8**)(e + 0xC) + 0xC) & 0x80);
+        Sg_DrawRecordedMesh(*(void**)(e + 4), *(s32*)(e + 0x14), *(s32*)(*(u8**)(e + 0xC) + 0xC) & 0x80);
         inst = *(u8**)(e + 8);
         gSgCurrentObject = NULL;
         tbl = lbl_80348F38 + *(u8*)(inst + 0xC) * 4;

@@ -1104,7 +1104,7 @@ struct ZoneDump {
     std::vector<const u8*> meshes;
     void Floats(const u8* at, u32 n) { for (u32 i = 0; i < n; i++) printf("%s%08x", i ? " " : "", Bits(*(const f32*)(at + i * 4))); }
     std::vector<const u8*> batches;
-    // A mesh part's batch as fn_801873C0 draws it: statistics words, display list offset and size.
+    // A mesh part's batch as Sg_DrawRecordedMesh draws it: statistics words, display list offset and size.
     void Batch(const u8* b) {
         if (!In(b, 0x28) || std::find(batches.begin(), batches.end(), b) != batches.end()) return;
         batches.push_back(b);
@@ -2484,7 +2484,7 @@ static void BuildLevel(u8* hdr, u8* zone) {
     Put32(e + 0x0A4, L_ZONE + L_HOLDER);
     Put32(e + 0x0B0, L_ZONE + L_CHILD);
     Put32(e + 0x158, 0x3F800000);
-    Put32(e + 0x80, 0x0003FFFF);                               // fn_801260C8 tests the nibble at 0x78000000
+    Put32(e + 0x80, 0x0003FFFF);                               // ExplorationMarkers_Rebuild tests the nibble at 0x78000000
     Put32(e + 0x1A0, L_ZONE + L_ENT + 0x9C);                   // one state: the list is the field +0x9C itself
     Put32(e + 0x1A4, 1);
     Put32(e + 0x1B0, 0x40);

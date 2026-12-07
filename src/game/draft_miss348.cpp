@@ -24,7 +24,7 @@ void  Audio_SetMasterVolume(f32 v);                                          // 
 void  Audio_SetVoiceVolumeScale(f32 v);                                          // 0x801FFC58
 void  MusicStream_ReadCallbackB(s32 result, u8* fileInfo);                       // 0x80201B94 (DVD read callback)
 void  MusicStream_RefillSecondHalf(u8* audio, u8* state);                           // 0x80201BD4
-void  fn_80202CAC(void);                                           // 0x80202CAC (alarm callback)
+void  Audio_AlarmCallback(void);                                           // 0x80202CAC (alarm callback)
 void  fn_80202EFC(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
 void  MusicStream_StartVoices(u8* audio, u8* state);                           // 0x80203ABC
 
@@ -592,7 +592,7 @@ void Audio_PollPadConnection(void) {
             u32 timer = OSGetBusClock() >> 2;
             u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
             u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
-            OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)fn_80202CAC, 0x10624DD3u);
+            OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
             lbl_805FBAB8 = 1;
         }
     } else {

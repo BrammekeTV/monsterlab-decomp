@@ -53,7 +53,7 @@ void fn_800557B4(u8* out);                                            // 0x80055
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
 
 s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
-s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
+s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 
 void Welding_PickRandomPlates(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
 s32 WeldingPlate_Init(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC
@@ -534,7 +534,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
 // Launches a projectile helper from self towards target: picks the start position from one of
 // the locator records selected by info (or self's own position), jitters the aim direction by a
 // random angle when spread is non-zero, rotates it by the helper's pitch and hands it to
-// fn_80065200 with its speed scale.
+// Prop_OnHit with its speed scale.
 void Projectile_LaunchAtTarget(u8* arg0, void* owner, u8* target, u8* info, s32 flags1, s32 flags2, f32 spread) {
     typedef s32 (*TargetCheckFn)(void*);
     typedef u8* (*TargetPosFn)(void*, u8*, u8*);
@@ -629,7 +629,7 @@ void Projectile_LaunchAtTarget(u8* arg0, void* owner, u8* target, u8* info, s32 
     dir[0] *= speed;
     dir[1] *= speed;
     dir[2] *= speed;
-    fn_80065200(helper, (u8*)start, dir, arg0, 0, flags1 | 0x4000, flags2 | 0x4000);
+    Prop_OnHit(helper, (u8*)start, dir, arg0, 0, flags1 | 0x4000, flags2 | 0x4000);
 }
 
 // Display list i of the ring (0x94 bytes each) and its submission record (0x14 bytes each).

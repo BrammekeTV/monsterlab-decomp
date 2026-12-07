@@ -195,7 +195,7 @@ u8* SgModel_AllocAxisTable(void) {
 // 0x80202CAC
 // Audio alarm callback: re-syncs the saved voice count (pause/resume) under the busy flag,
 // reads a 0x28-byte block and, when record 0 is active, advances its state machine.
-void fn_80202CAC(void) {
+void Audio_AlarmCallback(void) {
     s32 did = 0;
     if (gUnpausedLoopVoices != gUnpausedLoopVoicesSaved) {
         if (gUnpausedLoopVoices == 0) {

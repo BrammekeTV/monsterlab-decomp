@@ -416,7 +416,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  
 
 void* MemAllocCounted(s32 n);                                              // 0x801D40E0
 
-void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);   // 0x8032F1E8
+void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);   // 0x8032F1E8
 
 void* memcpy(void* d, const void* s, size_t n);
 
@@ -802,7 +802,7 @@ void SaveManager_Init(void) {
     SaveResetBanner();
     if (SaveFileExists(gSaveDirString, gSaveDirString) != 0 && SaveManager_IsSaveDataCorrupted() == 0) {
         u8* slots = save + 0xB98;
-        fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
+        __construct_array(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
         SaveGameRead("save", save, 0x31C0);
         gSaveContinueSlot = *(s16*)(save + 0xB80);
         SetOptionsMusicVolume(*(u16*)(save + 0xB84));
@@ -894,7 +894,7 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
     if (SaveFileExists(gSaveDirString, gSaveDirString) == 0) return 0;
     u8* slots = save + 0xB98;
     s32 bad = 0;
-    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
+    __construct_array(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     s32 r = SaveGameRead("save", save, 0x31C0);
     if (r == -4 || r == -1 || r == -0xF || r == -5 || r == -8) {
         gSaveErrorFlag = 1;
@@ -980,7 +980,7 @@ void SaveManager_FillSaveBuffer(s32 arg0, u8* arg1) {
 void SaveManager_SaveOptions(void) {
     alignas(32) u8 save[0x31C0];
     if (gSaveErrorFlag == 0) {
-        fn_8032F1E8(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
+        __construct_array(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
         if (SaveFileExists(gSaveDirString, gSaveDirString) != 0) {
             SaveGameRead("save", save, 0x31C0);
         }
@@ -1004,7 +1004,7 @@ void SaveManager_SaveData(void) {
     if (gSaveErrorFlag != 0) return;
     u8* slots = save + 0xB98;
     fn_80142870(0);
-    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
+    __construct_array(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     if (SaveFileExists(gSaveDirString, gSaveDirString) != 0) SaveGameRead("save", save, 0x31C0);
     s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
     SaveManager_FillSaveBuffer(gSaveCurrentSlot, save);
@@ -1044,7 +1044,7 @@ void SaveManager_EraseData(s32 a0) {
     if (save == NULL) {
         save = (u8*)MemAllocCounted(0x31C0);
         if (save != NULL) {
-            fn_8032F1E8(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
+            __construct_array(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
         }
         SaveGameRead("save", save, 0x31C0);
     }
@@ -1077,7 +1077,7 @@ u32 SaveManager_DoesProfileNameExist(BOOL a0) {
     alignas(32) u8 save[0x31C0];
     if (gSaveErrorFlag != 0) return 0;
     u8* slots = save + 0xB98;
-    fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
+    __construct_array(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     SaveGameRead("save", save, 0x31C0);
     s32 count = gSaveCurrentSlot;
     u8* slot = slots;

@@ -1,5 +1,5 @@
 // Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, fn_800A79A0, fn_800B2384, ArmWrestleMechArm_UpdateMotion,
-// fn_800B9AA0, Stitching_Objects_ScoreStapleAim, fn_800CE480, ZoneMemory_ContainsAddress, IngredientsBook_Init, fn_801186FC, fn_801191C8.
+// fn_800B9AA0, Stitching_Objects_ScoreStapleAim, fn_800CE480, ZoneMemory_ContainsAddress, IngredientsBook_Init, InventoryIcon_Lookup, fn_801191C8.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>

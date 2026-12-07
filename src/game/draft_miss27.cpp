@@ -33,7 +33,7 @@ void   CharacterSetMonster(u8* c, u8* monster);                                 
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
-s32    fn_80198A8C(void* set, void* widget);                             // 0x80198A8C
+s32    UIScreenSet_RemoveWidget(void* set, void* widget);                             // 0x80198A8C
 void   fn_801B8DDC(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
 u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
 void   fn_801C6C80(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
@@ -255,7 +255,7 @@ void LoadDefaultLevel(void) {
         void* sets = ScreenSetsCurrent(gScreenSets);
         if (sets != NULL) {
             void* w = ScreenSetFindWidget(sets, 0xBEF77BAEu);
-            if (ScreenSet_HasScreen(sets, w) != 0) fn_80198A8C(sets, w);
+            if (ScreenSet_HasScreen(sets, w) != 0) UIScreenSet_RemoveWidget(sets, w);
         }
         fn_8000B7A8(lbl_803C4298, level, 0);
     }

@@ -225,7 +225,7 @@ void ReactionBuildForAction(char* out, s32 limb, void** fighter, s32 action) {
 // Animation names for being hit by `round` (action at +0x2C, attacker limb at +0x34): the limb
 // that was hit (the torso if it can't be told) plays "injureheavy" if it is at or below half
 // health, else "injurelight".
-void fn_80215848(char* out, u8* round, void** fighter) {
+void Battle_GetHitAnimNames(char* out, u8* round, void** fighter) {
     PartAction a = (*(PartAction**)(gGameDb->data + 0x430))[*(s32*)(round + 0x2C)];
     TargetList5 t;
     TargetListInit(&t);
@@ -259,7 +259,7 @@ void ReactionBuildRecover(char* out, void** fighter) {
 // 0x80215AE8
 // Dodge animation names: "dodgeback" if the main part has its own head animations; otherwise
 // "dodgejump" when the action targets the legs, else "dodgeduck". Played on the torso.
-void fn_80215AE8(char* out, u8* round, void** fighter) {
+void Battle_GetDodgeAnimNames(char* out, u8* round, void** fighter) {
     if (FighterHasOwnHeadAnims(fighter)) {
         for (s32 i = 0; i < 5; i++, out += 0x100) ReactionBuildOne(out, 4, fighter[i], "dodgeback");
         return;
@@ -283,7 +283,7 @@ static const s32 kDisciplineSlot[3] = { 0, 1, 6 };
 // the action plus a suffix for the kind of block ("_fake" by default; none when the round is
 // kind 5 and the fighter has its own head animations; otherwise picked from how the opponent's
 // chosen limb and the defending part's disciplines match up).
-void fn_80215C5C(char* out, u8* c, void** fighter) {
+void Battle_GetBlockAnimNames(char* out, u8* c, void** fighter) {
     s32 sfx = 4;
     if (*(s32*)(*(u8**)(gBattle + 0xA0C)) == 5) {
         sfx = 5;
@@ -358,15 +358,15 @@ void ReactionBuildHit(u8* round, char* out, s32 side) {
     }
     u8* attRec = round + att * 0x38 + 4;
     switch (kind) {
-    case 0: case 1: case 2: fn_80215848(out, attRec, (void**)fighter); break;
+    case 0: case 1: case 2: Battle_GetHitAnimNames(out, attRec, (void**)fighter); break;
     case 3: ReactionBuildDodgeBack(out, (void**)fighter); break;
-    case 4: fn_80215AE8(out, attRec, (void**)fighter); break;
+    case 4: Battle_GetDodgeAnimNames(out, attRec, (void**)fighter); break;
     case 5: {
         u8 c[12], c2[12];
         *(s32*)c2 = *(s32*)c = *(s32*)(rec + 0x30);
         c2[4] = c[4] = rec[0x34];
         *(s32*)(c2 + 8) = *(s32*)(c + 8) = *(s32*)(rec + 0x38);
-        fn_80215C5C(out, c, (void**)fighter);
+        Battle_GetBlockAnimNames(out, c, (void**)fighter);
         ChoiceDestroy(c, -1);
         ChoiceDestroy(c2, -1);
         break;

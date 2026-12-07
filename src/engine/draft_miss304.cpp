@@ -15,7 +15,7 @@ void  fn_800446BC(void* cam, s32 v);                         // 0x800446BC
 void  fn_8010AB0C(s32 a, s32 b);                             // 0x8010AB0C
 void  fn_8014E3EC(s32 n);                                    // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                   // 0x80152620
-void  fn_80155724(u8* m);                                    // 0x80155724
+void  Rend_SetModelMatrix(u8* m);                                    // 0x80155724
 void* EntityHandle_Resolve(void* anim, s32 a);                        // 0x801B7198
 u32   fn_801CB96C(u8* list);                                 // 0x801CB96C (leaf)
 u32   fn_801CBCDC(u8* list, u8* e);                          // 0x801CBCDC (leaf)
@@ -228,7 +228,7 @@ void MemPools_Init(u8* arg0) {
 // restores the draw state, submits it and releases the record.
 void DebugLine_FlushQueued(void) {
     if (gQueuedLineRecords != NULL) {
-        fn_80155724(Camera_GetViewMatrix());
+        Rend_SetModelMatrix(Camera_GetViewMatrix());
         u8* link = *(u8**)(gQueuedLineRecords + 0x14);
         u8* node = link != NULL ? link + 8 : NULL;
         while (node != NULL) {
@@ -266,7 +266,7 @@ void DebugQuad_FlushQueued(void) {
     GxRestoreDrawState();
 
     f32 m[12] = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
-    fn_80155724((u8*)m);
+    Rend_SetModelMatrix((u8*)m);
 
     u8* link = *(u8**)(gQueuedQuadRecords + 0x14);
     u8* node = link != NULL ? link + 8 : NULL;

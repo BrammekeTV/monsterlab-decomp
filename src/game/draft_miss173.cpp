@@ -26,7 +26,7 @@ void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);      // 0x80145
 u32   RandomU32(void);                                                // 0x80143460
 s32   RaySceneTest(void* ray);                                        // 0x80070458 (returns the difficulty index, ignores its argument)
 void* SpawnHelper(void* owner, s32 arg);                              // 0x8000C478
-s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
+s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 u8*    fn_8019552C(u8* list, s32 index);                               // 0x8019552C
 s32   fn_8019555C(u8* list);                                          // 0x8019555C
@@ -570,7 +570,7 @@ void FireShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
         dir[1] = dy * inv;
         dir[2] = dz * inv;
     }
-    fn_80065200(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
+    Prop_OnHit(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
 }
 
 // 0x800EAF14
@@ -624,7 +624,7 @@ void FireWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4)
         dir[1] = dy * inv;
         dir[2] = dz * inv;
     }
-    fn_80065200(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
+    Prop_OnHit(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
 }
 
 

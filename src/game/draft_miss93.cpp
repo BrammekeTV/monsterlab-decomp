@@ -139,7 +139,7 @@ void UI_ComputeViewport(void* arg0) {
 // 0x8018CF1C
 // Removes focus entry arg1 from the focus slots at +0x84/+0x88/+0x8C/+0x90 of arg0; if it was the
 // focused one (+0x84) the cursor screen of gScreenSets is reset and hidden first. Returns 0.
-s32 fn_8018CF1C(u8* arg0, u8* arg1) {
+s32 UIScreen_RemoveFocusEntry(u8* arg0, u8* arg1) {
     if (*(u8**)(arg0 + 0x84) == arg1) {
         u8* s = (u8*)gScreenSets;
         if (*(u8**)(s + 0x7C) != NULL) {

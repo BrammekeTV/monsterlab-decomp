@@ -28,7 +28,7 @@ void     Entity_Static_Update(u8* p, f32 t);                                    
 u8*     fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8005CA88
 void     Entity_Dynamic_Update(u8* p, f32 t, s32 flag);                                   // 0x8005CB40
 void Projectile_UpdateNode(u8* arg0, f32 dt);                                                    // 0x800655D8
-void     fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);    // 0x8032F1E8
+void     __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);    // 0x8032F1E8
 void     fn_80062C7C(void);                                                     // 0x80062C7C
 void     fn_801B6ACC(u8* obj, s32 value);                                       // 0x801B6ACC
 void     fn_801DAA40(u8* a, u8* b);                                              // 0x801DAA40
@@ -115,12 +115,12 @@ s32 AiCharacterRequestMeleeAttack(u8* p) {
 }
 
 // 0x80062C40
-// Sets three float constants in lbl_803C5680 and tail-calls fn_8032F1E8 with fn_80062C7C.
+// Sets three float constants in lbl_803C5680 and tail-calls __construct_array with fn_80062C7C.
 void fn_80062C40(void) {
     lbl_803C5680[0] = lbl_805FD3F0;
     lbl_803C5680[1] = lbl_805FD3FC;
     lbl_803C5680[2] = lbl_805FD3F0;
-    fn_8032F1E8(lbl_803C54F0, fn_80062C7C, 0, 0x18, 0x10);
+    __construct_array(lbl_803C54F0, fn_80062C7C, 0, 0x18, 0x10);
 }
 
 // 0x80062C80

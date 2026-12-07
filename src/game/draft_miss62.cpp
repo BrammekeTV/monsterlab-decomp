@@ -54,12 +54,12 @@ void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
 void fn_8015B7D4(void);                    // 0x8015B7D4
 void fn_8016FB20(void* cam);               // 0x8016FB20
 void CameraStack_Pop(void* cam);               // 0x80170044
-void fn_8012112C(void);                    // 0x8012112C
+void MainCamera_Reset(void);                    // 0x8012112C
 void fn_800526D0(u8* out);                 // 0x800526D0 (leaf, takes an out matrix)
 void fn_800557B4(u8* out);                 // 0x800557B4
 void Mtx34Copy(u8* dst, const u8* src);  // 0x8005535C
 void fn_80121490(u8* m, f32 a, f32 b, f32 c);   // 0x80121490 (blr)
-void fn_80155724(u8* m);                   // 0x80155724
+void Rend_SetModelMatrix(u8* m);                   // 0x80155724
 u8* fn_80044634(s32 n);                    // 0x80044634
 void fn_800446BC(void* cam, s32 v);        // 0x800446BC
 void fn_80121434(u8* v, f32 a, f32 b);     // 0x80121434: texture coords
@@ -246,14 +246,14 @@ void fn_80121254(u8* arg0) {
     }
     RendClear(5, 0, 0, 0.0f);
     fn_8016FB20(lbl_805FB75C);
-    fn_8012112C();
+    MainCamera_Reset();
     u8 m1[0x30];
     u8 m2[0x30];
     fn_800526D0(m1);
     fn_800557B4(m2);
     Mtx34Copy(m1, m2);
     fn_80121490(m1, 0.0f, 0.0f, 0.0f);
-    fn_80155724(m1);
+    Rend_SetModelMatrix(m1);
     u8* q = fn_80044634(0x60);
     fn_80121434(q, 0.0f, 1.0f);
     fn_80121440(q, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -287,7 +287,7 @@ static BOOL FourFloatsNearZero(const u8* el) {
 // Per-frame update of the exploration markers: while exploring (phase 1, state 5, nothing
 // blocking) and both marker widgets have settled to zero, fires event 0x7E57AD29 at the pending
 // marker (slot at +0x104) and marks it handled (0x40); then runs LabScan_UpdateTargetPick.
-void fn_8012570C(f32 dt) {
+void ExplorationMarkers_Update(f32 dt) {
     if (WorldGetPhase(gGame + 0xD5F0) == 1 && *(s32*)(lbl_803C4298 + 0x18) == 5 &&
         fn_8000B888(gScriptCtx) == 0 && *(s32*)(gEventTargetList + 0x14C) == 0 &&
         *(s32*)(gEventTargetList + 0x148) != 0 && fn_800E6BD4() == 0 &&
@@ -314,7 +314,7 @@ void fn_8012570C(f32 dt) {
 // 0x80125F68
 // Resets the marker state record: counters, the 8 x 0x20-byte slot area at +0 and the locator
 // pairs at +0x118..+0x13C.
-void fn_80125F68(void) {
+void ExplorationMarkers_Reset(void) {
     *(s32*)(gEventTargetList + 0x148) = 0;
     *(s32*)(gEventTargetList + 0x110) = 0;
     *(s32*)(gEventTargetList + 0x114) = 0;
@@ -329,8 +329,8 @@ void fn_80125F68(void) {
 // Rebuilds the marker state on entering exploration: finds the two locators (hashes 0x834C7963,
 // 0xAAE1A370), repositions the camera/player objects on the first, and collects the active
 // world objects of both zones (flag 0x10, or 0x40 with a nonzero field at +0x80) into the list at +0.
-void fn_801260C8(void) {
-    fn_80125F68();
+void ExplorationMarkers_Rebuild(void) {
+    ExplorationMarkers_Reset();
     if (WorldGetPhase(gGame + 0xD5F0) != 1) return;
     BOOL found = 0;
     u8* st = gEventTargetList;

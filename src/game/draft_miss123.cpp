@@ -67,7 +67,7 @@ extern "C" {
 // Experiment setup: caches the lab grade, creates the experiment object for the current experiment type
 // (lbl_803C4298 + 0x1C) into gCurrentExperiment, remembers and notifies the "test_object_01A" actor, then
 // resets the experiment object's fields.
-void fn_8006FD18(void) {
+void Experiment_Setup(void) {
     lbl_805FB124 = LabExperimentGrade((u8*)gLab);
     u8* obj;
     switch (lbl_803C4298[0x1C]) {
