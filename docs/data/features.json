@@ -22,7 +22,7 @@
   },
   {
    "title": "Engine & game systems",
-   "detail": "Every one of the 8,548 game functions is now in our code (#498): 8,546 hand-decompiled, and only two generated src/leaf wrappers are left (a hardware register read and a save-name helper). Next: naming, one file per system, named structs.",
+   "detail": "All 8,548 game functions are hand-decompiled (#498, #500); src/leaf is empty. Next: naming, one file per system, named structs.",
    "status": "in_progress"
   },
   {
@@ -97,6 +97,11 @@
   }
  ],
  "changelog": [
+  {
+   "date": "2026-12-07",
+   "time": "13:13",
+   "text": "Every one of the game's 8548 routines is now written by hand: the last two generated stand-ins (a hardware register read and the save-name helper) are gone. 74 more routines have proper names, among them the cameras, the object database and the gesture test."
+  },
   {
    "date": "2026-12-07",
    "time": "02:04",
