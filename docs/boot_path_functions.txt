@@ -492,10 +492,10 @@
 - sinf src/game/camera_follow.cpp
 0x800E054C fn_800E054C src/game/camera_follow.cpp
 0x800E084C fn_800E084C src/game/camera_follow.cpp
-0x800E2728 fn_800E2728 src/game/camera_follow.cpp
+0x800E2728 FollowCamera_Reset src/game/camera_follow.cpp
 0x800E2B8C fn_800E2B8C src/game/camera_follow.cpp
-0x800E2C50 fn_800E2C50 src/game/camera_follow.cpp
-0x800E02A8 fn_800E02A8 src/game/camera_follow_reset.cpp
+0x800E2C50 FollowCamera_Update src/game/camera_follow.cpp
+0x800E02A8 FollowCamera_SetPose src/game/camera_follow_reset.cpp
 - FollowPlace src/game/camera_follow_step.cpp
 0x800E15AC fn_800E15AC src/game/camera_follow_step.cpp
 0x800E1FE0 fn_800E1FE0 src/game/camera_follow_step.cpp
@@ -509,11 +509,11 @@
 - Vec3LengthSq src/game/camera_sources.cpp
 - Vec3Normalized src/game/camera_sources.cpp
 0x800DC070 fn_800DC070 src/game/camera_sources.cpp
-0x800DBEF0 fn_800DBEF0 src/game/camera_thunks.cpp
+0x800DBEF0 GameCamera_Reset src/game/camera_thunks.cpp
 0x800DE524 fn_800DE524 src/game/camera_thunks.cpp
 - Vec3LengthSq src/game/camera_update.cpp
 - Vec3Normalized src/game/camera_update.cpp
-0x800DC6C4 fn_800DC6C4 src/game/camera_update.cpp
+0x800DC6C4 GameCamera_Update src/game/camera_update.cpp
 0x80016400 RegisterCharacterStateCallbacks src/game/character_states.cpp
 0x800A3418 fn_800A3418 src/game/draft_800Ad.cpp
 - Add64 src/game/draft_miss1.cpp
@@ -684,7 +684,7 @@
 0x80132FE4 fn_80132FE4 src/game/draft_miss222.cpp
 - GS src/game/draft_miss224.cpp
 - ZoneCountAll src/game/draft_miss224.cpp
-0x800D8604 fn_800D8604 src/game/draft_miss224.cpp
+0x800D8604 WorldUpdateZoneTransition src/game/draft_miss224.cpp
 0x80129928 fn_80129928 src/game/draft_miss224.cpp
 0x8012A79C fn_8012A79C src/game/draft_miss224.cpp
 0x8013006C WorldUnloadLevel src/game/draft_miss224.cpp
@@ -793,7 +793,7 @@
 0x801DB0A0 fn_801DB0A0 src/game/draft_miss343.cpp
 0x801E74AC fn_801E74AC src/game/draft_miss343.cpp
 0x8020B548 fn_8020B548 src/game/draft_miss343.cpp
-0x800DB9A4 fn_800DB9A4 src/game/draft_miss344.cpp
+0x800DB9A4 GameCamera_Construct src/game/draft_miss344.cpp
 0x80122220 fn_80122220 src/game/draft_miss344.cpp
 0x80133A84 ZoneLightAppend src/game/draft_miss344.cpp
 - PartsZoneEnd src/game/draft_miss345.cpp
@@ -1187,7 +1187,7 @@
 0x801D6694 fn_801D6694 src/game/draft_miss593.cpp
 0x801E5488 fn_801E5488 src/game/draft_miss593.cpp
 0x801E73C8 fn_801E73C8 src/game/draft_miss593.cpp
-0x800D8724 fn_800D8724 src/game/draft_miss59a.cpp
+0x800D8724 WorldFindZoneEntry src/game/draft_miss59a.cpp
 0x8010A678 fn_8010A678 src/game/draft_miss59a.cpp
 - ScreenSetsFlush src/game/draft_miss6.cpp
 - StickRead src/game/draft_miss6.cpp
@@ -1524,7 +1524,7 @@
 0x8020B160 fn_8020B160 src/game/small_8020b.cpp
 0x8020B194 fn_8020B194 src/game/small_8020b.cpp
 0x8020EDAC OwnedMonster_Reset src/game/small_8020c.cpp
-0x800DBD10 fn_800DBD10 src/game/transform_matrix.cpp
+0x800DBD10 GameCamera_GetMatrix src/game/transform_matrix.cpp
 - ArrayAlloc src/game/world_alloc.cpp
 - CatStart src/game/world_alloc.cpp
 - FixedSize src/game/world_alloc.cpp

@@ -2444,7 +2444,7 @@ static void BuildLevel(u8* hdr, u8* zone) {
     Put32(e + 0x000, T_VTABLE);
     Put32(e + 0x004, L_ZONE + L_RECORD);
     Put32(e + 0x014, 0x40000000);                              // a prop's own fields
-    Put32(e + 0x02C, 0xBA4E36A9);                              // the id fn_800D8724 looks for
+    Put32(e + 0x02C, 0xBA4E36A9);                              // the id WorldFindZoneEntry looks for
     Put32(e + 0x030, 0xFFFFFFFF);
     Put32(e + 0x068, 0x0003FFFF);
     Put32(e + 0x09C, L_ZONE + L_DEF);
@@ -2848,7 +2848,7 @@ static void LevelSelfTest(void) {
     const u8* ent = second0[0];
     const u8* rec = *(const u8**)(ent + 4);
     CHECK(*(const u32*)ent == T_VTABLE && rec == zone + L_RECORD && ent[0x37] == 0xFF && ent[0x34] == 0x00);   // +0x34: untouched
-    // The prop's fields and its definition, as fn_800D8724 and Prop_Reset read them.
+    // The prop's fields and its definition, as WorldFindZoneEntry and Prop_Reset read them.
     const u8* def = *(const u8**)(ent + 0x9C);
     CHECK(*(const u32*)(ent + 0x2C) == 0xBA4E36A9 && *(const f32*)(ent + 0x14) == 2.0f && *(const u32*)(ent + 0x68) == 0x0003FFFF);
     CHECK(*(const u32*)(ent + 0xEC) == 0x6C938971 && def == zone + L_DEF && *(const u32*)(def + 8) == 0x325462E8);

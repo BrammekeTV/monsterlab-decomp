@@ -10,7 +10,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); /
 void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
 
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
-void fn_800D9044(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
+void PathCamera_Advance(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
 s32   fn_801098DC(s32 a0);                                      // 0x801098DC
 s32   fn_80109A0C(s32 id);                                      // 0x80109A0C
 
@@ -75,8 +75,8 @@ u8* fn_80007A8C(u8* arg0, s32 arg1) {
 // 0x800D90D4
 // Maps the point at +0x4 along the segment record selected by index +0x10 (stride 0x1C) of the table at +0x8,
 // scaled by the ratio of the float at +0x14 to the segment's length at +0x18.
-void fn_800D90D4(u8* arg0, f32 dt) {
-    fn_800D9044(arg0, dt);  // f1 passes through untouched (vtable slot 0x98 callers load it)
+void PathCamera_UpdatePosition(u8* arg0, f32 dt) {
+    PathCamera_Advance(arg0, dt);  // f1 passes through untouched (vtable slot 0x98 callers load it)
 
     u8* out = *(u8**)(arg0 + 0x4);
     u8* e = *(u8**)(arg0 + 0x8) + *(s32*)(arg0 + 0x10) * 0x1C;

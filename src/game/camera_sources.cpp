@@ -19,7 +19,7 @@ typedef f32  (*SrcValueFn)(void* src);
 #define SRC_VT(src, off, T) (*(T*)(*(u8**)(src) + (off)))
 
 // Slot 0xC of a source. The PowerPC passes (this, r4 = pos, r5 = dir, f1 = dt) and each class reads
-// what it needs. Four classes read only this and dt: the base source (fn_800DECD8, vtable lbl_8035FDF8)
+// what it needs. Four classes read only this and dt: the base source (CameraMode_Update, vtable lbl_8035FDF8)
 // and the zone source types 5, 4 and 8 (fn_800E3750, fn_800E3838, fn_800E3920). Arguments are positional
 // here, so those are called with their own (this, dt) signature; with (this, pos, dir, dt) they took
 // the `pos` pointer for dt and their timers never ran. Vtables hold the original addresses.
@@ -34,7 +34,7 @@ static inline s32 SourceGet(void* src, f32* pos, f32* dir, f32 dt) {
 }
 
 // 0x800DC070
-// Called from the camera update (fn_800DC6C4). After a reset (byte at 0x18) the camera first
+// Called from the camera update (GameCamera_Update). After a reset (byte at 0x18) the camera first
 // takes the position of its zone block (0x2C0) and resets the follow state (+0x68). Entry 0 is
 // the follow state; every source object of every loaded zone (zone resource +0xA8, count +0xAC)
 // that applies adds an entry, up to ten, and sets the byte at 0x19. The follow state's weight is

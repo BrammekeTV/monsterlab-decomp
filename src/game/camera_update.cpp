@@ -33,7 +33,7 @@ typedef void (*CamModeFn)(u8* sub, f32* pos, f32* dir, f32 dt);
 //
 // The original also measures the distance from the camera to the two objects at gWorldState+0x10
 // and +0x14 (raised by 0.4) and clamps it to 1.5..2.5 without using the result; that is left out.
-extern "C" void fn_800DC6C4(u8* cam, f32 dt) {
+extern "C" void GameCamera_Update(u8* cam, f32 dt) {
     *(u8*)(cam + 0x64) = 0;
     if (!(dt > -0.0001f && dt < 0.0001f)) {
         fn_800DD1EC(cam, dt);

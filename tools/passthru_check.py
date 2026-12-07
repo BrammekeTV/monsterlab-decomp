@@ -6,7 +6,7 @@ On the PowerPC a function that gets (this, name) in r3/r4 and calls another func
 touch r4: the callee finds the name where the caller's caller put it. The asm of the function in the
 middle never reads r4, so a draft gives it one parameter, and tools/dropped_values.py (which looks for
 registers a function reads) agrees. On the PC nothing is handed on: the callee reads a stray stack
-word. The font constructor UIRfFont_Init lost the font's name this way, and fn_800D8FA0 the time step
+word. The font constructor UIRfFont_Init lost the font's name this way, and PathCamera_Restart the time step
 of the path camera's update (a float, the same thing in f1).
 
 For every function this walks the asm from the entry to the first call on each path and reports a call

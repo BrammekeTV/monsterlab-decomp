@@ -114,7 +114,7 @@ extern "C" f32 fn_800D0298(void) {
 }
 
 // 0x800D33D8
-extern "C" f32 fn_800D33D8(void) {
+extern "C" f32 GestureTest_GetMeter(void) {
     return lbl_805FE5B8;
 }
 

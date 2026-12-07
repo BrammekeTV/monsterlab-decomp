@@ -3,7 +3,7 @@
 #include "game/part.h"
 
 extern "C" {
-u8*   fn_800DEC78(u8* arg0, s32 arg1);                          // 0x800DEC78
+u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x800DEC78
 
 void  CastleSaw_TreeInsertFixup(u8* node, u8* root);                          // 0x800A2AEC
 void  fn_800A53B8(u8* dst, u8* src);                            // 0x800A53B8
@@ -25,8 +25,8 @@ extern const char* lbl_805F8F50;    // 0x805F8F50
 
 // 0x800E5550
 // Constructor: base init with kind 0x10, sets the vtable, zeroes the float block, scale = 1.
-void fn_800E5550(u8* p) {
-    fn_800DEC78(p, 0x10);
+void CIPanner_Construct(u8* p) {
+    CameraMode_Construct(p, 0x10);
     *(f32*)(p + 0x68) = 0.0f;
     *(void**)p = lbl_80360200;
     *(f32*)(p + 0x6C) = 0.0f;

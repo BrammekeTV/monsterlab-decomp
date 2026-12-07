@@ -41,7 +41,7 @@ extern "C" {
 // 0x800D8724
 // Searches the two per-zone tables of the current zone set for an entry whose id (+0x2C)
 // equals arg1; returns the first match, or NULL. arg0 is unused (r3 is clobbered by the code).
-u8* fn_800D8724(u8* arg0, u32 arg1) {
+u8* WorldFindZoneEntry(u8* arg0, u32 arg1) {
     u8* ws = *(u8**)gWorldState;
     u8* base = *(u8**)(ws + 0x1A4);
 

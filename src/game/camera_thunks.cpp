@@ -13,9 +13,9 @@ extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointe
 // 0x34 = 0x10, 0x38 = 0x20), resets the sub-object at +0x68 (its slot 0x24, with a zero vector
 // and the identity quaternion; r6 = 0x10 and r7 = 0 are live at the call and passed on), picks up
 // the world's current zone block (0x2C0) with its position and the value from fn_800DE2AC as in
-// the constructor (fn_800DB9A4), copies them to the target values (0x50-0x60), sets the flag at
+// the constructor (GameCamera_Construct), copies them to the target values (0x50-0x60), sets the flag at
 // 0x18 and calls its own slot 0x98 with 0.0.
-extern "C" void fn_800DBEF0(u8* p) {
+extern "C" void GameCamera_Reset(u8* p) {
     f32 quat[4];
     f32 vec[3];
     *(f32*)(p + 0x3C) = 0.0f;

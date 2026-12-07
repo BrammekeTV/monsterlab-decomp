@@ -1,0 +1,19 @@
+# naming_30: names from reading the code/asm (old new  # evidence)
+fn_800DBB64 FollowCamera_Delete  # vtable lbl_8035FF78 slot 0x8; the state object at camera+0x68 that follows the player
+fn_800E02A8 FollowCamera_SetPose  # vtable lbl_8035FF78 slot 0x24, called from GameCamera_Reset with the eye position: look-at 1.3 above the target, heading, defaults
+fn_800E03F0 FollowCamera_SetState  # switches the state at +0xD4 unless locked (+0x60); states 2 and 3 snapshot the position and reset the motion
+fn_800E2728 FollowCamera_Reset  # vtable slot 0x10: target point 1.3 above the followed object, yaw/pitch from the camera or defaults, collision-corrected position
+fn_800E2C50 FollowCamera_Update  # vtable slot 0xC: this frame's position and view direction; steps height, distance, angles and position
+fn_800DFFA8 OffsetCamera_Update  # vtable lbl_8035FF30 slot 0xC (camera mode kind 2): eye = target object's position + offset at +0x58, optional scene query
+fn_800E0228 OffsetCamera_Delete  # vtable lbl_8035FF30 slot 0x8
+fn_800E3CF8 EntityCamera_Update  # vtable lbl_80360168 slot 0xC (camera mode kind 9): looks the entity up by the handle at +0x6C, frames it from the camera target
+fn_800E4268 EntityCamera_Delete  # vtable lbl_80360168 slot 0x8
+fn_800E42E8 NISCamera_Construct  # camera mode kind 15 in the factory: CameraMode_Construct with 0xF, sets vtable lbl_803601B8
+fn_800E435C NISCamera_Delete  # vtable lbl_803601B8 slot 0x8
+fn_800E43BC NISCamera_Update  # vtable lbl_803601B8 slot 0xC: eye and look direction from the joints of the prop at +0x58, FOV from the focus joint
+fn_800E4BFC NISCamera_GetProp  # resolves the prop handle at +0x58; called by SendEventToNISCamera
+fn_800E4E80 CIAnimatedProp_PlayClip  # called by CIAnimatedPropEnable, EnableByID and EnableByProp: plays the clip on the prop at +0x58, resets the playing state
+fn_800E4F84 CIAnimatedProp_StartInfluenceBlend  # body shared by CIAnimatedPropStartInfluenceBlend and StartInfluenceBlendByProp
+fn_800E5550 CIPanner_Construct  # camera mode kind 16 in the factory: sets vtable lbl_80360200; the CIPanner* script functions flag its +0xA4
+fn_800E5608 CIPanner_Delete  # vtable lbl_80360200 slot 0x8
+fn_800E59C0 CIPanner_Update  # vtable lbl_80360200 slot 0xC: the stick turns yaw +0x98 within the range +0x68..+0x74 and pitch +0x9C

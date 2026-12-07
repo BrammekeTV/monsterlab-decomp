@@ -25,7 +25,7 @@ u8*   fn_801FA8C8(u8* p, s32 del);                                 // 0x801FA8C8
 u8*   fn_801FAB3C(u8* p, s32 del);                                 // 0x801FAB3C
 void  fn_801F6B78(u8* p, f32* v);                                  // 0x801F6B78
 void  fn_801F916C(f32* out, u8* p, s32 a);                         // 0x801F916C
-const char* fn_800D2D38(u8* p, f32* v);                            // 0x800D2D38
+const char* GestureTest_DirectionName(u8* p, f32* v);                            // 0x800D2D38
 u8*   fn_800D4B68(u8* p);                                          // 0x800D4B68
 u8*   fn_800D4B74(u8* p, s32 del);                                          // 0x800D4B74
 u8*   fn_800D4BB4(u8* p);                                          // 0x800D4BB4
@@ -35,7 +35,7 @@ void  fn_800D50C4(u8* p);                                          // 0x800D50C4
 void  PathBindNode(u8* holder, u8* obj, u8* data);                  // 0x800D5110
 void  PathFollowStep(u8* p, f32 dt);                                  // 0x800D5174
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count); // 0x8032F1E8
-void  fn_800D14F0(u8* p);
+void  GestureTest_Unregister(u8* p);
 
 extern void* gObjDb;
 extern u8  lbl_8035FB30[];          // 0x8035FB30 (vtable)
@@ -78,12 +78,12 @@ static inline void ObjDbDestroy(void) {
 }
 
 // 0x800D0C40
-// Deleting destructor: sets vtable, unregisters (fn_800D14F0), destroys the 23 embedded members
+// Deleting destructor: sets vtable, unregisters (GestureTest_Unregister), destroys the 23 embedded members
 // back to front, runs the base cleanup, frees if del > 0.
-u8* fn_800D0C40(u8* arg0, s32 arg1) {
+u8* GestureTest_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(u8**)(arg0 + 0x4) = lbl_8035FB30;
-        fn_800D14F0(arg0);
+        GestureTest_Unregister(arg0);
         fn_801F6238(arg0 + 0x29C8, -1);
         fn_801F69B8(arg0 + 0x2908, -1);
         fn_801F71E8(arg0 + 0x2860, -1);
@@ -117,7 +117,7 @@ u8* fn_800D0C40(u8* arg0, s32 arg1) {
 
 // 0x800D14F0
 // Removes the 23 embedded members from the global list (fn_801B3308) in ascending offset order.
-void fn_800D14F0(u8* arg0) {
+void GestureTest_Unregister(u8* arg0) {
     fn_801B3378(fn_801B3308(), arg0 + 0x1D0);
     fn_801B3378(fn_801B3308(), arg0 + 0x2D0);
     fn_801B3378(fn_801B3308(), arg0 + 0x384);
@@ -164,7 +164,7 @@ static inline u8* RingSlotZeroDot(u8* arg0) {
 // 0x800D28B8
 // Advances the ring index up to three times until the new slot's vector is near-orthogonal to the
 // slot at +0x184, then feeds that vector to the members at +0x150C and +0x2908; recurses if none.
-void fn_800D28B8(u8* arg0) {
+void GestureTest_PickOrthogonalDir(u8* arg0) {
     f32 v[3];
     u8* slot = NULL;
 
@@ -179,13 +179,13 @@ void fn_800D28B8(u8* arg0) {
             return;
         }
     }
-    fn_800D28B8(arg0);
+    GestureTest_PickOrthogonalDir(arg0);
 }
 
 // 0x800D2B1C
 // Debug text: tracks how long the vector from fn_801F916C stays unchanged (+0x300 time, +0x304
 // last-change time, +0x308 vector, +0x314 count) and formats it into the buffer at arg0.
-void fn_800D2B1C(u8* arg0, u8* arg1, f32 farg0) {
+void GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 farg0) {
     f32 a[3];
     f32 b[3];
     f32 c[3];
@@ -219,7 +219,7 @@ void fn_800D2B1C(u8* arg0, u8* arg1, f32 farg0) {
         c[0] = b[0];
         c[1] = *(f32*)(arg0 + 0x30C);
         c[2] = *(f32*)(arg0 + 0x310);
-        SysSprintf((char*)arg0, "%s: %s %d %0.03f %0.03f", (char*)(arg0 + 0x100), fn_800D2D38(arg0, c),
+        SysSprintf((char*)arg0, "%s: %s %d %0.03f %0.03f", (char*)(arg0 + 0x100), GestureTest_DirectionName(arg0, c),
                    *(s32*)(arg0 + 0x314), *(f32*)(arg0 + 0x300), *(f32*)(arg0 + 0x304));
         return;
     }
@@ -243,7 +243,7 @@ void fn_800D2B1C(u8* arg0, u8* arg1, f32 farg0) {
     c[0] = *(f32*)(arg0 + 0x308);
     c[1] = *(f32*)(arg0 + 0x30C);
     c[2] = *(f32*)(arg0 + 0x310);
-    SysSprintf((char*)arg0, "%s: %s %d %0.03f %0.03f", (char*)(arg0 + 0x100), fn_800D2D38(arg0, c),
+    SysSprintf((char*)arg0, "%s: %s %d %0.03f %0.03f", (char*)(arg0 + 0x100), GestureTest_DirectionName(arg0, c),
                *(s32*)(arg0 + 0x314), *(f32*)(arg0 + 0x300), *(f32*)(arg0 + 0x304));
 }
 
@@ -251,7 +251,7 @@ void fn_800D2B1C(u8* arg0, u8* arg1, f32 farg0) {
 // Recreates the global object db: destroys the old one, allocates 0x3645C bytes and constructs the
 // two arrays (20 entries of 0x428 at +0x428 with a busy-flag byte per entry at +0x5748, and 0xFF
 // entries of 0xDC at +0x575C), initialises every 0x1AC entry at +0x13284, and clears the count.
-void fn_800D3428(void) {
+void ObjDbCreate(void) {
     ObjDbDestroy();
     u8* p = (u8*)fn_801D40E0(0x3645C);
     if (p != NULL) {
@@ -276,7 +276,7 @@ void fn_800D3428(void) {
 
 // 0x800D36A0
 // Destroys the global object db (see ObjDbDestroy) and clears gObjDb.
-void fn_800D36A0(void) {
+void ObjDbShutdown(void) {
     ObjDbDestroy();
 }
 
@@ -311,7 +311,7 @@ u8* ObjDbLookup(void* db_, s32 arg1) {
 // 0x800D3AC4
 // Finds the entry nearest (squared distance, entry +0x34 vs pos) to pos, claims a free slot of the
 // 20 busy-flagged ones, binds it to that entry and returns slot+0x24, or NULL.
-u8* fn_800D3AC4(u8* arg0, f32* arg1) {
+u8* ObjDbBindNearestNode(u8* arg0, f32* arg1) {
     f32 d[3];
     f32 best = lbl_805FE5F8;
     u8* found = NULL;

@@ -29,9 +29,9 @@ s32  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 void  CharacterSetMonster(u8* c, u8* monster);
 void* CharacterBuildFighter(void* c, s32 a, s32 b);
 void CharacterBindNearestNode(u8* arg0);
-void  fn_800D3428(void);
+void  ObjDbCreate(void);
 s32   fn_800D3930(void* db);
-u8*   fn_800D393C(void* db, s32 i);
+u8*   ObjDbSelectGraph(void* db, s32 i);
 u8*   PathSetNodeText(u8* ref, s32 text);
 void* fn_800D59A4(u8* ref, s32 i);
 void  fn_800D59F4(void* pathOrRef, s32 state);
@@ -187,7 +187,7 @@ void ClearJunctionText(u32 a0) {
 // Maps the script's exploration area value to a save-block slot and queues it at save + 0x104.
 void ExplorationPreInit(u32 /*0x4A*/ a0) {
     s32 v = -1;
-    fn_800D3428();
+    ObjDbCreate();
     SpawnTableCreate();
     switch ((s32)a0) {
     case 0: v = 0; break;
@@ -217,7 +217,7 @@ void ExplorationInit(void) {
     }
     if (gObjDb != NULL) {
         for (u32 i = 0; i < (u32)fn_800D3930(gObjDb); i++) {
-            ObjRefBuf ref = *(ObjRefBuf*)fn_800D393C(gObjDb, (s32)i);
+            ObjRefBuf ref = *(ObjRefBuf*)ObjDbSelectGraph(gObjDb, (s32)i);
             if (PathIsAtJunction((u8*)&ref) != 0) PathSetNodeLoopEffect((u8*)&ref, 1);
             ObjRefDtor((u8*)&ref, -1);
         }

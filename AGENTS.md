@@ -74,7 +74,7 @@ a PC port. Read this whole file before making changes. Human contributors: see
   result stays on the x87 stack, and after eight of them every float result is NaN (`src/game/small_float_leftover.cpp`).
 - `python tools/passthru_check.py [-v] [--virtual]`: arguments a function hands on in their registers without naming them. A function that gets
   `(this, name)` and calls on at once never touches r4, so a draft gives it one parameter and `dropped_values.py` agrees; on the PC the callee then reads
-  a stray stack word (the font constructor `UIRfFont_Init` lost the font name, `fn_800D8FA0` the time step of the path camera). Walks the asm from the
+  a stray stack word (the font constructor `UIRfFont_Init` lost the font name, `PathCamera_Restart` the time step of the path camera). Walks the asm from the
   entry to the first call on each path and lists calls whose callee takes a register the function neither wrote nor declares. Direct calls, tail calls and
   virtual calls on the function's own object (methods and constructors); `--virtual` adds the others. Reviewed pairs go in `tools/passthru_check_ok.txt`.
 - `python tools/thiscall_check.py [-v]`: the same question from the C side, for virtual calls whose class is known (a method calling a slot of its own

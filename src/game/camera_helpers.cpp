@@ -1,4 +1,4 @@
-// Camera object: helpers of the per-frame update (fn_800DC6C4).
+// Camera object: helpers of the per-frame update (GameCamera_Update).
 // Original: 0x800DB708, 0x800DC514, 0x800DD1EC, 0x800DD8B4 (auto_03_800DB9A4_text.s)
 #include "types.h"
 #include <math.h>
@@ -11,7 +11,7 @@ void fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f3
 u32  PadGetButtons(s32 chan);                                                 // 0x801B9B40
 u32  PadGetHeld(s32 chan);                                                    // 0x801B9B98
 u32  fn_801B9B6C(s32 chan);                                                   // 0x801B9B6C
-void fn_800E03F0(u8* p, s32 mode);                                            // 0x800E03F0
+void FollowCamera_SetState(u8* p, s32 mode);                                            // 0x800E03F0
 BOOL ZoneIsLoaded(void* world, s32 zone);                                     // 0x8012F408
 u8*  GetGlobalSettings(void);                                                 // 0x801D2BB8
 extern u8  gWorldState[];          // 0x803E6D00 (first word: world block pointer; +0xB0: zone records)
@@ -111,7 +111,7 @@ extern "C" void fn_800DD1EC(u8* cam, f32 dt) {
     }
     u8* o = *(u8**)(c + 0x4);
     if (((*(ObjBoolFn*)(*(u8**)o + 0x7C))(o) & 1) && *(s32*)(cam + 0x13C) != 2) {
-        fn_800E03F0(cam + 0x68, 1);
+        FollowCamera_SetState(cam + 0x68, 1);
     }
     for (s32 i = 0; i < 2; i++) {
         if (pressed & *(u32*)(cam + 0x34 + i * 4)) {

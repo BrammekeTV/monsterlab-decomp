@@ -27,7 +27,7 @@ void* fn_801B7198(void* anim, s32 a);
 
 // 0x800E435C
 // Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
-u8* fn_800E435C(u8* p, s32 del) {
+u8* NISCamera_Delete(u8* p, s32 del) {
     if (p) {
         fn_800DE5E4(p + 0xc, -1);
         if (del > 0) operator_delete(p);
@@ -37,13 +37,13 @@ u8* fn_800E435C(u8* p, s32 del) {
 
 // 0x800E4BFC
 // Looks up the handle at +0x58 and resolves it (returns fn_801B7198's result).
-u8* fn_800E4BFC(u8* p) {
+u8* NISCamera_GetProp(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
     return (u8*)fn_801B7198(&h, 0);
 }
 
 // 0x800E4C30
-// Same chain as fn_800E4BFC, then sets bit 0x04000000 in the returned block's +0x15C word.
+// Same chain as NISCamera_GetProp, then sets bit 0x04000000 in the returned block's +0x15C word.
 void fn_800E4C30(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
     u8* r = (u8*)fn_801B7198(&h, 0);
@@ -51,7 +51,7 @@ void fn_800E4C30(u8* p) {
 }
 
 // 0x800E4C70
-// Same chain as fn_800E4BFC, then clears bit 0x04000000 in the returned block's +0x15C word.
+// Same chain as NISCamera_GetProp, then clears bit 0x04000000 in the returned block's +0x15C word.
 void fn_800E4C70(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
     u8* r = (u8*)fn_801B7198(&h, 0);

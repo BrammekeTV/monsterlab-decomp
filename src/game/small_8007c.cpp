@@ -12,9 +12,9 @@ void  operator_delete(void* p);                                         // 0x801
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void  CameraSetFov(void* camera, f32 fov);                              // 0x801D8ACC
 s32   RaySceneTest(void* ray);                                          // 0x80070458
-u8*   fn_800D8F70(u8* a3, u8* a4);                                      // 0x800D8F70
-void  fn_800D9180(u8* a3, f32 f1);                                      // 0x800D9180
-void  fn_800D8A40(u8* p, s32 a);                                        // 0x800D8A40
+u8*   PathCamera_GetPosition(u8* a3, u8* a4);                                      // 0x800D8F70
+void  PathCamera_SetTimeScale(u8* a3, f32 f1);                                      // 0x800D9180
+void  PathCamera_Delete(u8* p, s32 a);                                        // 0x800D8A40
 void  Welding_ResetPlates(u8* p);                                               // 0x800792B8
 void  fn_801C9D74(u8* p);                                               // 0x801C9D74
 void  WeldingMeter_Reset(u8* p);                                               // 0x8007D24C
@@ -76,7 +76,7 @@ void UpdateDanceAnimation(void* a0, f32 a1) {
 // Starts the welding-gun event: resets the timer at +0x110C to the constant, sends the
 // event to the gun target, and refreshes its state via fn_8007BED8.
 void fn_80079E8C(u8* p) {
-    fn_800D9180(*(u8**)(p + 0x758), lbl_805FD68C);
+    PathCamera_SetTimeScale(*(u8**)(p + 0x758), lbl_805FD68C);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0x117741C3u, 0, 0, 1, 0);
     *(f32*)(p + 0x110C) = lbl_805FD68C;
     fn_8007BED8(*(u8**)(p + 0x75C));
@@ -126,7 +126,7 @@ void UpdateWeldingGunIntroPos(void) {
     u8* g = *(u8**)lbl_805FB140;
     if (g != NULL) {
         u8 pos[0x10];
-        fn_800D8F70(*(u8**)(g + 0x758), pos);
+        PathCamera_GetPosition(*(u8**)(g + 0x758), pos);
         WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
     }
 }
@@ -137,7 +137,7 @@ void UpdateWeldingGunOutroPos(void) {
     u8* g = *(u8**)lbl_805FB140;
     if (g != NULL) {
         u8 pos[0x10];
-        fn_800D8F70(*(u8**)(g + 0x758), pos);
+        PathCamera_GetPosition(*(u8**)(g + 0x758), pos);
         WeldingGun_PlaceAtOutroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
     }
 }
@@ -147,7 +147,7 @@ void UpdateWeldingGunOutroPos(void) {
 // frame delta from the world state.
 void InterpolateGunFromIntroPosition(void) {
     u8 pos[0x10];
-    fn_800D8F70(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
+    PathCamera_GetPosition(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
     WeldingGun_BlendFromIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
 }
 
@@ -155,7 +155,7 @@ void InterpolateGunFromIntroPosition(void) {
 // Interpolates the gun toward its outro position, using the frame delta from the world state.
 void InterpolateGunToOutroPosition(void) {
     u8 pos[0x10];
-    fn_800D8F70(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
+    PathCamera_GetPosition(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
     WeldingGun_BlendToOutroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
 }
 
@@ -166,7 +166,7 @@ u8* WeldingCamera_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)p = (void*)lbl_8035ADA0;
         CameraSetFov(lbl_8047C640, *(f32*)(p + 0x3C));
-        fn_800D8A40(p, 0);
+        PathCamera_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

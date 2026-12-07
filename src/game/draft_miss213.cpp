@@ -65,7 +65,7 @@ BOOL GetOptionsBrightness(void);
 void SetOptionsBrightnessTmp(BOOL v);
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);
 void fn_80107120(void);
-void fn_800D8604(void* world);
+void WorldUpdateZoneTransition(void* world);
 void WorldUnloadLevel(u8* w);
 void fn_80132FE4(u8* w);
 void fn_801F5414(u8* p);
@@ -208,7 +208,7 @@ void fn_8010BB64(u8* arg0, u8* arg1, u8* arg2) {
 // closest point on the segment to p; if p is inside the radius there, writes out[1] = distance and
 // out[0] = radius - distance (penetration), out[2..4] = segment direction. The end caps are
 // tested too (the larger-radius end first). Returns 0 for a degenerate segment, else 1.
-s32 fn_800DE780(u8* self, void* p_, f32* a, f32* b, f32* out, f32 r, f32 s0, f32 s1) {
+s32 PointVsTaperedCapsule(u8* self, void* p_, f32* a, f32* b, f32* out, f32 r, f32 s0, f32 s1) {
     f32* p = (f32*)p_;
     f32 lo = s0 + r;
     f32 hi = s1 + r;
@@ -785,7 +785,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
         else *(u8**)(*(u8**)self + 8) = zb;
         *(u8**)(*(u8**)self + 0xC) = za;
         fn_8012A748(gGame);
-        fn_800D8604(fn_8012A748(gGame));
+        WorldUpdateZoneTransition(fn_8012A748(gGame));
         u8* w = fn_8012A748(gGame);
         if (fn_8012A754(w) != NULL) {
             if (*(u8**)(*(u8**)self + 0xC) == NULL) {

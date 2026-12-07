@@ -11,10 +11,10 @@ typedef void (*FnVec)(u8* self, f32* v);
 
 extern "C" {
 
-void  fn_800D1D3C(u8* p, f32 dt);                           // 0x800D1D3C
-void  fn_800D28B8(u8* p);                                   // 0x800D28B8
+void  GestureTest_DrawOverlay(u8* p, f32 dt);                           // 0x800D1D3C
+void  GestureTest_PickOrthogonalDir(u8* p);                                   // 0x800D28B8
 void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
-s32   fn_800DECD8(u8* p, f32 dt);                           // 0x800DECD8
+s32   CameraMode_Update(u8* p, f32 dt);                           // 0x800DECD8
 BOOL  fn_80147554(s32 button);                              // 0x80147554
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
@@ -45,7 +45,7 @@ extern f32 lbl_805FEA38;            // 0x805FEA38 (pi/2)
 // 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
 extern "C++" u8* fn_801B55A8(u8* ent);
 
-// Cycle-vector helpers of fn_800D163C: six vec3 at +0x188, current index +0x180, chosen index +0x184.
+// Cycle-vector helpers of GestureTest_UpdateGame: six vec3 at +0x188, current index +0x180, chosen index +0x184.
 static void CycleStep(u8* p, s32 off) {
     s32 i = *(s32*)(p + off) + 1;
     *(s32*)(p + off) = i;
@@ -74,7 +74,7 @@ static void CycleFeed(u8* p) {
 }
 
 // Steps the current index up to three times until its vector is near-orthogonal to the chosen
-// one and feeds it; falls back to fn_800D28B8 when none is.
+// one and feeds it; falls back to GestureTest_PickOrthogonalDir when none is.
 static void CycleFindOrthogonal(u8* p) {
     for (s32 n = 0; n < 3; n++) {
         CycleStep(p, 0x180);
@@ -83,7 +83,7 @@ static void CycleFindOrthogonal(u8* p) {
             return;
         }
     }
-    fn_800D28B8(p);
+    GestureTest_PickOrthogonalDir(p);
 }
 
 // Clamps an angle to +-2pi, wraps it into +-pi and clamps again.
@@ -135,8 +135,8 @@ extern "C" {
 // (+0x184) and button 7 the current index (+0x180) through the six vec3 at +0x188 until a
 // near-orthogonal pair is found and feeds it to +0x150C and +0x2908 (button 6 then sends the
 // chosen vector to the four members +0x1464/+0x150C/+0x2860/+0x2908 through vtable +0x10).
-// Always ends with fn_800D1D3C(dt).
-void fn_800D163C(u8* arg0, f32 dt) {
+// Always ends with GestureTest_DrawOverlay(dt).
+void GestureTest_UpdateGame(u8* arg0, f32 dt) {
     if (fn_80147554(4)) {
         GameFlowSignal((s32)0xC608C842u, 0, 0);
     } else if (fn_80147554(5)) {
@@ -158,7 +158,7 @@ void fn_800D163C(u8* arg0, f32 dt) {
     } else if (fn_80147554(7)) {
         CycleFindOrthogonal(arg0);
     }
-    fn_800D1D3C(arg0, dt);
+    GestureTest_DrawOverlay(arg0, dt);
 }
 
 // 0x800E3304
@@ -168,7 +168,7 @@ void fn_800D163C(u8* arg0, f32 dt) {
 // (+0x44) * speed (length of the vec3 at (+0x2C0)+0x770) * dt. Only runs when +0x55 is set.
 // Always returns 0.
 s32 fn_800E3304(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
-    if (fn_800DECD8(arg0, dt) == 0) {
+    if (CameraMode_Update(arg0, dt) == 0) {
         return 0;
     }
     if (*(u8*)(arg0 + 0x55) != 0) {
@@ -238,8 +238,8 @@ s32 fn_800E3304(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
 // entity's anchor (locator or entity point) by the angle +0x34, and writes the direction to arg2
 // and the point pulled back by (+0x58) along it to arg1 (through the camera collision query
 // when +0x56 is set). Returns 1 on success, 0 when the entity is missing or the update is idle.
-s32 fn_800E3CF8(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
-    if (fn_800DECD8(arg0, dt) == 0) {
+s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
+    if (CameraMode_Update(arg0, dt) == 0) {
         return 0;
     }
     u8* ent;

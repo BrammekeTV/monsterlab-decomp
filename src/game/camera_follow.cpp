@@ -64,7 +64,7 @@ static inline void CamResultClear(CamResult* r) {
 
 // 0x800DBB64
 // Destructor (slot 0x8): frees the object when asked to.
-extern "C" u8* fn_800DBB64(u8* self, s32 del) {
+extern "C" u8* FollowCamera_Delete(u8* self, s32 del) {
     if (self != NULL && del > 0) {
         operator_delete(self);
     }
@@ -171,7 +171,7 @@ extern "C" void fn_800E084C(u8* self) {
 // pitch is 0.5236 plus 0.6 times the tilt of the up vector along that yaw, the distance stays
 // what it was (+0x70). The position is the target minus that offset, then corrected by the
 // collision (fn_800E084C).
-extern "C" void fn_800E2728(u8* self, s32 fromCamera) {
+extern "C" void FollowCamera_Reset(u8* self, s32 fromCamera) {
     u8* c = lbl_803C4298;
     u8* o = *(u8**)(c + 0x4);
     (*(ObjSetFn*)(*(u8**)o + 0x70))(o, 1);
@@ -277,7 +277,7 @@ extern "C" void fn_800E2B8C(u8* self, f32 dt) {
 //
 // The original also builds an unused collision query and result on its stack here
 // (fn_800E0BCC, fn_800E0C28); they are left out.
-extern "C" s32 fn_800E2C50(u8* self, f32* pos, f32* dir, f32 dt) {
+extern "C" s32 FollowCamera_Update(u8* self, f32* pos, f32* dir, f32 dt) {
     fn_800E054C(self, dt);
     fn_800E2B8C(self, dt);
     u8* c = lbl_803C4298;

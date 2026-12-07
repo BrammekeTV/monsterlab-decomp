@@ -30,7 +30,7 @@ extern "C" {
 // Searches 20 in-use slots (flag byte at +0x5748, slot k at +(k+1)*0x428) in ascending order for
 // the one whose field at +0x24 equals path. On a match clears its flag and returns db + k,
 // otherwise returns db. f1/f2 (a, b) are not read by the asm.
-s32 fn_800D3C60(void* db, void* path, f32 a, f32 b) {
+s32 ObjDbReleasePath(void* db, void* path, f32 a, f32 b) {
     u8* arg0 = (u8*)db;
     u8* arg1 = (u8*)path;
     (void)a;

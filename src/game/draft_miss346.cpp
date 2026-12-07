@@ -27,7 +27,7 @@ void  fn_801EB748(void* p);                                        // 0x801EB748
 void* fn_801EB858(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size);  // 0x801EB858
 s32   fn_801EBD1C(u8* node, void* owner);                          // 0x801EBD1C
 void* fn_801EBD2C(void* node);                                     // 0x801EBD2C
-void  fn_801CEC68(void* item, u8* obj, f32* pos, void* fxMgr);    // 0x801CEC68
+void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    // 0x801CEC68
 
 extern f32 lbl_805FFAA8;  // 0x805FFAA8
 extern u8 gWorldState[];  // 0x803E6D00
@@ -506,7 +506,7 @@ void fn_801C85F0(u8* obj, s32 count, void* fxMgr) {
             return;
         }
         lbl_805FB718 = 0;
-        fn_801CEC68(item, obj, pos, fxMgr);
+        Particle_InitFromEmitter(item, obj, pos, fxMgr);
         *(s32*)(obj + 0x64) += 1;
         pos[0] = pos[0] + sx;
         pos[1] = pos[1] + sy;

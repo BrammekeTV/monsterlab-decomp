@@ -12,11 +12,11 @@ void* EventPost(s32 id, void* sender);                          // 0x801F3918
 
 void  fn_8003DA7C(void);                                        // 0x8003DA7C
 
-u32   fn_800D3D50(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
+u32   ObjDbClearCounts(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
 void  PathCheckFullyConnected(void* db);                                    // 0x800D3D6C
 void  ObjDbAddPath(void* db, u8* p);                             // 0x800D41F4
 void  ObjDbAddNode(void* db, u8* p);                             // 0x800D424C
-u8*   fn_800D8724(u8* a, u32 key);                              // 0x800D8724
+u8*   WorldFindZoneEntry(u8* a, u32 key);                              // 0x800D8724
 void  fn_801070B0(s32 a);                                       // 0x801070B0
 void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                       // 0x8012F8B8
 void  fn_8012FD0C(u8* self, u8* zones);                         // 0x8012FD0C
@@ -190,9 +190,9 @@ void fn_800CD9F0(u8* obj, f32* pos) {
 
 // 0x800D8604
 // Updates the zone-transition record: previous/current zone ids at +0x2C/+0x28, resolved entry
-// at +0x24 (via fn_800D8724) and the transition hash at +0x34 for the special 6->1, 6->2 and 3->1
+// at +0x24 (via WorldFindZoneEntry) and the transition hash at +0x34 for the special 6->1, 6->2 and 3->1
 // zone changes.
-void fn_800D8604(u8* self) {
+void WorldUpdateZoneTransition(u8* self) {
     u8* w = *(u8**)gWorldState;
     s32 prev = *(s32*)(self + 0x28);
     s32 zone = *(s32*)(w + 0x1E0);
@@ -200,7 +200,7 @@ void fn_800D8604(u8* self) {
     *(s32*)(self + 0x2C) = prev;
     *(s32*)(self + 0x28) = zone;
     w = *(u8**)gWorldState;
-    u8* entry = fn_800D8724(self, *(u32*)(w + 0x1E8));
+    u8* entry = WorldFindZoneEntry(self, *(u32*)(w + 0x1E8));
     if (entry != NULL) {
         *(u8**)(self + 0x24) = entry;
         w = *(u8**)gWorldState;
@@ -279,7 +279,7 @@ void WorldUnloadLevel(u8* self) {
     }
     fn_801070B0(0);
     if (gObjDb != NULL && *(s32*)(gGame + 0xFE0) == 0) {
-        fn_800D3D50(gObjDb);
+        ObjDbClearCounts(gObjDb);
         for (i = 0; i < *(s32*)(*(u8**)self + 0x30); i++) {
             ObjDbAddNode(gObjDb, *(u8**)(*(u8**)(*(u8**)self + 0x2C) + i * 4));
         }

@@ -19,17 +19,17 @@ extern "C" void fn_800CA92C(u8* a3, f32 f1) {
 }
 
 // 0x800D9180
-extern "C" void fn_800D9180(u8* a3, f32 f1) {
+extern "C" void PathCamera_SetTimeScale(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x18) = f1;
 }
 
 // 0x800DE4B8
-extern "C" void fn_800DE4B8(u8* a3, f32 f1) {
+extern "C" void GameCamera_SetShakeDecay(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x10) = f1;
 }
 
 // 0x800DE4C0
-extern "C" void fn_800DE4C0(u8* a3, f32 f1) {
+extern "C" void GameCamera_SetShake(u8* a3, f32 f1) {
     *(f32*)(a3 + 0xC) = f1;
 }
 

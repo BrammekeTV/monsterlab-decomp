@@ -33,7 +33,7 @@ extern "C" void fn_800A660C(u8* a3) {
 }
 
 // 0x800D3D50
-extern "C" u32 fn_800D3D50(u8* a3) {
+extern "C" u32 ObjDbClearCounts(u8* a3) {
     u8* b = a3 + 0x30000;
     *(s32*)(a3 + 0x10000 + 12928) = 0;
     *(s32*)(b - 9000) = 0;

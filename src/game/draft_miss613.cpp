@@ -9,7 +9,7 @@ void fn_800CDEA0(u8* obj);     // 0x800CDEA0
 void fn_800CDFE0(u8* obj);     // 0x800CDFE0
 void fn_800CE124(u8* obj);     // 0x800CE124
 void fn_800CE258(u8* obj);     // 0x800CE258
-void fn_800D8D00(u8* obj, void* a1, s32 a2);   // 0x800D8D00
+void PathCamera_BuildSegments(u8* obj, void* a1, s32 a2);   // 0x800D8D00
 void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
 
 u8* fn_801483BC(s32 idx);                      // 0x801483BC
@@ -113,7 +113,7 @@ void fn_800CDCC4(u8* arg0, u8* arg1, u8* arg2) {
 }
 
 // 0x800D887C
-u8* fn_800D887C(u8* arg0, u8* arg1, s32 arg2) {
+u8* PathCamera_Create(u8* arg0, u8* arg1, s32 arg2) {
     f32 vecA[3];
     f32 vecB[3];
     u8* p;
@@ -140,7 +140,7 @@ u8* fn_800D887C(u8* arg0, u8* arg1, s32 arg2) {
     *(f32*)(p + 0x14) = a;
     *(f32*)(p + 0x18) = b;
 
-    fn_800D8D00(arg0, arg1, arg2);
+    PathCamera_BuildSegments(arg0, arg1, arg2);
     m = *(u8**)(arg0 + 0x8);
     x = *(f32*)(m + 0xC);
     z = *(f32*)(m + 0x14);
@@ -176,7 +176,7 @@ u8* fn_800D887C(u8* arg0, u8* arg1, s32 arg2) {
 }
 
 // 0x800D8AD0
-void fn_800D8AD0(u8* arg0, u8* arg1) {
+void PathCamera_GetMatrix(u8* arg0, u8* arg1) {
     u8* q = *(u8**)(arg0 + 0x4);
     f32 qx = *(f32*)(q + 0xC);
     f32 qy = *(f32*)(q + 0x10);

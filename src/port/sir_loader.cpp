@@ -1583,10 +1583,10 @@ static const SirField kEntityFields[] = {
     { 0x000, SIR_U32, 1 },    // build-time vtable address; the constructor for the type stores the real one
     { 0x004, SIR_PTR, 1 },    // code: the entity's record (fn_8012F8B8, fn_801B4334)
     { 0x008, SIR_F32, 3 },    // code: scale; EntitySyncTransform hands +0x08 to the scene object's transform
-    { 0x02C, SIR_U32, 2 },    // code: id, which fn_800D8724 compares for every entity of a zone's tables; +0x30 (fn_801B6444)
+    { 0x02C, SIR_U32, 2 },    // code: id, which WorldFindZoneEntry compares for every entity of a zone's tables; +0x30 (fn_801B6444)
     { 0x080, SIR_U32, 1 },    // code: fn_801260C8 tests its bits 0x78000000 (0x0003FFFF in the files)
     { 0x084, SIR_PTR, 1 },    // code: a table fn_801B6AD4 searches (the table itself is not converted)
-    { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (Prop_Update); for every type the camera's sensor radius (fn_800DECD8
+    { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (Prop_Update); for every type the camera's sensor radius (CameraMode_Update
                               //       passes the camera target's +0x14 to the volume test: unconverted it made every camera volume apply)
     { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (fn_80125970) aims at the Mechanist's +0x18..+0x20.
                               //       Unconverted it read as the origin and his Talk box sat in the middle of the Grand Hall
@@ -3631,7 +3631,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
         // +0x04 is the class hash (0xCC05AC21 "CIAnimatedProp" on the animated camera prop): StopUsingAnimatedCamera
         // (fn_800F6774) looks for it, and without it never hands the camera back after the village fly-over.
         if (!PlanAdd(plan, o + 4, 4, REGION_U32_ARRAY)) return SIR_ERR_LEVEL;
-        // What every type starts with (fn_800DECD8, fn_800DE678): +0x0C how many boundary nodes, +0x10
+        // What every type starts with (CameraMode_Update, fn_800DE678): +0x0C how many boundary nodes, +0x10
         // the nodes (0x14 bytes: a word, a position, a float), +0x14 how many segments, +0x18 the
         // segments (two node indices, bytes), +0x34..+0x53 eight floats (angle, timers, blend), +0x54
         // four bytes. Type 1 follows the object at +0x58 (fn_800E3040); type 2 has a position there.
@@ -3648,7 +3648,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
                     !PlanHas(plan, nodes, REGION_U32_ARRAY) && !PlanAdd(plan, nodes, count * CAMERA_NODE_SIZE, REGION_U32_ARRAY)) return SIR_ERR_LEVEL;
             }
         }
-        // Type 15 is an animated camera track (vtable lbl_803601B8, fn_800E43BC): +0x58 is the handle of
+        // Type 15 is an animated camera track (vtable lbl_803601B8, NISCamera_Update): +0x58 is the handle of
         // the entity whose animation is the camera path and +0x5C the hash of its clip. Without them
         // the camera never finds its entity and the menu camera stays where the follow state puts it.
         if (Be32(image + o + 8) == CAMERA_TRACK_TYPE) {
@@ -3657,7 +3657,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
                 !PlanAdd(plan, t + 0x58, 8, REGION_U32_ARRAY))
                 return SIR_ERR_LEVEL;
         }
-        // Type 16 (vtable lbl_80360200, fn_800E5550) aims between locators: +0xA8 / +0xAC the two
+        // Type 16 (vtable lbl_80360200, CIPanner_Construct) aims between locators: +0xA8 / +0xAC the two
         // it looks from and to, +0xB0 / +0xB4 two whose vectors it copies (fn_800E5684 resolves the
         // four reference words with fn_801ED684). The constructor resets the rest.
         if (Be32(image + o + 8) == CAMERA_AIM_TYPE) {
@@ -3683,7 +3683,7 @@ static SirError SlotEffectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
 }
 
 // A zone slot's particle systems (slot +0xA0, count in the byte at +0xA4), 0x4C bytes each: chains of points held
-// together by links, which the game steps every frame (fn_800098F4 -> fn_8010A76C -> fn_801D0C04, fn_801D0DDC)
+// together by links, which the game steps every frame (fn_800098F4 -> fn_8010A76C -> VerletSystem_Step, VerletSystem_Relax)
 // and finds by name (Welding_FindZoneObjects: the Weld-O-Tron's "tile_start_cm", "tile%d%d_%s_cm"; PathTrackPiece_Init, fn_8006FC04).
 //   +0x00 the points and +0x04 how many: 0x28 bytes each, nine floats (position before, position now, push) and at
 //         +0x24 the "held in place" byte with three more bytes, left as they are

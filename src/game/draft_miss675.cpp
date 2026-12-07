@@ -84,7 +84,7 @@ extern "C" {
 // at +0x68..+0x74), pitch (+0x9C) is limited, the velocity at +0x8C..+0x94 is smoothed and
 // rotated by the view orientation into the position at +0x80. outDir gets the view direction and
 // outPos the position pulled back 0.8 along it. Returns 0 if the enable byte at +0x54 is clear.
-s32 fn_800E59C0(u8* p, f32* outPos, f32* outDir, f32 dt) {
+s32 CIPanner_Update(u8* p, f32* outPos, f32* outDir, f32 dt) {
     if (*(u8*)(p + 0x54) == 0) return 0;
     f32 yawIn = lbl_805FEA88;
     f32 pitchIn = yawIn;
