@@ -225,14 +225,14 @@ void DropCatch_Start(u8* p) {
 
 // 0x800343DC
 // Runs fn_800223D4, then calls the virtual at slot 0x20 of the vtable at +0x4 with the float argument.
-void fn_800343DC(u8* p, f32 f) {
+void DropCatch_UpdateFailure(u8* p, f32 f) {
     fn_800223D4();
     (*(void (**)(u8*, f32))(*(u8**)(p + 0x4) + 0x20))(p, f);
 }
 
 // 0x8003442C
 // Runs fn_8002238C, then calls the virtual at slot 0x20 of the vtable at +0x4 with the float argument.
-void fn_8003442C(u8* p, f32 f) {
+void DropCatch_UpdateSuccess(u8* p, f32 f) {
     fn_8002238C();
     (*(void (**)(u8*, f32))(*(u8**)(p + 0x4) + 0x20))(p, f);
 }

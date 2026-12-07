@@ -35,7 +35,7 @@ u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8
 void   fn_8001B128(void* hud);                                            // 0x8001B128
 void   fn_8001B164(u8* hud);                                              // 0x8001B164
 
-u8*    fn_80062C80(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
+u8*    Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
 s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
@@ -138,8 +138,8 @@ s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32
 // 0x8006F61C
 // Constructor: base constructor, sets the vtable and, if the child at +4 exists, flags it (|4) and
 // sets its state byte to 2. Returns the object.
-u8* fn_8006F61C(u8* arg0, s32 type, u8* rec, s32 reset) {
-    fn_80062C80(arg0, type, rec, reset);
+u8* Entity_Static_Construct(u8* arg0, s32 type, u8* rec, s32 reset) {
+    Entity_Game_Construct(arg0, type, rec, reset);
     u8* child = *(u8**)(arg0 + 0x4);
     *(void**)arg0 = lbl_8035A4C8;
     if (child != NULL) {

@@ -167,7 +167,7 @@ s32 fn_8009BFE4(u8* p) {
 }
 
 // 0x8009D8D8
-void fn_8009D8D8(u8* p) {
+void AstralObstacle_Init(u8* p) {
     u32 r;
     s32 idx1;
     s32 idx2;

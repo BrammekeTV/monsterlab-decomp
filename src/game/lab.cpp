@@ -29,7 +29,7 @@ void EulerToQuat(Quat* out, const Vec3* euler);                  // 0x80145B00
 
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);       // 0x80146180 (rotate quat about axis)
 
-void fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 
 void GrowJuice_SendEventOnce(void*, u32);  // 0x800A7D88 (send event hash to obj)
 
@@ -146,7 +146,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);
 
 void*  TextureLoadShared(const char* name);                  // 0x80109330
 
-void   fn_80116BE8(u8* p);                             // 0x80116BE8
+void   section_Construct(u8* p);                             // 0x80116BE8
 
 void   fn_80116CA8(u8* p);                             // 0x80116CA8
 
@@ -497,7 +497,7 @@ extern f32 lbl_805FDB20;
 extern u8 gParticleEffectMgr[];
 }
 
-typedef u8 (*ObjFn)(void* obj);  // the one override (fn_80098D60) returns a byte
+typedef u8 (*ObjFn)(void* obj);  // the one override (Entity_ReactorLeakHammer_ManipulationDetected) returns a byte
 
 extern "C" {
 void ReactorLeak_ManipulateFastener(u8* p);                                           // 0x800968C4
@@ -614,7 +614,7 @@ extern f32 lbl_805FDC14;     // 0x805FDC14
 
 extern f32 lbl_805FDC18;     // 0x805FDC18
 
-u8*    fn_80116C04(u8* p, s32 del);                                   // 0x80116C04
+u8*    section_Delete(u8* p, s32 del);                                   // 0x80116C04
 
 u8*    fn_80116D00(u8* p, s32 del);                                   // 0x80116D00
 }
@@ -889,7 +889,7 @@ extern f32 lbl_805FED2C;                              // 0x805FED2C (float)
 typedef void (*VcallObjInt)(u8*, s32);
 
 extern "C" {
-void     fn_8010FD14(u8* a3);                       // 0x8010FD14 (base constructor)
+void     book_Construct(u8* a3);                       // 0x8010FD14 (base constructor)
 
 u8*      CreaturesBook_Init(u8* p);                        // 0x80117090
 
@@ -2893,9 +2893,9 @@ void fn_8008C9D8(void) {
 }
 
 // 0x8008C9F8
-void* fn_8008C9F8(void* obj, s32 a, void* params, s32 b) {
+void* BrazierBowl_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(void**)p = lbl_8035B9E8;
     *(s32*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = 0.0f;
@@ -2956,9 +2956,9 @@ void fn_8008CB90(void) {
 }
 
 // 0x8008CBB0
-void* fn_8008CBB0(void* obj, s32 a, void* params, s32 b) {
+void* BrazierSymbol_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(void**)p = lbl_8035BAE0;
     *(s32*)(p + 0x264) = -1;
     *(s32*)(p + 0x26C) = 1;
@@ -4857,7 +4857,7 @@ void fn_80098BA0(void) {
 }
 
 // 0x80098BC0
-// Whether the hammer saw a swing: tail call through its vtable slot +0xC4 (fn_80098D60). The callee returns a byte:
+// Whether the hammer saw a swing: tail call through its vtable slot +0xC4 (Entity_ReactorLeakHammer_ManipulationDetected). The callee returns a byte:
 // read as a word on the PC its upper bytes were left over and every frame counted as a swing.
 u32 ReactorLeakManipulationDetected(void* a0) {
     return (*(ObjFn*)(*(u8**)a0 + 0xC4))(a0);
@@ -4865,7 +4865,7 @@ u32 ReactorLeakManipulationDetected(void* a0) {
 
 // 0x80098CA8
 // Resets the sub-object at +0x268 to fixed values and clears the counter at +0x300.
-void fn_80098CA8(u8* arg0) {
+void Entity_ReactorLeakHammer_Init(u8* arg0) {
     s8 buf[3];
 
     fn_801F8F34(arg0 + 0x268, lbl_805FDC10);
@@ -4881,7 +4881,7 @@ void fn_80098CA8(u8* arg0) {
 
 // 0x80098D60
 // Returns the flag byte at +0x2f8; when set and the value at +0x2fc is above lbl_805FDC1C, copies it to +0x270.
-u8 fn_80098D60(u8* p) {
+u8 Entity_ReactorLeakHammer_ManipulationDetected(u8* p) {
     if (*(u8*)(p + 0x2f8) != 0) {
         f32 t = *(f32*)(p + 0x2fc);
         if (t > lbl_805FDC1C) *(f32*)(p + 0x270) = t;
@@ -5051,9 +5051,9 @@ void fn_800ABDF0(void) {
 // 0x800ABE10
 // Constructor: base ctor, vtable lbl_8035DA50, sets the state words at 0x264/0x268 to -1,
 // the float fields 0x26C..0x29C to 0 (0x284 to 1), and 0x2A0 to 0. Returns the object.
-void* fn_800ABE10(void* obj, s32 a, void* params, s32 b) {
+void* GrowJuiceSeed_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(void**)(p + 0x0) = lbl_8035DA50;
     *(s32*)(p + 0x264) = -1;
     *(s32*)(p + 0x268) = -1;
@@ -5326,9 +5326,9 @@ void fn_800ACD04(void) {
 // 0x800ACD24
 // Constructor: base ctor, vtable lbl_8035DB48, sets 0x264, 0x268, 0x26C to -1 and 0x270..0x278
 // to 0. Returns the object.
-void* fn_800ACD24(void* obj, s32 a, void* params, s32 b) {
+void* GrowJuiceLauncher_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(s32*)(p + 0x264) = -1;
     *(void**)(p + 0x0) = lbl_8035DB48;
     *(s32*)(p + 0x268) = -1;
@@ -5546,7 +5546,7 @@ void fn_800AD824(void) {
 // Ctor: base ctor, then vtable, sentinel state and unit scale fields.
 void* GrowJuiceTentacle_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = gGrowJuiceTentacleVtable;
     *(s32*)(p + 0x264) = -1;
     *(u32*)(p + 0x268) = 0xC2FDDCDCu;
@@ -6135,9 +6135,9 @@ void fn_800AF548(void) {
 
 // 0x800AF568
 // Ctor: base ctor, then vtable and zeroed state (scale 1.0 at +0x27C).
-void* fn_800AF568(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* GrowJuiceWeapon_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(f32*)(p + 0x264) = 0.0f;
     *(u8**)(p + 0x0) = lbl_8035DD48;
     *(f32*)(p + 0x268) = 0.0f;
@@ -6474,8 +6474,8 @@ void fn_800B066C(void) {
 // 0x800B068C
 // Constructor: base ctor, sets the vtable, resets the aim state (quats identity, scalars zero)
 // and clears the slot arrays. Returns the object.
-void* fn_800B068C(u8* p, s32 a, void* params, s32 b) {
-    fn_800690D4(p, a, params, b);
+void* GrowJuiceWeaponBase_Construct(u8* p, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0) = lbl_8035DE40;
     *(f32*)(p + 0x264) = 0.0f;
     *(f32*)(p + 0x268) = 0.0f;
@@ -7661,7 +7661,7 @@ void fn_80117AC4(void) {
 u8* IngredientsBook_Init(u8* arg0) {
     u8* r;
     s32 i;
-    fn_80116BE8(arg0);
+    section_Construct(arg0);
     *(void**)(arg0 + 0x0) = lbl_8036D0C8;
     *(s32*)(arg0 + 0x1C) = -1;
     *(s32*)(arg0 + 0x28) = 0;
@@ -8267,7 +8267,7 @@ void fn_8011A39C(void) {
 // initialises the child objects (each one only if its allocation succeeded).
 // 0x8011A3BC
 u8* LabBookSetA_Init(u8* arg0) {
-    fn_8010FD14(arg0);
+    book_Construct(arg0);
     *(u8**)arg0 = lbl_8036D158;
     *(s32*)(arg0 + 0x18) = -1;
     *(u8**)(arg0 + 0x8) = NULL;
@@ -8342,7 +8342,7 @@ void fn_8011A758(void) {
 // Constructor of a UI page: 100 rows of 0x60 bytes at +0x1C (all zero except -1 at +0x3C, +0x40
 // and +0x58), then counters, a sub-object at +0x2CB4 and four 7x16-word tables cleared.
 u8* PartsBook_Init(u8* p) {
-    fn_80116BE8(p);
+    section_Construct(p);
     *(void**)p = (void*)gPartsBookPageVtable;
     for (u8* row = p + 0x1C; row < p + 0x259C; row += 0x60) {
         for (s32 i = 0; i < 0x60; i += 4) *(s32*)(row + i) = 0;
@@ -8842,7 +8842,7 @@ void fn_8011D1A0(void) {
 // the four child objects (each one only if its allocation succeeded).
 // 0x8011D1C0
 u8* LabBookSetB_Init(u8* arg0) {
-    fn_8010FD14(arg0);
+    book_Construct(arg0);
     *(u8**)arg0 = lbl_8036D258;
     *(s32*)(arg0 + 0x18) = -1;
     *(u8*)(arg0 + 0x1C) = 0;
@@ -8947,7 +8947,7 @@ void StatisticsBook_StepDisplay(u8* arg0, s32 arg1) {
 // Returns the float stored at +8 of the table entry after the current one (0 for the last
 // entry), converted to an integer.
 // 0x8011D728
-s32 fn_8011D728(u8* arg0) {
+s32 Lab_GetNextRankScore(u8* arg0) {
     (void)arg0;
     s32 next = *(s32*)(gSaveSystem + 0x128) + 1;
     if ((u32)next == 0x32) return 0;
@@ -8958,7 +8958,7 @@ s32 fn_8011D728(u8* arg0) {
 
 // 0x8011D79C
 // Returns the text for the record selected by the save block index (0x128) in the game db table.
-const char* fn_8011D79C(void) {
+const char* Lab_GetRankName(void) {
     u8* data = *(u8**)((u8*)gGameDb + 0xC);
     u8* table = *(u8**)(data + 0x63C8);
     s32 idx = *(s32*)(gSaveSystem + 0x128);
@@ -8969,7 +8969,7 @@ const char* fn_8011D79C(void) {
 }
 
 // 0x8011D894
-s32 fn_8011D894(u8* arg0) {
+s32 Lab_GetRankPowerLimitScaled(u8* arg0) {
     u8* db = gGameDb->data;
     u8* save = gSaveSystem;
     u8* table = *(u8**)(db + 0x63C8);
@@ -8981,7 +8981,7 @@ s32 fn_8011D894(u8* arg0) {
 }
 
 // 0x8011D930
-s32 fn_8011D930(u8* arg0) {
+s32 Lab_GetRankPowerLimit(u8* arg0) {
     u8* db = gGameDb->data;
     u8* save = gSaveSystem;
     u8* table = *(u8**)(db + 0x63C8);
@@ -9068,7 +9068,7 @@ void fn_8011F3F0(void) {
 // Constructor of a UI page: 624 rows of 0x3C bytes at +0x1C, counters, a word table at
 // +0x9264 cleared and a sub-object at +0xA658.
 u8* RecipesBook_Init(u8* p) {
-    fn_80116BE8(p);
+    section_Construct(p);
     *(void**)p = (void*)gRecipesBookPageVtable;
     for (u8* row = p + 0x1C; row < p + 0x925C; row += 0x3C) {
         for (s32 i = 0; i < 0x38; i += 4) *(s32*)(row + i) = 0;
@@ -9092,7 +9092,7 @@ u8* RecipesBook_Init(u8* p) {
 u8* RecipesBook_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         fn_80116D00(arg0 + 0xA658, -1);
-        fn_80116C04(arg0, 0);
+        section_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

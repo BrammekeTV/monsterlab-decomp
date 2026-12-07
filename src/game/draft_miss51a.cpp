@@ -50,9 +50,9 @@ void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
 s32   Settings_ItemIndexInGroup(s32 arg0);                        // 0x801D329C
 void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
 void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
-u8*   fn_8005CC30(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
+u8*   Entity_Enemy_Construct(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
 
-void  fn_8020EA34(u8* a3);                          // 0x8020EA34
+void  XIBaseEntity_Construct(u8* a3);                          // 0x8020EA34
 
 }
 
@@ -227,9 +227,9 @@ void CombatHud_ResetSelection(void) {
 
 // 0x8004B604
 // Initialises the entity block: vtable, sub-object at +0xC48, zeroed fields and, for a valid +0x4 link, flags it.
-void fn_8004B604(u8* arg0, s32 type, u8* rec, s32 reset) {
-    fn_8005CC30(arg0, type, rec, reset);
-    fn_8020EA34(arg0 + 0xC48);
+void Entity_CompositeCharacter_Construct(u8* arg0, s32 type, u8* rec, s32 reset) {
+    Entity_Enemy_Construct(arg0, type, rec, reset);
+    XIBaseEntity_Construct(arg0 + 0xC48);
     u8* temp6 = *(u8**)(arg0 + 0x4);
     *(u8**)(arg0 + 0x0) = (u8*)lbl_80359038;
     *(u8**)(arg0 + 0xC48) = (u8*)lbl_80359038 + 0xDC;

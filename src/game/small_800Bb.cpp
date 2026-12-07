@@ -8,7 +8,7 @@ extern "C" {
 
 extern "C" {
 void  operator_delete(void* p);                                         // 0x801D426C
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0 (base dtor)
 void  GrowJuiceWeaponBase_Reset(u8* p);                                               // 0x800B0B88
 void ExperimentBase_UpdateHints(u8* arg0, f32 dt);                                               // 0x800704AC
@@ -143,10 +143,10 @@ s32 ArmWrestleArmGetIdleAnimation(void* a0) {
 }
 
 // 0x800B7934
-// Constructor: base ctor fn_800690D4, then sets vtable lbl_8035E470 and the float at +0x264 to lbl_805FE1B8. Returns obj.
-void* fn_800B7934(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035E470 and the float at +0x264 to lbl_805FE1B8. Returns obj.
+void* Entity_ArmWrestleBolt_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0)   = lbl_8035E470;
     *(f32*)(p + 0x264) = lbl_805FE1B8;
     return p;
@@ -163,10 +163,10 @@ u8* Entity_ArmWrestleBolt_Delete(u8* p, s32 del) {
 }
 
 // 0x800B7A08
-// Constructor: base ctor fn_800690D4, then sets vtable lbl_8035E568 and clears four floats at +0x264, +0x274, +0x278, +0x27C to lbl_805FE1C0. Returns obj.
-void* fn_800B7A08(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035E568 and clears four floats at +0x264, +0x274, +0x278, +0x27C to lbl_805FE1C0. Returns obj.
+void* ArmWrestleHand_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0)   = lbl_8035E568;
     *(f32*)(p + 0x264) = lbl_805FE1C0;
     *(f32*)(p + 0x274) = lbl_805FE1C0;

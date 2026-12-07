@@ -19,7 +19,7 @@ void SegmentPath_GetPointAt(f32* out, void* a, f32 t);   // 0x8010B200
 
 extern u8 gScriptCtx[];               // 0x803C4298
 
-void fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 void fn_8007A394(u8* a);                // 0x8007A394 (writes the fields at +0, +4, +8, +0x1C, +0x20)
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);   // 0x8015EC9C (stub, returns tbl)
 u8* SpikeRecognizer_Construct(u8* p, s32 a4);         // 0x801F9544
@@ -81,8 +81,8 @@ void Token_UpdateMove(u8* arg0, f32 dt) {
 // 0x8007AFC4
 // Constructor: base ctor, vtable, then caches 14 float parameters from the lbl_8040D500
 // table (the lookups are stubs that return the table itself).
-void* fn_8007AFC4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    fn_800690D4(arg0, arg1, arg2, arg3);
+void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
     *(void**)arg0 = lbl_8035AED8;
     fn_8007A394(arg0 + 0x264);
     *(s32*)(arg0 + 0x29C) = 0;
@@ -196,9 +196,9 @@ u8* SawPathTree_InsertNode(u8* tree, u8* parent, u8 left, u8 setRoot, void* valu
 // Constructor: base ctor, then twice (vtable lbl_8035D6D0, then lbl_8035D5C8): sets flags
 // the 0x600000 flags set, clears bit 1 on the +0x8 flags of the vtable-slot-0xC object and the low two
 // bits of the +0x4 record flags.
-void* fn_800A5DD4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* BuzzsawObstacle_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     typedef u8* (*VGet)(u8*);
-    fn_800690D4(arg0, arg1, arg2, arg3);
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
     *(u8*)(arg0 + 0x264) = 0;
     *(void**)arg0 = lbl_8035D6D0;
     *(u8*)(arg0 + 0x265) = 0;
@@ -219,10 +219,10 @@ void* fn_800A5DD4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 }
 
 // 0x800A6008
-// Same as fn_800A5DD4 with final vtable lbl_8035D4C0.
-void* fn_800A6008(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+// Same as BuzzsawObstacle_Construct with final vtable lbl_8035D4C0.
+void* BuzzsawQuicksand_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     typedef u8* (*VGet)(u8*);
-    fn_800690D4(arg0, arg1, arg2, arg3);
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
     *(u8*)(arg0 + 0x264) = 0;
     *(void**)arg0 = lbl_8035D6D0;
     *(u8*)(arg0 + 0x265) = 0;

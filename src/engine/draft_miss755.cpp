@@ -41,7 +41,7 @@ s32 fn_80178E9C(s32 id) {
 
 // 0x80178FB0
 // Tail-calls the heap object's free slot (+4) with (p, heap).
-void fn_80178FB0(void* p) {
+void SgMem_Free2(void* p) {
     (*(HeapFreeFn*)(gSgMem + 4))(p, gSgMem);
 }
 
@@ -66,8 +66,8 @@ void* fn_8017ACCC(u8* p) {
 }
 
 // 0x8017D844
-// Same free thunk as fn_80178FB0.
-void fn_8017D844(void* p) {
+// Same free thunk as SgMem_Free2.
+void SgMem_Free3(void* p) {
     (*(HeapFreeFn*)(gSgMem + 4))(p, gSgMem);
 }
 

@@ -326,7 +326,7 @@ void* fn_8003F7DC(void) {
 }
 
 // 0x8003D4B0
-void fn_8003D4B0(void) {
+void CombatContext_Construct(void) {
     u8* temp;
     u8* var;
     u8* old;

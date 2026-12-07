@@ -273,7 +273,7 @@
 - PopTwoInts src/engine/draft_miss284.cpp
 0x801D329C Settings_ItemIndexInGroup src/engine/draft_miss284.cpp
 0x801D3A84 Zone_GetMemoryBudget src/engine/draft_miss284.cpp
-0x801E1BD4 fn_801E1BD4 src/engine/draft_miss284.cpp
+0x801E1BD4 ScriptHook_Run src/engine/draft_miss284.cpp
 0x801EC080 AttachedEffects_Update src/engine/draft_miss285.cpp
 0x801E2380 fn_801E2380 src/engine/draft_miss301.cpp
 0x801E23B0 ScriptFunc_GetType src/engine/draft_miss301.cpp
@@ -527,7 +527,7 @@
 - _vsnprintf_l src/game/draft_miss1.cpp
 - operator_new src/game/draft_miss1.cpp
 - vsprintf src/game/draft_miss1.cpp
-0x800690D4 fn_800690D4 src/game/draft_miss1.cpp
+0x800690D4 Entity_Prop_Construct src/game/draft_miss1.cpp
 0x80142EF8 SysSprintf src/game/draft_miss1.cpp
 0x80198F18 ScreenSetFindElement src/game/draft_miss1.cpp
 0x801D4980 BufferFree src/game/draft_miss1.cpp
@@ -649,7 +649,7 @@
 - LoadHomeArc src/game/draft_miss182.cpp
 0x801B4334 Entity_Construct src/game/draft_miss182.cpp
 - EventMgrTick src/game/draft_miss19.cpp
-0x8005CA88 fn_8005CA88 src/game/draft_miss19.cpp
+0x8005CA88 Entity_Dynamic_Construct src/game/draft_miss19.cpp
 0x80109330 fn_80109330 src/game/draft_miss19.cpp
 0x801425DC fn_801425DC src/game/draft_miss19.cpp
 0x801D5F98 Fader_Update src/game/draft_miss191.cpp
@@ -668,7 +668,7 @@
 0x80146A7C FileStream_NormalizePath src/game/draft_miss201.cpp
 0x801E9DB8 fn_801E9DB8 src/game/draft_miss201.cpp
 0x801EA508 fn_801EA508 src/game/draft_miss201.cpp
-0x8020EAD4 fn_8020EAD4 src/game/draft_miss201.cpp
+0x8020EAD4 XNonInventoryMonster_Construct src/game/draft_miss201.cpp
 - SearchTextureList src/game/draft_miss21.cpp
 0x8016964C TextureOwner_ReleaseSlot src/game/draft_miss21.cpp
 0x8016A08C TextureCache_FindByName src/game/draft_miss21.cpp
@@ -1235,7 +1235,7 @@
 0x8020F6A4 PrescriptedChoices_StaticInit src/game/draft_miss712.cpp
 0x80007814 Game_InitState src/game/draft_miss721.cpp
 0x80108CB4 fn_80108CB4 src/game/draft_miss735.cpp
-0x8006F61C fn_8006F61C src/game/draft_miss8.cpp
+0x8006F61C Entity_Static_Construct src/game/draft_miss8.cpp
 0x800D81AC ConversationHud_Tick src/game/draft_miss8.cpp
 0x800D8280 ConversationHud_ShowQuestGiver src/game/draft_miss8.cpp
 0x80148314 ParticlePool_Alloc src/game/draft_miss81.cpp
@@ -1453,8 +1453,8 @@
 0x800557B4 fn_800557B4 src/game/small_8005c.cpp
 - SetChildStateBits src/game/small_8006.cpp
 0x80062C40 fn_80062C40 src/game/small_8006.cpp
-0x80062C80 fn_80062C80 src/game/small_8006.cpp
-0x800636BC fn_800636BC src/game/small_8006.cpp
+0x80062C80 Entity_Game_Construct src/game/small_8006.cpp
+0x800636BC Entity_Projectile_Construct src/game/small_8006.cpp
 0x800676E0 Vec3NormalizeGetLength src/game/small_8006.cpp
 0x800677A0 fn_800677A0 src/game/small_8006.cpp
 - FixUpProjectileEntityCallback src/game/small_8006c.cpp
@@ -1666,7 +1666,7 @@
 0x80147130 fn_80147130 src/leaf/auto_03_801467F8_text.cpp
 0x80147988 fn_80147988 src/leaf/auto_03_801467F8_text.cpp
 0x801483BC fn_801483BC src/leaf/auto_03_801467F8_text.cpp
-0x801483CC fn_801483CC src/leaf/auto_03_801467F8_text.cpp
+0x801483CC WiiInputHistory_Construct src/leaf/auto_03_801467F8_text.cpp
 0x80148770 fn_80148770 src/leaf/auto_03_801467F8_text.cpp
 0x8014879C fn_8014879C src/leaf/auto_03_801467F8_text.cpp
 0x801487B4 fn_801487B4 src/leaf/auto_03_801467F8_text.cpp
@@ -1790,8 +1790,8 @@
 0x801E2368 fn_801E2368 src/leaf/auto_03_801D9028_text.cpp
 0x801E239C fn_801E239C src/leaf/auto_03_801D9028_text.cpp
 0x801E23D8 fn_801E23D8 src/leaf/auto_03_801D9028_text.cpp
-0x801E2420 fn_801E2420 src/leaf/auto_03_801D9028_text.cpp
-0x801E2448 fn_801E2448 src/leaf/auto_03_801D9028_text.cpp
+0x801E2420 ScriptSig_GetWordCount src/leaf/auto_03_801D9028_text.cpp
+0x801E2448 ScriptSig_GetArgMask src/leaf/auto_03_801D9028_text.cpp
 0x801E27C8 fn_801E27C8 src/leaf/auto_03_801E27C8_text.cpp
 0x801E28DC fn_801E28DC src/leaf/auto_03_801E27C8_text.cpp
 0x801E29C8 fn_801E29C8 src/leaf/auto_03_801E27C8_text.cpp
@@ -1833,7 +1833,7 @@
 0x801D0C00 fn_801D0C00 src/leaf/auto_fn_801D0C00_text.cpp
 0x801D5D08 fn_801D5D08 src/leaf/auto_fn_801D5D08_text.cpp
 0x801D9024 fn_801D9024 src/leaf/auto_fn_801D9024_text.cpp
-0x801E27BC fn_801E27BC src/leaf/auto_fn_801E27BC_text.cpp
+0x801E27BC ScriptResult_Clear src/leaf/auto_fn_801E27BC_text.cpp
 0x801E47BC fn_801E47BC src/leaf/auto_fn_801E47BC_text.cpp
 0x80208CDC fn_80208CDC src/leaf/auto_fn_80208CDC_text.cpp
 0x8001425C GetRegion src/system/build_info.cpp

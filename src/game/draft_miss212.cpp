@@ -265,7 +265,7 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
 // Constructor of the saw-blade boss prop: base init (ExperimentBase_Construct), vtables and fields of the
 // embedded sub-objects, then registers the zone objects of kinds A/B in the tree at +0xCE8 and
 // clears per-zone flags before the final camera/offset setup.
-u8* fn_8009F8E8(u8* p) {
+u8* CastleSaw_Construct(u8* p) {
     struct KeyNode { u32 key; u8* node; };
     f32 vec[3];
     ExperimentBase_Construct(p, 2);

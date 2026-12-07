@@ -14,7 +14,7 @@ s32  fn_80222994(u8* s);     // 0x80222994
 
 s32  fn_80226C2C(u8* s);     // 0x80226C2C
 u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);  // 0x80222704
-void fn_80116BE8(u8* p);     // 0x80116BE8
+void section_Construct(u8* p);     // 0x80116BE8
 
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 void Image_TilesToRows(u8* tex, s32 skip);      // 0x8015B19C
@@ -120,7 +120,7 @@ void fn_801B4EA4(u8* arg0, u8* arg1) {
 
 // 0x8011EA20
 u8* QuestLogBook_Init(u8* arg0) {
-    fn_80116BE8(arg0);
+    section_Construct(arg0);
     *(u8*)(arg0 + 0x2B) = 0;
     *(u8**)(arg0 + 0x0) = lbl_8036D314;
     *(s32*)(arg0 + 0x2C) = 0;

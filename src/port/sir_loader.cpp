@@ -1231,7 +1231,7 @@ static void ConvertRecords(SirReloc* r, u8* p, u32 size, u32 recSize, const SirF
 
 // ---- action records (what the action table's pointers lead to)
 //
-// A record is a program for the interpreter fn_801E1BD4 (0x801E1BD4): 32-bit words, each
+// A record is a program for the interpreter ScriptHook_Run (0x801E1BD4): 32-bit words, each
 // instruction one word {opcode bits 0-7, length in words bits 8-15, bits 16-27 a function index
 // or a jump distance in words} followed by length - 1 operand words; opcode 0xFF ends it. Every
 // operand is a 32-bit value: an int (opcode 18), a float (19), an action word (23), or the
@@ -1607,9 +1607,9 @@ static const SirField kEntityFields[] = {
                               //       circle in the arena file, stood with its back to the player
     { 0x0EC, SIR_U32, 3 },    // code: the event that wakes a sleeping entity (EventTargetAccepts; WorldTick compares it with
                               //       0x6C938971), two event ids (EventMgrFlushFor)
-    { 0x158, SIR_F32, 1 },    // code: fn_800690D4
+    { 0x158, SIR_F32, 1 },    // code: Entity_Prop_Construct
     { 0x194, SIR_PTR, 1 },    // code: more part containers (Entity_ConstructByType),
-    { 0x1A4, SIR_U32, 2 },    //       their count; +0x1A8 (fn_800690D4)
+    { 0x1A4, SIR_U32, 2 },    //       their count; +0x1A8 (Entity_Prop_Construct)
     { 0x1B0, SIR_U32, 1 },    // code: flags (Entity_ConstructByType)
 };
 // What a type 9 entity (trigger_timed_script, Entity_Trigger_Script_Construct) has on top of kEntityFields: the action words at +0x50 / +0x54 (the
@@ -1633,7 +1633,7 @@ static const SirField kAttachPointFields[] = {
 static const SirField kEntityRecordFields[] = {
     { 0x00, SIR_F32, 7 },     // code: Entity_Construct (two vectors of three, then 1.0)
     { 0x1C, SIR_U32, 2 },     // code: layer mask and flags (Entity_ConstructByType, Entity_Construct)
-    { 0x24, SIR_F32, 1 },     // code: fn_800690D4
+    { 0x24, SIR_F32, 1 },     // code: Entity_Prop_Construct
     { 0x28, SIR_U32, 1 },     // code: s32; EntityRefreshLinks leaves an entity asleep when it is <= 0
     { 0x2C, SIR_U32, 1 },     // code: Entity_Construct
     { 0x30, SIR_U16, 2 },     // code: Entity_Construct; +0x32 picks the clip list of an animation table (Prop_SetState)
@@ -2172,9 +2172,9 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     // A pooled entity has no record in the file (Zone_RegisterObject gives it one when it is spawned): its
     // type is the one its pool table entry names (+0x1C, which FixUpEntityCallback hands to Entity_ConstructByType).
     u32 kind = recordHere ? image[o + 0x34] : recordOther ? sOtherImage[otherRec + 0x34] : sPooledEntityType;
-    // Types 0x0F (fn_8006CCC4; its vtable slot 0x30, Hazard_Reset, is the prop's Prop_Reset) and 0x10 (the
-    // challenge projector, fn_8006CFA4) derive from the prop: same layout and definition.
-    // So does type 0x0C (fn_8004E684 calls the prop's constructor fn_800690D4; arena props).
+    // Types 0x0F (Entity_Hazard_Prop_Construct; its vtable slot 0x30, Hazard_Reset, is the prop's Prop_Reset) and 0x10 (the
+    // challenge projector, Entity_Challenge_Projector_Construct) derive from the prop: same layout and definition.
+    // So does type 0x0C (Entity_CompositeCharacterPart_Construct calls the prop's constructor Entity_Prop_Construct; arena props).
     bool prop = kind == ENTITY_TYPE_PROP || kind == 0x0C || kind == 0x0F || kind == 0x10;
     if (recordOther && !OtherAdd(otherRec, ENTITY_RECORD_SIZE, REGION_ENTITY_RECORD)) return SIR_ERR_ENTITY;
     if (depth > ENTITY_DEPTH_MAX || !PlanAdd(plan, off, ENTITY_USED, prop ? REGION_ENTITY_PROP : kind == 9 ? REGION_ENTITY_TIMED : REGION_ENTITY)) return SIR_ERR_ENTITY;
@@ -2234,7 +2234,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         u32 machine = Be32(image + o), m;
         if (LevelSpan(machine, FSM_USED, imageSize, &m) && (e = FsmPlan(plan, image, imageSize, machine)) != SIR_OK) return e;
     }
-    // Type 8 (fn_8006D2D0, a trigger volume) and type 9 (Entity_Trigger_Script_Construct, derived from it) have more behind the common part: +0x1BC a float, +0x1C4 four
+    // Type 8 (Entity_Sensor_Construct, a trigger volume) and type 9 (Entity_Trigger_Script_Construct, derived from it) have more behind the common part: +0x1BC a float, +0x1C4 four
     // action words, +0x1FE a u16, +0x204 a filter and +0x208 a word. The filter (EntityFilter_Passes): +0x00 a list
     // of ids, +0x04 how many entity ids it holds or +0x08 how many definition ids, +0x0C flags.
     if ((kind == 8 || kind == 9) && (u64)off + 0x20C <= imageSize) {
@@ -3864,7 +3864,7 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
         }
     }
     // A zone's action table is laid out like the one of global_binary.sir, and its records are
-    // programs for the same interpreter (TriggerDoAction -> fn_801E1BD4).
+    // programs for the same interpreter (TriggerDoAction -> ScriptHook_Run).
     for (u32 i = 0; i < roots->actionTableCount && e == SIR_OK; i++) {
         e = PtrArrayPlan(&plan, image, imageSize, roots->actionTables[i], ACTION_TABLE_SIZE, 0x00, 0x04, REGION_ACTION_TABLE, SIR_ERR_ACTIONS);
         if (e == SIR_OK) e = ActionRecordsPlan(&plan, image, imageSize, roots->actionTables[i]);

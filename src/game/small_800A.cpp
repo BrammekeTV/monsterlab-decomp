@@ -12,8 +12,8 @@ s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
 u8*   fn_8006FBDC(void);                                         // 0x8006FBDC
 u8*   GameEntity_Delete(u8* p, s32 del);                               // 0x80062CE0 (deleting dtor)
 u8*   PathTrackPiece_Delete(u8* p, s32 del);                               // 0x800C40C0 (deleting dtor)
-u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);            // 0x800C407C (base ctor)
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
+u8*   PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800C407C (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 void* AudioListeners_Reset(void* v);                                      // 0x80209814
 void  SawBlade_SendEvent(u8* p, u32 a);                                 // 0x800A71C8
@@ -57,7 +57,7 @@ void fn_800A17F8(u8* p) {
 
 // 0x800A1BEC
 // Passes the object at +0xC8C to SawBlade_SendEvent with the constant 0x437B3D65, then to SawBlade_UpdateNeedle.
-void fn_800A1BEC(u8* p) {
+void CastleSaw_OnGameplayEnter(u8* p) {
     SawBlade_SendEvent(*(u8**)(p + 0xc8c), 0x437B3D65u);
     SawBlade_UpdateNeedle(*(u8**)(p + 0xc8c));
 }
@@ -100,11 +100,11 @@ u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u
 }
 
 // 0x800A34C0
-// Constructor: base ctor fn_800C407C (the remaining arguments pass through), clears the
+// Constructor: base ctor PathTrackPiece_Construct (the remaining arguments pass through), clears the
 // s32 at +0x2A4 and sets the vtable lbl_8035D120.
-void* fn_800A34C0(void* obj, s32 a, void* params, s32 b) {
+void* SawTrack_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800C407C(p, a, params, b);
+    PathTrackPiece_Construct(p, a, params, b);
     *(s32*)(p + 0x2a4) = 0;
     *(void**)p = lbl_8035D120;
     return p;
@@ -121,11 +121,11 @@ u8* SawTrack_Delete(u8* p, s32 del) {
 }
 
 // 0x800A38F4
-// Constructor: base ctor fn_800690D4 (the remaining arguments pass through), clears the byte
+// Constructor: base ctor Entity_Prop_Construct (the remaining arguments pass through), clears the byte
 // at +0x364 and the s32s at +0x264, +0x268, +0x26C, and sets the vtable lbl_8035D280.
-void* fn_800A38F4(void* obj, s32 a, void* params, s32 b) {
+void* SawPath_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8*)(p + 0x364) = 0;
     *(void**)p = lbl_8035D280;
     *(s32*)(p + 0x264) = 0;
@@ -220,7 +220,7 @@ void SawObstacle_Deactivate(u8* p) {
 // 0x800A5F8C
 // If the flag byte at +0x266 is set, clears it, makes sure the voice SFX handle gVoiceSfxHandle
 // exists, plays sound 0x9189B7A9 and runs fn_800A1758 on the global object.
-void fn_800A5F8C(u8* p) {
+void BuzzsawObstacle_OnBladeContact(u8* p) {
     if (*(u8*)(p + 0x266) == 0) return;
     *(u8*)(p + 0x266) = 0;
     if (gVoiceSfxHandle == NULL) {
@@ -272,12 +272,12 @@ u8* BuzzsawObstacle_Delete(u8* p, s32 del) {
 }
 
 // 0x800A6538
-// Constructor: base ctor fn_800690D4 (the remaining arguments pass through), then sets the
+// Constructor: base ctor Entity_Prop_Construct (the remaining arguments pass through), then sets the
 // vtable lbl_8035D7C8, four floats at +0x264..+0x270 to lbl_805FDEB0, the byte at +0x274 to 0,
 // s32 3 at +0x284 and +0x288, and zeroes the s32s at +0x29C..+0x2A8.
-void* fn_800A6538(void* obj, s32 a, void* params, s32 b) {
+void* SawBlade_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     f32 v = lbl_805FDEB0;
     *(f32*)(p + 0x264) = v;
     *(void**)p = lbl_8035D7C8;

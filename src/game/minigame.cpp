@@ -127,7 +127,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);       
 
 u8*   GameEntity_Delete(u8* p, s32 del);                                                            // 0x80062CE0 (base dtor)
 
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                                         // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                                         // 0x800690D4 (base ctor)
 
 u8*   fn_8006FBDC(void);                                                                      // 0x8006FBDC
 
@@ -2403,7 +2403,7 @@ void CatchMinigame_UpdateCatcher(u8* p, f32 dt) {
 }
 
 // 0x8002F7EC
-void fn_8002F7EC(u8* arg0, f32 farg0) {
+void SewerScooper_UpdateFailure(u8* arg0, f32 farg0) {
     u8* obj;
     u8* a;
     u8* src;
@@ -3137,7 +3137,7 @@ extern "C" f32 BrainToss_GetMeter(u8* a3) {
 }
 
 // 0x80080FC8
-extern "C" f32 fn_80080FC8(u8* a3) {
+extern "C" f32 BrainToss_GetScore(u8* a3) {
     return *(f32*)(a3 + 0x328);
 }
 
@@ -3200,8 +3200,8 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
 // 0x80081AF4
 // Brain chunk constructor: base ctor, then zero the state block (+0x264..+0x2AC), default speed
 // from lbl_803464F0 at +0x2B0, vtable lbl_8035B068.
-u8* fn_80081AF4(u8* obj, s32 a, void* params, s32 b) {
-    fn_800690D4(obj, a, params, b);
+u8* BrainChunk_Construct(u8* obj, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(obj, a, params, b);
     f32 zero = 0.0f;
     *(s32*)(obj + 0x264) = 0;
     *(u8**)(obj + 0x0) = lbl_8035B068;
@@ -3674,7 +3674,7 @@ u32 BrainChunkGetChunkType(u32 a3) {
 }
 
 // 0x80083770
-extern "C" void fn_80083770(u8* a3, s32 a4) {
+extern "C" void BrainTarget_Init(u8* a3, s32 a4) {
     s32 flags = *(s32*)(a3 + 0x15C);
     f32 v = lbl_805FD848;
     *(s32*)(a3 + 0x264) = a4;
@@ -3683,7 +3683,7 @@ extern "C" void fn_80083770(u8* a3, s32 a4) {
 }
 
 // 0x8008378C
-extern "C" void fn_8008378C(u8* a3) {
+extern "C" void BrainTarget_Reset(u8* a3) {
     f32 t0 = lbl_805FD848;
     *(f32*)(a3 + 0x268) = t0;
 }
@@ -3730,8 +3730,8 @@ void fn_80083A4C(void) {
 // 0x80083BD4
 // Per-frame update: clears the byte at +0x284, copies the float at +0x288 into the child returned by virtual slot +0x10,
 // then divides the float at +0x24 of the record found via PhysicsBody_FindShapeByKey by the table entry picked by Experiment_GetGrade.
-void fn_80083BD4(u8* arg0) {
-    fn_8008378C(arg0);
+void BrainHead_Reset(u8* arg0) {
+    BrainTarget_Reset(arg0);
     *(u8*)(arg0 + 0x284) = 0;
 
     u8* child = (*(GetChildFn*)(*(u8**)arg0 + 0x10))(arg0);
@@ -4241,9 +4241,9 @@ void fn_80086760(void) {
 }
 
 // 0x80086780
-void* fn_80086780(void* obj, s32 a, void* params, s32 b) {
+void* BrainHand_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(void**)p = lbl_8035B6C0;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;
@@ -4665,7 +4665,7 @@ extern "C" void BrainToss_UpdateHints(u8* a3, f32 f1) {
 
 // The next three start the same routine with a constant hash.
 // 0x8007E348
-extern "C" void fn_8007E348(u8* a3) { BrainToss_BroadcastEvent(a3, 0x437B3D65u); }
+extern "C" void BrainToss_OnGameplayEnter(u8* a3) { BrainToss_BroadcastEvent(a3, 0x437B3D65u); }
 
 extern "C" {
 // 0x8007E354
@@ -4778,7 +4778,7 @@ void BrainToss_UpdateGame(u8* arg0, f32 dt) {
 // 0x8007E880
 // Clears the two experiment fields in the sub-object at +0x1f4; if the sound flag at +0x394 was set,
 // clears it and stops the experiment sound.
-void fn_8007E880(u8* p) {
+void BrainToss_OnGameplayExit(u8* p) {
     u8* sub = *(u8**)(p + 0x1f4);
     *(s32*)(sub + 0x264) = 0;
     *(s32*)(sub + 0x268) = -1;
@@ -4789,7 +4789,7 @@ void fn_8007E880(u8* p) {
 
 // 0x8007E8B8
 // Stops rumble on the channel stored in the global block gScriptCtx (+0x38) if it is rumbling.
-void fn_8007E8B8(void) {
+void BrainToss_StopRumble(void) {
     if (IsRumbling(*(s32*)(gScriptCtx + 0x38)) != 0) {
         StopRumble(*(s32*)(gScriptCtx + 0x38));
     }
@@ -4798,7 +4798,7 @@ void fn_8007E8B8(void) {
 
 // Wrappers.
 // 0x8007E8FC
-extern "C" void fn_8007E8FC(u8* a3) {
+extern "C" void BrainToss_ResumeRumble(u8* a3) {
     if (a3[0x320] == 0) return;
     StartRumble(*(s32*)(gScriptCtx + 0x38), 0);
 }

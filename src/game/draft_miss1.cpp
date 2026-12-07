@@ -19,12 +19,12 @@ s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);              // 0x801EF8DC
 void   SysInit(void);
 void*  SysAllocMEM2Block(u32 size);                              // 0x801FAEB0
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
-u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8006F61C
+u8* Entity_Static_Construct(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8006F61C
 void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
 
 s32    Entity_GetZoneResourceIndex(u8* p);                                       // 0x801B5A60
 s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
-ScriptValue fn_801E1BD4(u8* a, u8* b, u32* code);               // 0x801E1BD4
+ScriptValue ScriptHook_Run(u8* a, u8* b, u32* code);               // 0x801E1BD4
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070 (heap free)
@@ -209,8 +209,8 @@ void BufferFree(void* p) {
 // 0x800690D4
 // Constructor (returns p in r3, not used by callers): runs the base constructor, installs the vtable, flags the child at +4 (bit 0x40,
 // state 6), and resets the child's fields from this object when both extra arguments are set.
-void fn_800690D4(u8* p, s32 type, u8* a2, s32 a3) {
-    fn_8006F61C(p, type, a2, a3);
+void Entity_Prop_Construct(u8* p, s32 type, u8* a2, s32 a3) {
+    Entity_Static_Construct(p, type, a2, a3);
     u8* child = *(u8**)(p + 0x4);
     *(void**)(p + 0x0) = lbl_8035A0B4;
     if (child != NULL) {
@@ -435,7 +435,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2) {
                 }
             }
             if (tbl != NULL && idx < *(u32*)tbl) {
-                result = fn_801E1BD4(obj, (u8*)a2, *(u32**)(*(u8**)(tbl + 0x4) + idx * 4));
+                result = ScriptHook_Run(obj, (u8*)a2, *(u32**)(*(u8**)(tbl + 0x4) + idx * 4));
             }
         }
     } else if (kind == 4) {

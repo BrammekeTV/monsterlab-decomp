@@ -32,7 +32,7 @@ void   fn_8000A6AC(void);                               // world draw
 void   MovieHandOff_Update(void* s);                            // movie hand-off state
 void   ControllerPrompt_PollConnection(void* s, f32 dt);                    // session input / HUD update
 void   fn_80013F8C(void* p);
-void   fn_8003D4B0(void);  void* fn_8003E39C(void);
+void   CombatContext_Construct(void);  void* fn_8003E39C(void);
 void   Battle_SetupStoredFighters(void* p);  void fn_8003E354(void);
 void   fn_800512D0(void);
 void   Experiment_Setup(void);  void CurrentExperiment_Release(void);
@@ -324,7 +324,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             lbl_805F9210 = 0;
             gGXShadowFlags &= ~0x08;
             SetCopyFilter(0);
-            fn_8003D4B0();
+            CombatContext_Construct();
             if (fn_8003E39C()) Battle_SetupStoredFighters(fn_8003E39C());
             break;
         case 1:

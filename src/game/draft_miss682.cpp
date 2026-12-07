@@ -9,7 +9,7 @@ u32  RandomU32(void);                      // 0x80143460
 u8*  fn_800ABD80(u8* arg0);                // 0x800ABD80
 s32  GrowJuice_FindHitPoint(u8* p, u8* q, f32* out);  // 0x800AAAF8
 s32  fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  // 0x801C3624
-void* fn_801ACCA0(u8* arg0, s32 arg1);     // 0x801ACCA0
+void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);     // 0x801ACCA0
 
 s32  fn_800C2628(s32 a, s32 b);            // 0x800C2628 (a = word at obj+0x60, b = node value)
 
@@ -63,7 +63,7 @@ void fn_800AA68C(u8* arg0, u8* arg1, u8* arg2) {
         *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x6B0);
         *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x6B4);
     }
-    fn_801ACCA0(blk, 0);
+    CollisionPrimitive_Delete(blk, 0);
 }
 
 // 0x800AA7A8

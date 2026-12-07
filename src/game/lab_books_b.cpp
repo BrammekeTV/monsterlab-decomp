@@ -32,7 +32,7 @@ s32  fn_8011C168(u8* p);                  // 0x8011C168
 }
 
 // Defined in small_8011.cpp with C++ linkage.
-extern "C" void fn_80118BDC(u8* s);                  // 0x80118BDC
+extern "C" void Lab_TakeSelectedMaterial(u8* s);                  // 0x80118BDC
 
 extern "C" {
 
@@ -90,7 +90,7 @@ s32 Ingredients_SciencePlayOffAnim(void) {
 void Ingredients_RemoveCurrentIngredient(void) {
     u8* p = IngredientsObj();
     if (p == 0) return;
-    fn_80118BDC(p);
+    Lab_TakeSelectedMaterial(p);
 }
 
 // 0x80111A00

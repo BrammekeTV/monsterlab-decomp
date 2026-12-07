@@ -60,7 +60,7 @@ void fn_8009BEC0(u8* arg0, u8* arg1) {
 // 0x800A6210
 // Object setup: flags the two children (+0x4 and the first virtual child), sets the prop state to 0,
 // resets the scale words at +0x8..+0x10 to the default constant and sets the draw flag bits.
-void fn_800A6210(u8* arg0) {
+void BuzzsawGate_Activate(u8* arg0) {
     *(u8*)(arg0 + 0x264) = 1;
     *(u8*)(arg0 + 0x265) = 1;
     if ((*(s32 (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != 0) {
@@ -82,7 +82,7 @@ void fn_800A6210(u8* arg0) {
 // 0x800BA988
 // Per-frame widget update: looks up the child widget at +0x478 once, updates the enable flag
 // from +0x488, and writes the flag (1.0 or 0.0) into the widget's +0x8C slot, then calls its slot-0x2C update.
-void fn_800BA988(u8* arg0) {
+void MysticBrew_OnGameplayEnter(u8* arg0) {
     f32 sp8;
     f32 spC;
     f32 sp10;

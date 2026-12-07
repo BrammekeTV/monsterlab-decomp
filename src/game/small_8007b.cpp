@@ -9,7 +9,7 @@ extern "C" {
 extern "C" {
 void  SoundVoiceHandle_Release(s32 handle);                                          // 0x8020A398
 u8*  GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0 (base dtor)
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
 void  operator_delete(void* p);                                         // 0x801D426C
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);      // 0x8006FA44
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -106,10 +106,10 @@ void fn_80076A6C(void) {
 }
 
 // 0x80076AB8
-// Constructor: base ctor fn_800690D4, clears the byte at +0x26C, sets vtable lbl_8035A9F0.
-void* fn_80076AB8(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base ctor Entity_Prop_Construct, clears the byte at +0x26C, sets vtable lbl_8035A9F0.
+void* Entity_SpiritToken_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8*)(p + 0x26C) = 0;
     *(void**)p = (void*)lbl_8035A9F0;
     return p;
@@ -235,7 +235,7 @@ void Welding_Reset(u8* p) {
 // 0x80079DA8
 // Sets the rate at +0x758 from the table lbl_803474B8 indexed by gExperimentGrade, then sends
 // event 0xF15918A6 to the object at +0x75C.
-void fn_80079DA8(u8* p) {
+void Welding_OnGameplayEnter(u8* p) {
     s32 idx = *(s32*)gExperimentGrade;
     f32 rate = ((f32*)lbl_803474B8)[idx];
     PathCamera_SetTimeScale(*(u8**)(p + 0x758), rate);

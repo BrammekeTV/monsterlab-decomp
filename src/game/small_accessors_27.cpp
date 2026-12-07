@@ -59,7 +59,7 @@ extern "C" f32 CAbstractInputEventStage_GetRate(void) {
 }
 
 // 0x80071BA0
-extern "C" f32 fn_80071BA0(void) {
+extern "C" f32 ExperimentBase_GetScore(void) {
     return lbl_805FD5D8;
 }
 
@@ -244,7 +244,7 @@ extern "C" void fn_801F0658(f32 f1) {
 }
 
 // 0x80079FC4
-extern "C" f32 fn_80079FC4(u8* a3) {
+extern "C" f32 Welding_GetScore(u8* a3) {
     return fn_8007CFAC(*(u8**)(a3 + 0x760));
 }
 
@@ -255,14 +255,14 @@ extern "C" f32 fn_80079FCC(u8* a3) {
 
 // Without the sub-record at +0x94 the constant comes back.
 // 0x800A9B7C
-extern "C" f32 fn_800A9B7C(u8* a3) {
+extern "C" f32 GrowJuice_GetScore(u8* a3) {
     u8* sub = *(u8**)(a3 + 0x94);
     if (sub == 0) return lbl_805FDF18;
     return GrowJuiceHeart_GetLevel(sub);
 }
 
 // 0x800BB638
-extern "C" f32 fn_800BB638(u8* a3) {
+extern "C" f32 MysticBrew_GetScore(u8* a3) {
     u8* sub = *(u8**)(a3 + 0x238);
     if (sub == 0) return lbl_805FE230;
     return MysticBrewVortex_GetMeter(sub);

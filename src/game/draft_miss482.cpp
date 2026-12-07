@@ -133,7 +133,7 @@ s32 fn_8009C134(u8* arg0, u8* arg1) {
 // 0x800A5ED8
 // Sets the two active flag bytes, marks the child objects, sets bit 0x600000 in +0x15C,
 // sets a random prop state and marks flag +0x266.
-void fn_800A5ED8(u8* arg0) {
+void BuzzsawObstacle_Activate(u8* arg0) {
     *(u8*)(arg0 + 0x264) = 1;
     *(u8*)(arg0 + 0x265) = 1;
     if ((*(VFnObjRetPtr*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
@@ -212,7 +212,7 @@ f32 Atan2Safe(f32 farg0, f32 farg1) {
 // 0x800A6304
 // Clears flag +0x265, sets prop state 2, runs the two update calls, sends the event 0xA768564F to
 // the event manager, creates the voice SFX handle once, and plays sound 0x9904AB9B.
-void fn_800A6304(u8* arg0) {
+void BuzzsawGate_OnBladeContact(u8* arg0) {
     void* var;
 
     *(u8*)(arg0 + 0x265) = 0;

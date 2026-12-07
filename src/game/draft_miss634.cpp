@@ -8,7 +8,7 @@ typedef void (*FnShapeInit)(u8* self, s32* kind, s32 a, s32 b);                 
 extern "C" {
 u32   RandomU32(void);                                      // 0x80143460
 f32   Actor_GroundHeightBelow(u8* obj);                                 // 0x800DE2AC
-void* fn_801ACCA0(u8* arg0, s32 arg1);                      // 0x801ACCA0
+void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);                      // 0x801ACCA0
 // 0x801B0E34: defined elsewhere with a single argument (src/engine/draft_801Bb.cpp); the caller in
 // fn_800DB490 passes four (this, &kind, 0, 0).
 u8*   fn_801B0E34(u8* self, u8* src, s32 n);       // 0x801B0E34 (r4/r5 go on to its init call)
@@ -131,7 +131,7 @@ f32 fn_800DB490(f32* a, f32* b, u8* arg2) {
             best = nearest;
         }
     }
-    fn_801ACCA0(query, 0);
+    CollisionPrimitive_Delete(query, 0);
     return best;
 }
 

@@ -29,7 +29,7 @@ void     fn_802186D0(u8* lab, s32 id);       // 0x802186D0
 void     fn_802188A8(u8* lab, u8* entry);    // 0x802188A8
 void     fn_8011A04C(void);                  // 0x8011A04C
 u8*      fn_80116D00(u8* p, s32 del);        // 0x80116D00
-u8*      fn_80116C04(u8* p, s32 del);        // 0x80116C04
+u8*      section_Delete(u8* p, s32 del);        // 0x80116C04
 void     fn_8011CD18(u8* p);                 // 0x8011CD18 (badge list rebuild)
 s32      fn_8011CF64(u8* p, s32 idx);        // 0x8011CF64 (1 if idx is inside the badge list)
 void     fn_8011CDD4(u8* p, s32 row);        // 0x8011CDD4 (row step, then tail call into 0x80116EF0)
@@ -130,7 +130,7 @@ void CreaturesBook_Select(u8* p, s32 idx) {
 u8* IngredientsBook_Delete(u8* p, s32 del) {
     if (p != 0) {
         fn_80116D00(p + 0x14ac, -1);
-        fn_80116C04(p, 0);
+        section_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

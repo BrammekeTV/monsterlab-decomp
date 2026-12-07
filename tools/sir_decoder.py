@@ -1127,7 +1127,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
         for i in range(locators[1]):
             q = off(locators[0]) + i * 0x20
             L.append('locator %d hash %08x zone %d floats %s' % (i, u(q), u(q + 4), ws(q + 8, 6)))
-    # The slots' action tables (slot +0xD4): {count, records}; a record is a program for fn_801E1BD4.
+    # The slots' action tables (slot +0xD4): {count, records}; a record is a program for ScriptHook_Run.
     for addr in actiontabs:
         if not inz(addr, 8): continue
         count, arr = u(off(addr)), u(off(addr) + 4)
@@ -1485,7 +1485,7 @@ def image_dump(path):
     L.append('actions %s count %d records %s' % (ptr(slot(0x844)), count, ptr(u(t + 4))))
     for i in range(count):
         L.append('actionrec %d %s' % (i, ptr(u(arr + i * 4))))
-    # Action records: programs of 32-bit words for the interpreter fn_801E1BD4. An instruction is
+    # Action records: programs of 32-bit words for the interpreter ScriptHook_Run. An instruction is
     # {opcode bits 0-7, length in words bits 8-15, function index or jump distance bits 16-27} and
     # length - 1 operand words; opcode 0xFF ends the program, opcodes above 0x1B take one word.
     for i in range(count):

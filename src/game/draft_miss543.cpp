@@ -17,7 +17,7 @@ void fn_8009BFB0(u8* arg0) {
 }
 
 // 0x8009E22C
-void fn_8009E22C(u8* arg0) {
+void AstralPickUp_Init(u8* arg0) {
     ExWorldTrackItem_Init(arg0);
     *(f32*)(arg0 + 0x298) = lbl_805FDDD0;
 }
@@ -32,7 +32,7 @@ void fn_801ACF90(u8* arg0, u8* arg1) {
 
 // 0x80090648
 // Returns the signed word at +0x7F4 converted to float.
-f32 fn_80090648(u8* arg0) {
+f32 RobotEvolution_GetScore(u8* arg0) {
     return (f32)*(s32*)(arg0 + 0x7F4);
 }
 

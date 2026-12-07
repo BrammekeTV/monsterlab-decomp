@@ -10,10 +10,10 @@ extern "C" {
 extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_8011D71C(void);                  // 0x8011D71C
-s32  fn_8011D728(u8* p);                  // 0x8011D728
-const char* fn_8011D79C(void);                  // 0x8011D79C
-s32  fn_8011D894(u8* p);                  // 0x8011D894
-s32  fn_8011D930(u8* p);                  // 0x8011D930
+s32  Lab_GetNextRankScore(u8* p);                  // 0x8011D728
+const char* Lab_GetRankName(void);                  // 0x8011D79C
+s32  Lab_GetRankPowerLimitScaled(u8* p);                  // 0x8011D894
+s32  Lab_GetRankPowerLimit(u8* p);                  // 0x8011D930
 s32  fn_8011D97C(void);                  // 0x8011D97C
 s32  fn_8011D988(void);                  // 0x8011D988
 s32  fn_8011D994(void);                  // 0x8011D994
@@ -69,7 +69,7 @@ void* MatchupGetRemoteData(void) {
 ScriptValue Statistics_GetPlayerRank(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return (ScriptValue)fn_8011D79C();
+    return (ScriptValue)Lab_GetRankName();
 }
 
 // 0x80113AF0
@@ -83,21 +83,21 @@ BOOL Statistics_GetPlayerMSP(void) {
 BOOL Statistics_GetPlayerNextMSP(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D728(s);
+    return Lab_GetNextRankScore(s);
 }
 
 // 0x80113BE8
 BOOL Statistics_GetPartMadness(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D930(s);
+    return Lab_GetRankPowerLimit(s);
 }
 
 // 0x80113C64
 BOOL Statistics_GetMonsterMadness(void) {
     u8* s = StatisticsObj();
     if (s == 0) return 0;
-    return fn_8011D894(s);
+    return Lab_GetRankPowerLimitScaled(s);
 }
 
 // 0x80113CE0

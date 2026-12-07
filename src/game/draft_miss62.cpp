@@ -47,7 +47,7 @@ void fn_800C69DC(u8* obj);                 // 0x800C69DC
 void fn_800C6A28(u8* obj);                 // 0x800C6A28
 void Stitching_Tile_RemoveItem(u8* p, u8* item);         // 0x800C9500
 
-void fn_80116BE8(u8* p);                   // 0x80116BE8 (base ctor, sets vtable)
+void section_Construct(u8* p);                   // 0x80116BE8 (base ctor, sets vtable)
 void fn_80116CA8(u8* p);                   // 0x80116CA8
 
 void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
@@ -187,7 +187,7 @@ void TexturePopup_UpdateCounter(u8* arg0) {
 // Constructor of a UI page: 150 rows of 0x1C bytes at +0x1C (all zero except -1 at +0x10), then
 // a word table at +0x1084..+0x12F0 cleared and a sub-object at +0x1318.
 u8* BadgesBook_Init(u8* p) {
-    fn_80116BE8(p);
+    section_Construct(p);
     *(void**)p = (void*)gBadgesBookPageVtable;
     for (u8* row = p + 0x1C; row < p + 0x1084; row += 0x1C) {
         for (s32 i = 0; i < 0x1C; i += 4) *(s32*)(row + i) = 0;

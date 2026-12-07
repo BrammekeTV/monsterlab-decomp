@@ -23,9 +23,9 @@ u8*     Entity_Delete(u8* p, s32 del);                                          
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                                    // 0x801B4334 (base ctor)
 void fn_801B4944(u8* obj, s32 mode);                                                    // 0x801B4944
 void     Game_UnregisterHandle(void* a, u8* b);                                           // 0x80122B00
-u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8006F61C
+u8* Entity_Static_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8006F61C
 void     Entity_Static_Update(u8* p, f32 t);                                             // 0x8006F67C
-u8*     fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8005CA88
+u8*     Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8005CA88
 void     Entity_Dynamic_Update(u8* p, f32 t, s32 flag);                                   // 0x8005CB40
 void Projectile_UpdateNode(u8* arg0, f32 dt);                                                    // 0x800655D8
 void     __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);    // 0x8032F1E8
@@ -125,7 +125,7 @@ void fn_80062C40(void) {
 
 // 0x80062C80
 // Base constructor: calls Entity_Construct, sets the vtable and marks the child at +4 with bits 0x2, state 1.
-u8* fn_80062C80(u8* p, s32 type, u8* rec, s32 reset) {
+u8* Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_Construct(p, type, rec, reset);
     *(void**)p = lbl_80359BC8;
     SetChildStateBits(p, 0x2, 1);
@@ -154,9 +154,9 @@ void fn_80062F58(u8* p, s32 mode) {
 }
 
 // 0x8006307C
-// Base constructor: calls fn_8006F61C, sets the vtable and marks the child at +4 with bits 0x400, state 0xA.
-u8* fn_8006307C(u8* p, s32 type, u8* rec, s32 reset) {
-    fn_8006F61C(p, type, rec, 0);
+// Base constructor: calls Entity_Static_Construct, sets the vtable and marks the child at +4 with bits 0x400, state 0xA.
+u8* Entity_Light_Construct(u8* p, s32 type, u8* rec, s32 reset) {
+    Entity_Static_Construct(p, type, rec, 0);
     *(void**)p = lbl_80359C94;
     SetChildStateBits(p, 0x400, 0xA);
     return p;
@@ -227,9 +227,9 @@ u8* ZoneEntity_Delete(u8* p, s32 del) {
 }
 
 // 0x800636BC
-// Base constructor: calls fn_8005CA88, sets the vtable and marks the child at +4 with bits 0x80, state 7.
-u8* fn_800636BC(u8* p, s32 type, u8* rec, s32 reset) {
-    fn_8005CA88(p, type, rec, reset);
+// Base constructor: calls Entity_Dynamic_Construct, sets the vtable and marks the child at +4 with bits 0x80, state 7.
+u8* Entity_Projectile_Construct(u8* p, s32 type, u8* rec, s32 reset) {
+    Entity_Dynamic_Construct(p, type, rec, reset);
     *(void**)p = lbl_80359ED8;
     SetChildStateBits(p, 0x80, 7);
     return p;

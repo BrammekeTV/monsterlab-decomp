@@ -101,13 +101,13 @@ extern "C" s32 fn_801E23D8(u32 a3) {
 }
 
 // 0x801E2420
-extern "C" s32 fn_801E2420(u32 a3) {
+extern "C" s32 ScriptSig_GetWordCount(u32 a3) {
     if (a3 >= 0x211) return 0;
     return *(s32*)(gScriptSigs + a3 * 52 + 8);
 }
 
 // 0x801E2448
-extern "C" s32 fn_801E2448(u32 a3) {
+extern "C" s32 ScriptSig_GetArgMask(u32 a3) {
     if (a3 >= 0x211) return 0;
     return *(s32*)(gScriptSigs + a3 * 52 + 16);
 }

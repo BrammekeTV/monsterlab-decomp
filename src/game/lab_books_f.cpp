@@ -17,8 +17,8 @@ extern const char lbl_805F8F54[];      // 0x805F8F54 (format string)
 extern u8    lbl_8036D29C[];           // 0x8036D29C (UI page vtable)
 
 u8*  fn_80116D00(u8* p, s32 del);      // 0x80116D00
-u8*  fn_80116C04(u8* p, s32 del);      // 0x80116C04
-void fn_80116BE8(u8* p);               // 0x80116BE8 (base ctor, sets vtable)
+u8*  section_Delete(u8* p, s32 del);      // 0x80116C04
+void section_Construct(u8* p);               // 0x80116BE8 (base ctor, sets vtable)
 void fn_80116CA8(u8* p);               // 0x80116CA8
 void operator_delete(void* p);         // 0x801D426C
 u32   fn_8021EE94(u8* p);               // 0x8021EE94
@@ -50,7 +50,7 @@ u8* LabBookSetA_GetPage(u8* p, u32 hash) {
 u8* PartsBook_Delete(u8* p, s32 del) {
     if (p != NULL) {
         fn_80116D00(p + 0x2CB4, -1);
-        fn_80116C04(p, 0);
+        section_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -139,7 +139,7 @@ s32 fn_8011C2B4(u8* p) {
 u8* BadgesBook_Delete(u8* p, s32 del) {
     if (p != NULL) {
         fn_80116D00(p + 0x1318, -1);
-        fn_80116C04(p, 0);
+        section_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -237,7 +237,7 @@ s32 LabBookSetB_IsPageOpen(u8* p, u32 hash) {
 // Constructor: base init, installs the page vtable (lbl_8036D29C) and initialises the
 // sub-object at +0x24. Returns p.
 u8* StatisticsBook_Init(u8* p) {
-    fn_80116BE8(p);
+    section_Construct(p);
     *(void**)p = (void*)lbl_8036D29C;
     fn_80116CA8(p + 0x24);
     return p;
@@ -248,7 +248,7 @@ u8* StatisticsBook_Init(u8* p) {
 u8* StatisticsBook_Delete(u8* p, s32 del) {
     if (p != NULL) {
         fn_80116D00(p + 0x24, -1);
-        fn_80116C04(p, 0);
+        section_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

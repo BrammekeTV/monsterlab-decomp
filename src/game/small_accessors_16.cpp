@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x80087FF4
-extern "C" f32 fn_80087FF4(u8* a3) {
+extern "C" f32 Brazier_GetScore(u8* a3) {
     return *(f32*)(a3 + 0x484);
 }
 

@@ -258,7 +258,7 @@ extern "C" void PortEventLog(const void* sender, u32 id, s32 a, s32 b) {
     if (on) PortLog("event frame %d: %08X from %08X (%d, %d)", sFrames, id, (u32)(uintptr_t)sender, a, b);
 }
 
-// PORT_HOOK_TRACE=1: every call the hook-script interpreter (fn_801E1BD4) makes, with its arguments and the result, and
+// PORT_HOOK_TRACE=1: every call the hook-script interpreter (ScriptHook_Run) makes, with its arguments and the result, and
 // every integer compare / result-register jump with its operands (taken -1 = the compare is shown before the jump).
 // PORT_HOOK_DUMP=start-end (hex addresses): at the first call after that, list the program words in the range as
 // instructions (pc, opcode, operands; a call with the function's name; a jump with its target).

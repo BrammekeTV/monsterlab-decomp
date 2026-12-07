@@ -24,13 +24,13 @@ extern f32 lbl_805FD878;           // 0x805FD878 (float constant)
 extern f32 lbl_805FD8D0;           // 0x805FD8D0 (float constant)
 
 extern "C" {
-void  fn_80083770(u8* a3, s32 a4);                                // 0x80083770
+void  BrainTarget_Init(u8* a3, s32 a4);                                // 0x80083770
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                // 0x801B161C
 void  operator_delete(void* p);                                   // 0x801D426C
 u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
-u8*  fn_800836A0(void* obj, s32 a, void* params, s32 b);         // 0x800836A0 (base ctor)
+u8*  BrainTarget_Construct(void* obj, s32 a, void* params, s32 b);         // 0x800836A0 (base ctor)
 void  BrainToss_AddScore(u8* a, u8* b);                                  // 0x80080DC0
 s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
 
@@ -150,8 +150,8 @@ void* BrainTarget_Delete(void* obj, s32 del) {
 
 // 0x80083A6C
 // Constructor: forwards to the base ctor, then sets the vtable and the 0x284..0x28C fields.
-void* fn_80083A6C(void* obj, s32 a, void* params, s32 b) {
-    fn_800836A0(obj, a, params, b);
+void* BrainHead_Construct(void* obj, s32 a, void* params, s32 b) {
+    BrainTarget_Construct(obj, a, params, b);
     f32 f = lbl_805FD878;
     u8* p = (u8*)obj;
     *(u8*)(p + 0x284) = 0;
@@ -173,11 +173,11 @@ void* BrainHead_Delete(void* obj, s32 del) {
 }
 
 // 0x80083B18
-// Brain toss power-up "freebie": runs the shared start (fn_80083770 with the incoming value), takes
+// Brain toss power-up "freebie": runs the shared start (BrainTarget_Init with the incoming value), takes
 // the new time from the object's virtual slot 0x10 (+0xB0) and scales the +0x24 value of the child
 // object 0x17C7F120's transform by a table entry picked by Experiment_GetGrade.
-void fn_80083B18(u8* p, s32 value) {
-    fn_80083770(p, value);
+void BrainHead_Init(u8* p, s32 value) {
+    BrainTarget_Init(p, value);
     p[0x284] = 0;
     u8* info = (*(u8* (**)(u8*))(*(u8**)p + 0x10))(p);
     if (info != NULL) *(f32*)(p + 0x288) = *(f32*)(info + 0xB0);

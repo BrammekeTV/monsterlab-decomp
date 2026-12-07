@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern "C" {
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 
 void fn_801B6F34(u8* p);                           // 0x801B6F34
 u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                        // 0x801F61AC
@@ -28,9 +28,9 @@ extern "C" {
 
 // 0x800B5E64
 // Ctor: base ctor, then vtable and default state (timers at -1, scale 1.0 at +0x288).
-void* fn_800B5E64(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* ArmWrestleArm_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = lbl_8035E378;
     *(f32*)(p + 0x27C) = 0.0f;
     *(f32*)(p + 0x280) = 0.0f;
@@ -61,9 +61,9 @@ void* fn_800B5E64(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 
 // 0x800B7E34
 // Ctor: base ctor, then vtable, flag bytes at +0x264, +0x2C4, +0x2E8 and default state.
-void* fn_800B7E34(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* ArmWrestleMechArm_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8*)(p + 0x264) = 1;
     *(u8**)(p + 0x0) = lbl_8035E678;
     *(f32*)(p + 0x268) = 0.0f;
@@ -98,9 +98,9 @@ void* fn_800B7E34(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 
 // 0x800B8C54
 // Ctor: base ctor, then vtable and default state (flags at +0x2A8, +0x2A9 set to 1).
-void* fn_800B8C54(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* ArmWrestleLightBase_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = lbl_8035E778;
     *(s32*)(p + 0x278) = 0;
     *(f32*)(p + 0x27C) = 0.0f;
@@ -122,9 +122,9 @@ void* fn_800B8C54(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 
 // 0x800BC99C
 // Ctor: base ctor, then vtable and two zeroed slots.
-void* fn_800BC99C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* MysticBrewGhost_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(s32*)(p + 0x29C) = 0;
     *(u8**)(p + 0x0) = lbl_8035E910;
     *(s32*)(p + 0x2A0) = 0;
@@ -133,9 +133,9 @@ void* fn_800BC99C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 
 // 0x800BD894
 // Ctor: base ctor, then vtable, flag byte 0 at +0x264, index -1 at +0x268, 0.0 at +0x26C.
-void* fn_800BD894(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* MysticBrewPowerUp_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = lbl_8035EA08;
     *(u8*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;
@@ -145,9 +145,9 @@ void* fn_800BD894(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 
 // 0x800BE308
 // Ctor: base ctor, then vtable.
-void* fn_800BE308(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* MysticBrewProjectile_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = lbl_8035EB08;
     return arg0;
 }
@@ -168,9 +168,9 @@ s32 MysticBrewProjectile_Hide(u8* arg0) {
 
 // 0x800BF654
 // Ctor: base ctor, then vtable and two 50.0 slots at +0x264 and +0x268.
-void* fn_800BF654(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* Entity_MysticBrewVortex_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = lbl_8035EC08;
     *(f32*)(p + 0x264) = 50.0f;
     *(f32*)(p + 0x268) = 50.0f;
@@ -206,9 +206,9 @@ void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused 
 // 0x800CC71C
 // Ctor: base ctor, then vtable, flag byte 0 at +0x264, zeroed floats, and the sub-objects
 // set up from the level info block (gScriptCtx + 0x38) by ScreenspacePositionDetector_Construct and DirectionalSpikeRecognizer_Construct.
-void* fn_800CC71C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* Stitching_Aim_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = lbl_8035F378;
     *(u8*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = 0.0f;
@@ -227,9 +227,9 @@ void* fn_800CC71C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 
 // 0x800CD8EC
 // Ctor: base ctor, then vtable and three zeroed floats at +0x264..+0x26C.
-void* fn_800CD8EC(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* StitchingBackground_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
-    fn_800690D4(p, arg1, arg2, arg3);
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = lbl_8035F678;
     *(f32*)(p + 0x264) = 0.0f;
     *(f32*)(p + 0x268) = 0.0f;

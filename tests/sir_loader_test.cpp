@@ -224,7 +224,7 @@ static void DumpImage(const GlobalBinaryFile* f) {
         PrintPtr((const u8*)&at->records[i], f);
         printf("\n");
     }
-    // The records, walked the way the interpreter fn_801E1BD4 steps through a program.
+    // The records, walked the way the interpreter ScriptHook_Run steps through a program.
     for (u32 i = 0; i < at->count; i++) {
         const u32* pc = (const u32*)at->records[i];
         if (pc == NULL || (pc[0] & 0xFF) != 1) continue;
@@ -3102,7 +3102,7 @@ static int SelfTest(void) {
         CHECK(strcmp(st->strings[0], "abc") == 0 && st->strings[1] == NULL && strcmp(st->strings[2], "Wxyz") == 0);
         const SirActionTable* at = *(const SirActionTable**)(hdr + 0x844);
         CHECK(at->count == 2 && at->records[0] == img + T_PROG0 && at->records[1] == img + T_PROG1);
-        const u32* p0 = (const u32*)at->records[0];                              // as fn_801E1BD4 reads a program
+        const u32* p0 = (const u32*)at->records[0];                              // as ScriptHook_Run reads a program
         CHECK(p0[0] == 0x02C10101 && (p0[1] & 0xFF) == 0x16 && ((p0[1] >> 8) & 0xFF) == 2 && ((p0[1] >> 16) & 0xFFF) == 0x62E);
         CHECK(p0[2] == 1 && (s32)p0[4] == -2 && *(const f32*)&p0[6] == 1.0f && p0[10] == 0x17FC0001 && p0[11] == 0xFF);
         const u32* p1 = (const u32*)at->records[1];

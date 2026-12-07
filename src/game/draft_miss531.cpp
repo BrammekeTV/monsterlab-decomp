@@ -9,7 +9,7 @@ void  AstralObstacleList_PlaceRandomFree(s32 a, u8* b, u8* obj);                
 s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
 u8*   TrackRing_GetCurrentPiece(u8* p);                                       // 0x800C2FF0
 
-u8*   fn_80116C04(u8* p, s32 del);                              // 0x80116C04
+u8*   section_Delete(u8* p, s32 del);                              // 0x80116C04
 
 extern f32 lbl_805FFAB8;  // 0x805FFAB8
 }
@@ -42,10 +42,10 @@ s32 fn_8009F894(u8* arg0, u8* arg1) {
 }
 
 // 0x8011EA6C
-// Deleting destructor: releases the sub-object via fn_80116C04, frees arg0 if del > 0. Returns arg0.
+// Deleting destructor: releases the sub-object via section_Delete, frees arg0 if del > 0. Returns arg0.
 u8* QuestLogBook_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_80116C04(arg0, 0);
+        section_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

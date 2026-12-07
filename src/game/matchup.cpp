@@ -635,7 +635,7 @@ static const u32 kHashAlertIcon     = 0x207AC964u;  // "Alert_icon"
 extern "C" {
 void     __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
-u8*      fn_8020EAD4(u8* p);                            // 0x8020EAD4
+u8*      XNonInventoryMonster_Construct(u8* p);                            // 0x8020EAD4
 
 void     OwnedMonster_Delete(u8* p, s32 del);                   // 0x8020EB44 (deleting dtor)
 
@@ -1153,7 +1153,7 @@ void fn_8013E46C(void) {
     *(f32*)(st + 0x0) = lbl_805FEFB4;
     *(f32*)(st + 0x4) = lbl_805FEFBC;
     *(f32*)(st + 0x8) = lbl_805FEFB4;
-    fn_8020EAD4(lbl_803F20C4);
+    XNonInventoryMonster_Construct(lbl_803F20C4);
     __register_global_object(lbl_803F20C4, (void (*)(void*))OwnedMonster_Delete, lbl_803F20B8);
 }
 

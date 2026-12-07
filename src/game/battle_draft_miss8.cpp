@@ -40,7 +40,7 @@ u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8
 void   fn_8001B128(void* hud);                                            // 0x8001B128
 void   UI_8001B164(u8* hud);                                              // 0x8001B164
 s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);                    // 0x8004EED0
-u8*    Entity_80062C80(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
+u8*    Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
 s32    Spawn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   Spawn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4

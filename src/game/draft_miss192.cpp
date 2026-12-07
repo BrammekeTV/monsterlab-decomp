@@ -50,7 +50,7 @@ s32 fn_800508D0(void);                                          // 0x800508D0
 void ConversationAimCamera(void);                                         // 0x800508EC
 void ConversationCameraUpdate(f32 a0);                                       // 0x80050EB0
 u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
-u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
+u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
 void* World_FindEntityType16(void);                                        // 0x800E60BC
 void* QuestFormatIconName(s8 arg0);                                          // 0x8011ECCC
 u8*  fn_801265F4(void);                                         // 0x801265F4
@@ -65,7 +65,7 @@ s32 fn_8019DC48(void* el);                                      // 0x8019DC48
 s32 fn_8019DC50(void* el);                                      // 0x8019DC50
 
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-u8* fn_8020EAD4(u8* arg0);                                      // 0x8020EAD4
+u8* XNonInventoryMonster_Construct(u8* arg0);                                      // 0x8020EAD4
 void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
 s32 BattleAddListener(u8* battle, u8* x);                             // 0x80213130
 void BattleSetIntroOutro(u8* battle, u8* x);                             // 0x80213150
@@ -243,7 +243,7 @@ u8* OperatingTable_Init(u8* p) {
     *(s32*)(p + 0x0) = 0;
     *(u8*)(p + 0x4) = 0;
     __construct_array(p + 0x83C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
-    fn_8020EAD4(p + 0x940);
+    XNonInventoryMonster_Construct(p + 0x940);
     *(s32*)(p + 0xA7C) = 0;
     *(s32*)(p + 0xA80) = -1;
     *(s32*)(p + 0xA84) = -1;
@@ -672,7 +672,7 @@ void ConversationUpdate(f32 dt) {
 // Constructor of the experiment machine object: runs the base constructor, installs the
 // vtable, clears state, and optionally snapshots the transform position into +0x74C.
 u8* ExperimentMachine_Construct(u8* p, s32 a1, u8* a2, s32 a3) {
-    fn_8005CA88(p, a1, a2, a3);
+    Entity_Dynamic_Construct(p, a1, a2, a3);
     *(void**)(p + 0x0) = lbl_803598A0;
     *(s32*)(p + 0x87C) = 0;
     *(s32*)(p + 0x880) = 0;
@@ -682,7 +682,7 @@ u8* ExperimentMachine_Construct(u8* p, s32 a1, u8* a2, s32 a3) {
     *(s32*)(p + 0x890) = 0;
     *(u8*)(p + 0x894) = 1;
     *(u8*)(p + 0x895) = 0;
-    fn_8020EAD4(p + 0x898);
+    XNonInventoryMonster_Construct(p + 0x898);
     u8* t = *(u8**)(p + 0x4);
     if (t != NULL) {
         *(u32*)(t + 0x1C) |= 0x10;

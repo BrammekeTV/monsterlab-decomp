@@ -197,7 +197,7 @@ extern "C" void fn_8016DAE8(void) {
 }
 
 // 0x801E27BC
-extern "C" void fn_801E27BC(void) {
+extern "C" void ScriptResult_Clear(void) {
     *(s32*)gScriptResultRegister = 0;
 }
 

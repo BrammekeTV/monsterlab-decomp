@@ -83,7 +83,7 @@ extern "C" void Stitching_TileGrid_Add(u8* a3, s32 a4) {
 }
 
 // 0x800A5DBC
-extern "C" void fn_800A5DBC(u8* a3) {
+extern "C" void BuzzsawQuicksand_OnBladeContact(u8* a3) {
     if (*(u8*)(a3 + 0x266) != 0) {
         *(u8*)(a3 + 0x266) = 0;
     }
@@ -95,11 +95,11 @@ extern "C" f32 MysticBrewVortex_GetMeter(u8* a3) {
 }
 
 // 0x80094F98
-extern "C" f32 fn_80094F98(u8* a3) {
+extern "C" f32 ReactorLeak_GetScore(u8* a3) {
     return *(f32*)(a3 + 0x35C);
 }
 
 // 0x8009A63C
-extern "C" f32 fn_8009A63C(u8* a3) {
+extern "C" f32 AstralRift_GetScore(u8* a3) {
     return *(f32*)(a3 + 0x1C0);
 }

@@ -24,7 +24,7 @@ void  fn_8014DB90(u8* verts, s32 count);                                     // 
 void  fn_8014E3EC(s32 n);                                                    // 0x8014E3EC
 void   fn_80151644(s32 a, s32 b, u8* quad);                                   // 0x80151644
 void  fn_80152620(s32 a, s32 b, u8* quad);                                   // 0x80152620
-void* fn_801ACCA0(u8* arg0, s32 arg1);                                       // 0x801ACCA0
+void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);                                       // 0x801ACCA0
 void* EntityHandle_Resolve(void* anim, s32 a);                                        // 0x801B7198
 }
 
@@ -118,7 +118,7 @@ void Entity_Character_UpdateGroundContact(u8* arg0) {
             if (RayQueryCast(query, *(void**)(gNearestOverlapObject + 0x8C), kHashBAse, hit, hit2) != 0 && *(f32*)(hit + 0x18) < 5.0f) {
                 CollisionShape_PlaceRefPoints(hit, *(s32*)(hit + 0x68), strength, (5.0f - *(f32*)(hit + 0x18)) / 5.0f);
             }
-            fn_801ACCA0(query, 0);
+            CollisionPrimitive_Delete(query, 0);
         }
     }
 }

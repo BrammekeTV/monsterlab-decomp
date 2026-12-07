@@ -25,17 +25,17 @@ extern "C" void SpiritDrums_UpdateFailure(void) {
 }
 
 // 0x80087BD4
-extern "C" void fn_80087BD4(void) {
+extern "C" void Brazier_OnIntroExit(void) {
     EventSendTo(gEventMgr, 0x016A38A5, (void*)0, 0xF15918A6, 0, 0);
 }
 
 // 0x800B42EC
-extern "C" void fn_800B42EC(void) {
+extern "C" void ArmWrestle_OnIntroExit(void) {
     EventSendTo(gEventMgr, 0x016A38A5, (void*)0, 0xF15918A6, 0, 0);
 }
 
 // 0x800CF2C8
-extern "C" void fn_800CF2C8(void) {
+extern "C" void Stitching_OnIntroExit(void) {
     EventSendTo(gEventMgr, 0x757B006F, (void*)0, 0xF15918A6, 0, 0);
 }
 

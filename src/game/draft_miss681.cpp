@@ -142,7 +142,7 @@ void Character_Activate(u8* arg0, s32 arg1) {
 // Looks up the display string of the entry selected by fn_8022E438 in the game database
 // (16-byte entries at table +0x4F00): text id from the entry hash, then the string table
 // (high bit set = the second table). Falls back to a placeholder when nothing matches.
-const char* fn_80051F44(void) {
+const char* TextVar_MerchantIngredientName(void) {
     const char* str = lbl_805F8748;
     s32 idx = fn_8022E438(*(u8**)gSaveSystem);
     if (idx != -1) {
@@ -176,8 +176,8 @@ const char* fn_80051F44(void) {
 }
 
 // 0x800520F0
-// Same lookup as fn_80051F44, using the selector fn_8022E430.
-const char* fn_800520F0(void) {
+// Same lookup as TextVar_MerchantIngredientName, using the selector fn_8022E430.
+const char* TextVar_MerchantIngredient2Name(void) {
     const char* str = lbl_805F8748;
     s32 idx = fn_8022E430(*(u8**)gSaveSystem);
     if (idx != -1) {

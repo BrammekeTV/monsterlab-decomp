@@ -57,7 +57,7 @@ void fn_8017385C(void* p) {
 
 // 0x80184268
 // Tail-calls the free function at +4 of the heap object (gSgMem) with the record and the object.
-void fn_80184268(void* p) {
+void SgMem_Free4(void* p) {
     (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 

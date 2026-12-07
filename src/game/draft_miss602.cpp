@@ -52,7 +52,7 @@ static u8* ZoneRecord(void) {
     return *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
 }
 
-// True for the three message hashes that trigger the EventSend in fn_8008FEAC.
+// True for the three message hashes that trigger the EventSend in RobotEvolution_OnIntroExit.
 static s32 IsEventKey(s32 v) {
     if (v == 0x0C898A89) return 1;
     if (v < 0x0C898A89) return v == (s32)0xB4CA5278U;
@@ -101,7 +101,7 @@ static void BroadcastSlotEvents(u8* self, u32 event) {
 // 0x8008FEAC
 // Walks the zone's entity list and sends the 0xF15918A6 event to entities whose message key matches,
 // then creates the voice SFX handle once and plays the cue.
-void fn_8008FEAC(void) {
+void RobotEvolution_OnIntroExit(void) {
     u8* z0 = ZoneRecord();
     s32 total = *(s32*)(z0 + 0x94) + *(s32*)(z0 + 0x98);
     for (s32 i = 0; i < total; i++) {
