@@ -55,7 +55,7 @@ extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
 extern u8   lbl_8047CAC0[];          // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8   gSoundVoiceRecords[];          // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
-extern s32  lbl_805F9800;            // script function index for the fallback call
+extern s32  gEventFallbackScriptIndex;            // script function index for the fallback call
 extern s32  gScriptFuncCapacity;            // 0x805F9650 (script table capacity)
 extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count)
 extern u8*  gAnimSetTable;            // 0x805FB698 (anim set table: first word is the count)
@@ -74,9 +74,9 @@ extern s32  lbl_805FB970;            // 0x805FB970
 extern s32  lbl_805FB974;            // 0x805FB974
 extern s32  lbl_805FB994;            // 0x805FB994
 extern u32  gWorldLockFlag;            // 0x805FB9A4 (lock flag)
-extern u32  lbl_805FB9B0;            // 0x805FB9B0 (current posted size)
-extern s32  lbl_805FB9B8;            // 0x805FB9B8 (total posted size)
-extern u32  lbl_805FB9C0;            // 0x805FB9C0 (peak posted size)
+extern u32  gEventPostCurrentSize;            // 0x805FB9B0 (current posted size)
+extern s32  gEventPostTotalSize;            // 0x805FB9B8 (total posted size)
+extern u32  gEventPostPeakSize;            // 0x805FB9C0 (peak posted size)
 extern u32  lbl_805FB9C8;            // 0x805FB9C8 (peak posted size, second counter)
 extern u8   gListenerPosValid[];          // 0x805FBBB4 (listener-position valid flag per id)
 }
@@ -300,13 +300,13 @@ void* EventPost(s32 id, void* sender) {
     if ((u32)id >= 0x5F && (u32)id <= 0x7F) {
         size = lbl_80386064[id - 0x5F];
     } else {
-        ScriptFunc* f = &gScriptFuncs[lbl_805F9800];
+        ScriptFunc* f = &gScriptFuncs[gEventFallbackScriptIndex];
         size = ((s32 (*)(s32, ScriptFunc*))f->fn)(id, f);
     }
-    u32 cur = lbl_805FB9B0 + (u32)size;
-    lbl_805FB9B0 = cur;
-    lbl_805FB9B8 += size;
-    if (cur > lbl_805FB9C0) lbl_805FB9C0 = cur;
+    u32 cur = gEventPostCurrentSize + (u32)size;
+    gEventPostCurrentSize = cur;
+    gEventPostTotalSize += size;
+    if (cur > gEventPostPeakSize) gEventPostPeakSize = cur;
     if (cur > lbl_805FB9C8) lbl_805FB9C8 = cur;
     return fn_801F5BB8(lbl_805FB95C, id, var_r31, var_r30, var_r29, var_r28);
 }

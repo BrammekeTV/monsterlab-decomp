@@ -27,7 +27,7 @@ extern u8  lbl_80383D68[];      // 0x80383D68 (vtable)
 extern u8  lbl_80383B98[];      // 0x80383B98 (string table base)
 extern const char lbl_80383E20[]; // 0x80383E20 (string)
 extern u8  gRumbleChannels[];      // 0x804133D8 (rumble channel slots, 4 entries)
-extern u32 lbl_804133E8[];      // 0x804133E8 (StringHash results, 5 entries)
+extern u32 gRumbleHashes[];      // 0x804133E8 (StringHash results, 5 entries)
 extern u8  lbl_805FB6B0;        // 0x805FB6B0 (hash-resolved flag)
 extern u32 lbl_806010F8;        // 0x806010F8 (cached hash)
 extern f32 lbl_805FFAB8;        // 0x805FFAB8
@@ -85,13 +85,13 @@ void UnpauseRumble(s32 chan) {
 }
 
 // 0x801B30C4
-// Resolves five fixed name strings into StringHash values stored in lbl_804133E8.
+// Resolves five fixed name strings into StringHash values stored in gRumbleHashes.
 void fn_801B30C4(void) {
-    lbl_804133E8[0] = StringHash((const char*)(lbl_80383B98 + 0x80));
-    lbl_804133E8[1] = StringHash((const char*)(lbl_80383B98 + 0x90));
-    lbl_804133E8[2] = StringHash((const char*)(lbl_80383B98 + 0x9c));
-    lbl_804133E8[3] = StringHash((const char*)(lbl_80383B98 + 0xac));
-    lbl_804133E8[4] = StringHash((const char*)(lbl_80383B98 + 0xc0));
+    gRumbleHashes[0] = StringHash((const char*)(lbl_80383B98 + 0x80));
+    gRumbleHashes[1] = StringHash((const char*)(lbl_80383B98 + 0x90));
+    gRumbleHashes[2] = StringHash((const char*)(lbl_80383B98 + 0x9c));
+    gRumbleHashes[3] = StringHash((const char*)(lbl_80383B98 + 0xac));
+    gRumbleHashes[4] = StringHash((const char*)(lbl_80383B98 + 0xc0));
 }
 
 // 0x801B3310

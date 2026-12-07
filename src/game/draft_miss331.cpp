@@ -32,7 +32,7 @@ void  DrumMotionRecognizer_Construct(u8* p, s32 a);                             
 
 extern "C++" u8* fn_801B55A8(u8* ent);   // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
-extern u8 lbl_8035F898[];   // 0x8035F898 (spike names "Multi Dir Spike", "Axial Dir Spike", ...; 0x10 apart)
+extern u8 gGestureSpikeNames[];   // 0x8035F898 (spike names "Multi Dir Spike", "Axial Dir Spike", ...; 0x10 apart)
 extern u8 lbl_8035FB30[];   // 0x8035FB30 (vtable)
 extern u8 lbl_803C4298[];   // 0x803C4298 (level info block, +0x38 passed to the sub-object constructors)
 extern u8 gEffectEntryList[];   // 0x8047C790 (effect entry list)
@@ -213,7 +213,7 @@ u8* fn_800D02C0(u8* self) {
     ScreenspacePositionDetector_Construct(self + 0x29C8, info);
 
     // Six spike slots: a name string at the slot start (written by SysSprintf), five zeroed floats at
-    // +0x200 and a zeroed int at +0x214; the three names repeat (offsets 0, 0x10, 0x20 in lbl_8035F898).
+    // +0x200 and a zeroed int at +0x214; the three names repeat (offsets 0, 0x10, 0x20 in gGestureSpikeNames).
     static const s32 kSlotBase[6] = {0x2B84, 0x2E9C, 0x31B4, 0x34CC, 0x37E4, 0x3AFC};
     static const s32 kNameOff[6] = {0x0, 0x10, 0x20, 0x0, 0x10, 0x20};
     for (s32 i = 0; i < 6; i++) {
@@ -224,7 +224,7 @@ u8* fn_800D02C0(u8* self) {
         *(f32*)(slot + 0x208) = 0.0f;
         *(f32*)(slot + 0x20C) = 0.0f;
         *(f32*)(slot + 0x210) = 0.0f;
-        SysSprintf((char*)slot, (const char*)(lbl_8035F898 + kNameOff[i]));
+        SysSprintf((char*)slot, (const char*)(gGestureSpikeNames + kNameOff[i]));
     }
 
     // The six axis directions: -Y, +Y, +X, -X, -Z, +Z (normalized).

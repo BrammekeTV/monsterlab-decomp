@@ -36,13 +36,13 @@ extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
-extern s32* lbl_805FB798;      // 0x805FB798 (per-pool requested byte counters)
+extern s32* gPoolAllocBytes;      // 0x805FB798 (per-pool requested byte counters)
 extern s32* lbl_805FB79C;      // 0x805FB79C (per-pool allocation counters)
 extern s32* lbl_805FB7A0;      // 0x805FB7A0
 extern u8  lbl_805FB7A8[];     // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
-extern u8* lbl_805FB814;       // 0x805FB814 (list of queued line records)
-extern u8* lbl_805FB818;       // 0x805FB818 (list of queued quad records)
-extern u8* lbl_805FB830;       // 0x805FB830 (list of queued beam records)
+extern u8* gQueuedLineRecords;       // 0x805FB814 (list of queued line records)
+extern u8* gQueuedQuadRecords;       // 0x805FB818 (list of queued quad records)
+extern u8* gQueuedBeamRecords;       // 0x805FB830 (list of queued beam records)
 extern u8  gScriptResultRegister[];     // 0x805FB89C (script result register, 32 bits)
 }
 
@@ -192,7 +192,7 @@ void MemPools_Init(u8* arg0) {
             *(s32*)(s + 0x7C) + *(s32*)(s + 0x94) + *(s32*)(s + 0x90) + *(s32*)(s + 0x88) +
             *(s32*)(s + 0x84) + *(s32*)(s + 0x68) + *(s32*)(s + 0x80) + *(s32*)(s + 0x78) +
             *(s32*)(s + 0x6C);
-    lbl_805FB798 = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
+    gPoolAllocBytes = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
     s = gGlobalSettings;
     pools = *(s32*)(s + 0x74) + *(s32*)(s + 0x70) + *(s32*)(s + 0x98) + *(s32*)(s + 0x8C) +
             *(s32*)(s + 0x7C) + *(s32*)(s + 0x94) + *(s32*)(s + 0x90) + *(s32*)(s + 0x88) +
@@ -223,13 +223,13 @@ void MemPools_Init(u8* arg0) {
 }
 
 // 0x801D6FD0
-// Flushes the queued line records: for each record in the list at lbl_805FB814 (when a camera
+// Flushes the queued line records: for each record in the list at gQueuedLineRecords (when a camera
 // exists) packs a 0x20-byte vertex (swapped color + two 3-float endpoints) into the vertex buffer,
 // restores the draw state, submits it and releases the record.
 void fn_801D6FD0(void) {
-    if (lbl_805FB814 != NULL) {
+    if (gQueuedLineRecords != NULL) {
         fn_80155724(Camera_GetViewMatrix());
-        u8* link = *(u8**)(lbl_805FB814 + 0x14);
+        u8* link = *(u8**)(gQueuedLineRecords + 0x14);
         u8* node = link != NULL ? link + 8 : NULL;
         while (node != NULL) {
             u8* nextLink = *(u8**)(node - 4);
@@ -247,18 +247,18 @@ void fn_801D6FD0(void) {
                 GxRestoreDrawState();
                 fn_80152620(0xA8, 2, dst);
             }
-            NodePool_FreeItem(lbl_805FB814, node);
+            NodePool_FreeItem(gQueuedLineRecords, node);
             node = next;
         }
     }
 }
 
 // 0x801D7350
-// Flushes the queued quad records at lbl_805FB818 (needs a camera): clears GX flag bit 3, sets an
+// Flushes the queued quad records at gQueuedQuadRecords (needs a camera): clears GX flag bit 3, sets an
 // identity 3x4 matrix, packs each record into a 0x40-byte vertex (three positions with swapped
 // colors) and submits it, then sets flag bit 3 again and restores the BP copy-filter register.
 void fn_801D7350(void) {
-    if (gCurrentCamera == NULL || lbl_805FB818 == NULL) return;
+    if (gCurrentCamera == NULL || gQueuedQuadRecords == NULL) return;
 
     gGXShadowFlags = (u8)(gGXShadowFlags & ~8);
     BP(0xFE00C000u);
@@ -268,7 +268,7 @@ void fn_801D7350(void) {
     f32 m[12] = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
     fn_80155724((u8*)m);
 
-    u8* link = *(u8**)(lbl_805FB818 + 0x14);
+    u8* link = *(u8**)(gQueuedQuadRecords + 0x14);
     u8* node = link != NULL ? link + 8 : NULL;
     while (node != NULL) {
         u8* nextLink = *(u8**)(node - 4);
@@ -287,7 +287,7 @@ void fn_801D7350(void) {
         *(f32*)(dst + 0x2C) = *(f32*)(node + 0x20);
         CopyColorSwapped(dst + 0x20, node + 0x24);
         fn_80152620(0x90, 3, dst);
-        NodePool_FreeItem(lbl_805FB818, node);
+        NodePool_FreeItem(gQueuedQuadRecords, node);
         node = next;
     }
 
@@ -297,17 +297,17 @@ void fn_801D7350(void) {
 }
 
 // 0x801D88B0
-// Draws and releases each queued beam record in the list at lbl_805FB830 via Beam_Draw.
+// Draws and releases each queued beam record in the list at gQueuedBeamRecords via Beam_Draw.
 void fn_801D88B0(u8* arg0) {
-    if (lbl_805FB830 != NULL) {
-        u8* link = *(u8**)(lbl_805FB830 + 0x14);
+    if (gQueuedBeamRecords != NULL) {
+        u8* link = *(u8**)(gQueuedBeamRecords + 0x14);
         u8* node = link != NULL ? link + 8 : NULL;
         while (node != NULL) {
             u8* nextLink = *(u8**)(node - 4);
             u8* next = nextLink != NULL ? nextLink + 8 : NULL;
             Beam_Draw(arg0, node, node + 0xC, *(u32*)(node + 0x20), *(u8*)(node + 0x24),
                         *(f32*)(node + 0x18), *(f32*)(node + 0x1C));
-            NodePool_FreeItem(lbl_805FB830, node);
+            NodePool_FreeItem(gQueuedBeamRecords, node);
             node = next;
         }
     }

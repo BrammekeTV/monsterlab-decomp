@@ -76,13 +76,13 @@ extern f32  lbl_805F9220;           // 0x805F9220 (fog near)
 extern f32  lbl_805F9224;           // 0x805F9224 (fog far)
 extern f32  gFogRangeStart;           // 0x805F9228 (fog range start)
 extern f32  gFogRangeEnd;           // 0x805F922C (fog range end)
-extern u8   lbl_80401C40[];         // 0x80401C40 (grid positions, 12 bytes each)
-extern u8   lbl_80403740[];         // 0x80403740 (grid colours, 4 bytes each)
+extern u8   gScreenGridPositions[];         // 0x80401C40 (grid positions, 12 bytes each)
+extern u8   gScreenGridColors[];         // 0x80403740 (grid colours, 4 bytes each)
 extern u8   lbl_8040ADD0[];         // 0x8040ADD0
 extern u8   lbl_8040D500[];         // 0x8040D500
 extern u8   gEffectHandlePool[];         // 0x8040E260
-extern u8   lbl_80412998[];         // 0x80412998 (frame stats, 2 x 0x44 + ring at +0xD8)
-extern s32  lbl_80412A2C[];         // 0x80412A2C (second stats block)
+extern u8   gFrameStats[];         // 0x80412998 (frame stats, 2 x 0x44 + ring at +0xD8)
+extern s32  gZcullStats[];         // 0x80412A2C (second stats block)
 extern const char gZcullStatFormats[];   // 0x80376A10 (stat format strings)
 }
 
@@ -288,15 +288,15 @@ u8* Rend_BuildScreenGrid(s32 fill) {
             f32 y = 1.0f + (-2.0f * (0.05882353f * (f32)row));
             for (s32 i = 0; i < 0x20; i++) {
                 s32 n = row * 0x20 + i;
-                f32* pos = (f32*)(lbl_80401C40 + n * 0xC);
+                f32* pos = (f32*)(gScreenGridPositions + n * 0xC);
                 pos[0] = (2.0f * (0.032258064f * (f32)i)) - 1.0f;
                 pos[1] = y;
                 pos[2] = 1.0f;
-                *(s32*)(lbl_80403740 + n * 4) = -1;
+                *(s32*)(gScreenGridColors + n * 4) = -1;
             }
         }
     }
-    return lbl_80401C40;
+    return gScreenGridPositions;
 }
 
 // 0x80157494
@@ -459,7 +459,7 @@ void fn_8016A14C(void) {
 }
 
 // 0x8016D8C4
-// Formats the 17 frame-stat counters (lbl_80412A2C) with their format strings (gZcullStatFormats,
+// Formats the 17 frame-stat counters (gZcullStats) with their format strings (gZcullStatFormats,
 // variable stride), setting up lbl_805FB628/62C/630 before each print.
 void DebugDrawZcullStats(void) {
     static const u16 kOff[17] = {
@@ -471,13 +471,13 @@ void DebugDrawZcullStats(void) {
     for (s32 k = 0; k < 17; k++) {
         lbl_805FB628 = 0;
         lbl_805FB62C = step * (k + 1);
-        fn_80188F00(gZcullStatFormats + kOff[k], lbl_80412A2C[k]);
+        fn_80188F00(gZcullStatFormats + kOff[k], gZcullStats[k]);
     }
 }
 
 // 0x8016DFF0
 // Frame-stat/lighting init: creates the "defaultLight" object and sets its fields, clears the
-// two stats blocks at lbl_80412998 (+0x00 and +0x50), then twice rolls the frame-time ring
+// two stats blocks at gFrameStats (+0x00 and +0x50), then twice rolls the frame-time ring
 // (delta of the 64-bit timer, clamped to 0x7FFFFFFF) and shifts the stats block at +0x50 into
 // +0x94, taking the two counters gTextureLoadCounter/B4.
 // (The original also fills unused stack locals with the same default values; omitted.)
@@ -496,29 +496,29 @@ void fn_8016DFF0(void) {
     *(f32*)(gDefaultLight + 0x50) = 1.0f;
     fn_80172E84(gDefaultLight);
 
-    *(f32*)(lbl_80412998 + 0x4C) = 0.0f;
-    u8* cur = lbl_80412998 + 0x50;
-    u8* prev = lbl_80412998 + 0x94;
-    *(f32*)(lbl_80412998 + 0x00) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x04) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x08) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x0C) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x10) = 0.4f;
-    *(f32*)(lbl_80412998 + 0x14) = 0.4f;
-    *(f32*)(lbl_80412998 + 0x18) = 0.4f;
-    *(f32*)(lbl_80412998 + 0x1C) = 1.0f;
-    *(f32*)(lbl_80412998 + 0x20) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x24) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x28) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x2C) = 1.0f;
-    *(f32*)(lbl_80412998 + 0x30) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x34) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x38) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x3C) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x40) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x44) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x48) = 0.0f;
-    *(f32*)(lbl_80412998 + 0x4C) = 10.0f;
+    *(f32*)(gFrameStats + 0x4C) = 0.0f;
+    u8* cur = gFrameStats + 0x50;
+    u8* prev = gFrameStats + 0x94;
+    *(f32*)(gFrameStats + 0x00) = 0.0f;
+    *(f32*)(gFrameStats + 0x04) = 0.0f;
+    *(f32*)(gFrameStats + 0x08) = 0.0f;
+    *(f32*)(gFrameStats + 0x0C) = 0.0f;
+    *(f32*)(gFrameStats + 0x10) = 0.4f;
+    *(f32*)(gFrameStats + 0x14) = 0.4f;
+    *(f32*)(gFrameStats + 0x18) = 0.4f;
+    *(f32*)(gFrameStats + 0x1C) = 1.0f;
+    *(f32*)(gFrameStats + 0x20) = 0.0f;
+    *(f32*)(gFrameStats + 0x24) = 0.0f;
+    *(f32*)(gFrameStats + 0x28) = 0.0f;
+    *(f32*)(gFrameStats + 0x2C) = 1.0f;
+    *(f32*)(gFrameStats + 0x30) = 0.0f;
+    *(f32*)(gFrameStats + 0x34) = 0.0f;
+    *(f32*)(gFrameStats + 0x38) = 0.0f;
+    *(f32*)(gFrameStats + 0x3C) = 0.0f;
+    *(f32*)(gFrameStats + 0x40) = 0.0f;
+    *(f32*)(gFrameStats + 0x44) = 0.0f;
+    *(f32*)(gFrameStats + 0x48) = 0.0f;
+    *(f32*)(gFrameStats + 0x4C) = 10.0f;
     for (s32 n = 0; n < 2; n++) {
         u64 t = fn_801425DC(gStatsTimer);
         u32 lo = (u32)t;
@@ -536,7 +536,7 @@ void fn_8016DFF0(void) {
             idx = 0;
             gFrameTimeRingIndex = 0;
         }
-        *(s32*)(lbl_80412998 + 0xD8 + idx * 4) = delta;
+        *(s32*)(gFrameStats + 0xD8 + idx * 4) = delta;
         if (gFrameTimeRingCount < 0x20) {
             gFrameTimeRingCount += 1;
         }

@@ -83,7 +83,7 @@ extern u8   gGame[];                // 0x803B53A0
 extern u8   __files[];              // 0x803B4978
 extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
-extern u8   lbl_8047C7AC[];         // 0x8047C7AC
+extern u8   gEffectTable[];         // 0x8047C7AC
 extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
 extern s32  lbl_805FB034;           // 0x805FB034
 extern "C++" s32  lbl_805FB090;           // 0x805FB090 (call counter, small_8004b.cpp)
@@ -552,7 +552,7 @@ void fn_80068B50(u8* p, s32 notify) {
         fn_801C4B90(h, hi, lo, 0, 0, *(u8**)(*(u8**)h + 4));
         h = *(u8**)(p + 0x234);
         fn_801C4B90(h, hi, lo, 0, 0, *(u8**)(*(u8**)h + 4));
-        fn_801C3E7C(lbl_8047C7AC, *(u8**)(p + 0x234));
+        fn_801C3E7C(gEffectTable, *(u8**)(p + 0x234));
         *(u8**)(p + 0x234) = NULL;
     } else if (*(u8**)(p + 0x238) != NULL) {
         u8* pos = *(u8**)(p + 4);
@@ -565,7 +565,7 @@ void fn_80068B50(u8* p, s32 notify) {
         lo[1] = *(f32*)(pos + 4) - *(f32*)(p + 0x18c);
         lo[2] = *(f32*)(pos + 8) - *(f32*)(p + 0x190);
         fn_801C5CC0(*(u8**)(p + 0x238), hi, lo);
-        fn_801C3E88(lbl_8047C7AC, *(u8**)(p + 0x238));
+        fn_801C3E88(gEffectTable, *(u8**)(p + 0x238));
         *(u8**)(p + 0x238) = NULL;
     }
     if (*(s32*)(p + 0x250) != -1) {
@@ -691,7 +691,7 @@ void Prop_Despawn(u8* p, s32 mode) {
     if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u && mode != 0) {
         for (s32 i = 0; i < 2; i++) {
             if (gLaserEffects[i] != 0) {
-                fn_801C3E88(lbl_8047C7AC, (void*)(intptr_t)gLaserEffects[i]);
+                fn_801C3E88(gEffectTable, (void*)(intptr_t)gLaserEffects[i]);
                 gLaserEffects[i] = 0;
             }
             gLaserLocators[i] = 0;

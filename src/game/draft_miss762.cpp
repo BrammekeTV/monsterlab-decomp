@@ -28,7 +28,7 @@ extern f32 lbl_805FE594;        // 0x805FE594 (-70.0)
 extern f32 lbl_805FE598;        // 0x805FE598 (1.0)
 extern f32 lbl_805FE5A4;        // 0x805FE5A4 (0.2)
 
-extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
@@ -54,7 +54,7 @@ s32   fn_80156A80(void);                                        // 0x80156A80 (s
 extern s32 gScreenHeight;      // 0x805F938C
 extern s32 gScreenWidth;       // 0x805F9388
 extern u8  lbl_803C2A20[];     // 0x803C2A20 (+0x820: flag byte)
-extern u8  lbl_8035F898[];     // 0x8035F898 (debug overlay strings)
+extern u8  gGestureSpikeNames[];     // 0x8035F898 (debug overlay strings)
 extern const char lbl_805F8CB0[];   // 0x805F8CB0 ("%s")
 BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
@@ -184,7 +184,7 @@ void Texture_ProgramGX(u8* arg0) {
         GxBp((((u32)*(u8*)(arg0 + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
         GxBp(((u32)*(u16*)(arg0 + 0x4) - 1) | (((u32)*(u16*)(arg0 + 0x6) - 1) << 10) |
              ((u32)*(u8*)(arg0 + 0x10) << 20) | 0x88000000u);
-        GxBp((*(u32*)(lbl_80348950 + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+        GxBp((*(u32*)(gTexAddressTable + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
         if (second >= 0) {
             GxBp(((u32)second >> 5) | 0x900D0000u | 0x8000u);
         } else {
@@ -471,7 +471,7 @@ static void DbgGestureLine(u8* o, s32 flagOff, s32 valOff, s32 dstOff, const cha
 // two gravity/normal vectors. The flag byte at lbl_803C2A20+0x820 is set while it draws.
 void GestureTest_DrawOverlay(u8* arg0, f32 dt) {
     char buf[0x100];
-    const char* str = (const char*)lbl_8035F898;
+    const char* str = (const char*)gGestureSpikeNames;
     s32 wasClear = 0;
 
     if (*(u8*)(lbl_803C2A20 + 0x820) == 0) {

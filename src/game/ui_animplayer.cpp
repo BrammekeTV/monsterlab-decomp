@@ -12,11 +12,11 @@ extern "C" {
 extern "C" {
 void NodePool_FreeItem(void* list, void* item);
 
-extern u8* lbl_805FB68C;           // 0x805FB68C (UI pool A)
+extern u8* gUIAnimPlayerPoolA;           // 0x805FB68C (UI pool A)
 
-extern u8* lbl_805FB690;           // 0x805FB690 (UI pool B)
+extern u8* gUIAnimPlayerPoolB;           // 0x805FB690 (UI pool B)
 
-extern u8* lbl_805FB694;           // 0x805FB694 (UI pool C)
+extern u8* gUIAnimPlayerPoolC;           // 0x805FB694 (UI pool C)
 
 void  UIDebugLog(const char* fmt, ...);                              // 0x8018D370 (debug log)
 
@@ -160,14 +160,14 @@ void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
 // non-negative, otherwise at the description's start time.
 void* UIAnimPlayer_Alloc(void* anim) {
     u8* src = (u8*)anim;
-    u8* dst = (u8*)fn_801EB94C(lbl_805FB68C);
+    u8* dst = (u8*)fn_801EB94C(gUIAnimPlayerPoolA);
     if (dst == NULL) {
         UIDebugLog(lbl_803838A0);
         return NULL;
     }
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(src + 4 + i * 4) != 0) {
-            u8* track = (u8*)fn_801EB94C(lbl_805FB690);
+            u8* track = (u8*)fn_801EB94C(gUIAnimPlayerPoolB);
             if (track == NULL) {
                 UIDebugLog(lbl_803838D0);
                 UIAnimPlayer_Free(dst);
@@ -179,7 +179,7 @@ void* UIAnimPlayer_Alloc(void* anim) {
         }
     }
     if (*(s32*)(src + 0x18) != 0) {
-        u8* listener = (u8*)fn_801EB94C(lbl_805FB694);
+        u8* listener = (u8*)fn_801EB94C(gUIAnimPlayerPoolC);
         if (listener == NULL) {
             UIDebugLog(lbl_803838D0);
             UIAnimPlayer_Free(dst);
@@ -207,7 +207,7 @@ void UIAnimPlayer_Free(void* h) {
     for (s32 i = 0; i < 5; i++) {
         u8* item = *(u8**)(cur + 0x4);
         if (item != NULL) {
-            NodePool_FreeItem(lbl_805FB690, item);
+            NodePool_FreeItem(gUIAnimPlayerPoolB, item);
         }
         cur += 4;
         *(void**)cur = NULL;
@@ -215,10 +215,10 @@ void UIAnimPlayer_Free(void* h) {
     {
         u8* item = *(u8**)(arg0 + 0x18);
         if (item != NULL) {
-            NodePool_FreeItem(lbl_805FB694, item);
+            NodePool_FreeItem(gUIAnimPlayerPoolC, item);
         }
     }
     *(void**)(arg0 + 0x18) = NULL;
-    NodePool_FreeItem(lbl_805FB68C, arg0);
+    NodePool_FreeItem(gUIAnimPlayerPoolA, arg0);
 }
 }

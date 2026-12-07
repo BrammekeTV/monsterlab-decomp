@@ -41,13 +41,13 @@ void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode);                     
 void LightFogParams_Init(u8* p);                                                // 0x8015EB3C
 
 extern s32 lbl_80348938[6];             // 0x80348938
-extern u8 lbl_80348950[];               // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8 gTexAddressTable[];               // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8 lbl_80348A10[];               // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 gTexFormatTable;                // 0x80348AD0
 
 extern u8 gRenderTargetTables[];               // 0x80401C30
-extern u8 lbl_80401C40[];               // 0x80401C40
-extern u8 lbl_80403740[];               // 0x80403740
+extern u8 gScreenGridPositions[];               // 0x80401C40
+extern u8 gScreenGridColors[];               // 0x80403740
 extern u8 lbl_8040AC50[];               // 0x8040AC50
 extern u8 lbl_8040ACB0[];               // 0x8040ACB0
 extern s32 gCachedTexImageAddr[8];             // 0x8040ADF0
@@ -97,7 +97,7 @@ static void RenderCaptureLayers(void) {
                 GxBpWrite((((u32)*(u8*)(rec + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
                 GxBpWrite(((u32)*(u16*)(rec + 0x4) - 1) | (((u32)*(u16*)(rec + 0x6) - 1) << 10) |
                           ((u32)*(u8*)(rec + 0x10) << 20) | 0x88000000u);
-                GxBpWrite((*(u32*)(lbl_80348950 + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+                GxBpWrite((*(u32*)(gTexAddressTable + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
                 if (second >= 0) {
                     GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
                 } else {
@@ -159,7 +159,7 @@ void ScreenCapture_SetupGX(void) {
     fn_80158F04(0, 0, tbl, 1);
     fn_80158FBC(0, 0, 0, 0, 0, 0);
     fn_80158FF4(0, 0, 0, 0, 0, 0, 0, 0, 0);
-    ScreenCapture_BuildVertexGrid(lbl_80401C40, lbl_80403740, &buf, &bufSize, lbl_805FF1BC, lbl_805FF1BC);
+    ScreenCapture_BuildVertexGrid(gScreenGridPositions, gScreenGridColors, &buf, &bufSize, lbl_805FF1BC, lbl_805FF1BC);
     s32 flip = lbl_805FB518 & 1;
     ScreenCapture_LoadImageSampler(lbl_8040AC50, 0, 0);
     fn_801584E8(lbl_8040AC50, 0);

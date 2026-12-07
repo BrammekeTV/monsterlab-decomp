@@ -18,7 +18,7 @@ void  fn_801B75AC(void* p);                                               // 0x8
 s32   BounceOverlayAlphaTask_Update(u8* a, void* b, f32 dt);                                // 0x801B7C5C
 void  FontMeasureText(void* a3, u16* text, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA74C
 
-extern u16        lbl_80413C40[];   // 0x80413C40 (decoded text buffer)
+extern u16        gDecodedTextBuffer[];   // 0x80413C40 (decoded text buffer)
 
 // 0x8019E024
 // Converts the RGB triple at c[0..2] to HSV in place (H in degrees at [0], S at [1], V at [2]).
@@ -180,10 +180,10 @@ s32 BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt) {
 }
 
 // 0x801BA8C8
-// Decodes a 0-terminated byte string into 16-bit chars in lbl_80413C40 (0xFF escapes: the next
+// Decodes a 0-terminated byte string into 16-bit chars in gDecodedTextBuffer (0xFF escapes: the next
 // byte becomes the high byte of the following chars), then forwards to FontMeasureText.
 void FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8) {
-    u16* out = lbl_80413C40;
+    u16* out = gDecodedTextBuffer;
     u32 hi = 0;
     s32 escape = 0;
     while (*str != 0) {
@@ -199,7 +199,7 @@ void FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32
         str++;
     }
     *out = 0;
-    FontMeasureText(a3, lbl_80413C40, a5, a6, a7, a8);
+    FontMeasureText(a3, gDecodedTextBuffer, a5, a6, a7, a8);
 }
 
 }  // extern "C"

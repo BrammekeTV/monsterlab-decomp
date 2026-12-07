@@ -9,7 +9,7 @@ extern u32 gCurrentScreenHash, gPendingResponseId;
 extern s32 lbl_805FB23C, lbl_805FB3E0, lbl_805FB40C, lbl_805FB44C, gNameEntryState, gPartModelTexture, gPartDefectTexture;
 extern s32 gDefectText, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, lbl_805FBA30;
 extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
-extern f32 gSelectedMonsterHealth, lbl_805FB3F4, lbl_805FB3F8, lbl_805FB3FC;
+extern f32 gSelectedMonsterHealth, lbl_805FB3F4, lbl_805FB3F8, gSelectedMonsterDefense;
 extern u8* gBattle;
 extern u8 gWorldState[];
 extern u8* lbl_805FB2D0;
@@ -809,7 +809,7 @@ void SetMyMonsterAttack(f32 f1) {
 
 // 0x8013E75C
 void SetMyMonsterDefense(f32 f1) {
-    lbl_805FB3FC = f1;
+    gSelectedMonsterDefense = f1;
 }
 
 // 0x8013B984

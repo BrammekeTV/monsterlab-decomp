@@ -99,11 +99,11 @@ s32    DisplayList_BytesWritten(void* p);                                       
 
 extern u8  gWorldState[];           // 0x803E6D00
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (particle effect manager)
-extern u8  lbl_8047C7AC[];          // 0x8047C7AC (handle table)
+extern u8  gEffectTable[];          // 0x8047C7AC (handle table)
 extern u8  gCombatRewardsHashes[];          // 0x803589D8 (combat rewards screen element hash table)
-extern u8* lbl_803C5308[];          // 0x803C5308 (reward icon textures)
+extern u8* gRewardIconTextures[];          // 0x803C5308 (reward icon textures)
 extern s32 gPadChannelState[4];         // 0x80400FE0 (per-channel controller state)
-extern const char lbl_8036CF70[];   // 0x8036CF70 (texture path pieces)
+extern const char gDefectTexturePathPieces[];   // 0x8036CF70 (texture path pieces)
 extern const char lbl_805F866C[];   // 0x805F866C ("%d")
 extern u8* gLabBooksSections;            // 0x805FB248 (lab books section table)
 extern u8  lbl_805FB24D;            // 0x805FB24D
@@ -121,7 +121,7 @@ extern s32 lbl_805FB4CC;            // 0x805FB4CC
 extern u8* lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
 extern u8  gGXShadowFlags;            // 0x805FB50C (GX shadow flags byte)
 extern s32 gGXShadowWord;            // 0x805FB514 (GX shadow word)
-extern s32 lbl_805FB6AC;            // 0x805FB6AC (entity serial counter)
+extern s32 gPooledEntitySerial;            // 0x805FB6AC (entity serial counter)
 }
 
 typedef u8* (*HashMethod)(u8* self, u32 hash);
@@ -210,15 +210,15 @@ static u8* SubQuery(s32 off, u32 hash) {
 static u8* EnhancementTexture(u8* e) {
     char name[0x100];
     char path[0x100];
-    SysSprintf(name, lbl_8036CF70 + 0x18, (s32)*(s8*)(e + 0x20), *(s32*)(e + 0x18), *(s32*)(e + 0x14),
+    SysSprintf(name, gDefectTexturePathPieces + 0x18, (s32)*(s8*)(e + 0x20), *(s32*)(e + 0x18), *(s32*)(e + 0x14),
                *(s32*)(e + 0x10), *(s32*)(e + 0xC), *(s32*)(e + 0x8));
-    strcpy(path, lbl_8036CF70);
+    strcpy(path, gDefectTexturePathPieces);
     strcat(path, name);
     u8* tex = (u8*)TextureLoadShared(path);
     gDefectText = TextFromHash(*(u32*)(e + 0x8));
     if (tex == NULL) {
-        strcpy(path, lbl_8036CF70);
-        strcat(path, lbl_8036CF70 + 0x30);
+        strcpy(path, gDefectTexturePathPieces);
+        strcat(path, gDefectTexturePathPieces + 0x30);
         tex = (u8*)TextureLoadShared(path);
     }
     return tex;
@@ -410,12 +410,12 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     }
     u8* h234 = *(u8**)(arg0 + 0x234);
     if (h234 != NULL) {
-        fn_801C3E94(lbl_8047C7AC, h234);
+        fn_801C3E94(gEffectTable, h234);
         *(u8**)(arg0 + 0x234) = NULL;
     }
     u8* h238 = *(u8**)(arg0 + 0x238);
     if (h238 != NULL) {
-        fn_801C3E88(lbl_8047C7AC, h238);
+        fn_801C3E88(gEffectTable, h238);
         *(u8**)(arg0 + 0x238) = NULL;
     }
     u8* def = *(u8**)(arg0 + 0x9C);
@@ -524,8 +524,8 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     } else {
         u8* o = *(u8**)(arg0 + 0x4);
         *(u32*)(o + 0x20) = *(u32*)(o + 0x20) & 0xFBFFFFFFu;
-        *(s32*)(arg0 + 0x30) = lbl_805FB6AC;
-        lbl_805FB6AC = lbl_805FB6AC + 1;
+        *(s32*)(arg0 + 0x30) = gPooledEntitySerial;
+        gPooledEntitySerial = gPooledEntitySerial + 1;
     }
     u8* link = *(u8**)(arg0 + 0x23C);
     if (link != NULL) {
@@ -731,7 +731,7 @@ void SetUpCombatRewardsScreen(void) {
             PartDbGetDef(&def, gGameDb, *partSlot);
             PartDef copy = def;
             u8* tex = (u8*)fn_8011AD88(&copy, 0);
-            lbl_803C5308[0] = tex;
+            gRewardIconTextures[0] = tex;
             if (tex != NULL) {
                 UISetTexture(elIcon, tex);
             }
@@ -776,7 +776,7 @@ void SetUpCombatRewardsScreen(void) {
             UISetText(elName, name, 1);
         }
         u8* icon = fn_801186FC(item);
-        lbl_803C5308[n] = icon;
+        gRewardIconTextures[n] = icon;
         if (icon != NULL) {
             UISetTexture(elTex, icon);
         }

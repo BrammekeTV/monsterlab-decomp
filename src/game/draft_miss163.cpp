@@ -48,11 +48,11 @@ s32   UIRenderModule_EndFrame(void* gx);                                   // 0x
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
 
 extern const char lbl_80355530[];   // 0x80355530
-extern const char lbl_805F8270[];   // 0x805F8270 ("hanging")
+extern const char gStrHanging[];   // 0x805F8270 ("hanging")
 extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28
 extern u8  lbl_80400FF0[];          // 0x80400FF0 (GX state block)
-extern u8  lbl_804FD9E0[];          // 0x804FD9E0 (fade quad vertices, 0x18 bytes each)
-extern f32 lbl_804FDA60[];          // 0x804FDA60 (3x4 transform)
+extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (fade quad vertices, 0x18 bytes each)
+extern f32 gHomeButtonIconTransform[];          // 0x804FDA60 (3x4 transform)
 extern u32 gRngMag01[];          // 0x805FA0F0 (MT19937 mag01 table)
 extern u8* lbl_805FAF78;            // 0x805FAF78
 extern s32 lbl_805FB034;            // 0x805FB034
@@ -82,7 +82,7 @@ extern "C" {
 
 // 0x801FC1EC
 // Draws the full-screen fade quad: with gHomeButtonIconFade (alpha byte) nonzero, sets the four vertex
-// colours of lbl_804FD9E0 (stride 0x18, colour at +8) to white with alpha = byte / 255 and draws
+// colours of gHomeButtonIconFadeQuad (stride 0x18, colour at +8) to white with alpha = byte / 255 and draws
 // the quad through UIRenderModule_DrawQuad, then writes the two BP register commands.
 void HomeButtonIcon_Draw(void) {
     if (gHomeButtonIconFade == 0) return;
@@ -100,13 +100,13 @@ void HomeButtonIcon_Draw(void) {
         if (g < 0) g = 0; else if (g > 0xFF) g = 0xFF;
         if (b < 0) b = 0; else if (b > 0xFF) b = 0xFF;
         if (a < 0) a = 0; else if (a > 0xFF) a = 0xFF;
-        u8* col = lbl_804FD9E0 + 8 + i * 0x18;
+        u8* col = gHomeButtonIconFadeQuad + 8 + i * 0x18;
         col[0] = (u8)r;
         col[1] = (u8)g;
         col[2] = (u8)b;
         col[3] = (u8)a;
     }
-    UIRenderModule_DrawQuad(lbl_805FB658, lbl_805FBA78, (u8*)lbl_804FDA60, lbl_804FD9E0);
+    UIRenderModule_DrawQuad(lbl_805FB658, lbl_805FBA78, (u8*)gHomeButtonIconTransform, gHomeButtonIconFadeQuad);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8 = 0x61;
@@ -165,7 +165,7 @@ static void LightningSlotClear(u8* mgr, s32 idx) {
         if (t != NULL) Entity_CompositeCharacterPart_SetActive(t, 0, 1);
         if (lbl_805FAF78 != NULL) {
             u8* x = *(u8**)lbl_805FAF78;
-            if (x != NULL) CharacterPlayLimbAnim(x, lbl_805F8270, 0, 1);
+            if (x != NULL) CharacterPlayLimbAnim(x, gStrHanging, 0, 1);
         }
     }
 }

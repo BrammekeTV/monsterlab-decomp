@@ -32,7 +32,7 @@ extern u8   lbl_805FB450[];
 extern u8   lbl_805FB454;
 
 extern void* gSubtitleTable;
-extern void* lbl_805FB4A0;
+extern void* gParticlePoolBlock;
 
 // The same with the first word equal to 1.
 // 0x8006FBDC
@@ -208,4 +208,4 @@ extern "C" s32 fn_802152E4(u8* a3, s32 a4, s32 a5) { return *(s32*)(a3 + a4 * 20
 extern "C" s32 fn_801C6604(s32 a3) { return *(s32*)(*(u8**)&gSubtitleTable + a3 * 16 + 12); }
 
 // 0x801483BC
-extern "C" u8* fn_801483BC(s32 a3) { return *(u8**)&lbl_805FB4A0 + a3 * 28; }
+extern "C" u8* fn_801483BC(s32 a3) { return *(u8**)&gParticlePoolBlock + a3 * 28; }

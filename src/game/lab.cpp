@@ -161,7 +161,7 @@ extern const char* gStrIngredientIconDir;     // 0x805F8F10 ("ui/msa_ingredients
 extern "C++" void* gScreenSets;      // 0x805FB654
 }
 
-extern u8* lbl_803C6A58[3];
+extern u8* gRobotDoorTable[3];
 
 extern f32 lbl_805FDB00;
 
@@ -1078,7 +1078,7 @@ extern f32 lbl_805FC5E0[]; // 0x805FC5E0 (two floats)
 
 extern f32 lbl_80347080[];  // 0x80347080
 
-extern u32 lbl_80347DA8[];  // 0x80347DA8 (3 sound ids)
+extern u32 gReactorLeakMeterSounds[];  // 0x80347DA8 (3 sound ids)
 
 extern u8        lbl_805FB2B0[];     // 0x805FB2B0
 
@@ -1106,7 +1106,7 @@ void  RobotEvolutionExperiment_SmasherDropping(u8* obj);       // small_8009b.cp
 
 void  RobotEvolutionExperiment_SmasherRaising(u8* obj);        // small_8009b.cpp
 
-extern u8  lbl_8035C0A0[];          // smasher callback names
+extern u8  gSmasherCallbackNames[];          // smasher callback names
 
 void   fn_800222F0(void);                                        // 0x800222F0
 
@@ -3819,7 +3819,7 @@ void* RobotEvolutionDoor_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         s32 idx = *(s32*)(arg0 + 0x8);
         if (idx != -1) {
-            lbl_803C6A58[idx] = NULL;
+            gRobotDoorTable[idx] = NULL;
         }
         *(s32*)(arg0 + 0x0) = 0;
         *(s32*)(arg0 + 0x4) = -1;
@@ -3836,7 +3836,7 @@ void* RobotEvolutionDoor_Delete(u8* arg0, s32 arg1) {
 // 0x80091E28
 // Registers arg0 in the door table at idx and initialises its fields.
 void RobotEvolutionDoor_Register(u8* arg0, s32 arg1, u8* arg2) {
-    lbl_803C6A58[arg1] = arg0;
+    gRobotDoorTable[arg1] = arg0;
     *(void**)(arg0 + 0x0) = arg2;
     *(s32*)(arg0 + 0x8) = arg1;
 }
@@ -4181,15 +4181,15 @@ void fn_80093884(void) {
 }
 
 // 0x80093934
-// Registers the smasher script callbacks from the name table lbl_8035C0A0.
+// Registers the smasher script callbacks from the name table gSmasherCallbackNames.
 s32 RobotEvolutionExperiment_RegisterSmasherScripts(void) {
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x00), 0x4E, (void*)RobotEvolutionExperiment_SmasherIdling);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x28), 0x4E, (void*)RobotEvolutionExperiment_SmasherDropping);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x58), 0x4E, (void*)RobotEvolutionExperiment_SmasherRaising);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x80), 0x4E, (void*)RobotEvolutionExperiment_SmasherHit);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0xA4), 0x4E, (void*)RobotEvolutionExperiment_SmasherMiss);
-    RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0xCC), 0x1D, (void*)RobotEvolutionExperiment_SmasherCheckImpactFrame);
-    return RegisterScriptFunc((const char*)(lbl_8035C0A0 + 0x100), 0x1D, (void*)RobotEvolutionExperiment_SmasherHitSomething);
+    RegisterScriptFunc((const char*)(gSmasherCallbackNames + 0x00), 0x4E, (void*)RobotEvolutionExperiment_SmasherIdling);
+    RegisterScriptFunc((const char*)(gSmasherCallbackNames + 0x28), 0x4E, (void*)RobotEvolutionExperiment_SmasherDropping);
+    RegisterScriptFunc((const char*)(gSmasherCallbackNames + 0x58), 0x4E, (void*)RobotEvolutionExperiment_SmasherRaising);
+    RegisterScriptFunc((const char*)(gSmasherCallbackNames + 0x80), 0x4E, (void*)RobotEvolutionExperiment_SmasherHit);
+    RegisterScriptFunc((const char*)(gSmasherCallbackNames + 0xA4), 0x4E, (void*)RobotEvolutionExperiment_SmasherMiss);
+    RegisterScriptFunc((const char*)(gSmasherCallbackNames + 0xCC), 0x1D, (void*)RobotEvolutionExperiment_SmasherCheckImpactFrame);
+    return RegisterScriptFunc((const char*)(gSmasherCallbackNames + 0x100), 0x1D, (void*)RobotEvolutionExperiment_SmasherHitSomething);
 }
 
 // 0x800939EC
@@ -4342,7 +4342,7 @@ void ReactorLeak_UpdateMeterSounds(u8* p, f32 dt) {
         if (cur >= lo && cur <= hi) {
             f32 prev = *(f32*)(p + 0x360);
             if (prev < lo || prev > hi) {
-                PlayExperimentSound(NULL, lbl_80347DA8[i], 1);
+                PlayExperimentSound(NULL, gReactorLeakMeterSounds[i], 1);
             }
             hi = r[i * 2 + 1];
             lo = r[i * 2];
@@ -4350,11 +4350,11 @@ void ReactorLeak_UpdateMeterSounds(u8* p, f32 dt) {
             mid = hw + lo;
             d = *(f32*)(p + 0x35C) - mid;
             if ((i == 0 && d < zero) || (i == 2 && d > zero)) d = lbl_805FDB28;
-            SetExperimentSoundVolume(NULL, lbl_80347DA8[i], one - (f32)fabs(d) / hw);
+            SetExperimentSoundVolume(NULL, gReactorLeakMeterSounds[i], one - (f32)fabs(d) / hw);
         } else {
             f32 prev = *(f32*)(p + 0x360);
             if (prev >= r[i * 2] && prev <= r[i * 2 + 1]) {
-                StopExperimentSound(NULL, lbl_80347DA8[i]);
+                StopExperimentSound(NULL, gReactorLeakMeterSounds[i]);
             }
         }
     }

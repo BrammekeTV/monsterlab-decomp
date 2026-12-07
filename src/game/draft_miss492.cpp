@@ -24,7 +24,7 @@ void* memset(void* p, int c, unsigned long n);
 extern u8 lbl_803C4258[];
 extern u8 lbl_803C2A00[];
 
-extern u8 lbl_803C53E8[];
+extern u8 gTextVarScratch[];
 extern u8 lbl_805F874C[];
 extern u8 lbl_805FBBE0[];
 extern u8* gGameDb;
@@ -166,7 +166,7 @@ s8* fn_80052054(void) {
     s32 v3;
     s32 c;
 
-    memset(lbl_803C53E8, 0, 0x80U);
+    memset(gTextVarScratch, 0, 0x80U);
     idx = fn_8022E438(*(u8**)lbl_805FBBE0);
     if (idx != -1) {
         tbl = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x4F00);
@@ -176,9 +176,9 @@ s8* fn_80052054(void) {
         v2 = *(s32*)(e + 0x8);
         v3 = *(s32*)(e + 0xC);
         c = *(s8*)(e + 0xB);   // the byte column at +0xB (asm: lbz 0x13(r1) of the copy)
-        SysSprintf((char*)lbl_803C53E8, (const char*)lbl_805F874C, c, v0, v1, v2, v3);
+        SysSprintf((char*)gTextVarScratch, (const char*)lbl_805F874C, c, v0, v1, v2, v3);
     }
-    return (s8*)lbl_803C53E8;
+    return (s8*)gTextVarScratch;
 }
 
 }  // extern "C"

@@ -19,7 +19,7 @@ void ParticleEffect_SpawnAlongSegment(u8* obj, s32 count, void* fxMgr);         
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
 f32  sinf(f32 x);                                               // 0x8033F0A4 (MSL)
 
-extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
@@ -260,7 +260,7 @@ void fn_801C4338(u8* arg0) {
             GxBpWrite((((u32)*(u8*)(f + 0x13) - 1) & 0xF) << 12 | 0x84000000u);
             GxBpWrite(((u32)*(u16*)(f + 0x8) - 1) | (((u32)*(u16*)(f + 0xA) - 1) << 10) |
                       ((u32)*(u8*)(f + 0x14) << 20) | 0x88000000u);
-            GxBpWrite((*(u32*)(lbl_80348950 + texIdx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+            GxBpWrite((*(u32*)(gTexAddressTable + texIdx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
             if (second >= 0) {
                 GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
             } else {

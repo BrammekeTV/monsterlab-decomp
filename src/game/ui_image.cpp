@@ -77,7 +77,7 @@ void  UIElement_InitBase(void* obj);                                    // 0x801
 
 extern u8     lbl_80382E2C[];           // 0x80382E2C (vtable)
 
-extern const char lbl_80382E20[];       // 0x80382E20 ("UIImage.cpp")
+extern const char gStrUIImageCpp[];       // 0x80382E20 ("UIImage.cpp")
 
 extern u8     lbl_805F9438;             // 0x805F9438 (alloc tag)
 }
@@ -227,7 +227,7 @@ void UIImage_SetIgnoreAlphaPixels(u32 a0, u32 /*0x06*/ a1) {
 // colour (scaled by the global render object's colour, if any) to all 4 vertices.
 u8* UIImage_Create(s32 x, s32 y, u32 color) {
     f32 col[16];
-    u8* o = (u8*)UIEngineAlloc(0x294, lbl_80382E20, &lbl_805F9438, 0x2A);
+    u8* o = (u8*)UIEngineAlloc(0x294, gStrUIImageCpp, &lbl_805F9438, 0x2A);
     if (o != NULL) {
         *(u8**)(o + 0x138) = lbl_80382E2C;
     }

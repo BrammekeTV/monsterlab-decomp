@@ -30,7 +30,7 @@ s32  rand(void);
 extern u8  gWorldState[];       // 0x803E6D00 (first word: world block pointer)
 extern u8  lbl_803C4298[];      // 0x803C4298
 extern u8  gParticleEffectMgr[];      // 0x8047C760 (effect manager)
-extern u8  lbl_8047C7AC[];      // 0x8047C7AC
+extern u8  gEffectTable[];      // 0x8047C7AC
 extern s32 lbl_805FB6B8;        // 0x805FB6B8
 extern u32 gEngineFrameCounter;        // 0x805FB854 (32-bit frame counter)
 }
@@ -460,12 +460,12 @@ s32 fn_800637AC(u8* p, u8* arg1) {
     }
 
     {
-        u8* entry = fn_801C3DB8(lbl_8047C7AC, *(u32*)(*(u8**)(p + 0x228) + 0xE8));
+        u8* entry = fn_801C3DB8(gEffectTable, *(u32*)(*(u8**)(p + 0x228) + 0xE8));
         if (entry == NULL) return 0;
         if (*(s32*)(entry + 0x4C) != 0) {
-            *(void**)(p + 0x238) = fn_801C3F6C(lbl_8047C7AC, entry);
+            *(void**)(p + 0x238) = fn_801C3F6C(gEffectTable, entry);
         } else {
-            *(void**)(p + 0x234) = fn_801C3F6C(lbl_8047C7AC, entry);
+            *(void**)(p + 0x234) = fn_801C3F6C(gEffectTable, entry);
         }
     }
 

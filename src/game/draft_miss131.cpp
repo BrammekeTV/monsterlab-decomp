@@ -18,9 +18,9 @@ void UIAnimPlayer_SeekTracks(void* a0, void* a1);
 extern u8 gFaderInitialized;            // 0x805FB7F0 (fader initialized)
 extern f32 gFaderElapsed;           // 0x805FB7F4 (fader elapsed)
 extern f32 gFaderDuration;           // 0x805F960C (fader duration)
-extern u8* lbl_805FB68C;           // 0x805FB68C (UI pool A)
-extern u8* lbl_805FB690;           // 0x805FB690 (UI pool B)
-extern u8* lbl_805FB694;           // 0x805FB694 (UI pool C)
+extern u8* gUIAnimPlayerPoolA;           // 0x805FB68C (UI pool A)
+extern u8* gUIAnimPlayerPoolB;           // 0x805FB690 (UI pool B)
+extern u8* gUIAnimPlayerPoolC;           // 0x805FB694 (UI pool C)
 extern u8* gAnimSetTable;           // 0x805FB698 (anim set table)
 }
 
@@ -74,23 +74,23 @@ void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v) {
 // 0x801ABA2C
 // Lazily creates the three UI element pools.
 void fn_801ABA2C(void) {
-    if (lbl_805FB68C == NULL) {
+    if (gUIAnimPlayerPoolA == NULL) {
         u8* p = (u8*)MemAllocDefault(0x2C);
-        lbl_805FB68C = p;
+        gUIAnimPlayerPoolA = p;
         if (p != NULL) {
             NodePool_Construct(p, 0x38, 0x10, 0x40, 0);
         }
     }
-    if (lbl_805FB690 == NULL) {
+    if (gUIAnimPlayerPoolB == NULL) {
         u8* p = (u8*)MemAllocDefault(0x2C);
-        lbl_805FB690 = p;
+        gUIAnimPlayerPoolB = p;
         if (p != NULL) {
             NodePool_Construct(p, 0x30, 0x10, 0x140, 0);
         }
     }
-    if (lbl_805FB694 == NULL) {
+    if (gUIAnimPlayerPoolC == NULL) {
         u8* p = (u8*)MemAllocDefault(0x2C);
-        lbl_805FB694 = p;
+        gUIAnimPlayerPoolC = p;
         if (p != NULL) {
             NodePool_Construct(p, 0x14, 0x10, 0x40, 0);
         }

@@ -75,9 +75,9 @@ u64   fn_802FB094(u8* rec);                                          // 0x802FB0
 
 s32   fn_8033861C(const char* s, const char* fmt, ...);              // 0x8033861C (sscanf)
 
-extern u8   lbl_803F0CE0[];         // 0x803F0CE0 (typed digits, NUL terminated)
+extern u8   gFriendCodeDigits[];         // 0x803F0CE0 (typed digits, NUL terminated)
 
-extern u8   lbl_803F0CF0[];         // 0x803F0CF0 (typed digits with dashes, NUL terminated)
+extern u8   gFriendCodeDashedText[];         // 0x803F0CF0 (typed digits with dashes, NUL terminated)
 
 extern u8   lbl_803F103C[];         // 0x803F103C (global object)
 
@@ -111,7 +111,7 @@ extern f32  gFriendCodeSavedCursorY;           // 0x805F9014 (saved cursor posit
 
 extern f32  gFriendCodeSavedCursorZ;           // 0x805F9018 (saved cursor position z)
 
-extern char lbl_805F901C[];         // 0x805F901C (empty text)
+extern char gFriendCodeEmptyText[];         // 0x805F901C (empty text)
 }
 
 typedef void (*ObjIntFn)(u8*, s32);
@@ -150,9 +150,9 @@ void FriendCodeInputInit(void) {
     if (AlertGetLastError() == 0x89CE136Au) return;
 
     gFriendCodeDigitCount = 0;
-    lbl_803F0CE0[0] = 0;
+    gFriendCodeDigits[0] = 0;
     gFriendCodeTextLength = 0;
-    lbl_803F0CF0[0] = 0;
+    gFriendCodeDashedText[0] = 0;
     gFriendCodeVerified = 0;
     gVerifiedFriendCodeLo = 0;
     gVerifiedFriendCodeHi = 0;
@@ -171,7 +171,7 @@ void FriendCodeInputInit(void) {
             }
             void* text = UIWidgetFindChild(w, kWidgetCodeText);
             if (text != NULL) {
-                UISetText(text, lbl_805F901C, 1);
+                UISetText(text, gFriendCodeEmptyText, 1);
             }
         }
     }
@@ -198,31 +198,31 @@ void FriendCodeInputClickedKey(BOOL a0) {
             s32 pos = gFriendCodeTextLength;
             s32 count = gFriendCodeDigitCount - 1;
             gFriendCodeDigitCount = count;
-            lbl_803F0CE0[count] = 0;
-            if (lbl_803F0CF0[pos - 1] == '-') {
+            gFriendCodeDigits[count] = 0;
+            if (gFriendCodeDashedText[pos - 1] == '-') {
                 pos -= 1;
-                lbl_803F0CF0[pos] = 0;
+                gFriendCodeDashedText[pos] = 0;
             }
             gFriendCodeTextLength = pos - 1;
-            lbl_803F0CF0[pos - 1] = 0;
+            gFriendCodeDashedText[pos - 1] = 0;
         }
     } else if ((u32)a0 <= 9) {
         if ((u32)gFriendCodeDigitCount < 12u) {
             u8 digit = (u8)"0123456789"[a0];
             s32 n = gFriendCodeDigitCount;
             s32 pos = gFriendCodeTextLength;
-            lbl_803F0CE0[n] = digit;
+            gFriendCodeDigits[n] = digit;
             gFriendCodeDigitCount = n + 1;
-            lbl_803F0CE0[n + 1] = 0;
-            lbl_803F0CF0[pos] = digit;
+            gFriendCodeDigits[n + 1] = 0;
+            gFriendCodeDashedText[pos] = digit;
             pos += 1;
             gFriendCodeTextLength = pos;
             if (n + 1 == 4 || n + 1 == 8) {
-                lbl_803F0CF0[pos] = '-';
+                gFriendCodeDashedText[pos] = '-';
                 pos += 1;
                 gFriendCodeTextLength = pos;
             }
-            lbl_803F0CF0[pos] = 0;
+            gFriendCodeDashedText[pos] = 0;
         }
     } else {
         return;
@@ -234,7 +234,7 @@ void FriendCodeInputClickedKey(BOOL a0) {
         if (w != NULL) {
             void* text = UIWidgetFindChild(w, kWidgetCodeText);
             if (text != NULL) {
-                UISetText(text, (const char*)lbl_803F0CF0, 1);
+                UISetText(text, (const char*)gFriendCodeDashedText, 1);
             }
         }
     }
@@ -255,7 +255,7 @@ void FriendCodeInputUpdate(void) {
 
     (*(ObjIntFn*)(*(u8**)(cursor + 0x138) + 0x2C))(cursor, 2);
 
-    if (strlen((const char*)lbl_803F0CF0) == 0) {
+    if (strlen((const char*)gFriendCodeDashedText) == 0) {
         *(f32*)(cursor + 0x68) = gFriendCodeSavedCursorX;
         *(f32*)(cursor + 0x6C) = gFriendCodeSavedCursorY;
         *(f32*)(cursor + 0x70) = gFriendCodeSavedCursorZ;
@@ -286,7 +286,7 @@ void FriendCodeInputVerify(void) {
     gConnectionNesting += 1;
 
     u64 code;
-    fn_8033861C((const char*)lbl_803F0CE0, "%012llu", &code);
+    fn_8033861C((const char*)gFriendCodeDigits, "%012llu", &code);
 
     if (code == fn_802FB094(gNetPlayerData) || fn_802FA5BC(gNetPlayerData, code) == 0) {
         GameFlowSignal((s32)0x94B1685Fu, 0, 0);

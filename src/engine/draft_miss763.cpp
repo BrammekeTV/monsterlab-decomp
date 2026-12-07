@@ -27,7 +27,7 @@ s32  fn_80178D2C(s32 id);                                               // 0x801
 u16  fn_80178DEC(u32 idx);                                              // 0x80178DEC
 s32  fn_80178E9C(s32 id);                                               // 0x80178E9C
 
-extern u8   lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8   gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8   lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32  gTexFormatTable;       // 0x80348AD0
 extern u8   lbl_80375E08[];     // 0x80375E08 (stream writer slots: +0 u16, +4 u32, +8 f32)
@@ -278,7 +278,7 @@ void fn_80177748(u8* arg0) {
         GxBp((((u32)*(u8*)(arg0 + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
         GxBp(((u32)*(u16*)(arg0 + 0x4) - 1) | (((u32)*(u16*)(arg0 + 0x6) - 1) << 10) |
              ((u32)*(u8*)(arg0 + 0x10) << 20) | 0x88000000u);
-        GxBp((*(u32*)(lbl_80348950 + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+        GxBp((*(u32*)(gTexAddressTable + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
         if (second >= 0) {
             GxBp(((u32)second >> 5) | 0x900D0000u | 0x8000u);
         } else {

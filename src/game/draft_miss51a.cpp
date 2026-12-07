@@ -21,7 +21,7 @@ extern void* gStoredFighterA;        // stored pointer (result of CharacterBuild
 extern void* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
 extern u8 lbl_80359038[];         // vtable / data block
 
-extern u8 lbl_803C529C[];         // UI state block
+extern u8 gCombatHudSelection[];         // UI state block
 extern s32 gPartSlotState[];      // 10 part slots
 
 // Helper: when the status word at p+statusOff is 1 or 2, set the byte flag at p+flagOff to 1.
@@ -215,9 +215,9 @@ void fn_8003E000(u8* arg0, u8* arg1, u8* arg2) {
 void CombatHud_ResetSelection(void) {
     UIEvent_SendToAllScreens(0xD00B7E35u);
     lbl_805FB098 = 0;
-    *(s32*)(lbl_803C529C + 0x0) = 0x4E;
-    *(u8*)(lbl_803C529C + 0x4) = 0;
-    *(s32*)(lbl_803C529C + 0x8) = 4;
+    *(s32*)(gCombatHudSelection + 0x0) = 0x4E;
+    *(u8*)(gCombatHudSelection + 0x4) = 0;
+    *(s32*)(gCombatHudSelection + 0x8) = 4;
     lbl_805FB099 = 0;
     for (s32 i = 0; i < 10; i++) {
         gPartSlotState[i] = -1;

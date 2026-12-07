@@ -130,7 +130,7 @@ s32 fn_802FA554(u8* rec);                                             // 0x802FA
 s32 fn_802FABA4(u8* rec);                                             // 0x802FABA4
 
 extern void* gStringTable2;                  // 0x805FB90C
-extern u8 lbl_80348950[];                    // 0x80348950
+extern u8 gTexAddressTable[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
 extern u32 gTexFormatTable;                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48

@@ -205,13 +205,13 @@ extern "C" {
 void fn_80151264(void);                 // 0x80151264: re-sends the fog registers
 void fn_8014E3EC(s32 bytes);            // 0x8014E3EC: reserves vertex space at the end of the display list
 extern u8  lbl_80400FF0[];              // 0x80400FF0: the renderer's matrix block (+0x10 GX position matrix, +0x40 projection)
-extern s32 lbl_805FB4B8;                // 0x805FB4B8: projection type (1 = orthographic)
+extern s32 gProjectionType;                // 0x805FB4B8: projection type (1 = orthographic)
 extern u8  lbl_805FB50E;                // 0x805FB50E
 extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 extern u8  lbl_805F9211;                // 0x805F9211
 extern u8  gGXCopyFilter;                // 0x805F9212
-extern u8  lbl_805F9231;                // 0x805F9231: depth test on (shadow)
-extern u8  lbl_805F9232;                // 0x805F9232: depth write on (shadow)
+extern u8  gShadowDepthTest;                // 0x805F9231: depth test on (shadow)
+extern u8  gShadowDepthWrite;                // 0x805F9232: depth write on (shadow)
 }
 
 // 0x80152620
@@ -261,24 +261,24 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     Bp(0xFE000018);
     Bp((flags & 1) ? 0x41000018 : 0x41000000);
     if (flags & 4) {
-        if (lbl_805F9231 == 0) {
-            lbl_805F9231 = 1;
+        if (gShadowDepthTest == 0) {
+            gShadowDepthTest = 1;
             Bp(0xFE000011);
-            Bp(((u32)lbl_805F9232 << 4) | 0x40000000 | 1);
+            Bp(((u32)gShadowDepthWrite << 4) | 0x40000000 | 1);
         }
-        lbl_805F9232 = 1;
-        if (lbl_805F9231 != 0) {
+        gShadowDepthWrite = 1;
+        if (gShadowDepthTest != 0) {
             Bp(0xFE000011);
             Bp(0x40000011);
         }
     } else {
-        if (lbl_805F9231 != 0) {
-            lbl_805F9231 = 0;
+        if (gShadowDepthTest != 0) {
+            gShadowDepthTest = 0;
             Bp(0xFE000011);
             Bp(0x40000000);
         }
-        lbl_805F9232 = 0;
-        if (lbl_805F9231 != 0) {
+        gShadowDepthWrite = 0;
+        if (gShadowDepthTest != 0) {
             Bp(0xFE000011);
             Bp(0x40000001);
         }
@@ -371,7 +371,7 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     const f32* proj = (const f32*)(lbl_80400FF0 + 0x40);
     XfHead(6, 0x1020);
     for (s32 i = 0; i < 6; i++) GXWGFifo._f32 = proj[i];
-    GXWGFifo._u32 = (u32)lbl_805FB4B8;
+    GXWGFifo._u32 = (u32)gProjectionType;
     const f32* pos = (const f32*)(lbl_80400FF0 + 0x10);
     XfHead(0xB, 0);
     for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = pos[i];
@@ -384,10 +384,10 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
         Bp((u32)gGXShadowWord | 0x43000000);
         Bp((u32)lbl_805FB50E | 0xF3380000 | ((u32)lbl_805F9211 << 16));
     }
-    if (lbl_805F9231 == 0) {
-        lbl_805F9231 = 1;
+    if (gShadowDepthTest == 0) {
+        gShadowDepthTest = 1;
         Bp(0xFE000011);
-        Bp(((u32)lbl_805F9232 << 4) | 0x40000000 | 1);
+        Bp(((u32)gShadowDepthWrite << 4) | 0x40000000 | 1);
     }
     Bp(0xFE000001);
     Bp(0x41000001);

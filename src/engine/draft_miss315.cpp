@@ -62,15 +62,15 @@ s32   fn_801E4E20(u8* pool, void* rec);                         // 0x801E4E20
 s32   AsyncFile_QueueRead(u8* pool, void* rec, u8* buf, u32 size, s32 b); // 0x801E4FE0
 void  AsyncFile_DrainFinished(u8* pool, s32* handle);                       // 0x801E5220
 
-extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
 extern u8  lbl_8047C640[];     // 0x8047C640 (camera)
-extern u8  lbl_8047D1E8[];     // 0x8047D1E8 (camera-facing 3x4 matrix, 12 floats)
-extern u8  lbl_8047D218[];     // 0x8047D218 (view matrix copy, 12 floats)
-extern u8  lbl_8047D498[];     // 0x8047D498 (34 x 0x10-byte colour/vertex records)
+extern u8  gCameraFacingMatrix[];     // 0x8047D1E8 (camera-facing 3x4 matrix, 12 floats)
+extern u8  gViewMatrixCopy[];     // 0x8047D218 (view matrix copy, 12 floats)
+extern u8  gBeamRingVerts[];     // 0x8047D498 (34 x 0x10-byte colour/vertex records)
 extern u8  gAsyncFileQueue[];     // 0x8048A8B4 (async read queue)
 extern u32 gViewMatrixMode;       // 0x805F9614 (view matrix mode)
 extern u32 gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
@@ -245,7 +245,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
         gBeamColorTableReady = 1;
         Beam_BuildRingVerts();
     }
-    u8* rec = lbl_8047D498;
+    u8* rec = gBeamRingVerts;
     for (s32 i = 0; i < 0x22; i++) {
         fn_80174A24(rec, arg3);
         rec += 0x10;
@@ -254,7 +254,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     fn_8010AB3C();
     fn_80154358();
     u8* quads = fn_80044634(0x220);
-    memcpy(quads, lbl_8047D498, 0x220);
+    memcpy(quads, gBeamRingVerts, 0x220);
     fn_80155724(sp108);
     if (arg4 != 0) {
         fn_80152620(0x98, 0x22, quads);
@@ -264,8 +264,8 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
         u8* d = half;
         s32 off = 0;
         for (s32 i = 0; i < 0x10; i++) {
-            fn_801D7900(d, lbl_8047D498 + off);
-            fn_801D7900(half + (i + 0x10) * 0x10, lbl_8047D498 + off + 0x10);
+            fn_801D7900(d, gBeamRingVerts + off);
+            fn_801D7900(half + (i + 0x10) * 0x10, gBeamRingVerts + off + 0x10);
             off += 0x20;
             d += 0x10;
         }
@@ -283,16 +283,16 @@ u8* Camera_GetViewMatrix(void) {
     f32* src = (f32*)fn_801D6790(lbl_8047C640);
     f32 sv[12];
     for (s32 i = 0; i < 12; i++) sv[i] = src[i];
-    f32* view = (f32*)lbl_8047D218;
+    f32* view = (f32*)gViewMatrixCopy;
 
     if ((s32)gViewMatrixMode != 0) {
         for (s32 i = 0; i < 12; i++) view[i] = sv[i];
-        return lbl_8047D218;
+        return gViewMatrixCopy;
     }
 
     for (s32 i = 0; i < 12; i++) view[i] = sv[i];
     f32* c = (f32*)fn_801D6D78();
-    f32* out = (f32*)lbl_8047D1E8;
+    f32* out = (f32*)gCameraFacingMatrix;
 
     f32 m0 = view[0] * -1.0f;
     f32 m1 = view[1] * 1.0f;
@@ -335,7 +335,7 @@ u8* Camera_GetViewMatrix(void) {
     out[5] = c8 * m5 + (c2 * m3 + c5 * m4);
     out[8] = c8 * m8 + (c2 * m6 + c5 * m7);
     out[11] = c[11] + (c8 * m11 + (c2 * m9 + c5 * m10));
-    return lbl_8047D1E8;
+    return gCameraFacingMatrix;
 }
 
 // 0x801E2BB4
@@ -394,7 +394,7 @@ void LineStrip_DrawTextured(u8* arg0) {
             GxBpWrite((((u32)*(u8*)(f + 0x13) - 1) & 0xF) << 12 | 0x84000000u);
             GxBpWrite(((u32)*(u16*)(f + 0x8) - 1) | (((u32)*(u16*)(f + 0xA) - 1) << 10) |
                       ((u32)*(u8*)(f + 0x14) << 20) | 0x88000000u);
-            GxBpWrite((*(u32*)(lbl_80348950 + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+            GxBpWrite((*(u32*)(gTexAddressTable + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
             if (second >= 0) {
                 GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
             } else {

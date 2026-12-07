@@ -14,7 +14,7 @@ extern u8  lbl_8035B5A0[];         // 0x8035B5A0 (vtable)
 extern u8  lbl_803466A0[];         // 0x803466A0 (f32 table indexed by RaySceneTest)
 extern u8  lbl_803466B0[];         // 0x803466B0 (f32 table indexed by RaySceneTest)
 extern u8  lbl_80346700[];         // 0x80346700 (s32 table indexed by RaySceneTest)
-extern u8  lbl_80347D88[];         // 0x80347D88 (s32 table of prop states)
+extern u8  gBrainChunkPropStates[];         // 0x80347D88 (s32 table of prop states)
 extern f32 lbl_805FD800;           // 0x805FD800 (float constant)
 extern f32 lbl_805FD804;           // 0x805FD804 (float constant)
 extern f32 lbl_805FD848;           // 0x805FD848 (float constant)
@@ -201,7 +201,7 @@ void* BTPU_HeatSeeker_Delete(void* obj, s32 del) {
 
 // 0x800856F8
 // Lowers the float at obj+0xC by dt. The object at sub+0x1F4 -> +0x264 (if present) is put into
-// state 2, given the state from lbl_80347D88[2] via SetPropState, and gets bit 0x400000 at +0x15C.
+// state 2, given the state from gBrainChunkPropStates[2] via SetPropState, and gets bit 0x400000 at +0x15C.
 void BrainPowerUpEffectState2_Update(u8* obj, f32 dt) {
     *(f32*)(obj + 0xC) -= dt;
     u8* sub = *(u8**)(obj + 0x4);
@@ -209,7 +209,7 @@ void BrainPowerUpEffectState2_Update(u8* obj, f32 dt) {
     u8* prop = *(u8**)(ent + 0x264);
     if (prop != 0) {
         *(s32*)(prop + 0x264) = 2;
-        SetPropState((u8*)prop, (BOOL)*(s32*)(lbl_80347D88 + 0x8), 0);
+        SetPropState((u8*)prop, (BOOL)*(s32*)(gBrainChunkPropStates + 0x8), 0);
         *(u32*)(prop + 0x15C) |= 0x400000u;
     }
 }

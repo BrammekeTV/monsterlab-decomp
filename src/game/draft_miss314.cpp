@@ -37,7 +37,7 @@ void  Mat33_ScaleRows(f32* m, f32* v);                    // 0x801D7E9C
 s32   fn_801CB938(void);                              // 0x801CB938
 void* memcpy(void* d, const void* s, unsigned long n);
 
-extern u8 lbl_8047D378[];     // 0x8047D378 (0x120-byte debug draw vertex buffer)
+extern u8 gDebugDrawVertexBuffer[];     // 0x8047D378 (0x120-byte debug draw vertex buffer)
 extern u8 gDebugDrawBufferReady;       // 0x805FB824 (debug draw buffer initialised flag)
 }
 
@@ -110,15 +110,15 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
         gDebugDrawBufferReady = 1;
         DebugDraw_BuildArc();
     }
-    fn_80174A24(lbl_8047D378, color);
+    fn_80174A24(gDebugDrawVertexBuffer, color);
     u32 dim = (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000);
-    for (s32 i = 1; i < 0x12; i++) fn_80174A24(lbl_8047D378 + i * 0x10, dim);
+    for (s32 i = 1; i < 0x12; i++) fn_80174A24(gDebugDrawVertexBuffer + i * 0x10, dim);
 
     fn_800446BC(arg0, 0);
     fn_8010AB3C();
     fn_80154358();
     u8* buf = fn_80044634(0x120);
-    memcpy(buf, lbl_8047D378, 0x120u);
+    memcpy(buf, gDebugDrawVertexBuffer, 0x120u);
     fn_80155724(m);
     if (mode != 0) {
         fn_80152620(0xA0, 0x12, buf);

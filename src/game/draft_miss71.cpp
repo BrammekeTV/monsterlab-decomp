@@ -41,7 +41,7 @@ extern s32   gFrameCallbackCount;                                       // 0x805
 extern void* gFrameCallbacks[];                                     // 0x803F2830 (callback table)
 extern u8*   gPadRegTable;                                       // 0x805FB490 (current register table)
 extern u8*   gPadRegTableSpare;                                       // 0x805FB494 (spare register table)
-extern u8    lbl_80400240[];                                     // 0x80400240 (stream buffer)
+extern u8    gPadStreamBuffer[];                                     // 0x80400240 (stream buffer)
 extern s32   gPadChannelState;                                       // 0x80400FE0
 extern u8    lbl_803F20C4[];                                     // 0x803F20C4
 extern char  lbl_80375E5C[];                                     // 0x80375E5C (format string)
@@ -153,10 +153,10 @@ void PadInit(void) {
         WPADSetConnectCallback(i, fn_80147990);
     }
     FrameCallbacks_Add((u8*)(uintptr_t)&PadReg_SwapTables);
-    memset(lbl_80400240, 0, 0xDA0);
-    gPadRegTableSpare = lbl_80400240;
-    gPadRegTable = lbl_80400240 + 0x6D0;
-    fn_80148314(0x64, lbl_80400240);
+    memset(gPadStreamBuffer, 0, 0xDA0);
+    gPadRegTableSpare = gPadStreamBuffer;
+    gPadRegTable = gPadStreamBuffer + 0x6D0;
+    fn_80148314(0x64, gPadStreamBuffer);
 }
 
 // 0x80149540

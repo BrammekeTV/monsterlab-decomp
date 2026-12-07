@@ -52,7 +52,7 @@ s32   WPADSendStreamData(s32 a, u8* buf, s32 len);                         // 0x
 s32   KPADRead(s32 chan, u8* buf, s32 len);                      // 0x8027F504
 
 extern u8   gHomeMenuPadRecords[];       // 0x804FB8A0 (4 pad records of 0x10: buf ptr, x, y, status)
-extern u8   lbl_804FB8E0[];       // 0x804FB8E0 (4 pad buffers of 0x840)
+extern u8   gHomeMenuPadBuffers[];       // 0x804FB8E0 (4 pad buffers of 0x840)
 extern u8   lbl_804FDAA0[];       // 0x804FDAA0
 extern u8   lbl_8051E630[];       // 0x8051E630 (0x28-byte buffer)
 extern u8   lbl_8051E680[];       // 0x8051E680 (0x28-byte records)
@@ -334,7 +334,7 @@ void HomeMenu_PollPads(void) {
     s32 sp28[4];
     for (s32 i = 0; i < 4; i++) {
         u8* rec = gHomeMenuPadRecords + i * 0x10;
-        u8* buf = lbl_804FB8E0 + i * 0x840;
+        u8* buf = gHomeMenuPadBuffers + i * 0x840;
         sp28[i] = WPADProbe(i, &sp8[i]);
         *(u32*)(rec + 0xC) = sp8[i];
         s32 st = sp28[i];

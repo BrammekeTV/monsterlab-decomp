@@ -121,7 +121,7 @@ void AsyncFile_DrainFinished(u8* q, s32* handle);                          // 0x
 
 extern u8 gConversationStarted;
 
-extern const char lbl_805F8DA0[];                    // "1 / 1"
+extern const char gStrPageOneOfOne[];                    // "1 / 1"
 
 extern u8 gParticleEffectMgr[];
 extern u8 gAsyncFileQueue[];

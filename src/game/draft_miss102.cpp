@@ -59,8 +59,8 @@ void fn_801F5B30(u8* slot);                                     // 0x801F5B30
 extern u8 sRendDLs[];                                           // 0x80401108 (display-list records, 0x94 bytes each)
 extern s32 gViewportIndex;                                      // 0x805FB4BC
 extern s32 gFrameBudget;                                        // 0x805FB4C8
-extern u8* lbl_80412AF0[];                                      // 0x80412AF0 (camera stack)
-extern s32 lbl_805FB600;                                        // 0x805FB600 (camera stack depth)
+extern u8* gCameraStack[];                                      // 0x80412AF0 (camera stack)
+extern s32 gCameraStackDepth;                                        // 0x805FB600 (camera stack depth)
 extern void* gCurrentCamera;                                      // 0x805FB5F8 (current camera)
 extern s32 gCameraSetCounter;                                        // 0x805FB5FC (camera set counter)
 extern u8 gPacketRing[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
@@ -102,9 +102,9 @@ extern "C" {
 // Pops the camera stack, sets the projection and builds the inverse view matrix from the
 // camera's 3x3 basis (+0x00..0x20, rows normalised) and translation (+0x24..0x2C) into +0x90..0xBC.
 void fn_80170044(void* unused) {
-    s32 depth = lbl_805FB600 - 1;
-    lbl_805FB600 = depth;
-    u8* cam = lbl_80412AF0[depth];
+    s32 depth = gCameraStackDepth - 1;
+    gCameraStackDepth = depth;
+    u8* cam = gCameraStack[depth];
     gCurrentCamera = cam;
     if (cam == NULL) return;
     if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x12A0 > gFrameBudget) {

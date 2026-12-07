@@ -89,7 +89,7 @@ extern s32 lbl_805FB37C;                // 0x805FB37C
 extern s32 lbl_805FB380;                // 0x805FB380
 extern s32 lbl_805FB384;                // 0x805FB384
 
-extern s32* lbl_805FB798;               // 0x805FB798 (per-pool allocated byte counters)
+extern s32* gPoolAllocBytes;               // 0x805FB798 (per-pool allocated byte counters)
 extern s32* lbl_805FB79C;               // 0x805FB79C (per-pool allocation counters)
 extern u8 lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
 extern u32 gAllocCallsHi;                // 0x805FB7D0 (alloc call counter, high word)
@@ -363,7 +363,7 @@ void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
     s32 idx = (pool == 0x1FF) ? 0 : pool;
 
     if (pool >= 0 && (f & 0x180) != 0) {
-        lbl_805FB798[idx] += size;
+        gPoolAllocBytes[idx] += size;
         u8* rec = gMemPools + idx * 0x20;
         if (lbl_805FB7E1 != 0) return (void*)1;
         u8* end = *(u8**)(rec + 0x10);

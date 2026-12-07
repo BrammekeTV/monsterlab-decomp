@@ -113,7 +113,7 @@ extern f32 lbl_805FFD98;    // 0x805FFD98 (float constant)
 extern f32 lbl_805FFD9C;    // 0x805FFD9C (float constant)
 extern f32 lbl_805FFDA0;    // 0x805FFDA0 (float constant)
 extern f32 lbl_805FFDA4;    // 0x805FFDA4 (float constant)
-extern s32* lbl_805FB798;  // 0x805FB798 (per-pool requested byte counters)
+extern s32* gPoolAllocBytes;  // 0x805FB798 (per-pool requested byte counters)
 extern s32* lbl_805FB79C;  // 0x805FB79C (per-pool allocation counters)
 extern s32* lbl_805FB7A0;  // 0x805FB7A0 (per-pool allocation counters)
 extern u8*  gGlobalSettings;  // 0x805FB7A4 (pointer to the settings block)
@@ -492,11 +492,11 @@ void UIOverlay_EndPass(void) {
 // heap free), then clears all four pointers.
 void MemPools_Shutdown(void) {
     if (lbl_805FB79C != NULL) BufferFree(lbl_805FB79C);
-    if (lbl_805FB798 != NULL) BufferFree(lbl_805FB798);
+    if (gPoolAllocBytes != NULL) BufferFree(gPoolAllocBytes);
     if (lbl_805FB7A0 != NULL) BufferFree(lbl_805FB7A0);
     u8* settings = gGlobalSettings;
     lbl_805FB7A0 = NULL;
-    lbl_805FB798 = NULL;
+    gPoolAllocBytes = NULL;
     lbl_805FB79C = NULL;
     if (settings != NULL) BufferFree(settings);
     gGlobalSettings = NULL;

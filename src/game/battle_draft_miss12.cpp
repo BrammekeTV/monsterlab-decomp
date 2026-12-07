@@ -50,7 +50,7 @@ extern u8  gWorldState[];            // 0x803E6D00 (+0xC frame delta)
 extern u8  gLabBooksSections[];           // 0x805FB248 (lab books section table pointer)
 extern u8* lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
 
-extern const s32 lbl_80347A60[];     // 0x80347A60 (limb index -> emitter id)
+extern const s32 gLimbEmitterIds[];     // 0x80347A60 (limb index -> emitter id)
 extern const u32 gEmitterIdHash[];     // 0x803881B4 (emitter id -> emitter)
 extern const u32 lbl_805FDDC0[];     // 0x805FDDC0 (pickup sound ids)
 extern const f32 lbl_80346398[];     // 0x80346398
@@ -143,7 +143,7 @@ void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
     u8* chrPart = (*(GetFn*)(*(u8**)chr2 + 0xCC))(chr2);
     list = fn_80216658(gGameDb, **(s32**)chrPart);
     if (list != NULL) {
-        s32 wanted = lbl_80347A60[limbIdx];
+        s32 wanted = gLimbEmitterIds[limbIdx];
         for (s32 i = 0; i < 3; i++) {
             u8* e = list + i * 4;
             s32 effect = *(s32*)(e + 0x1C);

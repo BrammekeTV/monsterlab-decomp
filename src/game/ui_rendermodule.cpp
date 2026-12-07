@@ -42,7 +42,7 @@ void   fn_80151644(s32 a, s32 b, u8* quad);                            // 0x8015
 
 void  fn_80155724(u8* m);                                             // 0x80155724
 
-extern u8  lbl_80348950[];          // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8  gTexAddressTable[];          // 0x80348950 (0x20-byte records, u32 at +0)
 
 extern u8  lbl_80348A10[];          // 0x80348A10 (0x20-byte records, s32 at +0)
 
@@ -243,7 +243,7 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
             s32 second = *(s32*)(lbl_80348A10 + idx * 0x20);
             GxBpWrite(((u32)*(u16*)(rec + 0x8) - 1) |
                       ((((u32)*(u16*)(rec + 0xA) - 1) << 10) | (((u32)*(u8*)(rec + 0x14) << 20) | 0x88000000u)));
-            GxBpWrite((*(u32*)(lbl_80348950 + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+            GxBpWrite((*(u32*)(gTexAddressTable + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
             if (second >= 0) {
                 GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
             } else {

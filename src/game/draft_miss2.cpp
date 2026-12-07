@@ -62,7 +62,7 @@ extern u8   gWorldState[];             // 0x803E6D00
 
 extern u8   gParticleEffectMgr[];            // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];            // 0x8047CAC0 (small-block pool)
-extern u8   lbl_8047D318[];            // 0x8047D318 (camera matrix copy, 12 floats)
+extern u8   gCameraMatrixCopy[];            // 0x8047D318 (camera matrix copy, 12 floats)
 
 extern u8   gGXCopyFilter;              // 0x805F9212 (copy filter value)
 extern u32  gViewMatrixMode;              // 0x805F9614
@@ -146,7 +146,7 @@ Vec3 QuatGetAxisY(const Quat* q) {
 }
 
 // 0x801D6814
-// Stores the 3x4 camera matrix into lbl_8047D318 and applies it to the main view. Unless
+// Stores the 3x4 camera matrix into gCameraMatrixCopy and applies it to the main view. Unless
 // gViewMatrixMode is set (then Camera_BuildViewMatrix does it), the matrix is rearranged (rotation rows swapped
 // into Basis_Orthonormalize's layout), negated in the 2x3 axis blocks, copied into the view at +0x00..+0x2C
 // and fn_8016E304 is run. Afterwards the view is refreshed and two BP register writes are sent.
@@ -154,7 +154,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
     const f32* m = (const f32*)mtx;
     f32 v[12];
     for (s32 i = 0; i < 12; i++) v[i] = m[i];
-    f32* dst = (f32*)lbl_8047D318;
+    f32* dst = (f32*)gCameraMatrixCopy;
     for (s32 i = 0; i < 12; i++) dst[i] = v[i];
     u8* cam = (u8*)gMainView;
     if (gViewMatrixMode != 0) {

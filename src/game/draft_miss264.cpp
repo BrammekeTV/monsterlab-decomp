@@ -29,8 +29,8 @@ void Trail_SmoothPoints(u8* obj, f32 t);                               // 0x801B
 
 // Text scratch block: 0x000 = decode buffer of FontMeasureByteString, 0x800 = four Vec3 (result bounds),
 // 0x830 and 0x1030 = 16-bit char buffers of the two layout modes.
-extern u16 lbl_80413C40[];   // 0x80413C40
-extern u8  lbl_805FB6D8;     // 0x805FB6D8 (result record initialised flag)
+extern u16 gDecodedTextBuffer[];   // 0x80413C40
+extern u8  gPutVertResultReady;     // 0x805FB6D8 (result record initialised flag)
 extern u8  lbl_8047C640[];   // 0x8047C640 (camera)
 }
 
@@ -71,21 +71,21 @@ static void PutVert(u8* v, f32 u, f32 w, u32 color, f32 x, f32 y, f32 z) {
 // layout with newlines (settings != 0) or a single scaled run (settings == 0).
 void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors, u32 colorCount,
                   s32 hAlign, f32 x0, f32 y0, f32 z0, f32 scale, s32 vAlign) {
-    u8* rec = (u8*)lbl_80413C40 + 0x800;
+    u8* rec = (u8*)gDecodedTextBuffer + 0x800;
     f32 y = y0;
 
-    if ((s8)lbl_805FB6D8 == 0) {
+    if ((s8)gPutVertResultReady == 0) {
         Vec3SetZero((Vec3*)rec);
         Vec3SetZero((Vec3*)(rec + 0xC));
         Vec3SetZero((Vec3*)(rec + 0x18));
         Vec3SetZero((Vec3*)(rec + 0x24));
-        lbl_805FB6D8 = 1;
+        gPutVertResultReady = 1;
     }
 
     if (EngineGetGameSettings()->skipDebugOverlay != 0) {
         if (str == NULL) return rec;
 
-        u16* text = (u16*)((u8*)lbl_80413C40 + 0x830);
+        u16* text = (u16*)((u8*)gDecodedTextBuffer + 0x830);
         u32 idx = first;
         u32 colorsUsed = 1;
         f32 w0, h0, wTotal, hTotal;
@@ -178,7 +178,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     // Single scaled run, no line breaks handling beyond restarting the x position.
     if (str == NULL) return rec;
 
-    u16* text = (u16*)((u8*)lbl_80413C40 + 0x1030);
+    u16* text = (u16*)((u8*)gDecodedTextBuffer + 0x1030);
     u32 idx = first;
     u32 colorsUsed = 1;
     u16* p = text + idx;

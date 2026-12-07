@@ -5,7 +5,7 @@
 // Globals (C++ linkage, defined elsewhere or in the original binary).
 extern u8  gWorldState[];           // 0x803E6D00
 extern MEMAllocator lbl_803F2870;   // 0x803F2870 (heap allocator)
-extern u8  lbl_804FD9E0[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
+extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
 extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by Audio_ResetState)
 extern u8  lbl_805F98C1;            // 0x805F98C1 (flag byte checked by fn_801FD904)
 extern f32 lbl_805F98D0;            // 0x805F98D0 (last clamped level, see fn_801FFF24)
@@ -87,29 +87,29 @@ void Audio_ResetState(void) {
 
 // 0x801FC038
 // Stores the argument in lbl_805FBA78 and writes the float constants lbl_806002DC /
-// lbl_806002E0 into fixed offsets of the 0x60-byte block at lbl_804FD9E0.
+// lbl_806002E0 into fixed offsets of the 0x60-byte block at gHomeButtonIconFadeQuad.
 void HomeButtonIcon_Init(u32 arg0) {
     lbl_805FBA78 = arg0;
-    *(f32*)(lbl_804FD9E0 + 0x0) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0x4) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0xC) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0x10) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0x14) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x18) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x1C) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0x24) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x28) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0x2C) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x30) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0x34) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x3C) = lbl_806002DC;
-    *(f32*)(lbl_804FD9E0 + 0x40) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x44) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x48) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x4C) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x54) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x58) = lbl_806002E0;
-    *(f32*)(lbl_804FD9E0 + 0x5C) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x0) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x4) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0xC) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x10) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x14) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x18) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x1C) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x24) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x28) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x2C) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x30) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x34) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x3C) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x40) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x44) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x48) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x4C) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x54) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x58) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x5C) = lbl_806002E0;
 }
 
 // 0x801FD1F0

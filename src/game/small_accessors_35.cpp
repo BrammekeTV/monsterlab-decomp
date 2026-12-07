@@ -30,7 +30,7 @@ extern u8  lbl_805FB0E1;
 extern s32 lbl_805FB0E8;
 extern u8* gConversationTextWidget;
 
-extern s32 lbl_805F9800;
+extern s32 gEventFallbackScriptIndex;
 extern s32 lbl_805F9804;
 extern s32 lbl_805F9808;
 extern u8  lbl_805F980C[];
@@ -178,7 +178,7 @@ extern "C" void fn_800512D0(void) {
 // Stores its eight arguments into eight consecutive cells.
 // 0x801F5270
 extern "C" void fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
-    lbl_805F9800 = a3;
+    gEventFallbackScriptIndex = a3;
     lbl_805F9804 = a4;
     lbl_805F9808 = a5;
     *(s32*)lbl_805F980C = a6;

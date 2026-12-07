@@ -45,10 +45,10 @@ void GXSetScissor(s32 x, s32 y, s32 w, s32 h);                             // 0x
 
 extern u8   lbl_804010A8[];         // 0x804010A8 (base matrix)
 extern u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
-extern u8   lbl_80348950[];         // 0x80348950 (texture address table, 0x20 bytes per format)
+extern u8   gTexAddressTable[];         // 0x80348950 (texture address table, 0x20 bytes per format)
 extern u8   lbl_80348A10[];         // 0x80348A10
 extern u32  gTexFormatTable[];         // 0x80348AD0
-extern u8   lbl_803765A0[];         // 0x803765A0 (7-byte texture parameter entries)
+extern u8   gTexParamEntries[];         // 0x803765A0 (7-byte texture parameter entries)
 extern u8   lbl_8040AE48[];         // 0x8040AE48 (display copy settings)
 extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
 extern s32  gCachedTlutIndex[8];        // 0x8040AE10
@@ -285,16 +285,16 @@ void Image_SetupTexture(u8* p, u32 a, s32 mode) {
         sel = 0;
         h = pal == 0 ? h + 2 : 0x106;
         flags = lbl_805FB508 | 0x42;
-        e = lbl_803765A0 + lbl_805F921C * 7;
+        e = gTexParamEntries + lbl_805F921C * 7;
         fmt = 3;
     } else if (mode == 2) {
         sel = 2;
         h = pal == 0 ? h : 0x104;
         flags = lbl_805FB508 | 0x42;
-        e = lbl_803765A0 + lbl_805F921C * 7;
+        e = gTexParamEntries + lbl_805F921C * 7;
         fmt = 2;
     } else {
-        e = lbl_803765A0;
+        e = gTexParamEntries;
         sel = 0;
         flags = lbl_805FB500 | 0x40;
         fmt = 3;
@@ -347,7 +347,7 @@ void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode) {
     u32 top = a >> 24;
     u32 lo = flags & 7;
     if (top != 0) lo = top;
-    const u8* e = lbl_803765A0;
+    const u8* e = gTexParamEntries;
     GxBp(lo | (flags & 0x18) | 0x43000000);
     GxBp(((u32)e[3] << 18) | (((u32)e[2] << 12) | ((u32)e[0] | ((u32)e[1] << 6))) | 0x53000000);
     GxBp((u32)e[4] | ((u32)e[5] << 6) | (((u32)e[6] << 12) | 0x54000000));
@@ -374,7 +374,7 @@ void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
         gCachedTlutIndex[0] = 0;
         u32 fmt = *(u8*)(src + 0x13);
         GxBp((((u32)*(u8*)(src + 0xF) - 1) & 0xF) << 12 | 0x84000000);
-        u32 tbl = *(u32*)(lbl_80348950 + fmt * 0x20);
+        u32 tbl = *(u32*)(gTexAddressTable + fmt * 0x20);
         s32 tbl2 = *(s32*)(lbl_80348A10 + fmt * 0x20);
         GxBp(((u32)*(u8*)(src + 0x10) << 20) | 0x88000000 | (((u32)U16(src, 6) - 1) << 10) |
              ((u32)U16(src, 4) - 1));
@@ -460,7 +460,7 @@ void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
         GxBp(((u32)(idx + 0x88) << 24) | ((u32)*(u8*)(p + 0x10) << 20) |
              (((u32)U16(p, 6) - 1) << 10) | ((u32)U16(p, 4) - 1));
         s32 off = arg * 4 + ((s32)*(u8*)(p + 0x13) << 5);
-        u32 tbl = *(u32*)(lbl_80348950 + off);
+        u32 tbl = *(u32*)(gTexAddressTable + off);
         s32 tbl2 = *(s32*)(lbl_80348A10 + off);
         u32 mask = gTexFormatTable[arg];
         GxBp(((u32)(idx + 0x8C) << 24) | 0xD8000 | (tbl >> 5));

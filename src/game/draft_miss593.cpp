@@ -8,7 +8,7 @@ extern "C" {
 extern f32 lbl_805FFEA8;             // 0x805FFEA8 (float constant written to the fader slots)
 extern u8  gFaderColor[];           // 0x8047D248 (fader colour: 4 floats)
 
-extern u8  lbl_8048A8E0[];           // 0x8048A8E0 (thread block)
+extern u8  gSirLoaderThreadBlock[];           // 0x8048A8E0 (thread block)
 extern u8  lbl_80388D70[];           // 0x80388D70 (table of 4-byte pointers)
 extern u8  gIdPool[];                // 0x8048A8F0
 void       __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
@@ -42,7 +42,7 @@ void fn_801ED34C(u8* arg0, s32 arg1) {
 // 0x801E73C8
 // Registers the global object gIdPool with its destructor fn_801E73E4 (tail call).
 void fn_801E73C8(void) {
-    __register_global_object(gIdPool, (void (*)(void*))fn_801E73E4, lbl_8048A8E0);
+    __register_global_object(gIdPool, (void (*)(void*))fn_801E73E4, gSirLoaderThreadBlock);
 }
 
 // 0x8020EA20

@@ -57,14 +57,14 @@ extern u8   gGame[];                       // 0x803B53A0
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
 extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_803F22D8[];                // 0x803F22D8
-extern const char lbl_8036CF70[];          // 0x8036CF70 (defect texture path pieces)
+extern const char gDefectTexturePathPieces[];          // 0x8036CF70 (defect texture path pieces)
 extern const char gStrEndTest[];          // 0x80375E18 ("EndTest\n")
 extern const char gStrNotFound[];          // 0x80354800 ("Not found")
 extern const char gStrNotFoundUpper[];          // 0x8035480C ("NOT FOUND")
 extern const char gEmptyString[];          // 0x805F8200 (empty string)
 extern u8   lbl_80359ED8[];                // 0x80359ED8 (vtable)
 extern const char lbl_80359ECC[];          // 0x80359ECC ("projectile")
-extern u8   lbl_80412998[];                // 0x80412998 (render stats block)
+extern u8   gFrameStats[];                // 0x80412998 (render stats block)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
 
 extern s32  lbl_805FB034;                  // 0x805FB034
@@ -236,11 +236,11 @@ void DebugDrawStats(void) {
         idx = 0;
         gFrameTimeRingIndex = 0;
     }
-    *(s32*)(lbl_80412998 + 0xD8 + idx * 4) = delta;
+    *(s32*)(gFrameStats + 0xD8 + idx * 4) = delta;
     if (gFrameTimeRingCount < 0x20) gFrameTimeRingCount += 1;
 
-    u8* src = lbl_80412998 + 0x50;
-    u8* dst = lbl_80412998 + 0x94;
+    u8* src = gFrameStats + 0x50;
+    u8* dst = gFrameStats + 0x94;
     for (s32 off = 0; off <= 0x3C; off += 4) {
         if (off != 0x38) *(s32*)(dst + off) = *(s32*)(src + off);
     }
@@ -288,9 +288,9 @@ void* DefectGetTexture(s32 arg0) {
 
     u8* e = *(u8**)(gGameDb->data + 0x31E8) + (arg0 << 5);
     u32 hash = *(u32*)(e + 0x8);
-    SysSprintf(sp128, lbl_8036CF70 + 0x58, (s32)*(s8*)(e + 0x1C), *(s32*)(e + 0x14), *(s32*)(e + 0x10),
+    SysSprintf(sp128, gDefectTexturePathPieces + 0x58, (s32)*(s8*)(e + 0x1C), *(s32*)(e + 0x14), *(s32*)(e + 0x10),
                *(s32*)(e + 0xC), *(s32*)(e + 0x8), *(s32*)(e + 0x4));
-    strcpy(sp28, lbl_8036CF70 + 0x48);
+    strcpy(sp28, gDefectTexturePathPieces + 0x48);
     strcat(sp28, sp128);
     void* tex = TextureLoadShared(sp28);
     s32 id = TextIdFromHash(hash);
@@ -313,8 +313,8 @@ void* DefectGetTexture(s32 arg0) {
     }
     gDefectText = str;
     if (tex == NULL) {
-        strcpy(sp28, lbl_8036CF70 + 0x48);
-        strcat(sp28, lbl_8036CF70 + 0x68);
+        strcpy(sp28, gDefectTexturePathPieces + 0x48);
+        strcat(sp28, gDefectTexturePathPieces + 0x68);
         tex = TextureLoadShared(sp28);
     }
     return tex;

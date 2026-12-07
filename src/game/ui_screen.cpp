@@ -63,7 +63,7 @@ extern "C++" void* gScreenSets;        // 0x805FB654
 
 extern const char gUIStringBlock[];      // 0x80381868 (UI script message strings)
 
-extern const char lbl_8038191C[];      // 0x8038191C (UIScreen_Pop: no active screen set)
+extern const char gUIStrPopNoActiveScreenSet[];      // 0x8038191C (UIScreen_Pop: no active screen set)
 
 extern const char gUIStrScreenPopTrace[];      // 0x80381974 (UIScreen_Pop trace)
 
@@ -193,7 +193,7 @@ void UIScreen_Push(u32 a0) {
 void UIScreen_Pop(void) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_8038191C);
+        fn_8018D2B8(gUIStrPopNoActiveScreenSet);
         return;
     }
     GameLogDebug(lbl_8038195C);
@@ -206,7 +206,7 @@ void UIScreen_Pop(void) {
 void UIScreen_PopScreen(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_8038191C);
+        fn_8018D2B8(gUIStrPopNoActiveScreenSet);
         return;
     }
     GameLogDebug(gUIStrScreenPopTrace);

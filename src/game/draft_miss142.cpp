@@ -41,7 +41,7 @@ extern void* gLab;
 
 extern f32 lbl_80347230[];
 extern f32 lbl_80347240[];
-extern f32 lbl_80347250[];
+extern f32 gSpiritDrumsDifficultyTable[];
 
 extern s32 lbl_805F8F24;
 extern s32 lbl_805FB27C;
@@ -115,7 +115,7 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     u8* seq = (u8*)MemAllocCounted(0xC);
     if (seq != NULL) seq = MidiFile_Construct(seq, *(u8**)(self + 0x1234));
     *(u8**)(self + 0x1238) = seq;
-    f32 f31 = lbl_80347250[RaySceneTest(NULL)];
+    f32 f31 = gSpiritDrumsDifficultyTable[RaySceneTest(NULL)];
     f32 f30 = f31 + lbl_80347230[RaySceneTest(NULL)];
     f32 f29 = f31 + lbl_80347240[RaySceneTest(NULL)];
     u8* p = (u8*)MemAllocCounted(0x5074);

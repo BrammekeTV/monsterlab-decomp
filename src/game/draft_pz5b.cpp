@@ -24,7 +24,7 @@ void  fn_80202E24(s32 chan, s32 result);                         // 0x80202E24
 
 extern u8     sRendThread[];            // 0x8040AEA8
 
-extern u8     lbl_80385F58[];           // 0x80385F58 (text tag table, 0x10-byte entries)
+extern u8     gTextTagTable[];           // 0x80385F58 (text tag table, 0x10-byte entries)
 extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
 
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
@@ -142,7 +142,7 @@ u8* LoadTextFile(const char* path, s32* outSize, void* alloc) {
 }
 
 // 0x801F00DC
-// Parses a text line in place: "[Tag...]" sequences matching the tag table (lbl_80385F58, 0x10-byte
+// Parses a text line in place: "[Tag...]" sequences matching the tag table (gTextTagTable, 0x10-byte
 // entries: name, id, parse fn, skip) are removed from the text and recorded in the 0xC-byte records
 // at table (id, offset into the stripped text, parse fn output); the list ends with id -1.
 void StringTable_ParseLineTags(u8* self, u8* line, u8* table) {
@@ -153,7 +153,7 @@ void StringTable_ParseLineTags(u8* self, u8* line, u8* table) {
     while ((s8)*rd != 0) {
         u8 c = *rd;
         if ((s8)c == 0x5B) {
-            u8* ent = lbl_80385F58;
+            u8* ent = gTextTagTable;
             s32 off = (s32)(wr - line);
             rd += 1;
             for (s32 i = 0; i < gTextTagCount; i++) {

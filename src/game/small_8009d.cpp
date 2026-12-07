@@ -37,7 +37,7 @@ extern f32 lbl_805FDC78;                                          // 0x805FDC78 
 extern f32 lbl_803462C8;                                          // 0x803462C8 (float)
 extern f32 lbl_803C6B44[3];                                       // 0x803C6B44
 extern u8  lbl_803C6B30[];                                        // 0x803C6B30
-extern u8  lbl_803C6B60[];                                        // 0x803C6B60 (hash table: count +0xC, ptr +0x8)
+extern u8  gAstralObstacleList[];                                        // 0x803C6B60 (hash table: count +0xC, ptr +0x8)
 extern f32 lbl_80346FC0[];                                        // 0x80346FC0 (float table)
 extern u8  lbl_8035C2E8[];                                        // 0x8035C2E8 (vtable)
 extern u8  lbl_8035C790[];                                        // 0x8035C790 (vtable)
@@ -246,11 +246,11 @@ void AstralObstacleList_Free(u8* p) {
 }
 
 // 0x8009BB8C
-// Returns 1 if the hash key (r4) is in the table at lbl_803C6B60 (count +0xC, list +0x8), else 0.
+// Returns 1 if the hash key (r4) is in the table at gAstralObstacleList (count +0xC, list +0x8), else 0.
 s32 fn_8009BB8C(s32 unused, u32 key) {
     (void)unused;
-    s32 count = *(s32*)(lbl_803C6B60 + 0xC);
-    u32* ids = *(u32**)(lbl_803C6B60 + 0x8);
+    s32 count = *(s32*)(gAstralObstacleList + 0xC);
+    u32* ids = *(u32**)(gAstralObstacleList + 0x8);
     for (s32 i = 0; i < count; i++) {
         if (key == ids[i]) return 1;
     }

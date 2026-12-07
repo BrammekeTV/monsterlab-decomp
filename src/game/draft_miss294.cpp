@@ -83,7 +83,7 @@ extern u8  gFrameFx[];             // 0x8040E5F0 (frame effects object)
 extern u8  lbl_8047C640[];             // 0x8047C640 (camera)
 extern u8  gParticleEffectMgr[];             // 0x8047C760 (effect manager)
 extern u8  gEffectEntryList[];             // 0x8047C790
-extern u8  lbl_8047C7AC[];             // 0x8047C7AC
+extern u8  gEffectTable[];             // 0x8047C7AC
 extern u8  gInputLock[];             // 0x8047C7D8
 extern u8  gAsyncFileQueue[];             // 0x8048A8B4 (SIR loader object)
 extern const char lbl_8035374C[];      // 0x8035374C ("catalog.sir")
@@ -108,7 +108,7 @@ extern u8  lbl_805FB8A8[];             // 0x805FB8A8
 
 extern "C++" u8   sWorldReady;         // 0x805FB2F0
 extern "C++" View* gMainView;          // 0x805FB75C
-extern "C++" void* lbl_805FB680;       // 0x805FB680 (active camera)
+extern "C++" void* gUIActiveCamera;       // 0x805FB680 (active camera)
 extern "C++" u8   sRendDLs[];          // 0x80401108 (display-list records, 0x94 bytes each)
 extern "C++" s32  fn_80014328(void);   // 0x80014328
 extern "C++" void AudioUpdateListener(void);    // 0x8001011C
@@ -170,7 +170,7 @@ void fn_8000A6AC(void) {
         fn_80154318();
         fn_801CB414(gParticleEffectMgr, 0);
         fn_801BE3A4(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
-        fn_801C3A64(lbl_8047C7AC);
+        fn_801C3A64(gEffectTable);
         lbl_805FB790 = 0;
         fn_80170044((void*)gMainView);
         RendBudgetCheck();
@@ -253,7 +253,7 @@ void fn_8000A6AC(void) {
         *(f32*)(mir + 0x4) = ny;
         *(f32*)(mir + 0x8) = nz;
         fn_8016E304(mir);
-        lbl_805FB680 = mir;
+        gUIActiveCamera = mir;
         fn_801CB414(gParticleEffectMgr, 1);
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 2);
         *(s32*)((u8*)gMainView + 0x188) = 1;

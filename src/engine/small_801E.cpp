@@ -24,12 +24,12 @@ extern s32 lbl_805FB8E8;        // 0x805FB8E8 (script func id)
 extern s32 lbl_805FB8EC;        // 0x805FB8EC (script func id)
 extern u32 gInvalidRequestHandle;        // 0x805F9690 (invalid-handle sentinel)
 extern u32 gSirInvalidHandle;        // 0x805F969C (invalid-handle sentinel)
-extern const char lbl_805F96A0[]; // 0x805F96A0 (zlib version string)
+extern const char gStrZlibVersion[]; // 0x805F96A0 (zlib version string)
 extern const char lbl_805F96A8[]; // 0x805F96A8 (format string)
 extern const char lbl_80385DF0[]; // 0x80385DF0 (script name string)
 extern const char lbl_80385E30[]; // 0x80385E30 (script name string)
 extern u8  gAsyncFileQueue[];      // 0x8048A8B4 (object checked by fn_801E5E24)
-extern char lbl_804DD0E0[];     // 0x804DD0E0 (16-byte format buffer)
+extern char gHashFormatBuffer[];     // 0x804DD0E0 (16-byte format buffer)
 extern f32 lbl_80600028;        // 0x80600028
 extern f32 lbl_8060002C;        // 0x8060002C
 extern f32 lbl_80600030;        // 0x80600030
@@ -138,7 +138,7 @@ BOOL fn_801E6BD0(u8* obj, u32* handle) {
 // 0x801E6EB8
 // Inflates the zlib stream at +0xC of p in one call and closes it again.
 s32 fn_801E6EB8(u8* p) {
-    inflateInit_(p + 0xc, lbl_805F96A0, 0x38);
+    inflateInit_(p + 0xc, gStrZlibVersion, 0x38);
     inflate(p + 0xc, 0);
     inflateEnd(p + 0xc);
     return 0;
@@ -149,7 +149,7 @@ s32 fn_801E6EB8(u8* p) {
 // clears the global stream-active flag and zeroes the word at +0x78.
 s32 fn_801E6F08(u8* p) {
     if (*(s32*)(p + 0x14) == 0) {
-        inflateInit_(p + 0xc, lbl_805F96A0, 0x38);
+        inflateInit_(p + 0xc, gStrZlibVersion, 0x38);
     }
     if (inflate(p + 0xc, 0) == 1) {
         inflateEnd(p + 0xc);
@@ -228,8 +228,8 @@ void fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f) {
 // 0x801EB708
 // Formats the hash into a shared 16-byte buffer and returns it (used for log messages).
 const char* FormatHashString(u32 hash) {
-    SysSprintf(lbl_804DD0E0, lbl_805F96A8, hash);
-    return lbl_804DD0E0;
+    SysSprintf(gHashFormatBuffer, lbl_805F96A8, hash);
+    return gHashFormatBuffer;
 }
 
 // 0x801EB748

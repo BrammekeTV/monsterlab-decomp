@@ -32,7 +32,7 @@ extern u8  gEventMgrVtable[];    // 0x80383ED0 (EventMgr vtable)
 extern u8  lbl_80383E38[];    // 0x80383E38 (4 pointer-sized inputs)
 extern u8  lbl_80413400[];    // 0x80413400 (4 pointer-sized results)
 extern u32 gPadWords[];    // 0x80413410 (pad button word, 4 channels)
-extern u32 lbl_80413420[];    // 0x80413420 (pad button word, 4 channels)
+extern u32 gPadButtonWords[];    // 0x80413420 (pad button word, 4 channels)
 }
 
 // Calls virtual slot 0x0C of obj (returns a pointer to a sub-object).
@@ -180,7 +180,7 @@ void StopFollowingWaypointPath(void* a0) {
 void PadConsumeButtons(s32 chan, u32 mask) {
     if (chan < 0 || chan >= 4) return;
     u32 keep = ~mask;
-    lbl_80413420[chan] &= keep;
+    gPadButtonWords[chan] &= keep;
     gPadWords[chan] &= keep;
 }
 

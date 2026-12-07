@@ -61,7 +61,7 @@ static EngineMemCallbacks  sRendMemCallbacks;    ORIG(0x8047C614)
 extern u8                  gCamera[];            ORIG(0x8047C640)
 extern u8                  gWorldState[];        ORIG(0x803E6D00) // byte at 0xF5: split-update mode
 extern u8                  lbl_8040D500[];
-extern u8                  gParticleEffectMgr[], gEffectEntryList[], lbl_8047C7AC[];
+extern u8                  gParticleEffectMgr[], gEffectEntryList[], gEffectTable[];
 extern u8                  lbl_80401108[];
 s32                        gRendInitialized = 1; ORIG(0x805F9610)
 s32                        gRendTexelsInMEM2 = -1;   ORIG(0x805F95F8) // >= 0: texels/CLUTs get flag 0x80
@@ -315,7 +315,7 @@ extern "C" void EngineFrame(void) {
             fn_801CB414(gParticleEffectMgr, 0);
             WorldGetField0C(gWorldState);   // result unused
             fn_801BE3A4(gEffectEntryList);
-            fn_801C3A64(lbl_8047C7AC);
+            fn_801C3A64(gEffectTable);
             sPendingWorldReset = 0;
         }
 

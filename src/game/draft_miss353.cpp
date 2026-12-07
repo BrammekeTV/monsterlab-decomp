@@ -145,8 +145,8 @@ f64   fn_8033F20C(f64 x, f64 y);                                    // 0x8033F20
 
 extern u8  gWorldState[];       // 0x803E6D00
 extern u8  gCollectedTriangles[];      // 0x803EA0D0 (array of 0x48-byte collision shapes)
-extern f32 lbl_8047C5B8[12];    // 0x8047C5B8 (scratch 3x4 matrix)
-extern u8  lbl_8047C7AC[];      // 0x8047C7AC (effect table)
+extern f32 gParticleScratchMatrix[12];    // 0x8047C5B8 (scratch 3x4 matrix)
+extern u8  gEffectTable[];      // 0x8047C7AC (effect table)
 extern s32 lbl_8048A830[];      // 0x8048A830 (16 corner masks, built by fn_801E40DC)
 extern u8  lbl_8048A870[];      // 0x8048A870 (54 corner indices, built by fn_801E40DC)
 extern s32 lbl_805FB330;        // 0x805FB330
@@ -471,9 +471,9 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         ScalarSet(&sp58, 0.63661975f);
         fn_80082F20((u8*)sp1CC, (u8*)sp2F0);
         Vec3MulScalar((Vec3*)sp1D8, (Vec3*)sp1CC, &sp58);
-        MtxFromLocatorRotation(lbl_8047C5B8, sp1D8);
+        MtxFromLocatorRotation(gParticleScratchMatrix, sp1D8);
         fn_8016F6F0((u8*)&sp84, Particle_GetVelocity(p));
-        Vec3Rotate((Vec3*)sp1C0, lbl_8047C5B8, (Vec3*)Particle_GetVelocity(p));
+        Vec3Rotate((Vec3*)sp1C0, gParticleScratchMatrix, (Vec3*)Particle_GetVelocity(p));
         Vec3Copy((Vec3*)Particle_GetVelocity(p), (Vec3*)sp1C0);
         fn_8016EB60(Particle_GetVelocity(p), (u8*)&sp84);
         break;
@@ -729,7 +729,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
 
     // Linked object from the effect table.
     if (fn_801D09A8(proto) != 0) {
-        u8* obj = fn_801C3EA4(lbl_8047C7AC, fn_801D09A8(proto));
+        u8* obj = fn_801C3EA4(gEffectTable, fn_801D09A8(proto));
         *(u8**)(p + 0x94) = obj;
         if (obj != NULL) {
             fn_801C42A8(obj);

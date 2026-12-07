@@ -82,7 +82,7 @@ void  fn_8003D964(u8* a);                               // 0x8003D964
 
 extern u8 gEffectEntryList[];           // 0x8047C790
 extern u8 gIdPool[];                // 0x803xxxxx (zone loader / id pool)
-extern u8 lbl_8047C7AC[];           // 0x8047C7AC
+extern u8 gEffectTable[];           // 0x8047C7AC
 extern u8 gInputLock[];           // 0x8047C7D8
 extern u8 lbl_8047C640[];           // 0x8047C640
 extern u8 lbl_803C2A20[];           // 0x803C2A20
@@ -314,7 +314,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
             if (!((*(u32*)(g + 0x3C) >> 2) & 1)) {
                 fn_801CE7FC(gParticleEffectMgr, dt);
                 fn_801BE44C(gEffectEntryList, dt);
-                fn_801C3C2C(lbl_8047C7AC, dt);
+                fn_801C3C2C(gEffectTable, dt);
                 fn_8010A678();
             }
             fn_801B420C(gInputLock);

@@ -20,9 +20,9 @@ s32   fn_80338A2C(const char* a, const char* b, u32 n);        // 0x80338A2C (st
 s32   fn_8033861C(const char* s, const char* fmt, ...);         // 0x8033861C (sscanf)
 void  operator_delete(void* p);                                 // 0x801D426C
 
-extern const char lbl_805F9708[];  // 0x805F9708 ("default")
+extern const char gStrDefault[];  // 0x805F9708 ("default")
 extern const char lbl_80385F40[];  // 0x80385F40 ("emphasis")
-extern const char lbl_805F9710[];  // 0x805F9710 (scan format "%x")
+extern const char gStrHexScanFormat[];  // 0x805F9710 (scan format "%x")
 }
 
 extern "C" {
@@ -112,7 +112,7 @@ void fn_80142744(u8* arg0) {
 void fn_801EFF50(u8* arg0, const char* arg1) {
     s32 v;
 
-    if (fn_80338A2C(arg1, lbl_805F9708, 7) == 0) {
+    if (fn_80338A2C(arg1, gStrDefault, 7) == 0) {
         *(s32*)(arg0 + 0x8) = 0x01010101;
         return;
     }
@@ -121,7 +121,7 @@ void fn_801EFF50(u8* arg0, const char* arg1) {
         return;
     }
     v = 0;
-    fn_8033861C(arg1, lbl_805F9710, &v);
+    fn_8033861C(arg1, gStrHexScanFormat, &v);
     *(s32*)(arg0 + 0x8) = v;
 }
 

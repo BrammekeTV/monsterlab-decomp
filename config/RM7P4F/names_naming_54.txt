@@ -1,0 +1,94 @@
+# naming_54: names from reading the code/asm (old new  # evidence)
+lbl_8047C7AC gEffectTable  # extern notes: handle table / effect table; used by GameSession_Start CharacterBase_Update GrowJuiceProjectile_SetupSweepBox StopLaser StartLaser
+lbl_80348950 gTexAddressTable  # extern notes: 0x20-byte records, u32 at +0 / texture address table, 0x20 bytes per format; used by LineStrip_DrawTextured UIRfFont_DrawGlyph RenderCaptureLayers Image_DrawQuad ScreenCapture_LoadImageSampler
+lbl_805FB798 gPoolAllocBytes  # extern notes: per-pool requested byte counters / per-pool allocated byte counters; used by MemPools_Shutdown MemPools_Init ObjAlloc MemAlloc
+lbl_805FB9C0 gEventPostPeakSize  # extern notes: peak posted size; used by EventPost
+lbl_805FB9B8 gEventPostTotalSize  # extern notes: total posted size; used by EventPost
+lbl_805FB9B0 gEventPostCurrentSize  # extern notes: current posted size; used by EventPost
+lbl_805FB3FC gSelectedMonsterDefense  # extern notes: defense; used by MonsterSelectInit TransmitMonster SetMyMonsterDefense
+lbl_805F9918 gWiiDriverRingCounter  # extern notes: ring counter; used by WiiDriver_OnPacketReceived WiiDriver_Receive
+lbl_805F9800 gEventFallbackScriptIndex  # extern notes: script function index for the fallback call; used by EventPost
+lbl_805F9232 gShadowDepthWrite  # extern notes: depth write on (shadow / GX display-state value; used by GxBpWrite RendEndFrame
+lbl_805F9231 gShadowDepthTest  # extern notes: depth test on (shadow / GX display-state flag; used by GxBpWrite RendEndFrame
+lbl_805F920C gMatrixBuildFlags  # extern notes: matrix build flags; used by Norm3 SgLights_SelectSpot
+lbl_805F8DA0 gStrPageOneOfOne  # extern notes: "1 / 1"; used by ShowInstructionScreen
+lbl_80556A80 gWiiDriverRingSync  # extern notes: sync object; used by WiiDriver_Receive WiiDriver_OnPacketReceived Entity_PlaySoundFromEmitter
+lbl_80536280 gWiiDriverPacketRing  # extern notes: ring buffer, 129 slots of 0x400 bytes; used by WiiDriver_StartThread WiiDriver_Receive Entity_PlaySoundFromEmitter WiiDriver_OnPacketReceived
+lbl_803C6B60 gAstralObstacleList  # extern notes: hash table: count +0xC, ptr +0x8; used by AstralObstacleList_Collect book_Delete AstralObstacleList_Free
+lbl_80347D88 gBrainChunkPropStates  # extern notes: s32 table of prop states; used by BrainToss_ThrowChunk BrainToss_ActivateFreeChunk BrainPowerUpEffectState3_Update BTPU_DropMeat_Update BrainChunk_SetStat
+lbl_80347250 gSpiritDrumsDifficultyTable  # extern notes: per-difficulty float table; used by SpiritDrumsMidi_Construct SpiritDrumsMidi_PlayNoteEvents SpiritDrumsMidi_LaunchTokens
+lbl_805FB830 gQueuedBeamRecords  # extern notes: list of queued beam records; used by
+lbl_805FB818 gQueuedQuadRecords  # extern notes: list of queued quad records; used by
+lbl_805FB6AC gPooledEntitySerial  # extern notes: entity serial counter; used by SpawnPooledEntityAt
+lbl_805FB694 gUIAnimPlayerPoolC  # extern notes: UI pool C; used by UIAnimPlayer_Alloc UIAnimPlayer_Free
+lbl_805FB690 gUIAnimPlayerPoolB  # extern notes: UI pool B; used by UIAnimPlayer_Alloc UIAnimPlayer_Free
+lbl_805FB68C gUIAnimPlayerPoolA  # extern notes: UI pool A; used by UIAnimPlayer_Alloc UIAnimPlayer_Free
+lbl_805FB680 gUIActiveCamera  # extern notes: active camera; used by UIParticleEffect_Unproject
+lbl_805FB600 gCameraStackDepth  # extern notes: camera stack depth; used by
+lbl_805FB4B8 gProjectionType  # extern notes: projection type (1 = orthographic; used by
+lbl_805FB4A0 gParticlePoolBlock  # extern notes: particle pool block pointer; used by
+lbl_805FB1C4 gLookAtTarget  # extern notes: optional look-at target object, +4 = position; used by NISCamera_Update AttackSequence_Finish LimbUpdateFall
+lbl_805FB0E2 gPlayerOptionFlag  # extern notes: player option flag; used by ConversationUpdate SetPlayerOption
+lbl_805F8270 gStrHanging  # extern notes: "hanging"; used by LightningSlotClear
+lbl_8055C978 gListenerPos  # extern notes: Vec3 listener positions, 12 bytes per id; used by AudioSetListenerPos
+lbl_804FDA60 gHomeButtonIconTransform  # extern notes: 3x4 transform; used by HomeButtonIcon_Show HomeButtonIcon_Draw
+lbl_804FDA40 gHomeButtonIconQuad  # extern notes: quad corners (4 x,y pairs / quad vertex data; used by HomeButtonIcon_Show Movie_DrawBackdrop
+lbl_804FD9E0 gHomeButtonIconFadeQuad  # extern notes: fade quad vertices, 0x18 bytes each / 0x60-byte float block, reset by HomeButtonIcon_Init; used by HomeButtonIcon_Init HomeButtonIcon_Draw Audio_ResetState
+lbl_804DD0C8 gInterpVec3ScriptIds  # extern notes: vector3 interpolate ids; used by RegisterInterpolateVector3TaskScripts InterpVec3Task_Setup SetCastleAccess
+lbl_8048A8E0 gSirLoaderThreadBlock  # extern notes: thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0 / thread block; used by SirLoader_PumpRead
+lbl_8047D498 gBeamRingVerts  # extern notes: 34 x 0x10-byte colour/vertex records; used by Beam_Draw Beam_BuildRingVerts
+lbl_8047D378 gDebugDrawVertexBuffer  # extern notes: 0x120-byte debug draw vertex buffer; used by DebugDraw_BuildArc DebugDraw_Arrow
+lbl_8047D318 gCameraMatrixCopy  # extern notes: camera matrix copy, 12 floats; used by QuatGetAxisY CameraSetMatrix
+lbl_8047D2E8 gUIRenderMatrix  # extern notes: 12-float matrix, copied by UIRender_SetMatrix; used by UIRender_SetMatrix
+lbl_80413C40 gDecodedTextBuffer  # extern notes: decoded text buffer; used by PutVert FontMeasureByteString BounceOverlayAlphaTask_UpdateThunk
+lbl_80413420 gPadButtonWords  # extern notes: pad button word, 4 channels; used by PadConsumeButtons PadGetButtons
+lbl_80412F90 gLogTextBuffer  # extern notes: log text buffer; used by GameLogDebug UIDebugLog ScreenSetsDraw
+lbl_80412AF0 gCameraStack  # extern notes: camera stack; used by
+lbl_80412998 gFrameStats  # extern notes: render stats block / frame stats, 2 x 0x44 + ring at +0xD8; used by DebugDrawStats DebugDrawZcullStats
+lbl_80403740 gScreenGridColors  # extern notes: grid colours, 4 bytes each; used by ScreenCapture_SetupGX Rend_BuildScreenGrid
+lbl_80401C40 gScreenGridPositions  # extern notes: grid positions, 12 bytes each; used by Rend_BuildScreenGrid ScreenCapture_SetupGX
+lbl_80401000 gSkinnedViewMatrix  # extern notes: the view matrix the skinned draws start from; used by LoadMatrix
+lbl_803F0CF0 gFriendCodeDashedText  # extern notes: typed digits with dashes, NUL terminated; used by FriendCodeInputClickedKey FriendCodeInputInit FriendCodeInputUpdate
+lbl_803C6A58 gRobotDoorTable  # extern notes: door table; used by RobotEvolutionDoor_Delete RobotEvolutionDoor_Register RobotEvolutionDoor_Reset RobotDoorFind
+lbl_803C5498 gCollisionRefPoints  # extern notes: four Vec3 points, transformed in place; used by CollisionShape_PlaceRefPoints CharacterBase_Delete
+lbl_803C53E8 gTextVarScratch  # extern notes: 0x80-byte text scratch buffer; used by TextVar_SaveBlocksNeeded TextVar_MonsterName TextVar_BuildString
+lbl_803C5308 gRewardIconTextures  # extern notes: 4 cached texture slots / reward icon textures; used by CombatHudState_Release SetUpCombatRewardsScreen CombatOMatic_ForcedChargeStep
+lbl_803C529C gCombatHudSelection  # extern notes: UI state block; used by SetActionSelected CombatHud_GetChoice CombatHud_ResetSelection HideSelectionHUD
+lbl_80389058 gReactionSlotNames  # extern notes: reaction slot name table; used by LimbPlayNamedAnim CharacterQueueLimbAnim CharacterPlayLimbAnim
+lbl_80385FD8 gStrNetErrorManager  # extern notes: "NetErrorManager"; used by
+lbl_80385FC0 gStrCreatedGameTrackerSema  # extern notes: "CreatedGameTrackerSema"; used by
+lbl_80385F58 gTextTagTable  # extern notes: text tag table, 0x10-byte entries; used by LoadTextFile StringTable_ParseLineTags
+lbl_80382E20 gStrUIImageCpp  # extern notes: "UIImage.cpp"; used by UIImage_Create
+lbl_80381D68 gUIStrTextureListNotFound  # extern notes: textureList not found; used by UITextureList_GetNextTexture UITextureList_GetTexture
+lbl_8038191C gUIStrPopNoActiveScreenSet  # extern notes: UIScreen_Pop: no active screen set; used by UIScreen_Pop UIScreen_PopScreen
+lbl_803765A0 gTexParamEntries  # extern notes: 7-byte texture/copy config entries / 7-byte texture parameter entries; used by Image_SetupTexture RendEndFrame Image_SetupTextureDoubleWidth
+lbl_8036CF70 gDefectTexturePathPieces  # extern notes: defect texture path pieces / texture path pieces; used by DefectGetTexture EnhancementTexture
+lbl_8035F898 gGestureSpikeNames  # extern notes: spike names "Multi Dir Spike", "Axial Dir Spike", ...; 0x10 apart / debug overlay strings; used by GestureTest_DrawOverlay
+lbl_8035C0A0 gSmasherCallbackNames  # extern notes: smasher callback names; used by RobotEvolutionExperiment_RegisterSmasherScripts
+lbl_80358A08 gBattleHudAnimHashes  # extern notes: HUD animation hashes; used by ShowSelectionHUD BattleHudSetTurn
+lbl_803587F0 gCombatOMaticMenuLabels  # extern notes: menu label strings; used by DebugCombatOMaticOptionsMenu
+lbl_80347DA8 gReactorLeakMeterSounds  # extern notes: 3 sound ids; used by ReactorLeak_UpdateMeterSounds ReactorLeak_Clear
+lbl_80347A60 gLimbEmitterIds  # extern notes: limb index -> emitter id; used by AttackSequence_LoseLimb
+lbl_805FB814 gQueuedLineRecords  # extern notes: list of queued line records; used by MemPools_Init
+lbl_805FB6D8 gPutVertResultReady  # extern notes: result record initialised flag; used by PutVert
+lbl_805F9710 gStrHexScanFormat  # extern notes: scan format "%x"; used by
+lbl_805F9708 gStrDefault  # extern notes: "default"; used by
+lbl_805F96A0 gStrZlibVersion  # extern notes: zlib version string; used by
+lbl_805F941C gUITextFloatFormat  # extern notes: printf format; used by UIText_SetFloat
+lbl_805F901C gFriendCodeEmptyText  # extern notes: empty text; used by FriendCodeInputInit
+lbl_804FB8E0 gHomeMenuPadBuffers  # extern notes: 4 pad buffers of 0x840; used by HomeMenu_PollPads
+lbl_804DD0E0 gHashFormatBuffer  # extern notes: 16-byte format buffer; used by FormatHashString
+lbl_8047D218 gViewMatrixCopy  # extern notes: view matrix copy, 12 floats; used by Camera_GetViewMatrix
+lbl_8047D1E8 gCameraFacingMatrix  # extern notes: camera-facing 3x4 matrix, 12 floats; used by Camera_GetViewMatrix
+lbl_8047C5B8 gParticleScratchMatrix  # extern notes: scratch 3x4 matrix; used by Particle_InitFromEmitter
+lbl_804133E8 gRumbleHashes  # extern notes: StringHash results, 5 entries; used by UnpauseRumble
+lbl_80413390 gUIRfFontLastQuad  # extern notes: last quad: 4 vertices xyz; used by UIRfFont_Delete
+lbl_80412A2C gZcullStats  # extern notes: second stats block; used by DebugDrawZcullStats
+lbl_804126B8 gFilmDustTexture  # extern notes: film dust texture object; used by
+lbl_8040AD70 gDownsampleTargets  # extern notes: blur/downsample target records; used by ScreenCapture_BuildDownsampleChain
+lbl_80400240 gPadStreamBuffer  # extern notes: stream buffer; used by PadInit
+lbl_803F8240 gDvdStreamReadBuffer  # extern notes: read buffer; used by DvdStream_GetWindow
+lbl_803F6890 gMersenneState  # extern notes: Mersenne Twister state, 624 words; used by RandomU32
+lbl_803F2230 gNameEditBuffer  # extern notes: name edit buffer; used by MPNameAddLetter CheckName MPNameAddSpace NameRefreshText EnterScientistNameInit
+lbl_803F2098 gMatchupTextBuffer  # extern notes: text buffer; used by MatchupInit
+lbl_803F0CE0 gFriendCodeDigits  # extern notes: typed digits, NUL terminated; used by FriendCodeInputClickedKey FriendCodeInputInit FriendCodeInputVerify

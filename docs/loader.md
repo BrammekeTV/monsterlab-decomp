@@ -467,7 +467,7 @@ no vtable from any code found so far; on the Wii it keeps the build-time address
 
 `GameSession_Start`, the start of a level load, gives two tables to their managers: `{count 0x82C,
 entries 0x830, sorted flag 0x834}` to `gEffectEntryList` and `{0x838, 0x83C, 0x840}` to
-`lbl_8047C7AC`. It stores the manager in every entry and initialises the entry's pools. Both
+`gEffectTable`. It stores the manager in every entry and initialises the entry's pools. Both
 tables are sorted by name hash, and the lookups search them that way when the flag is set
 (`FindRecord` in `draft_miss346.cpp`, `fn_801C3EA4`). An effect instance keeps its definition
 at `+0`, so the code reads the fields as `*(*(node) + off)`.

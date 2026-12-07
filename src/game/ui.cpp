@@ -56,7 +56,7 @@ void   GameLog(int level, int category, const char* fmt, ...);   // 0x8000B2F0
 
 void*  ScreenSet_FindScreen(void* set, u32 hash);                         // 0x80198E68
 
-extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
+extern u8   gLogTextBuffer[];          // 0x80412F90 (log text buffer)
 
 void*       FontDrawText(u8* a0, s32 a1, u8* a2, u32 a3, u32 a4, u32* a5, u32 a6, s32 a7,
                         f32 f1, f32 f2, f32 f3, f32 f4, s32 a8);                // 0x801BA9C4
@@ -1219,14 +1219,14 @@ extern "C" u8* ScreenSetsFind(u8* a3, s32 a4) { return *(u8**)(a3 + a4 * 4 + 0x8
 
 extern "C" {
 // 0x8018D1FC
-// Debug log (printf style): formats into the shared message buffer lbl_80412F90, then logs it
+// Debug log (printf style): formats into the shared message buffer gLogTextBuffer, then logs it
 // with GameLog(1, 1, "DEBUG - %s"). The original builds its va_list from the register save area.
 void GameLogDebug(const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
-    vsprintf((char*)lbl_80412F90, fmt, ap);
+    vsprintf((char*)gLogTextBuffer, fmt, ap);
     va_end(ap);
-    GameLog(1, 1, "DEBUG - %s", (const char*)lbl_80412F90);
+    GameLog(1, 1, "DEBUG - %s", (const char*)gLogTextBuffer);
 }
 
 // 0x8018D2B8
@@ -1234,20 +1234,20 @@ void GameLogDebug(const char* fmt, ...) {
 void fn_8018D2B8(const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
-    vsprintf((char*)lbl_80412F90, fmt, ap);
+    vsprintf((char*)gLogTextBuffer, fmt, ap);
     va_end(ap);
-    GameLog(3, 1, "%s", (const char*)lbl_80412F90);
+    GameLog(3, 1, "%s", (const char*)gLogTextBuffer);
 }
 
 // 0x8018D370
-// Debug log (printf style): formats into the shared message buffer lbl_80412F90, then logs it
+// Debug log (printf style): formats into the shared message buffer gLogTextBuffer, then logs it
 // with GameLog(4, 1, "%s", buf). The original builds its va_list from the register save area.
 void UIDebugLog(const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
-    vsprintf((char*)lbl_80412F90, fmt, ap);
+    vsprintf((char*)gLogTextBuffer, fmt, ap);
     va_end(ap);
-    GameLog(4, 1, "%s", (const char*)lbl_80412F90);   // lbl_805F9350
+    GameLog(4, 1, "%s", (const char*)gLogTextBuffer);   // lbl_805F9350
 }
 }
 

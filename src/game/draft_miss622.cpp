@@ -14,7 +14,7 @@ void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);  // 0x801C4B90
 s32 fn_801C5C60(u8* a);                       // 0x801C5C60
 void fn_801C5C74(u8* obj, f32* a, f32* b);    // 0x801C5C74
 
-extern u8 lbl_8047C7AC[];     // 0x8047C7AC
+extern u8 gEffectTable[];     // 0x8047C7AC
 
 extern f32 lbl_805FDF98;  // 0.0
 extern f32 lbl_805FDF9C;  // 1.0
@@ -63,12 +63,12 @@ void GrowJuiceProjectile_SetupSweepBox(u8* arg0, u32 arg1) {
     *(f32*)(arg0 + 0x29C) = ny * half;
     *(f32*)(arg0 + 0x2A0) = nz * half;
 
-    u8* entry = fn_801C3DB8(lbl_8047C7AC, arg1);
+    u8* entry = fn_801C3DB8(gEffectTable, arg1);
     if (entry == NULL) return;
     if (*(s32*)(entry + 0x4C) != 0) {
-        *(void**)(arg0 + 0x294) = fn_801C3F6C(lbl_8047C7AC, entry);
+        *(void**)(arg0 + 0x294) = fn_801C3F6C(gEffectTable, entry);
     } else {
-        *(void**)(arg0 + 0x290) = fn_801C3F6C(lbl_8047C7AC, entry);
+        *(void**)(arg0 + 0x290) = fn_801C3F6C(gEffectTable, entry);
     }
     u8* shape = *(u8**)(arg0 + 0x290);
     if (shape != NULL) {

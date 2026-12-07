@@ -131,7 +131,7 @@ extern u8 gConversationStarted;
 extern s32 lbl_805FB0B8;
 extern u32 lbl_80358B30[];
 extern u32 lbl_80358B40[];
-extern const char lbl_805F8DA0[];                    // "1 / 1"
+extern const char gStrPageOneOfOne[];                    // "1 / 1"
 extern const char lbl_805F90D4[];
 extern u8 lbl_805FB41C;
 extern u8 gParticleEffectMgr[];

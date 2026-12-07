@@ -298,7 +298,7 @@ ScriptValue fn_801A1208(u8* el);                                 // 0x801A1208 (
 
 s32 BattleFirstFighterWon(u8* battle);                                     // 0x80212E10
 
-extern u8 lbl_803C529C[];                                        // 0x803C529C (UI state block)
+extern u8 gCombatHudSelection[];                                        // 0x803C529C (UI state block)
 
 extern u8 lbl_805FB0AA[];                                        // 0x805FB0AA
 
@@ -479,7 +479,7 @@ void  operator_delete(void* p);                                 // 0x801D426C
 }
 
 // Globals (C++ linkage, as defined in the other files).
-extern "C++" u8*    lbl_803C5308[];      // 0x803C5308 (4 cached texture slots)
+extern "C++" u8*    gRewardIconTextures[];      // 0x803C5308 (4 cached texture slots)
 
 extern "C++" s32    lbl_805FB090;        // 0x805FB090 (cache use counter)
 
@@ -747,7 +747,7 @@ void CombatOMatic_ForcedChargeStep(u8* arg0) {
 
 // 0x80044FA4
 // Drops one use of the cached texture set; on the last use releases the four textures in
-// lbl_803C5308 that reach zero references and frees the cached block.
+// gRewardIconTextures that reach zero references and frees the cached block.
 void CombatHudState_Release(void) {
     lbl_805FB090 = lbl_805FB090 - 1;
     if (lbl_805FB090 != 0) {
@@ -758,14 +758,14 @@ void CombatHudState_Release(void) {
         return;
     }
     for (s32 i = 0; i < 4; i++) {
-        u8* tex = lbl_803C5308[i];
+        u8* tex = gRewardIconTextures[i];
         if (tex != NULL) {
             s32 refs = *(s32*)(tex + 0x24) - 1;
             *(s32*)(tex + 0x24) = refs;
             if (refs == 0) {
                 TextureRelease(tex);
             }
-            lbl_803C5308[i] = NULL;
+            gRewardIconTextures[i] = NULL;
         }
     }
     operator_delete(block);
@@ -953,9 +953,9 @@ void SetActionSelected(s32 a0) {
         SendNISSignal(0x6F0F0B93);
         return;
     }
-    lbl_803C529C[4] = 0;
-    *(s32*)(lbl_803C529C + 8) = gSelectedPart;
-    *(u32*)lbl_803C529C = key;
+    gCombatHudSelection[4] = 0;
+    *(s32*)(gCombatHudSelection + 8) = gSelectedPart;
+    *(u32*)gCombatHudSelection = key;
     lbl_805FB099[0] = 1;
     SendNISSignal(0x200523BE);
 }
@@ -992,11 +992,11 @@ void HideSelectionHUD(void) {
 }
 
 // 0x80046F30
-// Copies the 12-byte UI state block lbl_803C529C into p (s32, u8, s32 at +0/+4/+8).
+// Copies the 12-byte UI state block gCombatHudSelection into p (s32, u8, s32 at +0/+4/+8).
 void CombatHud_GetChoice(u8* p) {
-    *(s32*)(p + 0x0) = *(s32*)(lbl_803C529C + 0x0);
-    *(u8*)(p + 0x4) = *(u8*)(lbl_803C529C + 0x4);
-    *(s32*)(p + 0x8) = *(s32*)(lbl_803C529C + 0x8);
+    *(s32*)(p + 0x0) = *(s32*)(gCombatHudSelection + 0x0);
+    *(u8*)(p + 0x4) = *(u8*)(gCombatHudSelection + 0x4);
+    *(s32*)(p + 0x8) = *(s32*)(gCombatHudSelection + 0x8);
 }
 
 // 0x80046FE4

@@ -19,7 +19,7 @@ void  fn_800C2174(u8* a3, void* a4, s32 a5);                    // 0x800C2174
 
 extern u8  gWorldState[];                                       // 0x803E6D00
 
-extern u8  lbl_803C6B60[];                                      // 0x803C6B60
+extern u8  gAstralObstacleList[];                                      // 0x803C6B60
 extern u8  lbl_803C6B90[];                                      // 0x803C6B90
 
 extern s32 lbl_805FDCB0;                                        // 0x805FDCB0
@@ -50,17 +50,17 @@ u8* book_Delete(u8* p, s32 del) {
 }
 
 // 0x8009BD6C
-// Resets the float triple at lbl_803C6B90 and registers six entries in the table at lbl_803C6B60.
+// Resets the float triple at lbl_803C6B90 and registers six entries in the table at gAstralObstacleList.
 void fn_8009BD6C(void) {
     *(f32*)(lbl_803C6B90 + 0x0) = lbl_805FDCCC;
     *(f32*)(lbl_803C6B90 + 0x4) = lbl_805FDCE0;
     *(f32*)(lbl_803C6B90 + 0x8) = lbl_805FDCCC;
-    fn_800C2174(lbl_803C6B60,        &lbl_805FDCB0, 1);
-    fn_800C2174(lbl_803C6B60 + 0x8,  &lbl_805FDCB4, 1);
-    fn_800C2174(lbl_803C6B60 + 0x10, &lbl_805FDCB8, 1);
-    fn_800C2174(lbl_803C6B60 + 0x18, &lbl_805FDCBC, 1);
-    fn_800C2174(lbl_803C6B60 + 0x20, &lbl_805FDCC0, 2);
-    fn_800C2174(lbl_803C6B60 + 0x28, &lbl_805FDCC8, 1);
+    fn_800C2174(gAstralObstacleList,        &lbl_805FDCB0, 1);
+    fn_800C2174(gAstralObstacleList + 0x8,  &lbl_805FDCB4, 1);
+    fn_800C2174(gAstralObstacleList + 0x10, &lbl_805FDCB8, 1);
+    fn_800C2174(gAstralObstacleList + 0x18, &lbl_805FDCBC, 1);
+    fn_800C2174(gAstralObstacleList + 0x20, &lbl_805FDCC0, 2);
+    fn_800C2174(gAstralObstacleList + 0x28, &lbl_805FDCC8, 1);
 }
 
 // 0x80065F40

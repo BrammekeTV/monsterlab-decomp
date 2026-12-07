@@ -48,8 +48,8 @@ void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  //
 
 extern u8 lbl_8035F7B8[];
 extern u8 lbl_8047C640[];                        // camera_collision.cpp
-extern u8 lbl_80536280[];
-extern u8 lbl_80556A80[];
+extern u8 gWiiDriverPacketRing[];
+extern u8 gWiiDriverRingSync[];
 extern u8 gConnectionLock[];                        // small_8013.cpp
 extern u8 gNetLock[];                        // small_8013.cpp
 extern u8 lbl_804133C0[];
@@ -57,7 +57,7 @@ extern u8 lbl_804133CC[];
 extern f32 lbl_805FE590;
 extern f32 lbl_806001DC;
 
-extern u16 lbl_805F9918;
+extern u16 gWiiDriverRingCounter;
 extern u16 lbl_805FBB44;
 extern s32 lbl_805FB378;                         // small_8013.cpp
 extern s32 lbl_805FB380;
@@ -209,18 +209,18 @@ void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
 }
 
 // 0x8020821C
-// Pops the oldest entry from the 0x400-byte record ring at lbl_80536280 (under the lock
-// lbl_80556A80): checks its CRC, copies its payload to dst and writes the payload size to *outSize.
+// Pops the oldest entry from the 0x400-byte record ring at gWiiDriverPacketRing (under the lock
+// gWiiDriverRingSync): checks its CRC, copies its payload to dst and writes the payload size to *outSize.
 // Returns 0 on success, -1 when the ring is empty, -2 on a bad record. arg0 (r3) is unused.
 s32 WiiDriver_Receive(u8* arg0, u8* dst, u32* outSize) {
     if (lbl_805FBB44 == 0) {
         return -1;
     }
-    u32 slotOff = (u32)(((s32)lbl_805F9918 - (s32)lbl_805FBB44 + 1) % 129) << 10;
-    u8* rec = lbl_80536280 + slotOff;
-    OSLockMutex(lbl_80556A80);
+    u32 slotOff = (u32)(((s32)gWiiDriverRingCounter - (s32)lbl_805FBB44 + 1) % 129) << 10;
+    u8* rec = gWiiDriverPacketRing + slotOff;
+    OSLockMutex(gWiiDriverRingSync);
     lbl_805FBB44 = (u16)(lbl_805FBB44 - 1);
-    OSUnlockMutex(lbl_80556A80);
+    OSUnlockMutex(gWiiDriverRingSync);
     u32 len = *(u32*)(rec + 0x10);
     if (len > 0x400u) {
         return -2;
@@ -234,10 +234,10 @@ s32 WiiDriver_Receive(u8* arg0, u8* dst, u32* outSize) {
 }
 
 // 0x8020832C
-// Starts the background thread (lbl_80536280+0x21760, entry WiiDriver_ThreadMain, param arg0). If a
+// Starts the background thread (gWiiDriverPacketRing+0x21760, entry WiiDriver_ThreadMain, param arg0). If a
 // thread is already running (lbl_805FBB64 or lbl_805FBB68), it only sets lbl_805FB384.
 void WiiDriver_StartThread(u8* arg0) {
-    u8* base = lbl_80536280 + 0x20000;
+    u8* base = gWiiDriverPacketRing + 0x20000;
     if (lbl_805FBB64 != 0 || lbl_805FBB68 != 0) {
         fn_801F31A8();
         lbl_805FB384 = 1;
@@ -262,9 +262,9 @@ void WiiDriver_StartThread(u8* arg0) {
         gConnectionNesting = 0;
     }
     gConnectionNesting += 1;
-    OSCreateThread((OSThread*)(lbl_80536280 + 0x21760), (OSThreadFunc)WiiDriver_ThreadMain, arg0,
-                   lbl_80536280 + 0x21A78 + 0x2000, 0x2000, 0xE, 1);
-    OSResumeThread((OSThread*)(lbl_80536280 + 0x21760));
+    OSCreateThread((OSThread*)(gWiiDriverPacketRing + 0x21760), (OSThreadFunc)WiiDriver_ThreadMain, arg0,
+                   gWiiDriverPacketRing + 0x21A78 + 0x2000, 0x2000, 0xE, 1);
+    OSResumeThread((OSThread*)(gWiiDriverPacketRing + 0x21760));
 }
 
 // 0x8020890C

@@ -20,7 +20,7 @@ void*   World_FindEntityByHandle(s32 id);                                       
 void*   EntityHandle_Resolve(void* words, s32 count);                        // 0x801B7198
 }
 
-extern const char lbl_80385FD8[];   // 0x80385FD8 (string)
+extern const char gStrNetErrorManager[];   // 0x80385FD8 (string)
 extern u8  lbl_804DD168[];          // 0x804DD168 (bss object, 0x18 bytes)
 extern u8  lbl_804DD140[];          // 0x804DD140
 extern u8  lbl_804FB5A8[];          // 0x804FB5A8
@@ -40,7 +40,7 @@ extern "C" {
 // 0x801F2BCC
 // Starts the setup call with the 0x18-byte object and the string, then clears three counters.
 void fn_801F2BCC(void) {
-    fn_801F5E3C(lbl_804DD168, lbl_80385FD8, 1);
+    fn_801F5E3C(lbl_804DD168, gStrNetErrorManager, 1);
     gEventQueueCount = 0;
     lbl_805FB954 = 0;
     lbl_805FB958 = 0;
@@ -232,7 +232,7 @@ struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in scrip
 struct ScopedLock { u8 pad[4]; };                       // as in props.cpp
 
 extern ScriptFunc gScriptFuncs[];                       // 0x80484230
-extern s32 lbl_805F9800;                                // script function index for the fallback call
+extern s32 gEventFallbackScriptIndex;                                // script function index for the fallback call
 extern s32 lbl_80386064[];                              // 0x80386064 table (read at idx - 0x5F)
 extern u8  lbl_80386338[];                              // 0x80386338 (vtable)
 extern u8  lbl_80386390[];                              // 0x80386390 (vtable)
@@ -277,11 +277,11 @@ void fn_801F005C(u8* p, const char* s) {
 
 // 0x801F5294
 // Resolves a 7-bit id: 0x5F-0x7F read the static table at lbl_80386064; anything else calls the
-// registered script function at index lbl_805F9800 with idx.
+// registered script function at index gEventFallbackScriptIndex with idx.
 s32 fn_801F5294(s32 idx) {
     u32 u = (u32)idx;
     if (u >= 0x5f && u <= 0x7f) return lbl_80386064[u - 0x5f];
-    ScriptFunc* f = &gScriptFuncs[lbl_805F9800];
+    ScriptFunc* f = &gScriptFuncs[gEventFallbackScriptIndex];
     return ((s32 (*)(s32))f->fn)(idx);
 }
 

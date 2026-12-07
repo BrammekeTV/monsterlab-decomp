@@ -19,7 +19,7 @@ extern f32 lbl_805FDB00;                                          // 0x805FDB00 
 extern f32 lbl_805FDB08;                                          // 0x805FDB08 (float)
 extern f32 lbl_803C6A4C[3];                                       // 0x803C6A4C
 extern u8  lbl_803C6A38[];                                        // 0x803C6A38
-extern u8* lbl_803C6A58[3];                                       // 0x803C6A58 (door table)
+extern u8* gRobotDoorTable[3];                                       // 0x803C6A58 (door table)
 
 // 0x80090210
 // Adds dt to the float at +0x8C; when it reaches lbl_805FDAA0, signal the game flow.
@@ -77,7 +77,7 @@ void fn_80091CB8(void) {
 // Resets a door-record: unregisters its table slot (+0x8) and clears state/timer.
 void RobotEvolutionDoor_Reset(u8* p) {
     s32 idx = *(s32*)(p + 0x8);
-    if (idx != -1) lbl_803C6A58[idx] = NULL;
+    if (idx != -1) gRobotDoorTable[idx] = NULL;
     *(s32*)(p + 0x0) = 0;
     *(s32*)(p + 0x4) = -1;
     *(s32*)(p + 0x8) = -1;
@@ -107,7 +107,7 @@ void RobotEvolutionDoor_SendClose(u8* p, s32 /*unused*/) {
 // Finds the door-table entry whose first word equals key (NULL if none).
 static u8* RobotDoorFind(u32 key) {
     for (s32 i = 0; i < 3; i++) {
-        u8* e = lbl_803C6A58[i];
+        u8* e = gRobotDoorTable[i];
         if (*(u32*)e == key) return e;
     }
     return NULL;

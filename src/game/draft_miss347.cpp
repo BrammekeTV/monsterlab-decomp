@@ -41,8 +41,8 @@ extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
 extern u8   gSgDrawStats[];         // 0x804129E8
 extern u8   lbl_804785B8[];         // 0x804785B8 (0x30-byte matrices)
 extern f32  lbl_8047B5B8[];         // 0x8047B5B8 (4-float records)
-extern u8   lbl_8047D378[];         // 0x8047D378 (0x120-byte debug draw vertex buffer)
-extern u8   lbl_8047D498[];         // 0x8047D498 (34 x 0x10-byte colour/vertex records)
+extern u8   gDebugDrawVertexBuffer[];         // 0x8047D378 (0x120-byte debug draw vertex buffer)
+extern u8   gBeamRingVerts[];         // 0x8047D498 (34 x 0x10-byte colour/vertex records)
 extern u8   lbl_805F95D0;           // 0x805F95D0
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
@@ -172,10 +172,10 @@ void Vec4ClampBetween(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
 // Fills the 0x120-byte debug vertex buffer with a quarter-circle arc (16 steps of sin/cos, w = 1),
 // then duplicates the first arc point at +0x110.
 void DebugDraw_BuildArc(void) {
-    u8* p = lbl_8047D378 + 0x10;
-    *(f32*)(lbl_8047D378 + 0x4) = 0.0f;
-    *(f32*)(lbl_8047D378 + 0x8) = 0.0f;
-    *(f32*)(lbl_8047D378 + 0xC) = 0.0f;
+    u8* p = gDebugDrawVertexBuffer + 0x10;
+    *(f32*)(gDebugDrawVertexBuffer + 0x4) = 0.0f;
+    *(f32*)(gDebugDrawVertexBuffer + 0x8) = 0.0f;
+    *(f32*)(gDebugDrawVertexBuffer + 0xC) = 0.0f;
     for (s32 i = 1; i <= 0x10; i++) {
         f32 ang = 1.5707964f * (0.25f * (f32)i);
         f32 c = cosf(ang);
@@ -185,7 +185,7 @@ void DebugDraw_BuildArc(void) {
         *(f32*)(p + 0xC) = 1.0f;
         p += 0x10;
     }
-    u8* b = lbl_8047D378;
+    u8* b = gDebugDrawVertexBuffer;
     s32 w0 = *(s32*)(b + 0x10);
     f32 f1 = *(f32*)(b + 0x14);
     f32 f2 = *(f32*)(b + 0x18);
@@ -229,7 +229,7 @@ void Fog_ApplyRecord(u8* arg0) {
 // Fills the 34-record ring vertex table with sin/cos pairs (even steps give w = 0, odd w = 1) and
 // duplicates the first two records at +0x200.
 void Beam_BuildRingVerts(void) {
-    u8* p = lbl_8047D498;
+    u8* p = gBeamRingVerts;
     for (s32 i = 0; i < 0x22; i += 2) {
         f32 ang = 1.5707964f * (0.25f * (f32)i);
         f32 c = cosf(ang);
@@ -242,7 +242,7 @@ void Beam_BuildRingVerts(void) {
         *(f32*)(p + 0x1C) = 1.0f;
         p += 0x20;
     }
-    u8* b = lbl_8047D498;
+    u8* b = gBeamRingVerts;
     s32 w0 = *(s32*)(b + 0x0);
     f32 f5 = *(f32*)(b + 0x4);
     f32 f4 = *(f32*)(b + 0x8);
