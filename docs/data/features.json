@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "01:53",
+   "text": "Milestone: every one of the game's 8548 routines is now accounted for in our code, and the last four calls that pointed at missing routines (in the battle flow and the lab books) now reach the right ones."
+  },
+  {
+   "date": "2026-12-07",
    "time": "01:45",
    "text": "The last 7 small script routines with branches are decompiled (round 37)."
   },
