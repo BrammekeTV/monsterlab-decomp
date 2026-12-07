@@ -42,7 +42,7 @@ void  Quat_GetMatrixAxis(f32* out, u8* quat);                               // 0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180
 void  fn_801B7020(u8* p);                                            // 0x801B7020
 u8*   CollisionPrimitive_Construct(u8* obj, u8* src, s32 n);                          // 0x801ACFC4 (returns obj; r4/r5 go on to its init call)
-void* fn_801ACCA0(u8* obj, s32 mode);                                // 0x801ACCA0
+void* CollisionPrimitive_Delete(u8* obj, s32 mode);                                // 0x801ACCA0
 void  CastleSaw_PropMap_DestroyNode(u8* self, u8* node);                               // 0x800A23FC
 
 extern s32 gScreenWidth;
@@ -383,7 +383,7 @@ s32 AstralAvatar_TestClearance(u8* p, u8* q, f32* out) {
         }
     }
     *out = best;
-    fn_801ACCA0(query, 0);
+    CollisionPrimitive_Delete(query, 0);
     return result;
 }
 

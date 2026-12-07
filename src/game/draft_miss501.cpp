@@ -17,7 +17,7 @@ extern "C" {
 
 // 0x80148498
 // Resets a two-buffer record: frees both buffers, clears the count, frees the object if del > 0.
-void * fn_80148498(u8 * p, s32 del) {
+void * KPADRingBuffer_Delete(u8 * p, s32 del) {
     if (p != NULL) {
         u8 * buf4 = *(u8**)(p + 0x4);
         *(void**)(p + 0x0) = lbl_8037617C;

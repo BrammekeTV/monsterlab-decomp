@@ -36,7 +36,7 @@ extern "C" {
 
 // Writes the object's vtable and part array, then runs its virtual slot 0xC.
 // 0x8020EAD4
-u8* fn_8020EAD4(u8* arg0) {
+u8* XNonInventoryMonster_Construct(u8* arg0) {
     MonsterCtor(arg0);
     *(void**)arg0 = lbl_80388DC0;
     __construct_array(arg0 + 0x4C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);

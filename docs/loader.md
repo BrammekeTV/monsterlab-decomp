@@ -652,7 +652,7 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 
 | Offset | Field | Reader |
 |---|---|---|
-| `0x000` | vtable slot (build-time address; the constructor for the type stores the real one) | `Entity_Construct`, `fn_8006F61C`, `fn_800690D4`, ... |
+| `0x000` | vtable slot (build-time address; the constructor for the type stores the real one) | `Entity_Construct`, `Entity_Static_Construct`, `Entity_Prop_Construct`, ... |
 | `0x004` | record (below) | `Entity_ConstructByType`, `Entity_Construct` |
 | `0x08C` | part container: `{+0x08 entity, +0x0C items, +0x10 count}`; an item (group) has `{+0x04 container, +0x08 key, +0x20 flags, +0x24 parts, +0x28 count}`; a part is a collision shape of 0x40 bytes and gets its vtable by kind: `{vtable slot, word, +0x08 definition, +0x0C kind, +0x10 entity, +0x14 / +0x20 position now and before, +0x2C key, +0x30 bone hash, +0x34 bone index, +0x3C radius}`; its definition (often in zone 0) is `{kind, key, bone hash, +0x0C offset (3 floats), +0x24 radius}`. What a kind adds after +0x40 is not converted (only kind 0, the sphere, is used in the first levels) | `fn_8012F6B0`, `fn_801B1778`, `CollisionPrimitive_Sphere_UpdateTransform`, `CollisionShape_BuildWorldTransform` |
 | `0x090` | scene object (below) | `Entity_ConstructByType` |
@@ -662,8 +662,8 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 | `0x0C8`, `0x0D4` | start position and rotation (Euler angles, three floats each). An entity that starts through `GameEntity_Reset` (characters, props, trigger volumes) copies the position to its record and builds the record's quaternion from the angles. Converted for every entity type: without the angles a character turned in the level file (a battle's enemy) faces the default way | `Entity_Reset`, `EntityRefreshLinks` |
 | `0x0A4` | state machine holder `{machine, object}`; the machine's definition goes to `FSM_Fixup` | `Entity_ConstructByType` |
 | `0x0B0` | child list: nodes `{+0x04 entity, +0x08 next}` | `Entity_ConstructByType` |
-| `0x158` | float | `fn_800690D4` |
-| `0x194`, `0x1A4` | more part containers and their count; `0x1A8` | `Entity_ConstructByType`, `fn_800690D4` |
+| `0x158` | float | `Entity_Prop_Construct` |
+| `0x194`, `0x1A4` | more part containers and their count; `0x1A8` | `Entity_ConstructByType`, `Entity_Prop_Construct` |
 | `0x1B0` | flags | `Entity_ConstructByType` |
 
 The record at `+0x04` is 0x40 bytes: two vectors of three floats and a 1.0 (`Entity_Construct` resets
@@ -715,7 +715,7 @@ Every entity also has, read by code that is not part of the level start:
 
 ### Props (entity type 6)
 
-A prop is the entity class with vtable `lbl_8035A0B4` (constructor `fn_800690D4`); the type is the
+A prop is the entity class with vtable `lbl_8035A0B4` (constructor `Entity_Prop_Construct`); the type is the
 byte at `+0x34` of the record. `empty_level.sir`'s player object is one. On top of the fields
 above, the loader converts what the methods of that vtable read:
 
@@ -1054,11 +1054,11 @@ Read when the first map level (`village_level.sir`) starts:
   pool its model comes from (`fn_80063D6C` looks it up in zone 0's pool table: `coffin`), `+0x108..+0x118`
   five sound objects, `+0x148` flags, `+0x14C` an object (not typed), `+0x150` four floats and a duration.
   Not converted: the pointers at `+0x4C` and `+0x54` (no reader found yet).
-- **Entity types** (the byte at `+0x34` of the record): types `0x0C` (`fn_8004E684`, arena props), `0x0F` (`fn_8006CCC4`) and `0x10` derive from
+- **Entity types** (the byte at `+0x34` of the record): types `0x0C` (`Entity_CompositeCharacterPart_Construct`, arena props), `0x0F` (`Entity_Hazard_Prop_Construct`) and `0x10` derive from
   the prop and are converted like one. A pooled entity has no record in the file; its type is the pool
   table entry's `+0x1C`. Every entity's position at `+0xC8` and the record's `+0x28` are converted:
   `EntityRefreshLinks` wakes a sleeping entity (vtable slot 0x30) only when `+0x28 > 0` and the position
-  lies in a loaded zone's box. Types 8 (`fn_8006D2D0`, trigger volume) and 9 (`Entity_Trigger_Script_Construct`) have fields
+  lies in a loaded zone's box. Types 8 (`Entity_Sensor_Construct`, trigger volume) and 9 (`Entity_Trigger_Script_Construct`) have fields
   behind the common part: `+0x1BC` a float, `+0x1C4` four action words, `+0x1FE` a u16, `+0x204` a filter
   (`EntityFilter_Passes`: `+0x00` list of ids, `+0x04` / `+0x08` its length as entity or definition ids, `+0x0C`
   flags), `+0x208` a word.

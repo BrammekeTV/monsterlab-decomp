@@ -168,7 +168,7 @@ extern "C" {
 // every triple in +0x8F..+0x17C, builds 2 x 11 sub-objects (+0x1D0..), six named spike slots (each
 // with a zeroed position/direction and its name written by SysSprintf) and the six axis directions
 // (+0x188..+0x1C4). Returns the object.
-u8* fn_800D02C0(u8* self) {
+u8* GestureTest_Construct(u8* self) {
     ExperimentBase_Construct(self, 2);
 
     u8 b = *(u8*)(self + 0x8E);

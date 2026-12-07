@@ -72,7 +72,7 @@ void DebugCombatOMaticOptionsMenu(u8* p);                                       
 
 void* CombatOMatic_GetChargeCallback(void* a0, s32 idx, s32 kind);                                 // 0x80043910
 
-void  fn_800445E4(u8* p);                                                       // 0x800445E4
+void  HudPowerMeter_Construct(u8* p);                                                       // 0x800445E4
 
 u8*   HudPowerMeter_Delete(u8* p, s32 del);                                              // 0x800445F4
 
@@ -388,7 +388,7 @@ u32 /*0x06*/ CombatPartZonesAreLoaded(void) {
 // Battle scene constructor: two element arrays, then the camera/target slot tables cleared.
 u8* BattleScene_Init(u8* arg0) {
     __construct_array(arg0, (void (*)(void))fn_80044C58, (void (*)(void))fn_80044C7C, 0x148, 2);
-    __construct_array(arg0 + 0x290, (void (*)(void))fn_800445E4, (void (*)(void))HudPowerMeter_Delete, 0xBC, 2);
+    __construct_array(arg0 + 0x290, (void (*)(void))HudPowerMeter_Construct, (void (*)(void))HudPowerMeter_Delete, 0xBC, 2);
     *(s32*)(arg0 + 0x4EC) = 2;
     *(s32*)(arg0 + 0x408) = 0;
     *(s32*)(arg0 + 0x4D4) = 0;
@@ -1387,9 +1387,9 @@ typedef void* (*VGetFn)(void* self);
 typedef s32 (*VIntFn)(void* self);
 
 extern "C" {
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 
-void  fn_8020EA84(u8* a3);                              // 0x8020EA84
+void  XIBasePart_Construct(u8* a3);                              // 0x8020EA84
 }
 
 extern u8 lbl_80359180[];
@@ -2020,11 +2020,11 @@ s32 LimbNameAnimSetIndex(u8* arg0) {
 // 0x8004E684
 // Init for the object: runs the base init, resets the vtable pair and the float/flag fields,
 // and if the child at +4 exists, sets bit 0x1000 on it and its state byte to 0xC.
-u8* fn_8004E684(u8* p, s32 a, u8* b, s32 c) {
+u8* Entity_CompositeCharacterPart_Construct(u8* p, s32 a, u8* b, s32 c) {
     u8* child;
 
-    fn_800690D4(p, a, b, c);
-    fn_8020EA84(p + 0x264);
+    Entity_Prop_Construct(p, a, b, c);
+    XIBasePart_Construct(p + 0x264);
     child = *(u8**)(p + 0x4);
     *(void**)(p + 0x0) = lbl_80359180;
     *(void**)(p + 0x264) = lbl_80359180 + 0xBC;

@@ -127,7 +127,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);       
 
 u8*   GameEntity_Delete(u8* p, s32 del);                                                            // 0x80062CE0 (base dtor)
 
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                                         // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                                         // 0x800690D4 (base ctor)
 
 u8*   fn_8006FBDC(void);                                                                      // 0x8006FBDC
 
@@ -3200,8 +3200,8 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
 // 0x80081AF4
 // Brain chunk constructor: base ctor, then zero the state block (+0x264..+0x2AC), default speed
 // from lbl_803464F0 at +0x2B0, vtable lbl_8035B068.
-u8* fn_80081AF4(u8* obj, s32 a, void* params, s32 b) {
-    fn_800690D4(obj, a, params, b);
+u8* BrainChunk_Construct(u8* obj, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(obj, a, params, b);
     f32 zero = 0.0f;
     *(s32*)(obj + 0x264) = 0;
     *(u8**)(obj + 0x0) = lbl_8035B068;
@@ -4241,9 +4241,9 @@ void fn_80086760(void) {
 }
 
 // 0x80086780
-void* fn_80086780(void* obj, s32 a, void* params, s32 b) {
+void* BrainHand_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(void**)p = lbl_8035B6C0;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;

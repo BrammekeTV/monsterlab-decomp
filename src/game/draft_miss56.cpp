@@ -15,7 +15,7 @@ s32   Experiment_GetGrade(void* ray);                                      // 0x
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 
-u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);               // 0x800C407C (base ctor)
+u8*   PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b);               // 0x800C407C (base ctor)
 void* memset(void* p, int c, size_t n);
 s32   fn_800CD4E8(u8* p);                                            // 0x800CD4E8
 s32   fn_800CD744(u8* p);                                           // 0x800CD744
@@ -27,7 +27,7 @@ void  fn_8017493C(void* p);                                         // 0x8017493
 void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
 void  AnimActor_InitSlots(void* p);                                         // 0x8018A5F4
 
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
 
 u32   MachineIsOn(void);
 s32   IsFull(void);
@@ -101,8 +101,8 @@ typedef u8* (*GetObjFn)(u8* self);
 // Constructor: base ctor, then runs twice with two successive vtables (lbl_8035D6D0 then
 // lbl_8035D3C0): sets flags |= 0x600000 at +0x15C, hides the vtable-slot-0xC object and clears
 // bit 1 (first pass also bit 0) of the flags at +0x20 of the object at +4.
-void* fn_800A610C(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    fn_800690D4(arg0, arg1, arg2, arg3);
+void* BuzzsawGate_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
     *(u8*)(arg0 + 0x264) = 0;
     *(void**)arg0 = lbl_8035D6D0;
     *(u8*)(arg0 + 0x265) = 0;
@@ -202,8 +202,8 @@ s32 GrowJuice_SweepSphereVsGroups(u8* arg0, u8* arg1, f32* arg2) {
 // Constructor: base ctor, then sets the vtable (lbl_8035F258), clears two fields and sets up the
 // 0x4B-slot ring container at +0x468 (head/tail -1, capacity 0x4B, slots at +0x480) plus 50
 // zeroed words at +0x39C.
-void* fn_800C8C8C(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    fn_800C407C(arg0, arg1, arg2, arg3);
+void* Stitching_Tile_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+    PathTrackPiece_Construct(arg0, arg1, arg2, arg3);
     *(s32*)(arg0 + 0x394) = 0;
     *(void**)arg0 = lbl_8035F258;
     *(s32*)(arg0 + 0x398) = 0;

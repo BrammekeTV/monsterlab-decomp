@@ -5,7 +5,7 @@
 extern "C" {
 s32  RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 
-void fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 
 s32  CheckBugSound(void);
 void ResetCounter(void);
@@ -88,9 +88,9 @@ void SawPathTree_EqualRange(u8** out, u8* head, s32* keyPtr) {
 // 0x800AAEE8
 // Constructor: base ctor, vtable lbl_8035D950, zeroes the float fields 0x264..0x284 and the
 // integer fields 0x290/0x294. Returns the object.
-void* fn_800AAEE8(void* obj, s32 a, void* params, s32 b) {
+void* GrowJuiceProjectile_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(f32*)(p + 0x264) = 0.0f;
     *(void**)(p + 0x0) = lbl_8035D950;
     *(f32*)(p + 0x268) = 0.0f;

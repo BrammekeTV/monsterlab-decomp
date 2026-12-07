@@ -36,7 +36,7 @@ void  CharacterFireSlotTriggers(u8* obj, s32 slot, u8* other);              // 0
 u32   fn_80053ACC(u8* c, s32 mask);                           // 0x80053ACC
 void  fn_80053AE8(u8* a3, s32 a4);                            // 0x80053AE8
 u32   fn_80054A30(u8* c);                                     // 0x80054A30
-void  fn_8005678C(u8* a3);                                    // 0x8005678C
+void  CollisionPrimitive_LineSeg_ConstructEmpty(u8* a3);                                    // 0x8005678C
 u8*   CollisionPrimitive_LineSeg_Delete(u8* p, s32 del);                            // 0x800567A4
 void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
 void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
@@ -209,7 +209,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
         if (arg0 == *(u8**)(*(u8**)gWorldState + 8)) {
             // Player character: sweep from the previous to the current position first.
             u8 query[0x6C], sweepA[0x6C], sweepB[0x6C];
-            fn_8005678C(query);
+            CollisionPrimitive_LineSeg_ConstructEmpty(query);
             *(s32*)(query + 0xC) = 5;
             RayHitInit(sweepA);
             RayHitInit(sweepB);

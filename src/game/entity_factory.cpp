@@ -4,53 +4,53 @@
 
 extern "C" {
 void* ObjAlloc(u32 size);                       // 0x801D4414
-void* fn_80076AB8(void* obj, s32 a, void* params, s32 b);
-void* fn_8007AFC4(void* obj, s32 a, void* params, s32 b);
-void* fn_80081AF4(void* obj, s32 a, void* params, s32 b);
-void* fn_80083A6C(void* obj, s32 a, void* params, s32 b);
-void* fn_80085AD8(void* obj, s32 a, void* params, s32 b);
-void* fn_80086780(void* obj, s32 a, void* params, s32 b);
-void* fn_8008B430(void* obj, s32 a, void* params, s32 b);
-void* fn_8008C9F8(void* obj, s32 a, void* params, s32 b);
-void* fn_8008CBB0(void* obj, s32 a, void* params, s32 b);
-void* fn_8009848C(void* obj, s32 a, void* params, s32 b);
-void* fn_80098568(void* obj, s32 a, void* params, s32 b);
-void* fn_80098664(void* obj, s32 a, void* params, s32 b);
-void* fn_80098BD8(void* obj, s32 a, void* params, s32 b);
-void* fn_80098DA8(void* obj, s32 a, void* params, s32 b);
-void* fn_8009B19C(void* obj, s32 a, void* params, s32 b);
-void* fn_8009C2C8(void* obj, s32 a, void* params, s32 b);
-void* fn_8009D834(void* obj, s32 a, void* params, s32 b);
-void* fn_8009E164(void* obj, s32 a, void* params, s32 b);
-void* fn_800A34C0(void* obj, s32 a, void* params, s32 b);
-void* fn_800A38F4(void* obj, s32 a, void* params, s32 b);
-void* fn_800A5DD4(void* obj, s32 a, void* params, s32 b);
-void* fn_800A6008(void* obj, s32 a, void* params, s32 b);
-void* fn_800A610C(void* obj, s32 a, void* params, s32 b);
-void* fn_800A6538(void* obj, s32 a, void* params, s32 b);
-void* fn_800AAEE8(void* obj, s32 a, void* params, s32 b);
-void* fn_800ABE10(void* obj, s32 a, void* params, s32 b);
-void* fn_800ACD24(void* obj, s32 a, void* params, s32 b);
+void* Entity_SpiritToken_Construct(void* obj, s32 a, void* params, s32 b);
+void* WeldingGun_Construct(void* obj, s32 a, void* params, s32 b);
+void* BrainChunk_Construct(void* obj, s32 a, void* params, s32 b);
+void* BrainHead_Construct(void* obj, s32 a, void* params, s32 b);
+void* BrainPowerUp_Construct(void* obj, s32 a, void* params, s32 b);
+void* BrainHand_Construct(void* obj, s32 a, void* params, s32 b);
+void* BrazierWand_Construct(void* obj, s32 a, void* params, s32 b);
+void* BrazierBowl_Construct(void* obj, s32 a, void* params, s32 b);
+void* BrazierSymbol_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_ReactorLeakScrew_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_ReactorLeakBolt_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_ReactorLeakLight_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_ReactorLeakHammer_Construct(void* obj, s32 a, void* params, s32 b);
+void* ReactorHeart_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_AstralTile_Construct(void* obj, s32 a, void* params, s32 b);
+void* AstralAvatar_Construct(void* obj, s32 a, void* params, s32 b);
+void* AstralObstacle_Construct(void* obj, s32 a, void* params, s32 b);
+void* AstralPickUp_Construct(void* obj, s32 a, void* params, s32 b);
+void* SawTrack_Construct(void* obj, s32 a, void* params, s32 b);
+void* SawPath_Construct(void* obj, s32 a, void* params, s32 b);
+void* BuzzsawObstacle_Construct(void* obj, s32 a, void* params, s32 b);
+void* BuzzsawQuicksand_Construct(void* obj, s32 a, void* params, s32 b);
+void* BuzzsawGate_Construct(void* obj, s32 a, void* params, s32 b);
+void* SawBlade_Construct(void* obj, s32 a, void* params, s32 b);
+void* GrowJuiceProjectile_Construct(void* obj, s32 a, void* params, s32 b);
+void* GrowJuiceSeed_Construct(void* obj, s32 a, void* params, s32 b);
+void* GrowJuiceLauncher_Construct(void* obj, s32 a, void* params, s32 b);
 void* GrowJuiceTentacle_Construct(void* obj, s32 a, void* params, s32 b);
-void* fn_800AF568(void* obj, s32 a, void* params, s32 b);
-void* fn_800B068C(void* obj, s32 a, void* params, s32 b);
-void* fn_800B1498(void* obj, s32 a, void* params, s32 b);
-void* fn_800B1EDC(void* obj, s32 a, void* params, s32 b);
-void* fn_800B5E64(void* obj, s32 a, void* params, s32 b);
-void* fn_800B7934(void* obj, s32 a, void* params, s32 b);
-void* fn_800B7A08(void* obj, s32 a, void* params, s32 b);
-void* fn_800B7E34(void* obj, s32 a, void* params, s32 b);
-void* fn_800B8C54(void* obj, s32 a, void* params, s32 b);
-void* fn_800BC99C(void* obj, s32 a, void* params, s32 b);
-void* fn_800BD894(void* obj, s32 a, void* params, s32 b);
-void* fn_800BE308(void* obj, s32 a, void* params, s32 b);
-void* fn_800BF654(void* obj, s32 a, void* params, s32 b);
-void* fn_800C5F84(void* obj, s32 a, void* params, s32 b);
-void* fn_800C8C8C(void* obj, s32 a, void* params, s32 b);
-void* fn_800CC108(void* obj, s32 a, void* params, s32 b);
-void* fn_800CC1C8(void* obj, s32 a, void* params, s32 b);
-void* fn_800CC71C(void* obj, s32 a, void* params, s32 b);
-void* fn_800CD8EC(void* obj, s32 a, void* params, s32 b);
+void* GrowJuiceWeapon_Construct(void* obj, s32 a, void* params, s32 b);
+void* GrowJuiceWeaponBase_Construct(void* obj, s32 a, void* params, s32 b);
+void* GrowJuiceHeart_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_GrowJuiceHeartVine_Construct(void* obj, s32 a, void* params, s32 b);
+void* ArmWrestleArm_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_ArmWrestleBolt_Construct(void* obj, s32 a, void* params, s32 b);
+void* ArmWrestleHand_Construct(void* obj, s32 a, void* params, s32 b);
+void* ArmWrestleMechArm_Construct(void* obj, s32 a, void* params, s32 b);
+void* ArmWrestleLightBase_Construct(void* obj, s32 a, void* params, s32 b);
+void* MysticBrewGhost_Construct(void* obj, s32 a, void* params, s32 b);
+void* MysticBrewPowerUp_Construct(void* obj, s32 a, void* params, s32 b);
+void* MysticBrewProjectile_Construct(void* obj, s32 a, void* params, s32 b);
+void* Entity_MysticBrewVortex_Construct(void* obj, s32 a, void* params, s32 b);
+void* Stitching_Bug_Construct(void* obj, s32 a, void* params, s32 b);
+void* Stitching_Tile_Construct(void* obj, s32 a, void* params, s32 b);
+void* Staple_Construct(void* obj, s32 a, void* params, s32 b);
+void* Stitching_Reticle_Construct(void* obj, s32 a, void* params, s32 b);
+void* Stitching_Aim_Construct(void* obj, s32 a, void* params, s32 b);
+void* StitchingBackground_Construct(void* obj, s32 a, void* params, s32 b);
 }
 
 // 0x80071BB4
@@ -119,7 +119,7 @@ extern "C" void* CreateEntityByType(void* mem, u32 typeHash, void* params) {
     case 0xF728CD70:   // "saw_path_13_eA"
     case 0xFA3AD458:   // "saw_path_12_hA"
     case 0xFD9614F2:   // "saw_path_06_eA"
-        size = 0x368; ctor = fn_800A38F4; break;
+        size = 0x368; ctor = SawPath_Construct; break;
     case 0x05B0C2D7:   // "astral_curvedA"
     case 0x24372DE8:   // "astral_curved_03A"
     case 0x3D2C1CA9:   // "astral_curved_02A"
@@ -127,25 +127,25 @@ extern "C" void* CreateEntityByType(void* mem, u32 typeHash, void* params) {
     case 0x5FADEF6C:   // "astral_tunnelA"
     case 0x8EA754DA:   // "astral_tunnel_endA"
     case 0xF38B6965:   // "astral_tunnel_lA"
-        size = 0x2B8; ctor = fn_8009B19C; break;
+        size = 0x2B8; ctor = Entity_AstralTile_Construct; break;
     case 0x05C5F486:   // "saw_track_01A"
-        size = 0x2A8; ctor = fn_800A34C0; break;
+        size = 0x2A8; ctor = SawTrack_Construct; break;
     case 0x08844BC7:   // "mystic_marker_03A"
     case 0x119F7A86:   // "mystic_marker_02A"
     case 0x3AB22945:   // "mystic_marker_01A"
     case 0x47C5DD00:   // "mystic_marker_04A"
-        size = 0x298; ctor = fn_800BD894; break;
+        size = 0x298; ctor = MysticBrewPowerUp_Construct; break;
     case 0x0BE4259C:   // "grow_juice_heartA"
-        size = 0x270; ctor = fn_800B1498; break;
+        size = 0x270; ctor = GrowJuiceHeart_Construct; break;
     case 0x0C46F507:   // "grow_juice_tube1A"
     case 0x276BA6C4:   // "grow_juice_tube2A"
     case 0x3E709785:   // "grow_juice_tube3A"
     case 0x430763C0:   // "grow_juice_tube6A"
     case 0x682A3003:   // "grow_juice_tube5A"
     case 0x71310142:   // "grow_juice_tube4A"
-        size = 0x280; ctor = fn_800ACD24; break;
+        size = 0x280; ctor = GrowJuiceLauncher_Construct; break;
     case 0x1C88E0AB:   // "brain_chunksA"
-        size = 0x2C8; ctor = fn_80081AF4; break;
+        size = 0x2C8; ctor = BrainChunk_Construct; break;
     case 0x3A8BE3CB:   // "staple_tile_endA"
     case 0x59B9FFDB:   // "staple_tile_startA"
     case 0x6B2F9F75:   // "staple_tile_18A"
@@ -166,106 +166,106 @@ extern "C" void* CreateEntityByType(void* mem, u32 typeHash, void* params) {
     case 0xECB783BA:   // "staple_tile_17A"
     case 0xED75E98D:   // "staple_tile_07A"
     case 0xF5ACB2FB:   // "staple_tile_16A"
-        size = 0x5B0; ctor = fn_800C8C8C; break;
+        size = 0x5B0; ctor = Stitching_Tile_Construct; break;
     case 0x5C07B860:   // "light_baseA"
-        size = 0x2B0; ctor = fn_800B8C54; break;
+        size = 0x2B0; ctor = ArmWrestleLightBase_Construct; break;
     case 0x64073331:   // "astral_avatar"
-        size = 0x408; ctor = fn_8009C2C8; break;
+        size = 0x408; ctor = AstralAvatar_Construct; break;
     case 0x677E3F1B:   // "saw_gate_01A"
-        size = 0x268; ctor = fn_800A610C; break;
+        size = 0x268; ctor = BuzzsawGate_Construct; break;
     case 0x67B779E5:   // "castle_good_ballA"
     case 0x8F25BB8A:   // "castle_water_ballA"
     case 0xA65DCF50:   // "castle_air_symbolA"
     case 0xB57069FE:   // "castle_earth_symbolA"
     case 0xBAA6441F:   // "castle_fire_ballA"
     case 0xF3B2D25E:   // "castle_bad_symbolA"
-        size = 0x318; ctor = fn_8008CBB0; break;
+        size = 0x318; ctor = BrazierSymbol_Construct; break;
     case 0x6D3BDFAA:   // "grow_juice_gunA"
-        size = 0x2C0; ctor = fn_800AF568; break;
+        size = 0x2C0; ctor = GrowJuiceWeapon_Construct; break;
     case 0x7279AE1E:   // "castle_brazier_bowlA"
-        size = 0x270; ctor = fn_8008C9F8; break;
+        size = 0x270; ctor = BrazierBowl_Construct; break;
     case 0x7CA3BE1C:   // "mystic_projectileA"
-        size = 0x298; ctor = fn_800BE308; break;
+        size = 0x298; ctor = MysticBrewProjectile_Construct; break;
     case 0x7D4CAD3F:   // "stapling_bugA"
-        size = 0x278; ctor = fn_800C5F84; break;
+        size = 0x278; ctor = Stitching_Bug_Construct; break;
     case 0x7E1D3A03:   // "staple_bg_01A"
-        size = 0x270; ctor = fn_800CD8EC; break;
+        size = 0x270; ctor = StitchingBackground_Construct; break;
     case 0x7EABE956:   // "grow_juice_tentacles2A"
-        size = 0x268; ctor = fn_800B1EDC; break;
+        size = 0x268; ctor = Entity_GrowJuiceHeartVine_Construct; break;
     case 0x8033D138:   // "reactor_lightsA"
-        size = 0x268; ctor = fn_80098664; break;
+        size = 0x268; ctor = Entity_ReactorLeakLight_Construct; break;
     case 0x832EC9EB:   // "castle_arc_welderA"
-        size = 0x398; ctor = fn_8007AFC4; break;
+        size = 0x398; ctor = WeldingGun_Construct; break;
     case 0x861FD133:   // "grow_juice_weaponA"
-        size = 0x2A8; ctor = fn_800AAEE8; break;
+        size = 0x2A8; ctor = GrowJuiceProjectile_Construct; break;
     case 0x865516BB:   // "spirit_note4A"
     case 0x9F4E27FA:   // "spirit_note5A"
     case 0xA9C19A04:   // "spirit_noteA"
     case 0xC914807C:   // "spirit_note3A"
     case 0xD00FB13D:   // "spirit_note2A"
-        size = 0x278; ctor = fn_80076AB8; break;
+        size = 0x278; ctor = Entity_SpiritToken_Construct; break;
     case 0x88CB4979:   // "astral_obstacle_06A"
     case 0xA3E61ABA:   // "astral_obstacle_05A"
     case 0xBAFD2BFB:   // "astral_obstacle_04A"
     case 0xC78ADFBE:   // "astral_obstacle_01A"
     case 0xECA78C7D:   // "astral_obstacle_02A"
     case 0xF5BCBD3C:   // "astral_obstacle_03A"
-        size = 0x280; ctor = fn_8009D834; break;
+        size = 0x280; ctor = AstralObstacle_Construct; break;
     case 0x8D6957B0:   // "saw_slow_01A"
-        size = 0x268; ctor = fn_800A6008; break;
+        size = 0x268; ctor = BuzzsawQuicksand_Construct; break;
     case 0x8E7FD4E3:   // "wrestling_arm_handA"
-        size = 0x280; ctor = fn_800B7A08; break;
+        size = 0x280; ctor = ArmWrestleHand_Construct; break;
     case 0x92532DB8:   // "reactor_boltsA"
-        size = 0x280; ctor = fn_80098568; break;
+        size = 0x280; ctor = Entity_ReactorLeakBolt_Construct; break;
     case 0x93226470:   // "wrestling_arm_bolt01A"
     case 0xA11406F2:   // "wrestling_arm_bolt03A"
     case 0xB80F37B3:   // "wrestling_arm_bolt02A"
-        size = 0x268; ctor = fn_800B7934; break;
+        size = 0x268; ctor = Entity_ArmWrestleBolt_Construct; break;
     case 0x9B50E644:   // "stapling_gunA"
-        size = 0x7D8; ctor = fn_800CC71C; break;
+        size = 0x7D8; ctor = Stitching_Aim_Construct; break;
     case 0x9E8C9E77:   // "mystic_vortexA"
-        size = 0x270; ctor = fn_800BF654; break;
+        size = 0x270; ctor = Entity_MysticBrewVortex_Construct; break;
     case 0xA2D827D5:   // "staplesA"
-        size = 0x278; ctor = fn_800CC108; break;
+        size = 0x278; ctor = Staple_Construct; break;
     case 0xA93CF6EC:   // "saw_track_endA"
     case 0xEEA13AE2:   // "saw_track_startA"
-        size = 0x2A8; ctor = fn_800A34C0; break;
+        size = 0x2A8; ctor = SawTrack_Construct; break;
     case 0xAB868DB8:   // "saw_obstacle_01A"
-        size = 0x268; ctor = fn_800A5DD4; break;
+        size = 0x268; ctor = BuzzsawObstacle_Construct; break;
     case 0xB2E0CC76:   // "brain_bodyA"
-        size = 0x290; ctor = fn_80083A6C; break;
+        size = 0x290; ctor = BrainHead_Construct; break;
     case 0xB8E87466:   // "goo_armA"
-        size = 0x310; ctor = fn_800B5E64; break;
+        size = 0x310; ctor = ArmWrestleArm_Construct; break;
     case 0xB90A07A0:   // "wrestling_armA"
-        size = 0x2F0; ctor = fn_800B7E34; break;
+        size = 0x2F0; ctor = ArmWrestleMechArm_Construct; break;
     case 0xBA7D0996:   // "grow_juice_seedsA"
-        size = 0x2A8; ctor = fn_800ABE10; break;
+        size = 0x2A8; ctor = GrowJuiceSeed_Construct; break;
     case 0xBAC5C3F2:   // "grow_juice_gun02A"
-        size = 0x2E0; ctor = fn_800B068C; break;
+        size = 0x2E0; ctor = GrowJuiceWeaponBase_Construct; break;
     case 0xC0DE24D7:   // "reactor_heartA"
-        size = 0x2A0; ctor = fn_80098DA8; break;
+        size = 0x2A0; ctor = ReactorHeart_Construct; break;
     case 0xCF8BB4B3:   // "mystic_ghost02A"
     case 0xD69085F2:   // "mystic_ghost03A"
     case 0xE4A6E770:   // "mystic_ghost01A"
-        size = 0x2A8; ctor = fn_800BC99C; break;
+        size = 0x2A8; ctor = MysticBrewGhost_Construct; break;
     case 0xDCF3BBEC:   // "grow_juice_tentaclesA"
         size = 0x370; ctor = GrowJuiceTentacle_Construct; break;
     case 0xE188D328:   // "castle_brazier_wandA"
-        size = 0x4D0; ctor = fn_8008B430; break;
+        size = 0x4D0; ctor = BrazierWand_Construct; break;
     case 0xE1BE67D3:   // "reactor_hammerA"
-        size = 0x6F0; ctor = fn_80098BD8; break;
+        size = 0x6F0; ctor = Entity_ReactorLeakHammer_Construct; break;
     case 0xE50FB3E0:   // "brain_powerupA"
-        size = 0x290; ctor = fn_80085AD8; break;
+        size = 0x290; ctor = BrainPowerUp_Construct; break;
     case 0xE812600F:   // "reactor_screwsA"
-        size = 0x280; ctor = fn_8009848C; break;
+        size = 0x280; ctor = Entity_ReactorLeakScrew_Construct; break;
     case 0xEA744A2E:   // "brain_handA"
-        size = 0x270; ctor = fn_80086780; break;
+        size = 0x270; ctor = BrainHand_Construct; break;
     case 0xEAE9C331:   // "astral_pickupA"
-        size = 0x2A0; ctor = fn_8009E164; break;
+        size = 0x2A0; ctor = AstralPickUp_Construct; break;
     case 0xF543EFD5:   // "saw_bladeA"
-        size = 0x2B0; ctor = fn_800A6538; break;
+        size = 0x2B0; ctor = SawBlade_Construct; break;
     case 0xF8772B70:   // "stapling_reticleA"
-        size = 0x290; ctor = fn_800CC1C8; break;
+        size = 0x290; ctor = Stitching_Reticle_Construct; break;
     default:
         return NULL;
     }

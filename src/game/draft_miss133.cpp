@@ -1,5 +1,5 @@
-// Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, fn_800A79A0, fn_800B2384, ArmWrestleMechArm_UpdateMotion,
-// fn_800B9AA0, Stitching_Objects_ScoreStapleAim, fn_800CE480, ZoneMemory_ContainsAddress, IngredientsBook_Init, InventoryIcon_Lookup, fn_801191C8.
+// Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, GrowJuice_Construct, ArmWrestle_Construct, ArmWrestleMechArm_UpdateMotion,
+// MysticBrew_Construct, Stitching_Objects_ScoreStapleAim, Stitching_Construct, ZoneMemory_ContainsAddress, IngredientsBook_Init, InventoryIcon_Lookup, fn_801191C8.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -191,7 +191,7 @@ void SawBlade_CheckObstacles(u8* arg0, u8* arg1) {
 // 0x800A79A0
 // Constructor: base init (type 7), clears the state block, sets vtable lbl_8035D8B8, builds the two
 // sub-objects at +0x160 / +0x21C (registered with the global list), difficulty-scaled value at +0x150.
-u8* fn_800A79A0(u8* arg0) {
+u8* GrowJuice_Construct(u8* arg0) {
     s32 i;
     s8 mask[3];
     ExperimentBase_Construct(arg0, 7);
@@ -246,7 +246,7 @@ u8* fn_800A79A0(u8* arg0) {
 // 0x800B2384
 // Constructor: base init (type 10), clears the 4 records of 0x14 bytes at +0xBC, builds sub-objects
 // at +0x1F0/+0x2AC/+0x360/+0x460/+0x514 and +0x620, clears the float slots, then ArmWrestle_Init.
-u8* fn_800B2384(u8* arg0) {
+u8* ArmWrestle_Construct(u8* arg0) {
     u8* e;
     ExperimentBase_Construct(arg0, 0xA);
     *(void**)(arg0 + 0x4) = lbl_8035E2B8;
@@ -301,7 +301,7 @@ u8* fn_800B2384(u8* arg0) {
 // Constructor: base init (type 11), clears the state block (+0x94..+0x120, +0x124..+0x16C, +0x238,
 // +0x488), vtable lbl_8035E870, sub-object at +0x240 and +0x3BC; difficulty-indexed tuning values
 // (+0x3AC..+0x3B8) and a random counter at +0x12C within [lo, hi].
-u8* fn_800B9AA0(u8* arg0) {
+u8* MysticBrew_Construct(u8* arg0) {
     f32 pos[3];
     u8* target;
     s32 idx;
@@ -412,7 +412,7 @@ s32 Stitching_Objects_ScoreStapleAim(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
 // Constructor: base init (type 9), vtable lbl_8035F7B8, sub-objects at +0xA8/+0xF4/+0x2FFC/+0x3020,
 // sets the camera FOV from atan(10 * tan(0.4636) / 70), then (difficulty permitting) picks a random
 // drift speed (+0x94, random sign) and a random timer (+0x98); otherwise +0x98 = 500.
-u8* fn_800CE480(u8* arg0) {
+u8* Stitching_Construct(u8* arg0) {
     f32 lo, hi;
     ExperimentBase_Construct(arg0, 9);
     *(void**)(arg0 + 0x4) = lbl_8035F7B8;

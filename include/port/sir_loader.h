@@ -413,7 +413,7 @@ SirError LevelHeaderConvert(SirReloc* r, u8* hdr, u32 size);
 #define ENTITY_RECORD_SIZE   0x40
 #define ZONE_SYSTEM_USED     0x80    // of an object in the zone record's list +0x10: up to the last field with a known reader
 #define ANIM_PLAYER_HEAD     0x28    // of an animation player; its key pointers follow
-#define ENTITY_TYPE_PROP     6       // byte +0x34 of the record: a prop (constructor fn_800690D4)
+#define ENTITY_TYPE_PROP     6       // byte +0x34 of the record: a prop (constructor Entity_Prop_Construct)
 #define PROP_DEF_USED        0xC0    // of a prop's definition (entity +0x9C): up to the last field with a known reader
 #define POOL_TABLE_ENTRY     0x2C
 

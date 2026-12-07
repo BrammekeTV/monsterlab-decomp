@@ -10,7 +10,7 @@ extern "C" {
 
 extern "C" {
 void  operator_delete(void* p);                                   // 0x801D426C
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 void  TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC (base ctor, sets vtable at +0xC)
 void  TrackPieceGroups_Free(u8* p);                                         // 0x800C2388 (base cleanup)
 u8*   GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (deleting dtor)
@@ -141,10 +141,10 @@ void StitchingVec_Sub(u8* out, u8* a, u8* b) {
 }
 
 // 0x800CC108
-// Constructor: base init (fn_800690D4), vtable at +0x0, clears the flag byte at +0x264 and three floats at +0x268.
-void* fn_800CC108(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base init (Entity_Prop_Construct), vtable at +0x0, clears the flag byte at +0x264 and three floats at +0x268.
+void* Staple_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     f32 zero = lbl_805FE510;
     *(void**)(p + 0x0) = (void*)lbl_8035F55C;
     *(u8*)(p + 0x264) = 0;
@@ -165,10 +165,10 @@ u8* Staple_Delete(u8* p, s32 del) {
 }
 
 // 0x800CC1C8
-// Constructor: base init (fn_800690D4), vtable at +0x0, clears +0x264..+0x26C, sets the floats at +0x278 and +0x280..+0x288 to the zero constant, clears two flag bytes at +0x27C/+0x27D.
-void* fn_800CC1C8(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base init (Entity_Prop_Construct), vtable at +0x0, clears +0x264..+0x26C, sets the floats at +0x278 and +0x280..+0x288 to the zero constant, clears two flag bytes at +0x27C/+0x27D.
+void* Stitching_Reticle_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     f32 zero = lbl_805FE510;
     *(s32*)(p + 0x264) = 0;
     *(void**)(p + 0x0) = (void*)lbl_8035F46C;

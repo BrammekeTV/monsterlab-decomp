@@ -10,7 +10,7 @@ extern "C" {
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 void  ReactorFastener_UpdatePose(u8* p);                                         // 0x80097BFC
 f32 ReactorHeart_AddPressure(u8* obj, f32 v);                                // 0x800999B4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
@@ -321,9 +321,9 @@ void ReactorFastener_UpdateTimer(u8* p, f32 dt) {
 // Constructor: runs the base constructor, sets the vtable and the initial state fields
 // (+0x264 = 0, +0x268 = -1, flags at +0x26C/+0x26D/+0x26E = 0/0/1, timers +0x270/+0x274 = 0.0,
 // +0x278 = lbl_805FDBC8), and returns the object.
-extern "C" void* fn_8009848C(void* obj, s32 a, void* params, s32 b) {
+extern "C" void* Entity_ReactorLeakScrew_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(void**)(p + 0x0) = (void*)lbl_8035C3F0;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;

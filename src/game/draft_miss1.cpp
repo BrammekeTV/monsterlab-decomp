@@ -19,7 +19,7 @@ s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);              // 0x801EF8DC
 void   SysInit(void);
 void*  SysAllocMEM2Block(u32 size);                              // 0x801FAEB0
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
-u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8006F61C
+u8* Entity_Static_Construct(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8006F61C
 void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
 
 s32    Entity_GetZoneResourceIndex(u8* p);                                       // 0x801B5A60
@@ -209,8 +209,8 @@ void BufferFree(void* p) {
 // 0x800690D4
 // Constructor (returns p in r3, not used by callers): runs the base constructor, installs the vtable, flags the child at +4 (bit 0x40,
 // state 6), and resets the child's fields from this object when both extra arguments are set.
-void fn_800690D4(u8* p, s32 type, u8* a2, s32 a3) {
-    fn_8006F61C(p, type, a2, a3);
+void Entity_Prop_Construct(u8* p, s32 type, u8* a2, s32 a3) {
+    Entity_Static_Construct(p, type, a2, a3);
     u8* child = *(u8**)(p + 0x4);
     *(void**)(p + 0x0) = lbl_8035A0B4;
     if (child != NULL) {

@@ -45,7 +45,7 @@ s32   PartGetCurrentHealth(const PartInstance* p);                      // 0x802
 void  PartSetHealth(PartInstance* p, s32 hp);
 void  LimbStatusInit(u8** field, PartInstance** part);                  // 0x80214A58
 
-u8* fn_8020EAD4(u8* arg0);                                             // 0x8020EAD4
+u8* XNonInventoryMonster_Construct(u8* arg0);                                             // 0x8020EAD4
 void  Opponent_InitPartSlots(u8* dst, u8* src);                                    // 0x8020EDF0
 void  OwnedMonster_Delete(u8* p, s32 del);                                      // 0x8020EB44
 void  Battle_StoreFighters(u8* a, u8* b, u8* c);                                 // 0x8003E000
@@ -276,8 +276,8 @@ void fn_8003D964(u8* obj) {
     u8 b[0x13C];
     u8 t1[0x48];
     u8 t2[0x48];
-    fn_8020EAD4(a);
-    fn_8020EAD4(b);
+    XNonInventoryMonster_Construct(a);
+    XNonInventoryMonster_Construct(b);
     u8* tmpl = *(u8**)(gGameDb->data + 0x9180);
     memcpy(t1, tmpl + 0xd8, 0x48);
     *(s32*)(t1 + 0x14) = lbl_805F84E0;

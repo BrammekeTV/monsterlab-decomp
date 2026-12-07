@@ -8,7 +8,7 @@ extern "C" {
 
 extern "C" {
 void  operator_delete(void* p);                                         // 0x801D426C
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);      // 0x8006FA44
 void  SoundVoiceHandle_Release(s32 handle);                                          // 0x8020A398
@@ -70,10 +70,10 @@ s32 GrowJuiceWeaponBase_AddRound(u8* p, s32 value) {
 }
 
 // 0x800B1498
-// Constructor: base ctor fn_800690D4, then sets vtable lbl_8035DF40, clears +0x264, +0x268 and +0x26C.
-void* fn_800B1498(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035DF40, clears +0x264, +0x268 and +0x26C.
+void* GrowJuiceHeart_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0)   = lbl_8035DF40;
     *(s32*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = lbl_805FE0B0;
@@ -129,10 +129,10 @@ void GrowJuiceHeart_StartGooBubble(u32 a0) {
 }
 
 // 0x800B1EDC
-// Constructor: base ctor fn_800690D4, then sets vtable lbl_8035E038 and clears +0x264. Returns obj.
-void* fn_800B1EDC(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035E038 and clears +0x264. Returns obj.
+void* Entity_GrowJuiceHeartVine_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0)   = lbl_8035E038;
     *(s32*)(p + 0x264) = 0;
     return p;

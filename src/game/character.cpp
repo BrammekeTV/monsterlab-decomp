@@ -184,7 +184,7 @@ s32    WorldGetPhase(void* world);                                              
 
 void   WorldSendEvent(void* world, s32 id, int a, int b, int c);                                // 0x800D87EC
 
-u8*    fn_80062C80(u8* p, s32 type, u8* rec, s32 reset);                                                                      // 0x80062C80 (base ctor, returns this)
+u8*    Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                                      // 0x80062C80 (base ctor, returns this)
 
 extern u8          gGame[];                  // 0x803B53A0
 
@@ -376,7 +376,7 @@ void   RayQuerySetDir(u8* q, const Vec3* d);                     // 0x80055D80
 
 s32    WorldSweepGroundRay(void* world, f32* p0, f32* p1, u8* hit, s32 a, s32 b);           // 0x80139140
 
-void*  fn_801ACCA0(u8* q, s32 arg1);                             // 0x801ACCA0
+void*  CollisionPrimitive_Delete(u8* q, s32 arg1);                             // 0x801ACCA0
 }
 
 static const u32 kHashBAse = 0xF62113D5u;     // "BAse"
@@ -3029,7 +3029,7 @@ void CharacterBase_TrackGround(u8* arg0) {
                 *(f32*)(arg0 + 0x7D8) = -1.0f;
             }
         }
-        fn_801ACCA0(q, 0);
+        CollisionPrimitive_Delete(q, 0);
         return;
     }
 
@@ -3729,8 +3729,8 @@ void CollisionRefPoints_StaticInit(void) {
 // 0x8005CA88
 // Constructor: runs the base constructor, installs the vtable and, if the object has a
 // definition at +4, sets flag 8 in its +0x1C and byte 3 at +0x34.
-u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset) {
-    fn_80062C80(p, type, rec, reset);
+u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset) {
+    Entity_Game_Construct(p, type, rec, reset);
     u8* def = *(u8**)(p + 0x4);
     *(void**)p = lbl_80359A28;
     if (def != NULL) {
@@ -3802,7 +3802,7 @@ u8* fn_8005CBC4(void) {
 // 0x8005CC30
 // Constructor: base ctor, set vtable, reset the slot tables at +0xA04 (8 x 0x20), +0xB04 (4 x 0x20)
 // and the colour tables at +0xBA0 (11 x 4), then flag the linked object at +4.
-u8* fn_8005CC30(u8* p, s32 a, u8* b, s32 c) {
+u8* Entity_Enemy_Construct(u8* p, s32 a, u8* b, s32 c) {
     ExperimentMachine_Construct(p, a, b, c);
     *(void**)p = lbl_80359AE8;
     for (int i = 0; i < 8; i++) ResetColorSlot(p + 0xa04 + i * 0x20);
@@ -5485,7 +5485,7 @@ extern "C" void CharacterSetRotated(u8* a3) {
 }
 
 // 0x8005678C
-extern "C" void fn_8005678C(u8* a3) {
+extern "C" void CollisionPrimitive_LineSeg_ConstructEmpty(u8* a3) {
     *(s32*)(a3 + 4) = 0;
     *(void**)a3 = lbl_803839F0;
 }

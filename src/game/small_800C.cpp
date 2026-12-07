@@ -3,7 +3,7 @@
 
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                                       // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                                       // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (base dtor)
 void  TrackRing_Construct(u8* p);                                       // 0x800C2670
 void  TrackRing_Init(u8* p, u8* owner);                            // 0x800C2760
@@ -58,7 +58,7 @@ extern "C" void Vec3Cross(f32* out, const f32* a, const f32* b) {
 // 0x800C13D8
 // Constructor: base init, then sets vtable and clears the trailing fields.
 u8* TrackPiece_Construct(u8* p, s32 a, void* params, s32 b) {
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(s32*)(p + 0x264) = -1;
     *(u8**)(p + 0x0)   = lbl_8035ED2C;
     *(s32*)(p + 0x268) = -1;
@@ -86,7 +86,7 @@ u8* TrackRing_Delete(u8* p, s32 del) {
 
 // 0x800C407C
 // Constructor: base init, sets vtable and clears the field at +0x2A0.
-extern "C" u8* fn_800C407C(u8* p, s32 a, void* params, s32 b) {
+extern "C" u8* PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b) {
     TrackPiece_Construct(p, a, params, b);
     *(u8**)(p + 0x0)   = lbl_8035EE40;
     *(s32*)(p + 0x2a0) = 0;
@@ -130,7 +130,7 @@ void fn_800C44C0(u8* p, u8* src, void* arg) {
 
 // 0x800C4530
 // Constructor: base init, then sets vtable.
-extern "C" u8* fn_800C4530(u8* p, s32 a, void* params, s32 b) {
+extern "C" u8* LineTrackPiece_Construct(u8* p, s32 a, void* params, s32 b) {
     TrackPiece_Construct(p, a, params, b);
     *(u8**)(p + 0x0) = lbl_8035EF58;
     return p;
@@ -189,8 +189,8 @@ void fn_800C5458(u8* p, u8* obj, f32 v) {
 
 // 0x800C5E90
 // Constructor: base init, sets float at +0x264, vtable, and clears flags at +0x268/+0x26C/+0x270.
-u8* fn_800C5E90(u8* p, s32 a, void* params, s32 b) {
-    fn_800690D4(p, a, params, b);
+u8* ExWorldTrackItem_Construct(u8* p, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(p, a, params, b);
     *(f32*)(p + 0x264) = lbl_805FE3F0;
     *(u8**)(p + 0x0)   = lbl_8035F078;
     *(u8*)(p + 0x268)  = 0;
@@ -211,8 +211,8 @@ u8* ExWorldTrackItem_Delete(u8* p, s32 del) {
 
 // 0x800C5F84
 // Constructor: base init, sets vtable and the int at +0x268 to -1.
-extern "C" u8* fn_800C5F84(u8* p, s32 a, void* params, s32 b) {
-    fn_800690D4(p, a, params, b);
+extern "C" u8* Stitching_Bug_Construct(u8* p, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0)   = lbl_8035F148;
     *(s32*)(p + 0x268) = -1;
     return p;

@@ -19,7 +19,7 @@ u32    AttachedEffects_FindRecord(u8* p, u32 hash);                           //
 void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);                            // 0x801ECFA0
 void   fn_801C83AC(u8* mgr, u8* item);                         // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
-void* fn_801ACCA0(u8* arg0, s32 arg1);                         // 0x801ACCA0
+void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);                         // 0x801ACCA0
 void   CharacterAttackCollide(u8* obj, u8* other, s32 flag);              // 0x80055E38
 s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                  // 0x801AC51C
 s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj);    // 0x801AC944
@@ -107,11 +107,11 @@ extern "C" void fn_800557B4(u8* out) {
 }
 
 // 0x80055C80
-// Clears the query object q (fn_801ACCA0 with mode 0), frees it when del > 0,
+// Clears the query object q (CollisionPrimitive_Delete with mode 0), frees it when del > 0,
 // and returns q.
 extern "C" u8* RayQueryDestroy(u8* q, s32 del) {
     if (q != 0) {
-        fn_801ACCA0(q, 0);
+        CollisionPrimitive_Delete(q, 0);
         if (del > 0) operator_delete(q);
     }
     return q;
@@ -132,11 +132,11 @@ extern "C" void CharacterBase_AttackCollidePair(u8* a, u8* b) {
 }
 
 // 0x800567A4
-// Same as RayQueryDestroy: clears the object with fn_801ACCA0 (mode 0), frees it when
+// Same as RayQueryDestroy: clears the object with CollisionPrimitive_Delete (mode 0), frees it when
 // del > 0, and returns it.
 extern "C" u8* CollisionPrimitive_LineSeg_Delete(u8* p, s32 del) {
     if (p != 0) {
-        fn_801ACCA0(p, 0);
+        CollisionPrimitive_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

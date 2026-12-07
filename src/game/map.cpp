@@ -56,31 +56,31 @@ typedef s32 (*ZonePoolCb)(u8* self, void* arg, f32 dt);
 extern "C++" u8 gFlag805FB948;                // 0x805FB948 (two-player mode?)
 
 extern "C" {
-u8* fn_8004B498(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8004B498
+u8* Entity_CompositeCharacterEnemy_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8004B498
 
-void fn_8004B604(u8* p, s32 type, u8* rec, s32 reset);                                              // 0x8004B604
+void Entity_CompositeCharacter_Construct(u8* p, s32 type, u8* rec, s32 reset);                                              // 0x8004B604
 
-u8* fn_8004E684(u8* p, s32 a, void* b, s32 c);                        // 0x8004E684
+u8* Entity_CompositeCharacterPart_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x8004E684
 
 u8* ExperimentMachine_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x80052530
 
-u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
+u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
 
-u8* fn_8005CC30(u8* p, s32 a, void* b, s32 c);                        // 0x8005CC30
+u8* Entity_Enemy_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x8005CC30
 
-u8* fn_8006307C(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8006307C
+u8* Entity_Light_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8006307C
 
-u8* fn_800636BC(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x800636BC
+u8* Entity_Projectile_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x800636BC
 
-void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4
 
-u8* fn_8006CCC4(u8* obj, s32 a1, void* a2, s32 a3);                   // 0x8006CCC4
+u8* Entity_Hazard_Prop_Construct(u8* obj, s32 a1, void* a2, s32 a3);                   // 0x8006CCC4
 
-u8* fn_8006CFA4(u8* obj, s32 a, void* params, s32 b);                 // 0x8006CFA4
+u8* Entity_Challenge_Projector_Construct(u8* obj, s32 a, void* params, s32 b);                 // 0x8006CFA4
 
-u8* fn_8006D2D0(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006D2D0
+u8* Entity_Sensor_Construct(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006D2D0
 
-u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                            // 0x8006F61C
+u8* Entity_Static_Construct(u8* p, s32 type, u8* rec, s32 reset);                                            // 0x8006F61C
 
 u8* Entity_Trigger_Script_Construct(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006F6BC
 
@@ -2124,19 +2124,19 @@ s32 Zone_RegisterObject(u8* ctx, u8* obj, s32 type, s32 zone) {
     if (obj != NULL) {
         void* rec = *(void**)(obj + 4);
         switch (type) {
-        case 2:  fn_8006F61C(obj, type, (u8*)rec, 1); break;
-        case 3:  fn_8005CA88(obj, type, (u8*)rec, 1); break;
+        case 2:  Entity_Static_Construct(obj, type, (u8*)rec, 1); break;
+        case 3:  Entity_Dynamic_Construct(obj, type, (u8*)rec, 1); break;
         case 4:  ExperimentMachine_Construct(obj, type, rec, 1); break;
-        case 13: fn_8004B604(obj, type, (u8*)rec, 1); break;
-        case 14: fn_8004B498(obj, type, (u8*)rec, 1); break;
-        case 12: fn_8004E684(obj, type, rec, 1); break;
-        case 15: fn_8006CCC4(obj, type, rec, 1); break;
-        case 16: fn_8006CFA4(obj, type, rec, 1); break;
-        case 5:  fn_8005CC30(obj, type, rec, 1); break;
-        case 6:  fn_800690D4(obj, type, rec, 1); break;
-        case 7:  fn_800636BC(obj, type, (u8*)rec, 1); break;
-        case 8:  fn_8006D2D0(obj, type, (u8*)rec, 1); break;
-        case 10: fn_8006307C(obj, type, (u8*)rec, 1); break;
+        case 13: Entity_CompositeCharacter_Construct(obj, type, (u8*)rec, 1); break;
+        case 14: Entity_CompositeCharacterEnemy_Construct(obj, type, (u8*)rec, 1); break;
+        case 12: Entity_CompositeCharacterPart_Construct(obj, type, rec, 1); break;
+        case 15: Entity_Hazard_Prop_Construct(obj, type, rec, 1); break;
+        case 16: Entity_Challenge_Projector_Construct(obj, type, rec, 1); break;
+        case 5:  Entity_Enemy_Construct(obj, type, rec, 1); break;
+        case 6:  Entity_Prop_Construct(obj, type, rec, 1); break;
+        case 7:  Entity_Projectile_Construct(obj, type, (u8*)rec, 1); break;
+        case 8:  Entity_Sensor_Construct(obj, type, (u8*)rec, 1); break;
+        case 10: Entity_Light_Construct(obj, type, (u8*)rec, 1); break;
         default: Entity_Construct(obj, type, rec, 1); break;
         }
     }
@@ -2454,51 +2454,51 @@ void Entity_ConstructByType(u8* obj, s32 arg1, s32 arg2) {
     }
     switch (type) {
     case 2:
-        fn_8006F61C(obj, (s32)type, NULL, 0);
+        Entity_Static_Construct(obj, (s32)type, NULL, 0);
         break;
     case 3:
-        fn_8005CA88(obj, (s32)type, NULL, 0);
+        Entity_Dynamic_Construct(obj, (s32)type, NULL, 0);
         break;
     case 4:
         ExperimentMachine_Construct(obj, (s32)type, NULL, 0);
         break;
     case 5:
-        fn_8005CC30(obj, (s32)type, NULL, 0);
+        Entity_Enemy_Construct(obj, (s32)type, NULL, 0);
         break;
     case 15:
-        fn_8006CCC4(obj, (s32)type, NULL, 0);
+        Entity_Hazard_Prop_Construct(obj, (s32)type, NULL, 0);
         break;
     case 16:
-        fn_8006CFA4(obj, (s32)type, NULL, 0);
+        Entity_Challenge_Projector_Construct(obj, (s32)type, NULL, 0);
         break;
     case 6: {
         u8* sub = *(u8**)(obj + 0x9C);
         u32 id = sub != NULL ? *(u32*)(sub + 0x8) : 0;
         if (fn_801088C0(obj, id, NULL) == NULL) {
-            fn_800690D4(obj, (s32)type, NULL, 0);
+            Entity_Prop_Construct(obj, (s32)type, NULL, 0);
         }
         break;
     }
     case 13:
-        fn_8004B604(obj, (s32)type, NULL, 0);
+        Entity_CompositeCharacter_Construct(obj, (s32)type, NULL, 0);
         break;
     case 14:
-        fn_8004B498(obj, (s32)type, NULL, 0);
+        Entity_CompositeCharacterEnemy_Construct(obj, (s32)type, NULL, 0);
         break;
     case 12:
-        fn_8004E684(obj, (s32)type, NULL, 0);
+        Entity_CompositeCharacterPart_Construct(obj, (s32)type, NULL, 0);
         break;
     case 7:
-        fn_800636BC(obj, (s32)type, NULL, 0);
+        Entity_Projectile_Construct(obj, (s32)type, NULL, 0);
         break;
     case 8:
-        fn_8006D2D0(obj, (s32)type, NULL, 0);
+        Entity_Sensor_Construct(obj, (s32)type, NULL, 0);
         break;
     case 9:
         Entity_Trigger_Script_Construct(obj, (s32)type, NULL, 0);
         break;
     case 10:
-        fn_8006307C(obj, (s32)type, NULL, 0);
+        Entity_Light_Construct(obj, (s32)type, NULL, 0);
         break;
     default:
         Entity_Construct(obj, (s32)type, NULL, 0);

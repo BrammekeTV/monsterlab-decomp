@@ -44,7 +44,7 @@ void  Prop_ApplyHighlight(u8* p);                                    // 0x8006C3
 void Prop_SetHighlightColours(u8* self, u32 mode);                                    // 0x8006C6C0
 void  fn_801C83AC(u8* mgr, u8* item);                        // 0x801C83AC (small_800D.cpp)
 void  fn_801C849C(u8* mgr, u8* item);                        // 0x801C849C
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);        // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);        // 0x800690D4 (base ctor)
 s32   Prop_Reset(u8* p, s32 a1, s32 a2);                                    // 0x80069180
 void  Entity_Prop_Activate(u8* p, s32 a1);                            // 0x80069638
 void  fn_801BB478(u8* p, s32 a1);                            // 0x801BB478
@@ -234,10 +234,10 @@ void EntityReleaseParticleEffect(u8* obj, s32 a1) {
 }
 
 // 0x8006CCC4
-// Init: runs the base init fn_800690D4(obj, a1, a2, a3), sets the vtable to lbl_8035A170, and if a
+// Init: runs the base init Entity_Prop_Construct(obj, a1, a2, a3), sets the vtable to lbl_8035A170, and if a
 // sub-object is attached at +4, sets flag 0x8000 in its +0x1C and byte 0x0F at its +0x34. Returns obj.
-u8* fn_8006CCC4(u8* obj, s32 a1, void* a2, s32 a3) {
-    fn_800690D4(obj, a1, a2, a3);
+u8* Entity_Hazard_Prop_Construct(u8* obj, s32 a1, void* a2, s32 a3) {
+    Entity_Prop_Construct(obj, a1, a2, a3);
     *(void**)obj = lbl_8035A170;
     u8* sub = *(u8**)(obj + 4);
     if (sub != 0) {
@@ -336,8 +336,8 @@ u8* Hazard_Delete(u8* obj, s32 del) {
 // 0x8006CFA4
 // Constructs the effect-bearing entity and marks its scene node with the
 // effect-attachment mode.
-u8* fn_8006CFA4(u8* obj, s32 a, void* params, s32 b) {
-    fn_800690D4(obj, a, params, b);
+u8* Entity_Challenge_Projector_Construct(u8* obj, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(obj, a, params, b);
     *(void**)obj = lbl_8035A268;
     u8* node = *(u8**)(obj + 4);
     if (node != NULL) {

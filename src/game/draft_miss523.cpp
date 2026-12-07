@@ -11,7 +11,7 @@ u8* Entity_Sensor_Delete(u8* p, s32 arg1);
 
 void operator_delete(void* p);
 
-void* fn_801ACCA0(u8* arg0, s32 arg1);
+void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);
 u8* SphereGraph_Delete(u8* p, s32 del);
 
 u8* TrackPieceGroups_Delete(u8* p, s32 del);
@@ -45,10 +45,10 @@ u8* Entity_Trigger_Script_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x8009D6B8
-// Deleting destructor: fn_801ACCA0 (mode 0) on arg0, frees arg0 when arg1 > 0.
+// Deleting destructor: CollisionPrimitive_Delete (mode 0) on arg0, frees arg0 when arg1 > 0.
 u8* CollisionPrimitive_Sphere_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_801ACCA0(arg0, 0);
+        CollisionPrimitive_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

@@ -89,7 +89,7 @@ extern "C" void UIParticleEffect_GetParentScale(u8* a3, u8* a4) {
 }
 
 // 0x8020EA84
-extern "C" void fn_8020EA84(u8* a3) { *(void**)a3 = lbl_80388DB0; }
+extern "C" void XIBasePart_Construct(u8* a3) { *(void**)a3 = lbl_80388DB0; }
 
 // 0x8013E3F0
 extern "C" u8* fn_8013E3F0(void) { return gLocalMonsterName; }

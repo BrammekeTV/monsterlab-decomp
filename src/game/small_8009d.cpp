@@ -10,10 +10,10 @@ extern "C" {
 void  operator_delete(void* p);                                   // 0x801D426C
 void  MemFreeSmall(void* p);                                      // 0x801D4340
 s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
-u8*   fn_800C4530(u8* p, s32 a, void* params, s32 b);             // 0x800C4530 (ctor)
+u8*   LineTrackPiece_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800C4530 (ctor)
 u8*   LineTrackPiece_Delete(u8* p, s32 del);                                // 0x800C456C (deleting dtor)
 u8*   DistanceTrackRing_Construct(u8* p);                                         // 0x800C52B4 (ctor)
 void  TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC (sets vtable at +0xC)
@@ -59,11 +59,11 @@ u8* Entity_ReactorLeakScrew_Delete(u8* p, s32 del) {
 }
 
 // 0x80098568
-// Constructor: base init (fn_800690D4), clears the state at +0x264..+0x26D, sets +0x26E,
+// Constructor: base init (Entity_Prop_Construct), clears the state at +0x264..+0x26D, sets +0x26E,
 // the two float timers at +0x270/+0x274 and +0x278, then the vtable.
-void* fn_80098568(void* obj, s32 a, void* params, s32 b) {
+void* Entity_ReactorLeakBolt_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;
     *(u8*)(p + 0x26C) = 0;
@@ -114,11 +114,11 @@ void fn_80098D2C(u8* p) {
 }
 
 // 0x80098DA8
-// Constructor: base init (fn_800690D4), clears the state fields, sets the vtable, then picks
+// Constructor: base init (Entity_Prop_Construct), clears the state fields, sets the vtable, then picks
 // a float from lbl_80346FC0 by the index Experiment_GetGrade returns (stored at +0x298).
-void* fn_80098DA8(void* obj, s32 a, void* params, s32 b) {
+void* ReactorHeart_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(void**)(p + 0x0) = lbl_8035C790;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = 0;
@@ -191,9 +191,9 @@ void fn_8009B138(void) {
 }
 
 // 0x8009B19C
-// Constructor: base init (fn_800C4530), then sets the vtable.
-void* fn_8009B19C(void* obj, s32 a, void* params, s32 b) {
-    fn_800C4530((u8*)obj, a, params, b);
+// Constructor: base init (LineTrackPiece_Construct), then sets the vtable.
+void* Entity_AstralTile_Construct(void* obj, s32 a, void* params, s32 b) {
+    LineTrackPiece_Construct((u8*)obj, a, params, b);
     *(void**)((u8*)obj + 0x0) = lbl_8035C928;
     return obj;
 }

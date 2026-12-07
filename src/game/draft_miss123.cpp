@@ -17,25 +17,25 @@ void ScopedLockDtor(ScopedLock* l, s32 flags);                        // 0x801F5
 
 void* MemAllocCounted(s32 n);                                             // 0x801D40E0 (operator new)
 
-void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)
 
 void fn_80070FD8(u8* obj);                                            // 0x80070FD8
 
 s32  LabExperimentGrade(u8* lab);
 
-u8* fn_80077D1C(u8* p);   // 0x80077D1C
-u8* fn_800756E0(u8* p);   // 0x800756E0
-u8* fn_8009F8E8(u8* p);   // 0x8009F8E8
-u8* fn_8007D4DC(u8* p);   // 0x8007D4DC
-u8* fn_8008ED38(u8* p);   // 0x8008ED38
-u8* fn_800940BC(u8* p);   // 0x800940BC
-u8* fn_80099AF4(u8* p);   // 0x80099AF4
-u8* fn_800A79A0(u8* p);   // 0x800A79A0
-u8* fn_80086BE8(u8* p);   // 0x80086BE8
-u8* fn_800B2384(u8* p);   // 0x800B2384
-u8* fn_800B9AA0(u8* p);   // 0x800B9AA0
-u8* fn_800CE480(u8* p);   // 0x800CE480
-u8* fn_800D02C0(u8* p);   // 0x800D02C0
+u8* Welding_Construct(u8* p);   // 0x80077D1C
+u8* SpiritDrums_Construct(u8* p);   // 0x800756E0
+u8* CastleSaw_Construct(u8* p);   // 0x8009F8E8
+u8* BrainToss_Construct(u8* p);   // 0x8007D4DC
+u8* RobotEvolution_Construct(u8* p);   // 0x8008ED38
+u8* ReactorLeak_Construct(u8* p);   // 0x800940BC
+u8* AstralRift_Construct(u8* p);   // 0x80099AF4
+u8* GrowJuice_Construct(u8* p);   // 0x800A79A0
+u8* Brazier_Construct(u8* p);   // 0x80086BE8
+u8* ArmWrestle_Construct(u8* p);   // 0x800B2384
+u8* MysticBrew_Construct(u8* p);   // 0x800B9AA0
+u8* Stitching_Construct(u8* p);   // 0x800CE480
+u8* GestureTest_Construct(u8* p);   // 0x800D02C0
 
 extern s32 gScreenHeight;           // 0x805F938C
 extern s32 gScreenWidth;            // 0x805F9388
@@ -71,19 +71,19 @@ void Experiment_Setup(void) {
     gExperimentGrade = LabExperimentGrade((u8*)gLab);
     u8* obj;
     switch (gScriptCtx[0x1C]) {
-    case 8:  obj = (u8*)MemAllocCounted(0xA48);  if (obj != NULL) obj = fn_800B2384(obj); gCurrentExperiment = obj; break;
-    case 9:  obj = (u8*)MemAllocCounted(0x1C4);  if (obj != NULL) obj = fn_80099AF4(obj); gCurrentExperiment = obj; break;
-    case 12: obj = (u8*)MemAllocCounted(0x3B0);  if (obj != NULL) obj = fn_8007D4DC(obj); gCurrentExperiment = obj; break;
-    case 13: obj = (u8*)MemAllocCounted(0x83C);  if (obj != NULL) obj = fn_80086BE8(obj); gCurrentExperiment = obj; break;
-    case 15: obj = (u8*)MemAllocCounted(0x3D14); if (obj != NULL) obj = fn_800D02C0(obj); gCurrentExperiment = obj; break;
-    case 16: obj = (u8*)MemAllocCounted(0x738);  if (obj != NULL) obj = fn_800A79A0(obj); gCurrentExperiment = obj; break;
-    case 19: obj = (u8*)MemAllocCounted(0x48C);  if (obj != NULL) obj = fn_800B9AA0(obj); gCurrentExperiment = obj; break;
-    case 21: obj = (u8*)MemAllocCounted(0x6E4);  if (obj != NULL) obj = fn_800940BC(obj); gCurrentExperiment = obj; break;
-    case 22: obj = (u8*)MemAllocCounted(0x828);  if (obj != NULL) obj = fn_8008ED38(obj); gCurrentExperiment = obj; break;
-    case 23: obj = (u8*)MemAllocCounted(0xD04);  if (obj != NULL) obj = fn_8009F8E8(obj); gCurrentExperiment = obj; break;
-    case 25: obj = (u8*)MemAllocCounted(0x6E0);  if (obj != NULL) obj = fn_800756E0(obj); gCurrentExperiment = obj; break;
-    case 26: obj = (u8*)MemAllocCounted(0x3C10); if (obj != NULL) obj = fn_800CE480(obj); gCurrentExperiment = obj; break;
-    case 27: obj = (u8*)MemAllocCounted(0x111C); if (obj != NULL) obj = fn_80077D1C(obj); gCurrentExperiment = obj; break;
+    case 8:  obj = (u8*)MemAllocCounted(0xA48);  if (obj != NULL) obj = ArmWrestle_Construct(obj); gCurrentExperiment = obj; break;
+    case 9:  obj = (u8*)MemAllocCounted(0x1C4);  if (obj != NULL) obj = AstralRift_Construct(obj); gCurrentExperiment = obj; break;
+    case 12: obj = (u8*)MemAllocCounted(0x3B0);  if (obj != NULL) obj = BrainToss_Construct(obj); gCurrentExperiment = obj; break;
+    case 13: obj = (u8*)MemAllocCounted(0x83C);  if (obj != NULL) obj = Brazier_Construct(obj); gCurrentExperiment = obj; break;
+    case 15: obj = (u8*)MemAllocCounted(0x3D14); if (obj != NULL) obj = GestureTest_Construct(obj); gCurrentExperiment = obj; break;
+    case 16: obj = (u8*)MemAllocCounted(0x738);  if (obj != NULL) obj = GrowJuice_Construct(obj); gCurrentExperiment = obj; break;
+    case 19: obj = (u8*)MemAllocCounted(0x48C);  if (obj != NULL) obj = MysticBrew_Construct(obj); gCurrentExperiment = obj; break;
+    case 21: obj = (u8*)MemAllocCounted(0x6E4);  if (obj != NULL) obj = ReactorLeak_Construct(obj); gCurrentExperiment = obj; break;
+    case 22: obj = (u8*)MemAllocCounted(0x828);  if (obj != NULL) obj = RobotEvolution_Construct(obj); gCurrentExperiment = obj; break;
+    case 23: obj = (u8*)MemAllocCounted(0xD04);  if (obj != NULL) obj = CastleSaw_Construct(obj); gCurrentExperiment = obj; break;
+    case 25: obj = (u8*)MemAllocCounted(0x6E0);  if (obj != NULL) obj = SpiritDrums_Construct(obj); gCurrentExperiment = obj; break;
+    case 26: obj = (u8*)MemAllocCounted(0x3C10); if (obj != NULL) obj = Stitching_Construct(obj); gCurrentExperiment = obj; break;
+    case 27: obj = (u8*)MemAllocCounted(0x111C); if (obj != NULL) obj = Welding_Construct(obj); gCurrentExperiment = obj; break;
     default: break;
     }
 
@@ -131,8 +131,8 @@ void Experiment_Setup(void) {
 // 0x8008B430
 // Constructor: base ctor, vtable, then the 3x3 grid of slot positions (screen layout with 5% side
 // margins, 5% top and 20% bottom) and their orientation quats from nine Euler triples.
-u8* fn_8008B430(u8* arg0, s32 a, void* params, s32 b) {
-    fn_800690D4(arg0, a, params, b);
+u8* BrazierWand_Construct(u8* arg0, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(arg0, a, params, b);
     *(void**)arg0 = lbl_8035B8F0;
     *(s32*)(arg0 + 0x264) = -1;
     *(u8*)(arg0 + 0x268) = 1;

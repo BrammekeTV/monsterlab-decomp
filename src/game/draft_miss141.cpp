@@ -145,7 +145,7 @@ void fn_801ACB98(u8* arg0) {
 
 // 0x801ACCA0
 // Deleting destructor: sets the vtable, frees the object when arg1 > 0, returns the object.
-void* fn_801ACCA0(u8* arg0, s32 arg1) {
+void* CollisionPrimitive_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_80383B60;
         if (arg1 > 0) {

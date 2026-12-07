@@ -5,7 +5,7 @@ extern "C" {
 void  GameFlowSignal(s32 id, s32 a, s32 b);                       // 0x8000C7F4
 void  operator_delete(void* p);                                   // 0x801D426C
 void  TextureRelease(void* tex);                                  // 0x80184028
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
 void  RobotEvolutionSmasher_Reset(u8* p);                                         // 0x80093A88 (base dtor)
@@ -171,10 +171,10 @@ void ReactorFastener_Reset(u8* p) {
 }
 
 // 0x80098664
-// Constructor: base ctor fn_800690D4, then sets vtable lbl_8035C538. Returns obj.
-void* fn_80098664(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035C538. Returns obj.
+void* Entity_ReactorLeakLight_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0) = lbl_8035C538;
     return obj;
 }
@@ -190,10 +190,10 @@ u8* Entity_ReactorLeakLight_Delete(u8* p, s32 del) {
 }
 
 // 0x80098BD8
-// Constructor: base ctor fn_800690D4, vtable lbl_8035C638, clears +0x264, then DirectionalSpikeRecognizer_Construct on +0x268. Returns obj.
-void* fn_80098BD8(void* obj, s32 a, void* params, s32 b) {
+// Constructor: base ctor Entity_Prop_Construct, vtable lbl_8035C638, clears +0x264, then DirectionalSpikeRecognizer_Construct on +0x268. Returns obj.
+void* Entity_ReactorLeakHammer_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
-    fn_800690D4(p, a, params, b);
+    Entity_Prop_Construct(p, a, params, b);
     *(u8**)(p + 0x0) = lbl_8035C638;
     *(s32*)(p + 0x264) = 0;
     DirectionalSpikeRecognizer_Construct(p + 0x268, *(s32*)(gScriptCtx + 0x38));

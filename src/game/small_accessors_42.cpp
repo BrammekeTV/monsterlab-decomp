@@ -65,7 +65,7 @@ extern "C" void fn_802097E4(f32 f1) {
 
 // Record initialisers.
 // 0x801483CC
-extern "C" void fn_801483CC(u8* a3) {
+extern "C" void WiiInputHistory_Construct(u8* a3) {
     *(s32*)(a3 + 4) = 0;
     *(s32*)(a3 + 8) = 0;
     *(s32*)(a3 + 12) = 0;

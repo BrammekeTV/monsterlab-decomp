@@ -23,7 +23,7 @@ extern f32 lbl_805FD87C;           // 0x805FD87C (float constant)
 extern "C" {
 void  operator_delete(void* p);                                   // 0x801D426C
 s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
-void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 void* BrainTarget_Delete(void* obj, s32 del);                            // 0x80083710 (base dtor call + delete)
 void  fn_80083770(u8* a3, s32 a4);                                // 0x80083770
 void  fn_8008378C(u8* a3);                                        // 0x8008378C
@@ -95,10 +95,10 @@ void fn_80082B20(u8* self, f32* src) {
 }
 
 // 0x800836A0
-// Base constructor: runs fn_800690D4 on the object, then sets the vtable (lbl_8035B160) and clears
+// Base constructor: runs Entity_Prop_Construct on the object, then sets the vtable (lbl_8035B160) and clears
 // the timers and state fields at +0x264..+0x280 to zero. Returns the object.
-void* fn_800836A0(void* obj, s32 a, void* params, s32 b) {
-    fn_800690D4((u8*)obj, a, params, b);
+void* BrainTarget_Construct(void* obj, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct((u8*)obj, a, params, b);
     u8* self = (u8*)obj;
     *(void**)(self + 0x0) = lbl_8035B160;
     *(s32*)(self + 0x264) = 0;
@@ -222,10 +222,10 @@ void* BTPU_SpreadShot_Delete(void* obj, s32 del) {
 }
 
 // 0x80085AD8
-// Constructor: runs the base constructor fn_800836A0, sets the vtable (lbl_8035B3A0), and sets
+// Constructor: runs the base constructor BrainTarget_Construct, sets the vtable (lbl_8035B3A0), and sets
 // the counter at +0x284 to -1 and the value at +0x288 to 0. Returns the object.
-void* fn_80085AD8(void* obj, s32 a, void* params, s32 b) {
-    fn_800836A0(obj, a, params, b);
+void* BrainPowerUp_Construct(void* obj, s32 a, void* params, s32 b) {
+    BrainTarget_Construct(obj, a, params, b);
     u8* self = (u8*)obj;
     *(void**)self = lbl_8035B3A0;
     *(s32*)(self + 0x284) = -1;

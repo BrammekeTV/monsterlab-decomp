@@ -41,9 +41,9 @@ void Vec3SetZ(Vec3* v, f32 z);
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);                // 0x80053370
 void ScalarSet(Scalar* out, f32 v);
 
-u8* Spawn_8004B498(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8004B498
-void Spawn_8004B604(u8* p, s32 type, u8* rec, s32 reset);                                              // 0x8004B604
-u8* Spawn_8004E684(u8* p, s32 a, void* b, s32 c);                        // 0x8004E684
+u8* Entity_CompositeCharacterEnemy_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8004B498
+void Entity_CompositeCharacter_Construct(u8* p, s32 type, u8* rec, s32 reset);                                              // 0x8004B604
+u8* Entity_CompositeCharacterPart_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x8004E684
 u8* ExperimentMachine_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x80052530
 void fn_8005263C(f32* q);                                             // 0x8005263C
 u8* View_800526D4(u8* a3);                                              // 0x800526D4
@@ -57,17 +57,17 @@ void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
 void Session_800557B4(u8* out);                                            // 0x800557B4
 void Rend_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
-u8* Spawn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
-u8* Spawn_8005CC30(u8* p, s32 a, void* b, s32 c);                        // 0x8005CC30
-u8* Spawn_8006307C(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8006307C
-u8* Spawn_800636BC(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x800636BC
+u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
+u8* Entity_Enemy_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x8005CC30
+u8* Entity_Light_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8006307C
+u8* Entity_Projectile_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x800636BC
 s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
 s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
-void Entity_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4
-u8* Spawn_8006CCC4(u8* obj, s32 a1, void* a2, s32 a3);                   // 0x8006CCC4
-u8* Spawn_8006CFA4(u8* obj, s32 a, void* params, s32 b);                 // 0x8006CFA4
-u8* Spawn_8006D2D0(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006D2D0
-u8* Entity_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                            // 0x8006F61C
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4
+u8* Entity_Hazard_Prop_Construct(u8* obj, s32 a1, void* a2, s32 a3);                   // 0x8006CCC4
+u8* Entity_Challenge_Projector_Construct(u8* obj, s32 a, void* params, s32 b);                 // 0x8006CFA4
+u8* Entity_Sensor_Construct(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006D2D0
+u8* Entity_Static_Construct(u8* p, s32 type, u8* rec, s32 reset);                                            // 0x8006F61C
 u8* Entity_Trigger_Script_Construct(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006F6BC
 void Welding_PickRandomPlates(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
 s32 WeldingPlate_Init(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC

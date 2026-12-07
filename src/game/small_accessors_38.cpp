@@ -36,16 +36,16 @@ extern "C" u8* fn_801F5408(void) { return lbl_804FB5F8; }
 
 // Object initialisers: the first word (or +0xC, +0x10) gets a table address.
 // 0x800445E4
-extern "C" void fn_800445E4(u8* a3) { *(void**)a3 = lbl_803589B8; }
+extern "C" void HudPowerMeter_Construct(u8* a3) { *(void**)a3 = lbl_803589B8; }
 
 // 0x8010FD14
-extern "C" void fn_8010FD14(u8* a3) {
+extern "C" void book_Construct(u8* a3) {
     *(s32*)(a3 + 4) = 0;
     *(void**)a3 = lbl_8036CF40;
 }
 
 // 0x80116BE8
-extern "C" void fn_80116BE8(u8* a3) {
+extern "C" void section_Construct(u8* a3) {
     *(s32*)(a3 + 4) = 0;
     *(void**)a3 = lbl_8036D008;
     *(s32*)(a3 + 8) = 0;
@@ -55,7 +55,7 @@ extern "C" void fn_80116BE8(u8* a3) {
 extern "C" void fn_801D9028(u8* a3) { *(void**)a3 = gRenderObjectVtable; }
 
 // 0x8020EA34
-extern "C" void fn_8020EA34(u8* a3) { *(void**)a3 = lbl_80388D98; }
+extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = lbl_80388D98; }
 
 // 0x801B3430
 extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {

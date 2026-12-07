@@ -16,7 +16,7 @@ BOOL     LabTakeMaterial(u8* inv, s32 index, s32 kind, u32 amount); // 0x80219ED
 void     fn_80218588(u8* lab, s32 id);                           // 0x80218588
 void     fn_802186D0(u8* lab, s32 id);                           // 0x802186D0
 void     fn_8011A04C(void);                                      // 0x8011A04C
-void     fn_80116BE8(u8* p);                                     // 0x80116BE8 (base ctor, sets vtable)
+void     section_Construct(u8* p);                                     // 0x80116BE8 (base ctor, sets vtable)
 void     fn_8011813C(u8* p);                                     // 0x8011813C
 }
 
@@ -37,7 +37,7 @@ extern "C" {
 
 // 0x80116C04
 // Deleting destructor for the empty record: frees it when del > 0.
-u8* fn_80116C04(u8* p, s32 del) {
+u8* section_Delete(u8* p, s32 del) {
     if (p) {
         if (del > 0) operator_delete(p);
     }
@@ -81,7 +81,7 @@ u8* fn_80116D00(u8* p, s32 del) {
 // 0x80117090
 // Constructor: base init, clears +0x20 and installs the derived vtable.
 u8* CreaturesBook_Init(u8* p) {
-    fn_80116BE8(p);
+    section_Construct(p);
     *(s32*)(p + 0x20) = 0;
     *(u8**)p = lbl_8036D028;
     return p;
@@ -91,7 +91,7 @@ u8* CreaturesBook_Init(u8* p) {
 // Deleting destructor: base dtor (no free), then frees the record when del > 0.
 u8* CreaturesBook_Delete(u8* p, s32 del) {
     if (p) {
-        fn_80116C04(p, 0);
+        section_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -187,7 +187,7 @@ u8* fn_8011966C(u8* p) {
 // 0x801196F4
 // Constructor: base init, then installs the derived vtable.
 u8* IngredientSelection_Init(u8* p) {
-    fn_80116BE8(p);
+    section_Construct(p);
     *(u8**)p = lbl_8036D118;
     return p;
 }
@@ -196,7 +196,7 @@ u8* IngredientSelection_Init(u8* p) {
 // Deleting destructor: base dtor (no free), then frees the record when del > 0.
 u8* IngredientSelection_Delete(u8* p, s32 del) {
     if (p) {
-        fn_80116C04(p, 0);
+        section_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

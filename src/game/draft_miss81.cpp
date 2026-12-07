@@ -16,7 +16,7 @@ void   SgOwner_ReleaseAll(void* p);                                             
 void   FrameFx_StepRingCursors(u8* p);                                                      // 0x80160AFC
 void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes lbl_8040D500)
 void   fn_80188E14(void);                                                       // 0x80188E14
-void   fn_801483CC(u8* a3);                                                     // 0x801483CC
+void   WiiInputHistory_Construct(u8* a3);                                                     // 0x801483CC
 u8*    WiiInputHistory_Delete(u8* obj, s32 del);                                                      // 0x801483FC (address only)
 void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        // 0x8032F028
 
@@ -67,7 +67,7 @@ void fn_800765D0(u8* arg0, s32 arg1) {
 void ParticlePool_Alloc(s32 arg0, u8* arg1) {
     s32 i = 0;
     s32 off = 0;
-    gParticlePoolBlock = fn_8032F028(MemAllocSmall(0x80), (void*)fn_801483CC, (void*)WiiInputHistory_Delete, 0x1C, 4);
+    gParticlePoolBlock = fn_8032F028(MemAllocSmall(0x80), (void*)WiiInputHistory_Construct, (void*)WiiInputHistory_Delete, 0x1C, 4);
     do {
         u8* e = (u8*)gParticlePoolBlock + off;
         *(s32*)(e + 0xC) = arg0;
