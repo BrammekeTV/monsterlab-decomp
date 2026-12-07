@@ -103,7 +103,7 @@ s32 BrainChunk_CollideWithHead(u8* obj, u8* arg);                               
 s32 BrainChunk_CollideWithChunk(u8* obj, s32 arg);                                    // 0x80083314
 void BrainTargetGetMouthPos(f32* out, u8* ctx);                                  // 0x80084D3C
 void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x801088C0
-u8* LabBooks_801094F4(char* name, s32 flags);                               // 0x801094F4
+u8* fn_801094F4(char* name, s32 flags);                               // 0x801094F4
 void fn_80142ED0(u8* base, s32 size);                                 // 0x80142ED0
 void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
 void fn_8014DE68(void);                                               // 0x8014DE68
@@ -256,10 +256,10 @@ static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
         u8* r = *(u8**)(data + 0x4F00) + idx * 0x10;
         SysSprintf(buf, lbl_8036D060 + 0x14, lbl_805F8F10, (s32)*(s8*)(r + 0xA), *(s32*)(r + 4),
                    *(s32*)(r + 0));
-        u8* icon = LabBooks_801094F4(buf, 0);
+        u8* icon = fn_801094F4(buf, 0);
         if (icon == NULL) {
             SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
-            icon = LabBooks_801094F4(buf, 0);
+            icon = fn_801094F4(buf, 0);
         }
         return icon;
     }
@@ -267,10 +267,10 @@ static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
         u8* r = *(u8**)(data + 0x5328) + idx * 0x18;
         SysSprintf(buf, lbl_8036D060 + 0x4C, lbl_805F8F10, (s32)*(s8*)(r + 0x12), *(s32*)(r + 0xC),
                    *(s32*)(r + 8), *(s32*)(r + 4), *(s32*)(r + 0));
-        u8* icon = LabBooks_801094F4(buf, 0);
+        u8* icon = fn_801094F4(buf, 0);
         if (icon == NULL) {
             SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
-            icon = LabBooks_801094F4(buf, 0);
+            icon = fn_801094F4(buf, 0);
         }
         return icon;
     }

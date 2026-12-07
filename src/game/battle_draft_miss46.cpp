@@ -90,7 +90,7 @@ s32 fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
 s32 fn_801DC430(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4
-void* GameFlow_801DA758(void* v);                  // 0x801DA758
+void* fn_801DA758(void* v);                  // 0x801DA758
 s32 WorldGetPhase(void* world);
 u8* ObjDbLookup(void* db, s32 id);
 u8* ObjRefDtor(u8* ref, s32 flags);
@@ -217,8 +217,8 @@ extern "C" void PortModGrantSaved(void);   // src/port/port_modgrant.cpp
 // Sets the RGB overlay colour (ids 0x135..0x137) on every renderable of the entity.
 void SetEntityColor0(void* a0, f32 a1, f32 a2, f32 a3) {
     u8* e = (u8*)a0;
-    for (s32 i = 0; i < *(s32*)(*(u8**)((u8*)GameFlow_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10) + 0x6C); i++) {
-        u8* tbl = *(u8**)((u8*)GameFlow_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10);
+    for (s32 i = 0; i < *(s32*)(*(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10) + 0x6C); i++) {
+        u8* tbl = *(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10);
         u8* r = *(u8**)(tbl + i * 8 + 0x70);
         if (r != NULL) {
             (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x135, *(u32*)&a1);
