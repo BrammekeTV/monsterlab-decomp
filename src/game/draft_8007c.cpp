@@ -191,7 +191,7 @@ void ExperimentHudSetTwoDigitCounter(u8* arg0, s32 arg1) {
 // 0x800716D0
 // arg1 == 1 shows widget 0xFBB7DDF8 and hides 0xAEE238D4, otherwise the reverse; then hides
 // 0xF0414F47 and 0xA514AA6B.
-void fn_800716D0(u8* arg0, u32 arg1) {
+void MysticBrew_ShowModeWidget(u8* arg0, u32 arg1) {
     u8* screen = HudScreen(0x4000, 0x4AD84AA2);
     if (screen == NULL) return;
     u8* a = (u8*)UIWidgetFindChild(screen, 0xAEE238D4);
@@ -210,7 +210,7 @@ void fn_800716D0(u8* arg0, u32 arg1) {
 // 0x80071838
 // arg1 == 1 shows widget 0xA514AA6B and hides 0xF0414F47, otherwise the reverse; then hides
 // 0xAEE238D4 and 0xFBB7DDF8.
-void fn_80071838(u8* arg0, u32 arg1) {
+void GrowJuice_ShowModeWidget(u8* arg0, u32 arg1) {
     u8* screen = HudScreen(0x4000, 0x4AD84AA2);
     if (screen == NULL) return;
     u8* a = (u8*)UIWidgetFindChild(screen, 0xF0414F47);

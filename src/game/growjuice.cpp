@@ -168,7 +168,7 @@ void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x80
 
 void ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                            // 0x800715B8
 
-void fn_80071838(u8* arg0, u32 arg1);                      // 0x80071838
+void GrowJuice_ShowModeWidget(u8* arg0, u32 arg1);                      // 0x80071838
 
 void GrowJuice_RotateAim(u8* self, f32 dt, f32 v);                 // 0x800AA2D0
 
@@ -789,7 +789,7 @@ void GrowJuice_Reset(u8* arg0) {
     f32 t = *(f32*)(arg0 + 0x6A0);
     ExperimentHudSetCountdown(arg0, (s32)t, t < 10.0f);
     ExperimentHudSetTwoDigitCounter(arg0, 0);
-    fn_80071838(arg0, 0u);
+    GrowJuice_ShowModeWidget(arg0, 0u);
     SendEventGuarded(*(u8**)(arg0 + 0x90), 0xCA90298Eu);
     SendEventGuarded(*(u8**)(arg0 + 0x94), 0xCA90298Eu);
     u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
@@ -913,7 +913,7 @@ void GrowJuice_UpdateGame(u8* arg0, f32 dt) {
     FloatStoreClamped(arg0, (*(f32(**)(u8*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / lbl_805FDF5C);
     s32 flag = GrowJuiceWeaponBase_CountRounds(*(u8**)(arg0 + 0xB4));
     ExperimentHudSetTwoDigitCounter(arg0, flag);
-    fn_80071838(arg0, flag == 0);
+    GrowJuice_ShowModeWidget(arg0, flag == 0);
     if (flag == 0 && var_r31 == 1) {
         u8* w = *(u8**)(arg0 + 0x6A4);
         if (*(s32*)(w + 0x10) == 0) {

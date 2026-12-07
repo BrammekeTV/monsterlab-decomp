@@ -1,0 +1,73 @@
+# naming_45: names from reading the code/asm (old new  # evidence)
+fn_80007CD4 Projectile_ReleaseSlot  # finds the projectile's entry in the 16-slot table, releases its handle and clears the flag; called by Projectile_Destroy
+fn_80007D68 GameSession_Start  # start of a game session: clears the loading state, allocates the pools and manager objects
+fn_80008298 GameSession_Shutdown  # shuts the game session down: frees the effect pool, drains the event queue, destroys the managers
+fn_80013340 Checkpoint_Snapshot  # snapshots the game state and walks the zone slots; called by SaveCheckPoint
+fn_8003DB78 PartResource_Acquire  # looks up the resource-table entry by hash and claims it (count++); called by LimbSpawnForPart
+fn_80041880 BattleScene_DeletingDtor  # deleting destructor called by BattleScene_Delete: frees the object if del > 0
+fn_80047230 SelectedAction_GetChoice  # builds the choice for the selected part: its first action, or the second when highlighted
+fn_8002A814 BugCatchCurvedTarget_AdvanceCycle  # advances and wraps the cycle counter at +0x10C, then refreshes the current slot
+fn_80065EC8 Projectile_UpdateTimer  # updates the projectile's float timer depending on its child's flag bits
+fn_8006697C Projectile_ComputeHalfExtent  # computes the half-extent vector at +0x188, perpendicular to the direction towards the target
+fn_800716D0 MysticBrew_ShowModeWidget  # shows one of two HUD widgets by mode and hides the other
+fn_80071838 GrowJuice_ShowModeWidget  # shows one of two HUD widgets by mode and hides the other (grow juice hashes)
+fn_8007A3B4 WeldingGun_DeletingDtor  # deleting destructor called by WeldingGun_Delete
+fn_8007C4CC Welding_DeletingDtor  # deleting destructor called by Welding_Delete
+fn_800B59A8 ArmWrestle_DeletingDtor  # deleting destructor called by ArmWrestle_Delete
+fn_800C82C0 Stitching_Objects_DeletingDtor  # deleting wrapper called by Stitching_Objects_Delete
+fn_8009677C ReactorLeak_UpdateStickTimers  # shared stick/timer step: runs while the stick lock flag is set and re-arms the timers
+fn_800A5828 CastleSaw_PropMap_CopySubtree  # recursive std::map-style tree copy used by CastleSaw_PropMap_Assign
+fn_800B59E8 ArmWrestleCodeList_Update  # state 1 fills the code list with random item codes, state 2 counts it down
+fn_800B5B54 ArmWrestleCodeList_BuildText  # converts the code list to a text string, one letter per code
+fn_800C0C30 MysticBrewProjectile_SweepPointLists  # sweeps the moving projectile sphere against two point lists; called by MysticBrewProjectile_Bounce
+fn_800C965C Stitching_PathRing_FindSegmentStart  # walks the ring-buffer path and returns the first segment start point
+fn_8010C608 Stitching_PathRing_GetPoint  # path point by ring index in the ring at +0xAF8
+fn_800CA938 StitchingVec_Add  # vec3 add that also clears the tag int and flag byte; used by Stitching_Tile_BuildPathNodes
+fn_800CA9B0 StitchingVec_Div  # vec3 divide by a scalar, tag int 3
+fn_800CAA00 StitchingVec_Length  # vec3 length with a small-value floor
+fn_800CAA70 StitchingVec_Sub  # vec3 subtract that also clears the tag int and flag byte
+fn_800DB370 Entity_GetOrientationAxes  # outputs the basis axes of the object's orientation quaternion
+fn_800E2DF4 CameraInfluence_AverageDist  # running weighted average at +0xC4 / +0xC8; called by CIDist_Update
+fn_800E2E48 CameraInfluence_AveragePitch  # same running weighted average on +0xCC / +0xD0; called by CIPitch_Update
+fn_800E6684 TexturePopup_UpdateCounter  # per-frame update of the exploration HUD element with the "%d/%d" counter; called by TexturePopup_Update
+fn_800E6C60 QuestCounter_Reset  # resets the current quest counter record: count, timers, texture reference
+fn_8010A28C Network_RegisterScriptNames  # sets the start-up flags and registers the eight hashed script names; called by InitNetwork
+fn_8012636C EventTargetList_Add  # appends an entry (two locators) to the event-target list at lbl_805FB2E8; called by AddCastleCamera
+fn_80126808 EventTargetList_FireNext  # fires event 0x7E57AD29 at the next pending target of that list
+fn_8012F818 RenderObject_TeardownByType  # dispatches a teardown by the type at +4; called by FixUpRenderObjectCallback
+fn_8012F8B8 Entity_ConstructByType  # runs the constructor for the entity's type-specific parts; called by the FixUp*Callback set
+fn_80140B8C Net_ClearConnectionFlags  # clears the given bits in the connection flags lbl_805FB418
+fn_801455E0 Quat_GetMatrixAxis  # writes three components of a rotation-matrix axis from a quaternion
+fn_80149428 GX_LoadXFVec3  # writes three floats to the GX pipe as an XF register load
+fn_80150014 Rend_ApplyPendingMode  # applies a pending render-mode change (lbl_805FB520)
+fn_801561C0 Rend_SetUniformScale  # sets the renderer's model matrix to a uniform scale, once per distinct value
+fn_8015AAE8 Texture_FreeBlocks  # frees the two owned blocks at +0x18 and +0x1C; called by TextureRelease
+fn_8015D2B8 Rend_RegisterDrawSyncHandler  # registers a handler for draw-sync tokens whose high byte is key
+fn_8015E654 RendQueue_PushType1  # queues a type-1 record in the 0x40-entry render request ring; called by RendEndFrame
+fn_8015E6D0 RendQueue_PushType2  # queues a type-2 record (frame, value) in the render request ring
+fn_8015E74C RendQueue_PushType3  # same with record type 3; called by RendEndFrame and VideoGX_PresentFrame
+fn_801604FC EffectHandlePool_Alloc  # allocates an entry of the 32-slot handle pool (state 1) and returns its handle; used by ParticleEffect_Init
+fn_8016056C EffectHandlePool_Find  # looks up a handle in the 32-slot table (slot = handle & 0x1F)
+fn_8016060C EffectHandlePool_SetValue  # sets the float at +8 of an active entry
+fn_80160650 EffectHandlePool_AllocWithVec  # allocates an entry marked state 2 with a value and a vec3
+fn_8016EC2C View_TestSphere  # view-volume test of a sphere against the perspective view and a box
+fn_801727EC Sg_SubmitLight  # submits one light record to the GX XF light registers; called by SgDrawQueue_DrawList
+fn_80171ABC SgNode_UpdateWorldTransform  # combines the local transform at +4 with the parent at +0x10 and writes the world position
+fn_80172708 RenderObjectModel_Teardown  # tears down a model node: detaches from its owner and releases its sub-objects; called by RenderObjectModel_Release
+fn_80185B4C RenderObjectWorld_Teardown  # releases all nodes of the two lists; called by RenderObjectWorld_Release
+fn_801954E4 UISlider_Free  # frees the child at +0x10, then the object; called by UISlider_Destroy
+fn_8019C9F4 UIGrid_SetEventValue  # writes a value into the list node whose key matches; called by UIGrid_SetEventListImpl
+fn_8019CA2C UIGrid_ResetEventValue  # finds key in the three lists and sets the first match to its default
+fn_801B1668 EntityGroups_Free  # frees every group of the container: member buffers, member table, group; called by Entity_Teardown and Prop_Teardown
+fn_801B4090 DebugActionMenu_AllocNode  # allocates a node, stores the value and marks the menu active; called by DebugActionMenu_Open
+fn_801B40E4 DebugActionMenu_ReleaseNodes  # walks the node cursor releasing each object, then clears the active flag; called by DebugActionMenu_Close
+fn_801BD278 LightningBolt_Setup  # stores start/end points in the first/last node and the length; called by LightningBolt_Construct
+fn_801DB1AC TemplateTable_Teardown  # walks the 0x2C-byte template entries and tears down each used one; called by Zone_TeardownObjects
+fn_801F2EB8 EventQueue_MarkPending  # marks the event queue for processing when it has entries and its head moved
+fn_801FF154 Audio_PlayOnZoneChecked  # same as Audio_PlayOnZone with a second condition and kind 3
+fn_801FD2D4 Music_LoadDsp  # loads "<name>.dsp" into an aligned buffer for DSP slot 0/1; called by Music_StartByName
+fn_801FD420 Music_StartDspVoice  # starts a DSP voice: acquires an AX voice and sets up its parameter blocks
+fn_801FE308 Audio_FindFreeVoiceSlot  # finds a free voice slot for a new voice of the given kind; called by Audio_StartSound
+fn_801FF21C Audio_StopSlotByOwner  # finds the slot whose +0xC field equals the argument and stops its handle
+fn_801FF620 Audio_IsSlotActive  # 1 if the slot for a handle exists and its +0x8 value is not -1
+fn_801E763C HandleList_Reset  # resets a pool-handle list header: first/last handles 0xFFFF, count and flags cleared

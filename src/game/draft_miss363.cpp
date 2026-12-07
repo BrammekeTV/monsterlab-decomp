@@ -58,7 +58,7 @@ extern "C" {
 // 0x801BD278
 // Lightning bolt setup: stores start/end points in the first/last node (12 bytes each from +0x4C),
 // the length at +0x34, then displaces the midpoint with random jitter and recurses on both halves.
-void fn_801BD278(u8* arg0, f32* arg1, f32* arg2) {
+void LightningBolt_Setup(u8* arg0, f32* arg1, f32* arg2) {
     s32 last = *(s32*)(arg0 + 0x38) - 1;
     *(f32*)(arg0 + 0x4C) = arg1[0];
     *(f32*)(arg0 + 0x50) = arg1[1];

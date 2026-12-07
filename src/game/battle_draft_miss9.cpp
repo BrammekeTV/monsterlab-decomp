@@ -31,7 +31,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x8
 s32 TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 s32    WorldGetPhase(void* world);                                        // 0x800D83A8
 u8*    GameEntity_Delete(u8* p, s32 del);                                       // 0x80062CE0
-void   fn_80126808(void);                                                 // 0x80126808
+void   EventTargetList_FireNext(void);                                                 // 0x80126808
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 void   Save_8015EA40(void* p);                                              // 0x8015EA40
 void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8

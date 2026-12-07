@@ -121,7 +121,7 @@ void fn_80109AE0(s32 arg5) {
 
 // 0x8010A28C
 // Sets the start-up flags and registers the eight hashed script names with fn_801F5270.
-void fn_8010A28C(void) {
+void Network_RegisterScriptNames(void) {
     s32 t25;
     s32 t26;
     s32 t27;

@@ -195,7 +195,7 @@ void fn_800B5944(void) {
 
 // 0x800B59A8
 // Deleting destructor with no base call: frees the object if del > 0. Returns obj.
-u8* fn_800B59A8(u8* p, s32 del) {
+u8* ArmWrestle_DeletingDtor(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }

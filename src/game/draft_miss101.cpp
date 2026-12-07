@@ -122,7 +122,7 @@ void fn_8016D818(u8* arg0) {
 
 // 0x80172708
 // Tear down a node: detach from its owner, release sub-objects at +0x4, +0x10, +0x38, +0xB0, clear counters, then free it.
-void fn_80172708(u8* arg0) {
+void RenderObjectModel_Teardown(u8* arg0) {
     u8* tmp;
     s32 rc;
 

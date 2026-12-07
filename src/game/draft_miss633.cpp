@@ -7,7 +7,7 @@ extern "C" {
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
-void  fn_801455E0(f32* out, u8* quat);                              // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                              // 0x801455E0
 
 }
 
@@ -71,7 +71,7 @@ void MysticBrewZones_Update(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x148) = az;
     f32 k = lbl_805FE354;
     f32 axis[3];
-    fn_801455E0(axis, arg0 + 0x158);
+    Quat_GetMatrixAxis(axis, arg0 + 0x158);
     f32 mx = axis[0] * k;
     f32 my = axis[1] * k;
     f32 mz = axis[2] * k;

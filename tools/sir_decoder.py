@@ -1291,7 +1291,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
             L.append('entchild %s entity %s next %s' % (ptr(node), ptr(u(off(node) + 4)), ptr(u(off(node) + 8))))
             add(ents, u(off(node) + 4))
             node = u(off(node) + 8)
-    # What the draw passes read of an item and of its mesh (fn_80184C18, fn_80171ABC, fn_80171228).
+    # What the draw passes read of an item and of its mesh (fn_80184C18, SgNode_UpdateWorldTransform, fn_80171228).
     meshes, mats, mattex = set(), set(), set()
     def mat_texture(t):
         if not inz(t, 0x54) or t in mattex: return

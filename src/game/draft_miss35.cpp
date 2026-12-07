@@ -47,7 +47,7 @@ s32    fn_8006C664(u8* obj);                                          // 0x8006C
 void   Prop_SetHighlight(u8* obj, s32 state);                               // 0x8006C66C
 void   Prop_ClearHighlight(u8* obj);                                          // 0x8006C6AC
 void   fn_8006CB54(u8* out, u8* obj);                                 // 0x8006CB54 (writes a vec3)
-void   fn_800DB370(void* cam, f32* a, f32* b, f32* c);                // 0x800DB370
+void   Entity_GetOrientationAxes(void* cam, f32* a, f32* b, f32* c);                // 0x800DB370
 s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                           // 0x801088F0
 u32    fn_80114E14(void);                                             // 0x80114E14
 
@@ -553,7 +553,7 @@ void PanCameraToJunction(u32 a0, f32 a1) {
         pos[1] = pp->y;
         pos[2] = pp->z;
         cam = *(u8**)(lbl_803C4298 + 4);
-        fn_800DB370(cam, camUp, view, camAux);
+        Entity_GetOrientationAxes(cam, camUp, view, camAux);
         len2 = (view[2] * view[2]) + ((view[0] * view[0]) + (view[1] * view[1]));
         if (len2 == 0.0f) {
             dir[2] = 0.0f;

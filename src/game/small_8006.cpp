@@ -35,7 +35,7 @@ void     fn_801DAA40(u8* a, u8* b);                                             
 void     fn_801DAA74(u8* a, u8* b);                                              // 0x801DAA74
 void     operator_delete(void* p);                                               // 0x801D426C
 void     Entity_HandleEvent(u8* obj, u8* event);                                       // 0x801B5D94
-void     fn_801B1668(void* p);                                                   // 0x801B1668
+void     EntityGroups_Free(void* p);                                                   // 0x801B1668
 void     Entity_Teardown(u8* p);                                                     // 0x801B4520
 void     BufferFree(void* p);                                                    // 0x801D4980
 void     fn_801ACCEC(void);                                                      // 0x801ACCEC
@@ -258,7 +258,7 @@ s32 Vec3IsNearZero(const f32* v) {
 // Updates the object's float timer t: if bit 0x04000000 of its child's word at +0x20 is set, does nothing.
 // If bit 0x80000000 of +0x244 is set, calls virtual slot 0x58 with t. Otherwise calls Projectile_UpdateNode and
 // Entity_Dynamic_Update(p, t, 0).
-void fn_80065EC8(u8* p, f32 t) {
+void Projectile_UpdateTimer(u8* p, f32 t) {
     u8* child = *(u8**)(p + 0x4);
     if (*(u32*)(child + 0x20) & 0x04000000) return;
     if (*(u32*)(p + 0x244) & 0x80000000) {

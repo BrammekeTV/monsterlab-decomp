@@ -69,7 +69,7 @@ static const u32 kHashAstralIntro = 0x6D235EC6u;       // "astral_intro"
 // Shared stick/timer step: runs when the lock-flag at +0x270 is set (stick held),
 // re-arms the timers and clears the active state when no target is set.
 // 0x8009677C
-void fn_8009677C(u8* p, f32 dt) {
+void ReactorLeak_UpdateStickTimers(u8* p, f32 dt) {
     u8* sub = *(u8**)(p + 0x90);
     s32 ch;
     f32 stickX;
@@ -262,7 +262,7 @@ void GrowJuice_BeginFailure(u8* p) {
 // State 1: clears the code list at +0x4..+0x28 and fills it with random item codes
 // (count from a lookup table). State 2: counts +0x2C down by dt.
 // 0x800B59E8
-void fn_800B59E8(u8* p, f32 dt) {
+void ArmWrestleCodeList_Update(u8* p, f32 dt) {
     s32 kind;
     s32 total;
     s32 i;
@@ -301,7 +301,7 @@ void fn_800B59E8(u8* p, f32 dt) {
 // Converts the code list at +0x4.. (after the count at +0x30) to a text string at +0x34.
 // Each code writes one letter at +0x34 + 2k followed by 0x3E (or 0 for the last).
 // 0x800B5B54
-void* fn_800B5B54(u8* p) {
+void* ArmWrestleCodeList_BuildText(u8* p) {
     s32 count;
     s32 off = 0;
     s32 i;

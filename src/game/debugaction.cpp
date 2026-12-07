@@ -11,7 +11,7 @@ void   ChoiceInit(u8* c);                                         // 0x8020F36C
 }
 
 // 0x801B4090 (C++ linkage in small_801Bb.cpp)
-void fn_801B4090(u8* p, u8* val);
+void DebugActionMenu_AllocNode(u8* p, u8* val);
 
 extern "C" {
 char*   strncpy(char* dst, const char* src, size_t n);
@@ -164,7 +164,7 @@ void DebugActionMenu_Build(u8* self, u8* arg1) {
 // Once only (while the first byte of lbl_8047C7D8 is 0): registers the record at +0x84 and sets +0x98.
 void DebugActionMenu_Open(u8* arg0) {
     if (lbl_8047C7D8[0] == 0) {
-        fn_801B4090(lbl_8047C7D8, *(u8**)(arg0 + 0x84));
+        DebugActionMenu_AllocNode(lbl_8047C7D8, *(u8**)(arg0 + 0x84));
         *(u8*)(arg0 + 0x98) = 1;
     }
 }

@@ -64,7 +64,7 @@ extern "C" {
 // Start of a game session: clears the loading state, allocates the pools and manager objects
 // (ticking the loading screen between steps), links the screen-set / effect lists back to their
 // owners and drains the event queue. Returns 0 if already started, else 1.
-s32 fn_80007D68(void* p) {
+s32 GameSession_Start(void* p) {
     u8* a = (u8*)p;
     u8* g = lbl_803C2A00;
     s32 flags = *(s32*)(a + 0x3C);
@@ -185,7 +185,7 @@ s32 fn_80007D68(void* p) {
 // 0x80008298
 // Shuts the game session down: frees the effect pool, drains the event queue, destroys the
 // per-slot records, the manager objects and the three big buffers, then clears the state flags.
-void fn_80008298(void* p) {
+void GameSession_Shutdown(void* p) {
     u8* a = (u8*)p;
     if (lbl_805FB8D8 != NULL) {
         fn_801E7574(lbl_805FB8D8);

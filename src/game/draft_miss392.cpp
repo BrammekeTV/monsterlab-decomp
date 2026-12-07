@@ -7,8 +7,8 @@
 extern "C" {
 u8*  AnimPose_Alloc(s32 kind, s32 count);                        // 0x8016B50C
 void fn_80155724(u8* m);                                      // 0x80155724
-void fn_801561C0(f32 scale);                                  // 0x801561C0
-void fn_801727EC(void* handle, s32 idx);                      // 0x801727EC
+void Rend_SetUniformScale(f32 scale);                                  // 0x801561C0
+void Sg_SubmitLight(void* handle, s32 idx);                      // 0x801727EC
 void fn_80175A0C(s32 idx, const f32* dir);                    // 0x80175A0C
 void fn_801873C0(void* a, s32 b, s32 c);                      // 0x801873C0
 void Rend_NextDisplayList(void);                                       // 0x8014DE68
@@ -375,7 +375,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
             }
         } else {
             *(u8**)(ctx + 0x3C) = NULL;
-            fn_801561C0(*(f32*)(e + 0x18));
+            Rend_SetUniformScale(*(f32*)(e + 0x18));
         }
         rec = *(u8**)(e + 0x1C);
         if (*(u8**)(ctx + 0x40) != rec) {
@@ -384,7 +384,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
             h = *(void**)(rec + 0);
             if (h != *(void**)(ctx + 0x48)) {
                 if (h != NULL) {
-                    fn_801727EC(h, 0);
+                    Sg_SubmitLight(h, 0);
                     if (*(void**)(ctx + 0x48) == NULL) MaskSet(1);
                 } else if (*(void**)(ctx + 0x48) != NULL) {
                     MaskClear(1);
@@ -394,7 +394,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
             h = *(void**)(rec + 4);
             if (h != *(void**)(ctx + 0x4C)) {
                 if (h != NULL) {
-                    fn_801727EC(h, 1);
+                    Sg_SubmitLight(h, 1);
                     if (*(void**)(ctx + 0x4C) == NULL) MaskSet(2);
                 } else if (*(void**)(ctx + 0x4C) != NULL) {
                     MaskClear(2);
@@ -404,7 +404,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
             h = *(void**)(rec + 8);
             if (h != *(void**)(ctx + 0x50)) {
                 if (h != NULL) {
-                    fn_801727EC(h, 2);
+                    Sg_SubmitLight(h, 2);
                     if (*(void**)(ctx + 0x50) == NULL) MaskSet(4);
                 } else if (*(void**)(ctx + 0x50) != NULL) {
                     MaskClear(4);

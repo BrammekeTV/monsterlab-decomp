@@ -73,7 +73,7 @@ extern "C++" View* gMainView;             // 0x805FB75C
 
 extern void* lbl_805FB658;          // 0x805FB658 (global render object)
 
-void fn_801455E0(f32* out, u8* quat);                          // 0x801455E0
+void Quat_GetMatrixAxis(f32* out, u8* quat);                          // 0x801455E0
 
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (rotate quat about axis)
 
@@ -302,7 +302,7 @@ s32 UIEntity_UpdateBones(u8* arg0) {
 
     Vec3 axC;
     Vec3 fwd;
-    fn_801455E0((f32*)&axC, (u8*)quat);
+    Quat_GetMatrixAxis((f32*)&axC, (u8*)quat);
     QuatGetForward(&fwd, (const Quat*)quat);
     Vec3 axY = QuatGetAxisY((const Quat*)quat);
     fn_80146180(quat, &axY, angZ);

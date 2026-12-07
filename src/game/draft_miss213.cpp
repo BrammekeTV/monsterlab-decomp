@@ -49,7 +49,7 @@ f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
 extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
 extern "C" int PortModRoomsHideEntities(void);
 extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f32 entityDist);
-void fn_800DB370(void* cam, f32* a, f32* b, f32* c);
+void Entity_GetOrientationAxes(void* cam, f32* a, f32* b, f32* c);
 void* fn_801DA758(void* v);
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void WorldSendEvent(void* world, s32 id, int a, int b, int c);  // 0x800D87EC
@@ -675,7 +675,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
         if (sp[0] > lbl_805FEEA0) continue;
         if (sp[1] > lbl_805FEEA0) continue;
         f32 va[3], vb[3], dir[3];
-        fn_800DB370(*(u8**)(lbl_803C4298 + 4), va, vb, dir);
+        Entity_GetOrientationAxes(*(u8**)(lbl_803C4298 + 4), va, vb, dir);
         Vec3 n = Vec3Normalized(Vec3{dir[0], dir[1], dir[2]});
         f32 off[3] = {n.x * rad, n.y * rad, n.z * rad};
         f32 pos2[3] = {pos[0] + off[0], pos[1] + off[1], pos[2] + off[2]};
@@ -700,7 +700,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     }
     {   // PC port: a mod's hotspot under the pointer, nearer than the level's target, takes the pointer from it
         f32 va[3], vb[3], dir[3];
-        fn_800DB370(*(u8**)(lbl_803C4298 + 4), va, vb, dir);
+        Entity_GetOrientationAxes(*(u8**)(lbl_803C4298 + 4), va, vb, dir);
         if (PortModRoomsPick(view, center, dir, best != -1 ? bestD : -1.0f)) best = -1;
     }
     s32 cur = *(s32*)(self + 0x104);

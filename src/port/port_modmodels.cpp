@@ -59,7 +59,7 @@ namespace {
 void PutF(u8* p, f32 v) { memcpy(p, &v, 4); }
 
 // `alive`: the zone the models were made for is still in memory as it was (the new one was read to a buffer), and
-// the engine will yet end its scenes: a scene's end walks its list (fn_80185B4C), so nothing of ours may stay on one.
+// the engine will yet end its scenes: a scene's end walks its list (RenderObjectWorld_Teardown), so nothing of ours may stay on one.
 void Free(Loaded& l, bool alive) {
     // The items leave their list, unless the list was in the zone's memory and that has been read over.
     for (u32 i = 0; l.linked && i < l.objects; i++) {
@@ -182,7 +182,7 @@ void Link(Loaded& l, const u8* tmpl) {
         memset(item + 0xB0, 0, 8);
         *(u32*)(item + 0xC) = 0;                              // its sphere is made again
         memset(item + 0x30, 0, 8);                            // no question to ask before it is drawn
-        fn_80184314((u8*)list - 4, item, 0);                  // 0: not the engine's own item, which a scene frees when it ends (fn_80185B4C)
+        fn_80184314((u8*)list - 4, item, 0);                  // 0: not the engine's own item, which a scene frees when it ends (RenderObjectWorld_Teardown)
         put++;
     }
     if (put && !l.linked) PortLog("mods: %u model object(s) are in the level", l.objects);

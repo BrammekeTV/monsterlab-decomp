@@ -14,7 +14,7 @@ void  StickRead(s32 channel, f32* x, f32* y);                       // 0x8014770
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (MSL acos)
-u8*   fn_800C965C(u8* a, f32* pos, u8* obj);                        // 0x800C965C (r3 unused by the callee)
+u8*   Stitching_PathRing_FindSegmentStart(u8* a, f32* pos, u8* obj);                        // 0x800C965C (r3 unused by the callee)
 void* Stitching_FindCamera(void);                                            // 0x800CF71C
 void  Stitching_Camera_Reset(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
 void  Stitching_Flicker_Update(u8* p, f32 x);                                    // 0x800CFDCC
@@ -106,7 +106,7 @@ void Stitching_Tile_ReaimStaple(u8* arg0, u8* arg1, u8* arg2) {
     pos[0] = *(f32*)(cur + 0x0);
     pos[1] = *(f32*)(cur + 0x4);
     pos[2] = *(f32*)(cur + 0x8);
-    u8* hit = fn_800C965C(arg0, pos, arg2);
+    u8* hit = Stitching_PathRing_FindSegmentStart(arg0, pos, arg2);
     if (hit == NULL) return;
 
     cur = *(u8**)(arg1 + 0x4);

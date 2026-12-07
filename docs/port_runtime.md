@@ -120,7 +120,7 @@ What boots today, with the retail PAL disc:
 13. The main loop runs: the game presents frames (mode 2, the front end) and its boot script
     calls `LoadLevel`. There is no controller: `KPADRead` gives no samples and `WPADProbe`
     answers "no controller".
-14. The level load (`fn_80007D68`) crashes on the effect tables of `global_binary.sir` (header
+14. The level load (`GameSession_Start`) crashes on the effect tables of `global_binary.sir` (header
     slots 0x82C-0x840), which are still big-endian (`docs/loader.md`). That is the first stop
     today. The frames up to it are black: nothing is in the scene yet.
 

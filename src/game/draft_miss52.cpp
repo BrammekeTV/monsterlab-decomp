@@ -299,7 +299,7 @@ void fn_8003D964(u8* obj) {
 // Looks up the resource-table entry whose +4 equals `hash` (searching from index 0, or index `a`
 // when b == 0), claims it (count++ at +0), and for b == 0 kicks off an async zone load.
 // Returns the entry's object, or the hashed fallback when only a busy entry was found.
-void* fn_8003DB78(u32 hash, s32 a, s32 b) {
+void* PartResource_Acquire(u32 hash, s32 a, s32 b) {
     u8* obj = NULL;
     s32 busy = 0;
     s32 idx = 0;

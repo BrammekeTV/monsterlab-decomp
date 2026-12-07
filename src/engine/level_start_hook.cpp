@@ -1,4 +1,4 @@
-// Hook called at the end of a level's start-up (fn_80007D68).
+// Hook called at the end of a level's start-up (GameSession_Start).
 // Original: 0x801EB6E0 - 0x801EB704 (part of auto_03_801E73E4_text.s)
 #include "types.h"
 

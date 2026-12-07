@@ -11,7 +11,7 @@ s32   OSDisableInterrupts(void);                                    // 0x802393C
 s32   OSRestoreInterrupts(s32 level);                               // 0x802393EC
 s32   OSWaitSemaphore(OSSemaphore* sem);
 u8    SCGetAspectRatio(void);                                       // 0x8026A9D8: 1 = 16:9
-void  fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E74C
+void  RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E74C
 
 s32   AnimRecord_IsInFrameWindow(u8* rec, s32 key);                                // 0x801ABD84
 
@@ -98,7 +98,7 @@ void TiltDetector_SetReferenceVector(u8* p, f32* v) {
 // flips the frame buffer.
 void VideoGX_PresentFrame(void) {
     void* fb = lbl_805FB538[lbl_805FB518 & 1];
-    fn_8015E74C(lbl_805FB594, lbl_805FB518, 0, 0, 0);  // r5 = &lbl_805FB538 (unused); r6/r7 stale
+    RendQueue_PushType3(lbl_805FB594, lbl_805FB518, 0, 0, 0);  // r5 = &lbl_805FB538 (unused); r6/r7 stale
     lbl_805FB518 += 1;
     GXSetZMode(1, 3, 1);
     GXSetColorUpdate(1);

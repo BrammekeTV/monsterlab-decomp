@@ -113,7 +113,7 @@ extern u8 lbl_8035AD08[];          // vtable
 
 extern u8 lbl_805FB140[];          // pointer slot (welding state)
 
-u8*    fn_8007C4CC(u8* p, s32 del);                        // 0x8007C4CC
+u8*    Welding_DeletingDtor(u8* p, s32 del);                        // 0x8007C4CC
 
 void   ExperimentBase_Delete(u8* p, s32 a);                          // 0x8006FAF4
 
@@ -449,9 +449,9 @@ u8* Welding_Delete(u8* arg0, s32 arg1) {
         BufferFree(*(void**)(arg0 + 0x758));
         WeldingGun_ResetPointer(*(u8**)(arg0 + 0x75C));
         *(void**)lbl_805FB140 = NULL;
-        __destroy_arr(arg0 + 0x258, (void (*)(void*, s32))fn_8007C4CC, 0x40, 0x14);
-        fn_8007C4CC(arg0 + 0x210, -1);
-        fn_8007C4CC(arg0 + 0x1D0, -1);
+        __destroy_arr(arg0 + 0x258, (void (*)(void*, s32))Welding_DeletingDtor, 0x40, 0x14);
+        Welding_DeletingDtor(arg0 + 0x210, -1);
+        Welding_DeletingDtor(arg0 + 0x1D0, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }

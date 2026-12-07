@@ -41,7 +41,7 @@ void  AnimPlayerRestart(void* p);                                      // 0x8018
 
 s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 void  fn_801ACB98(void* p);                                      // 0x801ACB98
-void  fn_801B1668(void* p);                                      // 0x801B1668
+void  EntityGroups_Free(void* p);                                      // 0x801B1668
 void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
@@ -315,7 +315,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
 void Entity_Teardown(u8* arg0) {
     fn_801E839C(arg0 + 0xFC);
     if (*(void**)(arg0 + 0x8C) != NULL) {
-        fn_801B1668(*(void**)(arg0 + 0x8C));
+        EntityGroups_Free(*(void**)(arg0 + 0x8C));
         BufferFree(*(void**)(arg0 + 0x8C));
         *(void**)(arg0 + 0x8C) = NULL;
     }

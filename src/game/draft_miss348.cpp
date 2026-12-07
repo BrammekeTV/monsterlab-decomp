@@ -379,7 +379,7 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
 // Finds a free voice slot for a new voice of the kind in *(arg0 + 0x14): kind 1 takes the slot
 // at which more than 6 free ones were counted, other kinds the first free slot; kind 2 with no
 // free slot evicts the first non-type-2 voice. Returns the slot index or -1.
-s32 fn_801FE308(u8* arg0) {
+s32 Audio_FindFreeVoiceSlot(u8* arg0) {
     s32 kind = *(s32*)(arg0 + 0x14);
     s32 r3 = -1;
     if (kind == 1) {

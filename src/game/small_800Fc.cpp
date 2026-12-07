@@ -31,7 +31,7 @@ s32   PathGetNodeId(void* path);                            // 0x800D56F8
 s32   PathIsAtJunction(PathFollower* p);                    // 0x800D5924
 s32   fn_80126354(void);                                    // 0x80126354
 void  fn_800D7FF0(u8* world, s32 a1);                       // 0x800D7FF0
-void  fn_800E6C60(void);                                    // 0x800E6C60
+void  QuestCounter_Reset(void);                                    // 0x800E6C60
 void  SetConversationReady(s32 a0);                         // 0x80051EB8
 void  SaveResetAlias(u8* s);                                // 0x802222FC
 void  ScopedLockCtor(ScopedLock* l);                        // 0x801F5384
@@ -120,7 +120,7 @@ s32 IsPlayerAtJunction(void) {
 // Resets the game-side state at the start of a game session.
 void SetupGame(void) {
     fn_800D7FF0(gGame + 0xD5F0, 0);
-    fn_800E6C60();
+    QuestCounter_Reset();
     SetConversationReady(0);
     u8* save = *(u8**)lbl_805FBBE0;
     if (save != 0) {

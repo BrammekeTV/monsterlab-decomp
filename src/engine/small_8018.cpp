@@ -4,7 +4,7 @@
 
 extern "C" {
 void  fn_80169704(void* a, void* b);                            // 0x80169704
-void  fn_8015AAE8(void* p);                                     // 0x8015AAE8
+void  Texture_FreeBlocks(void* p);                                     // 0x8015AAE8
 u32   fn_8015A58C(u8* p);                                       // 0x8015A58C
 void  fn_801731C8(void* p);                                     // 0x801731C8
 void  fn_80330E20(void* p);                                     // 0x80330E20
@@ -100,7 +100,7 @@ void TextureRelease(void* tex) {
     u8* data = *(u8**)(p + 0x30);
     u8* block = data ? data - 4 : NULL;
     if (block) fn_80169704(block, p);
-    fn_8015AAE8(p + 4);
+    Texture_FreeBlocks(p + 4);
     *(s32*)p = 0;
     // The free function at +4 of the heap object, called as (p, heap).
     (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(p, lbl_805FB608);
@@ -180,8 +180,8 @@ void fn_80187D50(u8* p) {
 // Tears down the two static records: the table at lbl_80412BC0 and two sub-objects of lbl_80412B80.
 void fn_80188E14(void) {
     fn_80187D18(lbl_80412BC0);
-    fn_8015AAE8(lbl_80412B80);
-    fn_8015AAE8(lbl_80412B80 + 0x20);
+    Texture_FreeBlocks(lbl_80412B80);
+    Texture_FreeBlocks(lbl_80412B80 + 0x20);
 }
 
 // 0x80188E5C

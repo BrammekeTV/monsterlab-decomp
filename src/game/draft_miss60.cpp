@@ -51,7 +51,7 @@ f32    Stitching_Slot_DistanceSqTo(u8* obj, f32* pos);                          
 void   fn_800C719C(u8* entry);                                         // 0x800C719C
 
 s32    PointVsTaperedCapsule(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
-void   fn_800E6684(u8* self);                                          // 0x800E6684
+void   TexturePopup_UpdateCounter(u8* self);                                          // 0x800E6684
 void   PartInfoPanel_Refresh(u8* self);                                          // 0x800E6CD0
 s32    fn_80109A0C(s32 id);                                            // 0x80109A0C
 
@@ -90,7 +90,7 @@ s32 TextureLoadQueue_Poll(void* slot);  // 0x80109600
 
 // 0x801455E0
 // Writes three components of a rotation-matrix row/column from quaternion q (x,y,z,w) to out.
-void fn_801455E0(f32* out, u8* q) {
+void Quat_GetMatrixAxis(f32* out, u8* q) {
     f32 x = *(f32*)(q + 0x0);
     f32 y = *(f32*)(q + 0x4);
     f32 z = *(f32*)(q + 0x8);
@@ -301,7 +301,7 @@ s32 SphereGraph_TestSegments(u8* self, void* arg1, f32* best, f32 dt) {
 // pushes it, advances the timer at +0x14, plays the 0x9C543022 transition animation or calls
 // PartInfoPanel_Refresh once the timer passes 1.0 and swaps in a freshly loaded texture from TextureLoadQueue_Poll.
 void TexturePopup_Update(u8* self, f32 dt) {
-    fn_800E6684(self);
+    TexturePopup_UpdateCounter(self);
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     void* widget = ScreenSetFindWidget(set, 0x353388F2u);

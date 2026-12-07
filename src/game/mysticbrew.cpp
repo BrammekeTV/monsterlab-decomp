@@ -186,7 +186,7 @@ void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 
 
 void  ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                  // 0x800715B8
 
-void  fn_800716D0(u8* p, u32 a);                                  // 0x800716D0
+void  MysticBrew_ShowModeWidget(u8* p, u32 a);                                  // 0x800716D0
 
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                           // 0x800712BC
 
@@ -796,7 +796,7 @@ void MysticBrew_Reset(u8* arg0) {
     f32 rate = (*(VFnF32*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     FloatStoreClamped(arg0, rate / lbl_805FE244);
     ExperimentHudSetTwoDigitCounter(arg0, 0);
-    fn_800716D0(arg0, 0U);
+    MysticBrew_ShowModeWidget(arg0, 0U);
 }
 
 // 0x800BA864
@@ -895,7 +895,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
                 s32 left = *(s32*)(arg0 + 0x488) - 1;
                 *(s32*)(arg0 + 0x488) = left;
                 ExperimentHudSetTwoDigitCounter(arg0, left);
-                fn_800716D0(arg0, *(s32*)(arg0 + 0x488) > 0);
+                MysticBrew_ShowModeWidget(arg0, *(s32*)(arg0 + 0x488) > 0);
                 u8* w = *(u8**)(arg0 + 0x478);
                 if (w != NULL) {
                     // Rewrite the widget's 4-float colour (+0x80) with alpha 1 while shots remain.
@@ -1027,7 +1027,7 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
                         else if (v > 5) v = 5;
                         *(s32*)(arg0 + 0x488) = v;
                         ExperimentHudSetTwoDigitCounter(arg0, v);
-                        fn_800716D0(arg0, v > 0);
+                        MysticBrew_ShowModeWidget(arg0, v > 0);
                         u8* o = *(u8**)(arg0 + 0x478);
                         if (o != NULL) {
                             f32 x = *(f32*)(o + 0x80);

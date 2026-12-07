@@ -92,7 +92,7 @@ void ScopedLockCtor(ScopedLock* l);                                   // 0x801F5
 
 void ScopedLockDtor(ScopedLock* l, s32 flags);                        // 0x801F53B0
 
-void fn_801455E0(f32* out, u8* quat);
+void Quat_GetMatrixAxis(f32* out, u8* quat);
 
 void fn_801458B0(f32* quat, f32* a, f32* b);
 
@@ -3498,7 +3498,7 @@ void BrazierSymbol_UpdateOrbiting(u8* arg0, f32 dt) {
     fn_8008C104(&q, target);
     Vec3 axis0 = QuatGetAxisY(&q);
     Vec3 axis1;
-    fn_801455E0(&axis1.x, (u8*)&q);
+    Quat_GetMatrixAxis(&axis1.x, (u8*)&q);
     f32 rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     f32 newAngle = angle + (1.0f * dt);
     fn_801458B0(rot, &axis0.x, &axis1.x);
@@ -4672,14 +4672,14 @@ void ReactorFastener_UpdatePose(u8* p) {
     Vec3 fwd;
     if (*(u8*)(p + 0x26C) != 0) {
         f32 t = (f32)*(u8*)(p + 0x26C) / (f32)lbl_80347170[RaySceneTest(NULL)];
-        fn_801455E0(&fwd.x, (u8*)&q);
+        Quat_GetMatrixAxis(&fwd.x, (u8*)&q);
         Vec3 n = Vec3Normalized(fwd);
         f32 s = 0.2f * t;
         pos.x = pos.x + n.x * s;
         pos.y = pos.y + n.y * s;
         pos.z = pos.z + n.z * s;
     } else {
-        fn_801455E0(&fwd.x, (u8*)&q);
+        Quat_GetMatrixAxis(&fwd.x, (u8*)&q);
         Vec3 n = Vec3Normalized(fwd);
         pos.x = pos.x - n.x * 0.05f;
         pos.y = pos.y - n.y * 0.05f;

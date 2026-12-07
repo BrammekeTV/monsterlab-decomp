@@ -72,7 +72,7 @@ void* fn_801953E4(u32 hash) {
 
 // 0x801954E4
 // Frees the child at +0x10 (if any), then the object itself. Returns 0.
-extern "C" s32 fn_801954E4(void* p) {
+extern "C" s32 UISlider_Free(void* p) {
     void* child = *(void**)((u8*)p + 0x10);
     if (child != NULL) {
         UIFree(child);

@@ -50,7 +50,7 @@ void fn_8000B98C(u8* p) {
 
 // 0x80140B8C
 // Clears the given bits in the connection flags lbl_805FB418.
-void fn_80140B8C(s32 mask) {
+void Net_ClearConnectionFlags(s32 mask) {
     lbl_805FB418 &= ~mask;
 }
 
@@ -66,7 +66,7 @@ s32 fn_801481FC(s32 idx) {
 // 0x8019C9F4
 // Walks the linked list at +0x4 and writes *value into the node whose key (+0x4)
 // equals key.
-void fn_8019C9F4(u8* p, u32 key, s32* value) {
+void UIGrid_SetEventValue(u8* p, u32 key, s32* value) {
     u8* node = *(u8**)(p + 0x4);
     while (node != NULL) {
         if (*(u32*)(node + 0x4) == key) {
@@ -80,7 +80,7 @@ void fn_8019C9F4(u8* p, u32 key, s32* value) {
 // 0x8019CA2C
 // Searches the three lists at +0x4, +0x8, +0xC for key; sets the first match's
 // value to 0x3FFFF (list 1) or 0 (lists 2 and 3).
-void fn_8019CA2C(u8* p, u32 key) {
+void UIGrid_ResetEventValue(u8* p, u32 key) {
     u8* node;
     for (node = *(u8**)(p + 0x4); node != NULL; node = *(u8**)node) {
         if (*(u32*)(node + 0x4) == key) {

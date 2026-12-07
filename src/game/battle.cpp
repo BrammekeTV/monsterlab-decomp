@@ -221,7 +221,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  
 
 void  operator_delete(void* p);                                                 // 0x801D426C
 
-u8*   fn_80041880(u8* p, s32 del);                                              // 0x80041880
+u8*   BattleScene_DeletingDtor(u8* p, s32 del);                                              // 0x80041880
 
 void  CombatOMatic_Delete(u8* p, s32 del);                                              // 0x80042CC0
 
@@ -416,7 +416,7 @@ u8* BattleScene_Init(u8* arg0) {
 void* BattleScene_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         if (*(void**)(arg0 + 0x408) != NULL) {
-            fn_80041880(*(u8**)(arg0 + 0x408), 1);
+            BattleScene_DeletingDtor(*(u8**)(arg0 + 0x408), 1);
             *(void**)(arg0 + 0x408) = NULL;
         }
         if (gCombatOMatic != NULL) {
@@ -1361,7 +1361,7 @@ typedef u8* (*VFnP)(u8*);
 extern "C" {
 void  QuatGetForward(Vec3* out, const Quat* q);                 // 0x801454CC
 
-void  fn_801455E0(f32* out, u8* quat);                          // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                          // 0x801455E0
 
 u32   AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
@@ -1417,7 +1417,7 @@ extern u8  lbl_8047C760[];               // 0x8047C760 (effect manager)
 
 extern s32 lbl_805FB1C4;                 // 0x805FB1C4
 
-void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
+void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
 
 void    BattleListener_Init(u8* p, s32 a2);
 
@@ -1490,7 +1490,7 @@ void  PartAnimKey(char* buf, s32 a, s32 b);             // 0x802152FC
 
 char* strcat(char* dst, const char* src);               // 0x80338898
 
-void* fn_8003DB78(u32 hash, s32 a, s32 b);              // 0x8003DB78
+void* PartResource_Acquire(u32 hash, s32 a, s32 b);              // 0x8003DB78
 
 void* fn_801F06FC(void);                                // 0x801F06FC
 
@@ -1589,7 +1589,7 @@ u8**   FighterGetSlot(u8* f, s32 i);                                   // 0x8020
 
 s32    PartMatchup(s32 defA, s32 defB);                                // 0x80213988
 
-void   fn_80047230(u8* out);                                           // 0x80047230 (fills the chosen-action record)
+void   SelectedAction_GetChoice(u8* out);                                           // 0x80047230 (fills the chosen-action record)
 
 s32    CombatHud_GetSelectedPart(void);                                              // 0x8004935C (selected part slot)
 }
@@ -1716,8 +1716,8 @@ void LimbRelease(u8* obj) {
 
 // 0x8003DDE8
 // Looks up the geometry/prop entry for a part kind: builds the part key + "_geo" (+ "_lr"),
-// finds it through CharacterFind (bo00 parts, "_propgroup1") or fn_8003DB78. When missing,
-// logs the key and falls back to a hard-coded hash per kind (0..4) for fn_8003DB78.
+// finds it through CharacterFind (bo00 parts, "_propgroup1") or PartResource_Acquire. When missing,
+// logs the key and falls back to a hard-coded hash per kind (0..4) for PartResource_Acquire.
 void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
     char key[0x80];
     char msg[0x108];
@@ -1735,7 +1735,7 @@ void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
     } else {
         strcat(key, "A");
         hash = StringHash(key);
-        r = fn_8003DB78(hash, arg4, lowRes);
+        r = PartResource_Acquire(hash, arg4, lowRes);
     }
     if (r == NULL) {
         SysSprintf(msg, "The part list is missing a part it should have - %s\n", key);
@@ -1747,7 +1747,7 @@ void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
         case 4: hash = lowRes ? 0xAF41A96Cu : 0xA39A0B94u; break;  // p_to_bul001[_lr]_geoA
         default: break;
         }
-        r = fn_8003DB78(hash, arg4, lowRes);
+        r = PartResource_Acquire(hash, arg4, lowRes);
     }
     return r;
 }
@@ -2332,7 +2332,7 @@ void LimbStartFall(u8* self, s32 flag) {
     if (dz0 >= climb) climb = dz0;
     f32 k = 3.0f + 0.2f * climb;
     f32 q[3];
-    fn_801455E0(q, *(u8**)(node + 4) + 0xC);
+    Quat_GetMatrixAxis(q, *(u8**)(node + 4) + 0xC);
     f32 qx = q[0] * k;
     f32 qy = q[1] * k;
     f32 qz = q[2] * k;
@@ -2520,7 +2520,7 @@ s32 fn_8004FCB4(u8* arg0, u8* arg1) {
 // 0x8004FE40
 // Script callback (type 0x7): re-fixes the entity part (kind 1). Returns true.
 u32 FixUpEntityPartCallback(u32 a0, u32 a1) {
-    fn_8012F8B8((u8*)a0, 1, 0);
+    Entity_ConstructByType((u8*)a0, 1, 0);
     return 1;
 }
 
@@ -2620,13 +2620,13 @@ void fn_80050014(u8* obj) {
 }
 
 // 0x800F4564
-// Picks the matchup result for the action chosen by fn_80047230 against the opponent's parts:
+// Picks the matchup result for the action chosen by SelectedAction_GetChoice against the opponent's parts:
 // returns 2 when the action type is 1 or no targets decode, 3 when the targets give mixed
 // matchup results (a value other than 3 that differs from the first), else the first result
 // (0..2 per target from PartMatchup, 3 when unset).
 s32 SelectedAction_GetRPSResult(void) {
     u8 choice[12];
-    fn_80047230(choice);
+    SelectedAction_GetChoice(choice);
     u8* db = gGameDb->data;
     s32 actionIdx = *(s32*)choice;
     u8* action = *(u8**)(db + 0x430) + actionIdx * 0x14;

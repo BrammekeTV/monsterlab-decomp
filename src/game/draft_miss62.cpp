@@ -134,7 +134,7 @@ void fn_800C719C(u8* arg0) {
 // 0x800E6684
 // Per-frame update of the exploration HUD element: refreshes the icon and "%d/%d" counter, plays
 // the show/hide events and picks the next icon from the game database.
-void fn_800E6684(u8* arg0) {
+void TexturePopup_UpdateCounter(u8* arg0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     u8* el = (u8*)ScreenSet_FindScreen(set, 0xC8E7B245u);

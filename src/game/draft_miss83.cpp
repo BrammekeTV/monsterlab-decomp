@@ -102,7 +102,7 @@ extern "C" {
 
 // 0x80150014
 // Applies a pending render-mode change (lbl_805FB520: 1 = reset viewport, 2..3 = full re-setup).
-void fn_80150014(void) {
+void Rend_ApplyPendingMode(void) {
     if (lbl_805FB520 == 0) {
         return;
     }

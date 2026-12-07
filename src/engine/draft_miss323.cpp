@@ -52,7 +52,7 @@ void   HomeButtonIcon_UpdateFade(void);
 void   HomeButtonIcon_Draw(void);
 void   Movie_DrawBackdrop(void);                                      // 0x801FC70C
 s32    HomeButtonIcon_Show(f32 x, f32 y);
-s32    fn_801FD420(u8* audio, s32 idx, s32 pan);
+s32    Music_StartDspVoice(u8* audio, s32 idx, s32 pan);
 s32    Audio_StartSound(u8* audio, void* desc, s32 c);              // 0x801FE52C
 void   fn_801FF2A8(u8* audio, s32 handle);                     // 0x801FF2A8
 void*  IdPoolNext(void* pool);                                 // 0x801E6EB0
@@ -247,8 +247,8 @@ void fn_80201F38(void) {
             if (*(s32*)(s + 0xBC) == 0) break;
             *(s32*)(s + 0xB4) = 0;
             if (*(s32*)(s + 0x9C) != 0) break;
-            fn_801FD420(gAudio, 0, 0);
-            fn_801FD420(gAudio, 1, 0x7F);
+            Music_StartDspVoice(gAudio, 0, 0);
+            Music_StartDspVoice(gAudio, 1, 0x7F);
             break;
         case 2: {
             // Playing: work out the DSP read position and refill / wrap the ring buffer.

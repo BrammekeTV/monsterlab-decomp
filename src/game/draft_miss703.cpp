@@ -33,7 +33,7 @@ u8*  fn_801483BC(s32 idx);
 void Stitching_Flicker_Update(u8* p, f32 x);
 void* Stitching_FindCamera(void);
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);
-void fn_801455E0(f32* out, u8* quat);
+void Quat_GetMatrixAxis(f32* out, u8* quat);
 void CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
 void TiltDetector_SetReferenceVector(u8* p, f32* v);
 s32  fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);
@@ -245,7 +245,7 @@ void CollisionPrimitive_Sphere_UpdateTransform(u8* arg0, s32 arg1) {
         bv[0] = *(f32*)(b + 0x0);
         bv[1] = *(f32*)(b + 0x4);
         bv[2] = *(f32*)(b + 0x8);
-        fn_801455E0(nrm, b + 0xC);
+        Quat_GetMatrixAxis(nrm, b + 0xC);
         f32 px = *(f32*)(arg0 + 0x14);
         f32 py = *(f32*)(arg0 + 0x18);
         f32 pz = *(f32*)(arg0 + 0x1C);

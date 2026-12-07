@@ -4,7 +4,7 @@
 
 extern "C" {
 
-void fn_801455E0(f32* out, u8* quat);         // 0x801455E0
+void Quat_GetMatrixAxis(f32* out, u8* quat);         // 0x801455E0
 void fn_80146180(u8* quat, const f32* axis, f32 angle);  // 0x80146180
 
 u8* fn_801C3DB8(u8* table, u32 key);          // 0x801C3DB8
@@ -156,7 +156,7 @@ void GrowJuiceSeed_Update(u8* arg0, f32 dt) {
     } else if (state == 3) {
         f32 step = lbl_805FDFD8 * dt;
         f32 dir[3];
-        fn_801455E0(dir, *(u8**)(arg0 + 0x4) + 0xC);
+        Quat_GetMatrixAxis(dir, *(u8**)(arg0 + 0x4) + 0xC);
         u8* pos = *(u8**)(arg0 + 0x4);
         f32 nx = *(f32*)(pos + 0x0) + dir[0] * step;
         f32 ny = *(f32*)(pos + 0x4) + dir[1] * step;

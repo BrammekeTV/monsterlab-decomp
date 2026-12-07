@@ -21,7 +21,7 @@ u32    fn_800B998C(u8* obj);                                        // 0x800B998
 void  fn_800B999C(u8* obj, s32 a, s32 b);                          // 0x800B999C
 u32    fn_800B9A78(u8* obj);                                        // 0x800B9A78
 void  fn_800C5F5C(void);                                           // 0x800C5F5C
-s32   fn_800C0C30(u8* shape, u8* arg1, u8* pos, f32* normalOut, u8* flagOut);   // 0x800C0C30
+s32   MysticBrewProjectile_SweepPointLists(u8* shape, u8* arg1, u8* pos, f32* normalOut, u8* flagOut);   // 0x800C0C30
 
 const char* FormatHashString(u32 hash);                                 // 0x801EB708 (hash -> name for logs)
 
@@ -203,7 +203,7 @@ s32 MysticBrewProjectile_Bounce(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4
     n.z = lbl_805FE348;
     n.y = lbl_805FE348;
     n.x = lbl_805FE348;
-    if (fn_800C0C30(arg0 + *(s32*)arg0 * 0x48 + 0x14, arg1, arg3, &n.x, &front) == 0) return 0;
+    if (MysticBrewProjectile_SweepPointLists(arg0 + *(s32*)arg0 * 0x48 + 0x14, arg1, arg3, &n.x, &front) == 0) return 0;
 
     void* listener = *(void**)(arg0 + *(s32*)arg0 * 4 + 0x4);
     if (front != 0) EventSend(gEventMgr, listener, NULL, 0xD69D8CB9u, 0, 0, 1, 0);

@@ -101,7 +101,7 @@ u8* Stitching_Delete(u8* arg0, s32 arg1) {
 // 0x8010C608
 // Path point by ring index: maps arg1 (0 .. count-1) to a 0x1C-byte entry of the ring at arg0+0xAF8.
 // Returns NULL when the index is out of range or the ring is not valid.
-u8* fn_8010C608(u8* arg0, s32 arg1) {
+u8* Stitching_PathRing_GetPoint(u8* arg0, s32 arg1) {
     u8* temp = arg0 + 0xAF8;
     s32 mode = *(s32*)(temp + 0x0);
     s32 start = *(s32*)(temp + 0x8);

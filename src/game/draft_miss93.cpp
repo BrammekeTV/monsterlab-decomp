@@ -19,7 +19,7 @@ void fn_8015A144(u8* arg0, u8** arg1);                                          
 void  fn_8015DE58(void* video, f32* a, f32* b, f32* c, f32* d);                       // 0x8015DE58
 u8* TextureList_FindByName(u8* arg0, const char* name);                                           // 0x80169770
 void fn_8016D818(u8* arg0);                                                              // 0x8016D818
-void  fn_80172708(void* p);                                                           // 0x80172708
+void  RenderObjectModel_Teardown(void* p);                                                           // 0x80172708
 void  fn_80173164(void* p);                                                           // 0x80173164
 void  fn_801731C8(void* p);                                                           // 0x801731C8
 void  fn_8018D2B8(const char* fmt, ...);                                              // 0x8018D2B8
@@ -73,12 +73,12 @@ u8* fn_801840E4(u8* arg0, u8** cur, const char* nameOverride) {
 // 0x80185B4C
 // Tears down a screen-set object: releases all nodes of the lists at +4 and +0x10 (decrementing the
 // counters at +0x38/+0x3C), the object at +0x1C, then frees the object itself.
-void fn_80185B4C(u8* arg0) {
+void RenderObjectWorld_Teardown(u8* arg0) {
     u8* n;
     while ((n = *(u8**)(arg0 + 0x4)) != NULL) {
         u8* node = n - 0xB8;
         if (*(s32*)(node + 0xC) & 4) {
-            fn_80172708(node);
+            RenderObjectModel_Teardown(node);
         } else {
             u8* link = *(u8**)(node + 0xC0);
             u8* owner = (link != NULL) ? link - 4 : NULL;

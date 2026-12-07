@@ -119,7 +119,7 @@ void EntitySyncTransform(void* entity, int a);                                  
 
 void QuatFromMtx(Quat* out, const f32 m[12]);                                                   // 0x801456E4
 
-void fn_801455E0(f32* out, u8* quat);                                                           // 0x801455E0
+void Quat_GetMatrixAxis(f32* out, u8* quat);                                                           // 0x801455E0
 
 void fn_800C176C(f32* out, u8* obj);                                                            // 0x800C176C
 
@@ -1563,7 +1563,7 @@ void DistanceTrackRing_GetDirection(f32* arg0, u8* arg1) {
     (*(QuatEvalFn*)(*(u8**)cur + 0xD8))(&q, cur, t);
     Vec3 axis = QuatGetAxisY(&q);
     f32 unused[3];
-    fn_801455E0(unused, (u8*)&q);
+    Quat_GetMatrixAxis(unused, (u8*)&q);
     arg0[0] = -axis.x;
     arg0[1] = -axis.y;
     arg0[2] = -axis.z;

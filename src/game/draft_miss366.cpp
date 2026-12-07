@@ -13,7 +13,7 @@ extern "C" {
 // 0x80171ABC
 // p+0x4 = local transform (3x3 rows at 0x0..0x20, translation at 0x24), p+0x10 = parent.
 // Writes position at +0x14, scaled radius at +0x20 and a second position at +0x24.
-void fn_80171ABC(u8* p) {
+void SgNode_UpdateWorldTransform(u8* p) {
     u32 flags = *(u32*)(p + 0xC) | 8;
     u8* par = *(u8**)(p + 0x10);
     *(u32*)(p + 0xC) = flags;

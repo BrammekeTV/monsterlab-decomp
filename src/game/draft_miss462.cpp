@@ -19,7 +19,7 @@ u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
 
 void  AttachedEffects_Update(u8* a, u8* b);                                // 0x801EC080
 
-void  fn_8002A814(u8* p);                                       // 0x8002A814
+void  BugCatchCurvedTarget_AdvanceCycle(u8* p);                                       // 0x8002A814
 void  PathSegment_StepBezier(void* out, u8* src, f32 scale);               // 0x8002C540
 void  BugCatchTarget_SetXY(u8* p, void* vec);                            // 0x80029F30
 
@@ -61,7 +61,7 @@ extern "C" {
 void BugCatchCurvedTarget_Update(u8* arg0, f32 farg0) {
     s32 kind = *(s32*)(arg0 + 0x18);
     if (kind != 3 && kind != 4) return;
-    fn_8002A814(arg0);
+    BugCatchCurvedTarget_AdvanceCycle(arg0);
     f32 vec[3];
     f32 scale = farg0 * (*(f32*)(arg0 + 0x4) * (f32)*(s32*)(arg0 + 0x8));
     PathSegment_StepBezier(vec, arg0 + 0xB8, scale);

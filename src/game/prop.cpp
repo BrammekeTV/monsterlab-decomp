@@ -139,7 +139,7 @@ s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, 
 
 void BufferFree(void* p);
 
-void fn_801B1668(void* p);                  // 0x801B1668
+void EntityGroups_Free(void* p);                  // 0x801B1668
 
 void Entity_Teardown(u8* p);                    // 0x801B4520
 }
@@ -293,7 +293,7 @@ void Prop_Teardown(u8* arg0) {
         for (s32 i = 0; i < *(s32*)(arg0 + 0x1A4); i++) {
             u8* e = *(u8**)(*(u8**)(arg0 + 0x194) + off);
             if (e != NULL) {
-                fn_801B1668(e);
+                EntityGroups_Free(e);
                 BufferFree(*(void**)(*(u8**)(arg0 + 0x194) + off));
                 *(void**)(*(u8**)(arg0 + 0x194) + off) = NULL;
             }
@@ -305,7 +305,7 @@ void Prop_Teardown(u8* arg0) {
     } else {
         u8* m = *(u8**)(arg0 + 0x8C);
         if (m != NULL) {
-            fn_801B1668(m);
+            EntityGroups_Free(m);
             *(void**)(arg0 + 0x8C) = NULL;
         }
     }

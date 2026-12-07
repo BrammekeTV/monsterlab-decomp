@@ -54,7 +54,7 @@ u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                           
 void* fn_800E60BC(void);                                        // 0x800E60BC
 void* QuestFormatIconName(s8 arg0);                                          // 0x8011ECCC
 u8*  fn_801265F4(void);                                         // 0x801265F4
-void fn_80126808(void);                                         // 0x80126808
+void EventTargetList_FireNext(void);                                         // 0x80126808
 void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 s32 FileStream_NormalizePath(u8* p, const char* path);                       // 0x80146A7C
 s32 DvdStream_Seek(u8* p, s32 mode, s32 val);                      // 0x80146DD8
@@ -575,7 +575,7 @@ void ConversationUpdate(f32 dt) {
                     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
                         ExplorationPromptClear(1);
                     } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-                        fn_80126808();
+                        EventTargetList_FireNext();
                         u8* s = *(u8**)((u8*)gScreenSets + 0x88);
                         if (s != NULL) {
                             u8* w2 = (u8*)ScreenSetFindWidget(s, 0xE7667FBEu);

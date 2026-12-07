@@ -32,7 +32,7 @@ void   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AF
 u8*   WorldFindZoneEntry(u8* a, u32 key);                                  // 0x800D8724
 Vec3  QuatGetAxisY(const Quat* q);                                  // 0x801452A8
 void  QuatGetForward(Vec3* out, const Quat* q);                     // 0x801454CC
-void  fn_801455E0(f32* out, u8* quat);                     // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                     // 0x801455E0
 s32   SphereGraph_TestSegments(u8* a, f32* pos, f32* out, f32 f1);              // 0x800DE678
 s32   WorldGetPhase(void* world);                                   // 0x800D83A8
 s32   fn_800517C0(void);                                            // 0x800517C0
@@ -474,8 +474,8 @@ void fn_800D7FF0(u8* arg0, s32 arg1) {
 
 // 0x800DB370
 // Outputs the camera-style basis of the object's orientation (quat at +4 -> +0xC): arg2 = axis Y,
-// arg3 = forward, arg1 = fn_801455E0 vector; identity-like defaults when there is no orientation.
-void fn_800DB370(u8* arg0, f32* arg1, f32* arg2, f32* arg3) {
+// arg3 = forward, arg1 = Quat_GetMatrixAxis vector; identity-like defaults when there is no orientation.
+void Entity_GetOrientationAxes(u8* arg0, f32* arg1, f32* arg2, f32* arg3) {
     if (*(u8**)(arg0 + 4) == NULL) {
         arg3[1] = 0.0f;
         arg3[0] = 1.0f;
@@ -498,7 +498,7 @@ void fn_800DB370(u8* arg0, f32* arg1, f32* arg2, f32* arg3) {
     arg3[1] = fwd.y;
     arg3[2] = fwd.z;
     f32 v[3];
-    fn_801455E0(v, *(u8**)(arg0 + 4) + 0xc);
+    Quat_GetMatrixAxis(v, *(u8**)(arg0 + 4) + 0xc);
     arg1[0] = v[0];
     arg1[1] = v[1];
     arg1[2] = v[2];

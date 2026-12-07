@@ -541,7 +541,7 @@ static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* lis
     }
 }
 
-// Effect definitions and object pools, read at the offsets the effect code (fn_80007D68,
+// Effect definitions and object pools, read at the offsets the effect code (GameSession_Start,
 // fn_801BF714, Trail_Update, fn_801C3F6C, fn_801C5444, ...) and the pool code (fn_801EB94C,
 // NodePool_FreeItem, fn_801EBAB8) use.
 static void DumpEffects(const GlobalBinaryFile* f) {
@@ -778,8 +778,8 @@ static void PrintLevelEntries(const u8* t, const LevelFile* f) {
     if (shown == 0) printf("-");
 }
 
-// What the loader converts in a level zone, read at the offsets fn_8012F8B8, fn_8012F6B0,
-// fn_801DB1AC and the fix-up callbacks use: pool tables and pools, entities (first layer), scene
+// What the loader converts in a level zone, read at the offsets Entity_ConstructByType, fn_8012F6B0,
+// TemplateTable_Teardown and the fix-up callbacks use: pool tables and pools, entities (first layer), scene
 // objects, then the HUD and every state machine found on the way. Text format of
 // `tools/sir_decoder.py --level`. `z->image` is the zone image.
 struct ZoneDump {
@@ -1100,7 +1100,7 @@ struct ZoneDump {
         }
     }
 
-    // What the draw passes read of an item and of its mesh (fn_80184C18, fn_80171ABC, fn_80171228).
+    // What the draw passes read of an item and of its mesh (fn_80184C18, SgNode_UpdateWorldTransform, fn_80171228).
     std::vector<const u8*> meshes;
     void Floats(const u8* at, u32 n) { for (u32 i = 0; i < n; i++) printf("%s%08x", i ? " " : "", Bits(*(const f32*)(at + i * 4))); }
     std::vector<const u8*> batches;
@@ -2439,7 +2439,7 @@ static void BuildLevel(u8* hdr, u8* zone) {
     for (u32 o = 0x10; o < 0x54; o += 4) Put32(m + o, 0);
     Put32(m + 0x54, 0x90E00010);                               // value table in another zone
 
-    u8* e = zone + L_ENT;                                      // an entity as fn_8012F8B8 reads it
+    u8* e = zone + L_ENT;                                      // an entity as Entity_ConstructByType reads it
     memset(e, 0, 0x1B4);
     Put32(e + 0x000, T_VTABLE);
     Put32(e + 0x004, L_ZONE + L_RECORD);
@@ -2844,7 +2844,7 @@ static void LevelSelfTest(void) {
     CHECK(*(const u32*)(list + 0x54) == 0x90E00010);
     CHECK(zone[0] == 0x7F && zone[3] == 0x01);                                     // the rest of the zone: untouched
 
-    // The entity, read the way fn_8012F8B8 and the constructors do.
+    // The entity, read the way Entity_ConstructByType and the constructors do.
     const u8* ent = second0[0];
     const u8* rec = *(const u8**)(ent + 4);
     CHECK(*(const u32*)ent == T_VTABLE && rec == zone + L_RECORD && ent[0x37] == 0xFF && ent[0x34] == 0x00);   // +0x34: untouched
@@ -2874,7 +2874,7 @@ static void LevelSelfTest(void) {
     // The entry, as fn_80184314 reads it before it links it into a list; the matrix of the current
     // entry, as fn_801DA798 finds it; the prop's state list and the state's fields (Prop_SetState).
     CHECK(*(const s32*)(zone + L_ITEM + 0x0C) == 4 && *(const u8**)(zone + L_ITEM + 0xC0) == NULL && zone[L_ITEM] == 0x7F);
-    // The entry and its mesh, as fn_80184C18, fn_80171ABC and fn_80171228 read them.
+    // The entry and its mesh, as fn_80184C18, SgNode_UpdateWorldTransform and fn_80171228 read them.
     const u8* item = zone + L_ITEM;
     const u8* mesh = *(const u8**)(item + 0x10);
     CHECK(*(const u8**)(item + 4) == zone + L_MATRIX && *(const f32*)(item + 8) == 1.0f && mesh == zone + L_MESH);
@@ -2918,7 +2918,7 @@ static void LevelSelfTest(void) {
     const u8* fx = **(const u8***)(s0 + 0x80);
     CHECK(*(const u32*)(s0 + 0x9C) == 1 && fx == zone + L_FX && *(const u32*)fx == 0xCA1557FC && *(const f32*)(fx + 4) == 2.0f);
     CHECK(*(const f32*)(fx + 0x18) == 1.0f && *(const u8**)(fx + 0x1C) == NULL);
-    // The slot's pool table, as fn_801DB1AC reads it, and the pool as fn_801EBBE0 walks it.
+    // The slot's pool table, as TemplateTable_Teardown reads it, and the pool as fn_801EBBE0 walks it.
     const u8* pt = *(const u8**)(s0 + 0xE4);
     const u8* pool = *(const u8**)(pt + 4);
     CHECK(*(s32*)(s0 + 0xE8) == 1 && pt == zone + L_POOLTAB && pt[3] == 0xBE && *(const s32*)(pt + 0xC) == LEVEL_FIXUP_FSM);
@@ -3194,7 +3194,7 @@ static int SelfTest(void) {
         CHECK((*(const u32**)(ts + 0x1C))[1] == 0xC80B2CFC && ts[0x27] == 0);
     }
 
-    // Effect definitions and the ready-made pool, read the way fn_80007D68 and the pool code do.
+    // Effect definitions and the ready-made pool, read the way GameSession_Start and the pool code do.
     {
         const u8* b = *(const u8**)(hdr + 0x830);
         CHECK(*(const u32*)(hdr + 0x82C) == 1 && b == img + T_FXBOLT && hdr[0x834] == 1);

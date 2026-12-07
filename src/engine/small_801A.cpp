@@ -14,7 +14,7 @@ extern "C" {
 void    operator_delete(void* p);                                // 0x801D426C
 void    fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (debug log)
 void    UIFree(void* p);                                    // 0x8018D4CC (free)
-s32     fn_801954E4(void* p);                                    // 0x801954E4 (frees child at +0x10, then obj)
+s32     UISlider_Free(void* p);                                    // 0x801954E4 (frees child at +0x10, then obj)
 void*   UIAssetMgr_GetModel(void* obj, char* name, u32 arg);                                   // 0x8019B008
 u32     UIGrid_CountValidCols(void* obj);                                  // 0x801A65A0
 u32     UIGrid_CountValidRows(void* obj);                                  // 0x801A665C
@@ -200,12 +200,12 @@ void* UIEntity_Delete(void* obj, s32 del) {
 }
 
 // 0x801A3750
-// Frees the child at +0x15C (via fn_801954E4, when present), then the object. Returns 0.
+// Frees the child at +0x15C (via UISlider_Free, when present), then the object. Returns 0.
 s32 UISlider_Destroy(void* obj) {
     u8* o = (u8*)obj;
     void* child = *(void**)(o + 0x15C);
     if (child != NULL) {
-        fn_801954E4(child);
+        UISlider_Free(child);
     }
     UIFree(obj);
     return 0;

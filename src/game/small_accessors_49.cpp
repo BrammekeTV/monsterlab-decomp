@@ -10,7 +10,7 @@ extern "C" s32 BrazierWand_FlickSymbols(u8*);
 extern "C" s32 ChallengeTakeCountdownFlag(void);
 extern "C" s32 ExperimentMgr_GetDifficulty(void);
 extern "C" s32 Prop_HasAttachedProjectile(u8*);
-extern "C" s32 fn_8012636C(u32, u32);
+extern "C" s32 EventTargetList_Add(u32, u32);
 extern "C" s32 fn_8012670C(void);
 extern "C" u32 fn_8004936C(void);
 extern "C" void CameraSetFov(void*, f32);
@@ -26,7 +26,7 @@ extern "C" void SessionBegin(void*);
 extern "C" void SessionStopTimer(u8*);
 extern "C" void TriggerEndCamera(u8*, int);
 extern "C" void WorldSendEvent(void*, s32, int, int, int);
-extern "C" void fn_80013340(u8*);
+extern "C" void Checkpoint_Snapshot(u8*);
 extern "C" void LT_RefreshSlotHighlights(u8*);
 
 extern "C" void UpperBodyAnims_ClearAll(u8*, u8*);
@@ -398,8 +398,8 @@ void PlayChallengeMusic(void) {  // lint:ok ChallengePlayMusic is fn_80022D1C in
 }
 
 // 0x800F6064
-void AddCastleCamera(u32 a3, u32 a4) {  // lint:ok fn_8012636C result is not used by the callers in the asm
-    fn_8012636C(a3, a4);
+void AddCastleCamera(u32 a3, u32 a4) {  // lint:ok EventTargetList_Add result is not used by the callers in the asm
+    EventTargetList_Add(a3, a4);
 }
 
 // 0x800E9A30
@@ -414,7 +414,7 @@ void ClearUBAnims(void* a3) {
 
 // 0x800EF7D4
 void SaveCheckPoint(void) {
-    fn_80013340(gGame + 0x5C8);
+    Checkpoint_Snapshot(gGame + 0x5C8);
 }
 
 // 0x800EF7E4

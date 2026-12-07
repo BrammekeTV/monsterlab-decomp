@@ -9,7 +9,7 @@ extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes ea
 extern "C" {
 void Rend_NextDisplayList(void);                  // 0x8014DE68
 void fn_80155724(u8* m);                 // 0x80155724
-void fn_801561C0(f32 scale);             // 0x801561C0
+void Rend_SetUniformScale(f32 scale);             // 0x801561C0
 s32  DisplayList_BytesWritten(void* p);               // 0x8015BA30
 void fn_801873C0(void* a, s32 b, s32 c); // 0x801873C0
 
@@ -73,7 +73,7 @@ void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
                     }
                 } else {
                     *(u8**)(arg0 + 0x3C) = NULL;
-                    fn_801561C0(*(f32*)(o + 0x18));
+                    Rend_SetUniformScale(*(f32*)(o + 0x18));
                 }
                 u8* t = *(u8**)(o + 0xC);
                 *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(t + 0x24);

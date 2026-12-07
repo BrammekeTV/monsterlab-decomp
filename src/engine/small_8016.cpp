@@ -69,7 +69,7 @@ extern "C" {
 // 0x801604FC
 // Allocates a pool entry: marks it active (state 1), sets its floats to the default constant
 // and returns its handle, or 0 when the pool is full.
-s32 fn_801604FC(u8* p) {
+s32 EffectHandlePool_Alloc(u8* p) {
     u8* e = PoolPop(p);
     if (!e) return 0;
     f32 c = lbl_805FF288;
@@ -84,7 +84,7 @@ s32 fn_801604FC(u8* p) {
 
 // 0x8016060C
 // Sets the float at +8 of an active entry to v. Returns the entry, or 0 for a stale handle.
-u8* fn_8016060C(u8* p, s32 h, f32 v) {
+u8* EffectHandlePool_SetValue(u8* p, s32 h, f32 v) {
     u8* e = PoolFind(p, h);
     if (!e) return 0;
     if (*(s16*)(e + 0x4) == 1) *(f32*)(e + 0x8) = v;
@@ -93,7 +93,7 @@ u8* fn_8016060C(u8* p, s32 h, f32 v) {
 
 // 0x80160650
 // Allocates a pool entry marked state 2 with +8 = a and +0x10..+0x18 copied from the vec3 at v.
-void fn_80160650(u8* p, f32* v, f32 a) {
+void EffectHandlePool_AllocWithVec(u8* p, f32* v, f32 a) {
     u8* e = PoolPop(p);
     if (!e) return;
     *(s16*)(e + 0x4)  = 2;

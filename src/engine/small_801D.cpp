@@ -12,7 +12,7 @@ void  fn_801D9028(u8* p);                                        // 0x801D9028 (
 void  fn_801D9160(u8* p);                                        // 0x801D9160 (base cleanup, no-op)
 void  fn_801D8BB0(u8* p);                                        // 0x801D8BB0 (base cleanup, no-op)
 void  fn_80173164(void* p);                                      // 0x80173164
-void  fn_80185B4C(void* p);                                      // 0x80185B4C
+void  RenderObjectWorld_Teardown(void* p);                                      // 0x80185B4C
 void  fn_80184488(void* a, void* b);                             // 0x80184488
 void  fn_801842E0(void* a, s32 b, s32 c);                        // 0x801842E0
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
@@ -162,7 +162,7 @@ void RenderObjectWorld_Construct(u8* p) {
 void RenderObjectWorld_Release(u8* p) {
     u8* obj = (u8*)(uintptr_t)*(u32*)(p + 0x4c);
     if (obj) {
-        fn_80185B4C(obj);
+        RenderObjectWorld_Teardown(obj);
         *(u32*)(p + 0x4c) = 0;
     }
     fn_801D9160(p);

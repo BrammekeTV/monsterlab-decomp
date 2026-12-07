@@ -36,8 +36,8 @@ u8*   fn_8018C39C(u8* p, s32 idx);                                // 0x8018C39C
 extern u8  lbl_805FB64C;            // 0x805FB64C
 extern u32 lbl_805FB854;            // 0x805FB854 (32-bit frame counter)
 void  fn_80142ED0(u8* base, s32 size);                            // 0x80142ED0
-void fn_8015E6D0(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E6D0
-void fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E74C
+void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E6D0
+void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E74C
 
 void* EventPost(s32 id, void* sender);                            // 0x801F3918
 void  BufferFree(void* p);                                        // 0x801D4980
@@ -100,7 +100,7 @@ extern u8   lbl_805FBBB4[];         // 0x805FBBB4
 }
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 
-extern "C++" void  fn_8015E654(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7);   // 0x8015E654
+extern "C++" void  RendQueue_PushType1(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7);   // 0x8015E654
 
 typedef void* (*ObjGetFn)(u8* obj);
 
@@ -591,7 +591,7 @@ void RendEndFrame(void) {
     BPWrite(0xFE00000Eu);
     BPWrite(0x40000006u);
     RendCycleDL();
-    fn_8015E654(0, (u32)parity, 0, 0, 0);  // r3 = lbl_805FB594 (unused by callee)
+    RendQueue_PushType1(0, (u32)parity, 0, 0, 0);  // r3 = lbl_805FB594 (unused by callee)
     if (lbl_805FB4D4 != 0 && RendHasFreeDL() == 0 && lbl_805FB4D4 != 0) {
         RendThreadSync();
         s32 head = lbl_805FB4D8;
@@ -634,8 +634,8 @@ void RendEndFrame(void) {
     BPWrite((u32)(w >> 4) | 0x4D000000u);
     BPWrite(0x52004003u);
     RendCycleDL();
-    fn_8015E6D0(NULL, parity, 0, 0, 0);  // asm value arg is stale r7
-    fn_8015E74C(NULL, lbl_805FB518, 0, 0, 0);  // asm value arg is stale r7
+    RendQueue_PushType2(NULL, parity, 0, 0, 0);  // asm value arg is stale r7
+    RendQueue_PushType3(NULL, lbl_805FB518, 0, 0, 0);  // asm value arg is stale r7
     lbl_805FB51C = 0;
     lbl_805FB518 += 1;
 }

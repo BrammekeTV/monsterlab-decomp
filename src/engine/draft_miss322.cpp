@@ -108,7 +108,7 @@ f32   ScalarMax(f32* out, f32* a, f32* b);                      // 0x801CE76C (m
 void   ScalarAdd(f32* out, f32* a, f32* b);                      // 0x801CE78C (a + b)
 void  ScalarSqrt(f32* out, f32* in);                             // 0x801CE7A0 (sqrt, 0 for <= 0)
 void  EntityHandle_Pack(u8* p, u8* target);                            // 0x801B72A0
-s32   fn_801FE308(u8* slot);                                     // 0x801FE308 (allocate voice for slot)
+s32   Audio_FindFreeVoiceSlot(u8* slot);                                     // 0x801FE308 (allocate voice for slot)
 void  fn_801FF2A8(u8* audio, s32 handle);                        // 0x801FF2A8
 void fn_80202B8C(u8* arg0);                                          // 0x80202B8C (voice callback)
 void  fn_80203340(u8* data, s32 handle, s32 flag);               // 0x80203340
@@ -341,7 +341,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
         *(u32*)(slot + 0x50) |= 0x200;
     }
 
-    s32 vidx = fn_801FE308(slot);
+    s32 vidx = Audio_FindFreeVoiceSlot(slot);
     if (vidx == -1) {
         *(s32*)(slot + 0x10) = 0;
         lbl_805FBAE0 = savedBusy;

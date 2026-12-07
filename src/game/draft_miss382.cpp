@@ -38,7 +38,7 @@ extern f32 lbl_805FB510;         // 0x805FB510 (current model scale)
 // 0x801561C0
 // Sets the renderer's model matrix to a uniform scale (once per distinct value), combines it with
 // the current view matrix into the position matrix and loads that into GX.
-void fn_801561C0(f32 scale) {
+void Rend_SetUniformScale(f32 scale) {
     if (lbl_805FB510 == scale) return;
     f32* model = (f32*)(lbl_80400FF0 + 0x58);
     f32* comb = (f32*)(lbl_80400FF0 + 0x88);

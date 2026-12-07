@@ -1,5 +1,5 @@
-// Decompiled from drafts: WorldPostUpdate, WorldZoneDistanceBudget, fn_80131A1C, PadButtonReleasedEdge, fn_8012636C, fn_8012CD90.
-// fn_8012636C / fn_8012CD90 access 4-byte pointer slots in game data: written with `*(u8**)` at the
+// Decompiled from drafts: WorldPostUpdate, WorldZoneDistanceBudget, fn_80131A1C, PadButtonReleasedEdge, EventTargetList_Add, fn_8012CD90.
+// EventTargetList_Add / fn_8012CD90 access 4-byte pointer slots in game data: written with `*(u8**)` at the
 // original offsets (the PC build is Win32 for now, so the slots keep their 4-byte size).
 #include "types.h"
 
@@ -57,7 +57,7 @@ s32 PadButtonReleasedEdge(s32 button) {
 // 0x8012636C
 // Appends an entry to the event-target list (lbl_805FB2E8, count at +0x114, 8 bytes per entry at
 // +0x118): looks up the two locators by hash; the entry is kept (count++) only if both exist.
-s32 fn_8012636C(u32 hashA, u32 hashB) {
+s32 EventTargetList_Add(u32 hashA, u32 hashB) {
     s32 ok = 0;
     u8* t = lbl_805FB2E8;
     void* a = WorldFindLocator(gWorldState, hashA);

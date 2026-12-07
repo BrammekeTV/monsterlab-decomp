@@ -105,7 +105,7 @@ void  fn_8009C1E8(f32* out, u8* p);                               // 0x8009C1E8
 
 s32   CameraMode_Update(u8* p, f32 dt);                                 // 0x800DECD8
 
-void  fn_801455E0(f32* out, u8* quat);                         // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                         // 0x801455E0
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                     // 0x801458B0
 
@@ -431,7 +431,7 @@ static void QuatMulXyzw(const f32* a, const f32* b, f32* r) {
 static void CameraOffset(u8* p, f32* q, f32* v) {
     f32 axis[3];
     Vec3 fwd;
-    fn_801455E0(axis, (u8*)q);
+    Quat_GetMatrixAxis(axis, (u8*)q);
     QuatGetForward(&fwd, (const Quat*)q);
     f32 n1 = -*(f32*)(p + 0x2F8);
     f32 n2 = -*(f32*)(p + 0x2FC);
@@ -752,7 +752,7 @@ void AstralRift_SpinRings(u8* arg0, f32 dt) {
     f32 t = lbl_805FDC68 + (*(FnF32Obj*)(*(u8**)(arg0 + 0x170) + 0x20))(arg0 + 0x9C);
     (*(FnVecOut*)(*(u8**)(arg0 + 0x170) + 0x24))(pos, arg0 + 0x9C, t);
     DistanceTrackRing_GetRotationAt(quat, arg0 + 0x9C, t);
-    fn_801455E0(axis, quat);
+    Quat_GetMatrixAxis(axis, quat);
     QuatGetForward(&fwd, (const Quat*)quat);
 
     f32 angle = *(f32*)(arg0 + 0x1BC) + lbl_805FDC90 * dt;
@@ -1451,7 +1451,7 @@ s32 AstralFollowCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     f32 q[4];                        // 0x118..0x124
     fn_8009C1E8(q, *(u8**)(arg0 + 0x58) + 0x9c);
     f32 e[3];                        // 0x108..0x110
-    fn_801455E0(e, (u8*)q);
+    Quat_GetMatrixAxis(e, (u8*)q);
     if (*(u8*)(arg0 + 0x5c) != 0) {
         arg1[0] = pos[0];
         arg1[1] = pos[1];
@@ -1475,7 +1475,7 @@ s32 AstralFollowCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
             q2[2] = (c * f3) + (((d * f2) + (a * f0)) - (b * f1));
             q2[3] = (((d * f3) - (a * f1)) - (b * f0)) - (c * f2);
             f32 out[3];              // 0x74..0x7c
-            fn_801455E0(out, (u8*)q2);
+            Quat_GetMatrixAxis(out, (u8*)q2);
             e[0] = out[0];
             e[1] = out[1];
             e[2] = out[2];

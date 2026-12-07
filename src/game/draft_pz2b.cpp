@@ -192,7 +192,7 @@ s32 Audio_PlayOnZone(u8* arg0, u8* arg1) {
 
 // 0x801FF154
 // Same as Audio_PlayOnZone but checks a second condition (fn_801B62A4 on +0x8) and uses kind 3.
-s32 fn_801FF154(u8* arg0, u8* arg1) {
+s32 Audio_PlayOnZoneChecked(u8* arg0, u8* arg1) {
     s32 prev;
     u8* target;
     s32 res;
@@ -219,7 +219,7 @@ s32 fn_801FF154(u8* arg0, u8* arg1) {
 
 // 0x801FF21C
 // Finds the slot whose +0xC field equals arg1 and stops its handle (fn_801FF2A8).
-void fn_801FF21C(u8* arg0, u8* arg1) {
+void Audio_StopSlotByOwner(u8* arg0, u8* arg1) {
     s32 prev;
     s32 i;
 
@@ -273,7 +273,7 @@ void fn_801FF500(u8* arg0) {
 
 // 0x801FF620
 // Returns 1 if the slot identified by arg1 exists and its +0x8 value is not -1, else 0.
-s32 fn_801FF620(u8* arg0, s32 arg1) {
+s32 Audio_IsSlotActive(u8* arg0, s32 arg1) {
     u8* e;
 
     (void)arg0;

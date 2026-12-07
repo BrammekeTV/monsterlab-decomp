@@ -19,7 +19,7 @@ extern "C" s32 fn_800DB888(Vec3* out) {
     return 1;
 }
 
-extern "C" void fn_801455E0(f32* out, u8* quat);     // 0x801455E0: an axis of a quaternion's rotation
+extern "C" void Quat_GetMatrixAxis(f32* out, u8* quat);     // 0x801455E0: an axis of a quaternion's rotation
 
 // 0x800DB8D4
 // The second axis of the same orientation (the listener's "up"); returns 0 while there is no object.
@@ -29,7 +29,7 @@ extern "C" s32 fn_800DB8D4(Vec3* out) {
         return 0;
     }
     f32 axis[3];
-    fn_801455E0(axis, *(u8**)(obj + 4) + 0xC);
+    Quat_GetMatrixAxis(axis, *(u8**)(obj + 4) + 0xC);
     out->x = axis[0];
     out->y = axis[1];
     out->z = axis[2];

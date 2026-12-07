@@ -12,7 +12,7 @@ void  operator_delete(void* p);                                 // 0x801D426C
 
 void  Stitching_Objects_Clear(u8* p);                                       // 0x800C7620
 u8*   fn_800C6CA4(u8* p, s32 del);                              // 0x800C6CA4
-u8*   fn_800C82C0(u8* p, s32 del);                              // 0x800C82C0
+u8*   Stitching_Objects_DeletingDtor(u8* p, s32 del);                              // 0x800C82C0
 void  __destroy_arr(void* arr, DestroyFn dtor, u32 size, u32 count); // 0x8032F2E0
 
 void  fn_800C2174(u8* a3, void* a4, s32 a5);                    // 0x800C2174

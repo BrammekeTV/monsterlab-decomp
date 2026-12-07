@@ -203,7 +203,7 @@ void AddPlayerMonsterFromDatabase(u32 /*0x44*/ a0) {
 // 0x80126808
 // Fires event 0x7E57AD29 at the next pending target of the list at lbl_805FB2E8 (index at
 // +0x104, 0x40 = done) and marks the list as finished.
-void fn_80126808(void) {
+void EventTargetList_FireNext(void) {
     u8* list = lbl_805FB2E8;
     if (list != NULL) {
         s32 idx = *(s32*)(list + 0x104);

@@ -72,7 +72,7 @@ f32 fn_800DB844(f32 farg0, f32 farg1) {
 // 0x80007CD4
 // Finds the entry in the table of 16 slots that equals arg0 with a zero flag, releases its
 // handle through fn_8018A41C and clears the flag.
-void fn_80007CD4(u8* arg0) {
+void Projectile_ReleaseSlot(u8* arg0) {
     for (s32 i = 0; i < 16; i++) {
         if (arg0 == lbl_803C4000[i] && lbl_803C4040[i] == 0) {
             fn_8018A41C(lbl_803C4000[i], -1);

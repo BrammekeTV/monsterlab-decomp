@@ -33,7 +33,7 @@ void  fn_80162C1C(void);   void  fn_80162C28(void);
 void  RendBeginFrame(void); // 0x8014F0A0
 void  RendEndFrame(void);   // 0x801508AC: present
 void  Audio_ResetState(void);
-void  fn_80150014(void);   void  fn_8014855C(void);
+void  Rend_ApplyPendingMode(void);   void  fn_8014855C(void);
 void  TextureCopyJob_Step(void);
 void  fn_800446BC(void*, int);
 void  fn_80170044(void*);  void  fn_801D1AFC(void);
@@ -206,7 +206,7 @@ extern "C" void EngineInit(void) {
     SetRenderEnabled(TRUE);
     RendBeginFrame();
     Audio_ResetState();
-    if (gUseAltRenderSetup) fn_80150014();
+    if (gUseAltRenderSetup) Rend_ApplyPendingMode();
     else                    fn_8014855C();
 
     GameStart(gArgc, gArgv);
@@ -239,7 +239,7 @@ static void EngineApplySuspend(void) {
         for (int i = 0; i < 4; i++) {
             if (i > 0) RendBeginFrame();
             RendClear(7, 0, 0, 1.0f);
-            fn_80150014();
+            Rend_ApplyPendingMode();
             Fader_Draw();
             HomeButtonIcon_UpdateFade();
             HomeButtonIcon_Draw();
@@ -321,7 +321,7 @@ extern "C" void EngineFrame(void) {
 
         EngineRunFrameCallback();
         DebugDrawStats();
-        fn_80150014();
+        Rend_ApplyPendingMode();
         Fader_Draw();
         HomeButtonIcon_UpdateFade();
         HomeButtonIcon_Draw();

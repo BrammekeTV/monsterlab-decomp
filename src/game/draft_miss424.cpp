@@ -1,4 +1,4 @@
-// Missing functions batch 424: draw-list sprite/light submit (fn_801727EC) and the per-frame
+// Missing functions batch 424: draw-list sprite/light submit (Sg_SubmitLight) and the per-frame
 // GX state refresh with zone resource preload (fn_80009BE0).
 #include "types.h"
 #include "revolution.h"
@@ -36,7 +36,7 @@ extern "C" {
 // Submits one light/sprite record to the GX XF registers (light index idx): position transformed
 // by the view matrix, direction (type != 1: attenuation from the record), colour and the extra
 // vector, then bumps the light counter in the draw statistics.
-void fn_801727EC(void* handle, s32 idx) {
+void Sg_SubmitLight(void* handle, s32 idx) {
     u8* p = (u8*)handle;
     s32 base = idx << 4;
     const f32* m = lbl_804010D8;

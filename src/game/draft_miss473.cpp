@@ -14,7 +14,7 @@ s32   RaySceneTest(void* ray);
 void  WPADControlMotor(s32 chan, u32 command);
 void  Prop_Update(u8* p, f32 delta);
 
-void  fn_80172708(void* p);
+void  RenderObjectModel_Teardown(void* p);
 
 void  fn_801B7020(u8* p);
 
@@ -75,7 +75,7 @@ s32 fn_801AE544(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
 }
 
 // 0x801DA280
-// Releases the child array at +0x58: clears matching back-references, calls fn_80172708 on
+// Releases the child array at +0x58: clears matching back-references, calls RenderObjectModel_Teardown on
 // each entry, frees both buffers and zeroes the count at +0x48.
 void RenderObjectModel_Release(u8* arg0) {
     u8* arr = *(u8**)(arg0 + 0x58);
@@ -89,7 +89,7 @@ void RenderObjectModel_Release(u8* arg0) {
             if (i != 0 && ev != NULL && ev == key) {
                 *(u8**)(elem + 0xB0) = NULL;
             }
-            fn_80172708(elem);
+            RenderObjectModel_Teardown(elem);
             off += 4;
             i += 1;
         }

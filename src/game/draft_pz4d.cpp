@@ -20,10 +20,10 @@ void   ScopedLockDtor(ScopedLock* l, s32 flags);                         // 0x80
 BOOL   ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
 s32    fn_8012F59C(void* world, s32 zone);                               // 0x8012F59C
 void   Basis_Orthonormalize(f32* m);                                              // 0x80144C60
-s32    fn_801604FC(u8* p);                                               // 0x801604FC
-u8* fn_8016056C(u8* table, s32 handle, f32* v);                                // 0x8016056C
-u8*    fn_8016060C(u8* p, s32 h, f32 v);                                 // 0x8016060C
-void   fn_80160650(u8* p, f32* v, f32 a);                                // 0x80160650
+s32    EffectHandlePool_Alloc(u8* p);                                               // 0x801604FC
+u8* EffectHandlePool_Find(u8* table, s32 handle, f32* v);                                // 0x8016056C
+u8*    EffectHandlePool_SetValue(u8* p, s32 h, f32 v);                                 // 0x8016060C
+void   EffectHandlePool_AllocWithVec(u8* p, f32* v, f32 a);                                // 0x80160650
 void   fn_8016E304(void* cam);                                           // 0x8016E304
 u8*    fn_801842B0(u8* p);                                               // 0x801842B0
 void   fn_80188F00(const char* fmt, ...);                                // 0x80188F00
@@ -327,17 +327,17 @@ u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr) {
         v[0] = *(f32*)(fx + 0x10);
         v[1] = *(f32*)(fx + 0x14);
         v[2] = *(f32*)(fx + 0x18);
-        fn_80160650(lbl_8040E260, v, *(f32*)(desc + 0x1B8));
+        EffectHandlePool_AllocWithVec(lbl_8040E260, v, *(f32*)(desc + 0x1B8));
     }
     f32 glow = *(f32*)(desc + 0x1B4);
     if (glow > 0.0f) {
-        *(s32*)(fx + 0x78) = fn_801604FC(lbl_8040E260);
+        *(s32*)(fx + 0x78) = EffectHandlePool_Alloc(lbl_8040E260);
         f32 v[3];
         v[0] = *(f32*)(fx + 0x10);
         v[1] = *(f32*)(fx + 0x14);
         v[2] = *(f32*)(fx + 0x18);
-        fn_8016056C(lbl_8040E260, *(s32*)(fx + 0x78), v);
-        fn_8016060C(lbl_8040E260, *(s32*)(fx + 0x78), glow);
+        EffectHandlePool_Find(lbl_8040E260, *(s32*)(fx + 0x78), v);
+        EffectHandlePool_SetValue(lbl_8040E260, *(s32*)(fx + 0x78), glow);
     } else {
         *(s32*)(fx + 0x78) = 0;
     }

@@ -42,7 +42,7 @@ u8*    Stitching_TileGroups_Construct(u8* p);                             // 0x8
 void   Stitching_TileGrid_Init(u8* p);                             // 0x800CD9A4
 void   Stitching_SetupZone(u8* p);                             // 0x800CF7E8
 
-void   fn_801455E0(f32* out, u8* quat);                // 0x801455E0
+void   Quat_GetMatrixAxis(f32* out, u8* quat);                // 0x801455E0
 
 u8*    fn_801B3308(void);                              // 0x801B3308
 void   PtrListAddUnique(u8* p, u8* q);                      // 0x801B3310
@@ -382,8 +382,8 @@ s32 Stitching_Objects_ScoreStapleAim(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     q[1] = *(f32*)(qsrc + 0x10);
     q[2] = *(f32*)(qsrc + 0x14);
     q[3] = *(f32*)(qsrc + 0x18);
-    fn_801455E0(vb, (u8*)q);
-    fn_801455E0(va, (u8*)arg3);
+    Quat_GetMatrixAxis(vb, (u8*)q);
+    Quat_GetMatrixAxis(va, (u8*)arg3);
     denom = SqrtOrZero(va[2] * va[2] + (va[0] * va[0] + va[1] * va[1])) *
             SqrtOrZero(vb[2] * vb[2] + (vb[0] * vb[0] + vb[1] * vb[1]));
     angle = 0.0f;
