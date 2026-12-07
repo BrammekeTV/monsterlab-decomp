@@ -6,7 +6,7 @@ void GameInitLanguage(void);
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void operator_delete(void* p);
 u8* fn_801FB098(u8* p, s32 del);              // 0x801FB098
-f32 fn_800B1D90(u8* p);                       // 0x800B1D90
+f32 GrowJuiceHeart_GetLevel(u8* p);                       // 0x800B1D90
 extern u8  lbl_804FB850[];                    // 0x804FB850 (__register_global_object handle)
 extern u8  lbl_805FBA10[];                    // 0x805FBA10 (global object)
 extern u32 lbl_805F8B10[];                    // 0x805F8B10 (word table of keys)
@@ -82,13 +82,13 @@ u8* fn_801FCF74(u8* p, s32 del) {
     return p;
 }
 
-// Returns a scaled value: fn_800B1D90 of the record's +0x94 pointer times a constant,
+// Returns a scaled value: GrowJuiceHeart_GetLevel of the record's +0x94 pointer times a constant,
 // or a fallback constant when that pointer is NULL.
 // 0x800A9B40
-f32 fn_800A9B40(u8* p) {
+f32 GrowJuice_GetMeter(u8* p) {
     u8* sub = *(u8**)(p + 0x94);
     if (sub != NULL) {
-        f32 scale = fn_800B1D90(sub);
+        f32 scale = GrowJuiceHeart_GetLevel(sub);
         return lbl_805FDF5C * scale;
     }
     return lbl_805FDF64;

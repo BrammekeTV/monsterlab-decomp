@@ -119,7 +119,7 @@ void fn_801C7E0C(u8* p, s32 on) {
 
 // 0x800B6338
 // Marks the list objects at p+0xB0 with bit 0, runs the vtable update at +0x74 with delta, then clears the bits again.
-void fn_800B6338(u8* p, f32 delta) {
+void ArmWrestleArm_Update(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
     Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
@@ -127,8 +127,8 @@ void fn_800B6338(u8* p, f32 delta) {
 }
 
 // 0x800B7BA8
-// Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
-void fn_800B7BA8(u8* p, f32 delta) {
+// Same as ArmWrestleArm_Update (list bit 0 marking around a vtable update at +0x74).
+void ArmWrestleHand_Update(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
     Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
@@ -136,8 +136,8 @@ void fn_800B7BA8(u8* p, f32 delta) {
 }
 
 // 0x800B8224
-// Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
-void fn_800B8224(u8* p, f32 delta) {
+// Same as ArmWrestleArm_Update (list bit 0 marking around a vtable update at +0x74).
+void ArmWrestleMechArm_Update(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
     Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
@@ -145,8 +145,8 @@ void fn_800B8224(u8* p, f32 delta) {
 }
 
 // 0x800B907C
-// Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
-void fn_800B907C(u8* p, f32 delta) {
+// Same as ArmWrestleArm_Update (list bit 0 marking around a vtable update at +0x74).
+void ArmWrestleLightBase_Update(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
     Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
@@ -154,7 +154,7 @@ void fn_800B907C(u8* p, f32 delta) {
 }
 
 // 0x800CC32C
-// Same as fn_800B6338 (list bit 0 marking around a vtable update at +0x74).
+// Same as ArmWrestleArm_Update (list bit 0 marking around a vtable update at +0x74).
 void fn_800CC32C(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
     Prop_Update(p, delta);

@@ -1,5 +1,5 @@
 // Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, ReactorLeak_Init,
-// AstralObstacleList_Collect, fn_800B8830, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
+// AstralObstacleList_Collect, ArmWrestleMechArm_UpdateGauge, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
 #include <math.h>
 #include <string.h>
 
@@ -205,7 +205,7 @@ void BrainToss_FindZoneObjects(u8* self, f32 unused) {
 // Eases the gauge value at +0x2B4 towards the target at +0x2B0 (or follows the input v scaled
 // by +0x2A4 and +0x2E4), clamps it to 0..1, pushes it to the UI element and plays the loop
 // SFX while the value is changing.
-void fn_800B8830(u8* self, f32 v) {
+void ArmWrestleMechArm_UpdateGauge(u8* self, f32 v) {
     f32 prev = *(f32*)(self + 0x2B4);
     *(f32*)(self + 0x2B8) = prev;
     if (fabsf(v) < 0.02f) {

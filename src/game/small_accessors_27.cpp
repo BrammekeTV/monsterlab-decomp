@@ -9,7 +9,7 @@ extern "C" {
 
 f32 fn_8007CFAC(u8* p);   // 0x8007CFAC
 f32 fn_8007CFD8(u8* p);   // 0x8007CFD8
-f32 fn_800B1D90(u8* p);   // 0x800B1D90
+f32 GrowJuiceHeart_GetLevel(u8* p);   // 0x800B1D90
 f32 fn_800BF870(u8* p);   // 0x800BF870
 f32 fn_800C8A5C(u8* p);   // 0x800C8A5C
 f32 fn_8010C194(u8* p);   // 0x8010C194
@@ -258,11 +258,11 @@ extern "C" f32 fn_80079FCC(u8* a3) {
 extern "C" f32 fn_800A9B7C(u8* a3) {
     u8* sub = *(u8**)(a3 + 0x94);
     if (sub == 0) return lbl_805FDF18;
-    return fn_800B1D90(sub);
+    return GrowJuiceHeart_GetLevel(sub);
 }
 
 // 0x800BB620
-extern "C" f32 fn_800BB620(u8* a3) {
+extern "C" f32 MysticBrew_GetMeter(u8* a3) {
     u8* sub = *(u8**)(a3 + 0x238);
     if (sub == 0) return *(f32*)lbl_805FE268;
     return fn_800BF870(sub);

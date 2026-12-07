@@ -5,8 +5,8 @@ extern "C" {
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
 
-void  fn_800A8810(u8* p);                                       // 0x800A8810
-void  fn_800BA2E8(u8* p);                                       // 0x800BA2E8
+void  GrowJuice_Clear(u8* p);                                       // 0x800A8810
+void  MysticBrew_Clear(u8* p);                                       // 0x800BA2E8
 
 u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
 u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
@@ -37,10 +37,10 @@ extern "C" {
 
 // 0x800A7D04
 // Deleting destructor: sets vtable, tears down sub-objects at +0x21C and +0x160, then frees if del > 0.
-u8* fn_800A7D04(u8* arg0, s32 arg1) {
+u8* GrowJuice_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035D8B8;
-        fn_800A8810(arg0);
+        GrowJuice_Clear(arg0);
         fn_801F94EC(arg0 + 0x21C, -1);
         fn_801F6238(arg0 + 0x160, -1);
         ExperimentBase_Delete(arg0, 0);
@@ -53,10 +53,10 @@ u8* fn_800A7D04(u8* arg0, s32 arg1) {
 
 // 0x800B9D10
 // Deleting destructor: sets vtable, tears down sub-objects at +0x3BC and +0x240, then frees if del > 0.
-u8* fn_800B9D10(u8* arg0, s32 arg1) {
+u8* MysticBrew_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035E870;
-        fn_800BA2E8(arg0);
+        MysticBrew_Clear(arg0);
         fn_801F6238(arg0 + 0x3BC, -1);
         fn_800BFA58(arg0 + 0x240, -1);
         ExperimentBase_Delete(arg0, 0);

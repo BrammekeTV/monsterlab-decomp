@@ -101,7 +101,7 @@ void* fn_800B7E34(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 // 0x800B8180
 // Clears the pending item at +0x28C (sets its object flag), then walks the list at +0xB0
 // and sets the flag bit 0x1 on each item's object.
-void fn_800B8180(u8* arg0) {
+void ArmWrestleMechArm_Reset(u8* arg0) {
     if (*(void**)(arg0 + 0x28C) != NULL) {
         fn_801B50B0(*(void**)(arg0 + 0x28C), arg0);
         u8* sub = *(u8**)(arg0 + 0x4);
@@ -180,7 +180,7 @@ void* fn_800BE308(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 // 0x800BF18C
 // Sets the flag at +0x290, places the sub-object at (0, 0, -100) and sets its flag bits
 // (0x1000C000), then returns fn_801B6F34(obj).
-s32 fn_800BF18C(u8* arg0) {
+s32 MysticBrewProjectile_Hide(u8* arg0) {
     *(s32*)(arg0 + 0x290) = 1;
     u8* sub = *(u8**)(arg0 + 0x4);
     *(f32*)(sub + 0x0) = 0.0f;
@@ -252,7 +252,7 @@ void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused 
 
 // 0x800CC29C
 // Clears the counters at +0x264..+0x26C, sets -1 at +0x270 and +0x274, then walks the list
-// at +0xB0 and sets the flag bit 0x1 on each item's object (as fn_800B8180 does).
+// at +0xB0 and sets the flag bit 0x1 on each item's object (as ArmWrestleMechArm_Reset does).
 void fn_800CC29C(u8* arg0) {
     *(s32*)(arg0 + 0x264) = 0;
     u8* node = *(u8**)(arg0 + 0xB0);

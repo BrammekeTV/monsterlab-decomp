@@ -39,16 +39,16 @@ void fn_8033B09C(void);                                          // 0x8033B09C
 void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            // 0x800A3188
 void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 
-void fn_800B8E8C(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
-void fn_800B9548(u8* obj, s32 v);                                // 0x800B9548
+void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
+void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
 s32 fn_800B964C(u8* obj);                                        // 0x800B964C
 void fn_800B9654(u8* obj, f32 v);                                // 0x800B9654
 void fn_800B991C(u8* obj, s32 v);                                // 0x800B991C
 void fn_800B9994(u8* obj, f32 v);                                // 0x800B9994
 void fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 u8* fn_800B6328(u8* base, u8* slot, s32 idx);                    // 0x800B6328
-s32 fn_800BCA44(u8* obj, s32 idx);                              // 0x800BCA44
-void fn_800BD948(u8* obj, s32 idx);                              // 0x800BD948
+s32 MysticBrewGhost_Init(u8* obj, s32 idx);                              // 0x800BCA44
+void MysticBrewPowerUp_SetKind(u8* obj, s32 idx);                              // 0x800BD948
 void fn_800BE3A4(u8* obj);                                       // 0x800BE3A4
 void fn_800BF6FC(u8* obj);                                       // 0x800BF6FC
 void fn_800BFBB0(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
@@ -463,9 +463,9 @@ void fn_800B33CC(u8* p) {
         u8* slot = p + 0xA8 + i * 0x14;
         u8* obj = *(u8**)slot;
         if (obj == NULL) continue;
-        fn_800B8E8C(obj, 0, *(s32*)(p + 0x10C + i * 0xC));
-        fn_800B8E8C(*(u8**)slot, 1, *(s32*)(p + 0x110 + i * 0xC));
-        fn_800B8E8C(*(u8**)slot, 2, *(s32*)(p + 0x114 + i * 0xC));
+        ArmWrestleLightBase_AttachLight(obj, 0, *(s32*)(p + 0x10C + i * 0xC));
+        ArmWrestleLightBase_AttachLight(*(u8**)slot, 1, *(s32*)(p + 0x110 + i * 0xC));
+        ArmWrestleLightBase_AttachLight(*(u8**)slot, 2, *(s32*)(p + 0x114 + i * 0xC));
         s32 kind = -1;
         if (c0 < lbl_80346118[ClampedRayScene()] && lbl_80346158[ClampedRayScene()] > 0.0f &&
             lbl_803460E8[ClampedRayScene()] > 0.0f) {
@@ -482,7 +482,7 @@ void fn_800B33CC(u8* p) {
         } else {
             lastFree = i;
         }
-        fn_800B9548(*(u8**)slot, kind);
+        ArmWrestleLightBase_SetActiveLight(*(u8**)slot, kind);
         switch (fn_800B964C(*(u8**)slot)) {
         case 0:
             fn_800B9654(*(u8**)slot, 0.0f);
@@ -505,7 +505,7 @@ void fn_800B33CC(u8* p) {
         }
         if (c1 == 0 && lastFree >= 0) {
             u8* other = *(u8**)(p + 0xA8 + lastFree * 0x14);
-            fn_800B9548(other, 1);
+            ArmWrestleLightBase_SetActiveLight(other, 1);
             fn_800B991C(other, 0);
             fn_800B999C(other, 0, 1);
             fn_800B9994(other, 1.0f);
@@ -528,7 +528,7 @@ void fn_800B33CC(u8* p) {
 // (fighters, props, lists), tagging each with the owner id 0x2A75F102 or 0x83B4950A, setting the
 // 0x400000 flag at +0x15C and calling the matching registration helper. Unknown kinds get their
 // virtual slot 0x18 called under a scoped lock.
-void fn_800B9D94(u8* p) {
+void MysticBrew_SetupZone(u8* p) {
     u8* a27 = p;
     u8* a26 = p;
     u8* a25 = p;
@@ -569,21 +569,21 @@ void fn_800B9D94(u8* p) {
             if (t2 == 0xE4A6E770u) {
                 u8* x = *(u8**)(a27 + 0x94);
                 *(u8**)(a26 + 0xDC) = x;
-                fn_800BCA44(x, 1);
+                MysticBrewGhost_Init(x, 1);
                 a26 += 4;
             } else {
                 t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
                 if (t2 == 0xCF8BB4B3u) {
                     u8* x = *(u8**)(a27 + 0x94);
                     *(u8**)(a25 + 0x10C) = x;
-                    fn_800BCA44(x, 2);
+                    MysticBrewGhost_Init(x, 2);
                     a25 += 4;
                 } else {
                     t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
                     if (t2 == 0xD69085F2u) {
                         u8* x = *(u8**)(a27 + 0x94);
                         *(u8**)(a24 + 0xF4) = x;
-                        fn_800BCA44(x, 3);
+                        MysticBrewGhost_Init(x, 3);
                         a24 += 4;
                     }
                 }
@@ -623,28 +623,28 @@ void fn_800B9D94(u8* p) {
             if (t2 == 0x3AB22945u) {
                 u8* x = *(u8**)(a23 + 0x130);
                 *(u8**)(a22 + 0x160) = x;
-                fn_800BD948(x, 0);
+                MysticBrewPowerUp_SetKind(x, 0);
                 a22 += 4;
             } else {
                 t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
                 if (t2 == 0x119F7A86u) {
                     u8* x = *(u8**)(a23 + 0x130);
                     *(u8**)(a21 + 0x158) = x;
-                    fn_800BD948(x, 1);
+                    MysticBrewPowerUp_SetKind(x, 1);
                     a21 += 4;
                 } else {
                     t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
                     if (t2 == 0x08844BC7u) {
                         u8* x = *(u8**)(a23 + 0x130);
                         *(u8**)(a20 + 0x150) = x;
-                        fn_800BD948(x, 2);
+                        MysticBrewPowerUp_SetKind(x, 2);
                         a20 += 4;
                     } else {
                         t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
                         if (t2 == 0x47C5DD00u) {
                             u8* x = *(u8**)(a23 + 0x130);
                             *(u8**)(a19 + 0x168) = x;
-                            fn_800BD948(x, 3);
+                            MysticBrewPowerUp_SetKind(x, 3);
                             a19 += 4;
                         }
                     }

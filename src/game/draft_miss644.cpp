@@ -19,17 +19,17 @@ s32   RaySceneTest(void* ray);                                 // 0x80070458 (ig
 int   SysSprintf(char* buf, const char* fmt, ...);             // 0x80142EF8
 s32   fn_80099AD8(void);                                       // 0x80099AD8
 void  fn_800AA7A8(u8* p);                                      // 0x800AA7A8
-void  fn_800AA8C0(u8* p);                                      // 0x800AA8C0
-void  fn_800AC0F0(u8* p, f32 dt);                              // 0x800AC0F0
+void  GrowJuice_TriggerRandomLauncher(u8* p);                                      // 0x800AA8C0
+void  GrowJuiceSeed_Update(u8* p, f32 dt);                              // 0x800AC0F0
 void  fn_800AE3A8(f32 dt);                                     // 0x800AE3A8
-void  fn_800AFBEC(u8* p, f32 dt);                              // 0x800AFBEC
-void  fn_800AFF8C(u8* arg0, u8* arg1);                         // 0x800AFF8C
-void  fn_800B0118(u8* p, f32 angle);                           // 0x800B0118
-void  fn_800B0D08(u8* p);                              // 0x800B0D08
-void  fn_800B10BC(u8* p, f32 angle);                           // 0x800B10BC
-void  fn_800B1674(u8* p, f32 dt);                              // 0x800B1674
+void  GrowJuiceWeapon_UpdateRounds(u8* p, f32 dt);                              // 0x800AFBEC
+void  GrowJuiceWeapon_AimAt(u8* arg0, u8* arg1);                         // 0x800AFF8C
+void  GrowJuiceWeapon_UpdateAim(u8* p, f32 angle);                           // 0x800B0118
+void  GrowJuiceWeaponBase_UpdateReload(u8* p);                              // 0x800B0D08
+void  GrowJuiceWeaponBase_UpdateAim(u8* p, f32 angle);                           // 0x800B10BC
+void  GrowJuiceHeart_UpdateLevel(u8* p, f32 dt);                              // 0x800B1674
 void  fn_800B4664(u8* p, f32 dt);                              // 0x800B4664
-void  fn_800B63F4(u8* p, f32 dt);                              // 0x800B63F4
+void  ArmWrestleArm_UpdateState(u8* p, f32 dt);                              // 0x800B63F4
 s32   fn_800B6848(u8* p);                                      // 0x800B6848
 s32   fn_800B6850(u8* p);                                      // 0x800B6850
 s32 fn_800B66F0(u8* p, s32 mode);                            // 0x800B66F0
@@ -44,8 +44,8 @@ s32   fn_800B73A0(u8* p);                                      // 0x800B73A0
 s32   fn_800B73D0(u8* p);                                      // 0x800B73D0
 void  fn_800B79D8(u8* p, f32 dt);                              // 0x800B79D8
 void  fn_800B7C64(u8* p, f32 dt);                              // 0x800B7C64
-void  fn_800B82E0(u8* child, f32 delta);                       // 0x800B82E0
-void  fn_800B8A68(u8* arg0, s32 arg1, f32 farg0, f32 farg1);   // 0x800B8A68
+void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                       // 0x800B82E0
+void  ArmWrestleMechArm_SetState(u8* arg0, s32 arg1, f32 farg0, f32 farg1);   // 0x800B8A68
 u8*   fn_800C2028(u8* a0);                                     // 0x800C2028
 u32   fn_800C2618(u8* a3, s32 a4);                             // 0x800C2618 (really returns a pointer)
 void  fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
@@ -189,21 +189,21 @@ u8* fn_8009B7A8(u8* arg0, u8* arg1) {
 // 0x800AA094
 // Per-frame update of a guide object: ticks the 14 + 10 child parts, updates the two sub
 // objects and counts down the two timers (+0x154 reroll timer, +0x158 blink timer).
-void fn_800AA094(u8* arg0, f32 dt) {
+void GrowJuice_UpdateObjects(u8* arg0, f32 dt) {
     for (s32 i = 0; i < 0xE; i++) {
-        fn_800AC0F0(*(u8**)(arg0 + 0xE0 + i * 4), dt);
+        GrowJuiceSeed_Update(*(u8**)(arg0 + 0xE0 + i * 4), dt);
         fn_801B7020(*(u8**)(arg0 + 0xE0 + i * 4));
     }
-    fn_800B1674(*(u8**)(arg0 + 0x94), dt);
-    fn_800B0118(*(u8**)(arg0 + 0xB0), *(f32*)(arg0 + 0x71C));
+    GrowJuiceHeart_UpdateLevel(*(u8**)(arg0 + 0x94), dt);
+    GrowJuiceWeapon_UpdateAim(*(u8**)(arg0 + 0xB0), *(f32*)(arg0 + 0x71C));
     f32 pos[3];
     pos[0] = *(f32*)(arg0 + 0x6AC);
     pos[1] = *(f32*)(arg0 + 0x6B0);
     pos[2] = *(f32*)(arg0 + 0x6B4);
-    fn_800AFF8C(*(u8**)(arg0 + 0xB0), (u8*)pos);
-    fn_800AFBEC(*(u8**)(arg0 + 0xB0), dt);
-    fn_800B10BC(*(u8**)(arg0 + 0xB4), *(f32*)(arg0 + 0x71C));
-    fn_800B0D08(*(u8**)(arg0 + 0xB4));
+    GrowJuiceWeapon_AimAt(*(u8**)(arg0 + 0xB0), (u8*)pos);
+    GrowJuiceWeapon_UpdateRounds(*(u8**)(arg0 + 0xB0), dt);
+    GrowJuiceWeaponBase_UpdateAim(*(u8**)(arg0 + 0xB4), *(f32*)(arg0 + 0x71C));
+    GrowJuiceWeaponBase_UpdateReload(*(u8**)(arg0 + 0xB4));
     for (s32 i = 0; i < 0xA; i++) {
         fn_801B7020(*(u8**)(arg0 + 0xB8 + i * 4));
     }
@@ -229,14 +229,14 @@ void fn_800AA094(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x158) = t2;
     if (t2 <= lbl_805FDF18) {
         *(f32*)(arg0 + 0x158) = lbl_805FDF50;
-        fn_800AA8C0(arg0);
+        GrowJuice_TriggerRandomLauncher(arg0);
     }
 }
 
 // 0x800AA2D0
 // Rotates the two aim quats (+0x6F4, +0x704) about Z by the angle change (arg 3, f1 unused),
 // recomputes both end points from their Y axes and moves the tracked actor towards them.
-void fn_800AA2D0(u8* arg0, f32 dt, f32 angle) {
+void GrowJuice_RotateAim(u8* arg0, f32 dt, f32 angle) {
     f32 p98[3];
     f32 p8c[3];
     p98[0] = *(f32*)(arg0 + 0x6D0) + lbl_805FDF18;
@@ -292,10 +292,10 @@ void fn_800AA2D0(u8* arg0, f32 dt, f32 angle) {
 // current mode into +0x894 and updates the two icon widgets and the stat line (+0x998).
 void fn_800B5478(u8* arg0, f32 dt) {
 #define WSLOT(w, off) (*(SlotFn_i*)(*(u8**)((w) + 0x138) + (off)))
-    fn_800B63F4(*(u8**)(arg0 + 0x94), dt);
+    ArmWrestleArm_UpdateState(*(u8**)(arg0 + 0x94), dt);
     for (s32 i = 0; i < 2; i++) {
         fn_800B7C64(*(u8**)(arg0 + 0xA0 + i * 4), dt);
-        fn_800B82E0(*(u8**)(arg0 + 0x98 + i * 4), dt);
+        ArmWrestleMechArm_UpdateMotion(*(u8**)(arg0 + 0x98 + i * 4), dt);
         for (s32 j = 0; j < 3; j++) {
             fn_800B79D8(*(u8**)(arg0 + 0x148 + i * 0xC + j * 4), dt);
         }
@@ -360,11 +360,11 @@ void fn_800B5478(u8* arg0, f32 dt) {
     s32 kindA = fn_800B73D0(*(u8**)(arg0 + 0x94));
     f32 fa = fn_800B7398(*(u8**)(arg0 + 0x94));
     f32 fb = fn_800B7388(*(u8**)(arg0 + 0x94));
-    fn_800B8A68(*(u8**)(arg0 + 0x98), kindA, fb, fa);
+    ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x98), kindA, fb, fa);
     s32 kindB = fn_800B73A0(*(u8**)(arg0 + 0x94));
     f32 fc = fn_800B7390(*(u8**)(arg0 + 0x94));
     f32 fd = fn_800B7380(*(u8**)(arg0 + 0x94));
-    fn_800B8A68(*(u8**)(arg0 + 0x9C), kindB, fd, fc);
+    ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x9C), kindB, fd, fc);
 
     f32 s3 = fn_800B71A8(*(u8**)(arg0 + 0x94));
     f32 s2 = fn_800B7198(*(u8**)(arg0 + 0x94));
@@ -376,7 +376,7 @@ void fn_800B5478(u8* arg0, f32 dt) {
 // 0x800BCC24
 // Spawns/places an effect object at pos with a random initial direction (+0x280) and an
 // orientation quat facing away from ref's position, then notifies it (event 0x3ABE6EA2).
-void fn_800BCC24(u8* arg0, f32* arg1, u8* arg2) {
+void MysticBrewGhost_Spawn(u8* arg0, f32* arg1, u8* arg2) {
     f32 px = arg1[0];
     f32 py = arg1[1];
     f32 pz = arg1[2];

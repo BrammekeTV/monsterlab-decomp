@@ -10,7 +10,7 @@ extern "C" void SpiritDrumsMidi_Start(u8*);
 extern "C" void fn_8021F338(void*, u8*);
 
 extern "C" void RobotEvolution_SetRoundState(u8*, s32);
-extern "C" void fn_800B170C(u8*);
+extern "C" void GrowJuiceHeart_AddTentacleHit(u8*);
 extern "C" void fn_8010BFB8(u8*, f32);
 extern "C" void fn_8010B50C(u8*, u8*);
 extern "C" void fn_8010BF6C(u8*, s32);
@@ -57,7 +57,7 @@ extern "C" u8* fn_8009EC0C(u8* a3) {
 }
 
 // 0x800AA684
-extern "C" void fn_800AA684(u8* a3) { fn_800B170C(*(u8**)(a3 + 0x94)); }
+extern "C" void GrowJuice_DamageHeart(u8* a3) { GrowJuiceHeart_AddTentacleHit(*(u8**)(a3 + 0x94)); }
 
 // The next three hand the embedded object at +0xD8 on.
 // 0x800C4480

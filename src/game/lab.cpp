@@ -31,7 +31,7 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle);       // 0x80146180 (
 
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 
-void fn_800A7D88(void*, u32);  // 0x800A7D88 (send event hash to obj)
+void GrowJuice_SendEventOnce(void*, u32);  // 0x800A7D88 (send event hash to obj)
 
 void Prop_Update(u8* p, f32 delta);                              // 0x8006AADC (base update)
 
@@ -323,11 +323,11 @@ typedef void (*VCall213)(u8* self, s32 arg);
 
 u8*  fn_8006FBDC(void);
 
-void fn_800AA5A0(void* p, s32 flag);            // 0x800AA5A0
+void GrowJuice_KnockAim(void* p, s32 flag);            // 0x800AA5A0
 
-void fn_800AA684(u8* a3);                       // 0x800AA684
+void GrowJuice_DamageHeart(u8* a3);                       // 0x800AA684
 
-void fn_800ABA44(void* p);                      // 0x800ABA44
+void GrowJuiceProjectile_ReleaseTrails(void* p);                      // 0x800ABA44
 
 void fn_801EC8C4(u8* p, u32 a, u32 b);
 
@@ -595,7 +595,7 @@ extern f32 lbl_805FE018;
 
 void* CharacterFind(s32 id);
 
-void  fn_800B1D98(u8* p);
+void  GrowJuiceHeart_UpdateStage(u8* p);
 
 extern f32 lbl_805FE0B0;
 
@@ -1260,7 +1260,7 @@ f32 ReactorHeart_AddPressure(u8* obj, f32 v);  // 0x800999B4
 
 void fn_800B179C(u8* arg0);  // 0x800B179C
 
-void fn_800ADA70(u8* self);  // 0x800ADA70
+void GrowJuiceTentacle_FindNodes(u8* self);  // 0x800ADA70
 }
 
 extern "C" s32 fn_800AEF38(u8* a3);  // 0x800AEF38
@@ -1270,11 +1270,11 @@ s32 fn_800AEF48(u8* arg0, s32 arg1, s32 arg2, s32 arg3);  // 0x800AEF48
 
 s32 fn_800AEF98(u8* arg0, s32 arg1, s32 arg2);  // 0x800AEF98
 
-s32 fn_800AEFEC(u8* arg0, u8* arg1, f32* arg2);  // 0x800AEFEC
+s32 GrowJuiceTentacle_SweepParts(u8* arg0, u8* arg1, f32* arg2);  // 0x800AEFEC
 
-s32 fn_800AF3E0(u8* arg0, u8* arg1, u8* arg2);  // 0x800AF3E0
+s32 GrowJuiceTentacle_NearestPartId(u8* arg0, u8* arg1, u8* arg2);  // 0x800AF3E0
 
-void fn_800AF960(u8* arg0);  // 0x800AF960
+void GrowJuiceWeapon_Reset(u8* arg0);  // 0x800AF960
 
 void* PartTextGetString(u8* out, s32 idx, u8* end);  // 0x8011AEE8
 
@@ -4985,11 +4985,11 @@ void ReactorHeartResetTimer(void* a3) {
 
 extern "C" {
 // 0x800ABC80
-// Hides the projectile: runs fn_800ABA44, puts its position at (-A, -A, -B) with A = lbl_805FDF98,
+// Hides the projectile: runs GrowJuiceProjectile_ReleaseTrails, puts its position at (-A, -A, -B) with A = lbl_805FDF98,
 // B = lbl_805FDF9C, and sets bits 0x8000, 0x10000000, 0x4000, 0x10000000 in the record's flags (+0x20).
 void GrowJuiceProjectile_PositionToHide(void* a0) {
     if (a0 != NULL) {
-        fn_800ABA44(a0);
+        GrowJuiceProjectile_ReleaseTrails(a0);
         u8* rec = *(u8**)((u8*)a0 + 0x4);
         *(f32*)(rec + 0x0) = -lbl_805FDF98;
         *(f32*)(rec + 0x4) = -lbl_805FDF98;
@@ -5078,7 +5078,7 @@ void* fn_800ABE10(void* obj, s32 a, void* params, s32 b) {
 // 0x800ABEC4
 // Resets a 0x2A8-byte object to its base vtable and default fields, runs the base cleanup
 // (GameEntity_Delete) and frees the block when del > 0. Returns the object.
-u8* fn_800ABEC4(u8* arg0, s32 arg1) {
+u8* GrowJuiceSeed_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         *(void**)(arg0 + 0x0) = lbl_8035DA50;
         *(s32*)(arg0 + 0x264) = -1;
@@ -5106,7 +5106,7 @@ u8* fn_800ABEC4(u8* arg0, s32 arg1) {
 // 0x800ABFA8
 // Sets the owner at +0x2A0, resets state, parks the scene record at (-0, -0, -1) and flags it dirty,
 // then sets the four floats at +0x38..0x44 of the sub-record at +0x90 to 1.0.
-void fn_800ABFA8(u8* obj, u8* owner) {
+void GrowJuiceSeed_Init(u8* obj, u8* owner) {
     *(u8**)(obj + 0x2A0) = owner;
     u8* rec = *(u8**)(obj + 0x4);
     *(s32*)(obj + 0x264) = 0;
@@ -5124,7 +5124,7 @@ void fn_800ABFA8(u8* obj, u8* owner) {
 
 // 0x800AC06C
 // Resets the state block at +0x264..+0x2A0 to default values (ids -1, floats 0 or 1, counter 0).
-void fn_800AC06C(u8* arg0) {
+void GrowJuiceSeed_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x264) = -1;
     *(s32*)(arg0 + 0x268) = -1;
     *(f32*)(arg0 + 0x26C) = lbl_805FDFC0;
@@ -5203,7 +5203,7 @@ void fn_800AC390(u8* p, f32* a, f32 dt) {
     *(f32*)(p + 0x294) = a0;
     *(f32*)(p + 0x298) = a1;
     *(f32*)(p + 0x29C) = lbl_805FDFC8;
-    fn_800A7D88(p, 0x027B184Eu);
+    GrowJuice_SendEventOnce(p, 0x027B184Eu);
 }
 }
 
@@ -5241,11 +5241,11 @@ void GrowJuiceSeed_PositionToHide(void* a0) {
 // 0x800AC850
 // Sphere test of the ray arg1 against the target object of arg0. On a hit within the ray length
 // (t <= 1) notifies arg0 and returns the hit hash, else -1.
-s32 fn_800AC850(u8* arg0, u8* arg1) {
+s32 GrowJuiceSeed_TestRoundHit(u8* arg0, u8* arg1) {
     f32 t = 0.0f;
     u8* tgt = SphereTarget(arg0);
     if (SphereRayTime(arg1, tgt, &t) != 0 && t <= 1.0f) {
-        fn_800A7D88(arg0, kHashSphereHitA);
+        GrowJuice_SendEventOnce(arg0, kHashSphereHitA);
         return (s32)kHashSphereHitA;
     }
     return -1;
@@ -5254,7 +5254,7 @@ s32 fn_800AC850(u8* arg0, u8* arg1) {
 // 0x800ACAAC
 // Hit test of the ray against the node chain at +0x8C. Returns 1 and copies the object
 // position into out when the hit lies inside the radius, else 0 and zeroes out.
-s32 fn_800ACAAC(u8* p, f32* a, f32* out) {
+s32 GrowJuiceSeed_TestHitPoint(u8* p, f32* a, f32* out) {
     // Node chain: p+0x8C -> type-1 node -> sub-node -> child at +0x24 (must have +0xC == 0).
     u8* node = NULL;
     u8* r6 = *(u8**)(p + 0x8C);
@@ -5342,7 +5342,7 @@ void* fn_800ACD24(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800ACD80
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800ACD80(u8* p, s32 del) {
+u8* GrowJuiceLauncher_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -5354,7 +5354,7 @@ u8* fn_800ACD80(u8* p, s32 del) {
 
 // 0x800ACDE0
 // Stores the key looked up in the table at +0x94 plus three parameters.
-void fn_800ACDE0(u8* obj, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
+void GrowJuiceLauncher_Init(u8* obj, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
     *(s32*)(obj + 0x264) = fn_801EC880(obj + 0x94, arg3);
     *(u32*)(obj + 0x268) = arg1;
     *(u32*)(obj + 0x26C) = arg2;
@@ -5362,7 +5362,7 @@ void fn_800ACDE0(u8* obj, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
 }
 
 // 0x800ACE48
-void fn_800ACE48(u8* arg0) {
+void GrowJuiceLauncher_Reset(u8* arg0) {
     u8* h;
     u8* o;
 
@@ -5389,7 +5389,7 @@ void fn_800ACE48(u8* arg0) {
 // 0x800ACEEC
 // Walks the list at +0xB0 and sets bit 0 of each node's inner flag word, calls the base update
 // at 0x8006AADC, runs the virtual update at vtable slot 0x74, then clears bit 0 again.
-void fn_800ACEEC(u8* arg0, f32 farg0) {
+void GrowJuiceLauncher_Update(u8* arg0, f32 farg0) {
     u8* n = *(u8**)(arg0 + 0xB0);
     while (n != NULL) {
         u8* c = *(u8**)(n + 0x4);
@@ -5444,7 +5444,7 @@ void GrowJuiceLauncher_FireSeed(void* a0_) {
     *(u32*)(*(u8**)(obj2 + 0x4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(obj2 + 0x4) + 0x20) |= 0x10000000;
     *(u32*)(*(u8**)(*(u8**)(a0 + 0x278) + 0x4) + 0x20) |= 1;
-    fn_800A7D88(*(void**)(a0 + 0x278), 0x2AB014A3u);
+    GrowJuice_SendEventOnce(*(void**)(a0 + 0x278), 0x2AB014A3u);
     *(void**)(a0 + 0x278) = NULL;
     fn_801EC8C4(a0 + 0x94, (u32) * (s32*)(a0 + 0x264), 0x4A5503CEu);
 }
@@ -5481,7 +5481,7 @@ s32 fn_800AD130(u8* obj, u8* target) {
 }
 
 // 0x800AD29C
-void fn_800AD29C(u8* arg0, u8* arg1) {
+void GrowJuiceLauncher_Trigger(u8* arg0, u8* arg1) {
     f32 vec[3];
     u8* o;
 
@@ -5494,14 +5494,14 @@ void fn_800AD29C(u8* arg0, u8* arg1) {
         o = *(u8**)(*(u8**)(arg0 + 0x278) + 0x4);
         *(s32*)(o + 0x20) &= 0xFFFFFFFE;
     }
-    fn_800A7D88(arg0, 0xA61CF023U);
-    fn_800A7D88(*(u8**)(arg0 + 0x278), 0xA61CF023U);
+    GrowJuice_SendEventOnce(arg0, 0xA61CF023U);
+    GrowJuice_SendEventOnce(*(u8**)(arg0 + 0x278), 0xA61CF023U);
 }
 
 // 0x800AD340
-// Same sphere test as fn_800AC850; on a hit (t <= 1) releases the object at +0x274 via fn_800B179C
+// Same sphere test as GrowJuiceSeed_TestRoundHit; on a hit (t <= 1) releases the object at +0x274 via fn_800B179C
 // and returns the hit hash 0xDC2ED9B5, else -1.
-s32 fn_800AD340(u8* arg0, u8* arg1) {
+s32 GrowJuiceLauncher_TestRoundHit(u8* arg0, u8* arg1) {
     f32 t = 0.0f;
     u8* tgt = SphereTarget(arg0);
     s32 hit = 0;
@@ -5516,7 +5516,7 @@ s32 fn_800AD340(u8* arg0, u8* arg1) {
 // 0x800AD5A8
 // Sphere test as above; returns 1 on a hit (t <= 1) and 0 otherwise. If out is given it receives the
 // target position (+0x14) on a hit and zeros on a miss.
-s32 fn_800AD5A8(u8* arg0, u8* arg1, f32* out) {
+s32 GrowJuiceLauncher_TestHitPoint(u8* arg0, u8* arg1, f32* out) {
     f32 t = 0.0f;
     u8* tgt = SphereTarget(arg0);
     if (SphereRayTime(arg1, tgt, &t) != 0 && t <= 1.0f) {
@@ -5566,7 +5566,7 @@ void* fn_800AD844(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 // 0x800AD8D0
 // Deleting destructor for the object: resets its vtable and fields, detaches the child at +0x26C,
 // runs the base destructor and frees it when arg1 > 0. Returns arg0.
-u8* fn_800AD8D0(u8* arg0, s32 arg1) {
+u8* GrowJuiceTentacle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         u8* child = *(u8**)(arg0 + 0x26C);
         *(void**)arg0 = lbl_8035DC48;
@@ -5595,8 +5595,8 @@ u8* fn_800AD8D0(u8* arg0, s32 arg1) {
 
 // 0x800AD9C4
 // Initialises the follower: target at +0x26C, unit scale at +0x270..0x278, and raycasts to the target;
-// on a hit (result 1) clears bit 0 of the target's scene flags. Then runs fn_800ADA70.
-void fn_800AD9C4(u8* obj, u8* target) {
+// on a hit (result 1) clears bit 0 of the target's scene flags. Then runs GrowJuiceTentacle_FindNodes.
+void GrowJuiceTentacle_Init(u8* obj, u8* target) {
     f32 vec[6];
     *(s32*)(obj + 0x264) = 0;
     *(u32*)(obj + 0x268) = 0xC2FDDCDCu;
@@ -5614,14 +5614,14 @@ void fn_800AD9C4(u8* obj, u8* target) {
     if (fn_801B5338(obj, *(u8**)(obj + 0x26C), 0x5B34ECA4u, vec, 0) == 1) {
         *(u32*)(*(u8**)(*(u8**)(obj + 0x26C) + 0x4) + 0x20) &= 0xFFFFFFFEu;
     }
-    fn_800ADA70(obj);
+    GrowJuiceTentacle_FindNodes(obj);
 }
 
 // 0x800ADA70
 // Clears the nine "BAse/node1" lookup slots at +0x334..+0x35C, then fills them from the model
 // data: slot +0x35C from the "head" node of the model at +0x26C, the rest from node "BAse" of this
 // object's own model at +0x8C.
-void fn_800ADA70(u8* self) {
+void GrowJuiceTentacle_FindNodes(u8* self) {
     u8* other;
     u8* base;
     *(void**)(self + 0x334) = NULL;
@@ -5665,7 +5665,7 @@ void fn_800ADA70(u8* self) {
 // 0x800ADBE0
 // Resets the per-object state: clears the handles at +0x264 and +0x330, releases the object at +0x26C
 // (sets bit 1 in the flags of the record it links to), then sets the scale floats and clears the timers.
-void fn_800ADBE0(u8* arg0) {
+void GrowJuiceTentacle_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x264) = -1;
     *(s32*)(arg0 + 0x330) = 0;
     if (*(u8**)(arg0 + 0x26C) != NULL) {
@@ -5684,7 +5684,7 @@ void fn_800ADBE0(u8* arg0) {
 }
 
 // 0x800ADC7C
-void fn_800ADC7C(u8* p, f32 dt) {
+void GrowJuiceTentacle_Update(u8* p, f32 dt) {
     u8* node = *(u8**)(p + 0xB0);
     u8* a;
     u8* b;
@@ -5723,7 +5723,7 @@ void fn_800ADC7C(u8* p, f32 dt) {
         *(f32*)(p + 0x36C) = rem;
         if (rem <= lbl_805FE03C) {
             *(u8*)(p + 0x364) = 0;
-            fn_800A7D88(p, 0x8EAA2203u);
+            GrowJuice_SendEventOnce(p, 0x8EAA2203u);
         }
     }
 }
@@ -5733,7 +5733,7 @@ void fn_800ADC7C(u8* p, f32 dt) {
 // Sets the active flag (+0x364) and the gauge rate (+0x368) from a per-difficulty table
 // chosen by the event hash arg1 (unresolved hashes); hash 0xC2FDDCDC clears the flag instead.
 // A rate of 0 becomes 0.01; +0x36C gets a copy of the rate.
-void fn_800AE200(u8* arg0, u32 arg1) {
+void GrowJuiceTentacle_SetStageTimeoutImpl(u8* arg0, u32 arg1) {
     *(u8*)(arg0 + 0x364) = 1;
     if (arg1 == 0xC2FDDCDCu) {
         *(u8*)(arg0 + 0x364) = 0;
@@ -5812,23 +5812,23 @@ s32 GrowJuiceTentacle_ShouldGoBerserk(void* a0) {
 }
 
 // 0x800AEA00
-// Player hit: when the object exists and fn_8006FBDC returns a record, calls fn_800AA5A0(record, 1).
+// Player hit: when the object exists and fn_8006FBDC returns a record, calls GrowJuice_KnockAim(record, 1).
 void GrowJuiceTentacle_HitPlayer(void* a0) {
     if (a0 != NULL) {
         u8* p = fn_8006FBDC();
         if (p != NULL) {
-            fn_800AA5A0(p, 1);
+            GrowJuice_KnockAim(p, 1);
         }
     }
 }
 
 // 0x800AEA38
-// Heart hit: when the object exists and fn_8006FBDC returns a record, calls fn_800AA684 on it.
+// Heart hit: when the object exists and fn_8006FBDC returns a record, calls GrowJuice_DamageHeart on it.
 void GrowJuiceTentacle_HitHeart(void* a0) {
     if (a0 != NULL) {
         u8* p = fn_8006FBDC();
         if (p != NULL) {
-            fn_800AA684(p);
+            GrowJuice_DamageHeart(p);
         }
     }
 }
@@ -5942,19 +5942,19 @@ void GrowJuiceTentacle_SetHeadSizeGrowth(void* a0_, s32 a1, f32 a2, f32 a3, f32 
 }
 
 // 0x800AEE74
-// Calls fn_800A7D88 on the object with the caller's hash, then sets the flag at +0x264.
-void fn_800AEE74(u8* arg0, u32 arg1) {
-    fn_800A7D88(arg0, arg1);
+// Calls GrowJuice_SendEventOnce on the object with the caller's hash, then sets the flag at +0x264.
+void GrowJuiceTentacle_Sprout(u8* arg0, u32 arg1) {
+    GrowJuice_SendEventOnce(arg0, arg1);
     *(s32*)(arg0 + 0x264) = 1;
 }
 
 // 0x800AEEA8
-s32 fn_800AEEA8(u8* arg0, u8* sphere) {
+s32 GrowJuiceTentacle_TestRoundHit(u8* arg0, u8* sphere) {
     s32 temp_r3;
 
-    temp_r3 = fn_800AEFEC(arg0 + 0x27C, sphere, 0);
+    temp_r3 = GrowJuiceTentacle_SweepParts(arg0 + 0x27C, sphere, 0);
     if ((u32)temp_r3 + 0x10000u != 0xFFFFu) {
-        fn_800A7D88(arg0, (u32)temp_r3);
+        GrowJuice_SendEventOnce(arg0, (u32)temp_r3);
         return (s32)0xAA9BD49F;
     }
     return -1;
@@ -5999,9 +5999,9 @@ s32 fn_800AEF98(u8* arg0, s32 arg1, s32 arg2) {
 // Sweep test of the moving sphere arg1 (position +0x14, previous position +0x20, radius +0x3C)
 // against the array of obstacles at arg0 (+0xB4 entries; each is a sphere, or a capsule when
 // the second array at +0x3C holds an end point). On the first hit with entry time < 1 it returns
-// fn_800AF3E0(arg0, &pos, &dir); returns -1 when nothing is hit. arg2 (optional) receives the
+// GrowJuiceTentacle_NearestPartId(arg0, &pos, &dir); returns -1 when nothing is hit. arg2 (optional) receives the
 // contact point.
-s32 fn_800AEFEC(u8* arg0, u8* arg1, f32* arg2) {
+s32 GrowJuiceTentacle_SweepParts(u8* arg0, u8* arg1, f32* arg2) {
     f32 dir[3];   // sp7C
     f32 t0 = 0.0f;
     f32 t1 = 0.0f;
@@ -6088,7 +6088,7 @@ s32 fn_800AEFEC(u8* arg0, u8* arg1, f32* arg2) {
             f32 sweepDir[3] = { dir[0], dir[1], dir[2] };
             f32 sweepPos[3] = { *(f32*)(arg1 + 0x14), *(f32*)(arg1 + 0x18), *(f32*)(arg1 + 0x1C) };
             // asm passes (self, &pos, &dir); f1/f2/f0 are leftovers
-            return fn_800AF3E0(arg0, (u8*)sweepPos, (u8*)sweepDir);
+            return GrowJuiceTentacle_NearestPartId(arg0, (u8*)sweepPos, (u8*)sweepDir);
         }
     }
     return -1;
@@ -6097,7 +6097,7 @@ s32 fn_800AEFEC(u8* arg0, u8* arg1, f32* arg2) {
 // 0x800AF3E0
 // Returns the id (word at +0x78+4i) of the child whose position is nearest to arg1+arg2,
 // skipping entries whose id is -1. Ties at the initial distance pick the first valid entry.
-s32 fn_800AF3E0(u8* arg0, u8* arg1, u8* arg2) {
+s32 GrowJuiceTentacle_NearestPartId(u8* arg0, u8* arg1, u8* arg2) {
     f32 init = lbl_805FE03C;
     f32 best = init;
     s32 bestId = -1;
@@ -6167,11 +6167,11 @@ void* fn_800AF568(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 }
 
 // 0x800AF628
-// Deleting destructor: sets vtable, calls fn_800AF960, then base-dtor GameEntity_Delete, frees if del > 0.
-u8* fn_800AF628(u8* arg0, s32 arg1) {
+// Deleting destructor: sets vtable, calls GrowJuiceWeapon_Reset, then base-dtor GameEntity_Delete, frees if del > 0.
+u8* GrowJuiceWeapon_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_8035DD48;
-        fn_800AF960(arg0);
+        GrowJuiceWeapon_Reset(arg0);
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -6184,7 +6184,7 @@ u8* fn_800AF628(u8* arg0, s32 arg1) {
 // Aims the follower at pos: records pos at +0x264, builds a look-at quaternion at +0x270 from the
 // direction (obj +0xC8/+0xCC minus pos), stores the distance at +0x280 and places the scene record at
 // base + (quat Y axis * distance).
-void fn_800AF6A0(u8* obj, f32* pos) {
+void GrowJuiceWeapon_Place(u8* obj, f32* pos) {
     f32 dir[3];
     f32 up[3];
     Vec3 base;
@@ -6245,7 +6245,7 @@ void fn_800AF6A0(u8* obj, f32* pos) {
 // 0x800AF960
 // Resets the object's state words at +0x264..+0x2BC, copies the position from +0xC8..+0xD0 to the
 // block at obj+0, and builds the quaternion at obj+0xC from the Euler angles at +0xD4..+0xDC (scaled by lbl_805FE088).
-void fn_800AF960(u8* arg0) {
+void GrowJuiceWeapon_Reset(u8* arg0) {
     f32 euler[3];
     *(f32*)(arg0 + 0x264) = lbl_805FE070;
     *(f32*)(arg0 + 0x268) = lbl_805FE070;
@@ -6283,7 +6283,7 @@ void fn_800AF960(u8* arg0) {
 // 0x800AFA54
 // Copies the source's scene position and rotation into the destination's record, flags it dirty, and
 // registers dst in the first free slot of the 5-entry list at +0x2AC. Returns 1 if a slot was free.
-s32 fn_800AFA54(u8* src, u8* dst) {
+s32 GrowJuiceWeapon_AddRound(u8* src, u8* dst) {
     u8* s = *(u8**)(src + 0x4);
     u8* d = *(u8**)(dst + 0x4);
     *(f32*)(d + 0x0) = *(f32*)(s + 0x0);
@@ -6307,12 +6307,12 @@ s32 fn_800AFA54(u8* src, u8* dst) {
 }
 
 // 0x800AFB64
-// Releases the pointer at +0x28C (fn_800A7D88 on it and on this with hash 0x2AB014A3), copies it to +0x290, clears +0x28C.
+// Releases the pointer at +0x28C (GrowJuice_SendEventOnce on it and on this with hash 0x2AB014A3), copies it to +0x290, clears +0x28C.
 void fn_800AFB64(u8* arg0) {
     u8* temp = *(u8**)(arg0 + 0x28C);
     if (temp != NULL) {
-        fn_800A7D88(temp, 0x2AB014A3u);
-        fn_800A7D88(arg0, 0x2AB014A3u);
+        GrowJuice_SendEventOnce(temp, 0x2AB014A3u);
+        GrowJuice_SendEventOnce(arg0, 0x2AB014A3u);
         *(void**)(arg0 + 0x290) = *(u8**)(arg0 + 0x28C);
     }
     *(void**)(arg0 + 0x28C) = NULL;
@@ -6320,7 +6320,7 @@ void fn_800AFB64(u8* arg0) {
 
 // 0x800AFF8C
 // Aims the sub-object at arg1: builds a rotation quaternion from the direction and up vector and stores it at +0xC..+0x18.
-void fn_800AFF8C(u8* arg0, u8* arg1) {
+void GrowJuiceWeapon_AimAt(u8* arg0, u8* arg1) {
     f32 Z = lbl_805FE070;
     f32 O = lbl_805FE074;
     u8* sub = *(u8**)(arg0 + 0x4);
@@ -6367,7 +6367,7 @@ extern "C" {
 // 0x800B0118
 // Rotates the aim quat (+0x270) by the angle change since last call, then places the render
 // object at base position + aim Y axis * length (+0x280).
-void fn_800B0118(u8* p, f32 angle) {
+void GrowJuiceWeapon_UpdateAim(u8* p, f32 angle) {
     f32 base_z = *(f32*)(p + 0xD0);
     f32 bx = *(f32*)(p + 0x264) + 0.0f;
     f32 by = *(f32*)(p + 0x268) + 0.0f;
@@ -6423,8 +6423,8 @@ void GrowJuiceWeapon_LoadIntoChamber(void* a0) {
     MarkXformDirty(*(u8**)(round + 0x4));
 
     *(u8**)(slot + 0x2AC) = NULL;
-    fn_800A7D88(*(void**)(p + 0x288), 0x51126A4Au);
-    fn_800A7D88(p, 0x51126A4Au);
+    GrowJuice_SendEventOnce(*(void**)(p + 0x288), 0x51126A4Au);
+    GrowJuice_SendEventOnce(p, 0x51126A4Au);
 }
 
 // 0x800B04A8
@@ -6451,7 +6451,7 @@ void GrowJuiceWeapon_RoundDoneFlight(void* a0, void* a1) {
 // 0x800B058C
 // Copies the non-null slot pointers at +0x298..+0x2A8 into out[]; returns 0 if out (size max) is
 // too small, else 1.
-s32 fn_800B058C(u8* p, void** out, s32 max) {
+s32 GrowJuiceWeapon_GetFlyingRounds(u8* p, void** out, s32 max) {
     s32 count = 0;
     for (s32 off = 0x298; off <= 0x2A8; off += 4) {
         void* v = *(void**)(p + off);
@@ -6511,10 +6511,10 @@ void* fn_800B068C(u8* p, s32 a, void* params, s32 b) {
 }
 
 // 0x800B07F0
-// Variant of fn_800AF6A0 with two quaternions (+0x270 from Euler angles at +0xD4..0xDC scaled by 2/pi,
+// Variant of GrowJuiceWeapon_Place with two quaternions (+0x270 from Euler angles at +0xD4..0xDC scaled by 2/pi,
 // +0x280 look-at), distance at +0x290; after placing the scene record it also copies the quaternion at
 // +0x270 into the record (+0xC..0x18).
-void fn_800B07F0(u8* obj, f32* pos) {
+void GrowJuiceWeaponBase_Place(u8* obj, f32* pos) {
     f32 dir[3];
     f32 up[3];
     Vec3 euler;
@@ -6592,7 +6592,7 @@ void fn_800B07F0(u8* obj, f32* pos) {
 // 0x800B0B88
 // Resets the aim state, copies the placement (+0xC8 position, +0xD4 euler in quarter turns) onto
 // the render object and clears the slot arrays.
-void fn_800B0B88(u8* p) {
+void GrowJuiceWeaponBase_Reset(u8* p) {
     *(f32*)(p + 0x264) = 0.0f;
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
@@ -6637,15 +6637,15 @@ void fn_800B0B88(u8* p) {
 }
 
 // 0x800B0CFC
-extern "C" void fn_800B0CFC(u8* a3) {
+extern "C" void GrowJuiceWeaponBase_StartReload(u8* a3) {
     *(s32*)(a3 + 0x298) = 1;
 }
 
 extern "C" {
 // 0x800B10BC
-// Two-quat variant of fn_800B0118: rotates both quats (+0x280 and +0x270) by the angle change,
+// Two-quat variant of GrowJuiceWeapon_UpdateAim: rotates both quats (+0x280 and +0x270) by the angle change,
 // positions the render object along the +0x280 Y axis (length +0x290) and copies +0x270 onto it.
-void fn_800B10BC(u8* p, f32 angle) {
+void GrowJuiceWeaponBase_UpdateAim(u8* p, f32 angle) {
     f32 base_z = *(f32*)(p + 0xD0);
     f32 diff = angle - *(f32*)(p + 0x294);
     f32 bx = *(f32*)(p + 0x264) + 0.0f;
@@ -6694,8 +6694,8 @@ void GrowJuiceWeaponBase_AttemptReload(void* a0) {
             }
             *(void**)slot = NULL;
         } else {
-            if (i + 1 == 4) fn_800A7D88(p, 0xA61CF023u);
-            fn_800A7D88(*(void**)slot, 0xA61CF023u);
+            if (i + 1 == 4) GrowJuice_SendEventOnce(p, 0xA61CF023u);
+            GrowJuice_SendEventOnce(*(void**)slot, 0xA61CF023u);
             *(void**)(slot + 0x18) = *(void**)slot;
             *(void**)slot = NULL;
         }
@@ -6704,7 +6704,7 @@ void GrowJuiceWeaponBase_AttemptReload(void* a0) {
 
 // 0x800B13B8
 // Counts the non-null slots among the ten loaded/queued round slots.
-s32 fn_800B13B8(u8* p) {
+s32 GrowJuiceWeaponBase_CountRounds(u8* p) {
     s32 n = 0;
     if (*(s32*)(p + 0x2A0) != 0) n = 1;
     if (*(s32*)(p + 0x2B4) != 0) n += 1;
@@ -6738,7 +6738,7 @@ void fn_800B1478(void) {
 // 0x800B15B4
 // Update: sets the dirty bit (1) on every child's render transform in the list at +0xB0, runs the
 // base update and the virtual update (vtable +0x74), clears the bit again, then fn_801B7020.
-void fn_800B15B4(u8* p, f32 delta) {
+void GrowJuiceHeart_Update(u8* p, f32 delta) {
     for (u8* n = *(u8**)(p + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
         u8* child = *(u8**)(n + 0x4);
         if (child != NULL) {
@@ -6760,7 +6760,7 @@ void fn_800B15B4(u8* p, f32 delta) {
 
 // 0x800B1674
 // Advances the float at +0x268 by dt scaled from a table lookup, clamped to [lbl_805FE0B0, lbl_805FE0BC].
-void fn_800B1674(u8 * p, f32 dt) {
+void GrowJuiceHeart_UpdateLevel(u8 * p, f32 dt) {
     f32 v;
     f32 clamped;
 
@@ -6774,13 +6774,13 @@ void fn_800B1674(u8 * p, f32 dt) {
         clamped = v;
     }
     *(f32*)(p + 0x268) = clamped;
-    fn_800B1D98(p);
+    GrowJuiceHeart_UpdateStage(p);
 }
 
 // 0x800B170C
 // Adds table[RaySceneTest(obj)] / 100 to the value at +0x268, clamps it to [0, 1], then
-// sends the event hash 0x3C15A048 and runs fn_800B1D98.
-void fn_800B170C(u8* arg0) {
+// sends the event hash 0x3C15A048 and runs GrowJuiceHeart_UpdateStage.
+void GrowJuiceHeart_AddTentacleHit(u8* arg0) {
     s32 idx = RaySceneTest(arg0);
     f32 t = *(f32*)(arg0 + 0x268) + lbl_80346BC0[idx] / 100.0f;
     *(f32*)(arg0 + 0x268) = t;
@@ -6793,12 +6793,12 @@ void fn_800B170C(u8* arg0) {
         v = t;
     }
     *(f32*)(arg0 + 0x268) = v;
-    fn_800A7D88(arg0, 0x3C15A048u);
-    fn_800B1D98(arg0);
+    GrowJuice_SendEventOnce(arg0, 0x3C15A048u);
+    GrowJuiceHeart_UpdateStage(arg0);
 }
 
 // 0x800B179C
-// Same as fn_800B170C with table lbl_80346BD0 and event hash 0xC8F251D4.
+// Same as GrowJuiceHeart_AddTentacleHit with table lbl_80346BD0 and event hash 0xC8F251D4.
 void fn_800B179C(u8* arg0) {
     s32 idx = RaySceneTest(arg0);
     f32 t = *(f32*)(arg0 + 0x268) + lbl_80346BD0[idx] / 100.0f;
@@ -6812,8 +6812,8 @@ void fn_800B179C(u8* arg0) {
         v = t;
     }
     *(f32*)(arg0 + 0x268) = v;
-    fn_800A7D88(arg0, 0xC8F251D4u);
-    fn_800B1D98(arg0);
+    GrowJuice_SendEventOnce(arg0, 0xC8F251D4u);
+    GrowJuiceHeart_UpdateStage(arg0);
 }
 
 // 0x800B182C

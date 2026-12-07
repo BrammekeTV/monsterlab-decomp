@@ -82,7 +82,7 @@ extern "C" {
 // 0x800B6E48
 // Steering/lean state machine (states 0 idle, 1 roll new target, 2 ease toward it) plus the
 // direction latch at +0x2B0.
-void fn_800B6E48(u8* arg0, f32 farg0) {
+void ArmWrestleArm_UpdateLean(u8* arg0, f32 farg0) {
     s32 state = *(s32*)(arg0 + 0x2B4);
     *(f32*)(arg0 + 0x2A8) = *(f32*)(arg0 + 0x2A8) + farg0;
     *(f32*)(arg0 + 0x2AC) = *(f32*)(arg0 + 0x2AC) + farg0;

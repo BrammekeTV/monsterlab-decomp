@@ -94,7 +94,7 @@ s32 fn_800B8708(u8* arg0, u8* arg1, u32 arg2) {
 
 // 0x800B8D5C
 // Resets the follow state and caches the distance between two world locators at +0x274.
-void fn_800B8D5C(u8* arg0) {
+void ArmWrestleLightBase_Init(u8* arg0) {
     *(f32*)(arg0 + 0x28C) = 0.0f;
     *(f32*)(arg0 + 0x290) = 1.0f;
     *(f32*)(arg0 + 0x294) = 0.0f;

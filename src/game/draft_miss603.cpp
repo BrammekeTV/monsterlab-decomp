@@ -13,12 +13,12 @@ f32 cosf(f32 x);
 f32 sinf(f32 x);
 f32 sqrtf(f32 x);
 
-s32 fn_800BB7D0(u8* p, u8* item);                            // 0x800BB7D0
-void fn_800BD064(u8* e, f32 dt);                              // 0x800BD064
-void fn_800BDC14(u8* e, f32 dt);                              // 0x800BDC14
-void fn_800BDC68(u8* item, f32 dt);                           // 0x800BDC68
-void fn_800BE9E0(u8* item, u8* ctx, u8* flag, f32 dt);        // 0x800BE9E0
-s32 fn_800BF044(u8* item, const f32* vec);                   // 0x800BF044
+s32 MysticBrew_TestProjectileHit(u8* p, u8* item);                            // 0x800BB7D0
+void MysticBrewGhost_UpdateDrift(u8* e, f32 dt);                              // 0x800BD064
+void MysticBrewPowerUp_UpdateTimer(u8* e, f32 dt);                              // 0x800BDC14
+void MysticBrewPowerUp_UpdateDrift(u8* item, f32 dt);                           // 0x800BDC68
+void MysticBrewProjectile_UpdateMove(u8* item, u8* ctx, u8* flag, f32 dt);        // 0x800BE9E0
+s32 MysticBrewProjectile_IsOutOfRange(u8* item, const f32* vec);                   // 0x800BF044
 void fn_800BF158(u8* item);                                  // 0x800BF158
 void fn_800BFF64(u8* p, f32 dt);                                      // 0x800BFF64
 u8* fn_800C253C(u8** obj, s32 kind);                         // 0x800C253C
@@ -95,29 +95,29 @@ static inline u8* LowWord(u64 v) {
 
 // 0x800BB658
 // Per-frame update of the 18 + 8 + 50 entry tables: calls the per-entry update helpers with dt.
-void fn_800BB658(u8* p, f32 dt) {
+void MysticBrew_UpdateObjects(u8* p, f32 dt) {
     s32 i;
     fn_800BFF64(p + 0x240, dt);
     for (i = 0; i < 0x12; i++) {
         u8* e = *(u8**)(p + 4 * i + 0x94);
         if (*(u8*)(e + 0x298) != 0) {
-            fn_800BD064(e, dt);
+            MysticBrewGhost_UpdateDrift(e, dt);
         }
     }
     for (i = 0; i < 8; i++) {
         u8* e = *(u8**)(p + 4 * i + 0x130);
         if (*(u8*)(e + 0x264) != 0) {
-            fn_800BDC14(e, dt);
-            fn_800BDC68(e, dt);
+            MysticBrewPowerUp_UpdateTimer(e, dt);
+            MysticBrewPowerUp_UpdateDrift(e, dt);
         }
     }
     for (i = 0; i < 0x32; i++) {
         u8* e = *(u8**)(p + 4 * i + 0x170);
         if ((u32)(*(s32*)(e + 0x290) - 3) <= 2U) {
             u8 flag = 0;
-            fn_800BE9E0(e, p + 0x240, &flag, dt);
+            MysticBrewProjectile_UpdateMove(e, p + 0x240, &flag, dt);
             if (flag == 0) {
-                if (fn_800BB7D0(p, e) != 0) {
+                if (MysticBrew_TestProjectileHit(p, e) != 0) {
                     fn_800BF158(e);
                 } else {
                     u8* src = *(u8**)(*(u8**)(p + 0x238) + 4);
@@ -125,7 +125,7 @@ void fn_800BB658(u8* p, f32 dt) {
                     vec[0] = *(f32*)(src + 0x0);
                     vec[1] = *(f32*)(src + 0x4);
                     vec[2] = *(f32*)(src + 0x8);
-                    if (fn_800BF044(e, vec) != 0) {
+                    if (MysticBrewProjectile_IsOutOfRange(e, vec) != 0) {
                         fn_800BF158(e);
                     }
                 }

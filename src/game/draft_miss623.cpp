@@ -8,11 +8,11 @@ extern "C" {
 u32 RandomU32(void);                                                                          // 0x80143460
 s32 RaySceneTest(void* ray);                                                                  // 0x80070458
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-s32 fn_800BC704(u8* p, f32* pos);                                                             // 0x800BC704
-void fn_800BCC24(u8* obj, f32* pos, u8* ref);                                                 // 0x800BCC24
+s32 MysticBrew_IsSpawnPointClear(u8* p, f32* pos);                                                             // 0x800BC704
+void MysticBrewGhost_Spawn(u8* obj, f32* pos, u8* ref);                                                 // 0x800BCC24
 void fn_800BD6D4(f32* out, f32* ref);                                                         // 0x800BD6D4
 void fn_800BE148(f32* out, f32* ref);                                                         // 0x800BE148
-void fn_800BD984(u8* obj, f32* pos, f32 radius);                                              // 0x800BD984
+void MysticBrewPowerUp_Launch(u8* obj, f32* pos, f32 radius);                                              // 0x800BD984
 void fn_801B6F34(u8* p);                                                                      // 0x801B6F34
 void fn_801B7020(u8* p);                                                                      // 0x801B7020
 
@@ -54,7 +54,7 @@ extern "C" {
 // 0x800B1AD0
 // Sweeps the sphere of arg1 (moved from +0x20 to +0x14, radius +0x3C) against the enabled spheres
 // in the lists hanging off arg0+0x8C. Returns 1 and the hit sphere centre in out, else 0 and zeros.
-s32 fn_800B1AD0(u8* arg0, u8* arg1, f32* out) {
+s32 GrowJuiceHeart_TestHitPoint(u8* arg0, u8* arg1, f32* out) {
     f32 mx = *(f32*)(arg1 + 0x14) - *(f32*)(arg1 + 0x20);
     f32 my = *(f32*)(arg1 + 0x18) - *(f32*)(arg1 + 0x24);
     f32 mz = *(f32*)(arg1 + 0x1C) - *(f32*)(arg1 + 0x28);
@@ -122,7 +122,7 @@ s32 fn_800B1AD0(u8* arg0, u8* arg1, f32* out) {
 // 0x800BC050
 // Weighted pick among three groups of six slots (+0xDC/+0xF4/+0x10C) for a free one (flag +0x298
 // clear); tries up to 10 random positions for it, and on success arms +0x3AC. Returns 1 on success.
-s32 fn_800BC050(u8* p) {
+s32 MysticBrew_SpawnGhost(u8* p) {
     static const s32 kOffs[3] = {0xDC, 0xF4, 0x10C};
     s32 idx = RaySceneTest(p);
     s32 w[3];
@@ -161,8 +161,8 @@ s32 fn_800BC050(u8* p) {
             pos[0] = tmp[0];
             pos[1] = tmp[1];
             pos[2] = tmp[2];
-            if (fn_800BC704(p, pos) != 0) {
-                fn_800BCC24(obj, pos, *(u8**)(p + 0x238));
+            if (MysticBrew_IsSpawnPointClear(p, pos) != 0) {
+                MysticBrewGhost_Spawn(obj, pos, *(u8**)(p + 0x238));
                 *(f32*)(p + 0x3AC) = lbl_80346EC0[idx];
                 return 1;
             }
@@ -172,9 +172,9 @@ s32 fn_800BC050(u8* p) {
 }
 
 // 0x800BC388
-// Same idea as fn_800BC050 for three groups of two slots (+0x150/+0x160/+0x158, flag +0x264):
+// Same idea as MysticBrew_SpawnGhost for three groups of two slots (+0x150/+0x160/+0x158, flag +0x264):
 // launches a free one at a random valid position with the radius from lbl_80346EF0, arms +0x3B4.
-void fn_800BC388(u8* p) {
+void MysticBrew_SpawnPowerUp(u8* p) {
     static const s32 kOffs[3] = {0x150, 0x160, 0x158};
     s32 idx = RaySceneTest(p);
     s32 w0 = lbl_80346F40[idx];
@@ -204,8 +204,8 @@ void fn_800BC388(u8* p) {
         pos[0] = tmp[0];
         pos[1] = tmp[1];
         pos[2] = tmp[2];
-        if (fn_800BC704(p, pos) != 0) {
-            fn_800BD984(obj, pos, radius);
+        if (MysticBrew_IsSpawnPointClear(p, pos) != 0) {
+            MysticBrewPowerUp_Launch(obj, pos, radius);
             *(f32*)(p + 0x3B4) = lbl_80346EE0[idx];
             return;
         }
@@ -215,7 +215,7 @@ void fn_800BC388(u8* p) {
 // 0x800BD064
 // Moves the orb along its velocity (+0x280..0x288, speed +0x270) for dt. If it leaves the sphere
 // of radius +0x26C around +0x28C, it is pulled back to the surface and given a new random heading.
-void fn_800BD064(u8* p, f32 dt) {
+void MysticBrewGhost_UpdateDrift(u8* p, f32 dt) {
     if (*(u8*)(p + 0x298) == 0) return;
     f32 rad = *(f32*)(p + 0x26C);
     f32 step = dt * *(f32*)(p + 0x270);
@@ -284,7 +284,7 @@ void fn_800BD064(u8* p, f32 dt) {
 // Launches the orb at pos with radius, flags it active (+0x264); in mode 1 (+0x270) it also picks
 // a random heading (+0x274..0x27C), a velocity toward pos (+0x280..0x288) and the leash centre
 // (+0x28C/+0x290). Then sends the launch event and runs the follow-up.
-void fn_800BD984(u8* p, f32* pos, f32 radius) {
+void MysticBrewPowerUp_Launch(u8* p, f32* pos, f32 radius) {
     f32* dst = *(f32**)(p + 4);
     dst[0] = pos[0];
     dst[1] = pos[1];

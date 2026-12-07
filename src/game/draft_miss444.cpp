@@ -78,7 +78,7 @@ extern "C" {
 // 0x800BB7D0
 // Tests the object arg1 against the hit objects of arg0 (two lists of 18 and 8, then the
 // single one at +0x238); on the first hit within this step applies its effect and returns 1.
-s32 fn_800BB7D0(u8* arg0, u8* arg1) {
+s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
     if (arg1 == NULL) return 0;
     u8* self = fn_800BF2AC(arg1);
     if (self == NULL) return 0;

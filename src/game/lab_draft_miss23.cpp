@@ -20,8 +20,8 @@ void*  ScreenSetFindWidget(void* set, u32 hash);            // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
 void*  UIWidgetFindChild(void* widget, u32 hash);
 void   UIWidgetPlayAnim(void* w, u32 anim);                 // 0x80199B38
-void   fn_800A7D88(void* obj, u32 hash);                    // 0x800A7D88 (send event hash to obj)
-void   fn_800AEE74(void* obj, u32 hash);                    // 0x800AEE74
+void   GrowJuice_SendEventOnce(void* obj, u32 hash);                    // 0x800A7D88 (send event hash to obj)
+void   GrowJuiceTentacle_Sprout(void* obj, u32 hash);                    // 0x800AEE74
 BOOL   fn_80142358(void);                                   // 0x80142358
 u32    LabBooks_80143A5C(const char* s);                          // 0x80143A5C (name hash)
 void   Entity_8014474C(u8* src, f32* out);                      // 0x8014474C (writes 4 floats to out)

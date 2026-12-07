@@ -5,9 +5,9 @@ extern "C" {
 }
 
 extern "C" {
-s32 fn_800BE3A8(u8* proj, f32* a, f32* b, s32 code, f32 f1, f32 f2);  // 0x800BE3A8
+s32 MysticBrewProjectile_Launch(u8* proj, f32* a, f32* b, s32 code, f32 f1, f32 f2);  // 0x800BE3A8
 
-s32 fn_800BF18C(s32 p);                                        // 0x800BF18C
+s32 MysticBrewProjectile_Hide(s32 p);                                        // 0x800BF18C
 
 void fn_801B6F34(u8* p);                                    // 0x801B6F34
 
@@ -48,7 +48,7 @@ void MysticBrewGhost_PositionToHide(void* a0) {
     s32 h = *(s32*)(p + 0x29C);
     *(s32*)(p + 0x2A0) = 0;
     if (h != 0) {
-        fn_800BF18C(h);
+        MysticBrewProjectile_Hide(h);
         *(s32*)(p + 0x29C) = 0;
     }
     fn_801B6F34((u8*)a0);
@@ -77,7 +77,7 @@ void MysticBrewGhost_FireProjectile(void* a0) {
     vb[0] = *(f32*)(tgt + 0x0);
     vb[1] = *(f32*)(tgt + 0x4);
     vb[2] = *(f32*)(tgt + 0x8);
-    fn_800BE3A8(*(u8**)(p + 0x29C), va, vb, code, *(f32*)(p + 0x274), *(f32*)(p + 0x278));
+    MysticBrewProjectile_Launch(*(u8**)(p + 0x29C), va, vb, code, *(f32*)(p + 0x274), *(f32*)(p + 0x278));
     *(s32*)(p + 0x29C) = 0;
 }
 

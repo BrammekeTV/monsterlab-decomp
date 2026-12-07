@@ -10,10 +10,10 @@ extern "C" {
 void  operator_delete(void* p);                                         // 0x801D426C
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0 (base dtor)
-void  fn_800B0B88(u8* p);                                               // 0x800B0B88
+void  GrowJuiceWeaponBase_Reset(u8* p);                                               // 0x800B0B88
 void ExperimentBase_UpdateHints(u8* arg0, f32 dt);                                               // 0x800704AC
-void  fn_800B82E0(u8* child, f32 delta);                                // 0x800B82E0
-void  fn_800B8180(u8* p);                                               // 0x800B8180
+void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                                // 0x800B82E0
+void  ArmWrestleMechArm_Reset(u8* p);                                               // 0x800B8180
 BOOL  fn_801B50B0(void* unused, u8* obj);                               // 0x801B50B0
 u32   fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
 s32   RaySceneTest(void* ray);                                          // 0x80070458
@@ -40,11 +40,11 @@ extern f32 lbl_80346078[];          // 0x80346078 (f32 table indexed by RayScene
 extern "C" {
 
 // 0x800B0778
-// Deleting destructor: sets vtable lbl_8035DE40, runs fn_800B0B88 and base dtor GameEntity_Delete, frees if del > 0.
-u8* fn_800B0778(u8* p, s32 del) {
+// Deleting destructor: sets vtable lbl_8035DE40, runs GrowJuiceWeaponBase_Reset and base dtor GameEntity_Delete, frees if del > 0.
+u8* GrowJuiceWeaponBase_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)(p + 0x0) = lbl_8035DE40;
-        fn_800B0B88(p);
+        GrowJuiceWeaponBase_Reset(p);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
@@ -53,11 +53,11 @@ u8* fn_800B0778(u8* p, s32 del) {
 
 // 0x800B4284
 // Runs ExperimentBase_UpdateHints on the object, then applies delta to each non-null child pointer at +0x98 and +0x9C.
-void fn_800B4284(u8* p, f32 delta) {
+void ArmWrestle_UpdateHints(u8* p, f32 delta) {
     ExperimentBase_UpdateHints(p, delta);
     for (s32 i = 0; i < 2; i++) {
         u8* child = *(u8**)(p + 0x98 + i * 4);
-        if (child) fn_800B82E0(child, delta);
+        if (child) ArmWrestleMechArm_UpdateMotion(child, delta);
     }
 }
 
@@ -177,14 +177,14 @@ void* fn_800B7A08(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800B7B08
 // Looks up a handle for the sub-block at +0x94 with fn_801EC880 and stores it at +0x26C, with a at +0x270.
-void fn_800B7B08(u8* p, s32 a, u32 hash) {
+void ArmWrestleHand_Init(u8* p, s32 a, u32 hash) {
     *(s32*)(p + 0x26c) = (s32)fn_801EC880(p + 0x94, hash);
     *(s32*)(p + 0x270) = a;
 }
 
 // 0x800B7B50
 // If a handle is stored at +0x268, releases it via fn_801B50B0, sets flag 1 on the linked object's +0x20 word, and clears the handle.
-void fn_800B7B50(u8* p) {
+void ArmWrestleHand_Release(u8* p) {
     u8* h = *(u8**)(p + 0x268);
     if (h) {
         fn_801B50B0(h, p);
@@ -195,11 +195,11 @@ void fn_800B7B50(u8* p) {
 }
 
 // 0x800B7F14
-// Deleting destructor: vtable lbl_8035E678, calls fn_800B8180 and base dtor GameEntity_Delete (del 0), frees if del > 0.
-u8* fn_800B7F14(u8* p, s32 del) {
+// Deleting destructor: vtable lbl_8035E678, calls ArmWrestleMechArm_Reset and base dtor GameEntity_Delete (del 0), frees if del > 0.
+u8* ArmWrestleMechArm_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)(p + 0x0) = lbl_8035E678;
-        fn_800B8180(p);
+        ArmWrestleMechArm_Reset(p);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
@@ -208,7 +208,7 @@ u8* fn_800B7F14(u8* p, s32 del) {
 
 // 0x800B8CFC
 // Deleting destructor with base dtor GameEntity_Delete (del 0) on the object, then free if del > 0.
-u8* fn_800B8CFC(u8* p, s32 del) {
+u8* ArmWrestleLightBase_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -219,7 +219,7 @@ u8* fn_800B8CFC(u8* p, s32 del) {
 // 0x800B9008
 // Walks the linked list at +0xB0 (node: +0x4 item, +0x8 next). For each non-null item, calls fn_801B50B0
 // and sets flag 1 on the item's linked object +0x20 word.
-void fn_800B9008(u8* p) {
+void ArmWrestleLightBase_ReleaseLights(u8* p) {
     u8* node = *(u8**)(p + 0xb0);
     while (node) {
         u8* item = *(u8**)(node + 0x4);

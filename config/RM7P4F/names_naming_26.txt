@@ -1,0 +1,34 @@
+# naming_26: names from reading the code/asm (old new  # evidence)
+fn_800B9D10 MysticBrew_Delete  # vtable lbl_8035E870 slot 0x8; experiment built by Session_800B9AA0 (level castle_mystic_brew) that owns the MysticBrew* entities
+fn_800B9D94 MysticBrew_SetupZone  # called by the constructor and ResetGame: files the zone objects by hash into the ghost, power-up and list slots
+fn_800BA2E8 MysticBrew_Clear  # called by the destructor and ResetGame: releases every slot (three groups of six, two of two, the ranges, +0x238)
+fn_800BA51C MysticBrew_ResetGame  # vtable slot 0x5C (ResetGame): clears, sets the zone up again, rolls the start position
+fn_800BA680 MysticBrew_StartMusic  # vtable slot 0x60 (StartMusic): app_PlayMusic(0x05F60DC3)
+fn_800BA690 MysticBrew_Reset  # vtable slot 0xC (Reset): re-seeds the transform from the pose record, resets scale and flags
+fn_800BA864 MysticBrew_UpdateHints  # vtable slot 0x14 (UpdateHints slot): steps the +0x124 index and spawns ghosts up to it
+fn_800BAA84 MysticBrew_UpdateGame  # vtable slot 0x58 (UpdateGame): timers, win/out-of-time, aim, fire, crosshair, spawn timers
+fn_800BB620 MysticBrew_GetMeter  # vtable slot 0x64 (GetMeter): value +0x264 of the object at +0x238
+fn_800BB658 MysticBrew_UpdateObjects  # called from UpdateGame and UpdateHints: per-entry updates of the 18 ghosts, 8 power-ups and 50 projectiles
+fn_800BB7D0 MysticBrew_TestProjectileHit  # tests a projectile against the 18 ghosts, the 8 power-ups and the object at +0x238; applies the first hit
+fn_800BC050 MysticBrew_SpawnGhost  # weighted pick among the three groups of six ghost slots, up to 10 random positions, arms +0x3AC
+fn_800BC388 MysticBrew_SpawnPowerUp  # same for the three groups of two power-up slots, launches a free one, arms +0x3B4
+fn_800BC6BC MysticBrew_FindFreeProjectile  # scans the 50 projectile pointers at +0x170 for one whose state +0x290 is outside 2..5
+fn_800BC704 MysticBrew_IsSpawnPointClear  # returns 0 when a live ghost or power-up lies within the radius of the point; used by both spawners
+fn_800BC9E4 MysticBrewGhost_Delete  # vtable lbl_8035E910 slot 0x8; entity built by Entity_800BC99C, before the MysticBrewGhost_* script functions
+fn_800BCA44 MysticBrewGhost_Init  # called by SetupZone with type 1..3 for the three ghost hashes: parks it, loads five per-type floats
+fn_800BCC10 MysticBrewGhost_Reset  # called by MysticBrew_Clear on the ghost slots
+fn_800BCC24 MysticBrewGhost_Spawn  # called by MysticBrew_SpawnGhost: places it with a random direction +0x280, sends event 0x3ABE6EA2
+fn_800BD064 MysticBrewGhost_UpdateDrift  # per-frame: moves along its velocity, pulled back to the sphere +0x26C around +0x28C with a new heading
+fn_800BD8E8 MysticBrewPowerUp_Delete  # vtable lbl_8035EA08 slot 0x8; entity built by Entity_800BD894, before the MysticBrewPowerUp_* script functions
+fn_800BD948 MysticBrewPowerUp_SetKind  # called by SetupZone with kind 0..3 for the four power-up hashes: stores it at +0x268, sets the +0x270 flag from the table
+fn_800BD978 MysticBrewPowerUp_Reset  # called by MysticBrew_Clear: kind +0x268 back to -1
+fn_800BD984 MysticBrewPowerUp_Launch  # called by MysticBrew_SpawnPowerUp: activates it (+0x264) at the position, random heading in mode 1, sends the launch event
+fn_800BDC14 MysticBrewPowerUp_UpdateTimer  # counts +0x26C down while active, sends event 0x2B5DB1E2 when it runs out
+fn_800BDC68 MysticBrewPowerUp_UpdateDrift  # per-frame drift, clamped to the sphere around the anchor +0x280 with a new random direction
+fn_800BE344 MysticBrewProjectile_Delete  # vtable lbl_8035EB08 slot 0x8; entity built by Entity_800BE308, before MysticBrewProjectile_PositionToHide
+fn_800BE3A8 MysticBrewProjectile_Launch  # called by MysticBrewGhost_FireProjectile: velocity toward the target, look-at orientation, state 3, sends the event
+fn_800BE5EC MysticBrewProjectile_LaunchAimed  # called from UpdateGame on fire: state 5, from/to at +0x270/+0x27C, aims along to - from
+fn_800BE9E0 MysticBrewProjectile_UpdateMove  # per-frame: moves by velocity through the collision query; on a hit switches to state 4 and bounces
+fn_800BF044 MysticBrewProjectile_IsOutOfRange  # returns 1 when the projectile left its range for state 4 (sphere) or 5 (box)
+fn_800BF18C MysticBrewProjectile_Hide  # sets the state +0x290, parks the sub-object at (0, 0, -100) and sets its flag bits
+fn_800BF370 MysticBrewProjectile_SpawnChild  # called from UpdateMove: takes a free projectile, copies the owner's aim rotated about +Y, sends the spawn event

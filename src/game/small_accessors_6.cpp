@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x800B1D90
-extern "C" f32 fn_800B1D90(u8* a3) {
+extern "C" f32 GrowJuiceHeart_GetLevel(u8* a3) {
     return *(f32*)(a3 + 0x268);
 }
 

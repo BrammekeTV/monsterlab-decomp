@@ -47,16 +47,16 @@ void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 s32 fn_800AEF38(u8* t);                                          // 0x800AEF38
 s32 fn_800AEF98(u8* t, s32 a, u32 hash);                         // 0x800AEF98
 s32 fn_800AEF48(u8* t, s32 a, s32 b, u32 hash);                  // 0x800AEF48
-void fn_800B8E8C(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
-void fn_800B9548(u8* obj, s32 v);                                // 0x800B9548
+void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
+void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
 s32 fn_800B964C(u8* obj);                                        // 0x800B964C
 void fn_800B9654(u8* obj, f32 v);                                // 0x800B9654
 void fn_800B991C(u8* obj, s32 v);                                // 0x800B991C
 void fn_800B9994(u8* obj, f32 v);                                // 0x800B9994
 void fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 u8* fn_800B6328(u8* base, u8* slot, s32 idx);                    // 0x800B6328
-s32 fn_800BCA44(u8* obj, s32 idx);                              // 0x800BCA44
-void fn_800BD948(u8* obj, s32 idx);                              // 0x800BD948
+s32 MysticBrewGhost_Init(u8* obj, s32 idx);                              // 0x800BCA44
+void MysticBrewPowerUp_SetKind(u8* obj, s32 idx);                              // 0x800BD948
 void fn_800BE3A4(u8* obj);                                       // 0x800BE3A4
 void fn_800BF6FC(u8* obj);                                       // 0x800BF6FC
 void fn_800BFBB0(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
@@ -182,7 +182,7 @@ extern "C" {
 // Registers a script move's keyframe/segment list for a given move hash: stores the move hash and
 // state 1 (0 for one move, 2 for another), then chains fn_800AEF98/fn_800AEF48 entries over the
 // handle slots at +0x334..+0x35C with the move's two segment hashes.
-void fn_800ADDB8(u8* p, u32 hash) {
+void GrowJuiceTentacle_SetVisibleComponentsImpl(u8* p, u32 hash) {
     *(u32*)(p + 0x268) = hash;
     *(s32*)(p + 0x264) = 1;
     u8* t = p + 0x27C;

@@ -104,7 +104,7 @@ extern "C" {
 // 0x800BCA44
 // Parks the object far below the world, ray-tests the scene and loads five per-hit-type floats
 // (+0x26C..+0x27C) from the table set selected by mode (1..3).
-s32 fn_800BCA44(u8* obj, s32 mode) {
+s32 MysticBrewGhost_Init(u8* obj, s32 mode) {
     *(s32*)(obj + 0x264) = mode;
     u8* pos = *(u8**)(obj + 4);
     *(u8*)(obj + 0x298) = 0;
