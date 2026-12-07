@@ -65,8 +65,8 @@ u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);   // 0x8
 
 BOOL ZoneIsLoaded(void* world, s32 zone);
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-s32  fn_801F2018(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
-s32 fn_801F1D64(u8* obj, f32 dt);                 // 0x801F1D64 (tween update callback)
+s32  TweenTask_Update(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
+s32 BounceAlphaTask_Callback(u8* obj, f32 dt);                 // 0x801F1D64 (tween update callback)
 f32 NodeRef_GetFloat(u8* obj);                    // 0x801EDD00
 void NodeRef_GetPosition(f32* out, u8* a1);          // 0x801ED788
 s32 NodeRef_Resolve(u8* ref);                      // 0x801EDF58
@@ -520,7 +520,7 @@ void ShaderFadeToOverlayAlpha(u32 a0, u32 a1, f32 a2, f32 a3) {
     s32 zone = *(u8*)((u8*)(uintptr_t)a0 + 1);
     if (ZoneIsLoaded(gWorldState, zone) == 0) return;
     u8* entry = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
-    ShaderTweenDescInit(desc, (void (*)(void))fn_801F2018);
+    ShaderTweenDescInit(desc, (void (*)(void))TweenTask_Update);
     *(u32*)(desc + 0x0) = a1;
     *(s32*)(desc + 0x4) = 0;
     *(f32*)(desc + 0x8) = target;
@@ -581,7 +581,7 @@ void ShaderStartBouncingOverlayAlpha(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4) {
     u8* entry = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
     if (a2 <= 0.01f) a2 = 0.01f;
     f32 inv = 1.0f / a2;
-    ShaderTweenDescInit(desc, (void (*)(void))fn_801F1D64);
+    ShaderTweenDescInit(desc, (void (*)(void))BounceAlphaTask_Callback);
     *(f32*)(desc + 0x8) = 2.0f * inv;
     if (a3 >= 1.0f) a3 = 1.0f;
     f32 lo = 0.0f;

@@ -427,7 +427,7 @@ void fn_8014ED64(s32 field) {
 // 0x8014FCB8
 // Ensures the current display list has room (ends and submits it and starts the next one if not),
 // then resets the GX state to defaults and writes the default Z/blend/scissor registers.
-void fn_8014FCB8(void) {
+void DisplayList_EnsureRoom(void) {
     if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x15BA > lbl_805FB4C8) {
         if (lbl_805FB4C0 != 0) {
             RendDLEnd((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));

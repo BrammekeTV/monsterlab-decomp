@@ -86,7 +86,7 @@ void Vec3RandomRange(u8* v, f32 lo, f32 hi) {
 
 // 0x801E3CE0
 // Scales the alpha byte of color by (a + 1) / 256; the RGB bytes are kept.
-u32 fn_801E3CE0(u32 color, s32 a) {
+u32 Color_ScaleAlpha(u32 color, s32 a) {
     u32 alpha = (color >> 24) * (u32)(a + 1);
 
     return ((alpha << 16) & 0xFF000000u) | (color & 0xFFFFFFu);

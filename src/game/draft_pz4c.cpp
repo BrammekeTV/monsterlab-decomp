@@ -100,9 +100,9 @@ void* World_FindEntityByHandle(s32 id) {
 }
 
 // 0x801DA34C
-// Per-frame step of an animation key track (stored as callback by fn_801DA7C8): a = owner,
+// Per-frame step of an animation key track (stored as callback by RenderObjectModel_BindKeyTracks): a = owner,
 // b = track entry. Returns 0 when the entry is not live for this owner, else 1.
-s32 fn_801DA34C(u8* a, u8* b) {
+s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b) {
     u32 flags = *(u32*)(b + 8);
     if (!(flags & 2)) return 0;
     if (flags & 0x80) return 1;

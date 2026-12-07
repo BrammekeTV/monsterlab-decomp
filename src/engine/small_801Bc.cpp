@@ -8,7 +8,7 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_801B737C(void* a, void* b, void* c, s32 d);                  // 0x801B737C
+void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                  // 0x801B737C
 void  fn_801B75AC(void* p);                                           // 0x801B75AC
 void  fn_801B7B60(void* anim, s32 mode, f32 rate);                    // 0x801B7B60
 u8* fn_801B7D5C(u8* arg0, u32 a3, f32 a1, f32 a2);                // 0x801B7D5C
@@ -127,7 +127,7 @@ void fn_801B7160(void* self) {
 void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos) {
     u8* s = (u8*)self;
     if (p4 == NULL) return;
-    fn_801B737C(self, p4, p5, 0);
+    Entity_LinkChild(self, p4, p5, 0);
     *(f32*)(s + 0x10) = pos[0];
     *(f32*)(s + 0x14) = pos[1];
     *(f32*)(s + 0x18) = pos[2];

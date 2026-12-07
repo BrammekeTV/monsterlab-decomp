@@ -21,7 +21,7 @@ void  AnimTrack_ResolveKeyPointers(u8* p);                                      
 void  AnimTrack_SeekKeys(u8* p);                                                         // 0x8016A43C
 void  AnimTrack_Sample(u8* p);                                                         // 0x8016A788
 void  Skeleton_BuildBoneMatrices(u8* obj);                                                       // 0x80173944
-s32 fn_801B8474(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
+s32 PlayEffectTask_Update(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
 void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
 s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
 
@@ -391,7 +391,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     memset(T3, 0, 0x64);
     *(s32*)(T3 + 0x64) = 0;
     *(s32*)(T3 + 0x68) = 0;
-    *(void**)(T3 + 0x6C) = (void*)fn_801B8474;
+    *(void**)(T3 + 0x6C) = (void*)PlayEffectTask_Update;
     *(f32*)(T3 + 0x70) = 0.0f;
     *(u16*)(T3 + 0x78) = 0xFFFF;
     *(u16*)(T3 + 0x7A) = 0xFFFF;

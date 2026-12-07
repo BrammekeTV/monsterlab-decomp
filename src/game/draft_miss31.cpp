@@ -41,8 +41,8 @@ s32   MemOwnsPointer(void* p);                                      // 0x801D479
 void  fn_801D65C0(void);                                         // 0x801D65C0
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32   NodeRef_Resolve(u8* ref);                                        // 0x801EDF58 (current zone index)
-s32   fn_801F1D64(u8* obj, f32 dt);                                      // 0x801F1D64 (bounce task callback)
-s32   fn_801F2018(u8* task, f32 dt);                                      // 0x801F2018 (fade task callback)
+s32   BounceAlphaTask_Callback(u8* obj, f32 dt);                                      // 0x801F1D64 (bounce task callback)
+s32   TweenTask_Update(u8* task, f32 dt);                                      // 0x801F2018 (fade task callback)
 void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
 void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
 BOOL  StatusFlags_Test(s32 flags);                                    // 0x801F56FC
@@ -420,7 +420,7 @@ void MemFree(void* arg0) {
 
 // 0x801F2984
 // Script callback: fades an overlay mesh (a1) in the zone of entity a0 to alpha a2 over time a3 by
-// starting a fade task (fn_801F2018) on the zone's task list.
+// starting a fade task (TweenTask_Update) on the zone's task list.
 void MeshFadeToOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3) {
     if (a1 == NULL) return;
     u8 zone = *(u8*)((u8*)a0 + 0x1);
@@ -431,7 +431,7 @@ void MeshFadeToOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3) {
     memset(anim, 0, 0x64);
     // Pointer slots first: they are 8 bytes wide on x64 and overlap the following float.
     *(void**)(anim + 0x4) = a1;
-    *(void**)(anim + 0x6C) = (void*)fn_801F2018;
+    *(void**)(anim + 0x6C) = (void*)TweenTask_Update;
     *(u16*)(anim + 0x78) = 0xFFFF;
     *(u16*)(anim + 0x7A) = 0xFFFF;
     *(u16*)(anim + 0x7C) = 0xFFFF;
@@ -458,7 +458,7 @@ void MeshFadeToOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3) {
 
 // 0x801F26A0
 // Script callback: starts a bouncing alpha on overlay mesh a1 in the current zone: period from a2
-// (min 0.01), alpha oscillating between a3 and a4 (both clamped to 0..1) via fn_801F1D64.
+// (min 0.01), alpha oscillating between a3 and a4 (both clamped to 0..1) via BounceAlphaTask_Callback.
 void MeshStartBouncingOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3, f32 a4) {
     if (a1 == NULL) return;
     s32 zone = NodeRef_Resolve((u8*)(uintptr_t)a0);
@@ -472,7 +472,7 @@ void MeshStartBouncingOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3, f32 a4) {
     memset(anim, 0, 0x64);
     // Pointer slots first: they are 8 bytes wide on x64 and overlap the following float.
     *(void**)(anim + 0x4) = a1;
-    *(void**)(anim + 0x6C) = (void*)fn_801F1D64;
+    *(void**)(anim + 0x6C) = (void*)BounceAlphaTask_Callback;
     *(u32*)(anim + 0x64) = 0;
     *(s32*)(anim + 0x68) = 0;
     *(f32*)(anim + 0x70) = 0.0f;

@@ -33,7 +33,7 @@ void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a
 void   fn_80333B34(char* dst, char* src);                      // 0x80333B34
 void*  UTF8ToUCS2String(const char* path, const char* mode);        // 0x80333D50
 void   fclose(void* obj);                                 // 0x80333B60
-s32    fn_8010F880(u32 sig, s32 func, u32* args);              // 0x8010F880
+s32    Script_CheckPointerArgs(u32 sig, s32 func, u32* args);              // 0x8010F880
 BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
 void   ScreenText_Flush(void);                                      // 0x8012189C
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8

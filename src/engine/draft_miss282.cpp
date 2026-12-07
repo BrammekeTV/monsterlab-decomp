@@ -18,7 +18,7 @@ void   FileStream_Close(u8* file);
 s32    FileStream_GetSize(u8* file);
 u8*    fn_801483BC(s32 idx);
 s32    MusicLoadAsync(u8* audio, const char* name, s32 flag);    // 0x80203664
-void   fn_80203340(u8* data, u8* voice, s32 flag);           // 0x80203340
+void   DspVoice_SetupFromHeader(u8* data, u8* voice, s32 flag);           // 0x80203340
 void   fn_80202CA8(void);                                      // 0x80202CA8
 s32    AXAcquireVoice(s32 priority, void* cb, void* ctx);        // 0x80258024
 void   AXRegisterAuxACallback(void* cb, void* p);                         // 0x80258904
@@ -286,7 +286,7 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
         }
     } else {
         *(u16*)(lbl_805FBB80[idx] + 0xC) = (u16)lbl_805F98E0;
-        fn_80203340(lbl_805FBB80[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
+        DspVoice_SetupFromHeader(lbl_805FBB80[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
         *(u8*)(audio + 0x28) = 1;
         *(u8*)(audio + 0x29) = 1;
     }

@@ -18,7 +18,7 @@ void fn_801E0318(s32 a3);                                        // 0x801E0318
 void fn_801E0320(s32 a3);                                        // 0x801E0320
 void fn_801E0328(s32 a3);                                        // 0x801E0328
 void fn_80106884(void);                                          // 0x80106884: the game's signatures
-u32 fn_8010F7F8(s32 func, u32 sig, u32* args, s32 flag);                                          // 0x8010F7F8 (only its address is used here)
+u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag);                                          // 0x8010F7F8 (only its address is used here)
 BOOL fn_8010CD18(s32 a3, s32 a4, u8* a5, u8* a6);                // 0x8010CD18
 void fn_8010F784(s32 a3);                                        // 0x8010F784
 
@@ -102,7 +102,7 @@ extern "C" void fn_801DC870(void) {
 // 0x8010F794
 extern "C" void fn_8010F794(void) {
     fn_801068A8();
-    fn_801E0318((s32)(uintptr_t)&fn_8010F7F8);   // lint:ok
+    fn_801E0318((s32)(uintptr_t)&Script_DispatchChecked);   // lint:ok
     fn_801E0320((s32)(uintptr_t)&fn_8010CD18);   // lint:ok
     fn_801E0328((s32)(uintptr_t)&fn_8010F784);   // lint:ok
     ScriptSigsInit(&fn_80106884);

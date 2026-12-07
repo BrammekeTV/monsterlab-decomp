@@ -56,8 +56,8 @@ s32    Music_StartDspVoice(u8* audio, s32 idx, s32 pan);
 s32    Audio_StartSound(u8* audio, void* desc, s32 c);              // 0x801FE52C
 void   fn_801FF2A8(u8* audio, s32 handle);                     // 0x801FF2A8
 void*  IdPoolNext(void* pool);                                 // 0x801E6EB0
-void   fn_80201D9C(u8* audio, u8* stream);                     // 0x80201D9C
-s32    fn_8020151C(u8* slot);                                  // 0x8020151C
+void   MusicStream_RefillNextBlock(u8* audio, u8* stream);                     // 0x80201D9C
+s32    Audio_UpdateVoiceGains(u8* slot);                                  // 0x8020151C
 void   fn_802019C4(u8* voice);                                 // 0x802019C4
 void   fn_80203220(void);                                      // 0x80203220
 void   fn_80203DE8(u8* audio, u8* state);
@@ -185,7 +185,7 @@ static void SoundSlotFree(u8* p, u8* voices) {
 // Per-frame audio update (runs as a callback with interrupts off): tracks the DVD drive status,
 // steps the two music-stream state machines (buffer refill, loop wrap, stop), retires finished
 // sound-table slots, steps the 0x60 voices (start, stop, free) and refreshes per-voice volume.
-void fn_80201F38(void) {
+void Audio_FrameCallback(void) {
     u8* base = lbl_804FDAA0 + 0x20000;                 // 0x8051DAA0
     u8* voices = lbl_8051E6A8;
     s32 irq = OSDisableInterrupts();
@@ -235,7 +235,7 @@ void fn_80201F38(void) {
             *(s32*)(s + 0x84) = 0;
             *(s32*)(s + 0xA4) = 0;
             *(s32*)(s + 0xBC) = 0;
-            fn_80201D9C(gAudio, s);
+            MusicStream_RefillNextBlock(gAudio, s);
             *(s32*)(s + 0xB4) = 8;
             break;
         case 8:
@@ -305,7 +305,7 @@ void fn_80201F38(void) {
                 if (*(s32*)(s + 0xB8) != 0) break;
                 if (lbl_805FBAB4 != 0) break;
                 *(s32*)(s + 0xA4) = 0x8000;
-                fn_80201D9C(gAudio, s);
+                MusicStream_RefillNextBlock(gAudio, s);
                 *(u32*)(s + 0xAC) = *(u32*)(s + 0xB0);
             } else {
                 u32 half = *(u32*)(s + 0xA8);
@@ -314,7 +314,7 @@ void fn_80201F38(void) {
                     if (*(s32*)(s + 0xB8) != 0) break;
                     if (lbl_805FBAB4 != 0) break;
                     *(s32*)(s + 0xA4) = 0;
-                    fn_80201D9C(gAudio, s);
+                    MusicStream_RefillNextBlock(gAudio, s);
                     *(u32*)(s + 0xAC) = *(u32*)(s + 0xB0);
                 } else {
                     *(u32*)(s + 0xAC) = cur;
@@ -333,7 +333,7 @@ void fn_80201F38(void) {
             *(s32*)(s + 0x84) = 0;
             *(s32*)(s + 0xA4) = 0;
             *(s32*)(s + 0xBC) = 0;
-            fn_80201D9C(gAudio, s);
+            MusicStream_RefillNextBlock(gAudio, s);
             *(s32*)(s + 0xB4) = 6;
             break;
         case 6: {
@@ -422,7 +422,7 @@ void fn_80201F38(void) {
             fn_802019C4(v);
             if (*(s32*)(v + 0x8) != 0) continue;
             if (*(s32*)(slot + 0x10) == 8) continue;
-            if (fn_8020151C(slot) != 0) {
+            if (Audio_UpdateVoiceGains(slot) != 0) {
                 *(s32*)(voices + *(s32*)(slot + 0x8) * 0x114 + 0x4) = 4;
             }
         }
@@ -539,7 +539,7 @@ void fn_80201F38(void) {
 // end addresses in DSP nibble units, ADPCM coefficients, pitch ratio from the sample rate / 32000).
 // 'streamed' (or a header loop flag) selects the header's own loop address instead of the shared
 // buffer at lbl_805FBADC.
-void fn_80203340(u8* hdr, u8* voice, s32 streamed) {
+void DspVoice_SetupFromHeader(u8* hdr, u8* voice, s32 streamed) {
     u16 addrBlk[8];      // 0x20: loop flag, format, loop/end/current addresses (hi, lo)
     u16 loopBlk[3];      // 0x08: ADPCM loop state (predictor scale, history 1, history 2)
     u16 srcBlk[7];       // 0x10: pitch ratio (hi, lo), then zeroed counters

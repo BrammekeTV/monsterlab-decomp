@@ -108,7 +108,7 @@ void* fn_80172F70(s32 a, const void* name) {
 // 0x8014E090
 // Finishes the display list being recorded: flushes the unflushed tail, submits it (or queues
 // it when submits are deferred), resets the recording state and advances to the next list.
-void fn_8014E090(void) {
+void DisplayList_End(void) {
     RendDLEnd(&sRendDLs[gViewportIndex]);
     s32 unflushed = 0x24000 - gFrameBudget;
     if (unflushed != 0) {
@@ -136,7 +136,7 @@ void fn_8014E090(void) {
 // 0x8014E198
 // Flushes any deferred display lists (when the free pool is empty), then starts recording the
 // next display list.
-void fn_8014E198(void) {
+void DisplayList_Begin(void) {
     if (lbl_805FB4D4 != 0 && RendHasFreeDL() == 0 && lbl_805FB4D4 != 0) {
         RendThreadSync();
         s32 head = lbl_805FB4D8;
@@ -169,7 +169,7 @@ void fn_8014E198(void) {
 // 0x8014E2E4
 // Drains the deferred display lists, then (when the balance is non-negative) resubmits the
 // kept display lists in ring order.
-void fn_8014E2E4(void) {
+void DisplayList_DrainDeferred(void) {
     if (lbl_805FB4D4 != 0) {
         RendThreadSync();
         s32 head = lbl_805FB4D8;
@@ -243,7 +243,7 @@ void fn_8014EAF4(void) {
 // 0x80156898
 // Sets the GX viewport and scissor to the clamped rectangle (x, y)-(x2, y2) of the video
 // output, and records its size in lbl_805F9234 / lbl_805F9238.
-void fn_80156898(s32 x, s32 y, s32 x2, s32 y2) {
+void Rend_SetViewportScissor(s32 x, s32 y, s32 x2, s32 y2) {
     s32 w = VideoGetWidth(&gVideo);
     s32 h = VideoGetHeight(&gVideo);
     s32 left = x & ~(x >> 31);
@@ -282,7 +282,7 @@ void fn_80156898(s32 x, s32 y, s32 x2, s32 y2) {
 // 0x8015A02C
 // Builds the downsample chain (1/4, 1/8, then 0x30x0x24) when the overlay record is enabled,
 // emitting the 0x43 mode word before each pass and the 0x48/0x47 BP writes at the end.
-void fn_8015A02C(void) {
+void ScreenCapture_BuildDownsampleChain(void) {
     Rend_SetupFullscreenLayer();
     fn_80157324();
     if (*fn_8015ECA0(lbl_8040D500) != 0) {

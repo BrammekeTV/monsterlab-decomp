@@ -57,7 +57,7 @@ extern "C" {
 // 0x801D329C
 // Maps a global item id onto its 1-based index inside its group. The settings block holds 13
 // group sizes (0x34..0x64) and 13 id-range lengths (0x68..0x98). 0x1FF gives -1, 0 gives 0.
-s32 fn_801D329C(s32 id) {
+s32 Settings_ItemIndexInGroup(s32 id) {
     if (id == 0x1FF) {
         return -1;
     }

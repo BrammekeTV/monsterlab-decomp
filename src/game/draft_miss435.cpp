@@ -8,14 +8,14 @@ extern u8 lbl_8051DAD0[];    // 0x8051DAD0 (two music stream blocks, 0xC0 each; 
 extern "C" {
 void fn_801FF590(u8* audio, s32 zone);                      // 0x801FF590
 void fn_80201AD8(u8* audio, u8* state);                     // 0x80201AD8
-void fn_80201BD4(u8* audio, u8* state);                     // 0x80201BD4
+void MusicStream_RefillSecondHalf(u8* audio, u8* state);                     // 0x80201BD4
 s32  fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3); // 0x802095B0
 void fn_80235110(void* a, s32 b);                           // 0x80235110 (library)
 
 // 0x80201A94
 // DVD read callback: which of the two music stream blocks was the file info embedded in?
 // Calls fn_80201AD8 for that block; ignores any other file.
-void fn_80201A94(s32 result, u8* fileInfo) {
+void MusicStream_ReadCallbackA(s32 result, u8* fileInfo) {
     u8* base = lbl_8051DAD0;
     if (fileInfo == base + 0x3C) {
         fn_80201AD8(gAudio, base);
@@ -26,12 +26,12 @@ void fn_80201A94(s32 result, u8* fileInfo) {
 
 // 0x80201B94
 // DVD read callback (second variant): the file info is the stream block itself.
-void fn_80201B94(s32 result, u8* fileInfo) {
+void MusicStream_ReadCallbackB(s32 result, u8* fileInfo) {
     u8* base = lbl_8051DAD0;
     if (fileInfo == base) {
-        fn_80201BD4(gAudio, base);
+        MusicStream_RefillSecondHalf(gAudio, base);
     } else if (fileInfo == base + 0xC0) {
-        fn_80201BD4(gAudio, base + 0xC0);
+        MusicStream_RefillSecondHalf(gAudio, base + 0xC0);
     }
 }
 

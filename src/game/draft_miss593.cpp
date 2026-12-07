@@ -21,7 +21,7 @@ extern "C" {
 
 // 0x801D6694
 // Sets the four floats of the fader colour block (lbl_8047D248) to the constant lbl_805FFEA8.
-void fn_801D6694(void) {
+void Fader_ResetColor(void) {
     f32 c = lbl_805FFEA8;
     *(f32*)(lbl_8047D248 + 0x0) = c;
     *(f32*)(lbl_8047D248 + 0x4) = c;

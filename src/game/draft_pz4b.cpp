@@ -15,7 +15,7 @@ void  RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6,
 
 s32   AnimRecord_IsInFrameWindow(u8* rec, s32 key);                                // 0x801ABD84
 
-s32   fn_801FB254(u32 type, f32* out);                              // 0x801FB254
+s32   HomeMenu_DpadToStick(u32 type, f32* out);                              // 0x801FB254
 s32   fn_80244950(void);                                            // 0x80244950
 void  PSMTXIdentity(f32* mtx);                                        // 0x80248050
 void  C_MTXOrtho(f32* mtx, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);   // 0x8024849C
@@ -150,7 +150,7 @@ u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev) {
 // 0x801FB10C
 // Sets up the 2D screen state: GX/video init calls, a view matrix and an orthographic projection
 // (wider for 16:9).
-void fn_801FB10C(void) {
+void HomeMenu_Setup2D(void) {
     f32 proj[16];
     f32 view[12];
     GXClearVtxDesc();
@@ -180,7 +180,7 @@ void fn_801FB10C(void) {
 // 0x801736EC
 // Allocates a 0x64-byte block holding six unit vectors (1,0,0,0 rows on the diagonal of a 6x4
 // float table) and the word 0x56 at +0x60. Returns it.
-u8* fn_801736EC(void) {
+u8* SgModel_AllocAxisTable(void) {
     u8* p = (*(HeapAllocFn*)lbl_805FB608)(0x64, 0x10, 0xF, 0, 0);
     for (s32 i = 0; i < 6; i++) {
         *(f32*)(p + i * 0x10 + 0x0) = 1.0f;
@@ -329,7 +329,7 @@ void Audio_InitEffectDefaults(void) {
 // Polls the four pad channels: reads status and the 0x840-byte pad buffer, and for connected
 // pads (status 0, -2..-4 or -7) updates the record's stick position (+4/+8, clamped to +-1);
 // if nothing moved and the pad reports a positive value at +0x5E, takes the position at +0x20/+0x24.
-void fn_801FB3F8(void) {
+void HomeMenu_PollPads(void) {
     u32 sp8[4];
     s32 sp28[4];
     for (s32 i = 0; i < 4; i++) {
@@ -342,7 +342,7 @@ void fn_801FB3F8(void) {
         if (st == 0 || st == -7 || (st >= -4 && st <= -2)) {
             *(u8**)(rec + 0x0) = buf;
             memset(buf + 0x60, 0, 0x24);
-            s32 r = fn_801FB254(*(u32*)(*(u8**)(rec + 0x0) + 0x60), (f32*)(rec + 4));
+            s32 r = HomeMenu_DpadToStick(*(u32*)(*(u8**)(rec + 0x0) + 0x60), (f32*)(rec + 4));
             u8* b = *(u8**)(rec + 0x0);
             f32 dx = *(f32*)(b + 0x6C) / 28.444445f;
             f32 dy = *(f32*)(b + 0x70) / 28.444445f;

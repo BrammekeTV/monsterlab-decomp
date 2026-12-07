@@ -11,14 +11,14 @@ extern "C" {
 s32   AnimRecord_IsInFrameWindow(u8* rec, s32 key);                              // 0x801ABD84
 void  EntityHandle_Pack(u8* anim, u8* target);                          // 0x801B72A0
 s32   fn_801B82A8(u8* p, u8* a4);                                 // 0x801B82A8
-u8*   fn_801724D4(s32 flag);                                      // 0x801724D4
-u8*   fn_80174524(u8* src);                                       // 0x80174524
-void fn_80174AC4(u8* p);                                  // 0x80174AC4
+u8*   SgModel_Alloc(s32 flag);                                      // 0x801724D4
+u8*   SgSkeleton_Clone(u8* src);                                       // 0x80174524
+void SgTransform_Init(u8* p);                                  // 0x80174AC4
 BOOL  PadButtonPressedEdge(s32 button);                                    // 0x80147554
 s32   fn_801481FC(s32 chan);                                      // 0x801481FC
-void  fn_801FB624(void);                                          // 0x801FB624
+void  HomeMenu_RunLoop(void);                                          // 0x801FB624
 u32   fn_801FCA24(void);                                          // 0x801FCA24
-void  fn_802030A8(void);                                          // 0x802030A8
+void  Audio_PauseForHomeMenu(void);                                          // 0x802030A8
 BOOL  NetDriver_IsServerOrOffline(void);                                          // 0x801F5220
 s32   fn_801F581C(void);                                          // 0x801F581C
 void  StatusFlags_Set(u32 button);                                    // 0x801F5724
@@ -123,8 +123,8 @@ u8* AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key) {
 
 // 0x801FB760
 // Home-button check: if any pad pressed the home button (0x108B + 0x1000*chan, or +0x1E on chan type 8),
-// pauses audio and rumble, runs the home menu loop (fn_801FB624), then unpauses rumble.
-void fn_801FB760(void) {
+// pauses audio and rumble, runs the home menu loop (HomeMenu_RunLoop), then unpauses rumble.
+void HomeButton_Check(void) {
     if (lbl_805FBA30 != 0 || SysGetRequestedExitMode() != 0) return;
     if (fn_801FCA24() != 0) return;
     s32 pressed = 0;
@@ -137,10 +137,10 @@ void fn_801FB760(void) {
     }
     if (pressed == 0) return;
     if (lbl_805FBA1C != NULL) lbl_805FBA1C();
-    fn_802030A8();
+    Audio_PauseForHomeMenu();
     for (s32 c = 0; c < 4; c++) PauseRumble(c);
     lbl_805FBA34 = 1;
-    fn_801FB624();
+    HomeMenu_RunLoop();
     lbl_805FBA34 = 0;
     for (s32 c = 0; c < 4; c++) UnpauseRumble(c);
 }
@@ -295,14 +295,14 @@ done:
 }
 
 // 0x801725C8
-// Copy constructor: allocates via fn_801724D4, clones the child at +0xB0 (and its 0x30-byte-per-entry buffer
+// Copy constructor: allocates via SgModel_Alloc, clones the child at +0xB0 (and its 0x30-byte-per-entry buffer
 // through the heap object), shares the refcounted object at +0x10, and resets the animation fields.
-u8* fn_801725C8(u8* src) {
+u8* SgModel_Clone(u8* src) {
     s32 f4 = *(s32*)(src + 0x4);
-    u8* o = fn_801724D4(f4 != 0);
+    u8* o = SgModel_Alloc(f4 != 0);
     u8* child = *(u8**)(src + 0xB0);
     if (child != NULL) {
-        u8* c = fn_80174524(child);
+        u8* c = SgSkeleton_Clone(child);
         *(u8**)(o + 0xB0) = c;
         *(s32*)(c + 0x10) = *(s32*)(o + 0x4);
         u8* c2 = *(u8**)(o + 0xB0);
@@ -322,7 +322,7 @@ u8* fn_801725C8(u8* src) {
     *(s32*)(o + 0xC0) = 0;
     *(u32*)(o + 0xC) = *(u32*)(src + 0xC) & 0xFFFFFFF3u;
     *(f32*)(o + 0x8) = 1.0f;
-    fn_80174AC4(o + 0x3C);
+    SgTransform_Init(o + 0x3C);
     for (s32 off = 0x14; off <= 0x2C; off += 4) *(f32*)(o + off) = 0.0f;
     return o;
 }

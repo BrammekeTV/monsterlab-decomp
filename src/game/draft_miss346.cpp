@@ -24,7 +24,7 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);                         // 0x8012F408
 void* ObjAlloc(u32 size);                                          // 0x801D4414
 void  BufferFree(void* p);                                         // 0x801D4980
 void  NodePool_FreeBlocks(void* p);                                        // 0x801EB748
-void* fn_801EB858(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size);  // 0x801EB858
+void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size);  // 0x801EB858
 s32   fn_801EBD1C(u8* node, void* owner);                          // 0x801EBD1C
 void* fn_801EBD2C(void* node);                                     // 0x801EBD2C
 void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    // 0x801CEC68
@@ -356,11 +356,11 @@ void ZoneSpheres_MapIndexToZone(u8* out, u8* a, u8* b) {
 void fn_801C76FC(u8* arg0, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2) {
     void* p = ObjAlloc(0x2C);
     *(void**)(arg0 + 0x14) = p;
-    if (p != NULL) fn_801EB858((u8*)p, 0xAC, 0x10, (u8*)buf0, size0);
+    if (p != NULL) FixedPool_Init((u8*)p, 0xAC, 0x10, (u8*)buf0, size0);
 
     p = ObjAlloc(0x2C);
     *(void**)(arg0 + 0x18) = p;
-    if (p != NULL) fn_801EB858((u8*)p, 0x80, 0x10, (u8*)buf1, size1);
+    if (p != NULL) FixedPool_Init((u8*)p, 0x80, 0x10, (u8*)buf1, size1);
 
     u8* blk = (u8*)ObjAlloc(0x10);
     *(u8**)(arg0 + 0x10) = blk;
@@ -380,7 +380,7 @@ void fn_801C76FC(u8* arg0, void* buf0, u32 size0, void* buf1, u32 size1, void* b
 
     p = ObjAlloc(0x2C);
     *(void**)(arg0 + 0xC) = p;
-    if (p != NULL) fn_801EB858((u8*)p, 0x34, 0x10, (u8*)buf2, size2);
+    if (p != NULL) FixedPool_Init((u8*)p, 0x34, 0x10, (u8*)buf2, size2);
     *(s32*)(arg0 + 0x20) = 4;
 }
 
@@ -443,7 +443,7 @@ static Vec3 EmitterOffset(const f32* d, f32 c0, f32 c1, f32 c2) {
 // Spawns count particle effects along the segment obj+0x10 -> obj+0x20 (xyz + a 4th "w"
 // channel), optionally offset by the emitter's local-space offsets in its config (+0x3C..+0x48).
 // The count is re-derived from the segment length when the step would be too long.
-void fn_801C85F0(u8* obj, s32 count, void* fxMgr) {
+void ParticleEffect_SpawnAlongSegment(u8* obj, s32 count, void* fxMgr) {
     u8* cfg = *(u8**)(obj + 0x5C);
     f32 inv = 1.0f / (f32)count;
     f32 pos[4] = { *(f32*)(obj + 0x10), *(f32*)(obj + 0x14), *(f32*)(obj + 0x18), *(f32*)(obj + 0x1C) };

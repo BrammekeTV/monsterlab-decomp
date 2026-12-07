@@ -1285,7 +1285,7 @@ static u32 ActionInstructionWords(u32 word) {
 //              and are words in the shipped files (0, a hash, zeros)
 //   info:      +0x00 word and +0x04 DSP header (Audio_StartSound: both 0 = not loaded yet), +0x0C u16
 //              (PlaySoundAt), +0x0E s16 zone (Audio_PlayOnZoneChecked), +0x18 name (bytes); +0x08 a word (size)
-//   DSP header: fn_80203340
+//   DSP header: DspVoice_SetupFromHeader
 extern "C" const SirSoundCall kSirSoundCalls[SIR_SOUND_CALLS] = {
     {   48, 0x1, "PlayGlobalSound" },        {   49, 0x1, "PlayGlobalSoundSynced" },  {   50, 0x1, "PlayGlobalSoundWithEffect" },
     {   51, 0x2, "PlayLoopingSoundFX" },     {   52, 0x2, "PlayLoopingSoundFXWithEffect" },
@@ -1321,10 +1321,10 @@ static const SirField kSoundInfoFields[] = {
     { 0x10, SIR_U32, 2 },     // data: zeros
 };
 static const SirField kDspHeaderFields[] = {
-    { 0x00, SIR_U32, 3 },     // code: samples, nibbles, sample rate (fn_80203340 reads the rate)
-    { 0x0C, SIR_U16, 2 },     // code: loop flag, format (fn_80203340)
-    { 0x10, SIR_U32, 3 },     // code: loop start, end and current address (fn_80203340)
-    { 0x1C, SIR_U16, 34 },    // code: coefficients, gain, predictor and history, loop state (fn_80203340)
+    { 0x00, SIR_U32, 3 },     // code: samples, nibbles, sample rate (DspVoice_SetupFromHeader reads the rate)
+    { 0x0C, SIR_U16, 2 },     // code: loop flag, format (DspVoice_SetupFromHeader)
+    { 0x10, SIR_U32, 3 },     // code: loop start, end and current address (DspVoice_SetupFromHeader)
+    { 0x1C, SIR_U16, 34 },    // code: coefficients, gain, predictor and history, loop state (DspVoice_SetupFromHeader)
 };
 
 static SirError SoundPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr) {
@@ -1890,12 +1890,12 @@ static SirError MaterialPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 
 // Scene object: what an entity's +0x90 points at, and what the header block's per-zone tables
 // (+0x1B0, +0x1BC) hold. The type word at +4 picks the class; its constructor stores the vtable
-// (fn_801D94CC 1, RenderObjectWorld_Construct 2, fn_801DA1CC 3, fn_801D9A24 4).
+// (RenderObjectDebug_Construct 1, RenderObjectWorld_Construct 2, RenderObjectModel_Construct 3, RenderObjectLight_Construct 4).
 //   type 2: +0x48 an object whose +0x30 / +0x34 are cleared, +0x4C a list object: {+0x04 head,
 //           +0x08 tail, +0x0C count} and at +0x38 how many of its nodes are flagged (fn_80184314,
 //           fn_8017323C). A node is the link {next, prev, owner list} at +0xB8 of an item, whose
 //           flags are at +0x0C (fn_801DB160, fn_801842E0, fn_80184314)
-//   type 3: +0x54 count, +0x58 pointers to entries whose +0x30 / +0x34 are set (fn_801DA7C8); the
+//   type 3: +0x54 count, +0x58 pointers to entries whose +0x30 / +0x34 are set (RenderObjectModel_BindKeyTracks); the
 //           entries are such items (fn_801DA91C hands each to fn_80184314);
 //           +0x48 the entity that uses the object (fn_801DA344 stores it), +0x50 which entry is
 //           current (fn_801DA750), +0x5C one pointer per entry to its 3x4 float matrix
@@ -2102,7 +2102,7 @@ static SirError SceneObjectPlan(ImagePlan* plan, const u8* image, u32 imageSize,
         u32 count = Be32(image + off + 0x54), array = Be32(image + off + 0x58);
         if (!ImageSpan(addr, 0x60, imageSize, &off) || !PlanAdd(plan, off + 0x48, 4, REGION_PTR_ARRAY) ||
             !PlanAdd(plan, off + 0x50, 4, REGION_U32_ARRAY) || !PlanAdd(plan, off + 0x5C, 4, REGION_PTR_ARRAY)) return SIR_ERR_ENTITY;
-        // The key-track record (RenderObject_Init resets it, fn_801DA34C reads it every frame): flags, two quads, +0x38..+0x44 the
+        // The key-track record (RenderObject_Init resets it, RenderObjectModel_StepKeyTrack reads it every frame): flags, two quads, +0x38..+0x44 the
         // tint the items take (1.0 in the files; unconverted it reads as 0 and the item is invisible).
         if (!PlanAdd(plan, off + 0x08, 0x40, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
         if (count != 0 && array != 0) {
@@ -3995,7 +3995,7 @@ extern "C" SirError TextureStreamConvert(u8* data, u32 size) {
 }
 
 // A voice line of shared_voice.sir: the first 0x60 bytes of a .dsp file (format 0 ADPCM, 0x0A
-// 16-bit, 0x19 8-bit: fn_80203340 accepts no other) with the samples behind them, which stay as
+// 16-bit, 0x19 8-bit: DspVoice_SetupFromHeader accepts no other) with the samples behind them, which stay as
 // they are. Nothing is changed when the header is not one (SIR_ERR_SOUND).
 extern "C" SirError VoiceStreamConvert(u8* data, u32 size) {
     if (size < DSP_HEADER_SIZE) return SIR_ERR_SOUND;

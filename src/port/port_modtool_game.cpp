@@ -20,9 +20,9 @@
 // "Room exposure" (on by default): the game's own end of the 3D scene (Rend_ApplyPendingMode) over the picture, with the
 // Monster Constructor's picture settings from the player's files, at that room's lower exposure bound:
 //   - "room glow": the room's blur (frame effect level 3, FrameFx_Flash_Apply): the 80x60 copy of the previous frame,
-//     blurred by the downsampling, blended over the scene at alpha 0.37 (fn_801598AC). The soft halo around bright
+//     blurred by the downsampling, blended over the scene at alpha 0.37 (ScreenCapture_RenderLayers). The soft halo around bright
 //     things. As in the game it feeds back into itself, so the tool runs a few frames until it is steady;
-//   - the exposure composite (fn_8015A02C): the whole picture through three colour tables that follow how dark the
+//   - the exposure composite (ScreenCapture_BuildDownsampleChain): the whole picture through three colour tables that follow how dark the
 //     place is (ColorRampFade_BuildTables).
 #ifdef _WIN32
 #include <math.h>

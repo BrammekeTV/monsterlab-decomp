@@ -43,13 +43,13 @@ u8*    PositionDetector_Construct(u8* p, s32 a);                                
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
 
-void   fn_801F0668(s32 a);                                        // 0x801F0668
+void   PlayTimeStopwatch_Toggle(s32 a);                                        // 0x801F0668
 void   fn_801F5E44(void);                                         // 0x801F5E44
 void   fn_801F5E48(void* a, s32 b);                               // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
-void   fn_801FB10C(void);                                         // 0x801FB10C
-void   fn_801FB3F8(void);                                         // 0x801FB3F8
-void   fn_80203184(void);                                         // 0x80203184
+void   HomeMenu_Setup2D(void);                                         // 0x801FB10C
+void   HomeMenu_PollPads(void);                                         // 0x801FB3F8
+void   Audio_ResumeFromHomeMenu(void);                                         // 0x80203184
 s32    fn_802C8C04(void);                                         // 0x802C8C04
 s32    fn_802C8C38(u8* p);                                        // 0x802C8C38
 s32    fn_802C8C88(void);                                         // 0x802C8C88
@@ -112,19 +112,19 @@ u8* TiltDetector_Construct(u8* p, s32 a) {
 
 // 0x801FB624
 // Home-menu loop: runs the frame steps until the menu closes (exit request or a choice), then
-// reports the choice through gSysEventCallback (1 -> event 2, 2 -> event 1) or lbl_805FBA20 + fn_80203184.
-void fn_801FB624(void) {
-    fn_801F0668(1);
+// reports the choice through gSysEventCallback (1 -> event 2, 2 -> event 1) or lbl_805FBA20 + Audio_ResumeFromHomeMenu.
+void HomeMenu_RunLoop(void) {
+    PlayTimeStopwatch_Toggle(1);
     VideoGX_Init();
     fn_802C8C04();
     s32 choice;
     s32 exitMode;
     do {
-        fn_801FB3F8();
+        HomeMenu_PollPads();
         choice = fn_802C8C38(lbl_804FB8A0);
         fn_802C8E04();
         fn_8015D578();
-        fn_801FB10C();
+        HomeMenu_Setup2D();
         fn_802C8C88();
         VideoGX_PresentFrame();
         exitMode = (s32)SysGetExitMode();
@@ -139,10 +139,10 @@ void fn_801FB624(void) {
             if (gSysEventCallback) gSysEventCallback(1);
         } else {
             if (lbl_805FBA20) lbl_805FBA20();
-            fn_80203184();
+            Audio_ResumeFromHomeMenu();
         }
     }
-    fn_801F0668(0);
+    PlayTimeStopwatch_Toggle(0);
 }
 
 // 0x801C5B0C
@@ -219,7 +219,7 @@ void fn_801FFC58(f32 v) {
 // 0x80174AC4
 // Initialises a 0x68-byte transform record: identity-like float block, zeroed floats, then
 // the Y axis of a freshly built orientation quaternion at +0x68.
-void fn_80174AC4(u8* p) {
+void SgTransform_Init(u8* p) {
     Vec3  fwd, up, ax, out;
     Quat  q;
 

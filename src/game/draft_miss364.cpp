@@ -50,7 +50,7 @@ extern "C" {
 // Sweeps the segment org -> end against `count` triangles (0x48 bytes each: three vertices at
 // +0x18, +0x0, +0xC). Keeps the nearest hit with t < 1: writes hit point (+0), normal (+0xC),
 // t (+0x18) and the triangle's tag (+0x44 -> +0x48) to out. Returns 1 on a hit.
-s32 fn_801E41E4(f32* org, f32* end, u8* tri, s32 count, f32* out) {
+s32 SegmentVsTriangles(f32* org, f32* end, u8* tri, s32 count, f32* out) {
     f32 dx = end[0] - org[0];
     f32 dy = end[1] - org[1];
     f32 dz = end[2] - org[2];
@@ -152,7 +152,7 @@ s32 fn_801E41E4(f32* org, f32* end, u8* tri, s32 count, f32* out) {
 // Sets a sound voice's volume ramp (voice slot index at +8): stores the target params, the
 // delta from the old value, and a 0..23 step derived from where `pos` falls in the range at
 // +0x3C..+0x40 (only in its upper half).
-void fn_80200494(u8* obj, f32 a, f32 b, f32 c, f32 d) {
+void SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d) {
     u8* voice = lbl_8051E6A8 + (*(u32*)(obj + 0x8) * 0x114);
     f32 old = *(f32*)(voice + 0x34);
     s32 level = OSDisableInterrupts();

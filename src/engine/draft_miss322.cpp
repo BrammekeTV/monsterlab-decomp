@@ -110,8 +110,8 @@ void  ScalarSqrt(f32* out, f32* in);                             // 0x801CE7A0 (
 void  EntityHandle_Pack(u8* p, u8* target);                            // 0x801B72A0
 s32   Audio_FindFreeVoiceSlot(u8* slot);                                     // 0x801FE308 (allocate voice for slot)
 void  fn_801FF2A8(u8* audio, s32 handle);                        // 0x801FF2A8
-void fn_80202B8C(u8* arg0);                                          // 0x80202B8C (voice callback)
-void  fn_80203340(u8* data, s32 handle, s32 flag);               // 0x80203340
+void SoundVoice_OnFinished(u8* arg0);                                          // 0x80202B8C (voice callback)
+void  DspVoice_SetupFromHeader(u8* data, s32 handle, s32 flag);               // 0x80203340
 s32   MusicLoad(u8* audio, u8* name);                          // 0x8020390C
 s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3);          // 0x802095B0
 s32   AXAcquireVoice(s32 priority, void* cb, void* ctx);            // 0x80258024
@@ -358,7 +358,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     } else if (*(s32*)(desc + 0x14) == 1) {
         *(s32*)(voice + 0x100) = 1;
     }
-    s32 h = AXAcquireVoice(*(s32*)(voice + 0x100), (void*)fn_80202B8C, voice);
+    s32 h = AXAcquireVoice(*(s32*)(voice + 0x100), (void*)SoundVoice_OnFinished, voice);
     *(s32*)(voice + 0x0) = h;
     if (h == 0) {
         lbl_805FBAE0 = savedBusy;
@@ -369,7 +369,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     if (lbl_805FBAA4 != 0 && *(s32*)(desc + 0x14) == 2) {
         *(s32*)(lbl_8051DAD0 + 0x14C) = *(s32*)(voice + 0x0);
     } else {
-        fn_80203340(*(u8**)(*(u8**)(desc + 0x0) + 0x4), *(s32*)(voice + 0x0), (s32)((*(u32*)(slot + 0x50) >> 9) & 1));
+        DspVoice_SetupFromHeader(*(u8**)(*(u8**)(desc + 0x0) + 0x4), *(s32*)(voice + 0x0), (s32)((*(u32*)(slot + 0x50) >> 9) & 1));
     }
     AXARTInitSound(voice + 0x10, *(s32*)(voice + 0x0), *(s32*)(*(u8**)(*(u8**)(desc + 0x0) + 0x4) + 0x8));
     AXARTInitArt3D(voice + 0x24);

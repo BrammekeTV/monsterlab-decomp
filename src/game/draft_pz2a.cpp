@@ -43,7 +43,7 @@ s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
 // Dispatches on the kind byte at +0x7F. Kind 0x20 forwards to FadeToOverlayAlphaTask_Update with the caller's dt (f1); kinds 0x8 and 0x10
 // return the stored value at +0x10, and kind 0x10 also updates the distance at +0xC from the
 // object reached through arg1's vtable slot 0xC. Kind 0x40 returns 3, others return 0.
-s32 fn_801B7E7C(u8* arg0, u8* arg1, f32 farg0) {
+s32 FadeToOverlayAlphaTask_Callback(u8* arg0, u8* arg1, f32 farg0) {
     u8 kind = *(u8*)(arg0 + 0x7F);
     switch (kind) {
     case 0x20:

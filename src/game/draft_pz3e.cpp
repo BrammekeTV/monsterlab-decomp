@@ -67,7 +67,7 @@ void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070
 void   TiltDetector_SetReferenceVector(u8* p, f32* v);                               // 0x801F7240
 void   fn_80147988(void* cb);                                    // 0x80147988
 
-void   fn_80201F38(void);                                        // 0x80201F38 (callback)
+void   Audio_FrameCallback(void);                                        // 0x80201F38 (callback)
 void   fn_80202CAC(void);                                        // 0x80202CAC (alarm callback)
 void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
 void   fn_802041F4(s32 a3);                                      // 0x802041F4 (read-done callback)
@@ -129,7 +129,7 @@ extern "C" {
 // 0x80174524
 // Copy constructor of a 0x24-byte skeleton record: allocates the matrix block, copies the
 // first matrix array from src, resets the second to identity, copies the (word pair) table.
-u8* fn_80174524(u8* src) {
+u8* SgSkeleton_Clone(u8* src) {
     typedef void* (*AllocFn)(s32, s32, s32, s32, s32);
     typedef void* (*AllocFn6)(s32, s32, s32, s32, s32, void*);
     u8* n = (u8*)(*(AllocFn*)lbl_805FB608)(0x24, 0x10, 0x10, 0, 0);
@@ -568,7 +568,7 @@ void fn_801FCFB4(u8* audio) {
         MIXSetSoundMode(3);
         break;
     }
-    AXRegisterCallback((void*)fn_80201F38);
+    AXRegisterCallback((void*)Audio_FrameCallback);
     Audio_InitEffectDefaults();
     u8 started = lbl_805FBAB8;
     lbl_805FBABC = 0;

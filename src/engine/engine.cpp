@@ -36,7 +36,7 @@ void  Audio_ResetState(void);
 void  Rend_ApplyPendingMode(void);   void  fn_8014855C(void);
 void  TextureCopyJob_Step(void);
 void  fn_800446BC(void*, int);
-void  fn_80170044(void*);  void  fn_801D1AFC(void);
+void  fn_80170044(void*);  void  Camera_Refresh(void);
 void  Game_FrameUpdate(void);   void  fn_8016FB20(void*);
 void  fn_801D1BCC(void* out, void* view);
 void  fn_801D2388(void* view, void* state);
@@ -286,7 +286,7 @@ extern "C" void EngineFrame(void) {
                 fn_800446BC(gCamera, 0);
                 fn_80170044(gMainView);
             }
-            fn_801D1AFC();
+            Camera_Refresh();
             Game_FrameUpdate();
             fn_8016FB20(gMainView);
             fn_80170044(gMainView);
@@ -295,7 +295,7 @@ extern "C" void EngineFrame(void) {
                 fn_800446BC(gCamera, 0);
                 fn_80170044(gMainView);
             }
-            fn_801D1AFC();
+            Camera_Refresh();
             Game_FrameUpdate();
         }
 

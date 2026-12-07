@@ -400,7 +400,7 @@ What it does:
   change. Positions are rounded to whole pixels after adding the scissor offset (`PxX`, `PxY`),
   the same way for a band's draws and for its copy, so bands and copies meet without a seam at
   any scale. `--aspect` is also what `SCGetAspectRatio` reports. The game's own 16:9 mode
-  (checked in the asm: `ViewCreate`, `CameraInit`, `fn_801FB10C`, the HOME menu) widens the 3D
+  (checked in the asm: `ViewCreate`, `CameraInit`, `HomeMenu_Setup2D`, the HOME menu) widens the 3D
   views only: the 2D layer is always laid out for 640x480 (`UIRenderModule_BeginFrame`, `gScreenWidth` is a
   constant) and the TV stretches it. The port narrows orthographic draws by 3/4 about the centre
   instead (`Draw`), except layers of the whole screen: draws that show a frame-buffer copy, and

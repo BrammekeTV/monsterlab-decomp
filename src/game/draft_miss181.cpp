@@ -14,9 +14,9 @@ void  fn_801C3E7C(u8* tbl, u8* obj);                    // 0x801C3E7C
 void  fn_801EBDF0(u8* a, u8* b);                        // 0x801EBDF0
 
 f32   fn_801D8AD4(u8* p);                               // 0x801D8AD4
-void  fn_801D89C8(f32 fov);                             // 0x801D89C8
+void  View_SetProjectionFov(f32 fov);                             // 0x801D89C8
 u8*   fn_801D6808(u8* cam);                             // 0x801D6808
-void  fn_801D6E4C(u8* cam, f32* m, u8* extra);          // 0x801D6E4C
+void  Camera_BuildMatrix(u8* cam, f32* m, u8* extra);          // 0x801D6E4C
 }
 
 extern u8 lbl_80348F38[];
@@ -180,19 +180,19 @@ void fn_801D0B48(u8* arg0, u8* arg1, u8* arg2) {
 }
 
 // 0x801D1AFC
-// Refreshes the camera block and pushes its 12-float matrix to fn_801D6E4C.
-void fn_801D1AFC(void) {
+// Refreshes the camera block and pushes its 12-float matrix to Camera_BuildMatrix.
+void Camera_Refresh(void) {
     f32 m[12];
     u8* src;
     s32 i;
 
     f32 fov = fn_801D8AD4(lbl_8047C640);        // stays in f1 for the next call
-    fn_801D89C8(fov);
+    View_SetProjectionFov(fov);
     src = fn_801D6808(lbl_8047C640);
     for (i = 0; i < 12; i++) {
         m[i] = *(f32*)(src + i * 4);
     }
-    fn_801D6E4C(lbl_8047C640, m, lbl_805FB75C);
+    Camera_BuildMatrix(lbl_8047C640, m, lbl_805FB75C);
 }
 
 }  // extern "C"

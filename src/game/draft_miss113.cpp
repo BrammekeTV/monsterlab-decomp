@@ -330,7 +330,7 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
 void Game_FrameUpdate(void) {
     fn_801F0564();
     if (*(u32*)(gScriptCtx + 0x3C) & 2) lbl_805F95E0 = lbl_805FC698;
-    // While the disc drive reports a problem (flag set by the audio callback fn_80201F38), read from
+    // While the disc drive reports a problem (flag set by the audio callback Audio_FrameCallback), read from
     // a movie file every frame, so the game keeps asking the drive for data.
     if (lbl_805FBAB0 != 0) {
         char buf[0x400];

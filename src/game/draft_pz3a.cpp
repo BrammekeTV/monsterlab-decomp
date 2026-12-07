@@ -21,8 +21,8 @@ s32 FileStream_GetSize(u8* file);                                              /
 void* fn_80150DD4(void);                                                // 0x80150DD4
 void fn_80151014(void);                                                 // 0x80151014
 void fn_80151244(void);                                                 // 0x80151244
-u8* fn_801736EC(void);                                                  // 0x801736EC (return type assumed)
-void fn_80174AC4(u8* p);                                         // 0x80174AC4
+u8* SgModel_AllocAxisTable(void);                                                  // 0x801736EC (return type assumed)
+void SgTransform_Init(u8* p);                                         // 0x80174AC4
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8018D428 (alloc)
 
 void TextureSlot_Init(void* p);                                              // 0x801BA638
@@ -77,13 +77,13 @@ void TextureCopyJob_CopySlice(void* arg0, u8* arg1, s32 arg2) {
 }
 
 // Allocates and initialises a 0xC4-byte object. arg0 selects whether a value from
-// fn_801736EC is stored at +0x4 (otherwise zero).
+// SgModel_AllocAxisTable is stored at +0x4 (otherwise zero).
 // 0x801724D4
-u8* fn_801724D4(s32 arg0) {
+u8* SgModel_Alloc(s32 arg0) {
     u8* obj = ((HeapAllocFn)(*(void**)lbl_805FB608))(0xC4, 0x10, 0xB, 0, 0);
     *(s32*)(obj + 0x0) = 0x47;
     if (arg0 != 0) {
-        *(u8**)(obj + 0x4) = fn_801736EC();
+        *(u8**)(obj + 0x4) = SgModel_AllocAxisTable();
     } else {
         *(s32*)(obj + 0x4) = 0;
     }
@@ -98,7 +98,7 @@ u8* fn_801724D4(s32 arg0) {
     *(s32*)(obj + 0xC0) = 0;
     *(s32*)(obj + 0xC) = 0;
     *(f32*)(obj + 0x8) = lbl_805FF64C;
-    fn_80174AC4(obj + 0x3C);
+    SgTransform_Init(obj + 0x3C);
     *(f32*)(obj + 0x14) = lbl_805FF648;
     *(f32*)(obj + 0x18) = lbl_805FF648;
     *(f32*)(obj + 0x1C) = lbl_805FF648;
@@ -225,7 +225,7 @@ void SoundVoice_SetVolume(u8* audio, s32 arg1, f32 farg0) {
 // counter, drops the looping voice count (and remembers it when it was zero), clamps
 // the lbl_8051E680 record to 6 and releases the pending object.
 // 0x802030A8
-void fn_802030A8(void) {
+void Audio_PauseForHomeMenu(void) {
     s32 saved;
 
     AudioSetPaused(gAudio, 1);

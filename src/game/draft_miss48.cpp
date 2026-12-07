@@ -148,7 +148,7 @@ extern s32 lbl_805FB6B8;
 extern u32 lbl_805FB1EC;
 extern u8 lbl_805FB1F0;
 extern const char lbl_8036045C[];
-s32 fn_801F1EB0(u8* arg0, f32 dt);                                 // 0x801F1EB0
+s32 BounceAlphaTask_Step(u8* arg0, f32 dt);                                 // 0x801F1EB0
 
 char* fn_80338BC0(char* s, const char* sub);                // 0x80338BC0 (MSL strstr)
 void  RendBeginFrame(void);                                 // 0x8014F0A0
@@ -831,14 +831,14 @@ void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u3
 
 // 0x801F1D64
 // Per-frame tween callback for a bouncing alpha task (ref obj, kind byte at +0x7F):
-//   0x20: delegates to fn_801F1EB0;  0x08: returns 2;  0x40: returns 3;  0x10: bounce step:
+//   0x20: delegates to BounceAlphaTask_Step;  0x08: returns 2;  0x40: returns 3;  0x10: bounce step:
 // reads the current value (from the dispatch-table entry of obj+0 slot 0x30, or from the state
 // at obj+4 +0x9C), clamps it into [obj+0xC, obj+0x10], writes it back (slot 0x24 or the state)
 // and returns 2 (3 when no target exists); anything else returns 0.
-s32 fn_801F1D64(u8* obj, f32 dt) {
+s32 BounceAlphaTask_Callback(u8* obj, f32 dt) {
     switch (*(u8*)(obj + 0x7F)) {
         case 0x20:
-            return fn_801F1EB0(obj, dt);
+            return BounceAlphaTask_Step(obj, dt);
         case 0x08:
             return 2;
         case 0x10: {
