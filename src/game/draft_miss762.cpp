@@ -59,7 +59,7 @@ extern const char lbl_805F8CB0[];   // 0x805F8CB0 ("%s")
 BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 void* fn_80209814(void* v);                                     // 0x80209814
 void  FloatStoreClamped(u8* p, f32 v);                                // 0x80070FAC
 void  fn_800B59E8(u8* p, f32 dt);                               // 0x800B59E8
@@ -215,7 +215,7 @@ static s32 ClampIdx3(s32 v) {
 // Makes sure the shared voice SFX handle exists.
 static void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }

@@ -97,7 +97,7 @@ typedef void (*ObjVFn0)(u8*);                // vtable slot 0x64
 extern "C" {
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 
 void* fn_80209814(void* v);                                      // 0x80209814
 
@@ -231,7 +231,7 @@ void TomatoSlap_PickTarget(u8* arg0);  // 0x8003BC78
 // Creates the voice SFX handle once.
 static inline void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -241,17 +241,17 @@ extern "C" {
 // Creates the voice SFX bank object on first use (shared by the sound calls below).
 static inline void EnsureVoiceBank(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if that
+// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
 // returned something). Same helper as in small_801Dc.cpp.
 static void EnsureVoiceSfxHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -543,7 +543,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
         if (fn_8003CB08(slot) != 0) {
             TomatoSlap_LaunchTomato(arg0, i);
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) {
                     v = fn_80209814(v);
                 }
@@ -991,7 +991,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + idx * 0xC + 0x2E8) = (target - *(f32*)(slot + 0x68)) / spd;
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2F0) = *(f32*)(arg0 + 0x390);
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -1004,7 +1004,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + idx * 0xC + 0x2A0) = (target - *(f32*)(slot + 0x68)) / spd;
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2A8) = *(f32*)(arg0 + 0x390);
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -1012,7 +1012,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
         }
     } else {
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }

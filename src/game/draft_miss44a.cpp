@@ -29,13 +29,13 @@ BOOL        StatusFlags_Test(s32 flags);                               // 0x801F
 BOOL        fn_80142358(void);                                    // 0x80142358
 u32         fn_80142468(void);                                    // 0x80142468
 void*       EventPost(s32 id, void* sender);                      // 0x801F3918
-void        fn_801EC8C4(u8* p, u32 a, u32 b);                     // 0x801EC8C4
+void        AttachedEffects_Start(u8* p, u32 a, u32 b);                     // 0x801EC8C4
 void        EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 s32         WorldGetPhase(void* world);                           // 0x800D83A8
 u8*         ObjDbLookup(void* db, s32 id);                        // 0x800D39BC
 u8*         ObjRefDtor(u8* ref, s32 flags);                       // 0x800D50D0
 void        PathSpawnNodeEffect(u8* obj, s32 a0, f32* pos);             // 0x800D5B1C
-void        fn_801ED788(f32* out, u8* a1);                        // 0x801ED788
+void        NodeRef_GetPosition(f32* out, u8* a1);                        // 0x801ED788
 void*       SpawnPooledEntityFromTemplate(u32 pool, f32* pos, s32 flag);            // 0x8010C90C
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 extern "C++" void* SpawnHelperAttached(void* a, void* owner, void* b);              // 0x8000C508 (game_spawn.cpp)
@@ -112,7 +112,7 @@ static void SpawnParticleOnChildSlot(void* owner, u8* desc, u32 a2) {
         *(s32*)(ev + 0x8) = 1;
         *(u32*)(ev + 0xC) = *(u32*)desc;
     }
-    fn_801EC8C4((u8*)owner + 0x94, (u32)idx, a2);
+    AttachedEffects_Start((u8*)owner + 0x94, (u32)idx, a2);
 }
 
 // 0x800E9AE4
@@ -178,7 +178,7 @@ void SpawnParticleAtLocator(u32 a0, u32 a1) {
 // 0x8010CBFC
 void SpawnPooledEntityAt(u32 a0, u32 a1) {
     f32 pos[3];
-    fn_801ED788(pos, (u8*)(uintptr_t)a1);
+    NodeRef_GetPosition(pos, (u8*)(uintptr_t)a1);
     u8* p = (u8*)SpawnPooledEntityFromTemplate(a0, pos, 0);
     if (p == NULL) return;
     *(s32*)(p + 0x30) = lbl_805FB6AC;

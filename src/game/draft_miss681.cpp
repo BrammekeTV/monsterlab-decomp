@@ -20,7 +20,7 @@ void BugCatchHand_Update(u8* p, f32 dt);   // 0x8002B94C, result unused here
 void fn_8004B938(u8* chr);
 void Entity_Enemy_Activate(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
 
-void* fn_801D40E0(s32 n);
+void* MemAllocCounted(s32 n);
 
 void* fn_80209814(void* v);
 s32 fn_8022E430(u8* a3);
@@ -43,11 +43,11 @@ extern const char lbl_8035480C[];
 extern f64 lbl_805FCA48;
 extern f32 lbl_805FCA58;
 
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if that
+// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
 // returned something). Same helper as in small_801Dc.cpp.
 static void EnsureVoiceSfxHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

@@ -24,12 +24,12 @@ void  fn_8012FFA4(void);                                        // 0x8012FFA4
 void  fn_80140B30(void);                                        // 0x80140B30
 
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                              // 0x801B161C
-u8*   fn_801B1724(u8* p, u32 key);                              // 0x801B1724
+u8*   ChildNodes_FindByHash(u8* p, u32 key);                              // 0x801B1724
 
 void  fn_801DA81C(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
-s32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
 void  StatusFlags_Set(u32 button);                                  // 0x801F5724
 void  fn_801F5814(s32 a);                                       // 0x801F5814
@@ -118,8 +118,8 @@ void MysticBrewZones_SetupZone(u8* list, u8* obj, s32 idx) {
     *(s32*)(ent + 0x58) = 0;
     u8* src = *(u8**)(obj + 0x8C);
     if (src == NULL) return;
-    u8* node = fn_801B1724(src, 0xF62113D5u);  // "BAse"
-    if (node == NULL) node = fn_801B1724(src, 0x4C7ED036u);
+    u8* node = ChildNodes_FindByHash(src, 0xF62113D5u);  // "BAse"
+    if (node == NULL) node = ChildNodes_FindByHash(src, 0x4C7ED036u);
     if (node == NULL) return;
     if (idx == 1) {
         u8* a = PhysicsBody_FindShapeByKey(node, 0x8C9E3783u);
@@ -159,7 +159,7 @@ void Stitching_TileGrid_Layout(u8* obj, f32* pos) {
         *(f32*)(c + 0x264) = 0.0f;
         *(f32*)(c + 0x268) = 0.0f;
         *(f32*)(c + 0x26C) = 0.0f;
-        s32 idx = fn_801EC880(c + 0x94, 0xC8026704u);
+        s32 idx = AttachedEffects_FindRecord(c + 0x94, 0xC8026704u);
         if (idx > -1) {
             u8* base = *(u8**)(c + 4);
             u8* rec = *(u8**)(c + 0x98) + idx * 0xC8;

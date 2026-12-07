@@ -11,8 +11,8 @@ extern "C" {
 void* ObjAlloc(u32 size);
 BOOL ZoneIsLoaded(void* world, s32 zone);
 
-void fn_801EBA20(void* list, void* item);
-s32 fn_8018BDE0(u8* p, s32 key);
+void NodePool_FreeItem(void* list, void* item);
+s32 Skeleton_FindBoneByHash(u8* p, s32 key);
 u8* fn_8018A3EC(u8* p);
 void* fn_80070400(u8* obj);
 s32 Entity_Reset(u8* self, s32 a, s32 b, u8* c);
@@ -50,12 +50,12 @@ s32 fn_801B5338(u8* arg0, u8* arg1, u32 arg2, f32* arg3, u8 arg4) {
     if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0x10))(arg0) == NULL) {
         return 0;
     }
-    if (fn_8018BDE0((*(u8* (**)(u8*))(*(u8**)arg0 + 0x10))(arg0), (s32)arg2) < 0) {
+    if (Skeleton_FindBoneByHash((*(u8* (**)(u8*))(*(u8**)arg0 + 0x10))(arg0), (s32)arg2) < 0) {
         return 0;
     }
     u8* obj = (u8*)ObjAlloc(0x2C);
     if (obj != NULL) {
-        s32 idx = fn_8018BDE0((*(u8* (**)(u8*))(*(u8**)arg0 + 0x10))(arg0), (s32)arg2);
+        s32 idx = Skeleton_FindBoneByHash((*(u8* (**)(u8*))(*(u8**)arg0 + 0x10))(arg0), (s32)arg2);
         fn_801B7410(obj, arg0, arg1, idx, arg3);
         *(u8*)(obj + 0x1C) = arg4;
         return 1;
@@ -80,7 +80,7 @@ void fn_801DB398(u8* arg0, u32 arg1, u8* arg2) {
             ScriptFunc* e = &gScriptFuncs[script];
             ((void (*)(u8*, u8*, ScriptFunc*))e->fn)(arg2, hit, e);
         }
-        fn_801EBA20(*(u8**)(hit + 0x4), arg2);
+        NodePool_FreeItem(*(u8**)(hit + 0x4), arg2);
     }
 }
 

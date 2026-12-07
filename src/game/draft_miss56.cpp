@@ -19,7 +19,7 @@ u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);               // 0x800C407
 void* memset(void* p, int c, size_t n);
 s32   fn_800CD4E8(u8* p);                                            // 0x800CD4E8
 s32   fn_800CD744(u8* p);                                           // 0x800CD744
-s32   fn_801EC880(u8* p, u32 hash);                                 // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                 // 0x801EC880
 u32   StringHash(const char* s);                                    // 0x801EB704
 
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (arc-cosine-like, f64 in/out)
@@ -236,7 +236,7 @@ void Stitching_Tile_CollectGuides(u8* arg0) {
     for (s32 i = 0; i < RaySceneTest(NULL) + 1; i++) {
         for (s32 j = 1; j <= *(s32*)(arg0 + 0x94); j++) {
             SysSprintf(buf, "staple_tile_%02d_%c_guide_%02d", *(s32*)(arg0 + 0x398), (s8)kLetters[i], j);
-            s32 idx = fn_801EC880(arg0 + 0x94, StringHash(buf));
+            s32 idx = AttachedEffects_FindRecord(arg0 + 0x94, StringHash(buf));
             if (idx > -1) {
                 *(s32*)(arg0 + 0x2A4 + *(s32*)(arg0 + 0x394) * 4) = idx;
                 *(s32*)(arg0 + 0x394) = *(s32*)(arg0 + 0x394) + 1;
@@ -315,7 +315,7 @@ static s32 FindTableKey(u8* tbl, u32 key) {
 // fn_8017493C) and the three objects at +0x74/+0x78/+0x7C, runs fn_8018A5F4, stores arg1 at
 // +0x70, then (after releasing the slots again) looks up the table at *(+0x70)+0x4C and caches the
 // indices of the entries with keys 0x8AF38396 (+0xA0) and 0xBD126405 (+0xA4).
-void fn_8018C0A8(u8* arg0, u8* arg1) {
+void AnimActor_Reset(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 3; i++) {
         u8* slot = arg0 + i * 0x24;
         if (*(s32*)(slot + 8) != 0) {

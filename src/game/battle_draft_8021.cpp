@@ -11,7 +11,7 @@ void* MemAllocSmall(u32 size);                                       // 0x801D41
 void  MemFreeSmall(void* p);                                         // 0x801D4340
 u32   StrLength(const char* s);                                      // 0x80221284
 void* MemCopy(void* dst, const void* src, u32 n);
-void* fn_801D40E0(s32 n);                                            // 0x801D40E0
+void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 void  operator_delete(void* p);                                      // 0x801D426C
 u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
 void  MidiEventList_Append(void* p, u8* ev);                                  // 0x8021F338

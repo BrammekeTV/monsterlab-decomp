@@ -26,16 +26,16 @@ void  EntityHandle_Pack(u8* p, u8* target);                                     
 s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
 
 s32   fn_800E2F10(u8* p, f32 dt);                                                 // 0x800E2F10
-BOOL  fn_801E7460(u8* base, u16* id);                                             // 0x801E7460
-void  fn_801E86FC(u8* out, u8* slot, u8* obj, u8* anim);                          // 0x801E86FC
-void  fn_801E8D74(void* out, void* list, void* owner, void* anim);                // 0x801E8D74
+BOOL  Task_IsValidId(u8* base, u16* id);                                             // 0x801E7460
+void  TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);                          // 0x801E86FC
+void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);                // 0x801E8D74
 s32   fn_801E9678(void* list, void* handle);                                      // 0x801E9678
-void* fn_801E9D18(void* p, u32 hash, s32 size);                                   // 0x801E9D18
-u8* fn_801E9E50(u8* task);                                                      // 0x801E9E50
-void  fn_801E9EE4(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1);  // 0x801E9EE4
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);                                   // 0x801E9D18
+u8* InterpVec3Task_Init(u8* task);                                                      // 0x801E9E50
+void  InterpVec3Task_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1);  // 0x801E9EE4
 f32   fn_801EA350(const u8* task);                                                // 0x801EA350
-u8* fn_801EA59C(u8* task);                                                      // 0x801EA59C
-void  fn_801EA62C(u8* task, u8** pts, s32 a, s32 b, s32 c, f32 t0, f32 t1);       // 0x801EA62C
+u8* InterpQuatTask_Init(u8* task);                                                      // 0x801EA59C
+void  InterpQuatTask_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, f32 t0, f32 t1);       // 0x801EA62C
 
 void  fn_801FF2A8(u8* audio, s32 handle);                                         // 0x801FF2A8
 void  fn_801FF910(f32 v);                                                         // 0x801FF910
@@ -370,7 +370,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     }
     *(u32*)(T1 + 0x64) = lbl_806010F0;
 
-    fn_801E9E50(T2);
+    InterpVec3Task_Init(T2);
     u8* pose = *(u8**)(obj + 0x4);
     endPos[0] = *(f32*)(pose + 0x0);
     endPos[1] = *(f32*)(pose + 0x4);
@@ -400,18 +400,18 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     T3[0x7E] = 0;
     T3[0x7F] = 0;
 
-    u8* p = (u8*)fn_801E9D18(obj + 0xFC, 0x7EB9DC41u, 0xF8);
+    u8* p = (u8*)TaskList_FindByKey(obj + 0xFC, 0x7EB9DC41u, 0xF8);
     if (p != NULL) {
         u16 v = *(u16*)(p + 0x7C);
         fn_801E9678(obj + 0xFC, &v);
     }
     *(u32*)(T1 + 0x64) = 0x7EB9DC41u;
-    fn_801E8D74(res, obj + 0xFC, obj, T1);
+    TaskList_AddTail(res, obj + 0xFC, obj, T1);
     u16 handle = *(u16*)res;
     u16 hv = handle;
     u8* pool = lbl_805FB8D8;
     u8* slot;
-    if (fn_801E7460(pool, &hv)) {
+    if (Task_IsValidId(pool, &hv)) {
         slot = pool + ((u32)(handle & 0xFF) << 7);
     } else {
         slot = NULL;
@@ -419,9 +419,9 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     if (slot == NULL) {
         return;
     }
-    fn_801E9EE4(T2, pts, 1, *(s32*)lbl_80413400, a3, 1, -1, dur, 0.0f);
+    InterpVec3Task_Setup(T2, pts, 1, *(s32*)lbl_80413400, a3, 1, -1, dur, 0.0f);
     *(u32*)(T2 + 0x64) = 0x79E5C42Fu;
-    fn_801E8D74(res, slot, obj, T2);
+    TaskList_AddTail(res, slot, obj, T2);
 
     *(s32*)buf = lbl_805FB6B8;
     u16 colHalf = *(u16*)(col + 2);
@@ -434,13 +434,13 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     T3[0x9] = col1;
     T3[0x8] = col0;
     *(s32*)(T3 + 0xC) = id;
-    fn_801E8D74(res, slot, obj, T3);
+    TaskList_AddTail(res, slot, obj, T3);
 
     if (extra != NULL) {
         f32 qEnd[4];
         f32 qStart[4];
         u8* qpts[4];
-        fn_801EA59C(T4);
+        InterpQuatTask_Init(T4);
         u8* pose2 = *(u8**)(obj + 0x4);
         qEnd[0] = *(f32*)(pose2 + 0xC);
         qEnd[1] = *(f32*)(pose2 + 0x10);
@@ -455,9 +455,9 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
         qpts[2] = NULL;
         qpts[3] = NULL;
         f32 scale = fn_801EA350(T2);
-        fn_801EA62C(T4, qpts, 2, *(s32*)(lbl_80413400 + 4), -1, scale, 0.0f);
+        InterpQuatTask_Setup(T4, qpts, 2, *(s32*)(lbl_80413400 + 4), -1, scale, 0.0f);
         *(u32*)(T4 + 0x64) = 0x9762A28Eu;
-        fn_801E86FC(res, slot, obj, T4);
+        TaskList_AddHead(res, slot, obj, T4);
     }
 }
 

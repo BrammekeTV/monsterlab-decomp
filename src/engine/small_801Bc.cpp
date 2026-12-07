@@ -12,13 +12,13 @@ void  fn_801B737C(void* a, void* b, void* c, s32 d);                  // 0x801B7
 void  fn_801B75AC(void* p);                                           // 0x801B75AC
 void  fn_801B7B60(void* anim, s32 mode, f32 rate);                    // 0x801B7B60
 u8* fn_801B7D5C(u8* arg0, u32 a3, f32 a1, f32 a2);                // 0x801B7D5C
-void  fn_801E8D74(void* out, void* list, void* owner, void* anim);    // 0x801E8D74
+void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);    // 0x801E8D74
 s32   fn_801DC9B0(void* p);                                           // 0x801DC9B0
 void* EventPost(s32 id, void* sender);                                // 0x801F3918
-void  fn_801EB748(void* p);                                           // 0x801EB748
-u8*  fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);           // 0x801EB7A4
-void  fn_801EBA20(void* list, void* item);                            // 0x801EBA20 (asm reads r3 and r4)
-void* fn_801E9D18(void* p, u32 hash, s32 size);                       // 0x801E9D18
+void  NodePool_FreeBlocks(void* p);                                           // 0x801EB748
+u8*  NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);           // 0x801EB7A4
+void  NodePool_FreeItem(void* list, void* item);                            // 0x801EBA20 (asm reads r3 and r4)
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);                       // 0x801E9D18
 s32 fn_801E9678(void* list, void* handle);                               // 0x801E9678
 void  TextureRelease(void* tex);                                      // 0x80184028
 void  BufferFree(void* p);                                            // 0x801D4980
@@ -55,7 +55,7 @@ void StartBouncingOverlayAlpha(void* a0, f32 a1) {
     u8 tween[8];
     u8 anim[0x8C];   // the task: its init fills 0x80 bytes (0x10 here overran the stack on the PC)
     fn_801B7B60(anim, 1, rate);
-    fn_801E8D74(tween, (u8*)a0 + 0xfc, a0, anim);
+    TaskList_AddTail(tween, (u8*)a0 + 0xfc, a0, anim);
 }
 
 // 0x801B6CC8
@@ -66,7 +66,7 @@ void FadeToOverlayAlpha(void* a0, f32 a1, f32 a2, u32 a3) {
     u8 tween[8];
     u8 anim[0x8C];   // the task: its init fills 0x80 bytes (0x10 here overran the stack on the PC)
     fn_801B7D5C(anim, a3, a1, a2);
-    fn_801E8D74(tween, (u8*)a0 + 0xfc, a0, anim);
+    TaskList_AddTail(tween, (u8*)a0 + 0xfc, a0, anim);
 }
 
 // 0x801B6D14
@@ -164,7 +164,7 @@ void fn_801B8550(void) {
 // owner's sub-object (+0x4) to 0xFF.
 void StopFollowingWaypointPath(void* a0) {
     u8* o = (u8*)a0;
-    u8* entry = (u8*)fn_801E9D18(o + 0xfc, 0x80B4120Fu, 0x70);
+    u8* entry = (u8*)TaskList_FindByKey(o + 0xfc, 0x80B4120Fu, 0x70);
     if (entry != NULL) {
         u16 v = *(u16*)(entry + 0x7c);
         fn_801E9678(o + 0xfc, &v);
@@ -238,23 +238,23 @@ void fn_801B9EAC(void* p, u32 value) {
 // 0x801BA3C4
 
 // Initialises an object: clears the buffer pointer at +0x0, allocates 0x2C bytes
-// for it and sets up that buffer with fn_801EB7A4. Returns the object.
+// for it and sets up that buffer with NodePool_Construct. Returns the object.
 void* fn_801BA3C4(void* obj) {
     u8* o = (u8*)obj;
     *(void**)o = NULL;
     void* buf = MemAllocDefault(0x2c);
     *(void**)o = buf;
-    if (buf != NULL) fn_801EB7A4(buf, 0x1c, 0x10, 0x20, 0);
+    if (buf != NULL) NodePool_Construct(buf, 0x1c, 0x10, 0x20, 0);
     return obj;
 }
 
 // 0x801BA424
 
-// Releases the buffer at +0x0 of an object (through fn_801EB748) and clears it.
+// Releases the buffer at +0x0 of an object (through NodePool_FreeBlocks) and clears it.
 void fn_801BA424(void* obj) {
     u8* o = (u8*)obj;
     if (*(void**)o != NULL) {
-        fn_801EB748(*(void**)o);
+        NodePool_FreeBlocks(*(void**)o);
         BufferFree(*(void**)o);
         *(void**)o = NULL;
     }
@@ -263,9 +263,9 @@ void fn_801BA424(void* obj) {
 // 0x801BA470
 
 // List visitor callback: removes item (second argument) from the list given as
-// the first argument via fn_801EBA20, then returns 1 to keep iterating.
+// the first argument via NodePool_FreeItem, then returns 1 to keep iterating.
 s32 fn_801BA470(void* a, void* b) {
-    fn_801EBA20(b, a);
+    NodePool_FreeItem(b, a);
     return 1;
 }
 

@@ -29,7 +29,7 @@ void* Stitching_FindCamera(void);                     // asm passes arg0 in r3; 
 u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
 u32 Crc32Update(s32 seed, void* data, u32 len);  // camera_collision.cpp
 
-void* fn_801D40E0(s32 n);                        // small_801Dc.cpp
+void* MemAllocCounted(s32 n);                        // small_801Dc.cpp
 
 void fn_801F31A8(void);                          // src/leaf
 void fn_801F38E8(s32 a);                         // disc_error.cpp
@@ -198,7 +198,7 @@ void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
             }
         }
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) {
                 v = fn_80209814(v);
             }

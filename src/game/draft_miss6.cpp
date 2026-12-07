@@ -108,15 +108,15 @@ u8*    fn_801B3308(void);                                        // 0x801B3308
 void   fn_801B3378(u8* p, u32 key);                              // 0x801B3378
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
 void   fn_801BF398(u8* list, u8* item);                          // 0x801BF398
-u8* fn_801C7B20(u8* fx, u8* desc, const f32* pos, u8* mgr);   // 0x801C7B20
+u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr);   // 0x801C7B20
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 u8*    fn_801D8D80(char* path, const char* name);                // 0x801D8D80 (texture file load)
-void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EB94C(void* p);                                     // 0x801EB94C
 
 void   fn_801ED130(void* p);                                     // 0x801ED130
-void   fn_801FD730(u8* audio);                                   // 0x801FD730
+void   AudioStreams_Shutdown(u8* audio);                                   // 0x801FD730
 void   fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
 void*  fn_80209814(void* v);                                     // 0x80209814
 void   fn_8020A398(s32 handle);                                  // 0x8020A398
@@ -174,7 +174,7 @@ static const u32 kHashZone = 0x967E2DB3u;   // "zONE"
 // Creates the sound context on first use.
 static void EnsureSoundContext(void) {
     if (lbl_805FBBAC == NULL) {
-        void* p = fn_801D40E0(1);
+        void* p = MemAllocCounted(1);
         if (p != NULL) p = fn_80209814(p);
         lbl_805FBBAC = p;
     }
@@ -646,7 +646,7 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
 // 0x801C81D8
 // Spawns an effect (a record with a count at +4 and 0x1C-byte emitter entries from +0xC) in the effect
 // manager. Fails (0) when the pool limit would be exceeded. Each emitter entry gets its effect object
-// (initialised by fn_801C7B20 at pos); infinite-life emitters without an owner are refused with a log
+// (initialised by ParticleEffect_Init at pos); infinite-life emitters without an owner are refused with a log
 // message. owner, when given, receives the new effect record. Returns 1 on success.
 BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner) {
     if (effect == NULL) return 0;
@@ -679,7 +679,7 @@ BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner) {
             if (*(s32*)(mgr + 4) < *(s32*)pool) {
                 fx = (u8*)fn_801EB94C(pool);
                 if (fx != NULL) {
-                    fn_801C7B20(fx, desc, pos, mgr);
+                    ParticleEffect_Init(fx, desc, pos, mgr);
                     *(u32*)fx |= 2;
                 }
             }
@@ -764,7 +764,7 @@ void StopMusic(void) {
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }
-    fn_801FD730(gAudio);
+    AudioStreams_Shutdown(gAudio);
     lbl_805FBBB3 = 0;
 }
 

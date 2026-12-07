@@ -8,7 +8,7 @@ void  OSCreateAlarm(u8* alarm);                       // 0x802340C4
 void  fn_80234840(u8* alarm, u8* obj);                // 0x80234840
 void  FrameCallbacks_Add(u8* cb);                            // 0x80142878 (register per-frame callback)
 void  FrameCallbacks_Remove(u8* cb);                            // 0x80142898 (unregister per-frame callback)
-void* fn_801D40E0(s32 n);                             // 0x801D40E0
+void* MemAllocCounted(s32 n);                             // 0x801D40E0
 
 extern u8 gWorldState[];       // 0x803E6D00
 extern u8 lbl_80383B98[];      // 0x80383B98 (rumble table base)
@@ -156,7 +156,7 @@ void fn_801B25C4(u8* req, f32 duration) {
 // RumbleUpdate as per-frame callback.
 void RumbleInit(void) {
     for (s32 i = 0; i < 4; i++) {
-        u8* p = (u8*)fn_801D40E0(0x50);
+        u8* p = (u8*)MemAllocCounted(0x50);
         if (p != NULL) {
             *(s32*)(p + 0x4) = i;
             *(f32*)(p + 0x8) = -1.0f;

@@ -19,13 +19,13 @@ void  fn_80155724(u8* m);                                    // 0x80155724
 void* EntityHandle_Resolve(void* anim, s32 a);                        // 0x801B7198
 u32   fn_801CB96C(u8* list);                                 // 0x801CB96C (leaf)
 u32   fn_801CBCDC(u8* list, u8* e);                          // 0x801CBCDC (leaf)
-void  fn_801D82AC(u8* arg0, u8* node, u8* vec, u32 c, s32 d, f32 f1, f32 f2); // 0x801D82AC
+void  Beam_Draw(u8* arg0, u8* node, u8* vec, u32 c, s32 d, f32 f1, f32 f2); // 0x801D82AC
 u8*   fn_801D5850(void);                                     // 0x801D5850
-void  fn_801E2BB4(u8* e);                                    // 0x801E2BB4
+void  LineStrip_DrawTextured(u8* e);                                    // 0x801E2BB4
 u32   fn_801E29C8(u8* p);                                    // 0x801E29C8
-void  fn_801E32E4(u8* e);                                    // 0x801E32E4
-void  fn_801EBA20(void* list, void* item);                   // 0x801EBA20
-s32   fn_801ED368(u8* ref);                                  // 0x801ED368
+void  LineStrip_DrawPlain(u8* e);                                    // 0x801E32E4
+void  NodePool_FreeItem(void* list, void* item);                   // 0x801EBA20
+s32   NodeRef_IsValid(u8* ref);                                  // 0x801ED368
 void  fn_801EE078(u8* params, void* a, void* b);             // 0x801EE078
 
 extern u8  lbl_8047C640[];     // 0x8047C640
@@ -179,7 +179,7 @@ void Lightning_DisplacePath(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
 // Stores the settings block, allocates the three per-pool counter tables (sum of the pool counts
 // + 1 entries each) and sets up the second heap from the end of MEM2 up to the settings-derived
 // start address.
-void fn_801D2C00(u8* arg0) {
+void MemPools_Init(u8* arg0) {
     gGlobalSettings = arg0;
     u8* s = arg0;
     s32 pools = *(s32*)(s + 0x74) + *(s32*)(s + 0x70) + *(s32*)(s + 0x98) + *(s32*)(s + 0x8C) +
@@ -247,7 +247,7 @@ void fn_801D6FD0(void) {
                 GxRestoreDrawState();
                 fn_80152620(0xA8, 2, dst);
             }
-            fn_801EBA20(lbl_805FB814, node);
+            NodePool_FreeItem(lbl_805FB814, node);
             node = next;
         }
     }
@@ -287,7 +287,7 @@ void fn_801D7350(void) {
         *(f32*)(dst + 0x2C) = *(f32*)(node + 0x20);
         CopyColorSwapped(dst + 0x20, node + 0x24);
         fn_80152620(0x90, 3, dst);
-        fn_801EBA20(lbl_805FB818, node);
+        NodePool_FreeItem(lbl_805FB818, node);
         node = next;
     }
 
@@ -297,7 +297,7 @@ void fn_801D7350(void) {
 }
 
 // 0x801D88B0
-// Draws and releases each queued beam record in the list at lbl_805FB830 via fn_801D82AC.
+// Draws and releases each queued beam record in the list at lbl_805FB830 via Beam_Draw.
 void fn_801D88B0(u8* arg0) {
     if (lbl_805FB830 != NULL) {
         u8* link = *(u8**)(lbl_805FB830 + 0x14);
@@ -305,9 +305,9 @@ void fn_801D88B0(u8* arg0) {
         while (node != NULL) {
             u8* nextLink = *(u8**)(node - 4);
             u8* next = nextLink != NULL ? nextLink + 8 : NULL;
-            fn_801D82AC(arg0, node, node + 0xC, *(u32*)(node + 0x20), *(u8*)(node + 0x24),
+            Beam_Draw(arg0, node, node + 0xC, *(u32*)(node + 0x20), *(u8*)(node + 0x24),
                         *(f32*)(node + 0x18), *(f32*)(node + 0x1C));
-            fn_801EBA20(lbl_805FB830, node);
+            NodePool_FreeItem(lbl_805FB830, node);
             node = next;
         }
     }
@@ -316,7 +316,7 @@ void fn_801D88B0(u8* arg0) {
 // 0x801E2470
 // Resolves hook argument slots in place. Mask bits 0-7: object hash -> pointer ("this", "Other",
 // "Result", "NULL" or a looked-up object; slot 0 must not resolve to null). Bits 8-15: resolve a
-// reference through fn_801EE078/fn_801ED368. Bits 16-23: take the first value stored behind the
+// reference through fn_801EE078/NodeRef_IsValid. Bits 16-23: take the first value stored behind the
 // object's +0xA4 pointer. Bits 24-31: replace a "Result" hash with the result register.
 // Returns 0 if a required slot failed to resolve.
 s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4) {
@@ -354,7 +354,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
             if (arg2 & (0x100u << i)) {
                 u32 ref = slots[i];
                 fn_801EE078((u8*)&ref, arg3, arg4);
-                if (fn_801ED368((u8*)&ref) != 0) {
+                if (NodeRef_IsValid((u8*)&ref) != 0) {
                     slots[i] = ref;
                 } else {
                     ok = 0;
@@ -406,7 +406,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
 // 0x801E28E0
 // Runs one update pass over the entries of the list at +4, bracketed by fn_8010AB0C(0,0) and
 // fn_8010AB0C(1,1). If bit 1 of the owner's flags is set the entries are processed with
-// fn_801E32E4 after the camera reset, otherwise with fn_801E2BB4 before it.
+// LineStrip_DrawPlain after the camera reset, otherwise with LineStrip_DrawTextured before it.
 void fn_801E28E0(u8* arg0) {
     if (*(u8**)(arg0 + 0x4) != NULL) {
         fn_8010AB0C(0, 0);
@@ -414,13 +414,13 @@ void fn_801E28E0(u8* arg0) {
             fn_800446BC(lbl_8047C640, 0);
             u8* e = (u8*)(uintptr_t)fn_801CB96C(*(u8**)(arg0 + 0x4));
             while (e != NULL) {
-                fn_801E32E4(e);
+                LineStrip_DrawPlain(e);
                 e = (u8*)(uintptr_t)fn_801CBCDC(*(u8**)(arg0 + 0x4), e);
             }
         } else {
             u8* e = (u8*)(uintptr_t)fn_801CB96C(*(u8**)(arg0 + 0x4));
             while (e != NULL) {
-                fn_801E2BB4(e);
+                LineStrip_DrawTextured(e);
                 e = (u8*)(uintptr_t)fn_801CBCDC(*(u8**)(arg0 + 0x4), e);
             }
             fn_800446BC(lbl_8047C640, 0);

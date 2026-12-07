@@ -59,8 +59,8 @@
 0x800CF22C callee MusicRequest writes statics
 0x80011A0C writes statics that live at another address in the PC build (sBannerFile)
 0x800752F4 u64 flags stored in host word order by design
-0x800ED4F0 callee fn_801E8D74, same random overlap
-0x800EF648 callee fn_801E8D74, same random overlap
+0x800ED4F0 callee TaskList_AddTail, same random overlap
+0x800EF648 callee TaskList_AddTail, same random overlap
 0x800F81E4 u64 flags stored in host word order by design
 0x800F8228 u64 flags stored in host word order by design
 0x800F826C u64 flags stored in host word order by design
@@ -87,7 +87,7 @@
 0x80221BD8 u64 flags stored in host word order by design
 0x80222004 u64 flags stored in host word order by design
 0x80222010 u64 flags stored in host word order by design
-0x801B8734 callee fn_801E8D74, same random overlap
+0x801B8734 callee TaskList_AddTail, same random overlap
 0x8021947C part table indexed out of range on random input
 0x8001B20C constructor uid counter (sNextPartUid) is a static the harness cannot restore
 0x8004B498 constructor uid counter (sNextPartUid) is a static the harness cannot restore
@@ -112,10 +112,10 @@
 0x801AA7D8 callee UIAnimTrack_Evaluate logs a leftover register
 0x8019AA3C log message prints a leftover register
 0x8020ECB0 differs only when a random source part overlaps the destination
-0x801B5BD8 callee fn_801E8D74, same random overlap
+0x801B5BD8 callee TaskList_AddTail, same random overlap
 0x8015BA4C differs only when the random writer, record and buffer overlap
 0x800EFDF4 u64 flags stored in host word order by design (callee Instructions_MarkExited)
 0x8000B7A8 callee GameSetNextMode reads the game settings pointer (a static in the PC build)
-0x800ECA30 node reference read as a host-order word by design (callee fn_801ED788)
+0x800ECA30 node reference read as a host-order word by design (callee NodeRef_GetPosition)
 0x801EDF58 node reference read as a host-order word by design
 0x800603AC node reference read as a host-order word by design (callee fn_801ED554)

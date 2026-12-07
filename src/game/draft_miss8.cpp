@@ -43,7 +43,7 @@ void*  ExperimentHud_FindWidget(void);                                          
 
 void   SphereGraph_Construct(u8* p);                                                // 0x800DE5B4
 
-void*  fn_801D40E0(s32 n);                                                // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                                // 0x801D40E0
 
 u32    fn_801F38F8(u8* a3);                                               // 0x801F38F8
 void*  fn_80209814(void* v);                                              // 0x80209814
@@ -98,7 +98,7 @@ s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s3
         if (*(u8*)(snd + 0x5) & 1) {
             if (*(s32*)(arg0 + 0x250) < 0) {
                 if (lbl_805FBBAC == NULL) {
-                    void* v = fn_801D40E0(1);
+                    void* v = MemAllocCounted(1);
                     if (v != NULL) v = fn_80209814(v);
                     lbl_805FBBAC = v;
                 }

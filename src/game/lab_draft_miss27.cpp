@@ -42,14 +42,14 @@ void   Entity_80145F9C(f32* out, f32* a, f32* b, f32 t);                     // 
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
 s32    Session_80198A8C(void* set, void* widget);                             // 0x80198A8C
 void   AddCompoundTask(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
-u8*    fn_801C6BCC(u8* key);                                             // 0x801C6BCC
+u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
 void   ZoneListPickNext(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
-u8*    fn_801E7424(u8* base, u16* id);                                   // 0x801E7424
-BOOL   fn_801E7460(u8* base, u16* id);                                   // 0x801E7460
+u8*    Task_GetById(u8* base, u16* id);                                   // 0x801E7424
+BOOL   Task_IsValidId(u8* base, u16* id);                                   // 0x801E7460
 s32    WaypointFollowerSetupTasks(u8* task, f32 t);                                     // 0x801EAFA4
-u32    fn_801ED2FC(u8* a3);                                              // 0x801ED2FC
+u32    NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 void   fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
-void   fn_801ED788(f32* out, u8* a1);                                    // 0x801ED788
+void   NodeRef_GetPosition(f32* out, u8* a1);                                    // 0x801ED788
 void   RecordKind(u8* out, u8* a1);                                     // 0x801EDA4C
 s32    DiscRead_StepRequest(u8* e);                                               // 0x80204210
 void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0

@@ -7,4 +7,4 @@ JumpTo AiCharacterJumpTo the callee's third parameter is unused
 fn_8015D578 fn_8015E7C8 stale r4..r7 in the asm; the callee's parameters are named unused
 VideoGX_PresentFrame fn_8015E74C stale r6/r7 in the asm; the callee's parameters are named unused
 CollisionShape_BuildWorldTransform fn_801ACF80 vtable thunk: the callee's extra parameters are placeholders for registers it hands on itself
-PlayLoopingSoundFX fn_801B6878 r6 is not read by the callee
+PlayLoopingSoundFX Entity_PlayLoopingSound r6 is not read by the callee

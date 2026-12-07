@@ -33,8 +33,8 @@ s32   InstructionsGetCurrent(void);                                             
 u32   Instructions_IsFirstPage(u8* a3);                                                                  // 0x8007526C
 u32   Instructions_IsLastPage(u8* a3);                                                                  // 0x8007527C
 u32   RandomU32(void);                                                                      // 0x80143460
-u32   fn_801ED2FC(u8* a3);                                                                  // 0x801ED2FC
-u8*   fn_801ED6E4(u32 a0);                                                                  // 0x801ED6E4
+u32   NodeRef_GetKind(u8* a3);                                                                  // 0x801ED2FC
+u8*   NodeRef_GetZoneObject(u32 a0);                                                                  // 0x801ED6E4
 void  fn_800D83B8(u8* a3, s32 a4);                                                          // 0x800D83B8
 void  ChallengeStart(u32 a0);                                                                  // 0x800217B0
 }
@@ -188,17 +188,17 @@ extern "C" s32 RandomZeroToMax(s32 a0) {
 }
 
 // 0x800ED400
-// Turns camera influence on for the object a0. When the owner's state from fn_801ED2FC is 5,
+// Turns camera influence on for the object a0. When the owner's state from NodeRef_GetKind is 5,
 // posts event 0x16 carrying the object's word and sets the influence flags.
 extern "C" void EnableCameraInfluence(u32 a0) {
     u8* obj = (u8*)(uintptr_t)a0;
-    if (fn_801ED2FC(obj) == 5) {
+    if (NodeRef_GetKind(obj) == 5) {
         u8* ev = (u8*)EventPost(0x16, NULL);
         if (ev) {
             *(u32*)(ev + 0x4) = *(u32*)obj;
             *(u8*)(ev + 0x8) = 1;
         }
-        u8* p = fn_801ED6E4(a0);
+        u8* p = NodeRef_GetZoneObject(a0);
         if (p) {
             *(u8*)(p + 0x54) = 1;
         }
@@ -210,13 +210,13 @@ extern "C" void EnableCameraInfluence(u32 a0) {
 // cleared.
 extern "C" void DisableCameraInfluence(u32 a0) {
     u8* obj = (u8*)(uintptr_t)a0;
-    if (fn_801ED2FC(obj) == 5) {
+    if (NodeRef_GetKind(obj) == 5) {
         u8* ev = (u8*)EventPost(0x16, NULL);
         if (ev) {
             *(u32*)(ev + 0x4) = *(u32*)obj;
             *(u8*)(ev + 0x8) = 0;
         }
-        u8* p = fn_801ED6E4(a0);
+        u8* p = NodeRef_GetZoneObject(a0);
         if (p) {
             *(u8*)(p + 0x54) = 0;
         }

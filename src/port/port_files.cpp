@@ -81,7 +81,7 @@ extern "C" { extern PortScriptFunc gScriptFuncs[]; u32 StringHash(const char* s)
 // Where the game loads a level's sections to: the header block to the world block (fn_801294CC:
 // SirLoad(..., *world, size, -1)), zone N to gZoneBase[N]. A section is not always read there
 // directly: the level the front end loads is read whole to a buffer first, and each section is
-// copied from there by a thread when the game asks for it (fn_801E6FAC mode 1, fn_801E6F78). Its
+// copied from there by a thread when the game asks for it (SirLoader_PumpRead mode 1, fn_801E6F78). Its
 // pointers are meant for the final place either way.
 extern "C" { extern u8 gWorldState[]; }
 extern u32* gZoneBase;

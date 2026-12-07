@@ -25,7 +25,7 @@ void  fn_8014D190(u8* dst, u8* src);                                            
 void  fn_8014D834(u8* dst, u8* src);                                                        // 0x8014D834
 void  fn_8014E3EC(s32 n);                                                                   // 0x8014E3EC
 void   fn_80151644(s32 a, s32 b, u8* quad);                                                  // 0x80151644
-u32   fn_801D3A84(s32 n);                                                                   // 0x801D3A84
+u32   Zone_GetMemoryBudget(s32 n);                                                                   // 0x801D3A84
 void  fn_801E7E28(void* p);                                                                 // 0x801E7E28
 extern u8 gIdPool[];                  // 0x8048A8F0
 extern u8 gWorldState[];              // 0x803E6D00 (first word: world block pointer)
@@ -230,7 +230,7 @@ void fn_80135854(u8* world, s32 index) {
         *(s32*)(slot + 0x4) = 1;
         *(f32*)(slot + 0x14) = lbl_805FB924 + lbl_805F900C;
         void* dst = (void*)(uintptr_t)gZoneBase[zone];
-        u32 size = fn_801D3A84(zone);
+        u32 size = Zone_GetMemoryBudget(zone);
         const char* path = (const char*)(world + 0x124);
         if (fn_80133134(world, zone) != 0) {
             path = "shared_ui.sir";
@@ -267,7 +267,7 @@ void fn_80135BC0(u8* world, s32 index) {
         u8* ws = *(u8**)gWorldState;
         fn_8012FF5C(world, ((void**)*(u8**)(ws + 0x1B0))[zone]);
         fn_8012FF5C(world, ((void**)*(u8**)(ws + 0x1BC))[zone]);
-        fn_801D3A84(zone);
+        Zone_GetMemoryBudget(zone);
         u8* wb = *(u8**)world;
         ((void**)*(u8**)(world + 0xC8))[index] = ((void**)*(u8**)(wb + 0x1B0))[zone];
         ((void**)*(u8**)(world + 0xD4))[index] = ((void**)*(u8**)(wb + 0x1BC))[zone];

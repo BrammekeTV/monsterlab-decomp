@@ -31,7 +31,7 @@ s32 fn_80109A0C(void* h);                                    // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 
-void* fn_801D40E0(s32 n);                                    // 0x801D40E0
+void* MemAllocCounted(s32 n);                                    // 0x801D40E0
 void* fn_80209814(void* v);                                  // 0x80209814
 void fn_8020A398(s32 handle);                                // 0x8020A398
 void* WiiDriverHeap_AllocAligned(void* unused, s32 value);                  // 0x80207814
@@ -82,7 +82,7 @@ static void SpinOffset(f32* out, const f32* base, f32 lo, f32 span) {
 // Voice-handle slot helper: lazily creates the shared object in lbl_805FBBAC.
 static void EnsureVoiceSlot(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

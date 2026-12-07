@@ -19,7 +19,7 @@ void  Welding_ResetPlates(u8* p);                                               
 void  fn_801C9D74(u8* p);                                               // 0x801C9D74
 void  WeldingMeter_Reset(u8* p);                                               // 0x8007D24C
 f32   fn_8033F200(f32 a, f32 b);                                        // 0x8033F200
-void  fn_8018BEA4(u8* p, f32 t);                                        // 0x8018BEA4
+void  AnimPlayer_SetTimeFraction(u8* p, f32 t);                                        // 0x8018BEA4
 u8*   fn_801B3308(void);                                                // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
 void  KPADSetPosParam(s32 a, f32 b, f32 c);                                 // 0x8027D270
@@ -68,7 +68,7 @@ void UpdateDanceAnimation(void* a0, f32 a1) {
         f32 speed = *(f32*)(*(u8**)(g + 0x6cc) + 0x8);
         f32 t = fn_8033F200(speed, a1) / a1;
         u8* sub = (*(VirtPtrFn*)(*(u8**)p + 0x10))(p);
-        fn_8018BEA4(sub, t);
+        AnimPlayer_SetTimeFraction(sub, t);
     }
 }
 

@@ -1,0 +1,103 @@
+# naming_43: names from reading the code/asm (old new  # evidence)
+fn_8016F854 View_ProjectPointRatios  # projects a point through the view's six plane rows into three perspective ratios; callers ScreenNormToPixels, CameraPointDepthFraction
+fn_80182ABC SgDrawQueue_Init  # allocates the pools and four draw-list slots and sets the active flag
+fn_80183CFC SgDrawQueue_Flush  # sorts and draws the four pending draw lists and clears their counts
+fn_80183E88 SgDrawQueue_Free  # frees the four slots and pools and clears the active flag
+fn_801894F4 UIFont_ByteSwap  # byte-swaps the 16-bit fields of a font blob (header, glyph and kerning records); caller UIFont_Load
+fn_8018979C UIRfFont_MeasureString  # width (advance + kerning) and max glyph height of a string; callers UIRfFont_Measure, UIRfFont_DrawText
+fn_80189EFC UIRfFont_DrawString  # draws a string glyph by glyph with per-character colours; caller UIRfFont_DrawText
+fn_8018A78C AnimActor_Destroy  # frees the three 0x24-byte anim slots and the three slot objects; callers Entity_Teardown, DeallocEntityPartCallback
+fn_8018A948 AnimActor_Update  # per-frame update of an animated actor: advances and blends its clips, tracks velocity; 13 callers
+fn_8018B2CC AnimActor_PlayClip  # starts a clip with crossfade or restart, creating the two track players on first use; callers AnimSet_BindSubAnim, Prop_SetState
+fn_8018B78C AnimActor_PlaySlotClip  # starts a clip on the slot playing a given resource, claiming a free slot; caller UpperBodyAnims_SetClip
+fn_8018C0A8 AnimActor_Reset  # resets the three slots and slot objects and caches two track indices; caller ProjectileAnimate
+fn_8018C48C AnimActor_FindSlotByKey  # first of the three slots whose key matches; callers UpperBodyAnims_Release, UpperBodyAnims_SetClip
+fn_8018BDE0 Skeleton_FindBoneByHash  # index of the 8-byte table entry whose first word equals the key; callers UIEntity_SetBone, CollisionShape_BuildWorldTransform
+fn_8018BEA4 AnimPlayer_SetTimeFraction  # scales a time by the anim length, stores it at +0x24 and runs the update steps; 9 callers
+fn_8018BF60 AnimPlayer_WrapTime  # wraps the time at +0x24 into [0, length) and runs the update steps
+fn_801ABD58 AnimSetTable_Free  # frees the anim set table and clears its pointer; caller GameShutdown
+fn_801ABD84 AnimRecord_IsInFrameWindow  # tests whether the anim's current frame lies inside the record's [+8, +0xC) window
+fn_801ABF0C AnimSet_FindActiveRecordByHash  # first 0x1C-byte record with the hash whose frame window is active; callers CharacterPlayListedSounds, Entity_Update
+fn_801B1724 ChildNodes_FindByHash  # linear search of the pointer array at +0xC for an element whose u32 at +8 matches; callers GrowJuiceTentacle_FindNodes, MysticBrewZones_SetupZone
+fn_801B373C DebugMenu_Construct  # constructor of the 0x60-byte menu record with its node pool; callers CombatOMatic_Init, DebugActionSelectionMenu
+fn_801B37C4 DebugMenu_Delete  # deleting destructor of that record; callers CombatOMatic_Delete, DebugActionMenu_Delete
+fn_801B381C DebugMenu_AddEntry  # adds a named entry with six pointers; callers DebugActionMenu_Build, DebugCombatOMaticOptionsMenu
+fn_801B4308 DebugMenu_FormatLabel  # formats "%s: %s" into the entry's text; called by the five CombatOMatic_*Text functions
+fn_801B5A60 Entity_GetZoneResourceIndex  # index of the object's zone resource inside its zone block; callers EntityHandle_Pack, EventPost
+fn_801B6878 Entity_PlayLoopingSound  # stops the handle at +0xAC, posts event 0x72 and plays the sound; callers PlayLoopingSoundFX, Entity_HandleEvent
+fn_801B69F8 Entity_StopLoopingSound  # releases the handle at +0xAC, posting event 0x71; callers StopLoopingSoundFX, StopEntityLoopingSoundFX
+fn_801BDB6C Trail_Update  # per-frame update of a trail / ribbon polyline and its child trails
+fn_801BE620 Lightning_CreateStrand  # creates a strand between two points and midpoint-displaces its interior; caller TriggerZone_HandleEvent
+fn_801BFE38 SegmentSegmentDistSq  # squared distance between two segments with the closest-point parameters; callers GrowJuiceSeed_TestHitPoint, GrowJuiceTentacle_SweepParts
+fn_801C10B4 OBBoxOverlapsOBBox  # separating-axis test of two oriented boxes (15 axes); callers CollisionPrimitive_OBBox_Collide, CollisionPrimitive_OBBox_Overlaps
+fn_801C19F4 RayVsAABBox  # clips a ray against an axis-aligned box, up to two hits; callers CollisionPrimitive_AABBox_Collide, CollisionPrimitive_LineSeg_Collide
+fn_801C217C SegmentVsOBBox  # slab test of a swept segment against an oriented box; callers CollisionPrimitive_LineSeg_Collide, CollisionPrimitive_OBBox_Collide
+fn_801C26A8 RayVsOBBox  # clips a ray against an oriented box in box space; callers CollisionPrimitive_Ray_Collide, CollisionPrimitive_OBBox_Collide
+fn_801C2C60 RayVsSphere  # ray / sphere roots with hit points and parameters; callers CollisionPrimitive_Sphere_Collide, CollisionPrimitive_LineSeg_Collide
+fn_801C63E4 Subtitles_Load  # loads a text file and parses it into 0x10-byte line records; caller MoviePlay
+fn_801C6564 Subtitles_FindIndexAtTime  # binary search for the record whose time range contains the key; caller Movie_DrawSubtitles
+fn_801C6618 Subtitles_GetLine  # string b of record a; caller Movie_DrawSubtitles
+fn_801C6724 ZoneSpheres_FindNearest  # zone sphere nearest to a point; callers AiGoal_FollowWaypoints, AiGoal_PickWaypointTarget
+fn_801C6838 ZoneSpheres_MapIndexToZone  # maps a sphere index into another zone's set through the zone link table
+fn_801C6BCC WaypointRef_GetRecord  # record for (zone byte, u16 index), NULL when out of range; callers AiGoal_FollowWaypoints, TriggerZone_OnEnter
+fn_801C71EC WaypointRef_IsValid  # zone loaded and id not 0xFFFF; callers ZoneListPickNext, TriggerZone_OnEnter
+fn_801C7264 ProximityFade_Update  # per-record fade by distance to the nearest point sharing a layer bit
+fn_801C7B20 ParticleEffect_Init  # initialises an effect instance from its descriptor at a position; caller SpawnEffectAtPos
+fn_801C9DF0 Basis_FromDirection  # orthonormal basis from a direction with +Y (or +Z) as up; caller Particle_InitFromEmitter
+fn_801CD790 ParticleEmitter_UpdateParticles  # per-frame update of one emitter: ages it, integrates and removes its particles
+fn_801D2C00 MemPools_Init  # stores the settings block, allocates the three per-pool counter tables and the second heap; caller Engine_BootSetup
+fn_801D2E9C MemPools_Shutdown  # frees the three counter tables and the settings block; caller GameShutdown
+fn_801D3A84 Zone_GetMemoryBudget  # memory budget for an item id by group; callers PreloadLevel, WorldLoadLevelFiles, LoadSharedSirFiles
+fn_801D40E0 MemAllocCounted  # allocates from the main heap then the second heap, counting the allocation; many callers
+fn_801D4790 MemOwnsPointer  # 1 when the block lies in the tracked heap, 0 in a small-block pool; callers MemFree, BufferFree
+fn_801D5D14 Fader_Start  # starts a screen fade (0 = out, 1 = in) over a duration; callers InitFader, InitPreloadFader
+fn_801D5F6C Fader_IsDone  # 1 when the fader is not running or its time has reached the duration; caller CheckNoGameEventsActive
+fn_801D603C Fader_Draw  # draws the fader quad with its colour; callers EngineFrame, EngineApplySuspend
+fn_801D6A4C Camera_BuildViewMatrix  # builds the 4x3 view matrix from a camera matrix, with shake; caller CameraSetMatrix
+fn_801D79D4 DebugDraw_Arrow  # debug draw of an arrow / cone along a direction
+fn_801D7F18 Fog_ApplyRecord  # packs the fog colour, clamps the distance and sets the fog
+fn_801D82AC Beam_Draw  # draws one camera-facing beam around a direction
+fn_801E2BB4 LineStrip_DrawTextured  # uploads the strip vertices (0x18 bytes each), sets the GX line state and submits
+fn_801E32E4 LineStrip_DrawPlain  # the untextured variant with 0x10-byte vertices
+fn_801E54E4 SirLoader_Startup  # allocates the loader tables and reads the catalog ("Check catalog exists"); caller Engine_BootSetup
+fn_801E6374 SirLoader_QueueAsyncLoad  # queues an async sir load in the first free of the 8 request slots; caller PreloadLevel
+fn_801E65B8 SirLoader_BeginLoad  # finds the catalog entry by key and name hash and allocates a request handle; caller SirLoad
+fn_801E6934 SirLoader_AllocRequest  # takes a free 0x88-byte id-pool slot and fills in the load request; caller SirLoad
+fn_801E6FAC SirLoader_PumpRead  # pumps one streamed archive read (copy / inflate worker or handle table); caller SirFinishLoad
+fn_801E7424 Task_GetById  # maps a 16-bit id to its 0x80-byte record; callers IsLightningQueued, RemoveLightning
+fn_801E7460 Task_IsValidId  # id maps to a record that stores the same id; callers AddCompoundTask, FollowWaypointPath
+fn_801E86FC TaskList_AddHead  # allocates an entry from a template and links it at the head of the list; caller AddCompoundTask
+fn_801E8D74 TaskList_AddTail  # the same, appended at the tail; callers AddMoveEntityTask, FadeToOverlayAlpha
+fn_801E9D18 TaskList_FindByKey  # first entry in the chain with a flag of the mask and the given key
+fn_801E9E50 InterpVec3Task_Init  # installs the vec3 lerp update callback; caller AddCompoundTask
+fn_801E9EE4 InterpVec3Task_Setup  # copies up to four control points, mode and script function indices; callers AddCompoundTask, WaypointFollowerSetupTasks
+fn_801EA59C InterpQuatTask_Init  # installs the quaternion slerp update callback; caller AddCompoundTask
+fn_801EA62C InterpQuatTask_Setup  # copies the two key pairs, mode and 1/t; callers AddCompoundTask, WaypointFollowerSetupTasks
+fn_801EB7A4 NodePool_Construct  # derives the block size from item size / alignment and builds the free list; callers ResetListBuffers, DebugMenu_Construct
+fn_801EB748 NodePool_FreeBlocks  # frees the pool's linked list of buffers; callers ResetListBuffers, DebugMenu_Delete
+fn_801EBA20 NodePool_FreeItem  # unlinks an item and pushes its node on the free list; callers FreeNodeList, EventMgrTick, DrainNodeLists
+fn_801EBEFC LoadTextFile  # opens a file "rt", allocates size + 1 bytes, reads and terminates it; caller StringTable_LoadLanguageFile
+fn_801EC080 AttachedEffects_Update  # per-frame update of an object's attached effect records (0xC8 bytes each); callers Entity_Activate, Entity_Dynamic_Update
+fn_801EC880 AttachedEffects_FindRecord  # index of the 0xC8-byte record whose first word equals the key; callers ArmWrestleHand_Init, ArmWrestleHand_LockOnto
+fn_801EC8C4 AttachedEffects_Start  # starts an effect in the first free of a record's 8 slots; callers GrowJuiceLauncher_FireSeed, GrowJuiceHeart_PlayEffectNear
+fn_801ECDE8 AttachedEffects_RemoveById  # removes the effect with an id from a record's slots; callers LimbUpdateFall, GrowJuiceTentacle_RecoverFromBerserk
+fn_801ECFA0 AttachedEffects_ReleaseRecord  # returns a record's 8 effect handles to the effect manager; callers CharacterBase_Deactivate, CharacterBase_Reset
+fn_801ED050 AttachedEffects_ReleaseAll  # releases the handles of every record; callers Entity_CompositeCharacterPart_Activate, LimbUpdateFall
+fn_801ED1F8 AttachedEffects_HasEffect  # 1 when any record holds the id in its 8 id slots; callers LimbHasEffect, CharacterBase_Update
+fn_801ED2FC NodeRef_GetKind  # kind of a packed node reference (bit 7 or the low nibble); callers AiCharacterJumpTo, EnableCameraInfluence
+fn_801ED368 NodeRef_IsValid  # validates a reference by type; callers ScriptHook_ResolveArgs, FireLightningAtTarget
+fn_801ED6E4 NodeRef_GetZoneObject  # resolves a packed zone / index reference to the zone table pointer; callers CIAnimatedPropEnable, CIAnimatedPropGetProp
+fn_801ED788 NodeRef_GetPosition  # resolves a packed reference to a position (0,0,0 when not found); callers GetDistanceTo, AddMoveEntityTask, CITrackTarget_Update
+fn_801EDD00 NodeRef_GetFloat  # float parameter named by a packed reference; caller ShaderSetOverlayAlphaFromDistance
+fn_801EDF58 NodeRef_Resolve  # resolves a node reference to its value by kind; callers MeshStartBouncingOverlayAlpha, ShaderStartBouncingOverlayAlpha
+fn_801EE334 BumpPool_Advance  # advances the cursor by up to n bytes and returns the old position; callers BumpPool_Alloc, BumpPool_AllocAligned
+fn_801EE50C ReadCursor_Read  # copies up to n elements from the buffer at the read cursor and advances it; callers UIFont_Load, UIRfFont_LoadAlbum
+fn_801EE4B8 ReadCursor_Free  # frees the cursor's buffer; callers UIFont_Load, BuildWiiTextureFileName
+fn_801F00DC StringTable_ParseLineTags  # strips "[Tag...]" sequences found in the tag table and records them; caller StringTable_LoadLanguageFile
+fn_801F020C StringTable_ReplaceButtonTags  # replaces the button tags ([XB], [UP], [HO] ...) with font glyph characters; caller StringTable_LoadLanguageFile
+fn_801F1A48 BoundsOfFourPoints  # centre and half extent of four points; caller WorldComputeZoneDistances
+fn_801F4B6C World_FindEntityByHandle  # finds the live entity with a handle across the zone entity lists; caller Entity_HandleEvent
+fn_801F60F8 Atan2Safe  # atan2-style angle with a quarter turn when the divisor is near zero; callers CIDirectionGuide_Update, CITrackTarget_Update
+fn_801FBE68 TextureCopyJob_Step  # incremental texture-copy job, one slice per call; caller EngineFrame
+fn_801FD1F0 Audio_Teardown  # tears down the audio resources when active; callers CoreShutdown, DiscErrorPoll
+fn_801FD730 AudioStreams_Shutdown  # waits for pending audio work, then stops and frees both streams; caller StopMusic

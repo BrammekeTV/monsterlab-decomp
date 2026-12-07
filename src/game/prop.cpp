@@ -15,7 +15,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_8018A948(u8* obj, f32 t);
+void AnimActor_Update(u8* obj, f32 t);
 
 f32 fn_8018BE30(void*, f32);
 
@@ -41,7 +41,7 @@ int   SysSprintf(char* buf, const char* fmt, ...);
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
 
-void  fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2CC
+void  AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2CC
 
 u8*   fn_8018C47C(u8* obj);                                    // 0x8018C47C
 
@@ -121,7 +121,7 @@ BOOL   PropIncrementState(void* prop);                           // 0x80069FDC
 
 void   Entity_Static_Update(u8* p, f32 t);                             // 0x8006F67C
 
-void   fn_801EC080(u8* a, u8* b);                                // 0x801EC080
+void   AttachedEffects_Update(u8* a, u8* b);                                // 0x801EC080
 
 void  Impact_PlaySoundAndEffect(s32 action, void* obj, void* other, const f32* pos);
 
@@ -133,7 +133,7 @@ void* SpawnHelper(void* owner, void* arg);                              // 0x800
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);                          // 0x801456E4
 
-u32   fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
@@ -396,7 +396,7 @@ void Prop_SetState(u8* prop, u32 state, f32 t) {
                     *(u32*)(*(u8**)(prop + 4) + 0x2C) |= 2;
                 }
                 if (*(u32*)(*(u8**)(prop + 4) + 0x2C) & 2) fl |= 8;
-                fn_8018B2CC(*(u8**)(prop + 0xA0), clip, (s32)(fl | 0x10000), 0, lbl_805FD500, lbl_805FD500);
+                AnimActor_PlayClip(*(u8**)(prop + 0xA0), clip, (s32)(fl | 0x10000), 0, lbl_805FD500, lbl_805FD500);
                 *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) = fl;
                 *(u32*)(*(u8**)(prop + 0xA0) + 0xF0) &= 0xFFFFFFEFu;
                 AnimPlayerRestart(*(u8**)(prop + 0xA0));
@@ -634,7 +634,7 @@ void Prop_UpdateNode(u8* arg0, f32 dt) {
     if (actor == NULL) return;
     s32 f = *(s32*)(arg0 + 0x15C);
     if ((f & 1) != 0 || (f & 0x04000000)) return;
-    fn_8018A948(actor, dt);
+    AnimActor_Update(actor, dt);
     SetNodeAlpha(arg0);
     u8* node;
     if (*(s32*)(*(u8**)(arg0 + 0xA0) + 0xF0) & 0x10) {
@@ -694,7 +694,7 @@ void Prop_Update(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0x1C) = y;
         *(f32*)(arg0 + 0x20) = z;
         Entity_Static_Update(arg0, dt);
-        fn_801EC080(arg0 + 0x94, arg0);
+        AttachedEffects_Update(arg0 + 0x94, arg0);
         return;
     }
     u8* list = *(u8**)(arg0 + 0xA8);
@@ -743,7 +743,7 @@ void Prop_Update(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x18) = x;
     *(f32*)(arg0 + 0x1C) = y;
     *(f32*)(arg0 + 0x20) = z;
-    fn_801EC080(arg0 + 0x94, arg0);
+    AttachedEffects_Update(arg0 + 0x94, arg0);
     Entity_Static_Update(arg0, dt);
     *(s32*)(arg0 + 0x1A8) = 0;
 }
@@ -889,7 +889,7 @@ void Prop_AttachProjectile(u8* p, u8* obj, u8* spec) {
     s32 idx;
     if (*(u16*)spec & 1) idx = *(u8*)(spec + 2);
     else idx = -1;
-    if (idx < 0) idx = fn_801EC880(p + 0x94, *(s32*)(slot + 0xcc));
+    if (idx < 0) idx = AttachedEffects_FindRecord(p + 0x94, *(s32*)(slot + 0xcc));
     if (obj == NULL) return;
     if (*(u32*)obj != 0x37645F52u) return;
     if (idx < 0) return;

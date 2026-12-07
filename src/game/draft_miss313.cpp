@@ -9,7 +9,7 @@ u32  RandomU32(void);
 void GameEntity_Reset(u8* p, s32 a, s32 b);                                                       // 0x80062DC4
 s32  fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);              // 0x80138C40
 void fn_801455E0(f32* out, u8* quat);                                                        // 0x801455E0
-s32  fn_8018BDE0(u8* p, s32 key);                                                            // 0x8018BDE0
+s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                                            // 0x8018BDE0
 s32  fn_801AC6B4(u8* a, u8* b, u8* obj);                                                     // 0x801AC6B4
 void fn_801B1778(void* p, s32 a);                                                            // 0x801B1778
 void fn_801B4EA4(u8* obj, u8* flag);                                                         // 0x801B4EA4
@@ -23,8 +23,8 @@ s32  fn_801C5C60(u8* a);                                                        
 void fn_801C5C74(u8* obj, f32* a, f32* b);                                                   // 0x801C5C74
 
 void fn_801C83AC(u8* mgr, u8* item);                                                         // 0x801C83AC
-s32  fn_801EC880(u8* p, u32 hash);                                                           // 0x801EC880
-void fn_801ECFA0(u8* p, s32 idx);                                                            // 0x801ECFA0
+s32  AttachedEffects_FindRecord(u8* p, u32 hash);                                                           // 0x801EC880
+void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                                            // 0x801ECFA0
 void* memset(void* p, int c, unsigned long n);
 s32  rand(void);
 extern u8  gWorldState[];       // 0x803E6D00 (first word: world block pointer)
@@ -162,8 +162,8 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
     }
 
     {
-        s32 idx = fn_801EC880(p + 0x94, kHashCC70BCDE);
-        if (idx >= 0) fn_801ECFA0(p + 0x94, idx);
+        s32 idx = AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);
+        if (idx >= 0) AttachedEffects_ReleaseRecord(p + 0x94, idx);
     }
     *(f32*)(p + 0x638) = one;
     *(u32*)(p + 0x838) &= 0xEFFFFFFF;
@@ -264,10 +264,10 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
     }
 
     if (*(u8**)(p + 0xA0) != NULL) {
-        s32 node = fn_8018BDE0(*(u8**)(p + 0xA0), (s32)kHash9E216B17);
+        s32 node = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), (s32)kHash9E216B17);
         *(s32*)(p + 0x678) = node;
         if (node < 0) {
-            *(s32*)(p + 0x678) = fn_8018BDE0(*(u8**)(p + 0xA0), (s32)kHash9E216B17);
+            *(s32*)(p + 0x678) = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), (s32)kHash9E216B17);
         }
         fn_801AC6B4(*(u8**)(*(u8**)(p + 0x9C) + 0x48), *(u8**)(p + 0xA0), p);
     }
@@ -325,7 +325,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
     {
         typedef u8* (*GetModelFn)(u8*);
         u8* model = (*(GetModelFn*)(*(u8**)p + 0x10))(p);
-        s32 node = fn_8018BDE0(model, (s32)kHash206114EF);
+        s32 node = Skeleton_FindBoneByHash(model, (s32)kHash206114EF);
         *(s32*)(p + 0x7E8) = node;
         if (node != -1) {
             f32 xf[12];
@@ -349,8 +349,8 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
         s32 i;
         *(s32*)(p + 0x82C) = 0;
         for (i = 0; i < *(s32*)(def + 0x114); i++) {
-            *(s32*)(ent + 0xC8) = fn_8018BDE0(*(u8**)(p + 0xA0), *(s32*)(ent + 0xC4));
-            *(s32*)(ent + 0xD0) = fn_8018BDE0(*(u8**)(p + 0xA0), *(s32*)(ent + 0xCC));
+            *(s32*)(ent + 0xC8) = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), *(s32*)(ent + 0xC4));
+            *(s32*)(ent + 0xD0) = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), *(s32*)(ent + 0xCC));
             ent += 0x14;
             *(s32*)(slot + 0x81C) = 0;
             slot += 4;

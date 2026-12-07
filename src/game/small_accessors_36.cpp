@@ -19,7 +19,7 @@ extern "C" void fn_800E04CC(u8*);
 extern "C" void fn_801F31A8(void);
 
 extern "C" void fn_801C7E9C(u8*, u8*);
-extern "C" void fn_801EBA20(void*, void*);
+extern "C" void NodePool_FreeItem(void*, void*);
 
 extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
@@ -85,13 +85,13 @@ extern "C" void fn_801C85E0(u8* a3, u8* a4) { fn_801C7E9C(a4, a3); }
 // 0x801C3E7C
 extern "C" void fn_801C3E7C(s32 a3, u8* a4) {
     u8* t = *(u8**)a4;
-    fn_801EBA20(*(u8**)(t + 0x78), a4);
+    NodePool_FreeItem(*(u8**)(t + 0x78), a4);
 }
 
 // 0x801C3E88
 extern "C" void fn_801C3E88(s32 a3, u8* a4) {
     u8* t = *(u8**)a4;
-    fn_801EBA20(*(u8**)(t + 0x7C), a4);
+    NodePool_FreeItem(*(u8**)(t + 0x7C), a4);
 }
 
 // 0x801B4C40

@@ -43,7 +43,7 @@ u32 WasEntityDrawnLastFrame(void* e);
 void* fn_800E60BC(void);
 u8* fn_800E5684(u8* p);
 u8* fn_800E4D7C(u32 a0);
-void fn_8016F854(f32* out, void* view, void* pos);
+void View_ProjectPointRatios(f32* out, void* view, void* pos);
 void UIEngine_GetCursorPosImpl(f32* out, void* sets);
 f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
 extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
@@ -58,7 +58,7 @@ void fn_80009840(u8* p);
 void WorldResetQueues(void* world);
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 BOOL fn_801E6BD0(u8* obj, u32* handle);
-u32 fn_801D3A84(s32 n);
+u32 Zone_GetMemoryBudget(s32 n);
 u8* GetGlobalSettings(void);
 void SessionBegin(void* session);
 BOOL GetOptionsBrightness(void);
@@ -668,8 +668,8 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
             pos[2] = lbl_805FEE9C + *(f32*)(e + 0x20);
             rad = lbl_805FEEA0;
         }
-        f32 sp[3];                                   // fn_8016F854 writes three ratios
-        fn_8016F854(sp, view, pos);
+        f32 sp[3];                                   // View_ProjectPointRatios writes three ratios
+        View_ProjectPointRatios(sp, view, pos);
         if (sp[0] < lbl_805FEE98) continue;
         if (sp[1] < lbl_805FEE98) continue;
         if (sp[0] > lbl_805FEEA0) continue;
@@ -680,7 +680,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
         f32 off[3] = {n.x * rad, n.y * rad, n.z * rad};
         f32 pos2[3] = {pos[0] + off[0], pos[1] + off[1], pos[2] + off[2]};
         f32 sp2[3];
-        fn_8016F854(sp2, view, pos2);
+        View_ProjectPointRatios(sp2, view, pos2);
         f32 w = (f32)gScreenWidth;
         f32 h = (f32)gScreenHeight;
         f32 sx = w * sp[0];
@@ -751,7 +751,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
     if (ready != 0) {
         if (*(u8*)(self + 0x123) == 0) {
             World_LayoutZoneTables(*(u8**)self);
-            u32 size = fn_801D3A84(0);
+            u32 size = Zone_GetMemoryBudget(0);
             u32* zone = (u32*)fn_8012F62C(&gZoneBase, 0);
             void* h = SirLoad(gIdPool, (const char*)(self + 0x124), (void*)(uintptr_t)*zone, size, 0);
             fn_8012A790(self + 0x11C, &h);

@@ -26,7 +26,7 @@ void Vec2Array_Init(u8* p);                                          // 0x800310
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-void* fn_801D40E0(s32 n);                                         // 0x801D40E0
+void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 
 const char* FormatHashString(u32 hash);                                // 0x801EB708
 
@@ -329,7 +329,7 @@ u8* BugCatching_Init(u8* p) {
     *(void**)(p + 0xA4) = fn_8032F028(MemAllocSmall(n1 * 0x128 + 0x10), (void*)BugCatchStraightTarget_Init, (void*)BugCatchStraightTarget_Delete, 0x128, n1);
     s32 n2 = *(s32*)(p + 0xC4);
     *(void**)(p + 0xA8) = fn_8032F028(MemAllocSmall(n2 * 0x12C + 0x10), (void*)BugCatchCurvedTarget_Init, (void*)BugCatchCurvedTarget_Delete, 0x12C, n2);
-    void* h = fn_801D40E0(0xC);
+    void* h = MemAllocCounted(0xC);
     if (h != NULL) Vec2Array_Init((u8*)h);
     *(void**)(p + 0xF8) = h;
     fn_80075264(p, 0x3C5);

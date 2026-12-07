@@ -36,17 +36,17 @@ s32    MoviePlayer_QueueCommand(u8* camera, u8* movieArgs);                     
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
 s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
 void   AnimTrack_Advance(void* sys, f32 dt);                                        // 0x8016A64C
-void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 s32    ScriptTableFindIndex(void* hash);                                       // 0x801DC9B0 (takes a u32 hash)
 void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DFAC0
 s32    fn_801DFAE0(void);                                             // 0x801DFAE0
-BOOL   fn_801E7460(u8* base, u16* id);                                // 0x801E7460
-void   fn_801E86FC(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
+BOOL   Task_IsValidId(u8* base, u16* id);                                // 0x801E7460
+void   TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
 s32    fn_801E9678(void* list, void* handle);                         // 0x801E9678
-void*  fn_801E9D18(void* p, u32 hash, s32 size);                      // 0x801E9D18
+void*  TaskList_FindByKey(void* p, u32 hash, s32 size);                      // 0x801E9D18
 void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
-s32    fn_801EC880(u8* p, u32 hash);                                  // 0x801EC880
+s32    AttachedEffects_FindRecord(u8* p, u32 hash);                                  // 0x801EC880
 BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
 u32    Spawn_801F38F8(u8* a3);                                           // 0x801F38F8
 void*  Spawn_80209814(void* v);                                          // 0x80209814
@@ -76,7 +76,7 @@ typedef void (*CamSetRetFn)(u8*, f32);
 // Lazily creates the voice SFX handle (inlined in the original).
 static void EnsureVoiceSfx(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = Spawn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -118,7 +118,7 @@ void PlayUnattachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
         return;
     }
     u8* list = obj + 0x94;
-    s32 idx = fn_801EC880(list, a2);
+    s32 idx = AttachedEffects_FindRecord(list, a2);
     if (idx < 0) return;
     u8* emitter = *(u8**)(list + 0x4) + idx * 0xC8;
     f32 posAndScale[4];

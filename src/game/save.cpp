@@ -414,7 +414,7 @@ s32   SaveGameWrite(const char* name, const void* data, u32 size);    // 0x80011
 extern "C" {
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);   // 0x8032F2E0
 
-void* fn_801D40E0(s32 n);                                              // 0x801D40E0
+void* MemAllocCounted(s32 n);                                              // 0x801D40E0
 
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);   // 0x8032F1E8
 
@@ -1042,7 +1042,7 @@ void SaveManager_EraseData(s32 a0) {
     else if (slot < lbl_805FB2CC) lbl_805FB2CC = lbl_805FB2CC - 1;
     u8* save = lbl_805FB2D0;
     if (save == NULL) {
-        save = (u8*)fn_801D40E0(0x31C0);
+        save = (u8*)MemAllocCounted(0x31C0);
         if (save != NULL) {
             fn_8032F1E8(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
         }

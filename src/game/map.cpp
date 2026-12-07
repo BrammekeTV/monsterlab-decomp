@@ -208,7 +208,7 @@ void  fn_801E5C3C(u8* obj, s32 a, f32 t);
 
 BOOL  fn_801E5E24(u8* p);
 
-void  fn_801F1A48(u8* p, Vec3* a, Vec3* b);                                // 0x801F1A48
+void  BoundsOfFourPoints(u8* p, Vec3* a, Vec3* b);                                // 0x801F1A48
 
 extern s32 lbl_805FB30C;             // 0x805FB30C (world object count)
 
@@ -325,7 +325,7 @@ void* EventPost(s32 id, void* sender);                      // 0x801F3918 (retur
 
 extern f32 lbl_805FEB0C;                   // 0.0f
 
-void  fn_801ED788(f32* out, u8* a1);                        // 0x801ED788
+void  NodeRef_GetPosition(f32* out, u8* a1);                        // 0x801ED788
 
 void  GameLog(int level, int category, const char* fmt, ...);
 
@@ -399,7 +399,7 @@ extern u8  lbl_8047C760[];          // effect manager
 
 extern f32 lbl_805FE618;
 
-u8*   fn_801C6BCC(u8* key);                                   // 0x801C6BCC
+u8*   WaypointRef_GetRecord(u8* key);                                   // 0x801C6BCC
 }
 
 typedef void (*ScriptCbA)(u8*, s32, u8*);
@@ -407,7 +407,7 @@ typedef void (*ScriptCbA)(u8*, s32, u8*);
 typedef void (*ScriptCbB)(u8*, u8*);
 
 extern "C" {
-BOOL  fn_801E7460(u8* base, u16* id);                         // 0x801E7460
+BOOL  Task_IsValidId(u8* base, u16* id);                         // 0x801E7460
 
 extern f32 lbl_8060002C;                                      // 0x8060002C
 
@@ -434,7 +434,7 @@ static const f32 kTwoOverPi = 0.63661975f;  // 0x80600048
 extern "C" {
 void  EulerToQuat(Quat* out, const Vec3* euler);                                  // 0x80145B00
 
-void  fn_801E86FC(u8* out, u8* slot, u8* obj, u8* anim);                          // 0x801E86FC
+void  TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);                          // 0x801E86FC
 
 extern s32  lbl_805FB8EC;              // 0x805FB8EC
 }
@@ -467,7 +467,7 @@ s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t);  // 0x801EACF4
 s32 fn_801EAFA4(u8* obj, f32 t);  // 0x801EAFA4
 
 extern "C" {
-void fn_801EA62C(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1);  // 0x801EA62C
+void InterpQuatTask_Setup(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1);  // 0x801EA62C
 }
 
 // Copies the 0x404-byte object reference record for a junction into a stack buffer.
@@ -781,7 +781,7 @@ static u8* LookupKey(const u8* p) {
     key[0] = p[0];
     key[1] = p[1];
     *(u16*)(key + 2) = *(const u16*)(p + 2);
-    return fn_801C6BCC(key);
+    return WaypointRef_GetRecord(key);
 }
 }
 
@@ -1607,7 +1607,7 @@ void TeleportTo(void* a0, u32 a1, f32 a2) {
     }
     if (a2 >= lbl_805FEB0C) {
         f32 pos[3];
-        fn_801ED788(pos, node);
+        NodeRef_GetPosition(pos, node);
         u8* st = *(u8**)(e + 0x4);
         *(f32*)(st + 0x0) = pos[0];
         *(f32*)(st + 0x4) = pos[1];
@@ -2805,7 +2805,7 @@ void WorldComputeZoneDistances(u8* world, u8* ent, s32 mode) {
             if (*(u32*)(nb + 0x4) & 2) {
                 Vec3 lo;
                 Vec3 hi;
-                fn_801F1A48(nb + 0x8, &hi, &lo);
+                BoundsOfFourPoints(nb + 0x8, &hi, &lo);
                 d = fn_801C065C(&hi, &lo, *(u8**)(ent + 0x4));
             } else {
                 u8* zr = ZoneRecord(world, n);
@@ -3147,7 +3147,7 @@ s32 ZoneLightAppend(u8* o, s32 arg1) {
 
 // 0x801C71EC
 // 1 when the record's zone (u8 at +1) is loaded and its id (u16 at +2) is not 0xFFFF.
-s32 fn_801C71EC(u8* arg0) {
+s32 WaypointRef_IsValid(u8* arg0) {
     s32 r = 0;
     if (*(u16*)(arg0 + 2) != 0xFFFF && ZoneIsLoaded(gWorldState, *(u8*)(arg0 + 1)) != 0) {
         r = 1;
@@ -3162,7 +3162,7 @@ s32 fn_801C71EC(u8* arg0) {
 // 1 = object with handler call via the dispatch table, 2 = float at +0x9C) gets fade = (radius - dist)
 // / (+0x10) clamped to 0..1 and the record's bit 0 is set; leaving the radius while bit 0 was set resets the
 // fade to 0 and clears the bit.
-void fn_801C7264(u8* set, u8* pts, s32 count) {
+void ProximityFade_Update(u8* set, u8* pts, s32 count) {
     if (count == 0) return;
     if (*(s32*)(set + 0x0) == 0) return;
     if (pts == NULL) return;
@@ -3217,13 +3217,13 @@ void fn_801C7264(u8* set, u8* pts, s32 count) {
 }
 
 // 0x801C7570
-// For each loaded zone up to the zone count, calls fn_801C7264 on that zone's record.
+// For each loaded zone up to the zone count, calls ProximityFade_Update on that zone's record.
 void fn_801C7570(u8* arg0, s32 arg1) {
     s32 zone;
     if (arg1 != 0) {
         for (zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4); zone++) {
             if (ZoneIsLoaded(gWorldState, zone) != 0) {
-                fn_801C7264(*(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize + 0xDC, arg0, arg1);
+                ProximityFade_Update(*(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize + 0xDC, arg0, arg1);
             }
         }
     }
@@ -3313,7 +3313,7 @@ void ZoneEffectsUpdate(void* effects, f32 dt) {
 // 0x801E9D18
 // Walks the slot chain starting at the handle in *p (next handle at +0x78) and returns the first
 // entry whose flag byte (+0x7F) has a bit of mask and whose key (+0x64) equals key, else NULL.
-void* fn_801E9D18(void* p, u32 key, s32 mask) {
+void* TaskList_FindByKey(void* p, u32 key, s32 mask) {
     u8* e = SlotFromHandle(*(u16*)p);
     while (e != NULL) {
         if ((mask & *(u8*)(e + 0x7F)) != 0 && key == *(u32*)(e + 0x64)) return e;
@@ -3336,7 +3336,7 @@ void RegisterInterpolateVector3TaskScripts(void) {
 
 // 0x801E9E50
 // Initialises an interpolate task for vector3 (LERP update callback at +0x6C), clears +0x3C.
-u8* fn_801E9E50(u8* task) {
+u8* InterpVec3Task_Init(u8* task) {
     *(u16*)(task + 0x78) = 0xFFFF;
     *(u16*)(task + 0x7A) = 0xFFFF;
     *(u16*)(task + 0x7C) = 0xFFFF;
@@ -3359,7 +3359,7 @@ u8* fn_801E9E50(u8* task) {
 // Sets up an interpolation task: copies up to four vec3 control points (null = zero) into
 // +4..+0x30, picks the mode (a, 1 if not 1..2), the script function indices at +0x38/+0x40, the
 // rate at +0 (1/t0, or whatever fn_801EA3C8 computes when c is set) and the end rate at +0x70.
-void fn_801E9EE4(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1) {
+void InterpVec3Task_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1) {
     *(s32*)(task + 0x3c) = 5;
     for (s32 i = 0; i < 4; i++) {
         f32* dst = (f32*)(task + (i < 2 ? 0x4 + i * 0xc : 0x1c + (i - 2) * 0xc));
@@ -3466,7 +3466,7 @@ void RegisterInterpolateQuaternionTaskScripts(void) {
 
 // 0x801EA59C
 // Initialises an interpolate task for quaternions (SLERP update callback at +0x6C).
-u8* fn_801EA59C(u8* task) {
+u8* InterpQuatTask_Init(u8* task) {
     *(u16*)(task + 0x78) = 0xFFFF;
     *(u16*)(task + 0x7A) = 0xFFFF;
     *(u16*)(task + 0x7C) = 0xFFFF;
@@ -3547,7 +3547,7 @@ void fn_801EAA5C(u8* arg0) {
 }
 
 // 0x801EAAEC
-// Builds an effect record: chains four 4-byte color keys through fn_801C6BCC / fn_801C6C80
+// Builds an effect record: chains four 4-byte color keys through WaypointRef_GetRecord / fn_801C6C80
 // (each key's successor comes from the table record of the previous), then fills the scalar
 // fields. Script function id `id` is kept only when its type is 0x66, else the default id.
 void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2,
@@ -3556,7 +3556,7 @@ void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7,
     Key4 prev = { 0, 0, 0xFFFF };
     Key4 cur  = { col[0], col[1], *(u16*)(col + 2) };
     Key4 nxt  = { 0, 0, 0xFFFF };
-    u8* rec = fn_801C6BCC((u8*)&cur);
+    u8* rec = WaypointRef_GetRecord((u8*)&cur);
     if (rec == NULL) { cur.c = 0xFFFF; cur.a = 0; }
     for (u32 i = 0; i < 4; i++) {
         if (rec != NULL) {
@@ -3575,7 +3575,7 @@ void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7,
         *(u8*)(e4 + 4) = cur.a;
         cur.a = nxt.a;
         Key4 look = { nxt.a, nxt.b, nxt.c };
-        rec = fn_801C6BCC((u8*)&look);
+        rec = WaypointRef_GetRecord((u8*)&look);
         if (rec == NULL) { cur.c = 0xFFFF; cur.a = 0; }
     }
     *(s32*)(e + 0x18) = a4;
@@ -3611,7 +3611,7 @@ s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t) {
         u16 key[2];
         key[0] = *(u16*)(arg0 + 4);
         key[1] = *(u16*)(arg0 + 6);
-        u8* rec = fn_801C6BCC((u8*)key);
+        u8* rec = WaypointRef_GetRecord((u8*)key);
         if (fn_801EAFA4(arg0, t) == 0) {
             *(u32*)(arg0 + 0x38) |= 4;
         }
@@ -3645,13 +3645,13 @@ void fn_801EAE20(u8* p, f32 dt) {
     u16 id = *(u16*)(p + 0x24);
     u8* pool = lbl_805FB8D8;
     u16 idTmp = id;
-    u8* e1 = fn_801E7460(pool, &idTmp) ? pool + ((id & 0xFF) << 7) : NULL;
+    u8* e1 = Task_IsValidId(pool, &idTmp) ? pool + ((id & 0xFF) << 7) : NULL;
     if (e1 != NULL) {
         fn_801EA3C8(e1, dt);
         u16 id2 = *(u16*)(p + 0x34);
         pool = lbl_805FB8D8;
         u16 id2Tmp = id2;
-        u8* e2 = fn_801E7460(pool, &id2Tmp) ? pool + ((id2 & 0xFF) << 7) : NULL;
+        u8* e2 = Task_IsValidId(pool, &id2Tmp) ? pool + ((id2 & 0xFF) << 7) : NULL;
         if (e2 != NULL) {
             f32 v = *(f32*)(e1 + 0x0);
             f32 r;
@@ -3670,8 +3670,8 @@ void fn_801EAE20(u8* p, f32 dt) {
 
 // Sets up the vector (and, if +0x2C is not -1, rotation) interpolation tasks of a waypoint-path
 // follower: looks up the 4 spline points (keys at +4, +8, +0xC, ... of obj, the first/last point
-// repeated at the ends), starts a position task with fn_801E9EE4 and a quaternion task with
-// fn_801EA62C, giving both the elapsed time t, and stores the task handles at +0x24 and +0x34.
+// repeated at the ends), starts a position task with InterpVec3Task_Setup and a quaternion task with
+// InterpQuatTask_Setup, giving both the elapsed time t, and stores the task handles at +0x24 and +0x34.
 // Returns 0 if either start point is missing or both keys are equal, else 1.
 // 0x801EAFA4
 s32 fn_801EAFA4(u8* obj, f32 t) {
@@ -3722,10 +3722,10 @@ s32 fn_801EAFA4(u8* obj, f32 t) {
             keyp += 4;
         }
     }
-    fn_801E9EE4(A, pts, *(s32*)(obj + 0x18), lbl_805FB8EC, (s32)flag, 1, *(s32*)(obj + 0x20),
+    InterpVec3Task_Setup(A, pts, *(s32*)(obj + 0x18), lbl_805FB8EC, (s32)flag, 1, *(s32*)(obj + 0x20),
                 *(f32*)(obj + 0x14), 0.0f);
     *(f32*)(A + 0x70) = t;
-    fn_801E86FC(res, *(u8**)(obj + 0x3C), obj, A);
+    TaskList_AddHead(res, *(u8**)(obj + 0x3C), obj, A);
     *(u16*)(obj + 0x24) = *(u16*)res;
     if (*(s32*)(obj + 0x2C) != -1) {
         memset(B, 0, 0x64);
@@ -3739,7 +3739,7 @@ s32 fn_801EAFA4(u8* obj, f32 t) {
         *(s32*)(B + 0x74) = 0;
         B[0x7E] = 0;
         B[0x7F] = 0;
-        // First float of the position task (duration set by fn_801E9EE4) decides the speed scale.
+        // First float of the position task (duration set by InterpVec3Task_Setup) decides the speed scale.
         f32 dur = *(f32*)A;
         f32 scale;
         if (dur > -0.0001f && dur < 0.0001f) {
@@ -3747,9 +3747,9 @@ s32 fn_801EAFA4(u8* obj, f32 t) {
         } else {
             scale = 1.0f / dur;
         }
-        fn_801EA62C(B, qpts, *(s32*)(obj + 0x28), *(s32*)(obj + 0x2C), *(s32*)(obj + 0x30), scale, 0.0f);
+        InterpQuatTask_Setup(B, qpts, *(s32*)(obj + 0x28), *(s32*)(obj + 0x2C), *(s32*)(obj + 0x30), scale, 0.0f);
         *(f32*)(B + 0x70) = t;
-        fn_801E86FC(res, *(u8**)(obj + 0x3C), *(u8**)(obj + 0x40), B);
+        TaskList_AddHead(res, *(u8**)(obj + 0x3C), *(u8**)(obj + 0x40), B);
         *(u16*)(obj + 0x34) = *(u16*)res;
     }
     return 1;

@@ -102,8 +102,8 @@ u32 fn_8018409C(u8* p);                                               // 0x80184
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
 
-void fn_801EC080(u8* a, u8* b);                                       // 0x801EC080
-u32 fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
+void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
+u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 
 s32 fn_802FA554(u8* rec);                                             // 0x802FA554
 s32 fn_802FABA4(u8* rec);                                             // 0x802FABA4
@@ -495,8 +495,8 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             fn_80053208((u8*)sp50);
             fn_80082B20(arg0, sp50);
             EntitySyncTransform(arg0, 0);
-            fn_801EC080(arg0 + 0x94, arg0);
-            u32 idx = fn_801EC880(arg0 + 0x94, 0x8E78D2A9u);
+            AttachedEffects_Update(arg0 + 0x94, arg0);
+            u32 idx = AttachedEffects_FindRecord(arg0 + 0x94, 0x8E78D2A9u);
             sp14 = NULL;
             u32 hash = 0x0B478219u;
             u8* entry = *(u8**)(arg0 + 0x98) + idx * 0xC8;

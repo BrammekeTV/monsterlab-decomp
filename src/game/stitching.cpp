@@ -74,7 +74,7 @@ void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
 
 s32    fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);           // 0x801B5510
 
-u32    fn_801EC880(u8* p, u32 hash);                              // 0x801EC880
+u32    AttachedEffects_FindRecord(u8* p, u32 hash);                              // 0x801EC880
 
 extern f32 lbl_805FE510;                                          // 0.0f
 
@@ -82,7 +82,7 @@ extern f32 lbl_805FE514;                                          // 1.0f
 
 extern f32 lbl_805FE518;                                          // 2/pi
 
-void*       fn_801D40E0(s32 n);                                   // 0x801D40E0
+void*       MemAllocCounted(s32 n);                                   // 0x801D40E0
 
 void*       fn_80209814(void* v);                                 // 0x80209814
 
@@ -430,7 +430,7 @@ void Stitching_Bug_StartSkitterSound(void* a0, u32 a1) {
     if (n <= 0) return;
     if (lbl_805F8C38 != -1) return;
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -445,7 +445,7 @@ void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
     if (n <= 0) return;
     if (lbl_805F8C3C != -1) return;
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -1350,8 +1350,8 @@ void Stitching_Aim_FindReticle(u8* arg0) {
     *(u32*)(obj + 0x264) = *(u32*)(arg0 + 0x7C4);
     *(s32*)(obj + 0x270) = -1;
     *(s32*)(obj + 0x274) = -1;
-    *(u32*)(obj + 0x270) = fn_801EC880(obj + 0x94, 0x5B6F7FB7u);
-    *(u32*)(obj + 0x274) = fn_801EC880(obj + 0x94, 0x985CF4A4u);
+    *(u32*)(obj + 0x270) = AttachedEffects_FindRecord(obj + 0x94, 0x5B6F7FB7u);
+    *(u32*)(obj + 0x274) = AttachedEffects_FindRecord(obj + 0x94, 0x985CF4A4u);
     if (*(u8*)(obj + 0x27D) == 0) {
         *(f32*)(obj + 0x280) = *(f32*)(obj + 0x8);
         *(f32*)(obj + 0x284) = *(f32*)(obj + 0xC);

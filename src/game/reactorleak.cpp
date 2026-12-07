@@ -18,7 +18,7 @@ void  ReactorLeak_SetCurrentLeak(u8* obj, s32 a);                               
 
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);            // 0x80146180 (rotate quat about axis)
 
-void  fn_8018A948(u8* obj, f32 t);                                     // 0x8018A948
+void  AnimActor_Update(u8* obj, f32 t);                                     // 0x8018A948
 
 extern f32  lbl_805FDC48;          // 0x805FDC48 (0.16f)
 
@@ -56,7 +56,7 @@ u8*    fn_801B3308(void);                                             // 0x801B3
 
 void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
 
-void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
 void   fn_801F6CC4(u8* p, const f32* fwd, const f32* up);             // 0x801F6CC4
 
@@ -255,7 +255,7 @@ static s32 CountActiveSlots(u8* p) {
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -536,7 +536,7 @@ void ReactorLeak_Clear(u8* arg0) {
     StopExperimentSound(NULL, 0x3EB03CC2U);
     for (s32 k = 0; k < 3; k++) StopExperimentSound(NULL, lbl_80347DA8[k]);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -878,7 +878,7 @@ void ReactorHeartUpdateRotation(void* a0) {
     *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x4000u;
     o = *(u8**)(p + 4);
     *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x10000000u;
-    fn_8018A948((*(VFn*)(*(u8**)p + 0x10))(p), 0.0f);
+    AnimActor_Update((*(VFn*)(*(u8**)p + 0x10))(p), 0.0f);
 }
 }
 

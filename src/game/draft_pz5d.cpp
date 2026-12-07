@@ -65,7 +65,7 @@ void fn_801AB3DC(u8* obj, f32 pos, s32 loop, s32 rev);  // 0x801AB3DC
 void UIEvent_SendToAllScreens(u32 a0);      // 0x80195104
 s32  PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 s32  TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
-void* fn_801D40E0(s32 n);                   // 0x801D40E0
+void* MemAllocCounted(s32 n);                   // 0x801D40E0
 void* fn_80209814(void* v);                 // 0x80209814
 s32  BattleListActions(u8* stats, void* out);  // 0x8021415C
 s32  FighterStatsGet(u8* stats, s32 i);     // 0x80214950
@@ -227,7 +227,7 @@ void fn_80188768(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 // Clips the ray c + d*t against the box centred at a with half extents b (via fn_801C1960 per axis
 // slab). Writes the number of hits (0..2) to *n, the hit points to pos (3 floats each) and their
 // ray parameters to dist.
-s32 fn_801C19F4(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist) {
+s32 RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist) {
     f32 vx = *(f32*)(c + 0x0) - *(f32*)(a + 0x0);
     f32 vy = *(f32*)(c + 0x4) - *(f32*)(a + 0x4);
     f32 vz = *(f32*)(c + 0x8) - *(f32*)(a + 0x8);
@@ -282,7 +282,7 @@ s32 fn_801C19F4(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist) {
 // Clips the ray d + e*t against an oriented box: a is the box centre, b the half extents, c the 3x3
 // rotation (rows at +0, +0xC, +0x18). The ray is brought into box space and clipped slab by slab.
 // Writes the number of hits (0..2) to *n, hit points to pos and ray parameters to dist.
-s32 fn_801C26A8(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist) {
+s32 RayVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist) {
     f32 mx = *(f32*)(d + 0x0) - *(f32*)(a + 0x0);
     f32 my = *(f32*)(d + 0x4) - *(f32*)(a + 0x4);
     f32 mz = *(f32*)(d + 0x8) - *(f32*)(a + 0x8);
@@ -336,7 +336,7 @@ s32 fn_801C26A8(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist) 
 // Ray/sphere test: sphere centre a, radius r; ray origin b, direction c. Writes the number of hits
 // (0..2, only roots with t <= 1 and a hit in front) to *n, optionally the hit points (pos) and ray
 // parameters (dist). Returns 1 if the ray hits.
-s32 fn_801C2C60(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
+s32 RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
     f32 mx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
     f32 my = *(f32*)(b + 0x4) - *(f32*)(a + 0x4);
     f32 mz = *(f32*)(b + 0x8) - *(f32*)(a + 0x8);
@@ -490,7 +490,7 @@ void fn_80188FC0(void) {
 // 0x801D2E9C
 // Frees the three per-pool counter arrays and the global settings block (each through the counted
 // heap free), then clears all four pointers.
-void fn_801D2E9C(void) {
+void MemPools_Shutdown(void) {
     if (lbl_805FB79C != NULL) BufferFree(lbl_805FB79C);
     if (lbl_805FB798 != NULL) BufferFree(lbl_805FB798);
     if (lbl_805FB7A0 != NULL) BufferFree(lbl_805FB7A0);
@@ -672,7 +672,7 @@ static void AnimEntryFire(u8* self, u8* e) {
         s32 snd = fn_801AA794(e);
         if (snd != 0) {
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }

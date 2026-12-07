@@ -47,8 +47,8 @@ s32 PartsBook_CurrentSecondaryIngredientName(u8* a3);  // 0x8011BF08
 u32 LabBooks_HasSecondaryIngredient(s32 a3);  // 0x801203F0
 s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
 extern u8* lbl_805FB248;
-u8* fn_801E7424(u8* base, u16* id);      // 0x801E7424
-BOOL fn_801E7460(u8* base, u16* id);     // 0x801E7460
+u8* Task_GetById(u8* base, u16* id);      // 0x801E7424
+BOOL Task_IsValidId(u8* base, u16* id);     // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);  // 0x801E9678
 u32 StringHash(const char* s);
 void* CharacterFind(s32 id);
@@ -103,12 +103,12 @@ extern u8 lbl_8040D500[];
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
 
 BOOL ZoneIsLoaded(void* world, s32 zone);
-void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32  fn_801F2018(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
 s32 fn_801F1D64(u8* obj, f32 dt);                 // 0x801F1D64 (tween update callback)
-f32 fn_801EDD00(u8* obj);                    // 0x801EDD00
-void fn_801ED788(f32* out, u8* a1);          // 0x801ED788
-s32 fn_801EDF58(u8* ref);                      // 0x801EDF58
+f32 NodeRef_GetFloat(u8* obj);                    // 0x801EDD00
+void NodeRef_GetPosition(f32* out, u8* a1);          // 0x801ED788
+s32 NodeRef_Resolve(u8* ref);                      // 0x801EDF58
 void ScreenSetsActivate(void* sets, u32 hash);       // 0x8018D70C
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);

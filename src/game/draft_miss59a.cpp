@@ -24,7 +24,7 @@ extern "C" {
 
 void*   EventPost(s32 id, void* sender);                                          // 0x801F3918
 u32     StringHash(const char* s);                                                // 0x801EB704
-void    fn_801B6878(u8* obj, void* a1, s32 a2, s32 a3);                          // 0x801B6878
+void    Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);                          // 0x801B6878
 f64     fn_8033E8EC(f64 x);                                                       // 0x8033E8EC
 void    CreaturesBook_Select(u8* p, s32 idx);                                              // 0x80117320
 }
@@ -79,13 +79,13 @@ void fn_800D8CB0(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4) {
 
 // 0x800EF70C
 // Returns a state code for the object's kind byte (+0x7F): 2 for kinds 0x08/0x10/0x40, else 3.
-// Kind 0x20 first calls a vfunc (or fn_801B6878 when the name hash at +4 matches).
+// Kind 0x20 first calls a vfunc (or Entity_PlayLoopingSound when the name hash at +4 matches).
 s32 fn_800EF70C(u8* arg0) {
     u8 kind = *(u8*)(arg0 + 0x7F);
     if (kind == 0x20) {
         u8* obj = *(u8**)(arg0 + 0x68);
         if (*(u32*)(arg0 + 4) == StringHash(lbl_805F8DE8)) {
-            fn_801B6878(obj, *(void**)arg0, 0, 0);
+            Entity_PlayLoopingSound(obj, *(void**)arg0, 0, 0);
         } else {
             VcallObjArgFlag vf = *(VcallObjArgFlag*)(*(u8**)obj + 0xA4);
             vf(obj, *(void**)arg0, 0, 0);

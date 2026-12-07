@@ -11,9 +11,9 @@ void        fn_801609CC(u8* p, s32 h);                                          
 void        fn_8016E304(void* cam);                                             // 0x8016E304
 void        fn_8016FB20(void*);                                                 // 0x8016FB20
 void        fn_80170044(void*);                                                 // 0x80170044
-void        fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);       // 0x8018B2CC
+void        AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);       // 0x8018B2CC
 
-s32         fn_801B5A60(u8* p);                                                 // 0x801B5A60
+s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
 void*       EntityHandle_Resolve(void* anim, s32 a);                                     // 0x801B7198
 void        fn_801B75AC(void* p);                                               // 0x801B75AC
 
@@ -21,7 +21,7 @@ void        fn_801C83AC(u8* mgr, u8* item);                                     
 void        fn_801C9178(u8* a, u8* b);                                          // 0x801C9178
 void        fn_801D0B48(u8* a, u8* b, u8* c);                                   // 0x801D0B48
 const char* FormatHashString(u32 hash);                                              // 0x801EB708
-void        fn_801EBA20(void* list, void* item);                                // 0x801EBA20
+void        NodePool_FreeItem(void* list, void* item);                                // 0x801EBA20
 u32         fn_801F38F8(u8* a3);                                                // 0x801F38F8
 void        fn_801F5E48(void* a, s32 b);                                        // 0x801F5E48
 void        fn_801F5E4C(void* a, s32 b);                                        // 0x801F5E4C
@@ -124,7 +124,7 @@ s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target) {
         entry = NULL;
     }
     if (entry != NULL) {
-        fn_8018B2CC(obj, entry, *(s32*)(p + 0xc), *(s32*)(p + 0x2c), *(f32*)(p + 0x1c), *(f32*)(p + 0x20));
+        AnimActor_PlayClip(obj, entry, *(s32*)(p + 0xc), *(s32*)(p + 0x2c), *(f32*)(p + 0x1c), *(f32*)(p + 0x20));
         *(f32*)(obj + 0xb0) = *(f32*)(p + 0x0);
         *(f32*)(obj + 0xb4) = *(f32*)(p + 0x0);
         *(f32*)(obj + 0xe8) = *(f32*)(p + 0x8);
@@ -138,7 +138,7 @@ s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target) {
 
 // 0x801B69F8
 // Releases the object's sound handle (+0xAC); posts event 0x71 first unless the type flag 0x04000000 is set.
-void fn_801B69F8(u8* p) {
+void Entity_StopLoopingSound(u8* p) {
     if (*(s32*)(p + 0xac) != -1) {
         if (!(*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x04000000)) {
             if (fn_801F38F8(p) != 0) {
@@ -166,7 +166,7 @@ void EntityHandle_Pack(u8* p, u8* target) {
         *w = (*w & 0xfff7ffffu) | 0x80000u;
         u32 key = *(u16*)(*(u8**)(target + 0x4) + 0x32);
         u32 bit = (*(u32*)(*(u8**)(target + 0x4) + 0x1c) >> 3) & 1;
-        s32 idx = fn_801B5A60(target);
+        s32 idx = Entity_GetZoneResourceIndex(target);
         u32 v = (*w & 0xfffbffffu) | (bit << 18);
         *w = v;
         if (key >= 3u) {
@@ -232,7 +232,7 @@ void fn_801C7E9C(u8* item, u8* mgr) {
     *(s32*)(mgr + 0x4) = *(s32*)(mgr + 0x4) - 1;
     u8* ownerFirst = *(u8**)(owner + 0x14);
     if (ownerFirst != NULL) {
-        fn_801EBA20(owner, item);
+        NodePool_FreeItem(owner, item);
         u8* group = *(u8**)(item + 0x68);
         if (group != NULL) {
             *(s32*)(group + 0x10) = *(s32*)(group + 0x10) - 1;
@@ -271,7 +271,7 @@ void fn_801C7E9C(u8* item, u8* mgr) {
                         }
                         e += 4;
                     }
-                    fn_801EBA20(*(u8**)(mgr + 0xc), g);
+                    NodePool_FreeItem(*(u8**)(mgr + 0xc), g);
                     *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
                 }
             }
@@ -308,7 +308,7 @@ void fn_801C9D74(u8* mgr) {
 
 // 0x801D5D14
 // Starts a screen fade (mode 0 = out, 1 = in, duration f): resets the fader quad and computes the initial alpha.
-void fn_801D5D14(u8 mode, f32 dur) {
+void Fader_Start(u8 mode, f32 dur) {
     if (lbl_805FB7F0 == 0 || lbl_805F9608 != mode) {
         u8* g = lbl_8047D248;
         u8* q = g + 0x10;

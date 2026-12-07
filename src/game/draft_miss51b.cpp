@@ -14,8 +14,8 @@ void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 
 s32 TriggerDoAction(void* action, void* a1, void* a2);                      // 0x801E0054
 
 void Entity_Update(u8* obj, f32 dt);                                             // 0x801B4C6C
-u32 fn_801EC880(u8* p, u32 hash);                                            // 0x801EC880
-void fn_801ECFA0(u8* p, s32 idx);                                            // 0x801ECFA0
+u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                            // 0x801EC880
+void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                            // 0x801ECFA0
 
 s32 GameEntity_Activate(u8* obj, s32 a);                                             // 0x80062EA8
 s32 fn_8006FBB8(void);                                                       // 0x8006FBB8
@@ -32,9 +32,9 @@ extern "C" {
 
 // 0x800596F0
 void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
-    s32 idx = (s32)fn_801EC880(arg0 + 0x94, 0xCC70BCDEu);
+    s32 idx = (s32)AttachedEffects_FindRecord(arg0 + 0x94, 0xCC70BCDEu);
     if (idx >= 0) {
-        fn_801ECFA0(arg0 + 0x94, idx);
+        AttachedEffects_ReleaseRecord(arg0 + 0x94, idx);
     }
     if (*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 1) {
         PlayAttachedParticleEffectAtEmitter(arg0, 0x9AD02496u, 0xCC70BCDEu);

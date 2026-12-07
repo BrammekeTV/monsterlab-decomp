@@ -26,7 +26,7 @@ extern u8  lbl_803C4298[];                                 // 0x803C4298: the cu
 extern u8  gIdPool[];                                      // 0x8048A8F0: the loader; eight preload requests
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
-void fn_8016F854(f32* out, void* view, void* pos);         // 0x8016F854: a point on the screen, as ratios
+void View_ProjectPointRatios(f32* out, void* view, void* pos);         // 0x8016F854: a point on the screen, as ratios
 u32  WasButtonPressed(u32 a0);                             // the game's script functions (include/game/script_callbacks.h,
                                                            // which cannot be included beside windows.h)
 void PlayGlobalGroupSound_NoLoad(u32 a3);
@@ -463,9 +463,9 @@ extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f
         f32 pos[3] = {s.pos[0], s.pos[1], s.pos[2]};
         f32 edge[3] = {pos[0] + dir[0] / len * s.radius, pos[1] + dir[1] / len * s.radius, pos[2] + dir[2] / len * s.radius};
         f32 sp[3], sp2[3];
-        fn_8016F854(sp, view, pos);
+        View_ProjectPointRatios(sp, view, pos);
         if (sp[0] < 0 || sp[1] < 0 || sp[0] > 1 || sp[1] > 1) continue;
-        fn_8016F854(sp2, view, edge);
+        View_ProjectPointRatios(sp2, view, edge);
         const f32 dx = w * sp[0] - center[0], dy = h * sp[1] - center[1];
         const f32 dist = dx * dx + dy * dy, rpx = fabsf(w * (sp[0] - sp2[0]));
         if (gPortOptions.verbose && !(logged >> (i & 63) & 1)) {

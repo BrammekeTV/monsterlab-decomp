@@ -17,7 +17,7 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);                              // 0x801
 void* memcpy(void* d, const void* s, size_t n);
 
 void  operator_delete(void* p);                                         // 0x801D426C
-void* fn_801D40E0(s32 n);                                               // 0x801D40E0
+void* MemAllocCounted(s32 n);                                               // 0x801D40E0
 s32   fn_80336BF8(u8* file, const char* fmt, ...);                      // 0x80336BF8
 void  fn_8033B09C(void);                                                // 0x8033B09C
 
@@ -247,7 +247,7 @@ void Vec2Array_PushBack(u8* vec, f32* pt) {
         fn_80336BF8(__files + 0xA0, "vector length error");
         fn_8033B09C();
     }
-    u8* nd = (u8*)fn_801D40E0((s32)(newcap * 8));
+    u8* nd = (u8*)MemAllocCounted((s32)(newcap * 8));
     if (nd == NULL) {
         fn_80336BF8(__files + 0xA0, "Memory allocation failure");
         fn_8033B09C();

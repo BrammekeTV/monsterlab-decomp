@@ -85,7 +85,7 @@ extern "C" {
 // Sets up a 2-keyframe interpolation task: copies 2 pairs of 4-float values (NULL -> 0,0,0,1) to
 // +0x0..0x3F, mode (0 or 3 -> 2) at +0x44, 1/t at +0x40, update fn from the script table at +0x6C,
 // ids at +0x48 / +0x50 (validated by script type 0x8A / 0xF), and t1/(1/t) at +0x70.
-void fn_801EA62C(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1) {
+void InterpQuatTask_Setup(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1) {
     u8* dst = task;
     *(s32*)(task + 0x4C) = 5;
     for (s32 k = 0; k < 2; k++) {

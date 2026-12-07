@@ -17,9 +17,9 @@ void  fn_80188E5C(u8* p);                                          // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);               // 0x80188EDC (text size)
 void  fn_80188F00(const char* fmt, ...);                           // 0x80188F00
 void* EntityHandle_Resolve(void* anim, s32 a);                              // 0x801B7198
-s32   fn_801C6564(f32 v);                                          // 0x801C6564
+s32   Subtitles_FindIndexAtTime(f32 v);                                          // 0x801C6564
 s32   fn_801C6604(s32 a3);                                         // 0x801C6604
-const char* fn_801C6618(s32 a, s32 b);                             // 0x801C6618
+const char* Subtitles_GetLine(s32 a, s32 b);                             // 0x801C6618
 void  fn_801FF910(f32 v);                                          // 0x801FF910
 void  fn_801FFC58(f32 v);                                          // 0x801FFC58
 void  fn_80201B94(s32 result, u8* fileInfo);                       // 0x80201B94 (DVD read callback)
@@ -608,11 +608,11 @@ void Movie_DrawSubtitles(u8* arg0) {
     fn_8015D660();
     GXSetCopyFilter(0, NULL, 0, NULL);
     f32 ratio = (f32)*(u32*)(arg0 + 0x14) / (f32)*(u32*)(arg0 + 0x18);
-    s32 block = fn_801C6564((f32)*(s32*)(arg0 + 0x10) / ratio);
+    s32 block = Subtitles_FindIndexAtTime((f32)*(s32*)(arg0 + 0x10) / ratio);
     if (block < 0) return;
     s32 count = fn_801C6604(block);
     for (s32 i = count - 1; i >= 0; i--) {
-        const char* text = fn_801C6618(block, i);
+        const char* text = Subtitles_GetLine(block, i);
         fn_80188EDC(text, &spC, &sp8);
         s32 w = *(s32*)lbl_80412BE0 - spC;
         lbl_805FB62C = *(s32*)(lbl_80412BE0 + 4) - ((count - i) + 2) * lbl_805FB63C;

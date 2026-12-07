@@ -62,8 +62,8 @@ extern u8         gIsReturningPlayer;       ORIG(0x805FAEA8)
 extern "C" {
 void GameUpdate(void);                       // 0x8000D9EC
 void fn_801210F8(void*); void fn_801F0560(void); void fn_802044B4(void*);
-void fn_80132BD8(void*); void fn_80128C20(void*); void fn_801ABD58(void);
-void fn_801F1920(void);  void fn_801D2E9C(void);
+void fn_80132BD8(void*); void fn_80128C20(void*); void AnimSetTable_Free(void);
+void fn_801F1920(void);  void MemPools_Shutdown(void);
 void BufferFree(void* data);                 // 0x801D4980
 void SirLoaderShutdown(void* loader);        // 0x801E5AE0
 }
@@ -93,9 +93,9 @@ extern "C" void GameShutdown(void) {
     fn_802044B4(lbl_805FB7E8);
     fn_80132BD8(gWorldState);
     fn_80128C20(gWorldState);
-    fn_801ABD58();
+    AnimSetTable_Free();
     fn_801F1920();
-    fn_801D2E9C();
+    MemPools_Shutdown();
     gGameRunning = 0;
 
     ReleaseBuffer(gBuffer803C73EC);

@@ -63,7 +63,7 @@ void fn_80184268(void* p) {
 
 // 0x801C6618
 // String lookup: entry b of the string array of record a in the table at lbl_805FB704.
-const char* fn_801C6618(s32 a, s32 b) {
+const char* Subtitles_GetLine(s32 a, s32 b) {
     u8* rec = (u8*)lbl_805FB704 + a * 0x10;
     return ((const char**)*(void**)(rec + 0x8))[b];
 }

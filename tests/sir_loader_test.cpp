@@ -542,8 +542,8 @@ static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* lis
 }
 
 // Effect definitions and object pools, read at the offsets the effect code (fn_80007D68,
-// fn_801BF714, fn_801BDB6C, fn_801C3F6C, fn_801C5444, ...) and the pool code (fn_801EB94C,
-// fn_801EBA20, fn_801EBAB8) use.
+// fn_801BF714, Trail_Update, fn_801C3F6C, fn_801C5444, ...) and the pool code (fn_801EB94C,
+// NodePool_FreeItem, fn_801EBAB8) use.
 static void DumpEffects(const GlobalBinaryFile* f) {
     u32 n = *(const u32*)(f->hdr + 0x82C);
     const u8* t = *(const u8**)(f->hdr + 0x830);
@@ -811,7 +811,7 @@ struct ZoneDump {
     }
 
     // Skeleton animation: an entity's animation object (+0xA0), skeletons, their mode 0 players and
-    // the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and AnimTrack_Sample read them.
+    // the clips (tracks of 16-byte keys), as AnimActor_PlayClip, Skeleton_BuildBoneMatrices and AnimTrack_Sample read them.
     std::vector<const u8*> animObjs, skels, clips, skelPlayers;
     void Clip(const u8* t) {
         if (!In(t, 0x30) || Seen(clips, t)) return;
@@ -2081,7 +2081,7 @@ static void BuildUi(u8* hdr, u8* img) {
     Put32(obj + 0x24, T_ADDR(T_TEX0));
     Put32(obj + 0x28, T_ADDR(T_TEX1));
     Put32(obj + 0x124, 2);
-    {   // font data (fn_8018979C): big-endian halfwords, one page, glyph 'A' (+ terminator), one kerning record
+    {   // font data (UIRfFont_MeasureString): big-endian halfwords, one page, glyph 'A' (+ terminator), one kerning record
         u8* fd = img + T_FONT_DATA;
         fd[0] = 1; fd[1] = 0x0D; fd[2] = 0x21; fd[3] = 1; fd[4] = 1;
         Put16(fd + 0x08, 1);                                  // glyph count (records: count + 1)

@@ -9,7 +9,7 @@
 #include "system/sys.h"
 
 extern "C" {
-void   fn_801EBA20(void* list, void* item);                           // 0x801EBA20
+void   NodePool_FreeItem(void* list, void* item);                           // 0x801EBA20
 void   fn_80203DE8(u8* audio, u8* state);                             // 0x80203DE8
 void   AXFreeVoice(u8* voice);                                   // 0x80257FA8
 void   AXARTRemoveSound(u8* p);                                            // 0x80264420
@@ -107,7 +107,7 @@ extern "C" {
 
 // 0x801BF398
 // Frees a 6-ary tree four levels deep: each node's slots (+4, 6 pointers) are walked recursively,
-// and every node is then released through fn_801EBA20 on the list at (*node + 0x68).
+// and every node is then released through NodePool_FreeItem on the list at (*node + 0x68).
 void fn_801BF398(u8* arg0, u8* arg1) {
     if (arg1 != NULL) {
         u8* p1 = arg1;
@@ -129,23 +129,23 @@ void fn_801BF398(u8* arg0, u8* arg1) {
                                         fn_801BF398(arg0, leaf);
                                     }
                                 }
-                                fn_801EBA20(*(void**)(*(u8**)n3 + 0x68), n3);
+                                NodePool_FreeItem(*(void**)(*(u8**)n3 + 0x68), n3);
                             }
                         }
-                        fn_801EBA20(*(void**)(*(u8**)n2 + 0x68), n2);
+                        NodePool_FreeItem(*(void**)(*(u8**)n2 + 0x68), n2);
                     }
                 }
-                fn_801EBA20(*(void**)(*(u8**)n1 + 0x68), n1);
+                NodePool_FreeItem(*(void**)(*(u8**)n1 + 0x68), n1);
             }
         }
-        fn_801EBA20(*(void**)(*(u8**)arg1 + 0x68), arg1);
+        NodePool_FreeItem(*(void**)(*(u8**)arg1 + 0x68), arg1);
     }
 }
 
 // 0x801FD730
 // Audio shutdown: clears two flag bytes on arg0, waits for pending audio work, then stops and frees
 // both streams (channels 0 and 1) with the busy flag lbl_805FBAE0 raised.
-void fn_801FD730(u8* arg0) {
+void AudioStreams_Shutdown(u8* arg0) {
     s32 saved = lbl_805FBAE0;
     lbl_805FBAE0 = 1;
     *(u8*)(arg0 + 0x29) = 0;

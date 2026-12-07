@@ -94,7 +94,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E7
 
 void  TimedRumble(s32 a0, f32 a1, u32 a2);                          // script_callbacks.h
 
-void* fn_801D40E0(s32 n);                                           // 0x801D40E0
+void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
 void* fn_80209814(void* v);                                         // 0x80209814
 
@@ -187,10 +187,10 @@ static void SetObjMode2(u8* obj) {
     (*(VFnMode*)(*(u8**)(obj + 0x138) + 0x30))(obj, 2);
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if non-null).
+// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if non-null).
 static void EnsureVoiceSfx(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -199,7 +199,7 @@ static void EnsureVoiceSfx(void) {
 // Lazily creates the voice SFX handle (lbl_805FBBAC) the first time a sound is played.
 static inline void EnsureVoiceHandle() {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -902,7 +902,7 @@ void ScrubChallenge_AdvanceImage(u8* p) {
             *(s32*)(p + 0xA5C) = -1;
         }
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }

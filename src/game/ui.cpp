@@ -40,7 +40,7 @@ void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // signature 
 
 void  fn_80009840(u8* p);                                           // 0x80009840
 
-void  fn_8016F854(f32* out, void* a, s32 b);                        // 0x8016F854 (signature guessed)
+void  View_ProjectPointRatios(f32* out, void* a, s32 b);                        // 0x8016F854 (signature guessed)
 
 extern s32 gScreenHeight;         // 0x805F938C
 
@@ -75,7 +75,7 @@ s32 fn_80199100(void* obj);   // src/engine/small_8019c.cpp
 
 extern void* lbl_805FB670;
 
-s32   fn_801E6FAC(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
+s32   SirLoader_PumpRead(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
 
 extern u8   gIdPool[];                                          // 0x8048A8F0
 
@@ -127,7 +127,7 @@ u32     PadGetHeld(s32 chan);                                   // 0x801B9B98
 
 extern f32   lbl_805FF918;              // 0x805FF918 zero constant
 
-void* fn_801D40E0(s32 n);                                         // 0x801D40E0
+void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 
 u32   StringHash(const char* s);                                  // 0x801EB704
 
@@ -295,15 +295,15 @@ extern f32 lbl_805FD5F0;  // 1.0f
 
 void fn_801894B8(u8* p);                         // small_8018.cpp
 
-void fn_801894F4(u8* p);
+void UIFont_ByteSwap(u8* p);
 
 s32 fn_801EE46C(u8* handle, const char* path);
 
-void fn_801EE4B8(u8* handle);
+void ReadCursor_Free(u8* handle);
 
 s32 fn_801EE504(u8* handle);                     // src/leaf
 
-s32 fn_801EE50C(u8* handle, u8* buf, s32 size, s32 flag);
+s32 ReadCursor_Read(u8* handle, u8* buf, s32 size, s32 flag);
 
 s32 UIRfFont_LoadAlbum(u8* arg0, u8* font, const char* name);
 
@@ -591,11 +591,11 @@ static void ScreenRay(u8* cam, f32 x, f32 y, f32* nr, f32* fr) {
 }
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if that
+// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
 // returned something).
 static void EnsureVoiceSfxHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -843,7 +843,7 @@ s32 HudSelection_ReadStickDir(void) {
 // Converts a normalised screen position to pixels: *arg2 = width * x, *arg3 = height * y.
 // With arg0 == NULL it first refreshes the camera matrix from the camera object (vtable slot 0x38).
 void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
-    f32 pos[3];                                      // fn_8016F854 writes three ratios
+    f32 pos[3];                                      // View_ProjectPointRatios writes three ratios
     f32 mtx[3][4];
     if (arg0 == NULL) {
         u8* cam = *(u8**)(lbl_803C4298 + 4);
@@ -853,7 +853,7 @@ void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
         fn_80009840(lbl_803C4298);
         arg0 = lbl_805FB5F8;
     }
-    fn_8016F854(pos, arg0, arg1);
+    View_ProjectPointRatios(pos, arg0, arg1);
     *arg2 = (f32)gScreenWidth * pos[0];
     *arg3 = (f32)gScreenHeight * pos[1];
 }
@@ -945,7 +945,7 @@ u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
 // Plays a global sound group entry; creates the voice SFX handle lbl_805FBBAC on first use.
 void UIPlayGlobalGroupSound(u32 a0) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -1309,7 +1309,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
         (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x2c))(cur, 2);
         if (fn_801B3308() != NULL) {
             if (*(u8**)(a + 0x78) == NULL) {
-                u8* o = (u8*)fn_801D40E0(0xbc);
+                u8* o = (u8*)MemAllocCounted(0xbc);
                 if (o != NULL) o = fn_801F61AC(o, 0);
                 *(u8**)(a + 0x78) = o;
                 *(f32*)(o + 0xb0) = 1.0f;
@@ -1418,14 +1418,14 @@ void UIFont_Load(u8* arg0, const char* arg1) {
     if (fn_801EE46C(handle, path) != 0) {
         size = fn_801EE504(handle);
         font = (u8*)UIEngineAlloc(size, "UIFont.h", &lbl_805F93BC, 0x43);
-        fn_801EE50C(handle, font, size, 1);
-        fn_801EE4B8(handle);
+        ReadCursor_Read(handle, font, size, 1);
+        ReadCursor_Free(handle);
     }
     if (font == NULL) {
         *(u8**)(arg0 + 0x8) = NULL;
         return;
     }
-    fn_801894F4(font);
+    UIFont_ByteSwap(font);
     fn_801894B8(font);
     if (UIRfFont_LoadAlbum(arg0, font, arg1) < (s32)*(u8*)(font + 0x3)) {
         UIFree(font);
@@ -2444,7 +2444,7 @@ void fn_801E5C3C(u8* pool, s32 flag, f32 t) {
         RingPopTail(pool);
         e = RingEntry(pool, *(s32*)(pool + 0x14));
     }
-    if (e != NULL && fn_801E6FAC(e, flag, t) == 1) {
+    if (e != NULL && SirLoader_PumpRead(e, flag, t) == 1) {
         *(s32*)(e + 0x4) = 0;
         RingPopTail(gIdPool);
     }

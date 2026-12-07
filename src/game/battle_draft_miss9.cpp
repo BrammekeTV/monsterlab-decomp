@@ -39,7 +39,7 @@ void   AnimTrack_SeekKeys(u8* p);                                               
 void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
 u8*    Spawn_801842C8(u8* a);                                                // 0x801842C8
 void   Spawn_80184590(u8* a, u8* b);                                         // 0x80184590
-void   fn_8018BEA4(u8* p, f32 t);                                         // 0x8018BEA4
+void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                         // 0x8018BEA4
 void   UIDebugLog(const char* fmt, ...);                                 // 0x8018D370 (debug log)
 u8*    UIHashTree_FindNode(u8* table, u32 hash);                                  // 0x8018E808
 s32    UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                                  // 0x8019BD18
@@ -127,7 +127,7 @@ s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2) {
             if (clip >= 0) {
                 result = 1;
             } else {
-                fn_8018BEA4((*(GetFn*)(*(u8**)arg0 + 0x10))(arg0), 1.0f);
+                AnimPlayer_SetTimeFraction((*(GetFn*)(*(u8**)arg0 + 0x10))(arg0), 1.0f);
                 u8* info = (*(GetFn*)(*(u8**)arg0 + 0xCC))(arg0);
                 fn_80336BF8(__files + 0xA0, "WARNING - Animation for %s not present\n",
                             LimbEnumName(*(s32*)(info + 0x4)));

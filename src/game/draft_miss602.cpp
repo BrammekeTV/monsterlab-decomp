@@ -21,7 +21,7 @@ s32     RaySceneTest(void* ray);                                                
 
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                          // 0x80209E70
 
-void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
+void*   MemAllocCounted(s32 n);                                                              // 0x801D40E0
 void*   fn_80209814(void* v);                                                            // 0x80209814
 
 BOOL    PadButtonPressedEdge(s32 button);                                                         // 0x80147554
@@ -126,7 +126,7 @@ void fn_8008FEAC(void) {
         }
     }
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

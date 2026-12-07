@@ -22,7 +22,7 @@ void* fn_801EB94C(void* p);                                         // 0x801EB94
 
 s32   fn_801C08CC(u8* a, u8* b, u8* c, u8* d);                      // 0x801C08CC
 s32   fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1);   // 0x801C098C
-s32   fn_801C19F4(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C19F4
+s32   RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C19F4
 s32   fn_801C1E04(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C1E04
 
 extern u8   gGame[];              // 0x803B53A0
@@ -506,7 +506,7 @@ s32 CollisionPrimitive_AABBox_Collide(u8* arg0, f32* arg1, u8* arg2, f32* arg3, 
         s32 n;
         f32 pos[6];  // up to two hits
         f32 dist[2];
-        if (fn_801C19F4(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
+        if (RayVsAABBox(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 arg3[0] = pos[0];
                 arg3[1] = pos[1];

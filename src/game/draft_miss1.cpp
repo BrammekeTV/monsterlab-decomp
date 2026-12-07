@@ -22,7 +22,7 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8006F61C
 void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
 
-s32    fn_801B5A60(u8* p);                                       // 0x801B5A60
+s32    Entity_GetZoneResourceIndex(u8* p);                                       // 0x801B5A60
 s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
 ScriptValue fn_801E1BD4(u8* a, u8* b, u32* code);               // 0x801E1BD4
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
@@ -36,14 +36,14 @@ s32    fn_801F5B44(u8* p, s32 id);                               // 0x801F5B44
 void*  fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
-s32    fn_801D4790(void* p);                                     // 0x801D4790
+s32    MemOwnsPointer(void* p);                                     // 0x801D4790
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
 
 u32    fn_80143A5C(const char* s);                               // 0x80143A5C
 
 u32    StringHash(const char* s);                                // 0x801EB704
 void   operator_delete(void* p);                                 // 0x801D426C
-void*  fn_801D40E0(s32 size);                                    // 0x801D40E0
+void*  MemAllocCounted(s32 size);                                    // 0x801D40E0
 
 extern const char lbl_80360278[];    // 0x80360278 (character-not-found log format)
 extern u8   gAudio[];
@@ -174,7 +174,7 @@ void EventSendTo(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5) {
 // 0x801D40E0
 // Allocates size bytes: before the heaps exist it sets up the MEM2 heap and falls back to malloc;
 // otherwise counts the allocation and allocates from the main heap, then the second heap.
-void* fn_801D40E0(s32 size) {
+void* MemAllocCounted(s32 size) {
     if (*(void**)lbl_805FB7A8 == NULL) {
         SysInit();
         if (*(void**)lbl_805FB7A8 == NULL) {
@@ -195,7 +195,7 @@ void* fn_801D40E0(s32 size) {
 // Frees a heap block: counts the free, then releases it to whichever heap contains it.
 void BufferFree(void* p) {
     u8* b = (u8*)p;
-    if (b == NULL || fn_801D4790(b) != 0) return;
+    if (b == NULL || MemOwnsPointer(b) != 0) return;
     Add64(&lbl_805FB7B8, &lbl_805FB7BC, 1);
     if (InHeap(lbl_8047CAC0, 0x37C, 0x384, b)) {
         fn_801EF070(lbl_8047CAC0, b);
@@ -280,7 +280,7 @@ void* EventPost(s32 id, void* sender) {
             var_r29 = *(u16*)(child + 0x32);
             var_r30 = (*(u32*)(*(u8**)(target + 0x4) + 0x1C) >> 3) & 1;
             if (lbl_805FB970 != 0 && lbl_805FB974 != 0) {
-                var_r28 = fn_801B5A60(target);
+                var_r28 = Entity_GetZoneResourceIndex(target);
             } else {
                 var_r28 = 0;
             }
@@ -470,7 +470,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2) {
 // 0x801EC880
 // Finds the index of the 0xC8-byte entry (array at +4, count at +0) whose first word equals key.
 // Returns -1 when none matches.
-s32 fn_801EC880(u8* tbl, u32 key) {
+s32 AttachedEffects_FindRecord(u8* tbl, u32 key) {
     s32 n = *(s32*)tbl;
     u32 off = 0;
     s32 idx = 0;

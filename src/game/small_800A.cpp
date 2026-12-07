@@ -14,7 +14,7 @@ u8*   GameEntity_Delete(u8* p, s32 del);                               // 0x8006
 u8*   PathTrackPiece_Delete(u8* p, s32 del);                               // 0x800C40C0 (deleting dtor)
 u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);            // 0x800C407C (base ctor)
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 void* fn_80209814(void* v);                                      // 0x80209814
 void  SawBlade_SendEvent(u8* p, u32 a);                                 // 0x800A71C8
 void  SawBlade_UpdateNeedle(u8* p);                                        // 0x800A75C8
@@ -224,7 +224,7 @@ void fn_800A5F8C(u8* p) {
     if (*(u8*)(p + 0x266) == 0) return;
     *(u8*)(p + 0x266) = 0;
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-extern u8 lbl_804DD100[];   // bump pool block (see fn_801EE334 / fn_801EE38C)
+extern u8 lbl_804DD100[];   // bump pool block (see BumpPool_Advance / fn_801EE38C)
 extern u8 lbl_805FB868[];   // holds a function pointer (called with the code, see fn_801DC430)
 extern u8 lbl_805FB900[];   // holds a pointer to an object whose first word is a function pointer
 
@@ -11,7 +11,7 @@ extern "C" {
 void* MemAllocDefault(u32 size);                 // 0x801D4650
 void  BufferFree(void* p);                       // 0x801D4980
 s32   fn_801EE38C(u8* a3);                       // 0x801EE38C
-s32   fn_801EE334(u8* pool, s32 size);           // 0x801EE334
+s32   BumpPool_Advance(u8* pool, s32 size);           // 0x801EE334
 
 // 0x801DC430
 // Maps a code to a category: -2 for 10, 0 for codes not in the table, 1 or 4 for the ranges
@@ -102,7 +102,7 @@ static s32 PoolAllocAligned(s32 size, s32 align) {
     s32 pad = 0;
     s32 low = (align - 1) & cur;
     if (low != 0) pad = align - low;
-    s32 base = fn_801EE334(lbl_804DD100, size + pad);
+    s32 base = BumpPool_Advance(lbl_804DD100, size + pad);
     if (base == 0) return 0;
     return base + pad;
 }

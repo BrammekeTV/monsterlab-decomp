@@ -54,12 +54,12 @@ void  fn_80133840(u8* world, s32 zone);                                // 0x8013
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 BOOL  fn_801C6634(u8* col);                                            // 0x801C6634
-s32   fn_801C71EC(u8* key);                                            // 0x801C71EC
-u32   fn_801D3A84(s32 n);                                              // 0x801D3A84
-void* fn_801D40E0(s32 n);                                              // 0x801D40E0
+s32   WaypointRef_IsValid(u8* key);                                            // 0x801C71EC
+u32   Zone_GetMemoryBudget(s32 n);                                              // 0x801D3A84
+void* MemAllocCounted(s32 n);                                              // 0x801D40E0
 s32   fn_801E5F48(u8* pool, const char* name, u32 hash);               // 0x801E5F48
 s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E6040
-s32   fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
+s32   SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
 
 void* fn_80209814(void* v);                                            // 0x80209814
 
@@ -157,7 +157,7 @@ void fn_801E93EC(u8* list, u8* entry) {
 // 0x801ED2FC
 // Kind of a node reference: 1 when bit 7 of the first byte is set, else its low nibble.
 // The reference word is read as a whole so the code does not depend on byte order.
-u32 fn_801ED2FC(u8* a3) {
+u32 NodeRef_GetKind(u8* a3) {
     return NodeRefKind(NodeRefWord(a3));
 }
 
@@ -165,7 +165,7 @@ u32 fn_801ED2FC(u8* a3) {
 // Validates a reference record: type 8 is always valid, type 2 needs a valid 3-byte key (falling
 // back to the default key), type 3 needs a valid color record. 0xFFFF in the second field is invalid.
 // The reference word is read as a whole so the code does not depend on byte order.
-s32 fn_801ED368(u8* ref) {
+s32 NodeRef_IsValid(u8* ref) {
     u32 w = NodeRefWord(ref);
     if (NodeRefKind(w) == 8) return 1;
     if (NodeRefHalf2(w) == 0xFFFF) return 0;
@@ -180,7 +180,7 @@ s32 fn_801ED368(u8* ref) {
             *(u16*)(key + 2) = NodeRefHalf2(w);
         }
         u8 key2[4];
-        if (fn_801C71EC(key) != 0) {
+        if (WaypointRef_IsValid(key) != 0) {
             key2[0] = key[0];
             key2[1] = key[1];
             *(u16*)(key2 + 2) = *(u16*)(key + 2);
@@ -189,7 +189,7 @@ s32 fn_801ED368(u8* ref) {
             key2[1] = lbl_805FB710[1];
             *(u16*)(key2 + 2) = *(u16*)(lbl_805FB710 + 2);
         }
-        if (fn_801C71EC(key2) == 0) return 0;
+        if (WaypointRef_IsValid(key2) == 0) return 0;
     }
     if (NodeRefKind(w) == 3) {
         u8 col[4];
@@ -384,7 +384,7 @@ void PreloadLevel(u32 a0) {
     u8* gs = GetGlobalSettings();
     s32 total = *(s32*)(gs + 0x6C) + *(s32*)(gs + 0x68) + *(s32*)(gs + 0x70) + *(s32*)(gs + 0x74) + *(s32*)(gs + 0x78) +
                 *(s32*)(gs + 0x7C) + *(s32*)(gs + 0x80) + *(s32*)(gs + 0x84);
-    u32 budget = fn_801D3A84(total + 1);
+    u32 budget = Zone_GetMemoryBudget(total + 1);
     u32 dst = gZoneBase[total + 1];
     for (s32 pass = 0; pass < 4; pass++) {
         u32 hash = (u32)-1;
@@ -409,7 +409,7 @@ void PreloadLevel(u32 a0) {
             fn_80133840(gWorldState, t2 + 1);
             fn_80133698(gWorldState, *(s32*)(GetGlobalSettings() + 0x68) + 1);
         }
-        fn_801E6374(gIdPool, name, (u8*)sir, dst, need, (s32)hash);
+        SirLoader_QueueAsyncLoad(gIdPool, name, (u8*)sir, dst, need, (s32)hash);
         dst += need;
         budget -= need;
     }
@@ -452,7 +452,7 @@ void InitProgressScreen(u32 a0) {
     (*(Fn*)(*(u8**)(ctl + 0x138) + vslot))(ctl, 2);
     SetHitBoxes(0);
     if (lbl_805FBBAC == NULL) {
-        void* p = fn_801D40E0(1);
+        void* p = MemAllocCounted(1);
         if (p != NULL) p = fn_80209814(p);
         lbl_805FBBAC = p;
     }

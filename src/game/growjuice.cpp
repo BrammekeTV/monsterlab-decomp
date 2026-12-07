@@ -138,7 +138,7 @@ u8* fn_801B3308(void);                        // 0x801B3308
 
 void fn_801B3378(u8* p, u8* key);             // 0x801B3378
 
-void* fn_801D40E0(s32 n);                     // 0x801D40E0
+void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
 void* fn_80209814(void* v);                   // 0x80209814
 
@@ -234,7 +234,7 @@ u32   fn_800B1464(u8* p);                                          // 0x800B1464
 
 BOOL  PadButtonPressedEdge(s32 button);                                     // 0x80147554
 
-u32   fn_801EC880(u8* p, u32 hash);                                // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                // 0x801EC880
 
 extern f32 lbl_80346CC0[];   // 0x80346CC0
 
@@ -365,7 +365,7 @@ static void SetSubFlags(u8* sub) {
 // Creates the voice SFX handle once, then switches it off.
 static void ResetVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -981,7 +981,7 @@ void GrowJuice_ResetGame(u8* arg0) {
     PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
     PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -1568,7 +1568,7 @@ void GrowJuiceWeapon_UpdateRounds(u8* arg0, f32 dt) {
             u8* cam = fn_8006FBDC();
             *(void**)(slot + 0x298) = *(void**)(arg0 + 0x294);
             u8* tbl = arg0 + 0x94;
-            u8* entry = *(u8**)(tbl + 0x4) + fn_801EC880(tbl, 0xCD7726D5u) * 0xC8;
+            u8* entry = *(u8**)(tbl + 0x4) + AttachedEffects_FindRecord(tbl, 0xCD7726D5u) * 0xC8;
             f32 pt[3];
             f32 out[3];
             pt[0] = *(f32*)(entry + 0x5C);

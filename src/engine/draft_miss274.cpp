@@ -52,7 +52,7 @@ extern "C" {
 // 0x801D603C
 // Draws the screen fader: when the fader is initialized and its alpha is not ~0, sets up the render
 // state, writes the fader colour into the four vertex colour slots and draws it.
-void fn_801D603C(void) {
+void Fader_Draw(void) {
     if (lbl_805FB7F0 == 0 || lbl_805FB7FC == 1) return;
     if (*(void**)lbl_805FB7F8 == NULL) return;
     f32 alpha = *(f32*)(lbl_8047D248 + 0xC);

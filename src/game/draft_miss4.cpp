@@ -180,7 +180,7 @@ void FrameFx_FlagById(u8* arg0, s32 arg1) {
 // 0x8018BEA4
 // Advances an animation clock: scales the time by the anim length (wrapped into 0..length), stores
 // it at +0x24 of the playback state and runs the three update steps (the first only on wrap).
-void fn_8018BEA4(u8* arg0, f32 farg0) {
+void AnimPlayer_SetTimeFraction(u8* arg0, f32 farg0) {
     u8* obj = *(u8**)arg0;
     if (obj == NULL) {
         return;
@@ -226,7 +226,7 @@ void* fn_801DA758(void* v) {
 // 0x801EB7A4
 // Pool constructor: clamps the parameters, derives the block size from the item size/alignment and
 // builds the free list. Returns the pool.
-u8* fn_801EB7A4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+u8* NodePool_Construct(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(u8*)(arg0 + 0x20) = (u8)arg4;
     *(s32*)(arg0 + 0x24) = 0;
     if (arg2 < 0x10) {
@@ -295,7 +295,7 @@ void* fn_801EB94C(void* p) {
 // 0x801ECFA0
 // Releases the 8 effect handles of the given entry (0xC8-byte entries, base at +4, count at +0):
 // each non-null handle at +0x88 is returned to the effect manager and the slots cleared.
-void fn_801ECFA0(u8* arg0, s32 arg1) {
+void AttachedEffects_ReleaseRecord(u8* arg0, s32 arg1) {
     if (arg1 >= 0 && arg1 < *(s32*)arg0) {
         s32 base = arg1 * 0xC8;
         s32 off = 0;
@@ -315,7 +315,7 @@ void fn_801ECFA0(u8* arg0, s32 arg1) {
 // 0x801ED6E4
 // Resolves a packed zone/index reference (kind in the low nibble of byte 0, kind 5 carries zone in
 // byte 1 and index in the low byte of the halfword at +2) to the pointer in the zone's table.
-u8* fn_801ED6E4(u8* arg0) {
+u8* NodeRef_GetZoneObject(u8* arg0) {
     u32 kind = 1;
     u8 index = 0;
     u8 zone = 0;
@@ -377,7 +377,7 @@ void HomeButtonIcon_UpdateFade(void) {
 
 // 0x801B4308
 // Formats "%s: %s" (buffer, text) into the buffer's tail at +0x60 (0x5F bytes) and terminates it.
-void fn_801B4308(u8* arg0, const char* arg1) {
+void DebugMenu_FormatLabel(u8* arg0, const char* arg1) {
     *(u8*)(arg0 + 0xBF) = 0;
     snprintf((char*)(arg0 + 0x60), 0x5F, lbl_805F9558, (char*)arg0, arg1);
 }

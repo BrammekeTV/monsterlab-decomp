@@ -15,7 +15,7 @@ void EulerToQuat(Quat* out, const Vec3* euler);
 void ScopedLockCtor(ScopedLock* l);                                   // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                        // 0x801F53B0
 
-void* fn_801D40E0(s32 n);                                             // 0x801D40E0 (operator new)
+void* MemAllocCounted(s32 n);                                             // 0x801D40E0 (operator new)
 
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)
 
@@ -71,19 +71,19 @@ void fn_8006FD18(void) {
     lbl_805FB124 = LabExperimentGrade((u8*)gLab);
     u8* obj;
     switch (lbl_803C4298[0x1C]) {
-    case 8:  obj = (u8*)fn_801D40E0(0xA48);  if (obj != NULL) obj = fn_800B2384(obj); lbl_805FB134 = obj; break;
-    case 9:  obj = (u8*)fn_801D40E0(0x1C4);  if (obj != NULL) obj = fn_80099AF4(obj); lbl_805FB134 = obj; break;
-    case 12: obj = (u8*)fn_801D40E0(0x3B0);  if (obj != NULL) obj = fn_8007D4DC(obj); lbl_805FB134 = obj; break;
-    case 13: obj = (u8*)fn_801D40E0(0x83C);  if (obj != NULL) obj = fn_80086BE8(obj); lbl_805FB134 = obj; break;
-    case 15: obj = (u8*)fn_801D40E0(0x3D14); if (obj != NULL) obj = fn_800D02C0(obj); lbl_805FB134 = obj; break;
-    case 16: obj = (u8*)fn_801D40E0(0x738);  if (obj != NULL) obj = fn_800A79A0(obj); lbl_805FB134 = obj; break;
-    case 19: obj = (u8*)fn_801D40E0(0x48C);  if (obj != NULL) obj = fn_800B9AA0(obj); lbl_805FB134 = obj; break;
-    case 21: obj = (u8*)fn_801D40E0(0x6E4);  if (obj != NULL) obj = fn_800940BC(obj); lbl_805FB134 = obj; break;
-    case 22: obj = (u8*)fn_801D40E0(0x828);  if (obj != NULL) obj = fn_8008ED38(obj); lbl_805FB134 = obj; break;
-    case 23: obj = (u8*)fn_801D40E0(0xD04);  if (obj != NULL) obj = fn_8009F8E8(obj); lbl_805FB134 = obj; break;
-    case 25: obj = (u8*)fn_801D40E0(0x6E0);  if (obj != NULL) obj = fn_800756E0(obj); lbl_805FB134 = obj; break;
-    case 26: obj = (u8*)fn_801D40E0(0x3C10); if (obj != NULL) obj = fn_800CE480(obj); lbl_805FB134 = obj; break;
-    case 27: obj = (u8*)fn_801D40E0(0x111C); if (obj != NULL) obj = fn_80077D1C(obj); lbl_805FB134 = obj; break;
+    case 8:  obj = (u8*)MemAllocCounted(0xA48);  if (obj != NULL) obj = fn_800B2384(obj); lbl_805FB134 = obj; break;
+    case 9:  obj = (u8*)MemAllocCounted(0x1C4);  if (obj != NULL) obj = fn_80099AF4(obj); lbl_805FB134 = obj; break;
+    case 12: obj = (u8*)MemAllocCounted(0x3B0);  if (obj != NULL) obj = fn_8007D4DC(obj); lbl_805FB134 = obj; break;
+    case 13: obj = (u8*)MemAllocCounted(0x83C);  if (obj != NULL) obj = fn_80086BE8(obj); lbl_805FB134 = obj; break;
+    case 15: obj = (u8*)MemAllocCounted(0x3D14); if (obj != NULL) obj = fn_800D02C0(obj); lbl_805FB134 = obj; break;
+    case 16: obj = (u8*)MemAllocCounted(0x738);  if (obj != NULL) obj = fn_800A79A0(obj); lbl_805FB134 = obj; break;
+    case 19: obj = (u8*)MemAllocCounted(0x48C);  if (obj != NULL) obj = fn_800B9AA0(obj); lbl_805FB134 = obj; break;
+    case 21: obj = (u8*)MemAllocCounted(0x6E4);  if (obj != NULL) obj = fn_800940BC(obj); lbl_805FB134 = obj; break;
+    case 22: obj = (u8*)MemAllocCounted(0x828);  if (obj != NULL) obj = fn_8008ED38(obj); lbl_805FB134 = obj; break;
+    case 23: obj = (u8*)MemAllocCounted(0xD04);  if (obj != NULL) obj = fn_8009F8E8(obj); lbl_805FB134 = obj; break;
+    case 25: obj = (u8*)MemAllocCounted(0x6E0);  if (obj != NULL) obj = fn_800756E0(obj); lbl_805FB134 = obj; break;
+    case 26: obj = (u8*)MemAllocCounted(0x3C10); if (obj != NULL) obj = fn_800CE480(obj); lbl_805FB134 = obj; break;
+    case 27: obj = (u8*)MemAllocCounted(0x111C); if (obj != NULL) obj = fn_80077D1C(obj); lbl_805FB134 = obj; break;
     default: break;
     }
 

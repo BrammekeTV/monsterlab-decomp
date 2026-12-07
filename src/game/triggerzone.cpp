@@ -57,11 +57,11 @@ u32  RandomU32(void);                                                           
 
 void AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);                                             // 0x800602E8
 
-u8*  fn_801C6BCC(u8* key);                                                                    // 0x801C6BCC
+u8*  WaypointRef_GetRecord(u8* key);                                                                    // 0x801C6BCC
 
 void fn_801C6C80(u8* out, u8* rec, u8* color, u8* obj);                                       // 0x801C6C80 (4th arg: object pointer in these callers)
 
-s32  fn_801C71EC(u8* key);                                                                    // 0x801C71EC
+s32  WaypointRef_IsValid(u8* key);                                                                    // 0x801C71EC
 
 void fn_801ED34C(u8* arg0, s32 arg1);                                                         // 0x801ED34C
 
@@ -85,7 +85,7 @@ s32    SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);    
 
 void   Entity_HandleEvent(u8* obj, u8* event);                                                    // 0x801B5D94
 
-u8*    fn_801BE620(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5);          // 0x801BE620
+u8*    Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5);          // 0x801BE620
 }
 
 struct Character;
@@ -329,10 +329,10 @@ void TriggerZone_OnEnter(u8* arg0, u8* arg1) {
     }
 
     if ((*(s32*)(arg0 + 0x1B0) & 0x10) && (*(s32*)(*(u8**)(arg1 + 0x4) + 0x1C) & 0x20) &&
-        fn_801C71EC(arg0 + 0x1FC) != 0) {
+        WaypointRef_IsValid(arg0 + 0x1FC) != 0) {
         u8 key[4];
         Key4(key, arg0 + 0x1FC);
-        u8* rec = fn_801C6BCC(key);
+        u8* rec = WaypointRef_GetRecord(key);
         if (rec != NULL) {
             u8 pick[4];
             u8 out[4];
@@ -342,7 +342,7 @@ void TriggerZone_OnEnter(u8* arg0, u8* arg1) {
             sel[1] = 0;
             *(u16*)(sel + 2) = 0xFFFF;
             fn_801C6C80(out, rec, sel, arg1);
-            if (fn_801C71EC(out) != 0) {
+            if (WaypointRef_IsValid(out) != 0) {
                 pick[0] = 0;
                 pick[1] = 0;
                 *(u16*)(pick + 2) = 0xFFFF;
@@ -683,7 +683,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
             pos[1] = *(f32*)(arg0 + 0x198);
             pos[2] = *(f32*)(arg0 + 0x19C);
             if (*(u8**)(p + 0x17C) == NULL) {
-                u8* e = fn_801BE620(lbl_8047C790, *(u32*)(arg0 + 0x16C), pos, pos, 0, 0);
+                u8* e = Lightning_CreateStrand(lbl_8047C790, *(u32*)(arg0 + 0x16C), pos, pos, 0, 0);
                 *(u8**)(p + 0x17C) = e;
                 if (e != NULL) TriggerZone_BuildJitteredBeam(arg0, e);
             }

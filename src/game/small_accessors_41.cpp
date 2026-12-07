@@ -4,7 +4,7 @@
 
 struct RendVideo;
 
-extern "C" void fn_801B4308(u8*, char*);
+extern "C" void DebugMenu_FormatLabel(u8*, char*);
 
 extern "C" s32  CharacterPlayLimbAnim(void*, char*, s32, s32);
 
@@ -87,7 +87,7 @@ extern "C" s32 IsOnlineBattle(void) { return lbl_805FBBD9; }
 extern "C" void CombatOMatic_OwnerNameText(u8* a3) {
     u8* o = *(u8**)(a3 + 0xD4);
     u8* who = *(u8**)(gBattle + *(s32*)(o + 4) * 4 + 0xA00);
-    fn_801B4308(a3, (char*)(*(u8**)(who + 0x20) + 0xC));
+    DebugMenu_FormatLabel(a3, (char*)(*(u8**)(who + 0x20) + 0xC));
 }
 
 // 0x8004D2B8

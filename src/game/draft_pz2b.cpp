@@ -19,9 +19,9 @@ extern s32 lbl_805FBA60;            // 0x805FBA60
 extern s32 lbl_805FBA64;            // 0x805FBA64
 extern s32 lbl_805FBA68;            // 0x805FBA68
 extern u32 lbl_805FBA78;            // 0x805FBA78 (value stored by HomeButtonIcon_Init)
-extern void* lbl_805FBA90;          // 0x805FBA90 (allocated block freed by fn_801FD1F0)
-extern void* lbl_805FBADC;          // 0x805FBADC (buffer freed by fn_801FD1F0)
-extern u8  lbl_805FBAB8;            // 0x805FBAB8 (flag byte cleared by fn_801FD1F0)
+extern void* lbl_805FBA90;          // 0x805FBA90 (allocated block freed by Audio_Teardown)
+extern void* lbl_805FBADC;          // 0x805FBADC (buffer freed by Audio_Teardown)
+extern u8  lbl_805FBAB8;            // 0x805FBAB8 (flag byte cleared by Audio_Teardown)
 extern s32 lbl_805FBAE0;            // 0x805FBAE0 (re-entrancy guard, set to 1 while a slot op runs)
 extern u8  lbl_8051DAD0[];          // 0x8051DAD0 (state block; +0xB4 checked by fn_801FD904)
 extern u8  lbl_8051E600[];          // 0x8051E600 (object passed to fn_80234418)
@@ -116,7 +116,7 @@ void HomeButtonIcon_Init(u32 arg0) {
 // Tears down the audio resources, if the object at arg0 is flagged as active.
 // The original also has a branch that would call WPADControlSpeaker with a 5 stored into
 // lbl_8051E680+0x24, but it tests the constant 0 and is never taken, so it is omitted.
-void fn_801FD1F0(void* arg0) {
+void Audio_Teardown(void* arg0) {
     u8* self = (u8*)arg0;
     s32 prev;
 

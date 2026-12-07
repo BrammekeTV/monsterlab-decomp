@@ -5,9 +5,9 @@
 
 extern "C" {
 u32  RandomU32(void);
-void fn_80182ABC(u8* p);
-void fn_80183CFC(u8* p);
-void fn_80183E88(u8* p);
+void SgDrawQueue_Init(u8* p);
+void SgDrawQueue_Flush(u8* p);
+void SgDrawQueue_Free(u8* p);
 void fn_80184C18(u8* p, s32 b);
 void fn_80185988(u8* p);
 void fn_80171228(s32 a, s32 b, s32 c, f32 scale);
@@ -147,7 +147,7 @@ void fn_80185A64(u8* arg0, s32 arg1) {
 
     temp_r31 = *(s32*)(lbl_80412B20 + 0x30);
     if (temp_r31 == 0) {
-        fn_80182ABC(lbl_80412B20);
+        SgDrawQueue_Init(lbl_80412B20);
     }
     fn_80184C18(arg0, arg1);
     fn_80185988(arg0);
@@ -161,8 +161,8 @@ void fn_80185A64(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x60) = 0;
     *(s32*)(arg0 + 0x64) = 0;
     if (temp_r31 == 0) {
-        fn_80183CFC(lbl_80412B20);
-        fn_80183E88(lbl_80412B20);
+        SgDrawQueue_Flush(lbl_80412B20);
+        SgDrawQueue_Free(lbl_80412B20);
     }
 }
 

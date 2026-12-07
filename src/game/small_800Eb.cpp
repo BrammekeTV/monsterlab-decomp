@@ -22,7 +22,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void* CharacterFind(s32 id);                                    // 0x800E876C
 u8*   fn_80021750(void);                                        // 0x80021750
 s32   fn_801ED538(u8* a3);
-u8*   fn_801ED6E4(u32 a0);
+u8*   NodeRef_GetZoneObject(u32 a0);
 void* EntityHandle_Resolve(void* anim, s32 a);
 
 // 0x800E435C
@@ -61,7 +61,7 @@ void fn_800E4C70(u8* p) {
 // 0x800E4E48
 // Returns the handle reached through obj->+0x58 chain, as the prop lookup.
 u32 CIAnimatedPropGetProp(u32 a0) {
-    u8* p = fn_801ED6E4(a0);
+    u8* p = NodeRef_GetZoneObject(a0);
     s32 h = fn_801ED538(p + 0x58);
     return (u32)EntityHandle_Resolve(&h, 0);  // lint:ok 32-bit build: returns an object pointer, truncation addressed with the x64 layout work
 }
@@ -69,7 +69,7 @@ u32 CIAnimatedPropGetProp(u32 a0) {
 // 0x800E61B0
 // Returns 1 when (value at +0x98 - value at +0xA0) lies strictly between two constants.
 u32 CIPannerAtZero(u32 a0) {
-    u8* p = (u8*)fn_801ED6E4(a0);
+    u8* p = (u8*)NodeRef_GetZoneObject(a0);
     f32 d = *(f32*)(p + 0x98) - *(f32*)(p + 0xa0);
     if (d > lbl_805FEAE4 && d < lbl_805FEAE8) return 1;
     return 0;

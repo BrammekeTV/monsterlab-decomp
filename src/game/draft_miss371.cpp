@@ -64,7 +64,7 @@ s32 fn_8016F740(f32* a, f32* b) {
 // 0x80182ABC
 // Resets the record at obj: the active flag at +0x30 is set, the memory pools are allocated
 // (+0x0, +0x2C, +0x28 and four slots at +0x8), and the matching counters are cleared.
-void fn_80182ABC(u8* obj) {
+void SgDrawQueue_Init(u8* obj) {
     *(s32*)(obj + 0x30) = 1;
     fn_80142EE8();
     *(void**)(obj + 0x0) = fn_80142EEC(0x90000);
@@ -82,7 +82,7 @@ void fn_80182ABC(u8* obj) {
 // 0x80183E88
 // Frees the four slots at +0x8 and the pools at +0x28, +0x2C and +0x0, clears them and
 // the active flag at +0x30.
-void fn_80183E88(u8* obj) {
+void SgDrawQueue_Free(u8* obj) {
     for (s32 i = 0; i < 4; i++) {
         fn_80142EF0(*(u8**)(obj + 0x8 + i * 4));
         *(void**)(obj + 0x8 + i * 4) = NULL;

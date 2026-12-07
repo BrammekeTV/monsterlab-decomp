@@ -295,9 +295,9 @@ void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);               /
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);                                  // 0x801456E4
 
-s32   fn_8018BDE0(u8* p, s32 key);                                              // 0x8018BDE0
+s32   Skeleton_FindBoneByHash(u8* p, s32 key);                                              // 0x8018BDE0
 
-u32   fn_801EC880(u8* p, u32 hash);                                             // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                             // 0x801EC880
 
 extern f32 lbl_80346FC0[];         // 0x80346FC0 (float table)
 
@@ -329,7 +329,7 @@ void GrowJuice_DamageHeart(u8* a3);                       // 0x800AA684
 
 void GrowJuiceProjectile_ReleaseTrails(void* p);                      // 0x800ABA44
 
-void fn_801EC8C4(u8* p, u32 a, u32 b);
+void AttachedEffects_Start(u8* p, u32 a, u32 b);
 
 extern u8*  lbl_805FB170;                       // 0x805FB170 (tentacle in berserk state)
 
@@ -381,7 +381,7 @@ extern f32 lbl_805FDB98;                                          // 1.25f
 
 extern f32 lbl_805FDB9C;                                          // 1.75f
 
-void    fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);
+void    AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);
 
 extern f32        lbl_80346C70[];
 }
@@ -432,7 +432,7 @@ extern char  lbl_803C7120[];   // 0x803C7120 (monster name buffer)
 
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                         // 0x801B161C
 
-u8*   fn_801B1724(u8* p, u32 key);                                         // 0x801B1724
+u8*   ChildNodes_FindByHash(u8* p, u32 key);                                         // 0x801B1724
 
 extern const f32 lbl_80346A28[];     // 0x80346A28
 
@@ -573,7 +573,7 @@ extern "C++" u8* lbl_805FAF88;                   // loaded part image object (re
 extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
 
 extern "C" {
-u8* fn_801D40E0(s32);  // 0x801D40E0 (alloc)
+u8* MemAllocCounted(s32);  // 0x801D40E0 (alloc)
 
 u8*   SaveGetCurrentMonster(u8* s);
 
@@ -631,7 +631,7 @@ s32   BrazierWand_IsFull(u8* a);                                        // 0x800
 
 void  fn_8020A398(s32 handle);                                   // 0x8020A398
 
-void  fn_801ECFA0(u8* p, s32 idx);                               // 0x801ECFA0
+void  AttachedEffects_ReleaseRecord(u8* p, s32 idx);                               // 0x801ECFA0
 
 f32   AnimGetFrame(void* anim, f32 fps);                         // 0x8018C014
 
@@ -1014,7 +1014,7 @@ void PartDbGetDef(PartDef* out, GameDb* db, s32 index);   // 0x80216838
 
 s32 TextIdFromHash(u32 hash);              // 0x80120D34: -1 if unknown
 
-f32 fn_801BFE38(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);  // 0x801BFE38
+f32 SegmentSegmentDistSq(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);  // 0x801BFE38
 
 extern f32 lbl_805FE06C;       // 0x805FE06C (epsilon)
 
@@ -1320,9 +1320,9 @@ s32 PartsBook_FindRecordIndex(s32 a, s32 b, s32 c);  // 0x80120990
 
 u8* RecipesBook_Init(u8* p);  // 0x8011F410
 
-u32 fn_801E65B8(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 val);  // 0x801E65B8
+u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 val);  // 0x801E65B8
 
-u32 fn_801E6934(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags);  // 0x801E6934
+u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags);  // 0x801E6934
 
 extern "C" {
 void fn_8011813C(u8* arg0);  // 0x8011813C
@@ -1733,11 +1733,11 @@ static void ReleaseRef(u8* tex) {
     if (n == 0) TextureRelease(tex);
 }
 
-// Runs fn_801ECFA0 for the three effect slots of the monster record list at +0x94.
+// Runs AttachedEffects_ReleaseRecord for the three effect slots of the monster record list at +0x94.
 static void ClearEffectSlots(u8* list) {
-    fn_801ECFA0(list, fn_801EC880(list, 0x53B643B8u));
-    fn_801ECFA0(list, fn_801EC880(list, 0x37B4DA5Bu));
-    fn_801ECFA0(list, fn_801EC880(list, kHashProjection));
+    AttachedEffects_ReleaseRecord(list, AttachedEffects_FindRecord(list, 0x53B643B8u));
+    AttachedEffects_ReleaseRecord(list, AttachedEffects_FindRecord(list, 0x37B4DA5Bu));
+    AttachedEffects_ReleaseRecord(list, AttachedEffects_FindRecord(list, kHashProjection));
 }
 
 // Calls slot 0x2C of the table pointed to by obj+0x138.
@@ -1748,7 +1748,7 @@ static inline void CallSlot2C(u8* obj, s32 arg) {
 // Creates the voice SFX handle lbl_805FBBAC once (see small_801Dc.cpp).
 static void EnsureVoiceSfxHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -1931,7 +1931,7 @@ extern "C" {
 // monster list (-1 if absent), the monster count and the "%d/%d" counter text.
 void Troublescope_Init(void) {
     if (lbl_805FAF80 != NULL) return;
-    u8* t = (u8*)fn_801D40E0(0x3C);
+    u8* t = (u8*)MemAllocCounted(0x3C);
     if (t != NULL) *(s32*)(t + 0x4) = 0;
     lbl_805FAF80 = t;
     *(s32*)(t + 0x8) = 0;
@@ -3985,13 +3985,13 @@ void RobotEvolutionRobot_Finish(u8* arg0) {
 void RobotEvolutionRobot_ShowCountdown(u8* arg0) {
     UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x15726E29u);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
     PlaySound(0xF6127B57u, 0, 0, 0, 0, 0);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -3999,9 +3999,9 @@ void RobotEvolutionRobot_ShowCountdown(u8* arg0) {
     *(s32*)(arg0 + 0x24) = PlaySound(0x7E9A2u, 0, 0, 0, 0, 0);
     if (mon != NULL) {
         u8* list = mon + 0x94;
-        fn_801EC8C4(list, fn_801EC880(list, 0x53B643B8u), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, 0x37B4DA5Bu), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, kHashProjection), 0xA80D43C2u);
+        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x53B643B8u), 0x1833D84Cu);
+        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x37B4DA5Bu), 0x1833D84Cu);
+        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, kHashProjection), 0xA80D43C2u);
     }
 }
 
@@ -4025,9 +4025,9 @@ void RobotEvolutionRobot_HideCountdown(u8* arg0) {
     u8* sub = *(u8**)(arg0 + 0x4);
     if (sub != NULL) {
         u8* tbl = sub + 0x94;
-        fn_801ECFA0(tbl, (s32)fn_801EC880(tbl, 0x53B643B8u));
-        fn_801ECFA0(tbl, (s32)fn_801EC880(tbl, 0x37B4DA5Bu));
-        fn_801ECFA0(tbl, (s32)fn_801EC880(tbl, 0x8B9BD519u));
+        AttachedEffects_ReleaseRecord(tbl, (s32)AttachedEffects_FindRecord(tbl, 0x53B643B8u));
+        AttachedEffects_ReleaseRecord(tbl, (s32)AttachedEffects_FindRecord(tbl, 0x37B4DA5Bu));
+        AttachedEffects_ReleaseRecord(tbl, (s32)AttachedEffects_FindRecord(tbl, 0x8B9BD519u));
     }
 }
 
@@ -4102,9 +4102,9 @@ void RobotEvolutionExperiment_RobotShowAnswer(u8* self) {
     u8* obj = *(u8**)(entry + 0x4);
     if (obj != NULL) {
         u8* list = obj + 0x94;
-        fn_801EC8C4(list, fn_801EC880(list, 0x53B643B8u), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, 0x37B4DA5Bu), 0x1833D84Cu);
-        fn_801EC8C4(list, fn_801EC880(list, kHashProjection), 0xA80D43C2u);
+        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x53B643B8u), 0x1833D84Cu);
+        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x37B4DA5Bu), 0x1833D84Cu);
+        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, kHashProjection), 0xA80D43C2u);
     }
 }
 
@@ -4512,7 +4512,7 @@ void ReactorShell_Init(u8* p, u8* def, u8* owner, s32 idx) {
     SysSprintf(name, "shell_%d", idx + 1);
     u32 hash = StringHash(name);
     u8* obj = *(u8**)p;
-    *(s32*)(p + 4) = fn_8018BDE0((*(VGetPtrFn*)(*(u8**)obj + 0x10))(obj), (s32)hash);
+    *(s32*)(p + 4) = Skeleton_FindBoneByHash((*(VGetPtrFn*)(*(u8**)obj + 0x10))(obj), (s32)hash);
     obj = *(u8**)p;
     s32 n = *(s32*)(p + 4);
     u8* tab = *(u8**)(*(VGetPtrFn*)(*(u8**)obj + 0x10))(obj);
@@ -4623,7 +4623,7 @@ void ReactorFastener_Init(u8* p, u8* owner, s32 a, s32 b) {
     if (kind == 0) c = 0x73;
     char name[16];
     SysSprintf(name, "shell_%d_%cLoc%d", a + 1, c, b + 1);
-    *(u32*)(p + 0x268) = fn_801EC880(owner + 0x94, StringHash(name));
+    *(u32*)(p + 0x268) = AttachedEffects_FindRecord(owner + 0x94, StringHash(name));
     ReactorFastener_SetLeakLevel(p, 0);
     ReactorFastener_UpdatePose(p);
     f32 r = 2.3283064e-10f * (f32)RandomU32();
@@ -5298,7 +5298,7 @@ s32 GrowJuiceSeed_TestHitPoint(u8* p, f32* a, f32* out) {
     f32 w4 = k26C - k270;
     vB[2] = (q2 + w4) - q2;
 
-    f32 ret = fn_801BFE38((u8*)vA, vB, (u8*)(a + 8), (u8*)d, NULL, NULL);
+    f32 ret = SegmentSegmentDistSq((u8*)vA, vB, (u8*)(a + 8), (u8*)d, NULL, NULL);
     f32 sum = f31 + f30;
     if (ret <= sum * sum) {
         if (out != NULL) {
@@ -5355,7 +5355,7 @@ u8* GrowJuiceLauncher_Delete(u8* p, s32 del) {
 // 0x800ACDE0
 // Stores the key looked up in the table at +0x94 plus three parameters.
 void GrowJuiceLauncher_Init(u8* obj, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
-    *(s32*)(obj + 0x264) = fn_801EC880(obj + 0x94, arg3);
+    *(s32*)(obj + 0x264) = AttachedEffects_FindRecord(obj + 0x94, arg3);
     *(u32*)(obj + 0x268) = arg1;
     *(u32*)(obj + 0x26C) = arg2;
     *(s32*)(obj + 0x270) = arg4;
@@ -5446,7 +5446,7 @@ void GrowJuiceLauncher_FireSeed(void* a0_) {
     *(u32*)(*(u8**)(*(u8**)(a0 + 0x278) + 0x4) + 0x20) |= 1;
     GrowJuice_SendEventOnce(*(void**)(a0 + 0x278), 0x2AB014A3u);
     *(void**)(a0 + 0x278) = NULL;
-    fn_801EC8C4(a0 + 0x94, (u32) * (s32*)(a0 + 0x264), 0x4A5503CEu);
+    AttachedEffects_Start(a0 + 0x94, (u32) * (s32*)(a0 + 0x264), 0x4A5503CEu);
 }
 
 // 0x800AD130
@@ -5461,7 +5461,7 @@ s32 fn_800AD130(u8* obj, u8* target) {
     in[1] = 0.0f;
     in[0] = 0.0f;
     u8* a = (*(GetFn*)(*(u8**)obj + 0x10))(obj);
-    s32 key = fn_8018BDE0(a, *(s32*)(obj + 0x26C));
+    s32 key = Skeleton_FindBoneByHash(a, *(s32*)(obj + 0x26C));
     u8* b = (*(GetFn*)(*(u8**)obj + 0x10))(obj);
     u8* m = fn_8018C39C(b, key);
     f32 tx = *(f32*)(m + 0x24) + ((*(f32*)(m + 0x18) * in[2]) + ((*(f32*)(m + 0x0) * in[0]) + (*(f32*)(m + 0xC) * in[1])));
@@ -5639,7 +5639,7 @@ void GrowJuiceTentacle_FindNodes(u8* self) {
     if (other != NULL) {
         u8* model = *(u8**)(other + 0x8C);
         if (model != NULL) {
-            u8* b = fn_801B1724(model, kHashBAse);
+            u8* b = ChildNodes_FindByHash(model, kHashBAse);
             if (b != NULL) {
                 *(u8**)(self + 0x35C) = PhysicsBody_FindShapeByKey(b, kHashHead);
             }
@@ -5647,7 +5647,7 @@ void GrowJuiceTentacle_FindNodes(u8* self) {
     }
     base = *(u8**)(self + 0x8C);
     if (base != NULL) {
-        u8* b = fn_801B1724(base, kHashBAse);
+        u8* b = ChildNodes_FindByHash(base, kHashBAse);
         if (b != NULL) {
             *(u8**)(self + 0x334) = PhysicsBody_FindShapeByKey(b, 0x3ED2F7AEu);
             *(u8**)(self + 0x338) = PhysicsBody_FindShapeByKey(b, kHashNode1);
@@ -5851,7 +5851,7 @@ void GrowJuiceTentacle_GoBerserk(void* a0) {
         *(f32*)(csub + 0x3C) = lbl_805FE03C;
         *(f32*)(csub + 0x40) = lbl_805FE03C;
         *(f32*)(csub + 0x44) = lbl_805FE038;
-        fn_801EC8C4(child + 0x94, fn_801EC880(child + 0x94, 0xE2E205E8u), 0xBA5145F9u);
+        AttachedEffects_Start(child + 0x94, AttachedEffects_FindRecord(child + 0x94, 0xE2E205E8u), 0xBA5145F9u);
     }
 }
 
@@ -5872,8 +5872,8 @@ void GrowJuiceTentacle_RecoverFromBerserk(void* a0) {
             *(f32*)(t2 + 0x3C) = 1.0f;
             *(f32*)(t2 + 0x40) = 1.0f;
             *(f32*)(t2 + 0x44) = 1.0f;
-            u32 h = fn_801EC880(c + 0x94, 0xE2E205E8u);
-            fn_801ECDE8(c + 0x94, (s32)h, 0xBA5145F9u, 0);
+            u32 h = AttachedEffects_FindRecord(c + 0x94, 0xE2E205E8u);
+            AttachedEffects_RemoveById(c + 0x94, (s32)h, 0xBA5145F9u, 0);
         }
     }
     lbl_805FB170 = NULL;
@@ -6028,7 +6028,7 @@ s32 GrowJuiceTentacle_SweepParts(u8* arg0, u8* arg1, f32* arg2) {
             seg[0] = *(f32*)(end + 0x14) - *(f32*)(a + 0x14);
             seg[1] = *(f32*)(end + 0x18) - *(f32*)(a + 0x18);
             seg[2] = *(f32*)(end + 0x1C) - *(f32*)(a + 0x1C);
-            f32 d2 = fn_801BFE38(a + 0x14, seg, arg1 + 0x20, (u8*)dir, &t0, &t1);
+            f32 d2 = SegmentSegmentDistSq(a + 0x14, seg, arg1 + 0x20, (u8*)dir, &t0, &t1);
             f32 rr = rMe + rA;
             hit = (d2 <= rr * rr);
             t = lbl_805FE03C;
@@ -6849,7 +6849,7 @@ void GrowJuiceHeart_PlayEffectNear(void* a0_, void* a1_, u32 a2) {
             bestD = d;
         }
     }
-    if (best != -1) fn_801EC8C4(emitters, (u32)best, a2);
+    if (best != -1) AttachedEffects_Start(emitters, (u32)best, a2);
 }
 
 // 0x800F1F04
@@ -8275,16 +8275,16 @@ u8* LabBookSetA_Init(u8* arg0) {
     *(u8**)(arg0 + 0xC) = NULL;
     *(u8**)(arg0 + 0x10) = NULL;
     *(u8**)(arg0 + 0x14) = NULL;
-    u8* p = (u8*)fn_801D40E0(0x54);
+    u8* p = (u8*)MemAllocCounted(0x54);
     if (p != NULL) p = CreaturesBook_Init(p);
     *(u8**)(arg0 + 0x8) = p;
-    p = (u8*)fn_801D40E0(0x14E0);
+    p = (u8*)MemAllocCounted(0x14E0);
     if (p != NULL) p = IngredientsBook_Init(p);
     *(u8**)(arg0 + 0xC) = p;
-    p = (u8*)fn_801D40E0(0x1C);
+    p = (u8*)MemAllocCounted(0x1C);
     if (p != NULL) p = IngredientSelection_Init(p);
     *(u8**)(arg0 + 0x10) = p;
-    p = (u8*)fn_801D40E0(0x2DE8);
+    p = (u8*)MemAllocCounted(0x2DE8);
     if (p != NULL) p = PartsBook_Init(p);
     *(u8**)(arg0 + 0x14) = p;
     return arg0;
@@ -8851,16 +8851,16 @@ u8* LabBookSetB_Init(u8* arg0) {
     *(u8**)(arg0 + 0xC) = NULL;
     *(u8**)(arg0 + 0x10) = NULL;
     *(u8**)(arg0 + 0x14) = NULL;
-    u8* p = (u8*)fn_801D40E0(0x134C);
+    u8* p = (u8*)MemAllocCounted(0x134C);
     if (p != NULL) p = BadgesBook_Init(p);
     *(u8**)(arg0 + 0x8) = p;
-    p = (u8*)fn_801D40E0(0x50);
+    p = (u8*)MemAllocCounted(0x50);
     if (p != NULL) p = StatisticsBook_Init(p);
     *(u8**)(arg0 + 0xC) = p;
-    p = (u8*)fn_801D40E0(0x34);
+    p = (u8*)MemAllocCounted(0x34);
     if (p != NULL) p = QuestLogBook_Init(p);
     *(u8**)(arg0 + 0x10) = p;
-    p = (u8*)fn_801D40E0(0xA68C);
+    p = (u8*)MemAllocCounted(0xA68C);
     if (p != NULL) p = RecipesBook_Init(p);
     *(u8**)(arg0 + 0x14) = p;
     return arg0;
@@ -9439,8 +9439,8 @@ s32 fn_801E6040(u8* arg0, u8* name, s32 key) {
 
 // 0x801E6138
 // Starts loading the named entry into dst. If an earlier request with the same name and flags is
-// pending it is resumed (fn_801E65B8); otherwise the name is hashed and looked up in the file
-// table and the load starts (fn_801E6934).
+// pending it is resumed (SirLoader_BeginLoad); otherwise the name is hashed and looked up in the file
+// table and the load starts (SirLoader_AllocRequest).
 void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags) {
     u8* loader = (u8*)loader_;
     s32 sp10 = 0;
@@ -9448,7 +9448,7 @@ void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags) {
         for (s32 i = 0; i < 8; i++) {
             if (*(s32*)(loader + 0x46C + i * 4) != 0 && (u32)flags == *(u32*)(loader + 0x42C + i * 4) &&
                 strcmp((const char*)(loader + 0x22C + i * 0x40), path) == 0) {
-                void* r = (void*)(uintptr_t)fn_801E65B8(loader, (const char*)(loader + 0x2C + i * 0x40), (s32)(uintptr_t)dst, size, flags,
+                void* r = (void*)(uintptr_t)SirLoader_BeginLoad(loader, (const char*)(loader + 0x2C + i * 0x40), (s32)(uintptr_t)dst, size, flags,
                                       *(s32*)(loader + 0x44C + i * 4));  // lint:ok 32-bit handle
                 *(s32*)(loader + 0x46C + i * 4) = 0;
                 return r;
@@ -9490,7 +9490,7 @@ void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags) {
     // PC port: there is no way on from a missing entry; say which one before the crash that follows.
     if (ent == NULL) { fprintf(stderr, "[port] SirLoad: no entry '%s' hash %08x\n", name, (u32)flags); fflush(stderr); }
     s32 compressed = (*(s32*)(ent + 0x10) != 0) ? 1 : 0;
-    return (void*)(uintptr_t)fn_801E6934(loader, *(void**)(*(u8**)(loader + 0x7A8) + sp10 * 4), dst, *(u32*)(ent + 0x8),
+    return (void*)(uintptr_t)SirLoader_AllocRequest(loader, *(void**)(*(u8**)(loader + 0x7A8) + sp10 * 4), dst, *(u32*)(ent + 0x8),
                        *(u32*)(ent + 0x4) >> 11, compressed, *(s32*)(ent + 0x10), *(s32*)(ent + 0x14), flags);
 }
 
@@ -9498,9 +9498,9 @@ void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags) {
 // Queues an async sir load in the first free of the 8 request slots of the loader pool (+0x46C is
 // the per-slot size, 0 = free): stores the two names (0x40-byte slots at +0x2C / +0x22C), hash/flags
 // (+0x42C), dst (+0x44C) and size, hashes the name, finds its table entry and starts the load with
-// fn_801E6934, keeping the returned handle in the table at +0x48C. Returns the handle, or
+// SirLoader_AllocRequest, keeping the returned handle in the table at +0x48C. Returns the handle, or
 // lbl_805F969C (invalid) when all slots are busy.
-s32 fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash) {
+s32 SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash) {
     s32 slot = 0;
     for (s32 n = 0; n < 8; n++) {
         if (*(s32*)(pool + 0x46c + n * 4) == 0) {
@@ -9543,7 +9543,7 @@ s32 fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash) {
             }
             s32 csize = *(s32*)(ent + 0x10);
             if (csize == 0) csize = *(s32*)(ent + 0x8);
-            void* handle = (void*)(uintptr_t)fn_801E6934(pool, *(void**)(*(u8**)(pool + 0x7a8) + tblIdx * 4), (void*)(uintptr_t)dst,
+            void* handle = (void*)(uintptr_t)SirLoader_AllocRequest(pool, *(void**)(*(u8**)(pool + 0x7a8) + tblIdx * 4), (void*)(uintptr_t)dst,
                                        (u32)csize, *(u32*)(ent + 4) >> 11, 0, 0, 0, hash);
             *(u32*)(*(u8**)(pool + 0x48c) + off4) = (u32)(uintptr_t)handle;  // lint:ok 4-byte handle slot
             return *(s32*)(*(u8**)(pool + 0x48c) + off4);
@@ -9559,7 +9559,7 @@ s32 fn_801E6374(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash) {
 // the entry has a +0x10 value) and returns the handle (lbl_805F969C if no slot was free).
 // As in the original, an entry that is not found is dereferenced (never happens in practice).
 // 0x801E65B8
-u32 fn_801E65B8(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 val) {
+u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 val) {
     u8* tbl = *(u8**)(obj + 0x7B4);
     char buf[0x38];
     memset(buf, 0, sizeof(buf));
@@ -9683,7 +9683,7 @@ u32 fn_801E65B8(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 va
 // ((generation << 7) | index) and fills it with a load request: source a, destination dst,
 // sizes b/c, completion callbacks fn_801E6570/fn_801E65A0 and, unless d is 0, e as the
 // immediate size, else starts the read (fn_801E4FE0).
-u32 fn_801E6934(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags) {
+u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags) {
     u8* slot;
     s32 cap = *(s32*)(gIdPool + 0x18);
     s32 head = *(s32*)(gIdPool + 0x10);
@@ -9983,10 +9983,10 @@ extern "C" void fn_800980C8(u8* a3, s32 a4) {
     u8* o = *(u8**)(a3 + 0x264);
     s32 v = *(s32*)(a3 + 0x268);
     if (a4 == 0) {
-        fn_801ECFA0(o + 0x94, v);
+        AttachedEffects_ReleaseRecord(o + 0x94, v);
         return;
     }
-    fn_801EC8C4(o + 0x94, v, 0xC32268C3u);
+    AttachedEffects_Start(o + 0x94, v, 0xC32268C3u);
 }
 
 // 0x801195F0

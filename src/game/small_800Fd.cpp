@@ -35,7 +35,7 @@ void   CharacterShowQuestGiverEffect(void* obj, s32 on);           // 0x800596F0
 void   EntitySpawnParticleEffect(void* obj, u32 a1);           // 0x8006CB78
 void   EntityReleaseParticleEffect(u8* obj, s32 a1);             // 0x8006CC14
 void   CharacterDamageAllParts(void* mon, s32 kind);         // 0x8004DE74
-void*  fn_801D40E0(s32 n);                       // 0x801D40E0
+void*  MemAllocCounted(s32 n);                       // 0x801D40E0
 void*  fn_80209814(void* v);                     // 0x80209814
 void   AudioPlaySoundByHash(void* h, u32 a1, s32 a2);     // 0x8020B1C8
 void   fn_8020B1D4(void* h, s32 on);             // 0x8020B1D4
@@ -51,7 +51,7 @@ static u8* VirtGet10(void* obj) {
 // Returns the aux effect handle, creating it on first use.
 static void* EnsureAuxHandle(void) {
     if (lbl_805FBBAC == 0) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != 0) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }

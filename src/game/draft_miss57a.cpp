@@ -26,7 +26,7 @@ s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void   fn_80169854(void* a, void* b); // 0x80169854
 void   fn_801B1778(void* p, s32 a);  // 0x801B1778
 u8*    fn_801B35C8(u8* p, s32 a);    // 0x801B35C8
-void*  fn_801D40E0(s32 n);           // 0x801D40E0
+void*  MemAllocCounted(s32 n);           // 0x801D40E0
 void*  fn_80209814(void* v);         // 0x80209814
 s32    fn_8020A9A8(s32 id);          // 0x8020A9A8
 }
@@ -203,7 +203,7 @@ void PlayHealthRecoverySound(void) {
         return;
     }
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) {
             v = fn_80209814(v);
         }
@@ -213,7 +213,7 @@ void PlayHealthRecoverySound(void) {
         return;
     }
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) {
             v = fn_80209814(v);
         }

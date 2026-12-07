@@ -10,7 +10,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_801EBA20(void* list, void* item);
+void NodePool_FreeItem(void* list, void* item);
 
 extern u8* lbl_805FB68C;           // 0x805FB68C (UI pool A)
 
@@ -207,7 +207,7 @@ void UIAnimPlayer_Free(void* h) {
     for (s32 i = 0; i < 5; i++) {
         u8* item = *(u8**)(cur + 0x4);
         if (item != NULL) {
-            fn_801EBA20(lbl_805FB690, item);
+            NodePool_FreeItem(lbl_805FB690, item);
         }
         cur += 4;
         *(void**)cur = NULL;
@@ -215,10 +215,10 @@ void UIAnimPlayer_Free(void* h) {
     {
         u8* item = *(u8**)(arg0 + 0x18);
         if (item != NULL) {
-            fn_801EBA20(lbl_805FB694, item);
+            NodePool_FreeItem(lbl_805FB694, item);
         }
     }
     *(void**)(arg0 + 0x18) = NULL;
-    fn_801EBA20(lbl_805FB68C, arg0);
+    NodePool_FreeItem(lbl_805FB68C, arg0);
 }
 }

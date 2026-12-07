@@ -27,7 +27,7 @@ void CastleSaw_RegisterPaths(u8* p);                                         // 
 void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 void operator_delete(void* p);                                   // 0x801D426C
 s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
 void fn_8033B09C(void);                                          // 0x8033B09C
@@ -47,7 +47,7 @@ s32 RaySceneTest(void* ray);                                     // 0x80070458 (
 
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
-void fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
+void DebugMenu_AddEntry(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
 u8* DebugMenuSelection_Init(u8* p, u8* owner);                               // 0x8003F91C
 u8* AiSelectionCallback_Init(u8* p, u8* owner);                               // 0x8020BCEC
 u8* HudSelection_Init(u8* p, u8* owner);                               // 0x80040090
@@ -149,17 +149,17 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
             *(u8*)(p + 0x255 + i * 8) = 0;
         }
         *(s32*)(p + 0x250 + i * 8) = i;
-        fn_801B381C(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_ForcedChargeText, (void*)CombatOMatic_ForcedChargeStep,
+        DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_ForcedChargeText, (void*)CombatOMatic_ForcedChargeStep,
                     (void*)((u8*)CombatOMatic_ForcedChargeStep + 8), (void*)CombatOMatic_ApplyForcedCharge, NULL, p + 0x250 + i * 8);
     }
-    fn_801B381C(*(u8**)(p + 0x260), lbl_803587F0 + 0x34, NULL, NULL, NULL, (void*)CombatOMatic_OnResetBattle, NULL, p);
-    fn_801B381C(*(u8**)(p + 0x260), lbl_803587F0 + 0x54, NULL, NULL, NULL, (void*)CombatOMatic_UsePrescripted, NULL, p);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0x34, NULL, NULL, NULL, (void*)CombatOMatic_OnResetBattle, NULL, p);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0x54, NULL, NULL, NULL, (void*)CombatOMatic_UsePrescripted, NULL, p);
     for (s32 i = 0; i < 2; i++) {
         BattleSideLabel(i, (u8*)buf);
         strcat(buf, lbl_803587F0 + 0x70);
         *(u8**)(p + 0x230 + i * 8) = p;
         *(s32*)(p + 0x234 + i * 8) = i;
-        fn_801B381C(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_OwnerNameText, (void*)CombatOMatic_ToggleSideOwner, (void*)CombatOMatic_ToggleSideOwner,
+        DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_OwnerNameText, (void*)CombatOMatic_ToggleSideOwner, (void*)CombatOMatic_ToggleSideOwner,
                     NULL, NULL, p + 0x230 + i * 8);
     }
     for (s32 i = 0; i < 2; i++) {
@@ -168,10 +168,10 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
         s32 v = *(s32*)(p + 0x244 + i * 8);
         if (v < 0 || v >= 0x11) *(s32*)(p + 0x244 + i * 8) = 0;
         *(s32*)(p + 0x240 + i * 8) = i;
-        fn_801B381C(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_NumberItemText, (void*)CombatOMatic_NumberItemPrev, (void*)CombatOMatic_NumberItemNext,
+        DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_NumberItemText, (void*)CombatOMatic_NumberItemPrev, (void*)CombatOMatic_NumberItemNext,
                     (void*)CombatOMatic_GenerateOpponent, NULL, p + 0x240 + i * 8);
     }
-    fn_801B381C(*(u8**)(p + 0x260), lbl_803587F0 + 0xA4, NULL, NULL, NULL, NULL, NULL, NULL);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0xA4, NULL, NULL, NULL, NULL, NULL, NULL);
     for (s32 fi = 0; fi < 2; fi++) {
         for (s32 part = 0; part < 5; part++) {
             u8* e = p + fi * 0x8C + part * 0x1C;
@@ -185,12 +185,12 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
                 BattleSideLabel(fi, (u8*)buf);
                 strcat(buf, lbl_805F85A0);
                 strcat(buf, PartSlotName(part));
-                fn_801B381C(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_PartItemText, (void*)CombatOMatic_PartItemNext,
+                DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_PartItemText, (void*)CombatOMatic_PartItemNext,
                             (void*)CombatOMatic_PartItemPrev, (void*)CombatOMatic_PartItemApply, NULL, e);
             }
         }
     }
-    fn_801B381C(*(u8**)(p + 0x260), lbl_803587F0 + 0xCC, NULL, NULL, NULL, NULL, NULL, NULL);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0xCC, NULL, NULL, NULL, NULL, NULL, NULL);
     for (s32 fi = 0; fi < 2; fi++) {
         for (s32 part = 0; part < 5; part++) {
             u8* e = p + fi * 0x8C + part * 0x1C;
@@ -222,41 +222,41 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
                 BattleSideLabel(fi, (u8*)buf);
                 strcat(buf, lbl_805F85A0);
                 strcat(buf, PartSlotName(part));
-                fn_801B381C(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_ModItemText, (void*)CombatOMatic_ModItemPrev,
+                DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_ModItemText, (void*)CombatOMatic_ModItemPrev,
                             (void*)CombatOMatic_ModItemNext, (void*)CombatOMatic_ModItemApply, NULL, e + 0x118);
             }
         }
     }
     u8* f0 = *(u8**)(gBattle + 0xA00);
     u8* f1 = *(u8**)(gBattle + 0xA04);
-    u8* o = (u8*)fn_801D40E0(0x54);
+    u8* o = (u8*)MemAllocCounted(0x54);
     if (o != NULL) o = DebugMenuSelection_Init(o, f0);
     lbl_803C51D8[0] = o;
-    o = (u8*)fn_801D40E0(0x50);
+    o = (u8*)MemAllocCounted(0x50);
     if (o != NULL) o = AiSelectionCallback_Init(o, f0);
     lbl_803C51D8[1] = o;
-    o = (u8*)fn_801D40E0(0x54);
+    o = (u8*)MemAllocCounted(0x54);
     if (o != NULL) o = DebugMenuSelection_Init(o, f1);
     lbl_803C51D8[2] = o;
-    o = (u8*)fn_801D40E0(0x50);
+    o = (u8*)MemAllocCounted(0x50);
     if (o != NULL) o = AiSelectionCallback_Init(o, f1);
     lbl_803C51D8[3] = o;
-    o = (u8*)fn_801D40E0(0x50);
+    o = (u8*)MemAllocCounted(0x50);
     if (o != NULL) o = HudSelection_Init(o, f0);
     lbl_803C51D8[4] = o;
     // The asm stores r3 after the constructor call; the constructor leaves the object in r3.
-    o = (u8*)fn_801D40E0(0x6C);
+    o = (u8*)MemAllocCounted(0x6C);
     if (o != NULL) QueuedSelection_Init(o, f1);
     lbl_803C51D8[5] = o;
     for (s32 i = 0; i < 2; i++) {
-        o = (u8*)fn_801D40E0(0x4D4);
+        o = (u8*)MemAllocCounted(0x4D4);
         if (o != NULL) o = PlayerChargeCallback_Init(o, 0)/*arg1 leftover*/;
         lbl_805FB078[i] = o;
-        o = (u8*)fn_801D40E0(0x48);
+        o = (u8*)MemAllocCounted(0x48);
         if (o != NULL) ChargeCallback_Init(o, 0);
         lbl_805FB080[i] = o;
     }
-    o = (u8*)fn_801D40E0(0x48);
+    o = (u8*)MemAllocCounted(0x48);
     if (o != NULL) o = NoChargeCallback_Init(o, 0);
     lbl_805FB088 = o;
 }
@@ -379,7 +379,7 @@ u8* fn_8009F8E8(u8* p) {
 // unrolled three levels deep in the original; deeper subtrees go through CastleSaw_TreeFreeSubtree.
 void fn_800A53B8(u8* dst, u8* src) {
     if (*(u8**)(src + 4) == NULL) return;
-    u8* node = (u8*)fn_801D40E0(0x14);
+    u8* node = (u8*)MemAllocCounted(0x14);
     if (node == NULL) {
         fn_80336BF8(__files + 0xA0, "Memory allocation failure");
         fn_8033B09C();

@@ -9,15 +9,15 @@
 extern "C" {
 void   CameraSetFov(void* camera, f32 fov);                                  // 0x801D8ACC
 
-void   fn_8018A948(u8* obj, f32 t);                                          // 0x8018A948
+void   AnimActor_Update(u8* obj, f32 t);                                          // 0x8018A948
 void   AnimPlayerRestart(void* p);                                                 // 0x8018C3D0
 
 u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                       // 0x801AC184
 void*  EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
 s32    fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1); // 0x801C098C
-s32    fn_801C10B4(u8* a, u8* b, u8* c, u8* d, u8* e, u8* f);                // 0x801C10B4
-s32    fn_801C217C(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist); // 0x801C217C
-s32    fn_801C26A8(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist); // 0x801C26A8
+s32    OBBoxOverlapsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, u8* f);                // 0x801C10B4
+s32    SegmentVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist); // 0x801C217C
+s32    RayVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist); // 0x801C26A8
 s32    fn_801ED538(u8* a3);                                                  // 0x801ED538
 s32    fn_80187704(u8* table, s32 idx);                                            // 0x80187704
 f64    fn_8033E8EC(f64 x);                                                   // 0x8033E8EC (atan)
@@ -75,7 +75,7 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
     if (*(u8*)(arg0 + 0x74) == 0) {
         *(u8*)(arg0 + 0x74) = 1;
         AnimPlayerRestart(actor);
-        fn_8018A948(actor, 0.0f);
+        AnimActor_Update(actor, 0.0f);
     }
     u8* data = *(u8**)actor;
     if (*(s32*)(arg0 + 0x60) < 0) {
@@ -381,7 +381,7 @@ s32 CollisionPrimitive_OBBox_Collide(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s
         s32 n;
         f32 pos[6];  // up to two hits
         f32 dist[2];
-        if (fn_801C217C(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
+        if (SegmentVsOBBox(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 o2[0] = pos[0];
                 o2[1] = pos[1];
@@ -396,7 +396,7 @@ s32 CollisionPrimitive_OBBox_Collide(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s
         s32 n;
         f32 pos[6];  // up to two hits
         f32 dist[2];
-        if (fn_801C26A8(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
+        if (RayVsOBBox(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 o2[0] = pos[0];
                 o2[1] = pos[1];
@@ -408,7 +408,7 @@ s32 CollisionPrimitive_OBBox_Collide(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s
         return 0;
     }
     case 7:
-        return fn_801C10B4(a + 0x14, a + 0x6C, a + 0x3C, c + 0x14, c + 0x6C, c + 0x3C);
+        return OBBoxOverlapsOBBox(a + 0x14, a + 0x6C, a + 0x3C, c + 0x14, c + 0x6C, c + 0x3C);
     default:
         return 0;
     }

@@ -31,9 +31,9 @@ void  fn_801E361C(u8* p);                                                   // 0
 void  fn_801E3CFC(u8* p);                                                   // 0x801E3CFC
 void  fn_801E3FA8(u8* p);                                                   // 0x801E3FA8
 void  fn_801E40DC(void);                                                    // 0x801E40DC
-void  fn_801EB748(void* p);                                                 // 0x801EB748
-u8*   fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);                 // 0x801EB7A4
-void  fn_801EBA20(void* list, void* item);                                  // 0x801EBA20
+void  NodePool_FreeBlocks(void* p);                                                 // 0x801EB748
+u8*   NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);                 // 0x801EB7A4
+void  NodePool_FreeItem(void* list, void* item);                                  // 0x801EBA20
 
 extern u8   gWorldState[];
 extern u8   lbl_80348F38[];         // 0x80348F38 (shader/object dispatch table)
@@ -52,7 +52,7 @@ extern u8*  lbl_805FB75C;           // 0x805FB75C (main view)
 extern s32  lbl_805FB778;           // 0x805FB778
 extern u8*  lbl_805FB800;           // 0x805FB800 (pointer to saved aspect pair)
 extern u8   lbl_805FB858;           // 0x805FB858
-extern s32* lbl_805FB8A0;           // 0x805FB8A0 (pointer to an s32 passed as the 4th arg of fn_801EB7A4)
+extern s32* lbl_805FB8A0;           // 0x805FB8A0 (pointer to an s32 passed as the 4th arg of NodePool_Construct)
 }
 
 typedef void (*DispatchFn)(void* obj, f32* buf, u8* table);
@@ -199,7 +199,7 @@ void fn_801D77C0(void) {
 // 0x801D7F18
 // Applies a fog/clear colour record: packs the four colour floats (+0x50..+0x5C) to bytes into
 // lbl_805FB778, clamps the distance at +0x68 to the view limit, updates the main view and sets the fog.
-void fn_801D7F18(u8* arg0) {
+void Fog_ApplyRecord(u8* arg0) {
     f32 k = 255.0f;
     s32 r = (s32)(k * *(f32*)(arg0 + 0x50));
     s32 g = (s32)(k * *(f32*)(arg0 + 0x54));
@@ -365,10 +365,10 @@ void fn_801E27D0(u8* arg0) {
                 *(s32*)(tex + 0x24) = n;
                 if (n <= 0 && n == 0) TextureRelease(tex);
             }
-            fn_801EBA20(*(void**)(arg0 + 0x4), node);
+            NodePool_FreeItem(*(void**)(arg0 + 0x4), node);
             node = next;
         }
-        fn_801EB748(*(void**)(arg0 + 0x4));
+        NodePool_FreeBlocks(*(void**)(arg0 + 0x4));
         BufferFree(*(void**)(arg0 + 0x4));
         *(void**)(arg0 + 0x4) = NULL;
     }
@@ -376,7 +376,7 @@ void fn_801E27D0(u8* arg0) {
         u8* n = (u8*)MemAllocDefault(0x2C);
         *(u8**)(arg0 + 0x4) = n;
         if (n != NULL) {
-            fn_801EB7A4(n, 0x20C, 0x10, *lbl_805FB8A0, 0);
+            NodePool_Construct(n, 0x20C, 0x10, *lbl_805FB8A0, 0);
         }
         fn_801E40DC();
     }

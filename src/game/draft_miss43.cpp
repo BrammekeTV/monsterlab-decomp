@@ -30,14 +30,14 @@ s32    MoviePlayer_QueueCommand(u8* camera, u8* movieArgs);                     
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
 s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
 void   AnimTrack_Advance(void* sys, f32 dt);                                        // 0x8016A64C
-void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 s32    fn_801DC9B0(void* hash);                                       // 0x801DC9B0 (takes a u32 hash)
 void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DFAC0
 s32    fn_801DFAE0(void);                                             // 0x801DFAE0
-BOOL   fn_801E7460(u8* base, u16* id);                                // 0x801E7460
-void   fn_801E86FC(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
+BOOL   Task_IsValidId(u8* base, u16* id);                                // 0x801E7460
+void   TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
 s32    fn_801E9678(void* list, void* handle);                         // 0x801E9678
-void*  fn_801E9D18(void* p, u32 hash, s32 size);                      // 0x801E9D18
+void*  TaskList_FindByKey(void* p, u32 hash, s32 size);                      // 0x801E9D18
 void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
 
@@ -68,7 +68,7 @@ typedef void (*CamSetRetFn)(u8*, f32);
 // Lazily creates the voice SFX handle (inlined in the original).
 static void EnsureVoiceSfx(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -93,7 +93,7 @@ extern "C" {
 // 0x801B6878
 // Stops the sound handle at +0xAC of obj, then (if the sound has its flag set) posts the 0x72
 // event and plays the sound, either unattached (a2 != 0) or at the object. Stores the new handle.
-void fn_801B6878(u8* obj, u8* sound, s32 a2, s32 a3) {
+void Entity_PlayLoopingSound(u8* obj, u8* sound, s32 a2, s32 a3) {
     s32 handle = *(s32*)(obj + 0xAC);
     if (handle != -1) {
         fn_8020A398(handle);
@@ -222,16 +222,16 @@ s32 PathFindToward(PathFollower* p, PathFollower* other, int a) {
 // 0x801B8B3C
 // Pauses the FollowWaypointPath animation of the object: finds its slot, queues the PAUSe
 // handle, then fills a fresh animation record from the object's position and orientation and
-// runs fn_801E86FC on it, then sets bits 0x10000000, 0x8000 and 0x4000 in the flags at def+0x20.
+// runs TaskList_AddHead on it, then sets bits 0x10000000, 0x8000 and 0x4000 in the flags at def+0x20.
 void PauseFollowingWaypointPath(void* a0, f32 a1) {
     u8* obj = (u8*)a0;
-    u8* follow = (u8*)fn_801E9D18(obj + 0xFC, kHashFollowWaypointPath, 0x70);
+    u8* follow = (u8*)TaskList_FindByKey(obj + 0xFC, kHashFollowWaypointPath, 0x70);
     if (follow == NULL) return;
     u16 id = *(u16*)(follow + 0x7C);
     u8* tbl = lbl_805FB8D8;
     u16 idCopy = id;
     u8* slot;
-    if (fn_801E7460(tbl, &idCopy) != 0) {
+    if (Task_IsValidId(tbl, &idCopy) != 0) {
         slot = tbl + ((id & 0xFF) << 7);
     } else {
         slot = NULL;
@@ -248,12 +248,12 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     *(u16*)(anim + 0x7C) = 0xFFFF;
     *(u8*)(anim + 0x7E) = 0;
     *(u8*)(anim + 0x7F) = 0;
-    u8* pause = (u8*)fn_801E9D18(slot, kHashPause, 0xF8);
+    u8* pause = (u8*)TaskList_FindByKey(slot, kHashPause, 0xF8);
     if (pause != NULL) {
         u16 handle = *(u16*)(pause + 0x7C);
         fn_801E9678(slot, &handle);
     }
-    u8* wp = (u8*)fn_801E9D18(slot, kHashWaypointAnim, 0x78);
+    u8* wp = (u8*)TaskList_FindByKey(slot, kHashWaypointAnim, 0x78);
     if (wp == NULL) return;
     f32 v4[4];
     f32 v3[3];
@@ -268,7 +268,7 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     v3[2] = *(f32*)(def + 0x8);
     fn_801EB568(anim, *(s32*)(wp + 0x1C), v3, *(s32*)(wp + 0x2C), v4, a1);
     u8 result[0x10];
-    fn_801E86FC(result, slot, obj, anim);
+    TaskList_AddHead(result, slot, obj, anim);
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x4000;

@@ -18,7 +18,7 @@ void  FloatStoreClamped(u8* p, f32 v);                                     // 0x
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                              // 0x800712BC
-void  fn_8016F854(f32* out, u8* camera, f32* pos);                   // 0x8016F854
+void  View_ProjectPointRatios(f32* out, u8* camera, f32* pos);                   // 0x8016F854
 void  ReactorShell_UpdateShake(u8* p, f32 dt);                                    // 0x800977BC
 void  fn_800980C8(u8* p, s32 mode);                                  // 0x800980C8
 void  ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt);                                    // 0x80095BEC
@@ -32,7 +32,7 @@ void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                            
 void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                                // 0x80099874
 void  ReactorHeart_SetTargetLeak(u8* p, s32 b);                                     // 0x800995AC
 f32   ReactorHeart_AddPressure(u8* obj, f32 v);                                   // 0x800999B4
-void  fn_801EC080(u8* a, u8* b);                                     // 0x801EC080
+void  AttachedEffects_Update(u8* a, u8* b);                                     // 0x801EC080
 void  CastleSaw_TreeFreeAll(u8* self, u8* payload);                            // 0x800A2E70
 void  CastleSaw_TreeFreeSubtree(u8* self, u8* node);                               // 0x800A3188
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
@@ -144,7 +144,7 @@ static void CameraOffset(u8* p, f32* q, f32* v) {
 f32 CameraPointDepthFraction(u8* cam, f32* pos) {
     f32 mtx[3][4];
     f32 pt[3];
-    f32 uv[3];                                       // fn_8016F854 writes three ratios
+    f32 uv[3];                                       // View_ProjectPointRatios writes three ratios
     f32 a[3];
     f32 b[3];
 
@@ -165,7 +165,7 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
         fn_80009840(lbl_803C4298);
         cam = (u8*)lbl_805FB5F8;
     }
-    fn_8016F854(uv, cam, pt);
+    View_ProjectPointRatios(uv, cam, pt);
 
     f32 w = (f32)gScreenWidth;
     f32 u = (w * uv[0]) / (f32)gScreenWidth;
@@ -234,7 +234,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
         rec += 0x20;
     }
     u8* blk = *(u8**)(p + 0x90);
-    fn_801EC080(blk + 0x94, blk);
+    AttachedEffects_Update(blk + 0x94, blk);
     ReactorLeak_UpdateLeakSpawner(p, dt);
     for (s32 i = 0; i < *(s32*)(p + 0x1B4); i++) {
         ReactorFastener_UpdateTimer(*(u8**)(p + 0x9C + i * 4), dt);

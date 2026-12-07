@@ -11,11 +11,11 @@ u8*   ExperimentBase_Construct(u8* self, s32 n);                                
 void  GestureTest_Init(u8* p);                                                   // 0x800D0DC0
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
 void* EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
-u8*   fn_801BE620(u8* list, s32 a, u8* b, u8* c, s32 d, s32 e);             // 0x801BE620 (spawns a list entry, returns it)
+u8*   Lightning_CreateStrand(u8* list, s32 a, u8* b, u8* c, s32 d, s32 e);             // 0x801BE620 (spawns a list entry, returns it)
 void  fn_801BF398(u8* list, u8* item);                                      // 0x801BF398 (removes an entry from the list)
-s32   fn_801ED368(u8* ref);                                                 // 0x801ED368
+s32   NodeRef_IsValid(u8* ref);                                                 // 0x801ED368
 s32   fn_801ED538(u8* ref);                                                 // 0x801ED538
-void  fn_801ED788(f32* out, u8* ref);                                       // 0x801ED788
+void  NodeRef_GetPosition(f32* out, u8* ref);                                       // 0x801ED788
 u8*   fn_801F61AC(u8* arg0, s32 arg1);                                      // 0x801F61AC
 u8*   fn_801F6848(u8* arg0, s32 arg1);                                      // 0x801F6848
 void* fn_801F70AC(u8* p, s32 a);                                            // 0x801F70AC
@@ -83,13 +83,13 @@ static s32 UpdateBeamEnds(u8* p) {
     f32 v[3];
     if (flags & 8) {
         // Both ends come from two references (+8 and +0xC).
-        if (!fn_801ED368(p + 8)) return 3;
-        if (!fn_801ED368(p + 0xC)) return 3;
-        fn_801ED788(v, p + 8);
+        if (!NodeRef_IsValid(p + 8)) return 3;
+        if (!NodeRef_IsValid(p + 0xC)) return 3;
+        NodeRef_GetPosition(v, p + 8);
         *(f32*)(p + 0x10) = v[0];
         *(f32*)(p + 0x14) = v[1];
         *(f32*)(p + 0x18) = v[2];
-        fn_801ED788(v, p + 0xC);
+        NodeRef_GetPosition(v, p + 0xC);
         *(f32*)(p + 0x1C) = v[0];
         *(f32*)(p + 0x20) = v[1];
         *(f32*)(p + 0x24) = v[2];
@@ -115,8 +115,8 @@ static s32 UpdateBeamEnds(u8* p) {
     if (!(flags & 4)) return 3;
 
     // End point from a reference (+0xC), nudged by the target's height and a random sideways jitter.
-    if (!fn_801ED368(p + 0xC)) return 3;
-    fn_801ED788(v, p + 0xC);
+    if (!NodeRef_IsValid(p + 0xC)) return 3;
+    NodeRef_GetPosition(v, p + 0xC);
     *(f32*)(p + 0x1C) = v[0];
     *(f32*)(p + 0x20) = v[1];
     *(f32*)(p + 0x24) = v[2];
@@ -260,7 +260,7 @@ s32 fn_800ED944(u8* p, void* /*owner*/, f32 dt) {
     case 0x10: {
         s32 status = UpdateBeamEnds(p);
         if (status != 3) {
-            u8* ent = fn_801BE620(lbl_8047C790, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
+            u8* ent = Lightning_CreateStrand(lbl_8047C790, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
             *(u8**)(p + 0x40) = ent;
             if (ent == NULL) status = 3;
         } else {
@@ -299,7 +299,7 @@ s32 fn_800ED944(u8* p, void* /*owner*/, f32 dt) {
                 if (t > *(f32*)(p + 0x2C)) {
                     *(f32*)(p + 0x30) = 0.0f;
                     *(f32*)(p + 0x70) = 0.0f;
-                    *(u8**)(p + 0x40) = fn_801BE620(lbl_8047C790, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
+                    *(u8**)(p + 0x40) = Lightning_CreateStrand(lbl_8047C790, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
                 }
                 return 2;
             }

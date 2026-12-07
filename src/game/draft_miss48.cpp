@@ -127,14 +127,14 @@ u32   RandomU32(void);                                      // 0x80143460
 extern f32 lbl_805FEB04;                   // 1.0f
 extern f32 lbl_805FEB1C;                   // 2^-32
 extern f32 lbl_805FEB38;                   // 0.7853982f (pi/4)
-s32   fn_801ED368(u8* ref);                                 // 0x801ED368
-u32   fn_801ED2FC(u8* ref);                                 // 0x801ED2FC
+s32   NodeRef_IsValid(u8* ref);                                 // 0x801ED368
+u32   NodeRef_GetKind(u8* ref);                                 // 0x801ED2FC
 s32   fn_801ED538(u8* ref);                                 // 0x801ED538
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
-void  fn_801ED788(f32* out, u8* a1);                        // 0x801ED788
+void  NodeRef_GetPosition(f32* out, u8* a1);                        // 0x801ED788
 s32   fn_8012EE30(u8* world, f32* pos);                     // 0x8012EE30
 
-void  fn_801E8D74(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
+void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   fn_801C5C60(s32 a);                                   // 0x801C5C60
 s32   fn_800D59D4(u8* a3);                                  // 0x800D59D4
@@ -650,9 +650,9 @@ void SpawnProjectileAtChild(void* a0, u32 a1, u32 a2, u32 a3) {
 // Resolves a node reference (4 bytes: kind in the low nibble, bit 7 = "by id") to a value:
 //   kind 1: id of an entity (from the ref or the global lbl_805FB6B8) -> u16 at +0x30 of its state
 //   kind 4: world zone table entry (u16 index at +2) -> word at +4
-//   other:  world position lookup through fn_801ED788 + fn_8012EE30
+//   other:  world position lookup through NodeRef_GetPosition + fn_8012EE30
 // The reference word is read as a whole so the code does not depend on byte order.
-s32 fn_801EDF58(u8* ref) {
+s32 NodeRef_Resolve(u8* ref) {
     u32 w = NodeRefWord(ref);
     u32 kind = NodeRefKind(w);
     if (kind == 4) {
@@ -673,7 +673,7 @@ s32 fn_801EDF58(u8* ref) {
         return *(u16*)(st + 0x30);
     }
     f32 pos[3];
-    fn_801ED788(pos, ref);
+    NodeRef_GetPosition(pos, ref);
     return fn_8012EE30(gWorldState, pos);
 }
 
@@ -771,19 +771,19 @@ void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u3
     u8* n0 = (u8*)(uintptr_t)a0;
     u8* n1 = (u8*)(uintptr_t)a1;
     u32 hash = a5;
-    s32 z1 = fn_801EDF58(n1);
-    s32 z0 = fn_801EDF58(n0);
+    s32 z1 = NodeRef_Resolve(n1);
+    s32 z0 = NodeRef_Resolve(n0);
     if (z0 != z1) return;
     if (hash == 0) hash = 0x62AECFDE;
-    if (fn_801ED368(n0) == 0) return;
-    if (fn_801ED368(n1) == 0) return;
-    s32 idx = fn_801EDF58(n0);
+    if (NodeRef_IsValid(n0) == 0) return;
+    if (NodeRef_IsValid(n1) == 0) return;
+    s32 idx = NodeRef_Resolve(n0);
     u8* owner = NULL;
-    if (fn_801ED2FC(n0) == 1) {
+    if (NodeRef_GetKind(n0) == 1) {
         s32 id = fn_801ED538(n0);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
-    } else if (fn_801ED2FC(n1) == 1) {
+    } else if (NodeRef_GetKind(n1) == 1) {
         s32 id = fn_801ED538(n1);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
@@ -826,7 +826,7 @@ void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u3
     *(u32*)(d + 0x64) = LightningHash48();
     *(f32*)(d + 0x34) = a3;
     *(f32*)(d + 0x38) = a4;
-    fn_801E8D74(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + idx * 0xC, owner, d);
+    TaskList_AddTail(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + idx * 0xC, owner, d);
 }
 
 // 0x801F1D64

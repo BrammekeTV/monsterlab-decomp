@@ -264,7 +264,7 @@ void LT_RefreshSlotHighlights(u8* mgr) {
 // 0x801D4790
 // Heap-ownership check for pointer p: 1 when the block lies in the tracked heap (and bumps the
 // per-pool counter when pool tracking is on), 0 when it lies in one of the small-block pools.
-s32 fn_801D4790(u8* p) {
+s32 MemOwnsPointer(u8* p) {
     s32 slot = 0;
     s32 inRange = 0;
     s32 other = 0;

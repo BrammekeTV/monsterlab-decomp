@@ -216,7 +216,7 @@ u8* fn_8018A3EC(u8* p) {
 // 0x8018BDE0
 // Index of the first entry in p's table (8-byte entries, count at +8) whose first word equals key,
 // or -1 when there is no table or no match.
-s32 fn_8018BDE0(u8* p, s32 key) {
+s32 Skeleton_FindBoneByHash(u8* p, s32 key) {
     u8* table = *(u8**)p;
     if (table == NULL) return -1;
     s32 count = *(s32*)(table + 0x8);

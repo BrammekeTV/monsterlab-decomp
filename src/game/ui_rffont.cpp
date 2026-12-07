@@ -7,9 +7,9 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_8018979C(u8* font, s8* str, s32* w, s32* h);                                   // 0x8018979C
+void  UIRfFont_MeasureString(u8* font, s8* str, s32* w, s32* h);                                   // 0x8018979C
 
-void  fn_80189EFC(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u32* colors,
+void  UIRfFont_DrawString(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u32* colors,
                   u32 count);                                                            // 0x80189EFC
 
 void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2);                                         // 0x8019AEAC
@@ -66,9 +66,9 @@ s32 fn_801EE46C(u8* handle, const char* path); // 0x801EE46C (two args in asm)
 
 s32 fn_801EE504(u8* handle);                   // 0x801EE504
 
-s32 fn_801EE50C(u8* handle, u8* buf, s32 size, s32 flag);  // 0x801EE50C
+s32 ReadCursor_Read(u8* handle, u8* buf, s32 size, s32 flag);  // 0x801EE50C
 
-void fn_801EE4B8(u8* handle);                 // 0x801EE4B8
+void ReadCursor_Free(u8* handle);                 // 0x801EE4B8
 
 extern const char lbl_8038236C[];
 
@@ -230,8 +230,8 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
 
         if (hit == NULL || hit - cur > 0) {
             if (hit != NULL) *hit = 0;
-            if (spaces != 0) fn_8018979C(font, (s8*)" ", &sp8, &spC);
-            fn_8018979C(font, (s8*)cur, &sp10, &spC);
+            if (spaces != 0) UIRfFont_MeasureString(font, (s8*)" ", &sp8, &spC);
+            UIRfFont_MeasureString(font, (s8*)cur, &sp10, &spC);
             if (spaces != 0) pad = (f32)(spaces * (sp8 << 3));
             segW = (f32)sp10;
             if (vmode == 1) vOff = 0.5f * (f32)(-lineH);
@@ -284,7 +284,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
             lbl_80413390[10] = c;
             lbl_80413390[11] = zero;
 
-            fn_80189EFC(font, lead + pad, lineY + vOff, scale, scale, cur, colors, (u32)count);
+            UIRfFont_DrawString(font, lead + pad, lineY + vOff, scale, scale, cur, colors, (u32)count);
 
             switch (align) {
                 case 0: lead = lead - (segW + pad); break;
@@ -380,7 +380,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
 }
 
 // 0x80197D98
-// Copies the text range arg1[arg2 .. arg3) and measures it with fn_8018979C; writes the width and
+// Copies the text range arg1[arg2 .. arg3) and measures it with UIRfFont_MeasureString; writes the width and
 // the height (both scaled by farg0 and divided by the byte at +2 of the font at arg0+8) to
 // arg4 and arg5 when they are not NULL.
 void UIRfFont_Measure(u8* arg0, const char* arg1, s32 arg2, s32 arg3, f32* arg4, f32* arg5, f32 farg0) {
@@ -390,7 +390,7 @@ void UIRfFont_Measure(u8* arg0, const char* arg1, s32 arg2, s32 arg3, f32* arg4,
 
     strcpy(buf, arg1 + arg2);
     buf[arg3 - arg2] = 0;
-    fn_8018979C(*(u8**)(arg0 + 0x8), (s8*)buf, &spC, &sp8);
+    UIRfFont_MeasureString(*(u8**)(arg0 + 0x8), (s8*)buf, &spC, &sp8);
     if (arg4 != NULL) {
         f32 t = (f32)spC * farg0;
         *arg4 = t;
@@ -419,8 +419,8 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
     } else {
         size = fn_801EE504(handle);
         buf = (u8*)MemAllocDefault((u32)size);
-        fn_801EE50C(handle, buf, size, 1);
-        fn_801EE4B8(handle);
+        ReadCursor_Read(handle, buf, size, 1);
+        ReadCursor_Free(handle);
     }
     if (buf == NULL) {
         return 0;

@@ -15,9 +15,9 @@ extern "C" {
 
 void fn_80142870(s32 a3);                        // 0x80142870
 void fn_800D81AC(void* w);                       // 0x800D81AC
-void* fn_801D40E0(s32 n);                        // 0x801D40E0
-void* fn_801E9D18(void* p, u32 hash, s32 size);  // 0x801E9D18
-BOOL fn_801E7460(u8* base, u16* id);             // 0x801E7460
+void* MemAllocCounted(s32 n);                        // 0x801D40E0
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
+BOOL Task_IsValidId(u8* base, u16* id);             // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
 
 u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array ctor)
@@ -52,17 +52,17 @@ void ResumeFollowingWaypointPath(void* a0) {
     u16 id;
     u16 key;
 
-    rec = (u8*)fn_801E9D18((u8*)a0 + 0xFC, 0x80B4120Fu, 0x70);
+    rec = (u8*)TaskList_FindByKey((u8*)a0 + 0xFC, 0x80B4120Fu, 0x70);
     if (rec == NULL) return;
     id = *(u16*)(rec + 0x7C);
     base = lbl_805FB8D8;
     key = id;
-    if (fn_801E7460(base, &key) != 0) {
+    if (Task_IsValidId(base, &key) != 0) {
         node = base + (((u32)id << 7) & 0x7F80);
     } else {
         node = NULL;
     }
-    item = (u8*)fn_801E9D18(node, 0x20CE505Du, 0xF8);
+    item = (u8*)TaskList_FindByKey(node, 0x20CE505Du, 0xF8);
     if (item != NULL) {
         u16 key2 = *(u16*)(item + 0x7C);
         fn_801E9678(node, &key2);
@@ -120,7 +120,7 @@ void SaveManager_LoadDataToTmp(void) {
     if (lbl_805FB2D0 != NULL) {
         fn_8032F358(lbl_805FB2D0, (void*)fn_80123364);
     }
-    t = (u8*)fn_801D40E0(0x31C0);
+    t = (u8*)MemAllocCounted(0x31C0);
     if (t != NULL) {
         fn_8032F1E8(t + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
     }

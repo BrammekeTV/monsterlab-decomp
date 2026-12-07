@@ -15,7 +15,7 @@ void  SysFreeMEM2Block(void* ptr);           // 0x801FAEC0
 s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);   // 0x801EF8DC
 void  fn_80146A74(void);  void PadInit(void);  void fn_80148308(void);  void fn_80146A78(void);
 void  CameraInit(void* camera);              // 0x801D8B50
-void  fn_801B402C(void*); void fn_801FD1F0(void*);
+void  fn_801B402C(void*); void Audio_Teardown(void*);
 void  fn_80151014(void);  void fn_80151244(void);
 void  RendClear(int flags, int a, int b, f32 depth);   // 0x801534F0
 void  RendInit(EngineMemCallbacks* mem);     // 0x8014E664
@@ -34,7 +34,7 @@ void  RendBeginFrame(void); // 0x8014F0A0
 void  RendEndFrame(void);   // 0x801508AC: present
 void  fn_801FBE04(void);
 void  fn_80150014(void);   void  fn_8014855C(void);
-void  fn_801FBE68(void);
+void  TextureCopyJob_Step(void);
 void  fn_800446BC(void*, int);
 void  fn_80170044(void*);  void  fn_801D1AFC(void);
 void  Game_FrameUpdate(void);   void  fn_8016FB20(void*);
@@ -43,7 +43,7 @@ void  fn_801D2388(void* view, void* state);
 void* fn_8013F38C(void);   void  fn_8018CD70(void*, int);
 void  fn_801CB414(void*, int);
 void  fn_801BE3A4(void*);  void  fn_801C3A64(void*);
-void  fn_801D603C(void);   void  HomeButtonIcon_UpdateFade(void);
+void  Fader_Draw(void);   void  HomeButtonIcon_UpdateFade(void);
 void  HomeButtonIcon_Draw(void);   void  FrameCallbacks_RunAll(void);
 void  InputRebuildPadWords(void);
 s32   DisplayList_BytesWritten(void*);   void  Rend_NextDisplayList(void);
@@ -53,7 +53,7 @@ s32   fn_801CB938(void);    // returns 0x805FB5F8
 // ---- data ----
 u8                  sEngineCtx[8];        ORIG(0x805FB760)
 // 8 bytes in the original: the MEM2 block, then the start of the second heap (0 = none), which
-// fn_801D2C00 and the allocator read as lbl_805FB7A8 + 4.
+// MemPools_Init and the allocator read as lbl_805FB7A8 + 4.
 void*               sMemPoolObj[2];       ORIG(0x805FB7A8)
 #define sMemPool sMemPoolObj[0]
 static EngineMemCallbacks  sSgMemCallbacks;      ORIG(0x8047C600)
@@ -123,7 +123,7 @@ void CoreInit(void* ctx) {
 // 0x801D5674
 void CoreShutdown(void* ctx) {
     (void)ctx;
-    fn_801FD1F0(lbl_8047C7F0);
+    Audio_Teardown(lbl_8047C7F0);
     fn_80148308();
     fn_80146A78();
 }
@@ -240,7 +240,7 @@ static void EngineApplySuspend(void) {
             if (i > 0) RendBeginFrame();
             RendClear(7, 0, 0, 1.0f);
             fn_80150014();
-            fn_801D603C();
+            Fader_Draw();
             HomeButtonIcon_UpdateFade();
             HomeButtonIcon_Draw();
             RendEndFrame();
@@ -274,7 +274,7 @@ static void EngineRunFrameCallback(void) {
 
 // 0x801D1838
 extern "C" void EngineFrame(void) {
-    if (!gHomeMenuOpen) fn_801FBE68();
+    if (!gHomeMenuOpen) TextureCopyJob_Step();
     EngineApplySuspend();
 
     if (!EngineIsSuspended()) {
@@ -322,7 +322,7 @@ extern "C" void EngineFrame(void) {
         EngineRunFrameCallback();
         DebugDrawStats();
         fn_80150014();
-        fn_801D603C();
+        Fader_Draw();
         HomeButtonIcon_UpdateFade();
         HomeButtonIcon_Draw();
         RendEndFrame();

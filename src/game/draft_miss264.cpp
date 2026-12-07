@@ -1,5 +1,5 @@
-// Text layout/quad builder (FontDrawText), trail/ribbon update (fn_801BDB6C) and the
-// line-vs-line closest-point squared distance (fn_801BFE38).
+// Text layout/quad builder (FontDrawText), trail/ribbon update (Trail_Update) and the
+// line-vs-line closest-point squared distance (SegmentSegmentDistSq).
 #include <math.h>
 
 #include "types.h"
@@ -262,7 +262,7 @@ static void NormalizeOrZero(f32 x, f32 y, f32 z, f32* out) {
 // polyline, obj+0x38 = point count, obj+0x48 = vertex array (0x30 per point), obj+0x4C = points
 // (Vec3, 0xC apart), obj+0x4 + 4*i = attached child trails (copied from point obj+0x1C+4*i).
 // Skipped entirely when the definition's flag byte (+0x64 -> +2) is set.
-void fn_801BDB6C(u8* obj, f32 dt) {
+void Trail_Update(u8* obj, f32 dt) {
     u8* def = *(u8**)obj;
     if (*(u8*)(*(u8**)(def + 0x64) + 2) != 0) return;
 
@@ -393,7 +393,7 @@ void fn_801BDB6C(u8* obj, f32 dt) {
 // Squared distance between the lines P0 + s*D0 (P0 = arg0, D0 = arg1) and P1 + t*D1 (P1 = arg2,
 // D1 = arg3), clamped to s,t in [0,1] (segments; Eberly's closest-points case analysis). The
 // segment parameters of the closest points go to *arg4 (s) and *arg5 (t) when non-NULL.
-f32 fn_801BFE38(u8* arg0, f32* arg1, u8* arg2, u8* arg3, f32* arg4, f32* arg5) {
+f32 SegmentSegmentDistSq(u8* arg0, f32* arg1, u8* arg2, u8* arg3, f32* arg4, f32* arg5) {
     const f32 kTol = 0.000001f;   // lbl_805F9598
     f32 D0x = arg1[0], D0y = arg1[1], D0z = arg1[2];
     f32 D1x = *(f32*)(arg3 + 0), D1y = *(f32*)(arg3 + 4), D1z = *(f32*)(arg3 + 8);

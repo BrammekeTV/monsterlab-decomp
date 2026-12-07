@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern "C" {
-void fn_801EBA20(void* list, void* item);   // 0x801EBA20: give an item back to its pool
+void NodePool_FreeItem(void* list, void* item);   // 0x801EBA20: give an item back to its pool
 }
 extern u8 lbl_803C2A20[];                   // 0x803C2A20: the header block of global_binary.sir (sSirHeader)
 
@@ -17,7 +17,7 @@ static inline void ReleaseAll(u32 poolSlot, u32 countSlot) {
     while (item != NULL) {
         u8* nextNode = *(u8**)(item - 4);
         u8* next = nextNode != NULL ? nextNode + 8 : NULL;
-        fn_801EBA20(*(void**)(lbl_803C2A20 + poolSlot), item);
+        NodePool_FreeItem(*(void**)(lbl_803C2A20 + poolSlot), item);
         item = next;
     }
     *(s32*)(lbl_803C2A20 + countSlot) = 0;

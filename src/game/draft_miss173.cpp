@@ -273,7 +273,7 @@ s32 fn_801AB56C(void* h, f32 dt) {
 // the buffer is set up and a streamed-inflate thread started, when the thread finishes the next chunk
 // is queued. With `wait` set the call blocks (sleeping 100 ms steps) until the worker is done.
 // Returns 1 when the request is complete, 0 while it is still running.
-s32 fn_801E6FAC(u8* p, s32 wait, f32 t) {
+s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
     (void)t;
     u8* blk = lbl_8048A8E0;
     if (*(s32*)(p + 4) == 0) return 1;

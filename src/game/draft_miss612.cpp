@@ -71,7 +71,7 @@ void  AstralAvatar_Update(void* h, f32 t);                                      
 void  fn_800C176C(f32* out, u8* obj);                                         // 0x800C176C
 u8*   fn_800E4D7C(u32 a0);                                                    // 0x800E4D7C
 
-void* fn_801D40E0(s32 n);                                                     // 0x801D40E0
+void* MemAllocCounted(s32 n);                                                     // 0x801D40E0
 void* fn_80209814(void* v);                                                   // 0x80209814
 
 s32 fn_800B66F0(u8* p, s32 mode);                                           // 0x800B66F0
@@ -186,7 +186,7 @@ void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     f32 a0 = *(f32*)(arg0 + 0x2A0);
     if ((a4 * a0) < lbl_805FE178 && fabsf(a0 - a4) > lbl_805FE1A0) {
         if (lbl_805FBBAC == NULL) {
-            void* h = fn_801D40E0(1);
+            void* h = MemAllocCounted(1);
             if (h != NULL) h = fn_80209814(h);
             lbl_805FBBAC = h;
         }

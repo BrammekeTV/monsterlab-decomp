@@ -21,8 +21,8 @@ void  PartCopy(const PartInstance* src, PartInstance* dst);
 void* fn_800701A4(void);
 BOOL  fn_80142358(void);
 void  fn_801B4160(u8* p);  // 0x801B4160
-s32   fn_801C71EC(u8* key);
-void* fn_801D40E0(s32 n);
+s32   WaypointRef_IsValid(u8* key);
+void* MemAllocCounted(s32 n);
 BOOL  StatusFlags_Test(s32 flags);
 u32    fn_8021EFE8(u8* a3);
 
@@ -71,7 +71,7 @@ void Loading_SetHomeButtonGone(void) {
 
 // 0x801C6BCC
 // Returns the record pointer for (zone = byte 1, index = u16 at 2), or NULL if out of range.
-u8* fn_801C6BCC(u8* arg0) {
+u8* WaypointRef_GetRecord(u8* arg0) {
     u8* w = *(u8**)gWorldState;
     u8* zr;
     if ((s32)arg0[1] > *(s32*)(w + 0x4)) {
@@ -81,7 +81,7 @@ u8* fn_801C6BCC(u8* arg0) {
     if (*(u16*)(arg0 + 0x2) >= *(u32*)(zr + 0xCC)) {
         return NULL;
     }
-    if (fn_801C71EC(arg0) == 0) {
+    if (WaypointRef_IsValid(arg0) == 0) {
         return NULL;
     }
     zr = *(u8**)(w + 0x1A4) + arg0[1] * gZoneResourceSize;
@@ -127,7 +127,7 @@ void fn_801ED554(u8* arg0, u8* arg1) {
         key[0] = (u8)NodeRefNibble(w);
         *(u16*)(key + 0x2) = NodeRefHalf2(w);
     }
-    if (fn_801C71EC(key) != 0) {
+    if (WaypointRef_IsValid(key) != 0) {
         *(u16*)(arg0 + 0x2) = *(u16*)(key + 0x2);
         arg0[1] = key[1];
         arg0[0] = key[0];
@@ -179,7 +179,7 @@ void LoadExperiment(void) {
 // Creates a loading-anim record (0x38 bytes) from six object pointers; slot 0 gets the
 // global vtable and slots 1..5 get a call through the object's sub-record at +0x138.
 void* LoadingAnimCreate(void** lines) {
-    u8* out = (u8*)fn_801D40E0(0x38);
+    u8* out = (u8*)MemAllocCounted(0x38);
     s32 i;
     if (out != NULL) {
         *(void**)out = &lbl_80375900;

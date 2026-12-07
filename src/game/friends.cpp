@@ -65,7 +65,7 @@ void  fn_8013F394(s32 a);                                            // 0x8013F3
 
 void  fn_80142470(void);                                             // 0x80142470
 
-void* fn_801D40E0(s32 n);                                            // 0x801D40E0
+void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 
 void* fn_80209814(void* v);                                          // 0x80209814
 
@@ -186,7 +186,7 @@ void FriendCodeInputInit(void) {
 // dash after the 4th and 8th). The text element is refreshed afterwards.
 void FriendCodeInputClickedKey(BOOL a0) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

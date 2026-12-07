@@ -28,7 +28,7 @@ void  fn_80053550(u8* ent, s32 a);                                         // 0x
 
 u32   PathFindNextStop(void* path, s32 a);                                      // 0x800D63CC
 
-u32   fn_801EC880(u8* p, u32 hash);                                        // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                        // 0x801EC880
 
 }
 
@@ -55,9 +55,9 @@ void fn_800B7F8C(u8* self, s32 id, u32 hashA, u32 hashB) {
     *(f32*)(self + 0x2D4) = *(f32*)(pos + 0x0);
     *(f32*)(self + 0x2D8) = *(f32*)(pos + 0x4);
     *(f32*)(self + 0x2DC) = *(f32*)(pos + 0x8);
-    *(u32*)(self + 0x290) = fn_801EC880(self + 0x94, hashA);
+    *(u32*)(self + 0x290) = AttachedEffects_FindRecord(self + 0x94, hashA);
     model = *(u8**)(self + 0x9C);
-    *(u32*)(self + 0x294) = fn_801EC880(self + 0x94, hashB);
+    *(u32*)(self + 0x294) = AttachedEffects_FindRecord(self + 0x94, hashB);
     *(s32*)(self + 0x298) = id;
     *(f32*)(self + 0x27C) = 1.0f;
     *(f32*)(self + 0x280) = 0.0f;

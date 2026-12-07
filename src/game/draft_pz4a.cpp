@@ -58,7 +58,7 @@ void fn_801BB338(u8* p, u32 v) {
 // 0x8018C48C
 // Finds the first of up to 3 0x24-byte entries whose +4 word equals key (stops at an
 // entry whose +4 is -1); returns a pointer to that +4 word or NULL.
-u8* fn_8018C48C(u8* base, u32 key) {
+u8* AnimActor_FindSlotByKey(u8* base, u32 key) {
     u8* e = base;
     for (s32 i = 0; i < 3; i++, e += 0x24) {
         u32 id = *(u32*)(e + 0x4);

@@ -144,7 +144,7 @@ s32 fn_801C6634(u8* p) {
 // For each entry of the list at +0x4 (count at +0, 0xC8-byte stride, 8 slots of
 // 4 bytes), releases the item at +0x88 into the effect manager (or detaches it
 // when flag is 0) and clears the item's +0x88, +0x68 and +0xA8 fields.
-void fn_801ED050(u8* p, s32 flag) {
+void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
     s32 count = *(s32*)p;
     s32 base = 0;
     for (s32 i = 0; i < count; i++, base += 0xC8) {

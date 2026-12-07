@@ -16,7 +16,7 @@ s32     fn_801F5294(s32 idx);                                        // 0x801F52
 void    fn_801F5E3C(void* a, const void* b, s32 c);                  // 0x801F5E3C (leaf in src/leaf, takes args here)
 void*   EventPost(s32 id, void* sender);                             // 0x801F3918
 void    BufferFree(void* data);                                      // 0x801D4980
-void*   fn_801F4B6C(s32 id);                                        // 0x801F4B6C
+void*   World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
 void*   EntityHandle_Resolve(void* words, s32 count);                        // 0x801B7198
 }
 
@@ -347,7 +347,7 @@ void fn_801F4DFC(u8* entry) {
     if (kind == 0x63) id = *(s32*)(entry + 0x08);
 
     if (id != -1) {
-        fn_801F4B6C(id);
+        World_FindEntityByHandle(id);
     } else {
         u32 word = *(u32*)entry;
         EntityHandle_Resolve(&word, 1);

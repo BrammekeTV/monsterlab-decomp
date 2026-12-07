@@ -24,8 +24,8 @@ void  fn_8013EADC(s32 on);                                  // 0x8013EADC
 void* fn_801B50FC(u8* p);                                   // 0x801B50FC (returns the object's transform matrix)
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 u8*   fn_801C668C(u8* key);                                 // 0x801C668C
-u8*   fn_801C6BCC(u8* key);                                 // 0x801C6BCC
-s32   fn_801C71EC(u8* key);                                 // 0x801C71EC
+u8*   WaypointRef_GetRecord(u8* key);                                 // 0x801C6BCC
+s32   WaypointRef_IsValid(u8* key);                                 // 0x801C71EC
 
 extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first word points at the world data)
 
@@ -43,7 +43,7 @@ static inline void MarkTransformDirty(u8* self) {
     *(u32*)(*(u8**)(self + 0x4) + 0x20) |= 0x10000000;
 }
 
-// Packed id record used by fn_801ED788: byte, byte, halfword.
+// Packed id record used by NodeRef_GetPosition: byte, byte, halfword.
 struct IdRec {
     u8  a;
     u8  b;
@@ -256,7 +256,7 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle) {
 // Resolves a packed reference (type in the first byte: 1 = anim/object lookup by hash, 2 / 3 = id record
 // lookups, 4 = world entry by index) to a position and writes x, y, z to out; 0,0,0 when not found.
 // The reference word is read as a whole so the code does not depend on byte order.
-void fn_801ED788(f32* out, u8* ref) {
+void NodeRef_GetPosition(f32* out, u8* ref) {
     u32 w = NodeRefWord(ref);
     switch (NodeRefKind(w)) {
     case 1: {
@@ -283,14 +283,14 @@ void fn_801ED788(f32* out, u8* ref) {
             rec.c = NodeRefHalf2(w);
         }
         IdRec use;
-        if (fn_801C71EC((u8*)&rec) != 0) {
+        if (WaypointRef_IsValid((u8*)&rec) != 0) {
             use = rec;
         } else {
             use.a = lbl_805FB710[0];
             use.b = lbl_805FB710[1];
             use.c = *(u16*)(lbl_805FB710 + 2);
         }
-        u8* found = fn_801C6BCC((u8*)&use);
+        u8* found = WaypointRef_GetRecord((u8*)&use);
         if (found != NULL) {
             out[0] = *(f32*)(found + 0x18);
             out[1] = *(f32*)(found + 0x1C);

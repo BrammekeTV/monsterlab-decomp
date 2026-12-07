@@ -20,7 +20,7 @@ u8*   fn_801B3308(void);                                              // 0x801B3
 void  PtrListAddUnique(u8* p, u8* q);                                      // 0x801B3310
 void* fn_801B50FC(u8* p);                                             // 0x801B50FC
 
-void* fn_801D40E0(s32 n);                                             // 0x801D40E0
+void* MemAllocCounted(s32 n);                                             // 0x801D40E0
 void* fn_80209814(void* v);                                           // 0x80209814
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                     // 0x8020B1C8
 f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
@@ -153,7 +153,7 @@ void BrainToss_Init(u8* self) {
     *(u8*)(self + 0x17C) = 0;
     PtrListAddUnique(fn_801B3308(), self + 0xC8);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

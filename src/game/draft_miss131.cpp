@@ -9,7 +9,7 @@ extern "C" {
 void BufferFree(void* p);
 void* MemAllocDefault(u32 size);
 
-u8* fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
+u8* NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 
 s32 fn_801AB7E8(u8* a3);
 s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1);
@@ -28,7 +28,7 @@ extern "C" {
 
 // 0x801D5F6C
 // Returns 1 when the fader is not running or its elapsed time has reached the duration.
-s32 fn_801D5F6C(void) {
+s32 Fader_IsDone(void) {
     if (lbl_805FB7F0 == 0) {
         return 1;
     }
@@ -78,21 +78,21 @@ void fn_801ABA2C(void) {
         u8* p = (u8*)MemAllocDefault(0x2C);
         lbl_805FB68C = p;
         if (p != NULL) {
-            fn_801EB7A4(p, 0x38, 0x10, 0x40, 0);
+            NodePool_Construct(p, 0x38, 0x10, 0x40, 0);
         }
     }
     if (lbl_805FB690 == NULL) {
         u8* p = (u8*)MemAllocDefault(0x2C);
         lbl_805FB690 = p;
         if (p != NULL) {
-            fn_801EB7A4(p, 0x30, 0x10, 0x140, 0);
+            NodePool_Construct(p, 0x30, 0x10, 0x140, 0);
         }
     }
     if (lbl_805FB694 == NULL) {
         u8* p = (u8*)MemAllocDefault(0x2C);
         lbl_805FB694 = p;
         if (p != NULL) {
-            fn_801EB7A4(p, 0x14, 0x10, 0x40, 0);
+            NodePool_Construct(p, 0x14, 0x10, 0x40, 0);
         }
     }
 }
@@ -108,7 +108,7 @@ void UIAnimPlayer_Start(void* h, void* owner) {
 
 // 0x801ABD58
 // Frees the anim set table and clears its pointer.
-void fn_801ABD58(void) {
+void AnimSetTable_Free(void) {
     BufferFree(lbl_805FB698);
     lbl_805FB698 = NULL;
 }

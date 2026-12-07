@@ -47,7 +47,7 @@ void  GrowJuice_SendEventOnce(u8* obj, u32 hash);                               
 void  GrowJuiceHeart_UpdateStage(u8* p);                                              // 0x800B1D98
 s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
 
-void* fn_801D40E0(s32 n);                                              // 0x801D40E0
+void* MemAllocCounted(s32 n);                                              // 0x801D40E0
 void* fn_80209814(void* v);                                            // 0x80209814
 void  AnimTrack_ResolveKeyPointers(u8* p);                                              // 0x8016A3F8
 void  AnimTrack_SeekKeys(u8* p);                                              // 0x8016A43C
@@ -152,7 +152,7 @@ void fn_800A5ED8(u8* arg0) {
 // 0x8018BF60
 // Wraps the animation time at +0x24 of the player held by *arg0 into [0, length), resets the
 // frame counter, and runs the update steps (the first one only if the time moved backwards).
-void fn_8018BF60(u8** arg0, f32 farg0) {
+void AnimPlayer_WrapTime(u8** arg0, f32 farg0) {
     u8* p = *arg0;
     u8* r31;
     u8* q;
@@ -187,7 +187,7 @@ void fn_8018BF60(u8** arg0, f32 farg0) {
 // 0x801F60F8
 // atan2-style angle of (farg0, farg1): returns a quarter turn when farg1 is about zero, otherwise
 // atan(farg0 / farg1) corrected into the right quadrant.
-f32 fn_801F60F8(f32 farg0, f32 farg1) {
+f32 Atan2Safe(f32 farg0, f32 farg1) {
     f32 var;
 
     if ((f32)fabs(farg1) < lbl_806000F4) {
@@ -220,7 +220,7 @@ void fn_800A6304(u8* arg0) {
     fn_800A17A0(fn_8006FBDC());
     EventSend(gEventMgr, arg0, NULL, 0xA768564FU, 0, 0, 1, 0);
     if (lbl_805FBBAC == NULL) {
-        var = fn_801D40E0(1);
+        var = MemAllocCounted(1);
         if (var != NULL) {
             var = fn_80209814(var);
         }

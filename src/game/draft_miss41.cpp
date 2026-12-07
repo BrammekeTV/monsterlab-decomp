@@ -23,8 +23,8 @@ int       SysSprintf(char* buf, const char* fmt, ...);
 void*     TextureLoadShared(const char* name);
 void      fn_80219004(void* p, s32 v);
 
-void*     fn_801E9D18(void* p, u32 hash, s32 size);
-BOOL      fn_801E7460(u8* base, u16* id);
+void*     TaskList_FindByKey(void* p, u32 hash, s32 size);
+BOOL      Task_IsValidId(u8* base, u16* id);
 s32       fn_801E9678(void* list, void* handle);
 void      fn_801EAE20(u8* p, f32 v);
 s32       fn_800D59D4(u8* a3);
@@ -176,7 +176,7 @@ static u8* WaypointTableEntry(u8* node) {
     u16 id = *(u16*)(node + 0x7C);
     u16 key = id;
     u8* table = lbl_805FB8D8;
-    if (!fn_801E7460(table, &key)) {
+    if (!Task_IsValidId(table, &key)) {
         return NULL;
     }
     return table + (((s32)id << 7) & 0x7F80);
@@ -185,12 +185,12 @@ static u8* WaypointTableEntry(u8* node) {
 // 0x801B8A68
 // Sets the speed a1 on the waypoint path found under object a0 (two-level lookup).
 void SetWaypointPathSpeed(void* a0, f32 a1) {
-    u8* node = (u8*)fn_801E9D18((u8*)a0 + 0xFC, kHashFollowWaypointPath, 0x70);
+    u8* node = (u8*)TaskList_FindByKey((u8*)a0 + 0xFC, kHashFollowWaypointPath, 0x70);
     if (node == NULL) {
         return;
     }
     u8* entry = WaypointTableEntry(node);
-    node = (u8*)fn_801E9D18(entry, 0x9028DA4Eu, 0x78);
+    node = (u8*)TaskList_FindByKey(entry, 0x9028DA4Eu, 0x78);
     if (node != NULL) {
         u8* entry2 = WaypointTableEntry(node);
         fn_801EAE20(entry2, a1);
@@ -237,7 +237,7 @@ void ShaderStopBouncingOverlayAlpha(void* a0, void* a1) {
         return;
     }
     u8* list = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
-    u8* node = (u8*)fn_801E9D18(list, StringHash((const char*)((u8*)a1 + 0x80)), 0xF8);
+    u8* node = (u8*)TaskList_FindByKey(list, StringHash((const char*)((u8*)a1 + 0x80)), 0xF8);
     if (node != NULL) {
         u16 id = *(u16*)(node + 0x7C);
         fn_801E9678(list, &id);

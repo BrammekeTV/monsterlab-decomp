@@ -31,11 +31,11 @@ void  SawBlade_UpdateAnim(u8* p);                                        // 0x80
 void  SawBlade_UpdateStateCue(u8* p);                                        // 0x800A7828
 f32   SawBlade_GetPowerRatio(u8* p);                                        // 0x800A791C
 u8*   TrackRing_GetCurrentPiece(u8* p);                                        // 0x800C2FF0
-s32   fn_8018BDE0(u8* p, s32 key);                               // 0x8018BDE0
+s32   Skeleton_FindBoneByHash(u8* p, s32 key);                               // 0x8018BDE0
 f32   fn_8018BE30(u8* p, f32 t);                                 // 0x8018BE30
-void  fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
+void  AnimPlayer_SetTimeFraction(u8* p, f32 t);                                 // 0x8018BEA4
 u8*   fn_8018C39C(u8* p, s32 idx);                               // 0x8018C39C
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 void* fn_80209814(void* v);                                      // 0x80209814
 s32   fn_80336BF8(u8* file, const char* fmt, ...);               // 0x80336BF8
 void  fn_8033B09C(void);                                         // 0x8033B09C
@@ -70,7 +70,7 @@ static void SetMoveFlags(u8* t) {
 // Creates the shared voice SFX handle if it does not exist yet.
 static void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -104,7 +104,7 @@ void CastleSaw_Reset(u8* p) {
     *(f32*)(p + 0xCCC) = phase;
     if (phase > lbl_805FDE50) *(f32*)(p + 0xCCC) = phase - lbl_805FDE50;
     u8* r = *(u8**)(p + 0xCAC);
-    fn_8018BEA4((*(VFnRetPtr*)(*(u8**)r + 0x10))(r), *(f32*)(p + 0xCCC));
+    AnimPlayer_SetTimeFraction((*(VFnRetPtr*)(*(u8**)r + 0x10))(r), *(f32*)(p + 0xCCC));
     EntitySyncTransform(*(u8**)(p + 0xCAC), 0);
 }
 
@@ -142,7 +142,7 @@ void CastleSaw_UpdateGame(u8* p, f32 dt) {
         *(f32*)(p + 0xCCC) = phase;
         if (phase > lbl_805FDE50) *(f32*)(p + 0xCCC) = phase - lbl_805FDE50;
         u8* r = *(u8**)(p + 0xCAC);
-        fn_8018BEA4((*(VFnRetPtr*)(*(u8**)r + 0x10))(r), *(f32*)(p + 0xCCC));
+        AnimPlayer_SetTimeFraction((*(VFnRetPtr*)(*(u8**)r + 0x10))(r), *(f32*)(p + 0xCCC));
         EntitySyncTransform(*(u8**)(p + 0xCAC), 0);
         SawBlade_UpdateAnim(*(u8**)(p + 0xC8C));
     }
@@ -214,7 +214,7 @@ void CastleSaw_UpdateSuccess(u8* p, f32 dt) {
             *(f32*)(p + 0xCC0) = *(f32*)(bpos2 + 0x4);
             *(f32*)(p + 0xCC4) = *(f32*)(bpos2 + 0x8);
             u8* obj = (*(VFnRetPtr*)(*(u8**)arm3 + 0x10))(arm3);
-            u8* bone = fn_8018C39C(obj, fn_8018BDE0(obj, 0x3FD0CD13));
+            u8* bone = fn_8018C39C(obj, Skeleton_FindBoneByHash(obj, 0x3FD0CD13));
             *(f32*)(p + 0xCBC) = *(f32*)(p + 0xCBC) - *(f32*)(bone + 0x24);
             *(f32*)(p + 0xCC0) = *(f32*)(p + 0xCC0) - *(f32*)(bone + 0x28);
             *(f32*)(p + 0xCC4) = *(f32*)(p + 0xCC4) - *(f32*)(bone + 0x2C);
@@ -222,7 +222,7 @@ void CastleSaw_UpdateSuccess(u8* p, f32 dt) {
     } else {
         u8* arm = *(u8**)(p + 0xCD4);
         u8* obj = (*(VFnRetPtr*)(*(u8**)arm + 0x10))(arm);
-        u8* bone = fn_8018C39C(obj, fn_8018BDE0(obj, 0x3FD0CD13));
+        u8* bone = fn_8018C39C(obj, Skeleton_FindBoneByHash(obj, 0x3FD0CD13));
         u8* blade = *(u8**)(p + 0xC8C);
         f32 x = *(f32*)(bone + 0x24) + lbl_803C6C20[0];
         f32 y = *(f32*)(bone + 0x28) + lbl_803C6C20[1];
@@ -259,7 +259,7 @@ u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* v
         fn_80336BF8(__files + 0xA0, "tree::insert length error");
         fn_8033B09C();
     }
-    u8* node = (u8*)fn_801D40E0(0x14);
+    u8* node = (u8*)MemAllocCounted(0x14);
     if (node == NULL) {
         fn_80336BF8(__files + 0xA0, "Memory allocation failure");
         fn_8033B09C();

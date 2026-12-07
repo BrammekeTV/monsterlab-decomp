@@ -24,7 +24,7 @@ typedef void (*Fn)(void* self, ...);
 typedef void (*VFn_ps)(void*, s32);
 
 extern "C" {
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 
@@ -86,7 +86,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     UISetText(el, text, 0);
     UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

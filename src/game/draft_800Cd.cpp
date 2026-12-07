@@ -9,7 +9,7 @@ void   operator_delete(void* p);                                      // 0x801D4
 
 // 0x801BFE38: ray/ray closest-approach style test; r3/r5/r6 are pointers, r4 a float vector,
 // r7/r8 receive the two parameters, returns the squared distance in f1.
-f32    fn_801BFE38(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);
+f32    SegmentSegmentDistSq(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);
 
 }
 
@@ -87,7 +87,7 @@ u8* fn_800C0BA4(u8* arg0, s32 arg1) {
 
 // 0x800C10D0
 // Ray/sphere style test between two points: true if the closest-approach squared distance is within
-// (farg2 + lerp(farg0, farg1, t))^2. arg2/arg3 are the caller's leftover r5/r6, forwarded to fn_801BFE38.
+// (farg2 + lerp(farg0, farg1, t))^2. arg2/arg3 are the caller's leftover r5/r6, forwarded to SegmentSegmentDistSq.
 s32 fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2) {
     f32 t1 = 0.0f;
     f32 t0 = 0.0f;
@@ -95,7 +95,7 @@ s32 fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f3
     d[0] = *(f32*)(arg1 + 0x0) - *(f32*)(arg0 + 0x0);
     d[1] = *(f32*)(arg1 + 0x4) - *(f32*)(arg0 + 0x4);
     d[2] = *(f32*)(arg1 + 0x8) - *(f32*)(arg0 + 0x8);
-    f32 dist2 = fn_801BFE38(arg0, d, arg2, arg3, &t1, &t0);
+    f32 dist2 = SegmentSegmentDistSq(arg0, d, arg2, arg3, &t1, &t0);
     f32 r = farg2 + ((1.0f - t1) * farg0 + t1 * farg1);
     return dist2 <= r * r;
 }

@@ -17,8 +17,8 @@ void   SpawnTableStartRespawnTimer(u8* arg);   // 0x800D7394
 void   fn_801C3E94(u8* mgr, u8* obj);   // 0x801C3E94 (asm ignores r3, ors 0xA into obj + 4)
 void   fn_801C83AC(u8* mgr, u8* item);   // 0x801C83AC
 void   fn_801E839C(u8* p);   // 0x801E839C
-u32    fn_801EC880(u8* p, u32 hash);   // 0x801EC880
-void   fn_801ECFA0(u8* p, s32 idx);   // 0x801ECFA0
+u32    AttachedEffects_FindRecord(u8* p, u32 hash);   // 0x801EC880
+void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);   // 0x801ECFA0
 void   fn_8020A398(s32 handle);   // 0x8020A398
 
 void   operator_delete(void* p);   // 0x801D426C
@@ -70,8 +70,8 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
         fn_801C83AC(lbl_8047C760, item);
         *(u8**)(p + 0x15C) = NULL;
     }
-    s32 hi = (s32)fn_801EC880(p + 0x94, kHashCC70BCDE);
-    if (hi >= 0) fn_801ECFA0(p + 0x94, hi);
+    s32 hi = (s32)AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);
+    if (hi >= 0) AttachedEffects_ReleaseRecord(p + 0x94, hi);
     u8* owner = *(u8**)(p + 0x9C);
     if (owner != NULL && ((*(u32*)(owner + 0x84) >> 27) & 0xF)) TriggerDoAction(owner + 0x84, p, NULL);
     if ((*(u32*)(p + 0x54) >> 27) & 0xF) TriggerDoAction(p + 0x54, p, NULL);

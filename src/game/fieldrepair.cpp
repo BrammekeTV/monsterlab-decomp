@@ -101,7 +101,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                   
 
 void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                                                    // 0x801A8654
 
-void* fn_801D40E0(s32 n);                                                              // 0x801D40E0
+void* MemAllocCounted(s32 n);                                                              // 0x801D40E0
 
 void* fn_80209814(void* v);                                                            // 0x80209814
 
@@ -183,7 +183,7 @@ extern "C" {
 // Creates the voice SFX handle lbl_805FBBAC once (inlined in the asm at every use).
 static inline void EnsureVoiceSfxHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

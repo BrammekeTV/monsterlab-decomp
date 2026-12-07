@@ -124,7 +124,7 @@ void fn_801DA91C(u8* slot, u8* obj) {
 // Loads a whole text file: opens it ("rt"), stores the size in *outSize, allocates size+1 bytes
 // through alloc (first word = alloc fn (size, path)), reads, NUL-terminates. Returns the buffer
 // or NULL.
-u8* fn_801EBEFC(const char* path, s32* outSize, void* alloc) {
+u8* LoadTextFile(const char* path, s32* outSize, void* alloc) {
     u8 file[0x68];
     u8* buf = NULL;
     if (FileStream_Open(file, path, lbl_805F96B0) == 0) {
@@ -145,7 +145,7 @@ u8* fn_801EBEFC(const char* path, s32* outSize, void* alloc) {
 // Parses a text line in place: "[Tag...]" sequences matching the tag table (lbl_80385F58, 0x10-byte
 // entries: name, id, parse fn, skip) are removed from the text and recorded in the 0xC-byte records
 // at table (id, offset into the stripped text, parse fn output); the list ends with id -1.
-void fn_801F00DC(u8* self, u8* line, u8* table) {
+void StringTable_ParseLineTags(u8* self, u8* line, u8* table) {
     u8* rec = table;
     u8* rd = line;
     u8* wr = line;

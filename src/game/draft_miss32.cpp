@@ -43,7 +43,7 @@ s32    UISetTexture(void* el, void* tex);
 void   TextureRelease(void* tex);
 
 s32    PlaySoundAt(void* sound, int a, const void* pos, int b);
-void*  fn_801D40E0(s32 n);
+void*  MemAllocCounted(s32 n);
 void*  fn_80209814(void* v);
 void*  fn_8011AD88(void* def, s32 flag);
 ScriptValue fn_801A1208(u8* el);
@@ -174,13 +174,13 @@ s32 PathFindNode(PathFollower* p, s32 node, int a) {
 // creating the handle again before the second play if it was cleared.
 void PlayBackgroundSFX(u32 a0, u32 a1) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
     PlaySoundAt((void*)(uintptr_t)a0, 0, NULL, 6);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

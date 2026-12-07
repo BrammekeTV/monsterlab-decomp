@@ -26,7 +26,7 @@ u8* fn_801F9544(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
 extern u8 lbl_8040D500[];               // 0x8040D500
 
-void* fn_801D40E0(s32 n);               // 0x801D40E0
+void* MemAllocCounted(s32 n);               // 0x801D40E0
 
 void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
@@ -167,7 +167,7 @@ u8* SawPathTree_InsertNode(u8* tree, u8* parent, u8 left, u8 setRoot, void* valu
         fn_80336BF8(__files + 0xA0, "tree::insert length error");
         fn_8033B09C();
     }
-    u8* node = (u8*)fn_801D40E0(0x14);
+    u8* node = (u8*)MemAllocCounted(0x14);
     if (node == NULL) {
         fn_80336BF8(__files + 0xA0, "Memory allocation failure");
         fn_8033B09C();

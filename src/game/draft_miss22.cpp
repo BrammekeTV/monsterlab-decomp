@@ -13,7 +13,7 @@ extern "C" {
 BOOL fn_802188CC(u8* lab);                      // 0x802188CC
 void* fn_8033AE04(u32* out);                    // 0x8033AE04
 
-void fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);
+void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);
 
 extern u8*  lbl_805FAF78;                       // 0x805FAF78 (current monster record)
 extern u8*  lbl_805FBBE0;                       // 0x805FBBE0 (save block pointer)

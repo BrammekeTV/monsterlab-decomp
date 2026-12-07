@@ -23,7 +23,7 @@ void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void ExWorldTrackItem_Reset(u8* p);
 void fn_80126718(u8* arg0);
 void UIFree(void* p);
-void* fn_801D40E0(s32 n);
+void* MemAllocCounted(s32 n);
 
 void fn_801EE144(u8* p);
 void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the lbl_804DD100 pool
@@ -50,7 +50,7 @@ void fn_80126878(void) {
     *(f32*)(lbl_803E6CE0 + 0x0) = lbl_805FEE98;
     *(f32*)(lbl_803E6CE0 + 0x4) = lbl_805FEEA0;
     *(f32*)(lbl_803E6CE0 + 0x8) = lbl_805FEE98;
-    var = (u8*)fn_801D40E0(0x150);
+    var = (u8*)MemAllocCounted(0x150);
     if (var != NULL) {
         fn_80126718(var);
     }

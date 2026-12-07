@@ -153,7 +153,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
 
 s32   RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
 
-void* fn_801D40E0(s32 n);                                           // 0x801D40E0
+void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
 void* fn_80209814(void* v);                                         // 0x80209814
 
@@ -580,13 +580,13 @@ void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
     }
     if (soundA != 0 && soundB != 0) {
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }
         *(s32*)(arg0 + 0x12e4) = PlaySound((u32)soundA, 0, 0, 4, 0, 0);
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }
@@ -610,7 +610,7 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
         u8* e = MidiEventList_Get(arg0 + 0x24, (s32)i);
         if (((*e >> 4) & 0xF) == 9) {
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }

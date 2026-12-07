@@ -82,7 +82,7 @@ s32 fn_801D329C(s32 id) {
 // 0x801D3A84
 // Memory budget for an item id: 0 gives the base amount, ids in the first 6 groups give their
 // per-group amount (with the level-single-bank adjustments), later groups give derived values.
-u32 fn_801D3A84(s32 id) {
+u32 Zone_GetMemoryBudget(s32 id) {
     s32 result = 0;
     if (id == 0) {
         return *(s32*)(gGlobalSettings + 0x4);

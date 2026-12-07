@@ -22,7 +22,7 @@ void   CharacterDamageAllParts(void* mon, s32 kind);                            
 
 s32    fn_80062C38(u8* a);                                                                     // 0x80062C38
 void   Matchup_FreeMonsterEntries(void);                                                                      // 0x8013E2DC
-void   fn_8018A948(u8* obj, f32 t);                                                            // 0x8018A948
+void   AnimActor_Update(u8* obj, f32 t);                                                            // 0x8018A948
 void   AnimPlayerRestart(void* p);                                                                   // 0x8018C3D0
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                                                         // 0x801B7198
@@ -83,7 +83,7 @@ void CIAnimatedProp_PlayClip(u8* obj, s32 clip) {
     (*(ObjIntFn*)(*(u8**)anim + 0x80))(anim, clip);
     u8* inst = (*(GetObjFn*)(*(u8**)anim + 0x10))(anim);
     AnimPlayerRestart(inst);
-    fn_8018A948(inst, lbl_805FEA54);
+    AnimActor_Update(inst, lbl_805FEA54);
     u8* link = *(u8**)(obj + 0x78);
     if (link != NULL) {
         *(f32*)(link + 0x44) = lbl_805FEA50;

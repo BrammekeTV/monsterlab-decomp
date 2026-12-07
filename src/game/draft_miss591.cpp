@@ -10,7 +10,7 @@ extern "C" {
 
 void Entity_Prop_Activate(u8* p, s32 a1);                      // 0x80069638
 void fn_8004E8E8(u8* p);                              // 0x8004E8E8
-void fn_801ED050(u8* p, s32 flag);                    // 0x801ED050
+void AttachedEffects_ReleaseAll(u8* p, s32 flag);                    // 0x801ED050
 
 extern f32 lbl_805FD670;                              // 0x805FD670 (float)
 
@@ -54,7 +54,7 @@ void Entity_CompositeCharacterPart_Activate(u8* p, s32 arg1) {
         }
         u8* sub = *(u8**)(p + 0x4);
         *(s32*)(sub + 0x20) &= ~2;
-        fn_801ED050(p + 0x94, 0);
+        AttachedEffects_ReleaseAll(p + 0x94, 0);
         *(u8*)(p + 0x38e) = 0;
     }
     u8* s = *(u8**)(p + 0x4);

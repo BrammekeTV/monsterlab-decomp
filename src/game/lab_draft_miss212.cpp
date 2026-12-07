@@ -38,7 +38,7 @@ void CastleSaw_RegisterPaths(u8* p);                                         // 
 void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 f64 Thunk___ieee754_acos_8033F1F4(f64 x);                                          // 0x8033F1F4
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 void operator_delete(void* p);                                   // 0x801D426C
 s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
 void fn_8033B09C(void);                                          // 0x8033B09C
@@ -72,7 +72,7 @@ s32 Stitching_Aim_Init(u8* obj, u8* b);                                 // 0x800
 void PathAdvanceWaypoint(u8** p);                                        // 0x800D6A24
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
-void fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
+void DebugMenu_AddEntry(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
 u8* DebugMenuSelection_Init(u8* p, u8* owner);                               // 0x8003F91C
 u8* AiSelectionCallback_Init(u8* p, u8* owner);                               // 0x8020BCEC
 u8* HudSelection_Init(u8* p, u8* owner);                               // 0x80040090

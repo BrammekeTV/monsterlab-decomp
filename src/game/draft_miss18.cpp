@@ -51,7 +51,7 @@ u8*    Fighter_Init(u8* p, s32 a);                                    // 0x8020E
 void   FighterSlot_Delete(u8* p, s32 del);                                  // 0x8020E864
 void   OwnedMonster_Delete(u8* p, s32 del);                                  // 0x8020EB44
 s32    fn_80333424(const char* s, void* file);                       // 0x80333424 (fputs-like)
-void*  fn_801D40E0(s32 n);                                           // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                           // 0x801D40E0
 
 extern u8   gGame[];                       // 0x803B53A0
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
@@ -121,7 +121,7 @@ void CreateEmptyMonster(void) {
             }
             MonsterBuildPreset(*(u8**)lbl_805FAF78 + 0x898, 0);
             *(u8*)(*(u8**)lbl_805FAF78 + 0xC84) = 1;
-            u8* rec = (u8*)fn_801D40E0(0x68);
+            u8* rec = (u8*)MemAllocCounted(0x68);
             if (rec != NULL) {
                 u8* owner = *(u8**)lbl_805FAF78;
                 if (owner != NULL) owner += 0xC48;

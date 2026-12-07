@@ -91,7 +91,7 @@ u8* fn_801BC910(void) {
 // 0x801C6564
 // Binary search over the 0x10-byte records at lbl_805FB704 (count lbl_805FB708). Returns the index
 // whose key range (float +0 .. float +4) contains key, or -1.
-s32 fn_801C6564(f32 key) {
+s32 Subtitles_FindIndexAtTime(f32 key) {
     u8* tbl = (u8*)lbl_805FB704;
     s32 count = lbl_805FB708;
     s32 lo = -1;

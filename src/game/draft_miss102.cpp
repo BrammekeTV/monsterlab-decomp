@@ -38,9 +38,9 @@ void* memset(void* p, int c, unsigned long n);
 f32 cosf(f32 x);                                                // 0x8033EC98 (MSL)
 f32 sinf(f32 x);                                                // 0x8033F0A4 (MSL)
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
-s32 fn_801ED368(u8* ref);                                       // 0x801ED368
+s32 NodeRef_IsValid(u8* ref);                                       // 0x801ED368
 BOOL NetDriver_IsServerOrOffline(void);                                         // 0x801F5220
-void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32 fn_800ED944(u8* p, void* owner, f32 dt);                            // 0x800ED944 (lightning callback)
 u32 StringHash(const char* s);                                  // 0x801EB704
 u8* GetGlobalSettings(void);                                    // 0x801D2BF8
@@ -490,7 +490,7 @@ void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f
             have = 0;
         }
     }
-    if (have == 0 || fn_801ED368(ref) == 0) return;
+    if (have == 0 || NodeRef_IsValid(ref) == 0) return;
     if (hash == 0) hash = 0x62AECFDEu;
     if (NetDriver_IsServerOrOffline() == 0) arg3 = 0;
     s32 refId = *(s32*)ref;
@@ -548,7 +548,7 @@ void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f
     tw[5] = 0.0f;
     tw[6] = 0.0f;
     u8* wl = *(u8**)(*(u8**)gWorldState + 0x1C8);
-    fn_801E8D74(tween, wl + *(u16*)(*(u8**)(obj + 4) + 0x32) * 0xC, obj, ent);
+    TaskList_AddTail(tween, wl + *(u16*)(*(u8**)(obj + 4) + 0x32) * 0xC, obj, ent);
 }
 
 // Total number of zone slots: sum of the slot counts in the global settings.

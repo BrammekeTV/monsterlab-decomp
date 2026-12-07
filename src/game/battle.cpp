@@ -88,7 +88,7 @@ void  BattlePresenter_Init(u8* p);                                              
 
 void  fn_801B4160(u8* p);                                                       // 0x801B4160
 
-void* fn_801D40E0(s32 n);                                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                                       // 0x801D40E0
 
 void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
 
@@ -239,7 +239,7 @@ void  fn_80009840(u8* p);                                           // 0x8000984
 
 void  ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (signature from asm)
 
-void  fn_8016F854(f32* out, u8* view, const f32* pos);              // 0x8016F854
+void  View_ProjectPointRatios(f32* out, u8* view, const f32* pos);              // 0x8016F854
 
 extern s32   gScreenHeight;         // 0x805F938C
 
@@ -441,27 +441,27 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     BattleSetFighter(gBattle, 0, arg1, 0);
     BattleSetFighter(gBattle, 1, arg2, 0);
 
-    u8* n = (u8*)fn_801D40E0(0x10);
+    u8* n = (u8*)MemAllocCounted(0x10);
     if (n != NULL) n = StepListener_Init(n, 1);
     BattleAddListener(gBattle, (s32)(intptr_t)n);  // lint:ok 32-bit slot, same truncation as the old u8* argument
 
-    n = (u8*)fn_801D40E0(0x24);
+    n = (u8*)MemAllocCounted(0x24);
     if (n != NULL) BattleIntroOutro_Init(n);
     BattleSetIntroOutro(gBattle, (s32)(intptr_t)n);  // lint:ok 32-bit slot, same truncation as the old u8* argument
 
-    n = (u8*)fn_801D40E0(0x48);
+    n = (u8*)MemAllocCounted(0x48);
     if (n != NULL) n = AttackSequence_Init(n);
     BattleAddListener(gBattle, (s32)(intptr_t)n);  // lint:ok 32-bit slot, same truncation as the old u8* argument
 
-    n = (u8*)fn_801D40E0(0x18);
+    n = (u8*)MemAllocCounted(0x18);
     if (n != NULL) BattlePresenter_Init(n);
     BattleSetPresenter(gBattle, (s32)(intptr_t)n);  // lint:ok 32-bit slot, same truncation as the old u8* argument
 
-    n = (u8*)fn_801D40E0(1);
+    n = (u8*)MemAllocCounted(1);
     if (n != NULL) fn_80041874(n);
     *(u8**)(arg0 + 0x408) = n;
 
-    n = (u8*)fn_801D40E0(0x264);
+    n = (u8*)MemAllocCounted(0x264);
     if (n != NULL) CombatOMatic_Init(n);
     gCombatOMatic = n;
     DebugCombatOMaticOptionsMenu(n);  // r3 = the new 0x264 object
@@ -579,8 +579,8 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
                 (*(MtxFn*)(*(u8**)obj + 0x38))(obj, mtx);
                 CameraSetMatrix(lbl_8047C640, (const f32(*)[4])mtx);
                 fn_80009840(lbl_803C4298);
-                f32 pos[3];                         // fn_8016F854 writes three ratios
-                fn_8016F854(pos, (u8*)lbl_805FB5F8, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
+                f32 pos[3];                         // View_ProjectPointRatios writes three ratios
+                View_ProjectPointRatios(pos, (u8*)lbl_805FB5F8, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
                 s32 sx = (s32)((f32)gScreenWidth * pos[0]);
                 s32 sy = (s32)((f32)gScreenHeight * pos[1]) - (s32)(lbl_805FD124 * rise);
                 char buf[64];
@@ -1318,7 +1318,7 @@ void MidiTrack_Step(u8* p, u32* ticks);
 
 extern u32 lbl_803497F0[];                                      // 0x803497F0 (CRC32 table)
 
-void fn_801ED050(u8* p, s32 flag);                         // 0x801ED050
+void AttachedEffects_ReleaseAll(u8* p, s32 flag);                         // 0x801ED050
 
 f32   FieldRepairGetHealthPoints(s32 slot);                                         // 0x8002D524
 
@@ -1363,9 +1363,9 @@ void  QuatGetForward(Vec3* out, const Quat* q);                 // 0x801454CC
 
 void  fn_801455E0(f32* out, u8* quat);                          // 0x801455E0
 
-u32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
-void  fn_801EC8C4(u8* p, u32 a, u32 b);                         // 0x801EC8C4
+void  AttachedEffects_Start(u8* p, u32 a, u32 b);                         // 0x801EC8C4
 
 extern u32  lbl_8035916C[];                                     // 0x8035916C
 
@@ -1373,7 +1373,7 @@ extern Vec3 lbl_803475D0;                                       // 0x803475D0
 
 s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
 
-void   fn_8018A78C(void* p);                                         // 0x8018A78C
+void   AnimActor_Destroy(void* p);                                         // 0x8018A78C
 
 void   fn_801EC03C(u8* p);                                           // 0x801EC03C
 
@@ -1407,7 +1407,7 @@ void   fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146
 
 BOOL   fn_801B50B0(void* unused, u8* obj);                            // 0x801B50B0
 
-void   fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate);             // 0x801ECDE8
+void   AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);             // 0x801ECDE8
 
 BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
 
@@ -1455,7 +1455,7 @@ typedef u8* (*ObjGetFn)(u8*);
 // Lazily creates the voice SFX handle (inlined in the original).
 static void EnsureVoiceSfx(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -1541,11 +1541,11 @@ void fn_801EBFBC(u8* arg0, u8* arg1);          // 0x801EBFBC
 
 void fn_801DA5F4(u8* dst, u8* src, s32 mode);          // 0x801DA5F4
 
-void fn_8018C0A8(u8* h, void* a);       // 0x8018C0A8
+void AnimActor_Reset(u8* h, void* a);       // 0x8018C0A8
 
-void fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2CC
+void AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);   // 0x8018B2CC
 
-void fn_8018A948(u8* obj, f32 t);       // 0x8018A948
+void AnimActor_Update(u8* obj, f32 t);       // 0x8018A948
 
 void EntityUpdate(void* entity);        // 0x80010298
 
@@ -1648,7 +1648,7 @@ void   ReactionBuildNamed(char* out, s32 limb, void* fighter, s32 reaction);   /
 
 void   PropPlayAnim(void* prop, int a, int b, BOOL once);                 // 0x80069350
 
-void   fn_8018BEA4(u8* p, f32 t);                                         // 0x8018BEA4
+void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                         // 0x8018BEA4
 
 const char* LimbEnumName(s32 idx);                                         // 0x8020E3D8
 
@@ -2131,7 +2131,7 @@ void fn_8004E8E8(u8* arg0) {
 
 // 0x8004EA38
 s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2) {
-    fn_801ED050(arg0 + 0x94, arg1);  // asm also passes r5 (unused); returns whatever is left in r3
+    AttachedEffects_ReleaseAll(arg0 + 0x94, arg1);  // asm also passes r5 (unused); returns whatever is left in r3
     *(u8*)(arg0 + 0x38E) = 0;
     return 0;
 }
@@ -2214,7 +2214,7 @@ s32 fn_8004EDA0(u8* arg0, u32 arg1) {
 
 // 0x8004EDD0
 // Sets or clears the active flag (byte +0x38F): when set, marks the two linked objects; when clear, unmarks
-// them, calls fn_801ED050 with the sub-block at +0x94 and zeroes +0x38E. Returns the +0x4 object after setting bit 0x8000.
+// them, calls AttachedEffects_ReleaseAll with the sub-block at +0x94 and zeroes +0x38E. Returns the +0x4 object after setting bit 0x8000.
 u8* fn_8004EDD0(u8* arg0, s32 arg1, s32 arg2) {
     *(u8*)(arg0 + 0x38F) = (u8)arg1;
     if ((u8)arg1 != 0) {
@@ -2232,7 +2232,7 @@ u8* fn_8004EDD0(u8* arg0, s32 arg1, s32 arg2) {
         }
         u8* temp5 = *(u8**)(arg0 + 0x4);
         *(s32*)(temp5 + 0x20) = *(s32*)(temp5 + 0x20) & ~2;
-        fn_801ED050(arg0 + 0x94, arg2);
+        AttachedEffects_ReleaseAll(arg0 + 0x94, arg2);
         *(u8*)(arg0 + 0x38E) = 0;
     }
     u8* temp = *(u8**)(arg0 + 0x4);
@@ -2363,8 +2363,8 @@ void LimbStartFall(u8* self, s32 flag) {
     *(f32*)(self + 0x3A8) = dir.y;
     *(f32*)(self + 0x3AC) = dir.z;
     u8* owner2 = (*(VFnP*)(*(u8**)self + 0xCC))(self);
-    s32 h = (s32)fn_801EC880(fxs, lbl_8035916C[*(s32*)(owner2 + 4)]);
-    if (h >= 0) fn_801EC8C4(fxs, (u32)h, 0x5F73A0E4u);
+    s32 h = (s32)AttachedEffects_FindRecord(fxs, lbl_8035916C[*(s32*)(owner2 + 4)]);
+    if (h >= 0) AttachedEffects_Start(fxs, (u32)h, 0x5F73A0E4u);
 }
 
 // 0x8004F774
@@ -2474,8 +2474,8 @@ BOOL LimbUpdateFall(void* limb, f32 dt) {
     BOOL done = (left < 0.0f);
     if (done) {
         lbl_805FB1C4 = 0;
-        s32 idx = (s32)fn_801EC880(l + 0x94, lbl_8035916C[emitter]);
-        if (idx >= 0) fn_801ECDE8(l + 0x94, idx, 0x5F73A0E4u, 0);
+        s32 idx = (s32)AttachedEffects_FindRecord(l + 0x94, lbl_8035916C[emitter]);
+        if (idx >= 0) AttachedEffects_RemoveById(l + 0x94, idx, 0x5F73A0E4u, 0);
         *(u8*)(l + 0x38F) = 0;
         if ((*(GetObjFn*)(*(u8**)l + 0xC))(l) != NULL) {
             u8* r = (*(GetObjFn*)(*(u8**)l + 0xC))(l);
@@ -2483,7 +2483,7 @@ BOOL LimbUpdateFall(void* limb, f32 dt) {
         }
         d = *(u8**)(l + 4);
         *(u32*)(d + 0x20) = *(u32*)(d + 0x20) & 0xFFFFFFFDu;
-        fn_801ED050(l + 0x94, 0);
+        AttachedEffects_ReleaseAll(l + 0x94, 0);
         *(u8*)(l + 0x38E) = 0;
         d = *(u8**)(l + 4);
         *(u32*)(d + 0x20) = *(u32*)(d + 0x20) | 0x8000;
@@ -2505,10 +2505,10 @@ s32 fn_8004FCB4(u8* arg0, u8* arg1) {
             if (m != 0) fn_801DA5F4(*(u8**)(arg0 + 0x90), m, 1);
             for (s32 o = 0xC8; o <= 0xE8; o += 4) *(f32*)(arg0 + o) = *(f32*)(arg1 + o);
             for (s32 o = 0xEC; o <= 0xF8; o += 4) *(s32*)(arg0 + o) = *(s32*)(arg1 + o);
-            fn_8018C0A8(*(u8**)(arg0 + 0xA0), (*(VFn0*)(*(u8**)arg0 + 0xC))(arg0));
+            AnimActor_Reset(*(u8**)(arg0 + 0xA0), (*(VFn0*)(*(u8**)arg0 + 0xC))(arg0));
             u8* h = *(u8**)(arg1 + 0xA0);
-            fn_8018B2CC(*(u8**)(arg0 + 0xA0), *(u8**)(*(u8**)(*(u8**)h + 0x14) + 0x14), 0, 0, 0.075f, 0.075f);
-            fn_8018A948(*(u8**)(arg0 + 0xA0), 0.0f);
+            AnimActor_PlayClip(*(u8**)(arg0 + 0xA0), *(u8**)(*(u8**)(*(u8**)h + 0x14) + 0x14), 0, 0, 0.075f, 0.075f);
+            AnimActor_Update(*(u8**)(arg0 + 0xA0), 0.0f);
             *(s32*)(arg0 + 0xB8) |= 4;
             EntityUpdate(arg0);
             (*(VFn20*)(*(u8**)arg0 + 0x20))(arg0, 0, 0.0f);
@@ -2538,7 +2538,7 @@ u32 /*0x06*/ DeallocEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
     }
     u8* buf = *(u8**)(obj + 0xA0);
     if (buf != NULL) {
-        fn_8018A78C(buf);
+        AnimActor_Destroy(buf);
     }
     return 1;
 }
@@ -2571,7 +2571,7 @@ u32 /*0x06*/ DemolishEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
 
 // 0x8004FFB4
 void* LimbCreateSlot(u8* arg0, u8* arg1) {
-    void* r = fn_801D40E0(0x40);
+    void* r = MemAllocCounted(0x40);
     if (r != NULL) {
         u8* b = arg0;
         if (arg0 != NULL) {
@@ -2724,8 +2724,8 @@ void PlayAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
         return;
     }
     u8* emitters = obj + 0x94;
-    s32 idx = (s32)fn_801EC880(emitters, a2);
-    if (idx >= 0) fn_801EC8C4(emitters, (u32)idx, a1);
+    s32 idx = (s32)AttachedEffects_FindRecord(emitters, a2);
+    if (idx >= 0) AttachedEffects_Start(emitters, (u32)idx, a1);
 }
 
 // 0x800F4EB4
@@ -2809,8 +2809,8 @@ void PlayFootStepEffect(void* a0) {
     u8* p = (u8*)a0;
     u8* ents = p + 0x94;
     u32 hashB = lbl_803881B4[0x14];
-    s32 idxA = (s32)fn_801EC880(ents, lbl_803881B4[0x19]);
-    s32 idxB = (s32)fn_801EC880(ents, hashB);
+    s32 idxA = (s32)AttachedEffects_FindRecord(ents, lbl_803881B4[0x19]);
+    s32 idxB = (s32)AttachedEffects_FindRecord(ents, hashB);
     s32 side = -1;
     if (idxA < 0 || idxB < 0) return;
 
@@ -2861,7 +2861,7 @@ void PlayFootStepEffect(void* a0) {
             if (FighterPartIsBroken((u8**)(o2 + 0x28)) != 0) return;
         }
     }
-    s32 idx = (s32)fn_801EC880(p + 0x94, emitter);
+    s32 idx = (s32)AttachedEffects_FindRecord(p + 0x94, emitter);
     if (idx < 0) return;
     u8* e = *(u8**)(p + 0x94 + 4) + idx * 0xC8;
     f32 pos[4];
@@ -3491,7 +3491,7 @@ extern "C" s32 fn_80220974(f32 f1) {
 
 extern "C" void BattleOnListenerDone(u8*, u32);
 
-extern "C" s32  fn_801ED1F8(u8*, u32);
+extern "C" s32  AttachedEffects_HasEffect(u8*, u32);
 
 extern u8 lbl_80388D88[];
 
@@ -3504,7 +3504,7 @@ extern u8 lbl_80388E50[];
 extern "C" s32 fn_8021FB28(void);
 
 // 0x8005015C
-extern "C" s32 LimbHasEffect(u8* a3, s32 a4) { return fn_801ED1F8(a3 + 0x94, a4); }
+extern "C" s32 LimbHasEffect(u8* a3, s32 a4) { return AttachedEffects_HasEffect(a3 + 0x94, a4); }
 
 // Round, effect, lab reward, part and save records.
 // 0x8020E650

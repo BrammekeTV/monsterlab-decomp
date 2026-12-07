@@ -19,7 +19,7 @@ void  fn_8016E304(void* cam);                                 // 0x8016E304
 void  fn_8016FB20(void*);                                     // 0x8016FB20
 void  fn_80170044(void*);                                     // 0x80170044
 
-u8*   fn_801ABF0C(u8* table, u32 hash, s32 key);              // 0x801ABF0C
+u8*   AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);              // 0x801ABF0C
 s32 fn_801B7E7C(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
 
 f64   tan(f64 x);                                     // 0x8033F17C
@@ -69,7 +69,7 @@ void fn_801D89C8(f32 fov) {
 // 0x801ED1F8
 // Searches `count` records (stride 0xC8, array at +4) for a u32 equal to `key` in the 8 words
 // at record+0x68..0x84. Returns 1 if found, else 0.
-s32 fn_801ED1F8(u8* arg0, u32 key) {
+s32 AttachedEffects_HasEffect(u8* arg0, u32 key) {
     s32 count = *(s32*)arg0;
     u8* rec = *(u8**)(arg0 + 4);
     for (s32 i = 0; i < count; i++) {
@@ -88,7 +88,7 @@ s32 fn_801ED1F8(u8* arg0, u32 key) {
 void Entity_RefreshAction(u8* arg0) {
     if (*(u8**)(arg0 + 0x84) == NULL) return;
     s32 key = (*(s32 (**)(u8*))(*(u8**)arg0 + 0x10))(arg0);
-    u8* rec = fn_801ABF0C(*(u8**)(arg0 + 0x84), 0xDC2E57C9, key);
+    u8* rec = AnimSet_FindActiveRecordByHash(*(u8**)(arg0 + 0x84), 0xDC2E57C9, key);
     if (rec != NULL) {
         u8* st = *(u8**)(arg0 + 4);
         if (*(s32*)(rec + 0x18) != 0) {
