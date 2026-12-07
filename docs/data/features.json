@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "14:41",
+   "text": "21 of our decompiled yes/no checks (among them whether a conversation popup is showing) now hand back a clean answer to the routines and scripts that ask, as on the Wii."
+  },
+  {
+   "date": "2026-12-07",
    "time": "14:37",
    "text": "20 more routines have proper names: track segments and rings, entity handles, screen overlay fades and script hook arguments."
   },
