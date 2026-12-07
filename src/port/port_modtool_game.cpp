@@ -4,22 +4,22 @@
 //   - the zone image is copied to its Wii address (MEM2 is mapped at its console address, as for the game) and the
 //     loader converts what the engine's draw reads of it (SirSceneDrawConvert: the scene items, their meshes,
 //     materials with their records and textures, the batches), as it does when the game reads the zone;
-//   - the engine draws each mesh (fn_80173438: the material type's "before" function, fn_801873C0 sends the batch's
+//   - the engine draws each mesh (Sg_DrawListPass: the material type's "before" function, fn_801873C0 sends the batch's
 //     display list, the "after" function), in the order of the material passes, into the game's GX FIFO;
 //   - the GX command interpreter (port_gx.cpp) runs the stream and the Direct3D 11 renderer (port_gfx_d3d11.cpp)
 //     draws it off screen with the game's texture cache and decoder, TEV shaders, vertex formats, light channels,
 //     blending and the player's graphics settings (improved lighting, filtering, render scale);
 //   - a .part's draws of light are taken out of the stream and drawn added, as in the game (port_mod_parts.cpp);
 //   - a monster part's skeleton is posed with one of the animations its zone carries, through the game's player and
-//     bone walk (AnimTrack_Sample, Skeleton_BuildBoneMatrices), and its matrix palette is the draw's own (fn_801704F8). A part's space has
+//     bone walk (AnimTrack_Sample, Skeleton_BuildBoneMatrices), and its matrix palette is the draw's own (SgModel_RebuildBoneMatrices). A part's space has
 //     its up along +z (the bone it goes on stands it up): the view turns it upright.
 // What the tool sets itself, as the engine's frame would: the camera (an orbit around the model), the viewport and
 // scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
 // camera from the item's +0xA4, as in the constructor; lights 5-7). Without a pose every bone of a skinned
-// mesh is at rest. The scene's own lights (fn_80185988 picks three per item in a level) are not used.
+// mesh is at rest. The scene's own lights (SgLights_SelectForRecords picks three per item in a level) are not used.
 // "Room exposure" (on by default): the game's own end of the 3D scene (Rend_ApplyPendingMode) over the picture, with the
 // Monster Constructor's picture settings from the player's files, at that room's lower exposure bound:
-//   - "room glow": the room's blur (frame effect level 3, fn_80162E4C): the 80x60 copy of the previous frame,
+//   - "room glow": the room's blur (frame effect level 3, FrameFx_Flash_Apply): the 80x60 copy of the previous frame,
 //     blurred by the downsampling, blended over the scene at alpha 0.37 (fn_801598AC). The soft halo around bright
 //     things. As in the game it feeds back into itself, so the tool runs a few frames until it is steady;
 //   - the exposure composite (fn_8015A02C): the whole picture through three colour tables that follow how dark the
@@ -45,7 +45,7 @@
 
 extern "C" {
 GXFifoObj* GXInit(void* base, u32 size);                             // 0x802488E8 (port_gx.cpp)
-void fn_80173438(u8* list, s32 type, s32 flag, u8* buf);             // 0x80173438: draws a mesh's parts of one pass
+void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf);             // 0x80173438: draws a mesh's parts of one pass
 void fn_8017A618(void* p);                                           // 0x8017A618: a GX state record's defaults
 void fn_8017ABB8(void* p, s32 idx);                                  // 0x8017ABB8
 s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
@@ -54,7 +54,7 @@ void ColorRampFade_BuildTables(u8* p);                                          
 void RendInitTargets(void);                                           // 0x80157668: the targets of the end of the scene
 void Rend_ApplyPendingMode(void);                                               // 0x80150014: the end of the 3D scene
 void fn_80150148(void);                                               // 0x80150148: the frame's default GX state
-void fn_80162E4C(u8* mgr, u8* rec);                                   // 0x80162E4C: a blur effect's vertex colours
+void FrameFx_Flash_Apply(u8* mgr, u8* rec);                                   // 0x80162E4C: a blur effect's vertex colours
 void fn_80156F40(s32 layer);                                          // 0x80156F40: a blur layer on
 void fn_80156F58(s32 layer);                                          // 0x80156F58: and off
 extern f32 lbl_805FF2B0;       // 0x805FF2B0: the strength of the level 3 blur (0.37)
@@ -67,7 +67,7 @@ void AnimTrack_ResolveKeyPointers(u8* player);                                  
 void AnimTrack_SeekKeys(u8* player);                                         // 0x8016A43C: the keys at the player's time
 void AnimTrack_Sample(u8* player);                                         // 0x8016A788: the bones' positions and rotations from them
 void Skeleton_BuildBoneMatrices(u8* skeleton);                                       // 0x80173944: the bones' matrices (each on its parent)
-u8*  fn_801704F8(u8* item, f32* scale);                               // 0x801704F8: the skinned draw's matrix palette
+u8*  SgModel_RebuildBoneMatrices(u8* item, f32* scale);                               // 0x801704F8: the skinned draw's matrix palette
 extern void* lbl_805FB5F8;     // 0x805FB5F8: the camera in use (its view at +0x90)
 extern s32   lbl_805FB5FC;     // 0x805FB5FC: counts the cameras set (an item's palette is made once per camera)
 extern u8 lbl_8040D500[];      // 0x8040D500: the picture settings in use
@@ -263,7 +263,7 @@ void SendPassState(s32 pass) {
 }
 
 
-// The game draws a mesh with bones through its skinned pass (fn_80173438's flag: the bone palette): a mesh one of
+// The game draws a mesh with bones through its skinned pass (Sg_DrawListPass's flag: the bone palette): a mesh one of
 // whose batches has vertex groups (+0x1C).
 bool Skinned(const u8* mesh) {
     for (s32 i = 0; i < *(const s32*)(mesh + 0x6C); i++)
@@ -323,7 +323,7 @@ bool Pose(u8* item, const u8* clip, f32 time) {
     return true;
 }
 
-// The matrix palette of a posed item for a camera (3x4, GX rows), as the game's draw makes it (fn_801704F8):
+// The matrix palette of a posed item for a camera (3x4, GX rows), as the game's draw makes it (SgModel_RebuildBoneMatrices):
 // camera x the item's matrix x each bone's (matrix x inverse bind), the rotation scaled by the mesh's scale.
 u8* Palette(u8* item, const f32* view, f32 scale, size_t slot) {
     *(f32**)(item + 0x38) = sPalettes[slot];
@@ -335,7 +335,7 @@ u8* Palette(u8* item, const f32* view, f32 scale, size_t slot) {
     }
     lbl_805FB5F8 = camera;
     *(s32*)(item + 0xB4) = lbl_805FB5FC - 1;                    // not made for this camera yet
-    return fn_801704F8(item, &scale);
+    return SgModel_RebuildBoneMatrices(item, &scale);
 }
 
 // A light of the rig: a colour and a direction it shines from (view space), far away as the engine puts light 4
@@ -408,12 +408,12 @@ void EndScene(bool glow) {
     for (int i = 0; i < 8; i++) lbl_8040ADF0[i] = lbl_8040AE10[i] = 0;  // the scene's draws used the samplers
     for (s32 i = 0; i < 3; i++) fn_80156F58(i);
     if (glow) {
-        static u8 mgr[0x3620], rec[0xD8];              // what fn_80162E4C reads of the effects and of one effect
+        static u8 mgr[0x3620], rec[0xD8];              // what FrameFx_Flash_Apply reads of the effects and of one effect
         memset(mgr, 0, sizeof(mgr));
         *(s32*)(rec + 0x0) = 3;                        // level
         *(f32*)(rec + 0x4) = lbl_805FF2B0;             // strength
         *(f32*)(rec + 0xC) = 1.0f;                     // faded in
-        fn_80162E4C(mgr, rec);
+        FrameFx_Flash_Apply(mgr, rec);
         fn_80156F40(2);
     }
     lbl_805FB520 = 1;
@@ -565,7 +565,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     const u8* base = (const u8*)(uintptr_t)z.base;
     struct Draw { const u8* mesh; f32 model[12]; u8 buf[0x80]; bool skinned; u8* palette = NULL; };
     std::vector<Draw> draws;
-    auto values = [](Draw& d, const u8* item) {   // the block fn_80173438 hands the material functions (item +0x3C)
+    auto values = [](Draw& d, const u8* item) {   // the block Sg_DrawListPass hands the material functions (item +0x3C)
         memset(d.buf, 0, sizeof(d.buf));
         if (item) memcpy(d.buf, item + 0x3C, 0x74);
         for (int k = 0; k < 8; k++) if (RdF(d.buf + k * 4) == 0.0f) { f32 one = 1.0f; memcpy(d.buf + k * 4, &one, 4); }
@@ -633,7 +633,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
                 lbl_805FB4C4 = 0;                     // the skinned pass's arena: fresh for each mesh
                 lbl_805FB4CC = (s32)kScratchSize;
                 lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
-                fn_80173438((u8*)d.mesh, pass, d.palette ? (s32)(uintptr_t)d.palette : d.skinned ? (s32)kPalette : 0, d.buf);
+                Sg_DrawListPass((u8*)d.mesh, pass, d.palette ? (s32)(uintptr_t)d.palette : d.skinned ? (s32)kPalette : 0, d.buf);
                 GXFlush();
             }
         }

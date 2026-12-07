@@ -6,7 +6,7 @@ extern "C" {
 u8*  GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0 (base dtor)
 u8*  SphereGraph_Delete(u8* p, s32 del);                  // 0x800DE5E4 (base dtor)
 void fn_80128C20(void* world);                     // 0x80128C20
-s32  fn_8003E560(s32 idx);                         // 0x8003E560
+s32  Battle_DebugTweakCamera(s32 idx);                         // 0x8003E560
 void BattleScene_Update(u8* p, f32 dt);                   // 0x80040E4C
 void BattleUpdate(u8* b, f32 dt);     // 0x80210060 (battle_object.cpp, C++ linkage)
 void operator_delete(void* p);                     // 0x801D426C
@@ -67,16 +67,16 @@ u8* fn_801292D4(u8* p, s32 del) {
 }
 
 // 0x8003F700
-// Per-frame battle update: runs the battle update and the two fn_8003E560 calls while a battle
+// Per-frame battle update: runs the battle update and the two Battle_DebugTweakCamera calls while a battle
 // exists, and the camera update when the battle camera object is set.
 // Virtual (CombatContext vtable lbl_803584A0, slot 0xC; called as (context, dt) by fn at draft_miss192.cpp): the
 // PowerPC code never reads r3, but the context pointer is an argument all the same.
-void fn_8003F700(void* context, f32 farg0) {
+void CombatContext_Update(void* context, f32 farg0) {
     (void)context;
     if (gBattle != NULL) {
         BattleUpdate(gBattle, farg0);
-        fn_8003E560(0);
-        fn_8003E560(1);
+        Battle_DebugTweakCamera(0);
+        Battle_DebugTweakCamera(1);
     }
     if (gBattleScene != NULL) {
         BattleScene_Update(gBattleScene, farg0);

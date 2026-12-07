@@ -8,8 +8,8 @@ u32  RandomU32(void);
 void SgDrawQueue_Init(u8* p);
 void SgDrawQueue_Flush(u8* p);
 void SgDrawQueue_Free(u8* p);
-void fn_80184C18(u8* p, s32 b);
-void fn_80185988(u8* p);
+void SgScene_BuildDrawArrays(u8* p, s32 b);
+void SgLights_SelectForRecords(u8* p);
 void fn_80171228(s32 a, s32 b, s32 c, f32 scale);
 s32  AXSetVoiceAdpcmLoop(u8* voice, u16* p);
 s32  fn_801D54B0(u8* p, s32 flags);
@@ -149,8 +149,8 @@ void fn_80185A64(u8* arg0, s32 arg1) {
     if (temp_r31 == 0) {
         SgDrawQueue_Init(lbl_80412B20);
     }
-    fn_80184C18(arg0, arg1);
-    fn_80185988(arg0);
+    SgScene_BuildDrawArrays(arg0, arg1);
+    SgLights_SelectForRecords(arg0);
     item = *(u8**)(arg0 + 0x5C);
     for (i = 0; i < *(s32*)(arg0 + 0x68); i++) {
         fn_80171228(*(s32*)(item + 0x10), *(s32*)(item + 0x18), *(s32*)(arg0 + 0x58), *(f32*)(item + 0x14));

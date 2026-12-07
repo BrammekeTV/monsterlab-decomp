@@ -60,7 +60,7 @@ extern "C" u8* fn_8009EC0C(u8* a3) {
 extern "C" void fn_800C4480(u8* a3, f32 f1) { SegmentRing_AdvanceTime(a3 + 0xD8, f1); }
 
 // 0x800C4498
-extern "C" void fn_800C4498(u8* a3, u8* a4) { SegmentRing_GetPosition(a3, a4 + 0xD8); }
+extern "C" void ExWorldWireTrack_GetDirection(u8* a3, u8* a4) { SegmentRing_GetPosition(a3, a4 + 0xD8); }
 
 // 0x800C44A0
 extern "C" void fn_800C44A0(u8* a3, u8* a4) {

@@ -20,8 +20,8 @@ s32    fn_801EBBE0(u8* a, void* fn, u8* entry);         // 0x801EBBE0
 void   fn_801CE944(u8* p);                              // 0x801CE944
 f32    fn_801A9114(s32 n);                              // 0x801A9114
 void fn_801A9A94(f32* arg0, u8* arg1, f32* arg2);   // 0x801A9A94
-void   fn_80184604(s32 h);                              // 0x80184604
-void   fn_80184AB0(s32 h, u8* a, u8* b, f32 c);         // 0x80184AB0
+void   SgLights_Accumulate(s32 h);                              // 0x80184604
+void   SgLight_SetColor(s32 h, u8* a, u8* b, f32 c);         // 0x80184AB0
 void   fn_80185A64(s32 h, s32 b);                       // 0x80185A64
 u8*    fn_8015ECA0(u8* a);                              // 0x8015ECA0
 u8*    fn_80183FA0(u8* a);                              // 0x80183FA0
@@ -299,7 +299,7 @@ void fn_801DAFEC(u8* arg0, f32* arg1, f32* arg2, u8* arg3) {
             f32 f1 = arg1[1];
             *(f32*)(p + 0x4) = f1;
             *(f32*)(p + 0x8) = arg1[2];
-            fn_80184AB0(*(s32*)(arg0 + 0x4C), arg3, p, f1);
+            SgLight_SetColor(*(s32*)(arg0 + 0x4C), arg3, p, f1);
         }
     }
 }
@@ -316,7 +316,7 @@ void fn_801DB0A0(u8* arg0, s32 arg1, s32 arg2) {
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
         if (arg1 != 0) {
-            fn_80184604(*(s32*)(arg0 + 0x4C));
+            SgLights_Accumulate(*(s32*)(arg0 + 0x4C));
         }
         fn_80185A64(*(s32*)(arg0 + 0x4C), *fn_8015ECA0(lbl_8040D500));
     }

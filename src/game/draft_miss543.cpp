@@ -39,7 +39,7 @@ f32 fn_80090648(u8* arg0) {
 // 0x801A81E0
 // If the word at +0x190 is non-zero, appends it to the array at arg1[+8] (index arg1[+4])
 // and bumps the count. Returns 0.
-s32 fn_801A81E0(u8* arg0, u8* arg1) {
+s32 UIGridHighlight_CollectSelf(u8* arg0, u8* arg1) {
     s32 val = *(s32*)(arg0 + 0x190);
     if (val != 0) {
         s32 idx = *(s32*)(arg1 + 0x4);

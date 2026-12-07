@@ -76,7 +76,7 @@ void MtOrbit(const MtZone& z, int only, const MtCamera& cam, f32* eye, f32* mid,
 ID3D11ShaderResourceView* MtViewUpload(MtView* v, ID3D11DeviceContext* ctx, const u32* rgba, u32 w, u32 h);
 
 // The game's view: the zone image copied to its Wii address, what the engine's draw reads of it converted by the
-// loader, drawn by the engine (fn_80173438: material functions, fn_801873C0's display list) into the game's GX
+// loader, drawn by the engine (Sg_DrawListPass: material functions, fn_801873C0's display list) into the game's GX
 // interpreter and Direct3D 11 renderer, off screen, with a fixed light rig. `part` is the .part file the zone comes
 // from (its draws of light, as port_mod_parts.cpp draws them in the game), or NULL. FALSE and why in `error`.
 bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,

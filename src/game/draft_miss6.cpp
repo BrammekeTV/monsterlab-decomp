@@ -61,7 +61,7 @@ void   fn_8010AAE0(void);                                        // 0x8010AAE0
 void   fn_8010AB0C(s32 a, s32 b);                                // 0x8010AB0C
 void   fn_8010AB70(void);                                        // 0x8010AB70
 void   PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);            // 0x801225F4
-s32    fn_80124824(u8* collider);                                // 0x80124824 (adds the collider volume to gDebrisVolumeUnit)
+s32    Debris_AddVolume(u8* collider);                                // 0x80124824 (adds the collider volume to gDebrisVolumeUnit)
 BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
 s32    Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);   // 0x8012EB74
 void   fn_80148770(s32 n);                                       // 0x80148770
@@ -466,7 +466,7 @@ void PropPlayFx(void* prop, u32 key) {
             SpawnEffectAtPos(lbl_8047C760, effect, pos, NULL);
             return;
         }
-        fn_801B154C(collider, kHashBase, (ShapeFn)fn_80124824, NULL);
+        fn_801B154C(collider, kHashBase, (ShapeFn)Debris_AddVolume, NULL);
         fn_801B154C(*(u8**)(p + 0x8C), kHashBase, (ShapeFn)DebrisSpawnForCollider, NULL);
     } else {
         u8* at = *(u8**)(p + 4);

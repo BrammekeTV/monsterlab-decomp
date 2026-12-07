@@ -50,7 +50,7 @@ extern "C" s32 fn_8019CE50(void) {
 }
 
 // 0x801999CC
-extern "C" s32 fn_801999CC(void) {
+extern "C" s32 UIScreen_Draw(void) {
     return -1;
 }
 

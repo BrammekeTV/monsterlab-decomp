@@ -20,7 +20,7 @@ BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80
 s32 HomeButtonIcon_Show(f32 x, f32 y);                                // 0x801FCA38
 u32   fn_80140CE0(void);                                        // 0x80140CE0
 BOOL  fn_8013E464(void);                                        // 0x8013E464
-u8*   fn_80143158(u8* p);                                       // 0x80143158
+u8*   LogFile_Init(u8* p);                                       // 0x80143158
 u8*   fn_8014328C(u8* p, s32 del);                                    // 0x8014328C (global destructor)
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
@@ -175,7 +175,7 @@ BOOL IsSpecialAlertBox(void) {
 // 0x801424B8
 // Static initializer: sets up the global object and registers its destructor.
 void fn_801424B8(void) {
-    fn_80143158(lbl_803F22D8);
+    LogFile_Init(lbl_803F22D8);
     __register_global_object(lbl_803F22D8, (void (*)(void*))fn_8014328C, lbl_803F22C8);
 }
 

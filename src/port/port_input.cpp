@@ -3,7 +3,7 @@
 //
 // The game reads only the buttons held (KPADStatus +0x00), the accelerometers, the pointer
 // (+0x20, valid flag +0x5E), the horizon, the extension type and error, and the Nunchuk's stick
-// (+0x60) in fn_801479D0, which turns them into its own per-channel register block.
+// (+0x60) in Pad_PollRemotes, which turns them into its own per-channel register block.
 //
 // All bindings live in gPortBindings (include/port/port_input.h) so a settings screen can edit
 // them. The keyboard and mouse count only while the port's window has the focus; headless runs

@@ -1,4 +1,4 @@
-// Flicker / noise effect handlers in 0x8016xxxx (fn_8016535C, fn_8016599C).
+// Flicker / noise effect handlers in 0x8016xxxx (fn_8016535C, FrameFx_Wobble_RandomWalk).
 #include "types.h"
 #include <math.h>
 
@@ -67,7 +67,7 @@ void fn_8016535C(u8* arg0, u8* arg1, s32* arg2, f32* arg3, s32 arg4) {
 // 0x8016599C
 // Random-walk wobble: steps a mode machine (+0x18: 0 pick, 1 ease, 2 random step, 3 decay)
 // once per period (+0xC) of accumulated time (+0x14), then moves +0x24 toward +0x28.
-void fn_8016599C(u8* arg0, u8* arg1, f32 dt) {
+void FrameFx_Wobble_RandomWalk(u8* arg0, u8* arg1, f32 dt) {
     *(f32*)(arg1 + 0x14) = *(f32*)(arg1 + 0x14) + dt;
     while (*(f32*)(arg1 + 0x14) >= *(f32*)(arg1 + 0xC)) {
         do {

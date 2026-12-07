@@ -8,9 +8,9 @@ void  Texture_FreeBlocks(void* p);                                     // 0x8015
 u32   fn_8015A58C(u8* p);                                       // 0x8015A58C
 void  fn_801731C8(void* p);                                     // 0x801731C8
 void  fn_80330E20(void* p);                                     // 0x80330E20
-void  fn_8018A1FC(void* p);                                     // 0x8018A1FC
+void  UI_ComputeViewport(void* p);                                     // 0x8018A1FC
 void  fn_80187DB8(void* a, void* b, void* c);                   // 0x80187DB8
-void  fn_80188C2C(void);                                        // 0x80188C2C
+void  VideoMode_Select(void);                                        // 0x80188C2C
 void  AnimActor_InitSlots(void* p);                                     // 0x8018A5F4
 }
 
@@ -187,15 +187,15 @@ void fn_80188E14(void) {
 // 0x80188E5C
 // Resets the static state: initialises lbl_80412BE0, runs the lbl_80412BC0 setup with p, clears
 // its entries, zeroes the two counters at lbl_805FB628/2C, sets lbl_805FB630 to -1, then calls
-// fn_80188C2C.
+// VideoMode_Select.
 void fn_80188E5C(u8* p) {
-    fn_8018A1FC(lbl_80412BE0);
+    UI_ComputeViewport(lbl_80412BE0);
     fn_80187DB8(lbl_80412BC0, lbl_80412BE0, p);
     fn_80187D50(lbl_80412BC0);
     lbl_805FB628 = 0;
     lbl_805FB62C = 0;
     lbl_805FB630 = -1;
-    fn_80188C2C();
+    VideoMode_Select();
 }
 
 // 0x801894B8

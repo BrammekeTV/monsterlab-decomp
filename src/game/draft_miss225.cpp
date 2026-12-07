@@ -265,7 +265,7 @@ void fn_80154398(void) {
 // mode 0 = progressive, 1 = even field, 2 = odd field of an interlaced image. Sends the BP
 // registers describing the image (size, address, format, filter) and finally the shadow word
 // lbl_805FB514.
-void fn_801578D8(u8* p, u32 a, s32 mode) {
+void Image_SetupTexture(u8* p, u32 a, s32 mode) {
     s32 sizeOut = 0;
     s32 strideOut = 0;
     s32 pal = VideoIsPal50(&gVideo);
@@ -314,9 +314,9 @@ void fn_801578D8(u8* p, u32 a, s32 mode) {
 }
 
 // 0x80157B28
-// Same as fn_801578D8 for a double-width image (width and field height doubled, first table
+// Same as Image_SetupTexture for a double-width image (width and field height doubled, first table
 // entry, fixed format 0x203).
-void fn_80157B28(u8* p, u32 a, s32 mode) {
+void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode) {
     s32 sizeOut = 0;
     s32 strideOut = 0;
     s32 pal = VideoIsPal50(&gVideo);
@@ -363,8 +363,8 @@ void fn_80157B28(u8* p, u32 a, s32 mode) {
 // Draws image header src as a screen quad at pixel position (x, y): programs sampler 0 from src
 // (skipped when it already holds the same image), then builds a 4-vertex quad (0x18 bytes each:
 // u, v, color, x, y, z) in the vertex scratch buffer and submits it through fn_80151644 and
-// fn_801578D8(dst).
-void fn_80157D6C(u8* dst, u8* src, s32 x, s32 y) {
+// Image_SetupTexture(dst).
+void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     GxBp(0xFE000060);
     GxBp((u32)*(u8*)(src + 0x12) << 5 | 0x80000000);
     if ((u32)lbl_8040ADF0[0] != *(u32*)(src + 0x18) || lbl_8040AE10[0] != 0) {
@@ -441,7 +441,7 @@ void fn_80157D6C(u8* dst, u8* src, s32 x, s32 y) {
     *(f32*)(q + 0x58) = ny;
     *(f32*)(q + 0x5C) = -1.0f;
     fn_80151644(0x98, 4, q);
-    fn_801578D8(dst, 0x10060, 0);
+    Image_SetupTexture(dst, 0x10060, 0);
 }
 
 // 0x80158228

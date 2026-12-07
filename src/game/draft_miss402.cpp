@@ -128,7 +128,7 @@ void fn_801606A4(u8* arg0, u8* arg1) {
 
 // 0x80162E4C
 // Fills a 576-word buffer with a white color whose alpha is fade * level, then marks it used.
-void fn_80162E4C(u8* arg0, u8* arg1) {
+void FrameFx_Flash_Apply(u8* arg0, u8* arg1) {
     f32 fade = *(f32*)(arg1 + 0xC);
     if (fade > 0.0f) {
         f32 a = fade * *(f32*)(arg1 + 0x4);
@@ -148,7 +148,7 @@ void fn_80162E4C(u8* arg0, u8* arg1) {
 
 // 0x80163778
 // Fade state machine (1 -> 2 ramp up, 2 -> 3 on flag, 3 ramp down -> 4), consuming the delta.
-void fn_80163778(u8* arg0, u8* arg1, s32* arg2, f32* arg3, s32 arg4) {
+void FrameFx_WaveGrid_Step(u8* arg0, u8* arg1, s32* arg2, f32* arg3, s32 arg4) {
     switch (*arg2) {
     case 1:
         *arg2 = 2;
@@ -184,7 +184,7 @@ void fn_80163778(u8* arg0, u8* arg1, s32* arg2, f32* arg3, s32 arg4) {
 // 0x80163890
 // Animates the 18x32 grid of points (x, y, w): each cell's w grows by a wave offset and
 // x/y are rescaled to keep their ratio to w; alternates sign in a checkerboard.
-void fn_80163890(u8* arg0, u8* arg1) {
+void FrameFx_WaveGrid_Apply(u8* arg0, u8* arg1) {
     f32* p = (f32*)Rend_BuildScreenGrid(*(s32*)(arg0 + 0x3604) == 0);
     f32 ang;
     f32 c;

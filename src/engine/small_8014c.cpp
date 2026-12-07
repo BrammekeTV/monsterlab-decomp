@@ -20,8 +20,8 @@ s32   fn_80334290(void* obj);                                    // 0x80334290
 void  fclose(void* obj);                                    // 0x80333B60
 void  DVDClose(u8* p);                                        // 0x8024F494
 u8*   fn_80142500(void* p);                                      // 0x80142500
-void  fn_801472A8(void);                                         // 0x801472A8
-void  fn_801479D0(void);                                    // 0x801479D0
+void  PadReg_ApplyUpdateList(void);                                         // 0x801472A8
+void  Pad_PollRemotes(void);                                    // 0x801479D0
 void  WPADDisconnect(s32 a, s32 b);                                 // 0x802727E0
 s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 }
@@ -196,7 +196,7 @@ s32 PadRegRead(u8* table, s32 idx) {
 
 // 0x8014792C
 // Writes a register-table word using the same index mapping as PadRegRead. Out-of-range indices are ignored.
-void fn_8014792C(u8* table, s32 idx, s32 val) {
+void PadRegWrite(u8* table, s32 idx, s32 val) {
     if (idx >= 0 && idx < 0x100) {
         *(s32*)(table + idx * 4) = val;
         return;
@@ -222,15 +222,15 @@ void fn_80147990(s32 a, s32 b) {
 }
 
 // 0x80148228
-// Swaps the current and spare register tables, runs fn_801479D0 on the old one, then clears the new
-// current table (0x400 bytes) and calls fn_801472A8 on it.
-void fn_80148228(void) {
+// Swaps the current and spare register tables, runs Pad_PollRemotes on the old one, then clears the new
+// current table (0x400 bytes) and calls PadReg_ApplyUpdateList on it.
+void PadReg_SwapTables(void) {
     u8* old = lbl_805FB490;
     lbl_805FB490 = lbl_805FB494;
     lbl_805FB494 = old;
-    fn_801479D0();
+    Pad_PollRemotes();
     memset(lbl_805FB490, 0, 0x400);
-    fn_801472A8();
+    PadReg_ApplyUpdateList();
 }
 
 // 0x80149428

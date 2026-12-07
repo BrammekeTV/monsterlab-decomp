@@ -63,7 +63,7 @@ extern "C" {
 // 0x8009DA98
 // Turns the aim quat by the difficulty-scaled spin rate (+0x274) and, while the aim is active,
 // refreshes the length stored in each matching record of the owner's table.
-void fn_8009DA98(u8* arg0, f32 dt) {
+void Entity_AstralPortal_UpdateMotion(u8* arg0, f32 dt) {
     fn_800C5F5C();
     u8* sceneObj = *(u8**)(fn_8006FBDC() + 0x198);
     if (!(*(f32*)(sceneObj + 0x3EC) >= lbl_805FDD78)) {

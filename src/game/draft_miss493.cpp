@@ -146,7 +146,7 @@ void RumbleChannel_Start(u8* arg0) {
 // 0x801B704C
 // Clears the render target, then calls fn_801719DC on each entry of the list returned by virtual slot 0xC
 // (fn_801DA780 gives the entry count, fn_801DA788 gives entry i).
-void fn_801B704C(u8* arg0) {
+void Entity_DrawToTarget(u8* arg0) {
     s32 count;
     s32 i;
 

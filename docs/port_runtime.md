@@ -329,7 +329,7 @@ All bindings can be changed on the Controls page of the settings screen (F1 or E
 
 **Mouse motion.** While `MOUSE_MOTION` is held the game's pointer stays where it was and the mouse's movement is read as motion: mostly sideways drags give `RSTROKE`, mostly up-and-down flicks `RSHAKE`, circles `SWING` (the same way round), and with `MOUSE_NUNCHUK` any movement gives `NTHRUST`. The movement only picks the shape and when it runs; strength and length are the fixed strokes below. Shift is not also Z while it picks the Nunchuk. The game's on-screen button pictures stay the Wii's.
 
-`SWING` is the first motion input: while it is held the accelerometer sample goes round in the remote's x-y plane (2 g around gravity, three turns a second), which is what the Field Repair wheel follows (`CyclicRotationRecognizer_Recognize`). `NSWING` shakes the Nunchuk: its accelerometer jumps between 2.5 g below and above gravity every quarter second. The motion challenges' spike recognizers (`AxialDirectionSpikeRecognizer`, update `MultidirectionalSpikeRecognizer_Recognize`) add up, sample by sample, how far the accelerometer goes past 0.2 g along an axis and want more than a set amount in one stroke (30 for Buried Treasure's shovel, which reads the Nunchuk), so short or gentle motions do not count. The game keeps every KPAD record in a history ring (`fn_801479D0`); the port gives one record a frame where a real remote gives about three, so strokes must be about three times as long. `--accel` scripts any other stroke.
+`SWING` is the first motion input: while it is held the accelerometer sample goes round in the remote's x-y plane (2 g around gravity, three turns a second), which is what the Field Repair wheel follows (`CyclicRotationRecognizer_Recognize`). `NSWING` shakes the Nunchuk: its accelerometer jumps between 2.5 g below and above gravity every quarter second. The motion challenges' spike recognizers (`AxialDirectionSpikeRecognizer`, update `MultidirectionalSpikeRecognizer_Recognize`) add up, sample by sample, how far the accelerometer goes past 0.2 g along an axis and want more than a set amount in one stroke (30 for Buried Treasure's shovel, which reads the Nunchuk), so short or gentle motions do not count. The game keeps every KPAD record in a history ring (`Pad_PollRemotes`); the port gives one record a frame where a real remote gives about three, so strokes must be about three times as long. `--accel` scripts any other stroke.
 
 `RSTROKE`, `NTHRUST` and `RSHAKE` are strokes of 15 samples each way that repeat while held; a stroke once begun is finished, so a tap is one whole stroke. They work in `--press` too.
 
@@ -343,7 +343,7 @@ All bindings can be changed on the Controls page of the settings screen (F1 or E
 Field Repair uses `SWING` (R). `RSHAKE` (T, Y on a pad) is for shake prompts; it has not been tried in the game.
 
 The game turns the remote's buttons into its own input registers through a static list of
-register pairs (`lbl_80348268`, walked by `fn_801472A8`); that list is u16 data
+register pairs (`lbl_80348268`, walked by `PadReg_ApplyUpdateList`); that list is u16 data
 (`port_data.txt`).
 
 ### GX: the command stream
@@ -449,7 +449,7 @@ filter and gamma, the dynamic indirect matrices, specular lights.
 
 **Byte order of texture data.** Texture pixels and palettes are decoded as console bytes: that
 is what the disc data is. Textures the game builds at run time (`Image_Init4bppSwapped` for the built-in
-font, the palette conversion, `fn_8015AB70`) are in host order and would come out wrong; the
+font, the palette conversion, `Image_RowsToTiles`) are in host order and would come out wrong; the
 code that produces them has to write console order on PC. Not done yet.
 
 `PORT_GFX_TRACE=1` in the environment logs every draw and copy and saves the frame buffer

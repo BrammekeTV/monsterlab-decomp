@@ -34,10 +34,10 @@ void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s
 u32 fn_80159058(void);                                                  // 0x80159058
 u32 fn_80159084(s32 a3, u8* a4);                                        // 0x80159084
 void fn_801590A0(void);                                                 // 0x801590A0
-void fn_80152D84(u32 a, u32 b, s32 c, u32 d, u8* e);                      // 0x80152D84
-void fn_80159258(void);                                                 // 0x80159258
-void fn_801578D8(u8* p, u32 a, s32 mode);                               // 0x801578D8
-void fn_80157B28(u8* p, u32 a, s32 mode);                               // 0x80157B28
+void Rend_DrawIndexed(u32 a, u32 b, s32 c, u32 d, u8* e);                      // 0x80152D84
+void Rend_SetupFullscreenLayer(void);                                                 // 0x80159258
+void Image_SetupTexture(u8* p, u32 a, s32 mode);                               // 0x801578D8
+void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode);                               // 0x80157B28
 void fn_8015EB3C(u8* p);                                                // 0x8015EB3C
 
 extern s32 lbl_80348938[6];             // 0x80348938
@@ -73,7 +73,7 @@ static void GxBpWrite(u32 value) {
 // Shared body of fn_801598AC / fn_80159C60: for each of the three capture layers that is enabled,
 // programs the GX copy/texture registers and draws its 17 tile blocks.
 static void RenderCaptureLayers(void) {
-    fn_80159258();
+    Rend_SetupFullscreenLayer();
     u32 cfg = lbl_80348AD0;
     s32* enabled = (s32*)(lbl_80401C30 + 0x2410);
     u8* tblB = lbl_80401C30 + 0x7520;
@@ -124,7 +124,7 @@ static void RenderCaptureLayers(void) {
                         (f32)*(u16*)(rec + 0x0) / (f32)*(u16*)(rec + 0x4),
                         (f32)*(u16*)(rec + 0x2) / (f32)*(u16*)(rec + 0x6));
             for (s32 k = 0; k < 0x11; k++) {
-                fn_80152D84(0x98, 0x40, bufSize, 0x40, buf + k * 0x300);
+                Rend_DrawIndexed(0x98, 0x40, bufSize, 0x40, buf + k * 0x300);
             }
             GxBpWrite(0xFE000001);
             GxBpWrite(0x41000000);
@@ -186,11 +186,11 @@ void ScreenCapture_SetupGX(void) {
 // Renders the three capture layers, then finishes the three header blocks and the blur block with mode 0.
 void fn_801598AC(void) {
     RenderCaptureLayers();
-    fn_801578D8(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, 0);
+    Image_SetupTexture(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, 0);
     u8* hdr = lbl_80401C30 + 0x10000 - 0x6FE0;
-    fn_801578D8(hdr + 0x20, 0x30018, 0);
-    fn_801578D8(hdr + 0x40, 0x30028, 0);
-    fn_80157B28(lbl_80401C30 + 0x10000 - 0x6EC0, 0x10060, 0);
+    Image_SetupTexture(hdr + 0x20, 0x30018, 0);
+    Image_SetupTexture(hdr + 0x40, 0x30028, 0);
+    Image_SetupTextureDoubleWidth(lbl_80401C30 + 0x10000 - 0x6EC0, 0x10060, 0);
 }
 
 // 0x80159C60
@@ -198,11 +198,11 @@ void fn_801598AC(void) {
 void fn_80159C60(s32 flag) {
     RenderCaptureLayers();
     s32 mode = flag != 0 ? 1 : 2;
-    fn_801578D8(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, mode);
+    Image_SetupTexture(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, mode);
     u8* hdr = lbl_80401C30 + 0x10000 - 0x6FE0;
-    fn_801578D8(hdr + 0x20, 0x30018, mode);
-    fn_801578D8(hdr + 0x40, 0x30028, mode);
-    fn_80157B28(lbl_80401C30 + 0x10000 - 0x6EC0, 0x10060, mode);
+    Image_SetupTexture(hdr + 0x20, 0x30018, mode);
+    Image_SetupTexture(hdr + 0x40, 0x30028, mode);
+    Image_SetupTextureDoubleWidth(lbl_80401C30 + 0x10000 - 0x6EC0, 0x10060, mode);
 }
 
 // 0x801601DC

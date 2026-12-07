@@ -520,7 +520,7 @@ void NetError_PollAndAlert(void) {
 // 0x80143158
 // Initializes a log/file record: clears state fields, default path "./", and the month and
 // weekday abbreviation tables. Returns the record.
-u8* fn_80143158(u8* arg0) {
+u8* LogFile_Init(u8* arg0) {
     *(s32*)(arg0 + 0x304) = 0;
     *(u8*)(arg0 + 0x4) = 0;
     *(u8*)(arg0 + 0x104) = 0;

@@ -1142,7 +1142,7 @@ extern "C" void fn_8013E45C(s32 a3) {
 
 extern "C" {
 // 0x8013E46C
-// Same as fn_8012F64C for the second global object: sets its three-float block, runs its init, then
+// Same as World_StaticInit for the second global object: sets its three-float block, runs its init, then
 // registers its deleting destructor.
 void fn_8013E46C(void) {
     u8* st = lbl_803F2200;

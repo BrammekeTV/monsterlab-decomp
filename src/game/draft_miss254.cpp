@@ -1,5 +1,5 @@
 // Missing functions batch 254: fullscreen texture quad, entity attach/reset (fn_80063D6C), Wii remote
-// polling (fn_801479D0), combat rewards screen setup and the lab part info model loader.
+// polling (Pad_PollRemotes), combat rewards screen setup and the lab part info model loader.
 #include <stdint.h>
 #include <string.h>
 
@@ -585,7 +585,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
 // register block at lbl_805FB490 + 0x400 + chan * 0xB4 (button bits as 0x2000000x words, analog values
 // as float bits >> 3 with the top bit set). lbl_80400FE0[chan] gets the controller state
 // (0 none, 6 plain remote, 7 with nunchuk-style stick, 8 other extension).
-void fn_801479D0(void) {
+void Pad_PollRemotes(void) {
     u32 words[0x840 / 4];
     u8* buf = (u8*)words;
 

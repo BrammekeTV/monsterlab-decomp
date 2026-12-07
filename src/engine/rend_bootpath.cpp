@@ -132,7 +132,7 @@ void* fn_80142ED4(void);                // 0x80142ED4: the renderer's scratch bu
 // in place (through a scratch buffer of one row of tiles): 4x4 pixels for 32- and 16-bit
 // formats, 8x4 for 8-bit, 8x8 for 4-bit. A 32-bit tile holds its 16 first halves, then its 16
 // second halves. Nothing is done for format 8.
-extern "C" void fn_8015AB70(u8* image, s32 level) {
+extern "C" void Image_RowsToTiles(u8* image, s32 level) {
     if (image[9] == 8) {
         return;
     }

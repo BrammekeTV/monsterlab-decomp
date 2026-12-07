@@ -597,7 +597,7 @@ which gives the address. Pointers in it go into the block itself or into the zon
 | `0x1A4`, `0x1B0`, `0x1BC`, `0x1C8`, `0x1D4` | five tables `{pointer, capacity, used}`: the zone slots, three tables of one pointer per zone, one of 12-byte entries | `World_LayoutZoneTables` |
 | `0x1E0`-`0x1F0` | words and a byte | `GameSessionUpdate`, `PlayFootStepEffect`, `fn_800D7FF0`, `WorldPostUpdate` |
 | `0x1F4` | the level's HUD, in zone 0 | `HudReload`, `fn_800D8100` |
-| `0x1F8` | three light records of 0x82C bytes (`0x1A7C` of them in use): six colour floats, two angles at `+0x18`, up to 512 definition ids from `+0x24`, their count at `+0x824`, flags at `+0x828` | `EntityUpdate`, `fn_8003E560`, `Prop_ApplyHighlight` |
+| `0x1F8` | three light records of 0x82C bytes (`0x1A7C` of them in use): six colour floats, two angles at `+0x18`, up to 512 definition ids from `+0x24`, their count at `+0x824`, flags at `+0x828` | `EntityUpdate`, `Battle_DebugTweakCamera`, `Prop_ApplyHighlight` |
 | `0x1A80` | the level's picture settings (0xA0 bytes): two flag bytes, then 39 floats at `0x1A84`: brightness, contrast, gamma and the colour rows the colour tables are built from | `fn_8012A79C` copies them to `lbl_8040D500`, `ColorRampFade_BuildTables` builds the tables; `SetOptionsBrightness` |
 | `0x21E0` | 493 zone slots | below |
 
@@ -687,7 +687,7 @@ What the draw passes read of an item and of the mesh it draws:
 
 | Object | Fields | Reader |
 |---|---|---|
-| item | `+0x04` its matrix, `+0x08` scale, `+0x10` its mesh, `+0x14` seven floats (two positions and a radius, written by `SgNode_UpdateWorldTransform`), `+0x30` callback and `+0x34` its argument, `+0x3C` four floats the culling pass writes, `+0x58` float, `+0xB0` pointer (non-null: `fn_801704F8`) | `fn_80184C18` (culling), `SgNode_UpdateWorldTransform`, `fn_80171228` |
+| item | `+0x04` its matrix, `+0x08` scale, `+0x10` its mesh, `+0x14` seven floats (two positions and a radius, written by `SgNode_UpdateWorldTransform`), `+0x30` callback and `+0x34` its argument, `+0x3C` four floats the culling pass writes, `+0x58` float, `+0xB0` pointer (non-null: `SgModel_RebuildBoneMatrices`) | `SgScene_BuildDrawArrays` (culling), `SgNode_UpdateWorldTransform`, `fn_80171228` |
 | matrix | twelve floats, and twelve more behind them that `fn_80171228` writes (the matrix scaled and turned to the camera) | `SgNode_UpdateWorldTransform`, `fn_80171228` |
 | mesh | `+0x20` centre and radius, `+0x30` the bounding box (lowest corner, highest corner; the Weld-O-Tron places its seam tiles from it, `WeldingPlate_Place`), `+0x48` three floats, `+0x54` scale, `+0x64` a pointer (null in every level file), `+0x6C` number of parts, `+0x70` the parts: `{material, batch}` | `SgNode_UpdateWorldTransform`, `fn_80171228` |
 | batch | `+0x0C` flags | `fn_80171228` |
@@ -840,7 +840,7 @@ record in zone 0 of any level.
 
 ### Materials of mesh parts
 
-A mesh part `{material, batch}` (mesh `+0x70 + i*8`) is drawn by `fn_80173438`: for a material whose
+A mesh part `{material, batch}` (mesh `+0x70 + i*8`) is drawn by `Sg_DrawListPass`: for a material whose
 pass byte (`+0x0D`) matches, it calls the "before" function of the column of `lbl_80348F38` that the
 type byte (`+0x0C`) picks, with the record at `+0x08`, draws the batch (`fn_801873C0`), then calls the
 "after" function. Only types 0 and 1 occur in the level files, and the material, its record and its
@@ -850,7 +850,7 @@ words, so both walks add them and the plan drops the duplicates.
 
 | What | Fields | Reader |
 |---|---|---|
-| material | `+0x00` 0x53 and `+0x04` a small word (2 to 7), data only; `+0x08` record pointer; `+0x0C` type, `+0x0D` pass (bytes); `+0x1C`, `+0x20` textures; `+0x3C` pointer to a 3x4 float matrix | `fn_80173438`, `fn_80176E20`, `fn_80177940`, `fn_801776C8` |
+| material | `+0x00` 0x53 and `+0x04` a small word (2 to 7), data only; `+0x08` record pointer; `+0x0C` type, `+0x0D` pass (bytes); `+0x1C`, `+0x20` textures; `+0x3C` pointer to a 3x4 float matrix | `Sg_DrawListPass`, `fn_80176E20`, `fn_80177940`, `fn_801776C8` |
 | texture of a material | a texture header (same schema as above), the draw adds 4 to the pointer; pixel data and palette stay in GX layout | `fn_80177748` |
 | type 0 record | `+0x00` the material (checked), `+0x04`, `+0x05` bytes, `+0x08`..`+0x44` sixteen floats, `+0x4C`, `+0x50` floats, `+0x54` word, `+0x58`..`+0x5A` and `+0x64`..`+0x67` bytes, `+0x5C`, `+0x60` words | `fn_80176E20`, `fn_80177940` |
 
@@ -879,7 +879,7 @@ where it differs. It is words (and floats) except where `SirGxStateSlot` says by
 
 - A type 2 scene object's list object also heads the zone's lights (`+0x10` head, `+0x14` tail, `+0x18`
   count; a light is linked through its `+0x04`). The draw picks the three best lights of every visible
-  item (`fn_80185988`). Of a light, 0x60 bytes are converted: `+0x04` next, previous and list, `+0x10`
+  item (`SgLights_SelectForRecords`). Of a light, 0x60 bytes are converted: `+0x04` next, previous and list, `+0x10`
   kind and `+0x12` flags (halves), `+0x14`..`+0x5F` floats (factor, position, attenuation, direction,
   colours). The name behind them is text.
 - An entity's attach points (`+0x98`, count `+0x94`) are 0xC8-byte records that `AttachedEffects_Update` updates

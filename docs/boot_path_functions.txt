@@ -317,7 +317,7 @@
 0x801499F8 Image_InitHeader src/engine/rend_bootpath.cpp
 0x801566E8 fn_801566E8 src/engine/rend_bootpath.cpp
 0x801567CC fn_801567CC src/engine/rend_bootpath.cpp
-0x8015AB70 fn_8015AB70 src/engine/rend_bootpath.cpp
+0x8015AB70 Image_RowsToTiles src/engine/rend_bootpath.cpp
 0x8015B998 RendDLCreate src/engine/rend_dl.cpp
 0x8015B9F8 RendDLBegin src/engine/rend_dl.cpp
 0x8015BA4C RendDLEnd src/engine/rend_dl.cpp
@@ -338,8 +338,8 @@
 - XfHead src/engine/rend_draw.cpp
 0x80151644 fn_80151644 src/engine/rend_draw.cpp
 0x80152620 fn_80152620 src/engine/rend_draw.cpp
-0x80152D84 fn_80152D84 src/engine/rend_draw.cpp
-0x80159258 fn_80159258 src/engine/rend_draw.cpp
+0x80152D84 Rend_DrawIndexed src/engine/rend_draw.cpp
+0x80159258 Rend_SetupFullscreenLayer src/engine/rend_draw.cpp
 - Bp src/engine/rend_frame.cpp
 - CloseDL src/engine/rend_frame.cpp
 - Cp src/engine/rend_frame.cpp
@@ -382,8 +382,8 @@
 0x80146D98 DvdStream_Close src/engine/small_8014c.cpp
 0x80146EEC fn_80146EEC src/engine/small_8014c.cpp
 0x801478C8 PadRegRead src/engine/small_8014c.cpp
-0x8014792C fn_8014792C src/engine/small_8014c.cpp
-0x80148228 fn_80148228 src/engine/small_8014c.cpp
+0x8014792C PadRegWrite src/engine/small_8014c.cpp
+0x80148228 PadReg_SwapTables src/engine/small_8014c.cpp
 0x80149428 GX_LoadXFVec3 src/engine/small_8014c.cpp
 0x80149468 fn_80149468 src/engine/small_8014c.cpp
 0x801494B4 fn_801494B4 src/engine/small_8014c.cpp
@@ -696,9 +696,9 @@
 - U16 src/game/draft_miss225.cpp
 0x801487CC fn_801487CC src/game/draft_miss225.cpp
 0x80154398 fn_80154398 src/game/draft_miss225.cpp
-0x801578D8 fn_801578D8 src/game/draft_miss225.cpp
-0x80157B28 fn_80157B28 src/game/draft_miss225.cpp
-0x80157D6C fn_80157D6C src/game/draft_miss225.cpp
+0x801578D8 Image_SetupTexture src/game/draft_miss225.cpp
+0x80157B28 Image_SetupTextureDoubleWidth src/game/draft_miss225.cpp
+0x80157D6C Image_DrawQuad src/game/draft_miss225.cpp
 0x80158228 ScreenCapture_LoadImageSampler src/game/draft_miss225.cpp
 0x80158530 ScreenCapture_BuildVertexGrid src/game/draft_miss225.cpp
 0x80158D58 fn_80158D58 src/game/draft_miss225.cpp
@@ -732,7 +732,7 @@
 0x80130FC8 WorldComputeZoneDistances src/game/draft_miss252.cpp
 0x80131500 WorldCheckZoneStreaming src/game/draft_miss252.cpp
 0x80131728 WorldRefreshSlots src/game/draft_miss252.cpp
-0x801479D0 fn_801479D0 src/game/draft_miss254.cpp
+0x801479D0 Pad_PollRemotes src/game/draft_miss254.cpp
 - ClampByte src/game/draft_miss262.cpp
 - PackColorSwapped src/game/draft_miss262.cpp
 0x801A1238 UIImage_SetVertexColours src/game/draft_miss262.cpp
@@ -824,14 +824,14 @@
 0x80185A64 fn_80185A64 src/game/draft_miss361.cpp
 0x80139684 fn_80139684 src/game/draft_miss362.cpp
 - ClampColor src/game/draft_miss365.cpp
-0x80184AB0 fn_80184AB0 src/game/draft_miss365.cpp
+0x80184AB0 SgLight_SetColor src/game/draft_miss365.cpp
 0x80171ABC SgNode_UpdateWorldTransform src/game/draft_miss366.cpp
 0x8015FDE8 Vec4MulScalar src/game/draft_miss371.cpp
 0x8015FED8 Vec4Sub src/game/draft_miss371.cpp
 0x8015FFEC Vec4AddTo src/game/draft_miss371.cpp
 0x80182ABC SgDrawQueue_Init src/game/draft_miss371.cpp
 0x80183E88 SgDrawQueue_Free src/game/draft_miss371.cpp
-0x80185988 fn_80185988 src/game/draft_miss371.cpp
+0x80185988 SgLights_SelectForRecords src/game/draft_miss371.cpp
 0x80161A28 fn_80161A28 src/game/draft_miss372.cpp
 0x80183CFC SgDrawQueue_Flush src/game/draft_miss372.cpp
 - CurDL src/game/draft_miss373.cpp
@@ -842,7 +842,7 @@
 - ClampChannel src/game/draft_miss374.cpp
 - XfHead src/game/draft_miss374.cpp
 0x801620BC fn_801620BC src/game/draft_miss374.cpp
-0x80184C18 fn_80184C18 src/game/draft_miss376.cpp
+0x80184C18 SgScene_BuildDrawArrays src/game/draft_miss376.cpp
 - ScriptSigDefine src/game/draft_miss38.cpp
 0x8018CD70 fn_8018CD70 src/game/draft_miss38.cpp
 0x80156F58 fn_80156F58 src/game/draft_miss381.cpp
@@ -889,7 +889,7 @@
 0x80135224 fn_80135224 src/game/draft_miss463.cpp
 0x80204080 fn_80204080 src/game/draft_miss463.cpp
 0x8014210C NetError_PollAndAlert src/game/draft_miss47.cpp
-0x80143158 fn_80143158 src/game/draft_miss47.cpp
+0x80143158 LogFile_Init src/game/draft_miss47.cpp
 0x80049574 CombatHud_StaticInit src/game/draft_miss482.cpp
 0x80199684 UIScreen_Update src/game/draft_miss482.cpp
 0x8009BD6C fn_8009BD6C src/game/draft_miss491.cpp
@@ -924,7 +924,7 @@
 0x80012CB0 GameUpdateCountdownTimer src/game/draft_miss52.cpp
 0x80069180 Prop_Reset src/game/draft_miss52.cpp
 0x801BBB68 HudSendEvent src/game/draft_miss52.cpp
-0x8012F64C fn_8012F64C src/game/draft_miss521.cpp
+0x8012F64C World_StaticInit src/game/draft_miss521.cpp
 0x8013E46C fn_8013E46C src/game/draft_miss521.cpp
 0x80126878 fn_80126878 src/game/draft_miss532.cpp
 0x801C37F4 fn_801C37F4 src/game/draft_miss532.cpp
@@ -1233,7 +1233,7 @@
 0x80149744 fn_80149744 src/game/draft_miss71.cpp
 0x801497B0 fn_801497B0 src/game/draft_miss71.cpp
 0x8020F6A4 PrescriptedChoices_StaticInit src/game/draft_miss712.cpp
-0x80007814 fn_80007814 src/game/draft_miss721.cpp
+0x80007814 Game_InitState src/game/draft_miss721.cpp
 0x80108CB4 fn_80108CB4 src/game/draft_miss735.cpp
 0x8006F61C fn_8006F61C src/game/draft_miss8.cpp
 0x800D81AC fn_800D81AC src/game/draft_miss8.cpp
@@ -1242,7 +1242,7 @@
 0x8016B7AC fn_8016B7AC src/game/draft_miss81.cpp
 - ClampByte src/game/draft_miss82.cpp
 0x80146C44 DvdStream_GetWindow src/game/draft_miss82.cpp
-0x801472A8 fn_801472A8 src/game/draft_miss82.cpp
+0x801472A8 PadReg_ApplyUpdateList src/game/draft_miss82.cpp
 0x80148D94 fn_80148D94 src/game/draft_miss82.cpp
 0x801490AC RendSetLight src/game/draft_miss82.cpp
 0x8014930C RendSetLightColor src/game/draft_miss82.cpp
@@ -1271,7 +1271,7 @@
 0x801842E0 fn_801842E0 src/game/draft_miss91.cpp
 0x80184314 fn_80184314 src/game/draft_miss91.cpp
 0x80187DB8 fn_80187DB8 src/game/draft_miss91.cpp
-0x80188C2C fn_80188C2C src/game/draft_miss91.cpp
+0x80188C2C VideoMode_Select src/game/draft_miss91.cpp
 0x80188D24 fn_80188D24 src/game/draft_miss91.cpp
 0x8018CE64 fn_8018CE64 src/game/draft_miss91.cpp
 0x801E5F48 fn_801E5F48 src/game/draft_miss91.cpp
@@ -1284,7 +1284,7 @@
 0x801608C8 fn_801608C8 src/game/draft_miss92.cpp
 0x80172F70 fn_80172F70 src/game/draft_miss92.cpp
 0x801840E4 fn_801840E4 src/game/draft_miss93.cpp
-0x8018A1FC fn_8018A1FC src/game/draft_miss93.cpp
+0x8018A1FC UI_ComputeViewport src/game/draft_miss93.cpp
 - CodeTailCall src/game/draft_pz1c.cpp
 0x801DC430 fn_801DC430 src/game/draft_pz1c.cpp
 0x801DFE94 fn_801DFE94 src/game/draft_pz1c.cpp
@@ -1362,7 +1362,7 @@
 0x8000FACC MusicUpdate src/game/game_flow.cpp
 0x8001011C AudioUpdateListener src/game/game_flow.cpp
 0x800108B8 UpdateZoneEntities src/game/game_flow.cpp
-0x80007B38 fn_80007B38 src/game/game_globals_init.cpp
+0x80007B38 Game_Construct src/game/game_globals_init.cpp
 0x800109C4 fn_800109C4 src/game/game_globals_init.cpp
 0x8000EE8C GameInit src/game/game_init.cpp
 0x8000EF04 GameStart src/game/game_init.cpp
@@ -1510,7 +1510,7 @@
 0x8015A2E8 fn_8015A2E8 src/game/small_8015.cpp
 0x8015A368 fn_8015A368 src/game/small_8015.cpp
 0x8015B7D4 fn_8015B7D4 src/game/small_8015.cpp
-0x8015D23C fn_8015D23C src/game/small_8015.cpp
+0x8015D23C Rend_DispatchDrawSync src/game/small_8015.cpp
 0x8015E654 RendQueue_PushType1 src/game/small_8015.cpp
 0x801B42B4 fn_801B42B4 src/game/small_801B.cpp
 0x802041B0 fn_802041B0 src/game/small_8020.cpp
@@ -1536,7 +1536,7 @@
 0x80126AB0 WorldLoadLevelZones src/game/world_alloc.cpp
 0x801F0704 WorldDataCreate src/game/world_alloc.cpp
 0x803E9FD4 SlotCountAll src/game/world_alloc.cpp
-0x801268C8 fn_801268C8 src/game/world_ctor.cpp
+0x801268C8 World_ClearZoneSlots src/game/world_ctor.cpp
 - ?$ForEachZoneEntity src/game/world_update.cpp
 - ?$ForEachZoneEntity src/game/world_update.cpp
 - ?$ForEachZoneEntity src/game/world_update.cpp

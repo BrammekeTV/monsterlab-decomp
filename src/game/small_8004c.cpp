@@ -17,7 +17,7 @@ void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x802
 u8* Entity_Dynamic_Delete(u8* arg0, s32 arg1);                              // 0x8005CAE8
 void  CharacterBase_Release(u8* p);                                       // 0x80053558
 void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
-void  fn_8005E11C(u8* p);                                       // 0x8005E11C
+void  Entity_Enemy_UpdateGroundContact(u8* p);                                       // 0x8005E11C
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
 void  OwnedMonster_Copy(u8* p, u8* b);                                // 0x8020ECB0
 void  LimbStatusInit(u8** field, PartInstance** part);          // 0x80214A58
@@ -127,13 +127,13 @@ void Character_Release(u8* p) {
 
 // 0x8004BAFC
 // Calls the virtual slot 0xC on this record; if it returns something, clears bit 0x2 of the
-// returned object's +8 field. Then runs fn_8005E11C on this record.
+// returned object's +8 field. Then runs Entity_Enemy_UpdateGroundContact on this record.
 void fn_8004BAFC(u8* p) {
     if ((*(VFnPtr*)(*(u8**)p + 0xc))(p)) {
         u8* o = (u8*)(*(VFnPtr*)(*(u8**)p + 0xc))(p);
         *(u32*)(o + 0x8) &= ~0x2u;
     }
-    fn_8005E11C(p);
+    Entity_Enemy_UpdateGroundContact(p);
 }
 
 // 0x8004BD68

@@ -1100,7 +1100,7 @@ struct ZoneDump {
         }
     }
 
-    // What the draw passes read of an item and of its mesh (fn_80184C18, SgNode_UpdateWorldTransform, fn_80171228).
+    // What the draw passes read of an item and of its mesh (SgScene_BuildDrawArrays, SgNode_UpdateWorldTransform, fn_80171228).
     std::vector<const u8*> meshes;
     void Floats(const u8* at, u32 n) { for (u32 i = 0; i < n; i++) printf("%s%08x", i ? " " : "", Bits(*(const f32*)(at + i * 4))); }
     std::vector<const u8*> batches;
@@ -2874,7 +2874,7 @@ static void LevelSelfTest(void) {
     // The entry, as fn_80184314 reads it before it links it into a list; the matrix of the current
     // entry, as fn_801DA798 finds it; the prop's state list and the state's fields (Prop_SetState).
     CHECK(*(const s32*)(zone + L_ITEM + 0x0C) == 4 && *(const u8**)(zone + L_ITEM + 0xC0) == NULL && zone[L_ITEM] == 0x7F);
-    // The entry and its mesh, as fn_80184C18, SgNode_UpdateWorldTransform and fn_80171228 read them.
+    // The entry and its mesh, as SgScene_BuildDrawArrays, SgNode_UpdateWorldTransform and fn_80171228 read them.
     const u8* item = zone + L_ITEM;
     const u8* mesh = *(const u8**)(item + 0x10);
     CHECK(*(const u8**)(item + 4) == zone + L_MATRIX && *(const f32*)(item + 8) == 1.0f && mesh == zone + L_MESH);

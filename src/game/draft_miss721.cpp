@@ -46,7 +46,7 @@ extern "C" {
 // Init of the global game-state block gGame: clears the state words and the 256-entry
 // table at +0x1C4, sets the global float vector, builds the two sub-object tables and
 // registers the global object destructor.
-void fn_80007814(void) {
+void Game_InitState(void) {
     s32 i;
     u8* base = gGame + 0x5C8;
 

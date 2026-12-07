@@ -1,0 +1,76 @@
+# naming_47: names from reading the code/asm (old new  # evidence)
+fn_80027BAC AncientPuzzle_ResetHintTimer  # AncientPuzzle vtable slot 0x18 (ResetHintTimer in 4 sibling challenge classes); calls Challenge_ResetHintTimer, then sends an event
+fn_8009DA98 Entity_AstralPortal_UpdateMotion  # Entity_AstralPortal vtable slot 0xC4 (UpdateMotion in the sibling track item class); turns the aim by the spin rate
+fn_800C4488 ExWorldWireTrack_GetDistance  # ExWorldWireTrack vtable slot 0x20 (GetDistance in the sibling track class); forwards to the path ring at +0xD8
+fn_800C4490 ExWorldWireTrack_GetPosition  # ExWorldWireTrack vtable slot 0x24 (GetPosition in the sibling track class); forwards to the path ring at +0xD8
+fn_800C4498 ExWorldWireTrack_GetDirection  # ExWorldWireTrack vtable slot 0x28 (GetDirection in the sibling track class); forwards to the path ring at +0xD8
+fn_801999CC UIScreen_Draw  # UIScreen vtable slot 0x1C, the Draw slot of the UIElement family
+fn_801A81E0 UIGridHighlight_CollectSelf  # UIGridHighlight vtable slot 0x20 (CollectSelf in 4 UIElement classes)
+fn_801F3388 NetworkDriver_Shutdown  # NetworkDriver vtable slot 0x14, the Shutdown slot of the driver family
+fn_8003F700 CombatContext_Update  # CombatContext vtable slot 0xC; per-frame battle update (battle update, debug camera, battle camera)
+fn_8003E560 Battle_DebugTweakCamera  # debug camera/angle tweaking for a fighter slot from pad buttons; called twice by CombatContext_Update
+fn_800558BC Entity_Character_UpdateGroundContact  # Entity_Character vtable slot 0x24; per-frame ground contact for the player object
+fn_8005E11C Entity_Enemy_UpdateGroundContact  # Entity_Enemy vtable slot 0x24; forwards to Entity_Character_UpdateGroundContact
+fn_801B704C Entity_DrawToTarget  # Entity vtable slot 0x34 (66 vtables): clears the render target, then draws each entry of the object's render list
+fn_8004BB64 Entity_CompositeCharacter_DrawToTarget  # Entity_CompositeCharacter vtable slot 0x34: clears the screen, then draws the attached records of the five part slots
+fn_80007814 Game_InitState  # init of the global game-state block gGame: state words, 256-entry table, sub-objects
+fn_80007B38 Game_Construct  # constructor of the game object
+fn_8010ABA8 Ribbon_BuildCameraFacingStrip  # builds a camera-facing ribbon strip from the path points (0x28-byte records, half-width at +0x38)
+fn_8010AED8 Ribbon_BuildVertexList  # builds a vertex list from the same ribbon record without camera facing
+fn_8010AA0C Ribbon_Render  # renders one ribbon object inside the pass bracket; the flag byte +0x4A picks one of the two builders
+fn_8010C194 PathRing_GetElapsed  # elapsed time of the path ring: sums the durations of the entries up to the cursor; used by ExWorldWireTrack_GetDistance
+fn_8010C354 PathRing_SampleAt  # samples the path ring at time t: skips whole segments, then interpolates; used by ExWorldWireTrack_GetPosition
+fn_80124824 Debris_AddVolume  # adds a volume contribution to gDebrisVolumeUnit by entry type and bumps the counter
+fn_801268C8 World_ClearZoneSlots  # clears the three zone slots and the id list header; run from the world static initialiser
+fn_8012F64C World_StaticInit  # static initialiser: sets the world's default vector and registers the world with the global-object list
+fn_80143158 LogFile_Init  # initialises a log/file record: state fields, default path "./", month and weekday abbreviation tables
+fn_801472A8 PadReg_ApplyUpdateList  # applies the update list of register id pairs to the register table
+fn_8014792C PadRegWrite  # writes a register-table word with the same index mapping as PadRegRead
+fn_801479D0 Pad_PollRemotes  # polls the four Wii remote channels: reads up to 16 KPAD records per channel into the history ring
+fn_80148228 PadReg_SwapTables  # swaps the current and spare register tables, polls the remotes on the old one, clears the new one
+fn_8014B1A8 HslToColor  # HSL fractions to a packed colour word with alpha 0xFF
+fn_80152D84 Rend_DrawIndexed  # draws indexCount vertices picked from the array by indices
+fn_801578D8 Image_SetupTexture  # texture set-up for an image header (width/height, format byte, address)
+fn_80157B28 Image_SetupTextureDoubleWidth  # same as Image_SetupTexture for a double-width image
+fn_80157D6C Image_DrawQuad  # draws an image header as a screen quad at a pixel position
+fn_80159258 Rend_SetupFullscreenLayer  # GX state for a textured full-screen layer: orthographic projection, white material colour
+fn_8015AB70 Image_RowsToTiles  # rearranges one mip level from rows into GX texture tiles, in place
+fn_8015B19C Image_TilesToRows  # converts one mip level from GX tiled order to linear rows, in place
+fn_8015D23C Rend_DispatchDrawSync  # calls every registered draw-sync handler whose key matches the token's high byte; pairs with Rend_RegisterDrawSyncHandler
+fn_8015EA90 RendQueue_WaitIdle  # waits until the render request queue is empty and the done counter catches up
+fn_8016120C FrameFx_StepSlot  # dispatches slot type 0..0x14 to its step handler
+fn_80161398 FrameFx_ApplySlot  # per-kind thunk: forwards the frame-effects object and record to the apply handler for the kind
+fn_80162D70 FrameFx_Flash_Step  # step handler (ramp up, hold, ramp down) called from FrameFx_StepSlot; same kind index as FrameFx_Flash_Apply in the two dispatch tables
+fn_80162E4C FrameFx_Flash_Apply  # apply handler: fills the 576-word buffer with white at alpha fade * level
+fn_80163778 FrameFx_WaveGrid_Step  # fade state machine called from FrameFx_StepSlot; same kind index as FrameFx_WaveGrid_Apply in the two dispatch tables
+fn_80163890 FrameFx_WaveGrid_Apply  # apply handler: animates the 18x32 grid of points with a wave offset
+fn_80165DB4 FrameFx_Wobble_Step  # fade state machine that calls FrameFx_Wobble_RandomWalk with the elapsed time each step
+fn_8016599C FrameFx_Wobble_RandomWalk  # random-walk wobble: mode machine (pick, ease, random step, decay) once per period
+fn_80166040 FrameFx_RadialWave_Step  # step handler called from FrameFx_StepSlot; same kind index as FrameFx_RadialWave_Apply in the two dispatch tables
+fn_80166114 FrameFx_RadialWave_Apply  # apply handler: scales the wave mesh radially from the slot amplitude
+fn_80166510 FrameFx_ColorBlend_Step  # step handler called from FrameFx_StepSlot; same kind index as FrameFx_ColorBlend_Apply in the two dispatch tables
+fn_801665E4 FrameFx_ColorBlend_Apply  # apply handler: blends each colour slot of the record towards its target by the weight
+fn_80166BB4 FrameFx_ColorOverride_Step  # step handler that sets the weight on or off; same kind index as FrameFx_ColorOverride_Apply in the two dispatch tables
+fn_80166C44 FrameFx_ColorOverride_Apply  # apply handler: overwrites the whole colour record with fixed parameters while the weight is positive
+fn_8016811C FrameFx_HeightSplat_Step  # splats a bilinear height impulse into four cells of the 0x20 x 0x12 height grid
+fn_8016835C FrameFx_HueCycle_Step  # wrapping accumulator on the hue value; same kind index as FrameFx_HueCycle_Apply in the two dispatch tables
+fn_80168440 FrameFx_HueCycle_Apply  # apply handler: builds three colours from a hue with 1/3 and 2/3 offsets
+fn_8016891C FrameFx_ColorTint_Step  # ramp up / hold / ramp down on the weight; same kind index as FrameFx_ColorTint_Apply in the two dispatch tables
+fn_80168A58 FrameFx_ColorTint_Apply  # apply handler: blends a vector into each of the three colour vectors
+fn_80168D64 FrameFx_Vignette_Step  # phase and fade step; same kind index as FrameFx_Vignette_Apply in the two dispatch tables
+fn_80168E6C FrameFx_Vignette_Apply  # apply handler: radial alpha vignette by aspect-corrected distance from the centre
+fn_801691E4 FrameFx_Tint_Step  # step handler called from FrameFx_StepSlot; same kind index as FrameFx_Tint_Apply in the two dispatch tables
+fn_801692C0 FrameFx_Tint_Apply  # apply handler: uniform full-screen tint, every vertex white with alpha from the slot
+fn_801704F8 SgModel_RebuildBoneMatrices  # rebuilds the object's per-bone matrices once per camera set
+fn_80173438 Sg_DrawListPass  # runs the pre/post draw hooks around the draw of every object in the list whose pass byte matches
+fn_80184604 SgLights_Accumulate  # accumulates the scene lights (ambient add, ambient multiply, directional) into the output
+fn_80184AB0 SgLight_SetColor  # sets the light colour (RGBA clamped to [0, 1]) and the direction record pointer
+fn_80184C18 SgScene_BuildDrawArrays  # builds the three per-frame draw arrays from the object list, testing each entry as a sphere against the view
+fn_80185200 SgLights_SelectPoint  # point-light selection: computes the attenuation of a light for a run of slots
+fn_8018542C SgLights_SelectSpot  # spot-light selection: like SgLights_SelectPoint with a cone test
+fn_80185988 SgLights_SelectForRecords  # walks the record list in chunks, dispatching each chunk to the point or spot selection
+fn_80187E90 UIAtlas_DrawEntry  # draws the glyph/sprite list of one entry of the atlas set
+fn_80188FC0 UIOverlay_EndPass  # finishes the 2D overlay pass: resets the GX state for a full-screen ortho view
+fn_80188C2C VideoMode_Select  # selects the active video mode record (mode 0 by a height check)
+fn_8018A1FC UI_ComputeViewport  # computes the UI viewport transform (pixel rect and normalised scale/offset) from the video size
+fn_801B25C4 RumbleChannel_SetDuration  # sets the rumble duration (+0xC) of a channel request, stopping a running rumble first when it was idle

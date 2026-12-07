@@ -98,7 +98,7 @@ void Texture_FreeBlocks(void* arg0) {
 // 0x8015EA90
 // Waits until the render request queue has 0x40 free slots and the done counter catches up
 // with the submitted counter.
-void fn_8015EA90(void) {
+void RendQueue_WaitIdle(void) {
     u8* rt = sRendThread;
     while (OSGetSemaphoreCount((OSSemaphore*)(rt + 0x2618)) < 0x40) {
         OSWaitSemaphore((OSSemaphore*)(rt + 0x2630));

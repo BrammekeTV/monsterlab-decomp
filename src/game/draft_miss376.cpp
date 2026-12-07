@@ -381,7 +381,7 @@ void fn_80175C48(void) {
 // tested as a sphere against the camera's two groups of three planes (0 = outside, 1 = inside,
 // 2/3 = straddling one/both groups) and the visible ones are appended to the arrays at +0x5C,
 // +0x60 and +0x64; +0x68 gets the number of records written.
-void fn_80184C18(u8* arg0, s32 arg1) {
+void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
     u8* cam;
     f32 size;
     u8* rec;      // 0x20-byte records at +0x5C
