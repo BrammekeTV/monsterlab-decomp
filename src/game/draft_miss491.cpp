@@ -51,7 +51,7 @@ u8* book_Delete(u8* p, s32 del) {
 
 // 0x8009BD6C
 // Resets the float triple at lbl_803C6B90 and registers six entries in the table at gAstralObstacleList.
-void fn_8009BD6C(void) {
+void AstralObstacleList_Init(void) {
     *(f32*)(lbl_803C6B90 + 0x0) = lbl_805FDCCC;
     *(f32*)(lbl_803C6B90 + 0x4) = lbl_805FDCE0;
     *(f32*)(lbl_803C6B90 + 0x8) = lbl_805FDCCC;

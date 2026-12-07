@@ -11,7 +11,7 @@ void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (6
 
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
 void PathCamera_Advance(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
-s32   fn_801098DC(s32 a0);                                      // 0x801098DC
+s32   IdNameRecord_Reset(s32 a0);                                      // 0x801098DC
 s32   fn_80109A0C(s32 id);                                      // 0x80109A0C
 
 u8*   fn_8021824C(u8* lab, s32 del);                            // 0x8021824C
@@ -46,7 +46,7 @@ void BadgesBook_Close(u8* arg0) {
         s32 h = *(s32*)(e + 0x34);
         if (h != 0) {
             if (fn_80109A0C(h) == 0) {
-                fn_801098DC(h);
+                IdNameRecord_Reset(h);
             }
             *(s32*)(e + 0x34) = 0;
         }
@@ -109,7 +109,7 @@ void fn_80142744(u8* arg0) {
 
 // 0x801EFF50
 // Parses the text at arg1 into the word at +0x8: "default" -> 0x01010101, "emphasis" -> 0x01010102, otherwise sscanf "%x".
-void fn_801EFF50(u8* arg0, const char* arg1) {
+void ParseColourTagValue(u8* arg0, const char* arg1) {
     s32 v;
 
     if (fn_80338A2C(arg1, gStrDefault, 7) == 0) {

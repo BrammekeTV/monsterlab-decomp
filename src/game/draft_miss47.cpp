@@ -42,10 +42,10 @@ void   fn_80154318(void);
 s32    UIEntity_SwapEntity(void* obj, void* data);
 void   LightningTree_Free(u8* list, u8* item);
 void*  MemAllocCounted(s32 n);
-void   fn_801D66C4(f32 a, f32 b);
+void   Camera_SetAspect(f32 a, f32 b);
 void   fn_801D6780(void);
 void   NodePool_FreeItem(void* list, void* item);
-void   fn_801F357C(void);
+void   Movie_PumpPackets(void);
 s32    fn_801F38F0(void);                                           // 0x801F38F0
 void   NetDriver_SetServerMode(s32 flag);
 s32    fn_801F525C(void);
@@ -54,10 +54,10 @@ void   NetDriver_SetConnected(void* arg);
 void   fn_801F57B8(void);
 s32    fn_801F57E0(f32 dt);
 void   AudioStreams_Shutdown(u8* audio);
-void   fn_801FF2A8(u8* audio, s32 handle);
+void   Audio_FreeSlotByHandle(u8* audio, s32 handle);
 void   fn_801FFC04(u8* audio, f32 v);
 void Audio_ReleaseAllSounds(u8* audio);                                      // 0x802000F0
-void*  fn_80209814(void* v);
+void*  AudioListeners_Reset(void* v);
 void   fn_8020EDF0(u8* dst, u8* src);
 void   fn_80220A0C(s32 a);
 void   OSLockMutex(u8* p);
@@ -182,7 +182,7 @@ void fn_801BDA0C(u8* arg0) {
 // 0x8020A6C8
 // Audio reset: applies the pending master volume, releases and clears all 256 voice records,
 // rebuilds the 256-entry identity table, then calls the mixer reset.
-void fn_8020A6C8(void) {
+void Audio_ResetVoiceRecords(void) {
     f32 v = 0.0f;
     if (lbl_805F9970 >= 0.0f) {
         f32 x = lbl_805F997C;
@@ -202,7 +202,7 @@ void fn_8020A6C8(void) {
         u8* rec = gSoundVoiceRecords + (((u32)i | 0x0AB00000) & 0xFFFFF) * 0x28;
         s32 handle = *(s32*)(rec + 0x14);
         if (handle != -1) {
-            fn_801FF2A8(gAudio, handle);
+            Audio_FreeSlotByHandle(gAudio, handle);
             *(s32*)(rec + 0x14) = -1;
         }
         *(s32*)(rec + 0x0) = 0;
@@ -239,7 +239,7 @@ void fn_8020A6C8(void) {
 void fn_8012112C(void) {
     fn_80150148();
     fn_801D6780();
-    fn_801D66C4(0.5f, 1000.0f);
+    Camera_SetAspect(0.5f, 1000.0f);
     *(s32*)(lbl_805FB75C + 0x188) = 0;
     gViewMatrixMode = 0;
     f32 m[3][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
@@ -322,7 +322,7 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         if (start) {
             NetDriver_SetServerMode(1);
             srand((u32)fn_8033ADCC(NULL));
-            if (fn_801F525C() == 0) fn_801F357C();
+            if (fn_801F525C() == 0) Movie_PumpPackets();
             u8* ev = (u8*)EventPost(0x3D, NULL);
             if (ev != NULL) {
                 lbl_805FB23C = rand() % 6;
@@ -347,7 +347,7 @@ void FriendList_Scroll(s32 arg0) {
         if (old != 0) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = fn_80209814(v);
+                if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
@@ -365,7 +365,7 @@ void FriendList_Scroll(s32 arg0) {
         if (old < 0x3C) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = fn_80209814(v);
+                if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
@@ -386,7 +386,7 @@ void FriendList_Scroll(s32 arg0) {
 // 0x8013DE7C
 // Leaves the creature preview: if no zone-loaded flag is clear, drops the preview parts back
 // to the character, clears the flag list, re-enables the four hit-test groups.
-void fn_8013DE7C(void) {
+void CreaturePreview_Leave(void) {
     if (lbl_805FB3DD != 0 && Creatures_GetCreatureLoaded() != 0) {
         s32* flags = (s32*)gCombatPartZoneLoaded;
         s32 n = lbl_805FB034;
@@ -433,7 +433,7 @@ void fn_8013DE7C(void) {
 // 0x8013E0EC
 // Enters the creature preview: disables the four hit-test groups, finds the preview element and
 // character, clears old parts, and loads the preview creature setup.
-void fn_8013E0EC(void) {
+void CreaturePreview_Enter(void) {
     if (lbl_805FB3DC == 1 && lbl_805FB3DD == 0) {
         UIGroup_DisableHitTest(0x4DD41D3Du);
         UIGroup_DisableHitTest(0x4D2C3770u);

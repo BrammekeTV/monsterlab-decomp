@@ -11,7 +11,7 @@ void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);         // 0x801
 u32 fn_80044C0C(void);
 
 void fn_8014950C(s32 a, s32 b);                                         // 0x8014950C
-void fn_80149594(void);                                                 // 0x80149594
+void GX_ResendVertexDesc(void);                                                 // 0x80149594
 void fn_8015846C(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u8 a11, u32 a12, u32 a13);                             // 0x8015846C
 void fn_80158BC4(s32 extra);                                            // 0x80158BC4
@@ -33,7 +33,7 @@ void fn_801584E8(u8* p, u32 idx);                                       // 0x801
 void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10);  // 0x80158870
 u32 fn_80159058(void);                                                  // 0x80159058
 u32 fn_80159084(s32 a3, u8* a4);                                        // 0x80159084
-void fn_801590A0(void);                                                 // 0x801590A0
+void GX_SendVertexDescOnce(void);                                                 // 0x801590A0
 void Rend_DrawIndexed(u32 a, u32 b, s32 c, u32 d, u8* e);                      // 0x80152D84
 void Rend_SetupFullscreenLayer(void);                                                 // 0x80159258
 void Image_SetupTexture(u8* p, u32 a, s32 mode);                               // 0x801578D8
@@ -178,8 +178,8 @@ void ScreenCapture_SetupGX(void) {
     fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
     fn_80158E64(0, 0);
     fn_80159084(0, 0);
-    fn_80149594();
-    fn_801590A0();
+    GX_ResendVertexDesc();
+    GX_SendVertexDescOnce();
 }
 
 // 0x801598AC

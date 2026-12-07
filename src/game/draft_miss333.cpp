@@ -1,7 +1,7 @@
 #include "types.h"
 
 // World zone-slot state machine: per-slot step (ZoneSlot_Step), zone unload (fn_801360BC) and
-// finishing a zone load (fn_8013786C).
+// finishing a zone load (World_FinishZoneLoad).
 
 extern "C" {
 typedef struct ScopedLock { u8 pad[4]; } ScopedLock;
@@ -14,18 +14,18 @@ void ScopedLockDtor(ScopedLock* l, s32 flags);                                  
 
 BOOL ZoneIsLoaded(void* world, s32 zone);                                           // 0x8012F408
 void ZoneSlotInit(void* slot);                                                      // 0x801F2B40
-void fn_80122B00(void* a, u8* b);                                                   // 0x80122B00
+void Game_UnregisterHandle(void* a, u8* b);                                                   // 0x80122B00
 s32 fn_80128318(void* ent, s32 zone, s32 arg);                                      // 0x80128318
 s32 fn_80128348(void* ent, s32 zone, s32 arg);                                      // 0x80128348
-void fn_80135854(u8* world, s32 slot);                                              // 0x80135854
+void World_StartZoneLoad(u8* world, s32 slot);                                              // 0x80135854
 void ZoneSlot_Activate(u8* world, s32 slot);                                              // 0x80135BC0
 
-void fn_801384B0(u8* world, s32 slot, s32 a);                                       // 0x801384B0
+void World_InitZoneSlot(u8* world, s32 slot, s32 a);                                       // 0x801384B0
 
 void fn_801DB248(u8* p);                                                            // 0x801DB248
 void fn_801E839C(u8* p);                                                            // 0x801E839C
 
-void fn_8013786C(u8* world, s32 slot);                                              // 0x8013786C
+void World_FinishZoneLoad(u8* world, s32 slot);                                              // 0x8013786C
 void fn_801360BC(u8* world, s32 slot, s32 arg);                                     // 0x801360BC
 extern u8 gGame[];                                                                  // 0x803B53A0
 extern u8 gWorldState[];                                                            // 0x803E6D00
@@ -94,13 +94,13 @@ void ZoneSlot_Step(u8* self, s32 idx) {
     case 0:
         if (*(s32*)(slot + 0x10) > 0) {
             *(s32*)(slot + 8) = *(s32*)(slot + 0x10);
-            fn_80135854(self, idx);
+            World_StartZoneLoad(self, idx);
             *(u32*)(self + 0xBC) |= 1;
         }
         break;
     case 1:
         if (lbl_805FB924 > *(f32*)(slot + 0x14)) {
-            fn_801384B0(self, idx, 0);
+            World_InitZoneSlot(self, idx, 0);
             *(u32*)(self + 0xBC) |= 1;
         }
         break;
@@ -109,7 +109,7 @@ void ZoneSlot_Step(u8* self, s32 idx) {
         if (*(s32*)(slot + 8) == target || target == -1) {
             ZoneSlot_Activate(self, idx);
         } else {
-            fn_801384B0(self, idx, 0);
+            World_InitZoneSlot(self, idx, 0);
         }
         *(u32*)(self + 0xBC) |= 1;
         *(s32*)(slot + 0x1C) = 0;
@@ -143,7 +143,7 @@ void ZoneSlot_Step(u8* self, s32 idx) {
         break;
     case 6:
         if (*(s32*)(slot + 8) != *(s32*)(slot + 0x10)) {
-            fn_8013786C(self, idx);
+            World_FinishZoneLoad(self, idx);
             if (*(s32*)(slot + 0x10) > 0) fn_801360BC(self, idx, 0);
             *(u32*)(self + 0xBC) |= 1;
         }
@@ -232,7 +232,7 @@ void fn_801360BC(u8* self, s32 idx, s32 arg) {
         if (d != NULL && !((*(u32*)(d + 0x1C) & 2) && zone == *(u16*)(d + 0x32))) continue;
         u8* r = (*(GetPtrFn*)(*(u8**)item + 0xB8))(item);
         if (r != NULL) {
-            fn_80122B00(r, item);
+            Game_UnregisterHandle(r, item);
         } else {
             *(u8**)(gGame + 0x1C4 + (u8)i * 4) = NULL;
             if ((u8)i == gGame[0x1C0]) gGame[0x1C0] = (u8)(gGame[0x1C0] - 1);

@@ -48,7 +48,7 @@ void  GrowJuiceHeart_UpdateStage(u8* p);                                        
 s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
 
 void* MemAllocCounted(s32 n);                                              // 0x801D40E0
-void* fn_80209814(void* v);                                            // 0x80209814
+void* AudioListeners_Reset(void* v);                                            // 0x80209814
 void  AnimTrack_ResolveKeyPointers(u8* p);                                              // 0x8016A3F8
 void  AnimTrack_SeekKeys(u8* p);                                              // 0x8016A43C
 void  AnimTrack_Sample(u8* p);                                              // 0x8016A788
@@ -222,7 +222,7 @@ void fn_800A6304(u8* arg0) {
     if (gVoiceSfxHandle == NULL) {
         var = MemAllocCounted(1);
         if (var != NULL) {
-            var = fn_80209814(var);
+            var = AudioListeners_Reset(var);
         }
         gVoiceSfxHandle = var;
     }

@@ -152,7 +152,7 @@ void  CharacterStartReaction(void* ch);                               // 0x8004E
 
 u32   fn_8003F858(void);                                              // 0x8003F858
 
-void  fn_8004504C(void);                                              // 0x8004504C
+void  CombatHud_RefreshFighters(void);                                              // 0x8004504C
 
 void  CombatHud_DisableBrokenLimbWidgets(void);                                              // 0x8004784C
 
@@ -755,7 +755,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
         u32 camAnim = fn_8003F858();
         u8* cam = *(u8**)(c + 0x1C);
         (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, camAnim);
-        fn_8004504C();
+        CombatHud_RefreshFighters();
         return 1;
     }
 
@@ -826,7 +826,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     case 0: {
         *(s32*)(gBattleScene + 0x4F4) = 0;
         fn_8016195C(gFrameFx, 3, 0, NULL);
-        fn_8004504C();
+        CombatHud_RefreshFighters();
         u32 h = StringHash("combat3_monster2");
         u8* cam = *(u8**)(c + 0x1C);
         (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, h);
@@ -1173,7 +1173,7 @@ void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
             }
         }
     }
-    fn_8004504C();
+    CombatHud_RefreshFighters();
     *(u8*)(arg0 + 0x6) = 0;
     SysSprintf(lbl_803C5358, lbl_805F8698);
 }
@@ -1443,7 +1443,7 @@ void*  TargetListDestroy(void* t, s32 del);                           // 0x80216
 
 void   TargetListInit(void* t);                                       // 0x802161DC
 
-void*  fn_80209814(void* v);                                          // 0x80209814
+void*  AudioListeners_Reset(void* v);                                          // 0x80209814
 
 s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
 
@@ -1456,7 +1456,7 @@ typedef u8* (*ObjGetFn)(u8*);
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -1535,7 +1535,7 @@ void Prop_Despawn(u8* p, s32 a1);
 
 void Prop_Update(u8* p, f32 delta);
 
-void fn_801ED130(u8* p);
+void EffectRows_FreeAllItems(u8* p);
 
 void fn_801EBFBC(u8* arg0, u8* arg1);          // 0x801EBFBC
 
@@ -2189,7 +2189,7 @@ s32 Entity_CompositeCharacterPart_Reset(u8* arg0, s32 arg1, s32 arg2) {
 void Entity_CompositeCharacterPart_Despawn(u8* arg0, s32 arg1) {
     Prop_Despawn(arg0, arg1);
     if (arg1 != 0) {
-        fn_801ED130(arg0 + 0x94);
+        EffectRows_FreeAllItems(arg0 + 0x94);
         *(u8*)(arg0 + 0x38E) = 0;
     }
 }

@@ -6,7 +6,7 @@
 #include "revolution.h"
 
 extern "C++" u8 sRendDLs[];           // 0x80401108 (display-list records, 0x94 bytes each)
-extern "C++" void fn_80154358(void);  // 0x80154358 (C++ linkage, defined in small_8015.cpp)
+extern "C++" void ShadowDepthWrite_Disable(void);  // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
 extern "C" {
 void fn_8014DB90(u8* verts, s32 count);                         // 0x8014DB90 (submits the vertex strip)
@@ -287,7 +287,7 @@ void fn_801C4338(u8* arg0) {
         GxLineStateOff((old & 1) != 0);
     }
 
-    fn_80154358();
+    ShadowDepthWrite_Disable();
     Rend_LoadIdentityMatrix();
     gGXShadowFlags = gGXShadowFlags & ~8;
     GxBpWrite(0xFE00C000);
@@ -331,7 +331,7 @@ void fn_801C4338(u8* arg0) {
     gGXShadowFlags = gGXShadowFlags | 8;
     GxBpWrite(0xFE00C000);
     GxBpWrite((u32)gGXCopyFilter << 14);
-    fn_80154358();
+    ShadowDepthWrite_Disable();
     GxBpWrite(0xFE00000F);
     GxBpWrite(0x80000005);
 }

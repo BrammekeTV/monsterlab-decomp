@@ -28,18 +28,18 @@ ScriptValue fn_801E1BD4(u8* a, u8* b, u32* code);               // 0x801E1BD4
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070 (heap free)
-u32 fn_801F2C10(u32 key);                                    // 0x801F2C10
-void   fn_801F357C(void);                                        // 0x801F357C
+u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
+void   Movie_PumpPackets(void);                                        // 0x801F357C
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
-void   fn_801F401C(void);                                        // 0x801F401C
+void   Movie_FlushPackets(void);                                        // 0x801F401C
 s32    fn_801F5B44(u8* p, s32 id);                               // 0x801F5B44
 void*  fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
-void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
+void   Audio_FreeSlotByHandle(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 s32    MemOwnsPointer(void* p);                                     // 0x801D4790
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
 
-u32    fn_80143A5C(const char* s);                               // 0x80143A5C
+u32    Crc32CaseFolded(const char* s);                               // 0x80143A5C
 
 u32    StringHash(const char* s);                                // 0x801EB704
 void   operator_delete(void* p);                                 // 0x801D426C
@@ -288,10 +288,10 @@ void* EventPost(s32 id, void* sender) {
     }
     if (fn_801F5B44(lbl_805FB95C, id) == 0) {
         fn_801F3BB8();
-        fn_801F401C();
-        fn_801F357C();
+        Movie_FlushPackets();
+        Movie_PumpPackets();
         if (lbl_805FB95C == NULL) {
-            fn_801F2C10(0xFFFA0400);
+            EventQueue_InsertSorted(0xFFFA0400);
             return NULL;
         }
     }
@@ -329,7 +329,7 @@ void* MemAllocDefault(u32 size) {
 // 0x80209814
 // Fills the 256-entry identity table, then resets three vectors and the valid flag for each of
 // the four listener slots. Returns its argument.
-u8* fn_80209814(u8* p) {
+u8* AudioListeners_Reset(u8* p) {
     for (s32 i = 0; i < 256; i++) gAudioIdentityTable[i] = i;
     for (s32 i = 0; i < 4; i++) {
         f32 a[3], b[3], c[3];
@@ -354,12 +354,12 @@ int SysSprintf(char* buf, const char* fmt, ...) {
 // 0x8020A398
 // Releases an audio voice handle. Handles tagged 0x0AB00000 index a voice record: the record's
 // voice (+0x14) is released and the record is reset. Other non-negative handles are released directly.
-void fn_8020A398(s32 handle) {
+void SoundVoiceHandle_Release(s32 handle) {
     if ((handle & 0xFFF00000) == 0x0AB00000) {
         u32 off = (u32)(handle & 0xFFFFF) * 0x28;
         u8* rec = gSoundVoiceRecords + off;
         if (*(s32*)(rec + 0x14) != -1) {
-            fn_801FF2A8(gAudio, *(s32*)(rec + 0x14));
+            Audio_FreeSlotByHandle(gAudio, *(s32*)(rec + 0x14));
             *(s32*)(rec + 0x14) = -1;
         }
         *(s32*)(rec + 0x0) = 0;
@@ -374,7 +374,7 @@ void fn_8020A398(s32 handle) {
         *(s32*)(rec + 0x1C) = -1;
         return;
     }
-    if (handle >= 0) fn_801FF2A8(gAudio, handle);
+    if (handle >= 0) Audio_FreeSlotByHandle(gAudio, handle);
 }
 
 // 0x801AC2FC
@@ -499,7 +499,7 @@ void operator_delete(void* p) {
 // 0x801EB704
 // Tail call to the string hash function.
 u32 StringHash(const char* s) {
-    return fn_80143A5C(s);
+    return Crc32CaseFolded(s);
 }
 
 }  // extern "C"

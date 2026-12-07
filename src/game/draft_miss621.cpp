@@ -19,7 +19,7 @@ void   fn_801C83AC(u8* mgr, u8* item);   // 0x801C83AC
 void   fn_801E839C(u8* p);   // 0x801E839C
 u32    AttachedEffects_FindRecord(u8* p, u32 hash);   // 0x801EC880
 void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);   // 0x801ECFA0
-void   fn_8020A398(s32 handle);   // 0x8020A398
+void   SoundVoiceHandle_Release(s32 handle);   // 0x8020A398
 
 void   operator_delete(void* p);   // 0x801D426C
 
@@ -87,7 +87,7 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
     }
     s32 handle = *(s32*)(p + 0x830);
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(p + 0x830) = -1;
     }
     *(f32*)(p + 0x834) = lbl_805FD300;

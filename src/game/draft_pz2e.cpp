@@ -8,7 +8,7 @@ extern "C" {
 }
 
 // C++ linkage, defined in small_8015.cpp / small_8019.cpp.
-void fn_80154358(void);                                           // 0x80154358
+void ShadowDepthWrite_Disable(void);                                           // 0x80154358
 void   fn_8015A2E8(u8* p, u32 unused4, u32 flush);                  // 0x8015A2E8
 void*  UIRfFont_Init(void* p, const char* name);                                      // 0x801970D4
 
@@ -23,7 +23,7 @@ u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A21
 s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
 void   TextureCopyJob_CopySlice(RendVideo* v, u8* a, s32 b);                     // 0x8015DE90
 void   YuyvRowToRgb(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF1C
-void   fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
+void   UILogDebugf(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
 void   UIFree(void* p);                                        // 0x8018D4CC (free)
 u8*    fn_80196E98(void* obj, const char* name, void* tag);         // 0x80196E98
@@ -34,11 +34,11 @@ void   fn_801C4338(u8* node);                                       // 0x801C433
 void   fn_801C5B0C(u8* node);                                       // 0x801C5B0C
 u8*    VerletSystem_Relax(u8* p, f64 dt);                                          // 0x801D0DDC
 void   NodePool_FreeItem(void* list, void* item);                         // 0x801EBA20
-void   fn_801F31A8(void);                                           // 0x801F31A8
+void   Movie_Shutdown(void);                                           // 0x801F31A8
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
 void*  TiltDetector_Construct(u8* p, s32 a);                                   // 0x801F70AC
-void   fn_801FFC58(f32 v);                                          // 0x801FFC58
+void   Audio_SetVoiceVolumeScale(f32 v);                                          // 0x801FFC58
 void   fn_802044B8(u8* p, f32 v);                                   // 0x802044B8
 
 extern const char lbl_803820A8[];   // 0x803820A8 (file name string, then log formats)
@@ -142,9 +142,9 @@ s32 BounceAlphaTask_Step(u8* arg0, f32 dt) {
 
 // 0x801FFDB0
 // Sets the master volume fraction (clamped to 0..1): forwards it to fn_802044B8 and, when
-// lbl_805FBAF8 is clear, to fn_801FFC58 and every sound voice of type 6/7 (scales its +0x28 from
+// lbl_805FBAF8 is clear, to Audio_SetVoiceVolumeScale and every sound voice of type 6/7 (scales its +0x28 from
 // its +0x24); otherwise just remembers it in lbl_805FBAEC.
-void fn_801FFDB0(u8* audio, f32 vol) {
+void Audio_SetMasterVolumeFraction(u8* audio, f32 vol) {
     (void)audio;  // unused by the asm (callers pass the audio manager)
     f32 v = 0.0f;
     if (!(vol < 0.0f)) {
@@ -158,7 +158,7 @@ void fn_801FFDB0(u8* audio, f32 vol) {
         lbl_805FBAEC = v;
         return;
     }
-    fn_801FFC58(v);
+    Audio_SetVoiceVolumeScale(v);
     s32 saved = gAudioBusy;
     gAudioBusy = 1;
     lbl_805F98D4 = v;
@@ -198,9 +198,9 @@ u8* fn_80196D0C(u8* arg0, const char* name, s32 kind) {
             *(s32*)(obj + 0x4) = 0;
         }
         if ((*(VirtS32Fn*)(*(u8**)obj + 0x18))(obj) == 0) {
-            fn_8018D2B8(lbl_803820A8 + 0x48, name);
+            UILogDebugf(lbl_803820A8 + 0x48, name);
             if (*(u8**)(arg0 + 0x4) != NULL) {
-                fn_8018D2B8(lbl_803820A8 + 0x68, name);
+                UILogDebugf(lbl_803820A8 + 0x68, name);
                 obj = *(u8**)(arg0 + 0x4);
             }
         }
@@ -247,18 +247,18 @@ u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1) {
 // 0x801F33C8
 // Per-frame update of the list/overlay object lbl_805FB964: runs its virtual slot 0x10 and expires
 // slots (3 per 0x1E0-byte record, flag byte set and time older than 10s) decrementing the counter
-// at lbl_804DD180+0x3C0. Stores the two time arguments first; defers to fn_801F31A8 on the
+// at lbl_804DD180+0x3C0. Stores the two time arguments first; defers to Movie_Shutdown on the
 // one-shot flags.
 void fn_801F33C8(f32 a0, f32 a1) {
     if (lbl_805FB9A8 != 0) {
-        fn_801F31A8();
+        Movie_Shutdown();
         lbl_805FB9A8 = 0;
         return;
     }
     lbl_805FB9A0 = a0;
     lbl_805FB99C = a1;
     if (lbl_805FB9EC != 0 && lbl_805FB964 != NULL && lbl_805FBB64 == 0 && lbl_805FBB68 == 0) {
-        fn_801F31A8();
+        Movie_Shutdown();
         lbl_805FB9EC = 0;
         return;
     }
@@ -354,7 +354,7 @@ void fn_801C3A64(u8* arg0) {
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0x80000001u;
-    fn_80154358();
+    ShadowDepthWrite_Disable();
     u8* ent = *(u8**)(arg0 + 0x1C);
     for (s32 i = 0; i < *(s32*)(arg0 + 0x18); i++) {
         if (*(s32*)(ent + 0x4C) == 0) {

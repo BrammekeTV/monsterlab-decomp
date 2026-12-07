@@ -8,14 +8,14 @@ typedef s32  (*VFnF32Ret)(void*, f32);
 
 extern "C" {
 s32 UIParticleEffect_Release(u8* p);                                 // 0x801A8AFC
-void    fn_8020A398(s32 handle);                                // 0x8020A398
+void    SoundVoiceHandle_Release(s32 handle);                                // 0x8020A398
 s32     UIActivationGrid_Update(void* p, f32 dt);                           // 0x80199E80
 s32     UIElement_PushActionCallback(void* obj);                                 // 0x80199DD4
 void    UIWidgetWalkTree(void* obj, void* cb, void* arg);            // 0x8019BFF8
 s32 UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                     // 0x8019BD18
 void*   UIAssetMgr_Load(void* obj, s32 kind, char* name, u32 arg);  // 0x8019B088
 void*   UIHashTree_Find(void* table, u32 hash);                     // 0x8018E8D8
-void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8
+void    UILogDebugf(const char* fmt, ...);                      // 0x8018D2B8
 u32     StringHash(const char* s);                              // 0x801EB704
 void    operator_delete(void* p);                               // 0x801D426C
 s32 UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);                  // 0x80196678 (f1 passed through)
@@ -149,12 +149,12 @@ void UIWidgetPlayAnim(void* w, u32 anim) {
 }
 
 // 0x80199C30
-// Releases the handle stored at +0x14C (if any) through fn_8020A398 and clears it to -1.
+// Releases the handle stored at +0x14C (if any) through SoundVoiceHandle_Release and clears it to -1.
 void UIScreen_StopLoopingSfx(void* obj) {
     u8* o = (u8*)obj;
     s32 handle = *(s32*)(o + 0x14C);
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(o + 0x14C) = -1;
     }
 }
@@ -219,7 +219,7 @@ u32 UITextureList_GetTextureByIndex(void* obj, s32 index) {
             return *(u32*)ent;
         }
     }
-    fn_8018D2B8(gUIStrTextureIndexOutOfRange, index);
+    UILogDebugf(gUIStrTextureIndexOutOfRange, index);
     return 0;
 }
 
@@ -234,7 +234,7 @@ u32 UISoundList_GetSoundByIndex(void* obj, s32 index) {
             return *(u32*)(ent + 0x4);
         }
     }
-    fn_8018D2B8(gUIStrSoundIndexOutOfRange, index);
+    UILogDebugf(gUIStrSoundIndexOutOfRange, index);
     return 0;
 }
 

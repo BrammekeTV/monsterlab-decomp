@@ -23,7 +23,7 @@ f32  sinf(f32 x);                                                    // 0x8033F0
 void FreeLookCamera_ReadInput(u8* p, f32 dt);                                     // 0x800DF7C4
 s32  CameraMode_Update(u8* p, f32 dt);                                     // 0x800DECD8
 void CameraInfluence_AveragePitch(u8* p, f32 a, f32 b);                               // 0x800E2E48
-u8*  fn_801094F4(char* name, s32 flags);                             // 0x801094F4
+u8*  SharedTexture_FindOrRegister(char* name, s32 flags);                             // 0x801094F4
 s32  fn_80109A0C(s32 id);                                            // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
 
@@ -268,10 +268,10 @@ void BadgesBook_Open(u8* arg0) {
             *(s32*)(row + 0x2C) = cat;
             u8* rec = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
             SysSprintf(path, "%sinventory_badge_%03d", gBadgeIconPrefix, (int)*(s16*)(rec + 0x14));
-            u8* icon = fn_801094F4(path, 0);
+            u8* icon = SharedTexture_FindOrRegister(path, 0);
             if (icon == NULL) {
                 SysSprintf(path, "%sinventory_badge_placeholder", gBadgeIconPrefix);
-                icon = fn_801094F4(path, 0);
+                icon = SharedTexture_FindOrRegister(path, 0);
             }
             *(u8**)(row + 0x34) = icon;
             if (fn_80109A0C((s32)(intptr_t)icon) != 0) {

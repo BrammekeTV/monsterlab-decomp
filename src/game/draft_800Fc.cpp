@@ -20,8 +20,8 @@ s32   WorldGetPhase(void* world);                                        // 0x80
 
 void  CharacterSetMoveInNIS(u8* ent, s32 on);                                      // 0x8005353C
 
-u8*   fn_800E4D7C(u32 a0);                                               // 0x800E4D7C
-void* fn_800E60BC(void);                                                 // 0x800E60BC
+u8*   World_FindObjectKind15(u32 a0);                                               // 0x800E4D7C
+void* World_FindEntityType16(void);                                                 // 0x800E60BC
 BOOL  fn_800E6BD4(void);
 s32   Fader_IsDone(void);                                                 // 0x801D5F6C
 
@@ -155,8 +155,8 @@ s32 GetPlayerDistanceToJunction(u32 a0) {
 // True when no game event / cutscene / conversation is active.
 u32 /*0x06*/ CheckNoGameEventsActive(void) {
     u32 result = 1;
-    u8* a = fn_800E4D7C(0);   // asm passes caller's leftover r3 (callback has no args)
-    u8* b = (u8*)fn_800E60BC();
+    u8* a = World_FindObjectKind15(0);   // asm passes caller's leftover r3 (callback has no args)
+    u8* b = (u8*)World_FindEntityType16();
     if (fn_800E6BD4() != 0 || Fader_IsDone() == 0 ||
         (a != NULL && *(u8*)(a + 0x54) != 0 && WorldGetPhase(gGame + 0xD5F0) != 6) ||
         (b != NULL && *(u8*)(b + 0xA4) != 0) || lbl_805FB1A1 != 0) {

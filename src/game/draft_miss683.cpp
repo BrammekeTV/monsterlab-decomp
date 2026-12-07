@@ -31,11 +31,11 @@ u32 Crc32Update(s32 seed, void* data, u32 len);  // camera_collision.cpp
 
 void* MemAllocCounted(s32 n);                        // small_801Dc.cpp
 
-void fn_801F31A8(void);                          // src/leaf
+void Movie_Shutdown(void);                          // src/leaf
 void fn_801F38E8(s32 a);                         // disc_error.cpp
 u32 fn_801F38F8(u8* a3);                         // src/leaf
 void StatusFlags_Set(u32 button);                    // matchup.cpp
-void* fn_80209814(void* v);                      // small_801Dc.cpp
+void* AudioListeners_Reset(void* v);                      // small_801Dc.cpp
 
 s32 OSInitMutex(u8* p);
 void OSLockMutex(u8* p);                         // small_8013.cpp
@@ -200,7 +200,7 @@ void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) {
-                v = fn_80209814(v);
+                v = AudioListeners_Reset(v);
             }
             gVoiceSfxHandle = v;
         }
@@ -239,7 +239,7 @@ s32 WiiDriver_Receive(u8* arg0, u8* dst, u32* outSize) {
 void WiiDriver_StartThread(u8* arg0) {
     u8* base = gWiiDriverPacketRing + 0x20000;
     if (lbl_805FBB64 != 0 || lbl_805FBB68 != 0) {
-        fn_801F31A8();
+        Movie_Shutdown();
         lbl_805FB384 = 1;
         return;
     }

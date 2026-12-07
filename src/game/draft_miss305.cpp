@@ -13,7 +13,7 @@ void  fn_8033B09C(void);                                        // 0x8033B09C
 f64   fn_8033E8EC(f64 x);                                       // 0x8033E8EC
 f64   fn_8033F1F8(f64 x);                                       // 0x8033F1F8
 void  operator_delete(void* p);                                 // 0x801D426C
-void* fn_801094F4(char* name, s32 flags);                       // 0x801094F4
+void* SharedTexture_FindOrRegister(char* name, s32 flags);                       // 0x801094F4
 
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
 
@@ -96,10 +96,10 @@ void* PartFormatBadgeIconName(s32 idx) {
     u8* rec = *(u8**)(gGameDb->data + 0x10A8) + idx * 0x18;
     void* r;
     SysSprintf(buf, "%sinventory_badge_%03d", gBadgeIconPrefix, (s32)*(s16*)(rec + 0x14));
-    r = fn_801094F4(buf, 0);
+    r = SharedTexture_FindOrRegister(buf, 0);
     if (r == NULL) {
         SysSprintf(buf, "%sinventory_badge_placeholder", gBadgeIconPrefix);
-        r = fn_801094F4(buf, 0);
+        r = SharedTexture_FindOrRegister(buf, 0);
     }
     return r;
 }

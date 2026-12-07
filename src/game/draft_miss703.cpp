@@ -25,7 +25,7 @@ void fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
 f64  fn_8033F1F4(f64 x);
 f32  fn_8033F1FC(f32 y, f32 x);
 s32  fn_80109A0C(void* h);
-s32  fn_801098DC(void* h);
+s32  IdNameRecord_Reset(void* h);
 u8*  TextureLoadShared(const char* name);
 u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);
 s32  fn_80222994(u8* s);
@@ -183,7 +183,7 @@ void RecipesBook_Close(u8* arg0) {
         void* h = *(void**)(p + 0x20);
         if (h != NULL) {
             if (fn_80109A0C(h) == 0) {
-                fn_801098DC(h);
+                IdNameRecord_Reset(h);
             } else {
                 DraftTexUnref((u8*)h);
             }
@@ -197,7 +197,7 @@ void RecipesBook_Close(u8* arg0) {
         void* h2 = *(void**)(p + 0x3C);
         if (h2 != NULL) {
             if (fn_80109A0C(h2) == 0) {
-                fn_801098DC(h2);
+                IdNameRecord_Reset(h2);
             }
             *(void**)(p + 0x3C) = NULL;
         }
@@ -209,7 +209,7 @@ void RecipesBook_Close(u8* arg0) {
         void* h3 = *(void**)(p + 0x48);
         if (h3 != NULL) {
             if (fn_80109A0C(h3) == 0) {
-                fn_801098DC(h3);
+                IdNameRecord_Reset(h3);
             }
             *(void**)(p + 0x48) = NULL;
         }

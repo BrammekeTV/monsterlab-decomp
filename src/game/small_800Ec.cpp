@@ -32,7 +32,7 @@ u8*  SphereGraph_Delete(u8* p, s32 del);                              // 0x800DE
 u8* CameraMode_Construct(u8* arg0, s32 arg1);                                // 0x800DEC78
 void  FollowCamera_SetState(void* p, int a);                              // 0x800E03F0
 void  CIAnimatedProp_PlayClip(u8* p, s32 clip);                             // 0x800E4E80
-u8*   fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
+u8*   World_FindObjectKind15(u32 a0);                                      // 0x800E4D7C
 s32   fn_801ED538(u8* a3);                                      // 0x801ED538
 u8*   NodeRef_GetZoneObject(u32 a0);                                      // 0x801ED6E4
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
@@ -42,7 +42,7 @@ void  fn_801E7E28(void* p);                                     // 0x801E7E28
 void  fn_801E839C(u8* p);                                       // 0x801E839C
 void  ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-void* fn_80209814(void* v);                                     // 0x80209814
+void* AudioListeners_Reset(void* v);                                     // 0x80209814
 s32   PlaySoundAt(void* sound, int a, const Vec3* pos, int b);  // 0x80209ABC
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                   // 0x801B55F4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
@@ -149,9 +149,9 @@ void CIAnimatedPropEnable(u32 a0, u32 a1) {
 }
 
 // 0x800E50E8
-// Same as CIAnimatedPropEnable, but the prop is found through fn_800E4D7C.
+// Same as CIAnimatedPropEnable, but the prop is found through World_FindObjectKind15.
 void CIAnimatedPropEnableByID(u32 a0, u32 a1) {
-    u8* p = fn_800E4D7C(a0);
+    u8* p = World_FindObjectKind15(a0);
     s32 h = fn_801ED538(p + 0x58);
     void* anim = EntityHandle_Resolve(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
@@ -226,7 +226,7 @@ void QuestCounter_Reset(void) {
 // 0x800E7530
 // Creates the quest counter state record (0x28 bytes) and stores it in gQuestCounterState.
 // Also sets the three floats at lbl_803C7110 to {lbl_805FEAF8, lbl_805FEAFC, lbl_805FEAF8}.
-void fn_800E7530(void) {
+void QuestCounterState_Create(void) {
     *(f32*)(lbl_803C7110 + 0x0) = lbl_805FEAF8;
     *(f32*)(lbl_803C7110 + 0x4) = lbl_805FEAFC;
     *(f32*)(lbl_803C7110 + 0x8) = lbl_805FEAF8;
@@ -314,7 +314,7 @@ void PlayVoiceSFX(u32 a0) {
     if (*(u8*)(obj + 0x5) & 1) return;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v) v = fn_80209814(v);
+        if (v) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySoundAt(obj, 0, NULL, 2);

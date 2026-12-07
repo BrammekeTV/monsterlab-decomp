@@ -68,7 +68,7 @@ extern "C" void fn_80154318(void) {
 
 // 0x80154358
 // Sets gShadowDepthWrite to 0; if the flag is set, sends two BP writes.
-void fn_80154358(void) {
+void ShadowDepthWrite_Disable(void) {
     u8 flag = gShadowDepthTest;
     gShadowDepthWrite = 0;
     if (flag == 0) return;

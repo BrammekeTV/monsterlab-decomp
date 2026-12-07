@@ -33,7 +33,7 @@ void  RendBeginFrame(void);  void RendEndFrame(void);  void RendFlush(void);   /
 void  RendClear(int flags, int a, int b, f32 depth);         // 0x801534F0
 void  RendSetDefaultState(void);                             // 0x8014855C
 void  DrawFullscreenTexture(void* tex);                      // 0x80011C90
-void  fn_80150DEC(void); void fn_80151014(void); void fn_801F0564(void);
+void  fn_80150DEC(void); void fn_80151014(void); void PlayTimeStopwatch_Update(void);
 void  HomeButtonIcon_UpdateFade(void); void HomeButtonIcon_Draw(void);
 }
 
@@ -256,7 +256,7 @@ s32 DrawLoadingImage(BOOL draw) {
         fn_80150DEC();
         fn_80151014();
     }
-    fn_801F0564();
+    PlayTimeStopwatch_Update();
     if (draw) {
         HomeButtonIcon_UpdateFade();
         HomeButtonIcon_Draw();

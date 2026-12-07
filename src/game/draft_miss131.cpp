@@ -73,7 +73,7 @@ void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v) {
 
 // 0x801ABA2C
 // Lazily creates the three UI element pools.
-void fn_801ABA2C(void) {
+void UIAnimPlayer_CreatePools(void) {
     if (gUIAnimPlayerPoolA == NULL) {
         u8* p = (u8*)MemAllocDefault(0x2C);
         gUIAnimPlayerPoolA = p;

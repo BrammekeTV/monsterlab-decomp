@@ -47,7 +47,7 @@ void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
 void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
 BOOL  StatusFlags_Test(s32 flags);                                    // 0x801F56FC
 
-void* fn_80209814(void* v);                                      // 0x80209814
+void* AudioListeners_Reset(void* v);                                      // 0x80209814
 u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
 u32    fn_8021D310(u8* p);                                        // 0x8021D310
 u32    fn_8021D318(u8* p);                                        // 0x8021D318
@@ -144,7 +144,7 @@ s32 LT_SelectPartIndex(s32 arg0) {
         }
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = fn_80209814(v);
+            if (v != NULL) v = AudioListeners_Reset(v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x175183F7u, 0, 0, 0, 0, 0);

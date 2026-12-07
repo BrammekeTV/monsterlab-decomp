@@ -86,7 +86,7 @@ void UnpauseRumble(s32 chan) {
 
 // 0x801B30C4
 // Resolves five fixed name strings into StringHash values stored in gRumbleHashes.
-void fn_801B30C4(void) {
+void Rumble_InitHashes(void) {
     gRumbleHashes[0] = StringHash((const char*)(lbl_80383B98 + 0x80));
     gRumbleHashes[1] = StringHash((const char*)(lbl_80383B98 + 0x90));
     gRumbleHashes[2] = StringHash((const char*)(lbl_80383B98 + 0x9c));

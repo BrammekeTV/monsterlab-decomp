@@ -201,7 +201,7 @@ u8* DebugMenu_Delete(u8* p, s32 del) {
 
 // 0x801B42B4
 // Calls fn_801B3940 on the first element of the object at +4 (if any), then clears eight global words.
-void fn_801B42B4(void* p) {
+void MemStats_Reset(void* p) {
     u8* q = *(u8**)((u8*)p + 0x4);
     if (q != NULL) fn_801B3940(*(void**)q);
     gAllocCountLo = 0;

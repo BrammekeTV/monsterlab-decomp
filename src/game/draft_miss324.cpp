@@ -11,9 +11,9 @@ u64   __shr2u(s32, s32, s32);                                   // 0x8032F9C4
 u8*   fn_80208CE8(void);                                        // 0x80208CE8
 void  fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
 s32   Music_StartByName(const char* name, s32 flag);                  // 0x8020AB5C
-void  fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
+void  Audio_FreeSlotByHandle(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 void  VoiceUpdateDistanceVolume(u8* voice, u8* arg);                          // 0x8020B1E0
-s32 fn_8020B548(u8* pa, u8* pb);                                        // 0x8020B548 (sort comparator)
+s32 SoundVoiceRecord_Compare(u8* pa, u8* pb);                                        // 0x8020B548 (sort comparator)
 void  fn_80336FE0(void* base, s32 n, s32 size, void* cmp);      // 0x80336FE0 (sort)
 f64   fn_8033F20C(f64 x, f64 y);                                // 0x8033F20C (pow)
 u32   RandomU32(void);                                          // 0x80143460
@@ -62,7 +62,7 @@ struct VoiceDesc {
 static inline void VoiceClear(u8* v) {
     s32 h = *(s32*)(v + 0x14);
     if (h != -1) {
-        fn_801FF2A8(gAudio, h);
+        Audio_FreeSlotByHandle(gAudio, h);
         *(s32*)(v + 0x14) = -1;
     }
     *(s32*)(v + 0x0) = 0;
@@ -126,7 +126,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
             VoiceUpdateDistanceVolume(v, arg0);
         }
     }
-    fn_80336FE0(gAudioIdentityTable, 0x100, 4, (void*)fn_8020B548);
+    fn_80336FE0(gAudioIdentityTable, 0x100, 4, (void*)SoundVoiceRecord_Compare);
     for (i = 0; i < 0x40; i++) {
         s32 idx = gAudioIdentityTable[i];
         u8* v = gSoundVoiceRecords + idx * 0x28;
@@ -194,7 +194,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
         u8* v = gSoundVoiceRecords + gAudioIdentityTable[i] * 0x28;
         s32 h = *(s32*)(v + 0x14);
         if (h != -1) {
-            fn_801FF2A8(gAudio, h);
+            Audio_FreeSlotByHandle(gAudio, h);
             *(s32*)(v + 0x14) = -1;
         }
     }

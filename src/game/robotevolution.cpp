@@ -64,7 +64,7 @@ void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                        
 
 void* MemAllocCounted(s32 n);                                                         // 0x801D40E0
 
-void* fn_80209814(void* v);                                                       // 0x80209814
+void* AudioListeners_Reset(void* v);                                                       // 0x80209814
 
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 
@@ -674,7 +674,7 @@ void RobotEvolution_UpdateSelection(u8* p, f32 /*unused dt*/) {
         ScopedLockDtor(&lock, -1);
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = fn_80209814(v);
+            if (v != NULL) v = AudioListeners_Reset(v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x01C16BFEu, 0, 0, 0, 0, 0);
@@ -760,7 +760,7 @@ void RobotEvolution_UpdateRound(u8* arg0, f32 farg0) {
         if (expired != 0) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = fn_80209814(v);
+                if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xF48CB226u, 0, 0, 0, 0, 0);
@@ -862,7 +862,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
         }
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = fn_80209814(v);
+            if (v != NULL) v = AudioListeners_Reset(v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0xD05A9099u, 0, 0, 0, 0, 0);
@@ -890,7 +890,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
         *(u8*)(p + 0x7E4) = 1;
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = fn_80209814(v);
+            if (v != NULL) v = AudioListeners_Reset(v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x876455A2u, 0, 0, 0, 0, 0);

@@ -45,7 +45,7 @@ void   fn_800D83B8(u8* a3, s32 a4);                              // 0x800D83B8
 
 u8*    Instructions_Construct(u8* p, s32 a);                                // 0x80074CC8 (base ctor)
 
-u8*    fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
+u8*    World_FindObjectKind15(u32 a0);                                      // 0x800E4D7C
 
 void   NISCamera_SetPropFlag(u8* p);                                      // 0x800E4C30
 
@@ -139,7 +139,7 @@ void  fn_801C849C(u8* mgr, u8* item);                                           
 
 void* MemAllocCounted(s32 n);                                                                     // 0x801D40E0
 
-void* fn_80209814(void* v);                                                                   // 0x80209814
+void* AudioListeners_Reset(void* v);                                                                   // 0x80209814
 
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 
@@ -512,7 +512,7 @@ void fn_80022390(void);
 
 void fn_800223D8(void);
 
-void fn_8020A398(s32 handle);
+void SoundVoiceHandle_Release(s32 handle);
 
 s32 fn_80024BDC(void);
 
@@ -752,7 +752,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(sndHash, 0, 0, 0, 0, 0);
@@ -1114,7 +1114,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     lbl_805FAFA0 = 0;
     gCursorElementHash = 0;
     // asm passes the leftover r3 (address of lbl_80355970) as the id; not representable on x64
-    u8* prop = fn_800E4D7C(0);
+    u8* prop = World_FindObjectKind15(0);
     if (prop != 0) {
         NISCamera_SetPropFlag(prop);
     }
@@ -1136,7 +1136,7 @@ u8* Challenge_Delete(u8* p, s32 del) {
         Challenge_ReleaseSlot(gParticleEffectMgr, *(s32*)(p + 0x88));
         *(s32*)(gParticleEffectMgr + 0x24) = *(s32*)(p + 0x8C);
         // asm passes the leftover r3 (address of gParticleEffectMgr) as the id; not representable on x64
-        u8* prop = fn_800E4D7C(0);
+        u8* prop = World_FindObjectKind15(0);
         if (prop != 0) {
             NISCamera_ClearPropFlag(prop);
         }
@@ -2185,7 +2185,7 @@ u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
         fn_801B3378(fn_801B3308(), arg0 + 0x1BC);
         s32 h = *(s32*)(arg0 + 0xF78);
         if (h > 0) {
-            fn_8020A398(h);
+            SoundVoiceHandle_Release(h);
         }
         lbl_805FAFE0 = NULL;
         __destroy_arr(arg0 + 0xBEC, (void (*)(void*, s32))CatchObject5_Delete, 0x3C, 0xA);
@@ -2448,7 +2448,7 @@ extern "C" {
 void CatchMinigame_StopSound(u8* arg0) {
     s32 handle = *(s32*)(arg0 + 0xF78);
     if (handle > 0) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
     }
     fn_80022390();
 }
@@ -2458,7 +2458,7 @@ void CatchMinigame_StopSound(u8* arg0) {
 void CatchMinigame_StopSoundQuit(u8* arg0) {
     s32 handle = *(s32*)(arg0 + 0xF78);
     if (handle > 0) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
     }
     fn_800223D8();
 }
@@ -2776,7 +2776,7 @@ void CatchObject1_Tick(u8* p) {
             UIAnimPlayer_SetRate(e, lbl_805FCCE8);
             UIElement_AttachAnimPlayer(*(u8**)(p + 0x4), e, 10);
         }
-        if (*(s32*)(p + 0x40) > 0) fn_8020A398(*(s32*)(p + 0x40));
+        if (*(s32*)(p + 0x40) > 0) SoundVoiceHandle_Release(*(s32*)(p + 0x40));
         return;
     }
     if (st == 5) {
@@ -3184,7 +3184,7 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
             ((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, 0xFDB35BFEu, pos, obj + 0x36C + i * 4);  // 4th arg: handle slot
             if (gVoiceSfxHandle == NULL) {
                 void* h = MemAllocCounted(1);
-                if (h != NULL) h = fn_80209814(h);
+                if (h != NULL) h = AudioListeners_Reset(h);
                 gVoiceSfxHandle = h;
             }
             PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
@@ -4516,7 +4516,7 @@ extern "C" {
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = fn_80209814(h);
+        if (h != NULL) h = AudioListeners_Reset(h);
         gVoiceSfxHandle = h;
     }
 }

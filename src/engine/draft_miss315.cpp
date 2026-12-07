@@ -8,7 +8,7 @@
 #include "engine/math.h"
 
 extern "C++" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
-void fn_80154358(void);         // 0x80154358 (C++ linkage, defined in small_8015.cpp)
+void ShadowDepthWrite_Disable(void);         // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
 extern "C" {
 f32   FloatAbs(f32 v);                                          // 0x80058240
@@ -35,8 +35,8 @@ void  fn_800557B4(u8* out);                                     // 0x800557B4
 void  fn_8007FD98(u8* mtx, u8* node);                           // 0x8007FD98
 void  fn_800C09C0(Vec3* out);                                   // 0x800C09C0
 void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);     // 0x800C11A4 (cross product)
-void  fn_8010AB3C(void);                                        // 0x8010AB3C
-void  fn_8010AB70(void);                                        // 0x8010AB70
+void  GX_DisableCopyFilter(void);                                        // 0x8010AB3C
+void  GX_EnableCopyFilter(void);                                        // 0x8010AB70
 void  fn_80149094(Vec3* out);                                   // 0x80149094
 void  Rend_NextDisplayList(void);                                        // 0x8014DE68
 void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
@@ -251,8 +251,8 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
         rec += 0x10;
     }
     fn_800446BC(arg0, 0);
-    fn_8010AB3C();
-    fn_80154358();
+    GX_DisableCopyFilter();
+    ShadowDepthWrite_Disable();
     u8* quads = fn_80044634(0x220);
     memcpy(quads, gBeamRingVerts, 0x220);
     fn_80155724(sp108);
@@ -272,7 +272,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
         fn_80152620(0xB0, 0x10, half);
         fn_80152620(0xB0, 0x10, half + 0x100);
     }
-    fn_8010AB70();
+    GX_EnableCopyFilter();
     fn_80154318();
 }
 

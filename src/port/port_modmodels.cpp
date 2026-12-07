@@ -8,7 +8,7 @@
 //                       (+0x48), scale 1 (+0x54) and one part {material, batch} (+0x6C, +0x70)
 //   batch               +0x18 the distance to the display list, +0x24 its size (fn_801873C0)
 //   material, record    type 0 (fn_80176E20), one picture: shown with the baked light alone, or lit by the item's lights too
-//   texture header      as the loader leaves one (fn_80177748 reads it): sizes, format, level count, pixel data
+//   texture header      as the loader leaves one (GX_LoadTextureState reads it): sizes, format, level count, pixel data
 // The item is put on the template's list (fn_80184314), so the level's own cull, light pick and draw take it.
 //
 // Addresses: a display list is called by its address and a picture is named by its address >> 5 in 24 bits. The
@@ -330,7 +330,7 @@ int PortSelfTestModModels(void) {
         const u8* list = batch + *(const s32*)(batch + 0x18);
         ok = !((uintptr_t)list & 31) && PortModModelsHostPtr((u32)(uintptr_t)list) == list;
         const u8* tex = *(u8* const*)(l.items + MATERIAL + 0x1C);
-        const u32 reg = *(const u32*)(tex + 0x1C) >> 5 & 0xFFFFFF;       // as fn_80177748 writes it
+        const u32 reg = *(const u32*)(tex + 0x1C) >> 5 & 0xFFFFFF;       // as GX_LoadTextureState writes it
         ok = ok && PortModModelsHostPtr(reg << 5) == list - 32 && *(const u16*)(tex + 4) == 8;
         l.zone = (u8*)1;
         Free(l, false);

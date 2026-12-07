@@ -45,12 +45,12 @@ void Game_UpdateMode(void);                                          // 0x8000D3
 
 u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                      // 0x8004EDD0
 u8* fn_800E5684(u8* p);                                          // 0x800E5684
-void* fn_800E60BC(void);                                         // 0x800E60BC
+void* World_FindEntityType16(void);                                         // 0x800E60BC
 void fn_8012649C(void);                                          // 0x8012649C
 void EventTargetList_FireNext(void);                                          // 0x80126808
 void Matchup_UpdateTimers(void);                                          // 0x8013F160
 void OptionsScreen_Update(void);                                          // 0x80140D3C
-s32 fn_801481FC(s32 chan);                                       // 0x801481FC
+s32 PadChannelState_Get(s32 chan);                                       // 0x801481FC
 void Rend_NextDisplayList(void);                                          // 0x8014DE68
 s32 DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 s32 UIEngine_Update(u8* sets, f32 dt);                            // 0x8018CA38
@@ -66,12 +66,12 @@ u8* FSMState_FindTransition(u8* node, s32 id);                               // 
 void AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                         // 0x801E4918
 void fn_801E5C3C(u8* obj, s32 a, f32 t);                         // 0x801E5C3C
 
-void fn_801F0564(void);                                          // 0x801F0564
-void fn_801F357C(void);                                          // 0x801F357C
+void PlayTimeStopwatch_Update(void);                                          // 0x801F0564
+void Movie_PumpPackets(void);                                          // 0x801F357C
 void fn_801F3BB8(void);                                          // 0x801F3BB8
-void fn_801F401C(void);                                          // 0x801F401C
+void Movie_FlushPackets(void);                                          // 0x801F401C
 s32 fn_801F525C(void);                                           // 0x801F525C
-void fn_80204978(const char* s);                                 // 0x80204978
+void ReadFileOrReportDisc(const char* s);                                 // 0x80204978
 void Save_ReportError(s32 code, const u8* msg);                       // 0x80206B6C
 void AudioUpdate(u8* p, f32 a, f32 b);                           // 0x8020B5E8
 
@@ -250,9 +250,9 @@ s32 ScoreCullCandidate(u8* ent, s32 unused, u8* rec) {
 // context is in state 5 or 7.
 void fn_8000B9CC(u8* ctx, f32 dt) {
     for (s32 i = 1; i <= 3; i++) {
-        if (fn_801481FC(i) != 0) WPADDisconnect(i, 0);
+        if (PadChannelState_Get(i) != 0) WPADDisconnect(i, 0);
     }
-    if (fn_801481FC(0) == 0) {
+    if (PadChannelState_Get(0) == 0) {
         u32 st = 0;
         if (WPADProbe(0, &st) == -1 && *(s32*)(ctx + 0x158) != 1) {
             *(s32*)(ctx + 0x158) = 1;
@@ -328,14 +328,14 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
 // (pause / resume / game-event hand-off), then the UI, input and event manager updates and the
 // display-list budget check.
 void Game_FrameUpdate(void) {
-    fn_801F0564();
+    PlayTimeStopwatch_Update();
     if (*(u32*)(gScriptCtx + 0x3C) & 2) lbl_805F95E0 = lbl_805FC698;
     // While the disc drive reports a problem (flag set by the audio callback Audio_FrameCallback), read from
     // a movie file every frame, so the game keeps asking the drive for data.
     if (gDiscErrorActive != 0) {
         char buf[0x400];
         SysSprintf(buf, lbl_805F81E0, lbl_805F81E8, lbl_80353758);   // "%s%s": fmv\3_4_TowerDestroy_Village.bik
-        fn_80204978(buf);
+        ReadFileOrReportDisc(buf);
     }
     AsyncFile_PumpQueue(gAsyncFileQueue, 0, gFrameTime);
     fn_801E5C3C(gIdPool, 0, gFrameTime);
@@ -381,11 +381,11 @@ void Game_FrameUpdate(void) {
         fn_8000B97C(gScriptCtx);
     }
     Game_UpdateMode();
-    if (fn_801F525C() == 0) fn_801F357C();
+    if (fn_801F525C() == 0) Movie_PumpPackets();
     UIEngine_Update((u8*)gScreenSets, gFrameTime);
     UiUpdate(gFrameTime);
     fn_801F3BB8();
-    fn_801F401C();
+    Movie_FlushPackets();
     fn_801B9CA8((u8*)gEventMgr);
     if (gViewportCount != 0) {
         if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) Rend_NextDisplayList();
@@ -398,7 +398,7 @@ void Game_FrameUpdate(void) {
 // conversation-end UI event and drops one reference to the portrait texture; finally the player
 // is re-enabled (parts reset and the controller flag set).
 void Wii_PlayConversationOutro(BOOL a0) {
-    void* chk = fn_800E60BC();
+    void* chk = World_FindEntityType16();
     if (chk != 0) fn_800E5684((u8*)chk);
 
     s32 kind = a0;

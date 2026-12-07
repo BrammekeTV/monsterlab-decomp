@@ -23,8 +23,8 @@ void  fn_8007FD98(u8* m, u8* v);                      // 0x8007FD98
 void  fn_800C09C0(Vec3* out);                         // 0x800C09C0
 void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);  // 0x800C11A4 (cross product)
 f32   fn_800C11F0(f32 x);                             // 0x800C11F0
-void  fn_8010AB3C(void);                              // 0x8010AB3C
-void  fn_8010AB70(void);                              // 0x8010AB70
+void  GX_DisableCopyFilter(void);                              // 0x8010AB3C
+void  GX_EnableCopyFilter(void);                              // 0x8010AB70
 void  fn_80149094(Vec3* out);                         // 0x80149094
 void   fn_80152620(s32 a, s32 b, u8* quad);            // 0x80152620
 void  fn_80154318(void);                              // 0x80154318
@@ -41,7 +41,7 @@ extern u8 gDebugDrawVertexBuffer[];     // 0x8047D378 (0x120-byte debug draw ver
 extern u8 gDebugDrawBufferReady;       // 0x805FB824 (debug draw buffer initialised flag)
 }
 
-extern "C++" void fn_80154358(void);   // 0x80154358
+extern "C++" void ShadowDepthWrite_Disable(void);   // 0x80154358
 
 extern "C" {
 
@@ -115,8 +115,8 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     for (s32 i = 1; i < 0x12; i++) fn_80174A24(gDebugDrawVertexBuffer + i * 0x10, dim);
 
     fn_800446BC(arg0, 0);
-    fn_8010AB3C();
-    fn_80154358();
+    GX_DisableCopyFilter();
+    ShadowDepthWrite_Disable();
     u8* buf = fn_80044634(0x120);
     memcpy(buf, gDebugDrawVertexBuffer, 0x120u);
     fn_80155724(m);
@@ -125,7 +125,7 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     } else {
         fn_80152620(0xB0, 0x12, buf);
     }
-    fn_8010AB70();
+    GX_EnableCopyFilter();
     fn_80154318();
 }
 

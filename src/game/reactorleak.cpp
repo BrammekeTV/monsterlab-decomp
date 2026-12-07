@@ -60,7 +60,7 @@ void*  MemAllocCounted(s32 n);                                            // 0x8
 
 void   PlanarTiltDetector_SetBasis(u8* p, const f32* fwd, const f32* up);             // 0x801F6CC4
 
-void*  fn_80209814(void* v);                                          // 0x80209814
+void*  AudioListeners_Reset(void* v);                                          // 0x80209814
 
 void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                    // 0x8020B1C8
 
@@ -256,7 +256,7 @@ static s32 CountActiveSlots(u8* p) {
 static inline void EnsureVoiceHandle() {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = fn_80209814(h);
+        if (h != NULL) h = AudioListeners_Reset(h);
         gVoiceSfxHandle = h;
     }
 }
@@ -537,7 +537,7 @@ void ReactorLeak_Clear(u8* arg0) {
     for (s32 k = 0; k < 3; k++) StopExperimentSound(NULL, gReactorLeakMeterSounds[k]);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     fn_8020B1D4(gVoiceSfxHandle, 0);

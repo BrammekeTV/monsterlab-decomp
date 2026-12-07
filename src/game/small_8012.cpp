@@ -25,14 +25,14 @@ extern f32   lbl_805FEDD0;        // 0x805FEDD0 float constant
 extern f32   lbl_805FEE18;        // 0x805FEE18 float constant (zero)
 
 // Prototypes for callees
-void    fn_800E69EC(s32 flag);                                   // 0x800E69EC
+void    ConversationHud_ShowInfo(s32 flag);                                   // 0x800E69EC
 void*   fn_800E6228(void);                                       // 0x800E6228
 void*   MemAllocCounted(s32 n);                                      // 0x801D40E0
 void    operator_delete(void* p);                                // 0x801D426C
 void    GameLogDebug(const char* fmt, ...);                                       // 0x8018D1FC
 void    fn_8022E3D8(void* save, u8* name);                       // 0x8022E3D8
 void    fn_801EFA18(void* p);                                    // 0x801EFA18
-s32     fn_8020E4E8(s32 hash);                                   // 0x8020E4E8
+s32     DisciplineIndexFromHash(s32 hash);                                   // 0x8020E4E8
 u32     fn_80122E88(u32 button);                                 // 0x80122E88
 u32     InputButtonMask(void* obj, u32 flags);                       // 0x801B94F8
 u32     fn_801B9B6C(s32 chan);                                   // 0x801B9B6C
@@ -57,14 +57,14 @@ void EnterName_Init(void) {
     memset(st, 0, 0x10);
     *(s32*)(st + 0x10) = 0;
     st[0x14] = 0;
-    fn_800E69EC(1);
+    ConversationHud_ShowInfo(1);
 }
 
 // 0x80120B08
 // Closes the name entry screen and frees its state.
 void EnterName_Destroy(void) {
     UIScreen_PopScreen(0x68B693B2);
-    fn_800E69EC(0);
+    ConversationHud_ShowInfo(0);
     operator_delete(gNameEntryState);
     gNameEntryState = 0;
 }
@@ -96,10 +96,10 @@ void EnterName_SaveNameToPlayerName(void) {
 }
 
 // 0x801208F8
-// Maps a hash through fn_8020E4E8 to a slot 0..2 (3 when unknown) stored at obj+0xA650.
+// Maps a hash through DisciplineIndexFromHash to a slot 0..2 (3 when unknown) stored at obj+0xA650.
 // When the slot changes, obj+0xA648 is reset to 0.
 void fn_801208F8(u8* obj, s32 hash) {
-    s32 v = fn_8020E4E8(hash);
+    s32 v = DisciplineIndexFromHash(hash);
     s32 old = *(s32*)(obj + 0xA650);
     if (v < 0 || v >= 3) v = 3;
     *(s32*)(obj + 0xA650) = v;
@@ -154,7 +154,7 @@ void fn_801229D4(void) {
 // Releases the slot index stored at obj+0x40 from the table at gGame+0x1C4 (4-byte entries).
 // If that index equals the count at gGame+0x1C0, the count drops by one. obj+0x40 becomes 0xFF.
 // The second argument is not read.
-void fn_80122B00(void* a, u8* b) {
+void Game_UnregisterHandle(void* a, u8* b) {
     u8* obj = (u8*)a;
     u32 idx = obj[0x40];
     *(s32*)(gGame + idx * 4 + 0x1C4) = 0;

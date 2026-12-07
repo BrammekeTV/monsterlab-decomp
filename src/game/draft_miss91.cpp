@@ -6,7 +6,7 @@
 extern "C" {
 void     MemFreeSmall(void* p);                                                        // 0x801D4340
 void     operator_delete(void* p);                                                     // 0x801D426C
-u32      fn_80143A5C(const char* s);                                                   // 0x80143A5C
+u32      Crc32CaseFolded(const char* s);                                                   // 0x80143A5C
 void     Image_Init4bppSwapped(void* a, void* b, void* c, s32 w, s32 h, const char* name);       // 0x80149B4C
 void     UIAtlasPool_Init(void* p, s32 a, s32 b);                                           // 0x80187B68
 s32      fn_80173400(void* a, s32 b);                                                  // 0x80173400
@@ -17,7 +17,7 @@ void     fn_801731C8(void* p);                                                  
 void     UI_ComputeViewport(void* p);                                                         // 0x8018A1FC
 s32      DisplayList_BytesWritten(void* p);                                                         // 0x8015BA30
 void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
-void     fn_80182A1C(void);                                                            // 0x80182A1C
+void     PassStateRecords_Create(void);                                                            // 0x80182A1C
 void     fn_8017A56C(void);                                                            // 0x8017A56C
 void     fn_8017A614(void);                                                            // 0x8017A614
 void     fn_80182AB8(void);                                                            // 0x80182AB8
@@ -63,7 +63,7 @@ s32 fn_801E5F48(u8* obj, const char* name, u32 key) {
         n++;
     }
     buf[0x37] = '\0';
-    u32 hash = fn_80143A5C(buf);
+    u32 hash = Crc32CaseFolded(buf);
 
     u8* tbl = *(u8**)(obj + 0x7B4);
     u8* base = *(u8**)tbl;
@@ -178,7 +178,7 @@ void fn_8017323C(u8* list, u8* node) {
 // 0x801762E8
 // Runs the two teardown helpers for the 0x8018xxxx subsystem.
 void fn_801762E8(void) {
-    fn_80182A1C();
+    PassStateRecords_Create();
     fn_8017A56C();
 }
 
@@ -316,7 +316,7 @@ void VideoMode_Select(void) {
 
 // 0x80188D24
 // Initialises the two static debug records at lbl_80412B80 and lbl_80377938, clears the mode globals and refreshes the mode.
-void fn_80188D24(void) {
+void VideoMode_Init(void) {
     gVideoModeRecords[0] = lbl_80377938 + 0x2040;
     Image_Init4bppSwapped(lbl_80412B80, lbl_80377938 + 0x40, lbl_80377938, 0x80, 0x80, lbl_803812E0);
     *(u8**)(gVideoModeRecords[0] + 0x8C) = lbl_80412B80;

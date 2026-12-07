@@ -113,7 +113,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 
 void* MemAllocCounted(s32 n);                                          // 0x801D40E0
 
-void* fn_80209814(void* v);                                        // 0x80209814
+void* AudioListeners_Reset(void* v);                                        // 0x80209814
 
 extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by RaySceneTest)
 
@@ -145,7 +145,7 @@ u8*   TrackPieceGroups_Delete(u8* p, s32 del);                                //
 
 u8*   PathTrackRing_Delete(u8* p, s32 del);                                // 0x800C42FC
 
-void  fn_8020A398(s32 handle);                                    // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                    // 0x8020A398
 
 extern u8  lbl_8035CF88[];          // 0x8035CF88 (vtable)
 
@@ -367,8 +367,8 @@ u8* CastleSaw_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(u8**)(arg0 + 0x4) = lbl_8035CF88;
         lbl_805FB158 = NULL;
-        fn_8020A398(*(s32*)(arg0 + 0xcf8));
-        fn_8020A398(*(s32*)(arg0 + 0xcfc));
+        SoundVoiceHandle_Release(*(s32*)(arg0 + 0xcf8));
+        SoundVoiceHandle_Release(*(s32*)(arg0 + 0xcfc));
         if (*(u8**)(arg0 + 0xc8c) != NULL) {
             SawBlade_Shutdown(*(u8**)(arg0 + 0xc8c));
             *(u8**)(arg0 + 0xc8c) = NULL;
@@ -1223,7 +1223,7 @@ u8* SawBlade_Delete(u8* p, s32 del) {
 // Resets the global float state, stops the handle at +0x28C and clears the widget value at +0x94.
 void SawBlade_Shutdown(u8* arg0) {
     KPADSetHoriParam(0, lbl_805FDEB0, lbl_805FDEB4);
-    fn_8020A398(*(s32*)(arg0 + 0x28C));
+    SoundVoiceHandle_Release(*(s32*)(arg0 + 0x28C));
     u8* p = arg0 + 0x94;
     fn_801ECD1C(p, (s32)AttachedEffects_FindRecord(p, 0xAEB44737U), 0);
 }
@@ -1235,7 +1235,7 @@ s32 SawBlade_StartSound(u8* arg0) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) {
-            v = fn_80209814(v);
+            v = AudioListeners_Reset(v);
         }
         gVoiceSfxHandle = v;
     }
@@ -1330,7 +1330,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
         if (0.0f == *(f32*)(arg0 + 0x264)) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = fn_80209814(v);
+                if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xC34E71F0u, 0, 0, 0, 0, 0);

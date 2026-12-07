@@ -14,7 +14,7 @@ void  UIRfFont_DrawString(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str,
 
 void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2);                                         // 0x8019AEAC
 
-void  fn_8018D2B8(const char* fmt, ...);                                                 // 0x8018D2B8 (debug log)
+void  UILogDebugf(const char* fmt, ...);                                                 // 0x8018D2B8 (debug log)
 
 void  UIDebugLog(const char* fmt, ...);                                                 // 0x8018D370 (debug log)
 
@@ -255,7 +255,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
                     case 7: lead = 0.5f * (f32)width; break;
                     case 8: lead = 0.75f * (f32)width - 0.5f * segW; break;
                     case 9: lead = (f32)width - segW; break;
-                    default: fn_8018D2B8(lbl_80382208, origAlign); break;
+                    default: UILogDebugf(lbl_80382208, origAlign); break;
                 }
             }
 
@@ -297,7 +297,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
                 case 7:
                 case 8:
                 case 9: lead = lead + (segW + pad); break;
-                default: fn_8018D2B8(lbl_80382208, origAlign); break;
+                default: UILogDebugf(lbl_80382208, origAlign); break;
             }
             pad = 0.0f;
             spaces = 0;
@@ -340,7 +340,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
                     if (slot != NULL && *slot != NULL) {
                         font = *(u8**)(*slot + 8);
                     } else {
-                        fn_8018D2B8(lbl_80382208 + 0x2C, hash);
+                        UILogDebugf(lbl_80382208 + 0x2C, hash);
                         font = *(u8**)(ctx + 8);
                     }
                     lineH = (s8)font[2];

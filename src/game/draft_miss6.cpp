@@ -59,7 +59,7 @@ void   Prop_Kill(u8* prop);                                    // 0x80069EEC
 s32    fn_800D5800(u8* p);                                       // 0x800D5800
 void   fn_8010AAE0(void);                                        // 0x8010AAE0
 void   fn_8010AB0C(s32 a, s32 b);                                // 0x8010AB0C
-void   fn_8010AB70(void);                                        // 0x8010AB70
+void   GX_EnableCopyFilter(void);                                        // 0x8010AB70
 void   PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);            // 0x801225F4
 s32    Debris_AddVolume(u8* collider);                                // 0x80124824 (adds the collider volume to gDebrisVolumeUnit)
 BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
@@ -69,7 +69,7 @@ void   fn_8014879C(f32* out);                                    // 0x8014879C
 void   fn_801487B4(f32* out);                                    // 0x801487B4
 void   fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);   // 0x801487CC
 f32*   fn_80148D70(f32* dst, const f32* src);                    // 0x80148D70 (copies 4 floats, returns dst)
-void   fn_80148D94(const f32* v);                                // 0x80148D94
+void   GX_SetClearColor(const f32* v);                                // 0x80148D94
 void   fn_80149094(Vec3* out);                                   // 0x80149094
 void   RendSetLight(s32 idx, const Vec3* a, const Vec3* b, f32 x, f32 y);   // 0x801490AC
 void   RendSetLightColor(s32 idx, const f32* color);                   // 0x8014930C
@@ -80,10 +80,10 @@ void   fn_801494B4(void);                                        // 0x801494B4
 void   fn_8014950C(s32 a, s32 b);                                // 0x8014950C
 void   fn_801514F0(void);                                        // 0x801514F0
 void   RendSetFog(const f32* v, f32 a, f32 b);                  // 0x8015150C
-void   fn_80149540(void);                                        // 0x80149540
-void   fn_80149594(void);                                        // 0x80149594
+void   GX_SetShadowFlag4(void);                                        // 0x80149540
+void   GX_ResendVertexDesc(void);                                        // 0x80149594
 void   fn_8014970C(s32 a, s32 b);                         // 0x8014970C
-void   fn_80149744(s32 a);                                       // 0x80149744
+void   GX_SetCopyFilter(s32 a);                                       // 0x80149744
 void   fn_8014977C(f32 v);                                       // 0x8014977C
 void   fn_80149780(void);                                        // 0x80149780
 void   fn_801497AC(void);                                        // 0x801497AC
@@ -99,7 +99,7 @@ void   fn_80156894(s32 i);                                       // 0x80156894
 u8*    fn_8016A08C(const char* name);                            // 0x8016A08C (texture cache lookup)
 void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                            // 0x8016964C
 s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
-void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
+void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
 void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                           // 0x8019AA10
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
@@ -115,11 +115,11 @@ void*  MemAllocCounted(s32 n);                                       // 0x801D40
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EB94C(void* p);                                     // 0x801EB94C
 
-void   fn_801ED130(void* p);                                     // 0x801ED130
+void   EffectRows_FreeAllItems(void* p);                                     // 0x801ED130
 void   AudioStreams_Shutdown(u8* audio);                                   // 0x801FD730
 void   fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
-void*  fn_80209814(void* v);                                     // 0x80209814
-void   fn_8020A398(s32 handle);                                  // 0x8020A398
+void*  AudioListeners_Reset(void* v);                                     // 0x80209814
+void   SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 
 s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
 s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
@@ -175,7 +175,7 @@ static const u32 kHashZone = 0x967E2DB3u;   // "zONE"
 static void EnsureSoundContext(void) {
     if (gVoiceSfxHandle == NULL) {
         void* p = MemAllocCounted(1);
-        if (p != NULL) p = fn_80209814(p);
+        if (p != NULL) p = AudioListeners_Reset(p);
         gVoiceSfxHandle = p;
     }
 }
@@ -272,10 +272,10 @@ BOOL PropIncrementState(void* prop) {
         fn_801C849C(gParticleEffectMgr, emitter);
         *(u8**)(p + 0xA8) = NULL;
     }
-    fn_801ED130(p + 0x94);
+    EffectRows_FreeAllItems(p + 0x94);
     s32 handle = *(s32*)(p + 0xAC);
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(p + 0xAC) = -1;
     }
 
@@ -528,7 +528,7 @@ void RendSetDefaultState(void) {
     f32* x1 = fn_80148D70(c2, clear);
     f32* x2 = fn_80148D70(c3, clear);
     fn_801487CC(x2, x1, x0, w0);
-    fn_80148D94(fn_80148D70(c4, white));
+    GX_SetClearColor(fn_80148D70(c4, white));
     for (s32 i = 0; i < 8; i++) fn_80156894(i);
     Rend_LoadIdentityMatrix();
     fn_80154974();
@@ -550,16 +550,16 @@ void RendSetDefaultState(void) {
     fn_8010AB0C(1, 1);
     fn_8014879C(identity);
     RendSetFog(identity, 0.0f, 1.0f);
-    fn_80149540();
+    GX_SetShadowFlag4();
     fn_80154294();
     fn_80044C0C();
-    fn_8010AB70();
+    GX_EnableCopyFilter();
     fn_801514F0();
-    fn_80149594();
+    GX_ResendVertexDesc();
     fn_8014970C(6, 8);
     fn_8010AAE0();
     fn_80154318();
-    fn_80149744(2);
+    GX_SetCopyFilter(2);
     fn_8015428C(1);
     fn_80154290();
     fn_8014977C(0.0f);
@@ -603,7 +603,7 @@ void ScreenSetsFlush(void* sets) {
         (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
         if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
     } else {
-        fn_8018D2B8(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
+        UILogDebugf(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
     }
     *(u8**)(s + 0x7C) = NULL;
 }
@@ -619,12 +619,12 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* el;
     if (set == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x40);
+        UILogDebugf(gUIStringBlock + 0x40);
         el = NULL;
     } else {
         s32 count = *(s32*)(set + 0x60);
         if (count <= 0) {
-            fn_8018D2B8(gUIStringBlock + 0x14C);
+            UILogDebugf(gUIStringBlock + 0x14C);
             el = NULL;
         } else {
             el = *(u8**)(set + count * 4 + 0x3C);
@@ -636,7 +636,7 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
     }
     if (el != NULL) {
         if (*(u8**)(el + 0x144) == NULL) {
-            fn_8018D2B8(gUIStringBlock + 0x190);
+            UILogDebugf(gUIStringBlock + 0x190);
             return;
         }
         UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);

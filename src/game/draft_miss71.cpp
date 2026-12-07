@@ -24,7 +24,7 @@ void  operator_delete(void* p);                                  // 0x801D426C
 s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 void  fn_80147990(s32 a, s32 b);                                 // 0x80147990
 void  PadReg_SwapTables(void);                                         // 0x80148228
-void  fn_80148314(s32 n, u8* buf);                               // 0x80148314
+void  ParticlePool_Alloc(s32 n, u8* buf);                               // 0x80148314
 void  fn_8027FF24(void);                                         // 0x8027FF24
 void  LimbRelease(u8* p);                                        // 0x8003DCE0
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
@@ -156,12 +156,12 @@ void PadInit(void) {
     memset(gPadStreamBuffer, 0, 0xDA0);
     gPadRegTableSpare = gPadStreamBuffer;
     gPadRegTable = gPadStreamBuffer + 0x6D0;
-    fn_80148314(0x64, gPadStreamBuffer);
+    ParticlePool_Alloc(0x64, gPadStreamBuffer);
 }
 
 // 0x80149540
 // Sets GX shadow flag bit 4 and writes the matching BP command pair.
-void fn_80149540(void) {
+void GX_SetShadowFlag4(void) {
     if (gGXShadowFlags & 4) {
         return;
     }
@@ -186,7 +186,7 @@ void fn_8014970C(s32 arg0, s32 arg1) {
 
 // 0x80149744
 // Stores the filter byte; when flag bit 8 is set, also writes the BP command pair.
-void fn_80149744(s32 arg0) {
+void GX_SetCopyFilter(s32 arg0) {
     gGXCopyFilter = (u8)arg0;
     if (gGXShadowFlags & 8) {
         GXWGFifo._u8 = 0x61;

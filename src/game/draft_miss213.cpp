@@ -40,9 +40,9 @@ typedef void* (*VObjFn213)(u8* self);
 
 u32 WasButtonPressed(u32 button);
 u32 WasEntityDrawnLastFrame(void* e);
-void* fn_800E60BC(void);
+void* World_FindEntityType16(void);
 u8* fn_800E5684(u8* p);
-u8* fn_800E4D7C(u32 a0);
+u8* World_FindObjectKind15(u32 a0);
 void View_ProjectPointRatios(f32* out, void* view, void* pos);
 void UIEngine_GetCursorPosImpl(f32* out, void* sets);
 f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
@@ -609,19 +609,19 @@ void fn_8011E440(u8* self) {  // self unused
 void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     if (*(u8*)(self + 0x10C) != 0 && lbl_805FB1A1 == 0) {
         *(u8*)(self + 0x10C) = 0;
-        u8* a = (u8*)fn_800E60BC();
+        u8* a = (u8*)World_FindEntityType16();
         if (a != NULL) {
             *(u8*)(a + 0x54) = 1;
             fn_800E5684(a);
-            u8* b = fn_800E4D7C(0);
+            u8* b = World_FindObjectKind15(0);
             if (b != NULL) *(u8*)(b + 0x54) = 0;
             u8* cam = *(u8**)(lbl_803C4298 + 4);
             (*(VCamFn213*)(*(u8**)cam + 0x10))(cam);
         }
     }
-    u8* p = fn_800E4D7C(0);
+    u8* p = World_FindObjectKind15(0);
     if (p != NULL && *(u8*)(p + 0x54) != 0) return;
-    u8* q = (u8*)fn_800E60BC();
+    u8* q = (u8*)World_FindEntityType16();
     if (q != NULL && *(u8*)(q + 0xA4) != 0) return;
     if (PortModRoomsTick()) return;   // PC port: a mod's hotspot was clicked
 

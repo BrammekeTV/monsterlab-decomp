@@ -70,7 +70,7 @@ void   fn_80154974(void);
 
 void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
 
-void   fn_801D66C4(f32 a, f32 b);                               // 0x801D66C4
+void   Camera_SetAspect(f32 a, f32 b);                               // 0x801D66C4
 
 extern s32  gScreenWidth;
 
@@ -107,7 +107,7 @@ extern "C++" f32 UIRfFont_GetSize(void* obj);
 extern const char gUIStrInvalidBlendMode[];       // 0x80382048 ("UIRenderModule : attempt to set blend mode (%d) invalid ...")
 
 extern "C" {
-void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
+void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 }
 
 static inline u8 ClampByte(f32 v) {
@@ -302,7 +302,7 @@ s32 UIRenderModule_BeginFrame(void* gx) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
-    fn_801D66C4(lbl_805F9390, lbl_805F9394);
+    Camera_SetAspect(lbl_805F9390, lbl_805F9394);
     *(s32*)(lbl_805FB75C + 0x188) = lbl_805FB65C;
     Rend_LoadIdentityMatrix();
     fn_80154974();
@@ -429,7 +429,7 @@ s32 UIRenderModule_SetBlendMode(u8* self, u32 mode) {
     case 6: val = 0x41000420u; break;
     case 7: val = 0x41000920u; break;
     default:
-        fn_8018D2B8(gUIStrInvalidBlendMode, mode);
+        UILogDebugf(gUIStrInvalidBlendMode, mode);
         return 0;
     }
     GXWGFifo._u8  = 0x61;

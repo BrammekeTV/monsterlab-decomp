@@ -12,12 +12,12 @@ void   DisplayList_End(void);                                                  /
 void   DisplayList_Begin(void);                                                  // 0x8014E198
 void   fn_8014E2D8(void);                                                  // 0x8014E2D8
 void   DisplayList_DrainDeferred(void);                                                  // 0x8014E2E4
-void   fn_8014EAF4(void);                                                  // 0x8014EAF4
+void   GX_WriteCopyFilterPattern(void);                                                  // 0x8014EAF4
 void   fn_8014ED64(s32 a);                                                 // 0x8014ED64
 void   DisplayList_EnsureRoom(void);                                                  // 0x8014FCB8
 void   fn_80150148(void);                                                  // 0x80150148
 void   fn_801542DC(void);                                                  // 0x801542DC
-void   fn_80151264(void);                                                  // 0x80151264
+void   GX_SendFogRange(void);                                                  // 0x80151264
 void   Rend_SetViewportScissor(s32 x, s32 y, s32 w, s32 h);                            // 0x80156898
 void   ScreenCapture_RenderLayers(void);                                                  // 0x801598AC
 void   ScreenCapture_RenderLayersMode(s32 a);                                                 // 0x80159C60
@@ -32,7 +32,7 @@ void*  fn_80172F70(s32 a, const void* b);                                  // 0x
 void   fn_801731C8(void* p);                                               // 0x801731C8
 void   fn_801732B0(u8* p);                                                 // 0x801732B0
 s32    fn_80174C2C(u8* p);                                                 // 0x80174C2C
-void   fn_80188D24(void);                                                  // 0x80188D24
+void   VideoMode_Init(void);                                                  // 0x80188D24
 void   fn_80188F00(const char* fmt, ...);                                  // 0x80188F00
 void   TextureRelease(void* tex);                                          // 0x80184028
 
@@ -111,7 +111,7 @@ void Rend_ApplyPendingMode(void) {
         return;
     }
     if (gPendingRenderMode == 1) {
-        fn_8014EAF4();
+        GX_WriteCopyFilterPattern();
         s32 h = VideoGetHeight(&gVideo);
         s32 w = VideoGetWidth(&gVideo);
         Rend_SetViewportScissor(0, 0, w, h);
@@ -129,7 +129,7 @@ void Rend_ApplyPendingMode(void) {
         DisplayList_Begin();
         DisplayList_EnsureRoom();
         ScreenCapture_RenderLayersMode(0);
-        fn_8014EAF4();
+        GX_WriteCopyFilterPattern();
         s32 h = VideoGetHeight(&gVideo);
         s32 w = VideoGetWidth(&gVideo);
         Rend_SetViewportScissor(0, 0, w, h);
@@ -201,7 +201,7 @@ void fn_80150DEC(void) {
 // 0x80151264
 // Sends the four BP fog-parameter registers (0xEE..0xF1) built from the fog range; sends the
 // disabled setting when fog is off.
-void fn_80151264(void) {
+void GX_SendFogRange(void) {
     if (gFogEnabled == 0) {
         f32 z = 0.0f;
         GxBpWrite(0xEE000000 | (FloatBits(z) >> 12));
@@ -275,7 +275,7 @@ void RendSetFog(const f32* v, f32 a, f32 b) {
     u32 packed = (u32)ca | ((u32)cb << 8) | (((u32)cr << 24) | ((u32)cg << 16));
     GxBpWrite((packed >> 8) | 0xF2000000);
     if (gFogEnabled != 0) {
-        fn_80151264();
+        GX_SendFogRange();
     }
 }
 
@@ -482,7 +482,7 @@ void DebugDrawZcullStats(void) {
 // +0x94, taking the two counters gTextureLoadCounter/B4.
 // (The original also fills unused stack locals with the same default values; omitted.)
 void fn_8016DFF0(void) {
-    fn_80188D24();
+    VideoMode_Init();
     gDefaultLight = (u8*)fn_80172F70(0, "defaultLight");   // string at 0x80376BC4
     *(f32*)(gDefaultLight + 0x20) = 0.0f;
     *(f32*)(gDefaultLight + 0x24) = 0.0f;

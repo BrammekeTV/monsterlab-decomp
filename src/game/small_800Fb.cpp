@@ -31,7 +31,7 @@ void  AttachedEffects_ReleaseRecord(u8* p, s32 idx);                    // 0x801
 void* CharacterFind(s32 id);                          // 0x800E876C
 void  ControlsUnlock(void* player);                   // 0x8004CE44
 s32   fn_80214F50(u8* p);                             // 0x80214F50
-void  fn_8004504C(void);                              // 0x8004504C
+void  CombatHud_RefreshFighters(void);                              // 0x8004504C
 f32   fn_801D8AD4(u8* p);                             // 0x801D8AD4
 void  fn_8010A374(void);                              // 0x8010A374
 void  Network_RegisterScriptNames(void);                              // 0x8010A28C
@@ -141,13 +141,13 @@ void PlayBossCameraAnimation(u32 a0) {
 
 // 0x800F4FB0
 // Rumbles the controller for one second when the battle state at +0xA0C is not ready; always
-// runs the per-frame update fn_8004504C afterwards.
+// runs the per-frame update CombatHud_RefreshFighters afterwards.
 void fn_800F4FB0(void) {
     s32 r = fn_80214F50((u8*)*(void**)(gBattle + 0xA0C));
     if (r == 0) {
         TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FEB78, 1);
     }
-    fn_8004504C();
+    CombatHud_RefreshFighters();
 }
 
 // 0x800F58C0

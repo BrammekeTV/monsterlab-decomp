@@ -62,7 +62,7 @@ extern "C" {
 // 0x80135224
 // Sets the three floats of lbl_803EA0B4 and registers the global destructors of the objects
 // in gZoneLightTable (one per 0x18-byte record, eight in all).
-void fn_80135224(void) {
+void ZoneLightTable_StaticInit(void) {
     u8* base = gZoneLightTable;
 
     *(f32*)(lbl_803EA0B4 + 0x0) = lbl_805FEF18;

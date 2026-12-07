@@ -15,7 +15,7 @@ u8*     fn_80021750(void);
 s32     CharacterGetPartHealth(u8* fighters, s32 slot);
 void    LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);
 void*   MemAllocCounted(s32 n);
-void*   fn_80209814(void* v);
+void*   AudioListeners_Reset(void* v);
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);
 void    GameLog(int level, int category, const char* fmt, ...);             // 0x8000B2F0
 
@@ -38,7 +38,7 @@ extern "C" {
 static void VoiceSfxEnsureHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }

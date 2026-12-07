@@ -32,7 +32,7 @@ s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
 void  ExWorldTrackItem_Init(u8* p);                                      // 0x800C5F44
 u8*   NISCamera_GetProp(u8* p);                                      // 0x800E4BFC
 void  fn_800E4CB0(u8* p);                                      // 0x800E4CB0
-u8*   fn_800E4D7C(u8* p);                                      // 0x800E4D7C (asm passes a pointer; decl in small_800Ec.cpp says u32)
+u8*   World_FindObjectKind15(u8* p);                                      // 0x800E4D7C (asm passes a pointer; decl in small_800Ec.cpp says u32)
 s32   UISlider_SetMinValueImpl(u8* a3, f32 f1);                             // 0x801A403C
 s32   UISlider_SetMaxValueImpl(u8* a3, f32 f1);                             // 0x801A4050
 
@@ -361,7 +361,7 @@ void AstralRift_Reset(u8* p) {
     }
     o = (u8*)AstralRift_FindFollowCamera(p);
     *(u8*)(o + 0x54) = 0;
-    q = fn_800E4D7C(o);
+    q = World_FindObjectKind15(o);
     *(u8*)(q + 0x54) = 1;
     o = NISCamera_GetProp(q);
     (*(void (**)(void*))(*(u8**)o + 0x10))(o);

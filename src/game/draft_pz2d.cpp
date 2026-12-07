@@ -15,7 +15,7 @@ u8*   SgModel_Alloc(s32 flag);                                      // 0x801724D
 u8*   SgSkeleton_Clone(u8* src);                                       // 0x80174524
 void SgTransform_Init(u8* p);                                  // 0x80174AC4
 BOOL  PadButtonPressedEdge(s32 button);                                    // 0x80147554
-s32   fn_801481FC(s32 chan);                                      // 0x801481FC
+s32   PadChannelState_Get(s32 chan);                                      // 0x801481FC
 void  HomeMenu_RunLoop(void);                                          // 0x801FB624
 u32   fn_801FCA24(void);                                          // 0x801FCA24
 void  Audio_PauseForHomeMenu(void);                                          // 0x802030A8
@@ -130,7 +130,7 @@ void HomeButton_Check(void) {
     s32 pressed = 0;
     s32 button = 0x108B;
     for (s32 chan = 0; chan < 4; chan++) {
-        s32 type = fn_801481FC(chan);
+        s32 type = PadChannelState_Get(chan);
         if (type != 0 && PadButtonPressedEdge(button) != 0) pressed = 1;
         if (type == 8 && PadButtonPressedEdge(button + 0x1E) != 0) pressed = 1;
         button += 0x1000;

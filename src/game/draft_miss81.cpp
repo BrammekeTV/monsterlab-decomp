@@ -64,7 +64,7 @@ void fn_800765D0(u8* arg0, s32 arg1) {
 
 // 0x80148314
 // Allocates the 4-entry particle pool (stride 0x1C) with arg0 slots of 0x84 bytes each.
-void fn_80148314(s32 arg0, u8* arg1) {
+void ParticlePool_Alloc(s32 arg0, u8* arg1) {
     s32 i = 0;
     s32 off = 0;
     gParticlePoolBlock = fn_8032F028(MemAllocSmall(0x80), (void*)fn_801483CC, (void*)WiiInputHistory_Delete, 0x1C, 4);
@@ -244,7 +244,7 @@ void fn_8016B7AC(void) {
 
 // 0x8016E2CC
 // Releases the object at gDefaultLight, clears the pointer and runs fn_80188E14.
-void fn_8016E2CC(void) {
+void DefaultLight_Release(void) {
     fn_80173164(gDefaultLight);
     gDefaultLight = NULL;
     fn_80188E14();

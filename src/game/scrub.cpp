@@ -96,9 +96,9 @@ void  TimedRumble(s32 a0, f32 a1, u32 a2);                          // script_ca
 
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
-void* fn_80209814(void* v);                                         // 0x80209814
+void* AudioListeners_Reset(void* v);                                         // 0x80209814
 
-void  fn_8020A398(s32 handle);                                      // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
 
 extern f32 lbl_805FCEC4;   // 0x805FCEC4 (float constant, rumble strength)
 
@@ -187,11 +187,11 @@ static void SetObjMode2(u8* obj) {
     (*(VFnMode*)(*(u8**)(obj + 0x138) + 0x30))(obj, 2);
 }
 
-// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if non-null).
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then AudioListeners_Reset if non-null).
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -200,7 +200,7 @@ static void EnsureVoiceSfx(void) {
 static inline void EnsureVoiceHandle() {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = fn_80209814(h);
+        if (h != NULL) h = AudioListeners_Reset(h);
         gVoiceSfxHandle = h;
     }
 }
@@ -208,7 +208,7 @@ static inline void EnsureVoiceHandle() {
 // Releases the sound handle stored at p (if any) and marks the slot as free (-1).
 static inline void ReleaseHandle(s32* p) {
     if (*p != -1) {
-        fn_8020A398(*p);
+        SoundVoiceHandle_Release(*p);
         *p = -1;
     }
 }
@@ -284,7 +284,7 @@ void ScrubImage_Update(u8* arg0, u8* arg1, f32 farg0) {
         *(s32*)(arg0 + 0x828) = 0;
         *(f32*)(arg0 + 0x824) = lbl_805FCEBC;
         if (*(s32*)(arg1 + 0xA60) != -1) {
-            fn_8020A398(*(s32*)(arg1 + 0xA60));
+            SoundVoiceHandle_Release(*(s32*)(arg1 + 0xA60));
             *(s32*)(arg1 + 0xA60) = -1;
         }
         if (*(s32*)(arg1 + 0xA5C) == -1) {
@@ -894,16 +894,16 @@ void ScrubChallenge_AdvanceImage(u8* p) {
         GameFlowSignal((s32)0xC608C842, 0, 0);
         StopRumble(*(s32*)(lbl_803C4298 + 0x38));
         if (*(s32*)(p + 0xA60) != -1) {
-            fn_8020A398(*(s32*)(p + 0xA60));
+            SoundVoiceHandle_Release(*(s32*)(p + 0xA60));
             *(s32*)(p + 0xA60) = -1;
         }
         if (*(s32*)(p + 0xA5C) != -1) {
-            fn_8020A398(*(s32*)(p + 0xA5C));
+            SoundVoiceHandle_Release(*(s32*)(p + 0xA5C));
             *(s32*)(p + 0xA5C) = -1;
         }
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = fn_80209814(v);
+            if (v != NULL) v = AudioListeners_Reset(v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x742575F9, 0, 0, 0, 0, 0);

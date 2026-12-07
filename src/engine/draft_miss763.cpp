@@ -8,12 +8,12 @@
 #include "revolution.h"
 
 extern "C++" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
-extern "C++" void fn_80154358(void);   // 0x80154358 (defined in small_8015.cpp)
+extern "C++" void ShadowDepthWrite_Disable(void);   // 0x80154358 (defined in small_8015.cpp)
 
 extern "C" {
-void fn_80148D94(const f32* v);                                          // 0x80148D94
+void GX_SetClearColor(const f32* v);                                          // 0x80148D94
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d); // 0x801487CC
-void fn_80149594(void);                                                 // 0x80149594
+void GX_ResendVertexDesc(void);                                                 // 0x80149594
 void Rend_NextDisplayList(void);                                                 // 0x8014DE68
 void fn_8015428C(s32 a);                                                // 0x8015428C
 void fn_80154318(void);                                                 // 0x80154318
@@ -21,7 +21,7 @@ void Texture_ProgramGX(u8* a);                                                //
 s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
 void fn_80176D18(u8* p);                                                // 0x80176D18
 void fn_801776C8(f32* m);                                               // 0x801776C8
-void fn_80177748(u8* p);                                                // 0x80177748
+void GX_LoadTextureState(u8* p);                                                // 0x80177748
 u16  fn_80178CC4(u32 idx);                                              // 0x80178CC4
 s32  fn_80178D2C(s32 id);                                               // 0x80178D2C
 u16  fn_80178DEC(u32 idx);                                              // 0x80178DEC
@@ -180,7 +180,7 @@ void fn_80176E20(u8* a, u8* b) {
         fn_801487CC(va, vb, vc, vd);
     } else {
         f32 bf[4] = {*(f32*)(b + 0x10), *(f32*)(b + 0x14), *(f32*)(b + 0x18), *(f32*)(b + 0x1C)};
-        fn_80148D94(bf);
+        GX_SetClearColor(bf);
     }
 
     u8* owner = *(u8**)(a + 0);
@@ -214,10 +214,10 @@ void fn_80176E20(u8* a, u8* b) {
             // Texture_ProgramGX ignores it (it takes only the descriptor), so it is not forwarded.
             Texture_ProgramGX(r30 + 4);
         } else {
-            fn_80177748(r30 + 4);
+            GX_LoadTextureState(r30 + 4);
         }
     } else {
-        fn_80149594();
+        GX_ResendVertexDesc();
     }
 
     u32 mode = (u32)*(s32*)(a + 0x54);
@@ -227,7 +227,7 @@ void fn_80176E20(u8* a, u8* b) {
         GxBp(0xFE000FE0);
         GxBp(kTev[mode]);
     }
-    if (*(u8*)(a + 0x58) == 0) fn_80154358();
+    if (*(u8*)(a + 0x58) == 0) ShadowDepthWrite_Disable();
     if (*(u8*)(a + 0x59) == 0) {
         GxBp(0xFE000018);
         GxBp(0x41000000);
@@ -265,7 +265,7 @@ void fn_80176E20(u8* a, u8* b) {
 // 0x80177748
 // Programs the GX texture state for the record at p: BP loads for the tex size / format / address
 // (only when the texture address or generation changed), then the scissor-style size registers.
-void fn_80177748(u8* arg0) {
+void GX_LoadTextureState(u8* arg0) {
     GxBp(0xFE000060);
     GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
     if ((u32)gCachedTexImageAddr[0] != *(u32*)(arg0 + 0x18) || gCachedTlutIndex[0] != 0) {

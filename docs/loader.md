@@ -851,7 +851,7 @@ words, so both walks add them and the plan drops the duplicates.
 | What | Fields | Reader |
 |---|---|---|
 | material | `+0x00` 0x53 and `+0x04` a small word (2 to 7), data only; `+0x08` record pointer; `+0x0C` type, `+0x0D` pass (bytes); `+0x1C`, `+0x20` textures; `+0x3C` pointer to a 3x4 float matrix | `Sg_DrawListPass`, `fn_80176E20`, `fn_80177940`, `fn_801776C8` |
-| texture of a material | a texture header (same schema as above), the draw adds 4 to the pointer; pixel data and palette stay in GX layout | `fn_80177748` |
+| texture of a material | a texture header (same schema as above), the draw adds 4 to the pointer; pixel data and palette stay in GX layout | `GX_LoadTextureState` |
 | type 0 record | `+0x00` the material (checked), `+0x04`, `+0x05` bytes, `+0x08`..`+0x44` sixteen floats, `+0x4C`, `+0x50` floats, `+0x54` word, `+0x58`..`+0x5A` and `+0x64`..`+0x67` bytes, `+0x5C`, `+0x60` words | `fn_80176E20`, `fn_80177940` |
 
 Not converted: `+0x10`, `+0x14`, `+0x18` of a type 0 material, `+0x48` of its record and its bytes
@@ -901,7 +901,7 @@ non-zero), where `+0x1C` is a count and `+0x28` the influence list `fn_801870AC`
 ### Zone 1 and up
 
 A level file has the header block, zone 0 and one more image, section type 1: the level's own
-zone, which the game loads after the level start (`fn_80135854`) to `gZoneBase[1]` and starts
+zone, which the game loads after the level start (`World_StartZoneLoad`) to `gZoneBase[1]` and starts
 with `ZoneSlot_Activate` -> `Zone_TeardownObjects`. The same converter runs on it, with the same roots taken
 from the header block (entities of the slots' tables, scene objects, pool tables). Two things
 differ from zone 0:
@@ -926,7 +926,7 @@ its memory budget).
 ### Shared zones and their screen sets
 
 `shared_ui.sir` (23 images) and `shared_parts.sir` hold the zones that every level shares; the
-section type is the zone number, and `fn_80135854` reads an image to the zone's address when a
+section type is the zone number, and `World_StartZoneLoad` reads an image to the zone's address when a
 script asks for it (`UIEngine_LoadUIScreenSet` -> `ZoneLoadAsync`). Such an image **starts with
 a copy of its zone slot**: `ZoneSlot_Activate` copies the first slot-size bytes into the header block
 and then starts the zone like any other. The loader converts that copy with the slot's field

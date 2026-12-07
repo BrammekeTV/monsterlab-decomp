@@ -34,7 +34,7 @@ void     fn_8011CD18(u8* p);                 // 0x8011CD18 (badge list rebuild)
 s32      fn_8011CF64(u8* p, s32 idx);        // 0x8011CF64 (1 if idx is inside the badge list)
 void     fn_8011CDD4(u8* p, s32 row);        // 0x8011CDD4 (row step, then tail call into 0x80116EF0)
 u32       fn_8011CD10(void);                 // 0x8011CD10 (ignores p, returns the byte flag at lbl_805FB2A8)
-s32      fn_8020E4E8(s32 a);                 // 0x8020E4E8 (maps a hash to 0..2, or -1)
+s32      DisciplineIndexFromHash(s32 a);                 // 0x8020E4E8 (maps a hash to 0..2, or -1)
 }
 
 extern "C" {
@@ -137,10 +137,10 @@ u8* IngredientsBook_Delete(u8* p, s32 del) {
 }
 
 // 0x80118ED4
-// Stores the mode for hash-or-index value (via fn_8020E4E8; invalid values become 3). Changing
+// Stores the mode for hash-or-index value (via DisciplineIndexFromHash; invalid values become 3). Changing
 // the mode clears +0x30.
 void fn_80118ED4(u8* p, s32 val) {
-    s32 idx = fn_8020E4E8(val);
+    s32 idx = DisciplineIndexFromHash(val);
     s32 old = *(s32*)(p + 0x20);
     if (idx < 0 || idx >= 3) *(s32*)(p + 0x20) = 3;
     else *(s32*)(p + 0x20) = idx;

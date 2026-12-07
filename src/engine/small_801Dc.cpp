@@ -22,10 +22,10 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x8
 void* EventPost(s32 id, void* sender);                              // 0x801F3918
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);      // 0x80209ABC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
-void  fn_8020A398(s32 handle);                                      // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
-void* fn_80209814(void* v);                                         // 0x80209814
-void  fn_8020B024(f32 v);                                           // 0x8020B024
+void* AudioListeners_Reset(void* v);                                         // 0x80209814
+void  SetMusicLevelClamped(f32 v);                                           // 0x8020B024
 f32   AudioGetMusicVolume(void);                                            // 0x8020B05C
 f32   fn_8020B154(void);                                            // 0x8020B154
 s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
@@ -157,19 +157,19 @@ void PlayGlobalSoundSynced(u32 a0) {
 }
 
 // Starts sound a0 as the looping group sound. The previous handle in gLoopingGroupSoundHandle (if not
-// -1) is released with fn_8020A398 first, and the new handle is stored.
+// -1) is released with SoundVoiceHandle_Release first, and the new handle is stored.
 // 0x801DC23C
 void PlayGlobalLoopingGroupSound_NoLoad(u32 a0) {
-    if (gLoopingGroupSoundHandle != -1) fn_8020A398(gLoopingGroupSoundHandle);
+    if (gLoopingGroupSoundHandle != -1) SoundVoiceHandle_Release(gLoopingGroupSoundHandle);
     gLoopingGroupSoundHandle = PlaySound(a0, 0, 0, 0, 0, 0);
 }
 
-// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then AudioListeners_Reset if that
 // returned something). Shared by the global volume functions.
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -178,7 +178,7 @@ static void EnsureVoiceSfxHandle(void) {
 // 0x801DC2C8
 void SetGlobalMusicVolume(f32 a0) {
     EnsureVoiceSfxHandle();
-    fn_8020B024(a0);
+    SetMusicLevelClamped(a0);
 }
 
 // Returns the global music volume.

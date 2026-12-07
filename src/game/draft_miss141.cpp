@@ -34,7 +34,7 @@ void operator_delete(void* p);
 
 // 0x8006FC04
 // Clears bit 0 of the flags word (+0x30) on every entry of every zone's entry table.
-void fn_8006FC04(void) {
+void World_ClearEntryFlag0(void) {
     s32 zone;
     for (zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4); zone++) {
         u8* zoneRes = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;

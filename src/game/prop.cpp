@@ -55,7 +55,7 @@ void  fn_801DA344(u8* obj, u8* prop);                          // 0x801DA344
 
 void  fn_801DA750(u8* obj, s32 state);                         // 0x801DA750
 
-void  fn_801ED130(void* p);                                    // 0x801ED130
+void  EffectRows_FreeAllItems(void* p);                                    // 0x801ED130
 
 extern f32 lbl_805FD4E8;            // 0x805FD4E8 (0.0)
 
@@ -443,7 +443,7 @@ void Prop_SetState(u8* prop, u32 state, f32 t) {
                 }
             }
             if (!(*(u32*)(*(u8**)(prop + 4) + 0x20) & 0x08000000)) {
-                fn_801ED130(prop + 0x94);
+                EffectRows_FreeAllItems(prop + 0x94);
                 u8* s = *(u8**)(prop + 0x9C);
                 if (s != NULL && ((*(u32*)(s + 0x78) >> 27) & 0xF)) TriggerDoAction(s + 0x78, prop, NULL);
                 if ((*(u32*)(prop + 0x48) >> 27) & 0xF) TriggerDoAction(prop + 0x48, prop, NULL);

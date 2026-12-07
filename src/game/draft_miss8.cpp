@@ -46,7 +46,7 @@ void   SphereGraph_Construct(u8* p);                                            
 void*  MemAllocCounted(s32 n);                                                // 0x801D40E0
 
 u32    fn_801F38F8(u8* a3);                                               // 0x801F38F8
-void*  fn_80209814(void* v);                                              // 0x80209814
+void*  AudioListeners_Reset(void* v);                                              // 0x80209814
 
 extern void* gLab;                           // 0x805FBBC8
 
@@ -99,7 +99,7 @@ s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s3
             if (*(s32*)(arg0 + 0x250) < 0) {
                 if (gVoiceSfxHandle == NULL) {
                     void* v = MemAllocCounted(1);
-                    if (v != NULL) v = fn_80209814(v);
+                    if (v != NULL) v = AudioListeners_Reset(v);
                     gVoiceSfxHandle = v;
                 }
                 *(s32*)(arg0 + 0x250) = PlaySoundAt(*(u8**)(*(u8**)(arg0 + 0x228) + 0x108), arg0, *(void**)(arg0 + 0x4), 0);
@@ -311,7 +311,7 @@ void FollowCamera_SetState(u8* arg0, s32 arg1) {
 // 0x800E69EC
 // Shows or hides the conversation HUD info: stores the flag byte, and when showing again cancels
 // the pending hide animation first.
-void fn_800E69EC(s32 arg0) {
+void ConversationHud_ShowInfo(s32 arg0) {
     *(u8*)((u8*)gQuestCounterState + 0x10) = (u8)arg0;
     if (arg0 == 0 && *(u8*)((u8*)gQuestCounterState + 0x11) != 0) {
         *(u8*)((u8*)gQuestCounterState + 0x11) = 0;

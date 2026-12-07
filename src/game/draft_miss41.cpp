@@ -34,7 +34,7 @@ void      AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio);
 void      AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);
 void      fn_8012649C(void);
 const char* SplashScreen_BuildAssetName(u32 a0, s32 lang, s32 flag);
-void      fn_8016E2CC(void);
+void      DefaultLight_Release(void);
 void      fn_8016A254(void);
 void      fn_8017630C(void);
 void      fn_80183F60(void);
@@ -213,7 +213,7 @@ void SetupSplashScreen(u32 a0, BOOL a1) {
 // 0x80169604
 // Shuts down the game subsystems in order.
 void SgShutdown(void) {
-    fn_8016E2CC();
+    DefaultLight_Release();
     fn_80183F60();
     fn_801736E8();
     fn_8017630C();

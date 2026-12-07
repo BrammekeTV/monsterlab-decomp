@@ -39,8 +39,8 @@ void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B5
 u8*   fn_801D6D78(void);                                              // 0x801D6D78 (camera record: 3x3 matrix at +0, translation at +0x24)
 s32   AsyncFile_QueueRead(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
 BOOL  AsyncFile_IsRequestDone(u8* obj, u32* handle);                              // 0x801E51AC
-s32   fn_801E6EB8(u8* p);                                             // 0x801E6EB8
-s32   fn_801E6F08(u8* p);                                             // 0x801E6F08
+s32   Zlib_InflateOnce(u8* p);                                             // 0x801E6EB8
+s32   Zlib_InflateStep(u8* p);                                             // 0x801E6F08
 s32   fn_801E6F78(u8* p);                                             // 0x801E6F78
 void  fn_801E93EC(u8* list, u8* entry);                               // 0x801E93EC
 
@@ -288,7 +288,7 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
         if (*(s32*)p == 2 && *(void**)(p + 0x84) == NULL) {
             OSThread* th = (OSThread*)(blk + 0x10 + 0x490);
             *(OSThread**)(p + 0x84) = th;
-            OSCreateThread(th, (OSThreadFunc)fn_801E6EB8, p, blk + 0x7C8 + 0x2000, 0x2000, 0x1F, 1);
+            OSCreateThread(th, (OSThreadFunc)Zlib_InflateOnce, p, blk + 0x7C8 + 0x2000, 0x2000, 0x1F, 1);
             OSResumeThread(th);
         }
         OSThread* th = *(OSThread**)(p + 0x84);
@@ -338,7 +338,7 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
             *(u32*)(p + 0x10) = n;
             *(s32*)(p + 0x1C) = *(s32*)(p + 0x64) - *(s32*)(p + 0x20);
             *(OSThread**)(p + 0x84) = nt;
-            OSCreateThread(nt, (OSThreadFunc)fn_801E6F08, p, blk + 0x7C8 + 0x2000, 0x2000, 0x1F, 1);
+            OSCreateThread(nt, (OSThreadFunc)Zlib_InflateStep, p, blk + 0x7C8 + 0x2000, 0x2000, 0x1F, 1);
             OSResumeThread(nt);
         }
         return 0;

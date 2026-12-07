@@ -36,7 +36,7 @@ void* ScreenSetFindElement(void* set, u32 hash);                        // 0x801
 BOOL  ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
 void  UISetText(void* el, const char* text, s32 a);                     // 0x8019EFC8
 BOOL  fn_800E6BD4(void);                                                // 0x800E6BD4
-void* fn_800E60BC(void);                                                // 0x800E60BC
+void* World_FindEntityType16(void);                                                // 0x800E60BC
 void* fn_801F06FC(void);                                                // 0x801F06FC
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
 s32 TriggerDoAction(void* action, void* a1, void* a2);                // 0x801E0054
@@ -48,10 +48,10 @@ void  LimbStatusInit(u8** field, PartInstance** part);                  // 0x802
 u8* fn_8020EAD4(u8* arg0);                                             // 0x8020EAD4
 void  fn_8020EDF0(u8* dst, u8* src);                                    // 0x8020EDF0
 void  OwnedMonster_Delete(u8* p, s32 del);                                      // 0x8020EB44
-void  fn_8003E000(u8* a, u8* b, u8* c);                                 // 0x8003E000
+void  Battle_StoreFighters(u8* a, u8* b, u8* c);                                 // 0x8003E000
 void  fn_80133698(void* world, s32 zone);                               // 0x80133698
 s32   ZoneLoadAsync(void* world, s32 zone, int a, void (*done)(void*, void*), s32 arg);   // 0x80132098
-void  fn_8003DB60(void* a, void* b);                                    // 0x8003DB60
+void  CombatPartZone_MarkLoaded(void* a, void* b);                                    // 0x8003DB60
 s32   Entity_CompositeCharacterPart_CopyState(u8* obj, u8* other);                                    // 0x8004FCB4
 
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
@@ -67,14 +67,14 @@ void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);        // 0x801
 void  fn_801C3E7C(u8* tbl, u8* obj);                                    // 0x801C3E7C
 void   fn_801C3E88(u8* tbl, void* handle);                                 // 0x801C3E88
 void  fn_801C5CC0(u8* obj, f32* a, f32* b);                             // 0x801C5CC0
-void  fn_8020A398(s32 h);
+void  SoundVoiceHandle_Release(s32 h);
 
 void  fn_801E839C(u8* p);                                               // 0x801E839C
 void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
 s32   fn_8012E7B0(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
 void  fn_800634D0(u8* h);                                               // 0x800634D0
 void  fn_80063520(u8* h);                                               // 0x80063520
-void  fn_801ED130(void* p);                                             // 0x801ED130
+void  EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
 
 BOOL  NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
 
@@ -270,7 +270,7 @@ void Vec2Array_PushBack(u8* vec, f32* pt) {
 // 0x8003D964
 // Builds two 0x13C-byte records from the game-db template at (db+0xC)->+0x9180 + 0xD8 (0x48 bytes
 // each; the first with five fields overridden by globals), tags both with 6 at +0x44, hands
-// them to fn_8003E000 and destroys them.
+// them to Battle_StoreFighters and destroys them.
 void fn_8003D964(u8* obj) {
     u8 a[0x13C];
     u8 b[0x13C];
@@ -290,7 +290,7 @@ void fn_8003D964(u8* obj) {
     *(s32*)(a + 0x44) = 6;
     fn_8020EDF0(b, t2);
     *(s32*)(b + 0x44) = 6;
-    fn_8003E000(obj, a, b);
+    Battle_StoreFighters(obj, a, b);
     OwnedMonster_Delete(b, -1);
     OwnedMonster_Delete(a, -1);
 }
@@ -319,7 +319,7 @@ void* PartResource_Acquire(u32 hash, s32 a, s32 b) {
                     s32 zone = *(s32*)(e2 + 0xc);
                     fn_80133698(gWorldState, zone);
                     gCombatPartZoneLoaded[lbl_805FB034] = 0;
-                    ZoneLoadAsync(gWorldState, zone, 1, fn_8003DB60, lbl_805FB034);
+                    ZoneLoadAsync(gWorldState, zone, 1, CombatPartZone_MarkLoaded, lbl_805FB034);
                     lbl_805FB034 += 1;
                 }
             } else {
@@ -569,7 +569,7 @@ void fn_80068B50(u8* p, s32 notify) {
         *(u8**)(p + 0x238) = NULL;
     }
     if (*(s32*)(p + 0x250) != -1) {
-        fn_8020A398(*(s32*)(p + 0x250));
+        SoundVoiceHandle_Release(*(s32*)(p + 0x250));
         *(s32*)(p + 0x250) = -1;
     }
     fn_80062F58(p, 0);
@@ -665,7 +665,7 @@ void Prop_Despawn(u8* p, s32 mode) {
     if ((*(u32*)(p + 0x54) >> 27) & 0xF) TriggerDoAction(p + 0x54, p, NULL);
     if (mode != 0 && mode == 2) {
         if (!(*(u32*)(*(u8**)(p + 4) + 0x20) & 0x08000000)) {
-            fn_801ED130(p + 0x94);
+            EffectRows_FreeAllItems(p + 0x94);
             u8* d2 = *(u8**)(p + 0x9c);
             if (d2 != NULL && ((*(u32*)(d2 + 0x78) >> 27) & 0xF)) TriggerDoAction(d2 + 0x78, p, NULL);
             if ((*(u32*)(p + 0x48) >> 27) & 0xF) TriggerDoAction(p + 0x48, p, NULL);
@@ -748,7 +748,7 @@ void SetTimeoutFromPropertyImpl(u8* p, s32 hash) {
 
 // 0x8012649C
 // Camera/pose helper: takes the two vectors of the current slot (gEventTargetList +0x118/+0x11C entries,
-// +8..+0x10), lets the entity from fn_800E60BC offset the second by its virtual +0xC vector, then
+// +8..+0x10), lets the entity from World_FindEntityType16 offset the second by its virtual +0xC vector, then
 // hands the pair to the lbl_803C4298 object (virtual +0x2C, +0xC(6), +0x30(1.5)) and sets flag +0x10C.
 void fn_8012649C(void) {
     u8* g = gEventTargetList;
@@ -761,7 +761,7 @@ void fn_8012649C(void) {
     b[0] = *(f32*)(e1 + 0x8);
     b[1] = *(f32*)(e1 + 0xc);
     b[2] = *(f32*)(e1 + 0x10);
-    u8* o = (u8*)fn_800E60BC();
+    u8* o = (u8*)World_FindEntityType16();
     if (o != NULL) {
         u8 saved = *(u8*)(o + 0x54);
         f32 off[3];

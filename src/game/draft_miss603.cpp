@@ -26,14 +26,14 @@ void Stitching_Item_UpdateVisibility(u8* item);                                 
 void fn_800C72C4(u8* item, u8* other);                       // 0x800C72C4
 void fn_800C8984(u8* p);                                     // 0x800C8984
 void fn_800C89F0(u8* p);                                     // 0x800C89F0
-s32 fn_801098DC(void* h);                                    // 0x801098DC
+s32 IdNameRecord_Reset(void* h);                                    // 0x801098DC
 s32 fn_80109A0C(void* h);                                    // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 
 void* MemAllocCounted(s32 n);                                    // 0x801D40E0
-void* fn_80209814(void* v);                                  // 0x80209814
-void fn_8020A398(s32 handle);                                // 0x8020A398
+void* AudioListeners_Reset(void* v);                                  // 0x80209814
+void SoundVoiceHandle_Release(s32 handle);                                // 0x8020A398
 void* WiiDriverHeap_AllocAligned(void* unused, s32 value);                  // 0x80207814
 void WiiDriverHeap_FreeAligned(void* unused, s32 value);                   // 0x8020788C
 const char* SoErrorName(s32 code);                                       // 0x8020716C
@@ -83,7 +83,7 @@ static void SpinOffset(f32* out, const f32* base, f32 lo, f32 span) {
 static void EnsureVoiceSlot(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -325,7 +325,7 @@ void PartsBook_Close(u8* arg0) {
         h = *(void**)(rec + 0x20);
         if (h != NULL) {
             if (fn_80109A0C(h) == 0) {
-                fn_801098DC(h);
+                IdNameRecord_Reset(h);
             } else {
                 s32 rc = *(s32*)((u8*)h + 0x24) - 1;
                 *(s32*)((u8*)h + 0x24) = rc;
@@ -349,7 +349,7 @@ void PartsBook_Close(u8* arg0) {
         h = *(void**)(rec + 0x30);
         if (h != NULL) {
             if (fn_80109A0C(h) == 0) {
-                fn_801098DC(h);
+                IdNameRecord_Reset(h);
             }
             *(void**)(rec + 0x30) = NULL;
         }
@@ -367,7 +367,7 @@ void PartsBook_Close(u8* arg0) {
         h = *(void**)(rec + 0x3C);
         if (h != NULL) {
             if (fn_80109A0C(h) == 0) {
-                fn_801098DC(h);
+                IdNameRecord_Reset(h);
             }
             *(void**)(rec + 0x3C) = NULL;
         }
@@ -386,7 +386,7 @@ void Entity_PlaySound(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg2 != 0) {
         s32 h = *(s32*)(arg0 + 0xAC);
         if (h != -1) {
-            fn_8020A398(h);
+            SoundVoiceHandle_Release(h);
             *(s32*)(arg0 + 0xAC) = -1;
         }
         EnsureVoiceSlot();
@@ -414,7 +414,7 @@ void Entity_PlaySoundEx(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg2 != 0) {
         s32 h = *(s32*)(arg0 + 0xAC);
         if (h != -1) {
-            fn_8020A398(h);
+            SoundVoiceHandle_Release(h);
             *(s32*)(arg0 + 0xAC) = -1;
         }
         EnsureVoiceSlot();

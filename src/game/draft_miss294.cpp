@@ -33,15 +33,15 @@ s32  DisplayList_BytesWritten(void* p);                                 // 0x801
 u8*  fn_80142500(void* p);                                 // 0x80142500
 void fn_801214DC(void* p);                                 // 0x801214DC
 void fn_801214E0(void);                                 // 0x801214E0
-void fn_80161A28(u8* arg0, f32 dt);                                // 0x80161A28
+void EffectManager_Update(u8* arg0, f32 dt);                                // 0x80161A28
 void fn_801620BC(void* fx);                                // 0x801620BC
 void fn_8016E304(void* cam);                               // 0x8016E304
 void fn_8016FB20(void* view);                              // 0x8016FB20
-void fn_80170044(void* view);                              // 0x80170044
+void CameraStack_Pop(void* view);                              // 0x80170044
 void fn_8018A3E4(void* blk);                               // 0x8018A3E4
 void fn_8018C8EC(void* blk);                               // 0x8018C8EC
 
-void fn_801B42B4(void* p);                                 // 0x801B42B4
+void MemStats_Reset(void* p);                                 // 0x801B42B4
 void fn_801B432C(void* blk);                               // 0x801B432C
 void fn_801BB3CC(void* blk);                               // 0x801BB3CC
 void fn_801BC868(void* blk);                               // 0x801BC868
@@ -53,14 +53,14 @@ void fn_801CB414(void* mgr, int a);                        // 0x801CB414
 void MemPools_Init(void* blk);  // 0x801D2C00
 u8*  fn_801D66B4(void);                                    // 0x801D66B4
 void fn_801D66BC(void* blk);                               // 0x801D66BC
-void fn_801D66C4(f32 a, f32 b);                            // 0x801D66C4
+void Camera_SetAspect(f32 a, f32 b);                            // 0x801D66C4
 void fn_801D6780(void);                                    // 0x801D6780
-void fn_801D6FD0(void);                               // 0x801D6FD0
-void fn_801D7350(void);                               // 0x801D7350
+void DebugLine_FlushQueued(void);                               // 0x801D6FD0
+void DebugQuad_FlushQueued(void);                               // 0x801D7350
 void fn_801D7728(void* cam);                               // 0x801D7728
 void fn_801D7924(void* cam);                               // 0x801D7924
 void fn_801D81FC(void* cam);                               // 0x801D81FC
-void fn_801D88B0(void* cam);                               // 0x801D88B0
+void Beam_DrawQueued(void* cam);                               // 0x801D88B0
 void fn_801E27C8(void* blk);                               // 0x801E27C8
 void fn_801E28E0(void* p);                                 // 0x801E28E0
 void AsyncFile_InitPools(void* pool);                              // 0x801E47D8
@@ -116,7 +116,7 @@ extern "C++" void SysRequestReset(void);        // 0x80010FE8
 extern "C++" void DiscErrorHandlerExt(void);    // 0x80010FF0
 struct WorldParams;
 extern "C++" void WorldDataCreate(WorldParams* params);  // 0x801F0704
-extern "C++" void fn_80154358(void);            // 0x80154358
+extern "C++" void ShadowDepthWrite_Disable(void);            // 0x80154358
 extern "C++" LoadedBuffer gBuffer803C73EC, gBuffer803C7404, gBuffer803C741C, gBuffer803C7434,
                           gBuffer803C744C, gBuffer803C7464, gBuffer803C747C;
 
@@ -163,8 +163,8 @@ void fn_8000A6AC(void) {
         fn_80009BE0();
         fn_801214DC(sets + 0x10);
         u8* v = fn_801D66B4();
-        fn_801D66C4(*(f32*)(v + 0x8) + lbl_805FAE6C, *(f32*)(v + 0xC) - 2.0f * lbl_805FAE6C);
-        fn_80154358();
+        Camera_SetAspect(*(f32*)(v + 0x8) + lbl_805FAE6C, *(f32*)(v + 0xC) - 2.0f * lbl_805FAE6C);
+        ShadowDepthWrite_Disable();
         fn_801E28E0(lbl_805FB8A8);
         fn_801D6780();
         fn_80154318();
@@ -172,7 +172,7 @@ void fn_8000A6AC(void) {
         fn_801BE3A4(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
         fn_801C3A64(gEffectTable);
         lbl_805FB790 = 0;
-        fn_80170044((void*)gMainView);
+        CameraStack_Pop((void*)gMainView);
         RendBudgetCheck();
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 0);
         if ((s8)lbl_805FAE71 == 0) {
@@ -180,7 +180,7 @@ void fn_8000A6AC(void) {
             lbl_805FAE71 = 1;
         }
         f32 frameDt = TimerReset(lbl_805FAE78);
-        fn_80161A28(gFrameFx, frameDt);  // dt is TimerReset's return value, still in f1 in the asm
+        EffectManager_Update(gFrameFx, frameDt);  // dt is TimerReset's return value, still in f1 in the asm
         fn_801620BC(gFrameFx);
         if (lbl_805FAE70 == 0) {
             RendClear(4, 0, 0, 1.0f);
@@ -205,13 +205,13 @@ void fn_8000A6AC(void) {
         fn_801D7728(lbl_8047C640);
         fn_801D7924(lbl_8047C640);
         fn_801D81FC(lbl_8047C640);
-        fn_801D88B0(lbl_8047C640);
-        fn_801D6FD0();
-        fn_801D7350();
+        Beam_DrawQueued(lbl_8047C640);
+        DebugLine_FlushQueued();
+        DebugQuad_FlushQueued();
         fn_801542DC();
         fn_801214E0();
-        fn_801B42B4(gInputLock);
-        fn_80170044((void*)gMainView);
+        MemStats_Reset(gInputLock);
+        CameraStack_Pop((void*)gMainView);
         RendBudgetCheck();
 
         // Second view setup, then render again from the mirrored camera.
@@ -258,12 +258,12 @@ void fn_8000A6AC(void) {
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 2);
         *(s32*)((u8*)gMainView + 0x188) = 1;
         fn_801CAD70();
-        fn_80170044((void*)gMainView);
+        CameraStack_Pop((void*)gMainView);
         RendBudgetCheck();
     } else {
         fn_80150148();
         fn_8016FB20((void*)gMainView);
-        fn_801D66C4(0.5f, 1000.0f);
+        Camera_SetAspect(0.5f, 1000.0f);
         *(s32*)((u8*)gMainView + 0x188) = 0;
         f32 id[3][4];
         id[0][0] = 1.0f; id[0][1] = 0.0f; id[0][2] = 0.0f; id[0][3] = 0.0f;
@@ -282,8 +282,8 @@ void fn_8000A6AC(void) {
         GXWGFifo._u32 = 0xFE000FE0u;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0x410004A0u;
-        fn_801B42B4(gInputLock);
-        fn_80170044((void*)gMainView);
+        MemStats_Reset(gInputLock);
+        CameraStack_Pop((void*)gMainView);
     }
 }
 

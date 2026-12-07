@@ -44,7 +44,7 @@ void   TextureRelease(void* tex);
 
 s32    PlaySoundAt(void* sound, int a, const void* pos, int b);
 void*  MemAllocCounted(s32 n);
-void*  fn_80209814(void* v);
+void*  AudioListeners_Reset(void* v);
 void*  fn_8011AD88(void* def, s32 flag);
 ScriptValue fn_801A1208(u8* el);
 void   AnimTrack_Advance(void* sys, f32 dt);
@@ -175,13 +175,13 @@ s32 PathFindNode(PathFollower* p, s32 node, int a) {
 void PlayBackgroundSFX(u32 a0, u32 a1) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySoundAt((void*)(uintptr_t)a0, 0, NULL, 6);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySoundAt((void*)(uintptr_t)a1, 0, NULL, 7);

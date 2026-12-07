@@ -37,9 +37,9 @@ f32   SafeReciprocal(const u8* task);                                           
 u8* InterpQuatTask_Init(u8* task);                                                      // 0x801EA59C
 void  InterpQuatTask_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, f32 t0, f32 t1);       // 0x801EA62C
 
-void  fn_801FF2A8(u8* audio, s32 handle);                                         // 0x801FF2A8
-void  fn_801FF910(f32 v);                                                         // 0x801FF910
-void  fn_801FFC58(f32 v);                                                         // 0x801FFC58
+void  Audio_FreeSlotByHandle(u8* audio, s32 handle);                                         // 0x801FF2A8
+void  Audio_SetMasterVolume(f32 v);                                                         // 0x801FF910
+void  Audio_SetVoiceVolumeScale(f32 v);                                                         // 0x801FFC58
 void  Audio_SetReverbPreset(void* p, s32 a, s32 idx);                                       // 0x80200920
 void  fn_80200F34(void* p, s32 a, s32 idx);                                       // 0x80200F34
 void  fn_80201190(void* p, s32 a, s32 idx);                                       // 0x80201190
@@ -561,7 +561,7 @@ void Audio_ReleaseAllSounds(u8* audio) {
     u8* ent = gSoundTable;
     for (s32 i = 0; i < 0x60; i++) {
         if (*(s32*)(ent + 0x10) != 0) {
-            fn_801FF2A8(audio, *(s32*)(ent + 0x0));
+            Audio_FreeSlotByHandle(audio, *(s32*)(ent + 0x0));
         }
         ent += 0x58;
     }
@@ -580,14 +580,14 @@ void Audio_ReleaseAllSounds(u8* audio) {
         if (lbl_805FBAF8 != 0) {
             lbl_805FBAEC = v;
         } else {
-            fn_801FFC58(v);
+            Audio_SetVoiceVolumeScale(v);
             ApplyVoiceScale(Clamp01(v));
         }
         f32 v1 = Clamp01(lbl_805FBAF0);
         if (lbl_805FBAF8 != 0) {
             lbl_805FBAF0 = v1;
         } else {
-            fn_801FF910(v1);
+            Audio_SetMasterVolume(v1);
         }
         f32 v2 = Clamp01(lbl_805FBAF4);
         if (lbl_805FBAF8 != 0) {

@@ -202,7 +202,7 @@ void DisplayList_DrainDeferred(void) {
 // Writes the 24-byte table gCopyFilterPattern to the GX BP registers (0x41/0x11 header, then the
 // 0x01..0x04 packed nibble words), a pair of 0xFE masks/0x0F clears, and the 0x43 mode word.
 // The stack copy of the table in the original is dead and omitted.
-void fn_8014EAF4(void) {
+void GX_WriteCopyFilterPattern(void) {
     const u8* t = gCopyFilterPattern;
     u32 w1 = ((u32)t[4] << 16) | ((u32)t[3] << 12) | (((u32)t[2] << 8) | ((u32)t[0] | ((u32)t[1] << 4)))
              | (((u32)t[5] << 20) | 0x01000000);

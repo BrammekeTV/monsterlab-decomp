@@ -25,7 +25,7 @@ void   PtrListAddUnique(u8* p, u8* q);                                     // 0x
 
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void*  fn_80209814(void* v);                                          // 0x80209814
+void*  AudioListeners_Reset(void* v);                                          // 0x80209814
 
 void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                    // 0x8020B1C8
 
@@ -410,7 +410,7 @@ void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y);  // 0x8008C41C
 static inline void EnsureVoiceHandle() {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = fn_80209814(h);
+        if (h != NULL) h = AudioListeners_Reset(h);
         gVoiceSfxHandle = h;
     }
 }
@@ -447,7 +447,7 @@ static s32 ClampIdx3(s32 v) {
 static void ResetVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     fn_8020B1D4(gVoiceSfxHandle, 0);
@@ -1133,7 +1133,7 @@ void Brazier_UpdateSymbols(u8* arg0, f32 dt) {
                                     (s32)(gLo + ((gHi - gLo) * (lbl_805FD968 * (f32)RandomU32())));
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = fn_80209814(v);
+                if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xE99FEADBu, 0, 0, 0, 0, 0);

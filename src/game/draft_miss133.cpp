@@ -20,7 +20,7 @@ u32    RandomU32(void);
 s32    RaySceneTest(void* ray);                        // 0x80070458 (actually returns the global at 0x805FB124)
 
 u8*    ExperimentBase_Construct(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
-void fn_8006FC04(void);                             // 0x8006FC04
+void World_ClearEntryFlag0(void);                             // 0x8006FC04
 void   fn_80075264(u8* p, s32 v);                      // 0x80075264
 s32    fn_800A4320(u8* obj, f32* pos);                // 0x800A4320
 u8*    fn_800A43A8(u8* p, s32 group, s32 idx);         // 0x800A43A8 (returns the entry pointer)
@@ -54,8 +54,8 @@ void   fn_801F8FA0(u8* p, f32 v);                      // 0x801F8FA0
 void   DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                      // 0x801F94B0
 u8*    SpikeRecognizer_Construct(u8* p, s32 a4);                     // 0x801F9544
 u8*    CyclicRotationRecognizer_Construct(u8* p, s32 a);                      // 0x801F9D3C
-void*  fn_80209814(void* v);                           // 0x80209814
-void   fn_8020A398(s32 handle);                        // 0x8020A398
+void*  AudioListeners_Reset(void* v);                           // 0x80209814
+void   SoundVoiceHandle_Release(s32 handle);                        // 0x8020A398
 
 void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);     // 0x8020B1C8
 f64    fn_8033E8EC(f64 x);                             // 0x8033E8EC
@@ -94,11 +94,11 @@ extern u8 lbl_8047C640[];            // 0x8047C640 (camera)
 extern u8 lbl_805FB211;              // 0x805FB211
 extern void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 
-// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if non-null).
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then AudioListeners_Reset if non-null).
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -182,7 +182,7 @@ void SawBlade_CheckObstacles(u8* arg0, u8* arg1) {
             EnsureVoiceHandle();
             *(s32*)(arg0 + 0x298) = PlaySound(0xD3D4DE81u, 0, 0, 0, 0, 0);
         } else {
-            fn_8020A398(*(s32*)(arg0 + 0x298));
+            SoundVoiceHandle_Release(*(s32*)(arg0 + 0x298));
         }
     }
     *(u8*)(arg0 + 0x274) = active;
@@ -427,7 +427,7 @@ u8* fn_800CE480(u8* arg0) {
     PathTrackRing_Construct(arg0 + 0x3020);
     CameraSetFov(lbl_8047C640,
                  2.0f * (1.5707964f * (0.63661975f * (f32)fn_8033E8EC((f64)((10.0f * (f32)tan(0.46364763f)) / 70.0f)))));
-    fn_8006FC04();
+    World_ClearEntryFlag0();
     Stitching_SetupZone(arg0);
     *(f32*)(arg0 + 0xA0) = 0.0f;
     *(f32*)(arg0 + 0x9C) = 0.0f;

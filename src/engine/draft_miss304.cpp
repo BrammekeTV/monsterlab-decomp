@@ -226,7 +226,7 @@ void MemPools_Init(u8* arg0) {
 // Flushes the queued line records: for each record in the list at gQueuedLineRecords (when a camera
 // exists) packs a 0x20-byte vertex (swapped color + two 3-float endpoints) into the vertex buffer,
 // restores the draw state, submits it and releases the record.
-void fn_801D6FD0(void) {
+void DebugLine_FlushQueued(void) {
     if (gQueuedLineRecords != NULL) {
         fn_80155724(Camera_GetViewMatrix());
         u8* link = *(u8**)(gQueuedLineRecords + 0x14);
@@ -257,7 +257,7 @@ void fn_801D6FD0(void) {
 // Flushes the queued quad records at gQueuedQuadRecords (needs a camera): clears GX flag bit 3, sets an
 // identity 3x4 matrix, packs each record into a 0x40-byte vertex (three positions with swapped
 // colors) and submits it, then sets flag bit 3 again and restores the BP copy-filter register.
-void fn_801D7350(void) {
+void DebugQuad_FlushQueued(void) {
     if (gCurrentCamera == NULL || gQueuedQuadRecords == NULL) return;
 
     gGXShadowFlags = (u8)(gGXShadowFlags & ~8);
@@ -298,7 +298,7 @@ void fn_801D7350(void) {
 
 // 0x801D88B0
 // Draws and releases each queued beam record in the list at gQueuedBeamRecords via Beam_Draw.
-void fn_801D88B0(u8* arg0) {
+void Beam_DrawQueued(u8* arg0) {
     if (gQueuedBeamRecords != NULL) {
         u8* link = *(u8**)(gQueuedBeamRecords + 0x14);
         u8* node = link != NULL ? link + 8 : NULL;

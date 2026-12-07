@@ -226,7 +226,7 @@ typedef void (*FnVoidObjSlot50)(void*, void*, s32, s32, s32, f32);
 extern "C" {
 extern f32    lbl_805FD424;
 
-BOOL fn_801C6634(u8* col);                                                                   // 0x801C6634
+BOOL ZoneRef_IsLoaded(u8* col);                                                                   // 0x801C6634
 
 void ZoneSpheres_FindNearest(u8* out, u8* obj, s32 zone);                                                // 0x801C6724
 
@@ -463,7 +463,7 @@ void  fn_8001AFB4(u8* p, s32 a);                                              //
 
 void fn_801C3E94(u8* mgr, u8* obj);                                                      // 0x801C3E94
 
-void fn_8020A398(s32 handle);                                                // 0x8020A398
+void SoundVoiceHandle_Release(s32 handle);                                                // 0x8020A398
 
 void Entity_Teardown(u8* p);                                                     // 0x801B4520
 
@@ -886,7 +886,7 @@ static BOOL KeyReachable(u8* arg0, u8* arg1) {
     Key4(dst, arg1 + 0x8);
     Key4(cur, arg0 + 0xBA0);
     ZoneSpheres_MapIndexToZone(link, cur, dst);
-    return fn_801C6634(link);
+    return ZoneRef_IsLoaded(link);
 }
 
 // The script passes object addresses as integers (Win32 build: pointers are 32-bit).
@@ -1718,7 +1718,7 @@ void CharacterBase_Release(u8* arg0) {
     fn_8001AFB4(arg0 + 0x170, 0);
     s32 h = *(s32*)(arg0 + 0x830);
     if (h != -1) {
-        fn_8020A398(h);
+        SoundVoiceHandle_Release(h);
         *(s32*)(arg0 + 0x830) = -1;
     }
     Entity_Teardown(arg0);
@@ -4097,13 +4097,13 @@ void AiCharacterTrackWaypointNode(u8* p) {
     if (*(u8*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + *(u16*)(*(u8**)(p + 0x4) + 0x30) * gZoneResourceSize + 0xC0) == 0)
         return;
 
-    if (fn_801C6634(p + 0xBA0) == 0) {
+    if (ZoneRef_IsLoaded(p + 0xBA0) == 0) {
         u8 tmp[4];
         ZoneSpheres_FindNearest(tmp, *(u8**)(p + 0x4), (s32)zone);
         *(u8*)(p + 0xBA0) = tmp[0];
         *(u8*)(p + 0xBA1) = tmp[1];
         *(u16*)(p + 0xBA2) = *(u16*)(tmp + 2);
-        if (fn_801C6634(p + 0xBA0) != 0) {
+        if (ZoneRef_IsLoaded(p + 0xBA0) != 0) {
             u8* node = fn_801C668C(p + 0xBA0);
             if (node != NULL) {
                 f32 x = *(f32*)(node + 0x4);
@@ -4121,14 +4121,14 @@ void AiCharacterTrackWaypointNode(u8* p) {
             *(u32*)(p + 0xA08) &= ~0x10u;
         }
     }
-    if (fn_801C6634(p + 0xBA4) == 0) {
+    if (ZoneRef_IsLoaded(p + 0xBA4) == 0) {
         u8 tmp[4];
         ZoneSpheres_FindNearest(tmp, *(u8**)(p + 0x4), (s32)zone);
         *(u8*)(p + 0xBA4) = tmp[0];
         *(u8*)(p + 0xBA5) = tmp[1];
         *(u16*)(p + 0xBA6) = *(u16*)(tmp + 2);
     }
-    if (fn_801C6634(p + 0xA0C) == 0) {
+    if (ZoneRef_IsLoaded(p + 0xA0C) == 0) {
         *(u32*)(p + 0xA08) &= ~0x2u;
         *(u32*)(p + 0xA08) &= ~0x10u;
         return;
@@ -4166,7 +4166,7 @@ void AiCharacterTrackWaypointNode(u8* p) {
                     *(u8*)(p + 0xBA1) = res[1];
                     *(u16*)(p + 0xBA2) = *(u16*)(res + 2);
                     if (*(u8*)(p + 0xB84) == 2) *(u8*)(p + 0xB85) = 0;
-                    if (fn_801C6634(p + 0xBA0) != 0) {
+                    if (ZoneRef_IsLoaded(p + 0xBA0) != 0) {
                         u8* n2 = fn_801C668C(p + 0xBA0);
                         if (n2 != NULL) {
                             f32 x = *(f32*)(n2 + 0x4);
@@ -4197,15 +4197,15 @@ void AiCharacterTrackWaypointNode(u8* p) {
 s32 AiGoal_PickRandomWaypoint(u8* arg0, u8* arg1) {
     u8* ws = *(u8**)gWorldState;
     u8* zone = *(u8**)(ws + 0x1A4) + (s32)(*(u16*)(*(u8**)(arg0 + 0x4) + 0x30)) * gZoneResourceSize;
-    if (*(u8*)(zone + 0xC0) != 0 && fn_801C6634(arg0 + 0xBA0)) {
+    if (*(u8*)(zone + 0xC0) != 0 && ZoneRef_IsLoaded(arg0 + 0xBA0)) {
         s32 a08 = *(s32*)(arg0 + 0xA08);
         s32 var29 = 0;
-        if (!(a08 & 0x10) || !(a08 & 8) || fn_801C6634(arg1 + 8) == 0 || (*(s32*)(arg0 + 0xA08) & 2)) {
+        if (!(a08 & 0x10) || !(a08 & 8) || ZoneRef_IsLoaded(arg1 + 8) == 0 || (*(s32*)(arg0 + 0xA08) & 2)) {
             var29 = 1;
         }
         if (var29 != 0) {
             for (;;) {
-                if (!(fn_801C6634(arg1 + 8) == 0 || (*(s32*)(arg0 + 0xA08) & 2))) {
+                if (!(ZoneRef_IsLoaded(arg1 + 8) == 0 || (*(s32*)(arg0 + 0xA08) & 2))) {
                     break;
                 }
                 u8* e = fn_801C668C(arg0 + 0xBA0);
@@ -4261,7 +4261,7 @@ s32 AiGoal_PickWaypointTarget(u8* arg0, u8* arg1) {
         u8* r = *(u8**)(arg1 + 0x10);
         if (*(s32*)(*(u8**)(r + 0x4) + 0x1C) & 0x20) {
             bool useA = false;
-            if (fn_801C6634(r + 0xBA4)) {
+            if (ZoneRef_IsLoaded(r + 0xBA4)) {
                 if (*(s32*)(arg0 + 0xA08) & 2) {
                     useA = true;
                 } else if (*(u8*)(r + 0xBA0) == *(u8*)(arg0 + 0xBA4) &&
@@ -4273,7 +4273,7 @@ s32 AiGoal_PickWaypointTarget(u8* arg0, u8* arg1) {
                 *(u8*)(arg1 + 0x8) = *(u8*)(r + 0xBA4);
                 *(u8*)(arg1 + 0x9) = *(u8*)(r + 0xBA5);
                 *(u16*)(arg1 + 0xA) = *(u16*)(r + 0xBA6);
-            } else if (fn_801C6634(r + 0xBA0)) {
+            } else if (ZoneRef_IsLoaded(r + 0xBA0)) {
                 *(u8*)(arg1 + 0x8) = *(u8*)(r + 0xBA0);
                 *(u8*)(arg1 + 0x9) = *(u8*)(r + 0xBA1);
                 *(u16*)(arg1 + 0xA) = *(u16*)(r + 0xBA2);
@@ -4353,7 +4353,7 @@ s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
     }
 
     s32 search = 0;
-    if (!fn_801C6634(arg1 + 0x8) || (*(s32*)(arg0 + 0xA08) & 2)) {
+    if (!ZoneRef_IsLoaded(arg1 + 0x8) || (*(s32*)(arg0 + 0xA08) & 2)) {
         search = 1;
     } else {
         s32 f838 = *(s32*)(arg0 + 0x838);
@@ -4413,7 +4413,7 @@ s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
                 link += 4;
             }
         }
-        if (!fn_801C6634(arg1 + 0x8)) return 0;
+        if (!ZoneRef_IsLoaded(arg1 + 0x8)) return 0;
     }
     return 1;
 }
@@ -4481,9 +4481,9 @@ s32 AiGoal_FollowWaypoints(u8* arg0, u8* arg1) {
         if (rec == NULL) return 0;
     }
 
-    if (!(*(s32*)(arg0 + 0xA08) & 4) && !fn_801C6634(arg1 + 0x8)) {
+    if (!(*(s32*)(arg0 + 0xA08) & 4) && !ZoneRef_IsLoaded(arg1 + 0x8)) {
         *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~2;
-        if (fn_801C6634(rec + 0x3C)) {
+        if (ZoneRef_IsLoaded(rec + 0x3C)) {
             *(u8*)(arg1 + 0x8) = *(u8*)(rec + 0x3C);
             *(u8*)(arg1 + 0x9) = *(u8*)(rec + 0x3D);
             *(u16*)(arg1 + 0xA) = *(u16*)(rec + 0x3E);
@@ -4992,7 +4992,7 @@ void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
         col[1] = t[1];
         *(u16*)(col + 2) = *(u16*)(t + 2);
     }
-    if (fn_801C6634(col) != 0) {
+    if (ZoneRef_IsLoaded(col) != 0) {
         u8* a = (u8*)fn_801C668C(p + 0xba0);
         u8* b = (u8*)fn_801C668C(p + 0xba4);
         if (a != NULL && b != NULL) {

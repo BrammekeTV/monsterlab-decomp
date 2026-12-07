@@ -11,7 +11,7 @@ BOOL        StatusFlags_Test(s32 flags);                         // 0x801F56FC
 BOOL        fn_80142358(void);                              // 0x80142358
 u32         fn_80142468(void);                              // 0x80142468
 u32         IsMultiPlayer(void);                            // src/game/small_800Fc.cpp
-void        fn_801FF2A8(u8* audio, s32 handle);             // 0x801FF2A8 (audio voice release)
+void        Audio_FreeSlotByHandle(u8* audio, s32 handle);             // 0x801FF2A8 (audio voice release)
 void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
 }
 
@@ -95,7 +95,7 @@ void StopAllSFX(void) {
             continue;
         }
         if (*(s32*)(rec + 0x14) != -1) {
-            fn_801FF2A8(gAudio, *(s32*)(rec + 0x14));
+            Audio_FreeSlotByHandle(gAudio, *(s32*)(rec + 0x14));
             *(s32*)(rec + 0x14) = -1;
         }
         *(s32*)(rec + 0x0) = 0;

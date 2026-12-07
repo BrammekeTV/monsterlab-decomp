@@ -223,7 +223,7 @@ void DrawList_Sort(u8** arr, u32 n) {
 // 0x80135854
 // Starts loading the zone assigned to slot `index`: marks it pending (state 1, timestamp) and
 // queues the SIR load into the zone's memory block, from shared_ui/shared_parts for those ranges.
-void fn_80135854(u8* world, s32 index) {
+void World_StartZoneLoad(u8* world, s32 index) {
     u8* slot = ZoneSlot(world, index);
     s32 zone = ZoneSlot(world, index) ? *(s32*)(ZoneSlot(world, index) + 0x8) : -2;
     if (zone >= 0 && zone < ZoneLimit() + 1) {

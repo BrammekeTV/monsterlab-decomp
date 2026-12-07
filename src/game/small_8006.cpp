@@ -22,7 +22,7 @@ void     AiCharacterJumpTo(u8* p, s32* a, s32 v);                               
 u8*     Entity_Delete(u8* p, s32 del);                                           // 0x801B44AC (base dtor)
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                                    // 0x801B4334 (base ctor)
 void fn_801B4944(u8* obj, s32 mode);                                                    // 0x801B4944
-void     fn_80122B00(void* a, u8* b);                                           // 0x80122B00
+void     Game_UnregisterHandle(void* a, u8* b);                                           // 0x80122B00
 u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8006F61C
 void     Entity_Static_Update(u8* p, f32 t);                                             // 0x8006F67C
 u8*     fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8005CA88
@@ -144,12 +144,12 @@ u8* GameEntity_Delete(u8* p, s32 del) {
 }
 
 // 0x80062F58
-// Calls the object's virtual slot 0xB8; if it returns a non-null object, calls fn_80122B00 with it and p.
+// Calls the object's virtual slot 0xB8; if it returns a non-null object, calls Game_UnregisterHandle with it and p.
 void fn_80062F58(u8* p, s32 mode) {
     fn_801B4944(p, mode);
     void* result = (*(VirtFnSelfPtr*)(*(u8**)p + 0xB8))(p);
     if (result != NULL) {
-        fn_80122B00(result, p);
+        Game_UnregisterHandle(result, p);
     }
 }
 

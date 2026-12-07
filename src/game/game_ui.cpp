@@ -24,9 +24,9 @@ s32   PlayerIndexOf(s32 player);                        // 0x801EB704
 s32   WorldGetPhase(void* world);                       // 0x800D83A8
 BOOL  fn_8003CF40(void);
 void  GameStateInit(void* game);                        // 0x80006CA8
-void  fn_8019EA7C(void* table);
+void  UIText_SetSubstitutions(void* table);
 void  ScreenSetsInit(void* sets);                       // 0x8018C8F4
-void  fn_801ABA2C(void);
+void  UIAnimPlayer_CreatePools(void);
 void  ScreenSetsLoadCsv(const char* path);              // 0x801091B4
 void  GameSetNextMode(s32 mode);                        // 0x8000CFD8
 void* ScreenSetsCurrent(void* sets);                    // 0x8018D1E4
@@ -172,7 +172,7 @@ void UiInit(void) {
     if (gEventMgr != NULL) EventMgrCtor(gEventMgr);
 
     GameStateInit(gGame);
-    fn_8019EA7C(lbl_80359420);
+    UIText_SetSubstitutions(lbl_80359420);
 
     u8* sets = (u8*)SIR_PTR(0xDB0);
     gScreenSets = sets;
@@ -194,7 +194,7 @@ void UiInit(void) {
 
     HudInit(SIR_HUD, &SIR_SCREENS);
     HudReset(SIR_HUD);
-    fn_801ABA2C();
+    UIAnimPlayer_CreatePools();
     ScreenSetsLoadCsv("ui\\ScreenSets\\ScreenSets.csv");
     memset((u8*)gScreenSets + 0x88, 0, 0xC);
 

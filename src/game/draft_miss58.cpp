@@ -39,7 +39,7 @@ s32   fn_800517C0(void);                                            // 0x800517C
 void  TexturePopup_Update(void* rec, f32 dt);                               // 0x800E6468
 s32   fn_80109A0C(s32 id);                                            // 0x80109A0C
 s32   TextureLoadQueue_Poll(void* p);                                         // 0x80109600
-s32   fn_801098DC(s32 a0);                                          // 0x801098DC
+s32   IdNameRecord_Reset(s32 a0);                                          // 0x801098DC
 BOOL  ScreenSet_HasScreen(void* set, void* w);                              // 0x80198C34
 void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
 void  TextureRelease(void* tex);                                    // 0x80184028
@@ -576,7 +576,7 @@ s32 CameraMode_Update(u8* arg0, f32 dt) {
 // 0x800E6360
 // Per-frame hook: updates the state record at gQuestCounterState while in world phase 1 or 2 (and idle),
 // otherwise tears it down; then promotes a pending handle (+0xC) to current (+8) once it is ready.
-void fn_800E6360(f32 dt) {
+void QuestCounterState_FrameUpdate(f32 dt) {
     s32 run = 0;
     if ((WorldGetPhase(gGame + 0xD5F0) == 1 || WorldGetPhase(gGame + 0xD5F0) == 2)
         && *(s32*)(lbl_803C4298 + 0x18) == 5
@@ -628,7 +628,7 @@ void TexturePopup_Close(s32 arg0) {
         *(u8**)rec = NULL;
     }
     if (*(s32*)(rec + 0x4) != 0) {
-        if (fn_80109A0C(*(s32*)(rec + 0x4)) == 0) fn_801098DC(*(s32*)(rec + 0x4));
+        if (fn_80109A0C(*(s32*)(rec + 0x4)) == 0) IdNameRecord_Reset(*(s32*)(rec + 0x4));
         *(s32*)(rec + 0x4) = 0;
     }
 }

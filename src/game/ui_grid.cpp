@@ -38,7 +38,7 @@ void   UIGrid_ResetEventValue(u8* el, u32 hash);                            // 0
 
 void   GameLogDebug(const char* fmt, ...);                                    // 0x8018D1FC (debug log)
 
-void   fn_8018D2B8(const char* fmt, ...);                                    // 0x8018D2B8 (debug log)
+void   UILogDebugf(const char* fmt, ...);                                    // 0x8018D2B8 (debug log)
 
 void   UIDebugLog(const char* fmt, ...);                                    // 0x8018D370 (debug log)
 
@@ -224,7 +224,7 @@ static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
@@ -250,7 +250,7 @@ static u8* FindElement48(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -549,7 +549,7 @@ void UIGrid_SetHighlightColor(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
     if (g == NULL) return;
     u8* h = *(u8**)(g + 0x1B4);     // fn_801A7DB8(g): leaf returning the word at +0x1B4
     if (h == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x5DC);
+        UILogDebugf(gUIStringBlock + 0x5DC);
         return;
     }
     f32 v[8] = {a1, a2, a3, a4, a1, a2, a3, a4};
@@ -601,7 +601,7 @@ s32 UIGrid_Update(u8* arg0, f32 dt) {
     s32 firstFrame = 0;
     u8* cells = *(u8**)(arg0 + 0x1BC);
     if (cells == NULL || fn_8019555C(cells) < 1) {
-        fn_8018D2B8(lbl_80383448 + 0x98);
+        UILogDebugf(lbl_80383448 + 0x98);
         return -2;
     }
     if ((*(s32*)(arg0 + 0x64) & 1) == 0) {
@@ -804,7 +804,7 @@ s32 UIGrid_MoveRowForward(u8* arg0) {
     *(s32*)(arg0 + 0x158) = *(s32*)(arg0 + 0x150);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
         if (UIGrid_ScrollRowForward(arg0) == 0) {
-            fn_8018D2B8("UIGrid : unable to scroll grid to valid item ...\n");
+            UILogDebugf("UIGrid : unable to scroll grid to valid item ...\n");
             return -1;
         }
         return 0;
@@ -880,7 +880,7 @@ s32 UIGrid_MoveRowBack(u8* arg0) {
     *(s32*)(arg0 + 0x158) = *(s32*)(arg0 + 0x150);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
         if (UIGrid_ScrollRowBack(arg0) == 0) {
-            fn_8018D2B8(kScrollFail);
+            UILogDebugf(kScrollFail);
             return -1;
         }
         return 0;
@@ -953,7 +953,7 @@ s32 UIGrid_MoveColForward(u8* arg0) {
     *(s32*)(arg0 + 0x154) = *(s32*)(arg0 + 0x14C);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
         if (UIGrid_ScrollColForward(arg0) == 0) {
-            fn_8018D2B8("UIGrid : unable to scroll grid to valid item ...\n");
+            UILogDebugf("UIGrid : unable to scroll grid to valid item ...\n");
             return -1;
         }
         return 0;
@@ -1028,7 +1028,7 @@ s32 UIGrid_MoveColBack(u8* arg0) {
     *(s32*)(arg0 + 0x154) = *(s32*)(arg0 + 0x14C);
     if (*(s32*)(arg0 + 0x64) & 0x40000) {
         if (UIGrid_ScrollColBack(arg0) == 0) {
-            fn_8018D2B8(kScrollFail);
+            UILogDebugf(kScrollFail);
             return -1;
         }
         return 0;
@@ -1868,7 +1868,7 @@ u8* UIGridItem_FindGroupType(u8* arg0, s32 arg1) {
         p = next;
     }
     if (arg1 != *(s32*)(p + 0x60)) {
-        fn_8018D2B8(lbl_80383760, arg1);
+        UILogDebugf(lbl_80383760, arg1);
         return NULL;
     }
     return p;

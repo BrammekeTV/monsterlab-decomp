@@ -187,7 +187,7 @@ struct StringTable;
 extern "C++" StringTable* gStringTable;       // 0x805FB910
 
 extern "C" {
-u8* fn_801094F4(char*, s32);  // 0x801094F4
+u8* SharedTexture_FindOrRegister(char*, s32);  // 0x801094F4
 
 extern StringTable* gStringTable2;                 // 0x805FB90C
 
@@ -242,7 +242,7 @@ extern "C++" u8* gSaveSystem;        // 0x805FBBE0
 typedef void (*UIElemNotifyFn)(void*, s32);
 
 extern "C" {
-u32      fn_80143A5C(const char* s);                         // 0x80143A5C
+u32      Crc32CaseFolded(const char* s);                         // 0x80143A5C
 
 
 void* MemAllocSmall(u32 size);                                    // 0x801D41CC
@@ -629,7 +629,7 @@ extern "C++" u8    lbl_8035BAE0[];             // vtable
 extern "C" {
 s32   BrazierWand_IsFull(u8* a);                                        // 0x8008BEE8
 
-void  fn_8020A398(s32 handle);                                   // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                   // 0x8020A398
 
 void  AttachedEffects_ReleaseRecord(u8* p, s32 idx);                               // 0x801ECFA0
 
@@ -637,7 +637,7 @@ f32   AnimGetFrame(void* anim, f32 fps);                         // 0x8018C014
 
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 
-void* fn_80209814(void* v);             // 0x80209814
+void* AudioListeners_Reset(void* v);             // 0x80209814
 
 extern void* gVoiceSfxHandle;              // 0x805FBBAC
 
@@ -1405,10 +1405,10 @@ static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
         u8* r = *(u8**)(data + 0x4F00) + idx * 0x10;
         SysSprintf(buf, lbl_8036D060 + 0x14, gStrIngredientIconDir, (s32)*(s8*)(r + 0xA), *(s32*)(r + 4),
                    *(s32*)(r + 0));
-        u8* icon = fn_801094F4(buf, 0);
+        u8* icon = SharedTexture_FindOrRegister(buf, 0);
         if (icon == NULL) {
             SysSprintf(buf, lbl_8036D060 + 0x2C, gStrIngredientIconDir);
-            icon = fn_801094F4(buf, 0);
+            icon = SharedTexture_FindOrRegister(buf, 0);
         }
         return icon;
     }
@@ -1416,10 +1416,10 @@ static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
         u8* r = *(u8**)(data + 0x5328) + idx * 0x18;
         SysSprintf(buf, lbl_8036D060 + 0x4C, gStrIngredientIconDir, (s32)*(s8*)(r + 0x12), *(s32*)(r + 0xC),
                    *(s32*)(r + 8), *(s32*)(r + 4), *(s32*)(r + 0));
-        u8* icon = fn_801094F4(buf, 0);
+        u8* icon = SharedTexture_FindOrRegister(buf, 0);
         if (icon == NULL) {
             SysSprintf(buf, lbl_8036D060 + 0x2C, gStrIngredientIconDir);
-            icon = fn_801094F4(buf, 0);
+            icon = SharedTexture_FindOrRegister(buf, 0);
         }
         return icon;
     }
@@ -1749,7 +1749,7 @@ static inline void CallSlot2C(u8* obj, s32 arg) {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -3924,12 +3924,12 @@ void RobotEvolutionRobot_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x1C) = 0;
     *(s32*)(arg0 + 0x20) = 0;
     if (h != -1) {
-        fn_8020A398(h);
+        SoundVoiceHandle_Release(h);
         *(s32*)(arg0 + 0x24) = -1;
     }
     h = *(s32*)(arg0 + 0x28);
     if (h != -1) {
-        fn_8020A398(h);
+        SoundVoiceHandle_Release(h);
         *(s32*)(arg0 + 0x28) = -1;
     }
     *(s32*)(arg0 + 0x2C) = 0;
@@ -3965,12 +3965,12 @@ void RobotEvolutionRobot_Finish(u8* arg0) {
     }
     s32 h = *(s32*)(arg0 + 0x24);
     if (h != -1) {
-        fn_8020A398(h);
+        SoundVoiceHandle_Release(h);
         *(s32*)(arg0 + 0x24) = -1;
     }
     h = *(s32*)(arg0 + 0x28);
     if (h != -1) {
-        fn_8020A398(h);
+        SoundVoiceHandle_Release(h);
         *(s32*)(arg0 + 0x28) = -1;
     }
     u8* mon = *(u8**)(arg0 + 0x4);
@@ -3986,13 +3986,13 @@ void RobotEvolutionRobot_ShowCountdown(u8* arg0) {
     UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x15726E29u);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xF6127B57u, 0, 0, 0, 0, 0);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     u8* mon = *(u8**)(arg0 + 0x4);
@@ -4019,7 +4019,7 @@ void RobotEvolutionRobot_HideCountdown(u8* arg0) {
     }
     s32 h = *(s32*)(arg0 + 0x24);
     if (h != -1) {
-        fn_8020A398(h);
+        SoundVoiceHandle_Release(h);
         *(s32*)(arg0 + 0x24) = -1;
     }
     u8* sub = *(u8**)(arg0 + 0x4);
@@ -5545,7 +5545,7 @@ void fn_800AD824(void) {
 
 // 0x800AD844
 // Ctor: base ctor, then vtable, sentinel state and unit scale fields.
-void* fn_800AD844(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+void* GrowJuiceTentacle_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     fn_800690D4(p, arg1, arg2, arg3);
     *(u8**)(p + 0x0) = gGrowJuiceTentacleVtable;
@@ -7095,7 +7095,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
 // 0x801098DC
 // Resets slot `id` (1..0x7D0) of the id-name record table: frees a pending load if the slot's
 // handle is stale, then clears the record. Always returns 0.
-s32 fn_801098DC(s32 id) {
+s32 IdNameRecord_Reset(s32 id) {
     if (id != 0 && (u32)id <= 0x7D0u) {
         u8* rec = gTextureSlots + (id << 6);
         if (*(void**)rec == IdPoolNext(gIdPool)) {
@@ -7717,7 +7717,7 @@ void IngredientsBook_Close(u8* arg0) {
         hid = *(s32*)(p + 0x48);
         if (hid != 0) {
             if (fn_80109A0C(hid) == 0) {
-                fn_801098DC(hid);
+                IdNameRecord_Reset(hid);
             } else {
                 u8* h = (u8*)(intptr_t)hid;
                 s32 rc2 = *(s32*)(h + 0x24) - 1;
@@ -7807,20 +7807,20 @@ void* IngredientRecordLoadIcon(s32* arg0) {
     if (kind == 0) {
         rec = *(u8**)(gGameDb->data + 0x4F00) + (arg0[1] << 4);
         SysSprintf(buf, "%sinventory_icon_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0xA));
-        tex = fn_801094F4(buf, 0);
+        tex = SharedTexture_FindOrRegister(buf, 0);
         if (tex == NULL) {
             SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
-            return fn_801094F4(buf, 0);
+            return SharedTexture_FindOrRegister(buf, 0);
         }
         return tex;
     }
     if (kind == 1) {
         rec = *(u8**)(gGameDb->data + 0x5328) + arg0[1] * 0x18;
         SysSprintf(buf, "%sinventory_icon_sec_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0x12));
-        tex = fn_801094F4(buf, 0);
+        tex = SharedTexture_FindOrRegister(buf, 0);
         if (tex == NULL) {
             SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
-            return fn_801094F4(buf, 0);
+            return SharedTexture_FindOrRegister(buf, 0);
         }
         return tex;
     }
@@ -7834,10 +7834,10 @@ u8* IngredientLoadInventoryIcon(s32 idx) {
     char buf[0x100];
     u8* rec = *(u8**)(gGameDb->data + 0x4F00) + idx * 0x10;
     SysSprintf(buf, "%sinventory_icon_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0xA));
-    u8* tex = fn_801094F4(buf, 0);
+    u8* tex = SharedTexture_FindOrRegister(buf, 0);
     if (tex == NULL) {
         SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
-        tex = fn_801094F4(buf, 0);
+        tex = SharedTexture_FindOrRegister(buf, 0);
     }
     return tex;
 }
@@ -7864,10 +7864,10 @@ u8* SecondaryIngredientLoadInventoryIcon(s32 idx) {
     char buf[0x100];
     u8* rec = *(u8**)(gGameDb->data + 0x5328) + idx * 0x18;
     SysSprintf(buf, "%sinventory_icon_sec_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0x12));
-    u8* tex = fn_801094F4(buf, 0);
+    u8* tex = SharedTexture_FindOrRegister(buf, 0);
     if (tex == NULL) {
         SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
-        tex = fn_801094F4(buf, 0);
+        tex = SharedTexture_FindOrRegister(buf, 0);
     }
     return tex;
 }
@@ -7953,7 +7953,7 @@ void fn_80118FC0(u8* self, s32 delta) {
         u8* slot = *(u8**)(e + 0x48);
         if (slot != NULL) {
             if (fn_80109A0C(*(s32*)(e + 0x48)) == 0) {
-                fn_801098DC(*(s32*)(e + 0x48));
+                IdNameRecord_Reset(*(s32*)(e + 0x48));
             } else {
                 s32 rc = *(s32*)(slot + 0x24) - 1;
                 *(s32*)(slot + 0x24) = rc;
@@ -8445,11 +8445,11 @@ void* PartLoadIconModel(PartDef* arg0, s32 arg1) {
     strcpy(path, "ui/msa_parts/");
     strcat(path, key);
     if (arg1 != 0) strcat(path, "_h");
-    r = fn_801094F4(path, 0);
+    r = SharedTexture_FindOrRegister(path, 0);
     if (r == NULL) {
         strcpy(path, "ui/msa_parts/");
         strcat(path, "placeholder");
-        r = fn_801094F4(path, 0);
+        r = SharedTexture_FindOrRegister(path, 0);
     }
     return r;
 }
@@ -8529,11 +8529,11 @@ void PartsBook_FillRecord(PartInstance* arg0, u8* out) {
     PartAnimKey(key, d.slot, d.index);
     strcpy(path, "ui/msa_parts/");
     strcat(path, key);
-    u8* icon = fn_801094F4(path, 0);
+    u8* icon = SharedTexture_FindOrRegister(path, 0);
     if (icon == NULL) {
         strcpy(path, "ui/msa_parts/");
         strcat(path, "placeholder");
-        icon = fn_801094F4(path, 0);
+        icon = SharedTexture_FindOrRegister(path, 0);
     }
     *(u8**)(out + 0x4) = icon;
 
@@ -9399,7 +9399,7 @@ s32 PartsBook_FindRecordIndex(s32 a, s32 b, s32 c) {
 }
 
 // 0x801E6040
-// Copies up to 0x38 bytes of name into a stack buffer, hashes it with fn_80143A5C and returns
+// Copies up to 0x38 bytes of name into a stack buffer, hashes it with Crc32CaseFolded and returns
 // the value at +0x10 of the table entry whose key matches arg2 and whose hash at +0xC matches.
 s32 fn_801E6040(u8* arg0, u8* name, s32 key) {
     u8 buf[0x40];
@@ -9420,7 +9420,7 @@ s32 fn_801E6040(u8* arg0, u8* name, s32 key) {
         name += 1;
     }
     buf[0x3F] = 0;
-    h = fn_80143A5C((const char*)(buf + 8));
+    h = Crc32CaseFolded((const char*)(buf + 8));
 
     n = *(s32*)(tbl + 0x4);
     base = *(u8**)(tbl + 0x0);
@@ -9468,7 +9468,7 @@ void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags) {
         path++;
     }
     name[0x37] = 0;
-    u32 hash = fn_80143A5C(name);
+    u32 hash = Crc32CaseFolded(name);
 
     u8* ent = NULL;
     u32 count = *(u32*)(tbl + 0x4);
@@ -9522,7 +9522,7 @@ s32 SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s
                 k++;
             }
             buf[0x37] = 0;
-            u32 h = fn_80143A5C(buf);
+            u32 h = Crc32CaseFolded(buf);
             s32 tblIdx = 0;
             u8* ent = NULL;
             u32 count = *(u32*)(tbl + 4);
@@ -9570,7 +9570,7 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
         name++;
     }
     buf[0x37] = 0;
-    u32 hash = fn_80143A5C(buf);
+    u32 hash = Crc32CaseFolded(buf);
 
     u8* ent = NULL;
     s32 idx = 0;

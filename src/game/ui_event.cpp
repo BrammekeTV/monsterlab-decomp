@@ -14,7 +14,7 @@ void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 
 void   UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
 
-void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
+void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 
 void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
 
@@ -46,7 +46,7 @@ void UIEvent_SendToAllScreens(u32 a0) {
     }
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStrNoActiveScreenSet);
+        UILogDebugf(gUIStrNoActiveScreenSet);
         return;
     }
     s32 count = *(s32*)(set + 0x60);
@@ -87,7 +87,7 @@ void UIEvent_SendToScreen(u32 a0, u32 a1) {
     void* w;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStrNoActiveScreenSet);
+        UILogDebugf(gUIStrNoActiveScreenSet);
         w = NULL;
     } else {
         w = ScreenSetFindWidget(set, a1);
@@ -111,7 +111,7 @@ void UIEvent_SendToElement(u32 a0, u32 a1) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, a1);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381AA0, FormatHashString(a1));
+        UILogDebugf(lbl_80381AA0, FormatHashString(a1));
         return;
     }
     UIPlayAnim(el, a0);

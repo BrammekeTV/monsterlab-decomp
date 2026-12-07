@@ -35,7 +35,7 @@ void   fn_80013F8C(void* p);
 void   fn_8003D4B0(void);  void* fn_8003E39C(void);
 void   fn_8003D580(void* p);  void fn_8003E354(void);
 void   fn_800512D0(void);
-void   fn_8006FD18(void);  void fn_8007015C(void);
+void   fn_8006FD18(void);  void CurrentExperiment_Release(void);
 void   fn_8010A3B0(void);  void fn_8010A3B4(void);  BOOL fn_8010A3B8(void);
 void   fn_801214E4(void* p);
 void   fn_80125F68(void);  void fn_801260C8(void);
@@ -50,16 +50,16 @@ BOOL   PadButtonPressedEdge(s32 button);                         // button press
 void   fn_80150148(void);  void fn_801514F0(void);
 void   fn_801542DC(void);  void fn_80154318(void);
 s32   fn_8016195C(void* p, s32 a, s32 b, s32 c);
-void   fn_8016FB20(void* view);  void fn_80170044(void* view);
+void   fn_8016FB20(void* view);  void CameraStack_Pop(void* view);
 void   fn_8018CE64(void* sets, void* a, void* b, void* c);
 void   fn_8018DEF4(void* sets);
-void   fn_801B42B4(void* p);
-void   fn_801D5F98(f32 dt);
-void   fn_801D66C4(f32 a, f32 b);
+void   MemStats_Reset(void* p);
+void   Fader_Update(f32 dt);
+void   Camera_SetAspect(f32 a, f32 b);
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void   fn_801E7E28(void* p);
 BOOL   NetDriver_IsServerOrOffline(void);  BOOL fn_801F525C(void);
-void   fn_801F357C(void);  void fn_801F3BB8(void);  void fn_801F401C(void);  void fn_801F487C(void);
+void   Movie_PumpPackets(void);  void fn_801F3BB8(void);  void Movie_FlushPackets(void);  void fn_801F487C(void);
 s32 HomeButtonIcon_Show(f32 x, f32 y);
 void   AudioSetPaused(void* audio, int paused);          // 0x801FF708
 void   SaveAddPlayTime(void* save, s64 seconds);         // 0x80225674
@@ -181,7 +181,7 @@ static void DrawBlankFrame(void) {
     static const f32 kIdentity[3][4] = { {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0} };
     fn_80150148();
     fn_8016FB20(gMainView);
-    fn_801D66C4(0.5f, 1000.0f);
+    Camera_SetAspect(0.5f, 1000.0f);
     *(u32*)((u8*)gMainView + 0x188) = 0;
     CameraSetMatrix(lbl_8047C640, kIdentity);
     fn_801514F0();
@@ -191,8 +191,8 @@ static void DrawBlankFrame(void) {
     fn_80154318();
     GXWriteBP(0xFE000FE0);
     GXWriteBP(0x410004A0);
-    fn_801B42B4(gInputLock);
-    fn_80170044(gMainView);
+    MemStats_Reset(gInputLock);
+    CameraStack_Pop(gMainView);
 }
 
 static void Session_SetupLevelCamera(GameSession* s) {
@@ -251,7 +251,7 @@ static void Session_SetupLevelCamera(GameSession* s) {
 
 // 0x80008544
 void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
-    if (!fn_801F525C()) fn_801F357C();
+    if (!fn_801F525C()) Movie_PumpPackets();
 
     s32 entryState = s->state;
     switch (entryState) {
@@ -389,7 +389,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             fn_8016195C(gFrameFx, 2, 0, 0);
             *(s32*)(WORLD_DATA() + 0x1F0) = 0;
         }
-        fn_801D5F98(*(f32*)(gWorldState + 0xC));
+        Fader_Update(*(f32*)(gWorldState + 0xC));
         if (sWorldReady && *(s32*)(gWorldState + 0x114) == 0 && MovieReady(s)) s->state = 8;
         break;
     }
@@ -398,7 +398,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         if (fn_80132C50(gWorldState)) break;
         RestoreFOV();
         lbl_805FB778 = 0;
-        fn_8007015C();
+        CurrentExperiment_Release();
         fn_8013244C(gWorldState);
         fn_80009748(s, s->level);
         fn_80129438(gWorldState);
@@ -426,7 +426,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
 
     fn_8016FB20(gMainView);
     fn_801F487C();
-    fn_80170044(gMainView);
+    CameraStack_Pop(gMainView);
 
     if (lbl_805FB1D4 > 0) {
         lbl_805FB1D4--;
@@ -451,10 +451,10 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
     if (gWorldState[4] && entryState != 3) {
         fn_8016FB20(gMainView);
         fn_800098F4(s, a, dt);
-        fn_80170044(gMainView);
+        CameraStack_Pop(gMainView);
     }
     fn_801F3BB8();
-    fn_801F401C();
+    Movie_FlushPackets();
 
     void* cam = s->camera;
     if (cam != NULL) {

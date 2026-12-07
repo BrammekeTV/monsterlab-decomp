@@ -9,7 +9,7 @@ extern "C" void fn_80184490(void*, void*, s32);
 extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
 extern "C" s32  fn_801EBBE0(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
-extern "C" void fn_8020A348(s32, u8*);
+extern "C" void SoundVoiceHandle_SetCallback(s32, u8*);
 extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
 extern "C" void RendQueue_WaitIdle(void);
 extern "C" void UIElement_GetParentScale(u8*, u8*);
@@ -29,7 +29,7 @@ extern u8 gCameraMatrixCopy[];
 extern "C" void fn_800A660C(u8* a3) {
     *(s32*)(a3 + 0x28C) = -1;
     *(u32*)(a3 + 0x15C) |= 0x600000;
-    fn_8020A348(-1, (u8*)fn_800A7960);
+    SoundVoiceHandle_SetCallback(-1, (u8*)fn_800A7960);
 }
 
 // 0x800D3D50

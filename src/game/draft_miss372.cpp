@@ -60,7 +60,7 @@ extern "C" {
 // 0x80139514
 // Records a collision shape (4 corner points, a flag word from the owner, and a mask test) in the
 // global 0x48-byte shape array. Returns 0 if the array (0x180 entries) is full, else 1.
-s32 fn_80139514(u8* arg0, u8* arg1) {
+s32 CollectedTriangles_Add(u8* arg0, u8* arg1) {
     s32 count = lbl_805FB330;
     if (count > 0x17F) {
         return 0;
@@ -117,7 +117,7 @@ s32 fn_80139514(u8* arg0, u8* arg1) {
 // 0x80161A28
 // Per-frame update of the effect manager: steps every active slot (0x40 slots of 0xD8 bytes)
 // by dt until it finishes (state 4) or the time runs out, then advances the fixed-step counter.
-void fn_80161A28(u8* arg0, f32 dt) {
+void EffectManager_Update(u8* arg0, f32 dt) {
     f32 rem;
     f32 zero;
 

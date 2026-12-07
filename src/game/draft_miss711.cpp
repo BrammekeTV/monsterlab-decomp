@@ -48,7 +48,7 @@ u32 AttachedEffects_FindRecord(u8* p, u32 hash);
 void AttachedEffects_Start(u8* p, u32 a, u32 b);
 
 void* MemAllocCounted(s32 n);
-void* fn_80209814(void* v);
+void* AudioListeners_Reset(void* v);
 void RobotEvolution_ResetHud(u8* p);
 
 void GrowJuiceWeaponBase_StartReload(u8* p);
@@ -56,11 +56,11 @@ s32 TrackPiece_PlaceAfter(s32 a, s32 b);
 
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
 
-// Voice handle for the sound effect: created on first use (see MemAllocCounted / fn_80209814).
+// Voice handle for the sound effect: created on first use (see MemAllocCounted / AudioListeners_Reset).
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = fn_80209814(h);
+        if (h != NULL) h = AudioListeners_Reset(h);
         gVoiceSfxHandle = h;
     }
 }

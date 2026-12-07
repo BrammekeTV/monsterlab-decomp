@@ -32,7 +32,7 @@ void   SelectionCallback_SetChoice(u8* p, u8* choice);
 f64    fn_8033ED6C(f64 x);
 u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 void*  fn_801EB94C(void* p);
-void   fn_801FF2A8(u8* audio, s32 handle);
+void   Audio_FreeSlotByHandle(u8* audio, s32 handle);
 }
 
 // Shared walk used by 0x800BE0B8, 0x800BF2AC and 0x800BF7F0: self+0x8C -> node list head
@@ -149,7 +149,7 @@ s32 fn_80187704(u8* table, s32 idx) {
 // 0x801D87B4
 // Queues one beam record (from, dir, colour, a, len, radius) on gQueuedBeamRecords, creating the
 // list on first use. The view argument is not read by the function.
-void fn_801D87B4(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius) {
+void Beam_Queue(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius) {
     if (gQueuedBeamRecords == NULL) {
         gQueuedBeamRecords = (u8*)MemAllocDefault(0x2C);
         if (gQueuedBeamRecords != NULL) {
@@ -174,7 +174,7 @@ void fn_801D87B4(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 
 // 0x801FF590
 // Releases every sound voice in the sound table whose record zone (signed halfword +0xE) equals
 // zone. gAudioBusy is held at 1 while it runs.
-void fn_801FF590(u8* audio, s32 zone) {
+void Audio_ReleaseZoneSounds(u8* audio, s32 zone) {
     s32 saved = gAudioBusy;
     gAudioBusy = 1;
     u8* entry = gSoundTable;
@@ -182,7 +182,7 @@ void fn_801FF590(u8* audio, s32 zone) {
         if (*(s32*)(entry + 0x10) != 0) {
             u8* rec = *(u8**)(entry + 0xC);
             if (rec != NULL && zone == *(s16*)(rec + 0xE)) {
-                fn_801FF2A8(audio, *(s32*)entry);
+                Audio_FreeSlotByHandle(audio, *(s32*)entry);
             }
         }
     }

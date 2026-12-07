@@ -24,7 +24,7 @@ void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 const char* FormatHashString(u32 hash);                                    // 0x801EB708
 
-void*  fn_80209814(void* v);                                          // 0x80209814
+void*  AudioListeners_Reset(void* v);                                          // 0x80209814
 u32    SoundVoice_IsActive(s32 handle);                                       // 0x8020A9A8
 
 u8*    MidiEventList_Init(u8* p);                                            // 0x8021F32C
@@ -85,7 +85,7 @@ static inline void ZoneObjAt(u8* res, s32 i, u8** obj, u8** rec) {
 static inline void EnsureVoiceHandle() {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = fn_80209814(h);
+        if (h != NULL) h = AudioListeners_Reset(h);
         gVoiceSfxHandle = h;
     }
 }

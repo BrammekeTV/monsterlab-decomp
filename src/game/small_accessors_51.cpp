@@ -40,7 +40,7 @@ extern "C" void SaveDoMerchantTrade(u8*);
 extern "C" void SaveDebugSetRank(u8*, s32);
 extern "C" s32 LoadingScreenTick(int, f32);
 extern "C" void HomeButtonIcon_SetEnabled(s32);
-extern "C" void fn_800E69EC(s32);
+extern "C" void ConversationHud_ShowInfo(s32);
 extern "C" void fn_801DFEA8(u8*, s32, s32);
 extern "C" s32 fn_801DFF00(u8*, u32);
 extern "C" u8* fn_801DFF3C(u8*, s32, s32);
@@ -66,7 +66,7 @@ extern "C" void FrameFx_FlagById(void*, s32);
 extern "C" void fn_80162A70(u8*);
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
 extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
-extern "C" void fn_8020A398(s32);
+extern "C" void SoundVoiceHandle_Release(s32);
 extern "C" void fn_8020B078(f32);
 extern "C" void fn_801B6EC8(void*, s32);
 extern "C" void fn_801FF908(u8*, s32);
@@ -333,7 +333,7 @@ void SetEnableHomeButtonDisableIcon(u32 a3) {
 
 // 0x800FA9FC
 void SetSpecialGameEvent(u32 a3) {
-    fn_800E69EC(a3 != 0);
+    ConversationHud_ShowInfo(a3 != 0);
 }
 
 // Save and journal wrappers.
@@ -716,7 +716,7 @@ void PlayGlobalGroupSoundWithEffect_NoLoad(u32 a3, s32 a4) {  // lint:ok callers
 // 0x801DC298
 void StopGlobalLoopingGroupSound(void) {
     if (gLoopingGroupSoundHandle == -1) return;
-    fn_8020A398(gLoopingGroupSoundHandle);
+    SoundVoiceHandle_Release(gLoopingGroupSoundHandle);
 }
 
 // 0x801DC31C

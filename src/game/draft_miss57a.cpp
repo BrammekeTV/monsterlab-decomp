@@ -27,7 +27,7 @@ void   fn_80169854(void* a, void* b); // 0x80169854
 void   fn_801B1778(void* p, s32 a);  // 0x801B1778
 u8*    PositionDetector_Construct(u8* p, s32 a);    // 0x801B35C8
 void*  MemAllocCounted(s32 n);           // 0x801D40E0
-void*  fn_80209814(void* v);         // 0x80209814
+void*  AudioListeners_Reset(void* v);         // 0x80209814
 s32    SoundVoice_IsActive(s32 id);          // 0x8020A9A8
 }
 
@@ -205,7 +205,7 @@ void PlayHealthRecoverySound(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) {
-            v = fn_80209814(v);
+            v = AudioListeners_Reset(v);
         }
         gVoiceSfxHandle = v;
     }
@@ -215,7 +215,7 @@ void PlayHealthRecoverySound(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) {
-            v = fn_80209814(v);
+            v = AudioListeners_Reset(v);
         }
         gVoiceSfxHandle = v;
     }

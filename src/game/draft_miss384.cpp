@@ -278,7 +278,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
 // Film grain overlay: builds two 32x32 grain textures on first use, flips between them (and
 // regenerates the other through FilmGrain_FillNoise) every arg1[4] seconds, then tiles the screen with
 // 32x32-pixel quads of random texture offset tinted by arg1[8..0x14] and alpha arg1[0x18]/arg1[0].
-void fn_801649B4(u8* arg0, u8* arg1) {
+void FilmGrain_Draw(u8* arg0, u8* arg1) {
     if (!(*(f32*)(arg1 + 0x18) > 0.0f)) return;
 
     if (arg1[0x20] == 0) {

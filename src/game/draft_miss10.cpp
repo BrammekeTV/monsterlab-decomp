@@ -10,7 +10,7 @@ int         SysSprintf(char* buf, const char* fmt, ...);
 void        fn_801609CC(u8* p, s32 h);                                          // 0x801609CC
 void        fn_8016E304(void* cam);                                             // 0x8016E304
 void        fn_8016FB20(void*);                                                 // 0x8016FB20
-void        fn_80170044(void*);                                                 // 0x80170044
+void        CameraStack_Pop(void*);                                                 // 0x80170044
 void        AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);       // 0x8018B2CC
 
 s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
@@ -25,7 +25,7 @@ void        NodePool_FreeItem(void* list, void* item);                          
 u32         fn_801F38F8(u8* a3);                                                // 0x801F38F8
 void        fn_801F5E48(void* a, s32 b);                                        // 0x801F5E48
 void        fn_801F5E4C(void* a, s32 b);                                        // 0x801F5E4C
-void        fn_8020A398(s32 handle);                                            // 0x8020A398
+void        SoundVoiceHandle_Release(s32 handle);                                            // 0x8020A398
 
 extern s32 gScreenHeight;           // 0x805F938C
 extern s32 gScreenWidth;            // 0x805F9388
@@ -153,7 +153,7 @@ void Entity_StopLoopingSound(u8* p) {
                 }
             }
         }
-        fn_8020A398(*(s32*)(p + 0xac));
+        SoundVoiceHandle_Release(*(s32*)(p + 0xac));
         *(s32*)(p + 0xac) = -1;
     }
 }
@@ -394,14 +394,14 @@ void Fader_Start(u8 mode, f32 dur) {
 
 // 0x801D66C4
 // Sets the main view aspect pair (a, b); re-initializes the camera if it changed and saves the pair.
-void fn_801D66C4(f32 a, f32 b) {
+void Camera_SetAspect(f32 a, f32 b) {
     if (lbl_805FB804 != a || lbl_805FB808 != b) {
         s32 redo = 0;
         lbl_805FB804 = a;
         lbl_805FB808 = b;
         if (gCurrentCamera != NULL) {
             redo = 1;
-            fn_80170044(lbl_805FB75C);
+            CameraStack_Pop(lbl_805FB75C);
         }
         *(f32*)(lbl_805FB75C + 0x194) = a;
         *(f32*)(lbl_805FB75C + 0x198) = b;
@@ -416,7 +416,7 @@ void fn_801D66C4(f32 a, f32 b) {
 
 // 0x801ED130
 // Frees the effect item in each of the 8 slots of every 0xC8-byte row, clearing the slot fields.
-void fn_801ED130(u8* p) {
+void EffectRows_FreeAllItems(u8* p) {
     s32 row = 0;
     s32 rowOff = 0;
     while (row < *(s32*)(p + 0x0)) {
@@ -453,7 +453,7 @@ u8* fn_801EF894(u8* p) {
 // 0x801F2C10
 // Inserts a key into the sorted queue (max 10 entries, ordered by byte 2 of the key, then tagged with a serial in
 // the low byte). Returns the stored entry, or lbl_805FB9F0 if the queue is full.
-u32 fn_801F2C10(u32 key) {
+u32 EventQueue_InsertSorted(u32 key) {
     fn_801F5E4C(lbl_804DD168, 0);
     s32 n = gEventQueueCount;
     if ((u32)n == 0xa) {
@@ -500,7 +500,7 @@ u32 fn_801F2C10(u32 key) {
 // 0x801FF2A8
 // Frees a sound slot by handle (index in the high half, serial in the low half): detaches the owner handle,
 // stops the voice, and resets the slot record.
-void fn_801FF2A8(u8* self, s32 handle) {
+void Audio_FreeSlotByHandle(u8* self, s32 handle) {
     s32 saved = gAudioBusy;
     gAudioBusy = 1;
     if (handle == -1) {

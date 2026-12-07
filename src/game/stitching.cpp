@@ -84,7 +84,7 @@ extern f32 lbl_805FE518;                                          // 2/pi
 
 void*       MemAllocCounted(s32 n);                                   // 0x801D40E0
 
-void*       fn_80209814(void* v);                                 // 0x80209814
+void*       AudioListeners_Reset(void* v);                                 // 0x80209814
 
 s32         PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
 
@@ -431,7 +431,7 @@ void Stitching_Bug_StartSkitterSound(void* a0, u32 a1) {
     if (gSkitterSoundHandle != -1) return;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     gSkitterSoundHandle = PlaySound(a1, 0, 0, 0, 0, 0);
@@ -446,7 +446,7 @@ void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
     if (gEatingSoundHandle != -1) return;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     gEatingSoundHandle = PlaySound(a1, 0, 0, 0, 0, 0);

@@ -69,10 +69,10 @@ void  AstralRift_UpdatePickupSpawn(u8* p, f32 dt);                              
 void  AstralRift_SpinRings(u8* p, f32 dt);                                             // 0x8009AEA0
 void  AstralAvatar_Update(void* h, f32 t);                                            // 0x8009C618
 void  fn_800C176C(f32* out, u8* obj);                                         // 0x800C176C
-u8*   fn_800E4D7C(u32 a0);                                                    // 0x800E4D7C
+u8*   World_FindObjectKind15(u32 a0);                                                    // 0x800E4D7C
 
 void* MemAllocCounted(s32 n);                                                     // 0x801D40E0
-void* fn_80209814(void* v);                                                   // 0x80209814
+void* AudioListeners_Reset(void* v);                                                   // 0x80209814
 
 s32 fn_800B66F0(u8* p, s32 mode);                                           // 0x800B66F0
 
@@ -93,7 +93,7 @@ void fn_8009A7C4(u8* arg0) {
     *(void**)(arg0 + 0x1A8) = WorldFindLocator(gWorldState, 0x4B4EC4BAU);
     void* loc3 = WorldFindLocator(gWorldState, 0xD2479500U);
     *(void**)(arg0 + 0x1AC) = loc3;
-    // Last r3 value of the locator lookups; passed through to fn_800E4D7C below.
+    // Last r3 value of the locator lookups; passed through to World_FindObjectKind15 below.
     intptr_t lastRet = (intptr_t)loc3;
     f32 zero = lbl_805FDC50;
     for (s32 k = 0; k < 3; k++) {
@@ -109,7 +109,7 @@ void fn_8009A7C4(u8* arg0) {
         }
     }
     *(f32*)(arg0 + 0x1BC) = zero;
-    *(u8*)(fn_800E4D7C((u32)lastRet) + 0x54) = 0;
+    *(u8*)(World_FindObjectKind15((u32)lastRet) + 0x54) = 0;
     *(u8*)((u8*)AstralRift_FindFollowCamera(arg0) + 0x54) = 1;
     u8* ch = (u8*)CharacterFind(0x6D235EC6);
     ScopedLock lock;
@@ -187,7 +187,7 @@ void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     if ((a4 * a0) < lbl_805FE178 && fabsf(a0 - a4) > lbl_805FE1A0) {
         if (gVoiceSfxHandle == NULL) {
             void* h = MemAllocCounted(1);
-            if (h != NULL) h = fn_80209814(h);
+            if (h != NULL) h = AudioListeners_Reset(h);
             gVoiceSfxHandle = h;
         }
         PlaySound(0x42A93043U, 0, 0, 0, 0, 1);

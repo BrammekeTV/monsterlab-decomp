@@ -47,7 +47,7 @@ u8* GetGlobalSettings(void);                                    // 0x801D2BF8
 void* IdPoolNext(void* pool);                                   // 0x801E6EB0
 void ZoneSlotInit(void* slot);                                  // 0x801F2B40
 s32 fn_80133134(void* world, s32 zone);                         // 0x80133134
-void fn_8013786C(u8* world, s32 slot);                          // 0x8013786C
+void World_FinishZoneLoad(u8* world, s32 slot);                          // 0x8013786C
 void fn_801360BC(u8* world, s32 slot, s32 arg);                 // 0x801360BC
 s32 fn_801E5E90(u8* pool, void* idp);                           // 0x801E5E90
 void fn_801F3BB8(void);                                         // 0x801F3BB8
@@ -101,7 +101,7 @@ extern "C" {
 // 0x80170044
 // Pops the camera stack, sets the projection and builds the inverse view matrix from the
 // camera's 3x3 basis (+0x00..0x20, rows normalised) and translation (+0x24..0x2C) into +0x90..0xBC.
-void fn_80170044(void* unused) {
+void CameraStack_Pop(void* unused) {
     s32 depth = gCameraStackDepth - 1;
     gCameraStackDepth = depth;
     u8* cam = gCameraStack[depth];
@@ -186,7 +186,7 @@ static s32 RingCount(void) {
 // 0x801F357C
 // Movie streaming pump: keeps a ring of 0x400-byte slots filled while the movie player is
 // ready, throttling (lbl_805FB994) when the ring runs low/high, and grabs the next free slot.
-void fn_801F357C(void) {
+void Movie_PumpPackets(void) {
     if (lbl_805FB970 == 0) return;
     if (lbl_805FB974 == 0) return;
     if (gMovieCurrentTarget == NULL) return;
@@ -599,7 +599,7 @@ static s32 ZoneResourceTotal(void) {
 // 0x801384B0
 // (Re)initialises zone slot arg1 of the world: loads its zone resource if needed, then runs the
 // per-kind setup (kind 0/2 reset, 1 allocate a fresh id, 3/4 and 6 run the zone scripts).
-void fn_801384B0(u8* arg0, s32 arg1, s32 arg2) {
+void World_InitZoneSlot(u8* arg0, s32 arg1, s32 arg2) {
     s32 ok = 0;
     if (arg1 >= 0 && arg1 < ZoneSlotTotal()) ok = 1;
     u8* slot;
@@ -639,7 +639,7 @@ void fn_801384B0(u8* arg0, s32 arg1, s32 arg2) {
         fn_801360BC(arg0, arg1, arg2);
         break;
     case 6:
-        fn_8013786C(arg0, arg1);
+        World_FinishZoneLoad(arg0, arg1);
         fn_801360BC(arg0, arg1, arg2);
         break;
     default:

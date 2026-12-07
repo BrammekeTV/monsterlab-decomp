@@ -203,7 +203,7 @@ u8* TextVar_SaveBlocksNeeded(void) {
 // 0x8005224C
 // Clears the scratch buffer and fills it with the difference between the gLab counter at +0x68
 // and the save block counter at +0x128. Returns the buffer.
-u8* fn_8005224C(void) {
+u8* TextVar_LabCounterDiff(void) {
     memset(gTextVarScratch, 0, 0x80);
     s32 v = 0;
     if (gLab != 0) {

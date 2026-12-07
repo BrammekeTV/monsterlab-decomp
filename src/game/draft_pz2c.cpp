@@ -60,7 +60,7 @@ void fn_80203DE8(u8* arg0, u8* arg1) {
 // 0x80204978
 // Opens the named file in read-binary mode and, if that works, reads one item and closes it.
 // Otherwise calls the function stored in gDiscAttentionCallback with 0 (when it is set).
-void fn_80204978(const char* name) {
+void ReadFileOrReportDisc(const char* name) {
     u8 file[0x60];      // file handle block (size from the stack frame)
     s32 sp8;
 

@@ -12,7 +12,7 @@ typedef void (*VFnU)(void*, u32);
 
 extern "C" {
 void    operator_delete(void* p);                                // 0x801D426C
-void    fn_8018D2B8(const char* fmt, ...);                       // 0x8018D2B8 (debug log)
+void    UILogDebugf(const char* fmt, ...);                       // 0x8018D2B8 (debug log)
 void    UIFree(void* p);                                    // 0x8018D4CC (free)
 s32     UISlider_Free(void* p);                                    // 0x801954E4 (frees child at +0x10, then obj)
 void*   UIAssetMgr_GetModel(void* obj, char* name, u32 arg);                                   // 0x8019B008
@@ -224,7 +224,7 @@ void UISetProgress(void* obj, f32 t) {
         t = hi;
     }
     if (hi == lo) {
-        fn_8018D2B8(lbl_80383190);
+        UILogDebugf(lbl_80383190);
     } else {
         *(f32*)(o + 0x140) = (t - lo) / (hi - lo);
     }
