@@ -36,14 +36,14 @@ void  fn_801455E0(f32* out, u8* quat);                     // 0x801455E0
 s32   SphereGraph_TestSegments(u8* a, f32* pos, f32* out, f32 f1);              // 0x800DE678
 s32   WorldGetPhase(void* world);                                   // 0x800D83A8
 s32   fn_800517C0(void);                                            // 0x800517C0
-void  fn_800E6468(void* rec, f32 dt);                               // 0x800E6468
+void  TexturePopup_Update(void* rec, f32 dt);                               // 0x800E6468
 s32   fn_80109A0C(s32 id);                                            // 0x80109A0C
-s32   fn_80109600(void* p);                                         // 0x80109600
+s32   TextureLoadQueue_Poll(void* p);                                         // 0x80109600
 s32   fn_801098DC(s32 a0);                                          // 0x801098DC
 BOOL  ScreenSet_HasScreen(void* set, void* w);                              // 0x80198C34
 void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
 void  TextureRelease(void* tex);                                    // 0x80184028
-void  fn_800E6A84(s32 arg0);                                        // 0x800E6A84
+void  TexturePopup_Close(s32 arg0);                                        // 0x800E6A84
 // PROTOS-END
 }
 
@@ -585,12 +585,12 @@ void fn_800E6360(f32 dt) {
         run = 1;
     }
     if (run != 0) {
-        fn_800E6468(lbl_805FB1C8, dt);
+        TexturePopup_Update(lbl_805FB1C8, dt);
     } else {
-        fn_800E6A84(0);
+        TexturePopup_Close(0);
     }
     if (*(s32*)((u8*)lbl_805FB1C8 + 0xc) != 0 && fn_80109A0C(*(s32*)((u8*)lbl_805FB1C8 + 0xc)) == 0
-        && fn_80109600((u8*)lbl_805FB1C8 + 0xc) != 0) {
+        && TextureLoadQueue_Poll((u8*)lbl_805FB1C8 + 0xc) != 0) {
         u8* r = (u8*)lbl_805FB1C8;
         *(s32*)(r + 0x8) = *(s32*)(r + 0xc);
         *(s32*)((u8*)lbl_805FB1C8 + 0xc) = 0;
@@ -600,7 +600,7 @@ void fn_800E6360(f32 dt) {
 // 0x800E6A84
 // Closes the popup screen if open, clears the flag bytes (+0x11, and +0x10 if arg0), drops the
 // texture reference at +0 and releases the handle at +4.
-void fn_800E6A84(s32 arg0) {
+void TexturePopup_Close(s32 arg0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         void* w = ScreenSetFindWidget(set, 0x353388F2u);

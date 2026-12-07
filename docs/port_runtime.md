@@ -107,7 +107,7 @@ What boots today, with the retail PAL disc:
    are allocated from the engine heap.
 7. The rest of `EngineInit`: `SgInit`, the two built-in font textures (palette conversion and
    GX tiling), the first `RendBeginFrame`, and the layer set-up of `SetRenderEnabled`.
-8. `GameStart`: the subsystem set-up (`fn_8000E488`), whose audio part runs on stubs. The disc
+8. `GameStart`: the subsystem set-up (`Engine_BootSetup`), whose audio part runs on stubs. The disc
    queue opens **`catalog.sir`**, reads it to `0x90400000`, and the file layer converts it
    (6,394 sections in 59 files); the loader then opens all 59 `.sir` files.
 9. `global_binary.sir`: header (4 KB) and image (1.1 MB to `0x90400000`) are read through
@@ -289,7 +289,7 @@ so in a comment. When an SDK function is renamed with `tools/rename.py`, the def
 | SC | fixed answers: 16:9, English, 60 Hz on, progressive off |
 | GX | nothing is drawn. The state calls (about 80 so far: viewport, scissor, copy filter, matrices, blend, depth, vertex formats...) are recorded in `gPortGx` (`port.h`) for a later renderer. A display list handed to the graphics processor (`GXSetGPFifo`) is answered with the draw-done interrupt; its commands are not executed and draw-sync tokens are not delivered |
 | MTX | `PSMTXIdentity` |
-| Hardware registers | `0xCC000000`-`0xCC00FFFF` is plain memory: generated code writes the GX write-gather pipe (`0xCC008000`) and reads PI/VI registers by address. Writes are lost. One register is kept up to date: the FIFO write pointer at `0xCC003014` follows the pipe (`port_gx.cpp`), because the game reads it to see how full the display list it is recording is (`fn_8015BA30`) and moves on to the next list when it is nearly full |
+| Hardware registers | `0xCC000000`-`0xCC00FFFF` is plain memory: generated code writes the GX write-gather pipe (`0xCC008000`) and reads PI/VI registers by address. Writes are lost. One register is kept up to date: the FIFO write pointer at `0xCC003014` follows the pipe (`port_gx.cpp`), because the game reads it to see how full the display list it is recording is (`DisplayList_BytesWritten`) and moves on to the next list when it is nearly full |
 | WPAD, KPAD | `KPADRead` / `WPADProbe` (`port_input.cpp`): a Wii Remote with a Nunchuk on channel 0, nothing on 1 to 3. Keyboard and mouse (while the window has the focus), the first XInput pad (only with a window) and `--press` give the buttons, the Nunchuk stick and the pointer; the bindings are one table, `gPortBindings` (`include/port/port_input.h`) |
 | AI, AX | stubs |
 | MSL | `__register_global_object`, array construction helpers, `ceil_`; the standard C functions come from the Windows C runtime |
@@ -448,7 +448,7 @@ Not done: fog, Z textures, lines and points (counted as skipped draws), mipmaps,
 filter and gamma, the dynamic indirect matrices, specular lights.
 
 **Byte order of texture data.** Texture pixels and palettes are decoded as console bytes: that
-is what the disc data is. Textures the game builds at run time (`fn_80149B4C` for the built-in
+is what the disc data is. Textures the game builds at run time (`Image_Init4bppSwapped` for the built-in
 font, the palette conversion, `fn_8015AB70`) are in host order and would come out wrong; the
 code that produces them has to write console order on PC. Not done yet.
 

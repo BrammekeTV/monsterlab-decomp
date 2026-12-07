@@ -10,8 +10,8 @@ extern "C++" ScriptFunc gScriptFuncs[];   // 0x80484230
 extern "C++" u8 sRendDLs[];               // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
-s32  fn_8015BA30(void* p);                                              // 0x8015BA30
-void fn_8014DE68(void);                                                 // 0x8014DE68
+s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
+void Rend_NextDisplayList(void);                                                 // 0x8014DE68
 void fn_80151E38(s32 quads, void* verts);                               // 0x80151E38
 void fn_801EBA20(void* list, void* item);                               // 0x801EBA20
 void fn_801D79D4(u8* self, u8* node, u8* vec, s32 a, u8 b, f32 c, f32 d);  // 0x801D79D4
@@ -47,8 +47,8 @@ s32 fn_800DB944(f32* out, u8* obj) {
 
 // Checks the render budget for the current display-list record; flushes if it is over.
 static void CheckRendBudget(void) {
-    if (lbl_805FB4C0 != 0 && (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
-        fn_8014DE68();
+    if (lbl_805FB4C0 != 0 && (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
+        Rend_NextDisplayList();
     }
 }
 

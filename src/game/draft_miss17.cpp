@@ -17,7 +17,7 @@ s32    WorldGetPhase(void* world);                                              
 void   WorldSendEvent(void* world, s32 id, int a, int b, int c);                               // 0x800D87EC
 u8*    fn_80021750(void);                                                                      // 0x80021750
 
-void   fn_8001D718(u8* mgr, s32 index, u8* slot);                                              // 0x8001D718
+void   LT_UpdateSlotPart(u8* mgr, s32 index, u8* slot);                                              // 0x8001D718
 void   CharacterDamageAllParts(void* mon, s32 kind);                                                       // 0x8004DE74
 
 s32    fn_80062C38(u8* a);                                                                     // 0x80062C38
@@ -65,7 +65,7 @@ void ClearMonster(void) {
     for (s32 i = 0; i < 5; i++) {
         u8* slot = lbl_805FAF78 + off;
         *(s32*)(slot + 0x198) = *(s32*)(slot + 0x1A0) - 1;
-        fn_8001D718(lbl_805FAF78, i, slot);
+        LT_UpdateSlotPart(lbl_805FAF78, i, slot);
         off += 0x1A4;
     }
 }

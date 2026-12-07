@@ -62,7 +62,7 @@ extern "C" void fn_800109C4(void) {
     __register_global_object(lbl_803C4288 + 0x10, (void (*)(void*))fn_80010AC0, lbl_803C4288);
     fn_80142500(lbl_805FAEC0);
 
-    // 0x803C44A0: sizes in bytes, copied into the global settings by fn_8000E488. The first is
+    // 0x803C44A0: sizes in bytes, copied into the global settings by Engine_BootSetup. The first is
     // the room for global_binary.sir at 0x90400000.
     u32* sizes = (u32*)(lbl_803C4288 + 0x218);
     sizes[0] = 0x140000;

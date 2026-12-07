@@ -159,7 +159,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   the halo is widest at the console's resolution.
   **Pose** (monster parts): a part's zone carries its animation set (hundreds of clips). The picker lists them by name
   (the hashes resolved with the game's naming pattern, `<limb>_<animset>[_s_<limb>_<animset>]_<action>`), with a time
-  slider and "play". The skeleton goes through the game's player and bone walk (`fn_8016A788`, `Skeleton_BuildBoneMatrices`) and the
+  slider and "play". The skeleton goes through the game's player and bone walk (`AnimTrack_Sample`, `Skeleton_BuildBoneMatrices`) and the
   palette is made by `fn_801704F8`. A part opens in its "hanging" or "idlereg" clip. A part's own space has its up along
   +z (the monster's bone stands it up), so the view turns it upright. `PORT_MODTOOL_ANIM=<name>` and
   `PORT_MODTOOL_TIME=<seconds>` pick a pose for headless captures, `PORT_MODTOOL_NOGLOW=1` unticks the glow.

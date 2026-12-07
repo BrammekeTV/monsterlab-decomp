@@ -194,7 +194,7 @@ void fn_800B4664(u8* arg0, f32 dt) {
 // sends the hit/miss event to the matching listener, reflects the direction (arg2) about the
 // normal into arg4 and blends in the shape's travel vector (+0x140..+0x154), capping the
 // result at length 12.  Returns 1 when a contact was found.  *arg5 is set to 1 for shape 3.
-s32 fn_800C0168(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
+s32 MysticBrewProjectile_Bounce(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
     if (arg1 == NULL) return 0;
     *arg5 = 0;
     if (*(s32*)arg0 == 3) *arg5 = 1;

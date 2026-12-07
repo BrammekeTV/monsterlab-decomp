@@ -17,7 +17,7 @@
 
 u32* PortPngRead(const char* path, u32* outW, u32* outH, const char** why);   // port_png.cpp
 extern "C" u8* fn_801840E4(u8* list, u8** cur, const char* nameOverride);        // 0x801840E4 (draft_miss93.cpp)
-extern "C" void fn_8016964C(u8* list, u8* tex);                              // 0x8016964C
+extern "C" void TextureOwner_ReleaseSlot(u8* list, u8* tex);                              // 0x8016964C
 extern "C" u8* fn_8016A08C(const char* name);                                // 0x8016A08C: a loaded texture by name
 extern "C" void DCFlushRange(void* addr, u32 size);
 extern "C" u8* lbl_805FB5A8;                                                 // the shared texture list
@@ -119,7 +119,7 @@ extern "C" u8* PortModIcon(const char* name) {
     free(rgba);
     u8* cur = (u8*)buf.data();
     u8* tex = fn_801840E4(NULL, &cur, name);
-    if (tex) { fn_8016964C(lbl_805FB5A8, tex); Remember(name); }   // as TextureLoadShared does with a loaded one
+    if (tex) { TextureOwner_ReleaseSlot(lbl_805FB5A8, tex); Remember(name); }   // as TextureLoadShared does with a loaded one
     PortLog("mods: icon %s from %s (%ux%u)", name, path.c_str(), w, h);
     return tex;
 }

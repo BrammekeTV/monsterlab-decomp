@@ -38,13 +38,13 @@ void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);     // 0x800C11A4 (cro
 void  fn_8010AB3C(void);                                        // 0x8010AB3C
 void  fn_8010AB70(void);                                        // 0x8010AB70
 void  fn_80149094(Vec3* out);                                   // 0x80149094
-void  fn_8014DE68(void);                                        // 0x8014DE68
+void  Rend_NextDisplayList(void);                                        // 0x8014DE68
 void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
 void   fn_80151644(s32 a, s32 b, u8* quad);                      // 0x80151644
 void  fn_80154318(void);                                        // 0x80154318
 void  fn_80155724(u8* m);                                       // 0x80155724
-s32   fn_8015BA30(void* p);                                     // 0x8015BA30
+s32   DisplayList_BytesWritten(void* p);                                     // 0x8015BA30
 u8*   fn_8016EB20(u8* m);                                       // 0x8016EB20 (returns its argument)
 u8*   fn_8016EB4C(u8* m);                                       // 0x8016EB4C (returns m + 0x18)
 void  fn_80174A24(u8* p, u32 color);                            // 0x80174A24
@@ -375,8 +375,8 @@ void fn_801E2BB4(u8* arg0) {
 
     u8* f = *(u8**)(arg0 + 0x34);
     if (f != NULL) {
-        if (lbl_805FB4C0 != 0 && fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
-            fn_8014DE68();
+        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+            Rend_NextDisplayList();
         }
         if (!(lbl_805FB50C & 2)) {
             lbl_805FB50C = lbl_805FB50C | 2;

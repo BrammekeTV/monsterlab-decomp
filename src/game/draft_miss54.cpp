@@ -159,10 +159,10 @@ void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
 }
 
 // 0x800A59BC
-// std::map-style node insert (as fn_800A29BC for another tree type): allocates a 0x14-byte
+// std::map-style node insert (as CastleSaw_TreeInsertNode for another tree type): allocates a 0x14-byte
 // node under `parent` (left if `left` else right), copies the 8-byte value, bumps the count,
 // rebalances via CastleSaw_TreeInsertFixup and optionally records it as root.
-u8* fn_800A59BC(u8* tree, u8* parent, u8 left, u8 setRoot, void* value) {
+u8* SawPathTree_InsertNode(u8* tree, u8* parent, u8 left, u8 setRoot, void* value) {
     if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
         fn_80336BF8(__files + 0xA0, "tree::insert length error");
         fn_8033B09C();

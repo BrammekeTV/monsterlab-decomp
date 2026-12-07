@@ -17,7 +17,7 @@ void  EntitySyncTransform(void* entity, int a);                // 0x801B4F4C
 
 u32   StringHash(const char* s);
 
-void  fn_8001D4FC(u8* mgr);                                    // 0x8001D4FC
+void  LT_RefreshSlotHighlights(u8* mgr);                                    // 0x8001D4FC
 void  LimbRelease(u8* p);                                      // 0x8003DCE0
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
@@ -30,10 +30,10 @@ void  fn_8014474C(u8* src, f32* out);                          // 0x8014474C
 
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);            // 0x80145F9C
 void  fn_801542DC(void);                                       // 0x801542DC
-s32   fn_8015BA30(void* p);                                    // 0x8015BA30
+s32   DisplayList_BytesWritten(void* p);                                    // 0x8015BA30
 void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
-void  fn_8016A3F8(u8* p);                                      // 0x8016A3F8
-void  fn_8016A43C(u8* p);                                      // 0x8016A43C
+void  AnimTrack_ResolveKeyPointers(u8* p);                                      // 0x8016A3F8
+void  AnimTrack_SeekKeys(u8* p);                                      // 0x8016A43C
 void  fn_8016A570(u8* p);                                      // 0x8016A570
 void  fn_8016B478(u8* player, u8* track);                      // 0x8016B478
 u8*   fn_8016B50C(void* a, s32 b);                             // 0x8016B50C
@@ -176,7 +176,7 @@ static void LightningSlotClear(u8* mgr, s32 idx) {
 // (+0x198) differs from the applied one (+0x19C) swaps the slot's part: the old one is released
 // (unless it is one of the five preset parts), the new one is created with LimbSpawnForPart and the
 // slot object's flags updated (bit 1 cleared/set, 0x8000 set). Slot stride 0x1A4, list at +8.
-void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
+void LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot) {
     s32 allLoaded = 1;
     for (s32 i = 0; i < lbl_805FB034; i++) {
         if (lbl_803C4E28[i] == 0) allLoaded = 0;
@@ -262,7 +262,7 @@ void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
         }
         *(u32*)(*(u8**)(obj + 4) + 0x20) |= 2;
         *(u32*)(*(u8**)(*(u8**)(sl + 0x1A8) + 4) + 0x20) |= 0x8000;
-        if (lbl_805FAF78 != NULL) fn_8001D4FC(lbl_805FAF78);
+        if (lbl_805FAF78 != NULL) LT_RefreshSlotHighlights(lbl_805FAF78);
     }
     lbl_805FAF78[0xA8C] = 0;
     *(s32*)(sl + 0x19C) = *(s32*)(sl + 0x198);
@@ -273,7 +273,7 @@ void fn_8001D718(u8* mgr, s32 idx, u8* slot) {
 // marks it done): resets the 3x4 matrix at +0x58 and snapshots +0xE8 into +0x88. Makes sure the
 // current display list has room (ends and submits it, starts the next one) and writes the
 // transposed matrix as a GX matrix load (cmd 0x10, reg 0x0B, 12 floats).
-void fn_80155D70(void) {
+void Rend_LoadIdentityMatrix(void) {
     if (lbl_805FB510 == 1.0f) return;
     f32* m58 = (f32*)(lbl_80400FF0 + 0x58);
     f32* m88 = (f32*)(lbl_80400FF0 + 0x88);
@@ -294,7 +294,7 @@ void fn_80155D70(void) {
     m58[10] = 0.0f;
     m58[11] = 0.0f;
     for (s32 i = 0; i < 12; i++) m88[i] = mE8[i];
-    if (fn_8015BA30(dls + lbl_805FB4BC * 0x94) + 0x10FC > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(dls + lbl_805FB4BC * 0x94) + 0x10FC > lbl_805FB4C8) {
         if (lbl_805FB4C0 != 0) {
             RendDLEnd((RendDL*)(dls + lbl_805FB4BC * 0x94));
             s32 rem = 0x24000 - lbl_805FB4C8;
@@ -342,7 +342,7 @@ void fn_80155D70(void) {
             lbl_805FB4D0 = RendDLGetBase((RendDL*)(dls + lbl_805FB4BC * 0x94));
             lbl_805FB4EC = lbl_805FB4EC - 1;
         }
-        fn_8015BA30(dls + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(dls + lbl_805FB4BC * 0x94);
     }
     f32* out = (f32*)(lbl_80400FF0 + 0x10);
     out[0] = m88[0];
@@ -371,7 +371,7 @@ void fn_80155D70(void) {
 // decoded and, when the next sample is later (+0x16 > +0x6), blended with it through
 // fn_80145F9C. The 0x1C-byte result (pos 3 floats + quat 4 floats) goes to the output array at
 // +offset(+8). Mode 1: copies one word per key (key+4) to the output array (0xC stride, +8).
-void fn_8016A788(u8* a) {
+void AnimTrack_Sample(u8* a) {
     s32 mode = *(s32*)(a + 4);
     if (mode == 1) {
         u8** keys = (u8**)(a + 0x28);
@@ -463,8 +463,8 @@ static void AnimPlayerBind(u8* dst, u8* src) {
     *(f32*)(dst + 0x24) = 0.0f;
     *(s32*)(dst + 0x1C) = 0;
     fn_8016A570(dst);
-    fn_8016A3F8(dst);
-    fn_8016A788(dst);
+    AnimTrack_ResolveKeyPointers(dst);
+    AnimTrack_Sample(dst);
 }
 
 // 0x8018B2CC
@@ -544,9 +544,9 @@ void fn_8018B2CC(u8* obj, u8* clip, s32 a, s32 b, f32 c, f32 d) {
             while (ph > *(f32*)(trk2 + 0x20)) ph -= *(f32*)(trk2 + 0x20);
             *(f32*)(tp + 0x24) = ph;
             *(s32*)(tp + 0x1C) = 0;
-            if (ph < oldT) fn_8016A3F8(tp);
-            fn_8016A43C(tp);
-            fn_8016A788(tp);
+            if (ph < oldT) AnimTrack_ResolveKeyPointers(tp);
+            AnimTrack_SeekKeys(tp);
+            AnimTrack_Sample(tp);
             fn_8018A948(obj, 0.0f);
         } else {
             AnimPlayerBind(*(u8**)(*(u8**)obj + 0x14), clip);

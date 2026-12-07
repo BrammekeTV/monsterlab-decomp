@@ -6,7 +6,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_8001FCA8(u8* p);           // 0x8001FCA8 (input source update, result stored at +4)
+void InputSource_Update(u8* p);           // 0x8001FCA8 (input source update, result stored at +4)
 
 extern u8 lbl_805FC8C8[];          // 0x805FC8C8 (0.0f)
 
@@ -87,7 +87,7 @@ void InputStageList_Construct(u8* list) {
 void InputStageReleaseAll_Update(u8* p) {
     *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
-        fn_8001FCA8(p + 0xC + i * 0xC);
+        InputSource_Update(p + 0xC + i * 0xC);
         *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
     }
     f32 zero = *(f32*)lbl_805FC8C8;
@@ -105,7 +105,7 @@ void InputStageReleaseAll_Update(u8* p) {
 void InputStageAnalog_Update(u8* p) {
     *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
-        fn_8001FCA8(p + 0xC + i * 0xC);
+        InputSource_Update(p + 0xC + i * 0xC);
         *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
     }
     f32 zero = *(f32*)lbl_805FC8C8;
@@ -142,7 +142,7 @@ void InputStageAnalog_Update(u8* p) {
 void InputStagePressAll_Update(u8* p) {
     *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
-        fn_8001FCA8(p + 0xC + i * 0xC);
+        InputSource_Update(p + 0xC + i * 0xC);
         *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
     }
     f32 zero = *(f32*)lbl_805FC8C8;
@@ -160,8 +160,8 @@ void InputStagePressAll_Update(u8* p) {
 // +4 reports the first one's value once the second is pressed while the first is released.
 void InputStageAlternate_Update(u8* p) {
     u8 pressed[2] = {0, 0};
-    fn_8001FCA8(p + 0xC);
-    fn_8001FCA8(p + 0x18);
+    InputSource_Update(p + 0xC);
+    InputSource_Update(p + 0x18);
     f32 zero = *(f32*)lbl_805FC8C8;
     if (zero != *(f32*)(p + 0x10) && zero == *(f32*)(p + 0x54)) pressed[0] = 1;
     zero = *(f32*)lbl_805FC8C8;
@@ -208,10 +208,10 @@ void InputStageRotateA_Update(u8* p, f32 dt) {
         *(f32*)(p + 0x54) = *(f32*)lbl_805FC8C8;
     }
     *(f32*)(p + 0x58) = *(f32*)(p + 0x58) + dt;
-    fn_8001FCA8(p + 0xC);
-    fn_8001FCA8(p + 0x18);
-    fn_8001FCA8(p + 0x24);
-    fn_8001FCA8(p + 0x30);
+    InputSource_Update(p + 0xC);
+    InputSource_Update(p + 0x18);
+    InputSource_Update(p + 0x24);
+    InputSource_Update(p + 0x30);
     if (*(s32*)(p + 0x50) == -1) {
         f32 zero = *(f32*)lbl_805FC8C8;
         *(f32*)(p + 0x58) = zero;
@@ -293,10 +293,10 @@ void InputStageRotateB_Update(u8* p, f32 dt) {
         *(f32*)(p + 0x54) = *(f32*)lbl_805FC8C8;
     }
     *(f32*)(p + 0x58) = *(f32*)(p + 0x58) + dt;
-    fn_8001FCA8(p + 0xC);
-    fn_8001FCA8(p + 0x18);
-    fn_8001FCA8(p + 0x24);
-    fn_8001FCA8(p + 0x30);
+    InputSource_Update(p + 0xC);
+    InputSource_Update(p + 0x18);
+    InputSource_Update(p + 0x24);
+    InputSource_Update(p + 0x30);
     if (*(s32*)(p + 0x50) == -1) {
         f32 zero = *(f32*)lbl_805FC8C8;
         *(f32*)(p + 0x58) = zero;
@@ -373,7 +373,7 @@ void InputStageAny_Update(u8* p) {
     f32 sum = *(f32*)lbl_805FC8C8;
     *(f32*)(p + 0x4) = sum;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
-        fn_8001FCA8(p + 0xC + i * 0xC);
+        InputSource_Update(p + 0xC + i * 0xC);
         sum += *(f32*)(p + 0x10 + i * 0xC);
     }
     if (sum > *(f32*)lbl_805FC8C8) {
@@ -389,7 +389,7 @@ void InputStageAnyRelease_Update(u8* p) {
     f32 one = *(f32*)lbl_805FC8CC;
     *(f32*)(p + 0x4) = zero;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
-        fn_8001FCA8(p + 0xC + i * 0xC);
+        InputSource_Update(p + 0xC + i * 0xC);
         if (*(f32*)(p + 0x50 + i * 4) > zero && zero == *(f32*)(p + 0x10 + i * 0xC)) {
             *(f32*)(p + 0x4) = one;
         }

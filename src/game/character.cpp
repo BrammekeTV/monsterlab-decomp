@@ -108,7 +108,7 @@ void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   //
 
 s32  fn_80058C00(f32 x);                                              // 0x80058C00
 
-void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
+void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
 
 void Skeleton_BuildBoneMatricesFrom(u8* skel, s32 idx, u8* mtx);                         // 0x80173EB0
 
@@ -292,7 +292,7 @@ void  Vec3SetZ(Vec3* v, f32 z);
 
 f32   Vec3LengthSqOf(const Vec3* v);                                  // 0x80054A90
 
-Vec3  fn_80124610(const f32* a, const f32* b);                        // 0x80124610
+Vec3  Vec3PerpendicularRescaled(const f32* a, const f32* b);                        // 0x80124610
 
 void  fn_8001B128(void* hud);                                         // 0x8001B128
 
@@ -1956,7 +1956,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
         Vec3Copy((Vec3*)(c + 0x810), &rotated);
         Vec3MulTo((Vec3*)(c + 0x810), (const Vec3*)(c + 8));
         if (fn_80054A30(c) != 0) {
-            Vec3 adj = fn_80124610((const f32*)(c + 0x7A4), (const f32*)(c + 0x810));
+            Vec3 adj = Vec3PerpendicularRescaled((const f32*)(c + 0x7A4), (const f32*)(c + 0x810));
             Vec3Copy((Vec3*)(c + 0x810), &adj);
         }
         f32 scale[1];
@@ -5224,7 +5224,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     if (dot > 0.001f) {
         Vec3 axis;
         fn_8005A244(&axis, &b, &a);
-        fn_80144624(mAim, &axis, dot);
+        Mtx3FromAxisAngle(mAim, &axis, dot);
     }
     f32 q1[4];
     f32 q2[4];

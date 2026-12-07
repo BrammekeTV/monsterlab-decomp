@@ -48,7 +48,7 @@ const char* PortModRoomFor(const char* base);
 // The room (of mod *mod) whose textures are used now, NULL: none.
 const char* PortModRoomTextures(const char** mod);
 
-// The Wii selector (fn_80125970). PortModRoomsTick: every frame it runs; non-zero when the tick took the press.
+// The Wii selector (LabScan_UpdateTargetPick). PortModRoomsTick: every frame it runs; non-zero when the tick took the press.
 // PortModRoomsHideEntities: the level's own targets are off. PortModRoomsPick: a mod hotspot is under the pointer
 // and is nearer than the level's target at distance `entityDist` (squared pixels, < 0: none).
 extern "C" int PortModRoomsTick(void);

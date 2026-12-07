@@ -18,7 +18,7 @@ void fn_80116BE8(u8* p);     // 0x80116BE8
 
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 void fn_8015B19C(u8* tex, s32 skip);      // 0x8015B19C
-void fn_8016964C(u8* mgr, u8* tex);     // 0x8016964C
+void TextureOwner_ReleaseSlot(u8* mgr, u8* tex);     // 0x8016964C
 u8*  fn_801840E4(u8* a, u8* b, s32 c);  // 0x801840E4
 void TextureRelease(void* tex);         // 0x80184028
 s32  SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EFC
@@ -94,7 +94,7 @@ u8* fn_8016B724(u8* arg0, u8* arg1, s32 arg2) {
     *(s32*)(arg0 + 0x4) += 8;
     u8* tex = fn_801840E4(arg1, arg0 + 0x4, arg2);
     if (tex != NULL && arg1 != NULL) {
-        fn_8016964C(arg1, tex);
+        TextureOwner_ReleaseSlot(arg1, tex);
         s32 refs = *(s32*)(tex + 0x24) - 1;
         *(s32*)(tex + 0x24) = refs;
         if (refs == 0) TextureRelease(tex);

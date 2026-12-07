@@ -17,7 +17,7 @@ u32    RandomU32(void);                                               // 0x80143
 
 void   operator_delete(void* p);                                      // 0x801D426C
 
-u8*    fn_80073454(void);                                             // 0x80073454 (returns the camera/frustum block; planes at +0xC0)
+u8*    Experiment_ApplyLevelCamera(void);                                             // 0x80073454 (returns the camera/frustum block; planes at +0xC0)
 
 u32    fn_801EC880(u8* p, u32 hash);                                  // 0x801EC880
 
@@ -351,7 +351,7 @@ extern "C" {
 // "end" position against the frustum planes; +0x26D = node inside, or already set, or end inside.
 void TrackPiece_UpdateVisibility(u8* arg0) {
     if (*(u8*)(arg0 + 0x26D) == 0) {
-        u8* planes = fn_80073454() + 0xC0;
+        u8* planes = Experiment_ApplyLevelCamera() + 0xC0;
         s32 nodeOut = PointOutsideAnyPlane(planes, *(f32**)(arg0 + 0x4));
         *(u8*)(arg0 + 0x26D) = (nodeOut == 0);
         u8* ent = *(u8**)(arg0 + 0x98) + *(s32*)(arg0 + 0x268) * 0xC8;
@@ -431,7 +431,7 @@ void TrackPiece_Activate(u8* arg0) {
     *(u32*)(node + 0x20) |= 2;
     *(u8*)(arg0 + 0x26C) = 1;
     *(u8*)(arg0 + 0x26D) = 0;
-    u8* planes = fn_80073454() + 0xC0;
+    u8* planes = Experiment_ApplyLevelCamera() + 0xC0;
     s32 nodeOut = PointOutsideAnyPlane(planes, *(f32**)(arg0 + 0x4));
     *(u8*)(arg0 + 0x26D) = (nodeOut == 0);
     u8* ent = *(u8**)(arg0 + 0x98) + *(s32*)(arg0 + 0x268) * 0xC8;

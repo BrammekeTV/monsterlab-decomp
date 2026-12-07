@@ -51,8 +51,8 @@ void fn_80126808(void);                                          // 0x80126808
 void Matchup_UpdateTimers(void);                                          // 0x8013F160
 void fn_80140D3C(void);                                          // 0x80140D3C
 s32 fn_801481FC(s32 chan);                                       // 0x801481FC
-void fn_8014DE68(void);                                          // 0x8014DE68
-s32 fn_8015BA30(void* p);                                        // 0x8015BA30
+void Rend_NextDisplayList(void);                                          // 0x8014DE68
+s32 DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 s32 UIEngine_Update(u8* sets, f32 dt);                            // 0x8018CA38
 void UIEngine_ShowCursor(void* sets, s32 a);                             // 0x8018DBB8
 s32 fn_80198A8C(void* set, void* widget);                       // 0x80198A8C
@@ -327,7 +327,7 @@ void fn_8000B9CC(u8* ctx, f32 dt) {
 // Per-frame game update: ticks the effect pools, runs the script context state machine
 // (pause / resume / game-event hand-off), then the UI, input and event manager updates and the
 // display-list budget check.
-void fn_8000F298(void) {
+void Game_FrameUpdate(void) {
     fn_801F0564();
     if (*(u32*)(gScriptCtx + 0x3C) & 2) lbl_805F95E0 = lbl_805FC698;
     // While the disc drive reports a problem (flag set by the audio callback fn_80201F38), read from
@@ -388,7 +388,7 @@ void fn_8000F298(void) {
     fn_801F401C();
     fn_801B9CA8((u8*)gEventMgr);
     if (gViewportCount != 0) {
-        if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) fn_8014DE68();
+        if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) Rend_NextDisplayList();
     }
 }
 

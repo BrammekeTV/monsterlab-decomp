@@ -32,8 +32,8 @@ u8* ExperimentBase_Construct(u8* p, s32 n);                                   //
 void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
 void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
 void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
-u8* fn_800A3128(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
-u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
+u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
+u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
 void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
 void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
@@ -46,7 +46,7 @@ void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            /
 void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 s32 fn_800AEF38(u8* t);                                          // 0x800AEF38
 s32 fn_800AEF98(u8* t, s32 a, u32 hash);                         // 0x800AEF98
-s32 fn_800AEF48(u8* t, s32 a, s32 b, u32 hash);                  // 0x800AEF48
+s32 GrowJuiceTentacle_AddVisibleComponent(u8* t, s32 a, s32 b, u32 hash);                  // 0x800AEF48
 void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
 void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
 s32 fn_800B964C(u8* obj);                                        // 0x800B964C
@@ -180,7 +180,7 @@ extern "C" {
 
 // 0x800ADDB8
 // Registers a script move's keyframe/segment list for a given move hash: stores the move hash and
-// state 1 (0 for one move, 2 for another), then chains fn_800AEF98/fn_800AEF48 entries over the
+// state 1 (0 for one move, 2 for another), then chains fn_800AEF98/GrowJuiceTentacle_AddVisibleComponent entries over the
 // handle slots at +0x334..+0x35C with the move's two segment hashes.
 void GrowJuiceTentacle_SetVisibleComponentsImpl(u8* p, u32 hash) {
     *(u32*)(p + 0x268) = hash;
@@ -193,67 +193,67 @@ void GrowJuiceTentacle_SetVisibleComponentsImpl(u8* p, u32 hash) {
     }
     if (hash == 0xB5FAEC4Au) {
         fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x338), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x338), 0xF33A3517u);
         fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
         return;
     }
     if (hash == 0x2CF3BDF0u) {
         fn_800AEF98(t, *(s32*)(p + 0x35C), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xE4BE349Fu);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0xE4BE349Fu);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0xE4BE349Fu);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0xE4BE349Fu);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0xE4BE349Fu);
         fn_800AEF98(t, *(s32*)(p + 0x348), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
         fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
         return;
     }
     if (hash == 0x39214CD8u) {
         fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
         fn_800AEF98(t, *(s32*)(p + 0x348), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xF33A3517u);
         fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
         return;
     }
     if (hash == 0x5BF48D66u) {
         *(s32*)(p + 0x264) = 2;
         fn_800AEF98(t, *(s32*)(p + 0x35C), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0x78BD9EA9u);
-        fn_800AEF48(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0x78BD9EA9u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x354), *(s32*)(p + 0x350), 0x78BD9EA9u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x350), *(s32*)(p + 0x34C), 0x78BD9EA9u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x34C), *(s32*)(p + 0x348), 0x78BD9EA9u);
         fn_800AEF98(t, *(s32*)(p + 0x348), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0xA59B7005u);
         fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
         fn_800AEF98(t, *(s32*)(p + 0x334), 0xA59B7005u);
         return;
     }
     if (hash == 0xF27D9F7Du) {
         fn_800AEF98(t, *(s32*)(p + 0x35C), 0x5AFD6859u);
         fn_800AEF98(t, *(s32*)(p + 0x348), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0x5AFD6859u);
-        fn_800AEF48(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0x5AFD6859u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x348), *(s32*)(p + 0x344), 0x5AFD6859u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x344), *(s32*)(p + 0x340), 0x5AFD6859u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x340), *(s32*)(p + 0x33C), 0x5AFD6859u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x33C), *(s32*)(p + 0x338), 0x5AFD6859u);
         fn_800AEF98(t, *(s32*)(p + 0x338), 0xA59B7005u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xA59B7005u);
         fn_800AEF98(t, *(s32*)(p + 0x334), 0xA59B7005u);
         return;
     }
     if (hash == 0x6B74CEC7u) {
         fn_800AEF98(t, *(s32*)(p + 0x35C), 0xF33A3517u);
         fn_800AEF98(t, *(s32*)(p + 0x338), 0xF33A3517u);
-        fn_800AEF48(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xF33A3517u);
+        GrowJuiceTentacle_AddVisibleComponent(t, *(s32*)(p + 0x338), *(s32*)(p + 0x334), 0xF33A3517u);
         fn_800AEF98(t, *(s32*)(p + 0x334), 0xF33A3517u);
     }
 }

@@ -29,8 +29,8 @@ void fn_8006D248(u8* obj, s32 value);        // 0x8006D248 (stores value at obj+
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 s32* Session_800701A4(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
-void fn_8016A43C(u8* p);                    // 0x8016A43C
-void fn_8016A788(u8* p);                    // 0x8016A788
+void AnimTrack_SeekKeys(u8* p);                    // 0x8016A43C
+void AnimTrack_Sample(u8* p);                    // 0x8016A788
 BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
@@ -61,14 +61,14 @@ void fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s3
 void* SaveSnapshot_Init(void* p);                // 0x8022ED60
 u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
 void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C
-void fn_80123954(s32 v, u8* save);          // 0x80123954
+void SaveManager_FillSaveBuffer(s32 v, u8* save);          // 0x80123954
 void fn_80142870(s32 a3);                  // 0x80142870
 s32 fn_80206DA4(void);                     // 0x80206DA4
 s32 NANDOpen(const char* name, u8* handle, s32 a);  // 0x80266BA4
 s32 fn_80265F80(u8* h, void* buf, u32 n);  // 0x80265F80
 s32 NANDClose(u8* handle);               // 0x80266E24
 s32 NANDDelete(void* p);                  // 0x80265D78
-u32 fn_80143974(s32 seed, void* data, u32 len);  // 0x80143974
+u32 Crc32Update(s32 seed, void* data, u32 len);  // 0x80143974
 void* MemAllocSmall(u32 size);             // 0x801D41CC
 void MemFreeSmall(void* p);                // 0x801D4340
 void fn_800FB438(s32 a3);                  // 0x800FB438
@@ -130,9 +130,9 @@ void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets 
 void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
 s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);                   // 0x800D4730
 s32 PartGetCurrentHealth(const PartInstance* p);  // 0x8021EF68
-s32  fn_801499F8(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
-u32* fn_80156F70(s32 table, s32 enable);                    // 0x80156F70
-u8* fn_80156AC0(s32 a);                             // 0x80156AC0
+s32  Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
+u32* ColorTable_FillRamp(s32 table, s32 enable);                    // 0x80156F70
+u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
 void fn_8015D2B8(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
 void fn_80157494(void);                              // 0x80157494
 extern u8 lbl_80401C30[];                            // 0x80401C30 (render target table)

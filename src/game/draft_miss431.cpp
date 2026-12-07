@@ -10,7 +10,7 @@ void fn_8010AB3C(void);                                           // 0x8010AB3C
 void fn_8010AB70(void);                                           // 0x8010AB70
 void fn_8010ABA8(u8* p, s32 v);                                   // 0x8010ABA8
 void fn_8010AED8(u8* p, s32 v);                                   // 0x8010AED8
-void fn_80155D70(void);                                           // 0x80155D70
+void Rend_LoadIdentityMatrix(void);                                           // 0x80155D70
 extern u8 lbl_80404050[];  // 0x80404050 (gradient vertex buffers, 0x1B00 per set)
 extern u8 lbl_80409150[];  // 0x80409150 (gradient color buffers, 0x900 per set)
 extern u8 lbl_8047C640[];  // 0x8047C640 (camera)
@@ -60,7 +60,7 @@ void fn_8010AA0C(u8* p) {
         fn_8010AAE0();
         fn_8010AB0C(1, 0);
         fn_80154358();
-        fn_80155D70();
+        Rend_LoadIdentityMatrix();
         fn_8010AB3C();
         u8* sub = *(u8**)(p + 0x34);
         if (sub != NULL) {

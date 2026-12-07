@@ -16,7 +16,7 @@ s32   RaySceneTest(void* ray);                                  // 0x80070458 (i
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_800712B8(void);                                        // 0x800712B8
 
-void  fn_800CFDCC(u8* p, f32 x);                                // 0x800CFDCC
+void  Stitching_Flicker_Update(u8* p, f32 x);                                // 0x800CFDCC
 void* Stitching_FindCamera(void);                                        // 0x800CF71C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (rotate quat about axis)
 
@@ -57,11 +57,11 @@ extern u8  lbl_803C2A20[];     // 0x803C2A20 (+0x820: flag byte)
 extern u8  lbl_8035F898[];     // 0x8035F898 (debug overlay strings)
 extern const char lbl_805F8CB0[];   // 0x805F8CB0 ("%s")
 BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
-BOOL  fn_80147554(s32 button);                                  // 0x80147554
+BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 void* fn_80209814(void* v);                                     // 0x80209814
-void  fn_80070FAC(u8* p, f32 v);                                // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                // 0x80070FAC
 void  fn_800B59E8(u8* p, f32 dt);                               // 0x800B59E8
 void  fn_800B5B20(u8* p, f32 v);                                // 0x800B5B20
 void  fn_800B5B30(u8* p);                                       // 0x800B5B30
@@ -73,12 +73,12 @@ void  fn_800B6598(u8* p, f32 a, f32 b);                         // 0x800B6598
 s32   fn_800B66D0(u8* p);                                       // 0x800B66D0
 s32   fn_800B6848(u8* p);                                       // 0x800B6848
 void  fn_800B68C0(u8* p, s32 mode, f32 a, f32 b);               // 0x800B68C0
-void  fn_800B71B0(u8* p, f32 unused, f32 scale);                // 0x800B71B0
-void  fn_800B7228(u8* p, f32 unused, f32 scale);                // 0x800B7228
-void  fn_800B72A0(u8* p, f32 scale);                            // 0x800B72A0
-void  fn_800B7310(u8* p, f32 scale);                            // 0x800B7310
-f32   fn_800B7400(u8* p, f32 a, f32 b);                         // 0x800B7400
-f32   fn_800B7414(u8* p, f32 a, f32 b);                         // 0x800B7414
+void  ArmWrestleArm_ChargeGauge2(u8* p, f32 unused, f32 scale);                // 0x800B71B0
+void  ArmWrestleArm_ChargeGauge1(u8* p, f32 unused, f32 scale);                // 0x800B7228
+void  ArmWrestleArm_DrainGauge2(u8* p, f32 scale);                            // 0x800B72A0
+void  ArmWrestleArm_DrainGauge1(u8* p, f32 scale);                            // 0x800B7310
+f32   ArmWrestleArm_AddGaugeTotal2(u8* p, f32 a, f32 b);                         // 0x800B7400
+f32   ArmWrestleArm_AddGaugeTotal1(u8* p, f32 a, f32 b);                         // 0x800B7414
 s32   fn_800B964C(u8* obj);                                     // 0x800B964C
 void  fn_800B999C(u8* obj, s32 a, s32 b);                       // 0x800B999C
 void  fn_800712B4(void);                                        // 0x800712B4
@@ -143,7 +143,7 @@ void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     (*(VFnP1*)(*(u8**)o4 + 0x1C))(o4, pos);
     void* o8 = *(void**)(lbl_803C4298 + 0x8);
     (*(VFnF*)(*(u8**)o8 + 0x98))(o8, lbl_805FE558);
-    fn_800CFDCC(arg0 + 0x90, dt);
+    Stitching_Flicker_Update(arg0 + 0x90, dt);
 
     u8* rec = (u8*)Stitching_FindCamera();
     quat[0] = lbl_805FE558;
@@ -263,7 +263,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             if (v > lbl_805FE108) *(f32*)(arg0 + 0x2B4) = v;
         }
         s32 spike = 0;
-        if (*(u8*)(arg0 + 0x33C) != 0 || fn_80147554(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1039) != 0) {
+        if (*(u8*)(arg0 + 0x33C) != 0 || PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1039) != 0) {
             spike = 1;
         }
         if (spike != 0) {
@@ -271,7 +271,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             SysSprintf((char*)(arg0 + 0x684), "WiiMote: Spike Motion Detected!");
             f32 rate = lbl_805FE160 / dt;
             fn_800B68C0(*(u8**)(arg0 + 0x94), 2, rate, dt);
-            fn_800B71B0(*(u8**)(arg0 + 0x94), rate, dt);
+            ArmWrestleArm_ChargeGauge2(*(u8**)(arg0 + 0x94), rate, dt);
             *(s32*)(arg0 + 0x618) = 0;
             hitA = 1;
         }
@@ -281,7 +281,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             if (v > lbl_805FE108) *(f32*)(arg0 + 0x468) = v;
         }
         spike = 0;
-        if (*(u8*)(arg0 + 0x4F0) != 0 || fn_80147554(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x103B) != 0) {
+        if (*(u8*)(arg0 + 0x4F0) != 0 || PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x103B) != 0) {
             spike = 1;
         }
         if (spike != 0) {
@@ -289,7 +289,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             SysSprintf((char*)(arg0 + 0x78C), "Nunchuk: Spike Motion Detected!");
             f32 rate = lbl_805FE160 / dt;
             fn_800B68C0(*(u8**)(arg0 + 0x94), 1, rate, dt);
-            fn_800B7228(*(u8**)(arg0 + 0x94), rate, dt);
+            ArmWrestleArm_ChargeGauge1(*(u8**)(arg0 + 0x94), rate, dt);
             hitB = 1;
             *(s32*)(arg0 + 0x618) = 1;
         }
@@ -310,11 +310,11 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     if (fn_800B6848(*(u8**)(arg0 + 0x94)) != 3) {
         s32 i = ClampIdx3(RaySceneTest(0));
         if (*(f32*)(arg0 + 0xA24) > lbl_80346088[i]) {
-            fn_800B72A0(*(u8**)(arg0 + 0x94), dt);
+            ArmWrestleArm_DrainGauge2(*(u8**)(arg0 + 0x94), dt);
         }
         i = ClampIdx3(RaySceneTest(0));
         if (*(f32*)(arg0 + 0xA28) > lbl_80346088[i]) {
-            fn_800B7310(*(u8**)(arg0 + 0x94), dt);
+            ArmWrestleArm_DrainGauge1(*(u8**)(arg0 + 0x94), dt);
         }
     }
     if (hitA == 0 && hitB == 0) {
@@ -354,7 +354,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             hit = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1039) != 0;
         }
         if (hit != 0) {
-            fn_800B7400(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(RaySceneTest(0))], dt);
+            ArmWrestleArm_AddGaugeTotal2(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(RaySceneTest(0))], dt);
         }
         m = *(s32*)(arg0 + 0x5E0);
         f = *(f32*)(arg0 + 0x5E4);
@@ -367,7 +367,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             hit = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x103B) != 0;
         }
         if (hit != 0) {
-            fn_800B7414(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(RaySceneTest(0))], dt);
+            ArmWrestleArm_AddGaugeTotal1(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(RaySceneTest(0))], dt);
         }
     }
 
@@ -440,7 +440,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
 
     // slot +0x64 of the object's vtable (at +4) returns a value in percent
     f32 pct = (*(f32 (**)(void*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
-    fn_80070FAC(arg0, pct / lbl_805FE118);
+    FloatStoreClamped(arg0, pct / lbl_805FE118);
 }
 
 // Debug overlay helpers for GestureTest_DrawOverlay.

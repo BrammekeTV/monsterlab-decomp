@@ -24,8 +24,8 @@ extern "C" {
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 s32* fn_800701A4(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
-void fn_8016A43C(u8* p);                    // 0x8016A43C
-void fn_8016A788(u8* p);                    // 0x8016A788
+void AnimTrack_SeekKeys(u8* p);                    // 0x8016A43C
+void AnimTrack_Sample(u8* p);                    // 0x8016A788
 BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
@@ -82,9 +82,9 @@ void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets 
 void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
 s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);                   // 0x800D4730
 s32 PartGetCurrentHealth(const PartInstance* p);  // 0x8021EF68
-s32  fn_801499F8(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
-u32* fn_80156F70(s32 table, s32 enable);                    // 0x80156F70
-u8* fn_80156AC0(s32 a);                             // 0x80156AC0
+s32  Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
+u32* ColorTable_FillRamp(s32 table, s32 enable);                    // 0x80156F70
+u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
 void fn_8015D2B8(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
 void fn_80157494(void);                              // 0x80157494
 extern u8 lbl_80401C30[];                            // 0x80401C30 (render target table)
@@ -122,7 +122,7 @@ void SaveManager_SaveData(void);  // 0x80123B78
 // 0x8016A64C
 // Advances an animation/track time (+0x24) by dt, wrapping at the track length (+0x20 of the
 // track at +0x14) and flagging a wrap at +0x1C; on a backward wrap reloads the per-key pointers.
-void fn_8016A64C(u8* p, f32 dt) {
+void AnimTrack_Advance(u8* p, f32 dt) {
     u8* track = *(u8**)(p + 0x14);
     if (track == NULL) return;
     if (*(s32*)(p + 0x20) != 0) return;
@@ -157,8 +157,8 @@ void fn_8016A64C(u8* p, f32 dt) {
             out++;
         }
     }
-    fn_8016A43C(p);
-    fn_8016A788(p);
+    AnimTrack_SeekKeys(p);
+    AnimTrack_Sample(p);
 }
 
 // 0x8013FC1C
@@ -727,28 +727,28 @@ void RendInitTargets(void) {
     s32 w = VideoGetWidth(&gVideo);
     s32 h = VideoGetHeight(&gVideo);
     u8* hdr = lbl_80401C30 + 0x9020;
-    fn_801499F8(hdr, w, h, 0x11, 0, 2, lbl_805F9240);  // "hdrRed"
-    fn_801499F8(hdr + 0x20, w, h, 0x11, 0, 2, lbl_803765C0);
-    fn_801499F8(hdr + 0x40, w, h, 0x11, 0, 2, lbl_805F9248);  // "hdrBlue"
+    Image_InitHeader(hdr, w, h, 0x11, 0, 2, lbl_805F9240);  // "hdrRed"
+    Image_InitHeader(hdr + 0x20, w, h, 0x11, 0, 2, lbl_803765C0);
+    Image_InitHeader(hdr + 0x40, w, h, 0x11, 0, 2, lbl_805F9248);  // "hdrBlue"
     u8* ramp = lbl_80401C30 + 0x9080;
     for (s32 i = 0; i < 2; i++, ramp += 0x60) {
-        fn_801499F8(ramp, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0xC);
-        fn_801499F8(ramp + 0x20, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x20);
-        fn_801499F8(ramp + 0x40, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x30);
+        Image_InitHeader(ramp, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0xC);
+        Image_InitHeader(ramp + 0x20, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x20);
+        Image_InitHeader(ramp + 0x40, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x30);
     }
     u8* blur = lbl_80401C30 + 0x9140;
-    fn_801499F8(blur, w >> 1, h >> 1, 0x16, 0, 0x12, lbl_803765C0 + 0x40);
-    fn_801499F8(blur + 0x20, w >> 2, h >> 2, 0x16, 0, 0x12, lbl_803765C0 + 0x4C);
-    fn_801499F8(blur + 0x40, w >> 3, h >> 3, 0x16, 0, 0x12, lbl_803765C0 + 0x58);
-    fn_801499F8(lbl_80401C30 + 0x91A0, 0x30, 0x24, 0x16, 0, 2, lbl_803765C0 + 0x64);
+    Image_InitHeader(blur, w >> 1, h >> 1, 0x16, 0, 0x12, lbl_803765C0 + 0x40);
+    Image_InitHeader(blur + 0x20, w >> 2, h >> 2, 0x16, 0, 0x12, lbl_803765C0 + 0x4C);
+    Image_InitHeader(blur + 0x40, w >> 3, h >> 3, 0x16, 0, 0x12, lbl_803765C0 + 0x58);
+    Image_InitHeader(lbl_80401C30 + 0x91A0, 0x30, 0x24, 0x16, 0, 2, lbl_803765C0 + 0x64);
     lbl_805FB528 = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
     lbl_805FB52C = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
     u8* slot = lbl_80401C30;
     for (s32 i = 0; i < 3; i++, slot += 4) {
         *(void**)slot = gRendMem->alloc(0x400, 0x10, 3, NULL, 0);
-        fn_80156F70(i, 1);
+        ColorTable_FillRamp(i, 1);
     }
-    fn_80156AC0(1);
+    Rend_BuildScreenGrid(1);
     fn_8015D2B8(&gVideo, 1, fn_80157494);
 }
 

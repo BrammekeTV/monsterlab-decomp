@@ -42,7 +42,7 @@ extern "C" void fn_801567CC(f32 halfX, f32 halfY, f32 n, f32 f) {
 // 0x801499F8
 // Fills in an image header: size, pixel format, bits per pixel, and for palette formats the
 // palette size and its entry width, then lets fn_8015A5A4 allocate the pixels.
-extern "C" s32 fn_801499F8(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name) {
+extern "C" s32 Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name) {
     target[0xB] = 0;
     target[8] = (u8)b;
     target[9] = (u8)fmt;

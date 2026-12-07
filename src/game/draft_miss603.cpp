@@ -136,13 +136,13 @@ void MysticBrew_UpdateObjects(u8* p, f32 dt) {
 
 // 0x800BD6D4
 // Random offset of arg1 into arg0 (spin by 60 + 75*rand degrees, scaled).
-void fn_800BD6D4(u8* arg0, u8* arg1) {
+void MysticBrew_RandomGhostOffset(u8* arg0, u8* arg1) {
     SpinOffset((f32*)arg0, (const f32*)arg1, 60.0f, 75.0f);
 }
 
 // 0x800BE148
-// Same as fn_800BD6D4 with a 45 + 90*rand degree spin.
-void fn_800BE148(f32* arg0, u8* arg1) {
+// Same as MysticBrew_RandomGhostOffset with a 45 + 90*rand degree spin.
+void MysticBrew_RandomPowerUpOffset(f32* arg0, u8* arg1) {
     SpinOffset(arg0, (const f32*)arg1, 45.0f, 90.0f);
 }
 

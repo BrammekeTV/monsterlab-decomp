@@ -14,7 +14,7 @@ u32   RandomU32(void);                                               // 0x801434
 s32   RaySceneTest(void* ray);                                       // 0x80070458 (takes no argument: returns a global index)
 void  GameFlowSignal(s32 id, s32 a, s32 b);                          // 0x8000C7F4
 void  fn_80009840(u8* p);                                            // 0x80009840
-void  fn_80070FAC(u8* p, f32 v);                                     // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                     // 0x80070FAC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                              // 0x800712BC
@@ -43,7 +43,7 @@ void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x801461
 void  fn_801B7020(u8* p);                                            // 0x801B7020
 u8*   CollisionPrimitive_Construct(u8* obj, u8* src, s32 n);                          // 0x801ACFC4 (returns obj; r4/r5 go on to its init call)
 void* fn_801ACCA0(u8* obj, s32 mode);                                // 0x801ACCA0
-void  fn_800A23FC(u8* self, u8* node);                               // 0x800A23FC
+void  CastleSaw_PropMap_DestroyNode(u8* self, u8* node);                               // 0x800A23FC
 
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
@@ -214,7 +214,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
     s32 counts[4];
 
     f32 v = (*(f32 (**)(u8*))(*(u8**)(p + 4) + 0x64))(p);
-    fn_80070FAC(p, v / lbl_805FDB60);
+    FloatStoreClamped(p, v / lbl_805FDB60);
     if (v <= lbl_805FDB28) {
         GameFlowSignal(0x117741C3, 0, 0);   // hash, unresolved
         return;
@@ -393,11 +393,11 @@ static void FreeShapeNodeL3(u8* self, u8* n) {
     if (n == NULL) return;
     u8* c = *(u8**)(n + 0);
     if (c != NULL) {
-        fn_800A23FC(self, c);
+        CastleSaw_PropMap_DestroyNode(self, c);
     }
     c = *(u8**)(n + 4);
     if (c != NULL) {
-        fn_800A23FC(self, c);
+        CastleSaw_PropMap_DestroyNode(self, c);
     }
     CastleSaw_TreeFreeAll(self, n + 0xC);
     operator_delete(n);
@@ -447,7 +447,7 @@ static void FreeIndexNodeD1(u8* self2, u8* n) {
 // Destroys a node of the two-tree structure: frees the subtrees at +0 and +4 (each node gives
 // its payload at +0xC to CastleSaw_TreeFreeAll before it is deleted), then the second tree rooted at
 // +0x14 (its leaves go to CastleSaw_TreeFreeSubtree with self2 = node+0x10), then the node itself.
-void fn_800A23FC(u8* self, u8* node) {
+void CastleSaw_PropMap_DestroyNode(u8* self, u8* node) {
     FreeShapeNodeL1(self, *(u8**)(node + 0));
     FreeShapeNodeL1(self, *(u8**)(node + 4));
 

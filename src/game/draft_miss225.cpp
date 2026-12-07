@@ -17,11 +17,11 @@ void fn_800526D0(u8* out);                                                // 0x8
 void Mtx34Copy(u8* dst, const u8* src);                                 // 0x8005535C
 void fn_800554DC(u8* out, const u8* a, const u8* b);                      // 0x800554DC
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
-void fn_8014DE68(void);                                                   // 0x8014DE68
+void Rend_NextDisplayList(void);                                                   // 0x8014DE68
 void fn_8014E3EC(s32 n);                                                  // 0x8014E3EC
 u32  fn_8014EACC(void* a3, s32 a4, s32 a5, s32 a6);                       // 0x8014EACC
 void  fn_80151644(s32 a, s32 b, u8* quad);                                 // 0x80151644
-s32  fn_8015BA30(void* p);                                                // 0x8015BA30
+s32  DisplayList_BytesWritten(void* p);                                                // 0x8015BA30
 void fn_8015D660(void);                                                   // 0x8015D660
 void GXSetVtxDesc(s32 a, s32 b);                                           // 0x8024A3A4
 void GXClearVtxDesc(void);                                                   // 0x8024A7E4
@@ -122,9 +122,9 @@ extern "C" {
 // register writes.
 void fn_801487CC(const f32* arg0, const f32* arg1, const f32* arg2, const f32* arg3) {
     (void)arg2;
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x1139 > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1139 > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
     if (!(lbl_805FB50C & 1)) {
         u8 flags = lbl_805FB50C | 1;

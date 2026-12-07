@@ -1,6 +1,6 @@
 // Missing functions batch 234: experiment/lab UI refresh (ChallengeRefreshRewardScreen), world object slot setup
 // (GrowJuice_SetupZone), palette classification (WeldingPlate_ClassifyTexture), axis name lookup (GestureTest_DirectionName) and the
-// combat HUD action name label (fn_80048CB4).
+// combat HUD action name label (BattleHud_SetActionLabel).
 #include "types.h"
 #include "game/part.h"
 #include "engine/math.h"
@@ -86,7 +86,7 @@ const char* GestureTest_DirectionName(u8* p, f32* v) {
 // 0x80048CB4
 // Fills the combat HUD action label of one side: the name of the selected action's item when one of
 // its slots is usable (kind 5 or 7), otherwise a generic "no action" text; returns 1 when set.
-s32 fn_80048CB4(s32 side) {
+s32 BattleHud_SetActionLabel(s32 side) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL || *(u32*)set != 0x1B66AC94u) return 0;   // "UI_MSA_Combat_HUD"
     u8* el = (u8*)ScreenSetFindElement(set, lbl_805F8628[side]);

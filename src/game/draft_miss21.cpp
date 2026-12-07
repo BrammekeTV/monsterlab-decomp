@@ -35,7 +35,7 @@ extern "C" {
 // 0x8016964C
 // Reference-counted release of a slot: moves the owner's entry at arg1+0x28 out of the list
 // when the owner changes, frees the owner once its count reaches zero, then re-registers.
-void fn_8016964C(u8* arg0, u8* arg1) {
+void TextureOwner_ReleaseSlot(u8* arg0, u8* arg1) {
     u8* cur = *(u8**)(arg1 + 0x30);
     u8* owner = (cur != NULL) ? cur - 4 : NULL;
 

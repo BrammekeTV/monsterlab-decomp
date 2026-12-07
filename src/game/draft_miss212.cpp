@@ -21,8 +21,8 @@ u8* ExperimentBase_Construct(u8* p, s32 n);                                   //
 void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
 void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
 void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
-u8* fn_800A3128(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
-u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
+u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
+u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
 void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
 void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
@@ -317,8 +317,8 @@ u8* fn_8009F8E8(u8* p) {
             kn.node = node;
             void* outNode;
             u8 left, all;
-            u8* parent = fn_800A3128(p + 0xCE8, &kn.key, &outNode, &left, &all);
-            fn_800A29BC(p + 0xCE8, parent, left, all, (s32*)&kn);
+            u8* parent = CastleSaw_TreeFindInsertPos(p + 0xCE8, &kn.key, &outNode, &left, &all);
+            CastleSaw_TreeInsertNode(p + 0xCE8, parent, left, all, (s32*)&kn);
             break;
         }
         case 0x677E3F1Bu: {
@@ -335,8 +335,8 @@ u8* fn_8009F8E8(u8* p) {
             kn.node = node;
             void* outNode;
             u8 left, all;
-            u8* parent = fn_800A3128(p + 0xCE8, &kn.key, &outNode, &left, &all);
-            fn_800A29BC(p + 0xCE8, parent, left, all, (s32*)&kn);
+            u8* parent = CastleSaw_TreeFindInsertPos(p + 0xCE8, &kn.key, &outNode, &left, &all);
+            CastleSaw_TreeInsertNode(p + 0xCE8, parent, left, all, (s32*)&kn);
             break;
         }
         default:
@@ -437,7 +437,7 @@ void fn_800A53B8(u8* dst, u8* src) {
 // Assigns the five slot objects at +0xA8 (stride 0x14) to difficulty-limited kinds 0/1/2 (counts
 // capped by per-level tables), sets each object's mode and pose from its kind, forces at least one
 // kind-1 object if none was chosen, then clears the per-slot state and the counters at +0x160.
-void fn_800B33CC(u8* p) {
+void ArmWrestle_AssignSlotKinds(u8* p) {
     s32 c0 = 0;
     s32 c1 = 0;
     s32 c2 = 0;

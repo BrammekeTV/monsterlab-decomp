@@ -17,7 +17,7 @@ s32   AnimSetFindClip(void* set, s32 anim);                      // 0x801AC2FC
 
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);         // 0x80069350
 
-void  fn_800A43C0(u8* p, s32 hash);                              // 0x800A43C0
+void  CastleSaw_PropMap_GetOrInsert(u8* p, s32 hash);                              // 0x800A43C0
 
 void  fn_800A660C(u8* p);                                        // 0x800A660C
 
@@ -59,9 +59,9 @@ void  Prop_Update(u8* p, f32 delta);                                          //
 
 u8*   fn_8006FBDC(void);                                                      // 0x8006FBDC
 
-u8*   fn_800A5B4C(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll); // 0x800A5B4C
+u8*   SawPathTree_FindInsertPos(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll); // 0x800A5B4C
 
-u8*   fn_800A59BC(u8* tree, u8* hint, u8 left, u8 all, void* val);            // 0x800A59BC
+u8*   SawPathTree_InsertNode(u8* tree, u8* hint, u8 left, u8 all, void* val);            // 0x800A59BC
 
 void  TrackPiece_Activate(u8* p);                                                     // 0x800C1B78
 
@@ -73,7 +73,7 @@ s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);          //
 
 void  fn_801EC080(u8* a, u8* b);                                              // 0x801EC080
 
-void  fn_800A3638(u8** out, u8* tree, u32* key);                              // 0x800A3638
+void  CastleSaw_TreeEqualRange(u8** out, u8* tree, u32* key);                              // 0x800A3638
 
 extern u32  lbl_805F8B38;     // 0x805F8B38 (lookup key)
 
@@ -139,7 +139,7 @@ void  TreeNodeFreeSubtree(u8* self, u8* node);                            // 0x8
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                  // 0x8006FAF4
 
-void  fn_800A23FC(u8* self, u8* node);                            // 0x800A23FC
+void  CastleSaw_PropMap_DestroyNode(u8* self, u8* node);                            // 0x800A23FC
 
 u8*   TrackPieceGroups_Delete(u8* p, s32 del);                                // 0x800C210C
 
@@ -180,7 +180,7 @@ typedef void (*VoidFn)(u8*);
 
 u32 RandomU32(void);                    // 0x80143460
 
-void fn_800A50B4(u8** out, u8* tree, s32* key);   // 0x800A50B4
+void SawPathTree_EqualRange(u8** out, u8* tree, s32* key);   // 0x800A50B4
 
 void fn_801EC8C4(u8* p, u32 a, u32 b);                           // 0x801EC8C4
 
@@ -328,9 +328,9 @@ static void FreeTreeNode(u8* cont, u8* n, s32 depth, FreeFieldFn freeField) {
 static void FreeTreeNodeSub(u8* cont, u8* n, s32 depth) {
     if (depth == 0) {
         u8* a = *(u8**)(n + 0x0);
-        if (a != NULL) fn_800A23FC(cont, a);
+        if (a != NULL) CastleSaw_PropMap_DestroyNode(cont, a);
         u8* b = *(u8**)(n + 0x4);
-        if (b != NULL) fn_800A23FC(cont, b);
+        if (b != NULL) CastleSaw_PropMap_DestroyNode(cont, b);
     } else {
         u8* l = *(u8**)(n + 0x0);
         if (l != NULL) FreeTreeNodeSub(cont, l, depth - 1);
@@ -573,7 +573,7 @@ void CastleSaw_FindProps(u8* p) {
         case kHashSawTrackEnd: {
             (*(VFnRetPtr*)(*(u8**)ent + 0xBC))(ent);
             u8* d = *(u8**)(ent + 0x9C);
-            fn_800A43C0(p + 0xCD8, d != NULL ? *(s32*)(d + 0x8) : 0);
+            CastleSaw_PropMap_GetOrInsert(p + 0xCD8, d != NULL ? *(s32*)(d + 0x8) : 0);
             break;
         }
         case kHashSawRollers: {
@@ -831,7 +831,7 @@ void SawTrack_BindPath(u8* arg0) {
         fn_801B5338(arg0, *(u8**)(arg0 + 0x2A4), 0x206114EFu, vec, 0);
         SawPath_PlaceAt(*(u8**)(arg0 + 0x2A4), arg0);
     }
-    fn_800A3638(out, lbl_805FB164, &lbl_805F8B38);
+    CastleSaw_TreeEqualRange(out, lbl_805FB164, &lbl_805F8B38);
     u8* r = (*(VFnRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
     *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 0;
     if (fn_8006FBDC() != NULL) {
@@ -965,8 +965,8 @@ void SawPath_Register(u8* arg0, u8* arg1, s32 arg2) {
             sp10[2].key = arg2;
             sp10[2].obj = arg0;
             u8* node = best + 0x10;
-            u8* hint = fn_800A5B4C(node, &sp10[0].key, &spC, &sp8, &sp9);
-            fn_800A59BC(node, hint, sp8, sp9, sp10);
+            u8* hint = SawPathTree_FindInsertPos(node, &sp10[0].key, &spC, &sp8, &sp9);
+            SawPathTree_InsertNode(node, hint, sp8, sp9, sp10);
             break;
         }
     }
@@ -1027,7 +1027,7 @@ void SawPath_AssignObstacles(u8* arg0, u8* arg1) {
         u8* slot = slotBase;
         for (s32 j = 0; j < *(s32*)(countBase + 0x264); j++, slot += 4) {
             u8* range[2];
-            fn_800A3638(range, tree, &key);
+            CastleSaw_TreeEqualRange(range, tree, &key);
             u8* node = range[0];
             u8* endNode = range[1];
             while (node != endNode) {
@@ -1148,13 +1148,13 @@ u8* CastleSaw_PickRandomPath(u8* arg0, u32 arg1) {
     s32 count = 0;
     s32 key = CastleSaw_RollPathDifficulty();
     u8* range[2];
-    fn_800A50B4(range, best + 0x10, &key);
+    SawPathTree_EqualRange(range, best + 0x10, &key);
     for (u8* n = range[0]; n != range[1]; n = TreeNext(n)) {
         if (*(u8*)(*(u8**)(n + 0x10) + 0x364) == 0) count++;
     }
     if (count == 0) return NULL;
     u32 pick = RandomU32() % (u32)count;
-    fn_800A50B4(range, best + 0x10, &key);
+    SawPathTree_EqualRange(range, best + 0x10, &key);
     s32 idx = 0;
     for (u8* n = range[0]; n != range[1]; n = TreeNext(n)) {
         u8* obj = *(u8**)(n + 0x10);

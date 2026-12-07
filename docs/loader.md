@@ -289,7 +289,7 @@ chosen by the type word at `+0x48`; the names are the classes' RTTI names in `ma
 | 9 | `CAbstractInputToggle` | 0x60 | `f32` previous value |
 
 The common part is `f32 raw, f32 value, s32 sourceCount`, up to four sources of 12 bytes
-(`u32 id, f32 value, u32 kind`; `fn_8001FCA8` switches on the kind, 0-0x1C), `s32` at `0x3C`,
+(`u32 id, f32 value, u32 kind`; `InputSource_Update` switches on the kind, 0-0x1C), `s32` at `0x3C`,
 an `f32` range at `0x40`, the type, and a vtable slot at `0x4C`. Only `sourceCount` sources are
 converted; the unused ones hold fill words. The vtable slot holds a build-time address
 (`0x8048C4B0`, ...) and is typed as a plain word: `InputStageList_Construct`, called from `InputStages_ConstructAll` at
@@ -578,14 +578,14 @@ private copy of the header.
 `empty_level.sir` (the first level loaded), `village_level.sir` and the five others have three sections:
 a header block (type -1, 0x47800 bytes) and one image per zone (type = zone number; these files
 carry zones 0 and 1). `fn_801294CC` reads the header block into the world state (`*gWorldState`),
-runs `fn_80129CC8` on it, reads zone 0 to `gZoneBase[0]`, and then `WorldUnloadLevel` starts the level:
-`HudReload`, `fn_8012FD0C` over the zone's entities, and so on. Code: `LevelHeaderConvert`,
+runs `World_LayoutZoneTables` on it, reads zone 0 to `gZoneBase[0]`, and then `WorldUnloadLevel` starts the level:
+`HudReload`, `Zone_TeardownObjects` over the zone's entities, and so on. Code: `LevelHeaderConvert`,
 `LevelZoneConvert`; reference: `python tools/sir_decoder.py <file> --level`.
 
 ### The header block is the world state
 
 It was built for Wii address `0x9023C940` in every level file. The loader does not rely on that:
-the block's word `+0x1A4` points at its own `+0x21E0` (where `fn_80129CC8` puts the zone slots),
+the block's word `+0x1A4` points at its own `+0x21E0` (where `World_LayoutZoneTables` puts the zone slots),
 which gives the address. Pointers in it go into the block itself or into the zones.
 
 | Offset | Field | Reader |
@@ -594,7 +594,7 @@ which gives the address. Pointers in it go into the block itself or into the zon
 | `0x008`-`0x014` | current zone slots (set at run time) | `fn_801294CC` |
 | `0x02C`/`0x030`, `0x038`/`0x03C` | two object lists and their counts | `WorldUnloadLevel` |
 | `0x07C`-`0x090` | `{count, entries, flag}` twice, copied to the manager `lbl_8047C730` (0x1F4-byte entries) | `fn_8012FFA4` |
-| `0x1A4`, `0x1B0`, `0x1BC`, `0x1C8`, `0x1D4` | five tables `{pointer, capacity, used}`: the zone slots, three tables of one pointer per zone, one of 12-byte entries | `fn_80129CC8` |
+| `0x1A4`, `0x1B0`, `0x1BC`, `0x1C8`, `0x1D4` | five tables `{pointer, capacity, used}`: the zone slots, three tables of one pointer per zone, one of 12-byte entries | `World_LayoutZoneTables` |
 | `0x1E0`-`0x1F0` | words and a byte | `GameSessionUpdate`, `PlayFootStepEffect`, `fn_800D7FF0`, `WorldPostUpdate` |
 | `0x1F4` | the level's HUD, in zone 0 | `HudReload`, `fn_800D8100` |
 | `0x1F8` | three light records of 0x82C bytes (`0x1A7C` of them in use): six colour floats, two angles at `+0x18`, up to 512 definition ids from `+0x24`, their count at `+0x824`, flags at `+0x828` | `EntityUpdate`, `fn_8003E560`, `Prop_ApplyHighlight` |
@@ -609,18 +609,18 @@ loader takes the size from the block: each slot's first table points at `slot + 
 | `0x00`-`0x14`, `0x1C`-`0x24` | floats (bounds) | `WorldGetEntityZone`, `WorldZoneDistanceBudget`, `WorldComputeZoneDistances` |
 | `0x18` | word | `fn_80133D74` |
 | `0x50` | resource | `WorldUnloadLevel` |
-| `0x8C`, `0x90` | two pointers; `0x94`, `0x98`: how many entries of the two entity tables are in use | `SessionBegin`, `CharacterFind`, `fn_8012FD0C` |
+| `0x8C`, `0x90` | two pointers; `0x94`, `0x98`: how many entries of the two entity tables are in use | `SessionBegin`, `CharacterFind`, `Zone_TeardownObjects` |
 | `0x80`, `0x9C` | the zone's placed effects: pointers to 0x20-byte records {name hash, position, direction, running instance} and their count | `WorldOnZoneLoaded` |
 | `0xA0`, byte `0xA4` | the zone's particle systems (0x4C bytes each): points (0x28 bytes, nine floats and a flag byte), links (0x24 bytes), a third list of 0x0C-byte entries, the name hash at `+0x2C`, flags at `+0x30`. The Weld-O-Tron's seam tiles are found among them by name | `fn_800098F4`, `fn_8010A76C`, `VerletSystem_Step`, `Welding_FindZoneObjects` |
-| `0xA8`, byte `0xAC` | the zone's objects: pointers and their count; of an object the type word at `+0x08` is converted, the rest is not typed yet | `fn_8012FD0C` |
+| `0xA8`, byte `0xAC` | the zone's objects: pointers and their count; of an object the type word at `+0x08` is converted, the rest is not typed yet | `Zone_TeardownObjects` |
 | `0xA0`, `0xBC`, `0xCC`, `0xD0`, `0x100`, `0x10C` | words read with `lwz`; pointer or number not known yet (bytes at `0xA4`, `0xC0`) | `fn_800098F4`, `fn_801C668C`, `fn_801C6BCC`, `OnZoneScreensLoaded`, `CharacterBuildFighter` |
 | `0xD4` | the zone's action table (`TriggerDoAction`, zone id other than 0x1FF) | `TriggerDoAction` |
-| `0xE4`, `0xE8` | pool table: 0x2C-byte entries and their count | `fn_8012FD0C` -> `fn_801DB1AC` |
+| `0xE4`, `0xE8` | pool table: 0x2C-byte entries and their count | `Zone_TeardownObjects` -> `fn_801DB1AC` |
 | `0xFC` | the zone's record at the start of its image | `WorldTick` |
-| `0x114`, `0x120`, `0x12C` | three tables `{pointer, capacity, used}`: 0x54-byte entries at `slot + 0x140`, and two tables of entity pointers | `fn_80129CC8`, `fn_8012FD0C` |
+| `0x114`, `0x120`, `0x12C` | three tables `{pointer, capacity, used}`: 0x54-byte entries at `slot + 0x140`, and two tables of entity pointers | `World_LayoutZoneTables`, `Zone_TeardownObjects` |
 
 The entity pointer tables lie behind the slot array, or, for some zone kinds, in the last words
-of the slot itself (`fn_80129CC8` decides). The loader converts their entries (and those of the
+of the slot itself (`World_LayoutZoneTables` decides). The loader converts their entries (and those of the
 three per-zone tables of the block) as pointers, after checking that every table is inside the
 block, outside the fixed part of every slot, and shares no word with another table.
 
@@ -639,14 +639,14 @@ already points at that slot. The machines' value tables lie in another zone's im
 machines per level, all but one with such a table): the loader converts the pointer and leaves
 the table, which is not in memory when zone 0 is read.
 
-In the port, `PortFileRead` converts the header block when it is read (before `fn_80129CC8` runs
+In the port, `PortFileRead` converts the header block when it is read (before `World_LayoutZoneTables` runs
 on it) and zone 0 when it is read; MEM2 sits at its original address there, so pointers into
 zones that are loaded later are valid as they are.
 
 ### Entities
 
 An entity (prop, character, projectile, ...) is an object the file holds ready-made. At level
-start `fn_8012FD0C` runs `fn_8012F8B8` on every entity of a zone slot's two tables; that function
+start `Zone_TeardownObjects` runs `fn_8012F8B8` on every entity of a zone slot's two tables; that function
 installs the vtable for the entity's type and prepares what hangs off it. The loader converts
 **only what that pass reads**; an entity has hundreds of bytes more that later code reads.
 
@@ -796,8 +796,8 @@ Every entity has an animation object at `+0xA0` (`Entity_Teardown` frees it; a p
 | | `+0x74`, `+0x78`, `+0x7C` three players; `+0x80`, `+0x84` indices; `+0x88`..`+0xB0` times and speeds; `+0xA0`, `+0xA4` bone indices; `+0xC0`..`+0xE8` floats and a word at `+0xD8`; `+0xEC` a word, `+0xF0` flags | `fn_8018B2CC`, `fn_8018A948`, `fn_8018AF28` |
 | skeleton | `+0x04` bones (0x30 bytes each, twelve floats), `+0x08` their count, `+0x0C` one 8-byte entry per bone whose second word steers the walk, `+0x14` its player, `+0x18` a block, `+0x1C` the root matrix | `Skeleton_BuildBoneMatrices`, `fn_8017493C` |
 | player | as the material players, plus `+0x0C` how many channels it has room for | `AnimPlayerBind` (draft_miss163.cpp), `fn_8016B478` |
-| clip (the track of a mode 0 player) | `+0x10` users, `+0x18` channels, `+0x20` length, `+0x24` offset of the channel table, `+0x2C` offset of six floats (scale and offset of the positions) | `AnimPlayerBind`, `fn_8016A3F8`, `fn_8016A788` |
-| key (16 bytes) | eight 16-bit numbers: position x y z, time, rotation x y z w; a run ends with a key at time 0xFFFF | `fn_8016A43C`, `fn_8016A788` |
+| clip (the track of a mode 0 player) | `+0x10` users, `+0x18` channels, `+0x20` length, `+0x24` offset of the channel table, `+0x2C` offset of six floats (scale and offset of the positions) | `AnimPlayerBind`, `AnimTrack_ResolveKeyPointers`, `AnimTrack_Sample` |
+| key (16 bytes) | eight 16-bit numbers: position x y z, time, rotation x y z w; a run ends with a key at time 0xFFFF | `AnimTrack_SeekKeys`, `AnimTrack_Sample` |
 
 The 34 level files have 4,368 animation objects, 2,269 skeletons and 2,381 clips. Not typed: the
 second word of a channel table entry (the key count) and the first word of a bone's walk entry.
@@ -823,10 +823,10 @@ converts that list's head and, for the objects in the zone being converted:
 |---|---|---|
 | list object (0x80 bytes used; the node is at its `+0x10`) | `+0x08` pointer, `+0x10` next node, `+0x3C` eight outputs, `+0x5C` eight animation players, `+0x7C` one more player | `WorldTick`, `ParticleSystemUpdateExtra` |
 | output of a player | twelve floats (a 3x4 texture matrix) | `ParticleEmitterUpdate` writes all of them |
-| animation player | `+0x04` mode, `+0x08` offset of its elements, `+0x10` channel count, `+0x14` track, `+0x18` element stride, `+0x1C` wrapped, `+0x20` paused, `+0x24` time, `+0x28` one key pointer per channel | `fn_8016A64C`, `fn_8016A43C`, `fn_8016A788`, `ParticleEmitterUpdate` |
-| element of a mode 1 player (one per channel) | `+0x00` id, `+0x08` current value | `ParticleSystemUpdateExtra`, `fn_8016A788`, `ParticleEmitterUpdate` |
-| track | `+0x20` length, `+0x24` offset of the channel table; of each 8-byte table entry the first word, the offset of the channel's keys | `fn_8016A64C` |
-| keys of a mode 1 channel | 8 bytes each: `u16` time, value word at `+4`; the run ends with a key at time 0xFFFF | `fn_8016A43C`, `fn_8016A788` |
+| animation player | `+0x04` mode, `+0x08` offset of its elements, `+0x10` channel count, `+0x14` track, `+0x18` element stride, `+0x1C` wrapped, `+0x20` paused, `+0x24` time, `+0x28` one key pointer per channel | `AnimTrack_Advance`, `AnimTrack_SeekKeys`, `AnimTrack_Sample`, `ParticleEmitterUpdate` |
+| element of a mode 1 player (one per channel) | `+0x00` id, `+0x08` current value | `ParticleSystemUpdateExtra`, `AnimTrack_Sample`, `ParticleEmitterUpdate` |
+| track | `+0x20` length, `+0x24` offset of the channel table; of each 8-byte table entry the first word, the offset of the channel's keys | `AnimTrack_Advance` |
+| keys of a mode 1 channel | 8 bytes each: `u16` time, value word at `+4`; the run ends with a key at time 0xFFFF | `AnimTrack_SeekKeys`, `AnimTrack_Sample` |
 
 In the level files the list objects are materials (the names next to them are material names),
 and the one or two per level that have a player animate their texture matrix: five channels of
@@ -835,7 +835,7 @@ and the one or two per level that have a player animate their texture matrix: fi
 Not converted: the record's first word, the other three lists (no reader found; the first holds
 textures), the tail and count of the list at `+0x10`, the previous and list words of a node, the
 rest of a list object, the second word of a channel table entry (it is the key count), and
-players of mode 0 (position and rotation keys, `fn_8016A788`): none is reached from a zone
+players of mode 0 (position and rotation keys, `AnimTrack_Sample`): none is reached from a zone
 record in zone 0 of any level.
 
 ### Materials of mesh parts
@@ -902,7 +902,7 @@ non-zero), where `+0x1C` is a count and `+0x28` the influence list `fn_801870AC`
 
 A level file has the header block, zone 0 and one more image, section type 1: the level's own
 zone, which the game loads after the level start (`fn_80135854`) to `gZoneBase[1]` and starts
-with `fn_80135BC0` -> `fn_8012FD0C`. The same converter runs on it, with the same roots taken
+with `fn_80135BC0` -> `Zone_TeardownObjects`. The same converter runs on it, with the same roots taken
 from the header block (entities of the slots' tables, scene objects, pool tables). Two things
 differ from zone 0:
 

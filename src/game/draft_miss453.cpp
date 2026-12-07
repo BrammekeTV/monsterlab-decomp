@@ -14,7 +14,7 @@ extern f32 lbl_805FE230;           // float constant (0.0f)
 extern f32 lbl_805FE238;           // float constant (1.0f)
 
 void*  UIWidgetFindChild(void* widget, u32 hash);
-void*  fn_80070F4C(void);                                  // 0x80070F4C
+void*  ExperimentHud_FindWidget(void);                                  // 0x80070F4C
 void   ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                          // 0x800715B8
 void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
 
@@ -87,7 +87,7 @@ void fn_800BA988(u8* arg0) {
     f32 spC;
     f32 sp10;
     f32 sp14;
-    void* root = fn_80070F4C();
+    void* root = ExperimentHud_FindWidget();
     if (root != NULL) {
         *(void**)(arg0 + 0x478) = UIWidgetFindChild(root, 0x13902A64u);
     }

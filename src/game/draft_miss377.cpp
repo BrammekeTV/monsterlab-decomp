@@ -8,10 +8,10 @@ extern "C" {
 void fn_8014E3EC(s32 n);                                           // 0x8014E3EC
 void fn_80151E38(s32 quads, void* verts);                          // 0x80151E38
 void fn_8016A2B8(u8* p);                                           // 0x8016A2B8
-void fn_8016A3F8(u8* p);                                           // 0x8016A3F8
-void fn_8016A43C(u8* p);                                           // 0x8016A43C
+void AnimTrack_ResolveKeyPointers(u8* p);                                           // 0x8016A3F8
+void AnimTrack_SeekKeys(u8* p);                                           // 0x8016A43C
 void fn_8016A570(u8* p);                                           // 0x8016A570
-void fn_8016A788(u8* p);                                           // 0x8016A788
+void AnimTrack_Sample(u8* p);                                           // 0x8016A788
 void fn_8016B024(u8* track, s32 zero, u8* table, s32 idx, s32 id); // 0x8016B024
 void fn_8016B478(u8* player, u8* track);                           // 0x8016B478
 u8*  fn_8016B50C(void* a, s32 b);                                  // 0x8016B50C
@@ -409,8 +409,8 @@ static inline void BindTrack(u8* track, u8* anim) {
     *(f32*)(track + 0x24) = 0.0f;
     *(s32*)(track + 0x1C) = 0;
     fn_8016A570(track);
-    fn_8016A3F8(track);
-    fn_8016A788(track);
+    AnimTrack_ResolveKeyPointers(track);
+    AnimTrack_Sample(track);
 }
 
 // Index of `key` in the 8-byte entries of the table at res+0xC (count at res+8), or -1.
@@ -542,10 +542,10 @@ void* fn_8018B78C(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1, s32 key, s
             *(f32*)(tr + 0x24) = t1;
             *(s32*)(tr + 0x1C) = 0;
             if (t1 < prev) {
-                fn_8016A3F8(tr);
+                AnimTrack_ResolveKeyPointers(tr);
             }
-            fn_8016A43C(tr);
-            fn_8016A788(tr);
+            AnimTrack_SeekKeys(tr);
+            AnimTrack_Sample(tr);
             fn_8018A948(obj, 0.0f);
         } else {
             BindTrack(*(u8**)(res + 0x14), anim);

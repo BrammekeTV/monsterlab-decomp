@@ -3,9 +3,9 @@
 #include "revolution.h"
 
 extern "C" {
-void     fn_8014DE68(void);                                                        // 0x8014DE68
+void     Rend_NextDisplayList(void);                                                        // 0x8014DE68
 void     fn_80152D84(u32 a, u32 b, s32 c, u32 d, u8* e);                           // 0x80152D84
-s32      fn_8015BA30(void* p);                                                     // 0x8015BA30
+s32      DisplayList_BytesWritten(void* p);                                                     // 0x8015BA30
 void     fn_8015AB70(u8* p, s32 level);                                                       // 0x8015AB70
 void     fn_8015BBC0(s32 a);                                                       // 0x8015BBC0
 void     fn_8015EA40(void* p);                                                     // 0x8015EA40
@@ -119,10 +119,10 @@ void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s
 // Checks the render budget for display-list record gViewportIndex; if over, flushes and runs the
 // budget-exceeded path.
 void fn_80158BC4(s32 extra) {
-    s32 used = fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + extra;
+    s32 used = DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + extra;
     if (used + 0x10C0 > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
 }
 
@@ -214,7 +214,7 @@ void fn_8015D23C(u32 arg) {
 // 0x8015D530
 // Initialises the video GX state: runs fn_8015EA40 on lbl_805FB594, takes gVideoGXLock, marks the
 // FIFO active and calls GXInit with a 64 KB buffer.
-void fn_8015D530(void) {
+void VideoGX_Init(void) {
     fn_8015EA40((void*)&lbl_805FB594);
     OSWaitSemaphore(&gVideoGXLock);
     lbl_805FB540 = 1;
@@ -223,7 +223,7 @@ void fn_8015D530(void) {
 
 // 0x8015DDEC
 // Releases gVideoGXLock, clears the FIFO active flag and calls fn_8015BBC0(0).
-void fn_8015DDEC(void) {
+void VideoGX_Release(void) {
     OSSignalSemaphore(&gVideoGXLock);
     lbl_805FB540 = 0;
     fn_8015BBC0(0);

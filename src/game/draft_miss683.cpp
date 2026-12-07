@@ -27,7 +27,7 @@ u8* Stitching_TileGrid_Delete(u8* p, s32 del);                 // return value u
 void Stitching_TileGrid_Clear(u8* p);
 void* Stitching_FindCamera(void);                     // asm passes arg0 in r3; the defs take no arguments
 u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
-u32 fn_80143974(s32 seed, void* data, u32 len);  // camera_collision.cpp
+u32 Crc32Update(s32 seed, void* data, u32 len);  // camera_collision.cpp
 
 void* fn_801D40E0(s32 n);                        // small_801Dc.cpp
 
@@ -225,7 +225,7 @@ s32 WiiDriver_Receive(u8* arg0, u8* dst, u32* outSize) {
     if (len > 0x400u) {
         return -2;
     }
-    if (fn_80143974(0, rec + 0x18, len - 0x18) != *(u32*)rec) {
+    if (Crc32Update(0, rec + 0x18, len - 0x18) != *(u32*)rec) {
         return -2;
     }
     memcpy(dst, rec, *(u32*)(rec + 0x10));

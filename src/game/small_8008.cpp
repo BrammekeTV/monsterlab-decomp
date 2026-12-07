@@ -56,7 +56,7 @@ void BrainTossUpdateScore(u32 a0) {
 
 // 0x8008133C
 // Adds delta to the counter at +0x2AC, clamped to the table limit selected by RaySceneTest.
-void fn_8008133C(u8* self, s32 delta) {
+void BTPU_Recharge_AddCharge(u8* self, s32 delta) {
     s32 idx = RaySceneTest(self);
     s32 v = *(s32*)(self + 0x2AC) + delta;
     s32 limit = ((s32*)lbl_803465C0)[idx];
@@ -214,7 +214,7 @@ void* BTPU_Recharge_Delete(void* p, s32 del) {
 // 0x80084FE4
 // Advances the counter at obj->+4 by obj->+0x10 and sets obj->+0xC to a constant.
 void BTPU_Recharge_Update(u8* obj) {
-    fn_8008133C(*(u8**)(obj + 4), *(s32*)(obj + 0x10));
+    BTPU_Recharge_AddCharge(*(u8**)(obj + 4), *(s32*)(obj + 0x10));
     *(f32*)(obj + 0xC) = lbl_805FD8D0;
 }
 

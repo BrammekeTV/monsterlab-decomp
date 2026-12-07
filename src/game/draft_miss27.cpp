@@ -28,7 +28,7 @@ void   UISetText(void* el, const char* text, s32 a);                     // 0x80
 void*  UIWidgetFindChild(void* widget, u32 hash);                        // 0x80199AEC
 void   fn_8000B7A8(u8* p, s32 a, s32 b);                                 // 0x8000B7A8
 s32    fn_8001D104(u8* mgr);                                             // 0x8001D104
-void   fn_8001D718(u8* mgr, s32 index, u8* slot);                        // 0x8001D718
+void   LT_UpdateSlotPart(u8* mgr, s32 index, u8* slot);                        // 0x8001D718
 void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
 
@@ -148,7 +148,7 @@ void LoadInventoryMonster(void) {
         }
         if (loaded == 0) {
             *(s32*)(mgr + off + 0x19C) = *(s32*)(mgr + off + 0x1A0);
-            fn_8001D718(mgr, i, NULL);
+            LT_UpdateSlotPart(mgr, i, NULL);
         }
         i++;
         off += 0x1A4;

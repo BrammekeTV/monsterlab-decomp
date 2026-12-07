@@ -7,7 +7,7 @@ extern "C" {
 void     MemFreeSmall(void* p);                                                        // 0x801D4340
 void     operator_delete(void* p);                                                     // 0x801D426C
 u32      fn_80143A5C(const char* s);                                                   // 0x80143A5C
-void     fn_80149B4C(void* a, void* b, void* c, s32 w, s32 h, const char* name);       // 0x80149B4C
+void     Image_Init4bppSwapped(void* a, void* b, void* c, s32 w, s32 h, const char* name);       // 0x80149B4C
 void     fn_80187B68(void* p, s32 a, s32 b);                                           // 0x80187B68
 s32      fn_80173400(void* a, s32 b);                                                  // 0x80173400
 void     fn_8017514C(s32 a);                                                           // 0x8017514C
@@ -15,8 +15,8 @@ void     fn_80170C28(void* a, void* b, s32 c);                                  
 void fn_80175C48(void);                                                           // 0x80175C48
 void     fn_801731C8(void* p);                                                         // 0x801731C8
 void     fn_8018A1FC(void* p);                                                         // 0x8018A1FC
-s32      fn_8015BA30(void* p);                                                         // 0x8015BA30
-void     fn_8014DE68(void);                                                            // 0x8014DE68
+s32      DisplayList_BytesWritten(void* p);                                                         // 0x8015BA30
+void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
 void     fn_80182A1C(void);                                                            // 0x80182A1C
 void     fn_8017A56C(void);                                                            // 0x8017A56C
 void     fn_8017A614(void);                                                            // 0x8017A614
@@ -133,7 +133,7 @@ void fn_80160AFC(u8* arg0) {
 
 // 0x801719DC
 // Calls the hook at +0x30 (or treats it as passed when none), then for slots 1..3 that report busy at +0x10
-// runs the three per-slot helpers; finally signals fn_8014DE68 when the render budget is exceeded.
+// runs the three per-slot helpers; finally signals Rend_NextDisplayList when the render budget is exceeded.
 void fn_801719DC(u8* arg0) {
     s32 ok;
     void* hook = *(void**)(arg0 + 0x30);
@@ -150,8 +150,8 @@ void fn_801719DC(u8* arg0) {
                 fn_80175C48();
             }
         }
-        if (lbl_805FB4C0 != 0 && fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
-            fn_8014DE68();
+        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
+            Rend_NextDisplayList();
         }
     }
 }
@@ -318,10 +318,10 @@ void fn_80188C2C(void) {
 // Initialises the two static debug records at lbl_80412B80 and lbl_80377938, clears the mode globals and refreshes the mode.
 void fn_80188D24(void) {
     lbl_805FB620[0] = lbl_80377938 + 0x2040;
-    fn_80149B4C(lbl_80412B80, lbl_80377938 + 0x40, lbl_80377938, 0x80, 0x80, lbl_803812E0);
+    Image_Init4bppSwapped(lbl_80412B80, lbl_80377938 + 0x40, lbl_80377938, 0x80, 0x80, lbl_803812E0);
     *(u8**)(lbl_805FB620[0] + 0x8C) = lbl_80412B80;
     lbl_805FB620[1] = lbl_80377938 + 0x7B98;
-    fn_80149B4C(lbl_80412B80 + 0x20, lbl_80377938 + 0x3B98, lbl_80377938 + 0x3B58, 0x100, 0x80, lbl_803812EC);
+    Image_Init4bppSwapped(lbl_80412B80 + 0x20, lbl_80377938 + 0x3B98, lbl_80377938 + 0x3B58, 0x100, 0x80, lbl_803812EC);
     *(u8**)(lbl_805FB620[1] + 0x8C) = lbl_80412B80 + 0x20;
     fn_80187B68(lbl_80412B80 + 0x40, 2, 0x2000);
     fn_8018A1FC(lbl_80412B80 + 0x60);

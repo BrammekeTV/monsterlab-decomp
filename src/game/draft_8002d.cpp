@@ -3,7 +3,7 @@
 
 extern "C" {
 
-void   fn_8001FCA8(u8* p);                                       // 0x8001FCA8
+void   InputSource_Update(u8* p);                                       // 0x8001FCA8
 
 extern f32  lbl_805FC8C8;               // 0x805FC8C8 (0.0f)
 extern f32  lbl_805FC8CC;               // 0x805FC8CC (1.0f)
@@ -15,7 +15,7 @@ void InputStageAnyPress_Update(u8* p) {
     f32 one = lbl_805FC8CC;
     *(f32*)(p + 0x4) = zero;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
-        fn_8001FCA8(p + 0xC + i * 0xC);
+        InputSource_Update(p + 0xC + i * 0xC);
         if (zero == *(f32*)(p + 0x50 + i * 4) && *(f32*)(p + 0x10 + i * 0xC) > zero) {
             *(f32*)(p + 0x4) = one;
         }
@@ -28,7 +28,7 @@ void InputStageAnyPress_Update(u8* p) {
 void InputStageToggle_Update(u8* p) {
     *(f32*)(p + 0x0) = lbl_805FC8CC;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
-        fn_8001FCA8(p + 0xC + i * 0xC);
+        InputSource_Update(p + 0xC + i * 0xC);
         *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
     }
     f32 zero = lbl_805FC8C8;

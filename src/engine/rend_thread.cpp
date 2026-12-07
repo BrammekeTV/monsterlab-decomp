@@ -164,7 +164,7 @@ extern "C" void RendThreadSubmitDL(RendDLRecord* rec, BOOL signalFree) {
 // Queues "show a new picture every `retraces` retraces" (1 = full rate, 2 = half). The video
 // pointer is not used. The original also stores whatever r7 holds in the command's pointer
 // field (RendSetFlagA, the only caller, does not set it); the render thread ignores it.
-extern "C" void fn_8015E838(u8* video, s32 retraces) {
+extern "C" void RendQueue_SetRetraceRate(u8* video, s32 retraces) {
     (void)video;
     OSWaitSemaphore(&sRend.freeSlots);
     QueuePush(REND_CMD_SET_INTERVAL, NULL, (u32)retraces);
@@ -173,8 +173,8 @@ extern "C" void fn_8015E838(u8* video, s32 retraces) {
 
 // 0x8015E8B4
 // Queues "screen on / off" (SetRenderEnabled is the only caller): 0 blanks the picture. As in
-// fn_8015E838 the command's pointer field gets a leftover register in the original.
-extern "C" void fn_8015E8B4(u8* video, s32 on) {
+// RendQueue_SetRetraceRate the command's pointer field gets a leftover register in the original.
+extern "C" void RendQueue_SetScreenOn(u8* video, s32 on) {
     (void)video;
     OSWaitSemaphore(&sRend.freeSlots);
     QueuePush(REND_CMD_SET_BLACK, NULL, (u32)on);

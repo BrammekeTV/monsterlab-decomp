@@ -33,7 +33,7 @@ extern u8  lbl_803C4298[];                                        // level info 
 extern u8  lbl_8047C640[];                                        // camera
 extern u8  lbl_803C5DB0[];                                        // score tracker block
 extern u8  lbl_803C68A4[];                                        // score tracker float triple
-extern u8  lbl_805FB5F8[];                                        // global read by fn_80073454
+extern u8  lbl_805FB5F8[];                                        // global read by Experiment_ApplyLevelCamera
 extern f32 lbl_805FD5DC;                                          // float
 extern f32 lbl_805FD5D8;                                          // float
 extern f32 lbl_805FD638;                                          // float (music volume)
@@ -82,7 +82,7 @@ void ExperimentBase_Reset(u8* p) {
 
 // 0x80070F4C
 // Finds the widget named by the loading-screen block of the current screen set.
-void* fn_80070F4C(void) {
+void* ExperimentHud_FindWidget(void) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return NULL;
     u8* blk = (u8*)fn_800701A4();
@@ -120,7 +120,7 @@ s32 GetExperimentScore(void) {
 
 // 0x80073454
 // Pulls the camera matrix from the level object and applies it to the camera; returns a global.
-u8* fn_80073454(void) {
+u8* Experiment_ApplyLevelCamera(void) {
     f32 mtx[3][4];
     u8* obj = *(u8**)(lbl_803C4298 + 4);
     (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);

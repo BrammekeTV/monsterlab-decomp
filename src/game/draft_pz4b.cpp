@@ -96,7 +96,7 @@ void TiltDetector_SetReferenceVector(u8* p, f32* v) {
 // 0x8015D5A4
 // Presents the next frame: runs the queued render command, waits for the GPU to go idle and
 // flips the frame buffer.
-void fn_8015D5A4(void) {
+void VideoGX_PresentFrame(void) {
     void* fb = lbl_805FB538[lbl_805FB518 & 1];
     fn_8015E74C(lbl_805FB594, lbl_805FB518, 0, 0, 0);  // r5 = &lbl_805FB538 (unused); r6/r7 stale
     lbl_805FB518 += 1;

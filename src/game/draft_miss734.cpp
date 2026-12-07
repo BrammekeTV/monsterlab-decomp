@@ -15,7 +15,7 @@ extern "C" {
 // 0x800C9CF0
 // Sorts an array of pointers by the f32 key at +0x0 of what they point to (quicksort with an
 // explicit stack, median-of-three pivot; ranges of 5 or fewer are left for the insertion pass).
-void fn_800C9CF0(u8** arg0, u32 arg1) {
+void Stitching_SortPointsByKey0(u8** arg0, u32 arg1) {
     u8** stk[34];
     s32 sp = 0;
     u8** lo;
@@ -126,8 +126,8 @@ void fn_800C9CF0(u8** arg0, u32 arg1) {
 }
 
 // 0x800C9FC0
-// Same sort as fn_800C9CF0 but keyed on the f32 at +0x8 of each pointed-to record.
-void fn_800C9FC0(u8** arg0, u32 arg1) {
+// Same sort as Stitching_SortPointsByKey0 but keyed on the f32 at +0x8 of each pointed-to record.
+void Stitching_SortPointsByKey8(u8** arg0, u32 arg1) {
     u8** stk[34];
     s32 sp = 0;
     u8** lo;

@@ -1,0 +1,111 @@
+# naming_42: names from reading the code/asm (old new  # evidence)
+fn_800B7388 ArmWrestleArm_GetGauge1  # float at +0x2CC; ArmWrestle_UpdateGame shows it x100 on the progress widget at +0xA2C
+fn_800B7380 ArmWrestleArm_GetGauge2  # float at +0x2D0; shown x100 on the progress widget at +0xA30
+fn_800B7228 ArmWrestleArm_ChargeGauge1  # adds scale * difficulty table value to +0x2CC, capped; caller WiiMoteCheckSpike
+fn_800B71B0 ArmWrestleArm_ChargeGauge2  # same on +0x2D0
+fn_800B7310 ArmWrestleArm_DrainGauge1  # subtracts scale * difficulty table value from +0x2CC, floored
+fn_800B72A0 ArmWrestleArm_DrainGauge2  # same on +0x2D0
+fn_800B73D0 ArmWrestleArm_IsGauge1Full  # state (+0x2B4) is 3 and +0x2CC has reached the cap
+fn_800B73A0 ArmWrestleArm_IsGauge2Full  # state (+0x2B4) is 3 and +0x2D0 has reached the cap
+fn_800B7414 ArmWrestleArm_AddGaugeTotal1  # adds f1 * f2 to the running total at +0x2D4; caller WiiMoteCheckSpike
+fn_800B7400 ArmWrestleArm_AddGaugeTotal2  # adds f1 * f2 to the running total at +0x2D8
+fn_800B7398 ArmWrestleArm_GetGaugeTotal1  # float at +0x2D4
+fn_800B7390 ArmWrestleArm_GetGaugeTotal2  # float at +0x2D8
+fn_800B5478 ArmWrestle_UpdateStatusHud  # per-frame status HUD update (label text, two icons, stat line); logs "WiiMote: Spike Motion Detected!"; caller ArmWrestle_UpdateGame
+fn_800B33CC ArmWrestle_AssignSlotKinds  # assigns the five slot objects to difficulty-limited kinds 0/1/2 and resets the per-slot state; caller ArmWrestle_Init
+fn_8000B0E4 MoviePlayer_QueueCommand  # pushes a 0x18-byte command on the player's ring buffer, "QueueCommand failed."; caller PlayMovie
+fn_8000E488 Engine_BootSetup  # boot-time setup: settings block, config setters, SIR loader ("catalog.sir"), per-zone tables; caller GameStart
+fn_8000F298 Game_FrameUpdate  # per-frame game update (effect pools, script context, UI, input, events); caller EngineFrame
+fn_8001D4FC LT_RefreshSlotHighlights  # refreshes the highlight state of the five part slots; callers LT_UpdateHighlight, LightningTowerShowMonster
+fn_8001D718 LT_UpdateSlotPart  # swaps a slot's part when its selection index changed (LimbSpawnForPart); callers UpdatePartLoading, ClearMonster
+fn_8001E508 LT_SelectPartIndex  # selects a part in the picker, writes the "%d/%d" counter, plays the sound; callers LT_ForceSelectPart, LT_UpdatePartSelectionForInput
+fn_8001FCA8 InputSource_Update  # reads one input source by kind (buttons, stick half-axes, axes, angle) into its float; called by the ten InputStage*_Update functions
+fn_8004739C BattleHud_MarkMatchupTargets  # marks the enemy limbs targeted by the selected action in gPartSlotState; caller SetActiveAction
+fn_80048CB4 BattleHud_SetActionLabel  # fills the action label of one side ("Not found" fallback); caller BattleHudSetTurn
+fn_80070F4C ExperimentHud_FindWidget  # finds a HUD widget in the current screen set; called by eleven experiment HUD setups
+fn_80070FAC FloatStoreClamped  # clamps a float into a range and stores it; sixteen experiment callers
+fn_80073454 Experiment_ApplyLevelCamera  # pulls the camera matrix from the level object and applies it; eight experiment callers
+fn_80076928 SpiritDrums_ClaimStrikeSlot  # claims the next free entry of the 4-slot ring; caller SpiritDrums_StrikeSlot
+fn_8008133C BTPU_Recharge_AddCharge  # adds delta to the counter at +0x2AC, clamped by the difficulty table; caller BTPU_Recharge_Update
+fn_800A29BC CastleSaw_TreeInsertNode  # std::map-style node insert ("tree::insert length error"), rebalanced by CastleSaw_TreeInsertFixup
+fn_800A3128 CastleSaw_TreeFindInsertPos  # unsigned-key search that returns the parent and side for an insert
+fn_800A3638 CastleSaw_TreeEqualRange  # lower / upper bound pair for a key; callers SawPath_AssignObstacles, SawTrack_BindPath
+fn_800A59BC SawPathTree_InsertNode  # the same node insert for the path tree; caller SawPath_Register
+fn_800A5B4C SawPathTree_FindInsertPos  # signed-key search for the insert position; caller SawPath_Register
+fn_800A50B4 SawPathTree_EqualRange  # lower / upper bound pair for a signed key; caller CastleSaw_PickRandomPath
+fn_800A43C0 CastleSaw_PropMap_GetOrInsert  # map operator[]-style insert of (key, empty sub-map); caller CastleSaw_FindProps
+fn_800A23FC CastleSaw_PropMap_DestroyNode  # recursive destroy of a node with its two subtrees and inner tree; caller CastleSaw_Delete
+fn_800AEF48 GrowJuiceTentacle_AddVisibleComponent  # appends an entry to the 15-slot list at +0xB4; caller GrowJuiceTentacle_SetVisibleComponentsImpl
+fn_800B20A4 GrowJuice_SweepSphereVsGroups  # swept sphere test against every sphere of every group, writes the hit centre; caller GrowJuice_FindHitPoint
+fn_800BD6D4 MysticBrew_RandomGhostOffset  # random spin (60 + 75 * rand degrees) of an offset vector; caller MysticBrew_SpawnGhost
+fn_800BE148 MysticBrew_RandomPowerUpOffset  # same with a 45 + 90 * rand degree spin; caller MysticBrew_SpawnPowerUp
+fn_800C0168 MysticBrewProjectile_Bounce  # contact normal from the active shape, hit event, reflected direction capped at length 12; caller MysticBrewProjectile_UpdateMove
+fn_800C0660 MysticBrewZones_AimAt  # turns the block's quaternion (+0x158) toward a point and copies it to the four child nodes
+fn_800C09D8 MysticBrewZones_SwitchActive  # parks the old active entry 100 units down and moves the new one onto its target
+fn_800C0AE8 MysticBrewZones_IsReady  # all four object slots set and an entry selected; callers MysticBrew_ResetGame
+fn_800C8334 Stitching_Objects_ScoreStapleDistance  # adds the distance bonus when the target is within the difficulty limit; caller Stitching_Objects_ScoreStaple
+fn_800C8468 Stitching_Objects_ScoreStapleAim  # distance and angle falloff score against position and facing; caller Stitching_Objects_ScoreStaple
+fn_800C98F8 Stitching_Tile_ReaimStaple  # re-aims a staple tile about +Y with random wobble; caller Stitching_Tile_Activate
+fn_800C98A8 Stitching_PathRing_Count  # number of entries between tail and head of the path ring
+fn_800C9CF0 Stitching_SortPointsByKey0  # quicksort of pointers by the float at +0x0; caller Stitching_Tile_BuildPathNodes
+fn_800C9FC0 Stitching_SortPointsByKey8  # the same sort keyed on the float at +0x8
+fn_800CFDCC Stitching_Flicker_Update  # flicker timer with fade envelope and random pause; called by the five Stitching phase updates
+fn_800E6468 TexturePopup_Update  # per-frame update of the on-screen texture widget 0x353388F2 (push, timer, transition, texture swap)
+fn_800E6A84 TexturePopup_Close  # closes that popup, drops its texture reference and handle; callers UIEngine_ActivateUIScreenSet, UIEngine_LoadUIScreenSet
+fn_800E9E54 Projectile_GetLaunchDirection  # launch direction for a projectile hash (owner aim axis, target, or Y axis); caller SpawnProjectileAtChild
+fn_800ECCCC Projectile_LaunchAtTarget  # start locator, random spread, pitch, then the launch; callers FireProjectileAtEntity, PropFireProjectileAtActiveTarget
+fn_800F4564 SelectedAction_GetRPSResult  # matchup result of the selected action against the opponent's parts; called by the four IsSelectedActionRPS* script functions
+fn_800FA608 SplashScreen_BuildAssetName  # builds the strap / logo asset name with the language suffix; caller SetupSplashScreen
+fn_801088F0 ZoneMemory_ContainsAddress  # tests whether an address lies in a loaded zone slot (or the MEM2 window); caller MemRealloc
+fn_80109600 TextureLoadQueue_Poll  # polls the texture load queue for a slot ("shared_texture", "%s.sir"); called by the four lab book updates
+fn_8010C90C SpawnPooledEntityFromTemplate  # takes a free entity slot, copies the template state, places it and runs SpawnEntity; caller SpawnPooledEntityAt
+fn_801225F4 PropBlast_Trigger  # records the blast, spawns the effect and hits every allowed entity in range; callers PropIncrementState, SetPropState
+fn_80123954 SaveManager_FillSaveBuffer  # writes slot id, options, settings block and checksum into the save buffer; callers SaveManager_SaveData, SaveManager_SaveOptions, SaveManager_EraseData
+fn_80124610 Vec3PerpendicularRescaled  # component of b perpendicular to a, rescaled to the length of b
+fn_80125970 LabScan_UpdateTargetPick  # per-frame target picker of the lab scan reticle (nearest to screen centre, select / deselect events)
+fn_80129928 World_CalcDataSize  # total bytes of the world block (zone records, per-zone tables, entity slots); caller WorldLoadLevelFiles
+fn_80129CC8 World_LayoutZoneTables  # lays out the zone-slot tables inside the world pool; caller WorldLoadLevelFiles
+fn_8012D468 DrawList_Sort  # quicksort of draw-list entry pointers with DrawLess; caller WorldPostUpdate
+fn_8012EB74 Zones_SendEventFiltered  # sends an event to the objects of every type-6 zone slot, filtered by two masks; caller TriggerSendToZone
+fn_8012FD0C Zone_TeardownObjects  # tears down a zone's objects and resets each registered object by type; caller WorldUnloadLevel
+fn_801353C0 ZoneSlot_Step  # steps one zone slot's load / unload state machine; caller WorldRefreshSlots
+fn_80143350 TestLog_OpenFile  # (re)opens the log file ("wt" / "at"); caller StartTest
+fn_80143974 Crc32Update  # reflected CRC-32 (poly 0xEDB88320) continuing from a seed; twelve save / lab book callers
+fn_80144624 Mtx3FromAxisAngle  # rotation matrix for an angle about a unit axis
+fn_801449A4 Mtx3ToAngles  # 3x3 rotation matrix to three normalised angles, 0 in the singular cases
+fn_80144C60 Basis_Orthonormalize  # normalises three basis vectors and rebuilds them with cross products; caller CameraSetMatrix
+fn_80147554 PadButtonPressedEdge  # held in the current register table and not in the previous one; sixteen callers
+fn_8014762C PadButtonReleasedEdge  # held in the previous register table and not in the current one
+fn_80147800 PadRegReadFloat  # decodes a register-table entry as a float (top 3 bits pick the encoding)
+fn_801478C8 PadRegRead  # reads a register-table word (direct index or one of four banks); callers PadButtonHeld, StickRead
+fn_8014826C PadInit  # clears the pad block, hooks the connect callbacks, inits the register tables; caller CoreInit
+fn_801490AC RendSetLight  # writes position, direction and attenuation of a GX light; caller RendSetDefaultState
+fn_8014930C RendSetLightColor  # writes the RGBA colour of a GX light
+fn_8015150C RendSetFog  # fog range and colour via BP register 0xF2
+fn_801499F8 Image_InitHeader  # fills size, format, bits per pixel and palette fields, then allocates the pixels; callers FilmGrainEffect, RendInitTargets
+fn_80149B4C Image_Init4bppSwapped  # 4bpp texture from bytes with the nibbles swapped plus a 16-entry palette; caller FilmDustEffect
+fn_8014DE68 Rend_NextDisplayList  # ends the recording display list, submits it and begins the next of the 17; 29 callers
+fn_80155D70 Rend_LoadIdentityMatrix  # resets the position matrix in the GX state block and writes the matrix load
+fn_80156AC0 Rend_BuildScreenGrid  # fills the 18 x 32 grid of screen positions and colours; caller RendInitTargets
+fn_80156F70 ColorTable_FillRamp  # fills one 256-entry colour table with a single-channel ramp; callers ColorRampFade_BuildTables, RendInitTargets
+fn_8015BA30 DisplayList_BytesWritten  # bytes between the list start and the GX FIFO write pointer; 43 callers
+fn_8015D530 VideoGX_Init  # takes gVideoGXLock and calls GXInit with a 64 KB FIFO; caller MoviePlay
+fn_8015D5A4 VideoGX_PresentFrame  # runs the queued render command, waits for the GPU and flips the frame buffer; caller MoviePlay
+fn_8015DDEC VideoGX_Release  # releases gVideoGXLock and clears the FIFO active flag; caller MoviePlay
+fn_8015E838 RendQueue_SetRetraceRate  # queues "new picture every n retraces"; only caller RendSetFlagA
+fn_8015E8B4 RendQueue_SetScreenOn  # queues screen on / off; only caller SetRenderEnabled
+fn_8015EF64 ColorRampFade_SampleLuma  # samples the 48 x 36 frame buffer copy and stores the average luma term at +0x154
+fn_80160054 ColorRampFade_BuildGammaTables  # rebuilds the three 1024-entry gamma tables when the gamma at +0xA4 changes
+fn_80161464 WaterFx_StepHeightField  # one step of the height-field wave simulation with 0.75 damping
+fn_80161810 WaterFx_RaiseMesh  # raises the wave mesh vertices by sqrt(height * 0.015)
+fn_80161BAC WaterFx_DrawBorder  # draws the four edge strips of the wave mesh
+fn_801629D0 FrameFx_FlagById  # flags the active sub-entries with a given id; callers FrameFxPlay, FrameFxStop, FrameFxBlur
+fn_80162B6C FrameFx_IsActive  # 1 when an entry with the id is in state 1..3; caller StartChallengeFrameFx
+fn_801646E8 FilmGrain_FillNoise  # fills a 32-row texture with random black / white bytes; caller FilmGrainEffect
+fn_80166FC4 ColorGrade_Apply  # blends the three colour tables toward shifted copies and re-applies them
+fn_8016964C TextureOwner_ReleaseSlot  # reference-counted release of a texture slot; callers TextureLoad, TextureLoadShared
+fn_80169770 TextureList_FindByName  # walks the texture list for an entry with the given name; caller UIRfFont_LoadAlbum
+fn_8016A3F8 AnimTrack_ResolveKeyPointers  # turns the entry offsets of a key table into pointers; caller AnimPlayerRestart
+fn_8016A43C AnimTrack_SeekKeys  # advances each key pointer to the first key at or after the current position
+fn_8016A64C AnimTrack_Advance  # advances the track time by dt, wraps at the length and flags the wrap; callers ParticleEmitterUpdate, ParticleSystemUpdateExtra
+fn_8016A788 AnimTrack_Sample  # decodes and blends the quantised position / quaternion keys at the current time

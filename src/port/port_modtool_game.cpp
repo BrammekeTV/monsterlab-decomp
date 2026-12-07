@@ -11,7 +11,7 @@
 //     blending and the player's graphics settings (improved lighting, filtering, render scale);
 //   - a .part's draws of light are taken out of the stream and drawn added, as in the game (port_mod_parts.cpp);
 //   - a monster part's skeleton is posed with one of the animations its zone carries, through the game's player and
-//     bone walk (fn_8016A788, Skeleton_BuildBoneMatrices), and its matrix palette is the draw's own (fn_801704F8). A part's space has
+//     bone walk (AnimTrack_Sample, Skeleton_BuildBoneMatrices), and its matrix palette is the draw's own (fn_801704F8). A part's space has
 //     its up along +z (the bone it goes on stands it up): the view turns it upright.
 // What the tool sets itself, as the engine's frame would: the camera (an orbit around the model), the viewport and
 // scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
@@ -63,9 +63,9 @@ extern s32 lbl_805FB554;       // 0x805FB554: and height
 extern s32 lbl_805FB520;       // 0x805FB520: the frame has a scene to end
 extern s32 lbl_8040ADF0[];     // 0x8040ADF0: the images the post-process last loaded (it skips a reload)
 extern s32 lbl_8040AE10[];     // 0x8040AE10
-void fn_8016A3F8(u8* player);                                         // 0x8016A3F8: the channels' first keys
-void fn_8016A43C(u8* player);                                         // 0x8016A43C: the keys at the player's time
-void fn_8016A788(u8* player);                                         // 0x8016A788: the bones' positions and rotations from them
+void AnimTrack_ResolveKeyPointers(u8* player);                                         // 0x8016A3F8: the channels' first keys
+void AnimTrack_SeekKeys(u8* player);                                         // 0x8016A43C: the keys at the player's time
+void AnimTrack_Sample(u8* player);                                         // 0x8016A788: the bones' positions and rotations from them
 void Skeleton_BuildBoneMatrices(u8* skeleton);                                       // 0x80173944: the bones' matrices (each on its parent)
 u8*  fn_801704F8(u8* item, f32* scale);                               // 0x801704F8: the skinned draw's matrix palette
 extern void* lbl_805FB5F8;     // 0x805FB5F8: the camera in use (its view at +0x90)
@@ -303,7 +303,7 @@ const s32 kBones = 128, kPosedItems = 32;
 f32 sPalettes[kPosedItems][kBones * 12];
 
 // The skeleton of a scene item put into a pose of the game's: the clip at `time` through the game's player
-// (fn_8016A788) and bone walk (Skeleton_BuildBoneMatrices). False: the item has no skeleton the pose can go on.
+// (AnimTrack_Sample) and bone walk (Skeleton_BuildBoneMatrices). False: the item has no skeleton the pose can go on.
 bool Pose(u8* item, const u8* clip, f32 time) {
     u8* skel = *(u8**)(item + 0xB0);
     if (!skel || *(s32*)(skel + 8) <= 0 || *(s32*)(skel + 8) > kBones) return false;
@@ -316,9 +316,9 @@ bool Pose(u8* item, const u8* clip, f32 time) {
     *(s32*)(player + 0x10) = channels;
     *(f32*)(player + 0x24) = time;
     *(s32*)(player + 0x1C) = 0;
-    fn_8016A3F8(player);
-    fn_8016A43C(player);
-    fn_8016A788(player);
+    AnimTrack_ResolveKeyPointers(player);
+    AnimTrack_SeekKeys(player);
+    AnimTrack_Sample(player);
     Skeleton_BuildBoneMatrices(skel);
     return true;
 }

@@ -220,7 +220,7 @@ BOOL IsPaletted(u32 fmt) { return fmt == 8 || fmt == 9 || fmt == 10; }
 u32 PaletteBytes(u32 fmt) { return fmt == 8 ? 32 : fmt == 9 ? 512 : fmt == 10 ? 0x8000 : 0; }
 
 // A texture stream record as the game builds its header from it: fn_801840E4 reads {engine format, palette
-// kind, flags, ...}; fn_801499F8 gives the palette size, fn_8015A5A4 the GX format, the palette format, the
+// kind, flags, ...}; Image_InitHeader gives the palette size, fn_8015A5A4 the GX format, the palette format, the
 // sizes rounded to powers of two and the mip levels when flag 4 is set. Pixels of every level, then the palette.
 BOOL StreamTex(const u8* sec, u32 size, TexRef* t) {
     u32 q = StreamTexDims(sec, size), p = StreamTexFormatAt(sec, size);

@@ -15,7 +15,7 @@ void  RendClear(int flags, int a, int b, f32 depth);                    // 0x801
 void  WPADControlMotor(s32 chan, u32 command);                          // 0x80272E3C
 void  CharacterBase_TakeDamage(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC
 void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800C2174
-s32   fn_80109600(u8* p);                                               // 0x80109600
+s32   TextureLoadQueue_Poll(u8* p);                                               // 0x80109600
 s32   fn_80109A0C(s32 id);                                              // 0x80109A0C
 void  fn_801719DC(void* p);                                             // 0x801719DC
 
@@ -108,7 +108,7 @@ void fn_800CE3E4(void) {
 
 // 0x8011CBBC
 // Walks 0x1C-byte slots (count at +0x12F0, id at +0x34 of each slot): a slot whose id fails fn_80109A0C and
-// passes fn_80109600 moves its id to +0x30 and clears +0x34. Sets lbl_805FB2A8 when a slot moved.
+// passes TextureLoadQueue_Poll moves its id to +0x30 and clears +0x34. Sets lbl_805FB2A8 when a slot moved.
 void BadgesBook_Update(u8* arg0) {
     u8* slot = arg0;
     u8* key = arg0 + 0x34;
@@ -117,7 +117,7 @@ void BadgesBook_Update(u8* arg0) {
     lbl_805FB2A8[0] = 0;
     for (i = 0; i < *(s32*)(arg0 + 0x12F0); i++) {
         s32 id = *(s32*)(slot + 0x34);
-        if (id != 0 && fn_80109A0C(id) == 0 && fn_80109600(key) != 0) {
+        if (id != 0 && fn_80109A0C(id) == 0 && TextureLoadQueue_Poll(key) != 0) {
             *(s32*)(slot + 0x30) = *(s32*)(slot + 0x34);
             *(s32*)(slot + 0x34) = 0;
             lbl_805FB2A8[0] = 1;

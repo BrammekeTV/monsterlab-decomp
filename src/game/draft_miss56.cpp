@@ -130,7 +130,7 @@ typedef void (*VCallSelf)(u8* self);
 // group in the list at +0x8C of arg0 (groups: +0x28 count, +0x24 items; list: +0x10 count,
 // +0xC groups). Returns 1 on a hit with t <= 1 and writes the hit sphere centre to arg2
 // (if non-null); otherwise zeroes arg2 and returns 0.
-s32 fn_800B20A4(u8* arg0, u8* arg1, f32* arg2) {
+s32 GrowJuice_SweepSphereVsGroups(u8* arg0, u8* arg1, f32* arg2) {
     f32 dx = *(f32*)(arg1 + 0x14) - *(f32*)(arg1 + 0x20);
     f32 dy = *(f32*)(arg1 + 0x18) - *(f32*)(arg1 + 0x24);
     f32 dz = *(f32*)(arg1 + 0x1C) - *(f32*)(arg1 + 0x28);

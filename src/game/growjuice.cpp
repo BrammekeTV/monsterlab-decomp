@@ -162,7 +162,7 @@ void StickRead(s32 channel, f32* x, f32* y);               // 0x80147704
 
 void UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);  // 0x8019BB1C
 
-void fn_80070FAC(u8* p, f32 v);                            // 0x80070FAC
+void FloatStoreClamped(u8* p, f32 v);                            // 0x80070FAC
 
 void ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                     // 0x800712BC
 
@@ -216,7 +216,7 @@ extern f32 lbl_805FDF80;     // 2^-32
 
 u8*   fn_8006FBDC(void);                                           // 0x8006FBDC
 
-u8*   fn_80073454(void);                                           // 0x80073454
+u8*   Experiment_ApplyLevelCamera(void);                                           // 0x80073454
 
 void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58
 
@@ -232,7 +232,7 @@ void  GrowJuiceWeaponBase_StartReload(u8* p);                                   
 
 u32   fn_800B1464(u8* p);                                          // 0x800B1464
 
-BOOL  fn_80147554(s32 button);                                     // 0x80147554
+BOOL  PadButtonPressedEdge(s32 button);                                     // 0x80147554
 
 u32   fn_801EC880(u8* p, u32 hash);                                // 0x801EC880
 
@@ -910,7 +910,7 @@ void GrowJuice_UpdateGame(u8* arg0, f32 dt) {
 
     f32 timer = *(f32*)(arg0 + 0x6A0);
     ExperimentHudSetCountdown(arg0, (s32)lrintf(timer), timer < lbl_805FDF48);  // fctiw: round to nearest
-    fn_80070FAC(arg0, (*(f32(**)(u8*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / lbl_805FDF5C);
+    FloatStoreClamped(arg0, (*(f32(**)(u8*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / lbl_805FDF5C);
     s32 flag = GrowJuiceWeaponBase_CountRounds(*(u8**)(arg0 + 0xB4));
     ExperimentHudSetTwoDigitCounter(arg0, flag);
     fn_80071838(arg0, flag == 0);
@@ -1048,7 +1048,7 @@ void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
     *(f32*)(ui + 0x6C) = sy - halfY;
     *(f32*)(ui + 0x70) = lbl_805FDF1C;
 
-    u8* cam = fn_80073454();
+    u8* cam = Experiment_ApplyLevelCamera();
     f32 pt[3];
     f32 hit[3];
     pt[0] = *(f32*)(arg0 + 0x6D0);
@@ -1076,15 +1076,15 @@ void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
         if (fn_800B0104(*(u8**)(arg0 + 0xB0)) != 0) {
             f32 go = lbl_805FDF18;
             if (fn_800B1464(*(u8**)(arg0 + 0xB4)) == 0) {
-                if (fn_80147554(pad * 16 + 0x1039) != 0 || fn_80147554(pad * 16 + 0x108A) != 0) go = lbl_805FDF1C;
+                if (PadButtonPressedEdge(pad * 16 + 0x1039) != 0 || PadButtonPressedEdge(pad * 16 + 0x108A) != 0) go = lbl_805FDF1C;
             }
             if (go > lbl_805FDF18) fn_800AFB64(*(u8**)(arg0 + 0xB0));
-        } else if (fn_80147554(pad * 16 + 0x1039) != 0 || fn_80147554(pad * 16 + 0x108A) != 0) {
+        } else if (PadButtonPressedEdge(pad * 16 + 0x1039) != 0 || PadButtonPressedEdge(pad * 16 + 0x108A) != 0) {
             fn_800AFBCC();   // the passed weapon pointer is ignored by the callee
         }
         pad = *(s32*)(lbl_803C4298 + 0x38);
         f32 go = lbl_805FDF18;
-        if (fn_80147554(pad * 16 + 0x103A) != 0 || aimLocked != 0) go = lbl_805FDF1C;
+        if (PadButtonPressedEdge(pad * 16 + 0x103A) != 0 || aimLocked != 0) go = lbl_805FDF1C;
         if (go > lbl_805FDF18) GrowJuiceWeaponBase_StartReload(*(u8**)(arg0 + 0xB4));
     }
     u8* t = *(u8**)(arg0 + 0x6A8);

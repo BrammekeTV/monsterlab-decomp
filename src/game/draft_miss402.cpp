@@ -7,7 +7,7 @@ u32  RandomU32(void);                                           // 0x80143460
 f64  fn_8033F20C(f64 x, f64 y);                                 // 0x8033F20C (pow)
 u8*  fn_80156AAC(s32* width);                                   // 0x80156AAC
 void fn_80156ABC(void);                                         // 0x80156ABC
-u8*  fn_80156AC0(s32 a);                                        // 0x80156AC0
+u8*  Rend_BuildScreenGrid(s32 a);                                        // 0x80156AC0
 void fn_80156CD8(void);                                         // 0x80156CD8 (empty)
 void fn_80156CDC(s32 idx, s32 flag, void* c, u32** out);          // 0x80156CDC
 void fn_80156F3C(s32 idx);                                      // 0x80156F3C (empty)
@@ -53,7 +53,7 @@ void LaggedFibonacciRng_Seed(u32* arg0, u32 arg1) {
 // 0x8015EF64
 // Samples the 48x36 frame buffer (scaled by +0xAC/+0xB0), computes average luma and
 // stores pow(luma, +0xC4) + +0xC8 at +0x154.
-void fn_8015EF64(u8* arg0) {
+void ColorRampFade_SampleLuma(u8* arg0) {
     s32 width = 0;
     s32 w = (s32)(0.5f + 48.0f * *(f32*)(arg0 + 0xAC));
     s32 h = (s32)(0.5f + 36.0f * *(f32*)(arg0 + 0xB0));
@@ -80,7 +80,7 @@ void fn_8015EF64(u8* arg0) {
 
 // 0x80160054
 // Rebuilds three 1024-entry gamma tables (+0x15C, +0x55C, +0x95C) when the gamma at +0xA4 changes.
-void fn_80160054(u8* arg0) {
+void ColorRampFade_BuildGammaTables(u8* arg0) {
     f32 gamma = *(f32*)(arg0 + 0xA4);
     if (*(f32*)(arg0 + 0x158) != gamma) {
         s32 i;
@@ -185,7 +185,7 @@ void fn_80163778(u8* arg0, u8* arg1, s32* arg2, f32* arg3, s32 arg4) {
 // Animates the 18x32 grid of points (x, y, w): each cell's w grows by a wave offset and
 // x/y are rescaled to keep their ratio to w; alternates sign in a checkerboard.
 void fn_80163890(u8* arg0, u8* arg1) {
-    f32* p = (f32*)fn_80156AC0(*(s32*)(arg0 + 0x3604) == 0);
+    f32* p = (f32*)Rend_BuildScreenGrid(*(s32*)(arg0 + 0x3604) == 0);
     f32 ang;
     f32 c;
     f32 s;

@@ -7,7 +7,7 @@ extern "C++" void* gEventMgr;                // 0x805FB6C8
 
 extern "C" {
 
-void  fn_800C0660(u8* p, f32* pos);                                             // 0x800C0660
+void  MysticBrewZones_AimAt(u8* p, f32* pos);                                             // 0x800C0660
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
 
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: world block pointer)
@@ -63,7 +63,7 @@ void MysticBrew_BeginSuccess(u8* arg0) {
     pos[0] = *(f32*)(src + 0x0) + lbl_805FE230;
     pos[1] = *(f32*)(src + 0x4) + lbl_805FE230;
     pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
-    fn_800C0660(arg0 + 0x240, pos);
+    MysticBrewZones_AimAt(arg0 + 0x240, pos);
     *(f32*)(arg0 + 0x8C) = lbl_805FE230;
 }
 
@@ -79,7 +79,7 @@ void MysticBrew_BeginFailure(u8* arg0) {
     pos[0] = *(f32*)(src + 0x0) + lbl_805FE230;
     pos[1] = *(f32*)(src + 0x4) + lbl_805FE230;
     pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
-    fn_800C0660(arg0 + 0x240, pos);
+    MysticBrewZones_AimAt(arg0 + 0x240, pos);
     *(f32*)(arg0 + 0x8C) = lbl_805FE230;
 }
 

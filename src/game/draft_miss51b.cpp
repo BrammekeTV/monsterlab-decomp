@@ -20,7 +20,7 @@ void fn_801ECFA0(u8* p, s32 idx);                                            // 
 s32 GameEntity_Activate(u8* obj, s32 a);                                             // 0x80062EA8
 s32 fn_8006FBB8(void);                                                       // 0x8006FBB8
 s32 fn_80021770(void);                                                       // 0x80021770
-s32 fn_8012EB74(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
+s32 Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
 void GameEntity_Update(u8* obj, f32 dt);                                             // 0x80062D38
 void Entity_Static_Update(u8* p, f32 dt);                                               // 0x8006F67C
 }
@@ -116,7 +116,7 @@ void fn_8006EC6C(u8* arg0, s32 hash) {
         u32 ev = *(u32*)(arg0 + 0x184 + i * 4);
         if (ev != 0) {
             if (ev + 0x69820000u == 0x2DB3u) {
-                fn_8012EB74(gWorldState, (u32)val, 0, 0, 0, 0);
+                Zones_SendEventFiltered(gWorldState, (u32)val, 0, 0, 0, 0);
             } else {
                 EventSendTo(gEventMgr, ev, arg0, (u32)val, 0, 0);
             }

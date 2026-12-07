@@ -47,7 +47,7 @@ void*  fn_801D40E0(s32 n);
 void*  fn_80209814(void* v);
 void*  fn_8011AD88(void* def, s32 flag);
 ScriptValue fn_801A1208(u8* el);
-void   fn_8016A64C(void* sys, f32 dt);
+void   AnimTrack_Advance(void* sys, f32 dt);
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);
 void   fn_802E65C0(u8* rec);
 void   fn_802E6698(void* cb, s32 a);
@@ -135,10 +135,10 @@ void PartSetPartUIImage(u32 a0, s32 a1) {
 }
 
 // 0x80174FF0
-// Calls fn_8016A64C on the system's list, then for every element of the list at +0x7C calls
+// Calls AnimTrack_Advance on the system's list, then for every element of the list at +0x7C calls
 // the dispatch entry lbl_80348F38[sys->type].unk24 with (sys+8, element word, element+8, offset, dt).
 void ParticleSystemUpdateExtra(u8* sys, f32 dt) {
-    fn_8016A64C(*(void**)(sys + 0x7C), dt);
+    AnimTrack_Advance(*(void**)(sys + 0x7C), dt);
     s32 i = 0;
     while (i < *(s32*)(*(u8**)(sys + 0x7C) + 0x10)) {
         u8* list = *(u8**)(sys + 0x7C);

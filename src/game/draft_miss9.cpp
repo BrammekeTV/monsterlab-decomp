@@ -20,9 +20,9 @@ extern "C" {
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
-void   fn_8016A3F8(u8* p);                                                // 0x8016A3F8
-void   fn_8016A43C(u8* p);                                                // 0x8016A43C
-void   fn_8016A788(u8* p);                                                // 0x8016A788
+void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
+void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
+void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
 u8*    fn_801842C8(u8* a);                                                // 0x801842C8
 void   fn_80184590(u8* a, u8* b);                                         // 0x80184590
 
@@ -108,7 +108,7 @@ u32 fn_80122E88(u32 button) {
 // begins recording into it. Does nothing when no list is being recorded.
 // (The original passes the render-thread object &lbl_805FB594 as a hidden first argument to the
 // Rend* thread calls; the repo's prototypes drop it.)
-void fn_8014DE68(void) {
+void Rend_NextDisplayList(void) {
     if (gViewportCount == 0) {
         return;
     }
@@ -214,10 +214,10 @@ void AnimPlayerRestart(void* p) {
         *(f32*)(anim + 0x24) = t;
         *(s32*)(anim + 0x1C) = 0;
         if ((f32)t < oldT) {
-            fn_8016A3F8(anim);
+            AnimTrack_ResolveKeyPointers(anim);
         }
-        fn_8016A43C(anim);
-        fn_8016A788(anim);
+        AnimTrack_SeekKeys(anim);
+        AnimTrack_Sample(anim);
     }
 }
 

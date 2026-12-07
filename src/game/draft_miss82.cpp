@@ -21,10 +21,10 @@ s32    fn_801E5F48(u8* pool, const char* name, u32 hash);             // 0x801E5
 void*  IdPoolNext(void* pool);                                        // 0x801E6EB0
 u32    DvdStream_ReadBlocking(u8* p, u8* buf, u32 size, u32 offset);             // 0x80146B28
 void   operator_delete(void* p);                                      // 0x801D426C
-s32    fn_801478C8(u8* table, s32 idx);                               // 0x801478C8
+s32    PadRegRead(u8* table, s32 idx);                               // 0x801478C8
 void   fn_8014792C(u8* table, s32 idx, s32 val);                      // 0x8014792C
-s32    fn_8015BA30(void* p);                                          // 0x8015BA30
-void   fn_8014DE68(void);                                             // 0x8014DE68
+s32    DisplayList_BytesWritten(void* p);                                          // 0x8015BA30
+void   Rend_NextDisplayList(void);                                             // 0x8014DE68
 void   fn_80142ED0(u8* base, s32 size);                               // 0x80142ED0
 f64    fn_8033F20C(f64 x, f64 y);                                     // 0x8033F20C
 
@@ -353,8 +353,8 @@ void fn_801472A8(void) {
     s32 count = lbl_805F91F4;
     u8* e = lbl_805F91F0;
     for (s32 i = 0; i < count; i++, e += 4) {
-        u32 a = (u32)fn_801478C8(lbl_805FB490, *(u16*)(e + 0));
-        u32 b = (u32)fn_801478C8(lbl_805FB490, *(u16*)(e + 2));
+        u32 a = (u32)PadRegRead(lbl_805FB490, *(u16*)(e + 0));
+        u32 b = (u32)PadRegRead(lbl_805FB490, *(u16*)(e + 2));
         u32 kb = b >> 29;
         u32 ka = a >> 29;
         u32 out = b;
@@ -384,9 +384,9 @@ void fn_801472A8(void) {
 // shadowed Z/colour-update state if bit 0 of lbl_805FB50C is set, then writes arg0 (4 floats 0..1 as RGBA)
 // to the BP register 0x100C.
 void fn_80148D94(f32* arg0) {
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     u8 flags = lbl_805FB50C;
     if (flags & 1) {
@@ -462,7 +462,7 @@ void fn_80148D94(f32* arg0) {
 // Sets up GX light arg0: position (arg1, transformed by the 3x4 matrix lbl_804010D8) and negated
 // direction (arg2, rotated by its 3x3 part) are written to light registers 0x60A+/0x60D+, then the
 // attenuation triple at 0x604+ (from distance arg3 / scale arg4: linear below 2, pow-based above).
-void fn_801490AC(s32 arg0, Vec3* arg1, Vec3* arg2, f32 arg3, f32 arg4) {
+void RendSetLight(s32 arg0, Vec3* arg1, Vec3* arg2, f32 arg3, f32 arg4) {
     f32* m = lbl_804010D8;
     s32 base = arg0 * 0x10;
     f32 x = arg1->x;
@@ -518,7 +518,7 @@ void fn_801490AC(s32 arg0, Vec3* arg1, Vec3* arg2, f32 arg3, f32 arg4) {
 
 // 0x8014930C
 // Writes the RGBA colour arg1 (4 floats 0..1) for light arg0 to BP register 0x603 + arg0 * 0x10.
-void fn_8014930C(s32 arg0, f32* arg1) {
+void RendSetLightColor(s32 arg0, f32* arg1) {
     s32 base = arg0 * 0x10;
     s32 c0 = ClampByte((s32)(lbl_805FF0F0 * arg1[0]));
     s32 c1 = ClampByte((s32)(lbl_805FF0F0 * arg1[1]));
@@ -598,7 +598,7 @@ void fn_80149594(void) {
 // slot and starts it; then records the new capacity/remaining counters.
 void fn_8014E3EC(s32 arg0) {
     s32 size = (arg0 + 0x3FFF) & 0xFFFFC000;
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + size + 0x10C0 > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + size + 0x10C0 > lbl_805FB4C8) {
         RendDLEnd((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
         s32 rem = 0x24000 - lbl_805FB4C8;
         if (rem != 0) {

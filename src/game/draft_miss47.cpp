@@ -553,7 +553,7 @@ u8* fn_80143158(u8* arg0) {
 // (Re)opens the log file: closes any open file, builds the path from the directory (+0x458) and
 // the two names (+4, +0x104), opens it ("wt" when flag bit 0 is set, else "at"). Returns 1 on a
 // usable record, 0 if either name is empty.
-s32 fn_80143350(u8* arg0) {
+s32 TestLog_OpenFile(u8* arg0) {
     if (*(void**)(arg0 + 0x0) != NULL) {
         fclose(*(void**)(arg0 + 0x0));
         *(void**)(arg0 + 0x0) = NULL;

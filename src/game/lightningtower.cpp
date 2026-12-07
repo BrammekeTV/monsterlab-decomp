@@ -15,7 +15,7 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_8001D4FC(u8* mgr);
+void  LT_RefreshSlotHighlights(u8* mgr);
 
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);
 
@@ -49,7 +49,7 @@ extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (
 void UpdateAllZoneEntities(void);  // 0x80010228 (C++ linkage, defined in game_flow.cpp)
 
 extern "C" {
-s32  fn_8001E508(s32 idx);                    // 0x8001E508 (result returned to the script)
+s32  LT_SelectPartIndex(s32 idx);                    // 0x8001E508 (result returned to the script)
 
 s32  fn_8006C664(u8* obj);                    // 0x8006C664
 
@@ -230,7 +230,7 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
                 *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 2u;
                 o = *(u8**)(*(u8**)(lbl_805FAF78 + i * 0x1A4 + 0x1A8) + 4);
                 *(u32*)(o + 0x20) = *(u32*)(o + 0x20) | 0x8000u;
-                fn_8001D4FC(lbl_805FAF78);
+                LT_RefreshSlotHighlights(lbl_805FAF78);
             }
         }
     }
@@ -290,7 +290,7 @@ s32 LT_ReadStickDirection(void) {
 }
 
 // 0x8001C084
-// Plays the part-selection sound when the selected part is highlighted, then forwards the index to fn_8001E508.
+// Plays the part-selection sound when the selected part is highlighted, then forwards the index to LT_SelectPartIndex.
 s32 LT_UpdatePartSelectionForInput(void) {
     s32 idx = LT_ReadStickDirection();
     u8* hl = lbl_805FAF78;
@@ -298,7 +298,7 @@ s32 LT_UpdatePartSelectionForInput(void) {
         u8* obj = *(u8**)(hl + idx * 0x1A4 + 0x1A8);
         if (obj != NULL && fn_8006C664(obj) == 8) GameFlowSignal(0x3977C22B, 0, 0);
     }
-    return fn_8001E508(idx);
+    return LT_SelectPartIndex(idx);
 }
 
 // 0x8001C104

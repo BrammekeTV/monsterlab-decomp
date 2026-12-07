@@ -33,7 +33,7 @@ void      ChallengeRefreshRewardScreen(void);
 void      AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio);
 void      AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);
 void      fn_8012649C(void);
-const char* fn_800FA608(u32 a0, s32 lang, s32 flag);
+const char* SplashScreen_BuildAssetName(u32 a0, s32 lang, s32 flag);
 void      fn_8016E2CC(void);
 void      fn_8016A254(void);
 void      fn_8017630C(void);
@@ -205,7 +205,7 @@ void SetupSplashScreen(u32 a0, BOOL a1) {
     if ((u32)a1 <= 2u) {
         s32 isDefaultRegion = (GetRegion() == 0);
         SysSprintf(buf, "%s", "ui/msa_legal/");
-        strcat(buf, fn_800FA608(a0, gTextLanguage, isDefaultRegion));
+        strcat(buf, SplashScreen_BuildAssetName(a0, gTextLanguage, isDefaultRegion));
         lbl_805FB208[a1] = TextureLoadShared(buf);
     }
 }

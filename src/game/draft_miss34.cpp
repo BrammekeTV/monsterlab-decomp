@@ -18,7 +18,7 @@ void  GameLog(int level, int category, const char* fmt, ...);      // 0x8000B2F0
 f32   cosf(f32 x);                                                  // 0x8033EC98 (MSL)
 f32   sinf(f32 x);                                                  // 0x8033F0A4 (MSL)
 void  Prop_AttachProjectile(u8* a0, u32 a1, s32* a2);                         // 0x8006B808
-void  fn_800ECCCC(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);  // 0x800ECCCC
+void  Projectile_LaunchAtTarget(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);  // 0x800ECCCC
 u32   fn_801EC880(u8* p, u32 hash);                                 // 0x801EC880
 void  fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
 s32   fn_801098DC(s32 a0);                                          // 0x801098DC
@@ -98,7 +98,7 @@ void PropFireProjectileAtActiveTarget(u32 a0, u32 a1, u32 a2, f32 a3) {
         }
     }
     sp8 = *(s32*)ap;
-    fn_800ECCCC(self, var_r30, *(void**)(self + 0x18C), &sp8, 0, 0, a3);
+    Projectile_LaunchAtTarget(self, var_r30, *(void**)(self + 0x18C), &sp8, 0, 0, a3);
 }
 
 // 0x80145EE8

@@ -10,10 +10,10 @@ extern "C++" void fn_80154358(void);  // 0x80154358 (C++ linkage, defined in sma
 
 extern "C" {
 void fn_8014DB90(u8* verts, s32 count);                         // 0x8014DB90 (submits the vertex strip)
-void fn_8014DE68(void);                                         // 0x8014DE68
+void Rend_NextDisplayList(void);                                         // 0x8014DE68
 void fn_8014E3EC(s32 n);                                        // 0x8014E3EC
-void fn_80155D70(void);                                         // 0x80155D70
-s32  fn_8015BA30(void* p);                                      // 0x8015BA30
+void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
+s32  DisplayList_BytesWritten(void* p);                                      // 0x8015BA30
 u8*  fn_8016056C(u8* table, s32 handle, f32* v);                // 0x8016056C
 void fn_801C85F0(u8* obj, s32 count, void* fxMgr);                          // 0x801C85F0 (spawns count particles)
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
@@ -241,8 +241,8 @@ void fn_801C4338(u8* arg0) {
     u8* f = *(u8**)(def + 0x70);
     u8 hasTex = *(u8*)(tex + 0x6);
     if (hasTex != 0 && f != NULL) {
-        if (lbl_805FB4C0 != 0 && fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
-            fn_8014DE68();
+        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+            Rend_NextDisplayList();
         }
         if (!(lbl_805FB50C & 2)) {
             lbl_805FB50C = lbl_805FB50C | 2;
@@ -288,7 +288,7 @@ void fn_801C4338(u8* arg0) {
     }
 
     fn_80154358();
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     lbl_805FB50C = lbl_805FB50C & ~8;
     GxBpWrite(0xFE00C000);
     GxBpWrite(0);

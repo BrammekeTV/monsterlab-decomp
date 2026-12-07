@@ -248,7 +248,7 @@ extern f32 lbl_805FE108;
 
 extern f32 lbl_805FE118;
 
-void  fn_800B33CC(u8* p);                                           // 0x800B33CC
+void  ArmWrestle_AssignSlotKinds(u8* p);                                           // 0x800B33CC
 
 void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A0
 
@@ -290,7 +290,7 @@ void  UISetProgress(void* widget, f32 t);                                     //
 
 void* UIWidgetFindChild(void* widget, u32 hash);                              // 0x80199AEC
 
-void* fn_80070F4C(void);                                                      // 0x80070F4C
+void* ExperimentHud_FindWidget(void);                                                      // 0x80070F4C
 
 s32 UISlider_SetMinValueImpl(u8* w, f32 t);                                              // 0x801A403C
 
@@ -316,15 +316,15 @@ void UISetText(void* el, const char* text, s32 a);                      // 0x801
 
 void WiiMoteCheckSpike(u8* p, f32 dt);                                        // 0x800B49B8
 
-void fn_800B5478(u8* p, f32 dt);                                        // 0x800B5478
+void ArmWrestle_UpdateStatusHud(u8* p, f32 dt);                                        // 0x800B5478
 
 s32 fn_800B66D0(u8* p);                                                 // 0x800B66D0
 
 f32 fn_800B71A8(u8* p);                                                 // 0x800B71A8
 
-f32 fn_800B7380(u8* p);                                                 // 0x800B7380
+f32 ArmWrestleArm_GetGauge2(u8* p);                                                 // 0x800B7380
 
-f32 fn_800B7388(u8* p);                                                 // 0x800B7388
+f32 ArmWrestleArm_GetGauge1(u8* p);                                                 // 0x800B7388
 
 extern f32 lbl_80346258[];              // 0x80346258
 
@@ -505,7 +505,7 @@ u8* ArmWrestle_Delete(u8* arg0, s32 arg1) {
 void ArmWrestle_Init(u8* arg0) {
     (*(VCallThis*)(*(u8**)(arg0 + 4) + 0x54))(arg0);
     ArmWrestle_SetupRig(arg0);
-    fn_800B33CC(arg0);
+    ArmWrestle_AssignSlotKinds(arg0);
     *(s32*)(arg0 + 0x344) = 0;
     *(f32*)(arg0 + 0x674) = 50.0f;
     *(s32*)(arg0 + 0x3F8) = 0;
@@ -686,7 +686,7 @@ void ArmWrestle_SetupHud(u8* arg0) {
     *(void**)(arg0 + 0xA3C) = NULL;
     *(void**)(arg0 + 0xA40) = NULL;
     *(void**)(arg0 + 0xA44) = NULL;
-    void* p = fn_80070F4C();
+    void* p = ExperimentHud_FindWidget();
     if (p == NULL) return;
     void* w = UIWidgetFindChild(p, 0x57EFBC28U);
     *(void**)(arg0 + 0xA2C) = w;
@@ -847,14 +847,14 @@ void ArmWrestle_UpdateGame(u8* arg0, f32 farg0) {
         }
     }
     WiiMoteCheckSpike(arg0, farg0);
-    fn_800B5478(arg0, farg0);
-    void* hud = fn_80070F4C();
+    ArmWrestle_UpdateStatusHud(arg0, farg0);
+    void* hud = ExperimentHud_FindWidget();
     if (hud != NULL) {
         if (*(void**)(arg0 + 0xA2C) != NULL) {
-            UISetProgress(*(void**)(arg0 + 0xA2C), 100.0f * fn_800B7388(*(u8**)(arg0 + 0x94)));
+            UISetProgress(*(void**)(arg0 + 0xA2C), 100.0f * ArmWrestleArm_GetGauge1(*(u8**)(arg0 + 0x94)));
         }
         if (*(void**)(arg0 + 0xA30) != NULL) {
-            UISetProgress(*(void**)(arg0 + 0xA30), 100.0f * fn_800B7380(*(u8**)(arg0 + 0x94)));
+            UISetProgress(*(void**)(arg0 + 0xA30), 100.0f * ArmWrestleArm_GetGauge2(*(u8**)(arg0 + 0x94)));
         }
         void* label = UIWidgetFindChild(hud, 0x31AA5D1Au);
         if (label != NULL) {

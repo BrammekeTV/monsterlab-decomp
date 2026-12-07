@@ -28,7 +28,7 @@ extern "C" void DCFlushRange(void*, u32);
 extern "C" void* fn_80330D80(s32);
 extern "C" void fn_80330E20(void*);
 extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
-extern "C" s32 fn_80143350(u8*);
+extern "C" s32 TestLog_OpenFile(u8*);
 extern "C" void fn_8032F1E8(u8*, void*, void*, s32, s32);
 extern "C" BOOL DVDInit(void);
 extern "C" BOOL NetDriver_IsServerOrOffline(void);
@@ -253,7 +253,7 @@ extern "C" void fn_80142EF0(u8* a3) {
 
 // 0x80142F84
 BOOL StartTest(void) {
-    return fn_80143350(lbl_803F22D8);
+    return TestLog_OpenFile(lbl_803F22D8);
 }
 
 // 0x801467D8

@@ -44,7 +44,7 @@ void fn_800A3418(void) {
 
 // 0x800A3638
 // Equal-range lookup in a tree: out[0] = first node with key, out[1] = first node past it (or end).
-void fn_800A3638(u8** out, u8* tree, u32* key) {
+void CastleSaw_TreeEqualRange(u8** out, u8* tree, u32* key) {
     u8* node = *(u8**)(tree + 4);
     u8* upper = tree + 4;
     u32 k = 0;

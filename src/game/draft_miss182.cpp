@@ -56,7 +56,7 @@ s32    CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);          
 s32    fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 void   fn_800D83B8(u8* a3, s32 a4);                                   // 0x800D83B8
-s32    fn_801088F0(u8* p, s32 a, s32* out);                           // 0x801088F0
+s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                           // 0x801088F0
 s32 fn_8010A49C(u8* p, s32 kind);                                            // 0x8010A49C
 s32    SaveFindPartsOfDef(u8* p, s32 a);                                     // 0x8011BC40
 void   fn_8013A4A0(s32 a, s32 b);                                     // 0x8013A4A0
@@ -854,7 +854,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         return res;
     }
     s32 slot = 0;
-    if (fn_801088F0(p, lbl_805F95F8, &slot) != 0) {
+    if (ZoneMemory_ContainsAddress(p, lbl_805F95F8, &slot) != 0) {
         if (lbl_805FB211 != 0) {
             lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
             u8* pool = lbl_803C7404 + (lbl_805F95F8 << 5);
@@ -864,7 +864,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         }
         return res;
     }
-    fn_801088F0(p, -1, &slot);
+    ZoneMemory_ContainsAddress(p, -1, &slot);
     void* out;
     if (p != NULL) {
         lbl_805FB7D4 += 1;

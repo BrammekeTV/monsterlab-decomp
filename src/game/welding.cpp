@@ -173,7 +173,7 @@ extern f32 lbl_80347480[3];             // 0x80347480
 
 extern f32 lbl_8034748C[3];             // 0x8034748C
 
-f32  fn_80147800(s32 a);                                         // 0x80147800
+f32  PadRegReadFloat(s32 a);                                         // 0x80147800
 }
 
 extern "C" f32 PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
@@ -205,7 +205,7 @@ void* ScreenSetFindElement(void* set, u32 hash);           // 0x80198F18
 
 void* ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
 
-void fn_80070FAC(u8* p, f32 v);                            // 0x80070FAC
+void FloatStoreClamped(u8* p, f32 v);                            // 0x80070FAC
 
 void fn_800712B4(void);                                    // 0x800712B4
 
@@ -1135,8 +1135,8 @@ void WeldingGun_AimToQuat(f32* arg0, u8* arg1, f32 farg0, f32 farg1) {
 // info block), each clamped to +-0.7 and scaled. arg1/arg2 are not read by the body (kept to
 // match the declaration in draft_miss54.cpp).
 void WeldingGun_GetAimOffset(f32* arg0, u8* arg1, u8* arg2) {
-    f32 x = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1093);
-    f32 y = fn_80147800((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1094);
+    f32 x = PadRegReadFloat((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1093);
+    f32 y = PadRegReadFloat((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1094);
     x *= PortPointer3DScale();   // PC port: the pointer's x as on the 3D picture (widescreen narrows only the 2D layer)
     if (x < -0.7f) {
         x = -0.7f;
@@ -1586,7 +1586,7 @@ void Welding_UpdateMeterHud(u8* arg0) {
     if (*(u32*)sets != 0xF611F736u) return;  // UI_MSA_Experiments
 
     f32 pct = *(f32*)(arg0 + 0x14) / lbl_805FD750;
-    fn_80070FAC(WeldingGet(), pct);
+    FloatStoreClamped(WeldingGet(), pct);
     s32 n = (s32)(lbl_805FD76C * WeldingGun_GetHeat(*(u8**)(WeldingGet() + 0x75C)));
     if (n > 5) n = 5;
     *(s32*)(arg0 + 0x20) = n;

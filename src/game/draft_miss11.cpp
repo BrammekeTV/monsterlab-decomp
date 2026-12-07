@@ -320,7 +320,7 @@ void fn_8015EA40(void* unused) {
 // 0x8016A3F8
 // Resolves the entry offsets of table a0 (count at +0x10, data block at +0x14) into pointers
 // stored from +0x28 on: entry i = block + *(block + *(block + 0x24) + i * 8).
-void fn_8016A3F8(u8* arg0) {
+void AnimTrack_ResolveKeyPointers(u8* arg0) {
     u8** out = (u8**)(arg0 + 0x28);
     for (s32 i = 0; i < *(s32*)(arg0 + 0x10); i++) {
         u8* block = *(u8**)(arg0 + 0x14);
@@ -334,7 +334,7 @@ void fn_8016A3F8(u8* arg0) {
 // Advances each entry pointer (+0x28 on, count at +0x10) to the first key >= the current position:
 // position = clamp(arg+0x24 / block+0x20 * 65535, 0, 65535). Mode (+4) 0 = 0x10-byte entries with
 // the u16 key at +0x16, mode 1 = 8-byte entries with the key at +8.
-void fn_8016A43C(u8* arg0) {
+void AnimTrack_SeekKeys(u8* arg0) {
     s32 mode = *(s32*)(arg0 + 0x4);
     if (mode != 0 && mode != 1) return;
     f32 ratio = *(f32*)(arg0 + 0x24) / *(f32*)(*(u8**)(arg0 + 0x14) + 0x20);

@@ -36,7 +36,7 @@ u8*         ObjDbLookup(void* db, s32 id);                        // 0x800D39BC
 u8*         ObjRefDtor(u8* ref, s32 flags);                       // 0x800D50D0
 void        PathSpawnNodeEffect(u8* obj, s32 a0, f32* pos);             // 0x800D5B1C
 void        fn_801ED788(f32* out, u8* a1);                        // 0x801ED788
-void*       fn_8010C90C(u32 pool, f32* pos, s32 flag);            // 0x8010C90C
+void*       SpawnPooledEntityFromTemplate(u32 pool, f32* pos, s32 flag);            // 0x8010C90C
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 extern "C++" void* SpawnHelperAttached(void* a, void* owner, void* b);              // 0x8000C508 (game_spawn.cpp)
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);          // 0x8016195C
@@ -179,7 +179,7 @@ void SpawnParticleAtLocator(u32 a0, u32 a1) {
 void SpawnPooledEntityAt(u32 a0, u32 a1) {
     f32 pos[3];
     fn_801ED788(pos, (u8*)(uintptr_t)a1);
-    u8* p = (u8*)fn_8010C90C(a0, pos, 0);
+    u8* p = (u8*)SpawnPooledEntityFromTemplate(a0, pos, 0);
     if (p == NULL) return;
     *(s32*)(p + 0x30) = lbl_805FB6AC;
     lbl_805FB6AC = lbl_805FB6AC + 1;

@@ -39,7 +39,7 @@ u8*    fn_80062C80(u8* p, s32 type, u8* rec, s32 reset);                        
 s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
-void*  fn_80070F4C(void);                                                 // 0x80070F4C
+void*  ExperimentHud_FindWidget(void);                                                 // 0x80070F4C
 
 void   SphereGraph_Construct(u8* p);                                                // 0x800DE5B4
 
@@ -174,7 +174,7 @@ void* fn_800701A4(void) {
 // Swings the HUD needle widget: maps the ratio at +0x264 (over the table entry) to an angle between
 // -62.68 and 108.04 degrees (via 26.4 at the midpoint), stores it in radians and refreshes the widget.
 void SawBlade_UpdateNeedle(u8* arg0) {
-    u8* hud = (u8*)fn_80070F4C();
+    u8* hud = (u8*)ExperimentHud_FindWidget();
     if (hud != NULL) {
         u8* needle = (u8*)UIWidgetFindChild(hud, kHashBuzzsawNeedle);
         f32 t = *(f32*)(arg0 + 0x264) / *(f32*)(lbl_80346AB8 + RaySceneTest(needle) * 4);

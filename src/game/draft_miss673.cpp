@@ -11,7 +11,7 @@ s32   RaySceneTest(void* ray);                                   // 0x80070458 (
 void  UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
-void* fn_80070F4C(void);                                         // 0x80070F4C
+void* ExperimentHud_FindWidget(void);                                         // 0x80070F4C
 void  ReactorFastener_GetLocatorPos(f32* out, u8* obj);                            // 0x80097BCC
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);              // 0x8016195C
 void  fn_80162990(u8* p, s32 h);                                 // 0x80162990
@@ -180,7 +180,7 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
             *(f32*)(p + 0x3E8) = out;
         }
     }
-    void* w = fn_80070F4C();
+    void* w = ExperimentHud_FindWidget();
     if (w != NULL) {
         UISetProgress(UIWidgetFindChild(w, kHashAstralRiftMeter), *(f32*)(p + 0x3E8));
     }

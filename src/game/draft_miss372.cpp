@@ -21,7 +21,7 @@ void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (c
 void  ColorRampFade_Update(u8* p, f32 dt);                              // 0x8015F224
 void  fn_80160808(u8* p);                                      // 0x80160808
 void  fn_8016120C(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  // 0x8016120C (jump table)
-void  fn_80161464(u8* p);                                      // 0x80161464
+void  WaterFx_StepHeightField(u8* p);                                      // 0x80161464
 void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
 void  fn_8016C28C(u8* p, s32 v);                               // 0x8016C28C (empty leaf; leaf file declares void)
 void   fn_8016C290(u8* dst, u8* src);                           // 0x8016C290 (copy vec3)
@@ -151,7 +151,7 @@ void fn_80161A28(u8* arg0, f32 dt) {
         f32 fixed = lbl_805FF350;
         *(f32*)(arg0 + 0x40C0) = *(f32*)(arg0 + 0x40C0) + step;
         while (*(f32*)(arg0 + 0x40C0) >= fixed) {
-            fn_80161464(arg0);
+            WaterFx_StepHeightField(arg0);
         }
     } else {
         *(f32*)(arg0 + 0x40C0) = lbl_805FF2C8;

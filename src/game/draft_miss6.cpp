@@ -60,10 +60,10 @@ s32    fn_800D5800(u8* p);                                       // 0x800D5800
 void   fn_8010AAE0(void);                                        // 0x8010AAE0
 void   fn_8010AB0C(s32 a, s32 b);                                // 0x8010AB0C
 void   fn_8010AB70(void);                                        // 0x8010AB70
-void   fn_801225F4(u8* prop, u8* data, s32 a, s32 b);            // 0x801225F4
+void   PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);            // 0x801225F4
 s32    fn_80124824(u8* collider);                                // 0x80124824 (adds the collider volume to gDebrisVolumeUnit)
 BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
-s32    fn_8012EB74(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);   // 0x8012EB74
+s32    Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);   // 0x8012EB74
 void   fn_80148770(s32 n);                                       // 0x80148770
 void   fn_8014879C(f32* out);                                    // 0x8014879C
 void   fn_801487B4(f32* out);                                    // 0x801487B4
@@ -71,15 +71,15 @@ void   fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);   //
 f32*   fn_80148D70(f32* dst, const f32* src);                    // 0x80148D70 (copies 4 floats, returns dst)
 void   fn_80148D94(const f32* v);                                // 0x80148D94
 void   fn_80149094(Vec3* out);                                   // 0x80149094
-void   fn_801490AC(s32 idx, const Vec3* a, const Vec3* b, f32 x, f32 y);   // 0x801490AC
-void   fn_8014930C(s32 idx, const f32* color);                   // 0x8014930C
+void   RendSetLight(s32 idx, const Vec3* a, const Vec3* b, f32 x, f32 y);   // 0x801490AC
+void   RendSetLightColor(s32 idx, const f32* color);                   // 0x8014930C
 void   fn_80149428(s32 idx, const Vec3* v);                      // 0x80149428
 void   fn_80149464(s32 idx, s32 a, s32 b);                       // 0x80149464
 void   fn_80149468(s32 idx);                                     // 0x80149468
 void   fn_801494B4(void);                                        // 0x801494B4
 void   fn_8014950C(s32 a, s32 b);                                // 0x8014950C
 void   fn_801514F0(void);                                        // 0x801514F0
-void   fn_8015150C(const f32* v, f32 a, f32 b);                  // 0x8015150C
+void   RendSetFog(const f32* v, f32 a, f32 b);                  // 0x8015150C
 void   fn_80149540(void);                                        // 0x80149540
 void   fn_80149594(void);                                        // 0x80149594
 void   fn_8014970C(s32 a, s32 b);                         // 0x8014970C
@@ -93,12 +93,12 @@ void   fn_80154318(void);                                        // 0x80154318
 void   fn_8015428C(s32 a);                                       // 0x8015428C
 void   fn_80154290(void);                                       // 0x80154290
 void   fn_80154974(void);                                        // 0x80154974
-void   fn_80155D70(void);                                        // 0x80155D70
+void   Rend_LoadIdentityMatrix(void);                                        // 0x80155D70
 void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
 void   fn_80156894(s32 i);                                       // 0x80156894
 u8*    fn_8016A08C(const char* name);                            // 0x8016A08C (texture cache lookup)
-void   fn_8016964C(u8* mgr, u8* tex);                            // 0x8016964C
-s32    fn_801478C8(u8* table, s32 idx);                          // 0x801478C8
+void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                            // 0x8016964C
+s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
 void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
 void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                           // 0x8019AA10
@@ -266,7 +266,7 @@ BOOL PropIncrementState(void* prop) {
     EnsureSoundContext();
     PlaySoundAt(*(void**)(def + 0xB8), 0, *(u8**)(p + 4), 0);
     s8 effectDuration = *(s8*)(def + 0xC0);
-    if (effectDuration > 0) fn_801225F4(p, *(u8**)(p + 4), 0, effectDuration);
+    if (effectDuration > 0) PropBlast_Trigger(p, *(u8**)(p + 4), 0, effectDuration);
     u8* emitter = *(u8**)(p + 0xA8);
     if (emitter != NULL) {
         fn_801C849C(lbl_8047C760, emitter);
@@ -360,7 +360,7 @@ void TriggerSendToZone(void* trigger, u32 event) {
         u32 target = *(u32*)(t + 0x184 + i * 4);
         if (target != 0) {
             if (target == kHashZone) {
-                fn_8012EB74(gWorldState, event, 0, 0, 0, 0);
+                Zones_SendEventFiltered(gWorldState, event, 0, 0, 0, 0);
             } else {
                 EventSendTo(gEventMgr, target, t, event, 0, 0);
             }
@@ -499,7 +499,7 @@ f32 TimerReset(u8* timer) {
 // of a half turn per step), bits 16-28 the magnitude (0..8191, scaled to 0..1). Writes x and y, or
 // zeros when the entry is not a stick.
 void StickRead(s32 arg0, f32* x, f32* y) {
-    u32 v = (u32)fn_801478C8(lbl_805FB490, arg0);
+    u32 v = (u32)PadRegRead(lbl_805FB490, arg0);
     if ((v >> 29) != 3) {
         *x = 0.0f;
         *y = 0.0f;
@@ -530,7 +530,7 @@ void RendSetDefaultState(void) {
     fn_801487CC(x2, x1, x0, w0);
     fn_80148D94(fn_80148D70(c4, white));
     for (s32 i = 0; i < 8; i++) fn_80156894(i);
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_80154974();
     fn_801566E8(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
     Vec3SetZero(&zero);
@@ -538,8 +538,8 @@ void RendSetDefaultState(void) {
     for (s32 i = 0; i < 4; i++) {
         Vec3Assign(&a, &zero);
         Vec3Assign(&b, &zero);
-        fn_801490AC(i, &b, &a, 0.0f, 0.0f);
-        fn_8014930C(i, fn_80148D70(c5, clear));
+        RendSetLight(i, &b, &a, 0.0f, 0.0f);
+        RendSetLightColor(i, fn_80148D70(c5, clear));
         Vec3Assign(&c, &unit);
         fn_80149428(i, &c);
         fn_80149464(i, 0, 0);
@@ -549,7 +549,7 @@ void RendSetDefaultState(void) {
     fn_8014950C(1, 1);
     fn_8010AB0C(1, 1);
     fn_8014879C(identity);
-    fn_8015150C(identity, 0.0f, 1.0f);
+    RendSetFog(identity, 0.0f, 1.0f);
     fn_80149540();
     fn_80154294();
     fn_80044C0C();
@@ -720,12 +720,12 @@ void* TextureLoad(const char* name) {
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        fn_8016964C(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
         return tex;
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        fn_8016964C(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
         return tex;
     }
 
@@ -737,12 +737,12 @@ void* TextureLoad(const char* name) {
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        fn_8016964C(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
         return tex;
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        fn_8016964C(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
         return tex;
     }
     return NULL;

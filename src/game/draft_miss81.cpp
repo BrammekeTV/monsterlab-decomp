@@ -140,7 +140,7 @@ u8* fn_80160A28(u8* arg0) {
 // 0x80162B6C
 // Returns 1 if n matches the id at +0xC4/+0x19C/+0x274/+0x34C of any of the 16 entries (stride
 // 0x360) with its state (+0xD0/+0x1A8/+0x280/+0x358) in 1..3, else 0.
-s32 fn_80162B6C(void* obj, s32 n) {
+s32 FrameFx_IsActive(void* obj, s32 n) {
     u8* p = (u8*)obj;
     s32 i;
     for (i = 0; i < 0x10; i++) {

@@ -194,7 +194,7 @@ void  fn_80132094(void);                                                   // 0x
 
 s32   fn_801333B0(void* world, s32 zone);                                  // 0x801333B0
 
-void  fn_801353C0(u8* world, s32 slot);                                    // 0x801353C0
+void  ZoneSlot_Step(u8* world, s32 slot);                                    // 0x801353C0
 
 u8*   fn_80138864(u8* p, s32 idx);                                         // 0x80138864
 
@@ -285,7 +285,7 @@ void     fn_801B1778(void* p, s32 a);                            // 0x801B1778
 
 void     fn_801B4EA4(u8* obj, s32 flag);                         // 0x801B4EA4
 
-void     fn_8012D468(u8** list, s32 count);                      // 0x8012D468 (sorts the object list)
+void     DrawList_Sort(u8** list, s32 count);                      // 0x8012D468 (sorts the object list)
 
 extern u8* lbl_805FB318;          // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
 
@@ -1768,7 +1768,7 @@ void WorldReset(u8* self, s32 flag) {
 // 0x80129928
 // Total bytes of the world block: per-zone records and four per-zone tables (see WorldDataCreate),
 // plus the shared entity slots (original also caches their size in sEntitySlotBytes).
-u32 fn_80129928(void) {
+u32 World_CalcDataSize(void) {
     s32 recSize = GS(0x34) * 0x54;
     u32 size = (u32)((recSize + 0x148) * ZoneCountAll()) + 0x29E0;
     size += (u32)(ZoneCountAll() * 4);
@@ -1787,7 +1787,7 @@ u32 fn_80129928(void) {
 // Lays out the world's zone-slot tables inside the world state's shared pool (+0x21E0): the zone
 // slot array (+0x1A4, count+1 entries of gZoneResourceSize bytes), each slot's two entity tables
 // (+0x120 / +0x12C) and the per-slot arrays at +0x1B0, +0x1BC, +0x1C8 and +0x1D4.
-void fn_80129CC8(u8* arg0) {
+void World_LayoutZoneTables(u8* arg0) {
     u8* cursorB = arg0 + 0x21E0;     // shared pool cursor
     u8* cursorA;                     // cursor inside the current slot
 
@@ -1940,7 +1940,7 @@ void* WorldFindLocator(u8* world, u32 hash) {
 
 // 0x8012DA58
 // Post-update collision pass over the objects of the loaded zones. Gathers the live collidable objects
-// (up to 0x28, sorted by fn_8012D468) and tests every pair, and then each against the dynamic objects
+// (up to 0x28, sorted by DrawList_Sort) and tests every pair, and then each against the dynamic objects
 // of the zones; overlapping pairs on the same layer (+0x30 within 1) get the loser released and are
 // notified through the vtable (+0x28) and fn_801B5248. Also remembers the nearest overlapping object
 // the player (gWorldState +8) touches in lbl_805FB318 / lbl_805F8FF8.
@@ -2005,7 +2005,7 @@ void WorldPostUpdate(u8* arg0) {
         zoneEnd[visited - 1] = total;
     }
 
-    if (count != 0) fn_8012D468(list, count);
+    if (count != 0) DrawList_Sort(list, count);
 
     for (s32 a = 0; a < count; a++) {
         u8* o = list[a];
@@ -2209,7 +2209,7 @@ void WorldBroadcastToZone(void* unused, u32 event, s32 a, s32 b, s32 idx, s32 zo
 // 0x8012EB74
 // Sends an event to every object of every zone slot whose type is 6 (or the current slot); the
 // objects are filtered by bit arg4 of their +0x1C mask and by arg5 against their +0x20 mask.
-s32 fn_8012EB74(u8* arg0, u32 ev, s32 a, s32 b, s32 arg4, s32 arg5) {
+s32 Zones_SendEventFiltered(u8* arg0, u32 ev, s32 a, s32 b, s32 arg4, s32 arg5) {
     s32 i = 0;
     s32 off = 0;
     s32 total;
@@ -2568,7 +2568,7 @@ void fn_8012F8B8(u8* obj, s32 arg1, s32 arg2) {
 // 0x8012FD0C
 // Tears down a zone's objects: runs fn_8012F8B8 on both slot tables and the +0x50 object, then
 // resets each registered object by type (reinstalling its base vtable or running its cleanup).
-void fn_8012FD0C(u8* unused, u8* z) {
+void Zone_TeardownObjects(u8* unused, u8* z) {
     for (s32 i = 0; i < *(s32*)(z + 0x94); i++)
         fn_8012F8B8(*(u8**)(*(u8**)(z + 0x120) + i * 4), 1, 0);
     for (s32 i = 0; i < *(s32*)(z + 0x98); i++)
@@ -2921,12 +2921,12 @@ void WorldRefreshSlots(u8* self) {
     memset(seen, 0, (size_t)n);
     for (i = 0; i < WorldSlotCount(); i++) {
         if (*(s32*)(*(u8**)(self + 0xB0) + i * 0x30 + 0x10) > 0) {
-            fn_801353C0(self, i);
+            ZoneSlot_Step(self, i);
             seen[i] = 1;
         }
     }
     for (i = 0; i < WorldSlotCount(); i++) {
-        if (seen[i] == 0) fn_801353C0(self, i);
+        if (seen[i] == 0) ZoneSlot_Step(self, i);
     }
     if (seen != NULL) BufferFree(seen);
 }

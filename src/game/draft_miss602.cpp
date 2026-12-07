@@ -24,7 +24,7 @@ s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                 
 void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
 void*   fn_80209814(void* v);                                                            // 0x80209814
 
-BOOL    fn_80147554(s32 button);                                                         // 0x80147554
+BOOL    PadButtonPressedEdge(s32 button);                                                         // 0x80147554
 
 extern u8  lbl_803C4298[];   // 0x803C4298
 
@@ -186,7 +186,7 @@ void fn_800B5CB0(u8* arg0) {
     s32 anyHeld = 0;
     for (s32 r27 = 0; r27 < 4; r27++) {
         s32 id = ButtonIdForIndex(r27);
-        if (fn_80147554(id + *(s32*)(lbl_803C4298 + 0x38) * 16)) {
+        if (PadButtonPressedEdge(id + *(s32*)(lbl_803C4298 + 0x38) * 16)) {
             held = ButtonIdForIndex(r27);
             if (anyHeld == 0) anyHeld = 1;
         }

@@ -11,7 +11,7 @@ u32   StringHash(const char* s);                                      // 0x801EB
 struct Locator;
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
 
-void  fn_80070FAC(u8* p, f32 v);                                      // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                      // 0x80070FAC
 void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006FB68
 
 void  BrainChunk_Park(u8* obj, u8* owner);                                // 0x80081CB0 (second arg is stored at +0x2C0, a pointer slot)
@@ -181,7 +181,7 @@ void BrainToss_Init(u8* self) {
     *(s32*)(self + 0x34C) = 0;
     fn_8006FB68(self, 35.0f);
     *(f32*)(self + 0xA8) = 0.0f;
-    fn_80070FAC(self, 0.5f);
+    FloatStoreClamped(self, 0.5f);
     *(f32*)(self + 0x350) = 0.0f;
     char name[11];
     memcpy(name, lbl_80347D78, 11);

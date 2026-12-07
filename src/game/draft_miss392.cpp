@@ -11,8 +11,8 @@ void fn_801561C0(f32 scale);                                  // 0x801561C0
 void fn_801727EC(void* handle, s32 idx);                      // 0x801727EC
 void fn_80175A0C(s32 idx, const f32* dir);                    // 0x80175A0C
 void fn_801873C0(void* a, s32 b, s32 c);                      // 0x801873C0
-void fn_8014DE68(void);                                       // 0x8014DE68
-s32  fn_8015BA30(void* p);                                    // 0x8015BA30
+void Rend_NextDisplayList(void);                                       // 0x8014DE68
+s32  DisplayList_BytesWritten(void* p);                                    // 0x8015BA30
 
 extern u8   lbl_805F9339;           // 0x805F9339 (draw enabled)
 extern u8   lbl_80348F38[];         // 0x80348F38 (per-type dispatch table)
@@ -462,8 +462,8 @@ void fn_801833B8(u8* ctx, u8** list, s32 count) {
         (*(DrawFn*)(tbl + 0x54))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
         *(u8*)(*(u8**)(e + 8) + 0xD) = savedByte;
     }
-    if (lbl_805FB4C0 != 0 && fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
-        fn_8014DE68();
+    if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
     }
 }
 

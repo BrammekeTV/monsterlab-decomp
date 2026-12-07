@@ -13,8 +13,8 @@ extern "C++" u8* fn_801B55A8(u8* ent);               // 0x801B55A8: returns a co
 
 extern "C" {
 
-void  fn_8001D4FC(u8* mgr);                                 // 0x8001D4FC
-void  fn_8001D718(u8* mgr, s32 idx, u8* slot);              // 0x8001D718
+void  LT_RefreshSlotHighlights(u8* mgr);                                 // 0x8001D4FC
+void  LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot);              // 0x8001D718
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);              // 0x8004C718
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3); // 0x8004D2C8
 s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b); // 0x8004D3F8
@@ -51,7 +51,7 @@ extern "C" {
 void UpdatePartLoading(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        fn_8001D718(lbl_805FAF78, i, NULL);
+        LT_UpdateSlotPart(lbl_805FAF78, i, NULL);
     }
     for (i = 0; i < lbl_805FB034; i++) {
         if (lbl_803C4E28[i] == 0) return;
@@ -120,7 +120,7 @@ void UpdatePartLoading(void) {
                 if (chr != NULL) CharacterPlayLimbAnim(chr, "hanging", 0, 1);
             }
             *(u8*)(lbl_805FAF78 + 0xA8C) = 1;
-            if (i == *(s32*)(lbl_805FAF78 + 0xA80)) fn_8001D4FC(lbl_805FAF78);
+            if (i == *(s32*)(lbl_805FAF78 + 0xA80)) LT_RefreshSlotHighlights(lbl_805FAF78);
         }
     }
     *(u8*)(lbl_805FAF78 + 0xA8C) = 1;

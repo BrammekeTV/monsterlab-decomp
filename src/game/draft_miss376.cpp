@@ -43,12 +43,12 @@ void fn_80149594(void);                                           // 0x80149594
 void fn_8014970C(s32 a, s32 b);                                   // 0x8014970C
 void fn_80149744(s32 a);                                          // 0x80149744
 void fn_80149780(void);                                           // 0x80149780
-void fn_8014DE68(void);                                           // 0x8014DE68
+void Rend_NextDisplayList(void);                                           // 0x8014DE68
 void fn_8015428C(s32 a);                                          // 0x8015428C
 void fn_80154318(void);                                           // 0x80154318
 void fn_80158BC4(s32 extra);                                      // 0x80158BC4
 void fn_801590A0(void);                                           // 0x801590A0
-s32  fn_8015BA30(void* p);                                        // 0x8015BA30
+s32  DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 void fn_80171ABC(u8* p);                                          // 0x80171ABC
 void fn_80174A80(void);                                           // 0x80174A80
 void fn_801759A8(void);                                           // 0x801759A8
@@ -255,9 +255,9 @@ void fn_8017514C(s32 mode) {
 // Resets the GX pipeline to the full-screen default state: identity position matrix, texture and
 // line-draw flags, then sets the colour register to opaque white (clamped 0..255 per channel).
 void fn_80175C48(void) {
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x11DA > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x11DA > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     lbl_805F9330 = -1;
     GxBpWrite(0xFE00000E);
@@ -336,9 +336,9 @@ void fn_80175C48(void) {
     GxBpWrite(0xFE000018);
     GxBpWrite(0x41000018);
     f32 color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     if (lbl_805FB50C & 1) {
         u8 old = lbl_805FB50C;

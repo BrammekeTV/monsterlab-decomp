@@ -90,10 +90,10 @@ s32 BrainChunk_CollideWithChunk(u8* obj, s32 arg);                              
 void BrainTargetGetMouthPos(f32* out, u8* ctx);                                  // 0x80084D3C
 
 void fn_80142ED0(u8* base, s32 size);                                 // 0x80142ED0
-void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
-void fn_8014DE68(void);                                               // 0x8014DE68
+void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
+void Rend_NextDisplayList(void);                                               // 0x8014DE68
 void fn_80154398(void);                                               // 0x80154398
-s32 fn_8015BA30(void* dl);                                            // 0x8015BA30
+s32 DisplayList_BytesWritten(void* dl);                                            // 0x8015BA30
 s32 fn_8016A324(u8* p);                                              // 0x8016A324
 s32 fn_80173568(u8* p);                                              // 0x80173568
 s32 fn_80175088(u8* p);                                              // 0x80175088
@@ -265,8 +265,8 @@ void FriendList_RefreshSlots(void) {
 void fn_800446BC(u8* arg0, u8* arg1) {
     if (arg1 != NULL) {
         if (lbl_805FB4C0 != 0 &&
-            fn_8015BA30(lbl_80401108 + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
-            fn_8014DE68();
+            DisplayList_BytesWritten(lbl_80401108 + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+            Rend_NextDisplayList();
         }
         if (!(lbl_805FB50C & 2)) {
             u8 fl = lbl_805FB50C | 2;
@@ -509,7 +509,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             if (*(u8*)(arg0 + 0x2BD) != 0) {
                 fn_800557B4((u8*)sp108);
                 fn_80082F0C((u8*)sp44, lbl_805FD824);
-                fn_80144624((u8*)sp108, (const Vec3*)sp44, lbl_805FD834);
+                Mtx3FromAxisAngle((u8*)sp108, (const Vec3*)sp44, lbl_805FD834);
                 for (s32 i = 0; i < *(s32*)(sp14 + 0x10); i++) {
                     u8* e = *(u8**)(sp14 + 0x14 + i * 4);
                     if (e != NULL) {
@@ -535,7 +535,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
 // the locator records selected by info (or self's own position), jitters the aim direction by a
 // random angle when spread is non-zero, rotates it by the helper's pitch and hands it to
 // fn_80065200 with its speed scale.
-void fn_800ECCCC(u8* arg0, void* owner, u8* target, u8* info, s32 flags1, s32 flags2, f32 spread) {
+void Projectile_LaunchAtTarget(u8* arg0, void* owner, u8* target, u8* info, s32 flags1, s32 flags2, f32 spread) {
     typedef s32 (*TargetCheckFn)(void*);
     typedef u8* (*TargetPosFn)(void*, u8*, u8*);
     f32 aim[3];        // sp80
@@ -649,7 +649,7 @@ void fn_80154974(void) {
     f32* mB8 = (f32*)(lbl_80400FF0 + 0xB8);
     for (s32 i = 0; i < 12; i++) mE8[i] = (i % 4 == 0) ? 1.0f : 0.0f;  // 3x4 identity
     for (s32 i = 0; i < 12; i++) m88[i] = m58[i];
-    if (fn_8015BA30(DlAt(lbl_805FB4BC)) + 0x10FC > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(DlAt(lbl_805FB4BC)) + 0x10FC > lbl_805FB4C8) {
         if (lbl_805FB4C0 != 0) {
             RendDLEnd(DlAt(lbl_805FB4BC));
             s32 rest = 0x24000 - lbl_805FB4C8;
@@ -698,7 +698,7 @@ void fn_80154974(void) {
             lbl_805FB4D0 = RendDLGetBase(DlAt(lbl_805FB4BC));
             lbl_805FB4EC -= 1;
         }
-        fn_8015BA30(DlAt(lbl_805FB4BC));
+        DisplayList_BytesWritten(DlAt(lbl_805FB4BC));
     }
     // transpose the 3x4 matrix at +0x88 into +0x10 and upload it as XF matrix 0 (12 words)
     f32 t[12];

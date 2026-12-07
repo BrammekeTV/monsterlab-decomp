@@ -12,25 +12,25 @@ extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes ea
 
 extern "C" {
 void fn_80161398(u32 kind, u8* p);                              // 0x80161398 (per-kind update thunk)
-void fn_80161810(u8* p);                                        // 0x80161810
-void fn_80161BAC(u8* p);                                        // 0x80161BAC
+void WaterFx_RaiseMesh(u8* p);                                        // 0x80161810
+void WaterFx_DrawBorder(u8* p);                                        // 0x80161BAC
 void fn_8015ECA8(u8* p);                                        // 0x8015ECA8
 void ColorRampFade_BuildTables(u8* p);                                        // 0x8015F4CC
 void fn_80156CD8(void);                                         // 0x80156CD8 (empty)
 void fn_80156F40(s32 i);                                        // 0x80156F40
 void fn_80156F58(s32 i);                                        // 0x80156F58
-void fn_80166FC4(u8* a, u8* b);                                 // 0x80166FC4
+void ColorGrade_Apply(u8* a, u8* b);                                 // 0x80166FC4
 void fn_801649B4(u8* a, u8* b);                                 // 0x801649B4
 void fn_80163C60(u8* a, u8* b);                                 // 0x80163C60
 void fn_80165EF0(u8* a, u8* b);                                 // 0x80165EF0
-u8*  fn_80156AC0(s32 a);                                        // 0x80156AC0
+u8*  Rend_BuildScreenGrid(s32 a);                                        // 0x80156AC0
 void fn_80150014(void);                                         // 0x80150014
-void fn_80155D70(void);                                         // 0x80155D70
+void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
 void fn_80154974(void);                                         // 0x80154974
 void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8: orthographic projection
 void fn_801542DC(void);                                         // 0x801542DC
-void fn_8014DE68(void);                                         // 0x8014DE68
-s32  fn_8015BA30(void* p);                                      // 0x8015BA30
+void Rend_NextDisplayList(void);                                         // 0x8014DE68
+s32  DisplayList_BytesWritten(void* p);                                      // 0x8015BA30
 s32  fn_8016B898(f32* origin, f32* dir, f32* boxMin, f32* boxMax);   // 0x8016B898 (ray vs box)
 
 void Vec3Copy(Vec3* out, const Vec3* v);                        // 0x80052640
@@ -116,10 +116,10 @@ void fn_801620BC(u8* mgr) {
         }
     }
     if (*(s32*)(mgr + 0x40BC) == 0) {
-        fn_80161810(mgr);
+        WaterFx_RaiseMesh(mgr);
     }
     if (hadFlag != 0 && *(s32*)(mgr + 0x3604) == 0) {
-        fn_80156AC0(1);
+        Rend_BuildScreenGrid(1);
         fn_80156CD8();
     }
     for (s32 i = 0; i < 3; i++) {
@@ -136,12 +136,12 @@ void fn_801620BC(u8* mgr) {
         s32 state = *(s32*)(rec + 0xD0);
         if (state != 0 && state != 4) {
             if (*(s32*)(rec + 0xC4) == 0xF) {
-                fn_80166FC4(lbl_8040E5F0, rec);
+                ColorGrade_Apply(lbl_8040E5F0, rec);
             }
         }
     }
     fn_80150014();
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_80154974();
     fn_801566E8(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
 
@@ -211,9 +211,9 @@ void fn_801620BC(u8* mgr) {
     col[1] = 1.0f;
     col[2] = 1.0f;
     col[3] = 1.0f;
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
 
     flags = lbl_805FB50C;
@@ -278,7 +278,7 @@ void fn_801620BC(u8* mgr) {
         }
     }
     if (*(s32*)(mgr + 0x3604) != 0) {
-        fn_80161BAC(mgr);
+        WaterFx_DrawBorder(mgr);
     }
 }
 

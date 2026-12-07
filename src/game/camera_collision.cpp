@@ -12,7 +12,7 @@
 
 extern "C" {
 void fn_80139684(u8* world, f32* centre, u8* result, f32 radius);             // 0x80139684
-u32  fn_80143974(s32 seed, void* data, u32 len);                              // 0x80143974 (CRC-32)
+u32  Crc32Update(s32 seed, void* data, u32 len);                              // 0x80143974 (CRC-32)
 void fn_801D7270(u8* view, f32* a, f32* b, f32* c, u32 colour);               // 0x801D7270
 f32  fn_800DB708(f32* a, f32* b, u8* e);                                      // 0x800DB708
 void fn_801D87B4(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius);  // 0x801D87B4
@@ -58,7 +58,7 @@ extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
         f32* tri = (f32*)lbl_803EA0D0;
         for (s32 i = 0; i < lbl_805FB330; i++, tri += 0x12) {
             f32 sum = tri[8] + (tri[7] + (tri[6] + (tri[5] + (tri[4] + (tri[3] + (tri[2] + (tri[0] + tri[1])))))));
-            u32 colour = (fn_80143974(0, &sum, 4) & 0x00FFFFFF) | 0x80000000;
+            u32 colour = (Crc32Update(0, &sum, 4) & 0x00FFFFFF) | 0x80000000;
             f32 p0[3] = { tri[0], tri[1], tri[2] };
             f32 p1[3] = { tri[3], tri[4], tri[5] };
             f32 p2[3] = { tri[6], tri[7], tri[8] };

@@ -17,7 +17,7 @@ f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F
 u8*   fn_800C965C(u8* a, f32* pos, u8* obj);                        // 0x800C965C (r3 unused by the callee)
 void* Stitching_FindCamera(void);                                            // 0x800CF71C
 void  Stitching_Camera_Reset(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
-void  fn_800CFDCC(u8* p, f32 x);                                    // 0x800CFDCC
+void  Stitching_Flicker_Update(u8* p, f32 x);                                    // 0x800CFDCC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
 
 s32   fn_801C08CC(u8* a, u8* b, u8* c, u8* d);                      // 0x801C08CC
@@ -96,7 +96,7 @@ extern "C" {
 // Re-aims a staple tile's orientation: measures the angle between the +X axis and the vector at
 // the hit entry +0xC, turns it into a spin about +Y (random direction, extra random wobble for
 // the two staple_tile kinds), writes the new quaternion into the entity and sets its dirty flags.
-void fn_800C98F8(u8* arg0, u8* arg1, u8* arg2) {
+void Stitching_Tile_ReaimStaple(u8* arg0, u8* arg1, u8* arg2) {
     if (arg1 == NULL) return;
 
     f32 dir = (RandomU32() & 1) ? lbl_805FE4BC : lbl_805FE4D8;
@@ -247,7 +247,7 @@ void Stitching_SetupCamera(u8* arg0) {
     u8* cam2 = *(u8**)(lbl_803C4298 + 0x8);
     (*(VFnObjFloat*)(*(u8**)cam2 + 0x98))(cam2, lbl_805FE558);
 
-    fn_800CFDCC(arg0 + 0x90, lbl_805FE558);
+    Stitching_Flicker_Update(arg0 + 0x90, lbl_805FE558);
 
     u8* entry2 = (u8*)Stitching_FindCamera();
     Quat q2;

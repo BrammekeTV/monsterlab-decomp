@@ -59,7 +59,7 @@ void fn_8015A144(u8* arg0, u8** arg1) {
 
 // 0x80169770
 // Walk the list headed at arg0+4 (link at node+0, entry at node-0x28, name at entry+0x35) and return the entry matching name, or NULL.
-u8* fn_80169770(u8* arg0, const char* name) {
+u8* TextureList_FindByName(u8* arg0, const char* name) {
     u8* node = *(u8**)(arg0 + 0x4);
     while (node != NULL) {
         u8* entry = node - 0x28;

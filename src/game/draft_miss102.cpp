@@ -21,12 +21,12 @@ struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 void ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
 
-s32 fn_8015BA30(void* p);                                       // 0x8015BA30
-void fn_8014DE68(void);                                         // 0x8014DE68
+s32 DisplayList_BytesWritten(void* p);                                       // 0x8015BA30
+void Rend_NextDisplayList(void);                                         // 0x8014DE68
 void fn_801567CC(f32 a, f32 b, f32 c, f32 d);                   // 0x801567CC
 void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8
 void fn_80154E54(u8* m);  // 0x80154E54
-void fn_80155D70(void);                                         // 0x80155D70
+void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
 void fn_8016DDAC(u8* cam);                                      // 0x8016DDAC
 u8* fn_801186FC(u8* rec);                                       // 0x801186FC
 BOOL SavePartTierSeen(u8* s, u32 part, s32 tier);               // progress.cpp
@@ -107,9 +107,9 @@ void fn_80170044(void* unused) {
     u8* cam = lbl_80412AF0[depth];
     lbl_805FB5F8 = cam;
     if (cam == NULL) return;
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x12A0 > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x12A0 > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
     if (*(s32*)(cam + 0x188) != 0) {
         fn_801567CC(*(f32*)(cam + 0x180), *(f32*)(cam + 0x184), *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
@@ -166,7 +166,7 @@ void fn_80170044(void* unused) {
     f32 tBC = p5 + p3;
     *(f32*)(cam + 0xBC) = tBC;
     fn_80154E54(cam + 0x90);
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_8016DDAC(cam);
 }
 

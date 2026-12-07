@@ -86,16 +86,16 @@ s32    WPADProbe(s32 chan, u32* out);                              // 0x802728A4
 u8*    fn_801483BC(s32 idx);                                         // 0x801483BC
 
 // GX / display list
-void   fn_8014DE68(void);                                            // 0x8014DE68
+void   Rend_NextDisplayList(void);                                            // 0x8014DE68
 void   fn_8014E3EC(s32 n);                                           // 0x8014E3EC
 void   fn_801514F0(void);                                            // 0x801514F0
 void    fn_80151644(s32 a, s32 b, u8* quad);                          // 0x80151644
 void   fn_80154290(void);                                           // 0x80154290
 void   fn_801542DC(void);                                            // 0x801542DC
 void   fn_80154974(void);                                            // 0x80154974
-void   fn_80155D70(void);                                            // 0x80155D70
+void   Rend_LoadIdentityMatrix(void);                                            // 0x80155D70
 void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
-s32    fn_8015BA30(void* p);                                         // 0x8015BA30
+s32    DisplayList_BytesWritten(void* p);                                         // 0x8015BA30
 
 extern u8  gWorldState[];           // 0x803E6D00
 extern u8  lbl_8047C760[];          // 0x8047C760 (particle effect manager)
@@ -234,16 +234,16 @@ void DrawFullscreenTexture(void* tex) {
     f32 col[4];
 
     fn_801542DC();
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_80154974();
     fn_801566E8(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
     col[0] = 1.0f;
     col[1] = 1.0f;
     col[2] = 1.0f;
     col[3] = 1.0f;
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
     if (lbl_805FB50C & 1) {
         u8 old = lbl_805FB50C;

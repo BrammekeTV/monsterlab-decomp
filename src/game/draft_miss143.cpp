@@ -35,13 +35,13 @@ s32   fn_80138A88(u8* hit, u8* query);                                // 0x80138
 BOOL  fn_80142358(void);                                              // 0x80142358
 void  fn_80142ED0(u8* base, s32 size);                                // 0x80142ED0
 void  fn_80144F78(u8* out, u8* in);                                   // 0x80144F78 (fabs)
-BOOL  fn_80147554(s32 button);                                        // 0x80147554
+BOOL  PadButtonPressedEdge(s32 button);                                        // 0x80147554
 void  fn_80149E98(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x80149E98
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 u8*   fn_8015A340(u8* p, s32 a);                                      // 0x8015A340
 void  fn_8015A5A4(u8* p, s32 a);                                      // 0x8015A5A4
 void  fn_8015B7D4(void);                                              // 0x8015B7D4
-s32   fn_8015BA30(void* p);                                           // 0x8015BA30
+s32   DisplayList_BytesWritten(void* p);                                           // 0x8015BA30
 void  fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016BB04
 void  fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
 BOOL  ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
@@ -197,7 +197,7 @@ void fn_80140D3C(void) {
         StatusFlags_Clear(0x20);
         lbl_805FB43C = 0;
     }
-    if (lbl_805FBA30 == 1 && fn_80147554(0x108B) != 0) {
+    if (lbl_805FBA30 == 1 && PadButtonPressedEdge(0x108B) != 0) {
         HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
     }
     if (IsShowingError() != 0 || MatchupCancelPressed()) {
@@ -217,7 +217,7 @@ void fn_80140D3C(void) {
 // 0x80144624
 // Builds a rotation matrix (3x3 rows of 4 floats, last column and last row zero) for a rotation of
 // `angle` quarter-turns around the unit axis.
-void fn_80144624(u8* mtx, const Vec3* axis, f32 angle) {
+void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle) {
     f32 t = 1.5707964f * angle;
     f32 c = (f32)cosf(t);
     f32 s = (f32)sinf(t);
@@ -249,7 +249,7 @@ void fn_80144624(u8* mtx, const Vec3* axis, f32 angle) {
 // Normalises three basis vectors (at +0, +0xC, +0x18) and re-orthogonalises them with cross
 // products, keeping the two best-aligned axes: the axis with the smallest |dot of the other two|
 // is rebuilt last. Writes the result back.
-void fn_80144C60(f32* basis) {
+void Basis_Orthonormalize(f32* basis) {
     Vec3 v0, v1, v2, tmp;
     f32 len0, len1, len2;
     f32 z0, z1, z2;
@@ -323,7 +323,7 @@ void fn_80144C60(f32* basis) {
 // 0x80149B4C
 // Initialises a 4bpp texture header (width x height) and fills it from `src` with the two nibbles
 // of every byte swapped, row by row; `palette` is uploaded as the 16-entry palette.
-void fn_80149B4C(u8* tex, u8* src, u8* palette, s32 width, s32 height, s32 fmt) {
+void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height, s32 fmt) {
     s32 stride;
     *(u8*)(tex + 0xB) = 0;
     *(u8*)(tex + 0x8) = 0;
@@ -428,7 +428,7 @@ void fn_8014ED64(s32 field) {
 // Ensures the current display list has room (ends and submits it and starts the next one if not),
 // then resets the GX state to defaults and writes the default Z/blend/scissor registers.
 void fn_8014FCB8(void) {
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x15BA > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x15BA > lbl_805FB4C8) {
         if (lbl_805FB4C0 != 0) {
             RendDLEnd((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
             s32 rem = 0x24000 - lbl_805FB4C8;
@@ -480,7 +480,7 @@ void fn_8014FCB8(void) {
             lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
             lbl_805FB4EC = lbl_805FB4EC - 1;
         }
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     RendSetDefaultState();
     lbl_805FB50C = 0;
@@ -528,7 +528,7 @@ void fn_8014FCB8(void) {
 // Fills the selected 256-entry colour table (opaque black base) with a ramp on one channel:
 // table 0 steps the low byte, table 1 the next byte, table 2 the third byte. Does nothing when
 // `enable` is 0.
-u32* fn_80156F70(s32 table, s32 enable) {
+u32* ColorTable_FillRamp(s32 table, s32 enable) {
     u32* p = *(u32**)(lbl_80401C30 + table * 4);   // returned in every case
     if (enable == 0) return p;
     if (table < 0 || table > 2) return p;

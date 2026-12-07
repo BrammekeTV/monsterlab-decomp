@@ -37,7 +37,7 @@ int SysSprintf(char* buf, const char* fmt, ...);
 void* UIWidgetFindChild(void* widget, u32 hash);
 void* ScreenSetFindElement(void* set, u32 hash);
 void* ScreenSetsCurrent(void* sets);
-void* fn_80070F4C(void);
+void* ExperimentHud_FindWidget(void);
 void ExperimentBase_Reset(u8* p);
 void Challenge_ResetHintTimer(u8* p);
 
@@ -184,7 +184,7 @@ void RobotEvolution_Reset(u8* p) {
 // Refreshes the two header widgets, then for each flagged zone object whose type code matches
 // one of the known values sends the event (bit 0 of its flags is toggled around the send).
 void fn_800A8ED4(u8* p) {
-    void* r18 = fn_80070F4C();
+    void* r18 = ExperimentHud_FindWidget();
     if (r18 != NULL) {
         *(void**)(p + 0x6A8) = UIWidgetFindChild(r18, 0x13902A64u);
         *(void**)(p + 0x6A4) = UIWidgetFindChild(r18, 0x7D3AC4FAu);

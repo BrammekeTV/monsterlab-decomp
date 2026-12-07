@@ -27,7 +27,7 @@ u32    StringHash(const char* s);                                               
 int    SysSprintf(char* buf, const char* fmt, ...);
 
 BOOL   fn_8013E464(void);                                                                       // 0x8013E464
-void   fn_8016964C(u8* mgr, u8* tex);                                                           // 0x8016964C
+void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                                                           // 0x8016964C
 u8*    fn_8016A08C(const char* name);                                                           // 0x8016A08C (texture cache lookup)
 void fn_8016A2B8(u8* p);                                                                       // 0x8016A2B8
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                                                // 0x8016B5E0
@@ -121,7 +121,7 @@ void* TextureLoadShared(const char* name) {
     if (ok) {
         CheckWiiFileVersion(obj, lbl_805FB220, id);
         tex = fn_8016B724(obj, 0, shortName);
-        if (tex != NULL) fn_8016964C(lbl_805FB5A8, tex);
+        if (tex != NULL) TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
     }
     return tex;
 }

@@ -9,7 +9,7 @@ void  QuatGetForward(Vec3* out, const Quat* q);              // 0x801454CC
 
 void  StickRead(s32 channel, f32* x, f32* y);                // 0x80147704
 
-u8*   fn_80073454(void);                                     // 0x80073454 (camera/frustum block; planes at +0xC0)
+u8*   Experiment_ApplyLevelCamera(void);                                     // 0x80073454 (camera/frustum block; planes at +0xC0)
 
 f32   fn_800DB844(f32 a, f32 b);                             // 0x800DB844
 void  FollowCamera_SetState(u8* p, s32 mode);                          // 0x800E03F0
@@ -74,7 +74,7 @@ void Stitching_Bug_UpdateMove(u8* arg0, f32 dt) {
         f32 px = *(f32*)(t + 0);
         f32 py = *(f32*)(t + 4);
         f32 pz = *(f32*)(t + 8);
-        const u8* plane = fn_80073454() + 0xc0;
+        const u8* plane = Experiment_ApplyLevelCamera() + 0xc0;
         for (s32 i = 0; i < 6; i++, plane += 0x10) {
             f32 d = pz * *(f32*)(plane + 8) + (px * *(f32*)(plane + 0) + py * *(f32*)(plane + 4));
             if (d > *(f32*)(plane + 0xc)) return;

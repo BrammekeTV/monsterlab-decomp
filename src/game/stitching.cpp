@@ -170,11 +170,11 @@ void  Stitching_Tile_AddItem(u8* p, u8* item);                                 /
 
 void  fn_800C8320(u8* a);                                           // 0x800C8320
 
-u32   fn_800C8334(u8* a, u8* obj, f32* pos);                        // 0x800C8334
+u32   Stitching_Objects_ScoreStapleDistance(u8* a, u8* obj, f32* pos);                        // 0x800C8334
 
 u8*   fn_800C7A70(u8* a, f32* pos);                                 // 0x800C7A70
 
-s32   fn_800C8468(u8* a, u8* obj, f32* p0, f32* p1);                // 0x800C8468
+s32   Stitching_Objects_ScoreStapleAim(u8* a, u8* obj, f32* p0, f32* p1);                // 0x800C8468
 
 void  fn_800C8860(u8* a);                                           // 0x800C8860
 
@@ -198,7 +198,7 @@ void* fn_800C73D0(u8* p);                                       // 0x800C73D0 (r
 
 u8*   fn_800C7974(u8* p);                                       // 0x800C7974
 
-void  fn_800C98F8(u8* arg0, u8* arg1, u8* arg2);                // 0x800C98F8
+void  Stitching_Tile_ReaimStaple(u8* arg0, u8* arg1, u8* arg2);                // 0x800C98F8
 
 void  Stitching_Tile_BuildPathNodes(u8* arg0, u8* arg1);                          // 0x800CA290
 
@@ -212,7 +212,7 @@ void  SegmentRing_Delete(u8* obj, s32 v);                              // 0x8010
 
 void  SegmentRing_FillTransformed(u8* arg0, u8* arg1, u8* arg2);                // 0x8010B7C8
 
-s32   fn_801449A4(f32* mat, f32* out);                          // 0x801449A4 (3x3 matrix to euler angles)
+s32   Mtx3ToAngles(f32* mat, f32* out);                          // 0x801449A4 (3x3 matrix to euler angles)
 
 extern f32 lbl_805FE4B8;       // 0x805FE4B8 (0.0)
 
@@ -594,7 +594,7 @@ void Stitching_Objects_UpdateBugs(u8* arg0, f32 farg0) {
 }
 
 // 0x800C8118
-// Prepares the path/ray state for object arg1, then steps it until fn_800C8334 stops returning 1,
+// Prepares the path/ray state for object arg1, then steps it until Stitching_Objects_ScoreStapleDistance stops returning 1,
 // flagging *arg2 if any step hit; returns Stitching_Score_GetQuality's result, or -1 if arg1 has no object.
 f32 Stitching_Objects_ScoreStaple(u8* arg0, u8* arg1, u8* arg2) {
     f32 pos[3];
@@ -620,13 +620,13 @@ f32 Stitching_Objects_ScoreStaple(u8* arg0, u8* arg1, u8* arg2) {
         p2[0] = pos[0];
         p2[1] = pos[1];
         p2[2] = pos[2];
-        r = fn_800C8334(arg0, t, p2);
+        r = Stitching_Objects_ScoreStapleDistance(arg0, t, p2);
         if (r == 1) *(u8*)arg2 = 1;
     }
     u8* t2 = fn_800C7A70(arg0, pos);
     f32 b8[4] = { box[0], box[1], box[2], box[3] };
     f32 p18[3] = { pos[0], pos[1], pos[2] };
-    if (fn_800C8468(arg0, t2, p18, b8) == 0 && *(u8*)arg2 == 0) {
+    if (Stitching_Objects_ScoreStapleAim(arg0, t2, p18, b8) == 0 && *(u8*)arg2 == 0) {
         fn_800C8860(arg0);
     }
     return Stitching_Score_GetQuality(arg0);
@@ -676,7 +676,7 @@ void Stitching_Tile_Reset(u8* p) {
 // 0x800C8F84
 // Per-frame update of the object list: for each entry (count at +0x394) finds its resource, builds
 // the entry's orientation from the matrix in the table at +0x98 (stride 0xC8), writes position/quat
-// and flags into the resource's transform, runs fn_800C98F8, copies the position to +0x2E0 and
+// and flags into the resource's transform, runs Stitching_Tile_ReaimStaple, copies the position to +0x2E0 and
 // registers the resource in the first free slot of the 0x32-entry table at +0x39C. Then Stitching_Tile_BuildPathNodes / Stitching_Tile_SpawnBugs.
 void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
     alignas(16) u8 ctx[0xB10];
@@ -715,7 +715,7 @@ void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
                 pos[0] = px;
                 pos[2] = pz;
                 pos[1] = *(f32*)(tr + 0xCC);
-                fn_801449A4((f32*)(*(u8**)(arg0 + 0x98) + off + 0x38), euler);
+                Mtx3ToAngles((f32*)(*(u8**)(arg0 + 0x98) + off + 0x38), euler);
                 EulerToQuat((Quat*)quat, (const Vec3*)euler);
                 u8* t = *(u8**)(tr + 0x4);
                 *(f32*)(t + 0x0) = pos[0];
@@ -744,7 +744,7 @@ void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
                 t = *(u8**)(tr + 0x4);
                 *(u32*)(t + 0x20) |= 0x10000000u;
 
-                fn_800C98F8(arg0, tr, ctx);
+                Stitching_Tile_ReaimStaple(arg0, tr, ctx);
                 t = *(u8**)(tr + 0x4);
                 *(f32*)(p27 + 0x2E0) = *(f32*)(t + 0x0);
                 *(f32*)(p27 + 0x2E4) = *(f32*)(t + 0x4);
@@ -932,7 +932,7 @@ void Stitching_Tile_SpawnBugs(u8* arg0) {
     f32 cx[3];
 
     TrackPiece_GetEntryMatrix(q, arg0);
-    fn_801449A4((f32*)q, euler);
+    Mtx3ToAngles((f32*)q, euler);
     s32 axis = (s32)euler[1];
     s32 n = 0;
 

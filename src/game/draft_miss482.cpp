@@ -49,9 +49,9 @@ s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                      
 
 void* fn_801D40E0(s32 n);                                              // 0x801D40E0
 void* fn_80209814(void* v);                                            // 0x80209814
-void  fn_8016A3F8(u8* p);                                              // 0x8016A3F8
-void  fn_8016A43C(u8* p);                                              // 0x8016A43C
-void  fn_8016A788(u8* p);                                              // 0x8016A788
+void  AnimTrack_ResolveKeyPointers(u8* p);                                              // 0x8016A3F8
+void  AnimTrack_SeekKeys(u8* p);                                              // 0x8016A43C
+void  AnimTrack_Sample(u8* p);                                              // 0x8016A788
 s32   UIElement_RestoreDefaults(u8* p);                                              // 0x8019B4E8
 s32 UIElement_ReleaseAnimPlayer(u8* p);                                              // 0x8019B684
 u8*    fn_8019552C(u8* list, s32 index);                                // 0x8019552C (returns a slot pointer; declared u32 in small_8019c.cpp)
@@ -178,10 +178,10 @@ void fn_8018BF60(u8** arg0, f32 farg0) {
     *(f32*)(r31 + 0x24) = var;
     *(s32*)(r31 + 0x1C) = 0;
     if (var < old) {
-        fn_8016A3F8(r31);
+        AnimTrack_ResolveKeyPointers(r31);
     }
-    fn_8016A43C(r31);
-    fn_8016A788(r31);
+    AnimTrack_SeekKeys(r31);
+    AnimTrack_Sample(r31);
 }
 
 // 0x801F60F8

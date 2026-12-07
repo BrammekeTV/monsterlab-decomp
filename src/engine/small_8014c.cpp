@@ -23,7 +23,7 @@ u8*   fn_80142500(void* p);                                      // 0x80142500
 void  fn_801472A8(void);                                         // 0x801472A8
 void  fn_801479D0(void);                                    // 0x801479D0
 void  WPADDisconnect(s32 a, s32 b);                                 // 0x802727E0
-s32   fn_801478C8(u8* table, s32 idx);                           // 0x801478C8
+s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 }
 
 extern u8    lbl_803F22D8[];     // 0x803F22D8 (global object; flags word at +0x308)
@@ -166,7 +166,7 @@ void fn_80146F50(u8* p, s32 del) {
 // of the entry select the form: 1 gives bit 0; 2 compares the entry (shifted left 3) read as a float with
 // lbl_805FF084 and gives whether it is greater; anything else gives 0.
 BOOL PadButtonHeld(s32 button) {
-    u32 v = (u32)fn_801478C8(lbl_805FB490, button);
+    u32 v = (u32)PadRegRead(lbl_805FB490, button);
     u32 kind = v >> 29;
     if (kind == 1) {
         return (BOOL)(v & 1);
@@ -183,7 +183,7 @@ BOOL PadButtonHeld(s32 button) {
 // Reads a register-table word. Indices 0..0xFF are direct. Indices 0x1085..0x5084 select one of four
 // 0xB4-byte banks, each holding 0x2D words at +0x400, using the low 12 bits as the word index (0x85..0xB1).
 // Anything else reads as 0.
-s32 fn_801478C8(u8* table, s32 idx) {
+s32 PadRegRead(u8* table, s32 idx) {
     if (idx >= 0 && idx < 0x100) {
         return *(s32*)(table + idx * 4);
     }
@@ -195,7 +195,7 @@ s32 fn_801478C8(u8* table, s32 idx) {
 }
 
 // 0x8014792C
-// Writes a register-table word using the same index mapping as fn_801478C8. Out-of-range indices are ignored.
+// Writes a register-table word using the same index mapping as PadRegRead. Out-of-range indices are ignored.
 void fn_8014792C(u8* table, s32 idx, s32 val) {
     if (idx >= 0 && idx < 0x100) {
         *(s32*)(table + idx * 4) = val;

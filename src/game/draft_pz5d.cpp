@@ -75,13 +75,13 @@ s32  fn_80220974(f32 r);                    // 0x80220974
 void NoticePosted(u8* p, s32 idx);          // 0x8022DF3C
 u64  __shl2i(s32, s32, s32);                // 0x8032F9A0
 u64  __shr2u(s32, s32, s32);                // 0x8032F9C4
-void fn_8014DE68(void);                     // 0x8014DE68
-s32  fn_8015BA30(void* p);                  // 0x8015BA30
+void Rend_NextDisplayList(void);                     // 0x8014DE68
+s32  DisplayList_BytesWritten(void* p);                  // 0x8015BA30
 void fn_801514F0(void);                     // 0x801514F0
 void fn_80154290(void);                    // 0x80154290
 void fn_801542DC(void);                     // 0x801542DC
 void fn_80154974(void);                     // 0x80154974
-void fn_80155D70(void);                     // 0x80155D70
+void Rend_LoadIdentityMatrix(void);                     // 0x80155D70
 void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8
 void fn_8014E3EC(s32 n);                    // 0x8014E3EC
 void fn_80151E38(s32 quads, void* verts);   // 0x80151E38
@@ -421,15 +421,15 @@ static inline s32 ClampByte(s32 v) {
 void fn_80188FC0(void) {
     fn_801542DC();
     fn_80154974();
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_801566E8(lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F8, lbl_805FF7F0);
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000090;
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x80000000;
     f32 col[4];
     col[0] = col[1] = col[2] = col[3] = lbl_805FF7F4;
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
     u8 flags = lbl_805FB50C;
     if (flags & 1) {
@@ -832,7 +832,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
                 lbl_805FB724 = 0;
                 fn_80154358();
                 fn_8010AB3C();
-                fn_80155D70();
+                Rend_LoadIdentityMatrix();
             }
             if (fn_8010A9F4(arg0 + 0x20, 1) != 0) {
                 result = fn_801CC928(e);
@@ -862,7 +862,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
     if (first != 0) {
         lbl_805FB720 = 0;
         lbl_805FB724 = 0;
-        fn_80155D70();
+        Rend_LoadIdentityMatrix();
     }
     *(s32*)(lbl_8047C730 + 0x2C) += *(s32*)(arg0 + 0x8);
     *(s32*)(lbl_8047C730 + 0x28) += *(s32*)(arg0 + 0x4);

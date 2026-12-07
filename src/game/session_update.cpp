@@ -46,7 +46,7 @@ void   fn_8012CD90(void* world);
 BOOL   fn_8012CDF0(void* world);
 void   fn_8013244C(void* world);
 BOOL   fn_80132C50(void* world);                        // still unloading?
-BOOL   fn_80147554(s32 button);                         // button pressed
+BOOL   PadButtonPressedEdge(s32 button);                         // button pressed
 void   fn_80150148(void);  void fn_801514F0(void);
 void   fn_801542DC(void);  void fn_80154318(void);
 s32   fn_8016195C(void* p, s32 a, s32 b, s32 c);
@@ -351,15 +351,15 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         if (sWorldReady && !(s->flags & SFLAG_PAUSED)) {
             void* ui = *(void**)(WORLD_DATA() + 8);
             if (!((VFnB)VT(ui, 0x4C))(ui)) {
-                if (fn_80147554(8)) {
+                if (PadButtonPressedEdge(8)) {
                     GameFlowPauseGame(0x019CE64E);
-                } else if (fn_80147554(9) && !CheckGameProgressBitFlag(0x34)) {
+                } else if (PadButtonPressedEdge(9) && !CheckGameProgressBitFlag(0x34)) {
                     GameFlowPauseGame((s32)0xB2740182);
                 }
             }
         }
         fn_8000B9CC(s, dt);
-        if (gAudioOverride == 1 && fn_80147554(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+        if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
 
         if (s->flags & SFLAG_ENTERED) {
             u32 status = 0;
@@ -415,7 +415,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
 
     case 7:
         fn_8000B9CC(s, dt);
-        if (gAudioOverride == 1 && fn_80147554(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+        if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
         WorldPreUpdate(gWorldState);
         break;
 

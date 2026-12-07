@@ -1,5 +1,5 @@
 // Missing functions batch 294: world draw pass (fn_8000A6AC), boot-time world/settings setup
-// (fn_8000E488), brain-lab chunk throw target (BrainToss_ThrowChunk).
+// (Engine_BootSetup), brain-lab chunk throw target (BrainToss_ThrowChunk).
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -22,14 +22,14 @@ f32  TimerReset(u8* timer);                                // 0x80142744
 void fn_80009BE0(void);                                    // 0x80009BE0
 
 void fn_80133E60(u8* world);                               // 0x80133E60
-void fn_8014DE68(void);                                    // 0x8014DE68
+void Rend_NextDisplayList(void);                                    // 0x8014DE68
 void fn_80150148(void);                                    // 0x80150148
 void fn_801514D4(void);                              // 0x801514D4
 void fn_801514F0(void);                                    // 0x801514F0
 void fn_80154294(void);                                    // 0x80154294
 void fn_801542DC(void);                                    // 0x801542DC
 void fn_80154318(void);                                    // 0x80154318
-s32  fn_8015BA30(void* p);                                 // 0x8015BA30
+s32  DisplayList_BytesWritten(void* p);                                 // 0x8015BA30
 u8*  fn_80142500(void* p);                                 // 0x80142500
 void fn_801214DC(void* p);                                 // 0x801214DC
 void fn_801214E0(void);                                 // 0x801214E0
@@ -122,8 +122,8 @@ extern "C++" LoadedBuffer gBuffer803C73EC, gBuffer803C7404, gBuffer803C741C, gBu
 
 // Display-list overflow check used between draw stages: flushes when the current list is over budget.
 static inline void RendBudgetCheck(void) {
-    if (lbl_805FB4C0 != 0 && fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
-        fn_8014DE68();
+    if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
     }
 }
 
@@ -311,7 +311,7 @@ static inline s32 ZoneTotal(void) {
 // registers a series of small configuration blocks with their setters, initializes the SIR
 // loader ("catalog.sir" at MEM2 0x90400000) and allocates the per-zone tables sized from the
 // settings (the original also had an ObjAlloc branch for buffer kind 2, never taken here).
-void fn_8000E488(void) {
+void Engine_BootSetup(void) {
     u8* blk = (u8*)MemAllocDefault(0x9C);
     for (u32 i = 0; i < 13; i++) {
         *(s32*)(blk + i * 4) = lbl_803C44A0[i];

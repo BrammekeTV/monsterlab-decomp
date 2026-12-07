@@ -13,7 +13,7 @@ extern "C" {
 u8*   GetGestureDetector(void* player, int idx);     // 0x8004CED8
 void  WorldSendEvent(void* world, u32 event, s32 from, s32 arg, BOOL queue);   // 0x800D87EC
 void  fn_801F916C(f32* out, u8* p, s32 a);           // 0x801F916C
-BOOL  fn_80147554(s32 button);                       // 0x80147554
+BOOL  PadButtonPressedEdge(s32 button);                       // 0x80147554
 
 static const u32 kHashWiimoteUp    = 0x8D6D65B1u;   // "Wiimote_up"
 static const u32 kHashWiimoteDown  = 0x1A9EE60Fu;   // "Wiimote_down"
@@ -68,7 +68,7 @@ u32 /*0x06*/ CheckWiiInput(u32 a0) {
         }
     } else {
 buttons:
-        if (fn_80147554(4) || fn_80147554(6) || fn_80147554(5) || fn_80147554(7)) anyInput = 1;
+        if (PadButtonPressedEdge(4) || PadButtonPressedEdge(6) || PadButtonPressedEdge(5) || PadButtonPressedEdge(7)) anyInput = 1;
     }
 
     switch (a0) {

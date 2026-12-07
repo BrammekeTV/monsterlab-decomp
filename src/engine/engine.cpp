@@ -13,7 +13,7 @@ extern "C" {
 void* SysAllocMEM2Block(u32 size);          // 0x801FAEB0
 void  SysFreeMEM2Block(void* ptr);           // 0x801FAEC0
 s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);   // 0x801EF8DC
-void  fn_80146A74(void);  void fn_8014826C(void);  void fn_80148308(void);  void fn_80146A78(void);
+void  fn_80146A74(void);  void PadInit(void);  void fn_80148308(void);  void fn_80146A78(void);
 void  CameraInit(void* camera);              // 0x801D8B50
 void  fn_801B402C(void*); void fn_801FD1F0(void*);
 void  fn_80151014(void);  void fn_80151244(void);
@@ -37,7 +37,7 @@ void  fn_80150014(void);   void  fn_8014855C(void);
 void  fn_801FBE68(void);
 void  fn_800446BC(void*, int);
 void  fn_80170044(void*);  void  fn_801D1AFC(void);
-void  fn_8000F298(void);   void  fn_8016FB20(void*);
+void  Game_FrameUpdate(void);   void  fn_8016FB20(void*);
 void  fn_801D1BCC(void* out, void* view);
 void  fn_801D2388(void* view, void* state);
 void* fn_8013F38C(void);   void  fn_8018CD70(void*, int);
@@ -46,7 +46,7 @@ void  fn_801BE3A4(void*);  void  fn_801C3A64(void*);
 void  fn_801D603C(void);   void  HomeButtonIcon_UpdateFade(void);
 void  HomeButtonIcon_Draw(void);   void  FrameCallbacks_RunAll(void);
 void  InputRebuildPadWords(void);
-s32   fn_8015BA30(void*);   void  fn_8014DE68(void);
+s32   DisplayList_BytesWritten(void*);   void  Rend_NextDisplayList(void);
 s32   fn_801CB938(void);    // returns 0x805FB5F8
 }
 
@@ -115,7 +115,7 @@ void MemInit(void) {
 void CoreInit(void* ctx) {
     (void)ctx;
     fn_80146A74();
-    fn_8014826C();
+    PadInit();
     CameraInit(gCamera);
     fn_801B402C(lbl_8047C7D8);
 }
@@ -257,8 +257,8 @@ static s32 EngineIsSuspended(void) {
 // 0x801D1AA8
 static void EngineSuspendedTick(void) {
     if (gViewportCount) {
-        s32 used = fn_8015BA30(lbl_80401108 + gViewportIndex * 0x94);
-        if (used + 0x10C0 > gFrameBudget) fn_8014DE68();
+        s32 used = DisplayList_BytesWritten(lbl_80401108 + gViewportIndex * 0x94);
+        if (used + 0x10C0 > gFrameBudget) Rend_NextDisplayList();
     }
 }
 
@@ -287,7 +287,7 @@ extern "C" void EngineFrame(void) {
                 fn_80170044(gMainView);
             }
             fn_801D1AFC();
-            fn_8000F298();
+            Game_FrameUpdate();
             fn_8016FB20(gMainView);
             fn_80170044(gMainView);
         } else {
@@ -296,7 +296,7 @@ extern "C" void EngineFrame(void) {
                 fn_80170044(gMainView);
             }
             fn_801D1AFC();
-            fn_8000F298();
+            Game_FrameUpdate();
         }
 
         CameraEndFrame(gCamera);
@@ -327,7 +327,7 @@ extern "C" void EngineFrame(void) {
         HomeButtonIcon_Draw();
         RendEndFrame();
     } else {
-        fn_8000F298();
+        Game_FrameUpdate();
         EngineRunFrameCallback();
         EngineSuspendedTick();
     }

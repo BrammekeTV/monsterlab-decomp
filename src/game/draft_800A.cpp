@@ -17,7 +17,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);         // 0x80069350
 s32   RaySceneTest(void* ray);                                   // 0x80070458 (ignores its argument)
 void  ExperimentBase_Reset(u8* p);                                        // 0x80070460
-void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                 // 0x80070FAC
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
 void CastleSaw_AimCamera(u8* p);                                // 0x800A0BAC
 void CastleSaw_TreeInsertFixup(u8* node, u8* root);                // 0x800A2AEC
@@ -118,7 +118,7 @@ void CastleSaw_UpdateGame(u8* p, f32 dt) {
     void* ray = (*(void*(**)(u8*, f32))(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, dt);
     f32 t = *(f32*)(p + 0xCF4) + dt * lbl_80346B28[RaySceneTest(ray)];
     *(f32*)(p + 0xCF4) = t;
-    fn_80070FAC(p, lbl_805FDE7C * t);
+    FloatStoreClamped(p, lbl_805FDE7C * t);
     if (*(f32*)(p + 0xCF4) <= lbl_805FDE40) {
         GameFlowSignal(0x117741C3, 0, 0);
         SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x50B782D3u);
@@ -254,7 +254,7 @@ void CastleSaw_ResetGame(u8* p) {
 // 0x800A29BC
 // std::map-style node insert: allocates a 0x14-byte node under `parent` (left if `left` else right),
 // copies the 8-byte value, bumps the count, rebalances via CastleSaw_TreeInsertFixup and optionally records it as root.
-u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value) {
+u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value) {
     if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
         fn_80336BF8(__files + 0xA0, "tree::insert length error");
         fn_8033B09C();

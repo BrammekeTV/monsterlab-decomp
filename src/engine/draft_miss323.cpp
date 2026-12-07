@@ -9,8 +9,8 @@
 
 extern "C++" s32 gTextLanguage;   // 0x805F81B4 (defined in game_flow.cpp)
 extern "C" void FrameCallbacks_RunAll(void);   // 0x80142970
-extern "C++" void fn_8015D530(void);   // 0x8015D530 (C++ linkage, small_8015.cpp)
-extern "C++" void fn_8015DDEC(void);   // 0x8015DDEC (C++ linkage, small_8015.cpp)
+extern "C++" void VideoGX_Init(void);   // 0x8015D530 (C++ linkage, small_8015.cpp)
+extern "C++" void VideoGX_Release(void);   // 0x8015DDEC (C++ linkage, small_8015.cpp)
 
 extern "C" {
 void   DCFlushRange(void* addr, u32 size);
@@ -33,14 +33,14 @@ s32    FileStream_Read(u8* file, void* buf, s32 size);
 void   FileStream_Close(u8* file);
 
 s32    FileStream_Seek(u8* p, s32 a, s32 b);                       // 0x8014698C
-BOOL   fn_80147554(s32 button);
+BOOL   PadButtonPressedEdge(s32 button);
 void   fn_80150148(void);
 void   fn_80150DEC(void);
 void   fn_80151014(void);
 void   fn_80151244(void);
 
 void   fn_8015D578(void);
-void   fn_8015D5A4(void);
+void   VideoGX_PresentFrame(void);
 
 void   fn_80188E5C(u8* p);
 void   fn_80188ED4(s32 a);
@@ -625,7 +625,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
         strcat(subPath, ".txt");
         subtitles = fn_801C63E4(subPath);
     }
-    s32 buttonHeld = 0x108B + button * 0x1000;       // fn_80147554 code used while the movie starts
+    s32 buttonHeld = 0x108B + button * 0x1000;       // PadButtonPressedEdge code used while the movie starts
     s32 buttonPressed = button * 0x10 + 4;           // code used for the skip check
     s32 attempt = 0;
     s32 retry = 1;
@@ -653,7 +653,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                 HomeButtonIcon_Draw();
                 RendEndFrame();
             }
-            fn_8015D530();
+            VideoGX_Init();
             fn_802B4A1C(lbl_805FBB18, lbl_80526F28 + 0x100);
             if (fn_80205454(lbl_80526F28) != 0) {
                 fn_802B4B14(lbl_805FBB18, lbl_80526F28 + 0x100);
@@ -687,10 +687,10 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     BOOL held = 0;
                     if (button == -1) {
                         for (s32 i = 0; i < 4; i++) {
-                            if (fn_80147554(0x108B + i * 0x1000)) held = 1;
+                            if (PadButtonPressedEdge(0x108B + i * 0x1000)) held = 1;
                         }
                     } else {
-                        if (fn_80147554(buttonHeld)) held = 1;
+                        if (PadButtonPressedEdge(buttonHeld)) held = 1;
                     }
                     if (held != 0) {
                         HomeButtonIcon_Show((f32)gScreenWidth, (f32)gScreenHeight);
@@ -702,7 +702,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     color[2] = 0;
                     color[3] = 0;
                     GXSetCopyClear(color, 0xFFFFFF);
-                    fn_8015D5A4();
+                    VideoGX_PresentFrame();
                     FrameCallbacks_RunAll();
                     s32 done = 0;
                     // Present frames until the movie ends or is skipped.
@@ -716,10 +716,10 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                         if (seconds > 3.0f) {
                             if (button == -1) {
                                 for (s32 i = 0; i < 4; i++) {
-                                    if (fn_80147554(4 + i * 0x10)) { skip = 1; break; }
+                                    if (PadButtonPressedEdge(4 + i * 0x10)) { skip = 1; break; }
                                 }
                             } else {
-                                skip = fn_80147554(buttonPressed) != 0;
+                                skip = PadButtonPressedEdge(buttonPressed) != 0;
                             }
                         }
                         if (skip != 0 && duration == 0) {
@@ -747,7 +747,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                 }
             }
             fn_8020506C(lbl_80526F28);
-            fn_8015DDEC();
+            VideoGX_Release();
             if (hadVideo != 0) {
                 SetRenderEnabled(0);
                 if (moreQueued == 0 || aborted == 1) {

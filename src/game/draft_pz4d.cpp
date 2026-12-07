@@ -19,7 +19,7 @@ void   ScopedLockCtor(ScopedLock* l);                                    // 0x80
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                         // 0x801F53B0
 BOOL   ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
 s32    fn_8012F59C(void* world, s32 zone);                               // 0x8012F59C
-void   fn_80144C60(f32* m);                                              // 0x80144C60
+void   Basis_Orthonormalize(f32* m);                                              // 0x80144C60
 s32    fn_801604FC(u8* p);                                               // 0x801604FC
 u8* fn_8016056C(u8* table, s32 handle, f32* v);                                // 0x8016056C
 u8*    fn_8016060C(u8* p, s32 h, f32 v);                                 // 0x8016060C
@@ -665,7 +665,7 @@ void fn_801DFB58(u8* cmd, s32 mode) {
 // 0x801D6A4C
 // Builds the camera's 4x3 view matrix in cam (12 floats) from the 4x3 matrix a: rotation rows 1 and 2
 // both come from a[6..8], row 0 is a[0..2] negated, translation a[9..11] (plus a random camera shake of
-// +-lbl_805FB80C/2 per axis when the shake amount is positive). The matrix goes through fn_80144C60, rows
+// +-lbl_805FB80C/2 per axis when the shake amount is positive). The matrix goes through Basis_Orthonormalize, rows
 // 0 and 2 are negated again, and the result is stored and passed to fn_8016E304.
 void fn_801D6A4C(void* cam, const f32* a) {
     f32 m[12];
@@ -702,7 +702,7 @@ void fn_801D6A4C(void* cam, const f32* a) {
         m[10] = m[10] + sy;
         m[11] = m[11] + sz;
     }
-    fn_80144C60(m);
+    Basis_Orthonormalize(m);
     m[0] = -m[0];
     m[1] = -m[1];
     m[2] = -m[2];

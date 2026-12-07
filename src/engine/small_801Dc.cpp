@@ -15,8 +15,8 @@ extern "C" {
 // Callees (prototypes copied from their definitions or callers).
 u32   RandomU32(void);                                              // 0x80143460
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);                  // 0x8016195C
-s32   fn_80162B6C(void* obj, s32 n);                                // 0x80162B6C
-void  fn_801629D0(void* obj, s32 n);                                // 0x801629D0
+s32   FrameFx_IsActive(void* obj, s32 n);                                // 0x80162B6C
+void  FrameFx_FlagById(void* obj, s32 n);                                // 0x801629D0
 void  fn_801ED788(f32* out, u8* a1);                                // 0x801ED788
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 void* EventPost(s32 id, void* sender);                              // 0x801F3918
@@ -77,8 +77,8 @@ void FrameFxTunnel(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6) {
 // Starts the challenge frame effect (id 2) unless it is already running; the flag is set.
 // 0x801DBB28
 void StartChallengeFrameFx(void) {
-    if (fn_80162B6C(lbl_8040E5F0, 2)) {
-        fn_801629D0(lbl_8040E5F0, 2);
+    if (FrameFx_IsActive(lbl_8040E5F0, 2)) {
+        FrameFx_FlagById(lbl_8040E5F0, 2);
         lbl_805FB860 = 1;
     }
 }
@@ -95,16 +95,16 @@ void StopChallengeFrameFx(void) {
 // Stops the NIS frame effects 5, 0x10 and 0x12.
 // 0x801DBC4C
 void StopNISFrameFx(void) {
-    fn_801629D0(lbl_8040E5F0, 5);
-    fn_801629D0(lbl_8040E5F0, 0x10);
-    fn_801629D0(lbl_8040E5F0, 0x12);
+    FrameFx_FlagById(lbl_8040E5F0, 5);
+    FrameFx_FlagById(lbl_8040E5F0, 0x10);
+    FrameFx_FlagById(lbl_8040E5F0, 0x12);
 }
 
 // Stops the NIS TV-static frame effects 0x10 and 0x12.
 // 0x801DBD74
 void StopNISTVStaticFrameFx(void) {
-    fn_801629D0(lbl_8040E5F0, 0x10);
-    fn_801629D0(lbl_8040E5F0, 0x12);
+    FrameFx_FlagById(lbl_8040E5F0, 0x10);
+    FrameFx_FlagById(lbl_8040E5F0, 0x12);
 }
 
 // Random integer in [lo, hi] (inclusive): the RNG value modulo the range, offset by lo.
