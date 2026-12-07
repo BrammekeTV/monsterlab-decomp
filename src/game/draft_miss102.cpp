@@ -41,7 +41,7 @@ void fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
 s32 NodeRef_IsValid(u8* ref);                                       // 0x801ED368
 BOOL NetDriver_IsServerOrOffline(void);                                         // 0x801F5220
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-s32 fn_800ED944(u8* p, void* owner, f32 dt);                            // 0x800ED944 (lightning callback)
+s32 LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                            // 0x800ED944 (lightning callback)
 u32 StringHash(const char* s);                                  // 0x801EB704
 u8* GetGlobalSettings(void);                                    // 0x801D2BF8
 void* IdPoolNext(void* pool);                                   // 0x801E6EB0
@@ -457,7 +457,7 @@ void EulerToQuat(Quat* arg0, const Vec3* arg1) {
 
 // 0x800EF048
 // Script callback FireLightningAtTarget: picks a locator on the object (by index or by name slot),
-// then spawns a lightning effect entry (callback fn_800ED944) in the world's effect list.
+// then spawns a lightning effect entry (callback LightningEffectTask_Callback) in the world's effect list.
 void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f32 a4, f32 a5, u32 /*0x17*/ a6) {
     u8* obj = (u8*)a0;
     u8* rec = (u8*)(uintptr_t)a1;
@@ -503,7 +503,7 @@ void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f
     memset(ent, 0, 0x64);
     *(s32*)(ent + 0x64) = 0;
     *(s32*)(ent + 0x68) = 0;
-    *(void**)(ent + 0x6C) = (void*)fn_800ED944;
+    *(void**)(ent + 0x6C) = (void*)LightningEffectTask_Callback;
     *(f32*)(ent + 0x70) = 0.0f;
     *(u16*)(ent + 0x78) = 0xFFFF;
     *(u16*)(ent + 0x7A) = 0xFFFF;

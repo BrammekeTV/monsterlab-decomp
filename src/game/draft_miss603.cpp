@@ -22,7 +22,7 @@ s32 MysticBrewProjectile_IsOutOfRange(u8* item, const f32* vec);                
 void fn_800BF158(u8* item);                                  // 0x800BF158
 void MysticBrewZones_Update(u8* p, f32 dt);                                      // 0x800BFF64
 u8* TrackPieceGroups_PickFree(u8** obj, s32 kind);                         // 0x800C253C
-void fn_800C6F18(u8* item);                                   // 0x800C6F18
+void Stitching_Item_UpdateVisibility(u8* item);                                   // 0x800C6F18
 void fn_800C72C4(u8* item, u8* other);                       // 0x800C72C4
 void fn_800C8984(u8* p);                                     // 0x800C8984
 void fn_800C89F0(u8* p);                                     // 0x800C89F0
@@ -149,7 +149,7 @@ void MysticBrew_RandomPowerUpOffset(f32* arg0, u8* arg1) {
 // 0x800C7FB0
 // Walks three record tables (0x14-byte stride); for types 2..5 it refreshes the item and,
 // for type 5, forwards the item to the callbacks fn_800C89F0 / fn_800C8984.
-void fn_800C7FB0(u8* p) {
+void Stitching_Objects_UpdateRecords(u8* p) {
     s32 i;
     for (i = 0; i < *(s32*)(p + 0x1784); i++) {
         u8* rec = p + 0x14 * i;
@@ -157,7 +157,7 @@ void fn_800C7FB0(u8* p) {
         s32 type = *(s32*)(rec + 0x24);
         if ((u32)(type - 2) <= 3U) {
             s32 flagged = (type == 2 || type == 3 || type == 5) ? 1 : 0;
-            fn_800C6F18(item); // returns nothing; r4 is leftover below
+            Stitching_Item_UpdateVisibility(item); // returns nothing; r4 is leftover below
             if (*(s32*)(rec + 0x24) == 5) {
                 fn_800C72C4(item, 0 /* leftover r4 */);
                 if (flagged) {
@@ -171,7 +171,7 @@ void fn_800C7FB0(u8* p) {
         u8* item = p + 0x7E4 + 0x14 * i;
         s32 type = *(s32*)(rec + 0x7F4);
         if ((u32)(type - 2) <= 3U) {
-            fn_800C6F18(item); // returns nothing; r4 is leftover below
+            Stitching_Item_UpdateVisibility(item); // returns nothing; r4 is leftover below
             if (*(s32*)(rec + 0x7F4) == 5) {
                 fn_800C72C4(item, 0 /* leftover r4 */);
                 fn_800C8984(p);
@@ -183,7 +183,7 @@ void fn_800C7FB0(u8* p) {
         u8* item = p + 0xFB4 + 0x14 * i;
         s32 type = *(s32*)(rec + 0xFC4);
         if ((u32)(type - 2) <= 3U) {
-            fn_800C6F18(item); // returns nothing; r4 is leftover below
+            Stitching_Item_UpdateVisibility(item); // returns nothing; r4 is leftover below
             if (*(s32*)(rec + 0xFC4) == 5) {
                 fn_800C72C4(item, 0 /* leftover r4 */);
             }
@@ -193,7 +193,7 @@ void fn_800C7FB0(u8* p) {
 
 // 0x800CD7D8
 // Picks a kind (1, 2 or 3) from a random roll and the object's current state at +0x20.
-u8* fn_800CD7D8(u8* arg0, u8* arg1, s32 arg2) {
+u8* StitchingTileSetPool_PickKind(u8* arg0, u8* arg1, s32 arg2) {
     s32 state = *(s32*)(arg0 + 0x20);
     u32 r;
     if (state == 3) {

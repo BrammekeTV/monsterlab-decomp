@@ -4,7 +4,7 @@
 
 extern "C" {
 
-u8**  fn_800CBFC8(u8* p, s32 idx);                               // 0x800CBFC8 (ring slot lookup, NULL if none)
+u8**  Stitching_ItemQueue_GetEntry(u8* p, s32 idx);                               // 0x800CBFC8 (ring slot lookup, NULL if none)
 }
 
 extern "C" {
@@ -12,7 +12,7 @@ extern f32 lbl_805FE4B8;  // 0x805FE4B8 (float constant, "no item" distance and 
 
 // Returns the item stored in ring slot idx of the queue at p+0x464, or NULL.
 static u8* RingItem(u8* p, s32 idx) {
-    u8** slot = fn_800CBFC8(p + 0x464, idx);
+    u8** slot = Stitching_ItemQueue_GetEntry(p + 0x464, idx);
     return slot ? *slot : NULL;
 }
 
@@ -20,7 +20,7 @@ static u8* RingItem(u8* p, s32 idx) {
 // Finds the unflagged item (flag byte at +0x8) in the ring queue closest to the point arg1,
 // writes its position (+0xC..+0x14) to arg2 and returns 1. Returns 0 if the queue is empty.
 // With no unflagged item, arg2 receives the default constant and the result is still 1.
-s32 fn_800CBD4C(u8* arg0, f32* arg1, f32* arg2) {
+s32 Stitching_ItemQueue_FindNearest(u8* arg0, f32* arg1, f32* arg2) {
     s32 head = *(s32*)(arg0 + 0x470);
     s32 tail = *(s32*)(arg0 + 0x46c);
     s32 count = 0;

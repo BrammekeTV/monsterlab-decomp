@@ -29,7 +29,7 @@ extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 
 u32 StringHash(const char* s);                                   // 0x801EB704
 
-s32 fn_800ED944(u8* p, void* owner, f32 dt);                             // 0x800ED944 (lightning callback)
+s32 LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                             // 0x800ED944 (lightning callback)
 
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                     // 0x801B55F4
 
@@ -561,7 +561,7 @@ void SpawnLightningBetweenNodes(u32 a0, u32 a1, f32 a2, u32 a3) {
     *(u8*)(d + 0x7E) = 0;
     *(u8*)(d + 0x7F) = 0;
     *(s32*)(d + 0x68) = 0;
-    *(void**)(d + 0x6C) = (void*)fn_800ED944;   // callback slot (32-bit on the original)
+    *(void**)(d + 0x6C) = (void*)LightningEffectTask_Callback;   // callback slot (32-bit on the original)
     *(u32*)(d + 0x48) = hash;
     *(s32*)(d + 0x4C) = 0;
     *(s32*)(d + 0x08) = v0;
@@ -651,7 +651,7 @@ void SpawnLightningBetweenChildren(void* a0, u32 /*0x30*/ a1, u32 /*0x30*/ a2, f
     memset(ent, 0, 0x64);
     *(s32*)(ent + 0x64) = 0;
     *(s32*)(ent + 0x68) = 0;
-    *(void**)(ent + 0x6C) = (void*)fn_800ED944;
+    *(void**)(ent + 0x6C) = (void*)LightningEffectTask_Callback;
     *(f32*)(ent + 0x70) = 0.0f;
     *(u16*)(ent + 0x78) = 0xFFFF;
     *(u16*)(ent + 0x7A) = 0xFFFF;
@@ -731,7 +731,7 @@ void SpawnLightningFromChildToNode(void* a0, u32 a1, u32 a2, f32 a3, u32 a4, u32
     *(s32*)(d + 0x74) = 0;
     *(u8*)(d + 0x7E) = 0;
     *(u8*)(d + 0x7F) = 0;
-    *(void**)(d + 0x6C) = (void*)fn_800ED944;   // callback slot (32-bit on the original)
+    *(void**)(d + 0x6C) = (void*)LightningEffectTask_Callback;   // callback slot (32-bit on the original)
     *(u32*)(d + 0x48) = hash;
     *(u32*)(d + 0x4C) = a5;
     *(s32*)(d + 0x00) = specVal;

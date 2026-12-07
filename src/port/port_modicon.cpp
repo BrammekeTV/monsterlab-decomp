@@ -1,7 +1,7 @@
 // PC port: pictures of mod parts (include/port/port_modpatch.h, docs/modding.md). The game looks a part's icon up
 // by name (ui/msa_parts/<part key>, "_h" for the large one) in shared_texture.sir. A name the disc does not have
 // is asked of the mods: mods/<mod>/icons/<name>.png becomes a texture made the way the game makes one from a
-// stream (fn_801840E4) and linked into its texture list, so the game counts and releases it like its own.
+// stream (TextureRecord_ReadFromStream) and linked into its texture list, so the game counts and releases it like its own.
 // A picture changed while the game runs is written into that texture (PortModIconsReload).
 #ifdef _WIN32
 #include <windows.h>
@@ -16,7 +16,7 @@
 #include "port/port_mods.h"
 
 u32* PortPngRead(const char* path, u32* outW, u32* outH, const char** why);   // port_png.cpp
-extern "C" u8* fn_801840E4(u8* list, u8** cur, const char* nameOverride);        // 0x801840E4 (draft_miss93.cpp)
+extern "C" u8* TextureRecord_ReadFromStream(u8* list, u8** cur, const char* nameOverride);        // 0x801840E4 (draft_miss93.cpp)
 extern "C" void TextureOwner_ReleaseSlot(u8* list, u8* tex);                              // 0x8016964C
 extern "C" u8* fn_8016A08C(const char* name);                                // 0x8016A08C: a loaded texture by name
 extern "C" void DCFlushRange(void* addr, u32 size);
@@ -72,7 +72,7 @@ std::vector<u8> GxRgba8(const u32* rgba, u32 w, u32 h) {
     return out;
 }
 
-// The stream fn_801840E4 reads: {size, name, engine format 3 (RGBA8), palette kind 0, flags 0, flag 0, up to a
+// The stream TextureRecord_ReadFromStream reads: {size, name, engine format 3 (RGBA8), palette kind 0, flags 0, flag 0, up to a
 // word boundary, width, height, pixels}. `buf` is word aligned, so offsets align as addresses do.
 std::vector<u32> Stream(const char* name, const std::vector<u8>& pixels, u16 w, u16 h) {
     const size_t format = 4 + strlen(name) + 1;
@@ -118,7 +118,7 @@ extern "C" u8* PortModIcon(const char* name) {
     std::vector<u32> buf = Stream(name, GxRgba8(rgba, w, h), (u16)w, (u16)h);
     free(rgba);
     u8* cur = (u8*)buf.data();
-    u8* tex = fn_801840E4(NULL, &cur, name);
+    u8* tex = TextureRecord_ReadFromStream(NULL, &cur, name);
     if (tex) { TextureOwner_ReleaseSlot(lbl_805FB5A8, tex); Remember(name); }   // as TextureLoadShared does with a loaded one
     PortLog("mods: icon %s from %s (%ux%u)", name, path.c_str(), w, h);
     return tex;

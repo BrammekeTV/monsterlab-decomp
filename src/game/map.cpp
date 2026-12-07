@@ -82,7 +82,7 @@ u8* fn_8006D2D0(u8* p, s32 type, u8* rec, s32 reset);                        // 
 
 u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                            // 0x8006F61C
 
-u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006F6BC
+u8* Entity_Trigger_Script_Construct(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006F6BC
 
 void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x801088C0
 
@@ -2496,7 +2496,7 @@ void Entity_ConstructByType(u8* obj, s32 arg1, s32 arg2) {
         fn_8006D2D0(obj, (s32)type, NULL, 0);
         break;
     case 9:
-        fn_8006F6BC(obj, (s32)type, NULL, 0);
+        Entity_Trigger_Script_Construct(obj, (s32)type, NULL, 0);
         break;
     case 10:
         fn_8006307C(obj, (s32)type, NULL, 0);
@@ -4200,7 +4200,7 @@ void fn_80138A68(void) {
 // Advances a path segment: when the interpolation factor is outside [a+0x18, 1], and the mask check passes,
 // normalises the direction vector (falling back to +Z if it is ~zero) and recomputes the position at the
 // segment's t. Always returns 1.
-s32 fn_80138A88(u8* a, u8* b) {
+s32 PathSegment_Advance(u8* a, u8* b) {
     f32 t = *(f32*)(b + 0x18);
     if (t > lbl_805FEF68 || !(*(f32*)(a + 0x18) >= t)) {
         u32 bits = **(u32**)(a + 0x1C);
@@ -4241,7 +4241,7 @@ s32 fn_80138A88(u8* a, u8* b) {
 // 0x80138FB8
 // Copies the source point at arg0+0x20 into arg1 (nudging a near-zero vector to z = 1), then
 // computes arg1 = arg0 + t * (arg0.end - arg0.start) and copies the t value; always returns 1.
-s32 fn_80138FB8(u8* arg0, u8* arg1) {
+s32 PathSegment_PointAt(u8* arg0, u8* arg1) {
     if (*(f32*)(arg0 + 0x18) < *(f32*)(arg1 + 0x18)) {
         u8* v = *(u8**)(arg0 + 0x20);
         f32 dx;
@@ -4348,9 +4348,9 @@ s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s3
         end[1] = arg1[1] + ey;
         end[2] = arg1[2] + ez;
         if (arg5 != 0) {
-            fn_8016C2AC(shape, arg1, end, (void*)fn_80138FB8, hit);
+            fn_8016C2AC(shape, arg1, end, (void*)PathSegment_PointAt, hit);
         } else {
-            fn_8016BB04(shape, arg1, end, (void*)fn_80138FB8, hit);
+            fn_8016BB04(shape, arg1, end, (void*)PathSegment_PointAt, hit);
         }
         f32 frac = *(f32*)(hit + 0x18);
         if (frac < lbl_805FEF78) {

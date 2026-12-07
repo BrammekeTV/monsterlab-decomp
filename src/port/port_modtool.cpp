@@ -188,7 +188,7 @@ const char* kGxFormat(u32 f) {
     return f < 11 ? k[f] : f == 14 ? "CMPR" : "?";
 }
 
-// A texture stream section (sir_loader.cpp TextureStreamDims, fn_801840E4): {"SG21" "WI00", two words, u32 size,
+// A texture stream section (sir_loader.cpp TextureStreamDims, TextureRecord_ReadFromStream): {"SG21" "WI00", two words, u32 size,
 // name, format byte and three more, padding to 4, u16 width, u16 height, pixels, palette}.
 u32 StreamTexFormatAt(const u8* d, u32 size) {            // offset of the format byte, or 0
     u32 end = 0x10 + Be32(d + 0x10), p = 0x14;
@@ -202,7 +202,7 @@ u32 StreamTexDims(const u8* d, u32 size) {                 // offset of the widt
     if (rec < 12 || rec > size - 0x10) return 0;
     u32 p = StreamTexFormatAt(d, size);
     if (!p) return 0;
-    u32 q = (p + 7) & ~3u;                                   // as fn_801840E4 rounds the cursor (p - 1 + 8)
+    u32 q = (p + 7) & ~3u;                                   // as TextureRecord_ReadFromStream rounds the cursor (p - 1 + 8)
     return q + 4 <= 0x10 + rec ? q : 0;
 }
 
@@ -219,7 +219,7 @@ struct TexRef {
 BOOL IsPaletted(u32 fmt) { return fmt == 8 || fmt == 9 || fmt == 10; }
 u32 PaletteBytes(u32 fmt) { return fmt == 8 ? 32 : fmt == 9 ? 512 : fmt == 10 ? 0x8000 : 0; }
 
-// A texture stream record as the game builds its header from it: fn_801840E4 reads {engine format, palette
+// A texture stream record as the game builds its header from it: TextureRecord_ReadFromStream reads {engine format, palette
 // kind, flags, ...}; Image_InitHeader gives the palette size, fn_8015A5A4 the GX format, the palette format, the
 // sizes rounded to powers of two and the mip levels when flag 4 is set. Pixels of every level, then the palette.
 BOOL StreamTex(const u8* sec, u32 size, TexRef* t) {

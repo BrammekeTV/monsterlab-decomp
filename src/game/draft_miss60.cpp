@@ -133,7 +133,7 @@ static u8* NearestActiveEntry(u8* entries, s32 count, f32* pos) {
 
 // 0x800C7A70
 // Nearest active entry of the second table (0x7E4, count at +0x1788) to pos.
-u8* fn_800C7A70(u8* self, f32* pos) {
+u8* Stitching_Objects_FindNearestItem(u8* self, f32* pos) {
     return NearestActiveEntry(self + 0x7E4, *(s32*)(self + 0x1788), pos);
 }
 

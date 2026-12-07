@@ -476,7 +476,7 @@ char* fn_8013A010(void);                                             // 0x8013A0
 
 void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
 
-void  fn_8013A654(s32 a);                                            // 0x8013A654 (callback)
+void  NetPlayerRecord_Clear(s32 a);                                            // 0x8013A654 (callback)
 
 void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
 
@@ -697,7 +697,7 @@ void MatchupCleanup(void) {
 // 0x8013C06C
 // Stores the name string into the active slot record (+0x340), clears bit 0 of +0x35C and
 // sets the flag bit for the four slots that follow the current list index.
-void fn_8013C06C(u8* name) {
+void NetSlot_SetName(u8* name) {
     u8* rec;
     s32 k;
 
@@ -792,7 +792,7 @@ void FriendsListAddFriend(void) {
         }
     }
     SaveManager_SaveOptions();
-    fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)fn_8013A654, 0);
+    fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
     OSUnlockMutex(lbl_80556AB0);
     lbl_805FBB48 -= 1;
 }

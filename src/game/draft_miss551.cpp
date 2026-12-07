@@ -20,7 +20,7 @@ u32 TrackPieceGroups_GetEntry(u8* a3, s32 a4);                            // 0x8
 u8* TrackPieceGroups_PickFreeInEntry(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
 void operator_delete(void* p);                              // 0x801D426C
 
-u8* fn_800CD7D8(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
+u8* StitchingTileSetPool_PickKind(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
 
 // 0x80087EB8
 // Adds dt to the timer at +0x8c; when it reaches lbl_805FD934, signals the game flow.
@@ -70,12 +70,12 @@ void MysticBrew_UpdateFailure(u8* p, f32 dt) {
 }
 
 // 0x800CD788
-// Dispatch: if the table entry for p's index is above q's count, forwards to fn_800CD7D8; otherwise
+// Dispatch: if the table entry for p's index is above q's count, forwards to StitchingTileSetPool_PickKind; otherwise
 // calls slot 0x18 of the object at p+0xc. UNCERTAIN: return type and slot signature are guessed.
 s32 fn_800CD788(u8* p, u8* q) {
     s32 idx = *(s32*)(p + 0x14);
     s32 limit = *(s32*)(q + 0x8) - 1;
-    if (limit < *(s32*)(lbl_80347440 + idx * 4)) return (s32)(intptr_t)fn_800CD7D8(p, q, limit); // lint:ok (returns a pointer in the original)
+    if (limit < *(s32*)(lbl_80347440 + idx * 4)) return (s32)(intptr_t)StitchingTileSetPool_PickKind(p, q, limit); // lint:ok (returns a pointer in the original)
     return ((s32(*)(u8*, u8*, s32))(*(void**)(*(u8**)(p + 0xc) + 0x18)))(p, q, limit);
 }
 

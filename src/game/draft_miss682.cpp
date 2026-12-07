@@ -13,7 +13,7 @@ void* fn_801ACCA0(u8* arg0, s32 arg1);     // 0x801ACCA0
 
 s32  fn_800C2628(s32 a, s32 b);            // 0x800C2628 (a = word at obj+0x60, b = node value)
 
-void fn_800AC390(u8* p, f32* a, f32 dt);  // 0x800AC390
+void GrowJuice_PickRandomPose(u8* p, f32* a, f32 dt);  // 0x800AC390
 
 extern f32 lbl_805FDF18;
 extern f32 lbl_805FDF1C;
@@ -68,8 +68,8 @@ void fn_800AA68C(u8* arg0, u8* arg1, u8* arg2) {
 
 // 0x800AA7A8
 // Picks one of the 7 entries whose two linked sub-objects are both inactive (random choice) and
-// blends its position with a fraction of the 0x6A0 timer, then calls fn_800AC390 on it.
-void fn_800AA7A8(u8* arg0) {
+// blends its position with a fraction of the 0x6A0 timer, then calls GrowJuice_PickRandomPose on it.
+void GrowJuice_PickFreeSpawnEntry(u8* arg0) {
     s32 count = 0;
     s32 i;
     u32 target;
@@ -93,7 +93,7 @@ void fn_800AA7A8(u8* arg0) {
                     pos[1] = *(f32*)(src + 0x4);
                     pos[2] = *(f32*)(src + 0x8);
                     // r6 is not set before the call: passed as 0.
-                    fn_800AC390(*(u8**)(e + 0xE0), pos, lbl_805FDF1C - frac); /* asm also sets r5/r6/f2: unused by the callee */
+                    GrowJuice_PickRandomPose(*(u8**)(e + 0xE0), pos, lbl_805FDF1C - frac); /* asm also sets r5/r6/f2: unused by the callee */
                     return;
                 }
                 target -= 1;
@@ -139,7 +139,7 @@ u8 fn_800C2EE4(u8* arg0, u8* arg1) {
 
 // 0x800CBFC8
 // Maps a logical index (0..count-1 over the 0x8..0x10 ring) to a pointer into the 0x14 array.
-u8* fn_800CBFC8(u8* arg0, s32 arg1) {
+u8* Stitching_ItemQueue_GetEntry(u8* arg0, s32 arg1) {
     s32 start = *(s32*)(arg0 + 0x8);
     s32 end = *(s32*)(arg0 + 0xC);
     s32 size = *(s32*)(arg0 + 0x10);

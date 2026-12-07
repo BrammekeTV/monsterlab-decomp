@@ -71,7 +71,7 @@ u8* fn_8006D2D0(u8* p, s32 type, u8* rec, s32 reset) {
 // 0x8006F6BC
 // Init: runs fn_8006D2D0, sets the vtable, and if the child at +4 exists, sets bit 0x200 on it
 // and its state byte to 9.
-u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset) {
+u8* Entity_Trigger_Script_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     fn_8006D2D0(p, type, rec, reset);
     *(void**)(p + 0x0) = lbl_8035A588;
     if (*(u8**)(p + 0x4) != NULL) {

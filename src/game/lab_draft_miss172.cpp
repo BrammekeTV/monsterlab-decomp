@@ -68,7 +68,7 @@ u8* Spawn_8006CCC4(u8* obj, s32 a1, void* a2, s32 a3);                   // 0x80
 u8* Spawn_8006CFA4(u8* obj, s32 a, void* params, s32 b);                 // 0x8006CFA4
 u8* Spawn_8006D2D0(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006D2D0
 u8* Entity_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                            // 0x8006F61C
-u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006F6BC
+u8* Entity_Trigger_Script_Construct(u8* p, s32 type, u8* rec, s32 reset);                        // 0x8006F6BC
 void Welding_PickRandomPlates(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
 s32 WeldingPlate_Init(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC
 void fn_8007D2BC(u8* a3, f32 f1);                                     // 0x8007D2BC

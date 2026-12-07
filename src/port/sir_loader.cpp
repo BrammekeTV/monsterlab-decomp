@@ -1612,7 +1612,7 @@ static const SirField kEntityFields[] = {
     { 0x1A4, SIR_U32, 2 },    //       their count; +0x1A8 (fn_800690D4)
     { 0x1B0, SIR_U32, 1 },    // code: flags (Entity_ConstructByType)
 };
-// What a type 9 entity (trigger_timed_script, fn_8006F6BC) has on top of kEntityFields: the action words at +0x50 / +0x54 (the
+// What a type 9 entity (trigger_timed_script, Entity_Trigger_Script_Construct) has on top of kEntityFields: the action words at +0x50 / +0x54 (the
 // thunder script of the castle is the first) and the time-outs
 // SetTimeoutFromProperty (fn_8006E9D8) reads, base values +0x15C / +0x160 and the spread +0x170 / +0x174 (+0x158 is
 // converted with every entity).
@@ -2234,7 +2234,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         u32 machine = Be32(image + o), m;
         if (LevelSpan(machine, FSM_USED, imageSize, &m) && (e = FsmPlan(plan, image, imageSize, machine)) != SIR_OK) return e;
     }
-    // Type 8 (fn_8006D2D0, a trigger volume) and type 9 (fn_8006F6BC, derived from it) have more behind the common part: +0x1BC a float, +0x1C4 four
+    // Type 8 (fn_8006D2D0, a trigger volume) and type 9 (Entity_Trigger_Script_Construct, derived from it) have more behind the common part: +0x1BC a float, +0x1C4 four
     // action words, +0x1FE a u16, +0x204 a filter and +0x208 a word. The filter (EntityFilter_Passes): +0x00 a list
     // of ids, +0x04 how many entity ids it holds or +0x08 how many definition ids, +0x0C flags.
     if ((kind == 8 || kind == 9) && (u64)off + 0x20C <= imageSize) {
@@ -3206,7 +3206,7 @@ static const SirField kLevelHeaderFields[] = {
 // original addresses.
 static const SirField kLevelSlotFields[] = {
     { 0x000, SIR_F32, 6 },    // code: WorldGetEntityZone (+0x00..+0x08), WorldZoneDistanceBudget (+0x0C..+0x14)
-    { 0x018, SIR_U32, 1 },    // code: fn_80133D74
+    { 0x018, SIR_U32, 1 },    // code: Zone_HasRecord
     { 0x01C, SIR_F32, 3 },    // code: WorldGetEntityZone (+0x1C), WorldComputeZoneDistances (+0x20, +0x24)
     { 0x030, SIR_F32, 7 },    // code: ZoneLightAppend (+0x30..+0x3C fog colour, +0x40 / +0x44 fog range, +0x48 far distance; +0x4C / +0x50 have no reader)
     { 0x054, SIR_F32, 11 },   // code: ZoneLightAppend (+0x54..+0x70 two four-float colours, +0x74..+0x7C a direction)
@@ -3970,7 +3970,7 @@ extern "C" SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u
 // --------------------------------------------------------------------------- texture stream
 
 // Offset of the width (the height follows) of the texture record at TEXTURE_STREAM_RECORD, or 0
-// when the stream is not what fn_8016B5E0 and fn_801840E4 expect.
+// when the stream is not what fn_8016B5E0 and TextureRecord_ReadFromStream expect.
 static u32 TextureStreamDims(const u8* data, u32 size) {
     if (data == NULL || size < TEXTURE_STREAM_RECORD + 8 || memcmp(data, "SG21WI00", 8) != 0) return 0;
     u32 recSize = Be32(data + TEXTURE_STREAM_RECORD);
@@ -3979,7 +3979,7 @@ static u32 TextureStreamDims(const u8* data, u32 size) {
     while (p < end && data[p] != 0) p++;                         // the name
     if (p >= end) return 0;
     p += 1;                                                      // p: format and three more bytes
-    u32 q = (p + 7) & ~3u;                                       // as fn_801840E4 rounds the cursor
+    u32 q = (p + 7) & ~3u;                                       // as TextureRecord_ReadFromStream rounds the cursor
     return q + 4 <= end ? q : 0;
 }
 

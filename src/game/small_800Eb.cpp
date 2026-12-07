@@ -44,7 +44,7 @@ u8* NISCamera_GetProp(u8* p) {
 
 // 0x800E4C30
 // Same chain as NISCamera_GetProp, then sets bit 0x04000000 in the returned block's +0x15C word.
-void fn_800E4C30(u8* p) {
+void NISCamera_SetPropFlag(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
     u8* r = (u8*)EntityHandle_Resolve(&h, 0);
     *(u32*)(r + 0x15c) |= 0x04000000;
@@ -52,7 +52,7 @@ void fn_800E4C30(u8* p) {
 
 // 0x800E4C70
 // Same chain as NISCamera_GetProp, then clears bit 0x04000000 in the returned block's +0x15C word.
-void fn_800E4C70(u8* p) {
+void NISCamera_ClearPropFlag(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
     u8* r = (u8*)EntityHandle_Resolve(&h, 0);
     *(u32*)(r + 0x15c) &= ~0x04000000u;

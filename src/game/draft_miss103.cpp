@@ -28,7 +28,7 @@ void SetResponse(u32 a3);
 u64 fn_802FB094(u8* rec);                                    // own friend code
 s32 fn_802E63E4(u8* rec, void* code, u32* state);            // 0x802E63E4
 s32 fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
-void fn_8013A780(s32 a, s32 b);                              // matchup callback
+void NetSession_Start(s32 a, s32 b);                              // matchup callback
 void FriendList_RefreshSlots(void);
 void OSLockMutex(u8* p);
 void OSUnlockMutex(u8* p);
@@ -282,7 +282,7 @@ void GetFriendStatusString(s32 a, s32 b) {
                 lbl_805F9030 = (u32)slot;
                 fn_801F57AC();
                 arg.slot = (u8)slot;
-                fn_802E9AB0((u8*)&arg, 1, 2, 0, (void*)fn_8013A780, 0, 0, 0);
+                fn_802E9AB0((u8*)&arg, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
             }
         }
         break;

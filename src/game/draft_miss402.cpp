@@ -98,7 +98,7 @@ void ColorRampFade_BuildGammaTables(u8* arg0) {
 
 // 0x801606A4
 // Runs the trajectory callback at +0x388 for the event and spawns a frame effect (kind 9).
-void fn_801606A4(u8* arg0, u8* arg1) {
+void FrameFx_FireEvent(u8* arg0, u8* arg1) {
     TrajectoryFn fn = *(TrajectoryFn*)(arg0 + 0x388);
     if (fn != NULL
         && (*(s16*)(arg1 + 0x4) != 1 || *(s32*)(arg1 + 0xC) != 0

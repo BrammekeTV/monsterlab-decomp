@@ -300,7 +300,7 @@ void  fn_8001B164(u8* hud);                                           // 0x8001B
 
 void  fn_80052638(void);                                           // 0x80052638
 
-void  fn_8005265C(u8* obj);                                           // 0x8005265C
+void  CharacterBase_StorePosition(u8* obj);                                           // 0x8005265C
 
 s32   fn_80053258(u8* obj);                                           // 0x80053258
 
@@ -2043,7 +2043,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
         if (next >= 0x10) *(s32*)(c + 0x5F0) = 0;
     }
 
-    fn_8005265C(c);
+    CharacterBase_StorePosition(c);
     if (*(u8**)(c + 0x15C) != NULL) {
         Vec3 off;
         fn_80054484(&off, (const Vec3*)*(u8**)(c + 4), (const Vec3*)(c + 0x160));

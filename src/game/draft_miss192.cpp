@@ -42,7 +42,7 @@ void PartInit(u8* p);                                           // 0x8021D320
 void PartDestroy(u8* p, s32 del);                               // 0x8021D374
 void fn_8001AFCC(u8* p);                                         // 0x8001AFCC
 
-void fn_8003E0A4(void);                                         // 0x8003E0A4
+void Battle_ReapplyStoredFighters(void);                                         // 0x8003E0A4
 u8* BattleScene_Init(u8* p);                                         // 0x80040824
 void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
 u8* AttackSequence_Init(u8* p);                                         // 0x800497F4
@@ -336,7 +336,7 @@ void fn_8003CF7C(f32 dt) {
         }
     }
     if (lbl_805FB024 == 0) {
-        fn_8003E0A4();
+        Battle_ReapplyStoredFighters();
         u8* g = *(u8**)(gGame + 0xD614);
         if (*(u32*)(g + 0x2C) == 0xC595F858u) {
             ScopedLock lock;

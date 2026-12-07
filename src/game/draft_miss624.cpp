@@ -91,7 +91,7 @@ void MysticBrewZones_AimAt(u8* arg0, f32* arg1) {
 // Visibility state machine for an entity. State 2: if its position is inside all six frustum
 // planes, go to state 3. States 3/4: project the position to the screen and, when it falls
 // outside the screen rectangle (with a 20% margin), go to state 5.
-void fn_800C6F18(u8* arg0) {
+void Stitching_Item_UpdateVisibility(u8* arg0) {
     u8* target = *(u8**)(arg0 + 0x4);
     if (target == NULL) return;
     u8* other = *(u8**)(arg0 + 0x8);

@@ -111,7 +111,7 @@ u8*    fn_80067844(u8* e);                                       // 0x80067844 (
 
 void   fn_80067BB0(u8* obj, u8* item, s32 a2, void* a3, f32 t);  // 0x80067BB0
 
-void   fn_8006680C(u8* list, const f32* vec);                    // 0x8006680C
+void   Projectile_ApplyVectorToChildren(u8* list, const f32* vec);                    // 0x8006680C
 
 void   fn_80066960(u8* list);                                    // 0x80066960
 
@@ -544,7 +544,7 @@ void Projectile_Move(u8* arg0, f32 farg0) {
         if (fx == 0) return;
         u8* eff;
         if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1B8), &eff) == 0) return;
-        fn_8006680C(eff, (const f32*)(arg0 + 0x1C4));
+        Projectile_ApplyVectorToChildren(eff, (const f32*)(arg0 + 0x1C4));
         fn_80066960(eff);
     } else if (fl & 0x10) {
         *(f32*)(arg0 + 0x1AC) = 0.0f;
@@ -700,7 +700,7 @@ void Projectile_Destroy(u8* arg0) {
                 if (fx != 0) {
                     u8* eff;
                     if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
-                        fn_8006680C(eff, (const f32*)&toUs);
+                        Projectile_ApplyVectorToChildren(eff, (const f32*)&toUs);
                         fn_80066960(eff);
                     }
                 }
@@ -726,7 +726,7 @@ void Projectile_Destroy(u8* arg0) {
         if (fx != 0) {
             u8* eff;
             if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
-                fn_8006680C(eff, (const f32*)&up);
+                Projectile_ApplyVectorToChildren(eff, (const f32*)&up);
                 fn_80066960(eff);
             }
         }
@@ -737,7 +737,7 @@ void Projectile_Destroy(u8* arg0) {
         if (fx != 0) {
             u8* eff;
             if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)&at, &eff) != 0) {
-                fn_8006680C(eff, (const f32*)(arg0 + 0x1C4));
+                Projectile_ApplyVectorToChildren(eff, (const f32*)(arg0 + 0x1C4));
                 fn_80066960(eff);
             }
         }

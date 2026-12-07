@@ -241,7 +241,7 @@ void GameDbRelease(void) {
 // 0x8005265C
 // Copies the current position into the actor's stored vector (+0x7DC). With an active path index
 // (+0x7E8 != -1) the vector comes from fn_801B55F4; otherwise from the object at +4.
-void fn_8005265C(u8* obj) {
+void CharacterBase_StorePosition(u8* obj) {
     s32 idx = *(s32*)(obj + 0x7E8);
     if (idx != -1) {
         u8 tmp[0x34];

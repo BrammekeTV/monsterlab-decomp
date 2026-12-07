@@ -22,7 +22,7 @@ void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C
 void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
 
 void  GetFriendStatusString(s32 a, s32 b);                                 // 0x8013A0A4 (callback)
-void  fn_8013A654(s32 a);                                        // 0x8013A654 (callback)
+void  NetPlayerRecord_Clear(s32 a);                                        // 0x8013A654 (callback)
 void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (callback)
 
 void  NetError_PollAndAlert(void);                                         // 0x8014210C
@@ -345,7 +345,7 @@ void LoginPoller(void) {
         lbl_805FBB48 += 1;
         SaveManager_SaveOptions();
         GameFlowSignal((s32)0xB90F7B7Du, 0, 0);
-        fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)fn_8013A654, 0);
+        fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
         OSUnlockMutex(lbl_80556AB0);
         lbl_805FBB48 -= 1;
     }

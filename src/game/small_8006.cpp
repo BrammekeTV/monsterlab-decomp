@@ -388,7 +388,7 @@ u8* Entity_Projectile_Delete(u8* obj, s32 del) {
 // 0x8006680C
 // Applies a vector to every child entry, or resets all child transforms when the
 // incoming vector is effectively zero.
-void fn_8006680C(u8* list, const f32* vec) {
+void Projectile_ApplyVectorToChildren(u8* list, const f32* vec) {
     f32 x = vec[0], y = vec[1], z = vec[2], w = 0.0f;
     BOOL zero = x <= lbl_805FD48C && x >= lbl_805FD490 && y <= lbl_805FD48C && y >= lbl_805FD490 &&
                 z <= lbl_805FD48C && z >= lbl_805FD490 && w <= lbl_805FD48C && w >= lbl_805FD490;

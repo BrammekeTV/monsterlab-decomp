@@ -323,7 +323,7 @@ void BattleReset(u8* b);                                        // 0x80025AE4 (b
 
 u32 PadGetButtons(s32 chan);                                    // 0x801B9B40
 
-void fn_8003D7A8(void);                                         // 0x8003D7A8
+void BattleRoster_CopyActiveNames(void);                                         // 0x8003D7A8
 
 void* fn_8003E39C(void);                                        // 0x8003E39C
 
@@ -1030,7 +1030,7 @@ s32 BattleIntroOutro_TickOutro(u8* arg0) {
     u8 final = gBattle[0xA5C];
     if (fn_8003E39C() != NULL) {
         fn_8003E39C();
-        fn_8003D7A8();
+        BattleRoster_CopyActiveNames();
     }
     if (arg0[0x8] != 0) {
         *(s32*)(lbl_805FBBE0 + 0x138) = (final == 0) ? 0 : 3;
@@ -2494,7 +2494,7 @@ BOOL LimbUpdateFall(void* limb, f32 dt) {
 // 0x8004FCB4
 // Copies the state (+0x9C, +0x94 list, colour/param block +0xC8..+0xF8) from arg1 into arg0 and
 // refreshes arg0's model instance. Returns 1.
-s32 fn_8004FCB4(u8* arg0, u8* arg1) {
+s32 Entity_CompositeCharacterPart_CopyState(u8* arg0, u8* arg1) {
     typedef u8* (*VFn0)(u8*);
     typedef void (*VFn20)(u8*, s32, f32);
     if (arg1 != NULL) {

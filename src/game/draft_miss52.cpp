@@ -52,7 +52,7 @@ void  fn_8003E000(u8* a, u8* b, u8* c);                                 // 0x800
 void  fn_80133698(void* world, s32 zone);                               // 0x80133698
 s32   ZoneLoadAsync(void* world, s32 zone, int a, void (*done)(void*, void*), s32 arg);   // 0x80132098
 void  fn_8003DB60(void* a, void* b);                                    // 0x8003DB60
-s32   fn_8004FCB4(u8* obj, u8* other);                                    // 0x8004FCB4
+s32   Entity_CompositeCharacterPart_CopyState(u8* obj, u8* other);                                    // 0x8004FCB4
 
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
 void* LimbCreateSlot(void* id, void* part);                                // 0x8004FFB4
@@ -136,7 +136,7 @@ extern "C" {
 // Gathers the zone-1 entity list into `out`: first the +0x90 block (count at +0x98), then the
 // +0x8C block (count at +0x94); stores counts in p+0x4/+0x58 and total in p+0x8 (0 if it
 // would not fit in `cap`). Pokes every loaded entity that has a non-zero field +4 first.
-void fn_800126A0(u8* p, s32 unused, u8* out, u32 cap) {
+void Checkpoint_GatherZoneEntities(u8* p, s32 unused, u8* out, u32 cap) {
     u8* z = *(u8**)(*(u8**)gWorldState + 0x1a4) + (s32)(1 * gZoneResourceSize);
     u32 total = 0;
     if (fn_8012F59C(gWorldState, 1) != 0 || ZoneIsLoaded(gWorldState, 1) != 0) {
@@ -332,7 +332,7 @@ void* PartResource_Acquire(u32 hash, s32 a, s32 b) {
     if (obj == NULL && busy != 0) {
         u8* zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + gZoneResourceSize;
         obj = (u8*)HashTableFind(zr + 0xe4, 0x2c733c94u);
-        fn_8004FCB4(obj, (u8*)(intptr_t)busy);
+        Entity_CompositeCharacterPart_CopyState(obj, (u8*)(intptr_t)busy);
     }
     return obj;
 }

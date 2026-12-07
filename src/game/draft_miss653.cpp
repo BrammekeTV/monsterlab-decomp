@@ -8,7 +8,7 @@ void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
 s32   RaySceneTest(void* ray);                                     // 0x80070458
 u8*   fn_8006FBDC(void);                                           // 0x8006FBDC
 
-void  fn_800B387C(u8* p, s32 idx);                                 // 0x800B387C
+void  ArmWrestle_PickHoldSlot(u8* p, s32 idx);                                 // 0x800B387C
 void  fn_800B665C(u8* p, s32 v);                                   // 0x800B665C
 void  fn_800B66D8(u8* p, s32 v);                                   // 0x800B66D8
 u32   fn_800B66E0(u8* p, u8* slot, s32 idx);                       // 0x800B66E0
@@ -150,7 +150,7 @@ void ArmWrestle_UpdateHoldSlots(u8* arg0, f32 dt) {
         if (hold <= lbl_805FE108) {
             f32 rel = *(f32*)(s + 0xB4) - dt;
             *(f32*)(s + 0xB4) = rel;
-            if (rel <= lbl_805FE108) fn_800B387C(arg0, i);
+            if (rel <= lbl_805FE108) ArmWrestle_PickHoldSlot(arg0, i);
             else fn_800B999C(*(u8**)(s + 0xA8), 0, 0);
         } else {
             *(f32*)(s + 0xB0) = hold - dt;

@@ -15,7 +15,7 @@ void   ChoiceInit(u8* c);
 void*  EventPost(s32 id, void* sender);                         // 0x801F3918
 
 void   StatusFlags_Clear(s32 flags);                                  // 0x801F5714
-void   fn_8013A780(s32 a, s32 b);                                       // matchup callback
+void   NetSession_Start(s32 a, s32 b);                                       // matchup callback
 s32    fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
 s32    fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, signature guessed by draft_batch
 void   OSLockMutex(u8* p);                                      // 0x8023A5B0
@@ -52,7 +52,7 @@ void SendMatchupRequest(void) {
     MatchupCleanup();
     OSLockMutex(lbl_80556AB0);
     lbl_805FBB48 += 1;
-    res = fn_802E9AB0(&lbl_805F902C, 1, 2, 0, (void*)fn_8013A780, 0, 0, 0);
+    res = fn_802E9AB0(&lbl_805F902C, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
     if (res != 0) {
         slot = lbl_80556E80 + (lbl_805F902C << 5);
         lbl_805FB378 = 1;

@@ -8,7 +8,7 @@ void     MemFreeSmall(void* p);                                                 
 void     operator_delete(void* p);                                                     // 0x801D426C
 u32      fn_80143A5C(const char* s);                                                   // 0x80143A5C
 void     Image_Init4bppSwapped(void* a, void* b, void* c, s32 w, s32 h, const char* name);       // 0x80149B4C
-void     fn_80187B68(void* p, s32 a, s32 b);                                           // 0x80187B68
+void     UIAtlasPool_Init(void* p, s32 a, s32 b);                                           // 0x80187B68
 s32      fn_80173400(void* a, s32 b);                                                  // 0x80173400
 void     fn_8017514C(s32 a);                                                           // 0x8017514C
 void     fn_80170C28(void* a, void* b, s32 c);                                         // 0x80170C28
@@ -24,7 +24,7 @@ void     fn_80182AB8(void);                                                     
 void     UIAtlas_DrawEntry(void* a, void* b, void* c, s32 idx);                              // 0x80187E90
 void     fn_80188768(void* a, void* b, void* c, s32 idx);                              // 0x80188768
 void     UIOverlay_EndPass(void);                                                            // 0x80188FC0
-void     fn_80189410(void);                                                            // 0x80189410
+void     UIOverlay_BeginGX(void);                                                            // 0x80189410
 
 extern u8        lbl_8037617C[];     // 0x8037617C (vtable of the base object)
 extern u8        lbl_80377938[];     // 0x80377938 (static debug buffer block)
@@ -257,8 +257,8 @@ void fn_80184490(void* arg0, void* arg1, s32 arg2) {
 // 0x80187DB8
 // Walks the entry table at arg0+4 (count at +0, 0xC-byte entries). Entries with a non-zero second word are
 // dispatched to UIAtlas_DrawEntry (first word set) or fn_80188768; the first live entry calls UIOverlay_EndPass when arg2 is NULL,
-// and fn_80189410 runs at the end in that case.
-void fn_80187DB8(void* arg0, void* arg1, void* arg2) {
+// and UIOverlay_BeginGX runs at the end in that case.
+void UIAtlas_DrawAll(void* arg0, void* arg1, void* arg2) {
     u8* a = (u8*)arg0;
     s32 seen = 0;
     s32 off = 0;
@@ -280,7 +280,7 @@ void fn_80187DB8(void* arg0, void* arg1, void* arg2) {
         off += 0xC;
     }
     if (seen != 0 && arg2 == NULL) {
-        fn_80189410();
+        UIOverlay_BeginGX();
     }
 }
 
@@ -323,7 +323,7 @@ void fn_80188D24(void) {
     lbl_805FB620[1] = lbl_80377938 + 0x7B98;
     Image_Init4bppSwapped(lbl_80412B80 + 0x20, lbl_80377938 + 0x3B98, lbl_80377938 + 0x3B58, 0x100, 0x80, lbl_803812EC);
     *(u8**)(lbl_805FB620[1] + 0x8C) = lbl_80412B80 + 0x20;
-    fn_80187B68(lbl_80412B80 + 0x40, 2, 0x2000);
+    UIAtlasPool_Init(lbl_80412B80 + 0x40, 2, 0x2000);
     UI_ComputeViewport(lbl_80412B80 + 0x60);
     lbl_805FB628 = 0;
     lbl_805FB62C = 0;

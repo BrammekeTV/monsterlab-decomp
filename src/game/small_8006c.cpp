@@ -169,7 +169,7 @@ void Prop_PlayClip(u8* obj, s32 anim) {
 // 0x80069598
 // Same lookup as Prop_PlayClip (obj+0x9C -> set +0x48), then plays the clip on the prop with
 // both flags set, without the negative check.
-void fn_80069598(u8* obj, s32 anim) {
+void Prop_PlayClipForced(u8* obj, s32 anim) {
     u8* c = *(u8**)(obj + 0x9c);
     if (c == 0) return;
     void* set = *(void**)(c + 0x48);
@@ -180,7 +180,7 @@ void fn_80069598(u8* obj, s32 anim) {
 
 // 0x800695F0
 // Calls the object's virtual slot 0x10; if it returns a non-null object, calls AnimPlayer_SetTimeFraction on it with t.
-void fn_800695F0(u8* obj, f32 t) {
+void Prop_SetClipTimeFraction(u8* obj, f32 t) {
     void* r = (*(VFnRetPtr0*)(*(u8**)obj + 0x10))(obj);
     if (r != 0) AnimPlayer_SetTimeFraction(r, t);
 }

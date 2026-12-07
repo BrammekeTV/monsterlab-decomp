@@ -16,7 +16,7 @@ extern s32 lbl_805FB6B8;     // 0x805FB6B8
 extern "C++" void fn_801B503C(u8* p);  // 0x801B503C (C++ linkage, defined in small_801Bb.cpp)
 
 extern "C" {
-void  fn_80054B48(void* pos, s32 b, f32 strength, f32 blend);                // 0x80054B48
+void  CollisionShape_PlaceRefPoints(void* pos, s32 b, f32 strength, f32 blend);                // 0x80054B48
 BOOL  RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2);       // 0x801B203C
 void  RayQueryInit(u8* q);                                                   // 0x801B11DC
 s32   TriggerDoAction(void* action, void* a1, void* a2);                     // 0x801E0054
@@ -40,8 +40,8 @@ extern "C" {
 // hidden (+0x838 bit 0x80000) and an overlap object exists. The object it stands on is the handle
 // at +0x7B0; it is kept when +0x7B4 and its +0x8C are set, otherwise the handle is released (the
 // old object's triggers fire, +0x790 is set when it had no +0x8C) and reset. With a valid object
-// calls fn_80054B48 at the position (+4) at full blend; without one, casts a ray straight down
-// from the position and, when it hits within 5 units, calls fn_80054B48 with the hit and a blend
+// calls CollisionShape_PlaceRefPoints at the position (+4) at full blend; without one, casts a ray straight down
+// from the position and, when it hits within 5 units, calls CollisionShape_PlaceRefPoints with the hit and a blend
 // of (5 - distance) / 5. The asm also fills several dead stack vectors, not reproduced here.
 void Entity_Character_UpdateGroundContact(u8* arg0) {
     f32 strength;
@@ -90,7 +90,7 @@ void Entity_Character_UpdateGroundContact(u8* arg0) {
             *(f32*)(arg0 + 0x7D0) = 1.0f;
         }
         if (obj != NULL) {
-            fn_80054B48(*(void**)(arg0 + 0x4), *(s32*)(arg0 + 0x7B4), strength, 1.0f);
+            CollisionShape_PlaceRefPoints(*(void**)(arg0 + 0x4), *(s32*)(arg0 + 0x7B4), strength, 1.0f);
             return;
         }
         if (lbl_805FB318 != NULL) {
@@ -116,7 +116,7 @@ void Entity_Character_UpdateGroundContact(u8* arg0) {
             *(f32*)(query + 0x4C) = -0.0f;
             *(f32*)(query + 0x50) = -1.0f;
             if (RayQueryCast(query, *(void**)(lbl_805FB318 + 0x8C), kHashBAse, hit, hit2) != 0 && *(f32*)(hit + 0x18) < 5.0f) {
-                fn_80054B48(hit, *(s32*)(hit + 0x68), strength, (5.0f - *(f32*)(hit + 0x18)) / 5.0f);
+                CollisionShape_PlaceRefPoints(hit, *(s32*)(hit + 0x68), strength, (5.0f - *(f32*)(hit + 0x18)) / 5.0f);
             }
             fn_801ACCA0(query, 0);
         }

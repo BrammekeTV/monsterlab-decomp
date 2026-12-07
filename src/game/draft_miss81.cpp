@@ -12,7 +12,7 @@ void   TextureRelease(void* tex);                                               
 void   fn_80173164(void* p);                                                    // 0x80173164
 void   fn_801731C8(void* p);                                                    // 0x801731C8
 void   fn_8016A2B8(u8* p);                                                      // 0x8016A2B8
-void   fn_8016992C(void* p);                                                    // 0x8016992C
+void   SgOwner_ReleaseAll(void* p);                                                    // 0x8016992C
 void   fn_80160AFC(u8* p);                                                      // 0x80160AFC
 void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes lbl_8040D500)
 void   fn_80188E14(void);                                                       // 0x80188E14
@@ -223,7 +223,7 @@ void fn_8016A254(void) {
     void* obj = lbl_805FB5AC;
     lbl_805FB5A8 = NULL;
     lbl_805FB5AC = NULL;
-    fn_8016992C(obj);
+    SgOwner_ReleaseAll(obj);
     *(s32*)obj = 0;
     (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(obj, lbl_805FB608);
 }

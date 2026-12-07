@@ -17,7 +17,7 @@ void fn_80149594(void);                                                 // 0x801
 void Rend_NextDisplayList(void);                                                 // 0x8014DE68
 void fn_8015428C(s32 a);                                                // 0x8015428C
 void fn_80154318(void);                                                 // 0x80154318
-void fn_8015A39C(u8* a);                                                // 0x8015A39C (the call site also passes r4 = r31 + 4 and f1 = the width, which it ignores)
+void Texture_ProgramGX(u8* a);                                                // 0x8015A39C (the call site also passes r4 = r31 + 4 and f1 = the width, which it ignores)
 s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
 void fn_80176D18(u8* p);                                                // 0x80176D18
 void fn_801776C8(f32* m);                                               // 0x801776C8
@@ -211,8 +211,8 @@ void fn_80176E20(u8* a, u8* b) {
         }
         if (r31 != NULL) {
             // Width for the second image: max(a[0x50], b[0x60]), or lbl_805F9320 when it is >= 0.
-            // fn_8015A39C ignores it (it takes only the descriptor), so it is not forwarded.
-            fn_8015A39C(r30 + 4);
+            // Texture_ProgramGX ignores it (it takes only the descriptor), so it is not forwarded.
+            Texture_ProgramGX(r30 + 4);
         } else {
             fn_80177748(r30 + 4);
         }

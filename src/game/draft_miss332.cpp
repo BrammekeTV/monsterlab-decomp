@@ -15,10 +15,10 @@ void   BufferFree(void* p);                                  // 0x801D4980
 u8*    GetGlobalSettings(void);                              // 0x801D2BF8
 void*  MemAllocDefault(u32 size);                            // 0x801D4650
 BOOL   ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
-void fn_8003ED08(u8* self);                                    // 0x8003ED08
-void   fn_8003F1B8(s32 a);                                   // 0x8003F1B8
+void Entity_DrawCollapsedModel(u8* self);                                    // 0x8003ED08
+void   BattleSide_DrawCollapsedModels(s32 a);                                   // 0x8003F1B8
 s32    ZoneLightAppend(u8* zone, s32 a);                         // 0x80133A84
-s32    fn_80133D74(u8* world, u8* ent);                      // 0x80133D74
+s32    Zone_HasRecord(u8* world, u8* ent);                      // 0x80133D74
 void   fn_801384B0(u8* world, s32 slot, s32 a);              // 0x801384B0
 s32    ZoneSlot_GetZone(u8* world, s32 slot);                     // 0x80138964
 s32    View_TestSphere(u8* view, u8* a, u8* b, u8* c);           // 0x8016EC2C
@@ -254,7 +254,7 @@ void fn_80133E60(u8* arg0) {
             u8* obj6 = *(u8**)(ent + 0x28);
             s32 z = fn_801D3A60(*(s32*)(obj6 + 0x18));
             if (ZoneSlotIsType6(z) && ((void**)*(u8**)(gWorldState + 0xC8))[z] != NULL &&
-                fn_80133D74(gWorldState, obj6) != 0) {
+                Zone_HasRecord(gWorldState, obj6) != 0) {
                 DrawZoneObj(((void**)*(u8**)(gWorldState + 0xC8))[z]);
             }
             // (The original keeps looping here: its "stop" flag is always 1.)
@@ -319,11 +319,11 @@ void fn_80133E60(u8* arg0) {
     u32 charHash = *(u32*)(*(u8**)(*(u8**)(*(u8**)arg0 + 0x8) + 0x9C) + 0x8);
     if (charHash != kHashCompositeCharacter) {
         if (charHash == kHashMechanist) {
-            fn_8003ED08(*(u8**)(*(u8**)arg0 + 0x8));
+            Entity_DrawCollapsedModel(*(u8**)(*(u8**)arg0 + 0x8));
         }
         if (gBattle != NULL) {
-            fn_8003F1B8(0);
-            fn_8003F1B8(1);
+            BattleSide_DrawCollapsedModels(0);
+            BattleSide_DrawCollapsedModels(1);
         }
     }
     fn_80170044(lbl_805FB75C);

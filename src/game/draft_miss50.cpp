@@ -61,7 +61,7 @@ void  fn_8020B160(f32 v);                               // 0x8020B160
 
 BOOL  MonsterHasPart(u8* m, const PartInstance* p);
 u32    fn_8021EE94(u8* p);                               // 0x8021EE94
-void  fn_800126A0(u8* a, void* world, u8* b, s32 n);    // 0x800126A0
+void  Checkpoint_GatherZoneEntities(u8* a, void* world, u8* b, s32 n);    // 0x800126A0
 void  ObjDbClearNodeTexts(void* objDb);                         // 0x800D46B0
 BOOL  RegisterMovingCharacter(u8* chr);                 // 0x80012F78
 void* memset(void* p, int c, size_t n);
@@ -402,7 +402,7 @@ s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
 // zone slots (plus the extra slot after the last) looking for the first zone-resource entity
 // that RegisterMovingCharacter() rejects; slots of type 6 name the zone to scan (+8).
 void Checkpoint_Snapshot(u8* g) {
-    fn_800126A0(g + 0xC5C, gWorldState, g + 0xD00, 0x258);
+    Checkpoint_GatherZoneEntities(g + 0xC5C, gWorldState, g + 0xD00, 0x258);
     *(s32*)(g + 0xA18) = 1;
     memcpy(g + 0xA1C, g, 0x100);
     memcpy(g + 0xB1C, g + 0x100, 0x100);

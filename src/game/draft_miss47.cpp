@@ -297,7 +297,7 @@ void Impact_PlaySoundAndEffect(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
 // Starts the multiplayer/online session when neither argument is set: reads each other
 // player's 0x1000-byte block, and if the stored code is below our own, seeds the RNG and posts
 // event 0x3D with a random 0-5 value; otherwise sets the alternate state.
-void fn_8013A780(s32 arg0, s32 arg1) {
+void NetSession_Start(s32 arg0, s32 arg1) {
     OSLockMutex(lbl_80556AC8);
     s32 off = 0;
     lbl_805FB23C = 0;

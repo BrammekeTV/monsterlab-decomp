@@ -266,7 +266,7 @@ void ScreenText_Flush(void) {
 // 0x801A9A94
 // Rotates vector arg2 by the three Euler angles (quarter turns) at arg1+0x17C/0x180/0x184,
 // writing xyz to arg0 and copying w.
-void fn_801A9A94(f32* arg0, u8* arg1, f32* arg2) {
+void Emitter_RotateByEuler(f32* arg0, u8* arg1, f32* arg2) {
     f32 v[3];
     f32 c, s;
     f32 ang;
