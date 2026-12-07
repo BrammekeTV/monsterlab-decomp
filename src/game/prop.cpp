@@ -511,6 +511,9 @@ void Prop_OnCollide(u8* p, u8* arg1, u8* arg2) {
     }
 }
 
+// The player entity of the world block. Read only where the original reads it: not every path may touch it.
+#define PLAYER (*(u8**)(*(u8**)gWorldState + 0x8))
+
 // 0x8006A2D0
 // Damage entry point: applies amount farg0 (arg2 = damage kind) from attacker arg1 to arg0.
 // Runs the hit triggers, decides whether the hit counts (armour/immunity), subtracts the amount
@@ -518,7 +521,6 @@ void Prop_OnCollide(u8* p, u8* arg1, u8* arg2) {
 // sets the hit-flash colour on the object at +0x90.
 void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
     f32 dmg = farg0;
-    u8* player;
 
     if (arg1 != NULL && (*(s32*)(*(u8**)(arg1 + 0x4) + 0x1C) & 0x80)) {
         if (arg1 == arg0) return;
@@ -544,13 +546,12 @@ void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0
         }
     }
 
-    player = *(u8**)(*(u8**)gWorldState + 0x8);
     s32 counts;
     if (!(ok1 == 1 && ok2 == 1)) {
         counts = 0;
     } else if (*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x20) {
         counts = 0;
-    } else if ((*(s32*)(arg0 + 0x15C) & 0x801E) && arg1 != NULL && arg1 != player &&
+    } else if ((*(s32*)(arg0 + 0x15C) & 0x801E) && arg1 != NULL && arg1 != PLAYER &&
                (!(*(s32*)(*(u8**)(arg1 + 0x4) + 0x1C) & 0x80) ||
                 *(s32*)(*(u8**)(arg1 + 0x228) + 0xB4) == 0)) {
         counts = 0;
@@ -576,20 +577,20 @@ void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0
     *(s32*)(arg0 + 0xC0) = arg2;
     *(void**)(arg0 + 0x198) = NULL;
     if (arg1 != NULL &&
-        (arg1 == player || ((*(s32*)(*(u8**)(arg1 + 0x4) + 0x1C) & 0x80) &&
+        (arg1 == PLAYER || ((*(s32*)(*(u8**)(arg1 + 0x4) + 0x1C) & 0x80) &&
                             *(s32*)(*(u8**)(arg1 + 0x228) + 0xB4) != 0))) {
-        *(u8**)(arg0 + 0x198) = player;
+        *(u8**)(arg0 + 0x198) = PLAYER;
     }
     if (arg1 != NULL && (*(s32*)(*(u8**)(arg1 + 0x4) + 0x1C) & 0x40)) {
         u8* by = *(u8**)(arg1 + 0x198);
         if (by != NULL &&
-            (by == player || ((*(s32*)(*(u8**)(by + 0x4) + 0x1C) & 0x80) &&
+            (by == PLAYER || ((*(s32*)(*(u8**)(by + 0x4) + 0x1C) & 0x80) &&
                               *(s32*)(*(u8**)(by + 0x228) + 0xB4) != 0))) {
             *(void**)(arg0 + 0x198) = *(void**)(arg1 + 0x198);
         }
     }
     if (*(s32*)(arg0 + 0x15C) & 0x801E) {
-        *(u8**)(arg0 + 0x198) = player;
+        *(u8**)(arg0 + 0x198) = PLAYER;
     }
 
     u8* st = *(u8**)(arg0 + 0x4);
@@ -623,6 +624,7 @@ void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0
         *(f32*)(flash + 0x28) = lbl_8035A080[3];
     }
 }
+#undef PLAYER
 
 // 0x8006A764
 // Same node update as Projectile_UpdateNode for the other prop type: gated by flags at +0x15C (1, 0x04000000,

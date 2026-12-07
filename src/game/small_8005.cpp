@@ -175,7 +175,7 @@ void ConversationSignal(u32 a0, BOOL a1, BOOL a2) {
 
 // 0x800517F0
 // Shows the event popup: sets the popup float and plays its UI animation. The second text
-// argument (r4) passes through to UIText_SetString_TextID as written in the original.
+// argument (r4) passes through to UIText_SetString_TextID: from a script it is what the dispatcher left there.
 void ShowEventPopup(s32 /*r3: overwritten before use*/, u32 a1) {
     lbl_805F8738 = lbl_805FD2D4;
     UIText_SetString_TextID(0x1B191FC3, a1);
