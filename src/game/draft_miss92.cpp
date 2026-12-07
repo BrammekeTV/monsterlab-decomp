@@ -44,7 +44,7 @@ extern s32  gGXShadowWord;                // 0x805FB514
 extern u8   gCopyFilterPattern[];              // 0x803488F0 (24 byte GX table)
 extern u8   lbl_80348F38[];              // 0x80348F38 (shader overlay dispatch table)
 extern f32  lbl_80376BD8[];              // 0x80376BD8 (3 floats)
-extern u8   lbl_8040AD70[];              // 0x8040AD70 (blur/downsample target records)
+extern u8   gDownsampleTargets[];              // 0x8040AD70 (blur/downsample target records)
 extern u8   lbl_8040ADD0[];              // 0x8040ADD0
 extern u8   lbl_8040D500[];              // 0x8040D500 (record passed to fn_8015ECA0)
 extern s32  gViewportWidth;                // 0x805F9234
@@ -290,13 +290,13 @@ void ScreenCapture_BuildDownsampleChain(void) {
         s32 h = VideoGetHeight(&gVideo);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
-        Image_DrawQuad(lbl_8040AD70 + 0x20, lbl_8040AD70, w >> 2, h >> 2);
+        Image_DrawQuad(gDownsampleTargets + 0x20, gDownsampleTargets, w >> 2, h >> 2);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
-        Image_DrawQuad(lbl_8040AD70 + 0x40, lbl_8040AD70 + 0x20, w >> 3, h >> 3);
+        Image_DrawQuad(gDownsampleTargets + 0x40, gDownsampleTargets + 0x20, w >> 3, h >> 3);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
-        Image_DrawQuad(lbl_8040ADD0, lbl_8040AD70 + 0x40, 0x30, 0x24);
+        Image_DrawQuad(lbl_8040ADD0, gDownsampleTargets + 0x40, 0x30, 0x24);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
         GXWGFifo._u8 = 0x61;

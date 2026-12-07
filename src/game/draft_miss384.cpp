@@ -28,7 +28,7 @@ s32  fn_80156A80(void);                                                       //
 s32  fn_80156A88(void);                                                       // 0x80156A88
 
 extern u8         lbl_8040D500[];   // 0x8040D500 (object with a float at +0x14C)
-extern u8         lbl_80348950[];   // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8         gTexAddressTable[];   // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8         lbl_80348A10[];   // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32        gTexFormatTable;     // 0x80348AD0
 extern u8         lbl_80348AF0[];   // 0x80348AF0 (hex text of the 32x32 film dust texture)
@@ -38,7 +38,7 @@ extern s32        lbl_80376084[];   // 0x80376084 (random generator index table)
 extern const char gStrFilmDust[];   // 0x80376810 ("FilmDust")
 extern s32        gCachedTexImageAddr[8];  // 0x8040ADF0
 extern s32        gCachedTlutIndex[8];  // 0x8040AE10
-extern u8         lbl_804126B8[];   // 0x804126B8 (film dust texture object)
+extern u8         gFilmDustTexture[];   // 0x804126B8 (film dust texture object)
 extern s32        gTextureLoadCounter;     // 0x805FB4B0
 extern const char gStrFilmGrain0[];   // 0x80376820 ("FilmGrain0")
 extern const char gStrFilmGrain1[];   // 0x8037682C ("FilmGrain1")
@@ -99,7 +99,7 @@ static inline void LoadFilmTexture(u8* t) {
         Bp(((u32)(t[0xF] - 1) & 0xF) << 12 | 0x84000000u);
         Bp(((u32)*(u16*)(t + 4) - 1) | (((u32)*(u16*)(t + 6) - 1) << 10) |
            ((u32)t[0x10] << 20) | 0x88000000u);
-        Bp((*(u32*)(lbl_80348950 + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+        Bp((*(u32*)(gTexAddressTable + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
         if (second >= 0) {
             Bp(((u32)second >> 5) | 0x900D0000u | 0x8000u);
         } else {
@@ -177,7 +177,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
             src += 2;
             tex[i] = (u8)(lo | ((hi << 4) & 0xFF0));
         }
-        Image_Init4bppSwapped(lbl_804126B8, tex, lbl_80348EF8, 0x20, 0x20, gStrFilmDust);
+        Image_Init4bppSwapped(gFilmDustTexture, tex, lbl_80348EF8, 0x20, 0x20, gStrFilmDust);
     }
 
     Bp(0xFE000FE0);
@@ -191,7 +191,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
         }
     }
 
-    LoadFilmTexture(lbl_804126B8);
+    LoadFilmTexture(gFilmDustTexture);
 
     s32 left = *(s32*)(arg1 + 0x4);
     s32 size = (left * 4 * 0x18 + 0x1F) & ~0x1F;

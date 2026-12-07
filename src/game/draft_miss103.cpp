@@ -71,8 +71,8 @@ extern u8 gParticleEffectMgr[];
 extern u8 gPacketRing[];
 extern s32 lbl_804FB698[];
 extern u8 gMovieLock[];
-extern f32 lbl_804FDA40[];   // quad corners (4 x,y pairs)
-extern f32 lbl_804FDA60[];   // 3x4 transform
+extern f32 gHomeButtonIconQuad[];   // quad corners (4 x,y pairs)
+extern f32 gHomeButtonIconTransform[];   // 3x4 transform
 extern u8 lbl_805F98B8[];
 
 extern f32 gEventMgrTimeStep;
@@ -527,7 +527,7 @@ void fn_801F401C(void) {
 // 0x801FCA38
 // Starts the fade/zoom widget once: records the tick, clamps the centre (x, y) so the sprite
 // (size read from the u16 pair at +4/+6 of lbl_805FBA78) stays inside the 82.4% x 78.8% safe area,
-// and fills the 3x4 transform at lbl_804FDA60 and the four corners at lbl_804FDA40.
+// and fills the 3x4 transform at gHomeButtonIconTransform and the four corners at gHomeButtonIconQuad.
 // Returns 1 when started, 0 when already running or not ready.
 s32 HomeButtonIcon_Show(f32 x, f32 y) {
     if (gHomeButtonIconFadeState != 0 || lbl_805FBA78 == NULL || lbl_805F98B8[0] == 0) return 0;
@@ -571,27 +571,27 @@ s32 HomeButtonIcon_Show(f32 x, f32 y) {
     f32 right = x + halfW;
     f32 bottom = y + halfH;
 
-    lbl_804FDA60[0] = one * w16;
-    lbl_804FDA60[1] = z4;
-    lbl_804FDA60[2] = z8;
-    lbl_804FDA60[3] = zC;
-    lbl_804FDA60[4] = one * h16;
-    lbl_804FDA60[5] = z8;
-    lbl_804FDA60[6] = zC;
-    lbl_804FDA60[7] = z4;
-    lbl_804FDA60[8] = one * one;
-    lbl_804FDA60[9] = zC + left;
-    lbl_804FDA60[10] = z4 + top;
-    lbl_804FDA60[11] = z8 + zero;
+    gHomeButtonIconTransform[0] = one * w16;
+    gHomeButtonIconTransform[1] = z4;
+    gHomeButtonIconTransform[2] = z8;
+    gHomeButtonIconTransform[3] = zC;
+    gHomeButtonIconTransform[4] = one * h16;
+    gHomeButtonIconTransform[5] = z8;
+    gHomeButtonIconTransform[6] = zC;
+    gHomeButtonIconTransform[7] = z4;
+    gHomeButtonIconTransform[8] = one * one;
+    gHomeButtonIconTransform[9] = zC + left;
+    gHomeButtonIconTransform[10] = z4 + top;
+    gHomeButtonIconTransform[11] = z8 + zero;
 
-    lbl_804FDA40[0] = left;
-    lbl_804FDA40[1] = top;
-    lbl_804FDA40[2] = right;
-    lbl_804FDA40[3] = top;
-    lbl_804FDA40[4] = right;
-    lbl_804FDA40[5] = bottom;
-    lbl_804FDA40[6] = left;
-    lbl_804FDA40[7] = bottom;
+    gHomeButtonIconQuad[0] = left;
+    gHomeButtonIconQuad[1] = top;
+    gHomeButtonIconQuad[2] = right;
+    gHomeButtonIconQuad[3] = top;
+    gHomeButtonIconQuad[4] = right;
+    gHomeButtonIconQuad[5] = bottom;
+    gHomeButtonIconQuad[6] = left;
+    gHomeButtonIconQuad[7] = bottom;
     return 1;
 }
 

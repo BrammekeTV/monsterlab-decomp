@@ -454,7 +454,7 @@ void fn_8006D248(u8* obj, s32 value);        // 0x8006D248 (stores value at obj+
 
 void ScreenSetsActivate(void* sets, u32 hash);       // 0x8018D70C
 
-extern const char lbl_805F8DA0[];                    // "1 / 1"
+extern const char gStrPageOneOfOne[];                    // "1 / 1"
 
 extern u8  lbl_803466B0[];          // 0x803466B0 (f32 table)
 
@@ -478,7 +478,7 @@ void  fn_8002238C(void);                                                       /
 
 void  fn_800223D4(void);                                                        // 0x800223D4
 
-extern u8  lbl_80347D88[];
+extern u8  gBrainChunkPropStates[];
 
 extern f32 lbl_805FD8C8;
 
@@ -2939,7 +2939,7 @@ void BrainToss_ThrowChunk(u8* mgr, u8* chunk, s32 idx, f32 t) {
 // 0x8007F900
 // Picks a free prop slot (byte +0x268 == 0, the last one wins) among the +0x298 entries at
 // +0x1F8, else the entry with a matching key (0xB487463E) and the smallest +0x270 timer, and
-// starts it in state arg1 (state table lbl_80347D88). Returns the slot or NULL.
+// starts it in state arg1 (state table gBrainChunkPropStates). Returns the slot or NULL.
 u8* BrainToss_ActivateFreeChunk(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0x298);
     u8* best = NULL;
@@ -2967,7 +2967,7 @@ u8* BrainToss_ActivateFreeChunk(u8* arg0, s32 arg1) {
     if (best != NULL) {
         *(s32*)(best + 0x26C) = 1;
         *(s32*)(best + 0x264) = arg1;
-        SetPropState(best, *(u32*)(lbl_80347D88 + arg1 * 4), 0);
+        SetPropState(best, *(u32*)(gBrainChunkPropStates + arg1 * 4), 0);
         *(u32*)(best + 0x15C) |= 0x400000;
     }
     return best;
@@ -3883,7 +3883,7 @@ void BrainPowerUpEffectState3_Update(u8* arg0, f32 farg0) {
     u8* temp_r31 = *(u8**)(*(u8**)(obj + 0x1F4) + 0x264);
     if ((temp_r31 != NULL) && (*(s32*)(temp_r31 + 0x264) != 3)) {
         *(s32*)(temp_r31 + 0x264) = 3;
-        SetPropState(temp_r31, *(u32*)(lbl_80347D88 + 0xC), 0);
+        SetPropState(temp_r31, *(u32*)(gBrainChunkPropStates + 0xC), 0);
         *(s32*)(temp_r31 + 0x15C) = *(s32*)(temp_r31 + 0x15C) | 0x400000;
         *(s32*)(temp_r31 + 0x26C) = *(s32*)(arg0 + 0x10);
     }
@@ -3906,7 +3906,7 @@ void BTPU_DropMeat_Update(u8* arg0) {
     if (prop != NULL && v != *(f32*)(r4b + 0xBC)) {
         if (*(s32*)(prop + 0x264) != 1) {
             *(s32*)(prop + 0x264) = 1;
-            SetPropState(prop, *(u32*)(lbl_80347D88 + 4), 0);
+            SetPropState(prop, *(u32*)(gBrainChunkPropStates + 4), 0);
             *(s32*)(prop + 0x15C) = *(s32*)(prop + 0x15C) | 0x400000;
         }
         *(f32*)(*(u8**)(arg0 + 0x4) + 0xBC) = *(f32*)(arg0 + 0x10);
@@ -4313,7 +4313,7 @@ void ShowInstructionScreen(u32 a0, u32 a1, BOOL a2, u32 a3) {
     UIScreen_Push(0x0C4FC83Bu);
     UIText_SetString_TextID(0xA0139595u, a0);
     UIText_SetString_TextID(0x0281E9F9u, a1);
-    UIText_SetString(0x121100C6u, (BOOL)(intptr_t)lbl_805F8DA0);  // "1 / 1"
+    UIText_SetString(0x121100C6u, (BOOL)(intptr_t)gStrPageOneOfOne);  // "1 / 1"
     switch (a2) {
     case 0: UIElement_SetVisibleFlag(0xBA036DE3u, 1); break;
     case 1: UIElement_SetVisibleFlag(0x0C9524ACu, 1); break;

@@ -66,10 +66,10 @@ extern s32  lbl_805F97F8;           // 0x805F97F8
 extern u8   sRendDLs[];             // 0x80401108 (display lists, 0x94 bytes each)
 extern u8   sRendDLRecords[];       // 0x80401ADC (records, 0x14 bytes each)
 extern u8   gRendThreadState[];         // 0x805FB594 (render thread state)
-extern u8   lbl_803765A0[];         // 0x803765A0 (7-byte texture/copy config entries)
+extern u8   gTexParamEntries[];         // 0x803765A0 (7-byte texture/copy config entries)
 extern s32  lbl_805F9218;           // 0x805F9218
-extern u8   lbl_805F9231;           // 0x805F9231
-extern u8   lbl_805F9232;           // 0x805F9232
+extern u8   gShadowDepthTest;           // 0x805F9231
+extern u8   gShadowDepthWrite;           // 0x805F9232
 extern s32  lbl_805FB4BC;           // 0x805FB4BC (current display list index)
 extern s32  lbl_805FB4C0;           // 0x805FB4C0
 extern s32  lbl_805FB4C4;           // 0x805FB4C4
@@ -89,7 +89,7 @@ extern s32  lbl_805FB51C;           // 0x805FB51C
 extern f32 lbl_805F9348;            // 0x805F9348
 
 extern u8   gWorldState[];          // 0x803E6D00
-extern u32  lbl_803F6890[];         // 0x803F6890 (Mersenne Twister state, 624 words)
+extern u32  gMersenneState[];         // 0x803F6890 (Mersenne Twister state, 624 words)
 extern s32  gRandomIndex;           // 0x805F91D0 (MT index; 0x271 = uninitialised)
 extern u32  gRandomMag01[];         // 0x805F91D8 (MT mag01 table {0, 0x9908B0DF})
 extern s32  gRandomSeed;           // 0x805FB468 (MT seed, 0 = pick one)
@@ -118,25 +118,25 @@ u32 RandomU32(void) {
             for (s32 i = 0; i < 0x270; i++) {
                 u32 hi = s & 0xFFFF0000;
                 s = s * 0x10DCD + 1;
-                lbl_803F6890[i] = hi | (s >> 16);
+                gMersenneState[i] = hi | (s >> 16);
                 s = s * 0x10DCD + 1;
             }
             gRandomSeed = s + 1;
         }
         s32 k;
         for (k = 0; k < 0xE3; k++) {
-            u32 y = (lbl_803F6890[k] & 0x80000000) | (lbl_803F6890[k + 1] & 0x7FFFFFFF);
-            lbl_803F6890[k] = (y >> 1) ^ lbl_803F6890[k + 0x18D] ^ gRandomMag01[y & 1];
+            u32 y = (gMersenneState[k] & 0x80000000) | (gMersenneState[k + 1] & 0x7FFFFFFF);
+            gMersenneState[k] = (y >> 1) ^ gMersenneState[k + 0x18D] ^ gRandomMag01[y & 1];
         }
         for (; k < 0x26F; k++) {
-            u32 y = (lbl_803F6890[k] & 0x80000000) | (lbl_803F6890[k + 1] & 0x7FFFFFFF);
-            lbl_803F6890[k] = (y >> 1) ^ lbl_803F6890[k - 0xE3] ^ gRandomMag01[y & 1];
+            u32 y = (gMersenneState[k] & 0x80000000) | (gMersenneState[k + 1] & 0x7FFFFFFF);
+            gMersenneState[k] = (y >> 1) ^ gMersenneState[k - 0xE3] ^ gRandomMag01[y & 1];
         }
-        u32 y = (lbl_803F6890[0x26F] & 0x80000000) | (lbl_803F6890[0] & 0x7FFFFFFF);
+        u32 y = (gMersenneState[0x26F] & 0x80000000) | (gMersenneState[0] & 0x7FFFFFFF);
         gRandomIndex = 0;
-        lbl_803F6890[0x26F] = lbl_803F6890[0x18C] ^ (y >> 1) ^ gRandomMag01[y & 1];
+        gMersenneState[0x26F] = gMersenneState[0x18C] ^ (y >> 1) ^ gRandomMag01[y & 1];
     }
-    u32 y = lbl_803F6890[gRandomIndex];
+    u32 y = gMersenneState[gRandomIndex];
     gRandomIndex += 1;
     y ^= y >> 11;
     y ^= (y << 7) & 0x9D2C5680;
@@ -576,13 +576,13 @@ static void RendCycleDL(void) {
 // a fresh display list that holds the XFB copy for this frame buffer and hands both off.
 void RendEndFrame(void) {
     s32 parity = lbl_805FB518 & 1;
-    if (lbl_805F9231 == 0) {
-        lbl_805F9231 = 1;
+    if (gShadowDepthTest == 0) {
+        gShadowDepthTest = 1;
         BPWrite(0xFE000011u);
-        BPWrite((u32)(lbl_805F9232 << 4) | 0x40000001u);
+        BPWrite((u32)(gShadowDepthWrite << 4) | 0x40000001u);
     }
-    lbl_805F9232 = 1;
-    if (lbl_805F9231 != 0) {
+    gShadowDepthWrite = 1;
+    if (gShadowDepthTest != 0) {
         BPWrite(0xFE000011u);
         BPWrite(0x40000011u);
     }
@@ -625,7 +625,7 @@ void RendEndFrame(void) {
     BPWrite(((u32)(lbl_805FB504 << 2) | 0x41000000u) | 0x4B8u);
     BPWrite(0x4000001Fu);
     BPWrite((u32)((lbl_805FB500 | 0x40) & 0x1F) | 0x43000000u);
-    u8* t = lbl_803765A0 + lbl_805F9218 * 7;
+    u8* t = gTexParamEntries + lbl_805F9218 * 7;
     BPWrite((u32)t[0] | ((u32)t[1] << 6) | ((u32)t[2] << 12) | ((u32)t[3] << 18) | 0x53000000u);
     BPWrite((u32)t[4] | ((u32)t[5] << 6) | ((u32)t[6] << 12) | 0x54000000u);
     BPWrite(0x49000000u);

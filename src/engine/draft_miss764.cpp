@@ -8,7 +8,7 @@ extern "C" {
 void fn_8014E3EC(s32 n);                    // 0x8014E3EC
 void fn_80151E38(s32 quads, void* verts);   // 0x80151E38
 
-extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
@@ -430,7 +430,7 @@ void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f3
         s32 second = *(s32*)(lbl_80348A10 + page * 0x20);
         GxBpWrite(((u32)*(u16*)(tex + 0x4) - 1) | (((u32)*(u16*)(tex + 0x6) - 1) << 10) |
                   ((u32)tex[0x10] << 20) | 0x88000000u);
-        GxBpWrite((*(u32*)(lbl_80348950 + page * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+        GxBpWrite((*(u32*)(gTexAddressTable + page * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
         if (second >= 0) {
             GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
         } else {

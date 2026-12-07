@@ -13,7 +13,7 @@ extern u8* gCurrentExperiment;
 extern u8* lbl_805FBBE0;
 extern u8 gGame[];
 extern u8 gScriptFuncs[];
-extern u8 lbl_804DD0C8[];
+extern u8 gInterpVec3ScriptIds[];
 extern u8 gInterpQuatScriptIds[];
 extern f32 lbl_805FD5D8;
 
@@ -56,7 +56,7 @@ void SetCastleAccess(u32 a3, u32 a4) {
 // 0x801EA320
 extern "C" s32 InterpolateVector3Task_Update_SLERP(u8* a3, u8* a4) {
     *(u32*)(a3 + 0x34) = 1;
-    *(u32*)(a3 + 0x6C) = *(u32*)(gScriptFuncs + *(s32*)(lbl_804DD0C8 + 4) * 12 + 4);
+    *(u32*)(a3 + 0x6C) = *(u32*)(gScriptFuncs + *(s32*)(gInterpVec3ScriptIds + 4) * 12 + 4);
     return InterpolateVector3Task_Update_LERP(a3, a4);
 }
 

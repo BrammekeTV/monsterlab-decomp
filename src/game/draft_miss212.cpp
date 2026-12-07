@@ -90,7 +90,7 @@ extern u8* lbl_805FB158;     // 0x805FB158
 extern u8* lbl_805FB160;     // 0x805FB160
 extern u8* lbl_805FB164;     // 0x805FB164
 extern u8 __files[];         // 0x803B4978
-extern char lbl_803587F0[];  // 0x803587F0 (menu label strings)
+extern char gCombatOMaticMenuLabels[];  // 0x803587F0 (menu label strings)
 extern char lbl_805F85A0[];  // 0x805F85A0 (" ")
 extern u8* lbl_805FB078[];   // 0x805FB078
 extern u8* lbl_805FB080[];   // 0x805FB080
@@ -138,11 +138,11 @@ extern "C" {
 void DebugCombatOMaticOptionsMenu(u8* p) {
     char buf[0x40];
     u8* menu = *(u8**)(p + 0x260);
-    strncpy((char*)menu, lbl_803587F0, 0x5F);
+    strncpy((char*)menu, gCombatOMaticMenuLabels, 0x5F);
     *(u8*)(menu + 0x5F) = 0;
     for (s32 i = 0; i < 2; i++) {
         BattleSideLabel(i, (u8*)buf);
-        strcat(buf, lbl_803587F0 + 0x20);
+        strcat(buf, gCombatOMaticMenuLabels + 0x20);
         s32 st = *(s32*)(p + 0x250 + i * 8);
         if (st != 0 && st != 1) {
             *(u8*)(p + 0x254 + i * 8) = 0;
@@ -152,11 +152,11 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
         DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_ForcedChargeText, (void*)CombatOMatic_ForcedChargeStep,
                     (void*)((u8*)CombatOMatic_ForcedChargeStep + 8), (void*)CombatOMatic_ApplyForcedCharge, NULL, p + 0x250 + i * 8);
     }
-    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0x34, NULL, NULL, NULL, (void*)CombatOMatic_OnResetBattle, NULL, p);
-    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0x54, NULL, NULL, NULL, (void*)CombatOMatic_UsePrescripted, NULL, p);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0x34, NULL, NULL, NULL, (void*)CombatOMatic_OnResetBattle, NULL, p);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0x54, NULL, NULL, NULL, (void*)CombatOMatic_UsePrescripted, NULL, p);
     for (s32 i = 0; i < 2; i++) {
         BattleSideLabel(i, (u8*)buf);
-        strcat(buf, lbl_803587F0 + 0x70);
+        strcat(buf, gCombatOMaticMenuLabels + 0x70);
         *(u8**)(p + 0x230 + i * 8) = p;
         *(s32*)(p + 0x234 + i * 8) = i;
         DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_OwnerNameText, (void*)CombatOMatic_ToggleSideOwner, (void*)CombatOMatic_ToggleSideOwner,
@@ -164,14 +164,14 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
     }
     for (s32 i = 0; i < 2; i++) {
         BattleSideLabel(i, (u8*)buf);
-        strcat(buf, lbl_803587F0 + 0x88);
+        strcat(buf, gCombatOMaticMenuLabels + 0x88);
         s32 v = *(s32*)(p + 0x244 + i * 8);
         if (v < 0 || v >= 0x11) *(s32*)(p + 0x244 + i * 8) = 0;
         *(s32*)(p + 0x240 + i * 8) = i;
         DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_NumberItemText, (void*)CombatOMatic_NumberItemPrev, (void*)CombatOMatic_NumberItemNext,
                     (void*)CombatOMatic_GenerateOpponent, NULL, p + 0x240 + i * 8);
     }
-    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0xA4, NULL, NULL, NULL, NULL, NULL, NULL);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0xA4, NULL, NULL, NULL, NULL, NULL, NULL);
     for (s32 fi = 0; fi < 2; fi++) {
         for (s32 part = 0; part < 5; part++) {
             u8* e = p + fi * 0x8C + part * 0x1C;
@@ -190,7 +190,7 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
             }
         }
     }
-    DebugMenu_AddEntry(*(u8**)(p + 0x260), lbl_803587F0 + 0xCC, NULL, NULL, NULL, NULL, NULL, NULL);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0xCC, NULL, NULL, NULL, NULL, NULL, NULL);
     for (s32 fi = 0; fi < 2; fi++) {
         for (s32 part = 0; part < 5; part++) {
             u8* e = p + fi * 0x8C + part * 0x1C;

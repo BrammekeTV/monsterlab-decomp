@@ -16,7 +16,7 @@ void fn_801873C0(void* a, s32 b, s32 c); // 0x801873C0
 extern u8  gSgDrawObjectsEnabled;                 // 0x805F9338 (draw enable flag)
 extern u8  lbl_80400FF0[];               // 0x80400FF0 (renderer matrix block; floats at +0..+8 = camera vector)
 extern f32 gViewMatrix[12];             // 0x804010D8 (3x4 matrix)
-extern s32 lbl_805F920C;                 // 0x805F920C (matrix build flags)
+extern s32 gMatrixBuildFlags;                 // 0x805F920C (matrix build flags)
 extern s32 lbl_805FB4BC;                 // 0x805FB4BC (current viewport index)
 extern s32 lbl_805FB4C0;                 // 0x805FB4C0 (display-list recording flag)
 extern s32 lbl_805FB4C8;                 // 0x805FB4C8 (render budget)
@@ -203,13 +203,13 @@ void SgLights_SelectSpot(u8* arg0, u8* light, s32 first, s32 n) {
 }
 
 // 0x801868D4
-// Builds a 3x4 basis into arg0 from lbl_805F920C: bit 0 = camera-facing basis from the 3x4
+// Builds a 3x4 basis into arg0 from gMatrixBuildFlags: bit 0 = camera-facing basis from the 3x4
 // matrix and the camera vector (else identity), bit 1 = +1 in z, bit 2 = scale (3,3,4) with a
 // -3.14 z offset.
 void fn_801868D4(u8* arg0) {
     f32* m = gViewMatrix;
     f32* o = (f32*)arg0;
-    if (lbl_805F920C & 1) {
+    if (gMatrixBuildFlags & 1) {
         f32 c0 = *(f32*)(lbl_80400FF0 + 0x0);
         f32 c1 = *(f32*)(lbl_80400FF0 + 0x4);
         f32 c2 = *(f32*)(lbl_80400FF0 + 0x8);
@@ -290,12 +290,12 @@ void fn_801868D4(u8* arg0) {
         o[10] = 0.0f;
         o[11] = 0.0f;
     }
-    if (lbl_805F920C & 2) {
+    if (gMatrixBuildFlags & 2) {
         o[9] = o[9] + 0.0f;
         o[10] = o[10] + 0.0f;
         o[11] = o[11] + 1.0f;
     }
-    if (lbl_805F920C & 4) {
+    if (gMatrixBuildFlags & 4) {
         f32 tx = o[9] * 3.0f;
         f32 ty = o[10] * 3.0f;
         f32 tz = o[11] * 4.0f;

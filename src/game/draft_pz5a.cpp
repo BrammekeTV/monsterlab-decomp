@@ -42,7 +42,7 @@ void   Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);             /
 void   Entity_StopLoopingSound(u8* p);                                         // 0x801B69F8
 
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
-extern u8   lbl_80348950[];         // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8   gTexAddressTable[];         // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8   lbl_80348A10[];         // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32  gTexFormatTable;           // 0x80348AD0
 extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
@@ -458,7 +458,7 @@ void InputRebuildPadWords(void) {
 // a quad via fn_80151644 (0xB0 when *(*(*node + 0x64) + 1) is set, else 0x98). Fields: +0 owner
 // (+0x28 default texture record, +0x2C mode, +0x64 settings), +0x38 u32 vertex count (must be >= 3),
 // +0x48 quad data. Texture record: +8/+A u16 width/height, +0x11 u8 lod, +0x13 u8 format,
-// +0x14 u8 wrap, +0x15 u8, +0x16 u8, +0x17 u8 index into the 0x20-byte tables at lbl_80348950/A10,
+// +0x14 u8 wrap, +0x15 u8, +0x16 u8, +0x17 u8 index into the 0x20-byte tables at gTexAddressTable/A10,
 // +0x1C/+0x20 data addresses.
 void fn_801BF714(u8* node) {
     if (*(u32*)(node + 0x38) < 3) {
@@ -526,7 +526,7 @@ void fn_801BF714(u8* node) {
             u32 cfg = gTexFormatTable;
             GxBp(((((u32)*(u8*)(tex + 0x13) - 1) << 12) & 0xF000u) | 0x84000000u);
             u32 idx = *(u8*)(tex + 0x17);
-            u32 w0 = *(u32*)(lbl_80348950 + idx * 0x20);
+            u32 w0 = *(u32*)(gTexAddressTable + idx * 0x20);
             s32 w1 = *(s32*)(lbl_80348A10 + idx * 0x20);
             GxBp((u32)(*(u16*)(tex + 8) - 1) | ((u32)(*(u16*)(tex + 0xA) - 1) << 10) |
                  ((u32)*(u8*)(tex + 0x14) << 20) | 0x88000000u);

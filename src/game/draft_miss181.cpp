@@ -25,7 +25,7 @@ extern u8 lbl_8035A3C8[];
 extern u8 lbl_8035A588[];
 
 extern u8 lbl_8047C640[];
-extern u8 lbl_8047C7AC[];
+extern u8 gEffectTable[];
 extern u8* lbl_805FB75C;
 
 extern "C" {
@@ -174,7 +174,7 @@ void fn_801D0B48(u8* arg0, u8* arg1, u8* arg2) {
         }
     }
     if (list != NULL) fn_801C849C(arg2, list);
-    if (*(u8**)(arg1 + 0x94) != NULL) fn_801C3E7C(lbl_8047C7AC, *(u8**)(arg1 + 0x94));
+    if (*(u8**)(arg1 + 0x94) != NULL) fn_801C3E7C(gEffectTable, *(u8**)(arg1 + 0x94));
     fn_801EBDF0(*(u8**)(arg0 + 0x60), arg1);
     *(s32*)(arg0 + 0x64) = *(s32*)(arg0 + 0x64) - 1;
 }

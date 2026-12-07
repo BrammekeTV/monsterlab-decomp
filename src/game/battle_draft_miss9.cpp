@@ -68,7 +68,7 @@ void   operator_delete(void* p);                                          // 0x8
 extern u8   __files[];               // 0x803B4978
 extern u8   gGame[];                 // 0x803B53A0
 extern u8   lbl_80412BF8[];          // 0x80412BF8 (heap)
-extern u8   lbl_80412F90[];          // 0x80412F90 (log text buffer)
+extern u8   gLogTextBuffer[];          // 0x80412F90 (log text buffer)
 extern u8*  lbl_805FB608;            // 0x805FB608 (global object pointer)
 extern u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   sRendDLRecords[];        // 0x80401ADC (submit records, 0x14 bytes each)

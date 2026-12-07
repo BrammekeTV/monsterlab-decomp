@@ -248,7 +248,7 @@ void fn_801C83AC(u8* mgr, u8* item);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 
-extern const char* const lbl_80389058[];
+extern const char* const gReactionSlotNames[];
 
 extern const char lbl_80358FD8[];
 
@@ -360,7 +360,7 @@ s32   AttachedEffects_HasEffect(u8* arg0, u32 key);                             
 
 s32   fn_80222994(u8* s);                                             // 0x80222994
 
-extern u8 lbl_8047C7AC[];           // 0x8047C7AC
+extern u8 gEffectTable[];           // 0x8047C7AC
 
 void EntityTick(void* e, f32 dt);   // world_update.cpp
 
@@ -503,7 +503,7 @@ extern "C++" void  MonsterGenerateOpponent(void* builder, s32 tmplIndex);   // 0
 extern "C" {
 extern u8 lbl_803C54D4[];
 
-extern u8 lbl_803C5498[];
+extern u8 gCollisionRefPoints[];
 
 void fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 
@@ -1364,7 +1364,7 @@ void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3) {
     }
     const char* name = AnimSetName(LimbNameAnimSetIndex(base + 0x108));
     char buf[64];
-    SysSprintf(buf, lbl_80358FD8, lbl_80389058[arg2], name, arg1);
+    SysSprintf(buf, lbl_80358FD8, gReactionSlotNames[arg2], name, arg1);
 
     u8* slot = arg0;
     s32 k = 0;
@@ -1709,7 +1709,7 @@ void CharacterBase_Release(u8* arg0) {
     s32 i = 0;
     while (i < *(s32*)(list + 0x114)) {
         if (*(s32*)(p + 0x81C) != 0) {
-            fn_801C3E94(lbl_8047C7AC, *(u8**)(p + 0x81C));
+            fn_801C3E94(gEffectTable, *(u8**)(p + 0x81C));
             *(s32*)(p + 0x81C) = 0;
         }
         p += 4;
@@ -2003,13 +2003,13 @@ void CharacterBase_Update(u8* c, f32 dt) {
                         (u32)(intptr_t)fn_80053BF0(**(u8***)(c + 0xA4)) == 0xF9561854u) {
                         s32 key = *(s32*)(c + 0x82C);
                         if (key != 0) {
-                            *slot = fn_801C3EA4(lbl_8047C7AC, key);
+                            *slot = fn_801C3EA4(gEffectTable, key);
                         } else {
-                            *slot = fn_801C3EA4(lbl_8047C7AC, *(s32*)(def + i * 0x14 + 0xD4));
+                            *slot = fn_801C3EA4(gEffectTable, *(s32*)(def + i * 0x14 + 0xD4));
                         }
                     }
                 } else if (speedSq > 169.0f) {
-                    *slot = fn_801C3EA4(lbl_8047C7AC, (s32)0x9AE3C66Cu);
+                    *slot = fn_801C3EA4(gEffectTable, (s32)0x9AE3C66Cu);
                 }
                 if (*slot != NULL) fn_801C42A8(*slot);
             }
@@ -3718,12 +3718,12 @@ u8* CharacterBase_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x8005CA4C
-// Sets three floats in lbl_803C54D4, then tail-calls fn_8032F1E8 on lbl_803C5498 with fn_80052638.
+// Sets three floats in lbl_803C54D4, then tail-calls fn_8032F1E8 on gCollisionRefPoints with fn_80052638.
 void fn_8005CA4C(void) {
     *(f32*)(lbl_803C54D4 + 0x0) = lbl_805FD300;
     *(f32*)(lbl_803C54D4 + 0x4) = lbl_805FD304;
     *(f32*)(lbl_803C54D4 + 0x8) = lbl_805FD300;
-    fn_8032F1E8(lbl_803C5498, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    fn_8032F1E8(gCollisionRefPoints, (void (*)(void))fn_80052638, 0, 0xC, 4);
 }
 
 // 0x8005CA88
@@ -3894,7 +3894,7 @@ s32 AiCharacter_Deactivate(u8* p, s32 arg1) {
             *(s32*)(slot + 0xC2C) = 0;
             u8* h = *(u8**)(slot + 0xC34);
             if (h != NULL) {
-                r = fn_801C3E88(lbl_8047C7AC, h);
+                r = fn_801C3E88(gEffectTable, h);
                 *(u8**)(slot + 0xC34) = NULL;
             }
             slot += 4;
@@ -5425,7 +5425,7 @@ BOOL CharacterPlayLimbAnim(void* ch, const char* name, s32 slot, s32 loop) {
         animSet = LimbNameAnimSetIndex(sub + 0x108);
     }
     char buf[0x98];
-    SysSprintf(buf, "%s_%s_%s", lbl_80389058[slot], AnimSetName(animSet), name);
+    SysSprintf(buf, "%s_%s_%s", gReactionSlotNames[slot], AnimSetName(animSet), name);
     BOOL result = 1;
     for (s32 i = 0; i < 5; i++) {
         void* s = *(void**)(c + 0xC50 + i * 4);

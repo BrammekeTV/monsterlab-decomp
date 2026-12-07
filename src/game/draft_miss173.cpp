@@ -59,7 +59,7 @@ extern f32 lbl_803466C0[];          // 0x803466C0
 extern f32 lbl_803466D0[];          // 0x803466D0
 
 extern u8  gAsyncFileQueue[];          // 0x8048A8B4 (archive handle table)
-extern u8  lbl_8048A8E0[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
+extern u8  gSirLoaderThreadBlock[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
 
 extern u8  gZlibStreamActive[];          // 0x805FB8C8 (zlib stream-active flag byte)
 extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes)
@@ -275,7 +275,7 @@ s32 fn_801AB56C(void* h, f32 dt) {
 // Returns 1 when the request is complete, 0 while it is still running.
 s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
     (void)t;
-    u8* blk = lbl_8048A8E0;
+    u8* blk = gSirLoaderThreadBlock;
     if (*(s32*)(p + 4) == 0) return 1;
     s32 mode = *(s32*)p;
     if (mode == 2 || mode == 1) {

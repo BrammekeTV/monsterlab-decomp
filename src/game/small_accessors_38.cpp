@@ -7,7 +7,7 @@ extern "C" void fn_8000B6A0(u8*, s32);
 extern "C" u8*  fn_801EF894(u8*);
 extern "C" void fn_801EE2C4(u8*);
 extern "C" void FrameFx_InitRecords(u8*);
-extern u8 lbl_803F0CF0[];
+extern u8 gFriendCodeDashedText[];
 extern u8 lbl_803F2890[];
 extern u8 lbl_804FB5F8[];
 extern u8 lbl_803589B8[];
@@ -26,7 +26,7 @@ extern u8 gFrameFx[];
 
 // Data table addresses.
 // 0x8013A010
-extern "C" u8* fn_8013A010(void) { return lbl_803F0CF0; }
+extern "C" u8* fn_8013A010(void) { return gFriendCodeDashedText; }
 
 // 0x80142ED4
 extern "C" u8* fn_80142ED4(void) { return lbl_803F2890; }

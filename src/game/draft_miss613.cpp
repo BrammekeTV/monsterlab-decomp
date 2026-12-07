@@ -27,7 +27,7 @@ extern u8 gPacketRing[];
 extern u8 gMoviePacketRing[];
 extern u8 lbl_804FB5A8[];
 extern u8 lbl_804FB5C4[];
-extern u8 lbl_80385FC0[];
+extern u8 gStrCreatedGameTrackerSema[];
 
 extern const char lbl_803827D8[];
 
@@ -42,11 +42,11 @@ extern s32 lbl_805FB990;
 extern s32 lbl_805FB994;
 extern s32 lbl_805FB9A8;
 extern s32 lbl_805FB9AC;
-extern u32 lbl_805FB9B0;
+extern u32 gEventPostCurrentSize;
 extern u32 lbl_805FB9B4;
-extern s32 lbl_805FB9B8;
+extern s32 gEventPostTotalSize;
 extern u32 lbl_805FB9BC;
-extern u32 lbl_805FB9C0;
+extern u32 gEventPostPeakSize;
 extern u32 lbl_805FB9C4;
 extern u32 lbl_805FB9C8;
 extern u32 lbl_805FB9CC;
@@ -384,7 +384,7 @@ void fn_801F5540(void) {
     }
     lbl_805F97F8 = 1;
     lbl_805F97FC = 1;
-    fn_801F5E3C(base + 0x3C4, lbl_80385FC0, 1);
+    fn_801F5E3C(base + 0x3C4, gStrCreatedGameTrackerSema, 1);
     *(s32*)(base + 0x3C0) = 0;
     fn_801F5E4C(base + 0x3C4, 0);
     for (k = 0; k < 2; k++) {
@@ -420,11 +420,11 @@ void fn_801F5540(void) {
     lbl_805FB9AC = 0;
     lbl_805FB96C = 0;
     lbl_805FB9D4 = 0;
-    lbl_805FB9B0 = 0;
+    gEventPostCurrentSize = 0;
     lbl_805FB9B4 = 0;
-    lbl_805FB9B8 = 0;
+    gEventPostTotalSize = 0;
     lbl_805FB9BC = 0;
-    lbl_805FB9C0 = 0;
+    gEventPostPeakSize = 0;
     lbl_805FB9C4 = 0;
     lbl_805FB9C8 = 0;
     lbl_805FB9CC = 0;

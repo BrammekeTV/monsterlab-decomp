@@ -22,8 +22,8 @@ extern u8 lbl_80412BC0[];
 extern u8 lbl_80388DB0[];
 extern u8 lbl_803F2088[];
 extern u8 gMonsterNameText[];
-extern u8 lbl_8047D2E8[];
-extern u8 lbl_8047D318[];
+extern u8 gUIRenderMatrix[];
+extern u8 gCameraMatrixCopy[];
 
 // 0x800A660C
 extern "C" void fn_800A660C(u8* a3) {
@@ -98,7 +98,7 @@ extern "C" u8* fn_8013E3F0(void) { return lbl_803F2088; }
 extern "C" u8* fn_8013E774(void) { return gMonsterNameText; }
 
 // 0x801D6790
-extern "C" u8* fn_801D6790(u8* cam) { return lbl_8047D2E8; }
+extern "C" u8* fn_801D6790(u8* cam) { return gUIRenderMatrix; }
 
 // 0x801D6808
-extern "C" u8* fn_801D6808(u8* cam) { return lbl_8047D318; }
+extern "C" u8* fn_801D6808(u8* cam) { return gCameraMatrixCopy; }

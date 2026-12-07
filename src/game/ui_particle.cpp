@@ -49,7 +49,7 @@ extern u8 gUIParticleEffectVtable[];          // 0x803836EC (UIParticleEffect vt
 extern u8 lbl_805F94D0[];          // 0x805F94D0 (alloc tag)
 }
 
-extern "C++" void* lbl_805FB680;    // 0x805FB680 (active camera)
+extern "C++" void* gUIActiveCamera;    // 0x805FB680 (active camera)
 
 extern "C++" s32   gScreenWidth;    // viewport width
 
@@ -523,14 +523,14 @@ s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out) {
     u8* gs = (u8*)gScreenSets;
     f32 rotYaw = *(f32*)(e + 0x90);     // f31
     f32 rotPitch = *(f32*)(e + 0x94);   // f30
-    if (lbl_805FB680 == NULL) {
+    if (gUIActiveCamera == NULL) {
         return 0;
     }
     u32 flags = *(u32*)(e + 0x64);
     if (flags & 0x20000) {
-        *(s32*)((u8*)lbl_805FB680 + 0x188) = 1;
-        fn_8016E304(lbl_805FB680);
-        u8* cam = (u8*)lbl_805FB680;   // r28
+        *(s32*)((u8*)gUIActiveCamera + 0x188) = 1;
+        fn_8016E304(gUIActiveCamera);
+        u8* cam = (u8*)gUIActiveCamera;   // r28
         f32 x = *(f32*)(e + 0x68);
         f32 y = *(f32*)(e + 0x6C);
         f32 z = *(f32*)(e + 0x70);
@@ -603,7 +603,7 @@ s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out) {
         pos[0] = (nxd * ez) + q1x;
         pos[1] = (nyd * ez) + q1y;
         pos[2] = (nzd * ez) + q1z;
-        *(s32*)((u8*)lbl_805FB680 + 0x188) = 0;
+        *(s32*)((u8*)gUIActiveCamera + 0x188) = 0;
     } else {
         f32 ex = *(f32*)(e + 0x68);
         f32 ey = *(f32*)(e + 0x6C);
@@ -637,7 +637,7 @@ s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out) {
         fn_80146180(&q, &axisB, 0.63661975f * rotYaw);
     }
     // Camera basis (right/up/forward negated as in the original) -> euler angles at e+0x17C.
-    u8* cam = (u8*)lbl_805FB680;
+    u8* cam = (u8*)gUIActiveCamera;
     f32 mat[9];
     mat[0] = -*(f32*)(cam + 0x18);
     mat[1] = -*(f32*)(cam + 0x1C);

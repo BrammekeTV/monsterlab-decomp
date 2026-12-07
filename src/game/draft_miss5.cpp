@@ -54,7 +54,7 @@ extern const char gEmptyString[];          // 0x805F8200 (empty string)
 extern u8   lbl_803C4298[];                // 0x803C4298
 extern u8   lbl_80413400[];                // 0x80413400 (pointer-sized results)
 extern u32  gPadWords[];                // 0x80413410 (pad button word, 4 channels)
-extern u32  lbl_80413420[];                // 0x80413420 (pad button word, 4 channels)
+extern u32  gPadButtonWords[];                // 0x80413420 (pad button word, 4 channels)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (lightning manager)
 
 extern u8   gHashCompoundTaskCached;                  // 0x805FB1B8 (CompoundTask hash cached)
@@ -282,7 +282,7 @@ s32 LightningGetInventoryPos(void) {
 // Pad buttons newly pressed on channel arg0 (0..3), 0 for other channels.
 u32 PadGetButtons(s32 arg0) {
     if (arg0 < 0 || arg0 >= 4) return 0;
-    return lbl_80413420[arg0];
+    return gPadButtonWords[arg0];
 }
 
 // 0x801B9B98

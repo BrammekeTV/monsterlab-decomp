@@ -45,7 +45,7 @@ void   TrackPieceGroups_Build(u8* self, u8* tbl, s32 n);                        
 
 extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)
 
-extern u8 lbl_803C6B60[];
+extern u8 gAstralObstacleList[];
 }
 
 extern "C++" s32 gZoneResourceSize;      // 0x805FB94C
@@ -802,7 +802,7 @@ void AstralRift_SpinRings(u8* arg0, f32 dt) {
 // Counts the astral obstacles of the second zone into +0x14, allocates the pointer array at +0x10
 // and fills it, flagging each (0x400000), running its virtual +0x18 hook and clearing byte +0x270.
 void AstralObstacleList_Collect(u8* self) {
-    TrackPieceGroups_Build(self, lbl_803C6B60, 6);
+    TrackPieceGroups_Build(self, gAstralObstacleList, 6);
     *(s32*)(self + 0x14) = 0;
     u8* res = ZoneRes(1);
     s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);

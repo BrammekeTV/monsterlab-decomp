@@ -29,7 +29,7 @@ extern u8 gGame[];   // 0x803B53A0
 extern u8 gWorldState[];   // 0x803E6D00
 
 extern u8 gParticleEffectMgr[];   // effect manager
-extern u8 lbl_8047C7AC[];
+extern u8 gEffectTable[];
 
 extern f32 lbl_805FCEF8, lbl_805FD0E0, lbl_805FD300;
 extern f32 lbl_805FD318, lbl_805FD368, lbl_805FD378, lbl_805FD37C;
@@ -81,7 +81,7 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
     for (s32 i = 0; i < *(s32*)(owner2 + 0x114); i++) {
         u8* slot = *(u8**)(p + 0x81C + i * 4);
         if (slot != NULL) {
-            fn_801C3E94(lbl_8047C7AC, slot);
+            fn_801C3E94(gEffectTable, slot);
             *(u8**)(p + 0x81C + i * 4) = NULL;
         }
     }

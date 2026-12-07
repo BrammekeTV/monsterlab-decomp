@@ -69,7 +69,7 @@ extern s32 gScreenHeight;
 extern s32 gScreenWidth;
 
 extern u8  gScreenSize[];          // 0x80412BE0 (static record)
-extern f32 lbl_804FDA40[];          // 0x804FDA40 (quad vertex data)
+extern f32 gHomeButtonIconQuad[];          // 0x804FDA40 (quad vertex data)
 extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (audio stream state)
 extern u8  gAudioAlarm[];          // 0x8051E600 (alarm)
 extern u8  lbl_8051E680[];          // 0x8051E680
@@ -228,20 +228,20 @@ void Movie_DrawBackdrop(void) {
     GXInitTexObjCI(sp28, *(void**)(t + 0x1C), *(u16*)(t + 0x4), *(u16*)(t + 0x6), *(u8*)(t + 0x14), 0, 0, 0, 0);
     GXLoadTexObj(sp28, 0);
     GXBegin(0x80, 4, 4);
-    GXWGFifo._f32 = lbl_804FDA40[0];
-    GXWGFifo._f32 = lbl_804FDA40[1];
+    GXWGFifo._f32 = gHomeButtonIconQuad[0];
+    GXWGFifo._f32 = gHomeButtonIconQuad[1];
     GXWGFifo._f32 = 0.0f;
     GXWGFifo._f32 = 0.0f;
-    GXWGFifo._f32 = lbl_804FDA40[2];
-    GXWGFifo._f32 = lbl_804FDA40[3];
+    GXWGFifo._f32 = gHomeButtonIconQuad[2];
+    GXWGFifo._f32 = gHomeButtonIconQuad[3];
     GXWGFifo._f32 = 1.0f;
     GXWGFifo._f32 = 0.0f;
-    GXWGFifo._f32 = lbl_804FDA40[4];
-    GXWGFifo._f32 = lbl_804FDA40[5];
+    GXWGFifo._f32 = gHomeButtonIconQuad[4];
+    GXWGFifo._f32 = gHomeButtonIconQuad[5];
     GXWGFifo._f32 = 1.0f;
     GXWGFifo._f32 = 1.0f;
-    GXWGFifo._f32 = lbl_804FDA40[6];
-    GXWGFifo._f32 = lbl_804FDA40[7];
+    GXWGFifo._f32 = gHomeButtonIconQuad[6];
+    GXWGFifo._f32 = gHomeButtonIconQuad[7];
     GXWGFifo._f32 = 0.0f;
     GXWGFifo._f32 = 1.0f;
 }

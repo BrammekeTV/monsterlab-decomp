@@ -7,7 +7,7 @@
 #include <math.h>
 
 extern "C" {
-extern u8  lbl_80348950[];    // 0x80348950
+extern u8  gTexAddressTable[];    // 0x80348950
 extern u8  lbl_80348A10[];    // 0x80348A10
 extern u32 gTexFormatTable;      // 0x80348AD0 (u32 table, indexed by the texture format byte)
 extern s32 lbl_80348FB0[];    // 0x80348FB0 (per texture slot: base BP register of the texture-unit block)
@@ -15,7 +15,7 @@ extern s32 lbl_80348FD0[];    // 0x80348FD0 (per tev-stage pair: base BP registe
 extern s32 gCachedTexImageAddr[8];   // 0x8040ADF0 (cached texture image address per slot)
 extern s32 gCachedTlutIndex[8];   // 0x8040AE10 (cached tlut/format index per slot)
 extern f32 lbl_805F9208;      // 0x805F9208
-extern s32 lbl_805F920C;      // 0x805F920C
+extern s32 gMatrixBuildFlags;      // 0x805F920C
 extern s32 gTextureLoadCounter;      // 0x805FB4B0 (texture load counter)
 extern u8  gGXShadowMask;      // 0x805FB50D (GX shadow flags byte)
 }
@@ -98,7 +98,7 @@ s32 fn_8017B9BC(u8* cur, void* unused, u8* prev, u8* extra) {
     s32 i;
 
     lbl_805F9208 = F32At(cur, 0xCF0);
-    lbl_805F920C = S32At(cur, 0xCF4);
+    gMatrixBuildFlags = S32At(cur, 0xCF4);
 
     // Eight position matrices (3x4): sent when present, identity when only the old state had one.
     for (i = 0; i < 8; i++) {
@@ -196,7 +196,7 @@ s32 fn_8017B9BC(u8* cur, void* unused, u8* prev, u8* extra) {
             s32 second = *(s32*)(lbl_80348A10 + tblOfs);
             BpWrite((u32)(U16At(tex, 0x8) - 1) | ((u32)(U16At(tex, 0xA) - 1) << 10) |
                     ((u32)(base + 0x88) << 24) | ((u32)U8At(tex, 0x14) << 20));
-            BpWrite((*(u32*)(lbl_80348950 + tblOfs) >> 5) | ((u32)(base + 0x8C) << 24) | 0xD0000u | 0x8000u);
+            BpWrite((*(u32*)(gTexAddressTable + tblOfs) >> 5) | ((u32)(base + 0x8C) << 24) | 0xD0000u | 0x8000u);
             if (second >= 0) {
                 BpWrite(((u32)second >> 5) | 0xD0000u | 0x8000u | ((u32)(base + 0x90) << 24));
             } else {

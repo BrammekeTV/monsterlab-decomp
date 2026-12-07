@@ -4,7 +4,7 @@
 #include "game/part.h"
 
 extern "C++" void* gEventMgr;           // 0x805FB6C8
-extern u8* lbl_805FB830;                // 0x805FB830 (list of queued beam records)
+extern u8* gQueuedBeamRecords;                // 0x805FB830 (list of queued beam records)
 extern s32 gAudioBusy;                // 0x805FBAE0 (audio busy flag)
 extern u8 gSoundTable[];               // 0x80524E28 (sound table, 0x60 entries of 0x58 bytes)
 extern u8 gInputLock[];               // 0x8047C7D8
@@ -147,16 +147,16 @@ s32 fn_80187704(u8* table, s32 idx) {
 }
 
 // 0x801D87B4
-// Queues one beam record (from, dir, colour, a, len, radius) on lbl_805FB830, creating the
+// Queues one beam record (from, dir, colour, a, len, radius) on gQueuedBeamRecords, creating the
 // list on first use. The view argument is not read by the function.
 void fn_801D87B4(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius) {
-    if (lbl_805FB830 == NULL) {
-        lbl_805FB830 = (u8*)MemAllocDefault(0x2C);
-        if (lbl_805FB830 != NULL) {
-            NodePool_Construct(lbl_805FB830, 0x28, 4, 8, 1);
+    if (gQueuedBeamRecords == NULL) {
+        gQueuedBeamRecords = (u8*)MemAllocDefault(0x2C);
+        if (gQueuedBeamRecords != NULL) {
+            NodePool_Construct(gQueuedBeamRecords, 0x28, 4, 8, 1);
         }
     }
-    u8* p = (u8*)fn_801EB94C(lbl_805FB830);
+    u8* p = (u8*)fn_801EB94C(gQueuedBeamRecords);
     if (p != NULL) {
         *(f32*)(p + 0x0) = from[0];
         *(f32*)(p + 0x4) = from[1];

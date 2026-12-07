@@ -24,8 +24,8 @@ f64   fn_8033F204(f64 x);                                          // 0x8033F204
 extern u8* lbl_805FB5D8;      // 0x805FB5D8 (single light override, or NULL)
 extern u8  lbl_80412B20[];    // 0x80412B20 (static record)
 extern u8  gSgDrawStats[];    // 0x804129E8 (draw statistics)
-extern u8  lbl_80401000[];    // 0x80401000
-extern u8  lbl_8055C978[];    // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
+extern u8  gSkinnedViewMatrix[];    // 0x80401000
+extern u8  gListenerPos[];    // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
 extern u8  gListenerForward[];    // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
 extern u8  gListenerUp[];    // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
 extern u8  gListenerPosValid[];    // 0x805FBBB4 (listener-position valid flag per id)
@@ -172,19 +172,19 @@ void fn_801873C0(u8* arg0, s32 arg1, s32 arg2) {
     if (arg1 != 0) {
         fn_801870AC(*(s32*)(arg0 + 0x1C), arg0 + 0x28, arg1, flags);
     } else if (flags == 0x20) {
-        fn_80185C98(m, lbl_80401000, 1, 0);
+        fn_80185C98(m, gSkinnedViewMatrix, 1, 0);
         GXWGFifo._u8 = 0x10;
         GXWGFifo._u16 = 8;
         GXWGFifo._u16 = 0x400;
         for (s32 i = 0; i < 9; i++) GXWGFifo._f32 = m[i];
     } else if (flags == 0x40) {
-        fn_80185F1C(m, lbl_80401000, 1, 0);
+        fn_80185F1C(m, gSkinnedViewMatrix, 1, 0);
         GXWGFifo._u8 = 0x10;
         GXWGFifo._u16 = 0xB;
         GXWGFifo._u16 = 0x78;
         for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = m[i];
     } else if (flags == 0x60) {
-        fn_80186E1C(m, lbl_80401000, 1, 0);
+        fn_80186E1C(m, gSkinnedViewMatrix, 1, 0);
         GXWGFifo._u8 = 0x10;
         GXWGFifo._u16 = 0xB;
         GXWGFifo._u16 = 0x78;
@@ -216,7 +216,7 @@ void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
     if (arg0 == NULL || arg1 == NULL || arg2 == NULL) {
         return;
     }
-    f32* pos = (f32*)lbl_8055C978;
+    f32* pos = (f32*)gListenerPos;
     f32* fwdTab = (f32*)gListenerForward;
     f32 ox = *(f32*)(arg0 + 0x18);
     f32 oy = *(f32*)(arg0 + 0x1C);

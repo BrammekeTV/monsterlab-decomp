@@ -172,7 +172,7 @@ void  Token_StartMove(u8* p, void* a, f32 f);                           // 0x800
 
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
-extern f32   lbl_80347250[];        // per-difficulty float table
+extern f32   gSpiritDrumsDifficultyTable[];        // per-difficulty float table
 
 extern s32 lbl_80347BF8[];        // 0x80347BF8 (+0: keys[10], +0x78: sound B[10], +0xF0: sound A[10])
 
@@ -622,7 +622,7 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
 // 0x80077820
 // For each of 4 slots whose list (XSpiritDrumSongReader_GetRowEvents(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
 // is non-empty, calls Token_StartMove(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
-// lbl_80347250[RaySceneTest(slot object)] / arg0->0xC.
+// gSpiritDrumsDifficultyTable[RaySceneTest(slot object)] / arg0->0xC.
 void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
     u8* obj = fn_8006FBDC();
     if (obj != NULL && fn_8006FBFC(obj) == 1) {
@@ -638,7 +638,7 @@ void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
                 case 2: idx = 1; break;
                 case 3: idx = 2; break;
             }
-            f32 rate = lbl_80347250[RaySceneTest(sub)] / *(f32*)(arg0 + 0xC);
+            f32 rate = gSpiritDrumsDifficultyTable[RaySceneTest(sub)] / *(f32*)(arg0 + 0xC);
             for (u32 j = 0; j < *(u32*)(list + 0x1000); j++) {
                 u8* r = fn_80075964(obj, idx);
                 Token_StartMove(r, sub + 0x20C, rate);

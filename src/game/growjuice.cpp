@@ -111,7 +111,7 @@ void  fn_801C3E7C(u8* tbl, void* handle);                           // 0x801C3E7
 void   fn_801C3E88(u8* tbl, void* handle);                           // 0x801C3E88
 }
 
-extern u8    lbl_8047C7AC[];        // 0x8047C7AC (handle table)
+extern u8    gEffectTable[];        // 0x8047C7AC (handle table)
 
 extern "C" {
 u32     RandomU32(void);                                                                 // 0x80143460
@@ -1436,7 +1436,7 @@ void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
         *(f32*)(*(u8**)(arg0 + 0x290) + 0x390) = 0.0f;
         h = *(u8**)(arg0 + 0x290);
         fn_801C4B90(h, hi, lo, 0, 0, *(u32*)(*(u8**)h + 4));
-        fn_801C3E7C(lbl_8047C7AC, *(void**)(arg0 + 0x290));
+        fn_801C3E7C(gEffectTable, *(void**)(arg0 + 0x290));
         *(void**)(arg0 + 0x290) = NULL;
         return;
     }
@@ -1448,7 +1448,7 @@ void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
         lo[1] = *(f32*)(arg0 + 0x280) - *(f32*)(arg0 + 0x29C);
         lo[2] = *(f32*)(arg0 + 0x284) - *(f32*)(arg0 + 0x2A0);
         fn_801C5CC0(*(u8**)(arg0 + 0x294), hi, lo);
-        fn_801C3E88(lbl_8047C7AC, *(void**)(arg0 + 0x294));
+        fn_801C3E88(gEffectTable, *(void**)(arg0 + 0x294));
         *(void**)(arg0 + 0x294) = NULL;
     }
 }

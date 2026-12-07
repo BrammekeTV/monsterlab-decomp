@@ -22,7 +22,7 @@ void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        
 
 extern f32  lbl_805FD650;          // float constant (lower clamp)
 extern f32  lbl_80347280[];        // float table indexed by RaySceneTest
-extern void* lbl_805FB4A0;         // particle pool block pointer
+extern void* gParticlePoolBlock;         // particle pool block pointer
 extern s32  gDrawSyncCount;          // dispatch table count
 extern u8   gDrawSyncKeys[];        // dispatch table keys
 extern u8   gDrawSyncHandlers[];        // dispatch table handlers
@@ -67,9 +67,9 @@ void fn_800765D0(u8* arg0, s32 arg1) {
 void fn_80148314(s32 arg0, u8* arg1) {
     s32 i = 0;
     s32 off = 0;
-    lbl_805FB4A0 = fn_8032F028(MemAllocSmall(0x80), (void*)fn_801483CC, (void*)WiiInputHistory_Delete, 0x1C, 4);
+    gParticlePoolBlock = fn_8032F028(MemAllocSmall(0x80), (void*)fn_801483CC, (void*)WiiInputHistory_Delete, 0x1C, 4);
     do {
-        u8* e = (u8*)lbl_805FB4A0 + off;
+        u8* e = (u8*)gParticlePoolBlock + off;
         *(s32*)(e + 0xC) = arg0;
         *(void**)(e + 0x4) = MemAllocSmall(arg0 * 0x84);
         i += 1;

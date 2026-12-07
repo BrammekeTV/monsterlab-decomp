@@ -119,7 +119,7 @@ extern u8* lbl_805FB158;     // 0x805FB158
 extern u8* lbl_805FB160;     // 0x805FB160
 extern u8* lbl_805FB164;     // 0x805FB164
 extern u8 __files[];         // 0x803B4978
-extern char lbl_803587F0[];  // 0x803587F0 (menu label strings)
+extern char gCombatOMaticMenuLabels[];  // 0x803587F0 (menu label strings)
 extern char lbl_805F85A0[];  // 0x805F85A0 (" ")
 extern u8* lbl_805FB078[];   // 0x805FB078
 extern u8* lbl_805FB080[];   // 0x805FB080

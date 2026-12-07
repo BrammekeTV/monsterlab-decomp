@@ -83,7 +83,7 @@ extern u8 gGame[];
 extern u8 gVideo[];
 extern u8 gAudio[];
 extern void* gEventMgr;
-extern u8 lbl_805F8270[];
+extern u8 gStrHanging[];
 extern f32 lbl_805FC890;
 extern f32 lbl_805FC8B0;
 extern f32 lbl_805FEB04;
@@ -113,7 +113,7 @@ void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_800
     if (lbl_805FAF78 == 0) return;
     u8* t = *(u8**)lbl_805FAF78;
     if (t == 0) return;
-    CharacterPlayLimbAnim(t, (char*)lbl_805F8270, 0, 1);
+    CharacterPlayLimbAnim(t, (char*)gStrHanging, 0, 1);
 }
 
 // 0x8001E7AC

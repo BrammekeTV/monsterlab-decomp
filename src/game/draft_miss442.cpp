@@ -13,7 +13,7 @@ extern "C" {
 void   QuatFromMtx(Quat* out, const f32 m[12]);                  // 0x801456E4
 
 extern u8  jumptable_803597C0[];    // 0x803597C0 (+0x40: four Vec3 corner points)
-extern f32 lbl_803C5498[12];        // 0x803C5498 (four Vec3 points, transformed in place)
+extern f32 gCollisionRefPoints[12];        // 0x803C5498 (four Vec3 points, transformed in place)
 extern f32 lbl_803C54C8[3];         // 0x803C54C8
 
 extern f32 lbl_805FB108;            // 0x805FB108
@@ -25,13 +25,13 @@ extern u8  lbl_805FB110;            // 0x805FB110
 extern "C" {
 
 // 0x80054B48
-// Places a collision shape's four reference points (lbl_803C5498) in the world: builds a 3x3
+// Places a collision shape's four reference points (gCollisionRefPoints) in the world: builds a 3x3
 // matrix plus translation from the shape record arg1 (kind 4: axis-aligned box, kind 7: oriented
 // box with rotation matrix at +0x3C and half extents at +0x6C, else identity), transforms the
 // points by it, stores the shape position (arg0) and the two extra floats.
 void CollisionShape_PlaceRefPoints(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
     const f32* tbl = (const f32*)(jumptable_803597C0 + 0x40);
-    for (s32 i = 0; i < 12; ++i) lbl_803C5498[i] = tbl[i];
+    for (s32 i = 0; i < 12; ++i) gCollisionRefPoints[i] = tbl[i];
 
     f32 m[12];   // 3x3 matrix (row-major, 9 floats) followed by the translation
     switch (*(s32*)(arg1 + 0xC)) {
@@ -83,7 +83,7 @@ void CollisionShape_PlaceRefPoints(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
     }
 
     for (s32 i = 0; i < 4; ++i) {
-        f32* p = lbl_803C5498 + i * 3;
+        f32* p = gCollisionRefPoints + i * 3;
         f32 x = p[0], y = p[1], z = p[2];
         p[0] = m[9] + (m[6] * z + (m[0] * x + m[3] * y));
         p[1] = m[10] + (m[7] * z + (m[1] * x + m[4] * y));

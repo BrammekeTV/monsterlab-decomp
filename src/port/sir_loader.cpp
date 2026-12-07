@@ -1430,7 +1430,7 @@ static SirError ActionRecordsPlan(ImagePlan* plan, const u8* image, u32 imageSiz
 // ---- effect definitions (header slots 0x82C-0x840) and the two pools of slots 0x10 and 0x418
 //
 // GameSession_Start (the start of a level load) hands both tables to their managers: {count 0x82C,
-// entries 0x830, sorted flag 0x834} to gEffectEntryList and {0x838, 0x83C, 0x840} to lbl_8047C7AC. It
+// entries 0x830, sorted flag 0x834} to gEffectEntryList and {0x838, 0x83C, 0x840} to gEffectTable. It
 // stores the manager in every entry and sets up the entry's pools with fn_801EB908. An effect
 // instance keeps its definition at +0, so the fields are read as *(*(node) + off).
 

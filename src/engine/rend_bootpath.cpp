@@ -12,7 +12,7 @@ extern f32 lbl_80401030[6];             // 0x80401030: projection as GX takes it
 extern f32 lbl_805F9220;                // 0x805F9220: projection near
 extern f32 lbl_805F9224;                // 0x805F9224: projection far
 extern u8  lbl_805F9230;                // 0x805F9230: cleared when the projection changes
-extern s32 lbl_805FB4B8;                // 0x805FB4B8: projection type (1 = orthographic)
+extern s32 gProjectionType;                // 0x805FB4B8: projection type (1 = orthographic)
 extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 }
 
@@ -26,7 +26,7 @@ extern "C" void fn_801567CC(f32 halfX, f32 halfY, f32 n, f32 f) {
     lbl_80401030[1] = 0.0f;
     lbl_80401030[2] = 1.0f / halfY;
     lbl_80401030[3] = 0.0f;
-    lbl_805FB4B8 = 0;
+    gProjectionType = 0;
     lbl_80401030[4] = (2.0f * n) / (n - f);
     lbl_80401030[5] = (f * n) / (n - f);
 
@@ -101,7 +101,7 @@ extern "C" void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     lbl_805F9230 = 0;
     lbl_805F9220 = n;
     lbl_805F9224 = farZ;
-    lbl_805FB4B8 = 1;
+    gProjectionType = 1;
     lbl_80401030[0] = 2.0f / (r - l);
     lbl_80401030[2] = 2.0f / (t - b);
     lbl_80401030[1] = -(r + l) / (r - l);

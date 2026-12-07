@@ -28,7 +28,7 @@ extern s32 lbl_805FB0B0[];           // 0x805FB0B0
 
 extern const u32 gBattleHudElementHashes[];     // 0x805F8630 (HUD element hashes)
 
-extern const u32 lbl_80358A08[];     // 0x80358A08 (HUD animation hashes)
+extern const u32 gBattleHudAnimHashes[];     // 0x80358A08 (HUD animation hashes)
 }
 
 extern void* gScreenSets;            // 0x805FB654
@@ -1052,7 +1052,7 @@ void BattleHudSetTurn(s32 side, BOOL on) {
     void* el = ScreenSetFindElement(set, gBattleHudElementHashes[side]);
     if (el != NULL && on != lbl_805FB0B0[side] && (on == 1 || BattleHud_SetActionLabel(side) != 0)) {
         lbl_805FB0B0[side] = on;
-        UIPlayAnim(el, lbl_80358A08[side * 2 + on]);
+        UIPlayAnim(el, gBattleHudAnimHashes[side * 2 + on]);
     }
 }
 
@@ -1342,7 +1342,7 @@ u8*   fn_80216658(GameDb* db, s32 key);                              // 0x802166
 
 void  SaveCountFullFieldRepairs(u8* save, s32 n);                                  // 0x80229030
 
-extern const s32 lbl_80347A60[];     // 0x80347A60 (limb index -> emitter id)
+extern const s32 gLimbEmitterIds[];     // 0x80347A60 (limb index -> emitter id)
 
 extern const u32 gEmitterIdHash[];     // 0x803881B4 (emitter id -> emitter)
 }
@@ -1415,7 +1415,7 @@ s32    fn_80216754(GameDb* db, u32 key);                              // 0x80216
 
 extern u8  gParticleEffectMgr[];               // 0x8047C760 (effect manager)
 
-extern s32 lbl_805FB1C4;                 // 0x805FB1C4
+extern s32 gLookAtTarget;                 // 0x805FB1C4
 
 void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
 
@@ -1523,7 +1523,7 @@ u8*   GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0
 
 void  ReactionBuildForActionRow(char* out, s32 limb, void* fighter, s32 action);  // 0x8021570C
 
-extern const char* const lbl_80389058[];   // 0x80389058 (reaction slot name table)
+extern const char* const gReactionSlotNames[];   // 0x80389058 (reaction slot name table)
 
 void Prop_Teardown(u8* p);
 }
@@ -1984,7 +1984,7 @@ void AttackSequence_Finish(u8* arg0) {
     *(f32*)(arg0 + 0x40) = lbl_805FD200;
     gBattleMirrorY = 0;
     gBattleMirrorX = 0;
-    lbl_805FB1C4 = 0;
+    gLookAtTarget = 0;
     BattleListener_Done(arg0);
 }
 
@@ -2266,7 +2266,7 @@ s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2) {
     u8* o = (u8*)obj;
     s32 found = -1;
     for (s32 i = 0; i < 5; i++) {
-        if (fn_80338BC0((char*)name, (char*)lbl_80389058[i]) != NULL) found = i;
+        if (fn_80338BC0((char*)name, (char*)gReactionSlotNames[i]) != NULL) found = i;
     }
     typedef u8* (*GetFn)(u8*);
     GetFn get = *(GetFn*)(*(u8**)o + 0xcc);
@@ -2298,7 +2298,7 @@ s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2) {
             }
         }
         const char* animName = AnimSetName(setIdx);
-        SysSprintf(buf, "%s_%s_s_%s", lbl_80389058[slotIdx], animName, name);
+        SysSprintf(buf, "%s_%s_s_%s", gReactionSlotNames[slotIdx], animName, name);
     } else {
         SysSprintf(buf, "%s", name);
     }
@@ -2473,7 +2473,7 @@ BOOL LimbUpdateFall(void* limb, f32 dt) {
     *(f32*)(rec + 0x44) = stored;
     BOOL done = (left < 0.0f);
     if (done) {
-        lbl_805FB1C4 = 0;
+        gLookAtTarget = 0;
         s32 idx = (s32)AttachedEffects_FindRecord(l + 0x94, lbl_8035916C[emitter]);
         if (idx >= 0) AttachedEffects_RemoveById(l + 0x94, idx, 0x5F73A0E4u, 0);
         *(u8*)(l + 0x38F) = 0;

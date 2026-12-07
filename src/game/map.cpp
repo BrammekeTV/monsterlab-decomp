@@ -122,7 +122,7 @@ void    InterpolateQuaternionTask_DefaultSetQuaternionCallback(void);
 
 extern u8  lbl_80385CE8[];      // 0x80385CE8 (script callback name table)
 
-extern u8  lbl_804DD0C8[];      // 0x804DD0C8 (vector3 interpolate ids)
+extern u8  gInterpVec3ScriptIds[];      // 0x804DD0C8 (vector3 interpolate ids)
 
 extern u8  gInterpQuatScriptIds[];      // 0x804DD0D4 (quaternion interpolate ids)
 
@@ -3325,11 +3325,11 @@ void* TaskList_FindByKey(void* p, u32 key, s32 mask) {
 // Registers the vector3 interpolate script callbacks and stores their ids.
 // 0x801E9DB8
 void RegisterInterpolateVector3TaskScripts(void) {
-    *(s32*)(lbl_804DD0C8 + 4) = RegisterScriptFunc((const char*)lbl_80385CE8, 0xB,
+    *(s32*)(gInterpVec3ScriptIds + 4) = RegisterScriptFunc((const char*)lbl_80385CE8, 0xB,
                                                    (void*)InterpolateVector3Task_Update_LERP);
-    *(s32*)(lbl_804DD0C8 + 8) = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x24), 0xB,
+    *(s32*)(gInterpVec3ScriptIds + 8) = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x24), 0xB,
                                                    (void*)InterpolateVector3Task_Update_SLERP);
-    *(s32*)(lbl_804DD0C8 + 0) = *(s32*)(lbl_804DD0C8 + 4);
+    *(s32*)(gInterpVec3ScriptIds + 0) = *(s32*)(gInterpVec3ScriptIds + 4);
     lbl_805FB8E0 = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x4C), 0x90,
                                       (void*)InterpolateVector3Task_DefaultSetVector3Callback);
 }
@@ -3385,7 +3385,7 @@ void InterpVec3Task_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e,
         if (t0 > -0.0001f && t0 < 0.0001f) t0 = 0.0001f;
         *(f32*)(task + 0x0) = 1.0f / t0;
     }
-    s32 idx = *(s32*)(lbl_804DD0C8 + a * 4);
+    s32 idx = *(s32*)(gInterpVec3ScriptIds + a * 4);
     *(void**)(task + 0x6c) = gScriptFuncs[idx].fn;
     if (e != -1) {
         if (gScriptFuncs[e].type != 0xF) e = -1;

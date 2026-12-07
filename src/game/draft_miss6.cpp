@@ -144,7 +144,7 @@ extern u8   gWorldState[];               // 0x803E6D00 (first word points to the
 extern const char gUIStrCursorNotDefined[];        // 0x80381318 (log: cursor not defined)
 extern const char gUIStringBlock[];        // 0x80381868 (UI script log strings)
 
-extern const u32  lbl_80358A08[];        // 0x80358A08 (HUD animation hashes)
+extern const u32  gBattleHudAnimHashes[];        // 0x80358A08 (HUD animation hashes)
 extern const u32  gSelectionHudNotReadyEvents[];        // 0x805F85E8 (UI events sent while an action is not ready)
 extern const u32  gBattleHudElementHashes[];        // 0x805F8630 (HUD element hashes)
 
@@ -206,7 +206,7 @@ void ShowSelectionHUD(void) {
         void* el = ScreenSetFindElement(cur, gBattleHudElementHashes[0]);
         if (el != NULL && lbl_805FB0B0[0] != 1) {
             lbl_805FB0B0[0] = 1;
-            UIPlayAnim(el, lbl_80358A08[1]);
+            UIPlayAnim(el, gBattleHudAnimHashes[1]);
         }
     }
     cur = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -214,7 +214,7 @@ void ShowSelectionHUD(void) {
         void* el = ScreenSetFindElement(cur, gBattleHudElementHashes[1]);
         if (el != NULL && lbl_805FB0B0[1] != 1) {
             lbl_805FB0B0[1] = 1;
-            UIPlayAnim(el, lbl_80358A08[3]);
+            UIPlayAnim(el, gBattleHudAnimHashes[3]);
         }
     }
 

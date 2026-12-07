@@ -29,7 +29,7 @@ extern u8   lbl_805FB1A1;           // 0x805FB1A1
 extern u8   lbl_805FB1A4[];         // 0x805FB1A4
 extern u8   gBattleMirrorY;           // 0x805FB1C0 (mirror Y)
 extern u8   gBattleMirrorX;           // 0x805FB1C1 (mirror X)
-extern u8*  lbl_805FB1C4;           // 0x805FB1C4 (optional look-at target object, +4 = position)
+extern u8*  gLookAtTarget;           // 0x805FB1C4 (optional look-at target object, +4 = position)
 
 }
 
@@ -147,8 +147,8 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
     f32 targetX = tx + *(f32*)(pos + 0x0);
     f32 targetY = ty + *(f32*)(pos + 0x4);
     f32 targetZ = tz + *(f32*)(pos + 0x8);
-    if (lbl_805FB1C4 != NULL) {
-        u8* tp = *(u8**)(lbl_805FB1C4 + 0x4);
+    if (gLookAtTarget != NULL) {
+        u8* tp = *(u8**)(gLookAtTarget + 0x4);
         targetX = *(f32*)(tp + 0x0);
         targetY = *(f32*)(tp + 0x4);
         targetZ = *(f32*)(tp + 0x8);

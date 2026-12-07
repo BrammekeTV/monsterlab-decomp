@@ -103,7 +103,7 @@ void GXSetNumIndStages(s32 count);
 void GXFlush(void);
 extern u8  gPassStateRecords[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (fn_80182A1C makes them)
 extern s32 lbl_805FB4C8;      // 0x805FB4C8 (render budget)
-extern u8  lbl_80401000[];    // 0x80401000: the view matrix the skinned draws start from
+extern u8  gSkinnedViewMatrix[];    // 0x80401000: the view matrix the skinned draws start from
 extern s32 lbl_805FB4C4;      // 0x805FB4C4 (display list write offset): the skinned pass's matrices go there
 extern s32 lbl_805FB4CC;      // 0x805FB4CC (display list bytes left)
 extern u8* lbl_805FB4D0;      // 0x805FB4D0 (base of the open display list)
@@ -294,7 +294,7 @@ void LoadMatrix(const f32* view, const f32* model) {
     XfF(0x400, n, 9);
     f32* pal = (f32*)(uintptr_t)kPalette;
     for (u32 i = 0; i < kPaletteSize / 0x30; i++) memcpy(pal + i * 12, m, sizeof(m));
-    memcpy(lbl_80401000, m, sizeof(m));
+    memcpy(gSkinnedViewMatrix, m, sizeof(m));
 }
 
 // The posed items' matrix palettes, the tool's own: the block an item has in the file (+0x38) can be smaller than

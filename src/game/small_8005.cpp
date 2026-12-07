@@ -18,11 +18,11 @@ extern "C++" void* gEventMgr;               // 0x805FB6C8
 extern void* gStringTable2;           // 0x805FB90C
 extern u8    lbl_803C2A20[];          // block holding the GameDb pointer at +0xDC8
 extern u8    lbl_803C4298[];          // level info block
-extern u8    lbl_803C53E8[];          // 0x80-byte text scratch buffer
+extern u8    gTextVarScratch[];          // 0x80-byte text scratch buffer
 extern void* gActiveConversation;            // active conversation object
 extern void* gConversationVoiceHandle;            // pending conversation voice SFX handle
 extern u32   gConversationFlags;            // conversation state flags
-extern u8    lbl_805FB0E2;            // player option flag
+extern u8    gPlayerOptionFlag;            // player option flag
 extern s32   gConversationNpcLineId;            // NPC line id
 extern s32   gConversationNameId;            // name id
 extern u8    gGameDbReleased;            // one-shot flag for the GameDb release
@@ -74,7 +74,7 @@ void set_conversation_reg(s32 idx, s32 value) {
 // 0x8005078C
 // Shows a player option string: choice 1 uses the first text id, anything else the second.
 void SetPlayerOption(s32 a0, u32 a1) {
-    lbl_805FB0E2 = 1;
+    gPlayerOptionFlag = 1;
     u32 textId = (a0 == 1) ? 0xB3EF541Eu : 0x2AE605A4u;
     UIText_SetString_TextID(textId, a1);
 }
@@ -186,38 +186,38 @@ void ShowEventPopup(s32 /*r3: overwritten before use*/, u32 a1) {
 // Writes the current monster's name into the scratch buffer and returns it.
 u8* TextVar_MonsterName(void) {
     u8* m = SaveGetCurrentMonster((u8*)lbl_805FBBE0);
-    MonsterGetName(m, (char*)lbl_803C53E8, 0x20);
-    return lbl_803C53E8;
+    MonsterGetName(m, (char*)gTextVarScratch, 0x20);
+    return gTextVarScratch;
 }
 
 // 0x80052200
 // Clears the scratch buffer, then fills it via fn_8033B310 with the number of save blocks still
 // needing to be freed. Returns the buffer.
 u8* TextVar_SaveBlocksNeeded(void) {
-    memset(lbl_803C53E8, 0, 0x80);
+    memset(gTextVarScratch, 0, 0x80);
     s32 n = SaveManager_GetNumBlocksNeededToBeFreed();
-    fn_8033B310(n, lbl_803C53E8, 10);
-    return lbl_803C53E8;
+    fn_8033B310(n, gTextVarScratch, 10);
+    return gTextVarScratch;
 }
 
 // 0x8005224C
 // Clears the scratch buffer and fills it with the difference between the gLab counter at +0x68
 // and the save block counter at +0x128. Returns the buffer.
 u8* fn_8005224C(void) {
-    memset(lbl_803C53E8, 0, 0x80);
+    memset(gTextVarScratch, 0, 0x80);
     s32 v = 0;
     if (gLab != 0) {
         v = *(s32*)((u8*)gLab + 0x68) - *(s32*)((u8*)lbl_805FBBE0 + 0x128);
     }
-    fn_8033B310(v, lbl_803C53E8, 10);
-    return lbl_803C53E8;
+    fn_8033B310(v, gTextVarScratch, 10);
+    return gTextVarScratch;
 }
 
 // 0x800522B8
 // Writes the build string into the scratch buffer and returns it.
 u8* TextVar_BuildString(void) {
-    GetBuildString((char*)lbl_803C53E8);
-    return lbl_803C53E8;
+    GetBuildString((char*)gTextVarScratch);
+    return gTextVarScratch;
 }
 
 // 0x8005230C

@@ -20,7 +20,7 @@ void  UIDebugLog(const char* fmt, ...);                                         
 
 extern const char lbl_80382208[];    // 0x80382208 (log strings)
 
-extern f32        lbl_80413390[12];  // 0x80413390 (last quad: 4 vertices xyz)
+extern f32        gUIRfFontLastQuad[12];  // 0x80413390 (last quad: 4 vertices xyz)
 
 extern s8         lbl_805FB668;      // 0x805FB668 (quad zeroed)
 
@@ -164,13 +164,13 @@ void* UIRfFont_Delete(u8* arg0, s32 arg1) {
 // remaining-character count. Control codes: 1 = skip, 2 = switch font by hash (4 bytes follow),
 // 3 = set alignment by hash (left/Center/right, 4 bytes follow), 4 = add a space of padding,
 // 5 = half line down, 10 = newline. `mode` picks the initial alignment, `vmode` the vertical
-// offset. Writes the bounding quad of the last segment into lbl_80413390 and returns it.
+// offset. Writes the bounding quad of the last segment into gUIRfFontLastQuad and returns it.
 // The scale is the last parameter here, as in the function-pointer type its caller uses
 // (FnSpawn in draft_miss664.cpp: UIRenderModule_DrawString calls this through slot 0x8 of the font object).
 f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32 mode, s32 vmode,
                  f32 scale) {
     if (lbl_805FB668 == 0) {
-        for (int i = 0; i < 12; i++) lbl_80413390[i] = 0.0f;
+        for (int i = 0; i < 12; i++) gUIRfFontLastQuad[i] = 0.0f;
         lbl_805FB668 = 1;
     }
 
@@ -271,18 +271,18 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
             f32 a = minX + p1;
             f32 b = maxW + a;
             f32 c = h7 + (y2 + v8);
-            lbl_80413390[0] = a;
-            lbl_80413390[1] = v8;
-            lbl_80413390[2] = zero;
-            lbl_80413390[3] = b;
-            lbl_80413390[4] = v8;
-            lbl_80413390[5] = zero;
-            lbl_80413390[6] = a;
-            lbl_80413390[7] = c;
-            lbl_80413390[8] = zero;
-            lbl_80413390[9] = b;
-            lbl_80413390[10] = c;
-            lbl_80413390[11] = zero;
+            gUIRfFontLastQuad[0] = a;
+            gUIRfFontLastQuad[1] = v8;
+            gUIRfFontLastQuad[2] = zero;
+            gUIRfFontLastQuad[3] = b;
+            gUIRfFontLastQuad[4] = v8;
+            gUIRfFontLastQuad[5] = zero;
+            gUIRfFontLastQuad[6] = a;
+            gUIRfFontLastQuad[7] = c;
+            gUIRfFontLastQuad[8] = zero;
+            gUIRfFontLastQuad[9] = b;
+            gUIRfFontLastQuad[10] = c;
+            gUIRfFontLastQuad[11] = zero;
 
             UIRfFont_DrawString(font, lead + pad, lineY + vOff, scale, scale, cur, colors, (u32)count);
 
@@ -376,7 +376,7 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
     }
 
     *(u8**)(ctx + 8) = origFont;
-    return lbl_80413390;
+    return gUIRfFontLastQuad;
 }
 
 // 0x80197D98

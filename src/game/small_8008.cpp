@@ -11,7 +11,7 @@ extern f32 lbl_803C6984[];         // 0x803C6984 (3 floats)
 extern f32 lbl_803C699C[];         // 0x803C699C (3 floats)
 extern f32 gBrainChunkGravity[];         // 0x803C6990 (3 floats)
 extern u8  lbl_803465C0[];         // 0x803465C0 (s32 table indexed by RaySceneTest)
-extern u8  lbl_80347D88[];         // 0x80347D88 (s32 table of prop states)
+extern u8  gBrainChunkPropStates[];         // 0x80347D88 (s32 table of prop states)
 extern u8  lbl_8035B268[];         // 0x8035B268 (vtable)
 extern u8  lbl_8035B638[];         // 0x8035B638 (vtable)
 extern u8  lbl_803464C8[];         // 0x803464C8 (f32 scale table indexed by RaySceneTest)
@@ -111,7 +111,7 @@ void Vec4Add(f32* a, f32* b) {
 // Stores the state index at +0x264, applies the matching prop state, and sets flag 0x400000.
 void BrainChunk_SetState(u8* obj, s32 idx) {
     *(s32*)(obj + 0x264) = idx;
-    SetPropState((u8*)obj, (BOOL)((s32*)lbl_80347D88)[idx], 0);
+    SetPropState((u8*)obj, (BOOL)((s32*)gBrainChunkPropStates)[idx], 0);
     *(u32*)(obj + 0x15C) |= 0x400000;
 }
 

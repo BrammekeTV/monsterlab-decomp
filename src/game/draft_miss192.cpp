@@ -102,7 +102,7 @@ extern u8 lbl_805FB030[];
 extern s32 lbl_805FB038;
 extern u8* gActiveConversation;
 extern u8 gConversationStarted;
-extern u8 lbl_805FB0E2;
+extern u8 gPlayerOptionFlag;
 extern u8 lbl_805FB0E3[];
 extern u8 lbl_805FB0E4;
 extern s32 lbl_805FB0E8;
@@ -604,9 +604,9 @@ void ConversationUpdate(f32 dt) {
         sendEvent:
             UIEvent_SendToElement(0xEA6C53A1u, 0xF8F01FECu);
         }
-        if (lbl_805FB0E2 != 0 && UIElement_IsUIAnimPlaying(0x246D223Fu) == 0) {
+        if (gPlayerOptionFlag != 0 && UIElement_IsUIAnimPlaying(0x246D223Fu) == 0) {
             UIActivationGrid_SetEnabled(1);
-            lbl_805FB0E2 = 0;
+            gPlayerOptionFlag = 0;
         }
         if (((gConversationFlags >> 1) & 1) && lbl_805FB0E8 != 0 && gActiveConversation != NULL) {
             u8* d = gActiveConversation;

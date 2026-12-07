@@ -21,7 +21,7 @@ void fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);               // 0x80186E1C
 void AnimActor_Update(u8* obj, f32 t);                                  // 0x8018A948
 f32  AnimActor_AlignPhase(u8* obj, f32* a, f32* b);                         // 0x8018AF28
 
-extern u8  lbl_80348950[];      // 0x80348950 (0x20-byte records, u32 at +0)
+extern u8  gTexAddressTable[];      // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];      // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 gTexFormatTable;        // 0x80348AD0
 extern u8  lbl_80400FF0[];      // 0x80400FF0 (the renderer's matrix block)
@@ -29,7 +29,7 @@ extern f32 gViewMatrix[12];    // 0x804010D8 (3x4 matrix)
 extern s32 gCachedTexImageAddr[8];     // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];     // 0x8040AE10
 extern u8  gSgDrawStats[];      // 0x804129E8 (draw statistics, +0x30 = vertex count)
-extern s32 lbl_805F920C;        // 0x805F920C (matrix build flags)
+extern s32 gMatrixBuildFlags;        // 0x805F920C (matrix build flags)
 extern s32 gTextureLoadCounter;        // 0x805FB4B0
 extern s32 lbl_805FB4C4;        // 0x805FB4C4 (display list write offset)
 extern s32 lbl_805FB4CC;        // 0x805FB4CC (display list bytes left)
@@ -69,13 +69,13 @@ static inline u32 Bswap32(u32 v) {
 extern "C" {
 
 // 0x80185F1C
-// Builds a 3x4 transform from the flags in lbl_805F920C (bit 0: camera-facing basis from the
+// Builds a 3x4 transform from the flags in gMatrixBuildFlags (bit 0: camera-facing basis from the
 // renderer matrix, bit 1: +1 in z, bit 2: scale (3,3,4) and offset -3.14 in z), then writes it,
 // concatenated with each of `n` source 3x3 bases (rows normalised), to `out` (stride `stride`
 // floats).
 void fn_80185F1C(f32* out, u8* src, s32 n, s32 stride) {
     f32 m[12];   // m[0..8]: basis (row-major), m[9..11]: translation
-    s32 flags = lbl_805F920C;
+    s32 flags = gMatrixBuildFlags;
     if (flags & 1) {
         const f32* c = (const f32*)lbl_80400FF0;
         const f32* u = gViewMatrix;
@@ -265,7 +265,7 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
         u32 cfg = gTexFormatTable;
         gCachedTlutIndex[0] = 0;
         u32 recIdx = (u32)*(u8*)(info + 0x13) << 5;
-        u32 texAddr = *(u32*)(lbl_80348950 + recIdx);
+        u32 texAddr = *(u32*)(gTexAddressTable + recIdx);
         s32 lutAddr = *(s32*)(lbl_80348A10 + recIdx);
         Bp((((u32)*(u8*)(info + 0xF) - 1) << 12 & 0xF000u) | 0x84000000u);
         Bp((((u32)*(u16*)(info + 0x4) - 1) |

@@ -47,7 +47,7 @@ extern "C++" const char gUIStrNoActiveScreenSet[];
 extern "C++" const char gUIStrWidgetNotFound[];
 extern "C++" const char lbl_80381994[];
 extern "C++" const char lbl_80381AA0[];
-extern "C++" const char lbl_8038191C[];
+extern "C++" const char gUIStrPopNoActiveScreenSet[];
 extern "C++" const char lbl_8038195C[];
 
 static inline u8* TsHandle(u32 h) { return (u8*)(uintptr_t)h; }

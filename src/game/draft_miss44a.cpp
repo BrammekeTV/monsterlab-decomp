@@ -62,12 +62,12 @@ extern u8   lbl_805FB068;    // 0x805FB068
 extern u8   lbl_805FB069;    // 0x805FB069
 extern u8   lbl_805FB06A;    // 0x805FB06A
 
-extern s32  lbl_805FB6AC;    // 0x805FB6AC
+extern s32  gPooledEntitySerial;    // 0x805FB6AC
 extern s32  lbl_805FB6B8;    // 0x805FB6B8
 extern u8   gLabBooksSections[];  // 0x805FB248 (lab books section table pointer)
 extern s32  gLaserLocators[];  // 0x805FB1D8 (2 entries)
 extern s32  gLaserEffects[];  // 0x805FB1E0 (2 entries)
-extern s32  lbl_8047C7AC;    // 0x8047C7AC
+extern s32  gEffectTable;    // 0x8047C7AC
 extern u8   gParticleEffectMgr[];  // 0x8047C760 (particle effect manager)
 extern u8   gFrameFx[];  // 0x8040E5F0 (NIS effect manager)
 extern u8   gSoundVoiceRecords[];  // 0x80559D78 (SFX voice table, 256 x 0x28)
@@ -181,8 +181,8 @@ void SpawnPooledEntityAt(u32 a0, u32 a1) {
     NodeRef_GetPosition(pos, (u8*)(uintptr_t)a1);
     u8* p = (u8*)SpawnPooledEntityFromTemplate(a0, pos, 0);
     if (p == NULL) return;
-    *(s32*)(p + 0x30) = lbl_805FB6AC;
-    lbl_805FB6AC = lbl_805FB6AC + 1;
+    *(s32*)(p + 0x30) = gPooledEntitySerial;
+    gPooledEntitySerial = gPooledEntitySerial + 1;
     u8* ev = (u8*)EventPost(4, NULL);
     if (ev != NULL) {
         *(s32*)(ev + 0xC) = *(s32*)(p + 0x30);
@@ -230,14 +230,14 @@ void StopLaser(void* a0, s32 a1) {
         s32 h = gLaserEffects[a1];
         gLaserLocators[a1] = 0;
         if (h != 0) {
-            fn_801C3E88((u8*)&lbl_8047C7AC, (void*)(intptr_t)h);
+            fn_801C3E88((u8*)&gEffectTable, (void*)(intptr_t)h);
             gLaserEffects[a1] = 0;
         }
     } else if (flags & 0x20u) {
         if (a1 < 0 || a1 >= 2) return;
         *(s32*)(laser + a1 * 4 + 0xC2C) = 0;
         if (*(s32*)(laser + a1 * 4 + 0xC34) != 0) {
-            fn_801C3E88((u8*)&lbl_8047C7AC, (void*)(intptr_t)*(s32*)(laser + a1 * 4 + 0xC34));
+            fn_801C3E88((u8*)&gEffectTable, (void*)(intptr_t)*(s32*)(laser + a1 * 4 + 0xC34));
             *(s32*)(laser + a1 * 4 + 0xC34) = 0;
         }
     }

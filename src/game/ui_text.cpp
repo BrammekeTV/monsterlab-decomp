@@ -87,13 +87,13 @@ extern f32  lbl_805FF95C;
 
 extern const char gStrNameToken[];                       // "$" name token string
 
-extern const char lbl_805F941C[];                       // printf format
+extern const char gUITextFloatFormat[];                       // printf format
 
 void* UIScreenSet_FindTextureList(void* set, u32 hash);                          // 0x80198F74
 
 u32   UITextureList_GetTextureByIndex(void* obj, s32 index);                         // 0x8019AC00
 
-extern const char lbl_80381D68[];      // 0x80381D68 (textureList not found)
+extern const char gUIStrTextureListNotFound[];      // 0x80381D68 (textureList not found)
 
 extern const char gUIStrTextureIndexNotFound[];      // 0x80381E68 (textureList index not found)
 
@@ -470,7 +470,7 @@ f32 UIText_GetRightXPos(u32 a0) {
 ScriptValue UITextureList_GetTexture(u32 hash, s32 index) {
     void* list = UIScreenSet_FindTextureList(ScreenSetsCurrent(gScreenSets), hash);
     if (list == NULL) {
-        UIDebugLog(lbl_80381D68, hash);
+        UIDebugLog(gUIStrTextureListNotFound, hash);
         return 0;
     }
     u32 tex = UITextureList_GetTextureByIndex(list, index);
@@ -1059,7 +1059,7 @@ void UIText_SetFloat(u8* p, s32 digits, f32 value) {
     char fmtBuf[0x20];
     char textBuf[0x20];
 
-    SysSprintf(fmtBuf, lbl_805F941C, digits);
+    SysSprintf(fmtBuf, gUITextFloatFormat, digits);
     SysSprintf(textBuf, fmtBuf, value);
     UISetText(p, textBuf, 0);
 }

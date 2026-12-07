@@ -110,7 +110,7 @@ extern char gMonsterNameText[];
 extern f32 gSelectedMonsterHealth;
 extern f32 lbl_805FB3F4;
 extern f32 lbl_805FB3F8;
-extern f32 lbl_805FB3FC;
+extern f32 gSelectedMonsterDefense;
 void  ScopedLockCtor(ScopedLock* l);
 void  ScopedLockDtor(ScopedLock* l, s32 flags);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
@@ -141,7 +141,7 @@ s32   fn_800D59D4(u8* a3);                                  // 0x800D59D4
 void* CharacterSetPresetMonster(u8*, s32, s32);                           // 0x8004D968
 s32  LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                       // 0x800ED944 (lightning callback)
 u32   StringHash(const char* s);
-extern u8 lbl_8047C7AC[];
+extern u8 gEffectTable[];
 extern s32 gLaserLocators[];
 extern s32 gLaserEffects[];
 extern s32 lbl_805FB6B8;
@@ -394,7 +394,7 @@ void TransmitMonster(void) {
     *(f32*)(ev + 0x4) = gSelectedMonsterHealth;
     *(f32*)(ev + 0x8) = lbl_805FB3F4;
     *(f32*)(ev + 0xC) = lbl_805FB3F8;
-    *(f32*)(ev + 0x10) = lbl_805FB3FC;
+    *(f32*)(ev + 0x10) = gSelectedMonsterDefense;
     s32 idx = fn_801138F8();
     lbl_805F90A0 = idx;
     u8* mon = *(u8**)(lbl_805FBBE0 + 0xA30 + idx * 4);
@@ -697,14 +697,14 @@ void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
         if (a1 >= 0 && a1 < 2) {
             s32 had = gLaserEffects[a1];
             gLaserLocators[a1] = *(s32*)(uintptr_t)a2;
-            if (had == 0) gLaserEffects[a1] = (s32)(intptr_t)fn_801C3EA4(lbl_8047C7AC, (s32)a3);  // lint:ok
+            if (had == 0) gLaserEffects[a1] = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
             fn_801C5C60(gLaserEffects[a1]);
         }
     } else if (flags & 0x20) {
         if (a1 >= 0 && a1 < 2) {
             u8* slot = e + a1 * 4;
             *(s32*)(slot + 0xC2C) = *(s32*)(uintptr_t)a2;
-            if (*(s32*)(slot + 0xC34) == 0) *(s32*)(slot + 0xC34) = (s32)(intptr_t)fn_801C3EA4(lbl_8047C7AC, (s32)a3);  // lint:ok
+            if (*(s32*)(slot + 0xC34) == 0) *(s32*)(slot + 0xC34) = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
             fn_801C5C60(*(s32*)(slot + 0xC34));
         }
     }

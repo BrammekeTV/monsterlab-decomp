@@ -31,7 +31,7 @@ extern f32 lbl_805FFE40;            // 0x805FFE40 (float constant, RandomU32 sca
 extern f32 lbl_805FFEF8;            // 0x805FFEF8 (camera aspect value, 4:3)
 extern f32 lbl_805FFEFC;            // 0x805FFEFC (camera aspect value, 16:9)
 extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
-extern u8  lbl_8047D2E8[];          // 0x8047D2E8 (12-float matrix, copied by UIRender_SetMatrix)
+extern u8  gUIRenderMatrix[];          // 0x8047D2E8 (12-float matrix, copied by UIRender_SetMatrix)
 extern u8  lbl_805FB7E1[];          // 0x805FB7E1 (debug logging suppressed when nonzero)
 extern u8  lbl_805F9600[];          // 0x805F9600 (debug format string)
 extern u8  lbl_805FB760[];          // 0x805FB760 (static object, sbss)
@@ -91,9 +91,9 @@ void* fn_801D5584(u32 size, s32, s32, s32, s32 a7, s32 a8) {
 }
 
 // 0x801D679C
-// Copies the 12 floats at src into the global matrix at lbl_8047D2E8.
+// Copies the 12 floats at src into the global matrix at gUIRenderMatrix.
 void UIRender_SetMatrix(void* /*unused*/, f32* src) {
-    f32* dst = (f32*)lbl_8047D2E8;
+    f32* dst = (f32*)gUIRenderMatrix;
     for (s32 i = 0; i < 12; i++) {
         dst[i] = src[i];
     }

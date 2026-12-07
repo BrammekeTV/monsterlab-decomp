@@ -371,7 +371,7 @@ enum {
 // ---------------------------------------------------------------------------------------------
 // Effect definitions (header slots 0x82C-0x840) and object pools (slots 0x10, 0x418).
 // GameSession_Start gives the two definition tables to the managers gEffectEntryList (0x70-byte entries)
-// and lbl_8047C7AC (0x80-byte entries). The schemas in sir_loader.cpp name the reader of each
+// and gEffectTable (0x80-byte entries). The schemas in sir_loader.cpp name the reader of each
 // field. An entry's pool pointers name memory the game initialises itself (fn_801EB908).
 // A pool is the object NodePool_Construct builds: {items per block, item size, alignment, in use, free
 // list, used list, parent, block list, grow flag, block, allocator}; its block holds the nodes

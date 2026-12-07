@@ -34,7 +34,7 @@ extern "C" void RobotEvolutionExperiment_DoorClosed(u8* p);
 extern "C++" void* gEventMgr;                                           // 0x805FB6C8
 extern u8    lbl_8035BD58[];                                      // registration name block
 extern u8    lbl_8035C3F0[];                                      // vtable
-extern u8    lbl_8035C0A0[];                                      // smasher callback names
+extern u8    gSmasherCallbackNames[];                                      // smasher callback names
 extern u8*   gRobotTable[3];                                     // robot table (key at +4)
 extern u8*   gSmasherTable[3];                                     // smasher table (key at +4)
 extern u8    gParticleEffectMgr[];                                      // effect manager

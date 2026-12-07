@@ -49,10 +49,10 @@ void fn_8016DDAC(u8* p);                                     // 0x8016DDAC
 extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern s32  lbl_805FB4BC;               // 0x805FB4BC (current display list)
 extern s32  lbl_805FB4C8;               // 0x805FB4C8
-extern u8*  lbl_80412AF0[];             // 0x80412AF0 (camera stack)
+extern u8*  gCameraStack[];             // 0x80412AF0 (camera stack)
 extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
 extern s32  gCameraSetCounter;               // 0x805FB5FC (camera set counter)
-extern s32  lbl_805FB600;               // 0x805FB600 (camera stack depth)
+extern s32  gCameraStackDepth;               // 0x805FB600 (camera stack depth)
 }
 
 // 0x8016FB20
@@ -63,8 +63,8 @@ extern s32  lbl_805FB600;               // 0x805FB600 (camera stack depth)
 // carried through it), which goes to the renderer.
 extern "C" void fn_8016FB20(u8* view) {
     f32* v = (f32*)view;
-    lbl_80412AF0[lbl_805FB600] = (u8*)gCurrentCamera;
-    lbl_805FB600++;
+    gCameraStack[gCameraStackDepth] = (u8*)gCurrentCamera;
+    gCameraStackDepth++;
     gCurrentCamera = view;
 
     f32 fx = v[6], fy = v[7], fz = v[8];        // +0x18: forward axis

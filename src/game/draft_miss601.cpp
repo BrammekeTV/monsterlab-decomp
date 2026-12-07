@@ -69,7 +69,7 @@ extern f32 lbl_805FD68C;   // 0x805FD68C
 extern f32 lbl_805FD6B8;   // 0x805FD6B8
 extern f32 lbl_80347230[]; // 0x80347230
 extern f32 lbl_80347240[]; // 0x80347240
-extern f32 lbl_80347250[]; // 0x80347250
+extern f32 gSpiritDrumsDifficultyTable[]; // 0x80347250
 
 }
 
@@ -196,7 +196,7 @@ void fn_80077218(u8* arg0) {
         cur = (*(void* (**)(void*, s32))(*(u8**)(e + 0x1C) + 0xC))(e, k);
     }
     s32 a = RaySceneTest(cur);
-    f32 f31v = lbl_80347250[a];
+    f32 f31v = gSpiritDrumsDifficultyTable[a];
     s32 b = RaySceneTest((void*)(s64)a);
     f32 f30v = f31v + lbl_80347230[b];
     s32 c = RaySceneTest((void*)(s64)b);

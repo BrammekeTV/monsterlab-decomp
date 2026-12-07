@@ -74,8 +74,8 @@ void* fn_802BE160(s32 size, s32 align);                         // 0x802BE160
 void  fn_802BE220(void* h);                                     // 0x802BE220
 
 extern const char lbl_805F9828[];   // 0x805F9828 ("Receive")
-extern const char lbl_80385FC0[];   // 0x80385FC0 ("CreatedGameTrackerSema")
-extern const char lbl_80385FD8[];   // 0x80385FD8 ("NetErrorManager")
+extern const char gStrCreatedGameTrackerSema[];   // 0x80385FC0 ("CreatedGameTrackerSema")
+extern const char gStrNetErrorManager[];   // 0x80385FD8 ("NetErrorManager")
 extern u8   gAudio[];
 extern u8   lbl_804DD140[];         // 0x804DD140 (network manager block)
 extern u8   gMoviePacketRing[];         // 0x804EC590 (movie packet ring)
@@ -101,11 +101,11 @@ extern s32  lbl_805FB990;           // 0x805FB990
 extern s32  lbl_805FB994;           // 0x805FB994
 extern s32  lbl_805FB9A8;           // 0x805FB9A8
 extern s32  lbl_805FB9AC;           // 0x805FB9AC
-extern u32  lbl_805FB9B0;           // 0x805FB9B0
+extern u32  gEventPostCurrentSize;           // 0x805FB9B0
 extern u32  lbl_805FB9B4;           // 0x805FB9B4
-extern s32  lbl_805FB9B8;           // 0x805FB9B8
+extern s32  gEventPostTotalSize;           // 0x805FB9B8
 extern u32  lbl_805FB9BC;           // 0x805FB9BC
-extern u32  lbl_805FB9C0;           // 0x805FB9C0
+extern u32  gEventPostPeakSize;           // 0x805FB9C0
 extern u32  lbl_805FB9C4;           // 0x805FB9C4
 extern u32  lbl_805FB9C8;           // 0x805FB9C8
 extern u32  lbl_805FB9CC;           // 0x805FB9CC
@@ -155,7 +155,7 @@ void fn_801F2EE4(void) {
     fn_801F5E3C(base - 0x1B60, lbl_805F9828, 1);
     gLockDepth = 0;
     fn_801F5E44();
-    fn_801F5E3C(net + 0x28, lbl_80385FD8, 1);
+    fn_801F5E3C(net + 0x28, gStrNetErrorManager, 1);
     gEventQueueCount = 0;
     lbl_805FB954 = 0;
     lbl_805FB958 = 0;
@@ -168,7 +168,7 @@ void fn_801F2EE4(void) {
     lbl_805FB95C = NULL;
     lbl_805F97F8 = 1;
     lbl_805F97FC = 1;
-    fn_801F5E3C(sema + 0x3C4, lbl_80385FC0, 1);
+    fn_801F5E3C(sema + 0x3C4, gStrCreatedGameTrackerSema, 1);
     *(s32*)(sema + 0x3C0) = 0;
     fn_801F5E4C(sema + 0x3C4, 0);
     // Two groups of three slots (stride 0xA0 inside a 0x1E0 block): clear the in-use bytes and
@@ -214,11 +214,11 @@ void fn_801F2EE4(void) {
     lbl_805FB9AC = 0;
     lbl_805FB96C = 0;
     lbl_805FB9D4 = 0;
-    lbl_805FB9B0 = 0;
+    gEventPostCurrentSize = 0;
     lbl_805FB9B4 = 0;
-    lbl_805FB9B8 = 0;
+    gEventPostTotalSize = 0;
     lbl_805FB9BC = 0;
-    lbl_805FB9C0 = 0;
+    gEventPostPeakSize = 0;
     lbl_805FB9C4 = 0;
     lbl_805FB9C8 = 0;
     lbl_805FB9CC = 0;

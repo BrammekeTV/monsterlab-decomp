@@ -311,7 +311,7 @@ const char* fn_8013E774(void);                                         // 0x8013
 
 void  Net_ClearConnectionFlags(s32 mask);                                           // 0x80140B8C (clears bits in gConnectionFlags)
 
-extern s8   lbl_803F2098[];        // 0x803F2098 (text buffer)
+extern s8   gMatchupTextBuffer[];        // 0x803F2098 (text buffer)
 
 extern u8   lbl_803F20C4[];        // 0x803F20C4
 
@@ -420,7 +420,7 @@ s32    UIElement_HitTestCursor(void* el);                                       
 
 extern u8          lbl_80375C48[];        // 0x80375C48 (friend list hash tables at +0xE8/+0xF8/+0x108)
 
-extern char        lbl_803F2230[];        // 0x803F2230 (name edit buffer)
+extern char        gNameEditBuffer[];        // 0x803F2230 (name edit buffer)
 }
 
 typedef void (*ObjFn)(u8*);
@@ -552,7 +552,7 @@ static void NameRefreshText(void) {
         u8* w = (u8*)ScreenSetFindWidget(list, kHashName);
         if (w != NULL) {
             u8* el = (u8*)UIWidgetFindChild(w, kHashName);
-            if (el != NULL) UISetText(el, lbl_803F2230, 1);
+            if (el != NULL) UISetText(el, gNameEditBuffer, 1);
         }
     }
 }
@@ -593,7 +593,7 @@ extern f32 lbl_805FB3F4;                // 0x805FB3F4 (energy)
 
 extern f32 lbl_805FB3F8;                // 0x805FB3F8 (attack)
 
-extern f32 lbl_805FB3FC;                // 0x805FB3FC (defense)
+extern f32 gSelectedMonsterDefense;                // 0x805FB3FC (defense)
 
 extern s32 gMonsterSelectHideCountdown;                // 0x805FB400 (monster select hide countdown)
 
@@ -983,7 +983,7 @@ void MatchupInit(void) {
                 UISetText(b, buf, 1);
             }
             a = (u8*)UIWidgetFindChild(widget, 0xC8487776u);
-            if (a != NULL) UISetText(a, (const char*)lbl_803F2098, 1);
+            if (a != NULL) UISetText(a, (const char*)gMatchupTextBuffer, 1);
             a = (u8*)UIWidgetFindChild(widget, 0xEBD7F8E4u);
             b = (u8*)UIWidgetFindChild(widget, 0xDA859649u);
             if (a != NULL && b != NULL) {
@@ -1163,7 +1163,7 @@ void MonsterSelectInit(void) {
     gSelectedMonsterHealth = 0.0f;
     lbl_805FB3F4 = 0.0f;
     lbl_805FB3F8 = 0.0f;
-    lbl_805FB3FC = 0.0f;
+    gSelectedMonsterDefense = 0.0f;
     gMonsterNameText[0] = 0;
     if (WeArePostMatchupScreen() == 0) lbl_805F90A0 = -1;
 
@@ -1194,8 +1194,8 @@ void MonsterSelectInit(void) {
             }
             bar = UIWidgetFindChild(root, 0xE4E00B6Fu);  // "Defense"
             if (bar != NULL) {
-                lbl_805FB3FC = Creatures_GetCurrentDefense();
-                UISetProgress(bar, lbl_805FB3FC);
+                gSelectedMonsterDefense = Creatures_GetCurrentDefense();
+                UISetProgress(bar, gSelectedMonsterDefense);
             }
             void* nameText = UIWidgetFindChild(root, 0x2EADCD52u);
             if (nameText != NULL) {
@@ -1290,7 +1290,7 @@ void fn_8013EAFC(void) {
 // colour on first use, sets the header text from the string table (index 0x5A4) and the name
 // text to its default.
 void EnterScientistNameInit(void) {
-    lbl_803F2230[0] = 0;
+    gNameEditBuffer[0] = 0;
     lbl_805FB408 = 0;
     void* set = *(void**)((u8*)gScreenSets + 0x88);
     if (set != NULL) {
@@ -1323,11 +1323,11 @@ void EnterScientistNameInit(void) {
 // Name entry confirm: empty name signals one flow event; otherwise the name is stored in the
 // player data (+0xB40), options are saved, and another flow event is signalled.
 void CheckName(void) {
-    if (lbl_803F2230[0] == 0) {
+    if (gNameEditBuffer[0] == 0) {
         GameFlowSignal(0x68F56B4B, 0, 0);
         return;
     }
-    strcpy((char*)(gNetPlayerData + 0xB40), lbl_803F2230);
+    strcpy((char*)(gNetPlayerData + 0xB40), gNameEditBuffer);
     SaveManager_SaveOptions();
     GameFlowSignal(0x72C954E3, 0, 0);
 }
@@ -1340,16 +1340,16 @@ void MPNameAddLetter(u8* a0) {
     if ((u32)idx >= 0xFU) {
         return;
     }
-    lbl_803F2230[idx] = (char)*a0;
+    gNameEditBuffer[idx] = (char)*a0;
     lbl_805FB408 = idx + 1;
-    lbl_803F2230[idx + 1] = 0;
+    gNameEditBuffer[idx + 1] = 0;
     screens = *(u8**)((u8*)gScreenSets + 0x88);
     if (screens != NULL) {
         u8* w = (u8*)ScreenSetFindWidget(screens, kHashNAME);
         if (w != NULL) {
             u8* child = (u8*)UIWidgetFindChild(w, kHashNAME);
             if (child != NULL) {
-                UISetText(child, lbl_803F2230, 1);
+                UISetText(child, gNameEditBuffer, 1);
             }
         }
     }
@@ -1360,7 +1360,7 @@ void MPNameAddLetter(u8* a0) {
 void MPNameDeleteLetter(void) {
     if (lbl_805FB408 != 0) {
         lbl_805FB408 -= 1;
-        lbl_803F2230[lbl_805FB408] = 0;
+        gNameEditBuffer[lbl_805FB408] = 0;
         NameRefreshText();
     }
 }
@@ -1378,7 +1378,7 @@ void MPNameEntryUpdateCursor(void) {
     u8* cursor = (u8*)UIWidgetFindChild(root, 0xC0E2E2ABu);
     if (cursor == NULL || name == NULL) return;
 
-    if (lbl_803F2230[0] == 0) {
+    if (gNameEditBuffer[0] == 0) {
         *(f32*)(cursor + 0x68) = lbl_805F90C0;
         *(f32*)(cursor + 0x6C) = lbl_805F90C4;
         *(f32*)(cursor + 0x70) = lbl_805F90C8;
@@ -1398,9 +1398,9 @@ void MPNameEntryUpdateCursor(void) {
 void MPNameAddSpace(void) {
     s32 n = lbl_805FB408;
     if (n != 0 && (u32)n < 0xF) {
-        lbl_803F2230[n] = 0x20;
+        gNameEditBuffer[n] = 0x20;
         lbl_805FB408 = n + 1;
-        lbl_803F2230[n + 1] = 0;
+        gNameEditBuffer[n + 1] = 0;
         NameRefreshText();
     }
 }

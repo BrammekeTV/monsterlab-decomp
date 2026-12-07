@@ -13,7 +13,7 @@ void        UIDebugLog(const char* fmt, ...);                   // 0x8018D370 (d
 
 void*       UITextureList_NextEntry(void* set, BOOL a1);                     // 0x8019AC78
 
-extern const char lbl_80381D68[];                                // 0x80381D68
+extern const char gUIStrTextureListNotFound[];                                // 0x80381D68
 extern const char lbl_80381EA0[];                                // 0x80381EA0
 
 extern "C++" void* gScreenSets;                                  // 0x805FB654
@@ -44,7 +44,7 @@ ScriptValue UITextureList_GetNextTexture(u32 a0, BOOL a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindTextureList(set, a0);
     if (elem == NULL) {
-        UIDebugLog(lbl_80381D68, a0);
+        UIDebugLog(gUIStrTextureListNotFound, a0);
         return 0;
     }
     ScriptValue r = (ScriptValue)(intptr_t)UITextureList_NextEntry(elem, a1);

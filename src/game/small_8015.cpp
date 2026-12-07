@@ -11,8 +11,8 @@ void     fn_8015BBC0(s32 a);                                                    
 void     fn_8015EA40(void* p);                                                     // 0x8015EA40
 GXFifoObj* GXInit(void* base, u32 size);                                           // 0x802488E8
 
-extern u8  lbl_805F9231;            // 0x805F9231 (GX display-state flag)
-extern u8  lbl_805F9232;            // 0x805F9232 (GX display-state value)
+extern u8  gShadowDepthTest;            // 0x805F9231 (GX display-state flag)
+extern u8  gShadowDepthWrite;            // 0x805F9232 (GX display-state value)
 extern u8  sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8  sRendThread[];           // 0x8040AEA8 (render-thread request queue)
 extern s32 gViewportIndex;          // 0x805FB4BC
@@ -37,11 +37,11 @@ static void GxBpWrite(u32 value) {
 }
 
 // 0x80154294
-// One-shot: when the flag is clear, sets it and sends two BP writes (the second carries lbl_805F9232).
+// One-shot: when the flag is clear, sets it and sends two BP writes (the second carries gShadowDepthWrite).
 extern "C" void fn_80154294(void) {
-    if (lbl_805F9231 != 0) return;
-    lbl_805F9231 = 1;
-    u32 v = lbl_805F9232;
+    if (gShadowDepthTest != 0) return;
+    gShadowDepthTest = 1;
+    u32 v = gShadowDepthWrite;
     GxBpWrite(0xFE000011);
     GxBpWrite(0x40000001 | (v << 4));
 }
@@ -49,28 +49,28 @@ extern "C" void fn_80154294(void) {
 // 0x801542DC
 // Clears the flag and, if it was set, sends two BP writes that reset the display state.
 extern "C" void fn_801542DC(void) {
-    if (lbl_805F9231 == 0) return;
-    lbl_805F9231 = 0;
+    if (gShadowDepthTest == 0) return;
+    gShadowDepthTest = 0;
     GxBpWrite(0xFE000011);
     GxBpWrite(0x40000000);
 }
 
 extern "C" void fn_80154318(void);
 // 0x80154318
-// Sets lbl_805F9232 to 1; if the flag is set, sends two BP writes.
+// Sets gShadowDepthWrite to 1; if the flag is set, sends two BP writes.
 extern "C" void fn_80154318(void) {
-    u8 flag = lbl_805F9231;
-    lbl_805F9232 = 1;
+    u8 flag = gShadowDepthTest;
+    gShadowDepthWrite = 1;
     if (flag == 0) return;
     GxBpWrite(0xFE000011);
     GxBpWrite(0x40000011);
 }
 
 // 0x80154358
-// Sets lbl_805F9232 to 0; if the flag is set, sends two BP writes.
+// Sets gShadowDepthWrite to 0; if the flag is set, sends two BP writes.
 void fn_80154358(void) {
-    u8 flag = lbl_805F9231;
-    lbl_805F9232 = 0;
+    u8 flag = gShadowDepthTest;
+    gShadowDepthWrite = 0;
     if (flag == 0) return;
     GxBpWrite(0xFE000011);
     GxBpWrite(0x40000001);

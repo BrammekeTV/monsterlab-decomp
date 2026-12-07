@@ -108,7 +108,7 @@ u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                
 s32 fn_802FA554(u8* rec);                                             // 0x802FA554
 s32 fn_802FABA4(u8* rec);                                             // 0x802FABA4
 
-extern u8 lbl_80348950[];                    // 0x80348950
+extern u8 gTexAddressTable[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
 extern u32 gTexFormatTable;                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48
@@ -309,7 +309,7 @@ void fn_800446BC(u8* arg0, u8* arg1) {
             u32 v88 = (u32)*(u8*)(arg1 + 0x14) << 20 | 0x88000000 |
                       (((u32)*(u16*)(arg1 + 0xA) - 1) << 10) | ((u32)*(u16*)(arg1 + 0x8) - 1);
             GxBpWrite(v88);
-            GxBpWrite((*(u32*)(lbl_80348950 + fmt * 0x20) >> 5) | 0x8C0D0000 | 0x8000);
+            GxBpWrite((*(u32*)(gTexAddressTable + fmt * 0x20) >> 5) | 0x8C0D0000 | 0x8000);
             s32 alt = *(s32*)(lbl_80348A10 + fmt * 0x20);
             if (alt >= 0) {
                 GxBpWrite(((u32)alt >> 5) | 0x900D0000 | 0x8000);

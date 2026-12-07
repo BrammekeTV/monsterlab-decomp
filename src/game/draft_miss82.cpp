@@ -31,7 +31,7 @@ f64    fn_8033F20C(f64 x, f64 y);                                     // 0x8033F
 extern u8      gAudio[];
 extern u8      gIdPool[];                  // 0x8048A8F0
 extern u8      gTextureSlots[];             // 0x803C75C8 (texture slot table, 0x40 bytes per slot)
-extern u8      lbl_803F8240[];             // 0x803F8240 (read buffer)
+extern u8      gDvdStreamReadBuffer[];             // 0x803F8240 (read buffer)
 extern f32     gViewMatrix[12];           // 0x804010D8 (3x4 matrix)
 extern u8      sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
@@ -239,7 +239,7 @@ u8* fn_801094F4(char* arg0, s32 arg1) {
 }
 
 // 0x80146C44
-// Cached file read window: returns a pointer into the buffer lbl_803F8240 for file offset arg1 (clamping
+// Cached file read window: returns a pointer into the buffer gDvdStreamReadBuffer for file offset arg1 (clamping
 // *arg2 to what is cached), refilling a window of up to 0x8000 bytes via DvdStream_ReadBlocking when the offset is
 // outside the cached range. Returns NULL (and sets *arg2 = 0) at/after the end or on a short read.
 u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
@@ -259,7 +259,7 @@ u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
         if (e > end) {
             *arg2 = n - (e - end);
         }
-        return lbl_803F8240 + (arg1 - start);
+        return gDvdStreamReadBuffer + (arg1 - start);
     }
     u32 limit = *(u32*)(arg0 + 0x3C);
     if (arg1 >= limit) {
@@ -274,7 +274,7 @@ u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
     }
     u32 aligned = arg1 & 0xFFFFFFFCu;
     *(u32*)(arg0 + 0x48) = aligned;
-    u32 got = DvdStream_ReadBlocking(arg0, lbl_803F8240, *(u32*)(arg0 + 0x44), aligned);
+    u32 got = DvdStream_ReadBlocking(arg0, gDvdStreamReadBuffer, *(u32*)(arg0 + 0x44), aligned);
     u32 want = *(u32*)(arg0 + 0x44);
     if (got != want) {
         *arg2 = 0;
@@ -285,7 +285,7 @@ u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
     if ((u32)*arg2 > want) {
         *arg2 = (s32)want;
     }
-    return lbl_803F8240;
+    return gDvdStreamReadBuffer;
 }
 
 // 0x80147150

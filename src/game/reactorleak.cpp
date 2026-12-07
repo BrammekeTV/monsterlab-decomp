@@ -146,7 +146,7 @@ extern f32 lbl_805FDB68;     // 0x805FDB68
 
 extern f32 lbl_805FDB28;
 
-extern u32 lbl_80347DA8[];
+extern u32 gReactorLeakMeterSounds[];
 
 typedef void (*VFnVoid)(u8*);
 
@@ -534,7 +534,7 @@ void ReactorLeak_Clear(u8* arg0) {
     StopExperimentSound(NULL, 0x10461444U);
     StopExperimentSound(NULL, 0x29CB2881U);
     StopExperimentSound(NULL, 0x3EB03CC2U);
-    for (s32 k = 0; k < 3; k++) StopExperimentSound(NULL, lbl_80347DA8[k]);
+    for (s32 k = 0; k < 3; k++) StopExperimentSound(NULL, gReactorLeakMeterSounds[k]);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
