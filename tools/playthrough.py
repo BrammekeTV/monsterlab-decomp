@@ -86,30 +86,26 @@ class Stage:
 
 # The Robo-Evolver's smashes: (frame, the stick held from it for 50 frames: "" for the middle robot). Each round
 # the robot whose symbol matches the screen is left alone and the other two are smashed.
-# The matching robot is drawn at random each round (left, right, right, right, left, middle, left, middle, right,
-# left, right, left, right here), so the list goes with the run's random numbers: re-record it when they shift.
-ROBO_SMASHES = [(106800, ""), (106860, "RIGHT"), (107120, "LEFT"), (107180, ""), (107440, "LEFT"), (107500, ""),
-                (107760, "LEFT"), (107820, ""), (108080, ""), (108140, "RIGHT"), (108400, "LEFT"), (108460, "RIGHT"),
-                (108720, ""), (108780, "RIGHT"), (109040, "LEFT"), (109100, "RIGHT"), (109360, "LEFT"), (109420, ""),
+# The matching robot is drawn at random each round (right, right, left, middle, right, middle, right, right, lef
+# t, left, right, left, right here), so the list goes with the run's random numbers: re-record it when they shift.
+ROBO_SMASHES = [(106800, "LEFT"), (106860, ""), (107120, "LEFT"), (107180, ""), (107440, ""), (107500, "RIGHT"),
+                (107760, "LEFT"), (107820, "RIGHT"), (108080, "LEFT"), (108140, ""), (108400, "LEFT"), (108460, "RIGHT"),
+                (108720, "LEFT"), (108780, ""), (109040, "LEFT"), (109100, ""), (109360, ""), (109420, "RIGHT"),
                 (109680, ""), (109740, "RIGHT"), (110000, "LEFT"), (110060, ""), (110320, ""), (110380, "RIGHT"),
                 (110640, "LEFT"), (110700, "")]
 
 # The Hyper-Chopper's steering (frames of the run): the remote tilted left or right, 0.5 g, to drive over the energy
-# pads and around the obstacles. Recorded by a search (a temporary energy probe, 80 frames ahead, three choices per 40 frames); the track is
+# pads and around the obstacles. Recorded by a search (a temporary energy probe in CastleSaw_GetMeter, 120 frames ahead, three choices per 40 frames); the track is
 # chosen at random, so a change that moves the random numbers needs it recorded again.
 HYPER_CHOPPER_TILTS = """
-    TILT_RIGHT@224734-224773 TILT_LEFT@224774-224813 TILT_RIGHT@224814-224853 TILT_LEFT@224894-224933
-    TILT_RIGHT@224974-225013 TILT_LEFT@225094-225133 TILT_LEFT@225174-225213 TILT_RIGHT@225214-225253
-    TILT_RIGHT@225294-225333 TILT_LEFT@225334-225373 TILT_RIGHT@225654-225693 TILT_LEFT@225694-225733
-    TILT_RIGHT@225774-225813 TILT_LEFT@225814-225893 TILT_RIGHT@225894-225933 TILT_RIGHT@226054-226093
-    TILT_LEFT@226094-226133 TILT_RIGHT@226134-226173 TILT_LEFT@226174-226213 TILT_RIGHT@226294-226333
-    TILT_LEFT@226334-226373 TILT_RIGHT@226374-226413 TILT_LEFT@226414-226453 TILT_LEFT@226574-226613
-    TILT_RIGHT@226654-226693 TILT_LEFT@226734-226773 TILT_RIGHT@226814-226853 TILT_LEFT@226854-226893
-    TILT_RIGHT@226974-227013 TILT_RIGHT@227134-227173 TILT_LEFT@227174-227213 TILT_RIGHT@227214-227253
-    TILT_LEFT@227374-227413 TILT_RIGHT@227494-227533 TILT_LEFT@227574-227613 TILT_RIGHT@227654-227693
-    TILT_RIGHT@227774-227813 TILT_LEFT@227814-227853 TILT_RIGHT@227854-227893 TILT_LEFT@227894-227933
-    TILT_RIGHT@228014-228053 TILT_LEFT@228094-228133 TILT_RIGHT@228254-228293 TILT_LEFT@228454-228493
-    TILT_RIGHT@228494-228533
+    TILT_RIGHT@224900-224939 TILT_RIGHT@225180-225219 TILT_LEFT@225300-225339 TILT_RIGHT@225380-225419
+    TILT_LEFT@225420-225459 TILT_LEFT@225460-225499 TILT_RIGHT@225540-225579 TILT_LEFT@225740-225779
+    TILT_LEFT@225780-225819 TILT_RIGHT@225940-225979 TILT_RIGHT@226020-226059 TILT_LEFT@226220-226259
+    TILT_RIGHT@226340-226379 TILT_RIGHT@226420-226459 TILT_LEFT@226500-226539 TILT_LEFT@226620-226659
+    TILT_LEFT@226700-226739 TILT_RIGHT@226820-226859 TILT_LEFT@226900-226939 TILT_RIGHT@226980-227019
+    TILT_RIGHT@227100-227139 TILT_LEFT@227220-227259 TILT_LEFT@227300-227339 TILT_RIGHT@227380-227419
+    TILT_RIGHT@227420-227459 TILT_LEFT@227820-227859 TILT_RIGHT@227900-227939 TILT_RIGHT@228300-228339
+    TILT_LEFT@228340-228379 TILT_RIGHT@228420-228459 TILT_LEFT@228500-228539 TILT_LEFT@228540-228579
 """.split()
 
 
@@ -339,7 +335,7 @@ STAGES = [
            call("StartSubQuest", 84000), call("AddJournalEntry", 84000)],
           press=("UP@81480-81580", "RIGHT@81680-81780", "A@83400", "A@83600-84300/150")),
     # Leo's first challenge, Buried Treasure, is the projector east of the junction below him. A patrol passes the
-    # junction next to Leo: the walk starts at 86800, between two passes (the menus' particle effects draw random
+    # junction next to Leo: the walk starts at 87200 (SHIFTS), between two passes (the menus' particle effects draw random
     # numbers since the loader converts them, which moved the patrols: 300 frames later one meets the walk at the
     # first junction, 300 earlier another does). The projector's talk, then the instructions' right arrow and the
     # start button.
@@ -475,9 +471,9 @@ STAGES = [
           [call("Troublescope_SetCurrentMonster", 126360), level("village_level", 126360), call("ExplorationInit", 126360)],
           press=("A@126360",), pointer=("1434,954@126320",)),
     # The way to the Mayor (LEFT, UP, RIGHT, ...): the first move saves a checkpoint (SaveCheckPoint; it crashed
-    # before #327) and a patrolling monster meets the walk on the node below the Mayor's.
+    # before #327) and a patrolling monster meets the walk two nodes below the Mayor's.
     Stage("patrol2", "the walk toward the Mayor: a checkpoint, a patrol, the arena", 129410,
-          [call("SaveCheckPoint", 127560), level("village_arena", 128510), state("battle round 1", r"battle phase \d+ round 1 ", 128510)],
+          [call("SaveCheckPoint", 127560), level("village_arena", 128310), state("battle round 1", r"battle phase \d+ round 1 ", 128310)],
           press=("LEFT@127560-127660", "UP@127960-128060", "RIGHT@128360-128460")),
     # Won in round 14 with A and the stick up (round 2 hung before #335: the charge window ran on garbage time).
     Stage("won4", "the patrol battle against Tammer Terror won, Victory screen", 134910,
@@ -492,7 +488,7 @@ STAGES = [
     Stage("mayor3", "the Mayor: Yes to dispersing the monsters, his quest starts", 151410,
           [state("on the Mayor's node", r"map node -369066522 ", 142610), call("character_conversation_entry", 144460),
            call("StartQuest", 150460), call("StopConversation", 150710)],
-          press=("UP@142210-142310", "LEFT@142610-142710", "A@144460", "A@146960-149510/150", "A@150460", "A@150710"),
+          press=("RIGHT@142210-142310", "UP@142610-142710", "LEFT@143010-143110", "A@144460", "A@146960-149510/150", "A@150460", "A@150710"),
           pointer=("1200,594@150420",)),
     # The Mayor's quest: monsters in the town (its counter, top left, 0/3). UP to the town gate, RIGHT: one meets the
     # walk on the next node. (The A presses on the Mayor's node after his talk do nothing; they were in the run.)
@@ -609,14 +605,14 @@ STAGES = [
           pointer=("354,894@237000", "960,936@238400", "300,450@240900", "1065,900@242200", "1434,954@243800")),
     # LEFT, UP and RIGHT from the landing node run into a patrol; A on the first attack with the stick up, then
     # the results screens.
-    Stage("patrol5", "toward the town gate: a patrol meets the walk and is beaten", 254500,
-          [level("village_arena", 247000), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
-           247800), call("SetUpCombatRewardsScreen", 250400), call("ExplorationInit", 250400)],
+    Stage("patrol5", "toward the town gate: a patrol meets the walk and the battle driver beats it", 257200,
+          [level("village_arena", 246700), state("battle phase 8 (enemy defeated)", r"battle phase 8 ",
+           247800), call("SetUpCombatRewardsScreen", 253000), call("ExplorationInit", 253000)],
           press=("LEFT@245930-246030", "UP@246430-246530", "RIGHT@246930-247030", "RIGHT@247430-247530",
-                 "STICK_UP@248124-248974", "A@248174-250446/150", "STICK_UP@249274-250174", "A@251246",
-                 "A@251746", "A@252746", "A@253246", "A@253846"),
+                 "A@253931", "A@254431", "A@255431", "A@255931", "A@256531"),
           pointer=("1434,954@246000", "1434,954@246500", "1434,954@247000", "1434,954@247500",
-                 "1380,720@248124", "1431,939@251046", "1350,855@252646")),
+                 "1431,939@253731", "1350,855@255331"),
+          driver=("d@247000-253600:2",)),
     # On to the Mayor. A pumpkin wanders over the junction on the way: not shaken, it gets away and the walk goes
     # on as it leaves (before PR #391 it never finished leaving and the map stayed paused).
     Stage("mayor5", "the Mayor at the town gate: the pumpkin counter 0/8", 262500,
@@ -634,8 +630,8 @@ STAGES = [
           press=("LEFT@262690-262790", "RSHAKE@262907-263207", "A@263587", "A@263887", "A@264287"),
           pointer=("1350,855@262660",)),
     # RIGHT meets a pumpkin and then a patrol: the battle and its results screens.
-    Stage("patrol6", "a patrol on the way, beaten (a long battle)", 285000,
-          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 271400), call("ExplorationInit",
+    Stage("patrol6", "a patrol on the way, beaten", 285000,
+          [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 266500), call("ExplorationInit",
            273000)],
           press=("RIGHT@264617-264717", "RSHAKE@264908-265208", "A@265588", "A@265888",
                  "A@265940-277700/150") +
@@ -669,57 +665,36 @@ STAGES = [
     # On the way up the town.
     Stage("pumpkin5", "the fifth pumpkin: 5/8", 284700,
           [call("QuestCounterUpdateNumber", 282600)],
-          press=("RIGHT@282870-282970", "RSHAKE@282565-282865")),
-    # A patrol meets the idle monster here, so it walks away at once; three steps to the next junction, where the
-    # pumpkin walks in: shaken (6/8). A closes the radio message.
-    Stage("pumpkin6", "the sixth pumpkin: 6/8", 285950,
-          [call("QuestCounterUpdateNumber", 283500)],
-          press=("RIGHT@283075-283175", "UP@283575-283675", "LEFT@284075-284175", "RSHAKE@283310-283610",
-                 "A@283990", "A@284290", "A@284690")),
-    # The walk goes on until a patrol turns up (left of the junction): A on the attacks every 150 frames, the
-    # stick up for 900 of every 1200 (the other 300 recharge), then the results screens.
-    Stage("patrol8", "a patrol in the way: beaten (the battle driver), the results", 299450,
-          [state("battle won", r"battle result: victory", 290000), call("ExplorationInit",
-           296100)],
-          press=("UP@285716-285816", "DOWN@286216-286316", "LEFT@286716-286816", "UP@287216-287316",
-                 "RIGHT@287716-287816", "LEFT@288216-288316", "UP@288716-288816", "A@294666", "A@295166", "A@296166",
-                 "A@296666", "A@297266"),
-          driver=("d@284400-310000",),
-          pointer=("1431,939@294466", "1350,855@296066")),
-    # No pumpkin comes for a long time: the walk looks at one junction after the other (found with build/drive.py,
-    # see the hand-over notes) until one walks into the monster on the way to the east.
-    Stage("pumpkin7", "the seventh pumpkin: 7/8", 319350,
-          [call("QuestCounterUpdateNumber", 316800)],
-          press=("RIGHT@299889-299989", "LEFT@300389-300489", "UP@300889-300989", "DOWN@301389-301489",
-                 "LEFT@301889-301989", "UP@302389-302489", "RIGHT@302889-302989", "UP@303389-303489",
-                 "RIGHT@303889-303989", "LEFT@304389-304489", "DOWN@304889-304989", "RIGHT@305389-305489",
-                 "DOWN@305889-305989", "RIGHT@306389-306489", "LEFT@306889-306989", "DOWN@307389-307489",
-                 "LEFT@307889-307989", "LEFT@308389-308489", "UP@308889-308989", "DOWN@309389-309489",
-                 "RIGHT@309889-309989", "UP@310389-310489", "DOWN@310889-310989", "LEFT@311389-311489",
-                 "LEFT@311889-311989", "DOWN@312389-312489", "RIGHT@315389-315489", "DOWN@315889-315989",
-                 "DOWN@316389-316489", "RIGHT@316889-316989", "RSHAKE@316710-317010", "A@317340", "A@317640",
-                 "A@318040")),
-    # LEFT, then the last pumpkin walks in: at 8/8 the counter goes and the quest log gets its next entry.
-    Stage("pumpkin8", "the eighth pumpkin: the Pumpkin Panic counter is full", 322350,
-          [call("AddJournalEntry", 317200), call("QuestCounterCleanUp", 317300)],
-          press=("RSHAKE@317110-317410", "A@317740", "A@318040", "A@318440", "LEFT@318700-318800")),
+          press=("RIGHT@282870-282970", "RSHAKE@282565-283499")),
+    # The last pumpkins: the walk wanders the town with the remote shaking, so that any pumpkin that walks in dies
+    # (recorded step by step from savestates; the route goes with the run's random numbers).
+    Stage("pumpkin8", "the last pumpkins: the Pumpkin Panic counter is full", 290600,
+          [call("QuestCounterUpdateNumber", 287100), call("AddJournalEntry", 289100), call("QuestCounterCleanUp", 289100)],
+          press=("A@283800", "A@284100", "A@284500", "UP@285009-285109", "RSHAKE@285009-285298", "DOWN@285308-285408",
+                 "RSHAKE@285308-285597", "DOWN@285607-285707", "RSHAKE@285607-285896", "LEFT@285906-286006",
+                 "RSHAKE@285906-286195", "RIGHT@286205-286305", "RSHAKE@286205-286494", "RIGHT@286504-286604",
+                 "RSHAKE@286504-286793", "DOWN@286803-286903", "RSHAKE@286803-287092", "DOWN@287102-287202",
+                 "RSHAKE@287102-287391", "DOWN@287401-287501", "RSHAKE@287401-287690", "UP@287700-287800",
+                 "RSHAKE@287700-287989", "A@288289", "A@288589", "A@288989", "LEFT@289198-289298", "RSHAKE@289198-289487",
+                 "UP@289497-289597", "RSHAKE@289497-289786", "LEFT@289796-289896", "RSHAKE@289796-290085", "A@290385",
+                 "A@290685", "A@291085"),
+          driver=("d@283500-291285:2",)),
     # Back to the town gate. A on the Mayor: he admits the Baron made him allow the house on the hill; Fuseless
     # calls the player home.
-    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 332850,
-          [state("on the Mayor's node", r"map node 954463866 ", 326050), call("StartConversationID",
-           326550), call("EndQuest", 330050)],
-          press=("UP@324049-324149", "RIGHT@324549-324649", "UP@325049-325149", "LEFT@325549-325649",
-                 "UP@326049-326149", "A@326619", "A@327119", "A@327719", "A@328319", "A@328919-331019/400",
-                 "DOWN@332300-332400"),
-          pointer=("1350,855@326539", "1350,855@332270")),
+    Stage("mayor6", "the quest log says Speak with the Mayor: his thanks, Pumpkin Panic ends", 297990,
+          [state("on the Mayor's node", r"map node 954463866 ", 290100), call("StartConversationID", 291600),
+           call("EndQuest", 295100)],
+          press=("UP@291294-291394", "A@292083", "A@292583", "A@293183", "A@293783", "A@294383", "A@294783", "A@295183",
+                 "A@295583", "A@295983", "A@296383"),
+          pointer=("1350,855@291983", "1350,855@297683"),
+          driver=("d@291284-297983:2",)),
     # Down the town to the landing node; A returns to the castle.
-    Stage("castle5", "to the landing node, A: the Command Room", 306000,
-          [state("on the landing node", r"map node -1355730958 ", 301100), level("castle_communication",
-           303600)],
-          press=("DOWN@301554-301654", "LEFT@302054-302154", "DOWN@302554-302654", "RIGHT@303054-303154",
-                 "A@303600"),
-          pointer=("1350,855@301519", "1350,855@302019", "1350,855@302519", "1350,855@303019",
-                 "1350,855@303519")),
+    Stage("castle5", "to the landing node, A: the Command Room", 300980,
+          [state("on the landing node", r"map node -1355730958 ", 298000), level("castle_communication",
+           299500)],
+          press=("DOWN@297992-298092", "DOWN@298291-298391", "LEFT@298590-298690", "DOWN@298889-298989",
+                 "RIGHT@299188-299288", "A@299577"),
+          driver=("d@297982-300977:2",)),
     # The Grand Hall, the orange door, a click on Fuseless: the next experiment, Yes or No.
     Stage("fusion", "the Workshop: Fuseless offers the Fusion Compactor (a torso)", 312600,
           [level("castle_atrium", 306100), level("castle_mechlab", 307600), call("StartConversationID",
@@ -781,44 +756,42 @@ STAGES = [
          "1260,594@356452", "1260,594@357052", "1260,594@357552", "1260,594@358052", "1260,594@358552",
          "1260,594@359052",
 )),
-    # Three more patrol battles (generic input: A every 150 frames, the stick up for 900 of every 1200, the wrench and the
-    # repairs after each) while the walk looks for them to the east and north, then up to the junction next to Residentula's house.
-    Stage("patrols", "Three more patrol battles won (the monster grows) and the walk to the junction before the house on the hill", 424168,
-          [state("battle phase 8 (patrol monster beaten)", r"battle phase 8 ", 362104), call("SetUpCombatRewardsScreen", 363604), state("on the junction before the house", r"map node -780119217 ", 401868)],
-          press=("DOWN@354479-354579", "UP@354979-355079", "DOWN@355479-355579", "UP@355979-356079",
-                 "DOWN@356479-356579", "UP@356979-357079", "DOWN@357479-357579", "UP@357979-358079",
-                 "DOWN@358479-358579", "UP@358979-359079", "LEFT@359479-359579", "UP@359979-360079",
-                 "RIGHT@360479-360579", "UP@360979-361079", "A@369463", "A@369813", "A@370813", "A@371063",
-                 "STICK_UP@371463-371763", "SWING@371513-372413", "STICK_LEFT@371963-372113",
-                 "STICK_RIGHT@372163-372313", "A@372963", "UP@373243-373343", "LEFT@373743-373843",
-                 "LEFT@374243-374343", "A@385104",
-                 "A@385454", "A@386454", "A@386704", "STICK_UP@387104-387404", "SWING@387154-388054",
-                 "STICK_LEFT@387604-387754", "STICK_RIGHT@387804-387954", "A@388604", "LEFT@388884-388984",
-                 "LEFT@389384-389484", "LEFT@390184-390284", "A@397544", "A@397894", "A@398894", "A@399144",
-                 "STICK_UP@399544-399844", "SWING@399594-400494", "STICK_LEFT@400044-400194",
-                 "STICK_RIGHT@400244-400394", "A@401044", "LEFT@401324-401424", "UP@401824-401864",
-                 "LEFT@401897-401997", "RIGHT@402683-402783", "A@417810", "A@418160", "A@419160", "A@419410", "STICK_UP@419810-420110", "SWING@419860-420760", "STICK_LEFT@420310-420460", "STICK_RIGHT@420510-420660", "A@421310", "LEFT@421725-421825", "UP@422325-422425", "UP@422925-423025", "UP@423525-423625",),
-          driver=("d@354000-388999", "d@389000-420000:2"),
-          pointer=("1380,720@361713", "1431,939@369263", "570,849@369763", "1395,786@370783", "1389,936@370963",
-                 "1350,855@372863", "1380,720@374760", "1431,939@384904", "570,849@385404", "1395,786@386424",
-                 "1389,936@386604", "1350,855@388504", "1380,720@390704", "1431,939@397344", "570,849@397844",
-                 "1395,786@398864", "1389,936@399044", "1350,855@400944", "1350,855@401804", "1350,855@402467", "1350,855@402967", "1350,855@403467", "1350,855@403967", "1431,939@417610", "570,849@418110", "1395,786@419130", "1389,936@419310", "1350,855@421210", "1350,855@421695", "1350,855@422295", "1350,855@422895", "1350,855@423495",)),    Stage("residentula", "The fight at the foot of the hill won by the battle driver (a fourth patrol, round 13)", 412100,
-          [state("battle won", r"battle result: victory", 398000), call("SetUpCombatRewardsScreen", 398000), call("ExplorationInit", 410000)],
-          press=("A@406200-411900/40",), driver=("d@398000-420000:2",),
-          pointer=("1431,939@405993", "1350,855@411810",)),
-    Stage("mayorback", "The Mayor thanks you, the quest ends; down the map to the castle landing", 421900,
-          [call("StartConversationID", 414000), call("AddJournalEntry", 414000), state("map: the castle landing", r"map node -1355730958 ", 418500)],
-          press=(
-         "DOWN@412130-412230", "RIGHT@412630-412730", "DOWN@413130-413230", "DOWN@413630-413730",
-         "A@414640-415000/150", "A@415160", "DOWN@418280-418320", "DOWN@418780-418880", "DOWN@419280-419380", "LEFT@419780-419880",
-         "DOWN@420280-420380", "DOWN@420780-420880", "RIGHT@421280-421380",
-),
-          pointer=(
-         "1350,855@412095", "1350,855@412595", "1350,855@413095", "1350,855@413595", "1350,855@414095",
-         "1350,855@414595", "1350,855@415245", "1350,855@415745", "1350,855@416245", "1350,855@416745",
-         "1350,855@417245", "1350,855@417745", "1350,855@418245", "1350,855@418745", "1350,855@419245",
-         "1350,855@419745", "1350,855@420245", "1350,855@420745", "1350,855@421245",
-)),
+    # Three patrols on the way, each won by the battle driver, with the results and a Field Repair after it; the third
+    # one adds a journal entry. (Recorded step by step from savestates; the walk goes with the run's random numbers.)
+    Stage("patrols", "Three more patrol battles won (the monster grows), with repairs; the journal entry", 394923,
+          [state("battle won", r"battle result: victory", 366123),
+           state("battle won", r"battle result: victory", 375123),
+           state("battle won", r"battle result: victory", 387123),
+           call("AddJournalEntry", 390123)],
+          press=("DOWN@359933-360033", "DOWN@360232-360332", "UP@360531-360631", "LEFT@360830-360930", "UP@361129-361229",
+                 "RIGHT@361428-361528", "RIGHT@361727-361827", "UP@362026-362126", "UP@362325-362425", "A@369000",
+                 "A@369350", "A@370350", "A@370600", "A@372600", "STICK_UP@371000-371300", "SWING@371050-371950",
+                 "STICK_LEFT@371500-371650", "STICK_RIGHT@371700-371850", "A@378680", "A@379030", "A@380030", "A@380280",
+                 "A@382280", "STICK_UP@380680-380980", "SWING@380730-381630", "STICK_LEFT@381180-381330",
+                 "STICK_RIGHT@381380-381530", "UP@383222-383322", "LEFT@383521-383621", "LEFT@383820-383920", "A@391904",
+                 "A@392254", "A@393254", "A@393504", "STICK_UP@393904-394204", "SWING@393954-394854",
+                 "STICK_LEFT@394404-394554", "STICK_RIGHT@394604-394754"),
+          pointer=("1431,939@368800", "570,849@369300", "1395,786@370320", "1389,936@370500", "1350,855@372400",
+                   "1431,939@378480", "570,849@378980", "1395,786@380000", "1389,936@380180", "1350,855@382080",
+                   "1431,939@391704", "570,849@392204", "1395,786@393224", "1389,936@393404"),
+          driver=("d@359923-394922:2",)),
+    # The next one meets the walk below the junction before the house on the hill.
+    Stage("residentula", "The fight at the foot of the hill won by the battle driver, results, Field Repair", 406163,
+          [state("battle won", r"battle result: victory", 398123),
+           call("ExplorationInit", 400123)],
+          press=("A@395504", "A@401631", "A@401981", "A@402981", "A@403231", "A@405231", "STICK_UP@403631-403931",
+                 "SWING@403681-404581", "STICK_LEFT@404131-404281", "STICK_RIGHT@404331-404481"),
+          pointer=("1350,855@395304", "1431,939@401431", "570,849@401931", "1395,786@402951", "1389,936@403131",
+                   "1350,855@405031"),
+          driver=("d@394923-406162:2",)),
+    Stage("mayorback", "The Mayor thanks you; down the map to the castle landing", 413773,
+          [call("StartConversationID", 406623),
+           call("AddJournalEntry", 407123),
+           state("map: the castle landing", r"map node -1355730958 ", 409123)],
+          press=("DOWN@406173-406273", "RIGHT@406472-406572", "RIGHT@406771-406871", "DOWN@407070-407170",
+                 "DOWN@407369-407469", "A@407763", "A@408283", "A@408858", "A@409458", "A@410058", "A@410658",
+                 "DOWN@411667-411767", "DOWN@411966-412066", "LEFT@412265-412365", "DOWN@412564-412664",
+                 "RIGHT@412863-412963")),
     # The landing node, A: the castle. The Grand Hall, the orange door, a click on Fuseless: the Neverglades.
     Stage("castle6", "back in the castle: the Grand Hall, the Workshop door, Fuseless talks of the Neverglades", 429500,
           [call("StartConversationID", 428000)],
@@ -908,25 +881,28 @@ STAGES = [
           press=("A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
           pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490"),
           path="playthrough_neverglades_bug_path.txt"),
-    # Later stages go here (a deadline after 458400, frames counted from the run's start).
+    # Later stages go here (a deadline after 484900, frames counted from the run's start).
 ]
 
 # Stages that run later than the frames written above: (first stage, frames). Everything from that stage on is
 # moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
 # of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
 SHIFTS = [
+    ("zig2", 1),         # the frame picks the Electro-Trace picture: this one draws the recorded spiral and waves
+    ("fusion", -4023),   # the castle is reached at 320521 since the re-recorded pumpkin hunt
+    ("pumpkin4", 850),   # the fourth pumpkin comes later now that patrol6 is short
+    ("mayor5", 2700),    # the patrol before it is a nineteen round fight for the battle driver
+    ("leo2", 200),       # a patrol on the way back
+    ("electro", 200),    # a patrol again
+    ("treasure", 400),   # with the battery warnings gone (#530) a patrol meets the walk at the old time
     ("mayor5", 300),     # a pumpkin on the way keeps the walk waiting about 300 frames longer
     ("pumpkin1", 150),   # and the first pumpkin met 150 frames later still
-    ("pumpkin2", 8500),  # the patrol of patrol6 takes eleven rounds, not four
+    ("pumpkin2", 8500),  # patrol6's results are clicked late (recorded when that fight took eleven rounds)
     ("pumpkin3", 700),   # and the third pumpkin is met 700 frames later
     ("pumpkin4", 550),   # the fourth 550 frames later still
     ("repair7", 6350),   # the battle driver wins patrol7 at frame 294254; the screens after it follow
-    ("pumpkin6", 1300),  # the fifth pumpkin is met later
-    ("castle5", 31246),  # pumpkins 6 to 8: a long walk and a third battle
-    ("residentula", 3133),   # the house is reached at 458834
-    ("castle6", 2100),   # the walk from the Mayor to the landing starts after his talk
+    ("castle6", -5977),  # the landing is reached at 430628 since the re-recorded patrols
     ("bugmash", 10900),  # a patrol meets the monster on the Bug Mashing node: battle, results and repair first
-    ("patrols", 7821),   # the first patrol is met at another node: two more steps to the Mayor; patrol1 takes 6821 frames more (the driver)
 ]
 
 

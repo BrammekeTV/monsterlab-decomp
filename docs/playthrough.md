@@ -117,10 +117,10 @@ load messages, never from pictures.
 | goofbot | the Success screen's A: back in the workshop, I.G.O.R. shows the part made (`GetRewardedItemId`, `PartQuery_SetPart`: a Goofbot v1.0 head) |
 | goodwork | the part page's arrow: Fuseless's praise, `EndQuest` (the Robo-Evolver quest) |
 | hall4, command2, scope2, cobbleshire3 | back to Cobbleshire: the Workshop's back button, the Grand Hall's floor disc, the Trouble-Scope, Cobbleshire, the launch button (no A on the landing node: it returns to the castle) |
-| patrol2 | LEFT, UP, RIGHT toward the Mayor: `SaveCheckPoint` on the first move (crashed before #327), a patrol meets the walk: `village_arena` |
+| patrol2 | LEFT, UP, RIGHT toward the Mayor: `SaveCheckPoint` on the first move (crashed before #327), a patrol meets the walk two nodes below the Mayor's: `village_arena` |
 | won4 | the patrol battle won in round 14 with A and the stick up (round 2 hung before #335) |
 | awards4 | results, Combat Awards, `ExplorationInit` back on the map |
-| mayor3 | UP, LEFT to the Mayor's node, A talks to him; Yes to dispersing the monsters: `StartQuest` (0/3 on the map) |
+| mayor3 | RIGHT, UP, LEFT to the Mayor's node, A talks to him; Yes to dispersing the monsters: `StartQuest` (0/3 on the map) |
 | mob1 | the Mayor's quest (counter 0/3): UP to the town gate, RIGHT; a town monster meets the walk: `village_arena` |
 | mobwon1 | that battle won in round 12 (A on the first attack, the stick up) |
 | repair1 | results, the Combat Awards screen's wrench (shown beside the arrow while the monster is damaged): Field Repair opens in town. Parts stay damaged between battles; without this the second town monster wins |
@@ -136,15 +136,15 @@ load messages, never from pictures.
 | legs | Gearwork Legs, Fuseless's praise, `EndQuest` |
 | pumpkinoffer | the Workshop: Fuseless talks, Yes: the Pumpkin Panic quest (`StartQuest`, `AddJournalEntry`) |
 | cobbleshire4 | the Grand Hall, the Command Room, the Trouble-Scope, Cobbleshire, the launch button |
-| patrol5 | toward the town gate a patrol meets the walk and is beaten; results, back on the map |
+| patrol5 | toward the town gate a patrol meets the walk, won by the battle driver; results, back on the map |
 | mayor5 | the Mayor at the town gate: the pumpkin counter 0/8. A pumpkin on the way is not shaken and gets away (it froze the map before the loader converted the walking speed, PR #391) |
 | pumpkin1 | a pumpkin LEFT of the gate: the remote shaken (`RSHAKE`), it dies (`PumpkinDeathExit`) |
 | patrol6 | a patrol, beaten in round 4; results |
 | pumpkin2 | a pumpkin walks into the monster: smashed, 2/8 |
 | pumpkin3, pumpkin4 | pumpkins walk into the monster waiting on its node: shaken, 3/8 and 4/8 |
 | patrol7, repair7 | a patrol (Eric VonCreepy) beaten by the battle driver (below); the wrench on Combat Awards: Field Repair, then back on the map |
-| pumpkin5 .. pumpkin7 | the walk through the town to three more pumpkins: 5/8 to 7/8 |
-| pumpkin8 | the eighth pumpkin: `AddJournalEntry`, `QuestCounterCleanUp` ("Speak with Mayor Neidervoten") |
+| pumpkin5 | the fifth pumpkin, shaken as it walks into the monster |
+| pumpkin8 | the town walked with the remote shaking until the counter is full: `AddJournalEntry`, `QuestCounterCleanUp` ("Speak with Mayor Neidervoten") |
 | mayor6 | the Mayor at the town gate: A, his confession, `EndQuest` (Pumpkin Panic) |
 | castle5 | to the landing node, A: the Command Room |
 | fusion | the Grand Hall, the orange door, a click on Fuseless: he offers the Fusion Compactor (a torso), Yes or No |
@@ -154,9 +154,9 @@ load messages, never from pictures.
 | torsodone | A on SUCCESS!, the Truck Rig page (`GetRewardedItemId`), its arrow, Fuseless's praise, `EndQuest` |
 | tscope | out of the castle through the Trouble-Scope (`Troublescope_Init`), the Cobbleshire map (`ExplorationInit`) |
 | patrol1 | the first patrol battle, the walk to the Mayor: he sends you to the house on the hill (`StartQuest`, `AddJournalEntry`) |
-| patrols | three more patrol battles (blocks, Recharge) and the walk up to the house on the hill, Residentula placed (`SpawnDatabaseMonsterAtNode`) |
-| residentula | the fight at the foot of the hill, won by the battle driver (policy 2) in round 13; the monster then stands on the node below the junction (the Residentula quest is closed by the Mayor's talk in `mayorback`) |
-| mayorback | the Mayor at node 954463866 (DOWN, RIGHT, DOWN, DOWN; `StartConversationID`, `AddJournalEntry`), then DOWN, DOWN, LEFT, DOWN, DOWN, RIGHT to the castle landing node |
+| patrols | three more patrol battles won by the battle driver, each with the results and a Field Repair; the third adds a journal entry |
+| residentula | the next patrol, below the junction before the house on the hill, won by the battle driver; results, Field Repair |
+| mayorback | the walk back to the Mayor at node 954463866 (`StartConversationID`, `AddJournalEntry`), then down to the castle landing node |
 | castle6 | A on the landing node, the Grand Hall, the orange door, a click on Fuseless: he talks of the Neverglades (`StartConversationID`) |
 | neverglades | Yes: `StartQuest` (find Dr. Sonderbar), the talk ends (`StopConversation`) |
 | swamp | the Command Room's left monitor, the Neverglades on the region map (`SetNextRegion`), the launch button: `swamp_level`, `ExplorationInit` |
@@ -243,3 +243,7 @@ Stage("lab", "walk back to the castle", 23000,                  # key, text, dea
 - On the map, A is "interact": no stray A presses there.
 - A savestate load ends the port's d-pad pointer mode. Input found by playing on from state to state therefore needs a
   `--pointer` entry (same position) at each frame a state was loaded, or the straight run walks differently.
+
+## After a change of the random numbers
+
+Walks and patrols go with the run's random numbers. A change that shifts them (as #530 did: the controller no longer reports a low battery at random) is fixed stage by stage with `--from`: a later start (`SHIFTS`) dodges a patrol or draws the same Electro-Trace picture; the Robo-Evolver's smashes and the Hyper-Chopper's tilts are searched again; long walks are recorded step by step from savestates, with the battle driver on.
