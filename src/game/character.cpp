@@ -128,7 +128,7 @@ f64  fn_8033F1F4(f64 x);                                              // 0x8033F
 
 f64  fn_8033F1F8(f64 x);                                              // 0x8033F1F8 (asin)
 
-extern f32 lbl_803C5670[];          // 0x803C5670 (quat, identity once initialised)
+extern f32 gAiIdentityQuat[];          // 0x803C5670 (quat, identity once initialised)
 
 extern u8 lbl_805FB11C;             // 0x805FB11C
 
@@ -198,7 +198,7 @@ s32  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);      // 0x8
 
 void  LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);            // 0x8004F310
 
-extern const u32 lbl_80387F68[];       // 0x80387F68 (0x92 animation name hashes)
+extern const u32 gAnimNameHashes[];       // 0x80387F68 (0x92 animation name hashes)
 
 extern const char* const lbl_80359008[];   // 0x80359008 (null-terminated animation name table)
 
@@ -1397,13 +1397,13 @@ s32 CharacterStartAttack(u8* ch, s32 arg) {
 
 // 0x8004D604
 // Script callback: plays the animation whose name hash is `anim` on the fighter. A hash found in
-// the table lbl_80387F68 (0x92 entries) is started on each of the five limb slots at +0xC50 that
+// the table gAnimNameHashes (0x92 entries) is started on each of the five limb slots at +0xC50 that
 // are set (LimbPlayReactionNamed gets the table index) and then the reaction is started; otherwise the
 // string table lbl_80359008 is searched by StringHash and the match is played via CharacterPlayLimbAnim.
 void PlayCharacterAnimation(Character* c, int a, u32 anim, int loop) {
     u8* ch = (u8*)c;
     for (s32 idx = 0; idx < 0x92; idx++) {
-        if (anim == lbl_80387F68[idx]) {
+        if (anim == gAnimNameHashes[idx]) {
             for (s32 i = 0; i < 5; i++) {
                 void* slot = *(void**)(ch + 0xC50 + i * 4);
                 if (slot != NULL) LimbPlayReactionNamed(slot, idx, a, loop);
@@ -5180,14 +5180,14 @@ s32 AiCharacterChooseGuard(u8* p) {
 
 // 0x800625A4
 // Steers one skeleton bone toward the tracked target: builds the aim rotation from the bone to the
-// target (dir at +0xA14), slerps the stored quat lbl_803C5670 toward it by dt * fn_800549F4 and writes
+// target (dir at +0xA14), slerps the stored quat gAiIdentityQuat toward it by dt * fn_800549F4 and writes
 // the resulting bone matrix back with Skeleton_BuildBoneMatricesFrom.
 void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     s32 idx = BoneRefGetIndex(arg1);
     if (idx == -1) return;
     if (*(void**)(arg0 + 0xA14) == NULL) return;
     if ((s8)lbl_805FB11C == 0) {
-        fn_80053208((u8*)lbl_803C5670);
+        fn_80053208((u8*)gAiIdentityQuat);
         lbl_805FB11C = 1;
     }
     u8* skel = **(u8***)(arg0 + 0xA0);
@@ -5259,16 +5259,16 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     fn_8005263C(q6);
     fn_8014474C(mNew, q6);
     f32 step = dt * fn_800549F4(arg0);
-    fn_80145F9C(q5, lbl_803C5670, q6, step);
-    QuatCopy((u8*)lbl_803C5670, (u8*)q5);
+    fn_80145F9C(q5, gAiIdentityQuat, q6, step);
+    QuatCopy((u8*)gAiIdentityQuat, (u8*)q5);
     Vec3 npos;
     Vec3Assign(&npos, (const Vec3*)fn_800526D4(mNew));
-    f32 len2b = QuatLengthSq((u8*)lbl_803C5670);
+    f32 len2b = QuatLengthSq((u8*)gAiIdentityQuat);
     if (fn_80058C00(len2b) != 0) {
         fn_80053208((u8*)q4);
         QuatCopy((u8*)q3, (u8*)q4);
     } else {
-        QuatScale(q4, lbl_803C5670, 1.0f / len2b);
+        QuatScale(q4, gAiIdentityQuat, 1.0f / len2b);
         QuatCopy((u8*)q3, (u8*)q4);
     }
     QuatToMtx34(q3, mNew);

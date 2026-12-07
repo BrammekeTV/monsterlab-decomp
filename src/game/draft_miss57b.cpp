@@ -36,7 +36,7 @@ extern u8* lbl_805FAFD8;                                   // global object poin
 extern u8* gSpawnTable;                                   // global object pointer
 extern void* lbl_805FBBE0;                                 // save block pointer
 extern u8 lbl_803C4298[];                                  // level info block
-extern u8 lbl_8035FC48[];                                  // vtable (address only)
+extern u8 gPathCameraVtable[];                                  // vtable (address only)
 extern u8 lbl_8035FDF8[];                                  // vtable (address only)
 extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
 extern u8 lbl_80357368[];                                  // string
@@ -286,7 +286,7 @@ void PathCamera_Delete(u8* arg0, s32 arg1) {
 
     if (arg0 != NULL) {
         temp = *(u8**)(arg0 + 0x8);
-        *(void**)(arg0 + 0x0) = (void*)lbl_8035FC48;
+        *(void**)(arg0 + 0x0) = (void*)gPathCameraVtable;
         if (temp != NULL) {
             BufferFree(temp);
             *(void**)(arg0 + 0x8) = NULL;

@@ -32,8 +32,8 @@ extern "C++" void* gScreenSets;                                       // 0x805FB
 extern f32   lbl_805FF930;                                      // float constant
 extern void* lbl_805FB658;                                      // global object pointer
 extern u8    lbl_80382778[];                                    // vtable (second, +0x138)
-extern const char lbl_80382808[];                               // string (index out of range)
-extern const char lbl_80382868[];                               // string (index out of range)
+extern const char gUIStrTextureIndexOutOfRange[];                               // string (index out of range)
+extern const char gUIStrSoundIndexOutOfRange[];                               // string (index out of range)
 
 extern "C" {
 
@@ -219,7 +219,7 @@ u32 UITextureList_GetTextureByIndex(void* obj, s32 index) {
             return *(u32*)ent;
         }
     }
-    fn_8018D2B8(lbl_80382808, index);
+    fn_8018D2B8(gUIStrTextureIndexOutOfRange, index);
     return 0;
 }
 
@@ -234,7 +234,7 @@ u32 UISoundList_GetSoundByIndex(void* obj, s32 index) {
             return *(u32*)(ent + 0x4);
         }
     }
-    fn_8018D2B8(lbl_80382868, index);
+    fn_8018D2B8(gUIStrSoundIndexOutOfRange, index);
     return 0;
 }
 

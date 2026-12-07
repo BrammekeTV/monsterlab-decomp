@@ -125,7 +125,7 @@ extern const char lbl_80353758[];                                // 0x80353758 (
 
 extern const char lbl_805F81E0[];                                // 0x805F81E0 ("%s%s")
 extern const char lbl_805F81E8[];                                // 0x805F81E8 ("fmv\")
-extern const char lbl_805F9908[];                                // 0x805F9908 (path separators)
+extern const char gSavePathSeparators[];                                // 0x805F9908 (path separators)
 extern const char gStrDirPathFormat[];                                // 0x805F990C (dir path format)
 }
 
@@ -520,10 +520,10 @@ s32 SaveOpen(char* path, const char* mode) {
     }
 
     s32 n = 0;
-    tok[0] = fn_80338A9C(path, lbl_805F9908);
+    tok[0] = fn_80338A9C(path, gSavePathSeparators);
     while (tok[n] != 0) {
         if (n >= 5) return -1;
-        tok[n + 1] = fn_80338A9C(0, lbl_805F9908);
+        tok[n + 1] = fn_80338A9C(0, gSavePathSeparators);
         n++;
     }
     if (n == 0) return -1;

@@ -35,7 +35,7 @@ extern const char lbl_80381AA0[];               // 0x80381AA0 (string)
 extern const char lbl_80382428[];               // 0x80382428 (string)
 extern const char lbl_80382448[];               // 0x80382448 (string)
 extern const char lbl_80382478[];               // 0x80382478 (string)
-extern u8    lbl_80382380[];                    // 0x80382380 (vtable)
+extern u8    gUIRfFontVtable[];                    // 0x80382380 (vtable)
 
 // 0x801951AC
 // Sends an event to the top screen of the current screen set (the last entry of its stack at +0x40, count at +0x60).
@@ -139,7 +139,7 @@ void UIReapFont_Measure(void* obj, u32 a4, u32 a5, u32 a6, f32* a7, f32* a8, f32
 // virtual slot 0x14 (UIFont_Load), returns p. The font's name arrives in r4 and is still there at
 // the virtual call: the loader builds "fonts\<name>.rf" from it, so it is passed on here.
 void* UIRfFont_Init(void* p, const char* name) {
-    *(void**)p = lbl_80382380;
+    *(void**)p = gUIRfFontVtable;
     (*(void (**)(void*, const char*))(*(u8**)p + 0x14))(p, name);
     return p;
 }

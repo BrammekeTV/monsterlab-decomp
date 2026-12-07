@@ -428,7 +428,7 @@ s32      PartComputeActionCost(PartInstance* p, u32 actionKey, void* monster);
 
 u32       fn_8021EE94(u8* p);                                             // 0x8021EE94
 
-extern char  lbl_803C7120[];   // 0x803C7120 (monster name buffer)
+extern char  gMonsterNameBuffer[];   // 0x803C7120 (monster name buffer)
 
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                         // 0x801B161C
 
@@ -528,7 +528,7 @@ struct StringTable {
 extern "C" {
 BOOL   SavePartTierSeen(u8* s, u32 part, s32 tier);                          // progress.cpp
 
-extern u8 lbl_8035DC48[];          // vtable
+extern u8 gGrowJuiceTentacleVtable[];          // vtable
 
 extern f32 lbl_805FE070;           // float constant
 
@@ -577,7 +577,7 @@ u8* MemAllocCounted(s32);  // 0x801D40E0 (alloc)
 
 u8*   SaveGetCurrentMonster(u8* s);
 
-extern const char lbl_805F828C[];          // "%d/%d"
+extern const char gTroublescopeCounterFormat[];          // "%d/%d"
 }
 
 typedef void (*VFnObjF32)(u8*, f32);
@@ -1005,9 +1005,9 @@ s32  fn_80226C24(u8* s);     // 0x80226C24
 s32  fn_80226C2C(u8* s);     // 0x80226C2C
 }
 
-extern u8 lbl_8036D1BC[];              // 0x8036D1BC (UI page vtable)
+extern u8 gPartsBookPageVtable[];              // 0x8036D1BC (UI page vtable)
 
-extern u8 lbl_8036D348[];              // 0x8036D348 (UI page vtable)
+extern u8 gRecipesBookPageVtable[];              // 0x8036D348 (UI page vtable)
 
 extern "C" {
 void PartDbGetDef(PartDef* out, GameDb* db, s32 index);   // 0x80216838
@@ -1952,7 +1952,7 @@ void Troublescope_Init(void) {
     gTroublescopeSlot = 0;
     *(s32*)(gTroublescopeState + 0x18) = *(s32*)(lbl_805FBBE0 + 0x10E8);
     u8* s = gTroublescopeState;
-    SysSprintf((char*)(s + 0x34), lbl_805F828C, *(s32*)(s + 0x10) + 1, *(s32*)(s + 0x18));
+    SysSprintf((char*)(s + 0x34), gTroublescopeCounterFormat, *(s32*)(s + 0x10) + 1, *(s32*)(s + 0x18));
     fn_8001F6A4(gTroublescopeState);
 }
 
@@ -5548,7 +5548,7 @@ void fn_800AD824(void) {
 void* fn_800AD844(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     fn_800690D4(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035DC48;
+    *(u8**)(p + 0x0) = gGrowJuiceTentacleVtable;
     *(s32*)(p + 0x264) = -1;
     *(u32*)(p + 0x268) = 0xC2FDDCDCu;
     *(s32*)(p + 0x26C) = 0;
@@ -5569,7 +5569,7 @@ void* fn_800AD844(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 u8* GrowJuiceTentacle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         u8* child = *(u8**)(arg0 + 0x26C);
-        *(void**)arg0 = lbl_8035DC48;
+        *(void**)arg0 = gGrowJuiceTentacleVtable;
         *(s32*)(arg0 + 0x264) = -1;
         *(s32*)(arg0 + 0x330) = 0;
         if (child != NULL) {
@@ -6893,8 +6893,8 @@ ScriptValue InventoryPartGetMonsterName(s32 a0) {
             for (i = 0; i < count; i++) {
                 m = *(u8**)((u8*)lbl_805FBBE0 + off + 0xA30);
                 if (m != NULL && MonsterHasPart(m, part)) {
-                    MonsterGetName(m, lbl_803C7120, 0x10);
-                    return (ScriptValue)lbl_803C7120;
+                    MonsterGetName(m, gMonsterNameBuffer, 0x10);
+                    return (ScriptValue)gMonsterNameBuffer;
                 }
                 off += 4;
             }
@@ -8344,7 +8344,7 @@ void fn_8011A758(void) {
 // and +0x58), then counters, a sub-object at +0x2CB4 and four 7x16-word tables cleared.
 u8* PartsBook_Init(u8* p) {
     fn_80116BE8(p);
-    *(void**)p = (void*)lbl_8036D1BC;
+    *(void**)p = (void*)gPartsBookPageVtable;
     for (u8* row = p + 0x1C; row < p + 0x259C; row += 0x60) {
         for (s32 i = 0; i < 0x60; i += 4) *(s32*)(row + i) = 0;
         *(s32*)(row + 0x3C) = -1;
@@ -9070,7 +9070,7 @@ void fn_8011F3F0(void) {
 // +0x9264 cleared and a sub-object at +0xA658.
 u8* RecipesBook_Init(u8* p) {
     fn_80116BE8(p);
-    *(void**)p = (void*)lbl_8036D348;
+    *(void**)p = (void*)gRecipesBookPageVtable;
     for (u8* row = p + 0x1C; row < p + 0x925C; row += 0x3C) {
         for (s32 i = 0; i < 0x38; i += 4) *(s32*)(row + i) = 0;
         *(s32*)(row + 0xC) = -1;

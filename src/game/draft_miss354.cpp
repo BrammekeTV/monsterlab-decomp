@@ -83,7 +83,7 @@ extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio stream state)
 extern s32  lbl_805F97F8;           // 0x805F97F8
 extern s32  lbl_805F97FC;           // 0x805F97FC
 extern u8   lbl_805F98C1;           // 0x805F98C1
-extern f32  lbl_805F9968;           // 0x805F9968 (camera angle override, 90.0 = unset)
+extern f32  gCameraAngleOverride;           // 0x805F9968 (camera angle override, 90.0 = unset)
 extern f32  gEventMgrTimeStep;           // 0x805FB91C
 extern s32  gEventQueueCount;           // 0x805FB950
 extern s32  lbl_805FB954;           // 0x805FB954
@@ -530,8 +530,8 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
     s32 type = *(s32*)(arg0 + 0x10);
     if (type == 1 || (u32)(type - 4) <= 3U) {
         f32 angle = 0.0f;
-        if (lbl_805F9968 != 90.0f) {
-            angle = lbl_805F9968;
+        if (gCameraAngleOverride != 90.0f) {
+            angle = gCameraAngleOverride;
         } else {
             switch (lbl_805FBA9C) {
             case 1:

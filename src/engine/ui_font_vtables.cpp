@@ -4,8 +4,8 @@
 #include "types.h"
 
 extern "C" {
-extern u8 lbl_803821D0[];               // 0x803821D0: vtable for kind 0
-extern u8 lbl_80382380[];               // 0x80382380: vtable for kind 1
+extern u8 gUIReapFontVtable[];               // 0x803821D0: vtable for kind 0
+extern u8 gUIRfFontVtable[];               // 0x80382380: vtable for kind 1
 }
 
 static inline void SetVtable(u8* obj) {
@@ -14,9 +14,9 @@ static inline void SetVtable(u8* obj) {
     if (sub == NULL) return;
     s32 kind = *(s32*)(sub + 4);
     if (kind == 1) {
-        *(u8**)sub = lbl_80382380;
+        *(u8**)sub = gUIRfFontVtable;
     } else if (kind == 0) {
-        *(u8**)sub = lbl_803821D0;
+        *(u8**)sub = gUIReapFontVtable;
     }
 }
 

@@ -33,7 +33,7 @@ extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checke
 extern s32          gCurrentScreenHash;                // 0x805F90D8
 extern s32          lbl_805FBAF8;                // 0x805FBAF8
 extern f32          lbl_805FBAF0;                // 0x805FBAF0
-extern const u32    lbl_80375D80[];              // 0x80375D80 (6 widget hashes)
+extern const u32    gAlertWidgetHashes[];              // 0x80375D80 (6 widget hashes)
 extern const char   gEmptyString[];              // 0x805F8200 (empty string)
 extern const char   gStrNotFound[];              // 0x80354800 (string)
 extern const char   gStrNotFoundUpper[];              // 0x8035480C (string)
@@ -293,7 +293,7 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
         void* cur = ScreenSetsCurrent(gScreenSets);
         if (cur != NULL) {
             for (u32 i = 0; i < 6; i++) {
-                void* w = ScreenSetFindWidget(cur, lbl_80375D80[i]);
+                void* w = ScreenSetFindWidget(cur, gAlertWidgetHashes[i]);
                 if (w != NULL && ScreenSet_HasScreen(cur, w)) {
                     watched = TRUE;
                     break;

@@ -1432,7 +1432,7 @@ extern const char lbl_80388E98[];  // 0x80388E98 (string)
 
 typedef void (*FnVoidObjPtr)(void*, void*);
 
-extern u8          lbl_80388D28[];            // 0x80388D28 (part slot names)
+extern u8          gPartSlotNames[];            // 0x80388D28 (part slot names)
 
 extern "C" {
 u8* FighterSlot_Init(u8* p, u8* a, u8* b);
@@ -2922,9 +2922,9 @@ void AssignFieldRepairHealthPointsToPlayer(void) {
 }
 
 // 0x8020E7B4
-// Name of part slot `slot` from the string table lbl_80388D28 (4-byte entries).
+// Name of part slot `slot` from the string table gPartSlotNames (4-byte entries).
 const char* PartSlotName(s32 slot) {
-    return (const char*)(uintptr_t)*(u32*)(lbl_80388D28 + slot * 4);
+    return (const char*)(uintptr_t)*(u32*)(gPartSlotNames + slot * 4);
 }
 
 // 0x8020E7C8

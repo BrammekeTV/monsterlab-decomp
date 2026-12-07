@@ -17,9 +17,9 @@ s32 fn_8018E208(void* table, u32 hash, void* entry);                        // 0
 
 char* fn_801D8ADC(char* s);                                                 // 0x801D8ADC
 
-extern const char lbl_803828C8[];   // 0x803828C8 (source file name for the allocator)
+extern const char gStrUIAssetMgrSource[];   // 0x803828C8 (source file name for the allocator)
 
-extern const char lbl_80382970[];   // 0x80382970 (bad entry kind message)
+extern const char gUIStrBadEntryKind[];   // 0x80382970 (bad entry kind message)
 
 extern char lbl_805F93F0[];         // 0x805F93F0 (empty string / allocation tag)
 }
@@ -99,12 +99,12 @@ void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
     s32 savedPool = gCurrentMemPool;
     gCurrentMemPool = *(s32*)obj;
     void* handle = UIAssetMgr_BuildPath(obj, kind, name, arg);
-    u8* e = (u8*)UIEngineAlloc(0xD0, lbl_803828C8, lbl_805F93F0, 0x19E);
+    u8* e = (u8*)UIEngineAlloc(0xD0, gStrUIAssetMgrSource, lbl_805F93F0, 0x19E);
     *(s32*)e = kind;
     if (kind >= 0 && kind < 5) {
         *(void**)(e + 0xCC) = handle;
     } else {
-        UIDebugLog(lbl_80382970, kind);
+        UIDebugLog(gUIStrBadEntryKind, kind);
     }
     strncpy((char*)(e + 4), name, 0x63);
     *(u8*)(e + 0x67) = 0;
@@ -141,14 +141,14 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
         } else {
             SysSprintf(buf, "%s", name);   // r5 still holds name
         }
-        fn_8018D2B8(lbl_803828C8 + 0xCC, buf);
-        UIDebugLog(lbl_803828C8 + 0xF4);
+        fn_8018D2B8(gStrUIAssetMgrSource + 0xCC, buf);
+        UIDebugLog(gStrUIAssetMgrSource + 0xF4);
         break;
     case 4:
         result = fn_80196D04(lbl_805FB658, name, arg);
         break;
     default:
-        UIDebugLog(lbl_803828C8 + 0xA8, kind);
+        UIDebugLog(gStrUIAssetMgrSource + 0xA8, kind);
         break;
     }
     return result;

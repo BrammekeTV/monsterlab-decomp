@@ -76,7 +76,7 @@ extern f32          lbl_803473C0[];
 extern const char   gStrNotFound[];           // "Not found"
 extern const char   gStrNotFoundUpper[];           // "NOT FOUND"
 
-extern char         lbl_803C7130[];           // 0x803C7130 (asset name buffer)
+extern char         gAssetNameBuffer[];           // 0x803C7130 (asset name buffer)
 
 extern const char   gEmptyString[];           // empty string
 
@@ -635,37 +635,37 @@ void BadgesBook_StepType(u8* self, s32 delta) {
 }
 
 // 0x800FA608
-// Builds the asset name for a splash/logo screen in the static buffer lbl_803C7130 and returns
+// Builds the asset name for a splash/logo screen in the static buffer gAssetNameBuffer and returns
 // it: the strap screens (hashes 0x4771D601 / 0xDE7887BB) get "strapA_640x480_" / "strapB_640x480_"
 // plus the language suffix chosen by `lang` (English / French / German / Italian / Spanish (US or
 // EU by flag) / Dutch / jp; 6 and 7 add nothing); the logo hashes append "legal_sony",
 // "logo_backbone", "logo_eidos", "legal" or "middleware_legal".
 char* SplashScreen_BuildAssetName(u32 hash, u32 lang, s32 flag) {
-    memset(lbl_803C7130, 0, 0xFF);
+    memset(gAssetNameBuffer, 0, 0xFF);
     if (hash == 0x4771D601u || hash == 0xDE7887BBu) {
-        strcat(lbl_803C7130, hash == 0x4771D601u ? "strapA_640x480_" : "strapB_640x480_");
+        strcat(gAssetNameBuffer, hash == 0x4771D601u ? "strapA_640x480_" : "strapB_640x480_");
         if (lang <= 8) {
             switch (lang) {
-            case 0: strcat(lbl_803C7130, flag != 0 ? "English_US" : "English"); break;
-            case 1: strcat(lbl_803C7130, "French"); break;
-            case 2: strcat(lbl_803C7130, "German"); break;
-            case 3: strcat(lbl_803C7130, "Italian"); break;
-            case 4: strcat(lbl_803C7130, flag != 0 ? "Spanish_US" : "Spanish_EU"); break;
-            case 5: strcat(lbl_803C7130, "Dutch"); break;
-            case 8: strcat(lbl_803C7130, "jp"); break;
+            case 0: strcat(gAssetNameBuffer, flag != 0 ? "English_US" : "English"); break;
+            case 1: strcat(gAssetNameBuffer, "French"); break;
+            case 2: strcat(gAssetNameBuffer, "German"); break;
+            case 3: strcat(gAssetNameBuffer, "Italian"); break;
+            case 4: strcat(gAssetNameBuffer, flag != 0 ? "Spanish_US" : "Spanish_EU"); break;
+            case 5: strcat(gAssetNameBuffer, "Dutch"); break;
+            case 8: strcat(gAssetNameBuffer, "jp"); break;
             default: break;
             }
         }
     }
     switch ((s32)hash) {
-    case (s32)0xFF773E76: strcat(lbl_803C7130, "legal_sony"); break;       // "SOny"
-    case 0x689EF871: strcat(lbl_803C7130, "logo_backbone"); break;          // "Backbone"
-    case 0x423D410B: strcat(lbl_803C7130, "logo_eidos"); break;             // "Eidos"
-    case (s32)0xD4DFE3CE: strcat(lbl_803C7130, "legal"); break;             // "Nintendo"
-    case (s32)0xA65C8B4C: strcat(lbl_803C7130, "middleware_legal"); break;
+    case (s32)0xFF773E76: strcat(gAssetNameBuffer, "legal_sony"); break;       // "SOny"
+    case 0x689EF871: strcat(gAssetNameBuffer, "logo_backbone"); break;          // "Backbone"
+    case 0x423D410B: strcat(gAssetNameBuffer, "logo_eidos"); break;             // "Eidos"
+    case (s32)0xD4DFE3CE: strcat(gAssetNameBuffer, "legal"); break;             // "Nintendo"
+    case (s32)0xA65C8B4C: strcat(gAssetNameBuffer, "middleware_legal"); break;
     default: break;
     }
-    return lbl_803C7130;
+    return gAssetNameBuffer;
 }
 
 }  // extern "C"

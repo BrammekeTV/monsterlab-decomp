@@ -345,7 +345,7 @@ void  SessionUpdateDisabled(u8* p, f32 dt);             // 0x80012B5C
 
 void  GameUpdateCountdownTimer(u8* p, f32 dt);                       // 0x80012CB0
 
-extern const char lbl_80375BDC[];   // 0x80375BDC (ZoneLoadAsync: queue full message)
+extern const char gStrZoneLoadQueueFull[];   // 0x80375BDC (ZoneLoadAsync: queue full message)
 
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
 
@@ -2953,7 +2953,7 @@ s32 ZoneLoadAsync(u8* world, s32 zone, s32 flags, void (*cb)(u8*, s32), s32 arg)
     if (zone >= maxZone + 1) return 0;
     s32 n = *(s32*)(world + 0x290);
     if (n == ZoneSlotCapacity()) {
-        GameLog(3, 0, lbl_80375BDC);
+        GameLog(3, 0, gStrZoneLoadQueueFull);
         return 0;
     }
     for (s32 i = 0; i < n; i++) {

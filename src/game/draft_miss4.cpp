@@ -54,7 +54,7 @@ extern "C++" s32   gZoneResourceSize;    // 0x805FB94C
 
 extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
 extern u8   gSoundVoiceRecords[];              // 0x80559D78 (0x28-byte audio voice records)
-extern const char lbl_805F9558[];        // 0x805F9558 ("%s: %s")
+extern const char gDebugMenuLabelFormat[];        // 0x805F9558 ("%s: %s")
 extern u8   gConversationStarted[];              // 0x805FB0E0 (byte flag: set when a conversation starts)
 extern u8   lbl_805FB0E4;                // 0x805FB0E4
 extern u32  gPendingConversationId;                // 0x805FB0EC (pending conversation id)
@@ -379,7 +379,7 @@ void HomeButtonIcon_UpdateFade(void) {
 // Formats "%s: %s" (buffer, text) into the buffer's tail at +0x60 (0x5F bytes) and terminates it.
 void DebugMenu_FormatLabel(u8* arg0, const char* arg1) {
     *(u8*)(arg0 + 0xBF) = 0;
-    snprintf((char*)(arg0 + 0x60), 0x5F, lbl_805F9558, (char*)arg0, arg1);
+    snprintf((char*)(arg0 + 0x60), 0x5F, gDebugMenuLabelFormat, (char*)arg0, arg1);
 }
 
 // 0x8020A474

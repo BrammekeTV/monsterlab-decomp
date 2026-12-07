@@ -46,7 +46,7 @@ void fn_8016DFF0(void);                                             // 0x8016DFF
 }
 
 extern u8  lbl_8040D500[];          // 0x8040D500 (record passed to fn_8015ECA0)
-extern u8  lbl_80376BE8[];          // 0x80376BE8 (default SG memory callback table)
+extern u8  gSgDefaultMemCallbacks[];          // 0x80376BE8 (default SG memory callback table)
 extern u8  lbl_805FF4C8[];          // 0x805FF4C8 (float threshold)
 extern f32 lbl_805FF288;            // 0x805FF288 (float constant, pool default)
 extern f32 lbl_805FF390;            // 0x805FF390 (float constant)
@@ -284,7 +284,7 @@ void fn_801691A8(u8* mgr, u8* dst, u8* src, u8* link) {
 // SG module init: records the memory callback table (the built-in one when mem is null) in
 // gSgMem, then runs the subsystem init calls in order.
 void SgInit(EngineMemCallbacks* mem) {
-    if (mem == 0) mem = (EngineMemCallbacks*)lbl_80376BE8;
+    if (mem == 0) mem = (EngineMemCallbacks*)gSgDefaultMemCallbacks;
     gSgMem = mem;
     fn_8016B7AC();
     fn_80174A1C();

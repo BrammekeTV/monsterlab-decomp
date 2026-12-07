@@ -9,7 +9,7 @@ extern "C++" void* gScreenSets;        // 0x805FB654
 
 extern u8 gWorldState[];               // 0x803E6D00
 
-extern u8 lbl_8036D230[];              // 0x8036D230 (UI page vtable)
+extern u8 gBadgesBookPageVtable[];              // 0x8036D230 (UI page vtable)
 
 extern const char gStrNotFound[];      // 0x80354800 (string)
 extern const char gStrNotFoundUpper[];      // 0x8035480C (string)
@@ -188,7 +188,7 @@ void TexturePopup_UpdateCounter(u8* arg0) {
 // a word table at +0x1084..+0x12F0 cleared and a sub-object at +0x1318.
 u8* BadgesBook_Init(u8* p) {
     fn_80116BE8(p);
-    *(void**)p = (void*)lbl_8036D230;
+    *(void**)p = (void*)gBadgesBookPageVtable;
     for (u8* row = p + 0x1C; row < p + 0x1084; row += 0x1C) {
         for (s32 i = 0; i < 0x1C; i += 4) *(s32*)(row + i) = 0;
         *(s32*)(row + 0x10) = -1;

@@ -85,7 +85,7 @@ extern u8   lbl_803B4DD0[];                             // 0x803B4DD0 (+0x38 loc
 
 extern f32  lbl_805FF95C;
 
-extern const char lbl_80382CFC[];                       // "$" name token string
+extern const char gStrNameToken[];                       // "$" name token string
 
 extern const char lbl_805F941C[];                       // printf format
 
@@ -95,7 +95,7 @@ u32   UITextureList_GetTextureByIndex(void* obj, s32 index);                    
 
 extern const char lbl_80381D68[];      // 0x80381D68 (textureList not found)
 
-extern const char lbl_80381E68[];      // 0x80381E68 (textureList index not found)
+extern const char gUIStrTextureIndexNotFound[];      // 0x80381E68 (textureList index not found)
 
 void  UIFree(void* p);                                     // 0x8018D4CC
 
@@ -475,7 +475,7 @@ ScriptValue UITextureList_GetTexture(u32 hash, s32 index) {
     }
     u32 tex = UITextureList_GetTextureByIndex(list, index);
     if (tex == 0) {
-        UIDebugLog(lbl_80381E68, index);
+        UIDebugLog(gUIStrTextureIndexNotFound, index);
         return 0;
     }
     return (ScriptValue)tex;
@@ -906,7 +906,7 @@ s32 UITextMeasureFormatLength(char* text) {
             p += 1;
             continue;
         }
-        count = count + ((fn_80338BC0(p, lbl_80382CFC) != NULL) ? 0x80 : 0x30);
+        count = count + ((fn_80338BC0(p, gStrNameToken) != NULL) ? 0x80 : 0x30);
         p += 1;
         for (;;) {
             s32 c = (s8)*p;

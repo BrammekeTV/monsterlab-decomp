@@ -25,7 +25,7 @@ s32   fn_80214F50(u8* p);                                       // 0x80214F50
 s32   fn_80215274(u8* round, s32 side, s32 i);                  // 0x80215274
 s32   fn_8021529C(u8* round, s32 side, s32 i);                  // 0x8021529C
 
-extern u32 lbl_805F8628[];      // 0x805F8628 (HUD element hashes, one per side)
+extern u32 gBattleHudActionLabelHashes[];      // 0x805F8628 (HUD element hashes, one per side)
 
 }
 
@@ -89,7 +89,7 @@ const char* GestureTest_DirectionName(u8* p, f32* v) {
 s32 BattleHud_SetActionLabel(s32 side) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL || *(u32*)set != 0x1B66AC94u) return 0;   // "UI_MSA_Combat_HUD"
-    u8* el = (u8*)ScreenSetFindElement(set, lbl_805F8628[side]);
+    u8* el = (u8*)ScreenSetFindElement(set, gBattleHudActionLabelHashes[side]);
     if (el == NULL) return 0;
     u8* round = *(u8**)(gBattle + 0xA0C);
     u8 choice[12];
@@ -143,9 +143,9 @@ s32 BattleHud_SetActionLabel(s32 side) {
             return 1;
         }
         switch (mode) {
-        case 4: UIText_SetString_TextID(lbl_805F8628[side], 0x570u); return 1;
-        case 5: UIText_SetString_TextID(lbl_805F8628[side], 0x56Fu); return 1;
-        case 3: UIText_SetString_TextID(lbl_805F8628[side], 0x572u); return 1;
+        case 4: UIText_SetString_TextID(gBattleHudActionLabelHashes[side], 0x570u); return 1;
+        case 5: UIText_SetString_TextID(gBattleHudActionLabelHashes[side], 0x56Fu); return 1;
+        case 3: UIText_SetString_TextID(gBattleHudActionLabelHashes[side], 0x572u); return 1;
         default: return 0;
         }
     }

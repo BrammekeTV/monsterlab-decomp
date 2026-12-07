@@ -122,13 +122,13 @@ extern s32          gFrameBufferWidth;       // 0x805FB550: frame buffer width
 extern s32          gFrameBufferHeight;       // 0x805FB554: frame buffer height
 extern u8           lbl_805F9250;       // 0x805F9250: when set, the picture is narrowed (viWidth 666/670)
 // TV mode tables (.data, GXRenderModeObj each)
-extern u8 lbl_803982F0[];               // 0x803982F0: NTSC interlaced
-extern u8 lbl_8039832C[];               // 0x8039832C: NTSC progressive
-extern u8 lbl_80398368[];               // 0x80398368: MPAL interlaced
-extern u8 lbl_803983A4[];               // 0x803983A4: MPAL progressive
-extern u8 lbl_803983E0[];               // 0x803983E0: PAL 50 Hz
-extern u8 lbl_8039841C[];               // 0x8039841C: EURGB60 interlaced
-extern u8 lbl_80398458[];               // 0x80398458: EURGB60 progressive
+extern u8 gRenderModeNtscInterlaced[];               // 0x803982F0: NTSC interlaced
+extern u8 gRenderModeNtscProgressive[];               // 0x8039832C: NTSC progressive
+extern u8 gRenderModeMpalInterlaced[];               // 0x80398368: MPAL interlaced
+extern u8 gRenderModeMpalProgressive[];               // 0x803983A4: MPAL progressive
+extern u8 gRenderModePal50[];               // 0x803983E0: PAL 50 Hz
+extern u8 gRenderModeEurgb60Interlaced[];               // 0x8039841C: EURGB60 interlaced
+extern u8 gRenderModeEurgb60Progressive[];               // 0x80398458: EURGB60 progressive
 }
 
 #define VIDEO_FRAME_BUFFER_SIZE 0xCA800   // 0xD0000 - 0x5800
@@ -156,23 +156,23 @@ extern "C" void VideoInit(RendVideo* video) {
     const u8* table;
     switch ((s32)VIGetTvFormat()) {
     case 2:   // MPAL
-        table = progressive ? lbl_803983A4 : lbl_80398368;
+        table = progressive ? gRenderModeMpalProgressive : gRenderModeMpalInterlaced;
         break;
     case 5:   // EURGB60
-        table = progressive ? lbl_80398458 : lbl_8039841C;
+        table = progressive ? gRenderModeEurgb60Progressive : gRenderModeEurgb60Interlaced;
         break;
     case 1:   // PAL: 60 Hz when the console is set to it, else 50 Hz
         if (progressive) {
-            table = lbl_80398458;
+            table = gRenderModeEurgb60Progressive;
         } else if (SCGetEuRgb60Mode() == 1) {
-            table = lbl_8039841C;
+            table = gRenderModeEurgb60Interlaced;
         } else {
             pal50 = TRUE;
-            table = lbl_803983E0;
+            table = gRenderModePal50;
         }
         break;
     default:  // NTSC and everything else
-        table = progressive ? lbl_8039832C : lbl_803982F0;
+        table = progressive ? gRenderModeNtscProgressive : gRenderModeNtscInterlaced;
         break;
     }
     *mode = *(const VideoRenderMode*)table;

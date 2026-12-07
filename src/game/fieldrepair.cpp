@@ -127,7 +127,7 @@ void* ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 
 u32   StringHash(const char* s);                              // 0x801EB704
 
-extern f32  lbl_803C4D48[];         // 0x803C4D48 (wheel center, 3 floats)
+extern f32  gFieldRepairWheelCenter[];         // 0x803C4D48 (wheel center, 3 floats)
 
 extern f32  lbl_80357858[];         // 0x80357858 (wheel marker angle offsets)
 
@@ -511,7 +511,7 @@ f32 FieldRepair_PickSlot(u8* arg0) {
 // 0x8002D83C
 // Spins the wheel element (+0xF4) by its speed (+0xAC) * scale (+0x3D0) * dt, wrapping at the
 // full-turn constant, then places the three marker elements (+0x1C0..) on a circle around the
-// "fr_wheel_center_marker" element (position cached in lbl_803C4D48 on first use).
+// "fr_wheel_center_marker" element (position cached in gFieldRepairWheelCenter on first use).
 void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
     u8* wheel = *(u8**)(arg0 + 0xF4);
     if (wheel == NULL) return;
@@ -531,9 +531,9 @@ void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
         void* sets = gScreenSets;
         u32 hash = StringHash("fr_wheel_center_marker");
         u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(sets), hash);
-        lbl_803C4D48[0] = *(f32*)(el + 0x68);
-        lbl_803C4D48[1] = *(f32*)(el + 0x6C);
-        lbl_803C4D48[2] = *(f32*)(el + 0x70);
+        gFieldRepairWheelCenter[0] = *(f32*)(el + 0x68);
+        gFieldRepairWheelCenter[1] = *(f32*)(el + 0x6C);
+        gFieldRepairWheelCenter[2] = *(f32*)(el + 0x70);
         lbl_805FAFDC = 1;
     }
 
@@ -547,9 +547,9 @@ void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
         marker = *(u8**)(arg0 + 0x1C0 + i * 4);
         f32 y = radius * c + zero * s;
         f32 x = zero * c + radius * -s;
-        *(f32*)(marker + 0x68) = lbl_803C4D48[0] + x;
-        *(f32*)(marker + 0x6C) = lbl_803C4D48[1] + y;
-        *(f32*)(marker + 0x70) = lbl_803C4D48[2] + z;
+        *(f32*)(marker + 0x68) = gFieldRepairWheelCenter[0] + x;
+        *(f32*)(marker + 0x6C) = gFieldRepairWheelCenter[1] + y;
+        *(f32*)(marker + 0x70) = gFieldRepairWheelCenter[2] + z;
     }
 }
 

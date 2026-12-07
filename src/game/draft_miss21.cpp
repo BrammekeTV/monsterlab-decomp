@@ -15,7 +15,7 @@ extern void* gPendingParticleList;              // 0x805FB5AC second list head
 
 extern s32  lbl_805FAE8C;               // 0x805FAE8C (quit-to-menu flag)
 extern u8   lbl_80383F58[];             // 0x80383F58
-extern u8   lbl_8036CA20[];             // 0x8036CA20 (word table, 0x50 entries)
+extern u8   gNetChunkSizeTable[];             // 0x8036CA20 (word table, 0x50 entries)
 
 extern "C" {
 #include "game/script_callbacks.h"
@@ -106,7 +106,7 @@ void GameFlowQuitToMainMenu(void) {
 // Script lookup into a word table of 0x50 entries; out-of-range index gives 0.
 ScriptValue GameNetGetChunkSizeCallback(BOOL a0) {
     if ((u32)a0 <= 0x4FU) {
-        return (ScriptValue)*(s32*)(lbl_8036CA20 + (u32)a0 * 4);
+        return (ScriptValue)*(s32*)(gNetChunkSizeTable + (u32)a0 * 4);
     }
     return 0;
 }

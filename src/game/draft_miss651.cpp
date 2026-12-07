@@ -58,7 +58,7 @@ extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gWorldState[];          // 0x803E6D00 (first word: world block pointer)
 extern u8   lbl_80348F38[];         // 0x80348F38 (dispatch table: +0x24 set property, indexed by type byte * 4)
 
-extern s32  lbl_803C4E50[];         // 0x803C4E50 (debug angle table, degrees)
+extern s32  gBattleDebugCameraAngles[];         // 0x803C4E50 (debug angle table, degrees)
 
 extern u8   lbl_805FB044;           // 0x805FB044
 extern s32  lbl_805FB048;           // 0x805FB048
@@ -77,7 +77,7 @@ extern "C" {
 
 // 0x8003E560
 // Debug camera/angle tweaking for fighter slot `idx` (pad buttons 0x1086/0x1087/0x1088 cycle and
-// nudge lbl_803C4E50 angles, 0x1085 reads the axis), then for each of the five entries of the
+// nudge gBattleDebugCameraAngles angles, 0x1085 reads the axis), then for each of the five entries of the
 // fighter table feeds the resulting Y axis and the world's two vectors into the parts' hit
 // records (property ids 0x135-0x137 and 0x13A-0x13C) when the world flag word has both low bits.
 // Always returns 0.
@@ -96,11 +96,11 @@ s32 Battle_DebugTweakCamera(s32 idx) {
         }
         if (PadButtonHeld(0x1087)) {
             s32 k = lbl_805FB04C;
-            lbl_803C4E50[k] = (lbl_803C4E50[k] + 1) % 360;
+            gBattleDebugCameraAngles[k] = (gBattleDebugCameraAngles[k] + 1) % 360;
         }
         if (PadButtonHeld(0x1088)) {
             s32 k = lbl_805FB04C;
-            lbl_803C4E50[k] = (lbl_803C4E50[k] - 1) % 360;
+            gBattleDebugCameraAngles[k] = (gBattleDebugCameraAngles[k] - 1) % 360;
         }
     }
 
@@ -117,9 +117,9 @@ s32 Battle_DebugTweakCamera(s32 idx) {
     Vec3 fwd = { zero, zero, one };
     fn_801458B0((f32*)&q, (f32*)&fwd, (f32*)&up);
     Vec3 axisX = { one, zero, zero };
-    fn_80146180(&q, &axisX, lbl_805FD0B8 * ((f32)lbl_803C4E50[idx + 2] + angX));
+    fn_80146180(&q, &axisX, lbl_805FD0B8 * ((f32)gBattleDebugCameraAngles[idx + 2] + angX));
     Vec3 axisY = { zero, one, zero };
-    fn_80146180(&q, &axisY, lbl_805FD0B8 * ((f32)lbl_803C4E50[idx] + angY));
+    fn_80146180(&q, &axisY, lbl_805FD0B8 * ((f32)gBattleDebugCameraAngles[idx] + angY));
     if (lbl_805FB050 != 0 && PadButtonHeld(0x1085)) {
         QuatGetAxisY(&q);
     }

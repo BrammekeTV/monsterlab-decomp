@@ -67,7 +67,7 @@ extern s32  gGXShadowWord;           // 0x805FB514 (GX shadow word)
 extern void* gFrameBuffers[];        // 0x805FB538 (frame buffer pointers)
 extern s32  lbl_805FB598;           // 0x805FB598
 extern s32  lbl_805F921C;           // 0x805F921C
-extern u8   lbl_805F9254[];         // 0x805F9254 (copy vertical filter)
+extern u8   gCopyVerticalFilter[];         // 0x805F9254 (copy vertical filter)
 }
 
 // Writes one BP register command (opcode 0x61) through the write-gather pipe.
@@ -711,7 +711,7 @@ void fn_8015BBC0(s32 clear) {
     u16 yScale = (u16)GXSetDispCopyYScale(1.0f);
     GXSetDispCopySrc(0, 0, U16(lbl_8040AE48, 4), U16(lbl_8040AE48, 6));
     GXSetDispCopyDst(U16(lbl_8040AE48, 4), yScale);
-    GXSetCopyFilter(lbl_8040AE48[0x19], lbl_8040AE48 + 0x1A, 0, lbl_805F9254);
+    GXSetCopyFilter(lbl_8040AE48[0x19], lbl_8040AE48 + 0x1A, 0, gCopyVerticalFilter);
     fn_8024BFB8(0);
     s32 a;
     switch (lbl_805FB500) {

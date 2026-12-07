@@ -43,7 +43,7 @@ typedef void (*VFnObjList)(void* self, void* list);
 extern "C" {
 extern f32   lbl_805FF930;                                         // 0x805FF930
 
-extern u8    lbl_80382748[];                                       // 0x80382748 (overflow log string)
+extern u8    gUIStrDeferredRenderOverflow[];                                       // 0x80382748 (overflow log string)
 
 void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
 
@@ -65,7 +65,7 @@ extern const char gUIStringBlock[];      // 0x80381868 (UI script message string
 
 extern const char lbl_8038191C[];      // 0x8038191C (UIScreen_Pop: no active screen set)
 
-extern const char lbl_80381974[];      // 0x80381974 (UIScreen_Pop trace)
+extern const char gUIStrScreenPopTrace[];      // 0x80381974 (UIScreen_Pop trace)
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 
@@ -140,7 +140,7 @@ extern u8   lbl_803835E8[];        // 0x803835E8
 
 extern u8   lbl_80383638[];        // 0x80383638
 
-extern u8   lbl_803836EC[];        // 0x803836EC
+extern u8   gUIParticleEffectVtable[];        // 0x803836EC
 
 extern u8   lbl_80383790[];        // 0x80383790
 
@@ -209,7 +209,7 @@ void UIScreen_PopScreen(u32 a0) {
         fn_8018D2B8(lbl_8038191C);
         return;
     }
-    GameLogDebug(lbl_80381974);
+    GameLogDebug(gUIStrScreenPopTrace);
     void* w = ScreenSetFindWidget(set, a0);
     if (w != NULL) fn_80198A8C(set, w);
 }
@@ -299,7 +299,7 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         case 0: *(u8**)(node + 0x138) = lbl_80382E2C; break;
         case 1: *(u8**)(node + 0x138) = lbl_803830B4; break;
         case 2: *(u8**)(node + 0x138) = lbl_80382F1C; break;
-        case 3: *(u8**)(node + 0x138) = lbl_803836EC; break;
+        case 3: *(u8**)(node + 0x138) = gUIParticleEffectVtable; break;
         case 4: UISlideshow_FixupVtables(node); break;
         default: UIDebugLog("UIScreenSet - Fixup unknown UIGraphic type ...\n"); break;
         }
@@ -482,7 +482,7 @@ s32 UIScreen_AddDeferredRender(u8* obj, u8* list) {
         return -2;
     }
     if (*(s32*)(list + 0x4) + 1 > *(s32*)list) {
-        UIDebugLog((const char*)lbl_80382748);
+        UIDebugLog((const char*)gUIStrDeferredRenderOverflow);
         return -1;
     }
     s32 flags = *(s32*)(obj + 0x64);

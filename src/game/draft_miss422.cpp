@@ -3,7 +3,7 @@
 extern "C" {
 u32  HslToColor(f32 x, f32 s, f32 v);  // 0x8014B1A8 (hue -> packed RGBA, x = hue fraction)
 u8*  fn_8015ECA0(u8* a3);               // 0x8015ECA0
-extern f32 lbl_80376840[4];             // 0x80376840 (per-channel weights)
+extern f32 gHueCycleChannelWeights[4];             // 0x80376840 (per-channel weights)
 extern u8  lbl_8040D500[];              // 0x8040D500
 }
 
@@ -11,7 +11,7 @@ extern "C" {
 
 // 0x80168440
 // Effect-slot handler: builds three colours from a hue (*p, +1/3, +2/3 offsets), weights each
-// channel by lbl_80376840, normalises by the total and stores the three RGBA vectors into the
+// channel by gHueCycleChannelWeights, normalises by the total and stores the three RGBA vectors into the
 // table at +0x60/+0x70/+0x80.
 void FrameFx_HueCycle_Apply(void* fx, u8* p) {
     f32 t = *(f32*)p;
@@ -35,10 +35,10 @@ void FrameFx_HueCycle_Apply(void* fx, u8* p) {
     c[2] = 0.003921569f * (f32)(s32)((c2 >> 16) & 0xFF);
     c[3] = 0.003921569f * (f32)(s32)(c2 >> 24);
 
-    f32 w0 = lbl_80376840[0];
-    f32 w1 = lbl_80376840[1];
-    f32 w2 = lbl_80376840[2];
-    f32 w3 = lbl_80376840[3];
+    f32 w0 = gHueCycleChannelWeights[0];
+    f32 w1 = gHueCycleChannelWeights[1];
+    f32 w2 = gHueCycleChannelWeights[2];
+    f32 w3 = gHueCycleChannelWeights[3];
     f32 sum = (w3 * a[3] + (w2 * a[2] + (w0 * a[0] + w1 * a[1])))
             + (w3 * b[3] + (w2 * b[2] + (w0 * b[0] + w1 * b[1])))
             + (w3 * c[3] + (w2 * c[2] + (w0 * c[0] + w1 * c[1])));

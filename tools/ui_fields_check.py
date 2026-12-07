@@ -29,7 +29,7 @@ BASE = 0x13C
 # (kind, sub-kind) -> vtable, as fn_8019914C installs them (kinds 2 and 3 have the sub-kind at +0x13C).
 CLASSES = {
     (0, -1): 'lbl_80382C78', (1, -1): 'lbl_80382DA4',
-    (2, 0): 'lbl_80382E2C', (2, 1): 'lbl_803830B4', (2, 2): 'lbl_80382F1C', (2, 3): 'lbl_803836EC', (2, 4): 'lbl_80382EA0',
+    (2, 0): 'lbl_80382E2C', (2, 1): 'lbl_803830B4', (2, 2): 'lbl_80382F1C', (2, 3): 'gUIParticleEffectVtable', (2, 4): 'lbl_80382EA0',
     (3, 0): 'lbl_8038336C', (3, 1): 'lbl_803832F4', (3, 2): 'lbl_80383278',
     (4, -1): 'lbl_803835E8', (5, -1): 'lbl_80383638', (6, -1): 'lbl_80383790',
 }

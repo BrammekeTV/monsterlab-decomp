@@ -118,7 +118,7 @@ extern u8* gGlobalSettings;              // 0x805FB7A4
 extern u8  gWorldState[];                // 0x803E6D00 (first word points to the world block)
 
 extern const u8 lbl_80349010[];          // 0x80349010 ("HomeButton2/")
-extern const char lbl_80386528[];        // 0x80386528 (home button archive suffixes, 0x10 apart per language)
+extern const char gHomeButtonArchiveSuffixes[];        // 0x80386528 (home button archive suffixes, 0x10 apart per language)
 
 extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
 
@@ -907,25 +907,25 @@ void HomeButtonInit(void) {
     *(u32*)(lbl_804FB860 + 0x1C) = lang;
     if (lang > 6) {
         *(s32*)(lbl_804FB860 + 0x1C) = 0;
-        strcat(path, lbl_80386528);
+        strcat(path, gHomeButtonArchiveSuffixes);
     } else {
-        strcat(path, lbl_80386528 + lang * 0x10);
+        strcat(path, gHomeButtonArchiveSuffixes + lang * 0x10);
     }
     buf = LoadHomeArc(file, path, NULL);
     *(u8**)(lbl_804FB860 + 0x0) = buf;
 
     strcpy(path, dir);
-    strcat(path, lbl_80386528 + 0x70);
+    strcat(path, gHomeButtonArchiveSuffixes + 0x70);
     buf = LoadHomeArc(file, path, NULL);
     *(u8**)(lbl_804FB860 + 0x4) = buf;
 
     strcpy(path, dir);
-    strcat(path, lbl_80386528 + 0x80);
+    strcat(path, gHomeButtonArchiveSuffixes + 0x80);
     buf = LoadHomeArc(file, path, NULL);
     *(u8**)(lbl_804FB860 + 0x8) = buf;
 
     strcpy(path, dir);
-    strcat(path, lbl_80386528 + 0x8C);
+    strcat(path, gHomeButtonArchiveSuffixes + 0x8C);
     buf = LoadHomeArc(file, path, &readSize);
     if (buf != NULL) *(s32*)(lbl_804FB860 + 0x28) = readSize;
     *(u8**)(lbl_804FB860 + 0xC) = buf;
@@ -934,7 +934,7 @@ void HomeButtonInit(void) {
     *(s32*)(lbl_804FB860 + 0x20) = 0;
 
     strcpy(path, dir);
-    strcat(path, lbl_80386528 + 0x98);
+    strcat(path, gHomeButtonArchiveSuffixes + 0x98);
     buf = LoadHomeArc(file, path, NULL);
     gHomeButtonLayoutArchive = buf;
 

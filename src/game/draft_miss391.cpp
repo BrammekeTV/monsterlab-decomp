@@ -23,7 +23,7 @@ void fn_801873C0(u8* a, s32 b, s32 c);                  // 0x801873C0
 extern u8 gFrameFx[];     // 0x8040E5F0 (frame effects object)
 extern u8 lbl_80348F38[];     // 0x80348F38 (shader/object dispatch table)
 extern u8 gSgDrawStats[];     // 0x804129E8 (counters)
-extern u8 lbl_805F9328;       // 0x805F9328 (draw enable byte)
+extern u8 gSgDrawListPassEnabled;       // 0x805F9328 (draw enable byte)
 extern void* gCurrentCamera;    // 0x805FB5F8 (current camera)
 extern s32 gCameraSetCounter;      // 0x805FB5FC (camera set counter)
 extern u8* gSgCurrentObject;      // 0x805FB610 (object being drawn)
@@ -324,7 +324,7 @@ u8* SgModel_RebuildBoneMatrices(u8* obj, f32* scale) {
 // Runs the pre/post draw hooks around the draw of every object in list whose pass byte (+0xD)
 // equals type, and counts the draws.
 void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf) {
-    if (lbl_805F9328 == 0) return;
+    if (gSgDrawListPassEnabled == 0) return;
     if (type == 1) {
         if (flag != 0) {
             *(s32*)(gSgDrawStats + 0x10) += 1;

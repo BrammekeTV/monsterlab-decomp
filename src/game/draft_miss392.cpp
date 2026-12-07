@@ -14,7 +14,7 @@ void fn_801873C0(void* a, s32 b, s32 c);                      // 0x801873C0
 void Rend_NextDisplayList(void);                                       // 0x8014DE68
 s32  DisplayList_BytesWritten(void* p);                                    // 0x8015BA30
 
-extern u8   lbl_805F9339;           // 0x805F9339 (draw enabled)
+extern u8   gSgDrawListEnabled;           // 0x805F9339 (draw enabled)
 extern u8   lbl_80348F38[];         // 0x80348F38 (per-type dispatch table)
 extern u8   lbl_80400FF0[];         // 0x80400FF0 (GX state block)
 extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
@@ -343,7 +343,7 @@ void SgDrawQueue_SortByDepth(u8** arr, u32 count) {
 // then runs the type's pre-draw and post-draw hooks around fn_801873C0.
 void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
     s32 i;
-    if (lbl_805F9339 == 0) return;
+    if (gSgDrawListEnabled == 0) return;
     *(u8**)(ctx + 0x3C) = NULL;
     *(u8**)(ctx + 0x40) = NULL;
     *(u8**)(ctx + 0x44) = NULL;

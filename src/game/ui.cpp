@@ -112,7 +112,7 @@ void fn_801D65B4(void);                                                     // 0
 
 void fn_80336FE0(void* base, s32 n, s32 size, void* cmp);                   // 0x80336FE0 (sort)
 
-extern const char lbl_80382010[];   // 0x80382010 ("UIList : reallocation attempt with streaming ...\n")
+extern const char gUIStrListReallocStreaming[];   // 0x80382010 ("UIList : reallocation attempt with streaming ...\n")
 }
 
 // Widget type hashes in a screen set's widget stack.
@@ -1374,7 +1374,7 @@ void UIList_RemoveAt(u8* arg0, s32 arg1) {
 // data +0x10), shifting later elements up. Out-of-range slots resolve to NULL. Returns 0.
 s32 UIList_Realloc(u8* list, void* elem, s32 idx) {
     if (*(s32*)(list + 0x0) + 1 > *(s32*)(list + 0x4)) {
-        UIDebugLog(lbl_80382010);
+        UIDebugLog(gUIStrListReallocStreaming);
     }
     s32 n = *(s32*)(list + 0x0);
     if (idx == n - 1) {

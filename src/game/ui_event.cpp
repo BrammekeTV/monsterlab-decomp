@@ -27,7 +27,7 @@ extern const char gUIStrNoActiveScreenSet[];        // 0x803818A8 (UI script: no
 
 extern const char gUIStrWidgetNotFound[];        // 0x803818D0 (UI script: widget not found)
 
-extern const char lbl_80381FC8[];        // 0x80381FC8 (UI script: null screen entry)
+extern const char gUIStrNullScreenEntry[];        // 0x80381FC8 (UI script: null screen entry)
 
 extern "C" {
 void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18
@@ -54,7 +54,7 @@ void UIEvent_SendToAllScreens(u32 a0) {
     for (s32 i = 0; i < count; i++) {
         void* w = *(void**)(p + 0x40);
         if (w == NULL) {
-            UIDebugLog(lbl_80381FC8);
+            UIDebugLog(gUIStrNullScreenEntry);
         } else {
             UIWidgetPlayAnim(w, a0);
         }
@@ -74,7 +74,7 @@ void UIEvent_SendToTopScreenAndChildren(u32 a0) {
     if (count > 0) {
         void* top = *(void**)(set + 0x3C + count * 4);
         if (top == NULL) {
-            UIDebugLog(lbl_80381FC8);
+            UIDebugLog(gUIStrNullScreenEntry);
         } else {
             UIWidgetPlayAnim(top, a0);
         }

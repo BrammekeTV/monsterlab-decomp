@@ -39,7 +39,7 @@ void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x80
 
 void   EntityHandle_Pack(void* anim, s32 a);                          // 0x801B72A0
 
-extern const char lbl_80382F80[];   // 0x80382F80 ("UIEntity.cpp")
+extern const char gStrUIEntityCpp[];   // 0x80382F80 ("UIEntity.cpp")
 
 extern const char lbl_80382F90[];   // 0x80382F90 (log message)
 
@@ -79,9 +79,9 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (ro
 
 void QuatGetForward(Vec3* out, const Quat* q);                 // 0x801454CC
 
-extern const char lbl_80383050[];   // 0x80383050 ("UIEntity : unable to locate root bone position ...")
+extern const char gUIStrEntityRootBoneNotFound[];   // 0x80383050 ("UIEntity : unable to locate root bone position ...")
 
-extern const char lbl_80383084[];   // 0x80383084 ("UIEntity : unable to locate offset bone ...")
+extern const char gUIStrEntityOffsetBoneNotFound[];   // 0x80383084 ("UIEntity : unable to locate offset bone ...")
 }
 
 typedef u8* (*GetModelFn)(u8* self);
@@ -145,7 +145,7 @@ void UIEntity_SetOffsetBone(u32 a0, u32 a1) {
 // 0x801A2DDC
 // UIEntity constructor: flag 1 at +0x13C, anim handle at +0x140 initialised to 0.
 void* UIEntity_Create(void) {
-    u8* o = (u8*)UIEngineAlloc(0x148, lbl_80382F80, &lbl_805F9478, 0x24);
+    u8* o = (u8*)UIEngineAlloc(0x148, gStrUIEntityCpp, &lbl_805F9478, 0x24);
     if (o != NULL) {
         *(void**)(o + 0x138) = lbl_803830B4;
     }
@@ -213,15 +213,15 @@ s32 UIEntity_SetBone(void* obj, u32 arg1) {
     *(s32*)(arg0 + 0x144) = 0;
     void* child = EntityHandle_Resolve(arg0 + 0x140, 0);
     if (child == NULL) {
-        fn_8018D2B8(lbl_80382F80 + 0x48);
+        fn_8018D2B8(gStrUIEntityCpp + 0x48);
     } else if ((*(VFnP*)(*(u8**)child + 0x10))(child) == NULL) {
-        UIDebugLog(lbl_80382F80 + 0x88);
+        UIDebugLog(gStrUIEntityCpp + 0x88);
         return -1;
     }
     child = EntityHandle_Resolve(arg0 + 0x140, 0);
     u8* model = (*(VFnP*)(*(u8**)child + 0x10))(child);
     if (Skeleton_FindBoneByHash(model, (s32)arg1) <= -1) {
-        UIDebugLog(lbl_80382F80 + 0xAC, FormatHashString(arg1));
+        UIDebugLog(gStrUIEntityCpp + 0xAC, FormatHashString(arg1));
         return -1;
     }
     *(u32*)(arg0 + 0x144) = arg1;
@@ -262,20 +262,20 @@ s32 UIEntity_UpdateBones(u8* arg0) {
         u8* rootBones = *(u8**)(*(u8**)(*(GetModelFn*)(*(u8**)h + 0x10))(h) + 4);
         u8* r29 = rootBones + 0x24;
         if (r29 == NULL) {
-            fn_8018D2B8(lbl_80383050);
+            fn_8018D2B8(gUIStrEntityRootBoneNotFound);
             *(s32*)(arg0 + 0x144) = 0;
         } else {
             h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
             s32 idx = Skeleton_FindBoneByHash((*(GetModelFn*)(*(u8**)h + 0x10))(h), *(s32*)(arg0 + 0x144));
             if (idx <= -1) {
-                fn_8018D2B8(lbl_80383084);
+                fn_8018D2B8(gUIStrEntityOffsetBoneNotFound);
                 *(s32*)(arg0 + 0x144) = 0;
             } else {
                 h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
                 u8* bones = *(u8**)(*(u8**)(*(GetModelFn*)(*(u8**)h + 0x10))(h) + 4);
                 u8* r5 = bones + idx * 0x30 + 0x24;
                 if (r5 == NULL) {
-                    fn_8018D2B8(lbl_80383050);
+                    fn_8018D2B8(gUIStrEntityRootBoneNotFound);
                     *(s32*)(arg0 + 0x144) = 0;
                 } else {
                     off[0] = *(f32*)(r5 + 0x0);

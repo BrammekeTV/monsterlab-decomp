@@ -12,10 +12,10 @@ extern u8 gWorldState[];           // 0x803E6D00
 extern u8 lbl_803C2A20[];          // global block; tuning table pointer at +0x860 (used by fn_801070B0)
 extern u8 gParticleEffectMgr[];          // effect manager
 extern f32 lbl_805FEBB8;           // float constant, fourth element of the effect position
-extern const char lbl_805F8E90[];  // table name, printed as %s by the PrintBit/PrintInt/PrintFloat helpers
-extern const char lbl_803698C8[];  // format string: "f32 %s[%d] = %5.2f"
-extern const char lbl_803698DC[];  // format string: int print
-extern const char lbl_803698F0[];  // format string: "bit %s[%d] = %d"
+extern const char gPrintTableName[];  // table name, printed as %s by the PrintBit/PrintInt/PrintFloat helpers
+extern const char gStrPrintFloatFormat[];  // format string: "f32 %s[%d] = %5.2f"
+extern const char gStrPrintIntFormat[];  // format string: int print
+extern const char gStrPrintBitFormat[];  // format string: "bit %s[%d] = %d"
 
 extern "C" {
 void     GameLog(int level, int category, const char* fmt, ...);  // 0x8000B2F0
@@ -97,7 +97,7 @@ s32 fn_80106A2C(s32 code) {
 void PrintBit(u32 a0) {
     s32 idx = (s32)a0;
     s32 value = fn_801DFF00(gGame + 0x5C8, idx);
-    GameLog(1, 3, lbl_803698F0, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintBitFormat, gPrintTableName, idx, value);
 }
 
 // 0x80106BB4
@@ -105,7 +105,7 @@ void PrintBit(u32 a0) {
 void PrintInt(u32 a0) {
     s32 idx = (s32)a0;
     s32 value = fn_801DFF54(gGame + 0x5C8, idx);
-    GameLog(1, 3, lbl_803698DC, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintIntFormat, gPrintTableName, idx, value);
 }
 
 // 0x80106C14
@@ -113,7 +113,7 @@ void PrintInt(u32 a0) {
 void PrintFloat(u32 a0) {
     s32 idx = (s32)a0;
     f32 value = fn_801DFF9C(gGame + 0x5C8, idx);
-    GameLog(1, 3, lbl_803698C8, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintFloatFormat, gPrintTableName, idx, value);
 }
 
 // 0x80106D1C
@@ -121,7 +121,7 @@ void PrintFloat(u32 a0) {
 void Level_PrintBit(u32 a0) {
     s32 idx = (s32)a0;
     s32 value = fn_801DFF00(gGame + 0x6C8, idx);
-    GameLog(1, 3, lbl_803698F0, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintBitFormat, gPrintTableName, idx, value);
 }
 
 // 0x80106D7C
@@ -129,7 +129,7 @@ void Level_PrintBit(u32 a0) {
 void Level_PrintInt(u32 a0) {
     s32 idx = (s32)a0;
     s32 value = fn_801DFF54(gGame + 0x6C8, idx);
-    GameLog(1, 3, lbl_803698DC, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintIntFormat, gPrintTableName, idx, value);
 }
 
 // 0x80106DDC
@@ -137,7 +137,7 @@ void Level_PrintInt(u32 a0) {
 void Level_PrintFloat(u32 a0) {
     s32 idx = (s32)a0;
     f32 value = fn_801DFF9C(gGame + 0x6C8, idx);
-    GameLog(1, 3, lbl_803698C8, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintFloatFormat, gPrintTableName, idx, value);
 }
 
 // 0x801070B0
@@ -298,23 +298,23 @@ static u8* FsmPrintBase(ScriptCtx* ctx) {
 void FSM_PrintBit(ScriptCtx* a0, u32 a1) {
     s32 idx = (s32)a1;
     s32 value = fn_801DFF00(FsmPrintBase(a0), idx);
-    GameLog(1, 3, lbl_803698F0, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintBitFormat, gPrintTableName, idx, value);
 }
 
 // 0x80106FCC
-// Debug log of one FSM int: "NAME[idx] = value" (format lbl_803698DC).
+// Debug log of one FSM int: "NAME[idx] = value" (format gStrPrintIntFormat).
 void FSM_PrintInt(ScriptCtx* a0, u32 a1) {
     s32 idx = (s32)a1;
     s32 value = fn_801DFF54(FsmPrintBase(a0), idx);
-    GameLog(1, 3, lbl_803698DC, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintIntFormat, gPrintTableName, idx, value);
 }
 
 // 0x80107040
-// Debug log of one FSM float: "f32 NAME[idx] = value" (format lbl_803698C8).
+// Debug log of one FSM float: "f32 NAME[idx] = value" (format gStrPrintFloatFormat).
 void FSM_PrintFloat(ScriptCtx* a0, u32 a1) {
     s32 idx = (s32)a1;
     f32 value = fn_801DFF9C(FsmPrintBase(a0), idx);
-    GameLog(1, 3, lbl_803698C8, lbl_805F8E90, idx, value);
+    GameLog(1, 3, gStrPrintFloatFormat, gPrintTableName, idx, value);
 }
 
 // 0x80109174
